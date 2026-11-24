@@ -431,6 +431,20 @@ Playerbots.ContactDistance = 0.45
 Playerbots.AoeRadius = 10
 Playerbots.RpgDistance = 200
 Playerbots.GrindDistance = 75.0
+
+#
+#    Playerbots.WanderMaxDistance
+#        Free-move leash: how far (yards) a bot may range from its anchor to
+#        SELECT a grind/attack target. Anchor is the bot itself when solo, or
+#        its master when following. Keeps a bot from striking out past nearer
+#        mobs toward a distant one / into a far camp. 0 disables the leash.
+#        Default: 50.0
+Playerbots.WanderMaxDistance = 50.0
+
+#
+#    Playerbots.GuardDistance
+#        Free-move leash radius while on a guard position. Default: SightDistance.
+Playerbots.GuardDistance = 100.0
 Playerbots.ReactDistance = 150.0
 
 #

@@ -123,6 +123,12 @@ bool PlayerbotAIConfig::Initialize()
     AoeRadius = sConfigMgr->GetOption<float>("Playerbots.AoeRadius", 10.0f);
     RpgDistance = sConfigMgr->GetOption<float>("Playerbots.RpgDistance", 200.0f);
     GrindDistance = sConfigMgr->GetOption<float>("Playerbots.GrindDistance", 75.0f);
+    // Free-move leash (port of cmangos free-move-range): the radius a bot
+    // may range from its anchor (itself when solo/wandering, its master
+    // when following) to SELECT a grind/attack target. Stops a bot striking
+    // out past nearer mobs toward a distant one or a far camp. 0 disables.
+    WanderMaxDistance = sConfigMgr->GetOption<float>("Playerbots.WanderMaxDistance", 50.0f);
+    GuardDistance = sConfigMgr->GetOption<float>("Playerbots.GuardDistance", SightDistance);
     ReactDistance = sConfigMgr->GetOption<float>("Playerbots.ReactDistance", 150.0f);
 
     CriticalHealth = sConfigMgr->GetOption<int32>("Playerbots.CriticalHealth", 25);

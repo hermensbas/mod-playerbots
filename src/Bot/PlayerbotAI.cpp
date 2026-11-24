@@ -5611,6 +5611,15 @@ float PlayerbotAI::GetRange(std::string const type)
     if (type == "melee")
         return sPlayerbotAIConfig.MeleeDistance;
 
+    if (type == "wandermax")
+        return sPlayerbotAIConfig.WanderMaxDistance;
+
+    if (type == "follow")
+        return sPlayerbotAIConfig.FollowDistance;
+
+    if (type == "guard")
+        return sPlayerbotAIConfig.GuardDistance;
+
     return 0;
 }
 
