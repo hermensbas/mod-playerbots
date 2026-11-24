@@ -2515,9 +2515,7 @@ void TravelMgr::LoadQuestTravelTable()
     sPlayerbotAIConfig.OpenLog("unload_grid.csv", "w");
     sPlayerbotAIConfig.OpenLog("unload_obj.csv", "w");
 
-    TravelNodeMap::instance().loadNodeStore();
-
-    TravelNodeMap::instance().generateAll();
+    // Node loading/generation is handled by TravelNodeMap::Init() called from TravelMgr::Init().
 
     /*
     bool fullNavPointReload = false;
@@ -4501,8 +4499,7 @@ void TravelMgr::Init()
         else
             questGiverTeleportIndex.clear();
     }
-    sTravelNodeMap.InitTaxiGraph();
-    LOG_INFO("playerbots", "Playerbots Taxi graph and destination cache built.");
+    sTravelNodeMap.Init();
 }
 
 TravelMgr::FlightMasterInfo const* TravelMgr::GetNearestFlightMasterInfo(Player* bot) const

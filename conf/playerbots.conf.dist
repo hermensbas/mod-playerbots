@@ -1470,6 +1470,12 @@ Playerbots.RpgTargetSearchDistance = 150.0
 # Default: 0 (disabled)
 Playerbots.CollectDetailedQuestStats = 0
 
+# How bots traverse transport (boat/zeppelin) legs on travel-node routes:
+#   0/1 = walk to the dock and ride the transport
+#   2   = teleport across the transport leg
+# Default: 2
+Playerbots.TransportTeleportType = 2
+
 # Control probability weights for RPG status of bots. Takes effect only when the status meets its premise.​
 # Sum of weights need not be 100. Set to 0 to disable the status.
 #
