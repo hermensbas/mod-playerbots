@@ -16,6 +16,7 @@
 #include "Strategy.h"
 #include "Timer.h"
 #include "TravelMgr.h"
+#include "TravelNode.h"
 
 #include <array>
 #include <string>
@@ -100,6 +101,11 @@ struct NewRpgInfo
     // Hash of the quest log at the last log-pressure scan.
     uint64 pressureLogKey{0};
     // END MOVE_FAR
+
+    // Travel Node System
+    TravelPlan travelPlan;
+    bool HasActiveTravelPlan() const { return travelPlan.IsActive(); }
+    void ClearTravel() { travelPlan.Reset(); }
 
     // QUEST GIVER
     ObjectGuid questGiver;  // giver the bot is walking to or talking with

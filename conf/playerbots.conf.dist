@@ -376,10 +376,6 @@ Playerbots.MaxWaitForMove = 5000
 #          2 - MoveSplinePath disabled everywhere
 Playerbots.DisableMoveSplinePath = 0
 
-# Max search time for movement (higher for better movement on slopes)
-# Default: 3
-Playerbots.MaxMovementSearchTime = 3
-
 # Action expiration time
 Playerbots.ExpireActionTime = 5000
 

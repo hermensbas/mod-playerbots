@@ -92,7 +92,6 @@ bool PlayerbotAIConfig::Initialize()
     GlobalCoolDown = sConfigMgr->GetOption<int32>("Playerbots.GlobalCooldown", 500);
     MaxWaitForMove = sConfigMgr->GetOption<int32>("Playerbots.MaxWaitForMove", 5000);
     DisableMoveSplinePath = sConfigMgr->GetOption<int32>("Playerbots.DisableMoveSplinePath", 0);
-    MaxMovementSearchTime = sConfigMgr->GetOption<int32>("Playerbots.MaxMovementSearchTime", 3);
     ExpireActionTime = sConfigMgr->GetOption<int32>("Playerbots.ExpireActionTime", 5000);
     DispelAuraDuration = sConfigMgr->GetOption<int32>("Playerbots.DispelAuraDuration", 700);
     ReactDelay = sConfigMgr->GetOption<int32>("Playerbots.ReactDelay", 100);
@@ -119,6 +118,7 @@ bool PlayerbotAIConfig::Initialize()
     TransportTeleportType = sConfigMgr->GetOption<uint32>("Playerbots.TransportTeleportType", 2);
     MeleeDistance = sConfigMgr->GetOption<float>("Playerbots.MeleeDistance", 0.75f);
     FollowDistance = sConfigMgr->GetOption<float>("Playerbots.FollowDistance", 1.5f);
+    WalkDistance = sConfigMgr->GetOption<float>("Playerbots.WalkDistance", 5.0f);
     WhisperDistance = sConfigMgr->GetOption<float>("Playerbots.WhisperDistance", 6000.0f);
     ContactDistance = sConfigMgr->GetOption<float>("Playerbots.ContactDistance", 0.45f);
     AoeRadius = sConfigMgr->GetOption<float>("Playerbots.AoeRadius", 10.0f);
