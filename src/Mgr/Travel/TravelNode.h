@@ -730,12 +730,13 @@ public:
     void generateTransportNodes();
     void generateZoneMeanNodes();
 
+    void SetMobAvoidArea();
     void generateWalkPaths();
     void removeLowNodes();
     void removeUselessPaths();
     void calculatePathCosts();
     void generateTaxiPaths();
-    void generatePaths(bool fullGen = false);
+    void generatePaths();
 
     void generateAll();
 

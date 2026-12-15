@@ -1540,28 +1540,16 @@ bool NewRpgBaseAction::RandomChangeStatus(std::vector<NewRpgStatus> candidateSta
     }
     NewRpgStatus chosenStatus = RPG_STATUS_END;
 
-    // Quest focus: a bot with a doable quest in the log does the quest.
-    // The weighted lottery below otherwise sends it grinding or
-    // wandering into other zones more often than not even with open
-    // quests; the other statuses come back once the log is empty,
-    // finished, or every quest went low-priority.
-    if (sPlayerbotAIConfig.AutoDoQuests &&
-        std::find(availableStatus.begin(), availableStatus.end(), RPG_DO_QUEST) != availableStatus.end())
+    // The RpgStatusProbWeight lottery chooses the status.
+    uint32 rand = urand(1, probSum);
+    uint32 accumulate = 0;
+    for (NewRpgStatus status : availableStatus)
     {
-        chosenStatus = RPG_DO_QUEST;
-    }
-    else
-    {
-        uint32 rand = urand(1, probSum);
-        uint32 accumulate = 0;
-        for (NewRpgStatus status : availableStatus)
+        accumulate += sPlayerbotAIConfig.RpgStatusProbWeight[status];
+        if (accumulate >= rand)
         {
-            accumulate += sPlayerbotAIConfig.RpgStatusProbWeight[status];
-            if (accumulate >= rand)
-            {
-                chosenStatus = status;
-                break;
-            }
+            chosenStatus = status;
+            break;
         }
     }
 

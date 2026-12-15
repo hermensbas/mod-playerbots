@@ -7,6 +7,7 @@
 #include "TravelNode.h"
 #include "PlayerbotsDatabase.h"
 #include "BudgetValues.h"
+#include "DBCStores.h"
 #include "MapMgr.h"
 #include "PathGenerator.h"
 #include "Playerbots.h"
@@ -2555,6 +2556,55 @@ void TravelNodeMap::generateNodes()
     generateZoneMeanNodes();
 }
 
+// Port of cmangos TravelMgr::SetMobAvoidArea. Marks the navmesh around every creature spawn that is
+// hostile to both factions, on the maps that have travel nodes, so the generated walk paths keep
+// clear of mob camps. Proximity 50y and aggro 20y are the cmangos values.
+void TravelNodeMap::SetMobAvoidArea()
+{
+    FactionTemplateEntry const* humanFaction = sFactionTemplateStore.LookupEntry(1);
+    FactionTemplateEntry const* orcFaction = sFactionTemplateStore.LookupEntry(2);
+    if (!humanFaction || !orcFaction)
+        return;
+
+    std::unordered_set<uint32> nodeMaps;
+    for (TravelNode* node : getNodes())
+        nodeMaps.insert(node->GetMapId());
+
+    uint32 marked = 0;
+    for (auto const& [spawnId, creatureData] : sObjectMgr->GetAllCreatureData())
+    {
+        if (!nodeMaps.count(creatureData.mapid))
+            continue;
+
+        CreatureTemplate const* creatureTemplate = sObjectMgr->GetCreatureTemplate(creatureData.id);
+        if (!creatureTemplate || creatureTemplate->npcflag)
+            continue;
+
+        FactionTemplateEntry const* factionEntry = sFactionTemplateStore.LookupEntry(creatureTemplate->faction);
+        if (!factionEntry)
+            continue;
+
+        if (Unit::GetFactionReactionTo(humanFaction, factionEntry) >= REP_NEUTRAL ||
+            Unit::GetFactionReactionTo(orcFaction, factionEntry) >= REP_NEUTRAL)
+            continue;
+
+        Map* map = sMapMgr->FindBaseMap(creatureData.mapid);
+        if (!map)
+            continue;
+
+        // The navmesh tile under the spawn must be loaded before it can be marked.
+        map->EnsureGridCreated(Acore::ComputeGridCoord(creatureData.posX, creatureData.posY));
+
+        PathGenerator::MarkNavArea(map, creatureData.posX, creatureData.posY, creatureData.posZ,
+                                   NAV_AREA_MOB_PROXIMITY, 50.0f);
+        PathGenerator::MarkNavArea(map, creatureData.posX, creatureData.posY, creatureData.posZ,
+                                   NAV_AREA_MOB_AGGRO, 20.0f);
+        ++marked;
+    }
+
+    LOG_INFO("playerbots", ">> Marked mob avoidance areas around {} hostile spawns.", marked);
+}
+
 void TravelNodeMap::generateWalkPaths()
 {
     // Pathfinder
@@ -2576,6 +2626,10 @@ void TravelNodeMap::generateWalkPaths()
 
             for (auto& endNode : TravelNodeMap::instance().getNodes(*startNode->getPosition(), 2000.0f))
             {
+                // A linked transport node already has its paths (as cmangos generateWalkPathMap).
+                if (endNode->isTransport() && endNode->isLinked())
+                    continue;
+
                 if (startNode == endNode)
                     continue;
 
@@ -2727,19 +2781,21 @@ void TravelNodeMap::calculatePathCosts()
     LOG_INFO("playerbots", ">> Calculated pathcost for {} nodes.", TravelNodeMap::instance().getNodes().size());
 }
 
-void TravelNodeMap::generatePaths(bool fullGen)
+// Same order as cmangos TravelNodeMap::generatePaths: mark the mob areas first so the walk paths
+// route around mob camps, then always remove the nodes and links that the new paths made useless.
+void TravelNodeMap::generatePaths()
 {
+    LOG_INFO("playerbots", "-Applying mob avoidance areas");
+    SetMobAvoidArea();
+
     LOG_INFO("playerbots", "-Calculating walkable paths");
     generateWalkPaths();
 
-    if (fullGen)
-    {
-        LOG_INFO("playerbots", "-Removing useless nodes");
-        removeLowNodes();
+    LOG_INFO("playerbots", "-Removing useless nodes");
+    removeLowNodes();
 
-        LOG_INFO("playerbots", "-Removing useless paths");
-        removeUselessPaths();
-    }
+    LOG_INFO("playerbots", "-Removing useless paths");
+    removeUselessPaths();
 
     LOG_INFO("playerbots", "-Calculating path costs");
     calculatePathCosts();
@@ -2749,7 +2805,7 @@ void TravelNodeMap::generatePaths(bool fullGen)
 
 void TravelNodeMap::generateAll()
 {
-    generatePaths(false);
+    generatePaths();
     hasToSave = true;
     saveNodeStore();
 
@@ -2769,7 +2825,7 @@ void TravelNodeMap::Init()
         if (hasToFullGen)
             generateNodes();
 
-        generatePaths(hasToFullGen);
+        generatePaths();
         hasToGen = false;
         hasToFullGen = false;
         saveNodeStore();
