@@ -3331,15 +3331,15 @@ bool MovementAction::CheckSplineProgress(TravelPlan& state)
         return false;
     }
 
-    // Stuck detection
+    // Stuck detection: abandon the plan, so the next MoveFarTo cycle plans a new route from the current
+    // position. Do not teleport to the end point: the route must stay validated by the navmesh.
     if (state.splineStartTime &&
         GetMSTimeDiffToNow(state.splineStartTime) > state.expectedDuration * 2 + (30 * IN_MILLISECONDS))
     {
         G3D::Vector3 const& endPt = state.walkPoints.back();
-        botAI->TeleportTo(WorldLocation(bot->GetMapId(), endPt.x, endPt.y, endPt.z));
-        state.splineActive = false;
-        state.walkPoints.clear();
-        return true;
+        EmitDebugMove("TravelPlan", "stuck-replan", endPt.x, endPt.y, endPt.z);
+        state.Reset();
+        return false;
     }
 
     return false;  // Still moving
