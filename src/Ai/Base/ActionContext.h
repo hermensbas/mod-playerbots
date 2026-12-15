@@ -61,6 +61,7 @@
 #include "RpgSubActions.h"
 #include "RtiAction.h"
 #include "SayAction.h"
+#include "SetAvoidAreaAction.h"
 #include "ShareQuestAction.h"
 #include "StayActions.h"
 #include "SuggestWhatToDoAction.h"
@@ -162,6 +163,7 @@ public:
         creators["delay"] = &ActionContext::delay;
         creators["greet"] = &ActionContext::greet;
         creators["check values"] = &ActionContext::check_values;
+        creators["set avoid area"] = &ActionContext::set_avoid_area;
         creators["ra"] = &ActionContext::ra;
         creators["apply poison"] = &ActionContext::apply_poison;
         creators["apply stone"] = &ActionContext::apply_stone;
@@ -304,6 +306,7 @@ private:
     static Action* move_out_of_collision(PlayerbotAI* botAI) { return new MoveOutOfCollisionAction(botAI); }
     static Action* move_random(PlayerbotAI* botAI) { return new MoveRandomAction(botAI); }
     static Action* check_values(PlayerbotAI* botAI) { return new CheckValuesAction(botAI); }
+    static Action* set_avoid_area(PlayerbotAI* botAI) { return new SetAvoidAreaAction(botAI); }
     static Action* greet(PlayerbotAI* botAI) { return new GreetAction(botAI); }
     static Action* check_mail(PlayerbotAI* botAI) { return new CheckMailAction(botAI); }
     static Action* drop_target(PlayerbotAI* botAI) { return new DropTargetAction(botAI); }

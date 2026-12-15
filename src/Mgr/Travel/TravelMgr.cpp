@@ -796,10 +796,12 @@ std::vector<WorldPosition> WorldPosition::getPathStepFrom(WorldPosition startPos
 
     PathGenerator path(pathUnit);
     // pathUnit may be a temp Creature (when no bot is supplied), which doesn't trip CreateFilter's bot
-    // block, so apply the same bot filter here: hard-exclude steep + lava and cost water, matching the
-    // runtime mover so planned routes stay walkable. Redundant-but-harmless when pathUnit is the bot.
+    // block, so apply the same bot filter here: hard-exclude steep + lava. Water costs 10, as in
+    // cmangos route planning (WorldPosition::getPathStepFrom), which also built the imported node graph.
     path.SetExcludeFlags(NAV_MAGMA | NAV_SLIME | NAV_GROUND_STEEP);
-    path.SetNavTerrainCost(NAV_WATER, 20.0f);
+    path.SetNavTerrainCost(NAV_WATER, 10.0f);
+    path.SetNavAreaCost(NAV_AREA_MOB_PROXIMITY, 5.0f);
+    path.SetNavAreaCost(NAV_AREA_MOB_AGGRO, 20.0f);
     auto result = getPathStepFrom(startPos, path);
 
     if (tempCreature)
@@ -953,6 +955,8 @@ std::vector<WorldPosition> WorldPosition::getPathFromPath(std::vector<WorldPosit
     // steep for a bot source, not a temp creature). Area costs mirror the reference.
     path.SetExcludeFlags(NAV_MAGMA | NAV_SLIME | NAV_GROUND_STEEP);
     path.SetNavTerrainCost(NAV_WATER, 10.0f);
+    path.SetNavAreaCost(NAV_AREA_MOB_PROXIMITY, 5.0f);
+    path.SetNavAreaCost(NAV_AREA_MOB_AGGRO, 20.0f);
     std::vector<WorldPosition> fullPath = runChain(path);
 
     if (tempCreature)
@@ -982,6 +986,8 @@ std::vector<WorldPosition> WorldPosition::getPathFromPath(std::vector<WorldPosit
                 softPath.SetExcludeFlags(NAV_MAGMA | NAV_SLIME);
                 softPath.SetNavTerrainCost(NAV_GROUND_STEEP, sPlayerbotAIConfig.BotSteepTravelCost);
                 softPath.SetNavTerrainCost(NAV_WATER, 10.0f);
+                softPath.SetNavAreaCost(NAV_AREA_MOB_PROXIMITY, 5.0f);
+                softPath.SetNavAreaCost(NAV_AREA_MOB_AGGRO, 20.0f);
                 fullPath = runChain(softPath);
             }
             delete softCreature;
