@@ -25,6 +25,10 @@ LastMovement::LastMovement(LastMovement& other)
     lastPath = other.lastPath;
     priority = other.priority;
     lastTransportEntry = other.lastTransportEntry;
+    transportArrival = other.transportArrival;
+    transportExit = other.transportExit;
+    transportSince = other.transportSince;
+    transportWaitEntry = other.transportWaitEntry;
 }
 
 void LastMovement::clear()
@@ -43,7 +47,7 @@ void LastMovement::clear()
     msTime = 0;
     lastdelayTime = 0;
     priority = MovementPriority::MOVEMENT_NORMAL;
-    lastTransportEntry = 0;
+    // The transport state stays: a bot on a transport must still leave it after its movement is cleared.
 }
 
 void LastMovement::Set(Unit* follow)
@@ -56,6 +60,9 @@ void LastMovement::Set(Unit* follow)
 
 void LastMovement::Set(uint32 mapId, float x, float y, float z, float ori, float delayTime, MovementPriority pri)
 {
+    // A point move replaces the travel route. Without this MoveTo2 reuses the old route after combat,
+    // loot or follow movement and walks back to rejoin it (cmangos overwrites the path on every move).
+    lastPath.clear();
     lastMoveToMapId = mapId;
     lastMoveToX = x;
     lastMoveToY = y;

@@ -20,8 +20,9 @@ public:
 
     bool IsActive() override;
 
-private:
-    bool IsPointInAreaTriggerZone(AreaTrigger const* atEntry, uint32 mapid, float x, float y, float z, float delta);
+    // Also used by the travel path, to know when the bot is in the trigger.
+    static bool IsPointInAreaTriggerZone(AreaTrigger const* atEntry, uint32 mapid, float x, float y, float z,
+                                         float delta);
 };
 
 #endif
