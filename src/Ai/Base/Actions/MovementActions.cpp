@@ -37,6 +37,7 @@
 #include "SpellInfo.h"
 #include "Timer.h"
 #include "Transport.h"
+#include "TransportMgr.h"
 #include "Unit.h"
 #include "Vehicle.h"
 #include "WaypointMovementGenerator.h"
@@ -52,6 +53,16 @@
 
 namespace
 {
+// A path that ends nearer than NO_PROGRESS_DISTANCE to the bot does not move it. This is a failure
+// only when the trip is longer than NO_PROGRESS_MIN_TRIP.
+constexpr float NO_PROGRESS_DISTANCE = 1.0f;
+constexpr float NO_PROGRESS_MIN_TRIP = 2.0f;
+
+// Limits for a transport leg. A transport that does not come to the stop position stored in the travel
+// nodes must not hold the bot at the dock or on the transport without end.
+constexpr uint32 TRANSPORT_MAX_WAIT_MS = 10 * MINUTE * IN_MILLISECONDS;
+constexpr uint32 TRANSPORT_MAX_RIDE_MS = 10 * MINUTE * IN_MILLISECONDS;
+
 // Conform a teleport destination's Z to the live ground when resolvable, and
 // REJECT an unresolved / out-of-bounds Z before it reaches Player::TeleportTo. A
 // baked travel-node position can carry Z = VMAP_INVALID_HEIGHT_VALUE (-200000),
@@ -61,7 +72,10 @@ namespace
 bool SafeBotTeleport(Player* bot, WorldPosition dst, float orientation)
 {
     float z = dst.GetPositionZ();
-    bot->UpdateAllowedPositionZ(dst.GetPositionX(), dst.GetPositionY(), z);
+    // UpdateAllowedPositionZ reads the ground of the map the bot is on now. For another map keep the
+    // stored Z, as cmangos does.
+    if (dst.GetMapId() == bot->GetMapId())
+        bot->UpdateAllowedPositionZ(dst.GetPositionX(), dst.GetPositionY(), z);
     if (z <= -2000.0f || !Acore::IsValidMapCoord(dst.GetPositionX(), dst.GetPositionY(), z))
         return false;
     return bot->TeleportTo(dst.GetMapId(), dst.GetPositionX(), dst.GetPositionY(), z, orientation);
@@ -451,7 +465,8 @@ bool MovementAction::MoveTo(uint32 mapId, float x, float y, float z, bool /*idle
             // generatePath false and are unaffected.
             if (generatePath)
             {
-                PathResult probe = GeneratePath(x, y, z);
+                // A partial path to a target that is far from the mesh is still a real navmesh path.
+                PathResult probe = GeneratePath(x, y, z, RELAXED_PATH_ACCEPT_MASK);
                 if (!probe.reachable)
                     return false;
             }
@@ -3331,15 +3346,15 @@ bool MovementAction::CheckSplineProgress(TravelPlan& state)
         return false;
     }
 
-    // Stuck detection
+    // Stuck detection: abandon the plan, so the next MoveFarTo cycle plans a new route from the current
+    // position. Do not teleport to the end point: the route must stay validated by the navmesh.
     if (state.splineStartTime &&
         GetMSTimeDiffToNow(state.splineStartTime) > state.expectedDuration * 2 + (30 * IN_MILLISECONDS))
     {
         G3D::Vector3 const& endPt = state.walkPoints.back();
-        botAI->TeleportTo(WorldLocation(bot->GetMapId(), endPt.x, endPt.y, endPt.z));
-        state.splineActive = false;
-        state.walkPoints.clear();
-        return true;
+        EmitDebugMove("TravelPlan", "stuck-replan", endPt.x, endPt.y, endPt.z);
+        state.Reset();
+        return false;
     }
 
     return false;  // Still moving
@@ -3606,22 +3621,15 @@ bool MovementAction::UseTaxi(PlayerbotAI* botAI, uint32 entry, bool needNpc)
     return goTaxi;
 }
 
-bool MovementAction::MoveOnTransport(PlayerbotAI* botAI, Transport* transport, bool doTeleport)
+bool MovementAction::MoveOnTransport(PlayerbotAI* botAI, Transport* transport, bool /*doTeleport*/)
 {
     Player* bot = botAI->GetBot();
     if (!transport)
         return false;
 
-    // PORT-TODO: the source walks onto a transport using
-    // WorldPosition::RandomPointOnTrans + getPathStepFrom(transport-offset) +
-    // toPointsArray, none of which exist in the target (AC has no transport
-    // navmesh — see transport-navmesh-gap). v1 supports only the teleport path
-    // (transportTeleportType > 0), which AC fully handles: relocate the bot to
-    // the transport, then board. The spline-walk-onto-transport variant is
-    // deferred to the transport-navmesh chapter.
-    if (!doTeleport)
-        return false;
-
+    // cmangos can also walk the bot onto the transport, along the navmesh of the transport. This core
+    // has no transport navmesh. The bot always goes on by relocation, for each TransportTeleportType:
+    // a refusal here would hold the bot at the dock.
     WorldPosition transPos(transport);
     bot->GetMap()->PlayerRelocation(bot, transPos.GetPositionX(), transPos.GetPositionY(),
                                     transPos.GetPositionZ(), bot->GetOrientation());
@@ -3630,28 +3638,21 @@ bool MovementAction::MoveOnTransport(PlayerbotAI* botAI, Transport* transport, b
     return true;
 }
 
-bool MovementAction::MoveOffTransport(PlayerbotAI* botAI, WorldPosition exitPos, bool doTeleport)
+bool MovementAction::MoveOffTransport(PlayerbotAI* botAI, WorldPosition exitPos, bool /*doTeleport*/)
 {
     Player* bot = botAI->GetBot();
 
     if (!bot->GetTransport())
         return false;
 
-    Transport* transport = bot->GetTransport();
-    transport->RemovePassenger(bot);
+    // The caller that puts the bot on the transport gives no exit position. Stay on the transport: a
+    // teleport to the empty position sends the bot to the origin of map 0.
+    if (!exitPos)
+        return false;
 
-    // PORT-TODO: the source's spline disembark path uses getPathStepFrom +
-    // toPointsArray (transport navmesh), absent in the target. v1 supports the
-    // teleport disembark (transportTeleportType > 0), which AC fully handles.
-    if (doTeleport)
-    {
-        SafeBotTeleport(bot, exitPos, exitPos.GetOrientation());
-        return true;
-    }
-
-    bot->NearTeleportTo(bot->m_movementInfo.pos.GetPositionX(), bot->m_movementInfo.pos.GetPositionY(),
-                        bot->m_movementInfo.pos.GetPositionZ(), bot->m_movementInfo.pos.GetOrientation());
-    return false;
+    // cmangos can also walk the bot off, along the navmesh of the transport. This core has no transport
+    // navmesh, so the bot always leaves by teleport. The teleport removes the bot from the transport.
+    return SafeBotTeleport(bot, exitPos, exitPos.GetOrientation());
 }
 
 bool MovementAction::UseTransport(PlayerbotAI* botAI, uint32 entry, WorldPosition dockPosition,
@@ -3665,15 +3666,14 @@ bool MovementAction::UseTransport(PlayerbotAI* botAI, uint32 entry, WorldPositio
     if (transport)
     {
         if (dockPosition.GetMapId() == bot->GetMapId() &&
-            dockPosition.sqDistance2d(WorldPosition(transport)) < INTERACTION_DISTANCE * INTERACTION_DISTANCE)
+            dockPosition.sqDistance2d(WorldPosition(transport)) < INTERACTION_DISTANCE * INTERACTION_DISTANCE &&
+            MoveOffTransport(botAI, exitPosition, doTeleport))
         {
-            MoveOffTransport(botAI, exitPosition, doTeleport);
             return true;
         }
 
-        if (urand(0, 50))
-            MoveOnTransport(botAI, transport, doTeleport);
-
+        // cmangos moves the bot to a new random point on the deck here. Without a navmesh on the
+        // transport there is no such point, so the bot stays where it is.
         return false;
     }
 
@@ -3710,28 +3710,26 @@ bool MovementAction::WaitForTransport()
 
     Transport* transport = bot->GetTransport();
 
-    if (!transport || transport->GetEntry() != lastMove.lastTransportEntry || lastMove.lastPath.empty() ||
-        lastMove.lastPath.getPath().front().type != PathNodeType::NODE_TRANSPORT ||
-        lastMove.lastPath.getPath().front().entry != lastMove.lastTransportEntry)
+    if (!transport || transport->GetEntry() != lastMove.lastTransportEntry)
     {
         lastMove.lastTransportEntry = 0;
         return false;
     }
 
-    TravelPath path = lastMove.lastPath;
+    // The bot rides. It leaves when the transport is at the stop position of the far side. cmangos
+    // reads that position from the stored path; here it is stored when the bot goes on the transport,
+    // so a new path or a new destination does not end the ride.
+    bool left = UseTransport(botAI, lastMove.lastTransportEntry, lastMove.transportArrival, lastMove.transportExit,
+                             true);
 
-    if (!path.UpcommingSpecialMovement(WorldPosition(bot), 0.0f, bot->GetTransport()))
-        return false;
+    // The transport did not come to the stored stop position. Leave it, or the bot rides without end.
+    if (!left && GetMSTimeDiffToNow(lastMove.transportSince) > TRANSPORT_MAX_RIDE_MS)
+        left = MoveOffTransport(botAI, lastMove.transportExit, true);
 
-    PathNodePoint dockPoint = path.getPath().front();
-    PathNodePoint telePoint = *std::next(path.getPath().begin());
+    if (left)
+        lastMove.lastTransportEntry = 0;
 
-    if (!UseTransport(botAI, dockPoint.entry, dockPoint.point, telePoint.point,
-                      sPlayerbotAIConfig.TransportTeleportType > 0))
-        return true;
-
-    lastMove.lastTransportEntry = 0;
-    return false;
+    return true;
 }
 
 bool MovementAction::FlyDirect(WorldPosition const& /*startPosition*/, WorldPosition const& /*endPosition*/,
@@ -3881,7 +3879,7 @@ TravelPath MovementAction::ResolveMovePath(WorldPosition const& startPosition, W
     if (!outMovePath.empty())
     {
         bool const noProgress = outMovePath.getPointPath().size() < 2 ||
-            (startPos.distance(outMovePath.getBack()) < 1.0f && totalDistance > 2.0f);
+            (startPos.distance(outMovePath.getBack()) < NO_PROGRESS_DISTANCE && totalDistance > NO_PROGRESS_MIN_TRIP);
         if (noProgress)
             outMovePath.clear();
     }
@@ -3971,41 +3969,64 @@ bool MovementAction::HandleSpecialMovement(TravelPath& path)
             return SafeBotTeleport(bot, nextPoint.point, nextPoint.point.GetOrientation());
     }
 
-    // We are getting 'on' transport.
-    if (nextPoint.type == PathNodeType::NODE_TRANSPORT)
+    // Transport leg. The bot is at the dock (TravelPath::UpcommingSpecialMovement).
+    if (currentPoint.type == PathNodeType::NODE_TRANSPORT || nextPoint.type == PathNodeType::NODE_TRANSPORT)
     {
-        bool usedTransport = UseTransport(botAI, nextPoint.entry, nextPoint.point, WorldPosition(),
-                                          sPlayerbotAIConfig.TransportTeleportType > 0);
+        std::vector<PathNodePoint> const& points = path.getPath();
+        auto const isTransportPoint = [](PathNodePoint const& point)
+        { return point.type == PathNodeType::NODE_TRANSPORT; };
+        auto legFirst = std::find_if(points.begin(), points.end(), isTransportPoint);
+        auto exitPoint = std::find_if_not(legFirst, points.end(), isTransportPoint);
 
-        if (usedTransport)
-            AI_VALUE(LastMovement&, "last movement").lastTransportEntry = nextPoint.entry;
+        LastMovement& lastMove = AI_VALUE(LastMovement&, "last movement");
 
-        WaitForReach(1000.0f);
-        return true;
-    }
-
-    if (currentPoint.type == PathNodeType::NODE_TRANSPORT)
-    {
-        bool usedTransport = UseTransport(botAI, currentPoint.entry, currentPoint.point, nextPoint.point,
-                                          sPlayerbotAIConfig.TransportTeleportType > 0);
-
-        uint32 lastTransportEntry = 0;
-
-        if (!usedTransport)
+        // The route ends on the transport. There is no position on land to go to.
+        if (exitPoint == points.end())
         {
-            if (bot->GetTransport())
-                lastTransportEntry = nextPoint.entry;
-        }
-        else
-        {
-            if (!bot->GetTransport())
-                return SafeBotTeleport(bot, nextPoint.point, nextPoint.point.GetOrientation());
-
-            lastTransportEntry = nextPoint.entry;
+            lastMove.setPath(TravelPath());
+            return false;
         }
 
-        if (lastTransportEntry)
-            AI_VALUE(LastMovement&, "last movement").lastTransportEntry = lastTransportEntry;
+        uint32 const entry = legFirst->entry;
+
+        // The bot rides a ship or a zeppelin in mode 0 and 1. Mode 2 does not ride. An elevator is not
+        // in the transport list of the map, so the bot cannot wait for it: it goes across by teleport.
+        bool const rides = sPlayerbotAIConfig.TransportTeleportType < 2 && sTransportMgr->GetTransportTemplate(entry);
+        bool crossNow = !rides;
+
+        if (rides)
+        {
+            uint32 const waited = GetMSTimeDiffToNow(lastMove.transportSince);
+
+            // cmangos UseTransport: go on the transport when it is at the stop position of this dock.
+            if (UseTransport(botAI, entry, legFirst->point, WorldPosition(), true))
+            {
+                lastMove.lastTransportEntry = entry;
+                lastMove.transportArrival = std::prev(exitPoint)->point;
+                lastMove.transportExit = exitPoint->point;
+                lastMove.transportSince = getMSTime();
+                lastMove.transportWaitEntry = 0;
+            }
+            else if (lastMove.transportWaitEntry != entry || waited > 2 * TRANSPORT_MAX_WAIT_MS)
+            {
+                // A new wait. A wait older than two times the limit is from an earlier visit.
+                lastMove.transportWaitEntry = entry;
+                lastMove.transportSince = getMSTime();
+            }
+            else if (waited > TRANSPORT_MAX_WAIT_MS)
+            {
+                // The transport did not come to the stored stop position. Do not wait without end.
+                crossNow = true;
+            }
+        }
+
+        if (crossNow)
+        {
+            lastMove.transportWaitEntry = 0;
+            EmitDebugMove("Special", "transport-teleport", exitPoint->point.GetPositionX(),
+                          exitPoint->point.GetPositionY(), exitPoint->point.GetPositionZ());
+            return SafeBotTeleport(bot, exitPoint->point, bot->GetOrientation());
+        }
 
         WaitForReach(1000.0f);
         return true;
@@ -4103,74 +4124,22 @@ void MovementAction::DispatchMovement(TravelPath movePath, bool generatePath, bo
     else
     {
         GeneratePathAvoidingHazards(path);
-
-        std::vector<G3D::Vector3> pointPath;
-        pointPath.reserve(path.size() + 1);
-        pointPath.emplace_back(WorldPosition(bot).getVector3());
-        for (auto& p : path)
-            pointPath.emplace_back(p.GetPositionX(), p.GetPositionY(), p.GetPositionZ());
-
-        // Density guard: the spline interpolates STRAIGHT between
-        // control points, so an over-long gap (sparse tail, degraded
-        // link, stale cache) would walk the bot through terrain and
-        // air for the whole stretch. Truncate the dispatch at the
-        // first such gap — the bot walks the dense prefix and the
-        // next re-resolution continues from there. Dense sources
-        // space points a few yards apart; 50y is far beyond any
-        // legitimate spacing.
-        // Start at i=2: never truncate the FIRST segment (bot -> first
-        // waypoint). Truncating there would resize to a single point and
-        // return with no movement at all — a hard stall. Dense navmesh
-        // paths (~4y spacing) never trip this; it only guards against a
-        // sparse tail (degraded node leg / shortcut), and the bot must
-        // still advance along its first leg and re-resolve next tick.
-        constexpr float MAX_SPLINE_SEGMENT = 50.0f;
-        bool truncated = false;
-        for (size_t i = 2; i < pointPath.size(); ++i)
-        {
-            if ((pointPath[i] - pointPath[i - 1]).length() > MAX_SPLINE_SEGMENT)
-            {
-                pointPath.resize(i);
-                truncated = true;
-                break;
-            }
-        }
-        if (pointPath.size() < 2)
+        if (path.empty())
             return;
-        if (truncated)
-        {
-            // Wait for the dispatched prefix, not the full path.
-            size = 0.0f;
-            for (size_t i = 1; i < pointPath.size(); ++i)
-                size += (pointPath[i] - pointPath[i - 1]).length();
-        }
 
-        // Use the ALREADY-COMPUTED navmesh path (MoveSplinePath ->
-        // EscortMovementGenerator) instead of MovePoint(path.back(),
-        // generatePath=true). The latter THROWS AWAY the good path and re-runs
-        // PathGenerator from the bot to the endpoint; for many travel targets
-        // that re-gen returns a degenerate/0-length path -> the spline
-        // finalises instantly -> the bot moves ~0 and stays "traveling"
-        // forever. Following the precomputed point path avoids the redundant,
-        // failure-prone re-generation.
-        // Ground-conform each control point (cmangos parity). The travel-node
-        // route is now dense end-to-end (dense begin + tail legs from getFullPath
-        // plus the dense cached node-link paths), so this per-point snap is all
-        // that is needed for the spline to follow the terrain.
-        for (auto& p : pointPath)
-        {
-            if (bot->GetTransport())
-                bot->GetTransport()->CalculatePassengerPosition(p.x, p.y, p.z);
-            bot->UpdateAllowedPositionZ(p.x, p.y, p.z);
-            if (bot->GetTransport())
-                bot->GetTransport()->CalculatePassengerOffset(p.x, p.y, p.z);
-        }
+        movePosition = path.back();
 
-        // Report the ACTUALLY dispatched endpoint (post-truncation), not
-        // the pre-truncation path end — the step reading overstated
-        // truncated dispatches.
-        EmitDebugMove("Dispatch", "spline", pointPath.back().x, pointPath.back().y, pointPath.back().z);
-        mm.MoveSplinePath(&pointPath, moveMode);
+        // cmangos DispatchMovement: send only the end point of the clipped path and let the core find
+        // the path from where the bot stands now. The travel path is the route to follow, not a
+        // spline to replay: replaying it leaves the leg from the bot to the first point unchecked, and
+        // never tests the stored node paths against the live navmesh and the mob area costs.
+        // forceDestination must be false: with it the core replaces an incomplete path with a
+        // straight line to the destination.
+        mm.MovePoint(movePosition.GetMapId(), movePosition.GetPositionX(), movePosition.GetPositionY(),
+                     movePosition.GetPositionZ(), moveMode, bot->IsFlying() ? bot->GetSpeed(MOVE_FLIGHT) : 0.f,
+                     0.f, !bot->IsFlying(), false);
+        EmitDebugMove("Dispatch", "movepoint-path", movePosition.GetPositionX(), movePosition.GetPositionY(),
+                      movePosition.GetPositionZ());
     }
 
     WaitForReach(size);
@@ -4238,48 +4207,8 @@ bool MovementAction::MoveTo2(WorldPosition const& endPos, bool idle, bool react,
 
     if (movePath.empty())
     {
-        // Nothing resolves from HERE at all — the bot is usually
-        // standing on a poly its own nav filter excludes (a steep
-        // ledge it strayed onto): probes and begin legs all fail from
-        // such a start and the bot freezes in place, re-resolving
-        // every tick. Step to the nearest walkable poly so the next
-        // resolution has a valid start. A short visible walk — safe
-        // with players watching, unlike the teleport recovery.
-        if (mover == bot && !bot->GetTransport())
-        {
-            WorldPosition correct = startPos;
-            if (correct.ClosestCorrectPoint(10.0f, 10.0f))
-            {
-                float const stepDist = startPos.distance(correct);
-                // LOS guard: ClosestCorrectPoint searches in every
-                // direction and can snap to a walkable poly on the OTHER
-                // side of a wall (treehouse interiors) — the raw step then
-                // glitches the bot straight through. Only step to a point
-                // we can actually see.
-                bool const stepVisible =
-                    bot->IsWithinLOS(correct.GetPositionX(), correct.GetPositionY(),
-                                     correct.GetPositionZ() + bot->GetCollisionHeight());
-                // >2y: a sub-2y nudge never unblocks anything — the bot
-                // just inches in place tick after tick (visible as
-                // hover-jitter) while the real blocker is elsewhere.
-                // Skipping lets the no-path failure surface so caller
-                // fallbacks (POI rotation, travel retry) take over.
-                if (stepDist > 2.0f && stepDist < 15.0f && stepVisible)
-                {
-                    bot->GetMotionMaster()->Clear();
-                    bot->GetMotionMaster()->MovePoint(
-                        correct.GetMapId(),
-                        Position(correct.GetPositionX(), correct.GetPositionY(), correct.GetPositionZ(), 0.f),
-                        FORCED_MOVEMENT_RUN, 0.f, false);
-                    EmitDebugMove("MoveTo2", "unstick-step", correct.GetPositionX(), correct.GetPositionY(),
-                                  correct.GetPositionZ());
-                    WaitForReach(stepDist);
-                    return true;
-                }
-            }
-        }
-        // Make failure visible: the MoveFar line already printed intent,
-        // so a silent false here reads as if the move went out.
+        // No path: fail, as cmangos MoveTo2 does. Do not step to the nearest poly in a straight line;
+        // that move is not validated by the navmesh. The caller handles the failure.
         EmitDebugMove("MoveTo2", "no-path", endPos.GetPositionX(), endPos.GetPositionY(), endPos.GetPositionZ());
         return false;
     }
@@ -4310,11 +4239,15 @@ bool MovementAction::MoveTo2(WorldPosition const& endPos, bool idle, bool react,
     if (movePath.empty())
         return false;
 
-    // PORT-TODO: the source snaps underwater waypoints to the water surface via
-    // WorldPosition::setAtWaterSurface() (absent in the target) when the
-    // destination is not itself underwater. That is a swim-at-surface
-    // refinement; v1 leaves the navmesh-resolved Z, so the bot still reaches
-    // the destination (possibly hugging the bottom rather than the surface).
+    // The clipped path ends where the bot stands, but the destination is not reached. A dispatch does not
+    // move the bot. Fail and drop the path, so the caller counts the failure and the next call finds a
+    // new path.
+    if (totalDistance > NO_PROGRESS_MIN_TRIP && startPos.distance(movePath.getBack()) < NO_PROGRESS_DISTANCE)
+    {
+        EmitDebugMove("MoveTo2", "no-progress", endPos.GetPositionX(), endPos.GetPositionY(), endPos.GetPositionZ());
+        lastMove.setPath(TravelPath());
+        return false;
+    }
 
     if (!react)
     {
@@ -4375,6 +4308,19 @@ bool MovementAction::MoveTo2(WorldPosition const& endPos, bool idle, bool react,
         WorldPosition movePosition = movePath.getBack();
         UpdateFlyingState(movePosition, totalDistance, startPos.GetPositionZ(),
                           sPlayerbotAIConfig.ReactDistance, isWalking);
+    }
+
+    // cmangos MoveTo2: a bot that swims stays at the water surface, unless the destination is under water.
+    // This is done only for a bot in the water, which moves in a straight line. A bot on land needs the
+    // navmesh point below the water to find its path.
+    if (!generatePath && bot->IsInWater() && movePath.getPath().front().point.GetMapId() == endPosNc.GetMapId() &&
+        !endPosNc.isUnderWater())
+    {
+        for (PathNodePoint& pathPoint : movePath.getPath())
+        {
+            if (pathPoint.point.isUnderWater())
+                pathPoint.point.setAtWaterSurface();
+        }
     }
 
     DispatchMovement(movePath, generatePath, masterWalking);

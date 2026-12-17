@@ -250,6 +250,29 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
 {
     NewRpgInfo& info = botAI->rpgInfo;
     NewRpgStatus status = info.GetStatus();
+
+    // The retry limit of the cmangos travel target: the navmesh has no path to the destination of
+    // this status. End the status so the bot chooses again.
+    if (info.moveFarRetry > NewRpgInfo::MOVE_FAR_MAX_RETRY)
+    {
+        info.moveFarRetry = 0;
+        info.moveFarPos = WorldPosition();
+        if (status != RPG_IDLE)
+        {
+            if (auto* doQuest = std::get_if<NewRpgInfo::DoQuest>(&info.data); doQuest && doQuest->questId)
+            {
+                // Do not choose this quest again at once.
+                botAI->lowPriorityQuest.insert(doQuest->questId);
+                botAI->RecordQuestAbandoned(doQuest->questId, QuestAbandonReason::NoProgress);
+            }
+
+            LOG_DEBUG("playerbots", "[New RPG] {} ends status {}: no path to its destination", bot->GetName(),
+                      uint32(status));
+            info.ChangeToIdle();
+            return true;
+        }
+    }
+
     switch (status)
     {
         case RPG_IDLE:
@@ -576,11 +599,9 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
         if (dz == INVALID_HEIGHT || dz == VMAP_INVALID_HEIGHT_VALUE)
             return false;
 
-        // The top-down probe above lands on the topmost surface; for an
-        // objective inside a cave that is the hill ABOVE it. Refine the
-        // height from the objective's actual spawns when they exist near
-        // the POI, so the destination is the cave floor, not the roof.
-        dz = ResolveQuestPOIDestZ(data.quest, objectiveIdx, dx, dy, dz);
+        // The probe from above gives the top surface. For an objective in a cave, that is the hill above
+        // it. When the spawns of the objective are on a different level, go to the nearest spawn.
+        dz = ResolveQuestPOIDest(data.quest, objectiveIdx, dx, dy, dz);
 
         WorldPosition pos(bot->GetMapId(), dx, dy, dz);
         data.lastReachPOI = 0;
@@ -827,26 +848,14 @@ bool NewRpgDoQuestAction::DoCompletedQuest(NewRpgInfo::DoQuest& data)
         if (dz == INVALID_HEIGHT || dz == VMAP_INVALID_HEIGHT_VALUE)
             return false;
 
-        // The top-down probe lands on the terrain; quest enders on
-        // treehouse platforms or towers sit well above it. Refine the
-        // height from the ender's actual spawn so the walk targets the
-        // platform (and routes up its ramp) instead of the ground
-        // below it.
-        dz = ResolveQuestTurnInDestZ(questId, dx, dy, dz);
+        // The probe from above gives the terrain. A quest ender on a platform or in a tower is on a
+        // different level. In that case go to the spawn of the quest ender.
+        dz = ResolveQuestTurnInDest(questId, dx, dy, dz);
 
         WorldPosition pos(bot->GetMapId(), dx, dy, dz);
         data.lastReachPOI = 0;
         data.pos = pos;
         data.objectiveIdx = -1;
-
-        // Drop the spline + lastPath that DoIncompleteQuest committed
-        // to the now-completed objective. Without this, MoveFarTo on
-        // the next tick hits the bot->isMoving() / lastPath-reuse
-        // early-exits at the top of MoveFarTo and rides the stale
-        // path instead of replanning toward the turn-in POI. (This
-        // is what `.playerbot bot self` masks by recreating the AI.)
-        bot->GetMotionMaster()->Clear();
-        AI_VALUE(LastMovement&, "last movement").clear();
     }
 
     if (data.pos == WorldPosition())

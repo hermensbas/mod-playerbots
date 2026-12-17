@@ -747,6 +747,7 @@ public:
     void printNodeStore();
     void saveNodeStore();
     void LoadNodeStore();
+    void RepairLoadedPaths();
 
     bool cropUselessNode(TravelNode* startNode);
     TravelNode* addZoneLinkNode(TravelNode* startNode);

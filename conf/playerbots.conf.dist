@@ -444,18 +444,6 @@ Playerbots.GuardDistance = 100.0
 Playerbots.ReactDistance = 150.0
 
 #
-#    Playerbots.BotSteepTravelCost
-#        Detour traversal cost for 50-60deg NAV_GROUND_STEEP slopes when a bot's
-#        travel path can find NO flatter route (e.g. a mountain edge leading to a
-#        ledge NPC). The bot then follows the steep edge as a last resort instead
-#        of wedging. At 100, one steep yard costs as much as 100 flat yards, so
-#        any existing way around always beats crossing a ridge.
-#        0 = strict hard-exclude (bots never touch steep, but stall at such targets).
-#        The >60deg cliff has no navmesh, so the top is never crossable either way.
-#        Default: 100.0
-Playerbots.BotSteepTravelCost = 100.0
-
-#
 #
 ####################################################################################################
 
@@ -1467,10 +1455,13 @@ Playerbots.RpgTargetSearchDistance = 150.0
 Playerbots.CollectDetailedQuestStats = 0
 
 # How bots traverse transport (boat/zeppelin) legs on travel-node routes:
-#   0/1 = walk to the dock and ride the transport
-#   2   = teleport across the transport leg
-# Default: 2
-Playerbots.TransportTeleportType = 2
+#   0/1 = walk to the dock, wait for the transport, ride it and leave it at the other dock.
+#         The bot goes on and off by teleport: there is no navmesh on a transport.
+#   2   = walk to the dock and teleport across the transport leg
+# A bot that waits or rides longer than 10 minutes teleports across. Elevators are always crossed by
+# teleport.
+# Default: 1
+Playerbots.TransportTeleportType = 1
 
 # Control probability weights for RPG status of bots. Takes effect only when the status meets its premise.​
 # Sum of weights need not be 100. Set to 0 to disable the status.

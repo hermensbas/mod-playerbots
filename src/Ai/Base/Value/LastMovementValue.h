@@ -41,6 +41,10 @@ public:
         nextTeleport = other.nextTeleport;
         priority = other.priority;
         lastTransportEntry = other.lastTransportEntry;
+        transportArrival = other.transportArrival;
+        transportExit = other.transportExit;
+        transportSince = other.transportSince;
+        transportWaitEntry = other.transportWaitEntry;
         return *this;
     };
 
@@ -72,6 +76,12 @@ public:
     // Entry of the transport the bot is mid-journey on; used by the
     // cross-continent transport leg to resume boarding/disembarking.
     uint32 lastTransportEntry = 0;
+    // The ride: where the transport stops on the far side, and where the bot goes on land from there.
+    WorldPosition transportArrival;
+    WorldPosition transportExit;
+    // The time the bot went on the transport, or the time it started to wait for transportWaitEntry.
+    uint32 transportSince = 0;
+    uint32 transportWaitEntry = 0;
 };
 
 class LastMovementValue : public ManualSetValue<LastMovement&>

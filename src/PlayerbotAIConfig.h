@@ -114,7 +114,7 @@ public:
     bool DynamicReactDelay;
     float SightDistance, SpellDistance, ReactDistance, GrindDistance, LootDistance, ShootDistance, FleeDistance,
         TooCloseDistance, MeleeDistance, FollowDistance, WhisperDistance, ContactDistance, AoeRadius, RpgDistance,
-        TargetPosRecalcDistance, FarDistance, HealDistance, AggroDistance, WalkDistance, BotSteepTravelCost,
+        TargetPosRecalcDistance, FarDistance, HealDistance, AggroDistance, WalkDistance,
         WanderMaxDistance, GuardDistance;
     uint32 TransportTeleportType;
     uint32 CriticalHealth, LowHealth, MediumHealth, AlmostFullHealth;

@@ -104,6 +104,19 @@ struct NewRpgInfo
     bool HasActiveTravelPlan() const { return travelPlan.IsActive(); }
     void ClearTravel() { travelPlan.Reset(); }
 
+    // MOVE_FAR
+    // The destination of the last MoveFarTo, to tell a new destination from a move in progress.
+    WorldPosition moveFarPos;
+    // The retry counter of the cmangos travel target: +2 for a move that found no path, -1 for a move
+    // that started. Above MOVE_FAR_MAX_RETRY the status ends, so a destination the navmesh cannot
+    // reach does not hold the bot forever.
+    uint32 moveFarRetry{0};
+    static constexpr uint32 MOVE_FAR_MAX_RETRY = 10;
+    // The approach point of an object moves a little between calls. A destination nearer than this to
+    // the last one is the same destination, so the retry counter continues.
+    static constexpr float MOVE_FAR_SAME_DEST_RANGE = 10.0f;
+    // END MOVE_FAR
+
     // QUEST GIVER
     ObjectGuid questGiver;  // giver the bot is walking to or talking with
     uint32 questGiverSince{0};

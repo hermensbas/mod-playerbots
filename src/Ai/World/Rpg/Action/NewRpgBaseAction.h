@@ -85,10 +85,10 @@ protected:
     bool IsMarkedUnreachable(ObjectGuid guid) const;
 
     bool GetQuestPOIPosAndObjectiveIdx(uint32 questId, std::vector<POIInfo>& poiInfo, bool toComplete = false);
-    float ResolveQuestPOIDestZ(Quest const* quest, int32 objectiveIdx, float dx, float dy, float surfaceZ);
-    float ResolveQuestTurnInDestZ(uint32 questId, float dx, float dy, float surfaceZ);
-    float NearestQuestSpawnZ(std::vector<uint32> const& creatureEntries, std::vector<uint32> const& goEntries,
-                             float dx, float dy, float surfaceZ);
+    float ResolveQuestPOIDest(Quest const* quest, int32 objectiveIdx, float& dx, float& dy, float surfaceZ);
+    float ResolveQuestTurnInDest(uint32 questId, float& dx, float& dy, float surfaceZ);
+    float NearestQuestSpawnPos(std::vector<uint32> const& creatureEntries, std::vector<uint32> const& goEntries,
+                               float& dx, float& dy, float surfaceZ);
     static WorldPosition SelectRandomGrindPos(Player* bot);
     static WorldPosition SelectRandomCampPos(Player* bot);
     bool SelectRandomFlightTaxiNode(uint32& flightMasterEntry, WorldPosition& flightMasterPos, std::vector<uint32>& path);
@@ -99,8 +99,9 @@ protected:
     /* FOR QUEST GIVER */
     // Time on one giver, walking and interacting, after which it is skipped until the next IDLE.
     const uint32 questGiverGiveUpTime = 60 * IN_MILLISECONDS;
-    // A longer pause (combat, eating) starts the timer over.
-    const uint32 questGiverRetryGap = 5 * IN_MILLISECONDS;
+    // A longer pause (combat, eating) starts the timer over. The gap must be longer than the sleep of
+    // the AI after a move (MaxWaitForMove), or each step of the walk starts the timer over.
+    const uint32 questGiverRetryGap = 30 * IN_MILLISECONDS;
 };
 
 #endif
