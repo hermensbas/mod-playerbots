@@ -4172,6 +4172,10 @@ bool MovementAction::MoveTo2(WorldPosition const& endPos, bool idle, bool react,
 
     LastMovement& lastMove = AI_VALUE(LastMovement&, "last movement");
 
+    // The ride or the wait at the dock first: the teleport throttle below can sleep the AI past the stop.
+    if (WaitForTransport())
+        return true;
+
     bool detailedMove = botAI->AllowActivity(DETAILED_MOVE_ACTIVITY, true);
     if (!detailedMove && lastMove.nextTeleport)
     {
@@ -4184,9 +4188,6 @@ bool MovementAction::MoveTo2(WorldPosition const& endPos, bool idle, bool react,
     }
     else
         lastMove.nextTeleport = 0;
-
-    if (WaitForTransport())
-        return true;
 
     WorldPosition startPos(bot);
     float totalDistance = startPos.distance(endPos);

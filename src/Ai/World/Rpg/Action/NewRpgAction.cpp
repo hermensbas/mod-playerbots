@@ -32,9 +32,36 @@
 #include "Timer.h"
 #include "TravelMgr.h"
 #include "WaypointMovementGenerator.h"
+#include "WithinAreaTrigger.h"
 #include "G3D/Vector2.h"
 #include <cmath>
 #include <cstdlib>
+
+namespace
+{
+// A bot within this 2D distance of a quest marker has arrived when the navmesh has no path to the
+// height of the marker (a roof or a tree top above the bot).
+constexpr float POI_REACH_DISTANCE = 10.0f;
+
+// The area trigger at Rut'theran Village that teleports to Darnassus.
+constexpr uint32 RUT_THERAN_PORTAL_TRIGGER = 542;
+
+// WANDER_NPC chooses another target after this many approaches in a row without a navmesh point.
+constexpr uint32 WANDER_NPC_MAX_MOVE_FAILS = 3;
+
+// The quest travel waits for eat and drink (relevance below DO_QUEST) under these values. They are the
+// thresholds of the "low health" and "medium mana" triggers of the food strategy.
+bool NeedsRest(Player* bot)
+{
+    if (bot->IsInCombat())
+        return false;
+
+    if (bot->GetHealthPct() < sPlayerbotAIConfig.LowHealth)
+        return true;
+
+    return bot->getPowerType() == POWER_MANA && bot->GetPowerPct(POWER_MANA) < sPlayerbotAIConfig.MediumMana;
+}
+}  // namespace
 
 void TellRpgStatusAction::WhisperStatusChange(Player* owner, std::string const& statusName)
 {
@@ -251,6 +278,17 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
     NewRpgInfo& info = botAI->rpgInfo;
     NewRpgStatus status = info.GetStatus();
 
+    // During a flight the status does not time out and the lottery does not run: a new status would
+    // choose its destination around a position in the air.
+    if (bot->IsInFlight())
+        return false;
+
+    // A bot on a transport is driven by the ride, every tick, whatever its status (cmangos drives the
+    // travel target every tick). Without this the bot rides past its stop when the status changes
+    // aboard, until a later status moves it.
+    if (bot->GetTransport() && WaitForTransport())
+        return true;
+
     // The retry limit of the cmangos travel target: the navmesh has no path to the destination of
     // this status. End the status so the bot chooses again.
     if (info.moveFarRetry > NewRpgInfo::MOVE_FAR_MAX_RETRY)
@@ -284,10 +322,17 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
             auto& data = std::get<NewRpgInfo::GoGrind>(info.data);
             WorldPosition& originalPos = data.pos;
             assert(data.pos != WorldPosition());
-            // GO_GRIND -> WANDER_RANDOM
-            if (bot->GetExactDist(originalPos) < 10.0f)
+            // GO_GRIND -> WANDER_RANDOM. In 2D: the grind spot is a creature spawn, which can be in the
+            // air or under water.
+            if (bot->GetExactDist2d(originalPos) < 10.0f)
             {
                 info.ChangeToWanderRandom();
+                return true;
+            }
+
+            if (info.HasStatusPersisted(statusGoTravelDuration))
+            {
+                info.ChangeToIdle();
                 return true;
             }
             break;
@@ -301,6 +346,12 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
             if (bot->GetExactDist(originalPos) < 10.0f)
             {
                 info.ChangeToWanderNpc();
+                return true;
+            }
+
+            if (info.HasStatusPersisted(statusGoTravelDuration))
+            {
+                info.ChangeToIdle();
                 return true;
             }
             break;
@@ -496,8 +547,21 @@ bool NewRpgWanderNpcAction::Execute(Event /*event*/)
     }
     else
     {
-        if (MoveWorldObjectTo(data.npcOrGo))
+        if (MoveWorldObjectTo(data.npcOrGo, INTERACTION_DISTANCE, true))
+        {
+            data.moveFails = 0;
             return true;
+        }
+
+        // No navmesh point next to the NPC several times in a row: choose another target.
+        if (++data.moveFails >= WANDER_NPC_MAX_MOVE_FAILS)
+        {
+            info.ignoredQuestGivers.insert(data.npcOrGo);
+            data.npcOrGo = ObjectGuid();
+            data.moveFails = 0;
+            return true;
+        }
+
         // NPC pathing failed (random offset in a wall, mmap hiccup, etc).
         // Take a small random step so the next tick retries from a
         // different spot instead of staring at the NPC from afar.
@@ -618,6 +682,10 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
         if (HasNearbyQuestMob(15.0f))
             return false;
 
+        // Let the bot eat and drink before it travels on.
+        if (NeedsRest(bot))
+            return false;
+
         // Note: previously yielded ~10%/tick when any hostile was
         // within 25y. That overrode the do-quest multiplier in
         // practice (combined with bots getting aggroed on the way,
@@ -631,8 +699,13 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
 
         if (MoveFarTo(data.pos))
             return true;
-        // sampler found nothing — nudge so next tick tries a new pos
-        return MoveRandomNear(10.0f);
+
+        // The marker can be on a roof or a tree top above the bot, where the navmesh has no path. Near
+        // it in 2D, the bot has arrived; otherwise nudge so next tick tries a new pos.
+        if (bot->GetExactDist2d(data.pos) > POI_REACH_DISTANCE)
+            return MoveRandomNear(10.0f);
+
+        botAI->rpgInfo.moveFarRetry = 0;
     }
     // Now we are near the quest objective
     // kill mobs and looting quest should be done automatically by grind strategy
@@ -863,9 +936,18 @@ bool NewRpgDoQuestAction::DoCompletedQuest(NewRpgInfo::DoQuest& data)
 
     if (bot->GetDistance(data.pos) > 10.0f && !data.lastReachPOI)
     {
+        // Let the bot eat and drink before it travels on.
+        if (NeedsRest(bot))
+            return false;
+
         if (MoveFarTo(data.pos))
             return true;
-        return MoveRandomNear(10.0f);
+
+        // As for the objective: near the marker in 2D, the bot has arrived.
+        if (bot->GetExactDist2d(data.pos) > POI_REACH_DISTANCE)
+            return MoveRandomNear(10.0f);
+
+        botAI->rpgInfo.moveFarRetry = 0;
     }
 
     // Now we are near the qoi of reward
@@ -910,6 +992,22 @@ bool NewRpgTravelFlightAction::Execute(Event /*event*/)
     {
         if (bot->GetZoneId() == AREA_TELDRASSIL)
         {
+            // A bot fires an area trigger only through the "within area trigger" trigger: in the zone
+            // of the portal, mark it so that its action teleports the bot.
+            AreaTrigger const* portal = sObjectMgr->GetAreaTrigger(RUT_THERAN_PORTAL_TRIGGER);
+            if (!portal)
+            {
+                info.ChangeToIdle();
+                return true;
+            }
+
+            if (WithinAreaTrigger::IsPointInAreaTriggerZone(portal, bot->GetMapId(), bot->GetPositionX(),
+                                                            bot->GetPositionY(), bot->GetPositionZ(), 0.5f))
+            {
+                AI_VALUE(LastMovement&, "last area trigger").lastAreaTrigger = RUT_THERAN_PORTAL_TRIGGER;
+                return false;
+            }
+
             static WorldPosition const rutTheranPortalEntrance(1, 8799.41f, 969.787f, 26.2409f, 0.0f);
             return MoveFarTo(rutTheranPortalEntrance);
         }
@@ -917,9 +1015,10 @@ bool NewRpgTravelFlightAction::Execute(Event /*event*/)
         return true;
     }
 
+    // Only the flight that this status takes counts (data.inFlight is set after TakeFlight). A flight
+    // of the route to the flight master is not the arrival of this status.
     if (bot->IsInFlight())
     {
-        data.inFlight = true;
         ContinueCrossMapTaxi();
         return false;
     }
@@ -939,6 +1038,8 @@ bool NewRpgTravelFlightAction::Execute(Event /*event*/)
         info.ChangeToIdle();
         return true;
     }
+
+    data.inFlight = true;
     return true;
 }
 

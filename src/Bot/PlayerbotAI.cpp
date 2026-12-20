@@ -912,8 +912,12 @@ void PlayerbotAI::HandleTeleportAck()
         if (sPlayerbotAIConfig.RestrictHealerDPS)
             EvaluateHealerDpsStrategy();
 
-        // reset AI state after teleport
+        // Reset the AI state after the teleport, but keep the RPG status, as cmangos keeps its travel
+        // target here. A route leg (ship, portal, dungeon entrance) changes the map in the middle of a
+        // status. A teleport that must end the status (random teleport) resets in TeleportTo.
+        NewRpgInfo const keptRpgInfo = rpgInfo;
         Reset(true);
+        rpgInfo = keptRpgInfo;
 
         // clear movement only AFTER teleport is finalized and bot is in world. Skip during a taxi map-transfer
         if (bot->IsInWorld() && bot->GetMotionMaster() && !bot->IsInFlight())
