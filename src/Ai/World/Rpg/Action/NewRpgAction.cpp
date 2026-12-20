@@ -283,12 +283,6 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
     if (bot->IsInFlight())
         return false;
 
-    // A bot on a transport is driven by the ride, every tick, whatever its status (cmangos drives the
-    // travel target every tick). Without this the bot rides past its stop when the status changes
-    // aboard, until a later status moves it.
-    if (bot->GetTransport() && WaitForTransport())
-        return true;
-
     // The retry limit of the cmangos travel target: the navmesh has no path to the destination of
     // this status. End the status so the bot chooses again.
     if (info.moveFarRetry > NewRpgInfo::MOVE_FAR_MAX_RETRY)
@@ -596,6 +590,15 @@ bool NewRpgDoQuestAction::Execute(Event /*event*/)
     return true;
 }
 
+bool NewRpgDoQuestAction::IsSurfaceArrival(NewRpgInfo::DoQuest const& data)
+{
+    // Only a real failure to find a path (not a wait or a bot that cannot move now), only near the
+    // marker in 2D, and only for a marker on the top surface. A marker at the height of a spawn on
+    // another level (a cave under the bot) is not reached from above.
+    return data.posFromSurface && botAI->CanMove() && !IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL) &&
+           bot->GetExactDist2d(data.pos) <= POI_REACH_DISTANCE;
+}
+
 bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
 {
     uint32 questId = data.questId;
@@ -665,11 +668,13 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
 
         // The probe from above gives the top surface. For an objective in a cave, that is the hill above
         // it. When the spawns of the objective are on a different level, go to the nearest spawn.
+        float const surfaceZ = dz;
         dz = ResolveQuestPOIDest(data.quest, objectiveIdx, dx, dy, dz);
 
         WorldPosition pos(bot->GetMapId(), dx, dy, dz);
         data.lastReachPOI = 0;
         data.pos = pos;
+        data.posFromSurface = dz == surfaceZ;
         data.objectiveIdx = objectiveIdx;
         data.pursuedLootGO.Clear();
         data.pursuedUseGO.Clear();
@@ -702,7 +707,7 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
 
         // The marker can be on a roof or a tree top above the bot, where the navmesh has no path. Near
         // it in 2D, the bot has arrived; otherwise nudge so next tick tries a new pos.
-        if (bot->GetExactDist2d(data.pos) > POI_REACH_DISTANCE)
+        if (!IsSurfaceArrival(data))
             return MoveRandomNear(10.0f);
 
         botAI->rpgInfo.moveFarRetry = 0;
@@ -849,11 +854,16 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
             {
                 size_t pickIdx = alternatives[urand(0, alternatives.size() - 1)];
                 G3D::Vector2 newPoi = poiInfo[pickIdx].pos;
-                float dz = std::max(bot->GetMap()->GetHeight(newPoi.x, newPoi.y, MAX_HEIGHT),
-                                    bot->GetMap()->GetWaterLevel(newPoi.x, newPoi.y));
+                float px = newPoi.x;
+                float py = newPoi.y;
+                float dz = std::max(bot->GetMap()->GetHeight(px, py, MAX_HEIGHT), bot->GetMap()->GetWaterLevel(px, py));
                 if (dz != INVALID_HEIGHT && dz != VMAP_INVALID_HEIGHT_VALUE)
                 {
-                    data.pos = WorldPosition(bot->GetMapId(), newPoi.x, newPoi.y, dz);
+                    // As for the first POI: the spawns of the objective give the level (a cave, a floor).
+                    float const surfaceZ = dz;
+                    dz = ResolveQuestPOIDest(data.quest, poiInfo[pickIdx].objectiveIdx, px, py, dz);
+                    data.pos = WorldPosition(bot->GetMapId(), px, py, dz);
+                    data.posFromSurface = dz == surfaceZ;
                     data.objectiveIdx = poiInfo[pickIdx].objectiveIdx;
                     data.lastReachPOI = 0;
                     data.pursuedLootGO.Clear();
@@ -923,11 +933,13 @@ bool NewRpgDoQuestAction::DoCompletedQuest(NewRpgInfo::DoQuest& data)
 
         // The probe from above gives the terrain. A quest ender on a platform or in a tower is on a
         // different level. In that case go to the spawn of the quest ender.
+        float const surfaceZ = dz;
         dz = ResolveQuestTurnInDest(questId, dx, dy, dz);
 
         WorldPosition pos(bot->GetMapId(), dx, dy, dz);
         data.lastReachPOI = 0;
         data.pos = pos;
+        data.posFromSurface = dz == surfaceZ;
         data.objectiveIdx = -1;
     }
 
@@ -944,7 +956,7 @@ bool NewRpgDoQuestAction::DoCompletedQuest(NewRpgInfo::DoQuest& data)
             return true;
 
         // As for the objective: near the marker in 2D, the bot has arrived.
-        if (bot->GetExactDist2d(data.pos) > POI_REACH_DISTANCE)
+        if (!IsSurfaceArrival(data))
             return MoveRandomNear(10.0f);
 
         botAI->rpgInfo.moveFarRetry = 0;
@@ -1041,44 +1053,4 @@ bool NewRpgTravelFlightAction::Execute(Event /*event*/)
 
     data.inFlight = true;
     return true;
-}
-
-void NewRpgTravelFlightAction::ContinueCrossMapTaxi()
-{
-    if (bot->IsBeingTeleported())
-        return;
-
-    if (!bot->movespline->Finalized())
-        return;
-
-    MotionMaster* mm = bot->GetMotionMaster();
-    if (!mm || mm->GetCurrentMovementGeneratorType() != FLIGHT_MOTION_TYPE)
-        return;
-
-    // Check if we are at our destination.
-    uint32 nextDest = bot->m_taxi.GetTaxiDestination();
-    if (!nextDest)
-        return;
-
-    // Confirm next node needs different map.
-    TaxiNodesEntry const* nextNode = sTaxiNodesStore.LookupEntry(nextDest);
-    if (!nextNode || nextNode->map_id == bot->GetMapId())
-        return;
-
-    FlightPathMovementGenerator* flight = dynamic_cast<FlightPathMovementGenerator*>(mm->top());
-    if (!flight)
-        return;
-
-    LOG_DEBUG("playerbots", "[New RPG] {} continuing taxi across map boundary (next node {} on map {})",
-              bot->GetName(), nextDest, nextNode->map_id);
-
-    flight->SetCurrentNodeAfterTeleport();
-
-    if (flight->HasArrived())
-        return;
-
-    TaxiPathNodeEntry const* node = flight->GetPath()[flight->GetCurrentNode()];
-    flight->SkipCurrentNode();
-
-    bot->TeleportTo(nextNode->map_id, node->x, node->y, node->z, bot->GetOrientation(), TELE_TO_NOT_LEAVE_TAXI);
 }

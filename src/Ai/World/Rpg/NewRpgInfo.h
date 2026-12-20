@@ -60,6 +60,9 @@ struct NewRpgInfo
         uint32 questId{0};
         int32 objectiveIdx{0};
         WorldPosition pos{};
+        // The height of pos is the top surface (a roof, a tree top), not the height of a spawn. Only then
+        // can the bot arrive under it in 2D when the navmesh has no path to that height.
+        bool posFromSurface{false};
         uint32 lastReachPOI{0};
         // committed target per objective type. stops zig-zagging in
         // dense spawn clusters when "nearest" would flip each tick.

@@ -8,6 +8,7 @@
 #include "BroadcastHelper.h"
 #include "ChatHelper.h"
 #include "Creature.h"
+#include "DBCStores.h"
 #include "GameObject.h"
 #include "GatherNodeMgr.h"
 #include "GossipDef.h"
@@ -48,6 +49,7 @@
 #include "StatsWeightCalculator.h"
 #include "Timer.h"
 #include "TravelMgr.h"
+#include "WaypointMovementGenerator.h"
 #include "G3D/Vector2.h"
 #include <algorithm>
 #include <cmath>
@@ -60,7 +62,54 @@ namespace
 // before the move starts, because the move interrupts it.
 constexpr float MOUNT_TRIP_DISTANCE = 50.0f;
 constexpr uint32 MOUNT_CAST_WAIT_MS = 3 * IN_MILLISECONDS;
+
+// MoveWorldObjectTo checks that a point next to the object can be reached when the bot is nearer than
+// APPROACH_CHECK_RANGE; the path must end within APPROACH_REACH_TOLERANCE (sum of the axes) of it.
+constexpr float APPROACH_CHECK_RANGE = 60.0f;
+constexpr float APPROACH_REACH_TOLERANCE = 2.0f;
 }  // namespace
+
+// The core changes the map of a taxi flight on a client packet (HandleMoveSplineDoneOpcode), which a bot
+// never sends. Do it here for every flight of the bot.
+void NewRpgBaseAction::ContinueCrossMapTaxi()
+{
+    if (bot->IsBeingTeleported())
+        return;
+
+    if (!bot->movespline->Finalized())
+        return;
+
+    MotionMaster* mm = bot->GetMotionMaster();
+    if (!mm || mm->GetCurrentMovementGeneratorType() != FLIGHT_MOTION_TYPE)
+        return;
+
+    // Check if we are at our destination.
+    uint32 nextDest = bot->m_taxi.GetTaxiDestination();
+    if (!nextDest)
+        return;
+
+    // Confirm next node needs different map.
+    TaxiNodesEntry const* nextNode = sTaxiNodesStore.LookupEntry(nextDest);
+    if (!nextNode || nextNode->map_id == bot->GetMapId())
+        return;
+
+    FlightPathMovementGenerator* flight = dynamic_cast<FlightPathMovementGenerator*>(mm->top());
+    if (!flight)
+        return;
+
+    LOG_DEBUG("playerbots", "[New RPG] {} continuing taxi across map boundary (next node {} on map {})",
+              bot->GetName(), nextDest, nextNode->map_id);
+
+    flight->SetCurrentNodeAfterTeleport();
+
+    if (flight->HasArrived())
+        return;
+
+    TaxiPathNodeEntry const* node = flight->GetPath()[flight->GetCurrentNode()];
+    flight->SkipCurrentNode();
+
+    bot->TeleportTo(nextNode->map_id, node->x, node->y, node->z, bot->GetOrientation(), TELE_TO_NOT_LEAVE_TAXI);
+}
 
 bool NewRpgBaseAction::MoveFarTo(WorldPosition dest, bool countRetry)
 {
@@ -74,7 +123,10 @@ bool NewRpgBaseAction::MoveFarTo(WorldPosition dest, bool countRetry)
     // A ground move would fight the flight spline. Consume the tick; a false result would send the
     // caller to MoveRandomNear, which is also a ground move.
     if (bot->IsInFlight())
+    {
+        ContinueCrossMapTaxi();
         return true;
+    }
 
     NewRpgInfo& info = botAI->rpgInfo;
     WorldPosition& lastDest = countRetry ? info.moveFarPos : info.moveObjectPos;
@@ -226,6 +278,21 @@ bool NewRpgBaseAction::MoveWorldObjectTo(ObjectGuid guid, float distance, bool c
                     continue;
             }
 
+            // Near the object, check that the bot can walk to the point: a point on a roof, a branch or
+            // the other side of a wall is on the navmesh but not reachable. Farther away the path is
+            // only partial, and the route decides. A bot that moves already has its point.
+            if (!bot->isMoving() && bot->GetExactDist(x, y, z) < APPROACH_CHECK_RANGE)
+            {
+                PathGenerator probe(bot);
+                probe.CalculatePath(x, y, z, false);
+                PathType const type = probe.GetPathType();
+                G3D::Vector3 const& end = probe.GetActualEndPosition();
+                float const endGap = std::fabs(end.x - x) + std::fabs(end.y - y) + std::fabs(end.z - z);
+                if ((type & (PATHFIND_NOPATH | PATHFIND_SHORT)) || type == PATHFIND_BLANK ||
+                    endGap > APPROACH_REACH_TOLERANCE)
+                    continue;
+            }
+
             return MoveFarTo(WorldPosition(object->GetMapId(), x, y, z), countRetry);
         }
     }
@@ -301,8 +368,8 @@ bool NewRpgBaseAction::TakeFlight(std::vector<uint32> const& taxiNodes, Creature
         return false;
 
     botAI->RemoveShapeshift();
-    if (bot->IsMounted())
-        bot->Dismount();
+    // Unit::Dismount clears only the mount display; the mount aura must go too.
+    bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
 
     bot->GetSession()->SendLearnNewTaxiNode(flightMaster);
 

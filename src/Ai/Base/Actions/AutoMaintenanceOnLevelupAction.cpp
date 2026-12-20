@@ -30,7 +30,7 @@ void AutoMaintenanceOnLevelupAction::AutoTeleportForLevel()
     if (botAI->HasGameClientMaster())
         return;
 
-    // Not from a ship or a zeppelin: the ride is in progress.
+    // Not from a ship or a zeppelin that a player put the bot on.
     if (bot->GetTransport())
         return;
 

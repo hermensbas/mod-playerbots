@@ -8,6 +8,7 @@
 #include "Creature.h"
 #include "DBCStores.h"
 #include "Map.h"
+#include "MotionMaster.h"
 #include "PathGenerator.h"
 #include "Playerbots.h"
 #include "PositionValue.h"
@@ -42,6 +43,11 @@ bool SetAvoidAreaAction::Execute(Event /*event*/)
         if (!creature || !creature->IsAlive())
             continue;
 
+        // The marks stay on the navmesh for the whole uptime. Mark only spawned creatures that stay near
+        // their spawn, at the spawn position: a summon or a patrol would leave marks where no mob is.
+        if (!creature->GetSpawnId() || creature->GetDefaultMovementType() == WAYPOINT_MOTION_TYPE)
+            continue;
+
         CreatureTemplate const* creatureTemplate = creature->GetCreatureTemplate();
         if (!creatureTemplate)
             continue;
@@ -62,9 +68,10 @@ bool SetAvoidAreaAction::Execute(Event /*event*/)
             continue;
 
         float const aggroRange = creature->GetAggroRange(bot);
-        PathGenerator::MarkNavArea(map, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(),
+        Position const& home = creature->GetHomePosition();
+        PathGenerator::MarkNavArea(map, home.GetPositionX(), home.GetPositionY(), home.GetPositionZ(),
                                    NAV_AREA_MOB_PROXIMITY, aggroRange * 2.5f);
-        PathGenerator::MarkNavArea(map, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(),
+        PathGenerator::MarkNavArea(map, home.GetPositionX(), home.GetPositionY(), home.GetPositionZ(),
                                    NAV_AREA_MOB_AGGRO, aggroRange);
     }
 
