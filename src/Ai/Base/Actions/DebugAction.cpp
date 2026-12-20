@@ -200,14 +200,20 @@ bool DebugAction::Execute(Event event)
         std::string const name = "USER:" + suffix;
 
         {
+            // The map threads read the graph under the shared lock. The route caches are filled again
+            // under this lock, so that no reader fills the cache of the new node at the same time.
             std::lock_guard<std::shared_timed_mutex> lock(TravelNodeMap::instance().m_nMapMtx);
             TravelNodeMap::instance().addNode(pos, name, false, true);
 
             for (auto& endNode : TravelNodeMap::instance().getNodes(pos, 2000))
                 endNode->setLinked(false);
+
+            TravelNodeMap::instance().PrecomputeReachability();
         }
 
-        botAI->TellMasterNoFacing("Node " + name + " created. Use console command '.playerbots travel generatenode' to connect nodes.");
+        botAI->TellMasterNoFacing("Node " + name +
+                                  " created. Use 'debug save node', then '.playerbots travel generatenode' and "
+                                  "restart the server to connect it.");
 
         return true;
     }
@@ -215,74 +221,88 @@ bool DebugAction::Execute(Event event)
     {
         WorldPosition pos(bot);
 
-        TravelNode* startNode = TravelNodeMap::instance().getNode(pos, nullptr, 50);
-
-        if (!startNode)
-            return false;
-
-        if (startNode->isImportant())
-        {
-            botAI->TellMasterNoFacing("Node can not be removed.");
-            return true;
-        }
-
         {
             std::lock_guard<std::shared_timed_mutex> lock(TravelNodeMap::instance().m_nMapMtx);
+
+            TravelNode* startNode = TravelNodeMap::instance().getNode(pos, nullptr, 50);
+            if (!startNode)
+                return false;
+
+            if (startNode->isImportant())
+            {
+                botAI->TellMasterNoFacing("Node can not be removed.");
+                return true;
+            }
+
             TravelNodeMap::instance().removeNode(startNode);
+            TravelNodeMap::instance().PrecomputeReachability();
         }
 
-        botAI->TellMasterNoFacing("Node removed. Use console command '.playerbots travel generatenode' to finalize nodes.");
+        botAI->TellMasterNoFacing("Node removed. Use 'debug save node' to keep the change.");
 
         return true;
     }
     else if (text.find("reset node") != std::string::npos)
     {
+        std::lock_guard<std::shared_timed_mutex> lock(TravelNodeMap::instance().m_nMapMtx);
         for (auto& node : TravelNodeMap::instance().getNodes())
             node->setLinked(false);
+
+        botAI->TellMasterNoFacing("All travel nodes marked for new paths. Use 'debug save node', then "
+                                  "'.playerbots travel generatenode' and restart the server.");
         return true;
     }
     else if (text.find("reset path") != std::string::npos)
     {
+        std::lock_guard<std::shared_timed_mutex> lock(TravelNodeMap::instance().m_nMapMtx);
         for (auto& node : TravelNodeMap::instance().getNodes())
-            for (auto& path : *node->getLinks())
-                node->removeLinkTo(path.first, true);
+        {
+            // removeLinkTo erases from the links of the node, so collect the targets first.
+            std::vector<TravelNode*> targets;
+            for (auto& link : *node->getLinks())
+                targets.push_back(link.first);
+
+            for (TravelNode* target : targets)
+                node->removeLinkTo(target, true);
+        }
+
+        TravelNodeMap::instance().PrecomputeReachability();
+        botAI->TellMasterNoFacing("All travel node paths removed. Use 'debug save node' to keep the change.");
         return true;
     }
     else if (text.find("gen node") != std::string::npos ||
              text.find("gen path") != std::string::npos)
     {
-        // Disabled: generateAll() touches Map / grid / mmap state that is only
-        // safe to mutate on the world thread. Running it from a detached worker
-        // (or from a bot tick on a MapUpdater thread) races with world updates
-        // and freezes the server. Use the console command instead, which runs
-        // synchronously on the world thread:
-        //   .playerbots travel generatenode
+        // Disabled: generation uses and changes the navmesh of each map, which is not safe while the
+        // maps run. The console command stores a request for the next server start:
+        //   .playerbots travel generatenode [full]
         botAI->TellMasterNoFacing(
-            "Disabled in chat. Run '.playerbots travel generatenode' from the server console.");
+            "Disabled in chat. Run '.playerbots travel generatenode [full]' and restart the server.");
         return true;
     }
     else if (text.find("crop path") != std::string::npos)
     {
-        TravelNodeMap::instance().removeUselessPaths();
+        // Disabled: removing useless links runs route searches over the whole graph and changes it. It is
+        // part of the generation at the next server start ('.playerbots travel generatenode').
+        botAI->TellMasterNoFacing("Disabled in chat. It is part of '.playerbots travel generatenode'.");
         return true;
     }
     else if (text.find("save node") != std::string::npos)
     {
+        // As cmangos saveNodeStore(true): save also when generation changed nothing, for example after
+        // 'add node' or 'rem node'.
+        std::shared_lock<std::shared_timed_mutex> lock(TravelNodeMap::instance().m_nMapMtx);
         TravelNodeMap::instance().printNodeStore();
+        TravelNodeMap::instance().setHasToSave();
         TravelNodeMap::instance().saveNodeStore();
+        botAI->TellMasterNoFacing("Travel nodes saved.");
         return true;
     }
     else if (text.find("load node") != std::string::npos)
     {
-        std::thread t(
-            []
-            {
-                TravelNodeMap::instance().removeNodes();
-                TravelNodeMap::instance().LoadNodeStore();
-            });
-
-        t.detach();
-
+        // Disabled: reloading replaces the whole graph while the map threads read it. The server loads the
+        // stored graph at start.
+        botAI->TellMasterNoFacing("Disabled in chat. Restart the server to load the stored travel nodes.");
         return true;
     }
     else if (text.find("show node") != std::string::npos)

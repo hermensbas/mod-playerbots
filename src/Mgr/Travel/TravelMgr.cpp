@@ -826,6 +826,10 @@ std::vector<WorldPosition> WorldPosition::getPathStepFrom(WorldPosition startPos
 
     if (!pathUnit)
     {
+        // See TravelNodeMap::IsGenerating: without the bot only while generating.
+        if (!sTravelNodeMap.IsGenerating())
+            return {};
+
         Map* map = sMapMgr->FindBaseMap(startPos.GetMapId());
         if (!map)
             return {};
@@ -941,11 +945,9 @@ std::vector<WorldPosition> WorldPosition::getPathFromPath(std::vector<WorldPosit
     if (GetMapId() != currentPos.GetMapId())
         return {};
 
-    // The pathfinding chain: thread ONE PathGenerator through every step
-    // (no Clear() between steps — AC's BuildPolyPath prefix-recycling
-    // EXTENDS the corridor further around an obstacle each step; clearing
-    // re-plans from scratch toward the goal every step and keeps re-hitting
-    // the same barrier, so the bot walks to a ridge foot and stalls).
+    // The pathfinding chain: one PathGenerator for every step. Headless navigation does a full new
+    // search from the end of the previous step each time (it does not reuse the old corridor), so each
+    // step continues where the last one stopped.
     auto runChain = [&](PathGenerator& path) -> std::vector<WorldPosition>
     {
         std::vector<WorldPosition> subPath, chainPath = startPath;
@@ -967,6 +969,10 @@ std::vector<WorldPosition> WorldPosition::getPathFromPath(std::vector<WorldPosit
     Unit* pathUnit = (bot && bot->GetMapId() == GetMapId()) ? bot : nullptr;
     if (!pathUnit)
     {
+        // See TravelNodeMap::IsGenerating: without the bot only while generating.
+        if (!sTravelNodeMap.IsGenerating())
+            return startPath;
+
         Map* map = sMapMgr->FindBaseMap(GetMapId());
         if (!map)
             return startPath;

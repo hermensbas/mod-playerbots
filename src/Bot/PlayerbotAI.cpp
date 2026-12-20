@@ -874,7 +874,7 @@ void PlayerbotAI::TeleportTo(WorldLocation loc, bool resetAI)
     if (resetAI)
         Reset(true);
     else
-        InterruptSpell();
+        bot->InterruptNonMeleeSpells(true);
     bot->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_TELEPORTED | AURA_INTERRUPT_FLAG_CHANGE_MAP);
     bot->TeleportTo(loc.GetMapId(), loc.GetPositionX(), loc.GetPositionY(), loc.GetPositionZ(), loc.GetOrientation());
     bot->SendMovementFlagUpdate();
@@ -1003,6 +1003,8 @@ void PlayerbotAI::Reset(bool full)
 
     if (full)
     {
+        // clear() also drops the teleport throttle and the wait at a dock: they belong to the old place.
+        aiObjectContext->GetValue<LastMovement&>("last movement")->Get().clear();
         aiObjectContext->GetValue<LastMovement&>("last movement")->Get().Set(nullptr);
         aiObjectContext->GetValue<LastMovement&>("last area trigger")->Get().Set(nullptr);
         aiObjectContext->GetValue<LastMovement&>("last taxi")->Get().Set(nullptr);

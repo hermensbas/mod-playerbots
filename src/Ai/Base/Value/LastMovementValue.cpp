@@ -24,11 +24,8 @@ LastMovement::LastMovement(LastMovement& other)
     nextTeleport = other.nextTeleport;
     lastPath = other.lastPath;
     priority = other.priority;
-    lastTransportEntry = other.lastTransportEntry;
-    transportArrival = other.transportArrival;
-    transportExit = other.transportExit;
-    transportSince = other.transportSince;
     transportWaitEntry = other.transportWaitEntry;
+    transportWaitSince = other.transportWaitSince;
 }
 
 void LastMovement::clear()
@@ -47,7 +44,8 @@ void LastMovement::clear()
     msTime = 0;
     lastdelayTime = 0;
     priority = MovementPriority::MOVEMENT_NORMAL;
-    // The transport state stays: a bot on a transport must still leave it after its movement is cleared.
+    transportWaitEntry = 0;
+    transportWaitSince = 0;
 }
 
 void LastMovement::Set(Unit* follow)

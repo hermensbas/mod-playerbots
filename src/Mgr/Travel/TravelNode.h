@@ -44,7 +44,7 @@ class PlayerbotAI;
 //    portal(2)        — AreaTrigger teleport (auto-discovered at startup)
 //    transport(3)     — Boat/zeppelin (auto-discovered from MO_TRANSPORT)
 //    flightPath(4)    — Taxi flight between flight masters
-//    teleportSpell(5) — Spell-based teleport (e.g. mage portals)
+//    5                — not used (cmangos teleportSpell: hearthstone and mage teleports)
 //    staticPortal(6)  — Manually defined teleport link (DB only, not pruned by generation)
 //    flyingMount (7)  — Use Bots Flying mount to travel (Not currently enabled)
 //
@@ -96,7 +96,6 @@ enum class TravelNodePathType : uint8
     portal = 2,
     transport = 3,
     flightPath = 4,
-    teleportSpell = 5,
     staticPortal = 6,
     flyingMount = 7
 };
@@ -429,7 +428,6 @@ enum class PathNodeType : uint8
     NODE_AREA_TRIGGER = 3,
     NODE_TRANSPORT = 4,
     NODE_FLIGHTPATH = 5,
-    NODE_TELEPORT = 6,
     NODE_STATIC_PORTAL = 7
 };
 
@@ -566,10 +564,13 @@ public:
     // cmangos A->B routing (ported from cmangos TravelNode.cpp:1236). Emits
     // NODE_AREA_TRIGGER / NODE_STATIC_PORTAL legs the cmangos movement layer
     // consumes. Coexists with modpb's evolved BuildPath (removed in Phase C).
+    // bot: rebuild missing links in the graph (generation only). legUnit: the bot that walks the route;
+    // a missing link on its own map is pathed with it into a local copy (runtime).
     TravelPath buildPath(
         std::vector<WorldPosition> pathToStart = {},
         std::vector<WorldPosition> pathToEnd = {},
-        Unit* bot = nullptr);
+        Unit* bot = nullptr,
+        Unit* legUnit = nullptr);
 
     std::ostringstream const print();
 
@@ -729,18 +730,30 @@ public:
                                           Player* bot = nullptr);
 
     void setHasToGen() { hasToGen = true; }
+    // True while Init generates nodes and paths, before any map runs. Only then may a path be planned
+    // without the bot that walks it (with a temporary source on the base map): at runtime that source
+    // would use the navmesh query of another map from this thread.
+    bool IsGenerating() const { return generating; }
+    // A shared lock for readers outside the route search.
+    bool HasNodes()
+    {
+        std::shared_lock<std::shared_timed_mutex> guard(m_nMapMtx);
+        return !nodes.empty();
+    }
+    // Save the graph on the next saveNodeStore, also without a change by generation (cmangos force).
+    void setHasToSave() { hasToSave = true; }
 
     void generateNpcNodes();
     void generateStartNodes();
     void generateAreaTriggerNodes();
     void generateNodes();
     void generateTransportNodes();
+    void generateZoneMeanNodes();
     void generateElevatorNodes(uint32 entry, GameObjectTemplate const* data);
     void generatePortalNodes();
     void addManualNodes();
     // Add a node on the navmesh near the stop of a transport, linked to the stop (cmangos makeDockNode).
     void makeDockNode(TravelNode* node, WorldPosition pos, std::string const& dockName);
-    void generateZoneMeanNodes();
 
     void SetMobAvoidArea();
     void generateWalkPaths();
@@ -750,7 +763,16 @@ public:
     void generateTaxiPaths();
     void generatePaths();
 
-    void generateAll();
+    // Generation is not safe while the maps run: it uses and changes the navmesh of each map. The
+    // command stores a request; the next server start generates before any map runs (Init).
+    enum class GenerationRequest : uint8
+    {
+        None,
+        Paths,  // walk paths for the nodes and links that are not linked yet
+        Full    // all nodes new, then all paths
+    };
+    // Store a request for the next server start. Returns false when the request cannot be stored.
+    static bool RequestGeneration(GenerationRequest request);
     // Create every grid of each map that has nodes, with its navmesh tile (cmangos LoadMaps).
     void LoadMaps();
 
@@ -833,6 +855,7 @@ private:
     std::vector<std::pair<uint32, WorldPosition>> mapOffsets;
 
     bool hasToSave = false;
+    bool generating = false;
     bool hasToGen = false;
     bool hasToFullGen = false;
 };
