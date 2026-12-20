@@ -54,7 +54,15 @@
 #include <limits>
 #include <sstream>
 
-bool NewRpgBaseAction::MoveFarTo(WorldPosition dest)
+namespace
+{
+// A trip longer than this starts with a mount. The mount cast gets MOUNT_CAST_WAIT_MS to finish
+// before the move starts, because the move interrupts it.
+constexpr float MOUNT_TRIP_DISTANCE = 50.0f;
+constexpr uint32 MOUNT_CAST_WAIT_MS = 3 * IN_MILLISECONDS;
+}  // namespace
+
+bool NewRpgBaseAction::MoveFarTo(WorldPosition dest, bool countRetry)
 {
     // Route the bot's A->B locomotion through the shared movement
     // orchestrator: it resolves the full route (navmesh for short
@@ -69,12 +77,14 @@ bool NewRpgBaseAction::MoveFarTo(WorldPosition dest)
         return true;
 
     NewRpgInfo& info = botAI->rpgInfo;
-    bool const newDest = dest.GetMapId() != info.moveFarPos.GetMapId() ||
-                         dest.GetExactDist(info.moveFarPos) > NewRpgInfo::MOVE_FAR_SAME_DEST_RANGE;
+    WorldPosition& lastDest = countRetry ? info.moveFarPos : info.moveObjectPos;
+    bool const newDest = dest.GetMapId() != lastDest.GetMapId() ||
+                         dest.GetExactDist(lastDest) > NewRpgInfo::MOVE_FAR_SAME_DEST_RANGE;
     if (newDest)
     {
-        info.moveFarPos = dest;
-        info.moveFarRetry = 0;
+        lastDest = dest;
+        if (countRetry)
+            info.moveFarRetry = 0;
     }
 
     // Another move still has its commitment window (a loot approach, ForceToWait). Do not replace it.
@@ -90,17 +100,33 @@ bool NewRpgBaseAction::MoveFarTo(WorldPosition dest)
     if (!botAI->CanMove() || bot->GetExactDist(dest) < 1.0f)
         return false;
 
+    // The mount action has a low relevance and the statuses take every tick, so a bot never mounted
+    // for a trip. Mount at the start of a long trip of the status.
+    if (countRetry && newDest && !bot->IsMounted() && !bot->IsInCombat() &&
+        bot->GetExactDist(dest) > MOUNT_TRIP_DISTANCE &&
+        botAI->DoSpecificAction("check mount state", Event(), true))
+    {
+        info.mountTry = getMSTime();
+        return true;
+    }
+
+    // Do not interrupt the mount cast with the move.
+    if (bot->HasUnitState(UNIT_STATE_CASTING) && GetMSTimeDiffToNow(info.mountTry) < MOUNT_CAST_WAIT_MS)
+        return true;
+
     EmitDebugMove("MoveFar", "moveto2", dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ());
     if (MoveTo2(dest))
     {
-        if (info.moveFarRetry)
+        if (countRetry && info.moveFarRetry)
             --info.moveFarRetry;
 
         return true;
     }
 
     // No path. The status update ends the status when this passes MOVE_FAR_MAX_RETRY.
-    info.moveFarRetry += 2;
+    if (countRetry)
+        info.moveFarRetry += 2;
+
     return false;
 }
 
@@ -115,7 +141,7 @@ bool NewRpgBaseAction::IsMarkedUnreachable(ObjectGuid guid) const
     return guid == lastUnreachableGO && GetMSTimeDiffToNow(lastUnreachableGOMs) < 60 * 1000;
 }
 
-bool NewRpgBaseAction::MoveWorldObjectTo(ObjectGuid guid, float distance)
+bool NewRpgBaseAction::MoveWorldObjectTo(ObjectGuid guid, float distance, bool countRetry)
 {
     WorldObject* object = botAI->GetWorldObject(guid);
     if (!object)
@@ -200,7 +226,7 @@ bool NewRpgBaseAction::MoveWorldObjectTo(ObjectGuid guid, float distance)
                     continue;
             }
 
-            return MoveFarTo(WorldPosition(object->GetMapId(), x, y, z));
+            return MoveFarTo(WorldPosition(object->GetMapId(), x, y, z), countRetry);
         }
     }
 

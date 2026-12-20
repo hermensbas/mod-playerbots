@@ -30,6 +30,10 @@ void AutoMaintenanceOnLevelupAction::AutoTeleportForLevel()
     if (botAI->HasGameClientMaster())
         return;
 
+    // Not from a ship or a zeppelin: the ride is in progress.
+    if (bot->GetTransport())
+        return;
+
     sRandomPlayerbotMgr.RandomTeleportForLevel(bot);
     return;
 }

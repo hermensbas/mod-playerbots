@@ -34,8 +34,10 @@ public:
 
 protected:
     /* MOVEMENT RELATED */
-    bool MoveFarTo(WorldPosition dest);
-    bool MoveWorldObjectTo(ObjectGuid guid, float distance = INTERACTION_DISTANCE);
+    // countRetry: a failed move counts for the retry limit of the status (NewRpgInfo::moveFarRetry).
+    // Only the destination of the status counts; an approach to a nearby object has its own give-up.
+    bool MoveFarTo(WorldPosition dest, bool countRetry = true);
+    bool MoveWorldObjectTo(ObjectGuid guid, float distance = INTERACTION_DISTANCE, bool countRetry = false);
     bool MoveRandomNear(float moveStep = 50.0f, MovementPriority priority = MovementPriority::MOVEMENT_NORMAL, WorldObject* center = nullptr);
     bool ForceToWait(uint32 duration, MovementPriority priority = MovementPriority::MOVEMENT_NORMAL);
     bool TakeFlight(std::vector<uint32> const& taxiNodes, Creature* flightMaster);
