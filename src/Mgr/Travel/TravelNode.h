@@ -366,18 +366,25 @@ public:
     bool cropUselessLinks();
 
     // Returns all nodes that can be reached from this node.
+    // mapOnly: only nodes on the map of this node.
     std::vector<TravelNode*> getNodeMap(bool importantOnly = false,
-        std::vector<TravelNode*> ignoreNodes = {});
+        std::vector<TravelNode*> ignoreNodes = {}, bool mapOnly = false);
 
-    // Checks if it is even possible to route to this node.
-    bool hasRouteTo(TravelNode* node)
+    // Checks if it is even possible to route to this node. As in cmangos, the first call after
+    // clearRoutes fills the cache, so mapOnly applies only to that call.
+    bool hasRouteTo(TravelNode* node, bool mapOnly = false)
     {
         if (routes.empty())
-            for (auto mNode : getNodeMap())
+            for (auto mNode : getNodeMap(false, {}, mapOnly))
                 routes[mNode] = true;
 
         return routes.find(node) != routes.end();
     }
+
+    // The area trigger of which this node is the entrance, or 0 (cmangos TravelNode::getAreaTriggerId).
+    uint32 getAreaTriggerId();
+    // True when this node is the exit of the area trigger, or of any area trigger for 0.
+    bool isAreaTriggerTarget(uint32 areaTriggerId = 0);
 
     void clearRoutes() { routes.clear(); }
     void setRouteTo(TravelNode* node) { routes[node] = true; }
@@ -728,6 +735,11 @@ public:
     void generateAreaTriggerNodes();
     void generateNodes();
     void generateTransportNodes();
+    void generateElevatorNodes(uint32 entry, GameObjectTemplate const* data);
+    void generatePortalNodes();
+    void addManualNodes();
+    // Add a node on the navmesh near the stop of a transport, linked to the stop (cmangos makeDockNode).
+    void makeDockNode(TravelNode* node, WorldPosition pos, std::string const& dockName);
     void generateZoneMeanNodes();
 
     void SetMobAvoidArea();
@@ -739,6 +751,8 @@ public:
     void generatePaths();
 
     void generateAll();
+    // Create every grid of each map that has nodes, with its navmesh tile (cmangos LoadMaps).
+    void LoadMaps();
 
     void Init();
 
