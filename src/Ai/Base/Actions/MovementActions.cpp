@@ -3987,7 +3987,16 @@ bool MovementAction::HandleSpecialMovement(TravelPath& path)
             return false;
         }
 
-        uint32 const entry = legFirst->entry;
+        // A ship stop has a dock node on land. The link between them is a transport link without an
+        // entry, so the leg can start and end with such points: dock, stop, ..., stop, dock. The ride is
+        // the part with the entry of the transport, from the first stop to the last one.
+        auto const rideFirst = std::find_if(legFirst, exitPoint, [](PathNodePoint const& point)
+                                            { return point.entry != 0; });
+        uint32 const entry = rideFirst != exitPoint ? rideFirst->entry : 0;
+        auto rideLast = rideFirst;
+        for (auto point = rideFirst; point != exitPoint; ++point)
+            if (point->entry == entry)
+                rideLast = point;
 
         // The bot rides a ship or a zeppelin in mode 0 and 1. Mode 2 does not ride. An elevator is not
         // in the transport list of the map, so the bot cannot wait for it: it goes across by teleport.
@@ -3999,10 +4008,10 @@ bool MovementAction::HandleSpecialMovement(TravelPath& path)
             uint32 const waited = GetMSTimeDiffToNow(lastMove.transportSince);
 
             // cmangos UseTransport: go on the transport when it is at the stop position of this dock.
-            if (UseTransport(botAI, entry, legFirst->point, WorldPosition(), true))
+            if (UseTransport(botAI, entry, rideFirst->point, WorldPosition(), true))
             {
                 lastMove.lastTransportEntry = entry;
-                lastMove.transportArrival = std::prev(exitPoint)->point;
+                lastMove.transportArrival = rideLast->point;
                 lastMove.transportExit = exitPoint->point;
                 lastMove.transportSince = getMSTime();
                 lastMove.transportWaitEntry = 0;

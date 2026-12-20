@@ -840,6 +840,9 @@ std::vector<WorldPosition> WorldPosition::getPathStepFrom(WorldPosition startPos
 
     PathGenerator path(pathUnit);
     SetRoutePlanningFilter(path);
+    // cmangos plans without a unit and keeps the navmesh heights. The temporary source is not the unit
+    // that walks, so its ground heights do not apply.
+    path.SetIgnoreNormalization(pathUnit != bot);
     return getPathStepFrom(startPos, path);
 }
 
@@ -978,6 +981,8 @@ std::vector<WorldPosition> WorldPosition::getPathFromPath(std::vector<WorldPosit
 
     PathGenerator path(pathUnit);
     SetRoutePlanningFilter(path);
+    // As in getPathStepFrom: a temporary source keeps the navmesh heights.
+    path.SetIgnoreNormalization(pathUnit != bot);
     return runChain(path);
 }
 

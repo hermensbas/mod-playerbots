@@ -9,12 +9,15 @@
 #include "AreaDefines.h"
 #include "BudgetValues.h"
 #include "DBCStores.h"
+#include "GridTerrainLoader.h"
 #include "MapMgr.h"
 #include "ObjectMgr.h"
 #include "PathGenerator.h"
 #include "Playerbots.h"
 #include "RaceMgr.h"
 #include "ServerFacade.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
 #include "Transport.h"
 #include "TransportMgr.h"
 #include "WithinAreaTrigger.h"
@@ -23,6 +26,7 @@
 #include <iomanip>
 #include <queue>
 #include <regex>
+#include <set>
 #include <unordered_set>
 
 namespace
@@ -34,12 +38,110 @@ namespace
     // The walk path to the node must end within 2 yards of its height to become a link.
     constexpr float AREA_TRIGGER_NODE_Z_OFFSET = 4.0f;
 
+    // An area trigger entrance with a walk link shorter than this to a trigger exit keeps no other walk
+    // links (cmangos TravelNode::isUselessLink).
+    constexpr float AREA_TRIGGER_EXIT_LINK_RANGE = 20.0f;
+
     // A taxi path end nearer than this to its travel node is on the node.
     constexpr float TAXI_PATH_NODE_TOLERANCE = 0.1f;
 
     // The bot is at the dock of a transport leg when it is nearer than this to the last point before
     // the leg.
     constexpr float TRANSPORT_DOCK_RANGE = 10.0f;
+
+    // A dock node is the navmesh point nearest to the transport stop within this range and height.
+    // An existing node within DOCK_NODE_MERGE_RANGE is used instead of a new one.
+    constexpr float DOCK_SEARCH_RANGE = 20.0f;
+    constexpr float DOCK_SEARCH_HEIGHT = 1.0f;
+    constexpr float DOCK_NODE_MERGE_RANGE = 1.0f;
+
+    // A teleport destination on the open world between these heights above the ground goes down to
+    // TELEPORT_NODE_GROUND_OFFSET above the ground (cmangos generatePortalNodes).
+    constexpr float TELEPORT_NODE_MIN_HEIGHT = 0.5f;
+    constexpr float TELEPORT_NODE_MAX_HEIGHT = 50.0f;
+    constexpr float TELEPORT_NODE_GROUND_OFFSET = 0.5f;
+
+    // cmangos generateTransportNodes skips this gameobject (a plunger).
+    constexpr uint32 PLUNGER_DISPLAY_ID = 808;
+
+    // Height of the dock above the stop of a ship or zeppelin, by display id (cmangos values).
+    float GetShipDockHeight(uint32 displayId)
+    {
+        switch (displayId)
+        {
+            case 3015:  // Boat
+                return 6.0f;
+            case 3031:  // Zeppelin
+                return -17.0f;
+            case 7087:  // Moonspray
+                return 4.88f;
+            default:
+                return 0.0f;
+        }
+    }
+
+    // Height of the entry below the stop of an elevator or tram, by display id. cmangos uses a
+    // slightly different value for the elevator in its second pass over the animation.
+    float GetElevatorEntryHeight(uint32 displayId, bool secondPass)
+    {
+        switch (displayId)
+        {
+            case 3831:  // Subway
+                return -10.0f;
+            case 807:   // Elevator
+                return secondPass ? -1.24f : -1.25f;
+            case 455:   // Undervator
+                return -0.46f;
+            default:
+                return 0.0f;
+        }
+    }
+
+    // The spell of a gameobject or spell that teleports, after its trigger spell, or nullptr.
+    SpellInfo const* GetTeleportSpell(uint32 spellId)
+    {
+        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
+        if (!spellInfo)
+            return nullptr;
+
+        if (spellInfo->Effects[EFFECT_0].TriggerSpell)
+            spellInfo = sSpellMgr->GetSpellInfo(spellInfo->Effects[EFFECT_0].TriggerSpell);
+
+        if (!spellInfo)
+            return nullptr;
+
+        for (SpellEffectInfo const& effect : spellInfo->Effects)
+            if (effect.Effect == SPELL_EFFECT_TELEPORT_UNITS)
+                return spellInfo;
+
+        return nullptr;
+    }
+
+    // The destination of a teleport spell, from its first teleport effect that has one.
+    SpellTargetPosition const* GetTeleportTarget(SpellInfo const* spellInfo)
+    {
+        for (uint8 effIndex = EFFECT_0; effIndex < MAX_SPELL_EFFECTS; ++effIndex)
+        {
+            if (spellInfo->Effects[effIndex].Effect != SPELL_EFFECT_TELEPORT_UNITS)
+                continue;
+
+            if (SpellTargetPosition const* target =
+                    sSpellMgr->GetSpellTargetPosition(spellInfo->Id, SpellEffIndex(effIndex)))
+                return target;
+        }
+
+        return nullptr;
+    }
+
+    // Create the base map and the grid at the position, with its terrain and navmesh tile.
+    Map* LoadTerrainAt(WorldPosition const& pos)
+    {
+        Map* map = sMapMgr->CreateBaseMap(pos.GetMapId());
+        if (map)
+            map->EnsureGridCreated(Acore::ComputeGridCoord(pos.GetPositionX(), pos.GetPositionY()));
+
+        return map;
+    }
 
     // Minimum levels for a route to Outland and Northrend (cmangos TravelNodePath::getCost).
     constexpr uint8 MIN_LEVEL_OUTLAND = 58;
@@ -426,7 +528,7 @@ void TravelNode::removeLinkTo(TravelNode* node, bool removePaths)
     }
 }
 
-std::vector<TravelNode*> TravelNode::getNodeMap(bool importantOnly, std::vector<TravelNode*> ignoreNodes)
+std::vector<TravelNode*> TravelNode::getNodeMap(bool importantOnly, std::vector<TravelNode*> ignoreNodes, bool mapOnly)
 {
     std::vector<TravelNode*> openList;
     std::vector<TravelNode*> closeList;
@@ -447,6 +549,10 @@ std::vector<TravelNode*> TravelNode::getNodeMap(bool importantOnly, std::vector<
         for (auto& nextPath : *currentNode->getLinks())
         {
             TravelNode* nextNode = nextPath.first;
+
+            if (mapOnly && nextNode->GetMapId() != GetMapId())
+                continue;
+
             if (std::find(openList.begin(), openList.end(), nextNode) == openList.end())
             {
                 if (ignoreNodes.empty() ||
@@ -459,20 +565,84 @@ std::vector<TravelNode*> TravelNode::getNodeMap(bool importantOnly, std::vector<
     return closeList;
 }
 
+uint32 TravelNode::getAreaTriggerId()
+{
+    for (auto const& link : *getLinks())
+    {
+        if (link.second->getPathType() != TravelNodePathType::portal)
+            continue;
+
+        AreaTrigger const* at = sObjectMgr->GetAreaTrigger(link.second->getPathObject());
+        if (!at)
+            continue;
+
+        WorldPosition const inPos(at->map, at->x, at->y, at->z - AREA_TRIGGER_NODE_Z_OFFSET, 0.0f);
+
+        if (*getPosition() == inPos)
+            return link.second->getPathObject();
+    }
+
+    return 0;
+}
+
+bool TravelNode::isAreaTriggerTarget(uint32 areaTriggerId)
+{
+    for (auto const& [triggerId, teleport] : sObjectMgr->GetAllAreaTriggerTeleports())
+    {
+        if (areaTriggerId && areaTriggerId != triggerId)
+            continue;
+
+        if (!sObjectMgr->GetAreaTrigger(triggerId))
+            continue;
+
+        WorldPosition const outPos(teleport.target_mapId, teleport.target_X, teleport.target_Y, teleport.target_Z,
+                                   teleport.target_Orientation);
+
+        if (*getPosition() == outPos)
+            return true;
+    }
+
+    return false;
+}
+
+// cmangos TravelNode::isUselessLink.
 bool TravelNode::isUselessLink(TravelNode* farNode)
 {
     if (getPathTo(farNode)->getPathType() != TravelNodePathType::walk)
         return false;
 
     float farLength;
+    TravelNodePath* farPath = nullptr;
     if (hasLinkTo(farNode))
-        farLength = getPathTo(farNode)->getDistance();
+    {
+        farPath = getPathTo(farNode);
+        farLength = farPath->getDistance();
+
+        // An area trigger entrance with a link to a nearby exit keeps no other walk links on that map.
+        if (getAreaTriggerId())
+        {
+            bool const farIsTarget = farNode->isAreaTriggerTarget();
+
+            for (auto& link : *getLinks())
+            {
+                TravelNode* nearNode = link.first;
+
+                if (farNode == nearNode || farNode->GetMapId() != nearNode->GetMapId())
+                    continue;
+
+                if (!farIsTarget && nearNode->isAreaTriggerTarget() &&
+                    link.second->getDistance() < AREA_TRIGGER_EXIT_LINK_RANGE)
+                    return true;
+            }
+        }
+    }
     else
         farLength = getDistance(farNode);
 
     for (auto& link : *getLinks())
     {
         TravelNode* nearNode = link.first;
+        WorldPosition nearPos = *nearNode->getPosition();
         float nearLength = link.second->getDistance();
 
         if (farNode == nearNode)
@@ -481,14 +651,26 @@ bool TravelNode::isUselessLink(TravelNode* farNode)
         if (farNode->hasLinkTo(this) && !nearNode->hasLinkTo(this))
             continue;
 
+        // This node can be removed later, so it is not a faster route.
+        if (nearNode->getAreaTriggerId())
+            continue;
+
         if (nearNode->hasLinkTo(farNode))
         {
             // Is it quicker to go past second node to reach first node instead of going directly?
             if (nearLength + nearNode->linkDistanceTo(farNode) < farLength * 1.1)
                 return true;
+
+            // Does the path go past the nearby node?
+            if (farPath && !farPath->GetPath().empty() &&
+                nearPos.closestSq(farPath->GetPath()).distance(nearPos) < INTERACTION_DISTANCE)
+                return true;
         }
         else
         {
+            if (!nearNode->hasRouteTo(farNode, true))
+                continue;
+
             TravelNodeRoute route = TravelNodeMap::instance().GetNodeRoute(nearNode, farNode, nullptr);
 
             if (route.isEmpty())
@@ -519,9 +701,11 @@ bool TravelNode::cropUselessLinks()
     for (auto& firstLink : *getPaths())
     {
         TravelNode* farNode = firstLink.first;
+        // As cmangos: a useless link is removed in both directions.
         if (this->hasLinkTo(farNode) && this->isUselessLink(farNode))
         {
             this->removeLinkTo(farNode);
+            farNode->removeLinkTo(this);
             hasRemoved = true;
 
             if (sPlayerbotAIConfig.HasLog("crop.csv"))
@@ -539,6 +723,7 @@ bool TravelNode::cropUselessLinks()
         if (farNode->hasLinkTo(this) && farNode->isUselessLink(this))
         {
             farNode->removeLinkTo(this);
+            this->removeLinkTo(farNode);
             hasRemoved = true;
 
             if (sPlayerbotAIConfig.HasLog("crop.csv"))
@@ -2511,6 +2696,9 @@ void TravelNodeMap::generateTransportNodes()
         if (!data || (data->type != GAMEOBJECT_TYPE_TRANSPORT && data->type != GAMEOBJECT_TYPE_MO_TRANSPORT))
             continue;
 
+        if (data->displayId == PLUNGER_DISPLAY_ID)
+            continue;
+
         uint32 pathId = data->moTransport.taxiPathId;
         float moveSpeed = data->moTransport.moveSpeed;
         if (pathId >= sTaxiPathNodesByPath.size())
@@ -2518,9 +2706,12 @@ void TravelNodeMap::generateTransportNodes()
 
         TaxiPathNodeList const& path = sTaxiPathNodesByPath[pathId];
 
-        // Keep only transports with taxi paths (boats/zeppelins).
+        // A transport without a taxi path is an elevator or a tram. It moves by its animation.
         if (path.empty())
+        {
+            generateElevatorNodes(itr.first, data);
             continue;
+        }
 
         std::vector<WorldPosition> ppath;
         TravelNode* prevNode = nullptr;
@@ -2536,6 +2727,10 @@ void TravelNodeMap::generateTransportNodes()
             if (p->delay > 0)
             {
                 TravelNode* node = TravelNodeMap::instance().addNode(pos, data->name, true, true, true, itr.first);
+
+                WorldPosition dockPos = pos;
+                dockPos.setZ(dockPos.GetPositionZ() + GetShipDockHeight(data->displayId));
+                makeDockNode(node, dockPos, "dock");
 
                 if (!prevNode)
                 {
@@ -2581,6 +2776,266 @@ void TravelNodeMap::generateTransportNodes()
     }
 }
 
+void TravelNodeMap::makeDockNode(TravelNode* node, WorldPosition pos, std::string const& dockName)
+{
+    LoadTerrainAt(pos);
+
+    WorldPosition dockPos = pos;
+    if (!dockPos.ClosestCorrectPoint(DOCK_SEARCH_RANGE, DOCK_SEARCH_HEIGHT))
+        return;
+
+    if (getNode(dockPos, nullptr, DOCK_NODE_MERGE_RANGE))
+        return;
+
+    TravelNode* dockNode = addNode(dockPos, node->getName() + dockName, true, false);
+
+    // The link between the dock and the stop is part of the transport, so it has no transport entry.
+    TravelNodePath travelPath(dockPos.distance(pos), 0.1f, (uint8)TravelNodePathType::transport, 0, true);
+    travelPath.setComplete(true);
+    travelPath.setPath({dockPos, pos});
+    dockNode->setPathTo(node, travelPath, true);
+    travelPath.setPath({pos, dockPos});
+    node->setPathTo(dockNode, travelPath, true);
+
+    // The stop is reached only through its dock: walk path generation skips a linked transport node.
+    node->setLinked(true);
+}
+
+// cmangos generateTransportNodes, elevators and trams (WotLK branch).
+void TravelNodeMap::generateElevatorNodes(uint32 entry, GameObjectTemplate const* data)
+{
+    TransportAnimation const* animation = sTransportMgr->GetTransportAnimInfo(entry);
+    if (!animation)
+        return;
+
+    TransportPathContainer const& animationPath = animation->Path;
+
+    for (GameObjectData const* goData : WorldPosition().getGameObjectsNear(0, entry))
+    {
+        WorldPosition const basePos(goData->mapid, goData->posX, goData->posY, goData->posZ, goData->orientation);
+
+        // In WotLK the animation offsets are mirrored in X and Y and do not turn with the gameobject.
+        auto const framePosition = [&basePos](TransportAnimationEntry const* frame)
+        {
+            return WorldPosition(basePos.GetMapId(), basePos.GetPositionX() - frame->X,
+                                 basePos.GetPositionY() - frame->Y, basePos.GetPositionZ() + frame->Z,
+                                 basePos.GetOrientation());
+        };
+
+        auto const addStop = [this, entry, data](WorldPosition const& pos, bool secondPass)
+        {
+            TravelNode* node = addNode(pos, data->name, true, true, true, entry);
+
+            WorldPosition entryPos = pos;
+            entryPos.setZ(entryPos.GetPositionZ() + GetElevatorEntryHeight(data->displayId, secondPass));
+            makeDockNode(node, entryPos, "entry");
+
+            return node;
+        };
+
+        TravelNode* prevNode = nullptr;
+        WorldPosition lastPos;
+        std::vector<WorldPosition> ppath;
+        float timeStart = 0.0f;
+
+        // A stop is where two frames in a row have the same position.
+        for (auto const& [time, frame] : animationPath)
+        {
+            WorldPosition pos = framePosition(frame);
+
+            if (prevNode)
+                ppath.push_back(pos);
+
+            if (pos.distance(lastPos) == 0.0f)
+            {
+                TravelNode* node = addStop(pos, false);
+
+                if (!prevNode)
+                    ppath.push_back(pos);
+                else
+                {
+                    float const totalTime = (frame->TimeSeg - timeStart) / IN_MILLISECONDS;
+
+                    TravelNodePath travelPath(0.1f, totalTime, (uint8)TravelNodePathType::transport, entry, true);
+                    prevNode->setPathTo(node, travelPath);
+                    ppath.clear();
+                    ppath.push_back(pos);
+                }
+
+                timeStart = frame->TimeSeg;
+                prevNode = node;
+            }
+
+            lastPos = pos;
+        }
+
+        if (!prevNode)
+            continue;
+
+        // Second pass from the start of the animation, to link the last stop to the first one. As in
+        // cmangos, prevNode stays the last stop of the first pass.
+        for (auto const& [time, frame] : animationPath)
+        {
+            WorldPosition pos = framePosition(frame);
+            ppath.push_back(pos);
+
+            if (pos.distance(lastPos) == 0.0f)
+            {
+                TravelNode* node = addStop(pos, true);
+
+                if (node != prevNode)
+                {
+                    if (frame->TimeSeg < timeStart)
+                        timeStart = 0.0f;
+
+                    float const totalTime = (frame->TimeSeg - timeStart) / IN_MILLISECONDS;
+
+                    TravelNodePath travelPath(0.1f, totalTime, (uint8)TravelNodePathType::transport, entry, true);
+                    travelPath.setPath(ppath);
+                    prevNode->setPathTo(node, travelPath);
+                    ppath.clear();
+                    ppath.push_back(pos);
+                    timeStart = frame->TimeSeg;
+                }
+            }
+
+            lastPos = pos;
+        }
+    }
+}
+
+// cmangos generatePortalNodes.
+void TravelNodeMap::generatePortalNodes()
+{
+    // Static portals: a spell caster gameobject with a teleport spell.
+    for (GameObjectData const* goData : WorldPosition().getGameObjectsNear(0, 0))
+    {
+        GameObjectTemplate const* goInfo = sObjectMgr->GetGameObjectTemplate(goData->id);
+        if (!goInfo || goInfo->type != GAMEOBJECT_TYPE_SPELLCASTER)
+            continue;
+
+        SpellInfo const* spellInfo = GetTeleportSpell(goInfo->spellcaster.spellId);
+        if (!spellInfo)
+            continue;
+
+        SpellTargetPosition const* target = GetTeleportTarget(spellInfo);
+        if (!target)
+            continue;
+
+        WorldPosition const inPos(goData->mapid, goData->posX, goData->posY, goData->posZ, goData->orientation);
+        WorldPosition const outPos(target->target_mapId, target->target_X, target->target_Y, target->target_Z,
+                                   target->target_Orientation);
+
+        TravelNode* inNode = addNode(inPos, goInfo->name, true, true);
+        TravelNode* outNode = addNode(outPos, goInfo->name, true, true);
+
+        TravelNodePath travelPath(0.1f, 3.0f, (uint8)TravelNodePathType::staticPortal, goData->id, true);
+        travelPath.setPath({*inNode->getPosition(), *outNode->getPosition()});
+        inNode->setPathTo(outNode, travelPath);
+    }
+
+    // The destinations of teleport spells.
+    for (uint32 spellId = 0; spellId < sSpellMgr->GetSpellInfoStoreSize(); ++spellId)
+    {
+        SpellInfo const* spellInfo = GetTeleportSpell(spellId);
+        if (!spellInfo)
+            continue;
+
+        SpellTargetPosition const* target = GetTeleportTarget(spellInfo);
+        if (!target)
+            continue;
+
+        WorldPosition outPos(target->target_mapId, target->target_X, target->target_Y, target->target_Z,
+                             target->target_Orientation);
+
+        if (outPos.isOverworld())
+        {
+            if (Map* map = LoadTerrainAt(outPos))
+            {
+                float const height = outPos.GetPositionZ() -
+                    map->GetHeight(outPos.GetPositionX(), outPos.GetPositionY(), outPos.GetPositionZ());
+
+                if (height > TELEPORT_NODE_MIN_HEIGHT && height < TELEPORT_NODE_MAX_HEIGHT)
+                    outPos.setZ(outPos.GetPositionZ() - height + TELEPORT_NODE_GROUND_OFFSET);
+            }
+        }
+
+        addNode(outPos, spellInfo->SpellName[0], true, true);
+    }
+}
+
+// cmangos addManualNodes: nodes for places that generation does not find.
+void TravelNodeMap::addManualNodes()
+{
+    struct ManualNode
+    {
+        uint32 mapId;
+        float x;
+        float y;
+        float z;
+        char const* name;
+    };
+
+    static std::array<ManualNode, 32> const manualNodes = {{
+        {0, -10416.45f, -3832.53f, -36.92f, "c1-Sunken Temple"},
+        {0, -10408.70f, -3834.29f, -44.69f, "c2-Sunken Temple"},
+        {0, -10325.23f, -3865.86f, -44.45f, "c3-Sunken Temple"},
+        {0, -11367.45f, 1617.10f, 71.22f, "c1-Deadmine exit"},
+        {0, -11367.12f, 1610.48f, 76.63f, "c2-Deadmine exit"},
+        {0, -11381.49f, 1584.11f, 82.10f, "c3-Deadmine exit"},
+        {0, -11379.64f, 1578.79f, 87.84f, "c4-Deadmine exit"},
+        {0, -11340.23f, 1571.61f, 94.44f, "c5-Deadmine exit"},
+        {1, -3034.70f, 144.04f, 70.87f, "c-Tauren start"},
+        {1, -1424.04f, 2945.01f, 134.54f, "c-Maraudon"},
+        {1, 4158.01f, 877.60f, -20.68f, "c1-Blackfathom Deeps"},
+        {1, 4156.60f, 909.89f, -20.97f, "c2-Blackfathom Deeps"},
+        {1, 4157.46f, 916.44f, -17.40f, "c3-Blackfathom Deeps"},
+        {1, -588.53f, -2037.69f, 57.60f, "c1-Wailing Caverns"},
+        {1, 7016.75f, -2153.84f, 595.09f, "c1-Timbermaw Hold"},
+        {530, 571.10f, 6938.97f, -16.81f, "c1-Coilfang"},
+        {530, 571.10f, 6938.97f, -15.20f, "c2-Coilfang"},
+        {530, 651.07f, 6865.37f, -82.34f, "c3-Coilfang"},
+        {530, 607.17f, 6908.68f, -49.20f, "c4-Coilfang"},
+        {530, 574.68f, 6942.93f, -37.72f, "c5-Coilfang"},
+        {530, 723.74f, 6865.78f, -74.10f, "c6-Coilfang"},
+        {530, 731.57f, 6866.01f, -70.47f, "c7-Coilfang"},
+        {0, -7502.20f, -1152.98f, 269.55f, "c1-Blackrock Mountain"},
+        {0, -7591.31f, -1114.44f, 249.91f, "c2-Blackrock Mountain"},
+        {609, 2528.22f, -5580.44f, 162.02f, "c1-The Noxious Pass"},
+        {609, 2538.35f, -5573.05f, 162.46f, "c2-The Noxious Pass"},
+        {609, 2546.61f, -5563.89f, 162.88f, "c3-The Noxious Pass"},
+        {609, 2563.52f, -5547.79f, 163.27f, "c4-The Noxious Pass"},
+        {1, -3626.39f, 917.37f, 150.13f, "c1-Dire Maul"},
+        {1, -3628.08f, 919.55f, 137.84f, "c2-Dire Maul"},
+        {609, 2390.02f, -5640.91f, 377.09f, "c1-Ebon Hold"},
+        {609, 2383.65f, -5645.20f, 420.77f, "c2-Ebon Hold"},
+    }};
+
+    for (ManualNode const& manual : manualNodes)
+        addNode(WorldPosition(manual.mapId, manual.x, manual.y, manual.z), manual.name, true, false);
+
+    // Dire Maul: a walk link from the upper to the lower point.
+    TravelNode* direMaulUpper = getNode(WorldPosition(1, -3626.39f, 917.37f, 150.13f), nullptr, 0.1f);
+    TravelNode* direMaulLower = getNode(WorldPosition(1, -3628.08f, 919.55f, 137.84f), nullptr, 0.1f);
+    if (direMaulUpper && direMaulLower)
+        direMaulUpper->setPathTo(direMaulLower);
+
+    // Ebon Hold: the teleport between the lower and the upper floor, both ways.
+    TravelNode* ebonHoldLower = getNode(WorldPosition(609, 2390.02f, -5640.91f, 377.09f), nullptr, 0.1f);
+    TravelNode* ebonHoldUpper = getNode(WorldPosition(609, 2383.65f, -5645.20f, 420.77f), nullptr, 0.1f);
+    if (ebonHoldLower && ebonHoldUpper)
+    {
+        TravelNodePath travelPath(0.1f, 3.0f, (uint8)TravelNodePathType::portal, 0, true);
+        travelPath.setPath({*ebonHoldLower->getPosition(), *ebonHoldUpper->getPosition()});
+        ebonHoldLower->setPathTo(ebonHoldUpper, travelPath);
+        travelPath.setPath({*ebonHoldUpper->getPosition(), *ebonHoldLower->getPosition()});
+        ebonHoldUpper->setPathTo(ebonHoldLower, travelPath);
+    }
+
+    // The cmangos gryphons between Ebon Hold and the Scarlet Enclave use a spell click, which this port
+    // does not support (MovementAction::UseTaxi), so they are not added.
+}
+
 void TravelNodeMap::generateZoneMeanNodes()
 {
     // Zone means
@@ -2613,6 +3068,10 @@ void TravelNodeMap::generateNodes()
     generateTransportNodes();
     LOG_INFO("playerbots", "-Generating zone mean nodes");
     generateZoneMeanNodes();
+    LOG_INFO("playerbots", "-Generating portal nodes");
+    generatePortalNodes();
+    LOG_INFO("playerbots", "-Adding manual nodes");
+    addManualNodes();
 }
 
 // Port of cmangos TravelMgr::SetMobAvoidArea. Marks the navmesh around every creature spawn that is
@@ -2822,6 +3281,10 @@ void TravelNodeMap::removeUselessPaths()
                 rem++;
         }
 
+        // The removed links change the routes. Each pass starts with new route caches (cmangos).
+        for (auto& startNode : TravelNodeMap::instance().getNodes())
+            startNode->clearRoutes();
+
         if (!rem)
             break;
 
@@ -2875,8 +3338,33 @@ void TravelNodeMap::generatePaths()
     generateTaxiPaths();
 }
 
+void TravelNodeMap::LoadMaps()
+{
+    // Path generation uses grids all over the map, also on another thread than the map thread. The
+    // grids are created here first: a path that reaches a grid that is not created ends at its border.
+    // Only the terrain, the vmap and the navmesh tile load; no creatures spawn.
+    std::set<uint32> mapIds;
+    for (TravelNode* node : nodes)
+        mapIds.insert(node->GetMapId());
+
+    for (uint32 mapId : mapIds)
+    {
+        Map* map = sMapMgr->CreateBaseMap(mapId);
+        if (!map)
+            continue;
+
+        for (int32 gridX = 0; gridX < MAX_NUMBER_OF_GRIDS; ++gridX)
+            for (int32 gridY = 0; gridY < MAX_NUMBER_OF_GRIDS; ++gridY)
+                if (GridTerrainLoader::ExistMap(mapId, gridX, gridY))
+                    map->EnsureGridCreated(GridCoord(gridX, gridY));
+    }
+
+    LOG_INFO("playerbots", ">> Created the grids of {} maps for travel node generation.", mapIds.size());
+}
+
 void TravelNodeMap::generateAll()
 {
+    LoadMaps();
     generatePaths();
     hasToSave = true;
     saveNodeStore();
@@ -2908,6 +3396,7 @@ void TravelNodeMap::Init()
         if (hasToFullGen)
             generateNodes();
 
+        LoadMaps();
         generatePaths();
         hasToGen = false;
         hasToFullGen = false;
