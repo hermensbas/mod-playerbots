@@ -407,7 +407,8 @@ bool MovementAction::MoveToLOS(WorldObject* target, bool ranged)
     return false;
 }
 
-bool MovementAction::MoveTo(uint32 mapId, float x, float y, float z, bool /*idle*/, bool /*react*/, bool normal_only,
+bool MovementAction::MoveTo(uint32 mapId, float x, float y, float z, bool /*idle*/, bool /*react*/,
+                            bool /*normal_only*/,
                             bool exact_waypoint, MovementPriority priority, bool lessDelay, bool backwards)
 {
     UpdateMovementState();
@@ -4211,8 +4212,9 @@ bool MovementAction::MoveTo2(WorldPosition const& endPos, bool idle, bool react,
         if (!bot->IsStandState())
             bot->SetStandState(UNIT_STAND_STATE_STAND);
 
+        // A move interrupts the cast (PlayerbotAI::InterruptSpell was removed upstream).
         if (bot->IsNonMeleeSpellCast(true, false, true))
-            botAI->InterruptSpell();
+            bot->InterruptNonMeleeSpells(true);
     }
 
     if (totalDistance > sPlayerbotAIConfig.ReactDistance && !detailedMove)
