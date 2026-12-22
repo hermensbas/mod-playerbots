@@ -1413,10 +1413,10 @@ bool NewRpgBaseAction::GetQuestPOIPosAndObjectiveIdx(uint32 questId, std::vector
     return true;
 }
 
-// Resolves the destination for a 2D quest POI. The quest_poi data has no height. A probe from above
-// gives the top surface, so an objective in a cave gets a destination on the hill above it. The spawns
-// of the objective show the correct level: its creatures or gameobjects, or those that give its item.
-// See NearestQuestSpawnPos for the result.
+// Resolves the destination for a 2D quest POI. The quest_poi data has no height, and a random point of
+// the polygon can be on a roof, in a building or on the hill above a cave. The spawns of the objective
+// are where it exists: its creatures or gameobjects, or those that give its item. See
+// NearestQuestSpawnPos for the result.
 float NewRpgBaseAction::ResolveQuestPOIDest(Quest const* quest, int32 objectiveIdx, float& dx, float& dy,
                                             float surfaceZ)
 {
@@ -1473,11 +1473,9 @@ float NewRpgBaseAction::ResolveQuestTurnInDest(uint32 questId, float& dx, float&
     return NearestQuestSpawnPos(creatureEntries, goEntries, dx, dy, surfaceZ);
 }
 
-// Finds the matching spawn nearest to the point in 2D, in a range that covers the error of the POI
-// polygon. When the spawn is near the level of the surface, the point stays and the function returns
-// surfaceZ: the ground at the point is exact. When the spawn is on a different level, the function
-// moves the point to the spawn and returns its height. The height of the spawn at the XY of the POI is
-// not a position that exists: it can be in the air or in the rock.
+// Moves the point to the matching spawn nearest to it in 2D and returns the height of that spawn, so
+// the point only chooses in which part of the area the bot looks. The range covers the error of the POI
+// polygon. Without a spawn in range the point stays and the function returns surfaceZ.
 float NewRpgBaseAction::NearestQuestSpawnPos(std::vector<uint32> const& creatureEntries,
                                              std::vector<uint32> const& goEntries, float& dx, float& dy,
                                              float surfaceZ)
@@ -1486,7 +1484,6 @@ float NewRpgBaseAction::NearestQuestSpawnPos(std::vector<uint32> const& creature
         return surfaceZ;
 
     float constexpr maxDistSq = 100.0f * 100.0f;
-    float constexpr sameLevelTolerance = 5.0f;
     float bestSq = maxDistSq;
     float bestX = dx;
     float bestY = dy;
@@ -1532,9 +1529,6 @@ float NewRpgBaseAction::NearestQuestSpawnPos(std::vector<uint32> const& creature
             }
         }
     }
-
-    if (std::fabs(bestZ - surfaceZ) <= sameLevelTolerance)
-        return surfaceZ;
 
     dx = bestX;
     dy = bestY;
