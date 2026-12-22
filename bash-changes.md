@@ -7,7 +7,7 @@ This file describes what is different in this branch, compared with mod-playerbo
   [configuration](#configuration): what is added or changed. All other commands work as in upstream
   mod-playerbots.
 
-This branch works only with the core branch `feature/new_movement_system_with_new_map_extract` of
+This branch works only with the core branch `feature/improvement_movement_and_map_extraction` of
 `hermensbas/azerothcore-wotlk`.
 
 ## Map data
