@@ -666,8 +666,8 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
         if (dz == INVALID_HEIGHT || dz == VMAP_INVALID_HEIGHT_VALUE)
             return false;
 
-        // The probe from above gives the top surface. For an objective in a cave, that is the hill above
-        // it. When the spawns of the objective are on a different level, go to the nearest spawn.
+        // The probe from above gives the top surface: a roof, or the hill above a cave. The marker gives
+        // the area; the destination is a spawn of the objective in it, near the bot.
         float const surfaceZ = dz;
         dz = ResolveQuestPOIDest(data.quest, objectiveIdx, dx, dy, dz);
 
@@ -859,9 +859,9 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
                 float dz = std::max(bot->GetMap()->GetHeight(px, py, MAX_HEIGHT), bot->GetMap()->GetWaterLevel(px, py));
                 if (dz != INVALID_HEIGHT && dz != VMAP_INVALID_HEIGHT_VALUE)
                 {
-                    // As for the first POI: the spawns of the objective give the level (a cave, a floor).
+                    // As for the first POI: go to a spawn of the objective, but not one at this spot.
                     float const surfaceZ = dz;
-                    dz = ResolveQuestPOIDest(data.quest, poiInfo[pickIdx].objectiveIdx, px, py, dz);
+                    dz = ResolveQuestPOIDest(data.quest, poiInfo[pickIdx].objectiveIdx, px, py, dz, &data.pos);
                     data.pos = WorldPosition(bot->GetMapId(), px, py, dz);
                     data.posFromSurface = dz == surfaceZ;
                     data.objectiveIdx = poiInfo[pickIdx].objectiveIdx;
@@ -931,8 +931,8 @@ bool NewRpgDoQuestAction::DoCompletedQuest(NewRpgInfo::DoQuest& data)
         if (dz == INVALID_HEIGHT || dz == VMAP_INVALID_HEIGHT_VALUE)
             return false;
 
-        // The probe from above gives the terrain. A quest ender on a platform or in a tower is on a
-        // different level. In that case go to the spawn of the quest ender.
+        // The probe from above gives the terrain. A quest ender can be on a platform or in a tower, so
+        // go to its spawn.
         float const surfaceZ = dz;
         dz = ResolveQuestTurnInDest(questId, dx, dy, dz);
 
