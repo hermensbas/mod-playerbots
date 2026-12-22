@@ -14,17 +14,18 @@ LastMovement::LastMovement(LastMovement& other)
       taxiMaster(other.taxiMaster),
       lastFollow(other.lastFollow),
       lastAreaTrigger(other.lastAreaTrigger),
+      lastFlee(other.lastFlee),
       lastMoveToX(other.lastMoveToX),
       lastMoveToY(other.lastMoveToY),
       lastMoveToZ(other.lastMoveToZ),
-      lastMoveToOri(other.lastMoveToOri),
-      lastFlee(other.lastFlee)
+      lastMoveToOri(other.lastMoveToOri)
 {
     lastMoveShort = other.lastMoveShort;
     nextTeleport = other.nextTeleport;
     lastPath = other.lastPath;
     priority = other.priority;
-    lastTransportEntry = other.lastTransportEntry;
+    transportWaitEntry = other.transportWaitEntry;
+    transportWaitSince = other.transportWaitSince;
 }
 
 void LastMovement::clear()
@@ -43,7 +44,8 @@ void LastMovement::clear()
     msTime = 0;
     lastdelayTime = 0;
     priority = MovementPriority::MOVEMENT_NORMAL;
-    lastTransportEntry = 0;
+    transportWaitEntry = 0;
+    transportWaitSince = 0;
 }
 
 void LastMovement::Set(Unit* follow)
@@ -56,6 +58,9 @@ void LastMovement::Set(Unit* follow)
 
 void LastMovement::Set(uint32 mapId, float x, float y, float z, float ori, float delayTime, MovementPriority pri)
 {
+    // A point move replaces the travel route. Without this MoveTo2 reuses the old route after combat,
+    // loot or follow movement and walks back to rejoin it (cmangos overwrites the path on every move).
+    lastPath.clear();
     lastMoveToMapId = mapId;
     lastMoveToX = x;
     lastMoveToY = y;

@@ -40,7 +40,8 @@ public:
         lastPath = other.lastPath;
         nextTeleport = other.nextTeleport;
         priority = other.priority;
-        lastTransportEntry = other.lastTransportEntry;
+        transportWaitEntry = other.transportWaitEntry;
+        transportWaitSince = other.transportWaitSince;
         return *this;
     };
 
@@ -69,9 +70,9 @@ public:
     TravelPath lastPath;
     time_t nextTeleport;
     std::future<TravelPath> future;
-    // Entry of the transport the bot is mid-journey on; used by the
-    // cross-continent transport leg to resume boarding/disembarking.
-    uint32 lastTransportEntry = 0;
+    // The transport the bot waits for at a dock, and the time the wait started.
+    uint32 transportWaitEntry = 0;
+    uint32 transportWaitSince = 0;
 };
 
 class LastMovementValue : public ManualSetValue<LastMovement&>

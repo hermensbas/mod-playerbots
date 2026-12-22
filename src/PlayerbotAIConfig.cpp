@@ -115,7 +115,7 @@ bool PlayerbotAIConfig::Initialize()
     FleeDistance = sConfigMgr->GetOption<float>("Playerbots.FleeDistance", 5.0f);
     AggroDistance = sConfigMgr->GetOption<float>("Playerbots.AggroDistance", 22.0f);
     TooCloseDistance = sConfigMgr->GetOption<float>("Playerbots.TooCloseDistance", 5.0f);
-    TransportTeleportType = sConfigMgr->GetOption<uint32>("Playerbots.TransportTeleportType", 2);
+    TransportTeleportType = sConfigMgr->GetOption<uint32>("Playerbots.TransportTeleportType", 1);
     MeleeDistance = sConfigMgr->GetOption<float>("Playerbots.MeleeDistance", 0.75f);
     FollowDistance = sConfigMgr->GetOption<float>("Playerbots.FollowDistance", 1.5f);
     WalkDistance = sConfigMgr->GetOption<float>("Playerbots.WalkDistance", 5.0f);

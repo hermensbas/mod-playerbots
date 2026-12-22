@@ -123,7 +123,8 @@ protected:
                                Unit* mover, LastMovement& lastMove);
     // Plays back the already-computed point path with MoveSplinePath
     // (usePath=true) to avoid the engine re-generating it and freezing the bot.
-    void DispatchMovement(TravelPath movePath, bool generatePath, bool masterWalking);
+    // False when no point of the path can be reached: nothing was sent.
+    bool DispatchMovement(TravelPath movePath, bool generatePath, bool masterWalking);
     // Handles the cross-continent legs: static GO portals, area triggers,
     // transports, flight paths and teleport spells (e.g. hearthstone).
     bool HandleSpecialMovement(TravelPath& path);
@@ -138,11 +139,6 @@ protected:
 
     // Cross-continent leg helpers.
     static bool UseTaxi(PlayerbotAI* botAI, uint32 entry, bool needNpc);
-    static bool MoveOnTransport(PlayerbotAI* botAI, Transport* transport, bool doTeleport);
-    static bool MoveOffTransport(PlayerbotAI* botAI, WorldPosition exitPos, bool doTeleport);
-    static bool UseTransport(PlayerbotAI* botAI, uint32 entry, WorldPosition dockPosition,
-                             WorldPosition exitPosition, bool doTeleport);
-    bool WaitForTransport();
 
     // Reroute a precomputed point path around known AoE hazards. v1 is a
     // pass-through (no hazard value wired); see PORT-TODO in the .cpp.
@@ -391,7 +387,7 @@ public:
         this->intervals = intervals;
         this->clockwise = clockwise;
         this->call_counters = 0;
-        for (int i = 0; i < intervals; i++)
+        for (uint32 i = 0; i < intervals; i++)
         {
             float angle = start_angle + 2 * M_PI * i / intervals;
             waypoints.push_back(std::make_pair(center_x + cos(angle) * radius, center_y + sin(angle) * radius));

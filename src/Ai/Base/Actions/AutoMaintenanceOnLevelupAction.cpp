@@ -30,6 +30,10 @@ void AutoMaintenanceOnLevelupAction::AutoTeleportForLevel()
     if (botAI->HasGameClientMaster())
         return;
 
+    // Not from a ship or a zeppelin that a player put the bot on.
+    if (bot->GetTransport())
+        return;
+
     sRandomPlayerbotMgr.RandomTeleportForLevel(bot);
     return;
 }

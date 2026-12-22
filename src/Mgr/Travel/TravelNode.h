@@ -44,7 +44,7 @@ class PlayerbotAI;
 //    portal(2)        — AreaTrigger teleport (auto-discovered at startup)
 //    transport(3)     — Boat/zeppelin (auto-discovered from MO_TRANSPORT)
 //    flightPath(4)    — Taxi flight between flight masters
-//    teleportSpell(5) — Spell-based teleport (e.g. mage portals)
+//    5                — not used (cmangos teleportSpell: hearthstone and mage teleports)
 //    staticPortal(6)  — Manually defined teleport link (DB only, not pruned by generation)
 //    flyingMount (7)  — Use Bots Flying mount to travel (Not currently enabled)
 //
@@ -96,7 +96,6 @@ enum class TravelNodePathType : uint8
     portal = 2,
     transport = 3,
     flightPath = 4,
-    teleportSpell = 5,
     staticPortal = 6,
     flyingMount = 7
 };
@@ -429,7 +428,6 @@ enum class PathNodeType : uint8
     NODE_AREA_TRIGGER = 3,
     NODE_TRANSPORT = 4,
     NODE_FLIGHTPATH = 5,
-    NODE_TELEPORT = 6,
     NODE_STATIC_PORTAL = 7
 };
 

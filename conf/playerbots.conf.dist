@@ -1454,11 +1454,14 @@ Playerbots.RpgTargetSearchDistance = 150.0
 # Default: 0 (disabled)
 Playerbots.CollectDetailedQuestStats = 0
 
-# How bots traverse transport (boat/zeppelin) legs on travel-node routes:
-#   0/1 = walk to the dock and ride the transport
-#   2   = teleport across the transport leg
-# Default: 2
-Playerbots.TransportTeleportType = 2
+# How bots traverse transport (boat/zeppelin) legs on travel-node routes. Bots never go on board:
+# there is no navmesh on a transport. They walk to the dock first.
+#   0/1 = wait at the dock until the ship or zeppelin is there, then teleport to the far dock.
+#         A bot that waits longer than 10 minutes teleports anyway.
+#   2   = teleport to the far dock at once
+# Elevators are always crossed at once.
+# Default: 1
+Playerbots.TransportTeleportType = 1
 
 # Control probability weights for RPG status of bots. Takes effect only when the status meets its premise.​
 # Sum of weights need not be 100. Set to 0 to disable the status.
