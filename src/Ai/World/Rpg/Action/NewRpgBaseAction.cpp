@@ -54,6 +54,7 @@
 #include "G3D/Vector2.h"
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <limits>
 #include <sstream>
 #include <unordered_map>
@@ -77,6 +78,41 @@ constexpr float QUEST_SPAWN_BANDS[] = {100.0f, 250.0f, 500.0f, 1000.0f, 2000.0f}
 constexpr uint32 QUEST_SPAWN_LONGER_BAND_ROLL = 10;
 // Spawns this near to a spot where the bot found nothing are not the next destination.
 constexpr float QUEST_SPAWN_SEARCHED_RADIUS = 50.0f;
+// A spawn this far outside the polygon of a quest POI still belongs to its area: the polygon is coarse,
+// and a POI can be a single point.
+constexpr float QUEST_POI_AREA_MARGIN = 100.0f;
+
+// Whether the point is in the polygon of the POI, or within the margin of its outline.
+bool IsInQuestPOIArea(QuestPOI const& poi, float x, float y)
+{
+    std::vector<QuestPOIPoint> const& points = poi.points;
+    bool inside = false;
+    float nearestSq = std::numeric_limits<float>::max();
+
+    for (size_t i = 0, j = points.size() - 1; i < points.size(); j = i++)
+    {
+        float const ax = float(points[j].x);
+        float const ay = float(points[j].y);
+        float const bx = float(points[i].x);
+        float const by = float(points[i].y);
+
+        // A ray from the point crosses the outline an odd number of times when the point is inside.
+        if ((ay > y) != (by > y) && x < (bx - ax) * (y - ay) / (by - ay) + ax)
+            inside = !inside;
+
+        // The distance to the nearest point of this side of the outline.
+        float const sideX = bx - ax;
+        float const sideY = by - ay;
+        float const lengthSq = sideX * sideX + sideY * sideY;
+        float const along =
+            lengthSq > 0.0f ? std::clamp(((x - ax) * sideX + (y - ay) * sideY) / lengthSq, 0.0f, 1.0f) : 0.0f;
+        float const gapX = ax + along * sideX - x;
+        float const gapY = ay + along * sideY - y;
+        nearestSq = std::min(nearestSq, gapX * gapX + gapY * gapY);
+    }
+
+    return inside || nearestSq <= QUEST_POI_AREA_MARGIN * QUEST_POI_AREA_MARGIN;
+}
 
 // Quest items and what drops them: creature entries, and gameobject entries as negative numbers. The quest
 // item tables do not list every source, the loot templates do. Left out: other items (cloth, leather),
@@ -1466,10 +1502,12 @@ bool NewRpgBaseAction::GetQuestPOIPosAndObjectiveIdx(uint32 questId, std::vector
 
 // Resolves the destination for a quest objective. The quest_poi data has no height, and a random point of
 // the polygon can be on a roof, in a building or on the hill above a cave. The spawns of the objective
-// are where it exists: its creatures or gameobjects, or those that give its item. The bot takes one as
-// cmangos takes a travel point: a random spawn in the nearest distance band around the bot, and
-// sometimes in a longer band. Spawns near `searched`, a spot where the bot found nothing, are left out.
-// Without a spawn in range the point stays and the function returns surfaceZ.
+// are where it exists: its creatures or gameobjects, or those that give its item. The POI says where a
+// player looks, so only the spawns in its area count; spawns elsewhere count when the area has none.
+// Among them the bot takes one as cmangos takes a travel point: a random spawn in the nearest distance
+// band around the bot, and sometimes in a longer band. Spawns near `searched`, a spot where the bot
+// found nothing, are left out. Without a spawn in range the point stays and the function returns
+// surfaceZ.
 float NewRpgBaseAction::ResolveQuestPOIDest(Quest const* quest, int32 objectiveIdx, float& dx, float& dy,
                                             float surfaceZ, Position const* searched)
 {
@@ -1511,8 +1549,26 @@ float NewRpgBaseAction::ResolveQuestPOIDest(Quest const* quest, int32 objectiveI
         }
     }
 
+    std::vector<Position> spawns = QuestSpawnPositions(creatureEntries, goEntries);
+    if (QuestPOIVector const* pois = sObjectMgr->GetQuestPOIVector(quest->GetQuestId()))
+    {
+        uint32 const mapId = bot->GetMapId();
+        std::vector<Position> inArea;
+        std::copy_if(spawns.begin(), spawns.end(), std::back_inserter(inArea), [&](Position const& spawn)
+        {
+            return std::any_of(pois->begin(), pois->end(), [&](QuestPOI const& poi)
+            {
+                return poi.MapId == mapId && poi.ObjectiveIndex == objectiveIdx &&
+                       IsInQuestPOIArea(poi, spawn.GetPositionX(), spawn.GetPositionY());
+            });
+        });
+
+        if (!inArea.empty())
+            spawns = std::move(inArea);
+    }
+
     std::vector<Position> bands[std::size(QUEST_SPAWN_BANDS)];
-    for (Position const& spawn : QuestSpawnPositions(creatureEntries, goEntries))
+    for (Position const& spawn : spawns)
     {
         if (searched && spawn.GetExactDist2d(searched) <= QUEST_SPAWN_SEARCHED_RADIUS)
             continue;

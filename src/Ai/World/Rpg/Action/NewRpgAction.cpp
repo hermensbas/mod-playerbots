@@ -666,8 +666,8 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
         if (dz == INVALID_HEIGHT || dz == VMAP_INVALID_HEIGHT_VALUE)
             return false;
 
-        // The probe from above gives the top surface: a roof, or the hill above a cave. The marker only
-        // chooses the objective; the destination is a spawn of it near the bot.
+        // The probe from above gives the top surface: a roof, or the hill above a cave. The marker gives
+        // the area; the destination is a spawn of the objective in it, near the bot.
         float const surfaceZ = dz;
         dz = ResolveQuestPOIDest(data.quest, objectiveIdx, dx, dy, dz);
 
