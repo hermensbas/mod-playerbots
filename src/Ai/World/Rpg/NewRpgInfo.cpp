@@ -10,31 +10,36 @@
 
 void NewRpgInfo::ChangeToGoGrind(WorldPosition pos)
 {
-    Reset();
+    startT = getMSTime();
+    ClearTravel();
     data = GoGrind{pos};
 }
 
 void NewRpgInfo::ChangeToGoCamp(WorldPosition pos)
 {
-    Reset();
+    startT = getMSTime();
+    ClearTravel();
     data = GoCamp{pos};
 }
 
 void NewRpgInfo::ChangeToWanderNpc()
 {
-    Reset();
+    startT = getMSTime();
+    ClearTravel();
     data = WanderNpc{};
 }
 
 void NewRpgInfo::ChangeToWanderRandom()
 {
-    Reset();
+    startT = getMSTime();
+    ClearTravel();
     data = WanderRandom{};
 }
 
 void NewRpgInfo::ChangeToDoQuest(uint32 questId, Quest const* quest)
 {
-    Reset();
+    startT = getMSTime();
+    ClearTravel();
     DoQuest do_quest;
     do_quest.questId = questId;
     do_quest.quest = quest;
@@ -43,7 +48,8 @@ void NewRpgInfo::ChangeToDoQuest(uint32 questId, Quest const* quest)
 
 void NewRpgInfo::ChangeToTravelFlight(uint32 flightMasterEntry, WorldPosition flightMasterPos, std::vector<uint32> path)
 {
-    Reset();
+    startT = getMSTime();
+    ClearTravel();
     TravelFlight flight;
     flight.flightMasterEntry = flightMasterEntry;
     flight.flightMasterPos = flightMasterPos;
@@ -55,6 +61,7 @@ void NewRpgInfo::ChangeToTravelFlight(uint32 flightMasterEntry, WorldPosition fl
 void NewRpgInfo::ChangeToOutdoorPvp(ObjectGuid::LowType capturePointSpawnId)
 {
     startT = getMSTime();
+    ClearTravel();
     OutdoorPvP pvp;
     pvp.capturePointSpawnId = capturePointSpawnId;
     data = pvp;
@@ -63,12 +70,14 @@ void NewRpgInfo::ChangeToOutdoorPvp(ObjectGuid::LowType capturePointSpawnId)
 void NewRpgInfo::ChangeToDoGather()
 {
     startT = getMSTime();
+    ClearTravel();
     data = DoGather{};
 }
 
 void NewRpgInfo::ChangeToRest()
 {
-    Reset();
+    startT = getMSTime();
+    ClearTravel();
     data = Rest{};
 }
 

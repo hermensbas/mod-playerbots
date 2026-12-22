@@ -32,9 +32,36 @@
 #include "Timer.h"
 #include "TravelMgr.h"
 #include "WaypointMovementGenerator.h"
+#include "WithinAreaTrigger.h"
 #include "G3D/Vector2.h"
 #include <cmath>
 #include <cstdlib>
+
+namespace
+{
+// A bot within this 2D distance of a quest marker has arrived when the navmesh has no path to the
+// height of the marker (a roof or a tree top above the bot).
+constexpr float POI_REACH_DISTANCE = 10.0f;
+
+// The area trigger at Rut'theran Village that teleports to Darnassus.
+constexpr uint32 RUT_THERAN_PORTAL_TRIGGER = 542;
+
+// WANDER_NPC chooses another target after this many approaches in a row without a navmesh point.
+constexpr uint32 WANDER_NPC_MAX_MOVE_FAILS = 3;
+
+// The quest travel waits for eat and drink (relevance below DO_QUEST) under these values. They are the
+// thresholds of the "low health" and "medium mana" triggers of the food strategy.
+bool NeedsRest(Player* bot)
+{
+    if (bot->IsInCombat())
+        return false;
+
+    if (bot->GetHealthPct() < sPlayerbotAIConfig.LowHealth)
+        return true;
+
+    return bot->getPowerType() == POWER_MANA && bot->GetPowerPct(POWER_MANA) < sPlayerbotAIConfig.MediumMana;
+}
+}  // namespace
 
 void TellRpgStatusAction::WhisperStatusChange(Player* owner, std::string const& statusName)
 {
@@ -250,6 +277,34 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
 {
     NewRpgInfo& info = botAI->rpgInfo;
     NewRpgStatus status = info.GetStatus();
+
+    // During a flight the status does not time out and the lottery does not run: a new status would
+    // choose its destination around a position in the air.
+    if (bot->IsInFlight())
+        return false;
+
+    // The retry limit of the cmangos travel target: the navmesh has no path to the destination of
+    // this status. End the status so the bot chooses again.
+    if (info.moveFarRetry > NewRpgInfo::MOVE_FAR_MAX_RETRY)
+    {
+        info.moveFarRetry = 0;
+        info.moveFarPos = WorldPosition();
+        if (status != RPG_IDLE)
+        {
+            if (auto* doQuest = std::get_if<NewRpgInfo::DoQuest>(&info.data); doQuest && doQuest->questId)
+            {
+                // Do not choose this quest again at once.
+                botAI->lowPriorityQuest.insert(doQuest->questId);
+                botAI->RecordQuestAbandoned(doQuest->questId, QuestAbandonReason::NoProgress);
+            }
+
+            LOG_DEBUG("playerbots", "[New RPG] {} ends status {}: no path to its destination", bot->GetName(),
+                      uint32(status));
+            info.ChangeToIdle();
+            return true;
+        }
+    }
+
     switch (status)
     {
         case RPG_IDLE:
@@ -261,10 +316,17 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
             auto& data = std::get<NewRpgInfo::GoGrind>(info.data);
             WorldPosition& originalPos = data.pos;
             assert(data.pos != WorldPosition());
-            // GO_GRIND -> WANDER_RANDOM
-            if (bot->GetExactDist(originalPos) < 10.0f)
+            // GO_GRIND -> WANDER_RANDOM. In 2D: the grind spot is a creature spawn, which can be in the
+            // air or under water.
+            if (bot->GetExactDist2d(originalPos) < 10.0f)
             {
                 info.ChangeToWanderRandom();
+                return true;
+            }
+
+            if (info.HasStatusPersisted(statusGoTravelDuration))
+            {
+                info.ChangeToIdle();
                 return true;
             }
             break;
@@ -278,6 +340,12 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
             if (bot->GetExactDist(originalPos) < 10.0f)
             {
                 info.ChangeToWanderNpc();
+                return true;
+            }
+
+            if (info.HasStatusPersisted(statusGoTravelDuration))
+            {
+                info.ChangeToIdle();
                 return true;
             }
             break;
@@ -473,8 +541,21 @@ bool NewRpgWanderNpcAction::Execute(Event /*event*/)
     }
     else
     {
-        if (MoveWorldObjectTo(data.npcOrGo))
+        if (MoveWorldObjectTo(data.npcOrGo, INTERACTION_DISTANCE, true))
+        {
+            data.moveFails = 0;
             return true;
+        }
+
+        // No navmesh point next to the NPC several times in a row: choose another target.
+        if (++data.moveFails >= WANDER_NPC_MAX_MOVE_FAILS)
+        {
+            info.ignoredQuestGivers.insert(data.npcOrGo);
+            data.npcOrGo = ObjectGuid();
+            data.moveFails = 0;
+            return true;
+        }
+
         // NPC pathing failed (random offset in a wall, mmap hiccup, etc).
         // Take a small random step so the next tick retries from a
         // different spot instead of staring at the NPC from afar.
@@ -507,6 +588,15 @@ bool NewRpgDoQuestAction::Execute(Event /*event*/)
     }
     info.ChangeToIdle();
     return true;
+}
+
+bool NewRpgDoQuestAction::IsSurfaceArrival(NewRpgInfo::DoQuest const& data)
+{
+    // Only a real failure to find a path (not a wait or a bot that cannot move now), only near the
+    // marker in 2D, and only for a marker on the top surface. A marker at the height of a spawn on
+    // another level (a cave under the bot) is not reached from above.
+    return data.posFromSurface && botAI->CanMove() && !IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL) &&
+           bot->GetExactDist2d(data.pos) <= POI_REACH_DISTANCE;
 }
 
 bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
@@ -576,15 +666,15 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
         if (dz == INVALID_HEIGHT || dz == VMAP_INVALID_HEIGHT_VALUE)
             return false;
 
-        // The top-down probe above lands on the topmost surface; for an
-        // objective inside a cave that is the hill ABOVE it. Refine the
-        // height from the objective's actual spawns when they exist near
-        // the POI, so the destination is the cave floor, not the roof.
-        dz = ResolveQuestPOIDestZ(data.quest, objectiveIdx, dx, dy, dz);
+        // The probe from above gives the top surface. For an objective in a cave, that is the hill above
+        // it. When the spawns of the objective are on a different level, go to the nearest spawn.
+        float const surfaceZ = dz;
+        dz = ResolveQuestPOIDest(data.quest, objectiveIdx, dx, dy, dz);
 
         WorldPosition pos(bot->GetMapId(), dx, dy, dz);
         data.lastReachPOI = 0;
         data.pos = pos;
+        data.posFromSurface = dz == surfaceZ;
         data.objectiveIdx = objectiveIdx;
         data.pursuedLootGO.Clear();
         data.pursuedUseGO.Clear();
@@ -595,6 +685,10 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
     {
         // yield to attack-anything if a quest mob is right next to us
         if (HasNearbyQuestMob(15.0f))
+            return false;
+
+        // Let the bot eat and drink before it travels on.
+        if (NeedsRest(bot))
             return false;
 
         // Note: previously yielded ~10%/tick when any hostile was
@@ -610,8 +704,13 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
 
         if (MoveFarTo(data.pos))
             return true;
-        // sampler found nothing — nudge so next tick tries a new pos
-        return MoveRandomNear(10.0f);
+
+        // The marker can be on a roof or a tree top above the bot, where the navmesh has no path. Near
+        // it in 2D, the bot has arrived; otherwise nudge so next tick tries a new pos.
+        if (!IsSurfaceArrival(data))
+            return MoveRandomNear(10.0f);
+
+        botAI->rpgInfo.moveFarRetry = 0;
     }
     // Now we are near the quest objective
     // kill mobs and looting quest should be done automatically by grind strategy
@@ -755,11 +854,16 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
             {
                 size_t pickIdx = alternatives[urand(0, alternatives.size() - 1)];
                 G3D::Vector2 newPoi = poiInfo[pickIdx].pos;
-                float dz = std::max(bot->GetMap()->GetHeight(newPoi.x, newPoi.y, MAX_HEIGHT),
-                                    bot->GetMap()->GetWaterLevel(newPoi.x, newPoi.y));
+                float px = newPoi.x;
+                float py = newPoi.y;
+                float dz = std::max(bot->GetMap()->GetHeight(px, py, MAX_HEIGHT), bot->GetMap()->GetWaterLevel(px, py));
                 if (dz != INVALID_HEIGHT && dz != VMAP_INVALID_HEIGHT_VALUE)
                 {
-                    data.pos = WorldPosition(bot->GetMapId(), newPoi.x, newPoi.y, dz);
+                    // As for the first POI: the spawns of the objective give the level (a cave, a floor).
+                    float const surfaceZ = dz;
+                    dz = ResolveQuestPOIDest(data.quest, poiInfo[pickIdx].objectiveIdx, px, py, dz);
+                    data.pos = WorldPosition(bot->GetMapId(), px, py, dz);
+                    data.posFromSurface = dz == surfaceZ;
                     data.objectiveIdx = poiInfo[pickIdx].objectiveIdx;
                     data.lastReachPOI = 0;
                     data.pursuedLootGO.Clear();
@@ -827,26 +931,16 @@ bool NewRpgDoQuestAction::DoCompletedQuest(NewRpgInfo::DoQuest& data)
         if (dz == INVALID_HEIGHT || dz == VMAP_INVALID_HEIGHT_VALUE)
             return false;
 
-        // The top-down probe lands on the terrain; quest enders on
-        // treehouse platforms or towers sit well above it. Refine the
-        // height from the ender's actual spawn so the walk targets the
-        // platform (and routes up its ramp) instead of the ground
-        // below it.
-        dz = ResolveQuestTurnInDestZ(questId, dx, dy, dz);
+        // The probe from above gives the terrain. A quest ender on a platform or in a tower is on a
+        // different level. In that case go to the spawn of the quest ender.
+        float const surfaceZ = dz;
+        dz = ResolveQuestTurnInDest(questId, dx, dy, dz);
 
         WorldPosition pos(bot->GetMapId(), dx, dy, dz);
         data.lastReachPOI = 0;
         data.pos = pos;
+        data.posFromSurface = dz == surfaceZ;
         data.objectiveIdx = -1;
-
-        // Drop the spline + lastPath that DoIncompleteQuest committed
-        // to the now-completed objective. Without this, MoveFarTo on
-        // the next tick hits the bot->isMoving() / lastPath-reuse
-        // early-exits at the top of MoveFarTo and rides the stale
-        // path instead of replanning toward the turn-in POI. (This
-        // is what `.playerbot bot self` masks by recreating the AI.)
-        bot->GetMotionMaster()->Clear();
-        AI_VALUE(LastMovement&, "last movement").clear();
     }
 
     if (data.pos == WorldPosition())
@@ -854,9 +948,18 @@ bool NewRpgDoQuestAction::DoCompletedQuest(NewRpgInfo::DoQuest& data)
 
     if (bot->GetDistance(data.pos) > 10.0f && !data.lastReachPOI)
     {
+        // Let the bot eat and drink before it travels on.
+        if (NeedsRest(bot))
+            return false;
+
         if (MoveFarTo(data.pos))
             return true;
-        return MoveRandomNear(10.0f);
+
+        // As for the objective: near the marker in 2D, the bot has arrived.
+        if (!IsSurfaceArrival(data))
+            return MoveRandomNear(10.0f);
+
+        botAI->rpgInfo.moveFarRetry = 0;
     }
 
     // Now we are near the qoi of reward
@@ -901,6 +1004,22 @@ bool NewRpgTravelFlightAction::Execute(Event /*event*/)
     {
         if (bot->GetZoneId() == AREA_TELDRASSIL)
         {
+            // A bot fires an area trigger only through the "within area trigger" trigger: in the zone
+            // of the portal, mark it so that its action teleports the bot.
+            AreaTrigger const* portal = sObjectMgr->GetAreaTrigger(RUT_THERAN_PORTAL_TRIGGER);
+            if (!portal)
+            {
+                info.ChangeToIdle();
+                return true;
+            }
+
+            if (WithinAreaTrigger::IsPointInAreaTriggerZone(portal, bot->GetMapId(), bot->GetPositionX(),
+                                                            bot->GetPositionY(), bot->GetPositionZ(), 0.5f))
+            {
+                AI_VALUE(LastMovement&, "last area trigger").lastAreaTrigger = RUT_THERAN_PORTAL_TRIGGER;
+                return false;
+            }
+
             static WorldPosition const rutTheranPortalEntrance(1, 8799.41f, 969.787f, 26.2409f, 0.0f);
             return MoveFarTo(rutTheranPortalEntrance);
         }
@@ -908,9 +1027,10 @@ bool NewRpgTravelFlightAction::Execute(Event /*event*/)
         return true;
     }
 
+    // Only the flight that this status takes counts (data.inFlight is set after TakeFlight). A flight
+    // of the route to the flight master is not the arrival of this status.
     if (bot->IsInFlight())
     {
-        data.inFlight = true;
         ContinueCrossMapTaxi();
         return false;
     }
@@ -930,45 +1050,7 @@ bool NewRpgTravelFlightAction::Execute(Event /*event*/)
         info.ChangeToIdle();
         return true;
     }
+
+    data.inFlight = true;
     return true;
-}
-
-void NewRpgTravelFlightAction::ContinueCrossMapTaxi()
-{
-    if (bot->IsBeingTeleported())
-        return;
-
-    if (!bot->movespline->Finalized())
-        return;
-
-    MotionMaster* mm = bot->GetMotionMaster();
-    if (!mm || mm->GetCurrentMovementGeneratorType() != FLIGHT_MOTION_TYPE)
-        return;
-
-    // Check if we are at our destination.
-    uint32 nextDest = bot->m_taxi.GetTaxiDestination();
-    if (!nextDest)
-        return;
-
-    // Confirm next node needs different map.
-    TaxiNodesEntry const* nextNode = sTaxiNodesStore.LookupEntry(nextDest);
-    if (!nextNode || nextNode->map_id == bot->GetMapId())
-        return;
-
-    FlightPathMovementGenerator* flight = dynamic_cast<FlightPathMovementGenerator*>(mm->top());
-    if (!flight)
-        return;
-
-    LOG_DEBUG("playerbots", "[New RPG] {} continuing taxi across map boundary (next node {} on map {})",
-              bot->GetName(), nextDest, nextNode->map_id);
-
-    flight->SetCurrentNodeAfterTeleport();
-
-    if (flight->HasArrived())
-        return;
-
-    TaxiPathNodeEntry const* node = flight->GetPath()[flight->GetCurrentNode()];
-    flight->SkipCurrentNode();
-
-    bot->TeleportTo(nextNode->map_id, node->x, node->y, node->z, bot->GetOrientation(), TELE_TO_NOT_LEAVE_TAXI);
 }

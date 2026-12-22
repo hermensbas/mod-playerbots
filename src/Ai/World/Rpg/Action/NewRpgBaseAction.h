@@ -34,8 +34,11 @@ public:
 
 protected:
     /* MOVEMENT RELATED */
-    bool MoveFarTo(WorldPosition dest);
-    bool MoveWorldObjectTo(ObjectGuid guid, float distance = INTERACTION_DISTANCE);
+    // countRetry: a failed move counts for the retry limit of the status (NewRpgInfo::moveFarRetry).
+    // Only the destination of the status counts; an approach to a nearby object has its own give-up.
+    bool MoveFarTo(WorldPosition dest, bool countRetry = true);
+    void ContinueCrossMapTaxi();
+    bool MoveWorldObjectTo(ObjectGuid guid, float distance = INTERACTION_DISTANCE, bool countRetry = false);
     bool MoveRandomNear(float moveStep = 50.0f, MovementPriority priority = MovementPriority::MOVEMENT_NORMAL, WorldObject* center = nullptr);
     bool ForceToWait(uint32 duration, MovementPriority priority = MovementPriority::MOVEMENT_NORMAL);
     bool TakeFlight(std::vector<uint32> const& taxiNodes, Creature* flightMaster);
@@ -87,10 +90,10 @@ protected:
 
     bool GetQuestPOIPosAndObjectiveIdx(uint32 questId, std::vector<POIInfo>& poiInfo, bool toComplete = false);
     bool AddQuestPoi(QuestPOI const& poi, std::vector<POIInfo>& poiInfo);
-    float ResolveQuestPOIDestZ(Quest const* quest, int32 objectiveIdx, float dx, float dy, float surfaceZ);
-    float ResolveQuestTurnInDestZ(uint32 questId, float dx, float dy, float surfaceZ);
-    float NearestQuestSpawnZ(std::vector<uint32> const& creatureEntries, std::vector<uint32> const& goEntries,
-                             float dx, float dy, float surfaceZ);
+    float ResolveQuestPOIDest(Quest const* quest, int32 objectiveIdx, float& dx, float& dy, float surfaceZ);
+    float ResolveQuestTurnInDest(uint32 questId, float& dx, float& dy, float surfaceZ);
+    float NearestQuestSpawnPos(std::vector<uint32> const& creatureEntries, std::vector<uint32> const& goEntries,
+                               float& dx, float& dy, float surfaceZ);
     static WorldPosition SelectRandomGrindPos(Player* bot);
     static WorldPosition SelectRandomCampPos(Player* bot);
     bool SelectRandomFlightTaxiNode(uint32& flightMasterEntry, WorldPosition& flightMasterPos, std::vector<uint32>& path);
@@ -101,8 +104,9 @@ protected:
     /* FOR QUEST GIVER */
     // Time on one giver, walking and interacting, after which it is skipped until the next IDLE.
     const uint32 questGiverGiveUpTime = 60 * IN_MILLISECONDS;
-    // A longer pause (combat, eating) starts the timer over.
-    const uint32 questGiverRetryGap = 5 * IN_MILLISECONDS;
+    // A longer pause (combat, eating) starts the timer over. The gap must be longer than the sleep of
+    // the AI after a move (MaxWaitForMove), or each step of the walk starts the timer over.
+    const uint32 questGiverRetryGap = 30 * IN_MILLISECONDS;
 };
 
 #endif

@@ -8,6 +8,7 @@
 #include "BroadcastHelper.h"
 #include "ChatHelper.h"
 #include "Creature.h"
+#include "DBCStores.h"
 #include "GameObject.h"
 #include "GatherNodeMgr.h"
 #include "GossipDef.h"
@@ -48,8 +49,10 @@
 #include "StatsWeightCalculator.h"
 #include "Timer.h"
 #include "TravelMgr.h"
+#include "WaypointMovementGenerator.h"
 #include "G3D/Vector2.h"
 #include <algorithm>
+#include <cmath>
 #include <limits>
 #include <sstream>
 
@@ -58,18 +61,129 @@ namespace
 constexpr float CrossMapPoiRank = 1.0e9f;
 constexpr uint64 PressureLogHashOffset = 14695981039346656037ull;
 constexpr uint64 PressureLogHashPrime = 1099511628211ull;
+
+// A trip longer than this starts with a mount. The mount cast gets MOUNT_CAST_WAIT_MS to finish
+// before the move starts, because the move interrupts it.
+constexpr float MOUNT_TRIP_DISTANCE = 50.0f;
+constexpr uint32 MOUNT_CAST_WAIT_MS = 3 * IN_MILLISECONDS;
+
+// MoveWorldObjectTo checks that a point next to the object can be reached when the bot is nearer than
+// APPROACH_CHECK_RANGE; the path must end within APPROACH_REACH_TOLERANCE (sum of the axes) of it.
+constexpr float APPROACH_CHECK_RANGE = 60.0f;
+constexpr float APPROACH_REACH_TOLERANCE = 2.0f;
+}  // namespace
+
+// The core changes the map of a taxi flight on a client packet (HandleMoveSplineDoneOpcode), which a bot
+// never sends. Do it here for every flight of the bot.
+void NewRpgBaseAction::ContinueCrossMapTaxi()
+{
+    if (bot->IsBeingTeleported())
+        return;
+
+    if (!bot->movespline->Finalized())
+        return;
+
+    MotionMaster* mm = bot->GetMotionMaster();
+    if (!mm || mm->GetCurrentMovementGeneratorType() != FLIGHT_MOTION_TYPE)
+        return;
+
+    // Check if we are at our destination.
+    uint32 nextDest = bot->m_taxi.GetTaxiDestination();
+    if (!nextDest)
+        return;
+
+    // Confirm next node needs different map.
+    TaxiNodesEntry const* nextNode = sTaxiNodesStore.LookupEntry(nextDest);
+    if (!nextNode || nextNode->map_id == bot->GetMapId())
+        return;
+
+    FlightPathMovementGenerator* flight = dynamic_cast<FlightPathMovementGenerator*>(mm->top());
+    if (!flight)
+        return;
+
+    LOG_DEBUG("playerbots", "[New RPG] {} continuing taxi across map boundary (next node {} on map {})",
+              bot->GetName(), nextDest, nextNode->map_id);
+
+    flight->SetCurrentNodeAfterTeleport();
+
+    if (flight->HasArrived())
+        return;
+
+    TaxiPathNodeEntry const* node = flight->GetPath()[flight->GetCurrentNode()];
+    flight->SkipCurrentNode();
+
+    bot->TeleportTo(nextNode->map_id, node->x, node->y, node->z, bot->GetOrientation(), TELE_TO_NOT_LEAVE_TAXI);
 }
 
-bool NewRpgBaseAction::MoveFarTo(WorldPosition dest)
+bool NewRpgBaseAction::MoveFarTo(WorldPosition dest, bool countRetry)
 {
     // Route the bot's A->B locomotion through the shared movement
     // orchestrator: it resolves the full route (navmesh for short
     // moves, travel-node graph for cross-map / long moves) and
-    // dispatches the spline or special-movement leg.
+    // dispatches the next leg.
     if (dest == WorldPosition())
         return false;
+
+    // A ground move would fight the flight spline. Consume the tick; a false result would send the
+    // caller to MoveRandomNear, which is also a ground move.
+    if (bot->IsInFlight())
+    {
+        ContinueCrossMapTaxi();
+        return true;
+    }
+
+    NewRpgInfo& info = botAI->rpgInfo;
+    WorldPosition& lastDest = countRetry ? info.moveFarPos : info.moveObjectPos;
+    bool const newDest = dest.GetMapId() != lastDest.GetMapId() ||
+                         dest.GetExactDist(lastDest) > NewRpgInfo::MOVE_FAR_SAME_DEST_RANGE;
+    if (newDest)
+    {
+        lastDest = dest;
+        if (countRetry)
+            info.moveFarRetry = 0;
+    }
+
+    // Another move still has its commitment window (a loot approach, ForceToWait). Do not replace it.
+    if (IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL))
+        return false;
+
+    // Let the dispatched leg finish. cmangos does not issue travel movement again while the bot is
+    // moving, and in this core every new dispatch first stops the bot, which shows as stutter.
+    if (!newDest && bot->isMoving())
+        return true;
+
+    // These are not path failures, so they do not count for the retry limit.
+    if (!botAI->CanMove() || bot->GetExactDist(dest) < 1.0f)
+        return false;
+
+    // The mount action has a low relevance and the statuses take every tick, so a bot never mounted
+    // for a trip. Mount at the start of a long trip of the status.
+    if (countRetry && newDest && !bot->IsMounted() && !bot->IsInCombat() &&
+        bot->GetExactDist(dest) > MOUNT_TRIP_DISTANCE &&
+        botAI->DoSpecificAction("check mount state", Event(), true))
+    {
+        info.mountTry = getMSTime();
+        return true;
+    }
+
+    // Do not interrupt the mount cast with the move.
+    if (bot->HasUnitState(UNIT_STATE_CASTING) && GetMSTimeDiffToNow(info.mountTry) < MOUNT_CAST_WAIT_MS)
+        return true;
+
     EmitDebugMove("MoveFar", "moveto2", dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ());
-    return MoveTo2(dest);
+    if (MoveTo2(dest))
+    {
+        if (countRetry && info.moveFarRetry)
+            --info.moveFarRetry;
+
+        return true;
+    }
+
+    // No path. The status update ends the status when this passes MOVE_FAR_MAX_RETRY.
+    if (countRetry)
+        info.moveFarRetry += 2;
+
+    return false;
 }
 
 void NewRpgBaseAction::MarkUnreachable(ObjectGuid guid)
@@ -83,7 +197,7 @@ bool NewRpgBaseAction::IsMarkedUnreachable(ObjectGuid guid) const
     return guid == lastUnreachableGO && GetMSTimeDiffToNow(lastUnreachableGOMs) < 60 * 1000;
 }
 
-bool NewRpgBaseAction::MoveWorldObjectTo(ObjectGuid guid, float distance)
+bool NewRpgBaseAction::MoveWorldObjectTo(ObjectGuid guid, float distance, bool countRetry)
 {
     WorldObject* object = botAI->GetWorldObject(guid);
     if (!object)
@@ -98,13 +212,8 @@ bool NewRpgBaseAction::MoveWorldObjectTo(ObjectGuid guid, float distance)
     // ground. Reject if no valid poly within 5y XY+Z or if the snap drifts
     // the Z by >10y. First angle that passes both LOS and navmesh-snap wins.
     //
-    // Two passes: pass 0 prefers FLAT ground (exclude NAV_GROUND_STEEP);
-    // pass 1 allows steep. An NPC standing on or beside a slope has its
-    // whole 5.5y approach ring tagged steep, so a flat-only search rejects
-    // every angle and the caller mills with MoveRandomNear even though the
-    // NPC is a few yards away. Falling back to a steep approach lets the
-    // bot actually reach it (MoveFarTo's own soft-steep path handles the
-    // final walk). Flat is still tried first so bots don't climb needlessly.
+    // The filter is the ground part of the bot filter: no steep polys, water, lava or slime. The core
+    // finds no path for a bot to a point on a poly that its filter excludes.
     dtNavMeshQuery const* navMeshQuery =
         map->GetMapCollisionData().GetMMapData().GetNavMeshQuery();
     float const baseAngle = object->GetAngle(bot);
@@ -123,15 +232,12 @@ bool NewRpgBaseAction::MoveWorldObjectTo(ObjectGuid guid, float distance)
     // destination). A giver on another floor occludes every eye-height
     // ray from below, and with deterministic angles a hard reject wedges
     // the approach forever — no destination, no MoveFarTo, no node
-    // routing. Pass order: LOS+flat, LOS+steep, noLOS+flat, noLOS+steep.
-    for (int pass = 0; pass < 4; ++pass)
+    // routing. Pass order: with LOS, then without LOS.
+    for (int pass = 0; pass < 2; ++pass)
     {
-        bool const requireLos = pass < 2;
-        bool const allowSteep = (pass % 2) == 1;
-        uint16 const includeFlags = allowSteep ? (NAV_GROUND | NAV_GROUND_STEEP) : NAV_GROUND;
-        uint16 const excludeFlags = allowSteep
-            ? (NAV_WATER | NAV_MAGMA | NAV_SLIME)
-            : (NAV_GROUND_STEEP | NAV_WATER | NAV_MAGMA | NAV_SLIME);
+        bool const requireLos = pass == 0;
+        uint16 const includeFlags = NAV_GROUND;
+        uint16 const excludeFlags = NAV_GROUND_STEEP | NAV_WATER | NAV_MAGMA | NAV_SLIME;
 
         for (float step = 0.0f; step < 2.0f * static_cast<float>(M_PI);
              step += static_cast<float>(M_PI) / 4.0f)
@@ -169,9 +275,29 @@ bool NewRpgBaseAction::MoveWorldObjectTo(ObjectGuid guid, float distance)
                 x = closest[2];
                 y = closest[0];
                 z = snappedZ;
+
+                // The snap can move the point away from the object. Use the next angle when the point
+                // is out of the requested range.
+                if (object->GetExactDist2d(x, y) > distance + bot->GetObjectSize())
+                    continue;
             }
 
-            return MoveFarTo(WorldPosition(object->GetMapId(), x, y, z));
+            // Near the object, check that the bot can walk to the point: a point on a roof, a branch or
+            // the other side of a wall is on the navmesh but not reachable. Farther away the path is
+            // only partial, and the route decides. A bot that moves already has its point.
+            if (!bot->isMoving() && bot->GetExactDist(x, y, z) < APPROACH_CHECK_RANGE)
+            {
+                PathGenerator probe(bot);
+                probe.CalculatePath(x, y, z, false);
+                PathType const type = probe.GetPathType();
+                G3D::Vector3 const& end = probe.GetActualEndPosition();
+                float const endGap = std::fabs(end.x - x) + std::fabs(end.y - y) + std::fabs(end.z - z);
+                if ((type & (PATHFIND_NOPATH | PATHFIND_SHORT)) || type == PATHFIND_BLANK ||
+                    endGap > APPROACH_REACH_TOLERANCE)
+                    continue;
+            }
+
+            return MoveFarTo(WorldPosition(object->GetMapId(), x, y, z), countRetry);
         }
     }
 
@@ -180,6 +306,10 @@ bool NewRpgBaseAction::MoveWorldObjectTo(ObjectGuid guid, float distance)
 
 bool NewRpgBaseAction::MoveRandomNear(float moveStep, MovementPriority priority, WorldObject*)
 {
+    // No ground move while the bot is on a taxi.
+    if (bot->IsInFlight())
+        return false;
+
     if (IsWaitingForLastMove(priority))
         return false;
 
@@ -242,8 +372,8 @@ bool NewRpgBaseAction::TakeFlight(std::vector<uint32> const& taxiNodes, Creature
         return false;
 
     botAI->RemoveShapeshift();
-    if (bot->IsMounted())
-        bot->Dismount();
+    // Unit::Dismount clears only the mount display; the mount aura must go too.
+    bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
 
     bot->GetSession()->SendLearnNewTaxiNode(flightMaster);
 
@@ -1095,6 +1225,13 @@ bool NewRpgBaseAction::TryUseQuestItem(ObjectGuid& pursuedGO, ObjectGuid& pursue
 
 bool NewRpgBaseAction::HasNearbyQuestMob(float range)
 {
+    // The caller gives the tick to the grind action. Do that only when the grind action has a target.
+    // The grind action refuses some mobs that this test accepts: no experience, too high a level, an
+    // elite, no line of sight, a different height. Without a grind target the bot would wait near such
+    // a mob and not move again.
+    if (!AI_VALUE(Unit*, "grind target"))
+        return false;
+
     return NearestQuestMob(range) != nullptr;
 }
 
@@ -1309,15 +1446,12 @@ bool NewRpgBaseAction::GetQuestPOIPosAndObjectiveIdx(uint32 questId, std::vector
     return true;
 }
 
-// Resolve the height for a 2D quest-POI destination. quest_poi data has
-// no Z column; probing from MAX_HEIGHT lands on the TOPMOST surface, so
-// an objective inside a cave gets a destination on the hill ABOVE it —
-// every move then steers the bot out of the cave toward the roof. When
-// the objective's actual spawns (its creature/GO entries, or for item
-// objectives the creatures/GOs that yield the item) exist near the POI,
-// use the closest spawn's real Z; otherwise keep the surface probe.
-float NewRpgBaseAction::ResolveQuestPOIDestZ(Quest const* quest, int32 objectiveIdx,
-                                             float dx, float dy, float surfaceZ)
+// Resolves the destination for a 2D quest POI. The quest_poi data has no height. A probe from above
+// gives the top surface, so an objective in a cave gets a destination on the hill above it. The spawns
+// of the objective show the correct level: its creatures or gameobjects, or those that give its item.
+// See NearestQuestSpawnPos for the result.
+float NewRpgBaseAction::ResolveQuestPOIDest(Quest const* quest, int32 objectiveIdx, float& dx, float& dy,
+                                            float surfaceZ)
 {
     if (!quest || objectiveIdx < 0)
         return surfaceZ;
@@ -1348,13 +1482,12 @@ float NewRpgBaseAction::ResolveQuestPOIDestZ(Quest const* quest, int32 objective
         }
     }
 
-    return NearestQuestSpawnZ(creatureEntries, goEntries, dx, dy, surfaceZ);
+    return NearestQuestSpawnPos(creatureEntries, goEntries, dx, dy, surfaceZ);
 }
 
-// Turn-in variant: the destination is the quest ender, which can sit
-// well above the terrain (treehouse platforms, towers). Resolve the
-// height from the ender's actual spawn instead of the surface probe.
-float NewRpgBaseAction::ResolveQuestTurnInDestZ(uint32 questId, float dx, float dy, float surfaceZ)
+// Turn-in variant: the destination is the quest ender, which can be well above the terrain, on a
+// platform or in a tower.
+float NewRpgBaseAction::ResolveQuestTurnInDest(uint32 questId, float& dx, float& dy, float surfaceZ)
 {
     std::vector<uint32> creatureEntries;
     std::vector<uint32> goEntries;
@@ -1370,20 +1503,26 @@ float NewRpgBaseAction::ResolveQuestTurnInDestZ(uint32 questId, float dx, float 
     if (creatureEntries.empty() && goEntries.empty())
         return surfaceZ;
 
-    return NearestQuestSpawnZ(creatureEntries, goEntries, dx, dy, surfaceZ);
+    return NearestQuestSpawnPos(creatureEntries, goEntries, dx, dy, surfaceZ);
 }
 
-// The nearest matching spawn in 2D decides the height. 100y absorbs
-// POI-polygon inaccuracy while staying local to the objective.
-float NewRpgBaseAction::NearestQuestSpawnZ(std::vector<uint32> const& creatureEntries,
-                                           std::vector<uint32> const& goEntries,
-                                           float dx, float dy, float surfaceZ)
+// Finds the matching spawn nearest to the point in 2D, in a range that covers the error of the POI
+// polygon. When the spawn is near the level of the surface, the point stays and the function returns
+// surfaceZ: the ground at the point is exact. When the spawn is on a different level, the function
+// moves the point to the spawn and returns its height. The height of the spawn at the XY of the POI is
+// not a position that exists: it can be in the air or in the rock.
+float NewRpgBaseAction::NearestQuestSpawnPos(std::vector<uint32> const& creatureEntries,
+                                             std::vector<uint32> const& goEntries, float& dx, float& dy,
+                                             float surfaceZ)
 {
     if (creatureEntries.empty() && goEntries.empty())
         return surfaceZ;
 
     float constexpr maxDistSq = 100.0f * 100.0f;
+    float constexpr sameLevelTolerance = 5.0f;
     float bestSq = maxDistSq;
+    float bestX = dx;
+    float bestY = dy;
     float bestZ = surfaceZ;
     uint32 const mapId = bot->GetMapId();
 
@@ -1400,6 +1539,8 @@ float NewRpgBaseAction::NearestQuestSpawnZ(std::vector<uint32> const& creatureEn
             if (dsq < bestSq)
             {
                 bestSq = dsq;
+                bestX = data.posX;
+                bestY = data.posY;
                 bestZ = data.posZ;
             }
         }
@@ -1418,11 +1559,18 @@ float NewRpgBaseAction::NearestQuestSpawnZ(std::vector<uint32> const& creatureEn
             if (dsq < bestSq)
             {
                 bestSq = dsq;
+                bestX = data.posX;
+                bestY = data.posY;
                 bestZ = data.posZ;
             }
         }
     }
 
+    if (std::fabs(bestZ - surfaceZ) <= sameLevelTolerance)
+        return surfaceZ;
+
+    dx = bestX;
+    dy = bestY;
     return bestZ;
 }
 
@@ -1576,28 +1724,16 @@ bool NewRpgBaseAction::RandomChangeStatus(std::vector<NewRpgStatus> candidateSta
     }
     NewRpgStatus chosenStatus = RPG_STATUS_END;
 
-    // Quest focus: a bot with a doable quest in the log does the quest.
-    // The weighted lottery below otherwise sends it grinding or
-    // wandering into other zones more often than not even with open
-    // quests; the other statuses come back once the log is empty,
-    // finished, or every quest went low-priority.
-    if (sPlayerbotAIConfig.AutoDoQuests &&
-        std::find(availableStatus.begin(), availableStatus.end(), RPG_DO_QUEST) != availableStatus.end())
+    // The RpgStatusProbWeight lottery chooses the status.
+    uint32 rand = urand(1, probSum);
+    uint32 accumulate = 0;
+    for (NewRpgStatus status : availableStatus)
     {
-        chosenStatus = RPG_DO_QUEST;
-    }
-    else
-    {
-        uint32 rand = urand(1, probSum);
-        uint32 accumulate = 0;
-        for (NewRpgStatus status : availableStatus)
+        accumulate += sPlayerbotAIConfig.RpgStatusProbWeight[status];
+        if (accumulate >= rand)
         {
-            accumulate += sPlayerbotAIConfig.RpgStatusProbWeight[status];
-            if (accumulate >= rand)
-            {
-                chosenStatus = status;
-                break;
-            }
+            chosenStatus = status;
+            break;
         }
     }
 

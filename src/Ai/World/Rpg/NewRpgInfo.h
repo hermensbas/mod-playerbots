@@ -45,6 +45,8 @@ struct NewRpgInfo
     {
         ObjectGuid npcOrGo{};
         uint32 lastReach{0};
+        // Approaches to npcOrGo in a row that found no point on the navmesh next to it.
+        uint32 moveFails{0};
     };
     // RPG_WANDER_RANDOM
     struct WanderRandom
@@ -58,6 +60,9 @@ struct NewRpgInfo
         uint32 questId{0};
         int32 objectiveIdx{0};
         WorldPosition pos{};
+        // The height of pos is the top surface (a roof, a tree top), not the height of a spawn. Only then
+        // can the bot arrive under it in 2D when the navmesh has no path to that height.
+        bool posFromSurface{false};
         uint32 lastReachPOI{0};
         // committed target per objective type. stops zig-zagging in
         // dense spawn clusters when "nearest" would flip each tick.
@@ -105,7 +110,32 @@ struct NewRpgInfo
     // Travel Node System
     TravelPlan travelPlan;
     bool HasActiveTravelPlan() const { return travelPlan.IsActive(); }
-    void ClearTravel() { travelPlan.Reset(); }
+    // A new status starts without the move state of the previous one.
+    void ClearTravel()
+    {
+        travelPlan.Reset();
+        moveFarPos = WorldPosition();
+        moveFarRetry = 0;
+        moveObjectPos = WorldPosition();
+    }
+
+    // MOVE_FAR
+    // The destination of the last MoveFarTo, to tell a new destination from a move in progress.
+    WorldPosition moveFarPos;
+    // The retry counter of the cmangos travel target: +2 for a move that found no path, -1 for a move
+    // that started. Above MOVE_FAR_MAX_RETRY the status ends, so a destination the navmesh cannot
+    // reach does not hold the bot forever.
+    uint32 moveFarRetry{0};
+    // The destination of the last move that does not count for the retry limit (the approach to a
+    // quest giver, quest object or mob). It has its own give-up rules.
+    WorldPosition moveObjectPos;
+    // The time of the last mount for a trip (MoveFarTo).
+    uint32 mountTry{0};
+    static constexpr uint32 MOVE_FAR_MAX_RETRY = 10;
+    // The approach point of an object moves a little between calls. A destination nearer than this to
+    // the last one is the same destination, so the retry counter continues.
+    static constexpr float MOVE_FAR_SAME_DEST_RANGE = 10.0f;
+    // END MOVE_FAR
 
     // QUEST GIVER
     ObjectGuid questGiver;  // giver the bot is walking to or talking with
