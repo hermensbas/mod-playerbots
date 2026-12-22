@@ -41,8 +41,19 @@ namespace
     constexpr float MAX_PATH_HOP_SQ = 125.0f;
 
     // cmangos puts the node of an area trigger this far below the centre of the trigger, near the ground.
-    // The walk path to the node must end within 2 yards of its height to become a link.
+    // From there it goes to the walkable ground (SnapToGround). A node this near to that ground belongs
+    // to the trigger.
     constexpr float AREA_TRIGGER_NODE_Z_OFFSET = 4.0f;
+    constexpr float AREA_TRIGGER_NODE_TOLERANCE = 2.0f;
+
+    // Search boxes for the walkable ground under or beside a node. The nearest ground in the first box
+    // that has any is used, so a node stays on its own floor.
+    struct GroundSearchBox
+    {
+        float range;
+        float height;
+    };
+    constexpr std::array<GroundSearchBox, 3> GROUND_SEARCH_BOXES = {{{2.0f, 5.0f}, {5.0f, 5.0f}, {5.0f, 10.0f}}};
 
     // An area trigger entrance with a walk link shorter than this to a trigger exit keeps no other walk
     // links (cmangos TravelNode::isUselessLink).
@@ -188,6 +199,52 @@ namespace
             map->EnsureGridCreated(Acore::ComputeGridCoord(pos.GetPositionX(), pos.GetPositionY()));
 
         return map;
+    }
+
+    // Move a position to the walkable ground near it. A walk path ends on the ground, and a node counts as
+    // reached only within 2 yards of its height, so a node above or below the ground gets no walk links.
+    // Returns false and keeps the position when there is no ground (a flying or swimming creature).
+    bool SnapToGround(WorldPosition& pos)
+    {
+        if (!LoadTerrainAt(pos))
+            return false;
+
+        for (GroundSearchBox const& box : GROUND_SEARCH_BOXES)
+        {
+            // The search finds a poly that touches the box. Its nearest point can be outside the box.
+            WorldPosition ground = pos;
+            if (ground.ClosestCorrectPoint(box.range, box.height) && ground.GetExactDist2d(&pos) <= box.range &&
+                std::fabs(ground.GetPositionZ() - pos.GetPositionZ()) <= box.height)
+            {
+                pos = ground;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    WorldPosition GetAreaTriggerNodePos(AreaTrigger const* at)
+    {
+        WorldPosition pos(at->map, at->x, at->y, at->z - AREA_TRIGGER_NODE_Z_OFFSET, 0.0f);
+        SnapToGround(pos);
+        return pos;
+    }
+
+    // Is a node at this position the node of the place: at the place itself, or on the ground near it?
+    // Only while generating: it can load terrain.
+    bool IsNodeOfPlace(WorldPosition const& node, WorldPosition const& place)
+    {
+        if (node == place)
+            return true;
+
+        GroundSearchBox const& largestBox = GROUND_SEARCH_BOXES.back();
+        if (node.GetMapId() != place.GetMapId() ||
+            node.GetExactDist2d(&place) > largestBox.range + AREA_TRIGGER_NODE_TOLERANCE)
+            return false;
+
+        WorldPosition ground = place;
+        return SnapToGround(ground) && node.GetExactDist(&ground) <= AREA_TRIGGER_NODE_TOLERANCE;
     }
 
     // The creatures to click for the gryphon flights of Ebon Hold (cmangos addManualNodes).
@@ -654,7 +711,7 @@ uint32 TravelNode::getAreaTriggerId()
 
         WorldPosition const inPos(at->map, at->x, at->y, at->z - AREA_TRIGGER_NODE_Z_OFFSET, 0.0f);
 
-        if (*getPosition() == inPos)
+        if (IsNodeOfPlace(*getPosition(), inPos))
             return link.second->getPathObject();
     }
 
@@ -674,7 +731,7 @@ bool TravelNode::isAreaTriggerTarget(uint32 areaTriggerId)
         WorldPosition const outPos(teleport.target_mapId, teleport.target_X, teleport.target_Y, teleport.target_Z,
                                    teleport.target_Orientation);
 
-        if (*getPosition() == outPos)
+        if (IsNodeOfPlace(*getPosition(), outPos))
             return true;
     }
 
@@ -2613,12 +2670,17 @@ void TravelNodeMap::generateNpcNodes()
 {
     std::unordered_map<uint32, std::pair<CreatureTemplate const*, WorldPosition>> bossMap;
 
-    for (auto& creatureData : WorldPosition().getCreaturesNear())
-    {
-        WorldPosition guidP(creatureData->mapid, creatureData->posX, creatureData->posY, creatureData->posZ,
-                            creatureData->orientation);
+    std::unordered_set<ObjectGuid::LowType> const eventSpawns = TravelMgr::GetEventCreatureSpawns();
 
-        CreatureTemplate const* cInfo = sObjectMgr->GetCreatureTemplate(creatureData->id);
+    for (auto const& [spawnId, creatureData] : sObjectMgr->GetAllCreatureData())
+    {
+        if (eventSpawns.contains(spawnId))
+            continue;
+
+        WorldPosition guidP(creatureData.mapid, creatureData.posX, creatureData.posY, creatureData.posZ,
+                            creatureData.orientation);
+
+        CreatureTemplate const* cInfo = sObjectMgr->GetCreatureTemplate(creatureData.id);
         if (!cInfo)
             continue;
 
@@ -2638,13 +2700,13 @@ void TravelNodeMap::generateNpcNodes()
             else if (cInfo->npcflag & UNIT_NPC_FLAG_SPIRITGUIDE)
                 nodeName += " spiritguide";
 
-            /*TravelNode* node = */ TravelNodeMap::instance().addNode(guidP, nodeName, true, true); //node not used, fragment marked for removal.
+            SnapToGround(guidP);
+            addNode(guidP, nodeName, true, true);
         }
         else if (cInfo->rank == 3)
         {
-            std::string const nodeName = cInfo->Name;
-
-            TravelNodeMap::instance().addNode(guidP, nodeName, true, true);
+            SnapToGround(guidP);
+            addNode(guidP, cInfo->Name, true, true);
         }
         else if (cInfo->rank == 1 && !guidP.isOverworld())
         {
@@ -2665,9 +2727,8 @@ void TravelNodeMap::generateNpcNodes()
         if (!cInfo)
             continue;
 
-        std::string const nodeName = cInfo->Name;
-
-        TravelNodeMap::instance().addNode(guidP, nodeName, true, true);
+        SnapToGround(guidP);
+        addNode(guidP, cInfo->Name, true, true);
     }
 }
 
@@ -2696,7 +2757,8 @@ void TravelNodeMap::generateStartNodes()
 
             std::string const nodeName = startNames[i] + " start";
 
-            TravelNodeMap::instance().addNode(pos, nodeName, true, true);
+            SnapToGround(pos);
+            addNode(pos, nodeName, true, true);
 
             break;
         }
@@ -2715,7 +2777,7 @@ void TravelNodeMap::generateAreaTriggerNodes()
         if (!at)
             continue;
 
-        WorldPosition inPos = WorldPosition(at->map, at->x, at->y, at->z - AREA_TRIGGER_NODE_Z_OFFSET, 0.0f);
+        WorldPosition inPos = GetAreaTriggerNodePos(at);
         WorldPosition outPos = WorldPosition(atEntry.target_mapId, atEntry.target_X, atEntry.target_Y, atEntry.target_Z,
                                              atEntry.target_Orientation);
 
@@ -2741,7 +2803,7 @@ void TravelNodeMap::generateAreaTriggerNodes()
         if (!at)
             continue;
 
-        WorldPosition inPos = WorldPosition(at->map, at->x, at->y, at->z - AREA_TRIGGER_NODE_Z_OFFSET, 0.0f);
+        WorldPosition inPos = GetAreaTriggerNodePos(at);
         WorldPosition outPos = WorldPosition(atEntry.target_mapId, atEntry.target_X, atEntry.target_Y, atEntry.target_Z,
                                              atEntry.target_Orientation);
 
@@ -2756,6 +2818,7 @@ void TravelNodeMap::generateAreaTriggerNodes()
 
         //TravelNode* entryNode = TravelNodeMap::instance().getNode(outPos, nullptr, 20.0f);  // Entry side, portal exit. //not used, line marked for removal.
 
+        SnapToGround(outPos);
         TravelNode* outNode = TravelNodeMap::instance().addNode(outPos, nodeName, true, true);  // Exit size, portal exit.
 
         TravelNode* inNode = TravelNodeMap::instance().getNode(inPos, nullptr, 5.0f);  // Entry side, portal center.
@@ -3046,9 +3109,11 @@ void TravelNodeMap::generatePortalNodes()
         if (!target)
             continue;
 
-        WorldPosition const inPos(goData->mapid, goData->posX, goData->posY, goData->posZ, goData->orientation);
-        WorldPosition const outPos(target->target_mapId, target->target_X, target->target_Y, target->target_Z,
-                                   target->target_Orientation);
+        WorldPosition inPos(goData->mapid, goData->posX, goData->posY, goData->posZ, goData->orientation);
+        WorldPosition outPos(target->target_mapId, target->target_X, target->target_Y, target->target_Z,
+                             target->target_Orientation);
+        SnapToGround(inPos);
+        SnapToGround(outPos);
 
         TravelNode* inNode = addNode(inPos, goInfo->name, true, true);
         TravelNode* outNode = addNode(outPos, goInfo->name, true, true);
@@ -3067,11 +3132,15 @@ void TravelNodeMap::generatePortalNodes()
 void TravelNodeMap::generateZoneMeanNodes()
 {
     std::map<uint32, std::vector<WorldPosition>> areaPoints;
+    std::unordered_set<ObjectGuid::LowType> const eventSpawns = TravelMgr::GetEventCreatureSpawns();
 
-    for (CreatureData const* creatureData : WorldPosition().getCreaturesNear())
+    for (auto const& [spawnId, creatureData] : sObjectMgr->GetAllCreatureData())
     {
-        WorldPosition const point(creatureData->mapid, creatureData->posX, creatureData->posY, creatureData->posZ,
-                                  creatureData->orientation);
+        if (eventSpawns.contains(spawnId))
+            continue;
+
+        WorldPosition const point(creatureData.mapid, creatureData.posX, creatureData.posY, creatureData.posZ,
+                                  creatureData.orientation);
 
         Map* map = LoadTerrainAt(point);
         if (!map)
@@ -3088,11 +3157,17 @@ void TravelNodeMap::generateZoneMeanNodes()
 
     for (auto& [areaId, points] : areaPoints)
     {
-        // The centre of the spawns that are not under water, or of all spawns if every one is.
+        // The centre of the spawns that stand on walkable ground. A flying creature is no place to walk
+        // to. Without such a spawn: of the spawns that are not under water, or of all spawns.
         std::vector<WorldPosition*> centrePoints;
         for (WorldPosition& point : points)
-            if (!point.isUnderWater())
+            if (SnapToGround(point) && !point.isUnderWater())
                 centrePoints.push_back(&point);
+
+        if (centrePoints.empty())
+            for (WorldPosition& point : points)
+                if (!point.isUnderWater())
+                    centrePoints.push_back(&point);
 
         if (centrePoints.empty())
             for (WorldPosition& point : points)
