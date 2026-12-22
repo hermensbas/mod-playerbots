@@ -5144,6 +5144,17 @@ void TravelMgr::PrepareDestinationCache()
     LOG_INFO("playerbots", ">> {} flight masters, {} innkeepers, {} bankers, {} auctioneers collected.", flightMastersCount, innkeepersCount, bankerCount, auctioneerCount);
 }
 
+std::unordered_set<ObjectGuid::LowType> TravelMgr::GetEventCreatureSpawns()
+{
+    // Spawns tagged for a positive game event sit in the upper half of GameEventCreatureGuids.
+    std::unordered_set<ObjectGuid::LowType> eventSpawns;
+    auto const& eventCreatureGuids = sGameEventMgr->GameEventCreatureGuids;
+    for (size_t i = sGameEventMgr->GetEventMap().size(); i < eventCreatureGuids.size(); ++i)
+        eventSpawns.insert(eventCreatureGuids[i].begin(), eventCreatureGuids[i].end());
+
+    return eventSpawns;
+}
+
 void TravelMgr::PrepareQuestGiverTeleportIndex()
 {
     questGiverTeleportIndex.clear();
@@ -5152,13 +5163,9 @@ void TravelMgr::PrepareQuestGiverTeleportIndex()
     int32 const window = QUEST_MAX_LEVELS_ABOVE_BOT;
     uint32 candidateCount = 0;
 
-    // Spawns tagged for a positive game event sit in the upper half of GameEventCreatureGuids and
-    // only exist while the event runs (e.g. the AQ War Effort givers). `creature_queststarter` and
-    // `CanTakeQuest` ignore event state, so without this they would be indexed all year.
-    std::unordered_set<ObjectGuid::LowType> eventSpawns;
-    auto const& eventCreatureGuids = sGameEventMgr->GameEventCreatureGuids;
-    for (size_t i = sGameEventMgr->GetEventMap().size(); i < eventCreatureGuids.size(); ++i)
-        eventSpawns.insert(eventCreatureGuids[i].begin(), eventCreatureGuids[i].end());
+    // Event givers (e.g. the AQ War Effort givers): `creature_queststarter` and `CanTakeQuest` ignore
+    // event state, so without this they would be indexed all year.
+    std::unordered_set<ObjectGuid::LowType> const eventSpawns = GetEventCreatureSpawns();
 
     for (auto const& [guid, creData] : sObjectMgr->GetAllCreatureData())
     {

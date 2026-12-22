@@ -16,6 +16,7 @@
 #include <cmath>
 #include <map>
 #include <random>
+#include <unordered_set>
 
 class Creature;
 class GuidPosition;
@@ -992,6 +993,9 @@ public:
 
     std::unordered_map<std::pair<uint32, uint32>, std::vector<mapTransfer>, boost::hash<std::pair<uint32, uint32>>>
         mapTransfersMap;
+
+    // The creature spawns that exist only while a game event runs.
+    static std::unordered_set<ObjectGuid::LowType> GetEventCreatureSpawns();
 
 private:
     TravelMgr() = default;
