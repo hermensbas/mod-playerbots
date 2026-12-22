@@ -559,10 +559,13 @@ public:
     // cmangos A->B routing (ported from cmangos TravelNode.cpp:1236). Emits
     // NODE_AREA_TRIGGER / NODE_STATIC_PORTAL legs the cmangos movement layer
     // consumes. Coexists with modpb's evolved BuildPath (removed in Phase C).
+    // bot: rebuild missing links in the graph (generation only). legUnit: the bot that walks the route;
+    // a missing link on its own map is pathed with it into a local copy (runtime).
     TravelPath buildPath(
         std::vector<WorldPosition> pathToStart = {},
         std::vector<WorldPosition> pathToEnd = {},
-        Unit* bot = nullptr);
+        Unit* bot = nullptr,
+        Unit* legUnit = nullptr);
 
     std::ostringstream const print();
 
@@ -722,6 +725,18 @@ public:
                                           Player* bot = nullptr);
 
     void setHasToGen() { hasToGen = true; }
+    // True while Init generates nodes and paths, before any map runs. Only then may a path be planned
+    // without the bot that walks it (with a temporary source on the base map): at runtime that source
+    // would use the navmesh query of another map from this thread.
+    bool IsGenerating() const { return generating; }
+    // A shared lock for readers outside the route search.
+    bool HasNodes()
+    {
+        std::shared_lock<std::shared_timed_mutex> guard(m_nMapMtx);
+        return !nodes.empty();
+    }
+    // Save the graph on the next saveNodeStore, also without a change by generation (cmangos force).
+    void setHasToSave() { hasToSave = true; }
 
     void generateNpcNodes();
     void generateStartNodes();
@@ -817,6 +832,7 @@ private:
     std::vector<std::pair<uint32, WorldPosition>> mapOffsets;
 
     bool hasToSave = false;
+    bool generating = false;
     bool hasToGen = false;
     bool hasToFullGen = false;
 };

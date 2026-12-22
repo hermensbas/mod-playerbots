@@ -227,9 +227,12 @@ void WorldPosition::setZ(float z) { m_positionZ = z; }
 
 void WorldPosition::setO(float o) { m_orientation = o; }
 
+// As cmangos: a position is set when it has coordinates. The map id must not count. The default map id
+// of this core is MAPID_INVALID, not 0, so with the map id a default position was a set position, and a
+// search with an empty position ("all maps") found nothing.
 WorldPosition::operator bool() const
 {
-    return GetMapId() != 0 || GetPositionX() != 0 || GetPositionY() != 0 || GetPositionZ() != 0;
+    return GetPositionX() != 0 || GetPositionY() != 0 || GetPositionZ() != 0;
 }
 
 bool operator==(WorldPosition const& p1, WorldPosition const& p2)
@@ -276,6 +279,9 @@ bool WorldPosition::isUnderWater()
                     : false;
 };
 
+// cmangos WorldPosition::setAtWaterSurface puts the position this far above the liquid level.
+constexpr float WATER_SURFACE_OFFSET = 0.5f;
+
 // Lift an in-water position to just above the liquid surface. Route legs
 // that fail on the lake/sea floor (no navmesh underwater) often succeed
 // when planned from the surface instead.
@@ -288,13 +294,15 @@ bool WorldPosition::setAtWaterSurface()
     if (!map)
         return false;
 
-    float const waterLevel = map->GetWaterLevel(GetPositionX(), GetPositionY());
-    if (waterLevel > INVALID_HEIGHT)
-    {
-        setZ(waterLevel + 0.5f);
-        return true;
-    }
-    return false;
+    // Read the liquid at this height. The water level of the terrain alone does not know the liquid
+    // of a building or a cave above or below it.
+    LiquidData const liquid = map->GetLiquidData(PHASEMASK_NORMAL, GetPositionX(), GetPositionY(), GetPositionZ(),
+                                                 DEFAULT_COLLISION_HEIGHT, {});
+    if (liquid.Status == LIQUID_MAP_NO_WATER || liquid.Level <= INVALID_HEIGHT)
+        return false;
+
+    setZ(liquid.Level + WATER_SURFACE_OFFSET);
+    return true;
 }
 
 // Snap this position onto the nearest bot-walkable navmesh poly within
@@ -489,12 +497,18 @@ uint32 WorldPosition::getInstanceId()
 
 Map* WorldPosition::getMap()
 {
-    return sMapMgr->FindMap(GetMapId(), getMapEntry()->Instanceable() ? getInstanceId() : 0);
+    MapEntry const* mapEntry = getMapEntry();
+    if (!mapEntry)
+        return nullptr;
+
+    return sMapMgr->FindMap(GetMapId(), mapEntry->Instanceable() ? getInstanceId() : 0);
 }
 
-float WorldPosition::getHeight()  // remove const - whipowill
+float WorldPosition::getHeight()
 {
-    return getMap()->GetHeight(GetPositionX(), GetPositionY(), GetPositionZ());
+    // The map of a position can be absent, for example an instance that is not created.
+    Map* map = getMap();
+    return map ? map->GetHeight(GetPositionX(), GetPositionY(), GetPositionZ()) : INVALID_HEIGHT;
 }
 
 G3D::Vector3 WorldPosition::getVector3() { return G3D::Vector3(GetPositionX(), GetPositionY(), GetPositionZ()); }
@@ -768,44 +782,72 @@ std::vector<WorldPosition> WorldPosition::fromPointsArray(std::vector<G3D::Vecto
 }
 
 // A single pathfinding attempt from one position to another. Returns pathfinding status and path.
+namespace
+{
+// A path that is planned without a bot needs a source object for PathGenerator. Keep one creature for
+// each map and thread: every Creature::Create takes a GUID from the map, and the map has a fixed number.
+// The creature is never added to the map. It is not deleted, so it cannot outlive a pointer to it.
+Creature* GetPathSource(Map* map, WorldPosition const& position)
+{
+    thread_local std::unordered_map<Map*, Creature*> sources;
+
+    Creature*& source = sources[map];
+    if (!source)
+    {
+        Creature* created = new Creature();
+        if (!created->Create(map->GenerateLowGuid<HighGuid::Unit>(), map, PHASEMASK_NORMAL, 1 /*entry*/, 0,
+                             position.GetPositionX(), position.GetPositionY(), position.GetPositionZ(), 0))
+        {
+            delete created;
+            return nullptr;
+        }
+
+        source = created;
+    }
+
+    source->Relocate(position.GetPositionX(), position.GetPositionY(), position.GetPositionZ());
+    return source;
+}
+
+// Route planning uses the headless navigation rules of the core for every source, so a planned route
+// agrees with the path the core finds for the bot. Water costs 10 in route planning, as in cmangos
+// (WorldPosition::getPathStepFrom), which also built the imported node graph.
+void SetRoutePlanningFilter(PathGenerator& path)
+{
+    path.SetHeadlessNavigation();
+    path.SetNavTerrainCost(NAV_WATER, 10.0f);
+}
+}  // namespace
+
 std::vector<WorldPosition> WorldPosition::getPathStepFrom(WorldPosition startPos, Unit* bot)
 {
-    Unit* pathUnit = bot;
-    Creature* tempCreature = nullptr;
+    // PathGenerator uses the navmesh of the map of its source. A bot on another map cannot be the source.
+    Unit* pathUnit = (bot && bot->GetMapId() == startPos.GetMapId()) ? bot : nullptr;
 
     if (!pathUnit)
     {
+        // See TravelNodeMap::IsGenerating: without the bot only while generating.
+        if (!sTravelNodeMap.IsGenerating())
+            return {};
+
         Map* map = sMapMgr->FindBaseMap(startPos.GetMapId());
         if (!map)
             return {};
 
-        tempCreature = new Creature();
-        if (!tempCreature->Create(map->GenerateLowGuid<HighGuid::Unit>(), map,
-                                   PHASEMASK_NORMAL, 1 /*entry*/, 0,
-                                   startPos.GetPositionX(), startPos.GetPositionY(),
-                                   startPos.GetPositionZ(), 0))
-        {
-            delete tempCreature;
+        pathUnit = GetPathSource(map, startPos);
+        if (!pathUnit)
             return {};
-        }
-        pathUnit = tempCreature;
 
         map->EnsureGridCreated(Acore::ComputeGridCoord(startPos.GetPositionX(), startPos.GetPositionY()));
         map->EnsureGridCreated(Acore::ComputeGridCoord(GetPositionX(), GetPositionY()));
     }
 
     PathGenerator path(pathUnit);
-    // pathUnit may be a temp Creature (when no bot is supplied), which doesn't trip CreateFilter's bot
-    // block, so apply the same bot filter here: hard-exclude steep + lava and cost water, matching the
-    // runtime mover so planned routes stay walkable. Redundant-but-harmless when pathUnit is the bot.
-    path.SetExcludeFlags(NAV_MAGMA | NAV_SLIME | NAV_GROUND_STEEP);
-    path.SetNavTerrainCost(NAV_WATER, 20.0f);
-    auto result = getPathStepFrom(startPos, path);
-
-    if (tempCreature)
-        delete tempCreature;
-
-    return result;
+    SetRoutePlanningFilter(path);
+    // cmangos plans without a unit and keeps the navmesh heights. The temporary source is not the unit
+    // that walks, so its ground heights do not apply.
+    path.SetIgnoreNormalization(pathUnit != bot);
+    return getPathStepFrom(startPos, path);
 }
 
 // Pathfinder-reuse overload — caller owns the PathGenerator and any
@@ -894,7 +936,7 @@ bool WorldPosition::cropPathTo(std::vector<WorldPosition>& path, float maxDistan
 // A sequential series of pathfinding attempts. Returns the complete path and if the patfinder eventually found a way to
 // the destination.
 std::vector<WorldPosition> WorldPosition::getPathFromPath(std::vector<WorldPosition> startPath, Unit* bot,
-                                                          uint8 maxAttempt, bool allowSteepFallback)
+                                                          uint8 maxAttempt)
 {
     // We start at the end of the last path.
     WorldPosition currentPos = startPath.back();
@@ -903,11 +945,9 @@ std::vector<WorldPosition> WorldPosition::getPathFromPath(std::vector<WorldPosit
     if (GetMapId() != currentPos.GetMapId())
         return {};
 
-    // The pathfinding chain: thread ONE PathGenerator through every step
-    // (no Clear() between steps — AC's BuildPolyPath prefix-recycling
-    // EXTENDS the corridor further around an obstacle each step; clearing
-    // re-plans from scratch toward the goal every step and keeps re-hitting
-    // the same barrier, so the bot walks to a ridge foot and stalls).
+    // The pathfinding chain: one PathGenerator for every step. Headless navigation does a full new
+    // search from the end of the previous step each time (it does not reuse the old corridor), so each
+    // step continues where the last one stopped.
     auto runChain = [&](PathGenerator& path) -> std::vector<WorldPosition>
     {
         std::vector<WorldPosition> subPath, chainPath = startPath;
@@ -925,70 +965,31 @@ std::vector<WorldPosition> WorldPosition::getPathFromPath(std::vector<WorldPosit
         return chainPath;
     };
 
-    Unit* pathUnit = bot;
-    Creature* tempCreature = nullptr;
+    // PathGenerator uses the navmesh of the map of its source. A bot on another map cannot be the source.
+    Unit* pathUnit = (bot && bot->GetMapId() == GetMapId()) ? bot : nullptr;
     if (!pathUnit)
     {
+        // See TravelNodeMap::IsGenerating: without the bot only while generating.
+        if (!sTravelNodeMap.IsGenerating())
+            return startPath;
+
         Map* map = sMapMgr->FindBaseMap(GetMapId());
         if (!map)
             return startPath;
 
-        tempCreature = new Creature();
-        if (!tempCreature->Create(map->GenerateLowGuid<HighGuid::Unit>(), map,
-                                   PHASEMASK_NORMAL, 1 /*entry*/, 0,
-                                   currentPos.GetPositionX(), currentPos.GetPositionY(),
-                                   currentPos.GetPositionZ(), 0))
-        {
-            delete tempCreature;
+        pathUnit = GetPathSource(map, currentPos);
+        if (!pathUnit)
             return startPath;
-        }
-        pathUnit = tempCreature;
+
         map->EnsureGridCreated(Acore::ComputeGridCoord(currentPos.GetPositionX(), currentPos.GetPositionY()));
         map->EnsureGridCreated(Acore::ComputeGridCoord(GetPositionX(), GetPositionY()));
     }
 
     PathGenerator path(pathUnit);
-    // Apply the bot nav filter so planned routes match what a bot can walk,
-    // regardless of the path source (the core filter only hard-excludes
-    // steep for a bot source, not a temp creature). Area costs mirror the reference.
-    path.SetExcludeFlags(NAV_MAGMA | NAV_SLIME | NAV_GROUND_STEEP);
-    path.SetNavTerrainCost(NAV_WATER, 10.0f);
-    std::vector<WorldPosition> fullPath = runChain(path);
-
-    if (tempCreature)
-        delete tempCreature;
-
-    // Soft-steep fallback: a real bot's filter hard-excludes 50-60deg
-    // slopes and cannot re-include them, so a route that runs only along
-    // such a slope (a mountain edge to a ledge NPC) yields no path and the
-    // bot wedges. A temp creature's filter DOES include steep — retry the
-    // chain through one, costing steep high, so the bot follows the edge as
-    // a last resort. Fires only when the bot chain made NO progress, so the
-    // extra creature is created rarely (flat routes never reach here). The
-    // >60deg cliff has no navmesh, so the top stays uncrossable.
-    if (allowSteepFallback && fullPath.size() <= startPath.size() && bot && bot->IsPlayer() &&
-        sPlayerbotAIConfig.BotSteepTravelCost > 0.0f)
-    {
-        if (Map* map = sMapMgr->FindBaseMap(GetMapId()))
-        {
-            Creature* softCreature = new Creature();
-            if (softCreature->Create(map->GenerateLowGuid<HighGuid::Unit>(), map, PHASEMASK_NORMAL, 1 /*entry*/, 0,
-                                     currentPos.GetPositionX(), currentPos.GetPositionY(), currentPos.GetPositionZ(), 0))
-            {
-                map->EnsureGridCreated(Acore::ComputeGridCoord(currentPos.GetPositionX(), currentPos.GetPositionY()));
-                map->EnsureGridCreated(Acore::ComputeGridCoord(GetPositionX(), GetPositionY()));
-                PathGenerator softPath(softCreature);
-                // Creature filter includes NAV_GROUND_STEEP — keep it, but cost it high.
-                softPath.SetExcludeFlags(NAV_MAGMA | NAV_SLIME);
-                softPath.SetNavTerrainCost(NAV_GROUND_STEEP, sPlayerbotAIConfig.BotSteepTravelCost);
-                softPath.SetNavTerrainCost(NAV_WATER, 10.0f);
-                fullPath = runChain(softPath);
-            }
-            delete softCreature;
-        }
-    }
-
-    return fullPath;
+    SetRoutePlanningFilter(path);
+    // As in getPathStepFrom: a temporary source keeps the navmesh heights.
+    path.SetIgnoreNormalization(pathUnit != bot);
+    return runChain(path);
 }
 
 bool WorldPosition::GetReachableRandomPointOnGround(Player* bot, float radius, bool randomRange)
@@ -5143,6 +5144,17 @@ void TravelMgr::PrepareDestinationCache()
     LOG_INFO("playerbots", ">> {} flight masters, {} innkeepers, {} bankers, {} auctioneers collected.", flightMastersCount, innkeepersCount, bankerCount, auctioneerCount);
 }
 
+std::unordered_set<ObjectGuid::LowType> TravelMgr::GetEventCreatureSpawns()
+{
+    // Spawns tagged for a positive game event sit in the upper half of GameEventCreatureGuids.
+    std::unordered_set<ObjectGuid::LowType> eventSpawns;
+    auto const& eventCreatureGuids = sGameEventMgr->GameEventCreatureGuids;
+    for (size_t i = sGameEventMgr->GetEventMap().size(); i < eventCreatureGuids.size(); ++i)
+        eventSpawns.insert(eventCreatureGuids[i].begin(), eventCreatureGuids[i].end());
+
+    return eventSpawns;
+}
+
 void TravelMgr::PrepareQuestGiverTeleportIndex()
 {
     questGiverTeleportIndex.clear();
@@ -5151,13 +5163,9 @@ void TravelMgr::PrepareQuestGiverTeleportIndex()
     int32 const window = QUEST_MAX_LEVELS_ABOVE_BOT;
     uint32 candidateCount = 0;
 
-    // Spawns tagged for a positive game event sit in the upper half of GameEventCreatureGuids and
-    // only exist while the event runs (e.g. the AQ War Effort givers). `creature_queststarter` and
-    // `CanTakeQuest` ignore event state, so without this they would be indexed all year.
-    std::unordered_set<ObjectGuid::LowType> eventSpawns;
-    auto const& eventCreatureGuids = sGameEventMgr->GameEventCreatureGuids;
-    for (size_t i = sGameEventMgr->GetEventMap().size(); i < eventCreatureGuids.size(); ++i)
-        eventSpawns.insert(eventCreatureGuids[i].begin(), eventCreatureGuids[i].end());
+    // Event givers (e.g. the AQ War Effort givers): `creature_queststarter` and `CanTakeQuest` ignore
+    // event state, so without this they would be indexed all year.
+    std::unordered_set<ObjectGuid::LowType> const eventSpawns = GetEventCreatureSpawns();
 
     for (auto const& [guid, creData] : sObjectMgr->GetAllCreatureData())
     {

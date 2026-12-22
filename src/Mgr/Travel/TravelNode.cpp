@@ -6,7 +6,13 @@
 
 #include "TravelNode.h"
 #include "PlayerbotsDatabase.h"
+#include "AreaDefines.h"
 #include "BudgetValues.h"
+#include "ConditionMgr.h"
+#include "DBCStores.h"
+#include "GridTerrainLoader.h"
+#include "Group.h"
+#include "JsonUtils.h"
 #include "MapMgr.h"
 #include "PathGenerator.h"
 #include "Playerbots.h"
@@ -14,11 +20,37 @@
 #include "ServerFacade.h"
 #include "Transport.h"
 #include "TransportMgr.h"
+#include "WithinAreaTrigger.h"
+#include "World.h"
 #include <array>
 #include <iomanip>
 #include <queue>
 #include <regex>
 #include <unordered_set>
+
+namespace
+{
+    // Squared distance above which two successive path points are not connected (about 11 yards).
+    constexpr float MAX_PATH_HOP_SQ = 125.0f;
+
+    // A path point more than this above or below the bot is on another level (a floor of a building, a
+    // cave under a hill). The closest point on the path is chosen on the level of the bot first.
+    constexpr float PATH_LEVEL_HEIGHT = 5.0f;
+
+    // ClipPath ends a part of the path where it winds: longer than CLIP_WINDING_LENGTH along the path and
+    // more than CLIP_WINDING_RATIO times the straight distance (a junction, a ramp, a bend in a cave). The
+    // core finds its own path to the end of each part, so a part must not leave room for another branch.
+    constexpr float CLIP_WINDING_LENGTH = 30.0f;
+    constexpr float CLIP_WINDING_RATIO = 1.5f;
+
+    // The bot is at the dock of a transport leg when it is nearer than this to the last point before
+    // the leg.
+    constexpr float TRANSPORT_DOCK_RANGE = 10.0f;
+
+    // Minimum levels for a route to Outland and Northrend (cmangos TravelNodePath::getCost).
+    constexpr uint8 MIN_LEVEL_OUTLAND = 58;
+    constexpr uint8 MIN_LEVEL_NORTHREND = 68;
+}
 
 // TravelNodePath(float distance = 0.1f, float extraCost = 0, TravelNodePathType pathType = TravelNodePathType::walk,
 // uint32 pathObject = 0, bool calculated = false, std::vector<uint8> maxLevelCreature = { 0,0,0 }, float swimDistance =
@@ -68,13 +100,13 @@ void TravelNodePath::calculateCost(bool distanceOnly)
                     if (aReact.find(factionEntry) == aReact.end())
                         aReact.insert(std::make_pair(
                             factionEntry, Unit::GetFactionReactionTo(
-                                              factionEntry, sFactionTemplateStore.LookupEntry(1)) > REP_NEUTRAL));
+                                              factionEntry, sFactionTemplateStore.LookupEntry(1)) >= REP_NEUTRAL));
                     aFriend = aReact.find(factionEntry)->second;
 
                     if (hReact.find(factionEntry) == hReact.end())
                         hReact.insert(std::make_pair(
                             factionEntry, Unit::GetFactionReactionTo(
-                                              factionEntry, sFactionTemplateStore.LookupEntry(2)) > REP_NEUTRAL));
+                                              factionEntry, sFactionTemplateStore.LookupEntry(2)) >= REP_NEUTRAL));
                     hFriend = hReact.find(factionEntry)->second;
 
                     if (maxLevelCreature[0] < cInfo->maxlevel && !aFriend && !hFriend)
@@ -113,6 +145,57 @@ float TravelNodePath::getCost(Player* bot, uint32 cGold)
 
     if (bot)
     {
+        // cmangos gate: a bot below these levels does not go to Outland or Northrend. Only a link from
+        // another map is closed. The Outland map also holds two start zones, which a bot reaches by
+        // transport or static portal, so only the area triggers to that map are closed.
+        if (!path.empty() && path.front().GetMapId() != path.back().GetMapId())
+        {
+            uint32 const toMapId = path.back().GetMapId();
+
+            if (toMapId == MAP_NORTHREND && bot->GetLevel() < MIN_LEVEL_NORTHREND)
+                return -1.0f;
+
+            if (toMapId == MAP_OUTLAND && getPathType() == TravelNodePathType::portal &&
+                bot->GetLevel() < MIN_LEVEL_OUTLAND)
+                return -1.0f;
+        }
+
+        // The server refuses the area trigger into an instance when the player does not meet its
+        // requirements (Player::Satisfy: level, items, quests, achievements) or, for a raid, is not in a
+        // raid group (MapMgr::PlayerCannotEnter). The bot would walk to the entrance again and again.
+        if (getPathType() == TravelNodePathType::portal && pathObject)
+        {
+            AreaTriggerTeleport const* teleport = sObjectMgr->GetAreaTriggerTeleport(pathObject);
+            MapEntry const* targetMap = teleport ? sMapStore.LookupEntry(teleport->target_mapId) : nullptr;
+            if (targetMap && targetMap->Instanceable())
+            {
+                Group const* group = bot->GetGroup();
+                if (targetMap->IsRaid() && (!group || !group->isRaidGroup()) &&
+                    !sWorld->getBoolConfig(CONFIG_INSTANCE_IGNORE_RAID))
+                    return -1.0f;
+
+                DungeonProgressionRequirements const* access = sObjectMgr->GetAccessRequirement(
+                    teleport->target_mapId, bot->GetDifficulty(targetMap->IsRaid()));
+                if (!bot->Satisfy(access, teleport->target_mapId, false))
+                    return -1.0f;
+            }
+        }
+
+        // A static portal of the other faction does not work for the bot.
+        if (getPathType() == TravelNodePathType::staticPortal && pathObject)
+        {
+            if (!sObjectMgr->GetGameObjectTemplate(pathObject))
+                return -1.0f;
+
+            GameObjectTemplateAddon const* addon = sObjectMgr->GetGameObjectTemplateAddon(pathObject);
+            FactionTemplateEntry const* portalFaction =
+                addon ? sFactionTemplateStore.LookupEntry(addon->faction) : nullptr;
+
+            if (portalFaction &&
+                Unit::GetFactionReactionTo(portalFaction, bot->GetFactionTemplateEntry()) < REP_NEUTRAL)
+                return -1.0f;
+        }
+
         if (getPathType() == TravelNodePathType::flightPath && pathObject)
         {
             if (!bot->IsAlive())
@@ -120,21 +203,40 @@ float TravelNodePath::getCost(Player* bot, uint32 cGold)
 
             TaxiPathEntry const* taxiPath = sTaxiPathStore.LookupEntry(pathObject);
 
-            if (!taxiPath)
-                return -1.0f;
+            if (taxiPath)
+            {
+                if (!bot->isTaxiCheater() && taxiPath->price > cGold)
+                    return -1.0f;
 
-            if (!bot->isTaxiCheater() && taxiPath->price > cGold)
-                return -1.0f;
+                if (!bot->isTaxiCheater() && !bot->m_taxi.IsTaximaskNodeKnown(taxiPath->to))
+                    return -1.0f;
 
-            if (!bot->isTaxiCheater() && !bot->m_taxi.IsTaximaskNodeKnown(taxiPath->to))
-                return -1.0f;
+                TaxiNodesEntry const* startTaxiNode = sTaxiNodesStore.LookupEntry(taxiPath->from);
+                TaxiNodesEntry const* endTaxiNode = sTaxiNodesStore.LookupEntry(taxiPath->to);
+                if (!startTaxiNode || !endTaxiNode ||
+                    !startTaxiNode->MountCreatureID[bot->GetTeamId() == TEAM_ALLIANCE ? 1 : 0] ||
+                    !endTaxiNode->MountCreatureID[bot->GetTeamId() == TEAM_ALLIANCE ? 1 : 0])
+                    return -1.0f;
+            }
+            else
+            {
+                // cmangos: a flight path without a taxi path is a creature that the bot clicks to fly (the
+                // gryphons between Acherus and the Scarlet Enclave). The object of the link is its entry.
+                // Usable when a click spell meets its conditions for the bot (as Unit::HandleSpellClick),
+                // for example a quest for the way down from Acherus.
+                SpellClickInfoMapBounds const clickInfo = sObjectMgr->GetSpellClickInfoMapBounds(pathObject);
+                bool usable = false;
+                for (auto itr = clickInfo.first; itr != clickInfo.second && !usable; ++itr)
+                {
+                    ConditionList conditions =
+                        sConditionMgr->GetConditionsForSpellClickEvent(pathObject, itr->second.spellId);
+                    ConditionSourceInfo info(bot);
+                    usable = sConditionMgr->IsObjectMeetToConditions(info, conditions);
+                }
 
-            TaxiNodesEntry const* startTaxiNode = sTaxiNodesStore.LookupEntry(taxiPath->from);
-            TaxiNodesEntry const* endTaxiNode = sTaxiNodesStore.LookupEntry(taxiPath->to);
-            if (!startTaxiNode || !endTaxiNode ||
-                !startTaxiNode->MountCreatureID[bot->GetTeamId() == TEAM_ALLIANCE ? 1 : 0] ||
-                !endTaxiNode->MountCreatureID[bot->GetTeamId() == TEAM_ALLIANCE ? 1 : 0])
-                return -1.0f;
+                if (!usable)
+                    return -1.0f;
+            }
         }
 
         speed = bot->GetSpeed(MOVE_RUN);
@@ -741,8 +843,9 @@ bool TravelPath::makeShortCut(WorldPosition startPos, float maxDist, Unit* bot)
                 totalDist += p.point.sqDistance(std::prev(&p)->point);
 
             if (curDist <
-                sPlayerbotAIConfig.TooCloseDistance *
-                    sPlayerbotAIConfig.TooCloseDistance)  // We are on the path. This is a good starting point
+                    sPlayerbotAIConfig.TooCloseDistance * sPlayerbotAIConfig.TooCloseDistance &&
+                std::fabs(p.point.GetPositionZ() - startPos.GetPositionZ()) <=
+                    PATH_LEVEL_HEIGHT)  // We are on the path. This is a good starting point
             {
                 minDist = curDist;
                 totalDist = curDist;
@@ -782,8 +885,9 @@ bool TravelPath::makeShortCut(WorldPosition startPos, float maxDist, Unit* bot)
         beginPos.distance(firstNode) < sPlayerbotAIConfig.TooCloseDistance)
         return false;
 
-    // We are (nearly) on the new path. Just follow the rest.
-    if (beginPos.distance(startPos) < sPlayerbotAIConfig.TooCloseDistance)
+    // We are (nearly) on the new path, on the same level. Just follow the rest.
+    if (beginPos.distance(startPos) < sPlayerbotAIConfig.TooCloseDistance &&
+        std::fabs(beginPos.GetPositionZ() - startPos.GetPositionZ()) <= PATH_LEVEL_HEIGHT)
     {
         fullPath = newPath;
         return true;
@@ -873,12 +977,6 @@ bool TravelPath::shouldMoveToNextPoint(WorldPosition startPos,
         return false;  // Move to teleport and activate the portal.
     }
 
-    // We are using a hearthstone.
-    if (p->type == PathNodeType::NODE_TELEPORT && nextP->type == PathNodeType::NODE_TELEPORT && p->entry == nextP->entry)
-    {
-        return false;  // Use the teleport
-    }
-
     // We are almost at a transport node. Move to the node before this.
     if (nextP->type == PathNodeType::NODE_TRANSPORT && nextP->entry)
     {
@@ -922,22 +1020,28 @@ std::vector<PathNodePoint>::iterator TravelPath::getNextPoint(WorldPosition star
 
     if (!onTransport)
     {
-        // Get the closest point on the path to start from.
-        for (auto p = startP; p != fullPath.end(); p++)
+        // Get the closest point on the path to start from. A point on the level of the bot first: the
+        // closest point in 3D can be on the floor above or below, past a ramp or a junction.
+        for (bool const sameLevel : {true, false})
         {
-            if (p->point.GetMapId() != startPos.GetMapId())
-                continue;
-
-            float curDist = p->point.distance(startPos);
-
-            if (!p->isWalkable())
-                continue;
-
-            if (curDist <= minDist)
+            for (auto p = fullPath.begin(); p != fullPath.end(); p++)
             {
-                minDist = curDist;
-                startP = p;
+                if (p->point.GetMapId() != startPos.GetMapId() || !p->isWalkable())
+                    continue;
+
+                if (sameLevel && std::fabs(p->point.GetPositionZ() - startPos.GetPositionZ()) > PATH_LEVEL_HEIGHT)
+                    continue;
+
+                float curDist = p->point.distance(startPos);
+                if (curDist <= minDist)
+                {
+                    minDist = curDist;
+                    startP = p;
+                }
             }
+
+            if (minDist != FLT_MAX)
+                break;
         }
     }
 
@@ -983,9 +1087,7 @@ bool TravelPath::UpcommingSpecialMovement(WorldPosition startPos, float maxDist,
 
     auto startP = getNextPoint(startPos, maxDist, onTransport);
 
-    auto prevP = startP, nextP = startP;
-    if (startP != fullPath.begin())
-        prevP = std::prev(prevP);
+    auto nextP = startP;
     if (std::next(nextP) != fullPath.end())
         nextP = std::next(nextP);
 
@@ -994,14 +1096,19 @@ bool TravelPath::UpcommingSpecialMovement(WorldPosition startPos, float maxDist,
     {
         if (startP->entry)  // For area triggers we need to be close enough to trigger its activation.
         {
-            // AC has no AreaTrigger.dbc store (sAreaTriggerStore/AreaTriggerEntry),
-            // so validate the trigger via the server-side area-trigger teleport.
-            // The point-in-box geometry check (DBC radius/box vs startPos) has no
-            // AC equivalent and was already dead upstream, so it is omitted.
             AreaTrigger const* at = sObjectMgr->GetAreaTrigger(startP->entry);
             if (!at)
                 return false;
+
+            // Not a special movement until the bot is in the trigger. Without this the bot stops as
+            // soon as the trigger is the next point, up to maxDist before it.
+            if (!WithinAreaTrigger::IsPointInAreaTriggerZone(at, startPos.GetMapId(), startPos.GetPositionX(),
+                                                             startPos.GetPositionY(), startPos.GetPositionZ(), 0.5f))
+                return false;
         }
+        // A teleport without a trigger (the floors of Ebon Hold): only from the entry point.
+        else if (startPos.distance(startP->point) > INTERACTION_DISTANCE)
+            return false;
 
         cutTo(*startP, false);
 
@@ -1016,13 +1123,6 @@ bool TravelPath::UpcommingSpecialMovement(WorldPosition startPos, float maxDist,
         return true;
     }
 
-    // We are using a hearthstone.
-    if (nextP->type == PathNodeType::NODE_TELEPORT)
-    {
-        cutTo(*nextP, false);
-        return true;
-    }
-
     // We are moving towards a flight path. Move to the flight master and activate it.
     if (startP->type == PathNodeType::NODE_FLIGHTPATH && startPos.distance(startP->point) < INTERACTION_DISTANCE)
     {
@@ -1030,40 +1130,36 @@ bool TravelPath::UpcommingSpecialMovement(WorldPosition startPos, float maxDist,
         return true;
     }
 
-    // Walk on / teleport to transport.
-    if (sPlayerbotAIConfig.TransportTeleportType < 2 && startP->type == PathNodeType::NODE_TRANSPORT)
+    // A transport leg (boat, zeppelin, elevator). The bot walks to the dock, the last point before the
+    // leg. MovementAction::HandleSpecialMovement takes over there. cmangos sends the bot to the first
+    // point of the leg, the stop position of the transport. That position is over the water or in the
+    // air, and this core has no navmesh on a transport to reach it.
+    auto legP = fullPath.end();
+    if (startP->type == PathNodeType::NODE_TRANSPORT)
+        legP = startP;
+    else if (nextP->type == PathNodeType::NODE_TRANSPORT)
+        legP = nextP;
+
+    if (legP != fullPath.end())
     {
-        uint32 entry = nextP->entry;
+        // The leg begins with the dock node when the stop has one: the transport link from the dock to
+        // the stop has no entry, so the leg is dock, stop, ..., stop, dock. The dock node is on the
+        // navmesh; the stop is over the water or in the air. Without a dock node the dock is the last
+        // walkable point before the leg.
+        auto runStart = legP;
+        while (runStart != fullPath.begin() && std::prev(runStart)->type == PathNodeType::NODE_TRANSPORT)
+            --runStart;
 
-        if (!onTransport)
-        {
-            cutTo(*prevP, false);  // Previous point = dock, startP = where transport will stop.
-            return true;
-        }
+        auto dockP = runStart;
+        if (runStart->entry != 0 && runStart != fullPath.begin() && std::prev(runStart)->isWalkable())
+            dockP = std::prev(runStart);
 
-        for (auto p = startP; p != fullPath.end(); p++)  // Move along the transport path to the end of the boat ride.
-        {
-            if (p->type != PathNodeType::NODE_TRANSPORT || (p->entry && p->entry != entry))
-            {
-                cutTo(*p, false);  // prevP = where transport will stop, startP = dock where we want to walk to.
-                return true;
-            }
+        // Not at the dock. The bot walks there first: ClipPath ends the walk at the dock.
+        if (startPos.distance(dockP->point) > TRANSPORT_DOCK_RANGE)
+            return false;
 
-            prevP = p;
-        }
-    }
-
-    // Teleport to end of transport.
-    if (sPlayerbotAIConfig.TransportTeleportType == 2 && nextP->type == PathNodeType::NODE_TRANSPORT)
-    {
-        for (auto p = startP + 1; p != fullPath.end(); p++)  // Move along the transport path to the end of the boat ride.
-        {
-            if (p->type != PathNodeType::NODE_TRANSPORT)
-            {
-                cutTo(*prevP, false);  // prevP = where transport will stop, startP = dock where we want to walk to.
-                return true;
-            }
-        }
+        cutTo(*dockP, false);
+        return true;
     }
 
     return false;
@@ -1104,21 +1200,47 @@ void TravelPath::ClipPath(PlayerbotAI* ai, Unit* mover, bool ignoreEnemyTargets)
     //       targets = AI_VALUE_LAZY(std::list<ObjectGuid>, "possible attack targets");
     //   std::list<HazardPosition> hazards = AI_VALUE(std::list<HazardPosition>, "hazards");
 
+    // The path starts on a transport leg and the bot is not at its dock. There is no point to walk to.
+    if (fullPath.begin()->type == PathNodeType::NODE_TRANSPORT)
+    {
+        fullPath.clear();
+        return;
+    }
+
     auto endP = fullPath.end();
     auto prevP = fullPath.begin();
 
+    // The bot stands on the first point. If a gap follows, a clip at the gap leaves only this point and
+    // the bot does not move again. In that case, go across the gap: the core finds the path to the
+    // other side.
+    bool const atFirstPoint = mover && WorldPosition(mover).distance(fullPath.begin()->point) <
+                                           sPlayerbotAIConfig.TooCloseDistance;
+
+    float pathLength = 0.0f;
+
     for (auto p = fullPath.begin(); p != fullPath.end(); p++)
     {
+        if (p != fullPath.begin() && p->point.GetMapId() == prevP->point.GetMapId())
+            pathLength += p->point.distance(prevP->point);
+
         // PORT-TODO (Phase B): per-point enemy-target scan and hazard scan go
         // here (see verbatim cmangos block above). Both depend on the missing
         // values/types noted above.
 
-        if (p->point.sqDistance(fullPath.begin()->point) >
-            sPlayerbotAIConfig.ReactDistance * sPlayerbotAIConfig.ReactDistance)
+        // The walk ends before a transport leg. The points of the leg are positions of the transport,
+        // over the water or in the air. Each other special point is a place that the bot walks to.
+        if (p->type == PathNodeType::NODE_TRANSPORT)
+            endP = prevP;
+        else if (p->point.sqDistance(fullPath.begin()->point) >
+                 sPlayerbotAIConfig.ReactDistance * sPlayerbotAIConfig.ReactDistance)
             endP = p;
         else if (!p->isWalkable())
             endP = p;
-        else if (p->point.sqDistance(prevP->point) > 125)
+        else if (pathLength > CLIP_WINDING_LENGTH &&
+                 pathLength > CLIP_WINDING_RATIO * p->point.distance(fullPath.begin()->point))
+            endP = p;
+        else if (p->point.sqDistance(prevP->point) > MAX_PATH_HOP_SQ &&
+                 (prevP != fullPath.begin() || !atFirstPoint))
         {
             endP = prevP;
         }
@@ -1135,7 +1257,6 @@ void TravelPath::ClipPath(PlayerbotAI* ai, Unit* mover, bool ignoreEnemyTargets)
     fullPath.erase(std::next(endP), fullPath.end());
 
     (void)ai;
-    (void)mover;
     (void)ignoreEnemyTargets;
 }
 
@@ -1233,11 +1354,6 @@ TravelPath TravelNodeRoute::BuildPath(std::vector<WorldPosition> pathToStart, st
                                     nodePath->getPathObject());  // Departure point
                 travelPath.addPoint(*node->getPosition(), PathNodeType::NODE_FLIGHTPATH, nodePath->getPathObject());  // Arrival point
             }
-            else if (nodePath->getPathType() == TravelNodePathType::teleportSpell)
-            {
-                travelPath.addPoint(*prevNode->getPosition(), PathNodeType::NODE_TELEPORT, nodePath->getPathObject());
-                travelPath.addPoint(*node->getPosition(), PathNodeType::NODE_TELEPORT, nodePath->getPathObject());
-            }
             else if (nodePath->getPathType() == TravelNodePathType::flyingMount)
             {
                 // Phase B: NODE_FLYING_MOUNT no longer exists (value 7 is now
@@ -1293,7 +1409,7 @@ TravelPath TravelNodeRoute::BuildPath(std::vector<WorldPosition> pathToStart, st
 // numeric link type, the SQL-stored entry-trigger edge), emitting
 // NODE_AREA_TRIGGER points. This mirrors modpb BuildPath's portal handling.
 TravelPath TravelNodeRoute::buildPath(std::vector<WorldPosition> pathToStart, std::vector<WorldPosition> pathToEnd,
-                                      Unit* bot)
+                                      Unit* bot, Unit* legUnit)
 {
     TravelPath travelPath;
 
@@ -1350,8 +1466,12 @@ TravelPath TravelNodeRoute::buildPath(std::vector<WorldPosition> pathToStart, st
                         nodePath = &returnNodePath;
                     }
                 }
-                else if (!prevNode->isTransport() && prevNode->GetMapId() == node->GetMapId())
+                else if (legUnit && !prevNode->isTransport() && prevNode->GetMapId() == node->GetMapId() &&
+                         prevNode->GetMapId() == legUnit->GetMapId())
                 {
+                    // Only on the map of the bot, with the bot as path source: each map thread may only
+                    // use the navmesh query of its own map (one query per map in this core). A missing
+                    // link on another map stays a node point; it is pathed after the bot reaches that map.
                     // Null-mover leg repair: an incomplete link (a link
                     // row whose stored waypoints are missing) must not
                     // collapse to bare node centers — the dispatched
@@ -1362,7 +1482,7 @@ TravelPath TravelNodeRoute::buildPath(std::vector<WorldPosition> pathToStart, st
                     // shared lock the resolvers hold.
                     WorldPosition prevPos = *prevNode->getPosition();
                     WorldPosition nodePos = *node->getPosition();
-                    std::vector<WorldPosition> localLeg = prevPos.getPathTo(nodePos, nullptr);
+                    std::vector<WorldPosition> localLeg = prevPos.getPathTo(nodePos, legUnit);
                     // Explicit tolerance: the default falls back to
                     // targetPosRecalcDistance (0.1y), which no navmesh
                     // path ever satisfies — the repair would never
@@ -1402,11 +1522,6 @@ TravelPath TravelNodeRoute::buildPath(std::vector<WorldPosition> pathToStart, st
             else if (nodePath->getPathType() == TravelNodePathType::flightPath)  // Use the flightpath
             {
                 travelPath.addPath(nodePath->GetPath(), PathNodeType::NODE_FLIGHTPATH, nodePath->getPathObject());
-            }
-            else if (nodePath->getPathType() == TravelNodePathType::teleportSpell)
-            {
-                travelPath.addPoint(*prevNode->getPosition(), PathNodeType::NODE_TELEPORT, nodePath->getPathObject());
-                travelPath.addPoint(*node->getPosition(), PathNodeType::NODE_TELEPORT, nodePath->getPathObject());
             }
             else
             {
@@ -1633,13 +1748,6 @@ TravelNodeRoute TravelNodeMap::GetNodeRoute(TravelNode* start, TravelNode* goal,
     std::push_heap(open.begin(), open.end(), heapComp);
     startStub->open = true;
 
-    // Runaway guard only: with a valid heap a real route resolves in a
-    // few dozen expansions; this exists to bound a pathological graph,
-    // not to fail legitimate long routes (the old 500 cap did, because
-    // in-place cost mutation corrupted the heap and exploration order).
-    constexpr uint32 MAX_A_STAR_EXPLORED = 3000;
-    uint32 nodesExplored = 0;
-
     while (!open.empty())
     {
         std::pop_heap(open.begin(), open.end(), heapComp);
@@ -1652,9 +1760,6 @@ TravelNodeRoute TravelNodeMap::GetNodeRoute(TravelNode* start, TravelNode* goal,
         // leaves stale entries behind — skip them.
         if (currentNode->closed)
             continue;
-
-        if (++nodesExplored > MAX_A_STAR_EXPLORED)
-            return TravelNodeRoute();
 
         currentNode->open = false;
 
@@ -2077,10 +2182,7 @@ bool TravelNodeMap::GetFullPath(TravelPlan& plan,
     std::vector<WorldPosition> beginPath;
     if (botPos.GetMapId() == destination.GetMapId())
     {
-        // Flat-only probe: with the steep fallback a probe can "reach"
-        // over a ridge, short-circuiting the node graph — nodes exist to
-        // route around exactly those spots.
-        beginPath = destination.getPathFromPath({botPos}, bot, 40, /*allowSteepFallback=*/false);
+        beginPath = destination.getPathFromPath({botPos}, bot, 40);
         // Tight accept (10y, was spellDistance 28.5y): a probe that stops
         // 20+y short — behind a wall inside a tree trunk, on the wrong
         // side of a fence — must NOT count as "reached" and skip the node
@@ -2121,11 +2223,7 @@ TravelPath TravelNodeMap::getFullPath(WorldPosition startPos, WorldPosition endP
     TravelPath movePath;
     std::vector<WorldPosition> beginPath, endPath;
 
-    // Flat-only probe: with the steep fallback a probe can "reach" over a
-    // ridge, short-circuiting the node graph — nodes exist to route around
-    // exactly those spots. Steep assistance stays available to getRoute's
-    // begin/tail legs and short final approaches via getPathTo.
-    beginPath = endPos.getPathFromPath({startPos}, unit, 40, /*allowSteepFallback=*/false);
+    beginPath = endPos.getPathFromPath({startPos}, unit, 40);
 
     // Tight accept (10y, was spellDistance 28.5y): a probe that stops 20+y
     // short — behind a wall inside a tree trunk — must NOT count as
@@ -2150,7 +2248,7 @@ TravelPath TravelNodeMap::getFullPath(WorldPosition startPos, WorldPosition endP
     // [[Node pathfinding system]]
     // Find nodes near the bot and near the end position that have a route between them, then move
     // towards/along the route.
-    sTravelNodeMap.m_nMapMtx.lock_shared();
+    std::shared_lock<std::shared_timed_mutex> graphLock(sTravelNodeMap.m_nMapMtx);
 
     // How far the raw mmap probe reached before node routing — the key
     // datum for the no-node case (a bot stalling at a ridge foot means
@@ -2171,7 +2269,7 @@ TravelPath TravelNodeMap::getFullPath(WorldPosition startPos, WorldPosition endP
 
         // modpb's FindRouteNearestNodes creates no temp nodes, so there is nothing to clean up here
         // (cmangos calls route.cleanTempNodes(); modpb's TravelNodeRoute has no tempNodes).
-        sTravelNodeMap.m_nMapMtx.unlock_shared();
+        graphLock.unlock();
 
         // The node graph can be fragmented (cross-map links absent, distant same-map nodes in separate
         // components), so the route is often empty for long travels. But getPathFromPath above usually
@@ -2195,9 +2293,7 @@ TravelPath TravelNodeMap::getFullPath(WorldPosition startPos, WorldPosition endP
     // the shared_lock held here — a data race across map-update
     // threads. Without a unit an incomplete link degrades to a plain
     // move-to-node point, which the path walker handles.
-    movePath = route.buildPath(beginPath, endPath, nullptr);
-
-    sTravelNodeMap.m_nMapMtx.unlock_shared();
+    movePath = route.buildPath(beginPath, endPath, nullptr, unit);
 
     return movePath;
 }

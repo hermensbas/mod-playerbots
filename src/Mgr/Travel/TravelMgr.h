@@ -16,6 +16,7 @@
 #include <cmath>
 #include <map>
 #include <random>
+#include <unordered_set>
 
 class Creature;
 class GuidPosition;
@@ -291,14 +292,7 @@ public:
     // Pathfinding
     std::vector<WorldPosition> getPathStepFrom(WorldPosition startPos, Unit* bot);
     std::vector<WorldPosition> getPathStepFrom(WorldPosition startPos, PathGenerator& pathfinder);
-    // allowSteepFallback: permit the soft-steep last-resort retry when the
-    // flat chain makes no progress. Callers probing WHETHER a flat route
-    // exists (getFullPath's probe-first shortcut) must pass false — a
-    // steep-assisted probe "reaches" destinations the bot should instead
-    // route to via the node graph, hijacking node routing and walking
-    // bots over ridges.
-    std::vector<WorldPosition> getPathFromPath(std::vector<WorldPosition> startPath, Unit* bot, uint8 maxAttempt = 40,
-                                               bool allowSteepFallback = true);
+    std::vector<WorldPosition> getPathFromPath(std::vector<WorldPosition> startPath, Unit* bot, uint8 maxAttempt = 40);
 
     std::vector<WorldPosition> getPathFrom(WorldPosition startPos, Unit* bot)
     {
@@ -999,6 +993,9 @@ public:
 
     std::unordered_map<std::pair<uint32, uint32>, std::vector<mapTransfer>, boost::hash<std::pair<uint32, uint32>>>
         mapTransfersMap;
+
+    // The creature spawns that exist only while a game event runs.
+    static std::unordered_set<ObjectGuid::LowType> GetEventCreatureSpawns();
 
 private:
     TravelMgr() = default;
