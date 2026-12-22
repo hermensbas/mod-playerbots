@@ -1,0 +1,235 @@
+# Changes in this branch
+
+This file describes what is different in this branch, compared with mod-playerbots `test-staging`:
+
+- [Map data](#map-data): this branch needs map data that you extract yourself.
+- [GM commands](#gm-commands), [bot strategy](#bot-strategy), [debug commands](#debug-commands-for-a-bot) and
+  [configuration](#configuration): what is added or changed. All other commands work as in upstream
+  mod-playerbots.
+
+This branch works only with the core branch `feature/improvement_movement_and_map_extraction` of
+`hermensbas/azerothcore-wotlk`.
+
+## Map data
+
+Bots find their way with the navigation data in the `mmaps` folder. The core branch has its own mmap
+generator, and the server only loads mmaps that this generator made. The ready-made mmaps of AzerothCore
+do not work: the server refuses them, and bots cannot move.
+
+So you must generate the mmaps once, and again after some updates (see
+[After an update](#after-an-update)).
+
+### What you need
+
+| You have | You must do | Game client needed |
+|---|---|---|
+| `dbc`, `maps` and `vmaps` of a working AzerothCore server | Step 3 only | No |
+| Nothing yet | Steps 1, 2 and 3 | Yes |
+
+The folders `dbc`, `maps` and `vmaps` are the same as for AzerothCore. Only `mmaps` is different.
+
+### Game client files
+
+For steps 1 and 2 you need the `Data` folder of a World of Warcraft 3.3.5a client (build 12340). The tools
+read these files:
+
+| Where | Files |
+|---|---|
+| `Data` | `common.MPQ`, `common-2.MPQ`, `expansion.MPQ`, `lichking.MPQ`, `patch.MPQ`, `patch-2.MPQ`, `patch-3.MPQ` |
+| `Data/<language>`, for example `Data/enUS` | `locale-enUS.MPQ`, `expansion-locale-enUS.MPQ`, `lichking-locale-enUS.MPQ`, `patch-enUS.MPQ`, `patch-enUS-2.MPQ`, `patch-enUS-3.MPQ` |
+
+Copy the whole `Data` folder to the server: about 17 GB. The tools only read it.
+
+### Build the tools
+
+Build the core with the tools. Without this option the tools are not built:
+
+- CMake: `-DTOOLS_BUILD=all`
+- `acore.sh`: set `CTOOLS_BUILD=all` before `compiler configure`
+
+After `make install` the folder with `worldserver` also holds `map_extractor`, `vmap4_extractor`,
+`vmap4_assembler`, `mmaps_generator` and `mmaps-config.yaml`. The mmap settings are in `mmaps-config.yaml`.
+Do not change them: the server checks them.
+
+### The three steps
+
+| Step | Tool | Makes | Needs |
+|---|---|---|---|
+| 1 | `map_extractor` | `dbc`, `maps`, `Cameras` | The game client files |
+| 2 | `vmap4_extractor`, then `vmap4_assembler` | `vmaps` | The game client files |
+| 3 | `mmaps_generator` | `mmaps` | `maps` and `vmaps` |
+
+Stop the server before you start. You can run the steps with the script or by hand. The result is the same.
+
+### Option 1: with the script
+
+For Linux. The script `extract_ac_client_data.sh` is in the root of this module.
+
+1. Open the script and set the paths at the top:
+
+   | Setting | Value |
+   |---|---|
+   | `WOW_CLIENT_DATA` | The folder that holds the `.MPQ` files, or the folder that holds `Data` |
+   | `TOOLS_DIR` | The folder with the tools from the build |
+   | `SERVER_DATA_DIR` | Where the data goes: the `DataDir` of `worldserver.conf`. Default: the same as `TOOLS_DIR` |
+
+2. Choose the steps. To run only step 3, set the first two to `false`:
+
+   | Setting | Step |
+   |---|---|
+   | `EXTRACT_DBC_AND_MAPS` | 1 |
+   | `EXTRACT_VMAPS` | 2 |
+   | `EXTRACT_MMAPS` | 3 |
+
+3. Run the script:
+
+   ```
+   ./extract_ac_client_data.sh
+   ```
+
+Each step deletes its own output folders first. The script asks for the `sudo` password once, in step 3.
+To use fewer processor cores, set `MMAP_THREADS` in the script.
+
+### Option 2: without the script
+
+For Windows, or when you want to run the tools yourself. On Windows the tools end with `.exe`.
+
+All commands run in the data folder: the `DataDir` of `worldserver.conf`. In a default install that is
+the folder with `worldserver` and the tools. If your tools are in another folder, put that folder before
+each command.
+
+1. Make the client files available in the data folder under the name `Data`. Skip this when you only run
+   step 3.
+
+   | System | Command |
+   |---|---|
+   | Linux | `ln -s /path/to/client/Data Data` |
+   | Windows, as administrator | `mklink /D Data "C:\path\to\client\Data"` |
+
+2. Step 1. Delete the folders `dbc`, `maps` and `Cameras` if they exist. Then:
+
+   ```
+   map_extractor -e 7 -f 0
+   ```
+
+3. Step 2. Delete the folders `Buildings` and `vmaps` if they exist. Then make an empty `vmaps` folder and
+   run both tools:
+
+   ```
+   vmap4_extractor -l -d ./Data
+   vmap4_assembler Buildings vmaps
+   ```
+
+   Delete the `Buildings` folder when both are done. It is only a work folder.
+
+4. Step 3. Delete the folder `mmaps` if it exists, and make an empty one. The folders `maps` and `vmaps`
+   must be there. Then:
+
+   ```
+   mmaps_generator --config mmaps-config.yaml --threads 8
+   ```
+
+   Set `--threads` to the number of processor cores that you want to use.
+
+5. Delete the `Data` link from point 1. Do not delete the client files.
+
+### Time, memory and disk space
+
+- Step 3 takes most of the time. Each thread needs 1 to 2 GB of memory, so use fewer threads on a machine
+  with little memory.
+- On a server with 24 cores all three steps take about 9 minutes, of which step 3 takes 8. With fewer
+  cores step 3 takes longer in proportion.
+- The result is about 5.5 GB: `maps` 0.5 GB, `vmaps` 1.3 GB, `mmaps` 3.4 GB.
+
+### Check the result
+
+- The `mmaps` folder holds about 3,800 `.mmtile` files.
+- `worldserver.conf` has `MoveMaps.Enable = 1` and `PreloadAllNonInstancedMapGrids = 1`.
+- After the server start, `Errors.log` has no line with `MMAP:loadMap`.
+
+### After an update
+
+Run step 3 again when an update of the core branch changes the generator. To see that, compare the old and
+the new commit:
+
+```
+git diff --stat <old commit> <new commit> -- src/tools/mmaps_generator
+```
+
+No output means that you do not need a new extraction. Steps 1 and 2 are only needed again when AzerothCore
+itself changes its map or vmap format.
+
+The generator skips each tile that exists already. So delete the `mmaps` folder before you run it again.
+The script does this for you; by hand it is point 4 of option 2.
+
+### Problems
+
+| What you see | Cause | What to do |
+|---|---|---|
+| `map_extractor: No such file or directory` | The tools are not built | Build with `TOOLS_BUILD=all` |
+| `no .mpq files in ...` (script) | `WOW_CLIENT_DATA` is wrong | Set it to the folder with the `.MPQ` files |
+| A tool finds no MPQ archive (by hand) | No `Data` folder or link in the data folder | Do point 1 of option 2 |
+| `Errors.log`: `was built with generator v.., expected v21` | The mmaps are from AzerothCore or from an older generator | Run step 3 |
+| Bots stand still or do not travel | No mmaps, or old ones | Check the three points above |
+| Step 3 stops, the system is out of memory | Too many threads | Lower `MMAP_THREADS` |
+
+## GM commands
+
+| Command | Where | What it does |
+|---|---|---|
+| `.playerbots debug zone showpath=node` | In game | Shows a marker on each travel node in your current zone, for 60 seconds. |
+| `.playerbots debug zone showpath=path` | In game | Shows the stored walk paths between those nodes, as a trail of smaller markers. |
+| `.playerbots debug zone showpath=all` | In game | Shows the nodes and the paths. |
+| `.playerbots travel generatenode` | In game or console | Requests path generation for the nodes and links that are not linked yet. |
+| `.playerbots travel generatenode full` | In game or console | Requests a full rebuild: all nodes new, then all paths. |
+
+### Travel node generation
+
+Generation does not run while the server runs, because it uses and changes the navmesh of each map. The
+`generatenode` command only stores a request: the file `playerbots_travelnode_generate.request` in
+`LogsDir`. At the next server start, the server generates before any map runs, saves the result to the
+database, and removes the request file.
+
+Without a request the server never generates. It only writes a log message when the travel node tables are
+empty or when some nodes are not linked.
+
+A full generation can take a long time. The server start waits until it is done.
+
+## Bot strategy
+
+| Strategy | What it does |
+|---|---|
+| `avoid mobs` | Marks the navmesh around hostile mobs, so that bots walk around them (from cmangos). It is on by default. To switch it off for a bot, whisper `nc -avoid mobs`. |
+
+## Debug commands for a bot
+
+Whisper these to your bot.
+
+| Command | What it does |
+|---|---|
+| `nc +debug move` | The bot whispers one line for each movement step: the route type (node route, direct, partial), the move it sends, special legs such as `transport-teleport`, and failures such as `no-path` and `no-progress`. It also shows its RPG status and its target. `nc -debug move` switches it off. |
+| `debug add node [name]` | Adds a travel node where the bot stands. Without a name, the node gets the name of the area. The nodes within 2000 yards are marked to get new paths. |
+| `debug rem node` | Removes the nearest travel node, unless it is an important node. |
+| `debug save node` | Saves the travel node graph to the database. |
+| `debug reset node` | Marks all travel nodes to get new paths at the next generation. |
+| `debug reset path` | Removes all walk paths between travel nodes. |
+| `debug gen node`, `debug gen path`, `debug crop path` | Disabled. Use `.playerbots travel generatenode` instead. |
+| `debug load node` | Disabled. The server loads the stored travel nodes at start. |
+
+### Add a node for guidance
+
+Use a manual node where bots must take a certain way, for example at a junction in a cave:
+
+1. Stand your bot at the junction and whisper `debug add node <name>`.
+2. Whisper `debug save node`.
+3. Use `.playerbots travel generatenode` and restart the server.
+4. Check the result with `.playerbots debug zone showpath=all`.
+
+The changes of `add node`, `rem node`, `reset node` and `reset path` are in memory only. Without
+`debug save node` they are lost at the next restart.
+
+## Configuration
+
+| Option | Default | What it does |
+|---|---|---|
+| `Playerbots.TransportTeleportType` | `1` | `0` or `1`: the bot waits at the dock until its ship or zeppelin is there, then teleports to the far dock (after 10 minutes it teleports anyway). `2`: the bot teleports to the far dock at once. Bots never go on board. Elevators are always crossed at once. |
