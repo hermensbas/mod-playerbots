@@ -90,10 +90,13 @@ protected:
 
     bool GetQuestPOIPosAndObjectiveIdx(uint32 questId, std::vector<POIInfo>& poiInfo, bool toComplete = false);
     bool AddQuestPoi(QuestPOI const& poi, std::vector<POIInfo>& poiInfo);
-    float ResolveQuestPOIDest(Quest const* quest, int32 objectiveIdx, float& dx, float& dy, float surfaceZ);
+    float ResolveQuestPOIDest(Quest const* quest, int32 objectiveIdx, float& dx, float& dy, float surfaceZ,
+                              Position const* searched = nullptr);
     float ResolveQuestTurnInDest(uint32 questId, float& dx, float& dy, float surfaceZ);
     float NearestQuestSpawnPos(std::vector<uint32> const& creatureEntries, std::vector<uint32> const& goEntries,
                                float& dx, float& dy, float surfaceZ);
+    std::vector<Position> QuestSpawnPositions(std::vector<uint32> const& creatureEntries,
+                                              std::vector<uint32> const& goEntries) const;
     static WorldPosition SelectRandomGrindPos(Player* bot);
     static WorldPosition SelectRandomCampPos(Player* bot);
     bool SelectRandomFlightTaxiNode(uint32& flightMasterEntry, WorldPosition& flightMasterPos, std::vector<uint32>& path);
