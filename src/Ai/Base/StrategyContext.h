@@ -9,6 +9,7 @@
 
 #include "AggressiveStrategy.h"
 #include "AttackEnemyPlayersStrategy.h"
+#include "AvoidMobsStrategy.h"
 #include "BattlegroundStrategy.h"
 #include "CastTimeStrategy.h"
 #include "ChatCommandHandlerStrategy.h"
@@ -87,6 +88,7 @@ public:
         creators["pvp"] = &StrategyContext::pvp;
         creators["return"] = &StrategyContext::_return;
         creators["lfg"] = &StrategyContext::lfg;
+        creators["avoid mobs"] = &StrategyContext::avoid_mobs;
         creators["custom"] = &StrategyContext::custom;
         creators["reveal"] = &StrategyContext::reveal;
         creators["collision"] = &StrategyContext::collision;
@@ -166,6 +168,7 @@ private:
     static Strategy* pvp(PlayerbotAI* botAI) { return new AttackEnemyPlayersStrategy(botAI); }
     static Strategy* _return(PlayerbotAI* botAI) { return new ReturnStrategy(botAI); }
     static Strategy* lfg(PlayerbotAI* botAI) { return new LfgStrategy(botAI); }
+    static Strategy* avoid_mobs(PlayerbotAI* botAI) { return new AvoidMobsStrategy(botAI); }
     static Strategy* custom(PlayerbotAI* botAI) { return new CustomStrategy(botAI); }
     static Strategy* reveal(PlayerbotAI* botAI) { return new RevealStrategy(botAI); }
     static Strategy* collision(PlayerbotAI* botAI) { return new CollisionStrategy(botAI); }
