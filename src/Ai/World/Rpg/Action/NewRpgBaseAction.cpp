@@ -17,6 +17,7 @@
 #include "Item.h"
 #include "ItemTemplate.h"
 #include "LootMgr.h"
+#include "LootValues.h"
 #include "Map.h"
 #include "ModelIgnoreFlags.h"
 #include "MotionMaster.h"
@@ -55,6 +56,7 @@
 #include <cmath>
 #include <limits>
 #include <sstream>
+#include <unordered_map>
 
 namespace
 {
@@ -67,6 +69,55 @@ constexpr uint32 MOUNT_CAST_WAIT_MS = 3 * IN_MILLISECONDS;
 // APPROACH_CHECK_RANGE; the path must end within APPROACH_REACH_TOLERANCE (sum of the axes) of it.
 constexpr float APPROACH_CHECK_RANGE = 60.0f;
 constexpr float APPROACH_REACH_TOLERANCE = 2.0f;
+
+// The first distance bands of the cmangos travel partitions. The last one covers the range in which a
+// quest POI counts, plus the size of its polygon.
+constexpr float QUEST_SPAWN_BANDS[] = {100.0f, 250.0f, 500.0f, 1000.0f, 2000.0f};
+// With urand(0, n) == 0 the bot goes on to a longer band, as in cmangos: 1 in 11.
+constexpr uint32 QUEST_SPAWN_LONGER_BAND_ROLL = 10;
+// Spawns this near to a spot where the bot found nothing are not the next destination.
+constexpr float QUEST_SPAWN_SEARCHED_RADIUS = 50.0f;
+
+// Quest items and what drops them: creature entries, and gameobject entries as negative numbers. The quest
+// item tables do not list every source, the loot templates do. Left out: other items (cloth, leather),
+// which drop in too many places to be a destination, and reference rows, whose id is a loot reference
+// and not an item.
+std::unordered_multimap<uint32, int32> BuildQuestItemSources()
+{
+    std::unordered_multimap<uint32, int32> sources;
+    auto const add = [&sources](LootTemplateAccess const* loot, int32 entry)
+    {
+        if (!loot)
+            return;
+
+        for (LootStoreItem const* item : loot->Entries)
+        {
+            if (item->reference)
+                continue;
+
+            ItemTemplate const* proto = sObjectMgr->GetItemTemplate(item->itemid);
+            if (proto && proto->Class == ITEM_CLASS_QUEST)
+                sources.emplace(item->itemid, entry);
+        }
+    };
+
+    for (auto const& itr : *sObjectMgr->GetCreatureTemplates())
+        add(DropMapValue::GetLootTemplate(ObjectGuid::Create<HighGuid::Unit>(itr.first, uint32(1))),
+            int32(itr.first));
+
+    for (auto const& itr : *sObjectMgr->GetGameObjectTemplates())
+        add(DropMapValue::GetLootTemplate(ObjectGuid::Create<HighGuid::GameObject>(itr.first, uint32(1))),
+            -int32(itr.first));
+
+    return sources;
+}
+
+// Built on the first use. The loot templates do not change while the server runs.
+std::unordered_multimap<uint32, int32> const& QuestItemSources()
+{
+    static std::unordered_multimap<uint32, int32> const sources = BuildQuestItemSources();
+    return sources;
+}
 }  // namespace
 
 // The core changes the map of a taxi flight on a client packet (HandleMoveSplineDoneOpcode), which a bot
@@ -1413,12 +1464,14 @@ bool NewRpgBaseAction::GetQuestPOIPosAndObjectiveIdx(uint32 questId, std::vector
     return true;
 }
 
-// Resolves the destination for a 2D quest POI. The quest_poi data has no height, and a random point of
+// Resolves the destination for a quest objective. The quest_poi data has no height, and a random point of
 // the polygon can be on a roof, in a building or on the hill above a cave. The spawns of the objective
-// are where it exists: its creatures or gameobjects, or those that give its item. See
-// NearestQuestSpawnPos for the result.
+// are where it exists: its creatures or gameobjects, or those that give its item. The bot takes one as
+// cmangos takes a travel point: a random spawn in the nearest distance band around the bot, and
+// sometimes in a longer band. Spawns near `searched`, a spot where the bot found nothing, are left out.
+// Without a spawn in range the point stays and the function returns surfaceZ.
 float NewRpgBaseAction::ResolveQuestPOIDest(Quest const* quest, int32 objectiveIdx, float& dx, float& dy,
-                                            float surfaceZ)
+                                            float surfaceZ, Position const* searched)
 {
     if (!quest || objectiveIdx < 0)
         return surfaceZ;
@@ -1446,10 +1499,53 @@ float NewRpgBaseAction::ResolveQuestPOIDest(Quest const* quest, int32 objectiveI
             for (auto const& [entry, items] : *sObjectMgr->GetCreatureQuestItemMap())
                 if (std::find(items.begin(), items.end(), itemId) != items.end())
                     creatureEntries.push_back(entry);
+
+            auto const sources = QuestItemSources().equal_range(itemId);
+            for (auto itr = sources.first; itr != sources.second; ++itr)
+            {
+                if (itr->second > 0)
+                    creatureEntries.push_back(itr->second);
+                else
+                    goEntries.push_back(-itr->second);
+            }
         }
     }
 
-    return NearestQuestSpawnPos(creatureEntries, goEntries, dx, dy, surfaceZ);
+    std::vector<Position> bands[std::size(QUEST_SPAWN_BANDS)];
+    for (Position const& spawn : QuestSpawnPositions(creatureEntries, goEntries))
+    {
+        if (searched && spawn.GetExactDist2d(searched) <= QUEST_SPAWN_SEARCHED_RADIUS)
+            continue;
+
+        float const distance = bot->GetExactDist2d(spawn);
+        for (size_t i = 0; i < std::size(QUEST_SPAWN_BANDS); ++i)
+        {
+            if (distance <= QUEST_SPAWN_BANDS[i])
+            {
+                bands[i].push_back(spawn);
+                break;
+            }
+        }
+    }
+
+    std::vector<Position> const* picked = nullptr;
+    for (std::vector<Position> const& band : bands)
+    {
+        if (band.empty())
+            continue;
+
+        picked = &band;
+        if (urand(0, QUEST_SPAWN_LONGER_BAND_ROLL))
+            break;
+    }
+
+    if (!picked)
+        return surfaceZ;
+
+    Position const& spawn = (*picked)[urand(0, picked->size() - 1)];
+    dx = spawn.GetPositionX();
+    dy = spawn.GetPositionY();
+    return spawn.GetPositionZ();
 }
 
 // Turn-in variant: the destination is the quest ender, which can be well above the terrain, on a
@@ -1473,66 +1569,68 @@ float NewRpgBaseAction::ResolveQuestTurnInDest(uint32 questId, float& dx, float&
     return NearestQuestSpawnPos(creatureEntries, goEntries, dx, dy, surfaceZ);
 }
 
-// Moves the point to the matching spawn nearest to it in 2D and returns the height of that spawn, so
-// the point only chooses in which part of the area the bot looks. The range covers the error of the POI
-// polygon. Without a spawn in range the point stays and the function returns surfaceZ.
+// Moves the point to the matching spawn nearest to it in 2D and returns the height of that spawn. The
+// range covers the error of the POI polygon. Without a spawn in range the point stays and the function
+// returns surfaceZ.
 float NewRpgBaseAction::NearestQuestSpawnPos(std::vector<uint32> const& creatureEntries,
                                              std::vector<uint32> const& goEntries, float& dx, float& dy,
                                              float surfaceZ)
 {
-    if (creatureEntries.empty() && goEntries.empty())
-        return surfaceZ;
-
-    float constexpr maxDistSq = 100.0f * 100.0f;
-    float bestSq = maxDistSq;
-    float bestX = dx;
-    float bestY = dy;
+    Position const point(dx, dy);
+    float bestDist = 100.0f;
     float bestZ = surfaceZ;
+
+    for (Position const& spawn : QuestSpawnPositions(creatureEntries, goEntries))
+    {
+        float const dist = spawn.GetExactDist2d(point);
+        if (dist >= bestDist)
+            continue;
+
+        bestDist = dist;
+        dx = spawn.GetPositionX();
+        dy = spawn.GetPositionY();
+        bestZ = spawn.GetPositionZ();
+    }
+
+    return bestZ;
+}
+
+// The spawn positions of the given creatures and gameobjects on the map of the bot.
+std::vector<Position> NewRpgBaseAction::QuestSpawnPositions(std::vector<uint32> const& creatureEntries,
+                                                            std::vector<uint32> const& goEntries) const
+{
+    std::vector<Position> spawns;
     uint32 const mapId = bot->GetMapId();
+    // A quest item can have many sources, and every spawn in the world is compared with them.
+    auto const sorted = [](std::vector<uint32> entries)
+    {
+        std::sort(entries.begin(), entries.end());
+        return entries;
+    };
 
     if (!creatureEntries.empty())
     {
+        std::vector<uint32> const entries = sorted(creatureEntries);
         for (auto const& itr : sObjectMgr->GetAllCreatureData())
         {
             CreatureData const& data = itr.second;
-            if (data.mapid != mapId)
-                continue;
-            if (std::find(creatureEntries.begin(), creatureEntries.end(), data.id) == creatureEntries.end())
-                continue;
-            float const dsq = (data.posX - dx) * (data.posX - dx) + (data.posY - dy) * (data.posY - dy);
-            if (dsq < bestSq)
-            {
-                bestSq = dsq;
-                bestX = data.posX;
-                bestY = data.posY;
-                bestZ = data.posZ;
-            }
+            if (data.mapid == mapId && std::binary_search(entries.begin(), entries.end(), data.id))
+                spawns.emplace_back(data.posX, data.posY, data.posZ);
         }
     }
 
     if (!goEntries.empty())
     {
+        std::vector<uint32> const entries = sorted(goEntries);
         for (auto const& itr : sObjectMgr->GetAllGOData())
         {
             GameObjectData const& data = itr.second;
-            if (data.mapid != mapId)
-                continue;
-            if (std::find(goEntries.begin(), goEntries.end(), data.id) == goEntries.end())
-                continue;
-            float const dsq = (data.posX - dx) * (data.posX - dx) + (data.posY - dy) * (data.posY - dy);
-            if (dsq < bestSq)
-            {
-                bestSq = dsq;
-                bestX = data.posX;
-                bestY = data.posY;
-                bestZ = data.posZ;
-            }
+            if (data.mapid == mapId && std::binary_search(entries.begin(), entries.end(), data.id))
+                spawns.emplace_back(data.posX, data.posY, data.posZ);
         }
     }
 
-    dx = bestX;
-    dy = bestY;
-    return bestZ;
+    return spawns;
 }
 
 WorldPosition NewRpgBaseAction::SelectRandomGrindPos(Player* bot)

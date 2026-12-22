@@ -667,7 +667,7 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
             return false;
 
         // The probe from above gives the top surface: a roof, or the hill above a cave. The marker only
-        // chooses the part of the area; the destination is the spawn of the objective nearest to it.
+        // chooses the objective; the destination is a spawn of it near the bot.
         float const surfaceZ = dz;
         dz = ResolveQuestPOIDest(data.quest, objectiveIdx, dx, dy, dz);
 
@@ -859,9 +859,9 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
                 float dz = std::max(bot->GetMap()->GetHeight(px, py, MAX_HEIGHT), bot->GetMap()->GetWaterLevel(px, py));
                 if (dz != INVALID_HEIGHT && dz != VMAP_INVALID_HEIGHT_VALUE)
                 {
-                    // As for the first POI: go to the spawn of the objective nearest to the marker.
+                    // As for the first POI: go to a spawn of the objective, but not one at this spot.
                     float const surfaceZ = dz;
-                    dz = ResolveQuestPOIDest(data.quest, poiInfo[pickIdx].objectiveIdx, px, py, dz);
+                    dz = ResolveQuestPOIDest(data.quest, poiInfo[pickIdx].objectiveIdx, px, py, dz, &data.pos);
                     data.pos = WorldPosition(bot->GetMapId(), px, py, dz);
                     data.posFromSurface = dz == surfaceZ;
                     data.objectiveIdx = poiInfo[pickIdx].objectiveIdx;
