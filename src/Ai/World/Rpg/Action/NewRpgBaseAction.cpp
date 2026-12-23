@@ -80,6 +80,9 @@ constexpr float APPROACH_REACH_TOLERANCE = 2.0f;
 constexpr float QUEST_SPAWN_BANDS[] = {100.0f, 250.0f, 500.0f, 1000.0f, 2000.0f};
 // With urand(0, n) == 0 the bot goes on to a longer band, as in cmangos: 1 in 11.
 constexpr uint32 QUEST_SPAWN_LONGER_BAND_ROLL = 10;
+// The chance in percent that the bot takes any of its quests and not one of the nearest. It is higher than
+// in cmangos (1 in 11), so that bots also travel through their zone.
+constexpr int32 QUEST_ANY_DISTANCE_CHANCE = 25;
 // Spawns this near to a spot where the bot found nothing are not the next destination.
 constexpr float QUEST_SPAWN_SEARCHED_RADIUS = 50.0f;
 // A spawn this far outside the polygon of a quest POI still belongs to its area: the polygon is coarse,
@@ -1919,7 +1922,11 @@ bool NewRpgBaseAction::RandomChangeStatus(std::vector<NewRpgStatus> candidateSta
         }
         case RPG_DO_QUEST:
         {
+            // As in cmangos, a quest in the nearest distance band is the usual choice. To hand in a quest
+            // and to work on one count the same.
             std::vector<uint32> availableQuests;
+            std::vector<uint32> nearestQuests;
+            size_t nearestBand = std::size(QUEST_SPAWN_BANDS);
             for (uint8 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
             {
                 uint32 questId = bot->GetQuestSlotQuestId(slot);
@@ -1927,14 +1934,32 @@ bool NewRpgBaseAction::RandomChangeStatus(std::vector<NewRpgStatus> candidateSta
                     continue;
 
                 std::vector<POIInfo> poiInfo;
-                if (GetQuestPOIPosAndObjectiveIdx(questId, poiInfo, true))
+                if (!GetQuestPOIPosAndObjectiveIdx(questId, poiInfo, true))
+                    continue;
+
+                float distance = std::numeric_limits<float>::max();
+                for (POIInfo const& poi : poiInfo)
+                    distance = std::min(distance, bot->GetExactDist2d(poi.pos.x, poi.pos.y));
+
+                size_t const band = std::lower_bound(std::begin(QUEST_SPAWN_BANDS), std::end(QUEST_SPAWN_BANDS),
+                                                     distance) - std::begin(QUEST_SPAWN_BANDS);
+                if (band < nearestBand)
                 {
-                    availableQuests.push_back(questId);
+                    nearestBand = band;
+                    nearestQuests.clear();
                 }
+
+                if (band == nearestBand)
+                    nearestQuests.push_back(questId);
+
+                availableQuests.push_back(questId);
             }
-            if (availableQuests.size())
+
+            if (!availableQuests.empty())
             {
-                uint32 questId = availableQuests[urand(0, availableQuests.size() - 1)];
+                std::vector<uint32> const& quests =
+                    roll_chance_i(QUEST_ANY_DISTANCE_CHANCE) ? availableQuests : nearestQuests;
+                uint32 questId = quests[urand(0, quests.size() - 1)];
                 Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
                 if (quest)
                 {
