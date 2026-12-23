@@ -19,6 +19,7 @@
 #include "Item.h"
 #include "ItemPackets.h"
 #include "ItemTemplate.h"
+#include "ItemUsageValue.h"
 #include "ItemVisitors.h"
 #include "Log.h"
 #include "LootMgr.h"
@@ -991,12 +992,6 @@ void PlayerbotFactory::Randomize(bool incremental)
     if (pmo)
         pmo->finish();
 
-    pmo = sPerfMonitor.start(PERF_MON_RNDBOT, "PlayerbotFactory_Reagents");
-    LOG_DEBUG("playerbots", "Initializing reagents...");
-    InitReagents();
-    if (pmo)
-        pmo->finish();
-
     pmo = sPerfMonitor.start(PERF_MON_RNDBOT, "PlayerbotFactory_Keys");
     LOG_DEBUG("playerbots", "Initializing keys...");
     InitKeyring();
@@ -1036,6 +1031,13 @@ void PlayerbotFactory::Randomize(bool incremental)
     LOG_DEBUG("playerbots", "Initializing glyphs...");
     InitGlyphs();
     // bot->SaveToDB(false, false);
+
+    // After InitGlyphs, because InitReagents reads the glyphs.
+    pmo = sPerfMonitor.start(PERF_MON_RNDBOT, "PlayerbotFactory_Reagents");
+    LOG_DEBUG("playerbots", "Initializing reagents...");
+    InitReagents();
+    if (pmo)
+        pmo->finish();
 
     pmo = sPerfMonitor.start(PERF_MON_RNDBOT, "PlayerbotFactory_Guilds");
     // bot->SaveToDB(false, false);
@@ -1096,7 +1098,6 @@ void PlayerbotFactory::Refresh()
     ClearInventory(/*keepQuestItems*/ true);
     InitAmmo();
     InitFood();
-    InitReagents();
     InitConsumables();
     InitPotions();
     InitPet();
@@ -1106,6 +1107,7 @@ void PlayerbotFactory::Refresh()
     InitAvailableSpells();
     InitReputation();
     InitSpecialSpells();
+    InitReagents();
     InitMounts();
     InitKeyring();
     if (!sPlayerbotAIConfig.EquipAndSpecPersistence ||
@@ -4517,11 +4519,52 @@ void PlayerbotFactory::InitReagents()
         default:
             break;
     }
+    std::unordered_set<uint32> listed;
     for (std::pair item : items)
     {
+        listed.insert(item.first);
         int count = (int)item.second - (int)bot->GetItemCount(item.first);
         if (count > 0)
             StoreItem(item.first, count);
+    }
+
+    // One stack of each other reagent a known class spell uses (Fish Oil, Light Feather).
+    // SellAction keeps these, because ItemUsageValue::SpellsUsingItem counts their spells too.
+    for (auto const& [spellId, playerSpell] : bot->GetSpellMap())
+    {
+        if (playerSpell->State == PLAYERSPELL_REMOVED || !playerSpell->Active)
+            continue;
+
+        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
+        if (!spellInfo || !ItemUsageValue::IsClassSpell(spellInfo) || bot->CanNoReagentCast(spellInfo))
+            continue;
+
+        // Lower ranks stay active and some use an older reagent, so skip ones the bot has outgrown.
+        bool outgrown = false;
+        for (SpellInfo const* next = spellInfo->GetNextRankSpell(); next && !outgrown; next = next->GetNextRankSpell())
+            outgrown = bot->HasSpell(next->Id);
+
+        if (outgrown)
+            continue;
+
+        for (uint8 i = 0; i < MAX_SPELL_REAGENTS; ++i)
+        {
+            if (spellInfo->ReagentCount[i] <= 0 || spellInfo->Reagent[i] <= 0)
+                continue;
+
+            uint32 itemId = uint32(spellInfo->Reagent[i]);
+            if (!listed.insert(itemId).second)
+                continue;
+
+            ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
+            if (!proto)
+                continue;
+
+            int count = (int)std::max<uint32>(proto->GetMaxStackSize(), spellInfo->ReagentCount[i]) -
+                        (int)bot->GetItemCount(itemId);
+            if (count > 0)
+                StoreItem(itemId, count);
+        }
     }
 }
 
