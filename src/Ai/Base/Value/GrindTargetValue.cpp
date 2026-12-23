@@ -168,13 +168,12 @@ Unit* GrindTargetValue::FindTargetForGrinding(uint32 assistCount)
             aggroRange = std::min(30.0f, unit->ToCreature()->GetAggroRange(bot) + 10.0f);
         bool outOfAggro = unit->ToCreature() && bot->GetDistance(unit) > aggroRange;
 
-        bool questMob = true;
+        if (needForQuestMap.find(unit->GetEntry()) == needForQuestMap.end())
+            needForQuestMap[unit->GetEntry()] = needForQuest(unit);
+        bool const questMob = needForQuestMap[unit->GetEntry()];
+
         if (inactiveGrindStatus)
         {
-            if (needForQuestMap.find(unit->GetEntry()) == needForQuestMap.end())
-                needForQuestMap[unit->GetEntry()] = needForQuest(unit);
-            questMob = needForQuestMap[unit->GetEntry()];
-
             if (!questMob)
             {
                 // While working a quest, skip mobs the quest does not
@@ -213,9 +212,10 @@ Unit* GrindTargetValue::FindTargetForGrinding(uint32 assistCount)
         else
         {
             float newdistance = bot->GetDistance(unit);
-            // Prefer quest mobs while questing: a non-quest mob has to
-            // be more than 20y closer to win the pick.
-            if (doingQuest && !questMob)
+            // Prefer quest mobs: a non-quest mob has to be more than 20y
+            // closer to win the pick. Always while questing, and mostly
+            // while grinding (as in cmangos).
+            if (!questMob && (doingQuest || urand(0, 99) < 75))
                 newdistance += 20.0f;
             if (!result || (newdistance < distance))
             {
