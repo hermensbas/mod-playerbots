@@ -5,6 +5,7 @@
  */
 
 #include "NewRpgBaseAction.h"
+#include "BotPathGenerator.h"
 #include "BroadcastHelper.h"
 #include "ChatHelper.h"
 #include "Creature.h"
@@ -327,7 +328,7 @@ bool NewRpgBaseAction::MoveWorldObjectTo(ObjectGuid guid, float distance, bool c
     {
         bool const requireLos = pass == 0;
         uint16 const includeFlags = NAV_GROUND;
-        uint16 const excludeFlags = NAV_GROUND_STEEP | NAV_WATER | NAV_MAGMA | NAV_SLIME;
+        uint16 const excludeFlags = BOT_NAV_GROUND_STEEP | NAV_WATER | NAV_MAGMA | NAV_SLIME;
 
         for (float step = 0.0f; step < 2.0f * static_cast<float>(M_PI);
              step += static_cast<float>(M_PI) / 4.0f)

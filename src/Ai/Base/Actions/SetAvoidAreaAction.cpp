@@ -5,11 +5,11 @@
  */
 
 #include "SetAvoidAreaAction.h"
+#include "BotPathGenerator.h"
 #include "Creature.h"
 #include "DBCStores.h"
 #include "Map.h"
 #include "MotionMaster.h"
-#include "PathGenerator.h"
 #include "Playerbots.h"
 #include "PositionValue.h"
 
@@ -69,10 +69,10 @@ bool SetAvoidAreaAction::Execute(Event /*event*/)
 
         float const aggroRange = creature->GetAggroRange(bot);
         Position const& home = creature->GetHomePosition();
-        PathGenerator::MarkNavArea(map, home.GetPositionX(), home.GetPositionY(), home.GetPositionZ(),
-                                   NAV_AREA_MOB_PROXIMITY, aggroRange * 2.5f);
-        PathGenerator::MarkNavArea(map, home.GetPositionX(), home.GetPositionY(), home.GetPositionZ(),
-                                   NAV_AREA_MOB_AGGRO, aggroRange);
+        BotPathGenerator::MarkNavArea(map, home.GetPositionX(), home.GetPositionY(), home.GetPositionZ(),
+                                      NAV_AREA_MOB_PROXIMITY, aggroRange * 2.5f);
+        BotPathGenerator::MarkNavArea(map, home.GetPositionX(), home.GetPositionY(), home.GetPositionZ(),
+                                      NAV_AREA_MOB_AGGRO, aggroRange);
     }
 
     return true;

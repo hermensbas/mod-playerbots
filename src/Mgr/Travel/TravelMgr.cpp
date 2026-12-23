@@ -18,7 +18,7 @@
 #include "MapMgr.h"
 #include "ModelIgnoreFlags.h"
 #include "ObjectAccessor.h"
-#include "PathGenerator.h"
+#include "BotPathGenerator.h"
 #include "Playerbots.h"
 #include "RaceMgr.h"
 #include "Talentspec.h"
@@ -325,7 +325,7 @@ bool WorldPosition::ClosestCorrectPoint(float maxRange, float maxHeight)
 
     dtQueryFilter filter;
     filter.setIncludeFlags(NAV_GROUND);
-    filter.setExcludeFlags(NAV_GROUND_STEEP | NAV_WATER | NAV_MAGMA | NAV_SLIME);
+    filter.setExcludeFlags(BOT_NAV_GROUND_STEEP | NAV_WATER | NAV_MAGMA | NAV_SLIME);
 
     // Detour stores coordinates as {Y, Z, X}.
     float const point[VERTEX_SIZE]   = { GetPositionY(), GetPositionZ(), GetPositionX() };
@@ -809,12 +809,11 @@ Creature* GetPathSource(Map* map, WorldPosition const& position)
     return source;
 }
 
-// Route planning uses the headless navigation rules of the core for every source, so a planned route
-// agrees with the path the core finds for the bot. Water costs 10 in route planning, as in cmangos
+// Route planning uses the path rules of a bot for every source, so a planned route agrees with the path
+// that the bot gets when it moves. Water costs 10 in route planning, as in cmangos
 // (WorldPosition::getPathStepFrom), which also built the imported node graph.
-void SetRoutePlanningFilter(PathGenerator& path)
+void SetRoutePlanningFilter(BotPathGenerator& path)
 {
-    path.SetHeadlessNavigation();
     path.SetNavTerrainCost(NAV_WATER, 10.0f);
 }
 }  // namespace
@@ -842,7 +841,7 @@ std::vector<WorldPosition> WorldPosition::getPathStepFrom(WorldPosition startPos
         map->EnsureGridCreated(Acore::ComputeGridCoord(GetPositionX(), GetPositionY()));
     }
 
-    PathGenerator path(pathUnit);
+    BotPathGenerator path(pathUnit);
     SetRoutePlanningFilter(path);
     // cmangos plans without a unit and keeps the navmesh heights. The temporary source is not the unit
     // that walks, so its ground heights do not apply.
@@ -850,11 +849,11 @@ std::vector<WorldPosition> WorldPosition::getPathStepFrom(WorldPosition startPos
     return getPathStepFrom(startPos, path);
 }
 
-// Pathfinder-reuse overload — caller owns the PathGenerator and any
+// Pathfinder-reuse overload — caller owns the BotPathGenerator and any
 // per-call configuration. Used by getPathFromPath to thread one
-// PathGenerator through the whole 40-step chain instead of
+// BotPathGenerator through the whole 40-step chain instead of
 // constructing a new one per step.
-std::vector<WorldPosition> WorldPosition::getPathStepFrom(WorldPosition startPos, PathGenerator& path)
+std::vector<WorldPosition> WorldPosition::getPathStepFrom(WorldPosition startPos, BotPathGenerator& path)
 {
     // Explicit-start overload. Without this, the chain begins from the
     // unit's current position every step and never advances.
@@ -945,10 +944,10 @@ std::vector<WorldPosition> WorldPosition::getPathFromPath(std::vector<WorldPosit
     if (GetMapId() != currentPos.GetMapId())
         return {};
 
-    // The pathfinding chain: one PathGenerator for every step. Headless navigation does a full new
-    // search from the end of the previous step each time (it does not reuse the old corridor), so each
-    // step continues where the last one stopped.
-    auto runChain = [&](PathGenerator& path) -> std::vector<WorldPosition>
+    // The pathfinding chain: one BotPathGenerator for every step. It does a full new search from the end
+    // of the previous step each time (it does not reuse the old corridor), so each step continues where
+    // the last one stopped.
+    auto runChain = [&](BotPathGenerator& path) -> std::vector<WorldPosition>
     {
         std::vector<WorldPosition> subPath, chainPath = startPath;
         WorldPosition cur = startPath.back();
@@ -985,7 +984,7 @@ std::vector<WorldPosition> WorldPosition::getPathFromPath(std::vector<WorldPosit
         map->EnsureGridCreated(Acore::ComputeGridCoord(GetPositionX(), GetPositionY()));
     }
 
-    PathGenerator path(pathUnit);
+    BotPathGenerator path(pathUnit);
     SetRoutePlanningFilter(path);
     // As in getPathStepFrom: a temporary source keeps the navmesh heights.
     path.SetIgnoreNormalization(pathUnit != bot);

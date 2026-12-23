@@ -15,7 +15,7 @@
 #include "JsonUtils.h"
 #include "MapMgr.h"
 #include "ObjectMgr.h"
-#include "PathGenerator.h"
+#include "BotPathGenerator.h"
 #include "Playerbots.h"
 #include "RaceMgr.h"
 #include "ServerFacade.h"
@@ -3337,10 +3337,10 @@ void TravelNodeMap::SetMobAvoidArea()
         // The navmesh tile under the spawn must be loaded before it can be marked.
         map->EnsureGridCreated(Acore::ComputeGridCoord(creatureData.posX, creatureData.posY));
 
-        PathGenerator::MarkNavArea(map, creatureData.posX, creatureData.posY, creatureData.posZ,
-                                   NAV_AREA_MOB_PROXIMITY, 50.0f);
-        PathGenerator::MarkNavArea(map, creatureData.posX, creatureData.posY, creatureData.posZ,
-                                   NAV_AREA_MOB_AGGRO, 20.0f);
+        BotPathGenerator::MarkNavArea(map, creatureData.posX, creatureData.posY, creatureData.posZ,
+                                      NAV_AREA_MOB_PROXIMITY, 50.0f);
+        BotPathGenerator::MarkNavArea(map, creatureData.posX, creatureData.posY, creatureData.posZ,
+                                      NAV_AREA_MOB_AGGRO, 20.0f);
         ++marked;
     }
 

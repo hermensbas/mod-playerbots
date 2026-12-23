@@ -7,6 +7,7 @@
 #include "Playerbots.h"
 #include "BattleGroundTactics.h"
 #include "BattlefieldScript.h"
+#include "BotPathGenerator.h"
 #include "Channel.h"
 #include "CheckMountStateAction.h"
 #include "Config.h"
@@ -30,6 +31,7 @@
 #include "ScriptMgr.h"
 #include "ServerScript.h"
 #include "SessionScript.h"
+#include "WorldObjectScript.h"
 #include "WorldScript.h"
 #include "cmath"
 
@@ -478,8 +480,14 @@ class PlayerbotsAllMapScript : public AllMapScript
 {
 public:
     PlayerbotsAllMapScript() : AllMapScript("PlayerbotsAllMapScript", {
+        ALLMAPHOOK_ON_DESTROY_MAP,
         ALLMAPHOOK_CAN_SEND_OBJECT_UPDATES_TO_PLAYER
     }) {}
+
+    void OnDestroyMap(Map* map) override
+    {
+        BotPathGenerator::ForgetMap(map);
+    }
 
     // Bots have no client to render object updates; only self bots still need them
     bool CanSendObjectUpdatesToPlayer(Map* /*map*/, Player* player) override
@@ -490,6 +498,20 @@ public:
             return true;
 
         return IsSelfBot(player);
+    }
+};
+
+class PlayerbotsWorldObjectScript : public WorldObjectScript
+{
+public:
+    PlayerbotsWorldObjectScript() : WorldObjectScript("PlayerbotsWorldObjectScript", {
+        WORLDOBJECTHOOK_CAN_CALCULATE_PATH
+    }) {}
+
+    // A bot has no client that moves it, so it gets its own path search
+    bool CanCalculatePath(WorldObject const* object, PathGenerator& path, bool forceDest) override
+    {
+        return !BotPathGenerator::CalculateFor(object, path, forceDest);
     }
 };
 
@@ -649,6 +671,7 @@ void AddPlayerbotsScripts()
     new PlayerbotsServerScript();
     new PlayerbotsSessionScript();
     new PlayerbotsAllMapScript();
+    new PlayerbotsWorldObjectScript();
     new PlayerbotsGlobalScript();
     new PlayerbotsWorldScript();
     new PlayerBotsBGScript();

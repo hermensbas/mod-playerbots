@@ -1,0 +1,173 @@
+/*
+ * This file is part of the mod-playerbots module for AzerothCore. See AUTHORS file for Copyright
+ * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
+ * or (at your option) any later version.
+ */
+
+#ifndef PLAYERBOTS_BOTPATHGENERATOR_H
+#define PLAYERBOTS_BOTPATHGENERATOR_H
+
+#include "DetourNavMesh.h"
+#include "DetourNavMeshQuery.h"
+#include "MapDefines.h"
+#include "MoveSplineInitArgs.h"
+#include "PathGenerator.h"
+#include <G3D/Vector3.h>
+#include <algorithm>
+#include <vector>
+
+class Map;
+class WorldObject;
+
+// Ground of 50 to 60 degrees. The map generator gives a steep poly this flag next to NAV_GROUND. Map data
+// without the flag works too: a bot then also walks on steep ground.
+constexpr uint16 BOT_NAV_GROUND_STEEP = NAV_UNUSED1;
+
+// Detour areas that BotPathGenerator::MarkNavArea writes on walkable polys near mobs. Only the filter of
+// BotPathGenerator gives them a cost, so a bot goes around mobs; the core ignores them.
+enum NavArea : uint8
+{
+    NAV_AREA_MOB_PROXIMITY = 12,
+    NAV_AREA_MOB_AGGRO     = 13
+};
+
+// The core stops a path at 74 polys and 74 points (296y). A bot travels far, so it gets twice the points.
+// The poly search keeps the limit of the core: a longer poly path needs more points than the limit, and
+// the whole request would then fail where a partial path was possible.
+constexpr uint32 BOT_MAX_PATH_LENGTH = 148;
+constexpr uint32 BOT_MAX_POINT_PATH_LENGTH = 148;
+constexpr uint32 BOT_MAX_FIND_PATH_LENGTH = BOT_MAX_PATH_LENGTH / 2;
+
+// The path search for a unit without a client: the search of the core's PathGenerator with the rules of
+// the cmangos PathFinder. Nobody steers such a unit, so its path must be valid on its own: no straight
+// line where the navmesh has no path, a partial path ends on the navmesh, a larger search, and no steep
+// ground, lava or slime.
+//
+// The core asks for the path of a bot through WorldObjectScript::CanCalculatePath (see CalculateFor), so
+// a PathGenerator with a bot as source gives the same path. Use this class directly to set its own
+// options, or to plan for a bot through another source.
+class BotPathGenerator
+{
+    public:
+        explicit BotPathGenerator(WorldObject const* owner);
+
+        // Calculate the path of a player without a client and set it in the generator of the core.
+        // Returns false for every other source, and when there is no path to set.
+        static bool CalculateFor(WorldObject const* source, PathGenerator& path, bool forceDest);
+
+        // Calculate the path from owner to given destination
+        // return: true if new path was calculated, false otherwise (no change needed)
+        bool CalculatePath(float destX, float destY, float destZ, bool forceDest = false);
+        bool CalculatePath(float x, float y, float z, float destX, float destY, float destZ, bool forceDest);
+
+        // option setters - use optional
+
+        // when set, it skips paths with too high slopes (doesn't work with StraightPath enabled)
+        void SetSlopeCheck(bool checkSlope) { _slopeCheck = checkSlope; }
+        void SetUseStraightPath(bool useStraightPath) { _useStraightPath = useStraightPath; }
+        void SetPathLengthLimit(float distance) { SetPointPathLimit(uint32(distance / SMOOTH_PATH_STEP_SIZE)); }
+        void SetPointPathLimit(uint32 points) { _pointPathLimit = std::min(points, BOT_MAX_POINT_PATH_LENGTH); }
+        void SetUseRaycast(bool useRaycast) { _useRaycast = useRaycast; }
+        // Set the Detour cost of a terrain type. It stays until it is set again.
+        void SetNavTerrainCost(NavTerrain terrain, float cost) { _filter.setAreaCost(static_cast<uint8>(terrain), cost); }
+        // Keep the heights of the navmesh in the path. By default each point moves to the height where
+        // the source can stand (ground or water surface). A route that is planned for another unit
+        // through a temporary source keeps the navmesh heights.
+        void SetIgnoreNormalization(bool ignore) { _ignoreNormalization = ignore; }
+
+        // Mark the walkable navmesh polys within `range` of (x, y, z) on `map` with `area`. A mark only
+        // replaces a lower area value, so marks never get weaker.
+        // The marks stay on the map's navmesh for the whole uptime: tiles do not unload at runtime.
+        static void MarkNavArea(Map* map, float x, float y, float z, NavArea area, float range);
+
+        // Free the search data of a map that is destroyed.
+        static void ForgetMap(Map const* map);
+
+        // result getters
+        [[nodiscard]] G3D::Vector3 const& GetStartPosition() const { return _startPosition; }
+        [[nodiscard]] G3D::Vector3 const& GetEndPosition() const { return _endPosition; }
+        [[nodiscard]] G3D::Vector3 const& GetActualEndPosition() const { return _actualEndPosition; }
+
+        [[nodiscard]] Movement::PointsArray const& GetPath() const { return _pathPoints; }
+
+        [[nodiscard]] PathType GetPathType() const { return _type; }
+
+        void Clear()
+        {
+            _polyLength = 0;
+            _pathPoints.clear();
+        }
+
+    private:
+        std::vector<dtPolyRef> _pathPolyRefs;       // detour polygon references, BOT_MAX_PATH_LENGTH * _pathScale
+        uint32 _polyLength;                         // number of polygons in the path
+
+        Movement::PointsArray _pathPoints;  // our actual (x,y,z) path to the target
+        PathType _type;                     // tells what kind of path this is
+
+        bool _useStraightPath;  // type of path will be generated (do not use it for movement paths)
+        bool _forceDestination; // when set, we will always arrive at given point
+        bool _slopeCheck;       // when set, it skips paths with too high slopes (doesn't work with _useStraightPath)
+        uint32 _pointPathLimit; // limit point path size; min(this, BOT_MAX_POINT_PATH_LENGTH)
+        uint32 _pathScale;      // multiplier of the path limits for a long dungeon path
+        bool _useRaycast;       // use raycast if true for a straight line path
+        bool _ignoreNormalization;   // keep the navmesh heights (see SetIgnoreNormalization)
+
+        G3D::Vector3 _startPosition;        // {x, y, z} of current location
+        G3D::Vector3 _endPosition;          // {x, y, z} of the destination
+        G3D::Vector3 _actualEndPosition;    // {x, y, z} of the closest possible point to given destination
+
+        WorldObject const* const _source;       // the object that is moving
+        dtNavMesh const* _navMesh;              // the nav mesh
+        dtNavMeshQuery const* _navMeshQuery;    // the nav mesh query used to find the path
+
+        dtQueryFilter _filter;  // use single filter for all movements, update it when needed
+
+        // The query of a map with the larger search, or nullptr when it cannot be made.
+        static dtNavMeshQuery const* GetNavMeshQuery(Map const* map, dtNavMesh const* navMesh);
+
+        void SetStartPosition(G3D::Vector3 const& point) { _startPosition = point; }
+        void SetEndPosition(G3D::Vector3 const& point) { _actualEndPosition = point; _endPosition = point; }
+        void SetActualEndPosition(G3D::Vector3 const& point) { _actualEndPosition = point; }
+        void NormalizePath();
+        void ApplyPathScale(G3D::Vector3 const& startPos, G3D::Vector3 const& endPos);
+        void RemoveStraightLinePoints();
+        [[nodiscard]] uint32 GetPolyPathLimit() const { return BOT_MAX_FIND_PATH_LENGTH * _pathScale; }
+        [[nodiscard]] uint32 GetPointPathLimit() const
+        {
+            return _pathScale > 1 ? BOT_MAX_POINT_PATH_LENGTH * _pathScale : _pointPathLimit;
+        }
+
+        [[nodiscard]] bool IsWalkableClimb(float const* v1, float const* v2) const;
+        [[nodiscard]] bool IsWalkableClimb(float x, float y, float z, float destX, float destY, float destZ) const;
+        [[nodiscard]] bool IsSwimmableSegment(float const* v1, float const* v2, bool checkSwim = true) const;
+        [[nodiscard]] bool IsSwimmableSegment(float x, float y, float z, float destX, float destY, float destZ, bool checkSwim = true) const;
+
+        [[nodiscard]] bool InRange(G3D::Vector3 const& p1, G3D::Vector3 const& p2, float r, float h) const;
+        [[nodiscard]] float Dist3DSqr(G3D::Vector3 const& p1, G3D::Vector3 const& p2) const;
+        bool InRangeYZX(float const* v1, float const* v2, float r, float h) const;
+
+        dtPolyRef GetPathPolyByPosition(dtPolyRef const* polyPath, uint32 polyPathSize, float const* Point, float* Distance = nullptr) const;
+        dtPolyRef GetPolyByLocation(float const* Point, float* Distance) const;
+        [[nodiscard]] bool HaveTile(G3D::Vector3 const& p) const;
+
+        void BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 const& endPos);
+        void BuildPointPath(float const* startPoint, float const* endPoint);
+        void BuildShortcut();
+
+        [[nodiscard]] NavTerrain GetNavTerrain(float x, float y, float z) const;
+        void CreateFilter();
+        void UpdateFilter();
+
+        // smooth path aux functions
+        uint32 FixupCorridor(dtPolyRef* path, uint32 npath, uint32 maxPath, dtPolyRef const* visited, uint32 nvisited);
+        bool GetSteerTarget(float const* startPos, float const* endPos, float minTargetDist, dtPolyRef const* path, uint32 pathSize, float* steerPos,
+                            unsigned char& steerPosFlag, dtPolyRef& steerPosRef);
+        dtStatus FindSmoothPath(float const* startPos, float const* endPos,
+                              dtPolyRef const* polyPath, uint32 polyPathSize,
+                              float* smoothPath, int* smoothPathSize, uint32 smoothPathMaxSize);
+
+        void AddFarFromPolyFlags(bool startFarFromPoly, bool endFarFromPoly);
+};
+
+#endif
