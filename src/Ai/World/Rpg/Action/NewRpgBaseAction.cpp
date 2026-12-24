@@ -517,7 +517,9 @@ bool NewRpgBaseAction::InteractWithNpcOrGameObjectForQuest(ObjectGuid guid)
 
         if (IsQuestAcceptableFromMenu(item.QuestId, quest))
         {
-            AcceptQuest(quest, guid);
+            if (!AcceptQuest(quest, guid))
+                continue;
+
             if (botAI->GetMaster())
                 botAI->TellMasterNoFacing(PlayerbotTextMgr::instance().GetBotTextOrDefault(
                     "new_rpg_quest_accepted",
@@ -527,9 +529,13 @@ bool NewRpgBaseAction::InteractWithNpcOrGameObjectForQuest(ObjectGuid guid)
             botAI->RecordQuestAccepted(quest->GetQuestId());
             LOG_DEBUG("playerbots", "[New RPG] {} accept quest {}", bot->GetName(), quest->GetQuestId());
         }
-        if (bot->GetQuestStatus(item.QuestId) == QUEST_STATUS_COMPLETE && bot->CanRewardQuest(quest, 0, false))
+        // Not after an accept: a quest without objectives is complete at once, but its giver does not
+        // have to be the one that takes it.
+        else if (bot->GetQuestStatus(item.QuestId) == QUEST_STATUS_COMPLETE && bot->CanRewardQuest(quest, 0, false))
         {
-            TurnInQuest(quest, guid);
+            if (!TurnInQuest(quest, guid))
+                continue;
+
             if (botAI->GetMaster())
                 botAI->TellMasterNoFacing(PlayerbotTextMgr::instance().GetBotTextOrDefault(
                     "new_rpg_quest_rewarded",
@@ -596,7 +602,8 @@ bool NewRpgBaseAction::AcceptQuest(Quest const* quest, ObjectGuid guid)
     p.rpos(0);
     bot->GetSession()->HandleQuestgiverAcceptQuestOpcode(p);
 
-    return true;
+    // The core refuses without an answer.
+    return bot->GetQuestStatus(quest->GetQuestId()) != QUEST_STATUS_NONE;
 }
 
 bool NewRpgBaseAction::TurnInQuest(Quest const* quest, ObjectGuid guid)
@@ -629,7 +636,8 @@ bool NewRpgBaseAction::TurnInQuest(Quest const* quest, ObjectGuid guid)
         bot->GetSession()->HandleQuestgiverChooseRewardOpcode(p);
     }
 
-    return true;
+    // The core refuses without an answer. A rewarded quest is no longer complete, also a repeatable one.
+    return bot->GetQuestStatus(questID) != QUEST_STATUS_COMPLETE;
 }
 
 uint32 NewRpgBaseAction::BestRewardIndex(Quest const* quest)
