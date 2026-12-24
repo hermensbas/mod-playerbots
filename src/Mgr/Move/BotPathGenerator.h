@@ -167,6 +167,9 @@ class BotPathGenerator
         dtStatus FindSmoothPath(float const* startPos, float const* endPos,
                               dtPolyRef const* polyPath, uint32 polyPathSize,
                               float* smoothPath, int* smoothPathSize, uint32 smoothPathMaxSize);
+        bool RemoveCircle(float const* point, float const* smoothPath, uint32& pathSize) const;
+        uint32 AppendCornerPath(float const* startPos, float const* endPos, dtPolyRef const* polys, uint32 polyCount,
+                                float* smoothPath, uint32 pathSize, uint32 maxPathSize) const;
 
         void AddFarFromPolyFlags(bool startFarFromPoly, bool endFarFromPoly);
 };

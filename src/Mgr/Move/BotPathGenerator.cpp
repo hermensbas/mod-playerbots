@@ -47,6 +47,18 @@ namespace
     // The path from the surface must end this much nearer to the destination than the path from the floor.
     constexpr float MIN_SURFACE_PATH_GAIN = 1.0f;
 
+    // The smooth path runs in a circle when a step ends at one of this many last points: nearer to it
+    // than this distance in 2D and this height.
+    constexpr uint32 CIRCLE_CHECK_POINTS = 10;
+    constexpr float CIRCLE_POINT_DISTANCE = 0.2f;
+    constexpr float CIRCLE_POINT_HEIGHT = 1.0f;
+
+    // FindSmoothPath puts its points this far above the navmesh.
+    constexpr float SMOOTH_PATH_HEIGHT_OFFSET = 0.5f;
+
+    // A larger height difference between two points of the corner path is another floor.
+    constexpr float MAX_CORNER_PATH_HEIGHT_STEP = 2.0f * SMOOTH_PATH_STEP_SIZE;
+
     struct NavMeshQueryDeleter
     {
         void operator()(dtNavMeshQuery* query) const { dtFreeNavMeshQuery(query); }
@@ -1151,6 +1163,86 @@ bool BotPathGenerator::GetSteerTarget(float const* startPos, float const* endPos
     return true;
 }
 
+// A step of FindSmoothPath goes past a corner that is nearer than the step size. Next to a wall the point
+// then slides along the wall, and the next step brings it back, until the path is full. The path searches
+// of the core and of cmangos have the same circle, but they return no path when the path is full.
+// Returns true when the point is already one of the last points, and cuts the path at that point.
+bool BotPathGenerator::RemoveCircle(float const* point, float const* smoothPath, uint32& pathSize) const
+{
+    for (uint32 back = 1; back <= std::min(CIRCLE_CHECK_POINTS, pathSize); ++back)
+    {
+        float const* previous = &smoothPath[(pathSize - back) * VERTEX_SIZE];
+        if (InRangeYZX(previous, point, CIRCLE_POINT_DISTANCE, CIRCLE_POINT_HEIGHT))
+        {
+            pathSize -= back - 1;
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// Adds the rest of the path without steps along the surface: the exact corners of the poly path, and
+// points between them at the step size. This path cannot run in a circle. Returns the new path size.
+uint32 BotPathGenerator::AppendCornerPath(float const* startPos, float const* endPos, dtPolyRef const* polys,
+                                          uint32 polyCount, float* smoothPath, uint32 pathSize,
+                                          uint32 maxPathSize) const
+{
+    std::vector<float> corners(maxPathSize * VERTEX_SIZE);
+    int cornerCount = 0;
+    if (dtStatusFailed(_navMeshQuery->findStraightPath(startPos, endPos, polys, polyCount, corners.data(), nullptr,
+                                                       nullptr, &cornerCount, maxPathSize)))
+        return pathSize;
+
+    float from[VERTEX_SIZE];
+    dtVcopy(from, startPos);
+    from[1] -= SMOOTH_PATH_HEIGHT_OFFSET;
+
+    float height = from[1];
+    uint32 currentPoly = 0;
+
+    // The first corner is the start position.
+    for (int corner = 1; corner < cornerCount; ++corner)
+    {
+        float const* to = &corners[corner * VERTEX_SIZE];
+        float const distance = dtVdist2D(from, to);
+        if (distance < SMOOTH_PATH_SLOP)
+            continue;
+
+        uint32 const steps = uint32(std::ceil(distance / SMOOTH_PATH_STEP_SIZE));
+        for (uint32 step = 1; step <= steps; ++step)
+        {
+            if (pathSize >= maxPathSize)
+                return pathSize;
+
+            float* point = &smoothPath[pathSize * VERTEX_SIZE];
+            dtVlerp(point, from, to, float(step) / float(steps));
+
+            // A corner has its exact height. Between two corners the ground is not a straight line, so
+            // take the height of the poly under the point.
+            for (uint32 i = currentPoly; step < steps && i < polyCount; ++i)
+            {
+                float polyHeight = 0.0f;
+                if (dtStatusSucceed(_navMeshQuery->getPolyHeight(polys[i], point, &polyHeight)) &&
+                    std::fabs(polyHeight - height) < MAX_CORNER_PATH_HEIGHT_STEP)
+                {
+                    point[1] = polyHeight;
+                    currentPoly = i;
+                    break;
+                }
+            }
+
+            height = point[1];
+            point[1] += SMOOTH_PATH_HEIGHT_OFFSET;
+            ++pathSize;
+        }
+
+        dtVcopy(from, to);
+    }
+
+    return pathSize;
+}
+
 dtStatus BotPathGenerator::FindSmoothPath(float const* startPos, float const* endPos,
     dtPolyRef const* polyPath, uint32 polyPathSize,
     float* smoothPath, int* smoothPathSize, uint32 maxSmoothPathSize)
@@ -1297,6 +1389,13 @@ dtStatus BotPathGenerator::FindSmoothPath(float const* startPos, float const* en
                     return DT_FAILURE;
                 iterPos[1] += 0.5f;
             }
+        }
+        // The slope check looks at each step along the surface, so a path with that check keeps its steps.
+        else if (!_slopeCheck && RemoveCircle(iterPos, smoothPath, nsmoothPath))
+        {
+            nsmoothPath = AppendCornerPath(iterPos, targetPos, polys, npolys, smoothPath, nsmoothPath,
+                                           maxSmoothPathSize);
+            break;
         }
 
         // Store results.
