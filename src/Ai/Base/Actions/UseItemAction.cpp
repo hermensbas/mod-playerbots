@@ -585,8 +585,13 @@ bool UseHearthStone::isUseful()
     Group* group = bot->GetGroup();
     if (group && !botAI->HasGameClientMaster() && group->IsLeader(bot->GetGUID()))
         for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
-            if (Player* member = ref->GetSource(); member && member->GetSpellHistory()->HasCooldown(spellId, itemId))
+        {
+            // As in cmangos, only the members on this map: another map has its own thread.
+            Player* member = ref->GetSource();
+            if (member && member->FindMap() == bot->FindMap() &&
+                member->GetSpellHistory()->HasCooldown(spellId, itemId))
                 return false;
+        }
 
     // Not out of a dungeon while the master is in it or dead.
     Player* master = botAI->GetMaster();

@@ -2026,6 +2026,10 @@ std::vector<TeleportSpellTarget> TravelNodeMap::GetTeleportSpells(Player* bot)
     if (!botAI || !bot->IsAlive())
         return teleports;
 
+    // A player decides on the hearthstone and the teleports of the own character (SelfBot) and of the own bots.
+    if (botAI->HasGameClientMaster())
+        return teleports;
+
     AiObjectContext* context = botAI->GetAiObjectContext();
 
     if (AI_VALUE2(bool, "action useful", "hearthstone"))
