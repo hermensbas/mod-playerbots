@@ -127,6 +127,39 @@ public:
     }
 };
 
+namespace
+{
+// Logs who killed a bot, and how many enemies attacked it. The core has already cleared the enemies of the bot, but
+// its AI still has the list of the last second.
+void LogBotDeath(Player* bot, Unit* killer)
+{
+    PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
+    if (!botAI || IsSelfBot(bot))
+        return;
+
+    AiObjectContext* context = botAI->GetAiObjectContext();
+    uint32 attackers = 0;
+    std::ostringstream levels;
+    for (ObjectGuid const guid : context->GetValue<GuidVector>("attackers")->LazyGet())
+        if (Unit* unit = botAI->GetUnit(guid))
+            levels << (attackers++ ? "," : "") << uint32(unit->GetLevel());
+
+    Player* player = killer->GetCharmerOrOwnerPlayerOrPlayerItself();
+    Creature* creature = killer->ToCreature();
+    NewRpgInfo& info = botAI->rpgInfo;
+    auto const* doQuest = std::get_if<NewRpgInfo::DoQuest>(&info.data);
+    time_t const lastFlee = context->GetValue<LastMovement&>("last movement")->Get().lastFlee;
+
+    LOG_DEBUG("playerbots",
+              "[Death] {} (level {}, class {}) in zone {}: killed by {} {} (level {}, entry {}, rank {}), {} attackers "
+              "(levels {}), status {}, quest {}, {}",
+              bot->GetName(), bot->GetLevel(), bot->getClass(), bot->GetZoneId(), player ? "player" : "creature",
+              player ? player->GetName() : killer->GetName(), killer->GetLevel(), creature ? creature->GetEntry() : 0,
+              creature ? creature->GetCreatureTemplate()->rank : 0, attackers, levels.str(), uint32(info.GetStatus()),
+              doQuest ? doQuest->questId : 0, lastFlee && time(nullptr) - lastFlee < 15 ? "ran away" : "did not run");
+}
+}  // namespace
+
 class PlayerbotsPlayerScript : public PlayerScript
 {
 public:
@@ -135,6 +168,8 @@ public:
         PLAYERHOOK_ON_BEFORE_LOGOUT,
         PLAYERHOOK_ON_AFTER_UPDATE,
         PLAYERHOOK_ON_CREATURE_KILL_CREDIT,
+        PLAYERHOOK_ON_PVP_KILL,
+        PLAYERHOOK_ON_PLAYER_KILLED_BY_CREATURE,
         PLAYERHOOK_ON_BEFORE_PETITION_SIGN,
         PLAYERHOOK_ON_BEFORE_CRITERIA_PROGRESS,
         PLAYERHOOK_ON_BEFORE_ACHI_COMPLETE,
@@ -196,6 +231,14 @@ public:
         if (PlayerbotAI* botAI = GET_PLAYERBOT_AI(player))
             ++botAI->progressKills;
     }
+
+    void OnPlayerPVPKill(Player* killer, Player* killed) override
+    {
+        if (killer != killed)
+            LogBotDeath(killed, killer);
+    }
+
+    void OnPlayerKilledByCreature(Creature* killer, Player* killed) override { LogBotDeath(killed, killer); }
 
     void OnPlayerBeforePetitionSign(Player* player, ObjectGuid /*petitionGuid*/, bool& alreadySignedByAccount) override
     {
