@@ -18,4 +18,14 @@ public:
     float GetValue(Action* action) override;
 };
 
+// Drops the RPG actions and "attack anything" while the bot has little health or mana, so it eats and drinks
+// first. Without food it waits until the health and mana come back by themselves.
+class NewRpgRestMultiplier : public Multiplier
+{
+public:
+    NewRpgRestMultiplier(PlayerbotAI* botAI) : Multiplier(botAI, "new rpg rest") {}
+
+    float GetValue(Action* action) override;
+};
+
 #endif

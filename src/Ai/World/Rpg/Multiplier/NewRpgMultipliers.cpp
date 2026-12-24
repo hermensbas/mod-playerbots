@@ -7,6 +7,31 @@
 #include "NewRpgMultipliers.h"
 #include "Playerbots.h"
 
+namespace
+{
+// The thresholds are those of the "medium health" and "medium mana" triggers, which start to eat and drink.
+bool NeedsRest(Player* bot)
+{
+    // In the water the bot cannot eat, and it must be able to come up for air.
+    if (bot->IsInCombat() || bot->IsInFlight() || bot->IsInWater())
+        return false;
+
+    return bot->GetHealthPct() < sPlayerbotAIConfig.MediumHealth ||
+           (bot->getPowerType() == POWER_MANA && bot->GetPowerPct(POWER_MANA) < sPlayerbotAIConfig.MediumMana);
+}
+}  // namespace
+
+float NewRpgRestMultiplier::GetValue(Action* action)
+{
+    if (!action || !NeedsRest(bot))
+        return 1.0f;
+
+    // The status update does not move the bot, and it ends a status that takes too long.
+    std::string const name = action->getName();
+    bool const waits = name == "attack anything" || (name.starts_with("new rpg ") && name != "new rpg status update");
+    return waits ? 0.0f : 1.0f;
+}
+
 float NewRpgQuestGiverMultiplier::GetValue(Action* action)
 {
     if (!action || action->getName() != "attack anything")

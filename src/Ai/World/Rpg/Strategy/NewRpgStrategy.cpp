@@ -79,6 +79,16 @@ std::vector<NextAction> NewRpgStrategy::getDefaultActions()
 
 void NewRpgStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
+    // The food strategy eats only below LowHealth when the food cheat is off. A bot that revives has half its
+    // health, so it would go on without a rest.
+    triggers.push_back(
+        new TriggerNode(
+            "medium health",
+            {
+                NextAction("eat", 4.1f)
+            }
+        )
+    );
     triggers.push_back(
         new TriggerNode(
             "go grind status",
@@ -148,6 +158,7 @@ void NewRpgStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
 void NewRpgStrategy::InitMultipliers(std::vector<Multiplier*>& multipliers)
 {
+    multipliers.push_back(new NewRpgRestMultiplier(botAI));
     multipliers.push_back(new NewRpgQuestGiverMultiplier(botAI));
     multipliers.push_back(new NewRpgDoQuestMultiplier(botAI));
 }

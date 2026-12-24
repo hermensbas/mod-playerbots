@@ -30,19 +30,6 @@ namespace
 // A bot within this 2D distance of a quest marker has arrived when the navmesh has no path to the
 // height of the marker (a roof or a tree top above the bot).
 constexpr float POI_REACH_DISTANCE = 10.0f;
-
-// The quest travel waits for eat and drink (relevance below DO_QUEST) under these values. They are the
-// thresholds of the "low health" and "medium mana" triggers of the food strategy.
-bool NeedsRest(Player* bot)
-{
-    if (bot->IsInCombat())
-        return false;
-
-    if (bot->GetHealthPct() < sPlayerbotAIConfig.LowHealth)
-        return true;
-
-    return bot->getPowerType() == POWER_MANA && bot->GetPowerPct(POWER_MANA) < sPlayerbotAIConfig.MediumMana;
-}
 }  // namespace
 
 bool NewRpgDoQuestAction::Execute(Event /*event*/)
@@ -165,10 +152,6 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
     {
         // yield to attack-anything if a quest mob is right next to us
         if (HasNearbyQuestMob(15.0f))
-            return false;
-
-        // Let the bot eat and drink before it travels on.
-        if (NeedsRest(bot))
             return false;
 
         // Note: previously yielded ~10%/tick when any hostile was
@@ -429,10 +412,6 @@ bool NewRpgDoQuestAction::DoCompletedQuest(NewRpgInfo::DoQuest& data)
 
     if (bot->GetDistance(data.pos) > 10.0f && !data.lastReachPOI)
     {
-        // Let the bot eat and drink before it travels on.
-        if (NeedsRest(bot))
-            return false;
-
         if (MoveFarTo(data.pos))
             return true;
 
