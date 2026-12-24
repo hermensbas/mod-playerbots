@@ -41,6 +41,12 @@ namespace
     // or up a tree house ends halfway, and a bot has no player who steers it around the dead end.
     constexpr int NAV_QUERY_NODES = 4096;
 
+    // A unit less deep than this is at the surface: the search from there gives the same path.
+    constexpr float MIN_DEPTH_FOR_SURFACE_START = 1.0f;
+
+    // The path from the surface must end this much nearer to the destination than the path from the floor.
+    constexpr float MIN_SURFACE_PATH_GAIN = 1.0f;
+
     struct NavMeshQueryDeleter
     {
         void operator()(dtNavMeshQuery* query) const { dtFreeNavMeshQuery(query); }
@@ -263,7 +269,49 @@ bool BotPathGenerator::CalculatePath(float x, float y, float z, float destX, flo
     UpdateFilter();
 
     BuildPolyPath(start, dest);
+
+    if (_type & (PATHFIND_INCOMPLETE | PATHFIND_NOPATH))
+        BuildPathFromWaterSurface(start, dest);
+
     return true;
+}
+
+// The floor under water can be a piece of the navmesh without a link to the shore. For a unit on that
+// floor the search starts there and does not get out, but the water surface above it has the link.
+void BotPathGenerator::BuildPathFromWaterSurface(G3D::Vector3 const& startPos, G3D::Vector3 const& endPos)
+{
+    Unit const* sourceUnit = _source->ToUnit();
+    if (!sourceUnit || !sourceUnit->CanSwim() || _useRaycast)
+        return;
+
+    LiquidData const liquid = _source->GetMap()->GetLiquidData(_source->GetPhaseMask(), startPos.x, startPos.y,
+                                                               startPos.z, _source->GetCollisionHeight(), {});
+    if (liquid.Status == LIQUID_MAP_NO_WATER || !(liquid.Flags & (MAP_LIQUID_TYPE_WATER | MAP_LIQUID_TYPE_OCEAN)) ||
+        liquid.Level - startPos.z < MIN_DEPTH_FOR_SURFACE_START)
+        return;
+
+    Movement::PointsArray floorPath = std::move(_pathPoints);
+    G3D::Vector3 const floorEnd = _actualEndPosition;
+    PathType const floorType = _type;
+
+    Clear();
+    SetActualEndPosition(endPos);
+    BuildPolyPath(G3D::Vector3(startPos.x, startPos.y, liquid.Level), endPos);
+
+    // Without a path from the floor, any path is better.
+    bool const closer = (floorType & PATHFIND_NOPATH) ||
+                        (_actualEndPosition - endPos).length() + MIN_SURFACE_PATH_GAIN < (floorEnd - endPos).length();
+    if ((_type & (PATHFIND_NOPATH | PATHFIND_SHORTCUT | PATHFIND_NOT_USING_PATH)) || !closer)
+    {
+        Clear();
+        _pathPoints = std::move(floorPath);
+        _type = floorType;
+        SetActualEndPosition(floorEnd);
+        return;
+    }
+
+    // Swim up first. The path starts at the surface.
+    _pathPoints.insert(_pathPoints.begin(), startPos);
 }
 
 dtPolyRef BotPathGenerator::GetPathPolyByPosition(dtPolyRef const* polyPath, uint32 polyPathSize, float const* point, float* distance) const
