@@ -6,6 +6,7 @@
 
 #include "NewRpgAction.h"
 #include "ChatHelper.h"
+#include "NewRpgHelpers.h"
 #include "NewRpgInfo.h"
 #include "NewRpgStrategy.h"
 #include "Object.h"
@@ -242,6 +243,16 @@ void NewRpgStatusUpdateAction::BlockDestination()
     NewRpgInfo& info = botAI->rpgInfo;
     if (auto const* doQuest = std::get_if<NewRpgInfo::DoQuest>(&info.data); doQuest && doQuest->questId)
         botAI->BlockQuest(doQuest->questId, QUEST_BLOCK_NO_PATH);
+    else if (auto const* goCamp = std::get_if<NewRpgInfo::GoCamp>(&info.data); goCamp && goCamp->toQuestGiver)
+        botAI->BlockQuestGiver(goCamp->pos, QUEST_GIVER_BLOCK_NO_PATH);
+}
+
+bool NewRpgStatusUpdateAction::IsDoneAtQuestGiver()
+{
+    NewRpgInfo& info = botAI->rpgInfo;
+    auto const* wander = std::get_if<NewRpgInfo::WanderNpc>(&info.data);
+    return wander && wander->atQuestGiver && info.HasStatusPersisted(questGiverVisitTime) && !info.questGiver &&
+           NewRpgHelpers::FindQuestGiver(botAI).IsEmpty();
 }
 
 // cmangos drops the travel target when an NPC in sight takes a finished quest. The search for quest givers
@@ -328,7 +339,7 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
             // air or under water.
             if (bot->GetExactDist2d(originalPos) < 10.0f)
             {
-                info.ChangeToWanderRandom(/*afterTrip*/ true);
+                info.ChangeToWanderRandom();
                 return true;
             }
 
@@ -347,7 +358,11 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
             // GO_CAMP -> WANDER_NPC
             if (bot->GetExactDist(originalPos) < 10.0f)
             {
-                info.ChangeToWanderNpc(/*afterTrip*/ true);
+                bool const toQuestGiver = data.toQuestGiver;
+                if (toQuestGiver)
+                    botAI->BlockQuestGiver(originalPos, QUEST_GIVER_BLOCK_VISITED);
+
+                info.ChangeToWanderNpc(/*afterTrip*/ true, toQuestGiver);
                 return true;
             }
 
@@ -370,7 +385,7 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
         }
         case RPG_WANDER_NPC:
         {
-            if (info.HasStatusPersisted(statusWanderNpcDuration) || CanHandInQuest())
+            if (info.HasStatusPersisted(statusWanderNpcDuration) || CanHandInQuest() || IsDoneAtQuestGiver())
             {
                 info.ChangeToIdle();
                 return true;

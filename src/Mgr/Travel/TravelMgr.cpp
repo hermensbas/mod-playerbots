@@ -4494,7 +4494,8 @@ void TravelMgr::Init()
         PrepareZone2LevelBracket();
         PrepareDestinationCache();
 
-        if (sPlayerbotAIConfig.ProbTeleToQuestGivers > 0.0f)
+        // The RPG code also sends a bot without a quest to a quest giver (SelectQuestGiverPos).
+        if (sPlayerbotAIConfig.ProbTeleToQuestGivers > 0.0f || sPlayerbotAIConfig.EnableNewRpgStrategy)
             PrepareQuestGiverTeleportIndex();
         else
             questGiverTeleportIndex.clear();

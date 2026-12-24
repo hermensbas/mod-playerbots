@@ -646,6 +646,8 @@ public:
     // A quest that failed is left alone for some time, like a travel target of cmangos in cooldown.
     void BlockQuest(uint32 questId, uint32 seconds);
     bool IsQuestBlocked(uint32 questId) const;
+    void BlockQuestGiver(WorldPosition const& pos, uint32 seconds);
+    bool IsQuestGiverBlocked(WorldPosition const& pos) const;
     // When a stuck trigger freed the bot for the last time, by the name of the trigger.
     void MarkFreed(std::string const& trigger);
     bool WasFreedWithin(std::string const& trigger, time_t seconds) const;
@@ -705,6 +707,7 @@ protected:
 
 private:
     std::unordered_map<uint32, time_t> _blockedQuests;  // quest id and the end time of the block
+    std::vector<std::pair<WorldPosition, time_t>> _blockedQuestGivers;  // place and the end time of the block
     std::unordered_map<std::string, time_t> _freedAt;   // name of the stuck trigger and the last time
 };
 

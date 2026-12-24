@@ -1810,7 +1810,7 @@ WorldPosition NewRpgBaseAction::SelectQuestGiverPos()
     std::vector<WorldLocation> givers = sTravelMgr.GetValidQuestGiverLocations(bot);
     std::erase_if(givers, [&](WorldLocation const& giver)
     {
-        return giver.GetMapId() != bot->GetMapId() ||
+        return giver.GetMapId() != bot->GetMapId() || botAI->IsQuestGiverBlocked(WorldPosition(giver)) ||
                !IsPlaceForBot(bot, giver.GetPositionX(), giver.GetPositionY());
     });
 
@@ -2058,7 +2058,7 @@ bool NewRpgBaseAction::RandomChangeStatus(std::vector<NewRpgStatus> candidateSta
             {
                 LOG_DEBUG("playerbots", "[New RPG] {} goes to a quest giver at {:.0f} yards", bot->GetName(),
                           bot->GetExactDist2d(giver));
-                botAI->rpgInfo.ChangeToGoCamp(giver);
+                botAI->rpgInfo.ChangeToGoCamp(giver, /*toQuestGiver*/ true);
                 return true;
             }
 

@@ -15,29 +15,28 @@ void NewRpgInfo::ChangeToGoGrind(WorldPosition pos)
     data = GoGrind{pos};
 }
 
-void NewRpgInfo::ChangeToGoCamp(WorldPosition pos)
+void NewRpgInfo::ChangeToGoCamp(WorldPosition pos, bool toQuestGiver)
 {
     startT = getMSTime();
     ClearTravel();
-    data = GoCamp{pos};
+    data = GoCamp{pos, toQuestGiver};
 }
 
-void NewRpgInfo::ChangeToWanderNpc(bool afterTrip)
+void NewRpgInfo::ChangeToWanderNpc(bool afterTrip, bool atQuestGiver)
 {
     startT = getMSTime();
     ClearTravel();
     WanderNpc wander;
     wander.afterTrip = afterTrip;
+    wander.atQuestGiver = atQuestGiver;
     data = wander;
 }
 
-void NewRpgInfo::ChangeToWanderRandom(bool afterTrip)
+void NewRpgInfo::ChangeToWanderRandom()
 {
     startT = getMSTime();
     ClearTravel();
-    WanderRandom wander;
-    wander.afterTrip = afterTrip;
-    data = wander;
+    data = WanderRandom{};
 }
 
 bool NewRpgInfo::HasNothingToDo()
@@ -45,10 +44,9 @@ bool NewRpgInfo::HasNothingToDo()
     if (auto const* wanderNpc = std::get_if<WanderNpc>(&data))
         return !wanderNpc->afterTrip;
 
-    if (auto const* wanderRandom = std::get_if<WanderRandom>(&data))
-        return !wanderRandom->afterTrip;
-
-    return std::holds_alternative<Idle>(data) || std::holds_alternative<Rest>(data);
+    // A grind target does not count in cmangos either.
+    return std::holds_alternative<Idle>(data) || std::holds_alternative<Rest>(data) ||
+           std::holds_alternative<WanderRandom>(data);
 }
 
 void NewRpgInfo::ChangeToDoQuest(uint32 questId, Quest const* quest)

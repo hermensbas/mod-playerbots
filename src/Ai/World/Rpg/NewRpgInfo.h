@@ -31,6 +31,11 @@ using NewRpgStatusTransitionProb = std::vector<std::vector<int>>;
 constexpr uint32 QUEST_BLOCK_NO_PATH = MINUTE;
 constexpr uint32 QUEST_BLOCK_NO_PROGRESS = HOUR;
 
+// The same for a quest giver that a bot travels to: there is no path to it, or the bot was there and took what it
+// offers.
+constexpr uint32 QUEST_GIVER_BLOCK_NO_PATH = 10 * MINUTE;
+constexpr uint32 QUEST_GIVER_BLOCK_VISITED = HOUR;
+
 struct NewRpgInfo
 {
     NewRpgInfo() : data(Idle{}) {}
@@ -45,6 +50,7 @@ struct NewRpgInfo
     struct GoCamp
     {
         WorldPosition pos{};
+        bool toQuestGiver{false};
     };
     // RPG_WANDER_NPC
     struct WanderNpc
@@ -55,12 +61,13 @@ struct NewRpgInfo
         uint32 moveFails{0};
         // The bot travelled to this place (GO_CAMP), so the wander is what it came for.
         bool afterTrip{false};
+        // It came for the quests of a quest giver.
+        bool atQuestGiver{false};
     };
     // RPG_WANDER_RANDOM
     struct WanderRandom
     {
-        // The bot travelled to this place (GO_GRIND), so the wander is what it came for.
-        bool afterTrip{false};
+        WanderRandom() = default;
     };
     // RPG_DO_QUEST
     struct DoQuest
@@ -198,9 +205,9 @@ struct NewRpgInfo
     bool HasNothingToDo();
     bool HasStatusPersisted(uint32 maxDuration) { return GetMSTimeDiffToNow(startT) > maxDuration; }
     void ChangeToGoGrind(WorldPosition pos);
-    void ChangeToGoCamp(WorldPosition pos);
-    void ChangeToWanderNpc(bool afterTrip = false);
-    void ChangeToWanderRandom(bool afterTrip = false);
+    void ChangeToGoCamp(WorldPosition pos, bool toQuestGiver = false);
+    void ChangeToWanderNpc(bool afterTrip = false, bool atQuestGiver = false);
+    void ChangeToWanderRandom();
     void ChangeToDoQuest(uint32 questId, Quest const* quest);
     void ChangeToTravelFlight(uint32 flightMasterEntry, WorldPosition flightMasterPos, std::vector<uint32> path);
     void ChangeToOutdoorPvp(ObjectGuid::LowType capturePointSpawnId = 0);

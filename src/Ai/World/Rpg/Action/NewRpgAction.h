@@ -64,7 +64,10 @@ protected:
     // Whether a wandering bot can hand in a finished quest. Looks at the quest log every handInCheckInterval.
     bool CanHandInQuest();
 
-    // Leave the quest of this status alone for some time.
+    // Whether the bot travelled to a quest giver and nobody near it has a quest for it (any more).
+    bool IsDoneAtQuestGiver();
+
+    // Leave the quest or the quest giver of this status alone for some time.
     void BlockDestination();
 
     // static NewRpgStatusTransitionProb transitionMat;
@@ -81,6 +84,8 @@ protected:
     const int32 statusGoTravelDuration = 30 * MINUTE * IN_MILLISECONDS;
     // The interval of the "has nearby quest taker" trigger of cmangos.
     const uint32 handInCheckInterval = 30 * IN_MILLISECONDS;
+    // A bot at a quest giver looks for quests at least this long.
+    const uint32 questGiverVisitTime = 20 * IN_MILLISECONDS;
 
 private:
     uint32 _lastHandInCheck{0};

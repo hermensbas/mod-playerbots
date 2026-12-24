@@ -7066,6 +7066,20 @@ bool PlayerbotAI::IsQuestBlocked(uint32 questId) const
     return itr != _blockedQuests.end() && itr->second > time(nullptr);
 }
 
+void PlayerbotAI::BlockQuestGiver(WorldPosition const& pos, uint32 seconds)
+{
+    time_t const now = time(nullptr);
+    std::erase_if(_blockedQuestGivers, [&](auto const& block) { return block.second <= now || block.first == pos; });
+    _blockedQuestGivers.emplace_back(pos, now + seconds);
+}
+
+bool PlayerbotAI::IsQuestGiverBlocked(WorldPosition const& pos) const
+{
+    time_t const now = time(nullptr);
+    return std::any_of(_blockedQuestGivers.begin(), _blockedQuestGivers.end(),
+                       [&](auto const& block) { return block.second > now && block.first == pos; });
+}
+
 void PlayerbotAI::MarkFreed(std::string const& trigger) { _freedAt[trigger] = time(nullptr); }
 
 bool PlayerbotAI::WasFreedWithin(std::string const& trigger, time_t seconds) const
