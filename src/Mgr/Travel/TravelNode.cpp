@@ -75,6 +75,9 @@ namespace
     constexpr int32 HEARTHSTONE_COST_MINUTES = 10;
     constexpr float HOME_NODE_RANGE = 50.0f;
 
+    // Without a route a bot walks a part of the way only when that brings it this much nearer.
+    constexpr float PARTIAL_PATH_MIN_GAIN = 10.0f;
+
     // Stormwind, Ironforge, Undercity, Darnassus, Thunder Bluff, Orgrimmar and Moonglade.
     constexpr std::array<uint32, 7> MAGE_TELEPORT_SPELLS = {3561, 3562, 3563, 3565, 3566, 3567, 18960};
     constexpr float TELEPORT_NODE_RANGE = 10.0f;
@@ -2669,12 +2672,17 @@ TravelPath TravelNodeMap::getFullPath(WorldPosition startPos, WorldPosition endP
 
         graphLock.unlock();
 
-        // As in cmangos: no route is no path, also when the navmesh gets the bot a part of the way. A bot
-        // that walks a part of the way again and again moves, so the stuck triggers do not see it.
-        LOG_DEBUG("playerbots", "[Travel] no node route ({:.0f},{:.0f}) -> ({:.0f},{:.0f}) map {} ({} probe points)",
+        // cmangos has no path then. Our node graph has gaps, so a bot would often stand still where it can walk.
+        // Walk the part of the way that the navmesh found, but only while that brings the bot nearer. Without
+        // that condition a bot walks up and down in a dead end or on an island. It moves then, so the stuck
+        // triggers do not see it.
+        float const gain = beginPath.empty() ? 0.0f : startPos.distance(endPos) - rawProbeGap;
+        bool const walkPart = gain >= PARTIAL_PATH_MIN_GAIN;
+        LOG_DEBUG("playerbots", "[Travel] no node route ({:.0f},{:.0f}) -> ({:.0f},{:.0f}) map {} ({} probe points, {})",
                   startPos.GetPositionX(), startPos.GetPositionY(), endPos.GetPositionX(), endPos.GetPositionY(),
-                  startPos.GetMapId(), uint32(beginPath.size()));
-        return movePath;
+                  startPos.GetMapId(), uint32(beginPath.size()), walkPart ? "walks a part" : "stops");
+
+        return walkPart ? TravelPath(beginPath) : movePath;
     }
 
     // buildPath gets no unit on purpose: with one it rebuilds missing
