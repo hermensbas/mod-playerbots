@@ -38,10 +38,10 @@ constexpr uint32 BOT_MAX_PATH_LENGTH = 148;
 constexpr uint32 BOT_MAX_POINT_PATH_LENGTH = 148;
 constexpr uint32 BOT_MAX_FIND_PATH_LENGTH = BOT_MAX_PATH_LENGTH / 2;
 
-// The path search for a unit without a client: the search of the core's PathGenerator with the rules of
-// the cmangos PathFinder. Nobody steers such a unit, so its path must be valid on its own: no straight
-// line where the navmesh has no path, a partial path ends on the navmesh, a larger search, and no steep
-// ground, lava or slime.
+// The path search for a unit that no client steers (a bot or a SelfBot): the search of the core's
+// PathGenerator with the rules of the cmangos PathFinder. Nobody steers such a unit, so its path must be
+// valid on its own: no straight line where the navmesh has no path, a partial path ends on the navmesh, a
+// larger search, and no steep ground, lava or slime.
 //
 // The core asks for the path of a bot through WorldObjectScript::CanCalculatePath (see CalculateFor), so
 // a PathGenerator with a bot as source gives the same path. Use this class directly to set its own
@@ -51,7 +51,7 @@ class BotPathGenerator
     public:
         explicit BotPathGenerator(WorldObject const* owner);
 
-        // Calculate the path of a player without a client and set it in the generator of the core.
+        // Calculate the path of a bot or a SelfBot and set it in the generator of the core.
         // Returns false for every other source, and when there is no path to set.
         static bool CalculateFor(WorldObject const* source, PathGenerator& path, bool forceDest);
 

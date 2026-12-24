@@ -15,6 +15,7 @@
 #include "Map.h"
 #include "Metric.h"
 #include "Player.h"
+#include "Playerbots.h"
 #include "WorldSession.h"
 #include <algorithm>
 #include <cmath>
@@ -179,7 +180,11 @@ void BotPathGenerator::ForgetMap(Map const* map)
 bool BotPathGenerator::CalculateFor(WorldObject const* source, PathGenerator& path, bool forceDest)
 {
     Player const* player = source->ToPlayer();
-    if (!player || !player->GetSession() || !player->GetSession()->IsHeadless())
+    if (!player || !player->GetSession())
+        return false;
+
+    // A SelfBot has a client, but the client does not steer it.
+    if (!player->GetSession()->IsHeadless() && !IsSelfBot(const_cast<Player*>(player)))
         return false;
 
     BotPathGenerator botPath(source);

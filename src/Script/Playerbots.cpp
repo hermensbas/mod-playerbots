@@ -508,7 +508,7 @@ public:
         WORLDOBJECTHOOK_CAN_CALCULATE_PATH
     }) {}
 
-    // A bot has no client that moves it, so it gets its own path search
+    // No client steers a bot or a SelfBot, so it gets its own path search
     bool CanCalculatePath(WorldObject const* object, PathGenerator& path, bool forceDest) override
     {
         return !BotPathGenerator::CalculateFor(object, path, forceDest);
