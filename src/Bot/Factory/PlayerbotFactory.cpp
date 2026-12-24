@@ -851,7 +851,7 @@ void PlayerbotFactory::Randomize(bool incremental)
             ClearAllItems();
         }
     }
-    ClearInventory();
+    ClearInventory(/*keepQuestItems*/ incremental);
     bot->GetSpellHistory()->ResetAllCooldowns();
     UnbindInstance();
 
@@ -1093,7 +1093,7 @@ void PlayerbotFactory::Refresh()
     //     InitEquipment(true);
     // }
     InitAttunementQuests();
-    ClearInventory();
+    ClearInventory(/*keepQuestItems*/ true);
     InitAmmo();
     InitFood();
     InitReagents();
@@ -1954,9 +1954,28 @@ class DestroyItemsVisitor : public IterateItemsVisitor
 public:
     DestroyItemsVisitor(Player* bot) : IterateItemsVisitor(), bot(bot) {}
 
+    // Keep the items of the quests in the log: what the quest asks for, what it needs on the way, and what the
+    // quest giver gave.
+    void KeepQuestItems()
+    {
+        for (uint8 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
+        {
+            Quest const* quest = sObjectMgr->GetQuestTemplate(bot->GetQuestSlotQuestId(slot));
+            if (!quest)
+                continue;
+
+            questItems.insert(std::begin(quest->RequiredItemId), std::end(quest->RequiredItemId));
+            questItems.insert(std::begin(quest->ItemDrop), std::end(quest->ItemDrop));
+            questItems.insert(quest->GetSrcItemId());
+        }
+    }
+
     bool Visit(Item* item) override
     {
         uint32 id = item->GetTemplate()->ItemId;
+        if (questItems.contains(id))
+            return true;
+
         if (CanKeep(id))
         {
             keep.insert(id);
@@ -1981,6 +2000,7 @@ private:
 
     Player* bot;
     std::set<uint32> keep;
+    std::set<uint32> questItems;
 };
 
 bool PlayerbotFactory::CanEquipArmor(ItemTemplate const* proto)
@@ -3950,13 +3970,16 @@ void PlayerbotFactory::InitInstanceQuests()
     // quest rewards boost bot level, so reduce back
     bot->GiveLevel(level);
 
-    ClearInventory();
+    ClearInventory(/*keepQuestItems*/ true);
     bot->SetUInt32Value(PLAYER_XP, currentXP);
 }
 
-void PlayerbotFactory::ClearInventory()
+void PlayerbotFactory::ClearInventory(bool keepQuestItems)
 {
     DestroyItemsVisitor visitor(bot);
+    if (keepQuestItems)
+        visitor.KeepQuestItems();
+
     IterateItems(&visitor);
 }
 

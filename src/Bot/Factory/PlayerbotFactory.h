@@ -196,7 +196,7 @@ private:
     void InitTalents(uint32 specNo);
     void InitTalentsByTemplate(uint32 specNo);
     void InitQuests(std::list<uint32>& questMap, bool withRewardItem = true);
-    void ClearInventory();
+    void ClearInventory(bool keepQuestItems = false);
     void ClearAllItems();
     void ResetQuests();
 
