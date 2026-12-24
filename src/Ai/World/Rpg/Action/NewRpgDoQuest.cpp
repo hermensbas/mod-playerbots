@@ -23,6 +23,8 @@
 #include "G3D/Vector2.h"
 #include <algorithm>
 #include <cassert>
+#include <iterator>
+#include <numeric>
 #include <vector>
 
 namespace
@@ -30,6 +32,21 @@ namespace
 // A bot within this 2D distance of a quest marker has arrived when the navmesh has no path to the
 // height of the marker (a roof or a tree top above the bot).
 constexpr float POI_REACH_DISTANCE = 10.0f;
+
+// A quest without progress at this many markers in a row is left alone.
+constexpr uint32 MAX_EMPTY_MARKERS = 5;
+
+// All that the bot has for the objectives of the quest, to see whether it changes.
+uint32 GetQuestProgress(Player* bot, uint32 questId)
+{
+    auto const itr = bot->getQuestStatusMap().find(questId);
+    if (itr == bot->getQuestStatusMap().end())
+        return 0;
+
+    QuestStatusData const& status = itr->second;
+    return std::accumulate(std::begin(status.CreatureOrGOCount), std::end(status.CreatureOrGOCount), 0u) +
+           std::accumulate(std::begin(status.ItemCount), std::end(status.ItemCount), 0u);
+}
 
 // The top surface at the point: ground or water, or INVALID_HEIGHT or less when there is none.
 float GetSurfaceHeight(Player* bot, float x, float y)
@@ -313,6 +330,24 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
                           { return data.pos.GetExactDist2d(poi.pos.x, poi.pos.y) <= 50.0f; });
             if (!poiInfo.empty())
             {
+                // cmangos refreshes a travel target 5 times at most. Without a limit the bot walks from one
+                // empty marker to the next, and the check on progress at one marker never comes.
+                if (uint32 const progress = GetQuestProgress(bot, questId); progress != data.lastProgress)
+                {
+                    data.lastProgress = progress;
+                    data.emptyMarkers = 0;
+                }
+
+                if (++data.emptyMarkers > MAX_EMPTY_MARKERS)
+                {
+                    botAI->BlockQuest(questId, QUEST_BLOCK_NO_PROGRESS);
+                    botAI->RecordQuestAbandoned(questId, QuestAbandonReason::NoProgress);
+                    LOG_DEBUG("playerbots", "[New RPG] {} marked as abandoned quest {}: {} empty markers",
+                              bot->GetName(), questId, MAX_EMPTY_MARKERS);
+                    botAI->rpgInfo.ChangeToIdle();
+                    return true;
+                }
+
                 POIInfo const& poi = poiInfo[PickQuestPoi(poiInfo)];
                 float px = poi.pos.x, py = poi.pos.y;
 
@@ -382,7 +417,8 @@ bool NewRpgDoQuestAction::DoCompletedQuest(NewRpgInfo::DoQuest& data)
         }
         assert(poiInfo.size() > 0);
         // now we get the place to get rewarded
-        float dx = poiInfo[0].pos.x, dy = poiInfo[0].pos.y;
+        POIInfo const& poi = poiInfo[PickQuestPoi(poiInfo)];
+        float dx = poi.pos.x, dy = poi.pos.y;
 
         // The probe from above gives the terrain. A quest ender can be on a platform or in a tower, so
         // go to its spawn.

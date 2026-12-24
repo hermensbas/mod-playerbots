@@ -78,6 +78,9 @@ struct NewRpgInfo
         ObjectGuid pursuedLootGO{};      // GOs we loot (lilies, eggs)
         ObjectGuid pursuedUseGO{};       // GOs we click or focus on
         ObjectGuid pursuedUseTarget{};   // creature we apply an item to
+        // Markers in a row where the bot found nothing to do, and the progress of the quest at the last one.
+        uint32 emptyMarkers{0};
+        uint32 lastProgress{0};
     };
     // RPG_TRAVEL_FLIGHT
     struct TravelFlight
