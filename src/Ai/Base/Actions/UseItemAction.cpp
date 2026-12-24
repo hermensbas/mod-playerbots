@@ -16,8 +16,6 @@
 #include "Playerbots.h"
 #include "ServerFacade.h"
 
-static constexpr uint32 ITEM_HEARTHSTONE = 6948;
-static constexpr uint32 ITEM_SCOURGESTONE = 40582;
 static constexpr uint32 SPELL_HEARTHSTONE = 8690;
 static constexpr uint32 SPELL_SCOURGESTONE = 54403;
 static constexpr uint32 SPELL_LEARNING_1 = 483;

@@ -17,7 +17,10 @@
 #include "RandomItemMgr.h"
 #include "ServerFacade.h"
 #include "StatsWeightCalculator.h"
+#include "UseItemAction.h"
 
+#include <algorithm>
+#include <iterator>
 #include <unordered_set>
 
 static bool IsRoguePoison(ItemTemplate const* proto);
@@ -220,6 +223,23 @@ ItemUsage ItemUsageValue::Calculate()
             if (isBest)
                 return CurrentStacks(proto) < 1 ? ITEM_USAGE_USE : ITEM_USAGE_KEEP;
         }
+    }
+
+    // As in cmangos. Without it "smart destroy item" can destroy the hearthstone.
+    if (proto->ItemId == ITEM_HEARTHSTONE || proto->ItemId == ITEM_SCOURGESTONE)
+        return ITEM_USAGE_KEEP;
+
+    // What the quest giver gave, and what a quest needs on the way: it never comes back, or is not in the list of
+    // required items.
+    for (uint8 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
+    {
+        Quest const* quest = sObjectMgr->GetQuestTemplate(bot->GetQuestSlotQuestId(slot));
+        if (!quest)
+            continue;
+
+        if (quest->GetSrcItemId() == proto->ItemId ||
+            std::find(std::begin(quest->ItemDrop), std::end(quest->ItemDrop), proto->ItemId) != std::end(quest->ItemDrop))
+            return ITEM_USAGE_KEEP;
     }
 
     // Need to add something like free bagspace or item value.

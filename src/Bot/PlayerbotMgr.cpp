@@ -30,6 +30,7 @@
 #include "Playerbots.h"
 #include "RandomPlayerbotMgr.h"
 #include "SharedDefines.h"
+#include "UseItemAction.h"
 #include "WorldSession.h"
 #include "WorldSessionMgr.h"
 #include <algorithm>
@@ -41,6 +42,11 @@
 #include <string>
 #include <vector>
 #include <unordered_set>
+
+namespace
+{
+constexpr uint32 DEATH_KNIGHT_START_MAP = 609;
+}  // namespace
 
 class BotInitGuard
 {
@@ -639,6 +645,12 @@ void PlayerbotHolder::OnBotLogin(Player* const bot)
     {
         bot->RemovePlayerFlag(PLAYER_FLAGS_NO_XP_GAIN);
     }
+
+    // As in cmangos. A random bot never had one, so the hearthstone could not free it or shorten a trip. A death
+    // knight in its start zone has the Scourgestone.
+    bool const startsAsDeathKnight = bot->getClass() == CLASS_DEATH_KNIGHT && bot->GetMapId() == DEATH_KNIGHT_START_MAP;
+    if (!bot->HasItemCount(ITEM_HEARTHSTONE) && !bot->HasItemCount(ITEM_SCOURGESTONE))
+        bot->StoreNewItemInBestSlots(startsAsDeathKnight ? ITEM_SCOURGESTONE : ITEM_HEARTHSTONE, 1);
 
     bot->SaveToDB(false, false);
     bool addClassBot = sRandomPlayerbotMgr.IsAccountType(accountId, 2);

@@ -14,6 +14,9 @@ class ObjectGuid;
 class PlayerbotAI;
 class Unit;
 
+constexpr uint32 ITEM_HEARTHSTONE = 6948;
+constexpr uint32 ITEM_SCOURGESTONE = 40582;
+
 class UseItemAction : public Action
 {
 public:
