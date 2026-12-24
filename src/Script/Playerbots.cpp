@@ -149,14 +149,19 @@ void LogBotDeath(Player* bot, Unit* killer)
     NewRpgInfo& info = botAI->rpgInfo;
     auto const* doQuest = std::get_if<NewRpgInfo::DoQuest>(&info.data);
     time_t const lastFlee = context->GetValue<LastMovement&>("last movement")->Get().lastFlee;
+    std::string const trip = info.IsTraveling() && info.moveFarPos.GetMapId() == bot->GetMapId()
+                                 ? "on a trip, " + std::to_string(uint32(bot->GetExactDist2d(info.moveFarPos))) +
+                                       " of " + std::to_string(uint32(info.travelDistance)) + " yards left"
+                                 : "not on a trip";
 
     LOG_DEBUG("playerbots",
               "[Death] {} (level {}, class {}) in zone {}: killed by {} {} (level {}, entry {}, rank {}), {} attackers "
-              "(levels {}), status {}, quest {}, {}",
+              "(levels {}), status {}, quest {}, {}, {}",
               bot->GetName(), bot->GetLevel(), bot->getClass(), bot->GetZoneId(), player ? "player" : "creature",
               player ? player->GetName() : killer->GetName(), killer->GetLevel(), creature ? creature->GetEntry() : 0,
               creature ? creature->GetCreatureTemplate()->rank : 0, attackers, levels.str(), uint32(info.GetStatus()),
-              doQuest ? doQuest->questId : 0, lastFlee && time(nullptr) - lastFlee < 15 ? "ran away" : "did not run");
+              doQuest ? doQuest->questId : 0, lastFlee && time(nullptr) - lastFlee < 15 ? "ran away" : "did not run",
+              trip);
 }
 }  // namespace
 
