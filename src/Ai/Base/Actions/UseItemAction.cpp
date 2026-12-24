@@ -579,7 +579,8 @@ bool UseHearthStone::isUseful()
         spellId = SPELL_SCOURGESTONE;
     }
 
-    if (bot->InBattleground() || bot->GetSpellHistory()->HasCooldown(spellId, itemId))
+    // The spell does not work in combat.
+    if (bot->InBattleground() || bot->IsInCombat() || bot->GetSpellHistory()->HasCooldown(spellId, itemId))
         return false;
 
     // The leader of a group of bots uses it only when the whole group can.

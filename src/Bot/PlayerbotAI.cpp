@@ -72,6 +72,9 @@ constexpr uint32 SPELL_DK_FROST_PRESENCE = 48263;
 constexpr uint32 SPELL_GRAVITY_LAPSE_TK = 39432;
 constexpr uint32 SPELL_GRAVITY_LAPSE_MGT = 44226;
 constexpr uint32 VEHICLE_FLAG_FIXED_POSITION = 0x00200000;
+
+// A full reset ends a fight that takes longer than this, in seconds.
+constexpr time_t MAX_COMBAT_TIME = 5 * MINUTE;
 }
 
 std::vector<std::string> PlayerbotAI::dispel_whitelist = {
@@ -981,6 +984,20 @@ void PlayerbotAI::Reset(bool full)
             "logout_cancel", "Logout cancelled!", {}));
     }
 
+    // As in cmangos: a fight that takes this long does not end by itself, for example with a creature that
+    // neither side can reach.
+    time_t const combatStart = aiObjectContext->GetValue<time_t>("combat start time")->Get();
+    if (full && currentState == BOT_STATE_COMBAT && bot->IsInCombat() && !HasGameClientMaster() && combatStart &&
+        time(nullptr) - combatStart > MAX_COMBAT_TIME)
+    {
+        LOG_DEBUG("playerbots", "[Unstuck] {}: end a fight of {} seconds", bot->GetName(),
+                  uint32(time(nullptr) - combatStart));
+        bot->CombatStopWithPets();
+        aiObjectContext->GetValue<bool>("combat::self target")->Reset();
+    }
+
+    aiObjectContext->GetValue<time_t>("combat start time")->Set(0);
+
     currentEngine = engines[BOT_STATE_NON_COMBAT];
     currentState = BOT_STATE_NON_COMBAT;
     nextAICheckDelay = 0;
@@ -1608,8 +1625,7 @@ void PlayerbotAI::ChangeEngine(BotState type)
 
 void PlayerbotAI::ChangeEngineOnCombat()
 {
-    if (HasStrategy("wait for attack", BOT_STATE_COMBAT))
-        aiObjectContext->GetValue<time_t>("combat start time")->Set(time(nullptr));
+    aiObjectContext->GetValue<time_t>("combat start time")->Set(time(nullptr));
 
     if (HasStrategy("stay", BOT_STATE_COMBAT))
     {
@@ -1620,8 +1636,7 @@ void PlayerbotAI::ChangeEngineOnCombat()
 
 void PlayerbotAI::ChangeEngineOnNonCombat()
 {
-    if (HasStrategy("wait for attack", BOT_STATE_COMBAT))
-        aiObjectContext->GetValue<time_t>("combat start time")->Set(0);
+    aiObjectContext->GetValue<time_t>("combat start time")->Set(0);
 
     if (HasStrategy("stay", BOT_STATE_NON_COMBAT))
     {

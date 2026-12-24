@@ -30,6 +30,13 @@ bool HasPlayerLeader(PlayerbotAI* botAI)
     return botAI->HasGameClientMaster() || IsRealPlayer(botAI->GetGroupLeader());
 }
 
+// In a battleground a long fight is normal, and a player in a vehicle there stays in combat.
+bool CanBeCombatStuck(PlayerbotAI* botAI)
+{
+    return botAI->GetState() == BOT_STATE_COMBAT && !botAI->GetBot()->InBattleground() && !HasPlayerLeader(botAI) &&
+           botAI->AllowActivity(ALL_ACTIVITY);
+}
+
 // Whether the bot is outside of the world, or at a place without a navmesh tile.
 bool IsOutsideNavMesh(Player* bot)
 {
@@ -87,7 +94,7 @@ bool MoveLongStuckTrigger::IsActive()
 
 bool CombatStuckTrigger::IsActive()
 {
-    if (botAI->GetState() != BOT_STATE_COMBAT || HasPlayerLeader(botAI) || !botAI->AllowActivity(ALL_ACTIVITY))
+    if (!CanBeCombatStuck(botAI))
         return false;
 
     return AI_VALUE2(uint32, "time since last change", "combat::self target") > COMBAT_STUCK_TIME;
@@ -95,7 +102,7 @@ bool CombatStuckTrigger::IsActive()
 
 bool CombatLongStuckTrigger::IsActive()
 {
-    if (botAI->GetState() != BOT_STATE_COMBAT || HasPlayerLeader(botAI) || !botAI->AllowActivity(ALL_ACTIVITY))
+    if (!CanBeCombatStuck(botAI))
         return false;
 
     return AI_VALUE2(uint32, "time since last change", "combat::self target") > COMBAT_LONG_STUCK_TIME;

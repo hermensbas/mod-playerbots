@@ -36,9 +36,11 @@ void CombatStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     );
     triggers.push_back(
         new TriggerNode(
+            // Before all other actions. In cmangos it is the last one (0.7 and 0.9), but a bot in a fight that
+            // does not end has an action that succeeds in each tick, for example to reach its target.
             "combat stuck",
             {
-                NextAction("unstuck", 1.0f)
+                NextAction("unstuck", ACTION_EMERGENCY)
             }
         )
     );
@@ -46,7 +48,7 @@ void CombatStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "combat long stuck",
             {
-                NextAction("unstuck", 1.1f)
+                NextAction("unstuck", ACTION_EMERGENCY + 1.0f)
             }
         )
     );
