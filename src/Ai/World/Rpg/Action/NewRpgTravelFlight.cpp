@@ -76,6 +76,8 @@ bool NewRpgTravelFlightAction::Execute(Event /*event*/)
     if (bot->GetDistance(data.flightMasterPos) > INTERACTION_DISTANCE)
         return MoveFarTo(data.flightMasterPos);
 
+    info.EndTravel();
+
     Creature* flightMaster = bot->FindNearestCreature(data.flightMasterEntry, INTERACTION_DISTANCE * 3);
     if (!flightMaster || !flightMaster->IsAlive())
     {

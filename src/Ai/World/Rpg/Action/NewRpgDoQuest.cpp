@@ -198,6 +198,7 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
     if (!data.lastReachPOI)
     {
         data.lastReachPOI = getMSTime();
+        botAI->rpgInfo.EndTravel();
         return true;
     }
     // stayed at this POI for more than 5 minutes
@@ -447,6 +448,7 @@ bool NewRpgDoQuestAction::DoCompletedQuest(NewRpgInfo::DoQuest& data)
     if (!data.lastReachPOI)
     {
         data.lastReachPOI = getMSTime();
+        botAI->rpgInfo.EndTravel();
         return true;
     }
     // stayed at this POI for more than 5 minutes

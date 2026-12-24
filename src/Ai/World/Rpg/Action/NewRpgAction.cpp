@@ -241,6 +241,14 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
     if (bot->IsInFlight())
         return false;
 
+    if (info.IsTravelExpired())
+    {
+        LOG_DEBUG("playerbots", "[New RPG] {} ends status {}: the trip takes too long", bot->GetName(),
+                  uint32(status));
+        info.ChangeToIdle();
+        return true;
+    }
+
     // The retry limit of the cmangos travel target: the navmesh has no path to the destination of
     // this status. End the status so the bot chooses again.
     if (info.moveFarRetry > NewRpgInfo::MOVE_FAR_MAX_RETRY)

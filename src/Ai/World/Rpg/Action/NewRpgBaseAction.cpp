@@ -231,7 +231,12 @@ bool NewRpgBaseAction::MoveFarTo(WorldPosition dest, bool countRetry)
     {
         lastDest = dest;
         if (countRetry)
+        {
             info.moveFarRetry = 0;
+            // cmangos TravelTarget::SetStatus: two times the travel time in a straight line, plus one wait.
+            float const travelTime = WorldPosition(bot).distance(dest) / bot->GetSpeed(MOVE_RUN) * IN_MILLISECONDS;
+            info.StartTravel(uint32(2.0f * travelTime) + sPlayerbotAIConfig.MaxWaitForMove);
+        }
     }
 
     // Another move still has its commitment window (a loot approach, ForceToWait). Do not replace it.

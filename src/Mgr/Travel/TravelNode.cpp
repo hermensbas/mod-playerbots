@@ -2667,24 +2667,13 @@ TravelPath TravelNodeMap::getFullPath(WorldPosition startPos, WorldPosition endP
         s_lastRouteFailReason = "rawProbeGap=" + std::to_string((int)rawProbeGap) + "/" +
                                 std::to_string(rawProbePts) + "pts | " + s_lastRouteFailReason;
 
-        // modpb's FindRouteNearestNodes creates no temp nodes, so there is nothing to clean up here
-        // (cmangos calls route.cleanTempNodes(); modpb's TravelNodeRoute has no tempNodes).
         graphLock.unlock();
 
-        // The node graph can be fragmented (cross-map links absent, distant same-map nodes in separate
-        // components), so the route is often empty for long travels. But getPathFromPath above usually
-        // computed a real navmesh path partway to the destination (beginPath). Instead of discarding that
-        // progress and freezing, follow the partial navmesh path: the bot walks toward its target and
-        // re-paths from the new spot next tick. Falls back to empty only when there's no on-map navmesh
-        // progress (cross-map, or beginPath is empty). Mirrors mod-cmangosbots' early-return.
-        if (beginPath.size() > 1)
-        {
-            LOG_DEBUG("playerbots", "[Travel] no node route ({:.0f},{:.0f}) -> ({:.0f},{:.0f}) map {}, following partial probe ({} pts)",
-                      startPos.GetPositionX(), startPos.GetPositionY(), endPos.GetPositionX(), endPos.GetPositionY(),
-                      startPos.GetMapId(), uint32(beginPath.size()));
-            return TravelPath(beginPath);
-        }
-
+        // As in cmangos: no route is no path, also when the navmesh gets the bot a part of the way. A bot
+        // that walks a part of the way again and again moves, so the stuck triggers do not see it.
+        LOG_DEBUG("playerbots", "[Travel] no node route ({:.0f},{:.0f}) -> ({:.0f},{:.0f}) map {} ({} probe points)",
+                  startPos.GetPositionX(), startPos.GetPositionY(), endPos.GetPositionX(), endPos.GetPositionY(),
+                  startPos.GetMapId(), uint32(beginPath.size()));
         return movePath;
     }
 
@@ -3196,6 +3185,17 @@ void TravelNodeMap::generateElevatorNodes(uint32 entry, GameObjectTemplate const
                     ppath.push_back(pos);
                     timeStart = frame->TimeSeg;
                 }
+            }
+
+            lastPos = pos;
+        }
+    }
+}
+
+// cmangos generatePortalNodes. It makes a node at the destination of every teleport spell; here only the
+// spells that a route can use get one.
+void TravelNodeMap::generatePortalNodes()
+{
     for (uint32 const spellId : MAGE_TELEPORT_SPELLS)
     {
         SpellInfo const* spellInfo = GetTeleportSpell(spellId);
@@ -3209,17 +3209,6 @@ void TravelNodeMap::generateElevatorNodes(uint32 entry, GameObjectTemplate const
         addNode(position, spellInfo->SpellName[0], true, true);
     }
 
-            }
-
-            lastPos = pos;
-        }
-    }
-}
-
-// cmangos generatePortalNodes. It makes a node at the destination of every teleport spell; here only the
-// spells that a route can use get one.
-void TravelNodeMap::generatePortalNodes()
-{
     // Static portals: a spell caster gameobject with a teleport spell.
     for (GameObjectData const* goData : WorldPosition().getGameObjectsNear(0, 0))
     {

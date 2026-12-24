@@ -79,6 +79,7 @@ bool NewRpgOutdoorPvpAction::Execute(Event)
     if (!objectiveGO->IsWithinDistInMap(bot, radius))
         return MoveFarTo(WorldPosition(objectiveGO));
 
+    botAI->rpgInfo.EndTravel();
     return PatrolCapturePoint(objectiveGO, radius);
 }
 

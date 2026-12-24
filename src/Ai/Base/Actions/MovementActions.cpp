@@ -3818,14 +3818,13 @@ TravelPath MovementAction::ResolveMovePath(WorldPosition const& startPosition, W
         lastMove.lastPath.getBack().distance(endPos) <= outMovePath.getBack().distance(endPos))
         outMovePath = lastMove.lastPath;
 
-    // When real pathfinding (node graph + navmesh) produced NOTHING, do NOT
-    // fabricate a 1-point "path" to the raw endpoint. DispatchMovement would
-    // "move" the bot ~0 yards to it and MoveTo2 would report SUCCESS, so the
-    // bot loops travelStatus=TRAVEL forever on a destination it can never walk
-    // to (the dominant frozen-bot symptom). Returning empty makes MoveTo2 fail
-    // -> the travel driver increments its move-retry and eventually teleports
-    // (when no player is watching). Reachable targets are unaffected (their
-    // paths are non-empty).
+    // As in cmangos: without a path the destination itself is the path. Within ReactDistance MoveTo2 tries
+    // to walk there, and fails when that is not possible. Farther away makeShortCut drops the point again,
+    // and MoveTo2 reports success for a bot that stands still. The time limit of the trip
+    // (NewRpgInfo::travelLimit) ends that, and the stuck triggers see it.
+    if (outMovePath.empty())
+        outMovePath.addPoint(endPosition);
+
     return outMovePath;
 }
 
@@ -3974,6 +3973,7 @@ bool MovementAction::HandleSpecialMovement(TravelPath& path)
 
     if (nextPoint.type == PathNodeType::NODE_FLIGHTPATH && nextPoint.entry)
         return UseTaxi(botAI, nextPoint.entry, true);
+
     if (nextPoint.type == PathNodeType::NODE_TELEPORT && nextPoint.entry)
     {
         EmitDebugMove("Special", "teleport-spell", nextPoint.point.GetPositionX(), nextPoint.point.GetPositionY(),
@@ -4001,7 +4001,6 @@ bool MovementAction::HandleSpecialMovement(TravelPath& path)
         AI_VALUE(LastMovement&, "last movement").setPath(TravelPath());
         return false;
     }
-
 
     return false;
 }

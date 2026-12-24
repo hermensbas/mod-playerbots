@@ -161,7 +161,10 @@ bool NewRpgDoGatherAction::Execute(Event /*event*/)
         return MoveFarTo(data.nodePos);
 
     if (!data.lastReach)
+    {
         data.lastReach = getMSTime();
+        info.EndTravel();
+    }
 
     GameObject* go = GatherNodeMgr::FindLiveNode(bot->GetMap(), data.nodeSpawnId);
 

@@ -116,6 +116,7 @@ struct NewRpgInfo
         travelPlan.Reset();
         moveFarPos = WorldPosition();
         moveFarRetry = 0;
+        travelLimit = 0;
         moveObjectPos = WorldPosition();
     }
 
@@ -126,6 +127,17 @@ struct NewRpgInfo
     // that started. Above MOVE_FAR_MAX_RETRY the status ends, so a destination the navmesh cannot
     // reach does not hold the bot forever.
     uint32 moveFarRetry{0};
+    // The expiry of the cmangos travel target: a trip that takes longer than this ends the status, so the
+    // bot chooses again. 0 = no trip, or the bot arrived.
+    uint32 travelStart{0};
+    uint32 travelLimit{0};
+    void StartTravel(uint32 limit)
+    {
+        travelStart = getMSTime();
+        travelLimit = limit;
+    }
+    void EndTravel() { travelLimit = 0; }
+    bool IsTravelExpired() const { return travelLimit && GetMSTimeDiffToNow(travelStart) > travelLimit; }
     // The destination of the last move that does not count for the retry limit (the approach to a
     // quest giver, quest object or mob). It has its own give-up rules.
     WorldPosition moveObjectPos;
