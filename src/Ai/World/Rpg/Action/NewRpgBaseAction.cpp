@@ -71,6 +71,9 @@ constexpr uint64 PressureLogHashPrime = 1099511628211ull;
 constexpr float MOUNT_TRIP_DISTANCE = 50.0f;
 constexpr uint32 MOUNT_CAST_WAIT_MS = 3 * IN_MILLISECONDS;
 
+// The shortest time limit of a trip.
+constexpr uint32 MIN_TRIP_TIME = MINUTE * IN_MILLISECONDS;
+
 // MoveWorldObjectTo checks that a point next to the object can be reached when the bot is nearer than
 // APPROACH_CHECK_RANGE; the path must end within APPROACH_REACH_TOLERANCE (sum of the axes) of it.
 constexpr float APPROACH_CHECK_RANGE = 60.0f;
@@ -288,9 +291,13 @@ bool NewRpgBaseAction::MoveFarTo(WorldPosition dest, bool countRetry)
         if (countRetry)
         {
             info.moveFarRetry = 0;
-            // cmangos TravelTarget::SetStatus: two times the travel time in a straight line, plus one wait.
-            float const travelTime = WorldPosition(bot).distance(dest) / bot->GetSpeed(MOVE_RUN) * IN_MILLISECONDS;
-            info.StartTravel(uint32(2.0f * travelTime) + sPlayerbotAIConfig.MaxWaitForMove);
+            // cmangos TravelTarget::SetStatus: two times the travel time in a straight line, plus one wait. A
+            // cmangos trip goes to another area; here a trip can be 20 yards long, and one fight or a slow tick in a
+            // city takes longer than that. So a trip gets at least MIN_TRIP_TIME.
+            float const distance = WorldPosition(bot).distance(dest);
+            float const travelTime = distance / bot->GetSpeed(MOVE_RUN) * IN_MILLISECONDS;
+            info.StartTravel(std::max(MIN_TRIP_TIME, uint32(2.0f * travelTime) + sPlayerbotAIConfig.MaxWaitForMove),
+                             distance);
         }
     }
 

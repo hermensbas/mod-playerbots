@@ -3694,7 +3694,7 @@ Unit* MovementAction::GetMover(Player* bot)
 }
 
 TravelPath MovementAction::ResolveMovePath(WorldPosition const& startPosition, WorldPosition const& endPosition,
-                                           Unit* /*mover*/, LastMovement& lastMove)
+                                           Unit* mover, LastMovement& lastMove)
 {
     // Non-const working copies: distance()/getPathTo() are non-const in the
     // target's WorldPosition.
@@ -3815,12 +3815,22 @@ TravelPath MovementAction::ResolveMovePath(WorldPosition const& startPosition, W
         lastMove.lastPath.getBack().distance(endPos) <= outMovePath.getBack().distance(endPos))
         outMovePath = lastMove.lastPath;
 
-    // As in cmangos: without a path the destination itself is the path. Within ReactDistance MoveTo2 tries
-    // to walk there, and fails when that is not possible. Farther away makeShortCut drops the point again,
-    // and MoveTo2 reports success for a bot that stands still. The time limit of the trip
-    // (NewRpgInfo::travelLimit) ends that, and the stuck triggers see it.
+    // As in cmangos: without a path the destination itself is the path when it is near. MoveTo2 tries to walk
+    // there, and fails when that is not possible. To a far destination or another map there is no path: the bot
+    // stops, and MoveTo2 fails at once, so the caller counts it and chooses something else. cmangos draws the line
+    // at 3 times the sight distance. Here it is ReactDistance, because makeShortCut drops a point beyond that, and
+    // MoveTo2 would then report success for a bot that stands still.
     if (outMovePath.empty())
+    {
+        if (startPosition.GetMapId() != endPosition.GetMapId() ||
+            (!bot->InBattleground() && totalDistance > sPlayerbotAIConfig.ReactDistance))
+        {
+            mover->StopMoving();
+            return outMovePath;
+        }
+
         outMovePath.addPoint(endPosition);
+    }
 
     return outMovePath;
 }

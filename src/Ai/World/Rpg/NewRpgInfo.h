@@ -140,10 +140,12 @@ struct NewRpgInfo
     // bot chooses again. 0 = no trip, or the bot arrived.
     uint32 travelStart{0};
     uint32 travelLimit{0};
-    void StartTravel(uint32 limit)
+    float travelDistance{0.0f};
+    void StartTravel(uint32 limit, float distance)
     {
         travelStart = getMSTime();
         travelLimit = limit;
+        travelDistance = distance;
     }
     // Returns the time of the trip in ms.
     uint32 EndTravel()

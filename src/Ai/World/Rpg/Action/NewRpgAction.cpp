@@ -21,6 +21,12 @@
 #include "Timer.h"
 #include "TravelMgr.h"
 
+namespace
+{
+// A trip that ran out of time brought the bot nearer when this part of the distance is left, or less.
+constexpr float TRAVEL_NEARER_RATIO = 0.9f;
+}  // namespace
+
 void TellRpgStatusAction::WhisperStatusChange(Player* owner, std::string const& statusName)
 {
     std::string msg = PlayerbotTextMgr::instance().GetBotTextOrDefault(
@@ -231,6 +237,13 @@ bool StartRpgDoQuestAction::Execute(Event event)
     return false;
 }
 
+void NewRpgStatusUpdateAction::BlockDestination()
+{
+    NewRpgInfo& info = botAI->rpgInfo;
+    if (auto const* doQuest = std::get_if<NewRpgInfo::DoQuest>(&info.data); doQuest && doQuest->questId)
+        botAI->BlockQuest(doQuest->questId, QUEST_BLOCK_NO_PATH);
+}
+
 // cmangos drops the travel target when an NPC in sight takes a finished quest. The search for quest givers
 // does that already for the NPCs near the bot; this is for a quest taker elsewhere on the map.
 bool NewRpgStatusUpdateAction::CanHandInQuest()
@@ -271,8 +284,15 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
 
     if (info.IsTravelExpired())
     {
-        LOG_DEBUG("playerbots", "[New RPG] {} ends status {}: the trip takes too long", bot->GetName(),
-                  uint32(status));
+        // A bot that came nearer goes on when the lottery chooses the same destination. Another one does not get
+        // there, for example under a tower: leave that destination alone for some time.
+        bool const nearer = info.moveFarPos.GetMapId() == bot->GetMapId() &&
+                            bot->GetExactDist(info.moveFarPos) < info.travelDistance * TRAVEL_NEARER_RATIO;
+        if (!nearer)
+            BlockDestination();
+
+        LOG_DEBUG("playerbots", "[New RPG] {} ends status {}: the trip takes too long ({})", bot->GetName(),
+                  uint32(status), nearer ? "came nearer" : "not nearer");
         info.ChangeToIdle();
         return true;
     }
@@ -285,12 +305,7 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
         info.moveFarPos = WorldPosition();
         if (status != RPG_IDLE)
         {
-            if (auto* doQuest = std::get_if<NewRpgInfo::DoQuest>(&info.data); doQuest && doQuest->questId)
-            {
-                // Do not choose this quest again at once.
-                botAI->BlockQuest(doQuest->questId, QUEST_BLOCK_NO_PATH);
-            }
-
+            BlockDestination();
             LOG_DEBUG("playerbots", "[New RPG] {} ends status {}: no path to its destination", bot->GetName(),
                       uint32(status));
             info.ChangeToIdle();

@@ -64,6 +64,9 @@ protected:
     // Whether a wandering bot can hand in a finished quest. Looks at the quest log every handInCheckInterval.
     bool CanHandInQuest();
 
+    // Leave the quest of this status alone for some time.
+    void BlockDestination();
+
     // static NewRpgStatusTransitionProb transitionMat;
     const int32 statusWanderNpcDuration = 5 * MINUTE  * IN_MILLISECONDS;
     const int32 statusWanderRandomDuration = 5 * MINUTE  * IN_MILLISECONDS;
