@@ -52,9 +52,10 @@ bool ReviveFromCorpseAction::Execute(Event event)
     if (!corpse)
         return false;
 
-    // if (corpse->GetGhostTime() + bot->GetCorpseReclaimDelay(corpse->GetType() == CORPSE_RESURRECTABLE_PVP) >
-    // time(nullptr))
-    //     return false;
+    // The core refuses the request before the end of the delay after a death.
+    if (corpse->GetGhostTime() + bot->GetCorpseReclaimDelay(corpse->GetType() == CORPSE_RESURRECTABLE_PVP) >
+        time(nullptr))
+        return false;
 
     if (groupLeader)
     {

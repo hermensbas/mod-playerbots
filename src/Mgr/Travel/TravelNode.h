@@ -9,6 +9,7 @@
 
 #include "G3D/Vector3.h"
 #include "TravelMgr.h"
+#include <algorithm>
 #include <memory>
 #include <shared_mutex>
 #include <utility>
@@ -511,6 +512,12 @@ public:
 
     bool empty() const { return fullPath.empty(); }
     size_t size() const { return fullPath.size(); }
+    // A path without travel nodes has only NODE_PATH points; a node route starts with NODE_PREPATH points.
+    bool UsesNodes() const
+    {
+        return std::any_of(fullPath.begin(), fullPath.end(),
+                           [](PathNodePoint const& point) { return point.type != PathNodeType::NODE_PATH; });
+    }
     PathNodePoint const& operator[](size_t idx) const { return fullPath[idx]; }
     std::vector<PathNodePoint> GetPath() { return fullPath; }
     std::vector<PathNodePoint> const& GetPathRef() const { return fullPath; }

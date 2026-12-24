@@ -3755,7 +3755,8 @@ TravelPath MovementAction::ResolveMovePath(WorldPosition const& startPosition, W
         {
             float const endGap = outMovePath.getBack().distance(endPos);
             bool const reached = endGap < totalDistance * 0.1f;
-            EmitDebugMove("Resolve", reached ? "node-route" : "partial-fallback",
+            char const* const route = outMovePath.UsesNodes() ? "node-route" : "navmesh-route";
+            EmitDebugMove("Resolve", reached ? route : "partial-fallback",
                           outMovePath.getBack().GetPositionX(), outMovePath.getBack().GetPositionY(),
                           outMovePath.getBack().GetPositionZ(),
                           reached ? nullptr : TravelNodeMap::GetLastRouteFailReason().c_str());
