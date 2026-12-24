@@ -192,10 +192,10 @@ bool QuestAction::ProcessQuests(WorldObject* questGiver)
         return false;
     }
 
-    if (!bot->HasInArc(CAST_ANGLE_IN_FRONT, questGiver, sPlayerbotAIConfig.SightDistance))
+    if (!bot->HasInArc(CAST_ANGLE_IN_FRONT, questGiver))
         bot->SetFacingToObject(questGiver);
 
-    bot->SetTarget(guid);
+    bot->SetSelection(guid);
     bot->PrepareQuestMenu(guid);
 
     QuestMenu& questMenu = bot->PlayerTalkClass->GetQuestMenu();

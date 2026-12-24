@@ -556,10 +556,10 @@ void NewRpgBaseAction::TurnToObject(WorldObject* object)
     if (bot->isMoving())
         bot->StopMoving();
 
-    if (!bot->HasInArc(CAST_ANGLE_IN_FRONT, object, sPlayerbotAIConfig.SightDistance))
+    if (!bot->HasInArc(CAST_ANGLE_IN_FRONT, object))
         bot->SetFacingToObject(object);
 
-    bot->SetTarget(object->GetGUID());
+    bot->SetSelection(object->GetGUID());
 }
 
 /// @TODO: Fix redundant code

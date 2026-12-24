@@ -128,7 +128,7 @@ bool TradeStatusAction::Execute(Event event)
     }
     else if (status == TRADE_STATUS_BEGIN_TRADE)
     {
-        if (!bot->HasInArc(CAST_ANGLE_IN_FRONT, trader, sPlayerbotAIConfig.SightDistance))
+        if (!bot->HasInArc(CAST_ANGLE_IN_FRONT, trader))
             bot->SetFacingToObject(trader);
 
         BeginTrade();

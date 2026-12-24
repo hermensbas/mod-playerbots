@@ -87,7 +87,7 @@ void EmoteActionBase::InitEmotes()
 
 bool EmoteActionBase::Emote(Unit* target, uint32 type, bool textEmote)
 {
-    if (target && !bot->HasInArc(static_cast<float>(M_PI), target, sPlayerbotAIConfig.SightDistance))
+    if (target && !bot->HasInArc(static_cast<float>(M_PI), target))
         bot->SetFacingToObject(target);
 
     ObjectGuid oldSelection = bot->GetTarget();

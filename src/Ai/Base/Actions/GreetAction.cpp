@@ -20,14 +20,14 @@ bool GreetAction::Execute(Event /*event*/)
     if (!player)
         return false;
 
-    if (!bot->HasInArc(CAST_ANGLE_IN_FRONT, player, sPlayerbotAIConfig.SightDistance))
+    if (!bot->HasInArc(CAST_ANGLE_IN_FRONT, player))
         bot->SetFacingToObject(player);
 
     ObjectGuid oldSel = bot->GetTarget();
-    bot->SetTarget(guid);
+    bot->SetSelection(guid);
     // bot->HandleEmote(EMOTE_ONESHOT_WAVE);
     botAI->PlayEmote(TEXT_EMOTE_HELLO);
-    bot->SetTarget(oldSel);
+    bot->SetSelection(oldSel);
 
     GuidSet& alreadySeenPlayers = botAI->GetAiObjectContext()->GetValue<GuidSet&>("already seen players")->Get();
     alreadySeenPlayers.insert(guid);
