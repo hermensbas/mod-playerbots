@@ -390,6 +390,9 @@ public:
     // clearRoutes fills the cache, so mapOnly applies only to that call.
     bool hasRouteTo(TravelNode* node, bool mapOnly = false)
     {
+        if (!mapOnly && routeGroup && node->routeGroup)
+            return routeGroup == node->routeGroup;
+
         if (routes.empty())
             for (auto mNode : getNodeMap(false, {}, mapOnly))
                 routes[mNode] = true;
@@ -402,8 +405,12 @@ public:
     // True when this node is the exit of the area trigger, or of any area trigger for 0.
     bool isAreaTriggerTarget(uint32 areaTriggerId = 0);
 
-    void clearRoutes() { routes.clear(); }
-    void setRouteTo(TravelNode* node) { routes[node] = true; }
+    void clearRoutes()
+    {
+        routes.clear();
+        routeGroup = 0;
+    }
+    void SetRouteGroup(uint32 group) { routeGroup = group; }
 
     void print(bool printFailed = true);
 
@@ -420,6 +427,8 @@ protected:
 
     // List of nodes and if there is 'any' route possible
     std::unordered_map<TravelNode*, bool> routes;
+    // The nodes of one group can reach each other. 0 = not known, then `routes` is used.
+    uint32 routeGroup = 0;
 
     // This node should not be removed
     bool important = false;

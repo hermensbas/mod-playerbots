@@ -4734,15 +4734,16 @@ void TravelNodeMap::PrecomputeReachability()
         components.push_back(std::move(component));
     }
 
-    // Populate routes: every node in a component can reach every other node
-    // in the same component
+    // Every node in a component can reach every other node in the same component. A number for each component is
+    // enough: a list of all reachable nodes for each node had more than 19 million entries.
+    uint32 group = 0;
     for (auto const& comp : components)
     {
+        ++group;
         for (auto* node : comp)
         {
             node->clearRoutes();
-            for (auto* other : comp)
-                node->setRouteTo(other);
+            node->SetRouteGroup(group);
         }
     }
 }
