@@ -26,6 +26,8 @@ namespace
 {
 // A trip that ran out of time brought the bot nearer when this part of the distance is left, or less.
 constexpr float TRAVEL_NEARER_RATIO = 0.9f;
+// The chance in percent that such a bot goes on to the same destination (cmangos RefreshTravelTargetAction).
+constexpr int32 TRAVEL_EXTENSION_CHANCE = 90;
 }  // namespace
 
 void TellRpgStatusAction::WhisperStatusChange(Player* owner, std::string const& statusName)
@@ -295,10 +297,27 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
 
     if (info.IsTravelExpired())
     {
-        // A bot that came nearer goes on when the lottery chooses the same destination. Another one does not get
-        // there, for example under a tower: leave that destination alone for some time.
         bool const nearer = info.moveFarPos.GetMapId() == bot->GetMapId() &&
                             bot->GetExactDist(info.moveFarPos) < info.travelDistance * TRAVEL_NEARER_RATIO;
+
+        // Fights and rests on the way take time too. As in cmangos, the bot goes on to the same destination with a new
+        // time limit. cmangos also does that for a bot that did not come nearer.
+        if (nearer && info.travelExtensions < NewRpgInfo::MAX_TRAVEL_EXTENSIONS &&
+            roll_chance_i(TRAVEL_EXTENSION_CHANCE))
+        {
+            // The time of a trip does not count for the quest (NewRpgDoQuestAction).
+            uint32 const travelTime = info.EndTravel();
+            if (status == RPG_DO_QUEST)
+                info.startT += travelTime;
+
+            ++info.travelExtensions;
+            StartTripTimer(info.moveFarPos);
+            LOG_DEBUG("playerbots", "[New RPG] {} goes on with its trip in status {}: {:.0f} yards left, extension {}",
+                      bot->GetName(), uint32(status), info.travelDistance, info.travelExtensions);
+            return true;
+        }
+
+        // This bot does not get there, for example under a tower: leave that destination alone for some time.
         if (!nearer)
             BlockDestination();
 

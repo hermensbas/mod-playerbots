@@ -37,6 +37,8 @@ protected:
     // countRetry: a failed move counts for the retry limit of the status (NewRpgInfo::moveFarRetry).
     // Only the destination of the status counts; an approach to a nearby object has its own give-up.
     bool MoveFarTo(WorldPosition dest, bool countRetry = true);
+    // Starts the time limit of the trip from here to dest.
+    void StartTripTimer(WorldPosition const& dest);
     void ContinueCrossMapTaxi();
     bool MoveWorldObjectTo(ObjectGuid guid, float distance = INTERACTION_DISTANCE, bool countRetry = false);
     bool MoveRandomNear(float moveStep = 50.0f, MovementPriority priority = MovementPriority::MOVEMENT_NORMAL, WorldObject* center = nullptr);

@@ -291,13 +291,8 @@ bool NewRpgBaseAction::MoveFarTo(WorldPosition dest, bool countRetry)
         if (countRetry)
         {
             info.moveFarRetry = 0;
-            // cmangos TravelTarget::SetStatus: two times the travel time in a straight line, plus one wait. A
-            // cmangos trip goes to another area; here a trip can be 20 yards long, and one fight or a slow tick in a
-            // city takes longer than that. So a trip gets at least MIN_TRIP_TIME.
-            float const distance = WorldPosition(bot).distance(dest);
-            float const travelTime = distance / bot->GetSpeed(MOVE_RUN) * IN_MILLISECONDS;
-            info.StartTravel(std::max(MIN_TRIP_TIME, uint32(2.0f * travelTime) + sPlayerbotAIConfig.MaxWaitForMove),
-                             distance);
+            info.travelExtensions = 0;
+            StartTripTimer(dest);
         }
     }
 
@@ -342,6 +337,17 @@ bool NewRpgBaseAction::MoveFarTo(WorldPosition dest, bool countRetry)
         info.moveFarRetry += 2;
 
     return false;
+}
+
+void NewRpgBaseAction::StartTripTimer(WorldPosition const& dest)
+{
+    // cmangos TravelTarget::SetStatus: two times the travel time in a straight line, plus one wait. A cmangos trip
+    // goes to another area; here a trip can be 20 yards long, and one fight or a slow tick in a city takes longer
+    // than that. So a trip gets at least MIN_TRIP_TIME.
+    float const distance = WorldPosition(bot).distance(dest);
+    float const travelTime = distance / bot->GetSpeed(MOVE_RUN) * IN_MILLISECONDS;
+    botAI->rpgInfo.StartTravel(
+        std::max(MIN_TRIP_TIME, uint32(2.0f * travelTime) + sPlayerbotAIConfig.MaxWaitForMove), distance);
 }
 
 void NewRpgBaseAction::MarkUnreachable(ObjectGuid guid)

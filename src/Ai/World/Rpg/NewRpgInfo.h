@@ -136,6 +136,7 @@ struct NewRpgInfo
         moveFarPos = WorldPosition();
         moveFarRetry = 0;
         travelLimit = 0;
+        travelExtensions = 0;
         moveObjectPos = WorldPosition();
     }
 
@@ -151,6 +152,9 @@ struct NewRpgInfo
     uint32 travelStart{0};
     uint32 travelLimit{0};
     float travelDistance{0.0f};
+    // How many times the trip to moveFarPos got a new time limit (extendRetryCount of the cmangos travel target).
+    uint32 travelExtensions{0};
+    static constexpr uint32 MAX_TRAVEL_EXTENSIONS = 5;
     void StartTravel(uint32 limit, float distance)
     {
         travelStart = getMSTime();
