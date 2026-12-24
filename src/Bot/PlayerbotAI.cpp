@@ -7047,6 +7047,14 @@ void PlayerbotAI::RecordQuestAbandoned(uint32 questId, QuestAbandonReason reason
         ++rpgStatistic.byQuest[questId].abandoned[static_cast<size_t>(reason)];
 }
 
+void PlayerbotAI::BlockQuest(uint32 questId, uint32 seconds) { _blockedQuests[questId] = time(nullptr) + seconds; }
+
+bool PlayerbotAI::IsQuestBlocked(uint32 questId) const
+{
+    auto const itr = _blockedQuests.find(questId);
+    return itr != _blockedQuests.end() && itr->second > time(nullptr);
+}
+
 uint32 PlayerbotAI::GetReactDelay()
 {
     uint32 base = sPlayerbotAIConfig.ReactDelay;  // Default 100(ms)

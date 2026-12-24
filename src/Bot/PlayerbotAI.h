@@ -26,6 +26,7 @@
 #include "Util.h"
 #include "WorldPacket.h"
 #include <stack>
+#include <unordered_map>
 #include <unordered_set>
 
 class Action;
@@ -642,7 +643,9 @@ public:
     void RecordQuestRewarded(uint32 questId);
     void RecordQuestDropped(uint32 questId, QuestDropReason reason);
     void RecordQuestAbandoned(uint32 questId, QuestAbandonReason reason);
-    std::unordered_set<uint32> lowPriorityQuest;
+    // A quest that failed is left alone for some time, like a travel target of cmangos in cooldown.
+    void BlockQuest(uint32 questId, uint32 seconds);
+    bool IsQuestBlocked(uint32 questId) const;
     time_t bgReleaseAttemptTime = 0;
     ForceRebuffState forceRebuff;
 
@@ -695,6 +698,9 @@ protected:
     Position jumpDestination = Position();
     uint32 nextTransportCheck = 0;
     bool spellInterruptRequested = false;
+
+private:
+    std::unordered_map<uint32, time_t> _blockedQuests;  // quest id and the end time of the block
 };
 
 #endif

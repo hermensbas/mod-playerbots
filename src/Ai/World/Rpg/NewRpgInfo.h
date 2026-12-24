@@ -10,6 +10,7 @@
 #include <deque>
 #include <unordered_set>
 
+#include "Common.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include "ObjectMgr.h"
@@ -24,6 +25,11 @@
 #include <unordered_map>
 
 using NewRpgStatusTransitionProb = std::vector<std::vector<int>>;
+
+// How long a bot leaves a quest alone, in seconds. A missing path is often the fault of the place where
+// the bot stands, so that block is short (the cooldown of a cmangos travel target).
+constexpr uint32 QUEST_BLOCK_NO_PATH = MINUTE;
+constexpr uint32 QUEST_BLOCK_NO_PROGRESS = HOUR;
 
 struct NewRpgInfo
 {

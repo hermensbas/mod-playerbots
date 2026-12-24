@@ -260,8 +260,7 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
             if (auto* doQuest = std::get_if<NewRpgInfo::DoQuest>(&info.data); doQuest && doQuest->questId)
             {
                 // Do not choose this quest again at once.
-                botAI->lowPriorityQuest.insert(doQuest->questId);
-                botAI->RecordQuestAbandoned(doQuest->questId, QuestAbandonReason::NoProgress);
+                botAI->BlockQuest(doQuest->questId, QUEST_BLOCK_NO_PATH);
             }
 
             LOG_DEBUG("playerbots", "[New RPG] {} ends status {}: no path to its destination", bot->GetName(),
