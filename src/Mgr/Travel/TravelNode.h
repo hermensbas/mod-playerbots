@@ -9,7 +9,10 @@
 
 #include "G3D/Vector3.h"
 #include "TravelMgr.h"
+#include <memory>
 #include <shared_mutex>
+#include <utility>
+#include <vector>
 
 class PlayerbotAI;
 
@@ -44,7 +47,7 @@ class PlayerbotAI;
 //    portal(2)        — AreaTrigger teleport (auto-discovered at startup)
 //    transport(3)     — Boat/zeppelin (auto-discovered from MO_TRANSPORT)
 //    flightPath(4)    — Taxi flight between flight masters
-//    5                — not used (cmangos teleportSpell: hearthstone and mage teleports)
+//    teleportSpell(5) — Hearthstone or mage teleport. Not stored: made for one route search (PortalNode)
 //    staticPortal(6)  — Manually defined teleport link (DB only, not pruned by generation)
 //    flyingMount (7)  — Use Bots Flying mount to travel (Not currently enabled)
 //
@@ -77,7 +80,8 @@ class PlayerbotAI;
 //  If setup cannot resolve (no node, no route, no flight), the bot teleports directly to the destination
 //  as a fallback.
 //
-//  The use of hearthstones and mage teleporting was removed — it caused route mutations requiring locking that no longer made sense. Mage portals may be future item.
+//  A hearthstone or a mage teleport is a temporary node of one route search. It belongs to that route and does not
+//  change the shared graph.
 //
 //  Thread Safety:
 //
@@ -96,6 +100,7 @@ enum class TravelNodePathType : uint8
     portal = 2,
     transport = 3,
     flightPath = 4,
+    teleportSpell = 5,
     staticPortal = 6,
     flyingMount = 7
 };
@@ -416,6 +421,25 @@ protected:
     // uint32 transportId = 0;
 };
 
+// A copy of a node with one link: a teleport spell of the bot to another node. It lives as long as the
+// route that uses it, and the shared graph does not know it.
+class PortalNode : public TravelNode
+{
+public:
+    PortalNode(TravelNode* baseNode, TravelNode* endNode, uint32 spellId) : TravelNode(baseNode)
+    {
+        setPathTo(endNode, TravelNodePath(0.1f, 0.1f, (uint8)TravelNodePathType::teleportSpell, spellId, true));
+    }
+};
+
+// A teleport spell that the bot can cast now, for a route search.
+struct TeleportSpellTarget
+{
+    TravelNode* node;   // the node at the destination
+    uint32 spellId;
+    float cost;         // in seconds: walk when the bot gets there on foot in this time
+};
+
 // Route step type
 // Ported to cmangos's values (cmangos TravelNode.h:250): value 3 is now
 // NODE_AREA_TRIGGER (was NODE_PORTAL) and value 7 is NODE_STATIC_PORTAL
@@ -428,6 +452,7 @@ enum class PathNodeType : uint8
     NODE_AREA_TRIGGER = 3,
     NODE_TRANSPORT = 4,
     NODE_FLIGHTPATH = 5,
+    NODE_TELEPORT = 6,
     NODE_STATIC_PORTAL = 7
 };
 
@@ -541,9 +566,9 @@ class TravelNodeRoute
 {
 public:
     TravelNodeRoute() {}
-    TravelNodeRoute(std::vector<TravelNode*> nodes1)
+    TravelNodeRoute(std::vector<TravelNode*> nodes1, std::vector<std::shared_ptr<TravelNode>> tempNodes1 = {})
+        : nodes(std::move(nodes1)), tempNodes(std::move(tempNodes1))
     {
-        nodes = nodes1;
     }
 
     bool isEmpty() { return nodes.empty(); }
@@ -580,6 +605,7 @@ private:
         return std::find(nodes.begin(), nodes.end(), node);
     }
     std::vector<TravelNode*> nodes;
+    std::vector<std::shared_ptr<TravelNode>> tempNodes;  // the PortalNodes that `nodes` can point to
 };
 
 // A node container to aid A* calculations with nodes.
@@ -703,9 +729,13 @@ public:
         return rNodes[urand(0, rNodes.size() - 1)];
     }
 
-    // Finds the best nodePath between two nodes (A* over the node graph)
-    TravelNodeRoute GetNodeRoute(TravelNode* start, TravelNode* goal,
-                                 Player* bot);
+    // Finds the best nodePath between two nodes (A* over the node graph). With `teleports` the route can
+    // begin with one of these spells instead of a walk.
+    TravelNodeRoute GetNodeRoute(TravelNode* start, TravelNode* goal, Player* bot,
+                                 std::vector<TeleportSpellTarget> const& teleports = {});
+
+    // The teleport spells that the bot can cast now, and the nodes at their destinations.
+    std::vector<TeleportSpellTarget> GetTeleportSpells(Player* bot);
 
     // Route selection shared by both resolvers: cycles the closest
     // candidate nodes on both ends and only accepts a route whose begin

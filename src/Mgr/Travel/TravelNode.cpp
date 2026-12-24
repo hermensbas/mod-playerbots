@@ -69,6 +69,16 @@ namespace
     constexpr float CLIP_WINDING_LENGTH = 30.0f;
     constexpr float CLIP_WINDING_RATIO = 1.5f;
 
+    // Teleport spells in a route, as in cmangos: the hearthstone costs as much as a walk of this many
+    // minutes, a mage teleport as much as a walk of one minute.
+    constexpr uint32 SPELL_HEARTHSTONE = 8690;
+    constexpr int32 HEARTHSTONE_COST_MINUTES = 10;
+    constexpr float HOME_NODE_RANGE = 50.0f;
+
+    // Stormwind, Ironforge, Undercity, Darnassus, Thunder Bluff, Orgrimmar and Moonglade.
+    constexpr std::array<uint32, 7> MAGE_TELEPORT_SPELLS = {3561, 3562, 3563, 3565, 3566, 3567, 18960};
+    constexpr float TELEPORT_NODE_RANGE = 10.0f;
+
     // A taxi path end nearer than this to its travel node is on the node.
     constexpr float TAXI_PATH_NODE_TOLERANCE = 0.1f;
 
@@ -1280,6 +1290,13 @@ bool TravelPath::shouldMoveToNextPoint(WorldPosition startPos,
         return false;  // Teleport to exit of transport.
     }
 
+    // We are using a hearthstone or a teleport spell.
+    if (p->type == PathNodeType::NODE_TELEPORT && nextP->type == PathNodeType::NODE_TELEPORT &&
+        p->entry == nextP->entry)
+    {
+        return false;
+    }
+
     // We are moving to a flightpath and want to fly.
     if (p->type == PathNodeType::NODE_FLIGHTPATH && nextP->type == PathNodeType::NODE_FLIGHTPATH)
     {
@@ -1407,6 +1424,13 @@ bool TravelPath::UpcommingSpecialMovement(WorldPosition startPos, float maxDist,
     {
         cutTo(*startP, false);
 
+        return true;
+    }
+
+    // We are using a hearthstone or a teleport spell. The leg is two points: here and the destination.
+    if (nextP->type == PathNodeType::NODE_TELEPORT)
+    {
+        cutTo(startP->type == PathNodeType::NODE_TELEPORT ? *startP : *nextP, false);
         return true;
     }
 
@@ -1810,6 +1834,11 @@ TravelPath TravelNodeRoute::buildPath(std::vector<WorldPosition> pathToStart, st
             {
                 travelPath.addPath(nodePath->GetPath(), PathNodeType::NODE_FLIGHTPATH, nodePath->getPathObject());
             }
+            else if (nodePath->getPathType() == TravelNodePathType::teleportSpell)  // Cast a teleport spell
+            {
+                travelPath.addPoint(*prevNode->getPosition(), PathNodeType::NODE_TELEPORT, nodePath->getPathObject());
+                travelPath.addPoint(*node->getPosition(), PathNodeType::NODE_TELEPORT, nodePath->getPathObject());
+            }
             else
             {
                 std::vector<WorldPosition> path = nodePath->GetPath();
@@ -1987,8 +2016,50 @@ TravelNode* TravelNodeMap::getNode(WorldPosition pos, [[maybe_unused]] std::vect
     return nullptr;
 }
 
-TravelNodeRoute TravelNodeMap::GetNodeRoute(TravelNode* start, TravelNode* goal,
-    Player* bot)
+std::vector<TeleportSpellTarget> TravelNodeMap::GetTeleportSpells(Player* bot)
+{
+    std::vector<TeleportSpellTarget> teleports;
+    PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
+    if (!botAI || !bot->IsAlive())
+        return teleports;
+
+    AiObjectContext* context = botAI->GetAiObjectContext();
+
+    if (AI_VALUE2(bool, "action useful", "hearthstone"))
+    {
+        if (TravelNode* node = getNode(AI_VALUE(WorldPosition, "home bind"), nullptr, HOME_NODE_RANGE))
+        {
+            // Each death makes the way home one minute more attractive.
+            int32 const minutes = HEARTHSTONE_COST_MINUTES - int32(AI_VALUE(uint32, "death count"));
+            teleports.push_back({node, SPELL_HEARTHSTONE, std::max(2.0f, float(minutes * MINUTE))});
+        }
+    }
+
+    if (bot->IsInCombat())
+        return teleports;
+
+    for (uint32 const spellId : MAGE_TELEPORT_SPELLS)
+    {
+        if (!bot->HasSpell(spellId) || bot->GetSpellHistory()->HasCooldown(spellId) ||
+            !AI_VALUE2(uint32, "has reagents for", std::to_string(spellId)))
+            continue;
+
+        SpellInfo const* spellInfo = GetTeleportSpell(spellId);
+        SpellTargetPosition const* target = spellInfo ? GetTeleportTarget(spellInfo) : nullptr;
+        if (!target)
+            continue;
+
+        WorldPosition const position(target->target_mapId, target->target_X, target->target_Y, target->target_Z,
+                                     target->target_Orientation);
+        if (TravelNode* node = getNode(position, nullptr, TELEPORT_NODE_RANGE))
+            teleports.push_back({node, spellId, float(MINUTE)});
+    }
+
+    return teleports;
+}
+
+TravelNodeRoute TravelNodeMap::GetNodeRoute(TravelNode* start, TravelNode* goal, Player* bot,
+                                            std::vector<TeleportSpellTarget> const& teleports)
 {
     float botSpeed = bot ? bot->GetSpeed(MOVE_RUN) : 7.0f;
 
@@ -2025,15 +2096,35 @@ TravelNodeRoute TravelNodeMap::GetNodeRoute(TravelNode* start, TravelNode* goal,
             startStub->currentGold = bot->GetMoney();
     }
 
-    if (!start->hasRouteTo(goal))
-        return TravelNodeRoute();
-
     // Min-heap: smallest f at front
     auto heapComp = [](TravelNodeStub* i, TravelNodeStub* j) { return i->totalCost > j->totalCost; };
 
-    open.push_back(startStub);
-    std::push_heap(open.begin(), open.end(), heapComp);
-    startStub->open = true;
+    std::vector<std::shared_ptr<TravelNode>> portalNodes;
+    for (TeleportSpellTarget const& teleport : teleports)
+    {
+        if (teleport.node == start || (teleport.node != goal && !teleport.node->hasRouteTo(goal)))
+            continue;
+
+        portalNodes.push_back(std::make_shared<PortalNode>(start, teleport.node, teleport.spellId));
+        TravelNode* portalNode = portalNodes.back().get();
+        childNode = &m_stubs.insert(std::make_pair(portalNode, TravelNodeStub(portalNode))).first->second;
+        childNode->costFromStart = teleport.cost;
+        childNode->heuristic = portalNode->fDist(goal) / botSpeed;
+        childNode->totalCost = childNode->costFromStart + childNode->heuristic;
+        childNode->currentGold = startStub->currentGold;
+        childNode->open = true;
+        open.push_back(childNode);
+    }
+
+    // cmangos tests this before it adds the teleport spells. There a start node without a route never gets
+    // the hearthstone, although the caller has code for a bot without a way out.
+    if (start->hasRouteTo(goal))
+    {
+        startStub->open = true;
+        open.push_back(startStub);
+    }
+
+    std::make_heap(open.begin(), open.end(), heapComp);
 
     while (!open.empty())
     {
@@ -2068,7 +2159,7 @@ TravelNodeRoute TravelNodeMap::GetNodeRoute(TravelNode* start, TravelNode* goal,
 
             reverse(path.begin(), path.end());
 
-            return TravelNodeRoute(path);
+            return TravelNodeRoute(path, portalNodes);
         }
 
         for (auto const& link : *currentNode->dataNode->getLinks())  // for each successor n' of n
@@ -2241,6 +2332,38 @@ TravelNodeRoute TravelNodeMap::getRoute(WorldPosition startPos, WorldPosition en
     std::vector<TravelNode*> badStartNodes;
     uint32 pairsNoReach = 0, pairsNoAstar = 0, tailFails = 0, beginFails = 0;
 
+    std::vector<TeleportSpellTarget> const teleports =
+        botPlayer && !transportEntry ? GetTeleportSpells(botPlayer) : std::vector<TeleportSpellTarget>();
+
+    // The walk from an end node to the destination, or empty when the bot does not arrive there.
+    auto const findTailPath = [&](TravelNode* endNode) -> std::vector<WorldPosition>
+    {
+        WorldPosition endNodePosition = *endNode->getPosition();
+
+        // Cross-map: the mover's map changes mid-route, so a live tail can't be computed from here; the
+        // route is re-resolved after the transition.
+        if (startPos.GetMapId() != endPos.GetMapId())
+            return {endNodePosition, endPos};
+
+        // Same-map travel: the tail must be a live navmesh path from the end node to the destination that
+        // actually arrives; otherwise this end node is unusable — move on to the next one.
+        std::vector<WorldPosition> tailPath = endNodePosition.getPathTo(endPos, unit);
+        if (endPos.isPathTo(tailPath, 1.0f))
+            return tailPath;
+
+        // Underwater legs often fail on the sea floor but succeed from the surface — retry there.
+        WorldPosition surfaceNode = endNodePosition;
+        WorldPosition surfaceEnd = endPos;
+        if (surfaceNode.setAtWaterSurface() || surfaceEnd.setAtWaterSurface())
+        {
+            tailPath = surfaceNode.getPathTo(surfaceEnd, unit);
+            if (surfaceEnd.isPathTo(tailPath, 1.0f))
+                return tailPath;
+        }
+
+        return {};
+    };
+
     for (TravelNode* endNode : endNodes)
     {
         // Tail leg, computed once per end node and shared by every
@@ -2265,7 +2388,6 @@ TravelNodeRoute TravelNodeMap::getRoute(WorldPosition startPos, WorldPosition en
                 continue;
 
             WorldPosition startNodePosition = *startNode->getPosition();
-            WorldPosition endNodePosition = *endNode->getPosition();
             float const maxStartDistance = startNode->isTransport() ? 20.0f : 1.0f;
 
             TravelNodeRoute route;
@@ -2283,7 +2405,7 @@ TravelNodeRoute TravelNodeMap::getRoute(WorldPosition startPos, WorldPosition en
                     continue;
                 }
 
-                route = GetNodeRoute(startNode, endNode, botPlayer);
+                route = GetNodeRoute(startNode, endNode, botPlayer, teleports);
                 if (route.isEmpty())
                 {
                     ++pairsNoAstar;
@@ -2304,41 +2426,11 @@ TravelNodeRoute TravelNodeMap::getRoute(WorldPosition startPos, WorldPosition en
 
             if (tailPath.empty())
             {
-                if (startPos.GetMapId() == endPos.GetMapId())
+                tailPath = findTailPath(endNode);
+                if (tailPath.empty())
                 {
-                    // Same-map travel: the tail must be a live navmesh
-                    // path from the end node to the destination that
-                    // actually arrives; otherwise this end node is
-                    // unusable — move on to the next one.
-                    tailPath = endNodePosition.getPathTo(endPos, unit);
-                    bool hasEndPath = endPos.isPathTo(tailPath, 1.0f);
-
-                    if (!hasEndPath)
-                    {
-                        // Underwater legs often fail on the sea floor
-                        // but succeed from the surface — retry there.
-                        WorldPosition surfaceNode = endNodePosition;
-                        WorldPosition surfaceEnd = endPos;
-                        if (surfaceNode.setAtWaterSurface() || surfaceEnd.setAtWaterSurface())
-                        {
-                            tailPath = surfaceNode.getPathTo(surfaceEnd, unit);
-                            hasEndPath = surfaceEnd.isPathTo(tailPath, 1.0f);
-                        }
-                    }
-
-                    if (!hasEndPath)
-                    {
-                        ++tailFails;
-                        tailPath.clear();
-                        break;
-                    }
-                }
-                else
-                {
-                    // Cross-map: the mover's map changes mid-route, so a
-                    // live tail can't be computed from here; the route is
-                    // re-resolved after the transition.
-                    tailPath = {endNodePosition, endPos};
+                    ++tailFails;
+                    break;
                 }
             }
 
@@ -2443,6 +2535,27 @@ TravelNodeRoute TravelNodeMap::getRoute(WorldPosition startPos, WorldPosition en
                 s_lastRouteFailReason = "node-approach (no mmap tail to dest)";
                 return route;
             }
+        }
+    }
+
+    // No node that the bot can walk to. As in cmangos, a teleport spell can still bring it to a place with a
+    // route: the search starts at the bot itself.
+    if (!teleports.empty())
+    {
+        TravelNode botNode(startPos, "Bot Pos", false);
+        for (TravelNode* endNode : endNodes)
+        {
+            TravelNodeRoute route = GetNodeRoute(&botNode, endNode, botPlayer, teleports);
+            if (route.isEmpty())
+                continue;
+
+            std::vector<WorldPosition> const tailPath = findTailPath(endNode);
+            if (tailPath.empty())
+                continue;
+
+            startPath = {startPos};
+            endPath = tailPath;
+            return route;
         }
     }
 
@@ -3083,6 +3196,19 @@ void TravelNodeMap::generateElevatorNodes(uint32 entry, GameObjectTemplate const
                     ppath.push_back(pos);
                     timeStart = frame->TimeSeg;
                 }
+    for (uint32 const spellId : MAGE_TELEPORT_SPELLS)
+    {
+        SpellInfo const* spellInfo = GetTeleportSpell(spellId);
+        SpellTargetPosition const* target = spellInfo ? GetTeleportTarget(spellInfo) : nullptr;
+        if (!target)
+            continue;
+
+        WorldPosition position(target->target_mapId, target->target_X, target->target_Y, target->target_Z,
+                               target->target_Orientation);
+        SnapToGround(position);
+        addNode(position, spellInfo->SpellName[0], true, true);
+    }
+
             }
 
             lastPos = pos;
@@ -3090,8 +3216,8 @@ void TravelNodeMap::generateElevatorNodes(uint32 entry, GameObjectTemplate const
     }
 }
 
-// cmangos generatePortalNodes, static portals only. Teleport spells (hearthstone, mage teleports) are not
-// used for travel, so their destinations get no nodes.
+// cmangos generatePortalNodes. It makes a node at the destination of every teleport spell; here only the
+// spells that a route can use get one.
 void TravelNodeMap::generatePortalNodes()
 {
     // Static portals: a spell caster gameobject with a teleport spell.

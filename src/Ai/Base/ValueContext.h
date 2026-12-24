@@ -108,6 +108,7 @@ public:
     {
         creators["active spell"] = &ValueContext::active_spell;
         creators["craft"] = &ValueContext::craft;
+        creators["has reagents for"] = &ValueContext::has_reagents_for;
         creators["action useful"] = &ValueContext::action_useful;
         creators["time since last change"] = &ValueContext::time_since_last_change;
         creators["distance moved since"] = &ValueContext::distance_moved_since;
@@ -361,6 +362,7 @@ private:
     static UntypedValue* active_spell(PlayerbotAI* botAI) { return new ActiveSpellValue(botAI); }
     static UntypedValue* group(PlayerbotAI* botAI) { return new IsInGroupValue(botAI); }
     static UntypedValue* craft(PlayerbotAI* botAI) { return new CraftValue(botAI); }
+    static UntypedValue* has_reagents_for(PlayerbotAI* botAI) { return new HasReagentsForValue(botAI); }
     static UntypedValue* action_useful(PlayerbotAI* botAI) { return new ActionUsefulValue(botAI); }
     static UntypedValue* time_since_last_change(PlayerbotAI* botAI) { return new TimeSinceLastChangeValue(botAI); }
     static UntypedValue* distance_moved_since(PlayerbotAI* botAI) { return new DistanceMovedSinceValue(botAI); }

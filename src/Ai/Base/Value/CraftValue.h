@@ -7,6 +7,7 @@
 #ifndef PLAYERBOTS_CRAFTVALUE_H
 #define PLAYERBOTS_CRAFTVALUE_H
 
+#include "NamedObjectContext.h"
 #include "Value.h"
 #include <map>
 
@@ -62,6 +63,15 @@ public:
 
 private:
     CraftData data;
+};
+
+// How often the bot can cast the spell in the qualifier with the reagents that it has.
+class HasReagentsForValue : public Uint32CalculatedValue, public Qualified
+{
+public:
+    HasReagentsForValue(PlayerbotAI* botAI) : Uint32CalculatedValue(botAI, "has reagents for") {}
+
+    uint32 Calculate() override;
 };
 
 #endif

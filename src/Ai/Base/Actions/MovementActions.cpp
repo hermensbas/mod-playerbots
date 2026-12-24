@@ -68,6 +68,9 @@ constexpr uint32 DISPATCH_PROBE_ATTEMPTS = 4;
 // A bot that waits at a dock checks again after this time.
 constexpr uint32 TRANSPORT_WAIT_CHECK_MS = 1 * IN_MILLISECONDS;
 
+// The spell of the hearthstone, the entry of a teleport leg (NODE_TELEPORT) of a route.
+constexpr uint32 SPELL_HEARTHSTONE = 8690;
+
 // A creature to click for a flight (UseTaxi) is searched in this range around the bot.
 constexpr float SPELL_CLICK_SEARCH_RANGE = INTERACTION_DISTANCE * 3;
 
@@ -3971,6 +3974,34 @@ bool MovementAction::HandleSpecialMovement(TravelPath& path)
 
     if (nextPoint.type == PathNodeType::NODE_FLIGHTPATH && nextPoint.entry)
         return UseTaxi(botAI, nextPoint.entry, true);
+    if (nextPoint.type == PathNodeType::NODE_TELEPORT && nextPoint.entry)
+    {
+        EmitDebugMove("Special", "teleport-spell", nextPoint.point.GetPositionX(), nextPoint.point.GetPositionY(),
+                      nextPoint.point.GetPositionZ());
+
+        if (nextPoint.entry == SPELL_HEARTHSTONE)
+        {
+            if (botAI->DoSpecificAction("hearthstone", Event("move action"), true))
+                return true;
+        }
+        else if (!bot->IsFlying() && !bot->GetSpellHistory()->HasCooldown(nextPoint.entry) &&
+                 AI_VALUE2(uint32, "has reagents for", std::to_string(nextPoint.entry)))
+        {
+            if (bot->isMoving())
+                bot->StopMoving();
+
+            bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
+            botAI->RemoveShapeshift();
+
+            if (botAI->CastSpell(nextPoint.entry, bot))
+                return true;
+        }
+
+        // The spell did not start. Find a new path on the next call.
+        AI_VALUE(LastMovement&, "last movement").setPath(TravelPath());
+        return false;
+    }
+
 
     return false;
 }
