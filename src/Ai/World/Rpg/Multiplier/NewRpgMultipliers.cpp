@@ -9,21 +9,24 @@
 
 namespace
 {
-// The thresholds are those of the "medium health" and "medium mana" triggers, which start to eat and drink.
-bool NeedsRest(Player* bot)
+// The thresholds are those of the triggers that start to eat and drink (UseFoodStrategy, NewRpgStrategy). With the food
+// cheat a bot can always drink, and it does below HighMana, as in cmangos.
+bool NeedsRest(PlayerbotAI* botAI, Player* bot)
 {
     // In the water the bot cannot eat, and it must be able to come up for air.
     if (bot->IsInCombat() || bot->IsInFlight() || bot->IsInWater())
         return false;
 
+    uint32 const minMana =
+        botAI->HasCheat(BotCheatMask::food) ? sPlayerbotAIConfig.HighMana : sPlayerbotAIConfig.MediumMana;
     return bot->GetHealthPct() < sPlayerbotAIConfig.MediumHealth ||
-           (bot->getPowerType() == POWER_MANA && bot->GetPowerPct(POWER_MANA) < sPlayerbotAIConfig.MediumMana);
+           (bot->getPowerType() == POWER_MANA && bot->GetPowerPct(POWER_MANA) < minMana);
 }
 }  // namespace
 
 float NewRpgRestMultiplier::GetValue(Action* action)
 {
-    if (!action || !NeedsRest(bot))
+    if (!action || !NeedsRest(botAI, bot))
         return 1.0f;
 
     // The status update does not move the bot, and it ends a status that takes too long.
