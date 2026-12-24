@@ -27,6 +27,8 @@ bool CanInteractWithQuestGiver(Player* bot, Object* questGiver);
 bool HasQuestToAcceptOrReward(Player* bot, WorldObject* object);
 bool IsQuestWorthDoing(Player* bot, Quest const* quest);
 bool IsQuestCapableDoing(Player* bot, Quest const* quest);
+// Whether a quest in the log has objectives left that are too hard for the level of the bot, for now.
+bool IsQuestTooHardForNow(Player* bot, uint32 questId);
 
 // Nearest giver in the new RPG target caches with something to accept or reward, skipping givers
 // the bot gave up on. A distanceLimit of 0 searches the whole cache.

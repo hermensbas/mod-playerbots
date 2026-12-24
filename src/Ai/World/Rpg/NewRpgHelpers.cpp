@@ -172,6 +172,13 @@ bool IsQuestCapableDoing(Player* bot, Quest const* quest)
     return true;
 }
 
+bool IsQuestTooHardForNow(Player* bot, uint32 questId)
+{
+    Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+    return quest && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE &&
+           bot->GetQuestLevel(quest) > int32(bot->GetLevel()) + QUEST_MAX_LEVELS_ABOVE_BOT_TO_DO;
+}
+
 ObjectGuid FindQuestGiver(PlayerbotAI* botAI, float distanceLimit)
 {
     Player* bot = botAI->GetBot();
