@@ -16,6 +16,10 @@
 #include "Playerbots.h"
 #include "ServerFacade.h"
 
+static constexpr uint32 ITEM_HEARTHSTONE = 6948;
+static constexpr uint32 ITEM_SCOURGESTONE = 40582;
+static constexpr uint32 SPELL_HEARTHSTONE = 8690;
+static constexpr uint32 SPELL_SCOURGESTONE = 54403;
 static constexpr uint32 SPELL_LEARNING_1 = 483;
 static constexpr uint32 SPELL_LEARNING_2 = 55884;
 
@@ -546,7 +550,12 @@ bool UseHearthStone::Execute(Event event)
         mm.Clear();
     }
 
-    bool used = UseItemAction::Execute(event);
+    bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
+    botAI->RemoveShapeshift();
+
+    // The start quests of a death knight give the Scourgestone.
+    std::string const item = bot->HasItemCount(ITEM_HEARTHSTONE) ? "hearthstone" : "scourgestone";
+    bool used = UseItemAction::Execute(Event(event.GetSource(), item));
     if (used)
     {
         RESET_AI_VALUE(bool, "combat::self target");
@@ -557,7 +566,45 @@ bool UseHearthStone::Execute(Event event)
     return used;
 }
 
-bool UseHearthStone::isUseful() { return !bot->InBattleground(); }
+bool UseHearthStone::isUseful()
+{
+    uint32 itemId = ITEM_HEARTHSTONE;
+    uint32 spellId = SPELL_HEARTHSTONE;
+    if (!bot->HasItemCount(ITEM_HEARTHSTONE))
+    {
+        if (!bot->HasItemCount(ITEM_SCOURGESTONE))
+            return false;
+
+        itemId = ITEM_SCOURGESTONE;
+        spellId = SPELL_SCOURGESTONE;
+    }
+
+    if (bot->InBattleground() || bot->GetSpellHistory()->HasCooldown(spellId, itemId))
+        return false;
+
+    // The leader of a group of bots uses it only when the whole group can.
+    Group* group = bot->GetGroup();
+    if (group && !botAI->HasGameClientMaster() && group->IsLeader(bot->GetGUID()))
+        for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
+            if (Player* member = ref->GetSource(); member && member->GetSpellHistory()->HasCooldown(spellId, itemId))
+                return false;
+
+    // Not out of a dungeon while the master is in it or dead.
+    Player* master = botAI->GetMaster();
+    if (master && master != bot && !WorldPosition(bot).isOverworld() &&
+        (bot->GetMapId() == master->GetMapId() || !master->IsAlive()))
+        return false;
+
+    // Not high in the air: the cast takes the mount away.
+    return !bot->IsFlying() || bot->GetPositionZ() - bot->GetMapWaterOrGroundLevel(bot->GetPositionX(),
+                                                                                  bot->GetPositionY(),
+                                                                                  bot->GetPositionZ()) < 10.0f;
+}
+
+bool UseHearthStone::isPossible()
+{
+    return bot->HasItemCount(ITEM_HEARTHSTONE) || bot->HasItemCount(ITEM_SCOURGESTONE);
+}
 
 bool UseRandomRecipe::Execute(Event /*event*/)
 {

@@ -218,38 +218,30 @@ bool AutoReleaseSpiritAction::ShouldDelayBattlegroundRelease() const
 
 bool RepopAction::Execute(Event /*event*/)
 {
-    GraveyardStruct const* graveyard = GetGrave(
-        AI_VALUE(uint32, "death count") > 10 ||
-        CalculateDeadTime() > 30 * MINUTE
-    );
+    LOG_DEBUG("playerbots", "Bot {} <{}> repops from ({:.0f},{:.0f},{:.0f}) map {}", bot->GetGUID().ToString(),
+              bot->GetName(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), bot->GetMapId());
 
-    if (!graveyard)
-        return false;
+    context->GetValue<uint32>("death count")->Set(0);
 
-    PerformGraveyardTeleport(graveyard);
+    if (bot->isDead())
+    {
+        bot->ResurrectPlayer(1.0f);
+        bot->SpawnCorpseBones();
+    }
+
+    botAI->LeaveOrDisbandGroup();
+
+    WorldLocation destination(bot->m_homebindMapId, bot->m_homebindX, bot->m_homebindY, bot->m_homebindZ, 0.0f);
+    if (PlayerInfo const* info = sObjectMgr->GetPlayerInfo(bot->getRace(), bot->getClass()))
+        destination = WorldLocation(info->mapId, info->positionX, info->positionY, info->positionZ, info->orientation);
+
+    botAI->TeleportTo(destination, true);
+    RESET_AI_VALUE(bool, "combat::self target");
+    RESET_AI_VALUE(WorldPosition, "current position");
     return true;
 }
 
-bool RepopAction::isUseful()
-{
-    return !bot->InBattleground();
-}
-
-int64 RepopAction::CalculateDeadTime() const
-{
-    if (Corpse* corpse = bot->GetCorpse())
-        return time(nullptr) - corpse->GetGhostTime();
-
-    return bot->isDead() ? 0 : 60 * MINUTE;
-}
-
-void RepopAction::PerformGraveyardTeleport(GraveyardStruct const* graveyard) const
-{
-    bot->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_TELEPORTED | AURA_INTERRUPT_FLAG_CHANGE_MAP);
-    bot->TeleportTo(graveyard->Map, graveyard->x, graveyard->y, graveyard->z, 0.f);
-    RESET_AI_VALUE(bool, "combat::self target");
-    RESET_AI_VALUE(WorldPosition, "current position");
-}
+bool RepopAction::isUseful() { return !bot->InBattleground() && !botAI->HasGameClientMaster(); }
 
 // SelfResurrectAction implementation for Warlock's Soulstone Resurrection/Shaman's Reincarnation
 bool SelfResurrectAction::Execute(Event /*event*/)

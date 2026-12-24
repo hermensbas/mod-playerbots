@@ -74,6 +74,7 @@ public:
 
     bool Execute(Event event) override;
     bool isUseful() override;
+    bool isPossible() override;
 };
 
 class UseRandomRecipe : public UseItemAction

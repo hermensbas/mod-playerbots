@@ -61,6 +61,7 @@
 #include "ReachTargetActions.h"
 #include "ReleaseSpiritAction.h"
 #include "RemoveAuraAction.h"
+#include "ResetAiAction.h"
 #include "ResetInstancesAction.h"
 #include "RevealGatheringItemAction.h"
 #include "RpgAction.h"
@@ -72,6 +73,7 @@
 #include "StayActions.h"
 #include "SuggestWhatToDoAction.h"
 #include "TravelAction.h"
+#include "UnstuckAction.h"
 #include "UseItemAction.h"
 #include "VehicleActions.h"
 #include "WaitForAttackAction.h"
@@ -198,6 +200,8 @@ public:
         creators["use dark portal azeroth"] = &ActionContext::use_dark_portal_azeroth;
         creators["world buff"] = &ActionContext::world_buff;
         creators["hearthstone"] = &ActionContext::hearthstone;
+        creators["unstuck"] = &ActionContext::unstuck;
+        creators["reset"] = &ActionContext::reset;
         creators["cast random spell"] = &ActionContext::cast_random_spell;
         creators["free bg join"] = &ActionContext::free_bg_join;
         creators["use random recipe"] = &ActionContext::use_random_recipe;
@@ -411,6 +415,8 @@ private:
     static Action* move_from_dark_portal(PlayerbotAI* botAI) { return new MoveFromDarkPortalAction(botAI); }
     static Action* world_buff(PlayerbotAI* botAI) { return new WorldBuffAction(botAI); }
     static Action* hearthstone(PlayerbotAI* botAI) { return new UseHearthStone(botAI); }
+    static Action* unstuck(PlayerbotAI* botAI) { return new UnstuckAction(botAI); }
+    static Action* reset(PlayerbotAI* botAI) { return new ResetAction(botAI); }
     static Action* cast_random_spell(PlayerbotAI* botAI) { return new CastRandomSpellAction(botAI); }
     static Action* free_bg_join(PlayerbotAI* botAI) { return new FreeBGJoinAction(botAI); }
 

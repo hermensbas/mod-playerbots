@@ -19,4 +19,13 @@ public:
     bool Execute(Event event) override;
 };
 
+// Drops what the bot does now, so it chooses again. Its strategies and settings stay (cmangos ResetAction).
+class ResetAction : public Action
+{
+public:
+    ResetAction(PlayerbotAI* botAI) : Action(botAI, "reset") {}
+
+    bool Execute(Event event) override;
+};
+
 #endif

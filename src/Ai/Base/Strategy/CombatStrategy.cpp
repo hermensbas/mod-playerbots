@@ -38,7 +38,15 @@ void CombatStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "combat stuck",
             {
-                NextAction("reset", 1.0f)
+                NextAction("unstuck", 1.0f)
+            }
+        )
+    );
+    triggers.push_back(
+        new TriggerNode(
+            "combat long stuck",
+            {
+                NextAction("unstuck", 1.1f)
             }
         )
     );

@@ -1689,6 +1689,11 @@ void PlayerbotAI::DoNextAction(bool min)
 
     if (minimal)
     {
+        // The stuck triggers do not run for a paused bot. Without this, the pause counts as stuck when the
+        // bot wakes up.
+        aiObjectContext->GetValue<WorldPosition>("current position")->Reset();
+        aiObjectContext->GetValue<uint32>("experience")->Reset();
+
         if (!bot->isAFK() && !bot->InBattleground() && !HasGameClientMaster())
             bot->ToggleAFK();
 

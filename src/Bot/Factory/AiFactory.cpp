@@ -623,8 +623,8 @@ void AiFactory::AddDefaultNonCombatStrategies(Player* player, PlayerbotAI* const
             if (sPlayerbotAIConfig.RandomBotJoinBG)
                 nonCombatEngine->addStrategy("bg", false);
 
-            // if (!master || GET_PLAYERBOT_AI(master))
-            //     nonCombatEngine->addStrategy("maintenance");
+            if (!master || GET_PLAYERBOT_AI(master))
+                nonCombatEngine->addStrategy("maintenance", false);
 
             nonCombatEngine->ChangeStrategy(sPlayerbotAIConfig.RandomBotNonCombatStrategies);
         }
@@ -652,8 +652,8 @@ void AiFactory::AddDefaultNonCombatStrategies(Player* player, PlayerbotAI* const
                         //     nonCombatEngine->addStrategy("move random");
                         // }
 
-                        // if (masterBotAI)
-                        //     nonCombatEngine->addStrategy("maintenance");
+                        if (masterBotAI)
+                            nonCombatEngine->addStrategy("maintenance", false);
 
                         nonCombatEngine->ChangeStrategy(sPlayerbotAIConfig.RandomBotNonCombatStrategies);
                     }

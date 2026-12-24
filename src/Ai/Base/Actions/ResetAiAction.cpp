@@ -64,3 +64,9 @@ bool ResetAiAction::Execute(Event event)
     botAI->TellMaster("AI was reset to defaults");
     return true;
 }
+
+bool ResetAction::Execute(Event /*event*/)
+{
+    botAI->Reset(true);
+    return true;
+}
