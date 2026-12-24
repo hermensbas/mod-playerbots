@@ -6,11 +6,20 @@
 
 #include "AttackersValue.h"
 #include "CellImpl.h"
+#include "Corpse.h"
 #include "GridNotifiers.h"
 #include "GridNotifiersImpl.h"
 #include "Playerbots.h"
 #include "ReputationMgr.h"
 #include "ServerFacade.h"
+#include "World.h"
+
+namespace
+{
+// cmangos Creature::IsVisibleInGridForPlayer: the aggro range at the same level (20), plus the most that a level
+// difference adds (25).
+constexpr float GHOST_SIGHT_RANGE = 45.0f;
+}  // namespace
 
 GuidVector AttackersValue::Calculate()
 {
@@ -169,8 +178,16 @@ bool AttackersValue::IsPossibleTarget(Unit* attacker, Player* bot, float /*range
     if (attacker->GetCreatureType() == CREATURE_TYPE_CRITTER && !attacker->IsInCombat())
         return false;
 
-    // Visibility check
-    if (!bot->CanSeeOrDetect(attacker))
+    // Visibility check. A ghost sees the living only near its own body. Without that a bot saw no enemies there, and
+    // revived next to them.
+    if (bot->HasPlayerFlag(PLAYER_FLAGS_GHOST))
+    {
+        Corpse const* corpse = bot->GetCorpse();
+        if (!corpse || !corpse->IsWithinDistInMap(attacker, GHOST_SIGHT_RANGE * sWorld->getRate(RATE_CREATURE_AGGRO)) ||
+            !bot->CanSeeOrDetect(attacker, false, true))
+            return false;
+    }
+    else if (!bot->CanSeeOrDetect(attacker))
         return false;
 
     // PvP prohibition checks (skip for duels)
