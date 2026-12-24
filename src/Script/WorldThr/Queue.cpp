@@ -63,9 +63,11 @@ void Queue::RemoveExpired()
 // Private helper methods
 void Queue::updateExistingBasket(ActionBasket* existing, ActionBasket* newBasket)
 {
+    // The event goes with the relevance, as in cmangos: "unstuck" reads from it which trigger is the reason.
     if (existing->getRelevance() < newBasket->getRelevance())
     {
         existing->setRelevance(newBasket->getRelevance());
+        existing->setEvent(newBasket->getEvent());
     }
 
     if (ActionNode* actionNode = newBasket->getAction())
