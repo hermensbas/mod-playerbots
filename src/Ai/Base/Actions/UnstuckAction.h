@@ -22,4 +22,13 @@ public:
     bool Execute(Event event) override;
 };
 
+// Ends a fight in which nobody loses health, so the bot chooses again.
+class DropStandoffAction : public Action
+{
+public:
+    DropStandoffAction(PlayerbotAI* botAI) : Action(botAI, "drop standoff") {}
+
+    bool Execute(Event event) override;
+};
+
 #endif

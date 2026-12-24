@@ -646,6 +646,10 @@ public:
     // A quest that failed is left alone for some time, like a travel target of cmangos in cooldown.
     void BlockQuest(uint32 questId, uint32 seconds);
     bool IsQuestBlocked(uint32 questId) const;
+    // When a stuck trigger freed the bot for the last time, by the name of the trigger.
+    void MarkFreed(std::string const& trigger);
+    bool WasFreedWithin(std::string const& trigger, time_t seconds) const;
+    uint32 progressKills = 0;  // kills with credit, for the "progress" value
     time_t bgReleaseAttemptTime = 0;
     ForceRebuffState forceRebuff;
 
@@ -701,6 +705,7 @@ protected:
 
 private:
     std::unordered_map<uint32, time_t> _blockedQuests;  // quest id and the end time of the block
+    std::unordered_map<std::string, time_t> _freedAt;   // name of the stuck trigger and the last time
 };
 
 #endif

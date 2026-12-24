@@ -74,10 +74,6 @@ constexpr uint32 SPELL_HEARTHSTONE = 8690;
 // A creature to click for a flight (UseTaxi) is searched in this range around the bot.
 constexpr float SPELL_CLICK_SEARCH_RANGE = INTERACTION_DISTANCE * 3;
 
-// A bot waits at the dock for its ship or zeppelin up to this time. A transport that does not come to
-// the stop position stored in the travel nodes must not hold the bot at the dock without end.
-constexpr uint32 TRANSPORT_MAX_WAIT_MS = 10 * MINUTE * IN_MILLISECONDS;
-
 // True when a transport with this entry is at the stop: within interaction distance in 2D, the boarding
 // test of cmangos MovementAction::UseTransport.
 bool IsTransportAtStop(uint32 entry, WorldPosition stop)

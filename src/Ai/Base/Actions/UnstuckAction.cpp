@@ -16,6 +16,7 @@ bool UnstuckAction::Execute(Event event)
 {
     std::string const source = event.GetSource();
     bool const longStuck = source == "move long stuck" || source == "combat long stuck";
+    botAI->MarkFreed(source);
 
     std::string method = "reset";
     if (longStuck)
@@ -25,4 +26,17 @@ bool UnstuckAction::Execute(Event event)
               bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), bot->GetMapId());
 
     return botAI->DoSpecificAction(method, event, true);
+}
+
+bool DropStandoffAction::Execute(Event /*event*/)
+{
+    LOG_DEBUG("playerbots", "[Unstuck] {} (combat standoff): end the fight at ({:.0f},{:.0f},{:.0f}) map {}",
+              bot->GetName(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), bot->GetMapId());
+
+    bot->AttackStop();
+    bot->SetSelection(ObjectGuid::Empty);
+    SET_AI_VALUE(Unit*, "old target", nullptr);
+    SET_AI_VALUE(Unit*, "current target", nullptr);
+    bot->CombatStopWithPets();
+    return true;
 }

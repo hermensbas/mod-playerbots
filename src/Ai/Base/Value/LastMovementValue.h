@@ -24,6 +24,10 @@ enum class MovementPriority
     MOVEMENT_FORCED
 };
 
+// A bot waits at the dock for its ship or zeppelin up to this time. A transport that does not come to
+// the stop position stored in the travel nodes must not hold the bot at the dock without end.
+constexpr uint32 TRANSPORT_MAX_WAIT_MS = 10 * MINUTE * IN_MILLISECONDS;
+
 class LastMovement
 {
 public:
@@ -52,6 +56,9 @@ public:
 
     void setShort(WorldPosition point);
     void setPath(TravelPath path);
+
+    // Whether the bot waits at a dock for its transport. After the time limit it goes across without it.
+    bool IsWaitingForTransport() const;
 
     std::vector<uint32> taxiNodes;
     ObjectGuid taxiMaster;

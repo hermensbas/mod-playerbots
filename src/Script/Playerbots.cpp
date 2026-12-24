@@ -192,6 +192,9 @@ public:
     {
         GuildTaskMgr::instance().CheckKillTask(player, killed);
         StoreLootAction::HandOffKeyClaim(killed);
+
+        if (PlayerbotAI* botAI = GET_PLAYERBOT_AI(player))
+            ++botAI->progressKills;
     }
 
     void OnPlayerBeforePetitionSign(Player* player, ObjectGuid /*petitionGuid*/, bool& alreadySignedByAccount) override

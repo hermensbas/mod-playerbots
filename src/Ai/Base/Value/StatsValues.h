@@ -165,4 +165,32 @@ public:
     uint32 Calculate() override;
 };
 
+// Changes when the bot gets anywhere: experience, money, quest objectives, kills or items. A bot that stands on one
+// spot and makes progress is not stuck.
+class ProgressValue : public MemoryCalculatedValue<uint32>
+{
+public:
+    ProgressValue(PlayerbotAI* botAI) : MemoryCalculatedValue<uint32>(botAI, "progress", 20) {}
+
+    bool EqualToLast(uint32 value) override { return value == lastValue; }
+    uint32 Calculate() override;
+
+private:
+    struct Snapshot
+    {
+        uint32 xp = 0;
+        uint32 money = 0;
+        uint32 questObjectives = 0;
+        uint32 kills = 0;
+        uint32 items = 0;
+
+        bool operator==(Snapshot const& other) const = default;
+    };
+
+    Snapshot TakeSnapshot() const;
+
+    Snapshot _last;
+    uint32 _changes = 0;
+};
+
 #endif

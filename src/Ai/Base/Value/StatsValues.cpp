@@ -11,6 +11,7 @@
 #include "ObjectAccessor.h"
 #include "Pet.h"
 #include "Player.h"
+#include "PlayerbotAI.h"
 #include "PlayerbotAIConfig.h"
 #include "ServerFacade.h"
 
@@ -277,3 +278,44 @@ bool IsInGroupValue::Calculate() { return bot->GetGroup(); }
 bool ExperienceValue::EqualToLast(uint32 value) { return value != lastValue; }
 
 uint32 ExperienceValue::Calculate() { return bot->GetUInt32Value(PLAYER_XP); }
+
+ProgressValue::Snapshot ProgressValue::TakeSnapshot() const
+{
+    Snapshot snapshot;
+    snapshot.xp = bot->GetUInt32Value(PLAYER_XP);
+    snapshot.money = bot->GetMoney();
+    snapshot.kills = botAI->progressKills;
+
+    for (auto const& [questId, status] : bot->getQuestStatusMap())
+    {
+        for (uint16 const count : status.CreatureOrGOCount)
+            snapshot.questObjectives += count;
+
+        for (uint16 const count : status.ItemCount)
+            snapshot.questObjectives += count;
+    }
+
+    for (uint8 slot = INVENTORY_SLOT_ITEM_START; slot < INVENTORY_SLOT_ITEM_END; ++slot)
+        if (Item const* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+            snapshot.items += item->GetCount();
+
+    for (uint8 bagSlot = INVENTORY_SLOT_BAG_START; bagSlot < INVENTORY_SLOT_BAG_END; ++bagSlot)
+        if (Bag const* bag = bot->GetBagByPos(bagSlot))
+            for (uint8 slot = 0; slot < bag->GetBagSize(); ++slot)
+                if (Item const* item = bag->GetItemByPos(slot))
+                    snapshot.items += item->GetCount();
+
+    return snapshot;
+}
+
+uint32 ProgressValue::Calculate()
+{
+    Snapshot const now = TakeSnapshot();
+    if (now != _last)
+    {
+        _last = now;
+        ++_changes;
+    }
+
+    return _changes;
+}

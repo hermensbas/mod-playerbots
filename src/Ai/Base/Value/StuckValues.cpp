@@ -10,9 +10,15 @@
 #include "AiObjectContext.h"
 #include "PositionValue.h"
 #include "Player.h"
+#include "Playerbots.h"
 #include <algorithm>
 #include <cmath>
 #include <ctime>
+
+namespace
+{
+constexpr size_t MAX_COUNTED_ATTACKERS = 10;
+}  // namespace
 
 uint32 TimeSinceLastChangeValue::Calculate()
 {
@@ -39,4 +45,32 @@ uint32 DistanceMovedSinceValue::Calculate()
     }
 
     return hasEnoughData ? uint32(std::sqrt(maxSqDistance)) : 0;
+}
+
+uint32 CombatHealthAgeValue::Calculate()
+{
+    std::vector<uint32> health{bot->GetHealth()};
+    for (ObjectGuid const& guid : AI_VALUE(GuidVector, "attackers"))
+    {
+        if (health.size() > MAX_COUNTED_ATTACKERS)
+            break;
+
+        if (Unit const* attacker = botAI->GetUnit(guid); attacker && attacker->IsAlive())
+            health.push_back(attacker->GetHealth());
+    }
+
+    if (health.size() == 1)
+    {
+        _lastHealth.clear();
+        return HOUR;
+    }
+
+    time_t const now = std::time(nullptr);
+    if (health != _lastHealth)
+    {
+        _lastHealth = std::move(health);
+        _lastChange = now;
+    }
+
+    return now - _lastChange;
 }

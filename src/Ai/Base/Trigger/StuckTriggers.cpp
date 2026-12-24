@@ -10,10 +10,12 @@
 #include "CellImpl.h"
 #include "DetourNavMesh.h"
 #include "GridDefines.h"
+#include "LastMovementValue.h"
 #include "Map.h"
 #include "MapCollisionData.h"
 #include "PathGenerator.h"
 #include "Playerbots.h"
+#include <ctime>
 
 namespace
 {
@@ -25,17 +27,38 @@ constexpr uint32 COMBAT_STUCK_TIME = 5 * MINUTE;
 constexpr uint32 COMBAT_LONG_STUCK_TIME = 15 * MINUTE;
 constexpr uint32 STUCK_DISTANCE = 50;
 
+// The bot must also be without progress for this long.
+constexpr uint32 MOVE_STUCK_PROGRESS_TIME = 10 * MINUTE;
+constexpr uint32 MOVE_LONG_STUCK_PROGRESS_TIME = 15 * MINUTE;
+
+// A fight in which somebody loses health is not stuck.
+constexpr uint32 COMBAT_STUCK_HEALTH_AGE = MINUTE;
+
+// Nobody loses health and the bot does not move for this long: a standoff.
+constexpr uint32 STANDOFF_TIME = 30;
+
+// The same trigger frees a bot only once in this time.
+constexpr time_t STUCK_REARM_TIME = 5 * MINUTE;
+
 // A player decides where the bot goes, so the bot does not free itself.
 bool HasPlayerLeader(PlayerbotAI* botAI)
 {
     return botAI->HasGameClientMaster() || IsRealPlayer(botAI->GetGroupLeader());
 }
 
-// In a battleground a long fight is normal, and a player in a vehicle there stays in combat.
+// In a battleground a long fight is normal, and a player in a vehicle there stays in combat. A bot that has just
+// chosen a target has the combat state already, but is not in combat yet.
 bool CanBeCombatStuck(PlayerbotAI* botAI)
 {
-    return botAI->GetState() == BOT_STATE_COMBAT && !botAI->GetBot()->InBattleground() && !HasPlayerLeader(botAI) &&
-           botAI->AllowActivity(ALL_ACTIVITY);
+    Player* bot = botAI->GetBot();
+    return botAI->GetState() == BOT_STATE_COMBAT && bot->IsInCombat() && !bot->InBattleground() &&
+           !HasPlayerLeader(botAI) && botAI->AllowActivity(ALL_ACTIVITY);
+}
+
+bool IsCombatStuckFor(AiObjectContext* context, uint32 seconds)
+{
+    return AI_VALUE(uint32, "combat health age") >= COMBAT_STUCK_HEALTH_AGE &&
+           AI_VALUE2(uint32, "time since last change", "combat::self target") > seconds;
 }
 
 // Whether the bot is outside of the world, or at a place without a navmesh tile.
@@ -65,16 +88,25 @@ bool MovedLessThanStuckDistance(AiObjectContext* context, uint32 seconds)
 }
 }  // namespace
 
-bool MoveStuckTrigger::IsActive()
+bool StuckRearmTrigger::IsActive() { return !botAI->WasFreedWithin(getName(), STUCK_REARM_TIME) && IsStuck(); }
+
+bool MoveStuckTrigger::IsStuck()
 {
     if (HasPlayerLeader(botAI) || !botAI->AllowActivity(ALL_ACTIVITY))
+        return false;
+
+    if (AI_VALUE2(uint32, "time since last change", "progress") < MOVE_STUCK_PROGRESS_TIME)
+        return false;
+
+    // The wait at a dock has its own time limit.
+    if (AI_VALUE(LastMovement&, "last movement").IsWaitingForTransport())
         return false;
 
     return AI_VALUE2(uint32, "time since last change", "current position") > MOVE_STUCK_TIME ||
            MovedLessThanStuckDistance(context, MOVE_STUCK_DISTANCE_TIME);
 }
 
-bool MoveLongStuckTrigger::IsActive()
+bool MoveLongStuckTrigger::IsStuck()
 {
     if (HasPlayerLeader(botAI) || !botAI->AllowActivity(ALL_ACTIVITY))
         return false;
@@ -86,25 +118,32 @@ bool MoveLongStuckTrigger::IsActive()
     if (IsOutsideNavMesh(bot))
         return true;
 
-    if (AI_VALUE2(uint32, "time since last change", "current position") > MOVE_LONG_STUCK_TIME)
-        return true;
+    if (AI_VALUE2(uint32, "time since last change", "progress") < MOVE_LONG_STUCK_PROGRESS_TIME)
+        return false;
 
-    return AI_VALUE2(uint32, "time since last change", "experience") >= MOVE_LONG_STUCK_DISTANCE_TIME &&
+    return AI_VALUE2(uint32, "time since last change", "current position") > MOVE_LONG_STUCK_TIME ||
            MovedLessThanStuckDistance(context, MOVE_LONG_STUCK_DISTANCE_TIME);
 }
 
-bool CombatStuckTrigger::IsActive()
-{
-    if (!CanBeCombatStuck(botAI))
-        return false;
+bool CombatStuckTrigger::IsStuck() { return CanBeCombatStuck(botAI) && IsCombatStuckFor(context, COMBAT_STUCK_TIME); }
 
-    return AI_VALUE2(uint32, "time since last change", "combat::self target") > COMBAT_STUCK_TIME;
+bool CombatLongStuckTrigger::IsStuck()
+{
+    return CanBeCombatStuck(botAI) && IsCombatStuckFor(context, COMBAT_LONG_STUCK_TIME);
 }
 
-bool CombatLongStuckTrigger::IsActive()
+bool CombatStandoffTrigger::IsActive()
 {
-    if (!CanBeCombatStuck(botAI))
+    // Without attackers the health age is one hour: the bot is still on its way to its target.
+    if (!CanBeCombatStuck(botAI) || bot->isMoving() || AI_VALUE(GuidVector, "attackers").empty())
+    {
+        _standsSince = 0;
         return false;
+    }
 
-    return AI_VALUE2(uint32, "time since last change", "combat::self target") > COMBAT_LONG_STUCK_TIME;
+    time_t const now = std::time(nullptr);
+    if (!_standsSince)
+        _standsSince = now;
+
+    return now - _standsSince >= STANDOFF_TIME && AI_VALUE(uint32, "combat health age") >= STANDOFF_TIME;
 }

@@ -80,3 +80,8 @@ void LastMovement::setShort(WorldPosition point)
 }
 
 void LastMovement::setPath(TravelPath path) { lastPath = path; }
+
+bool LastMovement::IsWaitingForTransport() const
+{
+    return transportWaitEntry && GetMSTimeDiffToNow(transportWaitSince) <= TRANSPORT_MAX_WAIT_MS;
+}

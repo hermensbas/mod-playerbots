@@ -11,6 +11,8 @@
 
 #include "NamedObjectContext.h"
 #include "Value.h"
+#include <ctime>
+#include <vector>
 
 class PlayerbotAI;
 
@@ -31,6 +33,19 @@ public:
     DistanceMovedSinceValue(PlayerbotAI* botAI) : Uint32CalculatedValue(botAI, "distance moved since") {}
 
     uint32 Calculate() override;
+};
+
+// Seconds since the health of the bot or of one of its attackers changed. One hour when nobody attacks.
+class CombatHealthAgeValue : public Uint32CalculatedValue
+{
+public:
+    CombatHealthAgeValue(PlayerbotAI* botAI) : Uint32CalculatedValue(botAI, "combat health age", 2) {}
+
+    uint32 Calculate() override;
+
+private:
+    std::vector<uint32> _lastHealth;
+    time_t _lastChange = 0;
 };
 
 #endif

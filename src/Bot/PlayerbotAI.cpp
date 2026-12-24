@@ -301,6 +301,10 @@ void PlayerbotAI::UpdateAI(uint32 elapsed, bool minimal)
             // "attackers" is cached for 1 s; refresh it so the assist actions see the new attacker
             // this tick.
             aiObjectContext->GetValue<GuidVector>("attackers")->Reset();
+
+            // Nothing reads this value during the peace before the fight. Without the reset the stuck triggers
+            // count that time as fight.
+            aiObjectContext->GetValue<bool>("combat::self target")->Reset();
             if (!isCasting)
                 ResetActionDuration();
         }
@@ -996,7 +1000,9 @@ void PlayerbotAI::Reset(bool full)
         aiObjectContext->GetValue<bool>("combat::self target")->Reset();
     }
 
-    aiObjectContext->GetValue<time_t>("combat start time")->Set(0);
+    // As in cmangos: the clock runs on while the bot is in combat, or a reset every 5 seconds starts it again.
+    if (!bot->IsInCombat())
+        aiObjectContext->GetValue<time_t>("combat start time")->Set(0);
 
     currentEngine = engines[BOT_STATE_NON_COMBAT];
     currentState = BOT_STATE_NON_COMBAT;
@@ -1625,7 +1631,11 @@ void PlayerbotAI::ChangeEngine(BotState type)
 
 void PlayerbotAI::ChangeEngineOnCombat()
 {
-    aiObjectContext->GetValue<time_t>("combat start time")->Set(time(nullptr));
+    // A bot changes the engine for each new target. The fight is as old as the combat, except for the strategy
+    // that waits at each target.
+    Value<time_t>* combatStart = aiObjectContext->GetValue<time_t>("combat start time");
+    if (!combatStart->Get() || HasStrategy("wait for attack", BOT_STATE_COMBAT))
+        combatStart->Set(time(nullptr));
 
     if (HasStrategy("stay", BOT_STATE_COMBAT))
     {
@@ -1636,7 +1646,8 @@ void PlayerbotAI::ChangeEngineOnCombat()
 
 void PlayerbotAI::ChangeEngineOnNonCombat()
 {
-    aiObjectContext->GetValue<time_t>("combat start time")->Set(0);
+    if (!bot->IsInCombat())
+        aiObjectContext->GetValue<time_t>("combat start time")->Set(0);
 
     if (HasStrategy("stay", BOT_STATE_NON_COMBAT))
     {
@@ -1709,7 +1720,7 @@ void PlayerbotAI::DoNextAction(bool min)
         // The stuck triggers do not run for a paused bot. Without this, the pause counts as stuck when the
         // bot wakes up.
         aiObjectContext->GetValue<WorldPosition>("current position")->Reset();
-        aiObjectContext->GetValue<uint32>("experience")->Reset();
+        aiObjectContext->GetValue<uint32>("progress")->Reset();
 
         if (!bot->isAFK() && !bot->InBattleground() && !HasGameClientMaster())
             bot->ToggleAFK();
@@ -7053,6 +7064,14 @@ bool PlayerbotAI::IsQuestBlocked(uint32 questId) const
 {
     auto const itr = _blockedQuests.find(questId);
     return itr != _blockedQuests.end() && itr->second > time(nullptr);
+}
+
+void PlayerbotAI::MarkFreed(std::string const& trigger) { _freedAt[trigger] = time(nullptr); }
+
+bool PlayerbotAI::WasFreedWithin(std::string const& trigger, time_t seconds) const
+{
+    auto const itr = _freedAt.find(trigger);
+    return itr != _freedAt.end() && time(nullptr) - itr->second < seconds;
 }
 
 uint32 PlayerbotAI::GetReactDelay()

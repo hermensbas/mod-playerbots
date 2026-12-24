@@ -113,6 +113,7 @@ public:
         creators["action useful"] = &ValueContext::action_useful;
         creators["time since last change"] = &ValueContext::time_since_last_change;
         creators["distance moved since"] = &ValueContext::distance_moved_since;
+        creators["combat health age"] = &ValueContext::combat_health_age;
         creators["collision"] = &ValueContext::collision;
         creators["skip spells list"] = &ValueContext::skip_spells_list_value;
         creators["nearest game objects"] = &ValueContext::nearest_game_objects;
@@ -316,6 +317,7 @@ public:
         creators["petition signs"] = &ValueContext::petition_signs;
 
         creators["experience"] = &ValueContext::experience;
+        creators["progress"] = &ValueContext::progress;
 
         creators["entry loot usage"] = &ValueContext::entry_loot_usage;
         creators["has upgrade"] = &ValueContext::has_upgrade;
@@ -369,6 +371,7 @@ private:
     static UntypedValue* action_useful(PlayerbotAI* botAI) { return new ActionUsefulValue(botAI); }
     static UntypedValue* time_since_last_change(PlayerbotAI* botAI) { return new TimeSinceLastChangeValue(botAI); }
     static UntypedValue* distance_moved_since(PlayerbotAI* botAI) { return new DistanceMovedSinceValue(botAI); }
+    static UntypedValue* combat_health_age(PlayerbotAI* botAI) { return new CombatHealthAgeValue(botAI); }
     static UntypedValue* collision(PlayerbotAI* botAI) { return new CollisionValue(botAI); }
     static UntypedValue* already_seen_players(PlayerbotAI* botAI) { return new AlreadySeenPlayersValue(botAI); }
     static UntypedValue* new_player_nearby(PlayerbotAI* botAI) { return new NewPlayerNearbyValue(botAI); }
@@ -587,6 +590,7 @@ private:
     static UntypedValue* petition_signs(PlayerbotAI* botAI) { return new PetitionSignsValue(botAI); }
 
     static UntypedValue* experience(PlayerbotAI* botAI) { return new ExperienceValue(botAI); }
+    static UntypedValue* progress(PlayerbotAI* botAI) { return new ProgressValue(botAI); }
 
     static UntypedValue* entry_loot_usage(PlayerbotAI* botAI) { return new EntryLootUsageValue(botAI); }
     static UntypedValue* has_upgrade(PlayerbotAI* botAI) { return new HasUpgradeValue(botAI); }
