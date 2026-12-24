@@ -231,6 +231,34 @@ bool StartRpgDoQuestAction::Execute(Event event)
     return false;
 }
 
+// cmangos drops the travel target when an NPC in sight takes a finished quest. The search for quest givers
+// does that already for the NPCs near the bot; this is for a quest taker elsewhere on the map.
+bool NewRpgStatusUpdateAction::CanHandInQuest()
+{
+    if (!sPlayerbotAIConfig.RpgStatusProbWeight[RPG_DO_QUEST])
+        return false;
+
+    // Not at the start of the status: the lottery has just chosen it.
+    if (!botAI->rpgInfo.HasStatusPersisted(handInCheckInterval) ||
+        GetMSTimeDiffToNow(_lastHandInCheck) < handInCheckInterval)
+        return false;
+
+    _lastHandInCheck = getMSTime();
+
+    for (uint8 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
+    {
+        uint32 const questId = bot->GetQuestSlotQuestId(slot);
+        if (!questId || bot->GetQuestStatus(questId) != QUEST_STATUS_COMPLETE || botAI->IsQuestBlocked(questId))
+            continue;
+
+        std::vector<POIInfo> poiInfo;
+        if (GetQuestPOIPosAndObjectiveIdx(questId, poiInfo, true))
+            return true;
+    }
+
+    return false;
+}
+
 bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
 {
     NewRpgInfo& info = botAI->rpgInfo;
@@ -318,7 +346,7 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
         case RPG_WANDER_RANDOM:
         {
             // WANDER_RANDOM -> IDLE
-            if (info.HasStatusPersisted(statusWanderRandomDuration))
+            if (info.HasStatusPersisted(statusWanderRandomDuration) || CanHandInQuest())
             {
                 info.ChangeToIdle();
                 return true;
@@ -327,7 +355,7 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
         }
         case RPG_WANDER_NPC:
         {
-            if (info.HasStatusPersisted(statusWanderNpcDuration))
+            if (info.HasStatusPersisted(statusWanderNpcDuration) || CanHandInQuest())
             {
                 info.ChangeToIdle();
                 return true;

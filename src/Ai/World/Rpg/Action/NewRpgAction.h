@@ -61,6 +61,9 @@ public:
     bool Execute(Event event) override;
 
 protected:
+    // Whether a wandering bot can hand in a finished quest. Looks at the quest log every handInCheckInterval.
+    bool CanHandInQuest();
+
     // static NewRpgStatusTransitionProb transitionMat;
     const int32 statusWanderNpcDuration = 5 * MINUTE  * IN_MILLISECONDS;
     const int32 statusWanderRandomDuration = 5 * MINUTE  * IN_MILLISECONDS;
@@ -73,6 +76,11 @@ protected:
     // GO_GRIND and GO_CAMP end on arrival. This is only the backstop, like the expiry of a cmangos
     // travel target.
     const int32 statusGoTravelDuration = 30 * MINUTE * IN_MILLISECONDS;
+    // The interval of the "has nearby quest taker" trigger of cmangos.
+    const uint32 handInCheckInterval = 30 * IN_MILLISECONDS;
+
+private:
+    uint32 _lastHandInCheck{0};
 };
 
 #endif
