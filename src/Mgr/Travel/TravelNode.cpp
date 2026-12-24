@@ -82,6 +82,9 @@ namespace
     constexpr std::array<uint32, 7> MAGE_TELEPORT_SPELLS = {3561, 3562, 3563, 3565, 3566, 3567, 18960};
     constexpr float TELEPORT_NODE_RANGE = 10.0f;
 
+    // The node of a flight master is within this distance of its taxi node.
+    constexpr float TAXI_NODE_RANGE = 15.0f;
+
     // A taxi path end nearer than this to its travel node is on the node.
     constexpr float TAXI_PATH_NODE_TOLERANCE = 0.1f;
 
@@ -2676,10 +2679,10 @@ TravelPath TravelNodeMap::getFullPath(WorldPosition startPos, WorldPosition endP
 
         graphLock.unlock();
 
-        // cmangos has no path then. Our node graph has gaps, so a bot would often stand still where it can walk.
-        // Walk the part of the way that the navmesh found, but only while that brings the bot nearer. Without
-        // that condition a bot walks up and down in a dead end or on an island. It moves then, so the stuck
-        // triggers do not see it.
+        // cmangos has no path then. The goal can be away from the nodes or at another height, and the bot would
+        // stand still where it can walk. Walk the part of the way that the navmesh found, but only while that
+        // brings the bot nearer. Without that condition a bot walks up and down in a dead end or on an island. It
+        // moves then, so the stuck triggers do not see it.
         float const gain = beginPath.empty() ? 0.0f : startPos.distance(endPos) - rawProbeGap;
         bool const walkPart = gain >= PARTIAL_PATH_MIN_GAIN;
         LOG_DEBUG("playerbots", "[Travel] no node route ({:.0f},{:.0f}) -> ({:.0f},{:.0f}) map {} ({} probe points, {})",
@@ -3545,8 +3548,8 @@ void TravelNodeMap::generateTaxiPaths()
         WorldPosition startPos(startTaxiNode->map_id, startTaxiNode->x, startTaxiNode->y, startTaxiNode->z);
         WorldPosition endPos(endTaxiNode->map_id, endTaxiNode->x, endTaxiNode->y, endTaxiNode->z);
 
-        TravelNode* startNode = TravelNodeMap::instance().getNode(startPos, nullptr, 15.0f);
-        TravelNode* endNode = TravelNodeMap::instance().getNode(endPos, nullptr, 15.0f);
+        TravelNode* startNode = TravelNodeMap::instance().getNode(startPos, nullptr, TAXI_NODE_RANGE);
+        TravelNode* endNode = TravelNodeMap::instance().getNode(endPos, nullptr, TAXI_NODE_RANGE);
 
         if (!startNode || !endNode)
             continue;
@@ -3587,6 +3590,24 @@ void TravelNodeMap::generateTaxiPaths()
 
 void TravelNodeMap::removeLowNodes()
 {
+    // The flights get their links after this (generateTaxiPaths). In a village on a plateau a flight can be the only
+    // way out, so a group with a flight master stays. cmangos removes these.
+    std::unordered_set<TravelNode*> flightNodes;
+    for (uint32 i = 0; i < sTaxiPathStore.GetNumRows(); ++i)
+    {
+        TaxiPathEntry const* taxiPath = sTaxiPathStore.LookupEntry(i);
+        TaxiNodesEntry const* from = taxiPath ? sTaxiNodesStore.LookupEntry(taxiPath->from) : nullptr;
+        TaxiNodesEntry const* to = taxiPath ? sTaxiNodesStore.LookupEntry(taxiPath->to) : nullptr;
+        if (!from || !to)
+            continue;
+
+        TravelNode* fromNode = getNode(WorldPosition(from->map_id, from->x, from->y, from->z), nullptr,
+                                       TAXI_NODE_RANGE);
+        TravelNode* toNode = getNode(WorldPosition(to->map_id, to->x, to->y, to->z), nullptr, TAXI_NODE_RANGE);
+        if (fromNode && toNode)
+            flightNodes.insert({fromNode, toNode});
+    }
+
     std::vector<TravelNode*> goodNodes;
     std::vector<TravelNode*> remNodes;
     for (auto& node : TravelNodeMap::instance().getNodes())
@@ -3602,7 +3623,9 @@ void TravelNodeMap::removeLowNodes()
 
         std::vector<TravelNode*> nodes = node->getNodeMap(true);
 
-        if (nodes.size() < 5)
+        bool const hasFlight = std::any_of(nodes.begin(), nodes.end(),
+                                           [&](TravelNode* other) { return flightNodes.contains(other); });
+        if (nodes.size() < 5 && !hasFlight)
             remNodes.insert(remNodes.end(), nodes.begin(), nodes.end());
         else
             goodNodes.insert(goodNodes.end(), nodes.begin(), nodes.end());
