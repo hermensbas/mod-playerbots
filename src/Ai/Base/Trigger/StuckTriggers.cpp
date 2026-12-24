@@ -79,8 +79,7 @@ bool IsOutsideNavMesh(Player* bot)
     return tileX < 0 || tileY < 0 || !navMesh->getTileAt(tileX, tileY, 0);
 }
 
-// As in cmangos this has almost no effect: the position log holds the last 30 looks at the position, and
-// that is not enough to go back this long.
+// A bot on a small island takes small steps, so its position changes. This finds it.
 bool MovedLessThanStuckDistance(AiObjectContext* context, uint32 seconds)
 {
     uint32 const distance = AI_VALUE2(uint32, "distance moved since", std::to_string(seconds));

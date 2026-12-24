@@ -237,7 +237,9 @@ public:
 
     bool UpdateChange() override
     {
-        if (MemoryCalculatedValue<T>::UpdateChange())
+        // cmangos has the opposite condition: it logs each look at a value that did not change, so its log holds
+        // the last seconds and not the last changes.
+        if (!MemoryCalculatedValue<T>::UpdateChange())
             return false;
 
         valueLog.push_back(std::make_pair(this->value, time(0)));

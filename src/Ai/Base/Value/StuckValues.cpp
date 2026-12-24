@@ -18,6 +18,7 @@
 namespace
 {
 constexpr size_t MAX_COUNTED_ATTACKERS = 10;
+constexpr uint32 MAX_MOVED_DISTANCE = 100000;  // the bot was on another map
 }  // namespace
 
 uint32 TimeSinceLastChangeValue::Calculate()
@@ -32,19 +33,23 @@ uint32 DistanceMovedSinceValue::Calculate()
     if (!positions)
         return 0;
 
-    time_t const minTimePassed = std::stoi(getQualifier());
-    bool hasEnoughData = false;
-    float maxSqDistance = 0.0f;
-
-    for (auto& [position, time] : positions->ValueLog())
+    // From the newest entry back to the place where the bot was at the start of the time. What was before that
+    // does not count: a bot that teleported to an island an hour ago is still on it.
+    time_t const start = std::time(nullptr) - std::stoi(getQualifier());
+    std::list<std::pair<WorldPosition, time_t>> const log = positions->ValueLog();
+    float maxDistance = 0.0f;
+    for (auto itr = log.rbegin(); itr != log.rend(); ++itr)
     {
-        if (std::time(nullptr) - time > minTimePassed)
-            hasEnoughData = true;
+        auto const& [position, time] = *itr;
+        if (position.GetMapId() != bot->GetMapId())
+            return MAX_MOVED_DISTANCE;
 
-        maxSqDistance = std::max(maxSqDistance, position.sqDistance(WorldPosition(bot)));
+        maxDistance = std::max(maxDistance, bot->GetExactDist(position));
+        if (time <= start)
+            return std::max<uint32>(1, maxDistance);
     }
 
-    return hasEnoughData ? uint32(std::sqrt(maxSqDistance)) : 0;
+    return 0;
 }
 
 uint32 CombatHealthAgeValue::Calculate()
