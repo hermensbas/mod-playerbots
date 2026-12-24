@@ -515,6 +515,24 @@ public:
     std::string const getName() override { return spell + " on snare target"; }
 };
 
+// Almost dead, without mana for a way out, and the enemies have more health left than the bot.
+class PanicTrigger : public Trigger
+{
+public:
+    PanicTrigger(PlayerbotAI* botAI) : Trigger(botAI, "panic") {}
+
+    bool IsActive() override;
+};
+
+// The enemies that attack the bot are more than two times as strong as the bot and the players next to it.
+class OutnumberedTrigger : public Trigger
+{
+public:
+    OutnumberedTrigger(PlayerbotAI* botAI) : Trigger(botAI, "outnumbered") {}
+
+    bool IsActive() override;
+};
+
 class LowManaTrigger : public Trigger
 {
 public:

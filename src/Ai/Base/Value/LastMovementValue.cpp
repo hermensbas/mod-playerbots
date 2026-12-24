@@ -15,6 +15,7 @@ LastMovement::LastMovement(LastMovement& other)
       lastFollow(other.lastFollow),
       lastAreaTrigger(other.lastAreaTrigger),
       lastFlee(other.lastFlee),
+      lastFleeTo(other.lastFleeTo),
       lastMoveToX(other.lastMoveToX),
       lastMoveToY(other.lastMoveToY),
       lastMoveToZ(other.lastMoveToZ),
@@ -40,6 +41,7 @@ void LastMovement::clear()
     lastFollow = nullptr;
     lastAreaTrigger = 0;
     lastFlee = 0;
+    lastFleeTo = WorldPosition();
     nextTeleport = 0;
     msTime = 0;
     lastdelayTime = 0;

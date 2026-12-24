@@ -65,6 +65,7 @@ public:
     Unit* lastFollow;
     uint32 lastAreaTrigger;
     time_t lastFlee;
+    WorldPosition lastFleeTo;
     uint32 lastMoveToMapId;
     float lastMoveToX;
     float lastMoveToY;

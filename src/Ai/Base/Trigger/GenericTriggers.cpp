@@ -7,6 +7,7 @@
 #include "GenericTriggers.h"
 #include "Corpse.h"
 #include "CreatureAI.h"
+#include "Formulas.h"
 #include "GenericBuffUtils.h"
 #include "ItemVisitors.h"
 #include "LastSpellCastValue.h"
@@ -22,6 +23,91 @@
 #include "ThreatManager.h"
 #include "Timer.h"
 #include <string>
+
+namespace
+{
+// The strength of an enemy against a bot of botLevel, from cmangos OutNumberedTrigger: 100 for an enemy at full
+// health that is at most 3 levels higher, and 100 more for each level above that.
+uint32 GetFoePower(Creature* creature, int32 botLevel)
+{
+    int32 const levelDiff = int32(creature->GetLevel()) - botLevel;
+    uint32 const weight = levelDiff > 3 ? 100 + (levelDiff - 3) * 100 : 100;
+    return uint32(weight * creature->GetHealthPct() / 100.0f);
+}
+}  // namespace
+
+// cmangos PanicTrigger::IsActive.
+bool PanicTrigger::IsActive()
+{
+    if (AI_VALUE2(uint8, "health", "self target") >= sPlayerbotAIConfig.CriticalHealth)
+        return false;
+
+    if (AI_VALUE2(bool, "has mana", "self target") &&
+        AI_VALUE2(uint8, "mana", "self target") >= sPlayerbotAIConfig.LowMana)
+        return false;
+
+    // Not against players, as in cmangos.
+    if (bot->InBattleground() || bot->duel || AI_VALUE(Unit*, "enemy player target"))
+        return false;
+
+    // Unlike cmangos, the bot finishes a fight that is almost won: against enemies that have less health left together
+    // than the bot has.
+    uint32 foePower = 0;
+    for (ObjectGuid const guid : AI_VALUE(GuidVector, "attackers"))
+        if (Creature* creature = botAI->GetCreature(guid))
+            foePower += GetFoePower(creature, bot->GetLevel());
+
+    return foePower > uint32(bot->GetHealthPct());
+}
+
+// cmangos OutNumberedTrigger::IsActive.
+bool OutnumberedTrigger::IsActive()
+{
+    if (!bot->IsInWorld() || bot->IsBeingTeleported() || bot->GetMap()->IsDungeon())
+        return false;
+
+    if (Group* group = bot->GetGroup(); group && (group->isRaidGroup() || botAI->HasGameClientMaster()))
+        return false;
+
+    int32 const botLevel = bot->GetLevel();
+    uint32 friendPower = 100 + uint32(bot->GetHealthPct());
+    uint32 foePower = 0;
+    uint32 grayCount = 0;
+    for (ObjectGuid const guid : AI_VALUE(GuidVector, "attackers"))
+    {
+        Creature* creature = botAI->GetCreature(guid);
+        if (!creature || !creature->IsHostileTo(bot))
+            continue;
+
+        if (creature->GetLevel() <= Acore::XP::GetGrayLevel(botLevel))
+        {
+            ++grayCount;
+            continue;
+        }
+
+        foePower += GetFoePower(creature, botLevel);
+    }
+
+    if (grayCount > 10)
+        foePower += 50 * grayCount;
+
+    // More players only add to friendPower, so the search for them can wait until it matters.
+    if (foePower <= 2 * friendPower)
+        return false;
+
+    for (ObjectGuid const guid : AI_VALUE(GuidVector, "nearest friendly players"))
+    {
+        Unit* player = botAI->GetUnit(guid);
+        if (!player || player == bot || bot->GetExactDist2d(player) >= 10.0f)
+            continue;
+
+        int32 const levelDiff = int32(player->GetLevel()) - botLevel;
+        if (levelDiff > -10)
+            friendPower += uint32(std::max(200 + 20 * levelDiff, levelDiff * 200) * player->GetHealthPct() / 100.0f);
+    }
+
+    return foePower > 2 * friendPower;
+}
 
 bool LowManaTrigger::IsActive()
 {

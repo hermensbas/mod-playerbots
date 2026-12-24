@@ -79,6 +79,8 @@ protected:
     bool Flee(Unit* target);
     void ClearIdleState();
     void UpdateMovementState();
+    // Runs two times the flee range to the place that is farthest from all enemies.
+    bool RunFromEnemies(Unit* target);
     bool MoveAway(Unit* target, float distance = sPlayerbotAIConfig.FleeDistance, bool backwards = false);
     bool MoveFromGroup(float distance);
     bool Move(float angle, float distance);
@@ -185,6 +187,16 @@ public:
 
     bool Execute(Event event) override;
     bool isUseful() override;
+};
+
+// Runs away from the enemies around the bot, step by step, until they give up. FleeAction is only a step back from the
+// target.
+class FleeFromEnemiesAction : public MovementAction
+{
+public:
+    FleeFromEnemiesAction(PlayerbotAI* botAI) : MovementAction(botAI, "flee from enemies") {}
+
+    bool Execute(Event event) override;
 };
 
 class FleeWithPetAction : public MovementAction

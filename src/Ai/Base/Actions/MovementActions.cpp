@@ -1765,6 +1765,21 @@ void MovementAction::ClearIdleState()
     context->GetValue<PositionMap&>("position")->Get()["random"].Reset();
 }
 
+bool MovementAction::RunFromEnemies(Unit* target)
+{
+    float const distance = 2.0f * botAI->GetRange("flee");
+    FleeManager manager(bot, distance, bot->GetAngle(target) + M_PI);
+    if (!manager.isUseful())
+        return false;
+
+    // Without a place that is farther from the enemies, the bot at least gets away from the target.
+    float x, y, z;
+    if (!manager.CalculateDestination(&x, &y, &z))
+        return MoveAway(target, distance);
+
+    return MoveTo(bot->GetMapId(), x, y, z, false, false, false, false, MovementPriority::MOVEMENT_COMBAT);
+}
+
 bool MovementAction::MoveAway(Unit* target, float distance, bool backwards)
 {
     if (!target)
@@ -2063,6 +2078,49 @@ bool FleeAction::isUseful()
     if (target && target->IsInWorld() && !bot->IsWithinMeleeRange(target))
         return false;
 
+    return true;
+}
+
+// cmangos MovementAction::Flee, the part for a bot without a group.
+bool FleeFromEnemiesAction::Execute(Event /*event*/)
+{
+    Unit* target = AI_VALUE(Unit*, "current target");
+    if (!target || !IsMovingAllowed())
+        return false;
+
+    LastMovement& lastMove = AI_VALUE(LastMovement&, "last movement");
+    float const stepDistance = 2.0f * botAI->GetRange("flee");
+    time_t const now = time(nullptr);
+
+    // A hunter keeps its distance to a mob that attacks it, so it looks for the next place sooner.
+    time_t const fleeDelay = bot->getClass() == CLASS_HUNTER && target->GetVictim() == bot
+                                 ? 1
+                                 : urand(2, std::max<uint32>(2, sPlayerbotAIConfig.ReturnDelay / IN_MILLISECONDS));
+    if (lastMove.lastFlee && now - lastMove.lastFlee <= fleeDelay)
+    {
+        if (bot->isMoving())
+            return true;
+
+        // Stopped on the way: go on in the same direction.
+        WorldPosition& fleeTo = lastMove.lastFleeTo;
+        float const left = fleeTo && fleeTo.GetMapId() == bot->GetMapId() ? bot->GetExactDist2d(fleeTo) : 0.0f;
+        if (left <= 5.0f)
+            return false;
+
+        float const x = bot->GetPositionX() + (fleeTo.GetPositionX() - bot->GetPositionX()) / left * stepDistance;
+        float const y = bot->GetPositionY() + (fleeTo.GetPositionY() - bot->GetPositionY()) / left * stepDistance;
+        return MoveTo(bot->GetMapId(), x, y, bot->GetPositionZ(), false, false, false, false,
+                      MovementPriority::MOVEMENT_COMBAT);
+    }
+
+    if (!RunFromEnemies(target))
+        return false;
+
+    LOG_DEBUG("playerbots", "[Flee] {} (level {}, {:.0f}% health) runs away from {} attackers", bot->GetName(),
+              bot->GetLevel(), bot->GetHealthPct(), AI_VALUE(GuidVector, "attackers").size());
+    lastMove.lastFlee = now;
+    lastMove.lastFleeTo =
+        WorldPosition(bot->GetMapId(), lastMove.lastMoveToX, lastMove.lastMoveToY, lastMove.lastMoveToZ);
     return true;
 }
 
