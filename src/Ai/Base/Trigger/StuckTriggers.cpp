@@ -7,6 +7,7 @@
  */
 
 #include "StuckTriggers.h"
+#include "CellImpl.h"
 #include "DetourNavMesh.h"
 #include "GridDefines.h"
 #include "Map.h"
