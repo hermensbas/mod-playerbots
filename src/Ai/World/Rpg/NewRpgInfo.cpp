@@ -22,18 +22,33 @@ void NewRpgInfo::ChangeToGoCamp(WorldPosition pos)
     data = GoCamp{pos};
 }
 
-void NewRpgInfo::ChangeToWanderNpc()
+void NewRpgInfo::ChangeToWanderNpc(bool afterTrip)
 {
     startT = getMSTime();
     ClearTravel();
-    data = WanderNpc{};
+    WanderNpc wander;
+    wander.afterTrip = afterTrip;
+    data = wander;
 }
 
-void NewRpgInfo::ChangeToWanderRandom()
+void NewRpgInfo::ChangeToWanderRandom(bool afterTrip)
 {
     startT = getMSTime();
     ClearTravel();
-    data = WanderRandom{};
+    WanderRandom wander;
+    wander.afterTrip = afterTrip;
+    data = wander;
+}
+
+bool NewRpgInfo::HasNothingToDo()
+{
+    if (auto const* wanderNpc = std::get_if<WanderNpc>(&data))
+        return !wanderNpc->afterTrip;
+
+    if (auto const* wanderRandom = std::get_if<WanderRandom>(&data))
+        return !wanderRandom->afterTrip;
+
+    return std::holds_alternative<Idle>(data) || std::holds_alternative<Rest>(data);
 }
 
 void NewRpgInfo::ChangeToDoQuest(uint32 questId, Quest const* quest)

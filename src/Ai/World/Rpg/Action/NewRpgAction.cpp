@@ -313,7 +313,7 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
             // air or under water.
             if (bot->GetExactDist2d(originalPos) < 10.0f)
             {
-                info.ChangeToWanderRandom();
+                info.ChangeToWanderRandom(/*afterTrip*/ true);
                 return true;
             }
 
@@ -332,7 +332,7 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
             // GO_CAMP -> WANDER_NPC
             if (bot->GetExactDist(originalPos) < 10.0f)
             {
-                info.ChangeToWanderNpc();
+                info.ChangeToWanderNpc(/*afterTrip*/ true);
                 return true;
             }
 

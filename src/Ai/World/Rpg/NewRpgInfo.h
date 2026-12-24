@@ -53,11 +53,14 @@ struct NewRpgInfo
         uint32 lastReach{0};
         // Approaches to npcOrGo in a row that found no point on the navmesh next to it.
         uint32 moveFails{0};
+        // The bot travelled to this place (GO_CAMP), so the wander is what it came for.
+        bool afterTrip{false};
     };
     // RPG_WANDER_RANDOM
     struct WanderRandom
     {
-        WanderRandom() = default;
+        // The bot travelled to this place (GO_GRIND), so the wander is what it came for.
+        bool afterTrip{false};
     };
     // RPG_DO_QUEST
     struct DoQuest
@@ -185,11 +188,14 @@ struct NewRpgInfo
 
     NewRpgStatus GetStatus();
     static NewRpgStatus StatusFromString(std::string const& name);
+    // Whether the bot has nothing to do, as a cmangos bot without a travel target. Only then can the random
+    // teleport or the randomize take it away from its place.
+    bool HasNothingToDo();
     bool HasStatusPersisted(uint32 maxDuration) { return GetMSTimeDiffToNow(startT) > maxDuration; }
     void ChangeToGoGrind(WorldPosition pos);
     void ChangeToGoCamp(WorldPosition pos);
-    void ChangeToWanderNpc();
-    void ChangeToWanderRandom();
+    void ChangeToWanderNpc(bool afterTrip = false);
+    void ChangeToWanderRandom(bool afterTrip = false);
     void ChangeToDoQuest(uint32 questId, Quest const* quest);
     void ChangeToTravelFlight(uint32 flightMasterEntry, WorldPosition flightMasterPos, std::vector<uint32> path);
     void ChangeToOutdoorPvp(ObjectGuid::LowType capturePointSpawnId = 0);

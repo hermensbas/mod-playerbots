@@ -1715,11 +1715,7 @@ bool RandomPlayerbotMgr::ProcessBot(Player* bot)
     // The new RPG strategy does not use the travel target, so the test above finds every bot idle. A bot
     // that travels, quests or rides a transport is busy: a teleport here throws its status away.
     if (sPlayerbotAIConfig.EnableNewRpgStrategy)
-    {
-        NewRpgStatus const status = botAI->rpgInfo.GetStatus();
-        idleBot = !bot->GetTransport() && (status == RPG_IDLE || status == RPG_REST ||
-                                           status == RPG_WANDER_RANDOM || status == RPG_WANDER_NPC);
-    }
+        idleBot = !bot->GetTransport() && botAI->rpgInfo.HasNothingToDo();
 
     if (idleBot)
     {
