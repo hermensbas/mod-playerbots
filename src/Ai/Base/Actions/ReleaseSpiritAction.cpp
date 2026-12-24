@@ -46,7 +46,6 @@ bool ReleaseSpiritAction::Execute(Event event)
         : PlayerbotTextMgr::instance().GetBotTextOrDefault("release_spirit_meet_graveyard", "Meet me at the graveyard", {});
     botAI->TellMasterNoFacing(message);
 
-    IncrementDeathCount();
     bot->DurabilityRepairAll(false, 1.0f, false);
     LogRelease("released");
 
@@ -55,21 +54,6 @@ bool ReleaseSpiritAction::Execute(Event event)
     bot->GetSession()->HandleRepopRequestOpcode(releasePacket);
 
     return true;
-}
-
-void ReleaseSpiritAction::IncrementDeathCount() const
-{
-    // BG deaths don't count, matching PlayerbotAI::DoNextAction.
-    if (bot->InBattleground())
-        return;
-
-    // Death Count to prevent skeleton piles
-    Player* master = botAI->GetMaster();
-    if (!master || GET_PLAYERBOT_AI(master))
-    {
-        uint32 deathCount = AI_VALUE(uint32, "death count");
-        context->GetValue<uint32>("death count")->Set(deathCount + 1);
-    }
 }
 
 void ReleaseSpiritAction::LogRelease(std::string const& releaseMsg) const
@@ -87,7 +71,6 @@ void ReleaseSpiritAction::LogRelease(std::string const& releaseMsg) const
 // AutoReleaseSpiritAction implementation
 bool AutoReleaseSpiritAction::Execute(Event /*event*/)
 {
-    IncrementDeathCount();
     bot->DurabilityRepairAll(false, 1.0f, false);
     LogRelease("auto released");
 

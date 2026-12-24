@@ -660,6 +660,8 @@ bool StayTimeTrigger::IsActive()
 
 bool IsMountedTrigger::IsActive() { return AI_VALUE2(bool, "mounted", "self target"); }
 
+bool ShouldSpiritHealerTrigger::IsActive() { return AI_VALUE(bool, "should spirit healer"); }
+
 bool CorpseNearTrigger::IsActive()
 {
     return bot->GetCorpse() && bot->GetCorpse()->IsWithinDistInMap(bot, CORPSE_RECLAIM_RADIUS, true);

@@ -131,6 +131,7 @@ public:
         creators["low tank threat"] = &TriggerContext::low_tank_threat;
 
         creators["dead"] = &TriggerContext::Dead;
+        creators["should spirit healer"] = &TriggerContext::should_spirit_healer;
         creators["corpse near"] = &TriggerContext::corpse_near;
         creators["party member dead"] = &TriggerContext::PartyMemberDead;
         creators["combat party member dead"] = &TriggerContext::CombatPartyMemberDead;
@@ -381,6 +382,7 @@ private:
     static Trigger* low_tank_threat(PlayerbotAI* botAI) { return new LowTankThreatTrigger(botAI); }
     // static Trigger* MediumThreat(PlayerbotAI* botAI) { return new MediumThreatTrigger(botAI); }
     static Trigger* Dead(PlayerbotAI* botAI) { return new DeadTrigger(botAI); }
+    static Trigger* should_spirit_healer(PlayerbotAI* botAI) { return new ShouldSpiritHealerTrigger(botAI); }
     static Trigger* corpse_near(PlayerbotAI* botAI) { return new CorpseNearTrigger(botAI); }
     static Trigger* PartyMemberDead(PlayerbotAI* botAI) { return new PartyMemberDeadTrigger(botAI); }
     static Trigger* CombatPartyMemberDead(PlayerbotAI* botAI) { return new CombatPartyMemberDeadTrigger(botAI); }

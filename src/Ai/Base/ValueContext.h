@@ -23,6 +23,7 @@
 #include "CraftValue.h"
 #include "CurrentCcTargetValue.h"
 #include "CurrentTargetValue.h"
+#include "DeadValues.h"
 #include "DistanceValue.h"
 #include "DpsTargetValue.h"
 #include "DuelTargetValue.h"
@@ -261,6 +262,8 @@ public:
         creators["party member without food"] = &ValueContext::party_member_without_food;
         creators["party member without water"] = &ValueContext::party_member_without_water;
         creators["death count"] = &ValueContext::death_count;
+        creators["should spirit healer"] = &ValueContext::should_spirit_healer;
+        creators["manual bool"] = &ValueContext::manual_bool;
 
         creators["bg type"] = &ValueContext::bg_type;
         creators["rpg bg type"] = &ValueContext::rpg_bg_type;
@@ -569,6 +572,8 @@ private:
     static UntypedValue* can_fight_boss(PlayerbotAI* botAI) { return new CanFightBossValue(botAI); }
 
     static UntypedValue* death_count(PlayerbotAI* botAI) { return new DeathCountValue(botAI); }
+    static UntypedValue* should_spirit_healer(PlayerbotAI* botAI) { return new ShouldSpiritHealerValue(botAI); }
+    static UntypedValue* manual_bool(PlayerbotAI* botAI) { return new BoolManualSetValue(botAI); }
 
     static UntypedValue* group_members(PlayerbotAI* botAI) { return new GroupMembersValue(botAI); }
     static UntypedValue* following_party(PlayerbotAI* botAI) { return new IsFollowingPartyValue(botAI); }

@@ -1666,6 +1666,8 @@ void PlayerbotAI::DoNextAction(bool min)
 
         aiObjectContext->GetValue<Unit*>("current target")->Set(nullptr);
         aiObjectContext->GetValue<Unit*>("enemy player target")->Set(nullptr);
+        aiObjectContext->GetValue<bool>("manual bool", "enemies near corpse")->Set(false);
+        aiObjectContext->GetValue<bool>("manual bool", "enemies near graveyard")->Set(false);
         aiObjectContext->GetValue<ObjectGuid>("pull target")->Set(ObjectGuid::Empty);
         aiObjectContext->GetValue<ObjectGuid>("pull strategy target")->Set(ObjectGuid::Empty);
         aiObjectContext->GetValue<LootObject>("loot target")->Set(LootObject());

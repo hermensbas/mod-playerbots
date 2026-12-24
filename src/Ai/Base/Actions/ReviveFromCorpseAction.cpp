@@ -18,6 +18,12 @@
 // Top of the default start-zone brackets (Playerbots.ZoneBracket.*).
 constexpr uint32 START_ZONE_GRAVEYARD_MAX_LEVEL = 12;
 
+// After this many deaths without experience in between, a bot without a player goes to another place.
+constexpr uint32 DEATHS_BEFORE_TELEPORT = 3;
+
+// A ghost that is dead for longer than this, in seconds, teleports to the graveyard (cmangos).
+constexpr time_t MAX_GRAVEYARD_WALK_TIME = 10 * MINUTE;
+
 bool ReviveFromCorpseAction::Execute(Event event)
 {
     // BG ghosts are revived by spirit healer waves; teleporting to a world graveyard removes them from the BG.
@@ -58,14 +64,6 @@ bool ReviveFromCorpseAction::Execute(Event event)
             return false;
     }
 
-    if (!botAI->HasGameClientMaster())
-    {
-        uint32 dCount = AI_VALUE(uint32, "death count");
-
-        if (dCount >= 5)
-            return botAI->DoSpecificAction("spirit healer");
-    }
-
     LOG_DEBUG("playerbots", "Bot {} {}:{} <{}> revives at body", bot->GetGUID().ToString().c_str(),
               bot->GetTeamId() == TEAM_ALLIANCE ? "A" : "H", bot->GetLevel(), bot->GetName().c_str());
 
@@ -100,7 +98,7 @@ bool FindCorpseAction::Execute(Event /*event*/)
 
     if (!botAI->HasGameClientMaster())
     {
-        if (dCount >= 5)
+        if (dCount >= DEATHS_BEFORE_TELEPORT)
         {
             // LOG_INFO("playerbots", "Bot {} {}:{} <{}>: died too many times, was revived and teleported",
             //     bot->GetGUID().ToString().c_str(), bot->GetTeamId() == TEAM_ALLIANCE ? "A" : "H", bot->GetLevel(),
@@ -186,7 +184,7 @@ bool FindCorpseAction::Execute(Event /*event*/)
             moved = true;
         else
         {
-            if (deadTime < 10 * MINUTE && dCount < 5)  // Look for corpse up to 30 minutes.
+            if (deadTime < 10 * MINUTE && dCount < DEATHS_BEFORE_TELEPORT)
             {
                 moved =
                     MoveTo(moveToPos.GetMapId(), moveToPos.GetPositionX(), moveToPos.GetPositionY(), moveToPos.GetPositionZ(), false, false);
@@ -315,64 +313,33 @@ bool SpiritHealerAction::Execute(Event /*event*/)
         return false;
     }
 
-    uint32 dCount = AI_VALUE(uint32, "death count");
-    int64 deadTime = time(nullptr) - corpse->GetGhostTime();
+    time_t const deadTime = time(nullptr) - corpse->GetGhostTime();
 
-    GraveyardStruct const* ClosestGrave =
-        GetGrave(dCount > 10 || deadTime > 15 * MINUTE || AI_VALUE(uint8, "durability") < 10);
+    GraveyardStruct const* grave = GetGrave(deadTime > 15 * MINUTE || AI_VALUE(uint8, "durability") < 10);
+    if (!grave)
+        return botAI->DoSpecificAction("repop", Event(), true);
 
-    if (bot->GetDistance2d(ClosestGrave->x, ClosestGrave->y) < sPlayerbotAIConfig.SightDistance)
+    // As in cmangos, the bot revives at the graveyard also when it does not see the spirit healer.
+    if (grave->Map == bot->GetMapId() && bot->GetDistance2d(grave->x, grave->y) < sPlayerbotAIConfig.SpellDistance)
     {
-        GuidVector npcs = AI_VALUE(GuidVector, "nearest npcs");
-        for (GuidVector::iterator i = npcs.begin(); i != npcs.end(); i++)
-        {
-            Unit* unit = botAI->GetUnit(*i);
-            if (unit && unit->HasNpcFlag(UNIT_NPC_FLAG_SPIRITHEALER))
-            {
-                LOG_DEBUG("playerbots", "Bot {} {}:{} <{}> revives at spirit healer", bot->GetGUID().ToString().c_str(),
-                          bot->GetTeamId() == TEAM_ALLIANCE ? "A" : "H", bot->GetLevel(), bot->GetName());
-                PlayerbotChatHandler ch(bot);
-                bot->ResurrectPlayer(0.5f);
-                bot->SpawnCorpseBones();
-                context->GetValue<Unit*>("current target")->Set(nullptr);
-                bot->SetTarget();
-                botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("hello", "Hello", {}));
-
-                if (dCount > 20)
-                    context->GetValue<uint32>("death count")->Set(0);
-
-                return true;
-            }
-        }
+        LOG_DEBUG("playerbots", "Bot {} {}:{} <{}> revives at spirit healer", bot->GetGUID().ToString().c_str(),
+                  bot->GetTeamId() == TEAM_ALLIANCE ? "A" : "H", bot->GetLevel(), bot->GetName());
+        bot->ResurrectPlayer(0.5f);
+        bot->SpawnCorpseBones();
+        context->GetValue<Unit*>("current target")->Set(nullptr);
+        bot->SetTarget();
+        botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("hello", "Hello", {}));
+        return true;
     }
 
-    if (!ClosestGrave)
-    {
-        return false;
-    }
-
-    bool moved = false;
-
-    if (bot->IsWithinLOS(ClosestGrave->x, ClosestGrave->y, ClosestGrave->z))
-        moved = MoveNear(ClosestGrave->Map, ClosestGrave->x, ClosestGrave->y, ClosestGrave->z, 0.0);
-    else
-        moved = MoveTo(ClosestGrave->Map, ClosestGrave->x, ClosestGrave->y, ClosestGrave->z, false, false);
-
-    if (moved)
+    if (bot->isMoving() || IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL))
         return true;
 
-    // if (!IsRealPlayer(botAI->GetMaster()))
-    // {
-    context->GetValue<uint32>("death count")->Set(dCount + 1);
+    if (deadTime < MAX_GRAVEYARD_WALK_TIME && MoveTo(grave->Map, grave->x, grave->y, grave->z, false, false))
+        return true;
+
     bot->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_TELEPORTED | AURA_INTERRUPT_FLAG_CHANGE_MAP);
-    return bot->TeleportTo(ClosestGrave->Map, ClosestGrave->x, ClosestGrave->y, ClosestGrave->z, 0.f);
-    // }
-
-    // LOG_INFO("playerbots", "Bot {} {}:{} <{}> can't find a spirit healer", bot->GetGUID().ToString().c_str(),
-    //          bot->GetTeamId() == TEAM_ALLIANCE ? "A" : "H", bot->GetLevel(), bot->GetName().c_str());
-
-    // botAI->TellError("Cannot find any spirit healer nearby");
-    return false;
+    return bot->TeleportTo(grave->Map, grave->x, grave->y, grave->z, 0.0f);
 }
 
 bool SpiritHealerAction::isUseful() { return bot->HasPlayerFlag(PLAYER_FLAGS_GHOST); }

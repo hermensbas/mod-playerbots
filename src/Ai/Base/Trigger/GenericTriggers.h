@@ -900,6 +900,14 @@ public:
     bool IsActive() override;
 };
 
+class ShouldSpiritHealerTrigger : public Trigger
+{
+public:
+    ShouldSpiritHealerTrigger(PlayerbotAI* botAI) : Trigger(botAI, "should spirit healer", 1 * IN_MILLISECONDS) {}
+
+    bool IsActive() override;
+};
+
 class CorpseNearTrigger : public Trigger
 {
 public:

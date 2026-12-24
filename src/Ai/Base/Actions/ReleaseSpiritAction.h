@@ -20,9 +20,6 @@ public:
 
     bool Execute(Event event) override;
     void LogRelease(std::string const& releaseType) const;
-
-protected:
-    void IncrementDeathCount() const;
 };
 
 class AutoReleaseSpiritAction : public ReleaseSpiritAction
