@@ -30,6 +30,12 @@ namespace
 // A bot within this 2D distance of a quest marker has arrived when the navmesh has no path to the
 // height of the marker (a roof or a tree top above the bot).
 constexpr float POI_REACH_DISTANCE = 10.0f;
+
+// The top surface at the point: ground or water, or INVALID_HEIGHT or less when there is none.
+float GetSurfaceHeight(Player* bot, float x, float y)
+{
+    return std::max(bot->GetMap()->GetHeight(x, y, MAX_HEIGHT), bot->GetMap()->GetWaterLevel(x, y));
+}
 }  // namespace
 
 bool NewRpgDoQuestAction::Execute(Event /*event*/)
@@ -120,23 +126,20 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
             botAI->rpgInfo.ChangeToIdle();
             return true;
         }
-        uint32 rndIdx = urand(0, poiInfo.size() - 1);
-        G3D::Vector2 nearestPoi = poiInfo[rndIdx].pos;
-        int32 objectiveIdx = poiInfo[rndIdx].objectiveIdx;
-
-        float dx = nearestPoi.x, dy = nearestPoi.y;
-
-        // z = MAX_HEIGHT as we do not know accurate z
-        float dz = std::max(bot->GetMap()->GetHeight(dx, dy, MAX_HEIGHT), bot->GetMap()->GetWaterLevel(dx, dy));
-
-        // double check for GetQuestPOIPosAndObjectiveIdx
-        if (dz == INVALID_HEIGHT || dz == VMAP_INVALID_HEIGHT_VALUE)
-            return false;
+        POIInfo const& poi = poiInfo[PickQuestPoi(poiInfo)];
+        int32 const objectiveIdx = poi.objectiveIdx;
+        float dx = poi.pos.x, dy = poi.pos.y;
 
         // The probe from above gives the top surface: a roof, or the hill above a cave. The marker gives
         // the area; the destination is a spawn of the objective in it, near the bot.
-        float const surfaceZ = dz;
-        dz = ResolveQuestPOIDest(data.quest, objectiveIdx, dx, dy, dz);
+        float const surfaceZ = GetSurfaceHeight(bot, dx, dy);
+        float const dz = ResolveQuestPOIDest(data.quest, objectiveIdx, dx, dy, surfaceZ);
+        if (dz <= INVALID_HEIGHT)
+        {
+            botAI->BlockQuest(questId, QUEST_BLOCK_NO_PATH);
+            botAI->rpgInfo.ChangeToIdle();
+            return true;
+        }
 
         WorldPosition pos(bot->GetMapId(), dx, dy, dz);
         data.lastReachPOI = 0;
@@ -181,7 +184,7 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
     if (!data.lastReachPOI)
     {
         data.lastReachPOI = getMSTime();
-        botAI->rpgInfo.EndTravel();
+        botAI->rpgInfo.startT += botAI->rpgInfo.EndTravel();
         return true;
     }
     // stayed at this POI for more than 5 minutes
@@ -306,29 +309,21 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
         std::vector<POIInfo> poiInfo;
         if (GetQuestPOIPosAndObjectiveIdx(questId, poiInfo))
         {
-            std::vector<size_t> alternatives;
-            for (size_t i = 0; i < poiInfo.size(); ++i)
+            std::erase_if(poiInfo, [&](POIInfo const& poi)
+                          { return data.pos.GetExactDist2d(poi.pos.x, poi.pos.y) <= 50.0f; });
+            if (!poiInfo.empty())
             {
-                float dx = poiInfo[i].pos.x - data.pos.GetPositionX();
-                float dy = poiInfo[i].pos.y - data.pos.GetPositionY();
-                if (dx * dx + dy * dy > 50.0f * 50.0f)
-                    alternatives.push_back(i);
-            }
-            if (!alternatives.empty())
-            {
-                size_t pickIdx = alternatives[urand(0, alternatives.size() - 1)];
-                G3D::Vector2 newPoi = poiInfo[pickIdx].pos;
-                float px = newPoi.x;
-                float py = newPoi.y;
-                float dz = std::max(bot->GetMap()->GetHeight(px, py, MAX_HEIGHT), bot->GetMap()->GetWaterLevel(px, py));
-                if (dz != INVALID_HEIGHT && dz != VMAP_INVALID_HEIGHT_VALUE)
+                POIInfo const& poi = poiInfo[PickQuestPoi(poiInfo)];
+                float px = poi.pos.x, py = poi.pos.y;
+
+                // As for the first POI: go to a spawn of the objective, but not one at this spot.
+                float const surfaceZ = GetSurfaceHeight(bot, px, py);
+                float const dz = ResolveQuestPOIDest(data.quest, poi.objectiveIdx, px, py, surfaceZ, &data.pos);
+                if (dz > INVALID_HEIGHT)
                 {
-                    // As for the first POI: go to a spawn of the objective, but not one at this spot.
-                    float const surfaceZ = dz;
-                    dz = ResolveQuestPOIDest(data.quest, poiInfo[pickIdx].objectiveIdx, px, py, dz, &data.pos);
                     data.pos = WorldPosition(bot->GetMapId(), px, py, dz);
                     data.posFromSurface = dz == surfaceZ;
-                    data.objectiveIdx = poiInfo[pickIdx].objectiveIdx;
+                    data.objectiveIdx = poi.objectiveIdx;
                     data.lastReachPOI = 0;
                     data.pursuedLootGO.Clear();
                     data.pursuedUseGO.Clear();
@@ -388,17 +383,17 @@ bool NewRpgDoQuestAction::DoCompletedQuest(NewRpgInfo::DoQuest& data)
         assert(poiInfo.size() > 0);
         // now we get the place to get rewarded
         float dx = poiInfo[0].pos.x, dy = poiInfo[0].pos.y;
-        // z = MAX_HEIGHT as we do not know accurate z
-        float dz = std::max(bot->GetMap()->GetHeight(dx, dy, MAX_HEIGHT), bot->GetMap()->GetWaterLevel(dx, dy));
-
-        // double check for GetQuestPOIPosAndObjectiveIdx
-        if (dz == INVALID_HEIGHT || dz == VMAP_INVALID_HEIGHT_VALUE)
-            return false;
 
         // The probe from above gives the terrain. A quest ender can be on a platform or in a tower, so
         // go to its spawn.
-        float const surfaceZ = dz;
-        dz = ResolveQuestTurnInDest(questId, dx, dy, dz);
+        float const surfaceZ = GetSurfaceHeight(bot, dx, dy);
+        float const dz = ResolveQuestTurnInDest(questId, dx, dy, surfaceZ);
+        if (dz <= INVALID_HEIGHT)
+        {
+            botAI->BlockQuest(questId, QUEST_BLOCK_NO_PATH);
+            botAI->rpgInfo.ChangeToIdle();
+            return true;
+        }
 
         WorldPosition pos(bot->GetMapId(), dx, dy, dz);
         data.lastReachPOI = 0;
@@ -427,7 +422,7 @@ bool NewRpgDoQuestAction::DoCompletedQuest(NewRpgInfo::DoQuest& data)
     if (!data.lastReachPOI)
     {
         data.lastReachPOI = getMSTime();
-        botAI->rpgInfo.EndTravel();
+        botAI->rpgInfo.startT += botAI->rpgInfo.EndTravel();
         return true;
     }
     // stayed at this POI for more than 5 minutes

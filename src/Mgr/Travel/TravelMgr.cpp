@@ -4736,6 +4736,8 @@ std::vector<WorldLocation> TravelMgr::GetValidQuestGiverLocations(Player* bot)
             continue;
         if (bot->GetQuestStatus(cand.questId) != QUEST_STATUS_NONE)
             continue;
+        if (PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot); botAI && botAI->IsQuestBlocked(cand.questId))
+            continue;
         if (!bot->CanTakeQuest(quest, false) || !bot->CanAddQuest(quest, false))
             continue;
 

@@ -289,7 +289,7 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
                 return true;
             }
 
-            if (info.HasStatusPersisted(statusGoTravelDuration))
+            if (!info.IsTraveling() && info.HasStatusPersisted(statusGoTravelDuration))
             {
                 info.ChangeToIdle();
                 return true;
@@ -308,7 +308,7 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
                 return true;
             }
 
-            if (info.HasStatusPersisted(statusGoTravelDuration))
+            if (!info.IsTraveling() && info.HasStatusPersisted(statusGoTravelDuration))
             {
                 info.ChangeToIdle();
                 return true;
@@ -336,8 +336,8 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
         }
         case RPG_DO_QUEST:
         {
-            // DO_QUEST -> IDLE
-            if (info.HasStatusPersisted(statusDoQuestDuration))
+            // DO_QUEST -> IDLE. A trip has its own limit, and its time does not count (NewRpgDoQuestAction).
+            if (!info.IsTraveling() && info.HasStatusPersisted(statusDoQuestDuration))
             {
                 info.ChangeToIdle();
                 return true;

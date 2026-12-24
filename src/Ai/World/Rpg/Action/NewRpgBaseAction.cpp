@@ -76,19 +76,74 @@ constexpr uint32 MOUNT_CAST_WAIT_MS = 3 * IN_MILLISECONDS;
 constexpr float APPROACH_CHECK_RANGE = 60.0f;
 constexpr float APPROACH_REACH_TOLERANCE = 2.0f;
 
-// The first distance bands of the cmangos travel partitions. The last one covers the range in which a
-// quest POI counts, plus the size of its polygon.
-constexpr float QUEST_SPAWN_BANDS[] = {100.0f, 250.0f, 500.0f, 1000.0f, 2000.0f};
+// The distance bands of cmangos (travelPartitions).
+constexpr float TRAVEL_BANDS[] = {100.0f,  250.0f,  500.0f,  1000.0f, 2000.0f,
+                                  3000.0f, 4000.0f, 5000.0f, 6000.0f, 10000.0f};
 // With urand(0, n) == 0 the bot goes on to a longer band, as in cmangos: 1 in 11.
-constexpr uint32 QUEST_SPAWN_LONGER_BAND_ROLL = 10;
-// The chance in percent that the bot takes any of its quests and not one of the nearest. It is higher than
-// in cmangos (1 in 11), so that bots also travel through their zone.
-constexpr int32 QUEST_ANY_DISTANCE_CHANCE = 25;
+constexpr uint32 TRAVEL_LONGER_BAND_ROLL = 10;
+
+// How far a quest can be from the bot, as in cmangos: more for a higher level. A bot of a low level keeps
+// the smallest range.
+constexpr float QUEST_RANGE_MIN = 1500.0f;
+constexpr float QUEST_RANGE_BASE = 1000.0f;
+constexpr float QUEST_RANGE_PER_LEVEL_SQUARE = 75.0f;
+
+// An area has no level below this for the bot (cmangos TravelMgr::IsLocationLevelValid).
+constexpr uint32 AREA_LEVEL_MIN = 6;
+
+float GetQuestRange(Player* bot)
+{
+    float const level = bot->GetLevel();
+    return std::max(QUEST_RANGE_MIN, QUEST_RANGE_BASE + level * level * QUEST_RANGE_PER_LEVEL_SQUARE);
+}
+
 // Spawns this near to a spot where the bot found nothing are not the next destination.
 constexpr float QUEST_SPAWN_SEARCHED_RADIUS = 50.0f;
 // A spawn this far outside the polygon of a quest POI still belongs to its area: the polygon is coarse,
 // and a POI can be a single point.
 constexpr float QUEST_POI_AREA_MARGIN = 100.0f;
+
+// Whether a place on the map of the bot is in reach and not in an area for a higher level. Places nearer
+// than QUEST_RANGE_MIN are always good: the bot is already in that area or next to it.
+bool IsPlaceForBot(Player* bot, float x, float y)
+{
+    float const distance = bot->GetExactDist2d(x, y);
+    if (distance < QUEST_RANGE_MIN)
+        return true;
+
+    if (distance > GetQuestRange(bot))
+        return false;
+
+    AreaTableEntry const* area =
+        sAreaTableStore.LookupEntry(bot->GetMap()->GetAreaId(bot->GetPhaseMask(), x, y, MAX_HEIGHT));
+    if (area && !area->area_level && area->zone)
+        area = sAreaTableStore.LookupEntry(area->zone);
+
+    return !area || area->area_level <= int32(std::max<uint32>(bot->GetLevel(), AREA_LEVEL_MIN));
+}
+
+// Picks one of the places as cmangos does: a random one in the nearest distance band that has any, and
+// sometimes one in a longer band. Returns its index. There must be at least one place.
+size_t PickByDistance(std::vector<float> const& distances)
+{
+    std::vector<size_t> bands[std::size(TRAVEL_BANDS) + 1];
+    for (size_t i = 0; i < distances.size(); ++i)
+        bands[std::lower_bound(std::begin(TRAVEL_BANDS), std::end(TRAVEL_BANDS), distances[i]) -
+              std::begin(TRAVEL_BANDS)].push_back(i);
+
+    std::vector<size_t> const* picked = nullptr;
+    for (std::vector<size_t> const& band : bands)
+    {
+        if (band.empty())
+            continue;
+
+        picked = &band;
+        if (urand(0, TRAVEL_LONGER_BAND_ROLL))
+            break;
+    }
+
+    return (*picked)[urand(0, picked->size() - 1)];
+}
 
 // Whether the point is in the polygon of the POI, or within the margin of its outline.
 bool IsInQuestPOIArea(QuestPOI const& poi, float x, float y)
@@ -1452,11 +1507,8 @@ bool NewRpgBaseAction::AddQuestPoi(QuestPOI const& qPoi, std::vector<POIInfo>& p
         dy += point.y * weights[i];
     }
 
-    if (bot->GetDistance2d(dx, dy) >= 1500.0f)
-        return false;
-
-    float const dz = std::max(bot->GetMap()->GetHeight(dx, dy, MAX_HEIGHT), bot->GetMap()->GetWaterLevel(dx, dy));
-    if (dz == INVALID_HEIGHT || dz == VMAP_INVALID_HEIGHT_VALUE)
+    // The height is read when the bot chooses the POI: a height lookup can load the terrain of a far grid.
+    if (!IsPlaceForBot(bot, dx, dy))
         return false;
 
     poiInfo.push_back({{dx, dy}, qPoi.ObjectiveIndex});
@@ -1617,38 +1669,20 @@ float NewRpgBaseAction::ResolveQuestPOIDest(Quest const* quest, int32 objectiveI
             spawns = std::move(inArea);
     }
 
-    std::vector<Position> bands[std::size(QUEST_SPAWN_BANDS)];
-    for (Position const& spawn : spawns)
+    std::erase_if(spawns, [&](Position const& spawn)
     {
-        if (searched && spawn.GetExactDist2d(searched) <= QUEST_SPAWN_SEARCHED_RADIUS)
-            continue;
+        return (searched && spawn.GetExactDist2d(searched) <= QUEST_SPAWN_SEARCHED_RADIUS) ||
+               !IsPlaceForBot(bot, spawn.GetPositionX(), spawn.GetPositionY());
+    });
 
-        float const distance = bot->GetExactDist2d(spawn);
-        for (size_t i = 0; i < std::size(QUEST_SPAWN_BANDS); ++i)
-        {
-            if (distance <= QUEST_SPAWN_BANDS[i])
-            {
-                bands[i].push_back(spawn);
-                break;
-            }
-        }
-    }
-
-    std::vector<Position> const* picked = nullptr;
-    for (std::vector<Position> const& band : bands)
-    {
-        if (band.empty())
-            continue;
-
-        picked = &band;
-        if (urand(0, QUEST_SPAWN_LONGER_BAND_ROLL))
-            break;
-    }
-
-    if (!picked)
+    if (spawns.empty())
         return surfaceZ;
 
-    Position const& spawn = (*picked)[urand(0, picked->size() - 1)];
+    std::vector<float> distances;
+    for (Position const& spawn : spawns)
+        distances.push_back(bot->GetExactDist2d(spawn));
+
+    Position const& spawn = spawns[PickByDistance(distances)];
     dx = spawn.GetPositionX();
     dy = spawn.GetPositionY();
     return spawn.GetPositionZ();
@@ -1737,6 +1771,35 @@ std::vector<Position> NewRpgBaseAction::QuestSpawnPositions(std::vector<uint32> 
     }
 
     return spawns;
+}
+
+size_t NewRpgBaseAction::PickQuestPoi(std::vector<POIInfo> const& poiInfo)
+{
+    std::vector<float> distances;
+    for (POIInfo const& poi : poiInfo)
+        distances.push_back(bot->GetExactDist2d(poi.pos.x, poi.pos.y));
+
+    return PickByDistance(distances);
+}
+
+// cmangos sends a bot without a usable quest to a quest giver at any distance.
+WorldPosition NewRpgBaseAction::SelectQuestGiverPos()
+{
+    std::vector<WorldLocation> givers = sTravelMgr.GetValidQuestGiverLocations(bot);
+    std::erase_if(givers, [&](WorldLocation const& giver)
+    {
+        return giver.GetMapId() != bot->GetMapId() ||
+               !IsPlaceForBot(bot, giver.GetPositionX(), giver.GetPositionY());
+    });
+
+    if (givers.empty())
+        return WorldPosition();
+
+    std::vector<float> distances;
+    for (WorldLocation const& giver : givers)
+        distances.push_back(bot->GetExactDist2d(giver));
+
+    return WorldPosition(givers[PickByDistance(distances)]);
 }
 
 WorldPosition NewRpgBaseAction::SelectRandomGrindPos(Player* bot)
@@ -1939,8 +2002,7 @@ bool NewRpgBaseAction::RandomChangeStatus(std::vector<NewRpgStatus> candidateSta
             // As in cmangos, a quest in the nearest distance band is the usual choice. To hand in a quest
             // and to work on one count the same.
             std::vector<uint32> availableQuests;
-            std::vector<uint32> nearestQuests;
-            size_t nearestBand = std::size(QUEST_SPAWN_BANDS);
+            std::vector<float> distances;
             for (uint8 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
             {
                 uint32 questId = bot->GetQuestSlotQuestId(slot);
@@ -1955,25 +2017,13 @@ bool NewRpgBaseAction::RandomChangeStatus(std::vector<NewRpgStatus> candidateSta
                 for (POIInfo const& poi : poiInfo)
                     distance = std::min(distance, bot->GetExactDist2d(poi.pos.x, poi.pos.y));
 
-                size_t const band = std::lower_bound(std::begin(QUEST_SPAWN_BANDS), std::end(QUEST_SPAWN_BANDS),
-                                                     distance) - std::begin(QUEST_SPAWN_BANDS);
-                if (band < nearestBand)
-                {
-                    nearestBand = band;
-                    nearestQuests.clear();
-                }
-
-                if (band == nearestBand)
-                    nearestQuests.push_back(questId);
-
                 availableQuests.push_back(questId);
+                distances.push_back(distance);
             }
 
             if (!availableQuests.empty())
             {
-                std::vector<uint32> const& quests =
-                    roll_chance_i(QUEST_ANY_DISTANCE_CHANCE) ? availableQuests : nearestQuests;
-                uint32 questId = quests[urand(0, quests.size() - 1)];
+                uint32 questId = availableQuests[PickByDistance(distances)];
                 Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
                 if (quest)
                 {
@@ -1981,6 +2031,15 @@ bool NewRpgBaseAction::RandomChangeStatus(std::vector<NewRpgStatus> candidateSta
                     return true;
                 }
             }
+            // No quest to work on: get one. GO_CAMP becomes WANDER_NPC at the quest giver.
+            else if (WorldPosition const giver = SelectQuestGiverPos(); giver != WorldPosition())
+            {
+                LOG_DEBUG("playerbots", "[New RPG] {} goes to a quest giver at {:.0f} yards", bot->GetName(),
+                          bot->GetExactDist2d(giver));
+                botAI->rpgInfo.ChangeToGoCamp(giver);
+                return true;
+            }
+
             return false;
         }
         case RPG_TRAVEL_FLIGHT:
@@ -2068,7 +2127,8 @@ bool NewRpgBaseAction::CheckRpgStatusAvailable(NewRpgStatus status)
                     return true;
                 }
             }
-            return false;
+
+            return SelectQuestGiverPos() != WorldPosition();
         }
         case RPG_DO_GATHER:
         {

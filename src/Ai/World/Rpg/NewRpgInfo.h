@@ -142,7 +142,14 @@ struct NewRpgInfo
         travelStart = getMSTime();
         travelLimit = limit;
     }
-    void EndTravel() { travelLimit = 0; }
+    // Returns the time of the trip in ms.
+    uint32 EndTravel()
+    {
+        uint32 const travelTime = travelLimit ? GetMSTimeDiffToNow(travelStart) : 0;
+        travelLimit = 0;
+        return travelTime;
+    }
+    bool IsTraveling() const { return travelLimit != 0; }
     bool IsTravelExpired() const { return travelLimit && GetMSTimeDiffToNow(travelStart) > travelLimit; }
     // The destination of the last move that does not count for the retry limit (the approach to a
     // quest giver, quest object or mob). It has its own give-up rules.
