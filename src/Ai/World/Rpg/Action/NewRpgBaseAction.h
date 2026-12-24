@@ -46,6 +46,7 @@ protected:
     /* QUEST RELATED CHECK */
     bool IsQuestAcceptableFromMenu(uint32 questId, Quest const* quest);
     bool InteractWithNpcOrGameObjectForQuest(ObjectGuid guid);
+    void TurnToObject(WorldObject* object);
     bool IsWithinInteractionDist(Object* object);
     uint32 BestRewardIndex(Quest const* quest);
 

@@ -64,6 +64,7 @@ bool NewRpgWanderNpcAction::Execute(Event /*event*/)
         {
             data.lastReach = getMSTime();
             info.EndTravel();
+            TurnToObject(object);
             if (bot->CanInteractWithQuestGiver(object))
                 InteractWithNpcOrGameObjectForQuest(data.npcOrGo);
 

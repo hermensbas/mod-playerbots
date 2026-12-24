@@ -542,6 +542,19 @@ bool NewRpgBaseAction::TakeFlight(std::vector<uint32> const& taxiNodes, Creature
     return true;
 }
 
+// The bot turns to the object and selects it, as QuestAction::ProcessQuests does. The core does not turn
+// a unit that moves, so the bot stops first.
+void NewRpgBaseAction::TurnToObject(WorldObject* object)
+{
+    if (bot->isMoving())
+        bot->StopMoving();
+
+    if (!bot->HasInArc(CAST_ANGLE_IN_FRONT, object, sPlayerbotAIConfig.SightDistance))
+        bot->SetFacingToObject(object);
+
+    bot->SetTarget(object->GetGUID());
+}
+
 /// @TODO: Fix redundant code
 /// Quest related method refer to TalkToQuestGiverAction.h
 bool NewRpgBaseAction::InteractWithNpcOrGameObjectForQuest(ObjectGuid guid)
@@ -549,6 +562,8 @@ bool NewRpgBaseAction::InteractWithNpcOrGameObjectForQuest(ObjectGuid guid)
     WorldObject* object = ObjectAccessor::GetWorldObject(*bot, guid);
     if (!object || !bot->CanInteractWithQuestGiver(object))
         return false;
+
+    TurnToObject(object);
 
     // Creature* creature = bot->GetNPCIfCanInteractWith(guid, UNIT_NPC_FLAG_NONE);
     // if (creature)
