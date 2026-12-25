@@ -237,9 +237,13 @@ together, but a long trip can still end in front of a mountain or the sea. For s
 
 Bots try the direct way first. They use the nodes when that way does not arrive.
 
-The nodes come from SQL files: the node set of cmangos for WotLK, plus the innkeepers, flight masters and spirit
-healers of this world database that were missing. One of the files removes 351 links that no bot can walk. The
-pictures in `travelnodes/` show the nodes and walking links of each zone.
+The nodes come from SQL files. They hold the result of a full generation (see below) of 2026-12-25 with the stock map
+data of AzerothCore: 4,722 nodes with 21,251 links. It started from the node set of cmangos for WotLK, plus the
+innkeepers, flight masters and spirit healers of this world database that were missing. A simulated bot walked every
+link: 92% to 98% arrive. The pictures in `travelnodes/` show the nodes and walking links of each zone.
+
+The database updater loads these files by itself at the next server start, and replaces all nodes and links. **Did you
+add nodes yourself with `travel savenode`? They are gone after this update: add them again.**
 
 ### Travel node generation
 
