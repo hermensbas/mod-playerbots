@@ -1453,10 +1453,9 @@ bool NewRpgBaseAction::TryCastQuestSpell(float searchRange)
     std::unordered_set<int32> entries;
     for (Quest const* quest : botAI->GetCurrentIncompleteQuests())
     {
-        QuestStatusData const& status = bot->getQuestStatusMap().at(quest->GetQuestId());
-        for (int i = 0; i < QUEST_OBJECTIVES_COUNT; ++i)
-            if (quest->RequiredNpcOrGo[i] > 0 && status.CreatureOrGOCount[i] < quest->RequiredNpcOrGoCount[i])
-                entries.insert(quest->RequiredNpcOrGo[i]);
+        for (int32 marker = 0; marker < QUEST_OBJECTIVES_COUNT; ++marker)
+            if (quest->RequiredNpcOrGo[marker] > 0 && NewRpgHelpers::IsQuestMarkerOpen(bot, quest, marker))
+                entries.insert(quest->RequiredNpcOrGo[marker]);
     }
     // Thirst Unending counts an invisible helper. Arcane Torrent has to hit a Mana Wyrm.
     if (entries.contains(NPC_MANA_TAP_COUNTER))
@@ -1634,10 +1633,13 @@ bool NewRpgBaseAction::TryBuyQuestItem(float searchRange)
     std::unordered_map<uint32, uint32> missing;
     for (Quest const* quest : botAI->GetCurrentIncompleteQuests())
     {
-        QuestStatusData const& status = bot->getQuestStatusMap().at(quest->GetQuestId());
+        auto const status = bot->getQuestStatusMap().find(quest->GetQuestId());
+        if (status == bot->getQuestStatusMap().end())
+            continue;
+
         for (int i = 0; i < QUEST_ITEM_OBJECTIVES_COUNT; ++i)
-            if (quest->RequiredItemId[i] && status.ItemCount[i] < quest->RequiredItemCount[i])
-                missing[quest->RequiredItemId[i]] += quest->RequiredItemCount[i] - status.ItemCount[i];
+            if (quest->RequiredItemId[i] && status->second.ItemCount[i] < quest->RequiredItemCount[i])
+                missing[quest->RequiredItemId[i]] += quest->RequiredItemCount[i] - status->second.ItemCount[i];
     }
     if (missing.empty())
     {
