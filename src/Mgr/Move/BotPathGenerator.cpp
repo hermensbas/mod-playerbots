@@ -47,6 +47,11 @@ namespace
     // is that of cmangos. The others are for a search that runs out of nodes with the pair before it.
     constexpr std::array<std::pair<float, float>, 3> MOB_AREA_COSTS = {{{5.0f, 20.0f}, {2.0f, 5.0f}, {1.0f, 1.0f}}};
 
+    // One path does not go farther than about this. A search for a destination beyond it always runs out of nodes, and
+    // the next path goes on from its end. So it keeps the full cost, or a bot walks through all creatures on a long
+    // trip.
+    constexpr float LOWER_COST_MAX_DISTANCE = 600.0f;
+
     // A swimmer goes in a straight line where the water has no navmesh. The line is tested against the ground at these
     // steps.
     constexpr float SWIM_CHECK_STEP = 5.0f;
@@ -696,6 +701,7 @@ void BotPathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 
             // With their full cost a search can spend its node pool outside of them, and end on the nearest cheap poly
             // (the hill above a cave, another level). Only then try again with a lower cost, the last time as normal
             // ground.
+            bool const canLowerCost = (endPos - startPos).length() < LOWER_COST_MAX_DISTANCE;
             for (auto const& [proximityCost, aggroCost] : MOB_AREA_COSTS)
             {
                 _filter.setAreaCost(NAV_AREA_MOB_PROXIMITY, proximityCost);
@@ -710,7 +716,7 @@ void BotPathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 
                     (int*)&_polyLength,
                     GetPolyPathLimit());   // max number of polygons in output path
 
-                if (!dtStatusDetail(dtResult, DT_OUT_OF_NODES))
+                if (!dtStatusDetail(dtResult, DT_OUT_OF_NODES) || !canLowerCost)
                     break;
             }
             _filter.setAreaCost(NAV_AREA_MOB_PROXIMITY, MOB_AREA_COSTS[0].first);
