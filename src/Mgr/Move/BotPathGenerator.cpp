@@ -18,6 +18,7 @@
 #include "Playerbots.h"
 #include "WorldSession.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <memory>
 #include <mutex>
@@ -38,8 +39,13 @@ namespace
     constexpr uint32 MAX_STRAIGHT_LINE_REMOVALS = 6;
 
     // The query of the core visits at most 1024 polys in one search. With that a route through a city
-    // or up a tree house ends halfway, and a bot has no player who steers it around the dead end.
-    constexpr int NAV_QUERY_NODES = 4096;
+    // or up a tree house ends halfway, and a bot has no player who steers it around the dead end. A way around creatures
+    // (MOB_AREA_COSTS) also needs more of them.
+    constexpr int NAV_QUERY_NODES = 8192;
+
+    // The cost of the ground near creatures, and of the ground where they notice the bot (MarkNavArea). The first pair
+    // is that of cmangos. The others are for a search that runs out of nodes with the pair before it.
+    constexpr std::array<std::pair<float, float>, 3> MOB_AREA_COSTS = {{{5.0f, 20.0f}, {2.0f, 5.0f}, {1.0f, 1.0f}}};
 
     // A unit less deep than this is at the surface: the search from there gives the same path.
     constexpr float MIN_DEPTH_FOR_SURFACE_START = 1.0f;
@@ -413,43 +419,6 @@ void BotPathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 
     dtPolyRef startPoly = GetPolyByLocation(startPoint, &distToStartPoly);
     dtPolyRef endPoly = GetPolyByLocation(endPoint, &distToEndPoly);
 
-    // The mob areas make a path go around mobs. When the source or the destination
-    // is in such an area, the path must go into it, so the areas cost as normal ground for this path.
-    // With their full cost the search spends its node pool outside and ends on the nearest cheap poly
-    // (the hill above a cave, another level).
-    struct MobAreaCostOverride
-    {
-        dtQueryFilter& filter;
-        float proximityCost = 0.0f;
-        float aggroCost = 0.0f;
-        bool active = false;
-
-        ~MobAreaCostOverride()
-        {
-            if (!active)
-                return;
-
-            filter.setAreaCost(NAV_AREA_MOB_PROXIMITY, proximityCost);
-            filter.setAreaCost(NAV_AREA_MOB_AGGRO, aggroCost);
-        }
-    } mobAreaCostOverride{_filter};
-
-    auto const inMobArea = [this](dtPolyRef poly)
-    {
-        unsigned char area = 0;
-        return poly != INVALID_POLYREF && dtStatusSucceed(_navMesh->getPolyArea(poly, &area)) &&
-               (area == NAV_AREA_MOB_PROXIMITY || area == NAV_AREA_MOB_AGGRO);
-    };
-
-    if (inMobArea(startPoly) || inMobArea(endPoly))
-    {
-        mobAreaCostOverride.proximityCost = _filter.getAreaCost(NAV_AREA_MOB_PROXIMITY);
-        mobAreaCostOverride.aggroCost = _filter.getAreaCost(NAV_AREA_MOB_AGGRO);
-        mobAreaCostOverride.active = true;
-        _filter.setAreaCost(NAV_AREA_MOB_PROXIMITY, 1.0f);
-        _filter.setAreaCost(NAV_AREA_MOB_AGGRO, 1.0f);
-    }
-
     _type = PathType(PATHFIND_NORMAL);
 
     // we have a hole in our mesh
@@ -696,15 +665,29 @@ void BotPathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 
         }
         else
         {
-            dtResult = _navMeshQuery->findPath(
-                startPoly,          // start polygon
-                endPoly,            // end polygon
-                startPoint,         // start position
-                endPoint,           // end position
-                &_filter,           // polygon search filter
-                _pathPolyRefs.data(),     // [out] path
-                (int*)&_polyLength,
-                GetPolyPathLimit());   // max number of polygons in output path
+            // The mob areas make a path go around mobs, also when it begins or ends in such an area (as in cmangos).
+            // With their full cost a search can spend its node pool outside of them, and end on the nearest cheap poly
+            // (the hill above a cave, another level). Only then try again with a lower cost, the last time as normal
+            // ground.
+            for (auto const& [proximityCost, aggroCost] : MOB_AREA_COSTS)
+            {
+                _filter.setAreaCost(NAV_AREA_MOB_PROXIMITY, proximityCost);
+                _filter.setAreaCost(NAV_AREA_MOB_AGGRO, aggroCost);
+                dtResult = _navMeshQuery->findPath(
+                    startPoly,          // start polygon
+                    endPoly,            // end polygon
+                    startPoint,         // start position
+                    endPoint,           // end position
+                    &_filter,           // polygon search filter
+                    _pathPolyRefs.data(),     // [out] path
+                    (int*)&_polyLength,
+                    GetPolyPathLimit());   // max number of polygons in output path
+
+                if (!dtStatusDetail(dtResult, DT_OUT_OF_NODES))
+                    break;
+            }
+            _filter.setAreaCost(NAV_AREA_MOB_PROXIMITY, MOB_AREA_COSTS[0].first);
+            _filter.setAreaCost(NAV_AREA_MOB_AGGRO, MOB_AREA_COSTS[0].second);
         }
 
         if (!_polyLength || dtStatusFailed(dtResult))
@@ -922,8 +905,8 @@ void BotPathGenerator::CreateFilter()
     _filter.setExcludeFlags(NAV_MAGMA | NAV_SLIME | BOT_NAV_GROUND_STEEP);
 
     _filter.setAreaCost(NAV_WATER, 20.0f);
-    _filter.setAreaCost(NAV_AREA_MOB_PROXIMITY, 5.0f);
-    _filter.setAreaCost(NAV_AREA_MOB_AGGRO, 20.0f);
+    _filter.setAreaCost(NAV_AREA_MOB_PROXIMITY, MOB_AREA_COSTS[0].first);
+    _filter.setAreaCost(NAV_AREA_MOB_AGGRO, MOB_AREA_COSTS[0].second);
 
     UpdateFilter();
 }
