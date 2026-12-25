@@ -304,8 +304,11 @@ A full generation adds a place of the game data again, for example an innkeeper,
 |---|---|
 | Flying | A bot with a flying mount flies to a destination more than 150 yards away, where flying is allowed. It lands to fight, to talk and to use things (from cmangos). |
 | Home | After a random teleport, the home of the bot is the closest inn (from cmangos). |
-| Creatures on the way | A bot attacks a creature that is about to attack it, instead of walking past (from cmangos). |
+| Creatures on the way | A bot walks around hostile creatures also when its way begins or ends near them (from cmangos). It attacks a creature that is about to attack it, instead of walking past (from cmangos). |
+| A creature that the bot cannot reach | The bot drops it as target after one minute, and leaves it alone for 5 minutes (from cmangos). |
 | Quest items | A bot uses an item only on a creature or object that the quest of that item still needs, and not again on the same one for 20 seconds (from cmangos). It also looks in the scripts and conditions of the database for the creature that the item works on. |
+| Quest markers | A bot also uses the markers for the materials of a quest and for a place to explore. It gets the materials first. In a place to explore, it reports the area trigger, as the client of a player does. |
+| Other quest steps | At the quest place, a bot buys an item that a vendor sells there, casts a spell that the quest wants on a creature (Gift of the Naaru, the Garments quests of the priest), and talks to a creature when that counts for the quest. |
 
 ## Bot strategy
 
