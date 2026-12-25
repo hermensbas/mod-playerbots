@@ -7,12 +7,16 @@
 #include "NewRpgBaseAction.h"
 #include "BotPathGenerator.h"
 #include "BroadcastHelper.h"
+#include "CellImpl.h"
 #include "ChatHelper.h"
+#include "ConditionMgr.h"
 #include "Creature.h"
 #include "DBCStores.h"
 #include "GameObject.h"
 #include "GatherNodeMgr.h"
 #include "GossipDef.h"
+#include "GridNotifiers.h"
+#include "GridNotifiersImpl.h"
 #include "GridTerrainData.h"
 #include "GrindTargetValue.h"
 #include "IVMapMgr.h"
@@ -24,6 +28,7 @@
 #include "ModelIgnoreFlags.h"
 #include "MotionMaster.h"
 #include "MoveSplineInitArgs.h"
+#include "NearestGameObjects.h"
 #include "NewRpgHelpers.h"
 #include "NewRpgInfo.h"
 #include "QuestLevelRules.h"
@@ -47,6 +52,7 @@
 #include "RandomPlayerbotMgr.h"
 #include "SharedDefines.h"
 #include "Spell.h"
+#include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "StatsWeightCalculator.h"
@@ -220,6 +226,192 @@ std::unordered_multimap<uint32, int32> const& QuestItemSources()
 {
     static std::unordered_multimap<uint32, int32> const sources = BuildQuestItemSources();
     return sources;
+}
+
+// The choice of the target for a quest item is that of cmangos (CanUseItemOn::GetQuestItemUse).
+constexpr uint32 QUEST_ITEM_SEARCH_INTERVAL = 2 * IN_MILLISECONDS;
+// An item that works where the bot stands needs its creature or object this near.
+constexpr float QUEST_ITEM_HERE_RADIUS = 40.0f;
+
+constexpr uint32 SPELL_AWAKEN_PEON = 19938;
+constexpr uint32 SPELL_PEON_SLEEP = 17743;
+
+struct QuestItemNeeds
+{
+    // What the quests of the item still need: creature entries, and object entries as negative numbers.
+    std::unordered_set<int32> entries;
+    // A quest of the item asks for items only, not for a creature or an object.
+    bool onlyItems{false};
+    // The quest gave this item to the bot (GetSrcItemId).
+    bool isSourceItem{false};
+};
+
+// Items that work on another creature than the one that counts for the quest.
+void AddSpecialItemTargets(uint32 itemEntry, std::unordered_set<int32>& entries)
+{
+    switch (itemEntry)
+    {
+        case 17117:  // Rat Catcher's Flute
+            entries.insert(13016);  // Deeprun Rat
+            break;
+        case 39253:  // Gift of the Harvester
+            entries.insert(28819);  // Scarlet Miner
+            break;
+        case 39645:  // Makeshift Cover
+            entries.insert(28936);  // Scarlet Commander
+            break;
+        default:
+            break;
+    }
+}
+
+std::map<uint32, QuestItemNeeds> GetUsableQuestItems(Player* bot)
+{
+    std::map<uint32, QuestItemNeeds> items;
+    for (uint16 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
+    {
+        uint32 const questId = bot->GetQuestSlotQuestId(slot);
+        if (!questId || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+            continue;
+
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        if (!quest)
+            continue;
+
+        QuestStatusData const& status = bot->getQuestStatusMap().at(questId);
+        std::unordered_set<int32> entries;
+        bool onlyItems = true;
+        for (int i = 0; i < QUEST_OBJECTIVES_COUNT; ++i)
+        {
+            if (!quest->RequiredNpcOrGo[i] || !quest->RequiredNpcOrGoCount[i])
+                continue;
+
+            onlyItems = false;
+            if (status.CreatureOrGOCount[i] < quest->RequiredNpcOrGoCount[i])
+                entries.insert(quest->RequiredNpcOrGo[i]);
+        }
+
+        auto const add = [&](uint32 itemEntry, bool isSourceItem)
+        {
+            if (!itemEntry || !bot->HasItemCount(itemEntry))
+                return;
+
+            QuestItemNeeds& needs = items[itemEntry];
+            needs.entries.insert(entries.begin(), entries.end());
+            if (!entries.empty())
+                AddSpecialItemTargets(itemEntry, needs.entries);
+            needs.onlyItems |= onlyItems;
+            needs.isSourceItem |= isSourceItem;
+        };
+
+        add(quest->GetSrcItemId(), true);
+        // handed out by the quest (brands, flares, nets, standards)
+        for (int i = 0; i < QUEST_SOURCE_ITEM_IDS_COUNT; ++i)
+            add(quest->ItemDrop[i], false);
+    }
+    return items;
+}
+
+SpellInfo const* GetItemUseSpell(ItemTemplate const* proto)
+{
+    for (uint8 i = 0; i < MAX_ITEM_PROTO_SPELLS; ++i)
+        if (proto->Spells[i].SpellTrigger == ITEM_SPELLTRIGGER_ON_USE && proto->Spells[i].SpellId > 0)
+            return sSpellMgr->GetSpellInfo(proto->Spells[i].SpellId);
+
+    return nullptr;
+}
+
+// How far the first effect of the spell reaches (GetScriptTargetRadius of cmangos).
+float GetQuestItemRadius(Player* bot, SpellInfo const* spellInfo)
+{
+    constexpr float UNLIMITED = 50000.0f;
+    float const castRange = spellInfo->GetMaxRange(spellInfo->IsPositive());
+    SpellEffectInfo const& effect = spellInfo->Effects[EFFECT_0];
+    float radius = effect.HasRadius() ? effect.CalcRadius(bot) : castRange;
+    if (radius >= UNLIMITED)
+        radius = 200.0f;
+    else if (radius <= 0.0f)
+        radius = bot->GetVisibilityRange();
+
+    return castRange > 0.0f ? std::min(radius, castRange) : radius;
+}
+
+// The spell needs no choice of a target, it works where the bot stands.
+bool IsHereUseTarget(uint32 target)
+{
+    switch (target)
+    {
+        case 0:
+        case TARGET_UNIT_CASTER:
+        case TARGET_DEST_HOME:
+        case TARGET_DEST_DB:
+        case TARGET_DEST_CASTER:
+        case TARGET_SRC_CASTER:
+        case TARGET_DEST_CASTER_SUMMON:
+        case TARGET_DEST_CASTER_FRONT_RIGHT:
+        case TARGET_DEST_CASTER_BACK_RIGHT:
+        case TARGET_DEST_CASTER_BACK_LEFT:
+        case TARGET_DEST_CASTER_FRONT_LEFT:
+        case TARGET_DEST_NEARBY_ENTRY:
+        case TARGET_DEST_CASTER_FRONT:
+        case TARGET_DEST_CASTER_BACK:
+        case TARGET_DEST_CASTER_RIGHT:
+        case TARGET_DEST_CASTER_LEFT:
+        case TARGET_DEST_CASTER_FRONT_LEAP:
+        case TARGET_DEST_CASTER_RANDOM:
+        case TARGET_DEST_CASTER_RADIUS:
+        case TARGET_DEST_DEST_RANDOM:
+        case TARGET_DEST_DEST:
+        case TARGET_DEST_DEST_RADIUS:
+            return true;
+        default:
+            return false;
+    }
+}
+
+bool IsNeededCreature(Player* bot, Creature* creature, std::unordered_set<int32> const& entries)
+{
+    return creature->IsInWorld() && creature->IsAlive() && (creature->GetPhaseMask() & bot->GetPhaseMask()) &&
+           entries.contains(int32(creature->GetEntry()));
+}
+
+bool IsNeededObject(Player* bot, GameObject* go, std::unordered_set<int32> const& entries)
+{
+    return go->IsInWorld() && go->isSpawned() && (go->GetPhaseMask() & bot->GetPhaseMask()) &&
+           entries.contains(-int32(go->GetEntry()));
+}
+
+template <typename Accept>
+Creature* FindNearestCreature(Player* bot, float range, Accept const& accept)
+{
+    std::list<Unit*> units;
+    Acore::AnyUnitInObjectRangeCheck check(bot, range);
+    Acore::UnitListSearcher<Acore::AnyUnitInObjectRangeCheck> searcher(bot, units, check);
+    Cell::VisitObjects(bot, searcher, range);
+
+    Creature* best = nullptr;
+    for (Unit* unit : units)
+        if (Creature* creature = unit->ToCreature())
+            if (accept(creature) && (!best || bot->GetDistance(creature) < bot->GetDistance(best)))
+                best = creature;
+
+    return best;
+}
+
+template <typename Accept>
+GameObject* FindNearestObject(Player* bot, float range, Accept const& accept)
+{
+    std::list<GameObject*> objects;
+    AnyGameObjectInObjectRangeCheck check(bot, range);
+    Acore::GameObjectListSearcher<AnyGameObjectInObjectRangeCheck> searcher(bot, objects, check);
+    Cell::VisitObjects(bot, searcher, range);
+
+    GameObject* best = nullptr;
+    for (GameObject* go : objects)
+        if (accept(go) && (!best || bot->GetDistance(go) < bot->GetDistance(best)))
+            best = go;
+
+    return best;
 }
 }  // namespace
 
@@ -1143,7 +1335,7 @@ bool NewRpgBaseAction::TryUseQuestGO(ObjectGuid& pursuedGO, float searchRange)
 
     auto isValidTarget = [&](GameObject* go) -> bool
     {
-        if (!go || !go->IsInWorld() || !go->isSpawned())
+        if (!go || !go->IsInWorld() || !go->isSpawned() || botAI->rpgInfo.IsQuestTargetUsed(go->GetGUID()))
             return false;
         if (!(go->GetPhaseMask() & bot->GetPhaseMask()))
             return false;
@@ -1161,6 +1353,7 @@ bool NewRpgBaseAction::TryUseQuestGO(ObjectGuid& pursuedGO, float searchRange)
         {
             if (bot->GetDistance(existing) > INTERACTION_DISTANCE)
                 return MoveWorldObjectTo(existing->GetGUID(), INTERACTION_DISTANCE);
+            botAI->rpgInfo.SetQuestTargetUsed(existing->GetGUID());
             existing->Use(bot);
             ForceToWait(2000);
             pursuedGO.Clear();
@@ -1191,6 +1384,7 @@ bool NewRpgBaseAction::TryUseQuestGO(ObjectGuid& pursuedGO, float searchRange)
     if (bot->GetDistance(best) > INTERACTION_DISTANCE)
         return MoveWorldObjectTo(best->GetGUID(), INTERACTION_DISTANCE);
 
+    botAI->rpgInfo.SetQuestTargetUsed(best->GetGUID());
     best->Use(bot);
     ForceToWait(2000);
     pursuedGO.Clear();
@@ -1200,221 +1394,234 @@ bool NewRpgBaseAction::TryUseQuestGO(ObjectGuid& pursuedGO, float searchRange)
 bool NewRpgBaseAction::TryUseQuestItem(ObjectGuid& pursuedGO, ObjectGuid& pursuedTarget, float searchRange)
 {
     if (!bot->IsAlive() || bot->IsBeingTeleported() || bot->IsInFlight() ||
-        bot->GetVehicle() || bot->GetTransport())
+        bot->GetVehicle() || bot->GetTransport() || botAI->IsAirborne())
         return false;
 
-    std::unordered_set<uint32> candidateItemEntries;
-    // src items (the quest gave the bot a single item to use); branch C
-    // (self/area cast) is only safe to fire on these — auto-firing every
-    // ItemDrop on self can burn kill-credit sentinels and trigger
-    // unintended scripted side effects.
-    std::unordered_set<uint32> srcItemEntries;
-    std::unordered_set<uint32> neededCreatureEntries;
-    for (uint16 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
+    NewRpgInfo& info = botAI->rpgInfo;
+    bool const pursues = !pursuedGO.IsEmpty() || !pursuedTarget.IsEmpty();
+    if (!pursues && info.questItemSearch && GetMSTimeDiffToNow(info.questItemSearch) < QUEST_ITEM_SEARCH_INTERVAL)
+        return false;
+
+    std::map<uint32, QuestItemNeeds> const candidates = GetUsableQuestItems(bot);
+    if (candidates.empty())
+        return false;
+
+    info.questItemSearch = getMSTime();
+
+    auto const prepare = [this]()
     {
-        uint32 questId = bot->GetQuestSlotQuestId(slot);
-        if (!questId)
-            continue;
-        if (bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
-            continue;
-        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
-        if (!quest)
-            continue;
-        if (uint32 src = quest->GetSrcItemId())
-        {
-            candidateItemEntries.insert(src);
-            srcItemEntries.insert(src);
-        }
-        // handed out by the quest (brands, flares, nets, standards)
-        for (int i = 0; i < QUEST_SOURCE_ITEM_IDS_COUNT; ++i)
-        {
-            if (uint32 drop = quest->ItemDrop[i])
-                candidateItemEntries.insert(drop);
-        }
-        QuestStatusData const& qs = bot->getQuestStatusMap().at(questId);
-        for (int i = 0; i < QUEST_OBJECTIVES_COUNT; ++i)
-        {
-            int32 entry = quest->RequiredNpcOrGo[i];
-            if (entry <= 0)
-                continue;
-            if (qs.CreatureOrGOCount[i] >= quest->RequiredNpcOrGoCount[i])
-                continue;
-            neededCreatureEntries.insert(uint32(entry));
-        }
-    }
-    if (candidateItemEntries.empty())
-        return false;
+        if (bot->isMoving())
+            bot->StopMoving();
 
-    for (uint32 itemEntry : candidateItemEntries)
+        if (bot->IsMounted())
+            bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
+    };
+    // The target counts as used even when the cast fails, so the bot does not repeat it on every tick.
+    auto const useItem = [&](Item* item, SpellCastTargets const& targets, ObjectGuid target)
+    {
+        info.SetQuestTargetUsed(target);
+        prepare();
+        bot->CastItemUseSpell(item, targets, 1, 0);
+        ForceToWait(2000);
+        return true;
+    };
+
+    for (auto const& [itemEntry, needs] : candidates)
     {
         Item* item = bot->GetItemByEntry(itemEntry);
-        if (!item)
+        if (!item || bot->CanUseItem(item) != EQUIP_ERR_OK)
             continue;
-        ItemTemplate const* proto = item->GetTemplate();
-        if (!proto)
-            continue;
-        uint32 useSpellId = 0;
-        for (uint8 i = 0; i < MAX_ITEM_PROTO_SPELLS; ++i)
-        {
-            if (proto->Spells[i].SpellTrigger != ITEM_SPELLTRIGGER_ON_USE)
-                continue;
-            if (proto->Spells[i].SpellId <= 0)
-                continue;
-            useSpellId = proto->Spells[i].SpellId;
-            break;
-        }
-        if (!useSpellId)
-            continue;
-        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(useSpellId);
-        if (!spellInfo)
+
+        SpellInfo const* spellInfo = GetItemUseSpell(item->GetTemplate());
+        if (!spellInfo || bot->GetSpellHistory()->HasCooldown(spellInfo->Id, itemEntry))
             continue;
 
         // A: spell needs a focus GO (moonwell / lectern / anvil)
         if (uint32 focusId = spellInfo->RequiresSpellFocus)
         {
+            // The quest has creatures or objects to do, and the bot has done them.
+            if (needs.entries.empty() && !needs.onlyItems)
+                continue;
+
             auto focusRadius = [](GameObject* go) -> float
             {
-                GameObjectTemplate const* info = go->GetGOInfo();
                 // half radius so we end up inside, not on the rim
-                return std::max<float>(1.0f, float(info->spellFocus.dist) * 0.5f);
+                return std::max<float>(1.0f, float(go->GetGOInfo()->spellFocus.dist) * 0.5f);
             };
             auto isValidFocus = [&](GameObject* go) -> bool
             {
-                if (!go || !go->IsInWorld() || !go->isSpawned())
+                if (!go || !go->IsInWorld() || !go->isSpawned() || info.IsQuestTargetUsed(go->GetGUID()))
                     return false;
                 if (!(go->GetPhaseMask() & bot->GetPhaseMask()))
                     return false;
                 if (go->HasGameObjectFlag(GO_FLAG_NOT_SELECTABLE))
                     return false;
-                GameObjectTemplate const* info = go->GetGOInfo();
-                if (!info || info->type != GAMEOBJECT_TYPE_SPELL_FOCUS)
-                    return false;
-                return info->spellFocus.focusId == focusId;
+                GameObjectTemplate const* proto = go->GetGOInfo();
+                return proto && proto->type == GAMEOBJECT_TYPE_SPELL_FOCUS && proto->spellFocus.focusId == focusId;
             };
 
             // commitment first
-            if (pursuedGO)
+            GameObject* best = pursuedGO ? botAI->GetGameObject(pursuedGO) : nullptr;
+            if (!isValidFocus(best) || bot->GetDistance(best) > searchRange)
             {
-                GameObject* existing = botAI->GetGameObject(pursuedGO);
-                if (existing && isValidFocus(existing) &&
-                    bot->GetDistance(existing) <= searchRange)
-                {
-                    float radius = focusRadius(existing);
-                    if (bot->GetDistance(existing) > radius)
-                        return MoveWorldObjectTo(existing->GetGUID(), radius);
-                    SpellCastTargets targets;
-                    bot->CastItemUseSpell(item, targets, 1, 0);
-                    ForceToWait(2000);
-                    pursuedGO.Clear();
-                    return true;
-                }
                 pursuedGO.Clear();
+                best = nullptr;
+                float bestDist = searchRange;
+                for (ObjectGuid guid : AI_VALUE(GuidVector, "possible new rpg game objects"))
+                {
+                    GameObject* go = botAI->GetGameObject(guid);
+                    if (!isValidFocus(go))
+                        continue;
+                    float d = bot->GetDistance(go);
+                    if (d >= bestDist)
+                        continue;
+                    best = go;
+                    bestDist = d;
+                }
             }
+            if (!best)
+                continue;
 
-            GuidVector possibleGameObjects = AI_VALUE(GuidVector, "possible new rpg game objects");
-            GameObject* best = nullptr;
-            float bestDist = searchRange;
-            float bestRadius = INTERACTION_DISTANCE;
-            for (ObjectGuid guid : possibleGameObjects)
-            {
-                GameObject* go = botAI->GetGameObject(guid);
-                if (!isValidFocus(go))
-                    continue;
-                float d = bot->GetDistance(go);
-                if (d >= bestDist)
-                    continue;
-                best = go;
-                bestDist = d;
-                bestRadius = focusRadius(go);
-            }
-            if (best)
+            float const radius = focusRadius(best);
+            if (bot->GetDistance(best) > radius)
             {
                 pursuedGO = best->GetGUID();
-                if (bot->GetDistance(best) > bestRadius)
-                    return MoveWorldObjectTo(best->GetGUID(), bestRadius);
-                SpellCastTargets targets;
-                bot->CastItemUseSpell(item, targets, 1, 0);
-                ForceToWait(2000);
+                if (MoveWorldObjectTo(best->GetGUID(), radius))
+                    return true;
+
+                info.SetQuestTargetUsed(best->GetGUID());
                 pursuedGO.Clear();
-                return true;
+                continue;
             }
-            continue;
+
+            pursuedGO.Clear();
+            return useItem(item, SpellCastTargets(), best->GetGUID());
         }
 
+        // From here on an item is only used for a creature or an object that its own quest still needs.
+        if (needs.entries.empty())
+            continue;
+
         // B: spell needs a unit target — walk to the required creature
-        if (spellInfo->NeedsExplicitUnitTarget() && !neededCreatureEntries.empty())
+        if (spellInfo->NeedsExplicitUnitTarget())
         {
             auto isValidCreature = [&](Creature* c) -> bool
             {
-                if (!c || !c->IsInWorld() || !c->IsAlive())
-                    return false;
-                if (!(c->GetPhaseMask() & bot->GetPhaseMask()))
-                    return false;
-                return neededCreatureEntries.count(c->GetEntry()) > 0;
+                return c && IsNeededCreature(bot, c, needs.entries) && !info.IsQuestTargetUsed(c->GetGUID()) &&
+                       (spellInfo->Id != SPELL_AWAKEN_PEON || c->HasAura(SPELL_PEON_SLEEP));
             };
 
             // commitment first
-            if (pursuedTarget)
+            Creature* best = pursuedTarget ? botAI->GetCreature(pursuedTarget) : nullptr;
+            if (!isValidCreature(best) || bot->GetDistance(best) > searchRange)
             {
-                Creature* existing = botAI->GetCreature(pursuedTarget);
-                if (existing && isValidCreature(existing) &&
-                    bot->GetDistance(existing) <= searchRange)
-                {
-                    if (bot->GetDistance(existing) > INTERACTION_DISTANCE)
-                        return MoveWorldObjectTo(existing->GetGUID(), INTERACTION_DISTANCE);
-                    SpellCastTargets targets;
-                    targets.SetUnitTarget(existing);
-                    bot->CastItemUseSpell(item, targets, 1, 0);
-                    ForceToWait(2000);
-                    pursuedTarget.Clear();
-                    return true;
-                }
                 pursuedTarget.Clear();
+                best = FindNearestCreature(bot, searchRange, isValidCreature);
             }
+            if (!best)
+                continue;
 
-            GuidVector possibleTargets = AI_VALUE(GuidVector, "possible new rpg targets");
-            Creature* best = nullptr;
-            float bestDist = searchRange;
-            for (ObjectGuid guid : possibleTargets)
-            {
-                Creature* c = botAI->GetCreature(guid);
-                if (!isValidCreature(c))
-                    continue;
-                float d = bot->GetDistance(c);
-                if (d >= bestDist)
-                    continue;
-                best = c;
-                bestDist = d;
-            }
-            if (best)
+            if (bot->GetDistance(best) > INTERACTION_DISTANCE)
             {
                 pursuedTarget = best->GetGUID();
-                if (bot->GetDistance(best) > INTERACTION_DISTANCE)
-                    return MoveWorldObjectTo(best->GetGUID(), INTERACTION_DISTANCE);
-                SpellCastTargets targets;
-                targets.SetUnitTarget(best);
-                bot->CastItemUseSpell(item, targets, 1, 0);
-                ForceToWait(2000);
+                if (MoveWorldObjectTo(best->GetGUID(), INTERACTION_DISTANCE))
+                    return true;
+
+                info.SetQuestTargetUsed(best->GetGUID());
                 pursuedTarget.Clear();
-                return true;
+                continue;
             }
-            continue;
+
+            pursuedTarget.Clear();
+            prepare();
+            if (!botAI->CanCastSpell(spellInfo->Id, best, false, nullptr, item))
+            {
+                info.SetQuestTargetUsed(best->GetGUID());
+                continue;
+            }
+
+            SpellCastTargets targets;
+            targets.SetUnitTarget(best);
+            return useItem(item, targets, best->GetGUID());
         }
 
-        // C: self / area — fire at bot's position. Restrict to GetSrcItemId
-        // items (the single item the quest hands the bot for self-use, e.g.
-        // a potion). ItemDrop entries can be kill-credit sentinels or
-        // scripted items that should never be auto-used on self.
-        if (!srcItemEntries.count(itemEntry))
+        SpellEffectInfo const& effect = spellInfo->Effects[EFFECT_0];
+        uint32 const targetA = effect.TargetA.GetTarget();
+        uint32 const targetB = effect.TargetB.GetTarget();
+        float const radius = GetQuestItemRadius(bot, spellInfo);
+        ConditionList const* conditions = effect.ImplicitTargetConditions;
+
+        // C: the spell finds the creature by itself — be near one that the quest needs and the spell takes
+        if (targetA == TARGET_UNIT_NEARBY_ENTRY)
+        {
+            Creature* near = FindNearestCreature(bot, radius, [&](Creature* c)
+            {
+                return IsNeededCreature(bot, c, needs.entries) && !info.IsQuestTargetUsed(c->GetGUID()) && conditions &&
+                       sConditionMgr->IsObjectMeetToConditions(c, bot, *conditions);
+            });
+            if (!near)
+                continue;
+
+            return useItem(item, SpellCastTargets(), near->GetGUID());
+        }
+
+        // D: spell needs a game object — walk to the required one
+        bool const picksObject = targetA == TARGET_GAMEOBJECT_TARGET || targetB == TARGET_GAMEOBJECT_TARGET;
+        if (picksObject || targetA == TARGET_GAMEOBJECT_NEARBY_ENTRY || targetB == TARGET_GAMEOBJECT_NEARBY_ENTRY)
+        {
+            auto isValidObject = [&](GameObject* go) -> bool
+            {
+                return go && IsNeededObject(bot, go, needs.entries) && !info.IsQuestTargetUsed(go->GetGUID()) &&
+                       !(picksObject && go->HasGameObjectFlag(GO_FLAG_NOT_SELECTABLE));
+            };
+
+            // commitment first
+            GameObject* best = pursuedGO ? botAI->GetGameObject(pursuedGO) : nullptr;
+            if (!isValidObject(best) || bot->GetDistance(best) > searchRange)
+            {
+                pursuedGO.Clear();
+                best = FindNearestObject(bot, searchRange, isValidObject);
+            }
+            if (!best)
+                continue;
+
+            if (bot->GetDistance(best) > INTERACTION_DISTANCE)
+            {
+                pursuedGO = best->GetGUID();
+                if (MoveWorldObjectTo(best->GetGUID(), INTERACTION_DISTANCE))
+                    return true;
+
+                info.SetQuestTargetUsed(best->GetGUID());
+                pursuedGO.Clear();
+                continue;
+            }
+
+            pursuedGO.Clear();
+            SpellCastTargets targets;
+            if (picksObject)
+                targets.SetGOTarget(best);
+            return useItem(item, targets, best->GetGUID());
+        }
+
+        // E: self / area — fire at bot's position, near a creature or an object that the quest needs. Restrict to
+        // GetSrcItemId items (the single item the quest hands the bot for self-use, e.g. a potion). ItemDrop
+        // entries can be kill-credit sentinels or scripted items that should never be auto-used on self.
+        if (!needs.isSourceItem || info.IsQuestTargetUsed(bot->GetGUID()) ||
+            (!IsHereUseTarget(targetA) && !(spellInfo->Targets & TARGET_FLAG_DEST_LOCATION)))
             continue;
+
+        float const hereRadius = std::min(radius, QUEST_ITEM_HERE_RADIUS);
+        auto const needsCreature = [&](Creature* c) { return IsNeededCreature(bot, c, needs.entries); };
+        auto const needsObject = [&](GameObject* go) { return IsNeededObject(bot, go, needs.entries); };
+        if (!FindNearestCreature(bot, hereRadius, needsCreature) && !FindNearestObject(bot, hereRadius, needsObject))
+            continue;
+
         SpellCastTargets targets;
         if (spellInfo->IsTargetingArea())
             targets.SetDst(*bot);
         else
             targets.SetUnitTarget(bot);
-        bot->CastItemUseSpell(item, targets, 1, 0);
-        ForceToWait(2000);
-        return true;
+        return useItem(item, targets, bot->GetGUID());
     }
 
     return false;

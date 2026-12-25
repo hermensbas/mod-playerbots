@@ -68,7 +68,7 @@ protected:
     bool TryUseQuestGO(ObjectGuid& pursuedGO, float searchRange = 60.0f);
 
     // Fire a quest item's OnUse spell at the right target: a spell-focus
-    // GO (moonwell), a required creature, or the bot itself.
+    // GO (moonwell), a required creature or object, or the bot itself near one.
     bool TryUseQuestItem(ObjectGuid& pursuedGO, ObjectGuid& pursuedTarget, float searchRange = 60.0f);
 
     // True when a quest-relevant mob is within range — used during

@@ -192,6 +192,25 @@ struct NewRpgInfo
     GuidSet ignoredQuestGivers;  // skipped until the next IDLE
     // END QUEST GIVER
 
+    // QUEST ITEM
+    uint32 questItemSearch{0};  // the last time the bot looked for a target
+    // Where the bot used a quest item or a quest object, and when. It does not take the same target again for
+    // some time (the "quest item used targets" of cmangos), so a use without effect does not repeat on every tick.
+    std::unordered_map<ObjectGuid, uint32> usedQuestTargets;
+    static constexpr uint32 USED_QUEST_TARGET_WAIT = 20 * IN_MILLISECONDS;
+    void SetQuestTargetUsed(ObjectGuid target)
+    {
+        std::erase_if(usedQuestTargets,
+                      [](auto const& used) { return GetMSTimeDiffToNow(used.second) >= USED_QUEST_TARGET_WAIT; });
+        usedQuestTargets[target] = getMSTime();
+    }
+    bool IsQuestTargetUsed(ObjectGuid target) const
+    {
+        auto const used = usedQuestTargets.find(target);
+        return used != usedQuestTargets.end() && GetMSTimeDiffToNow(used->second) < USED_QUEST_TARGET_WAIT;
+    }
+    // END QUEST ITEM
+
     using RpgData = std::variant<
         Idle,
         GoGrind,
