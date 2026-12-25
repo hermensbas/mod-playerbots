@@ -2216,9 +2216,8 @@ bool NewRpgBaseAction::GetQuestPOIPosAndObjectiveIdx(uint32 questId, std::vector
         return false;
     }
 
-    QuestStatusData const& q_status = bot->getQuestStatusMap().at(questId);
-
-    if (toComplete && q_status.Status == QUEST_STATUS_COMPLETE)
+    QuestStatus const status = bot->GetQuestStatus(questId);
+    if (toComplete && status == QUEST_STATUS_COMPLETE)
     {
         for (QuestPOI const& qPoi : *poiVector)
         {
@@ -2238,7 +2237,7 @@ bool NewRpgBaseAction::GetQuestPOIPosAndObjectiveIdx(uint32 questId, std::vector
         return true;
     }
 
-    if (q_status.Status != QUEST_STATUS_INCOMPLETE)
+    if (status != QUEST_STATUS_INCOMPLETE)
         return false;
 
     // First the materials: at the marker of an item that is made of them, the bot can only use them.
