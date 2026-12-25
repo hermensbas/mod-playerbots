@@ -532,8 +532,20 @@ float TravelNodePath::getCost(Player* bot, uint32 cGold)
         // A static portal of the other faction does not work for the bot.
         if (getPathType() == TravelNodePathType::staticPortal && pathObject)
         {
-            if (!sObjectMgr->GetGameObjectTemplate(pathObject))
+            GameObjectTemplate const* portal = sObjectMgr->GetGameObjectTemplate(pathObject);
+            if (!portal)
                 return -1.0f;
+
+            // Neither does a portal with a condition that the bot does not meet (Spell::CheckCast): the portals to the
+            // Blasted Lands are for level 58 and higher. The bot would click such a portal again and again.
+            if (portal->type == GAMEOBJECT_TYPE_SPELLCASTER)
+            {
+                ConditionList const conditions = sConditionMgr->GetConditionsForNotGroupedEntry(
+                    CONDITION_SOURCE_TYPE_SPELL, portal->spellcaster.spellId);
+                ConditionSourceInfo info(bot, bot);
+                if (!conditions.empty() && !sConditionMgr->IsObjectMeetToConditions(info, conditions))
+                    return -1.0f;
+            }
 
             GameObjectTemplateAddon const* addon = sObjectMgr->GetGameObjectTemplateAddon(pathObject);
             FactionTemplateEntry const* portalFaction =
