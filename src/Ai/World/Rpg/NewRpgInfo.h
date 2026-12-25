@@ -183,6 +183,9 @@ struct NewRpgInfo
     WorldPosition moveObjectPos;
     // The last step of the movement code (EmitDebugMove), for the log line of a trip that ends. String literals.
     char const* lastMoveStep = "none";
+    // The step at which the last move to the destination of the trip failed.
+    char const* lastFailedStep = "none";
+    char const* lastFailedResult = "";
     char const* lastMoveResult = "";
     uint32 lastMoveTime = 0;
     // The time of the last mount for a trip (MoveFarTo).

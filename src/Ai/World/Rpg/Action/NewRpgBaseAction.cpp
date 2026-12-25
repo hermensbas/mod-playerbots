@@ -752,7 +752,11 @@ bool NewRpgBaseAction::MoveFarTo(WorldPosition dest, bool countRetry)
 
     // No path. The status update ends the status when this passes MOVE_FAR_MAX_RETRY.
     if (countRetry)
+    {
         info.moveFarRetry += 2;
+        info.lastFailedStep = info.lastMoveStep;
+        info.lastFailedResult = info.lastMoveResult;
+    }
 
     return false;
 }
