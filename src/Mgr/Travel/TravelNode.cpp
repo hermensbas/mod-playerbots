@@ -513,8 +513,13 @@ float TravelNodePath::getCost(Player* bot, uint32 cGold)
         // raid group (MapMgr::PlayerCannotEnter). The bot would walk to the entrance again and again.
         if (getPathType() == TravelNodePathType::portal && pathObject)
         {
+            // The nodes also have triggers without a teleport in this server, such as the transporter in Booty Bay and
+            // the waygates. A bot does nothing there (AreaTriggerAction), and would stand in the trigger without end.
             AreaTriggerTeleport const* teleport = sObjectMgr->GetAreaTriggerTeleport(pathObject);
-            MapEntry const* targetMap = teleport ? sMapStore.LookupEntry(teleport->target_mapId) : nullptr;
+            if (!teleport)
+                return -1.0f;
+
+            MapEntry const* targetMap = sMapStore.LookupEntry(teleport->target_mapId);
             if (targetMap && targetMap->Instanceable())
             {
                 Group const* group = bot->GetGroup();
