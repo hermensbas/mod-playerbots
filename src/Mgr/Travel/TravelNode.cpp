@@ -158,7 +158,8 @@ namespace
         return distance / speed + speed / acceleration;
     }
 
-    // Height of the dock above the stop of a ship or zeppelin, by display id (cmangos values).
+    // Height of the dock above the stop of a ship or zeppelin, by display id. cmangos has no value for the zeppelins to
+    // Northrend; their docks are as far below the stop as those of the other zeppelins.
     float GetShipDockHeight(uint32 displayId)
     {
         switch (displayId)
@@ -166,6 +167,7 @@ namespace
             case 3015:  // Boat
                 return 6.0f;
             case 3031:  // Zeppelin
+            case 7546:  // Zeppelin, Horde (to Northrend)
                 return -17.0f;
             case 7087:  // Moonspray
                 return 4.88f;
