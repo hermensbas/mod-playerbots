@@ -837,6 +837,8 @@ public:
     void addManualNodes();
     // Add a node on the navmesh near the stop of a transport, linked to the stop (cmangos makeDockNode).
     void makeDockNode(TravelNode* node, WorldPosition pos, std::string const& dockName);
+    // The stops for which the log already says that there is no dock.
+    std::unordered_set<TravelNode const*> stopsWithoutDock;
 
     struct WalkLink
     {

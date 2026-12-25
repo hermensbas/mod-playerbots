@@ -10,6 +10,7 @@
 #include "BudgetValues.h"
 #include "ConditionMgr.h"
 #include "DBCStores.h"
+#include "DetourCommon.h"
 #include "GameTime.h"
 #include "GridTerrainLoader.h"
 #include "Group.h"
@@ -103,6 +104,12 @@ namespace
     };
     constexpr std::array<DockSearchBox, 3> DOCK_SEARCH_BOXES = {{{20.0f, 1.0f}, {30.0f, 2.0f}, {40.0f, 3.0f}}};
     constexpr float DOCK_NODE_MERGE_RANGE = 1.0f;
+
+    // The first choice for a dock is a point in this box around the stop from which the bot can walk away: the piece of
+    // navmesh that it belongs to has at least this many polys.
+    constexpr DockSearchBox DOCK_WAY_OUT_BOX = {20.0f, 6.0f};
+    constexpr size_t DOCK_WAY_OUT_POLYS = 400;
+    constexpr float DOCK_WAY_OUT_GRID_RANGE = 200.0f;
 
     // A new node with the name of an old node within this distance is the same place: in another world database the
     // innkeeper or spirit healer stands a little further.
@@ -347,6 +354,108 @@ namespace
                 pos = ground;
                 return true;
             }
+        }
+
+        return false;
+    }
+
+    bool HasWayOut(dtNavMesh const* navMesh, dtQueryFilter const& filter, dtPolyRef start)
+    {
+        std::unordered_set<dtPolyRef> visited = {start};
+        std::queue<dtPolyRef> open;
+        open.push(start);
+        while (!open.empty() && visited.size() < DOCK_WAY_OUT_POLYS)
+        {
+            dtMeshTile const* tile = nullptr;
+            dtPoly const* poly = nullptr;
+            dtPolyRef const ref = open.front();
+            open.pop();
+            if (dtStatusFailed(navMesh->getTileAndPolyByRef(ref, &tile, &poly)))
+                continue;
+
+            for (uint32 i = poly->firstLink; i != DT_NULL_LINK; i = tile->links[i].next)
+            {
+                dtPolyRef const next = tile->links[i].ref;
+                dtMeshTile const* nextTile = nullptr;
+                dtPoly const* nextPoly = nullptr;
+                if (next && !visited.contains(next) &&
+                    dtStatusSucceed(navMesh->getTileAndPolyByRef(next, &nextTile, &nextPoly)) &&
+                    filter.passFilter(next, nextTile, nextPoly))
+                {
+                    visited.insert(next);
+                    open.push(next);
+                }
+            }
+        }
+
+        return visited.size() >= DOCK_WAY_OUT_POLYS;
+    }
+
+    // Move the position of a stop to the nearest point near it from which the bot can walk away. The nearest ground is
+    // not always such a point: between the two lifts of Thunder Bluff stands a block that no path leaves, half a yard
+    // nearer to the stops than the landings.
+    bool FindDockWithWayOut(WorldPosition& pos)
+    {
+        // The way out can lead over the next grids.
+        for (float const x : {-DOCK_WAY_OUT_GRID_RANGE, DOCK_WAY_OUT_GRID_RANGE})
+            for (float const y : {-DOCK_WAY_OUT_GRID_RANGE, DOCK_WAY_OUT_GRID_RANGE})
+                LoadTerrainAt(WorldPosition(pos.GetMapId(), pos.GetPositionX() + x, pos.GetPositionY() + y,
+                                            pos.GetPositionZ()));
+
+        Map* map = LoadTerrainAt(pos);
+        dtNavMeshQuery const* query =
+            map ? map->GetMapCollisionData().GetMMapData().GetNavMeshQuery() : nullptr;
+        if (!query)
+            return false;
+
+        dtQueryFilter dockFilter;
+        dockFilter.setIncludeFlags(NAV_GROUND);
+        dockFilter.setExcludeFlags(BOT_NAV_GROUND_STEEP | NAV_WATER | NAV_MAGMA | NAV_SLIME);
+
+        // Detour stores coordinates as {Y, Z, X}.
+        float const center[VERTEX_SIZE] = {pos.GetPositionY(), pos.GetPositionZ(), pos.GetPositionX()};
+        float const extents[VERTEX_SIZE] = {DOCK_WAY_OUT_BOX.range, DOCK_WAY_OUT_BOX.height, DOCK_WAY_OUT_BOX.range};
+        std::array<dtPolyRef, 1024> polys;
+        int polyCount = 0;
+        if (dtStatusFailed(query->queryPolygons(center, extents, &dockFilter, polys.data(), &polyCount,
+                                                int(polys.size()))))
+            return false;
+
+        struct DockPoint
+        {
+            float distance;
+            dtPolyRef poly;
+            std::array<float, VERTEX_SIZE> point;
+        };
+        std::vector<DockPoint> points;
+        for (int i = 0; i < polyCount; ++i)
+        {
+            // The search finds a poly that touches the box. Its nearest point can be outside the box.
+            DockPoint dock{0.0f, polys[i], {}};
+            if (dtStatusFailed(query->closestPointOnPoly(polys[i], center, dock.point.data(), nullptr)) ||
+                dtVdist2D(center, dock.point.data()) > DOCK_WAY_OUT_BOX.range ||
+                std::fabs(center[1] - dock.point[1]) > DOCK_WAY_OUT_BOX.height)
+                continue;
+
+            dock.distance = dtVdist(center, dock.point.data());
+            points.push_back(dock);
+        }
+        std::sort(points.begin(), points.end(),
+                  [](DockPoint const& a, DockPoint const& b) { return a.distance < b.distance; });
+
+        // The bot walks and swims, but does not climb steep ground (BotPathGenerator).
+        dtQueryFilter walkFilter;
+        walkFilter.setIncludeFlags(NAV_GROUND | NAV_WATER);
+        walkFilter.setExcludeFlags(NAV_MAGMA | NAV_SLIME | BOT_NAV_GROUND_STEEP);
+        for (DockPoint const& dock : points)
+        {
+            if (!HasWayOut(query->getAttachedNavMesh(), walkFilter, dock.poly))
+                continue;
+
+            pos.setX(dock.point[2]);
+            pos.setY(dock.point[0]);
+            pos.setZ(dock.point[1]);
+            return true;
         }
 
         return false;
@@ -3380,6 +3489,8 @@ void TravelNodeMap::generateAreaTriggerNodes()
 
 void TravelNodeMap::generateTransportNodes()
 {
+    stopsWithoutDock.clear();
+
     for (auto const& itr : *sObjectMgr->GetGameObjectTemplates())
     {
         GameObjectTemplate const* data = &itr.second;
@@ -3498,21 +3609,23 @@ void TravelNodeMap::makeDockNode(TravelNode* node, WorldPosition pos, std::strin
     LoadTerrainAt(pos);
 
     WorldPosition dockPos = pos;
-    bool found = false;
+    bool found = FindDockWithWayOut(dockPos);
     for (DockSearchBox const& box : DOCK_SEARCH_BOXES)
     {
-        dockPos = pos;
-        if (dockPos.ClosestCorrectPoint(box.range, box.height))
-        {
-            found = true;
+        if (found)
             break;
-        }
+
+        dockPos = pos;
+        found = dockPos.ClosestCorrectPoint(box.range, box.height);
     }
 
     // Without a dock the bots cannot reach this stop, and no route uses the transport here. Log it, so
-    // that the place can get a manual node.
+    // that the place can get a manual node. A lift has many frames at the same stop: log it once.
     if (!found)
     {
+        if (!stopsWithoutDock.insert(node).second)
+            return;
+
         LOG_ERROR("playerbots", "Travel node generation: no navmesh for a dock of {} near map {} ({}, {}, {}).",
                   node->getName(), pos.GetMapId(), pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ());
         return;
