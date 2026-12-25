@@ -510,6 +510,9 @@ struct PathNodePoint
 class TravelPath
 {
 public:
+    // Squared distance above which two successive points are not connected (about 11 yards).
+    static constexpr float MAX_HOP_SQ = 125.0f;
+
     TravelPath() {}
     TravelPath(std::vector<PathNodePoint> fullPath1)
     {

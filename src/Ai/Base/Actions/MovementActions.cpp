@@ -65,6 +65,9 @@ constexpr float DIRECT_PATH_REACH_DISTANCE = 10.0f;
 // DispatchMovement checks this many points of the clipped path: the end, then halfway back, and so on.
 constexpr uint32 DISPATCH_PROBE_ATTEMPTS = 4;
 
+// A search across a gap in the path arrives when it ends this near to the point on the other side.
+constexpr float GAP_ARRIVE_DISTANCE = 5.0f;
+
 // A bot that leaves a lift goes at least this far from the middle of it.
 constexpr float LIFT_LEAVE_RANGE = 10.0f;
 
@@ -4223,7 +4226,13 @@ bool MovementAction::DispatchMovement(TravelPath movePath, bool generatePath, bo
         // straight line through the geometry, and a path that ends where the bot stands does not move
         // it. Try the end of the clipped path, then earlier points of it, and send the bot to the end of
         // the first path that makes progress.
+        //
+        // Where the path has a gap in front of the bot (see ClipPath), the search has to arrive on the other side. A
+        // search that stops before it takes the bot to a place below or above that side. The nearest point of the
+        // path is then the start of the gap, and the bot walks between the two without end.
         WorldPosition const botPos(bot);
+        bool const atGap = path.size() > 1 && path[0].sqDistance(path[1]) > TravelPath::MAX_HOP_SQ &&
+                           botPos.GetExactDist(&path[0]) < sPlayerbotAIConfig.TooCloseDistance;
         bool found = false;
         size_t candidate = path.size() - 1;
         for (uint32 attempt = 0; attempt < DISPATCH_PROBE_ATTEMPTS; ++attempt)
@@ -4236,7 +4245,8 @@ bool MovementAction::DispatchMovement(TravelPath movePath, bool generatePath, bo
             G3D::Vector3 const& end = probe.GetActualEndPosition();
             bool const usable = !(type & (PATHFIND_NOPATH | PATHFIND_SHORT)) && type != PATHFIND_SHORTCUT &&
                                 type != PATHFIND_BLANK &&
-                                botPos.GetExactDist(end.x, end.y, end.z) >= NO_PROGRESS_DISTANCE;
+                                botPos.GetExactDist(end.x, end.y, end.z) >= NO_PROGRESS_DISTANCE &&
+                                (!atGap || point.GetExactDist(end.x, end.y, end.z) <= GAP_ARRIVE_DISTANCE);
             if (usable)
             {
                 movePosition = WorldPosition(point.GetMapId(), end.x, end.y, end.z);

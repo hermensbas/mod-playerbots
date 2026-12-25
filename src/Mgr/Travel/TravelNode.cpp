@@ -38,9 +38,6 @@
 
 namespace
 {
-    // Squared distance above which two successive path points are not connected (about 11 yards).
-    constexpr float MAX_PATH_HOP_SQ = 125.0f;
-
     // cmangos puts the node of an area trigger this far below the centre of the trigger, near the ground.
     // From there it goes to the walkable ground (SnapToGround). A node this near to that ground belongs
     // to the trigger.
@@ -1702,7 +1699,7 @@ void TravelPath::ClipPath(PlayerbotAI* ai, Unit* mover, bool ignoreEnemyTargets)
         else if (pathLength > CLIP_WINDING_LENGTH &&
                  pathLength > CLIP_WINDING_RATIO * p->point.distance(fullPath.begin()->point))
             endP = p;
-        else if (p->point.sqDistance(prevP->point) > MAX_PATH_HOP_SQ &&
+        else if (p->point.sqDistance(prevP->point) > TravelPath::MAX_HOP_SQ &&
                  (prevP != fullPath.begin() || !atFirstPoint))
         {
             endP = prevP;
@@ -4774,8 +4771,8 @@ void TravelNodeMap::RepairLoadedPaths()
                     // belongs to other node positions (an import of nodes from another graph). The route
                     // must not follow it: mark the link incomplete, so that the bot paths that leg live
                     // (TravelNodeRoute::buildPath).
-                    if (points.front().sqDistance(startPos) > MAX_PATH_HOP_SQ ||
-                        points.back().sqDistance(endPos) > MAX_PATH_HOP_SQ)
+                    if (points.front().sqDistance(startPos) > TravelPath::MAX_HOP_SQ ||
+                        points.back().sqDistance(endPos) > TravelPath::MAX_HOP_SQ)
                     {
                         path.setComplete(false);
                         ++misplaced;
@@ -4785,14 +4782,15 @@ void TravelNodeMap::RepairLoadedPaths()
                     // A node position can be off the navmesh, for example above the ground. The stored path
                     // then jumps from the node to its first navmesh point. Remove the node position, so the
                     // bot is not sent to a point that it cannot reach.
-                    if (points.size() > 2 && points[0].sqDistance(points[1]) > MAX_PATH_HOP_SQ)
+                    if (points.size() > 2 && points[0].sqDistance(points[1]) > TravelPath::MAX_HOP_SQ)
                     {
                         points.erase(points.begin());
                         ++trimmed;
                         changed = true;
                     }
 
-                    if (points.size() > 2 && points[points.size() - 2].sqDistance(points.back()) > MAX_PATH_HOP_SQ)
+                    if (points.size() > 2 &&
+                        points[points.size() - 2].sqDistance(points.back()) > TravelPath::MAX_HOP_SQ)
                     {
                         points.pop_back();
                         ++trimmed;
