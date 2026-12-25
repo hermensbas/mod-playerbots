@@ -152,6 +152,8 @@ struct NewRpgInfo
     uint32 travelStart{0};
     uint32 travelLimit{0};
     float travelDistance{0.0f};
+    // The fights since the start of the trip or its last extension.
+    uint32 travelFights{0};
     // How many times the trip to moveFarPos got a new time limit (extendRetryCount of the cmangos travel target).
     uint32 travelExtensions{0};
     static constexpr uint32 MAX_TRAVEL_EXTENSIONS = 5;
@@ -160,6 +162,7 @@ struct NewRpgInfo
         travelStart = getMSTime();
         travelLimit = limit;
         travelDistance = distance;
+        travelFights = 0;
     }
     // Returns the time of the trip in ms.
     uint32 EndTravel()

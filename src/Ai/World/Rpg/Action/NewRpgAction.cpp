@@ -305,8 +305,10 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
                             bot->GetExactDist(info.moveFarPos) < info.travelDistance * TRAVEL_NEARER_RATIO;
 
         // Fights and rests on the way take time too. As in cmangos, the bot goes on to the same destination with a new
-        // time limit. cmangos also does that for a bot that did not come nearer.
-        if (nearer && info.travelExtensions < NewRpgInfo::MAX_TRAVEL_EXTENSIONS &&
+        // time limit. cmangos also does that for a bot that did not come nearer. Here only after a fight: a bot can run
+        // away from its destination, or die and start again at the graveyard. Without a fight it does not get there.
+        bool const hadFight = info.travelFights > 0;
+        if ((nearer || hadFight) && info.travelExtensions < NewRpgInfo::MAX_TRAVEL_EXTENSIONS &&
             roll_chance_i(TRAVEL_EXTENSION_CHANCE))
         {
             // The time of a trip does not count for the quest (NewRpgDoQuestAction).
@@ -322,7 +324,7 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
         }
 
         // This bot does not get there, for example under a tower: leave that destination alone for some time.
-        if (!nearer)
+        if (!nearer && (!hadFight || info.travelExtensions >= NewRpgInfo::MAX_TRAVEL_EXTENSIONS))
             BlockDestination();
 
         char const* const doing = bot->IsInCombat()   ? "in combat"
@@ -330,9 +332,10 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
                                   : bot->IsRooted()   ? "rooted"
                                   : bot->IsSitState() ? "sitting"
                                                       : "standing";
-        LOG_DEBUG("playerbots", "[New RPG] {} ends status {}: the trip takes too long ({}), {:.0f} of {:.0f} yards "
+        LOG_DEBUG("playerbots", "[New RPG] {} ends status {}: the trip takes too long ({}{}), {:.0f} of {:.0f} yards "
                   "left, last step {} {} {} seconds ago, {}", bot->GetName(), uint32(status),
-                  nearer ? "came nearer" : "not nearer", WorldPosition(bot).distance(info.moveFarPos),
+                  nearer ? "came nearer" : "not nearer", hadFight ? ", had a fight" : "",
+                  WorldPosition(bot).distance(info.moveFarPos),
                   info.travelDistance, info.lastMoveStep, info.lastMoveResult,
                   GetMSTimeDiffToNow(info.lastMoveTime) / IN_MILLISECONDS, doing);
         info.ChangeToIdle();

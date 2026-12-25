@@ -1667,7 +1667,10 @@ void PlayerbotAI::ChangeEngineOnCombat()
     // that waits at each target.
     Value<time_t>* combatStart = aiObjectContext->GetValue<time_t>("combat start time");
     if (!combatStart->Get())
+    {
         fightStart = {uint32(bot->GetHealthPct()), uint32(bot->GetPowerPct(POWER_MANA)), progressKills};
+        ++rpgInfo.travelFights;
+    }
 
     if (!combatStart->Get() || HasStrategy("wait for attack", BOT_STATE_COMBAT))
         combatStart->Set(time(nullptr));
