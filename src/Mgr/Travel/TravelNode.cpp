@@ -3225,6 +3225,8 @@ void TravelNodeMap::generateStartNodes()
     startNames[RACE_TAUREN] = "Tauren";
     startNames[RACE_GNOME] = "Dwarf and Gnome";
     startNames[RACE_TROLL] = "Orc and Troll";
+    startNames[RACE_BLOODELF] = "Blood elf";
+    startNames[RACE_DRAENEI] = "Draenei";
 
     for (uint32 i = 0; i < sRaceMgr->GetMaxRaces(); i++)
     {
@@ -3504,9 +3506,17 @@ void TravelNodeMap::generateElevatorNodes(uint32 entry, GameObjectTemplate const
             return node;
         };
 
+        // From stop to stop (cmangos). A ride without points is not in the path of the bot, which then walks into the
+        // shaft.
+        auto const makeRide = [entry](TravelNode* from, TravelNode* to, float time)
+        {
+            TravelNodePath ride(0.1f, time, (uint8)TravelNodePathType::transport, entry, true);
+            ride.setPath({*from->getPosition(), *to->getPosition()});
+            from->setPathTo(to, ride);
+        };
+
         TravelNode* prevNode = nullptr;
         WorldPosition lastPos;
-        std::vector<WorldPosition> ppath;
         float timeStart = 0.0f;
 
         // A stop is where two frames in a row have the same position.
@@ -3514,23 +3524,15 @@ void TravelNodeMap::generateElevatorNodes(uint32 entry, GameObjectTemplate const
         {
             WorldPosition pos = framePosition(frame);
 
-            if (prevNode)
-                ppath.push_back(pos);
-
             if (pos.distance(lastPos) == 0.0f)
             {
                 TravelNode* node = addStop(pos, false);
 
-                if (!prevNode)
-                    ppath.push_back(pos);
-                else
+                if (prevNode)
                 {
                     float const totalTime = (frame->TimeSeg - timeStart) / IN_MILLISECONDS;
 
-                    TravelNodePath travelPath(0.1f, totalTime, (uint8)TravelNodePathType::transport, entry, true);
-                    prevNode->setPathTo(node, travelPath);
-                    ppath.clear();
-                    ppath.push_back(pos);
+                    makeRide(prevNode, node, totalTime);
                 }
 
                 timeStart = frame->TimeSeg;
@@ -3548,7 +3550,6 @@ void TravelNodeMap::generateElevatorNodes(uint32 entry, GameObjectTemplate const
         for (auto const& [time, frame] : animationPath)
         {
             WorldPosition pos = framePosition(frame);
-            ppath.push_back(pos);
 
             if (pos.distance(lastPos) == 0.0f)
             {
@@ -3561,11 +3562,7 @@ void TravelNodeMap::generateElevatorNodes(uint32 entry, GameObjectTemplate const
 
                     float const totalTime = (frame->TimeSeg - timeStart) / IN_MILLISECONDS;
 
-                    TravelNodePath travelPath(0.1f, totalTime, (uint8)TravelNodePathType::transport, entry, true);
-                    travelPath.setPath(ppath);
-                    prevNode->setPathTo(node, travelPath);
-                    ppath.clear();
-                    ppath.push_back(pos);
+                    makeRide(prevNode, node, totalTime);
                     timeStart = frame->TimeSeg;
                 }
             }
@@ -4653,6 +4650,7 @@ void TravelNodeMap::RepairLoadedPaths()
     uint32 extended = 0;
     uint32 trimmed = 0;
     uint32 misplaced = 0;
+    uint32 lifts = 0;
     uint32 recosted = 0;
 
     for (TravelNode* node : nodes)
@@ -4661,11 +4659,26 @@ void TravelNodeMap::RepairLoadedPaths()
 
         for (auto& [endNode, path] : *node->getPaths())
         {
+            WorldPosition const endPos = *endNode->getPosition();
             std::vector<WorldPosition> points = path.GetPath();
+
+            // In older exports many lifts have no points in one direction, and stay at the same stop in the other. The
+            // path of the bot then has no ride or a wrong exit, and the bot walks into the shaft. A lift goes from stop
+            // to stop, as in a new generation (generateElevatorNodes).
+            if (path.getPathType() == TravelNodePathType::transport && path.getPathObject())
+            {
+                GameObjectTemplate const* goInfo = sObjectMgr->GetGameObjectTemplate(path.getPathObject());
+                if (points.size() < 2 || (goInfo && goInfo->type == GAMEOBJECT_TYPE_TRANSPORT))
+                {
+                    points = {startPos, endPos};
+                    path.setPath(points);
+                    ++lifts;
+                }
+            }
+
             if (points.empty())
                 continue;
 
-            WorldPosition const endPos = *endNode->getPosition();
             bool changed = false;
 
             switch (path.getPathType())
@@ -4736,9 +4749,9 @@ void TravelNodeMap::RepairLoadedPaths()
 
     LOG_INFO("playerbots",
              ">> Repaired travelNode paths: {} transport paths reversed, {} flight paths extended, {} walk path ends "
-             "trimmed, {} walk paths away from their nodes pathed live, {} flights and rides with a new length and "
-             "time.",
-             reversed, extended, trimmed, misplaced, recosted);
+             "trimmed, {} walk paths away from their nodes pathed live, {} lifts from stop to stop, {} flights and "
+             "rides with a new length and time.",
+             reversed, extended, trimmed, misplaced, lifts, recosted);
 }
 
 void TravelNodeMap::calcMapOffset()
