@@ -75,6 +75,8 @@ constexpr uint32 VEHICLE_FLAG_FIXED_POSITION = 0x00200000;
 
 // A full reset ends a fight that takes longer than this, in seconds.
 constexpr time_t MAX_COMBAT_TIME = 5 * MINUTE;
+constexpr uint32 STANDING_STILL_TIME = 3 * MINUTE * IN_MILLISECONDS;
+constexpr float STANDING_STILL_DISTANCE = 3.0f;
 }
 
 std::vector<std::string> PlayerbotAI::dispel_whitelist = {
@@ -652,9 +654,33 @@ void PlayerbotAI::UpdateAIInternal([[maybe_unused]] uint32 elapsed, bool minimal
     masterOutgoingPacketHandlers.Handle(helper);
 
     DoNextAction(minimal);
+    LogStandingStill();
 
     if (pmo)
         pmo->finish();
+}
+
+void PlayerbotAI::LogStandingStill()
+{
+    if (!stillSince || bot->GetMapId() != stillPosition.GetMapId() ||
+        bot->GetExactDist(&stillPosition) > STANDING_STILL_DISTANCE || !bot->IsAlive() || HasGameClientMaster())
+    {
+        stillPosition = bot->GetWorldLocation();
+        stillSince = getMSTime();
+        return;
+    }
+
+    uint32 const time = GetMSTimeDiffToNow(stillSince);
+    if (time < STANDING_STILL_TIME)
+        return;
+
+    stillSince = getMSTime();
+    LOG_DEBUG("playerbots", "[Still] {} (level {}) has not moved for {} minutes at ({:.0f},{:.0f},{:.0f}) map {}: "
+              "{}, status {}, {}% health, last action {}", bot->GetName(), bot->GetLevel(),
+              time / (MINUTE * IN_MILLISECONDS), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
+              bot->GetMapId(), currentState == BOT_STATE_COMBAT ? "in a fight" : "not in a fight",
+              uint32(rpgInfo.GetStatus()), uint32(bot->GetHealthPct()),
+              currentEngine ? currentEngine->GetLastSuccess() : "none");
 }
 
 void PlayerbotAI::HandleCommands()
@@ -1640,6 +1666,9 @@ void PlayerbotAI::ChangeEngineOnCombat()
     // A bot changes the engine for each new target. The fight is as old as the combat, except for the strategy
     // that waits at each target.
     Value<time_t>* combatStart = aiObjectContext->GetValue<time_t>("combat start time");
+    if (!combatStart->Get())
+        fightStart = {uint32(bot->GetHealthPct()), uint32(bot->GetPowerPct(POWER_MANA)), progressKills};
+
     if (!combatStart->Get() || HasStrategy("wait for attack", BOT_STATE_COMBAT))
         combatStart->Set(time(nullptr));
 

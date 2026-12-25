@@ -153,15 +153,17 @@ void LogBotDeath(Player* bot, Unit* killer)
                                  ? "on a trip, " + std::to_string(uint32(bot->GetExactDist2d(info.moveFarPos))) +
                                        " of " + std::to_string(uint32(info.travelDistance)) + " yards left"
                                  : "not on a trip";
+    time_t const combatStart = context->GetValue<time_t>("combat start time")->Get();
 
     LOG_DEBUG("playerbots",
               "[Death] {} (level {}, class {}) in zone {}: killed by {} {} (level {}, entry {}, rank {}), {} attackers "
-              "(levels {}), status {}, quest {}, {}, {}",
+              "(levels {}), status {}, quest {}, {}, {}, fight of {} seconds, began at {}% health and {}% mana, {} kills",
               bot->GetName(), bot->GetLevel(), bot->getClass(), bot->GetZoneId(), player ? "player" : "creature",
               player ? player->GetName() : killer->GetName(), killer->GetLevel(), creature ? creature->GetEntry() : 0,
               creature ? creature->GetCreatureTemplate()->rank : 0, attackers, levels.str(), uint32(info.GetStatus()),
               doQuest ? doQuest->questId : 0, lastFlee && time(nullptr) - lastFlee < 15 ? "ran away" : "did not run",
-              trip);
+              trip, combatStart ? uint32(time(nullptr) - combatStart) : 0, botAI->fightStart.health,
+              botAI->fightStart.mana, botAI->progressKills - botAI->fightStart.kills);
 }
 }  // namespace
 

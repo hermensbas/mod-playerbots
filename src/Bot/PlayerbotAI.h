@@ -640,6 +640,19 @@ public:
     static bool IsHealingSpell(uint32 spellFamilyName, flag96 spellFamilyFlags);
     static SpellFamilyNames Class2SpellFamilyName(uint8 cls);
     NewRpgInfo rpgInfo;
+    // How the last fight began, for the log line of a death.
+    struct FightStart
+    {
+        uint32 health{0};  // percent
+        uint32 mana{0};    // percent, 0 without mana
+        uint32 kills{0};   // progressKills at that time
+    };
+    FightStart fightStart;
+    // Write a line to the log when the bot has not moved for some minutes. An action that succeeds without an effect
+    // can hold a bot in its place, and nothing else shows which one it is.
+    void LogStandingStill();
+    WorldLocation stillPosition;
+    uint32 stillSince{0};
     NewRpgStatistic rpgStatistic;
     std::unordered_set<uint32> countedQuestCompletions;
     void RecordQuestAccepted(uint32 questId);

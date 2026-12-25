@@ -78,6 +78,8 @@ public:
     bool ContainsStrategy(StrategyType type);
     void ChangeStrategy(std::string const names);
     std::string const GetLastAction() { return lastAction; }
+    // The name of the last action that succeeded.
+    std::string const& GetLastSuccess() const { return lastSuccess; }
 
     virtual bool DoNextAction(Unit*, uint32 depth = 0, bool minimal = false);
     ActionResult ExecuteAction(std::string const name, Event event = Event(), std::string const qualifier = "");
@@ -118,6 +120,7 @@ protected:
     std::map<std::string, Strategy*> strategies;
     float lastRelevance;
     std::string lastAction;
+    std::string lastSuccess;
     uint32 strategyTypeMask;
     bool hasTargetExclusions = false;
     NamedObjectFactoryList<ActionNode> actionNodeFactories;
