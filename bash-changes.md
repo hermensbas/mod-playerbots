@@ -220,8 +220,23 @@ only its own flag, and the core now reads that as ground where nobody can walk.
 | `.playerbots debug zone showpath=node` | In game | Shows a marker on each travel node in your current zone, for 60 seconds. |
 | `.playerbots debug zone showpath=path` | In game | Shows the stored walk paths between those nodes, as a trail of smaller markers. |
 | `.playerbots debug zone showpath=all` | In game | Shows the nodes and the paths. |
-| `.playerbots travel generatenode` | In game or console | Requests path generation for the nodes and links that are not linked yet. |
-| `.playerbots travel generatenode full` | In game or console | Requests a full rebuild: all nodes new, then all paths. |
+| `.playerbots travel generatenode` | In game or console | Requests the links that are missing. All nodes stay. |
+| `.playerbots travel generatenode full` | In game or console | Requests a full rebuild: all nodes new, then all links. Nodes that you added yourself are lost. |
+
+### Travel nodes
+
+One path search of the core covers about 300 yards. The search of the bots goes further, and they put searches
+together, but a long trip can still end in front of a mountain or the sea. For such a trip there are travel nodes:
+
+- A travel node is a place where bots want to go, or that they must pass to get somewhere.
+- A link says that a bot can go from one node to another. The server has tested it.
+- A route is a chain of links to a far place.
+
+Bots try the direct way first. They use the nodes when that way does not arrive.
+
+The nodes come from SQL files: the node set of cmangos for WotLK, plus the innkeepers, flight masters and spirit
+healers of this world database that were missing. The pictures in `travelnodes/` show the nodes and walking links of
+each zone.
 
 ### Travel node generation
 
@@ -233,7 +248,28 @@ database, and removes the request file.
 Without a request the server never generates. It only writes a log message when the travel node tables are
 empty or when some nodes are not linked.
 
-A full generation can take a long time. The server start waits until it is done.
+`generatenode` keeps all nodes and only makes the links that are missing, for example after you add a node.
+
+`generatenode full` does these steps:
+
+1. It removes all nodes and links. **Nodes that you added yourself are lost.**
+2. It makes the nodes from the game data: innkeepers, flight masters, spirit healers, world bosses, some dungeon bosses,
+   start places, portals, dungeon entrances, ships, lifts and the centre of each area. 32 fixed places in the code, for
+   example in caves, are added too.
+3. It makes the walking links. From each node it looks for a path to every node within 2000 yards, with the same path
+   search and navmesh that the bots use. Only a path that arrives becomes a link.
+4. It removes links that add nothing, and groups of fewer than 5 nodes without a flight master.
+5. It calculates the cost of each link from the distance, the swimming and the levels of the creatures on the way. Then
+   it adds the flights from the taxi data of the game.
+6. It saves the nodes and links to the database.
+
+You normally do not need a full generation, because the SQL files have the nodes and links. It can take a long time, and
+the server start waits until it is done. Make a backup of the three tables first:
+
+```bash
+mysqldump -u <user> -p acore_playerbots playerbots_travelnode playerbots_travelnode_link \
+  playerbots_travelnode_path > travelnodes_backup.sql
+```
 
 ## Bot strategy
 
