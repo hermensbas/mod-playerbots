@@ -1691,11 +1691,23 @@ bool TravelPath::UpcommingSpecialMovement(WorldPosition startPos, float maxDist,
             if (!at)
                 return false;
 
+            auto const isInTrigger = [at](WorldPosition const& pos)
+            {
+                return WithinAreaTrigger::IsPointInAreaTriggerZone(at, pos.GetMapId(), pos.GetPositionX(),
+                                                                   pos.GetPositionY(), pos.GetPositionZ(), 0.5f);
+            };
+
             // Not a special movement until the bot is in the trigger. Without this the bot stops as
             // soon as the trigger is the next point, up to maxDist before it.
-            if (!WithinAreaTrigger::IsPointInAreaTriggerZone(at, startPos.GetMapId(), startPos.GetPositionX(),
-                                                             startPos.GetPositionY(), startPos.GetPositionZ(), 0.5f))
-                return false;
+            if (!isInTrigger(startPos))
+            {
+                // The trigger in the well of Dalaran is under the rim, and no walkable point is in it: a player jumps
+                // in. The bot does that from the node (HandleSpecialMovement).
+                AreaTriggerTeleport const* teleport = sObjectMgr->GetAreaTriggerTeleport(startP->entry);
+                if (!teleport || teleport->target_mapId != at->map || isInTrigger(startP->point) ||
+                    startPos.distance(startP->point) > INTERACTION_DISTANCE)
+                    return false;
+            }
         }
         // A teleport without a trigger (the floors of Ebon Hold): only from the entry point.
         else if (startPos.distance(startP->point) > INTERACTION_DISTANCE)

@@ -41,6 +41,7 @@
 #include "Unit.h"
 #include "Vehicle.h"
 #include "WaypointMovementGenerator.h"
+#include "WithinAreaTrigger.h"
 #include "WorldPacket.h"
 #include "WorldSession.h"
 #include "G3D/Vector3.h"
@@ -4258,11 +4259,29 @@ bool MovementAction::HandleSpecialMovement(TravelPath& path)
 
     if (currentPoint.type == PathNodeType::NODE_AREA_TRIGGER)
     {
-        // The bot is in the trigger: the "within area trigger" trigger uses it on the next tick.
         if (currentPoint.entry)
         {
-            AI_VALUE(LastMovement&, "last area trigger").lastAreaTrigger = currentPoint.entry;
-            return true;
+            AreaTrigger const* at = sObjectMgr->GetAreaTrigger(currentPoint.entry);
+            if (!at)
+                return false;
+
+            // The bot is in the trigger: the "within area trigger" trigger uses it on the next tick.
+            if (WithinAreaTrigger::IsPointInAreaTriggerZone(at, bot->GetMapId(), bot->GetPositionX(),
+                                                            bot->GetPositionY(), bot->GetPositionZ(), 0.5f))
+            {
+                AI_VALUE(LastMovement&, "last area trigger").lastAreaTrigger = currentPoint.entry;
+                return true;
+            }
+
+            // The bot stands above it, and jumps in (TravelPath::UpcommingSpecialMovement).
+            AreaTriggerTeleport const* teleport = sObjectMgr->GetAreaTriggerTeleport(currentPoint.entry);
+            if (!teleport || teleport->target_mapId != bot->GetMapId())
+                return false;
+
+            return SafeBotTeleport(bot,
+                                   WorldPosition(teleport->target_mapId, teleport->target_X, teleport->target_Y,
+                                                 teleport->target_Z, teleport->target_Orientation),
+                                   teleport->target_Orientation);
         }
 
         // A teleport without a trigger needs its exit point.
