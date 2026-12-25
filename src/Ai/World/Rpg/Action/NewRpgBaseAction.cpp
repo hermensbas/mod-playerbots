@@ -237,6 +237,12 @@ constexpr float QUEST_ITEM_HERE_RADIUS = 40.0f;
 // The bot uses an item on a creature from this far at most.
 constexpr float QUEST_ITEM_MAX_USE_RANGE = 25.0f;
 
+// The loot strategy opens a quest object that the bot stands at. After this time it did not, and the bot leaves the
+// object alone.
+constexpr uint32 QUEST_LOOT_WAIT = 10 * IN_MILLISECONDS;
+constexpr uint32 QUEST_LOOT_PAUSE = 5 * IN_MILLISECONDS;
+constexpr uint32 QUEST_LOOT_FAILED_WAIT = 5 * MINUTE * IN_MILLISECONDS;
+
 constexpr uint32 SPELL_AWAKEN_PEON = 19938;
 constexpr uint32 SPELL_PEON_SLEEP = 17743;
 
@@ -377,6 +383,48 @@ bool IsNeededCreature(Player* bot, Creature* creature, std::unordered_set<int32>
 {
     return creature->IsInWorld() && creature->IsAlive() && (creature->GetPhaseMask() & bot->GetPhaseMask()) &&
            entries.contains(int32(creature->GetEntry()));
+}
+
+// Whether this item opens the lock of the object: a termite mound with a jar, a cage with its key.
+bool IsOpenedByItem(GameObject* go, uint32 itemEntry)
+{
+    LockEntry const* lock = sLockStore.LookupEntry(go->GetGOInfo()->GetLockId());
+    if (!lock)
+        return false;
+
+    for (uint8 i = 0; i < MAX_LOCK_CASE; ++i)
+        if (lock->Type[i] == LOCK_KEY_ITEM && lock->Index[i] == itemEntry)
+            return true;
+
+    return false;
+}
+
+// Whether the bot can open the object, with an item that it has or with a skill. A quest item can be in a herb or an
+// ore vein.
+bool CanOpenLock(Player* bot, GameObject* go)
+{
+    LockEntry const* lock = sLockStore.LookupEntry(go->GetGOInfo()->GetLockId());
+    if (!lock)
+        return true;
+
+    bool isLocked = false;
+    for (uint8 i = 0; i < MAX_LOCK_CASE; ++i)
+    {
+        if (lock->Type[i] == LOCK_KEY_ITEM)
+        {
+            isLocked = true;
+            if (!lock->Index[i] || bot->HasItemCount(lock->Index[i]))
+                return true;
+        }
+        else if (lock->Type[i] == LOCK_KEY_SKILL)
+        {
+            isLocked = true;
+            uint32 const skill = SkillByLockType(LockType(lock->Index[i]));
+            if (skill == SKILL_NONE || (bot->HasSkill(skill) && bot->GetSkillValue(skill) >= lock->Skill[i]))
+                return true;
+        }
+    }
+    return !isLocked;
 }
 
 bool IsNeededObject(Player* bot, GameObject* go, std::unordered_set<int32> const& entries)
@@ -1252,7 +1300,7 @@ bool NewRpgBaseAction::TryLootQuestGO(ObjectGuid& pursuedGO, float searchRange)
         if (go->HasGameObjectFlag(GO_FLAG_NOT_SELECTABLE))
             return false;
         GameObjectTemplate const* info = go->GetGOInfo();
-        if (!info)
+        if (!info || botAI->rpgInfo.IsQuestTargetUsed(go->GetGUID()) || !CanOpenLock(bot, go))
             return false;
 
         // per-player quest drops via gameobject_questitem (Webwood Eggs…)
@@ -1275,6 +1323,28 @@ bool NewRpgBaseAction::TryLootQuestGO(ObjectGuid& pursuedGO, float searchRange)
             if (LootTemplates_Gameobject.HaveQuestLootForPlayer(lootId, bot))
                 return true;
         }
+        return false;
+    };
+
+    // The bot stands at the object. Returns false when the loot strategy does not open it.
+    auto waitForLoot = [&]() -> bool
+    {
+        NewRpgInfo& info = botAI->rpgInfo;
+        // After a fight, or when the bot comes back later, the time starts again.
+        if (info.questLootObject != pursuedGO || GetMSTimeDiffToNow(info.questLootLast) > QUEST_LOOT_PAUSE)
+        {
+            info.questLootObject = pursuedGO;
+            info.questLootSince = getMSTime();
+        }
+        info.questLootLast = getMSTime();
+
+        if (GetMSTimeDiffToNow(info.questLootSince) < QUEST_LOOT_WAIT)
+            return true;
+
+        LOG_DEBUG("playerbots", "[New RPG] {} cannot loot quest object {}", bot->GetName(), pursuedGO.GetEntry());
+        info.SetQuestTargetUsed(pursuedGO, QUEST_LOOT_FAILED_WAIT);
+        info.questLootObject.Clear();
+        pursuedGO.Clear();
         return false;
     };
 
@@ -1301,7 +1371,7 @@ bool NewRpgBaseAction::TryLootQuestGO(ObjectGuid& pursuedGO, float searchRange)
                 return false;
             }
             // in range — loot strategy opens it
-            return true;
+            return waitForLoot();
         }
         pursuedGO.Clear();
     }
@@ -1341,7 +1411,7 @@ bool NewRpgBaseAction::TryLootQuestGO(ObjectGuid& pursuedGO, float searchRange)
     }
 
     // in range — consume the tick so we don't fall through to wander
-    return true;
+    return waitForLoot();
 }
 
 bool NewRpgBaseAction::TryUseQuestGO(ObjectGuid& pursuedGO, float searchRange)
@@ -1619,8 +1689,13 @@ bool NewRpgBaseAction::TryUseQuestItem(ObjectGuid& pursuedGO, ObjectGuid& pursue
         {
             auto isValidObject = [&](GameObject* go) -> bool
             {
-                return go && IsNeededObject(bot, go, needs.entries) && !info.IsQuestTargetUsed(go->GetGUID()) &&
-                       !(picksObject && go->HasGameObjectFlag(GO_FLAG_NOT_SELECTABLE));
+                if (!go || !go->IsInWorld() || !go->isSpawned() || !(go->GetPhaseMask() & bot->GetPhaseMask()) ||
+                    info.IsQuestTargetUsed(go->GetGUID()) ||
+                    (picksObject && go->HasGameObjectFlag(GO_FLAG_NOT_SELECTABLE)))
+                    return false;
+
+                return needs.entries.contains(-int32(go->GetEntry())) ||
+                       (needs.onlyItems && IsOpenedByItem(go, itemEntry));
             };
 
             // commitment first

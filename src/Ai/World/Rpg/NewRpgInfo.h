@@ -197,21 +197,25 @@ struct NewRpgInfo
 
     // QUEST ITEM
     uint32 questItemSearch{0};  // the last time the bot looked for a target
-    // Where the bot used a quest item or a quest object, and when. It does not take the same target again for
-    // some time (the "quest item used targets" of cmangos), so a use without effect does not repeat on every tick.
-    std::unordered_map<ObjectGuid, uint32> usedQuestTargets;
+    // Where the bot used a quest item or a quest object: the time, and how long it leaves the target alone (the "quest
+    // item used targets" of cmangos). So a use without effect does not repeat on every tick.
+    std::unordered_map<ObjectGuid, std::pair<uint32, uint32>> usedQuestTargets;
     static constexpr uint32 USED_QUEST_TARGET_WAIT = 20 * IN_MILLISECONDS;
-    void SetQuestTargetUsed(ObjectGuid target)
+    void SetQuestTargetUsed(ObjectGuid target, uint32 wait = USED_QUEST_TARGET_WAIT)
     {
         std::erase_if(usedQuestTargets,
-                      [](auto const& used) { return GetMSTimeDiffToNow(used.second) >= USED_QUEST_TARGET_WAIT; });
-        usedQuestTargets[target] = getMSTime();
+                      [](auto const& used) { return GetMSTimeDiffToNow(used.second.first) >= used.second.second; });
+        usedQuestTargets[target] = {getMSTime(), wait};
     }
     bool IsQuestTargetUsed(ObjectGuid target) const
     {
         auto const used = usedQuestTargets.find(target);
-        return used != usedQuestTargets.end() && GetMSTimeDiffToNow(used->second) < USED_QUEST_TARGET_WAIT;
+        return used != usedQuestTargets.end() && GetMSTimeDiffToNow(used->second.first) < used->second.second;
     }
+    // The quest object that the bot stands at and waits for the loot of, since when, and the last time it did.
+    ObjectGuid questLootObject;
+    uint32 questLootSince{0};
+    uint32 questLootLast{0};
     // END QUEST ITEM
 
     using RpgData = std::variant<
