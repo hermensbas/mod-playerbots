@@ -408,13 +408,29 @@ void TravelNodePath::calculateCost(bool distanceOnly)
     maxLevelCreature = {0, 0, 0};
     swimDistance = 0;
 
+    // getCreaturesNear looks at every creature of the world. So look once, for the whole path.
+    constexpr float CREATURE_RANGE = 50.0f;  // Agro radius + 5
+    std::vector<CreatureData const*> pathCreatures;
+    if (!distanceOnly && !path.empty())
+    {
+        WorldPosition centre = path[path.size() / 2];
+        float range = 0.0f;
+        for (WorldPosition const& point : path)
+            range = std::max(range, centre.GetExactDist(&point));
+
+        pathCreatures = centre.getCreaturesNear(range + CREATURE_RANGE);
+    }
+
     WorldPosition lastPoint = WorldPosition();
     for (auto& point : path)
     {
         if (!distanceOnly)
         {
-            for (CreatureData const* cData : point.getCreaturesNear(50))  // Agro radius + 5
+            for (CreatureData const* cData : pathCreatures)
             {
+                if (point.GetExactDistSq(cData->posX, cData->posY, cData->posZ) >= CREATURE_RANGE * CREATURE_RANGE)
+                    continue;
+
                 CreatureTemplate const* cInfo = sObjectMgr->GetCreatureTemplate(cData->id);
                 if (cInfo)
                 {
