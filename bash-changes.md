@@ -307,6 +307,10 @@ A full generation adds a place of the game data again, for example an innkeeper,
 | Creatures on the way | A bot walks around hostile creatures also when its way begins or ends near them (from cmangos). It attacks a creature that is about to attack it, instead of walking past (from cmangos). |
 | A creature that the bot cannot reach | The bot drops it as target after one minute, and leaves it alone for 5 minutes (from cmangos). |
 | Quest items | A bot uses an item only on a creature or object that the quest of that item still needs, and not again on the same one for 20 seconds (from cmangos). It also looks in the scripts and conditions of the database for the creature that the item works on. |
+| Quests on another continent | A bot can choose a quest on another continent and travels there by ship, zeppelin, tram or portal (from cmangos). Quests nearby come first. Outland is for level 58 and higher, Northrend for level 68 and higher. |
+| Objects under water | A bot swims down to an object on the sea floor (from cmangos). |
+| A quest that a bot cannot do | After two deaths without experience in between, a bot leaves the quest alone for an hour. When it finds no path twice in a short time, it leaves the quest alone for 15 minutes. |
+| A dead bot | It runs to its corpse or revives at the graveyard. When it is still dead after `MinRandomBotReviveTime` to `MaxRandomBotReviveTime`, the manager revives it at a random place. Before, the time was often already over at the moment of the death. |
 | Quest markers | A bot also uses the markers for the materials of a quest and for a place to explore. It gets the materials first. In a place to explore, it reports the area trigger, as the client of a player does. |
 | Other quest steps | At the quest place, a bot buys an item that a vendor sells there, casts a spell that the quest wants on a creature (Gift of the Naaru, the Garments quests of the priest), and talks to a creature when that counts for the quest. |
 
