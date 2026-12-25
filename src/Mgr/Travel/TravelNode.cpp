@@ -1972,30 +1972,26 @@ TravelNode* TravelNodeMap::InsertNode(WorldPosition pos, std::string const& name
     for (TravelNode* node : nodes)
         id = std::max(id, node->GetId() + 1);
 
-    // The nearest first: a link to a node behind them is useless then, and goes at once.
-    std::vector<TravelNode*> const nearNodes = getNodes(pos, WALK_LINK_RANGE);
-
     TravelNode* newNode = addNode(pos, name, false, false);
     newNode->SetId(id);
     AddToZoneIndex(newNode);
     unsavedNodes.push_back(newNode);
 
-    for (TravelNode* node : nearNodes)
-    {
-        // A bot reaches the stop of a transport only through its dock node.
-        if (node->IsTransportStop())
-            continue;
-
-        node->setLinked(false);
-        LinkNodes(newNode, node, unit);
-    }
-
+    LinkToNearNodes(newNode, unit);
     PrecomputeReachability();
     return newNode;
 }
 
 void TravelNodeMap::DeleteNode(TravelNode* node, Unit* unit)
 {
+    // A node that is not in the database yet took no links away from its neighbours.
+    if (std::erase(unsavedNodes, node))
+    {
+        removeNode(node);
+        PrecomputeReachability();
+        return;
+    }
+
     // Two neighbours can be connected only through this node, because a link next to that route was useless. They get
     // links between them again (cmangos leaves the gap).
     std::vector<TravelNode*> neighbours;
@@ -2003,10 +1999,7 @@ void TravelNodeMap::DeleteNode(TravelNode* node, Unit* unit)
         if (other != node && !other->IsTransportStop() && (other->hasLinkTo(node) || node->hasLinkTo(other)))
             neighbours.push_back(other);
 
-    // A node that is not in the database yet leaves nothing to remove there.
-    if (!std::erase(unsavedNodes, node))
-        removedIds.push_back(node->GetId());
-
+    removedIds.push_back(node->GetId());
     removeNode(node);
 
     for (auto first = neighbours.begin(); first != neighbours.end(); ++first)
@@ -2022,15 +2015,86 @@ void TravelNodeMap::DeleteNode(TravelNode* node, Unit* unit)
     PrecomputeReachability();
 }
 
-void TravelNodeMap::LinkNodes(TravelNode* first, TravelNode* second, Unit* unit)
+bool TravelNodeMap::HasRide(TravelNode* node)
 {
-    // Without the costs of the creatures on the way: that search is slow, and the generation does it.
+    auto const isRide = [](auto& entry) { return entry.second.getPathType() != TravelNodePathType::walk; };
+    if (std::any_of(node->getPaths()->begin(), node->getPaths()->end(), isRide))
+        return true;
+
+    return std::any_of(nodes.begin(), nodes.end(), [node](TravelNode* other)
+                       { return other->hasPathTo(node) &&
+                                other->getPathTo(node)->getPathType() != TravelNodePathType::walk; });
+}
+
+bool TravelNodeMap::LinkNodes(TravelNode* first, TravelNode* second, Unit* unit)
+{
+    // Without the costs of the creatures on the way: that search is slow, and LinkNewNodes does it.
     first->BuildPath(second, unit, false);
     if (first->hasLinkTo(second) && !first->isUselessLink(second))
-        return;
+        return true;
 
     first->removeLinkTo(second, true);
     second->removeLinkTo(first, true);
+    return false;
+}
+
+std::vector<TravelNode*> TravelNodeMap::LinkToNearNodes(TravelNode* node, Unit* unit)
+{
+    std::vector<TravelNode*> linkedNodes;
+
+    // The nearest first: a link to a node behind them is useless then, and goes at once.
+    for (TravelNode* other : getNodes(*node->getPosition(), WALK_LINK_RANGE))
+    {
+        // A bot reaches the stop of a transport only through its dock node. A link that exists stays as it is.
+        if (other == node || other->IsTransportStop() || node->hasPathTo(other) || other->hasPathTo(node))
+            continue;
+
+        if (LinkNodes(node, other, unit))
+            linkedNodes.push_back(other);
+    }
+
+    return linkedNodes;
+}
+
+void TravelNodeMap::LinkNewNodes()
+{
+    std::vector<TravelNode*> newNodes;
+    std::vector<uint32> ids;
+    for (TravelNode* node : nodes)
+        if (!node->isLinked())
+        {
+            newNodes.push_back(node);
+            ids.push_back(node->GetId());
+        }
+
+    LOG_INFO("playerbots", "Making links for {} travel nodes that are new or lost a neighbour.", newNodes.size());
+
+    generating = true;
+    LoadMaps(newNodes);
+    SetMobAvoidArea(newNodes);
+
+    std::vector<NodeLink> links;
+    for (TravelNode* node : newNodes)
+    {
+        for (TravelNode* other : LinkToNearNodes(node, nullptr))
+            for (auto const& [from, to] : {NodeLink(node, other), NodeLink(other, node)})
+                if (from->hasLinkTo(to))
+                {
+                    from->getPathTo(to)->calculateCost();
+                    links.emplace_back(from, to);
+                }
+
+        node->setLinked(true);
+
+        // The new links change the routes.
+        for (TravelNode* other : nodes)
+            other->clearRoutes();
+    }
+
+    generating = false;
+
+    SaveLinks(links);
+    PlayerbotsDatabase.Execute("UPDATE `playerbots_travelnode` SET `linked` = 1 WHERE `id` IN ({})", JoinIds(ids));
 }
 
 bool TravelNodeMap::SaveNodeChanges()
@@ -3565,7 +3629,7 @@ void TravelNodeMap::generateNodes()
 // Port of cmangos TravelMgr::SetMobAvoidArea. Marks the navmesh around every creature spawn that is
 // hostile to both factions, on the maps that have travel nodes, so the generated walk paths keep
 // clear of mob camps. Proximity 50y and aggro 20y are the cmangos values.
-void TravelNodeMap::SetMobAvoidArea()
+void TravelNodeMap::SetMobAvoidArea(std::vector<TravelNode*> const& mapNodes)
 {
     FactionTemplateEntry const* humanFaction = sFactionTemplateStore.LookupEntry(1);
     FactionTemplateEntry const* orcFaction = sFactionTemplateStore.LookupEntry(2);
@@ -3573,7 +3637,7 @@ void TravelNodeMap::SetMobAvoidArea()
         return;
 
     std::unordered_set<uint32> nodeMaps;
-    for (TravelNode* node : getNodes())
+    for (TravelNode* node : mapNodes)
         nodeMaps.insert(node->GetMapId());
 
     uint32 marked = 0;
@@ -3894,7 +3958,7 @@ void TravelNodeMap::calculatePathCosts()
 void TravelNodeMap::generatePaths(std::unordered_set<TravelNode*> const& oldNodes)
 {
     LOG_INFO("playerbots", "-Applying mob avoidance areas");
-    SetMobAvoidArea();
+    SetMobAvoidArea(getNodes());
 
     LOG_INFO("playerbots", "-Calculating walkable paths");
     generateWalkPaths();
@@ -3911,13 +3975,13 @@ void TravelNodeMap::generatePaths(std::unordered_set<TravelNode*> const& oldNode
     generateTaxiPaths();
 }
 
-void TravelNodeMap::LoadMaps()
+void TravelNodeMap::LoadMaps(std::vector<TravelNode*> const& mapNodes)
 {
     // Path generation uses grids all over the map, also on another thread than the map thread. The
     // grids are created here first: a path that reaches a grid that is not created ends at its border.
     // Only the terrain, the vmap and the navmesh tile load; no creatures spawn.
     std::set<uint32> mapIds;
-    for (TravelNode* node : nodes)
+    for (TravelNode* node : mapNodes)
         mapIds.insert(node->GetMapId());
 
     for (uint32 mapId : mapIds)
@@ -3966,38 +4030,35 @@ void TravelNodeMap::Init()
     // is at the same large distance, and the route search has no direction.
     sTravelMgr.loadMapTransfers();
 
-    // As in cmangos, nodes without links get them at the server start. A full generation runs only on request
-    // (.playerbots travel generatenode); in cmangos also for an empty table.
-    bool const fullGeneration = TakeGenerationRequest();
-    if (hasToFullGen && !fullGeneration)
-        LOG_ERROR("playerbots", "The travel node tables are empty: bots have no node routes. Use "
-                                "'.playerbots travel generatenode' and restart the server.");
-    else if (hasToGen || fullGeneration)
+    // As in cmangos, nodes without links get them at the server start, but the links between the other nodes stay as
+    // they are. cmangos cleans up all links then: on the stock nodes that removes one in ten. A full generation runs
+    // only on request (.playerbots travel generatenode); in cmangos also for an empty table.
+    if (TakeGenerationRequest())
     {
+        LOG_INFO("playerbots", "Full travel node generation: the nodes stay, missing nodes are added, and the walk "
+                               "links are new.");
+
         // Generation never removes a node that is there. Only a game master does that.
         std::vector<TravelNode*> const loadedNodes = getNodes();
         std::unordered_set<TravelNode*> const oldNodes(loadedNodes.begin(), loadedNodes.end());
 
-        if (fullGeneration)
-        {
-            LOG_INFO("playerbots", "Full travel node generation: the nodes stay, missing nodes are added, and the walk "
-                                   "links are new.");
-            RemoveWalkLinks();
-            generating = true;
-            generateNodes();
-            RemoveDoubleNodes(oldNodes);
-        }
-        else
-            LOG_INFO("playerbots", "Some travel nodes have no links yet: making them.");
-
+        RemoveWalkLinks();
         generating = true;
-        LoadMaps();
+        generateNodes();
+        RemoveDoubleNodes(oldNodes);
+
+        LoadMaps(getNodes());
         generatePaths(oldNodes);
         generating = false;
         // As cmangos generateAll. Without this the result is saved only when a link was removed.
         hasToSave = true;
         saveNodeStore();
     }
+    else if (hasToFullGen)
+        LOG_ERROR("playerbots", "The travel node tables are empty: bots have no node routes. Use "
+                                "'.playerbots travel generatenode' and restart the server.");
+    else if (hasToGen)
+        LinkNewNodes();
 
     hasToGen = false;
     hasToFullGen = false;
@@ -4133,7 +4194,7 @@ void TravelNodeMap::saveNodeStore()
         PlayerbotsDatabase.CommitTransaction(delTrans);
     }
 
-    std::unordered_map<TravelNode*, uint32> saveNodes;
+    std::vector<NodeLink> links;
     std::vector<TravelNode*> anodes = TravelNodeMap::instance().getNodes();
 
     // Phase 2: node inserts, chunked at STMTS_PER_TX per transaction.
@@ -4146,7 +4207,8 @@ void TravelNodeMap::saveNodeStore()
             node->SetId(i);
             nodeTrans->Append(GetInsertStatement(node));
 
-            saveNodes.insert(std::make_pair(node, i));
+            for (auto const& link : *node->getLinks())
+                links.emplace_back(node, link.first);
 
             if (++inTx >= STMTS_PER_TX)
             {
@@ -4160,42 +4222,44 @@ void TravelNodeMap::saveNodeStore()
 
     LOG_INFO("playerbots", ">> Saved {} travelNodes.", anodes.size());
 
+    SaveLinks(links);
+    LOG_INFO("playerbots",
+             ">> NOTE: writes are queued ASYNC. Run '.server shutdown 1' to flush "
+             "the queue; killing the process now will lose pending rows.");
+}
+
+void TravelNodeMap::SaveLinks(std::vector<NodeLink> const& links)
+{
+    constexpr uint32 STMTS_PER_TX = 500;  // bounded transaction size
+
     // Phase 3: link inserts, chunked at STMTS_PER_TX per transaction.
-    uint32 paths = 0;
     {
         PlayerbotsDatabaseTransaction linkTrans = PlayerbotsDatabase.BeginTransaction();
         uint32 inTx = 0;
-        for (uint32 i = 0; i < anodes.size(); i++)
+        for (auto const& [node, toNode] : links)
         {
-            TravelNode* node = anodes[i];
+            TravelNodePath* path = node->getPathTo(toNode);
 
-            for (auto& link : *node->getLinks())
+            PlayerbotsDatabasePreparedStatement* stmt =
+                PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_INS_TRAVELNODE_LINK);
+            stmt->SetData(0, node->GetId());
+            stmt->SetData(1, toNode->GetId());
+            stmt->SetData(2, static_cast<uint8>(path->getPathType()));
+            stmt->SetData(3, path->getPathObject());
+            stmt->SetData(4, path->getDistance());
+            stmt->SetData(5, path->getSwimDistance());
+            stmt->SetData(6, path->getExtraCost());
+            stmt->SetData(7, path->getCalculated());
+            stmt->SetData(8, path->getMaxLevelCreature()[0]);
+            stmt->SetData(9, path->getMaxLevelCreature()[1]);
+            stmt->SetData(10, path->getMaxLevelCreature()[2]);
+            linkTrans->Append(stmt);
+
+            if (++inTx >= STMTS_PER_TX)
             {
-                TravelNodePath* path = link.second;
-
-                PlayerbotsDatabasePreparedStatement* stmt =
-                    PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_INS_TRAVELNODE_LINK);
-                stmt->SetData(0, i);
-                stmt->SetData(1, saveNodes.find(link.first)->second);
-                stmt->SetData(2, static_cast<uint8>(path->getPathType()));
-                stmt->SetData(3, path->getPathObject());
-                stmt->SetData(4, path->getDistance());
-                stmt->SetData(5, path->getSwimDistance());
-                stmt->SetData(6, path->getExtraCost());
-                stmt->SetData(7, path->getCalculated());
-                stmt->SetData(8, path->getMaxLevelCreature()[0]);
-                stmt->SetData(9, path->getMaxLevelCreature()[1]);
-                stmt->SetData(10, path->getMaxLevelCreature()[2]);
-                linkTrans->Append(stmt);
-
-                paths++;
-
-                if (++inTx >= STMTS_PER_TX)
-                {
-                    PlayerbotsDatabase.CommitTransaction(linkTrans);
-                    linkTrans = PlayerbotsDatabase.BeginTransaction();
-                    inTx = 0;
-                }
+                PlayerbotsDatabase.CommitTransaction(linkTrans);
+                linkTrans = PlayerbotsDatabase.BeginTransaction();
+                inTx = 0;
             }
         }
         PlayerbotsDatabase.CommitTransaction(linkTrans);
@@ -4239,38 +4303,32 @@ void TravelNodeMap::saveNodeStore()
         }
     };
 
-    for (uint32 i = 0; i < anodes.size(); i++)
+    for (auto const& [node, toNode] : links)
     {
-        TravelNode* node = anodes[i];
+        std::vector<WorldPosition> ppath = node->getPathTo(toNode)->GetPath();
 
-        for (auto& link : *node->getLinks())
+        for (uint32 j = 0; j < ppath.size(); j++)
         {
-            TravelNodePath* path = link.second;
-            uint32 toId = saveNodes.find(link.first)->second;
-            std::vector<WorldPosition> ppath = path->GetPath();
+            WorldPosition& point = ppath[j];
 
-            for (uint32 j = 0; j < ppath.size(); j++)
+            if (batchCount == 0)
+                ss << "INSERT INTO `playerbots_travelnode_path` (`node_id`,`to_node_id`,`nr`,`map_id`,`x`,`y`,`z`) "
+                      "VALUES ";
+
+            ss << std::fixed << std::setprecision(4)
+               << "(" << node->GetId() << "," << toNode->GetId() << "," << j << ","
+               << point.GetMapId() << ","
+               << point.GetPositionX() << ","
+               << point.GetPositionY() << ","
+               << point.GetPositionZ() << "),";
+
+            batchCount++;
+            points++;
+
+            if (batchCount >= BATCH_SIZE)
             {
-                WorldPosition& point = ppath[j];
-
-                if (batchCount == 0)
-                    ss << "INSERT INTO `playerbots_travelnode_path` (`node_id`,`to_node_id`,`nr`,`map_id`,`x`,`y`,`z`) VALUES ";
-
-                ss << std::fixed << std::setprecision(4)
-                   << "(" << i << "," << toId << "," << j << ","
-                   << point.GetMapId() << ","
-                   << point.GetPositionX() << ","
-                   << point.GetPositionY() << ","
-                   << point.GetPositionZ() << "),";
-
-                batchCount++;
-                points++;
-
-                if (batchCount >= BATCH_SIZE)
-                {
-                    flushBatch();
-                    commitIfFull();
-                }
+                flushBatch();
+                commitIfFull();
             }
         }
     }
@@ -4278,10 +4336,7 @@ void TravelNodeMap::saveNodeStore()
     flushBatch();
     PlayerbotsDatabase.CommitTransaction(pathTrans);
 
-    LOG_INFO("playerbots", ">> Saved {} travelNode Paths, {} points.", paths, points);
-    LOG_INFO("playerbots",
-             ">> NOTE: writes are queued ASYNC. Run '.server shutdown 1' to flush "
-             "the queue; killing the process now will lose pending rows.");
+    LOG_INFO("playerbots", ">> Saved {} travelNode Paths, {} points.", links.size(), points);
 }
 
 void TravelNodeMap::LoadNodeStore()
@@ -4326,6 +4381,7 @@ void TravelNodeMap::LoadNodeStore()
         if (PreparedQueryResult result =
                 PlayerbotsDatabase.Query(PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_SEL_TRAVELNODE_LINK)))
         {
+            uint32 uncalculated = 0;
             do
             {
                 Field* fields = result->Fetch();
@@ -4348,9 +4404,13 @@ void TravelNodeMap::LoadNodeStore()
                     true);
 
                 if (!fields[7].Get<bool>())
-                    hasToGen = true;
+                    ++uncalculated;
 
             } while (result->NextRow());
+
+            if (uncalculated)
+                LOG_WARN("playerbots", "{} travel node links have no costs. Use '.playerbots travel generatenode' and "
+                                       "restart the server to make them new.", uncalculated);
 
             LOG_INFO("playerbots", ">> Loaded {} travelNode paths.", result->GetRowCount());
         }

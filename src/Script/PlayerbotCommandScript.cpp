@@ -173,7 +173,7 @@ public:
     // and finds nothing for a player on a transport.
     static bool CanLinkTravelNodes(ChatHandler* handler, Player* player)
     {
-        if (!player->CanFly() && !player->GetTransport())
+        if (!player->CanFly() && !player->IsInFlight() && !player->GetTransport())
             return true;
 
         handler->PSendSysMessage("Stand on the ground with flying off (.gm fly off), not on a transport.");
@@ -231,8 +231,14 @@ public:
         }
 
         // Every node from the database counts as important, so that is no reason to keep it. cmangos says that it
-        // cannot remove such a node, and then removes it.
+        // cannot remove such a node, and then removes it. A generation does not bring back every flight and ride.
         std::string const name = node->getName();
+        if (sTravelNodeMap.HasRide(node))
+        {
+            handler->PSendSysMessage("Travel node {} has a flight, ship, lift or portal, so it stays.", name);
+            return true;
+        }
+
         sTravelNodeMap.DeleteNode(node, player);
 
         LOG_INFO("playerbots", "Travel node {} removed in {} ms.", name, GetMSTimeDiffToNow(startTime));

@@ -86,8 +86,8 @@ class PlayerbotAI;
 //
 //  Thread Safety:
 //
-//  After Init, only ".playerbots travel addnode" and "travel remnode" change the graph, under the exclusive lock of
-//  m_nMapMtx. Every reader takes the shared lock, because a removed node is deleted.
+//  After Init, only ".playerbots travel addnode" and "travel remnode" change the graph. They run in the world thread
+//  while no map runs, under the exclusive lock of m_nMapMtx. The route searches of the bots take the shared lock.
 //
 
 constexpr float MAX_PATHFINDING_DISTANCE = 296.0f;
@@ -736,9 +736,11 @@ public:
     // m_nMapMtx (exclusive), also for SaveNodeChanges.
     TravelNode* InsertNode(WorldPosition pos, std::string const& name, Unit* unit);
     void DeleteNode(TravelNode* node, Unit* unit);
-    // Write the added and removed nodes to the database, without the test links: the next server start generates the
-    // final links, with the mob areas and the costs. Returns false when there is nothing to save.
+    // Write the added and removed nodes to the database, without the test links: the next server start makes the final
+    // links, with the mob areas and the costs. Returns false when there is nothing to save.
     bool SaveNodeChanges();
+    // Is this the node of a flight, ship, lift or portal?
+    bool HasRide(TravelNode* node);
 
     void fullLinkNode(TravelNode* startNode, Unit* bot);
 
@@ -840,7 +842,8 @@ public:
     void RemoveWalkLinks();
     void RemoveDoubleNodes(std::unordered_set<TravelNode*> const& oldNodes);
 
-    void SetMobAvoidArea();
+    // On each map with one of these nodes.
+    void SetMobAvoidArea(std::vector<TravelNode*> const& mapNodes);
     void generateWalkPaths();
     void removeLowNodes(std::unordered_set<TravelNode*> const& oldNodes);
     void removeUselessPaths();
@@ -852,8 +855,8 @@ public:
     // command stores a request; the next server start generates before any map runs (Init).
     // Returns false when the request cannot be stored.
     static bool RequestGeneration();
-    // Create every grid of each map that has nodes, with its navmesh tile (cmangos LoadMaps).
-    void LoadMaps();
+    // Create every grid of each map with one of these nodes, with its navmesh tile (cmangos LoadMaps).
+    void LoadMaps(std::vector<TravelNode*> const& mapNodes);
 
     void Init();
 
@@ -927,8 +930,15 @@ private:
     std::map<uint32, std::map<uint32, std::vector<uint32>>>
         m_taxiPathCache;
 
+    using NodeLink = std::pair<TravelNode*, TravelNode*>;
+
     // Link two nodes in both directions when a bot can walk between them and the link is not useless.
-    void LinkNodes(TravelNode* first, TravelNode* second, Unit* unit);
+    bool LinkNodes(TravelNode* first, TravelNode* second, Unit* unit);
+    // Link a node to the nodes around it that it has no link with. Returns the nodes that got a link.
+    std::vector<TravelNode*> LinkToNearNodes(TravelNode* node, Unit* unit);
+    // At the server start: make and save the links of the nodes that are not linked. All other links stay.
+    void LinkNewNodes();
+    void SaveLinks(std::vector<NodeLink> const& links);
 
     std::vector<TravelNode*> nodes;
 
