@@ -450,6 +450,11 @@ void PlayerbotAI::UpdateAI(uint32 elapsed, bool minimal)
 
             bot->StopMovingOnCurrentPos();
         }
+
+        // A ship sets this state on its passengers. A teleport takes a passenger off the ship but leaves the state,
+        // and then the bot finds no path any more.
+        if (!bot->GetTransport() && bot->HasUnitState(UNIT_STATE_IGNORE_PATHFINDING))
+            bot->ClearUnitState(UNIT_STATE_IGNORE_PATHFINDING);
     }
 
     // Update the bot's group status (moved to helper function)

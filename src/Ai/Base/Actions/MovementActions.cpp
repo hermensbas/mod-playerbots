@@ -65,6 +65,9 @@ constexpr float DIRECT_PATH_REACH_DISTANCE = 10.0f;
 // DispatchMovement checks this many points of the clipped path: the end, then halfway back, and so on.
 constexpr uint32 DISPATCH_PROBE_ATTEMPTS = 4;
 
+// A bot that leaves a lift goes at least this far from the middle of it.
+constexpr float LIFT_LEAVE_RANGE = 10.0f;
+
 // A bot that waits at a dock checks again after this time.
 constexpr uint32 TRANSPORT_WAIT_CHECK_MS = 1 * IN_MILLISECONDS;
 
@@ -84,6 +87,44 @@ bool IsTransportAtStop(uint32 entry, WorldPosition stop)
             return true;
 
     return false;
+}
+
+using PathPointIterator = std::vector<PathNodePoint>::const_iterator;
+
+// Where a bot gets off a transport that stands at `stop`: the first point of its way that is not on the platform of a
+// lift. The height does not count, because the platform moves up and down. A ship has its dock on land, so there the
+// first point is good. The way over another transport is skipped, a flight or a portal is not.
+PathPointIterator FindTransportExit(PathPointIterator point, PathPointIterator end, WorldPosition const& stop,
+                                    GameObjectTemplate const* transport)
+{
+    float size = 0.0f;
+    if (transport && transport->type == GAMEOBJECT_TYPE_TRANSPORT)
+    {
+        size = LIFT_LEAVE_RANGE;
+        if (GameObjectDisplayInfoEntry const* model = sGameObjectDisplayInfoStore.LookupEntry(transport->displayId))
+        {
+            float const sizeX = std::max(std::fabs(model->minX), std::fabs(model->maxX));
+            float const sizeY = std::max(std::fabs(model->minY), std::fabs(model->maxY));
+            size = std::max(size, std::hypot(sizeX, sizeY) * transport->size);
+        }
+    }
+
+    PathPointIterator exitPoint = end;
+    for (; point != end; ++point)
+    {
+        if (point->type == PathNodeType::NODE_TRANSPORT)
+            continue;
+
+        if (!point->isWalkable() && exitPoint != end)
+            break;
+
+        exitPoint = point;
+        if (!point->isWalkable() || point->point.GetMapId() != stop.GetMapId() ||
+            point->point.GetExactDist2d(&stop) > size)
+            break;
+    }
+
+    return exitPoint;
 }
 
 // Conform a teleport destination's Z to the live ground when resolvable, and
@@ -3893,6 +3934,46 @@ TravelPath MovementAction::ResolveMovePath(WorldPosition const& startPosition, W
     return outMovePath;
 }
 
+// A bot does not ride a transport: HandleSpecialMovement takes it across with a teleport. It can still become a
+// passenger, for example when a lift comes up under it. Then it cannot walk, and it gets off with a teleport too.
+bool MovementAction::LeaveTransport(TravelPath& path)
+{
+    // A player decides for the own bots, and the script of a battleground or dungeon for a ship in it.
+    if (botAI->HasGameClientMaster() || bot->GetMap()->Instanceable())
+        return false;
+
+    // The path can begin behind the bot, on the other side of the transport.
+    std::vector<PathNodePoint> const& points = path.getPath();
+    auto start = points.begin();
+    float startDistance = FLT_MAX;
+    for (auto point = points.begin(); point != points.end(); ++point)
+    {
+        if (!point->isWalkable() || point->point.GetMapId() != bot->GetMapId())
+            continue;
+
+        float const distance = bot->GetExactDist(&point->point);
+        if (distance < startDistance)
+        {
+            startDistance = distance;
+            start = point;
+        }
+    }
+
+    Transport* transport = bot->GetTransport();
+    auto const exitPoint = FindTransportExit(start, points.end(), WorldPosition(transport), transport->GetGOInfo());
+    if (exitPoint == points.end())
+        return false;
+
+    LOG_DEBUG("playerbots", "[Travel] {} leaves transport {} ({:.0f},{:.0f},{:.0f}) -> ({:.0f},{:.0f},{:.0f}) map {}",
+              bot->GetName(), transport->GetEntry(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
+              exitPoint->point.GetPositionX(), exitPoint->point.GetPositionY(), exitPoint->point.GetPositionZ(),
+              exitPoint->point.GetMapId());
+
+    // As in cmangos (MoveOffTransport): off the transport first, then the teleport.
+    transport->RemovePassenger(bot, true);
+    return SafeBotTeleport(bot, exitPoint->point, bot->GetOrientation());
+}
+
 bool MovementAction::HandleSpecialMovement(TravelPath& path)
 {
     PathNodePoint currentPoint = path.getPath().front();
@@ -3978,12 +4059,12 @@ bool MovementAction::HandleSpecialMovement(TravelPath& path)
         auto const isTransportPoint = [](PathNodePoint const& point)
         { return point.type == PathNodeType::NODE_TRANSPORT; };
         auto legFirst = std::find_if(points.begin(), points.end(), isTransportPoint);
-        auto exitPoint = std::find_if_not(legFirst, points.end(), isTransportPoint);
+        auto const legEnd = std::find_if_not(legFirst, points.end(), isTransportPoint);
 
         LastMovement& lastMove = AI_VALUE(LastMovement&, "last movement");
 
         // The route ends on the transport. There is no position on land to go to.
-        if (exitPoint == points.end())
+        if (legEnd == points.end())
         {
             lastMove.setPath(TravelPath());
             return false;
@@ -3992,9 +4073,16 @@ bool MovementAction::HandleSpecialMovement(TravelPath& path)
         // A ship stop has a dock node on land. The link between them is a transport link without an
         // entry, so the leg can start and end with such points: dock, stop, ..., stop, dock. The entry
         // of the transport is on the points of the transport itself, starting at the first stop.
-        auto const firstStop = std::find_if(legFirst, exitPoint, [](PathNodePoint const& point)
+        auto const firstStop = std::find_if(legFirst, legEnd, [](PathNodePoint const& point)
                                             { return point.entry != 0; });
-        uint32 const entry = firstStop != exitPoint ? firstStop->entry : 0;
+        uint32 const entry = firstStop != legEnd ? firstStop->entry : 0;
+
+        // The last stop: the way on begins there. On the platform of a lift the bot would become a passenger, and
+        // above the shaft it would fall.
+        auto lastStop = legEnd;
+        while (lastStop != legFirst && (--lastStop)->entry == 0) {}
+        auto const exitPoint =
+            FindTransportExit(legEnd, points.end(), lastStop->point, sObjectMgr->GetGameObjectTemplate(entry));
 
         // This core has no navmesh on a transport, so the bot never goes on it. For a ship or a zeppelin
         // (it has a transport template) in mode 0 and 1, the bot waits at the dock until the transport
@@ -4262,7 +4350,7 @@ bool MovementAction::MoveTo2(WorldPosition const& endPos, bool idle, bool react,
         return HandleSpecialMovement(movePath);
 
     if (bot->GetTransport())  // Transports needed to be handled before now.
-        return false;
+        return LeaveTransport(movePath);
 
     if (!movePath.empty())
         lastMove.setPath(movePath);

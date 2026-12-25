@@ -271,6 +271,17 @@ public:
         return false;
     }
 
+    // All links count: a stop also has a transport link with number 0, to its dock node.
+    bool IsStopOf(uint32 transportEntry)
+    {
+        for (auto const& link : *getLinks())
+            if (link.second->getPathType() == TravelNodePathType::transport &&
+                link.second->getPathObject() == transportEntry)
+                return true;
+
+        return false;
+    }
+
     bool isPortal()
     {
         for (auto const& link : *getLinks())

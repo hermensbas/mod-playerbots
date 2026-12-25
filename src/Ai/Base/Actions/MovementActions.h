@@ -130,6 +130,7 @@ protected:
     // Handles the cross-continent legs: static GO portals, area triggers,
     // transports, flight paths and teleport spells (e.g. hearthstone).
     bool HandleSpecialMovement(TravelPath& path);
+    bool LeaveTransport(TravelPath& path);
     // Resolve the controlling unit (the bot, or the vehicle it controls).
     Unit* GetMover(Player* bot);
 

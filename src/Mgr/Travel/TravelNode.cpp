@@ -1981,7 +1981,7 @@ std::vector<TravelNode*> TravelNodeMap::getNodes(WorldPosition pos, float range,
             if (range != -1 && node->getDistance(pos) > range)
                 continue;
 
-            if (transportEntry && node->getTransportId() != transportEntry)
+            if (transportEntry && !node->IsStopOf(transportEntry))
                 continue;
 
             retVec.push_back(node);
@@ -2424,13 +2424,23 @@ TravelNodeRoute TravelNodeMap::getRoute(WorldPosition startPos, WorldPosition en
             }
 
             // On a transport there is no walkable navmesh under the
-            // bot, so the legs can't be walk-validated — return the
-            // route with empty legs; the transport leg carries the bot
-            // to solid ground, where later legs walk normally.
+            // bot, so the begin leg can't be walk-validated. The bot
+            // gets off to the first point of the route on land
+            // (MovementAction::LeaveTransport), where later legs walk
+            // normally. A route of one node has no such point without
+            // the tail leg.
             if (transportEntry)
             {
+                std::vector<WorldPosition> landPath;
+                if (startNode == endNode)
+                {
+                    landPath = findTailPath(endNode);
+                    if (landPath.empty())
+                        continue;
+                }
+
                 startPath.clear();
-                endPath.clear();
+                endPath = landPath;
                 return route;
             }
 
