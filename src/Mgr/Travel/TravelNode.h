@@ -791,6 +791,8 @@ public:
 
     // The teleport spells that the bot can cast now, and the nodes at their destinations.
     std::vector<TeleportSpellTarget> GetTeleportSpells(Player* bot);
+    // The spell of a gameobject that teleports its user, otherwise 0.
+    static uint32 GetPortalSpell(GameObjectTemplate const* portal);
 
     // Route selection shared by both resolvers: cycles the closest
     // candidate nodes on both ends and only accepts a route whose begin

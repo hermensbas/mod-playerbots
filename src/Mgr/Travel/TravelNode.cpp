@@ -203,6 +203,12 @@ namespace
         if (spellInfo->Effects[EFFECT_0].TriggerSpell)
             spellInfo = sSpellMgr->GetSpellInfo(spellInfo->Effects[EFFECT_0].TriggerSpell);
 
+        // An Orb of Translocation casts its teleport with a script (table spell_scripts).
+        else if (auto const scripts = sSpellScripts.find(spellId); scripts != sSpellScripts.end())
+            for (auto const& [delay, script] : scripts->second)
+                if (script.command == SCRIPT_COMMAND_CAST_SPELL)
+                    spellInfo = sSpellMgr->GetSpellInfo(script.CastSpell.SpellID);
+
         if (!spellInfo)
             return nullptr;
 
@@ -662,10 +668,10 @@ float TravelNodePath::getCost(Player* bot, uint32 cGold)
 
             // Neither does a portal with a condition that the bot does not meet (Spell::CheckCast): the portals to the
             // Blasted Lands are for level 58 and higher. The bot would click such a portal again and again.
-            if (portal->type == GAMEOBJECT_TYPE_SPELLCASTER)
+            if (uint32 const spellId = TravelNodeMap::GetPortalSpell(portal))
             {
-                ConditionList const conditions = sConditionMgr->GetConditionsForNotGroupedEntry(
-                    CONDITION_SOURCE_TYPE_SPELL, portal->spellcaster.spellId);
+                ConditionList const conditions =
+                    sConditionMgr->GetConditionsForNotGroupedEntry(CONDITION_SOURCE_TYPE_SPELL, spellId);
                 ConditionSourceInfo info(bot, bot);
                 if (!conditions.empty() && !sConditionMgr->IsObjectMeetToConditions(info, conditions))
                     return -1.0f;
@@ -3760,6 +3766,17 @@ void TravelNodeMap::generateElevatorNodes(uint32 entry, GameObjectTemplate const
     }
 }
 
+// cmangos uses only spell caster objects. Here also an Orb of Translocation (a goober): without it a bot does not get
+// up to or down from Falcon Watch and the Duskwither Spire. An object with a script of its own can refuse the user.
+uint32 TravelNodeMap::GetPortalSpell(GameObjectTemplate const* portal)
+{
+    uint32 const spellId = portal->type == GAMEOBJECT_TYPE_SPELLCASTER ? portal->spellcaster.spellId
+                           : portal->type == GAMEOBJECT_TYPE_GOOBER && !portal->ScriptId && !portal->goober.questId
+                               ? portal->goober.spellId
+                               : 0;
+    return spellId && GetTeleportSpell(spellId) ? spellId : 0;
+}
+
 // cmangos generatePortalNodes. It makes a node at the destination of every teleport spell; here only the
 // spells that a route can use get one.
 void TravelNodeMap::generatePortalNodes()
@@ -3777,14 +3794,11 @@ void TravelNodeMap::generatePortalNodes()
         addNode(position, spellInfo->SpellName[0], true, true);
     }
 
-    // Static portals: a spell caster gameobject with a teleport spell.
+    // Static portals: a gameobject that casts a teleport spell on the user.
     for (GameObjectData const* goData : WorldPosition().getGameObjectsNear(0, 0))
     {
         GameObjectTemplate const* goInfo = sObjectMgr->GetGameObjectTemplate(goData->id);
-        if (!goInfo || goInfo->type != GAMEOBJECT_TYPE_SPELLCASTER)
-            continue;
-
-        SpellInfo const* spellInfo = GetTeleportSpell(goInfo->spellcaster.spellId);
+        SpellInfo const* spellInfo = goInfo ? GetTeleportSpell(GetPortalSpell(goInfo)) : nullptr;
         if (!spellInfo)
             continue;
 

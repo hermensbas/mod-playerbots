@@ -4202,29 +4202,11 @@ bool MovementAction::HandleSpecialMovement(TravelPath& path)
     if (path.getPath().size() > 1)
         nextPoint = *std::next(path.getPath().begin());
 
-    // Game object portals (static spellcaster GO with a teleport effect).
+    // Game object portals (a GO that casts a teleport spell on its user).
     if (currentPoint.type == PathNodeType::NODE_STATIC_PORTAL && currentPoint.entry)
     {
         GameObjectTemplate const* goInfo = sObjectMgr->GetGameObjectTemplate(currentPoint.entry);
-        if (!goInfo || goInfo->type != GAMEOBJECT_TYPE_SPELLCASTER)
-            return false;
-
-        uint32 spellId = goInfo->spellcaster.spellId;
-        SpellInfo const* pSpellInfo = sSpellMgr->GetSpellInfo(spellId);
-        if (!pSpellInfo)
-            return false;
-
-        if (pSpellInfo->Effects[EFFECT_0].TriggerSpell)
-        {
-            SpellInfo const* triggered = sSpellMgr->GetSpellInfo(pSpellInfo->Effects[EFFECT_0].TriggerSpell);
-            if (triggered)
-                pSpellInfo = triggered;
-        }
-
-        bool hasTeleportEffect = pSpellInfo->Effects[EFFECT_0].Effect == SPELL_EFFECT_TELEPORT_UNITS ||
-                                 pSpellInfo->Effects[EFFECT_1].Effect == SPELL_EFFECT_TELEPORT_UNITS ||
-                                 pSpellInfo->Effects[EFFECT_2].Effect == SPELL_EFFECT_TELEPORT_UNITS;
-        if (!hasTeleportEffect)
+        if (!goInfo || !TravelNodeMap::GetPortalSpell(goInfo))
             return false;
 
         if (bot->IsMounted())
