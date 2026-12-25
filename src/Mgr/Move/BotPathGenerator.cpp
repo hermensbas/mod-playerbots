@@ -47,6 +47,11 @@ namespace
     // is that of cmangos. The others are for a search that runs out of nodes with the pair before it.
     constexpr std::array<std::pair<float, float>, 3> MOB_AREA_COSTS = {{{5.0f, 20.0f}, {2.0f, 5.0f}, {1.0f, 1.0f}}};
 
+    // A swimmer goes in a straight line where the water has no navmesh. The line is tested against the ground at these
+    // steps.
+    constexpr float SWIM_CHECK_STEP = 5.0f;
+    constexpr float SWIM_GROUND_TOLERANCE = 2.0f;
+
     // A unit less deep than this is at the surface: the search from there gives the same path.
     constexpr float MIN_DEPTH_FOR_SURFACE_START = 1.0f;
 
@@ -171,6 +176,27 @@ namespace
             point = bestPoint;
 
         return snapped;
+    }
+}
+
+namespace
+{
+    // Whether a straight line through the water goes into the ground: under an island or the shore. A line that begins
+    // under the ground is in a cave, or the bot is already where it should not be and has to get out.
+    bool GoesIntoGround(Map const* map, G3D::Vector3 const& start, G3D::Vector3 const& end)
+    {
+        auto const isUnderGround = [map](G3D::Vector3 const& point)
+        { return point.z < map->GetGridHeight(point.x, point.y) - SWIM_GROUND_TOLERANCE; };
+
+        if (isUnderGround(start))
+            return false;
+
+        int const steps = int(std::ceil((end - start).length() / SWIM_CHECK_STEP));
+        for (int i = 1; i <= steps; ++i)
+            if (isUnderGround(start + (end - start) * (float(i) / float(steps))))
+                return true;
+
+        return false;
     }
 }
 
@@ -449,7 +475,7 @@ void BotPathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 
                 bool const offMeshInWater =
                     (startPoly == INVALID_POLYREF && startInWater) || (endPoly == INVALID_POLYREF && endInWater);
 
-                shortcut = offMeshInWater &&
+                shortcut = offMeshInWater && !GoesIntoGround(map, startPos, endPos) &&
                            ((startInWater && endInWater) ||
                             map->isInLineOfSight(startPos.x, startPos.y, startPos.z + collisionHeight, endPos.x,
                                                  endPos.y, endPos.z + collisionHeight, phaseMask,
@@ -483,7 +509,8 @@ void BotPathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 
             G3D::Vector3 const& farPoint = startFarFromPoly ? startPos : endPos;
             if (_source->GetMap()->IsUnderWater(_source->GetPhaseMask(), farPoint.x, farPoint.y, farPoint.z,
                                                 _source->GetCollisionHeight()))
-                buildShortcut = _sourceUnit->CanSwim();
+                buildShortcut =
+                    _sourceUnit->CanSwim() && !GoesIntoGround(_source->GetMap(), startPos, endPos);
             else
                 buildShortcut = _sourceUnit->CanFly();
 
