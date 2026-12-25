@@ -343,13 +343,16 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
     // this status. End the status so the bot chooses again.
     if (info.moveFarRetry > NewRpgInfo::MOVE_FAR_MAX_RETRY)
     {
+        WorldPosition const destination = info.moveFarPos;
         info.moveFarRetry = 0;
         info.moveFarPos = WorldPosition();
         if (status != RPG_IDLE)
         {
             BlockDestination();
-            LOG_DEBUG("playerbots", "[New RPG] {} ends status {}: no path to its destination", bot->GetName(),
-                      uint32(status));
+            LOG_DEBUG("playerbots", "[New RPG] {} ends status {}: no path to its destination, ({:.0f},{:.0f},{:.0f}) "
+                      "to ({:.0f},{:.0f},{:.0f}), last step {} {}", bot->GetName(), uint32(status),
+                      bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), destination.GetPositionX(),
+                      destination.GetPositionY(), destination.GetPositionZ(), info.lastMoveStep, info.lastMoveResult);
             info.ChangeToIdle();
             return true;
         }
