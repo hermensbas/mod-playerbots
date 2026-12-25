@@ -175,7 +175,8 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
     {
         // yield to attack-anything if a quest mob is right next to us
         step = "leaves a quest creature on the way to the attack";
-        if (HasNearbyQuestMob(15.0f))
+        // not while a creature hunts the bot that is too strong for it: it runs on (AttackersValue::RunsPast)
+        if (!bot->IsInCombat() && HasNearbyQuestMob(15.0f))
             return false;
 
         // ... or to a creature that attacks the bot anyway. The status moves the bot before "attack anything" gets its

@@ -2180,8 +2180,10 @@ bool NewRpgBaseAction::HasNearbyQuestMob(float range)
 
 bool NewRpgBaseAction::HasCreatureAboutToAttack()
 {
-    // In the air the bot does not attack (AttackAction), so it must fly on.
-    return !botAI->IsAirborne() && GrindTargetValue::IsAboutToAttack(bot, AI_VALUE(Unit*, "grind target"));
+    // In the air the bot does not attack (AttackAction), so it must fly on. The same when it already runs from a creature
+    // that is too strong (AttackersValue::RunsPast).
+    return !botAI->IsAirborne() && !bot->IsInCombat() &&
+           GrindTargetValue::IsAboutToAttack(bot, AI_VALUE(Unit*, "grind target"));
 }
 
 Creature* NewRpgBaseAction::NearestQuestMob(float range)

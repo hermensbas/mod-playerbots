@@ -29,6 +29,7 @@ private:
     void AddAttackersOf(Player* player, std::unordered_set<Unit*>& targets);
     void RemoveNonThreating(std::unordered_set<Unit*>& targets);
     bool hasRealThreat(Unit* attacker);
+    bool RunsPast(Unit* attacker);
 };
 
 class PossibleAddsValue : public BoolCalculatedValue

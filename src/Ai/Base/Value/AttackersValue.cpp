@@ -19,6 +19,9 @@ namespace
 // cmangos Creature::IsVisibleInGridForPlayer: the aggro range at the same level (20), plus the most that a level
 // difference adds (25).
 constexpr float GHOST_SIGHT_RANGE = 45.0f;
+
+// A bot on a long trip does not stop for a creature that is more than this many levels higher (cmangos).
+constexpr uint32 LEVELS_TOO_STRONG = 5;
 }  // namespace
 
 GuidVector AttackersValue::Calculate()
@@ -120,7 +123,8 @@ void AttackersValue::RemoveNonThreating(std::unordered_set<Unit*>& targets)
     for (std::unordered_set<Unit*>::iterator tIter = targets.begin(); tIter != targets.end();)
     {
         Unit* unit = *tIter;
-        if (bot->GetMapId() != unit->GetMapId() || !hasRealThreat(unit) || !IsValidTarget(unit, bot))
+        if (bot->GetMapId() != unit->GetMapId() || !hasRealThreat(unit) || !IsValidTarget(unit, bot) ||
+            RunsPast(unit))
         {
             std::unordered_set<Unit*>::iterator tIter2 = tIter;
             ++tIter;
@@ -129,6 +133,17 @@ void AttackersValue::RemoveNonThreating(std::unordered_set<Unit*>& targets)
         else
             ++tIter;
     }
+}
+
+// cmangos AttackersValue::IgnoreTarget. A bot loses half of these fights. When the attacker does not count, the bot does
+// not start to fight: it runs on, and the creature turns back when it is too far from its place.
+bool AttackersValue::RunsPast(Unit* attacker)
+{
+    if (attacker->GetLevel() <= bot->GetLevel() + LEVELS_TOO_STRONG || botAI->GetState() != BOT_STATE_NON_COMBAT)
+        return false;
+
+    NewRpgInfo const& info = botAI->rpgInfo;
+    return info.IsTraveling() && WorldPosition(bot).distance(info.moveFarPos) > sPlayerbotAIConfig.ReactDistance;
 }
 
 bool AttackersValue::hasRealThreat(Unit* attacker)
