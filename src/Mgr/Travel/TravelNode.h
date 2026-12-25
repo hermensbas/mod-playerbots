@@ -73,13 +73,12 @@ class PlayerbotAI;
 //
 //  Travel Flow:
 //
-//  GetFullPath finds nearest nodes (zone-indexed), runs A* to get a node route, then
-//  BuildPath assembles a flat TravelPath with typed waypoints (walk, portal, transport, flight).
-//  ExecuteTravelPlan iterates the path by stepIdx, dispatching on each point's PathNodeType.
-//  Cross-map travel is handled naturally by portal/transport edges in the A* graph.
+//  MovementAction::MoveTo2 asks getFullPath for a path. That first tries 40 searches on the navmesh. When they do not
+//  reach the destination, getRoute finds a route over the nodes, and buildPath makes one flat TravelPath of it with
+//  typed points (walk, area trigger, portal, transport, flight). HandleSpecialMovement does each point that is not a
+//  walk. A route to another map goes over the links of portals and transports.
 //
-//  If setup cannot resolve (no node, no route, no flight), the bot teleports directly to the destination
-//  as a fallback.
+//  Without a path the move fails. The caller counts that, and the bot chooses another destination (cmangos).
 //
 //  A hearthstone or a mage teleport is a temporary node of one route search. It belongs to that route and does not
 //  change the shared graph.
@@ -625,14 +624,9 @@ public:
 
     std::vector<TravelNode*> getNodes() { return nodes; }
 
-    TravelPath BuildPath(
-        std::vector<WorldPosition> pathToStart = {},
-        std::vector<WorldPosition> pathToEnd = {},
-        Unit* bot = nullptr);
-
     // cmangos A->B routing (ported from cmangos TravelNode.cpp:1236). Emits
     // NODE_AREA_TRIGGER / NODE_STATIC_PORTAL legs the cmangos movement layer
-    // consumes. Coexists with modpb's evolved BuildPath (removed in Phase C).
+    // consumes.
     // bot: rebuild missing links in the graph (generation only). legUnit: the bot that walks the route;
     // a missing link on its own map is pathed with it into a local copy (runtime).
     TravelPath buildPath(
@@ -666,38 +660,6 @@ public:
     bool closed = false;
     TravelNodeStub* parent = nullptr;
     uint32 currentGold = 0;
-};
-
-struct TravelPlan
-{
-    WorldPosition destination;
-
-    // Flat waypoint path built upfront by GetFullPath:
-    TravelPath steps;
-    uint32 stepIdx{0};
-
-    // Spline scratch (used by executor):
-    std::vector<G3D::Vector3> walkPoints;
-    bool splineActive{false};
-    uint32 splineStartTime{0};
-    uint32 expectedDuration{0};
-
-    // Taxi scratch:
-    std::vector<uint32> route;
-
-    bool IsActive() const { return !steps.empty(); }
-
-    void Reset()
-    {
-        destination = WorldPosition();
-        steps.clear();
-        stepIdx = 0;
-        walkPoints.clear();
-        splineActive = false;
-        splineStartTime = 0;
-        expectedDuration = 0;
-        route.clear();
-    }
 };
 
 // The container of all nodes.
@@ -905,23 +867,10 @@ public:
     // empty static vector for unknown zones.
     std::vector<TravelNode*> const& GetNodesInZone(uint32 zoneId) const;
 
-    bool GetFullPath(TravelPlan& plan, WorldPosition botPos,
-        uint32 botZoneId, WorldPosition destination, Unit* bot = nullptr);
-
     // cmangos A->B full-path resolver (ported from cmangos TravelNode.cpp:1894).
-    // Returns a flat TravelPath (mmap probe first, then node-graph route). The
-    // cmangos MovementActions dispatch (Phase B) calls this. Coexists with
-    // modpb's GetFullPath/TravelPlan (removed in Phase C).
+    // Returns a flat TravelPath (mmap probe first, then node-graph route).
     TravelPath getFullPath(WorldPosition startPos, WorldPosition endPos,
         Unit* unit = nullptr);
-
-    // Resolve A* route between two world positions (returns node vector)
-    std::vector<TravelNode*> ResolveRoute(WorldPosition startPos,
-        WorldPosition endPos);
-
-    // Get stored walk points for one edge (from→to). Empty if no path.
-    std::vector<G3D::Vector3> GetEdgeWalkPoints(TravelNode* from,
-        TravelNode* to);
 
     std::shared_timed_mutex m_nMapMtx;
 

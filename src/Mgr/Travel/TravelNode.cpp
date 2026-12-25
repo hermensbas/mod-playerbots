@@ -1910,142 +1910,16 @@ float TravelNodeRoute::getTotalCost(Player* bot, uint32 cGold)
     return totalCost;
 }
 
-TravelPath TravelNodeRoute::BuildPath(std::vector<WorldPosition> pathToStart, std::vector<WorldPosition> pathToEnd,
-                                      [[maybe_unused]] Unit* bot)
-{
-    TravelPath travelPath;
-
-    if (!pathToStart.empty())  // From start position to start of path.
-        travelPath.addPath(pathToStart, PathNodeType::NODE_PREPATH);
-
-    TravelNode* prevNode = nullptr;
-    for (auto& node : nodes)
-    {
-        if (prevNode)
-        {
-            TravelNodePath* nodePath = nullptr;
-            if (prevNode->hasPathTo(node))  // Get the path to the next node if it exists.
-                nodePath = prevNode->getPathTo(node);
-
-            if (!nodePath || !nodePath->getComplete())  // Build the path to the next node if it doesn't exist.
-            {
-                // Only attempt runtime path building when we have a bot entity.
-                if (bot)
-                {
-                    if (!prevNode->isTransport())
-                        nodePath = prevNode->BuildPath(node, bot);
-                    else
-                    {
-                        node->BuildPath(prevNode, bot);
-                        nodePath = prevNode->getPathTo(node);
-                    }
-                }
-            }
-
-            TravelNodePath returnNodePath;
-
-            if (!nodePath || !nodePath->getComplete())
-            {
-                if (bot)
-                {
-                    returnNodePath =
-                        *node->BuildPath(prevNode, bot);
-                    std::vector<WorldPosition> path = returnNodePath.GetPath();
-                    std::reverse(path.begin(), path.end());
-                    returnNodePath.setPath(path);
-                    nodePath = &returnNodePath;
-                }
-            }
-
-            if (!nodePath || !nodePath->getComplete())  // If we can not build a path just try to move to the node.
-            {
-                travelPath.addPoint(*prevNode->getPosition(), PathNodeType::NODE_NODE);
-                prevNode = node;
-                continue;
-            }
-
-            // Phase B: the PathNodeType enum was flipped so value 3 is now
-            // NODE_AREA_TRIGGER and value 7 is NODE_STATIC_PORTAL. Split what
-            // was a combined NODE_PORTAL branch into the two distinct node
-            // types the dispatch layer (HandleSpecialMovement) consumes:
-            // TravelNodePathType::portal is an area-trigger teleport, while
-            // staticPortal is a GO (spellcaster) teleport.
-            if (nodePath->getPathType() == TravelNodePathType::portal)  // AreaTrigger teleport.
-            {
-                travelPath.addPoint(*prevNode->getPosition(), PathNodeType::NODE_AREA_TRIGGER, nodePath->getPathObject());  // Entry point
-                travelPath.addPoint(*node->getPosition(), PathNodeType::NODE_AREA_TRIGGER, nodePath->getPathObject());      // Exit point
-            }
-            else if (nodePath->getPathType() == TravelNodePathType::staticPortal)  // GO portal teleport.
-            {
-                travelPath.addPoint(*prevNode->getPosition(), PathNodeType::NODE_STATIC_PORTAL, nodePath->getPathObject());  // Entry point
-                travelPath.addPoint(*node->getPosition(), PathNodeType::NODE_STATIC_PORTAL, nodePath->getPathObject());      // Exit point
-            }
-            else if (nodePath->getPathType() == TravelNodePathType::transport)  // Move onto transport
-            {
-                travelPath.addPoint(*prevNode->getPosition(), PathNodeType::NODE_TRANSPORT,
-                                    nodePath->getPathObject());  // Departure point
-                travelPath.addPoint(*node->getPosition(), PathNodeType::NODE_TRANSPORT, nodePath->getPathObject());  // Arrival point
-            }
-            else if (nodePath->getPathType() == TravelNodePathType::flightPath)  // Use the flightpath
-            {
-                travelPath.addPoint(*prevNode->getPosition(), PathNodeType::NODE_FLIGHTPATH,
-                                    nodePath->getPathObject());  // Departure point
-                travelPath.addPoint(*node->getPosition(), PathNodeType::NODE_FLIGHTPATH, nodePath->getPathObject());  // Arrival point
-            }
-            else if (nodePath->getPathType() == TravelNodePathType::flyingMount)
-            {
-                // Phase B: NODE_FLYING_MOUNT no longer exists (value 7 is now
-                // NODE_STATIC_PORTAL). The source movement layer has no
-                // flying-mount node type and the dispatch layer does not handle
-                // one; flyingMount edges are "not currently enabled" per the
-                // TravelNodePathType doc. Emit NODE_STATIC_PORTAL so this still
-                // compiles; revisit when/if flying-mount routing is wired
-                // (Phase C).
-                travelPath.addPoint(*prevNode->getPosition(), PathNodeType::NODE_STATIC_PORTAL, 0);
-                travelPath.addPoint(*node->getPosition(), PathNodeType::NODE_STATIC_PORTAL, 0);
-            }
-            else
-            {
-                std::vector<WorldPosition> path = nodePath->GetPath();
-
-                if (path.size() > 1 &&
-                    node != nodes.back())  // Remove the last point since that will also be the start of the next path.
-                    path.pop_back();
-
-                if (path.size() > 1 && prevNode->isPortal() &&
-                    nodePath->getPathType() != TravelNodePathType::portal &&
-                    nodePath->getPathType() != TravelNodePathType::staticPortal)  // Do not move to the area trigger if we
-                                                                                  // don't plan to take the portal.
-                    path.erase(path.begin());
-
-                if (path.size() > 1 && prevNode->isTransport() &&
-                    nodePath->getPathType() !=
-                        TravelNodePathType::transport)  // Do not move to the transport if we aren't going to take it.
-                    path.erase(path.begin());
-
-                travelPath.addPath(path, PathNodeType::NODE_PATH);
-            }
-        }
-        prevNode = node;
-    }
-
-    if (!pathToEnd.empty())
-        travelPath.addPath(pathToEnd, PathNodeType::NODE_PATH);
-
-    return travelPath;
-}
-
 // Ported from cmangos TravelNode.cpp:1236. Faithful cmangos buildPath that
 // emits NODE_AREA_TRIGGER / NODE_STATIC_PORTAL legs for the cmangos movement
-// layer. Coexists with modpb's evolved BuildPath (capital B) above; modpb's is
-// removed in Phase C once MoveTo2/DispatchMovement consume this output.
+// layer (MovementAction::MoveTo2).
 //
 // NOTE (verified divergence): TravelNodePathType diverges between repos. modpb
 // stores value 2 as `portal` (cmangos stores `areaTrigger`); modpb adds
 // `flyingMount=7` which cmangos lacks. So cmangos's `== TravelNodePathType::
 // areaTrigger` test is mapped to modpb's `== TravelNodePathType::portal` (same
 // numeric link type, the SQL-stored entry-trigger edge), emitting
-// NODE_AREA_TRIGGER points. This mirrors modpb BuildPath's portal handling.
+// NODE_AREA_TRIGGER points.
 TravelPath TravelNodeRoute::buildPath(std::vector<WorldPosition> pathToStart, std::vector<WorldPosition> pathToEnd,
                                       Unit* bot, Unit* legUnit)
 {
@@ -3079,56 +2953,9 @@ TravelNodeRoute TravelNodeMap::getRoute(WorldPosition startPos, WorldPosition en
     return TravelNodeRoute();
 }
 
-bool TravelNodeMap::GetFullPath(TravelPlan& plan,
-    WorldPosition botPos, [[maybe_unused]] uint32 botZoneId,
-    WorldPosition destination, Unit* bot)
-{
-    plan.Reset();
-    plan.destination = destination;
-
-    // mmap-probe first: if a 40-step probe reaches dest, skip the
-    // graph entirely — a direct walk beats a node hop. When it falls
-    // short, keep it: getRoute crops it into the begin leg when it
-    // already passes near a start node.
-    std::vector<WorldPosition> beginPath;
-    if (botPos.GetMapId() == destination.GetMapId())
-    {
-        beginPath = destination.getPathFromPath({botPos}, bot, 40);
-        // Tight accept (10y, was spellDistance 28.5y): a probe that stops
-        // 20+y short — behind a wall inside a tree trunk, on the wrong
-        // side of a fence — must NOT count as "reached" and skip the node
-        // graph; a genuinely complete path ends within a yard anyway.
-        if (beginPath.size() >= 2 && destination.isPathTo(beginPath, 10.0f))
-        {
-            plan.steps.addPoint(botPos, PathNodeType::NODE_PREPATH);
-            for (size_t i = 1; i < beginPath.size(); ++i)
-                plan.steps.addPoint(beginPath[i], PathNodeType::NODE_PATH);
-            return true;
-        }
-    }
-
-    std::shared_lock<std::shared_timed_mutex> guard(m_nMapMtx);
-
-    std::vector<WorldPosition> endPath;
-    TravelNodeRoute route = getRoute(botPos, destination, beginPath, endPath, bot);
-    if (route.isEmpty())
-        return false;
-
-    // BuildPath gets no unit on purpose: with one it rebuilds missing
-    // link paths at runtime, mutating the shared node graph under only
-    // the shared_lock held here — a data race across map-update
-    // threads. Without a unit an incomplete link falls back to a plain
-    // move-to-node point, which the walker handles.
-    plan.steps = route.BuildPath(beginPath, endPath, nullptr);
-
-    return !plan.steps.empty();
-}
-
 // Ported from cmangos TravelNode.cpp:1894. Resolve a full A->B TravelPath: try a
 // 40-step mmap probe first (direct walk beats a node hop), otherwise route
-// through the node graph and assemble with buildPath. The cmangos
-// MovementActions dispatch (Phase B) calls this. Coexists with GetFullPath above
-// (modpb's TravelPlan-based resolver), removed in Phase C.
+// through the node graph and assemble with buildPath.
 // cmangos getFullPath: a walk that ends near the destination, against a route with a flight, ship or lift.
 bool TravelNodeMap::IsWalkFaster(TravelNodeRoute& route, WorldPosition startPos, WorldPosition endPos,
                                  std::vector<WorldPosition> const& walkPath,

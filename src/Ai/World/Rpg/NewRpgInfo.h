@@ -131,13 +131,9 @@ struct NewRpgInfo
     // Hash of the quest log at the last log-pressure scan.
     uint64 pressureLogKey{0};
 
-    // Travel Node System
-    TravelPlan travelPlan;
-    bool HasActiveTravelPlan() const { return travelPlan.IsActive(); }
     // A new status starts without the move state of the previous one.
     void ClearTravel()
     {
-        travelPlan.Reset();
         moveFarPos = WorldPosition();
         moveFarRetry = 0;
         travelLimit = 0;

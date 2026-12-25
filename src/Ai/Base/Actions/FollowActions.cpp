@@ -18,8 +18,8 @@
 #include <array>
 #include <cmath>
 
-// Transport helpers (GetTransportForPosTolerant, FindBoardingPointOnTransport,
-// BoardTransport) are now on MovementAction — inherited by FollowAction.
+// Transport helpers (GetTransportForPosTolerant, FindBoardingPointOnTransport)
+// are now on MovementAction — inherited by FollowAction.
 
 bool FollowAction::Execute(Event /*event*/)
 {
