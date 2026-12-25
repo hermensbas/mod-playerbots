@@ -1617,6 +1617,20 @@ std::unordered_set<int32> NewRpgBaseAction::GetQuestTalkEntries()
             entries.insert(creatures.begin(), creatures.end());
         }
 
+        // A friendly creature that has the item often attacks after the talk.
+        for (int32 marker = NewRpgHelpers::QUEST_MARKER_ITEM;
+             marker < NewRpgHelpers::QUEST_MARKER_ITEM + QUEST_ITEM_OBJECTIVES_COUNT; ++marker)
+        {
+            if (!NewRpgHelpers::IsQuestMarkerOpen(bot, quest, marker))
+                continue;
+
+            auto const sources =
+                QuestItemSources().equal_range(NewRpgHelpers::GetQuestMarkerItem(quest, marker));
+            for (auto itr = sources.first; itr != sources.second; ++itr)
+                if (itr->second > 0)
+                    entries.insert(itr->second);
+        }
+
         if (NewRpgHelpers::IsQuestMarkerOpen(bot, quest, NewRpgHelpers::QUEST_MARKER_EXPLORE))
         {
             auto const& creatures = NewRpgHelpers::GetTalkCreaturesForQuest(quest->GetQuestId());
