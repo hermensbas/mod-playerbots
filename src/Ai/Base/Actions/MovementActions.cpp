@@ -298,6 +298,7 @@ void MovementAction::EmitDebugMove(char const* method, char const* generator, fl
             PathNodePoint const& pnt = plan.steps.GetPathRef()[plan.stepIdx];
             if (pnt.type == PathNodeType::NODE_NODE || pnt.type == PathNodeType::NODE_PATH)
             {
+                std::shared_lock<std::shared_timed_mutex> lock(sTravelNodeMap.m_nMapMtx);
                 if (TravelNode* n = sTravelNodeMap.getNode(pnt.point, nullptr, 5.0f))
                     targetName = "node:" + n->getName();
             }

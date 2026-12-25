@@ -19,6 +19,7 @@
 #include <cfloat>
 #include <cmath>
 #include <set>
+#include <shared_mutex>
 
 using namespace Acore::ChatCommands;
 
@@ -42,6 +43,9 @@ public:
         };
 
         static ChatCommandTable playerbotsTravelCommandTable = {
+            {"addnode", HandleAddTravelNodeCommand, SEC_GAMEMASTER, Console::No},
+            {"remnode", HandleRemoveTravelNodeCommand, SEC_GAMEMASTER, Console::No},
+            {"savenode", HandleSaveTravelNodesCommand, SEC_GAMEMASTER, Console::Yes},
             {"generatenode", HandleGenerateTravelNodesCommand, SEC_GAMEMASTER, Console::Yes},
         };
 
@@ -165,6 +169,90 @@ public:
         return true;
     }
 
+    // The path search of the new links starts from the player. It takes a way through the air for a player who can fly,
+    // and finds nothing for a player on a transport.
+    static bool CanLinkTravelNodes(ChatHandler* handler, Player* player)
+    {
+        if (!player->CanFly() && !player->GetTransport())
+            return true;
+
+        handler->PSendSysMessage("Stand on the ground with flying off (.gm fly off), not on a transport.");
+        return false;
+    }
+
+    // .playerbots travel addnode [name] (cmangos "debug add node")
+    static bool HandleAddTravelNodeCommand(ChatHandler* handler, char const* args)
+    {
+        Player* player = handler->GetSession()->GetPlayer();
+        if (!CanLinkTravelNodes(handler, player))
+            return true;
+
+        WorldPosition pos(player);
+        uint32 const startTime = getMSTime();
+
+        // The map threads read the nodes under the shared lock.
+        std::lock_guard<std::shared_timed_mutex> lock(sTravelNodeMap.m_nMapMtx);
+
+        if (TravelNode* node = sTravelNodeMap.getNode(pos, nullptr, 5.0f))
+        {
+            handler->PSendSysMessage("There is already a travel node here: {}.", node->getName());
+            return true;
+        }
+
+        std::string const name = args && *args ? args : pos.getAreaName();
+        TravelNode* newNode = sTravelNodeMap.InsertNode(pos, "USER:" + name, player);
+        std::size_t const links = newNode->getLinks()->size();
+
+        LOG_INFO("playerbots", "Travel node {} added with {} links in {} ms.", newNode->getName(), links,
+                 GetMSTimeDiffToNow(startTime));
+        handler->PSendSysMessage("Travel node {} added with {} links. Bots use it now. '.playerbots travel savenode' "
+                                 "keeps it after a restart.", newNode->getName(), links);
+        if (!links)
+            handler->PSendSysMessage("There is no way on foot from here to another node: bots cannot use this node.");
+
+        return true;
+    }
+
+    // .playerbots travel remnode (cmangos "debug rem node")
+    static bool HandleRemoveTravelNodeCommand(ChatHandler* handler, char const* /*args*/)
+    {
+        Player* player = handler->GetSession()->GetPlayer();
+        if (!CanLinkTravelNodes(handler, player))
+            return true;
+
+        uint32 const startTime = getMSTime();
+        std::lock_guard<std::shared_timed_mutex> lock(sTravelNodeMap.m_nMapMtx);
+
+        TravelNode* node = sTravelNodeMap.getNode(WorldPosition(player), nullptr, 50.0f);
+        if (!node)
+        {
+            handler->PSendSysMessage("There is no travel node within 50 yards.");
+            return true;
+        }
+
+        // Every node from the database counts as important, so that is no reason to keep it. cmangos says that it
+        // cannot remove such a node, and then removes it.
+        std::string const name = node->getName();
+        sTravelNodeMap.DeleteNode(node, player);
+
+        LOG_INFO("playerbots", "Travel node {} removed in {} ms.", name, GetMSTimeDiffToNow(startTime));
+        handler->PSendSysMessage("Travel node {} removed. Bots do not use it now. '.playerbots travel savenode' keeps "
+                                 "the change after a restart.", name);
+        return true;
+    }
+
+    // .playerbots travel savenode (cmangos "debug save node")
+    static bool HandleSaveTravelNodesCommand(ChatHandler* handler, char const* /*args*/)
+    {
+        std::lock_guard<std::shared_timed_mutex> lock(sTravelNodeMap.m_nMapMtx);
+        if (sTravelNodeMap.SaveNodeChanges())
+            handler->PSendSysMessage("Travel node changes saved. The next server start makes the final links.");
+        else
+            handler->PSendSysMessage("There are no travel node changes to save.");
+
+        return true;
+    }
+
     // .playerbots travel generatenode
     // Generation uses and changes the navmesh of each map, which is not safe while the maps run. The
     // command stores a request; the next server start generates before any map runs, then saves.
@@ -189,7 +277,7 @@ public:
 
     // Visual constants for showpath markers.
     //   nodes → 15897, a tall light
-    //   paths → 2334, an invisible creature with the ground effect of a
+    //   links → 2334, an invisible creature with the ground effect of a
     //           spell (Slow), as the debug commands of cmangos show them
     static constexpr uint32 SHOWPATH_NODE_CREATURE = 15897;
     static constexpr uint32 SHOWPATH_PATH_CREATURE = 2334;
@@ -208,14 +296,14 @@ public:
 
         if (!args || !*args)
         {
-            handler->PSendSysMessage("usage: .playerbots debug zone showpath=all|node|path");
+            handler->PSendSysMessage("usage: .playerbots debug zone showpath=all|node|link");
             return false;
         }
 
         char* cmd = strtok(const_cast<char*>(args), " ");
-        // showpath=all  → nodes + cached path waypoints (full picture)
-        // showpath=node → only node anchors
-        // showpath=path → only cached path waypoints (no anchors)
+        // showpath=all  → nodes and links
+        // showpath=node → only the nodes
+        // showpath=link → only the links
         bool showNodes = false;
         bool showLinks = false;
         if (cmd && strcmp(cmd, "showpath=all") == 0)
@@ -228,18 +316,19 @@ public:
             showNodes = true;
             showLinks = false;
         }
-        else if (cmd && strcmp(cmd, "showpath=path") == 0)
+        else if (cmd && strcmp(cmd, "showpath=link") == 0)
         {
             showNodes = false;
             showLinks = true;
         }
         else
         {
-            handler->PSendSysMessage("usage: .playerbots debug zone showpath=all|node|path");
+            handler->PSendSysMessage("usage: .playerbots debug zone showpath=all|node|link");
             return false;
         }
 
         uint32 zoneId = player->GetZoneId();
+        std::shared_lock<std::shared_timed_mutex> lock(sTravelNodeMap.m_nMapMtx);
         std::vector<TravelNode*> const& nodes = sTravelNodeMap.GetNodesInZone(zoneId);
         if (nodes.empty())
         {
@@ -352,8 +441,8 @@ public:
             }
         }
 
-        handler->PSendSysMessage("Showing {} nodes and {} path markers on the {} nearest of {} walk links in zone {} "
-                                 "(60s)", nodesPlaced, pathPlaced, linksDrawn, trails.size(), zoneId);
+        handler->PSendSysMessage("Showing {} nodes and {} link markers on the {} nearest of {} walking links in zone "
+                                 "{} (60s)", nodesPlaced, pathPlaced, linksDrawn, trails.size(), zoneId);
         return true;
     }
 

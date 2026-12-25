@@ -218,8 +218,11 @@ only its own flag, and the core now reads that as ground where nobody can walk.
 | Command | Where | What it does |
 |---|---|---|
 | `.playerbots debug zone showpath=node` | In game | Shows a tall light on each travel node in your current zone, for 60 seconds. |
-| `.playerbots debug zone showpath=path` | In game | Shows the walk paths between those nodes, as an effect on the ground every 10 yards. At most 500 of them, the paths nearest to you first. |
-| `.playerbots debug zone showpath=all` | In game | Shows the nodes and the paths. |
+| `.playerbots debug zone showpath=link` | In game | Shows the walking links between those nodes, as an effect on the ground every 10 yards. At most 500 markers, on the links nearest to you first. |
+| `.playerbots debug zone showpath=all` | In game | Shows the nodes and the links. |
+| `.playerbots travel addnode [name]` | In game | Adds a travel node where you stand, in memory, and links it to the nodes around it. Bots use it at once. Without a name, the node gets the name of the area. |
+| `.playerbots travel remnode` | In game | Removes the nearest travel node within 50 yards, in memory. Nodes that were connected through it get links to each other. Bots stop using it at once. |
+| `.playerbots travel savenode` | In game or console | Writes the nodes that you added or removed to the database. |
 | `.playerbots travel generatenode` | In game or console | At the next server start, adds the nodes that are missing and makes all walking links new. All nodes stay, also the ones that you added. |
 
 ### Travel nodes
@@ -272,6 +275,23 @@ mysqldump -u <user> -p acore_playerbots playerbots_travelnode playerbots_traveln
   playerbots_travelnode_path > travelnodes_backup.sql
 ```
 
+### Add a node for guidance
+
+Use a manual node where bots must take a certain way, for example at a junction in a cave:
+
+1. Stand on the ground at the junction, with flying off, and use `.playerbots travel addnode <name>`. The server pauses
+   for a moment while it looks for the links.
+2. Check the node and its links with `.playerbots debug zone showpath=all`.
+3. Test it. Whisper `nc +debug move` to a bot, and it tells for each step whether it uses a node route. A bot only uses
+   nodes when it cannot walk directly to its target.
+4. Good? Use `.playerbots travel savenode`. Not good? Use `.playerbots travel remnode`, or restart without saving.
+
+The links for the test are quick ones. After `travel savenode`, the next server start makes the final links, which also
+keep away from mob camps. That start takes longer. You do not need `generatenode` for this. The changes apply to all
+bots.
+
+A full generation adds a place of the game data again, for example an innkeeper, when you removed its node.
+
 ## Bot strategy
 
 | Strategy | What it does |
@@ -285,25 +305,6 @@ Whisper these to your bot.
 | Command | What it does |
 |---|---|
 | `nc +debug move` | The bot whispers one line for each movement step: the route type (node route, direct, partial), the move it sends, special legs such as `transport-teleport`, and failures such as `no-path` and `no-progress`. It also shows its RPG status and its target. `nc -debug move` switches it off. |
-| `debug add node [name]` | Adds a travel node where the bot stands. Without a name, the node gets the name of the area. The nodes within 2000 yards are marked to get new paths. |
-| `debug rem node` | Removes the nearest travel node within 50 yards. |
-| `debug save node` | Saves the travel node graph to the database. |
-| `debug reset node` | Marks all travel nodes to get new paths at the next generation. |
-| `debug reset path` | Removes all walk paths between travel nodes. |
-| `debug gen node`, `debug gen path`, `debug crop path` | Disabled. Use `.playerbots travel generatenode` instead. |
-| `debug load node` | Disabled. The server loads the stored travel nodes at start. |
-
-### Add a node for guidance
-
-Use a manual node where bots must take a certain way, for example at a junction in a cave:
-
-1. Stand your bot at the junction and whisper `debug add node <name>`.
-2. Whisper `debug save node`.
-3. Restart the server. It links the new node; this start takes longer.
-4. Check the result with `.playerbots debug zone showpath=all`.
-
-The changes of `add node`, `rem node`, `reset node` and `reset path` are in memory only. Without
-`debug save node` they are lost at the next restart. Only a game master can use these five commands.
 
 ## Configuration
 

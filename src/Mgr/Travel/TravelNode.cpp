@@ -108,6 +108,9 @@ namespace
     // innkeeper or spirit healer stands a little further.
     constexpr float DOUBLE_NODE_RANGE = 100.0f;
 
+    // The generation looks for a walk link between two nodes that are not farther apart than this (cmangos).
+    constexpr float WALK_LINK_RANGE = 2000.0f;
+
     // cmangos generateTransportNodes skips this gameobject (a plunger).
     constexpr uint32 PLUNGER_DISPLAY_ID = 808;
 
@@ -188,6 +191,31 @@ namespace
     {
         // The request is the file itself.
         return std::remove(LogsJsonPath(GENERATION_REQUEST_FILE).c_str()) == 0;
+    }
+
+    PlayerbotsDatabasePreparedStatement* GetInsertStatement(TravelNode* node)
+    {
+        std::string name = node->getName();
+        std::erase(name, '\'');
+
+        PlayerbotsDatabasePreparedStatement* stmt = PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_INS_TRAVELNODE);
+        stmt->SetData(0, node->GetId());
+        stmt->SetData(1, name);
+        stmt->SetData(2, node->GetMapId());
+        stmt->SetData(3, node->getX());
+        stmt->SetData(4, node->getY());
+        stmt->SetData(5, node->getZ());
+        stmt->SetData(6, node->isLinked());
+        return stmt;
+    }
+
+    std::string JoinIds(std::vector<uint32> const& ids)
+    {
+        std::string list;
+        for (uint32 id : ids)
+            list += (list.empty() ? "" : ",") + std::to_string(id);
+
+        return list;
     }
 
     // Create the base map and the grid at the position, with its terrain and navmesh tile.
@@ -1921,6 +1949,11 @@ void TravelNodeMap::removeNode(TravelNode* node)
 {
     node->removeLinkTo(nullptr, true);
 
+    // Bots look for the nearest node in these lists, so the node must not stay there.
+    for (auto* index : {&m_zoneIndex, &m_mapIndex})
+        for (auto& [id, indexNodes] : *index)
+            std::erase(indexNodes, node);
+
     for (auto& tnode : nodes)
     {
         if (tnode == node)
@@ -1931,6 +1964,107 @@ void TravelNodeMap::removeNode(TravelNode* node)
     }
 
     nodes.erase(std::remove(nodes.begin(), nodes.end(), nullptr), nodes.end());
+}
+
+TravelNode* TravelNodeMap::InsertNode(WorldPosition pos, std::string const& name, Unit* unit)
+{
+    uint32 id = 0;
+    for (TravelNode* node : nodes)
+        id = std::max(id, node->GetId() + 1);
+
+    // The nearest first: a link to a node behind them is useless then, and goes at once.
+    std::vector<TravelNode*> const nearNodes = getNodes(pos, WALK_LINK_RANGE);
+
+    TravelNode* newNode = addNode(pos, name, false, false);
+    newNode->SetId(id);
+    AddToZoneIndex(newNode);
+    unsavedNodes.push_back(newNode);
+
+    for (TravelNode* node : nearNodes)
+    {
+        // A bot reaches the stop of a transport only through its dock node.
+        if (node->IsTransportStop())
+            continue;
+
+        node->setLinked(false);
+        LinkNodes(newNode, node, unit);
+    }
+
+    PrecomputeReachability();
+    return newNode;
+}
+
+void TravelNodeMap::DeleteNode(TravelNode* node, Unit* unit)
+{
+    // Two neighbours can be connected only through this node, because a link next to that route was useless. They get
+    // links between them again (cmangos leaves the gap).
+    std::vector<TravelNode*> neighbours;
+    for (TravelNode* other : getNodes(*node->getPosition()))
+        if (other != node && !other->IsTransportStop() && (other->hasLinkTo(node) || node->hasLinkTo(other)))
+            neighbours.push_back(other);
+
+    // A node that is not in the database yet leaves nothing to remove there.
+    if (!std::erase(unsavedNodes, node))
+        removedIds.push_back(node->GetId());
+
+    removeNode(node);
+
+    for (auto first = neighbours.begin(); first != neighbours.end(); ++first)
+    {
+        (*first)->setLinked(false);
+
+        for (auto second = std::next(first); second != neighbours.end(); ++second)
+            if (!(*first)->hasPathTo(*second) && !(*second)->hasPathTo(*first) &&
+                (*first)->getDistance(*second) <= WALK_LINK_RANGE)
+                LinkNodes(*first, *second, unit);
+    }
+
+    PrecomputeReachability();
+}
+
+void TravelNodeMap::LinkNodes(TravelNode* first, TravelNode* second, Unit* unit)
+{
+    // Without the costs of the creatures on the way: that search is slow, and the generation does it.
+    first->BuildPath(second, unit, false);
+    if (first->hasLinkTo(second) && !first->isUselessLink(second))
+        return;
+
+    first->removeLinkTo(second, true);
+    second->removeLinkTo(first, true);
+}
+
+bool TravelNodeMap::SaveNodeChanges()
+{
+    if (unsavedNodes.empty() && removedIds.empty())
+        return false;
+
+    PlayerbotsDatabaseTransaction trans = PlayerbotsDatabase.BeginTransaction();
+
+    // First the removed nodes: a new node can have the number of one of them.
+    if (!removedIds.empty())
+    {
+        std::string const ids = JoinIds(removedIds);
+        trans->Append("DELETE FROM `playerbots_travelnode` WHERE `id` IN ({})", ids);
+        for (char const* table : {"playerbots_travelnode_link", "playerbots_travelnode_path"})
+            trans->Append("DELETE FROM `{0}` WHERE `node_id` IN ({1}) OR `to_node_id` IN ({1})", table, ids);
+    }
+
+    for (TravelNode* node : unsavedNodes)
+        trans->Append(GetInsertStatement(node));
+
+    std::vector<uint32> unlinkedIds;
+    for (TravelNode* node : nodes)
+        if (!node->isLinked())
+            unlinkedIds.push_back(node->GetId());
+
+    if (!unlinkedIds.empty())
+        trans->Append("UPDATE `playerbots_travelnode` SET `linked` = 0 WHERE `id` IN ({})", JoinIds(unlinkedIds));
+
+    PlayerbotsDatabase.CommitTransaction(trans);
+
+    unsavedNodes.clear();
+    removedIds.clear();
+    return true;
 }
 
 void TravelNodeMap::fullLinkNode(TravelNode* startNode, Unit* bot)
@@ -3496,7 +3630,7 @@ void TravelNodeMap::generateWalkPaths()
             if (startNode->isLinked())
                 continue;
 
-            for (auto& endNode : TravelNodeMap::instance().getNodes(*startNode->getPosition(), 2000.0f))
+            for (auto& endNode : TravelNodeMap::instance().getNodes(*startNode->getPosition(), WALK_LINK_RANGE))
             {
                 // A linked transport node already has its paths (as cmangos generateWalkPathMap).
                 if (endNode->isTransport() && endNode->isLinked())
@@ -3594,21 +3728,14 @@ void TravelNodeMap::RemoveWalkLinks()
     {
         // removeLinkTo erases from the paths of the node, so collect the targets first.
         std::vector<TravelNode*> targets;
-        bool hasRide = false;
-        bool hasDock = false;
         for (auto& [target, path] : *node->getPaths())
-        {
             if (path.getPathType() == TravelNodePathType::walk)
                 targets.push_back(target);
-            else if (path.getPathType() == TravelNodePathType::transport)
-                (path.getPathObject() ? hasRide : hasDock) = true;
-        }
 
         for (TravelNode* target : targets)
             node->removeLinkTo(target, true);
 
-        // The stop of a transport is reached only through its dock, so it gets no walk links (makeDockNode).
-        node->setLinked(hasRide && hasDock);
+        node->setLinked(node->IsTransportStop());
     }
 }
 
@@ -4016,19 +4143,8 @@ void TravelNodeMap::saveNodeStore()
         for (uint32 i = 0; i < anodes.size(); i++)
         {
             TravelNode* node = anodes[i];
-
-            std::string name = node->getName();
-            name.erase(remove(name.begin(), name.end(), '\''), name.end());
-
-            PlayerbotsDatabasePreparedStatement* stmt = PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_INS_TRAVELNODE);
-            stmt->SetData(0, i);
-            stmt->SetData(1, name);
-            stmt->SetData(2, node->GetMapId());
-            stmt->SetData(3, node->getX());
-            stmt->SetData(4, node->getY());
-            stmt->SetData(5, node->getZ());
-            stmt->SetData(6, node->isLinked());
-            nodeTrans->Append(stmt);
+            node->SetId(i);
+            nodeTrans->Append(GetInsertStatement(node));
 
             saveNodes.insert(std::make_pair(node, i));
 
@@ -4185,6 +4301,8 @@ void TravelNodeMap::LoadNodeStore()
                 TravelNode* node = addNode(WorldPosition(fields[2].Get<uint32>(), fields[3].Get<float>(),
                                                          fields[4].Get<float>(), fields[5].Get<float>()),
                                            fields[1].Get<std::string>(), true, false);
+
+                node->SetId(fields[0].Get<uint32>());
 
                 if (fields[6].Get<bool>())
                     node->setLinked(true);
@@ -4590,19 +4708,18 @@ void TravelNodeMap::BuildZoneIndex()
     m_mapIndex.clear();
 
     for (auto* node : nodes)
-    {
-        if (!node)
-            continue;
+        if (node)
+            AddToZoneIndex(node);
+}
 
-        WorldPosition* pos = node->getPosition();
-        uint32 mapId = pos->GetMapId();
+void TravelNodeMap::AddToZoneIndex(TravelNode* node)
+{
+    WorldPosition* pos = node->getPosition();
+    m_mapIndex[pos->GetMapId()].push_back(node);
 
-        m_mapIndex[mapId].push_back(node);
-
-        uint32 zoneId = sMapMgr->GetZoneId(PHASEMASK_NORMAL, *pos);
-        if (zoneId)
-            m_zoneIndex[zoneId].push_back(node);
-    }
+    uint32 zoneId = sMapMgr->GetZoneId(PHASEMASK_NORMAL, *pos);
+    if (zoneId)
+        m_zoneIndex[zoneId].push_back(node);
 }
 
 TravelNode* TravelNodeMap::GetNearestNodeInZone(WorldPosition pos, uint32 zoneId)

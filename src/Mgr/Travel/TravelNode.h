@@ -67,9 +67,9 @@ class PlayerbotAI;
 //  (Again used to travel in and in maps) (sub)Zone means (These are the center most point for each sub-zone which is
 //  good for global coverage).
 //
-//  To increase coverage, extra nodes can be added with "debug add node" and "debug save node". They get their links
-//  at the next server start. ".playerbots travel generatenode" adds the nodes of the game data that are missing and
-//  makes all walk links new.
+//  To increase coverage, extra nodes can be added with ".playerbots travel addnode". Bots use them at once. "travel
+//  savenode" keeps them, and the next server start makes their final links. "travel generatenode" adds the nodes of
+//  the game data that are missing and makes all walk links new.
 //
 //  Travel Flow:
 //
@@ -86,10 +86,8 @@ class PlayerbotAI;
 //
 //  Thread Safety:
 //
-//  The node graph is immutable at runtime (no adds/removes after Init). A shared_timed_mutex (m_nMapMtx) still
-//  exists and shared_locks are taken in GetFullPath and GenerateWalkPath for safety, but since there are no
-//  runtime mutations these are effectively uncontested. The only exclusive locks are taken at startup
-//  (saveNodeStore) and by the debug dump command.
+//  After Init, only ".playerbots travel addnode" and "travel remnode" change the graph, under the exclusive lock of
+//  m_nMapMtx. Every reader takes the shared lock, because a removed node is deleted.
 //
 
 constexpr float MAX_PATHFINDING_DISTANCE = 296.0f;
@@ -244,8 +242,10 @@ public:
     // Setters
     void setLinked(bool linked1) { linked = linked1; }
     void setPoint(WorldPosition point1) { point = point1; }
+    void SetId(uint32 newId) { id = newId; }
 
     // Getters
+    uint32 GetId() const { return id; }
     std::string const getName() { return nodeName; }
     WorldPosition* getPosition() { return &point; }
     std::unordered_map<TravelNode*, TravelNodePath>* getPaths() { return &paths; }
@@ -280,6 +280,19 @@ public:
                 return true;
 
         return false;
+    }
+
+    // A stop of a ship, zeppelin or lift: a link to ride, and a link to its dock node. A bot reaches it only through
+    // the dock, so it gets no walk links (makeDockNode).
+    bool IsTransportStop()
+    {
+        bool hasRide = false;
+        bool hasDock = false;
+        for (auto& [target, path] : *getPaths())
+            if (path.getPathType() == TravelNodePathType::transport)
+                (path.getPathObject() ? hasRide : hasDock) = true;
+
+        return hasRide && hasDock;
     }
 
     bool isPortal()
@@ -435,6 +448,9 @@ protected:
 
     // This node has been checked for nearby links
     bool linked = false;
+
+    // The number of this node in the database
+    uint32 id = 0;
 
     // This node is a (moving) transport.
     // bool transport = false;
@@ -715,6 +731,15 @@ public:
         return false;
     }
 
+    // The nodes that a game master adds or removes, in memory. The nodes around them get test links at once, so that
+    // the bots can use the change. `unit` is on the map of the node: the path search uses its navmesh. The caller holds
+    // m_nMapMtx (exclusive), also for SaveNodeChanges.
+    TravelNode* InsertNode(WorldPosition pos, std::string const& name, Unit* unit);
+    void DeleteNode(TravelNode* node, Unit* unit);
+    // Write the added and removed nodes to the database, without the test links: the next server start generates the
+    // final links, with the mob areas and the costs. Returns false when there is nothing to save.
+    bool SaveNodeChanges();
+
     void fullLinkNode(TravelNode* startNode, Unit* bot);
 
     // Get all nodes
@@ -797,8 +822,6 @@ public:
         std::shared_lock<std::shared_timed_mutex> guard(m_nMapMtx);
         return !nodes.empty();
     }
-    // Save the graph on the next saveNodeStore, also without a change by generation (cmangos force).
-    void setHasToSave() { hasToSave = true; }
 
     void generateNpcNodes();
     void generateStartNodes();
@@ -853,6 +876,7 @@ public:
     std::vector<uint32> FindTaxiPath(uint32 fromNode, uint32 toNode);
 
     void BuildZoneIndex();
+    void AddToZoneIndex(TravelNode* node);
     void PrecomputeReachability();
 
     TravelNode* GetNearestNodeInZone(WorldPosition pos, uint32 zoneId);
@@ -903,7 +927,14 @@ private:
     std::map<uint32, std::map<uint32, std::vector<uint32>>>
         m_taxiPathCache;
 
+    // Link two nodes in both directions when a bot can walk between them and the link is not useless.
+    void LinkNodes(TravelNode* first, TravelNode* second, Unit* unit);
+
     std::vector<TravelNode*> nodes;
+
+    // The changes of a game master that are not in the database yet.
+    std::vector<TravelNode*> unsavedNodes;
+    std::vector<uint32> removedIds;
 
     std::unordered_map<uint32, std::vector<TravelNode*>> m_zoneIndex;
     std::unordered_map<uint32, std::vector<TravelNode*>> m_mapIndex;
