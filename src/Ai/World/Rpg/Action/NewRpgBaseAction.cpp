@@ -1812,7 +1812,7 @@ Creature* NewRpgBaseAction::NearestQuestMob(float range)
     for (ObjectGuid guid : possibleTargets)
     {
         Creature* c = botAI->GetCreature(guid);
-        if (!c || !c->IsInWorld() || !c->IsAlive())
+        if (!c || !c->IsInWorld() || !c->IsAlive() || botAI->rpgInfo.IsQuestTargetUsed(guid))
             continue;
         if (!(c->GetPhaseMask() & bot->GetPhaseMask()))
             continue;

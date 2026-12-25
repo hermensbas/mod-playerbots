@@ -22,10 +22,15 @@
 #include "TemporarySummon.h"
 #include "ThreatManager.h"
 #include "Timer.h"
+#include "WaitForAttackStrategy.h"
 #include <string>
 
 namespace
 {
+// A target that the bot does not reach is dropped after this time in seconds, and left alone for some time.
+constexpr uint32 UNREACHED_TARGET_TIME = MINUTE;
+constexpr uint32 UNREACHED_TARGET_WAIT = 5 * MINUTE * IN_MILLISECONDS;
+
 // The strength of an enemy against a bot of botLevel, from cmangos OutNumberedTrigger: 100 for an enemy at full
 // health that is at most 3 levels higher, and 100 more for each level above that.
 uint32 GetFoePower(Creature* creature, int32 botLevel)
@@ -245,7 +250,29 @@ bool NoAttackersTrigger::IsActive()
     return !AI_VALUE(Unit*, "current target") && AI_VALUE(uint8, "my attacker count") > 0;
 }
 
-bool InvalidTargetTrigger::IsActive() { return AI_VALUE2(bool, "invalid target", "current target"); }
+bool InvalidTargetTrigger::IsActive()
+{
+    if (AI_VALUE2(bool, "invalid target", "current target"))
+        return true;
+
+    // cmangos NoTargetTrigger: the bot has a target, but there is no fight, and it has not moved for a minute. It cannot
+    // reach the target, for example a creature under water below it.
+    Unit* target = AI_VALUE(Unit*, "current target");
+    if (!target || target->IsPlayer() || bot->IsInCombat() || !bot->IsAlive() || bot->InBattleground() ||
+        botAI->HasGameClientMaster() || WaitForAttackStrategy::ShouldWait(botAI) ||
+        AI_VALUE2(uint32, "time since last change", "current position") <= UNREACHED_TARGET_TIME)
+        return false;
+
+    // The bot can have rested here before it chose the target.
+    time_t const targetSince = AI_VALUE(time_t, "combat start time");
+    if (!targetSince || time(nullptr) - targetSince <= time_t(UNREACHED_TARGET_TIME))
+        return false;
+
+    LOG_DEBUG("playerbots", "[Unstuck] {} drops its target {}: no fight, and it did not move for a minute",
+              bot->GetName(), target->GetName());
+    botAI->rpgInfo.SetQuestTargetUsed(target->GetGUID(), UNREACHED_TARGET_WAIT);
+    return true;
+}
 
 bool NoTargetTrigger::IsActive() { return !AI_VALUE(Unit*, "current target"); }
 

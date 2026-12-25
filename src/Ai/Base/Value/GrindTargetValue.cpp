@@ -113,6 +113,10 @@ Unit* GrindTargetValue::FindTargetForGrinding(uint32 assistCount)
         if (!unit->IsInWorld() || unit->IsDuringRemoveFromWorld())
             continue;
 
+        // The bot could not reach it (InvalidTargetTrigger).
+        if (botAI->rpgInfo.IsQuestTargetUsed(guid))
+            continue;
+
         if (unit->ToCreature() && !unit->ToCreature()->GetCreatureTemplate()->lootid &&
             bot->GetReactionTo(unit) >= REP_NEUTRAL)
             continue;
