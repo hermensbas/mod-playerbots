@@ -291,9 +291,13 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
     NewRpgStatus status = info.GetStatus();
 
     // During a flight the status does not time out and the lottery does not run: a new status would
-    // choose its destination around a position in the air.
+    // choose its destination around a position in the air. A bot that logs in during a flight has no status that
+    // looks after the flight.
     if (bot->IsInFlight())
+    {
+        ContinueTaxi();
         return false;
+    }
 
     if (info.IsTravelExpired())
     {

@@ -223,8 +223,9 @@ std::unordered_multimap<uint32, int32> const& QuestItemSources()
 }  // namespace
 
 // The core changes the map of a taxi flight on a client packet (HandleMoveSplineDoneOpcode), which a bot
-// never sends. Do it here for every flight of the bot.
-void NewRpgBaseAction::ContinueCrossMapTaxi()
+// never sends. And when something stops the bot in the air, the core waits without end for a movement that is
+// over. Do both here for every flight of the bot.
+void NewRpgBaseAction::ContinueTaxi()
 {
     if (bot->IsBeingTeleported())
         return;
@@ -241,14 +242,22 @@ void NewRpgBaseAction::ContinueCrossMapTaxi()
     if (!nextDest)
         return;
 
-    // Confirm next node needs different map.
     TaxiNodesEntry const* nextNode = sTaxiNodesStore.LookupEntry(nextDest);
-    if (!nextNode || nextNode->map_id == bot->GetMapId())
+    if (!nextNode)
         return;
 
     FlightPathMovementGenerator* flight = dynamic_cast<FlightPathMovementGenerator*>(mm->top());
-    if (!flight)
+    if (!flight || flight->HasArrived())
         return;
+
+    // The bot stands still in the air: fly on from the last point of the flight that it passed.
+    if (nextNode->map_id == bot->GetMapId())
+    {
+        LOG_DEBUG("playerbots", "[New RPG] {} was stopped in the air and flies on at ({:.0f},{:.0f},{:.0f}) map {}",
+                  bot->GetName(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), bot->GetMapId());
+        flight->Reset(bot);
+        return;
+    }
 
     LOG_DEBUG("playerbots", "[New RPG] {} continuing taxi across map boundary (next node {} on map {})",
               bot->GetName(), nextDest, nextNode->map_id);
@@ -277,7 +286,7 @@ bool NewRpgBaseAction::MoveFarTo(WorldPosition dest, bool countRetry)
     // caller to MoveRandomNear, which is also a ground move.
     if (bot->IsInFlight())
     {
-        ContinueCrossMapTaxi();
+        ContinueTaxi();
         return true;
     }
 

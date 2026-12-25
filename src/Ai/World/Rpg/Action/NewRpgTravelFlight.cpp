@@ -69,7 +69,7 @@ bool NewRpgTravelFlightAction::Execute(Event /*event*/)
     // of the route to the flight master is not the arrival of this status.
     if (bot->IsInFlight())
     {
-        ContinueCrossMapTaxi();
+        ContinueTaxi();
         return false;
     }
 

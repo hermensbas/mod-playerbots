@@ -432,7 +432,8 @@ void PlayerbotAI::UpdateAI(uint32 elapsed, bool minimal)
     else
         nextTransportCheck = 0;
 
-    if (!nextTransportCheck)
+    // A bot that flies over a ship is not its passenger, and the stop below would end the flight in the air.
+    if (!nextTransportCheck && !bot->IsInFlight())
     {
         nextTransportCheck = 1000;
         Transport* newTransport = bot->GetMap()->GetTransportForPos(bot->GetPhaseMask(), bot->GetPositionX(),

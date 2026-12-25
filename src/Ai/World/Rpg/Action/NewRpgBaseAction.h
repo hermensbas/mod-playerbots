@@ -39,7 +39,7 @@ protected:
     bool MoveFarTo(WorldPosition dest, bool countRetry = true);
     // Starts the time limit of the trip from here to dest.
     void StartTripTimer(WorldPosition const& dest);
-    void ContinueCrossMapTaxi();
+    void ContinueTaxi();
     bool MoveWorldObjectTo(ObjectGuid guid, float distance = INTERACTION_DISTANCE, bool countRetry = false);
     bool MoveRandomNear(float moveStep = 50.0f, MovementPriority priority = MovementPriority::MOVEMENT_NORMAL, WorldObject* center = nullptr);
     bool ForceToWait(uint32 duration, MovementPriority priority = MovementPriority::MOVEMENT_NORMAL);
