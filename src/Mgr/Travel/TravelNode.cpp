@@ -352,6 +352,19 @@ namespace
         return false;
     }
 
+    // Whether an area trigger teleports a bot. The transporter in Booty Bay and the waygates, for example, have no
+    // teleport in this server, and AreaTriggerAction does nothing there. With a SmartAI script the script runs instead
+    // of the teleport (SmartTrigger), at Voltarus only for a player with an aura of a quest. As in cmangos, a bot does
+    // not use a trigger that it cannot use at any time.
+    bool HasTriggerTeleport(uint32 triggerId)
+    {
+        if (!sObjectMgr->GetAreaTriggerTeleport(triggerId))
+            return false;
+
+        uint32 const scriptId = sObjectMgr->GetAreaTriggerScriptId(triggerId);
+        return !scriptId || sObjectMgr->GetScriptName(scriptId) != "SmartTrigger";
+    }
+
     WorldPosition GetAreaTriggerNodePos(AreaTrigger const* at)
     {
         WorldPosition pos(at->map, at->x, at->y, at->z - AREA_TRIGGER_NODE_Z_OFFSET, 0.0f);
@@ -513,13 +526,8 @@ float TravelNodePath::getCost(Player* bot, uint32 cGold)
         // raid group (MapMgr::PlayerCannotEnter). The bot would walk to the entrance again and again.
         if (getPathType() == TravelNodePathType::portal && pathObject)
         {
-            // The nodes also have triggers without a teleport in this server, such as the transporter in Booty Bay and
-            // the waygates. A bot does nothing there (AreaTriggerAction), and would stand in the trigger without end.
             AreaTriggerTeleport const* teleport = sObjectMgr->GetAreaTriggerTeleport(pathObject);
-            if (!teleport)
-                return -1.0f;
-
-            MapEntry const* targetMap = sMapStore.LookupEntry(teleport->target_mapId);
+            MapEntry const* targetMap = teleport ? sMapStore.LookupEntry(teleport->target_mapId) : nullptr;
             if (targetMap && targetMap->Instanceable())
             {
                 Group const* group = bot->GetGroup();
@@ -3309,7 +3317,7 @@ void TravelNodeMap::generateAreaTriggerNodes()
         AreaTriggerTeleport const& atEntry = itr.second;
 
         AreaTrigger const* at = sObjectMgr->GetAreaTrigger(itr.first);
-        if (!at)
+        if (!at || !HasTriggerTeleport(itr.first))
             continue;
 
         WorldPosition inPos = GetAreaTriggerNodePos(at);
@@ -3335,7 +3343,7 @@ void TravelNodeMap::generateAreaTriggerNodes()
         AreaTriggerTeleport const& atEntry = itr.second;
 
         AreaTrigger const* at = sObjectMgr->GetAreaTrigger(itr.first);
-        if (!at)
+        if (!at || !HasTriggerTeleport(itr.first))
             continue;
 
         WorldPosition inPos = GetAreaTriggerNodePos(at);
@@ -4730,9 +4738,23 @@ void TravelNodeMap::RepairLoadedPaths()
     uint32 misplaced = 0;
     uint32 lifts = 0;
     uint32 recosted = 0;
+    uint32 deadTriggers = 0;
 
     for (TravelNode* node : nodes)
     {
+        // A bot would stand in such a trigger without end, and a generation would take the link for a short way and
+        // remove the walk links next to it.
+        std::vector<TravelNode*> deadLinks;
+        for (auto& [endNode, path] : *node->getPaths())
+            if (path.getPathType() == TravelNodePathType::portal && path.getPathObject() &&
+                !HasTriggerTeleport(path.getPathObject()))
+                deadLinks.push_back(endNode);
+
+        for (TravelNode* endNode : deadLinks)
+            node->removeLinkTo(endNode, true);
+
+        deadTriggers += deadLinks.size();
+
         WorldPosition const startPos = *node->getPosition();
 
         for (auto& [endNode, path] : *node->getPaths())
@@ -4829,8 +4851,8 @@ void TravelNodeMap::RepairLoadedPaths()
     LOG_INFO("playerbots",
              ">> Repaired travelNode paths: {} transport paths reversed, {} flight paths extended, {} walk path ends "
              "trimmed, {} walk paths away from their nodes pathed live, {} lifts from stop to stop, {} flights and "
-             "rides with a new length and time.",
-             reversed, extended, trimmed, misplaced, lifts, recosted);
+             "rides with a new length and time, {} links through a trigger without a teleport removed.",
+             reversed, extended, trimmed, misplaced, lifts, recosted, deadTriggers);
 }
 
 void TravelNodeMap::calcMapOffset()
