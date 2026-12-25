@@ -260,7 +260,8 @@ request in the playerbots database for the next server start. That start does th
    the same name near it (within 100 yards; for the centre of an area: on the same map).
 3. It makes the walking links. From each node it looks for a path to every node within 2000 yards, with the same path
    search and navmesh that the bots use. Only a path that arrives becomes a link.
-4. It removes links that add nothing, and new groups of fewer than 5 nodes without a flight master.
+4. It removes links that add nothing, and new groups of fewer than 5 nodes without a flight master. An old walking link
+   comes back when there is no other way without a flight between its two nodes. So no connection is lost.
 5. It calculates the cost of each link from the distance, the swimming and the levels of the creatures on the way. Then
    it adds the flights from the taxi data of the game.
 6. It saves the nodes and links to the database.

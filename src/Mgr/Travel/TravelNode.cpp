@@ -3985,21 +3985,44 @@ void TravelNodeMap::generateTaxiPaths()
     }
 }
 
-void TravelNodeMap::RemoveWalkLinks()
+std::vector<TravelNodeMap::WalkLink> TravelNodeMap::RemoveWalkLinks()
 {
+    std::vector<WalkLink> removed;
     for (TravelNode* node : getNodes())
     {
-        // removeLinkTo erases from the paths of the node, so collect the targets first.
-        std::vector<TravelNode*> targets;
+        // removeLinkTo erases from the paths of the node, so collect the links first.
+        size_t const first = removed.size();
         for (auto& [target, path] : *node->getPaths())
-            if (path.getPathType() == TravelNodePathType::walk)
-                targets.push_back(target);
+            if (path.getPathType() == TravelNodePathType::walk && node->hasLinkTo(target))
+                removed.push_back({node, target, path});
 
-        for (TravelNode* target : targets)
-            node->removeLinkTo(target, true);
+        for (size_t i = first; i < removed.size(); ++i)
+            node->removeLinkTo(removed[i].to, true);
 
         node->setLinked(node->IsTransportStop());
     }
+
+    return removed;
+}
+
+void TravelNodeMap::RestoreNeededLinks(std::vector<WalkLink> const& oldLinks)
+{
+    PrecomputeReachability();
+
+    uint32 count = 0;
+    for (WalkLink const& link : oldLinks)
+    {
+        // Without a bot the route has no flights: not every bot has the money or knows the flight master.
+        if (link.from->hasLinkTo(link.to) || !GetNodeRoute(link.from, link.to, nullptr).isEmpty())
+            continue;
+
+        link.from->setPathTo(link.to, link.path);
+        PrecomputeReachability();
+        ++count;
+    }
+
+    LOG_INFO("playerbots", ">> Kept {} of the {} old walk links: there is no other way between their nodes.", count,
+             oldLinks.size());
 }
 
 void TravelNodeMap::RemoveDoubleNodes(std::unordered_set<TravelNode*> const& oldNodes)
@@ -4154,7 +4177,8 @@ void TravelNodeMap::calculatePathCosts()
 
 // Same order as cmangos TravelNodeMap::generatePaths: mark the mob areas first so the walk paths
 // route around mob camps, then always remove the nodes and links that the new paths made useless.
-void TravelNodeMap::generatePaths(std::unordered_set<TravelNode*> const& oldNodes)
+void TravelNodeMap::generatePaths(std::unordered_set<TravelNode*> const& oldNodes,
+                                  std::vector<WalkLink> const& oldLinks)
 {
     LOG_INFO("playerbots", "-Applying mob avoidance areas");
     SetMobAvoidArea(getNodes());
@@ -4167,6 +4191,9 @@ void TravelNodeMap::generatePaths(std::unordered_set<TravelNode*> const& oldNode
 
     LOG_INFO("playerbots", "-Removing useless paths");
     removeUselessPaths();
+
+    LOG_INFO("playerbots", "-Restoring the old links that are still needed");
+    RestoreNeededLinks(oldLinks);
 
     LOG_INFO("playerbots", "-Calculating path costs");
     calculatePathCosts();
@@ -4246,13 +4273,13 @@ void TravelNodeMap::Init()
         std::vector<TravelNode*> const loadedNodes = getNodes();
         std::unordered_set<TravelNode*> const oldNodes(loadedNodes.begin(), loadedNodes.end());
 
-        RemoveWalkLinks();
+        std::vector<WalkLink> const oldLinks = RemoveWalkLinks();
         generating = true;
         generateNodes();
         RemoveDoubleNodes(oldNodes);
 
         LoadMaps(getNodes());
-        generatePaths(oldNodes);
+        generatePaths(oldNodes, oldLinks);
         generating = false;
         // As cmangos generateAll. Without this the result is saved only when a link was removed.
         hasToSave = true;

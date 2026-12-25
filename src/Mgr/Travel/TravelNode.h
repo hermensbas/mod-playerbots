@@ -835,10 +835,20 @@ public:
     // Add a node on the navmesh near the stop of a transport, linked to the stop (cmangos makeDockNode).
     void makeDockNode(TravelNode* node, WorldPosition pos, std::string const& dockName);
 
+    struct WalkLink
+    {
+        TravelNode* from;
+        TravelNode* to;
+        TravelNodePath path;
+    };
+
     // A full generation keeps the nodes that are there (`oldNodes`): it makes their walk links new, and removes a new
     // node that is a double of an old one.
-    void RemoveWalkLinks();
+    std::vector<WalkLink> RemoveWalkLinks();
     void RemoveDoubleNodes(std::unordered_set<TravelNode*> const& oldNodes);
+    // Not every old link can be made again: the map data is not the same. An old link comes back when there is no
+    // other way between its nodes without a flight. So a generation never loses a connection.
+    void RestoreNeededLinks(std::vector<WalkLink> const& oldLinks);
 
     // On each map with one of these nodes.
     void SetMobAvoidArea(std::vector<TravelNode*> const& mapNodes);
@@ -847,7 +857,7 @@ public:
     void removeUselessPaths();
     void calculatePathCosts();
     void generateTaxiPaths();
-    void generatePaths(std::unordered_set<TravelNode*> const& oldNodes);
+    void generatePaths(std::unordered_set<TravelNode*> const& oldNodes, std::vector<WalkLink> const& oldLinks);
 
     // Generation is not safe while the maps run: it uses and changes the navmesh of each map. The
     // command stores a request; the next server start generates before any map runs (Init).
