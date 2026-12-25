@@ -189,6 +189,17 @@ bool IsInQuestPOIArea(QuestPOI const& poi, float x, float y)
     return inside || nearestSq <= QUEST_POI_AREA_MARGIN * QUEST_POI_AREA_MARGIN;
 }
 
+// Whether the creature of this objective is an invisible one that only counts for the quest.
+bool IsHelperObjective(Quest const* quest, int32 objectiveIdx)
+{
+    if (objectiveIdx >= QUEST_OBJECTIVES_COUNT || quest->RequiredNpcOrGo[objectiveIdx] <= 0)
+        return false;
+
+    CreatureTemplate const* creature = sObjectMgr->GetCreatureTemplate(quest->RequiredNpcOrGo[objectiveIdx]);
+    return creature && ((creature->flags_extra & CREATURE_FLAG_EXTRA_TRIGGER) ||
+                        (creature->unit_flags & UNIT_FLAG_NOT_SELECTABLE));
+}
+
 // Quest items and what drops them: creature entries, and gameobject entries as negative numbers. The quest
 // item tables do not list every source, the loot templates do. Left out: other items (cloth, leather),
 // which drop in too many places to be a destination, and reference rows, whose id is a loot reference
@@ -252,6 +263,8 @@ constexpr uint32 QUEST_LOOT_WAIT = 10 * IN_MILLISECONDS;
 constexpr uint32 QUEST_LOOT_PAUSE = 5 * IN_MILLISECONDS;
 constexpr uint32 QUEST_LOOT_FAILED_WAIT = 5 * MINUTE * IN_MILLISECONDS;
 
+constexpr int32 NPC_MANA_TAP_COUNTER = 15468;
+constexpr int32 NPC_MANA_WYRM = 15274;
 constexpr uint32 SPELL_AWAKEN_PEON = 19938;
 constexpr uint32 SPELL_PEON_SLEEP = 17743;
 
@@ -1445,6 +1458,9 @@ bool NewRpgBaseAction::TryCastQuestSpell(float searchRange)
             if (quest->RequiredNpcOrGo[i] > 0 && status.CreatureOrGOCount[i] < quest->RequiredNpcOrGoCount[i])
                 entries.insert(quest->RequiredNpcOrGo[i]);
     }
+    // Thirst Unending counts an invisible helper. Arcane Torrent has to hit a Mana Wyrm.
+    if (entries.contains(NPC_MANA_TAP_COUNTER))
+        entries.insert(NPC_MANA_WYRM);
 
     auto const getSpell = [this](Creature* c) -> uint32
     {
@@ -2329,7 +2345,8 @@ float NewRpgBaseAction::ResolveQuestPOIDest(Quest const* quest, int32 objectiveI
             });
         });
 
-        if (!inArea.empty())
+        // An invisible helper that counts for the quest can stand anywhere, for example on top of a tower.
+        if (!inArea.empty() || IsHelperObjective(quest, objectiveIdx))
             spawns = std::move(inArea);
     }
 
