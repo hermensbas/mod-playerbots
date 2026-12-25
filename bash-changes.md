@@ -220,8 +220,7 @@ only its own flag, and the core now reads that as ground where nobody can walk.
 | `.playerbots debug zone showpath=node` | In game | Shows a tall light on each travel node in your current zone, for 60 seconds. |
 | `.playerbots debug zone showpath=path` | In game | Shows the walk paths between those nodes, as an effect on the ground every 10 yards. At most 500 of them, the paths nearest to you first. |
 | `.playerbots debug zone showpath=all` | In game | Shows the nodes and the paths. |
-| `.playerbots travel generatenode` | In game or console | Requests the links that are missing. All nodes stay. |
-| `.playerbots travel generatenode full` | In game or console | Requests the nodes that are missing, and makes all walking links new. All nodes stay, also the ones that you added. |
+| `.playerbots travel generatenode` | In game or console | At the next server start, adds the nodes that are missing and makes all walking links new. All nodes stay, also the ones that you added. |
 
 ### Travel nodes
 
@@ -240,17 +239,14 @@ each zone.
 
 ### Travel node generation
 
-Generation does not run while the server runs, because it uses and changes the navmesh of each map. The
-`generatenode` command only stores a request: the file `playerbots_travelnode_generate.request` in
-`LogsDir`. At the next server start, the server generates before any map runs, saves the result to the
-database, and removes the request file.
+Generation does not run while the server runs, because it uses and changes the navmesh of each map. It runs at the
+server start, before any map runs, and saves the result to the database.
 
-Without a request the server never generates. It only writes a log message when the travel node tables are
-empty or when some nodes are not linked.
+**Missing links** come by themselves, as in cmangos: when a node has no links yet, for example after you add one, the
+next server start makes them. Without such a node the server does nothing.
 
-`generatenode` keeps all nodes and only makes the links that are missing, for example after you add a node.
-
-`generatenode full` does these steps:
+**A full generation** runs only when you ask for it with `.playerbots travel generatenode`. The command stores a
+request, the file `playerbots_travelnode_generate.request` in `LogsDir`, for the next server start. It does these steps:
 
 1. It removes the walking links. All nodes stay, also the ones that you added. The links of flights, portals, ships and
    lifts stay too.
@@ -265,7 +261,7 @@ empty or when some nodes are not linked.
    it adds the flights from the taxi data of the game.
 6. It saves the nodes and links to the database.
 
-The server only makes all nodes when the tables are empty and you ask for a full generation.
+With empty tables, it makes all nodes. The server never does that by itself; it only writes an error to the log.
 
 You normally do not need a full generation, because the SQL files have the nodes and links. It is useful after a change
 of the map data or the world database. It can take a long time, and the server start waits until it is done. Make a
@@ -303,7 +299,7 @@ Use a manual node where bots must take a certain way, for example at a junction 
 
 1. Stand your bot at the junction and whisper `debug add node <name>`.
 2. Whisper `debug save node`.
-3. Use `.playerbots travel generatenode` and restart the server.
+3. Restart the server. It links the new node; this start takes longer.
 4. Check the result with `.playerbots debug zone showpath=all`.
 
 The changes of `add node`, `rem node`, `reset node` and `reset path` are in memory only. Without

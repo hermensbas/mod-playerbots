@@ -182,33 +182,12 @@ namespace
 
     // The request of the generatenode command waits in this file in LogsDir until the next server start.
     constexpr char const* GENERATION_REQUEST_FILE = "playerbots_travelnode_generate.request";
-    constexpr char const* GENERATION_REQUEST_PATHS = "paths";
-    constexpr char const* GENERATION_REQUEST_FULL = "full";
 
     // Read the stored request and remove the file, so that the request runs once.
-    TravelNodeMap::GenerationRequest TakeGenerationRequest()
+    bool TakeGenerationRequest()
     {
-        std::string const path = LogsJsonPath(GENERATION_REQUEST_FILE);
-
-        std::string request;
-        {
-            std::ifstream file(path);
-            if (!file)
-                return TravelNodeMap::GenerationRequest::None;
-
-            file >> request;
-        }
-
-        std::remove(path.c_str());
-
-        if (request == GENERATION_REQUEST_FULL)
-            return TravelNodeMap::GenerationRequest::Full;
-
-        if (request == GENERATION_REQUEST_PATHS)
-            return TravelNodeMap::GenerationRequest::Paths;
-
-        LOG_ERROR("playerbots", "Unknown travel node generation request '{}' in {}.", request, path);
-        return TravelNodeMap::GenerationRequest::None;
+        // The request is the file itself.
+        return std::remove(LogsJsonPath(GENERATION_REQUEST_FILE).c_str()) == 0;
     }
 
     // Create the base map and the grid at the position, with its terrain and navmesh tile.
@@ -3829,11 +3808,8 @@ void TravelNodeMap::LoadMaps()
     LOG_INFO("playerbots", ">> Created the grids of {} maps for travel node generation.", mapIds.size());
 }
 
-bool TravelNodeMap::RequestGeneration(GenerationRequest request)
+bool TravelNodeMap::RequestGeneration()
 {
-    if (request == GenerationRequest::None)
-        return false;
-
     std::string const path = LogsJsonPath(GENERATION_REQUEST_FILE);
     std::ofstream file(path, std::ios::out | std::ios::trunc);
     if (!file)
@@ -3842,8 +3818,7 @@ bool TravelNodeMap::RequestGeneration(GenerationRequest request)
         return false;
     }
 
-    file << (request == GenerationRequest::Full ? GENERATION_REQUEST_FULL : GENERATION_REQUEST_PATHS) << '\n';
-    return static_cast<bool>(file);
+    return true;
 }
 
 void TravelNodeMap::Init()
@@ -3864,25 +3839,19 @@ void TravelNodeMap::Init()
     // is at the same large distance, and the route search has no direction.
     sTravelMgr.loadMapTransfers();
 
-    // Generation runs only on request (.playerbots travel generatenode [full]), never by itself.
-    GenerationRequest const request = TakeGenerationRequest();
-
-    if (request == GenerationRequest::None)
-    {
-        if (hasToFullGen)
-            LOG_ERROR("playerbots", "The travel node tables are empty: bots have no node routes. Use "
-                                    "'.playerbots travel generatenode full' and restart the server.");
-        else if (hasToGen)
-            LOG_INFO("playerbots", "Some travel nodes or links are not generated. Use "
-                                   "'.playerbots travel generatenode' and restart the server to generate them.");
-    }
-    else
+    // As in cmangos, nodes without links get them at the server start. A full generation runs only on request
+    // (.playerbots travel generatenode); in cmangos also for an empty table.
+    bool const fullGeneration = TakeGenerationRequest();
+    if (hasToFullGen && !fullGeneration)
+        LOG_ERROR("playerbots", "The travel node tables are empty: bots have no node routes. Use "
+                                "'.playerbots travel generatenode' and restart the server.");
+    else if (hasToGen || fullGeneration)
     {
         // Generation never removes a node that is there. Only a game master does that.
         std::vector<TravelNode*> const loadedNodes = getNodes();
         std::unordered_set<TravelNode*> const oldNodes(loadedNodes.begin(), loadedNodes.end());
 
-        if (request == GenerationRequest::Full)
+        if (fullGeneration)
         {
             LOG_INFO("playerbots", "Full travel node generation: the nodes stay, missing nodes are added, and the walk "
                                    "links are new.");
@@ -3892,7 +3861,7 @@ void TravelNodeMap::Init()
             RemoveDoubleNodes(oldNodes);
         }
         else
-            LOG_INFO("playerbots", "Travel node generation: paths for the nodes that are not linked.");
+            LOG_INFO("playerbots", "Some travel nodes have no links yet: making them.");
 
         generating = true;
         LoadMaps();

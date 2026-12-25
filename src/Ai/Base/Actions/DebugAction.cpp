@@ -222,8 +222,7 @@ bool DebugAction::Execute(Event event)
         }
 
         botAI->TellMasterNoFacing("Node " + name +
-                                  " created. Use 'debug save node', then '.playerbots travel generatenode' and "
-                                  "restart the server to connect it.");
+                                  " created. Use 'debug save node' and restart the server to link it.");
 
         return true;
     }
@@ -254,8 +253,8 @@ bool DebugAction::Execute(Event event)
         for (auto& node : TravelNodeMap::instance().getNodes())
             node->setLinked(false);
 
-        botAI->TellMasterNoFacing("All travel nodes marked for new paths. Use 'debug save node', then "
-                                  "'.playerbots travel generatenode' and restart the server.");
+        botAI->TellMasterNoFacing("All travel nodes marked for new paths. Use 'debug save node' and restart the "
+                                  "server.");
         return true;
     }
     else if (text.find("reset path") != std::string::npos)
@@ -281,9 +280,9 @@ bool DebugAction::Execute(Event event)
     {
         // Disabled: generation uses and changes the navmesh of each map, which is not safe while the
         // maps run. The console command stores a request for the next server start:
-        //   .playerbots travel generatenode [full]
+        //   .playerbots travel generatenode
         botAI->TellMasterNoFacing(
-            "Disabled in chat. Run '.playerbots travel generatenode [full]' and restart the server.");
+            "Disabled in chat. Run '.playerbots travel generatenode' and restart the server.");
         return true;
     }
     else if (text.find("crop path") != std::string::npos)

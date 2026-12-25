@@ -67,10 +67,9 @@ class PlayerbotAI;
 //  (Again used to travel in and in maps) (sub)Zone means (These are the center most point for each sub-zone which is
 //  good for global coverage).
 //
-//  To increase coverage/linking extra nodes must be manually created via the "playerbot travel generatenode"
-//  console command after importing the specified node. Current implementation places nodes on paths (including
-//  complete) at sub-zone transitions or randomly. After calculating possible links the node is removed if it
-//  does not create local coverage (.fullgenerate only).
+//  To increase coverage, extra nodes can be added with "debug add node" and "debug save node". They get their links
+//  at the next server start. ".playerbots travel generatenode" adds the nodes of the game data that are missing and
+//  makes all walk links new.
 //
 //  Travel Flow:
 //
@@ -819,14 +818,8 @@ public:
 
     // Generation is not safe while the maps run: it uses and changes the navmesh of each map. The
     // command stores a request; the next server start generates before any map runs (Init).
-    enum class GenerationRequest : uint8
-    {
-        None,
-        Paths,  // walk paths for the nodes and links that are not linked yet
-        Full    // the nodes that are missing, then all walk paths new
-    };
-    // Store a request for the next server start. Returns false when the request cannot be stored.
-    static bool RequestGeneration(GenerationRequest request);
+    // Returns false when the request cannot be stored.
+    static bool RequestGeneration();
     // Create every grid of each map that has nodes, with its navmesh tile (cmangos LoadMaps).
     void LoadMaps();
 

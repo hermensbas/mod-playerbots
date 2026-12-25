@@ -165,26 +165,20 @@ public:
         return true;
     }
 
-    // .playerbots travel generatenode [full]
+    // .playerbots travel generatenode
     // Generation uses and changes the navmesh of each map, which is not safe while the maps run. The
     // command stores a request; the next server start generates before any map runs, then saves.
-    static bool HandleGenerateTravelNodesCommand(ChatHandler* handler, char const* args)
+    static bool HandleGenerateTravelNodesCommand(ChatHandler* handler, char const* /*args*/)
     {
-        bool const full = args && std::string(args).find("full") != std::string::npos;
-        TravelNodeMap::GenerationRequest const request =
-            full ? TravelNodeMap::GenerationRequest::Full : TravelNodeMap::GenerationRequest::Paths;
-
-        if (!TravelNodeMap::RequestGeneration(request))
+        if (!TravelNodeMap::RequestGeneration())
         {
             handler->PSendSysMessage("Could not store the travel node generation request. See the server log.");
             return false;
         }
 
-        handler->PSendSysMessage(full ? "At the next server start, missing travel nodes are added and all walk links are "
-                                        "made new."
-                                      : "Travel node path generation runs at the next server start.");
-        LOG_INFO("playerbots", "Travel node generation ({}) requested for the next server start.",
-                 full ? "full" : "paths");
+        handler->PSendSysMessage("At the next server start, missing travel nodes are added and all walk links are made "
+                                 "new. That start takes longer.");
+        LOG_INFO("playerbots", "Full travel node generation requested for the next server start.");
         return true;
     }
 
