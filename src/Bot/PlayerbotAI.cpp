@@ -1761,6 +1761,9 @@ void PlayerbotAI::DoNextAction(bool min)
     bool isBotAlive = bot->IsAlive();
     if (currentEngine != engines[BOT_STATE_DEAD] && !isBotAlive)
     {
+        // The time of a trip goes on while the bot is dead. As after a fight, the trip then gets new time.
+        ++rpgInfo.travelFights;
+
         // Death Count to prevent skeleton piles
         // Player* master = GetMaster();  // warning here - whipowill
         if (!IsRealPlayer(master) && !bot->InBattleground())

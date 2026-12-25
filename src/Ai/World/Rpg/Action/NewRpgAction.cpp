@@ -304,11 +304,12 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
         bool const nearer =
             WorldPosition(bot).distance(info.moveFarPos) < info.travelDistance * TRAVEL_NEARER_RATIO;
 
-        // Fights and rests on the way take time too. As in cmangos, the bot goes on to the same destination with a new
-        // time limit. cmangos also does that for a bot that did not come nearer. Here only after a fight: a bot can run
-        // away from its destination, or die and start again at the graveyard. Without a fight it does not get there.
+        // Fights, rests and deaths on the way take time too, and a route can first lead away from the destination. As in
+        // cmangos, the bot goes on to the same destination with a new time limit. cmangos also does that for a bot that
+        // stands still and did not come nearer. Here that ends the trip: the bot does not get there.
         bool const hadFight = info.travelFights > 0;
-        if ((nearer || hadFight) && info.travelExtensions < NewRpgInfo::MAX_TRAVEL_EXTENSIONS &&
+        bool const isOnTheWay = nearer || hadFight || bot->isMoving();
+        if (isOnTheWay && info.travelExtensions < NewRpgInfo::MAX_TRAVEL_EXTENSIONS &&
             roll_chance_i(TRAVEL_EXTENSION_CHANCE))
         {
             // The time of a trip does not count for the quest (NewRpgDoQuestAction).
@@ -324,7 +325,7 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
         }
 
         // This bot does not get there, for example under a tower: leave that destination alone for some time.
-        if (!nearer && (!hadFight || info.travelExtensions >= NewRpgInfo::MAX_TRAVEL_EXTENSIONS))
+        if (!nearer && (!isOnTheWay || info.travelExtensions >= NewRpgInfo::MAX_TRAVEL_EXTENSIONS))
             BlockDestination();
 
         char const* const doing = bot->IsInCombat()   ? "in combat"
