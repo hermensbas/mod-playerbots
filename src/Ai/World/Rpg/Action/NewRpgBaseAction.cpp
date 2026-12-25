@@ -233,6 +233,9 @@ std::unordered_multimap<uint32, int32> const& QuestItemSources()
 // The choice of the target for a quest item is that of cmangos (CanUseItemOn::GetQuestItemUse).
 constexpr uint32 QUEST_ITEM_SEARCH_INTERVAL = 2 * IN_MILLISECONDS;
 constexpr uint32 QUEST_VENDOR_SEARCH_INTERVAL = 5 * IN_MILLISECONDS;
+constexpr uint32 QUEST_SPELL_SEARCH_INTERVAL = 5 * IN_MILLISECONDS;
+// The next spell on the same creature (heal, then fortitude) can come after this time.
+constexpr uint32 QUEST_SPELL_TARGET_WAIT = 5 * IN_MILLISECONDS;
 // An item that works where the bot stands needs its creature or object this near.
 constexpr float QUEST_ITEM_HERE_RADIUS = 40.0f;
 // The bot uses an item on a creature from this far at most.
@@ -458,6 +461,34 @@ bool HasSpellHitScript(uint32 creatureEntry, uint32 spellId)
     static std::unordered_multimap<uint32, uint32> const creatures = BuildSpellHitCreatures();
     auto const [begin, end] = creatures.equal_range(spellId);
     return std::any_of(begin, end, [creatureEntry](auto const& itr) { return itr.second == creatureEntry; });
+}
+
+// The spells of a player that a creature waits for, by its script. The scripts of the core for the Draenei Survivor and
+// for the Garments quests of the priest are in C++, the others are in the database.
+std::vector<uint32> GetQuestSpellsFor(Creature* creature)
+{
+    switch (creature->GetEntry())
+    {
+        case 16483:  // Draenei Survivor: Gift of the Naaru, one spell for each class
+            return {28880, 59542, 59543, 59544, 59545, 59547, 59548};
+        case 12423:  // Guard Roberts
+        case 12427:  // Mountaineer Dolf
+        case 12428:  // Deathguard Kel
+        case 12429:  // Sentinel Shaya
+        case 12430:  // Grunt Kor'ja: first Lesser Heal (Rank 2), then Power Word: Fortitude (Rank 1)
+            return {creature->GetHealthPct() < 90.0f ? 2052u : 1243u};
+        default:
+            break;
+    }
+
+    std::vector<uint32> spells;
+    if (creature->GetCreatureTemplate()->AIName == "SmartAI")
+        for (SmartScriptHolder const& holder :
+             sSmartScriptMgr->GetScript(int32(creature->GetEntry()), SMART_SCRIPT_TYPE_CREATURE))
+            if (holder.event.type == SMART_EVENT_SPELLHIT && holder.event.spellHit.spell)
+                spells.push_back(holder.event.spellHit.spell);
+
+    return spells;
 }
 
 // The conditions of the spell name this creature as a target.
@@ -1415,6 +1446,75 @@ bool NewRpgBaseAction::TryLootQuestGO(ObjectGuid& pursuedGO, float searchRange)
 
     // in range — consume the tick so we don't fall through to wander
     return waitForLoot();
+}
+
+bool NewRpgBaseAction::TryCastQuestSpell(float searchRange)
+{
+    if (!bot->IsAlive() || bot->IsBeingTeleported() || bot->IsInFlight() || bot->GetVehicle() ||
+        bot->GetTransport() || botAI->IsAirborne() || IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL))
+        return false;
+
+    NewRpgInfo& info = botAI->rpgInfo;
+    if (info.questSpellSearch && GetMSTimeDiffToNow(info.questSpellSearch) < QUEST_SPELL_SEARCH_INTERVAL)
+        return false;
+
+    std::unordered_set<int32> entries;
+    for (Quest const* quest : botAI->GetCurrentIncompleteQuests())
+    {
+        QuestStatusData const& status = bot->getQuestStatusMap().at(quest->GetQuestId());
+        for (int i = 0; i < QUEST_OBJECTIVES_COUNT; ++i)
+            if (quest->RequiredNpcOrGo[i] > 0 && status.CreatureOrGOCount[i] < quest->RequiredNpcOrGoCount[i])
+                entries.insert(quest->RequiredNpcOrGo[i]);
+    }
+
+    auto const getSpell = [this](Creature* c) -> uint32
+    {
+        for (uint32 spellId : GetQuestSpellsFor(c))
+            if (bot->HasSpell(spellId) && !bot->GetSpellHistory()->HasCooldown(spellId))
+                return spellId;
+
+        return 0;
+    };
+    Creature* target = entries.empty() ? nullptr : FindNearestCreature(bot, searchRange, [&](Creature* c)
+    {
+        return IsNeededCreature(bot, c, entries) && !c->IsHostileTo(bot) && !info.IsQuestTargetUsed(c->GetGUID()) &&
+               getSpell(c);
+    });
+    if (!target)
+    {
+        info.questSpellSearch = getMSTime();
+        return false;
+    }
+
+    uint32 const spellId = getSpell(target);
+    SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
+    if (!spellInfo)
+        return false;
+
+    float const reach = bot->GetSpellMaxRangeForTarget(target, spellInfo);
+    float const useRange = std::max(INTERACTION_DISTANCE, std::min(reach - 2.0f, QUEST_ITEM_MAX_USE_RANGE));
+    if (bot->GetDistance(target) > useRange || !bot->IsWithinLOSInMap(target))
+    {
+        if (MoveWorldObjectTo(target->GetGUID(), INTERACTION_DISTANCE))
+            return true;
+
+        info.SetQuestTargetUsed(target->GetGUID());
+        return false;
+    }
+
+    info.SetQuestTargetUsed(target->GetGUID(), QUEST_SPELL_TARGET_WAIT);
+    if (bot->isMoving())
+        bot->StopMoving();
+
+    if (bot->IsMounted())
+        bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
+
+    if (!botAI->CastSpell(spellId, target))
+        return false;
+
+    LOG_DEBUG("playerbots", "[New RPG] {} casts {} on {} for a quest", bot->GetName(), spellId, target->GetName());
+    ForceToWait(2000);
+    return true;
 }
 
 bool NewRpgBaseAction::TryBuyQuestItem(float searchRange)

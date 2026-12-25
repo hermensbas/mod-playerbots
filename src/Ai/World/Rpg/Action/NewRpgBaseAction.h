@@ -63,6 +63,9 @@ protected:
     // opens and loots it once in range.
     bool TryLootQuestGO(ObjectGuid& pursuedGO, float searchRange = 60.0f);
 
+    // Cast an own spell on a friendly creature that the quest counts for it: the heal on a wounded draenei.
+    bool TryCastQuestSpell(float searchRange = 60.0f);
+
     // Buy an item that a quest still needs from a vendor near the bot.
     bool TryBuyQuestItem(float searchRange = 60.0f);
 
