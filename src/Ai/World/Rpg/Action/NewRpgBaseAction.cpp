@@ -234,6 +234,11 @@ std::unordered_multimap<uint32, int32> const& QuestItemSources()
 constexpr uint32 QUEST_ITEM_SEARCH_INTERVAL = 2 * IN_MILLISECONDS;
 constexpr uint32 QUEST_VENDOR_SEARCH_INTERVAL = 5 * IN_MILLISECONDS;
 constexpr uint32 QUEST_SPELL_SEARCH_INTERVAL = 5 * IN_MILLISECONDS;
+constexpr uint32 QUEST_TALK_SEARCH_INTERVAL = 5 * IN_MILLISECONDS;
+// A talk that did not count can be tried again after this time.
+constexpr uint32 QUEST_TALK_TARGET_WAIT = 15 * IN_MILLISECONDS;
+// A menu can lead to another menu.
+constexpr uint32 QUEST_TALK_MAX_MENUS = 8;
 // The next spell on the same creature (heal, then fortitude) can come after this time.
 constexpr uint32 QUEST_SPELL_TARGET_WAIT = 5 * IN_MILLISECONDS;
 // An item that works where the bot stands needs its creature or object this near.
@@ -1491,6 +1496,93 @@ bool NewRpgBaseAction::TryCastQuestSpell(float searchRange)
     return true;
 }
 
+// The creatures that count for an open quest when the bot talks to them.
+std::unordered_set<int32> NewRpgBaseAction::GetQuestTalkEntries()
+{
+    std::unordered_set<int32> entries;
+    for (Quest const* quest : botAI->GetCurrentIncompleteQuests())
+    {
+        for (int32 marker = 0; marker < QUEST_OBJECTIVES_COUNT; ++marker)
+        {
+            if (quest->RequiredNpcOrGo[marker] <= 0 || !NewRpgHelpers::IsQuestMarkerOpen(bot, quest, marker))
+                continue;
+
+            entries.insert(quest->RequiredNpcOrGo[marker]);
+            auto const& creatures = NewRpgHelpers::GetTalkCreaturesForCredit(quest->RequiredNpcOrGo[marker]);
+            entries.insert(creatures.begin(), creatures.end());
+        }
+
+        if (NewRpgHelpers::IsQuestMarkerOpen(bot, quest, NewRpgHelpers::QUEST_MARKER_EXPLORE))
+        {
+            auto const& creatures = NewRpgHelpers::GetTalkCreaturesForQuest(quest->GetQuestId());
+            entries.insert(creatures.begin(), creatures.end());
+        }
+    }
+    return entries;
+}
+
+// cmangos bots talk to each creature that has a menu and take a random option (RpgGossipTalkTrigger). Here only to a
+// creature that counts for a quest, and only the options that are talk: not the vendor, the inn or a taxi.
+bool NewRpgBaseAction::TryTalkToQuestCreature(float searchRange)
+{
+    if (!bot->IsAlive() || bot->IsBeingTeleported() || bot->IsInFlight() || bot->GetVehicle() ||
+        bot->GetTransport() || botAI->IsAirborne() || IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL))
+        return false;
+
+    NewRpgInfo& info = botAI->rpgInfo;
+    if (info.questTalkSearch && GetMSTimeDiffToNow(info.questTalkSearch) < QUEST_TALK_SEARCH_INTERVAL)
+        return false;
+
+    std::unordered_set<int32> const entries = GetQuestTalkEntries();
+    Creature* target = entries.empty() ? nullptr : FindNearestCreature(bot, searchRange, [&](Creature* c)
+    {
+        return IsNeededCreature(bot, c, entries) && c->HasNpcFlag(UNIT_NPC_FLAG_GOSSIP) && !c->IsHostileTo(bot) &&
+               !info.IsQuestTargetUsed(c->GetGUID());
+    });
+    if (!target)
+    {
+        info.questTalkSearch = getMSTime();
+        return false;
+    }
+
+    ObjectGuid const guid = target->GetGUID();
+    if (!bot->GetNPCIfCanInteractWith(guid, UNIT_NPC_FLAG_GOSSIP))
+    {
+        if (bot->GetDistance(target) > INTERACTION_DISTANCE && MoveWorldObjectTo(guid, INTERACTION_DISTANCE))
+            return true;
+
+        info.SetQuestTargetUsed(guid);
+        return false;
+    }
+
+    info.SetQuestTargetUsed(guid, QUEST_TALK_TARGET_WAIT);
+    int32 const entry = int32(target->GetEntry());
+    LOG_DEBUG("playerbots", "[New RPG] {} talks to {} for a quest", bot->GetName(), target->GetName());
+    WorldPacket hello(CMSG_GOSSIP_HELLO);
+    hello << guid;
+    bot->GetSession()->HandleGossipHelloOpcode(hello);
+
+    std::unordered_set<uint32> seenMenus;
+    while (seenMenus.size() < QUEST_TALK_MAX_MENUS && GetQuestTalkEntries().contains(entry))
+    {
+        GossipMenu const& menu = bot->PlayerTalkClass->GetGossipMenu();
+        std::vector<uint32> options;
+        for (auto const& [id, item] : menu.GetMenuItems())
+            if (item.OptionType == GOSSIP_OPTION_GOSSIP && !item.BoxMoney && !item.IsCoded)
+                options.push_back(id);
+
+        if (options.empty() || menu.GetSenderGUID() != guid || !seenMenus.insert(menu.GetMenuId()).second)
+            break;
+
+        WorldPacket select(CMSG_GOSSIP_SELECT_OPTION);
+        select << guid << menu.GetMenuId() << options[urand(0, options.size() - 1)];
+        bot->GetSession()->HandleGossipSelectOptionOpcode(select);
+    }
+    bot->PlayerTalkClass->SendCloseGossip();
+    ForceToWait(2000);
+    return true;
+}
+
 // The client of a player tells the server which trigger the player walked into. A bot has to do that itself.
 bool NewRpgBaseAction::TryExploreQuestPlace(Quest const* quest)
 {
@@ -2139,10 +2231,12 @@ bool NewRpgBaseAction::GetQuestPOIPosAndObjectiveIdx(uint32 questId, std::vector
     });
 
     // Get POIs to go
+    std::vector<AreaTrigger const*> const& explorePlaces = NewRpgHelpers::GetExplorePlaces(questId);
     for (QuestPOI const& qPoi : *poiVector)
     {
         // The area trigger gives the exact position of a place to explore.
-        if (qPoi.MapId != bot->GetMapId() || qPoi.ObjectiveIndex == NewRpgHelpers::QUEST_MARKER_EXPLORE ||
+        if (qPoi.MapId != bot->GetMapId() ||
+            (qPoi.ObjectiveIndex == NewRpgHelpers::QUEST_MARKER_EXPLORE && !explorePlaces.empty()) ||
             NewRpgHelpers::IsMaterialMarker(qPoi.ObjectiveIndex) != needsMaterial ||
             !NewRpgHelpers::IsQuestMarkerOpen(bot, quest, qPoi.ObjectiveIndex))
             continue;
@@ -2151,7 +2245,7 @@ bool NewRpgBaseAction::GetQuestPOIPosAndObjectiveIdx(uint32 questId, std::vector
     }
 
     if (!needsMaterial && NewRpgHelpers::IsQuestMarkerOpen(bot, quest, NewRpgHelpers::QUEST_MARKER_EXPLORE))
-        for (AreaTrigger const* place : NewRpgHelpers::GetExplorePlaces(questId))
+        for (AreaTrigger const* place : explorePlaces)
             if (place->map == bot->GetMapId() && IsPlaceForBot(bot, place->x, place->y))
                 poiInfo.push_back({{place->x, place->y}, NewRpgHelpers::QUEST_MARKER_EXPLORE});
 
@@ -2178,6 +2272,9 @@ float NewRpgBaseAction::ResolveQuestPOIDest(Quest const* quest, int32 objectiveI
     if (!quest || objectiveIdx < 0)
         return surfaceZ;
 
+    std::vector<uint32> creatureEntries;
+    std::vector<uint32> goEntries;
+
     if (objectiveIdx == NewRpgHelpers::QUEST_MARKER_EXPLORE)
     {
         // The middle of the trigger can be in the air.
@@ -2185,17 +2282,16 @@ float NewRpgBaseAction::ResolveQuestPOIDest(Quest const* quest, int32 objectiveI
             if (place->map == bot->GetMapId() && place->x == dx && place->y == dy)
                 return bot->GetMap()->GetHeight(dx, dy, place->z + 2.0f);
 
-        return surfaceZ;
+        creatureEntries = NewRpgHelpers::GetTalkCreaturesForQuest(quest->GetQuestId());
     }
-
-    std::vector<uint32> creatureEntries;
-    std::vector<uint32> goEntries;
-
-    if (objectiveIdx < QUEST_OBJECTIVES_COUNT)
+    else if (objectiveIdx < QUEST_OBJECTIVES_COUNT)
     {
         int32 const entry = quest->RequiredNpcOrGo[objectiveIdx];
         if (entry > 0)
+        {
+            creatureEntries = NewRpgHelpers::GetTalkCreaturesForCredit(entry);
             creatureEntries.push_back(entry);
+        }
         else if (entry < 0)
             goEntries.push_back(-entry);
     }

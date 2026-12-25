@@ -156,7 +156,8 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
         data.pursuedUseTarget.Clear();
     }
 
-    bool const isExploring = data.objectiveIdx == NewRpgHelpers::QUEST_MARKER_EXPLORE;
+    bool const isExploring = data.objectiveIdx == NewRpgHelpers::QUEST_MARKER_EXPLORE &&
+                             !NewRpgHelpers::GetExplorePlaces(questId).empty();
     if (isExploring && !data.lastReachPOI && TryExploreQuestPlace(data.quest))
     {
         // Once for each visit, as the client of a player does.
@@ -266,6 +267,9 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
         return true;
     step = "casts a spell for the quest";
     if (TryCastQuestSpell())
+        return true;
+    step = "talks for the quest";
+    if (TryTalkToQuestCreature())
         return true;
     step = "buys a quest item";
     if (TryBuyQuestItem())

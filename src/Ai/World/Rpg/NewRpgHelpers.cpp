@@ -15,8 +15,10 @@
 #include "PlayerbotAI.h"
 #include "Playerbots.h"
 #include "QuestDef.h"
+#include "SmartScriptMgr.h"
 #include "World.h"
 
+#include <algorithm>
 #include <numeric>
 #include <unordered_map>
 
@@ -33,6 +35,64 @@ std::unordered_map<uint32, std::vector<AreaTrigger const*>> BuildExplorePlaces()
                 places[questId].push_back(place);
 
     return places;
+}
+
+struct TalkCreatures
+{
+    std::unordered_map<uint32, std::vector<uint32>> byQuest;
+    std::unordered_map<uint32, std::vector<uint32>> byCredit;
+};
+
+TalkCreatures BuildTalkCreatures()
+{
+    TalkCreatures creatures;
+    for (auto const& [entry, creature] : *sObjectMgr->GetCreatureTemplates())
+    {
+        if (creature.AIName != "SmartAI")
+            continue;
+
+        SmartAIEventList events = sSmartScriptMgr->GetScript(int32(entry), SMART_SCRIPT_TYPE_CREATURE);
+        if (std::none_of(events.begin(), events.end(), [](SmartScriptHolder const& holder)
+                         { return holder.event.type == SMART_EVENT_GOSSIP_SELECT ||
+                                  holder.event.type == SMART_EVENT_GOSSIP_HELLO; }))
+            continue;
+
+        // The talk often starts a list of actions, and the last of them counts for the quest.
+        SmartAIEventList const own = events;
+        for (SmartScriptHolder const& holder : own)
+        {
+            if (holder.action.type != SMART_ACTION_CALL_TIMED_ACTIONLIST)
+                continue;
+
+            SmartAIEventList const list =
+                sSmartScriptMgr->GetScript(int32(holder.action.timedActionList.id), SMART_SCRIPT_TYPE_TIMED_ACTIONLIST);
+            events.insert(events.end(), list.begin(), list.end());
+        }
+
+        for (SmartScriptHolder const& holder : events)
+        {
+            if (holder.action.type == SMART_ACTION_CALL_KILLEDMONSTER)
+                creatures.byCredit[holder.action.killedMonster.creature].push_back(entry);
+            else if (holder.action.type == SMART_ACTION_CALL_AREAEXPLOREDOREVENTHAPPENS ||
+                     holder.action.type == SMART_ACTION_CALL_GROUPEVENTHAPPENS)
+                creatures.byQuest[holder.action.quest.quest].push_back(entry);
+        }
+    }
+    return creatures;
+}
+
+TalkCreatures const& GetTalkCreatures()
+{
+    static TalkCreatures const creatures = BuildTalkCreatures();
+    return creatures;
+}
+
+template <typename Value>
+std::vector<Value> const& FindOrEmpty(std::unordered_map<uint32, std::vector<Value>> const& map, uint32 key)
+{
+    static std::vector<Value> const none;
+    auto const itr = map.find(key);
+    return itr == map.end() ? none : itr->second;
 }
 }  // namespace
 
@@ -227,7 +287,8 @@ bool IsQuestMarkerOpen(Player* bot, Quest const* quest, int32 marker)
 
     if (marker == QUEST_MARKER_EXPLORE)
         return quest->HasSpecialFlag(QUEST_SPECIAL_FLAGS_EXPLORATION_OR_EVENT) && !status.Explored &&
-               !GetExplorePlaces(quest->GetQuestId()).empty();
+               (!GetExplorePlaces(quest->GetQuestId()).empty() ||
+                !GetTalkCreaturesForQuest(quest->GetQuestId()).empty());
 
     uint32 const item = GetQuestMarkerItem(quest, marker);
     if (!item)
@@ -248,9 +309,17 @@ bool IsQuestMarkerOpen(Player* bot, Quest const* quest, int32 marker)
 std::vector<AreaTrigger const*> const& GetExplorePlaces(uint32 questId)
 {
     static std::unordered_map<uint32, std::vector<AreaTrigger const*>> const places = BuildExplorePlaces();
-    static std::vector<AreaTrigger const*> const none;
-    auto const itr = places.find(questId);
-    return itr == places.end() ? none : itr->second;
+    return FindOrEmpty(places, questId);
+}
+
+std::vector<uint32> const& GetTalkCreaturesForQuest(uint32 questId)
+{
+    return FindOrEmpty(GetTalkCreatures().byQuest, questId);
+}
+
+std::vector<uint32> const& GetTalkCreaturesForCredit(uint32 credit)
+{
+    return FindOrEmpty(GetTalkCreatures().byCredit, credit);
 }
 
 ObjectGuid FindQuestGiver(PlayerbotAI* botAI, float distanceLimit)

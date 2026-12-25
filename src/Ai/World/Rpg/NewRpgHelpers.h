@@ -26,7 +26,7 @@ namespace NewRpgHelpers
 constexpr float QUEST_GIVER_SEARCH_DISTANCE = 80.0f;
 
 // The numbers of the quest markers (ObjectiveIndex in quest_poi): the creatures and objects of the quest from 0, its
-// items from 4, the materials for them (ItemDrop) from 10, and a place to explore.
+// items from 4, the materials for them (ItemDrop) from 10, and an event or a place to explore.
 constexpr int32 QUEST_MARKER_ITEM = 4;
 constexpr int32 QUEST_MARKER_MATERIAL = 10;
 constexpr int32 QUEST_MARKER_EXPLORE = 16;
@@ -46,6 +46,9 @@ bool IsMaterialMarker(int32 marker);
 uint32 GetQuestMarkerItem(Quest const* quest, int32 marker);
 // The places that the quest wants a player to walk into.
 std::vector<AreaTrigger const*> const& GetExplorePlaces(uint32 questId);
+// The creatures whose script finishes the quest, or counts for the creature `credit`, when a player talks to them.
+std::vector<uint32> const& GetTalkCreaturesForQuest(uint32 questId);
+std::vector<uint32> const& GetTalkCreaturesForCredit(uint32 credit);
 
 // Nearest giver in the new RPG target caches with something to accept or reward, skipping givers
 // the bot gave up on. A distanceLimit of 0 searches the whole cache.

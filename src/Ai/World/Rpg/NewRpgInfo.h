@@ -201,6 +201,7 @@ struct NewRpgInfo
     uint32 questItemSearch{0};  // the last time the bot looked for a target
     uint32 questVendorSearch{0};  // and for a vendor of a quest item
     uint32 questSpellSearch{0};  // and for a creature that needs a spell
+    uint32 questTalkSearch{0};  // and for a creature to talk to
     // Where the bot used a quest item or a quest object: the time, and how long it leaves the target alone (the "quest
     // item used targets" of cmangos). So a use without effect does not repeat on every tick.
     std::unordered_map<ObjectGuid, std::pair<uint32, uint32>> usedQuestTargets;
