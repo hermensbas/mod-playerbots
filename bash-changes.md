@@ -285,7 +285,7 @@ Whisper these to your bot.
 |---|---|
 | `nc +debug move` | The bot whispers one line for each movement step: the route type (node route, direct, partial), the move it sends, special legs such as `transport-teleport`, and failures such as `no-path` and `no-progress`. It also shows its RPG status and its target. `nc -debug move` switches it off. |
 | `debug add node [name]` | Adds a travel node where the bot stands. Without a name, the node gets the name of the area. The nodes within 2000 yards are marked to get new paths. |
-| `debug rem node` | Removes the nearest travel node, unless it is an important node. |
+| `debug rem node` | Removes the nearest travel node within 50 yards. |
 | `debug save node` | Saves the travel node graph to the database. |
 | `debug reset node` | Marks all travel nodes to get new paths at the next generation. |
 | `debug reset path` | Removes all walk paths between travel nodes. |
@@ -302,7 +302,7 @@ Use a manual node where bots must take a certain way, for example at a junction 
 4. Check the result with `.playerbots debug zone showpath=all`.
 
 The changes of `add node`, `rem node`, `reset node` and `reset path` are in memory only. Without
-`debug save node` they are lost at the next restart.
+`debug save node` they are lost at the next restart. Only a game master can use these five commands.
 
 ## Configuration
 

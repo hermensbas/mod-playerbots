@@ -21,6 +21,16 @@ bool DebugAction::Execute(Event event)
 
     std::string const text = event.getParam();
 
+    // As in cmangos, a player cannot change the travel nodes: all bots use them.
+    Player* requester = event.getOwner() ? event.getOwner() : master;
+    if (requester->GetSession()->GetSecurity() < SEC_GAMEMASTER)
+        for (char const* command : {"add node", "rem node", "reset node", "reset path", "save node"})
+            if (text.find(command) != std::string::npos)
+            {
+                botAI->TellMasterNoFacing("Only a game master can change the travel nodes.");
+                return false;
+            }
+
     if (text == "scan")
     {
         sPlayerbotAIConfig.OpenLog("scan.csv", "w");
@@ -228,12 +238,8 @@ bool DebugAction::Execute(Event event)
             if (!startNode)
                 return false;
 
-            if (startNode->isImportant())
-            {
-                botAI->TellMasterNoFacing("Node can not be removed.");
-                return true;
-            }
-
+            // Every node from the database counts as important, so that is no reason to keep it. cmangos says that it
+            // cannot remove such a node, and then removes it.
             TravelNodeMap::instance().removeNode(startNode);
             TravelNodeMap::instance().PrecomputeReachability();
         }
