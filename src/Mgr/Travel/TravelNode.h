@@ -588,6 +588,8 @@ public:
     // flight/teleport); cuts the path to the activation point.
     bool UpcommingSpecialMovement(WorldPosition startPos, float maxDist,
                                   bool onTransport);
+    // The point where a bot waits for the transport of this leg.
+    std::vector<PathNodePoint>::iterator GetDock(std::vector<PathNodePoint>::iterator legP);
     // Clip the path at the first hazard / dangerous enemy / discontinuity.
     void ClipPath(PlayerbotAI* ai, Unit* mover, bool ignoreEnemyTargets);
 

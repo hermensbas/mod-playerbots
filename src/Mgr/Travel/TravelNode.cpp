@@ -1569,8 +1569,9 @@ bool TravelPath::shouldMoveToNextPoint(WorldPosition startPos,
         return false;  // Move to teleport and activate the portal.
     }
 
-    // We are almost at a transport node. Move to the node before this.
-    if (nextP->type == PathNodeType::NODE_TRANSPORT && nextP->entry)
+    // We are almost at a transport node. Move to the node before this. The links between a dock and a stop have no entry
+    // (cmangos has no docks). The way from one platform to the other (Deeprun Tram) can be only such links.
+    if (nextP->type == PathNodeType::NODE_TRANSPORT && (nextP->entry || p->type != PathNodeType::NODE_TRANSPORT))
     {
         return false;
     }
@@ -1760,17 +1761,7 @@ bool TravelPath::UpcommingSpecialMovement(WorldPosition startPos, float maxDist,
 
     if (legP != fullPath.end())
     {
-        // The leg begins with the dock node when the stop has one: the transport link from the dock to
-        // the stop has no entry, so the leg is dock, stop, ..., stop, dock. The dock node is on the
-        // navmesh; the stop is over the water or in the air. Without a dock node the dock is the last
-        // walkable point before the leg.
-        auto runStart = legP;
-        while (runStart != fullPath.begin() && std::prev(runStart)->type == PathNodeType::NODE_TRANSPORT)
-            --runStart;
-
-        auto dockP = runStart;
-        if (runStart->entry != 0 && runStart != fullPath.begin() && std::prev(runStart)->isWalkable())
-            dockP = std::prev(runStart);
+        auto const dockP = GetDock(legP);
 
         // Not at the dock. The bot walks there first: ClipPath ends the walk at the dock.
         if (startPos.distance(dockP->point) > TRANSPORT_DOCK_RANGE)
@@ -1781,6 +1772,21 @@ bool TravelPath::UpcommingSpecialMovement(WorldPosition startPos, float maxDist,
     }
 
     return false;
+}
+
+// The leg begins with the dock node when the stop has one: the transport link from the dock to
+// the stop has no entry, so the leg is dock, stop, ..., stop, dock. The dock node is on the
+// navmesh; the stop is over the water or in the air. Without a dock node the dock is the last
+// walkable point before the leg.
+std::vector<PathNodePoint>::iterator TravelPath::GetDock(std::vector<PathNodePoint>::iterator legP)
+{
+    while (legP != fullPath.begin() && std::prev(legP)->type == PathNodeType::NODE_TRANSPORT)
+        --legP;
+
+    if (legP->entry != 0 && legP != fullPath.begin() && std::prev(legP)->isWalkable())
+        return std::prev(legP);
+
+    return legP;
 }
 
 // Ported from cmangos TravelNode.cpp:1125. Clip the path at the first hazard /
@@ -1797,6 +1803,14 @@ void TravelPath::ClipPath(PlayerbotAI* ai, Unit* mover, bool ignoreEnemyTargets)
     // the reference too; this restores its intended semantics.
     if (startP == fullPath.end())
         return;
+
+    // Near the dock, the next point is already the transport. The bot walks to the dock first.
+    if (startP->type == PathNodeType::NODE_TRANSPORT)
+    {
+        startP = GetDock(startP);
+        if (startP->entry == 0)
+            startP->type = PathNodeType::NODE_PATH;
+    }
 
     cutTo(*startP, false);
 
@@ -2879,6 +2893,10 @@ TravelNodeRoute TravelNodeMap::getRoute(WorldPosition startPos, WorldPosition en
         {
             if (endPos.distance(*endNode->getPosition()) + 10.0f >= probeGap)
                 continue;  // riding can't end meaningfully closer than the probe
+
+            // The stop of a ship is over the water. A bot does not go there, only to its dock.
+            if (endNode->IsTransportStop())
+                continue;
 
             for (TravelNode* startNode : startNodes)
             {
