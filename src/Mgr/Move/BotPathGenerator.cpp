@@ -1300,7 +1300,14 @@ dtStatus BotPathGenerator::FindSmoothPath(float const* startPos, float const* en
         dtPolyRef steerPosRef = INVALID_POLYREF;
 
         if (!GetSteerTarget(iterPos, targetPos, SMOOTH_PATH_SLOP, polys, npolys, steerPos, steerPosFlag, steerPosRef))
+        {
+            // It looks at the next corners only. At the border of a tile, small polys can put all of them next to the
+            // point, and the path would end there. Go on along the exact corners.
+            if (!_slopeCheck)
+                nsmoothPath = AppendCornerPath(iterPos, targetPos, polys, npolys, smoothPath, nsmoothPath,
+                                               maxSmoothPathSize);
             break;
+        }
 
         bool endOfPath = (steerPosFlag & DT_STRAIGHTPATH_END) != 0;
         bool offMeshConnection = (steerPosFlag & DT_STRAIGHTPATH_OFFMESH_CONNECTION) != 0;
