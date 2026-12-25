@@ -7144,7 +7144,16 @@ void PlayerbotAI::RecordQuestAbandoned(uint32 questId, QuestAbandonReason reason
         ++rpgStatistic.byQuest[questId].abandoned[static_cast<size_t>(reason)];
 }
 
-void PlayerbotAI::BlockQuest(uint32 questId, uint32 seconds) { _blockedQuests[questId] = time(nullptr) + seconds; }
+void PlayerbotAI::BlockQuest(uint32 questId, uint32 seconds)
+{
+    time_t const now = time(nullptr);
+    time_t& until = _blockedQuests[questId];
+    // It fails again soon after the last block, so the reason is still there: a place that no path goes to.
+    if (until && now < until + QUEST_BLOCK_AGAIN_WITHIN)
+        seconds = std::max(seconds, QUEST_BLOCK_AGAIN);
+
+    until = now + seconds;
+}
 
 bool PlayerbotAI::IsQuestBlocked(uint32 questId) const
 {

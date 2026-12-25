@@ -30,6 +30,9 @@ using NewRpgStatusTransitionProb = std::vector<std::vector<int>>;
 // the bot stands, so that block is short (the cooldown of a cmangos travel target).
 constexpr uint32 QUEST_BLOCK_NO_PATH = MINUTE;
 constexpr uint32 QUEST_BLOCK_NO_PROGRESS = HOUR;
+// A quest that is blocked again this soon after its last block stays blocked for a longer time.
+constexpr uint32 QUEST_BLOCK_AGAIN_WITHIN = 5 * MINUTE;
+constexpr uint32 QUEST_BLOCK_AGAIN = 15 * MINUTE;
 
 // The same for a quest giver that a bot travels to: there is no path to it, or the bot was there and took what it
 // offers.
