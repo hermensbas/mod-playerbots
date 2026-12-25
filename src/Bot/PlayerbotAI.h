@@ -93,12 +93,10 @@ class PlayerbotChatHandler : protected ChatHandler
 public:
     explicit PlayerbotChatHandler(Player* pMasterPlayer);
     void sysmessage(std::string const str) { SendSysMessage(str.c_str()); }
-    uint32 extractQuestId(std::string const str);
-    uint32 extractSpellId(std::string const str)
-    {
-        char* source = (char*)str.c_str();
-        return extractSpellIdFromLink(source);
-    }
+    // The functions of ChatHandler for links use strtok. That is not safe here: the bots of different maps update in
+    // different threads.
+    uint32 extractQuestId(std::string const& str);
+    uint32 extractSpellId(std::string const& str);
 };
 
 class MinValueCalculator

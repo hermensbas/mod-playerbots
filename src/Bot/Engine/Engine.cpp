@@ -12,6 +12,7 @@
 #include "Queue.h"
 #include "Strategy.h"
 #include "Timer.h"
+#include <utility>
 
 Engine::Engine(PlayerbotAI* botAI, AiObjectContext* factory) : PlayerbotAIAware(botAI), aiObjectContext(factory)
 {
@@ -97,19 +98,15 @@ void Engine::Reset()
         delete action;
     }
 
-    for (TriggerNode* trigger : triggers)
-    {
+    // Empty the lists before the deletes (cmangos). A reset inside of this one then does not delete the same nodes
+    // again.
+    auto const oldTriggers = std::exchange(triggers, {});
+    for (TriggerNode* trigger : oldTriggers)
         delete trigger;
-    }
 
-    triggers.clear();
-
-    for (Multiplier* multiplier : multipliers)
-    {
+    auto const oldMultipliers = std::exchange(multipliers, {});
+    for (Multiplier* multiplier : oldMultipliers)
         delete multiplier;
-    }
-
-    multipliers.clear();
 
     actionNodeFactories.creators.clear();
 }

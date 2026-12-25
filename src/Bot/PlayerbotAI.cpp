@@ -58,8 +58,10 @@
 #include "Vehicle.h"
 #include "WsgRouteState.h"
 #include <algorithm>
+#include <cctype>
 #include <cfloat>
 #include <cmath>
+#include <cstdlib>
 #include <map>
 #include <mutex>
 #include <sstream>
@@ -99,11 +101,56 @@ std::set<std::string> PlayerbotAI::unsecuredCommands;
 
 PlayerbotChatHandler::PlayerbotChatHandler(Player* pMasterPlayer) : ChatHandler(pMasterPlayer->GetSession()) {}
 
-uint32 PlayerbotChatHandler::extractQuestId(std::string const str)
+// The numbers of a link: |color|Hkey:id:value|h[name]|h|r. Returns false when the text has no link with this key.
+static bool ParseLink(std::string const& str, std::string const& key, uint32& id, uint32& value)
 {
-    char* source = (char*)str.c_str();
-    char* cId = extractKeyFromLink(source, "Hquest");
-    return cId ? atol(cId) : 0;
+    std::string const start = "|H" + key + ":";
+    size_t const pos = str.find(start);
+    if (pos == std::string::npos)
+        return false;
+
+    char* end = nullptr;
+    id = std::strtoul(str.c_str() + pos + start.size(), &end, 10);
+    value = *end == ':' ? std::strtoul(end + 1, nullptr, 10) : 0;
+    return true;
+}
+
+static uint32 ParseNumber(std::string const& str)
+{
+    size_t const pos = str.find_first_not_of(" \t\b");
+    return pos != std::string::npos && std::isdigit(static_cast<unsigned char>(str[pos]))
+               ? std::strtoul(str.c_str() + pos, nullptr, 10)
+               : 0;
+}
+
+uint32 PlayerbotChatHandler::extractQuestId(std::string const& str)
+{
+    uint32 id = 0;
+    uint32 value = 0;
+    return ParseLink(str, "quest", id, value) ? id : ParseNumber(str);
+}
+
+uint32 PlayerbotChatHandler::extractSpellId(std::string const& str)
+{
+    uint32 id = 0;
+    uint32 value = 0;
+    for (char const* key : {"spell", "enchant", "trade"})
+        if (ParseLink(str, key, id, value))
+            return id;
+
+    if (ParseLink(str, "talent", id, value))
+    {
+        TalentEntry const* talent = sTalentStore.LookupEntry(id);
+        return talent && value < MAX_TALENT_RANK ? talent->RankID[value] : 0;
+    }
+
+    if (ParseLink(str, "glyph", id, value))
+    {
+        GlyphPropertiesEntry const* glyph = sGlyphPropertiesStore.LookupEntry(value);
+        return glyph ? glyph->SpellId : 0;
+    }
+
+    return ParseNumber(str);
 }
 
 void PacketHandlingHelper::AddHandler(uint16 opcode, std::string const handler) { handlers[opcode] = handler; }
