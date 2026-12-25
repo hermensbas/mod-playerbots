@@ -4,9 +4,9 @@ This file describes what is different in this branch, compared with mod-playerbo
 
 - [Core](#core): what this branch needs from the core.
 - [Map data](#map-data): bots find better paths with map data that you extract yourself.
-- [GM commands](#gm-commands), [bot strategy](#bot-strategy), [debug commands](#debug-commands-for-a-bot) and
-  [configuration](#configuration): what is added or changed. All other commands work as in upstream
-  mod-playerbots.
+- [GM commands](#gm-commands), [bot behaviour](#bot-behaviour), [bot strategy](#bot-strategy),
+  [debug commands](#debug-commands-for-a-bot) and [configuration](#configuration): what is added or changed. All other
+  commands work as in upstream mod-playerbots.
 
 Two changes of mod-playerbots `test-staging` are in this branch already, because it builds on them: #2951
 (keep cross-zone quests) and #2794 (leave quest loot to the player).
@@ -269,13 +269,17 @@ request in the playerbots database for the next server start. That start does th
 With empty tables, it makes all nodes. The server never does that by itself; it only writes an error to the log.
 
 You normally do not need a full generation, because the SQL files have the nodes and links. It is useful after a change
-of the map data or the world database. It can take a long time, and the server start waits until it is done. Make a
-backup of the three tables first:
+of the map data or the world database. The server start waits until it is done: about 13 minutes on the test server.
+After the line `Saved` in the log, the server still writes to the database for half a minute. Make a backup of the three
+tables first:
 
 ```bash
-mysqldump -u <user> -p acore_playerbots playerbots_travelnode playerbots_travelnode_link \
+mysqldump --set-gtid-purged=OFF -u <user> -p acore_playerbots playerbots_travelnode playerbots_travelnode_link \
   playerbots_travelnode_path > travelnodes_backup.sql
 ```
+
+Without `--set-gtid-purged=OFF`, the same MySQL server can refuse to load the backup. To put it back, stop the server
+and use `mysql -u <user> -p acore_playerbots < travelnodes_backup.sql`.
 
 ### Add a node for guidance
 
@@ -293,6 +297,15 @@ keep away from mob camps. All other links stay as they are. You do not need `gen
 to all bots.
 
 A full generation adds a place of the game data again, for example an innkeeper, when you removed its node.
+
+## Bot behaviour
+
+| What | How it works now |
+|---|---|
+| Flying | A bot with a flying mount flies to a destination more than 150 yards away, where flying is allowed. It lands to fight, to talk and to use things (from cmangos). |
+| Home | After a random teleport, the home of the bot is the closest inn (from cmangos). |
+| Creatures on the way | A bot attacks a creature that is about to attack it, instead of walking past (from cmangos). |
+| Quest items | A bot uses an item only on a creature or object that the quest of that item still needs, and not again on the same one for 20 seconds (from cmangos). It also looks in the scripts and conditions of the database for the creature that the item works on. |
 
 ## Bot strategy
 
