@@ -10,9 +10,9 @@
 #include "BudgetValues.h"
 #include "ConditionMgr.h"
 #include "DBCStores.h"
+#include "GameTime.h"
 #include "GridTerrainLoader.h"
 #include "Group.h"
-#include "JsonUtils.h"
 #include "MapMgr.h"
 #include "ObjectMgr.h"
 #include "BotPathGenerator.h"
@@ -27,7 +27,6 @@
 #include "World.h"
 #include <array>
 #include <cstdio>
-#include <fstream>
 #include <iomanip>
 #include <map>
 #include <queue>
@@ -183,14 +182,33 @@ namespace
         return nullptr;
     }
 
-    // The request of the generatenode command waits in this file in LogsDir until the next server start.
-    constexpr char const* GENERATION_REQUEST_FILE = "playerbots_travelnode_generate.request";
+    // The request of the generatenode command waits in the table of the bot values until the next server start.
+    constexpr char const* GENERATION_REQUEST_EVENT = "generate_travelnodes";
 
-    // Read the stored request and remove the file, so that the request runs once.
+    bool HasGenerationRequest()
+    {
+        PlayerbotsDatabasePreparedStatement* stmt =
+            PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_SEL_RANDOM_BOTS_VALUE);
+        stmt->SetData(0, GENERATION_REQUEST_EVENT);
+        return PlayerbotsDatabase.Query(stmt) != nullptr;
+    }
+
+    void ClearGenerationRequest()
+    {
+        PlayerbotsDatabasePreparedStatement* stmt =
+            PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_DEL_RANDOM_BOTS_BY_EVENT);
+        stmt->SetData(0, GENERATION_REQUEST_EVENT);
+        PlayerbotsDatabase.DirectExecute(stmt);
+    }
+
+    // Read the stored request and remove it, so that the request runs once.
     bool TakeGenerationRequest()
     {
-        // The request is the file itself.
-        return std::remove(LogsJsonPath(GENERATION_REQUEST_FILE).c_str()) == 0;
+        if (!HasGenerationRequest())
+            return false;
+
+        ClearGenerationRequest();
+        return true;
     }
 
     PlayerbotsDatabasePreparedStatement* GetInsertStatement(TravelNode* node)
@@ -4007,15 +4025,20 @@ void TravelNodeMap::LoadMaps(std::vector<TravelNode*> const& mapNodes)
 
 bool TravelNodeMap::RequestGeneration()
 {
-    std::string const path = LogsJsonPath(GENERATION_REQUEST_FILE);
-    std::ofstream file(path, std::ios::out | std::ios::trunc);
-    if (!file)
-    {
-        LOG_ERROR("playerbots", "Cannot store the travel node generation request in {}.", path);
-        return false;
-    }
+    // One request is enough.
+    ClearGenerationRequest();
 
-    return true;
+    PlayerbotsDatabasePreparedStatement* stmt = PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_INS_RANDOM_BOTS);
+    stmt->SetData(0, 0);
+    stmt->SetData(1, 0);
+    stmt->SetData(2, static_cast<uint32>(GameTime::GetGameTime().count()));
+    stmt->SetData(3, 0);  // it does not expire
+    stmt->SetData(4, GENERATION_REQUEST_EVENT);
+    stmt->SetData(5, 1);
+    stmt->SetData(6);     // no data
+    PlayerbotsDatabase.DirectExecute(stmt);
+
+    return HasGenerationRequest();
 }
 
 void TravelNodeMap::Init()

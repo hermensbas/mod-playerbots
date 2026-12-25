@@ -249,7 +249,7 @@ server start, before any map runs, and saves the result to the database.
 server start makes them. It changes only the links of that node. Without such a node the server does nothing.
 
 **A full generation** runs only when you ask for it with `.playerbots travel generatenode`. The command stores a
-request, the file `playerbots_travelnode_generate.request` in `LogsDir`, for the next server start. It does these steps:
+request in the playerbots database for the next server start. That start does these steps:
 
 1. It removes the walking links. All nodes stay, also the ones that you added. The links of flights, portals, ships and
    lifts stay too.
