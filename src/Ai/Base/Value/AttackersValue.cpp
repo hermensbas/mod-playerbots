@@ -185,6 +185,10 @@ bool AttackersValue::IsPossibleTarget(Unit* attacker, Player* bot, float /*range
         attacker->IsImmunedToDamage(SPELL_SCHOOL_MASK_MAGIC))
         return false;
 
+    // A script keeps this creature alive at 1 health, like the servants in the Blasted Lands. That fight has no end.
+    if (attacker->IsCreature() && attacker->GetHealth() == 1 && attacker->GetMaxHealth() > 1)
+        return false;
+
     // Relationship checks
     if (attacker->IsFriendlyTo(bot))
         return false;
