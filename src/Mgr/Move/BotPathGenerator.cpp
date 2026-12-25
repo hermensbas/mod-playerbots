@@ -64,6 +64,19 @@ namespace
     // A unit less deep than this is at the surface: the search from there gives the same path.
     constexpr float MIN_DEPTH_FOR_SURFACE_START = 1.0f;
 
+    // Down to a goal that is this far below the water surface, a path can end with a dive. In less depth the bot is near
+    // enough at the surface.
+    constexpr float MIN_DEPTH_FOR_DIVE = 2.0f;
+
+    // A bot at the water surface can float this far above it.
+    constexpr float FLOAT_HEIGHT = 1.0f;
+
+    // From farther away the bot swims along the surface first.
+    constexpr float MAX_DIVE_DISTANCE = 100.0f;
+
+    // This near to the place above the goal, the way is straight down.
+    constexpr float DIVE_DOWN_RANGE = 3.0f;
+
     // The path from the surface must end this much nearer to the destination than the path from the floor.
     constexpr float MIN_SURFACE_PATH_GAIN = 1.0f;
 
@@ -341,6 +354,9 @@ bool BotPathGenerator::CalculatePath(float x, float y, float z, float destX, flo
     if (_type & (PATHFIND_INCOMPLETE | PATHFIND_NOPATH))
         BuildPathFromWaterSurface(start, dest);
 
+    if (_type & (PATHFIND_INCOMPLETE | PATHFIND_NOPATH))
+        BuildPathWithDive(start, dest);
+
     return true;
 }
 
@@ -380,6 +396,77 @@ void BotPathGenerator::BuildPathFromWaterSurface(G3D::Vector3 const& startPos, G
 
     // Swim up first. The path starts at the surface.
     _pathPoints.insert(_pathPoints.begin(), startPos);
+}
+
+// The goal can be on such a piece of the floor too, or away from the navmesh. A bot in the water near it swims there in
+// a straight line. Other bots go to the place at the surface above the goal, then down.
+void BotPathGenerator::BuildPathWithDive(G3D::Vector3 const& startPos, G3D::Vector3 const& endPos)
+{
+    Unit const* sourceUnit = _source->ToUnit();
+    if (!sourceUnit || !sourceUnit->CanSwim() || _useRaycast)
+        return;
+
+    Map* map = _source->GetMap();
+    uint32 const phaseMask = _source->GetPhaseMask();
+    float const collisionHeight = _source->GetCollisionHeight();
+    LiquidData const liquid = map->GetLiquidData(phaseMask, endPos.x, endPos.y, endPos.z, collisionHeight, {});
+    if (liquid.Status == LIQUID_MAP_NO_WATER || !(liquid.Flags & (MAP_LIQUID_TYPE_WATER | MAP_LIQUID_TYPE_OCEAN)) ||
+        liquid.Level - endPos.z < MIN_DEPTH_FOR_DIVE)
+        return;
+
+    // Not through the ground, and not through a wall. Straight down also through the deck of a sunken ship: the navmesh
+    // has no way into it, and cmangos moves each bot in the water in a straight line without a check.
+    auto const isFree = [&](G3D::Vector3 const& from)
+    {
+        return !GoesIntoGround(map, from, endPos) &&
+               ((from - endPos).xy().length() < DIVE_DOWN_RANGE ||
+                map->isInLineOfSight(from.x, from.y, from.z, endPos.x, endPos.y, endPos.z, phaseMask,
+                                     LINEOFSIGHT_CHECK_VMAP, VMAP::ModelIgnoreFlags::Nothing));
+    };
+
+    if ((endPos - startPos).length() < MAX_DIVE_DISTANCE &&
+        map->IsInWater(phaseMask, startPos.x, startPos.y, startPos.z - FLOAT_HEIGHT, collisionHeight) &&
+        isFree(startPos))
+    {
+        _pathPoints = {startPos};
+        AppendSwimPath(endPos);
+        _type = PathType(PATHFIND_NORMAL | PATHFIND_NOT_USING_PATH);
+        return;
+    }
+
+    G3D::Vector3 const surface(endPos.x, endPos.y, liquid.Level);
+    if (!isFree(surface))
+        return;
+
+    Movement::PointsArray oldPath = std::move(_pathPoints);
+    G3D::Vector3 const oldEnd = _actualEndPosition;
+    PathType const oldType = _type;
+
+    Clear();
+    SetActualEndPosition(surface);
+    BuildPolyPath(startPos, surface);
+    if (_type & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE | PATHFIND_SHORT | PATHFIND_SHORTCUT | PATHFIND_NOT_USING_PATH))
+    {
+        Clear();
+        _pathPoints = std::move(oldPath);
+        _type = oldType;
+        SetActualEndPosition(oldEnd);
+        return;
+    }
+
+    AppendSwimPath(endPos);
+}
+
+// A straight way through the water from the last point of the path. It has a point every few yards: two points that are
+// far apart count as a line through the world (TravelPath::IsPathCheating).
+void BotPathGenerator::AppendSwimPath(G3D::Vector3 const& endPos)
+{
+    G3D::Vector3 const from = _pathPoints.back();
+    int const steps = std::max(1, int(std::ceil((endPos - from).length() / SWIM_CHECK_STEP)));
+    for (int i = 1; i <= steps; ++i)
+        _pathPoints.push_back(from + (endPos - from) * (float(i) / float(steps)));
+
+    SetActualEndPosition(endPos);
 }
 
 dtPolyRef BotPathGenerator::GetPathPolyByPosition(dtPolyRef const* polyPath, uint32 polyPathSize, float const* point, float* distance) const

@@ -58,8 +58,6 @@ namespace
 // A path that ends nearer than NO_PROGRESS_DISTANCE to the bot does not move it. This is a failure
 // only when the trip is longer than NO_PROGRESS_MIN_TRIP.
 constexpr float NO_PROGRESS_DISTANCE = 1.0f;
-// A bot at the surface of the water floats up to this much above it (WorldPosition::setAtWaterSurface: 0.5).
-constexpr float SWIM_FLOAT_HEIGHT = 1.0f;
 constexpr float NO_PROGRESS_MIN_TRIP = 2.0f;
 
 // A navmesh path for a short trip that ends farther than this from the destination did not arrive; the
@@ -4403,11 +4401,6 @@ bool MovementAction::MoveTo2(WorldPosition const& endPos, bool idle, bool react,
         return false;
     }
 
-    // The surface of the water is near the bot when a point just below it is in the water.
-    WorldPosition belowBot(bot);
-    belowBot.setZ(belowBot.GetPositionZ() - SWIM_FLOAT_HEIGHT);
-    bool const isMoveOnLand = !belowBot.isInWater();
-
     // An object on the sea floor often lies a little below it, where this core sees no water. The path ends above it.
     if (bot->GetMapId() == endPosNc.GetMapId())
         endPosNc.setZ(BotPathGenerator::RaiseToSeaFloor(
@@ -4474,10 +4467,7 @@ bool MovementAction::MoveTo2(WorldPosition const& endPos, bool idle, bool react,
     // A bot in the water also uses the pathfinder: headless navigation moves in a straight line only
     // through the water itself, where the navmesh has no polys (PathGenerator::BuildPolyPath).
     // On a flying mount it does so too when it is on the ground. In the air there is no navmesh.
-    // Down through the water the way is a straight line (BotPathGenerator checked that it stays in the water). The core
-    // finds it only for a bot in the water, and a bot at the surface floats a little above it.
-    bool const isDive = !isMoveOnLand && movePath.getPointPath().size() <= 2 && movePath.getBack().isUnderWater();
-    bool generatePath = !noPath && !isDive && !botAI->IsAirborne(LANDED_HEIGHT);
+    bool generatePath = !noPath && !botAI->IsAirborne(LANDED_HEIGHT);
 
     if (!DispatchMovement(movePath, generatePath, masterWalking))
     {

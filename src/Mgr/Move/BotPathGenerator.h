@@ -156,6 +156,8 @@ class BotPathGenerator
 
         void BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 const& endPos);
         void BuildPathFromWaterSurface(G3D::Vector3 const& startPos, G3D::Vector3 const& endPos);
+        void BuildPathWithDive(G3D::Vector3 const& startPos, G3D::Vector3 const& endPos);
+        void AppendSwimPath(G3D::Vector3 const& endPos);
         void BuildPointPath(float const* startPoint, float const* endPoint);
         void BuildShortcut();
 
