@@ -134,11 +134,13 @@ protected:
     // Resolve the controlling unit (the bot, or the vehicle it controls).
     Unit* GetMover(Player* bot);
 
-    // Flight helpers (free-flying mounts only).
-    bool FlyDirect(WorldPosition const& startPosition, WorldPosition const& endPosition,
-                   WorldPosition& movePosition, TravelPath movePath);
-    void UpdateFlyingState(WorldPosition& movePosition, float totalDistance, float originalZ,
-                           float maxDist, bool isWalking);
+    // Flying on the own mount. True when the bot flies.
+    bool FlyDirect(WorldPosition const& startPosition, WorldPosition const& endPosition, TravelPath lastPath);
+    bool FindLandingPlace(WorldPosition const& startPosition, WorldPosition const& endPosition, TravelPath& lastPath,
+                          WorldPosition& landing);
+    bool CanLandAt(WorldPosition const& position);
+    bool IsFlyingAllowed(float x, float y, float z);
+    bool IsUnderOpenSky(WorldPosition const& position);
 
     // Cross-continent leg helpers.
     static bool UseTaxi(PlayerbotAI* botAI, uint32 entry, bool needNpc);

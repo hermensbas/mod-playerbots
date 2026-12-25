@@ -68,6 +68,19 @@ constexpr uint32 DISPATCH_PROBE_ATTEMPTS = 4;
 // A search across a gap in the path arrives when it ends this near to the point on the other side.
 constexpr float GAP_ARRIVE_DISTANCE = 5.0f;
 
+// Flying (FlyDirect). A bot flies in parts, because its status, a fight or the destination can change on the way.
+constexpr float FLY_PART_LENGTH = 300.0f;
+constexpr float FLY_STEP = 15.0f;
+constexpr float FLY_MIN_HEIGHT = 15.0f;
+// cmangos: a tenth of the distance, and not more than this.
+constexpr float FLY_MAX_HEIGHT = 100.0f;
+constexpr uint32 FLY_CLEAR_ATTEMPTS = 6;
+// cmangos isOutside: nothing above the place up to this height.
+constexpr float OPEN_SKY_HEIGHT = 500.0f;
+// Nearer to the ground than this, a bot on a flying mount is on the ground.
+constexpr float LANDED_HEIGHT = 5.0f;
+constexpr uint8 LANDING_SEARCH_STEPS = 3;
+
 // A bot that leaves a lift goes at least this far from the middle of it.
 constexpr float LIFT_LEAVE_RANGE = 10.0f;
 
@@ -1217,7 +1230,8 @@ void MovementAction::UpdateMovementState()
         const bool wantsSwim = liquidState == LIQUID_MAP_IN_WATER || liquidState == LIQUID_MAP_UNDER_WATER;
         const bool wantsFly = bot->HasIncreaseMountedFlightSpeedAura() || bot->HasFlyAura();
         const bool canWaterWalk = bot->HasWaterWalkAura();
-        const bool isMasterFlying = master ? master->HasUnitMovementFlag(MOVEMENTFLAG_FLYING) : true;
+        // Without a master the bot decides itself: FlyDirect takes off, and the bot walks when it is on the ground.
+        const bool isMasterFlying = master ? master->HasUnitMovementFlag(MOVEMENTFLAG_FLYING) : !onGroundZ;
         const bool isMasterSwimming = master ? master->HasUnitMovementFlag(MOVEMENTFLAG_SWIMMING) : true;
         const bool isFlying = bot->HasUnitMovementFlag(MOVEMENTFLAG_FLYING);
         const bool isSwimming = bot->HasUnitMovementFlag(MOVEMENTFLAG_SWIMMING);
@@ -3745,29 +3759,227 @@ bool MovementAction::UseTaxi(PlayerbotAI* botAI, uint32 entry, bool needNpc)
     return goTaxi;
 }
 
-bool MovementAction::FlyDirect(WorldPosition const& /*startPosition*/, WorldPosition const& /*endPosition*/,
-                               WorldPosition& /*movePosition*/, TravelPath /*movePath*/)
+bool MovementAction::IsUnderOpenSky(WorldPosition const& position)
 {
-    // Fly directly to the destination on a free-flying mount.
-    //
-    // PORT-TODO: the source FlyDirect relies on WorldPosition helpers absent in
-    // the target — isOutside(), canFly(), currentHeight(), getHeight(),
-    // limit(), IsInLineOfSight() — plus direct SMSG_SPLINE_MOVE_SET_FLYING
-    // packet manipulation. It is the optional "why walk if you can fly"
-    // shortcut, not part of the core A->B reachability. v1 returns false so
-    // MoveTo2 always dispatches the ground/spline path (flight travel is also
-    // covered by the NewRpg TravelFlight layer + the NODE_FLIGHTPATH leg).
+    Map* map = bot->GetMap();
+    float const x = position.GetPositionX();
+    float const y = position.GetPositionY();
+    float const z = position.GetPositionZ();
+
+    // The terrain is not part of the line of sight: in a cave it is above the position.
+    if (map->GetGridHeight(x, y) > z + LANDED_HEIGHT)
+        return false;
+
+    return map->isInLineOfSight(x, y, z + 2.0f, x, y, z + OPEN_SKY_HEIGHT, bot->GetPhaseMask(), LINEOFSIGHT_ALL_CHECKS,
+                                VMAP::ModelIgnoreFlags::Nothing);
+}
+
+bool MovementAction::IsFlyingAllowed(float x, float y, float z)
+{
+    AreaTableEntry const* area = sAreaTableStore.LookupEntry(bot->GetMap()->GetAreaId(bot->GetPhaseMask(), x, y, z));
+    return area && area->IsFlyable() && !(area->flags & AREA_FLAG_NO_FLY_ZONE);
+}
+
+bool MovementAction::CanLandAt(WorldPosition const& position)
+{
+    float const x = position.GetPositionX();
+    float const y = position.GetPositionY();
+    float const z = position.GetPositionZ();
+
+    return position.GetMapId() == bot->GetMapId() && IsFlyingAllowed(x, y, z) &&
+           !bot->GetMap()->IsInWater(bot->GetPhaseMask(), x, y, z, bot->GetCollisionHeight()) &&
+           IsUnderOpenSky(position);
+}
+
+// Where the bot lands for a destination: at the destination, or at the last place of the way to it that is under the
+// open sky, for example the entrance of a cave or a portal to another map.
+bool MovementAction::FindLandingPlace(WorldPosition const& startPosition, WorldPosition const& endPosition,
+                                      TravelPath& lastPath, WorldPosition& landing)
+{
+    if (CanLandAt(endPosition))
+    {
+        landing = endPosition;
+        return true;
+    }
+
+    WorldPosition startPos = startPosition;
+    WorldPosition endPos = endPosition;
+
+    // The path of the trip that is in progress, from its end to its start.
+    if (!lastPath.empty() && lastPath.getBack().distance(endPos) < startPos.distance(endPos) * 0.1f)
+    {
+        std::vector<PathNodePoint> const& points = lastPath.GetPathRef();
+        for (auto point = points.rbegin(); point != points.rend(); ++point)
+        {
+            // Not at a point of a ship or a flight, but the bot can go to a portal.
+            if (!point->isWalkable() && point->type != PathNodeType::NODE_AREA_TRIGGER &&
+                point->type != PathNodeType::NODE_STATIC_PORTAL)
+                continue;
+
+            if (CanLandAt(point->point))
+            {
+                landing = point->point;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    if (startPos.GetMapId() != endPos.GetMapId())
+        return false;
+
+    for (WorldPosition const& point : startPos.getPathFromPath({endPos}, bot, LANDING_SEARCH_STEPS))
+    {
+        if (CanLandAt(point))
+        {
+            landing = point;
+            return true;
+        }
+    }
+
     return false;
 }
 
-void MovementAction::UpdateFlyingState(WorldPosition& /*movePosition*/, float /*totalDistance*/, float /*originalZ*/,
-                                       float /*maxDist*/, bool /*isWalking*/)
+// Port of cmangos FlyDirect: a bot on a flying mount flies to a far destination. cmangos sends the bot along a straight
+// line, and the line that makes it climb is commented out there. Here the flight follows the ground: each part has a
+// point every FLY_STEP yards, above the highest thing around it.
+bool MovementAction::FlyDirect(WorldPosition const& startPosition, WorldPosition const& endPosition,
+                               TravelPath lastPath)
 {
-    // PORT-TODO: per-waypoint ascend/descend flying-flag management. Depends on
-    // the same absent WorldPosition flight helpers as FlyDirect and on raw
-    // SMSG_SPLINE_MOVE_SET/UNSET_FLYING packets. Only reachable when
-    // bot->IsFreeFlying(); since FlyDirect is a no-op in v1 and free-flying
-    // ground dispatch already works, this stays a no-op for v1.
+    if (!bot->IsFreeFlying() || bot->InBattleground())
+        return false;
+
+    WorldPosition startPos = startPosition;
+    bool const airborne = botAI->IsAirborne(LANDED_HEIGHT);
+    bool const isFar = startPos.GetMapId() != endPosition.GetMapId() ||
+                       startPos.distance(endPosition) > sPlayerbotAIConfig.ReactDistance;
+
+    // A short way is not worth the start. And without a player near, MoveTo2 teleports the bot along its way.
+    if (!airborne && (!isFar || !botAI->AllowActivity(DETAILED_MOVE_ACTIVITY, true) || !IsUnderOpenSky(startPos)))
+        return false;
+
+    WorldPosition landing;
+    if (!FindLandingPlace(startPos, endPosition, lastPath, landing))
+    {
+        if (!airborne)
+            return false;
+
+        // No place to fly to: down, and on foot from there.
+        return botAI->LandMount();
+    }
+
+    // The way from the landing place to a destination in a cave or a house. The bot is there already.
+    float const distance = startPos.GetExactDist2d(&landing);
+    if (!airborne && distance < sPlayerbotAIConfig.ReactDistance)
+        return false;
+
+    // The bot is there, but that is still in the air, for example at a creature that flies.
+    if (startPos.distance(landing) < NO_PROGRESS_DISTANCE)
+        return botAI->LandMount();
+
+    Map* map = bot->GetMap();
+    auto const getTop = [&](float x, float y)
+    {
+        // The highest ground, roof or water at this place.
+        float const grid = map->GetGridHeight(x, y);
+        float const water = map->GetWaterLevel(x, y);
+        float const from = std::max({grid, startPos.GetPositionZ(), landing.GetPositionZ()}) + OPEN_SKY_HEIGHT;
+        float top = std::max({grid, water,
+                              map->GetHeight(bot->GetPhaseMask(), x, y, from, true, 2.0f * OPEN_SKY_HEIGHT)});
+
+        // Under Dalaran: over the city, the server takes the mount away.
+        if (top > grid + 2.0f * FLY_MAX_HEIGHT && !IsFlyingAllowed(x, y, top + FLY_MIN_HEIGHT))
+            top = std::max(grid, water);
+
+        // Over the edge of Outland there is nothing.
+        return top > INVALID_HEIGHT ? top : std::min(startPos.GetPositionZ(), landing.GetPositionZ());
+    };
+
+    float const length = std::min(distance, FLY_PART_LENGTH);
+    bool const lands = length >= distance;
+    uint32 const steps = std::max(1u, uint32(std::ceil(length / FLY_STEP)));
+    float const stepLength = length / steps;
+    float const angle = startPos.GetAngle(&landing);
+    float const height = std::clamp(distance / 10.0f, FLY_MIN_HEIGHT, FLY_MAX_HEIGHT);
+
+    // One step more than the bot flies, to see what comes.
+    std::vector<float> tops;
+    for (uint32 i = 0; i <= steps + 1; ++i)
+        tops.push_back(getTop(startPos.GetPositionX() + std::cos(angle) * stepLength * i,
+                              startPos.GetPositionY() + std::sin(angle) * stepLength * i));
+
+    // The start, the climb, the way, and the last part straight down to the ground.
+    Movement::PointsArray points;
+    points.emplace_back(startPos.GetPositionX(), startPos.GetPositionY(), startPos.GetPositionZ());
+    float const climb = std::max(tops[0], tops[1]) + FLY_MIN_HEIGHT;
+    bool const isNear = distance < FLY_STEP;  // straight to the landing place
+    if (climb > startPos.GetPositionZ() + 1.0f && !isNear)
+        points.emplace_back(startPos.GetPositionX(), startPos.GetPositionY(), climb);
+
+    size_t const first = points.size();
+    for (uint32 i = 1; i <= steps && !isNear; ++i)
+    {
+        // Lower near the landing place.
+        float const rest = distance - stepLength * i;
+        float const above = std::min(height, FLY_MIN_HEIGHT + rest / 2.0f);
+        points.emplace_back(startPos.GetPositionX() + std::cos(angle) * stepLength * i,
+                            startPos.GetPositionY() + std::sin(angle) * stepLength * i,
+                            std::max({tops[i - 1], tops[i], tops[i + 1]}) + above);
+    }
+
+    // The tops are single places. Go over a tower or a tree between two of them.
+    for (uint32 attempt = 0; attempt < FLY_CLEAR_ATTEMPTS; ++attempt)
+    {
+        bool clear = true;
+        for (size_t i = first; i < points.size(); ++i)
+        {
+            G3D::Vector3& from = points[i - 1];
+            G3D::Vector3& to = points[i];
+            if (map->isInLineOfSight(from.x, from.y, from.z, to.x, to.y, to.z, bot->GetPhaseMask(),
+                                     LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
+                continue;
+
+            clear = false;
+            to.z += FLY_STEP;
+            if (i > 1)
+                from.z += FLY_STEP;
+        }
+
+        if (clear)
+            break;
+    }
+
+    if (lands)
+        points.emplace_back(landing.GetPositionX(), landing.GetPositionY(), landing.GetPositionZ());
+
+    if (!bot->IsFlying())
+    {
+        bot->AddUnitMovementFlag(MOVEMENTFLAG_CAN_FLY | MOVEMENTFLAG_DISABLE_GRAVITY | MOVEMENTFLAG_FLYING);
+        bot->SendMovementFlagUpdate();
+    }
+
+    if (!bot->IsStandState())
+        bot->SetStandState(UNIT_STAND_STATE_STAND);
+
+    float flightLength = 0.0f;
+    for (size_t i = 1; i < points.size(); ++i)
+        flightLength += (points[i] - points[i - 1]).length();
+
+    MotionMaster* motionMaster = bot->GetMotionMaster();
+    motionMaster->Clear();
+    motionMaster->MoveSplinePath(&points, FORCED_MOVEMENT_FLY);
+
+    LOG_DEBUG("playerbots", "[Travel] {} flies {:.0f} of {:.0f} yards from ({:.0f},{:.0f},{:.0f}) to "
+              "({:.0f},{:.0f},{:.0f}) map {}{}", bot->GetName(), length, distance, startPos.GetPositionX(),
+              startPos.GetPositionY(), startPos.GetPositionZ(), landing.GetPositionX(), landing.GetPositionY(),
+              landing.GetPositionZ(), bot->GetMapId(), lands ? ", lands" : "");
+    EmitDebugMove("Fly", lands ? "land" : "fly", landing.GetPositionX(), landing.GetPositionY(),
+                  landing.GetPositionZ());
+
+    // WaitForReach counts with the speed on the ground.
+    WaitForReach(flightLength * bot->GetSpeed(MOVE_RUN) / std::max(1.0f, bot->GetSpeed(MOVE_FLIGHT)));
+    return true;
 }
 
 bool MovementAction::GeneratePathAvoidingHazards(std::vector<WorldPosition>& /*movePath*/)
@@ -4177,7 +4389,7 @@ bool MovementAction::DispatchMovement(TravelPath movePath, bool generatePath, bo
     if (bot->IsFlying())
         moveMode = FORCED_MOVEMENT_RUN;  // AC ForcedMovement has no FLIGHT mode.
 
-    if (!generatePath || bot->IsFreeFlying())
+    if (!generatePath)
     {
         // Bounded hop: target the furthest resolved waypoint within
         // reactDistance instead of the path end. The point generator's
@@ -4327,11 +4539,8 @@ bool MovementAction::MoveTo2(WorldPosition const& endPos, bool idle, bool react,
         return false;
     }
 
-    WorldPosition flyMovePosition;
-    if (FlyDirect(startPos, endPos, flyMovePosition, lastMove.lastPath))
+    if (FlyDirect(startPos, endPos, lastMove.lastPath))
         return true;
-
-    bool isWalking = false;
 
     TravelPath movePath = ResolveMovePath(startPos, endPos, mover, lastMove);
 
@@ -4441,20 +4650,8 @@ bool MovementAction::MoveTo2(WorldPosition const& endPos, bool idle, bool react,
 
     // A bot in the water also uses the pathfinder: headless navigation moves in a straight line only
     // through the water itself, where the navmesh has no polys (PathGenerator::BuildPolyPath).
-    bool generatePath = !noPath && !bot->IsFlying();
-
-    if (bot->IsFreeFlying())
-    {
-        if (bot->HasUnitMovementFlag(MOVEMENTFLAG_SWIMMING) && startPos.isInWater() &&
-            !startPos.isUnderWater() && !endPosNc.isInWater())
-        {
-            generatePath = true;
-        }
-
-        WorldPosition movePosition = movePath.getBack();
-        UpdateFlyingState(movePosition, totalDistance, startPos.GetPositionZ(),
-                          sPlayerbotAIConfig.ReactDistance, isWalking);
-    }
+    // On a flying mount it does so too when it is on the ground. In the air there is no navmesh.
+    bool generatePath = !noPath && !botAI->IsAirborne(LANDED_HEIGHT);
 
     if (!DispatchMovement(movePath, generatePath, masterWalking))
     {

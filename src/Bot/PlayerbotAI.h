@@ -607,6 +607,10 @@ public:
     void ResetJumpDestination() { jumpDestination = Position(); }
 
     bool CanMove();
+    // On a flying mount, more than this above the ground. In the air, cmangos (10 yards) does not attack or dismount.
+    bool IsAirborne(float height = 10.0f) const;
+    // Straight down to the ground. The mount stays. False when there is no ground.
+    bool LandMount();
     bool IsInRealGuild();
     static std::vector<std::string> dispel_whitelist;
     bool EqualLowercaseName(std::string s1, std::string s2);

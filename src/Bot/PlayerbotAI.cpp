@@ -6429,6 +6429,34 @@ int32 PlayerbotAI::GetNearGroupMemberCount(float dis)
     return count;
 }
 
+bool PlayerbotAI::IsAirborne(float height) const
+{
+    if (!bot->IsFreeFlying())
+        return false;
+
+    float const ground =
+        bot->GetMapWaterOrGroundLevel(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+    return ground <= INVALID_HEIGHT || bot->GetPositionZ() > ground + height;
+}
+
+bool PlayerbotAI::LandMount()
+{
+    float const ground =
+        bot->GetMapWaterOrGroundLevel(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+    if (ground <= INVALID_HEIGHT)
+        return false;
+
+    // It is on its way down.
+    MotionMaster* motionMaster = bot->GetMotionMaster();
+    if (bot->isMoving() && motionMaster->GetCurrentMovementGeneratorType() == POINT_MOTION_TYPE)
+        return true;
+
+    motionMaster->Clear();
+    motionMaster->MovePoint(0, bot->GetPositionX(), bot->GetPositionY(), ground, FORCED_MOVEMENT_RUN,
+                            bot->GetSpeed(MOVE_FLIGHT), 0.0f, false, false);
+    return true;
+}
+
 bool PlayerbotAI::CanMove()
 {
     // Most common checks: confused, stunned, fleeing, jumping, charging. All these

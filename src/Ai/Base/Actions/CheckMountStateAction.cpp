@@ -263,6 +263,13 @@ bool CheckMountStateAction::Mount()
 
 void CheckMountStateAction::Dismount()
 {
+    // cmangos does not dismount in the air. The bot goes down first, so that it can fight there.
+    if (botAI->IsAirborne())
+    {
+        botAI->LandMount();
+        return;
+    }
+
     if (bot->isMoving())
         bot->StopMoving();
 
