@@ -63,6 +63,8 @@ struct NewRpgInfo
         bool afterTrip{false};
         // It came for the quests of a quest giver.
         bool atQuestGiver{false};
+        // Where the bot was already (the ignored rpg targets of cmangos).
+        GuidSet visited;
     };
     // RPG_WANDER_RANDOM
     struct WanderRandom

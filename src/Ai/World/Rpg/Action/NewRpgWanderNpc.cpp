@@ -38,7 +38,9 @@ bool NewRpgWanderNpcAction::Execute(Event /*event*/)
         ObjectGuid npcOrGo = NewRpgHelpers::FindQuestGiver(botAI);
         if (npcOrGo.IsEmpty())
         {
+            // Each NPC once. Without another one the bot chooses something else to do.
             GuidVector possibleTargets = AI_VALUE(GuidVector, "possible new rpg targets");
+            std::erase_if(possibleTargets, [&data](ObjectGuid guid) { return data.visited.contains(guid); });
             if (!possibleTargets.empty())
             {
                 uint32 idx = urand(0, possibleTargets.size() - 1);
@@ -93,6 +95,7 @@ bool NewRpgWanderNpcAction::Execute(Event /*event*/)
             return false;
 
         // has reached the npc for more than `npcStayTime`, select the next target
+        data.visited.insert(data.npcOrGo);
         data.npcOrGo = ObjectGuid();
         data.lastReach = 0;
     }
