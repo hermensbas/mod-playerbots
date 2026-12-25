@@ -77,6 +77,9 @@ constexpr uint32 VEHICLE_FLAG_FIXED_POSITION = 0x00200000;
 constexpr time_t MAX_COMBAT_TIME = 5 * MINUTE;
 constexpr uint32 STANDING_STILL_TIME = 3 * MINUTE * IN_MILLISECONDS;
 constexpr float STANDING_STILL_DISTANCE = 3.0f;
+
+// After this many deaths without experience in between, a bot leaves its quest alone.
+constexpr uint32 DEATHS_BEFORE_OTHER_QUEST = 2;
 }
 
 std::vector<std::string> PlayerbotAI::dispel_whitelist = {
@@ -1717,6 +1720,17 @@ void PlayerbotAI::DoNextAction(bool min)
         {
             uint32 dCount = aiObjectContext->GetValue<uint32>("death count")->Get();
             aiObjectContext->GetValue<uint32>("death count")->Set(++dCount);
+
+            // The count starts again when the bot gets experience. With each death in a row a cmangos bot chooses
+            // places of a lower level (TravelMgr::IsLocationLevelValid); here it leaves the quest alone for some time.
+            auto const* doQuest = std::get_if<NewRpgInfo::DoQuest>(&rpgInfo.data);
+            if (dCount >= DEATHS_BEFORE_OTHER_QUEST && doQuest && doQuest->questId)
+            {
+                LOG_DEBUG("playerbots", "[New RPG] {} died {} times in a row, leaves quest {} alone", bot->GetName(),
+                          dCount, doQuest->questId);
+                BlockQuest(doQuest->questId, QUEST_BLOCK_NO_PROGRESS);
+                rpgInfo.ChangeToIdle();
+            }
         }
 
         aiObjectContext->GetValue<Unit*>("current target")->Set(nullptr);
