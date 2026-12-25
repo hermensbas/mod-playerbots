@@ -489,20 +489,28 @@ void PlayerbotAI::UpdateAI(uint32 elapsed, bool minimal)
     if (!nextTransportCheck && !bot->IsInFlight())
     {
         nextTransportCheck = 1000;
-        Transport* newTransport = bot->GetMap()->GetTransportForPos(bot->GetPhaseMask(), bot->GetPositionX(),
-                                                                    bot->GetPositionY(), bot->GetPositionZ(), bot);
 
-        if (newTransport != bot->GetTransport())
+        // The bots of a player ride along with the player, and in an instance a fight can be on a ship (the gunships of
+        // Icecrown Citadel). Any other bot crosses with a teleport (MovementAction::HandleSpecialMovement). It must not
+        // become a passenger while it waits at the dock and the ship comes in below it: the ship takes it away. In
+        // cmangos too, such a bot is a passenger only when it goes on board itself.
+        if (bot->GetTransport() || HasGameClientMaster() || bot->GetMap()->Instanceable())
         {
-            LOG_DEBUG("playerbots", "Bot {} is on a transport", bot->GetName());
+            Transport* newTransport = bot->GetMap()->GetTransportForPos(bot->GetPhaseMask(), bot->GetPositionX(),
+                                                                        bot->GetPositionY(), bot->GetPositionZ(), bot);
 
-            if (bot->GetTransport())
-                bot->GetTransport()->RemovePassenger(bot, true);
+            if (newTransport != bot->GetTransport())
+            {
+                LOG_DEBUG("playerbots", "Bot {} is on a transport", bot->GetName());
 
-            if (newTransport)
-                newTransport->AddPassenger(bot, true);
+                if (bot->GetTransport())
+                    bot->GetTransport()->RemovePassenger(bot, true);
 
-            bot->StopMovingOnCurrentPos();
+                if (newTransport)
+                    newTransport->AddPassenger(bot, true);
+
+                bot->StopMovingOnCurrentPos();
+            }
         }
 
         // A ship sets this state on its passengers. A teleport takes a passenger off the ship but leaves the state,
