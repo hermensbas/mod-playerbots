@@ -302,17 +302,19 @@ A full generation adds a place of the game data again, for example an innkeeper,
 
 | What | How it works now |
 |---|---|
-| Flying | A bot with a flying mount flies to a destination more than 150 yards away, where flying is allowed. It lands to fight, to talk and to use things (from cmangos). |
+| Flying | A bot with a flying mount flies to a destination more than 150 yards away, where flying is allowed. It lands to fight, to talk and to use things (from cmangos). It also flies to a near place that it cannot reach on foot. |
 | Home | After a random teleport, the home of the bot is the closest inn (from cmangos). |
-| Creatures on the way | A bot walks around hostile creatures also when its way begins or ends near them (from cmangos). It attacks a creature that is about to attack it, instead of walking past (from cmangos). |
+| Creatures on the way | A bot walks around hostile creatures also when its way begins or ends near them (from cmangos). It attacks a creature that is about to attack it, instead of walking past, also when that creature is up to 28 yards higher or lower (from cmangos). |
+| A creature that is far too strong | With more than 150 yards to go, a bot does not stop to fight a creature that is 6 or more levels higher. It runs on (from cmangos). |
 | A creature that the bot cannot reach | The bot drops it as target after one minute, and leaves it alone for 5 minutes (from cmangos). |
 | Quest items | A bot uses an item only on a creature or object that the quest of that item still needs, and not again on the same one for 20 seconds (from cmangos). It also looks in the scripts and conditions of the database for the creature that the item works on. |
 | Quests on another continent | A bot can choose a quest on another continent and travels there by ship, zeppelin, tram or portal (from cmangos). Quests nearby come first. Outland is for level 58 and higher, Northrend for level 68 and higher. |
 | Objects under water | A bot swims down to an object on the sea floor (from cmangos). |
-| A quest that a bot cannot do | After two deaths without experience in between, a bot leaves the quest alone for an hour. When it finds no path twice in a short time, it leaves the quest alone for 15 minutes. |
-| A dead bot | It runs to its corpse or revives at the graveyard. When it is still dead after `MinRandomBotReviveTime` to `MaxRandomBotReviveTime`, the manager revives it at a random place. Before, the time was often already over at the moment of the death. |
+| A quest that a bot cannot do | After two deaths without experience in between, a bot leaves the quest alone for an hour. When it finds no path twice in a short time, it leaves the quest alone for 15 minutes. The bots also share what they learn: when a quest was given up five times and no bot handed it in, 9 of 10 bots skip it until the server restarts. |
+| A dead bot | It runs to its corpse, or revives at the graveyard when enemies are near the corpse. On a trip, that is the graveyard near its goal (from cmangos). After two deaths in a row it revives at another place. When it is still dead after `MinRandomBotReviveTime` to `MaxRandomBotReviveTime`, the manager revives it at a random place. Before, the time was often already over at the moment of the death. |
 | Quest markers | A bot also uses the markers for the materials of a quest and for a place to explore. It gets the materials first. In a place to explore, it reports the area trigger, as the client of a player does. |
-| Other quest steps | At the quest place, a bot buys an item that a vendor sells there, casts a spell that the quest wants on a creature (Gift of the Naaru, the Garments quests of the priest), and talks to a creature when that counts for the quest. |
+| Other quest steps | At the quest place, a bot buys an item that a vendor sells there, casts a spell that the quest wants on a creature (Gift of the Naaru, the Garments quests of the priest), and talks to a creature when that counts for the quest, or when the creature has an item for it. |
+| Ships, trams and lifts | A bot does not become a passenger of a ship, tram or lift that comes in below it. Only the bots of a player ride along, and bots in an instance. |
 
 ## Bot strategy
 
