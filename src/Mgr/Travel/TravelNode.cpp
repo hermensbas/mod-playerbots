@@ -1373,9 +1373,10 @@ bool TravelPath::IsPathCheating(std::vector<WorldPosition> const& path, float en
     if (path.empty())
         return false;
 
-    // Guard 1: 2-point path for >5y is navmesh "gave up" — straight
-    // line through whatever's between A and B.
-    if (path.size() == 2 && endpointDistance > 5.0f)
+    // Guard 1: a long path of two points is a line through whatever is between A and B: the navmesh gave up. But a
+    // short straight way has two points too. The path generator makes a point every 4 yards and removes the one in
+    // the middle of a line (RemoveStraightLinePoints). cmangos draws the line at 5 yards and loses those links.
+    if (path.size() == 2 && endpointDistance > 2.0f * SMOOTH_PATH_STEP_SIZE)
         return true;
 
     // Guard 2: steep slope at start or end suggests the pathfinder
