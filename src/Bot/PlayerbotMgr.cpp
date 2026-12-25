@@ -472,8 +472,13 @@ void PlayerbotHolder::DisablePlayerBot(ObjectGuid guid)
         }
         botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
             "goodbye", "Goodbye!", {}));
-        bot->StopMoving();
-        bot->GetMotionMaster()->Clear();
+
+        // A bot in transfer can be without a map, and resetting its movement needs one.
+        if (bot->IsInWorld() && !bot->IsBeingTeleported())
+        {
+            bot->StopMoving();
+            bot->GetMotionMaster()->Clear();
+        }
 
         Group* group = bot->GetGroup();
         if (group && !bot->InBattleground() && !bot->InBattlegroundQueue() && IsRealPlayer(botAI->GetMaster()))
