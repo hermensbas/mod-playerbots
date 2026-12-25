@@ -23,6 +23,7 @@
 #include "Item.h"
 #include "ItemTemplate.h"
 #include "LootMgr.h"
+#include "LootObjectStack.h"
 #include "LootValues.h"
 #include "Map.h"
 #include "MapMgr.h"
@@ -1402,7 +1403,8 @@ bool NewRpgBaseAction::TryLootQuestGO(ObjectGuid& pursuedGO, float searchRange)
             return false;
         if (!(go->GetPhaseMask() & bot->GetPhaseMask()))
             return false;
-        if (go->HasGameObjectFlag(GO_FLAG_NOT_SELECTABLE))
+        // The loot strategy does not open an object of the other faction (LootObject::Refresh).
+        if (go->HasGameObjectFlag(GO_FLAG_NOT_SELECTABLE) || go->IsHostileTo(bot))
             return false;
         GameObjectTemplate const* info = go->GetGOInfo();
         if (!info || botAI->rpgInfo.IsQuestTargetUsed(go->GetGUID()) || !CanOpenLock(bot, go))
@@ -1446,7 +1448,14 @@ bool NewRpgBaseAction::TryLootQuestGO(ObjectGuid& pursuedGO, float searchRange)
         if (GetMSTimeDiffToNow(info.questLootSince) < QUEST_LOOT_WAIT)
             return true;
 
-        LOG_DEBUG("playerbots", "[New RPG] {} cannot loot quest object {}", bot->GetName(), pursuedGO.GetEntry());
+        WorldObject* object = botAI->GetWorldObject(pursuedGO);
+        float const distance = object ? bot->GetDistance(object) : -1.0f;
+        float const height = object ? object->GetPositionZ() - bot->GetPositionZ() : 0.0f;
+        LOG_DEBUG("playerbots", "[New RPG] {} cannot loot quest object {}: {:.1f} yards away, {:.1f} yards higher, {}, "
+                  "nearest loot {}, loot target {}", bot->GetName(), pursuedGO.GetEntry(), distance, height,
+                  LootObject(bot, pursuedGO).IsLootPossible(bot) ? "loot possible" : "loot not possible",
+                  AI_VALUE(LootObject, "nearest loot").guid.GetEntry(),
+                  AI_VALUE(LootObject, "loot target").guid.GetEntry());
         info.SetQuestTargetUsed(pursuedGO, QUEST_LOOT_FAILED_WAIT);
         info.questLootObject.Clear();
         pursuedGO.Clear();
