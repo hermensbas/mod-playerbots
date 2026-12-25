@@ -2171,8 +2171,8 @@ bool NewRpgBaseAction::HasNearbyQuestMob(float range)
     // The caller gives the tick to the grind action. Do that only when the grind action has a target.
     // The grind action refuses some mobs that this test accepts: no experience, too high a level, an
     // elite, no line of sight, a different height. Without a grind target the bot would wait near such
-    // a mob and not move again.
-    if (!AI_VALUE(Unit*, "grind target"))
+    // a mob and not move again. The same in the air: there the bot does not attack (AttackAction), so it must fly on.
+    if (botAI->IsAirborne() || !AI_VALUE(Unit*, "grind target"))
         return false;
 
     return NearestQuestMob(range) != nullptr;
