@@ -127,7 +127,8 @@ Unit* GrindTargetValue::FindTargetForGrinding(uint32 assistCount)
         if (!bot->isHonorOrXPTarget(unit))
             continue;
 
-        if (abs(bot->GetPositionZ() - unit->GetPositionZ()) > INTERACTION_DISTANCE)
+        // As in cmangos. A creature on a slope attacks too, so the bot must see it as a target.
+        if (std::fabs(bot->GetPositionZ() - unit->GetPositionZ()) > sPlayerbotAIConfig.SpellDistance)
             continue;
 
         if (!bot->InBattleground() && GetTargetingPlayerCount(unit) > assistCount)
