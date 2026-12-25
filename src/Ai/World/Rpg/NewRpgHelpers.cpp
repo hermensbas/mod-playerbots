@@ -19,6 +19,8 @@
 #include "World.h"
 
 #include <algorithm>
+#include <array>
+#include <atomic>
 #include <numeric>
 #include <unordered_map>
 
@@ -86,6 +88,19 @@ TalkCreatures const& GetTalkCreatures()
     static TalkCreatures const creatures = BuildTalkCreatures();
     return creatures;
 }
+
+constexpr uint32 QUEST_GIVEN_UP_LIMIT = 5;
+// One of this many bots still tries a quest that the others leave alone.
+constexpr uint32 QUEST_STILL_TRIED_BY = 10;
+
+struct QuestResults
+{
+    std::atomic<uint32> givenUp{0};
+    std::atomic<bool> handedIn{false};
+};
+
+// The bots of several maps update at the same time. Quests with a higher number are not counted.
+std::array<QuestResults, 32768> questResults;
 
 template <typename Value>
 std::vector<Value> const& FindOrEmpty(std::unordered_map<uint32, std::vector<Value>> const& map, uint32 key)
@@ -248,7 +263,36 @@ bool IsQuestCapableDoing(Player* bot, Quest const* quest)
     if (quest->GetSuggestedPlayers() >= 2)
         return false;
 
-    return true;
+    return !IsQuestGivenUpByAll(bot, quest->GetQuestId());
+}
+
+void CountQuestGivenUp(uint32 questId)
+{
+    if (questId >= questResults.size())
+        return;
+
+    if (++questResults[questId].givenUp == QUEST_GIVEN_UP_LIMIT && !questResults[questId].handedIn)
+        LOG_DEBUG("playerbots", "[New RPG] quest {} was given up {} times and never handed in, most bots skip it now",
+                  questId, QUEST_GIVEN_UP_LIMIT);
+}
+
+void CountQuestHandedIn(uint32 questId)
+{
+    if (questId < questResults.size())
+        questResults[questId].handedIn = true;
+}
+
+bool IsQuestGivenUpByAll(Player* bot, uint32 questId)
+{
+    if (questId >= questResults.size() || questResults[questId].handedIn ||
+        questResults[questId].givenUp < QUEST_GIVEN_UP_LIMIT)
+        return false;
+
+    // This bot has done what the others could not do.
+    if (bot->GetQuestStatus(questId) == QUEST_STATUS_COMPLETE)
+        return false;
+
+    return (bot->GetGUID().GetCounter() + questId) % QUEST_STILL_TRIED_BY != 0;
 }
 
 bool IsQuestTooHardForNow(Player* bot, uint32 questId)

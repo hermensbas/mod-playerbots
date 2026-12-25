@@ -29,6 +29,7 @@
 #include "MapMgr.h"
 #include "MotionMaster.h"
 #include "MoveSplineInit.h"
+#include "NewRpgHelpers.h"
 #include "NewRpgStrategy.h"
 #include "ObjectGuid.h"
 #include "ObjectMgr.h"
@@ -7174,6 +7175,7 @@ void PlayerbotAI::RecordQuestRewarded(uint32 questId)
 {
     RecordQuestCompleted(questId);
     countedQuestCompletions.erase(questId);
+    NewRpgHelpers::CountQuestHandedIn(questId);
     ++rpgStatistic.questRewarded;
     if (sPlayerbotAIConfig.CollectDetailedQuestStats)
         ++rpgStatistic.byQuest[questId].rewarded;
@@ -7189,6 +7191,7 @@ void PlayerbotAI::RecordQuestDropped(uint32 questId, QuestDropReason reason)
 
 void PlayerbotAI::RecordQuestAbandoned(uint32 questId, QuestAbandonReason reason)
 {
+    NewRpgHelpers::CountQuestGivenUp(questId);
     ++rpgStatistic.questAbandoned;
     if (sPlayerbotAIConfig.CollectDetailedQuestStats)
         ++rpgStatistic.byQuest[questId].abandoned[static_cast<size_t>(reason)];
@@ -7208,7 +7211,8 @@ void PlayerbotAI::BlockQuest(uint32 questId, uint32 seconds)
 bool PlayerbotAI::IsQuestBlocked(uint32 questId) const
 {
     auto const itr = _blockedQuests.find(questId);
-    return itr != _blockedQuests.end() && itr->second > time(nullptr);
+    return (itr != _blockedQuests.end() && itr->second > time(nullptr)) ||
+           NewRpgHelpers::IsQuestGivenUpByAll(bot, questId);
 }
 
 void PlayerbotAI::BlockQuestGiver(WorldPosition const& pos, uint32 seconds)

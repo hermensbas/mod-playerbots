@@ -39,6 +39,13 @@ bool IsQuestCapableDoing(Player* bot, Quest const* quest);
 // Whether a quest in the log has objectives left that are too hard for the level of the bot, for now.
 bool IsQuestTooHardForNow(Player* bot, uint32 questId);
 
+// Some quests need a step that bots cannot do: fishing, a battleground, the use of an item at one exact spot. The bots
+// share what they learn. When a quest was given up some times and no bot handed it in, most bots leave it alone until
+// the server restarts. A few still try, and the first hand-in opens the quest for all again.
+void CountQuestGivenUp(uint32 questId);
+void CountQuestHandedIn(uint32 questId);
+bool IsQuestGivenUpByAll(Player* bot, uint32 questId);
+
 // Whether the bot still needs what this marker of the quest stands for.
 bool IsQuestMarkerOpen(Player* bot, Quest const* quest, int32 marker);
 bool IsMaterialMarker(int32 marker);
