@@ -223,8 +223,8 @@ size_t PickByDistance(std::vector<float> const& distances)
     return (*picked)[urand(0, picked->size() - 1)];
 }
 
-// Whether the point is in the polygon of the POI, or within the margin of its outline.
-bool IsInQuestPOIArea(QuestPOI const& poi, float x, float y)
+// Whether the point is in the polygon of the POI, or within `margin` of its outline.
+bool IsInQuestPOIArea(QuestPOI const& poi, float x, float y, float margin)
 {
     std::vector<QuestPOIPoint> const& points = poi.points;
     bool inside = false;
@@ -252,7 +252,7 @@ bool IsInQuestPOIArea(QuestPOI const& poi, float x, float y)
         nearestSq = std::min(nearestSq, gapX * gapX + gapY * gapY);
     }
 
-    return inside || nearestSq <= QUEST_POI_AREA_MARGIN * QUEST_POI_AREA_MARGIN;
+    return inside || nearestSq <= margin * margin;
 }
 
 // Whether the creature of this objective is an invisible one that only counts for the quest.
@@ -2398,8 +2398,9 @@ bool NewRpgBaseAction::GetQuestPOIPosAndObjectiveIdx(uint32 questId, std::vector
 // player looks, so only the spawns in its area count; spawns elsewhere count when the area has none.
 // Among them the bot takes one as cmangos takes a travel point: a random spawn in the nearest distance
 // band around the bot, and sometimes in a longer band. Spawns near `searched`, a spot where the bot
-// found nothing, are left out. Without a spawn in range the point stays and the function returns
-// surfaceZ.
+// found nothing, are left out. When no spawn is known, for example for an item that is made from a corpse,
+// any creature in the area does: it stands where a bot can go. Without a creature the point stays and the
+// function returns surfaceZ.
 float NewRpgBaseAction::ResolveQuestPOIDest(Quest const* quest, int32 objectiveIdx, uint32 mapId, float& dx, float& dy,
                                             float surfaceZ, Position const* searched)
 {
@@ -2454,29 +2455,49 @@ float NewRpgBaseAction::ResolveQuestPOIDest(Quest const* quest, int32 objectiveI
         }
     }
 
+    QuestPOIVector const* pois = sObjectMgr->GetQuestPOIVector(quest->GetQuestId());
+    auto const isInArea = [&](float x, float y, float margin)
+    {
+        return pois && std::any_of(pois->begin(), pois->end(), [&](QuestPOI const& poi)
+        {
+            return poi.MapId == mapId && poi.ObjectiveIndex == objectiveIdx && IsInQuestPOIArea(poi, x, y, margin);
+        });
+    };
+
     std::vector<Position> spawns = QuestSpawnPositions(mapId, creatureEntries, goEntries);
-    if (QuestPOIVector const* pois = sObjectMgr->GetQuestPOIVector(quest->GetQuestId()))
+    if (pois)
     {
         std::vector<Position> inArea;
         std::copy_if(spawns.begin(), spawns.end(), std::back_inserter(inArea), [&](Position const& spawn)
-        {
-            return std::any_of(pois->begin(), pois->end(), [&](QuestPOI const& poi)
-            {
-                return poi.MapId == mapId && poi.ObjectiveIndex == objectiveIdx &&
-                       IsInQuestPOIArea(poi, spawn.GetPositionX(), spawn.GetPositionY());
-            });
-        });
+        { return isInArea(spawn.GetPositionX(), spawn.GetPositionY(), QUEST_POI_AREA_MARGIN); });
 
         // An invisible helper that counts for the quest can stand anywhere, for example on top of a tower.
         if (!inArea.empty() || IsHelperObjective(quest, objectiveIdx))
             spawns = std::move(inArea);
     }
 
-    std::erase_if(spawns, [&](Position const& spawn)
+    auto const isLeftOut = [&](Position const& spawn)
     {
         return (searched && spawn.GetExactDist2d(searched) <= QUEST_SPAWN_SEARCHED_RADIUS) ||
                !IsPlaceForBot(bot, mapId, spawn.GetPositionX(), spawn.GetPositionY());
-    });
+    };
+    std::erase_if(spawns, isLeftOut);
+
+    // Only in the area itself. A marker with one point is an exact place, and its point stays.
+    if (spawns.empty())
+    {
+        for (auto const& [spawnId, data] : sObjectMgr->GetAllCreatureData())
+        {
+            if (data.mapid != mapId || !isInArea(data.posX, data.posY, 0.0f))
+                continue;
+
+            CreatureTemplate const* creature = sObjectMgr->GetCreatureTemplate(data.id);
+            if (creature && !creature->Movement.IsFlightAllowed())
+                spawns.emplace_back(data.posX, data.posY, data.posZ);
+        }
+
+        std::erase_if(spawns, isLeftOut);
+    }
 
     if (spawns.empty())
         return surfaceZ;
