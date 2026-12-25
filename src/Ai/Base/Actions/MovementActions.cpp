@@ -161,6 +161,13 @@ bool SafeBotTeleport(Player* bot, WorldPosition dst, float orientation)
         return false;
     return bot->TeleportTo(dst.GetMapId(), dst.GetPositionX(), dst.GetPositionY(), z, orientation);
 }
+
+// One line for each ship, lift, portal, flight and teleport spell that a bot uses on its way.
+void LogTravel(Player* bot, char const* kind, std::string const& name, uint32 toMapId)
+{
+    LOG_DEBUG("playerbots", "[Travel] {} takes {} \"{}\": map {} to {}", bot->GetName(), kind, name, bot->GetMapId(),
+              toMapId);
+}
 }  // namespace
 
 MovementAction::MovementAction(PlayerbotAI* botAI, std::string const name) : Action(botAI, name)
@@ -3758,7 +3765,9 @@ bool MovementAction::UseTaxi(PlayerbotAI* botAI, uint32 entry, bool needNpc)
 
     bool goTaxi = bot->ActivateTaxiPathTo({tEntry->from, tEntry->to}, unit, 1);
 
-    if (!goTaxi)
+    if (goTaxi)
+        LogTravel(bot, "flight", unit->GetName(), bot->GetMapId());
+    else
         bot->SetMoney(botMoney);
 
     return goTaxi;
@@ -4233,6 +4242,7 @@ bool MovementAction::HandleSpecialMovement(TravelPath& path)
             WorldPacket packet(CMSG_GAMEOBJ_USE);
             packet << *i;
             bot->GetSession()->QueuePacket(new WorldPacket(packet));
+            LogTravel(bot, "portal", goInfo->name, nextPoint.point.GetMapId());
             return true;
         }
 
@@ -4335,6 +4345,9 @@ bool MovementAction::HandleSpecialMovement(TravelPath& path)
         if (crossNow)
         {
             lastMove.transportWaitEntry = 0;
+            GameObjectTemplate const* transport = sObjectMgr->GetGameObjectTemplate(entry);
+            bool const isLift = !transport || transport->type != GAMEOBJECT_TYPE_MO_TRANSPORT;
+            LogTravel(bot, isLift ? "lift" : "ship", transport ? transport->name : "", exitPoint->point.GetMapId());
             EmitDebugMove("Special", "transport-teleport", exitPoint->point.GetPositionX(),
                           exitPoint->point.GetPositionY(), exitPoint->point.GetPositionZ());
             return SafeBotTeleport(bot, exitPoint->point, bot->GetOrientation());
@@ -4356,7 +4369,10 @@ bool MovementAction::HandleSpecialMovement(TravelPath& path)
         if (nextPoint.entry == SPELL_HEARTHSTONE)
         {
             if (botAI->DoSpecificAction("hearthstone", Event("move action"), true))
+            {
+                LogTravel(bot, "hearthstone", "", nextPoint.point.GetMapId());
                 return true;
+            }
         }
         else if (!bot->IsFlying() && !bot->GetSpellHistory()->HasCooldown(nextPoint.entry) &&
                  AI_VALUE2(uint32, "has reagents for", std::to_string(nextPoint.entry)))
@@ -4368,7 +4384,10 @@ bool MovementAction::HandleSpecialMovement(TravelPath& path)
             botAI->RemoveShapeshift();
 
             if (botAI->CastSpell(nextPoint.entry, bot))
+            {
+                LogTravel(bot, "teleport spell", std::to_string(nextPoint.entry), nextPoint.point.GetMapId());
                 return true;
+            }
         }
 
         // The spell did not start. Find a new path on the next call.

@@ -71,8 +71,12 @@ bool AreaTriggerAction::Execute(Event /*event*/)
     if (!sObjectMgr->GetAreaTrigger(triggerId))
         return false;
 
-    if (!sObjectMgr->GetAreaTriggerTeleport(triggerId))
+    AreaTriggerTeleport const* teleport = sObjectMgr->GetAreaTriggerTeleport(triggerId);
+    if (!teleport)
         return true;
+
+    LOG_DEBUG("playerbots", "[Travel] {} takes area trigger \"{}\": map {} to {}", bot->GetName(), triggerId,
+              bot->GetMapId(), teleport->target_mapId);
 
     WorldPacket p(CMSG_AREATRIGGER);
     p << triggerId;
