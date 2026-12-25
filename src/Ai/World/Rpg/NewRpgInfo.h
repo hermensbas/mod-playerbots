@@ -183,6 +183,12 @@ struct NewRpgInfo
     WorldPosition moveObjectPos;
     // The last step of the movement code (EmitDebugMove), for the log line of a trip that ends. String literals.
     char const* lastMoveStep = "none";
+    // Why the bot did not fly on its own mount at the last move. String literal.
+    char const* lastFlight = "no flying mount";
+    // The landing place for the destination of a flight. A flight goes on in parts, and the way on the ground that gave
+    // the landing place is not there any more after the first part.
+    WorldPosition flightGoal;
+    WorldPosition flightLanding;
     // The step at which the last move to the destination of the trip failed.
     char const* lastFailedStep = "none";
     char const* lastFailedResult = "";

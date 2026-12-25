@@ -3861,6 +3861,8 @@ bool MovementAction::FindLandingPlace(WorldPosition const& startPosition, WorldP
 bool MovementAction::FlyDirect(WorldPosition const& startPosition, WorldPosition const& endPosition,
                                TravelPath lastPath)
 {
+    NewRpgInfo& info = botAI->rpgInfo;
+    info.lastFlight = "no flying mount";
     if (!bot->IsFreeFlying() || bot->InBattleground())
         return false;
 
@@ -3870,18 +3872,30 @@ bool MovementAction::FlyDirect(WorldPosition const& startPosition, WorldPosition
                        startPos.distance(endPosition) > sPlayerbotAIConfig.ReactDistance;
 
     // A short way is not worth the start. And without a player near, MoveTo2 teleports the bot along its way.
+    info.lastFlight = isFar ? "not under the open sky" : "short way";
     if (!airborne && (!isFar || !botAI->AllowActivity(DETAILED_MOVE_ACTIVITY, true) || !IsUnderOpenSky(startPos)))
         return false;
 
     WorldPosition landing;
-    if (!FindLandingPlace(startPos, endPosition, lastPath, landing))
+    if (FindLandingPlace(startPos, endPosition, lastPath, landing))
     {
+        info.flightGoal = endPosition;
+        info.flightLanding = landing;
+    }
+    else if (airborne && info.flightGoal.GetMapId() == endPosition.GetMapId() &&
+             info.flightGoal.GetExactDist(&endPosition) < NewRpgInfo::MOVE_FAR_SAME_DEST_RANGE)
+        landing = info.flightLanding;
+    else
+    {
+        info.lastFlight = "no landing place";
         if (!airborne)
             return false;
 
         // No place to fly to: down, and on foot from there.
         return botAI->LandMount();
     }
+
+    info.lastFlight = "yes";
 
     // The way from the landing place to a destination in a cave or a house. The bot is there already.
     float const distance = startPos.GetExactDist2d(&landing);
@@ -3906,8 +3920,9 @@ bool MovementAction::FlyDirect(WorldPosition const& startPosition, WorldPosition
         if (top > grid + 2.0f * FLY_MAX_HEIGHT && !IsFlyingAllowed(x, y, top + FLY_MIN_HEIGHT))
             top = std::max(grid, water);
 
-        // Over the edge of Outland there is nothing.
-        return top > INVALID_HEIGHT ? top : std::min(startPos.GetPositionZ(), landing.GetPositionZ());
+        // Not into a deep valley, and not into the void: between the islands of Outland the ground is 500 yards below
+        // them, or there is none.
+        return std::max(top, std::min(startPos.GetPositionZ(), landing.GetPositionZ()));
     };
 
     float const length = std::min(distance, FLY_PART_LENGTH);

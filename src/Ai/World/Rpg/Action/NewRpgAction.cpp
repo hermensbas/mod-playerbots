@@ -362,10 +362,12 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
         {
             BlockDestination();
             LOG_DEBUG("playerbots", "[New RPG] {} ends status {}: no path to its destination, ({:.0f},{:.0f},{:.0f}) "
-                      "map {} to ({:.0f},{:.0f},{:.0f}) map {}, failed at {} {}", bot->GetName(), uint32(status),
+                      "map {} to ({:.0f},{:.0f},{:.0f}) map {}, failed at {} {}, {}, flight: {}", bot->GetName(),
+                      uint32(status),
                       bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), bot->GetMapId(),
                       destination.GetPositionX(), destination.GetPositionY(), destination.GetPositionZ(),
-                      destination.GetMapId(), info.lastFailedStep, info.lastFailedResult);
+                      destination.GetMapId(), info.lastFailedStep, info.lastFailedResult,
+                      bot->IsMounted() ? "mounted" : "not mounted", info.lastFlight);
             info.ChangeToIdle();
             return true;
         }
