@@ -15,6 +15,11 @@
 #include "ScriptMgr.h"
 #include "TravelNode.h"
 
+#include <algorithm>
+#include <cfloat>
+#include <cmath>
+#include <set>
+
 using namespace Acore::ChatCommands;
 
 class playerbots_commandscript : public CommandScript
@@ -188,21 +193,15 @@ public:
         return BGTactics::HandleConsoleCommand(handler, args);
     }
 
-    // Visual constants for showpath markers. Two waypoint-family
-    // creatures give nodes vs path waypoints distinct visuals; both
-    // render at their creature_template default scale (no override).
-    //   nodes (anchors) → 15897, prominent waypoint variant
-    //   path waypoints  → 15631, standard BG-showpath waypoint
-    //
-    // SHOWPATH_PATH_DISPLAY_ID = 0 uses the path-creature's default
-    // model. To experiment with a model override, set this to a known-
-    // good creature display ID for your DB (spell-visual IDs are not
-    // universally registered as creature displays — using one risks
-    // summoning invisible markers).
+    // Visual constants for showpath markers.
+    //   nodes → 15897, a tall light
+    //   paths → 2334, an invisible creature with the ground effect of a
+    //           spell (Slow), as the debug commands of cmangos show them
     static constexpr uint32 SHOWPATH_NODE_CREATURE = 15897;
-    static constexpr uint32 SHOWPATH_PATH_CREATURE = 15631;
-    static constexpr uint32 SHOWPATH_PATH_DISPLAY_ID = 0;       // 0 = default model
+    static constexpr uint32 SHOWPATH_PATH_CREATURE = 2334;
+    static constexpr uint32 SHOWPATH_PATH_EFFECT = 246;
     static constexpr uint32 SHOWPATH_DESPAWN_MS = 60000;
+    static constexpr float SHOWPATH_PATH_STEP = 10.0f;
 
     static bool HandleDebugZoneCommand(ChatHandler* handler, char const* args)
     {
@@ -283,65 +282,84 @@ public:
             return true;
         }
 
-        // path-waypoint markers — same creature, scaled down so they
-        // read as a breadcrumb trail between nodes rather than as more
-        // anchor points. Walk-type links from any in-zone node are
-        // drawn; the per-waypoint same-map filter keeps the trail from
-        // running into other continents. Sparse zones (e.g. Teldrassil)
+        // path markers — a smaller creature every SHOWPATH_PATH_STEP yards
+        // of a walk link, so they read as a trail between the nodes. Links
+        // from any in-zone node count; the same-map filter keeps the trail
+        // from running into other continents. Sparse zones (e.g. Teldrassil)
         // would draw nothing if we required dst-in-zone too, since their
-        // only links go to nodes in neighbouring zones.
+        // only links go to nodes in neighbouring zones. The number of
+        // markers is limited: the links nearest to the player come first,
+        // and a link that is stored in both directions counts once.
         constexpr uint32 MAX_PATH_MARKERS = 500;
-        uint32 pathPlaced = 0;
-        uint32 linksDrawn = 0;
-        bool capped = false;
+        std::set<std::pair<TravelNode*, TravelNode*>> seen;
+        std::vector<std::pair<float, std::vector<WorldPosition>>> trails;
+        WorldPosition const playerPosition(player);
         for (TravelNode* node : nodes)
         {
             if (!node)
                 continue;
-            auto* links = node->getLinks();
-            if (!links)
-                continue;
-            for (auto const& kv : *links)
+
+            for (auto const& [dst, path] : *node->getLinks())
             {
-                TravelNode* dst = kv.first;
-                TravelNodePath* path = kv.second;
-                if (!dst || !path)
+                if (!dst || !path || path->getPathType() != TravelNodePathType::walk ||
+                    !seen.insert(std::minmax(node, dst)).second)
                     continue;
-                if (path->getPathType() != TravelNodePathType::walk)
+
+                std::vector<WorldPosition> points = path->GetPath();
+                std::erase_if(points, [player](WorldPosition const& point)
+                              { return point.GetMapId() != player->GetMapId(); });
+                if (points.empty())
                     continue;
-                ++linksDrawn;
-                for (WorldPosition const& wpPos : path->GetPath())
-                {
-                    if (wpPos.GetMapId() != player->GetMapId())
-                        continue;
-                    if (pathPlaced >= MAX_PATH_MARKERS)
-                    {
-                        capped = true;
-                        break;
-                    }
-                    Creature* mk = player->SummonCreature(SHOWPATH_PATH_CREATURE,
-                                                          wpPos.GetPositionX(),
-                                                          wpPos.GetPositionY(), wpPos.GetPositionZ(),
-                                                          0, TEMPSUMMON_TIMED_DESPAWN,
-                                                          SHOWPATH_DESPAWN_MS);
-                    if (mk)
-                    {
-                        mk->SetOwnerGUID(player->GetGUID());
-                        if (SHOWPATH_PATH_DISPLAY_ID)
-                            mk->SetDisplayId(SHOWPATH_PATH_DISPLAY_ID);
-                        ++pathPlaced;
-                    }
-                }
-                if (capped)
-                    break;
+
+                float nearest = FLT_MAX;
+                for (WorldPosition const& point : points)
+                    nearest = std::min(nearest, point.GetExactDist(&playerPosition));
+
+                trails.emplace_back(nearest, std::move(points));
             }
-            if (capped)
-                break;
         }
 
-        handler->PSendSysMessage("Showing {} nodes + {} path waypoints across {} walk links in zone {}{} (60s)",
-                                 nodesPlaced, pathPlaced, linksDrawn, zoneId,
-                                 capped ? " — capped at 500 path markers" : "");
+        std::sort(trails.begin(), trails.end(),
+                  [](auto const& left, auto const& right) { return left.first < right.first; });
+
+        uint32 pathPlaced = 0;
+        uint32 linksDrawn = 0;
+        for (auto const& [distance, points] : trails)
+        {
+            if (pathPlaced >= MAX_PATH_MARKERS)
+                break;
+
+            ++linksDrawn;
+            float sinceMarker = 0.0f;
+            for (size_t i = 1; i < points.size() && pathPlaced < MAX_PATH_MARKERS; ++i)
+            {
+                WorldPosition const& from = points[i - 1];
+                WorldPosition const& to = points[i];
+                float const length = from.GetExactDist(&to);
+                for (float at = SHOWPATH_PATH_STEP - sinceMarker; at <= length && pathPlaced < MAX_PATH_MARKERS;
+                     at += SHOWPATH_PATH_STEP)
+                {
+                    float const part = at / length;
+                    Creature* marker = player->SummonCreature(
+                        SHOWPATH_PATH_CREATURE, from.GetPositionX() + (to.GetPositionX() - from.GetPositionX()) * part,
+                        from.GetPositionY() + (to.GetPositionY() - from.GetPositionY()) * part,
+                        from.GetPositionZ() + (to.GetPositionZ() - from.GetPositionZ()) * part, 0,
+                        TEMPSUMMON_TIMED_DESPAWN, SHOWPATH_DESPAWN_MS);
+                    if (!marker)
+                        continue;
+
+                    marker->SetOwnerGUID(player->GetGUID());
+                    if (Aura* effect = marker->AddAura(SHOWPATH_PATH_EFFECT, marker))
+                        effect->SetDuration(SHOWPATH_DESPAWN_MS);
+                    ++pathPlaced;
+                }
+
+                sinceMarker = std::fmod(sinceMarker + length, SHOWPATH_PATH_STEP);
+            }
+        }
+
+        handler->PSendSysMessage("Showing {} nodes and {} path markers on the {} nearest of {} walk links in zone {} "
+                                 "(60s)", nodesPlaced, pathPlaced, linksDrawn, trails.size(), zoneId);
         return true;
     }
 

@@ -217,8 +217,8 @@ only its own flag, and the core now reads that as ground where nobody can walk.
 
 | Command | Where | What it does |
 |---|---|---|
-| `.playerbots debug zone showpath=node` | In game | Shows a marker on each travel node in your current zone, for 60 seconds. |
-| `.playerbots debug zone showpath=path` | In game | Shows the stored walk paths between those nodes, as a trail of smaller markers. |
+| `.playerbots debug zone showpath=node` | In game | Shows a tall light on each travel node in your current zone, for 60 seconds. |
+| `.playerbots debug zone showpath=path` | In game | Shows the walk paths between those nodes, as an effect on the ground every 10 yards. At most 500 of them, the paths nearest to you first. |
 | `.playerbots debug zone showpath=all` | In game | Shows the nodes and the paths. |
 | `.playerbots travel generatenode` | In game or console | Requests the links that are missing. All nodes stay. |
 | `.playerbots travel generatenode full` | In game or console | Requests the nodes that are missing, and makes all walking links new. All nodes stay, also the ones that you added. |
