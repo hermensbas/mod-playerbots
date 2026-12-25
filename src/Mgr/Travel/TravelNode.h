@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <memory>
 #include <shared_mutex>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -803,13 +804,18 @@ public:
     // Add a node on the navmesh near the stop of a transport, linked to the stop (cmangos makeDockNode).
     void makeDockNode(TravelNode* node, WorldPosition pos, std::string const& dockName);
 
+    // A full generation keeps the nodes that are there (`oldNodes`): it makes their walk links new, and removes a new
+    // node that is a double of an old one.
+    void RemoveWalkLinks();
+    void RemoveDoubleNodes(std::unordered_set<TravelNode*> const& oldNodes);
+
     void SetMobAvoidArea();
     void generateWalkPaths();
-    void removeLowNodes();
+    void removeLowNodes(std::unordered_set<TravelNode*> const& oldNodes);
     void removeUselessPaths();
     void calculatePathCosts();
     void generateTaxiPaths();
-    void generatePaths();
+    void generatePaths(std::unordered_set<TravelNode*> const& oldNodes);
 
     // Generation is not safe while the maps run: it uses and changes the navmesh of each map. The
     // command stores a request; the next server start generates before any map runs (Init).
@@ -817,7 +823,7 @@ public:
     {
         None,
         Paths,  // walk paths for the nodes and links that are not linked yet
-        Full    // all nodes new, then all paths
+        Full    // the nodes that are missing, then all walk paths new
     };
     // Store a request for the next server start. Returns false when the request cannot be stored.
     static bool RequestGeneration(GenerationRequest request);

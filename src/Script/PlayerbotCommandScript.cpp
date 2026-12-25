@@ -175,7 +175,8 @@ public:
             return false;
         }
 
-        handler->PSendSysMessage(full ? "Full travel node generation (nodes and paths) runs at the next server start."
+        handler->PSendSysMessage(full ? "At the next server start, missing travel nodes are added and all walk links are "
+                                        "made new."
                                       : "Travel node path generation runs at the next server start.");
         LOG_INFO("playerbots", "Travel node generation ({}) requested for the next server start.",
                  full ? "full" : "paths");

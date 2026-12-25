@@ -221,7 +221,7 @@ only its own flag, and the core now reads that as ground where nobody can walk.
 | `.playerbots debug zone showpath=path` | In game | Shows the stored walk paths between those nodes, as a trail of smaller markers. |
 | `.playerbots debug zone showpath=all` | In game | Shows the nodes and the paths. |
 | `.playerbots travel generatenode` | In game or console | Requests the links that are missing. All nodes stay. |
-| `.playerbots travel generatenode full` | In game or console | Requests a full rebuild: all nodes new, then all links. Nodes that you added yourself are lost. |
+| `.playerbots travel generatenode full` | In game or console | Requests the nodes that are missing, and makes all walking links new. All nodes stay, also the ones that you added. |
 
 ### Travel nodes
 
@@ -252,19 +252,24 @@ empty or when some nodes are not linked.
 
 `generatenode full` does these steps:
 
-1. It removes all nodes and links. **Nodes that you added yourself are lost.**
-2. It makes the nodes from the game data: innkeepers, flight masters, spirit healers, world bosses, some dungeon bosses,
-   start places, portals, dungeon entrances, ships, lifts and the centre of each area. 32 fixed places in the code, for
-   example in caves, are added too.
+1. It removes the walking links. All nodes stay, also the ones that you added. The links of flights, portals, ships and
+   lifts stay too.
+2. It looks up the places in the game data: innkeepers, flight masters, spirit healers, world bosses, some dungeon
+   bosses, start places, portals, dungeon entrances, ships, lifts and the centre of each area. 32 fixed places in the
+   code, for example in caves, count too. A place without a node within 5 yards gets one, unless there is a node with
+   the same name near it (within 100 yards; for the centre of an area: on the same map).
 3. It makes the walking links. From each node it looks for a path to every node within 2000 yards, with the same path
    search and navmesh that the bots use. Only a path that arrives becomes a link.
-4. It removes links that add nothing, and groups of fewer than 5 nodes without a flight master.
+4. It removes links that add nothing, and new groups of fewer than 5 nodes without a flight master.
 5. It calculates the cost of each link from the distance, the swimming and the levels of the creatures on the way. Then
    it adds the flights from the taxi data of the game.
 6. It saves the nodes and links to the database.
 
-You normally do not need a full generation, because the SQL files have the nodes and links. It can take a long time, and
-the server start waits until it is done. Make a backup of the three tables first:
+The server only makes all nodes when the tables are empty and you ask for a full generation.
+
+You normally do not need a full generation, because the SQL files have the nodes and links. It is useful after a change
+of the map data or the world database. It can take a long time, and the server start waits until it is done. Make a
+backup of the three tables first:
 
 ```bash
 mysqldump -u <user> -p acore_playerbots playerbots_travelnode playerbots_travelnode_link \

@@ -104,6 +104,10 @@ namespace
     constexpr std::array<DockSearchBox, 3> DOCK_SEARCH_BOXES = {{{20.0f, 1.0f}, {30.0f, 2.0f}, {40.0f, 3.0f}}};
     constexpr float DOCK_NODE_MERGE_RANGE = 1.0f;
 
+    // A new node with the name of an old node within this distance is the same place: in another world database the
+    // innkeeper or spirit healer stands a little further.
+    constexpr float DOUBLE_NODE_RANGE = 100.0f;
+
     // cmangos generateTransportNodes skips this gameobject (a plunger).
     constexpr uint32 PLUNGER_DISPLAY_ID = 808;
 
@@ -3367,8 +3371,15 @@ void TravelNodeMap::addManualNodes()
         {609, 2383.65f, -5645.20f, 420.77f, "c2-Ebon Hold"},
     }};
 
+    // Some of these are near other nodes on purpose, so only a node on the same spot counts as the same node.
+    auto const addManualNode = [this](WorldPosition const& position, char const* name)
+    {
+        TravelNode* node = getNode(position, nullptr, 0.1f);
+        return node ? node : addNode(position, name, true, false);
+    };
+
     for (ManualNode const& manual : manualNodes)
-        addNode(WorldPosition(manual.mapId, manual.x, manual.y, manual.z), manual.name, true, false);
+        addManualNode(WorldPosition(manual.mapId, manual.x, manual.y, manual.z), manual.name);
 
     // Dire Maul: a walk link from the upper to the lower point.
     TravelNode* direMaulUpper = getNode(WorldPosition(1, -3626.39f, 917.37f, 150.13f), nullptr, 0.1f);
@@ -3407,8 +3418,8 @@ void TravelNodeMap::addManualNodes()
 
     for (GryphonLink const& link : gryphonLinks)
     {
-        TravelNode* upper = addNode(link.ebonHold, link.ebonHoldName, true, false, false, EBON_HOLD_GRYPHON_DOWN);
-        TravelNode* lower = addNode(link.enclave, link.enclaveName, true, false, false, EBON_HOLD_GRYPHON_UP);
+        TravelNode* upper = addManualNode(link.ebonHold, link.ebonHoldName);
+        TravelNode* lower = addManualNode(link.enclave, link.enclaveName);
 
         TravelNodePath down(0.1f, 3.0f, (uint8)TravelNodePathType::flightPath, EBON_HOLD_GRYPHON_DOWN, true);
         down.setPath({*upper->getPosition(), *lower->getPosition()});
@@ -3598,10 +3609,82 @@ void TravelNodeMap::generateTaxiPaths()
     }
 }
 
-void TravelNodeMap::removeLowNodes()
+void TravelNodeMap::RemoveWalkLinks()
+{
+    for (TravelNode* node : getNodes())
+    {
+        // removeLinkTo erases from the paths of the node, so collect the targets first.
+        std::vector<TravelNode*> targets;
+        bool hasRide = false;
+        bool hasDock = false;
+        for (auto& [target, path] : *node->getPaths())
+        {
+            if (path.getPathType() == TravelNodePathType::walk)
+                targets.push_back(target);
+            else if (path.getPathType() == TravelNodePathType::transport)
+                (path.getPathObject() ? hasRide : hasDock) = true;
+        }
+
+        for (TravelNode* target : targets)
+            node->removeLinkTo(target, true);
+
+        // The stop of a transport is reached only through its dock, so it gets no walk links (makeDockNode).
+        node->setLinked(hasRide && hasDock);
+    }
+}
+
+void TravelNodeMap::RemoveDoubleNodes(std::unordered_set<TravelNode*> const& oldNodes)
+{
+    // The stored names have no quotes (saveNodeStore).
+    auto const getPlainName = [](TravelNode* node)
+    {
+        std::string name = node->getName();
+        std::erase(name, '\'');
+        return name;
+    };
+
+    // The walk links are not there yet: a node with a link now is a portal, its exit, or the stop of a transport.
+    std::unordered_set<TravelNode*> linkedNodes;
+    std::unordered_multimap<std::string, TravelNode*> oldNames;
+    for (TravelNode* node : getNodes())
+    {
+        for (auto const& link : *node->getLinks())
+            linkedNodes.insert({node, link.first});
+
+        if (oldNodes.contains(node))
+            oldNames.emplace(getPlainName(node), node);
+    }
+
+    uint32 count = 0;
+    for (TravelNode* node : getNodes())
+    {
+        if (oldNodes.contains(node) || linkedNodes.contains(node))
+            continue;
+
+        // An area has one centre, but the spawns that decide on its position are not the same in each database.
+        bool const isCentre = node->getName() == node->getPosition()->getAreaName();
+        auto const [first, last] = oldNames.equal_range(getPlainName(node));
+        bool const isDouble = std::any_of(first, last, [&](auto const& entry)
+        {
+            return entry.second->GetMapId() == node->GetMapId() &&
+                   (isCentre || entry.second->getDistance(*node->getPosition()) < DOUBLE_NODE_RANGE);
+        });
+        if (!isDouble)
+            continue;
+
+        removeNode(node);
+        ++count;
+    }
+
+    LOG_INFO("playerbots", ">> Kept {} nodes, added {}, and skipped {} doubles.", oldNodes.size(),
+             getNodes().size() - oldNodes.size(), count);
+}
+
+void TravelNodeMap::removeLowNodes(std::unordered_set<TravelNode*> const& oldNodes)
 {
     // The flights get their links after this (generateTaxiPaths). In a village on a plateau a flight can be the only
-    // way out, so a group with a flight master stays. cmangos removes these.
+    // way out, so a group with a flight master stays. A group with a node that was there before the generation stays as
+    // well: it can be a node that a player added. cmangos removes both.
     std::unordered_set<TravelNode*> flightNodes;
     for (uint32 i = 0; i < sTaxiPathStore.GetNumRows(); ++i)
     {
@@ -3633,9 +3716,9 @@ void TravelNodeMap::removeLowNodes()
 
         std::vector<TravelNode*> nodes = node->getNodeMap(true);
 
-        bool const hasFlight = std::any_of(nodes.begin(), nodes.end(),
-                                           [&](TravelNode* other) { return flightNodes.contains(other); });
-        if (nodes.size() < 5 && !hasFlight)
+        bool const keep = std::any_of(nodes.begin(), nodes.end(), [&](TravelNode* other)
+                                      { return flightNodes.contains(other) || oldNodes.contains(other); });
+        if (nodes.size() < 5 && !keep)
             remNodes.insert(remNodes.end(), nodes.begin(), nodes.end());
         else
             goodNodes.insert(goodNodes.end(), nodes.begin(), nodes.end());
@@ -3702,7 +3785,7 @@ void TravelNodeMap::calculatePathCosts()
 
 // Same order as cmangos TravelNodeMap::generatePaths: mark the mob areas first so the walk paths
 // route around mob camps, then always remove the nodes and links that the new paths made useless.
-void TravelNodeMap::generatePaths()
+void TravelNodeMap::generatePaths(std::unordered_set<TravelNode*> const& oldNodes)
 {
     LOG_INFO("playerbots", "-Applying mob avoidance areas");
     SetMobAvoidArea();
@@ -3711,7 +3794,7 @@ void TravelNodeMap::generatePaths()
     generateWalkPaths();
 
     LOG_INFO("playerbots", "-Removing useless nodes");
-    removeLowNodes();
+    removeLowNodes(oldNodes);
 
     LOG_INFO("playerbots", "-Removing useless paths");
     removeUselessPaths();
@@ -3795,21 +3878,25 @@ void TravelNodeMap::Init()
     }
     else
     {
+        // Generation never removes a node that is there. Only a game master does that.
+        std::vector<TravelNode*> const loadedNodes = getNodes();
+        std::unordered_set<TravelNode*> const oldNodes(loadedNodes.begin(), loadedNodes.end());
+
         if (request == GenerationRequest::Full)
         {
-            LOG_INFO("playerbots", "Full travel node generation: new nodes and paths.");
-            for (TravelNode* node : getNodes())
-                removeNode(node);
-
+            LOG_INFO("playerbots", "Full travel node generation: the nodes stay, missing nodes are added, and the walk "
+                                   "links are new.");
+            RemoveWalkLinks();
             generating = true;
             generateNodes();
+            RemoveDoubleNodes(oldNodes);
         }
         else
             LOG_INFO("playerbots", "Travel node generation: paths for the nodes that are not linked.");
 
         generating = true;
         LoadMaps();
-        generatePaths();
+        generatePaths(oldNodes);
         generating = false;
         // As cmangos generateAll. Without this the result is saved only when a link was removed.
         hasToSave = true;
