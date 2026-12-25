@@ -687,6 +687,17 @@ bool NewRpgBaseAction::MoveFarTo(WorldPosition dest, bool countRetry)
     }
 
     NewRpgInfo& info = botAI->rpgInfo;
+
+    // A bot does not steer the vehicle of a quest (the mustang of "Mounting Up"), and as a passenger it cannot move. A
+    // vehicle that moves goes its own way, with the bot.
+    if (Unit* vehicle = bot->GetVehicleBase();
+        vehicle && !vehicle->isMoving() && !bot->InBattleground() && info.GetStatus() != RPG_OUTDOOR_PVP)
+    {
+        LOG_DEBUG("playerbots", "[New RPG] {} gets off {}", bot->GetName(), vehicle->GetName());
+        bot->ExitVehicle();
+        return true;
+    }
+
     WorldPosition& lastDest = countRetry ? info.moveFarPos : info.moveObjectPos;
     bool const newDest = dest.GetMapId() != lastDest.GetMapId() ||
                          dest.GetExactDist(lastDest) > NewRpgInfo::MOVE_FAR_SAME_DEST_RANGE;
