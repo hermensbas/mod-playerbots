@@ -8,6 +8,7 @@
 #include "NewRpgMultipliers.h"
 
 #include "Action.h"
+#include "NewRpgHelpers.h"
 #include "NewRpgInfo.h"
 #include "Player.h"
 #include "PlayerbotAI.h"
@@ -31,7 +32,7 @@ static bool IsGatherObjectiveForDoQuest(NewRpgInfo::DoQuest const* data)
         if (entry == 0 && obj < QUEST_ITEM_OBJECTIVES_COUNT && q->RequiredItemId[obj])
             return true;
     }
-    else if (obj < QUEST_OBJECTIVES_COUNT + QUEST_ITEM_OBJECTIVES_COUNT)
+    else if (NewRpgHelpers::GetQuestMarkerItem(q, obj))
     {
         return true;
     }

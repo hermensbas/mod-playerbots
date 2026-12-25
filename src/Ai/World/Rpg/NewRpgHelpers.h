@@ -9,6 +9,9 @@
 
 #include "ObjectGuid.h"
 
+#include <vector>
+
+struct AreaTrigger;
 class Object;
 class Player;
 class PlayerbotAI;
@@ -22,6 +25,12 @@ namespace NewRpgHelpers
 // Radius within which a quest giver with something to accept or reward pulls the bot over.
 constexpr float QUEST_GIVER_SEARCH_DISTANCE = 80.0f;
 
+// The numbers of the quest markers (ObjectiveIndex in quest_poi): the creatures and objects of the quest from 0, its
+// items from 4, the materials for them (ItemDrop) from 10, and a place to explore.
+constexpr int32 QUEST_MARKER_ITEM = 4;
+constexpr int32 QUEST_MARKER_MATERIAL = 10;
+constexpr int32 QUEST_MARKER_EXPLORE = 16;
+
 // Player::CanInteractWithQuestGiver without the distance check.
 bool CanInteractWithQuestGiver(Player* bot, Object* questGiver);
 bool HasQuestToAcceptOrReward(Player* bot, WorldObject* object);
@@ -29,6 +38,14 @@ bool IsQuestWorthDoing(Player* bot, Quest const* quest);
 bool IsQuestCapableDoing(Player* bot, Quest const* quest);
 // Whether a quest in the log has objectives left that are too hard for the level of the bot, for now.
 bool IsQuestTooHardForNow(Player* bot, uint32 questId);
+
+// Whether the bot still needs what this marker of the quest stands for.
+bool IsQuestMarkerOpen(Player* bot, Quest const* quest, int32 marker);
+bool IsMaterialMarker(int32 marker);
+// The item of a marker for an item or a material, otherwise 0.
+uint32 GetQuestMarkerItem(Quest const* quest, int32 marker);
+// The places that the quest wants a player to walk into.
+std::vector<AreaTrigger const*> const& GetExplorePlaces(uint32 questId);
 
 // Nearest giver in the new RPG target caches with something to accept or reward, skipping givers
 // the bot gave up on. A distanceLimit of 0 searches the whole cache.

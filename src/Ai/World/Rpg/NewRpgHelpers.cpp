@@ -17,6 +17,25 @@
 #include "QuestDef.h"
 #include "World.h"
 
+#include <numeric>
+#include <unordered_map>
+
+namespace
+{
+std::unordered_map<uint32, std::vector<AreaTrigger const*>> BuildExplorePlaces()
+{
+    // The object manager gives the quest of a trigger, but not the list of all triggers.
+    constexpr uint32 MAX_TRIGGER_ID = 10000;
+    std::unordered_map<uint32, std::vector<AreaTrigger const*>> places;
+    for (uint32 id = 1; id < MAX_TRIGGER_ID; ++id)
+        if (uint32 const questId = sObjectMgr->GetQuestForAreaTrigger(id))
+            if (AreaTrigger const* place = sObjectMgr->GetAreaTrigger(id))
+                places[questId].push_back(place);
+
+    return places;
+}
+}  // namespace
+
 namespace NewRpgHelpers
 {
 bool CanInteractWithQuestGiver(Player* bot, Object* questGiver)
@@ -177,6 +196,61 @@ bool IsQuestTooHardForNow(Player* bot, uint32 questId)
     Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
     return quest && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE &&
            bot->GetQuestLevel(quest) > int32(bot->GetLevel()) + QUEST_MAX_LEVELS_ABOVE_BOT_TO_DO;
+}
+
+bool IsMaterialMarker(int32 marker)
+{
+    return marker >= QUEST_MARKER_MATERIAL && marker < QUEST_MARKER_MATERIAL + QUEST_SOURCE_ITEM_IDS_COUNT;
+}
+
+uint32 GetQuestMarkerItem(Quest const* quest, int32 marker)
+{
+    if (IsMaterialMarker(marker))
+        return quest->ItemDrop[marker - QUEST_MARKER_MATERIAL];
+
+    if (marker >= QUEST_MARKER_ITEM && marker < QUEST_MARKER_ITEM + QUEST_ITEM_OBJECTIVES_COUNT)
+        return quest->RequiredItemId[marker - QUEST_MARKER_ITEM];
+
+    return 0;
+}
+
+bool IsQuestMarkerOpen(Player* bot, Quest const* quest, int32 marker)
+{
+    auto const itr = bot->getQuestStatusMap().find(quest->GetQuestId());
+    if (itr == bot->getQuestStatusMap().end() || itr->second.Status != QUEST_STATUS_INCOMPLETE)
+        return false;
+
+    QuestStatusData const& status = itr->second;
+    if (marker >= 0 && marker < QUEST_OBJECTIVES_COUNT)
+        return quest->RequiredNpcOrGo[marker] &&
+               status.CreatureOrGOCount[marker] < quest->RequiredNpcOrGoCount[marker];
+
+    if (marker == QUEST_MARKER_EXPLORE)
+        return quest->HasSpecialFlag(QUEST_SPECIAL_FLAGS_EXPLORATION_OR_EVENT) && !status.Explored &&
+               !GetExplorePlaces(quest->GetQuestId()).empty();
+
+    uint32 const item = GetQuestMarkerItem(quest, marker);
+    if (!item)
+        return false;
+
+    if (!IsMaterialMarker(marker))
+        return status.ItemCount[marker - QUEST_MARKER_ITEM] < quest->RequiredItemCount[marker - QUEST_MARKER_ITEM];
+
+    // A quest uses its materials one by one (slimes to test) or all at once (the parts of a pendant). So the bot
+    // gets all of them before the first use, and comes back only when nothing is left.
+    uint32 const owned = bot->GetItemCount(item, true);
+    uint32 const progress =
+        std::accumulate(std::begin(status.CreatureOrGOCount), std::end(status.CreatureOrGOCount), 0u) +
+        std::accumulate(std::begin(status.ItemCount), std::end(status.ItemCount), 0u);
+    return !owned || (!progress && owned < quest->ItemDropQuantity[marker - QUEST_MARKER_MATERIAL]);
+}
+
+std::vector<AreaTrigger const*> const& GetExplorePlaces(uint32 questId)
+{
+    static std::unordered_map<uint32, std::vector<AreaTrigger const*>> const places = BuildExplorePlaces();
+    static std::vector<AreaTrigger const*> const none;
+    auto const itr = places.find(questId);
+    return itr == places.end() ? none : itr->second;
 }
 
 ObjectGuid FindQuestGiver(PlayerbotAI* botAI, float distanceLimit)

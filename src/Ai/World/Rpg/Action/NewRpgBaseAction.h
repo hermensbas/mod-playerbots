@@ -65,6 +65,7 @@ protected:
 
     // Cast an own spell on a friendly creature that the quest counts for it: the heal on a wounded draenei.
     bool TryCastQuestSpell(float searchRange = 60.0f);
+    bool TryExploreQuestPlace(Quest const* quest);
 
     // Buy an item that a quest still needs from a vendor near the bot.
     bool TryBuyQuestItem(float searchRange = 60.0f);

@@ -258,33 +258,8 @@ void LootObject::Refresh(Player* bot, ObjectGuid lootGUID)
 
 bool LootObject::IsNeededForQuest(Player* bot, uint32 itemId)
 {
-    for (int qs = 0; qs < MAX_QUEST_LOG_SIZE; ++qs)
-    {
-        uint32 questId = bot->GetQuestSlotQuestId(qs);
-        if (questId == 0)
-            continue;
-
-        QuestStatusData& qData = bot->getQuestStatusMap()[questId];
-        if (qData.Status != QUEST_STATUS_INCOMPLETE)
-            continue;
-
-        Quest const* qInfo = sObjectMgr->GetQuestTemplate(questId);
-        if (!qInfo)
-            continue;
-
-        for (int i = 0; i < QUEST_ITEM_OBJECTIVES_COUNT; ++i)
-        {
-            if (!qInfo->RequiredItemCount[i] || (qInfo->RequiredItemCount[i] - qData.ItemCount[i]) <= 0)
-                continue;
-
-            if (qInfo->RequiredItemId[i] != itemId)
-                continue;
-
-            return true;
-        }
-    }
-
-    return false;
+    // The rule of the core for quest loot. It includes the materials of a quest (ItemDrop).
+    return bot->HasQuestForItem(itemId);
 }
 
 // A synced bot completes a quest when its master hands it in, so it leaves quest loot to the real players.

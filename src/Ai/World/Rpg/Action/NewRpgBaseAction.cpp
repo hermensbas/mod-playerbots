@@ -1289,32 +1289,6 @@ bool NewRpgBaseAction::IsQuestAcceptableFromMenu(uint32 questId, Quest const* qu
            NewRpgHelpers::IsQuestCapableDoing(bot, quest);
 }
 
-static bool BotNeedsItemForQuest(Player* bot, uint32 itemId)
-{
-    for (uint16 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
-    {
-        uint32 questId = bot->GetQuestSlotQuestId(slot);
-        if (!questId)
-            continue;
-        if (bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
-            continue;
-        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
-        if (!quest)
-            continue;
-        QuestStatusData const& qs = bot->getQuestStatusMap().at(questId);
-        for (int i = 0; i < QUEST_ITEM_OBJECTIVES_COUNT; ++i)
-        {
-            if (!quest->RequiredItemCount[i])
-                continue;
-            if (qs.ItemCount[i] >= quest->RequiredItemCount[i])
-                continue;
-            if (quest->RequiredItemId[i] == itemId)
-                return true;
-        }
-    }
-    return false;
-}
-
 bool NewRpgBaseAction::TryLootQuestGO(ObjectGuid& pursuedGO, float searchRange)
 {
     if (!bot->IsAlive() || bot->IsBeingTeleported() || bot->IsInFlight() ||
@@ -1344,7 +1318,7 @@ bool NewRpgBaseAction::TryLootQuestGO(ObjectGuid& pursuedGO, float searchRange)
                 uint32 itemId = uint32((*items)[i]);
                 if (!itemId)
                     continue;
-                if (BotNeedsItemForQuest(bot, itemId))
+                if (bot->HasQuestForItem(itemId))
                     return true;
             }
         }
@@ -1515,6 +1489,27 @@ bool NewRpgBaseAction::TryCastQuestSpell(float searchRange)
     LOG_DEBUG("playerbots", "[New RPG] {} casts {} on {} for a quest", bot->GetName(), spellId, target->GetName());
     ForceToWait(2000);
     return true;
+}
+
+// The client of a player tells the server which trigger the player walked into. A bot has to do that itself.
+bool NewRpgBaseAction::TryExploreQuestPlace(Quest const* quest)
+{
+    if (!NewRpgHelpers::IsQuestMarkerOpen(bot, quest, NewRpgHelpers::QUEST_MARKER_EXPLORE))
+        return false;
+
+    for (AreaTrigger const* place : NewRpgHelpers::GetExplorePlaces(quest->GetQuestId()))
+    {
+        if (!bot->IsInAreaTriggerRadius(place))
+            continue;
+
+        WorldPacket packet(CMSG_AREATRIGGER);
+        packet << place->entry;
+        bot->GetSession()->HandleAreaTriggerOpcode(packet);
+        LOG_DEBUG("playerbots", "[New RPG] {} explores place {} of quest {}", bot->GetName(), place->entry,
+                  quest->GetQuestId());
+        return true;
+    }
+    return false;
 }
 
 bool NewRpgBaseAction::TryBuyQuestItem(float searchRange)
@@ -2009,6 +2004,9 @@ Creature* NewRpgBaseAction::NearestQuestMob(float range)
             if (quest->RequiredItemId[i])
                 neededItemIds.insert(quest->RequiredItemId[i]);
         }
+        for (uint32 const material : quest->ItemDrop)
+            if (material && bot->HasQuestForItem(material))
+                neededItemIds.insert(material);
     }
     if (neededCreatureEntries.empty() && neededItemIds.empty())
         return nullptr;
@@ -2133,46 +2131,29 @@ bool NewRpgBaseAction::GetQuestPOIPosAndObjectiveIdx(uint32 questId, std::vector
     if (q_status.Status != QUEST_STATUS_INCOMPLETE)
         return false;
 
-    // Get incomplete quest objective index
-    std::vector<int32> incompleteObjectiveIdx;
-    for (int i = 0; i < QUEST_OBJECTIVES_COUNT; i++)
+    // First the materials: at the marker of an item that is made of them, the bot can only use them.
+    bool const needsMaterial = std::any_of(poiVector->begin(), poiVector->end(), [&](QuestPOI const& qPoi)
     {
-        int32 npcOrGo = quest->RequiredNpcOrGo[i];
-        if (!npcOrGo)
-            continue;
-
-        if (q_status.CreatureOrGOCount[i] < quest->RequiredNpcOrGoCount[i])
-            incompleteObjectiveIdx.push_back(i);
-    }
-    for (int i = 0; i < QUEST_ITEM_OBJECTIVES_COUNT; i++)
-    {
-        uint32 itemId = quest->RequiredItemId[i];
-        if (!itemId)
-            continue;
-
-        if (q_status.ItemCount[i] < quest->RequiredItemCount[i])
-            incompleteObjectiveIdx.push_back(QUEST_OBJECTIVES_COUNT + i);
-    }
+        return NewRpgHelpers::IsMaterialMarker(qPoi.ObjectiveIndex) &&
+               NewRpgHelpers::IsQuestMarkerOpen(bot, quest, qPoi.ObjectiveIndex);
+    });
 
     // Get POIs to go
     for (QuestPOI const& qPoi : *poiVector)
     {
-        if (qPoi.MapId != bot->GetMapId())
+        // The area trigger gives the exact position of a place to explore.
+        if (qPoi.MapId != bot->GetMapId() || qPoi.ObjectiveIndex == NewRpgHelpers::QUEST_MARKER_EXPLORE ||
+            NewRpgHelpers::IsMaterialMarker(qPoi.ObjectiveIndex) != needsMaterial ||
+            !NewRpgHelpers::IsQuestMarkerOpen(bot, quest, qPoi.ObjectiveIndex))
             continue;
 
-        bool inComplete = false;
-        for (uint32 objective : incompleteObjectiveIdx)
-        {
-            if (qPoi.ObjectiveIndex == static_cast<int32>(objective))
-            {
-                inComplete = true;
-                break;
-            }
-        }
-        if (!inComplete)
-            continue;
         AddQuestPoi(qPoi, poiInfo);
     }
+
+    if (!needsMaterial && NewRpgHelpers::IsQuestMarkerOpen(bot, quest, NewRpgHelpers::QUEST_MARKER_EXPLORE))
+        for (AreaTrigger const* place : NewRpgHelpers::GetExplorePlaces(questId))
+            if (place->map == bot->GetMapId() && IsPlaceForBot(bot, place->x, place->y))
+                poiInfo.push_back({{place->x, place->y}, NewRpgHelpers::QUEST_MARKER_EXPLORE});
 
     if (poiInfo.size() == 0)
     {
@@ -2197,6 +2178,16 @@ float NewRpgBaseAction::ResolveQuestPOIDest(Quest const* quest, int32 objectiveI
     if (!quest || objectiveIdx < 0)
         return surfaceZ;
 
+    if (objectiveIdx == NewRpgHelpers::QUEST_MARKER_EXPLORE)
+    {
+        // The middle of the trigger can be in the air.
+        for (AreaTrigger const* place : NewRpgHelpers::GetExplorePlaces(quest->GetQuestId()))
+            if (place->map == bot->GetMapId() && place->x == dx && place->y == dy)
+                return bot->GetMap()->GetHeight(dx, dy, place->z + 2.0f);
+
+        return surfaceZ;
+    }
+
     std::vector<uint32> creatureEntries;
     std::vector<uint32> goEntries;
 
@@ -2208,27 +2199,23 @@ float NewRpgBaseAction::ResolveQuestPOIDest(Quest const* quest, int32 objectiveI
         else if (entry < 0)
             goEntries.push_back(-entry);
     }
-    else if (objectiveIdx < QUEST_OBJECTIVES_COUNT + QUEST_ITEM_OBJECTIVES_COUNT)
+    else if (uint32 const itemId = NewRpgHelpers::GetQuestMarkerItem(quest, objectiveIdx))
     {
-        uint32 const itemId = quest->RequiredItemId[objectiveIdx - QUEST_OBJECTIVES_COUNT];
-        if (itemId)
+        for (auto const& [entry, items] : *sObjectMgr->GetGameObjectQuestItemMap())
+            if (std::find(items.begin(), items.end(), itemId) != items.end())
+                goEntries.push_back(entry);
+
+        for (auto const& [entry, items] : *sObjectMgr->GetCreatureQuestItemMap())
+            if (std::find(items.begin(), items.end(), itemId) != items.end())
+                creatureEntries.push_back(entry);
+
+        auto const sources = QuestItemSources().equal_range(itemId);
+        for (auto itr = sources.first; itr != sources.second; ++itr)
         {
-            for (auto const& [entry, items] : *sObjectMgr->GetGameObjectQuestItemMap())
-                if (std::find(items.begin(), items.end(), itemId) != items.end())
-                    goEntries.push_back(entry);
-
-            for (auto const& [entry, items] : *sObjectMgr->GetCreatureQuestItemMap())
-                if (std::find(items.begin(), items.end(), itemId) != items.end())
-                    creatureEntries.push_back(entry);
-
-            auto const sources = QuestItemSources().equal_range(itemId);
-            for (auto itr = sources.first; itr != sources.second; ++itr)
-            {
-                if (itr->second > 0)
-                    creatureEntries.push_back(itr->second);
-                else
-                    goEntries.push_back(-itr->second);
-            }
+            if (itr->second > 0)
+                creatureEntries.push_back(itr->second);
+            else
+                goEntries.push_back(-itr->second);
         }
     }
 

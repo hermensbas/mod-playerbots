@@ -11,6 +11,7 @@
 #include "LastMovementValue.h"
 #include "Log.h"
 #include "Map.h"
+#include "NewRpgHelpers.h"
 #include "ObjectMgr.h"
 #include "Player.h"
 #include "PlayerbotAI.h"
@@ -33,6 +34,9 @@ namespace
 // height of the marker (a roof or a tree top above the bot).
 constexpr float POI_REACH_DISTANCE = 10.0f;
 
+// A place to explore can be small.
+constexpr float EXPLORE_REACH_DISTANCE = 2.0f;
+
 // A quest without progress at this many markers in a row is left alone.
 constexpr uint32 MAX_EMPTY_MARKERS = 5;
 
@@ -47,7 +51,13 @@ uint32 GetQuestProgress(Player* bot, uint32 questId)
         return 0;
 
     QuestStatusData const& status = itr->second;
-    return std::accumulate(std::begin(status.CreatureOrGOCount), std::end(status.CreatureOrGOCount), 0u) +
+    uint32 materials = 0;
+    if (Quest const* quest = sObjectMgr->GetQuestTemplate(questId))
+        for (uint32 const material : quest->ItemDrop)
+            if (material)
+                materials += bot->GetItemCount(material);
+
+    return std::accumulate(std::begin(status.CreatureOrGOCount), std::end(status.CreatureOrGOCount), materials) +
            std::accumulate(std::begin(status.ItemCount), std::end(status.ItemCount), 0u);
 }
 
@@ -100,37 +110,9 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
     char const*& step = botAI->rpgInfo.questStep;
     if (data.pos != WorldPosition())
     {
-        /// @TODO: extract to a new function
-        int32 currentObjective = data.objectiveIdx;
-        // check if the objective has completed
-        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
-        auto statusItr = bot->getQuestStatusMap().find(questId);
-        if (statusItr == bot->getQuestStatusMap().end())
-        {
-            // Quest vanished from the log (rewarded/dropped) while this
-            // state was still active — stop pursuing it.
-            botAI->rpgInfo.ChangeToIdle();
-            return true;
-        }
-        QuestStatusData const& q_status = statusItr->second;
-        bool completed = true;
-        // objectiveIdx is -1 while heading to turn-in; if the quest fell out
-        // of COMPLETE again we have no valid objective — treat as completed
-        // so a fresh objective is picked below.
-        if (currentObjective >= 0 && currentObjective < QUEST_OBJECTIVES_COUNT)
-        {
-            if (q_status.CreatureOrGOCount[currentObjective] < quest->RequiredNpcOrGoCount[currentObjective])
-                completed = false;
-        }
-        else if (currentObjective >= QUEST_OBJECTIVES_COUNT &&
-                 currentObjective < QUEST_OBJECTIVES_COUNT + QUEST_ITEM_OBJECTIVES_COUNT)
-        {
-            if (q_status.ItemCount[currentObjective - QUEST_OBJECTIVES_COUNT] <
-                quest->RequiredItemCount[currentObjective - QUEST_OBJECTIVES_COUNT])
-                completed = false;
-        }
-        // the current objective is completed, clear and find a new objective later
-        if (completed)
+        // the current objective is completed, clear and find a new objective later. objectiveIdx is -1 while heading to
+        // turn-in; if the quest fell out of COMPLETE again there is no valid objective, so pick a fresh one as well.
+        if (!NewRpgHelpers::IsQuestMarkerOpen(bot, data.quest, data.objectiveIdx))
         {
             data.lastReachPOI = 0;
             data.pos = WorldPosition();
@@ -174,7 +156,16 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
         data.pursuedUseTarget.Clear();
     }
 
-    if (bot->GetDistance(data.pos) > 10.0f && !data.lastReachPOI)
+    bool const isExploring = data.objectiveIdx == NewRpgHelpers::QUEST_MARKER_EXPLORE;
+    if (isExploring && !data.lastReachPOI && TryExploreQuestPlace(data.quest))
+    {
+        // Once for each visit, as the client of a player does.
+        data.lastReachPOI = getMSTime();
+        botAI->rpgInfo.startT += botAI->rpgInfo.EndTravel();
+        return true;
+    }
+
+    if (bot->GetDistance(data.pos) > (isExploring ? EXPLORE_REACH_DISTANCE : 10.0f) && !data.lastReachPOI)
     {
         // yield to attack-anything if a quest mob is right next to us
         step = "leaves a quest creature on the way to the attack";
@@ -246,6 +237,8 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
                 quest->RequiredItemCount[currentObjective - QUEST_OBJECTIVES_COUNT])
                 hasProgression = true;
         }
+        else if (NewRpgHelpers::IsMaterialMarker(currentObjective))
+            hasProgression = bot->HasItemCount(NewRpgHelpers::GetQuestMarkerItem(quest, currentObjective));
         if (!hasProgression)
         {
             // we has reach the poi for more than 5 mins but no progession
@@ -302,7 +295,7 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
             if (entry == 0 && obj < QUEST_ITEM_OBJECTIVES_COUNT && quest->RequiredItemId[obj])
                 isGatherObjective = true;
         }
-        else if (obj < QUEST_OBJECTIVES_COUNT + QUEST_ITEM_OBJECTIVES_COUNT)
+        else if (NewRpgHelpers::GetQuestMarkerItem(quest, obj))
         {
             isGatherObjective = true;
         }
