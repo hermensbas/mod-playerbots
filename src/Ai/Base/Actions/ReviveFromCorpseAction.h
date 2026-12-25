@@ -35,6 +35,7 @@ class SpiritHealerAction : public MovementAction
 public:
     SpiritHealerAction(PlayerbotAI* botAI, std::string const name = "spirit healer") : MovementAction(botAI, name) {}
 
+    GraveyardStruct const* GetGraveNearDestination();
     GraveyardStruct const* GetGrave(bool startZone);
     bool Execute(Event event) override;
     bool isUseful() override;

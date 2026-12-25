@@ -217,8 +217,36 @@ bool FindCorpseAction::isUseful()
     return bot->GetCorpse();
 }
 
+// cmangos BestGraveyardValue: "Revive near travel target if it's far away from last death". The ghost goes past the
+// place that killed the bot, and the trip goes on from there.
+GraveyardStruct const* SpiritHealerAction::GetGraveNearDestination()
+{
+    NewRpgInfo const& info = botAI->rpgInfo;
+    WorldPosition const& destination = info.moveFarPos;
+    if (!info.IsTraveling() || destination.GetMapId() != bot->GetMapId() || botAI->HasGameClientMaster())
+        return nullptr;
+
+    uint32 zoneId = 0;
+    uint32 areaId = 0;
+    sMapMgr->GetZoneAndAreaId(bot->GetPhaseMask(), zoneId, areaId, destination.GetMapId(), destination.GetPositionX(),
+                              destination.GetPositionY(), destination.GetPositionZ());
+    GraveyardStruct const* grave = sGraveyard->GetClosestGraveyard(
+        destination.GetMapId(), destination.GetPositionX(), destination.GetPositionY(), destination.GetPositionZ(),
+        bot->GetTeamId(), areaId, zoneId, bot->getClass() == CLASS_DEATH_KNIGHT);
+    Corpse const* corpse = bot->GetCorpse();
+    if (!grave || !corpse || grave->Map != corpse->GetMapId() ||
+        corpse->GetExactDist2d(grave->x, grave->y) <= sPlayerbotAIConfig.ReactDistance)
+        return nullptr;
+
+    return grave;
+}
+
 GraveyardStruct const* SpiritHealerAction::GetGrave(bool startZone)
 {
+    if (!startZone)
+        if (GraveyardStruct const* grave = GetGraveNearDestination())
+            return grave;
+
     GraveyardStruct const* ClosestGrave = nullptr;
     GraveyardStruct const* NewGrave = nullptr;
 
