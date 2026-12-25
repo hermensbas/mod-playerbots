@@ -268,6 +268,9 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
     step = "uses a quest item";
     if (TryUseQuestItem(data.pursuedUseGO, data.pursuedUseTarget))
         return true;
+    step = "buys a quest item";
+    if (TryBuyQuestItem())
+        return true;
     step = "loots an object";
     if (TryLootQuestGO(data.pursuedLootGO))
         return true;

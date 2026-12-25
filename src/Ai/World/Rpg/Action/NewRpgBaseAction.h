@@ -63,6 +63,9 @@ protected:
     // opens and loots it once in range.
     bool TryLootQuestGO(ObjectGuid& pursuedGO, float searchRange = 60.0f);
 
+    // Buy an item that a quest still needs from a vendor near the bot.
+    bool TryBuyQuestItem(float searchRange = 60.0f);
+
     // Walk to / use a GO that is itself the objective (rune, lever,
     // altar, coffin — RequiredNpcOrGo with a negative entry).
     bool TryUseQuestGO(ObjectGuid& pursuedGO, float searchRange = 60.0f);

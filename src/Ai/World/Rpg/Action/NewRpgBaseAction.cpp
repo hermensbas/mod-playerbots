@@ -232,6 +232,7 @@ std::unordered_multimap<uint32, int32> const& QuestItemSources()
 
 // The choice of the target for a quest item is that of cmangos (CanUseItemOn::GetQuestItemUse).
 constexpr uint32 QUEST_ITEM_SEARCH_INTERVAL = 2 * IN_MILLISECONDS;
+constexpr uint32 QUEST_VENDOR_SEARCH_INTERVAL = 5 * IN_MILLISECONDS;
 // An item that works where the bot stands needs its creature or object this near.
 constexpr float QUEST_ITEM_HERE_RADIUS = 40.0f;
 // The bot uses an item on a creature from this far at most.
@@ -1412,6 +1413,106 @@ bool NewRpgBaseAction::TryLootQuestGO(ObjectGuid& pursuedGO, float searchRange)
 
     // in range — consume the tick so we don't fall through to wander
     return waitForLoot();
+}
+
+bool NewRpgBaseAction::TryBuyQuestItem(float searchRange)
+{
+    if (!bot->IsAlive() || bot->IsBeingTeleported() || bot->IsInFlight() || bot->GetVehicle() ||
+        bot->GetTransport() || botAI->IsAirborne())
+        return false;
+
+    NewRpgInfo& info = botAI->rpgInfo;
+    if (info.questVendorSearch && GetMSTimeDiffToNow(info.questVendorSearch) < QUEST_VENDOR_SEARCH_INTERVAL)
+        return false;
+
+    // The items that the quests still need, and how many.
+    std::unordered_map<uint32, uint32> missing;
+    for (Quest const* quest : botAI->GetCurrentIncompleteQuests())
+    {
+        QuestStatusData const& status = bot->getQuestStatusMap().at(quest->GetQuestId());
+        for (int i = 0; i < QUEST_ITEM_OBJECTIVES_COUNT; ++i)
+            if (quest->RequiredItemId[i] && status.ItemCount[i] < quest->RequiredItemCount[i])
+                missing[quest->RequiredItemId[i]] += quest->RequiredItemCount[i] - status.ItemCount[i];
+    }
+    if (missing.empty())
+    {
+        info.questVendorSearch = getMSTime();
+        return false;
+    }
+
+    // Only for gold, and only when the bot can pay all that it needs.
+    auto const getPurchases = [&](VendorItem const* sold) -> uint32
+    {
+        auto const need = missing.find(sold->item);
+        ItemTemplate const* proto = need == missing.end() ? nullptr : sObjectMgr->GetItemTemplate(sold->item);
+        if (!proto || sold->ExtendedCost)
+            return 0;
+
+        uint32 const perPurchase = std::max<uint32>(1, proto->BuyCount);
+        uint32 const purchases = (need->second + perPurchase - 1) / perPurchase;
+        return uint64(proto->BuyPrice) * purchases <= bot->GetMoney() ? purchases : 0;
+    };
+    auto const isVendor = [&](Creature* c) -> bool
+    {
+        if (!c->IsInWorld() || !c->IsAlive() || !c->IsVendor() || c->IsHostileTo(bot) ||
+            !(c->GetPhaseMask() & bot->GetPhaseMask()) || info.IsQuestTargetUsed(c->GetGUID()))
+            return false;
+
+        VendorItemData const* items = c->GetVendorItems();
+        if (!items)
+            return false;
+
+        for (uint32 slot = 0; slot < items->GetItemCount(); ++slot)
+            if (VendorItem const* sold = items->GetItem(slot); sold && getPurchases(sold))
+                return true;
+
+        return false;
+    };
+
+    Creature* vendor = FindNearestCreature(bot, searchRange, isVendor);
+    if (!vendor)
+    {
+        info.questVendorSearch = getMSTime();
+        return false;
+    }
+
+    if (bot->GetDistance(vendor) > INTERACTION_DISTANCE)
+    {
+        if (MoveWorldObjectTo(vendor->GetGUID(), INTERACTION_DISTANCE))
+            return true;
+
+        info.SetQuestTargetUsed(vendor->GetGUID());
+        return false;
+    }
+
+    info.SetQuestTargetUsed(vendor->GetGUID());
+    bool bought = false;
+    VendorItemData const* items = vendor->GetVendorItems();
+    for (uint32 slot = 0; slot < items->GetItemCount(); ++slot)
+    {
+        VendorItem const* sold = items->GetItem(slot);
+        uint32 const purchases = sold ? getPurchases(sold) : 0;
+        if (!purchases)
+            continue;
+
+        uint32 const before = bot->GetItemCount(sold->item);
+        for (uint32 i = 0; i < purchases; ++i)
+            bot->BuyItemFromVendorSlot(vendor->GetGUID(), slot, sold->item, 1, NULL_BAG, NULL_SLOT);
+
+        uint32 const count = bot->GetItemCount(sold->item) - before;
+        if (count)
+        {
+            bought = true;
+            missing.erase(sold->item);
+            LOG_DEBUG("playerbots", "[New RPG] {} buys {} of quest item {} from {}", bot->GetName(), count, sold->item,
+                      vendor->GetName());
+        }
+    }
+
+    if (bought)
+        ForceToWait(1000);
+
+    return bought;
 }
 
 bool NewRpgBaseAction::TryUseQuestGO(ObjectGuid& pursuedGO, float searchRange)
