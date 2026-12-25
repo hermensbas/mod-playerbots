@@ -4557,8 +4557,9 @@ void PlayerbotFactory::CleanupConsumables() // remove old consumables as part of
         if (proto->Class == ITEM_CLASS_CONSUMABLE && proto->SubClass == ITEM_SUBCLASS_POTION)
             itemsToDelete.push_back(item);
 
-        // Remove reagents
-        if (proto->Class == ITEM_CLASS_REAGENT || (proto->Class == ITEM_CLASS_MISC && proto->SubClass == ITEM_SUBCLASS_REAGENT))
+        // Remove reagents. In the class MISC, a reagent has its own subclass: 0 is the hearthstone and quest items.
+        if (proto->Class == ITEM_CLASS_REAGENT ||
+            (proto->Class == ITEM_CLASS_MISC && proto->SubClass == ITEM_SUBCLASS_JUNK_REAGENT))
             itemsToDelete.push_back(item);
     }
 
