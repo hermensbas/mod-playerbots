@@ -603,7 +603,8 @@ void BotPathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 
         }
     }
 
-    if (startPolyFound && endPolyFound)
+    // A straight line always needs the raycast: the old path can go around a gap that the line crosses (cmangos).
+    if (startPolyFound && endPolyFound && !_useRaycast)
     {
         // we moved along the path and the target did not move out of our old poly-path
         // our path is a simple subpath case, we have all the data we need
