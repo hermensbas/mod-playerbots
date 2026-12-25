@@ -60,12 +60,6 @@ uint32 GetQuestProgress(Player* bot, uint32 questId)
     return std::accumulate(std::begin(status.CreatureOrGOCount), std::end(status.CreatureOrGOCount), materials) +
            std::accumulate(std::begin(status.ItemCount), std::end(status.ItemCount), 0u);
 }
-
-// The top surface at the point: ground or water, or INVALID_HEIGHT or less when there is none.
-float GetSurfaceHeight(Player* bot, float x, float y)
-{
-    return std::max(bot->GetMap()->GetHeight(x, y, MAX_HEIGHT), bot->GetMap()->GetWaterLevel(x, y));
-}
 }  // namespace
 
 bool NewRpgDoQuestAction::Execute(Event /*event*/)
@@ -101,7 +95,17 @@ bool NewRpgDoQuestAction::IsSurfaceArrival(NewRpgInfo::DoQuest const& data)
     // marker in 2D, and only for a marker on the top surface. A marker at the height of a spawn on
     // another level (a cave under the bot) is not reached from above.
     return data.posFromSurface && botAI->CanMove() && !IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL) &&
-           bot->GetExactDist2d(data.pos) <= POI_REACH_DISTANCE;
+           data.pos.GetMapId() == bot->GetMapId() && bot->GetExactDist2d(data.pos) <= POI_REACH_DISTANCE;
+}
+
+void NewRpgDoQuestAction::LogOtherContinent(uint32 questId, WorldPosition const& pos)
+{
+    if (pos.GetMapId() == bot->GetMapId())
+        return;
+
+    LOG_DEBUG("playerbots", "[New RPG] {} (level {}) travels to another continent for quest {}: map {} to {}, {:.0f} "
+              "yards", bot->GetName(), bot->GetLevel(), questId, bot->GetMapId(), pos.GetMapId(),
+              WorldPosition(bot).distance(pos));
 }
 
 bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
@@ -125,7 +129,7 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
     if (data.pos == WorldPosition())
     {
         std::vector<POIInfo> poiInfo;
-        if (!GetQuestPOIPosAndObjectiveIdx(questId, poiInfo))
+        if (!GetQuestPOIPosAndObjectiveIdx(questId, poiInfo, /*toComplete*/ false, /*otherMaps*/ true))
         {
             // can't find a poi pos to go, stop doing quest for now
             botAI->rpgInfo.ChangeToIdle();
@@ -137,8 +141,8 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
 
         // The probe from above gives the top surface: a roof, or the hill above a cave. The marker gives
         // the area; the destination is a spawn of the objective in it, near the bot.
-        float const surfaceZ = GetSurfaceHeight(bot, dx, dy);
-        float const dz = ResolveQuestPOIDest(data.quest, objectiveIdx, dx, dy, surfaceZ);
+        float const surfaceZ = GetSurfaceHeight(poi.mapId, dx, dy);
+        float const dz = ResolveQuestPOIDest(data.quest, objectiveIdx, poi.mapId, dx, dy, surfaceZ);
         if (dz <= INVALID_HEIGHT)
         {
             botAI->BlockQuest(questId, QUEST_BLOCK_NO_PATH);
@@ -146,7 +150,8 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
             return true;
         }
 
-        WorldPosition pos(bot->GetMapId(), dx, dy, dz);
+        WorldPosition pos(poi.mapId, dx, dy, dz);
+        LogOtherContinent(questId, pos);
         data.lastReachPOI = 0;
         data.pos = pos;
         data.posFromSurface = dz == surfaceZ;
@@ -166,7 +171,7 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
         return true;
     }
 
-    if (bot->GetDistance(data.pos) > (isExploring ? EXPLORE_REACH_DISTANCE : 10.0f) && !data.lastReachPOI)
+    if (GetDistanceTo(data.pos) > (isExploring ? EXPLORE_REACH_DISTANCE : 10.0f) && !data.lastReachPOI)
     {
         // yield to attack-anything if a quest mob is right next to us
         step = "leaves a quest creature on the way to the attack";
@@ -383,11 +388,12 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
                 float px = poi.pos.x, py = poi.pos.y;
 
                 // As for the first POI: go to a spawn of the objective, but not one at this spot.
-                float const surfaceZ = GetSurfaceHeight(bot, px, py);
-                float const dz = ResolveQuestPOIDest(data.quest, poi.objectiveIdx, px, py, surfaceZ, &data.pos);
+                float const surfaceZ = GetSurfaceHeight(poi.mapId, px, py);
+                float const dz =
+                    ResolveQuestPOIDest(data.quest, poi.objectiveIdx, poi.mapId, px, py, surfaceZ, &data.pos);
                 if (dz > INVALID_HEIGHT)
                 {
-                    data.pos = WorldPosition(bot->GetMapId(), px, py, dz);
+                    data.pos = WorldPosition(poi.mapId, px, py, dz);
                     data.posFromSurface = dz == surfaceZ;
                     data.objectiveIdx = poi.objectiveIdx;
                     data.lastReachPOI = 0;
@@ -441,7 +447,7 @@ bool NewRpgDoQuestAction::DoCompletedQuest(NewRpgInfo::DoQuest& data)
         BroadcastHelper::BroadcastQuestUpdateComplete(botAI, bot, quest);
         botAI->RecordQuestCompleted(questId);
         std::vector<POIInfo> poiInfo;
-        if (!GetQuestPOIPosAndObjectiveIdx(questId, poiInfo, true))
+        if (!GetQuestPOIPosAndObjectiveIdx(questId, poiInfo, /*toComplete*/ true, /*otherMaps*/ true))
         {
             // can't find a poi pos to reward, stop doing quest for now
             botAI->rpgInfo.ChangeToIdle();
@@ -454,8 +460,8 @@ bool NewRpgDoQuestAction::DoCompletedQuest(NewRpgInfo::DoQuest& data)
 
         // The probe from above gives the terrain. A quest ender can be on a platform or in a tower, so
         // go to its spawn.
-        float const surfaceZ = GetSurfaceHeight(bot, dx, dy);
-        float const dz = ResolveQuestTurnInDest(questId, dx, dy, surfaceZ);
+        float const surfaceZ = GetSurfaceHeight(poi.mapId, dx, dy);
+        float const dz = ResolveQuestTurnInDest(questId, poi.mapId, dx, dy, surfaceZ);
         if (dz <= INVALID_HEIGHT)
         {
             botAI->BlockQuest(questId, QUEST_BLOCK_NO_PATH);
@@ -463,7 +469,8 @@ bool NewRpgDoQuestAction::DoCompletedQuest(NewRpgInfo::DoQuest& data)
             return true;
         }
 
-        WorldPosition pos(bot->GetMapId(), dx, dy, dz);
+        WorldPosition pos(poi.mapId, dx, dy, dz);
+        LogOtherContinent(questId, pos);
         data.lastReachPOI = 0;
         data.pos = pos;
         data.posFromSurface = dz == surfaceZ;
@@ -473,7 +480,7 @@ bool NewRpgDoQuestAction::DoCompletedQuest(NewRpgInfo::DoQuest& data)
     if (data.pos == WorldPosition())
         return false;
 
-    if (bot->GetDistance(data.pos) > 10.0f && !data.lastReachPOI)
+    if (GetDistanceTo(data.pos) > 10.0f && !data.lastReachPOI)
     {
         // As on the way to the objective.
         if (HasCreatureAboutToAttack())

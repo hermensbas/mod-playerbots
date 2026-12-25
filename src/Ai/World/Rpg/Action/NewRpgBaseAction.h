@@ -24,6 +24,7 @@ struct POIInfo
 {
     G3D::Vector2 pos;
     int32 objectiveIdx;
+    uint32 mapId;
 };
 
 /// A base (composition) class for all new rpg actions
@@ -104,16 +105,22 @@ protected:
     void MarkUnreachable(ObjectGuid guid);
     bool IsMarkedUnreachable(ObjectGuid guid) const;
 
-    bool GetQuestPOIPosAndObjectiveIdx(uint32 questId, std::vector<POIInfo>& poiInfo, bool toComplete = false);
+    bool GetQuestPOIPosAndObjectiveIdx(uint32 questId, std::vector<POIInfo>& poiInfo, bool toComplete = false,
+                                       bool otherMaps = false);
     bool AddQuestPoi(QuestPOI const& poi, std::vector<POIInfo>& poiInfo);
-    float ResolveQuestPOIDest(Quest const* quest, int32 objectiveIdx, float& dx, float& dy, float surfaceZ,
-                              Position const* searched = nullptr);
-    float ResolveQuestTurnInDest(uint32 questId, float& dx, float& dy, float surfaceZ);
+    // For the place of a quest, on the map of the bot or on another continent.
+    Map* GetPlaceMap(uint32 mapId) const;
+    float GetSurfaceHeight(uint32 mapId, float x, float y) const;
+    // The largest float for a position on another map.
+    float GetDistanceTo(WorldPosition const& pos) const;
+    float ResolveQuestPOIDest(Quest const* quest, int32 objectiveIdx, uint32 mapId, float& dx, float& dy,
+                              float surfaceZ, Position const* searched = nullptr);
+    float ResolveQuestTurnInDest(uint32 questId, uint32 mapId, float& dx, float& dy, float surfaceZ);
     size_t PickQuestPoi(std::vector<POIInfo> const& poiInfo);
     WorldPosition SelectQuestGiverPos();
-    float NearestQuestSpawnPos(std::vector<uint32> const& creatureEntries, std::vector<uint32> const& goEntries,
-                               float& dx, float& dy, float surfaceZ);
-    std::vector<Position> QuestSpawnPositions(std::vector<uint32> const& creatureEntries,
+    float NearestQuestSpawnPos(uint32 mapId, std::vector<uint32> const& creatureEntries,
+                               std::vector<uint32> const& goEntries, float& dx, float& dy, float surfaceZ);
+    std::vector<Position> QuestSpawnPositions(uint32 mapId, std::vector<uint32> const& creatureEntries,
                                               std::vector<uint32> const& goEntries) const;
     static WorldPosition SelectRandomGrindPos(Player* bot);
     static WorldPosition SelectRandomCampPos(Player* bot);

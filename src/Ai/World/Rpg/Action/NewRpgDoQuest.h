@@ -19,6 +19,7 @@ public:
 
 protected:
     bool DoIncompleteQuest(NewRpgInfo::DoQuest& data);
+    void LogOtherContinent(uint32 questId, WorldPosition const& pos);
     // Arrival under a quest marker on a roof or a tree top (see NewRpgInfo::DoQuest::posFromSurface).
     bool IsSurfaceArrival(NewRpgInfo::DoQuest const& data);
     bool DoCompletedQuest(NewRpgInfo::DoQuest& data);

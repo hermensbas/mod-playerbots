@@ -301,8 +301,8 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
 
     if (info.IsTravelExpired())
     {
-        bool const nearer = info.moveFarPos.GetMapId() == bot->GetMapId() &&
-                            bot->GetExactDist(info.moveFarPos) < info.travelDistance * TRAVEL_NEARER_RATIO;
+        bool const nearer =
+            WorldPosition(bot).distance(info.moveFarPos) < info.travelDistance * TRAVEL_NEARER_RATIO;
 
         // Fights and rests on the way take time too. As in cmangos, the bot goes on to the same destination with a new
         // time limit. cmangos also does that for a bot that did not come nearer. Here only after a fight: a bot can run

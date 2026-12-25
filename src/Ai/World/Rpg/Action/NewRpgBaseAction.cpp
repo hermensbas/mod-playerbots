@@ -25,6 +25,7 @@
 #include "LootMgr.h"
 #include "LootValues.h"
 #include "Map.h"
+#include "MapMgr.h"
 #include "ModelIgnoreFlags.h"
 #include "MotionMaster.h"
 #include "MoveSplineInitArgs.h"
@@ -115,23 +116,85 @@ constexpr float QUEST_SPAWN_SEARCHED_RADIUS = 50.0f;
 // and a POI can be a single point.
 constexpr float QUEST_POI_AREA_MARGIN = 100.0f;
 
-// Whether a place on the map of the bot is in reach and not in an area for a higher level. Places nearer
-// than QUEST_RANGE_MIN are always good: the bot is already in that area or next to it.
-bool IsPlaceForBot(Player* bot, float x, float y)
+// The levels at which a bot goes to these continents (cmangos TravelMgr::IsLocationLevelValid).
+constexpr uint32 OUTLAND_LEVEL_MIN = 58;
+constexpr uint32 NORTHREND_LEVEL_MIN = 68;
+// The travel manager gives this distance when there is no way to another map.
+constexpr float NO_WAY_DISTANCE = 200000.0f;
+// The level of a whole zone is a mean, so a place in it can be easier than that.
+constexpr int32 ZONE_LEVEL_MARGIN = 5;
+
+// Only some areas have a level, and most zones have none. As in cmangos (TravelMgr::GetAreaLevel), the level of a
+// zone is the mean of its areas.
+std::unordered_map<uint32, int32> BuildZoneLevels()
 {
-    float const distance = bot->GetExactDist2d(x, y);
-    if (distance < QUEST_RANGE_MIN)
+    std::unordered_map<uint32, std::pair<int32, int32>> sums;
+    for (AreaTableEntry const* area : sAreaTableStore)
+        if (area->zone && area->area_level > 0)
+        {
+            sums[area->zone].first += area->area_level;
+            ++sums[area->zone].second;
+        }
+
+    std::unordered_map<uint32, int32> levels;
+    for (auto const& [zone, sum] : sums)
+        levels[zone] = sum.first / sum.second;
+
+    return levels;
+}
+
+bool IsAreaForLevel(uint32 zoneId, uint32 areaId, int32 level)
+{
+    static std::unordered_map<uint32, int32> const zoneLevels = BuildZoneLevels();
+    AreaTableEntry const* area = sAreaTableStore.LookupEntry(areaId);
+    if (area && area->area_level > 0)
+        return area->area_level <= level;
+
+    auto const zone = zoneLevels.find(zoneId);
+    return zone == zoneLevels.end() || zone->second <= level + ZONE_LEVEL_MARGIN;
+}
+
+// In 2D. For a place on another map it is the way over the nearest ship, zeppelin or portal.
+float GetDistanceToPlace(Player* bot, uint32 mapId, float x, float y)
+{
+    if (mapId == bot->GetMapId())
+        return bot->GetExactDist2d(x, y);
+
+    return WorldPosition(bot).fDist(WorldPosition(mapId, x, y, 0.0f));
+}
+
+// Whether a place is in reach and not in an area for a higher level. Places on the map of the bot that are nearer than
+// QUEST_RANGE_MIN are always good: the bot is already in that area or next to it.
+bool IsPlaceForBot(Player* bot, uint32 mapId, float x, float y)
+{
+    bool const isOtherMap = mapId != bot->GetMapId();
+    float const distance = GetDistanceToPlace(bot, mapId, x, y);
+    if (!isOtherMap && distance < QUEST_RANGE_MIN)
         return true;
 
     if (distance > GetQuestRange(bot))
         return false;
 
-    AreaTableEntry const* area =
-        sAreaTableStore.LookupEntry(bot->GetMap()->GetAreaId(bot->GetPhaseMask(), x, y, MAX_HEIGHT));
-    if (area && !area->area_level && area->zone)
-        area = sAreaTableStore.LookupEntry(area->zone);
+    if (isOtherMap)
+    {
+        MapEntry const* map = sMapStore.LookupEntry(mapId);
+        if (!map || !map->IsContinent() || distance >= NO_WAY_DISTANCE)
+            return false;
+    }
 
-    return !area || area->area_level <= int32(std::max<uint32>(bot->GetLevel(), AREA_LEVEL_MIN));
+    uint32 zoneId = 0;
+    uint32 areaId = 0;
+    sMapMgr->GetZoneAndAreaId(bot->GetPhaseMask(), zoneId, areaId, mapId, x, y, MAX_HEIGHT);
+    if (isOtherMap)
+    {
+        // The start zones of the blood elves and draenei are on the map of Outland.
+        uint32 const continent = GetVirtualMapForMapAndZone(mapId, zoneId);
+        if ((continent == MAP_OUTLAND && bot->GetLevel() < OUTLAND_LEVEL_MIN) ||
+            (continent == MAP_NORTHREND && bot->GetLevel() < NORTHREND_LEVEL_MIN))
+            return false;
+    }
+
+    return IsAreaForLevel(zoneId, areaId, int32(std::max<uint32>(bot->GetLevel(), AREA_LEVEL_MIN)));
 }
 
 // Picks one of the places as cmangos does: a random one in the nearest distance band that has any, and
@@ -648,13 +711,14 @@ bool NewRpgBaseAction::MoveFarTo(WorldPosition dest, bool countRetry)
         return true;
 
     // These are not path failures, so they do not count for the retry limit.
-    if (!botAI->CanMove() || bot->GetExactDist(dest) < 1.0f)
+    float const distance = WorldPosition(bot).distance(dest);
+    if (!botAI->CanMove() || distance < 1.0f)
         return false;
 
     // The mount action has a low relevance and the statuses take every tick, so a bot never mounted
     // for a trip. Mount at the start of a long trip of the status.
     if (countRetry && newDest && !bot->IsMounted() && !bot->IsInCombat() &&
-        bot->GetExactDist(dest) > MOUNT_TRIP_DISTANCE &&
+        distance > MOUNT_TRIP_DISTANCE &&
         botAI->DoSpecificAction("check mount state", Event(), true))
     {
         info.mountTry = getMSTime();
@@ -2197,14 +2261,15 @@ bool NewRpgBaseAction::AddQuestPoi(QuestPOI const& qPoi, std::vector<POIInfo>& p
     }
 
     // The height is read when the bot chooses the POI: a height lookup can load the terrain of a far grid.
-    if (!IsPlaceForBot(bot, dx, dy))
+    if (!IsPlaceForBot(bot, qPoi.MapId, dx, dy))
         return false;
 
-    poiInfo.push_back({{dx, dy}, qPoi.ObjectiveIndex});
+    poiInfo.push_back({{dx, dy}, qPoi.ObjectiveIndex, qPoi.MapId});
     return true;
 }
 
-bool NewRpgBaseAction::GetQuestPOIPosAndObjectiveIdx(uint32 questId, std::vector<POIInfo>& poiInfo, bool toComplete)
+bool NewRpgBaseAction::GetQuestPOIPosAndObjectiveIdx(uint32 questId, std::vector<POIInfo>& poiInfo, bool toComplete,
+                                                     bool otherMaps)
 {
     Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
     if (!quest)
@@ -2221,7 +2286,7 @@ bool NewRpgBaseAction::GetQuestPOIPosAndObjectiveIdx(uint32 questId, std::vector
     {
         for (QuestPOI const& qPoi : *poiVector)
         {
-            if (qPoi.MapId != bot->GetMapId())
+            if (!otherMaps && qPoi.MapId != bot->GetMapId())
                 continue;
 
             // not the poi pos to reward quest
@@ -2252,7 +2317,7 @@ bool NewRpgBaseAction::GetQuestPOIPosAndObjectiveIdx(uint32 questId, std::vector
     for (QuestPOI const& qPoi : *poiVector)
     {
         // The area trigger gives the exact position of a place to explore.
-        if (qPoi.MapId != bot->GetMapId() ||
+        if ((!otherMaps && qPoi.MapId != bot->GetMapId()) ||
             (qPoi.ObjectiveIndex == NewRpgHelpers::QUEST_MARKER_EXPLORE && !explorePlaces.empty()) ||
             NewRpgHelpers::IsMaterialMarker(qPoi.ObjectiveIndex) != needsMaterial ||
             !NewRpgHelpers::IsQuestMarkerOpen(bot, quest, qPoi.ObjectiveIndex))
@@ -2263,8 +2328,8 @@ bool NewRpgBaseAction::GetQuestPOIPosAndObjectiveIdx(uint32 questId, std::vector
 
     if (!needsMaterial && NewRpgHelpers::IsQuestMarkerOpen(bot, quest, NewRpgHelpers::QUEST_MARKER_EXPLORE))
         for (AreaTrigger const* place : explorePlaces)
-            if (place->map == bot->GetMapId() && IsPlaceForBot(bot, place->x, place->y))
-                poiInfo.push_back({{place->x, place->y}, NewRpgHelpers::QUEST_MARKER_EXPLORE});
+            if ((otherMaps || place->map == bot->GetMapId()) && IsPlaceForBot(bot, place->map, place->x, place->y))
+                poiInfo.push_back({{place->x, place->y}, NewRpgHelpers::QUEST_MARKER_EXPLORE, place->map});
 
     if (poiInfo.size() == 0)
     {
@@ -2283,7 +2348,7 @@ bool NewRpgBaseAction::GetQuestPOIPosAndObjectiveIdx(uint32 questId, std::vector
 // band around the bot, and sometimes in a longer band. Spawns near `searched`, a spot where the bot
 // found nothing, are left out. Without a spawn in range the point stays and the function returns
 // surfaceZ.
-float NewRpgBaseAction::ResolveQuestPOIDest(Quest const* quest, int32 objectiveIdx, float& dx, float& dy,
+float NewRpgBaseAction::ResolveQuestPOIDest(Quest const* quest, int32 objectiveIdx, uint32 mapId, float& dx, float& dy,
                                             float surfaceZ, Position const* searched)
 {
     if (!quest || objectiveIdx < 0)
@@ -2297,10 +2362,10 @@ float NewRpgBaseAction::ResolveQuestPOIDest(Quest const* quest, int32 objectiveI
         // The middle of the trigger can be in the air, or in a wall when the trigger is large.
         for (AreaTrigger const* place : NewRpgHelpers::GetExplorePlaces(quest->GetQuestId()))
         {
-            if (place->map != bot->GetMapId() || place->x != dx || place->y != dy)
+            if (place->map != mapId || place->x != dx || place->y != dy)
                 continue;
 
-            float const ground = bot->GetMap()->GetHeight(dx, dy, place->z + 2.0f);
+            float const ground = GetPlaceMap(mapId)->GetHeight(dx, dy, place->z + 2.0f);
             return ground > INVALID_HEIGHT ? ground : place->z;
         }
 
@@ -2337,10 +2402,9 @@ float NewRpgBaseAction::ResolveQuestPOIDest(Quest const* quest, int32 objectiveI
         }
     }
 
-    std::vector<Position> spawns = QuestSpawnPositions(creatureEntries, goEntries);
+    std::vector<Position> spawns = QuestSpawnPositions(mapId, creatureEntries, goEntries);
     if (QuestPOIVector const* pois = sObjectMgr->GetQuestPOIVector(quest->GetQuestId()))
     {
-        uint32 const mapId = bot->GetMapId();
         std::vector<Position> inArea;
         std::copy_if(spawns.begin(), spawns.end(), std::back_inserter(inArea), [&](Position const& spawn)
         {
@@ -2359,7 +2423,7 @@ float NewRpgBaseAction::ResolveQuestPOIDest(Quest const* quest, int32 objectiveI
     std::erase_if(spawns, [&](Position const& spawn)
     {
         return (searched && spawn.GetExactDist2d(searched) <= QUEST_SPAWN_SEARCHED_RADIUS) ||
-               !IsPlaceForBot(bot, spawn.GetPositionX(), spawn.GetPositionY());
+               !IsPlaceForBot(bot, mapId, spawn.GetPositionX(), spawn.GetPositionY());
     });
 
     if (spawns.empty())
@@ -2367,7 +2431,7 @@ float NewRpgBaseAction::ResolveQuestPOIDest(Quest const* quest, int32 objectiveI
 
     std::vector<float> distances;
     for (Position const& spawn : spawns)
-        distances.push_back(bot->GetExactDist2d(spawn));
+        distances.push_back(GetDistanceToPlace(bot, mapId, spawn.GetPositionX(), spawn.GetPositionY()));
 
     Position const& spawn = spawns[PickByDistance(distances)];
     dx = spawn.GetPositionX();
@@ -2377,7 +2441,7 @@ float NewRpgBaseAction::ResolveQuestPOIDest(Quest const* quest, int32 objectiveI
 
 // Turn-in variant: the destination is the quest ender, which can be well above the terrain, on a
 // platform or in a tower.
-float NewRpgBaseAction::ResolveQuestTurnInDest(uint32 questId, float& dx, float& dy, float surfaceZ)
+float NewRpgBaseAction::ResolveQuestTurnInDest(uint32 questId, uint32 mapId, float& dx, float& dy, float surfaceZ)
 {
     std::vector<uint32> creatureEntries;
     std::vector<uint32> goEntries;
@@ -2393,13 +2457,13 @@ float NewRpgBaseAction::ResolveQuestTurnInDest(uint32 questId, float& dx, float&
     if (creatureEntries.empty() && goEntries.empty())
         return surfaceZ;
 
-    return NearestQuestSpawnPos(creatureEntries, goEntries, dx, dy, surfaceZ);
+    return NearestQuestSpawnPos(mapId, creatureEntries, goEntries, dx, dy, surfaceZ);
 }
 
 // Moves the point to the matching spawn nearest to it in 2D and returns the height of that spawn. The
 // range covers the error of the POI polygon. Without a spawn in range the point stays and the function
 // returns surfaceZ.
-float NewRpgBaseAction::NearestQuestSpawnPos(std::vector<uint32> const& creatureEntries,
+float NewRpgBaseAction::NearestQuestSpawnPos(uint32 mapId, std::vector<uint32> const& creatureEntries,
                                              std::vector<uint32> const& goEntries, float& dx, float& dy,
                                              float surfaceZ)
 {
@@ -2407,7 +2471,7 @@ float NewRpgBaseAction::NearestQuestSpawnPos(std::vector<uint32> const& creature
     float bestDist = 100.0f;
     float bestZ = surfaceZ;
 
-    for (Position const& spawn : QuestSpawnPositions(creatureEntries, goEntries))
+    for (Position const& spawn : QuestSpawnPositions(mapId, creatureEntries, goEntries))
     {
         float const dist = spawn.GetExactDist2d(point);
         if (dist >= bestDist)
@@ -2422,12 +2486,28 @@ float NewRpgBaseAction::NearestQuestSpawnPos(std::vector<uint32> const& creature
     return bestZ;
 }
 
-// The spawn positions of the given creatures and gameobjects on the map of the bot.
-std::vector<Position> NewRpgBaseAction::QuestSpawnPositions(std::vector<uint32> const& creatureEntries,
+Map* NewRpgBaseAction::GetPlaceMap(uint32 mapId) const
+{
+    return mapId == bot->GetMapId() ? bot->GetMap() : sMapMgr->CreateBaseMap(mapId);
+}
+
+// The top surface at the point: ground or water, or INVALID_HEIGHT or less when there is none.
+float NewRpgBaseAction::GetSurfaceHeight(uint32 mapId, float x, float y) const
+{
+    Map* map = GetPlaceMap(mapId);
+    return std::max(map->GetHeight(x, y, MAX_HEIGHT), map->GetWaterLevel(x, y));
+}
+
+float NewRpgBaseAction::GetDistanceTo(WorldPosition const& pos) const
+{
+    return pos.GetMapId() == bot->GetMapId() ? bot->GetDistance(pos) : std::numeric_limits<float>::max();
+}
+
+// The spawn positions of the given creatures and gameobjects on a map.
+std::vector<Position> NewRpgBaseAction::QuestSpawnPositions(uint32 mapId, std::vector<uint32> const& creatureEntries,
                                                             std::vector<uint32> const& goEntries) const
 {
     std::vector<Position> spawns;
-    uint32 const mapId = bot->GetMapId();
     // A quest item can have many sources, and every spawn in the world is compared with them.
     auto const sorted = [](std::vector<uint32> entries)
     {
@@ -2464,7 +2544,7 @@ size_t NewRpgBaseAction::PickQuestPoi(std::vector<POIInfo> const& poiInfo)
 {
     std::vector<float> distances;
     for (POIInfo const& poi : poiInfo)
-        distances.push_back(bot->GetExactDist2d(poi.pos.x, poi.pos.y));
+        distances.push_back(GetDistanceToPlace(bot, poi.mapId, poi.pos.x, poi.pos.y));
 
     return PickByDistance(distances);
 }
@@ -2476,7 +2556,7 @@ WorldPosition NewRpgBaseAction::SelectQuestGiverPos()
     std::erase_if(givers, [&](WorldLocation const& giver)
     {
         return giver.GetMapId() != bot->GetMapId() || botAI->IsQuestGiverBlocked(WorldPosition(giver)) ||
-               !IsPlaceForBot(bot, giver.GetPositionX(), giver.GetPositionY());
+               !IsPlaceForBot(bot, giver.GetMapId(), giver.GetPositionX(), giver.GetPositionY());
     });
 
     if (givers.empty())
@@ -2697,12 +2777,12 @@ bool NewRpgBaseAction::RandomChangeStatus(std::vector<NewRpgStatus> candidateSta
                     continue;
 
                 std::vector<POIInfo> poiInfo;
-                if (!GetQuestPOIPosAndObjectiveIdx(questId, poiInfo, true))
+                if (!GetQuestPOIPosAndObjectiveIdx(questId, poiInfo, true, true))
                     continue;
 
                 float distance = std::numeric_limits<float>::max();
                 for (POIInfo const& poi : poiInfo)
-                    distance = std::min(distance, bot->GetExactDist2d(poi.pos.x, poi.pos.y));
+                    distance = std::min(distance, GetDistanceToPlace(bot, poi.mapId, poi.pos.x, poi.pos.y));
 
                 availableQuests.push_back(questId);
                 distances.push_back(distance);
@@ -2809,7 +2889,7 @@ bool NewRpgBaseAction::CheckRpgStatusAvailable(NewRpgStatus status)
                     continue;
 
                 std::vector<POIInfo> poiInfo;
-                if (GetQuestPOIPosAndObjectiveIdx(questId, poiInfo, true))
+                if (GetQuestPOIPosAndObjectiveIdx(questId, poiInfo, true, true))
                 {
                     return true;
                 }
