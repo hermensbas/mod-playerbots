@@ -73,6 +73,8 @@ protected:
 
     // True when a quest-relevant mob is within range — used during
     // travel so we yield to attack-anything instead of running past.
+    // A grind target that attacks the bot soon. The caller gives the tick to the grind action.
+    bool HasCreatureAboutToAttack();
     bool HasNearbyQuestMob(float range = 20.0f);
 
     // The nearest quest-relevant mob (kill credit or needed item drop)

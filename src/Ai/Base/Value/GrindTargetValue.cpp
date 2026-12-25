@@ -184,7 +184,9 @@ Unit* GrindTargetValue::FindTargetForGrinding(uint32 assistCount)
                 // when the bot is boxed in.
                 if (doingQuest)
                 {
-                    if (urand(0, 99) < 99)
+                    // Not a creature that attacks the bot anyway: a bot that walks on collects them. In cmangos this
+                    // rule does not apply on the way to a quest at all, only at the place of the quest.
+                    if (!IsAboutToAttack(bot, unit) && urand(0, 99) < 99)
                         continue;
                 }
                 else if (outOfAggro)
@@ -226,6 +228,21 @@ Unit* GrindTargetValue::FindTargetForGrinding(uint32 assistCount)
     }
 
     return result;
+}
+
+bool GrindTargetValue::IsAboutToAttack(Player* bot, Unit* unit)
+{
+    Creature* creature = unit ? unit->ToCreature() : nullptr;
+    if (!creature || !creature->IsHostileTo(bot) || creature->IsNeutralToAll() || creature->IsTotem())
+        return false;
+
+    // cmangos does not start a fight with a creature that is three levels higher.
+    if (int32(creature->GetLevel()) >= int32(bot->GetLevel()) + 3)
+        return false;
+
+    // CanStartAttack is forced: otherwise it is true only when the creature is near enough to attack already.
+    return bot->isInFrontInMap(creature, creature->GetAggroRange(bot) * 1.5f, static_cast<float>(M_PI) / 2.0f) &&
+           creature->CanStartAttack(bot, true);
 }
 
 bool GrindTargetValue::needForQuest(Unit* target)

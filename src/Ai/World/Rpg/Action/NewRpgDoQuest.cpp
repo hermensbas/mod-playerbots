@@ -174,6 +174,11 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
         if (HasNearbyQuestMob(15.0f))
             return false;
 
+        // ... or to a creature that attacks the bot anyway. The status moves the bot before "attack anything" gets its
+        // turn, so it must step back here.
+        if (HasCreatureAboutToAttack())
+            return false;
+
         // Note: previously yielded ~10%/tick when any hostile was
         // within 25y. That overrode the do-quest multiplier in
         // practice (combined with bots getting aggroed on the way,
@@ -443,6 +448,10 @@ bool NewRpgDoQuestAction::DoCompletedQuest(NewRpgInfo::DoQuest& data)
 
     if (bot->GetDistance(data.pos) > 10.0f && !data.lastReachPOI)
     {
+        // As on the way to the objective.
+        if (HasCreatureAboutToAttack())
+            return false;
+
         if (MoveFarTo(data.pos))
             return true;
 

@@ -9,6 +9,7 @@
 #include "Battleground.h"
 #include "ChooseRpgTargetAction.h"
 #include "Event.h"
+#include "GrindTargetValue.h"
 #include "LootObjectStack.h"
 #include "NewRpgStrategy.h"
 #include "Playerbots.h"
@@ -228,11 +229,7 @@ bool AttackAnythingAction::isUseful()
             if (travelingToPOI && IsQuestObjectiveCreature(bot, creature))
                 return true;
 
-            bool const wouldAggroAnyway = creature && creature->IsHostileTo(bot) &&
-                bot->GetDistance(creature) < creature->GetAggroRange(bot) * 1.5f &&
-                static_cast<int32>(creature->GetLevel()) <= static_cast<int32>(bot->GetLevel()) + 3 &&
-                creature->CanStartAttack(bot);
-            if (!wouldAggroAnyway)
+            if (!GrindTargetValue::IsAboutToAttack(bot, creature))
                 return false;
         }
     }

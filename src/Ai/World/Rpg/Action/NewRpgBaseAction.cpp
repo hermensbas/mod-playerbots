@@ -14,6 +14,7 @@
 #include "GatherNodeMgr.h"
 #include "GossipDef.h"
 #include "GridTerrainData.h"
+#include "GrindTargetValue.h"
 #include "IVMapMgr.h"
 #include "Item.h"
 #include "ItemTemplate.h"
@@ -1429,6 +1430,12 @@ bool NewRpgBaseAction::HasNearbyQuestMob(float range)
         return false;
 
     return NearestQuestMob(range) != nullptr;
+}
+
+bool NewRpgBaseAction::HasCreatureAboutToAttack()
+{
+    // In the air the bot does not attack (AttackAction), so it must fly on.
+    return !botAI->IsAirborne() && GrindTargetValue::IsAboutToAttack(bot, AI_VALUE(Unit*, "grind target"));
 }
 
 Creature* NewRpgBaseAction::NearestQuestMob(float range)
