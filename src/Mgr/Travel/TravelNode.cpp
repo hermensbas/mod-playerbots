@@ -1266,6 +1266,7 @@ bool TravelPath::makeShortCut(WorldPosition startPos, float maxDist, Unit* bot)
 
     float maxDistSq = maxDist * maxDist;
     float minDist = -1;
+    float nearestDist = -1;  // To the whole path, the way to the first node included.
     float totalDist = fullPath.begin()->point.sqDistance(startPos);
     std::vector<PathNodePoint> newPath;
     WorldPosition firstNode;
@@ -1278,6 +1279,9 @@ bool TravelPath::makeShortCut(WorldPosition startPos, float maxDist, Unit* bot)
         if (p.point.GetMapId() == startPos.GetMapId() && p.isWalkable())
         {
             float curDist = p.point.sqDistance(startPos);
+
+            if (nearestDist < 0.0f || curDist < nearestDist)
+                nearestDist = curDist;
 
             if (&p != &fullPath.front())
                 totalDist += p.point.sqDistance(std::prev(&p)->point);
@@ -1313,7 +1317,12 @@ bool TravelPath::makeShortCut(WorldPosition startPos, float maxDist, Unit* bot)
 
     if (newPath.empty() || minDist > maxDistSq || newPath.front().point.GetMapId() != startPos.GetMapId())
     {
-        clear();
+        // As in cmangos, a bot that is still near the path follows all of it. MoveTo2 counts a cleared path as a
+        // move, so a new path that is cleared each time keeps the bot in place. A path from before a teleport or a
+        // death is too far away: the next call finds a new one.
+        if (nearestDist < 0.0f || nearestDist > maxDistSq)
+            clear();
+
         return false;
     }
 
