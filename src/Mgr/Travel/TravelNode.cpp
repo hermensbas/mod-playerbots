@@ -74,7 +74,9 @@ namespace
     // minutes, a mage teleport as much as a walk of one minute.
     constexpr uint32 SPELL_HEARTHSTONE = 8690;
     constexpr int32 HEARTHSTONE_COST_MINUTES = 10;
-    constexpr float HOME_NODE_RANGE = 50.0f;
+    // cmangos has 50 yards, because its bots have their home at an innkeeper. A random bot has its home anywhere in a
+    // city (RandomPlayerbotMgr), and more than one in three had no node that near.
+    constexpr float HOME_NODE_RANGE = 200.0f;
 
     // Without a route a bot walks a part of the way only when that brings it this much nearer.
     constexpr float PARTIAL_PATH_MIN_GAIN = 10.0f;
