@@ -1913,6 +1913,13 @@ void RandomPlayerbotMgr::RandomTeleport(Player* bot, std::vector<WorldLocation>&
         }
 
         botAI->TeleportTo(WorldLocation(loc.GetMapId(), x, y, z, loc.GetOrientation()), true);
+
+        // As cmangos RandomTeleportForLevel: the hearthstone goes to the closest inn. With the old home, it brings the
+        // bot back to a place on the other side of the world. TeleportTo can fail, and then the home stays.
+        if (!hearth && bot->IsBeingTeleported())
+            if (TravelMgr::InnInfo const* inn = sTravelMgr.GetNearestInn(bot->GetTeamId(), loc))
+                bot->SetHomebind(inn->loc, inn->zoneId);
+
         if (pmo)
             pmo->finish();
 

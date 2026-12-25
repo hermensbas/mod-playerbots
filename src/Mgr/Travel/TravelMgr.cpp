@@ -4641,6 +4641,26 @@ const std::vector<WorldLocation> TravelMgr::GetTravelHubs(Player* bot)
     return locs;
 }
 
+TravelMgr::InnInfo const* TravelMgr::GetNearestInn(TeamId team, WorldLocation const& pos) const
+{
+    InnInfo const* nearest = nullptr;
+    float minDistance = 0.0f;
+    for (InnInfo const& inn : team == TEAM_ALLIANCE ? allianceInnCache : hordeInnCache)
+    {
+        if (inn.loc.GetMapId() != pos.GetMapId())
+            continue;
+
+        float const distance = pos.GetExactDistSq(inn.loc);
+        if (nearest && distance >= minDistance)
+            continue;
+
+        minDistance = distance;
+        nearest = &inn;
+    }
+
+    return nearest;
+}
+
 std::vector<WorldLocation> TravelMgr::GetCityLocations(Player* bot)
 {
     uint32 level = bot->GetLevel();
@@ -4990,11 +5010,18 @@ void TravelMgr::PrepareDestinationCache()
             }
             else if (creatureTemplate->npcflag & UNIT_NPC_FLAG_INNKEEPER)
             {
+                WorldPosition loc(mapId, x + cos(orient) * 5.0f, y + sin(orient) * 5.0f, z + 0.5f, orient + M_PI);
+
+                // A city has no level bracket, but a bot can have its home there.
+                if (forHorde)
+                    hordeInnCache.push_back({loc, areaId});
+                if (forAlliance)
+                    allianceInnCache.push_back({loc, areaId});
+
                 if (zone2LevelBracket.find(areaId) == zone2LevelBracket.end())
                     continue;
 
                 LevelBracket bracket = zone2LevelBracket[areaId];
-                WorldPosition loc(mapId, x + cos(orient) * 5.0f, y + sin(orient) * 5.0f, z + 0.5f, orient + M_PI);
                 for (uint32 i = bracket.low; i <= bracket.high; i++)
                 {
                     if (forHorde)
