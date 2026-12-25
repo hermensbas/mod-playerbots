@@ -162,12 +162,8 @@ public:
 
     void setPath(std::vector<WorldPosition> path1) { path = path1; }
 
-    void setPathAndCost(std::vector<WorldPosition> path1, float speed)
-    {
-        setPath(path1);
-        calculateCost(true);
-        extraCost = distance / speed;
-    }
+    void setDistance(float distance1) { distance = distance1; }
+    void setExtraCost(float extraCost1) { extraCost = extraCost1; }
 
     void setPathType(TravelNodePathType pathType1) { pathType = pathType1; }
 
@@ -621,6 +617,8 @@ public:
         return findNode(node) != nodes.end();
     }
     float getTotalDistance();
+    // The time of the route in seconds, or -1 when the bot cannot use one of the links (cmangos).
+    float getTotalCost(Player* bot, uint32 cGold);
 
     std::vector<TravelNode*> getNodes() { return nodes; }
 
@@ -918,6 +916,11 @@ private:
 
     TravelNodeMap(TravelNodeMap&&) = delete;
     TravelNodeMap& operator=(TravelNodeMap&&) = delete;
+
+    // Is the walk that a path search found faster than the route with a flight, ship or lift?
+    static bool IsWalkFaster(TravelNodeRoute& route, WorldPosition startPos, WorldPosition endPos,
+                             std::vector<WorldPosition> const& walkPath, std::vector<WorldPosition> const& startPath,
+                             std::vector<WorldPosition> const& endPath, Unit* unit);
 
     // Taxi graph internals
     void BuildTaxiGraph();

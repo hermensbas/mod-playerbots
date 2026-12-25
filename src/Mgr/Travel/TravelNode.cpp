@@ -113,6 +113,43 @@ namespace
     // cmangos generateTransportNodes skips this gameobject (a plunger).
     constexpr uint32 PLUNGER_DISPLAY_ID = 808;
 
+    // The speed of a taxi, and of a transport without a speed, in yards per second (cmangos).
+    constexpr float TAXI_FLIGHT_SPEED = 36.0f;
+    constexpr float DEFAULT_TRANSPORT_SPEED = 30.0f;
+
+    // A stored ride longer than this, or with a longer time than a day, is broken data (cmangos).
+    constexpr float MAX_RIDE_LENGTH = 100000.0f;
+    constexpr float MAX_RIDE_TIME = float(DAY);
+
+    // A route with a ride is not needed when the walk ends this near to the destination and is not slower (cmangos).
+    constexpr float WALK_INSTEAD_OF_RIDE_RANGE = 40.0f;
+
+    // The length of a ride. The jump to another map does not count.
+    float GetPathLengthSameMap(std::vector<WorldPosition> const& path)
+    {
+        float length = 0.0f;
+        for (size_t i = 1; i < path.size(); ++i)
+            if (path[i].GetMapId() == path[i - 1].GetMapId())
+                length += path[i].GetExactDist(&path[i - 1]);
+
+        return length;
+    }
+
+    // The time of a ride in seconds: the transport speeds up, and slows down before the stop.
+    float GetTransportRideTime(float distance, float speed, float acceleration)
+    {
+        if (distance <= 0.0f || speed <= 0.0f)
+            return 0.0f;
+
+        if (acceleration <= 0.0f)
+            return distance / speed;
+
+        if (distance < speed * speed / acceleration)
+            return 2.0f * std::sqrt(distance / acceleration);
+
+        return distance / speed + speed / acceleration;
+    }
+
     // Height of the dock above the stop of a ship or zeppelin, by display id (cmangos values).
     float GetShipDockHeight(uint32 displayId)
     {
@@ -234,6 +271,43 @@ namespace
             list += (list.empty() ? "" : ",") + std::to_string(id);
 
         return list;
+    }
+
+    // cmangos load hotfix. Older exports give each flight and ride a length of 0.1 yards, a flight a time that is 100
+    // times too short, and some rides no time. Then a flight looks like the shortest way to everything.
+    bool RepairRideCost(TravelNodePath& path)
+    {
+        bool const isFlight = path.getPathType() == TravelNodePathType::flightPath;
+        if ((!isFlight && path.getPathType() != TravelNodePathType::transport) || path.GetPath().size() < 2)
+            return false;
+
+        float const length = GetPathLengthSameMap(path.GetPath());
+        if (!std::isfinite(length) || length <= 0.0f || length > MAX_RIDE_LENGTH)
+            return false;
+
+        if (isFlight)
+        {
+            // The gryphons of Acherus are flights without a taxi path: they keep their time.
+            if (!sTaxiPathStore.LookupEntry(path.getPathObject()))
+                return false;
+
+            path.setDistance(length);
+            path.setExtraCost(length / TAXI_FLIGHT_SPEED);
+            return true;
+        }
+
+        bool const isUnmeasured = path.getDistance() <= 0.2f && path.getExtraCost() <= 0.05f;
+        bool const isBroken = !std::isfinite(path.getExtraCost()) || path.getExtraCost() > MAX_RIDE_TIME;
+        if (!isUnmeasured && !isBroken)
+            return false;
+
+        GameObjectTemplate const* goInfo = sObjectMgr->GetGameObjectTemplate(path.getPathObject());
+        if (!goInfo || goInfo->type != GAMEOBJECT_TYPE_MO_TRANSPORT || !goInfo->moTransport.moveSpeed)
+            return false;
+
+        path.setDistance(length);
+        path.setExtraCost(GetTransportRideTime(length, goInfo->moTransport.moveSpeed, goInfo->moTransport.accelRate));
+        return true;
     }
 
     // Create the base map and the grid at the position, with its terrain and navmesh tile.
@@ -1624,6 +1698,26 @@ float TravelNodeRoute::getTotalDistance()
     return totalLength;
 }
 
+float TravelNodeRoute::getTotalCost(Player* bot, uint32 cGold)
+{
+    float totalCost = 0.0f;
+    for (size_t i = 1; i < nodes.size(); ++i)
+    {
+        if (!nodes[i - 1]->hasPathTo(nodes[i]))
+            return -1.0f;
+
+        TravelNodePath* link = nodes[i - 1]->getPathTo(nodes[i]);
+        float const linkCost = link->getCost(bot, cGold);
+        if (linkCost < 0.0f)
+            return -1.0f;
+
+        cGold -= std::min(cGold, link->getPrice());
+        totalCost += linkCost;
+    }
+
+    return totalCost;
+}
+
 TravelPath TravelNodeRoute::BuildPath(std::vector<WorldPosition> pathToStart, std::vector<WorldPosition> pathToEnd,
                                       [[maybe_unused]] Unit* bot)
 {
@@ -2843,6 +2937,55 @@ bool TravelNodeMap::GetFullPath(TravelPlan& plan,
 // through the node graph and assemble with buildPath. The cmangos
 // MovementActions dispatch (Phase B) calls this. Coexists with GetFullPath above
 // (modpb's TravelPlan-based resolver), removed in Phase C.
+// cmangos getFullPath: a walk that ends near the destination, against a route with a flight, ship or lift.
+bool TravelNodeMap::IsWalkFaster(TravelNodeRoute& route, WorldPosition startPos, WorldPosition endPos,
+                                 std::vector<WorldPosition> const& walkPath,
+                                 std::vector<WorldPosition> const& startPath,
+                                 std::vector<WorldPosition> const& endPath, Unit* unit)
+{
+    if (!unit || unit->GetTransport() || startPos.GetMapId() != endPos.GetMapId() || walkPath.size() < 2 ||
+        !endPos.isPathTo(walkPath, WALK_INSTEAD_OF_RIDE_RANGE))
+        return false;
+
+    Player* bot = unit->ToPlayer();
+    bool hasRide = false;
+    std::vector<TravelNode*> const routeNodes = route.getNodes();
+    for (size_t i = 1; i < routeNodes.size(); ++i)
+    {
+        if (!routeNodes[i - 1]->hasPathTo(routeNodes[i]))
+            continue;
+
+        TravelNodePath* link = routeNodes[i - 1]->getPathTo(routeNodes[i]);
+        if (link->getPathType() != TravelNodePathType::walk)
+        {
+            hasRide = true;
+            continue;
+        }
+
+        // Strong creatures make the cost of a link higher than its time, so the times cannot be compared.
+        for (uint8 const level : link->getMaxLevelCreature())
+            if (bot && level > bot->GetLevel() + 10)
+                return false;
+    }
+
+    float const runSpeed = unit->GetSpeed(MOVE_RUN);
+    if (!hasRide || runSpeed <= 0.0f)
+        return false;
+
+    // The bot swims slower than it runs, so the length says nothing about the time.
+    for (size_t i = 0; i < walkPath.size(); i += 8)
+        if (WorldPosition(walkPath[i]).isInWater())
+            return false;
+
+    float const rideCost =
+        route.getTotalCost(bot, bot ? (bot->isTaxiCheater() ? uint32(MAX_MONEY_AMOUNT) : bot->GetMoney()) : 0);
+    if (rideCost < 0.0f)
+        return false;
+
+    float const walkToRide = GetPathLengthSameMap(startPath) + GetPathLengthSameMap(endPath);
+    return GetPathLengthSameMap(walkPath) / runSpeed <= rideCost + walkToRide / runSpeed;
+}
+
 TravelPath TravelNodeMap::getFullPath(WorldPosition startPos, WorldPosition endPos, Unit* unit)
 {
     TravelPath movePath;
@@ -2880,6 +3023,7 @@ TravelPath TravelNodeMap::getFullPath(WorldPosition startPos, WorldPosition endP
     // the pure navmesh could not round the obstacle in one resolve).
     float const rawProbeGap = beginPath.empty() ? -1.0f : endPos.distance(beginPath.back());
     size_t const rawProbePts = beginPath.size();
+    std::vector<WorldPosition> const walkPath = beginPath;
 
     // Route selection with validated dense begin AND tail legs (getRoute
     // parity with the reference): candidate node cycling, transport-aware
@@ -2905,6 +3049,12 @@ TravelPath TravelNodeMap::getFullPath(WorldPosition startPos, WorldPosition endP
                   startPos.GetMapId(), uint32(beginPath.size()), walkPart ? "walks a part" : "stops");
 
         return walkPart ? TravelPath(beginPath) : movePath;
+    }
+
+    if (IsWalkFaster(route, startPos, endPos, walkPath, beginPath, endPath, unit))
+    {
+        s_lastRouteFailReason = "the walk is faster than the ride";
+        return TravelPath(walkPath);
     }
 
     // buildPath gets no unit on purpose: with one it rebuilds missing
@@ -3177,7 +3327,8 @@ void TravelNodeMap::generateTransportNodes()
             continue;
 
         uint32 pathId = data->moTransport.taxiPathId;
-        float moveSpeed = data->moTransport.moveSpeed;
+        float const moveSpeed = data->moTransport.moveSpeed ? data->moTransport.moveSpeed : DEFAULT_TRANSPORT_SPEED;
+        float const acceleration = data->moTransport.accelRate;
         if (pathId >= sTaxiPathNodesByPath.size())
             continue;
 
@@ -3217,6 +3368,15 @@ void TravelNodeMap::generateTransportNodes()
         std::vector<WorldPosition> ppath;
         TravelNode* prevNode = nullptr;
 
+        auto const makeRide = [&]()
+        {
+            float const length = GetPathLengthSameMap(ppath);
+            TravelNodePath ride(length, GetTransportRideTime(length, moveSpeed, acceleration),
+                                (uint8)TravelNodePathType::transport, itr.first, true);
+            ride.setPath(ppath);
+            return ride;
+        };
+
         // Loop over the path and connect stop locations.
         for (TransportPoint const& point : transportPoints)
         {
@@ -3239,10 +3399,8 @@ void TravelNodeMap::generateTransportNodes()
                 }
                 else
                 {
-                    TravelNodePath travelPath(0.1f, 0.0, (uint8)TravelNodePathType::transport, itr.first, true);
-                    travelPath.setPathAndCost(ppath, moveSpeed);
                     // From the earlier stop to this stop, the direction in which the points run.
-                    prevNode->setPathTo(node, travelPath);
+                    prevNode->setPathTo(node, makeRide());
                     ppath.clear();
                     ppath.push_back(pos);
                 }
@@ -3265,12 +3423,7 @@ void TravelNodeMap::generateTransportNodes()
                 TravelNode* node = TravelNodeMap::instance().getNode(pos, nullptr, 5.0f);
 
                 if (node != prevNode)
-                {
-                    TravelNodePath travelPath(0.1f, 0.0, (uint8)TravelNodePathType::transport, itr.first, true);
-                    travelPath.setPathAndCost(ppath, moveSpeed);
-
-                    prevNode->setPathTo(node, travelPath);
-                }
+                    prevNode->setPathTo(node, makeRide());
             }
         }
         ppath.clear();
@@ -3791,9 +3944,8 @@ void TravelNodeMap::generateTaxiPaths()
         if (endNode->fDist(ppath.back()) > TAXI_PATH_NODE_TOLERANCE)
             ppath.push_back(*endNode->getPosition());
 
-        float totalTime = startPos.getPathLength(ppath) / (450 * 8.0f);
-
-        TravelNodePath travelPath(0.1f, totalTime, (uint8)TravelNodePathType::flightPath, i, true);
+        float const length = GetPathLengthSameMap(ppath);
+        TravelNodePath travelPath(length, length / TAXI_FLIGHT_SPEED, (uint8)TravelNodePathType::flightPath, i, true);
         travelPath.setPath(ppath);
 
         // Keep a walk link that works. The lookup by taxi position can give a node that is not a flight
@@ -4501,6 +4653,7 @@ void TravelNodeMap::RepairLoadedPaths()
     uint32 extended = 0;
     uint32 trimmed = 0;
     uint32 misplaced = 0;
+    uint32 recosted = 0;
 
     for (TravelNode* node : nodes)
     {
@@ -4575,13 +4728,17 @@ void TravelNodeMap::RepairLoadedPaths()
 
             if (changed)
                 path.setPath(points);
+
+            if (RepairRideCost(path))
+                ++recosted;
         }
     }
 
     LOG_INFO("playerbots",
              ">> Repaired travelNode paths: {} transport paths reversed, {} flight paths extended, {} walk path ends "
-             "trimmed, {} walk paths away from their nodes pathed live.",
-             reversed, extended, trimmed, misplaced);
+             "trimmed, {} walk paths away from their nodes pathed live, {} flights and rides with a new length and "
+             "time.",
+             reversed, extended, trimmed, misplaced, recosted);
 }
 
 void TravelNodeMap::calcMapOffset()

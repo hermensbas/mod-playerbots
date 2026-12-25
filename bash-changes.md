@@ -232,7 +232,8 @@ together, but a long trip can still end in front of a mountain or the sea. For s
 
 - A travel node is a place where bots want to go, or that they must pass to get somewhere.
 - A link says that a bot can go from one node to another. The server has tested it.
-- A route is a chain of links to a far place.
+- A route is a chain of links to a far place. The bot takes the fastest one, with the real time of each flight and ship.
+  When walking all the way is faster than a flight or ship, it walks.
 
 Bots try the direct way first. They use the nodes when that way does not arrive.
 
