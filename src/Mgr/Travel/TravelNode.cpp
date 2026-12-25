@@ -858,14 +858,21 @@ bool TravelNode::cropUselessLinks()
 {
     bool hasRemoved = false;
 
+    // As cmangos: a useless link is removed in both directions. But a portal, ride or flight in the other direction
+    // stays: a generation does not make each of them again.
+    auto const removeBothWays = [](TravelNode* from, TravelNode* to)
+    {
+        from->removeLinkTo(to);
+        if (to->hasLinkTo(from) && to->getPathTo(from)->getPathType() == TravelNodePathType::walk)
+            to->removeLinkTo(from);
+    };
+
     for (auto& firstLink : *getPaths())
     {
         TravelNode* farNode = firstLink.first;
-        // As cmangos: a useless link is removed in both directions.
         if (this->hasLinkTo(farNode) && this->isUselessLink(farNode))
         {
-            this->removeLinkTo(farNode);
-            farNode->removeLinkTo(this);
+            removeBothWays(this, farNode);
             hasRemoved = true;
 
             if (sPlayerbotAIConfig.HasLog("crop.csv"))
@@ -882,8 +889,7 @@ bool TravelNode::cropUselessLinks()
 
         if (farNode->hasLinkTo(this) && farNode->isUselessLink(this))
         {
-            farNode->removeLinkTo(this);
-            this->removeLinkTo(farNode);
+            removeBothWays(farNode, this);
             hasRemoved = true;
 
             if (sPlayerbotAIConfig.HasLog("crop.csv"))
