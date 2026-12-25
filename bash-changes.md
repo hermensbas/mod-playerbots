@@ -238,8 +238,8 @@ together, but a long trip can still end in front of a mountain or the sea. For s
 Bots try the direct way first. They use the nodes when that way does not arrive.
 
 The nodes come from SQL files: the node set of cmangos for WotLK, plus the innkeepers, flight masters and spirit
-healers of this world database that were missing. The pictures in `travelnodes/` show the nodes and walking links of
-each zone.
+healers of this world database that were missing. One of the files removes 351 links that no bot can walk. The
+pictures in `travelnodes/` show the nodes and walking links of each zone.
 
 ### Travel node generation
 
