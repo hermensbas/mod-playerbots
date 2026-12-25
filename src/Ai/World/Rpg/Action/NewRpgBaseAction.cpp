@@ -1367,7 +1367,8 @@ bool NewRpgBaseAction::TryLootQuestGO(ObjectGuid& pursuedGO, float searchRange)
                 // Unreachable: un-commit and remember, so the picker
                 // below tries a DIFFERENT spawn next tick instead of
                 // re-committing this one forever.
-                MarkUnreachable(pursuedGO);
+                if (!IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL))
+                    MarkUnreachable(pursuedGO);
                 pursuedGO.Clear();
                 return false;
             }
@@ -1406,7 +1407,8 @@ bool NewRpgBaseAction::TryLootQuestGO(ObjectGuid& pursuedGO, float searchRange)
     {
         if (MoveWorldObjectTo(best->GetGUID(), lootRange))
             return true;
-        MarkUnreachable(pursuedGO);
+        if (!IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL))
+            MarkUnreachable(pursuedGO);
         pursuedGO.Clear();
         return false;
     }
@@ -1418,7 +1420,7 @@ bool NewRpgBaseAction::TryLootQuestGO(ObjectGuid& pursuedGO, float searchRange)
 bool NewRpgBaseAction::TryBuyQuestItem(float searchRange)
 {
     if (!bot->IsAlive() || bot->IsBeingTeleported() || bot->IsInFlight() || bot->GetVehicle() ||
-        bot->GetTransport() || botAI->IsAirborne())
+        bot->GetTransport() || botAI->IsAirborne() || IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL))
         return false;
 
     NewRpgInfo& info = botAI->rpgInfo;
@@ -1608,6 +1610,10 @@ bool NewRpgBaseAction::TryUseQuestItem(ObjectGuid& pursuedGO, ObjectGuid& pursue
 {
     if (!bot->IsAlive() || bot->IsBeingTeleported() || bot->IsInFlight() ||
         bot->GetVehicle() || bot->GetTransport() || botAI->IsAirborne())
+        return false;
+
+    // A move fails while the bot is busy with the last one. That says nothing about the target.
+    if (IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL))
         return false;
 
     NewRpgInfo& info = botAI->rpgInfo;

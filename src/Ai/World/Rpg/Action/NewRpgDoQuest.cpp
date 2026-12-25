@@ -36,6 +36,9 @@ constexpr float POI_REACH_DISTANCE = 10.0f;
 // A quest without progress at this many markers in a row is left alone.
 constexpr uint32 MAX_EMPTY_MARKERS = 5;
 
+// A quest creature that the bot cannot go to is left alone for this time.
+constexpr uint32 UNREACHED_MOB_WAIT = MINUTE * IN_MILLISECONDS;
+
 // All that the bot has for the objectives of the quest, to see whether it changes.
 uint32 GetQuestProgress(Player* bot, uint32 questId)
 {
@@ -323,7 +326,14 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
             // yield above hands off to combat.
             step = "goes to a quest creature";
             if (Creature* mob = NearestQuestMob(sPlayerbotAIConfig.SightDistance))
-                return MoveWorldObjectTo(mob->GetGUID());
+            {
+                if (MoveWorldObjectTo(mob->GetGUID()))
+                    return true;
+
+                // Under water, on another level, or next to the bot but not a target: take another one.
+                if (!IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL))
+                    botAI->rpgInfo.SetQuestTargetUsed(mob->GetGUID(), UNREACHED_MOB_WAIT);
+            }
 
             // Nothing to kill or gather in sight: roam briefly, but once
             // this cluster has been dry for the scout window, fall
