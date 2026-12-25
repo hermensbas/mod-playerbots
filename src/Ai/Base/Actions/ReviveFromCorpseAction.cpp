@@ -18,11 +18,32 @@
 // Top of the default start-zone brackets (Playerbots.ZoneBracket.*).
 constexpr uint32 START_ZONE_GRAVEYARD_MAX_LEVEL = 12;
 
-// After this many deaths without experience in between, a bot without a player goes to another place.
-constexpr uint32 DEATHS_BEFORE_TELEPORT = 3;
+// After this many deaths without experience in between, a random bot revives at another place. At its corpse 3 of 10 bots
+// die again within 5 minutes, at the graveyard 2 of 10, and at a random place 1 of 20.
+constexpr uint32 DEATHS_BEFORE_TELEPORT = 2;
+// After this many, a bot does not run to its corpse any more.
+constexpr uint32 DEATHS_BEFORE_SPIRIT_HEALER = 3;
 
 // A ghost that is dead for longer than this, in seconds, teleports to the graveyard (cmangos).
 constexpr time_t MAX_GRAVEYARD_WALK_TIME = 10 * MINUTE;
+
+static bool GoElsewhereAfterDeaths(PlayerbotAI* botAI)
+{
+    // Not away from a player or a group.
+    Player* bot = botAI->GetBot();
+    if (botAI->HasGameClientMaster() || bot->GetGroup() || !sRandomPlayerbotMgr.IsRandomBot(bot))
+        return false;
+
+    AiObjectContext* context = botAI->GetAiObjectContext();
+    if (AI_VALUE(uint32, "death count") < DEATHS_BEFORE_TELEPORT)
+        return false;
+
+    SET_AI_VALUE(uint32, "death count", 0);
+    LOG_DEBUG("playerbots", "Bot {} died {} times in a row, revives at another place", bot->GetName(),
+              DEATHS_BEFORE_TELEPORT);
+    sRandomPlayerbotMgr.Revive(bot);
+    return true;
+}
 
 bool ReviveFromCorpseAction::Execute(Event event)
 {
@@ -95,21 +116,8 @@ bool FindCorpseAction::Execute(Event /*event*/)
     //         sPlayerbotAIConfig.FarDistance)) return false;
     // }
 
-    uint32 dCount = AI_VALUE(uint32, "death count");
-
-    if (!botAI->HasGameClientMaster())
-    {
-        if (dCount >= DEATHS_BEFORE_TELEPORT)
-        {
-            // LOG_INFO("playerbots", "Bot {} {}:{} <{}>: died too many times, was revived and teleported",
-            //     bot->GetGUID().ToString().c_str(), bot->GetTeamId() == TEAM_ALLIANCE ? "A" : "H", bot->GetLevel(),
-            //     bot->GetName().c_str());
-            context->GetValue<uint32>("death count")->Set(0);
-            // sRandomPlayerbotMgr.RandomTeleportForLevel(bot);
-            sRandomPlayerbotMgr.Revive(bot);
-            return true;
-        }
-    }
+    if (GoElsewhereAfterDeaths(botAI))
+        return true;
 
     WorldPosition botPos(bot);
     WorldPosition corpsePos(corpse);
@@ -185,7 +193,7 @@ bool FindCorpseAction::Execute(Event /*event*/)
             moved = true;
         else
         {
-            if (deadTime < 10 * MINUTE && dCount < DEATHS_BEFORE_TELEPORT)
+            if (deadTime < 10 * MINUTE && AI_VALUE(uint32, "death count") < DEATHS_BEFORE_SPIRIT_HEALER)
             {
                 moved =
                     MoveTo(moveToPos.GetMapId(), moveToPos.GetPositionX(), moveToPos.GetPositionY(), moveToPos.GetPositionZ(), false, false);
@@ -313,6 +321,10 @@ bool SpiritHealerAction::Execute(Event /*event*/)
         botAI->TellError("I am not a spirit");
         return false;
     }
+
+    // Most bots come back at the graveyard. cmangos too looks at the number of deaths before anything else.
+    if (GoElsewhereAfterDeaths(botAI))
+        return true;
 
     time_t const deadTime = time(nullptr) - corpse->GetGhostTime();
 
