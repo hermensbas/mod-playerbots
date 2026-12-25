@@ -120,6 +120,8 @@ def main():
     parser.add_argument('--out', default=f'{MODULE}/travelnodes', help='folder for the pictures')
     options = parser.parse_args()
 
+    if options.client:
+        Client(options.client)  # stops here when the folder is wrong
     nodes, points = read_database(options.conf) if options.conf else read_files()
     paths = group_paths(points)
     print(f'{len(nodes)} nodes, {len(paths)} walking links')

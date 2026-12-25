@@ -1,4 +1,4 @@
-"""Read files from the MPQ archives of a WoW 3.3.5a client. Only what the map tiles need: zlib and bzip2, not encrypted."""
+"""Read files from the MPQ archives of a WoW 3.3.5a client. Only what the map tiles need: zlib and bzip2."""
 import bz2
 import os
 import struct
@@ -105,6 +105,8 @@ class Client:
             data = folder
         paths = (os.path.join(data, f'{name}.MPQ') for name in ARCHIVES)
         self.archives = [Archive(p) for p in paths if os.path.exists(p)]
+        if not self.archives:
+            raise SystemExit(f'No game client in {folder}: there is no Data/common.MPQ')
 
     def read(self, name):
         for archive in self.archives:
