@@ -2293,10 +2293,15 @@ float NewRpgBaseAction::ResolveQuestPOIDest(Quest const* quest, int32 objectiveI
 
     if (objectiveIdx == NewRpgHelpers::QUEST_MARKER_EXPLORE)
     {
-        // The middle of the trigger can be in the air.
+        // The middle of the trigger can be in the air, or in a wall when the trigger is large.
         for (AreaTrigger const* place : NewRpgHelpers::GetExplorePlaces(quest->GetQuestId()))
-            if (place->map == bot->GetMapId() && place->x == dx && place->y == dy)
-                return bot->GetMap()->GetHeight(dx, dy, place->z + 2.0f);
+        {
+            if (place->map != bot->GetMapId() || place->x != dx || place->y != dy)
+                continue;
+
+            float const ground = bot->GetMap()->GetHeight(dx, dy, place->z + 2.0f);
+            return ground > INVALID_HEIGHT ? ground : place->z;
+        }
 
         creatureEntries = NewRpgHelpers::GetTalkCreaturesForQuest(quest->GetQuestId());
     }
