@@ -173,6 +173,10 @@ struct NewRpgInfo
     // The destination of the last move that does not count for the retry limit (the approach to a
     // quest giver, quest object or mob). It has its own give-up rules.
     WorldPosition moveObjectPos;
+    // The last step of the movement code (EmitDebugMove), for the log line of a trip that ends. String literals.
+    char const* lastMoveStep = "none";
+    char const* lastMoveResult = "";
+    uint32 lastMoveTime = 0;
     // The time of the last mount for a trip (MoveFarTo).
     uint32 mountTry{0};
     static constexpr uint32 MOVE_FAR_MAX_RETRY = 10;

@@ -325,8 +325,16 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
         if (!nearer)
             BlockDestination();
 
-        LOG_DEBUG("playerbots", "[New RPG] {} ends status {}: the trip takes too long ({})", bot->GetName(),
-                  uint32(status), nearer ? "came nearer" : "not nearer");
+        char const* const doing = bot->IsInCombat()   ? "in combat"
+                                  : bot->isMoving()   ? "moving"
+                                  : bot->IsRooted()   ? "rooted"
+                                  : bot->IsSitState() ? "sitting"
+                                                      : "standing";
+        LOG_DEBUG("playerbots", "[New RPG] {} ends status {}: the trip takes too long ({}), {:.0f} of {:.0f} yards "
+                  "left, last step {} {} {} seconds ago, {}", bot->GetName(), uint32(status),
+                  nearer ? "came nearer" : "not nearer", WorldPosition(bot).distance(info.moveFarPos),
+                  info.travelDistance, info.lastMoveStep, info.lastMoveResult,
+                  GetMSTimeDiffToNow(info.lastMoveTime) / IN_MILLISECONDS, doing);
         info.ChangeToIdle();
         return true;
     }

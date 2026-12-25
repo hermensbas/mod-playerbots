@@ -169,6 +169,10 @@ MovementAction::MovementAction(PlayerbotAI* botAI, std::string const name) : Act
 
 void MovementAction::EmitDebugMove(char const* method, char const* generator, float x, float y, float z, char const* extra)
 {
+    botAI->rpgInfo.lastMoveStep = method;
+    botAI->rpgInfo.lastMoveResult = generator;
+    botAI->rpgInfo.lastMoveTime = getMSTime();
+
     if (!botAI->HasStrategy("debug move", BOT_STATE_NON_COMBAT))
         return;
 
