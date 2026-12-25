@@ -30,6 +30,7 @@
 #include <array>
 #include <cstdio>
 #include <filesystem>
+#include <future>
 #include <iomanip>
 #include <map>
 #include <queue>
@@ -4051,48 +4052,51 @@ void TravelNodeMap::SetMobAvoidArea(std::vector<TravelNode*> const& mapNodes)
     LOG_INFO("playerbots", ">> Marked mob avoidance areas around {} hostile spawns.", marked);
 }
 
-void TravelNodeMap::generateWalkPaths()
+void TravelNodeMap::generateWalkPathMap(uint32 mapId)
 {
-    // Pathfinder
-    std::vector<WorldPosition> ppath;
-
-    std::map<uint32, bool> nodeMaps;
-
-    for (auto& startNode : TravelNodeMap::instance().getNodes())
+    for (auto& startNode : TravelNodeMap::instance().getNodes(WorldPosition(mapId, 1, 1)))
     {
-        nodeMaps[startNode->GetMapId()] = true;
-    }
+        if (startNode->isLinked())
+            continue;
 
-    for (auto& map : nodeMaps)
-    {
-        for (auto& startNode : TravelNodeMap::instance().getNodes(WorldPosition(map.first, 1, 1)))
+        for (auto& endNode : TravelNodeMap::instance().getNodes(*startNode->getPosition(), WALK_LINK_RANGE))
         {
-            if (startNode->isLinked())
+            // A linked transport node already has its paths.
+            if (endNode->isTransport() && endNode->isLinked())
                 continue;
 
-            for (auto& endNode : TravelNodeMap::instance().getNodes(*startNode->getPosition(), WALK_LINK_RANGE))
-            {
-                // A linked transport node already has its paths (as cmangos generateWalkPathMap).
-                if (endNode->isTransport() && endNode->isLinked())
-                    continue;
+            if (startNode == endNode)
+                continue;
 
-                if (startNode == endNode)
-                    continue;
+            if (startNode->hasCompletePathTo(endNode))
+                continue;
 
-                if (startNode->hasCompletePathTo(endNode))
-                    continue;
+            if (startNode->GetMapId() != endNode->GetMapId())
+                continue;
 
-                if (startNode->GetMapId() != endNode->GetMapId())
-                    continue;
-
-                startNode->BuildPath(endNode, nullptr, false);
-            }
-
-            startNode->setLinked(true);
+            startNode->BuildPath(endNode, nullptr, false);
         }
-    }
 
-    LOG_INFO("playerbots", ">> Generated paths for {} nodes.", TravelNodeMap::instance().getNodes().size());
+        startNode->setLinked(true);
+    }
+}
+
+void TravelNodeMap::generateWalkPaths()
+{
+    std::set<uint32> nodeMaps;
+    for (TravelNode* node : getNodes())
+        nodeMaps.insert(node->GetMapId());
+
+    // As in cmangos, each map has its own thread. A walk link stays on its map, so two threads never use the same node,
+    // grid or navmesh query.
+    std::vector<std::future<void>> calculations;
+    for (uint32 mapId : nodeMaps)
+        calculations.push_back(std::async(std::launch::async, [this, mapId] { generateWalkPathMap(mapId); }));
+
+    for (std::future<void>& calculation : calculations)
+        calculation.get();
+
+    LOG_INFO("playerbots", ">> Generated paths for {} nodes.", getNodes().size());
 }
 
 void TravelNodeMap::generateTaxiPaths()

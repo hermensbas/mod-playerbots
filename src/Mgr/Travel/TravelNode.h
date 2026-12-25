@@ -859,6 +859,7 @@ public:
 
     // On each map with one of these nodes.
     void SetMobAvoidArea(std::vector<TravelNode*> const& mapNodes);
+    void generateWalkPathMap(uint32 mapId);
     void generateWalkPaths();
     void removeLowNodes(std::unordered_set<TravelNode*> const& oldNodes);
     void removeUselessPaths();
