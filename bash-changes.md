@@ -269,7 +269,7 @@ request in the playerbots database for the next server start. That start does th
 With empty tables, it makes all nodes. The server never does that by itself; it only writes an error to the log.
 
 You normally do not need a full generation, because the SQL files have the nodes and links. It is useful after a change
-of the map data or the world database. The server start waits until it is done: about 13 minutes on the test server.
+of the map data or the world database. The server start waits until it is done: about 18 minutes on the test server.
 After the line `Saved` in the log, the server still writes to the database for half a minute. Make a backup of the three
 tables first:
 
