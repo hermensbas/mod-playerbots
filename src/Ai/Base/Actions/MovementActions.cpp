@@ -3541,8 +3541,13 @@ bool MovementAction::CanLandAt(WorldPosition const& position)
     float const y = position.GetPositionY();
     float const z = position.GetPositionZ();
 
+    // A little higher: a place on the bottom of the water, or of the lava, can be just below the ground, where this core
+    // sees no liquid. In a liquid the bot cannot mount again.
+    float const aboveGround = std::max(z, bot->GetMap()->GetGridHeight(x, y)) + 0.5f;
+
     return position.GetMapId() == bot->GetMapId() && IsFlyingAllowed(x, y, z) &&
-           !bot->GetMap()->IsInWater(bot->GetPhaseMask(), x, y, z, bot->GetCollisionHeight()) &&
+           !bot->GetMap()->IsInWater(bot->GetPhaseMask(), x, y, std::fabs(aboveGround - z) < 3.0f ? aboveGround : z,
+                                     bot->GetCollisionHeight()) &&
            IsUnderOpenSky(position);
 }
 
@@ -3722,6 +3727,14 @@ bool MovementAction::FlyDirect(WorldPosition const& startPosition, WorldPosition
 
     if (lands)
         points.emplace_back(landing.GetPositionX(), landing.GetPositionY(), landing.GetPositionZ());
+
+    // The server takes the mount away in a no-fly zone, and the bot falls on a roof or a spire (Dalaran). Go on foot.
+    if (!airborne && std::any_of(points.begin(), points.end(), [&](G3D::Vector3 const& point)
+                                 { return !IsFlyingAllowed(point.x, point.y, point.z); }))
+    {
+        info.lastFlight = "through a no-fly zone";
+        return false;
+    }
 
     if (!bot->IsFlying())
     {
@@ -4463,7 +4476,7 @@ bool MovementAction::MoveTo2(WorldPosition const& endPos, bool idle, bool react,
     // On a flying mount it does so too when it is on the ground. In the air there is no navmesh.
     // Down through the water the way is a straight line (BotPathGenerator checked that it stays in the water). The core
     // finds it only for a bot in the water, and a bot at the surface floats a little above it.
-    bool const isDive = !isMoveOnLand && movePath.getPointPath().size() == 2 && movePath.getBack().isUnderWater();
+    bool const isDive = !isMoveOnLand && movePath.getPointPath().size() <= 2 && movePath.getBack().isUnderWater();
     bool generatePath = !noPath && !isDive && !botAI->IsAirborne(LANDED_HEIGHT);
 
     if (!DispatchMovement(movePath, generatePath, masterWalking))
