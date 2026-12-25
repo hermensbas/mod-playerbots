@@ -82,6 +82,7 @@ bool AttackAction::Attack(Unit* target, bool /*with_pet*/ /*true*/)
             botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
                 "attack_in_flight_error", "I cannot attack in flight", {}));
 
+        botAI->rpgInfo.attackFailure = "in the air";
         return false;
     }
 
@@ -108,6 +109,7 @@ bool AttackAction::Attack(Unit* target, bool /*with_pet*/ /*true*/)
                 "%target is friendly to me.",
                 {{"%target", target->GetName()}}));
 
+        botAI->rpgInfo.attackFailure = "target is friendly";
         return false;
     }
 
@@ -119,11 +121,15 @@ bool AttackAction::Attack(Unit* target, bool /*with_pet*/ /*true*/)
                 "%target is dead.",
                 {{"%target", target->GetName()}}));
 
+        botAI->rpgInfo.attackFailure = "target is dead";
         return false;
     }
 
     if (IsUnavailableCombatTarget(bot, target))
+    {
+        botAI->rpgInfo.attackFailure = "target is not available";
         return false;
+    }
 
     if (!bot->IsWithinLOSInMap(target))
     {
@@ -133,6 +139,7 @@ bool AttackAction::Attack(Unit* target, bool /*with_pet*/ /*true*/)
                 "%target is not in my sight.",
                 {{"%target", target->GetName()}}));
 
+        botAI->rpgInfo.attackFailure = "target is not in sight";
         return false;
     }
 
@@ -156,6 +163,7 @@ bool AttackAction::Attack(Unit* target, bool /*with_pet*/ /*true*/)
                 "I am already attacking %target.",
                 {{"%target", target->GetName()}}));
 
+        botAI->rpgInfo.attackFailure = "fights it already";
         return false;
     }
 
@@ -165,6 +173,7 @@ bool AttackAction::Attack(Unit* target, bool /*with_pet*/ /*true*/)
             botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
                 "attack_invalid_target_error", "I cannot attack an invalid target.", {}));
 
+        botAI->rpgInfo.attackFailure = "target is not valid";
         return false;
     }
 

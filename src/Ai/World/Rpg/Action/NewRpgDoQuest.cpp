@@ -57,10 +57,12 @@ float GetSurfaceHeight(Player* bot, float x, float y)
 
 bool NewRpgDoQuestAction::Execute(Event /*event*/)
 {
+    NewRpgInfo& info = botAI->rpgInfo;
+    info.questStep = "at a quest giver";
     if (SearchQuestGiverAndAcceptOrReward())
         return true;
 
-    NewRpgInfo& info = botAI->rpgInfo;
+    info.questStep = "chooses a place";
     auto* dataPtr = std::get_if<NewRpgInfo::DoQuest>(&info.data);
     if (!dataPtr)
         return false;
@@ -92,6 +94,7 @@ bool NewRpgDoQuestAction::IsSurfaceArrival(NewRpgInfo::DoQuest const& data)
 bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
 {
     uint32 questId = data.questId;
+    char const*& step = botAI->rpgInfo.questStep;
     if (data.pos != WorldPosition())
     {
         /// @TODO: extract to a new function
@@ -171,11 +174,13 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
     if (bot->GetDistance(data.pos) > 10.0f && !data.lastReachPOI)
     {
         // yield to attack-anything if a quest mob is right next to us
+        step = "leaves a quest creature on the way to the attack";
         if (HasNearbyQuestMob(15.0f))
             return false;
 
         // ... or to a creature that attacks the bot anyway. The status moves the bot before "attack anything" gets its
         // turn, so it must step back here.
+        step = "leaves a creature on the way to the attack";
         if (HasCreatureAboutToAttack())
             return false;
 
@@ -190,6 +195,7 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
         // that DO get aggroed switch to combat engine where the
         // class strategy handles it.
 
+        step = "goes to the place";
         if (MoveFarTo(data.pos))
             return true;
 
@@ -259,10 +265,13 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
     }
 
     // at POI: drive toward specific objectives first
+    step = "uses a quest item";
     if (TryUseQuestItem(data.pursuedUseGO, data.pursuedUseTarget))
         return true;
+    step = "loots an object";
     if (TryLootQuestGO(data.pursuedLootGO))
         return true;
+    step = "uses an object";
     if (TryUseQuestGO(data.pursuedUseGO))
         return true;
 
@@ -301,6 +310,7 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
             // MoveRandomNear succeeds almost every tick, so without
             // this yield the bot roams the camp forever, surrounded by
             // the very mobs it needs to kill.
+            step = "leaves a quest creature to the attack";
             if (HasNearbyQuestMob(30.0f))
                 return false;
 
@@ -308,6 +318,7 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
             // the nearest one instead of camping the spot for local
             // respawns. Travel gets us within grind range, then the
             // yield above hands off to combat.
+            step = "goes to a quest creature";
             if (Creature* mob = NearestQuestMob(sPlayerbotAIConfig.SightDistance))
                 return MoveWorldObjectTo(mob->GetGUID());
 
@@ -316,6 +327,7 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
             // THROUGH to the POI-rotation scout below and move to
             // another cluster (other Grellkin camps) instead of camping
             // respawns here forever.
+            step = "looks around";
             if (!data.lastReachPOI || GetMSTimeDiffToNow(data.lastReachPOI) < scoutTimeoutMs)
                 return MoveRandomNear(20.0f);
         }
@@ -328,6 +340,7 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
     if (data.lastReachPOI && GetMSTimeDiffToNow(data.lastReachPOI) >= scoutTimeoutMs &&
         !HasNearbyQuestMob(30.0f))
     {
+        step = "found nothing, looks around";
         std::vector<POIInfo> poiInfo;
         if (GetQuestPOIPosAndObjectiveIdx(questId, poiInfo))
         {
@@ -379,6 +392,7 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
     // lastReachPOI trips at ~10y so without this the bot fights on the
     // edge and never reaches the dense cluster. Skip if a quest mob is
     // in sight (might be the target) or a hostile is mid-pull.
+    step = "leaves the creatures here to the attack";
     if (bot->GetDistance(data.pos) > 5.0f)
     {
         if (HasNearbyQuestMob(30.0f))

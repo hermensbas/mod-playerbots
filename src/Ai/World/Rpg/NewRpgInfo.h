@@ -218,6 +218,11 @@ struct NewRpgInfo
     uint32 questLootLast{0};
     // END QUEST ITEM
 
+    // For the log line of a bot that stands still: the last decision at a quest place, and why the bot did not start
+    // its last fight. String literals.
+    char const* questStep{"none"};
+    char const* attackFailure{"none"};
+
     using RpgData = std::variant<
         Idle,
         GoGrind,

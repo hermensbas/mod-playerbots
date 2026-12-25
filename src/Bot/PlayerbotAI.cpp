@@ -675,12 +675,18 @@ void PlayerbotAI::LogStandingStill()
         return;
 
     stillSince = getMSTime();
+    auto const* doQuest = std::get_if<NewRpgInfo::DoQuest>(&rpgInfo.data);
+    Unit* target = aiObjectContext->GetValue<Unit*>(currentState == BOT_STATE_COMBAT ? "current target" : "grind target")
+                       ->Get();
     LOG_DEBUG("playerbots", "[Still] {} (level {}) has not moved for {} minutes at ({:.0f},{:.0f},{:.0f}) map {}: "
-              "{}, status {}, {}% health, last action {}", bot->GetName(), bot->GetLevel(),
+              "{}, status {}, {}% health, last action {}, quest {}, {}, target {} at {:.0f} yards, last failed attack: {}",
+              bot->GetName(), bot->GetLevel(),
               time / (MINUTE * IN_MILLISECONDS), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
               bot->GetMapId(), currentState == BOT_STATE_COMBAT ? "in a fight" : "not in a fight",
               uint32(rpgInfo.GetStatus()), uint32(bot->GetHealthPct()),
-              currentEngine ? currentEngine->GetLastSuccess() : "none");
+              currentEngine ? currentEngine->GetLastSuccess() : "none", doQuest ? doQuest->questId : 0,
+              rpgInfo.questStep, target ? target->GetName() : "none", target ? bot->GetDistance(target) : 0.0f,
+              rpgInfo.attackFailure);
 }
 
 void PlayerbotAI::HandleCommands()
