@@ -17,6 +17,7 @@
 #include "PlayerbotAIConfig.h"
 #include "Playerbots.h"
 #include "PositionValue.h"
+#include "PullStrategy.h"
 #include "SharedDefines.h"
 #include "TargetValue.h"
 #include "TemporarySummon.h"
@@ -274,7 +275,24 @@ bool InvalidTargetTrigger::IsActive()
     return true;
 }
 
-bool NoTargetTrigger::IsActive() { return !AI_VALUE(Unit*, "current target"); }
+// cmangos NoTargetTrigger::IsActive. A target that is left over from an earlier fight does not count: with it the bot would
+// never attack another creature.
+bool NoTargetTrigger::IsActive()
+{
+    if (!AI_VALUE(Unit*, "current target") || AI_VALUE2(bool, "invalid target", "current target"))
+        return true;
+
+    if (bot->IsInCombat() || !bot->IsAlive() || bot->GetLootGUID() || WaitForAttackStrategy::ShouldWait(botAI) ||
+        AI_VALUE(bool, "has available loot"))
+        return false;
+
+    PullStrategy const* pull = PullStrategy::Get(botAI);
+    if (pull && pull->HasPullStarted() && time(nullptr) - pull->GetPullStartTime() < PullStrategy::GetMaxPullTime())
+        return false;
+
+    return !bot->isMoving() ||
+           AI_VALUE2(uint32, "time since last change", "current position") > UNREACHED_TARGET_TIME;
+}
 
 bool MyAttackerCountTrigger::IsActive()
 {
