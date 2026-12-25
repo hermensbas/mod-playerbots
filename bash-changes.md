@@ -241,6 +241,8 @@ The nodes come from SQL files. They hold the result of a full generation (see be
 data of AzerothCore: 4,722 nodes with 21,251 links. It started from the node set of cmangos for WotLK, plus the
 innkeepers, flight masters and spirit healers of this world database that were missing. A simulated bot walked every
 link: 92% to 98% arrive. The pictures in `travelnodes/` show the nodes and walking links of each zone.
+The tool in `travelnodes/tool` draws them, also for the nodes of your own database, see its
+[README](travelnodes/tool/README.md).
 
 The database updater loads these files by itself at the next server start, and replaces all nodes and links. **Did you
 add nodes yourself with `travel savenode`? They are gone after this update: add them again.**
