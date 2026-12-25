@@ -13,6 +13,7 @@
 #include "CellImpl.h"
 #include "ChannelMgr.h"
 #include "Common.h"
+#include "Corpse.h"
 #include "DBCStores.h"
 #include "DBCStructure.h"
 #include "DatabaseEnv.h"
@@ -1670,13 +1671,17 @@ bool RandomPlayerbotMgr::ProcessBot(Player* bot)
     // if death revive
     if (bot->isDead())
     {
-        if (!GetEventValue(botId, "dead"))
+        // The mark belongs to one death. Otherwise a bot that came back to life by itself is revived at once, without the
+        // time to run to its corpse, when it dies again.
+        Corpse const* corpse = bot->GetCorpse();
+        uint32 const death = corpse ? uint32(corpse->GetGhostTime()) : 1;
+        if (GetEventValue(botId, "dead") != death)
         {
             uint32 randomTime =
                 urand(sPlayerbotAIConfig.MinRandomBotReviveTime, sPlayerbotAIConfig.MaxRandomBotReviveTime);
             LOG_DEBUG("playerbots", "Mark bot {} as dead, will be revived in {}s.", bot->GetName().c_str(),
                       randomTime);
-            SetEventValue(botId, "dead", 1, DAY);
+            SetEventValue(botId, "dead", death, DAY);
             SetEventValue(botId, "revive", 1, randomTime);
             return false;
         }
