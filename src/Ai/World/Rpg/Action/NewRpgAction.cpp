@@ -333,11 +333,14 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
                                   : bot->IsSitState() ? "sitting"
                                                       : "standing";
         LOG_DEBUG("playerbots", "[New RPG] {} ends status {}: the trip takes too long ({}{}), {:.0f} of {:.0f} yards "
-                  "left, last step {} {} {} seconds ago, {}", bot->GetName(), uint32(status),
+                  "left, last step {} {} {} seconds ago, {} at ({:.0f},{:.0f},{:.0f}) map {}, to "
+                  "({:.0f},{:.0f},{:.0f}) map {}", bot->GetName(), uint32(status),
                   nearer ? "came nearer" : "not nearer", hadFight ? ", had a fight" : "",
                   WorldPosition(bot).distance(info.moveFarPos),
                   info.travelDistance, info.lastMoveStep, info.lastMoveResult,
-                  GetMSTimeDiffToNow(info.lastMoveTime) / IN_MILLISECONDS, doing);
+                  GetMSTimeDiffToNow(info.lastMoveTime) / IN_MILLISECONDS, doing, bot->GetPositionX(),
+                  bot->GetPositionY(), bot->GetPositionZ(), bot->GetMapId(), info.moveFarPos.GetPositionX(),
+                  info.moveFarPos.GetPositionY(), info.moveFarPos.GetPositionZ(), info.moveFarPos.GetMapId());
         info.ChangeToIdle();
         return true;
     }
