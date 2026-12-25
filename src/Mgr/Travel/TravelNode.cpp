@@ -14,6 +14,7 @@
 #include "GridTerrainLoader.h"
 #include "Group.h"
 #include "MapMgr.h"
+#include "MMapMgr.h"
 #include "ObjectMgr.h"
 #include "BotPathGenerator.h"
 #include "Playerbots.h"
@@ -27,6 +28,7 @@
 #include "World.h"
 #include <array>
 #include <cstdio>
+#include <filesystem>
 #include <iomanip>
 #include <map>
 #include <queue>
@@ -308,6 +310,14 @@ namespace
         path.setDistance(length);
         path.setExtraCost(GetTransportRideTime(length, goInfo->moTransport.moveSpeed, goInfo->moTransport.accelRate));
         return true;
+    }
+
+    // Many dungeons have no terrain files, only a model and its navmesh.
+    bool HasNavMeshTile(uint32 mapId, int32 gridX, int32 gridY)
+    {
+        std::error_code error;
+        return std::filesystem::exists(
+            Acore::StringFormat(MMAP::TILE_FILE_NAME_FORMAT, sWorld->GetDataPath(), mapId, gridX, gridY), error);
     }
 
     // Create the base map and the grid at the position, with its terrain and navmesh tile.
@@ -4181,7 +4191,7 @@ void TravelNodeMap::LoadMaps(std::vector<TravelNode*> const& mapNodes)
 
         for (int32 gridX = 0; gridX < MAX_NUMBER_OF_GRIDS; ++gridX)
             for (int32 gridY = 0; gridY < MAX_NUMBER_OF_GRIDS; ++gridY)
-                if (GridTerrainLoader::ExistMap(mapId, gridX, gridY))
+                if (GridTerrainLoader::ExistMap(mapId, gridX, gridY) || HasNavMeshTile(mapId, gridX, gridY))
                     map->EnsureGridCreated(GridCoord(gridX, gridY));
     }
 
