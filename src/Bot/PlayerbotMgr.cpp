@@ -650,7 +650,13 @@ void PlayerbotHolder::OnBotLogin(Player* const bot)
     // knight in its start zone has the Scourgestone.
     bool const startsAsDeathKnight = bot->getClass() == CLASS_DEATH_KNIGHT && bot->GetMapId() == DEATH_KNIGHT_START_MAP;
     if (!bot->HasItemCount(ITEM_HEARTHSTONE) && !bot->HasItemCount(ITEM_SCOURGESTONE))
-        bot->StoreNewItemInBestSlots(startsAsDeathKnight ? ITEM_SCOURGESTONE : ITEM_HEARTHSTONE, 1);
+    {
+        // In any bag. cmangos uses StoreNewItemInBestSlots, which looks only in the backpack, and that is often full.
+        uint32 const stone = startsAsDeathKnight ? ITEM_SCOURGESTONE : ITEM_HEARTHSTONE;
+        ItemPosCountVec dest;
+        if (bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, stone, 1) == EQUIP_ERR_OK)
+            bot->StoreNewItem(dest, stone, true);
+    }
 
     bot->SaveToDB(false, false);
     bool addClassBot = sRandomPlayerbotMgr.IsAccountType(accountId, 2);
