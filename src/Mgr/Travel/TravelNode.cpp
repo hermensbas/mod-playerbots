@@ -4164,6 +4164,11 @@ void TravelNodeMap::RestoreNeededLinks(std::vector<WalkLink> const& oldLinks)
         if (link.from->hasLinkTo(link.to) || !GetNodeRoute(link.from, link.to, nullptr).isEmpty())
             continue;
 
+        // A portal goes one way. In the stock data a few of them have a walk link back, straight through the world.
+        if (link.to->hasPathTo(link.from) &&
+            link.to->getPathTo(link.from)->getPathType() != TravelNodePathType::walk)
+            continue;
+
         link.from->setPathTo(link.to, link.path);
         PrecomputeReachability();
         ++count;
