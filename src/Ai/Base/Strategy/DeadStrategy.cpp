@@ -21,8 +21,8 @@ void DeadStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode("dead", { NextAction("find corpse", relevance) }));
     triggers.push_back(new TriggerNode(
         "corpse near", { NextAction("revive from corpse", relevance - 1.0f) }));
-    // Before the own ways back to life (cmangos): the bot does one action in each tick, and an offer that keeps losing is
-    // never answered.
+    // Before the own ways back to life (cmangos): the bot does one action in each tick, and an offer that keeps losing
+    // is never answered.
     triggers.push_back(new TriggerNode("resurrect request",
                                        { NextAction("accept resurrect", relevance + 10.0f) }));
     triggers.push_back(new TriggerNode("resurrect request pending",
