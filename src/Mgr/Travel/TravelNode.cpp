@@ -746,7 +746,9 @@ TravelNodePath* TravelNode::BuildPath(TravelNode* endNode, Unit* bot, bool postP
     //   * if the reverse is complete, flip it and use it
     //   * if the reverse is also partial but the two partials end near
     //     each other (<5y), stitch them into one path
-    if (!canPath && backNodePath)
+    // Only a walk can be flipped. A portal, ride or flight counts as complete too, but it goes one way:
+    // flipped it would be a walk link straight through the world.
+    if (!canPath && backNodePath && backNodePath->getPathType() == TravelNodePathType::walk)
     {
         std::vector<WorldPosition> backPath = backNodePath->GetPath();
         if (!backPath.empty())
