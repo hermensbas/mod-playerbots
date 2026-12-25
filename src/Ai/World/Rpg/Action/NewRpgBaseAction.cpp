@@ -871,6 +871,12 @@ bool NewRpgBaseAction::MoveWorldObjectTo(ObjectGuid guid, float distance, bool c
         }
     }
 
+    // Under water there is no ground to walk to. The bot swims to the object itself.
+    G3D::Vector3 const inWater = BotPathGenerator::RaiseToSeaFloor(
+        bot, G3D::Vector3(object->GetPositionX(), object->GetPositionY(), object->GetPositionZ()));
+    if (map->IsInWater(bot->GetPhaseMask(), inWater.x, inWater.y, inWater.z, bot->GetCollisionHeight()))
+        return MoveFarTo(WorldPosition(object->GetMapId(), inWater.x, inWater.y, inWater.z), countRetry);
+
     return false;
 }
 

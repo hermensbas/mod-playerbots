@@ -80,6 +80,9 @@ class BotPathGenerator
         // The marks stay on the map's navmesh for the whole uptime: tiles do not unload at runtime.
         static void MarkNavArea(Map* map, float x, float y, float z, NavArea area, float range);
 
+        // The point on the sea floor when `point` is under water and a little below the ground, otherwise `point`.
+        static G3D::Vector3 RaiseToSeaFloor(WorldObject const* source, G3D::Vector3 const& point);
+
         // Free the search data of a map that is destroyed.
         static void ForgetMap(Map const* map);
 

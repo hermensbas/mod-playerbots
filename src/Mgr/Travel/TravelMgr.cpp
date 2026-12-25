@@ -863,16 +863,15 @@ std::vector<WorldPosition> WorldPosition::getPathStepFrom(WorldPosition startPos
     Movement::PointsArray points = path.GetPath();
     PathType type = path.GetPathType();
 
-    // PathType is a bitmask. AC's PathGenerator returns
-    // NORMAL | NOT_USING_PATH when start/end poly is INVALID_POLYREF
-    // (BuildShortcut produces a 2-point straight line through whatever's
-    // in the way). Reject those to avoid silently dispatching a
-    // geometry-ignoring shortcut.
-    if (!(type & (PATHFIND_NORMAL | PATHFIND_INCOMPLETE)) ||
-        (type & PATHFIND_NOT_USING_PATH))
+    if (!(type & (PATHFIND_NORMAL | PATHFIND_INCOMPLETE)) || points.empty())
         return {};
 
     std::vector<WorldPosition> retvec = fromPointsArray(points);
+
+    // Without a navmesh at one of the ends, the path is a straight line (PATHFIND_NOT_USING_PATH). That is only good
+    // for a swimmer: down to an object under water, or up from it. On land it goes through walls and hills.
+    if ((type & PATHFIND_NOT_USING_PATH) && !startPos.isInWater() && !retvec.back().isInWater())
+        return {};
 
     // Underwater path-extension. When PATHFIND_INCOMPLETE ends within
     // 50y of dest and both endpoints are underwater with LOS, extend

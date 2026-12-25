@@ -57,6 +57,10 @@ namespace
     constexpr float SWIM_CHECK_STEP = 5.0f;
     constexpr float SWIM_GROUND_TOLERANCE = 2.0f;
 
+    // An object under water can lie this much below the ground, as in cmangos.
+    constexpr float BELOW_SEA_FLOOR_MAX = 2.0f;
+    constexpr float ABOVE_SEA_FLOOR = 0.1f;
+
     // A unit less deep than this is at the surface: the search from there gives the same path.
     constexpr float MIN_DEPTH_FOR_SURFACE_START = 1.0f;
 
@@ -205,6 +209,21 @@ namespace
     }
 }
 
+// Most quest objects under water lie a little below the ground. cmangos still counts that as water
+// (GridMap::getLiquidStatus); for this core there is no water there, so a bot would not dive to them.
+G3D::Vector3 BotPathGenerator::RaiseToSeaFloor(WorldObject const* source, G3D::Vector3 const& point)
+{
+    Map const* map = source->GetMap();
+    float const ground = map->GetGridHeight(point.x, point.y);
+    if (point.z >= ground || point.z < ground - BELOW_SEA_FLOOR_MAX)
+        return point;
+
+    G3D::Vector3 const raised(point.x, point.y, ground + ABOVE_SEA_FLOOR);
+    bool const isInWater =
+        map->IsInWater(source->GetPhaseMask(), raised.x, raised.y, raised.z, source->GetCollisionHeight());
+    return isInWater ? raised : point;
+}
+
 dtNavMeshQuery const* BotPathGenerator::GetNavMeshQuery(Map const* map, dtNavMesh const* navMesh)
 {
     if (!navMesh)
@@ -292,7 +311,7 @@ bool BotPathGenerator::CalculatePath(float x, float y, float z, float destX, flo
 
     METRIC_DETAILED_EVENT("mmap_events", "CalculatePath", "");
 
-    G3D::Vector3 dest(destX, destY, destZ);
+    G3D::Vector3 const dest = RaiseToSeaFloor(_source, G3D::Vector3(destX, destY, destZ));
     SetEndPosition(dest);
 
     G3D::Vector3 start(x, y, z);
