@@ -188,6 +188,7 @@ struct NewRpgInfo
     // The step at which the last move to the destination of the trip failed.
     char const* lastFailedStep = "none";
     char const* lastFailedResult = "";
+    char const* lastFailedFlight = "";
     char const* lastMoveResult = "";
     uint32 lastMoveTime = 0;
     // The time of the last mount for a trip (MoveFarTo).

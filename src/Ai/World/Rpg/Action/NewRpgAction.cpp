@@ -367,7 +367,7 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
                       bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), bot->GetMapId(),
                       destination.GetPositionX(), destination.GetPositionY(), destination.GetPositionZ(),
                       destination.GetMapId(), info.lastFailedStep, info.lastFailedResult,
-                      bot->IsMounted() ? "mounted" : "not mounted", info.lastFlight);
+                      bot->IsMounted() ? "mounted" : "not mounted", info.lastFailedFlight);
             info.ChangeToIdle();
             return true;
         }

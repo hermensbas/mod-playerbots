@@ -5,6 +5,7 @@
  */
 
 #include "MovementActions.h"
+#include "BotPathGenerator.h"
 #include "Corpse.h"
 #include "DBCStores.h"
 #include "EncounterHelpers.h"
@@ -57,6 +58,8 @@ namespace
 // A path that ends nearer than NO_PROGRESS_DISTANCE to the bot does not move it. This is a failure
 // only when the trip is longer than NO_PROGRESS_MIN_TRIP.
 constexpr float NO_PROGRESS_DISTANCE = 1.0f;
+// A bot at the surface of the water floats up to this much above it (WorldPosition::setAtWaterSurface: 0.5).
+constexpr float SWIM_FLOAT_HEIGHT = 1.0f;
 constexpr float NO_PROGRESS_MIN_TRIP = 2.0f;
 
 // A navmesh path for a short trip that ends farther than this from the destination did not arrive; the
@@ -3597,7 +3600,7 @@ bool MovementAction::FindLandingPlace(WorldPosition const& startPosition, WorldP
 // line, and the line that makes it climb is commented out there. Here the flight follows the ground: each part has a
 // point every FLY_STEP yards, above the highest thing around it.
 bool MovementAction::FlyDirect(WorldPosition const& startPosition, WorldPosition const& endPosition,
-                               TravelPath lastPath)
+                               TravelPath lastPath, bool noWayOnFoot)
 {
     NewRpgInfo& info = botAI->rpgInfo;
     info.lastFlight = "no flying mount";
@@ -3606,7 +3609,7 @@ bool MovementAction::FlyDirect(WorldPosition const& startPosition, WorldPosition
 
     WorldPosition startPos = startPosition;
     bool const airborne = botAI->IsAirborne(LANDED_HEIGHT);
-    bool const isFar = startPos.GetMapId() != endPosition.GetMapId() ||
+    bool const isFar = noWayOnFoot || startPos.GetMapId() != endPosition.GetMapId() ||
                        startPos.distance(endPosition) > sPlayerbotAIConfig.ReactDistance;
 
     // A short way is not worth the start. And without a player near, MoveTo2 teleports the bot along its way.
@@ -3637,7 +3640,7 @@ bool MovementAction::FlyDirect(WorldPosition const& startPosition, WorldPosition
 
     // The way from the landing place to a destination in a cave or a house. The bot is there already.
     float const distance = startPos.GetExactDist2d(&landing);
-    if (!airborne && distance < sPlayerbotAIConfig.ReactDistance)
+    if (!airborne && distance < (noWayOnFoot ? FLY_STEP : sPlayerbotAIConfig.ReactDistance))
         return false;
 
     // The bot is there, but that is still in the air, for example at a creature that flies.
@@ -4325,6 +4328,10 @@ bool MovementAction::MoveTo2(WorldPosition const& endPos, bool idle, bool react,
 
     if (movePath.empty())
     {
+        // A ledge or a plateau: a bot on a flying mount gets there, or away from it, also when it is near.
+        if (FlyDirect(startPos, endPos, TravelPath(), true))
+            return true;
+
         // No path: fail, as cmangos MoveTo2 does. Do not step to the nearest poly in a straight line;
         // that move is not validated by the navmesh. The caller handles the failure.
         EmitDebugMove("MoveTo2", "no-path", endPos.GetPositionX(), endPos.GetPositionY(), endPos.GetPositionZ());
@@ -4344,7 +4351,19 @@ bool MovementAction::MoveTo2(WorldPosition const& endPos, bool idle, bool react,
         movePath.UpcommingSpecialMovement(startPos, sPlayerbotAIConfig.ReactDistance, bot->GetTransport());
 
     if (specialMovement)
-        return HandleSpecialMovement(movePath);
+    {
+        PathNodeType const type = movePath.getPath().front().type;
+        if (HandleSpecialMovement(movePath))
+            return true;
+
+        char const* const step = type == PathNodeType::NODE_TRANSPORT       ? "transport failed"
+                                 : type == PathNodeType::NODE_AREA_TRIGGER  ? "area trigger failed"
+                                 : type == PathNodeType::NODE_STATIC_PORTAL ? "portal failed"
+                                 : type == PathNodeType::NODE_FLIGHTPATH    ? "flight failed"
+                                                                            : "failed";
+        EmitDebugMove("Special", step, endPos.GetPositionX(), endPos.GetPositionY(), endPos.GetPositionZ());
+        return false;
+    }
 
     if (bot->GetTransport())  // Transports needed to be handled before now.
         return LeaveTransport(movePath);
@@ -4355,7 +4374,11 @@ bool MovementAction::MoveTo2(WorldPosition const& endPos, bool idle, bool react,
     movePath.ClipPath(botAI, mover, ignoreEnemyTargets);
 
     if (movePath.empty())
+    {
+        EmitDebugMove("MoveTo2", "nothing left to walk", endPos.GetPositionX(), endPos.GetPositionY(),
+                      endPos.GetPositionZ());
         return false;
+    }
 
     // The clipped path ends where the bot stands, but the destination is not reached. A dispatch does not
     // move the bot. Fail and drop the path, so the caller counts the failure and the next call finds a
@@ -4366,6 +4389,16 @@ bool MovementAction::MoveTo2(WorldPosition const& endPos, bool idle, bool react,
         lastMove.setPath(TravelPath());
         return false;
     }
+
+    // The surface of the water is near the bot when a point just below it is in the water.
+    WorldPosition belowBot(bot);
+    belowBot.setZ(belowBot.GetPositionZ() - SWIM_FLOAT_HEIGHT);
+    bool const isMoveOnLand = !belowBot.isInWater();
+
+    // An object on the sea floor often lies a little below it, where this core sees no water. The path ends above it.
+    if (bot->GetMapId() == endPosNc.GetMapId())
+        endPosNc.setZ(BotPathGenerator::RaiseToSeaFloor(
+            bot, G3D::Vector3(endPosNc.GetPositionX(), endPosNc.GetPositionY(), endPosNc.GetPositionZ())).z);
 
     // cmangos MoveTo2: the bot swims at the water surface, unless the destination is under water. This
     // also applies to the end point of the move and to the teleport below.
@@ -4428,13 +4461,16 @@ bool MovementAction::MoveTo2(WorldPosition const& endPos, bool idle, bool react,
     // A bot in the water also uses the pathfinder: headless navigation moves in a straight line only
     // through the water itself, where the navmesh has no polys (PathGenerator::BuildPolyPath).
     // On a flying mount it does so too when it is on the ground. In the air there is no navmesh.
-    bool generatePath = !noPath && !botAI->IsAirborne(LANDED_HEIGHT);
+    // Down through the water the way is a straight line (BotPathGenerator checked that it stays in the water). The core
+    // finds it only for a bot in the water, and a bot at the surface floats a little above it.
+    bool const isDive = !isMoveOnLand && movePath.getPointPath().size() == 2 && movePath.getBack().isUnderWater();
+    bool generatePath = !noPath && !isDive && !botAI->IsAirborne(LANDED_HEIGHT);
 
     if (!DispatchMovement(movePath, generatePath, masterWalking))
     {
-        // No point of the clipped path can be reached. Fail, and find a new path on the next call.
+        // No point of the clipped path can be reached. Fly, or fail and find a new path on the next call.
         lastMove.setPath(TravelPath());
-        return false;
+        return FlyDirect(startPos, endPos, TravelPath(), true);
     }
 
     if (!idle)

@@ -132,7 +132,8 @@ protected:
     Unit* GetMover(Player* bot);
 
     // Flying on the own mount. True when the bot flies.
-    bool FlyDirect(WorldPosition const& startPosition, WorldPosition const& endPosition, TravelPath lastPath);
+    bool FlyDirect(WorldPosition const& startPosition, WorldPosition const& endPosition, TravelPath lastPath,
+                   bool noWayOnFoot = false);
     bool FindLandingPlace(WorldPosition const& startPosition, WorldPosition const& endPosition, TravelPath& lastPath,
                           WorldPosition& landing);
     bool CanLandAt(WorldPosition const& position);

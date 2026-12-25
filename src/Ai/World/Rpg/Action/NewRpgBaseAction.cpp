@@ -80,6 +80,8 @@ constexpr uint64 PressureLogHashPrime = 1099511628211ull;
 // A trip longer than this starts with a mount. The mount cast gets MOUNT_CAST_WAIT_MS to finish
 // before the move starts, because the move interrupts it.
 constexpr float MOUNT_TRIP_DISTANCE = 50.0f;
+// The terrain of the void in Outland is at -500. No place that a bot goes to is that deep.
+constexpr float VOID_FLOOR_HEIGHT = -490.0f;
 constexpr uint32 MOUNT_CAST_WAIT_MS = 3 * IN_MILLISECONDS;
 
 // The shortest time limit of a trip.
@@ -756,6 +758,7 @@ bool NewRpgBaseAction::MoveFarTo(WorldPosition dest, bool countRetry)
         info.moveFarRetry += 2;
         info.lastFailedStep = info.lastMoveStep;
         info.lastFailedResult = info.lastMoveResult;
+        info.lastFailedFlight = info.lastFlight;
     }
 
     return false;
@@ -2541,7 +2544,9 @@ Map* NewRpgBaseAction::GetPlaceMap(uint32 mapId) const
 float NewRpgBaseAction::GetSurfaceHeight(uint32 mapId, float x, float y) const
 {
     Map* map = GetPlaceMap(mapId);
-    return std::max(map->GetHeight(x, y, MAX_HEIGHT), map->GetWaterLevel(x, y));
+    float const surface = std::max(map->GetHeight(x, y, MAX_HEIGHT), map->GetWaterLevel(x, y));
+    // Between the islands of Outland the terrain is flat at the bottom of the void.
+    return surface > VOID_FLOOR_HEIGHT ? surface : INVALID_HEIGHT;
 }
 
 float NewRpgBaseAction::GetDistanceTo(WorldPosition const& pos) const
