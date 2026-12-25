@@ -309,9 +309,16 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
         // stands still and did not come nearer. Here that ends the trip: the bot does not get there.
         bool const hadFight = info.travelFights > 0;
         bool const isOnTheWay = nearer || hadFight || bot->isMoving();
+        char const* const doing = bot->IsInCombat()   ? "in combat"
+                                  : bot->isMoving()   ? "moving"
+                                  : bot->IsRooted()   ? "rooted"
+                                  : bot->IsSitState() ? "sitting"
+                                                      : "standing";
         if (isOnTheWay && info.travelExtensions < NewRpgInfo::MAX_TRAVEL_EXTENSIONS &&
             roll_chance_i(TRAVEL_EXTENSION_CHANCE))
         {
+            uint32 const fights = info.travelFights;
+            float const lastDistance = info.travelDistance;
             // The time of a trip does not count for the quest (NewRpgDoQuestAction).
             uint32 const travelTime = info.EndTravel();
             if (status == RPG_DO_QUEST)
@@ -319,8 +326,11 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
 
             ++info.travelExtensions;
             StartTripTimer(info.moveFarPos);
-            LOG_DEBUG("playerbots", "[New RPG] {} goes on with its trip in status {}: {:.0f} yards left, extension {}",
-                      bot->GetName(), uint32(status), info.travelDistance, info.travelExtensions);
+            LOG_DEBUG("playerbots", "[New RPG] {} goes on with its trip in status {}: {:.0f} yards left, extension {}, "
+                      "{:.0f} yards left {} seconds ago, {} fights, {}, last step {} {} {} seconds ago", bot->GetName(),
+                      uint32(status), info.travelDistance, info.travelExtensions, lastDistance,
+                      travelTime / IN_MILLISECONDS, fights, doing, info.lastMoveStep, info.lastMoveResult,
+                      GetMSTimeDiffToNow(info.lastMoveTime) / IN_MILLISECONDS);
             return true;
         }
 
@@ -328,11 +338,6 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
         if (!nearer && (!isOnTheWay || info.travelExtensions >= NewRpgInfo::MAX_TRAVEL_EXTENSIONS))
             BlockDestination();
 
-        char const* const doing = bot->IsInCombat()   ? "in combat"
-                                  : bot->isMoving()   ? "moving"
-                                  : bot->IsRooted()   ? "rooted"
-                                  : bot->IsSitState() ? "sitting"
-                                                      : "standing";
         LOG_DEBUG("playerbots", "[New RPG] {} ends status {}: the trip takes too long ({}{}), {:.0f} of {:.0f} yards "
                   "left, last step {} {} {} seconds ago, {} at ({:.0f},{:.0f},{:.0f}) map {}, to "
                   "({:.0f},{:.0f},{:.0f}) map {}", bot->GetName(), uint32(status),
