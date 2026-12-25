@@ -18,8 +18,8 @@
 // Top of the default start-zone brackets (Playerbots.ZoneBracket.*).
 constexpr uint32 START_ZONE_GRAVEYARD_MAX_LEVEL = 12;
 
-// After this many deaths without experience in between, a random bot revives at another place. At its corpse 3 of 10 bots
-// die again within 5 minutes, at the graveyard 2 of 10, and at a random place 1 of 20.
+// After this many deaths without experience in between, a random bot revives at another place. At its corpse 3 of 10
+// bots die again within 5 minutes, at the graveyard 2 of 10, and at a random place 1 of 20.
 constexpr uint32 DEATHS_BEFORE_TELEPORT = 2;
 // After this many, a bot does not run to its corpse any more.
 constexpr uint32 DEATHS_BEFORE_SPIRIT_HEALER = 3;
