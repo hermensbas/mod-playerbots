@@ -1478,13 +1478,13 @@ bool NewRpgBaseAction::TryUseQuestItem(ObjectGuid& pursuedGO, ObjectGuid& pursue
         if (!spellInfo || bot->GetSpellHistory()->HasCooldown(spellInfo->Id, itemEntry))
             continue;
 
+        // The quest has creatures or objects to do, and the bot has done them.
+        if (needs.entries.empty() && !needs.onlyItems)
+            continue;
+
         // A: spell needs a focus GO (moonwell / lectern / anvil)
         if (uint32 focusId = spellInfo->RequiresSpellFocus)
         {
-            // The quest has creatures or objects to do, and the bot has done them.
-            if (needs.entries.empty() && !needs.onlyItems)
-                continue;
-
             auto focusRadius = [](GameObject* go) -> float
             {
                 // half radius so we end up inside, not on the rim
@@ -1540,10 +1540,8 @@ bool NewRpgBaseAction::TryUseQuestItem(ObjectGuid& pursuedGO, ObjectGuid& pursue
             return useItem(item, SpellCastTargets(), best->GetGUID());
         }
 
-        // From here on an item is only used for a creature or an object that its own quest still needs.
-        if (needs.entries.empty())
-            continue;
-
+        // From here on an item is only used for a creature or an object that its own quest still needs. When the quest
+        // wants only items (a caged bird, an essence), the scripts and conditions of the spell name the creature.
         SpellEffectInfo const& effect = spellInfo->Effects[EFFECT_0];
         uint32 const targetA = effect.TargetA.GetTarget();
         uint32 const targetB = effect.TargetB.GetTarget();
