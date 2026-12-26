@@ -71,6 +71,7 @@ void GenericRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         )
     );
 
+    triggers.push_back(new TriggerNode("kidney shot on player", { NextAction("kidney shot", ACTION_HIGH + 5.7f) }));
     triggers.push_back(new TriggerNode("preparation", { NextAction("preparation", ACTION_HIGH + 9.5f) }));
     triggers.push_back(new TriggerNode("dismantle", { NextAction("dismantle", ACTION_HIGH + 6.5f) }));
     triggers.push_back(new TriggerNode("cloak of shadows", { NextAction("cloak of shadows", ACTION_INTERRUPT + 2) }));

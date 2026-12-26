@@ -93,6 +93,7 @@ public:
         creators["premeditation"] = &RogueTriggerFactoryInternal::premeditation;
         creators["preparation"] = &RogueTriggerFactoryInternal::preparation;
         creators["cheap shot on player"] = &RogueTriggerFactoryInternal::cheap_shot_on_player;
+        creators["kidney shot on player"] = &RogueTriggerFactoryInternal::kidney_shot_on_player;
     }
 
 private:
@@ -136,6 +137,7 @@ private:
     static Trigger* premeditation(PlayerbotAI* botAI) { return new PremeditationTrigger(botAI); }
     static Trigger* preparation(PlayerbotAI* botAI) { return new PreparationTrigger(botAI); }
     static Trigger* cheap_shot_on_player(PlayerbotAI* botAI) { return new StunPlayerTrigger(botAI, "cheap shot", 0); }
+    static Trigger* kidney_shot_on_player(PlayerbotAI* botAI) { return new StunPlayerTrigger(botAI, "kidney shot", 4); }
 };
 
 class RogueAiObjectContextInternal : public NamedObjectContext<Action>
