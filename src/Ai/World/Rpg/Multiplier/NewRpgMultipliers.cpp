@@ -13,8 +13,8 @@ namespace
 // cheat a bot can always drink, and it does below HighMana, as in cmangos.
 bool NeedsRest(PlayerbotAI* botAI, Player* bot)
 {
-    // In the water and in the air the bot cannot eat. It must be able to come up for air, and to land.
-    if (bot->IsInCombat() || bot->IsInFlight() || bot->IsInWater() || botAI->IsAirborne())
+    // Under water the bot must be able to come up for air, and in the air to land.
+    if (bot->IsInCombat() || bot->IsInFlight() || bot->IsUnderWater() || botAI->IsAirborne())
         return false;
 
     uint32 const minMana =

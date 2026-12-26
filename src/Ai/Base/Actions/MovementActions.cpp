@@ -461,7 +461,7 @@ bool MovementAction::JumpDown(WorldPosition const& dest, MovementPriority priori
 {
     WorldPosition const botPos(bot);
     if (dest.GetMapId() != bot->GetMapId() || botPos.GetPositionZ() - dest.GetPositionZ() < JUMP_MIN_DROP ||
-        botPos.GetExactDist2d(&dest) > JUMP_GOAL_RANGE || !bot->IsAlive() || bot->IsFlying() || bot->IsInWater() ||
+        botPos.GetExactDist2d(&dest) > JUMP_GOAL_RANGE || !bot->IsAlive() || bot->IsFlying() || botAI->IsInWater() ||
         bot->IsFalling() || bot->GetVehicle() || bot->GetTransport() || bot->HasUnitState(UNIT_STATE_NOT_MOVE) ||
         bot->IsNonMeleeSpellCast(false))
         return false;

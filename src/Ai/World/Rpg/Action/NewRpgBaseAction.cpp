@@ -918,6 +918,9 @@ bool NewRpgBaseAction::MoveRandomNear(float moveStep, MovementPriority priority,
     const float x = bot->GetPositionX();
     const float y = bot->GetPositionY();
     const float z = bot->GetPositionZ();
+    // Below the surface the water has no navmesh. There the bot swims in a straight line.
+    bool const isInWater = botAI->IsInWater();
+    uint32 const acceptMask = RELAXED_PATH_ACCEPT_MASK | (isInWater ? PATHFIND_NOT_USING_PATH : 0);
     // Retry random samples so one bad roll doesn't lock the bot in place.
     for (int attempt = 0; attempt < 8; ++attempt)
     {
@@ -927,7 +930,7 @@ bool NewRpgBaseAction::MoveRandomNear(float moveStep, MovementPriority priority,
         float dy = y + distance * sin(angle);
         float dz = z;
 
-        PathResult path = GeneratePath(dx, dy, dz, RELAXED_PATH_ACCEPT_MASK, /*forceDestination=*/false);
+        PathResult path = GeneratePath(dx, dy, dz, acceptMask, /*forceDestination=*/false);
 
         if (!path.reachable)
             continue;
@@ -939,7 +942,7 @@ bool NewRpgBaseAction::MoveRandomNear(float moveStep, MovementPriority priority,
         // a goal: a swimmer gets tired there and dies.
         LiquidData const liquid = map->GetLiquidData(bot->GetPhaseMask(), dx, dy, dz, bot->GetCollisionHeight(), {});
         if ((liquid.Status & MAP_LIQUID_STATUS_SWIMMING) &&
-            (!bot->IsInWater() || (liquid.Flags & MAP_LIQUID_TYPE_DARK_WATER)))
+            (!isInWater || (liquid.Flags & MAP_LIQUID_TYPE_DARK_WATER)))
             continue;
 
         // Reject samples whose straight-line passes through visual

@@ -6543,6 +6543,8 @@ bool PlayerbotAI::IsAirborne(float height) const
     return ground <= INVALID_HEIGHT || bot->GetPositionZ() > ground + height;
 }
 
+bool PlayerbotAI::IsInWater() const { return bot->GetLiquidData().Status & MAP_LIQUID_STATUS_IN_CONTACT; }
+
 bool PlayerbotAI::LandMount()
 {
     constexpr float WALKABLE_RANGE = 50.0f;

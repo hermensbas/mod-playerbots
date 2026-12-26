@@ -610,6 +610,8 @@ public:
     bool IsAirborne(float height = 10.0f) const;
     // Straight down to the ground. The mount stays. False when there is no ground.
     bool LandMount();
+    // In the water or at its surface. Player::IsInWater only knows what a client reports: for a bot it is always false.
+    bool IsInWater() const;
     bool IsInRealGuild();
     static std::vector<std::string> dispel_whitelist;
     bool EqualLowercaseName(std::string s1, std::string s2);
