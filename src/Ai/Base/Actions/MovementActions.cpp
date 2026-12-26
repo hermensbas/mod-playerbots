@@ -3569,6 +3569,10 @@ bool MovementAction::DispatchMovement(TravelPath movePath, bool generatePath, bo
                       movePosition.GetPositionZ());
     }
 
+    // An attack stops a movement with a lower priority than a fight (AttackAction). Without this the priority of the last
+    // fight stays, and the bot runs on along its trip and only turns to its new target.
+    AI_VALUE(LastMovement&, "last movement").priority = MovementPriority::MOVEMENT_NORMAL;
+
     WaitForReach(size);
     return true;
 }

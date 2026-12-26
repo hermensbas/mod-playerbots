@@ -650,6 +650,11 @@ bool IsNotFacingTargetTrigger::IsActive()
     if (botAI->HasStrategy("stay", botAI->GetState()))
         return false;
 
+    // A bot that runs cannot turn: its movement turns it back at once. It tried that on every tick, and used no spell on the
+    // way. A spell turns the bot by itself, so cmangos does not use this rule at all.
+    if (!bot->movespline->Finalized())
+        return false;
+
     return !AI_VALUE2(bool, "facing", "current target");
 }
 
