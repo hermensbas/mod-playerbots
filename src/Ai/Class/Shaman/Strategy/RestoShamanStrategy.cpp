@@ -26,6 +26,11 @@ void RestoShamanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     triggers.push_back(new TriggerNode("group heal setting", { NextAction("riptide on party", 27.0f),
                                                                NextAction("chain heal on party", 26.0f) }));
 
+    // The next big heal is instant, and almost sure to be critical.
+    triggers.push_back(new TriggerNode("party member critical health", { NextAction("tidal force", 28.5f),
+                                                                         NextAction("nature's swiftness", 28.0f) }));
+    triggers.push_back(new TriggerNode("nature's swiftness active", { NextAction("healing wave on party", 55.0f) }));
+
     triggers.push_back(new TriggerNode("party member critical health", { NextAction("riptide on party", 25.0f),
                                                                          NextAction("healing wave on party", 24.0f),
                                                                          NextAction("lesser healing wave on party", 23.0f) }));

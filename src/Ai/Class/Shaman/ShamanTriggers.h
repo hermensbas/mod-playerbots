@@ -121,6 +121,13 @@ public:
     bool IsActive() override;
 };
 
+class ShamanNaturesSwiftnessActiveTrigger : public Trigger
+{
+public:
+    ShamanNaturesSwiftnessActiveTrigger(PlayerbotAI* botAI) : Trigger(botAI, "nature's swiftness active") {}
+    bool IsActive() override { return botAI->HasAura("nature's swiftness", bot); }
+};
+
 class SpiritWalkTrigger : public Trigger
 {
 public:

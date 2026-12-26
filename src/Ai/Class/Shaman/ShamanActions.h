@@ -144,6 +144,18 @@ public:
         CastSpellAction(botAI, "feral spirit") {}
 };
 
+class CastShamanNaturesSwiftnessAction : public CastBuffSpellAction
+{
+public:
+    CastShamanNaturesSwiftnessAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "nature's swiftness") {}
+};
+
+class CastTidalForceAction : public CastBuffSpellAction
+{
+public:
+    CastTidalForceAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "tidal force") {}
+};
+
 class CastSpiritWalkAction : public Action
 {
 public:

@@ -138,6 +138,7 @@ public:
     {
         creators["wind shear"] = &ShamanATriggerFactoryInternal::wind_shear;
         creators["purge"] = &ShamanATriggerFactoryInternal::purge;
+        creators["nature's swiftness active"] = &ShamanATriggerFactoryInternal::natures_swiftness_active;
         creators["main hand weapon no imbue"] = &ShamanATriggerFactoryInternal::main_hand_weapon_no_imbue;
         creators["off hand weapon no imbue"] = &ShamanATriggerFactoryInternal::off_hand_weapon_no_imbue;
         creators["water shield"] = &ShamanATriggerFactoryInternal::water_shield;
@@ -214,6 +215,10 @@ private:
     static Trigger* water_walking_on_party(PlayerbotAI* botAI) { return new WaterWalkingOnPartyTrigger(botAI); }
     static Trigger* wind_shear(PlayerbotAI* botAI) { return new WindShearInterruptSpellTrigger(botAI); }
     static Trigger* purge(PlayerbotAI* botAI) { return new PurgeTrigger(botAI); }
+    static Trigger* natures_swiftness_active(PlayerbotAI* botAI)
+    {
+        return new ShamanNaturesSwiftnessActiveTrigger(botAI);
+    }
     static Trigger* main_hand_weapon_no_imbue(PlayerbotAI* botAI) { return new MainHandWeaponNoImbueTrigger(botAI); }
     static Trigger* off_hand_weapon_no_imbue(PlayerbotAI* botAI) { return new OffHandWeaponNoImbueTrigger(botAI); }
     static Trigger* water_shield(PlayerbotAI* botAI) { return new WaterShieldTrigger(botAI); }
@@ -296,6 +301,8 @@ public:
         creators["earth shock"] = &ShamanAiObjectContextInternal::earth_shock;
         creators["frost shock"] = &ShamanAiObjectContextInternal::frost_shock;
         creators["ghost wolf"] = &ShamanAiObjectContextInternal::ghost_wolf;
+        creators["nature's swiftness"] = &ShamanAiObjectContextInternal::natures_swiftness;
+        creators["tidal force"] = &ShamanAiObjectContextInternal::tidal_force;
         creators["cancel ghost wolf"] = &ShamanAiObjectContextInternal::cancel_ghost_wolf;
         creators["chain lightning"] = &ShamanAiObjectContextInternal::chain_lightning;
         creators["lightning bolt"] = &ShamanAiObjectContextInternal::lightning_bolt;
@@ -391,6 +398,8 @@ private:
     static Action* earth_shield(PlayerbotAI* botAI) { return new CastEarthShieldAction(botAI); }
     static Action* earth_shield_on_party(PlayerbotAI* botAI) { return new CastEarthShieldOnPartyAction(botAI); }
     static Action* chain_heal(PlayerbotAI* botAI) { return new CastChainHealAction(botAI); }
+    static Action* natures_swiftness(PlayerbotAI* botAI) { return new CastShamanNaturesSwiftnessAction(botAI); }
+    static Action* tidal_force(PlayerbotAI* botAI) { return new CastTidalForceAction(botAI); }
     static Action* riptide(PlayerbotAI* botAI) { return new CastRiptideAction(botAI); }
     static Action* riptide_on_party(PlayerbotAI* botAI) { return new CastRiptideOnPartyAction(botAI); }
     static Action* stormstrike(PlayerbotAI* botAI) { return new CastStormstrikeAction(botAI); }
