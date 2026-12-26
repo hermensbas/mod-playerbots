@@ -6,6 +6,8 @@
 
 #include "EnemyPlayerValue.h"
 #include "AttackersValue.h"
+#include "BattlegroundEY.h"
+#include "BattlegroundWS.h"
 #include "CombatManager.h"
 #include "Playerbots.h"
 #include "PvpValues.h"
@@ -14,9 +16,11 @@
 #include <algorithm>
 #include <limits>
 
-static bool HasFlagOfOwnTeam(Player* bot, Unit* enemy)
+// In Warsong Gulch the flag of the own team, in the Eye of the Storm the only one.
+static bool CarriesFlag(Player* bot, Unit* enemy)
 {
-    return enemy->HasAura(bot->GetTeamId() == TEAM_HORDE ? 23333 : 23335);
+    return enemy->HasAura(bot->GetTeamId() == TEAM_HORDE ? BG_WS_SPELL_WARSONG_FLAG : BG_WS_SPELL_SILVERWING_FLAG) ||
+           enemy->HasAura(BG_EY_NETHERSTORM_FLAG_SPELL);
 }
 
 // Not an enemy under Polymorph and the like, or one that takes no damage now.
@@ -86,7 +90,7 @@ Unit* EnemyPlayerValue::Calculate()
             !bot->IsWithinDist(pTarget, VISIBILITY_DISTANCE_NORMAL))
             continue;
 
-        if (HasFlagOfOwnTeam(bot, pTarget))
+        if (CarriesFlag(bot, pTarget))
             return pTarget;
 
         // cmangos: the weakest enemy for a ranged bot, the nearest one for a melee bot. Unlike there, a ranged bot does not
@@ -130,7 +134,7 @@ Unit* EnemyPlayerValue::Calculate()
         if (pTarget == pVictim)
             continue;
 
-        if (HasFlagOfOwnTeam(bot, pTarget))
+        if (CarriesFlag(bot, pTarget))
             return pTarget;
 
         // The bot attacks an enemy player already, only the first hit is still on its way.
