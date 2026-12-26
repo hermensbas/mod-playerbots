@@ -71,11 +71,16 @@ static bool CanHunterWinDistance(Unit* target, Player* bot)
     return IsSlowedAgainst(target, bot, HALF) && !isAlmostDead;
 }
 
+// An enemy at full speed that attacks the bot keeps up with it.
+static bool CanWinDistance(Unit* target, Player* bot)
+{
+    return !IsAttacking(target, bot) || CannotFollow(target) || IsSlowedAgainst(target, bot);
+}
+
 bool EnemyTooCloseForSpellTrigger::IsActive()
 {
     Unit* target = AI_VALUE(Unit*, "current target");
-    return target && target->GetObjectSize() <= 10.0f && IsTooClose(botAI, target, bot) &&
-           (!IsAttacking(target, bot) || CannotFollow(target) || IsSlowedAgainst(target, bot));
+    return target && target->GetObjectSize() <= 10.0f && IsTooClose(botAI, target, bot) && CanWinDistance(target, bot);
 }
 
 bool EnemyTooCloseForAutoShotTrigger::IsActive()
@@ -84,21 +89,19 @@ bool EnemyTooCloseForAutoShotTrigger::IsActive()
     if (!target)
         return false;
 
-    // hunter move away after casting immolation/explosive trap, which are for a creature next to it
-    bool trapToCast = bot->getClass() == CLASS_HUNTER && target->IsCreature() && bot->IsWithinMeleeRange(target);
-    uint32 spellId = AI_VALUE2(uint32, "spell id", "immolation trap");
-    if (!spellId)
-        trapToCast = false;
+    // A player: the distance of the other ranged bots.
+    if (target->IsPlayer())
+        return IsTooClose(botAI, target, bot) && CanWinDistance(target, bot);
 
-    if (spellId && bot->GetSpellHistory()->HasCooldown(spellId))
-        trapToCast = false;
+    // hunter move away after casting immolation/explosive trap
+    uint32 const spellId = AI_VALUE2(uint32, "spell id", "immolation trap");
+    if (spellId && bot->getClass() == CLASS_HUNTER && !bot->GetSpellHistory()->HasCooldown(spellId))
+        return false;
 
-    bool const isTooClose =
-        bot->GetMap()->IsDungeon() ? bot->IsWithinMeleeRange(target) : IsTooClose(botAI, target, bot);
-    // Before the first hit it leaves as early as the other ranged bots (cmangos EnemyTooCloseForSpellTrigger).
-    bool const canWinDistance =
-        bot->IsWithinMeleeRange(target) ? CanHunterWinDistance(target, bot) : IsSlowedAgainst(target, bot);
-    return !trapToCast && isTooClose && (!IsAttacking(target, bot) || CannotFollow(target) || canWinDistance);
+    // A creature mostly fights the pet. A hunter that kept more distance from it walked instead of shooting, and handed in
+    // a third fewer quests.
+    return bot->IsWithinMeleeRange(target) &&
+           (target->GetVictim() != bot || CannotFollow(target) || CanHunterWinDistance(target, bot));
 }
 
 bool EnemyTooCloseForShootTrigger::IsActive()
