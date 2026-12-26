@@ -34,6 +34,10 @@ constexpr uint32 SPELL_ICE_SHARDS = 15047;
 constexpr uint32 SPELL_WHIRLWIND = 1680;
 constexpr uint32 SPELL_CAT_FORM = 768;
 constexpr uint32 SPELL_DRUID_THICK_HIDE = 16931;
+constexpr uint32 SPELL_SUMMON_FELGUARD = 30146;
+
+// Nobody heals this bot, and nobody keeps the enemies away from it.
+bool IsAlone(Player* player) { return !player->GetGroup() && !player->InBattleground() && !player->InArena(); }
 }
 
 AiObjectContext* AiFactory::createAiObjectContext(Player* player, PlayerbotAI* botAI)
@@ -336,7 +340,12 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
             else if (tab == SHAMAN_TAB_RESTORATION)
                 engine->addStrategiesNoInit("resto", "stoneskin", "flametongue", "mana spring", "wrath of air", nullptr);
             else // if (tab == SHAMAN_TAB_ENHANCEMENT)
-                engine->addStrategiesNoInit("enh", "strength of earth", "magma", "healing stream", "windfury", nullptr);
+            {
+                // Magma Totem costs 27% of the base mana for 20 seconds, Searing Totem 7%. Alone the shaman needs that mana
+                // to heal itself.
+                engine->addStrategiesNoInit("enh", "strength of earth", IsAlone(player) ? "searing" : "magma",
+                                            "healing stream", "windfury", nullptr);
+            }
             engine->addStrategiesNoInit("dps assist", "cure", "aoe", nullptr);
             break;
 
@@ -559,15 +568,21 @@ void AiFactory::AddDefaultNonCombatStrategies(Player* player, PlayerbotAI* const
                 nonCombatEngine->addStrategy("dps assist", false);
             break;
         case CLASS_WARLOCK:
-            if (tab == WARLOCK_TAB_AFFLICTION)
-                nonCombatEngine->addStrategiesNoInit("felhunter", "spellstone", nullptr);
-            else if (tab == WARLOCK_TAB_DEMONOLOGY)
-                nonCombatEngine->addStrategiesNoInit("felguard", "spellstone", nullptr);
+        {
+            // Alone the warlock needs a pet that holds the enemy (cmangos WarlockPetPveStrategy). The imp and the felhunter
+            // are for a group.
+            bool const isAlone = IsAlone(player);
+            if (tab == WARLOCK_TAB_DEMONOLOGY)
+                nonCombatEngine->addStrategiesNoInit(
+                    isAlone && !player->HasSpell(SPELL_SUMMON_FELGUARD) ? "voidwalker" : "felguard", "spellstone", nullptr);
+            else if (tab == WARLOCK_TAB_AFFLICTION)
+                nonCombatEngine->addStrategiesNoInit(isAlone ? "voidwalker" : "felhunter", "spellstone", nullptr);
             else if (tab == WARLOCK_TAB_DESTRUCTION)
-                nonCombatEngine->addStrategiesNoInit("imp", "firestone", nullptr);
+                nonCombatEngine->addStrategiesNoInit(isAlone ? "voidwalker" : "imp", "firestone", nullptr);
 
             nonCombatEngine->addStrategiesNoInit("dps assist", "ss self", nullptr);
             break;
+        }
         case CLASS_DEATH_KNIGHT:
             if (tab == DEATH_KNIGHT_TAB_BLOOD)
                 nonCombatEngine->addStrategiesNoInit("tank assist", "pull", nullptr);
