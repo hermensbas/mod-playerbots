@@ -90,7 +90,8 @@ bool CastDisengageAction::Execute(Event event)
 
 bool CastDisengageAction::isUseful()
 {
-    return !botAI->HasStrategy("trap weave", BOT_STATE_COMBAT);
+    Unit* target = AI_VALUE(Unit*, "current target");
+    return target && bot->IsWithinMeleeRange(target) && !botAI->HasStrategy("trap weave", BOT_STATE_COMBAT);
 }
 
 Value<Unit*>* CastScareBeastCcAction::GetTargetValue()

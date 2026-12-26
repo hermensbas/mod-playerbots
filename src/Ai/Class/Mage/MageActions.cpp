@@ -151,6 +151,14 @@ Unit* CastFocusMagicOnPartyAction::GetTarget()
     return target;
 }
 
+// Only from an enemy that is very close. From the others the mage walks away, to a place without other creatures.
+bool CastBlinkBackAction::isUseful()
+{
+    Unit* target = AI_VALUE(Unit*, "current target");
+    return target && target->IsWithinCombatRange(bot, sPlayerbotAIConfig.TooCloseDistance) &&
+           CastSpellAction::isUseful();
+}
+
 bool CastBlinkBackAction::Execute(Event event)
 {
     Unit* target = AI_VALUE(Unit*, "current target");

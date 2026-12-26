@@ -1625,14 +1625,14 @@ void MovementAction::DoMovePoint(Unit* unit, float x, float y, float z, bool gen
 
 bool FleeAction::Execute(Event /*event*/)
 {
-    // From an enemy that attacks the bot and cannot follow well now (EnemyTooCloseForSpellTrigger) the bot runs, as in
-    // cmangos: backwards it is a third slower, and often not faster than a slowed enemy. It goes to the place that is the
-    // farthest from all creatures. Where another one would join the fight, it stays and fights.
+    // From an enemy that is too close (EnemyTooCloseForSpellTrigger) the bot runs, as in cmangos: backwards it is a third
+    // slower, and often not faster than a slowed enemy. It goes to the place that is the farthest from all creatures.
+    // Where another one would join the fight, it stays and fights.
     Unit* target = AI_VALUE(Unit*, "current target");
-    bool const isAttacked = target && target->GetVictim() == bot;
-    if (isAttacked && !bot->GetMap()->IsDungeon())
+    if (target && !bot->GetMap()->IsDungeon())
         return RunFromEnemies(target, true);
 
+    bool const isAttacked = target && target->GetVictim() == bot;
     return MoveAway(target, sPlayerbotAIConfig.FleeDistance, !isAttacked);
 }
 
@@ -1641,8 +1641,9 @@ bool FleeAction::isUseful()
     if (bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL) != nullptr)
         return false;
 
+    // Outside a dungeon the bot keeps more distance than that.
     Unit* target = AI_VALUE(Unit*, "current target");
-    if (target && target->IsInWorld() && !bot->IsWithinMeleeRange(target))
+    if (target && target->IsInWorld() && bot->GetMap()->IsDungeon() && !bot->IsWithinMeleeRange(target))
         return false;
 
     return true;
