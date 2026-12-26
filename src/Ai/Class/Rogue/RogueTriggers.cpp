@@ -5,6 +5,7 @@
  */
 
 #include "RogueTriggers.h"
+#include "EstimatedLifetimeValue.h"
 #include "GenericTriggers.h"
 #include "Playerbots.h"
 #include "ServerFacade.h"
@@ -25,10 +26,11 @@ constexpr uint32 SPELL_HUNGER_FOR_BLOOD_AURA = 63848;
 // In the last seconds of an enemy the combo points are for the finishing strike.
 bool SliceAndDiceTrigger::IsActive()
 {
-    constexpr float SECONDS_WORTH_IT = 5.0f;
+    // It lasts 9 seconds, and 3 more for each further combo point. When the enemy dies before that, the points are for
+    // Eviscerate.
     Unit* target = AI_VALUE(Unit*, "current target");
-    return target && target->GetHealth() / AI_VALUE(float, "estimated group dps") >= SECONDS_WORTH_IT &&
-           BuffTrigger::IsActive();
+    return target && BuffTrigger::IsActive() &&
+           LivesLongEnough(botAI, target, 6.0f + 3.0f * AI_VALUE2(uint8, "combo", "current target"));
 }
 
 bool UnstealthTrigger::IsActive()
