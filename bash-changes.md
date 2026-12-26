@@ -226,6 +226,10 @@ only its own flag, and the core now reads that as ground where nobody can walk.
 | `.playerbots travel remnode` | In game | Removes the nearest travel node within 50 yards, in memory. Nodes that were connected through it get links to each other. Bots stop using it at once. A node of a flight, ship, lift or portal stays. |
 | `.playerbots travel savenode` | In game or console | Writes the nodes that you added or removed to the database. |
 | `.playerbots travel generatenode` | In game or console | At the next server start, adds the nodes that are missing and makes all walking links new. All nodes stay, also the ones that you added. |
+| `.playerbots ah stats` | In game or console | Shows how many auctions of bots and of players there are, and what still comes, see [Auction house](#auction-house). |
+| `.playerbots ah price <item>` | In game or console | Shows what bots ask and pay for an item. |
+| `.playerbots ah update` | In game or console | The bots check the auction houses now, not at the next interval. |
+| `.playerbots ah clear` | In game or console | Ends all auctions of bots without a bid. For new prices and amounts after a change of the configuration. |
 
 ### Travel nodes
 
@@ -323,7 +327,7 @@ A full generation adds a place of the game data again, for example an innkeeper,
 | A dead bot | It runs to its corpse, or revives at the graveyard when enemies are near the corpse. On a trip, that is the graveyard near its goal (from cmangos). After two deaths in a row it revives at another place. When it is still dead after `MinRandomBotReviveTime` to `MaxRandomBotReviveTime`, the manager revives it at a random place. Before, the time was often already over at the moment of the death. |
 | Quest markers | A bot also uses the markers for the materials of a quest and for a place to explore. It gets the materials first. In a place to explore, it reports the area trigger, as the client of a player does. When nobody knows which creature or object belongs to a marker, the bot goes to a creature in the marked area. |
 | Other quest steps | At the quest place, a bot buys an item that a vendor sells there, casts a spell that the quest wants on a creature (Gift of the Naaru, the Garments quests of the priest), and talks to a creature when that counts for the quest, or when the creature has an item for it. It also uses the objects that only this quest needs, such as an altar or a signal fire. |
-| Quest givers nearby | A bot with at least 5 free places in its quest log also goes to quest givers within 400 yards (10 more for each level), and not only when it has no quest left (from cmangos). |
+| Quest givers nearby | A bot with at least 5 free places in its quest log also goes to quest givers within 400 yards (10 more for each level), and not only when it has no quest left (from cmangos). It does so only for 3 or more quests in one place, because the way for a single quest costs more than it brings. |
 | Escorts and vehicles | Bots do not take a quest where they must escort a creature or drive a vehicle. |
 | Items on a corpse | When a quest item works only on a dead creature, the bot kills the creature first. |
 | Clicks on creatures | A bot clicks on a creature when that counts for its quest (from cmangos). |
@@ -373,6 +377,12 @@ Bots knew these spells and talents, but no rule started them, or another rule al
 | Warrior, Arms | Mortal Strike whenever it is ready. |
 | Mage, Fire | Scorch for its debuff only with the talent for it. Before, a low mage used its wand instead of Fireball. |
 | Warrior, Fury | Heroic Fury against a root. |
+| Warrior | Cleave only with rage to spare, so that the main attack does not wait for rage. |
+| Warrior, Protection | Battle Shout below level 68 only when no stronger Blessing of Might is on it. Before, it shouted again and again. |
+| Rogue, Subtlety | Has its own strategy now, before it fought like Assassination. Premeditation and then Ambush, or Cheap Shot from the front or against a player. Shadowstep to an enemy out of reach, Hemorrhage for combo points, Shadow Dance for more of Ambush. |
+| Rogue | Preparation at low health when Evasion is not ready. |
+| Priest | Fear Ward on itself without a group and in a battleground, otherwise on the tank (from cmangos). |
+| Paladin, Holy and Shaman, Elemental and Restoration | Prefer a shield with a one-handed weapon. |
 | Druid | A cat or bear leaves its form to heal another one with Regrowth, also outside of a fight. |
 
 ## Fights against players
@@ -385,7 +395,7 @@ These rules are for bots in battlegrounds and in the world. All come from cmango
 | Attackers | A player that attacks the bot or its group counts as an attacker, also outside battlegrounds. So the bot fights back at once, and uses its ways to survive. |
 | Out of reach | A bot leaves an enemy alone that stands on a roof or a ledge without a way to it, unless it can shoot him from where it stands. |
 | Slow and stun | A bot slows or stuns an enemy player that moves, casts or attacks it: Concussive Shot, Hammer of Justice, Repentance, Shockwave, Piercing Howl or Hamstring, Frost Shock, Death Coil, Shadowfury. |
-| Too close | Hunter: Freezing Trap at its own feet. Priest: Psychic Scream. Warlock: Howl of Terror, and Fear at low health. Mage: Frost Nova, and Blink. After that the bot walks away. |
+| Too close | Hunter: Freezing Trap at its own feet. Priest: Psychic Scream. Warlock: Howl of Terror, and Fear at low health or against a melee class. Mage: Frost Nova, and Blink. After that the bot walks away. |
 | Too far | A death knight pulls its enemy with Death Grip. |
 | Melee enemies | A Balance or Restoration druid uses Entangling Roots. |
 | Buffs of the enemy | Purge, Spellsteal and the like only for a buff that lasts at most two minutes, such as a shield or haste. |
@@ -393,6 +403,11 @@ These rules are for bots in battlegrounds and in the world. All come from cmango
 | Rooted or slowed | A druid leaves its form, which ends every root and slow (from cmangos), and a warrior uses Heroic Fury against a root. Both do it only when they cannot reach their enemy. A rogue uses Cloak of Shadows as soon as harmful magic is on it (from cmangos). A paladin uses Hand of Freedom, but not against a stun, because it does not end that. |
 | Healers | A warlock stops the spell of an enemy healer with Spell Lock or Death Coil. |
 | Spells over time | An enemy player gets them, unless he is nearly dead. |
+| Kidney Shot | A rogue stuns an enemy player with 4 or 5 combo points. |
+| Trinket against stuns | A bot uses it only against a stun, fear or polymorph that lasts for 3 seconds or more. Before, it used the trinket at the start of a fight like one for damage. |
+| Marks | Hunter's Mark in a battleground only on a flag carrier, a rogue or a druid, and Faerie Fire on a player only on a rogue or a druid. The time for it is better used for damage. |
+| Spells of PvP builds | Shadow priest: Psychic Horror. Arcane mage: Slow. Death knight: Lichborne out of a fear, Hungering Cold against two or more attackers (Frost), Anti-Magic Zone when the group takes a lot of damage (Unholy). |
+| PvP builds | About 15% of the bots, see [Configuration](#configuration). They join battlegrounds more often than the others. |
 
 ## Battlegrounds
 
@@ -405,6 +420,8 @@ These rules are for bots in battlegrounds and in the world. All come from cmango
 | The own flag carrier | A druid uses Travel Form and a shaman Ghost Wolf, because nobody can ride with the flag. Without the flag it leaves that form (from cmangos). |
 | The enemy flag carrier | In a fight, a bot prefers him among the enemies near it, now also in the Eye of the Storm. |
 | Eye of the Storm | At most five bots go to the same tower, because the core does not count more for the speed of a capture. The others go to another tower, or hold one of their own. |
+| Healers | A healer first heals a member at critical health, and dispels after that. A Restoration druid stays in Tree of Life. A priest that is a spirit after its death (Spirit of Redemption) heals, and does not drink potions. Others do not heal such a spirit. |
+| Shadow priests | Dispel others only when they are rooted or cannot act, because healers do the rest. |
 | Bots in each other | When two bots stand in each other and a player is near, one steps aside (from cmangos). |
 | Arena teams | The captain does not teleport its team to itself. Everybody joins the queue from where they are (from cmangos, against crashes). |
 
@@ -418,8 +435,28 @@ A bot can visit a city of its side. This is off by default: set `Playerbots.RpgS
 | How often | At most once an hour, for bots of level 6 and higher (from cmangos). |
 | What it does there | It walks to a bank, a mailbox, an auctioneer and two others, such as a trainer or a battlemaster, and stays 15 to 60 seconds at each. A place that it cannot reach is skipped. |
 | Looks busy | It talks to the NPC in front of it, and he answers (from cmangos). |
-| Auction house | Bots do not buy or sell there. The module mod-ah-bot can fill it. **Never use random bots or played characters as its sellers** (`AuctionHouseBot.GUIDs`): it deletes all items of its sellers that are not in the auction house. |
+| Auction house | The visit is only for the look. The auctions come from the [auction house bot](#auction-house). |
 | Mail | At the mailbox it takes the money and the items out of its letters, and puts on what is better than its gear (from cmangos). It never pays for a letter. A letter with an item stays when the bags are full. |
+
+## Auction house
+
+The random bots fill the auction houses, and buy from players. The auction house bot of cmangos is the base. It has its
+own file, `playerbots-ah.conf`, with the amount and the price for each kind of item and each quality. It is on by default.
+**Do not use it together with another auction house bot**, or there are twice the items.
+
+| What | How it works |
+|---|---|
+| Sellers | Each auction has the name of a random bot of the right side, if possible with the level for the item. So a player sees hundreds of different sellers. |
+| Where the items come from | They are new. No bot loses anything, and what a bot loots still goes to a vendor. |
+| First feed | An empty auction house fills in a few minutes, with 50 auctions each second. After that, every 15 minutes new ones replace what was sold or has ended. |
+| Which items | Only what somebody can really get: from loot, a profession, a quest or a vendor with a limited stock. Not what a vendor always has. |
+| Prices | From the vendor price, the item level, the quality and how rarely the item drops. The demand for each kind of item changes every 5 days. No price is below what a vendor pays, or below the price of the materials. |
+| Sold | The gold goes to the bot by mail, and it takes it out at a mailbox. An auction without a buyer just ends. |
+| Bots that buy | They buy or bid on auctions of players with a fair price, after 10 minutes to 2 hours. When a price is too high, a bot may write a letter with the price that it would pay, at most one in 2 hours. |
+| Both sides together | With `AllowTwoSide.Interaction.Auction = 1` there is only the neutral auction house, so only that one is filled. |
+
+The auction house bot of cmangos keeps its history in the database and asks for it for every item. That stops the world
+for a moment, so this one keeps nothing.
 
 ## Removed
 
@@ -448,4 +485,6 @@ Whisper these to your bot.
 |---|---|---|
 | `Playerbots.BotCheats` | `food,item,taxi,raid` | New: `item`. A bot that has no healing potion, mana potion or bandage left gets new ones for its level. |
 | `Playerbots.RpgStatusProbWeight.GoCity` | `0` | New. How often a bot visits a city, see [Cities](#cities). |
+| `Playerbots.RandomClassSpecProb.<class>.<build>` | about 15% PvP builds | Changed. Before, no bot had a PvP build. Such a bot also has resilience on its gear and a trinket against stuns. It counts for new bots and for bots that get new talents. Set the `pvp` lines to 0 for a server without them. |
+| `Playerbots.AH.*` | see `playerbots-ah.conf.dist` | New, in an own file, see [Auction house](#auction-house). |
 | `Playerbots.TransportTeleportType` | `1` | `0` or `1`: the bot waits at the dock until its ship or zeppelin is there, then teleports to the far dock (after 10 minutes it teleports anyway). `2`: the bot teleports to the far dock at once. Bots never go on board. Elevators are always crossed at once. |
