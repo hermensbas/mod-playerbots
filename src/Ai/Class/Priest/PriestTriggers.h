@@ -21,7 +21,18 @@ DEBUFF_CHECKISOWNER_TRIGGER(VampiricTouchTrigger, "vampiric touch");
 DEBUFF_ENEMY_TRIGGER(VampiricTouchOnAttackerTrigger, "vampiric touch");
 BUFF_TRIGGER(VampiricEmbraceTrigger, "vampiric embrace");
 CURE_TRIGGER(DispelMagicTrigger, "dispel magic", DISPEL_MAGIC);
-CURE_PARTY_TRIGGER(DispelMagicPartyMemberTrigger, "dispel magic", DISPEL_MAGIC);
+
+// A healer takes every harmful magic away, a Shadow priest only what holds somebody.
+class DispelMagicPartyMemberTrigger : public PartyMemberNeedCureTrigger
+{
+public:
+    DispelMagicPartyMemberTrigger(PlayerbotAI* botAI)
+        : PartyMemberNeedCureTrigger(botAI, "dispel magic", DISPEL_MAGIC)
+    {
+    }
+    bool IsActive() override;
+};
+
 CURE_TRIGGER(CureDiseaseTrigger, "cure disease", DISPEL_DISEASE);
 CURE_PARTY_TRIGGER(PartyMemberCureDiseaseTrigger, "cure disease", DISPEL_DISEASE);
 BUFF_TRIGGER_A(InnerFireTrigger, "inner fire");

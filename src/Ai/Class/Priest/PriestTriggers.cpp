@@ -78,3 +78,11 @@ bool MindSearChannelCheckTrigger::IsActive()
     // Not channeling Mind Sear
     return false;
 }
+
+bool DispelMagicPartyMemberTrigger::IsActive()
+{
+    if (!PartyMemberNeedCureTrigger::IsActive())
+        return false;
+
+    return PlayerbotAI::IsHeal(bot) || GetTarget()->HasUnitState(UNIT_STATE_CONTROLLED) || GetTarget()->HasRootAura();
+}
