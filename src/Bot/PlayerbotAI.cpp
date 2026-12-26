@@ -3641,7 +3641,16 @@ bool PlayerbotAI::CanCastSpell(uint32 spellid, Unit* target, bool checkHasSpell,
         return false;
     }
 
-    if (bot->HasUnitState(UNIT_STATE_LOST_CONTROL))
+    // Stunned, feared or confused, a bot can still cast a few spells: Blink, Divine Shield, Berserker Rage. cmangos has a
+    // list of them. Here the core decides (CheckCasterAuras).
+    bool const isControlled = bot->HasUnitState(UNIT_STATE_CONTROLLED);
+    SpellInfo const* const controlledSpell = isControlled ? sSpellMgr->GetSpellInfo(spellid) : nullptr;
+    bool const isForControlled =
+        controlledSpell && (controlledSpell->HasAttribute(SPELL_ATTR1_IMMUNITY_PURGES_EFFECT) ||
+                            controlledSpell->HasAttribute(SPELL_ATTR5_ALLOW_WHILE_STUNNED) ||
+                            controlledSpell->HasAttribute(SPELL_ATTR5_ALLOW_WHILE_FLEEING) ||
+                            controlledSpell->HasAttribute(SPELL_ATTR5_ALLOW_WHILE_CONFUSED));
+    if (bot->HasUnitState(UNIT_STATE_LOST_CONTROL) && !isForControlled)
     {
         if (!sPlayerbotAIConfig.LogInGroupOnly || (bot->GetGroup() && HasGameClientMaster()))
             LOG_DEBUG("playerbots", "Can cast spell failed. Unit state lost control. - spellid: {}, bot name: {}", spellid, bot->GetName());
@@ -3754,7 +3763,9 @@ bool PlayerbotAI::CanCastSpell(uint32 spellid, Unit* target, bool checkHasSpell,
         itemTarget = aiObjectContext->GetValue<Item*>("item for spell", spellid)->Get();
 
     spell->m_targets.SetItemTarget(itemTarget);
-    SpellCastResult result = spell->CheckCast(true);
+    SpellCastResult result = isControlled ? spell->CheckCasterAuras(false) : SPELL_CAST_OK;
+    if (result == SPELL_CAST_OK)
+        result = spell->CheckCast(true);
     delete spell;
 
     // if (!sPlayerbotAIConfig.LogInGroupOnly || (bot->GetGroup() && HasGameClientMaster()))
