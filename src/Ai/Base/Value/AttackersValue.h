@@ -24,6 +24,7 @@ public:
     static bool IsPossibleTarget(Unit* attacker, Player* bot, float range = sPlayerbotAIConfig.SightDistance);
     static bool IsValidTarget(Unit* attacker, Player* bot);
     static bool IsCrowdControlled(Unit const* unit);
+    static bool IsOwnFight(PlayerbotAI* botAI);
 
 private:
     void AddAttackersOf(Group* group, std::unordered_set<Unit*>& targets);

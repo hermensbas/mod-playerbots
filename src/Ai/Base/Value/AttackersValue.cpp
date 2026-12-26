@@ -53,20 +53,20 @@ GuidVector AttackersValue::Calculate()
     if (Group* group = bot->GetGroup())
         AddAttackersOf(group, targets);
 
-    // cmangos PossibleAttackTargetsValue::RemoveNonThreating, here only for a bot without a group: a creature that is out
-    // of the fight for a while waits until the others are dead. The damage of the bot ends most crowd control, so those
-    // are last.
+    // cmangos PossibleAttackTargetsValue::RemoveNonThreating, here not for a bot with a player as its master: an enemy
+    // that is out of the fight for a while waits until the others are dead. The damage of the bot ends most crowd control,
+    // so those are last.
     std::unordered_set<Unit*> feared;
     std::unordered_set<Unit*> crowdControlled;
-    bool const isAlone = !bot->GetGroup();
-    if (isAlone)
+    bool const isOwnFight = IsOwnFight(botAI);
+    if (isOwnFight)
         for (Unit* unit : targets)
             if (unit->IsAlive() && IsCrowdControlled(unit) && IsValidTarget(unit, bot))
                 crowdControlled.insert(unit);
 
     RemoveNonThreating(targets);
 
-    if (isAlone)
+    if (isOwnFight)
     {
         for (Unit* unit : targets)
             if (unit->HasFearAura())
@@ -106,13 +106,17 @@ GuidVector AttackersValue::Calculate()
     if (bot->InBattleground())
     {
         GuidVector possibleTargets = AI_VALUE(GuidVector, "possible targets");
+        GuidVector controlledPlayers;
         for (ObjectGuid const guid : possibleTargets)
         {
             Unit* unit = botAI->GetUnit(guid);
             if (unit && unit->IsPlayer() && IsValidTarget(unit, bot) &&
                 (bot->InArena() || bot->IsWithinDist(unit, 40.0f)))
-                result.push_back(unit->GetGUID());
+                (IsCrowdControlled(unit) ? controlledPlayers : result).push_back(unit->GetGUID());
         }
+
+        if (result.empty())
+            result = controlledPlayers;
     }
 
     return result;
@@ -186,12 +190,18 @@ bool AttackersValue::RunsPast(Unit* attacker)
     return info.IsTraveling() && WorldPosition(bot).distance(info.moveFarPos) > sPlayerbotAIConfig.ReactDistance;
 }
 
-// cmangos PossibleAttackTargetsValue::HasBreakableCC: Polymorph, Shackle Undead, Sap, and here also Hibernate.
+// cmangos PossibleAttackTargetsValue::HasBreakableCC: Polymorph and Hex, Shackle Undead, Sap, Gouge and Repentance, the
+// traps of a hunter, and here also Hibernate, Blind and Scatter Shot. Frost Nova is a root, not a freeze.
 bool AttackersValue::IsCrowdControlled(Unit const* unit)
 {
     return unit->HasAuraWithMechanic((1ULL << MECHANIC_POLYMORPH) | (1ULL << MECHANIC_SHACKLE) |
-                                     (1ULL << MECHANIC_SAPPED) | (1ULL << MECHANIC_SLEEP));
+                                     (1ULL << MECHANIC_SAPPED) | (1ULL << MECHANIC_SLEEP) |
+                                     (1ULL << MECHANIC_FREEZE) | (1ULL << MECHANIC_KNOCKOUT) |
+                                     (1ULL << MECHANIC_DISORIENTED));
 }
+
+// A player as the master decides himself what happens to the last enemy, for example a creature under Polymorph.
+bool AttackersValue::IsOwnFight(PlayerbotAI* botAI) { return !botAI->GetBot()->GetGroup() || !botAI->HasGameClientMaster(); }
 
 bool AttackersValue::hasRealThreat(Unit* attacker)
 {

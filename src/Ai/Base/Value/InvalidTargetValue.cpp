@@ -24,8 +24,9 @@ bool InvalidTargetValue::Calculate()
     {
         // Not when it is the last creature of the fight or has the skull of the group, see AttackersValue. Otherwise the
         // bot drops it and chooses it again until the fear ends, and has no time to heal itself.
-        bool isOutOfFight = AttackersValue::IsCrowdControlled(target) || target->HasFearAura();
-        if (isOutOfFight && (!bot->GetGroup() || !target->HasFearAura()))
+        bool isOutOfFight =
+            AttackersValue::IsCrowdControlled(target) || (target->HasFearAura() && AttackersValue::IsOwnFight(botAI));
+        if (isOutOfFight)
         {
             GuidVector const attackers = AI_VALUE(GuidVector, "attackers");
             isOutOfFight = std::find(attackers.begin(), attackers.end(), target->GetGUID()) == attackers.end();
