@@ -119,6 +119,8 @@ public:
         creators["enemy is close"] = &TriggerContext::enemy_is_close;
         creators["enemy within melee"] = &TriggerContext::enemy_within_melee;
         creators["enemy fifteen yards"] = &TriggerContext::enemy_fifteen_yards;
+        creators["enemy player five yards"] = &TriggerContext::enemy_player_five_yards;
+        creators["enemy player ten yards"] = &TriggerContext::enemy_player_ten_yards;
         creators["enemy player attacks from close"] = &TriggerContext::enemy_player_attacks_from_close;
         creators["party member to heal out of spell range"] = &TriggerContext::party_member_to_heal_out_of_spell_range;
 
@@ -365,6 +367,14 @@ private:
     static Trigger* enemy_fifteen_yards(PlayerbotAI* botAI)
     {
         return new EnemyInRangeTrigger(botAI, "enemy fifteen yards", 15.0f);
+    }
+    static Trigger* enemy_player_five_yards(PlayerbotAI* botAI)
+    {
+        return new CloseEnemyPlayerTrigger(botAI, "enemy player five yards", 5.0f);
+    }
+    static Trigger* enemy_player_ten_yards(PlayerbotAI* botAI)
+    {
+        return new CloseEnemyPlayerTrigger(botAI, "enemy player ten yards", 10.0f);
     }
     static Trigger* enemy_player_attacks_from_close(PlayerbotAI* botAI)
     {

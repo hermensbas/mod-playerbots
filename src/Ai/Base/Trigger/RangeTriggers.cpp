@@ -30,6 +30,21 @@ static bool IsAttacking(Unit* target, Player* bot)
     return target->GetVictim() == bot || target->GetTarget() == bot->GetGUID();
 }
 
+bool IsEnemyWithin(PlayerbotAI* botAI, float distance)
+{
+    Player* bot = botAI->GetBot();
+    AiObjectContext* context = botAI->GetAiObjectContext();
+    Unit* target = AI_VALUE(Unit*, "current target");
+    if (target && target->IsWithinCombatRange(bot, distance))
+        return true;
+
+    for (ObjectGuid const guid : AI_VALUE(GuidVector, "attackers"))
+        if (Unit* attacker = botAI->GetUnit(guid); attacker && attacker->IsWithinCombatRange(bot, distance))
+            return true;
+
+    return false;
+}
+
 // The distance that all ranged bots keep in cmangos: 60% of the spell range to an enemy that attacks the bot, 40% to
 // another one. In a dungeon only an enemy next to the bot is too close, because other creatures stand around the fight.
 static bool IsTooClose(PlayerbotAI* botAI, Unit* target, Player* bot)

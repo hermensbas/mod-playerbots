@@ -10,6 +10,7 @@
 #include "GenericSpellActions.h"
 #include "PlayerbotAIConfig.h"
 #include "Playerbots.h"
+#include "RangeTriggers.h"
 
 class PlayerbotAI;
 
@@ -127,7 +128,7 @@ SPELL_ACTION(CastShadowWordDeathAction, "shadow word: death");
 DEBUFF_CHECKISOWNER_ACTION(CastShadowWordPainAction, "shadow word: pain");
 DEBUFF_ENEMY_ACTION(CastShadowWordPainOnAttackerAction, "shadow word: pain");
 SPELL_ACTION(CastMindBlastAction, "mind blast");
-SPELL_ACTION_U(CastPsychicScreamAction, "psychic scream", AI_VALUE2(float, "distance", "current target") <= 8.0f);
+SPELL_ACTION_U(CastPsychicScreamAction, "psychic scream", IsEnemyWithin(botAI, 8.0f));
 DEBUFF_ACTION(CastMindSootheAction, "mind soothe");
 class CastFadeAction : public CastBuffSpellAction
 {

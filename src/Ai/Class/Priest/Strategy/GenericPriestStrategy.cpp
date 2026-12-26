@@ -35,6 +35,9 @@ void GenericPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode("low mana", { NextAction("hymn of hope", ACTION_HIGH) }));
     triggers.push_back(new TriggerNode("enemy too close for spell",
                                        { NextAction("flee", ACTION_MOVE + 9) }));
+    // From cmangos, here only against players: a creature that runs away brings others back.
+    triggers.push_back(new TriggerNode("enemy player five yards",
+                                       { NextAction("psychic scream", ACTION_INTERRUPT) }));
     triggers.push_back(new TriggerNode("often", { NextAction("apply oil", 1.0f) }));
     triggers.push_back(new TriggerNode("being attacked",
         { NextAction("power word: shield", ACTION_HIGH + 1) }));

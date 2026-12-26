@@ -141,6 +141,15 @@ void WarlockCcStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             }
         )
     );
+    // From cmangos, here only against players: a creature that runs away brings others back.
+    triggers.push_back(
+        new TriggerNode(
+            "enemy player ten yards",
+            {
+                NextAction("howl of terror", ACTION_INTERRUPT)
+            }
+        )
+    );
 }
 
 // Combat strategy for using Curse of Agony

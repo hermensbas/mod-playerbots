@@ -15,6 +15,9 @@ class PlayerbotAI;
 // Frozen, rooted, stunned or confused.
 bool CannotFollow(Unit* target);
 
+// The target of the bot or one of its attackers.
+bool IsEnemyWithin(PlayerbotAI* botAI, float distance);
+
 class EnemyTooCloseForSpellTrigger : public Trigger
 {
 public:

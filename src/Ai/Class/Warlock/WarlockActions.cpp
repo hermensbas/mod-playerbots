@@ -11,6 +11,7 @@
 #include "Player.h"
 #include "PlayerbotAI.h"
 #include "Playerbots.h"
+#include "RangeTriggers.h"
 #include "ServerFacade.h"
 #include "Timer.h"
 #include "Unit.h"
@@ -27,7 +28,7 @@ bool CastDrainSoulAction::isUseful() { return AI_VALUE2(uint32, "item count", "s
 // Checks if the bot's health is above a certain threshold, and if so, allows casting Life Tap
 bool CastLifeTapAction::isUseful() { return AI_VALUE2(uint8, "health", "self target") > sPlayerbotAIConfig.LowHealth; }
 
-bool CastHowlOfTerrorAction::isUseful() { return AI_VALUE2(float, "distance", "current target") <= 10.0f; }
+bool CastHowlOfTerrorAction::isUseful() { return IsEnemyWithin(botAI, 10.0f); }
 
 Value<Unit*>* CastBanishOnCcAction::GetTargetValue()
 {
