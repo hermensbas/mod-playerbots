@@ -46,6 +46,10 @@ bool HealerShouldAttackAndNotBlanketingTrigger::IsActive()
     if (bot->GetGroup() && bot->HasSpell(SPELL_TREE_OF_LIFE) && botAI->HasStrategy("blanketing", BOT_STATE_COMBAT))
         return false;
 
+    // In a battleground somebody needs a heal again in the next moment, and the form costs mana and a turn.
+    if (bot->InBattleground() && bot->HasAura(SPELL_TREE_OF_LIFE))
+        return false;
+
     return HealerShouldAttackTrigger::IsActive();
 }
 

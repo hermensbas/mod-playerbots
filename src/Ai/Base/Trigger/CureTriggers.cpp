@@ -30,6 +30,11 @@ Value<Unit*>* PartyMemberNeedCureTrigger::GetTargetValue()
 
 bool PartyMemberNeedCureTrigger::IsActive()
 {
+    // A healer first saves the one who is almost dead.
+    if (PlayerbotAI::IsHeal(bot) &&
+        AI_VALUE2(uint8, "health", "party member to heal") < sPlayerbotAIConfig.CriticalHealth)
+        return false;
+
     Unit* target = GetTarget();
     return target && target->IsInWorld();
 }

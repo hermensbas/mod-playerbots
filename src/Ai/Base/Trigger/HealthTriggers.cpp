@@ -9,6 +9,10 @@
 
 bool HealthInRangeTrigger::IsActive()
 {
+    // As a Spirit of Redemption a priest is dead already, and heals the others for some seconds.
+    if (GetTarget() == bot && bot->HasSpiritOfRedemptionAura())
+        return false;
+
     return ValueInRangeTrigger::IsActive() && !AI_VALUE2(bool, "dead", GetTargetName());
 }
 

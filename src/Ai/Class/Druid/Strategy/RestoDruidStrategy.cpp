@@ -26,7 +26,6 @@ void RestoDruidStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     triggers.push_back(
         new TriggerNode("party member critical health",
                         {
-                            NextAction("tree form",              34.1f),
                             NextAction("swiftmend on party",     34.0f),
                             NextAction("wild growth on party",   33.0f),
                             NextAction("nourish on party",       32.0f),

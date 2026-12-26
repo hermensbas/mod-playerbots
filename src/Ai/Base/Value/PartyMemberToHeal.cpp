@@ -100,7 +100,7 @@ Unit* PartyMemberToHeal::Calculate()
         Player* player = gref->GetSource();
         if (!player || player->IsGameMaster())
             continue;
-        if (player && player->IsAlive())
+        if (player && player->IsAlive() && !player->HasSpiritOfRedemptionAura())
         {
             float health = player->GetHealthPct();
             if (isRaid || health < sPlayerbotAIConfig.MediumHealth || !IsTargetOfSpellCast(player, predicate))
