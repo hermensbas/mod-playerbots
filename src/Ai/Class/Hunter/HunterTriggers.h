@@ -137,6 +137,12 @@ public:
     ScareBeastTrigger(PlayerbotAI* botAI) : HasCcTargetTrigger(botAI, "scare beast") {}
 };
 
+class WyvernStingTrigger : public HasCcTargetTrigger
+{
+public:
+    WyvernStingTrigger(PlayerbotAI* botAI) : HasCcTargetTrigger(botAI, "wyvern sting") {}
+};
+
 class SilencingShotTrigger : public InterruptSpellTrigger
 {
 public:

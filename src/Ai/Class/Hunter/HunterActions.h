@@ -138,6 +138,13 @@ public:
     bool Execute(Event event) override;
 };
 
+// Survival: a second enemy sleeps.
+class CastWyvernStingCcAction : public CastCrowdControlSpellAction
+{
+public:
+    CastWyvernStingCcAction(PlayerbotAI* botAI) : CastCrowdControlSpellAction(botAI, "wyvern sting") {}
+};
+
 class CastFreezingTrap : public CastDebuffSpellAction
 {
 public:

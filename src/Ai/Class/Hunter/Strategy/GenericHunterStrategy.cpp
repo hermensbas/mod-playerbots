@@ -100,6 +100,7 @@ void AoEHunterStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 void HunterCcStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     triggers.push_back(new TriggerNode("scare beast", { NextAction("scare beast on cc", 23.0f) }));
+    triggers.push_back(new TriggerNode("wyvern sting", { NextAction("wyvern sting on cc", 24.0f) }));
     triggers.push_back(new TriggerNode("freezing trap", { NextAction("freezing trap", 23.0f) }));
 
     // From cmangos: slow or freeze the enemy that comes, before its first hit. Then the hunter can walk away and shoot.

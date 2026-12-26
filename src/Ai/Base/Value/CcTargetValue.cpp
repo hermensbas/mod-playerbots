@@ -92,7 +92,8 @@ private:
     // runs away brings others back.
     void CheckAttackerAlone(Unit* creature)
     {
-        if (spell != "polymorph" && spell != "shackle undead" && spell != "hibernate" && spell != "banish")
+        if (spell != "polymorph" && spell != "shackle undead" && spell != "hibernate" && spell != "banish" &&
+            spell != "wyvern sting")
             return;
 
         if (!*botAI->GetAiObjectContext()->GetValue<Unit*>("current target"))

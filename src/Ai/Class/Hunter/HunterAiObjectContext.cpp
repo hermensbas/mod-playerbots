@@ -92,6 +92,7 @@ public:
         creators["explosive shot"] = &HunterTriggerFactoryInternal::explosive_shot;
         creators["lock and load"] = &HunterTriggerFactoryInternal::lock_and_load;
         creators["silencing shot"] = &HunterTriggerFactoryInternal::silencing_shot;
+        creators["wyvern sting"] = &HunterTriggerFactoryInternal::wyvern_sting;
         creators["intimidation"] = &HunterTriggerFactoryInternal::intimidation;
         creators["volley channel check"] = &HunterTriggerFactoryInternal::volley_channel_check;
     }
@@ -128,6 +129,7 @@ private:
     static Trigger* explosive_shot(PlayerbotAI* botAI) { return new ExplosiveShotTrigger(botAI); }
     static Trigger* lock_and_load(PlayerbotAI* botAI) { return new LockAndLoadTrigger(botAI); }
     static Trigger* silencing_shot(PlayerbotAI* botAI) { return new SilencingShotTrigger(botAI); }
+    static Trigger* wyvern_sting(PlayerbotAI* botAI) { return new WyvernStingTrigger(botAI); }
     static Trigger* intimidation(PlayerbotAI* botAI) { return new IntimidationTrigger(botAI); }
     static Trigger* volley_channel_check(PlayerbotAI* botAI) { return new VolleyChannelCheckTrigger(botAI); }
 };
@@ -149,6 +151,7 @@ public:
         creators["serpent sting"] = &HunterAiObjectContextInternal::serpent_sting;
         creators["serpent sting on attacker"] = &HunterAiObjectContextInternal::serpent_sting_on_attacker;
         creators["wyvern sting"] = &HunterAiObjectContextInternal::wyvern_sting;
+        creators["wyvern sting on cc"] = &HunterAiObjectContextInternal::wyvern_sting_on_cc;
         creators["viper sting"] = &HunterAiObjectContextInternal::viper_sting;
         creators["scorpid sting"] = &HunterAiObjectContextInternal::scorpid_sting;
         creators["hunter's mark"] = &HunterAiObjectContextInternal::hunters_mark;
@@ -219,6 +222,7 @@ private:
     static Action* serpent_sting(PlayerbotAI* botAI) { return new CastSerpentStingAction(botAI); }
     static Action* serpent_sting_on_attacker(PlayerbotAI* botAI) { return new CastSerpentStingOnAttackerAction(botAI); }
     static Action* wyvern_sting(PlayerbotAI* botAI) { return new CastWyvernStingAction(botAI); }
+    static Action* wyvern_sting_on_cc(PlayerbotAI* botAI) { return new CastWyvernStingCcAction(botAI); }
     static Action* viper_sting(PlayerbotAI* botAI) { return new CastViperStingAction(botAI); }
     static Action* scorpid_sting(PlayerbotAI* botAI) { return new CastScorpidStingAction(botAI); }
     static Action* hunters_mark(PlayerbotAI* botAI) { return new CastHuntersMarkAction(botAI); }
