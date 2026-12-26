@@ -353,6 +353,13 @@ bool NoDrinkTrigger::IsActive()
 
 bool TargetInSightTrigger::IsActive() { return AI_VALUE(Unit*, "grind target"); }
 
+// A player is held also when he is nearly dead: then he runs away.
+bool SnareTargetTrigger::IsActive()
+{
+    Unit* target = GetTarget();
+    return target && target->IsPlayer() ? BuffTrigger::IsActive() : DebuffTrigger::IsActive();
+}
+
 bool DebuffTrigger::IsActive()
 {
     Unit* target = GetTarget();

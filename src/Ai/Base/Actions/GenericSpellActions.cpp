@@ -688,6 +688,13 @@ bool UseTrinketAction::UseTrinket(Item* item)
 
 Value<Unit*>* BuffOnMainTankAction::GetTargetValue() { return context->GetValue<Unit*>("main tank", spell); }
 
+// See SnareTargetTrigger.
+bool CastSnareSpellAction::isUseful()
+{
+    Unit* target = GetTarget();
+    return target && target->IsPlayer() ? CastAuraSpellAction::isUseful() : CastDebuffSpellAction::isUseful();
+}
+
 bool CastDebuffSpellAction::isUseful()
 {
     Unit* target = GetTarget();
