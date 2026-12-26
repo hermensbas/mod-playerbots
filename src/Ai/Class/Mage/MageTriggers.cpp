@@ -146,6 +146,12 @@ bool FlamestrikeNearbyTrigger::IsActive()
 
 bool ImprovedScorchTrigger::IsActive()
 {
+    // Without the talent the debuff never comes.
+    constexpr uint32 IMPROVED_SCORCH_RANKS[] = {11095, 12872, 12873};
+    if (std::none_of(std::begin(IMPROVED_SCORCH_RANKS), std::end(IMPROVED_SCORCH_RANKS),
+                     [this](uint32 spellId) { return bot->HasAura(spellId); }))
+        return false;
+
     Unit* target = GetTarget();
     if (!target || !target->IsAlive() || !target->IsInWorld())
         return false;
