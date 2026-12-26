@@ -94,6 +94,9 @@ bool ImbueWithStoneAction::Execute(Event /*event*/)
     if (bot->getStandState() != UNIT_STAND_STATE_STAND)
         bot->SetStandState(UNIT_STAND_STATE_STAND);
 
+    // True only when something was applied: otherwise the bot loses its turn for nothing.
+    bool applied = false;
+
     // Search and apply stone to weapons
     // Mainhand ...
     Item* stone = nullptr;
@@ -105,6 +108,7 @@ bool ImbueWithStoneAction::Execute(Event /*event*/)
         {
             botAI->ImbueItem(stone, EQUIPMENT_SLOT_MAINHAND);
             botAI->SetNextCheckDelay(5);
+            applied = true;
         }
     }
 
@@ -117,10 +121,11 @@ bool ImbueWithStoneAction::Execute(Event /*event*/)
         {
             botAI->ImbueItem(stone, EQUIPMENT_SLOT_OFFHAND);
             botAI->SetNextCheckDelay(5);
+            applied = true;
         }
     }
 
-    return true;
+    return applied;
 }
 
 // Search and apply oil to weapons
@@ -139,6 +144,9 @@ bool ImbueWithOilAction::Execute(Event /*event*/)
     if (bot->getStandState() != UNIT_STAND_STATE_STAND)
         bot->SetStandState(UNIT_STAND_STATE_STAND);
 
+    // True only when something was applied: otherwise the bot loses its turn for nothing.
+    bool applied = false;
+
     // Search and apply oil to weapons
     Item* oil = nullptr;
     Item* weapon = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
@@ -149,10 +157,11 @@ bool ImbueWithOilAction::Execute(Event /*event*/)
         {
             botAI->ImbueItem(oil, EQUIPMENT_SLOT_MAINHAND);
             botAI->SetNextCheckDelay(5);
+            applied = true;
         }
     }
 
-    return true;
+    return applied;
 }
 
 static const uint32 uPrioritizedHealingItemIds[19] = {
