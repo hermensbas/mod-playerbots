@@ -259,6 +259,7 @@ private:
     time_t _nextScheduledCountUpdate = 0;
     uint32 _rolledCountMode = 0;
     NewRpgStatistic rpgStasticTotal;
+    // Only with the lock of the cache.
     CachedEvent* FindEvent(uint32 bot, std::string const& event);
     uint32 GetEventValue(uint32 bot, std::string const& event);
     std::string GetEventData(uint32 bot, std::string const& event);
@@ -295,6 +296,7 @@ private:
     std::map<TeamId, std::map<BattlegroundTypeId, std::vector<uint32>>> BattleMastersCache;
     std::unordered_map<uint32, ObjectGuid::LowType> BattleMasterSpawnIds;
     std::unordered_map<uint32, BotEventCache> eventCache;
+    std::mutex _eventCacheLock;  // bots read their values on the map threads
     std::unordered_set<uint32> currentBots;
     uint32 playersLevel;
     // Written on the world thread, read from map threads.
