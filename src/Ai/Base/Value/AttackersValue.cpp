@@ -6,6 +6,7 @@
 
 #include "AttackersValue.h"
 #include "CellImpl.h"
+#include "CombatManager.h"
 #include "Corpse.h"
 #include "EnemyPlayerValue.h"
 #include "GridNotifiers.h"
@@ -159,6 +160,21 @@ void AttackersValue::AddAttackersOf(Player* player, std::unordered_set<Unit*>& t
 
         if (player->IsValidAttackTarget(attacker) &&
             player->GetDistance2d(attacker) < sPlayerbotAIConfig.SightDistance)
+            targets.insert(attacker);
+    }
+
+    // An enemy player and its pet have no threat list. In a battleground Calculate adds the enemy players nearby, and it
+    // always adds the opponent of a duel.
+    if (bot->InBattleground())
+        return;
+
+    for (auto const& [guid, ref] : player->GetCombatManager().GetPvPCombatRefs())
+    {
+        Unit* attacker = ref->GetOther(player);
+        bool const isDuel = player->duel && player->duel->Opponent == attacker;
+        if (!isDuel && !ref->IsSuppressedFor(player) && player->IsValidAttackTarget(attacker) &&
+            player->GetDistance2d(attacker) < sPlayerbotAIConfig.SightDistance &&
+            EnemyPlayerValue::IsReachable(bot, attacker))
             targets.insert(attacker);
     }
 }
