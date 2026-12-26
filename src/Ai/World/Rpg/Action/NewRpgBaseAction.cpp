@@ -102,6 +102,9 @@ constexpr uint32 TRAVEL_LONGER_BAND_ROLL = 10;
 constexpr uint32 QUEST_GIVER_FREE_SLOTS = 5;
 constexpr float QUEST_GIVER_AREA_RANGE = 400.0f;
 constexpr float QUEST_GIVER_AREA_RANGE_PER_LEVEL = 10.0f;
+// Not from cmangos: only for this many quests in one place. For a single quest, the way costs more than it brings.
+constexpr uint32 QUEST_GIVER_AREA_QUESTS = 3;
+constexpr float QUEST_GIVER_PLACE_RANGE = 60.0f;
 
 // How far a quest can be from the bot, as in cmangos: more for a higher level. A bot of a low level keeps
 // the smallest range.
@@ -3034,7 +3037,16 @@ bool NewRpgBaseAction::RandomChangeStatus(std::vector<NewRpgStatus> candidateSta
             // The quest givers in the area are on the same list, or without any choice the ones at any distance.
             std::vector<WorldPosition> givers;
             if (freeSlots >= QUEST_GIVER_FREE_SLOTS)
+            {
                 givers = GetQuestGivers(QUEST_GIVER_AREA_RANGE + bot->GetLevel() * QUEST_GIVER_AREA_RANGE_PER_LEVEL);
+                // The list has one entry for each quest.
+                std::vector<WorldPosition> const all = givers;
+                std::erase_if(givers, [&all](WorldPosition const& giver)
+                {
+                    return std::count_if(all.begin(), all.end(), [&giver](WorldPosition const& other)
+                        { return giver.GetExactDist2d(other) <= QUEST_GIVER_PLACE_RANGE; }) < QUEST_GIVER_AREA_QUESTS;
+                });
+            }
             if (availableQuests.empty() && givers.empty())
                 givers = GetQuestGivers();
 
