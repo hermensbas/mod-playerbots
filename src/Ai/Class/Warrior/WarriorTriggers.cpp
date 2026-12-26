@@ -74,7 +74,8 @@ bool ShatteringThrowTrigger::IsActive()
 
 bool BattleShoutTrigger::IsActive()
 {
-    if (!BuffTrigger::IsActive())
+    // From cmangos: a warrior has only one shout at a time.
+    if (!BuffTrigger::IsActive() || botAI->HasAura("commanding shout", bot, false, true))
         return false;
 
     uint32 battleShoutSpellId = AI_VALUE2(uint32, "spell id", "battle shout");

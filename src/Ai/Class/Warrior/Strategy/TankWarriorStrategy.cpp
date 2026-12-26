@@ -13,7 +13,6 @@ public:
     {
         creators["charge"] = &charge;
         creators["sunder armor"] = &sunder_armor;
-        creators["commanding shout"] = &commanding_shout;
         creators["devastate"] = &devastate;
         creators["last stand"] = &last_stand;
         creators["heroic throw on snare target"] = &heroic_throw_on_snare_target;
@@ -59,16 +58,6 @@ private:
             "devastate",
             /*P*/ {},
             /*A*/ { NextAction("sunder armor") },
-            /*C*/ {}
-        );
-    }
-
-    static ActionNode* commanding_shout(PlayerbotAI* /*botAI*/)
-    {
-        return new ActionNode(
-            "commanding shout",
-            /*P*/ {},
-            /*A*/ { NextAction("battle shout") },
             /*C*/ {}
         );
     }
@@ -165,6 +154,7 @@ void TankWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             }
         )
     );
+    triggers.push_back(new TriggerNode("battle shout", { NextAction("battle shout", ACTION_HIGH + 7) }));
     triggers.push_back(
         new TriggerNode(
             "bloodrage",
