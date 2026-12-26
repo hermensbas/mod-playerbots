@@ -141,6 +141,7 @@ void MageBoostStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     if (tab == MAGE_TAB_ARCANE)
     {
         triggers.push_back(new TriggerNode("arcane power", { NextAction("arcane power", 29.0f) }));
+        triggers.push_back(new TriggerNode("presence of mind", { NextAction("presence of mind", 28.8f) }));
         triggers.push_back(new TriggerNode("icy veins", { NextAction("icy veins", 28.5f) }));
         triggers.push_back(new TriggerNode("mirror image", { NextAction("mirror image", 28.0f) }));
     }

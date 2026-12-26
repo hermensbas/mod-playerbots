@@ -437,6 +437,18 @@ public:
     CastDrainLifeAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "drain life") {}
 };
 
+// The Voidwalker gives a part of its health for a shield around its master. A pet never casts it on its own.
+class CastSacrificeAction : public CastSpellAction
+{
+public:
+    CastSacrificeAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "sacrifice") {}
+
+    std::string const GetTargetName() override { return "self target"; }
+    bool Execute(Event event) override;
+    bool isPossible() override;
+    bool isUseful() override;
+};
+
 class CastConflagrateAction : public CastSpellAction
 {
 public:

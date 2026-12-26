@@ -158,6 +158,12 @@ public:
     SpellLockInterruptSpellTrigger(PlayerbotAI* botAI) : InterruptSpellTrigger(botAI, "spell lock") {}
 };
 
+class ShadowWardTrigger : public DeflectSpellTrigger
+{
+public:
+    ShadowWardTrigger(PlayerbotAI* botAI) : DeflectSpellTrigger(botAI, "shadow ward") {}
+};
+
 class DevourMagicPurgeTrigger : public TargetAuraDispelTrigger
 {
 public:

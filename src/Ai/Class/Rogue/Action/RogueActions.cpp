@@ -56,6 +56,19 @@ bool CheckStealthAction::Execute(Event /*event*/)
     return true;
 }
 
+bool CastVanishAction::Execute(Event event)
+{
+    if (!CastBuffSpellAction::Execute(event))
+        return false;
+
+    // Blind, a potion or a strike would end the stealth at once (cmangos: StealthedRogueStrategy). A bot without a group
+    // leaves the fight.
+    if (!bot->GetGroup())
+        botAI->DoSpecificAction("drop target", Event(), true);
+
+    return true;
+}
+
 bool CastVanishAction::isUseful()
 {
     // do not use with WSG flag or EYE flag

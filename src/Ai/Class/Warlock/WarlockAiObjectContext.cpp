@@ -159,6 +159,7 @@ public:
         creators["spell lock"] = &WarlockTriggerFactoryInternal::spell_lock;
         creators["devour magic purge"] = &WarlockTriggerFactoryInternal::devour_magic_purge;
         creators["devour magic cleanse"] = &WarlockTriggerFactoryInternal::devour_magic_cleanse;
+        creators["shadow ward"] = &WarlockTriggerFactoryInternal::shadow_ward;
         creators["backlash"] = &WarlockTriggerFactoryInternal::backlash;
         creators["corruption"] = &WarlockTriggerFactoryInternal::corruption;
         creators["corruption on attacker"] = &WarlockTriggerFactoryInternal::corruption_on_attacker;
@@ -209,6 +210,7 @@ private:
     static Trigger* spell_lock(PlayerbotAI* botAI) { return new SpellLockInterruptSpellTrigger(botAI); }
     static Trigger* devour_magic_purge(PlayerbotAI* botAI) { return new DevourMagicPurgeTrigger(botAI); }
     static Trigger* devour_magic_cleanse(PlayerbotAI* botAI) { return new DevourMagicCleanseTrigger(botAI); }
+    static Trigger* shadow_ward(PlayerbotAI* botAI) { return new ShadowWardTrigger(botAI); }
     static Trigger* backlash(PlayerbotAI* botAI) { return new BacklashTrigger(botAI); }
     static Trigger* immolate(PlayerbotAI* botAI) { return new ImmolateTrigger(botAI); }
     static Trigger* immolate_on_attacker(PlayerbotAI* botAI) { return new ImmolateOnAttackerTrigger(botAI); }
@@ -273,6 +275,7 @@ public:
         creators["drain mana"] = &WarlockAiObjectContextInternal::drain_mana;
         creators["death coil"] = &WarlockAiObjectContextInternal::death_coil;
         creators["drain life"] = &WarlockAiObjectContextInternal::drain_life;
+        creators["sacrifice"] = &WarlockAiObjectContextInternal::sacrifice;
         creators["howl of terror"] = &WarlockAiObjectContextInternal::howl_of_terror;
         creators["banish on cc"] = &WarlockAiObjectContextInternal::banish_on_cc;
         creators["fear on cc"] = &WarlockAiObjectContextInternal::fear_on_cc;
@@ -348,6 +351,7 @@ private:
     static Action* drain_mana(PlayerbotAI* botAI) { return new CastDrainManaAction(botAI); }
     static Action* death_coil(PlayerbotAI* botAI) { return new CastWarlockDeathCoilAction(botAI); }
     static Action* drain_life(PlayerbotAI* botAI) { return new CastDrainLifeAction(botAI); }
+    static Action* sacrifice(PlayerbotAI* botAI) { return new CastSacrificeAction(botAI); }
     static Action* howl_of_terror(PlayerbotAI* botAI) { return new CastHowlOfTerrorAction(botAI); }
     static Action* banish_on_cc(PlayerbotAI* botAI) { return new CastBanishOnCcAction(botAI); }
     static Action* fear_on_cc(PlayerbotAI* botAI) { return new CastFearOnCcAction(botAI); }

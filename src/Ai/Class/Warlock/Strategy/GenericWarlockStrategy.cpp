@@ -46,6 +46,14 @@ void GenericWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     );
     triggers.push_back(
         new TriggerNode(
+            "shadow ward",
+            {
+                NextAction("shadow ward", 39.0f)
+            }
+        )
+    );
+    triggers.push_back(
+        new TriggerNode(
             "no soul shard",
             {
                 NextAction("create soul shard", 60.0f)

@@ -22,6 +22,15 @@ constexpr uint32 SPELL_HUNGER_FOR_BLOOD_AURA = 63848;
 //     return !botAI->HasAura("stealth", bot);
 // }
 
+// In the last seconds of an enemy the combo points are for the finishing strike.
+bool SliceAndDiceTrigger::IsActive()
+{
+    constexpr float SECONDS_WORTH_IT = 5.0f;
+    Unit* target = AI_VALUE(Unit*, "current target");
+    return target && target->GetHealth() / AI_VALUE(float, "estimated group dps") >= SECONDS_WORTH_IT &&
+           BuffTrigger::IsActive();
+}
+
 bool UnstealthTrigger::IsActive()
 {
     if (!botAI->HasAura("stealth", bot))

@@ -78,6 +78,8 @@ void GenericHunterStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     // Ranged-based Triggers
     triggers.push_back(new TriggerNode("enemy within melee", { NextAction("explosive trap", 37.0f),
+                                                               NextAction("scatter shot", 36.0f),
+                                                               NextAction("counterattack", 23.0f),
                                                                NextAction("mongoose bite", 22.0f),
                                                                NextAction("wing clip", 21.0f) }));
 

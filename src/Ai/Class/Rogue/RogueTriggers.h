@@ -21,6 +21,8 @@ class SliceAndDiceTrigger : public BuffTrigger
 {
 public:
     SliceAndDiceTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "slice and dice") {}
+
+    bool IsActive() override;
 };
 
 constexpr int32 HFB_REFRESH_EARLY_MS = 5 * IN_MILLISECONDS;

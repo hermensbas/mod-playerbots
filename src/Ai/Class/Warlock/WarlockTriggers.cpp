@@ -93,6 +93,11 @@ bool DecimationTrigger::IsActive()
 // Checks if the bot's mana is below 85% and health is above a low health threshold
 bool LifeTapTrigger::IsActive()
 {
+    // A bot without a group has no healer. It taps only when it runs out of mana in a fight, as in cmangos.
+    if (!bot->GetGroup() &&
+        (!bot->IsInCombat() || AI_VALUE2(uint8, "mana", "self target") > sPlayerbotAIConfig.LowMana))
+        return false;
+
     if (AI_VALUE2(uint8, "health", "self target") <= sPlayerbotAIConfig.LowHealth)
         return false;
 
@@ -107,6 +112,10 @@ bool LifeTapTrigger::IsActive()
 // Checks if the Life Tap Glyph buff is active
 bool LifeTapGlyphBuffTrigger::IsActive()
 {
+    // The buff is not worth the health of a bot without a healer.
+    if (!bot->GetGroup() && AI_VALUE2(uint8, "health", "self target") < sPlayerbotAIConfig.AlmostFullHealth)
+        return false;
+
     constexpr uint32 SPELL_LIFE_TAP_GLYPH = 63320;
     return bot->HasAura(SPELL_LIFE_TAP_GLYPH) && BuffTrigger::IsActive();
 }

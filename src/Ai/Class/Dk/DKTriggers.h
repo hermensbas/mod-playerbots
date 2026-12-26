@@ -109,6 +109,12 @@ public:
     HowlingBlastTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "howling blast", 1, true) {}
 };
 
+class AntiMagicShellTrigger : public DeflectSpellTrigger
+{
+public:
+    AntiMagicShellTrigger(PlayerbotAI* botAI) : DeflectSpellTrigger(botAI, "anti-magic shell") {}
+};
+
 class MindFreezeInterruptSpellTrigger : public InterruptSpellTrigger
 {
 public:

@@ -39,9 +39,15 @@ bool CastCasterFormAction::Execute(Event /*event*/)
 
 bool CastCasterFormAction::isUseful()
 {
-    return botAI->HasAnyAuraOf(GetTarget(), "dire bear form", "bear form", "cat form", "travel form", "aquatic form",
-                               "flight form", "swift flight form", "moonkin form", nullptr) &&
-           AI_VALUE2(uint8, "mana", "self target") > sPlayerbotAIConfig.MediumHealth;
+    if (!botAI->HasAnyAuraOf(GetTarget(), "dire bear form", "bear form", "cat form", "travel form", "aquatic form",
+                             "flight form", "swift flight form", "moonkin form", nullptr))
+        return false;
+
+    // To heal itself the bot needs the mana for Regrowth (29% of the base mana) and for the form after it (35%).
+    if (AI_VALUE2(uint8, "health", "self target") < sPlayerbotAIConfig.LowHealth)
+        return bot->GetPower(POWER_MANA) > CalculatePct(bot->GetCreateMana(), 65);
+
+    return AI_VALUE2(uint8, "mana", "self target") > sPlayerbotAIConfig.MediumHealth;
 }
 
 bool CastCancelDruidAction::Execute(Event /*event*/)

@@ -147,6 +147,15 @@ void HolyHealPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             }
         )
     );
+    // It heals both, for a little more mana than Flash Heal.
+    triggers.push_back(
+        new TriggerNode(
+            "binding heal",
+            {
+                NextAction("binding heal", ACTION_MEDIUM_HEAL + 2.5f)
+            }
+        )
+    );
     triggers.push_back(
         new TriggerNode(
             "party member low health",

@@ -8,6 +8,7 @@
 #include "Event.h"
 #include "GenericSpellActions.h"
 #include "PlayerbotAI.h"
+#include "Pet.h"
 #include "Playerbots.h"
 
 bool CastViperStingAction::isUseful()
@@ -30,12 +31,7 @@ bool CastArcaneShotAction::isUseful()
         return false;
 
     // Armor Penetration rating check - will not cast Arcane Shot above 435 ArP
-    int32 armorPenRating =
-        bot->GetUInt32Value(PLAYER_FIELD_COMBAT_RATING_1) + bot->GetUInt32Value(CR_ARMOR_PENETRATION);
-    if (armorPenRating > 435)
-        return false;
-
-    return true;
+    return bot->GetUInt32Value(uint16(PLAYER_FIELD_COMBAT_RATING_1) + uint16(CR_ARMOR_PENETRATION)) <= 435;
 }
 
 bool CastImmolationTrapAction::isUseful()
@@ -115,4 +111,22 @@ bool CastWingClipAction::isUseful()
 std::vector<NextAction> CastWingClipAction::getPrerequisites()
 {
     return {};
+}
+
+// Not without a pet to call, as a hunter below level 10.
+bool CastCallPetAction::isUseful()
+{
+    PetStable const* stable = bot->GetPetStable();
+    return stable && Pet::GetLoadPetInfo(*stable, 0, 0, false).first && CastBuffSpellAction::isUseful();
+}
+
+bool CastScatterShotAction::isUseful()
+{
+    Unit* target = GetTarget();
+    if (!target || target->GetVictim() != bot || target->HasStunAura() || target->HasRootAura())
+        return false;
+
+    // Any damage ends it, also a bite of the own pet.
+    Pet* pet = bot->GetPet();
+    return (!pet || pet->GetVictim() != target) && CastSpellAction::isUseful();
 }

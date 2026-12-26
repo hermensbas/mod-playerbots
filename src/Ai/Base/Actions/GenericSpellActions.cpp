@@ -208,6 +208,18 @@ bool CastSpellAction::isUseful()
     if (!spellTarget || !spellTarget->IsInWorld() || spellTarget->GetMapId() != bot->GetMapId())
         return false;
 
+    // cmangos: not a spell that the enemy will most likely throw back.
+    if (spellTarget->HasReflectSpellsAura() || spellTarget->HasAuraType(SPELL_AURA_REFLECT_SPELLS_SCHOOL))
+    {
+        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(AI_VALUE2(uint32, "spell id", spell));
+        if (spellInfo && spellInfo->DmgClass == SPELL_DAMAGE_CLASS_MAGIC && !spellInfo->IsPositive() &&
+            !spellInfo->HasAttribute(SPELL_ATTR1_NO_REFLECTION) &&
+            spellTarget->GetTotalAuraModifier(SPELL_AURA_REFLECT_SPELLS) +
+                    spellTarget->GetTotalAuraModifierByMiscMask(SPELL_AURA_REFLECT_SPELLS_SCHOOL,
+                                                                spellInfo->GetSchoolMask()) > 50)
+            return false;
+    }
+
     // float combatReach = bot->GetCombatReach() + target->GetCombatReach();
     // if (!PlayerbotAI::IsRanged(bot))
     //     combatReach += 4.0f / 3.0f;

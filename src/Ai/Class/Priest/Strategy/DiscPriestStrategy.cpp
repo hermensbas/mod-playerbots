@@ -57,6 +57,15 @@ void DiscPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         )
     );
 
+    // It heals both, for a little more mana than Flash Heal.
+    triggers.push_back(
+        new TriggerNode(
+            "binding heal",
+            {
+                NextAction("binding heal", ACTION_MEDIUM_HEAL + 1.0f)
+            }
+        )
+    );
     triggers.push_back(
         new TriggerNode(
             "party member low health",

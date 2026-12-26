@@ -55,6 +55,9 @@ void GenericDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(
         new TriggerNode("mind freeze", { NextAction("mind freeze", ACTION_HIGH + 1) }));
+    // When Mind Freeze is not ready or the spell cannot be interrupted.
+    triggers.push_back(
+        new TriggerNode("anti-magic shell", { NextAction("anti-magic shell", ACTION_HIGH + 0.9f) }));
     triggers.push_back(
         new TriggerNode("mind freeze on enemy healer",
                         { NextAction("mind freeze on enemy healer", ACTION_HIGH + 1) }));

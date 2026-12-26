@@ -97,6 +97,21 @@ public:
         CastBuffSpellAction(botAI, "readiness") {}
 };
 
+// The enemy next to the hunter stands still for 4 seconds (cmangos): time to get away.
+class CastScatterShotAction : public CastSpellAction
+{
+public:
+    CastScatterShotAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "scatter shot") {}
+    bool isUseful() override;
+};
+
+// Works after a parry, and holds the enemy for 5 seconds (cmangos).
+class CastCounterattackAction : public CastMeleeSpellAction
+{
+public:
+    CastCounterattackAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "counterattack") {}
+};
+
 class CastDisengageAction : public CastSpellAction
 {
 public:
@@ -199,6 +214,7 @@ class CastCallPetAction : public CastBuffSpellAction
 {
 public:
     CastCallPetAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "call pet") {}
+    bool isUseful() override;
 };
 
 class CastMendPetAction : public CastAuraSpellAction

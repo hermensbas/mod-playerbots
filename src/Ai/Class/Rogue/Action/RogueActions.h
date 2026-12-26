@@ -102,6 +102,7 @@ class CastVanishAction : public CastBuffSpellAction
 public:
     CastVanishAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "vanish") {}
 
+    bool Execute(Event event) override;
     bool isUseful() override;
 };
 

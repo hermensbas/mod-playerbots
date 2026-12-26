@@ -173,6 +173,8 @@ public:
         creators["track humanoids"] = &HunterAiObjectContextInternal::track_humanoids;
         creators["feign death"] = &HunterAiObjectContextInternal::feign_death;
         creators["wing clip"] = &HunterAiObjectContextInternal::wing_clip;
+        creators["scatter shot"] = &HunterAiObjectContextInternal::scatter_shot;
+        creators["counterattack"] = &HunterAiObjectContextInternal::counterattack;
         creators["raptor strike"] = &HunterAiObjectContextInternal::raptor_strike;
         creators["mongoose bite"] = &HunterAiObjectContextInternal::mongoose_bite;
         creators["feed pet"] = &HunterAiObjectContextInternal::feed_pet;
@@ -235,6 +237,8 @@ private:
     static Action* aspect_of_the_pack(PlayerbotAI* botAI) { return new CastAspectOfThePackAction(botAI); }
     static Action* aspect_of_the_cheetah(PlayerbotAI* botAI) { return new CastAspectOfTheCheetahAction(botAI); }
     static Action* wing_clip(PlayerbotAI* botAI) { return new CastWingClipAction(botAI); }
+    static Action* scatter_shot(PlayerbotAI* botAI) { return new CastScatterShotAction(botAI); }
+    static Action* counterattack(PlayerbotAI* botAI) { return new CastCounterattackAction(botAI); }
     static Action* raptor_strike(PlayerbotAI* botAI) { return new CastRaptorStrikeAction(botAI); }
     static Action* mongoose_bite(PlayerbotAI* botAI) { return new CastMongooseBiteAction(botAI); }
     static Action* tranquilizing_shot(PlayerbotAI* botAI) { return new CastTranquilizingShotAction(botAI); }

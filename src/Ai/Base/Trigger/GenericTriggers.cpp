@@ -532,7 +532,7 @@ bool DeflectSpellTrigger::IsActive()
         if (SpellInfo const* tarSpellInfo = spell->GetSpellInfo())
         {
             attackSchool = tarSpellInfo->GetSchoolMask();
-            if (deflectSchool == attackSchool)
+            if (deflectSchool & attackSchool)
                 return true;
         }
     }

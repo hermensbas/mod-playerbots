@@ -36,6 +36,21 @@ Value<Unit*>* CastBanishOnCcAction::GetTargetValue()
 
 Value<Unit*>* CastFearOnCcAction::GetTargetValue() { return context->GetValue<Unit*>("rti cc target"); }
 
+bool CastSacrificeAction::Execute(Event /*event*/)
+{
+    Pet* pet = bot->GetPet();
+    return pet && pet->CastSpell(pet, AI_VALUE2(uint32, "spell id", spell), false) == SPELL_CAST_OK;
+}
+
+bool CastSacrificeAction::isPossible()
+{
+    Pet* pet = bot->GetPet();
+    uint32 const spellId = AI_VALUE2(uint32, "spell id", spell);
+    return spellId && pet && pet->IsAlive() && pet->HasSpell(spellId) && !pet->GetSpellHistory()->HasCooldown(spellId);
+}
+
+bool CastSacrificeAction::isUseful() { return !botAI->HasAura(spell, bot); }
+
 // Checks if the target marked with the moon icon can be banished
 bool CastBanishOnCcAction::isPossible()
 {
