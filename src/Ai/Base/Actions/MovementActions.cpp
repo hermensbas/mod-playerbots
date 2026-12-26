@@ -2689,11 +2689,12 @@ bool MoveOutOfCollisionAction::Execute(Event /*event*/)
 bool MoveOutOfCollisionAction::isUseful()
 {
     // do not avoid collision on vehicle
-    if (botAI->IsInVehicle())
+    if (botAI->IsInVehicle() || botAI->HasStrategy("stay", botAI->GetState()))
         return false;
 
-    return AI_VALUE2(bool, "collision", "self target") &&
-           botAI->GetAiObjectContext()->GetValue<GuidVector>("nearest friendly players")->Get().size() < 15;
+    // Only where a player can see it, and not in a crowd (cmangos).
+    return AI_VALUE2(bool, "collision", "self target") && AI_VALUE(GuidVector, "nearest friendly players").size() < 15 &&
+           !AI_VALUE(GuidVector, "nearest non bot players").empty();
 }
 
 bool MoveRandomAction::Execute(Event /*event*/)

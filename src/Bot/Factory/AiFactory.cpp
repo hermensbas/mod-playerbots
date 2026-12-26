@@ -690,7 +690,7 @@ void AiFactory::AddDefaultNonCombatStrategies(Player* player, PlayerbotAI* const
     if (player->InBattleground() && player->GetBattleground())
     {
         nonCombatEngine->addStrategiesNoInit("nc", "chat", "default", "force rebuff", "buff", "food", "mount", "pvp",
-                                       "dps assist", "attack tagged", "emote", nullptr);
+                                       "collision", "dps assist", "attack tagged", "emote", nullptr);
         nonCombatEngine->removeStrategy("custom::say", false);
         // NonCombatStrategies in the configuration can bring these in.
         nonCombatEngine->removeStrategy("new rpg", false);

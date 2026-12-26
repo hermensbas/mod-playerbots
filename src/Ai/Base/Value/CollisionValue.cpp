@@ -9,7 +9,6 @@
 #include "GridNotifiers.h"
 #include "GridNotifiersImpl.h"
 #include "Playerbots.h"
-#include "ServerFacade.h"
 
 bool CollisionValue::Calculate()
 {
@@ -25,11 +24,11 @@ bool CollisionValue::Calculate()
 
     for (Unit* target : targets)
     {
-        if (bot == target)
+        if (bot == target || !bot->CanSeeOrDetect(target))
             continue;
 
-        float dist = ServerFacade::instance().GetDistance2d(bot, target->GetPositionX(), target->GetPositionY());
-        if (ServerFacade::instance().IsDistanceLessThan(dist, target->GetCombatReach()))
+        // As in cmangos: the bodies touch. The combat reach is much wider.
+        if (bot->GetExactDist2d(target) < bot->GetBoundaryRadius() + target->GetBoundaryRadius())
             return true;
     }
 
