@@ -70,4 +70,13 @@ private:
     time_t _standsSince = 0;
 };
 
+// The bot repeats one movement action and does not get anywhere, for example at a cliff.
+class MovementLoopStuckTrigger : public Trigger
+{
+public:
+    MovementLoopStuckTrigger(PlayerbotAI* botAI) : Trigger(botAI, "movement loop stuck", 5) {}
+
+    bool IsActive() override;
+};
+
 #endif

@@ -37,6 +37,9 @@ constexpr uint32 COMBAT_STUCK_HEALTH_AGE = MINUTE;
 // Nobody loses health and the bot does not move for this long: a standoff.
 constexpr uint32 STANDOFF_TIME = 30;
 
+// One movement action without getting anywhere for this long: a loop.
+constexpr uint32 MOVEMENT_LOOP_TIME = 30;
+
 // The same trigger frees a bot only once in this time.
 constexpr time_t STUCK_REARM_TIME = 5 * MINUTE;
 
@@ -145,4 +148,10 @@ bool CombatStandoffTrigger::IsActive()
         _standsSince = now;
 
     return now - _standsSince >= STANDOFF_TIME && AI_VALUE(uint32, "combat health age") >= STANDOFF_TIME;
+}
+
+bool MovementLoopStuckTrigger::IsActive()
+{
+    return AI_VALUE(uint32, "movement loop age") >= MOVEMENT_LOOP_TIME && !HasPlayerLeader(botAI) &&
+           botAI->AllowActivity(ALL_ACTIVITY);
 }

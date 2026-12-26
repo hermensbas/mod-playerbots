@@ -43,6 +43,8 @@ class MovementAction : public Action
 public:
     MovementAction(PlayerbotAI* botAI, std::string const name);
 
+    bool IsMovement() const override { return true; }
+
 protected:
     // Emit a one-line trace describing the imminent movement. No-op
     // unless the bot has the "debug move" non-combat strategy.

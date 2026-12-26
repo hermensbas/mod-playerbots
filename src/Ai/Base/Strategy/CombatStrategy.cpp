@@ -62,6 +62,14 @@ void CombatStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     );
     triggers.push_back(
         new TriggerNode(
+            "movement loop stuck",
+            {
+                NextAction("release stuck movement", ACTION_EMERGENCY + 1.0f)
+            }
+        )
+    );
+    triggers.push_back(
+        new TriggerNode(
             "not facing target",
             {
                 NextAction("set facing", ACTION_MOVE + 7)

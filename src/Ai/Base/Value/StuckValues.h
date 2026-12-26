@@ -48,4 +48,11 @@ private:
     time_t _lastChange = 0;
 };
 
+// How many seconds the bot already repeats one movement action without getting anywhere (Engine::TrackMovementLoop).
+class MovementLoopAgeValue : public ManualSetValue<uint32>
+{
+public:
+    MovementLoopAgeValue(PlayerbotAI* botAI) : ManualSetValue<uint32>(botAI, 0, "movement loop age") {}
+};
+
 #endif

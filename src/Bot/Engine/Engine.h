@@ -12,6 +12,7 @@
 #include "Queue.h"
 #include "Strategy.h"
 #include "Trigger.h"
+#include <ctime>
 #include <map>
 
 class Action;
@@ -95,6 +96,22 @@ public:
     bool testMode;
 
 private:
+    // The same movement action again and again (cmangos): since when, and the state at the last sign of life.
+    struct MovementLoop
+    {
+        std::string action;
+        time_t since = 0;
+        WorldLocation position;
+        uint32 health = 0;
+        ObjectGuid target;
+        uint32 targetHealth = 0;
+    };
+
+    void RenewMovementLoop();
+    void TrackMovementLoop(Action* action);
+
+    MovementLoop movementLoop;
+
     std::string const ResolveStrategyName(std::string const name);
     void PushDefaultActions();
     ActionNode* CreateActionNode(std::string const name);

@@ -194,6 +194,7 @@ public:
         creators["hearthstone"] = &ActionContext::hearthstone;
         creators["unstuck"] = &ActionContext::unstuck;
         creators["drop standoff"] = &ActionContext::drop_standoff;
+        creators["release stuck movement"] = &ActionContext::release_stuck_movement;
         creators["reset"] = &ActionContext::reset;
         creators["cast random spell"] = &ActionContext::cast_random_spell;
         creators["free bg join"] = &ActionContext::free_bg_join;
@@ -405,6 +406,7 @@ private:
     static Action* hearthstone(PlayerbotAI* botAI) { return new UseHearthStone(botAI); }
     static Action* unstuck(PlayerbotAI* botAI) { return new UnstuckAction(botAI); }
     static Action* drop_standoff(PlayerbotAI* botAI) { return new DropStandoffAction(botAI); }
+    static Action* release_stuck_movement(PlayerbotAI* botAI) { return new ReleaseStuckMovementAction(botAI); }
     static Action* reset(PlayerbotAI* botAI) { return new ResetAction(botAI); }
     static Action* cast_random_spell(PlayerbotAI* botAI) { return new CastRandomSpellAction(botAI); }
     static Action* free_bg_join(PlayerbotAI* botAI) { return new FreeBGJoinAction(botAI); }

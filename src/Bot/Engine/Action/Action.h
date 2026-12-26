@@ -86,6 +86,7 @@ public:
     virtual std::vector<NextAction> getContinuers() { return {}; }
     virtual ActionThreatType getThreatType() { return ActionThreatType::None; }
     virtual bool isUsefulWithoutControl() { return false; }
+    virtual bool IsMovement() const { return false; }
     void Update() {}
     void Reset() {}
     virtual Unit* GetTarget();

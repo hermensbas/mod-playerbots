@@ -7,6 +7,7 @@
 #include "Engine.h"
 #include "Action.h"
 #include "Event.h"
+#include "LastMovementValue.h"
 #include "PerfMonitor.h"
 #include "Playerbots.h"
 #include "Queue.h"
@@ -153,6 +154,8 @@ bool Engine::DoNextAction(Unit* /*unit*/, uint32 /*depth*/, bool minimal)
     if (!minimal)
         botAI->forceRebuff.RollBuffPendingCycle();
 
+    RenewMovementLoop();
+
     // Update triggers and push default actions
     ProcessTriggers(minimal);
     PushDefaultActions();
@@ -225,6 +228,7 @@ bool Engine::DoNextAction(Unit* /*unit*/, uint32 /*depth*/, bool minimal)
                 if (actionExecuted)
                 {
                     lastSuccess = action->getName();
+                    TrackMovementLoop(action);
                     LogAction("A:%s - OK", action->getName().c_str());
                     MultiplyAndPush(actionNode->getContinuers(), relevance, false, event, "cont");
                     lastRelevance = relevance;
@@ -263,6 +267,53 @@ bool Engine::DoNextAction(Unit* /*unit*/, uint32 /*depth*/, bool minimal)
     queue.RemoveExpired();
 
     return actionExecuted;
+}
+
+// The time starts again as soon as the bot has moved, also before its next action. A bot that waits for a ship is not stuck.
+void Engine::RenewMovementLoop()
+{
+    constexpr float LOOP_DISTANCE = 5.0f;
+
+    Player* bot = botAI->GetBot();
+    AiObjectContext* context = aiObjectContext;
+    if (movementLoop.position.GetMapId() == bot->GetMapId() &&
+        movementLoop.position.GetExactDist(bot) <= LOOP_DISTANCE &&
+        !AI_VALUE(LastMovement&, "last movement").IsWaitingForTransport())
+        return;
+
+    movementLoop.since = std::time(nullptr);
+    movementLoop.position = bot->GetWorldLocation();
+    movementLoop.health = bot->GetHealth();
+    SET_AI_VALUE(uint32, "movement loop age", 0);
+}
+
+// cmangos Engine::TrackLoop: how long the bot already repeats one movement action without a sign of life. That is a move
+// of more than a few yards, or a fight in which somebody loses health.
+void Engine::TrackMovementLoop(Action* action)
+{
+    RenewMovementLoop();
+
+    Player* bot = botAI->GetBot();
+    AiObjectContext* context = aiObjectContext;
+    Unit* target = AI_VALUE(Unit*, "current target");
+    ObjectGuid const targetGuid = target ? target->GetGUID() : ObjectGuid::Empty;
+    uint32 const targetHealth = target ? target->GetHealth() : 0;
+
+    bool const fights = bot->IsInCombat() &&
+                        (bot->GetHealth() != movementLoop.health ||
+                         (target && targetGuid == movementLoop.target && targetHealth < movementLoop.targetHealth));
+
+    if (!action->IsMovement() || action->getName() != movementLoop.action || fights)
+    {
+        movementLoop.action = action->getName();
+        movementLoop.since = std::time(nullptr);
+        movementLoop.position = bot->GetWorldLocation();
+        movementLoop.health = bot->GetHealth();
+    }
+
+    movementLoop.target = targetGuid;
+    movementLoop.targetHealth = targetHealth;
+    SET_AI_VALUE(uint32, "movement loop age", uint32(std::time(nullptr) - movementLoop.since));
 }
 
 ActionNode* Engine::CreateActionNode(std::string const name)

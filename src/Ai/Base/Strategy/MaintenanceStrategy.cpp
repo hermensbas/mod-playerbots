@@ -76,6 +76,14 @@ void MaintenanceStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     );
     triggers.push_back(
         new TriggerNode(
+            "movement loop stuck",
+            {
+                NextAction("release stuck movement", ACTION_EMERGENCY + 1.0f)
+            }
+        )
+    );
+    triggers.push_back(
+        new TriggerNode(
             "random",
             {
                 NextAction("use start quest item", 0.9f)

@@ -12,6 +12,12 @@
 #include "Player.h"
 #include "Playerbots.h"
 
+namespace
+{
+// The bot leaves a target that it cannot reach alone for this long.
+constexpr uint32 UNREACHED_TARGET_WAIT = 5 * MINUTE * IN_MILLISECONDS;
+}  // namespace
+
 bool UnstuckAction::Execute(Event event)
 {
     std::string const source = event.GetSource();
@@ -38,5 +44,38 @@ bool DropStandoffAction::Execute(Event /*event*/)
     SET_AI_VALUE(Unit*, "old target", nullptr);
     SET_AI_VALUE(Unit*, "current target", nullptr);
     bot->CombatStopWithPets();
+    return true;
+}
+
+bool ReleaseStuckMovementAction::Execute(Event /*event*/)
+{
+    NewRpgInfo& info = botAI->rpgInfo;
+    Unit* target = AI_VALUE(Unit*, "current target");
+    if (!target && !info.IsTraveling())
+        return false;
+
+    SET_AI_VALUE(uint32, "movement loop age", 0);
+    if (!target && JumpDown(info.moveFarPos))
+        return true;
+
+    LOG_DEBUG("playerbots", "[Unstuck] {} (movement loop): {}{} at ({:.0f},{:.0f},{:.0f}) map {}, last step {} {}",
+              bot->GetName(), target ? "drops its target " : "gives up its trip", target ? target->GetName() : "",
+              bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), bot->GetMapId(), info.lastMoveStep,
+              info.lastMoveResult);
+
+    if (!target)
+    {
+        // The status update ends the trip, as for a goal without a path.
+        info.moveFarRetry = NewRpgInfo::MOVE_FAR_MAX_RETRY + 1;
+        info.lastFailedStep = "movement loop,";
+        info.lastFailedResult = info.lastMoveStep;
+        return true;
+    }
+
+    info.SetQuestTargetUsed(target->GetGUID(), UNREACHED_TARGET_WAIT);
+    SET_AI_VALUE(Unit*, "old target", nullptr);
+    SET_AI_VALUE(Unit*, "current target", nullptr);
+    bot->SetSelection(ObjectGuid::Empty);
+    bot->AttackStop();
     return true;
 }

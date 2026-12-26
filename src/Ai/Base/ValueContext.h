@@ -114,6 +114,7 @@ public:
         creators["time since last change"] = &ValueContext::time_since_last_change;
         creators["distance moved since"] = &ValueContext::distance_moved_since;
         creators["combat health age"] = &ValueContext::combat_health_age;
+        creators["movement loop age"] = &ValueContext::movement_loop_age;
         creators["collision"] = &ValueContext::collision;
         creators["skip spells list"] = &ValueContext::skip_spells_list_value;
         creators["nearest game objects"] = &ValueContext::nearest_game_objects;
@@ -371,6 +372,7 @@ private:
     static UntypedValue* time_since_last_change(PlayerbotAI* botAI) { return new TimeSinceLastChangeValue(botAI); }
     static UntypedValue* distance_moved_since(PlayerbotAI* botAI) { return new DistanceMovedSinceValue(botAI); }
     static UntypedValue* combat_health_age(PlayerbotAI* botAI) { return new CombatHealthAgeValue(botAI); }
+    static UntypedValue* movement_loop_age(PlayerbotAI* botAI) { return new MovementLoopAgeValue(botAI); }
     static UntypedValue* collision(PlayerbotAI* botAI) { return new CollisionValue(botAI); }
     static UntypedValue* already_seen_players(PlayerbotAI* botAI) { return new AlreadySeenPlayersValue(botAI); }
     static UntypedValue* new_player_nearby(PlayerbotAI* botAI) { return new NewPlayerNearbyValue(botAI); }

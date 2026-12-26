@@ -211,6 +211,7 @@ public:
         creators["move long stuck"] = &TriggerContext::move_long_stuck;
         creators["combat stuck"] = &TriggerContext::combat_stuck;
         creators["combat standoff"] = &TriggerContext::combat_standoff;
+        creators["movement loop stuck"] = &TriggerContext::movement_loop_stuck;
         creators["combat long stuck"] = &TriggerContext::combat_long_stuck;
 
         creators["petition signed"] = &TriggerContext::petition_signed;
@@ -428,6 +429,7 @@ private:
     static Trigger* move_long_stuck(PlayerbotAI* botAI) { return new MoveLongStuckTrigger(botAI); }
     static Trigger* combat_stuck(PlayerbotAI* botAI) { return new CombatStuckTrigger(botAI); }
     static Trigger* combat_standoff(PlayerbotAI* botAI) { return new CombatStandoffTrigger(botAI); }
+    static Trigger* movement_loop_stuck(PlayerbotAI* botAI) { return new MovementLoopStuckTrigger(botAI); }
     static Trigger* combat_long_stuck(PlayerbotAI* botAI) { return new CombatLongStuckTrigger(botAI); }
     static Trigger* player_wants_in_bg(PlayerbotAI* botAI) { return new PlayerWantsInBattlegroundTrigger(botAI); }
     static Trigger* petition_signed(PlayerbotAI* botAI) { return new PetitionTurnInTrigger(botAI); }

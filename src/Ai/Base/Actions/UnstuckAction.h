@@ -10,6 +10,7 @@
 #define PLAYERBOTS_UNSTUCKACTION_H
 
 #include "Action.h"
+#include "MovementActions.h"
 
 class PlayerbotAI;
 
@@ -27,6 +28,15 @@ class DropStandoffAction : public Action
 {
 public:
     DropStandoffAction(PlayerbotAI* botAI) : Action(botAI, "drop standoff") {}
+
+    bool Execute(Event event) override;
+};
+
+// Ends a movement loop: the bot drops the target that it cannot reach, jumps down, or gives up its trip.
+class ReleaseStuckMovementAction : public MovementAction
+{
+public:
+    ReleaseStuckMovementAction(PlayerbotAI* botAI) : MovementAction(botAI, "release stuck movement") {}
 
     bool Execute(Event event) override;
 };
