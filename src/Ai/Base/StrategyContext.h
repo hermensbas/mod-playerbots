@@ -50,6 +50,7 @@
 #include "RpgStrategy.h"
 #include "RunawayStrategy.h"
 #include "StayStrategy.h"
+#include "SurviveStrategy.h"
 #include "TankAssistStrategy.h"
 #include "TellTargetStrategy.h"
 #include "ThreatStrategy.h"
@@ -80,6 +81,7 @@ public:
         creators["start duel"] = &StrategyContext::start_duel;
         creators["kite"] = &StrategyContext::kite;
         creators["flee"] = &StrategyContext::flee;
+        creators["survive"] = &StrategyContext::survive;
         creators["potions"] = &StrategyContext::potions;
         creators["react"] = &StrategyContext::react;
         creators["cast time"] = &StrategyContext::cast_time;
@@ -147,6 +149,7 @@ private:
     static Strategy* react(PlayerbotAI* botAI) { return new ReactionStrategy(botAI); }
     static Strategy* kite(PlayerbotAI* botAI) { return new KiteStrategy(botAI); }
     static Strategy* flee(PlayerbotAI* botAI) { return new FleeStrategy(botAI); }
+    static Strategy* survive(PlayerbotAI* botAI) { return new SurviveStrategy(botAI); }
     static Strategy* duel(PlayerbotAI* botAI) { return new DuelStrategy(botAI); }
     static Strategy* start_duel(PlayerbotAI* botAI) { return new StartDuelStrategy(botAI); }
     static Strategy* dead(PlayerbotAI* botAI) { return new DeadStrategy(botAI); }

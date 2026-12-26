@@ -432,6 +432,7 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
         {
             // change for heal spec
             engine->addStrategy("flee", false);
+            engine->addStrategy("survive", false);
             engine->addStrategy("boost", false);
             engine->addStrategy("dps assist", false);
             engine->removeStrategy("threat", false);
