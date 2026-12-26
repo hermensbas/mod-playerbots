@@ -6504,8 +6504,11 @@ bool PlayerbotAI::IsAirborne(float height) const
 
 bool PlayerbotAI::LandMount()
 {
+    constexpr float WALKABLE_RANGE = 50.0f;
+
+    float floor = INVALID_HEIGHT;
     float const ground =
-        bot->GetMapWaterOrGroundLevel(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+        bot->GetMapWaterOrGroundLevel(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), &floor);
     if (ground <= INVALID_HEIGHT)
         return false;
 
@@ -6513,6 +6516,11 @@ bool PlayerbotAI::LandMount()
     MotionMaster* motionMaster = bot->GetMotionMaster();
     if (bot->isMoving() && motionMaster->GetCurrentMovementGeneratorType() == POINT_MOTION_TYPE)
         return true;
+
+    // Below the islands of Outland the map has a floor, 500 yards down, but nobody can walk there.
+    WorldPosition landing(bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), ground);
+    if (ground <= floor && !landing.ClosestCorrectPoint(WALKABLE_RANGE, WALKABLE_RANGE))
+        return false;
 
     motionMaster->Clear();
     motionMaster->MovePoint(0, bot->GetPositionX(), bot->GetPositionY(), ground, FORCED_MOVEMENT_RUN,
