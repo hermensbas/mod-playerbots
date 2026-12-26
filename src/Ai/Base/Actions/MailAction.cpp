@@ -81,6 +81,10 @@ public:
     bool Process(uint32 /*index*/, Mail* mail, PlayerbotAI* botAI) override
     {
         Player* bot = botAI->GetBot();
+        // Nobody asked the bot to pay for it.
+        if (mail->COD && !botAI->GetMaster())
+            return true;
+
         if (!CheckBagSpace(bot))
         {
             botAI->TellError("Not enough bag space");
@@ -88,6 +92,7 @@ public:
         }
 
         ObjectGuid mailbox = FindMailbox(botAI);
+        bool const isText = !mail->money && mail->items.empty();
         if (mail->money)
         {
             std::ostringstream out;
@@ -98,9 +103,9 @@ public:
             packet << mailbox;
             packet << mail->messageID;
             bot->GetSession()->HandleMailTakeMoney(packet);
-            RemoveMail(bot, mail->messageID, mailbox);
         }
-        else if (!mail->items.empty())
+
+        if (!mail->items.empty())
         {
             std::vector<uint32> guids;
             for (MailItemInfoVec::iterator i = mail->items.begin(); i != mail->items.end(); ++i)
@@ -115,6 +120,8 @@ public:
                 packet << *i;
 
                 Item* item = bot->GetMItem(*i);
+                if (!item)
+                    continue;
 
                 std::ostringstream out;
                 out << mail->subject << ", " << ChatHelper::FormatItem(item->GetTemplate()) << "|cff00ff00 processed";
@@ -122,9 +129,11 @@ public:
                 bot->GetSession()->HandleMailTakeItem(packet);
                 botAI->TellMaster(out.str());
             }
-
-            RemoveMail(bot, mail->messageID, mailbox);
         }
+
+        // Without space in the bags, an item can still be in the letter.
+        if (!isText && !mail->money && mail->items.empty())
+            RemoveMail(bot, mail->messageID, mailbox);
 
         return true;
     }
@@ -253,8 +262,8 @@ std::map<uint32, Mail*> filterList(std::vector<Mail*> src, std::string const fil
 
 bool MailAction::Execute(Event event)
 {
-    Player* master = GetMaster();
-    if (!master)
+    // At a mailbox a bot also takes its letters without a player (cmangos "rpg get mail").
+    if (!GetMaster() && event.GetSource() != "rpg action")
         return false;
 
     if (!MailProcessor::FindMailbox(botAI))
@@ -328,16 +337,11 @@ void MailProcessor::RemoveMail(Player* bot, uint32 id, ObjectGuid mailbox)
 ObjectGuid MailProcessor::FindMailbox(PlayerbotAI* botAI)
 {
     GuidVector gos = *botAI->GetAiObjectContext()->GetValue<GuidVector>("nearest game objects");
-    ObjectGuid mailbox;
+    GameObject* nearest = nullptr;
     for (ObjectGuid const guid : gos)
-    {
-        if (GameObject* go = botAI->GetGameObject(guid))
-            if (go->GetGoType() == GAMEOBJECT_TYPE_MAILBOX)
-            {
-                mailbox = go->GetGUID();
-                break;
-            }
-    }
+        if (GameObject* go = botAI->GetGameObject(guid); go && go->GetGoType() == GAMEOBJECT_TYPE_MAILBOX)
+            if (!nearest || botAI->GetBot()->GetDistance(go) < botAI->GetBot()->GetDistance(nearest))
+                nearest = go;
 
-    return mailbox;
+    return nearest ? nearest->GetGUID() : ObjectGuid();
 }
