@@ -127,8 +127,6 @@ bool BGJoinAction::gatherArenaTeam(ArenaType type)
 
             if (member->GetGroup())
                 member->GetGroup()->RemoveMember(member->GetGUID());
-
-            memberBotAI->Reset();
         }
 
         if (member)
@@ -178,14 +176,8 @@ bool BGJoinAction::gatherArenaTeam(ArenaType type)
         if (!group->AddMember(member))
             continue;
 
-        PlayerbotAI* memberBotAI = GET_PLAYERBOT_AI(member);
-        if (!memberBotAI)
-            continue;
-
-        memberBotAI->Reset();
-        member->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_TELEPORTED | AURA_INTERRUPT_FLAG_CHANGE_MAP);
-        member->TeleportTo(bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), 0);
-
+        // The member is not teleported or reset here: it can be on another map, which another thread updates. It can queue
+        // from every place, and goes into the arena when the match starts.
         LOG_INFO("playerbots", "Bot {} <{}>: Member of <{}>", member->GetGUID().ToString().c_str(),
                  member->GetName().c_str(), arenateam->GetName().c_str());
     }
