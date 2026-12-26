@@ -46,6 +46,7 @@ float NewRpgQuestGiverMultiplier::GetValue(Action* action)
     {
         case RPG_GO_GRIND:
         case RPG_GO_CAMP:
+        case RPG_GO_CITY:
         case RPG_WANDER_RANDOM:
         case RPG_WANDER_NPC:
         case RPG_DO_QUEST:

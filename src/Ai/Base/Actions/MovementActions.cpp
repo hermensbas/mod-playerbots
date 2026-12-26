@@ -215,6 +215,7 @@ void MovementAction::EmitDebugMove(char const* method, char const* generator, fl
         status == RPG_IDLE ? "idle" :
         status == RPG_GO_GRIND ? "go-grind" :
         status == RPG_GO_CAMP ? "go-camp" :
+        status == RPG_GO_CITY ? "go-city" :
         status == RPG_WANDER_NPC ? "wander-npc" :
         status == RPG_WANDER_RANDOM ? "wander-random" :
         status == RPG_REST ? "rest" :

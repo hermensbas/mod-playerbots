@@ -2859,6 +2859,61 @@ WorldPosition NewRpgBaseAction::SelectRandomCampPos(Player* bot)
     return dest;
 }
 
+std::vector<NewRpgInfo::CityStop> NewRpgBaseAction::SelectCityStops()
+{
+    using Place = TravelMgr::CityPlace;
+    using Type = TravelMgr::CityPlaceType;
+
+    std::vector<std::vector<Place> const*> cities;
+    std::vector<float> distances;
+    for (auto const& [zoneId, places] : sTravelMgr.GetCityPlaces(bot->GetTeamId()))
+    {
+        WorldPosition const& pos = places.front().pos;
+        if (!IsPlaceForBot(bot, pos.GetMapId(), pos.GetPositionX(), pos.GetPositionY()))
+            continue;
+
+        cities.push_back(&places);
+        distances.push_back(GetDistanceToPlace(bot, pos.GetMapId(), pos.GetPositionX(), pos.GetPositionY()));
+    }
+
+    if (cities.empty())
+        return {};
+
+    // Each stop is one of the three nearest to the one before it, so the bot does not run through the whole city.
+    constexpr size_t NEAREST = 3;
+    std::vector<Place> places = *cities[PickByDistance(distances)];
+    WorldPosition last(places[urand(0, places.size() - 1)].pos);
+    std::vector<NewRpgInfo::CityStop> stops;
+    for (Type const type : {Type::Bank, Type::Mailbox, Type::Auctioneer, Type::Other, Type::Other})
+    {
+        std::sort(places.begin(), places.end(), [&last](Place const& a, Place const& b)
+                  { return last.GetExactDistSq(&a.pos) < last.GetExactDistSq(&b.pos); });
+
+        std::vector<size_t> near;
+        for (size_t i = 0; i < places.size() && near.size() < NEAREST; ++i)
+            if (places[i].type == type && !NewRpgHelpers::IsPlaceNotReachable(bot, places[i].pos))
+                near.push_back(i);
+
+        if (near.empty())
+            continue;
+
+        size_t const picked = near[urand(0, near.size() - 1)];
+        last = places[picked].pos;
+        places.erase(places.begin() + picked);
+
+        // In front of it, and not on the same spot as the other bots.
+        float const angle = last.GetOrientation() + frand(-1.0f, 1.0f);
+        float const distance = frand(2.5f, 4.5f);
+        WorldPosition const pos(last.GetMapId(), last.GetPositionX() + distance * std::cos(angle),
+                                last.GetPositionY() + distance * std::sin(angle), last.GetPositionZ(),
+                                Position::NormalizeOrientation(angle + float(M_PI)));
+        stops.push_back({pos, last});
+    }
+
+    std::reverse(stops.begin(), stops.end());
+    return stops;
+}
+
 bool NewRpgBaseAction::SelectRandomFlightTaxiNode(uint32& flightMasterEntry, WorldPosition& flightMasterPos, std::vector<uint32>& path)
 {
     TravelMgr::FlightMasterInfo const* info = sTravelMgr.GetNearestFlightMasterInfo(bot);
@@ -3023,6 +3078,19 @@ bool NewRpgBaseAction::RandomChangeStatus(std::vector<NewRpgStatus> candidateSta
             botAI->rpgInfo.ChangeToDoGather();
             return true;
         }
+        case RPG_GO_CITY:
+        {
+            std::vector<NewRpgInfo::CityStop> stops = SelectCityStops();
+            if (stops.empty())
+                return false;
+
+            WorldPosition const& first = stops.back().pos;
+            LOG_DEBUG("playerbots", "[New RPG] {} (level {}) goes to the city on map {} at ({:.0f},{:.0f},{:.0f}), {:.0f} "
+                      "yards, {} stops", bot->GetName(), bot->GetLevel(), first.GetMapId(), first.GetPositionX(),
+                      first.GetPositionY(), first.GetPositionZ(), WorldPosition(bot).distance(first), stops.size());
+            botAI->rpgInfo.ChangeToGoCity(std::move(stops));
+            return true;
+        }
         case RPG_IDLE:
         {
             botAI->rpgInfo.ChangeToIdle();
@@ -3105,6 +3173,15 @@ bool NewRpgBaseAction::CheckRpgStatusAvailable(NewRpgStatus status)
                 return false;
 
             return sGatherNodeMgr.HasUsableNodes(bot);
+        }
+        case RPG_GO_CITY:
+        {
+            // cmangos ShouldTravelNamedValue "city": above level 5, and only in a part of each hour.
+            constexpr uint32 CITY_LEVEL_MIN = 6;
+            uint32 const lastVisit = botAI->rpgInfo.lastCityVisit;
+            return bot->GetLevel() >= CITY_LEVEL_MIN && !bot->GetMap()->Instanceable() &&
+                   (!lastVisit || GetMSTimeDiffToNow(lastVisit) >= HOUR * IN_MILLISECONDS) &&
+                   !SelectCityStops().empty();
         }
         case RPG_TRAVEL_FLIGHT:
         {

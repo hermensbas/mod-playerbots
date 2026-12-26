@@ -488,6 +488,23 @@ public:
     const std::vector<WorldLocation> GetTeleportLocations(Player* bot, uint32 level);
     const std::vector<WorldLocation> GetTravelHubs(Player* bot);
     std::vector<WorldLocation> GetCityLocations(Player* bot);
+    // Where a bot spends its time in a city. The position is that of the NPC or the mailbox.
+    enum class CityPlaceType : uint8
+    {
+        Bank,
+        Mailbox,
+        Auctioneer,
+        // Trainers, battlemasters, innkeepers and stables
+        Other
+    };
+    struct CityPlace
+    {
+        CityPlaceType type;
+        WorldPosition pos;
+    };
+    using CityPlaces = std::unordered_map<uint32, std::vector<CityPlace>>;
+    // By zone, for the cities that this side may enter.
+    CityPlaces const& GetCityPlaces(TeamId team) const { return cityPlaces[team]; }
     // An inn of the side of a bot, with the spot in front of the innkeeper.
     struct InnInfo
     {
@@ -551,6 +568,7 @@ private:
     // Navigation initialization
     void PrepareZone2LevelBracket();
     void PrepareDestinationCache();
+    void PrepareCityPlaces();
     void PrepareQuestGiverTeleportIndex();
 
     // Internal types
@@ -584,6 +602,7 @@ private:
     std::unordered_map<uint16, std::unordered_map<uint32, std::vector<NpcLocation>>> hordeAuctioneerCache;
     std::unordered_map<uint16, std::unordered_map<uint32, std::vector<NpcLocation>>> allianceAuctioneerCache;
     std::unordered_map<uint32, WorldLocation> bankerEntryToLocation;
+    std::array<CityPlaces, PVP_TEAMS_COUNT> cityPlaces;
     std::map<uint8, std::vector<WorldLocation>> locsPerLevelCache;
     std::unordered_map<uint32, std::vector<WorldLocation>> creatureSpawnsByTemplate;
     std::map<uint32, LevelBracket> zone2LevelBracket;

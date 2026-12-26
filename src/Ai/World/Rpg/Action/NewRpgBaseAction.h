@@ -127,6 +127,8 @@ protected:
                                               std::vector<uint32> const& goEntries) const;
     static WorldPosition SelectRandomGrindPos(Player* bot);
     static WorldPosition SelectRandomCampPos(Player* bot);
+    // The places to visit in a city, or an empty list when there is no city for the bot. The first one is the last.
+    std::vector<NewRpgInfo::CityStop> SelectCityStops();
     bool SelectRandomFlightTaxiNode(uint32& flightMasterEntry, WorldPosition& flightMasterPos, std::vector<uint32>& path);
     bool RandomChangeStatus(std::vector<NewRpgStatus> candidateStatus);
     bool CheckRpgStatusAvailable(NewRpgStatus status);

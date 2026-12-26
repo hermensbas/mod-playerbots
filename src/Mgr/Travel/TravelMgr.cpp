@@ -1333,6 +1333,7 @@ void TravelMgr::Init()
     {
         PrepareZone2LevelBracket();
         PrepareDestinationCache();
+        PrepareCityPlaces();
 
         // The RPG code also sends a bot without a quest to a quest giver (GetQuestGivers).
         if (sPlayerbotAIConfig.ProbTeleToQuestGivers > 0.0f || sPlayerbotAIConfig.EnableNewRpgStrategy)
@@ -1986,6 +1987,70 @@ void TravelMgr::PrepareDestinationCache()
     }
 
     LOG_INFO("playerbots", ">> {} flight masters, {} innkeepers, {} bankers, {} auctioneers collected.", flightMastersCount, innkeepersCount, bankerCount, auctioneerCount);
+}
+
+void TravelMgr::PrepareCityPlaces()
+{
+    cityPlaces = {};
+
+    // In Dalaran each side has a quarter where the other one is thrown out.
+    auto const add = [this](auto const& data, CityPlaceType type, uint32 factionTemplate)
+    {
+        Map* map = sMapMgr->FindMap(data.mapid, 0);
+        if (!map)
+            return;
+
+        WorldPosition const pos(data.mapid, data.posX, data.posY, data.posZ, data.orientation);
+        uint32 zoneId = 0;
+        uint32 areaId = 0;
+        map->GetZoneAndAreaId(PHASEMASK_NORMAL, zoneId, areaId, data.posX, data.posY, data.posZ);
+        Capital const* capital = FindCapitalByZone(zoneId);
+        if (!capital)
+            return;
+
+        FactionTemplateEntry const* faction = sFactionTemplateStore.LookupEntry(factionTemplate);
+        for (TeamId const team : {TEAM_ALLIANCE, TEAM_HORDE})
+        {
+            uint32 const enemyArea = team == TEAM_ALLIANCE ? AREA_SUNREAVERS_SANCTUARY : AREA_THE_SILVER_ENCLAVE;
+            uint32 const ownMask = team == TEAM_ALLIANCE ? FACTION_MASK_ALLIANCE : FACTION_MASK_HORDE;
+            if ((capital->team == team || capital->team == TEAM_NEUTRAL) && areaId != enemyArea &&
+                (!faction || !(faction->hostileMask & ownMask)))
+                cityPlaces[team][capital->zoneId].push_back({type, pos});
+        }
+    };
+
+    std::unordered_set<ObjectGuid::LowType> const eventSpawns = GetEventCreatureSpawns();
+    for (auto const& [guid, data] : sObjectMgr->GetAllCreatureData())
+    {
+        CreatureTemplate const* creature = sObjectMgr->GetCreatureTemplate(data.id);
+        if (!creature || !creature->npcflag || eventSpawns.contains(guid))
+            continue;
+
+        constexpr uint32 OTHER = UNIT_NPC_FLAG_TRAINER | UNIT_NPC_FLAG_BATTLEMASTER | UNIT_NPC_FLAG_INNKEEPER |
+                                 UNIT_NPC_FLAG_STABLEMASTER;
+        if (creature->npcflag & UNIT_NPC_FLAG_BANKER)
+            add(data, CityPlaceType::Bank, creature->faction);
+        else if (creature->npcflag & UNIT_NPC_FLAG_AUCTIONEER)
+            add(data, CityPlaceType::Auctioneer, creature->faction);
+        else if (creature->npcflag & OTHER)
+            add(data, CityPlaceType::Other, creature->faction);
+    }
+
+    for (auto const& [guid, data] : sObjectMgr->GetAllGOData())
+        if (GameObjectTemplate const* object = sObjectMgr->GetGameObjectTemplate(data.id);
+            object && object->type == GAMEOBJECT_TYPE_MAILBOX)
+            add(data, CityPlaceType::Mailbox, 0);
+
+    for (TeamId const team : {TEAM_ALLIANCE, TEAM_HORDE})
+        for (auto const& [zoneId, places] : cityPlaces[team])
+        {
+            std::array<uint32, 4> count{};
+            for (CityPlace const& place : places)
+                ++count[size_t(place.type)];
+
+            LOG_DEBUG("playerbots", "City {} for team {}: {} bankers, {} mailboxes, {} auctioneers, {} others", zoneId,
+                      uint32(team), count[0], count[1], count[2], count[3]);
+        }
 }
 
 std::unordered_set<ObjectGuid::LowType> TravelMgr::GetEventCreatureSpawns()

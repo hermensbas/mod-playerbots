@@ -122,11 +122,27 @@ struct NewRpgInfo
         uint32 lastPassiveCheck{0};
         ObjectGuid::LowType lastSwitchedFrom{0};
     };
+    // RPG_GO_CITY
+    struct CityStop
+    {
+        // Where the bot stands, and the NPC or mailbox in front of it.
+        WorldPosition pos;
+        WorldPosition place;
+    };
+    struct GoCity
+    {
+        // The next one is the last of the list.
+        std::vector<CityStop> stops;
+        uint32 lastReach{0};
+        uint32 stay{0};
+    };
     struct Idle
     {
     };
 
     uint32 startT{0};  // start timestamp of the current status
+
+    uint32 lastCityVisit{0};
 
     // Hash of the quest log at the last log-pressure scan.
     uint64 pressureLogKey{0};
@@ -258,7 +274,8 @@ struct NewRpgInfo
         Rest,
         TravelFlight,
         OutdoorPvP,
-        DoGather
+        DoGather,
+        GoCity
     >;
     RpgData data;
 
@@ -276,6 +293,7 @@ struct NewRpgInfo
     void ChangeToTravelFlight(uint32 flightMasterEntry, WorldPosition flightMasterPos, std::vector<uint32> path);
     void ChangeToOutdoorPvp(ObjectGuid::LowType capturePointSpawnId = 0);
     void ChangeToDoGather();
+    void ChangeToGoCity(std::vector<CityStop> stops);
     void ChangeToRest();
     void ChangeToIdle();
     void Reset();

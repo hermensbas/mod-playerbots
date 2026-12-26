@@ -87,6 +87,14 @@ void NewRpgInfo::ChangeToDoGather()
     data = DoGather{};
 }
 
+void NewRpgInfo::ChangeToGoCity(std::vector<CityStop> stops)
+{
+    startT = getMSTime();
+    ClearTravel();
+    data = GoCity{std::move(stops)};
+    lastCityVisit = startT;
+}
+
 void NewRpgInfo::ChangeToRest()
 {
     startT = getMSTime();
@@ -123,6 +131,7 @@ NewRpgStatus NewRpgInfo::StatusFromString(std::string const& name)
     if (name == "travel flight")  return RPG_TRAVEL_FLIGHT;
     if (name == "outdoor pvp")    return RPG_OUTDOOR_PVP;
     if (name == "do gather")      return RPG_DO_GATHER;
+    if (name == "go city")        return RPG_GO_CITY;
     return RPG_STATUS_END;
 }
 
@@ -140,6 +149,7 @@ NewRpgStatus NewRpgInfo::GetStatus()
         if constexpr (std::is_same_v<T, TravelFlight>) return RPG_TRAVEL_FLIGHT;
         if constexpr (std::is_same_v<T, OutdoorPvP>) return RPG_OUTDOOR_PVP;
         if constexpr (std::is_same_v<T, DoGather>) return RPG_DO_GATHER;
+        if constexpr (std::is_same_v<T, GoCity>) return RPG_GO_CITY;
         return RPG_IDLE;
     }, data);
 }
@@ -220,6 +230,17 @@ std::string NewRpgInfo::ToString()
                 << arg.nodePos.GetPositionY() << " " << arg.nodePos.GetPositionZ();
             out << "\nvisited: " << arg.visited.size();
             out << "\nlastReach: " << (arg.lastReach ? GetMSTimeDiffToNow(arg.lastReach) : 0);
+        }
+        else if constexpr (std::is_same_v<T, GoCity>)
+        {
+            out << "GO_CITY";
+            out << "\nstops left: " << arg.stops.size();
+            if (!arg.stops.empty())
+            {
+                WorldPosition const& next = arg.stops.back().pos;
+                out << "\nnext: " << next.GetMapId() << " " << next.GetPositionX() << " " << next.GetPositionY() << " "
+                    << next.GetPositionZ();
+            }
         }
         else
             out << "UNKNOWN";

@@ -173,6 +173,20 @@ bool TellRpgStatusAction::Execute(Event event)
         WhisperStatusChange(owner, "DO_GATHER");
         return true;
     }
+    else if (status == RPG_GO_CITY)
+    {
+        std::vector<NewRpgInfo::CityStop> stops = SelectCityStops();
+        if (stops.empty())
+        {
+            std::string msg = PlayerbotTextMgr::instance().GetBotTextOrDefault(
+                "rpg_no_city_error", "No city available.", {});
+            bot->Whisper(msg, LANG_UNIVERSAL, owner);
+            return false;
+        }
+        info.ChangeToGoCity(std::move(stops));
+        WhisperStatusChange(owner, "GO_CITY");
+        return true;
+    }
     else if (status == RPG_DO_QUEST)
     {
         if (!questId)
@@ -215,7 +229,7 @@ bool TellRpgStatusAction::Execute(Event event)
     std::string msg = PlayerbotTextMgr::instance().GetBotTextOrDefault(
         "rpg_unknown_status_error",
         "Unknown rpg status. Options: idle, rest, wander random, wander npc, "
-        "go grind, go camp, do quest [<id>], travel flight, outdoor pvp, do gather.", {});
+        "go grind, go camp, do quest [<id>], travel flight, outdoor pvp, do gather, go city.", {});
     bot->Whisper(msg, LANG_UNIVERSAL, owner);
     return false;
 }
@@ -379,7 +393,7 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
     {
         case RPG_IDLE:
             return RandomChangeStatus({RPG_GO_CAMP, RPG_GO_GRIND, RPG_WANDER_RANDOM, RPG_WANDER_NPC, RPG_DO_QUEST,
-                                       RPG_TRAVEL_FLIGHT, RPG_REST, RPG_OUTDOOR_PVP, RPG_DO_GATHER});
+                                       RPG_TRAVEL_FLIGHT, RPG_REST, RPG_OUTDOOR_PVP, RPG_DO_GATHER, RPG_GO_CITY});
 
         case RPG_GO_GRIND:
         {
@@ -487,6 +501,15 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
         {
             // DO_GATHER -> IDLE
             if (info.HasStatusPersisted(statusDoGatherDuration))
+            {
+                info.ChangeToIdle();
+                return true;
+            }
+            break;
+        }
+        case RPG_GO_CITY:
+        {
+            if (!info.IsTraveling() && info.HasStatusPersisted(statusGoCityDuration))
             {
                 info.ChangeToIdle();
                 return true;

@@ -46,6 +46,7 @@
 #include "NewRpgDoGather.h"
 #include "NewRpgDoQuest.h"
 #include "NewRpgGoCamp.h"
+#include "NewRpgGoCity.h"
 #include "NewRpgGoGrind.h"
 #include "NewRpgOutdoorPvP.h"
 #include "NewRpgTravelFlight.h"
@@ -285,6 +286,7 @@ public:
         creators["new rpg status update"] = &ActionContext::new_rpg_status_update;
         creators["new rpg go grind"] = &ActionContext::new_rpg_go_grind;
         creators["new rpg go camp"] = &ActionContext::new_rpg_go_camp;
+        creators["new rpg go city"] = &ActionContext::new_rpg_go_city;
         creators["new rpg wander random"] = &ActionContext::new_rpg_wander_random;
         creators["new rpg wander npc"] = &ActionContext::new_rpg_wander_npc;
         creators["new rpg do quest"] = &ActionContext::new_rpg_do_quest;
@@ -497,6 +499,7 @@ private:
     static Action* new_rpg_status_update(PlayerbotAI* botAI) { return new NewRpgStatusUpdateAction(botAI); }
     static Action* new_rpg_go_grind(PlayerbotAI* botAI) { return new NewRpgGoGrindAction(botAI); }
     static Action* new_rpg_go_camp(PlayerbotAI* botAI) { return new NewRpgGoCampAction(botAI); }
+    static Action* new_rpg_go_city(PlayerbotAI* botAI) { return new NewRpgGoCityAction(botAI); }
     static Action* new_rpg_wander_random(PlayerbotAI* botAI) { return new NewRpgWanderRandomAction(botAI); }
     static Action* new_rpg_wander_npc(PlayerbotAI* botAI) { return new NewRpgWanderNpcAction(botAI); }
     static Action* new_rpg_do_quest(PlayerbotAI* botAI) { return new NewRpgDoQuestAction(botAI); }
