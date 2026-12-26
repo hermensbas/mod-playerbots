@@ -146,6 +146,15 @@ public:
     Value<Unit*>* GetTargetValue() override;
 };
 
+// At the feet of the hunter, for the enemy that stands there.
+class CastFreezingTrapInPlaceAction : public CastSpellAction
+{
+public:
+    CastFreezingTrapInPlaceAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "freezing trap") {}
+    std::string const getName() override { return "freezing trap in place"; }
+    std::string const GetTargetName() override { return "self target"; }
+};
+
 class CastWyvernStingAction : public CastDebuffSpellAction
 {
 public:
@@ -165,6 +174,16 @@ class CastConcussiveShotAction : public CastSnareSpellAction
 public:
     CastConcussiveShotAction(PlayerbotAI* botAI) :
         CastSnareSpellAction(botAI, "concussive shot") {}
+};
+
+// From cmangos: for the enemy that the hunter fights, when it comes close.
+class CastConcussiveShotOnEnemyAction : public CastSnareSpellAction
+{
+public:
+    CastConcussiveShotOnEnemyAction(PlayerbotAI* botAI) : CastSnareSpellAction(botAI, "concussive shot") {}
+    Value<Unit*>* GetTargetValue() override;
+    std::string const getName() override { return "concussive shot on enemy"; }
+    bool isUseful() override;
 };
 
 class CastIntimidationAction : public CastBuffSpellAction
@@ -388,6 +407,7 @@ class CastExplosiveTrapAction : public CastSpellAction
 public:
     CastExplosiveTrapAction(PlayerbotAI* botAI) :
         CastSpellAction(botAI, "explosive trap") {}
+    bool isUseful() override;
 };
 
 class CastBlackArrowAction : public CastDebuffSpellAction

@@ -142,6 +142,7 @@ public:
         creators["chimera shot"] = &HunterAiObjectContextInternal::chimera_shot;
         creators["arcane shot"] = &HunterAiObjectContextInternal::arcane_shot;
         creators["concussive shot"] = &HunterAiObjectContextInternal::concussive_shot;
+        creators["concussive shot on enemy"] = &HunterAiObjectContextInternal::concussive_shot_on_enemy;
         creators["distracting shot"] = &HunterAiObjectContextInternal::distracting_shot;
         creators["multi-shot"] = &HunterAiObjectContextInternal::multi_shot;
         creators["volley"] = &HunterAiObjectContextInternal::volley;
@@ -157,6 +158,7 @@ public:
         creators["call pet"] = &HunterAiObjectContextInternal::call_pet;
         creators["black arrow"] = &HunterAiObjectContextInternal::black_arrow;
         creators["freezing trap"] = &HunterAiObjectContextInternal::freezing_trap;
+        creators["freezing trap in place"] = &HunterAiObjectContextInternal::freezing_trap_in_place;
         creators["frost trap"] = &HunterAiObjectContextInternal::frost_trap;
         creators["rapid fire"] = &HunterAiObjectContextInternal::rapid_fire;
         creators["boost"] = &HunterAiObjectContextInternal::rapid_fire;
@@ -210,6 +212,7 @@ private:
     static Action* chimera_shot(PlayerbotAI* botAI) { return new CastChimeraShotAction(botAI); }
     static Action* arcane_shot(PlayerbotAI* botAI) { return new CastArcaneShotAction(botAI); }
     static Action* concussive_shot(PlayerbotAI* botAI) { return new CastConcussiveShotAction(botAI); }
+    static Action* concussive_shot_on_enemy(PlayerbotAI* botAI) { return new CastConcussiveShotOnEnemyAction(botAI); }
     static Action* distracting_shot(PlayerbotAI* botAI) { return new CastDistractingShotAction(botAI); }
     static Action* multi_shot(PlayerbotAI* botAI) { return new CastMultiShotAction(botAI); }
     static Action* volley(PlayerbotAI* botAI) { return new CastVolleyAction(botAI); }
@@ -226,6 +229,7 @@ private:
     static Action* black_arrow(PlayerbotAI* botAI) { return new CastBlackArrowAction(botAI); }
     static Action* frost_trap(PlayerbotAI* botAI) { return new CastFrostTrapAction(botAI); }
     static Action* freezing_trap(PlayerbotAI* botAI) { return new CastFreezingTrap(botAI); }
+    static Action* freezing_trap_in_place(PlayerbotAI* botAI) { return new CastFreezingTrapInPlaceAction(botAI); }
     static Action* rapid_fire(PlayerbotAI* botAI) { return new CastRapidFireAction(botAI); }
     static Action* deterrence(PlayerbotAI* botAI) { return new CastDeterrenceAction(botAI); }
     static Action* readiness(PlayerbotAI* botAI) { return new CastReadinessAction(botAI); }

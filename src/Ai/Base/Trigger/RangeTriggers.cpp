@@ -19,7 +19,7 @@ static bool IsSlowedAgainst(Unit* target, Player* bot, float maxPart = 0.65f)
 }
 
 // cmangos HasBreakableCC and HasUnBreakableCC: the enemy cannot follow now. Not for fear, that enemy leaves by itself.
-static bool CannotFollow(Unit* target)
+bool CannotFollow(Unit* target)
 {
     return target->isFrozen() || target->HasRootAura() || target->HasStunAura() || target->HasConfuseAura();
 }
@@ -139,6 +139,30 @@ bool EnemyIsCloseTrigger::IsActive()
     Unit* target = AI_VALUE(Unit*, "current target");
     return target && ServerFacade::instance().IsDistanceLessOrEqualThan(AI_VALUE2(float, "distance", "current target"),
                                                               sPlayerbotAIConfig.TooCloseDistance);
+}
+
+bool EnemyInRangeTrigger::IsActive()
+{
+    Unit* target = AI_VALUE(Unit*, "current target");
+    return target && AI_VALUE2(float, "distance", "current target") <= distance;
+}
+
+bool CloseEnemyPlayerTrigger::IsActive()
+{
+    auto const isClose = [this](Unit* unit)
+    {
+        return unit && unit->IsPlayer() && unit->IsAlive() && !unit->IsFriendlyTo(bot) && !CannotFollow(unit) &&
+               !unit->HasFearAura() && unit->IsWithinCombatRange(bot, distance);
+    };
+
+    if (!onlyAttackers && isClose(AI_VALUE(Unit*, "current target")))
+        return true;
+
+    for (ObjectGuid const guid : AI_VALUE(GuidVector, "attackers"))
+        if (Unit* attacker = botAI->GetUnit(guid); isClose(attacker) && IsAttacking(attacker, bot))
+            return true;
+
+    return false;
 }
 
 bool EnemyWithinMeleeTrigger::IsActive()

@@ -10,6 +10,7 @@
 #include "PlayerbotAI.h"
 #include "Pet.h"
 #include "Playerbots.h"
+#include "RangeTriggers.h"
 
 bool CastViperStingAction::isUseful()
 {
@@ -34,10 +35,26 @@ bool CastArcaneShotAction::isUseful()
     return bot->GetUInt32Value(uint16(PLAYER_FIELD_COMBAT_RATING_1) + uint16(CR_ARMOR_PENETRATION)) <= 435;
 }
 
+// Both fire traps as in cmangos: Immolation Trap is not for players, Explosive Trap only for three of them. The damage
+// would free an enemy player from the Freezing Trap.
 bool CastImmolationTrapAction::isUseful()
 {
     Unit* target = GetTarget();
-    return target && !botAI->HasSpell("explosive trap");
+    return target && !target->IsPlayer() && !botAI->HasSpell("explosive trap");
+}
+
+bool CastExplosiveTrapAction::isUseful()
+{
+    Unit* target = GetTarget();
+    return target && (!target->IsPlayer() || AI_VALUE(uint8, "my attacker count") >= 3) && CastSpellAction::isUseful();
+}
+
+Value<Unit*>* CastConcussiveShotOnEnemyAction::GetTargetValue() { return context->GetValue<Unit*>("current target"); }
+
+bool CastConcussiveShotOnEnemyAction::isUseful()
+{
+    Unit* target = GetTarget();
+    return target && !CannotFollow(target) && CastSnareSpellAction::isUseful();
 }
 
 // It slows all enemies around the bot, so it is for more than one of them (cmangos FrostTrapTrigger).

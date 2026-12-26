@@ -118,6 +118,8 @@ public:
         creators["enemy too close for melee"] = &TriggerContext::enemy_too_close_for_melee;
         creators["enemy is close"] = &TriggerContext::enemy_is_close;
         creators["enemy within melee"] = &TriggerContext::enemy_within_melee;
+        creators["enemy fifteen yards"] = &TriggerContext::enemy_fifteen_yards;
+        creators["enemy player attacks from close"] = &TriggerContext::enemy_player_attacks_from_close;
         creators["party member to heal out of spell range"] = &TriggerContext::party_member_to_heal_out_of_spell_range;
 
         creators["combo points 5 available"] = &TriggerContext::ComboPoints5Available;
@@ -360,6 +362,14 @@ private:
     static Trigger* enemy_too_close_for_melee(PlayerbotAI* botAI) { return new EnemyTooCloseForMeleeTrigger(botAI); }
     static Trigger* enemy_is_close(PlayerbotAI* botAI) { return new EnemyIsCloseTrigger(botAI); }
     static Trigger* enemy_within_melee(PlayerbotAI* botAI) { return new EnemyWithinMeleeTrigger(botAI); }
+    static Trigger* enemy_fifteen_yards(PlayerbotAI* botAI)
+    {
+        return new EnemyInRangeTrigger(botAI, "enemy fifteen yards", 15.0f);
+    }
+    static Trigger* enemy_player_attacks_from_close(PlayerbotAI* botAI)
+    {
+        return new CloseEnemyPlayerTrigger(botAI, "enemy player attacks from close", 5.0f, true);
+    }
     static Trigger* party_member_to_heal_out_of_spell_range(PlayerbotAI* botAI)
     {
         return new PartyMemberToHealOutOfSpellRangeTrigger(botAI);

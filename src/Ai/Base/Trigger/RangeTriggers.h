@@ -12,6 +12,9 @@
 
 class PlayerbotAI;
 
+// Frozen, rooted, stunned or confused.
+bool CannotFollow(Unit* target);
+
 class EnemyTooCloseForSpellTrigger : public Trigger
 {
 public:
@@ -50,6 +53,36 @@ public:
     EnemyIsCloseTrigger(PlayerbotAI* botAI) : Trigger(botAI, "enemy is close") {}
 
     bool IsActive() override;
+};
+
+class EnemyInRangeTrigger : public Trigger
+{
+public:
+    EnemyInRangeTrigger(PlayerbotAI* botAI, std::string const name, float distance)
+        : Trigger(botAI, name), distance(distance)
+    {
+    }
+
+    bool IsActive() override;
+
+private:
+    float distance;
+};
+
+// An enemy player that can still move is this close: one that attacks the bot, or also the one that the bot fights.
+class CloseEnemyPlayerTrigger : public Trigger
+{
+public:
+    CloseEnemyPlayerTrigger(PlayerbotAI* botAI, std::string const name, float distance, bool onlyAttackers = false)
+        : Trigger(botAI, name), distance(distance), onlyAttackers(onlyAttackers)
+    {
+    }
+
+    bool IsActive() override;
+
+private:
+    float distance;
+    bool onlyAttackers;
 };
 
 class EnemyWithinMeleeTrigger : public Trigger

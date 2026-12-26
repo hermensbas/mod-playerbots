@@ -101,6 +101,10 @@ void HunterCcStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     triggers.push_back(new TriggerNode("scare beast", { NextAction("scare beast on cc", 23.0f) }));
     triggers.push_back(new TriggerNode("freezing trap", { NextAction("freezing trap", 23.0f) }));
+
+    // From cmangos: slow or freeze the enemy that comes, before its first hit. Then the hunter can walk away and shoot.
+    triggers.push_back(new TriggerNode("enemy player attacks from close", { NextAction("freezing trap in place", 43.0f) }));
+    triggers.push_back(new TriggerNode("enemy fifteen yards", { NextAction("concussive shot on enemy", 30.0f) }));
 }
 
 void HunterTrapWeaveStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
