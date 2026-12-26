@@ -5,11 +5,26 @@
  */
 
 #include "EnemyPlayerValue.h"
+#include "AttackersValue.h"
 #include "CombatManager.h"
 #include "Playerbots.h"
 #include "PvpValues.h"
 #include "ServerFacade.h"
 #include "Vehicle.h"
+#include <algorithm>
+#include <limits>
+
+static bool HasFlagOfOwnTeam(Player* bot, Unit* enemy)
+{
+    return enemy->HasAura(bot->GetTeamId() == TEAM_HORDE ? 23333 : 23335);
+}
+
+// Not an enemy under Polymorph and the like, or one that takes no damage now.
+static bool CanFightNow(Player* bot, Unit* enemy)
+{
+    return AttackersValue::IsPossibleTarget(enemy, bot) && !AttackersValue::IsCrowdControlled(enemy) &&
+           !enemy->HasUnitState(UNIT_STATE_ISOLATED);
+}
 
 bool NearestEnemyPlayersValue::AcceptUnit(Unit* unit)
 {
@@ -55,39 +70,53 @@ Unit* EnemyPlayerValue::Calculate()
             controllingVehicle = true;
     }
 
-    // 1. Check units we are currently in PvP combat with.
-    std::vector<Unit*> targets;
+    // 1. Check units we are currently in PvP combat with, also the one that the bot attacks (cmangos). Without that one the
+    // bot always finds another enemy, and changes its target all the time.
+    Unit* best = nullptr;
+    float bestScore = std::numeric_limits<float>::max();
+    bool const isRanged = PlayerbotAI::IsRanged(bot);
     Unit* pVictim = bot->GetVictim();
     for (auto const& [guid, combatRef] : bot->GetCombatManager().GetPvPCombatRefs())
     {
         Unit* pTarget = combatRef->GetOther(bot);
         if (IsUnavailableCombatTarget(bot, pTarget))
             continue;
-        if (pTarget == pVictim || !pTarget->IsPlayer() ||
+        if (!pTarget->IsPlayer() || !CanFightNow(bot, pTarget) ||
             !(bot->InBattleground() ? bot->CanSeeOrDetect(pTarget) : pTarget->CanSeeOrDetect(bot)) ||
             !bot->IsWithinDist(pTarget, VISIBILITY_DISTANCE_NORMAL))
             continue;
 
-        if ((bot->GetTeamId() == TEAM_HORDE && pTarget->HasAura(23333)) ||
-            (bot->GetTeamId() == TEAM_ALLIANCE && pTarget->HasAura(23335)))
+        if (HasFlagOfOwnTeam(bot, pTarget))
             return pTarget;
 
-        targets.push_back(pTarget);
+        // cmangos: the weakest enemy for a ranged bot, the nearest one for a melee bot. Unlike there, a ranged bot does not
+        // run to a weak enemy that is out of its range, and a melee bot stays on the one that it can hit.
+        constexpr float outOfRange = 1.0e7f;
+        float score = bot->GetDistance(pTarget);
+        if (isRanged)
+            score = bot->IsWithinCombatRange(pTarget, botAI->GetRange("spell")) && bot->IsWithinLOSInMap(pTarget)
+                        ? float(pTarget->GetHealth())
+                        : outOfRange + score;
+        else if (pTarget == pVictim && bot->IsWithinMeleeRange(pTarget))
+            score = -1.0f;
+
+        if (score < bestScore)
+        {
+            best = pTarget;
+            bestScore = score;
+        }
     }
 
-    if (!targets.empty())
-    {
-        std::sort(targets.begin(), targets.end(),
-                  [&](Unit const* pUnit1, Unit const* pUnit2)
-                  { return bot->GetDistance(pUnit1) < bot->GetDistance(pUnit2); });
-
-        return *targets.begin();
-    }
+    if (best)
+        return best;
 
     // 2. Find enemy player in range.
 
     GuidVector players = AI_VALUE(GuidVector, "nearest enemy players");
     float const maxAggroDistance = GetMaxAttackDistance();
+    bool const isVictimNear =
+        pVictim && std::find(players.begin(), players.end(), pVictim->GetGUID()) != players.end() &&
+        !IsUnavailableCombatTarget(bot, pVictim) && CanFightNow(bot, pVictim);
     for (auto const& gTarget : players)
     {
         Unit* pUnit = botAI->GetUnit(gTarget);
@@ -101,16 +130,12 @@ Unit* EnemyPlayerValue::Calculate()
         if (pTarget == pVictim)
             continue;
 
-        if (bot->GetTeamId() == TEAM_HORDE)
-        {
-            if (pTarget->HasAura(23333))
-                return pTarget;
-        }
-        else
-        {
-            if (pTarget->HasAura(23335))
-                return pTarget;
-        }
+        if (HasFlagOfOwnTeam(bot, pTarget))
+            return pTarget;
+
+        // The bot attacks an enemy player already, only the first hit is still on its way.
+        if (isVictimNear)
+            continue;
 
         // Aggro weak enemies from further away.
         // If controlling mobile vehicle only agro close enemies (otherwise will never reach objective)
@@ -125,6 +150,9 @@ Unit* EnemyPlayerValue::Calculate()
             (controllingCannon || (fabs(bot->GetPositionZ() - pTarget->GetPositionZ()) < 30.0f)))
             return pTarget;
     }
+
+    if (isVictimNear)
+        return pVictim;
 
     // 3. Check party attackers.
 

@@ -623,6 +623,10 @@ bool TankAssistTrigger::IsActive()
     if (!currentTarget)
         return true;
 
+    // As in NotDpsTargetActiveTrigger: "enemy player near" chooses among players.
+    if (currentTarget->IsPlayer() && currentTarget->IsAlive())
+        return false;
+
     Unit* tankTarget = AI_VALUE(Unit*, "tank target");
     if (!tankTarget || currentTarget == tankTarget)
         return false;
@@ -700,6 +704,12 @@ bool NotDpsTargetActiveTrigger::IsActive()
         Unit* enemy = AI_VALUE(Unit*, "enemy player target");
         if (target == enemy)
             return false;
+
+        // As in cmangos, this rule takes no bot away from an enemy player, "enemy player near" does that. Only the skull of
+        // the group does.
+        Unit* skull = AI_VALUE(Unit*, "rti target");
+        if (target->IsPlayer() && (!skull || skull == target))
+            return false;
     }
 
     Unit* dps = AI_VALUE(Unit*, "dps target");
@@ -712,7 +722,7 @@ bool NotDpsAoeTargetActiveTrigger::IsActive()
     Unit* target = AI_VALUE(Unit*, "current target");
     Unit* enemy = AI_VALUE(Unit*, "enemy player target");
 
-    if (target && target == enemy && target->IsAlive())
+    if (target && target->IsAlive() && (target == enemy || target->IsPlayer()))
         return false;
 
     return dps && target != dps;
