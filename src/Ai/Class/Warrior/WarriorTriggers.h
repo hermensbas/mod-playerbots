@@ -87,6 +87,15 @@ public:
     bool IsActive() override;
 };
 
+// Heroic Fury ends a root. Not when the warrior reaches its target anyway.
+class HeroicFuryTrigger : public Trigger
+{
+public:
+    HeroicFuryTrigger(PlayerbotAI* botAI) : Trigger(botAI, "heroic fury") {}
+
+    bool IsActive() override;
+};
+
 // class SlamTrigger : public HasAuraTrigger
 // {
 // public:

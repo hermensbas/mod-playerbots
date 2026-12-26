@@ -87,6 +87,7 @@ void FuryWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             }
         )
     );
+    triggers.push_back(new TriggerNode("heroic fury", { NextAction("heroic fury", ACTION_EMERGENCY) }));
     // cmangos FuryWarriorCcStrategy
     triggers.push_back(new TriggerNode("hamstring", { NextAction("piercing howl", ACTION_HIGH) }));
     triggers.push_back(

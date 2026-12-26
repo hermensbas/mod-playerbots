@@ -138,3 +138,9 @@ bool BattleShoutTrigger::IsActive()
 
     return true;
 }
+
+bool HeroicFuryTrigger::IsActive()
+{
+    Unit* target = AI_VALUE(Unit*, "current target");
+    return bot->HasRootAura() && (!target || !bot->IsWithinMeleeRange(target));
+}
