@@ -352,18 +352,35 @@ public:
     std::string const GetTargetName() override { return "self target"; }
 };
 
-class UseTrinketAction : public Action
+class TrinketAction : public Action
 {
 public:
-    UseTrinketAction(PlayerbotAI* botAI) : Action(botAI, "use trinket") {}
+    TrinketAction(PlayerbotAI* botAI, std::string const name, bool breaksControl)
+        : Action(botAI, name), _breaksControl(breaksControl)
+    {
+    }
+
     bool Execute(Event event) override;
 
-protected:
+private:
     bool UseTrinket(Item* trinket);
 
-private:
+    bool const _breaksControl;
     std::unordered_map<uint64, uint32> trinketItemCooldownExpiries;
     std::unordered_map<uint32, uint32> trinketCategoryCooldownExpiries;
+};
+
+class UseTrinketAction : public TrinketAction
+{
+public:
+    UseTrinketAction(PlayerbotAI* botAI) : TrinketAction(botAI, "use trinket", false) {}
+};
+
+// The trinket that ends a stun or a fear.
+class UsePvpTrinketAction : public TrinketAction
+{
+public:
+    UsePvpTrinketAction(PlayerbotAI* botAI) : TrinketAction(botAI, "use pvp trinket", true) {}
 };
 
 class CastSpellOnEnemyHealerAction : public CastSpellAction

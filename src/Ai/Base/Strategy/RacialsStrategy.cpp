@@ -105,4 +105,7 @@ void RacialsStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(new TriggerNode(
         "generic boost", { NextAction("use trinket", ACTION_NORMAL + 4) }));
+
+    triggers.push_back(new TriggerNode(
+        "long loss of control", { NextAction("use pvp trinket", ACTION_EMERGENCY) }));
 }

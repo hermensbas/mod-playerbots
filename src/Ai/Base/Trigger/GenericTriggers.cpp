@@ -20,6 +20,7 @@
 #include "PositionValue.h"
 #include "PullStrategy.h"
 #include "SharedDefines.h"
+#include "SpellAuraEffects.h"
 #include "TargetValue.h"
 #include "TemporarySummon.h"
 #include "ThreatManager.h"
@@ -564,6 +565,18 @@ bool LossOfControlTrigger::IsActive()
            bot->HasAuraType(SPELL_AURA_MOD_ROOT) ||
            bot->HasAuraType(SPELL_AURA_MOD_CONFUSE) ||
            bot->HasAuraType(SPELL_AURA_MOD_CHARM);
+}
+
+bool LongLossOfControlTrigger::IsActive()
+{
+    constexpr int32 LONG_DURATION = 3 * IN_MILLISECONDS;
+
+    for (AuraType const type : {SPELL_AURA_MOD_STUN, SPELL_AURA_MOD_FEAR, SPELL_AURA_MOD_CONFUSE, SPELL_AURA_MOD_CHARM})
+        for (AuraEffect const* effect : bot->GetAuraEffectsByType(type))
+            if (effect->GetBase()->GetDuration() >= LONG_DURATION)
+                return true;
+
+    return false;
 }
 
 bool FearCharmSleepTrigger::IsActive()

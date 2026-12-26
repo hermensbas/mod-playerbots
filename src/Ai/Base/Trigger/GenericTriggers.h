@@ -762,6 +762,14 @@ public:
     bool IsActive() override;
 };
 
+// Not a root and not a short stun: the trinket against it is ready only every two minutes.
+class LongLossOfControlTrigger : public Trigger
+{
+public:
+    LongLossOfControlTrigger(PlayerbotAI* botAI) : Trigger(botAI, "long loss of control", 1) {}
+    bool IsActive() override;
+};
+
 class FearCharmSleepTrigger : public Trigger
 {
 public:

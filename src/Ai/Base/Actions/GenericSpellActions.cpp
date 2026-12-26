@@ -27,6 +27,8 @@ using ai::spell::HasSpellOrCategoryCooldown;
 
 namespace
 {
+    constexpr uint32 SPELL_PVP_TRINKET = 42292;
+
     std::unordered_set<uint32> const& GetMixedTriggerTrinketSpellIds()
     {
         static std::unordered_set<uint32> const mixedTriggerSpellIds = []()
@@ -530,7 +532,7 @@ bool CastWillOfTheForsakenAction::isPossible()
     return spellId && !HasSpellOrCategoryCooldown(bot, spellId);
 }
 
-bool UseTrinketAction::Execute(Event /*event*/)
+bool TrinketAction::Execute(Event /*event*/)
 {
     Item* trinket1 = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_TRINKET1);
 
@@ -544,7 +546,7 @@ bool UseTrinketAction::Execute(Event /*event*/)
     return false;
 }
 
-bool UseTrinketAction::UseTrinket(Item* item)
+bool TrinketAction::UseTrinket(Item* item)
 {
     if (bot->CanUseItem(item) != EQUIP_ERR_OK || bot->IsNonMeleeSpellCast(true))
         return false;
@@ -567,6 +569,9 @@ bool UseTrinketAction::UseTrinket(Item* item)
             item->GetTemplate()->Spells[i].SpellTrigger == ITEM_SPELLTRIGGER_ON_USE)
         {
             spellId = item->GetTemplate()->Spells[i].SpellId;
+            if ((spellId == SPELL_PVP_TRINKET) != _breaksControl)
+                return false;
+
             itemSpellCooldown = item->GetTemplate()->Spells[i].SpellCooldown;
             itemSpellCategory = item->GetTemplate()->Spells[i].SpellCategory;
             itemSpellCategoryCooldown = item->GetTemplate()->Spells[i].SpellCategoryCooldown;
