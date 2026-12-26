@@ -379,6 +379,176 @@ bool MovementAction::JumpTo(uint32 mapId, float x, float y, float z, MovementPri
     return true;
 }
 
+namespace
+{
+// A fall from this height takes half of the health. cmangos has a limit of 60 yards, which takes 84%.
+constexpr float JUMP_MAX_DROP = 40.0f;
+constexpr float JUMP_MIN_DROP = 2.5f;
+constexpr float JUMP_GOAL_RANGE = 150.0f;
+// The part of the health in % that the bot must keep.
+constexpr float JUMP_MIN_HEALTH_LEFT = 30.0f;
+// A bot that does not get to the edge in this time forgets the jump.
+constexpr uint32 JUMP_PLAN_TIME = 15 * IN_MILLISECONDS;
+constexpr float JUMP_EDGE_RANGE = 30.0f;
+constexpr float JUMP_TIME_STEP = 0.1f;
+constexpr float JUMP_MAX_TIME = 5.0f;
+// cmangos IsJumpFasterThanWalking: the walk is longer than this, and two times as long as the way after the jump.
+constexpr float JUMP_MIN_WALK = 20.0f;
+
+// Where a jump from `start` lands, or an empty position when there is a wall, lava, or no ground near enough.
+WorldPosition GetJumpLanding(Player* bot, WorldPosition const& start, float angle, float speed)
+{
+    Map* map = bot->GetMap();
+    uint32 const phaseMask = bot->GetPhaseMask();
+    float const height = bot->GetCollisionHeight();
+    G3D::Vector3 from(start.GetPositionX(), start.GetPositionY(), start.GetPositionZ());
+
+    for (float time = JUMP_TIME_STEP; time < JUMP_MAX_TIME; time += JUMP_TIME_STEP)
+    {
+        float const rise = speed * time - float(Movement::gravity) * time * time / 2.0f;
+        G3D::Vector3 const to(start.GetPositionX() + speed * time * std::cos(angle),
+                              start.GetPositionY() + speed * time * std::sin(angle), start.GetPositionZ() + rise);
+        if (rise < -JUMP_MAX_DROP ||
+            !map->isInLineOfSight(from.x, from.y, from.z + height, to.x, to.y, to.z + height, phaseMask,
+                                  LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
+            return {};
+
+        float ground = map->GetHeight(phaseMask, to.x, to.y, std::max(from.z, to.z) + height, true, 2.0f * JUMP_MAX_DROP);
+        LiquidData const liquid = map->GetLiquidData(phaseMask, to.x, to.y, to.z, height, {});
+        if (liquid.Status != LIQUID_MAP_NO_WATER && liquid.Level > ground)
+        {
+            if (liquid.Flags & (MAP_LIQUID_TYPE_MAGMA | MAP_LIQUID_TYPE_SLIME))
+                return {};
+
+            ground = liquid.Level;
+        }
+
+        if (ground > INVALID_HEIGHT && to.z <= ground)
+            return WorldPosition(start.GetMapId(), to.x, to.y, ground);
+
+        from = to;
+    }
+
+    return {};
+}
+
+// The damage of a fall in % of the full health (Player::HandleFall).
+float GetFallDamagePct(float height)
+{
+    return std::max(0.0f, 1.8f * height - 24.26f) * sWorld->getRate(RATE_DAMAGE_FALL);
+}
+
+// The length of the way on foot, or the largest number without a complete way.
+float GetWalkLength(Player* bot, WorldPosition const& start, WorldPosition const& end)
+{
+    BotPathGenerator path(bot);
+    path.CalculatePath(start.GetPositionX(), start.GetPositionY(), start.GetPositionZ(), end.GetPositionX(),
+                       end.GetPositionY(), end.GetPositionZ(), false);
+    Movement::PointsArray const& points = path.GetPath();
+    if (!(path.GetPathType() & PATHFIND_NORMAL) || (path.GetPathType() & PATHFIND_NOT_USING_PATH) || points.empty())
+        return std::numeric_limits<float>::max();
+
+    float length = 0.0f;
+    for (size_t i = 1; i < points.size(); ++i)
+        length += (points[i] - points[i - 1]).length();
+
+    return length;
+}
+}  // namespace
+
+// From cmangos JumpAction. There it is for following and chasing; here also for a trip that finds no way.
+bool MovementAction::JumpDown(WorldPosition const& dest, MovementPriority priority)
+{
+    WorldPosition const botPos(bot);
+    if (dest.GetMapId() != bot->GetMapId() || botPos.GetPositionZ() - dest.GetPositionZ() < JUMP_MIN_DROP ||
+        botPos.GetExactDist2d(&dest) > JUMP_GOAL_RANGE || !bot->IsAlive() || bot->IsFlying() || bot->IsInWater() ||
+        bot->IsFalling() || bot->GetVehicle() || bot->GetTransport() || bot->HasUnitState(UNIT_STATE_NOT_MOVE) ||
+        bot->IsNonMeleeSpellCast(false))
+        return false;
+
+    LastMovement::JumpPlan& jump = AI_VALUE(LastMovement&, "last movement").jump;
+    if (!IsJumpPlanned(dest) && !PlanJump(dest))
+        return false;
+
+    if (botPos.GetExactDist(&jump.edge) > sPlayerbotAIConfig.ContactDistance)
+        return bot->isMoving() || MoveTo(jump.edge.GetMapId(), jump.edge.GetPositionX(), jump.edge.GetPositionY(),
+                                         jump.edge.GetPositionZ(), false, false, false, false, priority);
+
+    WorldPosition const landing = jump.landing;
+    jump = LastMovement::JumpPlan();
+    if (!JumpTo(landing.GetMapId(), landing.GetPositionX(), landing.GetPositionY(), landing.GetPositionZ(), priority))
+        return false;
+
+    float const damagePct = GetFallDamagePct(botPos.GetPositionZ() - landing.GetPositionZ());
+    LOG_DEBUG("playerbots", "[Jump] {} jumps from ({:.0f},{:.0f},{:.0f}) down to ({:.0f},{:.0f},{:.0f}) map {}, goal "
+              "({:.0f},{:.0f},{:.0f}), damage {:.0f}%", bot->GetName(), botPos.GetPositionX(), botPos.GetPositionY(),
+              botPos.GetPositionZ(), landing.GetPositionX(), landing.GetPositionY(), landing.GetPositionZ(),
+              bot->GetMapId(), dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(), damagePct);
+    EmitDebugMove("Jump", "down", landing.GetPositionX(), landing.GetPositionY(), landing.GetPositionZ());
+
+    // The client of a player reports the fall. A bot has none.
+    if (damagePct > 0.0f && !bot->HasFeatherFallAura())
+        bot->m_Events.AddEventAtOffset([bot = this->bot, damagePct]
+        {
+            if (bot->IsAlive())
+                bot->EnvironmentalDamage(DAMAGE_FALL, uint32(bot->GetMaxHealth() * damagePct / 100.0f));
+        }, Milliseconds(bot->movespline->Duration()));
+    return true;
+}
+
+bool MovementAction::IsJumpPlanned(WorldPosition const& dest)
+{
+    LastMovement::JumpPlan const& jump = AI_VALUE(LastMovement&, "last movement").jump;
+    return jump.time && GetMSTimeDiffToNow(jump.time) < JUMP_PLAN_TIME && jump.goal.GetMapId() == dest.GetMapId() &&
+           jump.goal.GetExactDist(&dest) < sPlayerbotAIConfig.ReactDistance / 10.0f;
+}
+
+// Look for a jump from here, or from the edge in the direction of the goal. The lowest height is the best.
+bool MovementAction::PlanJump(WorldPosition const& dest)
+{
+    WorldPosition const botPos(bot);
+    float const walk = GetWalkLength(bot, botPos, dest);
+    if (walk < JUMP_MIN_WALK)
+        return false;
+
+    std::vector<WorldPosition> edges = {botPos};
+    BotPathGenerator toEdge(bot);
+    toEdge.SetUseRaycast(true);
+    toEdge.CalculatePath(dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(), false);
+    if (!(toEdge.GetPathType() & PATHFIND_NOPATH) && toEdge.GetPath().size() > 1)
+    {
+        G3D::Vector3 const& edge = toEdge.GetPath().back();
+        float const distance = botPos.GetExactDist(edge.x, edge.y, edge.z);
+        if (distance > sPlayerbotAIConfig.ContactDistance && distance < JUMP_EDGE_RANGE)
+            edges.emplace_back(bot->GetMapId(), edge.x, edge.y, edge.z);
+    }
+
+    LastMovement::JumpPlan& jump = AI_VALUE(LastMovement&, "last movement").jump;
+    float lowest = JUMP_MAX_DROP;
+    constexpr std::array<float, 5> TURNS = {0.0f, 0.25f, -0.25f, 0.5f, -0.5f};
+    for (WorldPosition const& edge : edges)
+    {
+        for (float const turn : TURNS)
+        {
+            float const angle = edge.GetAngle(dest.GetPositionX(), dest.GetPositionY()) + turn * float(M_PI);
+            WorldPosition const landing = GetJumpLanding(bot, edge, angle, bot->GetSpeed(MOVE_RUN));
+            float const drop = edge.GetPositionZ() - landing.GetPositionZ();
+            if (landing == WorldPosition() || drop < JUMP_MIN_DROP || drop >= lowest ||
+                bot->GetHealthPct() - GetFallDamagePct(drop) < JUMP_MIN_HEALTH_LEFT ||
+                GetWalkLength(bot, landing, dest) > walk / 2.0f)
+                continue;
+
+            lowest = drop;
+            jump.edge = edge;
+            jump.landing = landing;
+            jump.goal = dest;
+            jump.time = getMSTime();
+        }
+    }
+
+    return lowest < JUMP_MAX_DROP;
+}
+
 bool MovementAction::MoveNear(uint32 mapId, float x, float y, float z, float distance, MovementPriority priority)
 {
     float angle = GetFollowAngle();
@@ -616,6 +786,11 @@ bool MovementAction::ReachCombatTo(Unit* target, float distance)
     PathGenerator path(bot);
     path.CalculatePath(tx, ty, tz, false);
     PathType type = path.GetPathType();
+    // Not in dungeons and raids: a bot that jumps after its target there pulls the next group.
+    if ((type & (PATHFIND_INCOMPLETE | PATHFIND_NOPATH)) && !bot->GetMap()->IsDungeon() &&
+        JumpDown(target, MovementPriority::MOVEMENT_COMBAT))
+        return true;
+
     int typeOk = PATHFIND_NORMAL | PATHFIND_INCOMPLETE | PATHFIND_SHORTCUT;
     if (!(type & typeOk))
         return false;
@@ -907,6 +1082,10 @@ bool MovementAction::Follow(Unit* target, float distance, float angle)
         // botAI->TellError("No need to follow");
         return false;
     }
+
+    // The player jumped down.
+    if (IsRealPlayer(target->ToPlayer()) && JumpDown(target))
+        return true;
 
     bot->HandleEmoteCommand(0);
 
@@ -3569,6 +3748,10 @@ bool MovementAction::MoveTo2(WorldPosition const& endPos, bool idle, bool react,
     if (!botAI->CanMove())
         return false;
 
+    // On the way to the edge of a jump.
+    if (IsJumpPlanned(endPos) && JumpDown(endPos))
+        return true;
+
     Unit* mover = GetMover(bot);
 
     LastMovement& lastMove = AI_VALUE(LastMovement&, "last movement");
@@ -3612,7 +3795,7 @@ bool MovementAction::MoveTo2(WorldPosition const& endPos, bool idle, bool react,
     if (movePath.empty())
     {
         // A ledge or a plateau: a bot on a flying mount gets there, or away from it, also when it is near.
-        if (FlyDirect(startPos, endPos, TravelPath(), true))
+        if (FlyDirect(startPos, endPos, TravelPath(), true) || JumpDown(endPos))
             return true;
 
         // No path: fail, as cmangos MoveTo2 does. Do not step to the nearest poly in a straight line;
@@ -3670,7 +3853,7 @@ bool MovementAction::MoveTo2(WorldPosition const& endPos, bool idle, bool react,
     {
         EmitDebugMove("MoveTo2", "no-progress", endPos.GetPositionX(), endPos.GetPositionY(), endPos.GetPositionZ());
         lastMove.setPath(TravelPath());
-        return false;
+        return JumpDown(endPos);
     }
 
     // An object on the sea floor often lies a little below it, where this core sees no water. The path ends above it.
@@ -3745,7 +3928,7 @@ bool MovementAction::MoveTo2(WorldPosition const& endPos, bool idle, bool react,
     {
         // No point of the clipped path can be reached. Fly, or fail and find a new path on the next call.
         lastMove.setPath(TravelPath());
-        return FlyDirect(startPos, endPos, TravelPath(), true);
+        return FlyDirect(startPos, endPos, TravelPath(), true) || JumpDown(endPos);
     }
 
     if (!idle)

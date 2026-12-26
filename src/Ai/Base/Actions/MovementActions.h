@@ -53,6 +53,10 @@ protected:
     virtual void EmitDebugMove(char const* method, char const* generator, float x, float y, float z, char const* extra = nullptr);
 
     bool JumpTo(uint32 mapId, float x, float y, float z, MovementPriority priority = MovementPriority::MOVEMENT_NORMAL);
+    // Jump down a ledge when that makes the way to `dest` much shorter, or first go to the edge.
+    bool JumpDown(WorldPosition const& dest, MovementPriority priority = MovementPriority::MOVEMENT_NORMAL);
+    bool IsJumpPlanned(WorldPosition const& dest);
+    bool PlanJump(WorldPosition const& dest);
     bool MoveNear(uint32 mapId, float x, float y, float z, float distance = sPlayerbotAIConfig.ContactDistance,
                   MovementPriority priority = MovementPriority::MOVEMENT_NORMAL);
     bool MoveToLOS(WorldObject* target, bool ranged = false);

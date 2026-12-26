@@ -60,6 +60,16 @@ public:
     // Whether the bot waits at a dock for its transport. After the time limit it goes across without it.
     bool IsWaitingForTransport() const;
 
+    // A jump down that the bot has chosen (MovementAction::JumpDown). It goes to the edge first.
+    struct JumpPlan
+    {
+        WorldPosition edge;
+        WorldPosition landing;
+        WorldPosition goal;
+        uint32 time = 0;
+    };
+    JumpPlan jump;
+
     std::vector<uint32> taxiNodes;
     ObjectGuid taxiMaster;
     Unit* lastFollow;
