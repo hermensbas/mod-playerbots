@@ -84,6 +84,7 @@ class CastPestilenceAction : public CastSpellAction
 {
 public:
     CastPestilenceAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "pestilence") {}
+    bool isUseful() override;
     ActionThreatType getThreatType() override { return ActionThreatType::None; }
 };
 

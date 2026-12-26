@@ -11,6 +11,13 @@
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 
+namespace
+{
+constexpr uint32 GLYPH_OF_DISEASE = 63334;
+constexpr float PESTILENCE_RADIUS = 10.0f;
+constexpr int32 PESTILENCE_REFRESH_TIME = 3 * IN_MILLISECONDS;
+}  // namespace
+
 std::vector<NextAction> CastDeathchillAction::getPrerequisites()
 {
     return NextAction::merge({ NextAction("frost presence") },
@@ -105,4 +112,32 @@ bool CastChainsOfIceAction::isUseful()
 {
     Unit* target = GetTarget();
     return target && bot->GetDistance(target) <= 20.0f && CastSpellAction::isUseful();
+}
+
+// To spread the diseases of the target, or to refresh them with the glyph. After that the rune is for Blood Boil.
+bool CastPestilenceAction::isUseful()
+{
+    Unit* target = GetTarget();
+    if (!target || !CastSpellAction::isUseful())
+        return false;
+
+    Aura* const fever = botAI->GetAura("frost fever", target, true, true);
+    Aura* const plague = botAI->GetAura("blood plague", target, true, true);
+    if (!fever && !plague)
+        return false;
+
+    if (bot->HasAura(GLYPH_OF_DISEASE) && ((fever && fever->GetDuration() <= PESTILENCE_REFRESH_TIME) ||
+                                           (plague && plague->GetDuration() <= PESTILENCE_REFRESH_TIME)))
+        return true;
+
+    for (ObjectGuid const& guid : AI_VALUE(GuidVector, "attackers"))
+    {
+        Unit* unit = botAI->GetUnit(guid);
+        if (unit && unit != target && unit->IsAlive() && target->IsWithinDistInMap(unit, PESTILENCE_RADIUS) &&
+            ((fever && !botAI->HasAura("frost fever", unit, false, true)) ||
+             (plague && !botAI->HasAura("blood plague", unit, false, true))))
+            return true;
+    }
+
+    return false;
 }
