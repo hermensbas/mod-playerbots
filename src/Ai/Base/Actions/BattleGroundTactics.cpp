@@ -2853,6 +2853,21 @@ bool BGTactics::selectObjective(bool reset)
             auto IsOwned = [&](uint32 nodeId) -> bool
             { return eyeOfTheStormBG->GetCapturePointInfo(nodeId)._ownerTeamId == team; };
 
+            // As many of the team are there already as the core counts for the speed of a capture. Without this the whole
+            // team runs to the nearest tower, while the enemy leaves the others empty.
+            auto const isCrowded = [&](uint32 nodeId)
+            {
+                auto const node = EY_NodePositions.find(nodeId);
+                auto const& players = bg->GetPlayers();
+                return node != EY_NodePositions.end() &&
+                       std::count_if(players.begin(), players.end(), [&](auto const& entry)
+                       {
+                           Player* player = entry.second;
+                           return player && player != bot && player->GetTeamId() == team && player->IsAlive() &&
+                                  player->GetExactDist2d(node->second) < float(BG_EY_POINT_RADIUS);
+                       }) >= int(BG_EY_POINT_MAX_CAPTURERS_COUNT);
+            };
+
             uint8 defendersProhab = 4;
             switch (strategy)
             {
@@ -2952,7 +2967,7 @@ bool BGTactics::selectObjective(bool reset)
             {
                 for (auto const& [nodeId, _, __] : EY_AttackObjectives)
                 {
-                    if (IsOwned(nodeId))
+                    if (IsOwned(nodeId) || isCrowded(nodeId))
                         continue;
 
                     auto it = EY_NodePositions.find(nodeId);
@@ -3131,7 +3146,7 @@ bool BGTactics::selectObjective(bool reset)
                 for (auto const& obj : priority)
                 {
                     uint32 nodeId = std::get<0>(obj);
-                    if (!IsOwned(nodeId))
+                    if (!IsOwned(nodeId) && !isCrowded(nodeId))
                         candidates.push_back(nodeId);
                 }
 
@@ -3140,10 +3155,18 @@ bool BGTactics::selectObjective(bool reset)
                     for (auto const& obj : secondary)
                     {
                         uint32 nodeId = std::get<0>(obj);
-                        if (!IsOwned(nodeId))
+                        if (!IsOwned(nodeId) && !isCrowded(nodeId))
                             candidates.push_back(nodeId);
                     }
                 }
+
+                // Enough bots attack the others: hold a tower of the own team.
+                bool const isAllOwned = std::all_of(std::begin(EY_AttackObjectives), std::end(EY_AttackObjectives),
+                                                    [&](auto const& obj) { return IsOwned(std::get<0>(obj)); });
+                if (candidates.empty() && !isAllOwned)
+                    for (auto const& [nodeId, _, __] : EY_AttackObjectives)
+                        if (IsOwned(nodeId) && !isCrowded(nodeId))
+                            candidates.push_back(nodeId);
 
                 if (!candidates.empty())
                 {
