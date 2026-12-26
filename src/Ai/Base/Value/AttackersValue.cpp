@@ -12,7 +12,9 @@
 #include "Playerbots.h"
 #include "ReputationMgr.h"
 #include "ServerFacade.h"
+#include "SmartScriptMgr.h"
 #include "World.h"
+#include <algorithm>
 
 namespace
 {
@@ -22,6 +24,20 @@ constexpr float GHOST_SIGHT_RANGE = 45.0f;
 
 // A bot on a long trip does not stop for a creature that is more than this many levels higher (cmangos).
 constexpr uint32 LEVELS_TOO_STRONG = 5;
+
+// A script keeps some creatures alive at 1 health, like the servants in the Blasted Lands. That fight has no end. Ask for
+// the script: every other creature can have 1 health for a moment too, most of all at a low level.
+bool CannotDie(Creature* creature)
+{
+    if (!creature || creature->GetHealth() > 1 || creature->GetCreatureTemplate()->AIName != "SmartAI")
+        return false;
+
+    SmartAIEventList const scripts =
+        sSmartScriptMgr->GetScript(int32(creature->GetEntry()), SMART_SCRIPT_TYPE_CREATURE);
+    return std::any_of(scripts.begin(), scripts.end(), [](SmartScriptHolder const& script)
+                       { return script.GetActionType() == SMART_ACTION_SET_INVINCIBILITY_HP_LEVEL &&
+                                script.action.invincHP.minHP == 1; });
+}
 }  // namespace
 
 GuidVector AttackersValue::Calculate()
@@ -216,8 +232,7 @@ bool AttackersValue::IsPossibleTarget(Unit* attacker, Player* bot, float /*range
         attacker->IsImmunedToDamage(SPELL_SCHOOL_MASK_MAGIC))
         return false;
 
-    // A script keeps this creature alive at 1 health, like the servants in the Blasted Lands. That fight has no end.
-    if (attacker->IsCreature() && attacker->GetHealth() == 1 && attacker->GetMaxHealth() > 1)
+    if (CannotDie(attacker->ToCreature()))
         return false;
 
     // Relationship checks
