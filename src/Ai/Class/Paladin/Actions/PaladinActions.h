@@ -51,6 +51,7 @@ SPELL_ACTION(CastHammerOfWrathAction, "hammer of wrath");
 
 // buffs
 BUFF_ACTION(CastDivineFavorAction, "divine favor");
+BUFF_ACTION(CastAuraMasteryAction, "aura mastery");
 
 // blessings
 
