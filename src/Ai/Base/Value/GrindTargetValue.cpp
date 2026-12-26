@@ -115,7 +115,7 @@ Unit* GrindTargetValue::FindTargetForGrinding(uint32 assistCount)
             continue;
 
         // The bot could not reach it (InvalidTargetTrigger).
-        if (botAI->rpgInfo.IsQuestTargetUsed(guid))
+        if (botAI->rpgInfo.IsQuestTargetUsed(guid) || IsTrainingTarget(unit))
             continue;
 
         if (unit->ToCreature() && !unit->ToCreature()->GetCreatureTemplate()->lootid &&
@@ -234,6 +234,17 @@ Unit* GrindTargetValue::FindTargetForGrinding(uint32 assistCount)
     }
 
     return result;
+}
+
+// Also those of the Argent Tournament, which are for a rider with a lance.
+bool GrindTargetValue::IsTrainingTarget(Unit const* unit)
+{
+    std::string const& name = unit->GetName();
+    for (char const* part : {"Dummy", "Charge Target", "Melee Target", "Ranged Target"})
+        if (name.find(part) != std::string::npos)
+            return true;
+
+    return false;
 }
 
 bool GrindTargetValue::IsAboutToAttack(Player* bot, Unit* unit)

@@ -225,15 +225,8 @@ bool AttackAnythingAction::isUseful()
     if (!target || !target->IsInWorld())  // Checks if the target is valid and in the world
         return false;
 
-    std::string const name = std::string(target->GetName());
-    if (!name.empty() &&
-        (name.find("Dummy") != std::string::npos ||
-         name.find("Charge Target") != std::string::npos ||
-         name.find("Melee Target") != std::string::npos ||
-         name.find("Ranged Target") != std::string::npos))
-    {
+    if (GrindTargetValue::IsTrainingTarget(target))
         return false;
-    }
 
     // Quest focus: while traveling for a quest — to the POI or back to
     // the turn-in — grinding is not useful at all. A relevance damp

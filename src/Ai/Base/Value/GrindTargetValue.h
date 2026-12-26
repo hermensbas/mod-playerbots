@@ -22,6 +22,7 @@ public:
 
     // cmangos "Attack before being attacked": the bot walks towards this creature, and it attacks the bot soon.
     static bool IsAboutToAttack(Player* bot, Unit* unit);
+    static bool IsTrainingTarget(Unit const* unit);
 
 private:
     uint32 GetTargetingPlayerCount(Unit* unit);
