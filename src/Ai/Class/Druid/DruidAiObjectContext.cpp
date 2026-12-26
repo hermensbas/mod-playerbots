@@ -134,6 +134,7 @@ public:
         creators["healer should attack and not blanketing"] =
             &DruidTriggerFactoryInternal::healer_should_attack_and_not_blanketing;
         creators["aquatic form"] = &DruidTriggerFactoryInternal::aquatic_form;
+        creators["snared in form"] = &DruidTriggerFactoryInternal::snared_in_form;
     }
 
 private:
@@ -200,6 +201,7 @@ private:
         return new HealerShouldAttackAndNotBlanketingTrigger(botAI);
     }
     static Trigger* aquatic_form(PlayerbotAI* botAI) { return new AquaticFormTrigger(botAI); }
+    static Trigger* snared_in_form(PlayerbotAI* botAI) { return new SnaredInFormTrigger(botAI); }
 };
 
 class DruidAiObjectContextInternal : public NamedObjectContext<Action>

@@ -54,6 +54,8 @@ void GenericDruidStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     CombatStrategy::InitTriggers(triggers);
 
+    triggers.push_back(new TriggerNode("snared in form", { NextAction("caster form", ACTION_DISPEL) }));
+
     // From cmangos: with the flag it cannot ride a mount.
     triggers.push_back(new TriggerNode("player has flag", { NextAction("travel form", ACTION_EMERGENCY + 1.5f) }));
     triggers.push_back(new TriggerNode("fast form without flag", { NextAction("cancel travel form", ACTION_EMERGENCY + 1.5f) }));

@@ -254,6 +254,15 @@ public:
     bool IsActive() override;
 };
 
+// From cmangos ("rooted"): a change of the form frees a druid from roots and slows.
+class SnaredInFormTrigger : public Trigger
+{
+public:
+    SnaredInFormTrigger(PlayerbotAI* botAI) : Trigger(botAI, "snared in form", 2) {}
+
+    bool IsActive() override;
+};
+
 class EclipseSolarTrigger : public HasAuraTrigger
 {
 public:

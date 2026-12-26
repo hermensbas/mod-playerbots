@@ -65,6 +65,18 @@ bool AquaticFormTrigger::IsActive()
            bot->GetLiquidData().Status == LIQUID_MAP_UNDER_WATER;
 }
 
+bool SnaredInFormTrigger::IsActive()
+{
+    // Not in stealth. A moonkin casts all the same.
+    if (bot->HasStealthAura() || bot->GetShapeshiftForm() == FORM_MOONKIN ||
+        !bot->HasAuraWithMechanic((1 << MECHANIC_ROOT) | (1 << MECHANIC_SNARE)))
+        return false;
+
+    // It costs mana and all energy, so not when the bot reaches its target anyway.
+    Unit* target = AI_VALUE(Unit*, "current target");
+    return !target || !bot->IsWithinMeleeRange(target);
+}
+
 bool ProwlTrigger::IsActive()
 {
     if (botAI->HasAura("prowl", bot) || bot->IsInCombat())
