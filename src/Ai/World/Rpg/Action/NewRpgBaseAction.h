@@ -70,6 +70,7 @@ protected:
     bool TryCastQuestSpell(float searchRange = 60.0f);
     bool TryExploreQuestPlace(Quest const* quest);
     bool TryTalkToQuestCreature(float searchRange = 60.0f);
+    bool TryClickQuestCreature(float searchRange = 60.0f);
     std::unordered_set<int32> GetQuestTalkEntries();
 
     // Buy an item that a quest still needs from a vendor near the bot.

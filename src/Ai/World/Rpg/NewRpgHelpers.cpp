@@ -6,6 +6,7 @@
 
 #include "NewRpgHelpers.h"
 #include "QuestLevelRules.h"
+#include "ConditionMgr.h"
 #include "Creature.h"
 #include "GameObject.h"
 #include "GossipDef.h"
@@ -16,6 +17,8 @@
 #include "Playerbots.h"
 #include "QuestDef.h"
 #include "SmartScriptMgr.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
 #include "World.h"
 
 #include <algorithm>
@@ -26,6 +29,7 @@
 #include <numeric>
 #include <shared_mutex>
 #include <unordered_map>
+#include <unordered_set>
 
 namespace
 {
@@ -89,6 +93,53 @@ TalkCreatures BuildTalkCreatures()
 TalkCreatures const& GetTalkCreatures()
 {
     static TalkCreatures const creatures = BuildTalkCreatures();
+    return creatures;
+}
+
+// Whether the click puts the player on a vehicle or a mount. A bot does not steer the vehicle of a quest.
+bool IsRideSpell(SpellInfo const* spellInfo)
+{
+    for (SpellEffectInfo const& effect : spellInfo->Effects)
+    {
+        if (effect.ApplyAuraName == SPELL_AURA_CONTROL_VEHICLE || effect.ApplyAuraName == SPELL_AURA_MOUNTED)
+            return true;
+
+        if (effect.Effect == SPELL_EFFECT_SUMMON)
+            if (CreatureTemplate const* summon = sObjectMgr->GetCreatureTemplate(effect.MiscValue))
+                if (summon->VehicleId)
+                    return true;
+    }
+    return false;
+}
+
+// The creatures that a player clicks while the quest runs: the condition of the click asks for the quest.
+std::unordered_map<uint32, std::vector<uint32>> BuildClickCreatures()
+{
+    std::unordered_map<uint32, std::vector<uint32>> creatures;
+    for (auto const& [entry, creature] : *sObjectMgr->GetCreatureTemplates())
+    {
+        if (creature.VehicleId)
+            continue;
+
+        SpellClickInfoMapBounds const clicks = sObjectMgr->GetSpellClickInfoMapBounds(entry);
+        for (auto itr = clicks.first; itr != clicks.second; ++itr)
+        {
+            SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(itr->second.spellId);
+            if (!spellInfo || IsRideSpell(spellInfo))
+                continue;
+
+            for (Condition const* condition :
+                 sConditionMgr->GetConditionsForSpellClickEvent(entry, itr->second.spellId))
+            {
+                if (condition->ConditionType != CONDITION_QUESTTAKEN || condition->NegativeCondition)
+                    continue;
+
+                std::vector<uint32>& entries = creatures[condition->ConditionValue1];
+                if (std::find(entries.begin(), entries.end(), entry) == entries.end())
+                    entries.push_back(entry);
+            }
+        }
+    }
     return creatures;
 }
 
@@ -423,6 +474,12 @@ std::vector<uint32> const& GetTalkCreaturesForQuest(uint32 questId)
 std::vector<uint32> const& GetTalkCreaturesForCredit(uint32 credit)
 {
     return FindOrEmpty(GetTalkCreatures().byCredit, credit);
+}
+
+std::vector<uint32> const& GetClickCreaturesForQuest(uint32 questId)
+{
+    static std::unordered_map<uint32, std::vector<uint32>> const creatures = BuildClickCreatures();
+    return FindOrEmpty(creatures, questId);
 }
 
 ObjectGuid FindQuestGiver(PlayerbotAI* botAI, float distanceLimit)

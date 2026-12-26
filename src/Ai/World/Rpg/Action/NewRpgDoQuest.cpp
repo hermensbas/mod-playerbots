@@ -277,6 +277,9 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
     step = "talks for the quest";
     if (TryTalkToQuestCreature())
         return true;
+    step = "clicks a creature";
+    if (TryClickQuestCreature())
+        return true;
     step = "buys a quest item";
     if (TryBuyQuestItem())
         return true;

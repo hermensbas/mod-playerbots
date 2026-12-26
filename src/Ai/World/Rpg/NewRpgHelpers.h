@@ -62,6 +62,8 @@ std::vector<AreaTrigger const*> const& GetExplorePlaces(uint32 questId);
 // The creatures whose script finishes the quest, or counts for the creature `credit`, when a player talks to them.
 std::vector<uint32> const& GetTalkCreaturesForQuest(uint32 questId);
 std::vector<uint32> const& GetTalkCreaturesForCredit(uint32 credit);
+// The creatures that a player clicks for the quest, such as an animal to catch or a body to search.
+std::vector<uint32> const& GetClickCreaturesForQuest(uint32 questId);
 
 // Nearest giver in the new RPG target caches with something to accept or reward, skipping givers
 // the bot gave up on. A distanceLimit of 0 searches the whole cache.

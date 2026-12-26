@@ -1698,6 +1698,56 @@ bool NewRpgBaseAction::TryTalkToQuestCreature(float searchRange)
     return true;
 }
 
+// cmangos RpgSpellClickAction: click a creature. Here only one that belongs to a quest of the bot, and no vehicles.
+bool NewRpgBaseAction::TryClickQuestCreature(float searchRange)
+{
+    if (!bot->IsAlive() || bot->IsBeingTeleported() || bot->IsInFlight() || bot->GetVehicle() ||
+        bot->GetTransport() || botAI->IsAirborne() || IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL))
+        return false;
+
+    NewRpgInfo& info = botAI->rpgInfo;
+    if (info.questClickSearch && GetMSTimeDiffToNow(info.questClickSearch) < QUEST_TALK_SEARCH_INTERVAL)
+        return false;
+
+    std::unordered_set<int32> entries;
+    for (Quest const* quest : botAI->GetCurrentIncompleteQuests())
+    {
+        auto const& creatures = NewRpgHelpers::GetClickCreaturesForQuest(quest->GetQuestId());
+        entries.insert(creatures.begin(), creatures.end());
+    }
+
+    Creature* target = entries.empty() ? nullptr : FindNearestCreature(bot, searchRange, [&](Creature* c)
+    {
+        return IsNeededCreature(bot, c, entries) && c->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) &&
+               !info.IsQuestTargetUsed(c->GetGUID());
+    });
+    if (!target)
+    {
+        info.questClickSearch = getMSTime();
+        return false;
+    }
+
+    ObjectGuid const guid = target->GetGUID();
+    if (bot->GetDistance(target) > INTERACTION_DISTANCE)
+    {
+        if (MoveWorldObjectTo(guid, INTERACTION_DISTANCE))
+            return true;
+
+        info.SetQuestTargetUsed(guid);
+        return false;
+    }
+
+    info.SetQuestTalkDone(guid);
+    if (bot->IsMounted())
+        bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
+
+    bool const clicked = target->HandleSpellClick(bot);
+    LOG_DEBUG("playerbots", "[New RPG] {} clicks {} for a quest: {}", bot->GetName(), target->GetName(),
+              clicked ? "done" : "refused");
+    ForceToWait(2000);
+    return true;
+}
+
 // The client of a player tells the server which trigger the player walked into. A bot has to do that itself.
 bool NewRpgBaseAction::TryExploreQuestPlace(Quest const* quest)
 {
@@ -2449,6 +2499,9 @@ float NewRpgBaseAction::ResolveQuestPOIDest(Quest const* quest, int32 objectiveI
             return poi.MapId == mapId && poi.ObjectiveIndex == objectiveIdx && IsInQuestPOIArea(poi, x, y, margin);
         });
     };
+
+    std::vector<uint32> const& clickCreatures = NewRpgHelpers::GetClickCreaturesForQuest(quest->GetQuestId());
+    creatureEntries.insert(creatureEntries.end(), clickCreatures.begin(), clickCreatures.end());
 
     std::vector<Position> spawns = QuestSpawnPositions(mapId, creatureEntries, goEntries);
     if (pois)
