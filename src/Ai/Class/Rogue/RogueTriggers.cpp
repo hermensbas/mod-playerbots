@@ -165,3 +165,16 @@ bool RuptureForHungerTrigger::IsActive()
     uint32 cp = bot->GetComboPoints();
     return cp >= 1 && cp <= 3;
 }
+
+bool DismantleTrigger::IsActive()
+{
+    Unit* target = GetTarget();
+    if (!target || target->GetVictim() != bot)
+        return false;
+
+    if (Player* enemy = target->ToPlayer())
+        return !PlayerbotAI::IsRanged(enemy) && BuffTrigger::IsActive();
+
+    return target->GetUInt32Value(UNIT_VIRTUAL_ITEM_SLOT_ID) &&
+           AI_VALUE2(uint8, "health", "self target") < sPlayerbotAIConfig.MediumHealth && DebuffTrigger::IsActive();
+}

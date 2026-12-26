@@ -65,6 +65,8 @@ public:
     RogueTriggerFactoryInternal()
     {
         creators["kick"] = &RogueTriggerFactoryInternal::kick;
+        creators["cloak of shadows"] = &RogueTriggerFactoryInternal::cloak_of_shadows;
+        creators["dismantle"] = &RogueTriggerFactoryInternal::dismantle;
         creators["riposte"] = &RogueTriggerFactoryInternal::riposte;
         creators["rupture"] = &RogueTriggerFactoryInternal::rupture;
         creators["slice and dice"] = &RogueTriggerFactoryInternal::slice_and_dice;
@@ -90,6 +92,8 @@ public:
 
 private:
     static Trigger* kick(PlayerbotAI* botAI) { return new KickInterruptSpellTrigger(botAI); }
+    static Trigger* cloak_of_shadows(PlayerbotAI* botAI) { return new CloakOfShadowsTrigger(botAI); }
+    static Trigger* dismantle(PlayerbotAI* botAI) { return new DismantleTrigger(botAI); }
     static Trigger* riposte(PlayerbotAI* botAI) { return new RiposteAvailableTrigger(botAI); }
     static Trigger* rupture(PlayerbotAI* botAI) { return new RuptureTrigger(botAI); }
     static Trigger* slice_and_dice(PlayerbotAI* botAI) { return new SliceAndDiceTrigger(botAI); }
@@ -142,6 +146,7 @@ public:
         creators["vanish"] = &RogueAiObjectContextInternal::vanish;
         creators["evasion"] = &RogueAiObjectContextInternal::evasion;
         creators["cloak of shadows"] = &RogueAiObjectContextInternal::cloak_of_shadows;
+        creators["dismantle"] = &RogueAiObjectContextInternal::dismantle;
         creators["kick"] = &RogueAiObjectContextInternal::kick;
         creators["feint"] = &RogueAiObjectContextInternal::feint;
         creators["backstab"] = &RogueAiObjectContextInternal::backstab;
@@ -198,6 +203,7 @@ private:
         return new CastCloakOfShadowsAction(botAI);
     }
     static Action* kick(PlayerbotAI* botAI) { return new CastKickAction(botAI); }
+    static Action* dismantle(PlayerbotAI* botAI) { return new CastDismantleAction(botAI); }
     static Action* feint(PlayerbotAI* botAI) { return new CastFeintAction(botAI); }
     static Action* backstab(PlayerbotAI* botAI) { return new CastBackstabAction(botAI); }
     static Action* expose_armor(PlayerbotAI* botAI) { return new CastExposeArmorAction(botAI); }

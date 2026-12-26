@@ -85,10 +85,10 @@ public:
     CastColdBloodAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "cold blood") {}
 };
 
-class CastDismantleAction : public CastSpellAction
+class CastDismantleAction : public CastMeleeSpellAction
 {
 public:
-    CastDismantleAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "dismantle") {}
+    CastDismantleAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "dismantle") {}
 };
 
 class CastDistractAction : public CastSpellAction

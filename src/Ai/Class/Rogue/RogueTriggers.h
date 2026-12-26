@@ -7,6 +7,7 @@
 #ifndef PLAYERBOTS_ROGUETRIGGERS_H
 #define PLAYERBOTS_ROGUETRIGGERS_H
 
+#include "CureTriggers.h"
 #include "GenericTriggers.h"
 
 class PlayerbotAI;
@@ -15,6 +16,21 @@ class KickInterruptSpellTrigger : public InterruptSpellTrigger
 {
 public:
     KickInterruptSpellTrigger(PlayerbotAI* botAI) : InterruptSpellTrigger(botAI, "kick") {}
+};
+
+// Take the weapon of the enemy that hits the rogue.
+class DismantleTrigger : public DebuffTrigger
+{
+public:
+    DismantleTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "dismantle") {}
+    bool IsActive() override;
+};
+
+// From cmangos: harmful magic on the rogue.
+class CloakOfShadowsTrigger : public NeedCureTrigger
+{
+public:
+    CloakOfShadowsTrigger(PlayerbotAI* botAI) : NeedCureTrigger(botAI, "cloak of shadows", DISPEL_MAGIC) {}
 };
 
 class SliceAndDiceTrigger : public BuffTrigger
