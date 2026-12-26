@@ -4,6 +4,7 @@
  * or (at your option) any later version.
  */
 
+#include "AhBot.h"
 #include "BattleGroundTactics.h"
 #include "Chat.h"
 #include "ChatCommandTags.h"
@@ -49,6 +50,13 @@ public:
             {"generatenode", HandleGenerateTravelNodesCommand, SEC_GAMEMASTER, Console::Yes},
         };
 
+        static ChatCommandTable playerbotsAuctionHouseCommandTable = {
+            {"stats", HandleAuctionHouseStatsCommand, SEC_GAMEMASTER, Console::Yes},
+            {"price", HandleAuctionHousePriceCommand, SEC_GAMEMASTER, Console::Yes},
+            {"update", HandleAuctionHouseUpdateCommand, SEC_GAMEMASTER, Console::Yes},
+            {"clear", HandleAuctionHouseClearCommand, SEC_GAMEMASTER, Console::Yes},
+        };
+
         static ChatCommandTable playerbotsCommandTable = {
             {"bot", HandlePlayerbotCommand, SEC_PLAYER, Console::No},
             {"exec", HandleExecCommand, SEC_GAMEMASTER, Console::Yes},
@@ -57,6 +65,7 @@ public:
             {"pmon", HandlePerfMonCommand, SEC_GAMEMASTER, Console::Yes},
             {"rndbot", HandleRandomPlayerbotCommand, SEC_GAMEMASTER, Console::Yes},
             {"travel", playerbotsTravelCommandTable},
+            {"ah", playerbotsAuctionHouseCommandTable},
             {"debug", playerbotsDebugCommandTable},
             {"account", playerbotsAccountCommandTable},
         };
@@ -130,6 +139,61 @@ public:
     static bool HandleGuildTaskCommand(ChatHandler* handler, char const* args)
     {
         return GuildTaskMgr::HandleConsoleCommand(handler, args);
+    }
+
+    static bool IsAuctionHouseBotEnabled(ChatHandler* handler)
+    {
+        if (sAhBot.IsEnabled())
+            return true;
+
+        handler->SendErrorMessage("Set Playerbots.AH.Enabled = 1 in playerbots-ah.conf first");
+        return false;
+    }
+
+    static bool HandleAuctionHouseStatsCommand(ChatHandler* handler)
+    {
+        if (!IsAuctionHouseBotEnabled(handler))
+            return false;
+
+        for (std::string const& line : sAhBot.GetStats())
+            handler->SendSysMessage(line);
+
+        return true;
+    }
+
+    static bool HandleAuctionHousePriceCommand(ChatHandler* handler, ItemTemplate const* item)
+    {
+        if (!IsAuctionHouseBotEnabled(handler))
+            return false;
+
+        std::vector<std::string> const prices = sAhBot.GetPrices(item);
+        if (prices.empty())
+            handler->PSendSysMessage("Bots do not trade {}", item->Name1);
+
+        for (std::string const& line : prices)
+            handler->SendSysMessage(line);
+
+        return true;
+    }
+
+    static bool HandleAuctionHouseUpdateCommand(ChatHandler* handler)
+    {
+        if (!IsAuctionHouseBotEnabled(handler))
+            return false;
+
+        sAhBot.StartPass();
+        handler->PSendSysMessage("The bots check the auction houses now");
+        return true;
+    }
+
+    // For new prices and amounts after a change of the configuration.
+    static bool HandleAuctionHouseClearCommand(ChatHandler* handler)
+    {
+        if (!IsAuctionHouseBotEnabled(handler))
+            return false;
+
+        handler->PSendSysMessage("{} auctions of bots without a bid end within a minute", sAhBot.EndAuctions());
+        return true;
     }
 
     static bool HandlePerfMonCommand(ChatHandler* /*handler*/, char const* args)
