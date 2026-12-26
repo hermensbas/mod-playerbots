@@ -119,6 +119,14 @@ bool PlayerIsInBattlegroundWithoutFlag::IsActive()
     return bot->InBattleground();
 }
 
+bool FastFormWithoutFlag::IsActive()
+{
+    // Travel Form has other uses outside a battleground.
+    ShapeshiftForm const form = bot->GetShapeshiftForm();
+    return (form == FORM_GHOSTWOLF || (form == FORM_TRAVEL && bot->InBattleground())) &&
+           !PlayerHasFlag::IsCapturingFlag(bot);
+}
+
 bool PlayerHasFlag::IsActive()
 {
     return IsCapturingFlag(bot);

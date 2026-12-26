@@ -93,6 +93,10 @@ void ShamanNonCombatStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     NonCombatStrategy::InitTriggers(triggers);
 
+    // From cmangos: with the flag it cannot ride a mount.
+    triggers.push_back(new TriggerNode("player has flag", { NextAction("ghost wolf", ACTION_EMERGENCY + 1.5f) }));
+    triggers.push_back(new TriggerNode("fast form without flag", { NextAction("cancel ghost wolf", ACTION_EMERGENCY + 1.5f) }));
+
     // Totemic Recall
     triggers.push_back(new TriggerNode("totemic recall", { NextAction("totemic recall", 60.0f) }));
 

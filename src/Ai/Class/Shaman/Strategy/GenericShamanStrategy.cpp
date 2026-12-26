@@ -124,6 +124,10 @@ void GenericShamanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     CombatStrategy::InitTriggers(triggers);
 
+    // From cmangos: with the flag it cannot ride a mount.
+    triggers.push_back(new TriggerNode("player has flag", { NextAction("ghost wolf", ACTION_EMERGENCY + 1.5f) }));
+    triggers.push_back(new TriggerNode("fast form without flag", { NextAction("cancel ghost wolf", ACTION_EMERGENCY + 1.5f) }));
+
     triggers.push_back(new TriggerNode("wind shear", { NextAction("wind shear", 23.0f), }));
     triggers.push_back(new TriggerNode("wind shear on enemy healer", { NextAction("wind shear on enemy healer", 23.0f), }));
     triggers.push_back(new TriggerNode("purge", { NextAction("purge", ACTION_DISPEL), }));

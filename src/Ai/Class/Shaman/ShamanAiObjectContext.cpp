@@ -295,6 +295,8 @@ public:
         creators["flame shock"] = &ShamanAiObjectContextInternal::flame_shock;
         creators["earth shock"] = &ShamanAiObjectContextInternal::earth_shock;
         creators["frost shock"] = &ShamanAiObjectContextInternal::frost_shock;
+        creators["ghost wolf"] = &ShamanAiObjectContextInternal::ghost_wolf;
+        creators["cancel ghost wolf"] = &ShamanAiObjectContextInternal::cancel_ghost_wolf;
         creators["chain lightning"] = &ShamanAiObjectContextInternal::chain_lightning;
         creators["lightning bolt"] = &ShamanAiObjectContextInternal::lightning_bolt;
         creators["thunderstorm"] = &ShamanAiObjectContextInternal::thunderstorm;
@@ -359,6 +361,8 @@ private:
     static Action* lightning_bolt(PlayerbotAI* botAI) { return new CastLightningBoltAction(botAI); }
     static Action* chain_lightning(PlayerbotAI* botAI) { return new CastChainLightningAction(botAI); }
     static Action* frost_shock(PlayerbotAI* botAI) { return new CastFrostShockAction(botAI); }
+    static Action* ghost_wolf(PlayerbotAI* botAI) { return new CastGhostWolfAction(botAI); }
+    static Action* cancel_ghost_wolf(PlayerbotAI* botAI) { return new CancelGhostWolfAction(botAI); }
     static Action* earth_shock(PlayerbotAI* botAI) { return new CastEarthShockAction(botAI); }
     static Action* flame_shock(PlayerbotAI* botAI) { return new CastFlameShockAction(botAI); }
     static Action* cleanse_spirit(PlayerbotAI* botAI) { return new CastCleanseSpiritAction(botAI); }

@@ -35,6 +35,15 @@ public:
     bool IsActive() override;
 };
 
+// The bot ran with the flag, and is still in the form for it. It cannot cast in there.
+class FastFormWithoutFlag : public Trigger
+{
+public:
+    FastFormWithoutFlag(PlayerbotAI* botAI) : Trigger(botAI, "fast form without flag") {}
+
+    bool IsActive() override;
+};
+
 // NOTE this trigger is only active when bot is actively returning flag
 // (not when hiding in base because enemy has flag too)
 class PlayerHasFlag : public Trigger

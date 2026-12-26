@@ -273,6 +273,25 @@ public:
         CastSpellAction(botAI, "earth shock") {}
 };
 
+class CastGhostWolfAction : public CastBuffSpellAction
+{
+public:
+    CastGhostWolfAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "ghost wolf") {}
+    bool Execute(Event event) override;
+    bool isPossible() override;
+    bool isUseful() override;
+
+private:
+    bool HasCastTime();
+};
+
+class CancelGhostWolfAction : public Action
+{
+public:
+    CancelGhostWolfAction(PlayerbotAI* botAI) : Action(botAI, "cancel ghost wolf") {}
+    bool Execute(Event event) override;
+};
+
 class CastFrostShockAction : public CastSnareSpellAction
 {
 public:

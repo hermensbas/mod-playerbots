@@ -27,7 +27,8 @@ bool CastTravelFormAction::isUseful()
     bool firstmount = bot->GetLevel() >= 20;
 
     // useful if no mount or with wsg flag
-    return !bot->IsMounted() && (!firstmount || (bot->HasAura(23333) || bot->HasAura(23335) || bot->HasAura(34976))) &&
+    return !bot->IsMounted() && bot->GetShapeshiftForm() != FORM_TRAVEL &&
+           (!firstmount || (bot->HasAura(23333) || bot->HasAura(23335) || bot->HasAura(34976))) &&
            !botAI->HasAura("dash", bot);
 }
 

@@ -149,3 +149,38 @@ bool SetTotemAction::Execute(Event /*event*/)
     bot->addActionButton(actionButtonId, totemSpell, ACTION_BUTTON_SPELL);
     return true;
 }
+
+bool CastGhostWolfAction::HasCastTime()
+{
+    SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(AI_VALUE2(uint32, "spell id", spell));
+    return !spellInfo || spellInfo->CalcCastTime(bot) > 0;
+}
+
+// Two seconds in a fight are too long. With the talent there is no cast time.
+bool CastGhostWolfAction::isUseful()
+{
+    return !bot->IsMounted() && bot->GetShapeshiftForm() != FORM_GHOSTWOLF && CastBuffSpellAction::isUseful() &&
+           (!bot->IsInCombat() || !HasCastTime());
+}
+
+// A bot on its way must stop for the cast.
+bool CastGhostWolfAction::isPossible()
+{
+    return bot->isMoving() ? botAI->HasSpell(spell) : CastBuffSpellAction::isPossible();
+}
+
+bool CastGhostWolfAction::Execute(Event event)
+{
+    if (!bot->isMoving() || !HasCastTime())
+        return CastBuffSpellAction::Execute(event);
+
+    bot->StopMoving();
+    botAI->SetNextCheckDelay(sPlayerbotAIConfig.ReactDelay);
+    return true;
+}
+
+bool CancelGhostWolfAction::Execute(Event /*event*/)
+{
+    botAI->RemoveAura("ghost wolf");
+    return true;
+}
