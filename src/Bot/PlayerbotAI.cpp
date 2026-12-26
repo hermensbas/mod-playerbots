@@ -2419,7 +2419,9 @@ bool PlayerbotAI::HasAggro(Unit* unit)
 
 bool PlayerbotAI::IsMovementImpaired(Unit* unit)
 {
-    return unit && (unit->HasAuraType(SPELL_AURA_MOD_ROOT) || unit->IsRooted() || unit->GetSpeedRate(MOVE_RUN) < 1.0f);
+    // Not Unit::IsRooted(): it is also true for a stun, and Hand of Freedom or Escape Artist do not end that.
+    return unit && (unit->HasAuraType(SPELL_AURA_MOD_ROOT) || unit->HasUnitState(UNIT_STATE_ROOT) ||
+                    unit->GetSpeedRate(MOVE_RUN) < 1.0f);
 }
 
 int32 PlayerbotAI::GetAssistTankIndex(Player* player)
