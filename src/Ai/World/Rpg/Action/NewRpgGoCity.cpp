@@ -8,6 +8,7 @@
 #include "NewRpgHelpers.h"
 #include "NewRpgInfo.h"
 #include "PlayerbotAI.h"
+#include "Playerbots.h"
 #include "Random.h"
 #include "Timer.h"
 
@@ -19,7 +20,38 @@ constexpr float CITY_STOP_HEIGHT_RANGE = 5.0f;
 constexpr uint32 CITY_STOP_MOVE_FAILS = 3;
 constexpr uint32 CITY_STOP_TIME_MIN = 15 * IN_MILLISECONDS;
 constexpr uint32 CITY_STOP_TIME_MAX = 60 * IN_MILLISECONDS;
+constexpr uint32 CITY_EMOTE_TIME_MIN = 5 * IN_MILLISECONDS;
+constexpr uint32 CITY_EMOTE_TIME_MAX = 15 * IN_MILLISECONDS;
+constexpr float CITY_NPC_RANGE = 6.0f;
 }  // namespace
+
+// The bot looks busy with the banker, the auctioneer or the mailbox in front of it (cmangos RpgEmoteAction).
+void NewRpgGoCityAction::PlayEmoteAtStop()
+{
+    constexpr uint32 emotes[] = {EMOTE_ONESHOT_TALK, EMOTE_ONESHOT_TALK, EMOTE_ONESHOT_QUESTION,
+                                 EMOTE_ONESHOT_EXCLAMATION, EMOTE_ONESHOT_YES, EMOTE_ONESHOT_NO};
+    constexpr uint32 services = UNIT_NPC_FLAG_BANKER | UNIT_NPC_FLAG_AUCTIONEER | UNIT_NPC_FLAG_TRAINER |
+                                UNIT_NPC_FLAG_INNKEEPER | UNIT_NPC_FLAG_BATTLEMASTER | UNIT_NPC_FLAG_STABLEMASTER;
+
+    Creature* npc = nullptr;
+    for (ObjectGuid const& guid : AI_VALUE(GuidVector, "nearest npcs"))
+    {
+        Creature* creature = botAI->GetCreature(guid);
+        if (creature && creature->HasNpcFlag(NPCFlags(services)) && bot->GetDistance(creature) < CITY_NPC_RANGE &&
+            (!npc || bot->GetDistance(creature) < bot->GetDistance(npc)))
+            npc = creature;
+    }
+
+    if (!npc)
+    {
+        bot->HandleEmoteCommand(EMOTE_ONESHOT_USE_STANDING);
+        return;
+    }
+
+    bot->HandleEmoteCommand(emotes[urand(0, std::size(emotes) - 1)]);
+    if (roll_chance_i(50))
+        npc->HandleEmoteCommand(EMOTE_ONESHOT_TALK);
+}
 
 bool NewRpgGoCityAction::Execute(Event /*event*/)
 {
@@ -74,10 +106,20 @@ bool NewRpgGoCityAction::Execute(Event /*event*/)
         return true;
     }
 
-    if (GetMSTimeDiffToNow(data->lastReach) < data->stay)
+    uint32 const timeAtStop = GetMSTimeDiffToNow(data->lastReach);
+    if (timeAtStop < data->stay)
+    {
+        if (timeAtStop >= data->nextEmote)
+        {
+            PlayEmoteAtStop();
+            data->nextEmote = timeAtStop + urand(CITY_EMOTE_TIME_MIN, CITY_EMOTE_TIME_MAX);
+        }
+
         return false;
+    }
 
     data->stops.pop_back();
     data->lastReach = 0;
+    data->nextEmote = 0;
     return true;
 }

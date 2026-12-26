@@ -135,6 +135,7 @@ struct NewRpgInfo
         std::vector<CityStop> stops;
         uint32 lastReach{0};
         uint32 stay{0};
+        uint32 nextEmote{0};
     };
     struct Idle
     {
