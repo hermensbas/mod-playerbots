@@ -312,8 +312,6 @@ constexpr uint32 QUEST_ITEM_SEARCH_INTERVAL = 2 * IN_MILLISECONDS;
 constexpr uint32 QUEST_VENDOR_SEARCH_INTERVAL = 5 * IN_MILLISECONDS;
 constexpr uint32 QUEST_SPELL_SEARCH_INTERVAL = 5 * IN_MILLISECONDS;
 constexpr uint32 QUEST_TALK_SEARCH_INTERVAL = 5 * IN_MILLISECONDS;
-// A talk that did not count can be tried again after this time.
-constexpr uint32 QUEST_TALK_TARGET_WAIT = 15 * IN_MILLISECONDS;
 // A menu can lead to another menu.
 constexpr uint32 QUEST_TALK_MAX_MENUS = 8;
 // The next spell on the same creature (heal, then fortitude) can come after this time.
@@ -1672,7 +1670,7 @@ bool NewRpgBaseAction::TryTalkToQuestCreature(float searchRange)
         return false;
     }
 
-    info.SetQuestTargetUsed(guid, QUEST_TALK_TARGET_WAIT);
+    info.SetQuestTalkDone(guid);
     int32 const entry = int32(target->GetEntry());
     LOG_DEBUG("playerbots", "[New RPG] {} talks to {} for a quest", bot->GetName(), target->GetName());
     WorldPacket hello(CMSG_GOSSIP_HELLO);

@@ -226,6 +226,16 @@ struct NewRpgInfo
         auto const used = usedQuestTargets.find(target);
         return used != usedQuestTargets.end() && GetMSTimeDiffToNow(used->second.first) < used->second.second;
     }
+    // How often the bot talked to or clicked on a creature. Some quests name a creature only as a counter, and a talk to it
+    // never counts: after a few tries the bot leaves it alone for longer.
+    std::unordered_map<ObjectGuid, uint32> questTalks;
+    static constexpr uint32 QUEST_TALK_TRIES = 3;
+    static constexpr uint32 QUEST_TALK_TARGET_WAIT = 15 * IN_MILLISECONDS;
+    static constexpr uint32 QUEST_TALK_USELESS_WAIT = 30 * MINUTE * IN_MILLISECONDS;
+    void SetQuestTalkDone(ObjectGuid target)
+    {
+        SetQuestTargetUsed(target, ++questTalks[target] % QUEST_TALK_TRIES ? QUEST_TALK_TARGET_WAIT : QUEST_TALK_USELESS_WAIT);
+    }
     // The quest object that the bot stands at and waits for the loot of, since when, and the last time it did.
     ObjectGuid questLootObject;
     uint32 questLootSince{0};
