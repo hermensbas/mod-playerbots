@@ -441,6 +441,7 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
             {
                 case CLASS_PRIEST:
                 {
+                    engine->addStrategy("cc", false);
                     if (tab != PRIEST_TAB_SHADOW)
                         engine->addStrategiesNoInit("holy dps", "shadow debuff", "shadow aoe", nullptr);
                     break;
@@ -448,7 +449,7 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
                 case CLASS_DRUID:
                 {
                     if (tab == DRUID_TAB_RESTORATION)
-                        engine->addStrategiesNoInit("aoe", nullptr);
+                        engine->addStrategiesNoInit("aoe", "cc", nullptr);
                     break;
                 }
                 case CLASS_SHAMAN:

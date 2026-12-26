@@ -42,7 +42,10 @@ public:
         float minDistance = botAI->GetRange("spell");
         Group* group = bot->GetGroup();
         if (!group)
+        {
+            CheckAttackerAlone(creature);
             return;
+        }
 
         if (*botAI->GetAiObjectContext()->GetValue<uint8>("aoe count") > 2)
         {
@@ -85,6 +88,30 @@ public:
     }
 
 private:
+    // A bot without a group takes the strongest of the other attackers out of the fight. Not with Fear: a creature that
+    // runs away brings others back.
+    void CheckAttackerAlone(Unit* creature)
+    {
+        if (spell != "polymorph" && spell != "shackle undead" && spell != "hibernate" && spell != "banish")
+            return;
+
+        if (!*botAI->GetAiObjectContext()->GetValue<Unit*>("current target"))
+            return;
+
+        // The next damage would break the spell (cmangos).
+        if (creature->HasAuraType(SPELL_AURA_PERIODIC_DAMAGE))
+            return;
+
+        // It works on one creature at a time: a second cast would free the first one.
+        uint32 const spellId = *botAI->GetAiObjectContext()->GetValue<uint32>("spell id", spell);
+        for (Aura const* aura : botAI->GetBot()->GetSingleCastAuras())
+            if (aura->GetId() == spellId)
+                return;
+
+        if (!result || creature->GetHealth() > result->GetHealth())
+            result = creature;
+    }
+
     std::string const spell;
     float maxDistance;
 };

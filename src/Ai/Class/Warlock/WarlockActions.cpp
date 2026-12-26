@@ -27,7 +27,13 @@ bool CastDrainSoulAction::isUseful() { return AI_VALUE2(uint32, "item count", "s
 // Checks if the bot's health is above a certain threshold, and if so, allows casting Life Tap
 bool CastLifeTapAction::isUseful() { return AI_VALUE2(uint8, "health", "self target") > sPlayerbotAIConfig.LowHealth; }
 
-Value<Unit*>* CastBanishOnCcAction::GetTargetValue() { return context->GetValue<Unit*>("rti cc target"); }
+bool CastHowlOfTerrorAction::isUseful() { return AI_VALUE2(float, "distance", "current target") <= 10.0f; }
+
+Value<Unit*>* CastBanishOnCcAction::GetTargetValue()
+{
+    return bot->GetGroup() ? context->GetValue<Unit*>("rti cc target") : CastCrowdControlSpellAction::GetTargetValue();
+}
+
 Value<Unit*>* CastFearOnCcAction::GetTargetValue() { return context->GetValue<Unit*>("rti cc target"); }
 
 // Checks if the target marked with the moon icon can be banished

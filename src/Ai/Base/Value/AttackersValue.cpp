@@ -37,7 +37,31 @@ GuidVector AttackersValue::Calculate()
     if (Group* group = bot->GetGroup())
         AddAttackersOf(group, targets);
 
+    // cmangos PossibleAttackTargetsValue::RemoveNonThreating, here only for a bot without a group: a creature that is out
+    // of the fight for a while waits until the others are dead. The damage of the bot ends most crowd control, so those
+    // are last.
+    std::unordered_set<Unit*> feared;
+    std::unordered_set<Unit*> crowdControlled;
+    bool const isAlone = !bot->GetGroup();
+    if (isAlone)
+        for (Unit* unit : targets)
+            if (unit->IsAlive() && IsCrowdControlled(unit) && IsValidTarget(unit, bot))
+                crowdControlled.insert(unit);
+
     RemoveNonThreating(targets);
+
+    if (isAlone)
+    {
+        for (Unit* unit : targets)
+            if (unit->HasFearAura())
+                feared.insert(unit);
+
+        for (Unit* unit : feared)
+            targets.erase(unit);
+
+        if (targets.empty())
+            targets = feared.empty() ? crowdControlled : feared;
+    }
 
     // prioritized target
     GuidVector prioritizedTargets = AI_VALUE(GuidVector, "prioritized targets");
@@ -146,9 +170,16 @@ bool AttackersValue::RunsPast(Unit* attacker)
     return info.IsTraveling() && WorldPosition(bot).distance(info.moveFarPos) > sPlayerbotAIConfig.ReactDistance;
 }
 
+// cmangos PossibleAttackTargetsValue::HasBreakableCC: Polymorph, Shackle Undead, Sap, and here also Hibernate.
+bool AttackersValue::IsCrowdControlled(Unit const* unit)
+{
+    return unit->HasAuraWithMechanic((1ULL << MECHANIC_POLYMORPH) | (1ULL << MECHANIC_SHACKLE) |
+                                     (1ULL << MECHANIC_SAPPED) | (1ULL << MECHANIC_SLEEP));
+}
+
 bool AttackersValue::hasRealThreat(Unit* attacker)
 {
-    return attacker && attacker->IsInWorld() && attacker->IsAlive() && !attacker->IsPolymorphed() &&
+    return attacker && attacker->IsInWorld() && attacker->IsAlive() && !IsCrowdControlled(attacker) &&
            // !attacker->isInRoots() &&
            !attacker->IsFriendlyTo(bot);
 }
