@@ -162,6 +162,39 @@ std::unordered_set<uint32> BuildVehicleQuests()
     return quests;
 }
 
+struct CorpseItem
+{
+    uint32 item;
+    std::vector<uint32> creatures;
+};
+
+// The quests with an item for a corpse, and the creatures: the conditions of the spell name them.
+std::unordered_map<uint32, std::vector<CorpseItem>> BuildCorpseItems()
+{
+    std::unordered_map<uint32, std::vector<CorpseItem>> items;
+    for (auto const& [questId, quest] : sObjectMgr->GetQuestTemplates())
+    {
+        std::vector<uint32> entries(std::begin(quest->ItemDrop), std::end(quest->ItemDrop));
+        entries.push_back(quest->GetSrcItemId());
+        for (uint32 const entry : entries)
+        {
+            ItemTemplate const* item = entry ? sObjectMgr->GetItemTemplate(entry) : nullptr;
+            if (!item || item->Spells[0].SpellId <= 0 || !NewRpgHelpers::IsSpellForCorpse(item->Spells[0].SpellId))
+                continue;
+
+            CorpseItem corpseItem{entry, {}};
+            for (Condition const* condition :
+                 sConditionMgr->GetConditionsForNotGroupedEntry(CONDITION_SOURCE_TYPE_SPELL, item->Spells[0].SpellId))
+                if (condition->ConditionType == CONDITION_OBJECT_ENTRY_GUID && !condition->NegativeCondition &&
+                    condition->ConditionValue1 == TYPEID_UNIT)
+                    corpseItem.creatures.push_back(condition->ConditionValue2);
+
+            items[questId].push_back(std::move(corpseItem));
+        }
+    }
+    return items;
+}
+
 constexpr uint32 QUEST_GIVEN_UP_LIMIT = 5;
 // One of this many bots still tries a quest that the others leave alone.
 constexpr uint32 QUEST_STILL_TRIED_BY = 10;
@@ -370,6 +403,33 @@ bool IsEscortQuest(Quest const* quest)
     bool const usesItem = startItem && startItem->Spells[0].SpellId > 0;
     return !usesItem && GetExplorePlaces(quest->GetQuestId()).empty() &&
            GetTalkCreaturesForQuest(quest->GetQuestId()).empty();
+}
+
+bool IsSpellForCorpse(uint32 spellId)
+{
+    ConditionList const conditions =
+        sConditionMgr->GetConditionsForNotGroupedEntry(CONDITION_SOURCE_TYPE_SPELL, spellId);
+    return std::any_of(conditions.begin(), conditions.end(), [](Condition const* condition)
+                       { return condition->ConditionType == CONDITION_ALIVE && condition->NegativeCondition; });
+}
+
+void AddCorpseCreatures(Player* bot, uint32 questId, std::unordered_set<uint32>& creatures)
+{
+    static std::unordered_map<uint32, std::vector<CorpseItem>> const items = BuildCorpseItems();
+    for (CorpseItem const& corpseItem : FindOrEmpty(items, questId))
+        if (bot->HasItemCount(corpseItem.item))
+            creatures.insert(corpseItem.creatures.begin(), corpseItem.creatures.end());
+}
+
+bool IsCorpseNeeded(Player* bot, uint32 creatureEntry)
+{
+    std::unordered_set<uint32> creatures;
+    for (uint16 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
+        if (uint32 const questId = bot->GetQuestSlotQuestId(slot);
+            questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE)
+            AddCorpseCreatures(bot, questId, creatures);
+
+    return creatures.contains(creatureEntry);
 }
 
 bool IsVehicleQuest(uint32 questId)

@@ -5,6 +5,7 @@
  */
 
 #include "GrindTargetValue.h"
+#include "NewRpgHelpers.h"
 #include "NewRpgInfo.h"
 #include "Playerbots.h"
 #include "ReputationMgr.h"
@@ -252,6 +253,9 @@ bool GrindTargetValue::IsAboutToAttack(Player* bot, Unit* unit)
 
 bool GrindTargetValue::needForQuest(Unit* target)
 {
+    if (target->IsCreature() && NewRpgHelpers::IsCorpseNeeded(bot, target->GetEntry()))
+        return true;
+
     QuestStatusMap& questMap = bot->getQuestStatusMap();
     for (auto& quest : questMap)
     {

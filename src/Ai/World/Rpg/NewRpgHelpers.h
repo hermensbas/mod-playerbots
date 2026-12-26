@@ -9,6 +9,7 @@
 
 #include "ObjectGuid.h"
 
+#include <unordered_set>
 #include <vector>
 
 struct AreaTrigger;
@@ -41,6 +42,10 @@ bool IsQuestCapableDoing(Player* bot, Quest const* quest);
 // nobody to talk to, no item to use. The flag alone is not enough, normal quests have it too.
 bool IsEscortQuest(Quest const* quest);
 bool IsVehicleQuest(uint32 questId);
+// Some quest items work only on a corpse ("Testing the Vessel"). The bot kills these creatures for it.
+bool IsSpellForCorpse(uint32 spellId);
+void AddCorpseCreatures(Player* bot, uint32 questId, std::unordered_set<uint32>& creatures);
+bool IsCorpseNeeded(Player* bot, uint32 creatureEntry);
 // Whether a quest in the log has objectives left that are too hard for the level of the bot, for now.
 bool IsQuestTooHardForNow(Player* bot, uint32 questId);
 

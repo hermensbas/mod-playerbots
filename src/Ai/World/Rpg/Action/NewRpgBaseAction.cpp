@@ -586,18 +586,18 @@ bool IsNamedBySpellConditions(Creature* creature, uint32 spellId)
 }
 
 template <typename Accept>
-Creature* FindNearestCreature(Player* bot, float range, Accept const& accept)
+Creature* FindNearestCreature(Player* bot, float range, Accept const& accept, bool alsoDead = false)
 {
-    std::list<Unit*> units;
-    Acore::AnyUnitInObjectRangeCheck check(bot, range);
-    Acore::UnitListSearcher<Acore::AnyUnitInObjectRangeCheck> searcher(bot, units, check);
+    std::list<Creature*> creatures;
+    auto check = [&](Creature* creature)
+    { return (alsoDead || creature->IsAlive()) && bot->IsWithinDistInMap(creature, range); };
+    Acore::CreatureListSearcher<decltype(check)> searcher(bot, creatures, check);
     Cell::VisitObjects(bot, searcher, range);
 
     Creature* best = nullptr;
-    for (Unit* unit : units)
-        if (Creature* creature = unit->ToCreature())
-            if (accept(creature) && (!best || bot->GetDistance(creature) < bot->GetDistance(best)))
-                best = creature;
+    for (Creature* creature : creatures)
+        if (accept(creature) && (!best || bot->GetDistance(creature) < bot->GetDistance(best)))
+            best = creature;
 
     return best;
 }
@@ -2097,10 +2097,13 @@ bool NewRpgBaseAction::TryUseQuestItem(ObjectGuid& pursuedGO, ObjectGuid& pursue
                 return needs.entries.contains(int32(entry)) || HasSpellHitScript(entry, spellInfo->Id) ||
                        IsNamedBySpellConditions(c, spellInfo->Id);
             };
+            DeathState const neededState =
+                NewRpgHelpers::IsSpellForCorpse(spellInfo->Id) ? DeathState::Corpse : DeathState::Alive;
             auto isValidCreature = [&](Creature* c) -> bool
             {
-                return c && c->IsInWorld() && c->IsAlive() && (c->GetPhaseMask() & bot->GetPhaseMask()) &&
-                       !info.IsQuestTargetUsed(c->GetGUID()) && isSpellTarget(c);
+                return c && c->IsInWorld() && c->getDeathState() == neededState &&
+                       (c->GetPhaseMask() & bot->GetPhaseMask()) && !info.IsQuestTargetUsed(c->GetGUID()) &&
+                       isSpellTarget(c);
             };
 
             // commitment first
@@ -2108,7 +2111,7 @@ bool NewRpgBaseAction::TryUseQuestItem(ObjectGuid& pursuedGO, ObjectGuid& pursue
             if (!isValidCreature(best) || bot->GetDistance(best) > searchRange)
             {
                 pursuedTarget.Clear();
-                best = FindNearestCreature(bot, searchRange, isValidCreature);
+                best = FindNearestCreature(bot, searchRange, isValidCreature, /*alsoDead*/ true);
             }
             if (!best)
                 continue;
@@ -2156,8 +2159,9 @@ bool NewRpgBaseAction::TryUseQuestItem(ObjectGuid& pursuedGO, ObjectGuid& pursue
                     (picksObject && go->HasGameObjectFlag(GO_FLAG_NOT_SELECTABLE)))
                     return false;
 
+                // Often a creature counts that comes out of the object ("Our Only Hope").
                 return needs.entries.contains(-int32(go->GetEntry())) ||
-                       (needs.onlyItems && IsOpenedByItem(go, itemEntry));
+                       ((needs.onlyItems || needs.isSourceItem) && IsOpenedByItem(go, itemEntry));
             };
 
             // commitment first
@@ -2269,6 +2273,7 @@ Creature* NewRpgBaseAction::NearestQuestMob(float range)
         for (uint32 const material : quest->ItemDrop)
             if (material && bot->HasQuestForItem(material))
                 neededItemIds.insert(material);
+        NewRpgHelpers::AddCorpseCreatures(bot, questId, neededCreatureEntries);
     }
     if (neededCreatureEntries.empty() && neededItemIds.empty())
         return nullptr;
@@ -2289,7 +2294,7 @@ Creature* NewRpgBaseAction::NearestQuestMob(float range)
 
         bool relevant = false;
 
-        // direct kill objective
+        // direct kill objective, or a corpse for the item of a quest
         if (neededCreatureEntries.count(c->GetEntry()))
             relevant = true;
 

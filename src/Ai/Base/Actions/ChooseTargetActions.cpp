@@ -11,6 +11,7 @@
 #include "Event.h"
 #include "GrindTargetValue.h"
 #include "LootObjectStack.h"
+#include "NewRpgHelpers.h"
 #include "NewRpgStrategy.h"
 #include "Playerbots.h"
 #include "PossibleRpgTargetsValue.h"
@@ -146,6 +147,8 @@ static bool IsQuestObjectiveCreature(Player* bot, Creature* creature)
         return false;
 
     uint32 const entry = creature->GetEntry();
+    if (NewRpgHelpers::IsCorpseNeeded(bot, entry))
+        return true;
 
     for (uint16 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
     {
