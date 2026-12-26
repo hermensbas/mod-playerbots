@@ -418,6 +418,7 @@ public:
     void HandleMasterIncomingPacket(WorldPacket const& packet);
     void HandleMasterOutgoingPacket(WorldPacket const& packet);
     void HandleTeleportAck();
+    void UpdateBattlegroundStrategies();
     void TeleportTo(WorldLocation loc, bool resetAI = false);
     void ChangeEngine(BotState type);
     void ChangeEngineOnCombat();
@@ -719,6 +720,8 @@ protected:
     Position jumpDestination = Position();
     uint32 nextTransportCheck = 0;
     bool spellInterruptRequested = false;
+    // The battleground that the strategies are made for, or 0 for the world.
+    uint32 strategiesBattlegroundId = 0;
 
 private:
     std::unordered_map<uint32, time_t> _blockedQuests;  // quest id and the end time of the block

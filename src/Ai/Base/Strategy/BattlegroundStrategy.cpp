@@ -71,7 +71,9 @@ BGStrategy::BGStrategy(PlayerbotAI* botAI) : PassThroughStrategy(botAI) {}
 void BattlegroundStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     triggers.push_back(new TriggerNode("bg waiting", { NextAction("bg move to start", ACTION_BG)}));
-    triggers.push_back(new TriggerNode("bg active", { NextAction("bg move to objective", ACTION_BG)}));
+    // The mount goes first, as in cmangos: otherwise the bot starts to walk, and stops again to mount.
+    triggers.push_back(new TriggerNode("bg active", { NextAction("check mount state", ACTION_BG + 1),
+                                                      NextAction("bg move to objective", ACTION_BG)}));
     triggers.push_back(new TriggerNode("often", { NextAction("bg check objective", ACTION_BG + 1)}));
     triggers.push_back(new TriggerNode("dead", { NextAction("bg reset objective force", ACTION_EMERGENCY)}));
 }

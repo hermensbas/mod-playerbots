@@ -379,6 +379,8 @@ void PlayerbotAI::UpdateAI(uint32 elapsed, bool minimal)
     if (!CanUpdateAI())
         return;
 
+    UpdateBattlegroundStrategies();
+
     // Handle a spell that is still in its preparing phase (including channeled spells).
     Spell* currentSpell = bot->GetCurrentSpell(CURRENT_GENERIC_SPELL);
     if (!currentSpell)
@@ -982,6 +984,23 @@ void PlayerbotAI::TeleportTo(WorldLocation loc, bool resetAI)
     bot->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_TELEPORTED | AURA_INTERRUPT_FLAG_CHANGE_MAP);
     bot->TeleportTo(loc.GetMapId(), loc.GetPositionX(), loc.GetPositionY(), loc.GetPositionZ(), loc.GetOrientation());
     bot->SendMovementFlagUpdate();
+}
+
+// cmangos: "fix bots in BG not having proper strategies". The strategies are reset when the bot accepts the invitation,
+// but it is not in the battleground yet. So it came in with those for the world and planned quest trips there. The same
+// on the way back, when the server ends the battleground.
+void PlayerbotAI::UpdateBattlegroundStrategies()
+{
+    if (bot->IsBeingTeleported() || !bot->IsInWorld())
+        return;
+
+    uint32 const battlegroundId = bot->GetBattleground() ? bot->GetBattlegroundId() : 0;
+    if (battlegroundId == strategiesBattlegroundId)
+        return;
+
+    strategiesBattlegroundId = battlegroundId;
+    rpgInfo.ChangeToIdle();
+    ResetStrategies();
 }
 
 void PlayerbotAI::HandleTeleportAck()

@@ -1779,28 +1779,12 @@ bool BGTactics::Execute(Event /*event*/)
             return false;
         }
 
-        if (!moveToObjective(false))
-            if (!selectObjectiveWp(*vPaths))
-                return moveToObjective(true);
-
-        // bot with flag should only move to objective
-        if (bot->HasAura(BG_WS_SPELL_WARSONG_FLAG) || bot->HasAura(BG_WS_SPELL_SILVERWING_FLAG) ||
-            bot->HasAura(BG_EY_NETHERSTORM_FLAG_SPELL))
-            return false;
-
-        // EotS routes meet at the bases, bridges and center: head straight to the objective instead of a random route
-        if (bgType == BATTLEGROUND_EY)
-            return moveToObjective(true);
-
-        // The move above already heads for the objective; a random route here turns AV bots around at junctions
-        if (bgType == BATTLEGROUND_AV)
+        // One move at a time, as in cmangos. A bot that came to its goal took a random path before it went to the next goal,
+        // and walked a third farther in Arathi Basin.
+        if (moveToObjective(false) || selectObjectiveWp(*vPaths))
             return true;
 
-        if (!startNewPathBegin(*vPaths))
-            return moveToObjective(true);
-
-        if (!startNewPathFree(*vPaths))
-            return moveToObjective(true);
+        return moveToObjective(true);
     }
 
     if (getName() == "use buff")
@@ -1896,16 +1880,6 @@ bool BGTactics::moveToStart(bool force)
     }
     else if (bgType == BATTLEGROUND_EY)
     {
-        /* Disabled: Not needed here and sometimes the bots can go out of map (at least with my map files)
-        if (bot->GetTeamId() == TEAM_HORDE)
-        {
-            MoveTo(bg->GetMapId(), EY_WAITING_POS_HORDE.GetPositionX(), EY_WAITING_POS_HORDE.GetPositionY(), EY_WAITING_POS_HORDE.GetPositionZ());
-        }
-        else
-        {
-            MoveTo(bg->GetMapId(), EY_WAITING_POS_ALLIANCE.GetPositionX(), EY_WAITING_POS_ALLIANCE.GetPositionZ(), EY_WAITING_POS_ALLIANCE.GetPositionZ());
-        }
-        */
     }
     else if (bgType == BATTLEGROUND_IC)
     {
@@ -3573,9 +3547,6 @@ bool BGTactics::moveToObjective(bool ignoreDist)
 
         if (!ignoreDist && ServerFacade::instance().IsDistanceGreaterThan(ServerFacade::instance().GetDistance2d(bot, pos.x, pos.y), 100.0f))
         {
-            // std::ostringstream out;
-            // out << "It is too far away! " << pos.x << ", " << pos.y << ", Distance: " <<
-            // ServerFacade::instance().GetDistance2d(bot, pos.x, pos.y); bot->Say(out.str(), LANG_UNIVERSAL);
             return false;
         }
 
@@ -3908,10 +3879,6 @@ bool BGTactics::moveToObjectiveWp(BattleBotPath* const& currentPath, uint32 curr
     bool inCombat = bot->GetVehicle() ? (bool)AI_VALUE(Unit*, "enemy player target") : bot->IsInCombat();
     if (currentPoint == lastPointInPath || (inCombat && !PlayerHasFlag::IsCapturingFlag(bot)) || !bot->IsAlive())
     {
-        // Path is over.
-        // std::ostringstream out;
-        // out << "Reached path end!";
-        // bot->Say(out.str(), LANG_UNIVERSAL);
         resetObjective();
         return false;
     }
@@ -3926,12 +3893,6 @@ bool BGTactics::moveToObjectiveWp(BattleBotPath* const& currentPath, uint32 curr
     uint32 nPoint = reverse ? std::max((int)(currPoint - urand(1, 5)), 0)
                             : std::min((uint32)(currPoint + urand(1, 5)), lastPointInPath);
     BattleBotWaypoint& nextPoint = currentPath->at(nPoint);
-
-    // std::ostringstream out;
-    // out << "WP: ";
-    // reverse ? out << currPoint << " <<< -> " << nPoint : out << currPoint << ">>> ->" << nPoint;
-    // out << ", " << nextPoint.x << ", " << nextPoint.y << " Path Size: " << currentPath->size() << ", Dist: " <<
-    // ServerFacade::instance().GetDistance2d(bot, nextPoint.x, nextPoint.y); bot->Say(out.str(), LANG_UNIVERSAL);
 
     return MoveTo(bot->GetMapId(), nextPoint.x + frand(-2, 2), nextPoint.y + frand(-2, 2), nextPoint.z);
 }
@@ -4351,118 +4312,6 @@ bool BGTactics::MoveToWsgWaypoint()
     return moved;
 }
 
-bool BGTactics::startNewPathBegin(std::vector<BattleBotPath*> const& vPaths)
-{
-    Battleground* bg = bot->GetBattleground();
-    if (!bg)
-        return false;
-
-    BattlegroundTypeId bgType = bg->GetBgTypeID();
-    if (bgType == BATTLEGROUND_RB)
-        bgType = bg->GetBgTypeID(true);
-
-    if (bgType == BATTLEGROUND_IC)
-        return false;
-
-    PositionInfo pos = context->GetValue<PositionMap&>("position")->Get()["bg objective"];
-    if (!pos.isSet())
-        return false;
-
-    // Important for eye of the storm bg, so that bots stay near bg objective (see selectObjective for more Info)
-    if (bot->GetDistance(pos.x, pos.y, pos.z) < 25.0f)
-        return false;
-
-    struct AvailablePath
-    {
-        AvailablePath(BattleBotPath* pPath_, bool reverse_) : pPath(pPath_), reverse(reverse_) {}
-
-        BattleBotPath* pPath = nullptr;
-        bool reverse = false;
-    };
-
-    std::vector<AvailablePath> availablePaths;
-    for (auto const& pPath : vPaths)
-    {
-        // TODO remove sqrt
-        BattleBotWaypoint* pStart = &((*pPath)[0]);
-        if (sqrt(bot->GetDistance(pStart->x, pStart->y, pStart->z)) < INTERACTION_DISTANCE)
-            availablePaths.emplace_back(AvailablePath(pPath, false));
-
-        // Some paths are not allowed backwards.
-        if (std::find(vPaths_NoReverseAllowed.begin(), vPaths_NoReverseAllowed.end(), pPath) !=
-            vPaths_NoReverseAllowed.end())
-            continue;
-
-        // TODO remove sqrt
-        BattleBotWaypoint* pEnd = &((*pPath)[(*pPath).size() - 1]);
-        if (sqrt(bot->GetDistance(pEnd->x, pEnd->y, pEnd->z)) < INTERACTION_DISTANCE)
-            availablePaths.emplace_back(AvailablePath(pPath, true));
-    }
-
-    if (availablePaths.empty())
-        return false;
-
-    uint32 randomPath = urand(0, availablePaths.size() - 1);
-    AvailablePath const* chosenPath = &availablePaths[randomPath];
-
-    BattleBotPath* currentPath = chosenPath->pPath;
-    bool reverse = chosenPath->reverse;
-    uint32 currentPoint = reverse ? currentPath->size() - 1 : 0;
-
-    return moveToObjectiveWp(currentPath, currentPoint, reverse);
-}
-
-bool BGTactics::startNewPathFree(std::vector<BattleBotPath*> const& vPaths)
-{
-    Battleground* bg = bot->GetBattleground();
-    if (!bg)
-        return false;
-
-    BattlegroundTypeId bgType = bg->GetBgTypeID();
-    if (bgType == BATTLEGROUND_RB)
-        bgType = bg->GetBgTypeID(true);
-
-    if (bgType == BATTLEGROUND_IC)
-        return false;
-
-    PositionInfo pos = context->GetValue<PositionMap&>("position")->Get()["bg objective"];
-    if (!pos.isSet())
-        return false;
-
-    // Important for eye of the storm bg, so that bots stay near bg objective (see selectObjective for more Info)
-    if (bot->GetDistance(pos.x, pos.y, pos.z) < 25.0f)
-        return false;
-
-    BattleBotPath* pClosestPath = nullptr;
-    uint32 closestPoint = 0;
-    float closestDistance = FLT_MAX;
-
-    for (auto const& pPath : vPaths)
-    {
-        for (uint32 i = 0; i < pPath->size(); i++)
-        {
-            BattleBotWaypoint& waypoint = ((*pPath)[i]);
-            // TODO remove sqrt
-            float const distanceToPoint = sqrt(bot->GetDistance(waypoint.x, waypoint.y, waypoint.z));
-            if (distanceToPoint < closestDistance)
-            {
-                pClosestPath = pPath;
-                closestPoint = i;
-                closestDistance = distanceToPoint;
-            }
-        }
-    }
-
-    if (!pClosestPath)
-        return false;
-
-    BattleBotPath* currentPath = pClosestPath;
-    bool reverse = false;
-    uint32 currentPoint = closestPoint - 1;
-
-    return moveToObjectiveWp(currentPath, currentPoint, reverse);
-}
-
 /**
  * @brief Handles flag/base capturing gameplay in battlegrounds
  *
@@ -4658,15 +4507,15 @@ bool BGTactics::atFlag(std::vector<BattleBotPath*> const& vPaths, std::vector<ui
             // Move away if too close to avoid crowding
             if (bot->GetDistance2d(capturingPlayer) < 3.0f)
             {
-                float angle = bot->GetAngle(capturingPlayer);
+                float angle = capturingPlayer->GetAngle(bot);
                 float x = bot->GetPositionX() + 5.0f * cos(angle);
                 float y = bot->GetPositionY() + 5.0f * sin(angle);
                 MoveTo(bot->GetMapId(), x, y, bot->GetPositionZ());
             }
 
-            // Reset objective and take new path for defending
+            // Go on to the next goal
             resetObjective();
-            if (!startNewPathBegin(vPaths))
+            if (!moveToObjective(false) && !selectObjectiveWp(vPaths))
                 moveToObjective(true);
             return true;
         }
@@ -5044,9 +4893,6 @@ bool BGTactics::useBuff()
 
         if (foundBuff)
         {
-            // std::ostringstream out;
-            // out << "Moving to buff...";
-            // bot->Say(out.str(), LANG_UNIVERSAL);
             return MoveTo(go->GetMapId(), go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
         }
     }
