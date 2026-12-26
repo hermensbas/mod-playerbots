@@ -55,6 +55,12 @@ void GenericDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(
         new TriggerNode("mind freeze", { NextAction("mind freeze", ACTION_HIGH + 1) }));
+    // Mind Freeze is for melee range and has a short cooldown, so it comes first.
+    triggers.push_back(
+        new TriggerNode("strangulate", { NextAction("strangulate", ACTION_HIGH + 0.95f) }));
+    triggers.push_back(
+        new TriggerNode("strangulate on enemy healer",
+                        { NextAction("strangulate on enemy healer", ACTION_HIGH + 0.95f) }));
     // When Mind Freeze is not ready or the spell cannot be interrupted.
     triggers.push_back(
         new TriggerNode("anti-magic shell", { NextAction("anti-magic shell", ACTION_HIGH + 0.9f) }));
@@ -64,6 +70,8 @@ void GenericDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     // cmangos, here only against players: it is a taunt too.
     triggers.push_back(
         new TriggerNode("enemy player out of melee", { NextAction("death grip", ACTION_HIGH + 2) }));
+    triggers.push_back(
+        new TriggerNode("chains of ice", { NextAction("chains of ice", ACTION_HIGH + 1.5f) }));
     triggers.push_back(new TriggerNode(
         "horn of winter", { NextAction("horn of winter", ACTION_NORMAL + 1) }));
     triggers.push_back(new TriggerNode("critical health",

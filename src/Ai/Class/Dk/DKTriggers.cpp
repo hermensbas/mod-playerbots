@@ -76,6 +76,20 @@ bool DeathAndDecayCooldownTrigger::IsActive()
     return bot->GetSpellHistory()->GetRemainingCooldown(spellId) >= 2000;
 }
 
+bool ChainsOfIceTrigger::IsActive()
+{
+    Unit* target = GetTarget();
+    if (!target || !target->IsAlive() || !target->isMoving() || bot->IsWithinMeleeRange(target) ||
+        target->HasRootAura() || target->HasUnitState(UNIT_STATE_STUNNED))
+        return false;
+
+    // Three kinds of movement of a creature that runs away or to its friends.
+    MovementGeneratorType const movement = target->GetMotionMaster()->GetCurrentMovementGeneratorType();
+    bool const isRunning = target->IsPlayer() || movement == FLEEING_MOTION_TYPE ||
+                           movement == TIMED_FLEEING_MOTION_TYPE || movement == ASSISTANCE_MOTION_TYPE;
+    return isRunning && BuffTrigger::IsActive();
+}
+
 bool EnemyPlayerOutOfMeleeTrigger::IsActive()
 {
     Unit* target = AI_VALUE(Unit*, "current target");

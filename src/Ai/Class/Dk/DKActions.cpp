@@ -100,3 +100,9 @@ Unit* CastHysteriaAction::GetTarget()
 
     return nullptr;
 }
+
+bool CastChainsOfIceAction::isUseful()
+{
+    Unit* target = GetTarget();
+    return target && bot->GetDistance(target) <= 20.0f && CastSpellAction::isUseful();
+}

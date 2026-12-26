@@ -132,7 +132,7 @@ private:
     }
     static Trigger* blood_tap(PlayerbotAI* botAI) { return new BloodTapTrigger(botAI); }
     static Trigger* raise_dead(PlayerbotAI* botAI) { return new RaiseDeadTrigger(botAI); }
-    static Trigger* chains_of_ice(PlayerbotAI* botAI) { return new ChainsOfIceSnareTrigger(botAI); }
+    static Trigger* chains_of_ice(PlayerbotAI* botAI) { return new ChainsOfIceTrigger(botAI); }
     static Trigger* enemy_player_out_of_melee(PlayerbotAI* botAI) { return new EnemyPlayerOutOfMeleeTrigger(botAI); }
     static Trigger* unbreakable_armor(PlayerbotAI* botAI) { return new UnbreakableArmorTrigger(botAI); }
     static Trigger* high_blood_rune(PlayerbotAI* botAI) { return new HighBloodRuneTrigger(botAI); }
@@ -198,6 +198,7 @@ public:
         creators["blood tap"] = &DeathKnightAiObjectContextInternal::blood_tap;
         creators["pestilence"] = &DeathKnightAiObjectContextInternal::pestilence;
         creators["strangulate"] = &DeathKnightAiObjectContextInternal::strangulate;
+        creators["strangulate on enemy healer"] = &DeathKnightAiObjectContextInternal::strangulate_on_enemy_healer;
         creators["blood boil"] = &DeathKnightAiObjectContextInternal::blood_boil;
         creators["heart strike"] = &DeathKnightAiObjectContextInternal::heart_strike;
         creators["mark of_blood"] = &DeathKnightAiObjectContextInternal::mark_of_blood;
@@ -254,6 +255,10 @@ private:
     static Action* blood_tap(PlayerbotAI* botAI) { return new CastBloodTapAction(botAI); }
     static Action* pestilence(PlayerbotAI* botAI) { return new CastPestilenceAction(botAI); }
     static Action* strangulate(PlayerbotAI* botAI) { return new CastStrangulateAction(botAI); }
+    static Action* strangulate_on_enemy_healer(PlayerbotAI* botAI)
+    {
+        return new CastStrangulateOnEnemyHealerAction(botAI);
+    }
     static Action* blood_boil(PlayerbotAI* botAI) { return new CastBloodBoilAction(botAI); }
     static Action* heart_strike(PlayerbotAI* botAI) { return new CastHeartStrikeAction(botAI); }
     static Action* mark_of_blood(PlayerbotAI* botAI) { return new CastMarkOfBloodAction(botAI); }

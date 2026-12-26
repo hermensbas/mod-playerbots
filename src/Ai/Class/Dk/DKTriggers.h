@@ -146,10 +146,12 @@ public:
     bool IsActive() override;
 };
 
-class ChainsOfIceSnareTrigger : public SnareTargetTrigger
+// The target gets away: a player out of reach, or a creature that runs for help.
+class ChainsOfIceTrigger : public DebuffTrigger
 {
 public:
-    ChainsOfIceSnareTrigger(PlayerbotAI* botAI) : SnareTargetTrigger(botAI, "chains of ice") {}
+    ChainsOfIceTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "chains of ice") {}
+    bool IsActive() override;
 };
 
 class StrangulateOnEnemyHealerTrigger : public InterruptEnemyHealerTrigger
