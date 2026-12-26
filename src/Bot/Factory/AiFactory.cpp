@@ -460,8 +460,9 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
                 }
                 case CLASS_PALADIN:
                 {
+                    // The aura stays the one of its spec. With another one it changed it before and after each fight.
                     if (tab == PALADIN_TAB_HOLY)
-                        engine->addStrategiesNoInit("ret", "baoe", nullptr);
+                        engine->addStrategiesNoInit("ret", nullptr);
                     break;
                 }
                 default:
