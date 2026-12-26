@@ -267,12 +267,16 @@ bool RainOfFireChannelCheckTrigger::IsActive()
     return false;
 }
 
-// From cmangos.
+// From cmangos, which waits for low health. Against a melee class that is too late.
 bool FearPvpTrigger::IsActive()
 {
     Unit* target = AI_VALUE(Unit*, "current target");
-    if (!target || !target->IsPlayer() || AI_VALUE2(uint8, "health", "self target") > sPlayerbotAIConfig.LowHealth ||
-        target->GetTarget() != bot->GetGUID() || !target->IsWithinCombatRange(bot, 10.0f))
+    if (!target || !target->IsPlayer() || target->GetTarget() != bot->GetGUID() ||
+        !target->IsWithinCombatRange(bot, 10.0f) || target->GetDiminishing(DIMINISHING_FEAR) >= DIMINISHING_LEVEL_3)
+        return false;
+
+    if (AI_VALUE2(uint8, "health", "self target") > sPlayerbotAIConfig.LowHealth &&
+        PlayerbotAI::IsRanged(target->ToPlayer()))
         return false;
 
     // The warlock can hold only one enemy in fear.
