@@ -254,6 +254,28 @@ bool StartRpgDoQuestAction::Execute(Event event)
     return false;
 }
 
+bool NewRpgStatusUpdateAction::HasNoWayOut()
+{
+    constexpr float PLACE_RADIUS = 50.0f;
+    constexpr uint32 PLACE_TIME = 5 * MINUTE * IN_MILLISECONDS;
+    constexpr uint32 TRIPS = 4;
+
+    NewRpgInfo& info = botAI->rpgInfo;
+    if (info.noPathFrom.GetMapId() != bot->GetMapId() || bot->GetExactDist(&info.noPathFrom) > PLACE_RADIUS ||
+        GetMSTimeDiffToNow(info.noPathSince) > PLACE_TIME)
+    {
+        info.noPathTrips = 0;
+        info.noPathFrom = WorldPosition(bot);
+        info.noPathSince = getMSTime();
+    }
+
+    if (++info.noPathTrips < TRIPS)
+        return false;
+
+    info.noPathTrips = 0;
+    return true;
+}
+
 void NewRpgStatusUpdateAction::BlockDestination(WorldPosition const& destination)
 {
     NewRpgHelpers::CountPlaceNotReached(bot, destination);
@@ -385,6 +407,10 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
                       destination.GetMapId(), info.lastFailedStep, info.lastFailedResult,
                       bot->IsMounted() ? "mounted" : "not mounted", info.lastFailedFlight);
             info.ChangeToIdle();
+            // The bot stands on a piece of the navmesh without a link, for example in a tower or on a ledge.
+            if (HasNoWayOut())
+                botAI->DoSpecificAction("unstuck", Event("move long stuck"), true);
+
             return true;
         }
     }

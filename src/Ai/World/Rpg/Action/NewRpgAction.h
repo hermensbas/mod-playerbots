@@ -59,6 +59,8 @@ protected:
     // Whether the bot travelled to a quest giver and nobody near it has a quest for it (any more).
     bool IsDoneAtQuestGiver();
 
+    // Whether several trips in a row found no path from this place.
+    bool HasNoWayOut();
     // Leave the quest or the quest giver of this status alone for some time.
     void BlockDestination(WorldPosition const& destination);
 

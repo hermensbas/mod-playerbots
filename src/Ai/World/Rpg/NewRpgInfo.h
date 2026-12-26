@@ -203,6 +203,10 @@ struct NewRpgInfo
     WorldPosition flightLanding;
     // 1 or -1: on which side the flight goes around a no-fly zone, until it lands. 0: straight.
     float flightSide{0.0f};
+    // Trips in a row that found no path, where the first one began, and when.
+    uint32 noPathTrips{0};
+    WorldPosition noPathFrom;
+    uint32 noPathSince{0};
     // The step at which the last move to the destination of the trip failed.
     char const* lastFailedStep = "none";
     char const* lastFailedResult = "";
