@@ -4,8 +4,9 @@ This file describes what is different in this branch, compared with mod-playerbo
 
 - [Core](#core): what this branch needs from the core.
 - [Map data](#map-data): bots find better paths with map data that you extract yourself.
-- [GM commands](#gm-commands), [bot behaviour](#bot-behaviour), [fights](#fights), [battlegrounds](#battlegrounds),
-  [what is removed](#removed), [bot strategy](#bot-strategy),
+- [GM commands](#gm-commands), [bot behaviour](#bot-behaviour), [fights](#fights),
+  [fights against players](#fights-against-players), [battlegrounds](#battlegrounds), [what is removed](#removed),
+  [bot strategy](#bot-strategy),
   [debug commands](#debug-commands-for-a-bot) and [configuration](#configuration): what is added or changed. All other
   commands work as in upstream mod-playerbots.
 
@@ -327,7 +328,7 @@ A full generation adds a place of the game data again, for example an innkeeper,
 | Items on a corpse | When a quest item works only on a dead creature, the bot kills the creature first. |
 | Clicks on creatures | A bot clicks on a creature when that counts for its quest (from cmangos). |
 | Jumping down | A bot jumps down up to 40 yards when the way on foot is much longer or does not exist, and when at least 30% of its health is left after the fall. It does so on a trip, to an enemy outside dungeons, and to follow a player (from cmangos). |
-| Looking around | On its way, a bot looks for enemies every 20 yards, also on a mount. |
+| Looking around | On its way, a bot looks for enemies every 20 yards, also on a mount. A bot that searches in the water swims around. |
 | Places without a way | When two bots cannot reach a place, the others leave it alone. 1 of 10 still tries. |
 | Standing still | A bot that repeats the same move for 30 seconds without getting anywhere gives up its trip or its target (from cmangos). |
 | Flights | A bot takes a flight only at the flight master where it stands, to a place that this flight master offers. |
@@ -343,14 +344,29 @@ These rules are for a bot without a group, unless the table says otherwise. Most
 | Tanks | A tank starts the fight from a distance, with a shot, a taunt or a spell, and waits for the enemy where it stands. |
 | Low health | Each class uses its own ways to survive: a stun, a fear, a defensive cooldown, an escape such as Vanish, or a heal for itself. |
 | Potions | A bot drinks a healing potion when its health is critical, before its other emergency actions. One potion for each fight. This is also for bots in a group. |
-| A second enemy | A mage (Polymorph), priest (Shackle Undead), druid (Hibernate) or warlock (Banish) takes it out of the fight, and attacks the first one. An enemy under Polymorph, Shackle Undead, Sap or Hibernate is left alone until the others are dead. This last part is also for bots in a group. |
-| Life Tap | A warlock uses it only in a fight, and only when its mana is nearly gone. In a group it works as before. |
+| A second enemy | A mage (Polymorph), priest (Shackle Undead), druid (Hibernate) or warlock (Banish) takes it out of the fight, and attacks the first one. |
+| Controlled enemies | An enemy under Polymorph, Shackle Undead, Sap, Hibernate, Freezing Trap, Gouge, Repentance, Blind, Hex or Scatter Shot is left alone until the others are dead, and so is a feared one (from cmangos). This is also for bots in a group. When a player is the master, the bot leaves a controlled enemy alone all the time, and does attack a feared one. |
+| Life Tap | A warlock uses it only in a fight, and only when its mana is nearly gone. The same in a battleground. In a group it works as before. |
 | Vanish | A rogue leaves the fight after it. |
 | Sacrifice | The Voidwalker gives its warlock a shield at low health. |
 | Anti-Magic Shell | A death knight uses it when its enemy casts a spell at it and Mind Freeze is not possible. This is also for bots in a group. |
-| Distance | A caster or hunter steps back only from an enemy that is slow, rooted or stunned. When the enemy attacks it, it runs to the place that is the farthest from all creatures, and never close to another one (from cmangos). This is also for bots in a group; in dungeons it only takes a few steps. |
+| Distance | A caster or hunter runs away from an enemy that is slow, rooted or stunned and comes within 60% of the spell range, and from an enemy that fights somebody else within 40%. It goes to the place that is the farthest from all creatures, and never close to another one (from cmangos). An enemy at full speed would keep up, so there the bot stays. This is also for bots in a group; in dungeons it only takes a few steps from an enemy next to it. |
 | Interrupts | A bot interrupts only a spell that can be interrupted. A stun counts as an interrupt when the enemy is not immune to it. This is also for bots in a group. |
 | Class spells | Many rules of the classes never worked, because of a wrong name or a missing part. They work now, for example Mind Freeze on a healer, Rune Strike, the freezing trap, Repentance, Shadowfiend and Water Shield. |
+
+## Fights against players
+
+These rules are for bots in battlegrounds and in the world. All come from cmangos.
+
+| What | How it works now |
+|---|---|
+| Target | A bot stays on its enemy. A ranged bot fights the weakest enemy player in its range, a melee bot the nearest one. |
+| Slow and stun | A bot slows or stuns an enemy player that moves, casts or attacks it: Concussive Shot, Hammer of Justice, Repentance, Shockwave, Piercing Howl or Hamstring, Frost Shock, Death Coil, Shadowfury. |
+| Too close | Hunter: Freezing Trap at its own feet. Priest: Psychic Scream. Warlock: Howl of Terror, and Fear at low health. Mage: Frost Nova, and Blink. After that the bot walks away. |
+| Too far | A death knight pulls its enemy with Death Grip. |
+| Melee enemies | A Balance or Restoration druid uses Entangling Roots. |
+| Healers | A warlock stops the spell of an enemy healer with Spell Lock or Death Coil. |
+| Spells over time | An enemy player gets them, unless he is nearly dead. |
 
 ## Battlegrounds
 
@@ -359,6 +375,8 @@ These rules are for a bot without a group, unless the table says otherwise. Most
 | Strategy | A bot that enters a battleground gets the strategy of that battleground, and loses it when it leaves. |
 | Way to the next goal | A bot goes straight to its next goal. Before, it took a random path first. |
 | Mount | A bot mounts before it starts to walk. |
+| Loot | Bots do not loot in a battleground. |
+| Bots in each other | When two bots stand in each other and a player is near, one steps aside (from cmangos). |
 | Arena teams | The captain does not teleport its team to itself. Everybody joins the queue from where they are (from cmangos, against crashes). |
 
 ## Removed
