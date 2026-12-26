@@ -1,0 +1,210 @@
+##################################################
+# PLAYERBOTS AUCTION HOUSE CONFIGURATION FILE    #
+##################################################
+
+# Overview
+#    The auction houses are filled in the names of the random bots, so that a player sees many different sellers.
+#    The items are new: a bot loses nothing, and what a bot loots still goes to a vendor. The gold of a sale goes to
+#    the bot by mail. Bots also buy from players, at the prices below.
+#    Do not use this together with another auction house bot, or the auction houses get twice the items.
+#
+#    Commands: .playerbots ah stats, .playerbots ah price <item>, .playerbots ah update, .playerbots ah clear
+
+[worldserver]
+
+####################################################################################################
+# GENERAL
+#
+
+# Fill the auction houses and buy from players
+# Default: 1 (enabled)
+Playerbots.AH.Enabled = 1
+
+# Time between two checks for new offers and for auctions of players (in seconds)
+# Default: 900
+Playerbots.AH.UpdateInterval = 900
+
+# Makes all amounts below smaller or larger with one number: 0.5 is half as many auctions, 2 is twice as many
+# Default: 1.0
+Playerbots.AH.AmountMultiplier = 1.0
+
+# Items above these levels are never offered (needs a restart)
+# Default: 500 and 80
+Playerbots.AH.MaxItemLevel = 500
+Playerbots.AH.MaxRequiredLevel = 80
+
+# Items that are never offered or bought (comma-separated item ids, needs a restart)
+Playerbots.AH.IgnoreItemIds = 49283,52200,8494,6345,6891,2460,37164,34835
+
+# Items that a vendor always has are not offered, except these (comma-separated item ids, needs a restart)
+Playerbots.AH.IgnoreVendorItemIds = 755,858,4592,4593,1710,3827,2455,3385
+
+#
+####################################################################################################
+
+####################################################################################################
+# PRICES
+#    A price starts with the vendor price of the item. It grows with the item level, the quality and how rarely the
+#    item drops.
+#    The demand for each category changes every 5 days, so that it costs 1 to 5 times as much.
+#    No price is below what a vendor pays for the item, or below the price of the materials.
+#
+
+# For all prices
+# Default: 0.35
+Playerbots.AH.PriceMultiplier = 0.35
+
+# For the difference between the qualities
+# Default: 1.0
+Playerbots.AH.PriceQualityMultiplier = 1.0
+
+# Price in copper for an item without a vendor price (multiplied by level x level / 40)
+# Default: 20
+Playerbots.AH.DefaultMinPrice = 20
+
+# Items above this price in copper come in smaller stacks
+# Default: 1000000 (100 gold)
+Playerbots.AH.StackReducePrice = 1000000
+
+# Chance of a bargain, up to half the price (0.05 is 5%)
+# Default: 0.05
+Playerbots.AH.UnderPriceProbability = 0.05
+
+#
+####################################################################################################
+
+####################################################################################################
+# BUYING FROM PLAYERS
+#
+
+# Copper that the bots of one auction house can spend in one check, less their open bids. 0: bots buy nothing
+# Default: 2000000 (200 gold)
+Playerbots.AH.AlwaysAvailableMoney = 2000000
+
+# Time before bots buy the next item of the same category (in seconds)
+# Default: 600 and 7200
+Playerbots.AH.ItemBuyMinInterval = 600
+Playerbots.AH.ItemBuyMaxInterval = 7200
+
+# A bot writes a letter to a player whose price is too high, with the price that it would pay. At most one letter in the
+# longest time above
+# Default: 1 (enabled)
+Playerbots.AH.SendMail = 1
+
+#
+####################################################################################################
+
+####################################################################################################
+# CATEGORIES
+#    MaxAuctionCount.<category>.<quality>      Auctions in one auction house at the same time
+#    MaxItemTypeCount.<category>.<quality>     Auctions with the same item
+#    PriceMultiplier.Sell.<category>.<quality> For the prices of the bots
+#    PriceMultiplier.Buy.<category>.<quality>  For what bots pay to players
+#    BuyOnlyRare.<category>                    Bots buy only blue and epic items from players
+#
+#    <quality> is white, green, blue or epic. Without a line for the quality, the line of the category counts, then the
+#    line of the group before the dot (trade.mining, trade).
+#    "trade.<skill>" is what the skill gathers or uses, "trade.<skill>.craft" is what it makes for other skills.
+#
+
+# Armor and weapons
+Playerbots.AH.MaxAuctionCount.equip.white = 200
+Playerbots.AH.MaxAuctionCount.equip.green = 1500
+Playerbots.AH.MaxAuctionCount.equip.blue = 400
+Playerbots.AH.MaxAuctionCount.equip.epic = 40
+Playerbots.AH.MaxItemTypeCount.equip.white = 5
+Playerbots.AH.MaxItemTypeCount.equip.green = 5
+Playerbots.AH.MaxItemTypeCount.equip.blue = 3
+Playerbots.AH.MaxItemTypeCount.equip.epic = 2
+Playerbots.AH.PriceMultiplier.Sell.equip = 2.5
+Playerbots.AH.PriceMultiplier.Buy.equip = 2.5
+Playerbots.AH.BuyOnlyRare.equip = 1
+
+# Bags, quivers and ammunition
+Playerbots.AH.MaxAuctionCount.container.white = 10
+Playerbots.AH.MaxAuctionCount.container.green = 10
+Playerbots.AH.MaxAuctionCount.container.blue = 8
+Playerbots.AH.MaxAuctionCount.container.epic = 3
+Playerbots.AH.MaxAuctionCount.quiver = 1
+Playerbots.AH.MaxAuctionCount.projectile = 5
+Playerbots.AH.MaxItemTypeCount.container = 3
+Playerbots.AH.MaxItemTypeCount.projectile = 5
+
+# Recipes and patterns
+Playerbots.AH.MaxAuctionCount.recipe.white = 60
+Playerbots.AH.MaxAuctionCount.recipe.green = 80
+Playerbots.AH.MaxAuctionCount.recipe.blue = 20
+Playerbots.AH.MaxAuctionCount.recipe.epic = 4
+Playerbots.AH.MaxItemTypeCount.recipe = 2
+Playerbots.AH.PriceMultiplier.Sell.recipe = 5.0
+Playerbots.AH.PriceMultiplier.Buy.recipe = 5.0
+
+# Quest items, reagents and glyphs
+Playerbots.AH.MaxAuctionCount.quest.white = 14
+Playerbots.AH.MaxAuctionCount.quest.green = 2
+Playerbots.AH.MaxAuctionCount.quest.blue = 2
+Playerbots.AH.MaxAuctionCount.quest.epic = 0
+Playerbots.AH.MaxItemTypeCount.quest = 5
+Playerbots.AH.MaxAuctionCount.reagent.white = 6
+Playerbots.AH.MaxAuctionCount.reagent.green = 2
+Playerbots.AH.MaxAuctionCount.glyph = 200
+Playerbots.AH.MaxItemTypeCount.glyph = 2
+
+# Parts, devices and explosives
+Playerbots.AH.MaxAuctionCount.devices.white = 20
+Playerbots.AH.MaxAuctionCount.devices.green = 10
+Playerbots.AH.MaxAuctionCount.devices.blue = 4
+
+# Potions, scrolls, food, bandages and other consumables
+Playerbots.AH.MaxItemTypeCount.consumables = 10
+Playerbots.AH.MaxAuctionCount.consumables.alchemy.white = 200
+Playerbots.AH.MaxAuctionCount.consumables.alchemy.green = 20
+Playerbots.AH.MaxAuctionCount.consumables.alchemy.blue = 10
+Playerbots.AH.PriceMultiplier.Sell.consumables.alchemy = 2.0
+Playerbots.AH.PriceMultiplier.Buy.consumables.alchemy = 2.0
+Playerbots.AH.MaxAuctionCount.consumables.scroll.white = 100
+Playerbots.AH.MaxAuctionCount.consumables.scroll.green = 40
+Playerbots.AH.MaxAuctionCount.consumables.scroll.blue = 10
+Playerbots.AH.MaxAuctionCount.consumables.food.white = 80
+Playerbots.AH.MaxAuctionCount.consumables.bandage.white = 30
+Playerbots.AH.MaxAuctionCount.consumables.enchant.white = 20
+Playerbots.AH.MaxAuctionCount.consumables.enchant.green = 10
+
+# Trade goods
+Playerbots.AH.MaxItemTypeCount.trade = 8
+Playerbots.AH.MaxAuctionCount.trade.tailoring.white = 150
+Playerbots.AH.MaxAuctionCount.trade.tailoring.green = 80
+Playerbots.AH.MaxAuctionCount.trade.tailoring.blue = 10
+Playerbots.AH.MaxAuctionCount.trade.leatherworking.white = 150
+Playerbots.AH.MaxAuctionCount.trade.leatherworking.green = 40
+Playerbots.AH.MaxAuctionCount.trade.leatherworking.blue = 10
+Playerbots.AH.MaxAuctionCount.trade.engineering.white = 60
+Playerbots.AH.MaxAuctionCount.trade.engineering.green = 20
+Playerbots.AH.MaxAuctionCount.trade.engineering.blue = 8
+Playerbots.AH.MaxAuctionCount.trade.blacksmithing.white = 150
+Playerbots.AH.MaxAuctionCount.trade.blacksmithing.green = 40
+Playerbots.AH.MaxAuctionCount.trade.blacksmithing.blue = 10
+Playerbots.AH.MaxAuctionCount.trade.alchemy.white = 200
+Playerbots.AH.MaxAuctionCount.trade.alchemy.green = 30
+Playerbots.AH.MaxAuctionCount.trade.enchanting.white = 80
+Playerbots.AH.MaxAuctionCount.trade.enchanting.green = 60
+Playerbots.AH.MaxAuctionCount.trade.enchanting.blue = 30
+Playerbots.AH.MaxAuctionCount.trade.enchanting.epic = 8
+Playerbots.AH.MaxAuctionCount.trade.jewelcrafting.white = 200
+Playerbots.AH.MaxAuctionCount.trade.jewelcrafting.green = 80
+Playerbots.AH.MaxAuctionCount.trade.jewelcrafting.blue = 40
+Playerbots.AH.MaxAuctionCount.trade.jewelcrafting.epic = 10
+Playerbots.AH.MaxAuctionCount.trade.inscription.white = 80
+Playerbots.AH.MaxAuctionCount.trade.inscription.green = 20
+Playerbots.AH.MaxAuctionCount.trade.mining.white = 200
+Playerbots.AH.MaxAuctionCount.trade.mining.green = 30
+Playerbots.AH.MaxAuctionCount.trade.herbalism.white = 250
+Playerbots.AH.MaxAuctionCount.trade.herbalism.green = 30
+Playerbots.AH.MaxAuctionCount.trade.skinning.white = 150
+Playerbots.AH.MaxAuctionCount.trade.skinning.green = 20
+Playerbots.AH.MaxAuctionCount.trade.cooking.white = 80
+Playerbots.AH.MaxAuctionCount.trade.fishing.white = 40
+Playerbots.AH.MaxAuctionCount.trade.firstaid.white = 30
+
+#
+####################################################################################################

@@ -125,8 +125,12 @@ void RandomItemMgr::InitAfterAhBot()
     if (!LoadCacheRandomItem())
         BuildCacheRandomItem();
     DebugCacheRandomItem();
-    // if (!LoadCacheRarity())
-    //     BuildCacheRarity();
+}
+
+void RandomItemMgr::InitRarity()
+{
+    if (rarityCache.empty() && !LoadCacheRarity())
+        BuildCacheRarity();
 }
 
 bool RandomItemMgr::HandleConsoleCommand(ChatHandler* /*handler*/, char const* args)

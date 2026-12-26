@@ -173,6 +173,8 @@ public:
 public:
     void Init();
     void InitAfterAhBot();
+    // How often items drop. Takes a few seconds the first time, so only for those who use it.
+    void InitRarity();
 
     [[nodiscard]] static bool HandleConsoleCommand(ChatHandler* handler, char const* args);
 

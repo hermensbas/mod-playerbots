@@ -5,6 +5,8 @@
  */
 
 #include "Playerbots.h"
+#include "AhBot.h"
+#include "AuctionHouseScript.h"
 #include "BattleGroundTactics.h"
 #include "BattlefieldScript.h"
 #include "BotPathGenerator.h"
@@ -641,6 +643,7 @@ public:
         sRandomPlayerbotMgr.UpdateSessions();  // Per-bot packet queues, world thread only
         PlayerbotWorldThreadProcessor::instance().Update(diff);
         sRandomPlayerbotMgr.UpdateAI(diff);  // World thread only
+        sAhBot.Update(diff);  // World thread only, like the auctions of the core
     }
 
     // Runs before the sessions are kicked on server shutdown
@@ -649,6 +652,38 @@ public:
         LOG_INFO("playerbots", "Logging out all bots...");
         sRandomPlayerbotMgr.LogoutAllBots();
         PlayerbotHolder::ClearPendingLogins();
+    }
+};
+
+// The bots that offer something never put it up themselves, see AhBot.
+class PlayerbotsAuctionHouseScript : public AuctionHouseScript
+{
+public:
+    PlayerbotsAuctionHouseScript() : AuctionHouseScript("PlayerbotsAuctionHouseScript", {
+        AUCTIONHOUSEHOOK_ON_AUCTION_EXPIRE,
+        AUCTIONHOUSEHOOK_ON_BEFORE_AUCTIONHOUSEMGR_SEND_AUCTION_SALE_PENDING_MAIL,
+        AUCTIONHOUSEHOOK_ON_BEFORE_AUCTIONHOUSEMGR_SEND_AUCTION_EXPIRED_MAIL
+    }) {}
+
+    // The core would lose track of an item that nobody bought and nobody gets back.
+    void OnAuctionExpire(AuctionHouseObject* /*ah*/, AuctionEntry* entry) override
+    {
+        if (AhBot::IsFromBot(entry->owner))
+            AhBot::DeleteItem(entry);
+    }
+
+    void OnBeforeAuctionHouseMgrSendAuctionSalePendingMail(AuctionHouseMgr* /*auctionHouseMgr*/, AuctionEntry* auction,
+        Player* /*owner*/, uint32& /*owner_accId*/, bool& sendMail) override
+    {
+        if (AhBot::IsFromBot(auction->owner))
+            sendMail = false;
+    }
+
+    void OnBeforeAuctionHouseMgrSendAuctionExpiredMail(AuctionHouseMgr* /*auctionHouseMgr*/, AuctionEntry* auction,
+        Player* /*owner*/, uint32& /*owner_accId*/, bool& /*sendNotification*/, bool& sendMail) override
+    {
+        if (AhBot::IsFromBot(auction->owner))
+            sendMail = false;
     }
 };
 
@@ -727,6 +762,7 @@ void AddPlayerbotsScripts()
     new PlayerbotsWorldObjectScript();
     new PlayerbotsGlobalScript();
     new PlayerbotsWorldScript();
+    new PlayerbotsAuctionHouseScript();
     new PlayerBotsBGScript();
     AddPlayerbotsSecureLoginScripts();
     AddPlayerbotsSelfBotAfkScripts();

@@ -570,6 +570,10 @@ void RandomPlayerbotFactory::CreateRandomBots()
         CharacterDatabase.Execute("DELETE FROM character_homebind WHERE guid NOT IN (SELECT guid FROM characters)");
         CharacterDatabase.Execute("DELETE FROM character_inventory WHERE guid NOT IN (SELECT guid FROM characters)");
         CharacterDatabase.Execute("DELETE FROM item_instance WHERE owner_guid NOT IN (SELECT guid FROM characters) AND owner_guid > 0");
+        CharacterDatabase.Execute("DELETE item_instance FROM item_instance "
+                                  "JOIN auctionhouse ON auctionhouse.itemguid = item_instance.guid "
+                                  "WHERE auctionhouse.itemowner NOT IN (SELECT guid FROM characters)");
+        CharacterDatabase.Execute("DELETE FROM auctionhouse WHERE itemowner NOT IN (SELECT guid FROM characters)");
 
         // Clean up pet data
         CharacterDatabase.Execute("DELETE FROM character_pet WHERE owner NOT IN (SELECT guid FROM characters)");
