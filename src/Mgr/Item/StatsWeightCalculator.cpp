@@ -731,6 +731,12 @@ void StatsWeightCalculator::CalculateSocketBonus(Player* /*player*/, ItemTemplat
     weight_ *= multiplier;
 }
 
+bool StatsWeightCalculator::IsCasterWithShield() const
+{
+    return (cls == CLASS_PALADIN && tab == PALADIN_TAB_HOLY) ||
+           (cls == CLASS_SHAMAN && tab != SHAMAN_TAB_ENHANCEMENT);
+}
+
 void StatsWeightCalculator::CalculateItemTypePenalty(ItemTemplate const* proto)
 {
     // // penalty for different type armor
@@ -739,6 +745,9 @@ void StatsWeightCalculator::CalculateItemTypePenalty(ItemTemplate const* proto)
     // {
     //     weight_ *= 1.0;
     // }
+    if (proto->Class == ITEM_CLASS_ARMOR && proto->SubClass == ITEM_SUBCLASS_ARMOR_SHIELD && IsCasterWithShield())
+        weight_ *= 1.5;
+
     if (proto->Class == ITEM_CLASS_WEAPON)
     {
         // double hand
@@ -780,11 +789,11 @@ void StatsWeightCalculator::CalculateItemTypePenalty(ItemTemplate const* proto)
             // caster's main hand (cannot duel weapon but can equip two-hands stuff)
             if ((cls == CLASS_MAGE || cls == CLASS_PRIEST || cls == CLASS_WARLOCK || cls == CLASS_DRUID ||
                 (cls == CLASS_SHAMAN && !player_->CanDualWield())) &&
-                !(cls == CLASS_PALADIN && tab == PALADIN_TAB_HOLY))
+                !IsCasterWithShield())
             {
                 weight_ *= 0.65;
             }
-            if (cls == CLASS_PALADIN && tab == PALADIN_TAB_HOLY)
+            if (IsCasterWithShield())
             {
                 weight_ *= 0.8;
             }
