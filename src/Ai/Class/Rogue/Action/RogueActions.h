@@ -124,6 +124,30 @@ public:
     CastAdrenalineRushAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "adrenaline rush") {}
 };
 
+class CastShadowDanceAction : public CastBuffSpellAction
+{
+public:
+    CastShadowDanceAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "shadow dance") {}
+};
+
+class CastPreparationAction : public CastBuffSpellAction
+{
+public:
+    CastPreparationAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "preparation") {}
+};
+
+class CastShadowstepAction : public CastSpellAction
+{
+public:
+    CastShadowstepAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "shadowstep") {}
+};
+
+class CastPremeditationAction : public CastSpellAction
+{
+public:
+    CastPremeditationAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "premeditation") {}
+};
+
 class CastKillingSpreeAction : public CastMeleeSpellAction
 {
 public:

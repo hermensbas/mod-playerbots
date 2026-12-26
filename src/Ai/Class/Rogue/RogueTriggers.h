@@ -73,6 +73,45 @@ public:
     BladeFlurryTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "blade flurry") {}
 };
 
+// Not before there is energy for Ambush, and an enemy to use it on.
+class ShadowDanceTrigger : public BoostTrigger
+{
+public:
+    ShadowDanceTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "shadow dance") {}
+    bool IsActive() override;
+};
+
+// Its combo points are lost after 20 seconds, so only close to the enemy.
+class PremeditationTrigger : public SpellCanBeCastTrigger
+{
+public:
+    PremeditationTrigger(PlayerbotAI* botAI) : SpellCanBeCastTrigger(botAI, "premeditation") {}
+    bool IsActive() override;
+};
+
+// Makes Evasion and Vanish ready again.
+class PreparationTrigger : public Trigger
+{
+public:
+    PreparationTrigger(PlayerbotAI* botAI) : Trigger(botAI, "preparation") {}
+    bool IsActive() override;
+};
+
+// Stuns for an enemy player that can still act.
+class StunPlayerTrigger : public SpellCanBeCastTrigger
+{
+public:
+    StunPlayerTrigger(PlayerbotAI* botAI, std::string const spell, uint8 comboPoints)
+        : SpellCanBeCastTrigger(botAI, spell), _comboPoints(comboPoints)
+    {
+    }
+
+    bool IsActive() override;
+
+private:
+    uint8 _comboPoints;
+};
+
 class RiposteAvailableTrigger : public SpellCanBeCastTrigger
 {
 public:

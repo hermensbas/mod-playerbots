@@ -7,19 +7,18 @@
 #ifndef PLAYERBOTS_SUBTLETYROGUESTRATEGY_H
 #define PLAYERBOTS_SUBTLETYROGUESTRATEGY_H
 
-// To be implemented. For now, Subtlety uses Assassination's strategy (poorly).
+#include "GenericRogueStrategy.h"
 
-/*#include "GenericRogueStrategy.h"
+class PlayerbotAI;
 
 class SubtletyRogueStrategy : public GenericRogueStrategy
 {
 public:
     SubtletyRogueStrategy(PlayerbotAI* botAI);
 
-public:
-    virtual void InitTriggers(std::vector<TriggerNode*>& triggers) override;
-    virtual std::string const getName() override { return "subtlety"; }
-    virtual std::vector<NextAction> getDefaultActions() override;
-};*/
+    void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    std::string const getName() override { return "subtlety"; }
+    std::vector<NextAction> getDefaultActions() override;
+};
 
 #endif

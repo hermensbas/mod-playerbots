@@ -49,4 +49,16 @@ public:
     CastBackstabAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "backstab") {}
 };
 
+class CastHemorrhageAction : public CastComboAction
+{
+public:
+    CastHemorrhageAction(PlayerbotAI* botAI) : CastComboAction(botAI, "hemorrhage") {}
+};
+
+class CastGhostlyStrikeAction : public CastComboAction
+{
+public:
+    CastGhostlyStrikeAction(PlayerbotAI* botAI) : CastComboAction(botAI, "ghostly strike") {}
+};
+
 #endif

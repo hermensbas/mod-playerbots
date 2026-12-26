@@ -71,6 +71,7 @@ void GenericRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         )
     );
 
+    triggers.push_back(new TriggerNode("preparation", { NextAction("preparation", ACTION_HIGH + 9.5f) }));
     triggers.push_back(new TriggerNode("dismantle", { NextAction("dismantle", ACTION_HIGH + 6.5f) }));
     triggers.push_back(new TriggerNode("cloak of shadows", { NextAction("cloak of shadows", ACTION_INTERRUPT + 2) }));
 
@@ -298,6 +299,8 @@ void RogueBoostStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             }
         )
     );
+
+    triggers.push_back(new TriggerNode("shadow dance", { NextAction("shadow dance", ACTION_HIGH + 5.5f) }));
 }
 
 void RogueCcStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)

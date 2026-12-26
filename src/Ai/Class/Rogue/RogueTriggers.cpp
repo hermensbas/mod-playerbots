@@ -16,6 +16,8 @@ constexpr uint32 SPELL_STEALTH = 1784;
 constexpr uint32 SPELL_SPRINT_RANK_1 = 2983;
 constexpr uint32 SPELL_HUNGER_FOR_BLOOD = 51662;
 constexpr uint32 SPELL_HUNGER_FOR_BLOOD_AURA = 63848;
+constexpr uint8 AMBUSH_ENERGY = 60;
+constexpr float PREMEDITATION_RANGE = 15.0f;
 }
 
 // bool AdrenalineRushTrigger::isPossible()
@@ -31,6 +33,40 @@ bool SliceAndDiceTrigger::IsActive()
     Unit* target = AI_VALUE(Unit*, "current target");
     return target && BuffTrigger::IsActive() &&
            LivesLongEnough(botAI, target, 6.0f + 3.0f * AI_VALUE2(uint8, "combo", "current target"));
+}
+
+bool ShadowDanceTrigger::IsActive()
+{
+    Unit* target = AI_VALUE(Unit*, "current target");
+    return target && BoostTrigger::IsActive() && !botAI->HasAura("stealth", bot) && bot->IsWithinMeleeRange(target) &&
+           AI_VALUE2(uint8, "energy", "self target") >= AMBUSH_ENERGY;
+}
+
+bool PremeditationTrigger::IsActive()
+{
+    Unit* target = AI_VALUE(Unit*, "current target");
+    return target && SpellCanBeCastTrigger::IsActive() && bot->IsWithinDist(target, PREMEDITATION_RANGE) &&
+           AI_VALUE2(uint8, "combo", "current target") <= 3;
+}
+
+bool PreparationTrigger::IsActive()
+{
+    if (AI_VALUE2(uint8, "health", "self target") >= sPlayerbotAIConfig.LowHealth || botAI->HasAura("evasion", bot))
+        return false;
+
+    uint32 const preparation = AI_VALUE2(uint32, "spell id", "preparation");
+    uint32 const evasion = AI_VALUE2(uint32, "spell id", "evasion");
+    SpellHistory const* history = bot->GetSpellHistory();
+    return preparation && bot->HasSpell(preparation) && !history->HasCooldown(preparation) && evasion &&
+           history->HasCooldown(evasion);
+}
+
+bool StunPlayerTrigger::IsActive()
+{
+    Unit* target = AI_VALUE(Unit*, "current target");
+    return target && target->IsPlayer() && AI_VALUE2(uint8, "combo", "current target") >= _comboPoints &&
+           !target->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING) &&
+           SpellCanBeCastTrigger::IsActive();
 }
 
 bool UnstealthTrigger::IsActive()

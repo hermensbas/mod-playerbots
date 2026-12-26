@@ -33,6 +33,7 @@ constexpr uint32 SPELL_FROSTFIRE_BOLT = 44614;
 constexpr uint32 SPELL_ICE_SHARDS = 15047;
 constexpr uint32 SPELL_WHIRLWIND = 1680;
 constexpr uint32 SPELL_CAT_FORM = 768;
+constexpr uint32 SPELL_HEMORRHAGE = 16511;
 constexpr uint32 SPELL_DRUID_THICK_HIDE = 16931;
 constexpr uint32 SPELL_SUMMON_FELGUARD = 30146;
 
@@ -387,7 +388,9 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
         case CLASS_ROGUE:
             if (tab == ROGUE_TAB_COMBAT)
                 engine->addStrategiesNoInit("combat", nullptr);
-            else // if (tab == ROGUE_TAB_ASSASSINATION || tab == ROGUE_TAB_SUBTLETY)
+            else if (tab == ROGUE_TAB_SUBTLETY && player->HasSpell(SPELL_HEMORRHAGE))
+                engine->addStrategiesNoInit("subtlety", nullptr);
+            else // if (tab == ROGUE_TAB_ASSASSINATION)
                 engine->addStrategiesNoInit("assassin", nullptr);
             engine->addStrategiesNoInit("dps assist", "aoe", nullptr);
             break;

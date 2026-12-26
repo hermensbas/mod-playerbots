@@ -18,6 +18,7 @@
 #include "RogueFinishingActions.h"
 #include "RogueOpeningActions.h"
 #include "RogueTriggers.h"
+#include "SubtletyRogueStrategy.h"
 
 class RogueStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
@@ -50,13 +51,13 @@ public:
     {
         creators["combat"] = &RogueCombatStrategyFactoryInternal::combat;
         creators["assassin"] = &RogueCombatStrategyFactoryInternal::assassin;
-        // creators["subtlety"] = &RogueCombatStrategyFactoryInternal::subtlety;
+        creators["subtlety"] = &RogueCombatStrategyFactoryInternal::subtlety;
     }
 
 private:
     static Strategy* combat(PlayerbotAI* botAI) { return new CombatRogueStrategy(botAI); }
     static Strategy* assassin(PlayerbotAI* botAI) { return new AssassinationRogueStrategy(botAI); }
-    // static Strategy* subtlety(PlayerbotAI* botAI) { return new SubtletyRogueStrategy(botAI); }
+    static Strategy* subtlety(PlayerbotAI* botAI) { return new SubtletyRogueStrategy(botAI); }
 };
 
 class RogueTriggerFactoryInternal : public NamedObjectContext<Trigger>
@@ -88,6 +89,10 @@ public:
             &RogueTriggerFactoryInternal::tricks_of_the_trade_on_main_tank;
         creators["adrenaline rush"] = &RogueTriggerFactoryInternal::adrenaline_rush;
         creators["blade flurry"] = &RogueTriggerFactoryInternal::blade_flurry;
+        creators["shadow dance"] = &RogueTriggerFactoryInternal::shadow_dance;
+        creators["premeditation"] = &RogueTriggerFactoryInternal::premeditation;
+        creators["preparation"] = &RogueTriggerFactoryInternal::preparation;
+        creators["cheap shot on player"] = &RogueTriggerFactoryInternal::cheap_shot_on_player;
     }
 
 private:
@@ -127,6 +132,10 @@ private:
     }
     static Trigger* adrenaline_rush(PlayerbotAI* botAI) { return new AdrenalineRushTrigger(botAI); }
     static Trigger* blade_flurry(PlayerbotAI* botAI) { return new BladeFlurryTrigger(botAI); }
+    static Trigger* shadow_dance(PlayerbotAI* botAI) { return new ShadowDanceTrigger(botAI); }
+    static Trigger* premeditation(PlayerbotAI* botAI) { return new PremeditationTrigger(botAI); }
+    static Trigger* preparation(PlayerbotAI* botAI) { return new PreparationTrigger(botAI); }
+    static Trigger* cheap_shot_on_player(PlayerbotAI* botAI) { return new StunPlayerTrigger(botAI, "cheap shot", 0); }
 };
 
 class RogueAiObjectContextInternal : public NamedObjectContext<Action>
@@ -173,6 +182,12 @@ public:
         creators["fan of knives"] = &RogueAiObjectContextInternal::fan_of_knives;
         creators["killing spree"] = &RogueAiObjectContextInternal::killing_spree;
         creators["cold blood"] = &RogueAiObjectContextInternal::cold_blood;
+        creators["hemorrhage"] = &RogueAiObjectContextInternal::hemorrhage;
+        creators["ghostly strike"] = &RogueAiObjectContextInternal::ghostly_strike;
+        creators["shadowstep"] = &RogueAiObjectContextInternal::shadowstep;
+        creators["premeditation"] = &RogueAiObjectContextInternal::premeditation;
+        creators["shadow dance"] = &RogueAiObjectContextInternal::shadow_dance;
+        creators["preparation"] = &RogueAiObjectContextInternal::preparation;
     }
 
 private:
@@ -236,6 +251,12 @@ private:
     static Action* fan_of_knives(PlayerbotAI* botAI) { return new FanOfKnivesAction(botAI); }
     static Action* killing_spree(PlayerbotAI* botAI) { return new CastKillingSpreeAction(botAI); }
     static Action* cold_blood(PlayerbotAI* botAI) { return new CastColdBloodAction(botAI); }
+    static Action* hemorrhage(PlayerbotAI* botAI) { return new CastHemorrhageAction(botAI); }
+    static Action* ghostly_strike(PlayerbotAI* botAI) { return new CastGhostlyStrikeAction(botAI); }
+    static Action* shadowstep(PlayerbotAI* botAI) { return new CastShadowstepAction(botAI); }
+    static Action* premeditation(PlayerbotAI* botAI) { return new CastPremeditationAction(botAI); }
+    static Action* shadow_dance(PlayerbotAI* botAI) { return new CastShadowDanceAction(botAI); }
+    static Action* preparation(PlayerbotAI* botAI) { return new CastPreparationAction(botAI); }
 };
 
 SharedNamedObjectContextList<Strategy> RogueAiObjectContext::sharedStrategyContexts;
