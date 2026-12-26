@@ -271,7 +271,9 @@ public:
         creators["shadow bolt"] = &WarlockAiObjectContextInternal::shadow_bolt;
         creators["drain soul"] = &WarlockAiObjectContextInternal::drain_soul;
         creators["drain mana"] = &WarlockAiObjectContextInternal::drain_mana;
+        creators["death coil"] = &WarlockAiObjectContextInternal::death_coil;
         creators["drain life"] = &WarlockAiObjectContextInternal::drain_life;
+        creators["howl of terror"] = &WarlockAiObjectContextInternal::howl_of_terror;
         creators["banish on cc"] = &WarlockAiObjectContextInternal::banish_on_cc;
         creators["fear on cc"] = &WarlockAiObjectContextInternal::fear_on_cc;
         creators["spell lock"] = &WarlockAiObjectContextInternal::spell_lock;
@@ -344,7 +346,9 @@ private:
     static Action* shadow_bolt(PlayerbotAI* botAI) { return new CastShadowBoltAction(botAI); }
     static Action* drain_soul(PlayerbotAI* botAI) { return new CastDrainSoulAction(botAI); }
     static Action* drain_mana(PlayerbotAI* botAI) { return new CastDrainManaAction(botAI); }
+    static Action* death_coil(PlayerbotAI* botAI) { return new CastWarlockDeathCoilAction(botAI); }
     static Action* drain_life(PlayerbotAI* botAI) { return new CastDrainLifeAction(botAI); }
+    static Action* howl_of_terror(PlayerbotAI* botAI) { return new CastHowlOfTerrorAction(botAI); }
     static Action* banish_on_cc(PlayerbotAI* botAI) { return new CastBanishOnCcAction(botAI); }
     static Action* fear_on_cc(PlayerbotAI* botAI) { return new CastFearOnCcAction(botAI); }
     static Action* spell_lock(PlayerbotAI* botAI) { return new CastSpellLockAction(botAI); }

@@ -197,10 +197,10 @@ public:
     std::string const GetTargetName() override { return "current target"; }
 };
 
-class CastDevourMagicCleanseAction : public CastSpellAction
+class CastDevourMagicCleanseAction : public CurePartyMemberAction
 {
 public:
-    CastDevourMagicCleanseAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "devour magic cleanse") {}
+    CastDevourMagicCleanseAction(PlayerbotAI* botAI) : CurePartyMemberAction(botAI, "devour magic", DISPEL_MAGIC) {}
     std::string const getName() override { return "cleanse magic on party"; }
 };
 
@@ -420,6 +420,15 @@ class CastDrainManaAction : public CastSpellAction
 {
 public:
     CastDrainManaAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "drain mana") {}
+};
+
+SPELL_ACTION(CastWarlockDeathCoilAction, "death coil");
+
+class CastHowlOfTerrorAction : public CastSpellAction
+{
+public:
+    CastHowlOfTerrorAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "howl of terror") {}
+    bool isUseful() override;
 };
 
 class CastDrainLifeAction : public CastSpellAction

@@ -14,7 +14,7 @@ public:
     GenericDKStrategyActionNodeFactory()
     {
         creators["killing machine"] = &killing_machine;
-        creators["anti magic zone"] = &anti_magic_zone;
+        creators["anti-magic zone"] = &anti_magic_zone;
         creators["death grip"] = &death_grip;
     }
 
@@ -37,9 +37,9 @@ private:
 
     static ActionNode* anti_magic_zone([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode("anti magic zone",
+        return new ActionNode("anti-magic zone",
                               /*P*/ {},
-                              /*A*/ { NextAction("anti magic shell") },
+                              /*A*/ { NextAction("anti-magic shell") },
                               /*C*/ {});
     }
 };

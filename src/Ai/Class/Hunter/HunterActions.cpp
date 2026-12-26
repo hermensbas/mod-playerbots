@@ -25,7 +25,8 @@ bool CastAspectOfTheHawkAction::isUseful()
 bool CastArcaneShotAction::isUseful()
 {
     Unit* target = GetTarget();
-    if (!target || !botAI->HasSpell("explosive shot"))
+    // It shares its cooldown with Explosive Shot.
+    if (!target || botAI->HasSpell("explosive shot"))
         return false;
 
     // Armor Penetration rating check - will not cast Arcane Shot above 435 ArP
@@ -41,6 +42,12 @@ bool CastImmolationTrapAction::isUseful()
 {
     Unit* target = GetTarget();
     return target && !botAI->HasSpell("explosive trap");
+}
+
+// It slows all enemies around the bot, so it is for more than one of them (cmangos FrostTrapTrigger).
+bool CastFrostTrapAction::isUseful()
+{
+    return CastSpellAction::isUseful() && AI_VALUE(uint8, "my attacker count") >= 2;
 }
 
 Value<Unit*>* CastFreezingTrap::GetTargetValue()

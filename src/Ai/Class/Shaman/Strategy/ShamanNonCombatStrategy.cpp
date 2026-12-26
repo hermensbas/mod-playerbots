@@ -18,12 +18,21 @@ public:
         // creators["frostbrand weapon off hand"] = &frostbrand_weapon_off_hand;
         creators["windfury weapon main hand"] = &windfury_weapon_main_hand;
         creators["earthliving weapon main hand"] = &earthliving_weapon_main_hand;
+        creators["water shield"] = &water_shield;
         creators["cleanse spirit"] = &cleanse_spirit;
         creators["cleanse spirit poison on party"] = &cleanse_spirit_poison_on_party;
         creators["cleanse spirit disease on party"] = &cleanse_spirit_disease_on_party;
     }
 
 private:
+    // Water Shield comes at level 20.
+    static ActionNode* water_shield([[maybe_unused]] PlayerbotAI* botAI)
+    {
+        return new ActionNode("water shield",
+                              /*P*/ {},
+                              /*A*/ { NextAction("lightning shield") },
+                              /*C*/ {});
+    }
     static ActionNode* flametongue_weapon_main_hand([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("flametongue weapon main hand",

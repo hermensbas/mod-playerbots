@@ -85,7 +85,7 @@ class WaterWalkingOnPartyTrigger : public BuffOnPartyTrigger
 {
 public:
     WaterWalkingOnPartyTrigger(PlayerbotAI* botAI)
-        : BuffOnPartyTrigger(botAI, "water walking on party", 4 * IN_MILLISECONDS) {}
+        : BuffOnPartyTrigger(botAI, "water walking", 4 * IN_MILLISECONDS) {}
 
     bool IsActive() override;
 };
@@ -94,7 +94,7 @@ class WaterBreathingOnPartyTrigger : public BuffOnPartyTrigger
 {
 public:
     WaterBreathingOnPartyTrigger(PlayerbotAI* botAI)
-        : BuffOnPartyTrigger(botAI, "water breathing on party", 4 * IN_MILLISECONDS) {}
+        : BuffOnPartyTrigger(botAI, "water breathing", 4 * IN_MILLISECONDS) {}
 
     bool IsActive() override;
 };

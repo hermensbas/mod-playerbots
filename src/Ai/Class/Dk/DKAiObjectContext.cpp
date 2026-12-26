@@ -73,6 +73,7 @@ public:
         creators["horn of winter"] = &DeathKnightTriggerFactoryInternal::horn_of_winter;
         creators["mind freeze"] = &DeathKnightTriggerFactoryInternal::mind_freeze;
         creators["mind freeze on enemy healer"] = &DeathKnightTriggerFactoryInternal::mind_freeze_on_enemy_healer;
+        creators["rune strike"] = &DeathKnightTriggerFactoryInternal::rune_strike;
         creators["strangulate"] = &DeathKnightTriggerFactoryInternal::strangulate;
         creators["strangulate on enemy healer"] = &DeathKnightTriggerFactoryInternal::strangulate_on_enemy_healer;
         creators["blood tap"] = &DeathKnightTriggerFactoryInternal::blood_tap;
@@ -116,6 +117,7 @@ private:
     static Trigger* improved_icy_talons(PlayerbotAI* botAI) { return new ImprovedIcyTalonsTrigger(botAI); }
     static Trigger* horn_of_winter(PlayerbotAI* botAI) { return new HornOfWinterTrigger(botAI); }
     static Trigger* mind_freeze(PlayerbotAI* botAI) { return new MindFreezeInterruptSpellTrigger(botAI); }
+    static Trigger* rune_strike(PlayerbotAI* botAI) { return new RuneStrikeTrigger(botAI); }
     static Trigger* mind_freeze_on_enemy_healer(PlayerbotAI* botAI)
     {
         return new MindFreezeOnEnemyHealerTrigger(botAI);
@@ -163,8 +165,8 @@ public:
         creators["raise dead"] = &DeathKnightAiObjectContextInternal::raise_dead;
         creators["army of the dead"] = &DeathKnightAiObjectContextInternal::army_of_the_dead;
         creators["summon gargoyle"] = &DeathKnightAiObjectContextInternal::summon_gargoyle;
-        creators["anti magic shell"] = &DeathKnightAiObjectContextInternal::anti_magic_shell;
-        creators["anti magic zone"] = &DeathKnightAiObjectContextInternal::anti_magic_zone;
+        creators["anti-magic shell"] = &DeathKnightAiObjectContextInternal::anti_magic_shell;
+        creators["anti-magic zone"] = &DeathKnightAiObjectContextInternal::anti_magic_zone;
         creators["ghoul frenzy"] = &DeathKnightAiObjectContextInternal::ghoul_frenzy;
         creators["corpse explosion"] = &DeathKnightAiObjectContextInternal::corpse_explosion;
         // Frost
@@ -182,6 +184,7 @@ public:
         creators["deathchill"] = &DeathKnightAiObjectContextInternal::deathchill;
         creators["icebound fortitude"] = &DeathKnightAiObjectContextInternal::icebound_fortitude;
         creators["mind freeze"] = &DeathKnightAiObjectContextInternal::mind_freeze;
+        creators["mind freeze on enemy healer"] = &DeathKnightAiObjectContextInternal::mind_freeze_on_enemy_healer;
         creators["empower rune weapon"] = &DeathKnightAiObjectContextInternal::empower_rune_weapon;
         creators["hungering cold"] = &DeathKnightAiObjectContextInternal::hungering_cold;
         creators["unbreakable armor"] = &DeathKnightAiObjectContextInternal::unbreakable_armor;

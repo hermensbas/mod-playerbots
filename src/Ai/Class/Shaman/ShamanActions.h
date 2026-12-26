@@ -557,6 +557,13 @@ public:
         CastTotemAction(botAI, "fire resistance totem", "fire resistance") {}
 };
 
+class CastGroundingTotemAction : public CastTotemAction
+{
+public:
+    CastGroundingTotemAction(PlayerbotAI* botAI) :
+        CastTotemAction(botAI, "grounding totem", "") {}
+};
+
 class CastWrathOfAirTotemAction : public CastTotemAction
 {
 public:

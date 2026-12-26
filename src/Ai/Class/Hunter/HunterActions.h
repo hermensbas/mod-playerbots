@@ -118,7 +118,7 @@ class CastScareBeastCcAction : public CastSpellAction
 {
 public:
     CastScareBeastCcAction(PlayerbotAI* botAI) :
-        CastSpellAction(botAI, "scare beast on cc") {}
+        CastSpellAction(botAI, "scare beast") {}
     Value<Unit*>* GetTargetValue() override;
     bool Execute(Event event) override;
 };
@@ -356,6 +356,14 @@ class CastImmolationTrapAction : public CastSpellAction
 public:
     CastImmolationTrapAction(PlayerbotAI* botAI) :
         CastSpellAction(botAI, "immolation trap") {}
+    bool isUseful() override;
+};
+
+class CastFrostTrapAction : public CastSpellAction
+{
+public:
+    CastFrostTrapAction(PlayerbotAI* botAI) :
+        CastSpellAction(botAI, "frost trap") {}
     bool isUseful() override;
 };
 

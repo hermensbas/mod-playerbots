@@ -93,8 +93,8 @@ void GenericMageStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     RangedCombatStrategy::InitTriggers(triggers);
 
     // Threat Triggers
-    triggers.push_back(new TriggerNode("high threat", { NextAction("mirror image", 60.0f) }));
-    triggers.push_back(new TriggerNode("medium threat", { NextAction("invisibility", 30.0f) }));
+    triggers.push_back(
+        new TriggerNode("medium threat", { NextAction("mirror image", 60.0f), NextAction("invisibility", 30.0f) }));
 
     // Defensive Triggers
     triggers.push_back(new TriggerNode("critical health", { NextAction("ice block", 90.0f) }));
@@ -124,6 +124,7 @@ void GenericMageStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     // Counterspell / Spellsteal Triggers
     triggers.push_back(new TriggerNode("spellsteal", { NextAction("spellsteal", 40.0f) }));
     triggers.push_back(new TriggerNode("counterspell on enemy healer", { NextAction("counterspell on enemy healer", 40.0f) }));
+    triggers.push_back(new TriggerNode("counterspell", { NextAction("counterspell", 39.0f) }));
 }
 
 void MageCureStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)

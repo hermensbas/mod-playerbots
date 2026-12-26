@@ -40,22 +40,6 @@ void DestructionWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
             }
         )
     );
-    triggers.push_back(
-        new TriggerNode(
-            "conflagrate",
-            {
-                NextAction("conflagrate", 19.5f)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "chaos bolt",
-            {
-                NextAction("chaos bolt", 19.0f)
-            }
-        )
-    );
 
     // Note: Corruption won't be used after the character learns Incinerate at level 64
     triggers.push_back(

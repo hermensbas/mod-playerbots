@@ -162,7 +162,7 @@ END_SPELL_ACTION()
 BEGIN_MELEE_SPELL_ACTION(CastAntiMagicShellAction, "anti magic shell")
 END_SPELL_ACTION()
 
-BEGIN_MELEE_SPELL_ACTION(CastAntiMagicZoneAction, "anti magic zone")
+BEGIN_MELEE_SPELL_ACTION(CastAntiMagicZoneAction, "anti-magic zone")
 END_SPELL_ACTION()
 
 class CastChainsOfIceAction : public CastSpellAction

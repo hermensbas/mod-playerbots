@@ -60,17 +60,17 @@ bool ArcaneIntellectTrigger::IsActive()
 
 bool MageArmorTrigger::IsActive()
 {
+    // Also when the bot does not know it: the action then takes Ice Armor or Frost Armor.
     Unit* target = GetTarget();
-    return botAI->HasSpell("mage armor") && !botAI->HasAura("mage armor", target) &&
-           !botAI->HasAura("ice armor", target) && !botAI->HasAura("frost armor", target) &&
+    return !botAI->HasAura("mage armor", target) && !botAI->HasAura("ice armor", target) && !botAI->HasAura("frost armor", target) &&
            !botAI->HasAura("molten armor", target);
 }
 
 bool MoltenArmorTrigger::IsActive()
 {
+    // Also when the bot does not know it: the action then takes Mage Armor, Ice Armor or Frost Armor.
     Unit* target = GetTarget();
-    return botAI->HasSpell("molten armor") && !botAI->HasAura("molten armor", target) &&
-           !botAI->HasAura("ice armor", target) && !botAI->HasAura("frost armor", target) &&
+    return !botAI->HasAura("molten armor", target) && !botAI->HasAura("ice armor", target) && !botAI->HasAura("frost armor", target) &&
            !botAI->HasAura("mage armor", target);
 }
 

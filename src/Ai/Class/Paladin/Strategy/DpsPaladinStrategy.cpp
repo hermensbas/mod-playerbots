@@ -104,6 +104,13 @@ void DpsPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     GenericPaladinStrategy::InitTriggers(triggers);
 
+    // cmangos RetributionPaladinCcStrategy
+    triggers.push_back(
+        new TriggerNode("repentance on enemy healer", { NextAction("repentance on enemy healer", ACTION_INTERRUPT) }));
+    triggers.push_back(
+        new TriggerNode("repentance on snare target", { NextAction("repentance on snare target", ACTION_INTERRUPT) }));
+    triggers.push_back(new TriggerNode("repentance interrupt", { NextAction("repentance", ACTION_INTERRUPT) }));
+
     triggers.push_back(
         new TriggerNode(
             "art of war",

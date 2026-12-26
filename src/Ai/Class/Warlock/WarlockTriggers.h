@@ -45,7 +45,7 @@ class UnendingBreathOnPartyTrigger : public BuffOnPartyTrigger
 {
 public:
     UnendingBreathOnPartyTrigger(PlayerbotAI* botAI)
-        : BuffOnPartyTrigger(botAI, "unending breath on party", 4 * IN_MILLISECONDS) {}
+        : BuffOnPartyTrigger(botAI, "unending breath", 4 * IN_MILLISECONDS) {}
     bool IsActive() override;
 };
 

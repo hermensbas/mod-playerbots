@@ -28,5 +28,6 @@ void GenericRogueNonCombatStrategy::InitTriggers(std::vector<TriggerNode*>& trig
         new TriggerNode("off hand weapon no enchant",
                         { NextAction("use best off hand poison", ACTION_HIGH - 1) }));
 
-    triggers.push_back(new TriggerNode("often", { NextAction("unstealth", 30.0f) }));
+    // cmangos: when it walks on. A rogue that rests after Vanish stays hidden.
+    triggers.push_back(new TriggerNode("unstealth", { NextAction("unstealth", 30.0f) }));
 }

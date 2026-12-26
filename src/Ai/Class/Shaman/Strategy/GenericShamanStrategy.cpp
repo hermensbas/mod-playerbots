@@ -21,12 +21,21 @@ public:
         creators["cleansing totem"] = &cleansing_totem;
         creators["wrath of air totem"] = &wrath_of_air_totem;
         creators["windfury totem"] = &windfury_totem;
+        creators["water shield"] = &water_shield;
         creators["cleanse spirit"] = &cleanse_spirit;
         creators["cleanse spirit poison on party"] = &cleanse_spirit_poison_on_party;
         creators["cleanse spirit disease on party"] = &cleanse_spirit_disease_on_party;
     }
 
 private:
+    // Water Shield comes at level 20.
+    static ActionNode* water_shield([[maybe_unused]] PlayerbotAI* botAI)
+    {
+        return new ActionNode("water shield",
+                              /*P*/ {},
+                              /*A*/ { NextAction("lightning shield") },
+                              /*C*/ {});
+    }
     // Passthrough totems are set up so lower level shamans will still cast totems.
     // Totem of Wrath -> Flametongue Totem -> Searing Totem
     // Magma Totem -> Searing Totem

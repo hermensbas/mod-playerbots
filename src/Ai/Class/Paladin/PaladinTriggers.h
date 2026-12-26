@@ -49,8 +49,8 @@ DEBUFF_TRIGGER(JudgementOfWisdomTrigger, "judgement of wisdom");
 DEBUFF_TRIGGER(ConsecrationTrigger, "consecration");
 
 // repentance triggers
-INTERRUPT_HEALER_TRIGGER(RepentanceOnHealerTrigger, "repentance on enemy healer");
-SNARE_TRIGGER(RepentanceSnareTrigger, "repentance on snare target");
+INTERRUPT_HEALER_TRIGGER(RepentanceOnHealerTrigger, "repentance");
+SNARE_TRIGGER(RepentanceSnareTrigger, "repentance");
 INTERRUPT_TRIGGER(RepentanceInterruptTrigger, "repentance");
 
 class HammerOfJusticeInterruptSpellTrigger : public InterruptSpellTrigger

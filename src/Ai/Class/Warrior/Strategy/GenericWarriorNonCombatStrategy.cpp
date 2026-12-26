@@ -17,7 +17,7 @@ private:
     {
         return new ActionNode(
             "berserker rage",
-            /*P*/ { NextAction("berserker stance") },
+            /*P*/ {},
             /*A*/ {},
             /*C*/ {}
         );
