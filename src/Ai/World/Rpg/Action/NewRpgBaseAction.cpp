@@ -2181,9 +2181,8 @@ bool NewRpgBaseAction::TryUseQuestItem(ObjectGuid& pursuedGO, ObjectGuid& pursue
                     (picksObject && go->HasGameObjectFlag(GO_FLAG_NOT_SELECTABLE)))
                     return false;
 
-                // Often a creature counts that comes out of the object ("Our Only Hope").
-                return needs.entries.contains(-int32(go->GetEntry())) ||
-                       ((needs.onlyItems || needs.isSourceItem) && IsOpenedByItem(go, itemEntry));
+                // Often a creature counts that comes out of the object, such as a prisoner in a cage.
+                return needs.entries.contains(-int32(go->GetEntry())) || IsOpenedByItem(go, itemEntry);
             };
 
             // commitment first
