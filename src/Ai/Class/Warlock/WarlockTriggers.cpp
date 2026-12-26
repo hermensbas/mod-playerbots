@@ -5,6 +5,7 @@
  */
 
 #include "WarlockTriggers.h"
+#include "EstimatedLifetimeValue.h"
 #include "GenericTriggers.h"
 #include "Player.h"
 #include "PlayerbotAI.h"
@@ -143,8 +144,8 @@ bool CurseOfTheElementsTrigger::IsActive()
             return false;
     }
 
-    // Use default BuffTrigger logic for the rest (only trigger if debuff is missing or expiring)
-    return BuffTrigger::IsActive();
+    // It costs a turn, so not on an enemy that dies soon.
+    return BuffTrigger::IsActive() && LivesLongEnough(botAI, target, 15.0f);
 }
 
 // Checks if the target has a conflicting debuff that is equal to Curse of Weakness
