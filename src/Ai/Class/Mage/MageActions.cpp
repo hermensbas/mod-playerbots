@@ -151,6 +151,16 @@ Unit* CastFocusMagicOnPartyAction::GetTarget()
     return target;
 }
 
+// Away from the enemy. A stunned mage cannot turn, so it blinks where it looks.
+bool CastBlinkAction::Execute(Event event)
+{
+    Unit* target = AI_VALUE(Unit*, "current target");
+    if (target && !bot->HasUnitState(UNIT_STATE_CONTROLLED))
+        bot->SetOrientation(target->GetAngle(bot));
+
+    return CastBuffSpellAction::Execute(event);
+}
+
 // Only from an enemy that is very close. From the others the mage walks away, to a place without other creatures.
 bool CastBlinkBackAction::isUseful()
 {

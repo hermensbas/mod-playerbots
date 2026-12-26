@@ -104,6 +104,7 @@ public:
         creators["arcane power"] = &MageTriggerFactoryInternal::arcane_power;
         creators["presence of mind"] = &MageTriggerFactoryInternal::presence_of_mind;
         creators["fire ward"] = &MageTriggerFactoryInternal::fire_ward;
+        creators["blink"] = &MageTriggerFactoryInternal::blink;
         creators["frost ward"] = &MageTriggerFactoryInternal::frost_ward;
         creators["arcane blast stack"] = &MageTriggerFactoryInternal::arcane_blast_stack;
         creators["mirror image"] = &MageTriggerFactoryInternal::mirror_image;
@@ -131,6 +132,7 @@ private:
     static Trigger* presence_of_mind(PlayerbotAI* botAI) { return new PresenceOfMindTrigger(botAI); }
     static Trigger* frost_ward(PlayerbotAI* botAI) { return new FrostWardTrigger(botAI); }
     static Trigger* fire_ward(PlayerbotAI* botAI) { return new FireWardTrigger(botAI); }
+    static Trigger* blink(PlayerbotAI* botAI) { return new BlinkTrigger(botAI); }
     static Trigger* arcane_power(PlayerbotAI* botAI) { return new ArcanePowerTrigger(botAI); }
     static Trigger* hot_streak(PlayerbotAI* botAI) { return new HotStreakTrigger(botAI); }
     static Trigger* fireball(PlayerbotAI* botAI) { return new FireballTrigger(botAI); }
@@ -231,6 +233,7 @@ public:
         creators["frost ward"] = &MageAiObjectContextInternal::frost_ward;
         creators["mirror image"] = &MageAiObjectContextInternal::mirror_image;
         creators["focus magic on party"] = &MageAiObjectContextInternal::focus_magic_on_party;
+        creators["blink"] = &MageAiObjectContextInternal::blink;
         creators["blink back"] = &MageAiObjectContextInternal::blink_back;
         creators["use mana sapphire"] = &MageAiObjectContextInternal::use_mana_sapphire;
         creators["use mana emerald"] = &MageAiObjectContextInternal::use_mana_emerald;
@@ -292,6 +295,7 @@ private:
     static Action* counterspell_on_enemy_healer(PlayerbotAI* botAI) { return new CastCounterspellOnEnemyHealerAction(botAI); }
     static Action* mirror_image(PlayerbotAI* botAI) { return new CastMirrorImageAction(botAI); }
     static Action* focus_magic_on_party(PlayerbotAI* botAI) { return new CastFocusMagicOnPartyAction(botAI); }
+    static Action* blink(PlayerbotAI* botAI) { return new CastBlinkAction(botAI); }
     static Action* blink_back(PlayerbotAI* botAI) { return new CastBlinkBackAction(botAI); }
     static Action* use_mana_sapphire(PlayerbotAI* botAI) { return new UseManaSapphireAction(botAI); }
     static Action* use_mana_emerald(PlayerbotAI* botAI) { return new UseManaEmeraldAction(botAI); }

@@ -136,6 +136,14 @@ public:
     CastMirrorImageAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "mirror image") {}
 };
 
+// Out of a root or a stun.
+class CastBlinkAction : public CastBuffSpellAction
+{
+public:
+    CastBlinkAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "blink") {}
+    bool Execute(Event event) override;
+};
+
 class CastBlinkBackAction : public CastSpellAction
 {
 public:

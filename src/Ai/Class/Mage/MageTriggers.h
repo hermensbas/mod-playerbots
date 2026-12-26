@@ -64,6 +64,14 @@ public:
     bool IsActive() override;
 };
 
+// From cmangos: the mage is rooted or stunned.
+class BlinkTrigger : public Trigger
+{
+public:
+    BlinkTrigger(PlayerbotAI* botAI) : Trigger(botAI, "blink", 2) {}
+    bool IsActive() override { return bot->HasRootAura() || bot->HasStunAura(); }
+};
+
 class FireWardTrigger : public DeflectSpellTrigger
 {
 public:
