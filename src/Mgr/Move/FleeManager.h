@@ -27,6 +27,8 @@ public:
 
     float sumDistance;
     float minDistance;
+    // Another creature that does not fight yet would attack the bot here.
+    bool isNearOthers{false};
 };
 
 class FleeManager
@@ -35,7 +37,8 @@ public:
     FleeManager(Player* bot, float maxAllowedDistance, float followAngle, bool forceMaxDistance = false,
                 WorldPosition startPosition = WorldPosition());
 
-    bool CalculateDestination(float* rx, float* ry, float* rz);
+    // With `onlyQuiet`, only a place where no other creature joins the fight.
+    bool CalculateDestination(float* rx, float* ry, float* rz, bool onlyQuiet = false);
     bool isUseful();
 
 private:

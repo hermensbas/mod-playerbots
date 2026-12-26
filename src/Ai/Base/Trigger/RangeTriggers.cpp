@@ -6,48 +6,42 @@
 
 #include "RangeTriggers.h"
 #include "MoveSplineInit.h"
+#include "Pet.h"
 #include "PlayerbotAIConfig.h"
 #include "Playerbots.h"
 #include "ServerFacade.h"
 #include "SharedDefines.h"
 
+// From cmangos EnemyTooCloseForSpellTrigger: a bot that is much faster than the enemy can win distance.
+static bool IsSlowedAgainst(Unit* target, Player* bot, float maxPart = 0.65f)
+{
+    return target->GetSpeed(MOVE_RUN) <= bot->GetSpeed(MOVE_RUN) * maxPart;
+}
+
+// cmangos HasBreakableCC and HasUnBreakableCC: the enemy cannot follow now. Not for fear, that enemy leaves by itself.
+static bool CannotFollow(Unit* target)
+{
+    return target->isFrozen() || target->HasRootAura() || target->HasStunAura() || target->HasConfuseAura();
+}
+
+// From cmangos SwitchToRangedTrigger: a hunter wins the distance for a shot only from an enemy that is half as fast. And
+// without a pet it stays, and finishes a creature that is weaker than itself.
+static bool CanHunterWinDistance(Unit* target, Player* bot)
+{
+    constexpr float HALF = 0.5f;
+
+    Pet const* pet = bot->GetPet();
+    bool const isAlmostDead = (!pet || !pet->IsAlive()) && target->IsCreature() && target->GetHealthPct() < 50.0f &&
+                              target->GetHealth() < bot->GetHealth();
+    return IsSlowedAgainst(target, bot, HALF) && !isAlmostDead;
+}
+
 bool EnemyTooCloseForSpellTrigger::IsActive()
 {
     Unit* target = AI_VALUE(Unit*, "current target");
-    return target && (target->GetVictim() != bot || target->isFrozen() || target->HasRootAura()) &&
+    return target &&
+           (target->GetVictim() != bot || CannotFollow(target) || IsSlowedAgainst(target, bot)) &&
            target->GetObjectSize() <= 10.0f && target->IsWithinCombatRange(bot, MIN_MELEE_REACH);
-    //     Unit* target = AI_VALUE(Unit*, "current target");
-    //     if (!target)
-    //     {
-    //         return false;
-    //     }
-
-    //     if (target->GetTarget() == bot->GetGUID() && !bot->GetGroup() && !target->HasUnitState(UNIT_STATE_ROOT) &&
-    //     GetSpeedInMotion(target) > GetSpeedInMotion(bot) * 0.65f)
-    //         return false;
-
-    //     bool isBoss = false;
-    //     bool isRaid = false;
-    //     float combatReach = bot->GetCombatReach() + target->GetCombatReach();
-    //     float targetDistance = ServerFacade::instance().GetDistance2d(bot, target) + combatReach;
-    //     if (target->IsCreature())
-    //     {
-    //         Creature* creature = botAI->GetCreature(target->GetGUID());
-    //             if (creature)
-    //             {
-    //                 isBoss = creature->isWorldBoss();
-    //             }
-    //     }
-
-    //     if (bot->GetMap() && bot->GetMap()->IsRaid())
-    //         isRaid = true;
-
-    // //    if (isBoss || isRaid)
-    // //        return ServerFacade::instance().IsDistanceLessThan(targetDistance, (sPlayerbotAIConfig.TooCloseDistance +
-    // combatReach) / 2);
-
-    //     return ServerFacade::instance().IsDistanceLessOrEqualThan(targetDistance, (sPlayerbotAIConfig.TooCloseDistance +
-    //     combatReach / 2));
 }
 
 bool EnemyTooCloseForAutoShotTrigger::IsActive()
@@ -65,30 +59,8 @@ bool EnemyTooCloseForAutoShotTrigger::IsActive()
     if (spellId && bot->GetSpellHistory()->HasCooldown(spellId))
         trapToCast = false;
 
-    return !trapToCast && (target->GetVictim() != bot || target->isFrozen() || target->HasRootAura()) &&
-           bot->IsWithinMeleeRange(target);
-
-    // if (target->GetTarget() == bot->GetGUID() && !bot->GetGroup() && !target->HasUnitState(UNIT_STATE_ROOT) &&
-    // GetSpeedInMotion(target) > GetSpeedInMotion(bot) * 0.65f)
-    //     return false;
-
-    // bool isBoss = false;
-    // bool isRaid = false;
-    // float combatReach = bot->GetCombatReach() + target->GetCombatReach();
-    // float targetDistance = ServerFacade::instance().GetDistance2d(bot, target) + combatReach;
-    // if (target->IsCreature())
-    // {
-    //     Creature* creature = botAI->GetCreature(target->GetGUID());
-    //     if (creature)
-    //     {
-    //         isBoss = creature->isWorldBoss();
-    //     }
-    // }
-
-    // if (bot->GetMap() && bot->GetMap()->IsRaid())
-    //     isRaid = true;
-
-    // return ServerFacade::instance().IsDistanceLessOrEqualThan(targetDistance, 5.0f);
+    return !trapToCast && bot->IsWithinMeleeRange(target) &&
+           (target->GetVictim() != bot || CannotFollow(target) || CanHunterWinDistance(target, bot));
 }
 
 bool EnemyTooCloseForShootTrigger::IsActive()

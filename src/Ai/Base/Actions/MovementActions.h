@@ -86,7 +86,7 @@ protected:
     void ClearIdleState();
     void UpdateMovementState();
     // Runs two times the flee range to the place that is farthest from all enemies.
-    bool RunFromEnemies(Unit* target);
+    bool RunFromEnemies(Unit* target, bool onlyQuiet = false);
     bool MoveAway(Unit* target, float distance = sPlayerbotAIConfig.FleeDistance, bool backwards = false);
     bool MoveFromGroup(float distance);
     bool Move(float angle, float distance);

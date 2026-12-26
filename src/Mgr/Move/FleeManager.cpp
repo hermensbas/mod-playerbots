@@ -37,6 +37,11 @@ void FleeManager::calculateDistanceToCreatures(FleePoint* point)
         point->sumDistance += d;
         if (point->minDistance < 0 || point->minDistance > d)
             point->minDistance = d;
+
+        Creature* creature = unit->ToCreature();
+        if (creature && !creature->GetVictim() && creature->IsHostileTo(bot) &&
+            d < creature->GetAttackDistance(bot) + sPlayerbotAIConfig.FollowDistance)
+            point->isNearOthers = true;
     }
 }
 
@@ -133,6 +138,9 @@ void FleeManager::cleanup(std::vector<FleePoint*>& points)
 
 bool FleeManager::isBetterThan(FleePoint* point, FleePoint* other)
 {
+    if (point->isNearOthers != other->isNearOthers)
+        return other->isNearOthers;
+
     return point->sumDistance - other->sumDistance > 0;
 }
 
@@ -149,13 +157,13 @@ FleePoint* FleeManager::selectOptimalDestination(std::vector<FleePoint*>& points
     return best;
 }
 
-bool FleeManager::CalculateDestination(float* rx, float* ry, float* rz)
+bool FleeManager::CalculateDestination(float* rx, float* ry, float* rz, bool onlyQuiet)
 {
     std::vector<FleePoint*> points;
     calculatePossibleDestinations(points);
 
     FleePoint* point = selectOptimalDestination(points);
-    if (!point)
+    if (!point || (onlyQuiet && point->isNearOthers))
     {
         cleanup(points);
         return false;

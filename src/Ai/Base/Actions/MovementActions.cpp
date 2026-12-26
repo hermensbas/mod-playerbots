@@ -1374,7 +1374,7 @@ void MovementAction::ClearIdleState()
     context->GetValue<PositionMap&>("position")->Get()["random"].Reset();
 }
 
-bool MovementAction::RunFromEnemies(Unit* target)
+bool MovementAction::RunFromEnemies(Unit* target, bool onlyQuiet)
 {
     float const distance = 2.0f * botAI->GetRange("flee");
     FleeManager manager(bot, distance, bot->GetAngle(target) + M_PI);
@@ -1383,10 +1383,14 @@ bool MovementAction::RunFromEnemies(Unit* target)
 
     // Without a place that is farther from the enemies, the bot at least gets away from the target.
     float x, y, z;
-    if (!manager.CalculateDestination(&x, &y, &z))
-        return MoveAway(target, distance);
+    if (!manager.CalculateDestination(&x, &y, &z, onlyQuiet))
+        return !onlyQuiet && MoveAway(target, distance);
 
-    return MoveTo(bot->GetMapId(), x, y, z, false, false, false, false, MovementPriority::MOVEMENT_COMBAT);
+    if (!MoveTo(bot->GetMapId(), x, y, z, false, false, false, false, MovementPriority::MOVEMENT_COMBAT))
+        return false;
+
+    EmitDebugMove("RunFromEnemies", "mmap", x, y, z);
+    return true;
 }
 
 bool MovementAction::MoveAway(Unit* target, float distance, bool backwards)
@@ -1395,7 +1399,6 @@ bool MovementAction::MoveAway(Unit* target, float distance, bool backwards)
     {
         return false;
     }
-    EmitDebugMove("MoveAway", "mmap", target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
     float init_angle = target->GetAngle(bot);
     for (float delta = 0; delta <= M_PI / 2; delta += M_PI / 8)
     {
@@ -1416,6 +1419,8 @@ bool MovementAction::MoveAway(Unit* target, float distance, bool backwards)
         if (MoveTo(target->GetMapId(), dx, dy, dz, false, false, true, exact, MovementPriority::MOVEMENT_COMBAT, false,
                    backwards))
         {
+            // Only when the bot starts to move: the rule comes again on every tick.
+            EmitDebugMove("MoveAway", backwards ? "backwards" : "mmap", dx, dy, dz);
             return true;
         }
         if (delta == 0)
@@ -1439,6 +1444,7 @@ bool MovementAction::MoveAway(Unit* target, float distance, bool backwards)
         if (MoveTo(target->GetMapId(), dx, dy, dz, false, false, true, exact, MovementPriority::MOVEMENT_COMBAT, false,
                    backwards))
         {
+            EmitDebugMove("MoveAway", backwards ? "backwards" : "mmap", dx, dy, dz);
             return true;
         }
     }
@@ -1619,7 +1625,15 @@ void MovementAction::DoMovePoint(Unit* unit, float x, float y, float z, bool gen
 
 bool FleeAction::Execute(Event /*event*/)
 {
-    return MoveAway(AI_VALUE(Unit*, "current target"), sPlayerbotAIConfig.FleeDistance, true);
+    // From an enemy that attacks the bot and cannot follow well now (EnemyTooCloseForSpellTrigger) the bot runs, as in
+    // cmangos: backwards it is a third slower, and often not faster than a slowed enemy. It goes to the place that is the
+    // farthest from all creatures. Where another one would join the fight, it stays and fights.
+    Unit* target = AI_VALUE(Unit*, "current target");
+    bool const isAttacked = target && target->GetVictim() == bot;
+    if (isAttacked && !bot->GetMap()->IsDungeon())
+        return RunFromEnemies(target, true);
+
+    return MoveAway(target, sPlayerbotAIConfig.FleeDistance, !isAttacked);
 }
 
 bool FleeAction::isUseful()

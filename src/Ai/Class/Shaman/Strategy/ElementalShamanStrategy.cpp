@@ -26,6 +26,9 @@ void ElementalShamanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     GenericShamanStrategy::InitTriggers(triggers);
 
+    // As every other class that casts, also in cmangos (RangedCombatStrategy).
+    triggers.push_back(new TriggerNode("enemy too close for spell", { NextAction("flee", ACTION_MOVE + 9) }));
+
     // Totem Triggers
     triggers.push_back(
         new TriggerNode(
