@@ -60,6 +60,9 @@ namespace
 constexpr float NO_PROGRESS_DISTANCE = 1.0f;
 constexpr float NO_PROGRESS_MIN_TRIP = 2.0f;
 
+// How far the floor of a platform without a navmesh may be from the goal of a move.
+constexpr float PLATFORM_FLOOR_RANGE = 5.0f;
+
 // A navmesh path for a short trip that ends farther than this from the destination did not arrive; the
 // node route is tried (the accept distance of the probe in TravelNodeMap::getFullPath).
 constexpr float DIRECT_PATH_REACH_DISTANCE = 10.0f;
@@ -506,60 +509,28 @@ bool MovementAction::MoveTo(uint32 mapId, float x, float y, float z, bool /*idle
             return true;
         }
     }
-    else if (exact_waypoint || disableMoveSplinePath || !generatePath)
+    else
     {
-        float distance = bot->GetExactDist(x, y, z);
+        float const distance = bot->GetExactDist(x, y, z);
         if (distance > 0.01f)
         {
+            // Without a path the engine moves the bot in a straight line, through the geometry. Refuse that move. Only to
+            // an exact point that the bot sees the line is good: a platform without a navmesh (the gunships of Icecrown
+            // Citadel). A partial path to a target that is far from the mesh is still a real navmesh path.
+            if (generatePath && !GeneratePath(x, y, z, RELAXED_PATH_ACCEPT_MASK).reachable &&
+                (!(exact_waypoint || disableMoveSplinePath) || !bot->IsWithinLOS(x, y, z)))
+                return false;
+
             if (bot->IsSitState())
                 bot->SetStandState(UNIT_STAND_STATE_STAND);
-
-            // bot->CastStop();
 
             DoMovePoint(bot, x, y, z, generatePath, backwards);
             float delay = IN_MILLISECONDS * MoveDelay(distance, backwards);
             if (lessDelay)
-            {
                 delay -= botAI->GetReactDelay();
-            }
             delay = std::max(.0f, delay);
             delay = std::min((float)sPlayerbotAIConfig.MaxWaitForMove, delay);
             AI_VALUE(LastMovement&, "last movement").Set(mapId, x, y, z, bot->GetOrientation(), delay, priority);
-            return true;
-        }
-    }
-    else
-    {
-        // Direct dispatch — engine MovePoint(generatePath=true) handles
-        // pathfinding. Avoid ±z probes: their "shortest path" preference
-        // can pick an unreachable ledge and air-walk via NOPATH fallback.
-        float distance = bot->GetExactDist(x, y, z);
-        if (distance > 0.01f)
-        {
-            // Reachability gate: on NOPATH the engine's MovePoint falls
-            // back to a straight 2-point spline, gliding the bot through
-            // geometry to an unreachable target. Probe first and refuse
-            // the move instead. Flying/swimming dispatches keep
-            // generatePath false and are unaffected.
-            if (generatePath)
-            {
-                // A partial path to a target that is far from the mesh is still a real navmesh path.
-                PathResult probe = GeneratePath(x, y, z, RELAXED_PATH_ACCEPT_MASK);
-                if (!probe.reachable)
-                    return false;
-            }
-
-            if (bot->IsSitState())
-                bot->SetStandState(UNIT_STAND_STATE_STAND);
-
-            DoMovePoint(bot, x, y, z, generatePath, backwards);
-            float delay = IN_MILLISECONDS * MoveDelay(distance, backwards);
-            if (lessDelay)
-                delay -= botAI->GetReactDelay();
-            delay = std::max(.0f, delay);
-            delay = std::min((float)sPlayerbotAIConfig.MaxWaitForMove, delay);
-            AI_VALUE(LastMovement&, "last movement")
-                .Set(mapId, x, y, z, bot->GetOrientation(), delay, priority);
             return true;
         }
     }
@@ -1415,6 +1386,12 @@ PathResult MovementAction::GeneratePath(float x, float y, float z, uint32 accept
     // A path that was not built (invalid coordinates) has the type BLANK and no points.
     result.reachable = result.pathType != PATHFIND_BLANK && !gen.GetPath().empty() &&
                        !(result.pathType & (~acceptMask));
+
+    // Some platforms are objects without a navmesh: of the Lich King, of Malygos, the decks of the gunships. A straight
+    // line is the only way to move there. In the open world such a line goes through hills and walls.
+    if (!result.reachable && (result.pathType & PATHFIND_NOT_USING_PATH) && bot->GetMap()->Instanceable())
+        result.reachable = bot->IsWithinLOS(x, y, z) && std::fabs(bot->GetMapHeight(x, y, z) - z) < PLATFORM_FLOOR_RANGE;
+
     result.points = gen.GetPath();
     result.actualEnd = gen.GetActualEndPosition();
     result.end = gen.GetEndPosition();
