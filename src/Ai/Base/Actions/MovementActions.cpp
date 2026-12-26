@@ -63,6 +63,9 @@ constexpr float NO_PROGRESS_MIN_TRIP = 2.0f;
 // How far the floor of a platform without a navmesh may be from the goal of a move.
 constexpr float PLATFORM_FLOOR_RANGE = 5.0f;
 
+// A bot on its way thinks again after this distance.
+constexpr float LOOK_AROUND_DISTANCE = 20.0f;
+
 // A navmesh path for a short trip that ends farther than this from the destination did not arrive; the
 // node route is tried (the accept distance of the probe in TravelNodeMap::getFullPath).
 constexpr float DIRECT_PATH_REACH_DISTANCE = 10.0f;
@@ -990,19 +993,17 @@ void MovementAction::WaitForReach(float distance)
 {
     float delay = IN_MILLISECONDS * MoveDelay(distance) + sPlayerbotAIConfig.ReactDelay;
 
-    if (delay > sPlayerbotAIConfig.MaxWaitForMove)
-        delay = sPlayerbotAIConfig.MaxWaitForMove;
+    // A bot sees the creatures on its way only when it thinks again, and it looks about 24 yards ahead
+    // (GrindTargetValue::IsAboutToAttack). On foot this limit is 3 seconds, as in cmangos, on a mount half of it.
+    float maxDelay = sPlayerbotAIConfig.MaxWaitForMove;
+    if (bot->IsAlive() && !bot->IsFlying())
+        maxDelay = std::min(maxDelay, IN_MILLISECONDS * LOOK_AROUND_DISTANCE / bot->GetSpeed(MOVE_RUN));
 
-    // Deliberately NOT clamped to globalCoolDown while a target exists
-    // (the reference keeps this disabled too): a lingering grind or
-    // combat target would collapse the whole movement commitment to
-    // 0.5s, so every re-entry cancels the in-flight spline and
-    // re-dispatches — bots visibly jitter back and forward mid-route.
-    // Unit* target = *botAI->GetAiObjectContext()->GetValue<Unit*>("current target");
-    // Unit* player = *botAI->GetAiObjectContext()->GetValue<Unit*>("enemy player target");
-    // if ((player || target) && delay > sPlayerbotAIConfig.GlobalCoolDown)
-    //     delay = sPlayerbotAIConfig.GlobalCoolDown;
+    if (delay > maxDelay)
+        delay = maxDelay;
 
+    // Not shorter while the bot has a target (cmangos has that switched off too): each new call would cancel the move
+    // and send it again, and the bot would jitter on its way.
     if (delay < 0)
         delay = 0;
 
