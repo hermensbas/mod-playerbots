@@ -4645,31 +4645,53 @@ void PlayerbotAI::RequestSpellInterrupt()
         spellInterruptRequested = true;
 }
 
+// The conditions of Spell::EffectInterruptCast (cmangos Unit::IsInterruptible).
+static bool CastsInterruptibleSpell(Unit* target)
+{
+    for (CurrentSpellTypes const type : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
+    {
+        Spell const* current = target->GetCurrentSpell(type);
+        if (!current || (current->getState() != SPELL_STATE_CASTING &&
+                         (current->getState() != SPELL_STATE_PREPARING || current->GetCastTime() <= 0)))
+            continue;
+
+        SpellInfo const* info = current->m_spellInfo;
+        bool const canInterrupt = type == CURRENT_GENERIC_SPELL
+                                      ? info->InterruptFlags & SPELL_INTERRUPT_FLAG_INTERRUPT
+                                      : info->ChannelInterruptFlags & CHANNEL_INTERRUPT_FLAG_INTERRUPT;
+        if (canInterrupt && info->PreventionType == SPELL_PREVENTION_TYPE_SILENCE)
+            return true;
+    }
+
+    return false;
+}
+
+// cmangos PlayerbotAI::IsInterruptableSpellCasting. A stun interrupts too: Hammer of Justice, Repentance, Bash.
 bool PlayerbotAI::IsInterruptableSpellCasting(Unit* target, std::string const spell)
 {
     if (!IsValidUnit(target))
         return false;
 
     uint32 spellid = aiObjectContext->GetValue<uint32>("spell id", spell)->Get();
-    if (!spellid || !target->IsNonMeleeSpellCast(true))
+    if (!spellid || !CastsInterruptibleSpell(target))
         return false;
 
     SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellid);
-    if (!spellInfo)
+    if (!spellInfo || target->IsImmunedToSpell(spellInfo, bot))
         return false;
 
     for (uint8 i = EFFECT_0; i <= EFFECT_2; i++)
+        if (target->IsImmunedToSpellEffect(spellInfo, i, bot))
+            return false;
+
+    for (uint8 i = EFFECT_0; i <= EFFECT_2; i++)
     {
-        if ((spellInfo->InterruptFlags & SPELL_INTERRUPT_FLAG_INTERRUPT) &&
-            spellInfo->PreventionType == SPELL_PREVENTION_TYPE_SILENCE)
+        if (spellInfo->Effects[i].Effect == SPELL_EFFECT_INTERRUPT_CAST)
             return true;
 
-        if (spellInfo->Effects[i].Effect == SPELL_EFFECT_INTERRUPT_CAST &&
-            !target->IsImmunedToSpellEffect(spellInfo, i))
-            return true;
-
-        if ((spellInfo->Effects[i].Effect == SPELL_EFFECT_APPLY_AURA) &&
-            spellInfo->Effects[i].ApplyAuraName == SPELL_AURA_MOD_SILENCE)
+        if (spellInfo->Effects[i].Effect == SPELL_EFFECT_APPLY_AURA &&
+            (spellInfo->Effects[i].ApplyAuraName == SPELL_AURA_MOD_SILENCE ||
+             spellInfo->Effects[i].ApplyAuraName == SPELL_AURA_MOD_STUN))
             return true;
     }
 
