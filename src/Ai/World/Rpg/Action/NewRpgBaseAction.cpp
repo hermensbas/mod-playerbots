@@ -922,7 +922,8 @@ bool NewRpgBaseAction::MoveRandomNear(float moveStep, MovementPriority priority,
     bool const isInWater = botAI->IsInWater();
     uint32 const acceptMask = RELAXED_PATH_ACCEPT_MASK | (isInWater ? PATHFIND_NOT_USING_PATH : 0);
     // Retry random samples so one bad roll doesn't lock the bot in place.
-    for (int attempt = 0; attempt < 8; ++attempt)
+    constexpr int ATTEMPTS = 8;
+    for (int attempt = 0; attempt < ATTEMPTS; ++attempt)
     {
         float distance = (0.4f + rand_norm() * 0.6f) * moveStep;
         float angle = (float)rand_norm() * 2 * static_cast<float>(M_PI);
@@ -935,7 +936,16 @@ bool NewRpgBaseAction::MoveRandomNear(float moveStep, MovementPriority priority,
         if (!path.reachable)
             continue;
 
-        if (!map->CanReachPositionAndGetValidCoords(bot, dx, dy, dz))
+        // A bot that stands in an object, such as a cage or an effigy, collides with it in every direction. Then the way
+        // on the navmesh is enough.
+        bool const isLastAttempt = attempt + 1 == ATTEMPTS;
+        if (isLastAttempt)
+        {
+            dx = path.actualEnd.x;
+            dy = path.actualEnd.y;
+            dz = path.actualEnd.z;
+        }
+        else if (!map->CanReachPositionAndGetValidCoords(bot, dx, dy, dz))
             continue;
 
         // A bot in the water looks around in the water, as in cmangos. On land it stays out of it. The deep sea is never
@@ -949,7 +959,7 @@ bool NewRpgBaseAction::MoveRandomNear(float moveStep, MovementPriority priority,
         // obstacles (trees, models) that aren't in the navmesh. The
         // smooth-path step can otherwise interpolate a waypoint inside
         // a tree, making the bot visibly walk through it.
-        if (!bot->IsWithinLOS(dx, dy, dz))
+        if (!isLastAttempt && !bot->IsWithinLOS(dx, dy, dz))
             continue;
 
         // Hand the validated nearby destination to the shared
