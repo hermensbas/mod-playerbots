@@ -5,6 +5,8 @@
  */
 
 #include "HunterTriggers.h"
+#include "BattlegroundEY.h"
+#include "BattlegroundWS.h"
 #include "GenericSpellActions.h"
 #include "GenericTriggers.h"
 #include "HunterActions.h"
@@ -169,4 +171,16 @@ bool VolleyChannelCheckTrigger::IsActive()
     }
 
     return false;
+}
+
+bool HuntersMarkTrigger::IsActive()
+{
+    // In a battleground the target changes all the time. There it is for the one with the flag, and for those who hide.
+    Unit* target = GetTarget();
+    if (target && target->IsPlayer() && bot->InBattleground() && target->getClass() != CLASS_ROGUE &&
+        target->getClass() != CLASS_DRUID && !target->HasAura(BG_WS_SPELL_WARSONG_FLAG) &&
+        !target->HasAura(BG_WS_SPELL_SILVERWING_FLAG) && !target->HasAura(BG_EY_NETHERSTORM_FLAG_SPELL))
+        return false;
+
+    return BuffTrigger::IsActive();
 }

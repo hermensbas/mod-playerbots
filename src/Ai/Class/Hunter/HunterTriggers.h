@@ -155,7 +155,7 @@ class HuntersMarkTrigger : public DebuffTrigger
 {
 public:
     HuntersMarkTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "hunter's mark", 1, true, 0.5f) {}
-    bool IsActive() override { return BuffTrigger::IsActive(); }
+    bool IsActive() override;
 };
 
 class ExplosiveShotTrigger : public DebuffTrigger

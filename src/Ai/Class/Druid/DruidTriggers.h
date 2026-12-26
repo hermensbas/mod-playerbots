@@ -115,6 +115,7 @@ class FaerieFireTrigger : public DebuffTrigger
 {
 public:
     FaerieFireTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "faerie fire", 1, false, 25.0f) {}
+    bool IsActive() override;
 };
 
 class FaerieFireFeralTrigger : public DebuffTrigger

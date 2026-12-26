@@ -150,3 +150,13 @@ bool HurricaneChannelCheckTrigger::IsActive()
 
     return false;
 }
+
+bool FaerieFireTrigger::IsActive()
+{
+    // On a player only so that he cannot hide. Otherwise it would cost a turn for every new enemy.
+    Unit* target = GetTarget();
+    if (target && target->IsPlayer() && target->getClass() != CLASS_ROGUE && target->getClass() != CLASS_DRUID)
+        return false;
+
+    return DebuffTrigger::IsActive();
+}
