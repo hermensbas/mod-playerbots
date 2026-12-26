@@ -19,8 +19,15 @@
 
 static constexpr uint32 SPELL_HEARTHSTONE = 8690;
 static constexpr uint32 SPELL_SCOURGESTONE = 54403;
+static constexpr uint32 SPELL_RECENTLY_BANDAGED = 11196;
 static constexpr uint32 SPELL_LEARNING_1 = 483;
+static constexpr float MAX_PLAYER_SPELL_RANGE = 40.0f;
 static constexpr uint32 SPELL_LEARNING_2 = 55884;
+
+// Bandages with the First Aid skill that they need, the best one first.
+static constexpr std::pair<uint32, uint32> BANDAGES[] = {
+    {400, 34722}, {350, 34721}, {325, 21991}, {300, 21990}, {225, 14530}, {200, 14529}, {175, 8545},
+    {150, 8544},  {125, 6451},  {100, 6450},  {75, 3531},   {50, 3530},   {20, 2581},   {1, 1251}};
 
 bool UseItemAction::Execute(Event event)
 {
@@ -565,6 +572,69 @@ bool UseManaPotion::isUseful()
 
     // Nobody heals a bot that is alone, so it keeps its potion for its health until it has almost no mana left.
     return bot->GetGroup() || AI_VALUE2(uint8, "mana", "self target") < sPlayerbotAIConfig.LowMana;
+}
+
+Item* UseBandageAction::FindUsableBandage() const
+{
+    for (auto const& [skill, itemId] : BANDAGES)
+        if (bot->GetSkillValue(SKILL_FIRST_AID) >= skill)
+            if (Item* bandage = bot->GetItemByEntry(itemId))
+                return bandage;
+
+    return nullptr;
+}
+
+bool UseBandageAction::Execute(Event /*event*/)
+{
+    Item* bandage = FindUsableBandage();
+    if (!bandage)
+    {
+        // Only with the cheat "item", see isPossible.
+        auto const best = std::find_if(std::begin(BANDAGES), std::end(BANDAGES), [this](auto const& entry)
+                                       { return bot->GetSkillValue(SKILL_FIRST_AID) >= entry.first; });
+        if (best == std::end(BANDAGES) || !bot->StoreNewItemInBestSlots(best->second, 5))
+            return false;
+
+        bandage = FindUsableBandage();
+    }
+
+    if (!bandage)
+        return false;
+
+    if (bot->isMoving())
+    {
+        bot->GetMotionMaster()->Clear();
+        bot->StopMoving();
+    }
+
+    return UseItem(bandage, ObjectGuid::Empty, nullptr, bot);
+}
+
+// Every hit ends it. A healer has better ways, and the tank of a dungeon holds the enemies (cmangos).
+bool UseBandageAction::isUseful()
+{
+    if (AI_VALUE(uint8, "my attacker count") || bot->HasAuraType(SPELL_AURA_PERIODIC_DAMAGE) ||
+        bot->HasAura(SPELL_RECENTLY_BANDAGED))
+        return false;
+
+    if (PlayerbotAI::IsHeal(bot) && bot->GetPowerPct(POWER_MANA) > 10.0f)
+        return false;
+
+    // Nobody sits down in sight of an enemy player, unless he is stunned, feared or polymorphed.
+    for (ObjectGuid const& guid : AI_VALUE(GuidVector, "nearest enemy players"))
+    {
+        Unit* enemy = botAI->GetUnit(guid);
+        if (enemy && enemy->IsAlive() && !enemy->HasUnitState(UNIT_STATE_CONTROLLED) &&
+            bot->IsWithinDistInMap(enemy, MAX_PLAYER_SPELL_RANGE) && bot->IsWithinLOSInMap(enemy))
+            return false;
+    }
+
+    return !PlayerbotAI::IsTank(bot) || !bot->GetMap()->IsDungeon();
+}
+
+bool UseBandageAction::isPossible()
+{
+    return bot->GetSkillValue(SKILL_FIRST_AID) && (botAI->HasCheat(BotCheatMask::item) || FindUsableBandage());
 }
 
 bool UseHearthStone::Execute(Event event)

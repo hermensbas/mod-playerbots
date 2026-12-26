@@ -6604,6 +6604,11 @@ bool PlayerbotAI::CanMove()
     if (bot->isFrozen() || bot->IsPolymorphed())
         return false;
 
+    // A step would end the bandage. A hit does that by itself.
+    if (Spell const* channel = bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+        channel && channel->GetSpellInfo()->Mechanic == MECHANIC_BANDAGE)
+        return false;
+
     // Check for the MM controlled slot types: feared, confused, fleeing, etc.
     if (bot->GetMotionMaster()->GetMotionSlotType(MOTION_SLOT_CONTROLLED) != NULL_MOTION_TYPE)
         return false;

@@ -78,6 +78,20 @@ public:
     bool isUseful() override;
 };
 
+// First Aid on itself, when nothing hits the bot.
+class UseBandageAction : public UseItemAction
+{
+public:
+    UseBandageAction(PlayerbotAI* botAI) : UseItemAction(botAI, "use bandage", true) {}
+
+    bool Execute(Event event) override;
+    bool isUseful() override;
+    bool isPossible() override;
+
+private:
+    Item* FindUsableBandage() const;
+};
+
 class UseHearthStone : public UseItemAction
 {
 public:

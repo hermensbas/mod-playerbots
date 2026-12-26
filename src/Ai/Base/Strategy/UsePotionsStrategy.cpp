@@ -34,6 +34,7 @@ void UsePotionsStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     // reactions, which do not wait for the other actions either.
     triggers.push_back(new TriggerNode(
         "critical health", { NextAction("healthstone", ACTION_EMERGENCY + 3) }));
+    triggers.push_back(new TriggerNode("low health", { NextAction("use bandage", ACTION_EMERGENCY - 1) }));
     triggers.push_back(
         new TriggerNode("medium mana", { NextAction("mana potion", ACTION_EMERGENCY) }));
 }
