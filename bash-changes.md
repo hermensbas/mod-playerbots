@@ -310,7 +310,7 @@ A full generation adds a place of the game data again, for example an innkeeper,
 
 | What | How it works now |
 |---|---|
-| Flying | A bot with a flying mount flies to a destination more than 150 yards away, where flying is allowed. It lands to fight, to talk and to use things (from cmangos). It also flies to a near place that it cannot reach on foot. |
+| Flying | A bot with a flying mount flies to a destination more than 150 yards away, where flying is allowed. It lands to fight, to talk and to use things (from cmangos). It also flies to a near place that it cannot reach on foot. It flies around a no-fly zone such as Dalaran. |
 | Home | After a random teleport, the home of the bot is the closest inn (from cmangos). |
 | Creatures on the way | A bot walks around hostile creatures also when its way begins or ends near them (from cmangos). It attacks a creature that is about to attack it, instead of walking past, also when that creature is up to 28 yards higher or lower (from cmangos). |
 | A creature that is far too strong | With more than 150 yards to go, a bot does not stop to fight a creature that is 6 or more levels higher. It runs on (from cmangos). |
@@ -331,6 +331,7 @@ A full generation adds a place of the game data again, for example an innkeeper,
 | Looking around | On its way, a bot looks for enemies every 20 yards, also on a mount. A bot that searches in the water swims around. |
 | Places without a way | When two bots cannot reach a place, the others leave it alone. 1 of 10 still tries. |
 | Standing still | A bot that repeats the same move for 30 seconds without getting anywhere gives up its trip or its target (from cmangos). |
+| No way out | When four trips in a row find no path from the same place, the bot stands in a tower or on a ledge. It uses its hearthstone, or goes to the graveyard when that is not ready. |
 | Flights | A bot takes a flight only at the flight master where it stands, to a place that this flight master offers. |
 | Platforms without a navmesh | At Malygos, at the Lich King and on the gunships of Icecrown Citadel, bots walk in a straight line to a point that they see. |
 | Ships, trams and lifts | A bot does not become a passenger of a ship, tram or lift that comes in below it. Only the bots of a player ride along, and bots in an instance. |
@@ -367,6 +368,7 @@ These rules are for bots in battlegrounds and in the world. All come from cmango
 | Too close | Hunter: Freezing Trap at its own feet. Priest: Psychic Scream. Warlock: Howl of Terror, and Fear at low health. Mage: Frost Nova, and Blink. After that the bot walks away. |
 | Too far | A death knight pulls its enemy with Death Grip. |
 | Melee enemies | A Balance or Restoration druid uses Entangling Roots. |
+| Without control | A stunned, feared or confused bot uses the spells that work in that moment, such as Divine Shield, Barkskin or Berserker Rage. A mage blinks out of a root or a stun. This is also for fights against creatures. |
 | Healers | A warlock stops the spell of an enemy healer with Spell Lock or Death Coil. |
 | Spells over time | An enemy player gets them, unless he is nearly dead. |
 
@@ -382,6 +384,17 @@ These rules are for bots in battlegrounds and in the world. All come from cmango
 | The enemy flag carrier | In a fight, a bot prefers him among the enemies near it, now also in the Eye of the Storm. |
 | Bots in each other | When two bots stand in each other and a player is near, one steps aside (from cmangos). |
 | Arena teams | The captain does not teleport its team to itself. Everybody joins the queue from where they are (from cmangos, against crashes). |
+
+## Cities
+
+A bot can visit a city of its side. This is off by default: set `Playerbots.RpgStatusProbWeight.GoCity` to a number above 0, for example 10. To test it, whisper `rpg status go city` to a bot.
+
+| What | How it works |
+|---|---|
+| Which city | Mostly the nearest one, sometimes one farther away (from cmangos). Shattrath from level 58, Dalaran from level 68. |
+| How often | At most once an hour, for bots of level 6 and higher (from cmangos). |
+| What it does there | It walks to a bank, a mailbox, an auctioneer and two others, such as a trainer or a battlemaster, and stays 15 to 60 seconds at each. A place that it cannot reach is skipped. |
+| Mail | At the mailbox it takes the money and the items out of its letters, and puts on what is better than its gear (from cmangos). It never pays for a letter. A letter with an item stays when the bags are full. |
 
 ## Removed
 
@@ -409,4 +422,5 @@ Whisper these to your bot.
 | Option | Default | What it does |
 |---|---|---|
 | `Playerbots.BotCheats` | `food,item,taxi,raid` | New: `item`. A bot that has no healing or mana potion left gets new ones for its level. |
+| `Playerbots.RpgStatusProbWeight.GoCity` | `0` | New. How often a bot visits a city, see [Cities](#cities). |
 | `Playerbots.TransportTeleportType` | `1` | `0` or `1`: the bot waits at the dock until its ship or zeppelin is there, then teleports to the far dock (after 10 minutes it teleports anyway). `2`: the bot teleports to the far dock at once. Bots never go on board. Elevators are always crossed at once. |
