@@ -130,6 +130,13 @@ public:
 
 // Summoning Spells
 
+class CastHealthFunnelAction : public CastSpellAction
+{
+public:
+    CastHealthFunnelAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "health funnel") {}
+    std::string const GetTargetName() override { return "pet target"; }
+};
+
 class CastSummonVoidwalkerAction : public CastBuffSpellAction
 {
 public:

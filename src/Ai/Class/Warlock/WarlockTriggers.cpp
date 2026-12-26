@@ -281,3 +281,11 @@ bool FearPvpTrigger::IsActive()
 
     return true;
 }
+
+bool HealthFunnelTrigger::IsActive()
+{
+    Pet* pet = bot->GetPet();
+    return pet && pet->IsAlive() && !bot->GetGroup() && !pet->getAttackers().empty() && bot->getAttackers().empty() &&
+           pet->GetHealthPct() < sPlayerbotAIConfig.LowHealth &&
+           bot->GetHealthPct() > sPlayerbotAIConfig.MediumHealth;
+}

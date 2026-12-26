@@ -165,6 +165,7 @@ public:
         creators["devour magic purge"] = &WarlockTriggerFactoryInternal::devour_magic_purge;
         creators["devour magic cleanse"] = &WarlockTriggerFactoryInternal::devour_magic_cleanse;
         creators["shadow ward"] = &WarlockTriggerFactoryInternal::shadow_ward;
+        creators["health funnel"] = &WarlockTriggerFactoryInternal::health_funnel;
         creators["backlash"] = &WarlockTriggerFactoryInternal::backlash;
         creators["corruption"] = &WarlockTriggerFactoryInternal::corruption;
         creators["corruption on attacker"] = &WarlockTriggerFactoryInternal::corruption_on_attacker;
@@ -226,6 +227,7 @@ private:
     static Trigger* spell_lock(PlayerbotAI* botAI) { return new SpellLockInterruptSpellTrigger(botAI); }
     static Trigger* devour_magic_purge(PlayerbotAI* botAI) { return new DevourMagicPurgeTrigger(botAI); }
     static Trigger* devour_magic_cleanse(PlayerbotAI* botAI) { return new DevourMagicCleanseTrigger(botAI); }
+    static Trigger* health_funnel(PlayerbotAI* botAI) { return new HealthFunnelTrigger(botAI); }
     static Trigger* shadow_ward(PlayerbotAI* botAI) { return new ShadowWardTrigger(botAI); }
     static Trigger* backlash(PlayerbotAI* botAI) { return new BacklashTrigger(botAI); }
     static Trigger* immolate(PlayerbotAI* botAI) { return new ImmolateTrigger(botAI); }
@@ -276,6 +278,7 @@ public:
         creators["soulstone master"] = &WarlockAiObjectContextInternal::soulstone_master;
         creators["soulstone tank"] = &WarlockAiObjectContextInternal::soulstone_tank;
         creators["soulstone healer"] = &WarlockAiObjectContextInternal::soulstone_healer;
+        creators["health funnel"] = &WarlockAiObjectContextInternal::health_funnel;
         creators["summon voidwalker"] = &WarlockAiObjectContextInternal::summon_voidwalker;
         creators["summon felguard"] = &WarlockAiObjectContextInternal::summon_felguard;
         creators["summon felhunter"] = &WarlockAiObjectContextInternal::summon_felhunter;
@@ -359,6 +362,7 @@ private:
     static Action* soulstone_master(PlayerbotAI* botAI) { return new UseSoulstoneMasterAction(botAI); }
     static Action* soulstone_tank(PlayerbotAI* botAI) { return new UseSoulstoneTankAction(botAI); }
     static Action* soulstone_healer(PlayerbotAI* botAI) { return new UseSoulstoneHealerAction(botAI); }
+    static Action* health_funnel(PlayerbotAI* botAI) { return new CastHealthFunnelAction(botAI); }
     static Action* summon_voidwalker(PlayerbotAI* botAI) { return new CastSummonVoidwalkerAction(botAI); }
     static Action* summon_felguard(PlayerbotAI* botAI) { return new CastSummonFelguardAction(botAI); }
     static Action* summon_felhunter(PlayerbotAI* botAI) { return new CastSummonFelhunterAction(botAI); }

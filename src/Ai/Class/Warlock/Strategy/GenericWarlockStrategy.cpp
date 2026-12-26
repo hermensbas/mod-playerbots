@@ -20,6 +20,7 @@ void GenericWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     CombatStrategy::InitTriggers(triggers);
 
+    triggers.push_back(new TriggerNode("health funnel", { NextAction("health funnel", ACTION_HIGH + 9) }));
     triggers.push_back(
         new TriggerNode(
             "low mana",

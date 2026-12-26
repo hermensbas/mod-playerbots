@@ -365,6 +365,14 @@ public:
         : TwoTriggers(botAI, "enemy too close for spell", "metamorphosis not active") {}
 };
 
+// The demon holds the enemies of a warlock that is alone, and is almost dead.
+class HealthFunnelTrigger : public Trigger
+{
+public:
+    HealthFunnelTrigger(PlayerbotAI* botAI) : Trigger(botAI, "health funnel") {}
+    bool IsActive() override;
+};
+
 class RainOfFireChannelCheckTrigger : public Trigger
 {
 public:
