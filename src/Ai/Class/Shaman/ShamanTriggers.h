@@ -53,10 +53,12 @@ public:
     virtual bool IsActive();
 };
 
+// In a fight it costs a turn, so only when the mana is needed.
 class WaterShieldTrigger : public BuffTrigger
 {
 public:
     WaterShieldTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "water shield") {}
+    bool IsActive() override;
 };
 
 class LightningShieldTrigger : public BuffTrigger

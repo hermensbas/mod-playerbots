@@ -471,3 +471,9 @@ bool SetTotemTrigger::IsActive()
 
    return false;
 }
+
+bool WaterShieldTrigger::IsActive()
+{
+    return (!bot->IsInCombat() || AI_VALUE2(uint8, "mana", "self target") < sPlayerbotAIConfig.HighMana) &&
+           BuffTrigger::IsActive();
+}
