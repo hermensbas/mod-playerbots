@@ -73,7 +73,13 @@ BUFF_ACTION(CastSweepingStrikesAction, "sweeping strikes");
 MELEE_ACTION(CastBladestormAction, "bladestorm");
 
 // fury
-MELEE_ACTION(CastCleaveAction, "cleave");
+class CastCleaveAction : public CastMeleeSpellAction
+{
+public:
+    CastCleaveAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "cleave") {}
+    bool isUseful() override;
+};
+
 MELEE_ACTION(CastExecuteAction, "execute");
 REACH_ACTION(CastInterceptAction, "intercept", 8.0f);
 ENEMY_HEALER_ACTION(CastInterceptOnEnemyHealerAction, "intercept");

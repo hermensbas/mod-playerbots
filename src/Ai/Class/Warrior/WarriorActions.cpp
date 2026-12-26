@@ -45,6 +45,12 @@ bool CastBerserkerRageAction::isUseful()
         && CastSpellAction::isUseful();
 }
 
+// Only with rage to spare. Otherwise the rage for the main attack never comes together.
+bool CastCleaveAction::isUseful()
+{
+    return CastMeleeSpellAction::isUseful() && AI_VALUE2(uint8, "rage", "self target") >= 50;
+}
+
 bool CastSunderArmorAction::isUseful()
 {
     Group* group = bot->GetGroup();
