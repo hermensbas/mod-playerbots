@@ -143,6 +143,25 @@ std::unordered_map<uint32, std::vector<uint32>> BuildClickCreatures()
     return creatures;
 }
 
+// The quests for which a player steers a vehicle: the click on it asks for the quest.
+std::unordered_set<uint32> BuildVehicleQuests()
+{
+    std::unordered_set<uint32> quests;
+    for (auto const& [entry, creature] : *sObjectMgr->GetCreatureTemplates())
+    {
+        if (!creature.VehicleId)
+            continue;
+
+        SpellClickInfoMapBounds const clicks = sObjectMgr->GetSpellClickInfoMapBounds(entry);
+        for (auto itr = clicks.first; itr != clicks.second; ++itr)
+            for (Condition const* condition :
+                 sConditionMgr->GetConditionsForSpellClickEvent(entry, itr->second.spellId))
+                if (condition->ConditionType == CONDITION_QUESTTAKEN && !condition->NegativeCondition)
+                    quests.insert(condition->ConditionValue1);
+    }
+    return quests;
+}
+
 constexpr uint32 QUEST_GIVEN_UP_LIMIT = 5;
 // One of this many bots still tries a quest that the others leave alone.
 constexpr uint32 QUEST_STILL_TRIED_BY = 10;
@@ -335,7 +354,28 @@ bool IsQuestCapableDoing(Player* bot, Quest const* quest)
     if (quest->GetSuggestedPlayers() >= 2)
         return false;
 
+    if (IsEscortQuest(quest) || IsVehicleQuest(quest->GetQuestId()))
+        return false;
+
     return !IsQuestGivenUpByAll(bot, quest->GetQuestId());
+}
+
+bool IsEscortQuest(Quest const* quest)
+{
+    if (!quest->HasSpecialFlag(QUEST_SPECIAL_FLAGS_EXPLORATION_OR_EVENT) ||
+        !quest->HasFlag(QUEST_FLAGS_PARTY_ACCEPT | QUEST_FLAGS_STAY_ALIVE))
+        return false;
+
+    ItemTemplate const* startItem = sObjectMgr->GetItemTemplate(quest->GetSrcItemId());
+    bool const usesItem = startItem && startItem->Spells[0].SpellId > 0;
+    return !usesItem && GetExplorePlaces(quest->GetQuestId()).empty() &&
+           GetTalkCreaturesForQuest(quest->GetQuestId()).empty();
+}
+
+bool IsVehicleQuest(uint32 questId)
+{
+    static std::unordered_set<uint32> const quests = BuildVehicleQuests();
+    return quests.contains(questId);
 }
 
 void CountQuestGivenUp(uint32 questId)

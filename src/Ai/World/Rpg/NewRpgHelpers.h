@@ -37,6 +37,10 @@ bool CanInteractWithQuestGiver(Player* bot, Object* questGiver);
 bool HasQuestToAcceptOrReward(Player* bot, WorldObject* object);
 bool IsQuestWorthDoing(Player* bot, Quest const* quest);
 bool IsQuestCapableDoing(Player* bot, Quest const* quest);
+// Bots do not take these. An escort ends with the event of a script, and nothing else tells what to do: no place to find,
+// nobody to talk to, no item to use. The flag alone is not enough, normal quests have it too.
+bool IsEscortQuest(Quest const* quest);
+bool IsVehicleQuest(uint32 questId);
 // Whether a quest in the log has objectives left that are too hard for the level of the bot, for now.
 bool IsQuestTooHardForNow(Player* bot, uint32 questId);
 
