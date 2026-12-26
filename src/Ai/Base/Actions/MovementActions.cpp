@@ -83,6 +83,9 @@ constexpr float FLY_MIN_HEIGHT = 15.0f;
 // cmangos: a tenth of the distance, and not more than this.
 constexpr float FLY_MAX_HEIGHT = 100.0f;
 constexpr uint32 FLY_CLEAR_ATTEMPTS = 6;
+// Around a no-fly zone, in radians.
+constexpr float FLY_TURN_STEP = 0.3f;
+constexpr float FLY_TURN_MAX = 2.7f;
 // cmangos isOutside: nothing above the place up to this height.
 constexpr float OPEN_SKY_HEIGHT = 500.0f;
 // Nearer to the ground than this, a bot on a flying mount is on the ground.
@@ -3098,6 +3101,10 @@ bool MovementAction::FlyDirect(WorldPosition const& startPosition, WorldPosition
     WorldPosition landing;
     if (FindLandingPlace(startPos, endPosition, lastPath, landing))
     {
+        if (info.flightGoal.GetMapId() != endPosition.GetMapId() ||
+            info.flightGoal.GetExactDist(&endPosition) >= NewRpgInfo::MOVE_FAR_SAME_DEST_RANGE)
+            info.flightSide = 0.0f;
+
         info.flightGoal = endPosition;
         info.flightLanding = landing;
     }
@@ -3144,36 +3151,70 @@ bool MovementAction::FlyDirect(WorldPosition const& startPosition, WorldPosition
         return std::max(top, std::min(startPos.GetPositionZ(), landing.GetPositionZ()));
     };
 
-    float const length = std::min(distance, FLY_PART_LENGTH);
-    bool const lands = length >= distance;
-    uint32 const steps = std::max(1u, uint32(std::ceil(length / FLY_STEP)));
-    float const stepLength = length / steps;
-    float const angle = startPos.GetAngle(&landing);
     float const height = std::clamp(distance / 10.0f, FLY_MIN_HEIGHT, FLY_MAX_HEIGHT);
-
-    // One step more than the bot flies, to see what comes.
-    std::vector<float> tops;
-    for (uint32 i = 0; i <= steps + 1; ++i)
-        tops.push_back(getTop(startPos.GetPositionX() + std::cos(angle) * stepLength * i,
-                              startPos.GetPositionY() + std::sin(angle) * stepLength * i));
-
-    // The start, the climb, the way, and the last part straight down to the ground.
-    Movement::PointsArray points;
-    points.emplace_back(startPos.GetPositionX(), startPos.GetPositionY(), startPos.GetPositionZ());
-    float const climb = std::max(tops[0], tops[1]) + FLY_MIN_HEIGHT;
     bool const isNear = distance < FLY_STEP;  // straight to the landing place
-    if (climb > startPos.GetPositionZ() + 1.0f && !isNear)
-        points.emplace_back(startPos.GetPositionX(), startPos.GetPositionY(), climb);
-
-    size_t const first = points.size();
-    for (uint32 i = 1; i <= steps && !isNear; ++i)
+    float length = 0.0f;
+    bool lands = false;
+    size_t first = 0;
+    Movement::PointsArray points;
+    // The start, the climb and the way, with a turn away from the straight line.
+    auto const setPoints = [&](float turn)
     {
-        // Lower near the landing place.
-        float const rest = distance - stepLength * i;
-        float const above = std::min(height, FLY_MIN_HEIGHT + rest / 2.0f);
-        points.emplace_back(startPos.GetPositionX() + std::cos(angle) * stepLength * i,
-                            startPos.GetPositionY() + std::sin(angle) * stepLength * i,
-                            std::max({tops[i - 1], tops[i], tops[i + 1]}) + above);
+        length = turn ? FLY_PART_LENGTH / 2.0f : std::min(distance, FLY_PART_LENGTH);
+        lands = !turn && length >= distance;
+        uint32 const steps = std::max(1u, uint32(std::ceil(length / FLY_STEP)));
+        float const stepLength = length / steps;
+        float const angle = startPos.GetAngle(&landing) + turn;
+
+        // One step more than the bot flies, to see what comes.
+        std::vector<float> tops;
+        for (uint32 i = 0; i <= steps + 1; ++i)
+            tops.push_back(getTop(startPos.GetPositionX() + std::cos(angle) * stepLength * i,
+                                  startPos.GetPositionY() + std::sin(angle) * stepLength * i));
+
+        points.clear();
+        points.emplace_back(startPos.GetPositionX(), startPos.GetPositionY(), startPos.GetPositionZ());
+        float const climb = std::max(tops[0], tops[1]) + FLY_MIN_HEIGHT;
+        if (climb > startPos.GetPositionZ() + 1.0f && !isNear)
+            points.emplace_back(startPos.GetPositionX(), startPos.GetPositionY(), climb);
+
+        first = points.size();
+        for (uint32 i = 1; i <= steps && !isNear; ++i)
+        {
+            // Lower near the landing place.
+            float const rest = distance - stepLength * i;
+            float const above = turn ? height : std::min(height, FLY_MIN_HEIGHT + rest / 2.0f);
+            points.emplace_back(startPos.GetPositionX() + std::cos(angle) * stepLength * i,
+                                startPos.GetPositionY() + std::sin(angle) * stepLength * i,
+                                std::max({tops[i - 1], tops[i], tops[i + 1]}) + above);
+        }
+    };
+    auto const isAllowed = [&]
+    {
+        return std::all_of(points.begin(), points.end(), [&](G3D::Vector3 const& point)
+                           { return IsFlyingAllowed(point.x, point.y, point.z); });
+    };
+
+    // The server takes the mount away in a no-fly zone, and the bot falls on a roof or into a tower (Dalaran). Go around
+    // it: the smallest turn that is free, and always to the same side.
+    setPoints(0.0f);
+    bool isFree = isAllowed();
+    for (float turn = FLY_TURN_STEP; turn <= FLY_TURN_MAX && !isFree; turn += FLY_TURN_STEP)
+        for (float const side : {1.0f, -1.0f})
+        {
+            if (isFree || (info.flightSide && info.flightSide != side))
+                continue;
+
+            setPoints(turn * side);
+            isFree = isAllowed();
+            if (isFree)
+                info.flightSide = side;
+        }
+
+    if (!isFree)
+    {
+        info.flightSide = 0.0f;
+        setPoints(0.0f);
     }
 
     // The tops are single places. Go over a tower or a tree between two of them.
@@ -3201,9 +3242,8 @@ bool MovementAction::FlyDirect(WorldPosition const& startPosition, WorldPosition
     if (lands)
         points.emplace_back(landing.GetPositionX(), landing.GetPositionY(), landing.GetPositionZ());
 
-    // The server takes the mount away in a no-fly zone, and the bot falls on a roof or a spire (Dalaran). Go on foot.
-    if (!airborne && std::any_of(points.begin(), points.end(), [&](G3D::Vector3 const& point)
-                                 { return !IsFlyingAllowed(point.x, point.y, point.z); }))
+    // No way around: go on foot.
+    if (!airborne && !isAllowed())
     {
         info.lastFlight = "through a no-fly zone";
         return false;
