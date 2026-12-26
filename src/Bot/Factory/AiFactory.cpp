@@ -398,7 +398,9 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
             else if (tab == WARLOCK_TAB_DEMONOLOGY)
                 engine->addStrategiesNoInit("demo", "curse of agony", "meta melee", nullptr);
             else // if (tab == WARLOCK_TAB_DESTRUCTION)
-                engine->addStrategiesNoInit("destro", "curse of elements", nullptr);
+                engine->addStrategiesNoInit(
+                    "destro",
+                    player->GetGroup() && !player->InBattleground() ? "curse of elements" : "curse of agony", nullptr);
             engine->addStrategiesNoInit("cc", "dps assist", "aoe", nullptr);
             break;
 
