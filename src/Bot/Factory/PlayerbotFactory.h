@@ -10,6 +10,7 @@
 #include "InventoryAction.h"
 #include "Player.h"
 #include "PlayerbotAI.h"
+#include <optional>
 #include <string>
 #include <utility>
 
@@ -194,6 +195,7 @@ private:
     void ClearSpells();
     void ClearSkills();
     void InitTalents(uint32 specNo);
+    [[nodiscard]] std::optional<uint32> GetPvpSpecOfTab(uint8 tab) const;
     void InitTalentsByTemplate(uint32 specNo);
     void InitQuests(std::list<uint32>& questMap, bool withRewardItem = true);
     void ClearInventory(bool keepQuestItems = false);

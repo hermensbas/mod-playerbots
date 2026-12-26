@@ -362,6 +362,10 @@ bool BGJoinAction::isUseful()
     // if (map && map->Instanceable())
     //     return false;
 
+    // The free places go to whoever asks first. Bots with a PvP build ask more often.
+    if (!sRandomPlayerbotMgr.IsSpecPvp(bot->GetGUID().GetCounter(), bot->getClass()) && urand(0, 2))
+        return false;
+
     bgList.clear();
     ratedList.clear();
 

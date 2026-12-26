@@ -43,6 +43,7 @@
 #include "SpellMgr.h"
 #include "Trainer.h"
 #include "World.h"
+#include <algorithm>
 #include <array>
 #include <unordered_set>
 #include <utility>
@@ -904,8 +905,7 @@ void PlayerbotFactory::Randomize(bool incremental)
     if (!incremental || !sPlayerbotAIConfig.EquipAndSpecPersistence ||
         bot->GetLevel() < sPlayerbotAIConfig.EquipAndSpecPersistenceLevel)
     {
-        uint32 specIndex = InitTalentsTree();
-        sRandomPlayerbotMgr.SetValue(bot->GetGUID().GetCounter(), "specNo", specIndex + 1);
+        InitTalentsTree();
     }
     if (botAI)
     {
@@ -1730,6 +1730,10 @@ uint32 PlayerbotFactory::InitTalentsTree(bool increment /*false*/, bool use_temp
                 specTab = 3;
             }
         }
+
+        // The tabs only lead to PvE builds, but a PvP build stays one.
+        if (std::optional<uint32> const pvpSpec = GetPvpSpecOfTab(AiFactory::GetPlayerSpecTab(bot)))
+            specTab = *pvpSpec;
     }
     else
     {
@@ -1779,7 +1783,33 @@ uint32 PlayerbotFactory::InitTalentsTree(bool increment /*false*/, bool use_temp
     }
 
     bot->SendTalentsInfoData(false);
-    return sPlayerbotAIConfig.RandomClassSpecIndex[cls][specTab];
+    uint32 const specIndex = sPlayerbotAIConfig.RandomClassSpecIndex[cls][specTab];
+    sRandomPlayerbotMgr.SetValue(bot->GetGUID().GetCounter(), "specNo", specIndex + 1);
+    return specIndex;
+}
+
+// The PvP build of this bot, when its talents are still in the tab of that build.
+std::optional<uint32> PlayerbotFactory::GetPvpSpecOfTab(uint8 tab) const
+{
+    uint8 const cls = bot->getClass();
+    uint32 const guid = bot->GetGUID().GetCounter();
+    if (!sRandomPlayerbotMgr.IsSpecPvp(guid, cls))
+        return std::nullopt;
+
+    uint32 const specIndex = sRandomPlayerbotMgr.GetValue(guid, "specNo") - 1;
+    std::array<uint32, 3> points{};
+    for (uint32 level = 1; level <= DEFAULT_MAX_LEVEL; ++level)
+        for (std::vector<uint32> const& talent : sPlayerbotAIConfig.ParsedSpecLinkOrder[cls][specIndex][level])
+            points[talent[0]] += talent[3];
+
+    if (std::distance(points.begin(), std::max_element(points.begin(), points.end())) != tab)
+        return std::nullopt;
+
+    for (uint32 spec = 0; spec < MAX_SPECNO; ++spec)
+        if (sPlayerbotAIConfig.RandomClassSpecIndex[cls][spec] == specIndex)
+            return spec;
+
+    return std::nullopt;
 }
 
 // LimitTalentsExpansion: up to level 60 rows 0-5 and the middle talent of row 6, up to 70 rows 0-7 and the

@@ -2259,6 +2259,8 @@ Playerbots.WorldBuffMatrix = # WARRIOR ARMS 1:0,1,0,80,80:53760,57358; # WARRIOR
 
 # Playerbots.RandomClassSpecProb.<class>.<specno>  # The probability to choose the spec
 # Playerbots.RandomClassSpecIndex.<class>.<specno> # The spec index in PremadeSpec
+# The pvp builds of each class are 15% together. Such a bot also wears gear with resilience and a trinket against stuns
+# Set them to 0 for a server without them. It counts for new bots and for bots that get new talents, not for the others
 
 #
 #
@@ -2269,16 +2271,16 @@ Playerbots.WorldBuffMatrix = # WARRIOR ARMS 1:0,1,0,80,80:53760,57358; # WARRIOR
 #
 
 # arms pve
-Playerbots.RandomClassSpecProb.1.0 = 20
+Playerbots.RandomClassSpecProb.1.0 = 17
 Playerbots.RandomClassSpecIndex.1.0 = 0
 # fury pve
-Playerbots.RandomClassSpecProb.1.1 = 40
+Playerbots.RandomClassSpecProb.1.1 = 34
 Playerbots.RandomClassSpecIndex.1.1 = 1
 # prot pve
-Playerbots.RandomClassSpecProb.1.2 = 40
+Playerbots.RandomClassSpecProb.1.2 = 34
 Playerbots.RandomClassSpecIndex.1.2 = 2
 # arms pvp
-Playerbots.RandomClassSpecProb.1.3 = 0
+Playerbots.RandomClassSpecProb.1.3 = 15
 Playerbots.RandomClassSpecIndex.1.3 = 3
 # fury pvp
 Playerbots.RandomClassSpecProb.1.4 = 0
@@ -2296,22 +2298,22 @@ Playerbots.RandomClassSpecIndex.1.5 = 5
 #
 
 # holy pve
-Playerbots.RandomClassSpecProb.2.0 = 30
+Playerbots.RandomClassSpecProb.2.0 = 25
 Playerbots.RandomClassSpecIndex.2.0 = 0
 # prot pve
-Playerbots.RandomClassSpecProb.2.1 = 40
+Playerbots.RandomClassSpecProb.2.1 = 34
 Playerbots.RandomClassSpecIndex.2.1 = 1
 # ret pve
-Playerbots.RandomClassSpecProb.2.2 = 30
+Playerbots.RandomClassSpecProb.2.2 = 26
 Playerbots.RandomClassSpecIndex.2.2 = 2
 # holy pvp
-Playerbots.RandomClassSpecProb.2.3 = 0
+Playerbots.RandomClassSpecProb.2.3 = 7
 Playerbots.RandomClassSpecIndex.2.3 = 3
 # prot pvp
 Playerbots.RandomClassSpecProb.2.4 = 0
 Playerbots.RandomClassSpecIndex.2.4 = 4
 # ret pvp
-Playerbots.RandomClassSpecProb.2.5 = 0
+Playerbots.RandomClassSpecProb.2.5 = 8
 Playerbots.RandomClassSpecIndex.2.5 = 5
 
 #
@@ -2323,22 +2325,22 @@ Playerbots.RandomClassSpecIndex.2.5 = 5
 #
 
 # bm pve
-Playerbots.RandomClassSpecProb.3.0 = 33
+Playerbots.RandomClassSpecProb.3.0 = 28
 Playerbots.RandomClassSpecIndex.3.0 = 0
 # mm pve
-Playerbots.RandomClassSpecProb.3.1 = 33
+Playerbots.RandomClassSpecProb.3.1 = 28
 Playerbots.RandomClassSpecIndex.3.1 = 1
 # surv pve
-Playerbots.RandomClassSpecProb.3.2 = 33
+Playerbots.RandomClassSpecProb.3.2 = 29
 Playerbots.RandomClassSpecIndex.3.2 = 2
 # bm pvp
-Playerbots.RandomClassSpecProb.3.3 = 0
+Playerbots.RandomClassSpecProb.3.3 = 3
 Playerbots.RandomClassSpecIndex.3.3 = 3
 # mm pvp
-Playerbots.RandomClassSpecProb.3.4 = 0
+Playerbots.RandomClassSpecProb.3.4 = 9
 Playerbots.RandomClassSpecIndex.3.4 = 4
 # surv pvp
-Playerbots.RandomClassSpecProb.3.5 = 0
+Playerbots.RandomClassSpecProb.3.5 = 3
 Playerbots.RandomClassSpecIndex.3.5 = 5
 
 #
@@ -2350,22 +2352,22 @@ Playerbots.RandomClassSpecIndex.3.5 = 5
 #
 
 # as pve
-Playerbots.RandomClassSpecProb.4.0 = 40
+Playerbots.RandomClassSpecProb.4.0 = 34
 Playerbots.RandomClassSpecIndex.4.0 = 0
 # combat pve
-Playerbots.RandomClassSpecProb.4.1 = 60
+Playerbots.RandomClassSpecProb.4.1 = 51
 Playerbots.RandomClassSpecIndex.4.1 = 1
 # subtlety pve (note: subtlety strategies are not yet implemented)
 Playerbots.RandomClassSpecProb.4.2 = 0
 Playerbots.RandomClassSpecIndex.4.2 = 2
 # as pvp
-Playerbots.RandomClassSpecProb.4.3 = 0
+Playerbots.RandomClassSpecProb.4.3 = 5
 Playerbots.RandomClassSpecIndex.4.3 = 3
 # combat pvp
 Playerbots.RandomClassSpecProb.4.4 = 0
 Playerbots.RandomClassSpecIndex.4.4 = 4
 # subtlety pvp (note: subtlety strategies are not yet implemented)
-Playerbots.RandomClassSpecProb.4.5 = 0
+Playerbots.RandomClassSpecProb.4.5 = 10
 Playerbots.RandomClassSpecIndex.4.5 = 5
 
 #
@@ -2377,22 +2379,22 @@ Playerbots.RandomClassSpecIndex.4.5 = 5
 #
 
 # disc pve
-Playerbots.RandomClassSpecProb.5.0 = 40
+Playerbots.RandomClassSpecProb.5.0 = 34
 Playerbots.RandomClassSpecIndex.5.0 = 0
 # holy pve
-Playerbots.RandomClassSpecProb.5.1 = 35
+Playerbots.RandomClassSpecProb.5.1 = 30
 Playerbots.RandomClassSpecIndex.5.1 = 1
 # shadow pve
-Playerbots.RandomClassSpecProb.5.2 = 25
+Playerbots.RandomClassSpecProb.5.2 = 21
 Playerbots.RandomClassSpecIndex.5.2 = 2
 # disc pvp
-Playerbots.RandomClassSpecProb.5.3 = 0
+Playerbots.RandomClassSpecProb.5.3 = 8
 Playerbots.RandomClassSpecIndex.5.3 = 3
 # holy pvp
 Playerbots.RandomClassSpecProb.5.4 = 0
 Playerbots.RandomClassSpecIndex.5.4 = 4
 # shadow pvp
-Playerbots.RandomClassSpecProb.5.5 = 0
+Playerbots.RandomClassSpecProb.5.5 = 7
 Playerbots.RandomClassSpecIndex.5.5 = 5
 
 #
@@ -2404,13 +2406,13 @@ Playerbots.RandomClassSpecIndex.5.5 = 5
 #
 
 # blood pve
-Playerbots.RandomClassSpecProb.6.0 = 30
+Playerbots.RandomClassSpecProb.6.0 = 25
 Playerbots.RandomClassSpecIndex.6.0 = 0
 # frost pve
-Playerbots.RandomClassSpecProb.6.1 = 40
+Playerbots.RandomClassSpecProb.6.1 = 34
 Playerbots.RandomClassSpecIndex.6.1 = 1
 # unholy pve
-Playerbots.RandomClassSpecProb.6.2 = 30
+Playerbots.RandomClassSpecProb.6.2 = 26
 Playerbots.RandomClassSpecIndex.6.2 = 2
 # double aura blood pve
 Playerbots.RandomClassSpecProb.6.3 = 0
@@ -2419,10 +2421,10 @@ Playerbots.RandomClassSpecIndex.6.3 = 3
 Playerbots.RandomClassSpecProb.6.4 = 0
 Playerbots.RandomClassSpecIndex.6.4 = 4
 # frost pvp
-Playerbots.RandomClassSpecProb.6.5 = 0
+Playerbots.RandomClassSpecProb.6.5 = 6
 Playerbots.RandomClassSpecIndex.6.5 = 5
 # unholy pvp
-Playerbots.RandomClassSpecProb.6.6 = 0
+Playerbots.RandomClassSpecProb.6.6 = 9
 Playerbots.RandomClassSpecIndex.6.6 = 6
 
 #
@@ -2434,22 +2436,22 @@ Playerbots.RandomClassSpecIndex.6.6 = 6
 #
 
 # ele pve
-Playerbots.RandomClassSpecProb.7.0 = 33
+Playerbots.RandomClassSpecProb.7.0 = 28
 Playerbots.RandomClassSpecIndex.7.0 = 0
 # enh pve
-Playerbots.RandomClassSpecProb.7.1 = 33
+Playerbots.RandomClassSpecProb.7.1 = 29
 Playerbots.RandomClassSpecIndex.7.1 = 1
 # resto pve
-Playerbots.RandomClassSpecProb.7.2 = 33
+Playerbots.RandomClassSpecProb.7.2 = 28
 Playerbots.RandomClassSpecIndex.7.2 = 2
 # ele pvp
-Playerbots.RandomClassSpecProb.7.3 = 0
+Playerbots.RandomClassSpecProb.7.3 = 5
 Playerbots.RandomClassSpecIndex.7.3 = 3
 # enh pvp
-Playerbots.RandomClassSpecProb.7.4 = 0
+Playerbots.RandomClassSpecProb.7.4 = 4
 Playerbots.RandomClassSpecIndex.7.4 = 4
 # resto pvp
-Playerbots.RandomClassSpecProb.7.5 = 0
+Playerbots.RandomClassSpecProb.7.5 = 6
 Playerbots.RandomClassSpecIndex.7.5 = 5
 
 #
@@ -2461,25 +2463,25 @@ Playerbots.RandomClassSpecIndex.7.5 = 5
 #
 
 # arcane pve
-Playerbots.RandomClassSpecProb.8.0 = 30
+Playerbots.RandomClassSpecProb.8.0 = 26
 Playerbots.RandomClassSpecIndex.8.0 = 0
 # fire pve
-Playerbots.RandomClassSpecProb.8.1 = 30
+Playerbots.RandomClassSpecProb.8.1 = 25
 Playerbots.RandomClassSpecIndex.8.1 = 1
 # frost pve
-Playerbots.RandomClassSpecProb.8.2 = 40
+Playerbots.RandomClassSpecProb.8.2 = 34
 Playerbots.RandomClassSpecIndex.8.2 = 2
 # frostfire pve
 Playerbots.RandomClassSpecProb.8.3 = 0
 Playerbots.RandomClassSpecIndex.8.3 = 3
 # arcane pvp
-Playerbots.RandomClassSpecProb.8.4 = 0
+Playerbots.RandomClassSpecProb.8.4 = 3
 Playerbots.RandomClassSpecIndex.8.4 = 4
 # fire pvp
-Playerbots.RandomClassSpecProb.8.5 = 0
+Playerbots.RandomClassSpecProb.8.5 = 2
 Playerbots.RandomClassSpecIndex.8.5 = 5
 # frost pvp
-Playerbots.RandomClassSpecProb.8.6 = 0
+Playerbots.RandomClassSpecProb.8.6 = 10
 Playerbots.RandomClassSpecIndex.8.6 = 6
 
 #
@@ -2491,22 +2493,22 @@ Playerbots.RandomClassSpecIndex.8.6 = 6
 #
 
 # affli pve
-Playerbots.RandomClassSpecProb.9.0 = 33
+Playerbots.RandomClassSpecProb.9.0 = 28
 Playerbots.RandomClassSpecIndex.9.0 = 0
 # demo pve
-Playerbots.RandomClassSpecProb.9.1 = 34
+Playerbots.RandomClassSpecProb.9.1 = 29
 Playerbots.RandomClassSpecIndex.9.1 = 1
 # destro pve
-Playerbots.RandomClassSpecProb.9.2 = 33
+Playerbots.RandomClassSpecProb.9.2 = 28
 Playerbots.RandomClassSpecIndex.9.2 = 2
 # affli pvp
-Playerbots.RandomClassSpecProb.9.3 = 0
+Playerbots.RandomClassSpecProb.9.3 = 6
 Playerbots.RandomClassSpecIndex.9.3 = 3
 # demo pvp
-Playerbots.RandomClassSpecProb.9.4 = 0
+Playerbots.RandomClassSpecProb.9.4 = 3
 Playerbots.RandomClassSpecIndex.9.4 = 4
 # destro pvp
-Playerbots.RandomClassSpecProb.9.5 = 0
+Playerbots.RandomClassSpecProb.9.5 = 6
 Playerbots.RandomClassSpecIndex.9.5 = 5
 
 #
@@ -2518,25 +2520,25 @@ Playerbots.RandomClassSpecIndex.9.5 = 5
 #
 
 # balance pve
-Playerbots.RandomClassSpecProb.11.0 = 20
+Playerbots.RandomClassSpecProb.11.0 = 17
 Playerbots.RandomClassSpecIndex.11.0 = 0
 # bear pve
-Playerbots.RandomClassSpecProb.11.1 = 25
+Playerbots.RandomClassSpecProb.11.1 = 21
 Playerbots.RandomClassSpecIndex.11.1 = 1
 # resto pve
-Playerbots.RandomClassSpecProb.11.2 = 35
+Playerbots.RandomClassSpecProb.11.2 = 30
 Playerbots.RandomClassSpecIndex.11.2 = 2
 # cat pve
-Playerbots.RandomClassSpecProb.11.3 = 20
+Playerbots.RandomClassSpecProb.11.3 = 17
 Playerbots.RandomClassSpecIndex.11.3 = 3
 # balance pvp
-Playerbots.RandomClassSpecProb.11.4 = 0
+Playerbots.RandomClassSpecProb.11.4 = 4
 Playerbots.RandomClassSpecIndex.11.4 = 4
 # cat pvp
-Playerbots.RandomClassSpecProb.11.5 = 0
+Playerbots.RandomClassSpecProb.11.5 = 5
 Playerbots.RandomClassSpecIndex.11.5 = 5
 # resto pvp
-Playerbots.RandomClassSpecProb.11.6 = 0
+Playerbots.RandomClassSpecProb.11.6 = 6
 Playerbots.RandomClassSpecIndex.11.6 = 6
 
 #
