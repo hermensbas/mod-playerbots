@@ -255,8 +255,8 @@ bool NewRpgStatusUpdateAction::IsDoneAtQuestGiver()
 {
     NewRpgInfo& info = botAI->rpgInfo;
     auto const* wander = std::get_if<NewRpgInfo::WanderNpc>(&info.data);
-    return wander && wander->atQuestGiver && info.HasStatusPersisted(questGiverVisitTime) && !info.questGiver &&
-           NewRpgHelpers::FindQuestGiver(botAI).IsEmpty();
+    return wander && wander->giverPos != WorldPosition() && info.HasStatusPersisted(questGiverVisitTime) &&
+           !info.questGiver && NewRpgHelpers::FindQuestGiver(botAI).IsEmpty();
 }
 
 // cmangos drops the travel target when an NPC in sight takes a finished quest. The search for quest givers
@@ -410,11 +410,7 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
             // GO_CAMP -> WANDER_NPC
             if (bot->GetExactDist(originalPos) < 10.0f)
             {
-                bool const toQuestGiver = data.toQuestGiver;
-                if (toQuestGiver)
-                    botAI->BlockQuestGiver(originalPos, QUEST_GIVER_BLOCK_VISITED);
-
-                info.ChangeToWanderNpc(/*afterTrip*/ true, toQuestGiver);
+                info.ChangeToWanderNpc(/*afterTrip*/ true, data.toQuestGiver ? originalPos : WorldPosition());
                 return true;
             }
 
@@ -439,6 +435,7 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
         {
             if (info.HasStatusPersisted(statusWanderNpcDuration) || CanHandInQuest() || IsDoneAtQuestGiver())
             {
+                EndQuestGiverVisit();
                 info.ChangeToIdle();
                 return true;
             }

@@ -17,6 +17,7 @@
 #include "MapCollisionData.h"
 #include "MapMgr.h"
 #include "ModelIgnoreFlags.h"
+#include "NewRpgHelpers.h"
 #include "ObjectAccessor.h"
 #include "BotPathGenerator.h"
 #include "Playerbots.h"
@@ -1333,7 +1334,7 @@ void TravelMgr::Init()
         PrepareZone2LevelBracket();
         PrepareDestinationCache();
 
-        // The RPG code also sends a bot without a quest to a quest giver (SelectQuestGiverPos).
+        // The RPG code also sends a bot without a quest to a quest giver (GetQuestGivers).
         if (sPlayerbotAIConfig.ProbTeleToQuestGivers > 0.0f || sPlayerbotAIConfig.EnableNewRpgStrategy)
             PrepareQuestGiverTeleportIndex();
         else
@@ -1599,6 +1600,9 @@ std::vector<WorldLocation> TravelMgr::GetValidQuestGiverLocations(Player* bot)
         if (PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot); botAI && botAI->IsQuestBlocked(cand.questId))
             continue;
         if (!bot->CanTakeQuest(quest, false) || !bot->CanAddQuest(quest, false))
+            continue;
+        // Also no escort and no vehicle, which the bot would not accept.
+        if (!NewRpgHelpers::IsQuestCapableDoing(bot, quest))
             continue;
 
         // The team bucket only guarantees the right side: neutral and friendly spawns are both

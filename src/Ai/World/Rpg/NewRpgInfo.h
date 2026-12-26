@@ -34,8 +34,8 @@ constexpr uint32 QUEST_BLOCK_NO_PROGRESS = HOUR;
 constexpr uint32 QUEST_BLOCK_AGAIN_WITHIN = 5 * MINUTE;
 constexpr uint32 QUEST_BLOCK_AGAIN = 15 * MINUTE;
 
-// The same for a quest giver that a bot travels to: there is no path to it, or the bot was there and took what it
-// offers.
+// The same for a quest giver that a bot travels to: there is no path to it, or the bot was there and could not take the
+// quest.
 constexpr uint32 QUEST_GIVER_BLOCK_NO_PATH = 10 * MINUTE;
 constexpr uint32 QUEST_GIVER_BLOCK_VISITED = HOUR;
 
@@ -64,8 +64,8 @@ struct NewRpgInfo
         uint32 moveFails{0};
         // The bot travelled to this place (GO_CAMP), so the wander is what it came for.
         bool afterTrip{false};
-        // It came for the quests of a quest giver.
-        bool atQuestGiver{false};
+        // It came for the quests of the quest giver at this place.
+        WorldPosition giverPos{};
         // Where the bot was already (the ignored rpg targets of cmangos).
         GuidSet visited;
     };
@@ -270,7 +270,7 @@ struct NewRpgInfo
     bool HasStatusPersisted(uint32 maxDuration) { return GetMSTimeDiffToNow(startT) > maxDuration; }
     void ChangeToGoGrind(WorldPosition pos);
     void ChangeToGoCamp(WorldPosition pos, bool toQuestGiver = false);
-    void ChangeToWanderNpc(bool afterTrip = false, bool atQuestGiver = false);
+    void ChangeToWanderNpc(bool afterTrip = false, WorldPosition giverPos = WorldPosition());
     void ChangeToWanderRandom();
     void ChangeToDoQuest(uint32 questId, Quest const* quest);
     void ChangeToTravelFlight(uint32 flightMasterEntry, WorldPosition flightMasterPos, std::vector<uint32> path);

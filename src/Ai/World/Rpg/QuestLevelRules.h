@@ -7,9 +7,10 @@
 #ifndef PLAYERBOTS_QUESTLEVELRULES_H
 #define PLAYERBOTS_QUESTLEVELRULES_H
 
-// How many levels above the bot a quest may be before the bot refuses it. Shared by the NewRPG
-// capable check and the quest-giver teleport index so both agree.
-constexpr int32 QUEST_MAX_LEVELS_ABOVE_BOT = 3;
+// How many levels above the bot a quest may be before the bot refuses it (cmangos
+// QuestRelationTravelDestination::IsPossible). Shared by the NewRPG capable check and the quest-giver teleport index so
+// both agree.
+constexpr int32 QUEST_MAX_LEVELS_ABOVE_BOT = 4;
 
 // How many levels above the bot a quest may be before the bot leaves its objectives for later (cmangos
 // QuestObjectiveTravelDestination::IsPossible).

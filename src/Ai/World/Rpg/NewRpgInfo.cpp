@@ -22,13 +22,13 @@ void NewRpgInfo::ChangeToGoCamp(WorldPosition pos, bool toQuestGiver)
     data = GoCamp{pos, toQuestGiver};
 }
 
-void NewRpgInfo::ChangeToWanderNpc(bool afterTrip, bool atQuestGiver)
+void NewRpgInfo::ChangeToWanderNpc(bool afterTrip, WorldPosition giverPos)
 {
     startT = getMSTime();
     ClearTravel();
     WanderNpc wander;
     wander.afterTrip = afterTrip;
-    wander.atQuestGiver = atQuestGiver;
+    wander.giverPos = giverPos;
     data = wander;
 }
 

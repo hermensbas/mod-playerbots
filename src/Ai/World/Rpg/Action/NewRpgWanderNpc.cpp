@@ -51,6 +51,7 @@ bool NewRpgWanderNpcAction::Execute(Event /*event*/)
         }
         if (npcOrGo.IsEmpty())
         {
+            EndQuestGiverVisit();
             info.ChangeToIdle();
             return true;
         }

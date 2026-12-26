@@ -118,7 +118,9 @@ protected:
                               float surfaceZ, Position const* searched = nullptr);
     float ResolveQuestTurnInDest(uint32 questId, uint32 mapId, float& dx, float& dy, float surfaceZ);
     size_t PickQuestPoi(std::vector<POIInfo> const& poiInfo);
-    WorldPosition SelectQuestGiverPos();
+    // The places of quest givers that have a quest for the bot, on its map. Without a limit when `maxDistance` is 0.
+    std::vector<WorldPosition> GetQuestGivers(float maxDistance = 0.0f);
+    void EndQuestGiverVisit();
     float NearestQuestSpawnPos(uint32 mapId, std::vector<uint32> const& creatureEntries,
                                std::vector<uint32> const& goEntries, float& dx, float& dy, float surfaceZ);
     std::vector<Position> QuestSpawnPositions(uint32 mapId, std::vector<uint32> const& creatureEntries,

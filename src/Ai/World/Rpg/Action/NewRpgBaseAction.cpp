@@ -98,6 +98,11 @@ constexpr float TRAVEL_BANDS[] = {100.0f,  250.0f,  500.0f,  1000.0f, 2000.0f,
 // With urand(0, n) == 0 the bot goes on to a longer band, as in cmangos: 1 in 11.
 constexpr uint32 TRAVEL_LONGER_BAND_ROLL = 10;
 
+// cmangos RequestQuestTravelTargetAction: a bot with room for this many quests also goes to quest givers in the area.
+constexpr uint32 QUEST_GIVER_FREE_SLOTS = 5;
+constexpr float QUEST_GIVER_AREA_RANGE = 400.0f;
+constexpr float QUEST_GIVER_AREA_RANGE_PER_LEVEL = 10.0f;
+
 // How far a quest can be from the bot, as in cmangos: more for a higher level. A bot of a low level keeps
 // the smallest range.
 constexpr float QUEST_RANGE_MIN = 1500.0f;
@@ -2677,24 +2682,34 @@ size_t NewRpgBaseAction::PickQuestPoi(std::vector<POIInfo> const& poiInfo)
     return PickByDistance(distances);
 }
 
-// cmangos sends a bot without a usable quest to a quest giver at any distance.
-WorldPosition NewRpgBaseAction::SelectQuestGiverPos()
+std::vector<WorldPosition> NewRpgBaseAction::GetQuestGivers(float maxDistance)
 {
-    std::vector<WorldLocation> givers = sTravelMgr.GetValidQuestGiverLocations(bot);
-    std::erase_if(givers, [&](WorldLocation const& giver)
+    std::vector<WorldPosition> givers;
+    for (WorldLocation const& location : sTravelMgr.GetValidQuestGiverLocations(bot))
     {
-        return giver.GetMapId() != bot->GetMapId() || botAI->IsQuestGiverBlocked(WorldPosition(giver)) ||
-               !IsPlaceForBot(bot, giver.GetMapId(), giver.GetPositionX(), giver.GetPositionY());
-    });
+        WorldPosition const giver(location);
+        if (giver.GetMapId() != bot->GetMapId() || (maxDistance && bot->GetExactDist2d(giver) > maxDistance) ||
+            botAI->IsQuestGiverBlocked(giver) || NewRpgHelpers::IsPlaceNotReachable(bot, giver) ||
+            !IsPlaceForBot(bot, giver.GetMapId(), giver.GetPositionX(), giver.GetPositionY()))
+            continue;
 
-    if (givers.empty())
-        return WorldPosition();
+        givers.push_back(giver);
+    }
 
-    std::vector<float> distances;
-    for (WorldLocation const& giver : givers)
-        distances.push_back(bot->GetExactDist2d(giver));
+    return givers;
+}
 
-    return WorldPosition(givers[PickByDistance(distances)]);
+// As in cmangos, a quest giver counts as long as it has a quest for the bot. When the bot leaves without that quest, for
+// example because the creature is dead, it does not come back for a while.
+void NewRpgBaseAction::EndQuestGiverVisit()
+{
+    auto const* wander = std::get_if<NewRpgInfo::WanderNpc>(&botAI->rpgInfo.data);
+    if (!wander || wander->giverPos == WorldPosition())
+        return;
+
+    std::vector<WorldPosition> const givers = GetQuestGivers();
+    if (std::find(givers.begin(), givers.end(), wander->giverPos) != givers.end())
+        botAI->BlockQuestGiver(wander->giverPos, QUEST_GIVER_BLOCK_VISITED);
 }
 
 WorldPosition NewRpgBaseAction::SelectRandomGrindPos(Player* bot)
@@ -2898,9 +2913,16 @@ bool NewRpgBaseAction::RandomChangeStatus(std::vector<NewRpgStatus> candidateSta
             // and to work on one count the same.
             std::vector<uint32> availableQuests;
             std::vector<float> distances;
+            uint32 freeSlots = 0;
             for (uint8 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
             {
                 uint32 questId = bot->GetQuestSlotQuestId(slot);
+                if (!questId)
+                {
+                    ++freeSlots;
+                    continue;
+                }
+
                 if (botAI->IsQuestBlocked(questId) || NewRpgHelpers::IsQuestTooHardForNow(bot, questId))
                     continue;
 
@@ -2916,26 +2938,35 @@ bool NewRpgBaseAction::RandomChangeStatus(std::vector<NewRpgStatus> candidateSta
                 distances.push_back(distance);
             }
 
-            if (!availableQuests.empty())
+            // The quest givers in the area are on the same list, or without any choice the ones at any distance.
+            std::vector<WorldPosition> givers;
+            if (freeSlots >= QUEST_GIVER_FREE_SLOTS)
+                givers = GetQuestGivers(QUEST_GIVER_AREA_RANGE + bot->GetLevel() * QUEST_GIVER_AREA_RANGE_PER_LEVEL);
+            if (availableQuests.empty() && givers.empty())
+                givers = GetQuestGivers();
+
+            for (WorldPosition const& giver : givers)
+                distances.push_back(bot->GetExactDist2d(giver));
+
+            if (distances.empty())
+                return false;
+
+            size_t const picked = PickByDistance(distances);
+            if (picked >= availableQuests.size())
             {
-                uint32 questId = availableQuests[PickByDistance(distances)];
-                Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
-                if (quest)
-                {
-                    botAI->rpgInfo.ChangeToDoQuest(questId, quest);
-                    return true;
-                }
-            }
-            // No quest to work on: get one. GO_CAMP becomes WANDER_NPC at the quest giver.
-            else if (WorldPosition const giver = SelectQuestGiverPos(); giver != WorldPosition())
-            {
-                LOG_DEBUG("playerbots", "[New RPG] {} goes to a quest giver at {:.0f} yards", bot->GetName(),
-                          bot->GetExactDist2d(giver));
-                botAI->rpgInfo.ChangeToGoCamp(giver, /*toQuestGiver*/ true);
+                // GO_CAMP becomes WANDER_NPC at the quest giver.
+                LOG_DEBUG("playerbots", "[New RPG] {} goes to a quest giver at {:.0f} yards, with {} quests to work on",
+                          bot->GetName(), distances[picked], availableQuests.size());
+                botAI->rpgInfo.ChangeToGoCamp(givers[picked - availableQuests.size()], /*toQuestGiver*/ true);
                 return true;
             }
 
-            return false;
+            Quest const* quest = sObjectMgr->GetQuestTemplate(availableQuests[picked]);
+            if (!quest)
+                return false;
+
+            botAI->rpgInfo.ChangeToDoQuest(availableQuests[picked], quest);
+            return true;
         }
         case RPG_TRAVEL_FLIGHT:
         {
@@ -3023,7 +3054,7 @@ bool NewRpgBaseAction::CheckRpgStatusAvailable(NewRpgStatus status)
                 }
             }
 
-            return SelectQuestGiverPos() != WorldPosition();
+            return !GetQuestGivers().empty();
         }
         case RPG_DO_GATHER:
         {
