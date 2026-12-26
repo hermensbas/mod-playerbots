@@ -935,7 +935,11 @@ bool NewRpgBaseAction::MoveRandomNear(float moveStep, MovementPriority priority,
         if (!map->CanReachPositionAndGetValidCoords(bot, dx, dy, dz))
             continue;
 
-        if (map->IsInWater(bot->GetPhaseMask(), dx, dy, dz, bot->GetCollisionHeight()))
+        // A bot in the water looks around in the water, as in cmangos. On land it stays out of it. The deep sea is never
+        // a goal: a swimmer gets tired there and dies.
+        LiquidData const liquid = map->GetLiquidData(bot->GetPhaseMask(), dx, dy, dz, bot->GetCollisionHeight(), {});
+        if ((liquid.Status & MAP_LIQUID_STATUS_SWIMMING) &&
+            (!bot->IsInWater() || (liquid.Flags & MAP_LIQUID_TYPE_DARK_WATER)))
             continue;
 
         // Reject samples whose straight-line passes through visual
