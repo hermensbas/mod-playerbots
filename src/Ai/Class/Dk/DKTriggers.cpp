@@ -75,3 +75,9 @@ bool DeathAndDecayCooldownTrigger::IsActive()
 
     return bot->GetSpellHistory()->GetRemainingCooldown(spellId) >= 2000;
 }
+
+bool EnemyPlayerOutOfMeleeTrigger::IsActive()
+{
+    Unit* target = AI_VALUE(Unit*, "current target");
+    return target && target->IsPlayer() && !bot->IsWithinMeleeRange(target);
+}

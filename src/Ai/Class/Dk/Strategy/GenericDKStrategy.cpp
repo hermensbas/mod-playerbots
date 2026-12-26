@@ -61,6 +61,9 @@ void GenericDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     triggers.push_back(
         new TriggerNode("mind freeze on enemy healer",
                         { NextAction("mind freeze on enemy healer", ACTION_HIGH + 1) }));
+    // cmangos, here only against players: it is a taunt too.
+    triggers.push_back(
+        new TriggerNode("enemy player out of melee", { NextAction("death grip", ACTION_HIGH + 2) }));
     triggers.push_back(new TriggerNode(
         "horn of winter", { NextAction("horn of winter", ACTION_NORMAL + 1) }));
     triggers.push_back(new TriggerNode("critical health",

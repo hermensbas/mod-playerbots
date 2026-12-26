@@ -8,6 +8,7 @@
 #include "DynamicObject.h"
 #include "Player.h"
 #include "Playerbots.h"
+#include "RangeTriggers.h"
 #include "ServerFacade.h"
 #include "TargetValue.h"
 
@@ -23,7 +24,10 @@ bool ThornsOnPartyTrigger::IsActive()
 
 bool EntanglingRootsKiteTrigger::IsActive()
 {
-    return DebuffTrigger::IsActive() && AI_VALUE(uint8, "attacker count") < 3 && !GetTarget()->GetPower(POWER_MANA);
+    // Against a creature the damage of the druid breaks it, and costs the time of a cast.
+    Unit* target = GetTarget();
+    return target && target->IsPlayer() && BuffTrigger::IsActive() && AI_VALUE(uint8, "attacker count") < 3 &&
+           !target->GetPower(POWER_MANA) && !CannotFollow(target);
 }
 
 bool ThornsTrigger::IsActive() { return BuffTrigger::IsActive() && !botAI->HasAura("thorns", GetTarget()); }

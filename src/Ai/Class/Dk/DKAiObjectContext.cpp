@@ -80,6 +80,7 @@ public:
         creators["blood tap"] = &DeathKnightTriggerFactoryInternal::blood_tap;
         creators["raise dead"] = &DeathKnightTriggerFactoryInternal::raise_dead;
         creators["chains of ice"] = &DeathKnightTriggerFactoryInternal::chains_of_ice;
+        creators["enemy player out of melee"] = &DeathKnightTriggerFactoryInternal::enemy_player_out_of_melee;
         creators["unbreakable armor"] = &DeathKnightTriggerFactoryInternal::unbreakable_armor;
         creators["high blood rune"] = &DeathKnightTriggerFactoryInternal::high_blood_rune;
         creators["high frost rune"] = &DeathKnightTriggerFactoryInternal::high_frost_rune;
@@ -132,6 +133,7 @@ private:
     static Trigger* blood_tap(PlayerbotAI* botAI) { return new BloodTapTrigger(botAI); }
     static Trigger* raise_dead(PlayerbotAI* botAI) { return new RaiseDeadTrigger(botAI); }
     static Trigger* chains_of_ice(PlayerbotAI* botAI) { return new ChainsOfIceSnareTrigger(botAI); }
+    static Trigger* enemy_player_out_of_melee(PlayerbotAI* botAI) { return new EnemyPlayerOutOfMeleeTrigger(botAI); }
     static Trigger* unbreakable_armor(PlayerbotAI* botAI) { return new UnbreakableArmorTrigger(botAI); }
     static Trigger* high_blood_rune(PlayerbotAI* botAI) { return new HighBloodRuneTrigger(botAI); }
     static Trigger* high_frost_rune(PlayerbotAI* botAI) { return new HighFrostRuneTrigger(botAI); }

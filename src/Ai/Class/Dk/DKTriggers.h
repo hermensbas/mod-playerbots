@@ -139,6 +139,13 @@ public:
     MindFreezeOnEnemyHealerTrigger(PlayerbotAI* botAI) : InterruptEnemyHealerTrigger(botAI, "mind freeze") {}
 };
 
+class EnemyPlayerOutOfMeleeTrigger : public Trigger
+{
+public:
+    EnemyPlayerOutOfMeleeTrigger(PlayerbotAI* botAI) : Trigger(botAI, "enemy player out of melee") {}
+    bool IsActive() override;
+};
+
 class ChainsOfIceSnareTrigger : public SnareTargetTrigger
 {
 public:

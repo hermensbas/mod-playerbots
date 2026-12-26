@@ -83,6 +83,8 @@ void RestoDruidStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(new TriggerNode("enemy too close for spell",
                                        { NextAction("flee", 39.0f) }));
+    // cmangos RestorationDruidCcStrategy
+    triggers.push_back(new TriggerNode("entangling roots kite", { NextAction("entangling roots", ACTION_INTERRUPT) }));
 }
 
 void DruidTranquilityStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)

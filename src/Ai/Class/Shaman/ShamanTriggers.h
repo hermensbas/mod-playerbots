@@ -207,10 +207,11 @@ public:
     bool IsActive() override;
 };
 
-class FrostShockSnareTrigger : public SnareTargetTrigger
+// It shares its cooldown with Flame Shock and Earth Shock, so it is only for players.
+class FrostShockSnareTrigger : public SnarePlayerTrigger
 {
 public:
-    FrostShockSnareTrigger(PlayerbotAI* botAI) : SnareTargetTrigger(botAI, "frost shock") {}
+    FrostShockSnareTrigger(PlayerbotAI* botAI) : SnarePlayerTrigger(botAI, "frost shock") {}
 };
 
 class MaelstromWeaponTrigger : public HasAuraStackTrigger

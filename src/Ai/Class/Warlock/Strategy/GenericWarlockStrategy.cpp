@@ -150,6 +150,16 @@ void WarlockCcStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             }
         )
     );
+    // cmangos WarlockCcStrategy and WarlockCcPvpStrategy
+    triggers.push_back(
+        new TriggerNode("spell lock on enemy healer", { NextAction("spell lock on enemy healer", ACTION_INTERRUPT + 7) }));
+    triggers.push_back(
+        new TriggerNode("death coil on enemy healer", { NextAction("death coil on enemy healer", ACTION_INTERRUPT + 4) }));
+    triggers.push_back(
+        new TriggerNode("death coil on enemy player", { NextAction("death coil on snare target", ACTION_INTERRUPT + 3) }));
+    triggers.push_back(new TriggerNode("fear pvp", { NextAction("fear", ACTION_INTERRUPT + 1) }));
+    triggers.push_back(
+        new TriggerNode("shadowfury on enemy player", { NextAction("shadowfury on snare target", ACTION_INTERRUPT) }));
 }
 
 // Combat strategy for using Curse of Agony

@@ -360,6 +360,12 @@ bool SnareTargetTrigger::IsActive()
     return target && target->IsPlayer() ? BuffTrigger::IsActive() : DebuffTrigger::IsActive();
 }
 
+bool SnarePlayerTrigger::IsActive()
+{
+    Unit* target = GetTarget();
+    return target && target->IsPlayer() && SnareTargetTrigger::IsActive();
+}
+
 bool DebuffTrigger::IsActive()
 {
     Unit* target = GetTarget();

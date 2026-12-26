@@ -516,6 +516,15 @@ public:
     std::string const getName() override { return spell + " on snare target"; }
 };
 
+// Only for an enemy player. Against a creature the spell would take the place of a better one.
+class SnarePlayerTrigger : public SnareTargetTrigger
+{
+public:
+    SnarePlayerTrigger(PlayerbotAI* botAI, std::string const spell) : SnareTargetTrigger(botAI, spell) {}
+
+    bool IsActive() override;
+};
+
 // Almost dead, without mana for a way out, and the enemies have more health left than the bot.
 class PanicTrigger : public Trigger
 {

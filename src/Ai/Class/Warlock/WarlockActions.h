@@ -183,6 +183,17 @@ public:
     bool isPossible() override;
 };
 
+class CastFearAction : public CastAuraSpellAction
+{
+public:
+    CastFearAction(PlayerbotAI* botAI) : CastAuraSpellAction(botAI, "fear", true) {}
+};
+
+SNARE_ACTION(CastDeathCoilSnareAction, "death coil");
+SNARE_ACTION(CastShadowfurySnareAction, "shadowfury");
+ENEMY_HEALER_ACTION(CastDeathCoilOnHealerAction, "death coil");
+ENEMY_HEALER_ACTION(CastSpellLockOnHealerAction, "spell lock");
+
 class CastSpellLockAction : public CastSpellAction
 {
 public:

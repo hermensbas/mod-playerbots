@@ -264,3 +264,19 @@ bool RainOfFireChannelCheckTrigger::IsActive()
     // Not channeling Rain of Fire
     return false;
 }
+
+// From cmangos.
+bool FearPvpTrigger::IsActive()
+{
+    Unit* target = AI_VALUE(Unit*, "current target");
+    if (!target || !target->IsPlayer() || AI_VALUE2(uint8, "health", "self target") > sPlayerbotAIConfig.LowHealth ||
+        target->GetTarget() != bot->GetGUID() || !target->IsWithinCombatRange(bot, 10.0f))
+        return false;
+
+    // The warlock can hold only one enemy in fear.
+    for (ObjectGuid const guid : AI_VALUE(GuidVector, "attackers"))
+        if (Unit* attacker = botAI->GetUnit(guid); attacker && botAI->HasAura("fear", attacker, false, true))
+            return false;
+
+    return true;
+}

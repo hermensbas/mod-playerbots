@@ -152,6 +152,17 @@ public:
     FearTrigger(PlayerbotAI* botAI) : RtiCcTrigger(botAI, "fear") {}
 };
 
+// Low health, and the enemy player that attacks the warlock is close.
+class FearPvpTrigger : public Trigger
+{
+public:
+    FearPvpTrigger(PlayerbotAI* botAI) : Trigger(botAI, "fear pvp") {}
+    bool IsActive() override;
+};
+
+INTERRUPT_HEALER_TRIGGER(DeathCoilOnHealerTrigger, "death coil");
+INTERRUPT_HEALER_TRIGGER(SpellLockOnHealerTrigger, "spell lock");
+
 class SpellLockInterruptSpellTrigger : public InterruptSpellTrigger
 {
 public:
