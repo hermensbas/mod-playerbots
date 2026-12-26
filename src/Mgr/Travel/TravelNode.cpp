@@ -86,6 +86,8 @@ namespace
 
     // The node of a flight master is within this distance of its taxi node.
     constexpr float TAXI_NODE_RANGE = 15.0f;
+    // A flight master is within this distance of its taxi node.
+    constexpr float FLIGHT_MASTER_RANGE = 20.0f;
 
     // A taxi path end nearer than this to its travel node is on the node.
     constexpr float TAXI_PATH_NODE_TOLERANCE = 0.1f;
@@ -3692,11 +3694,31 @@ void TravelNodeMap::generateWalkPaths()
 
 void TravelNodeMap::generateTaxiPaths()
 {
+    // The server only starts a flight at the own taxi node of a flight master (Player::ActivateTaxiPathTo). The other
+    // paths belong to quests or are old. A bot cannot take them, and one of them replaced a link that works: the orb up
+    // the Duskwither Spire.
+    std::unordered_set<uint32> flightMasterNodes;
+    for (auto const& [spawnId, creatureData] : sObjectMgr->GetAllCreatureData())
+    {
+        CreatureTemplate const* cInfo = sObjectMgr->GetCreatureTemplate(creatureData.id);
+        if (!cInfo || !(cInfo->npcflag & UNIT_NPC_FLAG_FLIGHTMASTER))
+            continue;
+
+        WorldPosition const flightMaster(creatureData.mapid, creatureData.posX, creatureData.posY, creatureData.posZ);
+        for (TeamId const team : {TEAM_ALLIANCE, TEAM_HORDE})
+        {
+            uint32 const nodeId = sObjectMgr->GetNearestTaxiNode(flightMaster, team);
+            TaxiNodesEntry const* node = sTaxiNodesStore.LookupEntry(nodeId);
+            if (node && flightMaster.GetExactDist(node->x, node->y, node->z) < FLIGHT_MASTER_RANGE)
+                flightMasterNodes.insert(nodeId);
+        }
+    }
+
     for (uint32 i = 0; i < sTaxiPathStore.GetNumRows(); ++i)
     {
         TaxiPathEntry const* taxiPath = sTaxiPathStore.LookupEntry(i);
 
-        if (!taxiPath)
+        if (!taxiPath || !flightMasterNodes.contains(taxiPath->from))
             continue;
 
         TaxiNodesEntry const* startTaxiNode = sTaxiNodesStore.LookupEntry(taxiPath->from);
