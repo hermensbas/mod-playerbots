@@ -24,7 +24,6 @@
 #include "RpgTriggers.h"
 #include "RtiTriggers.h"
 #include "StuckTriggers.h"
-#include "TravelTriggers.h"
 #include "WaitForAttackTriggers.h"
 
 class PlayerbotAI;
@@ -179,8 +178,6 @@ public:
         creators["has rpg target"] = &TriggerContext::has_rpg_target;
         creators["far from rpg target"] = &TriggerContext::far_from_rpg_target;
         creators["near rpg target"] = &TriggerContext::near_rpg_target;
-        creators["no travel target"] = &TriggerContext::no_travel_target;
-        creators["far from travel target"] = &TriggerContext::far_from_travel_target;
         creators["no rti target"] = &TriggerContext::no_rti;
 
         creators["give food"] = &TriggerContext::give_food;
@@ -203,11 +200,6 @@ public:
         creators["wants in bg"] = &TriggerContext::player_wants_in_bg;
 
         creators["mounted"] = &TriggerContext::mounted;
-
-        // move to/enter dark portal if near
-        creators["near dark portal"] = &TriggerContext::near_dark_portal;
-        creators["at dark portal azeroth"] = &TriggerContext::at_dark_portal_azeroth;
-        creators["at dark portal outland"] = &TriggerContext::at_dark_portal_outland;
 
         creators["vehicle near"] = &TriggerContext::vehicle_near;
         creators["in vehicle"] = &TriggerContext::in_vehicle;
@@ -268,8 +260,6 @@ private:
     static Trigger* sit(PlayerbotAI* botAI) { return new SitTrigger(botAI); }
     static Trigger* far_from_rpg_target(PlayerbotAI* botAI) { return new FarFromRpgTargetTrigger(botAI); }
     static Trigger* near_rpg_target(PlayerbotAI* botAI) { return new NearRpgTargetTrigger(botAI); }
-    static Trigger* far_from_travel_target(PlayerbotAI* botAI) { return new FarFromTravelTargetTrigger(botAI); }
-    static Trigger* no_travel_target(PlayerbotAI* botAI) { return new NoTravelTargetTrigger(botAI); }
     static Trigger* no_rpg_target(PlayerbotAI* botAI) { return new NoRpgTargetTrigger(botAI); }
     static Trigger* has_rpg_target(PlayerbotAI* botAI) { return new HasRpgTargetTrigger(botAI); }
     static Trigger* collision(PlayerbotAI* botAI) { return new CollisionTrigger(botAI); }
@@ -429,11 +419,8 @@ private:
     static Trigger* player_is_in_BATTLEGROUND(PlayerbotAI* botAI) { return new PlayerIsInBattleground(botAI); }
     static Trigger* player_is_in_BATTLEGROUND_no_flag(PlayerbotAI* botAI) { return new PlayerIsInBattlegroundWithoutFlag(botAI); }
     static Trigger* mounted(PlayerbotAI* botAI) { return new IsMountedTrigger(botAI); }
-    static Trigger* at_dark_portal_outland(PlayerbotAI* botAI) { return new AtDarkPortalOutlandTrigger(botAI); }
-    static Trigger* at_dark_portal_azeroth(PlayerbotAI* botAI) { return new AtDarkPortalAzerothTrigger(botAI); }
     static Trigger* in_vehicle(PlayerbotAI* botAI) { return new InVehicleTrigger(botAI); }
     static Trigger* vehicle_near(PlayerbotAI* botAI) { return new VehicleNearTrigger(botAI); }
-    static Trigger* near_dark_portal(PlayerbotAI* botAI) { return new NearDarkPortalTrigger(botAI); }
     static Trigger* need_world_buff(PlayerbotAI* botAI) { return new NeedWorldBuffTrigger(botAI); }
     static Trigger* falling(PlayerbotAI* botAI) { return new IsFallingTrigger(botAI); }
     static Trigger* falling_far(PlayerbotAI* botAI) { return new IsFallingFarTrigger(botAI); }

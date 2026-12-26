@@ -103,9 +103,6 @@ bool MoveToRpgTargetAction::Execute(Event /*event*/)
 
     bool couldMove = false;
 
-    // if (bot->IsWithinLOS(x, y, z))
-    //     couldMove = MoveNear(mapId, x, y, z, 0);
-    // else
     couldMove = MoveTo(mapId, x, y, z, false, false, false, exact);
 
     if (!couldMove && WorldPosition(mapId, x, y, z).distance(bot) > INTERACTION_DISTANCE)
@@ -125,10 +122,6 @@ bool MoveToRpgTargetAction::isUseful()
 
     WorldObject* wo = guidP.GetWorldObject();
     if (!wo)
-        return false;
-
-    TravelTarget* travelTarget = AI_VALUE(TravelTarget*, "travel target");
-    if (travelTarget->isTraveling() && ChooseRpgTargetAction::isFollowValid(bot, *travelTarget->getPosition()))
         return false;
 
     if (guidP.distance(bot) < INTERACTION_DISTANCE)

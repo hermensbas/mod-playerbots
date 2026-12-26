@@ -1110,12 +1110,6 @@ bool TravelNode::isUselessLink(TravelNode* farNode)
     return false;
 }
 
-void TravelNode::cropUselessLink(TravelNode* farNode)
-{
-    if (isUselessLink(farNode))
-        removeLinkTo(farNode);
-}
-
 bool TravelNode::cropUselessLinks()
 {
     bool hasRemoved = false;
@@ -1168,135 +1162,6 @@ bool TravelNode::cropUselessLinks()
     }
 
     return hasRemoved;
-
-    /*
-
-    //std::vector<std::pair<TravelNode*, TravelNode*>> toRemove;
-    for (auto& firstLink : getLinks())
-    {
-
-        TravelNode* firstNode = firstLink.first;
-        float firstLength = firstLink.second.getDistance();
-        for (auto& secondLink : getLinks())
-        {
-            TravelNode* secondNode = secondLink.first;
-            float secondLength = secondLink.second.getDistance();
-
-            if (firstNode == secondNode)
-                continue;
-
-            if (std::find(toRemove.begin(), toRemove.end(), [firstNode, secondNode](std::pair<TravelNode*, TravelNode*>
-    pair) {return pair.first == firstNode || pair.first == secondNode;}) != toRemove.end()) continue;
-
-            if (firstNode->hasLinkTo(secondNode))
-            {
-                //Is it quicker to go past first node to reach second node instead of going directly?
-                if (firstLength + firstNode->linkLengthTo(secondNode) < secondLength * 1.1)
-                {
-                    if (secondNode->hasLinkTo(this) && !firstNode->hasLinkTo(this))
-                        continue;
-
-                    toRemove.push_back(make_pair(this, secondNode));
-                }
-            }
-            else
-            {
-                TravelNodeRoute route = TravelNodeMap::instance().GetNodeRoute(firstNode, secondNode, nullptr);
-
-                if (route.isEmpty())
-                    continue;
-
-                if (route.hasNode(this))
-                    continue;
-
-                //Is it quicker to go past first (and multiple) nodes to reach the second node instead of going
-    directly? if (firstLength + route.getLength() < secondLength * 1.1)
-                {
-                    if (secondNode->hasLinkTo(this) && !firstNode->hasLinkTo(this))
-                        continue;
-
-                    toRemove.push_back(make_pair(this, secondNode));
-                }
-            }
-        }
-
-        //Reverse cleanup. This is needed when we add a node in an existing map.
-        if (firstNode->hasLinkTo(this))
-        {
-            firstLength = firstNode->getPathTo(this)->getDistance();
-
-            for (auto& secondLink : firstNode->getLinks())
-            {
-                TravelNode* secondNode = secondLink.first;
-                float secondLength = secondLink.second.getDistance();
-
-                if (this == secondNode)
-                    continue;
-
-                if (std::find(toRemove.begin(), toRemove.end(), [firstNode, secondNode](std::pair<TravelNode*,
-    TravelNode*> pair) {return pair.first == firstNode || pair.first == secondNode; }) != toRemove.end()) continue;
-
-                if (firstNode->hasLinkTo(secondNode))
-                {
-                    //Is it quicker to go past first node to reach second node instead of going directly?
-                    if (firstLength + firstNode->linkLengthTo(secondNode) < secondLength * 1.1)
-                    {
-                        if (secondNode->hasLinkTo(this) && !firstNode->hasLinkTo(this))
-                            continue;
-
-                        toRemove.push_back(make_pair(this, secondNode));
-                    }
-                }
-                else
-                {
-                    TravelNodeRoute route = TravelNodeMap::instance().GetNodeRoute(firstNode, secondNode, nullptr);
-
-                    if (route.isEmpty())
-                        continue;
-
-                    if (route.hasNode(this))
-                        continue;
-
-                    //Is it quicker to go past first (and multiple) nodes to reach the second node instead of going
-    directly? if (firstLength + route.getLength() < secondLength * 1.1)
-                    {
-                        if (secondNode->hasLinkTo(this) && !firstNode->hasLinkTo(this))
-                            continue;
-
-                        toRemove.push_back(make_pair(this, secondNode));
-                    }
-                }
-            }
-        }
-
-    }
-
-    for (auto& nodePair : toRemove)
-        nodePair.first->unlinkNode(nodePair.second, false);
-        */
-}
-
-bool TravelNode::isEqual(TravelNode* compareNode)
-{
-    if (!hasLinkTo(compareNode))
-        return false;
-
-    if (!compareNode->hasLinkTo(this))
-        return false;
-
-    for (auto& node : TravelNodeMap::instance().getNodes())
-    {
-        if (node == this || node == compareNode)
-            continue;
-
-        if (node->hasLinkTo(this) != node->hasLinkTo(compareNode))
-            return false;
-
-        if (hasLinkTo(node) != compareNode->hasLinkTo(node))
-            return false;
-    }
-
-    return true;
 }
 
 void TravelNode::print([[maybe_unused]] bool printFailed)
@@ -1789,9 +1654,8 @@ std::vector<PathNodePoint>::iterator TravelPath::GetDock(std::vector<PathNodePoi
     return legP;
 }
 
-// Ported from cmangos TravelNode.cpp:1125. Clip the path at the first hazard /
-// dangerous enemy / discontinuity so the bot stops short of trouble.
-void TravelPath::ClipPath(PlayerbotAI* ai, Unit* mover, bool ignoreEnemyTargets)
+// Ported from cmangos TravelNode.cpp:1125. Clip the path at the first gap, special point or transport leg.
+void TravelPath::ClipPath(Unit* mover)
 {
     auto startP = getNextPoint(mover, 0.0f, false);
 
@@ -1817,20 +1681,9 @@ void TravelPath::ClipPath(PlayerbotAI* ai, Unit* mover, bool ignoreEnemyTargets)
     if (fullPath.empty())
         return;
 
-    // PORT-TODO: cmangos enemy-target + hazard clipping needs symbols absent in
-    // modpb: PlayerbotAI::IsStateActive / BotState combat-state query, the
-    // "possible attack targets" value (AI_VALUE_LAZY std::list<ObjectGuid>),
-    // and the "hazards" value + HazardPosition type (AI_VALUE std::list<
-    // HazardPosition>). These belong to the broader cmangos movement infra
-    // (Phase B). Until they exist, only the distance/walkability/discontinuity
-    // clipping below runs.
-    //
-    // ORIGINAL cmangos enemy/hazard pre-scan (kept verbatim for Phase B):
-    //   AiObjectContext* context = ai->GetAiObjectContext();
-    //   std::list<ObjectGuid> targets;
-    //   if (!ai->IsStateActive(BotState::BOT_STATE_COMBAT) && !ai->GetBot()->isDead() && !ignoreEnemyTargets)
-    //       targets = AI_VALUE_LAZY(std::list<ObjectGuid>, "possible attack targets");
-    //   std::list<HazardPosition> hazards = AI_VALUE(std::list<HazardPosition>, "hazards");
+    // cmangos also ends the walk at a hazard, and at the attack range of a creature that already fights the bot or that
+    // the bot attacks next. Here the bot is in the combat state then and does not travel (see also HasCreatureAboutToAttack
+    // and the "avoid mobs" strategy), and `avoid aoe` handles the hazards.
 
     // The path starts on a transport leg and the bot is not at its dock. There is no point to walk to.
     if (fullPath.begin()->type == PathNodeType::NODE_TRANSPORT)
@@ -1854,10 +1707,6 @@ void TravelPath::ClipPath(PlayerbotAI* ai, Unit* mover, bool ignoreEnemyTargets)
     {
         if (p != fullPath.begin() && p->point.GetMapId() == prevP->point.GetMapId())
             pathLength += p->point.distance(prevP->point);
-
-        // PORT-TODO (Phase B): per-point enemy-target scan and hazard scan go
-        // here (see verbatim cmangos block above). Both depend on the missing
-        // values/types noted above.
 
         // The walk ends before a transport leg. The points of the leg are positions of the transport,
         // over the water or in the air. Each other special point is a place that the bot walks to.
@@ -1887,9 +1736,6 @@ void TravelPath::ClipPath(PlayerbotAI* ai, Unit* mover, bool ignoreEnemyTargets)
         return;
 
     fullPath.erase(std::next(endP), fullPath.end());
-
-    (void)ai;
-    (void)ignoreEnemyTargets;
 }
 
 float TravelNodeRoute::getTotalDistance()
@@ -2327,26 +2173,6 @@ bool TravelNodeMap::SaveNodeChanges()
     unsavedNodes.clear();
     removedIds.clear();
     return true;
-}
-
-void TravelNodeMap::fullLinkNode(TravelNode* startNode, Unit* bot)
-{
-    WorldPosition* startPosition = startNode->getPosition();
-    std::vector<TravelNode*> linkNodes = getNodes(*startPosition);
-
-    for (auto& endNode : linkNodes)
-    {
-        if (endNode == startNode)
-            continue;
-
-        if (startNode->hasLinkTo(endNode))
-            continue;
-
-        startNode->BuildPath(endNode, bot);
-        endNode->BuildPath(startNode, bot);
-    }
-
-    startNode->setLinked(true);
 }
 
 std::vector<TravelNode*> TravelNodeMap::getNodes(WorldPosition pos, float range, uint32 transportEntry)
@@ -3104,87 +2930,6 @@ TravelPath TravelNodeMap::getFullPath(WorldPosition startPos, WorldPosition endP
     return movePath;
 }
 
-bool TravelNodeMap::cropUselessNode(TravelNode* startNode)
-{
-    if (!startNode->isLinked() || startNode->isImportant())
-        return false;
-
-    std::vector<TravelNode*> ignore = {startNode};
-
-    for (auto& node : getNodes(*startNode->getPosition(), 5000.f))
-    {
-        if (startNode == node)
-            continue;
-
-        if (node->getNodeMap(true).size() > node->getNodeMap(true, ignore).size())
-            return false;
-    }
-
-    removeNode(startNode);
-
-    return true;
-}
-
-TravelNode* TravelNodeMap::addZoneLinkNode(TravelNode* startNode)
-{
-    for (auto& path : *startNode->getPaths())
-    {
-        //TravelNode* endNode = path.first; //not used, line marked for removal.
-
-        std::string zoneName = startNode->getPosition()->getAreaName(true, true);
-        for (auto& pos : path.second.GetPath())
-        {
-            std::string const newZoneName = pos.getAreaName(true, true);
-            if (zoneName != newZoneName)
-            {
-                if (!getNode(pos, nullptr, 100.0f))
-                {
-                    std::string const nodeName = zoneName + " to " + newZoneName;
-                    return TravelNodeMap::instance().addNode(pos, nodeName, false, true);
-                }
-
-                zoneName = newZoneName;
-            }
-        }
-    }
-
-    return nullptr;
-}
-
-TravelNode* TravelNodeMap::addRandomExtNode(TravelNode* startNode)
-{
-    std::unordered_map<TravelNode*, TravelNodePath> paths = *startNode->getPaths();
-
-    if (paths.empty())
-        return nullptr;
-
-    for (uint32 i = 0; i < 20; i++)
-    {
-        auto random_it = std::next(std::begin(paths), urand(0, paths.size() - 1));
-
-        TravelNode* endNode = random_it->first;
-        std::vector<WorldPosition> path = random_it->second.GetPath();
-
-        if (path.empty())
-            continue;
-
-        // Prefer to skip complete links
-        if (endNode->hasLinkTo(startNode) && startNode->hasLinkTo(endNode) && !urand(0, 20))
-            continue;
-
-        // Prefer to skip no links
-        if (!startNode->hasLinkTo(endNode) && !urand(0, 20))
-            continue;
-
-        WorldPosition point = path[urand(0, path.size() - 1)];
-
-        if (!getNode(point, nullptr, 100.0f))
-            return TravelNodeMap::instance().addNode(point, startNode->getName(), false, true);
-    }
-
-    return nullptr;
-}
-
 void TravelNodeMap::generateNpcNodes()
 {
     std::unordered_map<uint32, std::pair<CreatureTemplate const*, WorldPosition>> bossMap;
@@ -3671,7 +3416,7 @@ void TravelNodeMap::generatePortalNodes()
 // cmangos generateZoneMeanNodes: one node in each area that can be explored, at the centre of the
 // creature spawns of that area, named after the area. Areas without an innkeeper, flight master or
 // entrance get a waypoint for the walk paths. cmangos collects the spawns per area in
-// TravelMgr::LoadQuestTravelTable ("Explore points"); this port has no caller of that function, so
+// TravelMgr::LoadQuestTravelTable ("Explore points"). The new RPG system does not need that table, so
 // the spawns are collected here.
 void TravelNodeMap::generateZoneMeanNodes()
 {
@@ -5080,33 +4825,6 @@ void TravelNodeMap::AddToZoneIndex(TravelNode* node)
         m_zoneIndex[zoneId].push_back(node);
 }
 
-TravelNode* TravelNodeMap::GetNearestNodeInZone(WorldPosition pos, uint32 zoneId)
-{
-    auto it = m_zoneIndex.find(zoneId);
-    if (it == m_zoneIndex.end() || it->second.empty())
-        return GetNearestNodeOnMap(pos);  // Fallback to map-wide
-
-    TravelNode* bestNode = nullptr;
-    float bestDist = FLT_MAX;
-
-    for (auto* node : it->second)
-    {
-        if (!node || node->GetMapId() != pos.GetMapId())
-            continue;
-        float dist = node->fDist(pos);
-        if (dist < bestDist)
-        {
-            bestDist = dist;
-            bestNode = node;
-        }
-    }
-
-    if (!bestNode)
-        return GetNearestNodeOnMap(pos);
-
-    return bestNode;
-}
-
 std::vector<TravelNode*> const& TravelNodeMap::GetNodesInZone(uint32 zoneId) const
 {
     static std::vector<TravelNode*> const empty;
@@ -5114,30 +4832,6 @@ std::vector<TravelNode*> const& TravelNodeMap::GetNodesInZone(uint32 zoneId) con
     if (it == m_zoneIndex.end())
         return empty;
     return it->second;
-}
-
-TravelNode* TravelNodeMap::GetNearestNodeOnMap(WorldPosition pos)
-{
-    auto it = m_mapIndex.find(pos.GetMapId());
-    if (it == m_mapIndex.end() || it->second.empty())
-        return nullptr;
-
-    TravelNode* bestNode = nullptr;
-    float bestDist = FLT_MAX;
-
-    for (auto* node : it->second)
-    {
-        if (!node)
-            continue;
-        float d = node->fDist(pos);
-        if (d < bestDist)
-        {
-            bestDist = d;
-            bestNode = node;
-        }
-    }
-
-    return bestNode;
 }
 
 void TravelNodeMap::PrecomputeReachability()

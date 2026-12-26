@@ -5,7 +5,6 @@
  */
 
 #include "GoAction.h"
-#include "ChooseTravelTargetAction.h"
 #include "Event.h"
 #include "Formations.h"
 #include "PathGenerator.h"
@@ -33,38 +32,6 @@ bool GoAction::Execute(Event event)
         out << "I am at " << x << "," << y;
         botAI->TellMaster(out.str());
         return true;
-    }
-
-    if (param.find("travel") != std::string::npos && param.size() > 7)
-    {
-        WorldPosition botPos(bot);
-
-        std::string const destination = param.substr(7);
-
-        TravelTarget* target = context->GetValue<TravelTarget*>("travel target")->Get();
-
-        if (TravelDestination* dest = ChooseTravelTargetAction::FindDestination(bot, destination))
-        {
-            std::vector<WorldPosition*> points = dest->nextPoint(const_cast<WorldPosition*>(&botPos), true);
-            if (points.empty())
-                return false;
-
-            target->setTarget(dest, points.front());
-            target->setForced(true);
-
-            std::ostringstream out;
-            out << "Traveling to " << dest->getTitle();
-            botAI->TellMasterNoFacing(out.str());
-
-            return true;
-        }
-        else
-        {
-            botAI->TellMasterNoFacing("Clearing travel target");
-            target->setTarget(TravelMgr::instance().nullTravelDestination, TravelMgr::instance().nullWorldPosition);
-            target->setForced(false);
-            return true;
-        }
     }
 
     GuidVector gos = ChatHelper::parseGameobjects(param);

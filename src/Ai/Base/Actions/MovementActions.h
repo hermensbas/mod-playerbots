@@ -105,14 +105,14 @@ protected:
     // for cross-map / long distance, navmesh otherwise), then either dispatches
     // a precomputed spline walk or hands off to a special-movement leg.
     bool MoveTo2(WorldPosition const& endPos, bool idle = false, bool react = false,
-                 bool noPath = false, bool ignoreEnemyTargets = false);
+                 bool noPath = false);
     // Coordinate forwarding entry. Implemented as a MoveTo2 OVERLOAD (distinct
     // parameter list) rather than reusing the source name MoveTo(mapId,...):
     // the existing MoveTo(mapId, x, y, z, normal_only, exact_waypoint, ...) and
     // NewRpgBaseAction::MoveFarTo(WorldPosition) both already exist, so an
     // overload of MoveTo2 avoids clobbering / name-hiding either of them.
     bool MoveTo2(uint32 mapId, float x, float y, float z, bool idle = false,
-                 bool react = false, bool noPath = false, bool ignoreEnemyTargets = false);
+                 bool react = false, bool noPath = false);
 
     // Routing brain. Reuses the last long path when it still leads to roughly
     // the same destination; otherwise picks node-graph routing for cross-map /

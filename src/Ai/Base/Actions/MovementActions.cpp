@@ -4283,7 +4283,7 @@ bool MovementAction::DispatchMovement(TravelPath movePath, bool generatePath, bo
     return true;
 }
 
-bool MovementAction::MoveTo2(WorldPosition const& endPos, bool idle, bool react, bool noPath, bool ignoreEnemyTargets)
+bool MovementAction::MoveTo2(WorldPosition const& endPos, bool idle, bool react, bool noPath)
 {
     // Non-const working copy: several WorldPosition predicates
     // (IsValid/isInWater/isUnderWater) are non-const in the target.
@@ -4382,7 +4382,7 @@ bool MovementAction::MoveTo2(WorldPosition const& endPos, bool idle, bool react,
     if (!movePath.empty())
         lastMove.setPath(movePath);
 
-    movePath.ClipPath(botAI, mover, ignoreEnemyTargets);
+    movePath.ClipPath(mover);
 
     if (movePath.empty())
     {
@@ -4482,10 +4482,9 @@ bool MovementAction::MoveTo2(WorldPosition const& endPos, bool idle, bool react,
     return true;
 }
 
-bool MovementAction::MoveTo2(uint32 mapId, float x, float y, float z, bool idle, bool react, bool noPath,
-                             bool ignoreEnemyTargets)
+bool MovementAction::MoveTo2(uint32 mapId, float x, float y, float z, bool idle, bool react, bool noPath)
 {
-    return MoveTo2(WorldPosition(mapId, x, y, z), idle, react, noPath, ignoreEnemyTargets);
+    return MoveTo2(WorldPosition(mapId, x, y, z), idle, react, noPath);
 }
 
 Transport* MovementAction::GetTransportForPosTolerant(Map* map, WorldObject* ref, uint32 phaseMask, float x, float y, float z)

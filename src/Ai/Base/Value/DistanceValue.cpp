@@ -45,11 +45,6 @@ float DistanceValue::Calculate()
         GuidPosition rpgTarget = AI_VALUE(GuidPosition, qualifier);
         return rpgTarget.distance(bot);
     }
-    else if (qualifier == "travel target")
-    {
-        TravelTarget* travelTarget = AI_VALUE(TravelTarget*, qualifier);
-        return travelTarget->distance(botAI->GetBot());
-    }
     else if (qualifier == "last long move")
     {
         WorldPosition target = AI_VALUE(WorldPosition, qualifier);

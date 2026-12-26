@@ -267,28 +267,6 @@ GraveyardStruct const* SpiritHealerAction::GetGrave(bool startZone)
                 return ClosestGrave;
         }
     }
-    else if (startZone && AI_VALUE(uint8, "durability"))
-    {
-        TravelTarget* travelTarget = AI_VALUE(TravelTarget*, "travel target");
-
-        if (travelTarget->getPosition())
-        {
-            WorldPosition travelPos = *travelTarget->getPosition();
-            if (travelPos.GetMapId() != uint32(-1))
-            {
-                uint32 areaId = 0;
-                uint32 zoneId = 0;
-                sMapMgr->GetZoneAndAreaId(bot->GetPhaseMask(), zoneId, areaId, travelPos.GetMapId(), travelPos.GetPositionX(),
-                                          travelPos.GetPositionY(), travelPos.GetPositionZ());
-                ClosestGrave = sGraveyard->GetClosestGraveyard(travelPos.GetMapId(), travelPos.GetPositionX(), travelPos.GetPositionY(),
-                                                               travelPos.GetPositionZ(), bot->GetTeamId(), areaId, zoneId,
-                                                               bot->getClass() == CLASS_DEATH_KNIGHT);
-
-                if (ClosestGrave)
-                    return ClosestGrave;
-            }
-        }
-    }
 
     if (ownGrave && bot->GetLevel() > START_ZONE_GRAVEYARD_MAX_LEVEL)
         return ownGrave;

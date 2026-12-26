@@ -150,8 +150,6 @@ public:
     float getExtraCost() { return extraCost; }
     std::vector<uint8> getMaxLevelCreature() { return maxLevelCreature; }
 
-    void setCalculated(bool calculated1 = true) { calculated = calculated1; }
-
     bool getCalculated() { return calculated; }
 
     std::string const print();
@@ -163,10 +161,6 @@ public:
 
     void setDistance(float distance1) { distance = distance1; }
     void setExtraCost(float extraCost1) { extraCost = extraCost1; }
-
-    void setPathType(TravelNodePathType pathType1) { pathType = pathType1; }
-
-    void setPathObject(uint32 pathObject1) { pathObject = pathObject1; }
 
     void calculateCost(bool distanceOnly = false);
 
@@ -236,7 +230,6 @@ public:
 
     // Setters
     void setLinked(bool linked1) { linked = linked1; }
-    void setPoint(WorldPosition point1) { point = point1; }
     void SetId(uint32 newId) { id = newId; }
 
     // Getters
@@ -295,15 +288,6 @@ public:
         for (auto const& link : *getLinks())
             if (link.second->getPathType() == TravelNodePathType::portal ||
                 link.second->getPathType() == TravelNodePathType::staticPortal)
-                return true;
-
-        return false;
-    }
-
-    bool isWalking()
-    {
-        for (auto link : *getLinks())
-            if (link.second->getPathType() == TravelNodePathType::walk)
                 return true;
 
         return false;
@@ -372,21 +356,14 @@ public:
     {
         return links.find(node) != links.end();
     }
-    float linkCostTo(TravelNode* node)
-    {
-        return paths.find(node)->second.getDistance();
-    }
     float linkDistanceTo(TravelNode* node)
     {
         return paths.find(node)->second.getDistance();
     }
     void removeLinkTo(TravelNode* node, bool removePaths = false);
 
-    bool isEqual(TravelNode* compareNode);
-
     // Removes links to other nodes that can also be reached by passing another node.
     bool isUselessLink(TravelNode* farNode);
-    void cropUselessLink(TravelNode* farNode);
     bool cropUselessLinks();
 
     // Returns all nodes that can be reached from this node.
@@ -447,10 +424,6 @@ protected:
     // The number of this node in the database
     uint32 id = 0;
 
-    // This node is a (moving) transport.
-    // bool transport = false;
-    // Entry of transport.
-    // uint32 transportId = 0;
 };
 
 // A copy of a node with one link: a teleport spell of the bot to another node. It lives as long as the
@@ -590,8 +563,8 @@ public:
                                   bool onTransport);
     // The point where a bot waits for the transport of this leg.
     std::vector<PathNodePoint>::iterator GetDock(std::vector<PathNodePoint>::iterator legP);
-    // Clip the path at the first hazard / dangerous enemy / discontinuity.
-    void ClipPath(PlayerbotAI* ai, Unit* mover, bool ignoreEnemyTargets);
+    // Clip the path at the first gap, special point or transport leg.
+    void ClipPath(Unit* mover);
 
     // Reject paths the navmesh accepts but a player can't walk:
     // 2-point shortcut over 5y, or > 10y vertical drop with slope steeper than 2:1.
@@ -682,19 +655,6 @@ public:
                         bool transport = false,
                         uint32 transportId = 0);
     void removeNode(TravelNode* node);
-    bool removeNodes()
-    {
-        if (m_nMapMtx.try_lock_for(std::chrono::seconds(10)))
-        {
-            for (auto& node : nodes)
-                removeNode(node);
-
-            m_nMapMtx.unlock();
-            return true;
-        }
-
-        return false;
-    }
 
     // The nodes that a game master adds or removes, in memory. The nodes around them get test links at once, so that
     // the bots can use the change. `unit` is on the map of the node: the path search uses its navmesh. The caller holds
@@ -706,8 +666,6 @@ public:
     bool SaveNodeChanges();
     // Is this the node of a flight, ship, lift or portal?
     bool HasRide(TravelNode* node);
-
-    void fullLinkNode(TravelNode* startNode, Unit* bot);
 
     // Get all nodes
     std::vector<TravelNode*> getNodes() { return nodes; }
@@ -736,16 +694,6 @@ public:
     {
         std::vector<WorldPosition> ppath;
         return getNode(pos, ppath, bot, range);
-    }
-
-    // Get Random Node
-    TravelNode* getRandomNode(WorldPosition pos)
-    {
-        std::vector<TravelNode*> rNodes = getNodes(pos);
-        if (rNodes.empty())
-            return nullptr;
-
-        return rNodes[urand(0, rNodes.size() - 1)];
     }
 
     // Finds the best nodePath between two nodes (A* over the node graph). With `teleports` the route can
@@ -780,7 +728,6 @@ public:
                                           std::vector<WorldPosition>& startPath,
                                           Player* bot = nullptr);
 
-    void setHasToGen() { hasToGen = true; }
     // True while Init generates nodes and paths, before any map runs. Only then may a path be planned
     // without the bot that walks it (with a temporary source on the base map): at runtime that source
     // would use the navmesh query of another map from this thread.
@@ -847,10 +794,6 @@ public:
     void LoadNodeStore();
     void RepairLoadedPaths();
 
-    bool cropUselessNode(TravelNode* startNode);
-    TravelNode* addZoneLinkNode(TravelNode* startNode);
-    TravelNode* addRandomExtNode(TravelNode* startNode);
-
     void calcMapOffset();
     WorldPosition getMapOffset(uint32 mapId);
 
@@ -861,9 +804,6 @@ public:
     void BuildZoneIndex();
     void AddToZoneIndex(TravelNode* node);
     void PrecomputeReachability();
-
-    TravelNode* GetNearestNodeInZone(WorldPosition pos, uint32 zoneId);
-    TravelNode* GetNearestNodeOnMap(WorldPosition pos);
 
     // All nodes registered to a zone (post-BuildZoneIndex). Returns an
     // empty static vector for unknown zones.
