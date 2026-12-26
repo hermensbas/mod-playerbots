@@ -35,6 +35,8 @@ public:
     }
 
     Unit* Calculate() override;
+    // From cmangos: an enemy under the map, on a roof or on a ledge without a way is near, but the bot never gets there.
+    static bool IsReachable(Player* bot, Unit* enemy);
 
 private:
     float GetMaxAttackDistance();

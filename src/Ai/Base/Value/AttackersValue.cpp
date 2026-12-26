@@ -7,6 +7,7 @@
 #include "AttackersValue.h"
 #include "CellImpl.h"
 #include "Corpse.h"
+#include "EnemyPlayerValue.h"
 #include "GridNotifiers.h"
 #include "GridNotifiersImpl.h"
 #include "Playerbots.h"
@@ -111,7 +112,7 @@ GuidVector AttackersValue::Calculate()
         {
             Unit* unit = botAI->GetUnit(guid);
             if (unit && unit->IsPlayer() && IsValidTarget(unit, bot) &&
-                (bot->InArena() || bot->IsWithinDist(unit, 40.0f)))
+                (bot->InArena() || bot->IsWithinDist(unit, 40.0f)) && EnemyPlayerValue::IsReachable(bot, unit))
                 (IsCrowdControlled(unit) ? controlledPlayers : result).push_back(unit->GetGUID());
         }
 

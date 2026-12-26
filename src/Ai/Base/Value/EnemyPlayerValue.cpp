@@ -90,7 +90,7 @@ Unit* EnemyPlayerValue::Calculate()
             !bot->IsWithinDist(pTarget, VISIBILITY_DISTANCE_NORMAL))
             continue;
 
-        if (CarriesFlag(bot, pTarget))
+        if (CarriesFlag(bot, pTarget) && IsReachable(bot, pTarget))
             return pTarget;
 
         // cmangos: the weakest enemy for a ranged bot, the nearest one for a melee bot. Unlike there, a ranged bot does not
@@ -104,7 +104,7 @@ Unit* EnemyPlayerValue::Calculate()
         else if (pTarget == pVictim && bot->IsWithinMeleeRange(pTarget))
             score = -1.0f;
 
-        if (score < bestScore)
+        if (score < bestScore && IsReachable(bot, pTarget))
         {
             best = pTarget;
             bestScore = score;
@@ -134,7 +134,7 @@ Unit* EnemyPlayerValue::Calculate()
         if (pTarget == pVictim)
             continue;
 
-        if (CarriesFlag(bot, pTarget))
+        if (CarriesFlag(bot, pTarget) && IsReachable(bot, pTarget))
             return pTarget;
 
         // The bot attacks an enemy player already, only the first hit is still on its way.
@@ -151,7 +151,8 @@ Unit* EnemyPlayerValue::Calculate()
             continue;
 
         if (bot->IsWithinLOSInMap(pTarget) &&
-            (controllingCannon || (fabs(bot->GetPositionZ() - pTarget->GetPositionZ()) < 30.0f)))
+            (controllingCannon || (fabs(bot->GetPositionZ() - pTarget->GetPositionZ()) < 30.0f)) &&
+            IsReachable(bot, pTarget))
             return pTarget;
     }
 
@@ -183,6 +184,22 @@ Unit* EnemyPlayerValue::Calculate()
     }
 
     return nullptr;
+}
+
+bool EnemyPlayerValue::IsReachable(Player* bot, Unit* enemy)
+{
+    // Slopes and stairs stay below this. So the search for a path is rare.
+    constexpr float MAX_HEIGHT_WITHOUT_PATH = 10.0f;
+
+    if (std::fabs(enemy->GetPositionZ() - bot->GetPositionZ()) <= MAX_HEIGHT_WITHOUT_PATH || bot->GetVehicle())
+        return true;
+
+    PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
+    if (PlayerbotAI::IsRanged(bot) && botAI && bot->IsWithinCombatRange(enemy, botAI->GetRange("spell")) &&
+        bot->IsWithinLOSInMap(enemy))
+        return true;
+
+    return WorldPosition(bot).canPathTo(WorldPosition(enemy), bot);
 }
 
 float EnemyPlayerValue::GetMaxAttackDistance()

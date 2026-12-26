@@ -6,6 +6,7 @@
 
 #include "InvalidTargetValue.h"
 #include "AttackersValue.h"
+#include "EnemyPlayerValue.h"
 #include "Playerbots.h"
 #include "PvpValues.h"
 #include "Unit.h"
@@ -38,7 +39,8 @@ bool InvalidTargetValue::Calculate()
                (target->IsCharmed() && target->IsPlayer() &&  // only a mind-controlled teammate is off limits
                 target->ToPlayer()->GetTeamId(true) == bot->GetTeamId(true)) ||
                target->HasUnitState(UNIT_STATE_ISOLATED) || target->IsFriendlyTo(bot) ||
-               !AttackersValue::IsValidTarget(target, bot);
+               !AttackersValue::IsValidTarget(target, bot) ||
+               (target->IsPlayer() && !EnemyPlayerValue::IsReachable(bot, target));
     }
 
     return !target;
