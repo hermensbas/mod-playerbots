@@ -127,6 +127,10 @@ bool SprintTrigger::IsActive()
 
 bool ExposeArmorTrigger::IsActive()
 {
+    // For the others of a group. Alone the points do more damage in another way.
+    if (!bot->GetGroup() || bot->InBattleground())
+        return false;
+
     Unit* target = AI_VALUE(Unit*, "current target");
     return DebuffTrigger::IsActive() && !botAI->HasAura("sunder armor", target, false, false, -1, true) &&
            AI_VALUE2(uint8, "combo", "current target") <= 3;
