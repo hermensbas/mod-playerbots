@@ -345,7 +345,8 @@ These rules are for a bot without a group, unless the table says otherwise. Most
 | Tanks | A tank starts the fight from a distance, with a shot, a taunt or a spell, and waits for the enemy where it stands. |
 | Low health | Each class uses its own ways to survive: a stun, a fear, a defensive cooldown, an escape such as Vanish, or a heal for itself. |
 | Potions | A bot drinks a healing potion when its health is critical, before its other emergency actions. One potion for each fight. This is also for bots in a group. |
-| A second enemy | A mage (Polymorph), priest (Shackle Undead), druid (Hibernate) or warlock (Banish) takes it out of the fight, and attacks the first one. |
+| Bandages | At low health a bot uses a bandage when nothing hits it, for example while its pet or the tank has the enemy (from cmangos). Healers do this only without mana, and the tank of a dungeon never. |
+| A second enemy | A mage (Polymorph), priest (Shackle Undead), druid (Hibernate), warlock (Banish) or Survival hunter (Wyvern Sting) takes it out of the fight, and attacks the first one. |
 | Controlled enemies | An enemy under Polymorph, Shackle Undead, Sap, Hibernate, Freezing Trap, Gouge, Repentance, Blind, Hex or Scatter Shot is left alone until the others are dead, and so is a feared one (from cmangos). This is also for bots in a group. When a player is the master, the bot leaves a controlled enemy alone all the time, and does attack a feared one. |
 | Life Tap | A warlock uses it only in a fight, and only when its mana is nearly gone. The same in a battleground. In a group it works as before. |
 | Vanish | A rogue leaves the fight after it. |
@@ -354,6 +355,22 @@ These rules are for a bot without a group, unless the table says otherwise. Most
 | Distance | A caster runs away from an enemy that is slow, rooted or stunned and comes within 60% of the spell range, and from an enemy that fights somebody else within 40%. It goes to the place that is the farthest from all creatures, and never close to another one (from cmangos). An enemy at full speed would keep up, so there the bot stays. This is also for bots in a group; in dungeons it only takes a few steps from an enemy next to it. A hunter keeps this distance only to players. It steps back from a creature that is next to it and fights the pet, cannot move or is slow. |
 | Interrupts | A bot interrupts only a spell that can be interrupted. A stun counts as an interrupt when the enemy is not immune to it. This is also for bots in a group. |
 | Class spells | Many rules of the classes never worked, because of a wrong name or a missing part. They work now, for example Mind Freeze on a healer, Rune Strike, the freezing trap, Repentance, Shadowfiend and Water Shield. |
+
+### Spells of a build that were never used
+
+Bots knew these spells and talents, but no rule started them, or another rule always came first.
+
+| Class | What it does now |
+|---|---|
+| Death knight | Chains of Ice on a player out of reach, or on a creature that runs for help. Strangulate on a caster when Mind Freeze is not possible. Blood Boil when the enemies have the diseases already. |
+| Blood | Death Strike before Icy Touch, and Mark of Blood on the enemy at medium health. |
+| Unholy | Scourge Strike as its main attack. Death and Decay only in a group or against two or more enemies. |
+| Shaman, Restoration | Tidal Force and Nature's Swiftness for the heal of a member at critical health. |
+| Paladin, Holy | Divine Favor for such a heal, and Aura Mastery at low health. It keeps one aura, before it changed it in every fight. |
+| Rogue | Dismantle against a melee player that attacks it, or against an armed creature below medium health. |
+| Warlock | Without a group, Health Funnel for a demon with low health that holds the enemies. Curse of the Elements only on an enemy that lives for another 15 seconds. |
+| Warrior, Fury | Heroic Fury against a root. |
+| Druid | A cat or bear leaves its form to heal another one with Regrowth, also outside of a fight. |
 
 ## Fights against players
 
@@ -369,6 +386,7 @@ These rules are for bots in battlegrounds and in the world. All come from cmango
 | Too far | A death knight pulls its enemy with Death Grip. |
 | Melee enemies | A Balance or Restoration druid uses Entangling Roots. |
 | Without control | A stunned, feared or confused bot uses the spells that work in that moment, such as Divine Shield, Barkskin or Berserker Rage. A mage blinks out of a root or a stun. This is also for fights against creatures. |
+| Rooted or slowed | A druid leaves its form, which ends every root and slow (from cmangos), and a warrior uses Heroic Fury against a root. Both do it only when they cannot reach their enemy. A rogue uses Cloak of Shadows as soon as harmful magic is on it (from cmangos). A paladin uses Hand of Freedom, but not against a stun, because it does not end that. |
 | Healers | A warlock stops the spell of an enemy healer with Spell Lock or Death Coil. |
 | Spells over time | An enemy player gets them, unless he is nearly dead. |
 
@@ -382,6 +400,7 @@ These rules are for bots in battlegrounds and in the world. All come from cmango
 | Loot | Bots do not loot in a battleground. |
 | The own flag carrier | A druid uses Travel Form and a shaman Ghost Wolf, because nobody can ride with the flag. Without the flag it leaves that form (from cmangos). |
 | The enemy flag carrier | In a fight, a bot prefers him among the enemies near it, now also in the Eye of the Storm. |
+| Eye of the Storm | At most five bots go to the same tower, because the core does not count more for the speed of a capture. The others go to another tower, or hold one of their own. |
 | Bots in each other | When two bots stand in each other and a player is near, one steps aside (from cmangos). |
 | Arena teams | The captain does not teleport its team to itself. Everybody joins the queue from where they are (from cmangos, against crashes). |
 
@@ -394,6 +413,8 @@ A bot can visit a city of its side. This is off by default: set `Playerbots.RpgS
 | Which city | Mostly the nearest one, sometimes one farther away (from cmangos). Shattrath from level 58, Dalaran from level 68. |
 | How often | At most once an hour, for bots of level 6 and higher (from cmangos). |
 | What it does there | It walks to a bank, a mailbox, an auctioneer and two others, such as a trainer or a battlemaster, and stays 15 to 60 seconds at each. A place that it cannot reach is skipped. |
+| Looks busy | It talks to the NPC in front of it, and he answers (from cmangos). |
+| Auction house | Bots do not buy or sell there. The module mod-ah-bot can fill it. **Never use random bots or played characters as its sellers** (`AuctionHouseBot.GUIDs`): it deletes all items of its sellers that are not in the auction house. |
 | Mail | At the mailbox it takes the money and the items out of its letters, and puts on what is better than its gear (from cmangos). It never pays for a letter. A letter with an item stays when the bags are full. |
 
 ## Removed
@@ -421,6 +442,6 @@ Whisper these to your bot.
 
 | Option | Default | What it does |
 |---|---|---|
-| `Playerbots.BotCheats` | `food,item,taxi,raid` | New: `item`. A bot that has no healing or mana potion left gets new ones for its level. |
+| `Playerbots.BotCheats` | `food,item,taxi,raid` | New: `item`. A bot that has no healing potion, mana potion or bandage left gets new ones for its level. |
 | `Playerbots.RpgStatusProbWeight.GoCity` | `0` | New. How often a bot visits a city, see [Cities](#cities). |
 | `Playerbots.TransportTeleportType` | `1` | `0` or `1`: the bot waits at the dock until its ship or zeppelin is there, then teleports to the far dock (after 10 minutes it teleports anyway). `2`: the bot teleports to the far dock at once. Bots never go on board. Elevators are always crossed at once. |
