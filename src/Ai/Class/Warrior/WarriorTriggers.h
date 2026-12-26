@@ -24,7 +24,14 @@ BUFF_TRIGGER(ShieldBlockTrigger, "shield block");
 BUFF_TRIGGER(CommandingShoutTrigger, "commanding shout");
 DEBUFF_TRIGGER(DisarmDebuffTrigger, "disarm");
 DEBUFF_TRIGGER(SunderArmorDebuffTrigger, "sunder armor");
-DEBUFF_TRIGGER(MortalStrikeDebuffTrigger, "mortal strike");
+
+// The main attack of Arms, not only for its debuff.
+class MortalStrikeTrigger : public SpellNoCooldownTrigger
+{
+public:
+    MortalStrikeTrigger(PlayerbotAI* botAI) : SpellNoCooldownTrigger(botAI, "mortal strike") {}
+};
+
 // DEBUFF_ENEMY_TRIGGER(RendDebuffOnAttackerTrigger, "rend");
 
 class RendDebuffOnAttackerTrigger : public DebuffOnMeleeAttackerTrigger
