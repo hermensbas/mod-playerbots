@@ -267,7 +267,6 @@ struct NewRpgInfo
     void ChangeToDoGather();
     void ChangeToRest();
     void ChangeToIdle();
-    bool CanChangeTo(NewRpgStatus status);
     void Reset();
     std::string ToString();
 };

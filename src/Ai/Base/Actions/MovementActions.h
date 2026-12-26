@@ -143,10 +143,6 @@ protected:
     // Cross-continent leg helpers.
     static bool UseTaxi(PlayerbotAI* botAI, uint32 entry, bool needNpc);
 
-    // Reroute a precomputed point path around known AoE hazards. v1 is a
-    // pass-through (no hazard value wired); see PORT-TODO in the .cpp.
-    bool GeneratePathAvoidingHazards(std::vector<WorldPosition>& movePath);
-
     // Transport boarding helpers (FollowAction)
     static Transport* GetTransportForPosTolerant(Map* map, WorldObject* ref,
         uint32 phaseMask, float x, float y, float z);
@@ -228,7 +224,6 @@ public:
     bool Execute(Event event) override;
 
 protected:
-    Position AverageGroupPos(float dis = sPlayerbotAIConfig.SightDistance, bool ranged = false, bool self = false);
     Player* NearestGroupMember(float dis = sPlayerbotAIConfig.SightDistance);
     float AverageGroupAngle(Unit* from, bool ranged = false, bool self = false);
     Position GetNearestPosition(std::vector<Position> const& positions);

@@ -1012,14 +1012,6 @@ bool NewRpgBaseAction::InteractWithNpcOrGameObjectForQuest(ObjectGuid guid)
 
     TurnToObject(object);
 
-    // Creature* creature = bot->GetNPCIfCanInteractWith(guid, UNIT_NPC_FLAG_NONE);
-    // if (creature)
-    // {
-    //     WorldPacket packet(CMSG_GOSSIP_HELLO);
-    //     packet << guid;
-    //     bot->GetSession()->HandleGossipHelloOpcode(packet);
-    // }
-
     bot->PrepareQuestMenu(guid);
     QuestMenu const& menu = bot->PlayerTalkClass->GetQuestMenu();
     if (menu.Empty())
@@ -1101,10 +1093,6 @@ bool NewRpgBaseAction::IsWithinInteractionDist(Object* questGiver)
             }
             return false;
         }
-        // case TYPEID_PLAYER:
-        //     return bot->IsAlive() && questGiver->ToPlayer()->IsAlive();
-        // case TYPEID_ITEM:
-        //     return bot->IsAlive();
         default:
             break;
     }

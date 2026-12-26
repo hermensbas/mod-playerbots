@@ -65,7 +65,6 @@ class BotPathGenerator
         // when set, it skips paths with too high slopes (doesn't work with StraightPath enabled)
         void SetSlopeCheck(bool checkSlope) { _slopeCheck = checkSlope; }
         void SetUseStraightPath(bool useStraightPath) { _useStraightPath = useStraightPath; }
-        void SetPathLengthLimit(float distance) { SetPointPathLimit(uint32(distance / SMOOTH_PATH_STEP_SIZE)); }
         void SetPointPathLimit(uint32 points) { _pointPathLimit = std::min(points, BOT_MAX_POINT_PATH_LENGTH); }
         void SetUseRaycast(bool useRaycast) { _useRaycast = useRaycast; }
         // Set the Detour cost of a terrain type. It stays until it is set again.

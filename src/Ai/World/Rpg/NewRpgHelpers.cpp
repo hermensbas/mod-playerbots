@@ -180,11 +180,6 @@ bool CanInteractWithQuestGiver(Player* bot, Object* questGiver)
 
             return false;
         }
-        // unused for now
-        // case TYPEID_PLAYER:
-        //     return bot->IsAlive() && questGiver->ToPlayer()->IsAlive();
-        // case TYPEID_ITEM:
-        //     return bot->IsAlive();
         default:
             break;
     }

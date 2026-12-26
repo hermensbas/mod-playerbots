@@ -49,14 +49,6 @@ class NewRpgStatusUpdateAction : public NewRpgBaseAction
 public:
     NewRpgStatusUpdateAction(PlayerbotAI* botAI) : NewRpgBaseAction(botAI, "new rpg status update")
     {
-        // int statusCount = RPG_STATUS_END - 1;
-
-        // transitionMat.resize(statusCount, std::vector<int>(statusCount, 0));
-
-        // transitionMat[RPG_IDLE][RPG_GO_GRIND] = 20;
-        // transitionMat[RPG_IDLE][RPG_GO_CAMP] = 15;
-        // transitionMat[RPG_IDLE][RPG_WANDER_NPC] = 30;
-        // transitionMat[RPG_IDLE][RPG_DO_QUEST] = 35;
     }
     bool Execute(Event event) override;
 

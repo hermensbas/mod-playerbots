@@ -102,11 +102,6 @@ void NewRpgInfo::ChangeToIdle()
     ignoredQuestGivers.clear();
 }
 
-bool NewRpgInfo::CanChangeTo(NewRpgStatus)
-{
-    return true;
-}
-
 void NewRpgInfo::Reset()
 {
     data = Idle{};
