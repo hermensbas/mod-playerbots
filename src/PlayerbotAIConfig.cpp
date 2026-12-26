@@ -575,13 +575,15 @@ bool PlayerbotAIConfig::Initialize()
     }
 
     BotCheats.clear();
-    LoadListString<std::vector<std::string>>(sConfigMgr->GetOption<std::string>("Playerbots.BotCheats", "food,taxi,raid"),
+    LoadListString<std::vector<std::string>>(sConfigMgr->GetOption<std::string>("Playerbots.BotCheats", "food,item,taxi,raid"),
                                              BotCheats);
 
     BotCheatMask = 0;
 
     if (std::find(BotCheats.begin(), BotCheats.end(), "food") != BotCheats.end())
         BotCheatMask |= (uint32)BotCheatMask::food;
+    if (std::find(BotCheats.begin(), BotCheats.end(), "item") != BotCheats.end())
+        BotCheatMask |= (uint32)BotCheatMask::item;
     if (std::find(BotCheats.begin(), BotCheats.end(), "taxi") != BotCheats.end())
         BotCheatMask |= (uint32)BotCheatMask::taxi;
     if (std::find(BotCheats.begin(), BotCheats.end(), "gold") != BotCheats.end())

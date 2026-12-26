@@ -12,6 +12,7 @@
 #include "ItemUsageValue.h"
 #include "LootObjectStack.h"
 #include "PlayerbotAIConfig.h"
+#include "PlayerbotFactory.h"
 #include "PlayerbotTextMgr.h"
 #include "Playerbots.h"
 #include "ServerFacade.h"
@@ -306,10 +307,14 @@ bool UseItemAction::UseItem(Item* item, ObjectGuid goGuid, Item* itemTarget, Uni
         }
     }
 
-    bot->ClearUnitState(UNIT_STATE_CHASE);
-    bot->ClearUnitState(UNIT_STATE_FOLLOW);
+    // A potion works while the bot runs.
+    if (!item->IsPotion())
+    {
+        bot->ClearUnitState(UNIT_STATE_CHASE);
+        bot->ClearUnitState(UNIT_STATE_FOLLOW);
+    }
 
-    if (bot->isMoving())
+    if (bot->isMoving() && !item->IsPotion())
     {
         bot->StopMoving();
         botAI->SetNextCheckDelay(sPlayerbotAIConfig.GlobalCoolDown);
@@ -535,9 +540,32 @@ bool UseItemAction::isPossible() { return getName() == "use" || AI_VALUE2(uint32
 
 bool UseSpellItemAction::isUseful() { return AI_VALUE2(bool, "spell cast useful", getName()); }
 
-bool UseHealingPotion::isUseful() { return AI_VALUE2(bool, "combat", "self target"); }
+bool UsePotionAction::Execute(Event event)
+{
+    // Only with the cheat "item", see isPossible.
+    if (AI_VALUE2(std::vector<Item*>, "inventory items", itemName).empty())
+    {
+        PlayerbotFactory(bot, bot->GetLevel()).InitPotions();
+        if (AI_VALUE2(std::vector<Item*>, "inventory items", itemName).empty())
+            return false;
+    }
 
-bool UseManaPotion::isUseful() { return AI_VALUE2(bool, "combat", "self target"); }
+    return UseItemAction::Execute(event);
+}
+
+// A bot can drink one potion in a fight. The core keeps the last one until the fight ends.
+bool UsePotionAction::isUseful() { return AI_VALUE2(bool, "combat", "self target") && !bot->GetLastPotionId(); }
+
+bool UsePotionAction::isPossible() { return botAI->HasCheat(BotCheatMask::item) || UseItemAction::isPossible(); }
+
+bool UseManaPotion::isUseful()
+{
+    if (!UsePotionAction::isUseful())
+        return false;
+
+    // Nobody heals a bot that is alone, so it keeps its potion for its health until it has almost no mana left.
+    return bot->GetGroup() || AI_VALUE2(uint8, "mana", "self target") < sPlayerbotAIConfig.LowMana;
+}
 
 bool UseHearthStone::Execute(Event event)
 {

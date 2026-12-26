@@ -650,15 +650,16 @@ Playerbots.AutoGearScoreLimit = 0
 
 # Enable/Disable cheats for bots
 # "food" (bots eat or drink without using food or drinks from their inventory)
+# "item" (bots without a healing or mana potion get new ones)
 # "gold" (bots have infinite gold)
 # "health" (bots immediately regenerate lost health)
 # "mana" (bots have infinite mana)
 # "power" (bots have infinite energy, rage, and runic power)
 # "taxi" (bots may use all flight paths, though they will not actually learn them)
 # "raid" (bots use certain cheats implemented into raid strategies)
-# To use multiple cheats, separate them by commas below (e.g., to enable all, use "gold,health,mana,power,raid,taxi")
-# Default: food, taxi, and raid are enabled
-Playerbots.BotCheats = "food,taxi,raid"
+# To use multiple cheats, separate them by commas below (e.g., to enable all, use "food,item,gold,health,mana,power,raid,taxi")
+# Default: food, item, taxi, and raid are enabled
+Playerbots.BotCheats = "food,item,taxi,raid"
 
 # List of attunement quests (comma-separated list of quest IDs) that are automatically completed for all bots.
 # While mod-playerbots does not restore removed attunement requirements, other mods, such as mod-individual-progression, may do so.

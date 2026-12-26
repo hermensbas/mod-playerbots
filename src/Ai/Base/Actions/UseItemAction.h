@@ -54,18 +54,26 @@ public:
     bool isUseful() override;
 };
 
-class UseHealingPotion : public UseItemAction
+class UsePotionAction : public UseItemAction
 {
 public:
-    UseHealingPotion(PlayerbotAI* botAI) : UseItemAction(botAI, "healing potion") {}
+    UsePotionAction(PlayerbotAI* botAI, std::string const name) : UseItemAction(botAI, name) {}
 
+    bool Execute(Event event) override;
     bool isUseful() override;
+    bool isPossible() override;
 };
 
-class UseManaPotion : public UseItemAction
+class UseHealingPotion : public UsePotionAction
 {
 public:
-    UseManaPotion(PlayerbotAI* botAI) : UseItemAction(botAI, "mana potion") {}
+    UseHealingPotion(PlayerbotAI* botAI) : UsePotionAction(botAI, "healing potion") {}
+};
+
+class UseManaPotion : public UsePotionAction
+{
+public:
+    UseManaPotion(PlayerbotAI* botAI) : UsePotionAction(botAI, "mana potion") {}
 
     bool isUseful() override;
 };
