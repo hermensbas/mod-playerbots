@@ -95,18 +95,29 @@ void UnholyDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     triggers.push_back(
         new TriggerNode("new pet", { NextAction("set pet stance", 60.0f), NextAction("toggle pet spell", 60.0f) }));
 
-    triggers.push_back(
-        new TriggerNode(
-            "death and decay cooldown",
-            {
-                NextAction("ghoul frenzy", ACTION_DEFAULT + 0.9f),
-                NextAction("scourge strike", ACTION_DEFAULT + 0.8f),
-                NextAction("icy touch", ACTION_DEFAULT + 0.7f),
-                NextAction("blood strike", ACTION_DEFAULT + 0.6f),
-                NextAction("plague strike", ACTION_DEFAULT + 0.5f),
-            }
-        )
-    );
+    // Scourge Strike needs a frost and an unholy rune. Without it the other strikes use them up.
+    if (botAI->HasSpell("scourge strike"))
+        triggers.push_back(
+            new TriggerNode(
+                "death and decay cooldown",
+                {
+                    NextAction("scourge strike", ACTION_NORMAL + 4),
+                    NextAction("blood strike", ACTION_DEFAULT + 0.6f)
+                }
+            )
+        );
+    else
+        triggers.push_back(
+            new TriggerNode(
+                "death and decay cooldown",
+                {
+                    NextAction("ghoul frenzy", ACTION_DEFAULT + 0.9f),
+                    NextAction("icy touch", ACTION_DEFAULT + 0.7f),
+                    NextAction("blood strike", ACTION_DEFAULT + 0.6f),
+                    NextAction("plague strike", ACTION_DEFAULT + 0.5f),
+                }
+            )
+        );
 
     triggers.push_back(
         new TriggerNode(
@@ -136,6 +147,7 @@ void UnholyDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "high unholy rune",
             {
+                NextAction("ghoul frenzy", ACTION_NORMAL + 1.5f),
                 NextAction("plague strike", ACTION_NORMAL + 1)
             }
         )

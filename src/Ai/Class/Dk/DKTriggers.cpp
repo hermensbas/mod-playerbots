@@ -5,6 +5,7 @@
  */
 
 #include "DKTriggers.h"
+#include "DKActions.h"
 #include "GenericTriggers.h"
 #include "Playerbots.h"
 #include "SharedDefines.h"
@@ -70,7 +71,7 @@ bool DesolationTrigger::IsActive()
 bool DeathAndDecayCooldownTrigger::IsActive()
 {
     uint32 spellId = AI_VALUE2(uint32, "spell id", name);
-    if (!spellId)
+    if (!spellId || !CastDeathAndDecayAction::IsWorthTheRunes(botAI))
         return true;
 
     return bot->GetSpellHistory()->GetRemainingCooldown(spellId) >= 2000;

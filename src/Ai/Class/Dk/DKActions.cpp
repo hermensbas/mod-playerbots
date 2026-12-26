@@ -141,3 +141,12 @@ bool CastPestilenceAction::isUseful()
 
     return false;
 }
+
+bool CastDeathAndDecayAction::IsWorthTheRunes(PlayerbotAI* botAI)
+{
+    Player* bot = botAI->GetBot();
+    return (bot->GetGroup() && !bot->InBattleground()) ||
+           botAI->GetAiObjectContext()->GetValue<uint8>("attacker count")->Get() >= 2;
+}
+
+bool CastDeathAndDecayAction::isUseful() { return CastSpellAction::isUseful() && IsWorthTheRunes(botAI); }

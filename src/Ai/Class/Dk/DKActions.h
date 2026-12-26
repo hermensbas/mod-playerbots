@@ -235,6 +235,9 @@ class CastDeathAndDecayAction : public CastSpellAction
 {
 public:
     CastDeathAndDecayAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "death and decay") {}
+    bool isUseful() override;
+    // It costs three runes. Alone against one enemy they are for the diseases and the strikes.
+    static bool IsWorthTheRunes(PlayerbotAI* botAI);
     // ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
 };
 
