@@ -364,11 +364,14 @@ Bots knew these spells and talents, but no rule started them, or another rule al
 |---|---|
 | Death knight | Chains of Ice on a player out of reach, or on a creature that runs for help. Strangulate on a caster when Mind Freeze is not possible. Blood Boil when the enemies have the diseases already. |
 | Blood | Death Strike before Icy Touch, and Mark of Blood on the enemy at medium health. |
-| Unholy | Scourge Strike as its main attack. Death and Decay only in a group or against two or more enemies. |
+| Unholy | Scourge Strike as its main attack, with a two-handed weapon. Death and Decay only in a group or against two or more enemies. |
+| Shaman | Water Shield in a fight only when the mana is needed. |
 | Shaman, Restoration | Tidal Force and Nature's Swiftness for the heal of a member at critical health. |
 | Paladin, Holy | Divine Favor for such a heal, and Aura Mastery at low health. It keeps one aura, before it changed it in every fight. |
-| Rogue | Dismantle against a melee player that attacks it, or against an armed creature below medium health. |
-| Warlock | Without a group, Health Funnel for a demon with low health that holds the enemies. Curse of the Elements only on an enemy that lives for another 15 seconds. |
+| Rogue | Eviscerate when the enemy is almost dead, before the combo points went into Slice and Dice again and again. Expose Armor only for a group. Dismantle against a melee player that attacks it, or against an armed creature below medium health. |
+| Warlock | Without a group, Health Funnel for a demon with low health that holds the enemies. Curse of the Elements only on an enemy that lives for another 15 seconds. Destruction uses it only in a group, and Curse of Agony otherwise. |
+| Warrior, Arms | Mortal Strike whenever it is ready. |
+| Mage, Fire | Scorch for its debuff only with the talent for it. Before, a low mage used its wand instead of Fireball. |
 | Warrior, Fury | Heroic Fury against a root. |
 | Druid | A cat or bear leaves its form to heal another one with Regrowth, also outside of a fight. |
 
@@ -385,6 +388,7 @@ These rules are for bots in battlegrounds and in the world. All come from cmango
 | Too close | Hunter: Freezing Trap at its own feet. Priest: Psychic Scream. Warlock: Howl of Terror, and Fear at low health. Mage: Frost Nova, and Blink. After that the bot walks away. |
 | Too far | A death knight pulls its enemy with Death Grip. |
 | Melee enemies | A Balance or Restoration druid uses Entangling Roots. |
+| Buffs of the enemy | Purge, Spellsteal and the like only for a buff that lasts at most two minutes, such as a shield or haste. |
 | Without control | A stunned, feared or confused bot uses the spells that work in that moment, such as Divine Shield, Barkskin or Berserker Rage. A mage blinks out of a root or a stun. This is also for fights against creatures. |
 | Rooted or slowed | A druid leaves its form, which ends every root and slow (from cmangos), and a warrior uses Heroic Fury against a root. Both do it only when they cannot reach their enemy. A rogue uses Cloak of Shadows as soon as harmful magic is on it (from cmangos). A paladin uses Hand of Freedom, but not against a stun, because it does not end that. |
 | Healers | A warlock stops the spell of an enemy healer with Spell Lock or Death Coil. |
