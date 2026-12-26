@@ -212,6 +212,7 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
 
     if (!data.lastReachPOI)
     {
+        NewRpgHelpers::CountPlaceReached(bot, data.pos);
         data.lastReachPOI = getMSTime();
         botAI->rpgInfo.startT += botAI->rpgInfo.EndTravel();
         return true;
@@ -500,6 +501,7 @@ bool NewRpgDoQuestAction::DoCompletedQuest(NewRpgInfo::DoQuest& data)
     // the quest should be rewarded by SearchQuestGiverAndAcceptOrReward
     if (!data.lastReachPOI)
     {
+        NewRpgHelpers::CountPlaceReached(bot, data.pos);
         data.lastReachPOI = getMSTime();
         botAI->rpgInfo.startT += botAI->rpgInfo.EndTravel();
         return true;

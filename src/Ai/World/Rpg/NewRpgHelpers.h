@@ -17,6 +17,7 @@ class Player;
 class PlayerbotAI;
 class Quest;
 class WorldObject;
+class WorldPosition;
 
 // Quest checks shared by the new RPG actions and values. They encode new RPG questing policy
 // (solo, non-repeatable, level window), not general quest rules.
@@ -45,6 +46,11 @@ bool IsQuestTooHardForNow(Player* bot, uint32 questId);
 void CountQuestGivenUp(uint32 questId);
 void CountQuestHandedIn(uint32 questId);
 bool IsQuestGivenUpByAll(Player* bot, uint32 questId);
+
+// The same for places: when two bots did not reach a goal, 9 of 10 bots leave it alone until one of the others gets there.
+void CountPlaceNotReached(Player* bot, WorldPosition const& pos);
+void CountPlaceReached(Player* bot, WorldPosition const& pos);
+bool IsPlaceNotReachable(Player* bot, WorldPosition const& pos);
 
 // Whether the bot still needs what this marker of the quest stands for.
 bool IsQuestMarkerOpen(Player* bot, Quest const* quest, int32 marker);

@@ -240,8 +240,10 @@ bool StartRpgDoQuestAction::Execute(Event event)
     return false;
 }
 
-void NewRpgStatusUpdateAction::BlockDestination()
+void NewRpgStatusUpdateAction::BlockDestination(WorldPosition const& destination)
 {
+    NewRpgHelpers::CountPlaceNotReached(bot, destination);
+
     NewRpgInfo& info = botAI->rpgInfo;
     if (auto const* doQuest = std::get_if<NewRpgInfo::DoQuest>(&info.data); doQuest && doQuest->questId)
         botAI->BlockQuest(doQuest->questId, QUEST_BLOCK_NO_PATH);
@@ -336,7 +338,7 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
 
         // This bot does not get there, for example under a tower: leave that destination alone for some time.
         if (!nearer && (!isOnTheWay || info.travelExtensions >= NewRpgInfo::MAX_TRAVEL_EXTENSIONS))
-            BlockDestination();
+            BlockDestination(info.moveFarPos);
 
         LOG_DEBUG("playerbots", "[New RPG] {} ends status {}: the trip takes too long ({}{}), {:.0f} of {:.0f} yards "
                   "left, last step {} {} {} seconds ago, {} at ({:.0f},{:.0f},{:.0f}) map {}, to "
@@ -360,7 +362,7 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
         info.moveFarPos = WorldPosition();
         if (status != RPG_IDLE)
         {
-            BlockDestination();
+            BlockDestination(destination);
             LOG_DEBUG("playerbots", "[New RPG] {} ends status {}: no path to its destination, ({:.0f},{:.0f},{:.0f}) "
                       "map {} to ({:.0f},{:.0f},{:.0f}) map {}, failed at {} {}, {}, flight: {}", bot->GetName(),
                       uint32(status),
@@ -388,6 +390,7 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
             // air or under water.
             if (bot->GetExactDist2d(originalPos) < 10.0f)
             {
+                NewRpgHelpers::CountPlaceReached(bot, originalPos);
                 info.ChangeToWanderRandom();
                 return true;
             }

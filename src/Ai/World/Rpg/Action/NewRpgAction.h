@@ -60,7 +60,7 @@ protected:
     bool IsDoneAtQuestGiver();
 
     // Leave the quest or the quest giver of this status alone for some time.
-    void BlockDestination();
+    void BlockDestination(WorldPosition const& destination);
 
     // static NewRpgStatusTransitionProb transitionMat;
     const int32 statusWanderNpcDuration = 5 * MINUTE  * IN_MILLISECONDS;

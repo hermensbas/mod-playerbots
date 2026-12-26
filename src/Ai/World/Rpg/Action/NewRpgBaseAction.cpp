@@ -2471,6 +2471,15 @@ float NewRpgBaseAction::ResolveQuestPOIDest(Quest const* quest, int32 objectiveI
     };
     std::erase_if(spawns, isLeftOut);
 
+    // Other bots tried these and did not get there.
+    auto const isNotReachable = [&](Position const& spawn)
+    {
+        return NewRpgHelpers::IsPlaceNotReachable(
+            bot, WorldPosition(mapId, spawn.GetPositionX(), spawn.GetPositionY(), spawn.GetPositionZ()));
+    };
+    if (std::erase_if(spawns, isNotReachable) && spawns.empty())
+        return INVALID_HEIGHT;
+
     // Only in the area itself. A marker with one point is an exact place, and its point stays.
     if (spawns.empty())
     {
@@ -2484,7 +2493,7 @@ float NewRpgBaseAction::ResolveQuestPOIDest(Quest const* quest, int32 objectiveI
                 spawns.emplace_back(data.posX, data.posY, data.posZ);
         }
 
-        std::erase_if(spawns, isLeftOut);
+        std::erase_if(spawns, [&](Position const& spawn) { return isLeftOut(spawn) || isNotReachable(spawn); });
     }
 
     if (spawns.empty())
@@ -2656,7 +2665,7 @@ WorldPosition NewRpgBaseAction::SelectRandomGrindPos(Player* bot)
         if (bot->GetMapId() != loc.GetMapId())
             continue;
 
-        if (bot->GetExactDist(loc) > 2500.0f)
+        if (bot->GetExactDist(loc) > 2500.0f || NewRpgHelpers::IsPlaceNotReachable(bot, WorldPosition(loc)))
             continue;
 
         if (!inCity && bot->GetMap()->GetZoneId(bot->GetPhaseMask(), loc.GetPositionX(), loc.GetPositionY(),

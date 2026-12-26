@@ -21,7 +21,10 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <cmath>
+#include <mutex>
 #include <numeric>
+#include <shared_mutex>
 #include <unordered_map>
 
 namespace
@@ -98,6 +101,29 @@ struct QuestResults
     std::atomic<uint32> givenUp{0};
     std::atomic<bool> handedIn{false};
 };
+
+// A place that this many bots did not reach is left alone by the others.
+constexpr uint32 PLACE_NOT_REACHED_LIMIT = 2;
+constexpr float PLACE_SIZE = 15.0f;
+constexpr uint32 RIDING_SKILL_TO_FLY = 225;
+
+struct PlaceResult
+{
+    uint32 bots = 0;
+    ObjectGuid lastBot;
+};
+
+std::shared_mutex placeResultsLock;
+std::unordered_map<uint64, PlaceResult> placeResults;
+
+// The place of a goal. A bot that can fly gets to other places, so it has its own list.
+uint64 GetPlaceKey(Player* bot, WorldPosition const& pos)
+{
+    auto const cell = [](float value) { return uint64(int32(std::floor(value / PLACE_SIZE)) + 8192) & 0x3FFF; };
+    uint64 const flies = bot->GetSkillValue(SKILL_RIDING) >= RIDING_SKILL_TO_FLY;
+    return (flies << 63) | (uint64(pos.GetMapId()) << 42) | (cell(pos.GetPositionX()) << 28) |
+           (cell(pos.GetPositionY()) << 14) | cell(pos.GetPositionZ());
+}
 
 // The bots of several maps update at the same time. Quests with a higher number are not counted.
 std::array<QuestResults, 32768> questResults;
@@ -288,6 +314,44 @@ bool IsQuestGivenUpByAll(Player* bot, uint32 questId)
         return false;
 
     return (bot->GetGUID().GetCounter() + questId) % QUEST_STILL_TRIED_BY != 0;
+}
+
+void CountPlaceNotReached(Player* bot, WorldPosition const& pos)
+{
+    if (pos == WorldPosition())
+        return;
+
+    std::unique_lock<std::shared_mutex> lock(placeResultsLock);
+    PlaceResult& place = placeResults[GetPlaceKey(bot, pos)];
+    if (place.lastBot == bot->GetGUID())
+        return;
+
+    place.lastBot = bot->GetGUID();
+    if (++place.bots == PLACE_NOT_REACHED_LIMIT)
+        LOG_DEBUG("playerbots", "[New RPG] {} bots did not reach ({:.0f},{:.0f},{:.0f}) map {}, most bots skip it now",
+                  place.bots, pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ(), pos.GetMapId());
+}
+
+void CountPlaceReached(Player* bot, WorldPosition const& pos)
+{
+    uint64 const key = GetPlaceKey(bot, pos);
+    {
+        std::shared_lock<std::shared_mutex> lock(placeResultsLock);
+        if (!placeResults.contains(key))
+            return;
+    }
+
+    std::unique_lock<std::shared_mutex> lock(placeResultsLock);
+    placeResults.erase(key);
+}
+
+bool IsPlaceNotReachable(Player* bot, WorldPosition const& pos)
+{
+    uint64 const key = GetPlaceKey(bot, pos);
+    std::shared_lock<std::shared_mutex> lock(placeResultsLock);
+    auto const itr = placeResults.find(key);
+    return itr != placeResults.end() && itr->second.bots >= PLACE_NOT_REACHED_LIMIT &&
+           (bot->GetGUID().GetCounter() + key) % QUEST_STILL_TRIED_BY != 0;
 }
 
 bool IsQuestTooHardForNow(Player* bot, uint32 questId)
