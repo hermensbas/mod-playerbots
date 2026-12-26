@@ -6,6 +6,7 @@
 
 #include "GenericSpellActions.h"
 #include "Chat.h"
+#include "EstimatedLifetimeValue.h"
 #include "Event.h"
 #include "GenericBuffUtils.h"
 #include "Group.h"
@@ -693,6 +694,5 @@ bool CastDebuffSpellAction::isUseful()
     if (!target || !target->IsAlive() || !target->IsInWorld())
         return false;
 
-    return CastAuraSpellAction::isUseful() &&
-           (target->GetHealth() / AI_VALUE(float, "estimated group dps")) >= needLifeTime;
+    return CastAuraSpellAction::isUseful() && LivesLongEnough(botAI, target, needLifeTime);
 }

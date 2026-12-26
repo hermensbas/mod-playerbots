@@ -28,12 +28,26 @@ float EstimatedLifetimeValue::Calculate()
     return res;
 }
 
+bool LivesLongEnough(PlayerbotAI* botAI, Unit* target, float seconds)
+{
+    if (seconds <= 0.0f)
+        return true;
+
+    if (target->IsPlayer())
+        return target->HealthAbovePct(sPlayerbotAIConfig.CriticalHealth);
+
+    AiObjectContext* context = botAI->GetAiObjectContext();
+    return target->GetHealth() / AI_VALUE(float, "estimated group dps") >= seconds;
+}
+
 float EstimatedGroupDpsValue::Calculate()
 {
     float totalDps = 0;
 
     std::vector<Player*> groupPlayer = {bot};
-    if (Group* group = bot->GetGroup())
+    // In a battleground the others fight their own enemies.
+    bool const fightsTogether = !bot->InBattleground() || bot->InArena();
+    if (Group* group = fightsTogether ? bot->GetGroup() : nullptr)
     {
         for (GroupReference* gref = group->GetFirstMember(); gref; gref = gref->next())
         {

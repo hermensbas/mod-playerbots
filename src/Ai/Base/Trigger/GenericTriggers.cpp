@@ -7,6 +7,7 @@
 #include "GenericTriggers.h"
 #include "Corpse.h"
 #include "CreatureAI.h"
+#include "EstimatedLifetimeValue.h"
 #include "Formulas.h"
 #include "GenericBuffUtils.h"
 #include "ItemVisitors.h"
@@ -358,8 +359,7 @@ bool DebuffTrigger::IsActive()
     if (!target || !target->IsAlive() || !target->IsInWorld())
         return false;
 
-    return BuffTrigger::IsActive() &&
-           (target->GetHealth() / AI_VALUE(float, "estimated group dps")) >= needLifeTime;
+    return BuffTrigger::IsActive() && LivesLongEnough(botAI, target, needLifeTime);
 }
 
 bool DebuffOnBossTrigger::IsActive()
