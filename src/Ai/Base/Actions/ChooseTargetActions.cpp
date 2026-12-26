@@ -15,6 +15,7 @@
 #include "NewRpgStrategy.h"
 #include "Playerbots.h"
 #include "PossibleRpgTargetsValue.h"
+#include "PullStrategy.h"
 #include "PvpTriggers.h"
 #include "PvpValues.h"
 #include "RtiTargetValue.h"
@@ -120,6 +121,29 @@ bool TargetRequesterAction::Execute(Event event)
     return true;
 }
 
+// cmangos AttackAnythingAction::Execute: a tank starts the fight from a distance and waits for the enemy where it stands, so
+// that the creatures next to the enemy stay out of it. The bot must know the spell and have it ready: it does nothing else
+// until the pull ends.
+static bool PullTarget(PlayerbotAI* botAI, Unit* target)
+{
+    if (!botAI->HasStrategy("pull", BOT_STATE_COMBAT) || botAI->GetBot()->InBattleground())
+        return false;
+
+    PullStrategy* strategy = PullStrategy::Get(botAI);
+    if (!strategy || !strategy->CanDoPullAction(target))
+        return false;
+
+    std::string const actionName = strategy->GetPullActionNameFor(target);
+    if (actionName != "shoot")
+    {
+        uint32 const spellId = botAI->GetAiObjectContext()->GetValue<uint32>("spell id", actionName)->Get();
+        if (!spellId || botAI->GetBot()->GetSpellHistory()->HasCooldown(spellId))
+            return false;
+    }
+
+    return botAI->DoSpecificAction("pull my target", Event("attack anything", target->GetGUID()), true);
+}
+
 bool AttackAnythingAction::Execute(Event event)
 {
     bool result = AttackAction::Execute(event);
@@ -127,6 +151,9 @@ bool AttackAnythingAction::Execute(Event event)
     {
         if (Unit* grindTarget = GetTarget())
         {
+            if (PullTarget(botAI, grindTarget))
+                return true;
+
             context->GetValue<ObjectGuid>("pull target")->Set(grindTarget->GetGUID());
             bot->GetMotionMaster()->Clear();
             // bot->StopMoving();

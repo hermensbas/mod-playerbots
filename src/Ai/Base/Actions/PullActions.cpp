@@ -136,9 +136,16 @@ bool PullStartAction::Execute(Event event)
     if (!target)
         return false;
 
+    // The pull starts even when the preparation fails (cmangos): a pull that never starts also never ends.
+    bool prepared = true;
     std::string const preActionName = strategy->GetPreActionName();
-    if (!preActionName.empty() && !botAI->DoSpecificAction(preActionName, event, true))
-        return false;
+    if (!preActionName.empty())
+    {
+        if (bot->IsMounted())
+            bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
+
+        prepared = botAI->DoSpecificAction(preActionName, event, true);
+    }
 
     if (Pet* pet = bot->GetPet())
     {
@@ -151,7 +158,7 @@ bool PullStartAction::Execute(Event event)
     }
 
     strategy->OnPullStarted();
-    return true;
+    return prepared;
 }
 
 PullAction::PullAction(PlayerbotAI* botAI, std::string const name) : CastSpellAction(botAI, name) { InitPullAction(); }
@@ -196,6 +203,10 @@ bool PullAction::Execute(Event event)
         strategy->RequestPull(target, false);
         return false;
     }
+
+    // No spell works on a mount, and the pull blocks the action that gets off it.
+    if (bot->IsMounted())
+        bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
 
     if (bot->isMoving())
     {
@@ -266,7 +277,9 @@ bool PullEndAction::Execute(Event /*event*/)
     if (pullPosition.isSet())
         posMap.erase("pull");
 
-    if (pullTarget && context->GetValue<Unit*>("current target")->Get() == pullTarget)
+    // A bot alone keeps its target, as in cmangos: when the pull did not hit, it walks to the enemy and fights it. Without a
+    // target it would choose the same enemy and start the same pull again.
+    if (bot->GetGroup() && pullTarget && context->GetValue<Unit*>("current target")->Get() == pullTarget)
         context->GetValue<Unit*>("current target")->Set(nullptr);
 
     strategy->OnPullEnded();
