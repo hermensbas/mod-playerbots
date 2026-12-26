@@ -32,7 +32,7 @@ public:
     bool isUseful() override;
 
 private:
-    bool HandleBattlegroundSpiritHealer();
+    void HandleBattlegroundSpiritHealer();
     bool ShouldAutoRelease() const;
     bool ShouldDelayBattlegroundRelease() const;
 

@@ -71,19 +71,19 @@ void ReleaseSpiritAction::LogRelease(std::string const& releaseMsg) const
 // AutoReleaseSpiritAction implementation
 bool AutoReleaseSpiritAction::Execute(Event /*event*/)
 {
-    bot->DurabilityRepairAll(false, 1.0f, false);
-    LogRelease("auto released");
+    // In a battleground the ghost waits for the spirit healer, and this action comes again until then.
+    if (!bot->HasPlayerFlag(PLAYER_FLAGS_GHOST))
+    {
+        bot->DurabilityRepairAll(false, 1.0f, false);
+        LogRelease("auto released");
 
-    WorldPacket packet(CMSG_REPOP_REQUEST);
-    packet << uint8(0);
-    bot->GetSession()->HandleRepopRequestOpcode(packet);
-
-    LogRelease("releases spirit");
+        WorldPacket packet(CMSG_REPOP_REQUEST);
+        packet << uint8(0);
+        bot->GetSession()->HandleRepopRequestOpcode(packet);
+    }
 
     if (bot->InBattleground())
-    {
-        return HandleBattlegroundSpiritHealer();
-    }
+        HandleBattlegroundSpiritHealer();
 
     botAI->SetNextCheckDelay(1000);
     return true;
@@ -103,7 +103,7 @@ bool AutoReleaseSpiritAction::isUseful()
     return ShouldAutoRelease();
 }
 
-bool AutoReleaseSpiritAction::HandleBattlegroundSpiritHealer()
+void AutoReleaseSpiritAction::HandleBattlegroundSpiritHealer()
 {
     constexpr uint32_t RESURRECT_DELAY = 15;
     const time_t now = time(nullptr);
@@ -111,11 +111,12 @@ bool AutoReleaseSpiritAction::HandleBattlegroundSpiritHealer()
     if ((now - m_bgGossipTime < RESURRECT_DELAY) &&
         bot->HasAura(SPELL_WAITING_FOR_RESURRECT))
     {
-        return false;
+        return;
     }
 
     float bgRange = 2000.0f;
-    GuidVector npcs = NearestNpcsValue(botAI, bgRange);
+    // Also without line of sight: before the start the graveyard of Warsong Gulch is inside the base.
+    GuidVector npcs = NearestNpcsValue(botAI, bgRange, /*ignoreLos*/ true);
     Unit* spiritHealer = nullptr;
 
     for (auto const& guid : npcs)
@@ -127,7 +128,7 @@ bool AutoReleaseSpiritAction::HandleBattlegroundSpiritHealer()
     }
 
     if (!spiritHealer)
-        return false;
+        return;
 
     if (bot->GetDistance(spiritHealer) >= INTERACTION_DISTANCE)
     {
@@ -147,8 +148,6 @@ bool AutoReleaseSpiritAction::HandleBattlegroundSpiritHealer()
         packet << spiritHealer->GetGUID();
         bot->GetSession()->HandleGossipHelloOpcode(packet);
     }
-
-    return true;
 }
 
 bool AutoReleaseSpiritAction::ShouldAutoRelease() const
