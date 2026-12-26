@@ -79,6 +79,12 @@ bool IsDisallowedFoodState(Player* bot)
 
     return bot->getClass() == CLASS_PRIEST && bot->GetShapeshiftForm() == FORM_SPIRITOFREDEMPTION;
 }
+
+// A bot on its own gets off its mount to eat (cmangos). A bot of a player stays with the player.
+bool CanGetOffMount(PlayerbotAI* botAI, Player* bot)
+{
+    return !bot->IsMounted() || (!bot->IsFlying() && !botAI->HasGameClientMaster());
+}
 } // end anonymous namespace
 
 bool DrinkAction::Execute(Event event)
@@ -86,6 +92,7 @@ bool DrinkAction::Execute(Event event)
     if (IsDisallowedFoodState(bot))
         return false;
 
+    bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
     if (botAI->HasCheat(BotCheatMask::food))
     {
         SetDuration(StartFoodCheatRecovery(bot));
@@ -105,7 +112,7 @@ bool DrinkAction::isUseful()
 
 bool DrinkAction::isPossible()
 {
-    if (bot->IsInCombat() || bot->IsMounted() || IsDisallowedFoodState(bot))
+    if (bot->IsInCombat() || !CanGetOffMount(botAI, bot) || IsDisallowedFoodState(bot))
         return false;
 
     if (bot->HasAura(BG_WS_SPELL_WARSONG_FLAG) || bot->HasAura(BG_WS_SPELL_SILVERWING_FLAG) ||
@@ -122,6 +129,7 @@ bool EatAction::Execute(Event event)
     if (IsDisallowedFoodState(bot))
         return false;
 
+    bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
     if (botAI->HasCheat(BotCheatMask::food))
     {
         SetDuration(StartFoodCheatRecovery(bot));
@@ -138,7 +146,7 @@ bool EatAction::isUseful()
 
 bool EatAction::isPossible()
 {
-    if (bot->IsInCombat() || bot->IsMounted() || IsDisallowedFoodState(bot))
+    if (bot->IsInCombat() || !CanGetOffMount(botAI, bot) || IsDisallowedFoodState(bot))
         return false;
 
     if (bot->HasAura(BG_WS_SPELL_WARSONG_FLAG) || bot->HasAura(BG_WS_SPELL_SILVERWING_FLAG) ||

@@ -13,8 +13,8 @@ namespace
 // cheat a bot can always drink, and it does below HighMana, as in cmangos.
 bool NeedsRest(PlayerbotAI* botAI, Player* bot)
 {
-    // In the water the bot cannot eat, and it must be able to come up for air.
-    if (bot->IsInCombat() || bot->IsInFlight() || bot->IsInWater())
+    // In the water and in the air the bot cannot eat. It must be able to come up for air, and to land.
+    if (bot->IsInCombat() || bot->IsInFlight() || bot->IsInWater() || botAI->IsAirborne())
         return false;
 
     uint32 const minMana =
@@ -31,7 +31,9 @@ float NewRpgRestMultiplier::GetValue(Action* action)
 
     // The status update does not move the bot, and it ends a status that takes too long.
     std::string const name = action->getName();
-    bool const waits = name == "attack anything" || (name.starts_with("new rpg ") && name != "new rpg status update");
+    // The mount can wait too: a bot does not eat on it.
+    bool const waits = name == "attack anything" || name == "check mount state" ||
+                       (name.starts_with("new rpg ") && name != "new rpg status update");
     return waits ? 0.0f : 1.0f;
 }
 
