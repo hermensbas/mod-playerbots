@@ -98,6 +98,15 @@ public:
     bool IsActive() override;
 };
 
+// From cmangos: on itself when there is no tank that needs it.
+class FearWardTrigger : public BuffTrigger
+{
+public:
+    FearWardTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "fear ward", 2 * IN_MILLISECONDS) {}
+
+    bool IsActive() override;
+};
+
 class FearWardOnMainTankTrigger : public BuffOnMainTankTrigger
 {
 public:

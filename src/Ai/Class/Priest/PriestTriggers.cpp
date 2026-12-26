@@ -34,6 +34,15 @@ bool InnerFireTrigger::IsActive()
     return SpellTrigger::IsActive() && !botAI->HasAura(spell, target);
 }
 
+bool FearWardTrigger::IsActive()
+{
+    if (bot->GetGroup() && !bot->InBattleground())
+        return false;
+
+    uint32 const spellId = AI_VALUE2(uint32, "spell id", spell);
+    return spellId && !bot->GetSpellHistory()->HasCooldown(spellId) && BuffTrigger::IsActive();
+}
+
 bool FearWardOnMainTankTrigger::IsActive()
 {
     uint32 const spellId = AI_VALUE2(uint32, "spell id", spell);
