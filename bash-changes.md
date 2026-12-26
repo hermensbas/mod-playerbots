@@ -4,7 +4,8 @@ This file describes what is different in this branch, compared with mod-playerbo
 
 - [Core](#core): what this branch needs from the core.
 - [Map data](#map-data): bots find better paths with map data that you extract yourself.
-- [GM commands](#gm-commands), [bot behaviour](#bot-behaviour), [bot strategy](#bot-strategy),
+- [GM commands](#gm-commands), [bot behaviour](#bot-behaviour), [fights](#fights), [battlegrounds](#battlegrounds),
+  [what is removed](#removed), [bot strategy](#bot-strategy),
   [debug commands](#debug-commands-for-a-bot) and [configuration](#configuration): what is added or changed. All other
   commands work as in upstream mod-playerbots.
 
@@ -321,12 +322,56 @@ A full generation adds a place of the game data again, for example an innkeeper,
 | A dead bot | It runs to its corpse, or revives at the graveyard when enemies are near the corpse. On a trip, that is the graveyard near its goal (from cmangos). After two deaths in a row it revives at another place. When it is still dead after `MinRandomBotReviveTime` to `MaxRandomBotReviveTime`, the manager revives it at a random place. Before, the time was often already over at the moment of the death. |
 | Quest markers | A bot also uses the markers for the materials of a quest and for a place to explore. It gets the materials first. In a place to explore, it reports the area trigger, as the client of a player does. When nobody knows which creature or object belongs to a marker, the bot goes to a creature in the marked area. |
 | Other quest steps | At the quest place, a bot buys an item that a vendor sells there, casts a spell that the quest wants on a creature (Gift of the Naaru, the Garments quests of the priest), and talks to a creature when that counts for the quest, or when the creature has an item for it. |
+| Quest givers nearby | A bot with at least 5 free places in its quest log also goes to quest givers within 400 yards (10 more for each level), and not only when it has no quest left (from cmangos). |
+| Escorts and vehicles | Bots do not take a quest where they must escort a creature or drive a vehicle. |
+| Items on a corpse | When a quest item works only on a dead creature, the bot kills the creature first. |
+| Clicks on creatures | A bot clicks on a creature when that counts for its quest (from cmangos). |
+| Jumping down | A bot jumps down up to 40 yards when the way on foot is much longer or does not exist, and when at least 30% of its health is left after the fall. It does so on a trip, to an enemy outside dungeons, and to follow a player (from cmangos). |
+| Looking around | On its way, a bot looks for enemies every 20 yards, also on a mount. |
+| Places without a way | When two bots cannot reach a place, the others leave it alone. 1 of 10 still tries. |
+| Standing still | A bot that repeats the same move for 30 seconds without getting anywhere gives up its trip or its target (from cmangos). |
+| Flights | A bot takes a flight only at the flight master where it stands, to a place that this flight master offers. |
+| Platforms without a navmesh | At Malygos, at the Lich King and on the gunships of Icecrown Citadel, bots walk in a straight line to a point that they see. |
 | Ships, trams and lifts | A bot does not become a passenger of a ship, tram or lift that comes in below it. Only the bots of a player ride along, and bots in an instance. |
+
+## Fights
+
+These rules are for a bot without a group, unless the table says otherwise. Most of them come from cmangos.
+
+| What | How it works now |
+|---|---|
+| Tanks | A tank starts the fight from a distance, with a shot, a taunt or a spell, and waits for the enemy where it stands. |
+| Low health | Each class uses its own ways to survive: a stun, a fear, a defensive cooldown, an escape such as Vanish, or a heal for itself. |
+| Potions | A bot drinks a healing potion when its health is critical, before its other emergency actions. One potion for each fight. This is also for bots in a group. |
+| A second enemy | A mage (Polymorph), priest (Shackle Undead), druid (Hibernate) or warlock (Banish) takes it out of the fight, and attacks the first one. An enemy under Polymorph, Shackle Undead, Sap or Hibernate is left alone until the others are dead. This last part is also for bots in a group. |
+| Life Tap | A warlock uses it only in a fight, and only when its mana is nearly gone. In a group it works as before. |
+| Vanish | A rogue leaves the fight after it. |
+| Sacrifice | The Voidwalker gives its warlock a shield at low health. |
+| Anti-Magic Shell | A death knight uses it when its enemy casts a spell at it and Mind Freeze is not possible. This is also for bots in a group. |
+| Distance | A caster or hunter steps back only from an enemy that is slow, rooted or stunned. When the enemy attacks it, it runs to the place that is the farthest from all creatures, and never close to another one (from cmangos). This is also for bots in a group; in dungeons it only takes a few steps. |
+| Interrupts | A bot interrupts only a spell that can be interrupted. A stun counts as an interrupt when the enemy is not immune to it. This is also for bots in a group. |
+| Class spells | Many rules of the classes never worked, because of a wrong name or a missing part. They work now, for example Mind Freeze on a healer, Rune Strike, the freezing trap, Repentance, Shadowfiend and Water Shield. |
+
+## Battlegrounds
+
+| What | How it works now |
+|---|---|
+| Strategy | A bot that enters a battleground gets the strategy of that battleground, and loses it when it leaves. |
+| Way to the next goal | A bot goes straight to its next goal. Before, it took a random path first. |
+| Mount | A bot mounts before it starts to walk. |
+| Arena teams | The captain does not teleport its team to itself. Everybody joins the queue from where they are (from cmangos, against crashes). |
+
+## Removed
+
+The old travel system is gone, because the new RPG system (`Playerbots.RpgStatusProbWeight`) does its work. With it went
+the strategies `travel`, `explore`, `map` and `map full`, and the parts of the chat commands that used it: `go travel`
+and `quests travel`.
 
 ## Bot strategy
 
 | Strategy | What it does |
 |---|---|
+| `survive` | The ways to survive with low health, see [Fights](#fights). It is on by default for a bot without a group. |
 | `avoid mobs` | Marks the navmesh around hostile mobs, so that bots walk around them (from cmangos). It is on by default. To switch it off for a bot, whisper `nc -avoid mobs`. |
 
 ## Debug commands for a bot
@@ -341,4 +386,5 @@ Whisper these to your bot.
 
 | Option | Default | What it does |
 |---|---|---|
+| `Playerbots.BotCheats` | `food,item,taxi,raid` | New: `item`. A bot that has no healing or mana potion left gets new ones for its level. |
 | `Playerbots.TransportTeleportType` | `1` | `0` or `1`: the bot waits at the dock until its ship or zeppelin is there, then teleports to the far dock (after 10 minutes it teleports anyway). `2`: the bot teleports to the far dock at once. Bots never go on board. Elevators are always crossed at once. |
