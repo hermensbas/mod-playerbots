@@ -39,6 +39,11 @@ bool DropStandoffAction::Execute(Event /*event*/)
     LOG_DEBUG("playerbots", "[Unstuck] {} (combat standoff): end the fight at ({:.0f},{:.0f},{:.0f}) map {}",
               bot->GetName(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), bot->GetMapId());
 
+    // Without this the bot chooses the same creature again, for example an eel in the water next to the shore.
+    Unit* target = AI_VALUE(Unit*, "current target");
+    if (target && target->IsCreature())
+        botAI->rpgInfo.SetQuestTargetUsed(target->GetGUID(), UNREACHED_TARGET_WAIT);
+
     bot->AttackStop();
     bot->SetSelection(ObjectGuid::Empty);
     SET_AI_VALUE(Unit*, "old target", nullptr);
