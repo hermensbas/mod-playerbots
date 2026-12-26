@@ -534,7 +534,8 @@ public:
     virtual bool HasAnyAuraOf(Unit* player, ...);
 
     virtual bool IsInterruptableSpellCasting(Unit* player, std::string const spell);
-    virtual bool HasAuraToDispel(Unit* player, uint32 dispelType);
+    // With a maximum: only auras that never last longer than this many milliseconds.
+    virtual bool HasAuraToDispel(Unit* player, uint32 dispelType, int32 maxDuration = 0);
     bool CanCastSpell(uint32 spellid, Unit* target, bool checkHasSpell = true, Item* itemTarget = nullptr,
                       Item* castItem = nullptr);
     bool CanCastSpell(uint32 spellid, GameObject* goTarget, bool checkHasSpell = true, Item* castItem = nullptr);

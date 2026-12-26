@@ -14,6 +14,15 @@ bool NeedCureTrigger::IsActive()
     return target && target->IsInWorld() && botAI->HasAuraToDispel(target, dispelType);
 }
 
+// It takes a turn. On a player only for what helps him now, such as a shield or haste, not for a buff of half an hour.
+bool TargetAuraDispelTrigger::IsActive()
+{
+    constexpr int32 MAX_DURATION = 2 * MINUTE * IN_MILLISECONDS;
+    Unit* target = GetTarget();
+    return target && target->IsInWorld() &&
+           botAI->HasAuraToDispel(target, dispelType, target->IsPlayer() ? MAX_DURATION : 0);
+}
+
 Value<Unit*>* PartyMemberNeedCureTrigger::GetTargetValue()
 {
     return context->GetValue<Unit*>("party member to dispel", dispelType);

@@ -36,6 +36,7 @@ public:
     }
 
     std::string const GetTargetName() override { return "current target"; }
+    bool IsActive() override;
 };
 
 class PartyMemberNeedCureTrigger : public NeedCureTrigger

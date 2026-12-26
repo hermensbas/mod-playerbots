@@ -4730,7 +4730,7 @@ bool PlayerbotAI::IsInterruptableSpellCasting(Unit* target, std::string const sp
     return false;
 }
 
-bool PlayerbotAI::HasAuraToDispel(Unit* target, uint32 dispelType)
+bool PlayerbotAI::HasAuraToDispel(Unit* target, uint32 dispelType, int32 maxDuration)
 {
     if (!IsValidUnit(target) || !target->IsAlive())
         return false;
@@ -4755,6 +4755,9 @@ bool PlayerbotAI::HasAuraToDispel(Unit* target, uint32 dispelType)
 
         if (sPlayerbotAIConfig.DispelAuraDuration && aura->GetDuration() &&
             aura->GetDuration() < (int32)sPlayerbotAIConfig.DispelAuraDuration)
+            continue;
+
+        if (maxDuration && (aura->GetMaxDuration() <= 0 || aura->GetMaxDuration() > maxDuration))
             continue;
 
         SpellInfo const* spellInfo = aura->GetSpellInfo();
