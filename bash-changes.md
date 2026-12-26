@@ -314,15 +314,15 @@ A full generation adds a place of the game data again, for example an innkeeper,
 | Home | After a random teleport, the home of the bot is the closest inn (from cmangos). |
 | Creatures on the way | A bot walks around hostile creatures also when its way begins or ends near them (from cmangos). It attacks a creature that is about to attack it, instead of walking past, also when that creature is up to 28 yards higher or lower (from cmangos). |
 | A creature that is far too strong | With more than 150 yards to go, a bot does not stop to fight a creature that is 6 or more levels higher. It runs on (from cmangos). |
-| A creature that the bot cannot reach | The bot drops it as target after one minute, and leaves it alone for 5 minutes (from cmangos). |
+| A creature that the bot cannot reach | The bot drops it as target after one minute, and leaves it alone for 5 minutes (from cmangos). It does the same when the two stand in a fight and cannot reach each other. |
 | A creature that cannot die | A script keeps some creatures alive at 1 health, like the servants in the Blasted Lands. A bot does not fight them any longer than that. |
-| Quest items | A bot uses an item only on a creature or object that the quest of that item still needs, and not again on the same one for 20 seconds (from cmangos). It also looks in the scripts and conditions of the database for the creature that the item works on. |
+| Quest items | A bot uses an item only on a creature or object that the quest of that item still needs, and not again on the same one for 20 seconds (from cmangos). It also looks in the scripts and conditions of the database for the creature that the item works on. A key that it collected opens the cage of a prisoner. |
 | Quests on another continent | A bot can choose a quest on another continent and travels there by ship, zeppelin, tram or portal (from cmangos). Quests nearby come first. Outland is for level 58 and higher, Northrend for level 68 and higher. |
 | Objects under water | A bot swims down to an object on the sea floor, also into a sunken ship. From land it swims to the place above the object first. |
 | A quest that a bot cannot do | After two deaths without experience in between, a bot leaves the quest alone for an hour. When it finds no path twice in a short time, it leaves the quest alone for 15 minutes. The bots also share what they learn: when a quest was given up five times and no bot handed it in, 9 of 10 bots skip it until the server restarts. |
 | A dead bot | It runs to its corpse, or revives at the graveyard when enemies are near the corpse. On a trip, that is the graveyard near its goal (from cmangos). After two deaths in a row it revives at another place. When it is still dead after `MinRandomBotReviveTime` to `MaxRandomBotReviveTime`, the manager revives it at a random place. Before, the time was often already over at the moment of the death. |
 | Quest markers | A bot also uses the markers for the materials of a quest and for a place to explore. It gets the materials first. In a place to explore, it reports the area trigger, as the client of a player does. When nobody knows which creature or object belongs to a marker, the bot goes to a creature in the marked area. |
-| Other quest steps | At the quest place, a bot buys an item that a vendor sells there, casts a spell that the quest wants on a creature (Gift of the Naaru, the Garments quests of the priest), and talks to a creature when that counts for the quest, or when the creature has an item for it. |
+| Other quest steps | At the quest place, a bot buys an item that a vendor sells there, casts a spell that the quest wants on a creature (Gift of the Naaru, the Garments quests of the priest), and talks to a creature when that counts for the quest, or when the creature has an item for it. It also uses the objects that only this quest needs, such as an altar or a signal fire. |
 | Quest givers nearby | A bot with at least 5 free places in its quest log also goes to quest givers within 400 yards (10 more for each level), and not only when it has no quest left (from cmangos). |
 | Escorts and vehicles | Bots do not take a quest where they must escort a creature or drive a vehicle. |
 | Items on a corpse | When a quest item works only on a dead creature, the bot kills the creature first. |
@@ -350,7 +350,7 @@ These rules are for a bot without a group, unless the table says otherwise. Most
 | Vanish | A rogue leaves the fight after it. |
 | Sacrifice | The Voidwalker gives its warlock a shield at low health. |
 | Anti-Magic Shell | A death knight uses it when its enemy casts a spell at it and Mind Freeze is not possible. This is also for bots in a group. |
-| Distance | A caster or hunter runs away from an enemy that is slow, rooted or stunned and comes within 60% of the spell range, and from an enemy that fights somebody else within 40%. It goes to the place that is the farthest from all creatures, and never close to another one (from cmangos). An enemy at full speed would keep up, so there the bot stays. This is also for bots in a group; in dungeons it only takes a few steps from an enemy next to it. |
+| Distance | A caster runs away from an enemy that is slow, rooted or stunned and comes within 60% of the spell range, and from an enemy that fights somebody else within 40%. It goes to the place that is the farthest from all creatures, and never close to another one (from cmangos). An enemy at full speed would keep up, so there the bot stays. This is also for bots in a group; in dungeons it only takes a few steps from an enemy next to it. A hunter keeps this distance only to players. It steps back from a creature that is next to it and fights the pet, cannot move or is slow. |
 | Interrupts | A bot interrupts only a spell that can be interrupted. A stun counts as an interrupt when the enemy is not immune to it. This is also for bots in a group. |
 | Class spells | Many rules of the classes never worked, because of a wrong name or a missing part. They work now, for example Mind Freeze on a healer, Rune Strike, the freezing trap, Repentance, Shadowfiend and Water Shield. |
 
@@ -361,6 +361,8 @@ These rules are for bots in battlegrounds and in the world. All come from cmango
 | What | How it works now |
 |---|---|
 | Target | A bot stays on its enemy. A ranged bot fights the weakest enemy player in its range, a melee bot the nearest one. |
+| Attackers | A player that attacks the bot or its group counts as an attacker, also outside battlegrounds. So the bot fights back at once, and uses its ways to survive. |
+| Out of reach | A bot leaves an enemy alone that stands on a roof or a ledge without a way to it, unless it can shoot him from where it stands. |
 | Slow and stun | A bot slows or stuns an enemy player that moves, casts or attacks it: Concussive Shot, Hammer of Justice, Repentance, Shockwave, Piercing Howl or Hamstring, Frost Shock, Death Coil, Shadowfury. |
 | Too close | Hunter: Freezing Trap at its own feet. Priest: Psychic Scream. Warlock: Howl of Terror, and Fear at low health. Mage: Frost Nova, and Blink. After that the bot walks away. |
 | Too far | A death knight pulls its enemy with Death Grip. |
@@ -376,6 +378,8 @@ These rules are for bots in battlegrounds and in the world. All come from cmango
 | Way to the next goal | A bot goes straight to its next goal. Before, it took a random path first. |
 | Mount | A bot mounts before it starts to walk. |
 | Loot | Bots do not loot in a battleground. |
+| The own flag carrier | A druid uses Travel Form and a shaman Ghost Wolf, because nobody can ride with the flag. Without the flag it leaves that form (from cmangos). |
+| The enemy flag carrier | In a fight, a bot prefers him among the enemies near it, now also in the Eye of the Storm. |
 | Bots in each other | When two bots stand in each other and a player is near, one steps aside (from cmangos). |
 | Arena teams | The captain does not teleport its team to itself. Everybody joins the queue from where they are (from cmangos, against crashes). |
 
