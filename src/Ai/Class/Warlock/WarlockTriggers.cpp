@@ -93,8 +93,9 @@ bool DecimationTrigger::IsActive()
 // Checks if the bot's mana is below 85% and health is above a low health threshold
 bool LifeTapTrigger::IsActive()
 {
-    // A bot without a group has no healer. It taps only when it runs out of mana in a fight, as in cmangos.
-    if (!bot->GetGroup() &&
+    // Without a group, and mostly in a battleground too, nobody heals the bot. It taps only when it runs out of mana in a
+    // fight, as in cmangos.
+    if ((!bot->GetGroup() || bot->InBattleground()) &&
         (!bot->IsInCombat() || AI_VALUE2(uint8, "mana", "self target") > sPlayerbotAIConfig.LowMana))
         return false;
 
