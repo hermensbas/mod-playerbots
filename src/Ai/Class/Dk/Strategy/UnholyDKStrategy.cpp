@@ -95,6 +95,10 @@ void UnholyDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     triggers.push_back(
         new TriggerNode("new pet", { NextAction("set pet stance", 60.0f), NextAction("toggle pet spell", 60.0f) }));
 
+    // From cmangos.
+    triggers.push_back(
+        new TriggerNode("critical aoe heal", { NextAction("anti-magic zone", ACTION_EMERGENCY + 1) }));
+
     // Scourge Strike needs a frost and an unholy rune. Without it the other strikes use them up.
     if (botAI->HasSpell("scourge strike"))
         triggers.push_back(

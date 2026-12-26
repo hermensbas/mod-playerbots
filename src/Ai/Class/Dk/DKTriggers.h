@@ -220,4 +220,12 @@ public:
     HysteriaNoCooldownTrigger(PlayerbotAI* botAI) : SpellNoCooldownTrigger(botAI, "hysteria") {}
 };
 
+// Takes the enemies out of the fight that the death knight cannot hold.
+class HungeringColdTrigger : public SpellCanBeCastTrigger
+{
+public:
+    HungeringColdTrigger(PlayerbotAI* botAI) : SpellCanBeCastTrigger(botAI, "hungering cold") {}
+    bool IsActive() override;
+};
+
 #endif

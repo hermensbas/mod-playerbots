@@ -173,6 +173,7 @@ BUFF_ACTION(CastFeedbackAction, "feedback");
 BUFF_ACTION(CastSymbolOfHopeAction, "symbol of hope");
 SPELL_ACTION(CastConsumeMagicAction, "consume magic");
 SNARE_ACTION(CastChastiseAction, "chastise");
+SNARE_ACTION(CastPsychicHorrorAction, "psychic horror");
 
 class CastRemoveShadowformAction : public Action
 {

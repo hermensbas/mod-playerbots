@@ -96,3 +96,9 @@ bool EnemyPlayerOutOfMeleeTrigger::IsActive()
     Unit* target = AI_VALUE(Unit*, "current target");
     return target && target->IsPlayer() && !bot->IsWithinMeleeRange(target);
 }
+
+bool HungeringColdTrigger::IsActive()
+{
+    return AI_VALUE2(uint8, "health", "self target") < sPlayerbotAIConfig.MediumHealth &&
+           AI_VALUE(uint8, "my attacker count") >= 2 && SpellCanBeCastTrigger::IsActive();
+}

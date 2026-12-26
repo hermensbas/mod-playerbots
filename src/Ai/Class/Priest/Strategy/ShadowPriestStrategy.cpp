@@ -67,6 +67,8 @@ void ShadowPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             }
         )
     );
+    triggers.push_back(new TriggerNode("psychic horror on enemy player",
+                                       { NextAction("psychic horror on snare target", ACTION_INTERRUPT - 1) }));
 }
 
 void ShadowPriestAoeStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)

@@ -177,6 +177,12 @@ public:
     bool isUseful() override;
 };
 
+class CastLichborneAction : public CastBuffSpellAction
+{
+public:
+    CastLichborneAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "lichborne") {}
+};
+
 class CastHungeringColdAction : public CastMeleeSpellAction
 {
 public:

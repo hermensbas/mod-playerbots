@@ -105,6 +105,7 @@ public:
         creators["chastise"] = &PriestTriggerFactoryInternal::chastise;
         creators["silence"] = &PriestTriggerFactoryInternal::silence;
         creators["silence on enemy healer"] = &PriestTriggerFactoryInternal::silence_on_enemy_healer;
+        creators["psychic horror on enemy player"] = &PriestTriggerFactoryInternal::psychic_horror_on_enemy_player;
         creators["shadowfiend"] = &PriestTriggerFactoryInternal::shadowfiend;
         creators["mind sear channel check"] = &PriestTriggerFactoryInternal::mind_sear_channel_check;
     }
@@ -146,6 +147,10 @@ private:
     static Trigger* shadowfiend(PlayerbotAI* botAI) { return new ShadowfiendTrigger(botAI); }
     static Trigger* silence_on_enemy_healer(PlayerbotAI* botAI) { return new SilenceEnemyHealerTrigger(botAI); }
     static Trigger* silence(PlayerbotAI* botAI) { return new SilenceTrigger(botAI); }
+    static Trigger* psychic_horror_on_enemy_player(PlayerbotAI* botAI)
+    {
+        return new SnarePlayerTrigger(botAI, "psychic horror");
+    }
     static Trigger* chastise(PlayerbotAI* botAI) { return new ChastiseTrigger(botAI); }
     static Trigger* binding_heal(PlayerbotAI* botAI) { return new BindingHealTrigger(botAI); }
     static Trigger* mind_sear_channel_check(PlayerbotAI* botAI) { return new MindSearChannelCheckTrigger(botAI); }
@@ -207,6 +212,8 @@ public:
         creators["power infusion on party"] = &PriestAiObjectContextInternal::power_infusion_on_party;
         creators["silence"] = &PriestAiObjectContextInternal::silence;
         creators["silence on enemy healer"] = &PriestAiObjectContextInternal::silence_on_enemy_healer;
+        creators["psychic horror on snare target"] =
+            &PriestAiObjectContextInternal::psychic_horror_on_snare_target;
         creators["mana burn"] = &PriestAiObjectContextInternal::mana_burn;
         creators["levitate"] = &PriestAiObjectContextInternal::levitate;
         creators["prayer of healing on party"] = &PriestAiObjectContextInternal::prayer_of_healing;
@@ -316,6 +323,7 @@ private:
     static Action* mana_burn(PlayerbotAI* botAI) { return new CastManaBurnAction(botAI); }
     static Action* silence_on_enemy_healer(PlayerbotAI* botAI) { return new CastSilenceOnEnemyHealerAction(botAI); }
     static Action* silence(PlayerbotAI* botAI) { return new CastSilenceAction(botAI); }
+    static Action* psychic_horror_on_snare_target(PlayerbotAI* botAI) { return new CastPsychicHorrorAction(botAI); }
     static Action* power_infusion_on_party(PlayerbotAI* botAI) { return new CastPowerInfusionOnPartyAction(botAI); }
     static Action* binding_heal(PlayerbotAI* botAI) { return new CastBindingHealAction(botAI); }
     static Action* prayer_of_mending(PlayerbotAI* botAI) { return new CastPrayerOfMendingAction(botAI); }

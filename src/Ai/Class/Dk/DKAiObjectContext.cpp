@@ -82,6 +82,7 @@ public:
         creators["chains of ice"] = &DeathKnightTriggerFactoryInternal::chains_of_ice;
         creators["enemy player out of melee"] = &DeathKnightTriggerFactoryInternal::enemy_player_out_of_melee;
         creators["unbreakable armor"] = &DeathKnightTriggerFactoryInternal::unbreakable_armor;
+        creators["hungering cold"] = &DeathKnightTriggerFactoryInternal::hungering_cold;
         creators["high blood rune"] = &DeathKnightTriggerFactoryInternal::high_blood_rune;
         creators["high frost rune"] = &DeathKnightTriggerFactoryInternal::high_frost_rune;
         creators["high unholy rune"] = &DeathKnightTriggerFactoryInternal::high_unholy_rune;
@@ -135,6 +136,7 @@ private:
     static Trigger* chains_of_ice(PlayerbotAI* botAI) { return new ChainsOfIceTrigger(botAI); }
     static Trigger* enemy_player_out_of_melee(PlayerbotAI* botAI) { return new EnemyPlayerOutOfMeleeTrigger(botAI); }
     static Trigger* unbreakable_armor(PlayerbotAI* botAI) { return new UnbreakableArmorTrigger(botAI); }
+    static Trigger* hungering_cold(PlayerbotAI* botAI) { return new HungeringColdTrigger(botAI); }
     static Trigger* high_blood_rune(PlayerbotAI* botAI) { return new HighBloodRuneTrigger(botAI); }
     static Trigger* high_frost_rune(PlayerbotAI* botAI) { return new HighFrostRuneTrigger(botAI); }
     static Trigger* high_unholy_rune(PlayerbotAI* botAI) { return new HighUnholyRuneTrigger(botAI); }
@@ -191,6 +193,7 @@ public:
         creators["mind freeze on enemy healer"] = &DeathKnightAiObjectContextInternal::mind_freeze_on_enemy_healer;
         creators["empower rune weapon"] = &DeathKnightAiObjectContextInternal::empower_rune_weapon;
         creators["hungering cold"] = &DeathKnightAiObjectContextInternal::hungering_cold;
+        creators["lichborne"] = &DeathKnightAiObjectContextInternal::lichborne;
         creators["unbreakable armor"] = &DeathKnightAiObjectContextInternal::unbreakable_armor;
         creators["improved icy talons"] = &DeathKnightAiObjectContextInternal::improved_icy_talons;
         // blood
@@ -248,6 +251,7 @@ private:
     static Action* mind_freeze(PlayerbotAI* botAI) { return new CastMindFreezeAction(botAI); }
     static Action* empower_rune_weapon(PlayerbotAI* botAI) { return new CastEmpowerRuneWeaponAction(botAI); }
     static Action* hungering_cold(PlayerbotAI* botAI) { return new CastHungeringColdAction(botAI); }
+    static Action* lichborne(PlayerbotAI* botAI) { return new CastLichborneAction(botAI); }
     static Action* unbreakable_armor(PlayerbotAI* botAI) { return new CastUnbreakableArmorAction(botAI); }
     static Action* improved_icy_talons(PlayerbotAI* botAI) { return new CastImprovedIcyTalonsAction(botAI); }
     // blood

@@ -111,6 +111,7 @@ public:
         creators["frost nova on target"] = &MageTriggerFactoryInternal::frost_nova_on_target;
         creators["frostbite on target"] = &MageTriggerFactoryInternal::frostbite_on_target;
         creators["no focus magic"] = &MageTriggerFactoryInternal::no_focus_magic;
+        creators["slow on enemy player"] = &MageTriggerFactoryInternal::slow_on_enemy_player;
         creators["frostfire bolt"] = &MageTriggerFactoryInternal::frostfire_bolt;
         creators["firestarter"] = &MageTriggerFactoryInternal::firestarter;
         creators["improved scorch"] = &MageTriggerFactoryInternal::improved_scorch;
@@ -161,6 +162,7 @@ private:
     static Trigger* frost_nova_on_target(PlayerbotAI* botAI) { return new FrostNovaOnTargetTrigger(botAI); }
     static Trigger* frostbite_on_target(PlayerbotAI* botAI) { return new FrostbiteOnTargetTrigger(botAI); }
     static Trigger* no_focus_magic(PlayerbotAI* botAI) { return new NoFocusMagicTrigger(botAI); }
+    static Trigger* slow_on_enemy_player(PlayerbotAI* botAI) { return new SnarePlayerTrigger(botAI, "slow"); }
     static Trigger* frostfire_bolt(PlayerbotAI* botAI) { return new FrostfireBoltTrigger(botAI); }
     static Trigger* improved_scorch(PlayerbotAI* botAI) { return new ImprovedScorchTrigger(botAI); }
     static Trigger* firestarter(PlayerbotAI* botAI) { return new FirestarterTrigger(botAI); }
@@ -233,6 +235,7 @@ public:
         creators["frost ward"] = &MageAiObjectContextInternal::frost_ward;
         creators["mirror image"] = &MageAiObjectContextInternal::mirror_image;
         creators["focus magic on party"] = &MageAiObjectContextInternal::focus_magic_on_party;
+        creators["slow on snare target"] = &MageAiObjectContextInternal::slow_on_snare_target;
         creators["blink"] = &MageAiObjectContextInternal::blink;
         creators["blink back"] = &MageAiObjectContextInternal::blink_back;
         creators["use mana sapphire"] = &MageAiObjectContextInternal::use_mana_sapphire;
@@ -295,6 +298,7 @@ private:
     static Action* counterspell_on_enemy_healer(PlayerbotAI* botAI) { return new CastCounterspellOnEnemyHealerAction(botAI); }
     static Action* mirror_image(PlayerbotAI* botAI) { return new CastMirrorImageAction(botAI); }
     static Action* focus_magic_on_party(PlayerbotAI* botAI) { return new CastFocusMagicOnPartyAction(botAI); }
+    static Action* slow_on_snare_target(PlayerbotAI* botAI) { return new CastSlowAction(botAI); }
     static Action* blink(PlayerbotAI* botAI) { return new CastBlinkAction(botAI); }
     static Action* blink_back(PlayerbotAI* botAI) { return new CastBlinkBackAction(botAI); }
     static Action* use_mana_sapphire(PlayerbotAI* botAI) { return new UseManaSapphireAction(botAI); }

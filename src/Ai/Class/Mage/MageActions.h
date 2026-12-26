@@ -415,4 +415,6 @@ public:
     bool isUseful() override;
 };
 
+SNARE_ACTION(CastSlowAction, "slow");
+
 #endif

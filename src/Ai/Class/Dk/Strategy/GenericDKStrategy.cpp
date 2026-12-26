@@ -74,6 +74,7 @@ void GenericDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode("chains of ice", { NextAction("chains of ice", ACTION_HIGH + 1.5f) }));
     triggers.push_back(new TriggerNode(
         "horn of winter", { NextAction("horn of winter", ACTION_NORMAL + 1) }));
+    triggers.push_back(new TriggerNode("fear charm sleep", { NextAction("lichborne", ACTION_EMERGENCY + 1) }));
     triggers.push_back(new TriggerNode("critical health",
                                        { NextAction("raise dead", ACTION_HIGH + 6),
                                          NextAction("death pact", ACTION_HIGH + 5) }));
