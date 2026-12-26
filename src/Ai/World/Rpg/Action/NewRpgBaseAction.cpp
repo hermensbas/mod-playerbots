@@ -123,6 +123,8 @@ constexpr float QUEST_SPAWN_SEARCHED_RADIUS = 50.0f;
 // A spawn this far outside the polygon of a quest POI still belongs to its area: the polygon is coarse,
 // and a POI can be a single point.
 constexpr float QUEST_POI_AREA_MARGIN = 100.0f;
+// How long a bot waits before it uses the same altar, signal fire or crystal again.
+constexpr uint32 USED_OBJECT_WAIT = MINUTE * IN_MILLISECONDS;
 
 // The levels at which a bot goes to these continents (cmangos TravelMgr::IsLocationLevelValid).
 constexpr uint32 OUTLAND_LEVEL_MIN = 58;
@@ -476,7 +478,7 @@ bool IsNeededCreature(Player* bot, Creature* creature, std::unordered_set<int32>
            entries.contains(int32(creature->GetEntry()));
 }
 
-// Whether this item opens the lock of the object: a termite mound with a jar, a cage with its key.
+// Whether this item opens the lock of the object: a termite mound with a jar, a cage with its key. 0: any item.
 bool IsOpenedByItem(GameObject* go, uint32 itemEntry)
 {
     LockEntry const* lock = sLockStore.LookupEntry(go->GetGOInfo()->GetLockId());
@@ -484,7 +486,7 @@ bool IsOpenedByItem(GameObject* go, uint32 itemEntry)
         return false;
 
     for (uint8 i = 0; i < MAX_LOCK_CASE; ++i)
-        if (lock->Type[i] == LOCK_KEY_ITEM && lock->Index[i] == itemEntry)
+        if (lock->Type[i] == LOCK_KEY_ITEM && (!itemEntry || lock->Index[i] == itemEntry))
             return true;
 
     return false;
@@ -1901,6 +1903,7 @@ bool NewRpgBaseAction::TryUseQuestGO(ObjectGuid& pursuedGO, float searchRange)
         return false;
 
     std::unordered_set<uint32> neededGoEntries;
+    std::unordered_set<uint32> usedEntries;
     for (uint16 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
     {
         uint32 questId = bot->GetQuestSlotQuestId(slot);
@@ -1921,8 +1924,10 @@ bool NewRpgBaseAction::TryUseQuestGO(ObjectGuid& pursuedGO, float searchRange)
                 continue;
             neededGoEntries.insert(uint32(-entry));
         }
+        std::vector<uint32> const& objects = NewRpgHelpers::GetUsedObjectsForQuest(questId);
+        usedEntries.insert(objects.begin(), objects.end());
     }
-    if (neededGoEntries.empty())
+    if (neededGoEntries.empty() && usedEntries.empty())
         return false;
 
     auto isValidTarget = [&](GameObject* go) -> bool
@@ -1933,7 +1938,15 @@ bool NewRpgBaseAction::TryUseQuestGO(ObjectGuid& pursuedGO, float searchRange)
             return false;
         if (go->HasGameObjectFlag(GO_FLAG_NOT_SELECTABLE))
             return false;
-        return neededGoEntries.count(go->GetEntry()) > 0;
+        // TryUseQuestItem opens an object that needs a key.
+        return neededGoEntries.contains(go->GetEntry()) ||
+               (usedEntries.contains(go->GetEntry()) && !IsOpenedByItem(go, 0));
+    };
+    // The quest does not count the use of such an object, so the bot waits longer before it uses the same one again.
+    auto const setUsed = [&](GameObject* go)
+    {
+        bool const isCounted = neededGoEntries.contains(go->GetEntry());
+        botAI->rpgInfo.SetQuestTargetUsed(go->GetGUID(), isCounted ? NewRpgInfo::USED_QUEST_TARGET_WAIT : USED_OBJECT_WAIT);
     };
 
     // commitment first
@@ -1945,7 +1958,7 @@ bool NewRpgBaseAction::TryUseQuestGO(ObjectGuid& pursuedGO, float searchRange)
         {
             if (bot->GetDistance(existing) > INTERACTION_DISTANCE)
                 return MoveWorldObjectTo(existing->GetGUID(), INTERACTION_DISTANCE);
-            botAI->rpgInfo.SetQuestTargetUsed(existing->GetGUID());
+            setUsed(existing);
             existing->Use(bot);
             ForceToWait(2000);
             pursuedGO.Clear();
@@ -1976,7 +1989,7 @@ bool NewRpgBaseAction::TryUseQuestGO(ObjectGuid& pursuedGO, float searchRange)
     if (bot->GetDistance(best) > INTERACTION_DISTANCE)
         return MoveWorldObjectTo(best->GetGUID(), INTERACTION_DISTANCE);
 
-    botAI->rpgInfo.SetQuestTargetUsed(best->GetGUID());
+    setUsed(best);
     best->Use(bot);
     ForceToWait(2000);
     pursuedGO.Clear();
@@ -2540,6 +2553,14 @@ float NewRpgBaseAction::ResolveQuestPOIDest(Quest const* quest, int32 objectiveI
         // An invisible helper that counts for the quest can stand anywhere, for example on top of a tower.
         if (!inArea.empty() || IsHelperObjective(quest, objectiveIdx))
             spawns = std::move(inArea);
+    }
+
+    // A creature that only comes when the bot uses an object there, such as an altar.
+    if (spawns.empty())
+    {
+        spawns = QuestSpawnPositions(mapId, {}, NewRpgHelpers::GetUsedObjectsForQuest(quest->GetQuestId()));
+        std::erase_if(spawns, [&](Position const& spawn)
+                      { return !isInArea(spawn.GetPositionX(), spawn.GetPositionY(), QUEST_POI_AREA_MARGIN); });
     }
 
     auto const isLeftOut = [&](Position const& spawn)

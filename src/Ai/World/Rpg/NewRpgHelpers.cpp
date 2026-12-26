@@ -143,6 +143,16 @@ std::unordered_map<uint32, std::vector<uint32>> BuildClickCreatures()
     return creatures;
 }
 
+std::unordered_map<uint32, std::vector<uint32>> BuildUsedObjects()
+{
+    std::unordered_map<uint32, std::vector<uint32>> objects;
+    for (auto const& [entry, object] : *sObjectMgr->GetGameObjectTemplates())
+        if (object.type == GAMEOBJECT_TYPE_GOOBER && object.goober.questId > 0)
+            objects[object.goober.questId].push_back(entry);
+
+    return objects;
+}
+
 // The quests for which a player steers a vehicle: the click on it asks for the quest.
 std::unordered_set<uint32> BuildVehicleQuests()
 {
@@ -580,6 +590,12 @@ std::vector<uint32> const& GetClickCreaturesForQuest(uint32 questId)
 {
     static std::unordered_map<uint32, std::vector<uint32>> const creatures = BuildClickCreatures();
     return FindOrEmpty(creatures, questId);
+}
+
+std::vector<uint32> const& GetUsedObjectsForQuest(uint32 questId)
+{
+    static std::unordered_map<uint32, std::vector<uint32>> const objects = BuildUsedObjects();
+    return FindOrEmpty(objects, questId);
 }
 
 ObjectGuid FindQuestGiver(PlayerbotAI* botAI, float distanceLimit)
