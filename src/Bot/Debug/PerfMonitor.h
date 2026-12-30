@@ -15,66 +15,99 @@
 #ifndef PLAYERBOTS_PERFMONITOR_H
 #define PLAYERBOTS_PERFMONITOR_H
 
-#include <chrono>
-#include <cstdint>
-#include <ctime>
+#include "Define.h"
+#include <functional>
+#include <limits>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <string>
+#include <string_view>
+#include <utility>
 #include <vector>
 
-typedef std::vector<std::string> PerformanceStack;
-
-struct PerformanceData
-{
-    uint64_t minTime;
-    uint64_t maxTime;
-    uint64_t totalTime;
-    uint64_t count;
-    uint64_t blocks;
-    std::mutex lock;
-};
+class AiNamedObject;
+class Event;
 
 enum PerformanceMetric
 {
     PERF_MON_TRIGGER,
     PERF_MON_VALUE,
     PERF_MON_ACTION,
+    // Whether an action is useful, and whether it is possible.
+    PERF_MON_CHECK,
     PERF_MON_MULTIPLIER,
+    // What the server does for the bots outside of their turns.
     PERF_MON_RNDBOT,
+    // The turns of the bots.
     PERF_MON_TOTAL
 };
 
-class PerfMonitorOperation
+// All times are in microseconds.
+struct PerformanceData
 {
-public:
-    PerfMonitorOperation(PerformanceData* data, std::string const name, PerformanceStack* stack);
-    void finish();
+    uint64 minTime = 0;
+    uint64 maxTime = 0;
+    uint64 totalTime = 0;
+    uint64 count = 0;
+    // How often a multiplier stopped an action.
+    uint64 blocks = 0;
 
-private:
-    PerformanceData* data;
-    std::string const name;
-    PerformanceStack* stack;
-    std::chrono::microseconds started;
+    void Add(uint64 elapsed);
+    void Add(PerformanceData const& other);
 };
 
-class PerfMonitorScope
+struct PerformanceTree;
+
+// One thing that was measured. Its parent is what called it.
+struct PerformanceNode
 {
-public:
-    explicit PerfMonitorScope(PerformanceData* data);
-    ~PerfMonitorScope();
+    PerformanceNode(PerformanceTree* tree, PerformanceNode* parent, PerformanceMetric metric, std::string name)
+        : tree(tree), parent(parent), metric(metric), name(std::move(name))
+    {
+    }
 
-    PerfMonitorScope(PerfMonitorScope const&) = delete;
-    PerfMonitorScope& operator=(PerfMonitorScope const&) = delete;
+    PerformanceTree* tree;
+    PerformanceNode* parent;
+    PerformanceMetric metric;
+    std::string name;
+    PerformanceData data;
+    std::map<PerformanceMetric, std::map<std::string, std::unique_ptr<PerformanceNode>, std::less<>>> children;
+};
 
-private:
-    PerformanceData* data;
-    std::chrono::microseconds started{};
+// Everything that was measured on one map. Each map has its own lock, so the maps do not wait for each other.
+struct PerformanceTree
+{
+    explicit PerformanceTree(uint32 mapId) : mapId(mapId), root(this, nullptr, PERF_MON_TOTAL, "") {}
+
+    uint32 mapId;
+    std::mutex lock;
+    PerformanceNode root;
+};
+
+struct PerformanceTable
+{
+    std::map<PerformanceMetric, std::map<std::string, PerformanceData>> rows;
+    // Without the time that is part of another one of the same kind.
+    std::map<PerformanceMetric, PerformanceData> totals;
+};
+
+struct PerfMonitorView
+{
+    // For one update of the server, and not since the start.
+    bool perTick = false;
+    // With everything that called it.
+    bool fullStack = false;
+    // Each map apart.
+    bool showMap = false;
 };
 
 class PerfMonitor
 {
 public:
+    // The world thread, and everything else outside of the turn of a bot.
+    static constexpr uint32 NO_MAP = std::numeric_limits<uint32>::max();
+
     static PerfMonitor& instance()
     {
         static PerfMonitor instance;
@@ -82,19 +115,25 @@ public:
         return instance;
     }
 
-    static bool IsEnabled();
+    static bool IsEnabled() { return _isEnabled; }
+    static void SetEnabled(bool isEnabled) { _isEnabled = isEnabled; }
 
-    PerfMonitorOperation* start(PerformanceMetric metric, std::string const name,
-                                       PerformanceStack* stack = nullptr);
-    PerformanceData* acquire(PerformanceMetric metric, std::string const& name);
-    static void CountBlock(PerformanceData* data);
-    void PrintStats(bool perTick = false, bool fullStack = false);
-    void DumpJson(bool perTick = false);
+    // Each update of the server, with the milliseconds since the last one.
+    void CountTick(uint32 diff);
+    bool HasData() const { return _ticks.count > 0; }
+
+    void PrintStats(PerfMonitorView const& view);
+    // Always by name only: other programs read it.
+    void DumpJson(bool perTick);
+    // A few lines for the chat.
+    std::vector<std::string> GetMostCostly(PerfMonitorView const& view);
     void Reset();
+
+    PerformanceTree& GetTree(uint32 mapId);
 
 private:
     PerfMonitor() = default;
-    virtual ~PerfMonitor() = default;
+    ~PerfMonitor() = default;
 
     PerfMonitor(PerfMonitor const&) = delete;
     PerfMonitor& operator=(PerfMonitor const&) = delete;
@@ -102,12 +141,71 @@ private:
     PerfMonitor(PerfMonitor&&) = delete;
     PerfMonitor& operator=(PerfMonitor&&) = delete;
 
-    PerformanceData* GetOrCreate(PerformanceMetric metric, std::string const& name);
+    PerformanceTable Collect(PerfMonitorView const& view);
 
-    std::map<PerformanceMetric, std::map<std::string, PerformanceData*> > data;
-    std::mutex lock;
+    inline static bool _isEnabled = false;
+
+    std::mutex _lock;
+    std::map<uint32, PerformanceTree> _trees;
+    PerformanceData _ticks;
 };
 
 #define sPerfMonitor PerfMonitor::instance()
+
+// Measures until the end of the block, also when an error ends it. What starts in the meantime was called by it.
+class PerfMonitorOperation
+{
+public:
+    PerfMonitorOperation(PerformanceMetric metric, std::string_view name)
+    {
+        if (PerfMonitor::IsEnabled())
+            Start(metric, name, PerfMonitor::NO_MAP);
+    }
+
+    // It only asks for the name when the measurement is on: that makes a copy.
+    PerfMonitorOperation(PerformanceMetric metric, AiNamedObject& object, std::string_view detail = {})
+    {
+        if (PerfMonitor::IsEnabled())
+            StartObject(metric, object, detail);
+    }
+
+    // An action, with what asked for it.
+    PerfMonitorOperation(AiNamedObject& action, Event& event)
+    {
+        if (PerfMonitor::IsEnabled())
+            StartAction(action, event);
+    }
+
+    // The turn of a bot on this map, or a part of it.
+    PerfMonitorOperation(std::string_view name, uint32 mapId)
+    {
+        if (PerfMonitor::IsEnabled())
+            Start(PERF_MON_TOTAL, name, mapId);
+    }
+
+    ~PerfMonitorOperation() { Finish(); }
+
+    PerfMonitorOperation(PerfMonitorOperation const&) = delete;
+    PerfMonitorOperation& operator=(PerfMonitorOperation const&) = delete;
+
+    // Before the end of the block. The last one that started must finish first.
+    void Finish()
+    {
+        if (_node)
+            Record();
+    }
+
+    void CountBlock();
+
+private:
+    void Start(PerformanceMetric metric, std::string_view name, uint32 mapId);
+    void StartObject(PerformanceMetric metric, AiNamedObject& object, std::string_view detail);
+    void StartAction(AiNamedObject& action, Event& event);
+    void Record();
+
+    PerformanceNode* _node = nullptr;
+    PerformanceNode* _caller = nullptr;
+    uint64 _started = 0;
+};
 
 #endif

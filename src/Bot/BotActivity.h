@@ -1,0 +1,83 @@
+/*
+ * This file is part of the mod-playerbots module for AzerothCore. See AUTHORS file for Copyright
+ * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
+ * or (at your option) any later version.
+ */
+
+#ifndef PLAYERBOTS_BOTACTIVITY_H
+#define PLAYERBOTS_BOTACTIVITY_H
+
+#include "PlayerbotAI.h"
+#include <array>
+
+// Whether a bot is active or paused, as in cmangos (PlayerbotAI::GetPriorityType, GetPriorityBracket, AllowActive).
+// A paused bot only does the most important things, and thinks once per WhenBotInactive. The reason why a bot is active
+// gives its priority: when the server gets slow, the bots that no player sees pause first.
+class BotActivity
+{
+public:
+    explicit BotActivity(PlayerbotAI* botAI) : _botAI(botAI) {}
+
+    // The answer stays the same for some seconds, unless checkNow is set.
+    bool IsAllowed(ActivityType type, bool checkNow);
+
+    // The last answer, for all activity.
+    [[nodiscard]] bool IsActive() const { return _answers[ALL_ACTIVITY].isAllowed; }
+
+    // A paused bot has something to do that needs all of its actions. It gets active for some time.
+    void WakeUp();
+
+    // The pause was long enough to wake up again.
+    [[nodiscard]] bool HasRested() const;
+
+private:
+    enum class Priority : uint8
+    {
+        WITH_PLAYER,        // its master or a member of its group is a player
+        NEAR_PLAYER,        // within BotActiveAloneForce.WhenInRadius
+        BATTLEGROUND,
+        INSTANCE,
+        COMBAT,
+        BATTLEGROUND_QUEUE,
+        LFG_QUEUE,
+        AROUND_PLAYER,      // just out of sight of a player, or in the same zone (ForceWhenInZone)
+        FORCED,             // same map, friend or guild of a player, guild orders (the other ForceWhen settings)
+        FLYING,             // on its own mount: a flight has many parts
+        WOKEN_UP,           // for a flight, a ship or a portal on its way (WakeUp)
+        NO_PATH,            // has no way to go on, so it may choose something to do (EnableMinimalMove)
+        EMPTY_SERVER,       // no player is online
+        PLAYER_ZONE,
+        PLAYER_MAP,
+        OTHER_MAP
+    };
+
+    // The server activity in percent (GetServerActivity) at which the first bots of a priority get active, and the one
+    // at which all are active. With 100 as the second value not all of them get active, but BotActiveAlone percent.
+    struct Bracket
+    {
+        float first;
+        float all;
+    };
+
+    struct Answer
+    {
+        bool isAllowed = false;
+        uint32 time = 0;
+    };
+
+    static Bracket GetBracket(Priority priority);
+    static float GetServerActivity(Player const* bot);
+
+    [[nodiscard]] Priority GetPriority(ActivityType type) const;
+    // An order of the guild or a meeting.
+    [[nodiscard]] bool HasGuildWork() const;
+    [[nodiscard]] float GetTurn() const;
+    bool Calculate(ActivityType type);
+
+    PlayerbotAI* _botAI;
+    std::array<Answer, MAX_ACTIVITY_TYPE> _answers;
+    uint32 _wakeUpTime = 0;
+    uint32 _pauseStart = 0;
+};
+
+#endif

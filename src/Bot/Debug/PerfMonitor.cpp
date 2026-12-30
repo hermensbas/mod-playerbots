@@ -13,14 +13,34 @@
  */
 
 #include "PerfMonitor.h"
+#include "AiObject.h"
+#include "Event.h"
 #include "JsonUtils.h"
-#include "Playerbots.h"
+#include "Log.h"
+#include "StringFormat.h"
+#include <algorithm>
+#include <chrono>
 #include <ctime>
 #include <sstream>
 
 namespace
 {
-std::string MetricName(PerformanceMetric metric)
+constexpr double MICROSECONDS_PER_MILLISECOND = 1000.0;
+constexpr double MICROSECONDS_PER_SECOND = 1000000.0;
+
+// What this thread measures now.
+thread_local PerformanceNode* current = nullptr;
+
+uint64 Now()
+{
+    return std::chrono::time_point_cast<std::chrono::microseconds>(std::chrono::steady_clock::now())
+        .time_since_epoch()
+        .count();
+}
+
+double GetRatio(double value, double total) { return total > 0.0 ? value / total : 0.0; }
+
+std::string GetMetricName(PerformanceMetric metric)
 {
     switch (metric)
     {
@@ -30,6 +50,8 @@ std::string MetricName(PerformanceMetric metric)
             return "Value";
         case PERF_MON_ACTION:
             return "Action";
+        case PERF_MON_CHECK:
+            return "Check";
         case PERF_MON_MULTIPLIER:
             return "Mult";
         case PERF_MON_RNDBOT:
@@ -40,346 +62,292 @@ std::string MetricName(PerformanceMetric metric)
             return "?";
     }
 }
-}  // namespace
 
-namespace
+// Without what asked for the action.
+std::string GetShortName(PerformanceNode const& node)
 {
-std::chrono::microseconds Now()
-{
-    return (std::chrono::time_point_cast<std::chrono::microseconds>(std::chrono::high_resolution_clock::now()))
-        .time_since_epoch();
+    return node.metric == PERF_MON_ACTION ? node.name.substr(0, node.name.find(" <")) : node.name;
 }
 
-void RecordSample(PerformanceData* data, uint64 elapsed)
+std::string GetLabel(PerformanceNode const& node, PerfMonitorView const& view)
 {
-    std::lock_guard<std::mutex> guard(data->lock);
+    bool const hasMap = node.tree->mapId != PerfMonitor::NO_MAP;
+    std::string const mapId = std::to_string(node.tree->mapId);
+    if (node.metric == PERF_MON_TOTAL)
+        return hasMap ? node.name + " " + mapId : node.name;
+
+    std::string label = view.fullStack ? node.name : GetShortName(node);
+    if (view.fullStack)
+    {
+        std::string callers;
+        for (PerformanceNode const* caller = node.parent; caller && caller->parent; caller = caller->parent)
+        {
+            if (caller->metric == PERF_MON_TOTAL)
+                continue;
+
+            if (!callers.empty())
+                callers += "|";
+
+            callers += caller->name;
+        }
+
+        if (!callers.empty())
+            label += " [" + callers + "]";
+    }
+
+    if (view.showMap && hasMap)
+        label += " (map " + mapId + ")";
+
+    return label;
+}
+
+// Whether its time is already in the time of another one of the same kind that called it.
+bool IsPartOfSameKind(PerformanceNode const& node, bool withSameName)
+{
+    for (PerformanceNode const* caller = node.parent; caller && caller->parent; caller = caller->parent)
+        if (caller->metric == node.metric && (!withSameName || GetShortName(*caller) == GetShortName(node)))
+            return true;
+
+    return false;
+}
+
+void AddToTable(PerformanceNode const& node, PerfMonitorView const& view, PerformanceTable& table)
+{
+    if (node.data.count)
+    {
+        if (view.fullStack || !IsPartOfSameKind(node, true))
+            table.rows[node.metric][GetLabel(node, view)].Add(node.data);
+
+        if (!IsPartOfSameKind(node, false))
+            table.totals[node.metric].Add(node.data);
+    }
+
+    for (auto const& [metric, nodes] : node.children)
+        for (auto const& [name, child] : nodes)
+            AddToTable(*child, view, table);
+}
+
+void ResetNode(PerformanceNode& node)
+{
+    node.data = PerformanceData();
+    for (auto& [metric, nodes] : node.children)
+        for (auto& [name, child] : nodes)
+            ResetNode(*child);
+}
+
+using PerformanceRow = std::pair<std::string, PerformanceData>;
+
+// The most expensive one comes first.
+std::vector<PerformanceRow> GetSorted(std::map<std::string, PerformanceData> const& rows)
+{
+    std::vector<PerformanceRow> sorted(rows.begin(), rows.end());
+    std::sort(sorted.begin(), sorted.end(), [](PerformanceRow const& left, PerformanceRow const& right)
+              { return left.second.totalTime > right.second.totalTime; });
+    return sorted;
+}
+
+// `ticks`: the updates of the server, for a line that shows one update.
+std::string FormatRow(PerformanceMetric metric, std::string name, PerformanceData const& data, double wholeTime,
+                      PerformanceData const* ticks)
+{
+    if (data.blocks)
+        name += " [blocked " + std::to_string(data.blocks) + "]";
+
+    std::string const time =
+        ticks ? Acore::StringFormat("{:9.3f}ms", GetRatio(data.totalTime / MICROSECONDS_PER_MILLISECOND, ticks->count))
+              : Acore::StringFormat("{:10.3f}s", data.totalTime / MICROSECONDS_PER_SECOND);
+    std::string const count = ticks ? Acore::StringFormat("{:10.2f}", GetRatio(data.count, ticks->count))
+                                    : Acore::StringFormat("{:10d}", data.count);
+    return Acore::StringFormat("{:7.3f}% {} | {:7.1f} .. {:7.1f} ({:10.3f} of {}) - {:6}    : {}",
+                               100.0 * GetRatio(data.totalTime, wholeTime), time,
+                               data.minTime / MICROSECONDS_PER_MILLISECOND, data.maxTime / MICROSECONDS_PER_MILLISECOND,
+                               GetRatio(data.totalTime / MICROSECONDS_PER_MILLISECOND, data.count), count,
+                               GetMetricName(metric), name);
+}
+
+// Hundreds of lines cost nearly nothing. Those are left out. With its callers one thing has many lines, and the server
+// waits until all of them are written. So there, only the share of the time counts, as in cmangos.
+bool IsWorthShowing(PerformanceMetric metric, PerformanceData const& data, double wholeTime, bool fullStack)
+{
+    constexpr double MIN_PERCENT = 0.1;
+    constexpr double MIN_PERCENT_MULTIPLIER = 0.01;
+    constexpr double MIN_AVERAGE_TIME = 250.0;
+    constexpr uint64 MIN_LONGEST_TIME = 1000;
+
+    double const percent = 100.0 * GetRatio(data.totalTime, wholeTime);
+    if (percent >= MIN_PERCENT || fullStack)
+        return percent >= MIN_PERCENT;
+
+    return GetRatio(data.totalTime, data.count) >= MIN_AVERAGE_TIME || data.maxTime > MIN_LONGEST_TIME || data.blocks ||
+           (metric == PERF_MON_MULTIPLIER && percent >= MIN_PERCENT_MULTIPLIER);
+}
+
+// `rows`: those of PERF_MON_TOTAL. Their average is low, because a bot only waits in most updates. So this shows what
+// it costs when a bot thinks.
+std::string DescribeTurn(std::map<std::string, PerformanceData> const& rows)
+{
+    constexpr std::string_view THINKS = "PlayerbotAI::UpdateAIInternal ";
+
+    PerformanceData turns;
+    for (auto const& [name, data] : rows)
+        if (name.starts_with(THINKS))
+            turns.Add(data);
+
+    return Acore::StringFormat("One turn in which a bot thinks takes {:.3f} ms on average, of {} turns.",
+                               GetRatio(turns.totalTime / MICROSECONDS_PER_MILLISECOND, turns.count), turns.count);
+}
+
+// From cmangos: the maps are updated at the same time, so the server waits for the busiest one. All copies of a dungeon
+// or a battleground count as one map. `rows`: those of PERF_MON_TOTAL.
+std::string DescribeBusiestMap(std::map<std::string, PerformanceData> const& rows, PerformanceData const& ticks)
+{
+    constexpr std::string_view TURN = "PlayerbotAI::UpdateAI ";
+
+    std::string map;
+    uint64 longest = 0;
+    for (auto const& [name, data] : rows)
+        if (name.starts_with(TURN) && data.totalTime > longest)
+        {
+            map = name.substr(TURN.size());
+            longest = data.totalTime;
+        }
+
+    std::string const text = Acore::StringFormat("One update of the server every {:.1f} ms on average.",
+                                                 GetRatio(ticks.totalTime / MICROSECONDS_PER_MILLISECOND, ticks.count));
+    if (map.empty())
+        return text;
+
+    return text + Acore::StringFormat(" The bots of the busiest map ({}) take {:.1f}% of that time.", map,
+                                      100.0 * GetRatio(longest, ticks.totalTime));
+}
+}  // namespace
+
+void PerformanceData::Add(uint64 elapsed)
+{
     if (elapsed > 0)
     {
-        if (!data->minTime || data->minTime > elapsed)
-            data->minTime = elapsed;
-
-        if (!data->maxTime || data->maxTime < elapsed)
-            data->maxTime = elapsed;
-
-        data->totalTime += elapsed;
+        minTime = minTime ? std::min(minTime, elapsed) : elapsed;
+        maxTime = std::max(maxTime, elapsed);
+        totalTime += elapsed;
     }
 
-    ++data->count;
+    ++count;
 }
-}  // namespace
 
-bool PerfMonitor::IsEnabled() { return sPlayerbotAIConfig.PerfMonEnabled; }
-
-PerformanceData* PerfMonitor::GetOrCreate(PerformanceMetric metric, std::string const& name)
+void PerformanceData::Add(PerformanceData const& other)
 {
-    std::lock_guard<std::mutex> guard(lock);
-    PerformanceData*& pd = data[metric][name];
-    if (!pd)
+    if (other.minTime)
+        minTime = minTime ? std::min(minTime, other.minTime) : other.minTime;
+
+    maxTime = std::max(maxTime, other.maxTime);
+    totalTime += other.totalTime;
+    count += other.count;
+    blocks += other.blocks;
+}
+
+PerformanceTree& PerfMonitor::GetTree(uint32 mapId)
+{
+    std::lock_guard<std::mutex> const guard(_lock);
+    return _trees.try_emplace(mapId, mapId).first->second;
+}
+
+void PerfMonitor::CountTick(uint32 diff)
+{
+    if (IsEnabled())
+        _ticks.Add(uint64(diff) * 1000);
+}
+
+PerformanceTable PerfMonitor::Collect(PerfMonitorView const& view)
+{
+    PerformanceTable table;
+    std::lock_guard<std::mutex> const guard(_lock);
+    for (auto& [mapId, tree] : _trees)
     {
-        pd = new PerformanceData();
-        pd->minTime = 0;
-        pd->maxTime = 0;
-        pd->totalTime = 0;
-        pd->count = 0;
-        pd->blocks = 0;
+        std::lock_guard<std::mutex> const treeGuard(tree.lock);
+        AddToTable(tree.root, view, table);
     }
 
-    return pd;
+    return table;
 }
 
-PerformanceData* PerfMonitor::acquire(PerformanceMetric metric, std::string const& name)
+void PerfMonitor::Reset()
 {
-    if (!IsEnabled())
-        return nullptr;
-
-    return GetOrCreate(metric, name);
-}
-
-void PerfMonitor::CountBlock(PerformanceData* data)
-{
-    if (!data)
-        return;
-
-    std::lock_guard<std::mutex> guard(data->lock);
-    ++data->blocks;
-}
-
-PerfMonitorOperation* PerfMonitor::start(PerformanceMetric metric, std::string const name,
-                                                       PerformanceStack* stack)
-{
-    if (!IsEnabled())
-        return nullptr;
-
-    std::string stackName = name;
-
-    if (stack)
+    _ticks = PerformanceData();
+    std::lock_guard<std::mutex> const guard(_lock);
+    for (auto& [mapId, tree] : _trees)
     {
-        if (!stack->empty())
-        {
-            std::ostringstream out;
-            out << stackName << " [";
-
-            for (std::vector<std::string>::reverse_iterator i = stack->rbegin(); i != stack->rend(); ++i)
-                out << *i << (std::next(i) == stack->rend() ? "" : "|");
-
-            out << "]";
-
-            stackName = out.str().c_str();
-        }
-
-        stack->push_back(name);
+        std::lock_guard<std::mutex> const treeGuard(tree.lock);
+        ResetNode(tree.root);
     }
-
-    return new PerfMonitorOperation(GetOrCreate(metric, stackName), name, stack);
 }
 
-void PerfMonitor::PrintStats(bool perTick, bool fullStack)
+std::vector<std::string> PerfMonitor::GetMostCostly(PerfMonitorView const& view)
 {
-    if (data.empty())
-        return;
+    constexpr std::size_t SHOWN = 15;
 
-    if (!perTick)
+    PerformanceTable table = Collect(view);
+    PerformanceData const turns = table.totals[PERF_MON_TOTAL];
+    double const wholeTime = view.perTick ? _ticks.totalTime : turns.totalTime;
+
+    std::map<std::string, PerformanceData> costs;
+    for (auto const& [metric, rows] : table.rows)
+        if (metric != PERF_MON_TOTAL)
+            for (auto const& [name, data] : rows)
+                costs[GetMetricName(metric) + " " + name] = data;
+
+    auto const describe = [this, &view, wholeTime](PerformanceData const& data)
     {
-        float updateAITotalTime = 0;
-        for (auto& map : data[PERF_MON_TOTAL])
-            if (map.first.find("PlayerbotAI::UpdateAIInternal") != std::string::npos)
-                updateAITotalTime += map.second->totalTime;
+        double const percent = 100.0 * GetRatio(data.totalTime, wholeTime);
+        double const average = GetRatio(data.totalTime / MICROSECONDS_PER_MILLISECOND, data.count);
+        if (view.perTick)
+            return Acore::StringFormat("{:.1f}%, {:.2f} ms, {:.1f} x {:.3f} ms", percent,
+                                       GetRatio(data.totalTime / MICROSECONDS_PER_MILLISECOND, _ticks.count),
+                                       GetRatio(data.count, _ticks.count), average);
 
-        LOG_INFO(
-            "playerbots",
-            "--------------------------------------[TOTAL BOT]------------------------------------------------------");
-        LOG_INFO("playerbots",
-                 "percentage     time  |     min ..     max (      avg  of      count) - type      : name");
-        LOG_INFO(
-            "playerbots",
-            "-------------------------------------------------------------------------------------------------------");
+        return Acore::StringFormat("{:.1f}%, {:.1f} s, {} x {:.3f} ms", percent,
+                                   data.totalTime / MICROSECONDS_PER_SECOND, data.count, average);
+    };
 
-        for (std::map<PerformanceMetric, std::map<std::string, PerformanceData*>>::iterator i = data.begin();
-             i != data.end(); ++i)
-        {
-            std::map<std::string, PerformanceData*> pdMap = i->second;
+    std::vector<std::string> lines = {"All bots together, also while they wait: " + describe(turns)};
+    std::vector<PerformanceRow> const sorted = GetSorted(costs);
+    for (std::size_t i = 0; i < std::min(sorted.size(), SHOWN); ++i)
+        lines.push_back("  " + sorted[i].first + ": " + describe(sorted[i].second));
 
-            std::string const key = MetricName(i->first);
+    lines.push_back(DescribeTurn(table.rows[PERF_MON_TOTAL]));
+    lines.push_back(DescribeBusiestMap(table.rows[PERF_MON_TOTAL], _ticks));
+    return lines;
+}
 
-            std::vector<std::string> names;
+void PerfMonitor::PrintStats(PerfMonitorView const& view)
+{
+    PerformanceTable table = Collect(view);
+    double const wholeTime = view.perTick ? _ticks.totalTime : table.totals[PERF_MON_TOTAL].totalTime;
+    PerformanceData const* const ticks = view.perTick ? &_ticks : nullptr;
 
-            for (std::map<std::string, PerformanceData*>::iterator j = pdMap.begin(); j != pdMap.end(); ++j)
-            {
-                if (key == "Total" && j->first.find("PlayerbotAI::UpdateAIInternal") == std::string::npos)
-                    continue;
+    LOG_INFO("playerbots", "{:-^103}", view.perTick ? "[PER TICK]" : "[TOTAL BOT]");
+    LOG_INFO("playerbots", "percentage     time  |     min ..     max (      avg  of      count) - type      : name");
+    LOG_INFO("playerbots", "{:-^103}", "");
 
-                names.push_back(j->first);
-            }
-
-            std::sort(names.begin(), names.end(),
-                      [pdMap](std::string const i, std::string const j)
-                      { return pdMap.at(i)->totalTime < pdMap.at(j)->totalTime; });
-
-            uint64 typeTotalTime = 0;
-            uint64 typeMinTime = 0xffffffffu;
-            uint64 typeMaxTime = 0;
-            uint64 typeCount = 0;
-            uint64 typeBlocks = 0;
-            for (auto& name : names)
-            {
-                PerformanceData* pd = pdMap[name];
-                typeTotalTime += pd->totalTime;
-                typeCount += pd->count;
-                typeBlocks += pd->blocks;
-                if (typeMinTime > pd->minTime)
-                    typeMinTime = pd->minTime;
-                if (typeMaxTime < pd->maxTime)
-                    typeMaxTime = pd->maxTime;
-                float perc = (float)pd->totalTime / updateAITotalTime * 100.0f;
-                float time = (float)pd->totalTime / 1000000.0f;
-                float minTime = (float)pd->minTime / 1000.0f;
-                float maxTime = (float)pd->maxTime / 1000.0f;
-                float avg = (float)pd->totalTime / (float)pd->count / 1000.0f;
-                std::string disName = name;
-                if (!fullStack && disName.find("|") != std::string::npos)
-                    disName = disName.substr(0, disName.find("|")) + "]";
-
-                bool show = perc >= 0.1f || avg >= 0.25f || pd->maxTime > 1000;
-                if (i->first == PERF_MON_MULTIPLIER)
-                {
-                    if (pd->blocks)
-                        disName += " [blocked " + std::to_string(pd->blocks) + "]";
-
-                    show = show || pd->blocks > 0 || perc >= 0.01f;
-                }
-
-                if (show)
-                {
-                    LOG_INFO("playerbots",
-                             "{:7.3f}% {:10.3f}s | {:7.1f} .. {:7.1f} ({:10.3f} of {:10d}) - {:6}    : {}", perc, time,
-                             minTime, maxTime, avg, pd->count, key.c_str(), disName.c_str());
-                }
-            }
-            float tPerc = (float)typeTotalTime / (float)updateAITotalTime * 100.0f;
-            float tTime = (float)typeTotalTime / 1000000.0f;
-            float tMinTime = (float)typeMinTime / 1000.0f;
-            float tMaxTime = (float)typeMaxTime / 1000.0f;
-            float tAvg = (float)typeTotalTime / (float)typeCount / 1000.0f;
-            std::string totalName = "Total";
-            if (i->first == PERF_MON_MULTIPLIER && typeBlocks)
-                totalName += " [blocked " + std::to_string(typeBlocks) + "]";
-
-            LOG_INFO("playerbots", "{:7.3f}% {:10.3f}s | {:7.1f} .. {:7.1f} ({:10.3f} of {:10d}) - {:6}    : {}", tPerc,
-                     tTime, tMinTime, tMaxTime, tAvg, typeCount, key.c_str(), totalName.c_str());
-            LOG_INFO("playerbots", " ");
-        }
-    }
-    else
+    for (auto const& [metric, rows] : table.rows)
     {
-        float fullTickCount = data[PERF_MON_TOTAL]["PlayerbotAIBase::FullTick"]->count;
-        float fullTickTotalTime = data[PERF_MON_TOTAL]["PlayerbotAIBase::FullTick"]->totalTime;
+        std::vector<PerformanceRow> const sorted = GetSorted(rows);
+        for (auto row = sorted.rbegin(); row != sorted.rend(); ++row)
+            if (IsWorthShowing(metric, row->second, wholeTime, view.fullStack))
+                LOG_INFO("playerbots", "{}", FormatRow(metric, row->first, row->second, wholeTime, ticks));
 
-        LOG_INFO(
-            "playerbots",
-            "---------------------------------------[PER TICK]------------------------------------------------------");
-        LOG_INFO("playerbots",
-                 "percentage     time  |     min ..     max (      avg  of      count) - type      : name");
-        LOG_INFO(
-            "playerbots",
-            "-------------------------------------------------------------------------------------------------------");
-
-        for (std::map<PerformanceMetric, std::map<std::string, PerformanceData*>>::iterator i = data.begin();
-             i != data.end(); ++i)
-        {
-            std::map<std::string, PerformanceData*> pdMap = i->second;
-
-            std::string const key = MetricName(i->first);
-
-            std::vector<std::string> names;
-
-            for (std::map<std::string, PerformanceData*>::iterator j = pdMap.begin(); j != pdMap.end(); ++j)
-            {
-                names.push_back(j->first);
-            }
-
-            std::sort(names.begin(), names.end(),
-                      [pdMap](std::string const i, std::string const j)
-                      { return pdMap.at(i)->totalTime < pdMap.at(j)->totalTime; });
-
-            uint64 typeTotalTime = 0;
-            uint64 typeMinTime = 0xffffffffu;
-            uint64 typeMaxTime = 0;
-            uint64 typeCount = 0;
-            uint64 typeBlocks = 0;
-            for (auto& name : names)
-            {
-                PerformanceData* pd = pdMap[name];
-                typeTotalTime += pd->totalTime;
-                typeCount += pd->count;
-                typeBlocks += pd->blocks;
-                if (typeMinTime > pd->minTime)
-                    typeMinTime = pd->minTime;
-                if (typeMaxTime < pd->maxTime)
-                    typeMaxTime = pd->maxTime;
-                float perc = (float)pd->totalTime / fullTickTotalTime * 100.0f;
-                float time = (float)pd->totalTime / fullTickCount / 1000.0f;
-                float minTime = (float)pd->minTime / 1000.0f;
-                float maxTime = (float)pd->maxTime / 1000.0f;
-                float avg = (float)pd->totalTime / (float)pd->count / 1000.0f;
-                float amount = (float)pd->count / fullTickCount;
-                std::string disName = name;
-                if (!fullStack && disName.find("|") != std::string::npos)
-                    disName = disName.substr(0, disName.find("|")) + "]";
-                bool show = perc >= 0.1f || avg >= 0.25f || pd->maxTime > 1000;
-                if (i->first == PERF_MON_MULTIPLIER)
-                {
-                    if (pd->blocks)
-                        disName += " [blocked " + std::to_string(pd->blocks) + "]";
-
-                    show = show || pd->blocks > 0 || perc >= 0.01f;
-                }
-
-                if (show)
-                {
-                    LOG_INFO("playerbots",
-                             "{:7.3f}% {:9.3f}ms | {:7.1f} .. {:7.1f} ({:10.3f} of {:10.2f}) - {:6}    : {}", perc,
-                             time, minTime, maxTime, avg, amount, key.c_str(), disName.c_str());
-                }
-            }
-            if (i->first != PERF_MON_TOTAL)
-            {
-                float tPerc = (float)typeTotalTime / (float)fullTickTotalTime * 100.0f;
-                float tTime = (float)typeTotalTime / fullTickCount / 1000.0f;
-                float tMinTime = (float)typeMinTime / 1000.0f;
-                float tMaxTime = (float)typeMaxTime / 1000.0f;
-                float tAvg = (float)typeTotalTime / (float)typeCount / 1000.0f;
-                float tAmount = (float)typeCount / fullTickCount;
-                std::string totalName = "Total";
-                if (i->first == PERF_MON_MULTIPLIER && typeBlocks)
-                    totalName += " [blocked " + std::to_string(typeBlocks) + "]";
-
-                LOG_INFO("playerbots", "{:7.3f}% {:9.3f}ms | {:7.1f} .. {:7.1f} ({:10.3f} of {:10.2f}) - {:6}    : {}",
-                         tPerc, tTime, tMinTime, tMaxTime, tAvg, tAmount, key.c_str(), totalName.c_str());
-            }
-            LOG_INFO("playerbots", " ");
-        }
+        LOG_INFO("playerbots", "{}", FormatRow(metric, "Total", table.totals[metric], wholeTime, ticks));
+        LOG_INFO("playerbots", " ");
     }
+
+    LOG_INFO("playerbots", "{}", DescribeTurn(table.rows[PERF_MON_TOTAL]));
+    LOG_INFO("playerbots", "{}", DescribeBusiestMap(table.rows[PERF_MON_TOTAL], _ticks));
 }
 
 void PerfMonitor::DumpJson(bool perTick)
 {
-    std::map<PerformanceMetric, std::map<std::string, PerformanceData*>> snapshot;
-    {
-        std::lock_guard<std::mutex> guard(lock);
-        snapshot = data;
-    }
-
-    if (snapshot.empty())
-        return;
-
-    struct Sample
-    {
-        std::string name;
-        uint64 totalTime;
-        uint64 minTime;
-        uint64 maxTime;
-        uint64 count;
-        uint64 blocks;
-    };
-
-    std::map<PerformanceMetric, std::vector<Sample>> samples;
-    for (auto const& metric : snapshot)
-    {
-        std::vector<Sample>& rows = samples[metric.first];
-        for (auto const& entry : metric.second)
-        {
-            PerformanceData* pd = entry.second;
-            if (!pd)
-                continue;
-
-            std::lock_guard<std::mutex> guard(pd->lock);
-            rows.push_back({entry.first, pd->totalTime, pd->minTime, pd->maxTime, pd->count, pd->blocks});
-        }
-
-        std::sort(rows.begin(), rows.end(),
-                  [](Sample const& i, Sample const& j) { return i.totalTime > j.totalTime; });
-    }
-
-    double updateAiTotalTime = 0.0;
-    double fullTickTotalTime = 0.0;
-    double fullTickCount = 0.0;
-    auto const totals = samples.find(PERF_MON_TOTAL);
-    if (totals != samples.end())
-    {
-        for (Sample const& row : totals->second)
-        {
-            if (row.name.find("PlayerbotAI::UpdateAIInternal") != std::string::npos)
-                updateAiTotalTime += static_cast<double>(row.totalTime);
-
-            if (row.name == "PlayerbotAIBase::FullTick")
-            {
-                fullTickTotalTime = static_cast<double>(row.totalTime);
-                fullTickCount = static_cast<double>(row.count);
-            }
-        }
-    }
-
-    double const denominator = perTick ? fullTickTotalTime : updateAiTotalTime;
+    PerformanceTable table = Collect({});
+    uint64 const turnsTime = table.totals[PERF_MON_TOTAL].totalTime;
+    double const wholeTime = perTick ? _ticks.totalTime : turnsTime;
 
     char stamp[32] = "";
     std::time_t const now = std::time(nullptr);
@@ -391,141 +359,117 @@ void PerfMonitor::DumpJson(bool perTick)
     out << "  \"generatedAt\": " << static_cast<uint64>(now) << ",\n";
     out << "  \"generatedAtUtc\": \"" << stamp << "\",\n";
     out << "  \"mode\": \"" << (perTick ? "tick" : "total") << "\",\n";
-    out << "  \"enabled\": " << (sPlayerbotAIConfig.PerfMonEnabled ? "true" : "false") << ",\n";
+    out << "  \"enabled\": " << (IsEnabled() ? "true" : "false") << ",\n";
     out << "  \"timeUnit\": \"microseconds\",\n";
-    out << "  \"fullTickCount\": " << static_cast<uint64>(fullTickCount) << ",\n";
-    out << "  \"fullTickTotalTime\": " << static_cast<uint64>(fullTickTotalTime) << ",\n";
-    out << "  \"updateAiTotalTime\": " << static_cast<uint64>(updateAiTotalTime) << ",\n";
+    out << "  \"fullTickCount\": " << _ticks.count << ",\n";
+    out << "  \"fullTickTotalTime\": " << _ticks.totalTime << ",\n";
+    out << "  \"updateAiTotalTime\": " << turnsTime << ",\n";
     out << "  \"metrics\": [\n";
 
-    bool firstMetric = true;
-    for (auto const& metric : samples)
+    // The numbers of a whole kind and those of one row have the same names.
+    auto const write = [this, wholeTime, &out](PerformanceData const& data, char const* separator)
     {
-        if (!firstMetric)
-            out << ",\n";
-        firstMetric = false;
+        out << "\"totalTime\": " << data.totalTime << separator;
+        out << "\"count\": " << data.count << separator;
+        out << "\"blocks\": " << data.blocks << separator;
+        out << "\"minTime\": " << data.minTime << separator;
+        out << "\"maxTime\": " << data.maxTime << separator;
+        out << "\"avgTime\": " << JsonRatio(data.totalTime, data.count) << separator;
+        out << "\"percent\": " << JsonRatio(100.0 * data.totalTime, wholeTime) << separator;
+        out << "\"timePerTick\": " << JsonRatio(data.totalTime, _ticks.count) << separator;
+        out << "\"callsPerTick\": " << JsonRatio(data.count, _ticks.count);
+    };
+
+    bool isFirstMetric = true;
+    for (auto const& [metric, rows] : table.rows)
+    {
+        out << (isFirstMetric ? "" : ",\n");
+        isFirstMetric = false;
 
         out << "    {\n";
-        out << "      \"type\": \"" << MetricName(metric.first) << "\",\n";
+        out << "      \"type\": \"" << GetMetricName(metric) << "\",\n      ";
+        write(table.totals[metric], ",\n      ");
+        out << ",\n      \"rows\": [\n";
 
-        if (metric.first != PERF_MON_TOTAL)
+        bool isFirstRow = true;
+        for (auto const& [name, data] : GetSorted(rows))
         {
-            uint64 typeTotalTime = 0;
-            uint64 typeMinTime = 0;
-            uint64 typeMaxTime = 0;
-            uint64 typeCount = 0;
-            uint64 typeBlocks = 0;
-            bool firstSample = true;
-            for (Sample const& row : metric.second)
-            {
-                typeTotalTime += row.totalTime;
-                typeCount += row.count;
-                typeBlocks += row.blocks;
-                if (firstSample || typeMinTime > row.minTime)
-                    typeMinTime = row.minTime;
-                if (typeMaxTime < row.maxTime)
-                    typeMaxTime = row.maxTime;
-                firstSample = false;
-            }
+            out << (isFirstRow ? "" : ",\n");
+            isFirstRow = false;
 
-            out << "      \"totalTime\": " << typeTotalTime << ",\n";
-            out << "      \"count\": " << typeCount << ",\n";
-            out << "      \"blocks\": " << typeBlocks << ",\n";
-            out << "      \"minTime\": " << typeMinTime << ",\n";
-            out << "      \"maxTime\": " << typeMaxTime << ",\n";
-            out << "      \"avgTime\": "
-                << JsonRatio(static_cast<double>(typeTotalTime), static_cast<double>(typeCount)) << ",\n";
-            out << "      \"percent\": "
-                << JsonNumber(denominator > 0.0 ? static_cast<double>(typeTotalTime) / denominator * 100.0 : 0.0)
-                << ",\n";
-            out << "      \"timePerTick\": " << JsonRatio(static_cast<double>(typeTotalTime), fullTickCount) << ",\n";
-            out << "      \"callsPerTick\": " << JsonRatio(static_cast<double>(typeCount), fullTickCount) << ",\n";
-        }
-
-        out << "      \"rows\": [\n";
-
-        bool firstRow = true;
-        for (Sample const& row : metric.second)
-        {
-            if (!firstRow)
-                out << ",\n";
-            firstRow = false;
-
-            out << "        {\"name\": \"" << JsonEscape(row.name) << "\"";
-            out << ", \"totalTime\": " << row.totalTime;
-            out << ", \"count\": " << row.count;
-            out << ", \"blocks\": " << row.blocks;
-            out << ", \"minTime\": " << row.minTime;
-            out << ", \"maxTime\": " << row.maxTime;
-            out << ", \"avgTime\": " << JsonRatio(static_cast<double>(row.totalTime), static_cast<double>(row.count));
-            out << ", \"percent\": "
-                << JsonNumber(denominator > 0.0 ? static_cast<double>(row.totalTime) / denominator * 100.0 : 0.0);
-            out << ", \"timePerTick\": " << JsonRatio(static_cast<double>(row.totalTime), fullTickCount);
-            out << ", \"callsPerTick\": " << JsonRatio(static_cast<double>(row.count), fullTickCount);
+            out << "        {\"name\": \"" << JsonEscape(name) << "\", ";
+            write(data, ", ");
             out << "}";
         }
 
-        out << (firstRow ? "" : "\n") << "      ]\n";
+        out << "\n      ]\n";
         out << "    }";
     }
 
-    out << (firstMetric ? "" : "\n") << "  ]\n";
+    out << (isFirstMetric ? "" : "\n") << "  ]\n";
     out << "}\n";
 
-    std::string const path = LogsJsonPath(perTick ? "pmon_tick.json" : "pmon_total.json");
-
-    WriteJsonFile(path, out.str(), "Performance monitor");
+    WriteJsonFile(LogsJsonPath(perTick ? "pmon_tick.json" : "pmon_total.json"), out.str(), "Performance monitor");
 }
 
-void PerfMonitor::Reset()
+void PerfMonitorOperation::Start(PerformanceMetric metric, std::string_view name, uint32 mapId)
 {
-    for (std::map<PerformanceMetric, std::map<std::string, PerformanceData*>>::iterator i = data.begin();
-         i != data.end(); ++i)
+    // Only the turn of a bot knows its map. What it calls belongs to the same one.
+    PerformanceTree* tree = current ? current->tree : nullptr;
+    if (!tree || (mapId != PerfMonitor::NO_MAP && mapId != tree->mapId))
+        tree = &sPerfMonitor.GetTree(mapId);
+
+    PerformanceNode* const parent = current && current->tree == tree ? current : &tree->root;
     {
-        std::map<std::string, PerformanceData*> pdMap = i->second;
-        for (std::map<std::string, PerformanceData*>::iterator j = pdMap.begin(); j != pdMap.end(); ++j)
+        std::lock_guard<std::mutex> const guard(tree->lock);
+        auto& siblings = parent->children[metric];
+        auto node = siblings.find(name);
+        if (node == siblings.end())
         {
-            PerformanceData* pd = j->second;
-            std::lock_guard<std::mutex> guard(pd->lock);
-            pd->minTime = 0;
-            pd->maxTime = 0;
-            pd->totalTime = 0;
-            pd->count = 0;
-            pd->blocks = 0;
+            std::string const key(name);
+            node = siblings.emplace(key, std::make_unique<PerformanceNode>(tree, parent, metric, key)).first;
         }
+
+        _node = node->second.get();
     }
+
+    _caller = current;
+    current = _node;
+    _started = Now();
 }
 
-PerfMonitorOperation::PerfMonitorOperation(PerformanceData* data, std::string const name,
-                                                         PerformanceStack* stack)
-    : data(data), name(name), stack(stack), started(Now())
+void PerfMonitorOperation::StartObject(PerformanceMetric metric, AiNamedObject& object, std::string_view detail)
 {
+    std::string name = object.getName();
+    if (!detail.empty())
+        name.append(" ").append(detail);
+
+    Start(metric, name, PerfMonitor::NO_MAP);
 }
 
-void PerfMonitorOperation::finish()
+void PerfMonitorOperation::StartAction(AiNamedObject& action, Event& event)
 {
-    RecordSample(data, (Now() - started).count());
+    std::string const source = event.GetSource();
+    StartObject(PERF_MON_ACTION, action, source.empty() ? source : "<" + source + ">");
+}
 
-    if (stack)
+void PerfMonitorOperation::Record()
+{
+    uint64 const elapsed = Now() - _started;
     {
-        stack->erase(std::remove(stack->begin(), stack->end(), name), stack->end());
+        std::lock_guard<std::mutex> const guard(_node->tree->lock);
+        _node->data.Add(elapsed);
     }
 
-    delete this;
+    current = _caller;
+    _node = nullptr;
 }
 
-PerfMonitorScope::PerfMonitorScope(PerformanceData* data) : data(data)
+void PerfMonitorOperation::CountBlock()
 {
-    if (!data)
+    if (!_node)
         return;
 
-    started = Now();
-}
-
-PerfMonitorScope::~PerfMonitorScope()
-{
-    if (!data)
-        return;
-
-    RecordSample(data, (Now() - started).count());
+    std::lock_guard<std::mutex> const guard(_node->tree->lock);
+    ++_node->data.blocks;
 }
