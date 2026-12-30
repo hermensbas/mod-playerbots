@@ -221,6 +221,12 @@ public:
     Value<Unit*>* GetTargetValue() override;
 };
 
+class CastCyclonePlayerAction : public CastCrowdControlSpellAction
+{
+public:
+    CastCyclonePlayerAction(PlayerbotAI* botAI) : CastCrowdControlSpellAction(botAI, "cyclone") {}
+};
+
 class CastCycloneCcAction : public CastCrowdControlSpellAction
 {
 public:
@@ -275,6 +281,7 @@ public:
     CastInnervateAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "innervate") {}
 
     std::string const GetTargetName() override { return "self target"; }
+    bool isUseful() override;
 };
 
 class CastInnervateOnHealerAction : public CastSpellAction

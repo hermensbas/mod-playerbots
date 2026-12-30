@@ -54,8 +54,16 @@ void GenericDruidStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     CombatStrategy::InitTriggers(triggers);
 
+    triggers.push_back(new TriggerNode("snared in form", { NextAction("caster form", ACTION_DISPEL) }));
+    triggers.push_back(new TriggerNode("aquatic form in combat", { NextAction("cancel aquatic form", ACTION_DISPEL) }));
+
+    // From cmangos: with the flag it cannot ride a mount.
+    triggers.push_back(new TriggerNode("player has flag", { NextAction("travel form", ACTION_EMERGENCY + 1.5f) }));
+    triggers.push_back(new TriggerNode("fast form without flag", { NextAction("cancel travel form", ACTION_EMERGENCY + 1.5f) }));
+
     triggers.push_back(
         new TriggerNode("almost full health", { NextAction("barkskin", 40.0f) }));
+    triggers.push_back(new TriggerNode("spell for chosen member", { NextAction("cast on chosen member", 30.0f) }));
 
     Player* bot = botAI->GetBot();
     int tab = AiFactory::GetPlayerSpecTab(bot);
@@ -177,7 +185,8 @@ void DruidAoeStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     if (tab == DRUID_TAB_RESTORATION)
     {
         triggers.push_back(new TriggerNode("hurricane channel check", { NextAction("cancel channel", 22.0f) }));
-        triggers.push_back(new TriggerNode("medium aoe", { NextAction("hurricane", 23.0f) }));
+        triggers.push_back(new TriggerNode("medium aoe and healer should attack",
+                                           { NextAction("hurricane", 23.0f) }));
         triggers.push_back(new TriggerNode("insect swarm on attacker", { NextAction("insect swarm on attacker", 5.2f) }));
         triggers.push_back(new TriggerNode("moonfire on attacker", { NextAction("moonfire on attacker", 5.1f) }));
     }

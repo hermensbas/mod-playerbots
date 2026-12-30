@@ -122,6 +122,7 @@ public:
         creators["starfall"] = &DruidTriggerFactoryInternal::starfall;
         creators["force of nature"] = &DruidTriggerFactoryInternal::force_of_nature;
         creators["cyclone"] = &DruidTriggerFactoryInternal::cyclone;
+        creators["cyclone on player"] = &DruidTriggerFactoryInternal::cyclone_on_player;
         creators["predator's swiftness"] = &DruidTriggerFactoryInternal::predators_swiftness;
         creators["predator's swiftness and cyclone"] = &DruidTriggerFactoryInternal::predators_swiftness_and_cyclone;
         creators["predator's swiftness and hibernate"] = &DruidTriggerFactoryInternal::predators_swiftness_and_hibernate;
@@ -129,11 +130,14 @@ public:
         creators["predator's swiftness and combat party member dead"] = &DruidTriggerFactoryInternal::predators_swiftness_and_combat_party_member_dead;
         creators["clearcasting and medium aoe"] = &DruidTriggerFactoryInternal::clearcasting_and_medium_aoe;
         creators["prowl"] = &DruidTriggerFactoryInternal::prowl_trigger;
+        creators["unstealth"] = &DruidTriggerFactoryInternal::unstealth;
         creators["rejuvenation blanket"] = &DruidTriggerFactoryInternal::rejuvenation_blanket;
         creators["wild growth blanket"] = &DruidTriggerFactoryInternal::wild_growth_blanket;
         creators["healer should attack and not blanketing"] =
             &DruidTriggerFactoryInternal::healer_should_attack_and_not_blanketing;
         creators["aquatic form"] = &DruidTriggerFactoryInternal::aquatic_form;
+        creators["aquatic form in combat"] = &DruidTriggerFactoryInternal::aquatic_form_in_combat;
+        creators["snared in form"] = &DruidTriggerFactoryInternal::snared_in_form;
     }
 
 private:
@@ -180,6 +184,7 @@ private:
     static Trigger* starfall(PlayerbotAI* botAI) { return new StarfallTrigger(botAI); }
     static Trigger* force_of_nature(PlayerbotAI* botAI) { return new ForceOfNatureTrigger(botAI); }
     static Trigger* cyclone(PlayerbotAI* botAI) { return new CycloneTrigger(botAI); }
+    static Trigger* cyclone_on_player(PlayerbotAI* botAI) { return new CyclonePlayerTrigger(botAI); }
     static Trigger* predators_swiftness(PlayerbotAI* botAI) { return new PredatorsSwiftnessTrigger(botAI); }
     static Trigger* predators_swiftness_and_cyclone(PlayerbotAI* botAI) { return new TwoTriggers(botAI, "predator's swiftness", "cyclone"); }
     static Trigger* predators_swiftness_and_hibernate(PlayerbotAI* botAI) { return new TwoTriggers(botAI, "predator's swiftness", "hibernate"); }
@@ -187,6 +192,7 @@ private:
     static Trigger* predators_swiftness_and_combat_party_member_dead(PlayerbotAI* botAI) { return new TwoTriggers(botAI, "predator's swiftness", "combat party member dead"); }
     static Trigger* clearcasting_and_medium_aoe(PlayerbotAI* botAI) { return new TwoTriggers(botAI, "clearcasting", "medium aoe"); }
     static Trigger* prowl_trigger(PlayerbotAI* botAI) { return new ProwlTrigger(botAI); }
+    static Trigger* unstealth(PlayerbotAI* botAI) { return new DruidUnstealthTrigger(botAI); }
     static Trigger* rejuvenation_blanket(PlayerbotAI* botAI)
     {
         return new BlanketHotTrigger(botAI, "rejuvenation blanket", "rejuvenation");
@@ -200,6 +206,8 @@ private:
         return new HealerShouldAttackAndNotBlanketingTrigger(botAI);
     }
     static Trigger* aquatic_form(PlayerbotAI* botAI) { return new AquaticFormTrigger(botAI); }
+    static Trigger* aquatic_form_in_combat(PlayerbotAI* botAI) { return new AquaticFormInCombatTrigger(botAI); }
+    static Trigger* snared_in_form(PlayerbotAI* botAI) { return new SnaredInFormTrigger(botAI); }
 };
 
 class DruidAiObjectContextInternal : public NamedObjectContext<Action>
@@ -238,6 +246,7 @@ public:
         creators["entangling roots on cc"] = &DruidAiObjectContextInternal::entangling_roots_on_cc;
         creators["hibernate on cc"] = &DruidAiObjectContextInternal::hibernate_on_cc;
         creators["cyclone on cc"] = &DruidAiObjectContextInternal::cyclone_on_cc;
+        creators["cyclone on player"] = &DruidAiObjectContextInternal::cyclone_on_player;
         creators["wrath"] = &DruidAiObjectContextInternal::wrath;
         creators["starfall"] = &DruidAiObjectContextInternal::starfall;
         creators["insect swarm"] = &DruidAiObjectContextInternal::insect_swarm;
@@ -285,6 +294,7 @@ public:
         creators["bash on enemy healer"] = &DruidAiObjectContextInternal::bash_on_enemy_healer;
         creators["nature's swiftness"] = &DruidAiObjectContextInternal::natures_swiftness;
         creators["prowl"] = &DruidAiObjectContextInternal::prowl;
+        creators["unstealth"] = &DruidAiObjectContextInternal::unstealth;
         creators["dash"] = &DruidAiObjectContextInternal::dash;
         creators["shred"] = &DruidAiObjectContextInternal::shred;
         creators["ravage"] = &DruidAiObjectContextInternal::ravage;
@@ -336,6 +346,7 @@ private:
     static Action* hibernate_on_cc(PlayerbotAI* botAI) { return new CastHibernateCcAction(botAI); }
     static Action* entangling_roots_on_cc(PlayerbotAI* botAI) { return new CastEntanglingRootsCcAction(botAI); }
     static Action* cyclone_on_cc(PlayerbotAI* botAI) { return new CastCycloneCcAction(botAI); }
+    static Action* cyclone_on_player(PlayerbotAI* botAI) { return new CastCyclonePlayerAction(botAI); }
     static Action* wrath(PlayerbotAI* botAI) { return new CastWrathAction(botAI); }
     static Action* starfall(PlayerbotAI* botAI) { return new CastStarfallAction(botAI); }
     static Action* insect_swarm(PlayerbotAI* botAI) { return new CastInsectSwarmAction(botAI); }
@@ -383,6 +394,7 @@ private:
     static Action* ravage(PlayerbotAI* botAI) { return new CastRavageAction(botAI); }
     static Action* pounce(PlayerbotAI* botAI) { return new CastPounceAction(botAI); }
     static Action* prowl(PlayerbotAI* botAI) { return new CastProwlAction(botAI); }
+    static Action* unstealth(PlayerbotAI* botAI) { return new DruidUnstealthAction(botAI); }
     static Action* dash(PlayerbotAI* botAI) { return new CastDashAction(botAI); }
     static Action* shred(PlayerbotAI* botAI) { return new CastShredAction(botAI); }
     static Action* wild_growth_on_party(PlayerbotAI* botAI) { return new CastWildGrowthOnPartyAction(botAI); }

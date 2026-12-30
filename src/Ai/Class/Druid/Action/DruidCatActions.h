@@ -149,6 +149,17 @@ class CastProwlAction : public CastBuffSpellAction
 {
 public:
     CastProwlAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "prowl") {}
+
+    // The core takes the flag of a battleground away from whoever hides.
+    bool isPossible() override;
+};
+
+class DruidUnstealthAction : public Action
+{
+public:
+    DruidUnstealthAction(PlayerbotAI* botAI) : Action(botAI, "unstealth") {}
+
+    bool Execute(Event event) override;
 };
 
 class CastDashAction : public CastBuffSpellAction

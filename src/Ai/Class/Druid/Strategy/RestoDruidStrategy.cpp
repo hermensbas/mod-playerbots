@@ -21,12 +21,11 @@ void RestoDruidStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(new TriggerNode(
         "party member to heal out of spell range",
-        { NextAction("reach party member to heal", 39.0f) }));
+        { NextAction("reach party member to heal", ACTION_MOVE + 9) }));
 
     triggers.push_back(
         new TriggerNode("party member critical health",
                         {
-                            NextAction("tree form",              34.1f),
                             NextAction("swiftmend on party",     34.0f),
                             NextAction("wild growth on party",   33.0f),
                             NextAction("nourish on party",       32.0f),
@@ -82,13 +81,18 @@ void RestoDruidStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode("medium mana", { NextAction("innervate", 25.0f) }));
 
     triggers.push_back(new TriggerNode("enemy too close for spell",
-                                       { NextAction("flee", 39.0f) }));
+                                       { NextAction("flee", ACTION_MOVE + 8) }));
+    // cmangos RestorationDruidCcStrategy
+    triggers.push_back(new TriggerNode("entangling roots kite", { NextAction("entangling roots", ACTION_INTERRUPT) }));
+    triggers.push_back(new TriggerNode("cyclone on player", { NextAction("cyclone on player", ACTION_HIGH + 2) }));
 }
 
 void DruidTranquilityStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     triggers.push_back(new TriggerNode("medium group heal setting",
                                        { NextAction("tree form", 30.6f), NextAction("tranquility", 30.5f) }));
+    // From cmangos.
+    triggers.push_back(new TriggerNode("medium aoe heal", { NextAction("tranquility", 22.0f) }));
 }
 
 class DruidBlanketStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>

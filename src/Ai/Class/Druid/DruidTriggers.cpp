@@ -8,6 +8,7 @@
 #include "DynamicObject.h"
 #include "Player.h"
 #include "Playerbots.h"
+#include "RangeTriggers.h"
 #include "ServerFacade.h"
 #include "TargetValue.h"
 
@@ -23,7 +24,10 @@ bool ThornsOnPartyTrigger::IsActive()
 
 bool EntanglingRootsKiteTrigger::IsActive()
 {
-    return DebuffTrigger::IsActive() && AI_VALUE(uint8, "attacker count") < 3 && !GetTarget()->GetPower(POWER_MANA);
+    // Against a creature the damage of the druid breaks it, and costs the time of a cast.
+    Unit* target = GetTarget();
+    return target && target->IsPlayer() && BuffTrigger::IsActive() && AI_VALUE(uint8, "attacker count") < 3 &&
+           !target->GetPower(POWER_MANA) && !CannotFollow(target);
 }
 
 bool ThornsTrigger::IsActive() { return BuffTrigger::IsActive() && !botAI->HasAura("thorns", GetTarget()); }
@@ -40,6 +44,10 @@ bool CatFormTrigger::IsActive() { return !botAI->HasAura("cat form", bot); }
 bool HealerShouldAttackAndNotBlanketingTrigger::IsActive()
 {
     if (bot->GetGroup() && bot->HasSpell(SPELL_TREE_OF_LIFE) && botAI->HasStrategy("blanketing", BOT_STATE_COMBAT))
+        return false;
+
+    // In a battleground somebody needs a heal again in the next moment, and the form costs mana and a turn.
+    if (bot->InBattleground() && bot->HasAura(SPELL_TREE_OF_LIFE))
         return false;
 
     return HealerShouldAttackTrigger::IsActive();
@@ -59,6 +67,20 @@ bool AquaticFormTrigger::IsActive()
 {
     return !bot->IsInCombat() && !botAI->HasAura("aquatic form", bot) &&
            bot->GetLiquidData().Status == LIQUID_MAP_UNDER_WATER;
+}
+
+bool AquaticFormInCombatTrigger::IsActive() { return bot->IsInCombat() && bot->GetShapeshiftForm() == FORM_AQUA; }
+
+bool SnaredInFormTrigger::IsActive()
+{
+    // Not in stealth. A moonkin casts all the same.
+    if (bot->HasStealthAura() || bot->GetShapeshiftForm() == FORM_MOONKIN ||
+        !bot->HasAuraWithMechanic((1 << MECHANIC_ROOT) | (1 << MECHANIC_SNARE)))
+        return false;
+
+    // It costs mana and all energy, so not when the bot reaches its target anyway.
+    Unit* target = AI_VALUE(Unit*, "current target");
+    return !target || !bot->IsWithinMeleeRange(target);
 }
 
 bool ProwlTrigger::IsActive()
@@ -97,6 +119,21 @@ bool ProwlTrigger::IsActive()
     return target && ServerFacade::instance().GetDistance2d(bot, target) < distance;
 }
 
+bool DruidUnstealthTrigger::IsActive()
+{
+    if (!botAI->HasAura("prowl", bot) || bot->InBattleground() || !AI_VALUE2(bool, "moving", "self target"))
+        return false;
+
+    // Not in cmangos: the current target. Here an enemy is an attacker only after the first hit.
+    if (AI_VALUE(Unit*, "current target") || AI_VALUE(uint8, "attacker count") ||
+        AI_VALUE(Unit*, "enemy player target"))
+        return false;
+
+    constexpr float NEAR_MASTER = 10.0f;
+    return !botAI->GetMaster() || ServerFacade::instance().IsDistanceGreaterThan(
+                                      AI_VALUE2(float, "distance", "group leader"), NEAR_MASTER);
+}
+
 const std::set<uint32> HurricaneChannelCheckTrigger::HURRICANE_SPELL_IDS = {
     16914,  // Hurricane Rank 1
     17401,  // Hurricane Rank 2
@@ -129,4 +166,21 @@ bool HurricaneChannelCheckTrigger::IsActive()
     }
 
     return false;
+}
+
+bool FaerieFireTrigger::IsActive()
+{
+    // On a player only so that he cannot hide. Otherwise it would cost a turn for every new enemy.
+    Unit* target = GetTarget();
+    if (target && target->IsPlayer() && target->getClass() != CLASS_ROGUE && target->getClass() != CLASS_DRUID)
+        return false;
+
+    return DebuffTrigger::IsActive();
+}
+
+bool CyclonePlayerTrigger::IsActive()
+{
+    Unit* target = AI_VALUE2(Unit*, "cc target", getName());
+    return target && target->IsPlayer() && target->GetDiminishing(DIMINISHING_CYCLONE) < DIMINISHING_LEVEL_3 &&
+           HasCcTargetTrigger::IsActive();
 }

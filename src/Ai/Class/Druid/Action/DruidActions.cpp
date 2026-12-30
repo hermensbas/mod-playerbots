@@ -9,6 +9,7 @@
 #include "Event.h"
 #include "Playerbots.h"
 #include "ServerFacade.h"
+#include "SpellTargetsValue.h"
 #include "TargetValue.h"
 
 constexpr uint32 SPELL_ECLIPSE_SOLAR = 48517;
@@ -138,7 +139,10 @@ Value<Unit*>* CastEntanglingRootsCcAction::GetTargetValue()
     return context->GetValue<Unit*>("rti cc target");
 }
 
-Value<Unit*>* CastHibernateCcAction::GetTargetValue() { return context->GetValue<Unit*>("rti cc target"); }
+Value<Unit*>* CastHibernateCcAction::GetTargetValue()
+{
+    return bot->GetGroup() ? context->GetValue<Unit*>("rti cc target") : CastCrowdControlSpellAction::GetTargetValue();
+}
 
 Value<Unit*>* CastCycloneCcAction::GetTargetValue() { return context->GetValue<Unit*>("rti cc target"); }
 
@@ -164,7 +168,7 @@ bool CastStarfallAction::isUseful()
     if (ccTarget && ccTarget->IsAlive())
     {
         float dist2d = ServerFacade::instance().GetDistance2d(ccTarget, aoePos.GetPositionX(), aoePos.GetPositionY());
-        if (ServerFacade::instance().IsDistanceLessOrEqualThan(dist2d, sPlayerbotAIConfig.AoeRadius))
+        if (ServerFacade::instance().IsDistanceLessOrEqualThan(dist2d, sPlayerbotAIConfig.AoeRadius * 2.0f))
             return false;
     }
 
@@ -208,14 +212,19 @@ std::vector<NextAction> CastRebirthAction::getPrerequisites()
 
 bool CastRebirthAction::isUseful()
 {
-    return CastSpellAction::isUseful() &&
+    return CastSpellAction::isUseful() && !SpellTargetsValue::HasOrder(botAI, "revive target") &&
            AI_VALUE2(float, "distance", GetTargetName()) <= sPlayerbotAIConfig.SpellDistance;
+}
+
+bool CastInnervateAction::isUseful()
+{
+    return CastSpellAction::isUseful() && !SpellTargetsValue::HasOrder(botAI, "boost target");
 }
 
 bool CastInnervateOnHealerAction::isPossible()
 {
     Unit* target = GetTarget();
-    if (!target || !target->IsInWorld())
+    if (!target || !target->IsInWorld() || SpellTargetsValue::HasOrder(botAI, "boost target"))
         return false;
 
     if (botAI->HasAura("innervate", target))
@@ -237,7 +246,7 @@ Unit* CastRejuvenationOnNotFullAction::GetTarget()
     for (GroupReference* gref = group->GetFirstMember(); gref; gref = gref->next())
     {
         Player* player = gref->GetSource();
-        if (!player)
+        if (!botAI->IsSafe(player))
             continue;
         if (player->isDead() || player->IsFullHealth())
         {
@@ -271,7 +280,7 @@ ObjectGuid BlanketHotTargetValue::Calculate()
 
     auto eligible = [&](Player* member) -> bool
     {
-        return member && member->IsAlive() &&
+        return botAI->IsSafe(member) && member->IsAlive() &&
                !member->IsGameMaster() &&
                bot->GetDistance2d(member) <= sPlayerbotAIConfig.SpellDistance &&
                !botAI->HasAura(qualifier, member, false, true) &&

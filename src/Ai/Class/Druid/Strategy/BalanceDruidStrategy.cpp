@@ -16,6 +16,7 @@ public:
         creators["hibernate"] = &hibernate;
         creators["entangling roots"] = &entangling_roots;
         creators["entangling roots on cc"] = &entangling_roots_on_cc;
+        creators["hibernate on cc"] = &hibernate_on_cc;
         creators["wrath"] = &wrath;
         creators["starfall"] = &starfall;
         creators["insect swarm"] = &insect_swarm;
@@ -63,6 +64,16 @@ private:
     {
         return new ActionNode(
             "entangling roots on cc",
+            /*P*/ { NextAction("moonkin form") },
+            /*A*/ {},
+            /*C*/ {}
+        );
+    }
+
+    static ActionNode* hibernate_on_cc([[maybe_unused]] PlayerbotAI* botAI)
+    {
+        return new ActionNode(
+            "hibernate on cc",
             /*P*/ { NextAction("moonkin form") },
             /*A*/ {},
             /*C*/ {}
@@ -200,4 +211,7 @@ void BalanceDruidStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     // Utility/Defensive
     triggers.push_back(new TriggerNode("medium mana", { NextAction("innervate", 29.0f) }));
     triggers.push_back(new TriggerNode("enemy too close for spell", { NextAction("flee", 39.0f) }));
+    // cmangos BalanceDruidCcStrategy
+    triggers.push_back(new TriggerNode("entangling roots kite", { NextAction("entangling roots", ACTION_INTERRUPT) }));
+    triggers.push_back(new TriggerNode("cyclone on player", { NextAction("cyclone on player", ACTION_HIGH + 2) }));
 }

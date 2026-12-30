@@ -115,6 +115,7 @@ class FaerieFireTrigger : public DebuffTrigger
 {
 public:
     FaerieFireTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "faerie fire", 1, false, 25.0f) {}
+    bool IsActive() override;
 };
 
 class FaerieFireFeralTrigger : public DebuffTrigger
@@ -202,6 +203,14 @@ public:
     HibernateTrigger(PlayerbotAI* botAI) : RtiCcTrigger(botAI, "hibernate") {}
 };
 
+// Against a second enemy player, as a mage does with Polymorph.
+class CyclonePlayerTrigger : public HasCcTargetTrigger
+{
+public:
+    CyclonePlayerTrigger(PlayerbotAI* botAI) : HasCcTargetTrigger(botAI, "cyclone") {}
+    bool IsActive() override;
+};
+
 class CycloneTrigger : public RtiCcTrigger
 {
 public:
@@ -250,6 +259,23 @@ class AquaticFormTrigger : public Trigger
 {
 public:
     AquaticFormTrigger(PlayerbotAI* botAI) : Trigger(botAI, "aquatic form") {}
+
+    bool IsActive() override;
+};
+
+// The core takes the form off on land. In the water a druid could not cast a single spell at its enemy.
+class AquaticFormInCombatTrigger : public Trigger
+{
+public:
+    AquaticFormInCombatTrigger(PlayerbotAI* botAI) : Trigger(botAI, "aquatic form in combat") {}
+    bool IsActive() override;
+};
+
+// From cmangos ("rooted"): a change of the form frees a druid from roots and slows.
+class SnaredInFormTrigger : public Trigger
+{
+public:
+    SnaredInFormTrigger(PlayerbotAI* botAI) : Trigger(botAI, "snared in form", 2) {}
 
     bool IsActive() override;
 };
@@ -473,6 +499,15 @@ class ProwlTrigger : public Trigger
 {
 public:
     ProwlTrigger(PlayerbotAI* botAI) : Trigger(botAI, "prowl") {}
+
+    bool IsActive() override;
+};
+
+// The enemy is gone, and the druid walks on.
+class DruidUnstealthTrigger : public Trigger
+{
+public:
+    DruidUnstealthTrigger(PlayerbotAI* botAI) : Trigger(botAI, "unstealth", 2) {}
 
     bool IsActive() override;
 };
