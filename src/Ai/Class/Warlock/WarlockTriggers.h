@@ -45,7 +45,7 @@ class UnendingBreathOnPartyTrigger : public BuffOnPartyTrigger
 {
 public:
     UnendingBreathOnPartyTrigger(PlayerbotAI* botAI)
-        : BuffOnPartyTrigger(botAI, "unending breath on party", 4 * IN_MILLISECONDS) {}
+        : BuffOnPartyTrigger(botAI, "unending breath", 4 * IN_MILLISECONDS) {}
     bool IsActive() override;
 };
 
@@ -89,21 +89,7 @@ class SoulstoneTrigger : public Trigger
 public:
     SoulstoneTrigger(PlayerbotAI* botAI) : Trigger(botAI, "soulstone") {}
 
-    bool IsActive() override
-    {
-        static const std::vector<uint32> soulstoneSpellIds = {20707, 20762, 20763, 20764, 20765, 27239, 47883};
-
-        if (AI_VALUE2(uint32, "item count", "soulstone") == 0)
-            return false;
-
-        for (uint32 spellId : soulstoneSpellIds)
-        {
-            if (!bot->GetSpellHistory()->HasCooldown(spellId))
-                return true;  // Ready to use
-        }
-
-        return false;  // All are on cooldown
-    }
+    bool IsActive() override;
 };
 
 class WarlockConjuredItemTrigger : public ItemCountTrigger
@@ -117,12 +103,14 @@ class HasSpellstoneTrigger : public WarlockConjuredItemTrigger
 {
 public:
     HasSpellstoneTrigger(PlayerbotAI* botAI) : WarlockConjuredItemTrigger(botAI, "spellstone") {}
+    bool IsActive() override;
 };
 
 class HasFirestoneTrigger : public WarlockConjuredItemTrigger
 {
 public:
     HasFirestoneTrigger(PlayerbotAI* botAI) : WarlockConjuredItemTrigger(botAI, "firestone") {}
+    bool IsActive() override;
 };
 
 class HasHealthstoneTrigger : public WarlockConjuredItemTrigger
@@ -152,10 +140,27 @@ public:
     FearTrigger(PlayerbotAI* botAI) : RtiCcTrigger(botAI, "fear") {}
 };
 
+// Low health, and the enemy player that attacks the warlock is close.
+class FearPvpTrigger : public Trigger
+{
+public:
+    FearPvpTrigger(PlayerbotAI* botAI) : Trigger(botAI, "fear pvp") {}
+    bool IsActive() override;
+};
+
+INTERRUPT_HEALER_TRIGGER(DeathCoilOnHealerTrigger, "death coil");
+INTERRUPT_HEALER_TRIGGER(SpellLockOnHealerTrigger, "spell lock");
+
 class SpellLockInterruptSpellTrigger : public InterruptSpellTrigger
 {
 public:
     SpellLockInterruptSpellTrigger(PlayerbotAI* botAI) : InterruptSpellTrigger(botAI, "spell lock") {}
+};
+
+class ShadowWardTrigger : public DeflectSpellTrigger
+{
+public:
+    ShadowWardTrigger(PlayerbotAI* botAI) : DeflectSpellTrigger(botAI, "shadow ward") {}
 };
 
 class DevourMagicPurgeTrigger : public TargetAuraDispelTrigger
@@ -233,6 +238,22 @@ public:
     bool IsActive() override { return BuffTrigger::IsActive(); }
 };
 
+// From cmangos: the last hits on an enemy, when the bot has only a few shards.
+class DrainSoulForShardTrigger : public Trigger
+{
+public:
+    DrainSoulForShardTrigger(PlayerbotAI* botAI) : Trigger(botAI, "drain soul for shard") {}
+    bool IsActive() override;
+};
+
+// From cmangos: somebody else gives Curse of the Elements, or the same effect, already. Then the bot takes this one.
+class OtherCurseTrigger : public CurseOfAgonyTrigger
+{
+public:
+    OtherCurseTrigger(PlayerbotAI* botAI) : CurseOfAgonyTrigger(botAI) {}
+    bool IsActive() override;
+};
+
 class CurseOfAgonyOnAttackerTrigger : public DebuffOnAttackerTrigger
 {
 public:
@@ -276,6 +297,23 @@ public:
 };
 
 // Proc/Cooldown Triggers
+
+class DarkPactTrigger : public Trigger
+{
+public:
+    DarkPactTrigger(PlayerbotAI* botAI) : Trigger(botAI, "dark pact") {}
+
+    bool IsActive() override;
+};
+
+// Many enemies, or the end of a fight with a boss.
+class InfernoTrigger : public Trigger
+{
+public:
+    InfernoTrigger(PlayerbotAI* botAI) : Trigger(botAI, "inferno", 5) {}
+
+    bool IsActive() override;
+};
 
 class LifeTapTrigger : public Trigger
 {
@@ -346,6 +384,14 @@ class MetaMeleeEnemyTooCloseForSpellTrigger : public TwoTriggers
 public:
     MetaMeleeEnemyTooCloseForSpellTrigger(PlayerbotAI* botAI)
         : TwoTriggers(botAI, "enemy too close for spell", "metamorphosis not active") {}
+};
+
+// The demon holds the enemies of a warlock that is alone, and is almost dead.
+class HealthFunnelTrigger : public Trigger
+{
+public:
+    HealthFunnelTrigger(PlayerbotAI* botAI) : Trigger(botAI, "health funnel") {}
+    bool IsActive() override;
 };
 
 class RainOfFireChannelCheckTrigger : public Trigger

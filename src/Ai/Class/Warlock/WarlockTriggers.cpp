@@ -5,12 +5,14 @@
  */
 
 #include "WarlockTriggers.h"
+#include "EstimatedLifetimeValue.h"
 #include "GenericTriggers.h"
 #include "Player.h"
 #include "PlayerbotAI.h"
 #include "PlayerbotAIConfig.h"
 #include "Playerbots.h"
 #include "TargetValue.h"
+#include "WarlockActions.h"
 
 static const uint32 SOUL_SHARD_ITEM_ID = 6265;
 
@@ -38,9 +40,32 @@ uint32 GetSoulstoneCount(Player* bot)
     return count;
 }
 
-bool SpellstoneTrigger::IsActive() { return BuffTrigger::IsActive() && AI_VALUE2(uint32, "item count", getName()) > 0; }
+// The stones of the warlock go on the weapon for one hour, so there is no aura to look for.
+static bool HasWeaponWithoutStone(Player* bot)
+{
+    Item* weapon = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
+    return weapon && !weapon->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT);
+}
 
-bool FirestoneTrigger::IsActive() { return BuffTrigger::IsActive() && AI_VALUE2(uint32, "item count", getName()) > 0; }
+static bool CanCreateStone(PlayerbotAI* botAI, std::string const& name)
+{
+    AiObjectContext* context = botAI->GetAiObjectContext();
+    return !UseWeaponStoneAction::FindStone(botAI, name) && AI_VALUE2(uint32, "item count", "soul shard") > 0;
+}
+
+bool SpellstoneTrigger::IsActive()
+{
+    return HasWeaponWithoutStone(bot) && UseWeaponStoneAction::FindStone(botAI, "spellstone");
+}
+
+bool FirestoneTrigger::IsActive()
+{
+    return HasWeaponWithoutStone(bot) && UseWeaponStoneAction::FindStone(botAI, "firestone");
+}
+
+bool HasSpellstoneTrigger::IsActive() { return CanCreateStone(botAI, "spellstone"); }
+
+bool HasFirestoneTrigger::IsActive() { return CanCreateStone(botAI, "firestone"); }
 
 bool WarlockConjuredItemTrigger::IsActive()
 {
@@ -50,6 +75,18 @@ bool WarlockConjuredItemTrigger::IsActive()
 bool OutOfSoulShardsTrigger::IsActive() { return GetSoulShardCount(botAI->GetBot()) == 0; }
 
 bool TooManySoulShardsTrigger::IsActive() { return GetSoulShardCount(botAI->GetBot()) >= 26; }
+
+bool SoulstoneTrigger::IsActive()
+{
+    for (Item* stone : AI_VALUE2(std::vector<Item*>, "inventory items", "soulstone"))
+    {
+        uint32 const spellId = stone->GetTemplate()->Spells[0].SpellId;
+        if (spellId && !bot->GetSpellHistory()->HasCooldown(spellId, stone->GetEntry()))
+            return true;
+    }
+
+    return false;
+}
 
 bool OutOfSoulstoneTrigger::IsActive() { return GetSoulstoneCount(botAI->GetBot()) == 0; }
 
@@ -91,8 +128,44 @@ bool DecimationTrigger::IsActive()
 }
 
 // Checks if the bot's mana is below 85% and health is above a low health threshold
+bool DarkPactTrigger::IsActive()
+{
+    // The same mana as for Life Tap. Alone the pet is the tank and needs its own mana longer.
+    constexpr uint8 MAX_MANA = 85;
+    return botAI->HasSpell("dark pact") &&
+           AI_VALUE2(uint8, "mana", "self target") < (bot->GetGroup() ? MAX_MANA : sPlayerbotAIConfig.MediumMana);
+}
+
+bool InfernoTrigger::IsActive()
+{
+    constexpr uint32 SPELL_INFERNO = 1122;
+    constexpr uint32 ITEM_INFERNAL_STONE = 5565;
+    constexpr uint32 NPC_FELGUARD = 17252;
+    if (!bot->HasSpell(SPELL_INFERNO) || bot->GetSpellHistory()->HasCooldown(SPELL_INFERNO) ||
+        !bot->HasItemCount(ITEM_INFERNAL_STONE))
+        return false;
+
+    // The Felguard is the better demon.
+    Pet* pet = bot->GetPet();
+    Unit* target = AI_VALUE(Unit*, "current target");
+    if (!target || (pet && pet->GetEntry() == NPC_FELGUARD))
+        return false;
+
+    constexpr float RANGE = 10.0f;
+    constexpr uint32 MIN_ENEMIES = 4;
+    constexpr float BOSS_HEALTH = 35.0f;
+    return (PlayerbotAI::IsBoss(target) && target->GetHealthPct() < BOSS_HEALTH) ||
+           HasEnoughAoeTargets(botAI, target->GetPosition(), RANGE, MIN_ENEMIES);
+}
+
 bool LifeTapTrigger::IsActive()
 {
+    // Without a group, and mostly in a battleground too, nobody heals the bot. It taps only when it runs out of mana in a
+    // fight, as in cmangos.
+    if ((!bot->GetGroup() || bot->InBattleground()) &&
+        (!bot->IsInCombat() || AI_VALUE2(uint8, "mana", "self target") > sPlayerbotAIConfig.LowMana))
+        return false;
+
     if (AI_VALUE2(uint8, "health", "self target") <= sPlayerbotAIConfig.LowHealth)
         return false;
 
@@ -107,17 +180,19 @@ bool LifeTapTrigger::IsActive()
 // Checks if the Life Tap Glyph buff is active
 bool LifeTapGlyphBuffTrigger::IsActive()
 {
+    // The buff is not worth the health of a bot without a healer.
+    if (!bot->GetGroup() && AI_VALUE2(uint8, "health", "self target") < sPlayerbotAIConfig.AlmostFullHealth)
+        return false;
+
     constexpr uint32 SPELL_LIFE_TAP_GLYPH = 63320;
     return bot->HasAura(SPELL_LIFE_TAP_GLYPH) && BuffTrigger::IsActive();
 }
 
-// Checks if the target has a conflicting debuff that is equal to Curse of the Elements
-bool CurseOfTheElementsTrigger::IsActive()
+namespace
 {
-    Unit* target = GetTarget();
-    if (!target || !target->IsAlive() || !target->IsInWorld())
-        return false;
-
+// Whether the target has Curse of the Elements, or a debuff that does the same.
+bool HasMoreMagicDamage(Unit const* target)
+{
     // List of all spell IDs for Ebon Plague, Earth and Moon, and Curse of the Elements
     static const uint32 CurseOfTheElementsExclusiveDebuffs[] = {// Ebon Plague
                                                                 51735, 51734, 51726,
@@ -126,15 +201,27 @@ bool CurseOfTheElementsTrigger::IsActive()
                                                                 // Curse of the Elements
                                                                 1490, 11721, 11722, 27228, 47865};
 
-    // Check if target has any of the exclusive debuffs
-    for (uint32 spellId : CurseOfTheElementsExclusiveDebuffs)
-    {
-        if (target->HasAura(spellId))
-            return false;
-    }
+    return std::ranges::any_of(CurseOfTheElementsExclusiveDebuffs,
+                               [target](uint32 spellId) { return target->HasAura(spellId); });
+}
+}  // namespace
 
-    // Use default BuffTrigger logic for the rest (only trigger if debuff is missing or expiring)
-    return BuffTrigger::IsActive();
+bool OtherCurseTrigger::IsActive()
+{
+    Unit* target = GetTarget();
+    return target && target->IsAlive() && HasMoreMagicDamage(target) &&
+           !botAI->HasAura("curse of the elements", target, false, /*checkIsOwner*/ true) &&
+           CurseOfAgonyTrigger::IsActive() && LivesLongEnough(botAI, target, 15.0f);
+}
+
+bool CurseOfTheElementsTrigger::IsActive()
+{
+    Unit* target = GetTarget();
+    if (!target || !target->IsAlive() || !target->IsInWorld() || HasMoreMagicDamage(target))
+        return false;
+
+    // It costs a turn, so not on an enemy that dies soon.
+    return BuffTrigger::IsActive() && LivesLongEnough(botAI, target, 15.0f);
 }
 
 // Checks if the target has a conflicting debuff that is equal to Curse of Weakness
@@ -254,4 +341,42 @@ bool RainOfFireChannelCheckTrigger::IsActive()
 
     // Not channeling Rain of Fire
     return false;
+}
+
+// From cmangos, which waits for low health. Against a melee class that is too late.
+bool FearPvpTrigger::IsActive()
+{
+    Unit* target = AI_VALUE(Unit*, "current target");
+    if (!target || !target->IsPlayer() || target->GetTarget() != bot->GetGUID() ||
+        !target->IsWithinCombatRange(bot, 10.0f) || target->GetDiminishing(DIMINISHING_FEAR) >= DIMINISHING_LEVEL_3)
+        return false;
+
+    if (AI_VALUE2(uint8, "health", "self target") > sPlayerbotAIConfig.LowHealth &&
+        PlayerbotAI::IsRanged(target->ToPlayer()))
+        return false;
+
+    // The warlock can hold only one enemy in fear.
+    for (ObjectGuid const guid : AI_VALUE(GuidVector, "attackers"))
+        if (Unit* attacker = botAI->GetUnit(guid); attacker && botAI->HasAura("fear", attacker, false, true))
+            return false;
+
+    return true;
+}
+
+bool HealthFunnelTrigger::IsActive()
+{
+    Pet* pet = bot->GetPet();
+    return pet && pet->IsAlive() && !bot->GetGroup() && !pet->getAttackers().empty() && bot->getAttackers().empty() &&
+           pet->GetHealthPct() < sPlayerbotAIConfig.LowHealth &&
+           bot->GetHealthPct() > sPlayerbotAIConfig.MediumHealth;
+}
+
+bool DrainSoulForShardTrigger::IsActive()
+{
+    constexpr uint32 ENOUGH = 5;
+    constexpr float NEARLY_DEAD = 15.0f;
+    Unit* target = AI_VALUE(Unit*, "current target");
+    return target && target->IsCreature() && target->GetHealthPct() < NEARLY_DEAD &&
+           !botAI->HasCheat(BotCheatMask::item) && GetSoulShardCount(bot) < ENOUGH &&
+           bot->isHonorOrXPTarget(target);
 }

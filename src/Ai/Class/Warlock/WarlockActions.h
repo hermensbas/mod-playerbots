@@ -100,35 +100,77 @@ public:
     bool isUseful() override;
 };
 
-class UseSoulstoneSelfAction : public UseSpellItemAction
+// Spellstone or Firestone
+class UseWeaponStoneAction : public UseItemAction
 {
 public:
-    UseSoulstoneSelfAction(PlayerbotAI* botAI) : UseSpellItemAction(botAI, "soulstone") {}
+    UseWeaponStoneAction(PlayerbotAI* botAI, std::string const name) : UseItemAction(botAI, name) {}
+
+    bool isUseful() override { return true; }
+    bool Execute(Event event) override;
+
+    static Item* FindStone(PlayerbotAI* botAI, std::string const& name);
+};
+
+class UseSoulstoneAction : public UseSpellItemAction
+{
+public:
+    UseSoulstoneAction(PlayerbotAI* botAI) : UseSpellItemAction(botAI, "soulstone") {}
+
+    // Not while the player chose somebody ("revive target").
+    bool isUseful() override;
+};
+
+/// For the members that the player chose.
+class UseSoulstoneTargetAction : public UseSpellItemAction
+{
+public:
+    UseSoulstoneTargetAction(PlayerbotAI* botAI) : UseSpellItemAction(botAI, "soulstone") {}
+
+    bool isUseful() override { return FindTarget() && UseSpellItemAction::isUseful(); }
+    bool Execute(Event event) override;
+
+private:
+    Player* FindTarget();
+};
+
+class UseSoulstoneSelfAction : public UseSoulstoneAction
+{
+public:
+    UseSoulstoneSelfAction(PlayerbotAI* botAI) : UseSoulstoneAction(botAI) {}
+    bool isUseful() override;
     bool Execute(Event event) override;
 };
 
-class UseSoulstoneMasterAction : public UseSpellItemAction
+class UseSoulstoneMasterAction : public UseSoulstoneAction
 {
 public:
-    UseSoulstoneMasterAction(PlayerbotAI* botAI) : UseSpellItemAction(botAI, "soulstone") {}
+    UseSoulstoneMasterAction(PlayerbotAI* botAI) : UseSoulstoneAction(botAI) {}
     bool Execute(Event event) override;
 };
 
-class UseSoulstoneTankAction : public UseSpellItemAction
+class UseSoulstoneTankAction : public UseSoulstoneAction
 {
 public:
-    UseSoulstoneTankAction(PlayerbotAI* botAI) : UseSpellItemAction(botAI, "soulstone") {}
+    UseSoulstoneTankAction(PlayerbotAI* botAI) : UseSoulstoneAction(botAI) {}
     bool Execute(Event event) override;
 };
 
-class UseSoulstoneHealerAction : public UseSpellItemAction
+class UseSoulstoneHealerAction : public UseSoulstoneAction
 {
 public:
-    UseSoulstoneHealerAction(PlayerbotAI* botAI) : UseSpellItemAction(botAI, "soulstone") {}
+    UseSoulstoneHealerAction(PlayerbotAI* botAI) : UseSoulstoneAction(botAI) {}
     bool Execute(Event event) override;
 };
 
 // Summoning Spells
+
+class CastHealthFunnelAction : public CastSpellAction
+{
+public:
+    CastHealthFunnelAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "health funnel") {}
+    std::string const GetTargetName() override { return "pet target"; }
+};
 
 class CastSummonVoidwalkerAction : public CastBuffSpellAction
 {
@@ -183,6 +225,17 @@ public:
     bool isPossible() override;
 };
 
+class CastFearAction : public CastAuraSpellAction
+{
+public:
+    CastFearAction(PlayerbotAI* botAI) : CastAuraSpellAction(botAI, "fear", true) {}
+};
+
+SNARE_ACTION(CastDeathCoilSnareAction, "death coil");
+SNARE_ACTION(CastShadowfurySnareAction, "shadowfury");
+ENEMY_HEALER_ACTION(CastDeathCoilOnHealerAction, "death coil");
+ENEMY_HEALER_ACTION(CastSpellLockOnHealerAction, "spell lock");
+
 class CastSpellLockAction : public CastSpellAction
 {
 public:
@@ -197,10 +250,10 @@ public:
     std::string const GetTargetName() override { return "current target"; }
 };
 
-class CastDevourMagicCleanseAction : public CastSpellAction
+class CastDevourMagicCleanseAction : public CurePartyMemberAction
 {
 public:
-    CastDevourMagicCleanseAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "devour magic cleanse") {}
+    CastDevourMagicCleanseAction(PlayerbotAI* botAI) : CurePartyMemberAction(botAI, "devour magic", DISPEL_MAGIC) {}
     std::string const getName() override { return "cleanse magic on party"; }
 };
 
@@ -217,6 +270,26 @@ class CastSoulshatterAction : public CastSpellAction
 public:
     CastSoulshatterAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "soulshatter") {}
     bool isUseful() override;
+};
+
+// The mana of the pet instead of the health of the bot.
+class CastDarkPactAction : public CastSpellAction
+{
+public:
+    CastDarkPactAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "dark pact") {}
+
+    // The core refuses it on anybody but a demon.
+    std::string const GetTargetName() override { return "pet target"; }
+    bool isUseful() override;
+};
+
+// The infernal takes the place of the demon for one minute.
+class CastInfernoAction : public CastSpellAction
+{
+public:
+    CastInfernoAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "inferno") {}
+
+    ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
 };
 
 class CastLifeTapAction : public CastSpellAction
@@ -422,10 +495,31 @@ public:
     CastDrainManaAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "drain mana") {}
 };
 
+SPELL_ACTION(CastWarlockDeathCoilAction, "death coil");
+
+class CastHowlOfTerrorAction : public CastSpellAction
+{
+public:
+    CastHowlOfTerrorAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "howl of terror") {}
+    bool isUseful() override;
+};
+
 class CastDrainLifeAction : public CastSpellAction
 {
 public:
     CastDrainLifeAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "drain life") {}
+};
+
+// The Voidwalker gives a part of its health for a shield around its master. A pet never casts it on its own.
+class CastSacrificeAction : public CastSpellAction
+{
+public:
+    CastSacrificeAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "sacrifice") {}
+
+    std::string const GetTargetName() override { return "self target"; }
+    bool Execute(Event event) override;
+    bool isPossible() override;
+    bool isUseful() override;
 };
 
 class CastConflagrateAction : public CastSpellAction

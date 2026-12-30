@@ -10,6 +10,8 @@
 #include "DestructionWarlockStrategy.h"
 #include "GenericTriggers.h"
 #include "GenericWarlockNonCombatStrategy.h"
+#include "GroupRitualActions.h"
+#include "GroupRitualTriggers.h"
 #include "NamedObjectContext.h"
 #include "Playerbots.h"
 #include "PullStrategy.h"
@@ -148,6 +150,7 @@ public:
         creators["no soul shard"] = &WarlockTriggerFactoryInternal::no_soul_shard;
         creators["too many soul shards"] = &WarlockTriggerFactoryInternal::too_many_soul_shards;
         creators["no healthstone"] = &WarlockTriggerFactoryInternal::HasHealthstone;
+        creators["ritual of souls"] = &WarlockTriggerFactoryInternal::ritual_of_souls;
         creators["no firestone"] = &WarlockTriggerFactoryInternal::HasFirestone;
         creators["no spellstone"] = &WarlockTriggerFactoryInternal::HasSpellstone;
         creators["no soulstone"] = &WarlockTriggerFactoryInternal::OutOfSoulstone;
@@ -156,9 +159,20 @@ public:
         creators["soulstone"] = &WarlockTriggerFactoryInternal::soulstone;
         creators["banish"] = &WarlockTriggerFactoryInternal::banish;
         creators["fear"] = &WarlockTriggerFactoryInternal::fear;
+        creators["fear pvp"] = &WarlockTriggerFactoryInternal::fear_pvp;
+        creators["death coil on enemy player"] = &WarlockTriggerFactoryInternal::death_coil_on_enemy_player;
+        creators["death coil"] = &WarlockTriggerFactoryInternal::death_coil;
+        creators["shadowfury"] = &WarlockTriggerFactoryInternal::shadowfury;
+        creators["other curse"] = &WarlockTriggerFactoryInternal::other_curse;
+        creators["drain soul for shard"] = &WarlockTriggerFactoryInternal::drain_soul_for_shard;
+        creators["death coil on enemy healer"] = &WarlockTriggerFactoryInternal::death_coil_on_enemy_healer;
+        creators["shadowfury on enemy player"] = &WarlockTriggerFactoryInternal::shadowfury_on_enemy_player;
+        creators["spell lock on enemy healer"] = &WarlockTriggerFactoryInternal::spell_lock_on_enemy_healer;
         creators["spell lock"] = &WarlockTriggerFactoryInternal::spell_lock;
         creators["devour magic purge"] = &WarlockTriggerFactoryInternal::devour_magic_purge;
         creators["devour magic cleanse"] = &WarlockTriggerFactoryInternal::devour_magic_cleanse;
+        creators["shadow ward"] = &WarlockTriggerFactoryInternal::shadow_ward;
+        creators["health funnel"] = &WarlockTriggerFactoryInternal::health_funnel;
         creators["backlash"] = &WarlockTriggerFactoryInternal::backlash;
         creators["corruption"] = &WarlockTriggerFactoryInternal::corruption;
         creators["corruption on attacker"] = &WarlockTriggerFactoryInternal::corruption_on_attacker;
@@ -169,6 +183,8 @@ public:
         creators["haunt"] = &WarlockTriggerFactoryInternal::haunt;
         creators["decimation"] = &WarlockTriggerFactoryInternal::decimation;
         creators["life tap"] = &WarlockTriggerFactoryInternal::life_tap;
+        creators["dark pact"] = &WarlockTriggerFactoryInternal::dark_pact;
+        creators["inferno"] = &WarlockTriggerFactoryInternal::inferno;
         creators["life tap glyph buff"] = &WarlockTriggerFactoryInternal::life_tap_glyph_buff;
         creators["molten core"] = &WarlockTriggerFactoryInternal::molten_core;
         creators["metamorphosis"] = &WarlockTriggerFactoryInternal::metamorphosis;
@@ -196,6 +212,7 @@ private:
     static Trigger* no_soul_shard(PlayerbotAI* botAI) { return new OutOfSoulShardsTrigger(botAI); }
     static Trigger* too_many_soul_shards(PlayerbotAI* botAI) { return new TooManySoulShardsTrigger(botAI); }
     static Trigger* HasHealthstone(PlayerbotAI* botAI) { return new HasHealthstoneTrigger(botAI); }
+    static Trigger* ritual_of_souls(PlayerbotAI* botAI) { return new GroupRitualTrigger(botAI, "ritual of souls"); }
     static Trigger* HasFirestone(PlayerbotAI* botAI) { return new HasFirestoneTrigger(botAI); }
     static Trigger* HasSpellstone(PlayerbotAI* botAI) { return new HasSpellstoneTrigger(botAI); }
     static Trigger* OutOfSoulstone(PlayerbotAI* botAI) { return new OutOfSoulstoneTrigger(botAI); }
@@ -206,9 +223,26 @@ private:
     static Trigger* corruption_on_attacker(PlayerbotAI* botAI) { return new CorruptionOnAttackerTrigger(botAI); }
     static Trigger* banish(PlayerbotAI* botAI) { return new BanishTrigger(botAI); }
     static Trigger* fear(PlayerbotAI* botAI) { return new FearTrigger(botAI); }
+    static Trigger* fear_pvp(PlayerbotAI* botAI) { return new FearPvpTrigger(botAI); }
+    static Trigger* death_coil(PlayerbotAI* botAI) { return new InterruptSpellTrigger(botAI, "death coil"); }
+    static Trigger* shadowfury(PlayerbotAI* botAI) { return new InterruptSpellTrigger(botAI, "shadowfury"); }
+    static Trigger* other_curse(PlayerbotAI* botAI) { return new OtherCurseTrigger(botAI); }
+    static Trigger* drain_soul_for_shard(PlayerbotAI* botAI) { return new DrainSoulForShardTrigger(botAI); }
+    static Trigger* death_coil_on_enemy_player(PlayerbotAI* botAI)
+    {
+        return new SnarePlayerTrigger(botAI, "death coil");
+    }
+    static Trigger* death_coil_on_enemy_healer(PlayerbotAI* botAI) { return new DeathCoilOnHealerTrigger(botAI); }
+    static Trigger* shadowfury_on_enemy_player(PlayerbotAI* botAI)
+    {
+        return new SnarePlayerTrigger(botAI, "shadowfury");
+    }
+    static Trigger* spell_lock_on_enemy_healer(PlayerbotAI* botAI) { return new SpellLockOnHealerTrigger(botAI); }
     static Trigger* spell_lock(PlayerbotAI* botAI) { return new SpellLockInterruptSpellTrigger(botAI); }
     static Trigger* devour_magic_purge(PlayerbotAI* botAI) { return new DevourMagicPurgeTrigger(botAI); }
     static Trigger* devour_magic_cleanse(PlayerbotAI* botAI) { return new DevourMagicCleanseTrigger(botAI); }
+    static Trigger* health_funnel(PlayerbotAI* botAI) { return new HealthFunnelTrigger(botAI); }
+    static Trigger* shadow_ward(PlayerbotAI* botAI) { return new ShadowWardTrigger(botAI); }
     static Trigger* backlash(PlayerbotAI* botAI) { return new BacklashTrigger(botAI); }
     static Trigger* immolate(PlayerbotAI* botAI) { return new ImmolateTrigger(botAI); }
     static Trigger* immolate_on_attacker(PlayerbotAI* botAI) { return new ImmolateOnAttackerTrigger(botAI); }
@@ -217,6 +251,8 @@ private:
     static Trigger* haunt(PlayerbotAI* botAI) { return new HauntTrigger(botAI); }
     static Trigger* decimation(PlayerbotAI* botAI) { return new DecimationTrigger(botAI); }
     static Trigger* life_tap(PlayerbotAI* botAI) { return new LifeTapTrigger(botAI); }
+    static Trigger* dark_pact(PlayerbotAI* botAI) { return new DarkPactTrigger(botAI); }
+    static Trigger* inferno(PlayerbotAI* botAI) { return new InfernoTrigger(botAI); }
     static Trigger* life_tap_glyph_buff(PlayerbotAI* botAI) { return new LifeTapGlyphBuffTrigger(botAI); }
     static Trigger* molten_core(PlayerbotAI* botAI) { return new MoltenCoreTrigger(botAI); }
     static Trigger* metamorphosis(PlayerbotAI* botAI) { return new MetamorphosisTrigger(botAI); }
@@ -249,15 +285,18 @@ public:
         creators["create soul shard"] = &WarlockAiObjectContextInternal::create_soul_shard;
         creators["destroy soul shard"] = &WarlockAiObjectContextInternal::destroy_soul_shard;
         creators["create healthstone"] = &WarlockAiObjectContextInternal::create_healthstone;
+        creators["ritual of souls"] = &WarlockAiObjectContextInternal::ritual_of_souls;
         creators["create firestone"] = &WarlockAiObjectContextInternal::create_firestone;
         creators["create spellstone"] = &WarlockAiObjectContextInternal::create_spellstone;
         creators["create soulstone"] = &WarlockAiObjectContextInternal::create_soulstone;
         creators["firestone"] = &WarlockAiObjectContextInternal::firestone;
         creators["spellstone"] = &WarlockAiObjectContextInternal::spellstone;
+        creators["soulstone target"] = &WarlockAiObjectContextInternal::soulstone_target;
         creators["soulstone self"] = &WarlockAiObjectContextInternal::soulstone_self;
         creators["soulstone master"] = &WarlockAiObjectContextInternal::soulstone_master;
         creators["soulstone tank"] = &WarlockAiObjectContextInternal::soulstone_tank;
         creators["soulstone healer"] = &WarlockAiObjectContextInternal::soulstone_healer;
+        creators["health funnel"] = &WarlockAiObjectContextInternal::health_funnel;
         creators["summon voidwalker"] = &WarlockAiObjectContextInternal::summon_voidwalker;
         creators["summon felguard"] = &WarlockAiObjectContextInternal::summon_felguard;
         creators["summon felhunter"] = &WarlockAiObjectContextInternal::summon_felhunter;
@@ -271,9 +310,17 @@ public:
         creators["shadow bolt"] = &WarlockAiObjectContextInternal::shadow_bolt;
         creators["drain soul"] = &WarlockAiObjectContextInternal::drain_soul;
         creators["drain mana"] = &WarlockAiObjectContextInternal::drain_mana;
+        creators["death coil"] = &WarlockAiObjectContextInternal::death_coil;
         creators["drain life"] = &WarlockAiObjectContextInternal::drain_life;
+        creators["sacrifice"] = &WarlockAiObjectContextInternal::sacrifice;
+        creators["howl of terror"] = &WarlockAiObjectContextInternal::howl_of_terror;
         creators["banish on cc"] = &WarlockAiObjectContextInternal::banish_on_cc;
         creators["fear on cc"] = &WarlockAiObjectContextInternal::fear_on_cc;
+        creators["fear"] = &WarlockAiObjectContextInternal::fear;
+        creators["death coil on snare target"] = &WarlockAiObjectContextInternal::death_coil_on_snare_target;
+        creators["death coil on enemy healer"] = &WarlockAiObjectContextInternal::death_coil_on_enemy_healer;
+        creators["shadowfury on snare target"] = &WarlockAiObjectContextInternal::shadowfury_on_snare_target;
+        creators["spell lock on enemy healer"] = &WarlockAiObjectContextInternal::spell_lock_on_enemy_healer;
         creators["spell lock"] = &WarlockAiObjectContextInternal::spell_lock;
         creators["devour magic purge"] = &WarlockAiObjectContextInternal::devour_magic_purge;
         creators["devour magic cleanse"] = &WarlockAiObjectContextInternal::devour_magic_cleanse;
@@ -283,6 +330,8 @@ public:
         creators["hellfire"] = &WarlockAiObjectContextInternal::hellfire;
         creators["shadowfury"] = &WarlockAiObjectContextInternal::shadowfury;
         creators["life tap"] = &WarlockAiObjectContextInternal::life_tap;
+        creators["dark pact"] = &WarlockAiObjectContextInternal::dark_pact;
+        creators["inferno"] = &WarlockAiObjectContextInternal::inferno;
         creators["incinerate"] = &WarlockAiObjectContextInternal::incinerate;
         creators["conflagrate"] = &WarlockAiObjectContextInternal::conflagrate;
         creators["unstable affliction"] = &WarlockAiObjectContextInternal::unstable_affliction;
@@ -324,15 +373,18 @@ private:
     static Action* create_soul_shard(PlayerbotAI* botAI) { return new CreateSoulShardAction(botAI); }
     static Action* destroy_soul_shard(PlayerbotAI* botAI) { return new DestroySoulShardAction(botAI); }
     static Action* create_healthstone(PlayerbotAI* botAI) { return new CastCreateHealthstoneAction(botAI); }
+    static Action* ritual_of_souls(PlayerbotAI* botAI) { return new CastGroupRitualAction(botAI, "ritual of souls"); }
     static Action* create_firestone(PlayerbotAI* botAI) { return new CastCreateFirestoneAction(botAI); }
     static Action* create_spellstone(PlayerbotAI* botAI) { return new CastCreateSpellstoneAction(botAI); }
     static Action* create_soulstone(PlayerbotAI* botAI) { return new CastCreateSoulstoneAction(botAI); }
-    static Action* firestone(PlayerbotAI* botAI) { return new UseSpellItemAction(botAI, "firestone", true); }
-    static Action* spellstone(PlayerbotAI* botAI) { return new UseSpellItemAction(botAI, "spellstone", true); }
+    static Action* firestone(PlayerbotAI* botAI) { return new UseWeaponStoneAction(botAI, "firestone"); }
+    static Action* spellstone(PlayerbotAI* botAI) { return new UseWeaponStoneAction(botAI, "spellstone"); }
+    static Action* soulstone_target(PlayerbotAI* botAI) { return new UseSoulstoneTargetAction(botAI); }
     static Action* soulstone_self(PlayerbotAI* botAI) { return new UseSoulstoneSelfAction(botAI); }
     static Action* soulstone_master(PlayerbotAI* botAI) { return new UseSoulstoneMasterAction(botAI); }
     static Action* soulstone_tank(PlayerbotAI* botAI) { return new UseSoulstoneTankAction(botAI); }
     static Action* soulstone_healer(PlayerbotAI* botAI) { return new UseSoulstoneHealerAction(botAI); }
+    static Action* health_funnel(PlayerbotAI* botAI) { return new CastHealthFunnelAction(botAI); }
     static Action* summon_voidwalker(PlayerbotAI* botAI) { return new CastSummonVoidwalkerAction(botAI); }
     static Action* summon_felguard(PlayerbotAI* botAI) { return new CastSummonFelguardAction(botAI); }
     static Action* summon_felhunter(PlayerbotAI* botAI) { return new CastSummonFelhunterAction(botAI); }
@@ -344,9 +396,17 @@ private:
     static Action* shadow_bolt(PlayerbotAI* botAI) { return new CastShadowBoltAction(botAI); }
     static Action* drain_soul(PlayerbotAI* botAI) { return new CastDrainSoulAction(botAI); }
     static Action* drain_mana(PlayerbotAI* botAI) { return new CastDrainManaAction(botAI); }
+    static Action* death_coil(PlayerbotAI* botAI) { return new CastWarlockDeathCoilAction(botAI); }
     static Action* drain_life(PlayerbotAI* botAI) { return new CastDrainLifeAction(botAI); }
+    static Action* sacrifice(PlayerbotAI* botAI) { return new CastSacrificeAction(botAI); }
+    static Action* howl_of_terror(PlayerbotAI* botAI) { return new CastHowlOfTerrorAction(botAI); }
     static Action* banish_on_cc(PlayerbotAI* botAI) { return new CastBanishOnCcAction(botAI); }
     static Action* fear_on_cc(PlayerbotAI* botAI) { return new CastFearOnCcAction(botAI); }
+    static Action* fear(PlayerbotAI* botAI) { return new CastFearAction(botAI); }
+    static Action* death_coil_on_snare_target(PlayerbotAI* botAI) { return new CastDeathCoilSnareAction(botAI); }
+    static Action* death_coil_on_enemy_healer(PlayerbotAI* botAI) { return new CastDeathCoilOnHealerAction(botAI); }
+    static Action* shadowfury_on_snare_target(PlayerbotAI* botAI) { return new CastShadowfurySnareAction(botAI); }
+    static Action* spell_lock_on_enemy_healer(PlayerbotAI* botAI) { return new CastSpellLockOnHealerAction(botAI); }
     static Action* spell_lock(PlayerbotAI* botAI) { return new CastSpellLockAction(botAI); }
     static Action* devour_magic_purge(PlayerbotAI* botAI) { return new CastDevourMagicPurgeAction(botAI); }
     static Action* devour_magic_cleanse(PlayerbotAI* botAI) { return new CastDevourMagicCleanseAction(botAI); }
@@ -356,6 +416,8 @@ private:
     static Action* hellfire(PlayerbotAI* botAI) { return new CastHellfireAction(botAI); }
     static Action* shadowfury(PlayerbotAI* botAI) { return new CastShadowfuryAction(botAI); }
     static Action* life_tap(PlayerbotAI* botAI) { return new CastLifeTapAction(botAI); }
+    static Action* dark_pact(PlayerbotAI* botAI) { return new CastDarkPactAction(botAI); }
+    static Action* inferno(PlayerbotAI* botAI) { return new CastInfernoAction(botAI); }
     static Action* unstable_affliction(PlayerbotAI* botAI) { return new CastUnstableAfflictionAction(botAI); }
     static Action* unstable_affliction_on_attacker(PlayerbotAI* botAI) { return new CastUnstableAfflictionOnAttackerAction(botAI); }
     static Action* haunt(PlayerbotAI* botAI) { return new CastHauntAction(botAI); }

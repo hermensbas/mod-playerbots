@@ -4,6 +4,7 @@
  * or (at your option) any later version.
  */
 
+#include "SpellTargetsValue.h"
 #include "WarlockActions.h"
 #include "Event.h"
 #include "Item.h"
@@ -11,6 +12,7 @@
 #include "Player.h"
 #include "PlayerbotAI.h"
 #include "Playerbots.h"
+#include "RangeTriggers.h"
 #include "ServerFacade.h"
 #include "Timer.h"
 #include "Unit.h"
@@ -27,8 +29,29 @@ bool CastDrainSoulAction::isUseful() { return AI_VALUE2(uint32, "item count", "s
 // Checks if the bot's health is above a certain threshold, and if so, allows casting Life Tap
 bool CastLifeTapAction::isUseful() { return AI_VALUE2(uint8, "health", "self target") > sPlayerbotAIConfig.LowHealth; }
 
-Value<Unit*>* CastBanishOnCcAction::GetTargetValue() { return context->GetValue<Unit*>("rti cc target"); }
+bool CastHowlOfTerrorAction::isUseful() { return IsEnemyWithin(botAI, 10.0f); }
+
+Value<Unit*>* CastBanishOnCcAction::GetTargetValue()
+{
+    return bot->GetGroup() ? context->GetValue<Unit*>("rti cc target") : CastCrowdControlSpellAction::GetTargetValue();
+}
+
 Value<Unit*>* CastFearOnCcAction::GetTargetValue() { return context->GetValue<Unit*>("rti cc target"); }
+
+bool CastSacrificeAction::Execute(Event /*event*/)
+{
+    Pet* pet = bot->GetPet();
+    return pet && pet->CastSpell(pet, AI_VALUE2(uint32, "spell id", spell), false) == SPELL_CAST_OK;
+}
+
+bool CastSacrificeAction::isPossible()
+{
+    Pet* pet = bot->GetPet();
+    uint32 const spellId = AI_VALUE2(uint32, "spell id", spell);
+    return spellId && pet && pet->IsAlive() && pet->HasSpell(spellId) && !pet->GetSpellHistory()->HasCooldown(spellId);
+}
+
+bool CastSacrificeAction::isUseful() { return !botAI->HasAura(spell, bot); }
 
 // Checks if the target marked with the moon icon can be banished
 bool CastBanishOnCcAction::isPossible()
@@ -150,7 +173,8 @@ bool CreateSoulShardAction::isUseful()
     uint32 count = 1;
     bool hasSpace = (bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, ITEM_SOUL_SHARD, count) == EQUIP_ERR_OK);
 
-    return (currentShards < SHARD_CAP) && hasSpace;
+    // From nothing only with the cheat "item", as in cmangos.
+    return botAI->HasCheat(BotCheatMask::item) && currentShards < SHARD_CAP && hasSpace;
 }
 
 bool CastCreateSoulstoneAction::isUseful()
@@ -233,14 +257,56 @@ static bool HasSoulstoneAura(Unit* unit)
     return false;
 }
 
+Item* UseWeaponStoneAction::FindStone(PlayerbotAI* botAI, std::string const& name)
+{
+    // Two old relics have the name of a stone, and nobody can use them.
+    AiObjectContext* context = botAI->GetAiObjectContext();
+    for (Item* item : AI_VALUE2(std::vector<Item*>, "inventory items", name))
+        if (item->GetTemplate()->Class == ITEM_CLASS_CONSUMABLE)
+            return item;
+
+    return nullptr;
+}
+
+bool UseWeaponStoneAction::Execute(Event /*event*/)
+{
+    Item* stone = FindStone(botAI, getName());
+    Item* weapon = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
+    return stone && weapon && UseItem(stone, ObjectGuid::Empty, weapon);
+}
+
+bool UseSoulstoneAction::isUseful()
+{
+    return !SpellTargetsValue::HasOrder(botAI, "revive target") && UseSpellItemAction::isUseful();
+}
+
+Player* UseSoulstoneTargetAction::FindTarget()
+{
+    for (Player* member : SpellTargetsValue::GetNear(botAI, "revive target"))
+        if (member->IsAlive() && !HasSoulstoneAura(member) && bot->IsWithinLOSInMap(member))
+            return member;
+
+    return nullptr;
+}
+
+bool UseSoulstoneTargetAction::Execute(Event /*event*/)
+{
+    std::vector<Item*> const stones = AI_VALUE2(std::vector<Item*>, "inventory items", "soulstone");
+    Player* target = FindTarget();
+    if (stones.empty() || !target)
+        return false;
+
+    bot->SetSelection(target->GetGUID());
+    return UseItem(stones.front(), ObjectGuid::Empty, nullptr, target);
+}
+
 // Use the soulstone item on the bot itself with nc strategy "ss self"
+bool UseSoulstoneSelfAction::isUseful() { return !HasSoulstoneAura(bot) && UseSoulstoneAction::isUseful(); }
+
 bool UseSoulstoneSelfAction::Execute(Event /*event*/)
 {
     std::vector<Item*> items = AI_VALUE2(std::vector<Item*>, "inventory items", "soulstone");
     if (items.empty())
-        return false;
-
-    if (HasSoulstoneAura(bot))
         return false;
 
     bot->SetSelection(bot->GetGUID());
@@ -275,7 +341,7 @@ bool UseSoulstoneMasterAction::Execute(Event /*event*/)
         return false;
 
     Player* master = botAI->GetMaster();
-    if (!master || HasSoulstoneAura(master))
+    if (!botAI->IsSafe(master) || HasSoulstoneAura(master))
         return false;
 
     uint32 now = getMSTime();
@@ -318,8 +384,8 @@ bool UseSoulstoneTankAction::Execute(Event /*event*/)
         for (GroupReference* gref = group->GetFirstMember(); gref; gref = gref->next())
         {
             Player* member = gref->GetSource();
-            if (member && member->IsAlive() && PlayerbotAI::IsTank(member) && PlayerbotAI::IsMainTank(member) &&
-                !HasSoulstoneAura(member))
+            if (botAI->IsSafe(member) && member->IsAlive() && PlayerbotAI::IsTank(member) &&
+                PlayerbotAI::IsMainTank(member) && !HasSoulstoneAura(member))
             {
                 std::lock_guard<std::mutex> lock(soulstoneReservationsMutex);
                 if (soulstoneReservations.count(member->GetGUID()) && soulstoneReservations[member->GetGUID()] > now)
@@ -341,7 +407,8 @@ bool UseSoulstoneTankAction::Execute(Event /*event*/)
             for (GroupReference* gref = group->GetFirstMember(); gref; gref = gref->next())
             {
                 Player* member = gref->GetSource();
-                if (member && member->IsAlive() && PlayerbotAI::IsTank(member) && !HasSoulstoneAura(member))
+                if (botAI->IsSafe(member) && member->IsAlive() && PlayerbotAI::IsTank(member) &&
+                    !HasSoulstoneAura(member))
                 {
                     std::lock_guard<std::mutex> lock(soulstoneReservationsMutex);
                     if (soulstoneReservations.count(member->GetGUID()) &&
@@ -384,7 +451,7 @@ bool UseSoulstoneHealerAction::Execute(Event /*event*/)
         for (GroupReference* gref = group->GetFirstMember(); gref; gref = gref->next())
         {
             Player* member = gref->GetSource();
-            if (member && member->IsAlive() && PlayerbotAI::IsHeal(member) && !HasSoulstoneAura(member))
+            if (botAI->IsSafe(member) && member->IsAlive() && PlayerbotAI::IsHeal(member) && !HasSoulstoneAura(member))
             {
                 {
                     std::lock_guard<std::mutex> lock(soulstoneReservationsMutex);
@@ -443,4 +510,12 @@ bool CastCreateFirestoneAction::isUseful()
             return true;
     }
     return false;
+}
+
+bool CastDarkPactAction::isUseful()
+{
+    // The pet needs some mana itself.
+    constexpr float MIN_PET_MANA = 30.0f;
+    Pet* pet = bot->GetPet();
+    return pet && pet->IsAlive() && pet->GetPowerPct(POWER_MANA) > MIN_PET_MANA && CastSpellAction::isUseful();
 }

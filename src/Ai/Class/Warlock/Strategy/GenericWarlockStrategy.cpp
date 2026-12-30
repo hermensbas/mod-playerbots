@@ -20,6 +20,7 @@ void GenericWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     CombatStrategy::InitTriggers(triggers);
 
+    triggers.push_back(new TriggerNode("health funnel", { NextAction("health funnel", ACTION_HIGH + 9) }));
     triggers.push_back(
         new TriggerNode(
             "low mana",
@@ -36,6 +37,10 @@ void GenericWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             }
         )
     );
+    // From cmangos
+    triggers.push_back(new TriggerNode("low mana", { NextAction("dark pact", ACTION_HIGH + 2) }));
+    // Before Life Tap (5.1), which takes health.
+    triggers.push_back(new TriggerNode("dark pact", { NextAction("dark pact", 5.15f) }));
     triggers.push_back(
         new TriggerNode(
             "spell lock",
@@ -46,9 +51,25 @@ void GenericWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     );
     triggers.push_back(
         new TriggerNode(
+            "shadow ward",
+            {
+                NextAction("shadow ward", 39.0f)
+            }
+        )
+    );
+    triggers.push_back(
+        new TriggerNode(
             "no soul shard",
             {
                 NextAction("create soul shard", 60.0f)
+            }
+        )
+    );
+    triggers.push_back(
+        new TriggerNode(
+            "drain soul for shard",
+            {
+                NextAction("drain soul", ACTION_HIGH + 8.0f)
             }
         )
     );
@@ -105,9 +126,9 @@ void AoEWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     );
 }
 
-void WarlockBoostStrategy::InitTriggers(std::vector<TriggerNode*>& /*triggers*/)
+void WarlockBoostStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    // Placeholder for future boost triggers
+    triggers.push_back(new TriggerNode("inferno", { NextAction("inferno", ACTION_HIGH) }));
 }
 
 void WarlockPetStrategy::InitTriggers(std::vector<TriggerNode*>& /*triggers*/)
@@ -117,6 +138,9 @@ void WarlockPetStrategy::InitTriggers(std::vector<TriggerNode*>& /*triggers*/)
 
 void WarlockCcStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
+    // As in cmangos: to stop a spell.
+    triggers.push_back(new TriggerNode("death coil", { NextAction("death coil", ACTION_INTERRUPT + 2) }));
+    triggers.push_back(new TriggerNode("shadowfury", { NextAction("shadowfury", ACTION_INTERRUPT) }));
     triggers.push_back(
         new TriggerNode(
             "banish",
@@ -133,6 +157,25 @@ void WarlockCcStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             }
         )
     );
+    // From cmangos, here only against players: a creature that runs away brings others back.
+    triggers.push_back(
+        new TriggerNode(
+            "enemy player ten yards",
+            {
+                NextAction("howl of terror", ACTION_INTERRUPT)
+            }
+        )
+    );
+    // cmangos WarlockCcStrategy and WarlockCcPvpStrategy
+    triggers.push_back(
+        new TriggerNode("spell lock on enemy healer", { NextAction("spell lock on enemy healer", ACTION_INTERRUPT + 7) }));
+    triggers.push_back(
+        new TriggerNode("death coil on enemy healer", { NextAction("death coil on enemy healer", ACTION_INTERRUPT + 4) }));
+    triggers.push_back(
+        new TriggerNode("death coil on enemy player", { NextAction("death coil on snare target", ACTION_INTERRUPT + 3) }));
+    triggers.push_back(new TriggerNode("fear pvp", { NextAction("fear", ACTION_INTERRUPT + 1) }));
+    triggers.push_back(
+        new TriggerNode("shadowfury on enemy player", { NextAction("shadowfury on snare target", ACTION_INTERRUPT) }));
 }
 
 // Combat strategy for using Curse of Agony
@@ -173,6 +216,7 @@ void WarlockCurseOfTheElementsStrategy::InitTriggers(std::vector<TriggerNode*>& 
             }
         )
     );
+    triggers.push_back(new TriggerNode("other curse", { NextAction("curse of agony", 28.5f) }));
 }
 
 // Combat strategy for using Curse of Doom
