@@ -39,7 +39,10 @@ PlayerbotSecurityLevel PlayerbotSecurity::LevelFor(Player* from, DenyReason* rea
         return PLAYERBOT_SECURITY_DENY_ALL;
     }
 
-    if (botAI->IsOpposing(from))
+    // Not when the server allows groups of both sides.
+    bool const isOpposing =
+        botAI->IsOpposing(from) && !sWorld->getBoolConfig(CONFIG_ALLOW_TWO_SIDE_INTERACTION_GROUP);
+    if (isOpposing)
     {
         if (reason)
             *reason = PLAYERBOT_DENY_OPPOSING;
@@ -47,10 +50,22 @@ PlayerbotSecurityLevel PlayerbotSecurity::LevelFor(Player* from, DenyReason* rea
         return PLAYERBOT_SECURITY_DENY_ALL;
     }
 
+    // The character of a player that lives on its own: nobody else can invite it or tell it what to do.
+    if (sRandomPlayerbotMgr.IsFreeAlt(bot))
+    {
+        if (from->GetSession()->GetAccountId() == account)
+            return PLAYERBOT_SECURITY_ALLOW_ALL;
+
+        if (reason)
+            *reason = PLAYERBOT_DENY_NOT_YOURS;
+
+        return PLAYERBOT_SECURITY_TALK;
+    }
+
     if (sPlayerbotAIConfig.IsInRandomAccountList(account))
     {
         // (duplicate check in case of faction change)
-        if (botAI->IsOpposing(from))
+        if (isOpposing)
         {
             if (reason)
                 *reason = PLAYERBOT_DENY_OPPOSING;
@@ -101,10 +116,12 @@ PlayerbotSecurityLevel PlayerbotSecurity::LevelFor(Player* from, DenyReason* rea
             }
         }
 
-        int32 botGS = static_cast<int32>(botAI->GetEquipGearScore(bot));
-        int32 fromGS = static_cast<int32>(botAI->GetEquipGearScore(from));
+        // The gear of a player on another map belongs to another thread.
+        bool const isGearChecked = sPlayerbotAIConfig.GearScoreCheck && botAI->IsSafe(from);
+        int32 const botGS = isGearChecked ? static_cast<int32>(botAI->GetEquipGearScore(bot)) : 0;
+        int32 const fromGS = isGearChecked ? static_cast<int32>(botAI->GetEquipGearScore(from)) : 0;
 
-        if (sPlayerbotAIConfig.GearScoreCheck && botGS && bot->GetLevel() > 15 && botGS > fromGS)
+        if (botGS && bot->GetLevel() > 15 && botGS > fromGS)
         {
             uint32 diffPct = uint32(100 * (botGS - fromGS) / botGS);
             uint32 reqPct = uint32(12 * sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL) / from->GetLevel());

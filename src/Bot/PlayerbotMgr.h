@@ -10,6 +10,9 @@
 #include "ObjectGuid.h"
 #include "Player.h"
 #include "PlayerbotAIBase.h"
+#include <atomic>
+#include <mutex>
+#include <vector>
 
 class ChatHandler;
 class PlayerbotAI;
@@ -39,7 +42,8 @@ public:
 
     void LogoutPlayerBot(ObjectGuid guid);
     void DisablePlayerBot(ObjectGuid guid);
-    void RemoveFromPlayerbotsMap(ObjectGuid guid);
+    // Only this very object: for a moment another one can have the same GUID.
+    void RemoveFromPlayerbotsMap(Player* bot);
     Player* GetPlayerBot(ObjectGuid guid) const;
     Player* GetPlayerBot(ObjectGuid::LowType lowGuid) const;
     PlayerBotMap::const_iterator GetPlayerBotsBegin() const { return playerBots.begin(); }
@@ -50,6 +54,8 @@ public:
     void HandleBotPackets(WorldSession* session);
     static void UpdatePendingLogins();  // world thread, once per tick
     static void ClearPendingLogins();   // shutdown, outside any callback
+    // Logs the bot out, because a player logs in with this character. World thread.
+    static void MakeWayForPlayer(ObjectGuid guid);
 
     void LogoutAllBots();
     void OnBotLogin(Player* const bot);
@@ -69,6 +75,9 @@ protected:
 
     PlayerBotMap playerBots;
     static void AbandonPendingLogin(ObjectGuid guid);
+    static void FinishBotLogin(ObjectGuid guid, uint32 masterAccountId);
+    // Makes a group when the player has none.
+    static void AddToGroupOf(Player* master, Player* bot);
     static std::unordered_map<ObjectGuid, PendingBotLogin> botLoading;
 };
 
@@ -76,19 +85,19 @@ class PlayerbotMgr : public PlayerbotHolder
 {
 public:
     PlayerbotMgr(Player* const master);
-    virtual ~PlayerbotMgr();
 
     static bool HandlePlayerbotMgrCommand(ChatHandler* handler, char const* args);
     void HandleMasterIncomingPacket(WorldPacket const& packet);
     void HandleMasterOutgoingPacket(WorldPacket const& packet);
     void HandleCommand(uint32 type, std::string const text);
     void OnPlayerLogin(Player* player);
-    void CancelLogout();
 
     void UpdateAIInternal(uint32 elapsed, bool minimal = false) override;
     void TellError(std::string const botName, std::string const text);
 
     Player* GetMaster() const { return master; };
+    // A StrategyType, for example STRATEGY_TYPE_TANK. From any thread, also when the player is on another map.
+    bool HasRole(uint32 role) const { return roles & role; }
 
     void SaveToDB();
 
@@ -102,7 +111,17 @@ protected:
     void CheckTellErrors(uint32 elapsed);
 
 private:
+    template <class Function>
+    void ForEachBotAI(Function function);
+    void UpdateRoles();
+    void SyncLevels();
+
     Player* const master;
+    // Only the thread of the player can read the talents and auras. The bots read this number.
+    std::atomic<uint32> roles{0};
+    uint32 rolesTime{0};
+    // Each bot adds to it from its own map.
+    std::mutex errorsLock;
     PlayerBotErrorMap errors;
     time_t lastErrorTell;
 };
@@ -116,11 +135,19 @@ public:
         return instance;
     }
 
+    // As in cmangos, the AI and the manager stand on the object of the player and end with it. A list of them by GUID can
+    // differ from the objects of the core: for a moment two of them can have the same GUID.
     void AddPlayerbotData(Player* player, bool isBotAI);
-    void RemovePlayerBotData(ObjectGuid const& guid, bool is_AI);
+    void RemovePlayerbotAI(Player* player);
+    void OnDestructPlayer(Player* player);
 
     PlayerbotAI* GetPlayerbotAI(Player* player);
     PlayerbotMgr* GetPlayerbotMgr(Player* player);
+
+    // Removes the old values of the next bot. Only from the world thread: another bot can look at them from its map.
+    void ClearExpiredValues();
+    // This player logs out. No bot may keep a pointer to them, also not the bot of another player.
+    void ForgetMaster(Player* player);
 
 private:
     PlayerbotsMgr() = default;
@@ -132,8 +159,9 @@ private:
     PlayerbotsMgr(PlayerbotsMgr&&) = delete;
     PlayerbotsMgr& operator=(PlayerbotsMgr&&) = delete;
 
-    std::unordered_map<ObjectGuid, PlayerbotAIBase*> _playerbotsAIMap;
-    std::unordered_map<ObjectGuid, PlayerbotAIBase*> _playerbotsMgrMap;
+    std::vector<ObjectGuid> GetPlayersWithAI();
+
+    std::vector<ObjectGuid> _botsToClean;
 };
 
 #define sPlayerbotsMgr PlayerbotsMgr::instance()

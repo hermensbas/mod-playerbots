@@ -7,11 +7,16 @@
 #include "PlayerbotCommandServer.h"
 #include "IoContext.h"
 #include "RandomPlayerbotMgr.h"
+#include "WorldThread.h"
 #include <boost/asio.hpp>
 #include <boost/bind.hpp>
 #include <boost/smart_ptr.hpp>
 #include <boost/thread/thread.hpp>
+#include <chrono>
 #include <cstdlib>
+#include <future>
+#include <memory>
+#include <string>
 
 using boost::asio::ip::tcp;
 typedef boost::shared_ptr<tcp::socket> socket_ptr;
@@ -22,9 +27,13 @@ bool ReadLine(socket_ptr sock, std::string* buffer, std::string* line)
     std::string::iterator pos;
     while ((pos = find(buffer->begin(), buffer->end(), '\n')) == buffer->end())
     {
+        constexpr size_t MAX_LINE = 4096;
+        if (buffer->size() > MAX_LINE)
+            return false;
+
         char buf[1025];
         boost::system::error_code error;
-        size_t n = sock->read_some(boost::asio::buffer(buf), error);
+        size_t n = sock->read_some(boost::asio::buffer(buf, sizeof(buf) - 1), error);  // one byte for the end
         if (n == static_cast<size_t>(-1) || error == boost::asio::error::eof)
             return false;
         else if (error)
@@ -39,6 +48,18 @@ bool ReadLine(socket_ptr sock, std::string* buffer, std::string* line)
     return true;
 }
 
+// The maps and the logins change the bots all the time, so only the world thread can look for one.
+std::string Ask(std::string const& request)
+{
+    auto const answer = std::make_shared<std::promise<std::string>>();
+    std::future<std::string> result = answer->get_future();
+    WorldThread::Add([answer, request]()
+                     { answer->set_value(RandomPlayerbotMgr::instance().HandleRemoteCommand(request)); });
+
+    constexpr std::chrono::seconds MAX_WAIT(10);
+    return result.wait_for(MAX_WAIT) == std::future_status::ready ? result.get() : "no answer";
+}
+
 void session(socket_ptr sock)
 {
     try
@@ -46,7 +67,7 @@ void session(socket_ptr sock)
         std::string buffer, request;
         while (ReadLine(sock, &buffer, &request))
         {
-            std::string const response = RandomPlayerbotMgr::instance().HandleRemoteCommand(request) + "\n";
+            std::string const response = Ask(request) + "\n";
             boost::asio::write(*sock, boost::asio::buffer(response.c_str(), response.size()));
             request = "";
         }
@@ -59,7 +80,8 @@ void session(socket_ptr sock)
 
 void server(Acore::Asio::IoContext& io_service, short port)
 {
-    tcp::acceptor a(io_service, tcp::endpoint(tcp::v4(), port));
+    // There is no password, so only programs on this computer can connect.
+    tcp::acceptor a(io_service, tcp::endpoint(boost::asio::ip::address_v4::loopback(), port));
     for (;;)
     {
         socket_ptr sock(new tcp::socket(io_service));
