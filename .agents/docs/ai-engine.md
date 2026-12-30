@@ -84,3 +84,14 @@ change, confirm:
 
 Check without a build: grep the creator tables for each new name, and grep `NextAction("`,
 `TriggerNode("`, and `addStrategy("` for each consumer.
+
+## What a player told a bot
+
+`PlayerbotRepository` stores the **complete** list of strategies, not only the changes, and the values such as `range`.
+
+- `ResetStrategies()` gives the default ones. `ResetStrategies(true)` puts the stored list on top. Take the second one
+  when the bot is still the same: another leader, a duel, the end of a battleground.
+- **In a battleground a bot has other strategies.** `Save` leaves the stored list alone there, or the bot stands still
+  in the world after it.
+- **A new build** needs its own strategies: `ChangeTalentsAction::ResetForNewBuild` deletes the stored list first.
+- A random bot uses its stored list only while it has a player.
