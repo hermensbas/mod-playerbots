@@ -41,6 +41,7 @@ public:
 };
 
 BUFF_TRIGGER(UnbreakableArmorTrigger, "unbreakable armor");
+BUFF_TRIGGER(DeathchillTrigger, "deathchill");
 class PlagueStrikeDebuffOnAttackerTrigger : public DebuffOnMeleeAttackerTrigger
 {
 public:
@@ -109,6 +110,12 @@ public:
     HowlingBlastTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "howling blast", 1, true) {}
 };
 
+class AntiMagicShellTrigger : public DeflectSpellTrigger
+{
+public:
+    AntiMagicShellTrigger(PlayerbotAI* botAI) : DeflectSpellTrigger(botAI, "anti-magic shell") {}
+};
+
 class MindFreezeInterruptSpellTrigger : public InterruptSpellTrigger
 {
 public:
@@ -133,10 +140,21 @@ public:
     MindFreezeOnEnemyHealerTrigger(PlayerbotAI* botAI) : InterruptEnemyHealerTrigger(botAI, "mind freeze") {}
 };
 
-class ChainsOfIceSnareTrigger : public SnareTargetTrigger
+// The enemy comes to the bot, and not the bot to the others next to it. In a group only against players, because it is a
+// taunt too.
+class DeathGripTrigger : public SpellCanBeCastTrigger
 {
 public:
-    ChainsOfIceSnareTrigger(PlayerbotAI* botAI) : SnareTargetTrigger(botAI, "chains of ice") {}
+    DeathGripTrigger(PlayerbotAI* botAI) : SpellCanBeCastTrigger(botAI, "death grip") {}
+    bool IsActive() override;
+};
+
+// The target gets away: a player out of reach, or a creature that runs for help.
+class ChainsOfIceTrigger : public DebuffTrigger
+{
+public:
+    ChainsOfIceTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "chains of ice") {}
+    bool IsActive() override;
 };
 
 class StrangulateOnEnemyHealerTrigger : public InterruptEnemyHealerTrigger
@@ -199,10 +217,25 @@ public:
     ArmyOfTheDeadTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "army of the dead") {}
 };
 
+class RaiseAllyTrigger : public SpellTrigger
+{
+public:
+    RaiseAllyTrigger(PlayerbotAI* botAI) : SpellTrigger(botAI, "raise ally", 2) {}
+    bool IsActive() override;
+};
+
 class HysteriaNoCooldownTrigger : public SpellNoCooldownTrigger
 {
 public:
     HysteriaNoCooldownTrigger(PlayerbotAI* botAI) : SpellNoCooldownTrigger(botAI, "hysteria") {}
+};
+
+// Takes the enemies out of the fight that the death knight cannot hold.
+class HungeringColdTrigger : public SpellCanBeCastTrigger
+{
+public:
+    HungeringColdTrigger(PlayerbotAI* botAI) : SpellCanBeCastTrigger(botAI, "hungering cold") {}
+    bool IsActive() override;
 };
 
 #endif

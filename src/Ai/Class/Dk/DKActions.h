@@ -84,6 +84,7 @@ class CastPestilenceAction : public CastSpellAction
 {
 public:
     CastPestilenceAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "pestilence") {}
+    bool isUseful() override;
     ActionThreatType getThreatType() override { return ActionThreatType::None; }
 };
 
@@ -159,16 +160,27 @@ public:
 BEGIN_MELEE_SPELL_ACTION(CastCorpseExplosionAction, "corpse explosion")
 END_SPELL_ACTION()
 
-BEGIN_MELEE_SPELL_ACTION(CastAntiMagicShellAction, "anti magic shell")
+class CastAntiMagicShellAction : public CastBuffSpellAction
+{
+public:
+    CastAntiMagicShellAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "anti-magic shell") {}
+};
+
+BEGIN_MELEE_SPELL_ACTION(CastAntiMagicZoneAction, "anti-magic zone")
 END_SPELL_ACTION()
 
-BEGIN_MELEE_SPELL_ACTION(CastAntiMagicZoneAction, "anti magic zone")
-END_SPELL_ACTION()
-
+// 20 yards, less than the range that the bot takes for a spell.
 class CastChainsOfIceAction : public CastSpellAction
 {
 public:
     CastChainsOfIceAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "chains of ice") {}
+    bool isUseful() override;
+};
+
+class CastLichborneAction : public CastBuffSpellAction
+{
+public:
+    CastLichborneAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "lichborne") {}
 };
 
 class CastHungeringColdAction : public CastMeleeSpellAction
@@ -229,6 +241,9 @@ class CastDeathAndDecayAction : public CastSpellAction
 {
 public:
     CastDeathAndDecayAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "death and decay") {}
+    bool isUseful() override;
+    // It costs three runes. Alone against one enemy they are for the diseases and the strikes.
+    static bool IsWorthTheRunes(PlayerbotAI* botAI);
     // ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
 };
 
@@ -317,10 +332,16 @@ public:
     CastMindFreezeAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "mind freeze") {}
 };
 
-class CastStrangulateAction : public CastMeleeSpellAction
+class CastStrangulateAction : public CastSpellAction
 {
 public:
-    CastStrangulateAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "strangulate") {}
+    CastStrangulateAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "strangulate") {}
+};
+
+class CastStrangulateOnEnemyHealerAction : public CastSpellOnEnemyHealerAction
+{
+public:
+    CastStrangulateOnEnemyHealerAction(PlayerbotAI* botAI) : CastSpellOnEnemyHealerAction(botAI, "strangulate") {}
 };
 
 class CastMindFreezeOnEnemyHealerAction : public CastSpellOnEnemyHealerAction
@@ -339,6 +360,20 @@ class CastBloodTapAction : public CastMeleeSpellAction
 {
 public:
     CastBloodTapAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "blood tap") {}
+};
+
+// A player of its group who died in this fight goes on as a ghoul for 5 minutes. The dead player steers the ghoul, so
+// it is not for a bot.
+class CastRaiseAllyAction : public CastSpellAction
+{
+public:
+    CastRaiseAllyAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "raise ally") {}
+
+    Unit* GetTarget() override { return FindTarget(botAI); }
+    ActionThreatType getThreatType() override { return ActionThreatType::None; }
+    bool Execute(Event event) override;
+
+    static Unit* FindTarget(PlayerbotAI* botAI);
 };
 
 class CastHysteriaAction : public CastSpellAction

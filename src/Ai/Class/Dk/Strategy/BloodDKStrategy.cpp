@@ -92,7 +92,7 @@ std::vector<NextAction> BloodDKStrategy::getDefaultActions()
 {
     return {
         NextAction("rune strike", ACTION_DEFAULT + 0.6f),
-        NextAction("icy touch", ACTION_DEFAULT + 0.5f),
+        NextAction("death strike", ACTION_DEFAULT + 0.5f),
         NextAction("heart strike", ACTION_DEFAULT + 0.4f),
         NextAction("dancing rune weapon", ACTION_DEFAULT + 0.3f),
         NextAction("death coil", ACTION_DEFAULT + 0.2f),
@@ -142,10 +142,13 @@ void BloodDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             "low health",
             {
                 NextAction("army of the dead", ACTION_HIGH + 4),
+                NextAction("mark of blood", ACTION_HIGH + 3.5f),
                 NextAction("death strike", ACTION_HIGH + 3)
             }
         )
     );
+    // Every hit of the enemy heals the one that it hits.
+    triggers.push_back(new TriggerNode("medium health", { NextAction("mark of blood", ACTION_HIGH + 3.5f) }));
     triggers.push_back(
         new TriggerNode(
             "critical health",
@@ -178,4 +181,6 @@ void BloodDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             }
         )
     );
+    // Only a rune that Death Strike does not need.
+    triggers.push_back(new TriggerNode("high frost rune", { NextAction("icy touch", ACTION_DEFAULT + 0.15f) }));
 }

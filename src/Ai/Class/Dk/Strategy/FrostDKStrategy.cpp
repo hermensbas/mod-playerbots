@@ -100,6 +100,10 @@ void FrostDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     GenericDKStrategy::InitTriggers(triggers);
 
+    triggers.push_back(new TriggerNode("hungering cold", { NextAction("hungering cold", ACTION_HIGH + 6) }));
+    // The next Obliterate is a critical hit.
+    triggers.push_back(new TriggerNode("deathchill", { NextAction("deathchill", ACTION_DEFAULT + 0.8f) }));
+
     triggers.push_back(
         new TriggerNode(
             "unbreakable armor",

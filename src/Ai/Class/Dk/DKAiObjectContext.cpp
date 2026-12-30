@@ -7,6 +7,7 @@
 #include "DKAiObjectContext.h"
 #include "BloodDKStrategy.h"
 #include "DKActions.h"
+#include "DKRuneforge.h"
 #include "DKTriggers.h"
 #include "DeathKnightPullStrategy.h"
 #include "FrostDKStrategy.h"
@@ -71,14 +72,21 @@ public:
         creators["plague strike 3s"] = &DeathKnightTriggerFactoryInternal::plague_strike_3s;
         creators["dd cd and plague strike 3s"] = &DeathKnightTriggerFactoryInternal::dd_cd_and_plague_strike_3s;
         creators["horn of winter"] = &DeathKnightTriggerFactoryInternal::horn_of_winter;
+        creators["can runeforge"] = &DeathKnightTriggerFactoryInternal::can_runeforge;
         creators["mind freeze"] = &DeathKnightTriggerFactoryInternal::mind_freeze;
+        creators["anti-magic shell"] = &DeathKnightTriggerFactoryInternal::anti_magic_shell;
         creators["mind freeze on enemy healer"] = &DeathKnightTriggerFactoryInternal::mind_freeze_on_enemy_healer;
+        creators["rune strike"] = &DeathKnightTriggerFactoryInternal::rune_strike;
         creators["strangulate"] = &DeathKnightTriggerFactoryInternal::strangulate;
         creators["strangulate on enemy healer"] = &DeathKnightTriggerFactoryInternal::strangulate_on_enemy_healer;
         creators["blood tap"] = &DeathKnightTriggerFactoryInternal::blood_tap;
         creators["raise dead"] = &DeathKnightTriggerFactoryInternal::raise_dead;
+        creators["raise ally"] = &DeathKnightTriggerFactoryInternal::raise_ally;
         creators["chains of ice"] = &DeathKnightTriggerFactoryInternal::chains_of_ice;
+        creators["death grip"] = &DeathKnightTriggerFactoryInternal::death_grip;
         creators["unbreakable armor"] = &DeathKnightTriggerFactoryInternal::unbreakable_armor;
+        creators["deathchill"] = &DeathKnightTriggerFactoryInternal::deathchill;
+        creators["hungering cold"] = &DeathKnightTriggerFactoryInternal::hungering_cold;
         creators["high blood rune"] = &DeathKnightTriggerFactoryInternal::high_blood_rune;
         creators["high frost rune"] = &DeathKnightTriggerFactoryInternal::high_frost_rune;
         creators["high unholy rune"] = &DeathKnightTriggerFactoryInternal::high_unholy_rune;
@@ -115,7 +123,10 @@ private:
     static Trigger* icy_touch_on_attacker(PlayerbotAI* botAI) { return new IcyTouchDebuffOnAttackerTrigger(botAI); }
     static Trigger* improved_icy_talons(PlayerbotAI* botAI) { return new ImprovedIcyTalonsTrigger(botAI); }
     static Trigger* horn_of_winter(PlayerbotAI* botAI) { return new HornOfWinterTrigger(botAI); }
+    static Trigger* can_runeforge(PlayerbotAI* botAI) { return new CanRuneforgeTrigger(botAI); }
     static Trigger* mind_freeze(PlayerbotAI* botAI) { return new MindFreezeInterruptSpellTrigger(botAI); }
+    static Trigger* anti_magic_shell(PlayerbotAI* botAI) { return new AntiMagicShellTrigger(botAI); }
+    static Trigger* rune_strike(PlayerbotAI* botAI) { return new RuneStrikeTrigger(botAI); }
     static Trigger* mind_freeze_on_enemy_healer(PlayerbotAI* botAI)
     {
         return new MindFreezeOnEnemyHealerTrigger(botAI);
@@ -127,8 +138,12 @@ private:
     }
     static Trigger* blood_tap(PlayerbotAI* botAI) { return new BloodTapTrigger(botAI); }
     static Trigger* raise_dead(PlayerbotAI* botAI) { return new RaiseDeadTrigger(botAI); }
-    static Trigger* chains_of_ice(PlayerbotAI* botAI) { return new ChainsOfIceSnareTrigger(botAI); }
+    static Trigger* raise_ally(PlayerbotAI* botAI) { return new RaiseAllyTrigger(botAI); }
+    static Trigger* chains_of_ice(PlayerbotAI* botAI) { return new ChainsOfIceTrigger(botAI); }
+    static Trigger* death_grip(PlayerbotAI* botAI) { return new DeathGripTrigger(botAI); }
     static Trigger* unbreakable_armor(PlayerbotAI* botAI) { return new UnbreakableArmorTrigger(botAI); }
+    static Trigger* deathchill(PlayerbotAI* botAI) { return new DeathchillTrigger(botAI); }
+    static Trigger* hungering_cold(PlayerbotAI* botAI) { return new HungeringColdTrigger(botAI); }
     static Trigger* high_blood_rune(PlayerbotAI* botAI) { return new HighBloodRuneTrigger(botAI); }
     static Trigger* high_frost_rune(PlayerbotAI* botAI) { return new HighFrostRuneTrigger(botAI); }
     static Trigger* high_unholy_rune(PlayerbotAI* botAI) { return new HighUnholyRuneTrigger(botAI); }
@@ -161,10 +176,11 @@ public:
         creators["death and decay"] = &DeathKnightAiObjectContextInternal::death_and_decay;
         creators["unholy presence"] = &DeathKnightAiObjectContextInternal::unholy_presence;
         creators["raise dead"] = &DeathKnightAiObjectContextInternal::raise_dead;
+        creators["raise ally"] = &DeathKnightAiObjectContextInternal::raise_ally;
         creators["army of the dead"] = &DeathKnightAiObjectContextInternal::army_of_the_dead;
         creators["summon gargoyle"] = &DeathKnightAiObjectContextInternal::summon_gargoyle;
-        creators["anti magic shell"] = &DeathKnightAiObjectContextInternal::anti_magic_shell;
-        creators["anti magic zone"] = &DeathKnightAiObjectContextInternal::anti_magic_zone;
+        creators["anti-magic shell"] = &DeathKnightAiObjectContextInternal::anti_magic_shell;
+        creators["anti-magic zone"] = &DeathKnightAiObjectContextInternal::anti_magic_zone;
         creators["ghoul frenzy"] = &DeathKnightAiObjectContextInternal::ghoul_frenzy;
         creators["corpse explosion"] = &DeathKnightAiObjectContextInternal::corpse_explosion;
         // Frost
@@ -177,13 +193,16 @@ public:
         creators["rune strike"] = &DeathKnightAiObjectContextInternal::rune_strike;
         // creators["icy clutch"] = &DeathKnightAiObjectContextInternal::icy_clutch;
         creators["horn of winter"] = &DeathKnightAiObjectContextInternal::horn_of_winter;
+        creators["runeforge"] = &DeathKnightAiObjectContextInternal::runeforge;
         creators["killing machine"] = &DeathKnightAiObjectContextInternal::killing_machine;
         creators["frost presence"] = &DeathKnightAiObjectContextInternal::frost_presence;
         creators["deathchill"] = &DeathKnightAiObjectContextInternal::deathchill;
         creators["icebound fortitude"] = &DeathKnightAiObjectContextInternal::icebound_fortitude;
         creators["mind freeze"] = &DeathKnightAiObjectContextInternal::mind_freeze;
+        creators["mind freeze on enemy healer"] = &DeathKnightAiObjectContextInternal::mind_freeze_on_enemy_healer;
         creators["empower rune weapon"] = &DeathKnightAiObjectContextInternal::empower_rune_weapon;
         creators["hungering cold"] = &DeathKnightAiObjectContextInternal::hungering_cold;
+        creators["lichborne"] = &DeathKnightAiObjectContextInternal::lichborne;
         creators["unbreakable armor"] = &DeathKnightAiObjectContextInternal::unbreakable_armor;
         creators["improved icy talons"] = &DeathKnightAiObjectContextInternal::improved_icy_talons;
         // blood
@@ -191,9 +210,10 @@ public:
         creators["blood tap"] = &DeathKnightAiObjectContextInternal::blood_tap;
         creators["pestilence"] = &DeathKnightAiObjectContextInternal::pestilence;
         creators["strangulate"] = &DeathKnightAiObjectContextInternal::strangulate;
+        creators["strangulate on enemy healer"] = &DeathKnightAiObjectContextInternal::strangulate_on_enemy_healer;
         creators["blood boil"] = &DeathKnightAiObjectContextInternal::blood_boil;
         creators["heart strike"] = &DeathKnightAiObjectContextInternal::heart_strike;
-        creators["mark of_blood"] = &DeathKnightAiObjectContextInternal::mark_of_blood;
+        creators["mark of blood"] = &DeathKnightAiObjectContextInternal::mark_of_blood;
         creators["blood presence"] = &DeathKnightAiObjectContextInternal::blood_presence;
         creators["rune tap"] = &DeathKnightAiObjectContextInternal::rune_tap;
         creators["vampiric blood"] = &DeathKnightAiObjectContextInternal::vampiric_blood;
@@ -217,6 +237,7 @@ private:
     static Action* death_and_decay(PlayerbotAI* botAI) { return new CastDeathAndDecayAction(botAI); }
     static Action* unholy_presence(PlayerbotAI* botAI) { return new CastUnholyPresenceAction(botAI); }
     static Action* raise_dead(PlayerbotAI* botAI) { return new CastRaiseDeadAction(botAI); }
+    static Action* raise_ally(PlayerbotAI* botAI) { return new CastRaiseAllyAction(botAI); }
     static Action* army_of_the_dead(PlayerbotAI* botAI) { return new CastArmyOfTheDeadAction(botAI); }
     static Action* summon_gargoyle(PlayerbotAI* botAI) { return new CastSummonGargoyleAction(botAI); }
     static Action* anti_magic_shell(PlayerbotAI* botAI) { return new CastAntiMagicShellAction(botAI); }
@@ -233,6 +254,7 @@ private:
     static Action* rune_strike(PlayerbotAI* botAI) { return new CastRuneStrikeAction(botAI); }
     // static Action* icy_clutch(PlayerbotAI* botAI) { return new CastIcyClutchAction(botAI); }
     static Action* horn_of_winter(PlayerbotAI* botAI) { return new CastHornOfWinterAction(botAI); }
+    static Action* runeforge(PlayerbotAI* botAI) { return new RuneforgeAction(botAI); }
     static Action* killing_machine(PlayerbotAI* botAI) { return new CastKillingMachineAction(botAI); }
     static Action* frost_presence(PlayerbotAI* botAI) { return new CastFrostPresenceAction(botAI); }
     static Action* deathchill(PlayerbotAI* botAI) { return new CastDeathchillAction(botAI); }
@@ -240,6 +262,7 @@ private:
     static Action* mind_freeze(PlayerbotAI* botAI) { return new CastMindFreezeAction(botAI); }
     static Action* empower_rune_weapon(PlayerbotAI* botAI) { return new CastEmpowerRuneWeaponAction(botAI); }
     static Action* hungering_cold(PlayerbotAI* botAI) { return new CastHungeringColdAction(botAI); }
+    static Action* lichborne(PlayerbotAI* botAI) { return new CastLichborneAction(botAI); }
     static Action* unbreakable_armor(PlayerbotAI* botAI) { return new CastUnbreakableArmorAction(botAI); }
     static Action* improved_icy_talons(PlayerbotAI* botAI) { return new CastImprovedIcyTalonsAction(botAI); }
     // blood
@@ -247,6 +270,10 @@ private:
     static Action* blood_tap(PlayerbotAI* botAI) { return new CastBloodTapAction(botAI); }
     static Action* pestilence(PlayerbotAI* botAI) { return new CastPestilenceAction(botAI); }
     static Action* strangulate(PlayerbotAI* botAI) { return new CastStrangulateAction(botAI); }
+    static Action* strangulate_on_enemy_healer(PlayerbotAI* botAI)
+    {
+        return new CastStrangulateOnEnemyHealerAction(botAI);
+    }
     static Action* blood_boil(PlayerbotAI* botAI) { return new CastBloodBoilAction(botAI); }
     static Action* heart_strike(PlayerbotAI* botAI) { return new CastHeartStrikeAction(botAI); }
     static Action* mark_of_blood(PlayerbotAI* botAI) { return new CastMarkOfBloodAction(botAI); }

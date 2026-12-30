@@ -14,7 +14,7 @@ public:
     GenericDKStrategyActionNodeFactory()
     {
         creators["killing machine"] = &killing_machine;
-        creators["anti magic zone"] = &anti_magic_zone;
+        creators["anti-magic zone"] = &anti_magic_zone;
         creators["death grip"] = &death_grip;
     }
 
@@ -37,9 +37,9 @@ private:
 
     static ActionNode* anti_magic_zone([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode("anti magic zone",
+        return new ActionNode("anti-magic zone",
                               /*P*/ {},
-                              /*A*/ { NextAction("anti magic shell") },
+                              /*A*/ { NextAction("anti-magic shell") },
                               /*C*/ {});
     }
 };
@@ -55,11 +55,25 @@ void GenericDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(
         new TriggerNode("mind freeze", { NextAction("mind freeze", ACTION_HIGH + 1) }));
+    // Mind Freeze is for melee range and has a short cooldown, so it comes first.
+    triggers.push_back(
+        new TriggerNode("strangulate", { NextAction("strangulate", ACTION_HIGH + 0.95f) }));
+    triggers.push_back(
+        new TriggerNode("strangulate on enemy healer",
+                        { NextAction("strangulate on enemy healer", ACTION_HIGH + 0.95f) }));
+    // When Mind Freeze is not ready or the spell cannot be interrupted.
+    triggers.push_back(
+        new TriggerNode("anti-magic shell", { NextAction("anti-magic shell", ACTION_HIGH + 0.9f) }));
     triggers.push_back(
         new TriggerNode("mind freeze on enemy healer",
                         { NextAction("mind freeze on enemy healer", ACTION_HIGH + 1) }));
+    triggers.push_back(new TriggerNode("death grip", { NextAction("death grip", ACTION_HIGH + 3) }));
+    triggers.push_back(
+        new TriggerNode("chains of ice", { NextAction("chains of ice", ACTION_HIGH + 2.5f) }));
     triggers.push_back(new TriggerNode(
         "horn of winter", { NextAction("horn of winter", ACTION_NORMAL + 1) }));
+    triggers.push_back(new TriggerNode("fear charm sleep", { NextAction("lichborne", ACTION_EMERGENCY + 1) }));
+    triggers.push_back(new TriggerNode("raise ally", { NextAction("raise ally", ACTION_HIGH + 8) }));
     triggers.push_back(new TriggerNode("critical health",
                                        { NextAction("raise dead", ACTION_HIGH + 6),
                                          NextAction("death pact", ACTION_HIGH + 5) }));
