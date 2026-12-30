@@ -3,9 +3,8 @@
  * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
  * or (at your option) any later version.
  *
- * Ported with permission from Dustin HendricksonBased from mod-player-bot-level-brackets
- * and mod-player-bot-reset modules with contributors NoxMax (level reset), jimm0thy (friend-list exclusion),
- * Jered Little (arena-team exclusion).
+ * Ported with permission from Dustin HendricksonBased from the mod-player-bot-level-brackets
+ * module with contributors jimm0thy (friend-list exclusion), Jered Little (arena-team exclusion).
  */
 
 #ifndef PLAYERBOTS_RANDOMBOTLEVELMGR_H
@@ -18,8 +17,7 @@
 
 class Player;
 
-// Owns two ported sub-features: periodic redistribution of random bots across per-faction level
-// brackets, and resetting random bots that reach max level. Config lives in PlayerbotAIConfig;
+// Periodic redistribution of random bots across per-faction level brackets. Config lives in PlayerbotAIConfig;
 // this class holds the runtime working state (working bracket copies, pending-reset queue, timers).
 class RandomBotLevelMgr
 {
@@ -34,8 +32,7 @@ public:
     void LoadConfig();
     void LogStartupSummary() const;
     void Update(uint32 diff);
-    void OnBotLogin(Player* player);
-    void OnBotLevelChanged(Player* player, uint8 oldLevel);
+    uint8 GetLevelForNewBot(Player* bot);
     void OnPlayerLogout(Player* player);
 
 private:
@@ -53,11 +50,12 @@ private:
     struct PendingResetEntry
     {
         ObjectGuid botGuid;
+        int fromRange;  // -1: in none of the ranges
         int targetRange;
         TeamId team;
     };
 
-    // ---- Level brackets sub-feature ----
+    bool CountsForBrackets(Player* player) const;
     std::vector<LevelBracketConfig>& GetFactionRanges(TeamId team);
     void ClampAndBalanceBrackets();
     void ApplyBracketWeights(std::vector<LevelBracketConfig>& ranges, std::vector<float> const& weights);
@@ -70,15 +68,9 @@ private:
         std::vector<std::vector<Player*>>& botsByRange);
     void RedistributeSurplusBots(std::vector<Player*>& sourceBots, int fromRange, TeamId team,
         std::vector<int>& actualCounts, std::vector<int> const& desiredCounts, std::vector<int> const& targetRanges);
-    void ProcessPendingLevelResets();
+    bool ProcessPendingLevelReset();
 
-    // ---- Level reset sub-feature ----
-    uint8 ComputeResetChance(uint8 level) const;
-    void ResetBot(Player* player, uint8 currentLevel);
-    void SkipBotLevel(Player* player, uint8 currentLevel);
-    void RunResetPlayedTimeCheck();
-
-    // Level brackets: working copies, since dynamic distribution and the clamp/rebalance pass
+    // Working copies, since dynamic distribution and the clamp/rebalance pass
     // mutate percentages at runtime and must never write back into PlayerbotAIConfig.
     std::vector<LevelBracketConfig> _allianceRanges;
     std::vector<LevelBracketConfig> _hordeRanges;
@@ -88,12 +80,12 @@ private:
     std::vector<PendingResetEntry> _pendingLevelResets;
     std::vector<uint32> _socialFriendsList;
 
-    uint32 _bracketsTimer = 0; // Level brackets: distribution adjustments
-    uint32 _flaggedTimer = 0;  // Level brackets: pending reset checks
-    uint32 _resetTimer = 0;    // Level reset: played-time based reset checks
+    uint32 _bracketsTimer = 0; // distribution adjustments
+    uint32 _flaggedTimer = 0;  // pending reset checks
+    uint32 _resetsLeft = 0;    // how many bots can still get another level in this check
 };
 
-// Registers the random bot level brackets + level reset world/player scripts.
+// Registers the random bot level brackets world/player scripts.
 void AddSC_randombot_level_mgr();
 
 #endif // PLAYERBOTS_RANDOMBOTLEVELMGR_H

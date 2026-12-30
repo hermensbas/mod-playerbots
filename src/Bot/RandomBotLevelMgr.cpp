@@ -3,9 +3,8 @@
  * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
  * or (at your option) any later version.
  *
- * Ported with permission from Dustin HendricksonBased from mod-player-bot-level-brackets
- * and mod-player-bot-reset modules with contributors NoxMax (level reset), jimm0thy (friend-list exclusion),
- * Jered Little (arena-team exclusion).
+ * Ported with permission from Dustin HendricksonBased from the mod-player-bot-level-brackets
+ * module with contributors jimm0thy (friend-list exclusion), Jered Little (arena-team exclusion).
  */
 
 #include "RandomBotLevelMgr.h"
@@ -66,6 +65,13 @@ static bool BotInArenaTeam(Player* bot)
     return false;
 }
 
+// Its old zone does not fit any more. With AutoTeleportForLevel a bot does this at every new level.
+static void TeleportToNewLevel(Player* bot)
+{
+    if (!sPlayerbotAIConfig.AutoTeleportForLevel)
+        sRandomPlayerbotMgr.RandomTeleportForLevel(bot);
+}
+
 // Checks if a bot is currently in a safe state to perform a level reset (alive, not in combat, not
 // in a battleground/arena/dungeon queue or flight, and grouped only with other bots).
 static bool IsBotSafeForLevelReset(Player* bot)
@@ -106,7 +112,10 @@ static bool IsBotSafeForLevelReset(Player* bot)
                 return false;
         }
     }
-    return true;
+
+    // A player must not see how it gets another level.
+    PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
+    return !botAI || !botAI->HasPlayerNearby();
 }
 
 // =============================================================================
@@ -148,29 +157,6 @@ void RandomBotLevelMgr::LogStartupSummary() const
         for (uint8 i = 0; i < _numRanges; ++i)
             LOG_DEBUG("playerbots", "[RandomBotLevelMgr] Horde Range {}: {}-{}, Desired Percentage: {}%", i + 1,
                 _hordeRanges[i].Lower, _hordeRanges[i].Upper, _hordeRanges[i].Pct);
-    }
-
-    if (!sPlayerbotAIConfig.ResetBotLevelEnabled)
-        LOG_INFO("playerbots", "[RandomBotLevelMgr] Level reset sub-feature disabled via configuration.");
-    else
-    {
-        LOG_INFO("playerbots",
-            "[RandomBotLevelMgr] Level reset loaded. MaxLevel = {} ({}), ResetToLevel = {}, SkipFromLevel = {} ({}), "
-            "SkipToLevel = {}, ResetChance = {}%, ScaledChance = {}, RestrictTimePlayed = {}, "
-            "IgnoreGuildBotsWithRealPlayers = {}, ExcludedNames = {}.",
-            static_cast<int>(sPlayerbotAIConfig.ResetBotLevelMaxLevel),
-            sPlayerbotAIConfig.ResetBotLevelMaxLevel > 0 ? "Enabled" : "Disabled",
-            static_cast<int>(sPlayerbotAIConfig.ResetBotLevelResetTo),
-            static_cast<int>(sPlayerbotAIConfig.ResetBotLevelSkipFrom),
-            sPlayerbotAIConfig.ResetBotLevelSkipFrom > 0 ? "Enabled" : "Disabled",
-            static_cast<int>(sPlayerbotAIConfig.ResetBotLevelSkipTo),
-            static_cast<int>(sPlayerbotAIConfig.ResetBotLevelChance),
-            sPlayerbotAIConfig.ResetBotLevelScaledChance ? "Enabled" : "Disabled",
-            sPlayerbotAIConfig.ResetBotLevelRestrictTimePlayed ? "Enabled" : "Disabled",
-            sPlayerbotAIConfig.ResetBotLevelIgnoreGuildWithRealPlayers ? "Enabled" : "Disabled",
-            sPlayerbotAIConfig.ResetBotLevelExcludeNames.empty()
-                ? "None"
-                : std::to_string(sPlayerbotAIConfig.ResetBotLevelExcludeNames.size()) + " names");
     }
 }
 
@@ -355,6 +341,11 @@ void RandomBotLevelMgr::AdjustBotToRange(Player* bot, int targetRangeIndex, Team
         tempFactory.InitTalentsTree(false, true, true);
     }
 
+    TeleportToNewLevel(bot);
+
+    // Otherwise a bot that comes to level 1 or 2 looks like a new one, and gets another level again.
+    sRandomPlayerbotMgr.SetValue(bot, "level", newLevel);
+
     PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
     LOG_TRACE("playerbots",
         "[RandomBotLevelMgr] AdjustBotToRange: {} Bot '{}' - {} ({}) adjusted to level {} (target range {}-{}).",
@@ -469,7 +460,7 @@ int RandomBotLevelMgr::GetOrFlagPlayerBracket(Player* player)
             }
         }
         if (!alreadyFlagged)
-            _pendingLevelResets.push_back({guid, targetRange, team});
+            _pendingLevelResets.push_back({guid, -1, targetRange, team});
     }
 
     return -1;
@@ -504,7 +495,7 @@ void RandomBotLevelMgr::RedistributeSurplusBots(std::vector<Player*>& sourceBots
             }
         }
         if (!alreadyFlagged)
-            _pendingLevelResets.push_back({botGuid, targetRange, team});
+            _pendingLevelResets.push_back({botGuid, fromRange, targetRange, team});
 
         actualCounts[fromRange]--;
         actualCounts[targetRange]++;
@@ -555,6 +546,74 @@ void RandomBotLevelMgr::ProcessFactionDistribution(TeamId team, uint32 totalBots
         RedistributeSurplusBots(safeBots, i, team, actualCounts, desiredCounts, targetRanges);
         RedistributeSurplusBots(flaggedBots, i, team, actualCounts, desiredCounts, targetRanges);
     }
+}
+
+// The bots that the table is about.
+bool RandomBotLevelMgr::CountsForBrackets(Player* player) const
+{
+    if (!player || !player->IsInWorld() || !sRandomPlayerbotMgr.IsRandomBot(player))
+        return false;
+
+    // It gets another level soon. Counted here, it would get two.
+    if (RandomPlayerbotMgr::IsNewBot(player))
+        return false;
+
+    if (IsNameInExcludeList(player, sPlayerbotAIConfig.LevelBracketsExcludeNames))
+        return false;
+
+    PlayerbotAI* botAI = GET_PLAYERBOT_AI(player);
+    if (sPlayerbotAIConfig.LevelBracketsIgnoreGuildWithRealPlayers && botAI && botAI->IsInRealGuild())
+        return false;
+
+    if (sPlayerbotAIConfig.LevelBracketsIgnoreFriendListed && BotInFriendList(player, _socialFriendsList))
+        return false;
+
+    return !sPlayerbotAIConfig.LevelBracketsIgnoreArenaTeamBots || !BotInArenaTeam(player);
+}
+
+// The first level of a new bot, from the range that misses the most bots now. Then the brackets do not have to move it
+// again. 0 when the brackets are off or have no range for it.
+uint8 RandomBotLevelMgr::GetLevelForNewBot(Player* bot)
+{
+    TeamId const team = bot->GetTeamId();
+    if (!sPlayerbotAIConfig.LevelBracketsEnabled || (team != TEAM_ALLIANCE && team != TEAM_HORDE))
+        return 0;
+
+    std::vector<int> counts(_numRanges, 0);
+    int total = 1;  // the bot itself
+    for (auto const& itr : ObjectAccessor::GetPlayers())
+    {
+        Player* other = itr.second;
+        if (other == bot || !CountsForBrackets(other) || other->GetTeamId() != team)
+            continue;
+
+        ++total;
+        int const range = GetLevelRangeIndex(other->GetLevel(), team);
+        if (range >= 0)
+            ++counts[range];
+    }
+
+    uint8 const lowest = bot->getClass() == CLASS_DEATH_KNIGHT
+                             ? static_cast<uint8>(sWorld->getIntConfig(CONFIG_START_HEROIC_PLAYER_LEVEL))
+                             : 1;
+    LevelBracketConfig const* best = nullptr;
+    float mostMissing = 0.0f;
+    std::vector<LevelBracketConfig> const& ranges = GetFactionRanges(team);
+    for (uint8 i = 0; i < _numRanges; ++i)
+    {
+        LevelBracketConfig const& range = ranges[i];
+        if (!range.Pct || range.Lower > range.Upper || range.Upper < lowest)
+            continue;
+
+        float const missing = range.Pct / 100.0f * total - counts[i];
+        if (!best || missing > mostMissing)
+        {
+            best = &range;
+            mostMissing = missing;
+        }
+    }
+
+    return best ? urand(std::max(best->Lower, lowest), best->Upper) : 0;
 }
 
 // Runs the periodic bot level distribution pass: optionally recalculates dynamic bracket
@@ -659,19 +718,7 @@ void RandomBotLevelMgr::RunLevelBracketsDistribution()
     for (auto const& itr : allPlayers)
     {
         Player* player = itr.second;
-        if (!player || !player->IsInWorld())
-            continue;
-        if (!sRandomPlayerbotMgr.IsRandomBot(player))
-            continue;
-        if (IsNameInExcludeList(player, sPlayerbotAIConfig.LevelBracketsExcludeNames))
-            continue;
-
-        PlayerbotAI* botAI = GET_PLAYERBOT_AI(player);
-        if (sPlayerbotAIConfig.LevelBracketsIgnoreGuildWithRealPlayers && botAI && botAI->IsInRealGuild())
-            continue;
-        if (sPlayerbotAIConfig.LevelBracketsIgnoreFriendListed && BotInFriendList(player, _socialFriendsList))
-            continue;
-        if (sPlayerbotAIConfig.LevelBracketsIgnoreArenaTeamBots && BotInArenaTeam(player))
+        if (!CountsForBrackets(player))
             continue;
 
         if (player->GetTeamId() == TEAM_ALLIANCE)
@@ -707,22 +754,13 @@ void RandomBotLevelMgr::RunLevelBracketsDistribution()
         totalHordeBots);
 }
 
-// Processes the pending level reset queue, applying up to FlaggedProcessLimit resets per cycle
-// (0 = unlimited). Bots are dropped from the queue if they've gone offline, become excluded, joined
-// a guild/friend-list/arena-team/group that should protect them, stopped being a random bot, or
-// otherwise stopped being eligible; they are reset (and dropped) once they're confirmed safe.
-void RandomBotLevelMgr::ProcessPendingLevelResets()
+// Gives the first safe bot of the pending level reset queue its new level. False when there is none. Bots are dropped
+// from the queue if they've gone offline, become excluded, joined a guild/friend-list/arena-team/group that should
+// protect them, stopped being a random bot, or otherwise stopped being eligible.
+bool RandomBotLevelMgr::ProcessPendingLevelReset()
 {
-    if (_pendingLevelResets.empty())
-        return;
-
-    uint32 processed = 0;
     for (auto it = _pendingLevelResets.begin(); it != _pendingLevelResets.end();)
     {
-        if (sPlayerbotAIConfig.LevelBracketsFlaggedProcessLimit > 0 &&
-            processed >= sPlayerbotAIConfig.LevelBracketsFlaggedProcessLimit)
-            break;
-
         Player* bot = ObjectAccessor::FindPlayer(it->botGuid);
 
         if (!bot || !bot->IsInWorld() || !bot->GetSession() || bot->GetSession()->IsLoggingOut() ||
@@ -742,6 +780,13 @@ void RandomBotLevelMgr::ProcessPendingLevelResets()
         }
 
         if (IsNameInExcludeList(bot, sPlayerbotAIConfig.LevelBracketsExcludeNames))
+        {
+            it = _pendingLevelResets.erase(it);
+            continue;
+        }
+
+        // It has another level by now, so there are not too many of its old level any more.
+        if (GetLevelRangeIndex(bot->GetLevel(), it->team) != it->fromRange)
         {
             it = _pendingLevelResets.erase(it);
             continue;
@@ -790,136 +835,16 @@ void RandomBotLevelMgr::ProcessPendingLevelResets()
 
         if (IsBotSafeForLevelReset(bot))
         {
-            AdjustBotToRange(bot, targetRange, it->team);
-            it = _pendingLevelResets.erase(it);
-            ++processed;
-        }
-        else
-            ++it;
-    }
-}
-
-// =============================================================================
-// LEVEL RESET FEATURE
-// =============================================================================
-
-// Computes the percent chance that a bot at the given level should be reset. When
-// Playerbots.ResetBotLevel.ScaledChance is enabled, the chance scales linearly from 0 at level 1
-// up to Playerbots.ResetBotLevel.ResetChance at Playerbots.ResetBotLevel.MaxLevel.
-uint8 RandomBotLevelMgr::ComputeResetChance(uint8 level) const
-{
-    uint8 chance = sPlayerbotAIConfig.ResetBotLevelChance;
-    if (sPlayerbotAIConfig.ResetBotLevelScaledChance)
-    {
-        chance = static_cast<uint8>((static_cast<float>(level) / sPlayerbotAIConfig.ResetBotLevelMaxLevel) *
-            sPlayerbotAIConfig.ResetBotLevelChance);
-        LOG_DEBUG("playerbots",
-            "[RandomBotLevelMgr] ComputeResetChance: For level {} / {} with scaling, computed chance = {}%", level,
-            sPlayerbotAIConfig.ResetBotLevelMaxLevel, chance);
-    }
-    else
-        LOG_DEBUG("playerbots",
-            "[RandomBotLevelMgr] ComputeResetChance: For level {} / {} without scaling, chance = {}%", level,
-            sPlayerbotAIConfig.ResetBotLevelMaxLevel, chance);
-    return chance;
-}
-
-// Resets a bot down to Playerbots.ResetBotLevel.ResetToLevel (or the Death Knight starting level,
-// whichever is higher) via a full PlayerbotFactory randomize.
-void RandomBotLevelMgr::ResetBot(Player* player, uint8 currentLevel)
-{
-    uint8 levelToResetTo = sPlayerbotAIConfig.ResetBotLevelResetTo;
-
-    uint8 dkMinLevel = static_cast<uint8>(sWorld->getIntConfig(CONFIG_START_HEROIC_PLAYER_LEVEL));
-    if (player->getClass() == CLASS_DEATH_KNIGHT && levelToResetTo < dkMinLevel)
-        levelToResetTo = dkMinLevel;
-
-    // Dismount before randomization to prevent a wrong mount at the new level.
-    if (player->IsMounted())
-        player->Dismount();
-
-    PlayerbotFactory newFactory(player, levelToResetTo);
-    newFactory.Randomize(false);
-
-    PlayerbotAI* botAI = GET_PLAYERBOT_AI(player);
-    LOG_DEBUG("playerbots", "[RandomBotLevelMgr] ResetBot: Bot '{}' - {} at level {} was reset to level {}.",
-        player->GetName(), botAI ? botAI->GetChatHelper()->FormatClass(player->getClass()) : "Unknown", currentLevel,
-        levelToResetTo);
-}
-
-// Sends a bot straight to Playerbots.ResetBotLevel.SkipToLevel (or the Death Knight starting
-// level, whichever is higher) via a full PlayerbotFactory randomize.
-void RandomBotLevelMgr::SkipBotLevel(Player* player, uint8 currentLevel)
-{
-    uint8 levelToSkipTo = sPlayerbotAIConfig.ResetBotLevelSkipTo;
-
-    uint8 dkMinLevel = static_cast<uint8>(sWorld->getIntConfig(CONFIG_START_HEROIC_PLAYER_LEVEL));
-    if (player->getClass() == CLASS_DEATH_KNIGHT && levelToSkipTo < dkMinLevel)
-        levelToSkipTo = dkMinLevel;
-
-    // Dismount before randomization to prevent a wrong mount at the new level.
-    if (player->IsMounted())
-        player->Dismount();
-
-    PlayerbotFactory newFactory(player, levelToSkipTo);
-    newFactory.Randomize(false);
-
-    PlayerbotAI* botAI = GET_PLAYERBOT_AI(player);
-    LOG_DEBUG("playerbots", "[RandomBotLevelMgr] SkipBotLevel: Bot '{}' - {} at level {} was skipped to level {}.",
-        player->GetName(), botAI ? botAI->GetChatHelper()->FormatClass(player->getClass()) : "Unknown", currentLevel,
-        levelToSkipTo);
-}
-
-// Runs the periodic played-time-based reset check for bots sitting at or above MaxLevel. Only
-// reached when Enabled, RestrictTimePlayed, and MaxLevel > 0 (see Update()).
-void RandomBotLevelMgr::RunResetPlayedTimeCheck()
-{
-    LOG_DEBUG("playerbots", "[RandomBotLevelMgr] OnUpdate: Starting time-based reset check...");
-
-    auto const& allPlayers = ObjectAccessor::GetPlayers();
-    for (auto const& itr : allPlayers)
-    {
-        Player* candidate = itr.second;
-        if (!candidate || !candidate->IsInWorld())
-            continue;
-        if (!sRandomPlayerbotMgr.IsRandomBot(candidate))
-            continue;
-
-        if (IsNameInExcludeList(candidate, sPlayerbotAIConfig.ResetBotLevelExcludeNames))
-            continue;
-
-        PlayerbotAI* botAI = GET_PLAYERBOT_AI(candidate);
-        if (sPlayerbotAIConfig.ResetBotLevelIgnoreGuildWithRealPlayers && botAI && botAI->IsInRealGuild())
-            continue;
-
-        uint8 currentLevel = candidate->GetLevel();
-        if (currentLevel < sPlayerbotAIConfig.ResetBotLevelMaxLevel)
-            continue;
-
-        // Only reset if the bot has played at least MinTimePlayed seconds at this level.
-        if (candidate->GetLevelPlayedTime() < sPlayerbotAIConfig.ResetBotLevelMinTimePlayed)
-        {
-            LOG_DEBUG("playerbots",
-                "[RandomBotLevelMgr] OnUpdate: Bot '{}' at level {} has insufficient played time ({} < {} "
-                "seconds).",
-                candidate->GetName(), currentLevel, candidate->GetLevelPlayedTime(),
-                sPlayerbotAIConfig.ResetBotLevelMinTimePlayed);
-            continue;
+            TeamId const team = it->team;
+            _pendingLevelResets.erase(it);
+            AdjustBotToRange(bot, targetRange, team);
+            return true;
         }
 
-        uint8 resetChance = ComputeResetChance(currentLevel);
-        LOG_DEBUG("playerbots",
-            "[RandomBotLevelMgr] OnUpdate: Bot '{}' qualifies for time-based reset. Level: {}, "
-            "LevelPlayedTime: {} seconds, computed reset chance: {}%.",
-            candidate->GetName(), currentLevel, candidate->GetLevelPlayedTime(), resetChance);
-        if (urand(0, 99) < resetChance)
-        {
-            LOG_DEBUG("playerbots",
-                "[RandomBotLevelMgr] OnUpdate: Reset chance check passed for bot '{}'. Resetting bot.",
-                candidate->GetName());
-            ResetBot(candidate, currentLevel);
-        }
+        ++it;
     }
+
+    return false;
 }
 
 // =============================================================================
@@ -928,155 +853,28 @@ void RandomBotLevelMgr::RunResetPlayedTimeCheck()
 
 void RandomBotLevelMgr::Update(uint32 diff)
 {
-    if (sPlayerbotAIConfig.LevelBracketsEnabled)
+    if (!sPlayerbotAIConfig.LevelBracketsEnabled)
+        return;
+
+    _bracketsTimer += diff;
+    _flaggedTimer += diff;
+
+    if (_flaggedTimer >= sPlayerbotAIConfig.LevelBracketsFlaggedCheckFrequency * IN_MILLISECONDS)
     {
-        _bracketsTimer += diff;
-        _flaggedTimer += diff;
-
-        if (_flaggedTimer >= sPlayerbotAIConfig.LevelBracketsFlaggedCheckFrequency * IN_MILLISECONDS)
-        {
-            ProcessPendingLevelResets();
-            _flaggedTimer = 0;
-        }
-
-        if (_bracketsTimer >= sPlayerbotAIConfig.LevelBracketsCheckFrequency * IN_MILLISECONDS)
-        {
-            _bracketsTimer = 0;
-            RunLevelBracketsDistribution();
-        }
+        uint32 const limit = sPlayerbotAIConfig.LevelBracketsFlaggedProcessLimit;
+        _resetsLeft = limit ? limit : uint32(_pendingLevelResets.size());
+        _flaggedTimer = 0;
     }
 
-    if (sPlayerbotAIConfig.ResetBotLevelEnabled && sPlayerbotAIConfig.ResetBotLevelRestrictTimePlayed &&
-        sPlayerbotAIConfig.ResetBotLevelMaxLevel > 0)
+    // One bot for each update of the server. New spells, talents and equipment for a bot take about 50 ms, and all
+    // maps wait for it.
+    if (_resetsLeft && !sRandomPlayerbotMgr.IsHeavyUpdate() && !sRandomPlayerbotMgr.IsDatabaseBusy())
+        _resetsLeft = ProcessPendingLevelReset() ? _resetsLeft - 1 : 0;
+
+    if (_bracketsTimer >= sPlayerbotAIConfig.LevelBracketsCheckFrequency * IN_MILLISECONDS)
     {
-        _resetTimer += diff;
-        if (_resetTimer >= sPlayerbotAIConfig.ResetBotLevelPlayedTimeCheckFrequency * IN_MILLISECONDS)
-        {
-            _resetTimer = 0;
-            RunResetPlayedTimeCheck();
-        }
-    }
-}
-
-void RandomBotLevelMgr::OnBotLogin(Player* player)
-{
-    if (!sRandomPlayerbotMgr.IsRandomBot(player))
-        return;
-
-    if (IsNameInExcludeList(player, sPlayerbotAIConfig.ResetBotLevelExcludeNames))
-        return;
-
-    PlayerbotAI* botAI = GET_PLAYERBOT_AI(player);
-    if (sPlayerbotAIConfig.ResetBotLevelIgnoreGuildWithRealPlayers && botAI && botAI->IsInRealGuild())
-        return;
-
-    uint8 currentLevel = player->GetLevel();
-
-    if (sPlayerbotAIConfig.ResetBotLevelMaxLevel > 0)
-    {
-        // Bot is above MaxLevel: reset immediately.
-        if (currentLevel > sPlayerbotAIConfig.ResetBotLevelMaxLevel)
-        {
-            LOG_DEBUG("playerbots",
-                "[RandomBotLevelMgr] OnPlayerLogin: Bot '{}' above max level {}. Resetting immediately.",
-                player->GetName(), sPlayerbotAIConfig.ResetBotLevelMaxLevel);
-            ResetBot(player, currentLevel);
-            return;
-        }
-
-        // Bot is exactly at MaxLevel: apply the time-played restriction (if any) and chance.
-        if (currentLevel == sPlayerbotAIConfig.ResetBotLevelMaxLevel)
-        {
-            if (!sPlayerbotAIConfig.ResetBotLevelRestrictTimePlayed ||
-                player->GetLevelPlayedTime() >= sPlayerbotAIConfig.ResetBotLevelMinTimePlayed)
-            {
-                uint8 resetChance = ComputeResetChance(currentLevel);
-                if (urand(0, 99) < resetChance)
-                {
-                    LOG_DEBUG("playerbots",
-                        "[RandomBotLevelMgr] OnPlayerLogin: Bot '{}' meets reset criteria. Resetting.",
-                        player->GetName());
-                    ResetBot(player, currentLevel);
-                }
-            }
-        }
-    }
-
-    if (sPlayerbotAIConfig.ResetBotLevelSkipFrom > 0 && currentLevel == sPlayerbotAIConfig.ResetBotLevelSkipFrom)
-    {
-        LOG_DEBUG("playerbots",
-            "[RandomBotLevelMgr] OnPlayerLogin: Bot '{}' at skip level {}. Applying skip.", player->GetName(),
-            currentLevel);
-        SkipBotLevel(player, currentLevel);
-    }
-}
-
-void RandomBotLevelMgr::OnBotLevelChanged(Player* player, uint8 oldLevel)
-{
-    if (!sRandomPlayerbotMgr.IsRandomBot(player))
-        return;
-
-    // Only react to a natural level up.
-    if (player->GetLevel() != oldLevel + 1)
-        return;
-
-    if (IsNameInExcludeList(player, sPlayerbotAIConfig.ResetBotLevelExcludeNames))
-        return;
-
-    PlayerbotAI* botAI = GET_PLAYERBOT_AI(player);
-    if (sPlayerbotAIConfig.ResetBotLevelIgnoreGuildWithRealPlayers && botAI && botAI->IsInRealGuild())
-        return;
-
-    uint8 newLevel = player->GetLevel();
-
-    if (newLevel == 1)
-        return;
-
-    if (player->getClass() == CLASS_DEATH_KNIGHT &&
-        newLevel == static_cast<uint8>(sWorld->getIntConfig(CONFIG_START_HEROIC_PLAYER_LEVEL)))
-        return;
-
-    // SkipFromLevel takes priority and is not affected by ScaledChance or RestrictTimePlayed.
-    if (sPlayerbotAIConfig.ResetBotLevelSkipFrom > 0 && newLevel == sPlayerbotAIConfig.ResetBotLevelSkipFrom)
-    {
-        LOG_DEBUG("playerbots",
-            "[RandomBotLevelMgr] OnPlayerLevelChanged: Bot '{}' reached skip level {}. Skipping to level {}.",
-            player->GetName(), newLevel, sPlayerbotAIConfig.ResetBotLevelSkipTo);
-        SkipBotLevel(player, newLevel);
-        return;
-    }
-
-    if (sPlayerbotAIConfig.ResetBotLevelMaxLevel == 0)
-        return;
-
-    // Strictly above MaxLevel: reset immediately regardless of time played.
-    if (newLevel > sPlayerbotAIConfig.ResetBotLevelMaxLevel)
-    {
-        LOG_DEBUG("playerbots",
-            "[RandomBotLevelMgr] OnPlayerLevelChanged: Bot '{}' exceeded max level {}. Resetting immediately.",
-            player->GetName(), sPlayerbotAIConfig.ResetBotLevelMaxLevel);
-        ResetBot(player, newLevel);
-        return;
-    }
-
-    // Exactly at MaxLevel with a time-played restriction: defer to the OnUpdate timer.
-    if (sPlayerbotAIConfig.ResetBotLevelRestrictTimePlayed && newLevel == sPlayerbotAIConfig.ResetBotLevelMaxLevel)
-    {
-        LOG_DEBUG("playerbots",
-            "[RandomBotLevelMgr] OnPlayerLevelChanged: Bot '{}' at level {} deferred to OnUpdate due to "
-            "time-played restriction.",
-            player->GetName(), newLevel);
-        return;
-    }
-
-    uint8 resetChance = ComputeResetChance(newLevel);
-    if (sPlayerbotAIConfig.ResetBotLevelScaledChance || newLevel >= sPlayerbotAIConfig.ResetBotLevelMaxLevel)
-    {
-        LOG_DEBUG("playerbots",
-            "[RandomBotLevelMgr] OnPlayerLevelChanged: Bot '{}' at level {} has reset chance {}%.",
-            player->GetName(), newLevel, resetChance);
-        if (urand(0, 99) < resetChance)
-            ResetBot(player, newLevel);
+        _bracketsTimer = 0;
+        RunLevelBracketsDistribution();
     }
 }
 
@@ -1137,22 +935,8 @@ class RandomBotLevelPlayerScript : public PlayerScript
 public:
     RandomBotLevelPlayerScript()
         : PlayerScript("RandomBotLevelPlayerScript",
-              { PLAYERHOOK_ON_LOGIN, PLAYERHOOK_ON_LEVEL_CHANGED, PLAYERHOOK_ON_LOGOUT })
+              { PLAYERHOOK_ON_LOGOUT })
     {
-    }
-
-    void OnPlayerLogin(Player* player) override
-    {
-        if (!sPlayerbotAIConfig.ResetBotLevelEnabled)
-            return;
-        RandomBotLevelMgr::instance().OnBotLogin(player);
-    }
-
-    void OnPlayerLevelChanged(Player* player, uint8 oldLevel) override
-    {
-        if (!sPlayerbotAIConfig.ResetBotLevelEnabled)
-            return;
-        RandomBotLevelMgr::instance().OnBotLevelChanged(player, oldLevel);
     }
 
     void OnPlayerLogout(Player* player) override
