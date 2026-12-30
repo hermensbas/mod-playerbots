@@ -137,7 +137,7 @@ reviews:
         cases, and therefore flag any new or changed non-exceptional comment longer than two lines.
         The GPLv2 file header is exempt.
 
-        mod-playerbots architecture rules (CLAUDE.md). The project's stated philosophy is
+        mod-playerbots architecture rules. The project's stated philosophy is
         "stability, performance, and predictability over behavioral realism"; every action,
         trigger, and value runs per bot per tick across thousands of bots:
         - Threading: bot AI runs on map threads (Player::Update -> OnPlayerAfterUpdate).
@@ -213,7 +213,6 @@ knowledge_base:
     enabled: true
     filePatterns:
       - "AGENTS.md"
-      - "CLAUDE.md"
       - "PULL_REQUEST_TEMPLATE.md"
 
 chat:

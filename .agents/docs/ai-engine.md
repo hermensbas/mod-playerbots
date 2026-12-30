@@ -38,9 +38,10 @@ by racing existing actions, and nothing at or above the pull sequence.
 ## Multipliers and strategy groups
 
 - Multipliers scale action relevance. Each strategy registers its multipliers in
-  `InitMultipliers()`. Before an action is queued, the engine multiplies its relevance by every
-  registered multiplier's `GetValue(action)`; the base class returns 1.0f. A result of 0 drops
-  the action for that tick. Encounter multipliers match action types with `dynamic_cast` and
+  `InitMultipliers()`. When the engine takes an action out of the queue, it multiplies its relevance
+  by every registered multiplier's `GetValue(action)`; the base class returns 1.0f. A result of 0
+  drops the action for that tick. With a lower relevance than the next one it goes back into the
+  queue, and the better one comes first. Encounter multipliers match action types with `dynamic_cast` and
   return 0 for the actions a mechanic rules out.
 - Sibling strategy groups (`NamedObjectContext<Strategy>(shared, true)`, e.g. follow / stay /
   guard / flee) are mutually exclusive. A strategy outside the group must not queue the group's
@@ -79,7 +80,7 @@ change, confirm:
 - Removed features leave no orphaned `creators[]` entries behind, and a new primitive is not added
   next to an existing one (registered but unused) that already covers the same ground.
 - A change that needs core edits belongs in a companion PR to
-  `mod-playerbots/azerothcore-wotlk` and the module PR says so.
+  `hermensbas/azerothcore-wotlk` and the module PR says so.
 
 Check without a build: grep the creator tables for each new name, and grep `NextAction("`,
 `TriggerNode("`, and `addStrategy("` for each consumer.

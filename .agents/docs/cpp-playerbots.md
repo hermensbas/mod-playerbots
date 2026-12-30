@@ -1,6 +1,7 @@
 # C++ in mod-playerbots
 
 Module specialization of `cpp-guidelines.md`, which applies in full. Read both for any C++ change.
+How good and how simple the code must be is in [design.md](design.md): movement and fights perfect, the rest simple.
 
 The linter runs from the module root: `python apps/codestyle/codestyle-cpp.py`. Format touched files
 with `clang-format` (`.clang-format` in the module root); `code_format.sh` runs it over the tree.
@@ -40,13 +41,15 @@ English, on top of the `cpp-guidelines.md` rules on when to comment:
 
 ## Map-thread safety
 
+How the threads work, who owns what, and how to find a mistake is in [systems/core.md](systems/core.md).
+
 Bot AI runs on map threads, in parallel per map. A crash there takes the whole map down.
 
 - No synchronous database queries in actions, triggers, values, strategies, or `PlayerbotAI`:
   no `*Database.Query` / `PQuery`; they block every bot on that map. Factory and login paths on
   the world thread are the exception.
-- Anything not thread-safe (group invites, guild operations, login finalisation) is queued through
-  `PlayerbotWorldThreadProcessor` and runs on the world thread.
+- Anything not thread-safe (group invites, guild operations, login finalisation) goes through
+  `RunActionInWorldThread` or `RunInWorldThread` and runs on the world thread.
 - The core's long-lived reference rule is per tick here: never hold a raw `Player*` / `Unit*` /
   `Creature*` across ticks; store the `ObjectGuid` and resolve it at use time.
 - Every lookup by GUID, target, pet, or map is null-checked before use, with an early exit.

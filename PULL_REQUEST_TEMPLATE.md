@@ -1,6 +1,6 @@
 <!--
 Thank you for contributing to mod-playerbots, please make sure that you...
-1. Submit your PR to the test-staging branch, not master.
+1. Submit your PR to the master branch, one subject per PR.
 2. Read the guidelines below before submitting.
 3. Don't delete parts of this template.
 
@@ -34,7 +34,7 @@ Before submitting, make sure your changes aligns with these principles.
 Every line of code incurs processing costs that may cause unexpected results at scale. Small fixes can tick "None" and skip the explanation.
 It's important to know whether the feature incurs minimal costs vs very large ones.
 Use pmon to determine the performance hit by taking measurements before and after implementing the changes.
-For comparable numbers, set BotActiveAlone = 100 and botActiveAloneSmartScale = 0, run `playerbot pmon toggle`
+For comparable numbers, set BotActiveAlone = 100 and BotActiveAloneSmartScale = 0, run `playerbot pmon toggle`
 once the bots finish logging in, then `playerbot pmon stack` 5 minutes later, and post the last "Total" line
 from each run.
 In some cases direct code profiling of specific functions may be needed.

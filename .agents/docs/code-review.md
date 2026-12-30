@@ -13,6 +13,8 @@ Any new feature needs maintainer approval and a clear understanding of runtime c
 
 - The PR names the player-visible problem: what a bot does today, or fails to do, that a player
   or an admin notices.
+- It follows [design.md](design.md): movement and fights are right in every detail, everything else is
+  as in cmangos and not more complicated, and each part has one job.
 - It fits the engine's shape: strategy, trigger, action, value or multiplier, with no
   special-casing of shared code.
 - The minimal implementation for the feature implemented.
