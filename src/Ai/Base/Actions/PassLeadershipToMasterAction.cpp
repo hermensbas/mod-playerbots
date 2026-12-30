@@ -6,16 +6,25 @@
 
 #include "PassLeadershipToMasterAction.h"
 #include "Event.h"
-#include "PlayerbotOperations.h"
-#include "PlayerbotWorldThreadProcessor.h"
+#include "ObjectAccessor.h"
+#include "Playerbots.h"
 
 bool PassLeadershipToMasterAction::Execute(Event /*event*/)
 {
     if (Player* master = GetMaster())
         if (master && master != bot && bot->GetGroup() && bot->GetGroup()->IsMember(master->GetGUID()))
         {
-            auto setLeaderOp = std::make_unique<GroupSetLeaderOperation>(bot->GetGUID(), master->GetGUID());
-            PlayerbotWorldThreadProcessor::instance().QueueOperation(std::move(setLeaderOp));
+            // cmangos: the group is shared with players on other maps.
+            botAI->RunInWorldThread(
+                [leaderGuid = master->GetGUID()](Player* bot)
+                {
+                    Group* group = bot->GetGroup();
+                    if (!group || !group->IsMember(leaderGuid) || !ObjectAccessor::FindPlayer(leaderGuid))
+                        return;
+
+                    group->ChangeLeader(leaderGuid);
+                    group->SendUpdate();
+                });
 
             if (!message.empty())
                 botAI->TellMasterNoFacing(message);

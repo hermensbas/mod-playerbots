@@ -27,13 +27,9 @@ Unit* PartyMemberValue::FindPartyMember(std::vector<Player*>* party, FindPlayerP
     return nullptr;
 }
 
-Unit* PartyMemberValue::FindPartyMember(FindPlayerPredicate& predicate, bool /*ignoreOutOfGroup*/)
+Unit* PartyMemberValue::FindPartyMember(FindPlayerPredicate& predicate)
 {
     Player* master = GetMaster();
-    // GuidVector nearestPlayers;
-    // if (botAI->AllowActivity(OUT_OF_PARTY_ACTIVITY))
-    //     nearestPlayers = AI_VALUE(GuidVector, "nearest friendly players");
-
     GuidList nearestGroupPlayers;
     if (Group* group = bot->GetGroup())
     {
@@ -59,16 +55,11 @@ Unit* PartyMemberValue::FindPartyMember(FindPlayerPredicate& predicate, bool /*i
         return NULL;
     }
 
-    // if (!ignoreOutOfGroup && !nearestPlayers.empty() && nearestPlayers.size() < 100)
-    //     nearestGroupPlayers.insert(nearestGroupPlayers.end(), nearestPlayers.begin(), nearestPlayers.end());
-
-    // nearestPlayers.insert(nearestP   layers.end(), nearestGroupPlayers.begin(), nearestGroupPlayers.end());
-
     std::vector<Player*> healers;
     std::vector<Player*> tanks;
     std::vector<Player*> others;
     std::vector<Player*> masters;
-    if (master)
+    if (botAI->IsSafe(master))
         masters.push_back(master);
 
     for (ObjectGuid const guid : nearestGroupPlayers)
@@ -127,7 +118,7 @@ bool PartyMemberValue::IsTargetOfSpellCast(Player* target, SpellEntryPredicate& 
     for (GroupReference* gref = group->GetFirstMember(); gref; gref = gref->next())
     {
         Player* player = gref->GetSource();
-        if (!player || player == bot)
+        if (!botAI->IsSafe(player) || player == bot)
             continue;
 
         if (player->IsNonMeleeSpellCast(true))
@@ -169,4 +160,35 @@ Unit* PartyMemberMainTankValue::Calculate()
 {
     FindMainTankPlayer findMainTankPlayer;
     return FindPartyMember(findMainTankPlayer);
+}
+
+Unit* PartyMemberForTotemValue::Calculate()
+{
+    constexpr float MAX_DISTANCE = 60.0f;
+    Group* group = bot->GetGroup();
+    if (!group || bot->InBattleground() || bot->GetMap()->IsRaid())
+        return nullptr;
+
+    uint32 near = 0;
+    uint32 far = 0;
+    Player* nearest = nullptr;
+    for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
+    {
+        Player* member = ref->GetSource();
+        if (!member || member == bot || !botAI->IsSafe(member) || !member->IsAlive() ||
+            !bot->IsWithinDistInMap(member, MAX_DISTANCE))
+            continue;
+
+        if (bot->IsWithinCombatRange(member, RANGE))
+        {
+            ++near;
+            continue;
+        }
+
+        ++far;
+        if (!nearest || bot->GetDistance(member) < bot->GetDistance(nearest))
+            nearest = member;
+    }
+
+    return far > near ? nearest : nullptr;
 }

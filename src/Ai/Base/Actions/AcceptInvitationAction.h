@@ -18,6 +18,9 @@ public:
     AcceptInvitationAction(PlayerbotAI* botAI) : SummonAction(botAI, "accept invitation") {}
 
     bool Execute(Event event) override;
+
+private:
+    void SayYes(Player* inviter);
 };
 
 #endif

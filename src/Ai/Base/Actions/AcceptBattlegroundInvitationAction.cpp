@@ -16,9 +16,9 @@ bool AcceptBgInvitationAction::Execute(Event /*event*/)
     uint16 unk = 0x1F90;                 // 0x1F90 constant?*/
     uint8 action = 1;
 
-    WorldPacket packet(CMSG_BATTLEFIELD_PORT, 20);
-    packet << type << unk2 << (uint32)bgTypeId_ << unk << action;
-    bot->GetSession()->HandleBattleFieldPortOpcode(packet);
+    WorldPacket* packet = new WorldPacket(CMSG_BATTLEFIELD_PORT, 20);
+    *packet << type << unk2 << bgTypeId_ << unk << action;
+    bot->GetSession()->QueuePacket(packet);
 
     botAI->ResetStrategies();
 

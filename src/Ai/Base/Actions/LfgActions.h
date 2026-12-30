@@ -42,6 +42,15 @@ public:
     bool isUseful() override { return true; }
 };
 
+// Somebody wants to kick a member out of a group of the dungeon finder.
+class LfgBootVoteAction : public Action
+{
+public:
+    LfgBootVoteAction(PlayerbotAI* botAI) : Action(botAI, "lfg boot vote") {}
+
+    bool Execute(Event event) override;
+};
+
 class LfgLeaveAction : public Action
 {
 public:

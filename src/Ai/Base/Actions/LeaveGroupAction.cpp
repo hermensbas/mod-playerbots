@@ -6,14 +6,19 @@
 
 #include "LeaveGroupAction.h"
 #include "Event.h"
+#include "Group.h"
 #include "PlayerbotAIConfig.h"
 #include "PlayerbotTextMgr.h"
 #include "Playerbots.h"
 
 bool LeaveGroupAction::Execute(Event event)
 {
+    // cmangos: the groups are shared with players on other maps.
+    if (botAI->RunActionInWorldThread(getName(), event))
+        return true;
+
     Player* player = event.getOwner();
-    if (player == botAI->GetMaster())
+    if (player && (player == botAI->GetMaster() || player == bot))
         return Leave();
 
     return false;
@@ -21,6 +26,10 @@ bool LeaveGroupAction::Execute(Event event)
 
 bool PartyCommandAction::Execute(Event event)
 {
+    // cmangos: the groups are shared with players on other maps.
+    if (botAI->RunActionInWorldThread(getName(), event))
+        return true;
+
     WorldPacket& p = event.getPacket();
     p.rpos(0);
     uint32 operation;
@@ -50,6 +59,10 @@ bool PartyCommandAction::Execute(Event event)
 
 bool UninviteAction::Execute(Event event)
 {
+    // cmangos: the groups are shared with players on other maps.
+    if (botAI->RunActionInWorldThread(getName(), event))
+        return true;
+
     WorldPacket& p = event.getPacket();
     if (p.GetOpcode() == CMSG_GROUP_UNINVITE)
     {
@@ -95,50 +108,46 @@ bool LeaveGroupAction::Leave()
     return true;
 }
 
-bool LeaveFarAwayAction::Execute(Event /*event*/)
+bool LeaveFarAwayAction::Execute(Event event)
 {
+    // cmangos: the groups are shared with players on other maps.
+    if (botAI->RunActionInWorldThread(getName(), event))
+        return true;
+
     // allow bot to leave party when they want
     return Leave();
 }
 
+// As in cmangos. Only for groups of random bots: a group with a player in it is for the player to end.
 bool LeaveFarAwayAction::isUseful()
 {
+    // Without experience, loot or progress in a quest for this long, the group is of no use.
+    constexpr uint32 USELESS_TIME = 15 * MINUTE;
+    constexpr uint32 MAX_DEATHS = 4;
+
     if (bot->InBattleground())
         return false;
 
     if (bot->InBattlegroundQueue())
         return false;
 
-    if (!bot->GetGroup())
+    // The dungeon finder ends its groups itself.
+    Group const* group = bot->GetGroup();
+    if (!group || group->isLFGGroup())
         return false;
 
     Player* groupLeader = botAI->GetGroupLeader();
-    Player* trueMaster = botAI->GetMaster();
-    if (!groupLeader || (bot == groupLeader && !IsSelfBot(bot)))
+    if (!groupLeader || !GET_PLAYERBOT_AI(groupLeader) || IsSelfBot(groupLeader) || botAI->HasGameClientMaster() ||
+        !sRandomPlayerbotMgr.IsRandomBot(bot) || PlayerbotAI::HasPlayer(group))
         return false;
 
-    PlayerbotAI* groupLeaderBotAI = nullptr;
-    if (groupLeader)
-        groupLeaderBotAI = GET_PLAYERBOT_AI(groupLeader);
-    if (groupLeader && !groupLeaderBotAI)
-        return false;
-
-    if (trueMaster && !GET_PLAYERBOT_AI(trueMaster))
-        return false;
-
-    if (botAI->IsAltBot() &&
-        (!groupLeaderBotAI || IsSelfBot(groupLeader)))  // Don't leave when an altbot is grouped under a regular real player or a SelfBot.
-        return false;
+    if (!sPlayerbotAIConfig.RandomBotGroupNearby)
+        return true;
 
     if (botAI->GetGrouperType() == GrouperType::SOLO)
         return true;
 
-    uint32 dCount = AI_VALUE(uint32, "death count");
-
-    if (dCount > 9)
-        return true;
-
-    if (dCount > 4 && !botAI->HasGameClientMaster())
+    if (AI_VALUE(uint32, "death count") > MAX_DEATHS)
         return true;
 
     if (bot->GetGuildId() == groupLeader->GetGuildId())
@@ -153,10 +162,5 @@ bool LeaveFarAwayAction::isUseful()
     if (abs(int32(groupLeader->GetLevel() - bot->GetLevel())) > 4)
         return true;
 
-    if (bot->GetMapId() != groupLeader->GetMapId() || bot->GetDistance2d(groupLeader) >= 2 * sPlayerbotAIConfig.RpgDistance)
-    {
-        return true;
-    }
-
-    return false;
+    return AI_VALUE2(uint32, "time since last change", "progress") > USELESS_TIME;
 }

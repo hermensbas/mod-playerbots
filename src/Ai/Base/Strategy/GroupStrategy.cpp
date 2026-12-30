@@ -9,8 +9,8 @@
 
 void GroupStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(new TriggerNode("often", { NextAction("invite nearby", 4.0f) }));
-    triggers.push_back(new TriggerNode("random", { NextAction("invite guild", 4.0f) }));
-    triggers.push_back(new TriggerNode("random", { NextAction("leave far away", 4.0f) }));
-    triggers.push_back(new TriggerNode("seldom", { NextAction("reset instances", 1.0f) }));
+    triggers.push_back(new TriggerNode("often", { NextAction("invite nearby", ACTION_BESIDE_RPG) }));
+    triggers.push_back(new TriggerNode("random", { NextAction("invite guild", ACTION_BESIDE_RPG) }));
+    triggers.push_back(new TriggerNode("seldom", { NextAction("leave far away", ACTION_BESIDE_RPG) }));
+    triggers.push_back(new TriggerNode("leader is afk", { NextAction("leave far away", ACTION_BESIDE_RPG) }));
 }

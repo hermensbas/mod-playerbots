@@ -17,6 +17,7 @@
 #define PLAYERBOTS_INVITETOGROUPACTION_H
 
 #include "Action.h"
+#include "ObjectAccessor.h"
 #include "Player.h"
 
 class PlayerbotAI;
@@ -28,11 +29,17 @@ public:
 
     bool Execute(Event event) override
     {
-        Player* master = event.getOwner();
-        return Invite(bot, master);
+        // "invite Bob", or the one who asks.
+        std::string const name = event.getParam();
+        Player* named = name.empty() ? nullptr : ObjectAccessor::FindPlayerByName(name);
+        return Invite(bot, named ? named : event.getOwner());
     }
 
     virtual bool Invite(Player* inviter, Player* player);
+
+protected:
+    // The group of the bot.
+    void ConvertToRaid();
 };
 
 class JoinGroupAction : public InviteToGroupAction

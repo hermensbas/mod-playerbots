@@ -7,4 +7,9 @@
 #include "GroupLeaderValue.h"
 #include "Playerbots.h"
 
-Unit* GroupLeaderValue::Calculate() { return botAI->GetGroupLeader(); }
+Unit* GroupLeaderValue::Calculate()
+{
+    // "follow target"
+    Player* followed = botAI->GetFollowTarget();
+    return followed && followed != botAI->GetMaster() ? followed : botAI->GetGroupLeader();
+}

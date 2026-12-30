@@ -8,8 +8,12 @@
 #include "InstancePackets.h"
 #include "PlayerbotAI.h"
 
-bool ResetInstancesAction::Execute(Event /*event*/)
+bool ResetInstancesAction::Execute(Event event)
 {
+    // cmangos: the instance saves are shared with players on other maps.
+    if (botAI->RunActionInWorldThread(getName(), event))
+        return true;
+
     WorldPacket packet(CMSG_RESET_INSTANCES, 0);
     WorldPackets::Instance::ResetInstances resetInstance(std::move(packet));
     bot->GetSession()->HandleResetInstancesOpcode(resetInstance);

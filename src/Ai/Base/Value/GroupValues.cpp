@@ -31,7 +31,7 @@ bool IsFollowingPartyValue::Calculate()
     if (botAI->GetGroupLeader() == bot)
         return true;
 
-    if (botAI->HasStrategy("follow", BOT_STATE_NON_COMBAT))
+    if (botAI->HasFollowStrategy())
         return true;
 
     return false;
@@ -71,17 +71,11 @@ uint32 GroupBoolCountValue::Calculate()
     {
         Player* player = ObjectAccessor::FindPlayer(guid);
 
-        if (!player)
-            continue;
-
-        if (player->GetMapId() != bot->GetMapId())
-            continue;
-
-        if (!GET_PLAYERBOT_AI(player))
+        if (!botAI->IsSafe(player) || !GET_PLAYERBOT_AI(player))
             continue;
 
         if (PAI_VALUE2(bool, "and", getQualifier()))
-            return count++;
+            ++count;
     }
 
     return count;
@@ -93,13 +87,7 @@ bool GroupBoolANDValue::Calculate()
     {
         Player* player = ObjectAccessor::FindPlayer(guid);
 
-        if (!player)
-            continue;
-
-        if (player->GetMapId() != bot->GetMapId())
-            continue;
-
-        if (!GET_PLAYERBOT_AI(player))
+        if (!botAI->IsSafe(player) || !GET_PLAYERBOT_AI(player))
             continue;
 
         if (!PAI_VALUE2(bool, "and", getQualifier()))
@@ -115,13 +103,7 @@ bool GroupBoolORValue::Calculate()
     {
         Player* player = ObjectAccessor::FindPlayer(guid);
 
-        if (!player)
-            continue;
-
-        if (player->GetMapId() != bot->GetMapId())
-            continue;
-
-        if (!GET_PLAYERBOT_AI(player))
+        if (!botAI->IsSafe(player) || !GET_PLAYERBOT_AI(player))
             continue;
 
         if (PAI_VALUE2(bool, "and", getQualifier()))
@@ -146,7 +128,9 @@ bool GroupReadyValue::Calculate()
         {
             PlayerbotAI* memberAi = GET_PLAYERBOT_AI(member);
 
-            bool isFollowing = memberAi ? memberAi->HasStrategy("follow", BOT_STATE_NON_COMBAT) : true;
+            // A ghost is outside, on another map. It comes back.
+            bool const isFollowing = !memberAi || !botAI->IsSafe(member) ||
+                                     memberAi->HasFollowStrategy();
 
             if (!member->IsAlive() && isFollowing)
                 return false;
@@ -158,7 +142,12 @@ bool GroupReadyValue::Calculate()
             ServerFacade::instance().GetDistance2d(member, botAI->GetGroupLeader()) > sPlayerbotAIConfig.SightDistance)
             continue;
 
-        if (member->GetHealthPct() < sPlayerbotAIConfig.AlmostFullHealth)
+        if (!botAI->IsSafe(member) || member->IsInCombat())
+            continue;
+
+        if (member->GetHealthPct() < sPlayerbotAIConfig.AlmostFullHealth &&
+            (AI_VALUE(uint8, "attacker count") || AI_VALUE(Unit*, "enemy player target") ||
+             AI_VALUE(Unit*, "dps target")))
             return false;
 
         if (!member->GetPower(POWER_MANA))

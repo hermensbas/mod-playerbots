@@ -33,4 +33,12 @@ public:
     bool Execute(Event event) override;
 };
 
+class AcceptSummonAction : public Action
+{
+public:
+    AcceptSummonAction(PlayerbotAI* botAI) : Action(botAI, "accept summon") {}
+
+    bool Execute(Event event) override;
+};
+
 #endif

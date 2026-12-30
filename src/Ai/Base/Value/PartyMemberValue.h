@@ -36,7 +36,7 @@ public:
     bool IsTargetOfSpellCast(Player* target, SpellEntryPredicate& predicate);
 
 protected:
-    Unit* FindPartyMember(FindPlayerPredicate& predicate, bool ignoreOutOfGroup = false);
+    Unit* FindPartyMember(FindPlayerPredicate& predicate);
     Unit* FindPartyMember(std::vector<Player*>* party, FindPlayerPredicate& predicate);
     virtual bool Check(Unit* player);
 };
@@ -46,6 +46,22 @@ class PartyMemberMainTankValue : public PartyMemberValue
 public:
     PartyMemberMainTankValue(PlayerbotAI* botAI) : PartyMemberValue(botAI, "main tank member", 2 * IN_MILLISECONDS) {}
     virtual Unit* Calculate();
+};
+
+// The member to whom a shaman walks before it sets a totem, or nullptr. In cmangos the first one that is too far away.
+// Here only when that is so for most of the group: a bot that shoots stands far from the tank.
+class PartyMemberForTotemValue : public PartyMemberValue
+{
+public:
+    static constexpr float RANGE = 20.0f;
+
+    PartyMemberForTotemValue(PlayerbotAI* botAI)
+        : PartyMemberValue(botAI, "party member for totem", 1 * IN_MILLISECONDS)
+    {
+    }
+
+protected:
+    Unit* Calculate() override;
 };
 
 #endif

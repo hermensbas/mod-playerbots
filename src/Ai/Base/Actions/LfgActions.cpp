@@ -8,6 +8,7 @@
 #include "AiFactory.h"
 #include "ItemVisitors.h"
 #include "LFGMgr.h"
+#include "ObjectAccessor.h"
 #include "Opcodes.h"
 #include "Playerbots.h"
 #include "RandomPlayerbotMgr.h"
@@ -218,6 +219,30 @@ bool LfgRoleCheckAction::Execute(Event /*event*/)
     }
 
     return false;
+}
+
+bool LfgBootVoteAction::Execute(Event event)
+{
+    if (IsSelfBot(bot))
+        return false;
+
+    WorldPacket p(event.getPacket());
+    p.rpos(0);
+    uint8 inProgress, hasVoted, hasAgreed;
+    ObjectGuid victimGuid;
+    p >> inProgress >> hasVoted >> hasAgreed >> victimGuid;
+    if (!inProgress || hasVoted)
+        return false;
+
+    // It takes 3 votes, so without the bots a player can kick nobody. But the bots do not help to kick a player.
+    Player* victim = ObjectAccessor::FindConnectedPlayer(victimGuid);
+    if (!victim || IsRealPlayer(victim) || IsSelfBot(victim))
+        return false;
+
+    WorldPacket* packet = new WorldPacket(CMSG_LFG_SET_BOOT_VOTE, 1);
+    *packet << true;
+    bot->GetSession()->QueuePacket(packet);
+    return true;
 }
 
 bool LfgAcceptAction::Execute(Event event)

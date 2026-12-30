@@ -17,6 +17,10 @@
 
 bool UseMeetingStoneAction::Execute(Event event)
 {
+    // It looks around the player, who can be on another map.
+    if (botAI->RunActionInWorldThread(getName(), event))
+        return true;
+
     Player* master = GetMaster();
     if (!master)
         return false;
@@ -57,8 +61,12 @@ bool UseMeetingStoneAction::Execute(Event event)
     return Teleport(master, bot, false);
 }
 
-bool SummonAction::Execute(Event /*event*/)
+bool SummonAction::Execute(Event event)
 {
+    // It looks around the player, who can be on another map.
+    if (botAI->RunActionInWorldThread(getName(), event))
+        return true;
+
     Player* master = GetMaster();
     if (!master)
         return false;
@@ -176,15 +184,25 @@ bool SummonAction::Teleport(Player* summoner, Player* player, bool preserveAuras
 
     if (!summoner->IsBeingTeleported() && !player->IsBeingTeleported())
     {
+        constexpr float MAX_HEIGHT_DIFFERENCE = 6.0f;
         float followAngle = GetFollowAngle();
         for (float angle = followAngle - M_PI; angle <= followAngle + M_PI; angle += M_PI / 4)
         {
             uint32 mapId = summoner->GetMapId();
-            float x = summoner->GetPositionX() + cos(angle) * sPlayerbotAIConfig.FollowDistance;
-            float y = summoner->GetPositionY() + sin(angle) * sPlayerbotAIConfig.FollowDistance;
+            float x = summoner->GetPositionX() + cos(angle) * botAI->GetRange("follow");
+            float y = summoner->GetPositionY() + sin(angle) * botAI->GetRange("follow");
             float z = summoner->GetPositionZ();
+            // As in cmangos: on the ground, and at the place of the summoner itself when nothing around it is free.
+            if (!summoner->IsFlying() && !summoner->IsInWater() && !summoner->GetTransport())
+                summoner->UpdateGroundPositionZ(x, y, z);
 
-            if (summoner->IsWithinLOS(x, y, z))
+            bool const isLastTry = angle + M_PI / 4 > followAngle + M_PI;
+            bool const isFree = summoner->IsWithinLOS(x, y, z + 0.5f) &&
+                                std::fabs(z - summoner->GetPositionZ()) < MAX_HEIGHT_DIFFERENCE;
+            if (!isFree && isLastTry)
+                summoner->GetPosition(x, y, z);
+
+            if (isFree || isLastTry)
             {
                 if (sPlayerbotAIConfig.BotRepairWhenSummon)  // .conf option to repair bot gear when summoned 0 = off, 1 = on
                     bot->DurabilityRepairAll(false, 1.0f, false);
@@ -241,14 +259,9 @@ bool SummonAction::Teleport(Player* summoner, Player* player, bool preserveAuras
                     player->GetPet()->NearTeleportTo(x, y, z, player->GetOrientation());
                 if (player->GetGuardianPet())
                     player->GetGuardianPet()->NearTeleportTo(x, y, z, player->GetOrientation());
-                if (botAI->HasStrategy("stay", botAI->GetState()))
-                {
-                    PositionMap& posMap = AI_VALUE(PositionMap&, "position");
-                    PositionInfo stayPosition = posMap["stay"];
-
-                    stayPosition.Set(x,y, z, mapId);
-                    posMap["stay"] = stayPosition;
-                }
+                for (char const* order : {"stay", "guard"})
+                    if (botAI->HasStrategy(order, botAI->GetState()))
+                        AI_VALUE(PositionMap&, "position")[order].Set(x, y, z, mapId);
 
                 return true;
             }
@@ -259,4 +272,23 @@ bool SummonAction::Teleport(Player* summoner, Player* player, bool preserveAuras
          botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
              "meeting_stone_not_enough_space", "Not enough place to summon", {}));
     return false;
+}
+
+// From cmangos: the summon of a warlock or a meeting stone.
+bool AcceptSummonAction::Execute(Event event)
+{
+    // A player that uses the bot AI has the question on the screen.
+    if (IsSelfBot(bot))
+        return false;
+
+    WorldPacket request(event.getPacket());
+    request.rpos(0);
+    ObjectGuid summoner;
+    request >> summoner;
+
+    WorldPacket* response = new WorldPacket(CMSG_SUMMON_RESPONSE, 8 + 1);
+    *response << summoner;
+    *response << uint8(1);
+    bot->GetSession()->QueuePacket(response);
+    return true;
 }

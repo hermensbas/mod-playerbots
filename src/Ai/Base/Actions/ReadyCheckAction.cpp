@@ -13,10 +13,10 @@
 
 static void SendReadyConfirm(Player* bot)
 {
-    WorldPacket packet(MSG_RAID_READY_CHECK);
-    packet << bot->GetGUID();
-    packet << uint8(1);
-    bot->GetSession()->HandleRaidReadyCheckOpcode(packet);
+    // Only the answer. The core reads the first byte, and with the GUID in front 1 of 256 bots was not ready.
+    WorldPacket* packet = new WorldPacket(MSG_RAID_READY_CHECK, 1);
+    *packet << uint8(1);
+    bot->GetSession()->QueuePacket(packet);
 }
 
 std::string const formatPercent(std::string const name, uint8 value, float percent)
