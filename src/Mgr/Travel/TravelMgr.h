@@ -13,11 +13,14 @@
 #include "GridDefines.h"
 #include "PlayerbotAIConfig.h"
 #include <boost/functional/hash.hpp>
+#include <cmath>
 #include <map>
 #include <random>
+#include <unordered_set>
 
 class Creature;
 class GuidPosition;
+class BotPathGenerator;
 class ObjectGuid;
 class Quest;
 class Player;
@@ -39,41 +42,6 @@ enum WorldPositionConst
     WP_CENTROID = 1,
     WP_MEAN_CENTROID = 2,
     WP_CLOSEST = 3
-};
-
-enum TravelState
-{
-    TRAVEL_STATE_IDLE = 0,
-    TRAVEL_STATE_TRAVEL_PICK_UP_QUEST = 1,
-    TRAVEL_STATE_WORK_PICK_UP_QUEST = 2,
-    TRAVEL_STATE_TRAVEL_DO_QUEST = 3,
-    TRAVEL_STATE_WORK_DO_QUEST = 4,
-    TRAVEL_STATE_TRAVEL_HAND_IN_QUEST = 5,
-    TRAVEL_STATE_WORK_HAND_IN_QUEST = 6,
-    TRAVEL_STATE_TRAVEL_RPG = 7,
-    TRAVEL_STATE_TRAVEL_EXPLORE = 8,
-    MAX_TRAVEL_STATE
-};
-
-enum TravelStatus
-{
-    TRAVEL_STATUS_NONE = 0,
-    TRAVEL_STATUS_PREPARE = 1,
-    TRAVEL_STATUS_TRAVEL = 2,
-    TRAVEL_STATUS_WORK = 3,
-    TRAVEL_STATUS_COOLDOWN = 4,
-    TRAVEL_STATUS_EXPIRED = 5,
-    MAX_TRAVEL_STATUS
-};
-
-class QuestTravelDestination;
-
-// A quest destination container for quick lookup of all destinations related to a quest.
-struct QuestContainer
-{
-    std::vector<QuestTravelDestination*> questGivers;
-    std::vector<QuestTravelDestination*> questTakers;
-    std::vector<QuestTravelDestination*> questObjectives;
 };
 
 typedef std::pair<int32, int32> mGridCoord;
@@ -103,15 +71,9 @@ public:
     void set(WorldLocation const& pos);
     void set(WorldObject const* wo);
     void set(WorldPosition const& pos);
-    void setMapId(uint32 id);
     void setX(float x);
     void setY(float y);
     void setZ(float z);
-    void setO(float o);
-
-    void addVisitor() { ++visitors; }
-
-    void remVisitor() { --visitors; }
 
     // Getters
     operator bool() const;
@@ -122,7 +84,6 @@ public:
     WorldPosition& operator+=(WorldPosition const& p1);
     WorldPosition& operator-=(WorldPosition const& p1);
 
-    G3D::Vector3 getVector3();
     std::string const print();
 
     std::string const to_string();
@@ -136,9 +97,12 @@ public:
     bool isOverworld();
     bool isInWater();
     bool isUnderWater();
+    // Water that is too deep to walk through, also right above its surface: there the points of a path are.
+    bool IsSwimPlace();
+    bool setAtWaterSurface();
+    bool ClosestCorrectPoint(float maxRange, float maxHeight);
     bool IsValid();
 
-    WorldPosition relPoint(WorldPosition* center);
     WorldPosition offset(WorldPosition* center);
     float size();
 
@@ -148,6 +112,10 @@ public:
 
     float fDist(WorldPosition* center);
     float fDist(WorldPosition center) { return fDist(&center); }
+
+    // Projects this point onto segment p1->p2; returns the parametric position
+    // (0 = at p1, 1 = at p2). Returns 0 if the points span different maps or p1 == p2.
+    float projectOnSegment(WorldPosition p1, WorldPosition p2);
 
     template <class T>
     std::pair<T, WorldPosition> closest(std::vector<std::pair<T, WorldPosition>> list)
@@ -227,9 +195,6 @@ public:
 
     float getAngleBetween(WorldPosition dir1, WorldPosition dir2) { return abs(getAngleTo(dir1) - getAngleTo(dir2)); }
 
-    WorldPosition lastInRange(std::vector<WorldPosition> list, float minDist = -1.f, float maxDist = -1.f);
-    WorldPosition firstOutRange(std::vector<WorldPosition> list, float minDist = -1.f, float maxDist = -1.f);
-
     float mSign(WorldPosition* p1, WorldPosition* p2)
     {
         return (GetPositionX() - p2->GetPositionX()) * (p1->GetPositionY() - p2->GetPositionY()) -
@@ -254,25 +219,6 @@ public:
         return GridCoord(cell.GridX(), cell.GridY());
     }
     std::vector<GridCoord> getGridCoord(WorldPosition secondPos);
-    std::vector<WorldPosition> fromGridCoord(GridCoord GridCoord);
-
-    std::vector<WorldPosition> fromCellCoord(CellCoord cellCoord);
-    std::vector<WorldPosition> gridFromCellCoord(CellCoord cellCoord);
-
-    mGridCoord getmGridCoord()
-    {
-        return std::make_pair((int32)(CENTER_GRID_ID - GetPositionX() / SIZE_OF_GRIDS),
-                              (int32)(CENTER_GRID_ID - GetPositionY() / SIZE_OF_GRIDS));
-    }
-
-    std::vector<mGridCoord> getmGridCoords(WorldPosition secondPos);
-    std::vector<WorldPosition> frommGridCoord(mGridCoord GridCoord);
-
-    void loadMapAndVMap(uint32 mapId, uint8 x, uint8 y);
-
-    void loadMapAndVMap() { loadMapAndVMap(GetMapId(), getmGridCoord().first, getmGridCoord().second); }
-
-    void loadMapAndVMaps(WorldPosition secondPos);
 
     // Display functions
     WorldPosition getDisplayLocation();
@@ -288,7 +234,11 @@ public:
 
     // Pathfinding
     std::vector<WorldPosition> getPathStepFrom(WorldPosition startPos, Unit* bot);
-    std::vector<WorldPosition> getPathFromPath(std::vector<WorldPosition> startPath, Unit* bot, uint8 maxAttempt = 40);
+    std::vector<WorldPosition> getPathStepFrom(WorldPosition startPos, BotPathGenerator& pathfinder);
+    std::vector<WorldPosition> getPathFromPath(std::vector<WorldPosition> startPath, Unit* bot, uint8 maxAttempt = 0);
+    // The way to here with the largest searches, for a bot that would give up its trip otherwise. Empty when it does
+    // not arrive. Too slow for anything else.
+    std::vector<WorldPosition> GetPathOfLastTry(WorldPosition startPos, Unit* bot);
 
     std::vector<WorldPosition> getPathFrom(WorldPosition startPos, Unit* bot)
     {
@@ -297,11 +247,36 @@ public:
 
     std::vector<WorldPosition> getPathTo(WorldPosition endPos, Unit* bot) { return endPos.getPathFrom(*this, bot); }
 
-    bool isPathTo(std::vector<WorldPosition> path, float maxDistance = sPlayerbotAIConfig.TargetPosRecalcDistance)
+    // The path "reaches" this position when its last point is on
+    // the same map, within maxDistance horizontally, and within
+    // maxZDistance vertically. 3D Euclidean distance would falsely
+    // accept paths that end the right horizontal distance from us
+    // but on a roof/floor below. maxDistance == 0 falls back to
+    // targetPosRecalcDistance (0.1y).
+    bool isPathTo(std::vector<WorldPosition> const& path, float const maxDistance = 0.0f,
+                  float const maxZDistance = 2.0f) const
     {
-        return !path.empty() && distance(path.back()) < maxDistance;
-    };
+        if (path.empty())
+            return false;
+        WorldPosition const& back = path.back();
+        if (back.GetMapId() != GetMapId())
+            return false;
+        float const realMax = maxDistance > 0.0f ? maxDistance
+                                                 : sPlayerbotAIConfig.TargetPosRecalcDistance;
+        if (GetExactDist2dSq(&back) >= realMax * realMax)
+            return false;
+        return std::fabs(back.GetPositionZ() - GetPositionZ()) < maxZDistance;
+    }
     bool cropPathTo(std::vector<WorldPosition>& path, float maxDistance = sPlayerbotAIConfig.TargetPosRecalcDistance);
+    // isPathTo for a goal of a bot. A path ends on the ground, or in the water as deep as the bot swims, but a creature
+    // or an object can be a few yards above or below it. Then the surface of the water counts, or the place on the
+    // navmesh right there, when the bot can reach the goal from it.
+    bool IsReachedBy(std::vector<WorldPosition> const& path, float maxDistance, Unit const* bot) const;
+
+    // Where a bot goes to use what is here: right here, or beside it when it is on a thing that no walk goes up to
+    // (BotPathGenerator::FindSpotBeside).
+    WorldPosition GetSpotToUse(WorldPosition const& startPos, Unit const* bot) const;
+
     bool canPathTo(WorldPosition endPos, Unit* bot) { return endPos.isPathTo(getPathTo(endPos, bot)); }
 
     float getPathLength(std::vector<WorldPosition> points)
@@ -492,356 +467,6 @@ private:
 };
 
 // A destination for a bot to travel to and do something.
-class TravelDestination
-{
-public:
-    TravelDestination() {}
-    TravelDestination(float radiusMin1, float radiusMax1)
-    {
-        radiusMin = radiusMin1;
-        radiusMax = radiusMax1;
-    }
-    TravelDestination(std::vector<WorldPosition*> points1, float radiusMin1, float radiusMax1)
-    {
-        points = points1;
-        radiusMin = radiusMin1;
-        radiusMax = radiusMax1;
-    }
-    virtual ~TravelDestination() = default;
-
-    void addPoint(WorldPosition* pos) { points.push_back(pos); }
-
-    void setExpireDelay(uint32 delay) { expireDelay = delay; }
-
-    void setCooldownDelay(uint32 delay) { cooldownDelay = delay; }
-
-    void setMaxVisitors(uint32 maxVisitors1 = 0, uint32 maxVisitorsPerPoint1 = 0)
-    {
-        maxVisitors = maxVisitors1;
-        maxVisitorsPerPoint = maxVisitorsPerPoint1;
-    }
-
-    std::vector<WorldPosition*> getPoints(bool ignoreFull = false);
-    uint32 getExpireDelay() { return expireDelay; }
-    uint32 getCooldownDelay() { return cooldownDelay; }
-
-    void addVisitor() { ++visitors; }
-
-    void remVisitor() { --visitors; }
-
-    uint32 getVisitors() { return visitors; }
-
-    virtual Quest const* GetQuestTemplate() { return nullptr; }
-    virtual bool isActive([[maybe_unused]] Player* bot) { return false; }
-
-    bool isFull(bool ignoreFull = false);
-
-    virtual std::string const getName() { return "TravelDestination"; }
-    virtual int32 getEntry() { return 0; }
-    virtual std::string const getTitle() { return "generic travel destination"; }
-
-    WorldPosition* nearestPoint(WorldPosition* pos);
-
-    float distanceTo(WorldPosition* pos) { return nearestPoint(pos)->distance(pos); }
-    bool onMap(WorldPosition* pos) { return nearestPoint(pos)->GetMapId() == pos->GetMapId(); }
-    virtual bool isIn(WorldPosition* pos, float radius = 0.f)
-    {
-        return onMap(pos) && distanceTo(pos) <= (radius ? radius : radiusMin);
-    }
-    virtual bool isOut(WorldPosition* pos, float radius = 0.f)
-    {
-        return !onMap(pos) || distanceTo(pos) > (radius ? radius : radiusMax);
-    }
-    float getRadiusMin() { return radiusMin; }
-
-    std::vector<WorldPosition*> touchingPoints(WorldPosition* pos);
-    std::vector<WorldPosition*> sortedPoints(WorldPosition* pos);
-    std::vector<WorldPosition*> nextPoint(WorldPosition* pos, bool ignoreFull = true);
-
-protected:
-    std::vector<WorldPosition*> points;
-    float radiusMin = 0;
-    float radiusMax = 0;
-
-    uint32 visitors = 0;
-    uint32 maxVisitors = 0;
-    uint32 maxVisitorsPerPoint = 0;
-    uint32 expireDelay = 5 * IN_MILLISECONDS;
-    uint32 cooldownDelay = MINUTE * IN_MILLISECONDS;
-};
-
-// A travel target that is always inactive and jumps to cooldown.
-class NullTravelDestination : public TravelDestination
-{
-public:
-    NullTravelDestination(uint32 cooldownDelay1 = 5 * MINUTE * IN_MILLISECONDS) : TravelDestination()
-    {
-        cooldownDelay = cooldownDelay1;
-    }
-
-    Quest const* GetQuestTemplate() override { return nullptr; }
-
-    bool isActive([[maybe_unused]] Player* bot) override { return false; }
-
-    std::string const getName() override { return "NullTravelDestination"; }
-    std::string const getTitle() override { return "no destination"; }
-
-    bool isIn([[maybe_unused]] WorldPosition* pos, [[maybe_unused]] float radius = 0.f) override { return true; }
-    bool isOut([[maybe_unused]] WorldPosition* pos, [[maybe_unused]] float radius = 0.f) override { return false; }
-};
-
-// A travel target specifically related to a quest.
-class QuestTravelDestination : public TravelDestination
-{
-public:
-    QuestTravelDestination(uint32 questId1, float radiusMin1, float radiusMax1);
-
-    Quest const* GetQuestTemplate() override { return questTemplate; }
-
-    bool isActive(Player* bot) override;
-
-    std::string const getName() override { return "QuestTravelDestination"; }
-    int32 getEntry() override { return 0; }
-    std::string const getTitle() override;
-
-protected:
-    uint32 questId;
-    Quest const* questTemplate;
-};
-
-// A quest giver or taker.
-class QuestRelationTravelDestination : public QuestTravelDestination
-{
-public:
-    QuestRelationTravelDestination(uint32 quest_id1, uint32 entry1, uint32 relation1, float radiusMin1,
-                                   float radiusMax1)
-        : QuestTravelDestination(quest_id1, radiusMin1, radiusMax1)
-    {
-        entry = entry1;
-        relation = relation1;
-    }
-
-    bool isActive(Player* bot) override;
-    std::string const getName() override { return "QuestRelationTravelDestination"; }
-    int32 getEntry() override { return entry; }
-    std::string const getTitle() override;
-    virtual uint32 getRelation() { return relation; }
-
-private:
-    uint32 relation;
-    int32 entry;
-};
-
-// A quest objective (creature/gameobject to grind/loot)
-class QuestObjectiveTravelDestination : public QuestTravelDestination
-{
-public:
-    QuestObjectiveTravelDestination(uint32 quest_id1, uint32 entry1, uint32 objective1, float radiusMin1,
-                                    float radiusMax1, uint32 itemId1 = 0)
-        : QuestTravelDestination(quest_id1, radiusMin1, radiusMax1)
-    {
-        objective = objective1;
-        entry = entry1;
-        itemId = itemId1;
-    }
-
-    bool isCreature();
-    uint32 ReqCreature();
-    uint32 ReqGOId();
-    uint32 ReqCount();
-
-    bool isActive(Player* bot) override;
-    std::string const getName() override { return "QuestObjectiveTravelDestination"; }
-    int32 getEntry() override { return entry; }
-    std::string const getTitle() override;
-
-private:
-    uint32 objective;
-    uint32 entry;
-    uint32 itemId = 0;
-};
-
-// A location with rpg target(s) based on race and level
-class RpgTravelDestination : public TravelDestination
-{
-public:
-    RpgTravelDestination(uint32 entry1, float radiusMin1, float radiusMax1) : TravelDestination(radiusMin1, radiusMax1)
-    {
-        entry = entry1;
-    }
-
-    bool isActive(Player* bot) override;
-    virtual CreatureTemplate const* GetCreatureTemplate();
-    std::string const getName() override { return "RpgTravelDestination"; }
-    int32 getEntry() override { return 0; }
-    std::string const getTitle() override;
-
-protected:
-    uint32 entry;
-};
-
-// A location with zone exploration target(s)
-class ExploreTravelDestination : public TravelDestination
-{
-public:
-    ExploreTravelDestination(uint32 areaId1, float radiusMin1, float radiusMax1)
-        : TravelDestination(radiusMin1, radiusMax1)
-    {
-        areaId = areaId1;
-    }
-
-    bool isActive(Player* bot) override;
-    std::string const getName() override { return "ExploreTravelDestination"; }
-    int32 getEntry() override { return 0; }
-    std::string const getTitle() override { return title; };
-    virtual void setTitle(std::string newTitle) { title = newTitle; }
-    virtual uint32 getAreaId() { return areaId; }
-
-protected:
-    uint32 areaId;
-    std::string title = "";
-};
-
-// A location with zone exploration target(s)
-class GrindTravelDestination : public TravelDestination
-{
-public:
-    GrindTravelDestination(int32 entry1, float radiusMin1, float radiusMax1) : TravelDestination(radiusMin1, radiusMax1)
-    {
-        entry = entry1;
-    }
-
-    bool isActive(Player* bot) override;
-    virtual CreatureTemplate const* GetCreatureTemplate();
-    std::string const getName() override { return "GrindTravelDestination"; }
-    int32 getEntry() override { return entry; }
-    std::string const getTitle() override;
-
-protected:
-    int32 entry;
-};
-
-// A location with a boss
-class BossTravelDestination : public TravelDestination
-{
-public:
-    BossTravelDestination(int32 entry1, float radiusMin1, float radiusMax1) : TravelDestination(radiusMin1, radiusMax1)
-    {
-        entry = entry1;
-        cooldownDelay = 1000;
-    }
-
-    bool isActive(Player* bot) override;
-    CreatureTemplate const* getCreatureTemplate();
-    std::string const getName() override { return "BossTravelDestination"; }
-    int32 getEntry() override { return entry; }
-    std::string const getTitle() override;
-
-protected:
-    int32 entry;
-};
-
-// Current target and location for the bot to travel to.
-// The flow is as follows:
-// PREPARE   (wait until no loot is near)
-// TRAVEL    (move towards target until close enough) (rpg and grind is disabled)
-// WORK      (grind/rpg until the target is no longer active) (rpg and grind is enabled on quest mobs)
-// COOLDOWN  (wait some time free to do what the bot wants)
-// EXPIRE    (if any of the above actions take too long pick a new target)
-class TravelTarget : AiObject
-{
-public:
-    TravelTarget(PlayerbotAI* botAI) : AiObject(botAI), m_status(TRAVEL_STATUS_NONE), startTime(getMSTime()){};
-    TravelTarget(PlayerbotAI* botAI, TravelDestination* tDestination1, WorldPosition* wPosition1)
-        : AiObject(botAI), m_status(TRAVEL_STATUS_NONE), startTime(getMSTime())
-    {
-        setTarget(tDestination1, wPosition1);
-    }
-
-    ~TravelTarget();
-
-    void setTarget(TravelDestination* tDestination1, WorldPosition* wPosition1, bool groupCopy1 = false);
-    void setStatus(TravelStatus status);
-    void setExpireIn(uint32 expireMs) { statusTime = getExpiredTime() + expireMs; }
-
-    void incRetry(bool isMove)
-    {
-        if (isMove)
-            ++moveRetryCount;
-        else
-            ++extendRetryCount;
-    }
-
-    void setRetry(bool isMove, uint32 newCount = 0)
-    {
-        if (isMove)
-            moveRetryCount = newCount;
-        else
-            extendRetryCount = newCount;
-    }
-
-    void setForced(bool forced1) { forced = forced1; }
-
-    void setRadius(float radius1) { radius = radius1; }
-
-    void copyTarget(TravelTarget* target);
-    void addVisitors();
-    void releaseVisitors();
-
-    float distance(Player* bot);
-
-    WorldPosition* getPosition();
-    TravelDestination* getDestination();
-
-    uint32 getEntry()
-    {
-        if (!tDestination)
-            return 0;
-
-        return tDestination->getEntry();
-    }
-
-    PlayerbotAI* getAi() { return botAI; }
-
-    uint32 getExpiredTime() { return getMSTime() - startTime; }
-
-    uint32 getTimeLeft() { return statusTime - getExpiredTime(); }
-
-    uint32 getMaxTravelTime();
-    uint32 getRetryCount(bool isMove) { return isMove ? moveRetryCount : extendRetryCount; }
-
-    bool isTraveling();
-    bool isActive();
-    bool isWorking();
-    bool isPreparing();
-    bool isMaxRetry(bool isMove) { return isMove ? (moveRetryCount > 5) : (extendRetryCount > 5); }
-
-    TravelStatus getStatus() { return m_status; }
-
-    TravelState getTravelState();
-
-    bool isGroupCopy() { return groupCopy; }
-
-    bool isForced() { return forced; }
-
-protected:
-    TravelStatus m_status;
-
-    uint32 startTime;
-    uint32 statusTime = 0;
-
-    bool forced = false;
-    float radius = 0.f;
-    bool groupCopy = false;
-    bool visitor = true;
-
-    uint32 extendRetryCount = 0;
-    uint32 moveRetryCount = 0;
-
-    TravelDestination* tDestination = nullptr;
-    WorldPosition* wPosition = nullptr;
-};
-
 // General container for all travel destinations.
 class TravelMgr
 {
@@ -852,6 +477,22 @@ public:
         uint32 entry;
     };
 
+    // A rare, a world boss, or an elite of which there is only one.
+    struct BossPlace
+    {
+        uint32 entry;
+        WorldLocation loc;
+        uint32 areaId;
+    };
+
+    // An inn or a flight master can be hidden until the bot has done a quest, such as those of the Shadow Vault.
+    struct NpcPhase
+    {
+        uint32 zoneId = 0;
+        uint32 areaId = 0;
+        uint32 phaseMask = PHASEMASK_NORMAL;
+    };
+
     struct FlightMasterInfo
     {
         WorldPosition pos;
@@ -859,6 +500,7 @@ public:
         uint32        taxiNodeId;      // DBC taxi node nearest to this flight master
         uint32        templateEntry;   // creature template ID (for ObjectGuid construction)
         uint32        dbGuid;          // DB spawn GUID (for ObjectGuid construction)
+        NpcPhase      phase;
     };
 
     static TravelMgr& instance()
@@ -868,25 +510,93 @@ public:
         return instance;
     }
 
-    void Clear();
-    void LoadQuestTravelTable();
-
     // Navigation
     void Init();
 
+    // Near a creature that shoots everybody off a flying mount (Playerbots.NoFlyZone).
+    bool IsInNoFlyZone(WorldPosition const& pos) const;
+    // Does the NPC exist for the bot? The quests of the bot decide it.
+    static bool IsThere(Player const* bot, NpcPhase const& phase);
+    // Can the bot take off and land at this taxi node?
+    bool IsFlightMasterThere(Player const* bot, uint32 taxiNodeId) const;
     FlightMasterInfo const* GetNearestFlightMasterInfo(Player* bot) const;
     std::vector<std::vector<uint32>> GetOptimalFlightDestinations(Player* bot);
+    // The start zones of the blood elves and draenei are on the map of Outland.
+    static bool IsContinent(uint32 mapId) { return mapId == 0 || mapId == 1 || mapId == 530 || mapId == 571; }
     const std::vector<WorldLocation> GetTeleportLocations(Player* bot);
     const std::vector<WorldLocation> GetTeleportLocations(Player* bot, uint32 level);
     const std::vector<WorldLocation> GetTravelHubs(Player* bot);
-    std::vector<WorldLocation> GetCityLocations(Player* bot);
+    // Where a bot spends its time in a city. The position is that of the NPC or the mailbox.
+    enum class CityPlaceType : uint8
+    {
+        Bank,
+        Mailbox,
+        Auctioneer,
+        GuildVault,
+        GuildMaster,
+        TabardVendor,
+        // A forge, an anvil or a fire (`focusId`)
+        Workplace,
+        // Trainers, battlemasters, innkeepers and stables
+        Other
+    };
+    struct CityPlace
+    {
+        CityPlaceType type;
+        WorldPosition pos;
+        uint32 focusId{0};
+    };
+    using CityPlaces = std::unordered_map<uint32, std::vector<CityPlace>>;
+    // By zone, for the cities that this side may enter.
+    CityPlaces const& GetCityPlaces(TeamId team) const { return cityPlaces[team]; }
+    // An NPC to sell to or to repair at.
+    struct VendorPlace
+    {
+        WorldPosition pos;
+        uint32 areaId;
+        bool sells;
+        bool repairs;
+    };
+    // By map, for the NPCs that are not hostile to this side.
+    using VendorPlaces = std::unordered_map<uint32, std::vector<VendorPlace>>;
+    VendorPlaces const& GetVendorPlaces(TeamId team) const { return vendorPlaces[team]; }
+    // A random place at the water to fish, that is good for the level, the side and the skill of the bot. The
+    // orientation is the direction of the water. `without`: not this place.
+    WorldPosition GetFishingSpot(Player* bot, float range, WorldPosition const& without = WorldPosition()) const;
+    // An inn of the side of a bot, with the spot in front of the innkeeper.
+    struct InnInfo
+    {
+        WorldLocation loc;
+        uint32 zoneId;
+        NpcPhase phase;
+    };
+
+    // Not every inn is there for each bot: ask IsThere.
+    std::vector<InnInfo> const& GetInns(TeamId team) const
+    {
+        return team == TEAM_ALLIANCE ? allianceInnCache : hordeInnCache;
+    }
+
+    // The closest inn for the bot on the map of the position, or nullptr.
+    InnInfo const* GetNearestInn(Player const* bot, WorldLocation const& pos) const;
     // Returns the world locations of quest givers the bot can accept a quest from right now
     // (level/faction valid, no unmet prereq, not in progress, quest-log + item room).
     // Backed by a startup-built per-(level, team) index; empty when there is no valid giver.
-    std::vector<WorldLocation> GetValidQuestGiverLocations(Player* bot);
-    std::vector<uint32> GetFlightNodesInZone(uint32 zoneId, TeamId team, uint32 excludeNode = 0) const;
-    bool SelectAuctioneerByMap(Player* bot, NpcLocation& outAuctioneer);
-    std::vector<WorldLocation> const& GetLocsPerLevelCache(uint8 level) { return locsPerLevelCache[level]; }
+    struct QuestGiverPlace
+    {
+        WorldLocation loc;
+        uint32 areaId;
+    };
+    std::vector<QuestGiverPlace> GetValidQuestGivers(Player* bot);
+    std::vector<uint32> GetFlightNodesInZone(Player const* bot, uint32 zoneId, uint32 excludeNode = 0) const;
+    std::vector<WorldLocation> const& GetLocsPerLevelCache(uint8 level) const
+    {
+        // Called from map threads: find() must not insert. A game master can give a level above the maximum.
+        static std::vector<WorldLocation> const none;
+        auto const itr = locsPerLevelCache.find(level);
+        return itr != locsPerLevelCache.end() ? itr->second : none;
+    }
+    std::vector<BossPlace> const& GetBosses() const { return bosses; }
 
     template <class D, class W, class URBG>
     void weighted_shuffle(D first, D last, W first_weight, W last_weight, URBG&& g)
@@ -910,63 +620,34 @@ public:
                                              uint32 amount = 1);
     std::vector<WorldPosition> getNextPoint(WorldPosition center, std::vector<WorldPosition> points, uint32 amount = 1);
     QuestStatusData* getQuestStatus(Player* bot, uint32 questId);
-    bool getObjectiveStatus(Player* bot, Quest const* pQuest, uint32 objective);
     uint32 getDialogStatus(Player* pPlayer, int32 questgiver, Quest const* pQuest);
-    std::vector<TravelDestination*> getQuestTravelDestinations(Player* bot, int32 questId = -1, bool ignoreFull = false,
-                                                               bool ignoreInactive = false, float maxDistance = 5000,
-                                                               bool ignoreObjectives = false);
-    std::vector<TravelDestination*> getRpgTravelDestinations(Player* bot, bool ignoreFull = false,
-                                                             bool ignoreInactive = false, float maxDistance = 5000);
-    std::vector<TravelDestination*> getExploreTravelDestinations(Player* bot, bool ignoreFull = false,
-                                                                 bool ignoreInactive = false);
-    std::vector<TravelDestination*> getGrindTravelDestinations(Player* bot, bool ignoreFull = false,
-                                                               bool ignoreInactive = false, float maxDistance = 5000);
-    std::vector<TravelDestination*> getBossTravelDestinations(Player* bot, bool ignoreFull = false,
-                                                              bool ignoreInactive = false, float maxDistance = 25000);
-
-    void setNullTravelTarget(Player* player);
-
     void addMapTransfer(WorldPosition start, WorldPosition end, float portalDistance = 0.1f, bool makeShortcuts = true);
     void loadMapTransfers();
     float mapTransDistance(WorldPosition start, WorldPosition end);
     float fastMapTransDistance(WorldPosition start, WorldPosition end);
 
-    NullTravelDestination* nullTravelDestination = new NullTravelDestination();
-    WorldPosition* nullWorldPosition = new WorldPosition();
-
-    void addBadVmap(uint32 mapId, uint8 x, uint8 y) { badVmap.push_back(std::make_tuple(mapId, x, y)); }
-
-    void addBadMmap(uint32 mapId, uint8 x, uint8 y) { badMmap.push_back(std::make_tuple(mapId, x, y)); }
-
-    bool isBadVmap(uint32 mapId, uint8 x, uint8 y)
-    {
-        return std::find(badVmap.begin(), badVmap.end(), std::make_tuple(mapId, x, y)) != badVmap.end();
-    }
-
-    bool isBadMmap(uint32 mapId, uint8 x, uint8 y)
-    {
-        return std::find(badMmap.begin(), badMmap.end(), std::make_tuple(mapId, x, y)) != badMmap.end();
-    }
-
-    void printGrid(uint32 mapId, int x, int y, std::string const type);
-    void printObj(WorldObject* obj, std::string const type);
-
-    void logQuestError(uint32 errorNr, Quest* quest, uint32 objective = 0, uint32 unitId = 0, uint32 itemId = 0);
-
-    std::vector<uint32> avoidLoaded;
-
-    std::vector<QuestTravelDestination*> questGivers;
-    std::vector<RpgTravelDestination*> rpgNpcs;
-    std::vector<GrindTravelDestination*> grindMobs;
-    std::vector<BossTravelDestination*> bossMobs;
-
-    std::unordered_map<uint32, ExploreTravelDestination*> exploreLocs;
-    std::unordered_map<uint32, QuestContainer*> quests;
-
-    std::vector<std::tuple<uint32, uint8, uint8>> badVmap, badMmap;
-
     std::unordered_map<std::pair<uint32, uint32>, std::vector<mapTransfer>, boost::hash<std::pair<uint32, uint32>>>
         mapTransfersMap;
+
+    // The creature spawns that exist only while a game event runs.
+    static std::unordered_set<ObjectGuid::LowType> GetEventCreatureSpawns();
+    static std::unordered_set<ObjectGuid::LowType> GetEventObjectSpawns();
+    // The level of an area for a bot (GetAreaLevel of cmangos), or 0 when nothing gives one.
+    int32 GetAreaLevel(uint32 areaId) const;
+    // The area of a creature or gameobject spawn, or 0. It is read at the start: the map of another continent belongs
+    // to another thread.
+    uint32 GetSpawnArea(ObjectGuid::LowType spawnId, bool isCreature) const;
+    // The areas with this name in any case, or else all areas with it in their name. Only those with creatures.
+    std::vector<uint32> FindAreas(std::string const& name) const;
+    // Kinds of creatures: those with this name, or else those with a longer one.
+    static std::vector<uint32> FindCreatures(std::string const& name);
+    // Where one of them stands, outside of dungeons.
+    static std::vector<WorldPosition> GetPlacesOf(std::vector<uint32> const& creatures);
+    // Where the creatures of an area live.
+    std::vector<WorldPosition> GetCreaturePlaces(uint32 areaId) const;
+    WorldPosition GetRandomCreaturePlace(uint32 areaId) const;
+    // The areas that a player can discover and where creatures live.
+    std::vector<uint32> const& GetExploreAreas() const { return exploreAreas; }
 
 private:
     TravelMgr() = default;
@@ -980,10 +661,25 @@ private:
 
     // Navigation initialization
     void PrepareZone2LevelBracket();
+    // The areas of all spawns, and the levels of the areas.
+    void PrepareAreas();
     void PrepareDestinationCache();
+    void PrepareCityPlaces();
+    void PrepareVendorPlaces();
+    void PrepareFishingSpots();
     void PrepareQuestGiverTeleportIndex();
 
     // Internal types
+    struct FishingSpot
+    {
+        WorldPosition pos;
+        uint32 level;
+        // The fishing skill without which most fish get away.
+        int32 skill;
+        // AreaTeams
+        uint32 team;
+    };
+
     struct LevelBracket
     {
         uint32 low;
@@ -991,32 +687,50 @@ private:
         bool InsideBracket(uint32 val) const { return val >= low && val <= high; }
     };
 
-    struct BankerLocation
-    {
-        WorldLocation loc;
-        uint32 entry;
-    };
-
     // One (quest, giver-spawn) pair a bot might accept. Static fields are pre-extracted so
-    // GetValidQuestGiverLocations can early-exit on level/race/class without touching the Quest.
+    // GetValidQuestGivers can early-exit on level/race/class without touching the Quest.
     struct QuestGiverTeleportCandidate
     {
         uint32 questId;
-        uint32 giverEntry;       // creature entry (used for the fine faction-reaction check at call time)
+        uint32 giverEntry;       // creature entry (used for the fine faction-reaction check at call time), 0: object
         WorldLocation loc;       // precomputed: ~5y in front of the giver spawn
         uint16 questLevel;       // 0 = unknown (falls back to bot level), mirrors Player::GetQuestLevel
+        uint32 phaseMask;
+        uint32 areaId;
         uint32 allowableRaces;   // 0 = all; Quest::GetAllowableRaces bitmask
         uint32 requiredClasses;  // 0 = all; Quest::GetRequiredClasses bitmask
     };
 
+    std::unordered_map<ObjectGuid::LowType, uint32> creatureAreas;
+    std::unordered_map<ObjectGuid::LowType, uint32> objectAreas;
+    std::unordered_map<uint32, std::vector<ObjectGuid::LowType>> creaturesOfArea;
+    std::vector<uint32> exploreAreas;
+    std::unordered_map<uint32, int32> areaLevels;
+
     // Navigation caches
     std::map<uint32, FlightMasterInfo> allianceFlightMasterCache;
     std::map<uint32, FlightMasterInfo> hordeFlightMasterCache;
-    std::map<uint8, std::vector<WorldLocation>> allianceHubsPerLevelCache;
-    std::map<uint8, std::vector<WorldLocation>> hordeHubsPerLevelCache;
-    std::map<uint8, std::vector<BankerLocation>> bankerLocsPerLevelCache;
-    std::unordered_map<uint32, WorldLocation> bankerEntryToLocation;
+    struct NoFlyZone
+    {
+        WorldPosition pos;
+        float range;
+    };
+
+    std::vector<NoFlyZone> noFlyZones;
+    // By taxi node: all its flight masters, when a quest can hide one of them
+    std::unordered_map<uint32, std::vector<NpcPhase>> hiddenFlightMasters;
+    std::map<uint8, std::vector<InnInfo>> allianceHubsPerLevelCache;
+    std::map<uint8, std::vector<InnInfo>> hordeHubsPerLevelCache;
+    std::vector<InnInfo> allianceInnCache;
+    std::vector<InnInfo> hordeInnCache;
+    std::unordered_map<uint16, std::unordered_map<uint32, std::vector<NpcLocation>>> hordeAuctioneerCache;
+    std::unordered_map<uint16, std::unordered_map<uint32, std::vector<NpcLocation>>> allianceAuctioneerCache;
+    std::array<CityPlaces, PVP_TEAMS_COUNT> cityPlaces;
+    std::array<VendorPlaces, PVP_TEAMS_COUNT> vendorPlaces;
+    // By map
+    std::unordered_map<uint32, std::vector<FishingSpot>> fishingSpots;
     std::map<uint8, std::vector<WorldLocation>> locsPerLevelCache;
+    std::vector<BossPlace> bosses;
     std::unordered_map<uint32, std::vector<WorldLocation>> creatureSpawnsByTemplate;
     std::map<uint32, LevelBracket> zone2LevelBracket;
     // Quest-giver teleport index, built once at startup by PrepareQuestGiverTeleportIndex.
