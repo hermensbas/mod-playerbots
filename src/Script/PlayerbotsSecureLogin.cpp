@@ -4,75 +4,35 @@
  * or (at your option) any later version.
  */
 
-#include "ObjectAccessor.h"
+#include "CharacterCache.h"
 #include "Opcodes.h"
-#include "Player.h"
-#include "Playerbots.h"
+#include "PlayerbotMgr.h"
 #include "ScriptMgr.h"
+#include "ServerScript.h"
+#include "WorldPacket.h"
+#include "WorldSession.h"
 
-namespace
-{
-    static Player* FindOnlineAltbotByGuid(ObjectGuid guid)
-    {
-        if (!guid)
-            return nullptr;
-
-        Player* p = ObjectAccessor::FindPlayer(guid);
-        if (!p)
-            return nullptr;
-
-        PlayerbotAI* botAI = GET_PLAYERBOT_AI(p);
-        if (!botAI || IsSelfBot(p))
-            return nullptr;
-
-        return p;
-    }
-
-    static void ForceLogoutViaPlayerbotHolder(Player* target)
-    {
-        if (!target)
-            return;
-
-        PlayerbotAI* botAI = GET_PLAYERBOT_AI(target);
-
-        if (!botAI)
-            return;
-
-        if (Player* master = botAI->GetMaster())
-        {
-            if (PlayerbotMgr* mgr = GET_PLAYERBOT_MGR(master))
-            {
-                mgr->LogoutPlayerBot(target->GetGUID());
-                return;
-            }
-        }
-
-        sRandomPlayerbotMgr.LogoutPlayerBot(target->GetGUID());
-    }
-}
-
+// A player can log in with a character that is online as a bot. The core does not look for a bot, and would load the
+// character a second time. In cmangos the core gives the character of the bot to the player.
 class PlayerbotsSecureLoginServerScript : public ServerScript
 {
 public:
     PlayerbotsSecureLoginServerScript()
         : ServerScript("PlayerbotsSecureLoginServerScript", { SERVERHOOK_CAN_PACKET_RECEIVE }) {}
 
-    bool CanPacketReceive(WorldSession* /*session*/, WorldPacket const& packet) override
+    // Comes just before the core handles the packet. For a login that is in the world thread.
+    bool CanPacketReceive(WorldSession* session, WorldPacket const& packet) override
     {
-        if (packet.GetOpcode() != CMSG_PLAYER_LOGIN)
+        if (packet.GetOpcode() != CMSG_PLAYER_LOGIN || packet.size() < sizeof(uint64))
             return true;
 
-        WorldPacket pkt(packet);
-        ObjectGuid loginGuid;
-        pkt >> loginGuid;
-
-        if (!loginGuid)
-            return true;
-
-        Player* existingAltbot = FindOnlineAltbotByGuid(loginGuid);
-        if (existingAltbot)
-            ForceLogoutViaPlayerbotHolder(existingAltbot);
-
+        WorldPacket login(packet);
+        login.rpos(0);
+        ObjectGuid guid;
+        login >> guid;
+        // The core refuses the login with a character of another account.
+        if (sCharacterCache->GetCharacterAccountIdByGuid(guid) == session->GetAccountId())
+            PlayerbotHolder::MakeWayForPlayer(guid);
         return true;
     }
 };
