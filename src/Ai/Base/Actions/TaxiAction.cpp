@@ -59,32 +59,6 @@ bool TaxiAction::Execute(Event event)
                 }
         }
 
-        // Only for follower bots
-        if (botAI->HasGameClientMaster())
-        {
-            uint32 index = botAI->GetGroupSlotIndex(bot);
-            uint32 delay = sPlayerbotAIConfig.BotTaxiDelayMin +
-                          index * sPlayerbotAIConfig.BotTaxiGapMs +
-                          urand(0, sPlayerbotAIConfig.BotTaxiGapJitterMs);
-
-            delay = std::min(delay, sPlayerbotAIConfig.BotTaxiDelayMax);
-
-            // Store the NPC's GUID so we can re-acquire the pointer later
-            ObjectGuid npcGuid = npc->GetGUID();
-
-            // schedule the take-off
-            botAI->AddTimedEvent(
-                [bot = bot, &movement, npcGuid]() -> void
-                {
-                    if (Creature* npcPtr = ObjectAccessor::GetCreature(*bot, npcGuid))
-                        if (!movement.taxiNodes.empty())
-                            bot->ActivateTaxiPathTo(movement.taxiNodes, npcPtr, 0);
-                },
-                delay);
-            botAI->SetNextCheckDelay(delay + 50);
-            return true;
-        }
-
         if (param == "?")
         {
             botAI->TellMasterNoFacing("=== Taxi ===");
@@ -108,18 +82,47 @@ bool TaxiAction::Execute(Event event)
             return true;
         }
 
-        uint32 selected = atoi(param.c_str());
-        if (selected)
+        if (uint32 const selected = std::strtoul(param.c_str(), nullptr, 10))
         {
-            uint32 path = nodes[selected - 1];
-            TaxiPathEntry const* entry = sTaxiPathStore.LookupEntry(path);
-            if (!entry)
-                return false;
-
-            return bot->ActivateTaxiPathTo({entry->from, entry->to}, npc, 0);
+            TaxiPathEntry const* entry =
+                selected <= nodes.size() ? sTaxiPathStore.LookupEntry(nodes[selected - 1]) : nullptr;
+            return entry && botAI->StartTaxi({entry->from, entry->to}, npc);
         }
 
-        if (!movement.taxiNodes.empty() && !bot->ActivateTaxiPathTo(movement.taxiNodes, npc, 0))
+        // Only for follower bots
+        if (botAI->HasGameClientMaster())
+        {
+            uint32 index = botAI->GetGroupSlotIndex(bot);
+            uint32 delay = sPlayerbotAIConfig.BotTaxiDelayMin +
+                          index * sPlayerbotAIConfig.BotTaxiGapMs +
+                          urand(0, sPlayerbotAIConfig.BotTaxiGapJitterMs);
+
+            delay = std::min(delay, sPlayerbotAIConfig.BotTaxiDelayMax);
+
+            // Store the NPC's GUID so we can re-acquire the pointer later
+            ObjectGuid npcGuid = npc->GetGUID();
+
+            // schedule the take-off
+            botAI->AddTimedEvent(
+                [bot = bot, npcGuid]() -> void
+                {
+                    // A player can turn its own bot AI off meanwhile.
+                    PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
+                    Creature* npc = ObjectAccessor::GetCreature(*bot, npcGuid);
+                    if (!botAI || !npc)
+                        return;
+
+                    AiObjectContext* context = botAI->GetAiObjectContext();
+                    LastMovement const& movement = AI_VALUE(LastMovement&, "last taxi");
+                    if (!movement.taxiNodes.empty())
+                        botAI->StartTaxi(movement.taxiNodes, npc);
+                },
+                delay);
+            botAI->SetNextCheckDelay(delay + 50);
+            return true;
+        }
+
+        if (!movement.taxiNodes.empty() && !botAI->StartTaxi(movement.taxiNodes, npc))
         {
             movement.taxiNodes.clear();
             movement.Set(nullptr);
