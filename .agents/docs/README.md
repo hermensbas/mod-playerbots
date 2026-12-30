@@ -1,7 +1,31 @@
 # .agents/docs
 
-Task-scoped agent guidance, routed from AGENTS.md's "Mandatory reading per task". Keep every doc
-compact and agent-agnostic.
+Start here. These documents are for everybody who changes the code, people and AI agents. Keep every doc compact and
+agent-agnostic.
+
+## Which document for which work
+
+Read them **before** you begin.
+
+| Your work | Read |
+|---|---|
+| Every change, also a small one | [workflow](workflow.md) |
+| New or changed behaviour of bots | [design](design.md), [traps](traps.md), [cmangos](cmangos.md) |
+| A bot does something wrong, a slow server, a crash, a freeze | [debugging](debugging.md) first |
+| C++ | [core](systems/core.md), [the rules of the core](cpp-guidelines.md), [our rules](cpp-playerbots.md) |
+| You look for something, or add a file | [architecture](architecture.md) |
+| A strategy, action, trigger, value or multiplier, `AiFactory.cpp` | [ai-engine](ai-engine.md) |
+| What bots do all day: quests, cities, gathering | [rpg](systems/rpg.md) |
+| Anything that moves a bot | [movement](systems/movement.md) |
+| Long journeys, ships, flights, "no path" | [travel-nodes](systems/travel-nodes.md) |
+| Spells, classes, targets, healing | [combat](systems/combat.md) |
+| Timers, active and paused bots, speed | [timing](systems/timing.md) |
+| SQL, texts for the chat | [sql-guidelines](sql-guidelines.md) |
+| A review, your own too | [code-review](code-review.md), [self-review-rules](self-review-rules.md) |
+| A commit or a pull request | [pull-requests](pull-requests.md) |
+
+**Only name what is on GitHub.** Notes on your own computer are of no use for others: link to a document here, a page of
+the wiki, or a commit.
 
 ## Taxonomy
 
@@ -43,5 +67,4 @@ compact and agent-agnostic.
 - Engine or wiring lesson → `ai-engine.md`.
 - Subsystem-specific lesson → `systems/<subsystem>.md`; create it if missing.
 - Extend an existing doc before creating a new one.
-- A new doc REQUIRES adding its routing bullet to AGENTS.md's "Mandatory reading per task" in the
-  same change.
+- A new doc REQUIRES a line in the table above, in the same change.

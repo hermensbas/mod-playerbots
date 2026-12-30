@@ -7,8 +7,8 @@ Source of truth for this module's agent skills and docs, laid out like the Azero
 - `docs/` — task-scoped agent docs; taxonomy and placement policy in `docs/README.md`
 - `plans/` — per-task planning docs, gitignored
 
-Conventions live in `AGENTS.md` and `docs/`. Agent-specific files point there instead of restating
-them, so there is one copy to keep current.
+Conventions live in `docs/`. Begin with [docs/README.md](docs/README.md): it says which document you need for which
+work. Agent-specific files point there instead of restating them, so there is one copy to keep current.
 
 ## Relationship to the core's `.agents/`
 
@@ -18,14 +18,16 @@ Where module and core docs differ, the module docs win for paths under the modul
 
 ## Hooking up your agent
 
-- **Claude Code** — reads `CLAUDE.md`, which imports `AGENTS.md`. It discovers skills under
+The repository has no `AGENTS.md` and no `CLAUDE.md`. Make your own one, only on your computer, with one line:
+`Read .agents/docs/README.md first.`
+
+- **Claude Code** — reads `CLAUDE.md`. It discovers skills under
   `.claude/skills/`, not `.agents/skills/`, so each skill ships a `.claude/skills/<name>/SKILL.md`
   stub carrying the frontmatter and one line pointing at `.agents/skills/<name>/SKILL.md`. The core
   uses a symlink for this; the module does not, because a Windows clone without
   `core.symlinks true` and Developer Mode checks the link out as a plain text file and the skill
   silently never loads.
 - **GitHub Copilot** — reads `AGENTS.md` natively.
-- **Any other agent** — point it at `AGENTS.md` through its own entry file, or tell it to read
-  `AGENTS.md` first.
+- **Any other agent** — tell it to read `.agents/docs/README.md` first.
 
 A new skill is therefore two files: the real one under `.agents/skills/<name>/`, and the stub.
