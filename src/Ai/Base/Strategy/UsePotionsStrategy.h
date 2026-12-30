@@ -20,4 +20,15 @@ public:
     std::string const getName() override { return "potions"; }
 };
 
+// The bombs, grenades and sapper charges of an engineer. In cmangos they belong to the strategy "aoe" of each class.
+class ExplosivesStrategy : public Strategy
+{
+public:
+    ExplosivesStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
+
+    uint32 GetType() const override { return STRATEGY_TYPE_COMBAT; }
+    void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    std::string const getName() override { return "explosives"; }
+};
+
 #endif

@@ -30,8 +30,22 @@ void UsePotionsStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     Strategy::InitTriggers(triggers);
 
+    // Before the other emergency actions: it takes no time and no global cooldown. In cmangos the potions belong to the
+    // reactions, which do not wait for the other actions either.
     triggers.push_back(new TriggerNode(
-        "critical health", { NextAction("healthstone", ACTION_MEDIUM_HEAL + 1) }));
+        "critical health", { NextAction("healthstone", ACTION_EMERGENCY + 3) }));
+    triggers.push_back(new TriggerNode("low health", { NextAction("use bandage", ACTION_EMERGENCY - 1) }));
     triggers.push_back(
         new TriggerNode("medium mana", { NextAction("mana potion", ACTION_EMERGENCY) }));
+    triggers.push_back(new TriggerNode("low mana", { NextAction("dark rune", ACTION_HIGH) }));
+    triggers.push_back(new TriggerNode("poison disease bleed", { NextAction("anti-venom", ACTION_DISPEL) }));
+    triggers.push_back(new TriggerNode("often", { NextAction("armor potion", ACTION_EMERGENCY - 2) }));
+}
+
+void ExplosivesStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
+{
+    // Before the attacks of the class: they take no global cooldown.
+    triggers.push_back(new TriggerNode("medium aoe", { NextAction("sapper charge", ACTION_HIGH + 10),
+                                                       NextAction("throw bomb", ACTION_HIGH + 9) }));
+    triggers.push_back(new TriggerNode("grenade interrupt", { NextAction("throw grenade", ACTION_INTERRUPT - 1) }));
 }

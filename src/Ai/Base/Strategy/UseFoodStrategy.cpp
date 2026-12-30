@@ -8,9 +8,18 @@
 #include "PlayerbotAIConfig.h"
 #include "Playerbots.h"
 
+namespace
+{
+constexpr uint32 SPELL_CANNIBALIZE = 20577;
+}
+
 void UseFoodStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     Strategy::InitTriggers(triggers);
+
+    if (botAI->GetBot()->HasSpell(SPELL_CANNIBALIZE))
+        triggers.push_back(new TriggerNode("cannibalize", { NextAction("cannibalize", ACTION_BESIDE_RPG) }));
+
     if (botAI->HasCheat(BotCheatMask::food))
     {
         triggers.push_back(new TriggerNode("medium health", { NextAction("eat", 4.1f) }));

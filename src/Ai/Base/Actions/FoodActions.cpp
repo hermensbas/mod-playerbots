@@ -49,7 +49,40 @@ uint32 FoodCheatRecoveryDurationMs(Player* bot)
     return std::min((ticks + 1) * REGEN_TICK_MS, RECOVERY_MAX_MS);
 }
 
-uint32 StartFoodCheatRecovery(Player* bot)
+// The one that the bot follows in its group, or nullptr.
+Player* GetFollowed(PlayerbotAI* botAI, Player* bot)
+{
+    // cmangos EatDrinkMaxDistance.
+    constexpr float FOLLOW_RANGE = 1000.0f;
+    Player* leader = botAI->GetMaster();
+    return leader && leader != bot && bot->GetGroup() && botAI->IsSafe(leader) &&
+                   botAI->HasFollowStrategy() && bot->IsWithinDist(leader, FOLLOW_RANGE)
+               ? leader
+               : nullptr;
+}
+
+// cmangos ShouldDrinkValue and ShouldEatValue: not while the player walks away. The bot sits down when the player stops.
+bool IsLeftBehind(PlayerbotAI* botAI, Player* bot)
+{
+    Player* leader = GetFollowed(botAI, bot);
+    return leader && leader->isMoving() &&
+           !bot->IsWithinDist(leader, sPlayerbotAIConfig.EatDrinkMinDistance + botAI->GetRange("follow"));
+}
+
+// cmangos DrinkDurationValue and EatDurationValue: a bot that sits behind its player gets up again soon.
+uint32 GetTimeToSit(PlayerbotAI* botAI, Player* bot, uint32 duration)
+{
+    constexpr uint32 BEHIND_DIVISOR = 4;
+    Player* leader = GetFollowed(botAI, bot);
+    if (!leader)
+        return duration;
+
+    float const range = botAI->GetRange("follow") + (leader->isMoving() ? 0.0f : sPlayerbotAIConfig.EatDrinkMinDistance);
+    bool const isBehind = !bot->IsWithinDist(leader, range) && !leader->HasInArc(static_cast<float>(M_PI), bot);
+    return isBehind ? duration / BEHIND_DIVISOR : duration;
+}
+
+uint32 StartFoodCheatRecovery(PlayerbotAI* botAI, Player* bot)
 {
     bot->ClearUnitState(UNIT_STATE_CHASE);
     bot->ClearUnitState(UNIT_STATE_FOLLOW);
@@ -60,14 +93,19 @@ uint32 StartFoodCheatRecovery(Player* bot)
     bot->SetStandState(UNIT_STAND_STATE_SIT);
     bot->CastStop();
 
-    uint32 const durationMs = FoodCheatRecoveryDurationMs(bot);
+    uint32 const durationMs = GetTimeToSit(botAI, bot, FoodCheatRecoveryDurationMs(bot));
     bot->AddAura(SPELL_GRACCUS_MINCE_MEAT_FRUITCAKE, bot);
     return durationMs;
 }
 
 bool IsDisallowedFoodState(Player* bot)
 {
-    if (bot->HasUnitState(UNIT_STATE_LOST_CONTROL))
+    // A player cannot sit down while swimming or in the air.
+    if (bot->HasUnitState(UNIT_STATE_LOST_CONTROL) || bot->isSwimming() || bot->IsFlying())
+        return true;
+
+    // To sit down would end a bandage or Cannibalize.
+    if (bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL))
         return true;
 
     if (bot->getClass() == CLASS_DRUID)
@@ -79,6 +117,12 @@ bool IsDisallowedFoodState(Player* bot)
 
     return bot->getClass() == CLASS_PRIEST && bot->GetShapeshiftForm() == FORM_SPIRITOFREDEMPTION;
 }
+
+// A bot on its own gets off its mount to eat (cmangos). A bot of a player stays with the player.
+bool CanGetOffMount(PlayerbotAI* botAI, Player* bot)
+{
+    return !bot->IsMounted() || (!bot->IsFlying() && !botAI->HasGameClientMaster());
+}
 } // end anonymous namespace
 
 bool DrinkAction::Execute(Event event)
@@ -86,9 +130,10 @@ bool DrinkAction::Execute(Event event)
     if (IsDisallowedFoodState(bot))
         return false;
 
+    bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
     if (botAI->HasCheat(BotCheatMask::food))
     {
-        SetDuration(StartFoodCheatRecovery(bot));
+        SetDuration(StartFoodCheatRecovery(botAI, bot));
         return true;
     }
 
@@ -100,12 +145,15 @@ bool DrinkAction::isUseful()
     if (!bot->GetMaxPower(POWER_MANA)) // no mana pool to refill
         return false;
 
+    if (IsLeftBehind(botAI, bot))
+        return false;
+
     return !IsFullMana(bot) || (botAI->HasCheat(BotCheatMask::food) && !bot->IsFullHealth());
 }
 
 bool DrinkAction::isPossible()
 {
-    if (bot->IsInCombat() || bot->IsMounted() || IsDisallowedFoodState(bot))
+    if (bot->IsInCombat() || !CanGetOffMount(botAI, bot) || IsDisallowedFoodState(bot))
         return false;
 
     if (bot->HasAura(BG_WS_SPELL_WARSONG_FLAG) || bot->HasAura(BG_WS_SPELL_SILVERWING_FLAG) ||
@@ -122,9 +170,10 @@ bool EatAction::Execute(Event event)
     if (IsDisallowedFoodState(bot))
         return false;
 
+    bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
     if (botAI->HasCheat(BotCheatMask::food))
     {
-        SetDuration(StartFoodCheatRecovery(bot));
+        SetDuration(StartFoodCheatRecovery(botAI, bot));
         return true;
     }
 
@@ -133,12 +182,15 @@ bool EatAction::Execute(Event event)
 
 bool EatAction::isUseful()
 {
+    if (IsLeftBehind(botAI, bot))
+        return false;
+
     return !bot->IsFullHealth() || (botAI->HasCheat(BotCheatMask::food) && !IsFullMana(bot));
 }
 
 bool EatAction::isPossible()
 {
-    if (bot->IsInCombat() || bot->IsMounted() || IsDisallowedFoodState(bot))
+    if (bot->IsInCombat() || !CanGetOffMount(botAI, bot) || IsDisallowedFoodState(bot))
         return false;
 
     if (bot->HasAura(BG_WS_SPELL_WARSONG_FLAG) || bot->HasAura(BG_WS_SPELL_SILVERWING_FLAG) ||

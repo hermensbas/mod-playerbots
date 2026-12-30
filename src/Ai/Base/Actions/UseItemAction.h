@@ -14,6 +14,9 @@ class ObjectGuid;
 class PlayerbotAI;
 class Unit;
 
+constexpr uint32 ITEM_HEARTHSTONE = 6948;
+constexpr uint32 ITEM_SCOURGESTONE = 40582;
+
 class UseItemAction : public Action
 {
 public:
@@ -26,6 +29,10 @@ public:
     bool Execute(Event event) override;
     bool isPossible() override;
     bool UseItemOnGameObject(Item* item, ObjectGuid go);
+    // Such an item in the bags that has no cooldown, or nullptr.
+    static Item* FindReadyItem(PlayerbotAI* botAI, std::string const& name);
+    ObjectGuid FindNearestObject();
+    bool UseFreeItem(std::string const& name);
 
 protected:
     std::string itemName;
@@ -33,6 +40,7 @@ protected:
     bool UseItemOnItem(Item* item, Item* itemTarget);
     bool UseItem(Item* item, ObjectGuid go, Item* itemTarget, Unit* unitTarget = nullptr);
     bool UseGameObject(ObjectGuid guid);
+    bool OpenLock(GameObject* go);
     void TellConsumableUse(Item* item, std::string const action, float percent);
     bool SocketItem(Item* item, Item* gem, bool replace = false);
 
@@ -51,20 +59,69 @@ public:
     bool isUseful() override;
 };
 
-class UseHealingPotion : public UseItemAction
+class UseHealthstoneAction : public UseItemAction
 {
 public:
-    UseHealingPotion(PlayerbotAI* botAI) : UseItemAction(botAI, "healing potion") {}
+    UseHealthstoneAction(PlayerbotAI* botAI) : UseItemAction(botAI, "healthstone") {}
+    bool Execute(Event event) override;
+    bool isPossible() override;
+    bool ShouldReactionInterruptCast() const override { return true; }
+
+private:
+    time_t nextFreeStone{0};
+};
+
+// From cmangos: in a fight for a base or a flag a bot plants the battle standard of its side. That gives the group more
+// health.
+class BattleStandardAction : public Action
+{
+public:
+    BattleStandardAction(PlayerbotAI* botAI) : Action(botAI, "battle standard") {}
+
+    bool Execute(Event event) override;
+    bool isUseful() override;
+
+private:
+    time_t nextTime{0};
+};
+
+class UsePotionAction : public UseItemAction
+{
+public:
+    UsePotionAction(PlayerbotAI* botAI, std::string const name) : UseItemAction(botAI, name) {}
+    bool ShouldReactionInterruptCast() const override { return true; }
+
+    bool Execute(Event event) override;
+    bool isUseful() override;
+    bool isPossible() override;
+};
+
+class UseHealingPotion : public UsePotionAction
+{
+public:
+    UseHealingPotion(PlayerbotAI* botAI) : UsePotionAction(botAI, "healing potion") {}
+};
+
+class UseManaPotion : public UsePotionAction
+{
+public:
+    UseManaPotion(PlayerbotAI* botAI) : UsePotionAction(botAI, "mana potion") {}
 
     bool isUseful() override;
 };
 
-class UseManaPotion : public UseItemAction
+// First Aid on itself, when nothing hits the bot.
+class UseBandageAction : public UseItemAction
 {
 public:
-    UseManaPotion(PlayerbotAI* botAI) : UseItemAction(botAI, "mana potion") {}
+    UseBandageAction(PlayerbotAI* botAI) : UseItemAction(botAI, "use bandage", true) {}
 
+    bool Execute(Event event) override;
     bool isUseful() override;
+    bool isPossible() override;
+
+private:
+    Item* FindUsableBandage() const;
 };
 
 class UseHearthStone : public UseItemAction
@@ -74,6 +131,7 @@ public:
 
     bool Execute(Event event) override;
     bool isUseful() override;
+    bool isPossible() override;
 };
 
 class UseRandomRecipe : public UseItemAction
@@ -94,6 +152,10 @@ public:
     bool Execute(Event event) override;
     bool isUseful() override;
     bool isPossible() override;
+
+private:
+    // The rules of a quest giver: not a quest that the bot just dropped, or that it does not do.
+    bool IsWanted(Item const* questItem);
 };
 
 #endif

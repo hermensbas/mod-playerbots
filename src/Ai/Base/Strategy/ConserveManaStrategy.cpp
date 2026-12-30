@@ -84,7 +84,9 @@ float HealerAutoSaveManaMultiplier::GetValue(Action* action)
         if (health >= sPlayerbotAIConfig.MediumHealth &&
             (lossAmount < estAmount || manaEfficiency <= HealingManaEfficiency::MEDIUM))
             return 0.0f;
-        if (lossAmount < estAmount || manaEfficiency <= HealingManaEfficiency::LOW)
+        // Somebody who is nearly dead gets any heal (cmangos).
+        if (health >= sPlayerbotAIConfig.CriticalHealth &&
+            (lossAmount < estAmount || manaEfficiency <= HealingManaEfficiency::LOW))
             return 0.0f;
     }
     return 1.0f;

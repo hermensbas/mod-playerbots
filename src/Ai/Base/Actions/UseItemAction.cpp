@@ -4,6 +4,7 @@
  * or (at your option) any later version.
  */
 
+#include "PlayerbotSpellRepository.h"
 #include "UseItemAction.h"
 #include "AcceptQuestAction.h"
 #include "ChatHelper.h"
@@ -11,13 +12,24 @@
 #include "ItemPackets.h"
 #include "ItemUsageValue.h"
 #include "LootObjectStack.h"
+#include "NewRpgHelpers.h"
 #include "PlayerbotAIConfig.h"
+#include "PlayerbotFactory.h"
 #include "PlayerbotTextMgr.h"
 #include "Playerbots.h"
 #include "ServerFacade.h"
 
+static constexpr uint32 SPELL_HEARTHSTONE = 8690;
+static constexpr uint32 SPELL_SCOURGESTONE = 54403;
+static constexpr uint32 SPELL_RECENTLY_BANDAGED = 11196;
 static constexpr uint32 SPELL_LEARNING_1 = 483;
+static constexpr float MAX_PLAYER_SPELL_RANGE = 40.0f;
 static constexpr uint32 SPELL_LEARNING_2 = 55884;
+
+// Bandages with the First Aid skill that they need, the best one first.
+static constexpr std::pair<uint32, uint32> BANDAGES[] = {
+    {400, 34722}, {350, 34721}, {325, 21991}, {300, 21990}, {225, 14530}, {200, 14529}, {175, 8545},
+    {150, 8544},  {125, 6451},  {100, 6450},  {75, 3531},   {50, 3530},   {20, 2581},   {1, 1251}};
 
 bool UseItemAction::Execute(Event event)
 {
@@ -25,8 +37,16 @@ bool UseItemAction::Execute(Event event)
     if (name.empty())
         name = itemName;
 
+    // "use go": the nearest object (cmangos).
+    if (name == "go")
+        return UseGameObject(FindNearestObject());
+
     std::vector<Item*> items = AI_VALUE2(std::vector<Item*>, "inventory items", name);
     GuidVector gos = chat->parseGameobjects(name);
+
+    // An order comes only once: a bot that walks stops for it.
+    if (!event.getParam().empty() && bot->isMoving() && (items.empty() || !items.front()->IsPotion()))
+        bot->StopMoving();
 
     if (gos.empty())
     {
@@ -43,9 +63,69 @@ bool UseItemAction::Execute(Event event)
             return UseItemOnGameObject(*items.begin(), *gos.begin());
     }
 
+    if (UseFreeItem(name))
+        return true;
+
     botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault("use_item_none_available",
                                                                       "No items (or game objects) available", {}));
     return false;
+}
+
+// From cmangos (RequiresItemToUse): with the cheat "item" also a potion, elixir, scroll, bandage or bomb that the bot
+// does not have. It is bound to the bot, so nobody gets it out of a trade.
+bool UseItemAction::UseFreeItem(std::string const& name)
+{
+    constexpr uint32 KINDS[] = {ITEM_SUBCLASS_POTION, ITEM_SUBCLASS_ELIXIR, ITEM_SUBCLASS_FLASK, ITEM_SUBCLASS_SCROLL,
+                                ITEM_SUBCLASS_BANDAGE};
+    ItemIds const itemIds = chat->parseItems(name);
+    ItemTemplate const* proto = itemIds.empty() ? nullptr : sObjectMgr->GetItemTemplate(*itemIds.begin());
+    if (!proto || !botAI->HasCheat(BotCheatMask::item) || proto->StartQuest)
+        return false;
+
+    bool const isBomb = proto->Class == ITEM_CLASS_TRADE_GOODS && proto->SubClass == ITEM_SUBCLASS_EXPLOSIVES;
+    bool const isSupply = proto->Class == ITEM_CLASS_CONSUMABLE &&
+                          std::ranges::find(KINDS, proto->SubClass) != std::end(KINDS);
+    ItemPosCountVec dest;
+    if ((!isBomb && !isSupply) || bot->CanUseItem(proto) != EQUIP_ERR_OK ||
+        bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, proto->ItemId, 1) != EQUIP_ERR_OK)
+        return false;
+
+    Item* item = bot->StoreNewItem(dest, proto->ItemId, true);
+    if (!item)
+        return false;
+
+    item->SetBinding(true);
+    // Not `item` after this: it is gone when the cast was good. It stays when the core refuses the cast.
+    bool const isUsed = UseItemAuto(item);
+    if (bot->HasItemCount(proto->ItemId) && !bot->IsNonMeleeSpellCast(false))
+        bot->DestroyItemCount(proto->ItemId, 1, true);
+
+    return isUsed;
+}
+
+ObjectGuid UseItemAction::FindNearestObject()
+{
+    auto const isUsable = [](GameObject const* object)
+    {
+        switch (object->GetGoType())
+        {
+            case GAMEOBJECT_TYPE_GENERIC:
+            case GAMEOBJECT_TYPE_TEXT:
+            case GAMEOBJECT_TYPE_TRAP:
+            case GAMEOBJECT_TYPE_SPELL_FOCUS:
+                return false;
+            default:
+                return object->isSpawned() && !object->HasGameObjectFlag(GO_FLAG_NOT_SELECTABLE);
+        }
+    };
+
+    GameObject const* nearest = nullptr;
+    for (ObjectGuid const& guid : AI_VALUE(GuidVector, "nearest game objects no los"))
+        if (GameObject const* object = botAI->GetGameObject(guid);
+            object && isUsable(object) && (!nearest || bot->GetDistance(object) < bot->GetDistance(nearest)))
+            nearest = object;
+
+    return nearest ? nearest->GetGUID() : ObjectGuid::Empty;
 }
 
 bool UseItemAction::UseGameObject(ObjectGuid guid)
@@ -118,7 +198,8 @@ bool UseItemAction::UseGameObject(ObjectGuid guid)
     }
 
     if (go->GetGOInfo()->GetLockId() && go->HasFlag(GAMEOBJECT_FLAGS, GO_FLAG_LOCKED))
-        return fail("gameobject_nonloot_locked_error", "This non-loot object requires an opening spell or key");
+        return OpenLock(go) ||
+               fail("gameobject_nonloot_locked_error", "This non-loot object requires an opening spell or key");
 
     if (!go->IsWithinDistInMap(bot, go->GetInteractionDistance()))
         return fail("gameobject_interact_out_of_range_error", "Move closer to interact with this game object");
@@ -142,6 +223,40 @@ bool UseItemAction::UseGameObject(ObjectGuid guid)
     botAI->TellMasterNoFacing(PlayerbotTextMgr::instance().GetBotTextOrDefault(
         "gameobject_interaction_requested", "Game object interaction requested", {}));
     return true;
+}
+
+// From cmangos: a door, with its key or with lockpicking.
+bool UseItemAction::OpenLock(GameObject* go)
+{
+    LockEntry const* lock = sLockStore.LookupEntry(go->GetGOInfo()->GetLockId());
+    if (!lock || !go->IsWithinDistInMap(bot, INTERACTION_DISTANCE))
+        return false;
+
+    for (uint8 i = 0; i < MAX_LOCK_CASE; ++i)
+    {
+        if (lock->Type[i] == LOCK_KEY_ITEM && lock->Index[i] && bot->HasItemCount(lock->Index[i]))
+        {
+            go->Use(bot);
+            return true;
+        }
+
+        uint32 const skill = lock->Type[i] == LOCK_KEY_SKILL ? SkillByLockType(LockType(lock->Index[i])) : SKILL_NONE;
+        if (skill == SKILL_NONE || !bot->HasSkill(skill) || bot->GetSkillValue(skill) < lock->Skill[i])
+            continue;
+
+        for (uint32 const spellId : PlayerbotSpellRepository::Instance().GetOpeningSpells(lock->Index[i]))
+        {
+            if (!bot->HasSpell(spellId))
+                continue;
+
+            SpellCastTargets targets;
+            targets.SetGOTarget(go);
+            Spell* spell = new Spell(bot, sSpellMgr->GetSpellInfo(spellId), TRIGGERED_NONE);
+            return spell->prepare(&targets) == SPELL_CAST_OK;
+        }
+    }
+
+    return false;
 }
 
 bool UseItemAction::UseItemAuto(Item* item) { return UseItem(item, ObjectGuid::Empty, nullptr); }
@@ -268,14 +383,28 @@ bool UseItemAction::UseItem(Item* item, ObjectGuid goGuid, Item* itemTarget, Uni
         }
     }
 
+    // The one that the action chose comes before the one that the player looks at.
+    if (!targetSelected && item->GetTemplate()->Class != ITEM_CLASS_CONSUMABLE && unitTarget)
+    {
+        targetFlag = TARGET_FLAG_UNIT;
+        packet << targetFlag << unitTarget->GetGUID().WriteAsPacked();
+        targetText = unitTarget->GetName();
+        targetSelected = true;
+    }
+
     Player* master = GetMaster();
-    if (!targetSelected && item->GetTemplate()->Class != ITEM_CLASS_CONSUMABLE && master &&
+    ItemTemplate const* const usedProto = item->GetTemplate();
+    // A bandage and a scroll also work on a friend, when the player gives the order (cmangos).
+    bool const isForFriend =
+        usedProto->Class == ITEM_CLASS_CONSUMABLE && getName() == "use" &&
+        (usedProto->SubClass == ITEM_SUBCLASS_BANDAGE || usedProto->SubClass == ITEM_SUBCLASS_SCROLL);
+    if (!targetSelected && (usedProto->Class != ITEM_CLASS_CONSUMABLE || isForFriend) && master &&
         IsRealPlayer(botAI->GetMaster()) && !selfOnly)
     {
         if (ObjectGuid masterSelection = master->GetTarget())
         {
             Unit* unit = botAI->GetUnit(masterSelection);
-            if (unit)
+            if (unit && (!isForFriend || bot->IsFriendlyTo(unit)))
             {
                 targetFlag = TARGET_FLAG_UNIT;
                 packet << targetFlag << masterSelection.WriteAsPacked();
@@ -283,14 +412,6 @@ bool UseItemAction::UseItem(Item* item, ObjectGuid goGuid, Item* itemTarget, Uni
                 targetSelected = true;
             }
         }
-    }
-
-    if (!targetSelected && item->GetTemplate()->Class != ITEM_CLASS_CONSUMABLE && unitTarget)
-    {
-        targetFlag = TARGET_FLAG_UNIT;
-        packet << targetFlag << unitTarget->GetGUID().WriteAsPacked();
-        targetText = unitTarget->GetName();
-        targetSelected = true;
     }
 
     if (uint32 questId = item->GetTemplate()->StartQuest)
@@ -304,10 +425,14 @@ bool UseItemAction::UseItem(Item* item, ObjectGuid goGuid, Item* itemTarget, Uni
         }
     }
 
-    bot->ClearUnitState(UNIT_STATE_CHASE);
-    bot->ClearUnitState(UNIT_STATE_FOLLOW);
+    // A potion works while the bot runs.
+    if (!item->IsPotion())
+    {
+        bot->ClearUnitState(UNIT_STATE_CHASE);
+        bot->ClearUnitState(UNIT_STATE_FOLLOW);
+    }
 
-    if (bot->isMoving())
+    if (bot->isMoving() && !item->IsPotion())
     {
         bot->StopMoving();
         botAI->SetNextCheckDelay(sPlayerbotAIConfig.GlobalCoolDown);
@@ -533,9 +658,122 @@ bool UseItemAction::isPossible() { return getName() == "use" || AI_VALUE2(uint32
 
 bool UseSpellItemAction::isUseful() { return AI_VALUE2(bool, "spell cast useful", getName()); }
 
-bool UseHealingPotion::isUseful() { return AI_VALUE2(bool, "combat", "self target"); }
+bool UsePotionAction::Execute(Event event)
+{
+    // Only with the cheat "item", see isPossible.
+    if (AI_VALUE2(std::vector<Item*>, "inventory items", itemName).empty())
+    {
+        PlayerbotFactory(bot, bot->GetLevel()).InitPotions();
+        if (AI_VALUE2(std::vector<Item*>, "inventory items", itemName).empty())
+            return false;
+    }
 
-bool UseManaPotion::isUseful() { return AI_VALUE2(bool, "combat", "self target"); }
+    return UseItemAction::Execute(event);
+}
+
+// A bot can drink one potion in a fight. The core keeps the last one until the fight ends.
+bool UsePotionAction::isUseful() { return AI_VALUE2(bool, "combat", "self target") && !bot->GetLastPotionId(); }
+
+bool UsePotionAction::isPossible()
+{
+    // With the cheat "item" the bot gets one when it has none.
+    return UseItemAction::isPossible() ? FindReadyItem(botAI, itemName) != nullptr
+                                       : botAI->HasCheat(BotCheatMask::item);
+}
+
+Item* UseItemAction::FindReadyItem(PlayerbotAI* botAI, std::string const& name)
+{
+    std::vector<Item*> const items =
+        botAI->GetAiObjectContext()->GetValue<std::vector<Item*>>("inventory items", name)->Get();
+    // `ss [spell]` also counts for the items that cast it (cmangos).
+    std::set<uint32> const& skipped =
+        botAI->GetAiObjectContext()->GetValue<std::set<uint32>&>("skip spells list")->Get();
+    auto const isReady = [history = botAI->GetBot()->GetSpellHistory(), &skipped](Item const* item)
+    {
+        auto const& spells = item->GetTemplate()->Spells;
+        if (std::any_of(std::begin(spells), std::end(spells),
+                        [&skipped](_Spell const& spell) { return skipped.contains(uint32(spell.SpellId)); }))
+            return false;
+
+        return std::none_of(std::begin(spells), std::end(spells), [&](_Spell const& spell)
+                            { return spell.SpellId > 0 && spell.SpellTrigger == ITEM_SPELLTRIGGER_ON_USE &&
+                                     history->HasCooldown(uint32(spell.SpellId), item->GetEntry()); });
+    };
+    auto const itr = std::find_if(items.begin(), items.end(), isReady);
+    return itr != items.end() ? *itr : nullptr;
+}
+
+bool UseManaPotion::isUseful()
+{
+    if (!UsePotionAction::isUseful())
+        return false;
+
+    // Nobody heals a bot that is alone, so it keeps its potion for its health until it has almost no mana left.
+    return bot->GetGroup() || AI_VALUE2(uint8, "mana", "self target") < sPlayerbotAIConfig.LowMana;
+}
+
+Item* UseBandageAction::FindUsableBandage() const
+{
+    for (auto const& [skill, itemId] : BANDAGES)
+        if (bot->GetSkillValue(SKILL_FIRST_AID) >= skill)
+            if (Item* bandage = bot->GetItemByEntry(itemId))
+                return bandage;
+
+    return nullptr;
+}
+
+bool UseBandageAction::Execute(Event /*event*/)
+{
+    Item* bandage = FindUsableBandage();
+    if (!bandage)
+    {
+        // Only with the cheat "item", see isPossible.
+        auto const best = std::find_if(std::begin(BANDAGES), std::end(BANDAGES), [this](auto const& entry)
+                                       { return bot->GetSkillValue(SKILL_FIRST_AID) >= entry.first; });
+        if (best == std::end(BANDAGES) || !bot->StoreNewItemInBestSlots(best->second, 5))
+            return false;
+
+        bandage = FindUsableBandage();
+    }
+
+    if (!bandage || bot->IsOnParabolicSpline())
+        return false;
+
+    if (bot->isMoving())
+    {
+        bot->GetMotionMaster()->Clear();
+        bot->StopMoving();
+    }
+
+    return UseItem(bandage, ObjectGuid::Empty, nullptr, bot);
+}
+
+// Every hit ends it. A healer has better ways, and the tank of a dungeon holds the enemies (cmangos).
+bool UseBandageAction::isUseful()
+{
+    if (AI_VALUE(uint8, "my attacker count") || bot->HasAuraType(SPELL_AURA_PERIODIC_DAMAGE) ||
+        bot->HasAura(SPELL_RECENTLY_BANDAGED))
+        return false;
+
+    if (PlayerbotAI::IsHeal(bot) && bot->GetPowerPct(POWER_MANA) > 10.0f)
+        return false;
+
+    // Nobody sits down in sight of an enemy player, unless he is stunned, feared or polymorphed.
+    for (ObjectGuid const& guid : AI_VALUE(GuidVector, "nearest enemy players"))
+    {
+        Unit* enemy = botAI->GetUnit(guid);
+        if (enemy && enemy->IsAlive() && !enemy->HasUnitState(UNIT_STATE_CONTROLLED) &&
+            bot->IsWithinDistInMap(enemy, MAX_PLAYER_SPELL_RANGE) && bot->IsWithinLOSInMap(enemy))
+            return false;
+    }
+
+    return !PlayerbotAI::IsTank(bot) || !bot->GetMap()->IsDungeon();
+}
+
+bool UseBandageAction::isPossible()
+{
+    return bot->GetSkillValue(SKILL_FIRST_AID) && (botAI->HasCheat(BotCheatMask::item) || FindUsableBandage());
+}
 
 bool UseHearthStone::Execute(Event event)
 {
@@ -546,7 +784,12 @@ bool UseHearthStone::Execute(Event event)
         mm.Clear();
     }
 
-    bool used = UseItemAction::Execute(event);
+    bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
+    botAI->RemoveShapeshift();
+
+    // The start quests of a death knight give the Scourgestone.
+    std::string const item = bot->HasItemCount(ITEM_HEARTHSTONE) ? "hearthstone" : "scourgestone";
+    bool used = UseItemAction::Execute(Event(event.GetSource(), item));
     if (used)
     {
         RESET_AI_VALUE(bool, "combat::self target");
@@ -557,43 +800,87 @@ bool UseHearthStone::Execute(Event event)
     return used;
 }
 
-bool UseHearthStone::isUseful() { return !bot->InBattleground(); }
+bool UseHearthStone::isUseful()
+{
+    uint32 itemId = ITEM_HEARTHSTONE;
+    uint32 spellId = SPELL_HEARTHSTONE;
+    if (!bot->HasItemCount(ITEM_HEARTHSTONE))
+    {
+        if (!bot->HasItemCount(ITEM_SCOURGESTONE))
+            return false;
+
+        itemId = ITEM_SCOURGESTONE;
+        spellId = SPELL_SCOURGESTONE;
+    }
+
+    // The spell does not work in combat.
+    if (bot->InBattleground() || bot->IsInCombat() || bot->GetSpellHistory()->HasCooldown(spellId, itemId))
+        return false;
+
+    // The leader of a group of bots uses it only when the whole group can.
+    Group* group = bot->GetGroup();
+    if (group && !botAI->HasGameClientMaster() && group->IsLeader(bot->GetGUID()))
+        for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
+        {
+            // As in cmangos, only the members on this map: another map has its own thread.
+            Player* member = ref->GetSource();
+            if (member && member->FindMap() == bot->FindMap() &&
+                member->GetSpellHistory()->HasCooldown(spellId, itemId))
+                return false;
+        }
+
+    // Not out of a dungeon while the master is in it or dead.
+    Player* master = botAI->GetMaster();
+    if (master && master != bot && !WorldPosition(bot).isOverworld() &&
+        (bot->GetMapId() == master->GetMapId() || !master->IsAlive()))
+        return false;
+
+    // Not high in the air: the cast takes the mount away.
+    return !botAI->IsAirborne();
+}
+
+bool UseHearthStone::isPossible()
+{
+    return bot->HasItemCount(ITEM_HEARTHSTONE) || bot->HasItemCount(ITEM_SCOURGESTONE);
+}
 
 bool UseRandomRecipe::Execute(Event /*event*/)
 {
     std::vector<Item*> recipes = AI_VALUE2(std::vector<Item*>, "inventory items", "recipe");
-
-    std::string recipeName = "";
-
-    for (auto& recipe : recipes)
+    std::vector<Item*> const mounts = AI_VALUE2(std::vector<Item*>, "inventory items", "mount");
+    recipes.insert(recipes.end(), mounts.begin(), mounts.end());
+    Acore::Containers::RandomShuffle(recipes);
+    for (Item* recipe : recipes)
     {
-        recipeName = recipe->GetTemplate()->Name1;
+        // cmangos: not one that it knows already.
+        uint32 const spellId = ItemUsageValue::GetRecipeSpell(recipe->GetTemplate());
+        if (!spellId || bot->HasSpell(spellId) || bot->CanUseItem(recipe) != EQUIP_ERR_OK || !UseItemAuto(recipe))
+            continue;
+
+        botAI->SetNextCheckDelay(3 * IN_MILLISECONDS);
+        return true;
     }
 
-    if (recipeName.empty())
-        return false;
-
-    bool used = UseItemAction::Execute(Event(name, recipeName));
-
-    if (used)
-        botAI->SetNextCheckDelay(3.0 * IN_MILLISECONDS);
-
-    return used;
+    return false;
 }
 
 bool UseRandomRecipe::isUseful()
 {
-    return !bot->IsInCombat() && !IsRealPlayer(botAI->GetMaster()) && !bot->InBattleground();
+    // As in cmangos: the bot of a player only with "nc +maintenance".
+    return !bot->IsInCombat() && !bot->InBattleground() &&
+           (!IsRealPlayer(botAI->GetMaster()) || botAI->HasStrategy("maintenance", BOT_STATE_NON_COMBAT));
 }
 
-bool UseRandomRecipe::isPossible() { return AI_VALUE2(uint32, "item count", "recipe") > 0; }
+bool UseRandomRecipe::isPossible()
+{
+    return AI_VALUE2(uint32, "item count", "recipe") || AI_VALUE2(uint32, "item count", "mount");
+}
 
 bool UseStartQuestItem::Execute(Event /*event*/)
 {
     for (Item* questItem : AI_VALUE2(std::vector<Item*>, "inventory items", "start quest"))
     {
-        Quest const* qInfo = sObjectMgr->GetQuestTemplate(questItem->GetTemplate()->StartQuest);
-        if (!QuestAction::CanAcceptQuest(bot, qInfo))
+        if (!IsWanted(questItem))
             continue;
 
         // UseItem can fail before the start-quest accept (e.g. a transient cast state), so keep
@@ -617,8 +904,78 @@ bool UseStartQuestItem::isUseful()
 bool UseStartQuestItem::isPossible()
 {
     for (Item* questItem : AI_VALUE2(std::vector<Item*>, "inventory items", "start quest"))
-        if (QuestAction::CanAcceptQuest(bot, sObjectMgr->GetQuestTemplate(questItem->GetTemplate()->StartQuest)))
+        if (IsWanted(questItem))
             return true;
 
     return false;
+}
+
+bool UseStartQuestItem::IsWanted(Item const* questItem)
+{
+    Quest const* quest = sObjectMgr->GetQuestTemplate(questItem->GetTemplate()->StartQuest);
+    return QuestAction::CanAcceptQuest(bot, quest) && !botAI->IsQuestBlocked(quest->GetQuestId()) &&
+           NewRpgHelpers::IsQuestWorthDoing(bot, quest) && NewRpgHelpers::IsQuestCapableDoing(bot, quest);
+}
+
+namespace
+{
+constexpr time_t FREE_STONE_COOLDOWN = 2 * MINUTE;
+
+// The best healthstone for this level.
+uint32 GetFreeHealthstone(uint32 level)
+{
+    constexpr std::pair<uint32, uint32> STONES[] = {{68, 36892}, {60, 22103}, {48, 9421}, {36, 5510},
+                                                    {24, 5509},  {12, 5511},  {1, 5512}};
+    for (auto const& [minLevel, itemId] : STONES)
+        if (ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
+            level >= minLevel && proto && proto->RequiredLevel <= level)
+            return itemId;
+
+    return 0;
+}
+}  // namespace
+
+// From cmangos: with the cheat "item" also without one, every two minutes.
+bool UseHealthstoneAction::isPossible()
+{
+    if (FindReadyItem(botAI, itemName))
+        return true;
+
+    return botAI->HasCheat(BotCheatMask::item) && AI_VALUE2(uint32, "item count", itemName) == 0 &&
+           AI_VALUE2(uint8, "health", "self target") < sPlayerbotAIConfig.CriticalHealth &&
+           std::time(nullptr) >= nextFreeStone;
+}
+
+bool UseHealthstoneAction::Execute(Event event)
+{
+    if (FindReadyItem(botAI, itemName))
+        return UseItemAction::Execute(event);
+
+    uint32 const itemId = GetFreeHealthstone(bot->GetLevel());
+    ItemPosCountVec dest;
+    if (!itemId || bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, itemId, 1) != EQUIP_ERR_OK)
+        return false;
+
+    nextFreeStone = std::time(nullptr) + FREE_STONE_COOLDOWN;
+    Item* stone = bot->StoreNewItem(dest, itemId, true);
+    return stone && UseItemAuto(stone);
+}
+
+bool BattleStandardAction::isUseful()
+{
+    constexpr uint8 MIN_LEVEL = 60;
+    constexpr float RANGE = 45.0f;
+    constexpr uint32 STANDARDS[] = {/*Alliance*/ 14465, /*Horde*/ 14466};
+    return bot->GetLevel() >= MIN_LEVEL && bot->IsInCombat() && std::time(nullptr) >= nextTime &&
+           botAI->HasCheat(BotCheatMask::item) &&
+           !bot->FindNearestCreature(STANDARDS[bot->GetTeamId() == TEAM_ALLIANCE ? 0 : 1], RANGE);
+}
+
+bool BattleStandardAction::Execute(Event /*event*/)
+{
+    constexpr uint32 SPELL_ALLIANCE_STANDARD = 23034;
+    constexpr uint32 SPELL_HORDE_STANDARD = 23035;
+    constexpr time_t COOLDOWN = 10 * MINUTE;
+    nextTime = std::time(nullptr) + COOLDOWN;
+    return botAI->CastSpell(bot->GetTeamId() == TEAM_ALLIANCE ? SPELL_ALLIANCE_STANDARD : SPELL_HORDE_STANDARD, bot);
 }
