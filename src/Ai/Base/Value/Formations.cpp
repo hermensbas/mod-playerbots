@@ -6,6 +6,7 @@
 
 #include "Formations.h"
 #include "Arrow.h"
+#include "BotMovementFlags.h"
 #include "Event.h"
 #include "Map.h"
 #include "PlayerbotRepository.h"
@@ -22,19 +23,21 @@ bool IsSameLocation(WorldLocation const& a, WorldLocation const& b)
 
 bool Formation::IsNullLocation(WorldLocation const& loc) { return IsSameLocation(loc, Formation::NullLocation); }
 
+float Formation::GetMaxDistance() { return botAI->GetRange("follow"); }
+
+// First the maps: when they are the same, no other thread moves `a` or takes it out of the world meanwhile. Not GetMap,
+// that stops the server for a player who is between two maps.
 bool ValidateTargetContext(Unit* a, Unit* b, Map*& outMap)
 {
     if (!a || !b || a == b)
         return false;
 
-    if (!a->IsInWorld() || !b->IsInWorld())
+    Map* map = b->FindMap();
+    if (!map || a->FindMap() != map)
         return false;
 
-    if (a->IsDuringRemoveFromWorld() || b->IsDuringRemoveFromWorld())
-        return false;
-
-    Map* map = a->GetMap();
-    if (!map || map != b->GetMap())
+    if (!a->IsInWorld() || !b->IsInWorld() || a->IsDuringRemoveFromWorld() || b->IsDuringRemoveFromWorld() ||
+        !a->IsPositionValid())
         return false;
 
     outMap = map;
@@ -48,9 +51,22 @@ bool ValidateTargetContext(Unit* a, Unit* b)
     return ValidateTargetContext(a, b, unused);
 }
 
+namespace
+{
+// As in cmangos: a bot that cannot fly has its place on the ground, below somebody who flies. In the air it finds no
+// path, and the core moves it there in a straight line. Without any ground there is no place for it.
+WorldLocation GetPlace(Player const* bot, Unit const* target, float x, float y, float z)
+{
+    if (BotMovementFlags::StaysBelow(bot, target) && !BotMovementFlags::PutBelow(bot, x, y, z))
+        return Formation::NullLocation;
+
+    return WorldLocation(target->GetMapId(), x, y, z);
+}
+}  // namespace
+
 WorldLocation MoveAheadFormation::GetLocation()
 {
-    Player* master = GetMaster();
+    Player* master = botAI->GetFollowTarget();
     if (!ValidateTargetContext(master, bot))
         return Formation::NullLocation;
 
@@ -79,9 +95,7 @@ WorldLocation MoveAheadFormation::GetLocation()
     // if (ground <= INVALID_HEIGHT)
     //     return Formation::NullLocation;
 
-    // z += CONTACT_DISTANCE;
-    // bot->UpdateAllowedPositionZ(x, y, z);
-    return WorldLocation(master->GetMapId(), x, y, z);
+    return GetPlace(bot, master, x, y, z);
 }
 
 class MeleeFormation : public FollowFormation
@@ -107,12 +121,12 @@ public:
 
     WorldLocation GetLocationInternal() override
     {
-        Player* master = GetMaster();
+        Player* master = botAI->GetFollowTarget();
         Map* map = nullptr;
         if (!ValidateTargetContext(master, bot, map))
             return Formation::NullLocation;
 
-        float range = sPlayerbotAIConfig.FollowDistance;
+        float range = botAI->GetRange("follow");
         float angle = GetFollowAngle();
         float x = master->GetPositionX() + cos(angle) * range;
         float y = master->GetPositionY() + sin(angle) * range;
@@ -128,7 +142,7 @@ public:
         return WorldLocation(master->GetMapId(), x, y, z);
     }
 
-    float GetMaxDistance() override { return sPlayerbotAIConfig.FollowDistance; }
+    float GetMaxDistance() override { return botAI->GetRange("follow"); }
 };
 
 class ChaosFormation : public MoveAheadFormation
@@ -138,12 +152,12 @@ public:
 
     WorldLocation GetLocationInternal() override
     {
-        Player* master = GetMaster();
+        Player* master = botAI->GetFollowTarget();
         Map* map = nullptr;
         if (!ValidateTargetContext(master, bot, map))
             return Formation::NullLocation;
 
-        float range = sPlayerbotAIConfig.FollowDistance;
+        float range = botAI->GetRange("follow");
         float angle = GetFollowAngle();
 
         time_t now = time(nullptr);
@@ -174,7 +188,7 @@ public:
         return WorldLocation(master->GetMapId(), x, y, z);
     }
 
-    float GetMaxDistance() override { return sPlayerbotAIConfig.FollowDistance + dr; }
+    float GetMaxDistance() override { return botAI->GetRange("follow") + dr; }
 
 private:
     time_t lastChangeTime;
@@ -191,17 +205,17 @@ public:
     WorldLocation GetLocation() override
     {
         Unit* target = AI_VALUE(Unit*, "current target");
-        Player* master = GetMaster();
+        Player* master = botAI->GetFollowTarget();
 
         // Fix: if no target OR target is the bot, fall back to master
         if (!target || target == bot)
             target = master;
 
         Map* map = nullptr;
-        if (!ValidateTargetContext(master, bot, map))
+        if (!ValidateTargetContext(target, bot, map))
             return Formation::NullLocation;
 
-        float range = 2.0f;
+        float range = std::max(2.0f, botAI->GetRange("follow"));
         switch (bot->getClass())
         {
             case CLASS_HUNTER:
@@ -234,7 +248,7 @@ public:
             target->UpdateAllowedPositionZ(x, y, z);
         }
 
-        return WorldLocation(bot->GetMapId(), x, y, z);
+        return GetPlace(bot, target, x, y, z);
     }
 };
 
@@ -249,9 +263,9 @@ public:
         if (!group)
             return Formation::NullLocation;
 
-        float range = 2.0f;
+        float range = std::max(2.0f, botAI->GetRange("follow"));
 
-        Player* master = GetMaster();
+        Player* master = botAI->GetFollowTarget();
         if (!master)
             return Formation::NullLocation;
 
@@ -266,7 +280,7 @@ public:
         for (GroupReference* gref = group->GetFirstMember(); gref; gref = gref->next())
         {
             Player* member = gref->GetSource();
-            if (!member || member == master)
+            if (!botAI->IsSafe(member) || member == master)
                 continue;
 
             players.push_back(member);
@@ -288,10 +302,10 @@ public:
         if (!group)
             return Formation::NullLocation;
 
-        float range = sPlayerbotAIConfig.FollowDistance;
+        float range = botAI->GetRange("follow");
 
-        Player* master = GetMaster();
-        if (!master)
+        Player* master = botAI->GetFollowTarget();
+        if (!ValidateTargetContext(master, bot))
             return Formation::NullLocation;
 
         float x = master->GetPositionX();
@@ -305,7 +319,7 @@ public:
         for (GroupReference* gref = group->GetFirstMember(); gref; gref = gref->next())
         {
             Player* member = gref->GetSource();
-            if (!member || member == master)
+            if (!botAI->IsSafe(member) || member == master)
                 continue;
 
             if (PlayerbotAI::IsTank(member))
@@ -350,76 +364,81 @@ public:
 
     WorldLocation GetLocation() override
     {
-        Player* master = GetMaster();
+        Player* master = botAI->GetFollowTarget();
         Map* map = nullptr;
         if (!ValidateTargetContext(master, bot, map))
             return Formation::NullLocation;
 
-        float range = sPlayerbotAIConfig.FarDistance;
-        float followRange = sPlayerbotAIConfig.FollowDistance;
+        // cmangos: as near as in the other formations. The bot falls back step by step, until it walks right behind the
+        // player.
+        constexpr float MIN_STEP = 0.01f;
+        float const range = std::max(botAI->GetRange("follow"), CONTACT_DISTANCE) + master->GetCombatReach();
+        float const current = Position::NormalizeOrientation(master->GetAngle(bot) - master->GetOrientation());
+        float const step = (static_cast<float>(M_PI) - current) * 0.5f;
+        float const angle = master->GetOrientation() + current + (std::fabs(step) < MIN_STEP ? 0.0f : step);
 
-        if (ServerFacade::instance().GetDistance2d(bot, master) <= range)
-            return Formation::NullLocation;
-
-        float angleToBot = master->GetAngle(bot);
-        float followAngle = GetFollowAngle();
-
-        float x = master->GetPositionX() + cos(angleToBot) * range + cos(followAngle) * followRange;
-        float y = master->GetPositionY() + sin(angleToBot) * range + sin(followAngle) * followRange;
+        float x = master->GetPositionX() + std::cos(angle) * range;
+        float y = master->GetPositionY() + std::sin(angle) * range;
         float z = master->GetPositionZ();
-
-        float ground = master->GetMapHeight(x, y, z + 30.0f);
-        if (ground <= INVALID_HEIGHT)
-        {
-            float minDist = 0.f;
-            float minX = 0.f, minY = 0.f;
-
-            for (float a = 0.0f; a <= 2 * M_PI; a += M_PI / 16.0f)
-            {
-                float tx = master->GetPositionX() + cos(a) * range + cos(followAngle) * followRange;
-                float ty = master->GetPositionY() + sin(a) * range + sin(followAngle) * followRange;
-
-                float dist = ServerFacade::instance().GetDistance2d(bot, tx, ty);
-                float tg = master->GetMapHeight(tx, ty, z + 30.0f);
-
-                if (tg > INVALID_HEIGHT && (!minDist || dist < minDist))
-                {
-                    minDist = dist;
-                    minX = tx;
-                    minY = ty;
-                }
-            }
-
-            if (!minDist)
-                return Formation::NullLocation;
-
-            float lz = z;
-            if (!map->CheckCollisionAndGetValidCoords(master, master->GetPositionX(), master->GetPositionY(),
-                                                      master->GetPositionZ(), minX, minY, lz))
-            {
-                lz = z + master->GetHoverHeight();
-                master->UpdateAllowedPositionZ(minX, minY, lz);
-            }
-
-            return WorldLocation(bot->GetMapId(), minX, minY, lz);
-        }
-
         if (!map->CheckCollisionAndGetValidCoords(master, master->GetPositionX(), master->GetPositionY(),
                                                   master->GetPositionZ(), x, y, z))
         {
-            x = master->GetPositionX() + cos(angleToBot) * range + cos(followAngle) * followRange;
-            y = master->GetPositionY() + sin(angleToBot) * range + sin(followAngle) * followRange;
+            x = master->GetPositionX() + std::cos(angle) * range;
+            y = master->GetPositionY() + std::sin(angle) * range;
             z = master->GetPositionZ() + master->GetHoverHeight();
             master->UpdateAllowedPositionZ(x, y, z);
         }
 
-        return WorldLocation(bot->GetMapId(), x, y, z);
+        return GetPlace(bot, master, x, y, z);
     }
+};
+
+// From cmangos: the bot keeps the place that it has now, seen from the player.
+class CustomFormation : public MoveAheadFormation
+{
+public:
+    CustomFormation(PlayerbotAI* botAI, std::string const& stored) : MoveAheadFormation(botAI, "custom")
+    {
+        std::istringstream values(stored);
+        std::string word;
+        if (values >> word >> range >> angle)
+        {
+            range = std::clamp(range, 0.0f, sPlayerbotAIConfig.SightDistance);
+            return;
+        }
+
+        Player* master = botAI->GetFollowTarget();
+        bool const isNear = master && botAI->IsSafe(master) &&
+                            bot->GetExactDist2d(master) <= sPlayerbotAIConfig.ReactDistance;
+        range = isNear ? bot->GetExactDist2d(master) : botAI->GetRange("follow");
+        angle = isNear ? Position::NormalizeOrientation(master->GetAngle(bot) - master->GetOrientation())
+                       : static_cast<float>(M_PI);
+    }
+
+    std::string const Save() override { return Acore::StringFormat("custom {:.1f} {:.2f}", range, angle); }
+
+    WorldLocation GetLocationInternal() override
+    {
+        Player* master = botAI->GetFollowTarget();
+        Map* map = nullptr;
+        if (!ValidateTargetContext(master, bot, map))
+            return Formation::NullLocation;
+
+        float x = master->GetPositionX() + std::cos(master->GetOrientation() + angle) * range;
+        float y = master->GetPositionY() + std::sin(master->GetOrientation() + angle) * range;
+        float z = master->GetPositionZ();
+        master->UpdateAllowedPositionZ(x, y, z);
+        return GetPlace(bot, master, x, y, z);
+    }
+
+private:
+    float range{0.0f};
+    float angle{0.0f};
 };
 
 float Formation::GetFollowAngle()
 {
-    Player* master = GetMaster();
+    Player* master = botAI->GetFollowTarget();
     Group* group = bot->GetGroup();
 
     // If there's no master and no group
@@ -440,7 +459,7 @@ float Formation::GetFollowAngle()
             Player* member = ref->GetSource();
 
             // Skip invalid, dead, or out-of-map members
-            if (!member || !member->IsAlive() || bot->GetMapId() != member->GetMapId())
+            if (!botAI->IsSafe(member) || !member->IsAlive())
                 continue;
 
             // Skip the master
@@ -504,8 +523,9 @@ float Formation::GetFollowAngle()
 }
 
 FormationValue::FormationValue(PlayerbotAI* botAI)
-    : ManualSetValue<Formation*>(botAI, new ChaosFormation(botAI), "formation")
+    : ManualSetValue<Formation*>(botAI, nullptr, "formation")
 {
+    Load("default");
 }
 
 FormationValue::~FormationValue()
@@ -517,7 +537,9 @@ FormationValue::~FormationValue()
     }
 }
 
-std::string const FormationValue::Save() { return value ? value->getName() : "?"; }
+void FormationValue::Reset() { Load("default"); }
+
+std::string const FormationValue::Save() { return value ? value->Save() : "?"; }
 
 bool FormationValue::Load(std::string const formation)
 {
@@ -535,7 +557,20 @@ bool FormationValue::Load(std::string const formation)
 
         value = new QueueFormation(botAI);
     }
-    else if (formation == "chaos" || formation == "default")
+    else if (formation == "default" || formation == "reset")
+    {
+        std::string const& wanted = sPlayerbotAIConfig.DefaultFormation;
+        bool const isName = wanted != "default" && wanted != "reset" && !wanted.starts_with("custom");
+        return (isName && Load(wanted)) || Load("chaos");
+    }
+    else if (formation == "custom" || formation.starts_with("custom "))
+    {
+        if (value)
+            delete value;
+
+        value = new CustomFormation(botAI, formation);
+    }
+    else if (formation == "chaos")
     {
         if (value)
             delete value;
@@ -598,7 +633,7 @@ bool SetFormationAction::Execute(Event event)
     if (formation == "?" || formation.empty())
     {
         std::ostringstream str;
-        str << "Formation: |cff00ff00" << value->Get()->getName();
+        str << "Formation: |cff00ff00" << value->Save();
         botAI->TellMaster(str);
         return true;
     }
@@ -618,7 +653,8 @@ bool SetFormationAction::Execute(Event event)
         str << "Invalid formation: |cffff0000" << formation;
         botAI->TellMaster(str);
         botAI->TellMaster(
-            "Please set to any of:|cffffffff chaos (default), near, queue, circle, line, shield, arrow, melee, far");
+            "Please set to any of:|cffffffff chaos (default), near, queue, circle, line, shield, arrow, melee, far, "
+            "custom");
         return false;
     }
 
@@ -680,21 +716,16 @@ WorldLocation MoveFormation::MoveSingleLine(std::vector<Player*> line, float dif
             float ly = y0 + std::sin(angleRight) * radius;
             float lz = cz;
 
+            // Without a player on this map the place would be a point of another map.
             Player* master = botAI->GetMaster();
-            Map* map = master ? master->GetMap() : nullptr;
+            Map* map = nullptr;
+            if (!ValidateTargetContext(master, bot, map))
+                return Formation::NullLocation;
 
-            // if not fully in world ignore collision corrections.
-            if (!master || !map || !bot || map != bot->GetMap() || !master->IsInWorld() ||
-                master->IsDuringRemoveFromWorld() || !bot->IsInWorld() || bot->IsDuringRemoveFromWorld())
-            {
-                return WorldLocation(bot->GetMapId(), lx, ly, lz);
-            }
-
-            // if fully loaded check collision and applies coordinate corrections if needed
             map->CheckCollisionAndGetValidCoords(master, master->GetPositionX(), master->GetPositionY(),
                                                  master->GetPositionZ(), lx, ly, lz);
 
-            return WorldLocation(bot->GetMapId(), lx, ly, lz);
+            return GetPlace(bot, master, lx, ly, lz);
         }
 
         ++index;

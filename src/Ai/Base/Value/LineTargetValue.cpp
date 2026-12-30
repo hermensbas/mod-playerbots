@@ -22,7 +22,7 @@ Unit* LineTargetValue::Calculate()
     for (Group::member_citerator itr = groupSlot.begin(); itr != groupSlot.end(); itr++)
     {
         Player* player = ObjectAccessor::FindPlayer(itr->guid);
-        if (!player || !player->IsAlive() || player == master)
+        if (!botAI->IsSafe(player) || !player->IsAlive() || player == master)
             continue;
 
         if (player == bot)

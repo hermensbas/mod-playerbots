@@ -117,6 +117,10 @@ bool MoveToPositionAction::Execute(Event /*event*/)
         return false;
     }
 
+    // A guard comes back from anywhere on its map (cmangos).
+    if (bot->GetExactDist2d(pos.x, pos.y) >= sPlayerbotAIConfig.ReactDistance)
+        return pos.mapId == bot->GetMapId() && JourneyTo(WorldPosition(pos.mapId, pos.x, pos.y, pos.z));
+
     return MoveTo(bot->GetMapId(), pos.x, pos.y, pos.z, idle);
 }
 
@@ -124,7 +128,24 @@ bool MoveToPositionAction::isUseful()
 {
     PositionInfo pos = context->GetValue<PositionMap&>("position")->Get()[qualifier];
     float distance = AI_VALUE2(float, "distance", std::string("position_") + qualifier);
-    return pos.isSet() && distance > sPlayerbotAIConfig.FollowDistance && distance < sPlayerbotAIConfig.ReactDistance;
+    return pos.isSet() && distance > botAI->GetRange("follow") &&
+           (distance < sPlayerbotAIConfig.ReactDistance || (qualifier == "guard" && pos.mapId == bot->GetMapId()));
+}
+
+// From cmangos: also in a fight, but not away from it.
+bool GuardAction::isUseful()
+{
+    if (!MoveToPositionAction::isUseful())
+        return false;
+
+    Unit* target = botAI->GetState() == BOT_STATE_COMBAT ? AI_VALUE(Unit*, "current target") : nullptr;
+    // An enemy that attacks the bot comes along.
+    if (!target || target->GetVictim() == bot)
+        return true;
+
+    PositionInfo const place = AI_VALUE(PositionMap&, "position")["guard"];
+    return PlayerbotAI::IsRanged(bot) &&
+           target->GetExactDist2d(place.x, place.y) <= botAI->GetRange("spell");
 }
 
 bool SetReturnPositionAction::Execute(Event /*event*/)
@@ -135,7 +156,7 @@ bool SetReturnPositionAction::Execute(Event /*event*/)
     if (returnPos.isSet() && !randomPos.isSet())
     {
         float angle = 2 * M_PI * urand(0, 1000) / 100.0f;
-        float dist = sPlayerbotAIConfig.FollowDistance * urand(0, 1000) / 1000.0f;
+        float dist = botAI->GetRange("follow") * urand(0, 1000) / 1000.0f;
         float x = returnPos.x + cos(angle) * dist;
         float y = returnPos.y + sin(angle) * dist;
         float z = bot->GetPositionZ();
@@ -161,7 +182,7 @@ bool SetReturnPositionAction::isUseful()
 bool ReturnAction::isUseful()
 {
     PositionInfo pos = context->GetValue<PositionMap&>("position")->Get()[qualifier];
-    return pos.isSet() && AI_VALUE2(float, "distance", "position_random") > sPlayerbotAIConfig.FollowDistance;
+    return pos.isSet() && AI_VALUE2(float, "distance", "position_random") > botAI->GetRange("follow");
 }
 
 bool ReturnToStayPositionAction::isPossible()

@@ -12,6 +12,12 @@
 
 class PlayerbotAI;
 
+// Frozen, rooted, stunned or confused.
+bool CannotFollow(Unit* target);
+
+// The target of the bot or one of its attackers.
+bool IsEnemyWithin(PlayerbotAI* botAI, float distance);
+
 class EnemyTooCloseForSpellTrigger : public Trigger
 {
 public:
@@ -52,6 +58,36 @@ public:
     bool IsActive() override;
 };
 
+class EnemyInRangeTrigger : public Trigger
+{
+public:
+    EnemyInRangeTrigger(PlayerbotAI* botAI, std::string const name, float distance)
+        : Trigger(botAI, name), distance(distance)
+    {
+    }
+
+    bool IsActive() override;
+
+private:
+    float distance;
+};
+
+// An enemy player that can still move is this close: one that attacks the bot, or also the one that the bot fights.
+class CloseEnemyPlayerTrigger : public Trigger
+{
+public:
+    CloseEnemyPlayerTrigger(PlayerbotAI* botAI, std::string const name, float distance, bool onlyAttackers = false)
+        : Trigger(botAI, name), distance(distance), onlyAttackers(onlyAttackers)
+    {
+    }
+
+    bool IsActive() override;
+
+private:
+    float distance;
+    bool onlyAttackers;
+};
+
 class EnemyWithinMeleeTrigger : public Trigger
 {
 public:
@@ -83,13 +119,16 @@ public:
     {
     }
 
-    // bool IsActive() override;
+    bool IsActive() override;
 };
 
 class EnemyOutOfSpellRangeTrigger : public OutOfRangeTrigger
 {
 public:
     EnemyOutOfSpellRangeTrigger(PlayerbotAI* botAI);
+
+    // Only in raids. Elsewhere a bot walks up to the range of the spell that it wants to cast.
+    bool IsActive() override;
 };
 
 class PartyMemberToHealOutOfSpellRangeTrigger : public OutOfRangeTrigger
@@ -99,6 +138,31 @@ public:
 
     bool IsActive() override;
     std::string const GetTargetName() override { return "party member to heal"; }
+};
+
+// From cmangos: how far the bot is from its place next to the one that it follows ("wander").
+class WanderFarTrigger : public Trigger
+{
+public:
+    WanderFarTrigger(PlayerbotAI* botAI) : Trigger(botAI, "wander far") {}
+
+    bool IsActive() override;
+};
+
+class WanderMediumTrigger : public Trigger
+{
+public:
+    WanderMediumTrigger(PlayerbotAI* botAI) : Trigger(botAI, "wander medium") {}
+
+    bool IsActive() override;
+};
+
+class WanderNearTrigger : public Trigger
+{
+public:
+    WanderNearTrigger(PlayerbotAI* botAI) : Trigger(botAI, "wander near") {}
+
+    bool IsActive() override;
 };
 
 class FarFromMasterTrigger : public Trigger

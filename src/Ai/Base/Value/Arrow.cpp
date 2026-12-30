@@ -23,25 +23,26 @@ WorldLocation ArrowFormation::GetLocationInternal()
     //uint32 healerLines = 1 + healers.Size() / 6;
     float offset = 0.f;
 
-    Player* master = botAI->GetMaster();
+    Player* master = botAI->GetFollowTarget();
     if (!botAI->IsSafe(master))
         return Formation::NullLocation;
 
     float orientation = master->GetOrientation();
-    MultiLineUnitPlacer placer(orientation);
+    float const range = botAI->GetRange("follow");
+    MultiLineUnitPlacer placer(orientation, range);
 
     tanks.PlaceUnits(&placer);
     tanks.Move(-cos(orientation) * offset, -sin(orientation) * offset);
 
-    offset += tankLines * sPlayerbotAIConfig.FollowDistance + sPlayerbotAIConfig.TooCloseDistance / 2;
+    offset += tankLines * range + sPlayerbotAIConfig.TooCloseDistance / 2;
     melee.PlaceUnits(&placer);
     melee.Move(-cos(orientation) * offset, -sin(orientation) * offset);
 
-    offset += meleeLines * sPlayerbotAIConfig.FollowDistance + sPlayerbotAIConfig.TooCloseDistance / 2;
+    offset += meleeLines * range + sPlayerbotAIConfig.TooCloseDistance / 2;
     ranged.PlaceUnits(&placer);
     ranged.Move(-cos(orientation) * offset, -sin(orientation) * offset);
 
-    offset += rangedLines * sPlayerbotAIConfig.FollowDistance;
+    offset += rangedLines * range;
     healers.PlaceUnits(&placer);
     healers.Move(-cos(orientation) * offset, -sin(orientation) * offset);
 
@@ -62,15 +63,16 @@ WorldLocation ArrowFormation::GetLocationInternal()
     return WorldLocation(master->GetMapId(), x, y, z);
 }
 
+// Each time: members come and go, and change their build. cmangos builds it once, and keeps the places of old members.
 void ArrowFormation::Build()
 {
-    if (built)
-        return;
+    for (FormationSlot* slot : {&tanks, &melee, &ranged, &healers})
+        slot->Clear();
 
+    masterUnit = nullptr;
+    botUnit = nullptr;
     FillSlotsExceptMaster();
     AddMasterToSlot();
-
-    built = true;
 }
 
 FormationSlot* ArrowFormation::FindSlot(Player* member)
@@ -97,7 +99,7 @@ void ArrowFormation::FillSlotsExceptMaster()
         {
             if (member == bot)
                 FindSlot(member)->AddLast(botUnit = new FormationUnit(index, false));
-            else if (member != botAI->GetMaster())
+            else if (member != botAI->GetFollowTarget())
                 FindSlot(member)->AddLast(new FormationUnit(index, false));
             ++index;
         }
@@ -114,7 +116,7 @@ void ArrowFormation::AddMasterToSlot()
     {
         Player* member = gref->GetSource();
 
-        if (member == botAI->GetMaster())
+        if (member == botAI->GetFollowTarget())
         {
             FindSlot(member)->InsertAtCenter(masterUnit = new FormationUnit(index, true));
             break;
@@ -138,21 +140,24 @@ void FormationSlot::PlaceUnits(UnitPlacer* placer)
 
 UnitPosition MultiLineUnitPlacer::Place(FormationUnit* unit, uint32 index, uint32 count)
 {
-    SingleLineUnitPlacer placer(orientation);
+    SingleLineUnitPlacer placer(orientation, range);
     if (count <= 6)
         return placer.Place(unit, index, count);
 
     uint32 lineNo = index / 6;
     uint32 indexInLine = index % 6;
-    uint32 lineSize = std::max(count - lineNo * 6, uint32(6));
-    return placer.Place(unit, indexInLine, lineSize);
+    uint32 lineSize = std::min(count - lineNo * 6, uint32(6));
+    // In cmangos all lines stand at the same place.
+    UnitPosition const place = placer.Place(unit, indexInLine, lineSize);
+    float const back = range * lineNo;
+    return UnitPosition(place.x - std::cos(orientation) * back, place.y - std::sin(orientation) * back);
 }
 
 UnitPosition SingleLineUnitPlacer::Place(FormationUnit* /*unit*/, uint32 index, uint32 count)
 {
     float angle = orientation - M_PI / 2.0f;
-    float x = cos(angle) * sPlayerbotAIConfig.FollowDistance * ((float)index - (float)count / 2);
-    float y = sin(angle) * sPlayerbotAIConfig.FollowDistance * ((float)index - (float)count / 2);
+    float x = cos(angle) * range * ((float)index - (float)count / 2);
+    float y = sin(angle) * range * ((float)index - (float)count / 2);
     return UnitPosition(x, y);
 }
 
@@ -162,7 +167,9 @@ void FormationSlot::Move(float dx, float dy)
         unit->SetLocation(unit->GetX() + dx, unit->GetY() + dy);
 }
 
-FormationSlot::~FormationSlot()
+FormationSlot::~FormationSlot() { Clear(); }
+
+void FormationSlot::Clear()
 {
     for (FormationUnit* unit : units)
         delete unit;

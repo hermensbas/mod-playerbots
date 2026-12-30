@@ -39,6 +39,8 @@ class GuardAction : public MoveToPositionAction
 {
 public:
     GuardAction(PlayerbotAI* botAI) : MoveToPositionAction(botAI, "move to position", "guard") {}
+
+    bool isUseful() override;
 };
 
 class ReturnToStayPositionAction : public MoveToPositionAction

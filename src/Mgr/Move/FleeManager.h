@@ -27,6 +27,8 @@ public:
 
     float sumDistance;
     float minDistance;
+    // Another creature that does not fight yet would attack the bot here.
+    bool isNearOthers{false};
 };
 
 class FleeManager
@@ -35,12 +37,22 @@ public:
     FleeManager(Player* bot, float maxAllowedDistance, float followAngle, bool forceMaxDistance = false,
                 WorldPosition startPosition = WorldPosition());
 
-    bool CalculateDestination(float* rx, float* ry, float* rz);
+    // With `onlyQuiet`, only a place where no other creature joins the fight.
+    bool CalculateDestination(float* rx, float* ry, float* rz, bool onlyQuiet = false);
     bool isUseful();
 
 private:
+    struct Enemy
+    {
+        Unit* unit;
+        // Nearer than this it attacks the bot. 0 when it fights already.
+        float attackRange;
+        bool isVisible;
+    };
+
     void calculatePossibleDestinations(std::vector<FleePoint*>& points);
-    void calculateDistanceToCreatures(FleePoint* point);
+    std::vector<Enemy> GetEnemies(PlayerbotAI* botAI) const;
+    void calculateDistanceToCreatures(FleePoint* point, std::vector<Enemy> const& enemies) const;
     void cleanup(std::vector<FleePoint*>& points);
     FleePoint* selectOptimalDestination(std::vector<FleePoint*>& points);
     bool isBetterThan(FleePoint* point, FleePoint* other);

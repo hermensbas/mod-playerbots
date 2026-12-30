@@ -5,6 +5,7 @@
  */
 
 #include "FleeManager.h"
+#include "BotPathGenerator.h"
 #include "Playerbots.h"
 #include "ServerFacade.h"
 
@@ -17,26 +18,43 @@ FleeManager::FleeManager(Player* bot, float maxAllowedDistance, float /*followAn
 {
 }
 
-void FleeManager::calculateDistanceToCreatures(FleePoint* point)
+std::vector<FleeManager::Enemy> FleeManager::GetEnemies(PlayerbotAI* botAI) const
 {
-    point->minDistance = -1.0f;
-    point->sumDistance = 0.0f;
-    PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
-    if (!botAI)
+    std::vector<Enemy> enemies;
+    GuidVector const units = *botAI->GetAiObjectContext()->GetValue<GuidVector>("possible targets no los");
+    for (ObjectGuid const guid : units)
     {
-        return;
-    }
-    GuidVector units = *botAI->GetAiObjectContext()->GetValue<GuidVector>("possible targets no los");
-    for (GuidVector::iterator i = units.begin(); i != units.end(); ++i)
-    {
-        Unit* unit = botAI->GetUnit(*i);
+        Unit* unit = botAI->GetUnit(guid);
         if (!unit)
             continue;
 
-        float d = ServerFacade::instance().GetDistance2d(unit, point->x, point->y);
-        point->sumDistance += d;
-        if (point->minDistance < 0 || point->minDistance > d)
-            point->minDistance = d;
+        Creature* creature = unit->ToCreature();
+        bool const canAttack = creature && !creature->GetVictim() && creature->IsHostileTo(bot);
+        enemies.push_back(
+            {unit, canAttack ? creature->GetAttackDistance(bot) + sPlayerbotAIConfig.FollowDistance : 0.0f,
+             bot->IsWithinLOSInMap(unit)});
+    }
+
+    return enemies;
+}
+
+void FleeManager::calculateDistanceToCreatures(FleePoint* point, std::vector<Enemy> const& enemies) const
+{
+    point->minDistance = -1.0f;
+    point->sumDistance = 0.0f;
+    for (Enemy const& enemy : enemies)
+    {
+        float const d = ServerFacade::instance().GetDistance2d(enemy.unit, point->x, point->y);
+        // One behind a wall or on another floor is no reason to stay (cmangos). It can only join the fight.
+        if (enemy.isVisible)
+        {
+            point->sumDistance += d;
+            if (point->minDistance < 0 || point->minDistance > d)
+                point->minDistance = d;
+        }
+
+        if (d < enemy.attackRange)
+            point->isNearOthers = true;
     }
 }
 
@@ -66,19 +84,13 @@ void FleeManager::calculatePossibleDestinations(std::vector<FleePoint*>& points)
     float botPosZ = startPosition.GetPositionZ();
 
     FleePoint start(botPosX, botPosY, botPosZ);
-    calculateDistanceToCreatures(&start);
+    // The same for each point: there are hundreds of them.
+    std::vector<Enemy> const enemies = GetEnemies(botAI);
+    calculateDistanceToCreatures(&start, enemies);
 
     std::vector<float> enemyOri;
-    GuidVector units = *botAI->GetAiObjectContext()->GetValue<GuidVector>("possible targets no los");
-    for (GuidVector::iterator i = units.begin(); i != units.end(); ++i)
-    {
-        Unit* unit = botAI->GetUnit(*i);
-        if (!unit)
-            continue;
-
-        float ori = bot->GetAngle(unit);
-        enemyOri.push_back(ori);
-    }
+    for (Enemy const& enemy : enemies)
+        enemyOri.push_back(bot->GetAngle(enemy.unit));
 
     float distIncrement = std::max(sPlayerbotAIConfig.FollowDistance,
                                    (maxAllowedDistance - sPlayerbotAIConfig.TooCloseDistance) / 10.0f);
@@ -93,13 +105,13 @@ void FleeManager::calculatePossibleDestinations(std::vector<FleePoint*>& points)
                 if (intersectsOri(angle, enemyOri, angleIncrement))
                     continue;
 
-                float x = botPosX + cos(angle) * maxAllowedDistance, y = botPosY + sin(angle) * maxAllowedDistance,
-                      z = botPosZ + CONTACT_DISTANCE;
+                float x = botPosX + cos(angle) * dist, y = botPosY + sin(angle) * dist, z = botPosZ + CONTACT_DISTANCE;
                 if (forceMaxDistance &&
                     ServerFacade::instance().IsDistanceLessThan(ServerFacade::instance().GetDistance2d(bot, x, y),
                                                       maxAllowedDistance - sPlayerbotAIConfig.TooCloseDistance))
                     continue;
 
+                BotPathGenerator::RaiseToHill(bot, x, y, z);
                 bot->UpdateAllowedPositionZ(x, y, z);
 
                 Map* map = startPosition.getMap();
@@ -110,7 +122,7 @@ void FleeManager::calculatePossibleDestinations(std::vector<FleePoint*>& points)
                     continue;
 
                 FleePoint* point = new FleePoint(x, y, z);
-                calculateDistanceToCreatures(point);
+                calculateDistanceToCreatures(point, enemies);
 
                 if (ServerFacade::instance().IsDistanceGreaterOrEqualThan(point->minDistance - start.minDistance,
                                                                 sPlayerbotAIConfig.FollowDistance))
@@ -134,6 +146,9 @@ void FleeManager::cleanup(std::vector<FleePoint*>& points)
 
 bool FleeManager::isBetterThan(FleePoint* point, FleePoint* other)
 {
+    if (point->isNearOthers != other->isNearOthers)
+        return other->isNearOthers;
+
     return point->sumDistance - other->sumDistance > 0;
 }
 
@@ -150,13 +165,13 @@ FleePoint* FleeManager::selectOptimalDestination(std::vector<FleePoint*>& points
     return best;
 }
 
-bool FleeManager::CalculateDestination(float* rx, float* ry, float* rz)
+bool FleeManager::CalculateDestination(float* rx, float* ry, float* rz, bool onlyQuiet)
 {
     std::vector<FleePoint*> points;
     calculatePossibleDestinations(points);
 
     FleePoint* point = selectOptimalDestination(points);
-    if (!point)
+    if (!point || (onlyQuiet && point->isNearOthers))
     {
         cleanup(points);
         return false;
@@ -180,12 +195,12 @@ bool FleeManager::isUseful()
     GuidVector units = *botAI->GetAiObjectContext()->GetValue<GuidVector>("possible targets no los");
     for (GuidVector::iterator i = units.begin(); i != units.end(); ++i)
     {
-        Creature* creature = botAI->GetCreature(*i);
-        if (!creature)
+        Unit* unit = botAI->GetUnit(*i);
+        if (!unit)
             continue;
 
-        if (startPosition.sqDistance(WorldPosition(creature)) <
-            creature->GetAttackDistance(bot) * creature->GetAttackDistance(bot))
+        float const range = ServerFacade::instance().GetAttackDistance(unit, bot);
+        if (startPosition.sqDistance(WorldPosition(unit)) < range * range)
             return true;
 
         // float d = ServerFacade::instance().GetDistance2d(unit, bot);

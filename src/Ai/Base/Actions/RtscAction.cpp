@@ -15,7 +15,7 @@ bool RTSCAction::Execute(Event event)
 
     Player* master = botAI->GetMaster();
 
-    if (!master)
+    if (!botAI->IsSafe(master))
         return false;
 
     if (command != "reset" && !master->HasSpell(RTSC_MOVE_SPELL))

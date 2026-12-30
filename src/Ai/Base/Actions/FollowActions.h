@@ -11,6 +11,16 @@
 
 class PlayerbotAI;
 
+// From cmangos: ends following when the bot is near enough ("wander").
+class StopFollowAction : public MovementAction
+{
+public:
+    StopFollowAction(PlayerbotAI* botAI) : MovementAction(botAI, "stop follow") {}
+
+    bool Execute(Event event) override;
+    bool isUseful() override;
+};
+
 class FollowAction : public MovementAction
 {
 public:
@@ -19,6 +29,21 @@ public:
     bool Execute(Event event) override;
     bool isUseful() override;
     bool CanDeadFollow(Unit* target);
+
+private:
+    bool IsOnOtherTransport(Player* master);
+    bool IsBehindOnLift(Player* master);
+    Position GetPlaceOnTransport(Player* master, Transport* transport);
+    float GetDistanceOnTransport();
+    bool FollowOnTransport(Player* master);
+    bool IsFarFromPlayer();
+    bool JourneyToPlayer(Player* master);
+
+    // The bot travels to its far player.
+    bool isTravelling = false;
+    // The time of the last search for a way that found none.
+    uint32 noWayTime = 0;
+    uint32 mountTime = 0;
 };
 
 #endif

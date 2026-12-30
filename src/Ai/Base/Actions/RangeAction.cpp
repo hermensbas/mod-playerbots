@@ -5,6 +5,8 @@
  */
 
 #include "RangeAction.h"
+#include <algorithm>
+
 #include "Event.h"
 #include "PlayerbotRepository.h"
 #include "Playerbots.h"
@@ -18,6 +20,12 @@ bool RangeAction::Execute(Event event)
         PrintRange("heal");
         PrintRange("shoot");
         PrintRange("flee");
+        PrintRange("follow");
+        PrintRange("followraid");
+        PrintRange("guard");
+        PrintRange("loot");
+        PrintRange("wandermin");
+        PrintRange("wandermax");
     }
 
     size_t pos = param.find(" ");
@@ -34,6 +42,9 @@ bool RangeAction::Execute(Event event)
     }
 
     float newVal = (float)atof(value.c_str());
+    if (qualifier == "loot")
+        newVal = std::clamp(newVal, 0.0f, sPlayerbotAIConfig.LootDistanceMax);
+
     context->GetValue<float>("range", qualifier)->Set(newVal);
     PlayerbotRepository::instance().Save(botAI);
 

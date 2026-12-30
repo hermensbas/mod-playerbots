@@ -20,9 +20,12 @@ class Formation : public AiNamedObject
 public:
     Formation(PlayerbotAI* botAI, std::string const name) : AiNamedObject(botAI, name) {}
     virtual ~Formation() = default;
+
+    // What `Load` needs to make it again.
+    virtual std::string const Save() { return getName(); }
     virtual std::string const GetTargetName() { return ""; }
     virtual WorldLocation GetLocation() { return NullLocation; }
-    virtual float GetMaxDistance() { return sPlayerbotAIConfig.FollowDistance; }
+    virtual float GetMaxDistance();
     static WorldLocation NullLocation;
     static bool IsNullLocation(WorldLocation const& loc);
 
@@ -63,6 +66,8 @@ public:
     FormationValue(PlayerbotAI* botAI);
     ~FormationValue();
 
+    // The base class would put back a pointer that is deleted by now.
+    void Reset() override;
     std::string const Save() override;
     bool Load(std::string const value) override;
 };

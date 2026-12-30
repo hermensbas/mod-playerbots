@@ -61,6 +61,7 @@ public:
     FormationSlot() {}
     virtual ~FormationSlot();
 
+    void Clear();
     void AddLast(FormationUnit* unit) { units.push_back(unit); }
     void InsertAtCenter(FormationUnit* unit) { units.insert(units.begin() + (units.size() + 1) / 2, unit); }
     void PlaceUnits(UnitPlacer* placer);
@@ -75,30 +76,32 @@ private:
 class MultiLineUnitPlacer : public UnitPlacer
 {
 public:
-    MultiLineUnitPlacer(float orientation) : UnitPlacer(), orientation(orientation) {}
+    MultiLineUnitPlacer(float orientation, float range) : UnitPlacer(), orientation(orientation), range(range) {}
 
     UnitPosition Place(FormationUnit* unit, uint32 index, uint32 count) override;
 
 private:
     float orientation;
+    float range;
 };
 
 class SingleLineUnitPlacer
 {
 public:
-    SingleLineUnitPlacer(float orientation) : orientation(orientation) {}
+    SingleLineUnitPlacer(float orientation, float range) : orientation(orientation), range(range) {}
 
     virtual UnitPosition Place(FormationUnit* unit, uint32 index, uint32 count);
 
 private:
     float orientation;
+    float range;
 };
 
 class ArrowFormation : public MoveAheadFormation
 {
 public:
     ArrowFormation(PlayerbotAI* botAI)
-        : MoveAheadFormation(botAI, "arrow"), masterUnit(nullptr), botUnit(nullptr), built(false)
+        : MoveAheadFormation(botAI, "arrow"), masterUnit(nullptr), botUnit(nullptr)
     {
     }
 
@@ -117,7 +120,6 @@ private:
     FormationSlot healers;
     FormationUnit* masterUnit;
     FormationUnit* botUnit;
-    bool built;
 };
 
 #endif

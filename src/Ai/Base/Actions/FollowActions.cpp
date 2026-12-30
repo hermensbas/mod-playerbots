@@ -5,95 +5,188 @@
  */
 
 #include "FollowActions.h"
+#include "BotMovementFlags.h"
 #include "Event.h"
 #include "Formations.h"
-#include "LastMovementValue.h"
-#include "Map.h"
+#include "GameObjectModel.h"
 #include "MotionMaster.h"
+#include "NewRpgHelpers.h"
 #include "PlayerbotAI.h"
 #include "Playerbots.h"
 #include "ServerFacade.h"
 #include "Transport.h"
-#include <algorithm>
-#include <array>
 #include <cmath>
 
 namespace
 {
-    Transport* GetTransportForPosTolerant(Map* map, WorldObject* ref, uint32 phaseMask, float x, float y, float z)
+// The deck of a transport is searched this far above and below the feet of the player.
+constexpr float DECK_HEIGHT_RANGE = 2.0f;
+
+// A bot that finds no way to its far player looks again after this time.
+constexpr uint32 NO_WAY_RETRY_MS = 5 * IN_MILLISECONDS;
+
+// The time for the cast of the mount, and the time before the next try.
+constexpr uint32 MOUNT_CAST_WAIT_MS = 3 * IN_MILLISECONDS;
+constexpr uint32 MOUNT_RETRY_MS = 15 * IN_MILLISECONDS;
+
+bool IsLift(Transport const* transport)
+{
+    return transport && transport->IsStaticTransport();
+}
+}  // namespace
+
+// The bot and its player are not on the same lift, ship or zeppelin.
+bool FollowAction::IsOnOtherTransport(Player* master)
+{
+    if (!botAI->IsSafe(master) || !master->IsInWorld() || bot->GetVehicle() ||
+        bot->GetTransport() == master->GetTransport())
+        return false;
+
+    return ServerFacade::instance().IsDistanceLessOrEqualThan(ServerFacade::instance().GetDistance2d(bot, master),
+                                                              sPlayerbotAIConfig.SightDistance);
+}
+
+float FollowAction::GetDistanceOnTransport()
+{
+    return botAI->GetRange("follow") + bot->GetCombatReach();
+}
+
+// The player steps on at the edge and walks on. In cmangos the bot follows over the navmesh of the platform. This core
+// has none, so the bot goes to its place once more when the player stands still.
+bool FollowAction::IsBehindOnLift(Player* master)
+{
+    return botAI->IsSafe(master) && !master->isMoving() && IsLift(bot->GetTransport()) &&
+           bot->GetTransport() == master->GetTransport() &&
+           bot->m_movementInfo.transport.pos.GetExactDist2d(&master->m_movementInfo.transport.pos) >
+               GetDistanceOnTransport() + 1.0f;
+}
+
+// The place of the bot next to its player on the deck, as far away as on foot. Without a deck there it is closer, or
+// the place of the player.
+Position FollowAction::GetPlaceOnTransport(Player* master, Transport* transport)
+{
+    // From the place of the player on the deck: the position in the world is behind when the transport moves.
+    float x, y, z, o;
+    master->m_movementInfo.transport.pos.GetPosition(x, y, z, o);
+    transport->CalculatePassengerPosition(x, y, z, &o);
+    Position const player(x, y, z, o);
+    float const angle = o + GetFollowAngle();
+    float const distance = GetDistanceOnTransport();
+
+    for (float const range : {distance, distance / 2.0f})
     {
-        if (!map || !ref)
-            return nullptr;
+        Position place = player;
+        place.m_positionX += range * std::cos(angle);
+        place.m_positionY += range * std::sin(angle);
 
-        std::array<float, 4> const probes = { z, z + 0.5f, z + 1.5f, z - 0.5f };
-        for (float const pz : probes)
+        // The deck, at most DECK_HEIGHT_RANGE higher or lower than the player.
+        G3D::Ray const down(G3D::Vector3(place.m_positionX, place.m_positionY, place.m_positionZ + DECK_HEIGHT_RANGE),
+                            G3D::Vector3(0.0f, 0.0f, -1.0f));
+        float depth = 2.0f * DECK_HEIGHT_RANGE;
+        if (transport->m_model && transport->m_model->intersectRay(down, depth, false, master->GetPhaseMask(),
+                                                                   VMAP::ModelIgnoreFlags::Nothing))
         {
-            if (Transport* t = map->GetTransportForPos(phaseMask, x, y, pz, ref))
-                return t;
+            place.m_positionZ += DECK_HEIGHT_RANGE - depth;
+            return place;
         }
-
-        return nullptr;
     }
 
-    // Attempts to find a point on the leader's transport that is closer to the bot,
-    // by probing along the segment from master -> bot and returning the last point
-    // that is still detected as being on the expected transport.
-    bool FindBoardingPointOnTransport(Map* map, Transport* expectedTransport, WorldObject* ref,
-        float masterX, float masterY, float masterZ,
-        float botX, float botY, float botZ,
-        float& outX, float& outY, float& outZ)
+    return player;
+}
+
+// Port of cmangos MovementAction::FollowOnTransport. The bot goes to its player at once, on the transport and off it.
+bool FollowAction::FollowOnTransport(Player* master)
+{
+    if (!IsOnOtherTransport(master) && !IsBehindOnLift(master))
+        return false;
+
+    bot->GetMotionMaster()->Clear();
+    bot->StopMoving();
+
+    if (Transport* transport = bot->GetTransport())
+        transport->RemovePassenger(bot, true);
+
+    Transport* transport = master->GetTransport();
+    bot->UpdatePosition(transport ? GetPlaceOnTransport(master, transport) : master->GetPosition(), true);
+
+    if (transport)
+        transport->AddPassenger(bot, true);
+
+    bot->SendMovementFlagUpdate();
+    return true;
+}
+
+// The player is out of sight or on another continent. A trip ends near the player, not at the edge of the sight: the
+// last part can need a lift.
+bool FollowAction::IsFarFromPlayer()
+{
+    bool const isFar = botAI->IsFarFromPlayer(isTravelling ? sPlayerbotAIConfig.FarDistance
+                                                           : sPlayerbotAIConfig.SightDistance);
+    if (!isFar)
+        isTravelling = false;
+
+    return isFar;
+}
+
+// From cmangos (Follow, MoveTo2): the bot travels to its player as on its own trips, with lifts, flight masters, ships
+// and portals.
+bool FollowAction::JourneyToPlayer(Player* master)
+{
+    // A ship takes the player on. The bot goes when the player is off.
+    if (master->GetTransport() || (noWayTime && GetMSTimeDiffToNow(noWayTime) < NO_WAY_RETRY_MS))
+        return false;
+
+    // No path ends in the air: a bot that cannot fly goes to the ground below its player, and waits there.
+    WorldPosition destination(master);
+    if (BotMovementFlags::StaysBelow(bot, master) && master->FindMap() == bot->FindMap())
     {
-        if (!map || !expectedTransport || !ref)
+        float z = destination.GetPositionZ();
+        if (!BotMovementFlags::PutBelow(bot, destination.GetPositionX(), destination.GetPositionY(), z))
             return false;
 
-        uint32 const phaseMask = ref->GetPhaseMask();
-
-        // Ensure master is actually detected on that transport (tolerant).
-        if (GetTransportForPosTolerant(map, ref, phaseMask, masterX, masterY, masterZ) != expectedTransport)
+        destination.setZ(z);
+        if (bot->GetExactDist(&destination) < sPlayerbotAIConfig.TooCloseDistance)
             return false;
+    }
 
-        // The raycast in GetTransportForPos starts at (z + 2). Probe with a safe Z.
-        float const probeZ = std::max(masterZ, botZ);
-
-        // Adaptive step count: small platforms need tighter sampling.
-        float const dx2 = botX - masterX;
-        float const dy2 = botY - masterY;
-        float const dist2d = std::sqrt(dx2 * dx2 + dy2 * dy2);
-        int32 const steps = std::clamp(static_cast<int32>(dist2d / 0.75f), 10, 28);
-
-        float const dx = (botX - masterX) / static_cast<float>(steps);
-        float const dy = (botY - masterY) / static_cast<float>(steps);
-
-        // Master must actually be on the expected transport for this to work.
-        if (map->GetTransportForPos(ref->GetPhaseMask(), masterX, masterY, probeZ, ref) != expectedTransport)
-            return false;
-
-        float lastX = masterX;
-        float lastY = masterY;
-        bool found = false;
-
-        for (int32 i = 1; i <= steps; ++i)
-        {
-            float const px = masterX + dx * i;
-            float const py = masterY + dy * i;
-
-            Transport* const t = GetTransportForPosTolerant(map, ref, phaseMask, px, py, probeZ);
-            if (t != expectedTransport)
-                break;
-
-            lastX = px;
-            lastY = py;
-            found = true;
-        }
-
-        if (!found)
-            return false;
-
-        outX = lastX;
-        outY = lastY;
-        outZ = masterZ; // keep deck-level Z to encourage stepping onto the platform/boat
+    // Let the bot finish its leg, as on its own trips. A new command while it moves takes another shortcut each time, and
+    // on a winding way the bot goes back and forth.
+    if (isTravelling && bot->isMoving())
         return true;
+
+    // The move interrupts the cast of the mount.
+    if (bot->HasUnitState(UNIT_STATE_CASTING) && GetMSTimeDiffToNow(mountTime) < MOUNT_CAST_WAIT_MS)
+        return true;
+
+    // For a long way the bot mounts first, and again after a fight.
+    if (!bot->IsMounted() && !bot->IsInCombat() && botAI->IsFarFromPlayer(sPlayerbotAIConfig.SightDistance) &&
+        (!mountTime || GetMSTimeDiffToNow(mountTime) > MOUNT_RETRY_MS))
+    {
+        mountTime = getMSTime();
+        if (botAI->DoSpecificAction("check mount state", Event(), true))
+            return true;
     }
+
+    // Far from the player each bot chooses its own way, as for its own trips. It does not go past the player to a town.
+    NewRpgInfo& info = botAI->rpgInfo;
+    info.moveFarPos = destination;
+    if (!isTravelling)
+        NewRpgHelpers::ChooseRoute(botAI, destination);
+
+    if (bot->GetExactDist2d(&destination) < bot->GetExactDist2d(&info.routeTown))
+        info.routeTown = WorldPosition();
+
+    WorldPosition const goal = NewRpgHelpers::GetNextGoal(botAI, destination);
+    isTravelling = JourneyTo(goal);
+    if (!isTravelling && (!(goal == destination) || info.prefersFlight))
+    {
+        // No way to the town, or the flight did not start.
+        info.ClearRoute();
+        isTravelling = JourneyTo(destination);
+    }
+
+    noWayTime = isTravelling ? 0 : getMSTime();
+    return isTravelling;
 }
 
 bool FollowAction::Execute(Event /*event*/)
@@ -101,109 +194,22 @@ bool FollowAction::Execute(Event /*event*/)
     Formation* formation = AI_VALUE(Formation*, "formation");
     std::string const target = formation->GetTargetName();
 
-    // Transport handling for moving transports only (boats/zeppelins).
+    // From cmangos: the living wait at the corpse, and do not run after the ghost. Here also when the ghost is on
+    // another map, outside of a dungeon.
+    if (Player const* leader = botAI->GetFollowTarget();
+        leader && bot->IsAlive() && !leader->IsAlive() && leader->HasCorpse())
+        if (WorldLocation const corpse = leader->GetCorpseLocation(); corpse.GetMapId() == bot->GetMapId())
+            return bot->GetExactDist(&corpse) > sPlayerbotAIConfig.SpellDistance &&
+                   MoveTo(corpse.GetMapId(), corpse.GetPositionX(), corpse.GetPositionY(), corpse.GetPositionZ());
+
+    // "follow target": the ships and journeys of its own player do not count then.
     Player* master = botAI->GetMaster();
-    if (master && master->IsInWorld() && bot->IsInWorld() && bot->GetMapId() == master->GetMapId())
-    {
-        Map* map = master->GetMap();
-        uint32 const mapId = bot->GetMapId();
-        Transport* transport = nullptr;
-        bool masterOnTransport = false;
+    bool const isWithPlayer = botAI->GetFollowTarget() == master;
+    if (isWithPlayer && FollowOnTransport(master))
+        return true;
 
-        if (master->GetTransport())
-        {
-            transport = master->GetTransport();
-            masterOnTransport = true;
-        }
-        else if (map)
-        {
-            transport = GetTransportForPosTolerant(map, master, master->GetPhaseMask(),
-                master->GetPositionX(), master->GetPositionY(), master->GetPositionZ());
-            masterOnTransport = (transport != nullptr);
-        }
-
-        // Ignore static transports (elevators/trams): only keep boats/zeppelins here.
-        if (transport && transport->IsStaticTransport())
-            transport = nullptr;
-
-        if (transport && map && bot->GetTransport() != transport)
-        {
-            float const botProbeZ = std::max(bot->GetPositionZ(), transport->GetPositionZ());
-            Transport* botSurfaceTransport = GetTransportForPosTolerant(map, bot, bot->GetPhaseMask(),
-                bot->GetPositionX(), bot->GetPositionY(), botProbeZ);
-
-            if (botSurfaceTransport == transport)
-            {
-                transport->AddPassenger(bot, true);
-                bot->StopMovingOnCurrentPos();
-                return true;
-            }
-
-            float const boardingAssistDistance = 60.0f;
-            float const dist2d = ServerFacade::instance().GetDistance2d(bot, master);
-            bool const inAssist = ServerFacade::instance().IsDistanceLessOrEqualThan(dist2d, boardingAssistDistance);
-
-            if (inAssist)
-            {
-                float destX = masterOnTransport ? master->GetPositionX() : transport->GetPositionX();
-                float destY = masterOnTransport ? master->GetPositionY() : transport->GetPositionY();
-                float destZ = masterOnTransport ? master->GetPositionZ() : transport->GetPositionZ();
-                float edgeX = 0.0f;
-                float edgeY = 0.0f;
-                float edgeZ = 0.0f;
-
-                if (masterOnTransport &&
-                    FindBoardingPointOnTransport(map, transport, master,
-                        master->GetPositionX(), master->GetPositionY(), master->GetPositionZ(),
-                        bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
-                        edgeX, edgeY, edgeZ))
-                {
-                    destX = edgeX;
-                    destY = edgeY;
-                    destZ = edgeZ;
-                }
-
-                MovementPriority const priority = botAI->GetState() == BOT_STATE_COMBAT
-                    ? MovementPriority::MOVEMENT_COMBAT
-                    : MovementPriority::MOVEMENT_NORMAL;
-
-                bool const movingAllowed = IsMovingAllowed();
-                bool const dupMove = IsDuplicateMove(destX, destY, destZ);
-                bool const waiting = IsWaitingForLastMove(priority);
-
-                if (movingAllowed && !dupMove && !waiting)
-                {
-                    if (bot->IsSitState())
-                        bot->SetStandState(UNIT_STAND_STATE_STAND);
-
-                    bot->CastStop();
-
-                    if (MotionMaster* mm = bot->GetMotionMaster())
-                    {
-                        mm->MovePoint(
-                            /*id*/ 0,
-                            /*coords*/ destX, destY, destZ,
-                            /*forcedMovement*/ FORCED_MOVEMENT_NONE,
-                            /*speed*/ 0.0f,
-                            /*orientation*/ 0.0f,
-                            /*generatePath*/ false,
-                            /*forceDestination*/ false);
-                    }
-                    else
-                        return false;
-
-                    float delay = IN_MILLISECONDS * MoveDelay(bot->GetExactDist(destX, destY, destZ));
-                    delay = std::clamp(delay, 0.0f, static_cast<float>(sPlayerbotAIConfig.MaxWaitForMove));
-
-                    AI_VALUE(LastMovement&, "last movement")
-                        .Set(mapId, destX, destY, destZ, bot->GetOrientation(), delay, priority);
-                    ClearIdleState();
-                    return true;
-                }
-            }
-        }
-    }
-    // end unified transport handling
+    if (isWithPlayer && IsFarFromPlayer())
+        return JourneyToPlayer(master);
 
     bool moved = false;
     if (!target.empty())
@@ -216,9 +222,12 @@ bool FollowAction::Execute(Event /*event*/)
         if (Formation::IsNullLocation(loc) || loc.GetMapId() == MAPID_INVALID)
             return false;
 
+        // In a straight line when there is no path, for example up to a player on a roof. Not down from an island of
+        // Outland, to the ground far below a player who flies.
+        bool const isExact = !master || !BotMovementFlags::StaysBelow(bot, master);
         MovementPriority priority = botAI->GetState() == BOT_STATE_COMBAT ? MovementPriority::MOVEMENT_COMBAT : MovementPriority::MOVEMENT_NORMAL;
         moved = MoveTo(loc.GetMapId(), loc.GetPositionX(), loc.GetPositionY(), loc.GetPositionZ(), false, false, false,
-                       true, priority, true);
+                       isExact, priority, true);
     }
 
     // This section has been commented out because it was forcing the pet to
@@ -236,13 +245,21 @@ bool FollowAction::Execute(Event /*event*/)
 
 bool FollowAction::isUseful()
 {
+    // Otherwise a bot that is knocked back ends its flight in the air (cmangos).
+    if (!botAI->CanMove())
+        return false;
+
     // move from group takes priority over follow as it's added and removed automatically
     // (without removing/adding follow)
     if (botAI->HasStrategy("move from group", BOT_STATE_COMBAT) ||
         botAI->HasStrategy("move from group", BOT_STATE_NON_COMBAT))
         return false;
 
-    if (bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL) != nullptr)
+    if (bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL) != nullptr || bot->IsInFlight() || IsHealingFromHere())
+        return false;
+
+    // From cmangos: it is on its way to an NPC near its player, stands there, or does its own work there.
+    if (botAI->rpgInfo.GetStatus() != RPG_IDLE && NewRpgHelpers::CanVisitNearLeader(botAI))
         return false;
 
     Formation* formation = AI_VALUE(Formation*, "formation");
@@ -255,7 +272,7 @@ bool FollowAction::isUseful()
     if (!target.empty())
         fTarget = AI_VALUE(Unit*, target);
     else if (botAI->GetMaster())
-        fTarget = botAI->GetMaster();
+        fTarget = botAI->GetFollowTarget();
     else
         fTarget = AI_VALUE(Unit*, "group leader");
 
@@ -271,6 +288,18 @@ bool FollowAction::isUseful()
             return false;
     }
 
+    Player* master = botAI->GetMaster();
+    if (master && IsLift(bot->GetTransport()) && bot->GetTransport() == master->GetTransport())
+        return IsBehindOnLift(master);
+
+    // The distance below does not count the height, so a bot under the platform of its player would stay there.
+    if (botAI->GetFollowTarget() == master && (IsOnOtherTransport(master) || IsFarFromPlayer()))
+        return true;
+
+    // The bot fishes next to its player, not at its place in the formation.
+    if (AI_VALUE(WorldPosition, "fish spot"))
+        return false;
+
     float distance = 0.f;
     if (!target.empty())
     {
@@ -284,10 +313,20 @@ bool FollowAction::isUseful()
 
         distance = bot->GetDistance(loc.GetPositionX(), loc.GetPositionY(), loc.GetPositionZ());
     }
-    if (botAI->HasStrategy("master fishing", BOT_STATE_NON_COMBAT))
-        return ServerFacade::instance().IsDistanceGreaterThan(distance, sPlayerbotAIConfig.FishingDistanceFromMaster);
 
     return ServerFacade::instance().IsDistanceGreaterThan(distance, formation->GetMaxDistance());
+}
+
+bool StopFollowAction::Execute(Event /*event*/)
+{
+    bot->GetMotionMaster()->Clear();
+    bot->StopMoving();
+    return true;
+}
+
+bool StopFollowAction::isUseful()
+{
+    return bot->GetMotionMaster()->GetCurrentMovementGeneratorType() == FOLLOW_MOTION_TYPE;
 }
 
 bool FollowAction::CanDeadFollow(Unit* target)

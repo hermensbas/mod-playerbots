@@ -20,6 +20,19 @@ public:
     float Calculate() override;
 };
 
+// From the bot to its place next to the one that it follows. 0 when it follows nobody.
+class FollowDistanceValue : public FloatCalculatedValue
+{
+public:
+    FollowDistanceValue(PlayerbotAI* botAI) : FloatCalculatedValue(botAI, "follow distance", CHECK_INTERVAL) {}
+
+    float Calculate() override;
+
+private:
+    // To find the place costs a search for a way.
+    static constexpr int32 CHECK_INTERVAL = 500;
+};
+
 class InsideTargetValue : public BoolCalculatedValue, public Qualified
 {
 public:

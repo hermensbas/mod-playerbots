@@ -43,6 +43,10 @@ bool StayAction::Execute(Event /*event*/) { return Stay(); }
 
 bool StayAction::isUseful()
 {
+    // Not in the air, and a bot that runs away in fear cannot stay.
+    if (!botAI->CanMove())
+        return false;
+
     // Check if the bots is in stay position
     PositionInfo stayPosition = AI_VALUE(PositionMap&, "position")["stay"];
     if (stayPosition.isSet())
