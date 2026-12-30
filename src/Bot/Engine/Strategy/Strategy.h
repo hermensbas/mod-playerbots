@@ -53,6 +53,9 @@ enum StrategyType : uint32
 
 static constexpr float ACTION_IDLE = 0.0f;
 static constexpr float ACTION_BG = 1.0f;
+// The small things that a free bot does now and then: invite somebody, open a box, mill herbs. The RPG actions (4.5 at
+// most) take nearly every turn, so below them these would hardly ever run. In cmangos both are about 1.
+static constexpr float ACTION_BESIDE_RPG = 4.6f;
 static constexpr float ACTION_DEFAULT = 5.0f;
 static constexpr float ACTION_NORMAL = 10.0f;
 static constexpr float ACTION_HIGH = 20.0f;

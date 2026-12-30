@@ -12,6 +12,7 @@
 #include "Queue.h"
 #include "Strategy.h"
 #include "Trigger.h"
+#include <ctime>
 #include <map>
 
 class Action;
@@ -78,6 +79,8 @@ public:
     bool ContainsStrategy(StrategyType type);
     void ChangeStrategy(std::string const names);
     std::string const GetLastAction() { return lastAction; }
+    // The name of the last action that succeeded.
+    std::string const& GetLastSuccess() const { return lastSuccess; }
 
     virtual bool DoNextAction(Unit*, uint32 depth = 0, bool minimal = false);
     ActionResult ExecuteAction(std::string const name, Event event = Event(), std::string const qualifier = "");
@@ -93,9 +96,28 @@ public:
     bool testMode;
 
 private:
+    // The same movement action again and again (cmangos): since when, and the state at the last sign of life.
+    struct MovementLoop
+    {
+        std::string action;
+        time_t since = 0;
+        WorldLocation position;
+        uint32 health = 0;
+        ObjectGuid target;
+        uint32 targetHealth = 0;
+        ObjectGuid firstTarget;
+        uint32 firstTargetHealth = 0;
+    };
+
+    void StartMovementLoop();
+    void RenewMovementLoop();
+    void TrackMovementLoop(Action* action);
+
+    MovementLoop movementLoop;
+
     std::string const ResolveStrategyName(std::string const name);
     void PushDefaultActions();
-    ActionNode* CreateActionNode(std::string const name);
+    ActionNode* CreateActionNode(std::string const& name);
 
     void LogValues();
 
@@ -103,21 +125,31 @@ private:
 
 protected:
     void LogAction(char const* format, ...);
-    bool MultiplyAndPush(std::vector<NextAction> actions, float forceRelevance, bool skipPrerequisites, Event event,
-                         char const* pushType);
+    bool MultiplyAndPush(std::vector<NextAction> const& actions, float forceRelevance, bool skipPrerequisites,
+                         Event const& event, char const* pushType);
     void Reset();
     void ProcessTriggers(bool minimal);
     void PushAgain(ActionNode* actionNode, float relevance, Event event);
     virtual Action* InitializeAction(ActionNode* actionNode);
     virtual bool ListenAndExecute(Action* action, Event event);
+    // The same questions as those of the action and the multiplier, but measured (PerfMonitor).
+    static bool IsUseful(Action* action);
+    static bool IsPossible(Action* action);
+    static float GetMultiplier(Multiplier* multiplier, Action* action);
 
     Queue queue;
     std::vector<TriggerNode*> triggers;
+    // The triggers that can fire without a chat command or a packet. Filled when all triggers are checked.
+    std::vector<TriggerNode*> ownTriggers;
+    bool hasCheckedAll = false;
+    // The commands and packets (AiObjectContext::externalEvents) until the last time that all triggers were checked.
+    uint32 checkedEvents = 0;
     std::vector<Multiplier*> multipliers;
     AiObjectContext* aiObjectContext;
     std::map<std::string, Strategy*> strategies;
     float lastRelevance;
     std::string lastAction;
+    std::string lastSuccess;
     uint32 strategyTypeMask;
     bool hasTargetExclusions = false;
     NamedObjectFactoryList<ActionNode> actionNodeFactories;

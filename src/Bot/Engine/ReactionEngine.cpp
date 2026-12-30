@@ -15,6 +15,7 @@
 #include "Playerbots.h"
 #include "Queue.h"
 #include "Strategy.h"
+#include <exception>
 
 void Reaction::SetAction(Action* inAction)
 {
@@ -87,11 +88,11 @@ bool ReactionEngine::FindReaction(bool minimal, bool canControlSelf)
                     {
                         reaction->setRelevance(reactionRelevance);
 
-                        if (reaction->isUseful() && (canControlSelf || reaction->isUsefulWithoutControl()))
+                        if (IsUseful(reaction) && (canControlSelf || reaction->isUsefulWithoutControl()))
                         {
                             for (Multiplier* multiplier : multipliers)
                             {
-                                reactionRelevance *= multiplier->GetValue(reaction);
+                                reactionRelevance *= GetMultiplier(multiplier, reaction);
                                 reaction->setRelevance(reactionRelevance);
                                 if (reactionRelevance <= 0.0f)
                                     break;
@@ -100,7 +101,7 @@ bool ReactionEngine::FindReaction(bool minimal, bool canControlSelf)
                             if (reactionRelevance > 0.0f)
                                 reactionRelevance = ApplyMainEngineMultipliers(reaction, reactionRelevance);
 
-                            if ((reactionRelevance > 0.0f) && reaction->isPossible())
+                            if ((reactionRelevance > 0.0f) && IsPossible(reaction))
                             {
                                 if (!skipReactionPrerequisites &&
                                     MultiplyAndPush(reactionNode->getPrerequisites(), reactionRelevance + 0.02f,
@@ -144,7 +145,7 @@ float ReactionEngine::ApplyMainEngineMultipliers(Action* reaction, float relevan
 
     for (Multiplier* multiplier : mainEngine->GetMultipliers())
     {
-        relevance *= multiplier->GetValue(reaction);
+        relevance *= GetMultiplier(multiplier, reaction);
         reaction->setRelevance(relevance);
         if (relevance <= 0.0f)
         {
@@ -165,7 +166,16 @@ bool ReactionEngine::StartReaction()
         // Engine::ListenAndExecute runs the listeners and the debug output, then hands the
         // action's duration to PlayerbotAI::SetActionDuration, which routes reactions back
         // to SetReactionDuration below.
-        reactionExecuted = ListenAndExecute(incomingReaction.GetAction(), incomingReaction.GetEvent());
+        try
+        {
+            reactionExecuted = ListenAndExecute(incomingReaction.GetAction(), incomingReaction.GetEvent());
+        }
+        catch (std::exception const&)
+        {
+            incomingReaction.Reset();  // or it runs again at the next update
+            throw;
+        }
+
         if (reactionExecuted)
             ongoingReaction = incomingReaction;
 

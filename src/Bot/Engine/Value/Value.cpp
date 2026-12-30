@@ -121,40 +121,23 @@ std::string const ObjectGuidListCalculatedValue::Format()
 
 Unit* UnitCalculatedValue::Get()
 {
-    if (checkInterval < 2)
-    {
-        PerfMonitorOperation* pmo = sPerfMonitor.start(
-            PERF_MON_VALUE, this->getName(), this->context ? &this->context->performanceStack : nullptr);
-        value = Calculate();
-        if (pmo)
-            pmo->finish();
-    }
+    if (!IsExpired())
+        value = botAI->GetUnit(unitGuid);
     else
     {
-        // getMSTime() wraps every ~49.7 days: keep uint32 so the compare wraps with it.
-        uint32 now = getMSTime();
-        if (!lastCheckTime || now - lastCheckTime >= checkInterval)
-        {
-            lastCheckTime = now;
-            PerfMonitorOperation* pmo = sPerfMonitor.start(
-                PERF_MON_VALUE, this->getName(), this->context ? &this->context->performanceStack : nullptr);
-            value = Calculate();
-            if (pmo)
-                pmo->finish();
-        }
+        if (checkInterval >= 2)
+            lastCheckTime = getMSTime();
+        PerfMonitorOperation pmo(PERF_MON_VALUE, *this);
+        Set(Calculate());
     }
-    // Prevent crashing by InWorld check
-    if (value && value->IsInWorld())
-        return value;
-    return nullptr;
+
+    return value && value->IsInWorld() ? value : nullptr;
 }
 
-Unit* UnitManualSetValue::Get()
+void UnitCalculatedValue::Set(Unit* unit)
 {
-    // Prevent crashing by InWorld check
-    if (value && value->IsInWorld())
-        return value;
-    return nullptr;
+    value = unit;
+    unitGuid = unit ? unit->GetGUID() : ObjectGuid::Empty;
 }
 
 std::string const DisperseDistanceValue::Save() { return std::to_string(value); }

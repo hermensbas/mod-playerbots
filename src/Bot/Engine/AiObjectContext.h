@@ -14,6 +14,7 @@
 #include "Strategy.h"
 #include "Trigger.h"
 #include "Value.h"
+#include "ValueTable.h"
 #include <sstream>
 #include <string>
 
@@ -35,31 +36,56 @@ public:
                     SharedNamedObjectContextList<UntypedValue>& sharedValueContext = sharedValueContexts);
     virtual ~AiObjectContext() {}
 
-    virtual Strategy* GetStrategy(std::string const name);
+    // Bots do these lookups hundreds of times each time that they think, so the name is not copied.
+    virtual Strategy* GetStrategy(std::string const& name);
     virtual std::set<std::string> GetSiblingStrategy(std::string const name);
-    virtual Trigger* GetTrigger(std::string const name);
-    virtual Action* GetAction(std::string const name);
-    virtual UntypedValue* GetUntypedValue(std::string const name);
+    virtual Trigger* GetTrigger(std::string const& name);
+    virtual Action* GetAction(std::string const& name);
+    virtual UntypedValue* GetUntypedValue(std::string const& name);
 
     template <class T>
-    Value<T>* GetValue(std::string const name)
+    Value<T>* GetValue(std::string const& name)
     {
         return dynamic_cast<Value<T>*>(GetUntypedValue(name));
     }
 
     template <class T>
-    Value<T>* GetValue(std::string const name, std::string const param)
+    Value<T>* GetValue(std::string const& name, std::string const& param)
     {
-        return GetValue<T>((std::string(name) + "::" + param));
+        return GetValue<T>(name + "::" + param);
     }
 
     template <class T>
-    Value<T>* GetValue(std::string const name, int32 param)
+    Value<T>* GetValue(std::string const& name, int32 param)
     {
-        std::ostringstream out;
-        out << param;
-        return GetValue<T>(name, out.str());
+        return GetValue<T>(name, std::to_string(param));
     }
+
+    // Almost every name is a fixed text in the code. These find the value without a string.
+    template <class T, std::size_t N>
+    Value<T>* GetValue(char const (&name)[N])
+    {
+        return GetValue<T>(GetKey<T>(name), [&] { return std::string(name); });
+    }
+
+    template <class T, std::size_t N>
+    Value<T>* GetValue(char const (&name)[N], std::string const& param)
+    {
+        return GetValue<T>(ValueTable::Hash(GetKey<T>(name), param), [&] { return name + ("::" + param); });
+    }
+
+    template <class T, std::size_t N>
+    Value<T>* GetValue(char const (&name)[N], int32 param)
+    {
+        // The bit tells the number 0 from an empty text.
+        return GetValue<T>(ValueTable::Hash(GetKey<T>(name), uint64(1) << 32 | uint32(param)),
+                           [&] { return name + ("::" + std::to_string(param)); });
+    }
+
+    // Removes the old values that have a parameter, such as "item usage::1234". A bot gets a new one for each item,
+    // spell and creature that it ever looks at, and they stayed as long as the bot. Values without a parameter are only
+    // a few hundred, and other objects can keep a pointer to them.
+    void ClearExpiredValues();
 
     std::set<std::string> GetValues();
     std::set<std::string> GetSupportedStrategies();
@@ -69,7 +95,8 @@ public:
     std::vector<std::string> Save();
     void Load(std::vector<std::string> data);
 
-    std::vector<std::string> performanceStack;
+    // How many chat commands and packets the triggers got (ExternalEventHelper).
+    uint32 externalEvents = 0;
 
     static void BuildAllSharedContexts();
 
@@ -86,6 +113,28 @@ protected:
     NamedObjectContextList<UntypedValue> valueContexts;
 
 private:
+    template <class T, std::size_t N>
+    static uint64 GetKey(char const (&name)[N])
+    {
+        return ValueTable::Hash(reinterpret_cast<uintptr_t>(&ValueTable::TYPE<T>), std::string_view(name, N - 1));
+    }
+
+    template <class T, class GetName>
+    Value<T>* GetValue(uint64 key, GetName const& getName)
+    {
+        if (void* found = _valueTable.Find(key))
+            return static_cast<Value<T>*>(found);
+
+        Value<T>* const value = GetValue<T>(getName());
+        if (value)
+            _valueTable.Add(key, value);
+
+        return value;
+    }
+
+    // The values themselves belong to valueContexts. ClearExpiredValues removes some of them, and then this is empty.
+    ValueTable _valueTable;
+
     static SharedNamedObjectContextList<Strategy> sharedStrategyContexts;
     static SharedNamedObjectContextList<Action> sharedActionContexts;
     static SharedNamedObjectContextList<Trigger> sharedTriggerContexts;

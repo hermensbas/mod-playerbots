@@ -6,29 +6,23 @@
 
 #include "PassiveMultiplier.h"
 #include "Action.h"
+#include "GenericSpellActions.h"
+#include "Playerbots.h"
+#include "SpellMgr.h"
+#include <algorithm>
+#include <array>
+#include <string>
+#include <string_view>
 
-std::vector<std::string> PassiveMultiplier::allowedActions;
-std::vector<std::string> PassiveMultiplier::allowedParts;
-
-PassiveMultiplier::PassiveMultiplier(PlayerbotAI* botAI) : Multiplier(botAI, "passive")
+namespace
 {
-    if (allowedActions.empty())
-    {
-        allowedActions.push_back("co");
-        allowedActions.push_back("nc");
-        allowedActions.push_back("reset botAI");
-        allowedActions.push_back("check mount state");
-        allowedActions.push_back("lfg");
-    }
+constexpr std::array<std::string_view, 9> ALLOWED_ACTIONS = {
+    "co",   "nc",  "reset botAI", "check mount state", "accept invitation",
+    "join", "lfg", "area trigger", "reach area trigger"};
+constexpr std::array<std::string_view, 4> ALLOWED_PARTS = {"follow", "move from group", "stay", "chat shortcut"};
+}  // namespace
 
-    if (allowedParts.empty())
-    {
-        allowedParts.push_back("follow");
-        allowedParts.push_back("move from group");
-        allowedParts.push_back("stay");
-        allowedParts.push_back("chat shortcut");
-    }
-}
+PassiveMultiplier::PassiveMultiplier(PlayerbotAI* botAI) : Multiplier(botAI, "passive") {}
 
 float PassiveMultiplier::GetValue(Action* action)
 {
@@ -37,17 +31,16 @@ float PassiveMultiplier::GetValue(Action* action)
 
     std::string const name = action->getName();
 
-    for (std::vector<std::string>::iterator i = allowedActions.begin(); i != allowedActions.end(); i++)
-    {
-        if (name == *i)
-            return 1.0f;
-    }
+    bool const isAllowed =
+        std::ranges::find(ALLOWED_ACTIONS, name) != ALLOWED_ACTIONS.end() ||
+        std::ranges::any_of(ALLOWED_PARTS,
+                            [&name](std::string_view part) { return name.find(part) != std::string::npos; });
+    if (isAllowed)
+        return 1.0f;
 
-    for (std::vector<std::string>::iterator i = allowedParts.begin(); i != allowedParts.end(); i++)
-    {
-        if (name.find(*i) != std::string::npos)
-            return 1.0f;
-    }
-
-    return 0;
+    // From cmangos: what takes no time goes on the run too.
+    CastSpellAction* cast = dynamic_cast<CastSpellAction*>(action);
+    SpellInfo const* spell =
+        cast ? sSpellMgr->GetSpellInfo(AI_VALUE2(uint32, "spell id", cast->getSpell())) : nullptr;
+    return spell && !spell->IsChanneled() && !spell->CalcCastTime(bot) ? 1.0f : 0.0f;
 }

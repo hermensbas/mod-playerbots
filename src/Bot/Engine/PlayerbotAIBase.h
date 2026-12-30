@@ -7,14 +7,15 @@
 #ifndef PLAYERBOTS_PLAYERBOTAIBASE_H
 #define PLAYERBOTS_PLAYERBOTAIBASE_H
 
+#include "DataMap.h"
 #include "Define.h"
 #include "Player.h"
 #include "PlayerbotAIConfig.h"
 
-class PlayerbotAIBase
+class PlayerbotAIBase : public DataMap::Base
 {
 public:
-    PlayerbotAIBase(bool isBotAI);
+    PlayerbotAIBase();
 
     bool CanUpdateAI();
     void SetNextCheckDelay(uint32 const delay);
@@ -23,7 +24,6 @@ public:
     virtual void UpdateAI(uint32 elapsed, bool minimal = false);
     virtual void UpdateAIInternal(uint32 elapsed, bool minimal = false) = 0;
     bool IsActive();
-    bool IsBotAI() const;
 
     void SetActionDuration(uint32 duration);
     void ResetActionDuration();
@@ -31,10 +31,6 @@ public:
 
 protected:
     uint32 nextAICheckDelay;
-    class PerfMonitorOperation* totalPmo = nullptr;
-
-private:
-    bool _isBotAI;
 };
 
 #endif

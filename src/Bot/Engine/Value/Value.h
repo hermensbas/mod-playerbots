@@ -18,6 +18,10 @@
 class PlayerbotAI;
 class Unit;
 
+// For a value that searches the map or walks over the group: one search for each turn of a bot, however often it is
+// asked. With 1 each question is a new search, and a number below 100 counts as seconds.
+constexpr int32 ONCE_PER_TURN = 100;
+
 class FleeInfo
 {
 public:
@@ -40,6 +44,12 @@ public:
     virtual std::string const Format() { return "?"; }
     virtual std::string const Save() { return "?"; }
     virtual bool Load([[maybe_unused]] std::string const value) { return false; }
+
+    // Seconds since the last change, for a value that remembers it.
+    virtual uint32 LastChangeDelay() { return 0; }
+
+    // The next Get calculates the value again, so nothing is lost without it (AiObjectContext::ClearExpiredValues).
+    virtual bool IsExpired() { return false; }
 };
 
 template <class T>
@@ -73,7 +83,7 @@ public:
     {
         if (checkInterval < 2)
         {
-            PerfMonitorScope scope(GetPerfData());
+            PerfMonitorOperation pmo(PERF_MON_VALUE, *this);
             value = Calculate();
         }
         else
@@ -83,7 +93,7 @@ public:
             if (!lastCheckTime || now - lastCheckTime >= checkInterval)
             {
                 lastCheckTime = now;
-                PerfMonitorScope scope(GetPerfData());
+                PerfMonitorOperation pmo(PERF_MON_VALUE, *this);
                 value = Calculate();
             }
         }
@@ -101,7 +111,7 @@ public:
     {
         if (checkInterval < 2)
         {
-            PerfMonitorScope scope(GetPerfData());
+            PerfMonitorOperation pmo(PERF_MON_VALUE, *this);
             value = Calculate();
         }
         else
@@ -111,7 +121,7 @@ public:
             if (!lastCheckTime || now - lastCheckTime >= checkInterval)
             {
                 lastCheckTime = now;
-                PerfMonitorScope scope(GetPerfData());
+                PerfMonitorOperation pmo(PERF_MON_VALUE, *this);
                 value = Calculate();
             }
         }
@@ -120,25 +130,17 @@ public:
     void Set(T val) override { value = val; }
     void Update() override {}
     void Reset() override { lastCheckTime = 0; }
+    bool IsExpired() override
+    {
+        return checkInterval < 2 || !lastCheckTime || getMSTime() - lastCheckTime >= checkInterval;
+    }
 
 protected:
     virtual T Calculate() = 0;
 
-    PerformanceData* GetPerfData()
-    {
-        if (!PerfMonitor::IsEnabled())
-            return nullptr;
-
-        if (!perfData)
-            perfData = sPerfMonitor.acquire(PERF_MON_VALUE, getName());
-
-        return perfData;
-    }
-
     uint32 checkInterval;
     uint32 lastCheckTime;
     T value;
-    PerformanceData* perfData = nullptr;
 };
 
 template <class T>
@@ -156,7 +158,7 @@ public:
         if (!this->lastCheckTime)
         {
             this->lastCheckTime = now;
-            PerfMonitorScope scope(this->GetPerfData());
+            PerfMonitorOperation pmo(PERF_MON_VALUE, *this);
             this->value = this->Calculate();
         }
 
@@ -209,13 +211,16 @@ public:
         return lastChangeTime;
     }
 
-    uint32 LastChangeDelay() { return time(0) - LastChangeOn(); }
+    uint32 LastChangeDelay() override { return time(0) - LastChangeOn(); }
 
     void Reset() override
     {
         CalculatedValue<T>::Reset();
         lastChangeTime = time(0);
     }
+
+    // It remembers what it was before.
+    bool IsExpired() override { return false; }
 
 protected:
     T lastValue;
@@ -234,7 +239,9 @@ public:
 
     bool UpdateChange() override
     {
-        if (MemoryCalculatedValue<T>::UpdateChange())
+        // cmangos has the opposite condition: it logs each look at a value that did not change, so its log holds
+        // the last seconds and not the last changes.
+        if (!MemoryCalculatedValue<T>::UpdateChange())
             return false;
 
         valueLog.push_back(std::make_pair(this->value, time(0)));
@@ -308,6 +315,11 @@ public:
 
     std::string const Format() override;
     Unit* Get() override;
+    void Set(Unit* unit) override;
+
+private:
+    // Of the last search. The unit can be gone when the value is asked for again.
+    ObjectGuid unitGuid;
 };
 
 class CDPairCalculatedValue : public CalculatedValue<CreatureData const*>
@@ -374,7 +386,10 @@ public:
     }
 
     std::string const Format() override;
-    Unit* Get() override;
+    // The child keeps the GUID. A pointer to a unit can be gone when somebody asks for it.
+    Unit* Get() override = 0;
+    void Set(Unit* unit) override = 0;
+    void Reset() override { Set(nullptr); }
 };
 
 class DisperseDistanceValue : public ManualSetValue<float>

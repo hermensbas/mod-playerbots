@@ -8,7 +8,7 @@
 #define PLAYERBOTS_EXTERNALEVENTHELPER_H
 
 #include "Common.h"
-#include <map>
+#include <string>
 
 class AiObjectContext;
 class Player;
@@ -20,7 +20,8 @@ public:
     ExternalEventHelper(AiObjectContext* aiObjectContext) : aiObjectContext(aiObjectContext) {}
 
     bool ParseChatCommand(std::string const command, Player* owner = nullptr);
-    void HandlePacket(std::map<uint16, std::string>& handlers, WorldPacket const& packet, Player* owner = nullptr);
+    // False: the trigger still has a packet that the bot did not think about.
+    bool HandlePacket(std::string const& triggerName, WorldPacket const& packet, Player* owner = nullptr);
     bool HandleCommand(std::string const name, std::string const param, Player* owner = nullptr);
 
 private:

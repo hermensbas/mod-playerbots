@@ -21,8 +21,6 @@ public:
     std::string const getName() override { return std::string("custom::" + qualifier); }
     void Reset();
 
-    static std::map<std::string, std::string> actionLinesCache;
-
 private:
     std::vector<std::string> actionLines;
     void LoadActionLines(uint32 owner);

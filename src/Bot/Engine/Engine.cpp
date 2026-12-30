@@ -7,11 +7,16 @@
 #include "Engine.h"
 #include "Action.h"
 #include "Event.h"
+#include "LastMovementValue.h"
 #include "PerfMonitor.h"
 #include "Playerbots.h"
 #include "Queue.h"
 #include "Strategy.h"
 #include "Timer.h"
+#include <algorithm>
+#include <exception>
+#include <utility>
+#include <vector>
 
 Engine::Engine(PlayerbotAI* botAI, AiObjectContext* factory) : PlayerbotAIAware(botAI), aiObjectContext(factory)
 {
@@ -97,19 +102,17 @@ void Engine::Reset()
         delete action;
     }
 
-    for (TriggerNode* trigger : triggers)
-    {
+    // Empty the lists before the deletes (cmangos). A reset inside of this one then does not delete the same nodes
+    // again.
+    ownTriggers.clear();
+    hasCheckedAll = false;
+    auto const oldTriggers = std::exchange(triggers, {});
+    for (TriggerNode* trigger : oldTriggers)
         delete trigger;
-    }
 
-    triggers.clear();
-
-    for (Multiplier* multiplier : multipliers)
-    {
+    auto const oldMultipliers = std::exchange(multipliers, {});
+    for (Multiplier* multiplier : oldMultipliers)
         delete multiplier;
-    }
-
-    multipliers.clear();
 
     actionNodeFactories.creators.clear();
 }
@@ -156,10 +159,14 @@ bool Engine::DoNextAction(Unit* /*unit*/, uint32 /*depth*/, bool minimal)
     if (!minimal)
         botAI->forceRebuff.RollBuffPendingCycle();
 
+    RenewMovementLoop();
+
     // Update triggers and push default actions
     ProcessTriggers(minimal);
     PushDefaultActions();
 
+    // Those that a multiplier made less important already. They wait in the queue with their new relevance.
+    std::vector<Action*> lowered;
     uint32 iterations = 0;
     uint32 iterationsPerTick = queue.Size() * (minimal ? 2 : sPlayerbotAIConfig.IterationsPerTick);
 
@@ -172,8 +179,9 @@ bool Engine::DoNextAction(Unit* /*unit*/, uint32 /*depth*/, bool minimal)
         float relevance = basket->getRelevance();  // for reference
         bool skipPrerequisites = basket->isSkipPrerequisites();
 
-        if (minimal && (relevance < 100))
-            continue;
+        // The basket has the highest relevance, so there is nothing else to do.
+        if (minimal && relevance < 100)
+            break;
 
         Event event = basket->getEvent();
         ActionNode* actionNode = queue.Pop();  // NOTE: Pop() deletes basket
@@ -183,31 +191,42 @@ bool Engine::DoNextAction(Unit* /*unit*/, uint32 /*depth*/, bool minimal)
         {
             LogAction("A:%s - UNKNOWN", actionNode->getName().c_str());
         }
-        else if (action->isUseful())
+        else if (IsUseful(action))
         {
             // Apply multipliers early to avoid unnecessary iterations
+            float const oldRelevance = relevance;
+            action->setRelevance(relevance);
+            bool const isLowered = std::ranges::find(lowered, action) != lowered.end();
             for (Multiplier* multiplier : multipliers)
             {
-                float value;
-                {
-                    PerfMonitorScope scope(multiplier->GetPerfData());
-                    value = multiplier->GetValue(action);
-                }
+                if (isLowered)
+                    break;
 
-                relevance *= value;
+                relevance *= GetMultiplier(multiplier, action);
                 action->setRelevance(relevance);
 
                 if (relevance <= 0)
                 {
-                    if (value <= 0)
-                        multiplier->NoteBlock();
-
                     LogAction("Multiplier %s made action %s useless", multiplier->getName().c_str(), action->getName().c_str());
                     break;
                 }
             }
 
-            if (action->isPossible() && relevance > 0)
+            // From cmangos: something else is more important now.
+            if (ActionBasket* next = relevance > 0 && relevance < oldRelevance ? queue.Peek() : nullptr;
+                next && next->getRelevance() > relevance)
+            {
+                lowered.push_back(action);
+                MultiplyAndPush({ NextAction(actionNode->getName(), relevance) }, relevance, skipPrerequisites, event,
+                                "again");
+                delete actionNode;
+                continue;
+            }
+
+            // As in cmangos, the way to its range comes before the question whether a spell is possible. From too far
+            // away it is not.
+            bool const hasToComeCloser = relevance > 0 && action->HasToComeCloser();
+            if (hasToComeCloser ? !skipPrerequisites : IsPossible(action) && relevance > 0)
             {
                 if (!skipPrerequisites)
                 {
@@ -220,13 +239,12 @@ bool Engine::DoNextAction(Unit* /*unit*/, uint32 /*depth*/, bool minimal)
                     }
                 }
 
-                PerfMonitorOperation* pmo = sPerfMonitor.start(PERF_MON_ACTION, action->getName(), &aiObjectContext->performanceStack);
                 actionExecuted = ListenAndExecute(action, event);
-                if (pmo)
-                    pmo->finish();
 
                 if (actionExecuted)
                 {
+                    lastSuccess = action->getName();
+                    TrackMovementLoop(action);
                     LogAction("A:%s - OK", action->getName().c_str());
                     MultiplyAndPush(actionNode->getContinuers(), relevance, false, event, "cont");
                     lastRelevance = relevance;
@@ -267,7 +285,69 @@ bool Engine::DoNextAction(Unit* /*unit*/, uint32 /*depth*/, bool minimal)
     return actionExecuted;
 }
 
-ActionNode* Engine::CreateActionNode(std::string const name)
+void Engine::StartMovementLoop()
+{
+    Player* bot = botAI->GetBot();
+    AiObjectContext* context = aiObjectContext;
+    Unit* target = AI_VALUE(Unit*, "current target");
+    movementLoop.since = std::time(nullptr);
+    movementLoop.position = bot->GetWorldLocation();
+    movementLoop.health = bot->GetHealth();
+    movementLoop.firstTarget = target ? target->GetGUID() : ObjectGuid::Empty;
+    movementLoop.firstTargetHealth = target ? target->GetHealth() : 0;
+    SET_AI_VALUE(uint32, "movement loop age", 0);
+}
+
+// The time starts again as soon as the bot has moved, also before its next action. A bot that waits for a ship or that
+// is paused is not stuck.
+void Engine::RenewMovementLoop()
+{
+    constexpr float LOOP_DISTANCE = 5.0f;
+
+    Player* bot = botAI->GetBot();
+    AiObjectContext* context = aiObjectContext;
+    if (botAI->IsActivityAllowedCached() && movementLoop.position.GetMapId() == bot->GetMapId() &&
+        movementLoop.position.GetExactDist(bot) <= LOOP_DISTANCE &&
+        !AI_VALUE(LastMovement&, "last movement").IsWaitingForTransport())
+        return;
+
+    StartMovementLoop();
+}
+
+// cmangos Engine::TrackLoop: how long the bot already repeats one movement action without a sign of life. That is a move
+// of more than a few yards, or a fight in which somebody loses health. Another target is no sign of life.
+void Engine::TrackMovementLoop(Action* action)
+{
+    RenewMovementLoop();
+
+    // A jump for the look of it says nothing about whether the bot gets on.
+    if (action->getName() == "jump")
+        return;
+
+    Player* bot = botAI->GetBot();
+    AiObjectContext* context = aiObjectContext;
+    Unit* target = AI_VALUE(Unit*, "current target");
+    ObjectGuid const targetGuid = target ? target->GetGUID() : ObjectGuid::Empty;
+    uint32 const targetHealth = target ? target->GetHealth() : 0;
+
+    // A bot that goes from one target to another and back still fights when the first one loses health.
+    bool const hurtsTarget =
+        target && ((targetGuid == movementLoop.target && targetHealth < movementLoop.targetHealth) ||
+                   (targetGuid == movementLoop.firstTarget && targetHealth < movementLoop.firstTargetHealth));
+    bool const fights = bot->IsInCombat() && (bot->GetHealth() != movementLoop.health || hurtsTarget);
+
+    if (!action->IsMovement() || action->getName() != movementLoop.action || fights)
+    {
+        movementLoop.action = action->getName();
+        StartMovementLoop();
+    }
+
+    movementLoop.target = targetGuid;
+    movementLoop.targetHealth = targetHealth;
+    SET_AI_VALUE(uint32, "movement loop age", uint32(std::time(nullptr) - movementLoop.since));
+}
+
+ActionNode* Engine::CreateActionNode(std::string const& name)
 {
     ActionNode* node = actionNodeFactories.GetContextObject(name, botAI);
     if (node)
@@ -280,16 +360,16 @@ ActionNode* Engine::CreateActionNode(std::string const name)
 }
 
 bool Engine::MultiplyAndPush(
-    std::vector<NextAction> actions,
+    std::vector<NextAction> const& actions,
     float forceRelevance,
     bool skipPrerequisites,
-    Event event,
+    Event const& event,
     char const* pushType
 )
 {
     bool pushed = false;
 
-    for (NextAction nextAction : actions)
+    for (NextAction const& nextAction : actions)
     {
         ActionNode* action = this->CreateActionNode(nextAction.getName());
 
@@ -339,21 +419,22 @@ ActionResult Engine::ExecuteAction(std::string const name, Event event, std::str
             q->Qualify(qualifier);
     }
 
-    if (!action->isUseful())
+    if (!IsUseful(action))
     {
         delete actionNode;
         return ACTION_RESULT_USELESS;
     }
 
-    if (!action->isPossible())
+    if (!IsPossible(action))
     {
         delete actionNode;
         return ACTION_RESULT_IMPOSSIBLE;
     }
 
-    action->MakeVerbose();
-
+    // Only this time. The bot also does it by itself, and then nobody asked for the reason.
+    bool const wasVerbose = action->SetVerbose(true);
     result = ListenAndExecute(action, event);
+    action->SetVerbose(wasVerbose);
     MultiplyAndPush(action->getContinuers(), 0.0f, false, event, "default");
 
     delete actionNode;
@@ -424,6 +505,16 @@ bool Engine::removeStrategy(std::string const name, bool init)
 
     LogAction("S:-%s", name.c_str());
     strategies.erase(i);
+
+    // As in cmangos: the formations "melee" and "queue" use the follow movement of the core, which has no end.
+    Player* bot = botAI->GetBot();
+    if (name == "follow" && bot->IsInWorld() &&
+        bot->GetMotionMaster()->GetCurrentMovementGeneratorType() == FOLLOW_MOTION_TYPE)
+    {
+        bot->StopMoving();
+        bot->GetMotionMaster()->Clear();
+    }
+
     if (init)
         Init();
 
@@ -452,11 +543,28 @@ Strategy* Engine::GetStrategy(std::string const name)
 
 void Engine::ProcessTriggers(bool minimal)
 {
-    std::unordered_map<Trigger*, Event> fires;
-    uint32 now = getMSTime();
-    for (std::vector<TriggerNode*>::iterator i = triggers.begin(); i != triggers.end(); i++)
+    // Only a few triggers fire at the same time, so a list is faster than a map.
+    std::vector<std::pair<Trigger*, Event>> fires;
+    auto const findFire = [&fires](Trigger const* trigger)
     {
-        TriggerNode* node = *i;
+        return std::find_if(fires.begin(), fires.end(),
+                            [trigger](std::pair<Trigger*, Event> const& fire) { return fire.first == trigger; });
+    };
+
+    // Most triggers wait for a chat command or a packet. Without a new one it is enough to check the others.
+    uint32 const events = aiObjectContext->externalEvents;
+    bool const checksAll = testMode || !hasCheckedAll || checkedEvents != events;
+    std::vector<TriggerNode*> const& nodes = checksAll ? triggers : ownTriggers;
+    if (checksAll)
+    {
+        ownTriggers.clear();
+        hasCheckedAll = true;
+        checkedEvents = events;
+    }
+
+    uint32 const now = getMSTime();
+    for (TriggerNode* node : nodes)
+    {
         if (!node)
             continue;
 
@@ -467,50 +575,50 @@ void Engine::ProcessTriggers(bool minimal)
             node->setTrigger(trigger);
         }
 
-        if (!trigger)
+        if (checksAll && trigger && !trigger->IsExternal())
+            ownTriggers.push_back(node);
+
+        if (!trigger || (minimal && node->getFirstRelevance() < 100))
             continue;
 
-        if (fires.find(trigger) != fires.end())
+        // Several nodes can have the same trigger.
+        if (findFire(trigger) != fires.end() || (!testMode && !trigger->needCheck(now)))
             continue;
 
-        if (testMode || trigger->needCheck(now))
-        {
-            if (minimal && node->getFirstRelevance() < 100)
-                continue;
+        PerfMonitorOperation pmo(PERF_MON_TRIGGER, *trigger);
+        Event event = trigger->Check();
+        pmo.Finish();
 
-            PerfMonitorOperation* pmo =
-                sPerfMonitor.start(PERF_MON_TRIGGER, trigger->getName(), &aiObjectContext->performanceStack);
-            Event event = trigger->Check();
-            if (pmo)
-                pmo->finish();
+        if (!event)
+            continue;
 
-            if (!event)
-                continue;
+        if (trigger->IsBuffTrigger() && !trigger->IsDebuffTrigger())
+            botAI->forceRebuff.NoteBuffProposed();
 
-            if (trigger->IsBuffTrigger() && !trigger->IsDebuffTrigger())
-                botAI->forceRebuff.NoteBuffProposed();
-
-            fires[trigger] = event;
-            LogAction("T:%s", trigger->getName().c_str());
-        }
+        fires.emplace_back(trigger, event);
+        LogAction("T:%s", trigger->getName().c_str());
     }
 
-    for (std::vector<TriggerNode*>::iterator i = triggers.begin(); i != triggers.end(); i++)
+    for (TriggerNode* node : nodes)
     {
-        TriggerNode* node = *i;
-        Trigger* trigger = node->getTrigger();
-        if (fires.find(trigger) == fires.end())
+        if (fires.empty())
+            break;
+
+        if (!node)
             continue;
 
-        Event event = fires[trigger];
-        MultiplyAndPush(node->getHandlers(), 0.0f, false, event, "trigger");
+        auto const fire = findFire(node->getTrigger());
+        if (fire != fires.end())
+            MultiplyAndPush(node->getHandlers(), 0.0f, false, fire->second, "trigger");
     }
 
-    for (std::vector<TriggerNode*>::iterator i = triggers.begin(); i != triggers.end(); i++)
-    {
-        if (Trigger* trigger = (*i)->getTrigger())
+    // Only the triggers for commands and packets keep something to reset.
+    if (!checksAll)
+        return;
+
+    for (TriggerNode* node : triggers)
+        if (Trigger* trigger = node ? node->getTrigger() : nullptr)
             trigger->Reset();
-    }
 }
 
 void Engine::PushDefaultActions()
@@ -588,6 +696,28 @@ Action* Engine::InitializeAction(ActionNode* actionNode)
     return action;
 }
 
+bool Engine::IsUseful(Action* action)
+{
+    PerfMonitorOperation pmo(PERF_MON_CHECK, *action, "isUseful");
+    return action->isUseful();
+}
+
+bool Engine::IsPossible(Action* action)
+{
+    PerfMonitorOperation pmo(PERF_MON_CHECK, *action, "isPossible");
+    return action->isPossible();
+}
+
+float Engine::GetMultiplier(Multiplier* multiplier, Action* action)
+{
+    PerfMonitorOperation pmo(PERF_MON_MULTIPLIER, *multiplier);
+    float const value = multiplier->GetValue(action);
+    if (value <= 0.0f)
+        pmo.CountBlock();
+
+    return value;
+}
+
 bool Engine::ListenAndExecute(Action* action, Event event)
 {
     bool actionExecuted = false;
@@ -599,9 +729,20 @@ bool Engine::ListenAndExecute(Action* action, Event event)
         return actionExecuted;
     }
 
+    PerfMonitorOperation pmo(*action, event);
     if (actionExecutionListeners.Before(action, event))
     {
-        actionExecuted = actionExecutionListeners.AllowExecution(action, event) ? action->Execute(event) : true;
+        try
+        {
+            actionExecuted = actionExecutionListeners.AllowExecution(action, event) ? action->Execute(event) : true;
+        }
+        catch (std::exception const&)
+        {
+            // Who catches the error does not know the action.
+            LOG_ERROR("playerbots", "Error in the action \"{}\" of {}, event \"{}\" with \"{}\"", action->getName(),
+                      botAI->GetBot()->GetName(), event.GetSource(), event.getParam());
+            throw;
+        }
     }
 
     if (botAI->HasStrategy("debug", BOT_STATE_NON_COMBAT))
@@ -690,8 +831,15 @@ void Engine::ChangeStrategy(std::string const names)
                 addStrategy(name + 1);
                 break;
             case '-':
-                removeStrategy(ResolveStrategyName(name + 1));
+            {
+                std::string const strategy = ResolveStrategyName(name + 1);
+                removeStrategy(strategy);
+                // Macros and addons know only "follow". They mean: do not come with me any more.
+                if (strategy == "follow")
+                    removeStrategy("wander");
+
                 break;
+            }
             case '~':
                 toggleStrategy(ResolveStrategyName(name + 1));
                 break;

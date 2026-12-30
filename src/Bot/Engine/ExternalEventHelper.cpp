@@ -7,6 +7,7 @@
 #include "ExternalEventHelper.h"
 #include "ChatHelper.h"
 #include "Playerbots.h"
+#include "Timer.h"
 #include "Trigger.h"
 
 bool ExternalEventHelper::ParseChatCommand(std::string const command, Player* owner)
@@ -42,20 +43,19 @@ bool ExternalEventHelper::ParseChatCommand(std::string const command, Player* ow
     return true;
 }
 
-void ExternalEventHelper::HandlePacket(std::map<uint16, std::string>& handlers, WorldPacket const& packet,
-                                       Player* owner)
+bool ExternalEventHelper::HandlePacket(std::string const& triggerName, WorldPacket const& packet, Player* owner)
 {
-    uint16 opcode = packet.GetOpcode();
-    std::string const name = handlers[opcode];
-    if (name.empty())
-        return;
-
-    Trigger* trigger = aiObjectContext->GetTrigger(name);
+    Trigger* trigger = aiObjectContext->GetTrigger(triggerName);
     if (!trigger)
-        return;
+        return true;
+
+    if (trigger->IsExternal() && trigger->needCheck(getMSTime()))
+        return false;
 
     WorldPacket p(packet);
     trigger->ExternalEvent(p, owner);
+    ++aiObjectContext->externalEvents;
+    return true;
 }
 
 bool ExternalEventHelper::HandleCommand(std::string const name, std::string const param, Player* owner)
@@ -65,6 +65,7 @@ bool ExternalEventHelper::HandleCommand(std::string const name, std::string cons
         return false;
 
     trigger->ExternalEvent(param, owner);
+    ++aiObjectContext->externalEvents;
 
     return true;
 }

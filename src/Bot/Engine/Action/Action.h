@@ -10,6 +10,7 @@
 #include "AiObject.h"
 #include "Event.h"
 #include "Value.h"
+#include <utility>
 
 class PlayerbotAI;
 class Unit;
@@ -20,8 +21,8 @@ public:
     NextAction(std::string const name, float relevance = 0.0f)
         : relevance(relevance), name(name) {}  // name after relevance - whipowill
 
-    std::string const getName() { return name; }
-    float getRelevance() { return relevance; }
+    std::string const& getName() const { return name; }
+    float getRelevance() const { return relevance; }
 
     static std::vector<NextAction> merge(std::vector<NextAction> const& what, std::vector<NextAction> const& with)
     {
@@ -82,16 +83,20 @@ public:
     virtual bool isPossible() { return true; }
 
     virtual std::vector<NextAction> getPrerequisites() { return {}; }
+    // Whether the bot first has to come closer to its target for this. Then the way there is a prerequisite.
+    virtual bool HasToComeCloser() { return false; }
     virtual std::vector<NextAction> getAlternatives() { return {}; }
     virtual std::vector<NextAction> getContinuers() { return {}; }
     virtual ActionThreatType getThreatType() { return ActionThreatType::None; }
     virtual bool isUsefulWithoutControl() { return false; }
+    virtual bool IsMovement() const { return false; }
     void Update() {}
     void Reset() {}
     virtual Unit* GetTarget();
     virtual Value<Unit*>* GetTargetValue();
     virtual std::string const GetTargetName() { return "self target"; }
-    void MakeVerbose() { verbose = true; }
+    // Whether it tells the player why it fails. Returns what it did before.
+    bool SetVerbose(bool isVerbose) { return std::exchange(verbose, isVerbose); }
     void setRelevance(uint32 relevance1) { relevance = relevance1; };
     virtual float getRelevance() { return relevance; }
 
@@ -131,7 +136,7 @@ public:
 
     Action* getAction() { return action; }
     void setAction(Action* action) { this->action = action; }
-    const std::string getName() { return name; }
+    std::string const& getName() const { return name; }
 
     std::vector<NextAction> getContinuers()
     {
@@ -167,6 +172,7 @@ public:
     bool isSkipPrerequisites() { return skipPrerequisites; }
     void AmendRelevance(float k) { relevance *= k; }
     void setRelevance(float relevance) { this->relevance = relevance; }
+    void setEvent(Event const& newEvent) { event = newEvent; }
     bool isExpired(uint32_t msecs);
 
 private:

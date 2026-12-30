@@ -203,13 +203,14 @@ public:
 
     T* GetContextObject(std::string const& name, PlayerbotAI* botAI)
     {
-        if (created.find(name) == created.end())
-        {
-            if (T* object = create(name, botAI))
-                return created[name] = object;
-        }
+        // One search in the map: bots do this for each value, trigger and action.
+        auto const itr = created.find(name);
+        if (itr != created.end())
+            return itr->second;
 
-        return created[name];
+        // Not in one statement: a new object can create others.
+        T* const object = create(name, botAI);
+        return created[name] = object;
     }
 
     std::set<std::string> GetSiblings(std::string const& name)

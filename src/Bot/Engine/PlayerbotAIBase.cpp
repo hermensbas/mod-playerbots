@@ -5,18 +5,12 @@
  */
 
 #include "PlayerbotAIBase.h"
-#include "PerfMonitor.h"
 #include "Playerbots.h"
 
-PlayerbotAIBase::PlayerbotAIBase(bool isBotAI) : nextAICheckDelay(0), _isBotAI(isBotAI) {}
+PlayerbotAIBase::PlayerbotAIBase() : nextAICheckDelay(0) {}
 
 void PlayerbotAIBase::UpdateAI(uint32 elapsed, bool minimal)
 {
-    if (totalPmo)
-        totalPmo->finish();
-
-    totalPmo = sPerfMonitor.start(PERF_MON_TOTAL, "PlayerbotAIBase::FullTick");
-
     if (nextAICheckDelay > elapsed)
         nextAICheckDelay -= elapsed;
     else
@@ -61,8 +55,6 @@ void PlayerbotAIBase::YieldThread(Player* bot, uint32 delay)
 }
 
 bool PlayerbotAIBase::IsActive() { return nextAICheckDelay < sPlayerbotAIConfig.MaxWaitForMove; }
-
-bool PlayerbotAIBase::IsBotAI() const { return _isBotAI; }
 
 void PlayerbotAIBase::SetActionDuration(uint32 duration)
 {

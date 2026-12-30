@@ -8,7 +8,6 @@
 #define PLAYERBOTS_PASSIVEMULTIPLIER_H
 
 #include "Multiplier.h"
-#include <vector>
 
 class Action;
 class PlayerbotAI;
@@ -19,10 +18,6 @@ public:
     PassiveMultiplier(PlayerbotAI* botAI);
 
     float GetValue(Action* action) override;
-
-private:
-    static std::vector<std::string> allowedActions;
-    static std::vector<std::string> allowedParts;
 };
 
 #endif

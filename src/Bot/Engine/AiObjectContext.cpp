@@ -111,7 +111,7 @@ void AiObjectContext::Load(std::vector<std::string> data)
     }
 }
 
-Strategy* AiObjectContext::GetStrategy(std::string const name)
+Strategy* AiObjectContext::GetStrategy(std::string const& name)
 {
     return strategyContexts.GetContextObject(name, botAI);
 }
@@ -121,13 +121,29 @@ std::set<std::string> AiObjectContext::GetSiblingStrategy(std::string const name
     return strategyContexts.GetSiblings(name);
 }
 
-Trigger* AiObjectContext::GetTrigger(std::string const name) { return triggerContexts.GetContextObject(name, botAI); }
+Trigger* AiObjectContext::GetTrigger(std::string const& name) { return triggerContexts.GetContextObject(name, botAI); }
 
-Action* AiObjectContext::GetAction(std::string const name) { return actionContexts.GetContextObject(name, botAI); }
+Action* AiObjectContext::GetAction(std::string const& name) { return actionContexts.GetContextObject(name, botAI); }
 
-UntypedValue* AiObjectContext::GetUntypedValue(std::string const name)
+UntypedValue* AiObjectContext::GetUntypedValue(std::string const& name)
 {
     return valueContexts.GetContextObject(name, botAI);
+}
+
+void AiObjectContext::ClearExpiredValues()
+{
+    std::erase_if(valueContexts.created,
+                  [](auto const& entry)
+                  {
+                      auto const& [name, value] = entry;
+                      if (name.find("::") == std::string::npos || (value && !value->IsExpired()))
+                          return false;
+
+                      delete value;
+                      return true;
+                  });
+
+    _valueTable.Clear();
 }
 
 std::set<std::string> AiObjectContext::GetValues() { return valueContexts.GetCreated(); }

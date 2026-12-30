@@ -7,9 +7,9 @@
 #ifndef PLAYERBOTS_EVENT_H
 #define PLAYERBOTS_EVENT_H
 
+#include "ObjectGuid.h"
 #include "WorldPacket.h"
 
-class ObjectGuid;
 class Player;
 
 class Event
@@ -19,14 +19,8 @@ public:
     Event& operator=(Event const& other) = default;
     Event() {}
     Event(std::string const source) : source(source) {}
-    Event(std::string const source, std::string const param, Player* owner = nullptr)
-        : source(source), param(param), owner(owner)
-    {
-    }
-    Event(std::string const source, WorldPacket& packet, Player* owner = nullptr)
-        : source(source), packet(packet), owner(owner)
-    {
-    }
+    Event(std::string const source, std::string const param, Player* owner = nullptr);
+    Event(std::string const source, WorldPacket& packet, Player* owner = nullptr);
     Event(std::string const source, ObjectGuid object, Player* owner = nullptr);
     virtual ~Event() {}
 
@@ -34,14 +28,17 @@ public:
     std::string const getParam() { return param; }
     WorldPacket& getPacket() { return packet; }
     ObjectGuid getObject();
-    Player* getOwner() { return owner; }
+    // Null when nobody caused the event, or when the player is not in the world any more.
+    Player* getOwner() const;
+    bool HasOwner() const { return !owner.IsEmpty(); }
     bool operator!() const { return source.empty(); }
 
 protected:
     std::string source;
     std::string param;
     WorldPacket packet;
-    Player* owner = nullptr;
+    // Not a pointer: the event can wait for some seconds in the queue of the engine, and the player can log out.
+    ObjectGuid owner;
 };
 
 #endif
