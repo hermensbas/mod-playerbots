@@ -8,7 +8,9 @@
 
 #include "GameObject.h"
 #include "GatherNodeMgr.h"
+#include "GuildOrderValues.h"
 #include "LootObjectStack.h"
+#include "NewRpgHelpers.h"
 #include "NewRpgInfo.h"
 #include "ObjectDefines.h"
 #include "Player.h"
@@ -77,6 +79,35 @@ bool NewRpgDoGatherAction::Execute(Event /*event*/)
         return true;
     }
 
+    if (data.place != WorldPosition() && !data.isThere)
+    {
+        constexpr float ARRIVAL_RANGE = 10.0f;
+        if (bot->GetMapId() != data.place.GetMapId() || bot->GetExactDist2d(data.place) > ARRIVAL_RANGE)
+            return MoveFarTo(data.place);
+
+        data.isThere = true;
+        // The time on the way does not count for the work.
+        info.startT += info.EndTravel();
+        return true;
+    }
+
+    // The fight and the corpse come before this.
+    if (!data.prey.empty())
+    {
+        constexpr float HUNT_RANGE = 60.0f;
+        constexpr float HUNT_STEP = 30.0f;
+        return RoamNear(data.place, HUNT_RANGE, HUNT_STEP);
+    }
+
+    // Enough for the guild.
+    if (data.isForGuild)
+        if (GuildOrderPtr const order = AI_VALUE(GuildOrderPtr, "guild order");
+            !order || GuildOrderHelpers::IsDone(bot, *order))
+        {
+            info.ChangeToIdle();
+            return true;
+        }
+
     // Teleported/summoned away mid-route: drop the target and reselect.
     // Checked before anything that uses data.nodePos, which holds
     // coordinates from the old map.
@@ -102,6 +133,20 @@ bool NewRpgDoGatherAction::Execute(Event /*event*/)
         return true;
     }
 
+    // From cmangos: no fight with several enemies for one herb.
+    if (runPeriodicChecks && data.nodeSpawnId)
+    {
+        constexpr float LOOK_RANGE = 45.0f;
+        GameObject* node = bot->GetExactDist(data.nodePos) < LOOK_RANGE
+                               ? GatherNodeMgr::FindLiveNode(bot->GetMap(), data.nodeSpawnId)
+                               : nullptr;
+        if (node && GatherNodeMgr::IsGuarded(botAI, node))
+        {
+            AbandonNode(data, /*markVisited*/ true);
+            return true;
+        }
+    }
+
     // Opportunistic switch (same cadence as the passive check): take a
     // verifiably live node over the current, possibly unverified target
     // when it is either meaningfully closer (switchMinGain) or right next
@@ -115,7 +160,8 @@ bool NewRpgDoGatherAction::Execute(Event /*event*/)
     if (runPeriodicChecks && data.nodeSpawnId)
     {
         float distToTarget = bot->GetExactDist(data.nodePos);
-        GatherNodeSpawn const* live = sGatherNodeMgr.GetNearestLiveNode(bot, data.visited, nodeSwitchDistance);
+        GatherNodeSpawn const* live =
+            sGatherNodeMgr.GetNearestLiveNode(bot, data.visited, nodeSwitchDistance, data.entries);
         if (live && live->spawnId != data.nodeSpawnId && live->spawnId != data.lastSwitchedFrom)
         {
             float distToLive = bot->GetExactDist(live->pos);
@@ -140,12 +186,13 @@ bool NewRpgDoGatherAction::Execute(Event /*event*/)
         data.lastSwitchedFrom = 0;
 
         // Prefer a node we can already see to be up over an unverified pick.
-        GatherNodeSpawn const* node = sGatherNodeMgr.GetNearestLiveNode(bot, data.visited, nodeSwitchDistance);
+        GatherNodeSpawn const* node =
+            sGatherNodeMgr.GetNearestLiveNode(bot, data.visited, nodeSwitchDistance, data.entries);
         if (!node)
-            node = sGatherNodeMgr.GetNextNode(bot, data.visited);
-        if (!node)
+            node = sGatherNodeMgr.GetNextNode(bot, data.visited, data.entries);
+        if (!node || !NewRpgHelpers::IsInReachOfPlayer(botAI, node->pos))
         {
-            // nothing (left) to gather in this zone
+            // nothing (left) to gather in this zone, or near the player that the bot follows
             info.ChangeToIdle();
             return true;
         }
@@ -161,7 +208,10 @@ bool NewRpgDoGatherAction::Execute(Event /*event*/)
         return MoveFarTo(data.nodePos);
 
     if (!data.lastReach)
+    {
         data.lastReach = getMSTime();
+        info.EndTravel();
+    }
 
     GameObject* go = GatherNodeMgr::FindLiveNode(bot->GetMap(), data.nodeSpawnId);
 
@@ -204,7 +254,7 @@ bool NewRpgDoGatherAction::Execute(Event /*event*/)
     // range (e.g. a corpse right next to us).
     LootObject currentTarget = AI_VALUE(LootObject, "loot target");
     bool keepCurrent = !currentTarget.IsEmpty() && currentTarget.IsLootPossible(bot) &&
-                       AI_VALUE2(float, "distance", "loot target") <= sPlayerbotAIConfig.LootDistance;
+                       AI_VALUE2(float, "distance", "loot target") <= botAI->GetRange("loot");
     if (currentTarget.guid != go->GetGUID() && !keepCurrent)
         context->GetValue<LootObject>("loot target")->Set(LootObject(bot, go->GetGUID()));
 

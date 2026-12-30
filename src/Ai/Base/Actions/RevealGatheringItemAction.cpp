@@ -20,7 +20,7 @@ bool RevealGatheringItemAction::Execute(Event /*event*/)
         return false;
 
     std::list<GameObject*> targets;
-    AnyGameObjectInObjectRangeCheck u_check(bot, sPlayerbotAIConfig.GrindDistance);
+    AnyGameObjectInObjectRangeCheck u_check(bot, sPlayerbotAIConfig.SightDistance);
     Acore::GameObjectListSearcher<AnyGameObjectInObjectRangeCheck> searcher(bot, targets, u_check);
     Cell::VisitObjects(bot, searcher, sPlayerbotAIConfig.ReactDistance);
 
@@ -29,7 +29,7 @@ bool RevealGatheringItemAction::Execute(Event /*event*/)
     {
         if (!go || !go->isSpawned() ||
             ServerFacade::instance().IsDistanceLessOrEqualThan(ServerFacade::instance().GetDistance2d(bot, go),
-                                                     sPlayerbotAIConfig.LootDistance))
+                                                     sPlayerbotAIConfig.GatheringDistance))
             continue;
 
         if (LockEntry const* lockInfo = sLockStore.LookupEntry(go->GetGOInfo()->GetLockId()))

@@ -12,9 +12,12 @@
 #include <vector>
 
 #include "ObjectGuid.h"
+#include "SharedDefines.h"
 #include "TravelMgr.h"
 
 class GameObject;
+struct CreatureTemplate;
+struct GameObjectTemplate;
 class Map;
 class Player;
 class PlayerbotAI;
@@ -22,8 +25,16 @@ class PlayerbotAI;
 struct GatherNodeSpawn
 {
     ObjectGuid::LowType spawnId{0};
+    uint32 entry{0};
     WorldPosition pos{};
     uint32 skillId{0};  // SKILL_HERBALISM or SKILL_MINING
+    uint32 reqSkillValue{0};
+};
+
+// A creature (entry) or an object (-entry) somewhere on a continent that gives herbs, ore or a skin.
+struct GatherSource
+{
+    int32 entry{0};
     uint32 reqSkillValue{0};
 };
 
@@ -40,13 +51,31 @@ public:
 
     void Load();
 
+    // The skill that a herb or a vein needs, and how much of it. False for any other object.
+    static bool GetGatherSkill(GameObjectTemplate const* goInfo, uint32& skillId, uint32& reqSkillValue);
+
+    // The rule of the core for the corpse of a creature: a skin, or herbs or ore from it.
+    static uint32 GetNeededLootSkill(CreatureTemplate const* creature);
+
+    static constexpr uint32 SKILLS[] = {SKILL_HERBALISM, SKILL_MINING, SKILL_SKINNING};
+    // Whether a bot with this skill can take it, and it is not far below the skill.
+    static bool IsOfLevel(uint32 skillValue, uint32 reqSkillValue);
+    // Everything that needs this skill.
+    std::vector<GatherSource> const& GetSources(uint32 skillId) const;
+
+    // From cmangos: enemies stand around it. For a bot that follows somebody one is enough, for another one two that are
+    // not much weaker.
+    static bool IsGuarded(PlayerbotAI* botAI, GameObject* node);
+
     // Cheap check for CheckRpgStatusAvailable: any node in the bot's current
     // zone harvestable with its current skills?
     bool HasUsableNodes(Player* bot);
 
     // Random pick among the 4 nearest unvisited usable nodes in the bot's
     // current zone (jitter keeps co-located bots from herding on one route).
-    GatherNodeSpawn const* GetNextNode(Player* bot, std::unordered_set<ObjectGuid::LowType> const& visited);
+    // `entries`: only these objects, or any when it is empty.
+    GatherNodeSpawn const* GetNextNode(Player* bot, std::unordered_set<ObjectGuid::LowType> const& visited,
+                                       std::unordered_set<uint32> const& entries = {});
 
     // Live (spawned + GO_STATE_READY) object for a spawn point, nullptr if
     // none. Only meaningful when the grid at the spawn position is loaded.
@@ -62,7 +91,7 @@ public:
     // right now, or nullptr. Deliberately not zone-filtered: a live node
     // just across a zone border still counts as "passing by".
     GatherNodeSpawn const* GetNearestLiveNode(Player* bot, std::unordered_set<ObjectGuid::LowType> const& visited,
-                                              float radius);
+                                              float radius, std::unordered_set<uint32> const& entries = {});
 
 private:
     bool IsUsable(PlayerbotAI* botAI, Player* bot, GatherNodeSpawn const& node);
@@ -72,6 +101,7 @@ private:
     // Bucketed per zone so the zone-scoped queries (HasUsableNodes,
     // GetNextNode) touch only the bot's zone instead of the whole continent.
     std::unordered_map<uint32 /*mapId*/, std::unordered_map<uint32 /*zoneId*/, std::vector<GatherNodeSpawn>>> _nodes;
+    std::unordered_map<uint32 /*skillId*/, std::vector<GatherSource>> _sources;
 };
 
 #define sGatherNodeMgr GatherNodeMgr::instance()

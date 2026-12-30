@@ -7,10 +7,17 @@
 #include "GatherNodeMgr.h"
 
 #include <algorithm>
+#include <iterator>
+#include <list>
 
+#include "CellImpl.h"
+#include "Creature.h"
 #include "DBCStores.h"
 #include "DatabaseEnv.h"
 #include "GameObject.h"
+#include "GridNotifiers.h"
+#include "GridNotifiersImpl.h"
+#include "Group.h"
 #include "Log.h"
 #include "Map.h"
 #include "MapMgr.h"
@@ -21,11 +28,10 @@
 #include "Playerbots.h"
 #include "Random.h"
 #include "SharedDefines.h"
+#include "StringFormat.h"
 #include "Timer.h"
 
-namespace
-{
-bool GetGatherSkillFromTemplate(GameObjectTemplate const* goInfo, uint32& skillId, uint32& reqSkillValue)
+bool GatherNodeMgr::GetGatherSkill(GameObjectTemplate const* goInfo, uint32& skillId, uint32& reqSkillValue)
 {
     if (!goInfo || goInfo->type != GAMEOBJECT_TYPE_CHEST)
         return false;
@@ -54,6 +60,65 @@ bool GetGatherSkillFromTemplate(GameObjectTemplate const* goInfo, uint32& skillI
 
     return false;
 }
+
+uint32 GatherNodeMgr::GetNeededLootSkill(CreatureTemplate const* creature)
+{
+    constexpr uint32 FREE_LEVELS = 10;
+    constexpr uint32 STEEP_LEVELS = 20;
+    uint32 const level = creature->maxlevel;
+    if (level < FREE_LEVELS)
+        return 1;
+
+    return level < STEEP_LEVELS ? (level - FREE_LEVELS) * 10 : level * 5;
+}
+
+// cmangos GatherTravelDestination::IsPossible: not a grey one.
+bool GatherNodeMgr::IsOfLevel(uint32 skillValue, uint32 reqSkillValue)
+{
+    constexpr uint32 GREY = 100;
+    return skillValue >= reqSkillValue && skillValue < reqSkillValue + GREY;
+}
+
+std::vector<GatherSource> const& GatherNodeMgr::GetSources(uint32 skillId) const
+{
+    static std::vector<GatherSource> const none;
+    auto const itr = _sources.find(skillId);
+    return itr != _sources.end() ? itr->second : none;
+}
+
+bool GatherNodeMgr::IsGuarded(PlayerbotAI* botAI, GameObject* node)
+{
+    constexpr float GUARD_RANGE = 30.0f;
+    constexpr uint32 WEAKER_LEVELS = 7;
+    Player* bot = botAI->GetBot();
+    Group const* group = bot->GetGroup();
+    bool const isMember = group && !group->IsLeader(bot->GetGUID());
+
+    std::list<Unit*> units;
+    Acore::AnyUnfriendlyUnitInObjectRangeCheck check(node, bot, GUARD_RANGE);
+    Acore::UnitListSearcher<Acore::AnyUnfriendlyUnitInObjectRangeCheck> searcher(node, units, check);
+    Cell::VisitObjects(node, searcher, GUARD_RANGE);
+
+    uint32 strong = 0;
+    for (Unit* unit : units)
+    {
+        Creature const* creature = unit->ToCreature();
+        if (!creature || !creature->IsAlive() || creature->IsPet() || creature->IsTotem() || creature->IsCritter() ||
+            !creature->IsHostileTo(bot))
+            continue;
+
+        if (isMember)
+        {
+            botAI->TellError(Acore::StringFormat("{} is blocking {}, need to kill it or I will not gather",
+                                                 creature->GetName(), node->GetName()));
+            return true;
+        }
+
+        if (bot->GetLevel() <= creature->GetLevel() + WEAKER_LEVELS && ++strong > 1)
+            return true;
+    }
+
+    return false;
 }
 
 void GatherNodeMgr::Load()
@@ -87,6 +152,7 @@ void GatherNodeMgr::Load()
         } while (result->NextRow());
     }
 
+    std::unordered_set<int32> entries;
     for (auto const& [spawnId, goData] : sObjectMgr->GetAllGOData())
     {
         // Instances are excluded: the state targets outdoor zone roaming.
@@ -98,7 +164,7 @@ void GatherNodeMgr::Load()
 
         uint32 skillId = 0;
         uint32 reqSkillValue = 0;
-        if (!GetGatherSkillFromTemplate(goInfo, skillId, reqSkillValue))
+        if (!GetGatherSkill(goInfo, skillId, reqSkillValue))
             continue;
 
         if (!openLootIds.contains(goInfo->GetLootId()))
@@ -106,6 +172,7 @@ void GatherNodeMgr::Load()
 
         GatherNodeSpawn node;
         node.spawnId = spawnId;
+        node.entry = goData.id;
         node.pos = WorldPosition(goData.mapid, goData.posX, goData.posY, goData.posZ);
         node.skillId = skillId;
         node.reqSkillValue = reqSkillValue;
@@ -114,7 +181,23 @@ void GatherNodeMgr::Load()
                             ? zoneItr->second
                             : sMapMgr->GetZoneId(PHASEMASK_NORMAL, goData.mapid, goData.posX, goData.posY, goData.posZ);
         _nodes[goData.mapid][zoneId].push_back(std::move(node));
+        if (entries.insert(-int32(goData.id)).second)
+            _sources[skillId].push_back({-int32(goData.id), reqSkillValue});
+
         ++count;
+    }
+
+    for (auto const& [spawnId, data] : sObjectMgr->GetAllCreatureData())
+    {
+        MapEntry const* mapEntry = sMapStore.LookupEntry(data.mapid);
+        CreatureTemplate const* creature = sObjectMgr->GetCreatureTemplate(data.id);
+        if (!mapEntry || !mapEntry->IsContinent() || !creature || !creature->SkinLootId)
+            continue;
+
+        uint32 const skillId = creature->GetRequiredLootSkill();
+        if (std::find(std::begin(SKILLS), std::end(SKILLS), skillId) != std::end(SKILLS) &&
+            entries.insert(int32(data.id)).second)
+            _sources[skillId].push_back({int32(data.id), GetNeededLootSkill(creature)});
     }
 
     LOG_INFO("playerbots", ">> Loaded {} gather node spawns in {} ms", count, GetMSTimeDiffToNow(oldMSTime));
@@ -155,7 +238,8 @@ bool GatherNodeMgr::HasUsableNodes(Player* bot)
     return false;
 }
 
-GatherNodeSpawn const* GatherNodeMgr::GetNextNode(Player* bot, std::unordered_set<ObjectGuid::LowType> const& visited)
+GatherNodeSpawn const* GatherNodeMgr::GetNextNode(Player* bot, std::unordered_set<ObjectGuid::LowType> const& visited,
+                                                  std::unordered_set<uint32> const& entries)
 {
     std::vector<GatherNodeSpawn> const* nodes = GetZoneNodes(bot->GetMapId(), bot->GetZoneId());
     if (!nodes)
@@ -171,7 +255,8 @@ GatherNodeSpawn const* GatherNodeMgr::GetNextNode(Player* bot, std::unordered_se
     std::vector<std::pair<float, GatherNodeSpawn const*>> candidates;
     for (GatherNodeSpawn const& node : *nodes)
     {
-        if (visited.contains(node.spawnId) || !IsUsable(botAI, bot, node))
+        if (visited.contains(node.spawnId) || (!entries.empty() && !entries.contains(node.entry)) ||
+            !IsUsable(botAI, bot, node))
             continue;
 
         // Don't route to spawn points we can already see to be empty.
@@ -214,7 +299,7 @@ bool GatherNodeMgr::IsVerifiablyDown(Map* map, WorldPosition const& pos, ObjectG
 
 GatherNodeSpawn const* GatherNodeMgr::GetNearestLiveNode(Player* bot,
                                                          std::unordered_set<ObjectGuid::LowType> const& visited,
-                                                         float radius)
+                                                         float radius, std::unordered_set<uint32> const& entries)
 {
     auto mapItr = _nodes.find(bot->GetMapId());
     if (mapItr == _nodes.end())
@@ -239,7 +324,8 @@ GatherNodeSpawn const* GatherNodeMgr::GetNearestLiveNode(Player* bot,
             if (distSq > nearestDistSq)
                 continue;
 
-            if (visited.contains(node.spawnId) || !IsUsable(botAI, bot, node))
+            if (visited.contains(node.spawnId) || (!entries.empty() && !entries.contains(node.entry)) ||
+                !IsUsable(botAI, bot, node))
                 continue;
 
             if (!map->IsGridLoaded(node.pos.GetPositionX(), node.pos.GetPositionY()))
