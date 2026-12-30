@@ -11,9 +11,20 @@
 
 bool GuildBankAction::Execute(Event event)
 {
+    // The guild bank is shared with players on other maps.
+    if (botAI->RunActionInWorldThread(getName(), event))
+        return true;
+
     std::string const text = event.getParam();
     if (text.empty())
         return false;
+
+    // Not in cmangos: there a player gets all that a random bot has, for nothing.
+    if (!botAI->GivesThingsTo(event.getOwner() ? event.getOwner() : GetMaster()))
+    {
+        botAI->TellError("I bring my things to the guild bank on my own");
+        return false;
+    }
 
     if (!bot->GetGuildId() || (GetMaster() && GetMaster()->GetGuildId() != bot->GetGuildId()))
     {

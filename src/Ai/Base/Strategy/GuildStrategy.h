@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// A bot starts a guild with others, invites them, and works for its guild (GuildOrderMgr), as in cmangos.
 class GuildStrategy : public NonCombatStrategy
 {
 public:

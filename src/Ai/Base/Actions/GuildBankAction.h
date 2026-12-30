@@ -16,7 +16,7 @@ class PlayerbotAI;
 class GuildBankAction : public InventoryAction
 {
 public:
-    GuildBankAction(PlayerbotAI* botAI) : InventoryAction(botAI, "guild bank") {}
+    GuildBankAction(PlayerbotAI* botAI) : InventoryAction(botAI, "gb") {}
 
     bool Execute(Event event) override;
 

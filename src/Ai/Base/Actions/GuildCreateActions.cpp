@@ -5,12 +5,14 @@
  */
 
 #include "GuildCreateActions.h"
+
+#include <algorithm>
+
 #include "ArenaTeam.h"
 #include "BudgetValues.h"
 #include "Event.h"
 #include "GuildMgr.h"
-#include "PlayerbotOperations.h"
-#include "PlayerbotWorldThreadProcessor.h"
+#include "PetitionMgr.h"
 #include "Playerbots.h"
 #include "RandomPlayerbotFactory.h"
 #include "ServerFacade.h"
@@ -22,8 +24,9 @@ bool BuyPetitionAction::Execute(Event /*event*/)
     for (GuidVector::iterator i = vendors.begin(); i != vendors.end(); ++i)
     {
         ObjectGuid vendorguid = *i;
+        // Another petitioner only has the charters of arena teams.
         Creature* pCreature = bot->GetNPCIfCanInteractWith(vendorguid, UNIT_NPC_FLAG_PETITIONER);
-        if (!pCreature)
+        if (!pCreature || !pCreature->IsTabardDesigner())
             continue;
 
         std::string const guildName = RandomPlayerbotFactory::CreateRandomGuildName();
@@ -69,6 +72,10 @@ bool BuyPetitionAction::isUseful() { return canBuyPetition(bot); };
 
 bool BuyPetitionAction::canBuyPetition(Player* bot)
 {
+    // The character of a player starts no guild by itself.
+    if (!sPlayerbotAIConfig.RandomBotGuildForm || !sRandomPlayerbotMgr.IsRandomBot(bot))
+        return false;
+
     if (bot->GetGuildId())
         return false;
 
@@ -133,21 +140,15 @@ bool PetitionOfferAction::Execute(Event event)
     data << petitions.front()->GetGUID();
     data << guid;
 
-    QueryResult result =
-        CharacterDatabase.Query("SELECT playerguid FROM petition_sign WHERE player_account = {} AND petitionguid = {}",
-                                player->GetSession()->GetAccountId(), petitions.front()->GetGUID().GetCounter());
-    if (result)
-    {
+    // cmangos asks the database, for each one around the bot, and the map waits for it. This core has them in memory.
+    Signatures const* signatures = sPetitionMgr->GetSignature(petitions.front()->GetGUID());
+    SignatureMap const signs = signatures ? signatures->signatureMap : SignatureMap();
+    context->GetValue<uint8>("petition signs")->Set(uint8(signs.size()));
+    uint32 const accountId = player->GetSession()->GetAccountId();
+    if (std::any_of(signs.begin(), signs.end(), [accountId](auto const& sign) { return sign.second == accountId; }))
         return false;
-    }
 
     bot->GetSession()->QueuePacket(new WorldPacket(data));
-
-    result = CharacterDatabase.Query("SELECT playerguid FROM petition_sign WHERE petitionguid = {}",
-                                     petitions.front()->GetGUID().GetCounter());
-    uint8 signs = result ? (uint8)result->GetRowCount() : 0;
-
-    context->GetValue<uint8>("petition signs")->Set(signs);
 
     return true;
 }
@@ -172,26 +173,22 @@ bool PetitionOfferNearbyAction::Execute(Event /*event*/)
         if (player->GetGuildIdInvited())
             continue;
 
-        PlayerbotAI* botAI = GET_PLAYERBOT_AI(player);
-
-        if (botAI)
-        {
-            /*
-            if (botAI->GetGrouperType() == SOLO && !botAI->HasGameClientMaster())   // Do not invite solo players.
-                continue;
-
-            */
-            if (IsRealPlayer(botAI->GetMaster()))   // Do not invite bots that belong to an active player.
-                continue;
-        }
-        else
-        {
-            if (!sPlayerbotAIConfig.RandomBotGroupNearby)
-                return false;
-        }
-
-        if (ServerFacade::instance().GetDistance2d(bot, player) > sPlayerbotAIConfig.SightDistance)
+        if (!sPlayerbotAIConfig.RandomBotInvitePlayer && (IsRealPlayer(player) || IsSelfBot(player)))
             continue;
+
+        // Do not invite bots that belong to an active player.
+        PlayerbotAI* memberAI = GET_PLAYERBOT_AI(player);
+        if (memberAI && IsRealPlayer(memberAI->GetMaster()))
+            continue;
+
+        float const distance = ServerFacade::instance().GetDistance2d(bot, player);
+        if (distance > sPlayerbotAIConfig.SightDistance)
+            continue;
+
+        if (sPlayerbotAIConfig.InviteChat && distance < sPlayerbotAIConfig.SpellDistance)
+            bot->Say(urand(0, 3) ? "Hey " + player->GetName() + " do you want create a guild together?"
+                                 : "Hey do you want to form a guild?",
+                     bot->GetTeamId() == TEAM_ALLIANCE ? LANG_COMMON : LANG_ORCISH);
 
         // Parse rpg target to quest action.
         WorldPacket p(CMSG_QUESTGIVER_ACCEPT_QUEST);
@@ -231,38 +228,47 @@ bool PetitionTurnInAction::Execute(Event /*event*/)
         if (!petition)
             return false;
 
-        // The handler creates the guild and the follow-up depends on it, so both
-        // run together on the world thread.
-        uint32 st, cl, br, bc, bg;
-        bg = urand(0, 51);
-        bc = urand(0, 17);
-        cl = urand(0, 17);
-        br = urand(0, 7);
-        st = urand(0, 180);
-        EmblemInfo emblem(st, cl, br, bc, bg);
-        auto op = std::make_unique<GuildTurnInOperation>(bot->GetGUID(), petition->GetGUID(), emblem);
-        return PlayerbotWorldThreadProcessor::instance().QueueOperation(std::move(op));
+        // cmangos: the guild is shared with the players on other maps that signed the petition.
+        botAI->RunInWorldThread([petitionGuid = petition->GetGUID()](Player* bot) { CreateGuild(bot, petitionGuid); });
+        return true;
     }
 
-    TravelTarget* oldTarget = context->GetValue<TravelTarget*>("travel target")->Get();
+    return false;
+}
 
-    // Select a new target to travel to.
-    TravelTarget newTarget = TravelTarget(botAI);
+void PetitionTurnInAction::CreateGuild(Player* bot, ObjectGuid petitionGuid)
+{
+    if (bot->GetGuildId())
+        return;
 
-    bool foundTarget = SetNpcFlagTarget(&newTarget, {UNIT_NPC_FLAG_PETITIONER});
+    WorldPacket data(CMSG_TURN_IN_PETITION, 8);
+    data << petitionGuid;
+    bot->GetSession()->HandleTurnInPetitionOpcode(data);
 
-    if (!foundTarget || !newTarget.isActive())
-        return false;
+    Guild* guild = sGuildMgr->GetGuildById(bot->GetGuildId());
+    if (!guild)
+        return;
 
-    newTarget.setRadius(INTERACTION_DISTANCE);
+    // Starter money. HandleSetEmblem without a session does not take any.
+    constexpr uint32 STARTER_MONEY = 10 * GOLD;
+    if (bot->GetMoney() < STARTER_MONEY)
+        bot->SetMoney(STARTER_MONEY);
 
-    setNewTarget(&newTarget, oldTarget);
+    guild->HandleSetEmblem(EmblemInfo(urand(0, 180), urand(0, 17), urand(0, 7), urand(0, 17), urand(0, 51)));
 
-    return true;
+    // As in cmangos: a veteran can invite, and everybody can write a public note (Playerbots.TalentsInPublicNote).
+    constexpr uint8 VETERAN = 2;
+    constexpr uint8 INITIATE = 4;
+    constexpr uint32 MEMBER_RIGHTS = GR_RIGHT_GCHATLISTEN | GR_RIGHT_GCHATSPEAK | GR_RIGHT_EPNOTE;
+    for (uint8 rank = VETERAN; rank <= INITIATE; ++rank)
+        guild->HandleSetRankInfo(rank, {}, rank == VETERAN ? MEMBER_RIGHTS | GR_RIGHT_INVITE : MEMBER_RIGHTS);
 }
 
 bool PetitionTurnInAction::isUseful()
 {
+    if (!sPlayerbotAIConfig.RandomBotGuildForm)
+        return false;
+
     bool inCity = false;
     if (AreaTableEntry const* zone = sAreaTableStore.LookupEntry(bot->GetZoneId()))
     {
@@ -271,8 +277,7 @@ bool PetitionTurnInAction::isUseful()
     }
 
     return inCity && !bot->GetGuildId() && AI_VALUE2(uint32, "item count", chat->FormatQItem(5863)) &&
-           AI_VALUE(uint8, "petition signs") >= sWorld->getIntConfig(CONFIG_MIN_PETITION_SIGNS) &&
-           !context->GetValue<TravelTarget*>("travel target")->Get()->isTraveling();
+           AI_VALUE(uint8, "petition signs") >= sWorld->getIntConfig(CONFIG_MIN_PETITION_SIGNS);
 }
 
 bool BuyTabardAction::Execute(Event /*event*/)
@@ -281,21 +286,7 @@ bool BuyTabardAction::Execute(Event /*event*/)
     if (canBuy && AI_VALUE2(uint32, "item count", chat->FormatQItem(5976)))
         return true;
 
-    TravelTarget* oldTarget = context->GetValue<TravelTarget*>("travel target")->Get();
-
-    // Select a new target to travel to.
-    TravelTarget newTarget = TravelTarget(botAI);
-
-    bool foundTarget = SetNpcFlagTarget(&newTarget, {UNIT_NPC_FLAG_TABARDDESIGNER}, "Tabard Vendor", {5976});
-
-    if (!foundTarget || !newTarget.isActive())
-        return false;
-
-    newTarget.setRadius(INTERACTION_DISTANCE);
-
-    setNewTarget(&newTarget, oldTarget);
-
-    return true;
+    return false;
 };
 
 bool BuyTabardAction::isUseful()
@@ -308,6 +299,5 @@ bool BuyTabardAction::isUseful()
     }
 
     return inCity && bot->GetGuildId() && !AI_VALUE2(uint32, "item count", chat->FormatQItem(5976)) &&
-           AI_VALUE2(uint32, "free money for", uint32(NeedMoneyFor::guild)) >= 10000 &&
-           !context->GetValue<TravelTarget*>("travel target")->Get()->isTraveling();
+           AI_VALUE2(uint32, "free money for", uint32(NeedMoneyFor::guild)) >= 10000;
 }

@@ -14,7 +14,7 @@ class PlayerbotAI;
 class PetitionTurnInTrigger : public Trigger
 {
 public:
-    PetitionTurnInTrigger(PlayerbotAI* botAI) : Trigger(botAI) {}
+    PetitionTurnInTrigger(PlayerbotAI* botAI) : Trigger(botAI, "petition signed", 5 * IN_MILLISECONDS) {}
 
     bool IsActive() override;
 };
@@ -22,7 +22,7 @@ public:
 class BuyTabardTrigger : public Trigger
 {
 public:
-    BuyTabardTrigger(PlayerbotAI* botAI) : Trigger(botAI) {}
+    BuyTabardTrigger(PlayerbotAI* botAI) : Trigger(botAI, "buy tabard", 5 * IN_MILLISECONDS) {}
 
     bool IsActive() override;
 };

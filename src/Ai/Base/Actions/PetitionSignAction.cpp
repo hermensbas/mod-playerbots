@@ -7,10 +7,15 @@
 #include "PetitionSignAction.h"
 #include "ArenaTeam.h"
 #include "Event.h"
+#include "PetitionMgr.h"
 #include "Playerbots.h"
 
 bool PetitionSignAction::Execute(Event event)
 {
+    // The petitions are shared with players on other maps.
+    if (botAI->RunActionInWorldThread(getName(), event))
+        return true;
+
     WorldPacket p(event.getPacket());
     p.rpos(0);
     ObjectGuid petitionGuid;
@@ -19,19 +24,14 @@ bool PetitionSignAction::Execute(Event event)
     bool isArena = false;
     p >> petitionGuid >> inviter;
 
-    QueryResult result =
-        CharacterDatabase.Query("SELECT `type` FROM `petition` WHERE `petitionguid` = {}", petitionGuid.GetCounter());
-    if (!result)
-    {
+    Petition const* petition = sPetitionMgr->GetPetition(petitionGuid);
+    if (!petition)
         return false;
-    }
 
-    Field* fields = result->Fetch();
-    uint32 type = fields[0].Get<uint32>();
-
+    uint32 const type = petition->petitionType;
     bool accept = true;
 
-    if (type != 9)
+    if (type != GUILD_CHARTER_TYPE)
     {
         isArena = true;
         uint8 slot = ArenaTeam::GetSlotByType(ArenaType(type));
@@ -75,8 +75,6 @@ bool PetitionSignAction::Execute(Event event)
 
     if (!accept || !botAI->GetSecurity()->CheckLevelFor(PLAYERBOT_SECURITY_INVITE, false, _inviter, true))
     {
-        // The petition handlers are not map-thread safe; the session queue runs
-        // them on the world thread.
         WorldPacket data(MSG_PETITION_DECLINE);
         data << petitionGuid;
         bot->GetSession()->QueuePacket(new WorldPacket(data));

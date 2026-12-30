@@ -80,7 +80,8 @@ std::string PlayerbotGuildMgr::AssignToGuild(Player* player)
     for (auto& keyValue : _guildCache)
     {
         GuildCache& cached = keyValue.second;
-        if (!cached.hasRealPlayer && cached.status == 1 && cached.faction == playerFaction)
+        if (!cached.hasRealPlayer && cached.status == 1 && cached.faction == playerFaction &&
+            !IsRealGuild(keyValue.first))
             partiallyfilledguilds.push_back(&cached);
     }
 
@@ -276,23 +277,20 @@ bool PlayerbotGuildMgr::IsRealGuild(Player* bot)
 
 bool PlayerbotGuildMgr::IsRealGuild(uint32 guildId)
 {
-    if (!guildId)
-        return false;
-
-    auto it = _guildCache.find(guildId);
-    if (it == _guildCache.end())
-        return false;
-
     // A "real guild" is one whose leader's account is not in the bot accounts list.
     // Guild membership by real players does not affect this, only the leader's account type does.
-    return it->second.hasRealPlayer;
+    // As in cmangos, not from the cache: a player can start a guild or become its leader at any moment.
+    Guild const* guild = sGuildMgr->GetGuildById(guildId);
+    uint32 const leaderAccount = guild ? sCharacterCache->GetCharacterAccountIdByGuid(guild->GetLeaderGUID()) : 0;
+    return leaderAccount && !sPlayerbotAIConfig.IsInRandomAccountList(leaderAccount);
 }
 
 class BotGuildCacheWorldScript : public WorldScript
 {
     public:
 
-        BotGuildCacheWorldScript() : WorldScript("BotGuildCacheWorldScript"), _validateTimer(0){}
+        BotGuildCacheWorldScript()
+            : WorldScript("BotGuildCacheWorldScript", { WORLDHOOK_ON_UPDATE }), _validateTimer(0) {}
 
         void OnUpdate(uint32 diff) override
         {

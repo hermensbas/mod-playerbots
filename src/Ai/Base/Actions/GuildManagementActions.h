@@ -9,7 +9,10 @@
 
 #include "Action.h"
 #include "Opcodes.h"
+#include <deque>
+#include <string>
 
+class Guild;
 class Player;
 class PlayerbotAI;
 class WorldPacket;
@@ -29,7 +32,10 @@ protected:
     virtual void SendPacket(WorldPacket const& packet);
     virtual Player* GetPlayer(Event event);
     virtual bool PlayerIsValid(Player* member);
+    // `player`: the one who gave the command, or nobody.
+    virtual bool MayAsk(Player* player);
     virtual uint8 GetRankId(Player* member);
+    bool HasGuildRight(uint32 right) const;
 
     uint16 opcode;
 };
@@ -46,6 +52,7 @@ public:
 
 protected:
     bool PlayerIsValid(Player* member) override;
+    bool MayAsk(Player* player) override;
 };
 
 class GuildPromoteAction : public GuidManageAction
@@ -90,6 +97,28 @@ protected:
     bool PlayerIsValid(Player* member) override;
 };
 
+// The player who gives the order invites the bot to the own guild.
+class GuildJoinAction : public GuidManageAction
+{
+public:
+    GuildJoinAction(PlayerbotAI* botAI) : GuidManageAction(botAI, "guild join") {}
+
+    bool Execute(Event event) override;
+    bool isUseful() override;
+};
+
+// Hands the lead of the guild over.
+class GuildLeaderAction : public GuidManageAction
+{
+public:
+    GuildLeaderAction(PlayerbotAI* botAI) : GuidManageAction(botAI, "guild leader", CMSG_GUILD_LEADER) {}
+
+    bool isUseful() override;
+
+protected:
+    bool PlayerIsValid(Player* member) override;
+};
+
 class GuildManageNearbyAction : public Action
 {
 public:
@@ -97,6 +126,13 @@ public:
 
     bool Execute(Event event) override;
     bool isUseful() override;
+
+private:
+    void TalkAbout(Player* player, Guild const* guild, bool isInGroup);
+    void Say(std::string const& line, bool isInGroup);
+
+    // The rest of a long speech, one line each time.
+    std::deque<std::string> _lines;
 };
 
 class GuildLeaveAction : public Action

@@ -21,34 +21,20 @@ bool BuyTabardTrigger::IsActive()
 
 bool LeaveLargeGuildTrigger::IsActive()
 {
-    if (!bot->GetGuildId())
+    constexpr uint32 MAX_MEMBERS = 1000;
+    Guild const* guild = sGuildMgr->GetGuildById(bot->GetGuildId());
+    if (!guild || IsSelfBot(bot) || botAI->HasGameClientMaster() || botAI->IsAltBot())
         return false;
 
-    if (IsSelfBot(bot))
-        return false;
-
-    if (botAI->IsAltBot())
-        return false;
-
-    if (botAI->IsInRealGuild())
-        return false;
-
-    GuilderType type = botAI->GetGuilderType();
-
-    Guild* guild = sGuildMgr->GetGuildById(bot->GetGuildId());
-
-    Player* leader = ObjectAccessor::FindPlayer(guild->GetLeaderGUID());
-
-    // Only leave the guild if the leader is a bot (but not a SelfBot).
-    PlayerbotAI* leaderBotAI = leader ? GET_PLAYERBOT_AI(leader) : nullptr;
-    if (!leaderBotAI || IsSelfBot(leader))
-        return false;
-
-    if (type == GuilderType::SOLO && guild->GetLeaderGUID() != bot->GetGUID())
+    if (guild->GetMemberSize() >= MAX_MEMBERS)
         return true;
 
-    uint32 members = guild->GetMemberSize();
-    uint32 maxMembers = uint8(type);
+    if (!sPlayerbotAIConfig.RandomBotGuildNearby || guild->GetLeaderGUID() == bot->GetGUID() ||
+        botAI->IsInRealGuild())
+        return false;
 
-    return members > maxMembers;
+    // Only when the leader is a bot.
+    Player* leader = ObjectAccessor::FindPlayer(guild->GetLeaderGUID());
+    return leader && GET_PLAYERBOT_AI(leader) && !IsSelfBot(leader) &&
+           guild->GetMemberSize() > botAI->GetMaxPreferredGuildSize();
 }
