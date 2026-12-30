@@ -14,18 +14,6 @@
 
 class PlayerbotAI;
 
-class PossibleRpgTargetsValue : public NearestUnitsValue
-{
-public:
-    PossibleRpgTargetsValue(PlayerbotAI* botAI, float range = 70.0f);
-
-    static const std::vector<uint32> allowedNpcFlags;
-
-protected:
-    void FindUnits(std::list<Unit*>& targets) override;
-    bool AcceptUnit(Unit* unit) override;
-};
-
 class PossibleNewRpgTargetsValue : public NearestUnitsValue
 {
 public:
@@ -45,7 +33,7 @@ class PossibleNewRpgGameObjectsValue : public ObjectGuidListCalculatedValue
 {
 public:
     PossibleNewRpgGameObjectsValue(PlayerbotAI* botAI, bool ignoreLos = true)
-        : ObjectGuidListCalculatedValue(botAI, "possible new rpg game objects"), ignoreLos(ignoreLos)
+        : ObjectGuidListCalculatedValue(botAI, "possible new rpg game objects", ONCE_PER_TURN), ignoreLos(ignoreLos)
     {
     }
 

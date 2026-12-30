@@ -15,76 +15,6 @@
 #include "SharedDefines.h"
 #include <unordered_set>
 
-const std::vector<uint32> PossibleRpgTargetsValue::allowedNpcFlags = {
-    UNIT_NPC_FLAG_INNKEEPER,
-    UNIT_NPC_FLAG_GOSSIP,
-    UNIT_NPC_FLAG_QUESTGIVER,
-    UNIT_NPC_FLAG_FLIGHTMASTER,
-    UNIT_NPC_FLAG_BANKER,
-    UNIT_NPC_FLAG_GUILD_BANKER,
-    UNIT_NPC_FLAG_TRAINER_CLASS,
-    UNIT_NPC_FLAG_TRAINER_PROFESSION,
-    UNIT_NPC_FLAG_VENDOR_AMMO,
-    UNIT_NPC_FLAG_VENDOR_FOOD,
-    UNIT_NPC_FLAG_VENDOR_POISON,
-    UNIT_NPC_FLAG_VENDOR_REAGENT,
-    UNIT_NPC_FLAG_AUCTIONEER,
-    UNIT_NPC_FLAG_STABLEMASTER,
-    UNIT_NPC_FLAG_PETITIONER,
-    UNIT_NPC_FLAG_TABARDDESIGNER,
-    UNIT_NPC_FLAG_BATTLEMASTER,
-
-    UNIT_NPC_FLAG_TRAINER,
-    UNIT_NPC_FLAG_VENDOR,
-    UNIT_NPC_FLAG_REPAIR,
-};
-
-PossibleRpgTargetsValue::PossibleRpgTargetsValue(PlayerbotAI* botAI, float range)
-    : NearestUnitsValue(botAI, "possible rpg targets", range, true)
-{
-}
-
-void PossibleRpgTargetsValue::FindUnits(std::list<Unit*>& targets)
-{
-    Acore::AnyUnitInObjectRangeCheck u_check(bot, range);
-    Acore::UnitListSearcher<Acore::AnyUnitInObjectRangeCheck> searcher(bot, targets, u_check);
-    Cell::VisitObjects(bot, searcher, range);
-}
-
-bool PossibleRpgTargetsValue::AcceptUnit(Unit* unit)
-{
-    if (!unit || !unit->IsInWorld() || unit->IsDuringRemoveFromWorld())
-        return false;
-
-    if (unit->IsHostileTo(bot) || unit->IsPlayer())
-        return false;
-
-    if (ServerFacade::instance().GetDistance2d(bot, unit) <= sPlayerbotAIConfig.TooCloseDistance)
-        return false;
-
-    if (unit->HasNpcFlag(UNIT_NPC_FLAG_SPIRITHEALER))
-        return false;
-
-    for (uint32 npcFlag : allowedNpcFlags)
-    {
-        if (unit->HasNpcFlag(static_cast<NPCFlags>(npcFlag)))
-            return true;
-    }
-
-    TravelTarget* travelTarget = context->GetValue<TravelTarget*>("travel target")->Get();
-    if (travelTarget && travelTarget->getDestination() &&
-        static_cast<uint32>(travelTarget->getDestination()->getEntry()) == unit->GetEntry())
-        return true;
-
-    if (urand(1, 100) < 25 && unit->IsFriendlyTo(bot))
-        return true;
-
-    if (urand(1, 100) < 5)
-        return true;
-
-    return false;
-}
-
 const std::vector<uint32> PossibleNewRpgTargetsValue::allowedNpcFlags = {
     UNIT_NPC_FLAG_INNKEEPER,
     UNIT_NPC_FLAG_GOSSIP,
@@ -115,7 +45,7 @@ float PossibleNewRpgTargetsValue::GetSearchRange(Player* bot)
     return configuredRange > 0.0f ? configuredRange : bot->GetVisibilityRange();
 }
 
-// Sparse starting zones where the default scan range is insufficient for WANDER_NPC (requires >= 3 NPCs)
+// Sparse starting zones where the default scan range is insufficient for DO_WANDER_NPC (requires >= 3 NPCs)
 static const std::unordered_set<uint32> rpgRangeOverrideAreaIds = { 3526 /* Ammen Vale */, 2117 /* Deathknell */ };
 
 PossibleNewRpgTargetsValue::PossibleNewRpgTargetsValue(PlayerbotAI* botAI)
@@ -176,11 +106,23 @@ bool PossibleNewRpgTargetsValue::AcceptUnit(Unit* unit)
             return true;
     }
 
-    return false;
+    // From cmangos: at times also a guard, a citizen or a child. Always the same ones for this bot.
+    constexpr uint32 PART = 4;
+    Creature const* creature = unit->ToCreature();
+    return creature && creature->GetCreatureType() == CREATURE_TYPE_HUMANOID && creature->IsFriendlyTo(bot) &&
+           !creature->IsTrigger() && !creature->IsPet() && !creature->IsSummon() && creature->IsAlive() &&
+           !creature->isMoving() &&
+           (bot->GetGUID().GetCounter() + creature->GetGUID().GetCounter()) % PART == 0;
 }
 
+// questgivers for accept/turn-in; rest for quest progression
+// (chests, runes, altars, moonwells, lily piles, …)
 const std::vector<GameobjectTypes> PossibleNewRpgGameObjectsValue::allowedGOFlags = {
     GAMEOBJECT_TYPE_QUESTGIVER,
+    GAMEOBJECT_TYPE_CHEST,
+    GAMEOBJECT_TYPE_GOOBER,
+    GAMEOBJECT_TYPE_SPELL_FOCUS,
+    GAMEOBJECT_TYPE_GENERIC,
 };
 
 GuidVector PossibleNewRpgGameObjectsValue::Calculate()

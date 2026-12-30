@@ -9,15 +9,21 @@
 
 #include "TargetValue.h"
 
+class Player;
 class PlayerbotAI;
 class Unit;
 
 class GrindTargetValue : public TargetValue
 {
 public:
-    GrindTargetValue(PlayerbotAI* botAI, std::string const name = "grind target") : TargetValue(botAI, name) {}
+    GrindTargetValue(PlayerbotAI* botAI, std::string const name = "grind target")
+        : TargetValue(botAI, name, ONCE_PER_TURN) {}
 
     Unit* Calculate() override;
+
+    // cmangos "Attack before being attacked": the bot walks towards this creature, and it attacks the bot soon.
+    static bool IsAboutToAttack(Player* bot, Unit* unit);
+    static bool IsTrainingTarget(Unit const* unit);
 
 private:
     uint32 GetTargetingPlayerCount(Unit* unit);

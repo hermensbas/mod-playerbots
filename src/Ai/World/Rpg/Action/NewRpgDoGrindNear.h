@@ -4,20 +4,16 @@
  * or (at your option) any later version.
  */
 
-#ifndef PLAYERBOTS_MOVETORPGTARGETACTION_H
-#define PLAYERBOTS_MOVETORPGTARGETACTION_H
+#ifndef PLAYERBOTS_NEWRPGDOGRINDNEAR_H
+#define PLAYERBOTS_NEWRPGDOGRINDNEAR_H
 
-#include "MovementActions.h"
+#include "NewRpgBaseAction.h"
 
-class PlayerbotAI;
-
-class MoveToRpgTargetAction : public MovementAction
+class NewRpgDoGrindNearAction : public NewRpgBaseAction
 {
 public:
-    MoveToRpgTargetAction(PlayerbotAI* botAI) : MovementAction(botAI, "move to rpg target") {}
-
+    NewRpgDoGrindNearAction(PlayerbotAI* botAI) : NewRpgBaseAction(botAI, "new rpg do grind near") {}
     bool Execute(Event event) override;
-    bool isUseful() override;
 };
 
 #endif
