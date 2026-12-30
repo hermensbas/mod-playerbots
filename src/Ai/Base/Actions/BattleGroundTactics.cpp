@@ -5,6 +5,7 @@
  */
 
 #include "BattleGroundTactics.h"
+#include "AbObjectiveValue.h"
 #include "ArenaTeam.h"
 #include "ArenaTeamMgr.h"
 #include "BattleGroundJoinAction.h"
@@ -1322,7 +1323,7 @@ bool BGTactics::HandleConsoleCommand(ChatHandler* handler, char const* args)
     }
     std::string const commandOutput = HandleConsoleCommandPrivate(session, args);
     if (!commandOutput.empty())
-        handler->PSendSysMessage(commandOutput.c_str());
+        handler->SendSysMessage(commandOutput);
     return true;
 }
 
@@ -1779,28 +1780,12 @@ bool BGTactics::Execute(Event /*event*/)
             return false;
         }
 
-        if (!moveToObjective(false))
-            if (!selectObjectiveWp(*vPaths))
-                return moveToObjective(true);
-
-        // bot with flag should only move to objective
-        if (bot->HasAura(BG_WS_SPELL_WARSONG_FLAG) || bot->HasAura(BG_WS_SPELL_SILVERWING_FLAG) ||
-            bot->HasAura(BG_EY_NETHERSTORM_FLAG_SPELL))
-            return false;
-
-        // EotS routes meet at the bases, bridges and center: head straight to the objective instead of a random route
-        if (bgType == BATTLEGROUND_EY)
-            return moveToObjective(true);
-
-        // The move above already heads for the objective; a random route here turns AV bots around at junctions
-        if (bgType == BATTLEGROUND_AV)
+        // One move at a time, as in cmangos. A bot that came to its goal took a random path before it went to the next goal,
+        // and walked a third farther in Arathi Basin.
+        if (moveToObjective(false) || selectObjectiveWp(*vPaths))
             return true;
 
-        if (!startNewPathBegin(*vPaths))
-            return moveToObjective(true);
-
-        if (!startNewPathFree(*vPaths))
-            return moveToObjective(true);
+        return moveToObjective(true);
     }
 
     if (getName() == "use buff")
@@ -1896,16 +1881,6 @@ bool BGTactics::moveToStart(bool force)
     }
     else if (bgType == BATTLEGROUND_EY)
     {
-        /* Disabled: Not needed here and sometimes the bots can go out of map (at least with my map files)
-        if (bot->GetTeamId() == TEAM_HORDE)
-        {
-            MoveTo(bg->GetMapId(), EY_WAITING_POS_HORDE.GetPositionX(), EY_WAITING_POS_HORDE.GetPositionY(), EY_WAITING_POS_HORDE.GetPositionZ());
-        }
-        else
-        {
-            MoveTo(bg->GetMapId(), EY_WAITING_POS_ALLIANCE.GetPositionX(), EY_WAITING_POS_ALLIANCE.GetPositionZ(), EY_WAITING_POS_ALLIANCE.GetPositionZ());
-        }
-        */
     }
     else if (bgType == BATTLEGROUND_IC)
     {
@@ -2410,7 +2385,13 @@ bool BGTactics::selectObjective(bool reset)
                     }
                 }
 
-                if (retakeTarget && (retakeDist < 250.0f || stableRoll(10, 100) < 25))
+                // From cmangos: only until some stand at the banner. The others go on with the attack.
+                constexpr float BANNER_RANGE = 30.0f;
+                constexpr float NEARBY = 150.0f;
+                constexpr uint32 ENOUGH = 3;
+                if (retakeTarget && (retakeDist < NEARBY || stableRoll(10, 100) < 25) &&
+                    (retakeDist < BANNER_RANGE ||
+                     getPlayersInArea(team, retakeTarget->GetPosition(), BANNER_RANGE) < ENOUGH))
                     BgObjective = retakeTarget;
             }
 
@@ -2605,7 +2586,13 @@ bool BGTactics::selectObjective(bool reset)
                     ownBaseFlag->GetGoState() == GO_STATE_READY)
                     target.Relocate(team == TEAM_ALLIANCE ? WS_FLAG_POS_ALLIANCE : WS_FLAG_POS_HORDE);
                 else
-                    target.Relocate(team == TEAM_ALLIANCE ? WS_FLAG_HIDE_ALLIANCE[0] : WS_FLAG_HIDE_HORDE[0]);
+                {
+                    // As in cmangos not always the same one. The place changes with the carrier and the score.
+                    auto const& places = team == TEAM_ALLIANCE ? WS_FLAG_HIDE_ALLIANCE : WS_FLAG_HIDE_HORDE;
+                    uint32 const seed = bot->GetGUID().GetCounter() + bg->GetInstanceID() +
+                                        bg->GetTeamScore(TEAM_ALLIANCE) + bg->GetTeamScore(TEAM_HORDE);
+                    target.Relocate(places[seed % places.size()]);
+                }
             }
             else if (ownFlagState == BG_WS_FLAG_STATE_ON_GROUND &&
                      (assignment.Valid ? assignment.Defender : role < defendersCount) && !escortRole &&
@@ -2742,22 +2729,28 @@ bool BGTactics::selectObjective(bool reset)
                 }
             }
 
-            // --- PRIORITY 2: No valid nodes? Camp or attack visible enemy
-            bool hasValidTarget = false;
-            for (uint32 nodeId : AB_AttackObjectives)
+            auto const isAttackable = [&](uint32 nodeId)
             {
-                uint8 state = ab->GetCapturePointInfo(nodeId)._state;
-                if (state == BG_AB_NODE_STATE_NEUTRAL ||
-                    (team == TEAM_ALLIANCE &&
-                     (state == BG_AB_NODE_STATE_HORDE_OCCUPIED || state == BG_AB_NODE_STATE_HORDE_CONTESTED)) ||
-                    (team == TEAM_HORDE &&
-                     (state == BG_AB_NODE_STATE_ALLY_OCCUPIED || state == BG_AB_NODE_STATE_ALLY_CONTESTED)))
-                {
-                    hasValidTarget = true;
-                    break;
-                }
-            }
+                uint8 const state = ab->GetCapturePointInfo(nodeId)._state;
+                // an enemy assault can be clicked back; our own assault can't
+                return state == BG_AB_NODE_STATE_NEUTRAL ||
+                       (team == TEAM_ALLIANCE &&
+                        (state == BG_AB_NODE_STATE_HORDE_OCCUPIED || state == BG_AB_NODE_STATE_HORDE_CONTESTED)) ||
+                       (team == TEAM_HORDE &&
+                        (state == BG_AB_NODE_STATE_ALLY_OCCUPIED || state == BG_AB_NODE_STATE_ALLY_CONTESTED));
+            };
+            auto const isDefendable = [&](uint32 nodeId)
+            {
+                uint8 const state = ab->GetCapturePointInfo(nodeId)._state;
+                return state == BG_AB_NODE_STATE_ALLY_CONTESTED || state == BG_AB_NODE_STATE_HORDE_CONTESTED ||
+                       state == (team == TEAM_ALLIANCE ? BG_AB_NODE_STATE_ALLY_OCCUPIED
+                                                       : BG_AB_NODE_STATE_HORDE_OCCUPIED);
+            };
+            auto const getFlag = [&](uint32 nodeId) { return bg->GetBGObject(nodeId * BG_AB_OBJECTS_PER_NODE); };
 
+            // --- PRIORITY 2: No valid nodes? Camp or attack visible enemy
+            bool const hasValidTarget = std::any_of(std::begin(AB_AttackObjectives), std::end(AB_AttackObjectives),
+                                                      isAttackable);
             if (!hasValidTarget)
             {
                 if (Unit* enemy = AI_VALUE(Unit*, "enemy player target"))
@@ -2779,79 +2772,66 @@ bool BGTactics::selectObjective(bool reset)
                 break;
             }
 
-            // --- PRIORITY 3: Defender logic ---
-            if (isDefender && urand(0, 99) < 85)
+            // --- PRIORITY 3: The base it chose before (cmangos) ---
+            // It keeps it for 40 seconds, or 60 when it is near. Then the chance falls by 1% a second.
+            constexpr uint32 KEEP_TIME = 40 * IN_MILLISECONDS;
+            constexpr uint32 KEEP_TIME_NEAR = 60 * IN_MILLISECONDS;
+            constexpr float NEAR_DISTANCE = 50.0f;
+            AbObjective& chosen = context->GetValue<AbObjective>("ab objective")->RefGet();
+            std::optional<uint32> const oldNode = chosen.node;
+            GameObject* const oldFlag = oldNode ? getFlag(*oldNode) : nullptr;
+            bool const isOldValid =
+                oldFlag && (isAttackable(*oldNode) || (isDefender && isDefendable(*oldNode)));
+            if (isOldValid)
+            {
+                uint32 const keepTime = bot->GetDistance(oldFlag) < NEAR_DISTANCE ? KEEP_TIME_NEAR : KEEP_TIME;
+                uint32 const elapsed = GetMSTimeDiffToNow(chosen.chosenAt);
+                uint32 const chanceToLeave = elapsed > keepTime ? (elapsed - keepTime) / IN_MILLISECONDS : 0;
+                if (urand(0, 99) >= chanceToLeave)
+                    BgObjective = oldFlag;
+            }
+
+            auto const choose = [&](uint32 nodeId)
+            {
+                BgObjective = getFlag(nodeId);
+                chosen = {nodeId, getMSTime()};
+            };
+
+            // --- PRIORITY 4: Defender logic ---
+            if (!BgObjective && isDefender && urand(0, 99) < 85)
             {
                 float closestDist = FLT_MAX;
+                std::optional<uint32> closest;
                 for (uint32 nodeId : AB_AttackObjectives)
                 {
-                    uint8 state = ab->GetCapturePointInfo(nodeId)._state;
-
-                    bool isContested = (team == TEAM_ALLIANCE && state == BG_AB_NODE_STATE_HORDE_CONTESTED) ||
-                                       (team == TEAM_HORDE && state == BG_AB_NODE_STATE_ALLY_CONTESTED);
-                    bool isOwned = (team == TEAM_ALLIANCE && state == BG_AB_NODE_STATE_ALLY_OCCUPIED) ||
-                                   (team == TEAM_HORDE && state == BG_AB_NODE_STATE_HORDE_OCCUPIED);
-
-                    if (!isContested && !isOwned)
-                        continue;
-
-                    GameObject* go = bg->GetBGObject(nodeId * BG_AB_OBJECTS_PER_NODE);
-                    if (!go)
-                        continue;
-
-                    float dist = bot->GetDistance(go);
-                    if (dist < closestDist)
+                    GameObject* go = isDefendable(nodeId) && nodeId != oldNode ? getFlag(nodeId) : nullptr;
+                    if (go && bot->GetDistance(go) < closestDist)
                     {
-                        closestDist = dist;
-                        BgObjective = go;
+                        closestDist = bot->GetDistance(go);
+                        closest = nodeId;
                     }
                 }
+
+                if (closest)
+                    choose(*closest);
             }
 
-            // --- PRIORITY 4: Attack objectives ---
+            // --- PRIORITY 5: Attack objectives ---
             if (!BgObjective)
             {
-                std::vector<GameObject*> objectivePool;
+                // One of the three nearest, or of the three farthest.
+                std::vector<std::pair<float, uint32>> pool;
+                for (uint32 nodeId : AB_AttackObjectives)
+                    if (GameObject* go = isAttackable(nodeId) && nodeId != oldNode ? getFlag(nodeId) : nullptr)
+                        pool.emplace_back(isSilly ? -bot->GetDistance(go) : bot->GetDistance(go), nodeId);
 
-                for (uint8 i = 0; i < 3; ++i)
-                {
-                    float bestDist = isSilly ? 0.0f : FLT_MAX;
-                    GameObject* chosen = nullptr;
-
-                    for (uint32 nodeId : AB_AttackObjectives)
-                    {
-                        uint8 state = ab->GetCapturePointInfo(nodeId)._state;
-
-                        bool isNeutral = state == BG_AB_NODE_STATE_NEUTRAL;
-                        bool isEnemyOccupied = (team == TEAM_ALLIANCE && state == BG_AB_NODE_STATE_HORDE_OCCUPIED) ||
-                                               (team == TEAM_HORDE && state == BG_AB_NODE_STATE_ALLY_OCCUPIED);
-                        // an enemy assault can be clicked back; our own assault can't
-                        bool isEnemyContested =
-                            (team == TEAM_ALLIANCE && state == BG_AB_NODE_STATE_HORDE_CONTESTED) ||
-                            (team == TEAM_HORDE && state == BG_AB_NODE_STATE_ALLY_CONTESTED);
-
-                        if (!(isNeutral || isEnemyOccupied || isEnemyContested))
-                            continue;
-
-                        GameObject* go = bg->GetBGObject(nodeId * BG_AB_OBJECTS_PER_NODE);
-                        if (!go || std::find(objectivePool.begin(), objectivePool.end(), go) != objectivePool.end())
-                            continue;
-
-                        float dist = bot->GetDistance(go);
-                        if ((isSilly && dist > bestDist) || (!isSilly && dist < bestDist))
-                        {
-                            bestDist = dist;
-                            chosen = go;
-                        }
-                    }
-
-                    if (chosen)
-                        objectivePool.push_back(chosen);
-                }
-
-                if (!objectivePool.empty())
-                    BgObjective = objectivePool[urand(0, objectivePool.size() - 1)];
+                std::sort(pool.begin(), pool.end());
+                if (!pool.empty())
+                    choose(pool[urand(0, std::min<std::size_t>(pool.size(), 3) - 1)].second);
             }
+
+            if (!BgObjective && isOldValid)
+                choose(*oldNode);  // there is no other one
 
             // --- Final move ---
             if (BgObjective)
@@ -2878,6 +2858,21 @@ bool BGTactics::selectObjective(bool reset)
 
             auto IsOwned = [&](uint32 nodeId) -> bool
             { return eyeOfTheStormBG->GetCapturePointInfo(nodeId)._ownerTeamId == team; };
+
+            // As many of the team are there already as the core counts for the speed of a capture. Without this the whole
+            // team runs to the nearest tower, while the enemy leaves the others empty.
+            auto const isCrowded = [&](uint32 nodeId)
+            {
+                auto const node = EY_NodePositions.find(nodeId);
+                auto const& players = bg->GetPlayers();
+                return node != EY_NodePositions.end() &&
+                       std::count_if(players.begin(), players.end(), [&](auto const& entry)
+                       {
+                           Player* player = entry.second;
+                           return player && player != bot && player->GetTeamId() == team && player->IsAlive() &&
+                                  player->GetExactDist2d(node->second) < float(BG_EY_POINT_RADIUS);
+                       }) >= int(BG_EY_POINT_MAX_CAPTURERS_COUNT);
+            };
 
             uint8 defendersProhab = 4;
             switch (strategy)
@@ -2978,7 +2973,7 @@ bool BGTactics::selectObjective(bool reset)
             {
                 for (auto const& [nodeId, _, __] : EY_AttackObjectives)
                 {
-                    if (IsOwned(nodeId))
+                    if (IsOwned(nodeId) || isCrowded(nodeId))
                         continue;
 
                     auto it = EY_NodePositions.find(nodeId);
@@ -3157,7 +3152,7 @@ bool BGTactics::selectObjective(bool reset)
                 for (auto const& obj : priority)
                 {
                     uint32 nodeId = std::get<0>(obj);
-                    if (!IsOwned(nodeId))
+                    if (!IsOwned(nodeId) && !isCrowded(nodeId))
                         candidates.push_back(nodeId);
                 }
 
@@ -3166,10 +3161,18 @@ bool BGTactics::selectObjective(bool reset)
                     for (auto const& obj : secondary)
                     {
                         uint32 nodeId = std::get<0>(obj);
-                        if (!IsOwned(nodeId))
+                        if (!IsOwned(nodeId) && !isCrowded(nodeId))
                             candidates.push_back(nodeId);
                     }
                 }
+
+                // Enough bots attack the others: hold a tower of the own team.
+                bool const isAllOwned = std::all_of(std::begin(EY_AttackObjectives), std::end(EY_AttackObjectives),
+                                                    [&](auto const& obj) { return IsOwned(std::get<0>(obj)); });
+                if (candidates.empty() && !isAllOwned)
+                    for (auto const& [nodeId, _, __] : EY_AttackObjectives)
+                        if (IsOwned(nodeId) && !isCrowded(nodeId))
+                            candidates.push_back(nodeId);
 
                 if (!candidates.empty())
                 {
@@ -3573,9 +3576,6 @@ bool BGTactics::moveToObjective(bool ignoreDist)
 
         if (!ignoreDist && ServerFacade::instance().IsDistanceGreaterThan(ServerFacade::instance().GetDistance2d(bot, pos.x, pos.y), 100.0f))
         {
-            // std::ostringstream out;
-            // out << "It is too far away! " << pos.x << ", " << pos.y << ", Distance: " <<
-            // ServerFacade::instance().GetDistance2d(bot, pos.x, pos.y); bot->Say(out.str(), LANG_UNIVERSAL);
             return false;
         }
 
@@ -3908,10 +3908,6 @@ bool BGTactics::moveToObjectiveWp(BattleBotPath* const& currentPath, uint32 curr
     bool inCombat = bot->GetVehicle() ? (bool)AI_VALUE(Unit*, "enemy player target") : bot->IsInCombat();
     if (currentPoint == lastPointInPath || (inCombat && !PlayerHasFlag::IsCapturingFlag(bot)) || !bot->IsAlive())
     {
-        // Path is over.
-        // std::ostringstream out;
-        // out << "Reached path end!";
-        // bot->Say(out.str(), LANG_UNIVERSAL);
         resetObjective();
         return false;
     }
@@ -3927,24 +3923,12 @@ bool BGTactics::moveToObjectiveWp(BattleBotPath* const& currentPath, uint32 curr
                             : std::min((uint32)(currPoint + urand(1, 5)), lastPointInPath);
     BattleBotWaypoint& nextPoint = currentPath->at(nPoint);
 
-    // std::ostringstream out;
-    // out << "WP: ";
-    // reverse ? out << currPoint << " <<< -> " << nPoint : out << currPoint << ">>> ->" << nPoint;
-    // out << ", " << nextPoint.x << ", " << nextPoint.y << " Path Size: " << currentPath->size() << ", Dist: " <<
-    // ServerFacade::instance().GetDistance2d(bot, nextPoint.x, nextPoint.y); bot->Say(out.str(), LANG_UNIVERSAL);
-
     return MoveTo(bot->GetMapId(), nextPoint.x + frand(-2, 2), nextPoint.y + frand(-2, 2), nextPoint.z);
 }
 
 bool BGTactics::IsUnsafeWsgCliffApproach(float x, float y, float z) const
 {
-    PerformanceData* cliffCheckData = nullptr;
-    if (sPerfMonitor.IsEnabled())
-    {
-        static thread_local PerformanceData* data = sPerfMonitor.acquire(PERF_MON_VALUE, "wsg cliff check");
-        cliffCheckData = data;
-    }
-    PerfMonitorScope cliffCheck(cliffCheckData);
+    PerfMonitorOperation cliffCheck(PERF_MON_VALUE, "wsg cliff check");
     Battleground* bg = bot->GetBattleground();
     if (!bg || bg->GetBgTypeID(true) != BATTLEGROUND_WS || !bot->IsAlive() ||
         z <= bot->GetPositionZ() + WSG_CLIFF_HEIGHT_TOLERANCE)
@@ -3962,13 +3946,7 @@ bool BGTactics::IsUnsafeWsgCliffApproach(float x, float y, float z) const
             continue;
 
         // A complete terrain path can take the ramp around this one-way jump.
-        PerformanceData* cliffPathData = nullptr;
-        if (sPerfMonitor.IsEnabled())
-        {
-            static thread_local PerformanceData* data = sPerfMonitor.acquire(PERF_MON_VALUE, "wsg cliff pathfind");
-            cliffPathData = data;
-        }
-        PerfMonitorScope cliffPath(cliffPathData);
+        PerfMonitorOperation cliffPath(PERF_MON_VALUE, "wsg cliff pathfind");
         PathGenerator path(bot);
         path.CalculatePath(x, y, z);
         return !(path.GetPathType() & PATHFIND_NORMAL) ||
@@ -4351,118 +4329,6 @@ bool BGTactics::MoveToWsgWaypoint()
     return moved;
 }
 
-bool BGTactics::startNewPathBegin(std::vector<BattleBotPath*> const& vPaths)
-{
-    Battleground* bg = bot->GetBattleground();
-    if (!bg)
-        return false;
-
-    BattlegroundTypeId bgType = bg->GetBgTypeID();
-    if (bgType == BATTLEGROUND_RB)
-        bgType = bg->GetBgTypeID(true);
-
-    if (bgType == BATTLEGROUND_IC)
-        return false;
-
-    PositionInfo pos = context->GetValue<PositionMap&>("position")->Get()["bg objective"];
-    if (!pos.isSet())
-        return false;
-
-    // Important for eye of the storm bg, so that bots stay near bg objective (see selectObjective for more Info)
-    if (bot->GetDistance(pos.x, pos.y, pos.z) < 25.0f)
-        return false;
-
-    struct AvailablePath
-    {
-        AvailablePath(BattleBotPath* pPath_, bool reverse_) : pPath(pPath_), reverse(reverse_) {}
-
-        BattleBotPath* pPath = nullptr;
-        bool reverse = false;
-    };
-
-    std::vector<AvailablePath> availablePaths;
-    for (auto const& pPath : vPaths)
-    {
-        // TODO remove sqrt
-        BattleBotWaypoint* pStart = &((*pPath)[0]);
-        if (sqrt(bot->GetDistance(pStart->x, pStart->y, pStart->z)) < INTERACTION_DISTANCE)
-            availablePaths.emplace_back(AvailablePath(pPath, false));
-
-        // Some paths are not allowed backwards.
-        if (std::find(vPaths_NoReverseAllowed.begin(), vPaths_NoReverseAllowed.end(), pPath) !=
-            vPaths_NoReverseAllowed.end())
-            continue;
-
-        // TODO remove sqrt
-        BattleBotWaypoint* pEnd = &((*pPath)[(*pPath).size() - 1]);
-        if (sqrt(bot->GetDistance(pEnd->x, pEnd->y, pEnd->z)) < INTERACTION_DISTANCE)
-            availablePaths.emplace_back(AvailablePath(pPath, true));
-    }
-
-    if (availablePaths.empty())
-        return false;
-
-    uint32 randomPath = urand(0, availablePaths.size() - 1);
-    AvailablePath const* chosenPath = &availablePaths[randomPath];
-
-    BattleBotPath* currentPath = chosenPath->pPath;
-    bool reverse = chosenPath->reverse;
-    uint32 currentPoint = reverse ? currentPath->size() - 1 : 0;
-
-    return moveToObjectiveWp(currentPath, currentPoint, reverse);
-}
-
-bool BGTactics::startNewPathFree(std::vector<BattleBotPath*> const& vPaths)
-{
-    Battleground* bg = bot->GetBattleground();
-    if (!bg)
-        return false;
-
-    BattlegroundTypeId bgType = bg->GetBgTypeID();
-    if (bgType == BATTLEGROUND_RB)
-        bgType = bg->GetBgTypeID(true);
-
-    if (bgType == BATTLEGROUND_IC)
-        return false;
-
-    PositionInfo pos = context->GetValue<PositionMap&>("position")->Get()["bg objective"];
-    if (!pos.isSet())
-        return false;
-
-    // Important for eye of the storm bg, so that bots stay near bg objective (see selectObjective for more Info)
-    if (bot->GetDistance(pos.x, pos.y, pos.z) < 25.0f)
-        return false;
-
-    BattleBotPath* pClosestPath = nullptr;
-    uint32 closestPoint = 0;
-    float closestDistance = FLT_MAX;
-
-    for (auto const& pPath : vPaths)
-    {
-        for (uint32 i = 0; i < pPath->size(); i++)
-        {
-            BattleBotWaypoint& waypoint = ((*pPath)[i]);
-            // TODO remove sqrt
-            float const distanceToPoint = sqrt(bot->GetDistance(waypoint.x, waypoint.y, waypoint.z));
-            if (distanceToPoint < closestDistance)
-            {
-                pClosestPath = pPath;
-                closestPoint = i;
-                closestDistance = distanceToPoint;
-            }
-        }
-    }
-
-    if (!pClosestPath)
-        return false;
-
-    BattleBotPath* currentPath = pClosestPath;
-    bool reverse = false;
-    uint32 currentPoint = closestPoint - 1;
-
-    return moveToObjectiveWp(currentPath, currentPoint, reverse);
-}
-
 /**
  * @brief Handles flag/base capturing gameplay in battlegrounds
  *
@@ -4658,15 +4524,15 @@ bool BGTactics::atFlag(std::vector<BattleBotPath*> const& vPaths, std::vector<ui
             // Move away if too close to avoid crowding
             if (bot->GetDistance2d(capturingPlayer) < 3.0f)
             {
-                float angle = bot->GetAngle(capturingPlayer);
+                float angle = capturingPlayer->GetAngle(bot);
                 float x = bot->GetPositionX() + 5.0f * cos(angle);
                 float y = bot->GetPositionY() + 5.0f * sin(angle);
                 MoveTo(bot->GetMapId(), x, y, bot->GetPositionZ());
             }
 
-            // Reset objective and take new path for defending
+            // Go on to the next goal
             resetObjective();
-            if (!startNewPathBegin(vPaths))
+            if (!moveToObjective(false) && !selectObjectiveWp(vPaths))
                 moveToObjective(true);
             return true;
         }
@@ -5044,9 +4910,6 @@ bool BGTactics::useBuff()
 
         if (foundBuff)
         {
-            // std::ostringstream out;
-            // out << "Moving to buff...";
-            // bot->Say(out.str(), LANG_UNIVERSAL);
             return MoveTo(go->GetMapId(), go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
         }
     }
@@ -5242,7 +5105,9 @@ bool ArenaTactics::Execute(Event /*event*/)
     if (bot->isDead())
         return false;
 
-    if (bot->isMoving())
+    // Not a bot that only counts as moving: it would stand in the start room for ever.
+    constexpr uint32 STUCK_TIME = 5;
+    if (bot->isMoving() && AI_VALUE2(uint32, "time since last change", "current position") < STUCK_TIME)
         return false;
 
     // startup phase

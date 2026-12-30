@@ -39,12 +39,24 @@ bool FlagAction::Execute(Event event)
         return true;
     }
 
-    uint32 playerFlags;
+    if (ss[0] == "sheathe")
+    {
+        bool const isUnarmed = bot->GetSheath() == SHEATH_STATE_UNARMED;
+        if (setFlag || (toggleFlag && isUnarmed))
+            bot->SetSheath(bot->getClass() == CLASS_HUNTER ? SHEATH_STATE_RANGED : SHEATH_STATE_MELEE);
+        else if (clearFlag || toggleFlag)
+            bot->SetSheath(SHEATH_STATE_UNARMED);
+
+        return true;
+    }
+
+    uint32 playerFlags = 0;
     if (ss[0] == "cloak")
         playerFlags = PLAYER_FLAGS_HIDE_CLOAK;
-
-    if (ss[0] == "helm")
+    else if (ss[0] == "helm")
         playerFlags = PLAYER_FLAGS_HIDE_HELM;
+    else
+        return TellUsage();
 
     if (clearFlag)
         bot->SetFlag(PLAYER_FLAGS, playerFlags);

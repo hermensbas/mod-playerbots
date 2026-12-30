@@ -59,6 +59,9 @@ public:
     bool Execute(Event event) override;
     bool isUseful() override;
     static bool LeaveBG(PlayerbotAI* botAI);
+
+private:
+    static void LeaveBG(Player* bot);
 };
 
 class BGStatusCheckAction : public Action

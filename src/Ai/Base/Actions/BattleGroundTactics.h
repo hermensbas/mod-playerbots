@@ -175,8 +175,6 @@ private:
     void CheckWsgRouteProgress();
     void ClearWsgJump();
     bool IsUnsafeWsgCliffApproach(float x, float y, float z) const;
-    bool startNewPathBegin(std::vector<BattleBotPath*> const& vPaths);
-    bool startNewPathFree(std::vector<BattleBotPath*> const& vPaths);
     bool resetObjective();
     WsgJumpResult WsJumpDown();
     bool eyJumpDown();

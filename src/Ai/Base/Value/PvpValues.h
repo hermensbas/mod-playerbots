@@ -95,19 +95,13 @@ public:
     CreatureData const* NearestBm(bool allowDead = true);
 };
 
-class RpgBgTypeValue : public CalculatedValue<BattlegroundTypeId>
-{
-public:
-    RpgBgTypeValue(PlayerbotAI* botAI) : CalculatedValue(botAI, "rpg bg type") {}
-
-    BattlegroundTypeId Calculate() override;
-};
-
 class FlagCarrierValue : public UnitCalculatedValue
 {
 public:
     FlagCarrierValue(PlayerbotAI* botAI, bool sameTeam = false, bool ignoreRange = false)
-        : UnitCalculatedValue(botAI), sameTeam(sameTeam), ignoreRange(ignoreRange)
+        : UnitCalculatedValue(botAI, sameTeam ? "team flag carrier" : "enemy flag carrier"),
+          sameTeam(sameTeam),
+          ignoreRange(ignoreRange)
     {
     }
 

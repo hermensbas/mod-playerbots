@@ -35,7 +35,12 @@ BattlegroundTypeId RealBgType(Player* bot)
 }
 }  // namespace
 
-bool EnemyPlayerNear::IsActive() { return AI_VALUE(Unit*, "enemy player target"); }
+// As in cmangos: not when the bot fights the best enemy player already.
+bool EnemyPlayerNear::IsActive()
+{
+    Unit* enemy = AI_VALUE(Unit*, "enemy player target");
+    return enemy && enemy != AI_VALUE(Unit*, "current target");
+}
 
 bool PlayerHasNoFlag::IsActive()
 {
@@ -112,6 +117,14 @@ bool PlayerIsInBattlegroundWithoutFlag::IsActive()
                bot->GetGUID();
 
     return bot->InBattleground();
+}
+
+bool FastFormWithoutFlag::IsActive()
+{
+    // Travel Form has other uses outside a battleground.
+    ShapeshiftForm const form = bot->GetShapeshiftForm();
+    return (form == FORM_GHOSTWOLF || (form == FORM_TRAVEL && bot->InBattleground())) &&
+           !PlayerHasFlag::IsCapturingFlag(bot);
 }
 
 bool PlayerHasFlag::IsActive()

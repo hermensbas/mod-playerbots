@@ -11,6 +11,10 @@
 
 bool ArenaTeamAcceptAction::Execute(Event event)
 {
+    // cmangos: the arena teams are shared with players on other maps.
+    if (botAI->RunActionInWorldThread(getName(), event))
+        return true;
+
     WorldPacket p(event.getPacket());
     p.rpos(0);
     Player* inviter = nullptr;
