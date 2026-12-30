@@ -18,7 +18,7 @@ DEBUFF_CHECKISOWNER_TRIGGER(HolyFireTrigger, "holy fire");
 DEBUFF_CHECKISOWNER_TRIGGER(ShadowWordPainTrigger, "shadow word: pain");
 DEBUFF_ENEMY_TRIGGER(ShadowWordPainOnAttackerTrigger, "shadow word: pain");
 DEBUFF_CHECKISOWNER_TRIGGER(VampiricTouchTrigger, "vampiric touch");
-DEBUFF_ENEMY_TRIGGER(VampiricTouchOnAttackerTrigger, "vampiric touch on attacker");
+DEBUFF_ENEMY_TRIGGER(VampiricTouchOnAttackerTrigger, "vampiric touch");
 BUFF_TRIGGER(VampiricEmbraceTrigger, "vampiric embrace");
 CURE_TRIGGER(DispelMagicTrigger, "dispel magic", DISPEL_MAGIC);
 CURE_PARTY_TRIGGER(DispelMagicPartyMemberTrigger, "dispel magic", DISPEL_MAGIC);
@@ -28,7 +28,13 @@ BUFF_TRIGGER_A(InnerFireTrigger, "inner fire");
 BUFF_TRIGGER_A(ShadowformTrigger, "shadowform");
 BOOST_TRIGGER(PowerInfusionTrigger, "power infusion");
 BUFF_TRIGGER(InnerFocusTrigger, "inner focus");
-CC_TRIGGER(ShackleUndeadTrigger, "shackle undead");
+class ShackleUndeadTrigger : public HasCcTargetTrigger
+{
+public:
+    ShackleUndeadTrigger(PlayerbotAI* botAI) : HasCcTargetTrigger(botAI, "shackle undead") {}
+
+    bool IsActive() override;
+};
 INTERRUPT_TRIGGER(SilenceTrigger, "silence");
 INTERRUPT_HEALER_TRIGGER(SilenceEnemyHealerTrigger, "silence");
 DEBUFF_CHECKISOWNER_TRIGGER(DevouringPlagueTrigger, "devouring plague");
@@ -87,6 +93,15 @@ public:
     bool IsActive() override;
 };
 
+// From cmangos: on itself when there is no tank that needs it.
+class FearWardTrigger : public BuffTrigger
+{
+public:
+    FearWardTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "fear ward", 2 * IN_MILLISECONDS) {}
+
+    bool IsActive() override;
+};
+
 class FearWardOnMainTankTrigger : public BuffOnMainTankTrigger
 {
 public:
@@ -100,6 +115,23 @@ class BindingHealTrigger : public PartyMemberLowHealthTrigger
 {
 public:
     BindingHealTrigger(PlayerbotAI* botAI);
+
+    bool IsActive() override;
+};
+
+// At a boss, when the bot has none.
+class LightwellTrigger : public Trigger
+{
+public:
+    LightwellTrigger(PlayerbotAI* botAI) : Trigger(botAI, "lightwell", 2) {}
+
+    bool IsActive() override;
+};
+
+class MassDispelTrigger : public NeedCureTrigger
+{
+public:
+    MassDispelTrigger(PlayerbotAI* botAI) : NeedCureTrigger(botAI, "mass dispel", DISPEL_MAGIC) {}
 
     bool IsActive() override;
 };

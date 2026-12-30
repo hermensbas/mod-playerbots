@@ -40,7 +40,7 @@ private:
     {
         return new ActionNode(
             "inner fire",
-            /*P*/ { NextAction("remove shadowform") },
+            /*P*/ {},
             /*A*/ {},
             /*C*/ {}
         );
@@ -58,7 +58,7 @@ private:
     {
         return new ActionNode(
             "power word: fortitude",
-            /*P*/ { NextAction("remove shadowform") },
+            /*P*/ {},
             /*A*/ {},
             /*C*/ {}
         );
@@ -67,7 +67,7 @@ private:
     {
         return new ActionNode(
             "power word: fortitude on party",
-            /*P*/ { NextAction("remove shadowform") },
+            /*P*/ {},
             /*A*/ {},
             /*C*/ {}
         );
@@ -76,7 +76,7 @@ private:
     {
         return new ActionNode(
             "divine spirit",
-            /*P*/ { NextAction("remove shadowform") },
+            /*P*/ {},
             /*A*/ {},
             /*C*/ {}
         );
@@ -85,7 +85,7 @@ private:
     {
         return new ActionNode(
             "divine spirit on party",
-            /*P*/ { NextAction("remove shadowform") },
+            /*P*/ {},
             /*A*/ {},
             /*C*/ {}
         );
@@ -94,7 +94,7 @@ private:
     {
         return new ActionNode(
             "power word: shield",
-            /*P*/ { NextAction("remove shadowform") },
+            /*P*/ {},
             // /*A*/ { NextAction("renew", 50.0f) },
             /*A*/ {},
             /*C*/ {}
@@ -104,7 +104,7 @@ private:
     {
         return new ActionNode(
             "power word: shield on party",
-            /*P*/ { NextAction("remove shadowform") },
+            /*P*/ {},
             /*A*/ {},
             /*C*/ {}
         );

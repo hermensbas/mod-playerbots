@@ -45,6 +45,17 @@ void DiscPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         )
     );
 
+    // From cmangos: after a member in danger, before one hurt member alone.
+    triggers.push_back(
+        new TriggerNode(
+            "medium aoe heal",
+            {
+                NextAction("prayer of mending on party", ACTION_LIGHT_HEAL + 9.6f),
+                NextAction("prayer of healing on party", ACTION_LIGHT_HEAL + 9.5f)
+            }
+        )
+    );
+
     triggers.push_back(
         new TriggerNode(
             "party member critical health",
@@ -57,6 +68,15 @@ void DiscPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         )
     );
 
+    // It heals both, for a little more mana than Flash Heal.
+    triggers.push_back(
+        new TriggerNode(
+            "binding heal",
+            {
+                NextAction("binding heal", ACTION_MEDIUM_HEAL + 1.0f)
+            }
+        )
+    );
     triggers.push_back(
         new TriggerNode(
             "party member low health",
@@ -96,7 +116,7 @@ void DiscPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "party member to heal out of spell range",
             {
-                NextAction("reach party member to heal", ACTION_CRITICAL_HEAL + 10)
+                NextAction("reach party member to heal", ACTION_MOVE + 9)
             }
         )
     );

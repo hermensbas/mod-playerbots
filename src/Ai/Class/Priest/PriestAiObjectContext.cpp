@@ -100,11 +100,15 @@ public:
         creators["hex of weakness"] = &PriestTriggerFactoryInternal::hex_of_weakness;
         creators["shadowguard"] = &PriestTriggerFactoryInternal::shadowguard;
         creators["fear ward on main tank"] = &PriestTriggerFactoryInternal::fear_ward_on_main_tank;
+        creators["fear ward"] = &PriestTriggerFactoryInternal::fear_ward;
         creators["feedback"] = &PriestTriggerFactoryInternal::feedback;
         creators["binding heal"] = &PriestTriggerFactoryInternal::binding_heal;
+        creators["lightwell"] = &PriestTriggerFactoryInternal::lightwell;
+        creators["mass dispel"] = &PriestTriggerFactoryInternal::mass_dispel;
         creators["chastise"] = &PriestTriggerFactoryInternal::chastise;
         creators["silence"] = &PriestTriggerFactoryInternal::silence;
         creators["silence on enemy healer"] = &PriestTriggerFactoryInternal::silence_on_enemy_healer;
+        creators["psychic horror on enemy player"] = &PriestTriggerFactoryInternal::psychic_horror_on_enemy_player;
         creators["shadowfiend"] = &PriestTriggerFactoryInternal::shadowfiend;
         creators["mind sear channel check"] = &PriestTriggerFactoryInternal::mind_sear_channel_check;
     }
@@ -138,6 +142,7 @@ private:
     static Trigger* shadow_protection(PlayerbotAI* botAI) { return new ShadowProtectionTrigger(botAI); }
     static Trigger* shackle_undead(PlayerbotAI* botAI) { return new ShackleUndeadTrigger(botAI); }
     static Trigger* feedback(PlayerbotAI* botAI) { return new FeedbackTrigger(botAI); }
+    static Trigger* fear_ward(PlayerbotAI* botAI) { return new FearWardTrigger(botAI); }
     static Trigger* fear_ward_on_main_tank(PlayerbotAI* botAI) { return new FearWardOnMainTankTrigger(botAI); }
     static Trigger* shadowguard(PlayerbotAI* botAI) { return new ShadowguardTrigger(botAI); }
     static Trigger* hex_of_weakness(PlayerbotAI* botAI) { return new HexOfWeaknessTrigger(botAI); }
@@ -146,8 +151,14 @@ private:
     static Trigger* shadowfiend(PlayerbotAI* botAI) { return new ShadowfiendTrigger(botAI); }
     static Trigger* silence_on_enemy_healer(PlayerbotAI* botAI) { return new SilenceEnemyHealerTrigger(botAI); }
     static Trigger* silence(PlayerbotAI* botAI) { return new SilenceTrigger(botAI); }
+    static Trigger* psychic_horror_on_enemy_player(PlayerbotAI* botAI)
+    {
+        return new SnarePlayerTrigger(botAI, "psychic horror");
+    }
     static Trigger* chastise(PlayerbotAI* botAI) { return new ChastiseTrigger(botAI); }
     static Trigger* binding_heal(PlayerbotAI* botAI) { return new BindingHealTrigger(botAI); }
+    static Trigger* lightwell(PlayerbotAI* botAI) { return new LightwellTrigger(botAI); }
+    static Trigger* mass_dispel(PlayerbotAI* botAI) { return new MassDispelTrigger(botAI); }
     static Trigger* mind_sear_channel_check(PlayerbotAI* botAI) { return new MindSearChannelCheckTrigger(botAI); }
 };
 
@@ -207,6 +218,8 @@ public:
         creators["power infusion on party"] = &PriestAiObjectContextInternal::power_infusion_on_party;
         creators["silence"] = &PriestAiObjectContextInternal::silence;
         creators["silence on enemy healer"] = &PriestAiObjectContextInternal::silence_on_enemy_healer;
+        creators["psychic horror on snare target"] =
+            &PriestAiObjectContextInternal::psychic_horror_on_snare_target;
         creators["mana burn"] = &PriestAiObjectContextInternal::mana_burn;
         creators["levitate"] = &PriestAiObjectContextInternal::levitate;
         creators["prayer of healing on party"] = &PriestAiObjectContextInternal::prayer_of_healing;
@@ -217,6 +230,7 @@ public:
         creators["shadowguard"] = &PriestAiObjectContextInternal::shadowguard;
         creators["desperate prayer"] = &PriestAiObjectContextInternal::desperate_prayer;
         creators["fear ward on main tank"] = &PriestAiObjectContextInternal::fear_ward_on_main_tank;
+        creators["fear ward"] = &PriestAiObjectContextInternal::fear_ward;
         creators["starshards"] = &PriestAiObjectContextInternal::starshards;
         creators["elune's grace"] = &PriestAiObjectContextInternal::elunes_grace;
         creators["feedback"] = &PriestAiObjectContextInternal::feedback;
@@ -304,6 +318,7 @@ private:
     static Action* feedback(PlayerbotAI* botAI) { return new CastFeedbackAction(botAI); }
     static Action* elunes_grace(PlayerbotAI* botAI) { return new CastElunesGraceAction(botAI); }
     static Action* starshards(PlayerbotAI* botAI) { return new CastStarshardsAction(botAI); }
+    static Action* fear_ward(PlayerbotAI* botAI) { return new CastFearWardAction(botAI); }
     static Action* fear_ward_on_main_tank(PlayerbotAI* botAI) { return new CastFearWardOnMainTankAction(botAI); }
     static Action* desperate_prayer(PlayerbotAI* botAI) { return new CastDesperatePrayerAction(botAI); }
     static Action* shadowguard(PlayerbotAI* botAI) { return new CastShadowguardAction(botAI); }
@@ -316,6 +331,7 @@ private:
     static Action* mana_burn(PlayerbotAI* botAI) { return new CastManaBurnAction(botAI); }
     static Action* silence_on_enemy_healer(PlayerbotAI* botAI) { return new CastSilenceOnEnemyHealerAction(botAI); }
     static Action* silence(PlayerbotAI* botAI) { return new CastSilenceAction(botAI); }
+    static Action* psychic_horror_on_snare_target(PlayerbotAI* botAI) { return new CastPsychicHorrorAction(botAI); }
     static Action* power_infusion_on_party(PlayerbotAI* botAI) { return new CastPowerInfusionOnPartyAction(botAI); }
     static Action* binding_heal(PlayerbotAI* botAI) { return new CastBindingHealAction(botAI); }
     static Action* prayer_of_mending(PlayerbotAI* botAI) { return new CastPrayerOfMendingAction(botAI); }

@@ -9,6 +9,7 @@
 #include "PlayerbotAI.h"
 #include "PlayerbotAIConfig.h"
 #include "Playerbots.h"
+#include "PriestActions.h"
 #include "TargetValue.h"
 
 bool ShadowProtectionTrigger::IsActive()
@@ -28,10 +29,26 @@ bool DivineSpiritTrigger::IsActive()
            !botAI->HasAura("prayer of spirit", GetTarget());
 }
 
+bool MassDispelTrigger::IsActive()
+{
+    // It takes 1.5 seconds and a third of the base mana.
+    return AI_VALUE2(uint32, "spell id", spell) && !MustHealFirst(sPlayerbotAIConfig.LowHealth) &&
+           CastMassDispelAction::FindTarget(botAI);
+}
+
 bool InnerFireTrigger::IsActive()
 {
     Unit* target = GetTarget();
     return SpellTrigger::IsActive() && !botAI->HasAura(spell, target);
+}
+
+bool FearWardTrigger::IsActive()
+{
+    if (bot->GetGroup() && !bot->InBattleground())
+        return false;
+
+    uint32 const spellId = AI_VALUE2(uint32, "spell id", spell);
+    return spellId && !bot->GetSpellHistory()->HasCooldown(spellId) && BuffTrigger::IsActive();
 }
 
 bool FearWardOnMainTankTrigger::IsActive()
@@ -58,6 +75,19 @@ bool BindingHealTrigger::IsActive()
            AI_VALUE2(uint8, "health", "self target") < sPlayerbotAIConfig.MediumHealth;
 }
 
+bool LightwellTrigger::IsActive()
+{
+    uint32 const spellId = AI_VALUE2(uint32, "spell id", "lightwell");
+    if (!spellId || !bot->GetGroup() || bot->GetSpellHistory()->HasCooldown(spellId))
+        return false;
+
+    for (ObjectGuid const& guid : AI_VALUE(GuidVector, "attackers"))
+        if (PlayerbotAI::IsBoss(botAI->GetUnit(guid)))
+            return true;
+
+    return false;
+}
+
 const std::set<uint32> MindSearChannelCheckTrigger::MIND_SEAR_SPELL_IDS = {
     48045,  // Mind Sear Rank 1
     53023   // Mind Sear Rank 2
@@ -77,4 +107,10 @@ bool MindSearChannelCheckTrigger::IsActive()
 
     // Not channeling Mind Sear
     return false;
+}
+
+// In a raid only an enemy with the raid icon: the scripts decide the rest.
+bool ShackleUndeadTrigger::IsActive()
+{
+    return (!bot->GetMap()->IsRaid() || AI_VALUE(Unit*, "rti cc target")) && HasCcTargetTrigger::IsActive();
 }

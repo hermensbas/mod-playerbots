@@ -42,6 +42,7 @@ void HolyDpsPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     GenericPriestStrategy::InitTriggers(triggers);
 
+    triggers.push_back(new TriggerNode("melee medium aoe", { NextAction("holy nova", ACTION_HIGH) }));
     triggers.push_back(
         new TriggerNode(
             "holy fire",
@@ -95,7 +96,7 @@ void HolyDpsPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "party member to heal out of spell range",
             {
-                NextAction("reach party member to heal", ACTION_CRITICAL_HEAL + 10)
+                NextAction("reach party member to heal", ACTION_MOVE + 9)
             }
         )
     );
@@ -124,6 +125,16 @@ void HolyHealPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             }
         )
     );
+    // From cmangos: after a member in danger, before one hurt member alone.
+    triggers.push_back(
+        new TriggerNode(
+            "medium aoe heal",
+            {
+                NextAction("prayer of mending on party", ACTION_MEDIUM_HEAL + 5.6f),
+                NextAction("circle of healing on party", ACTION_MEDIUM_HEAL + 5.5f)
+            }
+        )
+    );
     triggers.push_back(
         new TriggerNode(
             "medium group heal setting",
@@ -144,6 +155,24 @@ void HolyHealPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
                 NextAction("prayer of mending on party", ACTION_CRITICAL_HEAL + 3),
                 NextAction("greater heal on party", ACTION_MEDIUM_HEAL + 2),
                 NextAction("flash heal on party", ACTION_CRITICAL_HEAL + 1),
+            }
+        )
+    );
+    // Early in the fight, when nobody is in danger yet.
+    triggers.push_back(
+        new TriggerNode(
+            "lightwell",
+            {
+                NextAction("lightwell", ACTION_LIGHT_HEAL + 3)
+            }
+        )
+    );
+    // It heals both, for a little more mana than Flash Heal.
+    triggers.push_back(
+        new TriggerNode(
+            "binding heal",
+            {
+                NextAction("binding heal", ACTION_MEDIUM_HEAL + 2.5f)
             }
         )
     );
@@ -182,7 +211,7 @@ void HolyHealPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "party member to heal out of spell range",
             {
-                NextAction("reach party member to heal", ACTION_CRITICAL_HEAL + 10)
+                NextAction("reach party member to heal", ACTION_MOVE + 9)
             }
         )
     );

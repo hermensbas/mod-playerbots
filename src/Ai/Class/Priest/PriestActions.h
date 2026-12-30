@@ -10,6 +10,8 @@
 #include "GenericSpellActions.h"
 #include "PlayerbotAIConfig.h"
 #include "Playerbots.h"
+#include "RangeTriggers.h"
+#include "SpellTargetsValue.h"
 
 class PlayerbotAI;
 
@@ -51,10 +53,22 @@ public:
         : GroupBuffOnPartyAction(botAI, "divine spirit") {}
 };
 // disc 2.4.3
-SPELL_ACTION(CastMassDispelAction, "mass dispel");
+// Around a member of the group: harmful magic on at least three of them.
+class CastMassDispelAction : public CastSpellAction
+{
+public:
+    CastMassDispelAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "mass dispel") {}
+
+    Unit* GetTarget() override { return FindTarget(botAI); }
+    ActionThreatType getThreatType() override { return ActionThreatType::None; }
+    bool Execute(Event event) override;
+
+    static Unit* FindTarget(PlayerbotAI* botAI);
+};
 
 // disc talents
-BUFF_ACTION(CastPowerInfusionAction, "power infusion");
+BUFF_ACTION_U(CastPowerInfusionAction, "power infusion",
+              CastBuffSpellAction::isUseful() && !SpellTargetsValue::HasOrder(botAI, "boost target"));
 BUFF_PARTY_ACTION(CastPowerInfusionOnPartyAction, "power infusion");
 BUFF_ACTION(CastInnerFocusAction, "inner focus");
 // disc 2.4.3 talents
@@ -100,10 +114,27 @@ public:
     {
     }
 };
-AOE_HEAL_ACTION(CastLightwellAction, "lightwell", 15.0f, HealingManaEfficiency::MEDIUM);
+// Between the enemy and the bot, so that everybody can reach it (UseLightwellAction).
+class CastLightwellAction : public CastSpellAction
+{
+public:
+    CastLightwellAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "lightwell") {}
+
+    std::string const GetTargetName() override { return "self target"; }
+    bool Execute(Event event) override;
+};
 
 SPELL_ACTION(CastSmiteAction, "smite");
-SPELL_ACTION(CastHolyNovaAction, "holy nova");
+
+// It hurts the enemies around the bot and heals its group, and it makes no threat.
+class CastHolyNovaAction : public CastSpellAction
+{
+public:
+    CastHolyNovaAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "holy nova") {}
+
+    std::string const GetTargetName() override { return "self target"; }
+    bool isUseful() override;
+};
 
 RESS_ACTION(CastResurrectionAction, "resurrection");
 
@@ -127,7 +158,7 @@ SPELL_ACTION(CastShadowWordDeathAction, "shadow word: death");
 DEBUFF_CHECKISOWNER_ACTION(CastShadowWordPainAction, "shadow word: pain");
 DEBUFF_ENEMY_ACTION(CastShadowWordPainOnAttackerAction, "shadow word: pain");
 SPELL_ACTION(CastMindBlastAction, "mind blast");
-SPELL_ACTION(CastPsychicScreamAction, "psychic scream");
+SPELL_ACTION_U(CastPsychicScreamAction, "psychic scream", IsEnemyWithin(botAI, 8.0f));
 DEBUFF_ACTION(CastMindSootheAction, "mind soothe");
 class CastFadeAction : public CastBuffSpellAction
 {
@@ -162,6 +193,8 @@ DEBUFF_ENEMY_ACTION(CastVampiricTouchOnAttackerAction, "vampiric touch");
 DEBUFF_CHECKISOWNER_ACTION(CastDevouringPlagueAction, "devouring plague");
 BUFF_ACTION(CastTouchOfWeaknessAction, "touch of weakness");
 DEBUFF_ACTION(CastHexOfWeaknessAction, "hex of weakness");
+BUFF_ACTION_U(CastFearWardAction, "fear ward",
+              CastBuffSpellAction::isUseful() && !SpellTargetsValue::HasOrder(botAI, "buff target"));
 BUFF_ACTION(CastShadowguardAction, "shadowguard");
 HEAL_ACTION(CastDesperatePrayerAction, "desperate prayer");
 SPELL_ACTION_U(CastStarshardsAction, "starshards",
@@ -172,6 +205,7 @@ BUFF_ACTION(CastFeedbackAction, "feedback");
 BUFF_ACTION(CastSymbolOfHopeAction, "symbol of hope");
 SPELL_ACTION(CastConsumeMagicAction, "consume magic");
 SNARE_ACTION(CastChastiseAction, "chastise");
+SNARE_ACTION(CastPsychicHorrorAction, "psychic horror");
 
 class CastRemoveShadowformAction : public Action
 {
@@ -251,6 +285,11 @@ class CastFearWardOnMainTankAction : public BuffOnMainTankAction
 {
 public:
     CastFearWardOnMainTankAction(PlayerbotAI* botAI) : BuffOnMainTankAction(botAI, "fear ward") {}
+
+    bool isUseful() override
+    {
+        return BuffOnMainTankAction::isUseful() && !SpellTargetsValue::HasOrder(botAI, "buff target");
+    }
 };
 
 class CastMindSearAction : public CastSpellAction

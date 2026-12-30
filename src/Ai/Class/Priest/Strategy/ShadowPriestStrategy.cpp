@@ -67,10 +67,15 @@ void ShadowPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             }
         )
     );
+    triggers.push_back(new TriggerNode("psychic horror on enemy player",
+                                       { NextAction("psychic horror on snare target", ACTION_INTERRUPT - 1) }));
 }
 
 void ShadowPriestAoeStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
+    // Every bot has this strategy in a battleground.
+    bool const isHealer = PlayerbotAI::IsHeal(botAI->GetBot(), true);
+
     triggers.push_back(
         new TriggerNode(
             "shadow word: pain on attacker",
@@ -97,7 +102,7 @@ void ShadowPriestAoeStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     );
     triggers.push_back(
         new TriggerNode(
-            "medium aoe",
+            isHealer ? "medium aoe and healer should attack" : "medium aoe",
             {
                 NextAction("mind sear", ACTION_HIGH + 4)
             }
