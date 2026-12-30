@@ -48,8 +48,15 @@ void RacialsStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             "generic boost", { NextAction("arcane torrent", ACTION_NORMAL + 5) }));
     }
 
+    // cmangos InterruptSpell: also to stop a spell.
+    if (bot->HasSpell(SPELL_ARCANE_TORRENT_MANA) || bot->HasSpell(SPELL_ARCANE_TORRENT_ENERGY) ||
+        bot->HasSpell(SPELL_ARCANE_TORRENT_RUNIC_POWER))
+        triggers.push_back(
+            new TriggerNode("arcane torrent", { NextAction("arcane torrent", ACTION_INTERRUPT - 1.0f) }));
+
     if (bot->HasSpell(SPELL_WAR_STOMP))
     {
+        triggers.push_back(new TriggerNode("war stomp", { NextAction("war stomp", ACTION_INTERRUPT - 1.0f) }));
         triggers.push_back(new TriggerNode(
             "medium aoe", { NextAction("war stomp", ACTION_NORMAL + 5) }));
     }
@@ -105,4 +112,7 @@ void RacialsStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(new TriggerNode(
         "generic boost", { NextAction("use trinket", ACTION_NORMAL + 4) }));
+
+    triggers.push_back(new TriggerNode(
+        "long loss of control", { NextAction("use pvp trinket", ACTION_EMERGENCY) }));
 }

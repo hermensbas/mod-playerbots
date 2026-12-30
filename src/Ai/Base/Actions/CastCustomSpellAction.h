@@ -13,7 +13,8 @@ class PlayerbotAI;
 class SpellInfo;
 class WorldObject;
 
-class CastCustomSpellAction : public InventoryAction
+// Also in an own strategy: "cast::fireball" (cmangos).
+class CastCustomSpellAction : public InventoryAction, public Qualified
 {
 public:
     CastCustomSpellAction(PlayerbotAI* botAI, std::string const name = "cast custom spell")
@@ -26,6 +27,10 @@ public:
 
 protected:
     bool ncCast = false;
+
+private:
+    // "cast summon <name>" of a warlock, or only "cast summon" with the member as the target of the player.
+    bool SummonMember(std::string name);
 };
 
 class CastCustomNcSpellAction : public CastCustomSpellAction
@@ -58,15 +63,6 @@ protected:
     bool MultiCast = false;
 };
 
-class CraftRandomItemAction : public CastRandomSpellAction
-{
-public:
-    CraftRandomItemAction(PlayerbotAI* botAI) : CastRandomSpellAction(botAI, "craft random item") { MultiCast = true; }
-
-    bool AcceptSpell(SpellInfo const* spellInfo) override;
-    uint32 GetSpellPriority(SpellInfo const* spellInfo) override;
-};
-
 class DisEnchantRandomItemAction : public CastCustomSpellAction
 {
 public:
@@ -76,14 +72,20 @@ public:
     bool Execute(Event event) override;
 };
 
-class EnchantRandomItemAction : public CastRandomSpellAction
+// Puts a better enchantment on something that the bot wears (from cmangos).
+class EnchantRandomItemAction : public Action
 {
 public:
-    EnchantRandomItemAction(PlayerbotAI* botAI) : CastRandomSpellAction(botAI, "enchant random item") {}
+    EnchantRandomItemAction(PlayerbotAI* botAI) : Action(botAI, "enchant random item") {}
 
     bool isUseful() override;
-    bool AcceptSpell(SpellInfo const* spellInfo) override;
-    uint32 GetSpellPriority(SpellInfo const* spellInfo) override;
+    bool Execute(Event event) override;
+
+    // The best that the bot can do for something that the owner wears, or nullptr. Never a worse one (cmangos).
+    static std::pair<SpellInfo const*, Item*> FindBest(PlayerbotAI* botAI, Player* owner);
+
+private:
+    std::pair<SpellInfo const*, Item*> FindForSkill();
 };
 
 #endif

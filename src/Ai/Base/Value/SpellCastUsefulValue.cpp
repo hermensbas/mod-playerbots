@@ -21,9 +21,10 @@ bool SpellCastUsefulValue::Calculate()
     if ((spellInfo->Attributes & SPELL_ATTR0_ON_NEXT_SWING_NO_DAMAGE) != 0 ||
         (spellInfo->Attributes & SPELL_ATTR0_ON_NEXT_SWING) != 0)
     {
+        // Any ability that waits for the next swing, not only the same one: Cleave and Heroic Strike would replace each
+        // other on every update and leave no turn for the rest.
         if (Spell* spell = bot->GetCurrentSpell(CURRENT_MELEE_SPELL))
-            if (spell->m_spellInfo->Id == spellid && spell->IsNextMeleeSwingSpell() &&
-                bot->HasUnitState(UNIT_STATE_MELEE_ATTACKING))
+            if (spell->IsNextMeleeSwingSpell() && bot->HasUnitState(UNIT_STATE_MELEE_ATTACKING))
                 return false;
     }
     else

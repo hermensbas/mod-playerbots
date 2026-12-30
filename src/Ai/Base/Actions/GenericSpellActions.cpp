@@ -5,7 +5,11 @@
  */
 
 #include "GenericSpellActions.h"
+#include "AttackAction.h"
+#include "AttackersValue.h"
 #include "Chat.h"
+#include "EncounterHelpers.h"
+#include "EstimatedLifetimeValue.h"
 #include "Event.h"
 #include "GenericBuffUtils.h"
 #include "Group.h"
@@ -15,6 +19,7 @@
 #include "Player.h"
 #include "PlayerbotAI.h"
 #include "Playerbots.h"
+#include "PvpTriggers.h"
 #include "ServerFacade.h"
 #include "WorldPacket.h"
 #include <ctime>
@@ -26,6 +31,8 @@ using ai::spell::HasSpellOrCategoryCooldown;
 
 namespace
 {
+    constexpr uint32 SPELL_PVP_TRINKET = 42292;
+
     std::unordered_set<uint32> const& GetMixedTriggerTrinketSpellIds()
     {
         static std::unordered_set<uint32> const mixedTriggerSpellIds = []()
@@ -208,6 +215,18 @@ bool CastSpellAction::isUseful()
     if (!spellTarget || !spellTarget->IsInWorld() || spellTarget->GetMapId() != bot->GetMapId())
         return false;
 
+    // cmangos: not a spell that the enemy will most likely throw back.
+    if (spellTarget->HasReflectSpellsAura() || spellTarget->HasAuraType(SPELL_AURA_REFLECT_SPELLS_SCHOOL))
+    {
+        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(AI_VALUE2(uint32, "spell id", spell));
+        if (spellInfo && spellInfo->DmgClass == SPELL_DAMAGE_CLASS_MAGIC && !spellInfo->IsPositive() &&
+            !spellInfo->HasAttribute(SPELL_ATTR1_NO_REFLECTION) &&
+            spellTarget->GetTotalAuraModifier(SPELL_AURA_REFLECT_SPELLS) +
+                    spellTarget->GetTotalAuraModifierByMiscMask(SPELL_AURA_REFLECT_SPELLS_SCHOOL,
+                                                                spellInfo->GetSchoolMask()) > 50)
+            return false;
+    }
+
     // float combatReach = bot->GetCombatReach() + target->GetCombatReach();
     // if (!PlayerbotAI::IsRanged(bot))
     //     combatReach += 4.0f / 3.0f;
@@ -242,6 +261,44 @@ bool CastSpellAction::isPossible()
     return botAI->CanCastSpell(spell, GetTarget());
 }
 
+bool CastSpellAction::HasToComeCloser()
+{
+    // The scripts of raids count on one distance for all spells (the trigger "enemy out of spell").
+    if (range == ATTACK_DISTANCE || bot->GetMap()->IsRaid())
+        return false;
+
+    // The other targets of spells are chosen from those in range.
+    Unit* target = GetTarget();
+    bool const isForMember = IsForHurtMember() || (IsBuffForMember() && !bot->IsInCombat());
+    if (!target || target == bot || (!isForMember && target != AI_VALUE(Unit*, "current target")))
+        return false;
+
+    float const reach = botAI->GetSpellReach(spell, target);
+    if (reach <= 0.0f || (bot->IsWithinCombatRange(target, reach) && !AttackersValue::IsOutOfSight(target, bot)))
+        return false;
+
+    // Not for a spell that it cannot cast there.
+    uint32 const spellId = AI_VALUE2(uint32, "spell id", spell);
+    SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
+    return !bot->IsNonMeleeSpellCast(false) && !bot->GetSpellHistory()->HasCooldown(spellId) &&
+           (spellInfo->PowerType >= MAX_POWERS ||
+            spellInfo->CalcPowerCost(bot, spellInfo->GetSchoolMask()) <= int32(bot->GetPower(Powers(spellInfo->PowerType))));
+}
+
+bool CastSpellAction::IsForHurtMember() { return GetTargetName() == "party member to heal"; }
+
+// From cmangos: each spell has its own range, so a bot walks up to the one of the spell that it wants to cast.
+std::vector<NextAction> CastSpellAction::getPrerequisites()
+{
+    if (!HasToComeCloser())
+        return {};
+
+    char const* const reach = IsForHurtMember()   ? "reach party member to heal::"
+                              : IsBuffForMember() ? "reach party member to buff::"
+                                                  : "reach spell::";
+    return { NextAction(reach + spell) };
+}
+
 CastMeleeSpellAction::CastMeleeSpellAction(
     PlayerbotAI* botAI, std::string const spell) : CastSpellAction(botAI, spell)
 {
@@ -251,7 +308,7 @@ CastMeleeSpellAction::CastMeleeSpellAction(
 bool CastMeleeSpellAction::isUseful()
 {
     Unit* target = GetTarget();
-    if (!target || !bot->IsWithinMeleeRange(target))
+    if (!target || !bot->IsWithinMeleeRange(target) || AttackAction::HurtsToHit(bot, target))
         return false;
 
     return CastSpellAction::isUseful();
@@ -267,7 +324,7 @@ CastMeleeDebuffSpellAction::CastMeleeDebuffSpellAction(
 bool CastMeleeDebuffSpellAction::isUseful()
 {
     Unit* target = GetTarget();
-    if (!target || !bot->IsWithinMeleeRange(target))
+    if (!target || !bot->IsWithinMeleeRange(target) || AttackAction::HurtsToHit(bot, target))
         return false;
 
     return CastDebuffSpellAction::isUseful();
@@ -410,37 +467,56 @@ Value<Unit*>* GroupBuffOnPartyAction::GetTargetValue()
     return context->GetValue<Unit*>("party member without aura", MakeAuraQualifierForBuff(spell));
 }
 
-CastShootAction::CastShootAction(
-    PlayerbotAI* botAI) : CastSpellAction(botAI, "shoot"), shootSpellId(0)
+CastShootAction::CastShootAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "shoot"), shootSpellId(0)
 {
-    if (Item* const pItem = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_RANGED))
-    {
-        spell = "shoot";
+    UpdateWeapon();
+}
 
-        switch (pItem->GetTemplate()->SubClass)
-        {
-            case ITEM_SUBCLASS_WEAPON_GUN:
-                spell += " gun";
-                shootSpellId = 3018;
-                break;
-            case ITEM_SUBCLASS_WEAPON_BOW:
-                spell += " bow";
-                shootSpellId = 3018;
-                break;
-            case ITEM_SUBCLASS_WEAPON_CROSSBOW:
-                spell += " crossbow";
-                shootSpellId = 3018;
-                break;
-            case ITEM_SUBCLASS_WEAPON_THROWN:
-                spell = "throw";
-                shootSpellId = 2764;
-                break;
-        }
+// Before each shot, because a bot changes its weapon (cmangos UpdateWeaponInfo).
+void CastShootAction::UpdateWeapon()
+{
+    constexpr uint32 SPELL_SHOOT = 3018;
+    constexpr uint32 SPELL_THROW = 2764;
+
+    spell = "shoot";
+    shootSpellId = 0;
+
+    Item const* const weapon = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_RANGED);
+    if (!weapon)
+        return;
+
+    switch (weapon->GetTemplate()->SubClass)
+    {
+        case ITEM_SUBCLASS_WEAPON_GUN:
+            spell = "shoot gun";
+            shootSpellId = SPELL_SHOOT;
+            break;
+        case ITEM_SUBCLASS_WEAPON_BOW:
+            spell = "shoot bow";
+            shootSpellId = SPELL_SHOOT;
+            break;
+        case ITEM_SUBCLASS_WEAPON_CROSSBOW:
+            spell = "shoot crossbow";
+            shootSpellId = SPELL_SHOOT;
+            break;
+        case ITEM_SUBCLASS_WEAPON_THROWN:
+            spell = "throw";
+            shootSpellId = SPELL_THROW;
+            break;
+        default:
+            break;
     }
+}
+
+bool CastShootAction::isUseful()
+{
+    UpdateWeapon();
+    return CastSpellAction::isUseful();
 }
 
 bool CastShootAction::isPossible()
 {
+    UpdateWeapon();
     if (shootSpellId)
         return botAI->CanCastSpell(shootSpellId, GetTarget(), false);
 
@@ -489,6 +565,31 @@ bool CastCrowdControlSpellAction::isUseful() { return true; }
 
 std::string const CastProtectSpellAction::GetTargetName() { return "party member to protect"; }
 
+bool CastShadowmeldAction::isUseful()
+{
+    // A potion or a heal can come first. Damage over time would bring the enemies back.
+    return bot->GetHealthPct() < sPlayerbotAIConfig.LowHealth && !bot->GetGroup() && !bot->GetMap()->IsDungeon() &&
+           !bot->IsMounted() && !bot->IsFalling() && !bot->HasAuraType(SPELL_AURA_PERIODIC_DAMAGE) &&
+           !PlayerHasFlag::IsCapturingFlag(bot) && CastBuffSpellAction::isUseful();
+}
+
+bool CastShadowmeldAction::Execute(Event event)
+{
+    bot->GetMotionMaster()->Clear();
+    bot->StopMoving();
+    if (!CastBuffSpellAction::Execute(event))
+        return false;
+
+    // As after Vanish. The enemies need some seconds to walk away.
+    constexpr uint32 HIDE_TIME = 6 * IN_MILLISECONDS;
+    EncounterHelpers::CallBackPets(bot);
+    botAI->DoSpecificAction("drop target", Event(), true);
+    botAI->SetNextCheckDelay(HIDE_TIME);
+    LOG_DEBUG("playerbots", "[Shadowmeld] {} (level {}, health {:.0f}%) hides, still in combat: {}", bot->GetName(),
+              bot->GetLevel(), bot->GetHealthPct(), bot->IsInCombat());
+    return true;
+}
+
 bool CastProtectSpellAction::isUseful() { return GetTarget() && !botAI->HasAura(spell, GetTarget()); }
 
 bool CastVehicleSpellAction::isPossible()
@@ -517,7 +618,7 @@ bool CastWillOfTheForsakenAction::isPossible()
     return spellId && !HasSpellOrCategoryCooldown(bot, spellId);
 }
 
-bool UseTrinketAction::Execute(Event /*event*/)
+bool TrinketAction::Execute(Event /*event*/)
 {
     Item* trinket1 = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_TRINKET1);
 
@@ -531,8 +632,12 @@ bool UseTrinketAction::Execute(Event /*event*/)
     return false;
 }
 
-bool UseTrinketAction::UseTrinket(Item* item)
+bool TrinketAction::UseTrinket(Item* item)
 {
+    // It would end the stealth (cmangos).
+    if (bot->HasStealthAura())
+        return false;
+
     if (bot->CanUseItem(item) != EQUIP_ERR_OK || bot->IsNonMeleeSpellCast(true))
         return false;
 
@@ -554,6 +659,9 @@ bool UseTrinketAction::UseTrinket(Item* item)
             item->GetTemplate()->Spells[i].SpellTrigger == ITEM_SPELLTRIGGER_ON_USE)
         {
             spellId = item->GetTemplate()->Spells[i].SpellId;
+            if ((spellId == SPELL_PVP_TRINKET) != _breaksControl)
+                return false;
+
             itemSpellCooldown = item->GetTemplate()->Spells[i].SpellCooldown;
             itemSpellCategory = item->GetTemplate()->Spells[i].SpellCategory;
             itemSpellCategoryCooldown = item->GetTemplate()->Spells[i].SpellCategoryCooldown;
@@ -675,12 +783,18 @@ bool UseTrinketAction::UseTrinket(Item* item)
 
 Value<Unit*>* BuffOnMainTankAction::GetTargetValue() { return context->GetValue<Unit*>("main tank", spell); }
 
+// See SnareTargetTrigger.
+bool CastSnareSpellAction::isUseful()
+{
+    Unit* target = GetTarget();
+    return target && target->IsPlayer() ? CastAuraSpellAction::isUseful() : CastDebuffSpellAction::isUseful();
+}
+
 bool CastDebuffSpellAction::isUseful()
 {
     Unit* target = GetTarget();
     if (!target || !target->IsAlive() || !target->IsInWorld())
         return false;
 
-    return CastAuraSpellAction::isUseful() &&
-           (target->GetHealth() / AI_VALUE(float, "estimated group dps")) >= needLifeTime;
+    return CastAuraSpellAction::isUseful() && LivesLongEnough(botAI, target, needLifeTime);
 }

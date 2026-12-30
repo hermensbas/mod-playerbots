@@ -7,6 +7,8 @@
 #include "GenericTriggers.h"
 #include "Corpse.h"
 #include "CreatureAI.h"
+#include "EstimatedLifetimeValue.h"
+#include "Formulas.h"
 #include "GenericBuffUtils.h"
 #include "ItemVisitors.h"
 #include "LastSpellCastValue.h"
@@ -14,14 +16,113 @@
 #include "Player.h"
 #include "PlayerbotAI.h"
 #include "PlayerbotAIConfig.h"
+#include "MovementActions.h"
 #include "Playerbots.h"
+#include "UseItemAction.h"
 #include "PositionValue.h"
+#include "PullStrategy.h"
 #include "SharedDefines.h"
+#include "SpellAuraEffects.h"
+#include "SpellTargetsActions.h"
 #include "TargetValue.h"
 #include "TemporarySummon.h"
 #include "ThreatManager.h"
 #include "Timer.h"
+#include "WaitForAttackStrategy.h"
 #include <string>
+
+namespace
+{
+// A target that the bot does not reach is dropped after this time in seconds, and left alone for some time.
+constexpr uint32 UNREACHED_TARGET_TIME = MINUTE;
+constexpr uint32 UNREACHED_TARGET_WAIT = 5 * MINUTE * IN_MILLISECONDS;
+
+// The strength of an enemy against a bot of botLevel, from cmangos OutNumberedTrigger: 100 for an enemy at full
+// health that is at most 3 levels higher, and 100 more for each level above that.
+uint32 GetFoePower(Creature* creature, int32 botLevel)
+{
+    int32 const levelDiff = int32(creature->GetLevel()) - botLevel;
+    uint32 const weight = levelDiff > 3 ? 100 + (levelDiff - 3) * 100 : 100;
+    return uint32(weight * creature->GetHealthPct() / 100.0f);
+}
+}  // namespace
+
+// cmangos PanicTrigger::IsActive.
+bool PanicTrigger::IsActive()
+{
+    // The scripts of the raids tell where to go.
+    if (bot->IsInWorld() && bot->GetMap()->IsRaid())
+        return false;
+
+    if (AI_VALUE2(uint8, "health", "self target") >= sPlayerbotAIConfig.CriticalHealth)
+        return false;
+
+    if (AI_VALUE2(bool, "has mana", "self target") &&
+        AI_VALUE2(uint8, "mana", "self target") >= sPlayerbotAIConfig.LowMana)
+        return false;
+
+    // Not against players, as in cmangos.
+    if (bot->InBattleground() || bot->duel || AI_VALUE(Unit*, "enemy player target"))
+        return false;
+
+    // Unlike cmangos, the bot finishes a fight that is almost won: against enemies that have less health left together
+    // than the bot has.
+    uint32 foePower = 0;
+    for (ObjectGuid const guid : AI_VALUE(GuidVector, "attackers"))
+        if (Creature* creature = botAI->GetCreature(guid))
+            foePower += GetFoePower(creature, bot->GetLevel());
+
+    return foePower > uint32(bot->GetHealthPct());
+}
+
+// cmangos OutNumberedTrigger::IsActive.
+bool OutnumberedTrigger::IsActive()
+{
+    if (!bot->IsInWorld() || bot->IsBeingTeleported() || bot->GetMap()->IsDungeon())
+        return false;
+
+    if (Group* group = bot->GetGroup(); group && (group->isRaidGroup() || botAI->HasGameClientMaster()))
+        return false;
+
+    int32 const botLevel = bot->GetLevel();
+    uint32 friendPower = 100 + uint32(bot->GetHealthPct());
+    uint32 foePower = 0;
+    uint32 grayCount = 0;
+    for (ObjectGuid const guid : AI_VALUE(GuidVector, "attackers"))
+    {
+        Creature* creature = botAI->GetCreature(guid);
+        if (!creature || !creature->IsHostileTo(bot))
+            continue;
+
+        if (creature->GetLevel() <= Acore::XP::GetGrayLevel(botLevel))
+        {
+            ++grayCount;
+            continue;
+        }
+
+        foePower += GetFoePower(creature, botLevel);
+    }
+
+    if (grayCount > 10)
+        foePower += 50 * grayCount;
+
+    // More players only add to friendPower, so the search for them can wait until it matters.
+    if (foePower <= 2 * friendPower)
+        return false;
+
+    for (ObjectGuid const guid : AI_VALUE(GuidVector, "nearest friendly players"))
+    {
+        Unit* player = botAI->GetUnit(guid);
+        if (!player || player == bot || bot->GetExactDist2d(player) >= 10.0f)
+            continue;
+
+        int32 const levelDiff = int32(player->GetLevel()) - botLevel;
+        if (levelDiff > -10)
+            friendPower += uint32(std::max(200 + 20 * levelDiff, levelDiff * 200) * player->GetHealthPct() / 100.0f);
+    }
+
+    return foePower > 2 * friendPower;
+}
 
 bool LowManaTrigger::IsActive()
 {
@@ -43,7 +144,7 @@ bool LowEnergyTrigger::IsActive()
 bool NoPetTrigger::IsActive()
 {
     return bot->GetMinionGUID().IsEmpty() && !AI_VALUE(Unit*, "pet target") && !bot->GetGuardianPet() &&
-           !bot->GetFirstControlled() && !AI_VALUE2(bool, "mounted", "self target");
+           !bot->GetFirstControlled() && !AI_VALUE2(bool, "mounted", "self target") && !AI_VALUE(bool, "pet dismissed");
 }
 
 // Covers controllable guardians as well as real pets, unlike the "pet target" value.
@@ -144,6 +245,19 @@ bool BuffOnPartyTrigger::IsActive()
 
 bool ProtectPartyMemberTrigger::IsActive() { return AI_VALUE(Unit*, "party member to protect"); }
 
+bool DebuffOnAttackerTrigger::IsActive()
+{
+    // These spells take much mana, and they came before the light heals.
+    if (PlayerbotAI::IsHeal(bot) && !context->GetTrigger("healer should attack")->IsActive())
+        return false;
+
+    // The core refuses these spells in Tree of Life.
+    if (bot->GetShapeshiftForm() == FORM_TREE)
+        return false;
+
+    return DebuffTrigger::IsActive();
+}
+
 Value<Unit*>* DebuffOnAttackerTrigger::GetTargetValue()
 {
     return context->GetValue<Unit*>("attacker without aura", spell);
@@ -159,9 +273,48 @@ bool NoAttackersTrigger::IsActive()
     return !AI_VALUE(Unit*, "current target") && AI_VALUE(uint8, "my attacker count") > 0;
 }
 
-bool InvalidTargetTrigger::IsActive() { return AI_VALUE2(bool, "invalid target", "current target"); }
+bool InvalidTargetTrigger::IsActive()
+{
+    if (AI_VALUE2(bool, "invalid target", "current target"))
+        return true;
 
-bool NoTargetTrigger::IsActive() { return !AI_VALUE(Unit*, "current target"); }
+    // cmangos NoTargetTrigger: the bot has a target, but there is no fight, and it has not moved for a minute. It cannot
+    // reach the target, for example a creature under water below it.
+    Unit* target = AI_VALUE(Unit*, "current target");
+    if (!target || target->IsPlayer() || bot->IsInCombat() || !bot->IsAlive() || bot->InBattleground() ||
+        botAI->HasGameClientMaster() || WaitForAttackStrategy::ShouldWait(botAI) ||
+        AI_VALUE2(uint32, "time since last change", "current position") <= UNREACHED_TARGET_TIME)
+        return false;
+
+    // The bot can have rested here before it chose the target.
+    time_t const targetSince = AI_VALUE(time_t, "combat start time");
+    if (!targetSince || time(nullptr) - targetSince <= time_t(UNREACHED_TARGET_TIME))
+        return false;
+
+    LOG_DEBUG("playerbots", "[Unstuck] {} drops its target {}: no fight, and it did not move for a minute",
+              bot->GetName(), target->GetName());
+    botAI->rpgInfo.SetQuestTargetUsed(target->GetGUID(), UNREACHED_TARGET_WAIT);
+    return true;
+}
+
+// cmangos NoTargetTrigger::IsActive. A target that is left over from an earlier fight does not count: with it the bot would
+// never attack another creature.
+bool NoTargetTrigger::IsActive()
+{
+    if (!AI_VALUE(Unit*, "current target") || AI_VALUE2(bool, "invalid target", "current target"))
+        return true;
+
+    if (bot->IsInCombat() || !bot->IsAlive() || bot->GetLootGUID() || WaitForAttackStrategy::ShouldWait(botAI) ||
+        AI_VALUE(bool, "has available loot"))
+        return false;
+
+    PullStrategy const* pull = PullStrategy::Get(botAI);
+    if (pull && pull->HasPullStarted() && time(nullptr) - pull->GetPullStartTime() < PullStrategy::GetMaxPullTime())
+        return false;
+
+    return !bot->isMoving() ||
+           AI_VALUE2(uint32, "time since last change", "current position") > UNREACHED_TARGET_TIME;
+}
 
 bool MyAttackerCountTrigger::IsActive()
 {
@@ -173,7 +326,20 @@ bool MediumThreatTrigger::IsActive()
     if (!AI_VALUE(Unit*, "main tank"))
         return false;
 
-    return MyAttackerCountTrigger::IsActive();
+    if (MyAttackerCountTrigger::IsActive())
+        return true;
+
+    // From cmangos: also when the bot will soon have more threat than the tank. Not in raids: their scripts count on
+    // the rule above.
+    constexpr uint8 HIGH_THREAT = 80;
+    // "main tank" can still be the one of a group that the bot has just left.
+    Group const* group = bot->GetGroup();
+    if (!group || group->isRaidGroup())
+        return false;
+
+    Unit* target = AI_VALUE(Unit*, "current target");
+    return target && target->GetVictim() && !PlayerbotAI::IsTank(bot) &&
+           target->GetThreatMgr().GetThreat(bot) > 0.0f && AI_VALUE2(uint8, "threat", "current target") >= HIGH_THREAT;
 }
 
 bool LowTankThreatTrigger::IsActive()
@@ -201,6 +367,13 @@ bool AoeTrigger::IsActive()
     return HasEnoughAoeTargets(botAI, current_target->GetPosition(), range, static_cast<uint32>(amount));
 }
 
+bool MeleeMediumAoeTrigger::IsActive()
+{
+    constexpr float RANGE = 10.0f;
+    constexpr uint32 MIN_ENEMIES = 3;
+    return HasEnoughAoeTargets(botAI, bot->GetPosition(), RANGE, MIN_ENEMIES);
+}
+
 bool NoFoodTrigger::IsActive()
 {
     bool isRandomBot = sRandomPlayerbotMgr.IsRandomBot(bot);
@@ -221,23 +394,31 @@ bool NoDrinkTrigger::IsActive()
 
 bool TargetInSightTrigger::IsActive() { return AI_VALUE(Unit*, "grind target"); }
 
+// A player is held also when he is nearly dead: then he runs away.
+bool SnareTargetTrigger::IsActive()
+{
+    Unit* target = GetTarget();
+    return target && target->IsPlayer() ? BuffTrigger::IsActive() : DebuffTrigger::IsActive();
+}
+
+bool SnarePlayerTrigger::IsActive()
+{
+    Unit* target = GetTarget();
+    return target && target->IsPlayer() && SnareTargetTrigger::IsActive();
+}
+
 bool DebuffTrigger::IsActive()
 {
     Unit* target = GetTarget();
     if (!target || !target->IsAlive() || !target->IsInWorld())
         return false;
 
-    return BuffTrigger::IsActive() &&
-           (target->GetHealth() / AI_VALUE(float, "estimated group dps")) >= needLifeTime;
+    return BuffTrigger::IsActive() && LivesLongEnough(botAI, target, needLifeTime);
 }
 
 bool DebuffOnBossTrigger::IsActive()
 {
-    if (!DebuffTrigger::IsActive())
-        return false;
-
-    Creature* creature = GetTarget()->ToCreature();
-    return creature && (creature->IsDungeonBoss() || creature->isWorldBoss());
+    return DebuffTrigger::IsActive() && PlayerbotAI::IsBoss(GetTarget());
 }
 
 bool SpellTrigger::IsActive() { return GetTarget(); }
@@ -336,6 +517,10 @@ bool GenericBoostTrigger::IsActive()
 
 bool HealerShouldAttackTrigger::IsActive()
 {
+    // A priest that is a spirit after its death can only heal.
+    if (bot->GetShapeshiftForm() == FORM_SPIRITOFREDEMPTION)
+        return false;
+
     if (botAI->GetNearGroupMemberCount(sPlayerbotAIConfig.SightDistance) <= 1)
         return true;
 
@@ -371,6 +556,13 @@ bool InterruptSpellTrigger::IsActive()
     return SpellTrigger::IsActive() && botAI->IsInterruptableSpellCasting(GetTarget(), getName());
 }
 
+bool NearInterruptSpellTrigger::IsActive()
+{
+    constexpr float RANGE = 8.0f;
+    Unit* target = GetTarget();
+    return target && bot->IsWithinCombatRange(target, RANGE) && InterruptSpellTrigger::IsActive();
+}
+
 bool DeflectSpellTrigger::IsActive()
 {
     Unit* target = GetTarget();
@@ -401,7 +593,7 @@ bool DeflectSpellTrigger::IsActive()
         if (SpellInfo const* tarSpellInfo = spell->GetSpellInfo())
         {
             attackSchool = tarSpellInfo->GetSchoolMask();
-            if (deflectSchool == attackSchool)
+            if (deflectSchool & attackSchool)
                 return true;
         }
     }
@@ -413,6 +605,12 @@ bool AttackerCountTrigger::IsActive() { return AI_VALUE(uint8, "attacker count")
 
 bool HasAuraTrigger::IsActive() { return botAI->HasAura(getName(), GetTarget(), false, false, -1, true); }
 
+bool GrenadeInterruptTrigger::IsActive()
+{
+    Unit* target = AI_VALUE(Unit*, "current target");
+    return target && target->IsNonMeleeSpellCast(false) && bot->GetSkillValue(SKILL_ENGINEERING);
+}
+
 bool LossOfControlTrigger::IsActive()
 {
     return bot->HasAuraType(SPELL_AURA_MOD_STUN) ||
@@ -422,12 +620,40 @@ bool LossOfControlTrigger::IsActive()
            bot->HasAuraType(SPELL_AURA_MOD_CHARM);
 }
 
+bool LongLossOfControlTrigger::IsActive()
+{
+    constexpr int32 LONG_DURATION = 3 * IN_MILLISECONDS;
+
+    for (AuraType const type : {SPELL_AURA_MOD_STUN, SPELL_AURA_MOD_FEAR, SPELL_AURA_MOD_CONFUSE, SPELL_AURA_MOD_CHARM})
+        for (AuraEffect const* effect : bot->GetAuraEffectsByType(type))
+            if (effect->GetBase()->GetDuration() >= LONG_DURATION)
+                return true;
+
+    return false;
+}
+
 bool FearCharmSleepTrigger::IsActive()
 {
     return bot->HasAuraType(SPELL_AURA_MOD_FEAR) ||
            bot->HasAuraType(SPELL_AURA_MOD_CHARM) ||
            bot->HasAuraType(SPELL_AURA_AOE_CHARM) ||
            bot->HasAuraWithMechanic(1 << MECHANIC_SLEEP);
+}
+
+bool CannibalizeTrigger::IsActive()
+{
+    if (AI_VALUE2(uint8, "health", "self target") > sPlayerbotAIConfig.AlmostFullHealth)
+        return false;
+
+    for (ObjectGuid const guid : AI_VALUE(GuidVector, "nearest corpses"))
+    {
+        Creature const* corpse = botAI->GetCreature(guid);
+        if (corpse && corpse->IsWithinDistInMap(bot, INTERACTION_DISTANCE) &&
+            (corpse->GetCreatureTypeMask() & CREATURE_TYPEMASK_HUMANOID_OR_UNDEAD))
+            return true;
+    }
+
+    return false;
 }
 
 bool FearSleepSapTrigger::IsActive()
@@ -468,6 +694,19 @@ bool TimerTrigger::IsActive()
     return false;
 }
 
+bool GatherTimerTrigger::IsActive()
+{
+    // A bot sees them 15 yards around itself, and only a fast mount goes past some of them in two seconds. With a
+    // player it is 5 yards around the player, who runs past them in that time.
+    constexpr uint32 INTERVAL = 2 * IN_MILLISECONDS;
+    constexpr uint32 INTERVAL_WITH_PLAYER = 1 * IN_MILLISECONDS;
+    if (GetMSTimeDiffToNow(_lastCheck) < (botAI->HasGameClientMaster() ? INTERVAL_WITH_PLAYER : INTERVAL))
+        return false;
+
+    _lastCheck = getMSTime();
+    return true;
+}
+
 bool TimerBGTrigger::IsActive()
 {
     time_t now = time(nullptr);
@@ -491,6 +730,10 @@ bool TankAssistTrigger::IsActive()
     Unit* currentTarget = AI_VALUE(Unit*, "current target");
     if (!currentTarget)
         return true;
+
+    // As in NotDpsTargetActiveTrigger: "enemy player near" chooses among players.
+    if (currentTarget->IsPlayer() && currentTarget->IsAlive())
+        return false;
 
     Unit* tankTarget = AI_VALUE(Unit*, "tank target");
     if (!tankTarget || currentTarget == tankTarget)
@@ -517,6 +760,11 @@ bool IsNotBehindTargetTrigger::IsActive()
 bool IsNotFacingTargetTrigger::IsActive()
 {
     if (botAI->HasStrategy("stay", botAI->GetState()))
+        return false;
+
+    // A bot that runs cannot turn: its movement turns it back at once. It tried that on every tick, and used no spell on the
+    // way. A spell turns the bot by itself, so cmangos does not use this rule at all.
+    if (!bot->movespline->Finalized())
         return false;
 
     return !AI_VALUE2(bool, "facing", "current target");
@@ -564,6 +812,12 @@ bool NotDpsTargetActiveTrigger::IsActive()
         Unit* enemy = AI_VALUE(Unit*, "enemy player target");
         if (target == enemy)
             return false;
+
+        // As in cmangos, this rule takes no bot away from an enemy player, "enemy player near" does that. Only the skull of
+        // the group does.
+        Unit* skull = AI_VALUE(Unit*, "rti target");
+        if (target->IsPlayer() && (!skull || skull == target))
+            return false;
     }
 
     Unit* dps = AI_VALUE(Unit*, "dps target");
@@ -576,7 +830,7 @@ bool NotDpsAoeTargetActiveTrigger::IsActive()
     Unit* target = AI_VALUE(Unit*, "current target");
     Unit* enemy = AI_VALUE(Unit*, "enemy player target");
 
-    if (target && target == enemy && target->IsAlive())
+    if (target && target->IsAlive() && (target == enemy || target->IsPlayer()))
         return false;
 
     return dps && target != dps;
@@ -625,10 +879,10 @@ bool CollisionTrigger::IsActive() { return AI_VALUE2(bool, "collision", "self ta
 bool ReturnToStayPositionTrigger::IsActive()
 {
     PositionInfo stayPosition = AI_VALUE(PositionMap&, "position")["stay"];
-    if (stayPosition.isSet())
+    if (stayPosition.isSet() && stayPosition.mapId == bot->GetMapId())
     {
         const float distance = bot->GetDistance(stayPosition.x, stayPosition.y, stayPosition.z);
-        return distance > sPlayerbotAIConfig.FollowDistance;
+        return distance > botAI->GetRange("follow");
     }
 
     return false;
@@ -660,6 +914,8 @@ bool StayTimeTrigger::IsActive()
 
 bool IsMountedTrigger::IsActive() { return AI_VALUE2(bool, "mounted", "self target"); }
 
+bool ShouldSpiritHealerTrigger::IsActive() { return AI_VALUE(bool, "should spirit healer"); }
+
 bool CorpseNearTrigger::IsActive()
 {
     return bot->GetCorpse() && bot->GetCorpse()->IsWithinDistInMap(bot, CORPSE_RECLAIM_RADIUS, true);
@@ -669,20 +925,31 @@ bool IsFallingTrigger::IsActive() { return bot->HasUnitMovementFlag(MOVEMENTFLAG
 
 bool IsFallingFarTrigger::IsActive() { return bot->HasUnitMovementFlag(MOVEMENTFLAG_FALLING_FAR); }
 
+bool AreaDebuffDuringCastTrigger::IsActive()
+{
+    return bot->IsInCombat() && bot->IsMovementPreventedByCasting() &&
+           (AvoidAoeAction::IsAvoidable(bot, AI_VALUE(Aura*, "area debuff")) || AvoidAoeAction::IsInRing(botAI)) &&
+           botAI->HasStrategy("avoid aoe", BOT_STATE_COMBAT);
+}
+
+bool CriticalHealthDuringCastTrigger::IsActive()
+{
+    return bot->IsInCombat() && bot->HasUnitState(UNIT_STATE_CASTING) &&
+           bot->GetHealthPct() < sPlayerbotAIConfig.CriticalHealth && botAI->HasStrategy("potions", BOT_STATE_COMBAT) &&
+           (UseItemAction::FindReadyItem(botAI, "healthstone") ||
+            (!bot->GetLastPotionId() && UseItemAction::FindReadyItem(botAI, "healing potion")));
+}
+
 bool HasAreaDebuffTrigger::IsActive() { return AI_VALUE2(bool, "has area debuff", "self target"); }
 
 Value<Unit*>* BuffOnMainTankTrigger::GetTargetValue() { return context->GetValue<Unit*>("main tank", spell); }
 
 bool AmmoCountTrigger::IsActive()
 {
-    if (bot->GetUInt32Value(PLAYER_AMMO_ID) != 0)
-        return ItemCountTrigger::IsActive();  // Ammo already equipped
-
-    if (botAI->FindAmmo())
-        return true;  // Found ammo in inventory but not equipped
-
-    return ItemCountTrigger::IsActive();
+    return !botAI->HasUsableAmmo();
 }
+
+bool SpellForChosenMemberTrigger::IsActive() { return CastOnChosenMemberAction::FindSpell(botAI).target != nullptr; }
 
 bool NewPetTrigger::IsActive()
 {

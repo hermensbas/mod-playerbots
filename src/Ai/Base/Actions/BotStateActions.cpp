@@ -15,11 +15,20 @@ bool WakeOnCombatStartAction::Execute(Event /*event*/)
     // "invalid target" -> "drop target" on its first tick and drops back to non-combat.
     // Clearing the main AI delay lets the non-combat engine run now; its "dps assist" /
     // "tank assist" / "attack" actions select a target and switch engines the normal way.
+    if (IsCastInTheWay())
+        bot->CastStop();
+
     botAI->ResetActionDuration();
     return true;
 }
 
 bool WakeOnCombatStartAction::isUseful()
 {
-    return botAI->GetState() != BOT_STATE_COMBAT && botAI->IsActionDurationActive();
+    return botAI->GetState() != BOT_STATE_COMBAT && (botAI->IsActionDurationActive() || IsCastInTheWay());
+}
+
+// From cmangos: an attack on the bot ends the spell of the time before the fight, such as its hearthstone.
+bool WakeOnCombatStartAction::IsCastInTheWay()
+{
+    return bot->IsNonMeleeSpellCast(false) && !bot->getAttackers().empty();
 }

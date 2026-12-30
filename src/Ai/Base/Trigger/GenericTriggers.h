@@ -202,6 +202,15 @@ public:
     bool IsActive() override;
 };
 
+// For a spell that only reaches the enemies around the bot.
+class NearInterruptSpellTrigger : public InterruptSpellTrigger
+{
+public:
+    NearInterruptSpellTrigger(PlayerbotAI* botAI, std::string const spell) : InterruptSpellTrigger(botAI, spell) {}
+
+    bool IsActive() override;
+};
+
 class DeflectSpellTrigger : public SpellTrigger
 {
 public:
@@ -305,6 +314,15 @@ class HighAoeTrigger : public AoeTrigger
 {
 public:
     HighAoeTrigger(PlayerbotAI* botAI) : AoeTrigger(botAI, 4, 8.0f) {}
+};
+
+// Enemies around the bot, and not around its target.
+class MeleeMediumAoeTrigger : public Trigger
+{
+public:
+    MeleeMediumAoeTrigger(PlayerbotAI* botAI) : Trigger(botAI, "melee medium aoe") {}
+
+    bool IsActive() override;
 };
 
 class BuffTrigger : public SpellTrigger
@@ -412,6 +430,7 @@ public:
                             float needLifeTime = 8.0f)
         : DebuffTrigger(botAI, spell, 1, checkIsOwner, needLifeTime) {}
 
+    bool IsActive() override;
     Value<Unit*>* GetTargetValue() override;
     std::string const getName() override { return spell + " on attacker"; }
 };
@@ -511,8 +530,36 @@ class SnareTargetTrigger : public DebuffTrigger
 public:
     SnareTargetTrigger(PlayerbotAI* botAI, std::string const spell) : DebuffTrigger(botAI, spell) {}
 
+    bool IsActive() override;
     Value<Unit*>* GetTargetValue() override;
     std::string const getName() override { return spell + " on snare target"; }
+};
+
+// Only for an enemy player. Against a creature the spell would take the place of a better one.
+class SnarePlayerTrigger : public SnareTargetTrigger
+{
+public:
+    SnarePlayerTrigger(PlayerbotAI* botAI, std::string const spell) : SnareTargetTrigger(botAI, spell) {}
+
+    bool IsActive() override;
+};
+
+// Almost dead, without mana for a way out, and the enemies have more health left than the bot.
+class PanicTrigger : public Trigger
+{
+public:
+    PanicTrigger(PlayerbotAI* botAI) : Trigger(botAI, "panic") {}
+
+    bool IsActive() override;
+};
+
+// The enemies that attack the bot are more than two times as strong as the bot and the players next to it.
+class OutnumberedTrigger : public Trigger
+{
+public:
+    OutnumberedTrigger(PlayerbotAI* botAI) : Trigger(botAI, "outnumbered") {}
+
+    bool IsActive() override;
 };
 
 class LowManaTrigger : public Trigger
@@ -632,6 +679,18 @@ private:
     time_t lastCheck;
 };
 
+// To look for herbs, ore and skins. cmangos does it with "timer", each second.
+class GatherTimerTrigger : public Trigger
+{
+public:
+    GatherTimerTrigger(PlayerbotAI* botAI) : Trigger(botAI, "gather timer") {}
+
+    bool IsActive() override;
+
+private:
+    uint32 _lastCheck = 0;
+};
+
 class TimerBGTrigger : public Trigger
 {
 public:
@@ -726,6 +785,15 @@ public:
     bool IsActive() override;
 };
 
+// An engineer sees a cast that a grenade can stop.
+class GrenadeInterruptTrigger : public Trigger
+{
+public:
+    GrenadeInterruptTrigger(PlayerbotAI* botAI) : Trigger(botAI, "grenade interrupt", 1) {}
+
+    bool IsActive() override;
+};
+
 class LossOfControlTrigger : public Trigger
 {
 public:
@@ -734,10 +802,27 @@ public:
     bool IsActive() override;
 };
 
+// Not a root and not a short stun: the trinket against it is ready only every two minutes.
+class LongLossOfControlTrigger : public Trigger
+{
+public:
+    LongLossOfControlTrigger(PlayerbotAI* botAI) : Trigger(botAI, "long loss of control", 1) {}
+    bool IsActive() override;
+};
+
 class FearCharmSleepTrigger : public Trigger
 {
 public:
     FearCharmSleepTrigger(PlayerbotAI* botAI) : Trigger(botAI, "fear charm sleep", 1) {}
+
+    bool IsActive() override;
+};
+
+// Hurt, and beside the corpse of a humanoid or an undead.
+class CannibalizeTrigger : public Trigger
+{
+public:
+    CannibalizeTrigger(PlayerbotAI* botAI) : Trigger(botAI, "cannibalize", 1) {}
 
     bool IsActive() override;
 };
@@ -900,6 +985,14 @@ public:
     bool IsActive() override;
 };
 
+class ShouldSpiritHealerTrigger : public Trigger
+{
+public:
+    ShouldSpiritHealerTrigger(PlayerbotAI* botAI) : Trigger(botAI, "should spirit healer", 1 * IN_MILLISECONDS) {}
+
+    bool IsActive() override;
+};
+
 class CorpseNearTrigger : public Trigger
 {
 public:
@@ -921,6 +1014,22 @@ class IsFallingFarTrigger : public Trigger
 public:
     IsFallingFarTrigger(PlayerbotAI* botAI) : Trigger(botAI, "falling far", 10 * IN_MILLISECONDS) {}
 
+    bool IsActive() override;
+};
+
+/// In a fire, or in the ring of a cast, and the next action would wait for the end of the cast of the bot.
+class AreaDebuffDuringCastTrigger : public Trigger
+{
+public:
+    AreaDebuffDuringCastTrigger(PlayerbotAI* botAI) : Trigger(botAI, "area debuff during cast") {}
+    bool IsActive() override;
+};
+
+/// The same for a healthstone and a potion.
+class CriticalHealthDuringCastTrigger : public Trigger
+{
+public:
+    CriticalHealthDuringCastTrigger(PlayerbotAI* botAI) : Trigger(botAI, "critical health during cast") {}
     bool IsActive() override;
 };
 
@@ -956,6 +1065,15 @@ public:
     ResurrectPendingTrigger(PlayerbotAI* botAI) : Trigger(botAI, "resurrect request pending") {}
 
     bool IsActive() override { return bot->isResurrectRequested(); }
+};
+
+// "boost target", "revive target" and "buff target"
+class SpellForChosenMemberTrigger : public Trigger
+{
+public:
+    SpellForChosenMemberTrigger(PlayerbotAI* botAI) : Trigger(botAI, "spell for chosen member") {}
+
+    bool IsActive() override;
 };
 
 class NewPetTrigger : public Trigger

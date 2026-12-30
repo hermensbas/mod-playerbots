@@ -14,8 +14,6 @@
 #include "RTSCValues.h"
 #include "RtscAction.h"
 
-std::set<uint32> const FISHING_SPELLS = {7620, 7731, 7732, 18248, 33095, 51294};
-
 Creature* SeeSpellAction::CreateWps(Player* wpOwner, float x, float y, float z, float o, uint32 entry, Creature* /*lastWp*/,
                                     bool important)
 {
@@ -58,16 +56,6 @@ bool SeeSpellAction::Execute(Event event)
 
     // if (!botAI->HasStrategy("RTSC", botAI->GetState()))
     //     return false;
-
-    if (FISHING_SPELLS.find(spellId) != FISHING_SPELLS.end())
-    {
-        if (AI_VALUE(bool, "can fish") && sPlayerbotAIConfig.EnableFishingWithMaster)
-        {
-            botAI->ChangeStrategy("+master fishing", BOT_STATE_NON_COMBAT);
-            return true;
-        }
-        return false;
-    }
 
     if (spellId != RTSC_MOVE_SPELL)
         return false;
@@ -162,14 +150,11 @@ bool SeeSpellAction::MoveToSpell(WorldPosition& spellPosition, bool inFormation)
     if (inFormation)
         SetFormationOffset(spellPosition);
 
-    if (botAI->HasStrategy("stay", botAI->GetState()))
-    {
-        PositionMap& posMap = AI_VALUE(PositionMap&, "position");
-        PositionInfo stayPosition = posMap["stay"];
-
-        stayPosition.Set(spellPosition.GetPositionX(), spellPosition.GetPositionY(), spellPosition.GetPositionZ(), spellPosition.GetMapId());
-        posMap["stay"] = stayPosition;
-    }
+    // The new place of a bot that stays or guards.
+    for (char const* order : {"stay", "guard"})
+        if (botAI->HasStrategy(order, botAI->GetState()))
+            AI_VALUE(PositionMap&, "position")[order].Set(spellPosition.GetPositionX(), spellPosition.GetPositionY(),
+                                                          spellPosition.GetPositionZ(), spellPosition.GetMapId());
 
     if (bot->IsWithinLOS(spellPosition.GetPositionX(), spellPosition.GetPositionY(), spellPosition.GetPositionZ()))
         return MoveNear(spellPosition.GetMapId(), spellPosition.GetPositionX(), spellPosition.GetPositionY(), spellPosition.GetPositionZ(), 0);
@@ -181,12 +166,14 @@ bool SeeSpellAction::MoveToSpell(WorldPosition& spellPosition, bool inFormation)
 void SeeSpellAction::SetFormationOffset(WorldPosition& spellPosition)
 {
     Player* master = botAI->GetMaster();
+    if (!botAI->IsSafe(master))
+        return;
 
     Formation* formation = AI_VALUE(Formation*, "formation");
 
     WorldLocation formationLocation = formation->GetLocation();
 
-    if (formationLocation.GetPositionX() != 0 || formationLocation.GetPositionY() != 0)
+    if (!Formation::IsNullLocation(formationLocation))
     {
         spellPosition -= WorldPosition(master);
         spellPosition += formationLocation;

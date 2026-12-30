@@ -18,6 +18,9 @@ public:
 
     bool Execute(Event event) override;
     bool isUseful() override;
+
+private:
+    bool IsCastInTheWay();
 };
 
 #endif

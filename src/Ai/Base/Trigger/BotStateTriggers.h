@@ -8,6 +8,7 @@
 #define _PLAYERBOT_BOTSTATETRIGGERS_H
 
 #include "Trigger.h"
+#include "Value.h"
 
 class PlayerbotAI;
 
@@ -19,6 +20,8 @@ public:
     bool IsActive() override;
 
 private:
+    // The reactions check this 10 times a second. A search for the name of the value takes longer than the check.
+    Value<GuidVector>* attackers = nullptr;
     bool hadAttackers = false;
 };
 

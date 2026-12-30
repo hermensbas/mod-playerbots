@@ -11,6 +11,7 @@
 #include <string>
 
 class PlayerbotAI;
+class SpellInfo;
 
 class PetsAction : public Action
 {
@@ -19,7 +20,14 @@ public:
 
     bool Execute(Event event) override;
 
+    // The other way around, and it stays so.
+    static void ChangeAutocast(PlayerbotAI* botAI, SpellInfo const* spellInfo);
+
 private:
+    bool Call();
+    bool Dismiss();
+    bool ChangeAutocastOf(std::string const& spell);
+
     std::string defaultCmd;
 };
 

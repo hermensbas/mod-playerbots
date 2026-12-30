@@ -4,6 +4,8 @@
  * or (at your option) any later version.
  */
 
+#include "ChatHelper.h"
+#include "PetOrderValues.h"
 #include "PetsAction.h"
 #include "CharmInfo.h"
 #include "Creature.h"
@@ -71,6 +73,11 @@ bool IsTaunt(SpellInfo const* spellInfo)
 
 bool ShouldAutocast(Player* bot, SpellInfo const* spellInfo)
 {
+    AiObjectContext* context = GET_PLAYERBOT_AI(bot)->GetAiObjectContext();
+    PetAutocast const& orders = AI_VALUE(PetAutocast&, "pet autocast");
+    if (auto const order = orders.find(sSpellMgr->GetFirstSpellInChain(spellInfo->Id)); order != orders.end())
+        return order->second;
+
     if (std::find(disabledPetSpells.begin(), disabledPetSpells.end(), spellInfo->Id) != disabledPetSpells.end())
         return false;
 
@@ -143,6 +150,85 @@ bool TogglePetAutocast(Player* bot, Pet* pet)
 }
 }  // namespace
 
+void PetsAction::ChangeAutocast(PlayerbotAI* botAI, SpellInfo const* spellInfo)
+{
+    Pet* pet = botAI->GetBot()->GetPet();
+    if (!pet)
+        return;
+
+    bool const isOn = std::ranges::find(pet->m_autospells, spellInfo->Id) != pet->m_autospells.end();
+    AiObjectContext* context = botAI->GetAiObjectContext();
+    AI_VALUE(PetAutocast&, "pet autocast")[sSpellMgr->GetFirstSpellInChain(spellInfo->Id)] = !isOn;
+    pet->ToggleAutocast(spellInfo, !isOn);
+    if (CharmInfo* charmInfo = pet->GetCharmInfo())
+        charmInfo->SetSpellAutocast(spellInfo, !isOn);
+
+    if (!botAI->GetBot()->GetCharmGUID())
+        botAI->GetBot()->PetSpellInitialize();
+
+    botAI->TellMaster((isOn ? "My pet no longer uses " : "My pet uses ") + ChatHelper::FormatSpell(spellInfo));
+}
+
+bool PetsAction::ChangeAutocastOf(std::string const& spell)
+{
+    Pet* pet = bot->GetPet();
+    uint32 const spellId = AI_VALUE2(uint32, "spell id", spell);
+    SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
+    if (!pet || !spellInfo || !pet->HasSpell(spellId) || !spellInfo->IsAutocastable())
+    {
+        botAI->TellError("I have no pet that can use " + (spell.empty() ? "this" : spell) + " on its own");
+        return false;
+    }
+
+    ChangeAutocast(botAI, spellInfo);
+    return true;
+}
+
+bool PetsAction::Call()
+{
+    SET_AI_VALUE(bool, "pet dismissed", false);
+    if (!bot->GetGuardianPet() && bot->IsClass(CLASS_HUNTER) && !botAI->DoSpecificAction("call pet", Event(), true))
+    {
+        botAI->TellError("I cannot call my pet now");
+        return false;
+    }
+
+    botAI->TellMaster("I call my pet");
+    return true;
+}
+
+bool PetsAction::Dismiss()
+{
+    Guardian* pet = bot->GetGuardianPet();
+    if (!pet)
+    {
+        botAI->TellError("I have no pet with me");
+        return false;
+    }
+
+    if (bot->IsClass(CLASS_HUNTER))
+    {
+        if (bot->isMoving())
+            bot->StopMoving();
+
+        if (!botAI->CastSpell("dismiss pet", bot))
+        {
+            botAI->TellError("I cannot dismiss my pet now");
+            return false;
+        }
+    }
+    else
+    {
+        WorldPacket packet(CMSG_PET_ACTION);
+        packet << pet->GetGUID() << uint32(MAKE_UNIT_ACTION_BUTTON(COMMAND_ABANDON, ACT_COMMAND)) << ObjectGuid::Empty;
+        bot->GetSession()->HandlePetAction(packet);
+    }
+
+    SET_AI_VALUE(bool, "pet dismissed", true);
+    botAI->TellMaster("I dismiss my pet");
+    return true;
+}
+
 bool PetsAction::Execute(Event event)
 {
     // Extract the command parameter from the event (e.g., "aggressive", "defensive", "attack", etc.)
@@ -154,10 +240,21 @@ bool PetsAction::Execute(Event event)
     {
         // If no parameter is provided, show usage instructions and return.
         std::string text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "pet_usage_error", "Usage: pet <aggressive|defensive|passive|stance|attack|follow|stay>", {});
+            "pet_usage_error",
+            "Usage: pet <aggressive|defensive|passive|stance|attack|follow|stay|call|dismiss|autocast [spell]>", {});
         botAI->TellError(text);
         return false;
     }
+
+    // From cmangos.
+    if (param == "call")
+        return Call();
+
+    if (param == "dismiss")
+        return Dismiss();
+
+    if (std::string const autocast = "autocast"; param.starts_with(autocast))
+        return ChangeAutocastOf(Acore::String::Trim(param.substr(autocast.size())));
 
     Player* bot = botAI->GetBot();
 
@@ -237,7 +334,7 @@ bool PetsAction::Execute(Event event)
             }
             std::string text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
                 "pet_stance_report", "Current stance of %type \"%name\": %stance.",
-                {{"type", type}, {"name", name}, {"stance", stance}});
+                {{"%type", type}, {"%name", name}, {"%stance", stance}});
             botAI->TellMaster(text);
         }
         return true;
@@ -405,8 +502,8 @@ bool PetsAction::Execute(Event event)
         std::string text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
             "pet_unknown_command_error",
             "Unknown pet command: %param. "
-            "Use: pet <aggressive|defensive|passive|stance|attack|follow|stay>",
-            {{"param", param}});
+            "Use: pet <aggressive|defensive|passive|stance|attack|follow|stay|call|dismiss|autocast [spell]>",
+            {{"%param", param}});
         botAI->TellError(text);
         return false;
     }
@@ -425,7 +522,7 @@ bool PetsAction::Execute(Event event)
     {
         std::string text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
             "pet_stance_set_success", "Pet stance set to %stance.",
-            {{"stance", stanceText}});
+            {{"%stance", stanceText}});
         botAI->TellMaster(text);
     }
 

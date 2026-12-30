@@ -28,14 +28,17 @@ public:
     bool isPossible() override;
     ActionThreatType getThreatType() override { return ActionThreatType::Single; }
 
-    std::vector<NextAction> getPrerequisites() override
-    {
-        return {};
-    }
+    std::vector<NextAction> getPrerequisites() override;
+    bool HasToComeCloser() override;
 
     std::string const getSpell() { return spell; }
 
 protected:
+    // Whether the target of this spell is the group member that needs a heal most. A bot walks to that one too.
+    bool IsForHurtMember();
+    // A buff for somebody in the group: the bot walks up to its range too.
+    virtual bool IsBuffForMember() { return false; }
+
     std::string spell;
     float range;
 };
@@ -257,6 +260,7 @@ public:
 
     Value<Unit*>* GetTargetValue() override;
     std::string const getName() override { return PartyMemberActionNameSupport::getName(); }
+    bool IsBuffForMember() override { return true; }
 };
 
 class GroupBuffOnPartyAction : public GroupBuffSpellAction, public PartyMemberActionNameSupport
@@ -274,11 +278,14 @@ class CastShootAction : public CastSpellAction
 public:
     CastShootAction(PlayerbotAI* botAI);
 
+    bool isUseful() override;
     bool isPossible() override;
     bool Execute(Event event) override;
     ActionThreatType getThreatType() override { return ActionThreatType::None; }
 
 private:
+    void UpdateWeapon();
+
     uint32 shootSpellId;
 };
 
@@ -294,6 +301,12 @@ public:
     CastGiftOfTheNaaruAction(PlayerbotAI* botAI) : CastHealingSpellAction(botAI, "gift of the naaru") {}
 };
 
+class CastCannibalizeAction : public CastHealingSpellAction
+{
+public:
+    CastCannibalizeAction(PlayerbotAI* botAI) : CastHealingSpellAction(botAI, "cannibalize") {}
+};
+
 class CastArcaneTorrentAction : public CastBuffSpellAction
 {
 public:
@@ -304,6 +317,16 @@ class CastWarStompAction : public CastMeleeSpellAction
 {
 public:
     CastWarStompAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "war stomp") {}
+};
+
+// Outside dungeons it ends the fight of a night elf. It holds until the bot moves or does something.
+class CastShadowmeldAction : public CastBuffSpellAction
+{
+public:
+    CastShadowmeldAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "shadowmeld") {}
+
+    bool isUseful() override;
+    bool Execute(Event event) override;
 };
 
 class CastBloodFuryAction : public CastBuffSpellAction
@@ -352,18 +375,35 @@ public:
     std::string const GetTargetName() override { return "self target"; }
 };
 
-class UseTrinketAction : public Action
+class TrinketAction : public Action
 {
 public:
-    UseTrinketAction(PlayerbotAI* botAI) : Action(botAI, "use trinket") {}
+    TrinketAction(PlayerbotAI* botAI, std::string const name, bool breaksControl)
+        : Action(botAI, name), _breaksControl(breaksControl)
+    {
+    }
+
     bool Execute(Event event) override;
 
-protected:
+private:
     bool UseTrinket(Item* trinket);
 
-private:
+    bool const _breaksControl;
     std::unordered_map<uint64, uint32> trinketItemCooldownExpiries;
     std::unordered_map<uint32, uint32> trinketCategoryCooldownExpiries;
+};
+
+class UseTrinketAction : public TrinketAction
+{
+public:
+    UseTrinketAction(PlayerbotAI* botAI) : TrinketAction(botAI, "use trinket", false) {}
+};
+
+// The trinket that ends a stun or a fear.
+class UsePvpTrinketAction : public TrinketAction
+{
+public:
+    UsePvpTrinketAction(PlayerbotAI* botAI) : TrinketAction(botAI, "use pvp trinket", true) {}
 };
 
 class CastSpellOnEnemyHealerAction : public CastSpellAction
@@ -380,6 +420,7 @@ class CastSnareSpellAction : public CastDebuffSpellAction
 public:
     CastSnareSpellAction(PlayerbotAI* botAI, std::string const spell) : CastDebuffSpellAction(botAI, spell) {}
 
+    bool isUseful() override;
     Value<Unit*>* GetTargetValue() override;
     std::string const getName() override { return spell + " on snare target"; }
     ActionThreatType getThreatType() override { return ActionThreatType::None; }

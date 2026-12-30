@@ -5,10 +5,16 @@
  */
 
 #include "CastCustomSpellAction.h"
+#include "BotEventCounter.h"
+#include "CharacterCache.h"
 #include "ChatHelper.h"
+#include "CraftValue.h"
 #include "Event.h"
+#include "GameTime.h"
+#include "Group.h"
 #include "ItemUsageValue.h"
 #include "Playerbots.h"
+#include "StatsWeightCalculator.h"
 #include "ServerFacade.h"
 
 size_t FindLastSeparator(std::string const text, std::string const sep)
@@ -32,6 +38,9 @@ static inline void ltrim(std::string& s)
 
 bool CastCustomSpellAction::Execute(Event event)
 {
+    // What the player asks for is not for show (CraftRandomItemAction).
+    botAI->rpgInfo.itemForShow = 0;
+
     // only allow proper vehicle seats
     if (botAI->IsInVehicle() && !botAI->IsInVehicle(false, false, true))
         return false;
@@ -39,6 +48,13 @@ bool CastCustomSpellAction::Execute(Event event)
     Player* master = GetMaster();
     Unit* target = nullptr;
     std::string text = event.getParam();
+    if (text.empty())
+        text = qualifier;
+
+    // The spells for its demons and mounts have a name with "summon" too.
+    if (std::string const summon = "summon"; bot->IsClass(CLASS_WARLOCK) && text.starts_with(summon) &&
+        (text.size() == summon.size() || text[summon.size()] == ' ') && !AI_VALUE2(uint32, "spell id", text))
+        return SummonMember(Acore::String::Trim(text.substr(summon.size())));
 
     GuidVector gos = chat->parseGameobjects(text);
     if (!gos.empty())
@@ -76,6 +92,13 @@ bool CastCustomSpellAction::Execute(Event event)
                 {
                     if (Player* targetPlayer = ObjectAccessor::FindPlayerByName(targetName))
                     {
+                        // No spell reaches another map, and the thread of that map changes the player meanwhile.
+                        if (!botAI->IsSafe(targetPlayer))
+                        {
+                            botAI->TellError("Cannot cast " + truncatedText + " on " + targetPlayer->GetName());
+                            return false;
+                        }
+
                         target = targetPlayer;
                         text = truncatedText;
                     }
@@ -106,6 +129,7 @@ bool CastCustomSpellAction::Execute(Event event)
             itemTarget = *items.begin();
         else
         {
+            castCount = std::max(1, atoi(param.c_str()));
             if (atoi(param.c_str()) > 0)
                 text = text.substr(0, pos);
         }
@@ -130,15 +154,32 @@ bool CastCustomSpellAction::Execute(Event event)
         return false;
     }
 
-    if (target != bot && !bot->HasInArc(CAST_ANGLE_IN_FRONT, target, sPlayerbotAIConfig.SightDistance))
+    if (target != bot && !bot->HasInArc(CAST_ANGLE_IN_FRONT, target))
     {
         ServerFacade::instance().SetFacingTo(bot, target);
         botAI->SetNextCheckDelay(sPlayerbotAIConfig.ReactDelay);
 
-        msg << "cast " << text;
+        // With the number of casts.
+        msg << "cast " << event.getParam();
         botAI->HandleCommand(CHAT_MSG_WHISPER, msg.str(), master);
         return true;
     }
+
+    // From cmangos: it ends its walk, its ride and its form for the spell.
+    if (botAI->IsAirborne())
+    {
+        botAI->LandMount();
+        botAI->TellError("I am in the air, and land first");
+        return false;
+    }
+
+    if (bot->isMoving() && spellInfo->CalcCastTime(bot))
+        bot->StopMoving();
+
+    if (bot->IsMounted() && !spellInfo->HasAttribute(SPELL_ATTR0_ALLOW_WHILE_MOUNTED))
+        bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
+
+    botAI->LeaveFormFor(spellInfo);
 
     std::ostringstream spellName;
     spellName << ChatHelper::FormatSpell(spellInfo) << " on ";
@@ -184,6 +225,76 @@ bool CastCustomSpellAction::Execute(Event event)
     }
 
     return result;
+}
+
+// From cmangos: any warlock can do it, without the portal, the spell and a soul shard. Three members must be there.
+bool CastCustomSpellAction::SummonMember(std::string name)
+{
+    constexpr uint32 MEMBERS_NEEDED = 3;
+    auto const refuse = [this](std::string const& text)
+    {
+        botAI->TellError(text);
+        return false;
+    };
+
+    Player const* master = GetMaster();
+    ObjectGuid guid = master ? master->GetTarget() : ObjectGuid();
+    if (!name.empty())
+        guid = normalizePlayerName(name) ? sCharacterCache->GetCharacterGuidByName(name) : ObjectGuid();
+
+    Group const* group = bot->GetGroup();
+    if (!guid || guid == bot->GetGUID() || !group || !group->IsMember(guid))
+        return refuse("I can only summon a member of my group. Say: cast summon <name>");
+
+    // cmangos also summons in a battleground. There it would be unfair to the other side.
+    if (bot->IsInCombat() || bot->InBattleground())
+        return refuse("I cannot summon here and now");
+
+    uint32 members = 0;
+    for (GroupReference const* ref = group->GetFirstMember(); ref; ref = ref->next())
+        if (Player* member = ref->GetSource(); botAI->IsSafe(member) &&
+            bot->IsWithinDistInMap(member, sPlayerbotAIConfig.ReactDistance))
+            ++members;
+
+    if (members < MEMBERS_NEEDED)
+        return refuse("I need two others of our group here for the ritual");
+
+    // The member can be on another map.
+    botAI->RunInWorldThread(
+        [guid](Player* bot)
+        {
+            PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
+            Player* target = ObjectAccessor::FindPlayer(guid);
+            if (!target)
+            {
+                botAI->TellError("I cannot find them");
+                return;
+            }
+
+            // Who is dead or in a fight cannot answer, and a bot does not ask again. A player can still do it later.
+            if (PlayerbotAI* targetAI = GET_PLAYERBOT_AI(target); targetAI && !IsSelfBot(target) &&
+                                                                  !target->InBattleground() &&
+                                                                  (!target->IsAlive() || target->IsInCombat()))
+            {
+                targetAI->TeleportTo(bot->GetWorldLocation(), false);
+                botAI->TellMaster("I summon " + target->GetName());
+                return;
+            }
+
+            if (target->GetSummonExpireTimer() > GameTime::GetGameTime().count())
+            {
+                botAI->TellError(target->GetName() + " already has a summon to answer");
+                return;
+            }
+
+            // As Spell::EffectSummonPlayer.
+            target->SetSummonPoint(bot);
+            WorldPacket data(SMSG_SUMMON_REQUEST, 8 + 4 + 4);
+            data << bot->GetGUID() << uint32(bot->GetZoneId()) << uint32(MAX_PLAYER_SUMMON_DELAY * IN_MILLISECONDS);
+            target->SendDirectMessage(&data);
+            botAI->TellMaster("I summon " + target->GetName());
+        });
+    return true;
 }
 
 bool CastCustomNcSpellAction::isUseful() { return !bot->IsInCombat(); }
@@ -289,7 +400,7 @@ bool CastRandomSpellAction::Execute(Event event)
 
         if (isCast)
         {
-            if (MultiCast && ((wo && bot->HasInArc(CAST_ANGLE_IN_FRONT, wo, sPlayerbotAIConfig.SightDistance))))
+            if (MultiCast && ((wo && bot->HasInArc(CAST_ANGLE_IN_FRONT, wo))))
             {
                 std::ostringstream cmd;
                 cmd << "castnc " << chat->FormatWorldobject(wo) + " " << spellId << " " << 19;
@@ -302,33 +413,6 @@ bool CastRandomSpellAction::Execute(Event event)
     return false;
 }
 
-bool CraftRandomItemAction::AcceptSpell(SpellInfo const* spellInfo)
-{
-    return spellInfo->Effects[EFFECT_0].Effect == SPELL_EFFECT_CREATE_ITEM && spellInfo->ReagentCount[EFFECT_0] > 0 &&
-           spellInfo->SchoolMask == 0;
-}
-
-uint32 CraftRandomItemAction::GetSpellPriority(SpellInfo const* spellInfo)
-{
-    if (spellInfo->Effects[EFFECT_0].Effect != SPELL_EFFECT_CREATE_ITEM)
-    {
-        uint32 newItemId = spellInfo->Effects[EFFECT_0].ItemType;
-        if (newItemId)
-        {
-            ItemUsage usage = AI_VALUE2(ItemUsage, "item usage", newItemId);
-
-            if (usage == ITEM_USAGE_REPLACE || usage == ITEM_USAGE_EQUIP || usage == ITEM_USAGE_AMMO ||
-                usage == ITEM_USAGE_QUEST || usage == ITEM_USAGE_SKILL || usage == ITEM_USAGE_USE)
-                return 10;
-        }
-
-        if (ItemUsageValue::SpellGivesSkillUp(spellInfo->Id, bot))
-            return 8;
-    }
-
-    return 1;
-}
-
 bool CastRandomSpellAction::castSpell(uint32 spellId, WorldObject* wo)
 {
     if (wo->GetGUID().IsUnit())
@@ -339,6 +423,9 @@ bool CastRandomSpellAction::castSpell(uint32 spellId, WorldObject* wo)
 
 bool DisEnchantRandomItemAction::Execute(Event /*event*/)
 {
+    if (bot->IsMounted() || bot->isMoving())
+        return false;
+
     std::vector<Item*> items =
         AI_VALUE2(std::vector<Item*>, "inventory items", "usage " + std::to_string(ITEM_USAGE_DISENCHANT));
     std::reverse(items.begin(), items.end());
@@ -348,7 +435,7 @@ bool DisEnchantRandomItemAction::Execute(Event /*event*/)
         // Don't touch rare+ items if with real player/guild
         if ((botAI->HasGameClientMaster() || botAI->IsInRealGuild()) &&
             item->GetTemplate()->Quality > ITEM_QUALITY_UNCOMMON)
-            return false;
+            continue;
 
         if (CastCustomSpellAction::Execute(
                 Event("disenchant random item", "13262 " + chat->FormatQItem(item->GetEntry()))))
@@ -366,18 +453,116 @@ bool DisEnchantRandomItemAction::isUseful()
 
 bool EnchantRandomItemAction::isUseful() { return botAI->HasSkill(SKILL_ENCHANTING) && !bot->IsInCombat(); }
 
-bool EnchantRandomItemAction::AcceptSpell(SpellInfo const* spellInfo)
+std::pair<SpellInfo const*, Item*> EnchantRandomItemAction::FindBest(PlayerbotAI* botAI, Player* owner)
 {
-    return spellInfo->Effects[EFFECT_0].Effect == SPELL_EFFECT_ENCHANT_ITEM && spellInfo->ReagentCount[EFFECT_0] > 0;
-}
-
-uint32 EnchantRandomItemAction::GetSpellPriority(SpellInfo const* spellInfo)
-{
-    if (spellInfo->Effects[EFFECT_0].Effect == SPELL_EFFECT_ENCHANT_ITEM)
+    Player* bot = botAI->GetBot();
+    bool const isFree = SpellToCraftValue::IsFreeCrafter(botAI);
+    ItemOrders const& orders = botAI->GetAiObjectContext()->GetValue<ItemOrders&>("item orders")->Get();
+    // "keep [item]" also means: leave it as it is.
+    auto const isKept = [&orders, bot, owner](Item const* item)
     {
-        if (AI_VALUE2(Item*, "item for spell", spellInfo->Id) && ItemUsageValue::SpellGivesSkillUp(spellInfo->Id, bot))
-            return 10;
+        auto const order = orders.find(item->GetEntry());
+        return owner == bot && order != orders.end() && order->second == ItemOrder::Keep;
+    };
+    StatsWeightCalculator calculator(owner);
+    SpellInfo const* bestSpell = nullptr;
+    Item* bestItem = nullptr;
+    float bestGain = 0.0f;
+    for (auto const& [spellId, spell] : bot->GetSpellMap())
+    {
+        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
+        if (!spellInfo || spellInfo->Effects[EFFECT_0].Effect != SPELL_EFFECT_ENCHANT_ITEM ||
+            !spellInfo->ReagentCount[EFFECT_0] || !bot->HasSpell(spellId) ||
+            !SpellToCraftValue::HasTools(bot, spellInfo) ||
+            (!isFree && !HasReagentsForValue::CountCasts(bot, spellInfo)))
+            continue;
+
+        for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)
+        {
+            // A rune is better for a death knight than any enchantment.
+            if (owner->IsClass(CLASS_DEATH_KNIGHT) &&
+                (slot == EQUIPMENT_SLOT_MAINHAND || slot == EQUIPMENT_SLOT_OFFHAND))
+                continue;
+
+            Item* item = owner->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
+            if (!item || isKept(item) || !item->IsFitToSpellRequirements(spellInfo) ||
+                item->GetTemplate()->ItemLevel < spellInfo->BaseLevel)
+                continue;
+
+            auto const getScore = [&calculator, item](uint32 enchantId)
+            {
+                ItemTemplate const* proto = item->GetTemplate();
+                return enchantId ? calculator.CalculateEnchant(enchantId, proto->Delay, proto->IsRangedWeapon()) : 0.0f;
+            };
+            float const gain = getScore(spellInfo->Effects[EFFECT_0].MiscValue) -
+                               getScore(item->GetEnchantmentId(PERM_ENCHANTMENT_SLOT));
+            if (gain > bestGain)
+            {
+                bestGain = gain;
+                bestSpell = spellInfo;
+                bestItem = item;
+            }
+        }
     }
 
-    return 1;
+    return {bestSpell, bestItem};
+}
+
+// From cmangos: something in its bags that it does not need, only for a point.
+std::pair<SpellInfo const*, Item*> EnchantRandomItemAction::FindForSkill()
+{
+    bool const isFree = SpellToCraftValue::IsFreeCrafter(botAI);
+    std::vector<Item*> items = botAI->GetInventoryItems();
+    std::erase_if(items, [this](Item const* item)
+    {
+        if (item->GetTemplate()->Class != ITEM_CLASS_WEAPON && item->GetTemplate()->Class != ITEM_CLASS_ARMOR)
+            return true;
+
+        ItemUsage const usage = AI_VALUE2(ItemUsage, "item usage", item->GetEntry());
+        return usage != ITEM_USAGE_AH && usage != ITEM_USAGE_BROKEN_AH && usage != ITEM_USAGE_VENDOR &&
+               usage != ITEM_USAGE_DISENCHANT && usage != ITEM_USAGE_NONE;
+    });
+    if (items.empty())
+        return {};
+
+    std::vector<std::pair<SpellInfo const*, Item*>> found;
+    for (auto const& [spellId, spell] : bot->GetSpellMap())
+    {
+        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
+        if (!spellInfo || spellInfo->Effects[EFFECT_0].Effect != SPELL_EFFECT_ENCHANT_ITEM ||
+            !spellInfo->ReagentCount[EFFECT_0] || !bot->HasSpell(spellId) ||
+            !ItemUsageValue::SpellGivesSkillUp(spellId, bot) || !SpellToCraftValue::HasTools(bot, spellInfo) ||
+            (!isFree && !HasReagentsForValue::CountCasts(bot, spellInfo)))
+            continue;
+
+        for (Item* item : items)
+            if (item->IsFitToSpellRequirements(spellInfo) && item->GetTemplate()->ItemLevel >= spellInfo->BaseLevel)
+                found.push_back({spellInfo, item});
+    }
+
+    return found.empty() ? std::pair<SpellInfo const*, Item*>()
+                         : Acore::Containers::SelectRandomContainerElement(found);
+}
+
+bool EnchantRandomItemAction::Execute(Event /*event*/)
+{
+    if (bot->IsMounted() || bot->isMoving() || bot->GetTradeData())
+        return false;
+
+    auto best = FindBest(botAI, bot);
+    // The things of a player are not for practice.
+    if (!best.first && sRandomPlayerbotMgr.IsRandomBot(bot) && !botAI->HasGameClientMaster())
+        best = FindForSkill();
+
+    auto const [bestSpell, bestItem] = best;
+    if (!bestSpell)
+        return false;
+
+    LOG_DEBUG("playerbots", "[Craft] {} (level {}) puts {} ({}) on {}", bot->GetName(), bot->GetLevel(),
+              bestSpell->SpellName[0], bestSpell->Id, bestItem->GetTemplate()->Name1);
+    if (!SpellToCraftValue::Cast(botAI, bestSpell, bestItem))
+        return false;
+
+    sBotEventCounter.Add(bot, BotEvent::ITEM_ENCHANTED);
+    return true;
 }
