@@ -197,8 +197,8 @@ bool GetPathStepTowardUnit(
 
 // Spell range checks in strategies serve one of three purposes, each with its own tool:
 // (1) Holding a position. Will the standard movement leave the bot where it is? The "enemy out of
-//     spell range" trigger moves a bot toward its current target beyond GetRange("spell") +
-//     CONTACT_DISTANCE (29 yd edge to edge by default, but configurable). Use
+//     spell range" trigger (only in raids) moves a bot toward its current target beyond
+//     GetRange("spell") + CONTACT_DISTANCE (29 yd edge to edge, or what a player ordered). Use
 //     IsWithinStandardSpellRange when a ranged bot holds a position (e.g., to skip targets it can't
 //     attack from there). Healers move by a different trigger, "party member to heal out of spell
 //     range", which this does not cover.

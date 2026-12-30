@@ -11,7 +11,7 @@
 #include "DruidCatActions.h"
 #include "DruidShapeshiftActions.h"
 #include "EncounterHelpers.h"
-#include "FishingAction.h"
+#include "FishAction.h"
 #include "FollowActions.h"
 #include "FoodActions.h"
 #include "GenericSpellActions.h"
@@ -206,13 +206,13 @@ float SscDelayDpsCooldownsMultiplier::GetValue(Action* action)
 }
 
 // Practically, just for Lurker. Bots can briefly transition to non-combat engines during avoidance,
-// and if they have +master fishing, they can drift to look for water to fish in.
+// and if they fish with a player, they can go to their place at the water.
 float SscNoFishingDuringEncounterMultiplier::GetValueInEncounter(Action* action)
 {
     if (botAI->GetState() == BOT_STATE_COMBAT)
         return 1.0f;
 
-    return dynamic_cast<MoveNearWaterAction*>(action) || dynamic_cast<FishingAction*>(action) ?
+    return dynamic_cast<MoveToFishAction*>(action) || dynamic_cast<FishAction*>(action) ?
         0.0f : 1.0f;
 }
 

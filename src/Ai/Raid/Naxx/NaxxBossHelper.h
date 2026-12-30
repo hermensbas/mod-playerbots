@@ -27,6 +27,27 @@ class Aura;
 
 const uint32 NAXX_MAP_ID = 533;
 
+// A unit that a helper remembers between two updates. It keeps the GUID and looks the unit up at each use: the helpers
+// live as long as the bot, and the boss can be gone by then, together with its copy of the raid.
+class RememberedUnit
+{
+public:
+    explicit RememberedUnit(PlayerbotAI* botAI) : _botAI(botAI) {}
+
+    RememberedUnit& operator=(Unit* unit)
+    {
+        _guid = unit ? unit->GetGUID() : ObjectGuid::Empty;
+        return *this;
+    }
+
+    operator Unit*() const { return _botAI->GetUnit(_guid); }
+    Unit* operator->() const { return _botAI->GetUnit(_guid); }
+
+private:
+    PlayerbotAI* const _botAI;
+    ObjectGuid _guid;
+};
+
 template <class BossAiType>
 class GenericBossHelper : public AiObject
 {
@@ -166,7 +187,7 @@ private:
     static void UpdateFightState(FightState& state, bool fast, Aura const* plagueCloud, bool firstObservation,
                                  uint32 now);
 
-    Unit* _unit = nullptr;
+    RememberedUnit _unit{botAI};
     bool _fastPhase = false;
     uint32 _phaseElapsedMs = 0;
 };
@@ -211,7 +232,7 @@ public:
 private:
     void Reset() { _unit = nullptr; }
 
-    Unit* _unit = nullptr;
+    RememberedUnit _unit{botAI};
 };
 
 class RazuviousBossHelper : public AiObject
@@ -235,7 +256,7 @@ public:
 private:
     void Reset() { _unit = nullptr; }
 
-    Unit* _unit = nullptr;
+    RememberedUnit _unit{botAI};
 };
 
 class SapphironBossHelper : public AiObject
@@ -354,7 +375,7 @@ private:
     }
 
     const uint32 POSITION_TIME_AFTER_LANDED = 5000;
-    Unit* _unit = nullptr;
+    RememberedUnit _unit{botAI};
     bool _was_flying = false;
     uint32 _last_land_ms = 0;
 };
@@ -429,7 +450,7 @@ private:
         _combat_start_ms = 0;
     }
 
-    Unit* _unit = nullptr;
+    RememberedUnit _unit{botAI};
     uint32 _combat_start_ms = 0;
 };
 
@@ -456,7 +477,7 @@ public:
 private:
     void Reset() { _unit = nullptr; }
 
-    Unit* _unit = nullptr;
+    RememberedUnit _unit{botAI};
 };
 
 class FourHorsemenBossHelper : public AiObject
@@ -546,8 +567,8 @@ public:
     }
 
 protected:
-    Unit* _sir = nullptr;
-    Unit* _lady = nullptr;
+    RememberedUnit _sir{botAI};
+    RememberedUnit _lady{botAI};
     uint32 _combat_start_ms = 0;
     int posToGo = 0;
 };
@@ -626,9 +647,9 @@ protected:
         stalagg = nullptr;
     }
 
-    Unit* _unit = nullptr;
-    Unit* feugen = nullptr;
-    Unit* stalagg = nullptr;
+    RememberedUnit _unit{botAI};
+    RememberedUnit feugen{botAI};
+    RememberedUnit stalagg{botAI};
 };
 
 #endif

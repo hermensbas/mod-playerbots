@@ -2135,7 +2135,7 @@ bool MimironShockBlastAction::Execute(Event /*event*/)
             if (bot->GetMap()->CheckCollisionAndGetValidCoords(bot, bot->GetPositionX(), bot->GetPositionY(),
                                                                bot->GetPositionZ(), dx, dy, dz))
             {
-                bot->TeleportTo(target->GetMapId(), dx, dy, dz, target->GetOrientation());
+                bot->TeleportTo(bot->GetMapId(), dx, dy, dz, bot->GetOrientation());
                 return true;
             }
         }
@@ -2376,7 +2376,7 @@ bool MimironRocketStrikeAction::Execute(Event /*event*/)
             if (bot->GetMap()->CheckCollisionAndGetValidCoords(bot, bot->GetPositionX(), bot->GetPositionY(),
                                                                bot->GetPositionZ(), dx, dy, dz))
             {
-                bot->TeleportTo(target->GetMapId(), dx, dy, dz, target->GetOrientation());
+                bot->TeleportTo(bot->GetMapId(), dx, dy, dz, bot->GetOrientation());
                 return true;
             }
         }

@@ -216,7 +216,8 @@ void RazorscaleBossHelper::AssignRolesBasedOnHealth()
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
-        if (!member || !PlayerbotAI::IsTank(member, true) || !member->IsAlive())
+        // First the map: outside of the raid another thread changes the talents and auras of a member.
+        if (!member || member->FindMap() != bot->FindMap() || !PlayerbotAI::IsTank(member, true) || !member->IsAlive())
             continue;
 
         Aura* fuseArmor = member->GetAura(SPELL_FUSEARMOR);
