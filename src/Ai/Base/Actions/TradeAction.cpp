@@ -23,6 +23,9 @@ bool TradeAction::Execute(Event event)
             return false;
     }
 
+    if (bot->GetTrader() && !botAI->IsSafe(bot->GetTrader()))
+        return false;
+
     if (!bot->GetTrader())
     {
         GuidVector guids = chat->parseGameobjects(text);
@@ -35,7 +38,7 @@ bool TradeAction::Execute(Event event)
         if (!player && botAI->GetMaster())
             player = botAI->GetMaster();
 
-        if (!player)
+        if (!botAI->IsSafe(player))
             return false;
 
         if (!player->GetTrader())

@@ -17,7 +17,7 @@ class Event;
 class OpenItemAction : public UseItemAction
 {
 public:
-    OpenItemAction(PlayerbotAI* botAI) : UseItemAction(botAI, "open item", true) { }
+    OpenItemAction(PlayerbotAI* botAI, std::string const name = "open item") : UseItemAction(botAI, name, true) { }
 
     // The main function that is executed when the action is triggered
     bool Execute(Event event) override;
@@ -26,6 +26,15 @@ public:
 private:
     // Performs the action of opening the item
     void OpenItem(Item* item, uint8 bag, uint8 slot);
+};
+
+// From cmangos: a bot that no player leads opens the clams and boxes in its bags by itself.
+class OpenRandomItemAction : public OpenItemAction
+{
+public:
+    OpenRandomItemAction(PlayerbotAI* botAI) : OpenItemAction(botAI, "open random item") { }
+
+    bool isUseful() override;
 };
 
 #endif

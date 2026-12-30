@@ -489,7 +489,8 @@ ItemIds InventoryAction::parseOutfitItems(std::string const text)
 {
     ItemIds itemIds;
 
-    uint8 pos = text.find("=") + 1;
+    // Not a small number: a long outfit has more than 255 letters, and the search began again at 0 for ever.
+    std::size_t pos = text.find("=") + 1;
     while (pos < text.size())
     {
         uint32 endPos = text.find(',', pos);

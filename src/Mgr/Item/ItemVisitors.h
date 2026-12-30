@@ -501,11 +501,14 @@ public:
     bool Accept(ItemTemplate const* proto) override { return proto->Class == ITEM_CLASS_RECIPE; }
 };
 
-class FindItemUsageVisitor : public FindUsableItemVisitor
+// Also what the bot cannot use itself: it sells that, or keeps it in its bank.
+class FindItemUsageVisitor : public FindItemVisitor
 {
 public:
     FindItemUsageVisitor(Player* bot, ItemUsage usage = ITEM_USAGE_NONE);
 
+    // With the stats of its suffix, "of the Bear".
+    bool Visit(Item* item) override;
     bool Accept(ItemTemplate const* proto) override;
 
 private:

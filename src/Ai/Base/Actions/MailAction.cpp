@@ -6,11 +6,10 @@
 
 #include "MailAction.h"
 #include "ChatHelper.h"
+#include "CheckMailAction.h"
 #include "Event.h"
 #include "Mail.h"
 #include "Playerbots.h"
-
-std::map<std::string, MailProcessor*> MailAction::processors;
 
 class TellMailProcessor : public MailProcessor
 {
@@ -81,6 +80,15 @@ public:
     bool Process(uint32 /*index*/, Mail* mail, PlayerbotAI* botAI) override
     {
         Player* bot = botAI->GetBot();
+        // A random bot never pays for a letter, also not when a player says so.
+        if (mail->COD &&
+            (!botAI->GetMaster() || sPlayerbotAIConfig.IsInRandomAccountList(bot->GetSession()->GetAccountId())))
+            return true;
+
+        // It goes back to the player that sent it.
+        if (!botAI->HasGameClientMaster() && CheckMailAction::MustReturn(mail))
+            return true;
+
         if (!CheckBagSpace(bot))
         {
             botAI->TellError("Not enough bag space");
@@ -88,6 +96,7 @@ public:
         }
 
         ObjectGuid mailbox = FindMailbox(botAI);
+        bool const isText = !mail->money && mail->items.empty();
         if (mail->money)
         {
             std::ostringstream out;
@@ -98,9 +107,9 @@ public:
             packet << mailbox;
             packet << mail->messageID;
             bot->GetSession()->HandleMailTakeMoney(packet);
-            RemoveMail(bot, mail->messageID, mailbox);
         }
-        else if (!mail->items.empty())
+
+        if (!mail->items.empty())
         {
             std::vector<uint32> guids;
             for (MailItemInfoVec::iterator i = mail->items.begin(); i != mail->items.end(); ++i)
@@ -115,6 +124,8 @@ public:
                 packet << *i;
 
                 Item* item = bot->GetMItem(*i);
+                if (!item)
+                    continue;
 
                 std::ostringstream out;
                 out << mail->subject << ", " << ChatHelper::FormatItem(item->GetTemplate()) << "|cff00ff00 processed";
@@ -122,9 +133,11 @@ public:
                 bot->GetSession()->HandleMailTakeItem(packet);
                 botAI->TellMaster(out.str());
             }
-
-            RemoveMail(bot, mail->messageID, mailbox);
         }
+
+        // Without space in the bags, an item can still be in the letter.
+        if (!isText && !mail->money && mail->items.empty())
+            RemoveMail(bot, mail->messageID, mailbox);
 
         return true;
     }
@@ -253,8 +266,12 @@ std::map<uint32, Mail*> filterList(std::vector<Mail*> src, std::string const fil
 
 bool MailAction::Execute(Event event)
 {
-    Player* master = GetMaster();
-    if (!master)
+    // The mail of a player on another map changes here.
+    if (botAI->RunActionInWorldThread(getName(), event))
+        return true;
+
+    // At a mailbox a bot also takes its letters without a player (cmangos "rpg get mail").
+    if (!GetMaster() && event.GetSource() != "rpg action")
         return false;
 
     if (!MailProcessor::FindMailbox(botAI))
@@ -263,13 +280,13 @@ bool MailAction::Execute(Event event)
         return false;
     }
 
-    if (processors.empty())
-    {
-        processors["?"] = &TellMailProcessor::instance;
-        processors["take"] = &TakeMailProcessor::instance;
-        processors["delete"] = &DeleteMailProcessor::instance;
-        processors["read"] = &ReadMailProcessor::instance;
-    }
+    // Bots of several maps come here at the same time.
+    static std::map<std::string, MailProcessor*> const processors = {
+        {"?", &TellMailProcessor::instance},
+        {"take", &TakeMailProcessor::instance},
+        {"delete", &DeleteMailProcessor::instance},
+        {"read", &ReadMailProcessor::instance},
+    };
 
     std::string const text = event.getParam();
     if (text.empty())
@@ -283,8 +300,8 @@ bool MailAction::Execute(Event event)
     std::string const action = ss[0];
     std::string const filter = ss.size() > 1 ? ss[1] : "";
 
-    MailProcessor* processor = processors[action];
-    if (!processor)
+    auto const found = processors.find(action);
+    if (found == processors.end())
     {
         std::ostringstream out;
         out << action << ": I don't know how to do that";
@@ -292,6 +309,7 @@ bool MailAction::Execute(Event event)
         return false;
     }
 
+    MailProcessor* processor = found->second;
     if (!processor->Before(botAI))
         return false;
 
@@ -328,16 +346,11 @@ void MailProcessor::RemoveMail(Player* bot, uint32 id, ObjectGuid mailbox)
 ObjectGuid MailProcessor::FindMailbox(PlayerbotAI* botAI)
 {
     GuidVector gos = *botAI->GetAiObjectContext()->GetValue<GuidVector>("nearest game objects");
-    ObjectGuid mailbox;
+    GameObject* nearest = nullptr;
     for (ObjectGuid const guid : gos)
-    {
-        if (GameObject* go = botAI->GetGameObject(guid))
-            if (go->GetGoType() == GAMEOBJECT_TYPE_MAILBOX)
-            {
-                mailbox = go->GetGUID();
-                break;
-            }
-    }
+        if (GameObject* go = botAI->GetGameObject(guid); go && go->GetGoType() == GAMEOBJECT_TYPE_MAILBOX)
+            if (!nearest || botAI->GetBot()->GetDistance(go) < botAI->GetBot()->GetDistance(nearest))
+                nearest = go;
 
-    return mailbox;
+    return nearest ? nearest->GetGUID() : ObjectGuid();
 }

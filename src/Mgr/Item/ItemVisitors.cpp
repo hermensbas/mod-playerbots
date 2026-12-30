@@ -84,10 +84,22 @@ bool FindPetVisitor::Accept(ItemTemplate const* proto)
     return false;
 }
 
-FindItemUsageVisitor::FindItemUsageVisitor(Player* bot, ItemUsage usage) : FindUsableItemVisitor(bot), usage(usage)
+FindItemUsageVisitor::FindItemUsageVisitor(Player* bot, ItemUsage usage) : usage(usage)
 {
     context = GET_PLAYERBOT_AI(bot)->GetAiObjectContext();
 };
+
+bool FindItemUsageVisitor::Visit(Item* item)
+{
+    if (!item->GetItemRandomPropertyId())
+        return FindItemVisitor::Visit(item);
+
+    std::string const key = Acore::StringFormat("{},{}", item->GetEntry(), item->GetItemRandomPropertyId());
+    if (AI_VALUE2(ItemUsage, "item usage", key) == usage)
+        GetResult().push_back(item);
+
+    return true;
+}
 
 bool FindItemUsageVisitor::Accept(ItemTemplate const* proto)
 {

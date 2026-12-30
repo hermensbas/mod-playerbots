@@ -5,8 +5,10 @@
  */
 
 #include "SendMailAction.h"
+#include "CharacterCache.h"
 #include "ChatHelper.h"
 #include "Event.h"
+#include "ItemUsageValue.h"
 #include "ItemVisitors.h"
 #include "Mail.h"
 #include "PlayerbotTextMgr.h"
@@ -14,6 +16,11 @@
 
 bool SendMailAction::Execute(Event event)
 {
+    constexpr uint16 MAX_MAILS = 100;
+    // The mail of a player on another map changes here.
+    if (botAI->RunActionInWorldThread(getName(), event))
+        return true;
+
     uint32 account = bot->GetSession()->GetAccountId();
     bool randomBot = sPlayerbotAIConfig.IsInRandomAccountList(account);
 
@@ -34,6 +41,10 @@ bool SendMailAction::Execute(Event event)
     Player* receiver = GetMaster();
     Player* tellTo = receiver;
 
+    // Without its player the character of a player gives nothing away.
+    if (!receiver && !randomBot)
+        return false;
+
     if (!receiver)
         receiver = event.getOwner();
 
@@ -43,7 +54,37 @@ bool SendMailAction::Execute(Event event)
     if (!tellTo)
         tellTo = receiver;
 
-    if (!sPlayerbotAIConfig.BotSendMailEnabled)
+    // As in cmangos: "sendmail [item] <name>". Not only somebody online, and only for the player of the bot.
+    ObjectGuid receiverGuid = receiver->GetGUID();
+    std::string receiverName = text.substr(text.find_last_of(' ') + 1);
+    if (!randomBot && event.getOwner() == GetMaster() && normalizePlayerName(receiverName))
+        if (ObjectGuid const guid = sCharacterCache->GetCharacterGuidByName(receiverName);
+            guid && guid != bot->GetGUID())
+        {
+            receiverGuid = guid;
+            receiver = ObjectAccessor::FindConnectedPlayer(guid);
+        }
+
+    if (!sCharacterCache->GetCharacterNameByGuid(receiverGuid, receiverName))
+        return false;
+
+    // As in WorldSession::HandleSendMail: not to the other side, not to a full mailbox, and items take their time.
+    CharacterCacheEntry const* receiverData = sCharacterCache->GetCharacterCacheByGuid(receiverGuid);
+    bool const isOtherAccount = !receiverData || receiverData->AccountId != account;
+    if (!randomBot && (!receiverData || receiverData->MailCount > MAX_MAILS ||
+                       (isOtherAccount && Player::TeamIdForRace(receiverData->Race) != bot->GetTeamId() &&
+                        !bot->GetSession()->HasPermission(rbac::RBAC_PERM_TWO_SIDE_INTERACTION_MAIL))))
+    {
+        botAI->TellError("I cannot send mail to " + receiverName);
+        return false;
+    }
+
+    uint32 const delay = isOtherAccount && !randomBot ? sWorld->getIntConfig(CONFIG_MAIL_DELIVERY_DELAY) : 0;
+    MailReceiver const mailReceiver(receiver, receiverGuid.GetCounter());
+
+    // 0 = no trade, 2 = random bots only buy
+    uint32 const trading = sPlayerbotAIConfig.EnableRandomBotTrading;
+    if (!sPlayerbotAIConfig.BotSendMailEnabled || (randomBot && (trading == 0 || trading == 2)))
     {
         bot->Whisper(PlayerbotTextMgr::instance().GetBotTextOrDefault(
                          "send_mail_disabled", "I cannot send mail", {}),
@@ -90,7 +131,7 @@ bool SendMailAction::Execute(Event event)
         }
 
         std::ostringstream body;
-        body << "Hello, " << receiver->GetName() << ",\n";
+        body << "Hello, " << receiverName << ",\n";
         body << "\n";
         body << "Here is the money you asked for";
         body << "\n";
@@ -102,7 +143,7 @@ bool SendMailAction::Execute(Event event)
         MailDraft draft("Money you asked for", body.str());
         draft.AddMoney(money);
         bot->SetMoney(bot->GetMoney() - money);
-        draft.SendMailTo(trans, MailReceiver(receiver), MailSender(bot));
+        draft.SendMailTo(trans, mailReceiver, MailSender(bot));
 
         CharacterDatabase.CommitTransaction(trans);
 
@@ -110,12 +151,12 @@ bool SendMailAction::Execute(Event event)
         botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
             "send_mail_sending_to",
             "Sending mail to %receiver",
-            {{"%receiver", receiver->GetName()}}));
+            {{"%receiver", receiverName}}));
         return true;
     }
 
     std::ostringstream body;
-    body << "Hello, " << receiver->GetName() << ",\n";
+    body << "Hello, " << receiverName << ",\n";
     body << "\n";
     body << "Here are the item(s) you asked for";
     body << "\n";
@@ -127,6 +168,9 @@ bool SendMailAction::Execute(Event event)
     {
         FindItemByIdVisitor visitor(*i);
         IterateItems(&visitor, ITERATE_ITEMS_IN_BAGS);
+        // Its bank is for its player too.
+        if (!randomBot && visitor.GetResult().empty())
+            IterateItems(&visitor, ITERATE_ITEMS_IN_BANK);
 
         std::vector<Item*> items = visitor.GetResult();
         for (Item* item : items)
@@ -148,7 +192,8 @@ bool SendMailAction::Execute(Event event)
 
             if (randomBot)
             {
-                uint32 price = item->GetCount() * proto->SellPrice;
+                uint32 const price =
+                    proto->SellPrice ? item->GetCount() * ItemUsageValue::GetSellPrice(bot, proto) : 0;
                 if (!price)
                 {
                     std::ostringstream out;
@@ -167,10 +212,10 @@ bool SendMailAction::Execute(Event event)
 
             bot->MoveItemFromInventory(item->GetBagSlot(), item->GetSlot(), true);
             item->DeleteFromInventoryDB(trans);
-            item->SetOwnerGUID(receiver->GetGUID());
+            item->SetOwnerGUID(receiverGuid);
             item->SaveToDB(trans);
             draft.AddItem(item);
-            draft.SendMailTo(trans, MailReceiver(receiver), MailSender(bot));
+            draft.SendMailTo(trans, mailReceiver, MailSender(bot), MAIL_CHECK_MASK_NONE, delay);
 
             CharacterDatabase.CommitTransaction(trans);
 
@@ -178,7 +223,7 @@ bool SendMailAction::Execute(Event event)
             out << PlayerbotTextMgr::instance().GetBotTextOrDefault(
                 "send_mail_sent_to",
                 "Sent mail to %receiver",
-                {{"%receiver", receiver->GetName()}});
+                {{"%receiver", receiverName}});
             bot->Whisper(out.str(), LANG_UNIVERSAL, tellTo);
             return true;
         }

@@ -26,7 +26,7 @@ public:
         return true;
     }
 
-private:
+protected:
     SellAction* action;
 };
 
@@ -41,7 +41,7 @@ public:
     bool Visit(Item* item) override
     {
         ItemTemplate const* proto = item->GetTemplate();
-        if (proto->Quality > maxQuality)
+        if (proto->Quality > maxQuality || action->IsKept(proto->ItemId))
             return true;
 
         if (IsProfessionTool(proto))
@@ -77,24 +77,36 @@ private:
 class SellVendorItemsVisitor : public SellItemsVisitor
 {
 public:
-    SellVendorItemsVisitor(SellAction* action, AiObjectContext* con) : SellItemsVisitor(action) { context = con; }
+    SellVendorItemsVisitor(SellAction* action, AiObjectContext* con, bool isForAuctionToo)
+        : SellItemsVisitor(action), context(con), isForAuctionToo(isForAuctionToo)
+    {
+    }
 
     AiObjectContext* context;
+    bool isForAuctionToo;
 
     bool Visit(Item* item) override
     {
         ItemUsage usage = context->GetValue<ItemUsage>("item usage", item->GetEntry())->Get();
-        if (usage != ITEM_USAGE_VENDOR && usage != ITEM_USAGE_AH)
+        if (usage != ITEM_USAGE_VENDOR && (usage != ITEM_USAGE_AH || !isForAuctionToo) &&
+            (usage != ITEM_USAGE_BANK || !context->GetValue<bool>("bank full")->Get()))
             return true;
 
         return SellItemsVisitor::Visit(item);
     }
 };
 
+bool SellAction::IsKept(uint32 itemId)
+{
+    ItemOrders const& orders = AI_VALUE(ItemOrders&, "item orders");
+    auto const order = orders.find(itemId);
+    return order != orders.end() && order->second != ItemOrder::Greed;
+}
+
 bool SellAction::Execute(Event event)
 {
     std::string const text = event.getParam();
-    if (text == "gray" || text == "*")
+    if (text.empty() || text == "gray" || text == "*")
     {
         SellQualityItemsVisitor visitor(this, ITEM_QUALITY_POOR, false);
         IterateItems(&visitor);
@@ -102,9 +114,12 @@ bool SellAction::Execute(Event event)
         return true;
     }
 
-    if (text == "vendor")
+    // As in cmangos without what the bot can bring to an auction house. Only with full bags some of that goes too.
+    if (text == "vendor" || text == "vendor only")
     {
-        SellVendorItemsVisitor visitor(this, context);
+        constexpr uint8 FULL_BAGS = 80;
+        bool const isForAuctionToo = text == "vendor" && AI_VALUE(uint8, "bag space") > FULL_BAGS && !urand(0, 10);
+        SellVendorItemsVisitor visitor(this, context, isForAuctionToo);
         IterateItems(&visitor);
         botAI->ConsolidateItems();  // re-stack what the partial sells fragmented
         return true;

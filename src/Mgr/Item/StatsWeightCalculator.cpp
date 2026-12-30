@@ -731,6 +731,12 @@ void StatsWeightCalculator::CalculateSocketBonus(Player* /*player*/, ItemTemplat
     weight_ *= multiplier;
 }
 
+bool StatsWeightCalculator::IsCasterWithShield() const
+{
+    return (cls == CLASS_PALADIN && tab == PALADIN_TAB_HOLY) ||
+           (cls == CLASS_SHAMAN && tab != SHAMAN_TAB_ENHANCEMENT);
+}
+
 void StatsWeightCalculator::CalculateItemTypePenalty(ItemTemplate const* proto)
 {
     // // penalty for different type armor
@@ -739,6 +745,9 @@ void StatsWeightCalculator::CalculateItemTypePenalty(ItemTemplate const* proto)
     // {
     //     weight_ *= 1.0;
     // }
+    if (proto->Class == ITEM_CLASS_ARMOR && proto->SubClass == ITEM_SUBCLASS_ARMOR_SHIELD && IsCasterWithShield())
+        weight_ *= 1.5;
+
     if (proto->Class == ITEM_CLASS_WEAPON)
     {
         // double hand
@@ -750,7 +759,7 @@ void StatsWeightCalculator::CalculateItemTypePenalty(ItemTemplate const* proto)
         {
             weight_ *= 0.5;
             // spec without double hand
-            // enhancement, rogue, ice dk, unholy dk, shield tank, fury warrior without titan's grip but with duel wield
+            // enhancement, rogue, ice dk, shield tank, fury warrior without titan's grip but with duel wield
             if (((cls == CLASS_SHAMAN && tab == SHAMAN_TAB_ENHANCEMENT && player_->CanDualWield()) ||
                  (cls == CLASS_ROGUE) || (cls == CLASS_DEATH_KNIGHT && tab == DEATH_KNIGHT_TAB_FROST) ||
                  (cls == CLASS_WARRIOR && tab == WARRIOR_TAB_FURY && !player_->CanTitanGrip() &&
@@ -763,7 +772,7 @@ void StatsWeightCalculator::CalculateItemTypePenalty(ItemTemplate const* proto)
             }
         }
         // spec with double hand
-        // fury without duel wield, arms, bear, retribution, blood dk
+        // fury without duel wield, arms, bear, retribution, blood dk, unholy dk without the talent for one-handers
         if (!isDoubleHand)
         {
             if ((cls == CLASS_HUNTER && !player_->CanDualWield()) ||
@@ -771,6 +780,8 @@ void StatsWeightCalculator::CalculateItemTypePenalty(ItemTemplate const* proto)
                 (cls == CLASS_WARRIOR && tab == WARRIOR_TAB_ARMS) || (cls == CLASS_DRUID && tab == DRUID_TAB_FERAL) ||
                 (cls == CLASS_PALADIN && tab == PALADIN_TAB_RETRIBUTION) ||
                 (cls == CLASS_DEATH_KNIGHT && tab == DEATH_KNIGHT_TAB_BLOOD) ||
+                (cls == CLASS_DEATH_KNIGHT && tab == DEATH_KNIGHT_TAB_UNHOLY &&
+                 !player_->HasAura(SPELL_NERVES_OF_COLD_STEEL)) ||
                 (cls == CLASS_SHAMAN && tab == SHAMAN_TAB_ENHANCEMENT && !player_->CanDualWield()))
             {
                 weight_ *= 0.1;
@@ -778,11 +789,11 @@ void StatsWeightCalculator::CalculateItemTypePenalty(ItemTemplate const* proto)
             // caster's main hand (cannot duel weapon but can equip two-hands stuff)
             if ((cls == CLASS_MAGE || cls == CLASS_PRIEST || cls == CLASS_WARLOCK || cls == CLASS_DRUID ||
                 (cls == CLASS_SHAMAN && !player_->CanDualWield())) &&
-                !(cls == CLASS_PALADIN && tab == PALADIN_TAB_HOLY))
+                !IsCasterWithShield())
             {
                 weight_ *= 0.65;
             }
-            if (cls == CLASS_PALADIN && tab == PALADIN_TAB_HOLY)
+            if (IsCasterWithShield())
             {
                 weight_ *= 0.8;
             }

@@ -30,10 +30,10 @@ bool RepairAllAction::Execute(Event /*event*/)
             bot->SetMoney(10000000);
         }
 
-        // Repair weapons first.
-        uint32 totalCost = bot->DurabilityRepair(EQUIPMENT_SLOT_MAINHAND, true, discountMod, false);
-        totalCost += bot->DurabilityRepair(EQUIPMENT_SLOT_RANGED, true, discountMod, false);
-        totalCost += bot->DurabilityRepair(EQUIPMENT_SLOT_OFFHAND, true, discountMod, false);
+        // The weapons first, in case the money is not enough for everything.
+        uint32 totalCost = 0;
+        for (uint8 const slot : {EQUIPMENT_SLOT_MAINHAND, EQUIPMENT_SLOT_RANGED, EQUIPMENT_SLOT_OFFHAND})
+            totalCost += bot->DurabilityRepair((INVENTORY_SLOT_BAG_0 << 8) | slot, true, discountMod, false);
 
         totalCost += bot->DurabilityRepairAll(true, discountMod, false);
 
@@ -48,7 +48,12 @@ bool RepairAllAction::Execute(Event /*event*/)
             out << "Repair: " << chat->formatMoney(totalCost) << " (" << unit->GetName() << ")";
             botAI->TellMasterNoFacing(out.str());
 
-            bot->PlayDistanceSound(1116);
+            // cmangos: 1116 goes on and on.
+            constexpr uint32 SOUND_REPAIR = 7994;
+            bot->PlayDistanceSound(SOUND_REPAIR);
+
+            // cmangos: a repaired item can be better than what the bot wears now.
+            botAI->DoSpecificAction("equip upgrades packet action", Event("repair"), true);
         }
 
         context->GetValue<uint32>("death count")->Set(0);

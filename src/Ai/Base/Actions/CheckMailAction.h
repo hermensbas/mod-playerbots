@@ -8,12 +8,12 @@
 #define PLAYERBOTS_CHECKMAILACTION_H
 
 #include "Action.h"
-#include "DatabaseEnvFwd.h"
 
 class PlayerbotAI;
 
 struct Mail;
 
+// A bot that has no player sends back what a player mails to it.
 class CheckMailAction : public Action
 {
 public:
@@ -22,8 +22,10 @@ public:
     bool Execute(Event event) override;
     bool isUseful() override;
 
+    static bool MustReturn(Mail const* mail);
+
 private:
-    void ProcessMail(Mail* mail, Player* owner, CharacterDatabaseTransaction trans);
+    void ReturnToSender(Mail* mail);
 };
 
 #endif

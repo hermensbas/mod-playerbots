@@ -6,11 +6,15 @@
 
 #include "StatsValues.h"
 #include "AiObjectContext.h"
+#include "Bag.h"
 #include "Group.h"
+#include "ObjectAccessor.h"
 #include "Pet.h"
 #include "Player.h"
+#include "PlayerbotAI.h"
 #include "PlayerbotAIConfig.h"
 #include "ServerFacade.h"
+#include <algorithm>
 
 Unit* HealthValue::GetTarget()
 {
@@ -45,24 +49,14 @@ bool IsDeadValue::Calculate()
 bool PetIsDeadValue::Calculate()
 {
     if ((bot->GetLevel() < 10 && bot->getClass() == CLASS_HUNTER) || bot->IsMounted())
-    {
         return false;
-    }
 
-    if (!bot->GetPet())
-    {
-        uint32 ownerid = bot->GetGUID().GetCounter();
-        QueryResult result = CharacterDatabase.Query("SELECT id FROM character_pet WHERE owner = {}", ownerid);
-        if (!result)
-            return false;
+    if (Pet* pet = bot->GetPet())
+        return pet->getDeathState() != DeathState::Alive;
 
-        return true;
-    }
-
-    if (bot->GetPetGUID() && !bot->GetPet())
-        return true;
-
-    return bot->GetPet() && bot->GetPet()->getDeathState() != DeathState::Alive;
+    // cmangos asks the database in every turn, and the whole map waits for it. The core has the pets in memory.
+    PetStable const* stable = bot->GetPetStable();
+    return stable && Pet::GetLoadPetInfo(*stable, 0, 0, false).first;
 }
 
 bool PetIsHappyValue::Calculate() { return !bot->GetPet() || bot->GetPet()->GetHappinessState() == HAPPY; }
@@ -184,7 +178,7 @@ bool IsInCombatValue::Calculate()
             for (Group::member_citerator itr = groupSlot.begin(); itr != groupSlot.end(); itr++)
             {
                 Player* member = ObjectAccessor::FindPlayer(itr->guid);
-                if (!member || member == bot)
+                if (!botAI->IsSafe(member) || member == bot)
                     continue;
 
                 if (member->IsInCombat() &&
@@ -200,37 +194,46 @@ bool IsInCombatValue::Calculate()
 
 bool IsInCombatValue::EqualToLast(bool value) { return value == lastValue; }
 
+// In percent, of the slots of the backpack or the bank and its bags. Bags for one kind of item do not count.
+static uint8 GetUsedSpace(Player* bot, uint8 slotStart, uint8 slotEnd, uint8 bagStart, uint8 bagEnd)
+{
+    uint32 used = 0;
+    uint32 total = slotEnd - slotStart;
+    for (uint8 slot = slotStart; slot < slotEnd; ++slot)
+        if (bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+            ++used;
+
+    for (uint8 slot = bagStart; slot < bagEnd; ++slot)
+    {
+        Bag const* bag = bot->GetBagByPos(slot);
+        if (!bag || bag->GetTemplate()->Class != ITEM_CLASS_CONTAINER ||
+            bag->GetTemplate()->SubClass != ITEM_SUBCLASS_CONTAINER)
+            continue;
+
+        total += bag->GetBagSize();
+        used += bag->GetBagSize() - bag->GetFreeSlots();
+    }
+
+    return used * 100 / total;
+}
+
 uint8 BagSpaceValue::Calculate()
 {
-    uint32 totalused = 0, total = 16;
-    for (uint8 slot = INVENTORY_SLOT_ITEM_START; slot < INVENTORY_SLOT_ITEM_END; slot++)
-    {
-        if (bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
-            ++totalused;
-    }
+    return GetUsedSpace(bot, INVENTORY_SLOT_ITEM_START, INVENTORY_SLOT_ITEM_END, INVENTORY_SLOT_BAG_START,
+                        INVENTORY_SLOT_BAG_END);
+}
 
-    for (uint8 bag = INVENTORY_SLOT_BAG_START; bag < INVENTORY_SLOT_BAG_END; ++bag)
-    {
-        Bag const* const pBag = (Bag*)bot->GetItemByPos(INVENTORY_SLOT_BAG_0, bag);
-        if (pBag)
-        {
-            ItemTemplate const* pBagProto = pBag->GetTemplate();
-            if (pBagProto->Class == ITEM_CLASS_CONTAINER && pBagProto->SubClass == ITEM_SUBCLASS_CONTAINER)
-            {
-                total += pBag->GetBagSize();
-                totalused += pBag->GetBagSize() - pBag->GetFreeSlots();
-            }
-        }
-    }
-
-    return (static_cast<float>(totalused) / total) * 100;
+uint8 BankSpaceValue::Calculate()
+{
+    return GetUsedSpace(bot, BANK_SLOT_ITEM_START, BANK_SLOT_ITEM_END, BANK_SLOT_BAG_START, BANK_SLOT_BAG_END);
 }
 
 uint8 DurabilityValue::Calculate()
 {
     uint32 totalMax = 0, total = 0;
 
-    for (int i = EQUIPMENT_SLOT_START; i < INVENTORY_SLOT_ITEM_END; ++i)
+    // Only what the bot wears (cmangos).
+    for (int i = EQUIPMENT_SLOT_START; i < EQUIPMENT_SLOT_END; ++i)
     {
         uint16 pos = ((INVENTORY_SLOT_BAG_0 << 8) | i);
         Item* item = bot->GetItemByPos(pos);
@@ -255,6 +258,21 @@ uint8 DurabilityValue::Calculate()
     return (static_cast<float>(total) / totalMax) * 100;
 }
 
+// Of the worst item that the bot wears or carries in its backpack.
+uint8 LowestDurabilityValue::Calculate()
+{
+    uint32 lowest = 100;
+    for (uint8 slot = EQUIPMENT_SLOT_START; slot < INVENTORY_SLOT_ITEM_END; ++slot)
+    {
+        Item const* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
+        uint32 const maxDurability = item ? item->GetUInt32Value(ITEM_FIELD_MAXDURABILITY) : 0;
+        if (maxDurability)
+            lowest = std::min(lowest, item->GetUInt32Value(ITEM_FIELD_DURABILITY) * 100 / maxDurability);
+    }
+
+    return uint8(lowest);
+}
+
 Unit* SpeedValue::GetTarget()
 {
     AiObjectContext* ctx = AiObject::context;
@@ -275,3 +293,44 @@ bool IsInGroupValue::Calculate() { return bot->GetGroup(); }
 bool ExperienceValue::EqualToLast(uint32 value) { return value != lastValue; }
 
 uint32 ExperienceValue::Calculate() { return bot->GetUInt32Value(PLAYER_XP); }
+
+ProgressValue::Snapshot ProgressValue::TakeSnapshot() const
+{
+    Snapshot snapshot;
+    snapshot.xp = bot->GetUInt32Value(PLAYER_XP);
+    snapshot.money = bot->GetMoney();
+    snapshot.kills = botAI->progressKills;
+
+    for (auto const& [questId, status] : bot->getQuestStatusMap())
+    {
+        for (uint16 const count : status.CreatureOrGOCount)
+            snapshot.questObjectives += count;
+
+        for (uint16 const count : status.ItemCount)
+            snapshot.questObjectives += count;
+    }
+
+    for (uint8 slot = INVENTORY_SLOT_ITEM_START; slot < INVENTORY_SLOT_ITEM_END; ++slot)
+        if (Item const* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+            snapshot.items += item->GetCount();
+
+    for (uint8 bagSlot = INVENTORY_SLOT_BAG_START; bagSlot < INVENTORY_SLOT_BAG_END; ++bagSlot)
+        if (Bag const* bag = bot->GetBagByPos(bagSlot))
+            for (uint8 slot = 0; slot < bag->GetBagSize(); ++slot)
+                if (Item const* item = bag->GetItemByPos(slot))
+                    snapshot.items += item->GetCount();
+
+    return snapshot;
+}
+
+uint32 ProgressValue::Calculate()
+{
+    Snapshot const now = TakeSnapshot();
+    if (now != _last)
+    {
+        _last = now;
+        ++_changes;
+    }
+
+    return _changes;
+}

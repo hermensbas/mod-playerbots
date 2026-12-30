@@ -21,15 +21,6 @@ class ChatHandler;
 
 struct ItemTemplate;
 
-enum RandomItemType
-{
-    RANDOM_ITEM_GUILD_TASK,
-    RANDOM_ITEM_GUILD_TASK_REWARD_EQUIP_BLUE,
-    RANDOM_ITEM_GUILD_TASK_REWARD_EQUIP_GREEN,
-    RANDOM_ITEM_GUILD_TASK_REWARD_TRADE,
-    RANDOM_ITEM_GUILD_TASK_REWARD_TRADE_RARE
-};
-
 #define MAX_STAT_SCALES 32
 
 enum ItemSource
@@ -92,16 +83,7 @@ struct WeightScale
 
 // typedef map<uint32, WeightScale> WeightScales;
 
-class RandomItemPredicate
-{
-public:
-    virtual ~RandomItemPredicate() {};
-
-    virtual bool Apply(ItemTemplate const* proto) = 0;
-};
-
 typedef std::vector<uint32> RandomItemList;
-typedef std::unordered_map<RandomItemType, RandomItemList> RandomItemCache;
 
 class BotEquipKey
 {
@@ -172,11 +154,10 @@ public:
 
 public:
     void Init();
-    void InitAfterAhBot();
+    // How often items drop. Takes a few seconds the first time, so only for those who use it.
+    void InitRarity();
 
     [[nodiscard]] static bool HandleConsoleCommand(ChatHandler* handler, char const* args);
-
-    [[nodiscard]] RandomItemList Query(uint32 level, RandomItemType type, RandomItemPredicate* predicate) const;
 
     [[nodiscard]] uint32 GetUpgrade(Player* player, std::string spec, uint8 slot, uint32 quality, uint32 itemId);
     [[nodiscard]] std::vector<uint32> GetUpgradeList(Player* player, std::string spec, uint8 slot, uint32 quality,
@@ -191,8 +172,9 @@ public:
     [[nodiscard]] uint32 GetMinLevelFromCache(uint32 itemId) const;
 
     [[nodiscard]] RandomItemList const& GetEquipment(uint32 level, uint8 clazz, uint8 slot, uint32 quality) const;
+    // False for a reward that only the other side gets. Items without a quest count for everybody.
+    bool IsQuestRewardFor(uint32 itemId, uint32 raceMask) const;
     [[nodiscard]] RandomItemList const& GetEquipmentNew(uint32 level, InventoryType invType) const;
-    [[nodiscard]] uint32 GetRandomItem(uint32 level, RandomItemType type, RandomItemPredicate* predicate = nullptr) const;
     [[nodiscard]] uint32 GetAmmo(uint32 level, uint32 subClass) const;
     [[nodiscard]] uint32 GetRandomPotion(uint32 level, uint32 effect) const;
     [[nodiscard]] uint32 GetRandomFood(uint32 level, uint32 category) const;
@@ -214,16 +196,13 @@ public:
 
 private:
     void InitWeaponProficiency();
-    void InitPredicates();
     void InitViableSlots();
     void InitWeightLinks();
 
     [[nodiscard]] bool LoadCacheEquip();
-    [[nodiscard]] bool LoadCacheRandomItem();
     [[nodiscard]] bool LoadCacheRarity();
     void LoadEnchantmentPool();
 
-    void BuildCacheRandomItem();
     void BuildCacheEquip();
     void BuildCacheEquipNew();
     void BuildCacheItemInfo();
@@ -232,8 +211,6 @@ private:
     void BuildCachePotion();
     void BuildCacheTrade();
     void BuildCacheRarity();
-
-    void DebugCacheRandomItem();
 
     static void AddItemStats(uint32 mod, uint8& sp, uint8& ap, uint8& tank);
     [[nodiscard]] static bool CanUseItemStats(uint8 clazz, uint8 sp, uint8 ap, uint8 tank);
@@ -254,13 +231,11 @@ private:
     std::atomic<bool> m_initialized{false};
     std::array<uint32, MAX_CLASSES> m_weaponProficiency = {};
 
-    static std::unordered_set<uint32> itemCache;
-
     BotEquipCache equipCache;
     BotEquipCacheNew equipCacheNew;
+    // The races that can do a quest with this reward.
+    std::unordered_map<uint32, uint32> questItemRaces;
 
-    std::unordered_map<uint32, RandomItemCache> randomItemCache;
-    std::unordered_map<RandomItemType, RandomItemPredicate*> predicates;
     std::unordered_map<InventoryType, std::vector<EquipmentSlots>> viableSlots;
     std::unordered_map<uint32, std::unordered_map<uint32, RandomItemList>> ammoCache;
     std::unordered_map<uint32, std::unordered_map<uint32, RandomItemList>> potionCache;

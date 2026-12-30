@@ -27,7 +27,6 @@ protected:
     void AutoLearnSpell();
     void AutoUpgradeEquip();
     void LearnSpells(std::ostringstream* out);
-    void LearnTrainerSpells(std::ostringstream* out);
     void LearnQuestSpells(std::ostringstream* out);
     std::string const FormatSpell(SpellInfo const* sInfo);
 };

@@ -8,15 +8,17 @@
 #include "AiObjectContext.h"
 #include "CraftValue.h"
 #include "Event.h"
-#include "GuildTaskMgr.h"
 #include "ItemUsageValue.h"
 #include "ItemVisitors.h"
+#include "ObjectMgr.h"
 #include "PlayerbotMgr.h"
 #include "PlayerbotSecurity.h"
 #include "PlayerbotTextMgr.h"
 #include "Playerbots.h"
 #include "RandomPlayerbotMgr.h"
 #include "SetCraftAction.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
 #include "TradeAction.h"
 
 bool TradeStatusAction::Execute(Event event)
@@ -31,13 +33,28 @@ bool TradeStatusAction::Execute(Event event)
     if (!trader)
         return false;
 
+    // In cmangos the core ends a trade when one of the two goes away. Here it can go on over two maps, and what the
+    // trader offers belongs to the thread of their map.
+    if (!botAI->IsSafe(trader))
+    {
+        botAI->RunInWorldThread(
+            [](Player* bot)
+            {
+                WorldPacket packet;
+                bot->GetSession()->HandleCancelTradeOpcode(packet);
+            });
+        return false;
+    }
+
     bool const traderIsGameClientPlayer = IsRealPlayer(trader) || IsSelfBot(trader);
     Player* master = GetMaster();
 
     // Bots refuse to trade with a person (whether active or using SelfBot) who is neither their
     // master nor a group member. Bot traders (other than SelfBots) are handled further down.
+    // The things of a character of a player are only for its player.
+    bool const isOwn = !sRandomPlayerbotMgr.IsRandomBot(bot) && !sRandomPlayerbotMgr.IsAddclassBot(bot);
     if (trader != master && traderIsGameClientPlayer &&
-        (!bot->GetGroup() || !bot->GetGroup()->IsMember(trader->GetGUID())))
+        (isOwn || !bot->GetGroup() || !bot->GetGroup()->IsMember(trader->GetGUID())))
     {
         bot->Whisper(PlayerbotTextMgr::instance().GetBotTextOrDefault(
                          "trade_busy_now", "I'm kind of busy now", {}),
@@ -109,8 +126,6 @@ bool TradeStatusAction::Execute(Event event)
                 CraftData& craftData = AI_VALUE(CraftData&, "craft");
                 if (!craftData.IsEmpty() && craftData.IsRequired(itemId))
                     craftData.AddObtained(itemId, count);
-
-                GuildTaskMgr::instance().CheckItemTask(itemId, count, trader, bot);
             }
 
             for (std::map<uint32, uint32>::iterator i = takenItemIds.begin(); i != takenItemIds.end(); ++i)
@@ -128,7 +143,7 @@ bool TradeStatusAction::Execute(Event event)
     }
     else if (status == TRADE_STATUS_BEGIN_TRADE)
     {
-        if (!bot->HasInArc(CAST_ANGLE_IN_FRONT, trader, sPlayerbotAIConfig.SightDistance))
+        if (!bot->HasInArc(CAST_ANGLE_IN_FRONT, trader))
             bot->SetFacingToObject(trader);
 
         BeginTrade();
@@ -184,6 +199,15 @@ void TradeStatusAction::CancelTrade()
     bot->GetSession()->HandleCancelTradeOpcode(p);
 }
 
+// The trader can be another one than the master.
+void TradeStatusAction::Tell(Player* trader, std::string const& text)
+{
+    if (trader == botAI->GetMaster())
+        botAI->TellMaster(text);
+    else
+        bot->Whisper(text, LANG_UNIVERSAL, trader);
+}
+
 bool TradeStatusAction::CheckTrade()
 {
     Player* trader = bot->GetTrader();
@@ -218,14 +242,14 @@ bool TradeStatusAction::CheckTrade()
                 botAI->TellMasterNoFacing(PlayerbotTextMgr::instance().GetBotTextOrDefault(
                     "trade_thank_you_player",
                     "Thank you %player",
-                    {{"%player", chat->FormatWorldobject(bot->GetTrader())}}));
+                    {{"%player", bot->GetTrader()->GetName()}}));
             }
             else
             {
                 bot->Say(PlayerbotTextMgr::instance().GetBotTextOrDefault(
                              "trade_thank_you_player",
                              "Thank you %player",
-                             {{"%player", chat->FormatWorldobject(bot->GetTrader())}}),
+                             {{"%player", bot->GetTrader()->GetName()}}),
                          (bot->GetTeamId() == TEAM_ALLIANCE ? LANG_COMMON : LANG_ORCISH));
             }
         }
@@ -271,7 +295,7 @@ bool TradeStatusAction::CheckTrade()
         if (item && !item->GetTemplate()->SellPrice && !item->GetTemplate()->IsConjuredConsumable())
         {
             std::ostringstream out;
-            botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
+            Tell(trader, PlayerbotTextMgr::instance().GetBotTextOrDefault(
                 "trade_item_not_for_sale",
                 "%item - This is not for sale",
                 {{"%item", chat->FormatItem(item->GetTemplate())}}));
@@ -284,11 +308,14 @@ bool TradeStatusAction::CheckTrade()
         {
             std::ostringstream out;
             out << item->GetTemplate()->ItemId;
+            if (int32 const suffix = item->GetItemRandomPropertyId())
+                out << "," << suffix;
+
             ItemUsage usage = AI_VALUE2(ItemUsage, "item usage", out.str());
             if ((botMoney && !item->GetTemplate()->BuyPrice) || usage == ITEM_USAGE_NONE)
             {
                 std::ostringstream out;
-                botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
+                Tell(trader, PlayerbotTextMgr::instance().GetBotTextOrDefault(
                     "trade_item_not_needed",
                     "%item - I don't need this",
                     {{"%item", chat->FormatItem(item->GetTemplate())}}));
@@ -303,7 +330,7 @@ bool TradeStatusAction::CheckTrade()
 
     if (!botItemsMoney && !playerItemsMoney)
     {
-        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
+        Tell(trader, PlayerbotTextMgr::instance().GetBotTextOrDefault(
             "trade_no_items_error", "There are no items to trade", {}));
         return false;
     }
@@ -318,7 +345,7 @@ bool TradeStatusAction::CheckTrade()
         {
             if (moneyDelta < 0)
             {
-                botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
+                Tell(trader, PlayerbotTextMgr::instance().GetBotTextOrDefault(
                     "trade_discount_buy_only", "You can use discount to buy items only", {}));
                 botAI->PlaySound(TEXT_EMOTE_NO);
                 return false;
@@ -335,19 +362,19 @@ bool TradeStatusAction::CheckTrade()
         switch (urand(0, 4))
         {
             case 0:
-                botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
+                Tell(trader, PlayerbotTextMgr::instance().GetBotTextOrDefault(
                     "trade_success_pleasure", "A pleasure doing business with you", {}));
                 break;
             case 1:
-                botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
+                Tell(trader, PlayerbotTextMgr::instance().GetBotTextOrDefault(
                     "trade_success_fair_trade", "Fair trade", {}));
                 break;
             case 2:
-                botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
+                Tell(trader, PlayerbotTextMgr::instance().GetBotTextOrDefault(
                     "trade_success_thanks", "Thanks", {}));
                 break;
             case 3:
-                botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
+                Tell(trader, PlayerbotTextMgr::instance().GetBotTextOrDefault(
                     "trade_success_off_with_you", "Off with you", {}));
                 break;
         }
@@ -357,7 +384,7 @@ bool TradeStatusAction::CheckTrade()
     }
 
     std::ostringstream out;
-    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
+    Tell(trader, PlayerbotTextMgr::instance().GetBotTextOrDefault(
         "trade_want_money_for_this",
         "I want %money for this",
         {{"%money", chat->formatMoney(-(delta + discount))}}));
@@ -373,6 +400,16 @@ int32 TradeStatusAction::CalculateCost(Player* player, bool sell)
         return 0;
 
     uint32 sum = 0;
+    CraftData& craftData = AI_VALUE(CraftData&, "craft");
+    uint32 paidPieces = craftData.IsEmpty() ? 0 : craftData.CountPieces();
+    // An enchantment for the item in the last place: the bot pays the dust and the shards.
+    if (SpellInfo const* spellInfo =
+            player == bot && sell && data->GetSpell() ? sSpellMgr->GetSpellInfo(data->GetSpell()) : nullptr)
+        for (uint32 i = 0; i < MAX_SPELL_REAGENTS; ++i)
+            if (ItemTemplate const* reagent =
+                    spellInfo->Reagent[i] > 0 ? sObjectMgr->GetItemTemplate(spellInfo->Reagent[i]) : nullptr)
+                sum += spellInfo->ReagentCount[i] * ItemUsageValue::GetSellPrice(bot, reagent);
+
     for (uint32 slot = 0; slot < TRADE_SLOT_TRADED_COUNT; ++slot)
     {
         Item* item = data->GetItem((TradeSlots)slot);
@@ -383,28 +420,33 @@ int32 TradeStatusAction::CalculateCost(Player* player, bool sell)
         if (!proto)
             continue;
 
-        if (proto->Quality < ITEM_QUALITY_NORMAL)
-            return 0;
-
-        CraftData& craftData = AI_VALUE(CraftData&, "craft");
         if (!craftData.IsEmpty())
         {
             if (player == trader && !sell && craftData.IsRequired(proto->ItemId))
                 continue;
 
-            if (player == bot && sell && craftData.itemId == proto->ItemId && craftData.IsFulfilled())
+            if (player == bot && sell && craftData.itemId == proto->ItemId && paidPieces)
             {
-                sum += item->GetCount() * SetCraftAction::GetCraftFee(craftData);
+                // The trader gave the materials for these. The others cost their full price.
+                uint32 const pieces = std::min(item->GetCount(), paidPieces);
+                paidPieces -= pieces;
+                sum += pieces * SetCraftAction::GetCraftFee(craftData);
+                sum += (item->GetCount() - pieces) * ItemUsageValue::GetSellPrice(bot, proto);
                 continue;
             }
         }
 
-        if (sell)
-            sum += item->GetCount() * proto->SellPrice * sRandomPlayerbotMgr.GetSellMultiplier(bot);
+        if (!sell)
+        {
+            std::string key = std::to_string(proto->ItemId);
+            if (int32 const suffix = item->GetItemRandomPropertyId())
+                key += "," + std::to_string(suffix);
 
-        else
-            sum += item->GetCount() * proto->BuyPrice * sRandomPlayerbotMgr.GetBuyMultiplier(bot);
+            sum += item->GetCount() * ItemUsageValue::GetOffer(bot, proto, AI_VALUE2(ItemUsage, "item usage", key));
+            continue;
+        }
 
+        sum += item->GetCount() * ItemUsageValue::GetSellPrice(bot, proto);
     }
 
     return sum;

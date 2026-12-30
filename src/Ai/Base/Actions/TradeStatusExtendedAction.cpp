@@ -14,7 +14,7 @@
 bool TradeStatusExtendedAction::Execute(Event event)
 {
     Player* trader = bot->GetTrader();
-    if (!trader)
+    if (!botAI->IsSafe(trader))
         return false;
 
     TradeData* tradeData = trader->GetTradeData();

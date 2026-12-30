@@ -11,6 +11,7 @@
 
 class FindItemVisitor;
 class PlayerbotAI;
+struct ItemTemplate;
 
 class DestroyItemAction : public InventoryAction
 {
@@ -34,6 +35,9 @@ public:
 
 private:
     bool DestroyUntilBagSpace(std::vector<uint32> const& itemIds);
+    // What the bot has no use for and no vendor buys: items of quests that are over, and odds and ends.
+    bool DestroyWorthless();
+    bool IsWorthless(ItemTemplate const* proto) const;
 };
 
 #endif

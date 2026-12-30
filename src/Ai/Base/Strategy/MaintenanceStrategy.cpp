@@ -7,6 +7,13 @@
 #include "MaintenanceStrategy.h"
 #include "Playerbots.h"
 
+namespace
+{
+// Above the RPG actions (4.5 at most) and below loot. In cmangos it is below all of them (0.7 and 0.9), but
+// here an RPG action takes every tick, also when the bot does not move.
+constexpr float UNSTUCK_RELEVANCE = 4.6f;
+}  // namespace
+
 std::vector<NextAction> MaintenanceStrategy::getDefaultActions() { return {}; }
 
 void MaintenanceStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
@@ -23,7 +30,17 @@ void MaintenanceStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "random",
             {
-                NextAction("use random recipe", 1.0f)
+                NextAction("use random recipe", ACTION_BESIDE_RPG)
+            }
+        )
+    );
+    triggers.push_back(new TriggerNode("random", { NextAction("open random item", ACTION_BESIDE_RPG) }));
+    triggers.push_back(new TriggerNode("random", { NextAction("auto set glyph", ACTION_BESIDE_RPG) }));
+    triggers.push_back(
+        new TriggerNode(
+            "random",
+            {
+                NextAction("disenchant random item", ACTION_BESIDE_RPG)
             }
         )
     );
@@ -31,23 +48,17 @@ void MaintenanceStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "random",
             {
-                NextAction("disenchant random item", 1.0f)
+                NextAction("enchant random item", ACTION_BESIDE_RPG)
             }
         )
     );
+    triggers.push_back(new TriggerNode("random", { NextAction("mill", ACTION_BESIDE_RPG),
+                                                   NextAction("prospect", ACTION_BESIDE_RPG) }));
     triggers.push_back(
         new TriggerNode(
             "random",
             {
-                NextAction("enchant random item", 1.0f)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "random",
-            {
-                NextAction("smart destroy item", 1.0f)
+                NextAction("smart destroy item", ACTION_BESIDE_RPG)
             }
         )
     );
@@ -55,7 +66,23 @@ void MaintenanceStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "move stuck",
             {
-                NextAction("reset", 1.0f)
+                NextAction("unstuck", UNSTUCK_RELEVANCE)
+            }
+        )
+    );
+    triggers.push_back(
+        new TriggerNode(
+            "move long stuck",
+            {
+                NextAction("unstuck", UNSTUCK_RELEVANCE + 0.1f)
+            }
+        )
+    );
+    triggers.push_back(
+        new TriggerNode(
+            "movement loop stuck",
+            {
+                NextAction("release stuck movement", ACTION_EMERGENCY + 1.0f)
             }
         )
     );
@@ -63,7 +90,7 @@ void MaintenanceStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "random",
             {
-                NextAction("use start quest item", 0.9f)
+                NextAction("use start quest item", ACTION_BESIDE_RPG)
             }
         )
     );
@@ -71,7 +98,7 @@ void MaintenanceStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "random",
             {
-                NextAction("auto share quest", 0.9f)
+                NextAction("auto share quest", ACTION_BESIDE_RPG)
             }
         )
     );

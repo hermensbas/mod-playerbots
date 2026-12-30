@@ -59,6 +59,68 @@ public:
     bool Calculate() override;
 };
 
+class ShouldAHSellValue : public BoolCalculatedValue
+{
+public:
+    ShouldAHSellValue(PlayerbotAI* botAI) : BoolCalculatedValue(botAI, "should ah sell", 4 * IN_MILLISECONDS) {}
+
+    bool Calculate() override;
+};
+
+class CanAHSellValue : public BoolCalculatedValue
+{
+public:
+    CanAHSellValue(PlayerbotAI* botAI) : BoolCalculatedValue(botAI, "can ah sell", 4 * IN_MILLISECONDS) {}
+
+    bool Calculate() override;
+};
+
+class ShouldBankDepositValue : public BoolCalculatedValue
+{
+public:
+    ShouldBankDepositValue(PlayerbotAI* botAI)
+        : BoolCalculatedValue(botAI, "should bank deposit", 5 * IN_MILLISECONDS)
+    {
+    }
+
+    bool Calculate() override;
+};
+
+class BankFullValue : public BoolCalculatedValue
+{
+public:
+    BankFullValue(PlayerbotAI* botAI) : BoolCalculatedValue(botAI, "bank full", 5 * IN_MILLISECONDS) {}
+
+    bool Calculate() override;
+};
+
+class ShouldBankWithdrawValue : public BoolCalculatedValue
+{
+public:
+    ShouldBankWithdrawValue(PlayerbotAI* botAI)
+        : BoolCalculatedValue(botAI, "should bank withdraw", 5 * IN_MILLISECONDS)
+    {
+    }
+
+    bool Calculate() override;
+};
+
+class CanGetMailValue : public BoolCalculatedValue
+{
+public:
+    CanGetMailValue(PlayerbotAI* botAI) : BoolCalculatedValue(botAI, "can get mail", 4 * IN_MILLISECONDS) {}
+
+    bool Calculate() override;
+};
+
+class ShouldGetMailValue : public BoolCalculatedValue
+{
+public:
+    ShouldGetMailValue(PlayerbotAI* botAI) : BoolCalculatedValue(botAI, "should get mail", 4 * IN_MILLISECONDS) {}
+
+    bool Calculate() override;
+};
+
 class CanTrainValue : public BoolCalculatedValue
 {
 public:

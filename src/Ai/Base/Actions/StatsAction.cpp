@@ -107,7 +107,7 @@ void StatsAction::ListRepairCost(std::ostringstream& out)
         }
     }
 
-    repairPercent /= repairCount;
+    repairPercent = repairCount ? repairPercent / repairCount : 100;
 
     std::string color = "ff00ff00";
     if (repairPercent < 50)

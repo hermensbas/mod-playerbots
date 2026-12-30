@@ -21,6 +21,8 @@ public:
     bool Execute(Event event) override;
     void Sell(FindItemVisitor* visitor);
     void Sell(Item* item, bool force = false);
+    // By order of the player ("keep").
+    bool IsKept(uint32 itemId);
 
 private:
     uint32 GetQuestItemRequirement(uint32 itemId);

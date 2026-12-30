@@ -30,6 +30,10 @@ void AutoMaintenanceOnLevelupAction::AutoTeleportForLevel()
     if (botAI->HasGameClientMaster())
         return;
 
+    // Not from a ship or a zeppelin that a player put the bot on.
+    if (bot->GetTransport())
+        return;
+
     sRandomPlayerbotMgr.RandomTeleportForLevel(bot);
     return;
 }
@@ -45,8 +49,21 @@ void AutoMaintenanceOnLevelupAction::AutoPickTalents()
         return;
 
     PlayerbotFactory factory(bot, bot->GetLevel());
-    factory.InitTalentsTree(true, true, isRandomBot);
+    // Not the healer of a player's group.
+    bool const choosesNewBuild = !botAI->HasGameClientMaster() && factory.ChoosesNewBuildAfterLeveling();
+    factory.InitTalentsTree(!choosesNewBuild, true, isRandomBot);
     factory.InitPetTalents();
+    // Without the cheat the bot buys the glyphs that it misses (GlyphHelpers).
+    bool const isFree = botAI->HasCheat(BotCheatMask::glyph);
+    if (choosesNewBuild)
+    {
+        if (isFree)
+            factory.InitGlyphs();
+
+        botAI->ResetStrategies(false);
+    }
+    else if (isRandomBot && isFree)
+        factory.InitGlyphs(/*increment*/ true);  // the slots that this level opens
 }
 
 void AutoMaintenanceOnLevelupAction::AutoLearnSpell()
@@ -70,20 +87,29 @@ void AutoMaintenanceOnLevelupAction::AutoLearnSpell()
 void AutoMaintenanceOnLevelupAction::LearnSpells(std::ostringstream* out)
 {
     BroadcastHelper::BroadcastLevelup(botAI, bot);
-    if (sPlayerbotAIConfig.AutoLearnTrainerSpells && sRandomPlayerbotMgr.IsRandomBot(bot))
-        LearnTrainerSpells(out);
+    if (!sRandomPlayerbotMgr.IsRandomBot(bot))
+        return;
 
-    if (sPlayerbotAIConfig.AutoLearnQuestSpells && sRandomPlayerbotMgr.IsRandomBot(bot))
-        LearnQuestSpells(out);
-}
-
-void AutoMaintenanceOnLevelupAction::LearnTrainerSpells(std::ostringstream* /*out*/)
-{
     PlayerbotFactory factory(bot, bot->GetLevel());
-    factory.InitSkills();
+    // Not in cmangos: the skill of the professions grows with the level. Else a bot cannot take the herbs, the ore, the
+    // skins and the fish of the place where it is.
+    if (sPlayerbotAIConfig.AutoLearnTrainerSpells)
+        factory.InitSkills();
+    else
+    {
+        factory.InitTradeSkills();
+        // The better rod of an enchanter and so on.
+        factory.InitInventorySkill();
+    }
+
+    // What a new character has, or what a class gets from a quest: no trainer has it.
     factory.InitClassSpells();
-    factory.InitAvailableSpells();
+    if (sPlayerbotAIConfig.AutoLearnTrainerSpells)
+        factory.InitAvailableSpells();
+
     factory.InitPet();
+    if (sPlayerbotAIConfig.AutoLearnQuestSpells)
+        LearnQuestSpells(out);
 }
 
 void AutoMaintenanceOnLevelupAction::LearnQuestSpells(std::ostringstream* out)

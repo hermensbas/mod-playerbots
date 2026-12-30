@@ -29,6 +29,7 @@ public:
 
 private:
     bool BuyItem(VendorItemData const* tItems, ObjectGuid vendorguid, ItemTemplate const* proto);
+    void BuyForGuild(Creature* vendor);
     /** True if the vendor has stock and the bot can pay the extended cost; gold is checked by the core. */
     bool CanAfford(VendorItem const* tItem, ItemTemplate const* proto, Creature* vendor) const;
     bool TradeItem(FindItemVisitor* visitor, int8 slot);

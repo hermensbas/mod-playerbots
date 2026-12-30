@@ -12,23 +12,144 @@
 #include "ItemVisitors.h"
 #include "Playerbots.h"
 #include "StatsWeightCalculator.h"
+#include <algorithm>
+#include <functional>
+#include <set>
 #include <utility>
 
 bool EquipAction::Execute(Event event)
 {
-    std::string const text = event.getParam();
-    ItemIds ids = chat->parseItems(text);
-    EquipItems(ids);
+    std::string text = event.getParam();
+    if (text == "?")
+    {
+        TellItems();
+        return true;
+    }
+
+    uint8 slot = NULL_SLOT;
+    if (text.starts_with("mh "))
+        slot = EQUIPMENT_SLOT_MAINHAND;
+    else if (text.starts_with("oh "))
+        slot = EQUIPMENT_SLOT_OFFHAND;
+
+    if (slot != NULL_SLOT)
+        text.erase(0, 3);
+
+    ItemIds const ids = chat->parseItems(text);
+    if (ids.empty() || slot != NULL_SLOT)
+        EquipByName(text, slot);
+    else
+        EquipItems(ids, /*isOrder*/ true);
+
     return true;
 }
 
-void EquipAction::EquipItems(ItemIds ids)
+void EquipAction::TellItems()
+{
+    std::string text;
+    for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)
+        if (Item const* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+        {
+            text += (text.empty() ? "" : " ") + chat->FormatItem(item->GetTemplate());
+            // A message has room for a few links.
+            if (constexpr std::size_t MAX_LENGTH = 180; text.size() > MAX_LENGTH)
+            {
+                botAI->TellMasterNoFacing(text);
+                text.clear();
+            }
+        }
+
+    if (!text.empty())
+        botAI->TellMasterNoFacing(text);
+}
+
+void EquipAction::EquipByName(std::string const& name, uint8 slot)
+{
+    std::vector<Item*> items = parseItems(name, ITERATE_ITEMS_IN_BAGS);
+    std::ranges::stable_sort(items, std::greater(),
+                             [](Item const* item) { return item->GetTemplate()->ItemLevel; });
+    std::set<uint16> places;
+    ItemIds ordered;
+    for (Item* item : items)
+    {
+        uint16 place = 0;
+        if (bot->CanEquipItem(slot, place, item, true) != EQUIP_ERR_OK)
+            continue;
+
+        // The second ring goes on the other finger.
+        if (uint8 const chosen = slot == NULL_SLOT ? ChooseSlot(item, ordered) : slot; chosen != NULL_SLOT)
+            place = chosen;
+
+        if (!places.insert(place).second)
+            continue;
+
+        ordered.insert(item->GetEntry());
+        if (slot == NULL_SLOT)
+            EquipItem(item, &ordered);
+        else
+            EquipInSlot(item, slot);
+    }
+
+    if (places.empty())
+        botAI->TellError("I have nothing in my bags to equip for this");
+}
+
+void EquipAction::EquipInSlot(Item* item, uint8 slot)
+{
+    WorldPacket packet(CMSG_AUTOEQUIP_ITEM_SLOT, 9);
+    packet << item->GetGUID() << slot;
+    WorldPackets::Item::AutoEquipItemSlot request(std::move(packet));
+    request.Read();
+    std::string const name = chat->FormatItem(item->GetTemplate());
+    bot->GetSession()->HandleAutoEquipItemSlotOpcode(request);
+    botAI->TellMaster("Equipping " + name);
+}
+
+void EquipAction::EquipItems(ItemIds ids, bool isOrder)
 {
     for (ItemIds::iterator i = ids.begin(); i != ids.end(); i++)
     {
         FindItemByIdVisitor visitor(*i);
-        EquipItem(&visitor);
+        EquipItem(&visitor, isOrder ? &ids : nullptr);
     }
+}
+
+float EquipAction::GetWornScore(uint8 slot)
+{
+    Item const* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
+    if (!item || item->IsBroken())
+        return 0.0f;
+
+    StatsWeightCalculator calculator(bot);
+    calculator.SetItemSetBonus(false);
+    calculator.SetOverflowPenalty(false);
+    return calculator.CalculateItem(item->GetEntry(), item->GetItemRandomPropertyId());
+}
+
+uint8 EquipAction::ChooseSlot(Item* item, ItemIds const& ordered)
+{
+    ItemTemplate const* proto = item->GetTemplate();
+    uint8 const first = botAI->FindEquipSlot(proto, NULL_SLOT, true);
+    bool const isPair = first == EQUIPMENT_SLOT_FINGER1 || first == EQUIPMENT_SLOT_TRINKET1 ||
+                        (first == EQUIPMENT_SLOT_MAINHAND && bot->CanDualWield());
+    uint8 const second = first + 1;
+    uint16 place = 0;
+    if (!isPair || bot->CanEquipItem(second, place, item, true) != EQUIP_ERR_OK)
+        return first;
+
+    if (bot->CanEquipItem(first, place, item, true) != EQUIP_ERR_OK)
+        return second;
+
+    Item const* const worn[] = {bot->GetItemByPos(INVENTORY_SLOT_BAG_0, first),
+                                bot->GetItemByPos(INVENTORY_SLOT_BAG_0, second)};
+    if (!worn[0] || !worn[1])
+        return worn[0] ? second : first;
+
+    bool const isOrdered[] = {ordered.contains(worn[0]->GetEntry()), ordered.contains(worn[1]->GetEntry())};
+    if (isOrdered[0] != isOrdered[1])
+        return isOrdered[0] ? second : first;
+
+    return GetWornScore(first) > GetWornScore(second) ? second : first;
 }
 
 // Return bagslot with smalest bag.
@@ -41,6 +162,9 @@ uint8 EquipAction::GetSmallestBagSlot()
         Bag const* const pBag = (Bag*)bot->GetItemByPos(INVENTORY_SLOT_BAG_0, bag);
         if (pBag)
         {
+            if (pBag->GetTemplate()->Class == ITEM_CLASS_QUIVER)
+                continue;
+
             if (curBag > 0 && curSlots < pBag->GetBagSize())
                 continue;
 
@@ -54,15 +178,15 @@ uint8 EquipAction::GetSmallestBagSlot()
     return curBag;
 }
 
-void EquipAction::EquipItem(FindItemVisitor* visitor)
+void EquipAction::EquipItem(FindItemVisitor* visitor, ItemIds const* ordered)
 {
     IterateItems(visitor);
     std::vector<Item*> items = visitor->GetResult();
     if (!items.empty())
-        EquipItem(*items.begin());
+        EquipItem(*items.begin(), ordered);
 }
 
-void EquipAction::EquipItem(Item* item)
+void EquipAction::EquipItem(Item* item, ItemIds const* ordered)
 {
     uint8 bagIndex = item->GetBagSlot();
     uint8 slot = item->GetSlot();
@@ -86,6 +210,18 @@ void EquipAction::EquipItem(Item* item)
     {
         // Attempt to equip as a bag
         uint8 newBagSlot = GetSmallestBagSlot();
+
+        // The core does not swap a bag with the one that it lies in, so first to the backpack (cmangos).
+        if (newBagSlot > 0 && bagIndex == newBagSlot)
+        {
+            ItemPosCountVec dest;
+            if (bot->CanStoreItem(INVENTORY_SLOT_BAG_0, NULL_SLOT, dest, item) != EQUIP_ERR_OK || dest.empty())
+                return;
+
+            bot->SwapItem(item->GetPos(), dest.front().pos);
+            bagIndex = item->GetBagSlot();
+            slot = item->GetSlot();
+        }
 
         if (newBagSlot > 0)
         {
@@ -114,6 +250,16 @@ void EquipAction::EquipItem(Item* item)
             std::ostringstream out;
             out << "Equipping " << chat->FormatItem(itemProto) << " in ranged slot";
             botAI->TellMaster(out);
+            return;
+        }
+
+        // As in cmangos: what the player orders goes on, however bad it is.
+        bool const isOrder = ordered && itemProto->Class != ITEM_CLASS_QUIVER;
+        if (uint8 const slot = isOrder ? ChooseSlot(item, *ordered) : NULL_SLOT; slot != NULL_SLOT)
+        {
+            if (!item->IsEquipped())
+                EquipInSlot(item, slot);
+
             return;
         }
 
@@ -158,10 +304,8 @@ void EquipAction::EquipItem(Item* item)
 
             // Calculate item scores once and store them
             float newItemScore = calculator.CalculateItem(itemId, item->GetItemRandomPropertyId());
-            float mainHandScore = mainHandItem
-                ? calculator.CalculateItem(mainHandItem->GetTemplate()->ItemId, mainHandItem->GetItemRandomPropertyId()) : 0.0f;
-            float offHandScore = offHandItem
-                ? calculator.CalculateItem(offHandItem->GetTemplate()->ItemId, offHandItem->GetItemRandomPropertyId()) : 0.0f;
+            float const mainHandScore = GetWornScore(EQUIPMENT_SLOT_MAINHAND);
+            float const offHandScore = GetWornScore(EQUIPMENT_SLOT_OFFHAND);
 
             // Determine where this weapon can go
             bool canGoMain = (invType == INVTYPE_WEAPON ||
@@ -285,11 +429,8 @@ void EquipAction::EquipItem(Item* item)
                     int32 newItemRandomProp = item->GetItemRandomPropertyId();
                     float newItemScore = calc.CalculateItem(itemId, newItemRandomProp);
 
-                    // Calculate equipped items scores with random properties
-                    int32 firstRandomProp = equippedItems[0]->GetItemRandomPropertyId();
-                    int32 secondRandomProp = equippedItems[1]->GetItemRandomPropertyId();
-                    float firstItemScore = calc.CalculateItem(equippedItems[0]->GetTemplate()->ItemId, firstRandomProp);
-                    float secondItemScore = calc.CalculateItem(equippedItems[1]->GetTemplate()->ItemId, secondRandomProp);
+                    float const firstItemScore = GetWornScore(dstSlot);
+                    float const secondItemScore = GetWornScore(dstSlot + 1);
 
                     // Determine which slot (if any) should be replaced
                     bool betterThanFirst = newItemScore > firstItemScore;
@@ -406,9 +547,10 @@ bool EquipUpgradesPacketAction::Execute(Event event)
             return false;
     }
 
+    // With nothing to put on, the bot does something else in this turn (cmangos).
     ItemIds items = SelectInventoryItemsToEquip();
     EquipItems(items);
-    return true;
+    return !items.empty();
 }
 
 bool EquipUpgradeAction::Execute(Event /*event*/)

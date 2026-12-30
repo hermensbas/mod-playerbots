@@ -11,6 +11,7 @@
 #include "ObjectMgr.h"
 #include "Player.h"
 #include "PlayerbotAI.h"
+#include "Playerbots.h"
 #include "WorldPacket.h"
 
 bool OpenItemAction::Execute(Event /*event*/)
@@ -30,15 +31,23 @@ bool OpenItemAction::Execute(Event /*event*/)
     return false;
 }
 
+bool OpenRandomItemAction::isUseful()
+{
+    // The box becomes its loot target, so not while it still loots something else.
+    return !bot->IsInCombat() && !bot->IsMounted() && !bot->isMoving() && !bot->InBattleground() &&
+           !botAI->HasGameClientMaster() && AI_VALUE(LootObject, "loot target").IsEmpty();
+}
+
 void OpenItemAction::OpenItem(Item* item, uint8 bag, uint8 slot)
 {
     ObjectGuid const itemGuid = item->GetGUID();
     std::ostringstream out;
     out << "Opened item: " << item->GetTemplate()->Name1;
 
-    WorldPacket packet(CMSG_OPEN_ITEM);
-    packet << bag << slot;
-    bot->GetSession()->HandleOpenItemOpcode(packet);
+    // The core keeps what is in all opened items of the server in one table, without a lock.
+    WorldPacket* packet = new WorldPacket(CMSG_OPEN_ITEM, 2);
+    *packet << bag << slot;
+    bot->GetSession()->QueuePacket(packet);
 
     // Store the item GUID as the loot target
     LootObject lootObject;

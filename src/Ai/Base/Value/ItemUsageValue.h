@@ -7,6 +7,8 @@
 #ifndef PLAYERBOTS_ITEMUSAGEVALUE_H
 #define PLAYERBOTS_ITEMUSAGEVALUE_H
 
+#include <map>
+
 #include "NamedObjectContext.h"
 #include "Value.h"
 
@@ -14,6 +16,7 @@ class Bag;
 class Item;
 class Player;
 class PlayerbotAI;
+class SpellInfo;
 
 struct ItemTemplate;
 struct ParsedItemUsage
@@ -31,13 +34,34 @@ enum ItemUsage : uint32
     ITEM_USAGE_QUEST = 5,
     ITEM_USAGE_SKILL = 6,
     ITEM_USAGE_USE = 7,
-    ITEM_USAGE_GUILD_TASK = 8,
+    // For the auction house, after a repair
+    ITEM_USAGE_BROKEN_AH = 8,
     ITEM_USAGE_DISENCHANT = 9,
     ITEM_USAGE_AH = 10,
     ITEM_USAGE_KEEP = 11,
     ITEM_USAGE_VENDOR = 12,
-    ITEM_USAGE_AMMO = 13
+    ITEM_USAGE_AMMO = 13,
+    // The player said so ("keep need", "keep greed")
+    ITEM_USAGE_FORCE_NEED = 14,
+    ITEM_USAGE_FORCE_GREED = 15,
+    // Of no use now, but later: gear of a higher level, and materials of a profession. It goes to the bank.
+    ITEM_USAGE_BANK = 16
 };
+
+// What the player wants the bot to do with an item (ForceItemUsage of cmangos).
+enum class ItemOrder : uint32
+{
+    None = 0,
+    // Never sell or destroy it. It can still wear it.
+    Keep = 1,
+    // Wear it, also when something else is better.
+    Equip = 2,
+    Greed = 3,
+    Need = 4,
+    // Never sell, destroy or wear it.
+    Bag = 5
+};
+using ItemOrders = std::map<uint32, ItemOrder>;
 
 class ItemUsageValue : public CalculatedValue<ItemUsage>, public Qualified
 {
@@ -63,6 +87,15 @@ private:
     bool IsItemNeededForClassSpell(ItemTemplate const* proto);
     /** True for temporary weapon enhancements (stones, oils, poisons). */
     bool IsTemporaryWeaponEnchantment(ItemTemplate const* proto);
+    ItemOrder GetOrder(uint32 itemId);
+    /** EQUIP for a mount that is faster than those of the bot. */
+    ItemUsage QueryItemUsageForMount(ItemTemplate const* proto);
+    /** For what the bot does not need: the auction house, a vendor, or nothing. */
+    ItemUsage QueryItemUsageForSale(ItemTemplate const* proto);
+    /** True if this kind of item is worth more than what a vendor pays. */
+    static bool IsKindForAuction(ItemTemplate const* proto);
+    bool IsItemUsefulForFutureEquip(ItemTemplate const* proto);
+    bool IsItemUsefulForFutureCraft(ItemTemplate const* proto);
     bool HasItemsNeededForSpell(uint32 spellId, ItemTemplate const* proto);
     Item* CurrentItem(ItemTemplate const* proto);
     float CurrentStacks(ItemTemplate const* proto);
@@ -75,7 +108,28 @@ public:
 
     static Bag* GetEquippedQuiver(Player* bot);
     static std::vector<uint32> SpellsUsingItem(uint32 itemId, Player* bot);
+    /** True for any spell with a spell family, and one without (Inferno) in the skill line of a class. */
+    static bool IsClassSpell(SpellInfo const* spellInfo);
     static bool SpellGivesSkillUp(uint32 spellId, Player* bot);
+    /**
+     * As in cmangos: with the cheat "item" a random bot does not buy potions, food, ammo, reagents and materials. It gets
+     * them at a refresh, or does not need them. Recipes it still buys.
+     */
+    static bool IsFreeSupply(PlayerbotAI* botAI, ItemTemplate const* proto, ItemUsage usage);
+    // The spell that a recipe teaches, or 0.
+    static uint32 GetRecipeSpell(ItemTemplate const* proto);
+
+    /** What a bot asks a player for one piece, in copper. */
+    static double GetSellPrice(Player* bot, ItemTemplate const* proto);
+    /** What a bot pays a player for one piece. Never so much that somebody can earn money with things of a vendor or of
+     * the auction house. */
+    static double GetBuyPrice(Player* bot, ItemTemplate const* proto);
+    // What a bot pays a player for an item with this use. What a random bot only sells again is worth no more to it
+    // than a vendor pays.
+    static double GetOffer(Player* bot, ItemTemplate const* proto, ItemUsage usage);
+
+    /** The spell of the mount that the item teaches, or nullptr. */
+    static SpellInfo const* GetMountSpell(ItemTemplate const* proto);
 
     static std::string const GetConsumableType(ItemTemplate const* proto, bool hasMana);
 };

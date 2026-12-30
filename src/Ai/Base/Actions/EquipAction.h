@@ -21,13 +21,23 @@ public:
     EquipAction(PlayerbotAI* botAI, std::string const name = "equip") : InventoryAction(botAI, name) {}
 
     bool Execute(Event event) override;
-    void EquipItems(ItemIds ids);
+    // `isOrder`: also what is not better than what the bot wears.
+    void EquipItems(ItemIds ids, bool isOrder = false);
     ItemIds SelectInventoryItemsToEquip();
 
 private:
-    void EquipItem(FindItemVisitor* visitor);
+    void TellItems();
+    // Items by a part of their name: the best ones, one for each place.
+    void EquipByName(std::string const& name, uint8 slot);
+    void EquipInSlot(Item* item, uint8 slot);
     uint8 GetSmallestBagSlot();
-    void EquipItem(Item* item);
+    // `ordered`: what the bot has to wear now, or nullptr when it takes only what is better.
+    void EquipItem(FindItemVisitor* visitor, ItemIds const* ordered);
+    void EquipItem(Item* item, ItemIds const* ordered);
+    // The place for an ordered item. Of two places the empty one, then the one without an ordered item, then the worse.
+    uint8 ChooseSlot(Item* item, ItemIds const& ordered);
+    // 0 for an empty place and for a broken item.
+    float GetWornScore(uint8 slot);
 };
 
 class EquipUpgradesPacketAction : public EquipAction

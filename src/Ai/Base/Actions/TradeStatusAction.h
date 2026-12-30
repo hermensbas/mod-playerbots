@@ -23,6 +23,7 @@ private:
     void BeginTrade();
     void CancelTrade();
     bool CheckTrade();
+    void Tell(Player* trader, std::string const& text);
     int32 CalculateCost(Player* player, bool sell);
 };
 

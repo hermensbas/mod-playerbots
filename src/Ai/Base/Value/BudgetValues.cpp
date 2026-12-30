@@ -5,129 +5,90 @@
  */
 
 #include "BudgetValues.h"
+#include "AhBot.h"
+#include "Item.h"
+#include "ItemUsageValue.h"
+#include "PlayerbotFactory.h"
 #include "Playerbots.h"
 
-uint32 MaxGearRepairCostValue::Calculate()
+uint32 RepairCostValue::GetRepairCost(Item const* item, bool isFullCost)
 {
-    uint32 totalCost = 0;
+    uint32 const maxDurability = item->GetUInt32Value(ITEM_FIELD_MAXDURABILITY);
+    uint32 const lostDurability =
+        isFullCost ? maxDurability : maxDurability - item->GetUInt32Value(ITEM_FIELD_DURABILITY);
+    if (!lostDurability)
+        return 0;
 
-    for (int i = EQUIPMENT_SLOT_START; i < INVENTORY_SLOT_ITEM_END; ++i)
-    {
-        uint16 pos = ((INVENTORY_SLOT_BAG_0 << 8) | i);
-        Item* item = bot->GetItemByPos(pos);
+    ItemTemplate const* proto = item->GetTemplate();
+    DurabilityCostsEntry const* costs = sDurabilityCostsStore.LookupEntry(proto->ItemLevel);
+    DurabilityQualityEntry const* quality = sDurabilityQualityStore.LookupEntry((proto->Quality + 1) * 2);
+    if (!costs || !quality)
+        return 0;
 
-        if (!item)
-            continue;
-
-        uint32 maxDurability = item->GetUInt32Value(ITEM_FIELD_MAXDURABILITY);
-        if (!maxDurability)
-            continue;
-
-        uint32 curDurability = item->GetUInt32Value(ITEM_FIELD_DURABILITY);
-
-        if (uint32(i) >= EQUIPMENT_SLOT_END && curDurability >= maxDurability)  // Only count items equiped or already damanged.
-            continue;
-
-        ItemTemplate const* ditemProto = item->GetTemplate();
-
-        DurabilityCostsEntry const* dcost = sDurabilityCostsStore.LookupEntry(ditemProto->ItemLevel);
-        if (!dcost)
-            continue;
-
-        uint32 dQualitymodEntryId = (ditemProto->Quality + 1) * 2;
-        DurabilityQualityEntry const* dQualitymodEntry = sDurabilityQualityStore.LookupEntry(dQualitymodEntryId);
-        if (!dQualitymodEntry)
-            continue;
-
-        uint32 dmultiplier =
-            dcost->multiplier[ItemSubClassToDurabilityMultiplierId(ditemProto->Class, ditemProto->SubClass)];
-
-        uint32 costs = uint32(maxDurability * dmultiplier * double(dQualitymodEntry->quality_mod));
-
-        totalCost += costs;
-    }
-
-    return totalCost;
+    uint32 const multiplier = costs->multiplier[ItemSubClassToDurabilityMultiplierId(proto->Class, proto->SubClass)];
+    return uint32(lostDurability * multiplier * double(quality->quality_mod));
 }
 
 uint32 RepairCostValue::Calculate()
 {
     uint32 totalCost = 0;
+    for (uint8 slot = EQUIPMENT_SLOT_START; slot < INVENTORY_SLOT_ITEM_END; ++slot)
+        if (Item const* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+            totalCost += GetRepairCost(item);
 
-    for (int i = EQUIPMENT_SLOT_START; i < INVENTORY_SLOT_ITEM_END; ++i)
+    return totalCost;
+}
+
+uint32 MaxGearRepairCostValue::Calculate()
+{
+    uint32 totalCost = 0;
+    for (uint8 slot = EQUIPMENT_SLOT_START; slot < INVENTORY_SLOT_ITEM_END; ++slot)
     {
-        uint16 pos = ((INVENTORY_SLOT_BAG_0 << 8) | i);
-        Item* item = bot->GetItemByPos(pos);
-
-        if (!item)
-            continue;
-
-        uint32 maxDurability = item->GetUInt32Value(ITEM_FIELD_MAXDURABILITY);
-        if (!maxDurability)
-            continue;
-
-        uint32 curDurability = item->GetUInt32Value(ITEM_FIELD_DURABILITY);
-
-        uint32 LostDurability = maxDurability - curDurability;
-
-        if (LostDurability == 0)
-            continue;
-
-        ItemTemplate const* ditemProto = item->GetTemplate();
-
-        DurabilityCostsEntry const* dcost = sDurabilityCostsStore.LookupEntry(ditemProto->ItemLevel);
-        if (!dcost)
-            continue;
-
-        uint32 dQualitymodEntryId = (ditemProto->Quality + 1) * 2;
-        DurabilityQualityEntry const* dQualitymodEntry = sDurabilityQualityStore.LookupEntry(dQualitymodEntryId);
-        if (!dQualitymodEntry)
-            continue;
-
-        uint32 dmultiplier =
-            dcost->multiplier[ItemSubClassToDurabilityMultiplierId(ditemProto->Class, ditemProto->SubClass)];
-        uint32 costs = uint32(LostDurability * dmultiplier * double(dQualitymodEntry->quality_mod));
-
-        totalCost += costs;
+        Item const* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
+        // Only the items that it wears, or that are damaged already.
+        if (item && (slot < EQUIPMENT_SLOT_END || RepairCostValue::GetRepairCost(item)))
+            totalCost += RepairCostValue::GetRepairCost(item, true);
     }
 
     return totalCost;
 }
 
-uint32 TrainCostValue::Calculate()
+// cmangos: with a broken weapon the price of the weapon is enough reason to repair.
+uint32 MinRepairCostValue::Calculate()
+{
+    for (uint8 const slot : {EQUIPMENT_SLOT_MAINHAND, EQUIPMENT_SLOT_RANGED, EQUIPMENT_SLOT_OFFHAND})
+    {
+        Item const* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
+        if (item && item->IsBroken())
+            return RepairCostValue::GetRepairCost(item);
+    }
+
+    return AI_VALUE(uint32, "repair cost");
+}
+
+uint32 TrainCostValue::Calculate() { return GetCost(bot, Trainer::Type(stoi(getQualifier()))); }
+
+uint32 TrainCostValue::GetCost(Player* bot, Trainer::Type type)
 {
     uint32 totalCost = 0;
-
+    // Several trainers teach the same.
     std::unordered_set<uint32> spells;
-
-    CreatureTemplateContainer const* ctc = sObjectMgr->GetCreatureTemplates();
-    for (CreatureTemplateContainer::const_iterator itr = ctc->begin(); itr != ctc->end(); ++itr)
+    for (std::vector<uint32> const& entries : PlayerbotFactory::GetTrainerGroups(bot))
     {
-        if (!(itr->second.npcflag & UNIT_NPC_FLAG_TRAINER))
+        Trainer::Trainer const* trainer = sObjectMgr->GetTrainer(entries.front());
+        if (!trainer || trainer->GetTrainerType() != type)
             continue;
 
-        Trainer::Trainer* trainer = sObjectMgr->GetTrainer(itr->first);
-        if (!trainer)
-            continue;
-
-        if (trainer->GetTrainerType() != Trainer::Type::Class || !trainer->IsTrainerValidForPlayer(bot))
-            continue;
-
-        for (auto& spell : trainer->GetSpells())
-        {
-            Trainer::Spell const* trainerSpell = trainer->GetSpell(spell.SpellId);
-            if (!trainerSpell)
-                continue;
-
-            if (!trainer->CanTeachSpell(bot, trainerSpell))
-                continue;
-
-            if (spells.find(trainerSpell->SpellId) != spells.end())
-                continue;
-
-            totalCost += trainerSpell->MoneyCost;
-            spells.insert(trainerSpell->SpellId);
-        }
+        for (Trainer::Spell const& spell : trainer->GetSpells())
+            if (PlayerbotFactory::CanLearnFrom(bot, trainer, spell) && spells.insert(spell.SpellId).second)
+            {
+                // Not in cmangos: for riding only the cheapest. Else the bot waits until it can also pay the 5,000 gold
+                // for fast flying.
+                if (type == Trainer::Type::Mount && totalCost)
+                    totalCost = std::min(totalCost, spell.MoneyCost);
+                else
+                    totalCost += spell.MoneyCost;
+            }
     }
 
     return totalCost;
@@ -159,7 +120,7 @@ uint32 MoneyNeededForValue::Calculate()
                                     // (should be best ammo buyable x 8 stacks cost)
             break;
         case NeedMoneyFor::spells:
-            moneyWanted = AI_VALUE(uint32, "train cost");
+            moneyWanted = AI_VALUE2(uint32, "train cost", uint32(Trainer::Type::Class));
             break;
         case NeedMoneyFor::travel:
             moneyWanted =
@@ -177,14 +138,40 @@ uint32 MoneyNeededForValue::Calculate()
                                                // replace (Should be best food/drink x 2 stacks cost)
             break;
         case NeedMoneyFor::guild:
-            if (botAI->HasStrategy("guild", BOT_STATE_NON_COMBAT))
+        {
+            constexpr uint32 TABARD_LEVEL = 21;
+            constexpr uint32 CHARTER_LEVEL = 11;
+            if (!botAI->HasStrategy("guild", BOT_STATE_NON_COMBAT))
+                break;
+
+            if (bot->GetGuildId())
             {
-                if (bot->GetGuildId())
-                    moneyWanted = AI_VALUE2(uint32, "item count", chat->FormatQItem(5976)) ? 0 : 10000;  // 1g (tabard)
-                else
-                    moneyWanted =
-                        AI_VALUE2(uint32, "item count", chat->FormatQItem(5863)) ? 0 : 10000;  // 10s (guild charter)
+                if (level >= TABARD_LEVEL && !AI_VALUE2(uint32, "item count", chat->FormatQItem(5976)))
+                    moneyWanted = 1 * GOLD;
             }
+            else if (level >= CHARTER_LEVEL && !AI_VALUE2(uint32, "item count", chat->FormatQItem(5863)))
+                moneyWanted = 10 * SILVER;
+
+            break;
+        }
+        case NeedMoneyFor::skilltraining:
+            moneyWanted = AI_VALUE2(uint32, "train cost", uint32(Trainer::Type::Tradeskill));
+            break;
+        case NeedMoneyFor::mount:
+        {
+            // The next rank of riding, and the mount for it. cmangos also counts the mounts of all later ranks.
+            constexpr uint32 PRICES[] = {1 * GOLD, 10 * GOLD, 50 * GOLD, 100 * GOLD};
+            if (uint32 const training = AI_VALUE2(uint32, "train cost", uint32(Trainer::Type::Mount)))
+                moneyWanted = training + PRICES[std::min<uint32>(bot->GetPureSkillValue(SKILL_RIDING) / 75, 3)];
+            break;
+        }
+        case NeedMoneyFor::ah:
+            // The deposits for all that it wants to sell, and the repair that has to come first.
+            for (ItemUsage const usage : {ITEM_USAGE_AH, ITEM_USAGE_BROKEN_AH})
+                for (Item const* item :
+                     AI_VALUE2(std::vector<Item*>, "inventory items", "usage " + std::to_string(usage)))
+                    moneyWanted += AhBot::GetDeposit(bot, item->GetTemplate(), item->GetCount()) +
+                                   RepairCostValue::GetRepairCost(item);
             break;
         case NeedMoneyFor::tradeskill:
             moneyWanted = (level * level *
@@ -237,4 +224,17 @@ uint32 FreeMoneyForValue::Calculate()
     return money - savedMoney;
 };
 
-bool ShouldGetMoneyValue::Calculate() { return !AI_VALUE2(uint32, "free money for", (uint32)NeedMoneyFor::anything); };
+bool HasAllMoneyForValue::Calculate()
+{
+    if (botAI->HasCheat(BotCheatMask::gold))
+        return true;
+
+    char const* const need = IsRealPlayer(botAI->GetMaster()) ? "money needed for" : "total money needed for";
+    return AI_VALUE2(uint32, need, getQualifier()) <= bot->GetMoney();
+}
+
+bool ShouldGetMoneyValue::Calculate()
+{
+    constexpr uint8 MIN_LEVEL = 7;
+    return bot->GetLevel() >= MIN_LEVEL && !AI_VALUE2(uint32, "free money for", uint32(NeedMoneyFor::ammo));
+}

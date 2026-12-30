@@ -99,8 +99,6 @@ std::string const QueryItemUsageAction::QueryItemUsage(ItemTemplate const* item)
             return "Tradeskill";
         case ITEM_USAGE_USE:
             return "Use";
-        case ITEM_USAGE_GUILD_TASK:
-            return "Guild task";
         case ITEM_USAGE_DISENCHANT:
             return "Disenchant";
         case ITEM_USAGE_VENDOR:
@@ -109,6 +107,16 @@ std::string const QueryItemUsageAction::QueryItemUsage(ItemTemplate const* item)
             return "Auctionhouse";
         case ITEM_USAGE_AMMO:
             return "Ammunition";
+        case ITEM_USAGE_BANK:
+            return "Bank for later use";
+        case ITEM_USAGE_BROKEN_AH:
+            return "Auctionhouse (after repair)";
+        case ITEM_USAGE_KEEP:
+            return "Keep";
+        case ITEM_USAGE_FORCE_NEED:
+            return "Need (your order)";
+        case ITEM_USAGE_FORCE_GREED:
+            return "Greed (your order)";
         default:
             break;
     }
@@ -133,7 +141,7 @@ std::string const QueryItemUsageAction::QueryItemPrice(ItemTemplate const* item)
         {
             Item* sell = *i;
             int32 price =
-                sell->GetCount() * sell->GetTemplate()->SellPrice * sRandomPlayerbotMgr.GetSellMultiplier(bot);
+                sell->GetCount() * ItemUsageValue::GetSellPrice(bot, sell->GetTemplate());
             if (!sellPrice || sellPrice > price)
                 sellPrice = price;
         }
@@ -147,7 +155,7 @@ std::string const QueryItemUsageAction::QueryItemPrice(ItemTemplate const* item)
     if (usage == ITEM_USAGE_NONE)
         return msg.str();
 
-    int32 buyPrice = item->BuyPrice * sRandomPlayerbotMgr.GetBuyMultiplier(bot);
+    int32 buyPrice = ItemUsageValue::GetOffer(bot, item, usage);
     if (buyPrice)
     {
         if (sellPrice)

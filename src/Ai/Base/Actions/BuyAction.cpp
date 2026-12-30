@@ -30,7 +30,6 @@ bool BuyAction::Execute(Event event)
     GuidVector vendors = botAI->GetAiObjectContext()->GetValue<GuidVector>("nearest npcs")->Get();
 
     bool vendored = false;
-    bool result = false;
     for (GuidVector::iterator i = vendors.begin(); i != vendors.end(); ++i)
     {
         ObjectGuid vendorguid = *i;
@@ -96,10 +95,10 @@ bool BuyAction::Execute(Event event)
                 if (!proto)
                     continue;
 
-                if (proto->Class == ITEM_CLASS_CONSUMABLE || proto->Class == ITEM_CLASS_PROJECTILE)
-                {
-                    maxPurchases = 10;  // Allow up to 10 purchases if it's a consumable or projectile
-                }
+                // Materials too: until the bot has a stack ("item usage").
+                if (proto->Class == ITEM_CLASS_CONSUMABLE || proto->Class == ITEM_CLASS_PROJECTILE ||
+                    proto->Class == ITEM_CLASS_TRADE_GOODS || proto->Class == ITEM_CLASS_REAGENT)
+                    maxPurchases = 10;
 
                 for (uint32 i = 0; i < maxPurchases; i++)
                 {
@@ -108,6 +107,13 @@ bool BuyAction::Execute(Event event)
                         break;
 
                     ItemUsage usage = AI_VALUE2(ItemUsage, "item usage", tItem->item);
+                    if (ItemUsageValue::IsFreeSupply(botAI, proto, usage))
+                        break;
+
+                    // The vendor has only some of these. Players want them too.
+                    if (tItem->maxcount && usage != ITEM_USAGE_QUEST && sRandomPlayerbotMgr.IsRandomBot(bot) &&
+                        !botAI->HasGameClientMaster())
+                        break;
 
                     uint32 invType = proto->InventoryType;
 
@@ -145,13 +151,20 @@ bool BuyAction::Execute(Event event)
                     {
                         case ITEM_USAGE_REPLACE:
                         case ITEM_USAGE_EQUIP:
-                        case ITEM_USAGE_BAD_EQUIP:
                         case ITEM_USAGE_BROKEN_EQUIP:
-                            needMoneyFor = NeedMoneyFor::gear;
+                            needMoneyFor =
+                                ItemUsageValue::GetMountSpell(proto) ? NeedMoneyFor::mount : NeedMoneyFor::gear;
                             break;
                         case ITEM_USAGE_AMMO:
                             needMoneyFor = NeedMoneyFor::ammo;
                             break;
+                        case ITEM_USAGE_FORCE_NEED:
+                        case ITEM_USAGE_FORCE_GREED:
+                            // "keep need": one stack is enough.
+                            if (bot->GetItemCount(proto->ItemId) >= proto->GetMaxStackSize())
+                                break;
+
+                            [[fallthrough]];
                         case ITEM_USAGE_QUEST:
                             needMoneyFor = NeedMoneyFor::anything;
                             break;
@@ -179,10 +192,12 @@ bool BuyAction::Execute(Event event)
 
                     if (needMoneyFor == NeedMoneyFor::gear)
                     {
-                        botAI->DoSpecificAction("equip upgrades packet action");
+                        botAI->DoSpecificAction("equip upgrades packet action", Event(), true);
                     }
                 }
             }
+
+            BuyForGuild(pCreature);
         }
         else
         {
@@ -196,9 +211,10 @@ bool BuyAction::Execute(Event event)
                 if (!proto)
                     continue;
 
-                result |= BuyItem(pCreature->GetVendorItems(), vendorguid, proto);
-
-                if (!result)
+                bool const hasBought = BuyItem(pCreature->GetVendorItems(), vendorguid, proto);
+                VendorItemData const* goods = pCreature->GetVendorItems();
+                bool const isSold = goods && goods->FindItemCostPair(itemId, 0);
+                if (!hasBought && !isSold)
                 {
                     std::ostringstream out;
                     out << "Nobody sells " << ChatHelper::FormatItem(proto) << " nearby";
@@ -210,7 +226,7 @@ bool BuyAction::Execute(Event event)
                 if (usage == ITEM_USAGE_REPLACE || usage == ITEM_USAGE_EQUIP ||
                     usage == ITEM_USAGE_BAD_EQUIP || usage == ITEM_USAGE_BROKEN_EQUIP)
                 {
-                    botAI->DoSpecificAction("equip upgrades packet action");
+                    botAI->DoSpecificAction("equip upgrades packet action", Event(), true);
                     break;
                 }
             }
@@ -218,6 +234,27 @@ bool BuyAction::Execute(Event event)
     }
 
     return vendored;
+}
+
+// The materials for what the bot can make for its guild, up to one stack of each (from cmangos).
+void BuyAction::BuyForGuild(Creature* vendor)
+{
+    std::vector<uint32> const missing = AI_VALUE(std::vector<uint32>, "missing reagents");
+    for (uint32 const itemId : missing)
+    {
+        ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
+        if (!proto)
+            continue;
+
+        uint32 const price = uint32(floor(proto->BuyPrice * bot->GetReputationPriceDiscount(vendor)));
+        while (bot->GetItemCount(itemId) < proto->GetMaxStackSize() &&
+               AI_VALUE2(uint32, "free money for", uint32(NeedMoneyFor::tradeskill)) >= price &&
+               BuyItem(vendor->GetVendorItems(), vendor->GetGUID(), proto))
+            RESET_AI_VALUE2(uint32, "free money for", uint32(NeedMoneyFor::tradeskill));
+    }
+
+    if (!missing.empty())
+        RESET_AI_VALUE(std::vector<uint32>, "missing reagents");
 }
 
 bool BuyAction::CanAfford(VendorItem const* tItem, ItemTemplate const* proto, Creature* vendor) const

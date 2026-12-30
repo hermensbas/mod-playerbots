@@ -112,6 +112,7 @@ public:
     bool EqualToLast(bool value) override;
 };
 
+// How full the bags are, in percent.
 class BagSpaceValue : public Uint8CalculatedValue
 {
 public:
@@ -120,10 +121,26 @@ public:
     uint8 Calculate() override;
 };
 
+class BankSpaceValue : public Uint8CalculatedValue
+{
+public:
+    BankSpaceValue(PlayerbotAI* botAI, std::string const name = "bank space") : Uint8CalculatedValue(botAI, name) {}
+
+    uint8 Calculate() override;
+};
+
 class DurabilityValue : public Uint8CalculatedValue
 {
 public:
     DurabilityValue(PlayerbotAI* botAI, std::string const name = "durability") : Uint8CalculatedValue(botAI, name) {}
+
+    uint8 Calculate() override;
+};
+
+class LowestDurabilityValue : public Uint8CalculatedValue
+{
+public:
+    LowestDurabilityValue(PlayerbotAI* botAI) : Uint8CalculatedValue(botAI, "lowest durability") {}
 
     uint8 Calculate() override;
 };
@@ -163,6 +180,34 @@ public:
 
     bool EqualToLast(uint32 value) override;
     uint32 Calculate() override;
+};
+
+// Changes when the bot gets anywhere: experience, money, quest objectives, kills or items. A bot that stands on one
+// spot and makes progress is not stuck.
+class ProgressValue : public MemoryCalculatedValue<uint32>
+{
+public:
+    ProgressValue(PlayerbotAI* botAI) : MemoryCalculatedValue<uint32>(botAI, "progress", 20) {}
+
+    bool EqualToLast(uint32 value) override { return value == lastValue; }
+    uint32 Calculate() override;
+
+private:
+    struct Snapshot
+    {
+        uint32 xp = 0;
+        uint32 money = 0;
+        uint32 questObjectives = 0;
+        uint32 kills = 0;
+        uint32 items = 0;
+
+        bool operator==(Snapshot const& other) const = default;
+    };
+
+    Snapshot TakeSnapshot() const;
+
+    Snapshot _last;
+    uint32 _changes = 0;
 };
 
 #endif
