@@ -6,6 +6,7 @@
 
 #include "PaladinTriggers.h"
 #include "GenericBuffUtils.h"
+#include "PaladinActions.h"
 #include "PaladinHelper.h"
 #include "Playerbots.h"
 
@@ -29,9 +30,27 @@ bool CrusaderAuraTrigger::IsActive()
     return AI_VALUE2(bool, "mounted", "self target") && !botAI->HasAura("crusader aura", target);
 }
 
+bool OwnAuraTrigger::IsActive()
+{
+    return !CastFreeAuraAction::IsGivenByOther(bot, spell) && BuffTrigger::IsActive();
+}
+
+bool FreeAuraTrigger::IsActive() { return !CastFreeAuraAction::FindAura(botAI).empty(); }
+
 bool DivineShieldLowHealthTrigger::IsActive()
 {
     return botAI->HasAura("divine shield", bot) && AI_VALUE2(uint8, "health", "self target") < 80;
+}
+
+bool HandOfSacrificeTrigger::IsActive()
+{
+    Unit* target = GetTarget();
+    Player* tank = target ? target->ToPlayer() : nullptr;
+    return tank && tank != bot && PlayerbotAI::IsTank(tank) &&
+           tank->GetHealthPct() < sPlayerbotAIConfig.CriticalHealth &&
+           bot->GetHealthPct() > sPlayerbotAIConfig.MediumHealth &&
+           !tank->HasAura(ai::paladin::SPELL_HAND_OF_SACRIFICE) &&
+           !ai::paladin::HasAnyPaladinHandFromCaster(tank, bot);
 }
 
 Unit* HandOfFreedomOnPartyTrigger::GetTarget()
@@ -67,6 +86,13 @@ bool HandOfFreedomOnPartyTrigger::IsActive()
         return false;
 
     return !ai::paladin::HasAnyPaladinHandFromCaster(target, bot) && botAI->IsMovementImpaired(target);
+}
+
+bool HandOfSalvationOnPartyTrigger::IsActive()
+{
+    return bot->HasSpell(ai::paladin::SPELL_HAND_OF_SALVATION) &&
+           !bot->GetSpellHistory()->HasCooldown(ai::paladin::SPELL_HAND_OF_SALVATION) &&
+           CastHandOfSalvationOnPartyAction::FindTarget(botAI);
 }
 
 bool NotSensingUndeadTrigger::IsActive()

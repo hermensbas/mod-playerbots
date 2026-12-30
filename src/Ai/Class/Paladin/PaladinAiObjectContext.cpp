@@ -116,6 +116,7 @@ public:
         creators["seal"] = &PaladinTriggerFactoryInternal::seal;
         creators["art of war"] = &PaladinTriggerFactoryInternal::art_of_war;
         creators["crusader aura"] = &PaladinTriggerFactoryInternal::crusader_aura;
+        creators["free aura"] = &PaladinTriggerFactoryInternal::free_aura;
         creators["retribution aura"] = &PaladinTriggerFactoryInternal::retribution_aura;
         creators["devotion aura"] = &PaladinTriggerFactoryInternal::devotion_aura;
         creators["sanctity aura"] = &PaladinTriggerFactoryInternal::sanctity_aura;
@@ -140,7 +141,7 @@ public:
         creators["not sensing undead"] = &PaladinTriggerFactoryInternal::not_sensing_undead;
         creators["divine favor"] = &PaladinTriggerFactoryInternal::divine_favor;
         creators["divine shield low health"] = &PaladinTriggerFactoryInternal::divine_shield_low_health;
-        creators["turn undead"] = &PaladinTriggerFactoryInternal::turn_undead;
+        creators["turn evil"] = &PaladinTriggerFactoryInternal::turn_evil;
         creators["avenger's shield"] = &PaladinTriggerFactoryInternal::avenger_shield;
         creators["consecration"] = &PaladinTriggerFactoryInternal::consecration;
         creators["repentance on enemy healer"] = &PaladinTriggerFactoryInternal::repentance_on_enemy_healer;
@@ -149,6 +150,8 @@ public:
         creators["beacon of light on main tank"] = &PaladinTriggerFactoryInternal::beacon_of_light_on_main_tank;
         creators["sacred shield on main tank"] = &PaladinTriggerFactoryInternal::sacred_shield_on_main_tank;
         creators["hand of freedom on party"] = &PaladinTriggerFactoryInternal::hand_of_freedom_on_party;
+        creators["hand of sacrifice"] = &PaladinTriggerFactoryInternal::hand_of_sacrifice;
+        creators["hand of salvation on party"] = &PaladinTriggerFactoryInternal::hand_of_salvation_on_party;
 
         creators["avenging wrath"] = &PaladinTriggerFactoryInternal::avenging_wrath;
         creators["blessing needed"] = &PaladinTriggerFactoryInternal::blessing_needed;
@@ -156,7 +159,7 @@ public:
 
 private:
     static Trigger* not_sensing_undead(PlayerbotAI* botAI) { return new NotSensingUndeadTrigger(botAI); }
-    static Trigger* turn_undead(PlayerbotAI* botAI) { return new TurnUndeadTrigger(botAI); }
+    static Trigger* turn_evil(PlayerbotAI* botAI) { return new TurnEvilTrigger(botAI); }
     static Trigger* divine_favor(PlayerbotAI* botAI) { return new DivineFavorTrigger(botAI); }
     static Trigger* divine_shield_low_health(PlayerbotAI* botAI) { return new DivineShieldLowHealthTrigger(botAI); }
     static Trigger* holy_shield(PlayerbotAI* botAI) { return new HolyShieldTrigger(botAI); }
@@ -165,8 +168,14 @@ private:
     static Trigger* judgement_of_wisdom(PlayerbotAI* botAI) { return new JudgementOfWisdomTrigger(botAI); }
     static Trigger* judgement_of_light(PlayerbotAI* botAI) { return new JudgementOfLightTrigger(botAI); }
     static Trigger* seal(PlayerbotAI* botAI) { return new SealTrigger(botAI); }
+    static Trigger* hand_of_sacrifice(PlayerbotAI* botAI) { return new HandOfSacrificeTrigger(botAI); }
+    static Trigger* hand_of_salvation_on_party(PlayerbotAI* botAI)
+    {
+        return new HandOfSalvationOnPartyTrigger(botAI);
+    }
     static Trigger* art_of_war(PlayerbotAI* botAI) { return new ArtOfWarTrigger(botAI); }
     static Trigger* crusader_aura(PlayerbotAI* botAI) { return new CrusaderAuraTrigger(botAI); }
+    static Trigger* free_aura(PlayerbotAI* botAI) { return new FreeAuraTrigger(botAI); }
     static Trigger* retribution_aura(PlayerbotAI* botAI) { return new RetributionAuraTrigger(botAI); }
     static Trigger* devotion_aura(PlayerbotAI* botAI) { return new DevotionAuraTrigger(botAI); }
     static Trigger* sanctity_aura(PlayerbotAI* botAI) { return new SanctityAuraTrigger(botAI); }
@@ -230,6 +239,7 @@ public:
         creators["redemption"] = &PaladinAiObjectContextInternal::redemption;
         creators["crusader strike"] = &PaladinAiObjectContextInternal::crusader_strike;
         creators["crusader aura"] = &PaladinAiObjectContextInternal::crusader_aura;
+        creators["free aura"] = &PaladinAiObjectContextInternal::free_aura;
         creators["seal of light"] = &PaladinAiObjectContextInternal::seal_of_light;
         creators["devotion aura"] = &PaladinAiObjectContextInternal::devotion_aura;
         creators["concentration aura"] = &PaladinAiObjectContextInternal::concentration_aura;
@@ -278,8 +288,9 @@ public:
         creators["hammer of justice on snare target"] =
             &PaladinAiObjectContextInternal::hammer_of_justice_on_snare_target;
         creators["divine favor"] = &PaladinAiObjectContextInternal::divine_favor;
+        creators["aura mastery"] = &PaladinAiObjectContextInternal::aura_mastery;
         creators["sense undead"] = &PaladinAiObjectContextInternal::sense_undead;
-        creators["turn undead"] = &PaladinAiObjectContextInternal::turn_undead;
+        creators["turn evil"] = &PaladinAiObjectContextInternal::turn_evil;
         creators["hand of protection on party"] = &PaladinAiObjectContextInternal::hand_of_protection_on_party;
         creators["righteous defense"] = &PaladinAiObjectContextInternal::righteous_defense;
         creators["repentance"] = &PaladinAiObjectContextInternal::repentance;
@@ -297,6 +308,8 @@ public:
         creators["divine sacrifice"] = &PaladinAiObjectContextInternal::divine_sacrifice;
         creators["cancel divine sacrifice"] = &PaladinAiObjectContextInternal::cancel_divine_sacrifice;
         creators["hand of freedom on party"] = &PaladinAiObjectContextInternal::hand_of_freedom_on_party;
+        creators["hand of sacrifice"] = &PaladinAiObjectContextInternal::hand_of_sacrifice;
+        creators["hand of salvation on party"] = &PaladinAiObjectContextInternal::hand_of_salvation_on_party;
         creators["cast blessing"] = &PaladinAiObjectContextInternal::cast_blessing;
     }
 
@@ -306,8 +319,9 @@ private:
         return new CastHandOfProtectionOnPartyAction(botAI);
     }
     static Action* sense_undead(PlayerbotAI* botAI) { return new CastSenseUndeadAction(botAI); }
-    static Action* turn_undead(PlayerbotAI* botAI) { return new CastTurnUndeadAction(botAI); }
+    static Action* turn_evil(PlayerbotAI* botAI) { return new CastTurnEvilAction(botAI); }
     static Action* divine_favor(PlayerbotAI* botAI) { return new CastDivineFavorAction(botAI); }
+    static Action* aura_mastery(PlayerbotAI* botAI) { return new CastAuraMasteryAction(botAI); }
     static Action* righteous_fury(PlayerbotAI* botAI) { return new CastRighteousFuryAction(botAI); }
     static Action* seal_of_command(PlayerbotAI* botAI) { return new CastSealOfCommandAction(botAI); }
     static Action* seal_of_vengeance(PlayerbotAI* botAI) { return new CastSealOfVengeanceAction(botAI); }
@@ -316,6 +330,7 @@ private:
     static Action* redemption(PlayerbotAI* botAI) { return new CastRedemptionAction(botAI); }
     static Action* crusader_strike(PlayerbotAI* botAI) { return new CastCrusaderStrikeAction(botAI); }
     static Action* crusader_aura(PlayerbotAI* botAI) { return new CastCrusaderAuraAction(botAI); }
+    static Action* free_aura(PlayerbotAI* botAI) { return new CastFreeAuraAction(botAI); }
     static Action* seal_of_light(PlayerbotAI* botAI) { return new CastSealOfLightAction(botAI); }
     static Action* devotion_aura(PlayerbotAI* botAI) { return new CastDevotionAuraAction(botAI); }
     static Action* concentration_aura(PlayerbotAI* botAI) { return new CastConcentrationAuraAction(botAI); }
@@ -384,6 +399,11 @@ private:
     static Action* divine_illumination(PlayerbotAI* botAI) { return new CastDivineIlluminationAction(botAI); }
     static Action* divine_sacrifice(PlayerbotAI* botAI) { return new CastDivineSacrificeAction(botAI); }
     static Action* cancel_divine_sacrifice(PlayerbotAI* botAI) { return new CastCancelDivineSacrificeAction(botAI); }
+    static Action* hand_of_sacrifice(PlayerbotAI* botAI) { return new CastHandOfSacrificeAction(botAI); }
+    static Action* hand_of_salvation_on_party(PlayerbotAI* botAI)
+    {
+        return new CastHandOfSalvationOnPartyAction(botAI);
+    }
     static Action* hand_of_freedom_on_party(PlayerbotAI* botAI) { return new CastHandOfFreedomOnPartyAction(botAI); }
     static Action* cast_blessing(PlayerbotAI* botAI) { return new CastBlessingAction(botAI); }
 };

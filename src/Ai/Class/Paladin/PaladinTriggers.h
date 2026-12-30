@@ -22,7 +22,20 @@ public:
 
 BUFF_TRIGGER(RighteousFuryTrigger, "righteous fury");
 
-BUFF_TRIGGER(RetributionAuraTrigger, "retribution aura");
+/// The aura of its build. Not while another paladin of the group gives it: "free aura" gave the bot another one.
+class OwnAuraTrigger : public BuffTrigger
+{
+public:
+    OwnAuraTrigger(PlayerbotAI* botAI, std::string const& aura) : BuffTrigger(botAI, aura) {}
+
+    bool IsActive() override;
+};
+
+class RetributionAuraTrigger : public OwnAuraTrigger
+{
+public:
+    RetributionAuraTrigger(PlayerbotAI* botAI) : OwnAuraTrigger(botAI, "retribution aura") {}
+};
 BUFF_TRIGGER(SanctityAuraTrigger, "sanctity aura");
 
 class CrusaderAuraTrigger : public BuffTrigger
@@ -49,8 +62,8 @@ DEBUFF_TRIGGER(JudgementOfWisdomTrigger, "judgement of wisdom");
 DEBUFF_TRIGGER(ConsecrationTrigger, "consecration");
 
 // repentance triggers
-INTERRUPT_HEALER_TRIGGER(RepentanceOnHealerTrigger, "repentance on enemy healer");
-SNARE_TRIGGER(RepentanceSnareTrigger, "repentance on snare target");
+INTERRUPT_HEALER_TRIGGER(RepentanceOnHealerTrigger, "repentance");
+SNARE_TRIGGER(RepentanceSnareTrigger, "repentance");
 INTERRUPT_TRIGGER(RepentanceInterruptTrigger, "repentance");
 
 class HammerOfJusticeInterruptSpellTrigger : public InterruptSpellTrigger
@@ -90,13 +103,17 @@ public:
     FireResistanceAuraTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "fire resistance aura") {}
 };
 
-class DevotionAuraTrigger : public BuffTrigger
+class DevotionAuraTrigger : public OwnAuraTrigger
 {
 public:
-    DevotionAuraTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "devotion aura") {}
+    DevotionAuraTrigger(PlayerbotAI* botAI) : OwnAuraTrigger(botAI, "devotion aura") {}
 };
 
-BUFF_TRIGGER(ConcentrationAuraTrigger, "concentration aura");
+class ConcentrationAuraTrigger : public OwnAuraTrigger
+{
+public:
+    ConcentrationAuraTrigger(PlayerbotAI* botAI) : OwnAuraTrigger(botAI, "concentration aura") {}
+};
 
 class CleanseCureDiseaseTrigger : public NeedCureTrigger
 {
@@ -150,6 +167,14 @@ public:
     DivineFavorTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "divine favor") {}
 };
 
+class FreeAuraTrigger : public Trigger
+{
+public:
+    FreeAuraTrigger(PlayerbotAI* botAI) : Trigger(botAI, "free aura", 5) {}
+
+    bool IsActive() override;
+};
+
 class DivineShieldLowHealthTrigger : public Trigger
 {
 public:
@@ -166,10 +191,10 @@ public:
     bool IsActive() override;
 };
 
-class TurnUndeadTrigger : public HasCcTargetTrigger
+class TurnEvilTrigger : public HasCcTargetTrigger
 {
 public:
-    TurnUndeadTrigger(PlayerbotAI* botAI) : HasCcTargetTrigger(botAI, "turn undead") {}
+    TurnEvilTrigger(PlayerbotAI* botAI) : HasCcTargetTrigger(botAI, "turn evil") {}
 };
 
 DEBUFF_TRIGGER(AvengerShieldTrigger, "avenger's shield");
@@ -195,6 +220,25 @@ public:
 
     Unit* GetTarget() override;
     std::string const GetTargetName() override { return "party member snared target"; }
+    bool IsActive() override;
+};
+
+// It looks at the threat of all members, so not all the time.
+class HandOfSalvationOnPartyTrigger : public Trigger
+{
+public:
+    HandOfSalvationOnPartyTrigger(PlayerbotAI* botAI) : Trigger(botAI, "hand of salvation on party", 3) {}
+
+    bool IsActive() override;
+};
+
+// The tank is nearly dead, and the bot has health to give (from cmangos).
+class HandOfSacrificeTrigger : public Trigger
+{
+public:
+    HandOfSacrificeTrigger(PlayerbotAI* botAI) : Trigger(botAI, "hand of sacrifice") {}
+
+    std::string const GetTargetName() override { return "party member to heal"; }
     bool IsActive() override;
 };
 

@@ -13,7 +13,10 @@
 // seals
 BUFF_ACTION(CastSealOfRighteousnessAction, "seal of righteousness");
 BUFF_ACTION(CastSealOfJusticeAction, "seal of justice");
-BUFF_ACTION(CastSealOfLightAction, "seal of light");
+// It does less damage and gives no mana, so only with the glyph that makes the heals of the bot stronger.
+inline constexpr uint32 SPELL_GLYPH_OF_SEAL_OF_LIGHT = 54943;
+BUFF_ACTION_U(CastSealOfLightAction, "seal of light",
+              bot->HasAura(SPELL_GLYPH_OF_SEAL_OF_LIGHT) && CastBuffSpellAction::isUseful());
 BUFF_ACTION(CastSealOfWisdomAction, "seal of wisdom");
 BUFF_ACTION(CastSealOfCommandAction, "seal of command");
 BUFF_ACTION(CastSealOfVengeanceAction, "seal of vengeance");
@@ -36,6 +39,19 @@ BUFF_ACTION(CastFireResistanceAuraAction, "fire resistance aura");
 BUFF_ACTION(CastCrusaderAuraAction, "crusader aura");
 BUFF_ACTION(CastSanctityAuraAction, "sanctity aura");
 
+// From cmangos: when another paladin gives the aura of this bot already, it takes the next one that nobody gives.
+class CastFreeAuraAction : public Action
+{
+public:
+    CastFreeAuraAction(PlayerbotAI* botAI) : Action(botAI, "free aura") {}
+
+    bool Execute(Event event) override;
+    // Whether another paladin of the group nearby has cast this one.
+    static bool IsGivenByOther(Player* bot, std::string const& name);
+    // The aura, or nothing when this bot has its own one or all are there.
+    static std::string FindAura(PlayerbotAI* botAI);
+};
+
 SPELL_ACTION(CastHolyShockAction, "holy shock");
 
 // consecration
@@ -51,6 +67,7 @@ SPELL_ACTION(CastHammerOfWrathAction, "hammer of wrath");
 
 // buffs
 BUFF_ACTION(CastDivineFavorAction, "divine favor");
+BUFF_ACTION(CastAuraMasteryAction, "aura mastery");
 
 // blessings
 
@@ -140,12 +157,27 @@ class CastDivineShieldAction : public CastBuffSpellAction
 {
 public:
     CastDivineShieldAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "divine shield") {}
+
+    bool isUseful() override;
 };
 
 class CastHolyWrathAction : public CastMeleeSpellAction
 {
 public:
     CastHolyWrathAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "holy wrath") {}
+
+    // It hits only undead and demons.
+    bool isUseful() override;
+    ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
+};
+
+// Takes 30% of the damage of the tank for 12 seconds.
+class CastHandOfSacrificeAction : public CastSpellAction
+{
+public:
+    CastHandOfSacrificeAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "hand of sacrifice") {}
+
+    std::string const GetTargetName() override { return "party member to heal"; }
 };
 
 class CastHammerOfJusticeAction : public CastMeleeSpellAction
@@ -280,10 +312,10 @@ public:
     CastSenseUndeadAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "sense undead") {}
 };
 
-class CastTurnUndeadAction : public CastBuffSpellAction
+class CastTurnEvilAction : public CastBuffSpellAction
 {
 public:
-    CastTurnUndeadAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "turn undead") {}
+    CastTurnEvilAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "turn evil") {}
 
     Value<Unit*>* GetTargetValue() override;
 };
@@ -299,6 +331,21 @@ public:
     std::string const GetTargetName() override { return "party member snared target"; }
     std::string const getName() override { return PartyMemberActionNameSupport::getName(); }
     bool isUseful() override;
+};
+
+// For the member who is about to take the enemy from the tank. It takes a fifth of the threat in 10 seconds.
+class CastHandOfSalvationOnPartyAction : public CastSpellAction, public PartyMemberActionNameSupport
+{
+public:
+    CastHandOfSalvationOnPartyAction(PlayerbotAI* botAI)
+        : CastSpellAction(botAI, "hand of salvation"), PartyMemberActionNameSupport("hand of salvation") {}
+
+    Unit* GetTarget() override { return FindTarget(botAI); }
+    ActionThreatType getThreatType() override { return ActionThreatType::None; }
+    std::string const getName() override { return PartyMemberActionNameSupport::getName(); }
+    bool Execute(Event event) override;
+
+    static Unit* FindTarget(PlayerbotAI* botAI);
 };
 
 class CastHandOfProtectionOnPartyAction : public CastProtectSpellAction, public PartyMemberActionNameSupport

@@ -31,6 +31,8 @@ void GenericPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     triggers.push_back(new TriggerNode("protect party member",
         { NextAction("hand of protection on party", ACTION_EMERGENCY + 3) }));
     triggers.push_back(new TriggerNode("high mana", { NextAction("divine plea", ACTION_HIGH) }));
+    triggers.push_back(new TriggerNode("hand of salvation on party",
+        { NextAction("hand of salvation on party", ACTION_HIGH + 3) }));
     triggers.push_back(new TriggerNode("hand of freedom on party",
         { NextAction("hand of freedom on party", ACTION_HIGH + 4) }));
 }
@@ -63,7 +65,7 @@ void PaladinBoostStrategy::InitTriggers(std::vector<TriggerNode*>& /*triggers*/)
 void PaladinCcStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     triggers.push_back(
-        new TriggerNode("turn undead", { NextAction("turn undead", ACTION_HIGH + 1) }));
+        new TriggerNode("turn evil", { NextAction("turn evil", ACTION_HIGH + 1) }));
 }
 
 void PaladinHealerDpsStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)

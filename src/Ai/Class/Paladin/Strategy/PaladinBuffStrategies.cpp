@@ -7,6 +7,14 @@
 #include "PaladinBuffStrategies.h"
 #include "Playerbots.h"
 
+namespace
+{
+void AddFreeAura(std::vector<TriggerNode*>& triggers)
+{
+    triggers.push_back(new TriggerNode("free aura", { NextAction("free aura", ACTION_NORMAL - 0.5f) }));
+}
+}  // namespace
+
 void PaladinBuffManaStrategy::InitTriggers(std::vector<TriggerNode*>& /*triggers*/)
 {
     // Intentionally empty: enabling "bwisdom" signals a forced Wisdom assignment
@@ -46,18 +54,21 @@ void PaladinBuffArmorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     triggers.push_back(new TriggerNode("devotion aura",
                                        { NextAction("devotion aura", ACTION_NORMAL) }));
+    AddFreeAura(triggers);
 }
 
 void PaladinBuffAoeStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     triggers.push_back(new TriggerNode(
         "retribution aura", { NextAction("retribution aura", ACTION_NORMAL) }));
+    AddFreeAura(triggers);
 }
 
 void PaladinBuffCastStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     triggers.push_back(new TriggerNode(
         "concentration aura", { NextAction("concentration aura", ACTION_NORMAL) }));
+    AddFreeAura(triggers);
 }
 
 void PaladinBuffSpeedStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)

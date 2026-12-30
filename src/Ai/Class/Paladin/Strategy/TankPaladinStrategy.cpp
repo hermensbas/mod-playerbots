@@ -108,7 +108,8 @@ void TankPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             "medium aoe",
             {
                 NextAction("consecration", ACTION_HIGH + 7),
-                NextAction("avenger's shield", ACTION_HIGH + 6)
+                NextAction("avenger's shield", ACTION_HIGH + 6),
+                NextAction("holy wrath", ACTION_HIGH + 5)
             }
         )
     );
@@ -116,10 +117,14 @@ void TankPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "lose aggro",
             {
-                NextAction("hand of reckoning", ACTION_HIGH + 7)
+                // As in cmangos before everything else: it costs no turn.
+                NextAction("hand of reckoning", ACTION_DISPEL + 5)
             }
         )
     );
+    // Divine Shield takes the tank off the threat list (CastDivineShieldAction).
+    triggers.push_back(
+        new TriggerNode("critical health", { NextAction("divine protection", ACTION_EMERGENCY + 0.5f) }));
     triggers.push_back(
         new TriggerNode(
             "holy shield",
