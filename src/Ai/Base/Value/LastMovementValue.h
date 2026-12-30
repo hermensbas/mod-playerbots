@@ -7,6 +7,7 @@
 #ifndef PLAYERBOTS_LASTMOVEMENTVALUE_H
 #define PLAYERBOTS_LASTMOVEMENTVALUE_H
 
+#include "JumpArc.h"
 #include "ObjectGuid.h"
 #include "TravelNode.h"
 #include "Value.h"
@@ -24,6 +25,10 @@ enum class MovementPriority
     MOVEMENT_FORCED
 };
 
+// A bot waits at the dock for its ship or zeppelin up to this time. A transport that does not come to
+// the stop position stored in the travel nodes must not hold the bot at the dock without end.
+constexpr uint32 TRANSPORT_MAX_WAIT_MS = 10 * MINUTE * IN_MILLISECONDS;
+
 class LastMovement
 {
 public:
@@ -38,8 +43,13 @@ public:
         lastAreaTrigger = other.lastAreaTrigger;
         lastMoveShort = other.lastMoveShort;
         lastPath = other.lastPath;
+        isLastPathWhole = other.isLastPathWhole;
+        tripPath = other.tripPath;
         nextTeleport = other.nextTeleport;
         priority = other.priority;
+        castTarget = other.castTarget;
+        transportWaitEntry = other.transportWaitEntry;
+        transportWaitSince = other.transportWaitSince;
         return *this;
     };
 
@@ -49,13 +59,43 @@ public:
     void Set(uint32 mapId, float x, float y, float z, float ori, float delayTime, MovementPriority priority = MovementPriority::MOVEMENT_NORMAL);
 
     void setShort(WorldPosition point);
-    void setPath(TravelPath path);
+    // `isWhole`: it leads to the goal. KeepTrip does not keep a way that ends somewhere else.
+    void setPath(TravelPath path, bool isWhole = false);
+
+    // A fight, a corpse or a quest giver interrupts a trip. The rest of its way is worth to keep: a new search takes up
+    // to 40 parts, and most of them are the same. Not when little of the way is left at `place`, where the bot is or
+    // goes now: then it has arrived, and an older trip can go on.
+    void KeepTrip(WorldPosition const& place);
+    // Whether the kept way leads to `goal`.
+    bool IsTripTo(WorldPosition const& goal, float maxDistance);
+
+    // Whether the bot waits at a dock for its transport. After the time limit it goes across without it.
+    bool IsWaitingForTransport() const;
+
+    // A jump down that the bot has chosen (MovementAction::JumpDown). It goes to the edge first.
+    struct JumpPlan
+    {
+        WorldPosition edge;
+        JumpArc arc;
+        WorldPosition goal;
+        uint32 time = 0;
+        // The last goal that no jump leads to, and when the bot found that out.
+        WorldPosition noneFor;
+        uint32 noneTime = 0;
+    };
+    JumpPlan jump;
+
+    // Whether the bot is in the air of a JumpArc (PlayerbotAI::IsJumping in cmangos).
+    bool IsJumping(Unit const* bot) const;
+    uint32 jumpSpline = 0;
+    bool isKnocked = false;
 
     std::vector<uint32> taxiNodes;
     ObjectGuid taxiMaster;
     Unit* lastFollow;
     uint32 lastAreaTrigger;
     time_t lastFlee;
+    WorldPosition lastFleeTo;
     uint32 lastMoveToMapId;
     float lastMoveToX;
     float lastMoveToY;
@@ -65,9 +105,16 @@ public:
     WorldPosition lastMoveShort;
     uint32 msTime;
     MovementPriority priority;
+    // Whom the bot walked to for a spell ("reach spell::frostbolt"). Another move ends that.
+    ObjectGuid castTarget;
     TravelPath lastPath;
+    bool isLastPathWhole = false;
+    TravelPath tripPath;
     time_t nextTeleport;
     std::future<TravelPath> future;
+    // The transport the bot waits for at a dock, and the time the wait started.
+    uint32 transportWaitEntry = 0;
+    uint32 transportWaitSince = 0;
 };
 
 class LastMovementValue : public ManualSetValue<LastMovement&>

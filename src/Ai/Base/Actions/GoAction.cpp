@@ -5,16 +5,66 @@
  */
 
 #include "GoAction.h"
-#include "ChooseTravelTargetAction.h"
 #include "Event.h"
 #include "Formations.h"
+#include "NewRpgHelpers.h"
 #include "PathGenerator.h"
 #include "Playerbots.h"
 #include "PositionValue.h"
 #include "ServerFacade.h"
+#include "TravelMgr.h"
+#include "WhereAction.h"
 
 std::vector<std::string> split(std::string const s, char delim);
 char* strstri(char const* haystack, char const* needle);
+
+bool GoAction::GoToPlace(std::string const& how, std::string const& name)
+{
+    bool const isArea = how != "npc" && how != "mob" && how != "boss";
+    std::vector<WorldPosition> places;
+    if (isArea)
+        for (uint32 const areaId : sTravelMgr.FindAreas(name))
+            for (WorldPosition const& place : sTravelMgr.GetCreaturePlaces(areaId))
+                places.push_back(place);
+
+    if (places.empty() && how != "zone")
+        places = TravelMgr::GetPlacesOf(TravelMgr::FindCreatures(name));
+
+    if (places.empty())
+    {
+        botAI->TellError("I do not know a place or creature with the name " + name);
+        return false;
+    }
+
+    WorldPosition here(bot);
+    WorldPosition const place = *std::ranges::min_element(
+        places, {}, [&here](WorldPosition const& other) { return here.distance(other); });
+    // From cmangos: a bot that follows only tells the way.
+    if (how == "how" || (how != "travel" && NewRpgHelpers::IsLed(botAI)))
+    {
+        std::string text = name + " is on another continent";
+        if (place.GetMapId() == bot->GetMapId())
+        {
+            // From cmangos: it points there.
+            if (!bot->isMoving() && !bot->IsInCombat() && bot->IsAlive())
+            {
+                bot->SetFacingTo(bot->GetAngle(&place));
+                bot->HandleEmoteCommand(EMOTE_ONESHOT_POINT);
+            }
+
+            text = Acore::StringFormat("{} is {:.0f} yards to the {} of me", name, bot->GetExactDist2d(&place),
+                                       WhereAction::GetDirection(*bot, place));
+        }
+
+        botAI->TellMaster(text + (how == "how" ? "" : ". Say 'go travel " + name + "' and I go there without you"));
+        return true;
+    }
+
+    botAI->rpgInfo.ChangeToGoInnOrVillage(place);
+    NewRpgHelpers::StartOrder(botAI);
+    botAI->TellMaster("I go to " + name);
+    return true;
+}
 
 bool GoAction::Execute(Event event)
 {
@@ -35,37 +85,10 @@ bool GoAction::Execute(Event event)
         return true;
     }
 
-    if (param.find("travel") != std::string::npos && param.size() > 7)
-    {
-        WorldPosition botPos(bot);
-
-        std::string const destination = param.substr(7);
-
-        TravelTarget* target = context->GetValue<TravelTarget*>("travel target")->Get();
-
-        if (TravelDestination* dest = ChooseTravelTargetAction::FindDestination(bot, destination))
-        {
-            std::vector<WorldPosition*> points = dest->nextPoint(const_cast<WorldPosition*>(&botPos), true);
-            if (points.empty())
-                return false;
-
-            target->setTarget(dest, points.front());
-            target->setForced(true);
-
-            std::ostringstream out;
-            out << "Traveling to " << dest->getTitle();
-            botAI->TellMasterNoFacing(out.str());
-
-            return true;
-        }
-        else
-        {
-            botAI->TellMasterNoFacing("Clearing travel target");
-            target->setTarget(TravelMgr::instance().nullTravelDestination, TravelMgr::instance().nullWorldPosition);
-            target->setForced(false);
-            return true;
-        }
-    }
+    if (std::size_t const space = param.find(' '); space != std::string::npos)
+        for (char const* how : {"to", "zone", "npc", "mob", "boss", "travel", "how"})
+            if (param.substr(0, space) == how)
+                return GoToPlace(how, Acore::String::Trim(param.substr(space)));
 
     GuidVector gos = ChatHelper::parseGameobjects(param);
     if (!gos.empty())
@@ -86,7 +109,7 @@ bool GoAction::Execute(Event event)
                     out << "Moving to " << ChatHelper::FormatGameobject(go);
                     botAI->TellMasterNoFacing(out.str());
                     return MoveNear(bot->GetMapId(), go->GetPositionX(), go->GetPositionY(), go->GetPositionZ() + 0.5f,
-                                    sPlayerbotAIConfig.FollowDistance);
+                                    botAI->GetRange("follow"));
                 }
         }
         return false;
@@ -106,7 +129,7 @@ bool GoAction::Execute(Event event)
                 out << "Moving to " << unit->GetName();
                 botAI->TellMasterNoFacing(out.str());
                 return MoveNear(bot->GetMapId(), unit->GetPositionX(), unit->GetPositionY(),
-                                unit->GetPositionZ() + 0.5f, sPlayerbotAIConfig.FollowDistance);
+                                unit->GetPositionZ() + 0.5f, botAI->GetRange("follow"));
             }
     }
 
@@ -203,7 +226,7 @@ bool GoAction::Execute(Event event)
         out << "Moving to " << x1 << "," << y1;
         botAI->TellMasterNoFacing(out.str());
 
-        return MoveNear(bot->GetMapId(), x, y, z + 0.5f, sPlayerbotAIConfig.FollowDistance);
+        return MoveNear(bot->GetMapId(), x, y, z + 0.5f, botAI->GetRange("follow"));
     }
 
     PositionInfo pos = context->GetValue<PositionMap&>("position")->Get()[param];
@@ -219,9 +242,10 @@ bool GoAction::Execute(Event event)
         std::ostringstream out;
         out << "Moving to position " << param;
         botAI->TellMasterNoFacing(out.str());
-        return MoveNear(bot->GetMapId(), pos.x, pos.y, pos.z + 0.5f, sPlayerbotAIConfig.FollowDistance);
+        return MoveNear(bot->GetMapId(), pos.x, pos.y, pos.z + 0.5f, botAI->GetRange("follow"));
     }
 
-    botAI->TellMaster("Whisper 'go x,y', 'go [game object]', 'go unit' or 'go position' and I will go there");
+    botAI->TellMaster("Whisper 'go x,y', 'go [game object]', 'go unit' or 'go position' and I will go there. "
+                      "For a long way: 'go to <area or creature>', 'go how <name>'");
     return false;
 }

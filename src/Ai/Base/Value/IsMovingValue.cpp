@@ -21,10 +21,5 @@ bool IsSwimmingValue::Calculate()
 {
     Unit* target = AI_VALUE(Unit*, qualifier);
 
-    if (!target)
-        return false;
-
-    int8 targetInLiquidState = target->GetLiquidData().Status;
-
-    return targetInLiquidState == LIQUID_MAP_UNDER_WATER || (targetInLiquidState == LIQUID_MAP_IN_WATER && target->CanSwim());
+    return target && target->isSwimming();
 }

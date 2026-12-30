@@ -10,7 +10,6 @@
 #include "MovementActions.h"
 
 class PlayerbotAI;
-class TravelDestination;
 class WorldPosition;
 
 class GoAction : public MovementAction
@@ -19,6 +18,10 @@ public:
     GoAction(PlayerbotAI* botAI) : MovementAction(botAI, "Go") {}
 
     bool Execute(Event event) override;
+
+private:
+    // "go to <name>", "go travel <name>" and "go how <name>": an area or a creature, however far it is (from cmangos).
+    bool GoToPlace(std::string const& how, std::string const& name);
 };
 
 #endif

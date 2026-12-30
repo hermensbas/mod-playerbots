@@ -9,6 +9,7 @@
 
 #include "Action.h"
 #include "LastMovementValue.h"
+#include "PathGenerator.h"
 #include "PlayerbotAIConfig.h"
 #include <cmath>
 #include <vector>
@@ -24,16 +25,51 @@ struct Position;
 #define ANGLE_90_DEG M_PI_2
 #define ANGLE_120_DEG (2.f * static_cast<float>(M_PI) / 3.f)
 
+// Default acceptable path types for GeneratePath
+constexpr uint32 DEFAULT_PATH_ACCEPT_MASK = PATHFIND_NORMAL | PATHFIND_INCOMPLETE;
+constexpr uint32 RELAXED_PATH_ACCEPT_MASK = PATHFIND_NORMAL | PATHFIND_INCOMPLETE | PATHFIND_FARFROMPOLY;
+
+struct PathResult
+{
+    Movement::PointsArray points;
+    G3D::Vector3 actualEnd;
+    G3D::Vector3 end;
+    PathType pathType;
+    bool reachable;
+};
+
 class MovementAction : public Action
 {
 public:
     MovementAction(PlayerbotAI* botAI, std::string const name);
 
+    bool IsMovement() const override { return true; }
+
+    // A paused bot (see BotActivity) goes on along its way, with a step from time to time. False without a way to go.
+    static bool MinimalMove(PlayerbotAI* botAI);
+
 protected:
+    // Emit a one-line trace describing the imminent movement. No-op
+    // unless the bot has the "debug move" non-combat strategy.
+    // Subclasses (e.g. NewRpgBaseAction) may override to append richer
+    // context such as RPG status and target name. Optional `extra`
+    // is appended verbatim (use it to attach hop labels like
+    // "node:Stormwind innkeeper" or fallback reasons).
+    virtual void EmitDebugMove(char const* method, char const* generator, float x, float y, float z, char const* extra = nullptr);
+
     bool JumpTo(uint32 mapId, float x, float y, float z, MovementPriority priority = MovementPriority::MOVEMENT_NORMAL);
+    // Jump down a ledge when that makes the way to `dest` much shorter, or first go to the edge.
+    bool JumpDown(WorldPosition const& dest, MovementPriority priority = MovementPriority::MOVEMENT_NORMAL);
+    bool IsJumpPlanned(WorldPosition const& dest);
+    bool PlanJump(WorldPosition const& dest);
+    // The length of the way on foot, or the largest number without a complete way.
+    float GetWalkLength(WorldPosition const& start, WorldPosition const& end) const;
     bool MoveNear(uint32 mapId, float x, float y, float z, float distance = sPlayerbotAIConfig.ContactDistance,
                   MovementPriority priority = MovementPriority::MOVEMENT_NORMAL);
-    bool MoveToLOS(WorldObject* target, bool ranged = false);
+    // A short move, for fights; a trip is JourneyTo. The bot goes on thinking on its way: it can use instant spells and
+    // choose another target, and a move with a higher priority takes over. A channelled spell ends first, and then the
+    // bot walks. `exact_waypoint`: also in a straight line, to a point that the bot sees. The strategies of dungeons
+    // and raids need all of this. `idle`, `react` and `normal_only` do nothing. To another map it is a trip.
     bool MoveTo(uint32 mapId, float x, float y, float z, bool idle = false, bool react = false,
                 bool normal_only = false, bool exact_waypoint = false,
                 MovementPriority priority = MovementPriority::MOVEMENT_NORMAL, bool lessDelay = false,
@@ -43,9 +79,10 @@ protected:
     bool MoveNear(WorldObject* target, float distance = sPlayerbotAIConfig.ContactDistance,
                   MovementPriority priority = MovementPriority::MOVEMENT_NORMAL);
     float GetFollowAngle();
-    bool Follow(Unit* target, float distance = sPlayerbotAIConfig.FollowDistance);
+    bool Follow(Unit* target);
     bool Follow(Unit* target, float distance, float angle);
-    bool ChaseTo(WorldObject* obj, float distance = 0.0f);
+    // For a bot that a spell holds in the air (BotMovementFlags::IsFloating).
+    bool FloatTo(Unit* target, float distance, MovementPriority priority);
     bool ReachCombatTo(Unit* target, float distance = 0.0f);
     float MoveDelay(float distance, bool backwards = false);
     void WaitForReach(float distance);
@@ -53,10 +90,15 @@ protected:
     bool IsMovingAllowed(WorldObject* target);
     bool IsDuplicateMove(float x, float y, float z);
     bool IsWaitingForLastMove(MovementPriority priority);
+    // In cmangos a bot does not think during the cooldown after a spell. Here it can walk then: not away from the hurt
+    // member that it just came to. Else it steps back and forth at the edge of its range.
+    bool IsHealingFromHere();
     bool IsMovingAllowed();
     bool Flee(Unit* target);
+    Unit* FindFleeTarget(Unit* target);
     void ClearIdleState();
-    void UpdateMovementState();
+    // Runs two times the flee range to the place that is farthest from all enemies.
+    bool RunFromEnemies(Unit* target, bool onlyQuiet = false);
     bool MoveAway(Unit* target, float distance = sPlayerbotAIConfig.FleeDistance, bool backwards = false);
     bool MoveFromGroup(float distance);
     bool Move(float angle, float distance);
@@ -70,9 +112,41 @@ protected:
     Position BestPositionForRangedToFlee(Position pos, float radius);
     bool FleePosition(Position pos, float radius, uint32 minInterval = 1000);
     bool StepOutOfArea(Position const& centre, float radius, std::vector<Position> const& otherAreas = {},
-                       uint32 minInterval = 1000);
+                       uint32 minInterval = 1000, bool isAnyRange = false);
     void RecordFlee(Position const& pos, float radius, float angle);
     bool CheckLastFlee(float curAngle, std::list<FleeInfo>& infoList);
+
+    PathResult GeneratePath(float x, float y, float z, uint32 acceptMask = DEFAULT_PATH_ACCEPT_MASK, bool forceDestination = false);
+
+    // A trip of any length, also to another continent; MoveTo2 of cmangos, where each move is one. The way goes over
+    // the travel nodes, with flights, ships, lifts and portals. The bot does not think until the end of the move or
+    // for some seconds, which saves time, and breaks off a channelled spell. In a fight and for a step use MoveTo.
+    bool JourneyTo(WorldPosition const& endPos, bool idle = false, bool react = false, bool noPath = false);
+    bool JourneyTo(uint32 mapId, float x, float y, float z, bool idle = false, bool react = false, bool noPath = false);
+
+    // Routing brain. Reuses the last long path when it still leads to roughly
+    // the same destination; otherwise picks node-graph routing for cross-map /
+    // long-distance and navmesh routing otherwise. Returns an EMPTY path on
+    // pathfinding failure (never fabricates a 1-point path).
+    TravelPath ResolveMovePath(WorldPosition const& startPosition, WorldPosition const& endPosition,
+                               Unit* mover, LastMovement& lastMove);
+    // Plays back the already-computed point path with MoveSplinePath
+    // (usePath=true) to avoid the engine re-generating it and freezing the bot.
+    // False when no point of the path can be reached: nothing was sent.
+    bool DispatchMovement(TravelPath movePath, bool generatePath, bool masterWalking);
+    // Handles the cross-continent legs: static GO portals, area triggers,
+    // transports, flight paths and teleport spells (e.g. hearthstone).
+    bool HandleSpecialMovement(TravelPath& path);
+    bool LeaveTransport(TravelPath& path);
+    // Resolve the controlling unit (the bot, or the vehicle it controls).
+    Unit* GetMover(Player* bot);
+
+    // Flying on the own mount. True when the bot flies.
+    bool FlyDirect(WorldPosition const& startPosition, WorldPosition const& endPosition, TravelPath lastPath,
+                   bool noWayOnFoot = false);
+
+    // Cross-continent leg helpers.
+    static bool UseTaxi(PlayerbotAI* botAI, uint32 entry, bool needNpc);
 
 protected:
     struct CheckAngle
@@ -82,11 +156,6 @@ protected:
     };
 
 private:
-    // float SearchBestGroundZForPath(float x, float y, float z, bool generatePath, float range = 20.0f, bool
-    // normal_only = false, float step = 8.0f);
-    const Movement::PointsArray SearchForBestPath(float x, float y, float z, float& modified_z, int maxSearchCount = 5,
-                                                  bool normal_only = false, float step = 8.0f);
-    bool wasMovementRestricted = false;
     void DoMovePoint(Unit* unit, float x, float y, float z, bool generatePath, bool backwards);
 };
 
@@ -99,6 +168,19 @@ public:
 
     bool Execute(Event event) override;
     bool isUseful() override;
+};
+
+// Runs away from the enemies around the bot, step by step, until they give up. FleeAction is only a step back from the
+// target.
+class FleeFromEnemiesAction : public MovementAction
+{
+public:
+    FleeFromEnemiesAction(PlayerbotAI* botAI) : MovementAction(botAI, "flee from enemies") {}
+
+    bool Execute(Event event) override;
+
+private:
+    bool IsNextToTank() const;
 };
 
 class FleeWithPetAction : public MovementAction
@@ -117,6 +199,11 @@ public:
     {
     }
 
+    // Whether this is a harmful area on the ground, not on the whitelist and not too large to leave it.
+    static bool IsAvoidable(Player* bot, Aura* aura);
+    // Whether the bot stands in the ring of a cast (RingCastValue), and can get out of it in time.
+    static bool IsInRing(PlayerbotAI* botAI);
+
     bool isUseful() override;
     bool Execute(Event event) override;
 
@@ -124,6 +211,7 @@ protected:
     bool AvoidAuraWithDynamicObj();
     bool AvoidGameObjectWithDamage();
     bool AvoidUnitWithDamageAura();
+    bool AvoidRing();
     time_t lastTellTimer = 0;
     int lastMoveTimer = 0;
     int moveInterval;
@@ -141,7 +229,6 @@ public:
     bool Execute(Event event) override;
 
 protected:
-    Position AverageGroupPos(float dis = sPlayerbotAIConfig.SightDistance, bool ranged = false, bool self = false);
     Player* NearestGroupMember(float dis = sPlayerbotAIConfig.SightDistance);
     float AverageGroupAngle(Unit* from, bool ranged = false, bool self = false);
     Position GetNearestPosition(std::vector<Position> const& positions);
@@ -269,7 +356,6 @@ public:
     MoveRandomAction(PlayerbotAI* botAI) : MovementAction(botAI, "move random") {}
 
     bool Execute(Event event) override;
-    bool isUseful() override;
 };
 
 class MoveInsideAction : public MovementAction

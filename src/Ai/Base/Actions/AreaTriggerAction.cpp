@@ -35,7 +35,8 @@ bool ReachAreaTriggerAction::Execute(Event event)
         return true;
     }
 
-    if (bot->GetMapId() != at->map)
+    // Beyond its sight it would only stand and wait (cmangos).
+    if (bot->GetMapId() != at->map || bot->GetDistance(at->x, at->y, at->z) > sPlayerbotAIConfig.SightDistance)
     {
         botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
             "area_trigger_follow_too_far_error", "I won't follow: too far away", {}));
@@ -71,14 +72,17 @@ bool AreaTriggerAction::Execute(Event /*event*/)
     if (!sObjectMgr->GetAreaTrigger(triggerId))
         return false;
 
-    if (!sObjectMgr->GetAreaTriggerTeleport(triggerId))
+    AreaTriggerTeleport const* teleport = sObjectMgr->GetAreaTriggerTeleport(triggerId);
+    if (!teleport)
         return true;
+
+    LOG_DEBUG("playerbots", "[Travel] {} takes area trigger \"{}\": map {} to {}", bot->GetName(), triggerId,
+              bot->GetMapId(), teleport->target_mapId);
 
     WorldPacket p(CMSG_AREATRIGGER);
     p << triggerId;
     p.rpos(0);
     bot->GetSession()->HandleAreaTriggerOpcode(p);
 
-    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("hello", "Hello", {}));
     return true;
 }
