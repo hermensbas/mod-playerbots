@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="background: #202024" width="3600" height="1650" viewBox="-1900 -100 4800 2200">
+<title>Dalaran Sewers</title>
+<style>
+svg { font-family: sans-serif }
+path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke }
+text { fill: #ebebeb; stroke: #202024; stroke-opacity: 0.7; stroke-width: 0.2em; paint-order: stroke }
+.name { text-anchor: middle }
+.border { stroke: #ffffff; stroke-width: 1.5; stroke-dasharray: 7 5 }
+.walk { stroke: #00ff00; stroke-width: 1.3 }
+.long { stroke-width: 2.5 }
+.long:hover { stroke-width: 7 }
+.portal { stroke: #ff6eff; stroke-width: 13 }
+.ride { stroke: #ff9600; stroke-width: 10 }
+.inside { stroke: #202024; stroke-width: 7 }
+.generated { stroke: #ffe100; stroke-width: 5 }
+.manual { stroke: #ff3c3c; stroke-width: 5 }
+</style>
+<rect x="0" y="0" width="2800" height="2000" rx="66" fill="#000000"/>
+<image x="0.0" y="220.0" width="2800.0" height="1780.0" preserveAspectRatio="none" href="data:image/webp;base64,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"/>
+<text x="1400" y="143" font-size="121" class="name">Dalaran Sewers</text>
+<text x="1400" y="205" font-size="55" class="name">6 nodes, 2 links on foot</text>
+<path class="walk" d="M1472.3 1656.5l60.1 54 161.3 5.1 147.4-65.6 117.6-343.5 25.2-200.1-38.3-239.1-170.4-274.1-129.2-96.9-302 46.4"/>
+<path class="walk" d="M1344 542.7l362.1-26.8 132.4 92.4 117.6 300.6 28.8 240.3-39.2 197.9-143.2 333.7-155.6 42.9-158.4-30.7-16.2-36.5"/>
+<path class="long" stroke="#ff6eff" d="M1472.4 1656.5Q1340 1403 1342.7 1117.0"><title>Dalaran Sewers entrance</title></path>
+<path class="long" stroke="#ff6eff" d="M1344.1 542.7Q1415 830 1342.7 1117.0"><title>Dalaran Sewers entrance</title></path>
+<path class="long" stroke="#ff6eff" d="M815.1 1112.1Q1080 1049 1342.7 1117.0"><title>Dalaran Sewers entrance</title></path>
+<path class="long" stroke="#ff6eff" d="M1911.1 1135.6Q1625 1197 1342.7 1117.0"><title>Dalaran Sewers entrance</title></path>
+<path class="portal" d="M1472.4 1656.5h0M1344.1 542.7h0M815.1 1112.1h0M1271.7 729.3h0M1911.1 1135.6h0"/>
+<path class="ride" d=""/>
+<path class="inside" d="M1472.4 1656.5h0M1344.1 542.7h0M815.1 1112.1h0M1271.7 729.3h0M1911.1 1135.6h0"/>
+<path class="generated" d="M1472.4 1656.5h0"><title>Dalaran Sewers entrance</title></path>
+<path class="generated" d="M1342.7 1117h0"><title>Dalaran Sewers entrance</title></path>
+<path class="generated" d="M1344.1 542.7h0"><title>Dalaran Sewers entrance</title></path>
+<path class="generated" d="M815.1 1112.1h0"><title>Dalaran Sewers entrance</title></path>
+<path class="generated" d="M1271.7 729.3h0"><title>Dalaran Sewers entrance</title></path>
+<path class="generated" d="M1911.1 1135.6h0"><title>Dalaran Sewers entrance</title></path>
+<g transform="translate(-1800 0)">
+<text x="0" y="50" font-size="50" font-weight="bold">Travel nodes</text>
+<text x="0" y="122" font-size="50" >Total</text>
+<text x="1700" y="122" font-size="50" text-anchor="end">6</text>
+<text x="0" y="195" font-size="50" >Of these, generated</text>
+<text x="1700" y="195" font-size="50" text-anchor="end">6</text>
+<text x="0" y="268" font-size="50" >Of these, manual</text>
+<text x="1700" y="268" font-size="50" text-anchor="end">0</text>
+<text x="0" y="412" font-size="50" font-weight="bold">Links</text>
+<text x="0" y="485" font-size="50" >On foot</text>
+<text x="1700" y="485" font-size="50" text-anchor="end">2</text>
+<text x="0" y="558" font-size="50" >Flight routes</text>
+<text x="1700" y="558" font-size="50" text-anchor="end">0</text>
+<text x="0" y="630" font-size="50" >Lifts, trams, ships and zeppelins</text>
+<text x="1700" y="630" font-size="50" text-anchor="end">0</text>
+<text x="0" y="702" font-size="50" >Entrances and exits, such as dungeons and the Dark Portal</text>
+<text x="1700" y="702" font-size="50" text-anchor="end">5</text>
+<text x="0" y="775" font-size="50" >Portals that you click</text>
+<text x="1700" y="775" font-size="50" text-anchor="end">0</text>
+<text x="0" y="848" font-size="50" >Total</text>
+<text x="1700" y="848" font-size="50" text-anchor="end">7</text>
+<text x="0" y="992" font-size="50" font-weight="bold">In this picture</text>
+<line x1="30" x2="30" y1="1048" y2="1048" stroke="#ffe100" stroke-width="35" stroke-linecap="round"/>
+<text x="85" y="1065" font-size="50" >6 generated</text>
+<line x1="30" x2="30" y1="1120" y2="1120" stroke="#ff6eff" stroke-width="35" stroke-linecap="round"/>
+<text x="85" y="1138" font-size="50" >5 at a portal or entrance</text>
+<line x1="5" x2="55" y1="1192" y2="1192" stroke="#00ff00" stroke-width="10" stroke-linecap="round"/>
+<text x="85" y="1210" font-size="50" >2 links on foot</text>
+<line x1="5" x2="55" y1="1265" y2="1265" stroke="#ff6eff" stroke-width="10" stroke-linecap="round"/>
+<text x="85" y="1282" font-size="50" >4 portals</text>
+</g>
+<script><![CDATA[
+const svg = document.documentElement, view = svg.viewBox.baseVal;
+let last = null;
+svg.setAttribute('width', '100%');
+svg.setAttribute('height', '100%');
+// From a place on the screen to a place in the picture.
+const place = e => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+svg.addEventListener('wheel', e => {
+    e.preventDefault();
+    // The place under the mouse stays where it is.
+    const at = place(e), zoom = Math.exp(e.deltaY / 500);
+    view.x = at.x - (at.x - view.x) * zoom;
+    view.y = at.y - (at.y - view.y) * zoom;
+    view.width *= zoom;
+    view.height *= zoom;
+}, {passive: false});
+svg.addEventListener('pointerdown', e => { last = place(e); });
+svg.addEventListener('pointerup', () => { last = null; });
+svg.addEventListener('pointermove', e => {
+    if (!last || !e.buttons)
+        return;
+    const now = place(e);
+    view.x += last.x - now.x;
+    view.y += last.y - now.y;
+});
+]]></script>
+</svg>

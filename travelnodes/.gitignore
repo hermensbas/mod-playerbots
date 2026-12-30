@@ -1,0 +1,4 @@
+# The folders of make node-images, with the date and the time of each run
+/[0-9]*/
+# But not the one that belongs to the nodes of the module
+!/2026-12-30_12-47-07.303/

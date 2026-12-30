@@ -1,0 +1,99 @@
+map,name,folder,zone,client
+33,Shadowfang Keep,dungeons,Silverpine Forest,Shadowfang
+34,Stormwind Stockade,dungeons,Stormwind City,StormwindJail
+36,Deadmines,dungeons,Westfall,DeadminesInstance
+43,Wailing Caverns,dungeons,The Barrens,WailingCaverns
+47,Razorfen Kraul,dungeons,The Barrens,RazorfenKraulInstance
+48,Blackfathom Deeps,dungeons,Ashenvale,Blackfathom
+70,Uldaman,dungeons,Badlands,Uldaman
+90,Gnomeregan,dungeons,Dun Morogh,GnomeragonInstance
+109,Sunken Temple,dungeons,Swamp of Sorrows,SunkenTemple
+129,Razorfen Downs,dungeons,The Barrens,RazorfenDowns
+189,Scarlet Monastery,dungeons,Tirisfal Glades,MonasteryInstances
+209,Zul'Farrak,dungeons,Tanaris,TanarisInstance
+229,Blackrock Spire,dungeons,Blackrock Mountain,BlackRockSpire
+230,Blackrock Depths,dungeons,Blackrock Mountain,BlackrockDepths
+289,Scholomance,dungeons,Western Plaguelands,SchoolofNecromancy
+329,Stratholme,dungeons,Eastern Plaguelands,Stratholme
+349,Maraudon,dungeons,Desolace,Mauradon
+389,Ragefire Chasm,dungeons,Orgrimmar,OrgrimmarInstance
+429,Dire Maul,dungeons,Feralas,DireMaul
+269,Opening of the Dark Portal,dungeons,Tanaris,CavernsOfTime
+540,The Shattered Halls,dungeons,Hellfire Peninsula,HellfireMilitary
+542,The Blood Furnace,dungeons,Hellfire Peninsula,HellfireDemon
+543,Hellfire Ramparts,dungeons,Hellfire Peninsula,HellfireRampart
+545,The Steamvault,dungeons,Zangarmarsh,CoilfangPumping
+546,The Underbog,dungeons,Zangarmarsh,CoilfangMarsh
+547,The Slave Pens,dungeons,Zangarmarsh,CoilfangDraenei
+552,The Arcatraz,dungeons,Netherstorm,TempestKeepArcane
+553,The Botanica,dungeons,Netherstorm,TempestKeepAtrium
+554,The Mechanar,dungeons,Netherstorm,TempestKeepFactory
+555,Shadow Labyrinth,dungeons,Terokkar Forest,AuchindounShadow
+556,Sethekk Halls,dungeons,Terokkar Forest,AuchindounDemon
+557,Mana-Tombs,dungeons,Terokkar Forest,AuchindounEthereal
+558,Auchenai Crypts,dungeons,Terokkar Forest,AuchindounDraenei
+560,Escape from Durnholde,dungeons,Tanaris,HillsbradPast
+585,Magisters' Terrace,dungeons,Isle of Quel'Danas,Sunwell5ManFix
+574,Utgarde Keep,dungeons,Howling Fjord,Valgarde70
+575,Utgarde Pinnacle,dungeons,Howling Fjord,UtgardePinnacle
+576,The Nexus,dungeons,Borean Tundra,Nexus70
+578,The Oculus,dungeons,Borean Tundra,Nexus80
+595,Culling of Stratholme,dungeons,Tanaris,StratholmeCOT
+599,Halls of Stone,dungeons,The Storm Peaks,Ulduar70
+600,Drak'Tharon Keep,dungeons,Grizzly Hills,DrakTheronKeep
+601,Azjol-Nerub,dungeons,Dragonblight,Azjol_Uppercity
+602,Halls of Lightning,dungeons,The Storm Peaks,Ulduar80
+604,Gundrak,dungeons,Zul'Drak,GunDrak
+608,The Violet Hold,dungeons,Dalaran,DalaranPrison
+619,Ahn'kahet,dungeons,Dragonblight,Azjol_LowerCity
+632,The Forge of Souls,dungeons,Icecrown,IcecrownCitadel5Man
+650,Trial of the Champion,dungeons,Icecrown,ArgentTournamentDungeon
+658,Pit of Saron,dungeons,Icecrown,QuarryofTears
+668,Halls of Reflection,dungeons,Icecrown,HallsOfReflection
+609,Death knight start area,other,Eastern Plaguelands,DeathKnightStart
+369,Deeprun Tram,other,Ironforge and Stormwind City,DeeprunTram
+622,Orgrim's Hammer,other,Icecrown,World\wmo\Northrend\Buildings\WinterOrc\ND_HordeGunship.wmo
+623,The Skybreaker,other,Icecrown,World\wmo\Northrend\Buildings\Human\ND_AllianceGunship.wmo
+712,The Skybreaker (Halls of Reflection),other,Halls of Reflection,World\wmo\Northrend\Buildings\Human\ND_AllianceGunship_BG.wmo
+713,Orgrim's Hammer (Halls of Reflection),other,Halls of Reflection,World\wmo\Northrend\Buildings\WinterOrc\ND_HordeGunship.wmo
+249,Onyxia's Lair,raids,Dustwallow Marsh,OnyxiaLairInstance
+309,Zul'Gurub,raids,Stranglethorn Vale,Zul'gurub
+409,Molten Core,raids,Blackrock Mountain,MoltenCore
+469,Blackwing Lair,raids,Blackrock Mountain,BlackwingLair
+509,Ruins of Ahn'Qiraj,raids,Silithus,AhnQiraj
+531,Temple of Ahn'Qiraj,raids,Silithus,AhnQirajTemple
+532,Karazhan,raids,Deadwind Pass,Karazahn
+534,Battle for Mount Hyjal,raids,Tanaris,HyjalPast
+544,Magtheridon's Lair,raids,Hellfire Peninsula,HellfireRaid
+548,Serpentshrine Cavern,raids,Zangarmarsh,CoilfangRaid
+550,Tempest Keep,raids,Netherstorm,TempestKeepRaid
+564,Black Temple,raids,Shadowmoon Valley,BlackTemple
+565,Gruul's Lair,raids,Blade's Edge Mountains,GruulsLair
+568,Zul'Aman,raids,Ghostlands,ZulAman
+580,Sunwell Plateau,raids,Isle of Quel'Danas,SunwellPlateau
+533,Naxxramas,raids,Dragonblight,Stratholme Raid
+603,Ulduar,raids,The Storm Peaks,UlduarRaid
+615,The Obsidian Sanctum,raids,Dragonblight,ChamberOfAspectsBlack
+616,The Eye of Eternity,raids,Borean Tundra,NexusRaid
+624,Vault of Archavon,raids,Wintergrasp,WintergraspRaid
+631,Icecrown Citadel,raids,Icecrown,IcecrownCitadel
+649,Trial of the Crusader,raids,Icecrown,ArgentTournamentRaid
+724,The Ruby Sanctum,raids,Dragonblight,ChamberofAspectsRed
+672,The Skybreaker (Icecrown Citadel),other,Icecrown Citadel,World\wmo\Northrend\Buildings\Human\ND_AllianceGunship_Icecrown.wmo
+673,Orgrim's Hammer (Icecrown Citadel),other,Icecrown Citadel,World\wmo\Northrend\Buildings\WinterOrc\ND_HordeGunship_Icecrown.wmo
+718,The Mighty Wind (Icecrown Citadel),other,Icecrown Citadel,World\wmo\transports\transport_horde_zeppelin\Transport_Horde_Zeppelin.wmo
+30,Alterac Valley,battlegrounds,,PVPZone01
+489,Warsong Gulch,battlegrounds,,PVPZone03
+529,Arathi Basin,battlegrounds,,PVPZone04
+566,Eye of the Storm,battlegrounds,,NetherstormBG
+607,Strand of the Ancients,battlegrounds,,NorthrendBG
+628,Isle of Conquest,battlegrounds,,IsleofConquest
+559,Nagrand Arena,battlegrounds,,PVPZone05
+562,Blade's Edge Arena,battlegrounds,,bladesedgearena
+572,Ruins of Lordaeron,battlegrounds,,PVPLordaeron
+617,Dalaran Sewers,battlegrounds,,DalaranArena
+618,The Ring of Valor,battlegrounds,,OrgrimmarArena
+449,Champions' Hall,other,Stormwind City,AlliancePVPBarracks
+450,Hall of Legends,other,Orgrimmar,HordePVPBarracks
+641,Alliance Airship (Isle of Conquest),other,Isle of Conquest,World\wmo\Northrend\Buildings\Human\ND_AllianceGunship_BG.wmo
+642,Horde Airship (Isle of Conquest),other,Isle of Conquest,World\wmo\Northrend\Buildings\WinterOrc\ND_HordeGunship_BG.wmo
