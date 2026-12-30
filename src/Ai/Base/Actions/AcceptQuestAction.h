@@ -34,7 +34,19 @@ public:
 class AcceptQuestShareAction : public Action
 {
 public:
-    AcceptQuestShareAction(PlayerbotAI* botAI) : Action(botAI, "accept quest share") {}
+    AcceptQuestShareAction(PlayerbotAI* botAI, std::string const name = "accept quest share") : Action(botAI, name) {}
+    bool Execute(Event event) override;
+
+protected:
+    // The one who shares the quest is the "divider" of the bot.
+    bool AcceptSharedQuest(uint32 questId);
+};
+
+// A quest that anybody in the group shares (cmangos). "accept quest share" only sees what the player of the bot shares.
+class QuestDetailsAction : public AcceptQuestShareAction
+{
+public:
+    QuestDetailsAction(PlayerbotAI* botAI) : AcceptQuestShareAction(botAI, "quest details") {}
     bool Execute(Event event) override;
 };
 

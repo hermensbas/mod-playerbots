@@ -4,11 +4,14 @@
  * or (at your option) any later version.
  */
 
+#include "QuestRewardAction.h"
 #include "TalkToQuestGiverAction.h"
 #include "BroadcastHelper.h"
 #include "ChatHelper.h"
 #include "Event.h"
+#include "GuildOrderValues.h"
 #include "ItemUsageValue.h"
+#include "NewRpgHelpers.h"
 #include "Object.h"
 #include "Playerbots.h"
 #include "QuestDef.h"
@@ -24,7 +27,7 @@ bool TalkToQuestGiverAction::ProcessQuest(Quest const* quest, Object* questGiver
     QuestStatus status = bot->GetQuestStatus(quest->GetQuestId());
     Player* master = GetMaster();
 
-    if (sPlayerbotAIConfig.SyncQuestForPlayer && master)
+    if (sPlayerbotAIConfig.SyncQuestForPlayer && botAI->IsSafe(master))
     {
         PlayerbotAI* masterBotAI = GET_PLAYERBOT_AI(master);
         if (!masterBotAI || IsSelfBot(master))
@@ -37,7 +40,7 @@ bool TalkToQuestGiverAction::ProcessQuest(Quest const* quest, Object* questGiver
 
     if (sPlayerbotAIConfig.SyncQuestWithPlayer)
     {
-        if (master && master->GetQuestStatus(quest->GetQuestId()) == QUEST_STATUS_COMPLETE &&
+        if (botAI->IsSafe(master) && master->GetQuestStatus(quest->GetQuestId()) == QUEST_STATUS_COMPLETE &&
             (status == QUEST_STATUS_INCOMPLETE || status == QUEST_STATUS_FAILED))
         {
             isCompleted |= CompleteQuest(bot, quest->GetQuestId());
@@ -54,7 +57,11 @@ bool TalkToQuestGiverAction::ProcessQuest(Quest const* quest, Object* questGiver
         out << "|cffff0000Incompleted|r";
         break;
     case QUEST_STATUS_NONE:
-        out << "|cff00ff00Available|r";
+        // Nothing to accept: the bot hands over the items, or only talks (cmangos).
+        if (NewRpgHelpers::CanHandOver(bot, questGiver, quest))
+            isCompleted |= TurnInQuest(quest, questGiver, out);
+        else
+            out << "|cff00ff00Available|r";
         break;
     case QUEST_STATUS_FAILED:
         out << "|cffff0000Failed|r";
@@ -146,6 +153,11 @@ ItemIds TalkToQuestGiverAction::BestRewards(Quest const* quest)
         return {0};
     else
     {
+        // From cmangos: first what the leader of the guild wants the bot to have.
+        for (uint8 i = 0; i < quest->GetRewChoiceItemsCount(); ++i)
+            if (GuildOrderHelpers::NeedsForItself(bot, quest->RewardChoiceItemId[i]))
+                return {i};
+
         for (uint8 i = 0; i < quest->GetRewChoiceItemsCount(); ++i)
         {
             ItemUsage usage = AI_VALUE2(ItemUsage, "item usage", quest->RewardChoiceItemId[i]);
@@ -171,7 +183,8 @@ void TalkToQuestGiverAction::RewardMultipleItem(Quest const* quest, Object* ques
     std::set<uint32> bestIds;
 
     std::ostringstream outid;
-    if (!botAI->IsAltBot() || sPlayerbotAIConfig.AutoPickReward == "yes")
+    std::string const choice = QuestRewardValue::GetChoice(botAI);
+    if (!botAI->IsAltBot() || choice == "yes")
     {
         bestIds = BestRewards(quest);
         if (!bestIds.empty())
@@ -203,7 +216,7 @@ void TalkToQuestGiverAction::RewardMultipleItem(Quest const* quest, Object* ques
             AskToSelectReward(quest, out, true);
         }
     }
-    else if (sPlayerbotAIConfig.AutoPickReward == "no")
+    else if (choice == "no")
     {
         // Old functionality, list rewards.
         AskToSelectReward(quest, out, false);
@@ -263,7 +276,7 @@ bool TurnInQueryQuestAction::Execute(Event event)
     QuestStatus status = bot->GetQuestStatus(quest->GetQuestId());
     Player* master = GetMaster();
 
-    if (sPlayerbotAIConfig.SyncQuestForPlayer && master)
+    if (sPlayerbotAIConfig.SyncQuestForPlayer && botAI->IsSafe(master))
     {
         PlayerbotAI* masterBotAI = GET_PLAYERBOT_AI(master);
         if (!masterBotAI || IsSelfBot(master))

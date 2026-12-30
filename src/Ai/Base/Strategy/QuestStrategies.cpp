@@ -15,6 +15,8 @@ void QuestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(
         new TriggerNode("quest share", {  NextAction("accept quest share", relevance) }));
+    triggers.push_back(new TriggerNode("quest details", { NextAction("quest details", relevance) }));
+    triggers.push_back(new TriggerNode("very often", { NextAction("use quest item", 7.0f) }));
 }
 
 void DefaultQuestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)

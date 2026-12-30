@@ -5,7 +5,6 @@
  */
 
 #include "QuestConfirmAcceptAction.h"
-#include "QuestPackets.h"
 #include "WorldPacket.h"
 
 bool QuestConfirmAcceptAction::Execute(Event event)
@@ -14,8 +13,6 @@ bool QuestConfirmAcceptAction::Execute(Event event)
     uint32 questId;
     packet >> questId;
 
-    WorldPacket sendPacket(CMSG_QUEST_CONFIRM_ACCEPT);
-    sendPacket << questId;
     Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
     if (!quest || !bot->CanAddQuest(quest, true))
     {
@@ -24,8 +21,8 @@ bool QuestConfirmAcceptAction::Execute(Event event)
     std::ostringstream out;
     out << "Quest: " << chat->FormatQuest(quest) << " confirm accept";
     botAI->TellMaster(out);
-    WorldPackets::Quest::QuestConfirmAcceptClient confirmAccept(std::move(sendPacket));
-    confirmAccept.Read();
-    bot->GetSession()->HandleQuestConfirmAccept(confirmAccept);
+    WorldPacket* confirmAccept = new WorldPacket(CMSG_QUEST_CONFIRM_ACCEPT, 4);
+    *confirmAccept << questId;
+    bot->GetSession()->QueuePacket(confirmAccept);
     return true;
 }

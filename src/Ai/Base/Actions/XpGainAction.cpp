@@ -36,7 +36,7 @@ bool XpGainAction::Execute(Event event)
     Creature* creature = botAI->GetCreature(guid);
     if (creature && !creature->GetMap()->IsDungeon())
     {
-        BroadcastHelper::BroadcastKill(botAI, bot, creature);
+        BroadcastHelper::BroadcastCreatureKill(botAI, bot, creature);
     }
 
     // randomBotXPRate is now implemented in OnPlayerGiveXP script

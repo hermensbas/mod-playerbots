@@ -10,9 +10,12 @@
 #include "ChatHelper.h"
 #include "Event.h"
 #include "ItemTemplate.h"
+#include "NewRpgHelpers.h"
 #include "ObjectGuid.h"
 #include "ObjectMgr.h"
 #include "Playerbots.h"
+#include "QuestPackets.h"
+#include "RandomPlayerbotMgr.h"
 #include "ReputationMgr.h"
 #include "ServerFacade.h"
 #include <algorithm>
@@ -192,10 +195,10 @@ bool QuestAction::ProcessQuests(WorldObject* questGiver)
         return false;
     }
 
-    if (!bot->HasInArc(CAST_ANGLE_IN_FRONT, questGiver, sPlayerbotAIConfig.SightDistance))
+    if (!bot->HasInArc(CAST_ANGLE_IN_FRONT, questGiver))
         bot->SetFacingToObject(questGiver);
 
-    bot->SetTarget(guid);
+    bot->SetSelection(guid);
     bot->PrepareQuestMenu(guid);
 
     QuestMenu& questMenu = bot->PlayerTalkClass->GetQuestMenu();
@@ -229,6 +232,19 @@ bool QuestAction::CanAcceptQuest(Player* bot, Quest const* quest)
         return false;
 
     return true;
+}
+
+bool QuestAction::IsStartItemWorthKeeping(Player* bot, Quest const* quest)
+{
+    if (!bot || !quest || bot->GetQuestStatus(quest->GetQuestId()) != QUEST_STATUS_NONE)
+        return false;
+
+    // For the bots and characters of a player as it was: they keep what the player may want.
+    PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
+    if (!botAI || botAI->HasGameClientMaster() || sRandomPlayerbotMgr.IsFreeAlt(bot))
+        return CanAcceptQuest(bot, quest);
+
+    return NewRpgHelpers::IsQuestAhead(bot, quest);
 }
 
 bool QuestAction::AcceptQuest(Quest const* quest, ObjectGuid questGiver)
@@ -274,6 +290,11 @@ bool QuestAction::AcceptQuest(Quest const* quest, ObjectGuid questGiver)
         }
         out << "Cannot accept";
     }
+
+    // From cmangos: not from far away.
+    Player* const player = GetMaster();
+    if (!player || !botAI->IsSafe(player) || bot->GetDistance2d(player) > sPlayerbotAIConfig.ReactDistance)
+        return false;
 
     out << " " << chat->FormatQuest(quest);
     botAI->TellMaster(out);
@@ -468,7 +489,8 @@ bool QuestUpdateFailedTimerAction::Execute(Event event)
     {
         std::map<std::string, std::string> placeholders;
         placeholders["%quest_link"] = botAI->GetChatHelper()->FormatQuest(qInfo);
-        botAI->TellMaster(PlayerbotTextMgr::instance().GetBotText("Failed timer for %quest_link, abandoning", placeholders));
+        botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
+            "quest_failed_timer", "I ran out of time for %quest_link, so I abandon it", placeholders));
         BroadcastHelper::BroadcastQuestUpdateFailedTimer(botAI, bot, qInfo);
     }
     else
@@ -476,8 +498,21 @@ bool QuestUpdateFailedTimerAction::Execute(Event event)
         botAI->TellMaster("Failed timer for " + std::to_string(questId));
     }
 
-    //drop quest
-    bot->AbandonQuest(questId);
+    // NewRpgHelpers::CleanQuestLog drops it for the other bots, and then they leave the quest alone for some time.
+    if (!botAI->HasGameClientMaster())
+        return false;
+
+    // Player::AbandonQuest only destroys the quest items. The quest stays in the log.
+    for (uint8 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
+        if (bot->GetQuestSlotQuestId(slot) == questId)
+        {
+            WorldPacket packet(CMSG_QUESTLOG_REMOVE_QUEST);
+            packet << slot;
+            WorldPackets::Quest::QuestLogRemoveQuest removeQuest(std::move(packet));
+            removeQuest.Read();
+            bot->GetSession()->HandleQuestLogRemoveQuest(removeQuest);
+            break;
+        }
 
     return false;
 }

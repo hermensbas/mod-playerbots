@@ -8,7 +8,6 @@
 #include "Event.h"
 #include "PlayerbotTextMgr.h"
 #include "Playerbots.h"
-#include "QuestPackets.h"
 
 bool ShareQuestAction::Execute(Event event)
 {
@@ -31,11 +30,10 @@ bool ShareQuestAction::Execute(Event event)
         uint32 logQuest = bot->GetQuestSlotQuestId(slot);
         if (logQuest == entry)
         {
-            WorldPacket p(CMSG_PUSHQUESTTOPARTY);
-            p << entry;
-            WorldPackets::Quest::PushQuestToParty pushQuest(std::move(p));
-            pushQuest.Read();
-            bot->GetSession()->HandlePushQuestToParty(pushQuest);
+            // Members of the group can be on other maps.
+            WorldPacket* pushQuest = new WorldPacket(CMSG_PUSHQUESTTOPARTY, 4);
+            *pushQuest << entry;
+            bot->GetSession()->QueuePacket(pushQuest);
             botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
                 "quest_shared", "Quest shared", {}));
             return true;
@@ -84,27 +82,18 @@ bool AutoShareQuestAction::Execute(Event /*event*/)
             if (player->GetDivider())
                 continue;
 
-            if (auto botAI = GET_PLAYERBOT_AI(player))
-            {
-                if (PAI_VALUE(uint8, "free quest log slots") < 15 || !urand(0,5))
-                {
-                    WorldPacket packet(CMSG_PUSHQUESTTOPARTY, 20);
-                    packet << logQuest;
-                    botAI->HandleMasterIncomingPacket(packet);
-                }
-            }
-            else
+            // A bot accepts it like a player does ("quest details").
+            if (!GET_PLAYERBOT_AI(player) || PAI_VALUE(uint8, "free quest log slots") < 15 || !urand(0, 5))
                 partyNeedsQuest = true;
         }
 
         if (!partyNeedsQuest)
             continue;
 
-        WorldPacket p(CMSG_PUSHQUESTTOPARTY);
-        p << logQuest;
-        WorldPackets::Quest::PushQuestToParty pushQuest(std::move(p));
-        pushQuest.Read();
-        bot->GetSession()->HandlePushQuestToParty(pushQuest);
+        // Members of the group can be on other maps.
+        WorldPacket* pushQuest = new WorldPacket(CMSG_PUSHQUESTTOPARTY, 4);
+        *pushQuest << logQuest;
+        bot->GetSession()->QueuePacket(pushQuest);
         botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
             "quest_shared", "Quest shared", {}));
         shared = true;

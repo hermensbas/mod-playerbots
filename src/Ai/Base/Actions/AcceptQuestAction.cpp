@@ -6,6 +6,7 @@
 
 #include "AcceptQuestAction.h"
 #include "Event.h"
+#include "ObjectAccessor.h"
 #include "PlayerbotTextMgr.h"
 #include "Playerbots.h"
 
@@ -101,67 +102,68 @@ bool AcceptQuestAction::Execute(Event event)
 
 bool AcceptQuestShareAction::Execute(Event event)
 {
-    Player* master = GetMaster();
-    Player* bot = botAI->GetBot();
-
     WorldPacket& p = event.getPacket();
     p.rpos(0);
     uint32 quest;
     p >> quest;
+    return AcceptSharedQuest(quest);
+}
 
-    Quest const* qInfo = sObjectMgr->GetQuestTemplate(quest);
-    if (!qInfo || !bot->GetDivider())
+bool AcceptQuestShareAction::AcceptSharedQuest(uint32 questId)
+{
+    if (!bot->GetDivider())
         return false;
 
-    quest = qInfo->GetQuestId();
+    Player* sharer = ObjectAccessor::GetPlayer(*bot, bot->GetDivider());
+    bot->SetDivider();
 
-    if (bot->HasQuest(quest))
+    Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+    if (!sharer || !quest)
+        return false;
+
+    if (bot->HasQuest(questId))
     {
-        bot->SetDivider(ObjectGuid::Empty);
         botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
             "quest_already_have_error", "I have this quest", {}));
         return false;
     }
 
-    if (!bot->CanTakeQuest(qInfo, false))
+    if (!bot->CanTakeQuest(quest, false))
     {
-        // can't take quest
-        bot->SetDivider(ObjectGuid::Empty);
         botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
             "quest_cant_take_error", "I can't take this quest", {}));
-
         return false;
     }
 
-    if (!bot->GetDivider().IsEmpty())
-    {
-        // send msg to quest giving player
-        master->SendPushToPartyResponse(bot, QUEST_PARTY_MSG_ACCEPT_QUEST);
-        bot->SetDivider(ObjectGuid::Empty);
-    }
+    sharer->SendPushToPartyResponse(bot, QUEST_PARTY_MSG_ACCEPT_QUEST);
+    if (!bot->CanAddQuest(quest, false))
+        return false;
 
-    if (bot->CanAddQuest(qInfo, false))
-    {
-        bot->AddQuest(qInfo, master);
+    bot->AddQuest(quest, sharer);
+    if (bot->CanCompleteQuest(questId))
+        bot->CompleteQuest(questId);
 
-        if (bot->CanCompleteQuest(quest))
-            bot->CompleteQuest(quest);
+    if (quest->GetSrcSpell() > 0)
+        bot->CastSpell(bot, quest->GetSrcSpell(), true);
 
-        // Runsttren: did not add typeid switch from WorldSession::HandleQuestgiverAcceptQuestOpcode!
-        // I think it's not needed, cause typeid should be TYPEID_PLAYER - and this one is not handled
-        // there and there is no default case also.
+    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("quest_accept", "Quest accepted", {}));
+    return true;
+}
 
-        if (qInfo->GetSrcSpell() > 0)
-        {
-            bot->CastSpell(bot, qInfo->GetSrcSpell(), true);
-        }
+bool QuestDetailsAction::Execute(Event event)
+{
+    // The bot gets the same packet when it talks to a quest giver. Then nobody shares it, and the RPG code decides. And
+    // a player that uses the bot AI has the window of the quest on the screen.
+    if (!bot->GetDivider() || IsSelfBot(bot))
+        return false;
 
-        botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "quest_accept", "Quest accepted", {}));
-        return true;
-    }
-
-    return false;
+    WorldPacket& p = event.getPacket();
+    p.rpos(0);
+    ObjectGuid questGiver;
+    ObjectGuid sharer;
+    uint32 questId;
+    p >> questGiver >> sharer >> questId;
+    return AcceptSharedQuest(questId);
 }
 
 bool ConfirmQuestAction::Execute(Event event)
