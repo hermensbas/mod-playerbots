@@ -26,7 +26,8 @@ void HealPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "seal",
             {
-                NextAction("seal of wisdom", ACTION_HIGH),
+                NextAction("seal of light", ACTION_HIGH + 0.5f),
+                NextAction("seal of wisdom", ACTION_HIGH)
             }
         )
     );
@@ -38,6 +39,11 @@ void HealPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             }
         )
     );
+    // After the instant Holy Shock, before the slow Holy Light.
+    triggers.push_back(new TriggerNode("hand of sacrifice",
+                                       { NextAction("hand of sacrifice", ACTION_CRITICAL_HEAL + 5.5f) }));
+    // With Concentration Aura nobody can interrupt the heals for some seconds.
+    triggers.push_back(new TriggerNode("low health", { NextAction("aura mastery", ACTION_CRITICAL_HEAL + 7.5f) }));
     triggers.push_back(
         new TriggerNode(
             "low mana",
@@ -50,7 +56,7 @@ void HealPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "party member to heal out of spell range",
             {
-                NextAction("reach party member to heal", ACTION_EMERGENCY + 3)
+                NextAction("reach party member to heal", ACTION_MOVE + 9)
             }
         )
     );
@@ -67,6 +73,7 @@ void HealPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "party member critical health",
             {
+                NextAction("divine favor", ACTION_CRITICAL_HEAL + 6.5f),
                 NextAction("holy shock on party", ACTION_CRITICAL_HEAL + 6),
                 NextAction("divine sacrifice", ACTION_CRITICAL_HEAL + 5),
                 NextAction("holy light on party", ACTION_CRITICAL_HEAL + 4)

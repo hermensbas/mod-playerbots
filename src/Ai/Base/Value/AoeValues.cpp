@@ -5,9 +5,19 @@
  */
 
 #include "AoeValues.h"
+#include "CellImpl.h"
+#include "DynamicObject.h"
+#include "GridNotifiers.h"
+#include "GridNotifiersImpl.h"
 #include "Playerbots.h"
 #include "ServerFacade.h"
+#include "Spell.h"
 #include "SpellAuraEffects.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
+#include <algorithm>
+#include <array>
+#include <list>
 
 GuidVector FindMaxDensity(Player* bot)
 {
@@ -157,4 +167,94 @@ Aura* AreaDebuffValue::Calculate()
         }
     }
     return nullptr;
+}
+
+std::vector<Hazard> HazardsValue::Calculate()
+{
+    // The area spells that "avoid aoe" leaves (AreaDebuffValue, AvoidAoeAction::AvoidAuraWithDynamicObj).
+    constexpr std::array<AuraType, 5> HARMFUL_AURAS = {
+        SPELL_AURA_PERIODIC_DAMAGE, SPELL_AURA_PERIODIC_DAMAGE_PERCENT, SPELL_AURA_PERIODIC_TRIGGER_SPELL,
+        SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE, SPELL_AURA_DUMMY};
+
+    float const searchRange = sPlayerbotAIConfig.SpellDistance + sPlayerbotAIConfig.MaxAoeAvoidRadius;
+    std::list<WorldObject*> objects;
+    Acore::AllWorldObjectsInRange check(bot, searchRange);
+    Acore::WorldObjectListSearcher<Acore::AllWorldObjectsInRange> searcher(bot, objects, check,
+                                                                            GRID_MAP_TYPE_MASK_DYNAMICOBJECT);
+    Cell::VisitObjects(bot, searcher, searchRange);
+
+    std::vector<Hazard> hazards;
+    for (WorldObject const* object : objects)
+    {
+        DynamicObject const* area = object->ToDynObject();
+        if (!area || area->GetRadius() <= 0.0f || area->GetRadius() > sPlayerbotAIConfig.MaxAoeAvoidRadius ||
+            sPlayerbotAIConfig.AoeAvoidSpellWhitelist.contains(area->GetSpellId()))
+            continue;
+
+        SpellInfo const* spell = sSpellMgr->GetSpellInfo(area->GetSpellId());
+        Unit const* caster = area->GetCaster();
+        if (!spell || spell->IsPositive() || !caster || bot->IsFriendlyTo(caster) ||
+            std::none_of(HARMFUL_AURAS.begin(), HARMFUL_AURAS.end(),
+                         [spell](AuraType type) { return spell->HasAura(type); }))
+            continue;
+
+        hazards.push_back({area->GetPosition(), area->GetRadius() + bot->GetObjectSize() + area->GetObjectSize()});
+    }
+
+    return hazards;
+}
+
+namespace
+{
+bool HitsAroundCaster(SpellEffectInfo const& effect)
+{
+    uint32 const first = effect.TargetA.GetTarget();
+    uint32 const second = effect.TargetB.GetTarget();
+    return effect.Effect == SPELL_EFFECT_SCHOOL_DAMAGE &&
+           (first == TARGET_UNIT_SRC_AREA_ENEMY ||
+            (first == TARGET_SRC_CASTER && second == TARGET_UNIT_SRC_AREA_ENEMY) ||
+            (first == TARGET_DEST_CASTER && second == TARGET_UNIT_DEST_AREA_ENEMY));
+}
+}  // namespace
+
+RingCast RingCastValue::Calculate()
+{
+    // In percent of its health. A weak spell is not worth the walk, and a wide one takes the bot out of its own range.
+    constexpr float MIN_DAMAGE = 10.0f;
+    constexpr float MIN_DAMAGE_WIDE = 30.0f;
+    constexpr float BESIDE = 10.0f;
+    if (!sPlayerbotAIConfig.AvoidRingSpells || !bot->GetMap()->IsDungeon() || PlayerbotAI::IsTank(bot) ||
+        PlayerbotAI::IsMelee(bot))
+        return {};
+
+    auto const isForScript = [this](Unit const* enemy)
+    {
+        Creature const* creature = enemy->ToCreature();
+        return botAI->HasInstanceScript() && creature && (creature->IsDungeonBoss() || creature->isWorldBoss());
+    };
+
+    for (ObjectGuid const& guid : AI_VALUE(GuidVector, "attackers"))
+    {
+        Unit* enemy = botAI->GetUnit(guid);
+        Spell const* spell = enemy ? enemy->GetCurrentSpell(CURRENT_GENERIC_SPELL) : nullptr;
+        if (!spell || spell->getState() != SPELL_STATE_PREPARING ||
+            sPlayerbotAIConfig.AoeAvoidSpellWhitelist.contains(spell->GetSpellInfo()->Id) || isForScript(enemy))
+            continue;
+
+        for (SpellEffectInfo const& effect : spell->GetSpellInfo()->Effects)
+        {
+            if (!HitsAroundCaster(effect))
+                continue;
+
+            float const radius = effect.CalcRadius(enemy);
+            float const range = radius + bot->GetObjectSize();
+            float const damage = 100.0f * effect.CalcValue(enemy) / bot->GetMaxHealth();
+            bool const isWide = radius > sPlayerbotAIConfig.MaxAoeAvoidRadius;
+            if (radius > 0.0f && damage >= (isWide ? MIN_DAMAGE_WIDE : MIN_DAMAGE) &&
+                bot->GetExactDist2d(enemy) < range + BESIDE)
+                return {guid, spell->GetSpellInfo()->Id, range};
+        }
+    }
+
+    return {};
 }

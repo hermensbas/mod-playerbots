@@ -9,6 +9,7 @@
 #include "BattlegroundWS.h"
 #include "Playerbots.h"
 #include "ServerFacade.h"
+#include <algorithm>
 
 namespace
 {
@@ -53,8 +54,14 @@ Unit* PartyMemberToHeal::Calculate()
     // When there is no qualified target to heal, then heal the unhealable target anyway. This allows application of
     // shields. To prevent actual heals on the target, use a multiplier in the raid strategy.
     MinValueCalculator lastResort(100);
+    // From cmangos: two healers heal two members. Not in raids: their scripts tell who heals whom.
+    uint32 const place = bot->GetMap()->IsRaid() ? 0 : GetPlaceAmongHealers();
+    std::vector<std::pair<float, Unit*>> wounded;
     auto const probe = [&](float probeValue, Unit* unit)
     {
+        if (place && unit->IsInMap(bot) && unit->GetHealthPct() < sPlayerbotAIConfig.AlmostFullHealth)
+            wounded.emplace_back(probeValue, unit);
+
         if (probeValue >= calc.minValue || !unit->IsInMap(bot))
             return;
 
@@ -75,7 +82,8 @@ Unit* PartyMemberToHeal::Calculate()
         for (ObjectGuid const& focusHealTarget : focusHealTargets)
         {
             Player* player = ObjectAccessor::FindPlayer(focusHealTarget);
-            if (!player || !player->IsInWorld() || !player->IsAlive() || !player->IsInSameGroupWith(bot))
+            // cmangos: not one on another map, whose thread changes it meanwhile.
+            if (!botAI->IsSafe(player) || !player->IsInWorld() || !player->IsAlive() || !player->IsInSameGroupWith(bot))
                 continue;
 
             float health = player->GetHealthPct();
@@ -98,9 +106,14 @@ Unit* PartyMemberToHeal::Calculate()
     for (GroupReference* gref = group->GetFirstMember(); gref; gref = gref->next())
     {
         Player* player = gref->GetSource();
-        if (!player || player->IsGameMaster())
+        if (!botAI->IsSafe(player) || player->IsGameMaster())
             continue;
-        if (player && player->IsAlive())
+
+        // The core refuses to heal somebody else in a duel (cmangos).
+        if (player != bot && player->duel && player->duel->State == DUEL_STATE_IN_PROGRESS)
+            continue;
+
+        if (player->IsAlive() && !player->HasSpiritOfRedemptionAura())
         {
             float health = player->GetHealthPct();
             if (isRaid || health < sPlayerbotAIConfig.MediumHealth || !IsTargetOfSpellCast(player, predicate))
@@ -134,19 +147,77 @@ Unit* PartyMemberToHeal::Calculate()
             probe(probeValue, pet);
         }
     }
+
+    if (Unit* next = wounded.size() > 1 ? FindWounded(wounded, place) : nullptr)
+        return next;
+
     return static_cast<Unit*>(calc.param ? calc.param : lastResort.param);
+}
+
+// How many healers near the bot take a wounded member before it does. Those with little mana do not count, and players
+// neither: nobody knows whom they heal next.
+uint32 PartyMemberToHeal::GetPlaceAmongHealers() const
+{
+    if (!PlayerbotAI::IsHeal(bot))
+        return 0;
+
+    uint32 place = 0;
+    for (GroupReference* ref = bot->GetGroup()->GetFirstMember(); ref; ref = ref->next())
+    {
+        Player* member = ref->GetSource();
+        if (member && member != bot && member->GetGUID() < bot->GetGUID() && GET_PLAYERBOT_AI(member) &&
+            !IsSelfBot(member) && botAI->IsSafe(member) &&
+            member->IsAlive() && PlayerbotAI::IsHeal(member) &&
+            member->GetPowerPct(POWER_MANA) > sPlayerbotAIConfig.LowMana &&
+            bot->IsWithinDistInMap(member, sPlayerbotAIConfig.HealDistance))
+            ++place;
+    }
+
+    return place;
+}
+
+// The one at this place in the list, the worst one first. With fewer of them than healers the last ones help the first.
+Unit* PartyMemberToHeal::FindWounded(std::vector<std::pair<float, Unit*>>& wounded, uint32 place)
+{
+    std::ranges::sort(wounded, {}, &std::pair<float, Unit*>::first);
+    std::vector<Unit*> found;
+    for (auto const& [value, unit] : wounded)
+    {
+        if (IsLastResort(unit) || !Check(unit))
+            continue;
+
+        found.push_back(unit);
+        if (found.size() <= place)
+            continue;
+
+        // Not when the first one is nearly dead and this one can wait.
+        bool const isUrgent = found.front()->GetHealthPct() < sPlayerbotAIConfig.CriticalHealth &&
+                              unit->GetHealthPct() > sPlayerbotAIConfig.MediumHealth;
+        return isUrgent ? found.front() : unit;
+    }
+
+    return found.empty() ? nullptr : found[place % found.size()];
 }
 
 bool PartyMemberToHeal::IsLastResort(Unit* unit) { return CannotBeHealed(unit); }
 
 bool PartyMemberToHeal::Check(Unit* player)
 {
-    // return player && player != bot && player->GetMapId() == bot->GetMapId() && player->IsInWorld() &&
-    //     ServerFacade::instance().GetDistance2d(bot, player) < (player->IsPlayer() && PlayerbotAI::IsTank((Player*)player) ? 50.0f
-    //     : 40.0f);
     return player->GetMapId() == bot->GetMapId() && !player->IsCharmed() &&
-           bot->GetDistance2d(player) < sPlayerbotAIConfig.HealDistance * 2 && bot->IsWithinLOSInMap(player);
+           bot->GetDistance2d(player) < GetSearchDistance() && bot->IsWithinLOSInMap(player);
 }
+
+// From cmangos: far, because a healer walks up to the range of its heal. The scripts of raids count on the old distance.
+float PartyMemberToHeal::GetSearchDistance() const
+{
+    if (bot->GetMap()->IsRaid())
+        return sPlayerbotAIConfig.HealDistance * 2.0f;
+
+    return bot->InBattleground() ? sPlayerbotAIConfig.HealSearchDistance * 0.5f : sPlayerbotAIConfig.HealSearchDistance;
+}
+
+// No bot walks to somebody only for a shield.
+float PartyMemberToShield::GetSearchDistance() const { return sPlayerbotAIConfig.HealDistance * 2.0f; }
 
 bool PartyMemberToShield::Check(Unit* player)
 {
@@ -167,7 +238,7 @@ Unit* HealerLowMana::Calculate()
     for (GroupReference* gref = group->GetFirstMember(); gref; gref = gref->next())
     {
         Player* player = gref->GetSource();
-        if (!player || player == bot)
+        if (!botAI->IsSafe(player) || player == bot)
             continue;
         if (player->IsGameMaster() || !player->IsAlive())
             continue;
@@ -194,7 +265,7 @@ Unit* PartyMemberToProtect::Calculate()
     for (GroupReference* gref = group->GetFirstMember(); gref; gref = gref->next())
     {
         Player* player = gref->GetSource();
-        if (!player || player == bot)
+        if (!botAI->IsSafe(player) || player == bot)
             continue;
         if (player->IsGameMaster() || !player->IsAlive())
             continue;

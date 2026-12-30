@@ -5,10 +5,16 @@
  */
 
 #include "HealthTriggers.h"
+#include "AoeHealValues.h"
+#include "Group.h"
 #include "Playerbots.h"
 
 bool HealthInRangeTrigger::IsActive()
 {
+    // As a Spirit of Redemption a priest is dead already, and heals the others for some seconds.
+    if (GetTarget() == bot && bot->HasSpiritOfRedemptionAura())
+        return false;
+
     return ValueInRangeTrigger::IsActive() && !AI_VALUE2(bool, "dead", GetTargetName());
 }
 
@@ -31,6 +37,15 @@ bool HealerLowManaTrigger::IsActive()
     return target->GetPowerPct(POWER_MANA) < sPlayerbotAIConfig.LowMana;
 }
 
+bool MediumAoeHealTrigger::IsActive()
+{
+    constexpr uint8 MIN_HURT = 2;
+    // Chain Heal reaches farther than Prayer of Healing and Tranquility.
+    float const range = bot->getClass() == CLASS_SHAMAN ? 40.0f : 30.0f;
+    bool const isOwnSubgroupOnly = bot->getClass() == CLASS_PRIEST;
+    return AoeHealValue::CountHurt(botAI, sPlayerbotAIConfig.MediumHealth, range, isOwnSubgroupOnly) >= MIN_HURT;
+}
+
 bool AoeInGroupTrigger::IsActive()
 {
     int32 member = botAI->GetNearGroupMemberCount();
@@ -47,4 +62,22 @@ bool AoeInGroupTrigger::IsActive()
         threshold = std::min(threshold, 15);
 
     return AI_VALUE2(uint8, "aoe heal", type) >= threshold;
+}
+
+bool LowHealthWithoutHealerTrigger::IsActive()
+{
+    constexpr float HEAL_RANGE = 40.0f;
+    Group* group = bot->GetGroup();
+    if (!group || (group->isRaidGroup() && !bot->InBattleground()) || !LowHealthTrigger::IsActive())
+        return false;
+
+    for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
+    {
+        Player* member = ref->GetSource();
+        if (member && member != bot && member->IsAlive() && PlayerbotAI::IsHeal(member) &&
+            bot->IsWithinDistInMap(member, HEAL_RANGE))
+            return false;
+    }
+
+    return true;
 }

@@ -24,6 +24,9 @@ public:
     bool IsActive() override;
 
 protected:
+    // A healer first saves the one who is almost dead.
+    bool MustHealFirst(uint32 health);
+
     uint32 dispelType;
 };
 
@@ -36,6 +39,7 @@ public:
     }
 
     std::string const GetTargetName() override { return "current target"; }
+    bool IsActive() override;
 };
 
 class PartyMemberNeedCureTrigger : public NeedCureTrigger

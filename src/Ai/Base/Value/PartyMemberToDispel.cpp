@@ -5,6 +5,7 @@
  */
 
 #include "PartyMemberToDispel.h"
+#include "Pet.h"
 #include "PlayerbotAI.h"
 #include "Playerbots.h"
 #include "SpellMgr.h"
@@ -23,11 +24,21 @@ public:
     PartyMemberToDispelPredicate(PlayerbotAI* botAI, uint32 dispelType, std::optional<Range> range)
         : FindPlayerPredicate(), PlayerbotAIAware(botAI), _dispelType(dispelType), _range(range)
     {
+        // In a battleground somebody always has a poison or a disease. The healers take care of that.
+        Player* bot = botAI->GetBot();
+        _isOnlyForHeld = bot->InBattleground() && !PlayerbotAI::IsHeal(bot);
     }
 
     bool Check(Unit* unit) override
     {
         if (!unit->IsAlive())
+            return false;
+
+        // From cmangos: not for a demon, a ghoul or an elemental.
+        if (unit->IsPet() && unit->ToPet()->getPetType() == SUMMON_PET)
+            return false;
+
+        if (_isOnlyForHeld && !unit->HasUnitState(UNIT_STATE_CONTROLLED) && !unit->HasRootAura())
             return false;
 
         if (_range)
@@ -44,6 +55,7 @@ public:
 private:
     uint32 _dispelType;
     std::optional<Range> _range;
+    bool _isOnlyForHeld;
 };
 
 // Qualifier "<dispel type>" or "<dispel type> <spell>". With a spell the bot knows, the pick is

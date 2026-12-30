@@ -30,6 +30,10 @@ public:
         if (!unit->IsAlive() || (buffSpellInfo && !buffSpellInfo->GetAuraRankForLevel(unit->GetLevel())))
             return false;
 
+        // Only a member that swims, or one who stands on the bank keeps the shaman from the others. Not one that dives.
+        if (!auras.empty() && auras.front() == "water walking" && (!unit->isSwimming() || unit->IsUnderWater()))
+            return false;
+
         for (std::vector<std::string>::iterator i = auras.begin(); i != auras.end(); ++i)
         {
             if (!ai::buff::BuffBelowRefreshTarget(botAI, botAI->GetAura(*i, unit), 0))
@@ -47,5 +51,21 @@ private:
 Unit* PartyMemberWithoutAuraValue::Calculate()
 {
     PlayerWithoutAuraPredicate predicate(botAI, qualifier);
-    return FindPartyMember(predicate);
+    if (Unit* target = FindPartyMember(predicate))
+        return target;
+
+    // From cmangos ("friendly unit without aura"): the buffs of a class are for others in a town too.
+    std::string const spell = qualifier.substr(0, qualifier.find(','));
+    if (ai::buff::GroupVariantFor(spell).empty() ||
+        AI_VALUE2(uint8, "mana", "self target") < sPlayerbotAIConfig.MediumMana)
+        return nullptr;
+
+    for (ObjectGuid const& guid : AI_VALUE(GuidVector, "players to buff"))
+    {
+        Player* player = ObjectAccessor::GetPlayer(*bot, guid);
+        if (player && predicate.Check(player) && Check(player))
+            return player;
+    }
+
+    return nullptr;
 }

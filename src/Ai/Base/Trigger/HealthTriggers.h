@@ -56,6 +56,15 @@ public:
     std::string const GetTargetName() override { return "self target"; }
 };
 
+// In a group, and none of its healers is near. Not in raids.
+class LowHealthWithoutHealerTrigger : public LowHealthTrigger
+{
+public:
+    LowHealthWithoutHealerTrigger(PlayerbotAI* botAI) : LowHealthTrigger(botAI, "low health without healer") {}
+
+    bool IsActive() override;
+};
+
 class CriticalHealthTrigger : public LowHealthTrigger
 {
 public:
@@ -190,6 +199,15 @@ public:
 protected:
     int32 count;
     std::string const type;
+};
+
+// From cmangos: two hurt members are enough, in a group of any size. AoeInGroupTrigger is for many hurt members.
+class MediumAoeHealTrigger : public Trigger
+{
+public:
+    MediumAoeHealTrigger(PlayerbotAI* botAI) : Trigger(botAI, "medium aoe heal") {}
+
+    bool IsActive() override;
 };
 
 class AoeInGroupTrigger : public Trigger

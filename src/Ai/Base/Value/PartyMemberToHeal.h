@@ -8,6 +8,8 @@
 #define PLAYERBOTS_PARTYMEMBERTOHEAL_H
 
 #include "PartyMemberValue.h"
+#include <utility>
+#include <vector>
 
 class Pet;
 class PlayerbotAI;
@@ -17,7 +19,7 @@ class PartyMemberToHeal : public PartyMemberValue
 {
 public:
     PartyMemberToHeal(PlayerbotAI* botAI, std::string const name = "party member to heal")
-        : PartyMemberValue(botAI, name)
+        : PartyMemberValue(botAI, name, ONCE_PER_TURN)
     {
     }
 
@@ -25,6 +27,11 @@ protected:
     Unit* Calculate() override;
     bool Check(Unit* player) override;
     virtual bool IsLastResort(Unit* unit);
+    virtual float GetSearchDistance() const;
+
+private:
+    uint32 GetPlaceAmongHealers() const;
+    Unit* FindWounded(std::vector<std::pair<float, Unit*>>& wounded, uint32 place);
 };
 
 class PartyMemberToShield : public PartyMemberToHeal
@@ -35,6 +42,7 @@ public:
 protected:
     bool Check(Unit* player) override;
     bool IsLastResort(Unit* unit) override;
+    float GetSearchDistance() const override;
 };
 
 class PartyMemberToProtect : public PartyMemberValue

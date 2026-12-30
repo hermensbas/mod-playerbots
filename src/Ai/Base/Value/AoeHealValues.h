@@ -18,6 +18,9 @@ public:
     AoeHealValue(PlayerbotAI* botAI, std::string const name = "aoe heal") : Uint8CalculatedValue(botAI, name) {}
 
     uint8 Calculate() override;
+
+    // The members of the group within this range that have at most this much health, in percent.
+    static uint8 CountHurt(PlayerbotAI* botAI, float maxHealth, float range, bool isOwnSubgroupOnly = false);
 };
 
 #endif
