@@ -76,16 +76,14 @@ std::string& trim(std::string& s) { return ltrim(rtrim(s)); }
  */
 void split(std::vector<std::string>& dest, std::string const str, char const* delim)
 {
-    char* pTempStr = strdup(str.c_str());
-    char* pWord = strtok(pTempStr, delim);
-
-    while (pWord != nullptr)
+    // Not with strtok: it keeps its place in a variable that all map threads share.
+    size_t start = str.find_first_not_of(delim);
+    while (start != std::string::npos)
     {
-        dest.push_back(pWord);
-        pWord = strtok(nullptr, delim);
+        size_t const end = str.find_first_of(delim, start);
+        dest.push_back(str.substr(start, end - start));
+        start = str.find_first_not_of(delim, end);
     }
-
-    free(pTempStr);
 }
 
 /**

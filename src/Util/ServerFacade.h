@@ -62,6 +62,17 @@ public:
     float GetDistance2d(Unit* unit, float x, float y);
 
     /**
+     * @brief Get the distance from which a unit attacks a player by itself.
+     *
+     * From cmangos (Unit::GetAttackDistance): an enemy player counts like a creature of the same level.
+     *
+     * @param attacker Creature or enemy player.
+     * @param target   Player that comes near.
+     * @return float Distance in yards.
+     */
+    float GetAttackDistance(Unit const* attacker, Player const* target);
+
+    /**
      * @brief Compare two distances.
      *
      * @param dist1 First distance.
