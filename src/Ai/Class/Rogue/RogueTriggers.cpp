@@ -5,8 +5,12 @@
  */
 
 #include "RogueTriggers.h"
+#include "DBCStores.h"
+#include "EstimatedLifetimeValue.h"
 #include "GenericTriggers.h"
 #include "Playerbots.h"
+#include "RogueActions.h"
+#include "RogueComboActions.h"
 #include "ServerFacade.h"
 
 namespace
@@ -15,6 +19,8 @@ constexpr uint32 SPELL_STEALTH = 1784;
 constexpr uint32 SPELL_SPRINT_RANK_1 = 2983;
 constexpr uint32 SPELL_HUNGER_FOR_BLOOD = 51662;
 constexpr uint32 SPELL_HUNGER_FOR_BLOOD_AURA = 63848;
+constexpr uint8 AMBUSH_ENERGY = 60;
+constexpr float PREMEDITATION_RANGE = 15.0f;
 }
 
 // bool AdrenalineRushTrigger::isPossible()
@@ -22,9 +28,54 @@ constexpr uint32 SPELL_HUNGER_FOR_BLOOD_AURA = 63848;
 //     return !botAI->HasAura("stealth", bot);
 // }
 
+// In the last seconds of an enemy the combo points are for the finishing strike.
+bool SliceAndDiceTrigger::IsActive()
+{
+    // It lasts 9 seconds, and 3 more for each further combo point. When the enemy dies before that, the points are for
+    // Eviscerate.
+    Unit* target = AI_VALUE(Unit*, "current target");
+    return target && BuffTrigger::IsActive() &&
+           LivesLongEnough(botAI, target, 6.0f + 3.0f * AI_VALUE2(uint8, "combo", "current target"));
+}
+
+bool ShadowDanceTrigger::IsActive()
+{
+    Unit* target = AI_VALUE(Unit*, "current target");
+    return target && BoostTrigger::IsActive() && !botAI->HasAura("stealth", bot) && bot->IsWithinMeleeRange(target) &&
+           AI_VALUE2(uint8, "energy", "self target") >= AMBUSH_ENERGY;
+}
+
+bool PremeditationTrigger::IsActive()
+{
+    Unit* target = AI_VALUE(Unit*, "current target");
+    return target && SpellCanBeCastTrigger::IsActive() && bot->IsWithinDist(target, PREMEDITATION_RANGE) &&
+           AI_VALUE2(uint8, "combo", "current target") <= 3;
+}
+
+bool PreparationTrigger::IsActive()
+{
+    if (AI_VALUE2(uint8, "health", "self target") >= sPlayerbotAIConfig.LowHealth || botAI->HasAura("evasion", bot))
+        return false;
+
+    uint32 const preparation = AI_VALUE2(uint32, "spell id", "preparation");
+    uint32 const evasion = AI_VALUE2(uint32, "spell id", "evasion");
+    SpellHistory const* history = bot->GetSpellHistory();
+    return preparation && bot->HasSpell(preparation) && !history->HasCooldown(preparation) && evasion &&
+           history->HasCooldown(evasion);
+}
+
+bool StunPlayerTrigger::IsActive()
+{
+    Unit* target = AI_VALUE(Unit*, "current target");
+    return target && target->IsPlayer() && AI_VALUE2(uint8, "combo", "current target") >= _comboPoints &&
+           !target->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING) &&
+           SpellCanBeCastTrigger::IsActive();
+}
+
 bool UnstealthTrigger::IsActive()
 {
-    if (!botAI->HasAura("stealth", bot))
+    // In a battleground a hidden rogue walks on to its goal (cmangos).
+    if (bot->InBattleground() || !botAI->HasAura("stealth", bot))
         return false;
 
     if (!AI_VALUE2(bool, "moving", "self target"))
@@ -116,6 +167,10 @@ bool SprintTrigger::IsActive()
 
 bool ExposeArmorTrigger::IsActive()
 {
+    // For the others of a group. Alone the points do more damage in another way.
+    if (!bot->GetGroup() || bot->InBattleground())
+        return false;
+
     Unit* target = AI_VALUE(Unit*, "current target");
     return DebuffTrigger::IsActive() && !botAI->HasAura("sunder armor", target, false, false, -1, true) &&
            AI_VALUE2(uint8, "combo", "current target") <= 3;
@@ -132,9 +187,17 @@ bool MainHandWeaponNoEnchantTrigger::IsActive()
 bool OffHandWeaponNoEnchantTrigger::IsActive()
 {
     Item* const itemForSpell = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
-    if (!itemForSpell || itemForSpell->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT))
+    if (!itemForSpell)
         return false;
-    return true;
+
+    uint32 const enchantId = itemForSpell->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT);
+    if (!enchantId)
+        return true;
+
+    // Another poison when the bot enters or leaves a battleground.
+    bool const isCrippling = enchantId == UseBestOffHandPoisonAction::GetCripplingEnchant();
+    return !bot->IsInCombat() && isCrippling != UseBestOffHandPoisonAction::WantsCrippling(botAI) &&
+           (!isCrippling || botAI->FindInstantPoison() || botAI->FindDeadlyPoison());
 }
 
 bool RuptureForHungerTrigger::IsActive()
@@ -155,4 +218,60 @@ bool RuptureForHungerTrigger::IsActive()
 
     uint32 cp = bot->GetComboPoints();
     return cp >= 1 && cp <= 3;
+}
+
+bool DismantleTrigger::IsActive()
+{
+    Unit* target = GetTarget();
+    if (!target || target->GetVictim() != bot)
+        return false;
+
+    if (Player* enemy = target->ToPlayer())
+        return !PlayerbotAI::IsRanged(enemy) && BuffTrigger::IsActive();
+
+    return target->GetUInt32Value(UNIT_VIRTUAL_ITEM_SLOT_ID) &&
+           AI_VALUE2(uint8, "health", "self target") < sPlayerbotAIConfig.MediumHealth && DebuffTrigger::IsActive();
+}
+
+bool DeadlyThrowTrigger::IsActive()
+{
+    Unit* target = GetTarget();
+    return target && target->isMoving() && !bot->IsWithinMeleeRange(target) &&
+           (target->IsPlayer() || target->HasUnitState(UNIT_STATE_FLEEING)) && !botAI->IsMovementImpaired(target) &&
+           AI_VALUE2(uint8, "combo", "current target") && SpellCanBeCastTrigger::IsActive();
+}
+
+bool ShivTrigger::IsActive()
+{
+    constexpr int32 REFRESH_TIME = 3 * IN_MILLISECONDS;
+
+    Unit* target = GetTarget();
+    if (!target || !bot->IsWithinMeleeRange(target))
+        return false;
+
+    Item const* offHand = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
+    SpellItemEnchantmentEntry const* enchantment =
+        offHand ? sSpellItemEnchantmentStore.LookupEntry(offHand->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT)) : nullptr;
+    if (!enchantment || enchantment->type[0] != ITEM_ENCHANTMENT_TYPE_COMBAT_SPELL)
+        return false;
+
+    SpellInfo const* poison = sSpellMgr->GetSpellInfo(enchantment->spellid[0]);
+    if (!poison)
+        return false;
+
+    if (poison->HasEffect(SPELL_EFFECT_DISPEL))
+        return botAI->HasAuraToDispel(target, DISPEL_ENRAGE) && SpellCanBeCastTrigger::IsActive();
+
+    // Instant Poison: nothing to keep up. On an immune enemy the poison never stays.
+    if (poison->GetMaxDuration() <= 0 || target->IsImmunedToSpell(poison))
+        return false;
+
+    Aura const* aura = target->GetAura(poison->Id, bot->GetGUID());
+    return (aura ? aura->GetDuration() < REFRESH_TIME : target->IsPlayer()) && SpellCanBeCastTrigger::IsActive();
+}
+
+bool GougeOnAttackerTrigger::IsActive()
+{
+    return bot->GetHealthPct() < sPlayerbotAIConfig.MediumHealth && AI_VALUE(uint8, "my attacker count") > 1 &&
+           CastGougeOnAttackerAction::FindTarget(botAI);
 }

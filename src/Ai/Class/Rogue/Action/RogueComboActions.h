@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// A strike that gives combo points: only within reach, and not when it already has five (cmangos).
 class CastComboAction : public CastMeleeSpellAction
 {
 public:
@@ -19,34 +20,67 @@ public:
     bool isUseful() override;
 };
 
-class CastSinisterStrikeAction : public CastSpellAction
+class CastSinisterStrikeAction : public CastComboAction
 {
 public:
-    CastSinisterStrikeAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "sinister strike") {}
+    CastSinisterStrikeAction(PlayerbotAI* botAI) : CastComboAction(botAI, "sinister strike") {}
 };
 
-class CastMutilateAction : public CastSpellAction
+class CastMutilateAction : public CastComboAction
 {
 public:
-    CastMutilateAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "mutilate") {}
+    CastMutilateAction(PlayerbotAI* botAI) : CastComboAction(botAI, "mutilate") {}
 };
 
-class CastRiposteAction : public CastSpellAction
+class CastRiposteAction : public CastComboAction
 {
 public:
-    CastRiposteAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "riposte") {}
+    CastRiposteAction(PlayerbotAI* botAI) : CastComboAction(botAI, "riposte") {}
 };
 
-class CastGougeAction : public CastSpellAction
+class CastGougeAction : public CastComboAction
 {
 public:
-    CastGougeAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "gouge") {}
+    CastGougeAction(PlayerbotAI* botAI) : CastComboAction(botAI, "gouge") {}
 };
 
-class CastBackstabAction : public CastSpellAction
+// Puts the poison of the off hand on the enemy for sure.
+class CastShivAction : public CastMeleeSpellAction
 {
 public:
-    CastBackstabAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "backstab") {}
+    CastShivAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "shiv") {}
+    bool Execute(Event event) override;
+};
+
+// On another enemy than the target, so that the bot has one attacker less for some seconds.
+class CastGougeOnAttackerAction : public CastSpellAction
+{
+public:
+    CastGougeOnAttackerAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "gouge") {}
+
+    std::string const getName() override { return "gouge on attacker"; }
+    Unit* GetTarget() override { return FindTarget(botAI); }
+    bool Execute(Event event) override;
+
+    static Unit* FindTarget(PlayerbotAI* botAI);
+};
+
+class CastBackstabAction : public CastComboAction
+{
+public:
+    CastBackstabAction(PlayerbotAI* botAI) : CastComboAction(botAI, "backstab") {}
+};
+
+class CastHemorrhageAction : public CastComboAction
+{
+public:
+    CastHemorrhageAction(PlayerbotAI* botAI) : CastComboAction(botAI, "hemorrhage") {}
+};
+
+class CastGhostlyStrikeAction : public CastComboAction
+{
+public:
+    CastGhostlyStrikeAction(PlayerbotAI* botAI) : CastComboAction(botAI, "ghostly strike") {}
 };
 
 #endif

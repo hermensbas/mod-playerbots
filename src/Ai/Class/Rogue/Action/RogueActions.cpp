@@ -7,9 +7,12 @@
 #include "RogueActions.h"
 #include "Event.h"
 #include "ObjectGuid.h"
+#include "ObjectMgr.h"
 #include "Player.h"
 #include "PlayerbotAIConfig.h"
 #include "Playerbots.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
 
 namespace
 {
@@ -30,8 +33,8 @@ bool CastStealthAction::isUseful()
 bool CastStealthAction::isPossible()
 {
     // do not use with WSG flag or EYE flag
-    return !bot->HasAura(BG_WS_SPELL_WARSONG_FLAG) && !bot->HasAura(BG_WS_SPELL_SILVERWING_FLAG) &&
-           !bot->HasAura(BG_EY_NETHERSTORM_FLAG_SPELL);
+    return !bot->IsInCombat() && !bot->HasAura(BG_WS_SPELL_WARSONG_FLAG) &&
+           !bot->HasAura(BG_WS_SPELL_SILVERWING_FLAG) && !bot->HasAura(BG_EY_NETHERSTORM_FLAG_SPELL);
 }
 
 bool UnstealthAction::Execute(Event /*event*/)
@@ -56,11 +59,30 @@ bool CheckStealthAction::Execute(Event /*event*/)
     return true;
 }
 
+bool CastVanishAction::Execute(Event event)
+{
+    if (!CastBuffSpellAction::Execute(event))
+        return false;
+
+    // Blind, a potion or a strike would end the stealth at once (cmangos: StealthedRogueStrategy). A bot without a group
+    // leaves the fight.
+    if (!bot->GetGroup())
+        botAI->DoSpecificAction("drop target", Event(), true);
+
+    return true;
+}
+
 bool CastVanishAction::isUseful()
 {
     // do not use with WSG flag or EYE flag
     return !bot->HasAura(BG_WS_SPELL_WARSONG_FLAG) && !bot->HasAura(BG_WS_SPELL_SILVERWING_FLAG) &&
            !bot->HasAura(BG_EY_NETHERSTORM_FLAG_SPELL);
+}
+
+// It gives the enemy to somebody else.
+bool CastFeintAction::isUseful()
+{
+    return bot->GetGroup() && CastMeleeSpellAction::isUseful() && !GetTarget()->IsPlayer();
 }
 
 bool CastEnvenomAction::isUseful()
@@ -114,6 +136,23 @@ bool UseBestMainHandPoisonAction::Execute(Event /*event*/)
     return UseItem(poison, ObjectGuid::Empty, mh);
 }
 
+// From cmangos: against players, so that nobody runs away from it.
+bool UseBestOffHandPoisonAction::WantsCrippling(PlayerbotAI* botAI)
+{
+    return botAI->GetBot()->InBattleground() && botAI->FindConsumable(CRIPPLING_POISON);
+}
+
+uint32 UseBestOffHandPoisonAction::GetCripplingEnchant()
+{
+    static uint32 const enchantId = []() -> uint32
+    {
+        ItemTemplate const* proto = sObjectMgr->GetItemTemplate(CRIPPLING_POISON);
+        SpellInfo const* spellInfo = proto ? sSpellMgr->GetSpellInfo(proto->Spells[0].SpellId) : nullptr;
+        return spellInfo ? spellInfo->Effects[EFFECT_0].MiscValue : 0;
+    }();
+    return enchantId;
+}
+
 bool UseBestOffHandPoisonAction::Execute(Event /*event*/)
 {
     Item* const oh = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
@@ -123,7 +162,8 @@ bool UseBestOffHandPoisonAction::Execute(Event /*event*/)
     Item* const mh = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
     bool const useDeadly = mh && GetWeaponDelay(oh) < GetWeaponDelay(mh);
 
-    Item* const poison = FindPoison(botAI, useDeadly);
+    Item* const poison =
+        WantsCrippling(botAI) ? botAI->FindConsumable(CRIPPLING_POISON) : FindPoison(botAI, useDeadly);
     if (!poison)
         return false;
 

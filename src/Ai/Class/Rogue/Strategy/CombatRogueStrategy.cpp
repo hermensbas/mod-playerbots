@@ -59,7 +59,8 @@ void CombatRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             "high energy available",
             {
                 NextAction("garrote", ACTION_HIGH + 7),
-                NextAction("ambush", ACTION_HIGH + 6)
+                NextAction("ambush", ACTION_HIGH + 6),
+                NextAction("cheap shot", ACTION_HIGH + 5.9f)  // from the front
             }
         )
     );

@@ -7,6 +7,7 @@
 #ifndef PLAYERBOTS_ROGUETRIGGERS_H
 #define PLAYERBOTS_ROGUETRIGGERS_H
 
+#include "CureTriggers.h"
 #include "GenericTriggers.h"
 
 class PlayerbotAI;
@@ -17,10 +18,27 @@ public:
     KickInterruptSpellTrigger(PlayerbotAI* botAI) : InterruptSpellTrigger(botAI, "kick") {}
 };
 
+// Take the weapon of the enemy that hits the rogue.
+class DismantleTrigger : public DebuffTrigger
+{
+public:
+    DismantleTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "dismantle") {}
+    bool IsActive() override;
+};
+
+// From cmangos: harmful magic on the rogue.
+class CloakOfShadowsTrigger : public NeedCureTrigger
+{
+public:
+    CloakOfShadowsTrigger(PlayerbotAI* botAI) : NeedCureTrigger(botAI, "cloak of shadows", DISPEL_MAGIC) {}
+};
+
 class SliceAndDiceTrigger : public BuffTrigger
 {
 public:
     SliceAndDiceTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "slice and dice") {}
+
+    bool IsActive() override;
 };
 
 constexpr int32 HFB_REFRESH_EARLY_MS = 5 * IN_MILLISECONDS;
@@ -53,6 +71,45 @@ class BladeFlurryTrigger : public BoostTrigger
 {
 public:
     BladeFlurryTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "blade flurry") {}
+};
+
+// Not before there is energy for Ambush, and an enemy to use it on.
+class ShadowDanceTrigger : public BoostTrigger
+{
+public:
+    ShadowDanceTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "shadow dance") {}
+    bool IsActive() override;
+};
+
+// Its combo points are lost after 20 seconds, so only close to the enemy.
+class PremeditationTrigger : public SpellCanBeCastTrigger
+{
+public:
+    PremeditationTrigger(PlayerbotAI* botAI) : SpellCanBeCastTrigger(botAI, "premeditation") {}
+    bool IsActive() override;
+};
+
+// Makes Evasion and Vanish ready again.
+class PreparationTrigger : public Trigger
+{
+public:
+    PreparationTrigger(PlayerbotAI* botAI) : Trigger(botAI, "preparation") {}
+    bool IsActive() override;
+};
+
+// Stuns for an enemy player that can still act.
+class StunPlayerTrigger : public SpellCanBeCastTrigger
+{
+public:
+    StunPlayerTrigger(PlayerbotAI* botAI, std::string const spell, uint8 comboPoints)
+        : SpellCanBeCastTrigger(botAI, spell), _comboPoints(comboPoints)
+    {
+    }
+
+    bool IsActive() override;
+
+private:
+    uint8 _comboPoints;
 };
 
 class RiposteAvailableTrigger : public SpellCanBeCastTrigger
@@ -104,6 +161,34 @@ class StealthTrigger : public Trigger
 {
 public:
     StealthTrigger(PlayerbotAI* botAI) : Trigger(botAI, "stealth") {}
+
+    bool IsActive() override;
+};
+
+// An enemy that the rogue cannot reach: a player, or a creature that flees.
+class DeadlyThrowTrigger : public SpellCanBeCastTrigger
+{
+public:
+    DeadlyThrowTrigger(PlayerbotAI* botAI) : SpellCanBeCastTrigger(botAI, "deadly throw") {}
+
+    bool IsActive() override;
+};
+
+// What it is good for depends on the poison of the off hand. Anesthetic Poison ends a rage. Any other one that lasts is
+// renewed before it runs out, and an enemy player gets it at once.
+class ShivTrigger : public SpellCanBeCastTrigger
+{
+public:
+    ShivTrigger(PlayerbotAI* botAI) : SpellCanBeCastTrigger(botAI, "shiv") {}
+
+    bool IsActive() override;
+};
+
+// Hurt, and with two enemies at the bot.
+class GougeOnAttackerTrigger : public Trigger
+{
+public:
+    GougeOnAttackerTrigger(PlayerbotAI* botAI) : Trigger(botAI, "gouge on attacker") {}
 
     bool IsActive() override;
 };

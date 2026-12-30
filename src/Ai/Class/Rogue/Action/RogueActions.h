@@ -73,10 +73,11 @@ public:
     CastKickAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "kick") {}
 };
 
-class CastFeintAction : public CastBuffSpellAction
+class CastFeintAction : public CastMeleeSpellAction
 {
 public:
-    CastFeintAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "feint") {}
+    CastFeintAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "feint") {}
+    bool isUseful() override;
 };
 
 class CastColdBloodAction : public CastBuffSpellAction
@@ -85,10 +86,10 @@ public:
     CastColdBloodAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "cold blood") {}
 };
 
-class CastDismantleAction : public CastSpellAction
+class CastDismantleAction : public CastMeleeSpellAction
 {
 public:
-    CastDismantleAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "dismantle") {}
+    CastDismantleAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "dismantle") {}
 };
 
 class CastDistractAction : public CastSpellAction
@@ -102,6 +103,7 @@ class CastVanishAction : public CastBuffSpellAction
 public:
     CastVanishAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "vanish") {}
 
+    bool Execute(Event event) override;
     bool isUseful() override;
 };
 
@@ -121,6 +123,30 @@ class CastAdrenalineRushAction : public CastBuffSpellAction
 {
 public:
     CastAdrenalineRushAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "adrenaline rush") {}
+};
+
+class CastShadowDanceAction : public CastBuffSpellAction
+{
+public:
+    CastShadowDanceAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "shadow dance") {}
+};
+
+class CastPreparationAction : public CastBuffSpellAction
+{
+public:
+    CastPreparationAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "preparation") {}
+};
+
+class CastShadowstepAction : public CastSpellAction
+{
+public:
+    CastShadowstepAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "shadowstep") {}
+};
+
+class CastPremeditationAction : public CastSpellAction
+{
+public:
+    CastPremeditationAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "premeditation") {}
 };
 
 class CastKillingSpreeAction : public CastMeleeSpellAction
@@ -166,6 +192,8 @@ class UseBestOffHandPoisonAction : public UseItemAction
 public:
     UseBestOffHandPoisonAction(PlayerbotAI* botAI) : UseItemAction(botAI, "best off hand poison") {}
 
+    static bool WantsCrippling(PlayerbotAI* botAI);
+    static uint32 GetCripplingEnchant();
     bool Execute(Event event) override;
     bool isPossible() override { return true; }
 };

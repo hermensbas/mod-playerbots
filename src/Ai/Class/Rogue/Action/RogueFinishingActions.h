@@ -35,6 +35,14 @@ public:
     CastRuptureAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "rupture", true, 6.0f) {}
 };
 
+// With a throwing weapon: slows an enemy that runs away from the rogue.
+class CastDeadlyThrowAction : public CastSpellAction
+{
+public:
+    CastDeadlyThrowAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "deadly throw") {}
+    bool Execute(Event event) override;
+};
+
 class CastKidneyShotAction : public CastMeleeSpellAction
 {
 public:

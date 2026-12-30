@@ -5,7 +5,12 @@
  */
 
 #include "GenericRogueStrategy.h"
+#include "AttackAction.h"
+#include "GenericSpellActions.h"
+#include "Multiplier.h"
 #include "Playerbots.h"
+#include "UseItemAction.h"
+#include <set>
 
 class GenericRogueStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
@@ -21,9 +26,32 @@ private:
         return new ActionNode(
             "kick",
             /*P*/ {},
-            /*A*/ { NextAction("kidney shot") },
+            /*A*/ { NextAction("kidney shot"), NextAction("gouge") },
             /*C*/ {}
         );
+    }
+};
+
+// cmangos RogueStealthedStrategyMultiplier: in Stealth only what belongs to it. Everything else would end it.
+class HiddenRogueMultiplier : public Multiplier
+{
+public:
+    explicit HiddenRogueMultiplier(PlayerbotAI* botAI) : Multiplier(botAI, "hidden rogue") {}
+
+    float GetValue(Action* action) override
+    {
+        if (!AttackAction::IsHidden(botAI))
+            return 1.0f;
+
+        if (dynamic_cast<UseItemAction*>(action) || dynamic_cast<UseTrinketAction*>(action))
+            return 0.0f;
+
+        static std::set<std::string> const allowed = {
+            "stealth",     "sprint",    "shadowstep",      "premeditation", "cold blood", "preparation", "sap",
+            "cheap shot",  "garrote",   "ambush",          "mutilate",      "backstab",   "hemorrhage",
+            "ghostly strike", "sinister strike"};
+        CastSpellAction* cast = dynamic_cast<CastSpellAction*>(action);
+        return !cast || allowed.contains(cast->getSpell()) ? 1.0f : 0.0f;
     }
 };
 
@@ -35,6 +63,10 @@ GenericRogueStrategy::GenericRogueStrategy(PlayerbotAI* botAI) : CombatStrategy(
 void GenericRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     CombatStrategy::InitTriggers(triggers);
+
+    // As in cmangos: also in a fight.
+    triggers.push_back(new TriggerNode("player has flag", { NextAction("sprint", ACTION_EMERGENCY + 1) }));
+    triggers.push_back(new TriggerNode("enemy flagcarrier near", { NextAction("sprint", ACTION_EMERGENCY + 2) }));
 
     triggers.push_back(
         new TriggerNode(
@@ -71,6 +103,14 @@ void GenericRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         )
     );
 
+    triggers.push_back(new TriggerNode("kidney shot on player", { NextAction("kidney shot", ACTION_HIGH + 5.7f) }));
+    triggers.push_back(new TriggerNode("preparation", { NextAction("preparation", ACTION_HIGH + 9.5f) }));
+    triggers.push_back(new TriggerNode("dismantle", { NextAction("dismantle", ACTION_HIGH + 6.5f) }));
+    triggers.push_back(new TriggerNode("gouge on attacker", { NextAction("gouge on attacker", ACTION_INTERRUPT) }));
+    triggers.push_back(new TriggerNode("deadly throw", { NextAction("deadly throw", ACTION_HIGH + 4) }));
+    triggers.push_back(new TriggerNode("shiv", { NextAction("shiv", ACTION_HIGH + 5) }));
+    triggers.push_back(new TriggerNode("cloak of shadows", { NextAction("cloak of shadows", ACTION_INTERRUPT + 2) }));
+
     triggers.push_back(
         new TriggerNode(
             "low health",
@@ -103,6 +143,7 @@ void GenericRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "medium threat",
             {
+                NextAction("feint", ACTION_HIGH + 8),
                 NextAction("vanish", ACTION_HIGH)
             }
         )
@@ -118,6 +159,12 @@ void GenericRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             }
         )
     );
+}
+
+void GenericRogueStrategy::InitMultipliers(std::vector<Multiplier*>& multipliers)
+{
+    CombatStrategy::InitMultipliers(multipliers);
+    multipliers.push_back(new HiddenRogueMultiplier(botAI));
 }
 
 class StealthedRogueStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
@@ -295,6 +342,8 @@ void RogueBoostStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             }
         )
     );
+
+    triggers.push_back(new TriggerNode("shadow dance", { NextAction("shadow dance", ACTION_HIGH + 5.5f) }));
 }
 
 void RogueCcStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)

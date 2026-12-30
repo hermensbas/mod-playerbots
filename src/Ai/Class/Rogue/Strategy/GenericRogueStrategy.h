@@ -18,6 +18,7 @@ public:
 
     std::string const getName() override { return "rogue"; }
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    void InitMultipliers(std::vector<Multiplier*>& multipliers) override;
     uint32 GetType() const override
     {
         return CombatStrategy::GetType() | STRATEGY_TYPE_DPS | STRATEGY_TYPE_MELEE;
