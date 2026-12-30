@@ -17,6 +17,8 @@ AvailableLootValue::AvailableLootValue(PlayerbotAI* botAI, std::string const nam
 
 AvailableLootValue::~AvailableLootValue() { delete value; }
 
+void AvailableLootValue::Reset() { value->Clear(); }
+
 LootTargetValue::LootTargetValue(PlayerbotAI* botAI, std::string const name)
     : ManualSetValue<LootObject>(botAI, LootObject(), name)
 {

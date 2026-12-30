@@ -17,6 +17,9 @@ class AvailableLootValue : public ManualSetValue<LootObjectStack*>
 public:
     AvailableLootValue(PlayerbotAI* botAI, std::string const name = "available loot");
     virtual ~AvailableLootValue();
+
+    // The base class would put back nullptr, and nobody expects that.
+    void Reset() override;
 };
 
 class LootTargetValue : public ManualSetValue<LootObject>

@@ -13,6 +13,7 @@
 #include <vector>
 
 class AiObjectContext;
+class PlayerbotAI;
 class Player;
 class WorldObject;
 
@@ -46,7 +47,7 @@ public:
     LootObject& operator=(LootObject const& other) = default;
 
     bool IsEmpty() { return !guid; }
-    bool IsLootPossible(Player* bot);
+    bool IsLootPossible(Player* bot, bool isByOrder = false);
     // True when the bot is within the server's interaction range for this target: the core
     // creature range for corpses, or the gameobject's own type/display/spell based range.
     bool IsAtInteractDistance(Player* bot);
@@ -104,7 +105,14 @@ public:
     LootObjectStack(Player* bot) : bot(bot) {}
 
     bool Add(ObjectGuid guid);
+    // Also when the bot opened it a short time ago: a quest object can be back after a minute.
+    void AddAgain(ObjectGuid guid);
+    // It holds something new, such as the skin of a looted corpse.
+    void Reopen(ObjectGuid guid);
     void Remove(ObjectGuid guid);
+    void MarkCompleted(ObjectGuid guid);
+    // From cmangos ("free move range"): a bot that stays takes only what lies at its place.
+    static bool IsInRange(PlayerbotAI* botAI, ObjectGuid guid);
     void Clear();
     LootObject GetLoot(float maxDistance = 0);
 
@@ -124,6 +132,9 @@ private:
     ObjectGuid _pendingLoot;
     std::chrono::steady_clock::time_point _pendingUntil;
     bool _awaitingRelease = false;
+    // Guids we already opened loot on; blocks "add all loot" from
+    // re-adding the same corpse before it despawns.
+    LootTargetList completedLoot;
 };
 
 #endif

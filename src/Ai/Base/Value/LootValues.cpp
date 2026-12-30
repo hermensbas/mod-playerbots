@@ -6,9 +6,8 @@
 
 #include "LootValues.h"
 #include "Playerbots.h"
-#include "SharedValueContext.h"
 
-LootTemplateAccess const* DropMapValue::GetLootTemplate(ObjectGuid guid, LootType type)
+LootTemplateAccess const* GetLootTemplate(ObjectGuid guid, LootType type)
 {
     LootTemplate const* lTemplate = nullptr;
 
@@ -39,7 +38,8 @@ LootTemplateAccess const* DropMapValue::GetLootTemplate(ObjectGuid guid, LootTyp
     }
     else if (guid.IsItem())
     {
-        ItemTemplate const* proto = sObjectMgr->GetItemTemplate(guid.GetEntry());
+        // The guid of an item has no entry in the core. For a loot list the entry is the number of the guid.
+        ItemTemplate const* proto = sObjectMgr->GetItemTemplate(guid.GetCounter());
 
         if (proto)
         {
@@ -57,96 +57,4 @@ LootTemplateAccess const* DropMapValue::GetLootTemplate(ObjectGuid guid, LootTyp
     LootTemplateAccess const* lTemplateA = reinterpret_cast<LootTemplateAccess const*>(lTemplate);
 
     return lTemplateA;
-}
-
-DropMap* DropMapValue::Calculate()
-{
-    DropMap* dropMap = new DropMap;
-
-    int32 sEntry = 0;
-
-    if (CreatureTemplateContainer const* creatures = sObjectMgr->GetCreatureTemplates())
-    {
-        for (CreatureTemplateContainer::const_iterator itr = creatures->begin(); itr != creatures->end(); ++itr)
-        {
-            sEntry = itr->first;
-
-            if (LootTemplateAccess const* lTemplateA =
-                    GetLootTemplate(ObjectGuid::Create<HighGuid::Unit>(sEntry, uint32(1)), LOOT_CORPSE))
-                for (auto const& lItem : lTemplateA->Entries)
-                    dropMap->insert(std::make_pair(lItem->itemid, sEntry));
-        }
-    }
-
-    if (GameObjectTemplateContainer const* gameobjects = sObjectMgr->GetGameObjectTemplates())
-    {
-        for (auto const& itr : *gameobjects)
-        {
-            sEntry = itr.first;
-
-            if (LootTemplateAccess const* lTemplateA =
-                    GetLootTemplate(ObjectGuid::Create<HighGuid::GameObject>(sEntry, uint32(1)), LOOT_CORPSE))
-                for (auto const& lItem : lTemplateA->Entries)
-                    dropMap->insert(std::make_pair(lItem->itemid, -sEntry));
-        }
-    }
-
-    return dropMap;
-}
-
-// What items does this entry have in its loot list?
-std::vector<int32> ItemDropListValue::Calculate()
-{
-    uint32 itemId = stoi(getQualifier());
-
-    DropMap* dropMap = GAI_VALUE(DropMap*, "drop map");
-
-    std::vector<int32> entries;
-
-    auto range = dropMap->equal_range(itemId);
-
-    for (auto itr = range.first; itr != range.second; ++itr)
-        entries.push_back(itr->second);
-
-    return entries;
-}
-
-// What items does this entry have in its loot list?
-std::vector<uint32> EntryLootListValue::Calculate()
-{
-    int32 entry = stoi(getQualifier());
-
-    std::vector<uint32> items;
-
-    LootTemplateAccess const* lTemplateA;
-
-    if (entry > 0)
-        lTemplateA = DropMapValue::GetLootTemplate(ObjectGuid::Create<HighGuid::Unit>(entry, uint32(1)), LOOT_CORPSE);
-    else
-        lTemplateA =
-            DropMapValue::GetLootTemplate(ObjectGuid::Create<HighGuid::GameObject>(entry, uint32(1)), LOOT_CORPSE);
-
-    if (lTemplateA)
-        for (auto const& lItem : lTemplateA->Entries)
-            items.push_back(lItem->itemid);
-
-    return items;
-}
-
-itemUsageMap EntryLootUsageValue::Calculate()
-{
-    itemUsageMap items;
-
-    for (auto itemId : GAI_VALUE2(std::vector<uint32>, "entry loot list", getQualifier()))
-    {
-        items[AI_VALUE2(ItemUsage, "item usage", itemId)].push_back(itemId);
-    }
-
-    return items;
-};
-
-bool HasUpgradeValue::Calculate()
-{
-    itemUsageMap uMap = AI_VALUE2(itemUsageMap, "entry loot usage", getQualifier());
-    return uMap.find(ITEM_USAGE_EQUIP) != uMap.end() || uMap.find(ITEM_USAGE_REPLACE) != uMap.end();
 }

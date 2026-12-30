@@ -17,6 +17,10 @@ public:
     LootStrategyAction(PlayerbotAI* botAI) : Action(botAI, "ll") {}
 
     bool Execute(Event event) override;
+
+private:
+    void TellSkipped();
+    void Skip(std::string const& text);
 };
 
 #endif

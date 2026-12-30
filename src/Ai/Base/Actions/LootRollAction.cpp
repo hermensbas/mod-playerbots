@@ -5,6 +5,9 @@
  */
 
 #include "LootRollAction.h"
+
+#include <optional>
+
 #include "Event.h"
 #include "Group.h"
 #include "ItemUsageValue.h"
@@ -13,11 +16,37 @@
 #include "PlayerbotAIConfig.h"
 #include "Playerbots.h"
 
-bool LootRollAction::Execute(Event /*event*/)
+bool LootRollAction::MustWaitForPlayer(Group* group, Roll const* roll)
+{
+    // The bot votes before the roll ends (after 60 seconds).
+    constexpr uint32 TIME_TO_VOTE = 15 * IN_MILLISECONDS;
+    if (!sPlayerbotAIConfig.LootRollWaitForPlayer || !botAI->HasGameClientMaster() ||
+        !group->IsMember(botAI->GetMaster()->GetGUID()))
+        return false;
+
+    auto const vote = roll->playerVote.find(botAI->GetMaster()->GetGUID());
+    return vote != roll->playerVote.end() && vote->second == NOT_EMITED_YET && roll->GetTimeLeft() > TIME_TO_VOTE;
+}
+
+bool LootRollAction::Execute(Event event)
 {
     Group* group = bot->GetGroup();
     if (!group)
         return false;
+
+    // The rolls of the group are shared with members on other maps. There is seldom something to roll for, so the bot
+    // goes on with something else.
+    if (botAI->RunActionInWorldThread(getName(), event))
+        return false;
+
+    // "roll need [item]" and so on
+    std::string const order = event.GetSource() == "roll" ? event.getParam() : "";
+    ItemIds const orderedItems = chat->parseItems(order);
+    std::optional<RollVote> orderedVote;
+    for (auto const& [name, vote] :
+         {std::pair{"need", NEED}, std::pair{"greed", GREED}, std::pair{"pass", PASS}, std::pair{"de", DISENCHANT}})
+        if (order.starts_with(name))
+            orderedVote = vote;
 
     std::vector<Roll const*> rolls = group->GetRolls();
     bool voted = false;
@@ -25,6 +54,10 @@ bool LootRollAction::Execute(Event /*event*/)
     {
         auto voteItr = roll->playerVote.find(bot->GetGUID());
         if (voteItr == roll->playerVote.end() || voteItr->second != NOT_EMITED_YET)
+            continue;
+
+        if (order.empty() ? MustWaitForPlayer(group, roll)
+                          : !orderedItems.empty() && !orderedItems.contains(roll->itemid))
             continue;
 
         ObjectGuid guid = roll->itemGUID;
@@ -90,6 +123,11 @@ bool LootRollAction::Execute(Event /*event*/)
                     break;
             }
         }
+        // As in cmangos: what does not fit in the bags would stay on the corpse, where nobody else may take it.
+        if (ItemPosCountVec dest; (vote == NEED || vote == GREED) &&
+                                  bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, itemId, 1) != EQUIP_ERR_OK)
+            vote = PASS;
+
         if (vote == NEED)
         {
             if (sPlayerbotAIConfig.LootNeedRollLevel == 0)
@@ -99,6 +137,13 @@ bool LootRollAction::Execute(Event /*event*/)
         }
         else if (vote == GREED && !sPlayerbotAIConfig.LootGreedRollLevel)
             vote = PASS;
+
+        // "keep need" and "keep greed"
+        if (usage == ITEM_USAGE_FORCE_NEED || usage == ITEM_USAGE_FORCE_GREED)
+            vote = usage == ITEM_USAGE_FORCE_NEED ? NEED : GREED;
+
+        if (orderedVote)
+            vote = *orderedVote;
 
         // A refused Need becomes Greed. A refused Disenchant follows LootGreedRollLevel.
         if (!roll->IsVoteAllowed(bot->GetGUID(), vote))
@@ -134,15 +179,20 @@ RollVote LootRollAction::CalculateRollVote(ItemTemplate const* proto, ItemUsage 
     {
         case ITEM_USAGE_EQUIP:
         case ITEM_USAGE_REPLACE:
-        case ITEM_USAGE_GUILD_TASK:
         case ITEM_USAGE_BAD_EQUIP:
             needVote = NEED;
             break;
         case ITEM_USAGE_SKILL:
         case ITEM_USAGE_USE:
         case ITEM_USAGE_AH:
+        case ITEM_USAGE_BROKEN_AH:
+        case ITEM_USAGE_BANK:
         case ITEM_USAGE_VENDOR:
             needVote = GREED;
+            break;
+        case ITEM_USAGE_KEEP:
+            // An epic item that the bot of a player does not need, but may take.
+            needVote = proto->Quality >= ITEM_QUALITY_EPIC ? GREED : PASS;
             break;
         case ITEM_USAGE_DISENCHANT:
             needVote = sPlayerbotAIConfig.LootRollDisenchant ? DISENCHANT : GREED;
@@ -152,45 +202,6 @@ RollVote LootRollAction::CalculateRollVote(ItemTemplate const* proto, ItemUsage 
     }
 
     return StoreLootAction::IsLootAllowed(proto->ItemId, GET_PLAYERBOT_AI(bot)) ? needVote : PASS;
-}
-
-bool MasterLootRollAction::isUseful() { return !IsRealPlayer(botAI->GetMaster()); }
-
-bool MasterLootRollAction::Execute(Event event)
-{
-    Player* bot = QueryItemUsageAction::botAI->GetBot();
-
-    WorldPacket p(event.getPacket());  // WorldPacket packet for CMSG_LOOT_ROLL, (8+4+1)
-    ObjectGuid creatureGuid;
-    uint32 mapId;
-    uint32 itemSlot;
-    uint32 itemId;
-    uint32 randomSuffix;
-    uint32 randomPropertyId;
-    uint32 count;
-    uint32 timeout;
-
-    p.rpos(0);              // reset packet pointer
-    p >> creatureGuid;      // creature guid what we're looting
-    p >> mapId;             /// 3.3.3 mapid
-    p >> itemSlot;          // the itemEntryId for the item that shall be rolled for
-    p >> itemId;            // the itemEntryId for the item that shall be rolled for
-    p >> randomSuffix;      // randomSuffix
-    p >> randomPropertyId;  // item random property ID
-    p >> count;             // items in stack
-    p >> timeout;           // the countdown time to choose "need" or "greed"
-
-    ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
-    if (!proto)
-        return false;
-
-    Group* group = bot->GetGroup();
-    if (!group)
-        return false;
-
-    group->CountRollVote(bot->GetGUID(), creatureGuid, CalculateRollVote(proto));
-
-    return true;
 }
 
 bool CanBotUseToken(ItemTemplate const* proto, Player* bot)
@@ -229,6 +240,25 @@ bool RollAction::Execute(Event event)
         bot->DoRandomRoll(1, 100);
         return false;
     }
+
+    // From cmangos: for the open rolls of the group, all or only some items. "auto" = as the bot likes.
+    for (char const* const order : {"need", "greed", "pass", "de", "auto"})
+        if (link == order || link.starts_with(std::string(order) + " "))
+            return botAI->DoSpecificAction("loot roll", Event("roll", link), true);
+
+    // "roll 1 50" and "roll emote 1 50" (cmangos)
+    std::istringstream words(link.starts_with("emote ") ? link.substr(6) : link);
+    uint32 low = 0;
+    uint32 high = 0;
+    if (words >> low >> high)
+    {
+        constexpr uint32 MAX_ROLL = 10000;
+        if (low <= high && high <= MAX_ROLL)
+            bot->DoRandomRoll(low, high);
+
+        return low <= high && high <= MAX_ROLL;
+    }
+
     ItemIds itemIds = chat->parseItems(link);
     if (itemIds.empty())
         return false;

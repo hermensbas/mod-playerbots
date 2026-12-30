@@ -29,6 +29,8 @@ public:
     static LootStrategy* all;
     static LootStrategy* disenchant;
     static LootStrategy* instance(std::string const name);
+    // The strategy with one kind more ("+trash") or less ("-vendor"), or nullptr for an unknown word.
+    static LootStrategy* Change(LootStrategy* current, std::string const& text);
 };
 
 #endif

@@ -6,12 +6,16 @@
 
 #include "LootTriggers.h"
 #include "LootObjectStack.h"
+#include "NewRpgHelpers.h"
 #include "Playerbots.h"
 #include "ServerFacade.h"
 
 bool LootAvailableTrigger::IsActive()
 {
     if (!AI_VALUE(bool, "has available loot"))
+        return false;
+
+    if (!LootObjectStack::IsInRange(botAI, AI_VALUE(LootObject, "nearest loot").guid))
         return false;
 
     LootObject lootTarget = AI_VALUE(LootObject, "loot target");
@@ -30,7 +34,7 @@ bool LootAvailableTrigger::IsActive()
         !lootTarget.IsLootPossible(bot))
         return true;
 
-    // No hostile targets to deal with first. Last because "all targets" is an uncached grid search.
+    // No hostile targets to deal with first. Last because "all targets" searches the map.
     return AI_VALUE(GuidVector, "all targets").empty();
 }
 
@@ -38,7 +42,16 @@ bool FarFromCurrentLootTrigger::IsActive()
 {
     LootObject loot = AI_VALUE(LootObject, "loot target");
     if (loot.IsEmpty() || AI_VALUE(bool, "can loot") ||
-        !AI_VALUE(LootObjectStack*, "available loot")->CanAttemptLoot(loot.guid))
+        !AI_VALUE(LootObjectStack*, "available loot")->CanAttemptLoot(loot.guid) ||
+        !LootObjectStack::IsInRange(botAI, loot.guid))
+        return false;
+
+    // As in cmangos: not back to it when the player has walked on.
+    Player* master = botAI->GetMaster();
+    constexpr float MARGIN = 10.0f;
+    if (WorldObject const* object = botAI->GetWorldObject(loot.guid);
+        object && master && botAI->IsSafe(master) && master->isMoving() && botAI->HasFollowStrategy() &&
+        !NewRpgHelpers::HasOrder(botAI) && master->GetDistance2d(object) > sPlayerbotAIConfig.LootDistance + MARGIN)
         return false;
 
     return loot.IsLootPossible(bot);

@@ -26,4 +26,18 @@ private:
     std::set<uint32> list;
 };
 
+/// "ll ![item]": the bot never takes these.
+class SkipLootListValue : public AlwaysLootListValue
+{
+public:
+    SkipLootListValue(PlayerbotAI* botAI) : AlwaysLootListValue(botAI, "skip loot list") {}
+};
+
+/// "ll ![object]": the bot never goes to these.
+class SkipObjectListValue : public AlwaysLootListValue
+{
+public:
+    SkipObjectListValue(PlayerbotAI* botAI) : AlwaysLootListValue(botAI, "skip object list") {}
+};
+
 #endif

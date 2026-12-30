@@ -19,7 +19,7 @@ void LootNonCombatStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 void GatherStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     triggers.push_back(
-        new TriggerNode("timer", { NextAction("add gathering loot", 5.0f) }));
+        new TriggerNode("gather timer", { NextAction("add gathering loot", 5.0f) }));
 }
 
 void RevealStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
@@ -28,10 +28,7 @@ void RevealStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode("often", { NextAction("reveal gathering item", 50.0f) }));
 }
 
-void UseBobberStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
+void FetchStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-     triggers.push_back(
-        new TriggerNode("can use fishing bobber", { NextAction("use fishing bobber", 20.0f) }));
-    triggers.push_back(
-        new TriggerNode("random", { NextAction("remove bobber strategy", 20.0f) }));
+    triggers.push_back(new TriggerNode("timer", { NextAction("fetch object", 7.5f) }));
 }

@@ -5,10 +5,12 @@
  */
 
 #include "LootObjectStack.h"
+#include "Group.h"
 #include "LootMgr.h"
 #include "Object.h"
 #include "ObjectAccessor.h"
 #include "Playerbots.h"
+#include "PositionValue.h"
 #include "Unit.h"
 #include <algorithm>
 
@@ -258,33 +260,8 @@ void LootObject::Refresh(Player* bot, ObjectGuid lootGUID)
 
 bool LootObject::IsNeededForQuest(Player* bot, uint32 itemId)
 {
-    for (int qs = 0; qs < MAX_QUEST_LOG_SIZE; ++qs)
-    {
-        uint32 questId = bot->GetQuestSlotQuestId(qs);
-        if (questId == 0)
-            continue;
-
-        QuestStatusData& qData = bot->getQuestStatusMap()[questId];
-        if (qData.Status != QUEST_STATUS_INCOMPLETE)
-            continue;
-
-        Quest const* qInfo = sObjectMgr->GetQuestTemplate(questId);
-        if (!qInfo)
-            continue;
-
-        for (int i = 0; i < QUEST_ITEM_OBJECTIVES_COUNT; ++i)
-        {
-            if (!qInfo->RequiredItemCount[i] || (qInfo->RequiredItemCount[i] - qData.ItemCount[i]) <= 0)
-                continue;
-
-            if (qInfo->RequiredItemId[i] != itemId)
-                continue;
-
-            return true;
-        }
-    }
-
-    return false;
+    // The rule of the core for quest loot. It includes the materials of a quest (ItemDrop).
+    return bot->HasQuestForItem(itemId);
 }
 
 // A synced bot completes a quest when its master hands it in, so it leaves quest loot to the real players.
@@ -302,8 +279,9 @@ std::vector<Player*> LootObject::GetQuestLootReceivers(Player* bot, bool corpse)
         return {};
 
     std::vector<Player*> receivers = botAI->GetRealPlayersInGroup();
-    if (corpse)
-        std::erase_if(receivers, [bot](Player* player) { return !player->IsAtGroupRewardDistance(bot); });
+    // Who is on another map takes nothing from a chest here.
+    std::erase_if(receivers, [bot, corpse](Player* player)
+                  { return corpse ? !player->IsAtGroupRewardDistance(bot) : !player->IsInMap(bot); });
     return receivers;
 }
 
@@ -351,7 +329,16 @@ bool LootObject::IsAtInteractDistance(Player* bot)
     return false;
 }
 
-bool LootObject::IsLootPossible(Player* bot)
+// From cmangos: with a master looter in a dungeon the others leave the corpses alone. Not what their quests need.
+static bool IsLeftForMasterLooter(Player* bot, Creature const* creature)
+{
+    Group const* group = bot->GetGroup();
+    return group && bot->GetMap()->IsDungeon() && group->GetLootMethod() == MASTER_LOOT &&
+           group->GetMasterLooterGuid() != bot->GetGUID() &&
+           !LootTemplates_Creature.HaveQuestLootForPlayer(creature->GetCreatureTemplate()->lootid, bot);
+}
+
+bool LootObject::IsLootPossible(Player* bot, bool isByOrder)
 {
     if (IsEmpty() || !bot)
         return false;
@@ -364,7 +351,9 @@ bool LootObject::IsLootPossible(Player* bot)
     if (!botAI)
         return false;
 
-    if (abs(worldObj->GetPositionZ() - bot->GetPositionZ()) > INTERACTION_DISTANCE - 2.0f)
+    // The player can send it up a hill.
+    if (!isByOrder && !botAI->HasStrategy("fetch", BOT_STATE_NON_COMBAT) &&
+        std::fabs(worldObj->GetPositionZ() - bot->GetPositionZ()) > INTERACTION_DISTANCE)
         return false;
 
     Creature* creature = botAI->GetCreature(guid);
@@ -373,12 +362,19 @@ bool LootObject::IsLootPossible(Player* bot)
         // Gathering does not need loot rights.
         if (!bot->isAllowedToLoot(creature) && !IsGatheringSkill(skillId))
             return false;
+
+        if (!IsGatheringSkill(skillId) && !isByOrder && IsLeftForMasterLooter(bot, creature))
+            return false;
     }
 
     // Prevent bot from running to chests that are unlootable (e.g. Gunship Armory before completing the event) or on
     // respawn time
     GameObject* go = botAI->GetGameObject(guid);
-    if (go && (go->HasFlag(GAMEOBJECT_FLAGS, GO_FLAG_NOT_SELECTABLE) || !go->isSpawned()))
+    if (go && (go->HasFlag(GAMEOBJECT_FLAGS, GO_FLAG_NOT_SELECTABLE) || !go->isSpawned() ||
+               botAI->GetAiObjectContext()
+                   ->GetValue<std::set<uint32>&>("skip object list")
+                   ->Get()
+                   .contains(go->GetEntry())))
         return false;
 
     // Conditional objects (quest chests, goobers, ...) are gated client-side on quest state.
@@ -400,7 +396,8 @@ bool LootObject::IsLootPossible(Player* bot)
         bool const hasActivePlayerMaster = master && !GET_PLAYERBOT_AI(master);
         if (gatheringObject && !hasActivePlayerMaster)
         {
-            constexpr uint8 maxGatheringBagUsage = 80;
+            // Up to the last places (cmangos): most of it goes on a stack that the bot has.
+            constexpr uint8 maxGatheringBagUsage = 95;
             if (botAI->GetAiObjectContext()->GetValue<uint8>("bag space")->Get() > maxGatheringBagUsage)
                 return false;
         }
@@ -449,6 +446,13 @@ bool LootObject::IsLootPossible(Player* bot)
 
 bool LootObjectStack::Add(ObjectGuid guid)
 {
+    // expire old completed entries so a despawn/respawn with a reused
+    // guid can still be looted later
+    completedLoot.shrink(time(nullptr) - 300);
+
+    if (completedLoot.find(guid) != completedLoot.end())
+        return false;
+
     if (availableLoot.size() >= MAX_LOOT_OBJECT_COUNT)
     {
         availableLoot.shrink(time(nullptr) - 30);
@@ -474,6 +478,18 @@ bool LootObjectStack::Add(ObjectGuid guid)
     return availableLoot.insert(LootTarget(guid)).second;
 }
 
+void LootObjectStack::AddAgain(ObjectGuid guid)
+{
+    Reopen(guid);
+    Add(guid);
+}
+
+void LootObjectStack::Reopen(ObjectGuid guid)
+{
+    if (auto const itr = completedLoot.find(guid); itr != completedLoot.end())
+        completedLoot.erase(itr);
+}
+
 void LootObjectStack::Remove(ObjectGuid guid)
 {
     LootTargetList::iterator i = availableLoot.find(guid);
@@ -481,9 +497,34 @@ void LootObjectStack::Remove(ObjectGuid guid)
         availableLoot.erase(i);
 }
 
+bool LootObjectStack::IsInRange(PlayerbotAI* botAI, ObjectGuid guid)
+{
+    if (!botAI->HasStrategy("stay", BOT_STATE_NON_COMBAT))
+        return true;
+
+    Player* bot = botAI->GetBot();
+    WorldObject const* object = botAI->GetWorldObject(guid);
+    if (!object)
+        return false;
+
+    PositionInfo const place =
+        botAI->GetAiObjectContext()->GetValue<PositionMap&>("position")->Get()["stay"];
+    float const distance = place.isSet() && place.mapId == bot->GetMapId()
+                               ? object->GetExactDist(place.x, place.y, place.z)
+                               : object->GetExactDist(bot);
+    return distance <= INTERACTION_DISTANCE;
+}
+
+void LootObjectStack::MarkCompleted(ObjectGuid guid)
+{
+    Remove(guid);
+    completedLoot.insert(guid);
+}
+
 void LootObjectStack::Clear()
 {
     availableLoot.clear();
+    completedLoot.clear();
     CancelLoot(_pendingLoot);
 }
 

@@ -9,7 +9,9 @@
 
 #include "QueryItemUsageAction.h"
 
+class Group;
 class PlayerbotAI;
+class Roll;
 
 struct ItemTemplate;
 
@@ -24,20 +26,15 @@ public:
 
 protected:
     RollVote CalculateRollVote(ItemTemplate const* proto, ItemUsage usage = ITEM_USAGE_NONE);
+
+private:
+    // From cmangos ("delayed roll"): the bots of a player roll after the player, who can also tell them what to do.
+    bool MustWaitForPlayer(Group* group, Roll const* roll);
 };
 
 bool CanBotUseToken(ItemTemplate const* proto, Player* bot);
 bool RollUniqueCheck(ItemTemplate const* proto, Player* bot);
 bool CanBotDisenchant(ItemTemplate const* proto, Player* bot);
-
-class MasterLootRollAction : public LootRollAction
-{
-public:
-    MasterLootRollAction(PlayerbotAI* botAI) : LootRollAction(botAI, "master loot roll") {}
-
-    bool isUseful() override;
-    bool Execute(Event event) override;
-};
 
 class RollAction : public Action
 {

@@ -7,72 +7,56 @@
 #ifndef PLAYERBOTS_LOOTVALUES_H
 #define PLAYERBOTS_LOOTVALUES_H
 
-#include "ItemUsageValue.h"
 #include "LootMgr.h"
-#include "NamedObjectContext.h"
-#include "Value.h"
+#include "ObjectGuid.h"
+#include <vector>
 
-class PlayerbotAI;
+// Cheat class copies to hack into the loot system (LootTemplate::LootGroup and LootTemplate of the core)
+class LootGroupAccess
+{
+public:
+    LootStoreItemList ExplicitlyChanced;  // Entries with chances defined in DB
+    LootStoreItemList EqualChanced;       // Zero chances - every entry takes the same chance
+};
 
-// Cheat class copy to hack into the loot system
 class LootTemplateAccess
 {
 public:
-    class LootGroup;  // A set of loot definitions for items (refs are not allowed inside)
-    typedef std::vector<LootGroup> LootGroups;
-    LootStoreItemList Entries;  // not grouped only
-    LootGroups Groups;          // groups have own (optimized) processing, grouped entries go there
+    LootStoreItemList Entries;             // not grouped only
+    std::vector<LootGroupAccess*> Groups;  // the items of a group, from which one drops. An unused number is nullptr
 };
 
-//                   itemId, entry
-// Multi: one item has many droppers.
-typedef std::unordered_multimap<uint32, int32> DropMap;
+LootTemplateAccess const* GetLootTemplate(ObjectGuid guid, LootType type = LOOT_CORPSE);
 
-// Returns the loot map of all entries
-class DropMapValue : public SingleCalculatedValue<DropMap*>
+// Calls `add` for each item of a loot list, with its chance.
+template <typename Add>
+void ForEachLoot(ObjectGuid guid, LootType type, Add const& add)
 {
-public:
-    DropMapValue(PlayerbotAI* botAI) : SingleCalculatedValue(botAI, "drop map") {}
+    LootTemplateAccess const* loot = GetLootTemplate(guid, type);
+    if (!loot)
+        return;
 
-    static LootTemplateAccess const* GetLootTemplate(ObjectGuid guid, LootType type = LOOT_CORPSE);
+    // The id of a reference row is a loot reference and not an item.
+    auto const addItem = [&add](LootStoreItem const* item, float chance)
+    {
+        if (!item->reference)
+            add(item->itemid, chance);
+    };
 
-    DropMap* Calculate() override;
-};
+    for (LootStoreItem const* item : loot->Entries)
+        addItem(item, item->chance);
 
-// Returns the entries that drop a specific item
-class ItemDropListValue : public SingleCalculatedValue<std::vector<int32>>, public Qualified
-{
-public:
-    ItemDropListValue(PlayerbotAI* botAI) : SingleCalculatedValue(botAI, "item drop list") {}
+    for (LootGroupAccess const* group : loot->Groups)
+    {
+        if (!group)
+            continue;
 
-    std::vector<int32> Calculate() override;
-};
+        for (LootStoreItem const* item : group->ExplicitlyChanced)
+            addItem(item, item->chance);
 
-// Returns the items a specific entry can drop
-class EntryLootListValue : public SingleCalculatedValue<std::vector<uint32>>, public Qualified
-{
-public:
-    EntryLootListValue(PlayerbotAI* botAI) : SingleCalculatedValue(botAI, "entry loot list") {}
-
-    std::vector<uint32> Calculate() override;
-};
-
-typedef std::unordered_map<ItemUsage, std::vector<uint32>> itemUsageMap;
-
-class EntryLootUsageValue : public CalculatedValue<itemUsageMap>, public Qualified
-{
-public:
-    EntryLootUsageValue(PlayerbotAI* botAI) : CalculatedValue(botAI, "entry loot usage", 2 * IN_MILLISECONDS) {}
-
-    itemUsageMap Calculate() override;
-};
-
-class HasUpgradeValue : public BoolCalculatedValue, public Qualified
-{
-public:
-    HasUpgradeValue(PlayerbotAI* botAI) : BoolCalculatedValue(botAI, "has upgrade", 2 * IN_MILLISECONDS) {}
-
-    bool Calculate() override;
-};
+        for (LootStoreItem const* item : group->EqualChanced)
+            addItem(item, 100.0f / float(group->EqualChanced.size()));
+    }
+}
 
 #endif

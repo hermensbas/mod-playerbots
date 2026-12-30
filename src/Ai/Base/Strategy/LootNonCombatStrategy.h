@@ -29,6 +29,16 @@ public:
     std::string const getName() override { return "gather"; }
 };
 
+/// "get [object]" switches it on, until the bot has the object.
+class FetchStrategy : public Strategy
+{
+public:
+    FetchStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
+
+    std::string const getName() override { return "fetch"; }
+    void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+};
+
 class RevealStrategy : public Strategy
 {
 public:
@@ -36,15 +46,6 @@ public:
 
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
     std::string const getName() override { return "reveal"; }
-};
-
-class UseBobberStrategy : public Strategy
-{
-public:
-    UseBobberStrategy(PlayerbotAI* botAI) : Strategy(botAI){}
-    uint32 GetType() const override { return STRATEGY_TYPE_NONCOMBAT; }
-    void InitTriggers(std::vector<TriggerNode*>& triggers) override;
-    std::string const getName() override {return "use bobber";}
 };
 
 #endif

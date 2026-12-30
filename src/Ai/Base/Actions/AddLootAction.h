@@ -29,15 +29,25 @@ public:
 
 protected:
     virtual bool AddLoot(ObjectGuid guid);
+    // How far from the one that the bot follows, or else from the bot.
+    virtual float GetMaxDistance();
+
+private:
+    bool IsNear(ObjectGuid guid);
+    bool IsGuardedNode(ObjectGuid guid);
+    // For a member of a group: an enemy that would attack the bot at the loot.
+    bool IsNextToEnemies(ObjectGuid guid);
 };
 
 class AddGatheringLootAction : public AddAllLootAction
 {
 public:
     AddGatheringLootAction(PlayerbotAI* botAI) : AddAllLootAction(botAI, "add gathering loot") {}
+    bool isUseful() override;
 
 protected:
     bool AddLoot(ObjectGuid guid) override;
+    float GetMaxDistance() override;
 };
 
 #endif
