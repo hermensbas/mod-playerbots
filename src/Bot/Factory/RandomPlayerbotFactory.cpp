@@ -5,21 +5,21 @@
  */
 
 #include "RandomPlayerbotFactory.h"
-#include "PlayerbotsDatabase.h"
 #include "AccountMgr.h"
+#include "ArenaTeam.h"
 #include "ArenaTeamMgr.h"
 #include "CharacterCache.h"
+#include "Containers.h"
 #include "DBCStores.h"
-#include "ObjectAccessor.h"
-#include "Player.h"
 #include "DatabaseEnv.h"
 #include "LocaleColumns.h"
 #include "Log.h"
+#include "ObjectAccessor.h"
+#include "Player.h"
 #include "PlayerbotAI.h"
 #include "PlayerbotAIConfig.h"
-#include "PlayerbotOperations.h"
-#include "PlayerbotWorldThreadProcessor.h"
 #include "Playerbots.h"
+#include "PlayerbotsDatabase.h"
 #include "RaceMgr.h"
 #include "RandomPlayerbotMgr.h"
 #include "ScriptMgr.h"
@@ -28,6 +28,7 @@
 #include "StringFormat.h"
 #include "Timer.h"
 #include "World.h"
+#include "WorldThread.h"
 
 void RandomPlayerbotFactory::LoadLocalizedNameColumns()
 {
@@ -108,7 +109,31 @@ bool RandomPlayerbotFactory::IsValidRaceClassCombination(uint8 race, uint8 cls, 
     return info != nullptr;
 }
 
-Player* RandomPlayerbotFactory::CreateRandomBot(WorldSession* session, uint8 cls, std::unordered_map<NameRaceAndGender, std::vector<std::string>>& nameCache)
+// By ClassRaceProb, from cmangos (GetRandomClass and GetRandomRace), but half of the new characters is for each side.
+// Class 0 when that side has no numbers.
+std::pair<uint8, uint8> RandomPlayerbotFactory::ChooseClassAndRace()
+{
+    bool const alliance = urand(0, 1);
+    std::vector<std::pair<std::pair<uint8, uint8>, uint32>> options;
+    for (auto const& [classAndRace, number] : sPlayerbotAIConfig.ClassRaceProb)
+    {
+        auto const [cls, race] = classAndRace;
+        if (number && IsAlliance(race) == alliance &&
+            !((1 << (cls - 1)) & sWorld->getIntConfig(CONFIG_CHARACTER_CREATING_DISABLED_CLASSMASK)) &&
+            !((1 << (race - 1)) & sWorld->getIntConfig(CONFIG_CHARACTER_CREATING_DISABLED_RACEMASK)))
+            options.push_back({classAndRace, number});
+    }
+
+    if (options.empty())
+        return {};
+
+    return Acore::Containers::SelectRandomWeightedContainerElement(
+        options, [](auto const& option) { return double(option.second); })->first;
+}
+
+Player* RandomPlayerbotFactory::CreateRandomBot(
+    WorldSession* session, uint8 cls, std::unordered_map<NameRaceAndGender, std::vector<std::string>>& nameCache,
+    uint8 wantedRace)
 {
     LOG_DEBUG("playerbots", "Creating a new random bot for class: {}", cls);
 
@@ -117,13 +142,16 @@ Player* RandomPlayerbotFactory::CreateRandomBot(WorldSession* session, uint8 cls
     std::vector<uint8> raceOptions;
     for (uint8 race = RACE_HUMAN; race < sRaceMgr->GetMaxRaces(); ++race)
     {
+        if (wantedRace && race != wantedRace)
+            continue;
+
         // skip disabled with config races
         if ((1 << (race - 1)) & sWorld->getIntConfig(CONFIG_CHARACTER_CREATING_DISABLED_RACEMASK))
             continue;
 
         // Try to get 50/50 faction distribution for random bot population balance.
         // Without this check, races from the faction with more class options would dominate.
-        if (alliance == IsAlliance(race))
+        if (wantedRace || alliance == IsAlliance(race))
         {
             if (IsValidRaceClassCombination(race, cls, sWorld->getIntConfig(CONFIG_EXPANSION)))
                 raceOptions.push_back(race);
@@ -360,7 +388,7 @@ std::string const RandomPlayerbotFactory::CreateRandomBotName(NameRaceAndGender 
 }
 
 // Calculates the total number of required accounts, either using the specified randomBotAccountCount
-// or determining it dynamically based on MaxRandomBots and AddClassAccountPoolSize.
+// or determining it dynamically based on MaxRandomBots and AddClass.AccountPoolSize.
 // The system also factors in the types of existing account, as assigned by AssignAccountTypes().
 uint32 RandomPlayerbotFactory::CalculateTotalAccountCount()
 {
@@ -380,7 +408,7 @@ uint32 RandomPlayerbotFactory::CalculateTotalAccountCount()
             PlayerbotsDatabasePreparedStatement* stmt = PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_UPD_ACCOUNT_TYPE_UNASSIGN);
             stmt->SetData(0, uint8(2));
             PlayerbotsDatabase.DirectExecute(stmt);
-            LOG_INFO("playerbots", "AddClassAccountPoolSize set to 0, any AddClass accounts (type 2) will be unassigned (type 0)");
+            LOG_INFO("playerbots", "AddClass.AccountPoolSize set to 0, any AddClass accounts (type 2) will be unassigned (type 0)");
         }
 
         // Wait for DB to reflect the change, up to 1 second max. This is needed to make sure other logs don't show wrong info
@@ -471,7 +499,7 @@ uint32 RandomPlayerbotFactory::CalculateTotalAccountCount()
         return sPlayerbotAIConfig.RandomBotAccountCount;
     // Manually set randomBotAccountCount doesn't meet the requirements. Using calculated value
     if (sPlayerbotAIConfig.RandomBotAccountCount > 0)
-        LOG_WARN("playerbots", "RandomBotAccountCount ({}) is lower than the required calculated value ({}). Using the calculated value instead.",
+        LOG_WARN("playerbots", "RandomBotAccount.Count ({}) is lower than the required calculated value ({}). Using the calculated value instead.",
             sPlayerbotAIConfig.RandomBotAccountCount, calculatedTotal);
 
     return calculatedTotal;
@@ -550,9 +578,6 @@ void RandomPlayerbotFactory::CreateRandomBots()
         }
         std::this_thread::sleep_for(std::chrono::milliseconds(100));    // Extra 100ms fixed delay for safety.
 
-        // Clean up orphaned entries in playerbots_guild_tasks
-        PlayerbotsDatabase.DirectExecute("DELETE FROM playerbots_guild_tasks WHERE owner NOT IN (SELECT guid FROM " + characterDBName + ".characters)");
-
         // Clean up orphaned entries in playerbots_db_store (explicit id list, no cross-database subquery)
         PlayerbotsDatabase.DirectExecute("DELETE FROM playerbots_db_store WHERE guid NOT IN (SELECT guid FROM " + characterDBName + ".characters WHERE account NOT IN (" + botAccountIds + "))");
 
@@ -570,6 +595,10 @@ void RandomPlayerbotFactory::CreateRandomBots()
         CharacterDatabase.Execute("DELETE FROM character_homebind WHERE guid NOT IN (SELECT guid FROM characters)");
         CharacterDatabase.Execute("DELETE FROM character_inventory WHERE guid NOT IN (SELECT guid FROM characters)");
         CharacterDatabase.Execute("DELETE FROM item_instance WHERE owner_guid NOT IN (SELECT guid FROM characters) AND owner_guid > 0");
+        CharacterDatabase.Execute("DELETE item_instance FROM item_instance "
+                                  "JOIN auctionhouse ON auctionhouse.itemguid = item_instance.guid "
+                                  "WHERE auctionhouse.itemowner NOT IN (SELECT guid FROM characters)");
+        CharacterDatabase.Execute("DELETE FROM auctionhouse WHERE itemowner NOT IN (SELECT guid FROM characters)");
 
         // Clean up pet data
         CharacterDatabase.Execute("DELETE FROM character_pet WHERE owner NOT IN (SELECT guid FROM characters)");
@@ -762,6 +791,10 @@ void RandomPlayerbotFactory::CreateRandomBots()
                                                 time_t(0), LOCALE_enUS, 0, false, false, 0);
         sessionBots.push_back(session);
 
+        // The last accounts are for the addclass bots of the players (AssignAccountTypes): one of each class.
+        bool const hasNumbers = !sPlayerbotAIConfig.ClassRaceProb.empty() &&
+                                accountNumber + sPlayerbotAIConfig.AddClassAccountPoolSize < totalAccountCount;
+
         for (uint8 cls = CLASS_WARRIOR; cls < MAX_CLASSES - count; ++cls)
         {
             // skip nonexistent classes
@@ -772,7 +805,8 @@ void RandomPlayerbotFactory::CreateRandomBots()
             if ((1 << (cls - 1)) & sWorld->getIntConfig(CONFIG_CHARACTER_CREATING_DISABLED_CLASSMASK))
                 continue;
 
-            Player* playerBot = factory.CreateRandomBot(session, cls, nameCache);
+            auto const [numberClass, numberRace] = hasNumbers ? ChooseClassAndRace() : std::pair<uint8, uint8>{};
+            Player* playerBot = factory.CreateRandomBot(session, numberClass ? numberClass : cls, nameCache, numberRace);
             if (!playerBot)
             {
                 LOG_ERROR("playerbots", "Fail to create character for account {}", accountId);
@@ -957,8 +991,12 @@ void RandomPlayerbotFactory::AssignBotToArenaTeam(Player* bot)
             return;
     }
 
-    PlayerbotWorldThreadProcessor::instance().QueueOperation(
-        std::make_unique<ArenaTeamAssignOperation>(bot->GetGUID()));
+    WorldThread::Add(
+        [guid = bot->GetGUID()]()
+        {
+            if (Player* bot = ObjectAccessor::FindPlayer(guid))
+                AssignBotToArenaTeamInternal(bot);
+        });
 }
 
 void RandomPlayerbotFactory::AssignBotToArenaTeamInternal(Player* bot)

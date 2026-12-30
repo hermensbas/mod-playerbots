@@ -10,6 +10,7 @@
 #include "InventoryAction.h"
 #include "Player.h"
 #include "PlayerbotAI.h"
+#include <optional>
 #include <string>
 #include <utility>
 
@@ -66,20 +67,36 @@ public:
     static std::list<uint32> classQuestIds;
     void ClearEverything();
     void InitSkills();
+    // The professions of a random bot, with the skill of its level.
+    void InitTradeSkills();
+    // Riding, with the levels of Playerbots.UseGroundMountAtMinLevel and so on.
+    void InitRiding();
+    // The hammer of a smith and so on, that the bot does not have.
+    static std::vector<uint32> GetProfessionTools(Player* bot);
+    void InitInventorySkill();
+    void InitShirt();
 
     static uint32 tradeSkills[];
     static float CalculateEnchantScore(uint32 enchant_id, Player* bot);
     uint32 InitTalentsTree(bool incremental = false, bool use_template = true, bool reset = false);
+    // Few bots level with a healer build, see Playerbots.LevelingHealers.
+    [[nodiscard]] bool ChoosesNewBuildAfterLeveling() const;
     static void InitTalentsBySpecNo(Player* bot, int specNo, bool reset);
     static void InitTalentsByParsedSpecLink(Player* bot, std::vector<std::vector<uint32>> parsedSpecLink, bool reset);
     void InitAvailableSpells();
+    // The trainers of the class of the bot, and those of the trade skills.
+    static std::vector<uint32> const& GetTrainerIds(Player* bot);
+    // The same trainers in groups: those of a group teach the same.
+    static std::vector<std::vector<uint32>> const& GetTrainerGroups(Player* bot);
+    static bool CanLearnFrom(Player* bot, Trainer::Trainer const* trainer, Trainer::Spell const& spell);
     static bool IsTrainerSpellAllowedForBot(Player* bot, Trainer::Trainer const* trainer,
                                              Trainer::Spell const* trainerSpell);
     void InitClassSpells();
     void InitSpecialSpells();
     void InitEquipment(bool incremental, bool second_chance = false);
     void InitPet();
-    void InitAmmo();
+    // `destroysOld`: also makes room for it.
+    void InitAmmo(bool destroysOld = true);
     static uint32 CalcMixedGearScore(uint32 gs, uint32 quality);
     static void DestroyEquippedGear(Player* bot);
     static void AutoGear(Player* bot, uint32 itemQuality, uint32 ilvl, bool incremental, bool secondChance = false,
@@ -90,6 +107,8 @@ public:
     void InitConsumables();
     void InitPotions();
     void InitGlyphs(bool increment = false);
+    // The list of glyphs in the settings for the build of the bot (ParsedSpecGlyph).
+    static uint8 GetGlyphTab(Player* bot);
     void InitFood();
     void InitMounts();
     void InitBags(bool destroyOld = true);
@@ -100,6 +119,7 @@ public:
     void InitReputation();
     void InitAttunementQuests();
     void InitGuild();
+    void InitTabard();
 
 private:
     enum class ProfessionSpecializationSpell : uint32
@@ -182,7 +202,6 @@ private:
     static bool LearnProfessionSpecialization(Player* bot,
                                              ProfessionSpecializationSpell knownSpell,
                                              ProfessionSpecializationSpell learnSpell);
-    void InitTradeSkills();
     void InitTradeSpecializations();
     bool InitAlchemySpecialization();
     bool InitEngineeringSpecialization();
@@ -194,9 +213,12 @@ private:
     void ClearSpells();
     void ClearSkills();
     void InitTalents(uint32 specNo);
+    [[nodiscard]] static uint32 GetFirstLevelAfterLeveling();
+    [[nodiscard]] uint32 ChooseSpec() const;
+    [[nodiscard]] std::optional<uint32> GetPvpSpecOfTab(uint8 tab) const;
     void InitTalentsByTemplate(uint32 specNo);
     void InitQuests(std::list<uint32>& questMap, bool withRewardItem = true);
-    void ClearInventory();
+    void ClearInventory(bool keepQuestItems = false);
     void ClearAllItems();
     void ResetQuests();
 
@@ -204,6 +226,7 @@ private:
     bool CanEquipArmor(ItemTemplate const* proto);
     bool CanEquipWeapon(ItemTemplate const* proto);
     static void BuildCcBreakTrinketCache();
+    static void BuildTabardCache();
     uint8 GetPreferredArmorType(uint8 cls);
     void EnchantItem(Item* item);
     void AddItemStats(uint32 mod, uint8& sp, uint8& ap, uint8& tank);
@@ -213,7 +236,6 @@ private:
     void InitInventory();
     void InitInventoryTrade();
     void InitInventoryEquip();
-    void InitInventorySkill();
     Item* StoreItem(uint32 itemId, uint32 count);
     void InitImmersive();
     static void AddPrevQuests(uint32 questId, std::list<uint32>& questIds);
@@ -231,10 +253,10 @@ private:
     uint32 itemQuality;
     uint32 gearScoreLimit;
     static std::list<uint32> specialQuestIds;
-    static std::unordered_map<uint32, std::vector<uint32>> trainerIdCache;
     static std::vector<uint32> enchantSpellIdCache;
     static std::vector<uint32> enchantGemIdCache;
     static std::vector<uint32> ccBreakTrinketCache;
+    static std::vector<uint32> tabardCache;
 
 protected:
     EnchantContainer m_EnchantContainer;

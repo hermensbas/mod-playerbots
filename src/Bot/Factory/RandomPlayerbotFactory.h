@@ -52,11 +52,15 @@ public:
     RandomPlayerbotFactory() {};
     virtual ~RandomPlayerbotFactory() {}
 
-    Player* CreateRandomBot(WorldSession* session, uint8 cls, std::unordered_map<NameRaceAndGender, std::vector<std::string>>& names);
+    // Without a wanted race it takes one by chance.
+    Player* CreateRandomBot(WorldSession* session, uint8 cls,
+                            std::unordered_map<NameRaceAndGender, std::vector<std::string>>& names,
+                            uint8 wantedRace = 0);
     static void CreateRandomBots();
     static std::string const CreateRandomGuildName();
     static uint32 CalculateTotalAccountCount();
     static uint32 CalculateAvailableCharsPerAccount();
+    static bool IsValidRaceClassCombination(uint8 race, uint8 class_, uint32 expansion);
     static void LoadLocalizedNameColumns();
     static std::string GetGuildNameSelector(std::string const& column);
     static std::string GetArenaTeamNameSelector(std::string const& column);
@@ -72,7 +76,7 @@ public:
 private:
     friend class ArenaTeamAssignOperation;
 
-    static bool IsValidRaceClassCombination(uint8 race, uint8 class_, uint32 expansion);
+    static std::pair<uint8, uint8> ChooseClassAndRace();
     std::string const CreateRandomBotName(NameRaceAndGender raceAndGender);
 
     static bool IsEligibleForBotArenaTeam(Player* bot);

@@ -12,7 +12,9 @@
 #include "Group.h"
 #include "HunterAiObjectContext.h"
 #include "Item.h"
+#include "LFGMgr.h"
 #include "MageAiObjectContext.h"
+#include "Map.h"
 #include "PaladinAiObjectContext.h"
 #include "PlayerbotAI.h"
 #include "PlayerbotAIConfig.h"
@@ -33,7 +35,29 @@ constexpr uint32 SPELL_FROSTFIRE_BOLT = 44614;
 constexpr uint32 SPELL_ICE_SHARDS = 15047;
 constexpr uint32 SPELL_WHIRLWIND = 1680;
 constexpr uint32 SPELL_CAT_FORM = 768;
+constexpr uint32 SPELL_HEMORRHAGE = 16511;
 constexpr uint32 SPELL_DRUID_THICK_HIDE = 16931;
+constexpr uint32 SPELL_SUMMON_FELGUARD = 30146;
+
+// Nobody heals this bot, and nobody keeps the enemies away from it.
+bool IsAlone(Player* player) { return !player->GetGroup() && !player->InBattleground() && !player->InArena(); }
+
+// As in cmangos, not next to a player and not in a battleground, unless the configuration allows it.
+bool CanJumpRandomly(Player* player, PlayerbotAI* facade)
+{
+    if (player->InBattleground())
+        return sPlayerbotAIConfig.JumpInBg;
+
+    return !facade->HasGameClientMaster() || sPlayerbotAIConfig.JumpWithPlayer;
+}
+
+// The core ignores every request while its dungeon finder is off.
+bool CanUseDungeonFinder()
+{
+    return sPlayerbotAIConfig.RandomBotJoinLfg &&
+           sLFGMgr->isOptionEnabled(lfg::LFG_OPTION_ENABLE_DUNGEON_FINDER | lfg::LFG_OPTION_ENABLE_RAID_BROWSER |
+                                    lfg::LFG_OPTION_ENABLE_SEASONAL_BOSSES);
+}
 }
 
 AiObjectContext* AiFactory::createAiObjectContext(Player* player, PlayerbotAI* botAI)
@@ -286,12 +310,18 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
     uint8 tab = GetPlayerSpecTab(player);
 
     if (!player->InBattleground())
-        engine->addStrategiesNoInit("racials", "chat", "default", "cast time", "potions", "duel", "boost", nullptr);
+        engine->addStrategiesNoInit("racials", "chat", "default", "cast time", "potions", "duel", "boost", "avoid mobs",
+                                    nullptr);
 
-    if (sPlayerbotAIConfig.AutoAvoidAoe && facade->HasGameClientMaster())
+    // As in cmangos also without a player, but not in a dungeon (PlayerbotAI::HandleTeleportAck).
+    Map const* map = player->FindMap();
+    if (sPlayerbotAIConfig.AutoAvoidAoe && (facade->HasGameClientMaster() || !map || !map->IsDungeon()))
         engine->addStrategy("avoid aoe", false);
 
-    engine->addStrategy("formation", false);
+    // As in cmangos: "pvp" also in a fight. The bot leaves a creature for the player that attacks it.
+    engine->addStrategiesNoInit("formation", "fish", "pvp", nullptr);
+    if (player->HasSkill(SKILL_ENGINEERING))
+        engine->addStrategy("explosives", false);
 
     switch (player->getClass())
     {
@@ -302,7 +332,7 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
                 engine->addStrategy("disc", false);
             else // if (tab == PRIEST_TAB_HOLY)
                 engine->addStrategy("holy heal", false);
-            engine->addStrategiesNoInit("dps assist", "cure", nullptr);
+            engine->addStrategiesNoInit("dps assist", "cure", "cc", nullptr);
             break;
 
         case CLASS_MAGE:
@@ -335,8 +365,16 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
             else if (tab == SHAMAN_TAB_RESTORATION)
                 engine->addStrategiesNoInit("resto", "stoneskin", "flametongue", "mana spring", "wrath of air", nullptr);
             else // if (tab == SHAMAN_TAB_ENHANCEMENT)
-                engine->addStrategiesNoInit("enh", "strength of earth", "magma", "healing stream", "windfury", nullptr);
+            {
+                // Magma Totem costs 27% of the base mana for 20 seconds, Searing Totem 7%. Alone the shaman needs that mana
+                // to heal itself.
+                engine->addStrategiesNoInit("enh", "strength of earth", IsAlone(player) ? "searing" : "magma",
+                                            "healing stream", "windfury", nullptr);
+            }
             engine->addStrategiesNoInit("dps assist", "cure", "aoe", nullptr);
+            // Hex. The healer of a group has no time for it.
+            if (tab != SHAMAN_TAB_RESTORATION)
+                engine->addStrategy("cc", false);
             break;
 
         case CLASS_PALADIN:
@@ -377,7 +415,9 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
         case CLASS_ROGUE:
             if (tab == ROGUE_TAB_COMBAT)
                 engine->addStrategiesNoInit("combat", nullptr);
-            else // if (tab == ROGUE_TAB_ASSASSINATION || tab == ROGUE_TAB_SUBTLETY)
+            else if (tab == ROGUE_TAB_SUBTLETY && player->HasSpell(SPELL_HEMORRHAGE))
+                engine->addStrategiesNoInit("subtlety", nullptr);
+            else // if (tab == ROGUE_TAB_ASSASSINATION)
                 engine->addStrategiesNoInit("assassin", nullptr);
             engine->addStrategiesNoInit("dps assist", "aoe", nullptr);
             break;
@@ -388,7 +428,9 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
             else if (tab == WARLOCK_TAB_DEMONOLOGY)
                 engine->addStrategiesNoInit("demo", "curse of agony", "meta melee", nullptr);
             else // if (tab == WARLOCK_TAB_DESTRUCTION)
-                engine->addStrategiesNoInit("destro", "curse of elements", nullptr);
+                engine->addStrategiesNoInit(
+                    "destro",
+                    player->GetGroup() && !player->InBattleground() ? "curse of elements" : "curse of agony", nullptr);
             engine->addStrategiesNoInit("cc", "dps assist", "aoe", nullptr);
             break;
 
@@ -416,11 +458,13 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
             engine->addStrategy("healer dps", false);
     }
 
-    if (IsSelfBot(player) || sRandomPlayerbotMgr.IsRandomBot(player))
+    if (IsSelfBot(player) || sRandomPlayerbotMgr.IsRandomBot(player) || sRandomPlayerbotMgr.IsFreeAlt(player))
     {
         if (!player->GetGroup())
         {
             // change for heal spec
+            engine->addStrategy("flee", false);
+            engine->addStrategy("survive", false);
             engine->addStrategy("boost", false);
             engine->addStrategy("dps assist", false);
             engine->removeStrategy("threat", false);
@@ -436,19 +480,20 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
                 case CLASS_DRUID:
                 {
                     if (tab == DRUID_TAB_RESTORATION)
-                        engine->addStrategiesNoInit("aoe", nullptr);
+                        engine->addStrategiesNoInit("aoe", "cc", nullptr);
                     break;
                 }
                 case CLASS_SHAMAN:
                 {
                     if (tab == SHAMAN_TAB_RESTORATION)
-                        engine->addStrategiesNoInit("ele", "caster aoe", nullptr);
+                        engine->addStrategiesNoInit("ele", "aoe", "cc", nullptr);
                     break;
                 }
                 case CLASS_PALADIN:
                 {
+                    // The aura stays the one of its spec. With another one it changed it before and after each fight.
                     if (tab == PALADIN_TAB_HOLY)
-                        engine->addStrategiesNoInit("ret", "baoe", nullptr);
+                        engine->addStrategiesNoInit("ret", nullptr);
                     break;
                 }
                 default:
@@ -456,6 +501,16 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
             }
         }
     }
+    if (player->GetGroup() && PlayerbotAI::IsDps(player, true))
+        engine->addStrategy("self heal", false);
+
+    if (sPlayerbotAIConfig.RandomBotTalk && sRandomPlayerbotMgr.IsRandomBot(player) && !player->InBattleground())
+        engine->addStrategy("call for help", false);
+
+    // From cmangos: a caster in a group runs to its tank (FindFleeTarget).
+    if (player->GetGroup() && player->getClass() != CLASS_HUNTER && PlayerbotAI::IsRanged(player, true))
+        engine->addStrategy("flee", false);
+
     if (sRandomPlayerbotMgr.IsRandomBot(player))
         engine->ChangeStrategy(sPlayerbotAIConfig.RandomBotCombatStrategies);
     else
@@ -492,9 +547,15 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
             engine->addStrategiesNoInit("boost", "racials", "chat", "default", "aoe", "potions", "cast time", "dps assist", nullptr);
 
         engine->removeStrategy("custom::say", false);
+        engine->removeStrategy("flee", false);
         engine->removeStrategy("threat", false);
+        engine->removeStrategy("save mana", false);
         engine->addStrategy("boost", false);
     }
+
+    if (engine->HasStrategy("close") && CanJumpRandomly(player, facade) &&
+        frand(0.0f, 1.0f) < sPlayerbotAIConfig.JumpMeleeInCombatChance)
+        engine->addStrategy("rpg jump", false);
 }
 
 Engine* AiFactory::createCombatEngine(Player* player, PlayerbotAI* const facade, AiObjectContext* aiObjectContext)
@@ -556,15 +617,22 @@ void AiFactory::AddDefaultNonCombatStrategies(Player* player, PlayerbotAI* const
                 nonCombatEngine->addStrategy("dps assist", false);
             break;
         case CLASS_WARLOCK:
-            if (tab == WARLOCK_TAB_AFFLICTION)
-                nonCombatEngine->addStrategiesNoInit("felhunter", "spellstone", nullptr);
-            else if (tab == WARLOCK_TAB_DEMONOLOGY)
-                nonCombatEngine->addStrategiesNoInit("felguard", "spellstone", nullptr);
+        {
+            // Alone the warlock needs a pet that holds the enemy (cmangos WarlockPetPveStrategy). The imp and the felhunter
+            // are for a group.
+            bool const isAlone = IsAlone(player);
+            if (tab == WARLOCK_TAB_DEMONOLOGY)
+                nonCombatEngine->addStrategiesNoInit(
+                    isAlone && !player->HasSpell(SPELL_SUMMON_FELGUARD) ? "voidwalker" : "felguard", "spellstone", nullptr);
+            else if (tab == WARLOCK_TAB_AFFLICTION)
+                nonCombatEngine->addStrategiesNoInit(isAlone ? "voidwalker" : "felhunter", "spellstone", nullptr);
             else if (tab == WARLOCK_TAB_DESTRUCTION)
-                nonCombatEngine->addStrategiesNoInit("imp", "firestone", nullptr);
+                nonCombatEngine->addStrategiesNoInit(isAlone ? "voidwalker" : "imp", "firestone", nullptr);
 
-            nonCombatEngine->addStrategiesNoInit("dps assist", "ss self", nullptr);
+            // As in cmangos: in a group for a healer or a tank.
+            nonCombatEngine->addStrategiesNoInit("dps assist", isAlone ? "ss self" : "ss healer", nullptr);
             break;
+        }
         case CLASS_DEATH_KNIGHT:
             if (tab == DEATH_KNIGHT_TAB_BLOOD)
                 nonCombatEngine->addStrategiesNoInit("tank assist", "pull", nullptr);
@@ -578,9 +646,13 @@ void AiFactory::AddDefaultNonCombatStrategies(Player* player, PlayerbotAI* const
 
     if (!player->InBattleground())
     {
-        nonCombatEngine->addStrategiesNoInit("nc", "food", "chat", "follow", "default", "force rebuff", "quest", "loot",
-                                            "gather", "duel", "pvp", "buff", "mount", "emote", nullptr);
+        nonCombatEngine->addStrategiesNoInit("nc", "food", "chat", sPlayerbotAIConfig.GetFollowStrategy(), "default",
+                                             "force rebuff", "quest", "loot", "gather", "duel", "pvp", "buff", "mount",
+                                             "emote", "avoid mobs", nullptr);
     }
+
+    // Also in a battleground: a bot that comes from the water puts its fishing pole away.
+    nonCombatEngine->addStrategy("fish", false);
 
     if (sPlayerbotAIConfig.AutoSaveMana && PlayerbotAI::IsHeal(player, true))
         nonCombatEngine->addStrategy("save mana", false);
@@ -593,7 +665,10 @@ void AiFactory::AddDefaultNonCombatStrategies(Player* player, PlayerbotAI* const
         if (!urand(0, 3))
             nonCombatEngine->addStrategy("start duel", false);
 
-        if (sPlayerbotAIConfig.RandomBotJoinLfg)
+        // Steps aside when it stands in another bot and a player can see it (cmangos).
+        nonCombatEngine->addStrategy("collision", false);
+
+        if (CanUseDungeonFinder())
             nonCombatEngine->addStrategy("lfg", false);
 
         if (!player->GetGroup() || player->GetGroup()->GetLeaderGUID() == player->GetGUID())
@@ -604,25 +679,18 @@ void AiFactory::AddDefaultNonCombatStrategies(Player* player, PlayerbotAI* const
 
             // nonCombatEngine->addStrategy("pvp", false);
             // nonCombatEngine->addStrategy("collision");
-            // nonCombatEngine->addStrategy("group");
-            // nonCombatEngine->addStrategy("guild");
+            nonCombatEngine->addStrategy("group", false);
             nonCombatEngine->addStrategy("grind", false);
 
-            if (sPlayerbotAIConfig.EnableNewRpgStrategy)
-                nonCombatEngine->addStrategy("new rpg", false);
-            else if (sPlayerbotAIConfig.AutoDoQuests)
-            {
-                // nonCombatEngine->addStrategy("travel");
-                nonCombatEngine->addStrategy("rpg", false);
-            }
-            else
-                nonCombatEngine->addStrategy("move random", false);
+            // As in cmangos also while a player leads it: it makes things for its guild, but does not travel for it.
+            nonCombatEngine->addStrategy("guild", false);
+            nonCombatEngine->addStrategy("rpg", false);
 
             if (sPlayerbotAIConfig.RandomBotJoinBG)
                 nonCombatEngine->addStrategy("bg", false);
 
-            // if (!master || GET_PLAYERBOT_AI(master))
-            //     nonCombatEngine->addStrategy("maintenance");
+            if (!master || GET_PLAYERBOT_AI(master))
+                nonCombatEngine->addStrategy("maintenance", false);
 
             nonCombatEngine->ChangeStrategy(sPlayerbotAIConfig.RandomBotNonCombatStrategies);
         }
@@ -637,21 +705,21 @@ void AiFactory::AddDefaultNonCombatStrategies(Player* player, PlayerbotAI* const
                     {
                         // nonCombatEngine->addStrategy("pvp", false);
                         // nonCombatEngine->addStrategy("collision");
-                        // nonCombatEngine->addStrategy("group");
-                        // nonCombatEngine->addStrategy("guild");
+                        bool const isLedByBot = masterBotAI && !IsSelfBot(master);
+                        nonCombatEngine->addStrategy("guild", false);
+                        if (masterBotAI)
+                            nonCombatEngine->addStrategy("maintenance", false);
 
-                        // if (sPlayerbotAIConfig.AutoDoQuests)
-                        // {
-                        //     // nonCombatEngine->addStrategy("travel");
-                        //     nonCombatEngine->addStrategy("rpg");
-                        // }
-                        // else
-                        // {
-                        //     nonCombatEngine->addStrategy("move random");
-                        // }
+                        if (isLedByBot)
+                        {
+                            nonCombatEngine->addStrategy("group", false);
+                            nonCombatEngine->addStrategy("grind", false);
+                        }
 
-                        // if (masterBotAI)
-                        //     nonCombatEngine->addStrategy("maintenance");
+                        // It has no goals of its own then, and only visits the NPCs around the one that leads it
+                        // (cmangos).
+                        if ((!masterBotAI || isLedByBot) && sPlayerbotAIConfig.UseWanderAsDefaultFollowStrategy)
+                            nonCombatEngine->addStrategy("rpg", false);
 
                         nonCombatEngine->ChangeStrategy(sPlayerbotAIConfig.RandomBotNonCombatStrategies);
                     }
@@ -665,17 +733,29 @@ void AiFactory::AddDefaultNonCombatStrategies(Player* player, PlayerbotAI* const
         }
     }
     else
+    {
+        // The character of a player quests and fights on its own. Without "maintenance" and "guild": those use up or
+        // give away what it has.
+        if (sRandomPlayerbotMgr.IsFreeAlt(player) && !facade->HasGameClientMaster() && !player->InBattleground())
+        {
+            nonCombatEngine->addStrategy("collision", false);
+            nonCombatEngine->addStrategy("grind", false);
+            nonCombatEngine->addStrategy("rpg", false);
+        }
+
         nonCombatEngine->ChangeStrategy(sPlayerbotAIConfig.NonCombatStrategies);
+    }
 
     // Battleground switch
     if (player->InBattleground() && player->GetBattleground())
     {
         nonCombatEngine->addStrategiesNoInit("nc", "chat", "default", "force rebuff", "buff", "food", "mount", "pvp",
-                                       "dps assist", "attack tagged", "emote", nullptr);
+                                       "collision", "dps assist", "attack tagged", "emote", nullptr);
         nonCombatEngine->removeStrategy("custom::say", false);
-        nonCombatEngine->removeStrategy("travel", false);
+        // NonCombatStrategies in the configuration can bring these in.
         nonCombatEngine->removeStrategy("rpg", false);
         nonCombatEngine->removeStrategy("grind", false);
+        nonCombatEngine->removeStrategy("loot", false);
 
         BattlegroundTypeId bgType = player->GetBattlegroundTypeId();
         if (bgType == BATTLEGROUND_RB)
@@ -706,6 +786,12 @@ void AiFactory::AddDefaultNonCombatStrategies(Player* player, PlayerbotAI* const
             nonCombatEngine->removeStrategy("mount", false);
         }
     }
+
+    if (CanJumpRandomly(player, facade) && frand(0.0f, 1.0f) < sPlayerbotAIConfig.JumpNoCombatChance)
+        nonCombatEngine->addStrategy("rpg jump", false);
+
+    if (sPlayerbotAIConfig.Llm.mode == LlmMode::STRATEGY_FOR_ALL)
+        nonCombatEngine->addStrategy("ai chat", false);
 }
 
 Engine* AiFactory::createNonCombatEngine(Player* player, PlayerbotAI* const facade, AiObjectContext* aiObjectContext)
@@ -722,8 +808,13 @@ void AiFactory::AddDefaultDeadStrategies(Player* player, PlayerbotAI* const faca
     (void)facade;  // unused and remove warning
     deadEngine->addStrategiesNoInit("dead", "stay", "chat", "default", "follow", nullptr);
 
-    if (sRandomPlayerbotMgr.IsRandomBot(player) && !player->GetGroup())
-        deadEngine->removeStrategy("follow", false);
+    if (sRandomPlayerbotMgr.IsRandomBot(player))
+    {
+        // It leaves a bad group also when it is dead.
+        deadEngine->addStrategy("group", false);
+        if (!player->GetGroup())
+            deadEngine->removeStrategy("follow", false);
+    }
 }
 
 Engine* AiFactory::createDeadEngine(Player* player, PlayerbotAI* const facade, AiObjectContext* AiObjectContext)
