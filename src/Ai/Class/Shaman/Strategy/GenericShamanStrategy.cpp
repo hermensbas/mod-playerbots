@@ -21,12 +21,21 @@ public:
         creators["cleansing totem"] = &cleansing_totem;
         creators["wrath of air totem"] = &wrath_of_air_totem;
         creators["windfury totem"] = &windfury_totem;
+        creators["water shield"] = &water_shield;
         creators["cleanse spirit"] = &cleanse_spirit;
         creators["cleanse spirit poison on party"] = &cleanse_spirit_poison_on_party;
         creators["cleanse spirit disease on party"] = &cleanse_spirit_disease_on_party;
     }
 
 private:
+    // Water Shield comes at level 20.
+    static ActionNode* water_shield([[maybe_unused]] PlayerbotAI* botAI)
+    {
+        return new ActionNode("water shield",
+                              /*P*/ {},
+                              /*A*/ { NextAction("lightning shield") },
+                              /*C*/ {});
+    }
     // Passthrough totems are set up so lower level shamans will still cast totems.
     // Totem of Wrath -> Flametongue Totem -> Searing Totem
     // Magma Totem -> Searing Totem
@@ -115,6 +124,10 @@ void GenericShamanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     CombatStrategy::InitTriggers(triggers);
 
+    // From cmangos: with the flag it cannot ride a mount.
+    triggers.push_back(new TriggerNode("player has flag", { NextAction("ghost wolf", ACTION_EMERGENCY + 1.5f) }));
+    triggers.push_back(new TriggerNode("fast form without flag", { NextAction("cancel ghost wolf", ACTION_EMERGENCY + 1.5f) }));
+
     triggers.push_back(new TriggerNode("wind shear", { NextAction("wind shear", 23.0f), }));
     triggers.push_back(new TriggerNode("wind shear on enemy healer", { NextAction("wind shear on enemy healer", 23.0f), }));
     triggers.push_back(new TriggerNode("purge", { NextAction("purge", ACTION_DISPEL), }));
@@ -131,6 +144,11 @@ void ShamanCureStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     triggers.push_back(new TriggerNode("party member cleanse spirit disease", { NextAction("cleanse spirit disease on party", 23.0f), }));
     triggers.push_back(new TriggerNode("cleanse spirit curse", { NextAction("cleanse spirit", 24.0f), }));
     triggers.push_back(new TriggerNode("party member cleanse spirit curse", { NextAction("cleanse spirit curse on party", 23.0f), }));
+}
+
+void ShamanCcStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
+{
+    triggers.push_back(new TriggerNode("hex", { NextAction("hex", 30.0f) }));
 }
 
 void ShamanBoostStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)

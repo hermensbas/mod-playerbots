@@ -5,15 +5,31 @@
  */
 
 #include "ShamanTriggers.h"
+#include "BotMovementFlags.h"
 #include "Creature.h"
 #include "InstanceScript.h"
 #include "ItemTemplate.h"
+#include "LastMovementValue.h"
 #include "Player.h"
 #include "PlayerbotAI.h"
 #include "Playerbots.h"
 #include "TotemsShamanStrategy.h"
 #include "Unit.h"
 #include <ctime>
+
+namespace
+{
+// With Water Walking a bot cannot follow its player under water, or reach a place there.
+bool WantsToDive(PlayerbotAI* botAI)
+{
+    if (BotMovementFlags::IsMasterDiving(botAI->GetBot(), botAI->GetMaster()))
+        return true;
+
+    AiObjectContext* context = botAI->GetAiObjectContext();
+    TravelPath& path = AI_VALUE(LastMovement&, "last movement").lastPath;
+    return !path.empty() && path.getBack().GetMapId() == botAI->GetBot()->GetMapId() && path.getBack().isUnderWater();
+}
+}  // namespace
 
 bool MainHandWeaponNoImbueTrigger::IsActive()
 {
@@ -72,7 +88,8 @@ bool TotemTrigger::IsActive()
 
 bool WaterWalkingTrigger::IsActive()
 {
-    return BuffTrigger::IsActive() && AI_VALUE2(bool, "swimming", "self target");
+    // Not when it works or fights under water: the next move would bring it up to the surface.
+    return BuffTrigger::IsActive() && bot->isSwimming() && !bot->IsUnderWater() && !WantsToDive(botAI);
 }
 
 bool WaterBreathingTrigger::IsActive()
@@ -82,7 +99,7 @@ bool WaterBreathingTrigger::IsActive()
 
 bool WaterWalkingOnPartyTrigger::IsActive()
 {
-    return BuffOnPartyTrigger::IsActive() && AI_VALUE2(bool, "swimming", "self target");
+    return BuffOnPartyTrigger::IsActive() && !WantsToDive(botAI);
 }
 
 bool WaterBreathingOnPartyTrigger::IsActive()
@@ -209,7 +226,7 @@ bool TotemicRecallTrigger::IsActive()
         for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
         {
             Player* member = ref->GetSource();
-            if (!member)
+            if (!botAI->IsSafe(member))
                 continue;
 
             if (member->IsInCombat())
@@ -429,12 +446,12 @@ bool NoAirTotemTrigger::IsActive()
     }
 
     // Define supported air totem strategies for this slot:
-    static char const* names[] = {"wrath of air", "windfury", "nature resistance", "grounding totem"};
+    static char const* names[] = {"wrath of air", "windfury", "nature resistance", "grounding"};
     static uint32 const* spells[] = {WRATH_OF_AIR_TOTEM, WINDFURY_TOTEM, NATURE_RESISTANCE_TOTEM, GROUNDING_TOTEM};
     static const size_t counts[] = {WRATH_OF_AIR_TOTEM_COUNT, WINDFURY_TOTEM_COUNT, NATURE_RESISTANCE_TOTEM_COUNT,
                                     GROUNDING_TOTEM_COUNT};
 
-    uint32 requiredSpell = GetRequiredTotemSpellId(botAI, names, spells, counts, 3);
+    uint32 requiredSpell = GetRequiredTotemSpellId(botAI, names, spells, counts, std::size(names));
 
     // If no relevant strategy, only care if the slot is empty or totem is too far away
     if (!requiredSpell)
@@ -470,4 +487,10 @@ bool SetTotemTrigger::IsActive()
        return true;
 
    return false;
+}
+
+bool WaterShieldTrigger::IsActive()
+{
+    return (!bot->IsInCombat() || AI_VALUE2(uint8, "mana", "self target") < sPlayerbotAIConfig.HighMana) &&
+           BuffTrigger::IsActive();
 }

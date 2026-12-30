@@ -53,10 +53,12 @@ public:
     virtual bool IsActive();
 };
 
+// In a fight it costs a turn, so only when the mana is needed.
 class WaterShieldTrigger : public BuffTrigger
 {
 public:
     WaterShieldTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "water shield") {}
+    bool IsActive() override;
 };
 
 class LightningShieldTrigger : public BuffTrigger
@@ -85,7 +87,7 @@ class WaterWalkingOnPartyTrigger : public BuffOnPartyTrigger
 {
 public:
     WaterWalkingOnPartyTrigger(PlayerbotAI* botAI)
-        : BuffOnPartyTrigger(botAI, "water walking on party", 4 * IN_MILLISECONDS) {}
+        : BuffOnPartyTrigger(botAI, "water walking", 4 * IN_MILLISECONDS) {}
 
     bool IsActive() override;
 };
@@ -94,7 +96,7 @@ class WaterBreathingOnPartyTrigger : public BuffOnPartyTrigger
 {
 public:
     WaterBreathingOnPartyTrigger(PlayerbotAI* botAI)
-        : BuffOnPartyTrigger(botAI, "water breathing on party", 4 * IN_MILLISECONDS) {}
+        : BuffOnPartyTrigger(botAI, "water breathing", 4 * IN_MILLISECONDS) {}
 
     bool IsActive() override;
 };
@@ -119,6 +121,13 @@ public:
     ElementalMasteryTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "elemental mastery") {}
 
     bool IsActive() override;
+};
+
+class ShamanNaturesSwiftnessActiveTrigger : public Trigger
+{
+public:
+    ShamanNaturesSwiftnessActiveTrigger(PlayerbotAI* botAI) : Trigger(botAI, "nature's swiftness active") {}
+    bool IsActive() override { return botAI->HasAura("nature's swiftness", bot); }
 };
 
 class SpiritWalkTrigger : public Trigger
@@ -157,6 +166,8 @@ class PurgeTrigger : public TargetAuraDispelTrigger
 public:
     PurgeTrigger(PlayerbotAI* botAI) : TargetAuraDispelTrigger(botAI, "purge", DISPEL_MAGIC) {}
 };
+
+CC_TRIGGER(HexTrigger, "hex");
 
 class CleanseSpiritPoisonTrigger : public NeedCureTrigger
 {
@@ -207,10 +218,11 @@ public:
     bool IsActive() override;
 };
 
-class FrostShockSnareTrigger : public SnareTargetTrigger
+// It shares its cooldown with Flame Shock and Earth Shock, so it is only for players.
+class FrostShockSnareTrigger : public SnarePlayerTrigger
 {
 public:
-    FrostShockSnareTrigger(PlayerbotAI* botAI) : SnareTargetTrigger(botAI, "frost shock") {}
+    FrostShockSnareTrigger(PlayerbotAI* botAI) : SnarePlayerTrigger(botAI, "frost shock") {}
 };
 
 class MaelstromWeaponTrigger : public HasAuraStackTrigger

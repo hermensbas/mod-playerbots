@@ -51,6 +51,9 @@ void EnhancementShamanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
 {
     GenericShamanStrategy::InitTriggers(triggers);
 
+    // cmangos EnhancementShamanCcStrategy
+    triggers.push_back(new TriggerNode("frost shock snare", { NextAction("frost shock", ACTION_HIGH) }));
+
     // Totem Trigger
     triggers.push_back(
         new TriggerNode(

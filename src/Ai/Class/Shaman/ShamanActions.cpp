@@ -22,6 +22,16 @@ bool CastTotemAction::isUseful()
         && !botAI->HasAura(buff, bot);
 }
 
+bool CastHexAction::Execute(Event event)
+{
+    Unit* target = GetTarget();
+    if (!target || !CastCrowdControlSpellAction::Execute(event))
+        return false;
+
+    LOG_DEBUG("playerbots", "[ClassSpell] {} (level {}) hexes {}", bot->GetName(), bot->GetLevel(), target->GetName());
+    return true;
+}
+
 bool CastMagmaTotemAction::isUseful() {
     Unit* target = AI_VALUE(Unit*, "current target");
     if (!target || !bot->IsWithinMeleeRange(target))
@@ -148,4 +158,57 @@ bool SetTotemAction::Execute(Event /*event*/)
 
     bot->addActionButton(actionButtonId, totemSpell, ACTION_BUTTON_SPELL);
     return true;
+}
+
+bool CastGhostWolfAction::HasCastTime()
+{
+    SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(AI_VALUE2(uint32, "spell id", spell));
+    return !spellInfo || spellInfo->CalcCastTime(bot) > 0;
+}
+
+// Two seconds in a fight are too long. With the talent there is no cast time.
+bool CastGhostWolfAction::isUseful()
+{
+    return !bot->IsMounted() && bot->GetShapeshiftForm() != FORM_GHOSTWOLF && CastBuffSpellAction::isUseful() &&
+           (!bot->IsInCombat() || !HasCastTime());
+}
+
+// A bot on its way must stop for the cast.
+bool CastGhostWolfAction::isPossible()
+{
+    return bot->isMoving() ? botAI->HasSpell(spell) : CastBuffSpellAction::isPossible();
+}
+
+bool CastGhostWolfAction::Execute(Event event)
+{
+    if (!bot->isMoving() || !HasCastTime())
+        return CastBuffSpellAction::Execute(event);
+
+    bot->StopMoving();
+    botAI->SetNextCheckDelay(sPlayerbotAIConfig.ReactDelay);
+    return true;
+}
+
+bool CancelGhostWolfAction::Execute(Event /*event*/)
+{
+    botAI->RemoveAura("ghost wolf");
+    return true;
+}
+
+// The totems of its strategies. Before level 30 one with each order.
+bool PlaceTotemsAction::Execute(Event /*event*/)
+{
+    if (botAI->HasSpell("call of the elements"))
+        return botAI->CastSpell("call of the elements", bot);
+
+    for (char const* name : {"strength of earth", "stoneskin", "searing", "magma", "flametongue", "mana spring",
+                             "healing stream", "windfury", "wrath of air"})
+    {
+        std::string const totem = std::string(name) + " totem";
+        if (botAI->HasStrategy(name, BOT_STATE_COMBAT) && !AI_VALUE2(bool, "has totem", totem) &&
+            botAI->CastSpell(totem, bot))
+            return true;
+    }
+
+    return false;
 }

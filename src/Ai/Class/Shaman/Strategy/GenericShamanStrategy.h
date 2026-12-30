@@ -28,6 +28,15 @@ public:
     std::string const getName() override { return "cure"; }
 };
 
+class ShamanCcStrategy : public Strategy
+{
+public:
+    ShamanCcStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
+
+    void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    std::string const getName() override { return "cc"; }
+};
+
 class ShamanBoostStrategy : public Strategy
 {
 public:

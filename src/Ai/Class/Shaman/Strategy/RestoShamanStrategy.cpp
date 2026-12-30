@@ -26,6 +26,14 @@ void RestoShamanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     triggers.push_back(new TriggerNode("group heal setting", { NextAction("riptide on party", 27.0f),
                                                                NextAction("chain heal on party", 26.0f) }));
 
+    // From cmangos: after a member in danger, before one hurt member alone.
+    triggers.push_back(new TriggerNode("medium aoe heal", { NextAction("chain heal on party", 16.5f) }));
+
+    // The next big heal is instant, and almost sure to be critical.
+    triggers.push_back(new TriggerNode("party member critical health", { NextAction("tidal force", 28.5f),
+                                                                         NextAction("nature's swiftness", 28.0f) }));
+    triggers.push_back(new TriggerNode("nature's swiftness active", { NextAction("healing wave on party", 55.0f) }));
+
     triggers.push_back(new TriggerNode("party member critical health", { NextAction("riptide on party", 25.0f),
                                                                          NextAction("healing wave on party", 24.0f),
                                                                          NextAction("lesser healing wave on party", 23.0f) }));
@@ -49,8 +57,8 @@ void RestoShamanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     triggers.push_back(new TriggerNode("party member cleanse spirit curse",{ NextAction("cleanse spirit curse on party", ACTION_DISPEL + 2) }));
 
     // Range/Mana Triggers
-    triggers.push_back(new TriggerNode("enemy too close for spell", { NextAction("flee", ACTION_MOVE + 9) }));
-    triggers.push_back(new TriggerNode("party member to heal out of spell range", { NextAction("reach party member to heal", ACTION_CRITICAL_HEAL + 1) }));
+    triggers.push_back(new TriggerNode("enemy too close for spell", { NextAction("flee", ACTION_MOVE + 8) }));
+    triggers.push_back(new TriggerNode("party member to heal out of spell range", { NextAction("reach party member to heal", ACTION_MOVE + 9) }));
     triggers.push_back(new TriggerNode("water shield", { NextAction("water shield", 19.5f) }));
 }
 

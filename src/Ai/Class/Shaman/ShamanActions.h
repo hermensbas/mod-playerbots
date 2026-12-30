@@ -144,6 +144,18 @@ public:
         CastSpellAction(botAI, "feral spirit") {}
 };
 
+class CastShamanNaturesSwiftnessAction : public CastBuffSpellAction
+{
+public:
+    CastShamanNaturesSwiftnessAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "nature's swiftness") {}
+};
+
+class CastTidalForceAction : public CastBuffSpellAction
+{
+public:
+    CastTidalForceAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "tidal force") {}
+};
+
 class CastSpiritWalkAction : public Action
 {
 public:
@@ -171,6 +183,14 @@ class CastPurgeAction : public CastSpellAction
 {
 public:
     CastPurgeAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "purge") {}
+};
+
+// A second enemy, a humanoid or a beast, is a frog for some time.
+class CastHexAction : public CastCrowdControlSpellAction
+{
+public:
+    CastHexAction(PlayerbotAI* botAI) : CastCrowdControlSpellAction(botAI, "hex") {}
+    bool Execute(Event event) override;
 };
 
 class CastCleanseSpiritAction : public CastCureSpellAction
@@ -271,6 +291,25 @@ class CastEarthShockAction : public CastSpellAction
 public:
     CastEarthShockAction(PlayerbotAI* botAI) :
         CastSpellAction(botAI, "earth shock") {}
+};
+
+class CastGhostWolfAction : public CastBuffSpellAction
+{
+public:
+    CastGhostWolfAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "ghost wolf") {}
+    bool Execute(Event event) override;
+    bool isPossible() override;
+    bool isUseful() override;
+
+private:
+    bool HasCastTime();
+};
+
+class CancelGhostWolfAction : public Action
+{
+public:
+    CancelGhostWolfAction(PlayerbotAI* botAI) : Action(botAI, "cancel ghost wolf") {}
+    bool Execute(Event event) override;
 };
 
 class CastFrostShockAction : public CastSnareSpellAction
@@ -400,6 +439,7 @@ public:
     }
 
     bool isUseful() override;
+    std::vector<NextAction> getPrerequisites() override { return { NextAction("reach party member for totem") }; }
 
 protected:
     std::string buff;
@@ -410,6 +450,17 @@ class CastCallOfTheElementsAction : public CastSpellAction
 public:
     CastCallOfTheElementsAction(PlayerbotAI* botAI) :
         CastSpellAction(botAI, "call of the elements") {}
+
+    std::vector<NextAction> getPrerequisites() override { return { NextAction("reach party member for totem") }; }
+};
+
+// By order of the player: "place totems" (cmangos).
+class PlaceTotemsAction : public Action
+{
+public:
+    PlaceTotemsAction(PlayerbotAI* botAI) : Action(botAI, "place totems") {}
+
+    bool Execute(Event event) override;
 };
 
 class CastTotemicRecallAction : public CastSpellAction
@@ -503,6 +554,15 @@ public:
     virtual bool isUseful() override { return CastTotemAction::isUseful(); }
 };
 
+// No strategy uses it yet. A player can ask for it with `do earth elemental totem`.
+class CastEarthElementalTotemAction : public CastTotemAction
+{
+public:
+    CastEarthElementalTotemAction(PlayerbotAI* botAI) : CastTotemAction(botAI, "earth elemental totem", "") {}
+
+    std::string const GetTargetName() override { return "self target"; }
+};
+
 class CastFireElementalTotemMeleeAction : public CastTotemAction
 {
 public:
@@ -555,6 +615,13 @@ class CastFireResistanceTotemAction : public CastTotemAction
 public:
     CastFireResistanceTotemAction(PlayerbotAI* botAI) :
         CastTotemAction(botAI, "fire resistance totem", "fire resistance") {}
+};
+
+class CastGroundingTotemAction : public CastTotemAction
+{
+public:
+    CastGroundingTotemAction(PlayerbotAI* botAI) :
+        CastTotemAction(botAI, "grounding totem", "") {}
 };
 
 class CastWrathOfAirTotemAction : public CastTotemAction
