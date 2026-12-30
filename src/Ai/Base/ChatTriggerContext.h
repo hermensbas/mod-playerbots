@@ -17,7 +17,29 @@ class ChatTriggerContext : public NamedObjectContext<Trigger>
 public:
     ChatTriggerContext()
     {
+        creators["keep"] = &ChatTriggerContext::keep_command;
+        creators["bb"] = &ChatTriggerContext::bb_command;
+        creators["auction"] = &ChatTriggerContext::auction_command;
+        creators["ah"] = &ChatTriggerContext::ah_command;
+        creators["where"] = &ChatTriggerContext::where_command;
+        creators["skill"] = &ChatTriggerContext::skill_command;
+        creators["wait"] = &ChatTriggerContext::wait_command;
+        creators["glyph"] = &ChatTriggerContext::glyph_command;
+        creators["follow target"] = &ChatTriggerContext::follow_target_command;
+        creators["order"] = &ChatTriggerContext::order_command;
+        creators["survey"] = &ChatTriggerContext::survey_command;
+        creators["find"] = &ChatTriggerContext::find_command;
+        creators["get"] = &ChatTriggerContext::get_command;
+        creators["boost target"] = &ChatTriggerContext::boost_target_command;
+        creators["revive target"] = &ChatTriggerContext::revive_target_command;
+        creators["buff target"] = &ChatTriggerContext::buff_target_command;
+        creators["save ai"] = &ChatTriggerContext::save_ai_command;
+        creators["load ai"] = &ChatTriggerContext::load_ai_command;
+        creators["list ai"] = &ChatTriggerContext::list_ai_command;
+        creators["quest reward"] = &ChatTriggerContext::quest_reward_command;
         creators["open items"] = &ChatTriggerContext::open_items;
+        creators["mill"] = &ChatTriggerContext::mill;
+        creators["prospect"] = &ChatTriggerContext::prospect;
         creators["unlock items"] = &ChatTriggerContext::unlock_items;
         creators["unlock traded item"] = &ChatTriggerContext::unlock_traded_item;
         creators["quests"] = &ChatTriggerContext::quests;
@@ -30,6 +52,8 @@ public:
         creators["los"] = &ChatTriggerContext::los;
         creators["rpg status"] = &ChatTriggerContext::rpg_status;
         creators["rpg do quest"] = &ChatTriggerContext::rpg_do_quest;
+        creators["rpg only"] = &ChatTriggerContext::rpg_only;
+        creators["doquest"] = &ChatTriggerContext::doquest;
         creators["aura"] = &ChatTriggerContext::aura;
         creators["drop"] = &ChatTriggerContext::drop;
         creators["share"] = &ChatTriggerContext::share;
@@ -69,6 +93,11 @@ public:
         creators["autogear bis"] = &ChatTriggerContext::autogear_bis;
         creators["equip upgrade"] = &ChatTriggerContext::equip_upgrade;
         creators["attack"] = &ChatTriggerContext::attack;
+        creators["bg free"] = &ChatTriggerContext::bg_free;
+        creators["free"] = &ChatTriggerContext::free_order;
+        creators["place totems"] = &ChatTriggerContext::place_totems;
+        creators["loot"] = &ChatTriggerContext::loot;
+        creators["attack rti"] = &ChatTriggerContext::attack_rti;
         creators["pull"] = &ChatTriggerContext::pull;
         creators["pull back"] = &ChatTriggerContext::pull_back;
         creators["pull rti"] = &ChatTriggerContext::pull_rti;
@@ -86,6 +115,9 @@ public:
         creators["follow"] = &ChatTriggerContext::follow;
         creators["move from group"] = &ChatTriggerContext::move_from_group;
         creators["stay"] = &ChatTriggerContext::stay;
+        creators["guard"] = &ChatTriggerContext::guard;
+        creators["wander"] = &ChatTriggerContext::wander;
+        creators["jump"] = &ChatTriggerContext::jump;
         creators["flee"] = &ChatTriggerContext::flee;
         creators["grind"] = &ChatTriggerContext::grind;
         creators["tank attack"] = &ChatTriggerContext::tank_attack;
@@ -95,6 +127,7 @@ public:
         creators["cast"] = &ChatTriggerContext::cast;
         creators["castnc"] = &ChatTriggerContext::castnc;
         creators["invite"] = &ChatTriggerContext::invite;
+        creators["join"] = &ChatTriggerContext::join;
         creators["lfg"] = &ChatTriggerContext::lfg;
         creators["spell"] = &ChatTriggerContext::spell;
         creators["rti"] = &ChatTriggerContext::rti;
@@ -126,9 +159,9 @@ public:
         creators["cdebug"] = &ChatTriggerContext::cdebug;
         creators["cs"] = &ChatTriggerContext::cs;
         creators["wts"] = &ChatTriggerContext::wts;
-        // creators["hire"] = &ChatTriggerContext::hire;  // Not correctly implemented at this time, would cause crash and other issues.
         creators["craft"] = &ChatTriggerContext::craft;
-        creators["flag"] = &ChatTriggerContext::craft;
+        creators["runeforge"] = &ChatTriggerContext::runeforge;
+        creators["flag"] = &ChatTriggerContext::flag;
         creators["range"] = &ChatTriggerContext::range;
         creators["ra"] = &ChatTriggerContext::ra;
         creators["give leader"] = &ChatTriggerContext::give_leader;
@@ -138,6 +171,8 @@ public:
         creators["guild demote"] = &ChatTriggerContext::guild_demote;
         creators["guild remove"] = &ChatTriggerContext::guild_remove;
         creators["guild leave"] = &ChatTriggerContext::guild_leave;
+        creators["guild join"] = &ChatTriggerContext::guild_join;
+        creators["guild leader"] = &ChatTriggerContext::guild_leader;
         creators["rtsc"] = &ChatTriggerContext::rtsc;
         creators["drink"] = &ChatTriggerContext::drink;
         creators["eat"] = &ChatTriggerContext::eat;
@@ -154,17 +189,20 @@ public:
         creators["roll"] = &ChatTriggerContext::roll_action;
         creators["wait for attack time"] = &ChatTriggerContext::wait_for_attack_time;
         creators["focus heal"] = &ChatTriggerContext::focus_heal;
+        creators["speak"] = &ChatTriggerContext::speak;
     }
 
 private:
     static Trigger* open_items(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "open items"); }
+    static Trigger* mill(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "mill"); }
+    static Trigger* prospect(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "prospect"); }
     static Trigger* unlock_items(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "unlock items"); }
     static Trigger* unlock_traded_item(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "unlock traded item"); }
     static Trigger* ra(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "ra"); }
     static Trigger* range(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "range"); }
     static Trigger* flag(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "flag"); }
     static Trigger* craft(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "craft"); }
-    static Trigger* hire(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "hire"); }
+    static Trigger* runeforge(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "runeforge"); }
     static Trigger* wts(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "wts"); }
     static Trigger* cs(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "cs"); }
     static Trigger* debug(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "debug"); }
@@ -193,6 +231,7 @@ private:
     static Trigger* revive(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "revive"); }
     static Trigger* rti(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "rti"); }
     static Trigger* invite(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "invite"); }
+    static Trigger* join(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "join"); }
     static Trigger* lfg(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "lfg"); }
     static Trigger* cast(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "cast"); }
     static Trigger* castnc(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "castnc"); }
@@ -203,6 +242,9 @@ private:
     static Trigger* grind(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "grind"); }
     static Trigger* tank_attack(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "tank attack"); }
     static Trigger* stay(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "stay"); }
+    static Trigger* guard(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "guard"); }
+    static Trigger* wander(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "wander"); }
+    static Trigger* jump(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "jump"); }
     static Trigger* follow(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "follow"); }
     static Trigger* move_from_group(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "move from group"); }
     static Trigger* gb(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "gb"); }
@@ -215,6 +257,11 @@ private:
     static Trigger* accept(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "accept"); }
     static Trigger* chat(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "chat"); }
     static Trigger* attack(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "attack"); }
+    static Trigger* bg_free(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "bg free"); }
+    static Trigger* free_order(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "free"); }
+    static Trigger* place_totems(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "place totems"); }
+    static Trigger* loot(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "loot"); }
+    static Trigger* attack_rti(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "attack rti"); }
     static Trigger* pull(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "pull"); }
     static Trigger* pull_back(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "pull back"); }
     static Trigger* pull_rti(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "pull rti"); }
@@ -255,7 +302,9 @@ private:
     static Trigger* log(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "log"); }
     static Trigger* los(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "los"); }
     static Trigger* rpg_status(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "rpg status"); }
+    static Trigger* doquest(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "doquest"); }
     static Trigger* rpg_do_quest(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "rpg do quest"); }
+    static Trigger* rpg_only(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "rpg only"); }
     static Trigger* aura(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "aura"); }
     static Trigger* loot_all(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "add all loot"); }
     static Trigger* release(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "release"); }
@@ -270,6 +319,8 @@ private:
     static Trigger* guild_demote(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "guild demote"); }
     static Trigger* guild_remove(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "guild remove"); }
     static Trigger* guild_leave(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "guild leave"); }
+    static Trigger* guild_join(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "guild join"); }
+    static Trigger* guild_leader(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "guild leader"); }
     static Trigger* rtsc(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "rtsc"); }
     static Trigger* drink(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "drink"); }
     static Trigger* eat(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "eat"); }
@@ -286,6 +337,27 @@ private:
     static Trigger* roll_action(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "roll"); }
     static Trigger* wait_for_attack_time(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "wait for attack time"); }
     static Trigger* focus_heal(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "focus heal"); }
+    static Trigger* speak(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "speak"); }
+    static Trigger* keep_command(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "keep"); }
+    static Trigger* bb_command(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "bb"); }
+    static Trigger* auction_command(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "auction"); }
+    static Trigger* ah_command(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "ah"); }
+    static Trigger* where_command(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "where"); }
+    static Trigger* skill_command(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "skill"); }
+    static Trigger* wait_command(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "wait"); }
+    static Trigger* glyph_command(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "glyph"); }
+    static Trigger* follow_target_command(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "follow target"); }
+    static Trigger* order_command(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "order"); }
+    static Trigger* survey_command(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "survey"); }
+    static Trigger* find_command(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "find"); }
+    static Trigger* get_command(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "get"); }
+    static Trigger* boost_target_command(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "boost target"); }
+    static Trigger* revive_target_command(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "revive target"); }
+    static Trigger* buff_target_command(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "buff target"); }
+    static Trigger* save_ai_command(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "save ai"); }
+    static Trigger* load_ai_command(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "load ai"); }
+    static Trigger* list_ai_command(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "list ai"); }
+    static Trigger* quest_reward_command(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "quest reward"); }
 };
 
 #endif

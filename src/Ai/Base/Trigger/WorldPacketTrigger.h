@@ -7,9 +7,9 @@
 #ifndef PLAYERBOTS_WORLDPACKETTRIGGER_H
 #define PLAYERBOTS_WORLDPACKETTRIGGER_H
 
+#include "Event.h"
 #include "Trigger.h"
 
-class Event;
 class Player;
 class PlayerbotAI;
 class WorldPacket;
@@ -21,13 +21,15 @@ public:
 
     using Trigger::ExternalEvent;  // keep the std::string overload visible
     void ExternalEvent(WorldPacket& packet, Player* owner = nullptr) override;
+    bool IsExternal() const override { return true; }
     Event Check() override;
+    // A bot has more than a hundred of these triggers, and almost never one with an event.
+    bool needCheck(uint32 /*now*/) override { return triggered; }
     void Reset() override;
 
 private:
-    WorldPacket packet;
+    Event event;
     bool triggered;
-    Player* owner;
 };
 
 #endif

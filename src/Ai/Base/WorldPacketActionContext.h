@@ -16,6 +16,7 @@
 #include "ArenaTeamActions.h"
 #include "BattleGroundJoinAction.h"
 #include "BattleGroundTactics.h"
+#include "BuyFailedAction.h"
 #include "CheckMountStateAction.h"
 #include "EquipAction.h"
 #include "GuildAcceptAction.h"
@@ -55,11 +56,10 @@ public:
         creators["accept invitation"] = &WorldPacketActionContext::accept_invitation;
         creators["give leader in dungeon"] = &WorldPacketActionContext::give_leader_in_dungeon;
         creators["leader"] = &WorldPacketActionContext::pass_leadership_to_master;
-        creators["tell not enough money"] = &WorldPacketActionContext::tell_not_enough_money;
-        creators["tell not enough reputation"] = &WorldPacketActionContext::tell_not_enough_reputation;
+        creators["buy failed"] = &WorldPacketActionContext::buy_failed;
+        creators["accept summon"] = &WorldPacketActionContext::accept_summon;
         creators["tell cannot equip"] = &WorldPacketActionContext::tell_cannot_equip;
         creators["loot roll"] = &WorldPacketActionContext::loot_roll;
-        creators["master loot roll"] = &WorldPacketActionContext::master_loot_roll;
         creators["revive from corpse"] = &WorldPacketActionContext::revive_from_corpse;
         creators["find corpse"] = &WorldPacketActionContext::find_corpse;
         creators["auto release"] = &WorldPacketActionContext::auto_release;
@@ -82,6 +82,7 @@ public:
         creators["confirm quest"] = &WorldPacketActionContext::confirm_quest;
         creators["accept all quests"] = &WorldPacketActionContext::accept_all_quests;
         creators["accept quest share"] = &WorldPacketActionContext::accept_quest_share;
+        creators["quest details"] = &WorldPacketActionContext::quest_details;
         creators["quest update add kill"] = &WorldPacketActionContext::quest_update_add_kill;
         creators["quest update add item"] = &WorldPacketActionContext::quest_update_add_item;
         creators["quest update failed"] = &WorldPacketActionContext::quest_update_failed;
@@ -113,6 +114,7 @@ public:
         creators["lfg role check"] = &WorldPacketActionContext::lfg_role_check;
         creators["lfg leave"] = &WorldPacketActionContext::lfg_leave;
         creators["lfg teleport"] = &WorldPacketActionContext::lfg_teleport;
+        creators["lfg boot vote"] = &WorldPacketActionContext::lfg_boot_vote;
         creators["see spell"] = &WorldPacketActionContext::see_spell;
         creators["arena team accept"] = &WorldPacketActionContext::arena_team_accept;
     }
@@ -144,8 +146,8 @@ private:
     static Action* accept_invitation(PlayerbotAI* botAI) { return new AcceptInvitationAction(botAI); }
     static Action* give_leader_in_dungeon(PlayerbotAI* botAI) { return new GiveLeaderAction(botAI, "I don't know this dungeon, lead the way!"); }
     static Action* pass_leadership_to_master(PlayerbotAI* botAI) { return new PassLeadershipToMasterAction(botAI); }
-    static Action* tell_not_enough_money(PlayerbotAI* botAI) { return new TellMasterAction(botAI, "Not enough money"); }
-    static Action* tell_not_enough_reputation(PlayerbotAI* botAI) { return new TellMasterAction(botAI, "Not enough reputation"); }
+    static Action* buy_failed(PlayerbotAI* botAI) { return new BuyFailedAction(botAI); }
+    static Action* accept_summon(PlayerbotAI* botAI) { return new AcceptSummonAction(botAI); }
     static Action* tell_cannot_equip(PlayerbotAI* botAI) { return new InventoryChangeFailureAction(botAI); }
     static Action* self_resurrect(PlayerbotAI* botAI) { return new SelfResurrectAction(botAI); }
     static Action* pet(PlayerbotAI* botAI) { return new PetsAction(botAI); }
@@ -164,11 +166,11 @@ private:
     static Action* confirm_quest(PlayerbotAI* botAI) { return new ConfirmQuestAction(botAI); }
     static Action* accept_all_quests(PlayerbotAI* botAI) { return new AcceptAllQuestsAction(botAI); }
     static Action* accept_quest_share(PlayerbotAI* botAI) { return new AcceptQuestShareAction(botAI); }
+    static Action* quest_details(PlayerbotAI* botAI) { return new QuestDetailsAction(botAI); }
     static Action* turn_in_query_quest(PlayerbotAI* botAI) { return new TurnInQueryQuestAction(botAI); }
     //static Action* quest_confirm_accept(PlayerbotAI* botAI) { return new QuestConfirmAcceptAction(botAI); }
 
     static Action* loot_roll(PlayerbotAI* botAI) { return new LootRollAction(botAI); }
-    static Action* master_loot_roll(PlayerbotAI* botAI) { return new MasterLootRollAction(botAI); }
     static Action* bg_join(PlayerbotAI* botAI) { return new BGJoinAction(botAI); }
     static Action* bg_leave(PlayerbotAI* botAI) { return new BGLeaveAction(botAI); }
     static Action* bg_status(PlayerbotAI* botAI) { return new BGStatusAction(botAI); }
@@ -177,6 +179,7 @@ private:
     static Action* arena_tactics(PlayerbotAI* botAI) { return new ArenaTactics(botAI); }
     static Action* petition_sign(PlayerbotAI* botAI) { return new PetitionSignAction(botAI); }
     static Action* lfg_teleport(PlayerbotAI* botAI) { return new LfgTeleportAction(botAI); }
+    static Action* lfg_boot_vote(PlayerbotAI* botAI) { return new LfgBootVoteAction(botAI); }
     static Action* lfg_leave(PlayerbotAI* botAI) { return new LfgLeaveAction(botAI); }
     static Action* lfg_accept(PlayerbotAI* botAI) { return new LfgAcceptAction(botAI); }
     static Action* lfg_role_check(PlayerbotAI* botAI) { return new LfgRoleCheckAction(botAI); }

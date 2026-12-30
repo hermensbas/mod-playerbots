@@ -5,6 +5,7 @@
  */
 
 #include "ChatCommandHandlerStrategy.h"
+#include "Playerbots.h"
 
 class ChatCommandActionNodeFactoryInternal : public NamedObjectFactory<ActionNode>
 {
@@ -35,11 +36,15 @@ void ChatCommandHandlerStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
     triggers.push_back(new TriggerNode("add all loot",
         { NextAction("add all loot", relevance),
         NextAction("loot", relevance) }));
+    triggers.push_back(new TriggerNode("loot",
+        { NextAction("add all loot", relevance),
+        NextAction("loot", relevance) }));
     triggers.push_back(new TriggerNode("u", { NextAction("use", relevance) }));
     triggers.push_back(new TriggerNode("c", { NextAction("item count", relevance) }));
     triggers.push_back(new TriggerNode("items", { NextAction("item count", relevance) }));
     triggers.push_back(new TriggerNode("inv", { NextAction("item count", relevance) }));
     triggers.push_back(new TriggerNode("e", { NextAction("equip", relevance) }));
+    triggers.push_back(new TriggerNode("equip", { NextAction("equip", relevance) }));
     triggers.push_back(new TriggerNode("ue", { NextAction("unequip", relevance) }));
     triggers.push_back(new TriggerNode("t", { NextAction("trade", relevance) }));
     triggers.push_back(new TriggerNode("nt", { NextAction("trade", relevance) }));
@@ -47,9 +52,17 @@ void ChatCommandHandlerStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
     triggers.push_back(new TriggerNode("b", { NextAction("buy", relevance) }));
     triggers.push_back(new TriggerNode("r", { NextAction("reward", relevance) }));
     triggers.push_back(new TriggerNode("attack", { NextAction("attack my target", relevance) }));
+    triggers.push_back(new TriggerNode("attack rti", { NextAction("attack rti target", relevance) }));
     triggers.push_back(new TriggerNode("accept", { NextAction("accept quest", relevance) }));
     triggers.push_back(new TriggerNode("follow", { NextAction("follow chat shortcut", relevance) }));
     triggers.push_back(new TriggerNode("stay", { NextAction("stay chat shortcut", relevance) }));
+    triggers.push_back(new TriggerNode("guard", { NextAction("guard chat shortcut", relevance) }));
+    triggers.push_back(new TriggerNode("wander", { NextAction("wander chat shortcut", relevance) }));
+    triggers.push_back(new TriggerNode("free", { NextAction("free chat shortcut", relevance) }));
+    if (botAI->GetBot()->IsClass(CLASS_SHAMAN))
+        triggers.push_back(new TriggerNode("place totems", { NextAction("place totems", relevance) }));
+
+    triggers.push_back(new TriggerNode("bg free", { NextAction("bg leave", relevance) }));
     triggers.push_back(new TriggerNode("move from group", { NextAction("move from group chat shortcut", relevance) }));
     triggers.push_back(new TriggerNode("flee", { NextAction("flee chat shortcut", relevance) }));
     triggers.push_back(new TriggerNode("tank attack", { NextAction("tank attack chat shortcut", relevance) }));
@@ -95,11 +108,33 @@ ChatCommandHandlerStrategy::ChatCommandHandlerStrategy(PlayerbotAI* botAI) : Pas
     supported.push_back("stats");
     supported.push_back("leave");
     supported.push_back("reputation");
+    supported.push_back("quest reward");
+    supported.push_back("list ai");
+    supported.push_back("load ai");
+    supported.push_back("save ai");
+    supported.push_back("buff target");
+    supported.push_back("revive target");
+    supported.push_back("boost target");
+    supported.push_back("get");
+    supported.push_back("find");
+    supported.push_back("survey");
+    supported.push_back("order");
+    supported.push_back("follow target");
+    supported.push_back("glyph");
+    supported.push_back("wait");
+    supported.push_back("skill");
+    supported.push_back("where");
+    supported.push_back("ah");
+    supported.push_back("auction");
+    supported.push_back("bb");
+    supported.push_back("keep");
     supported.push_back("tell pvp stats");
     supported.push_back("log");
     supported.push_back("los");
     supported.push_back("rpg status");
     supported.push_back("rpg do quest");
+    supported.push_back("rpg only");
+    supported.push_back("doquest");
     supported.push_back("aura");
     supported.push_back("drop");
     supported.push_back("share");
@@ -131,6 +166,7 @@ ChatCommandHandlerStrategy::ChatCommandHandlerStrategy(PlayerbotAI* botAI) : Pas
     supported.push_back("gb");
     supported.push_back("bank");
     supported.push_back("invite");
+    supported.push_back("join");
     supported.push_back("lfg");
     supported.push_back("spell");
     supported.push_back("rti");
@@ -153,7 +189,6 @@ ChatCommandHandlerStrategy::ChatCommandHandlerStrategy(PlayerbotAI* botAI) : Pas
     supported.push_back("cdebug");
     supported.push_back("cs");
     supported.push_back("wts");
-    supported.push_back("hire");
     supported.push_back("craft");
     supported.push_back("flag");
     supported.push_back("range");
@@ -165,12 +200,17 @@ ChatCommandHandlerStrategy::ChatCommandHandlerStrategy(PlayerbotAI* botAI) : Pas
     supported.push_back("guild demote");
     supported.push_back("guild remove");
     supported.push_back("guild leave");
+    supported.push_back("guild join");
+    supported.push_back("guild leader");
     supported.push_back("rtsc");
     supported.push_back("eat");
     supported.push_back("drink");
     supported.push_back("calc");
     supported.push_back("roll");
+    supported.push_back("jump");
     supported.push_back("open items");
+    supported.push_back("mill");
+    supported.push_back("prospect");
     supported.push_back("unlock items");
     supported.push_back("unlock traded item");
     supported.push_back("wipe");
@@ -180,4 +220,5 @@ ChatCommandHandlerStrategy::ChatCommandHandlerStrategy(PlayerbotAI* botAI) : Pas
     supported.push_back("pet");
     supported.push_back("pet attack");
     supported.push_back("wait for attack time");
+    supported.push_back("speak");
 }

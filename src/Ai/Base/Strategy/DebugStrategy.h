@@ -45,6 +45,16 @@ public:
     std::string const getName() override { return "debug spell"; }
 };
 
+// Tells the player of the bot everything that the language model sends.
+class DebugLlmStrategy : public Strategy
+{
+public:
+    DebugLlmStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
+
+    uint32 GetType() const override { return STRATEGY_TYPE_NONCOMBAT; }
+    std::string const getName() override { return "debug llm"; }
+};
+
 class DebugQuestStrategy : public Strategy
 {
 public:

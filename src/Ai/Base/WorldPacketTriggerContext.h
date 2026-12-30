@@ -20,8 +20,8 @@ public:
         creators["gossip hello"] = &WorldPacketTriggerContext::gossip_hello;
         creators["group invite"] = &WorldPacketTriggerContext::group_invite;
         creators["group set leader"] = &WorldPacketTriggerContext::group_set_leader;
-        creators["not enough money"] = &WorldPacketTriggerContext::no_money;
-        creators["not enough reputation"] = &WorldPacketTriggerContext::no_reputation;
+        creators["buy failed"] = &WorldPacketTriggerContext::buy_failed;
+        creators["summon request"] = &WorldPacketTriggerContext::summon_request;
         creators["cannot equip"] = &WorldPacketTriggerContext::cannot_equip;
         creators["use game object"] = &WorldPacketTriggerContext::use_game_object;
         creators["loot roll"] = &WorldPacketTriggerContext::loot_roll;
@@ -40,6 +40,7 @@ public:
         creators["accept quest"] = &WorldPacketTriggerContext::accept_quest;
         creators["confirm quest"] = &WorldPacketTriggerContext::quest_confirm_accept;
         creators["quest share"] = &WorldPacketTriggerContext::quest_share;
+        creators["quest details"] = &WorldPacketTriggerContext::quest_details;
         creators["quest update add kill"] = &WorldPacketTriggerContext::quest_update_add_kill;
         creators["quest update add item"] = &WorldPacketTriggerContext::quest_update_add_item;
         creators["quest update failed"] = &WorldPacketTriggerContext::quest_update_failed;
@@ -64,6 +65,7 @@ public:
         creators["guild invite"] = &WorldPacketTriggerContext::guild_invite;
         creators["petition offer"] = &WorldPacketTriggerContext::petition_offer;
         creators["lfg teleport"] = &WorldPacketTriggerContext::lfg_teleport;
+        creators["lfg boot vote"] = &WorldPacketTriggerContext::lfg_boot_vote;
         creators["inventory change failure"] = &WorldPacketTriggerContext::inventory_change_failure;
         creators["bg status"] = &WorldPacketTriggerContext::bg_status;
         creators["levelup"] = &WorldPacketTriggerContext::levelup;
@@ -82,6 +84,7 @@ private:
     static Trigger* inventory_change_failure(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "inventory change failure"); }
     static Trigger* guild_invite(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "guild invite"); }
     static Trigger* lfg_teleport(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "lfg teleport"); }
+    static Trigger* lfg_boot_vote(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "lfg boot vote"); }
     static Trigger* lfg_leave(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "lfg leave"); }
     static Trigger* lfg_proposal(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "lfg proposal"); }
     static Trigger* lfg_role_check(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "lfg role check"); }
@@ -107,6 +110,7 @@ private:
     static Trigger* accept_quest(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "accept quest"); }
     static Trigger* quest_confirm_accept(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "confirm quest"); }
     static Trigger* quest_share(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "quest share"); }
+    static Trigger* quest_details(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "quest details"); }
     static Trigger* questgiver_quest_details(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "questgiver quest details"); }
 
     static Trigger* out_of_react_range(PlayerbotAI* botAI) { return new OutOfReactRangeTrigger(botAI); }
@@ -121,8 +125,8 @@ private:
     static Trigger* gossip_hello(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "gossip hello"); }
     static Trigger* group_invite(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "group invite"); }
     static Trigger* group_set_leader(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "group set leader"); }
-    static Trigger* no_money(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "not enough money"); }
-    static Trigger* no_reputation(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "not enough reputation"); }
+    static Trigger* buy_failed(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "buy failed"); }
+    static Trigger* summon_request(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "summon request"); }
     static Trigger* use_game_object(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "use game object"); }
     static Trigger* loot_roll(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "loot roll"); }
     static Trigger* taxi(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "activate taxi"); }

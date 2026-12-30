@@ -17,12 +17,9 @@ void WorldPacketHandlerStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
     triggers.push_back(
         new TriggerNode("uninvite guid", { NextAction("uninvite", relevance) }));
     triggers.push_back(
-        new TriggerNode("group set leader", { NextAction("reset botAI", relevance) }));
-    triggers.push_back(new TriggerNode(
-        "not enough money", { NextAction("tell not enough money", relevance) }));
-    triggers.push_back(
-        new TriggerNode("not enough reputation",
-                        { NextAction("tell not enough reputation", relevance) }));
+        new TriggerNode("group set leader", { NextAction("reset ai soft", relevance) }));
+    triggers.push_back(new TriggerNode("buy failed", { NextAction("buy failed", relevance) }));
+    triggers.push_back(new TriggerNode("summon request", { NextAction("accept summon", relevance) }));
     triggers.push_back(
         new TriggerNode("cannot equip", { NextAction("tell cannot equip", relevance) }));
     triggers.push_back(
@@ -46,7 +43,8 @@ void WorldPacketHandlerStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
     triggers.push_back(new TriggerNode("item push result", { NextAction("quest item push result", relevance) }));
     triggers.push_back(new TriggerNode("loot roll won", { NextAction("equip upgrades packet action", relevance) }));
     triggers.push_back(new TriggerNode("ready check finished", { NextAction("ready check finished", relevance) }));
-    // triggers.push_back(new TriggerNode("often", { NextAction("security check", relevance), NextAction("check mail", relevance) }));
+    // cmangos also has "security check" here.
+    triggers.push_back(new TriggerNode("often", { NextAction("check mail", relevance) }));
     triggers.push_back(new TriggerNode("guild invite", { NextAction("guild accept", relevance) }));
     triggers.push_back(new TriggerNode("petition offer", { NextAction("petition sign", relevance) }));
     triggers.push_back(new TriggerNode("lfg proposal", { NextAction("lfg accept", relevance) }));
@@ -59,11 +57,10 @@ void WorldPacketHandlerStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
         new TriggerNode("levelup", { NextAction("auto maintenance on levelup", relevance + 3) }));
     // triggers.push_back(new TriggerNode("group destroyed", { NextAction("reset botAI",
     // relevance) }));
-    triggers.push_back(new TriggerNode("group list", { NextAction("reset botAI", relevance) }));
+    triggers.push_back(new TriggerNode("group list", { NextAction("reset ai soft", relevance) }));
     triggers.push_back(new TriggerNode("see spell", { NextAction("see spell", relevance) }));
     triggers.push_back(new TriggerNode("release spirit", { NextAction("release", relevance) }));
     triggers.push_back(new TriggerNode("revive from corpse", { NextAction("revive from corpse", relevance) }));
-    triggers.push_back(new TriggerNode("master loot roll", { NextAction("master loot roll", relevance) }));
 
     // quest ?
     //triggers.push_back(new TriggerNode("quest confirm", { NextAction("quest confirm", relevance) }));
@@ -82,6 +79,7 @@ WorldPacketHandlerStrategy::WorldPacketHandlerStrategy(PlayerbotAI* botAI) : Pas
     supported.push_back("uninvite");
     supported.push_back("lfg role check");
     supported.push_back("lfg teleport");
+    supported.push_back("lfg boot vote");
     supported.push_back("random bot update");
     supported.push_back("inventory change failure");
     supported.push_back("bg status");

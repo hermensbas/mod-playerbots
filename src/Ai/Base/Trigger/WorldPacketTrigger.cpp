@@ -7,19 +7,12 @@
 #include "WorldPacketTrigger.h"
 #include "Playerbots.h"
 
-void WorldPacketTrigger::ExternalEvent(WorldPacket& revData, Player* eventOwner)
+void WorldPacketTrigger::ExternalEvent(WorldPacket& packet, Player* owner)
 {
-    packet = revData;
-    owner = eventOwner;
+    event = Event(getName(), packet, owner);
     triggered = true;
 }
 
-Event WorldPacketTrigger::Check()
-{
-    if (!triggered)
-        return Event();
-
-    return Event(getName(), packet, owner);
-}
+Event WorldPacketTrigger::Check() { return triggered ? event : Event(); }
 
 void WorldPacketTrigger::Reset() { triggered = false; }

@@ -7,9 +7,9 @@
 #ifndef PLAYERBOTS_CHATCOMMANDTRIGGER_H
 #define PLAYERBOTS_CHATCOMMANDTRIGGER_H
 
+#include "Event.h"
 #include "Trigger.h"
 
-class Event;
 class Player;
 class PlayerbotAI;
 
@@ -20,13 +20,15 @@ public:
 
     using Trigger::ExternalEvent;  // keep the WorldPacket& overload visible
     void ExternalEvent(std::string const param, Player* owner = nullptr) override;
+    bool IsExternal() const override { return true; }
     Event Check() override;
+    // A bot has more than a hundred of these triggers, and almost never one with an event.
+    bool needCheck(uint32 /*now*/) override { return triggered; }
     void Reset() override;
 
 private:
-    std::string param;
+    Event event;
     bool triggered;
-    Player* owner;
 };
 
 #endif

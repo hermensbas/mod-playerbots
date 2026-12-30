@@ -9,9 +9,12 @@
 
 #include "AddLootAction.h"
 #include "AttackAction.h"
+#include "AuctionCommandAction.h"
+#include "AuctionShortcutAction.h"
 #include "BankAction.h"
 #include "BuffAction.h"
 #include "BuyAction.h"
+#include "BuyBackAction.h"
 #include "CastCustomSpellAction.h"
 #include "ChangeChatAction.h"
 #include "ChangeStrategyAction.h"
@@ -25,15 +28,18 @@
 #include "DropQuestAction.h"
 #include "EquipAction.h"
 #include "EquipGlyphsAction.h"
+#include "FetchActions.h"
 #include "FlagAction.h"
 #include "Formations.h"
+#include "GlyphActions.h"
 #include "GoAction.h"
 #include "GossipHelloAction.h"
 #include "GuildBankAction.h"
 #include "GuildManagementActions.h"
 #include "HelpAction.h"
-#include "HireAction.h"
 #include "InviteToGroupAction.h"
+#include "JumpAction.h"
+#include "KeepItemAction.h"
 #include "LeaveGroupAction.h"
 #include "ListQuestsActions.h"
 #include "ListSpellsAction.h"
@@ -44,12 +50,14 @@
 #include "NamedObjectContext.h"
 #include "NewRpgAction.h"
 #include "OpenItemAction.h"
+#include "OrderActions.h"
 #include "PassLeadershipToMasterAction.h"
 #include "PetsAction.h"
 #include "PositionAction.h"
 #include "PullActions.h"
 #include "QueryItemUsageAction.h"
 #include "QueryQuestAction.h"
+#include "QuestRewardAction.h"
 #include "RangeAction.h"
 #include "ReleaseSpiritAction.h"
 #include "RepairAllAction.h"
@@ -58,13 +66,17 @@
 #include "RewardAction.h"
 #include "RtiAction.h"
 #include "RtscAction.h"
+#include "SaveAiAction.h"
+#include "SayAction.h"
 #include "SellAction.h"
 #include "SendMailAction.h"
 #include "SetCraftAction.h"
 #include "SetFocusHealTargetsAction.h"
 #include "SetHomeAction.h"
 #include "ShareQuestAction.h"
+#include "SkillAction.h"
 #include "SkipSpellsListAction.h"
+#include "SpellTargetsActions.h"
 #include "StatsAction.h"
 #include "TameAction.h"
 #include "TaxiAction.h"
@@ -84,7 +96,9 @@
 #include "UnlockTradedItemAction.h"
 #include "UseItemAction.h"
 #include "UseMeetingStoneAction.h"
+#include "WaitAction.h"
 #include "WaitForAttackAction.h"
+#include "WhereAction.h"
 #include "WhoAction.h"
 #include "WipeAction.h"
 #include "WtsAction.h"
@@ -94,6 +108,26 @@ class ChatActionContext : public NamedObjectContext<Action>
 public:
     ChatActionContext()
     {
+        creators["quest reward"] = &ChatActionContext::quest_reward_command;
+        creators["list ai"] = &ChatActionContext::list_ai_command;
+        creators["load ai"] = &ChatActionContext::load_ai_command;
+        creators["save ai"] = &ChatActionContext::save_ai_command;
+        creators["buff target"] = &ChatActionContext::buff_target_command;
+        creators["revive target"] = &ChatActionContext::revive_target_command;
+        creators["boost target"] = &ChatActionContext::boost_target_command;
+        creators["get"] = &ChatActionContext::get_command;
+        creators["find"] = &ChatActionContext::find_command;
+        creators["survey"] = &ChatActionContext::survey_command;
+        creators["order"] = &ChatActionContext::order_command;
+        creators["follow target"] = &ChatActionContext::follow_target_command;
+        creators["glyph"] = &ChatActionContext::glyph_command;
+        creators["wait"] = &ChatActionContext::wait_command;
+        creators["skill"] = &ChatActionContext::skill_command;
+        creators["where"] = &ChatActionContext::where_command;
+        creators["ah"] = &ChatActionContext::ah_command;
+        creators["auction"] = &ChatActionContext::auction_command;
+        creators["bb"] = &ChatActionContext::bb_command;
+        creators["keep"] = &ChatActionContext::keep_command;
         creators["open items"] = &ChatActionContext::open_items;
         creators["unlock items"] = &ChatActionContext::unlock_items;
         creators["unlock traded item"] = &ChatActionContext::unlock_traded_item;
@@ -107,6 +141,8 @@ public:
         creators["los"] = &ChatActionContext::los;
         creators["rpg status"] = &ChatActionContext::rpg_status;
         creators["rpg do quest"] = &ChatActionContext::rpg_do_quest;
+        creators["rpg only"] = &ChatActionContext::rpg_only;
+        creators["doquest"] = &ChatActionContext::doquest;
         creators["aura"] = &ChatActionContext::aura;
         creators["drop"] = &ChatActionContext::drop;
         creators["clean quest log"] = &ChatActionContext::clean_quest_log;
@@ -148,12 +184,16 @@ public:
         creators["home"] = &ChatActionContext::home;
         creators["destroy"] = &ChatActionContext::destroy;
         creators["reset botAI"] = &ChatActionContext::reset_ai;
+        creators["reset ai soft"] = &ChatActionContext::reset_ai_soft;
         creators["buff"] = &ChatActionContext::buff;
         creators["help"] = &ChatActionContext::help;
         creators["gb"] = &ChatActionContext::gb;
         creators["bank"] = &ChatActionContext::bank;
         creators["follow chat shortcut"] = &ChatActionContext::follow_chat_shortcut;
         creators["stay chat shortcut"] = &ChatActionContext::stay_chat_shortcut;
+        creators["guard chat shortcut"] = &ChatActionContext::guard_chat_shortcut;
+        creators["wander chat shortcut"] = &ChatActionContext::wander_chat_shortcut;
+        creators["free chat shortcut"] = &ChatActionContext::free_chat_shortcut;
         creators["flee chat shortcut"] = &ChatActionContext::flee_chat_shortcut;
         creators["runaway chat shortcut"] = &ChatActionContext::runaway_chat_shortcut;
         creators["move from group chat shortcut"] = &ChatActionContext::move_from_group_chat_shortcut;
@@ -182,9 +222,9 @@ public:
         creators["cdebug"] = &ChatActionContext::debug;
         creators["cs"] = &ChatActionContext::cs;
         creators["wts"] = &ChatActionContext::wts;
-        creators["hire"] = &ChatActionContext::hire;
         creators["craft"] = &ChatActionContext::craft;
         creators["flag"] = &ChatActionContext::flag;
+        creators["jump"] = &ChatActionContext::jump;
         creators["give leader"] = &ChatActionContext::give_leader;
         creators["cheat"] = &ChatActionContext::cheat;
         creators["ginvite"] = &ChatActionContext::ginvite;
@@ -192,6 +232,8 @@ public:
         creators["guild demote"] = &ChatActionContext::guild_demote;
         creators["guild remove"] = &ChatActionContext::guild_remove;
         creators["guild leave"] = &ChatActionContext::guild_leave;
+        creators["guild join"] = &ChatActionContext::guild_join;
+        creators["guild leader"] = &ChatActionContext::guild_leader;
         creators["rtsc"] = &ChatActionContext::rtsc;
         creators["bwl chat shortcut"] = &ChatActionContext::bwl_chat_shortcut;
         creators["naxx chat shortcut"] = &ChatActionContext::naxx_chat_shortcut;
@@ -208,6 +250,7 @@ public:
         creators["roll"] = &ChatActionContext::roll_action;
         creators["wait for attack time"] = &ChatActionContext::wait_for_attack_time;
         creators["focus heal targets"] = &ChatActionContext::focus_heal_targets;
+        creators["speak"] = &ChatActionContext::speak;
     }
 
 private:
@@ -216,8 +259,8 @@ private:
     static Action* unlock_traded_item(PlayerbotAI* botAI) { return new UnlockTradedItemAction(botAI); }
     static Action* range(PlayerbotAI* botAI) { return new RangeAction(botAI); }
     static Action* flag(PlayerbotAI* botAI) { return new FlagAction(botAI); }
+    static Action* jump(PlayerbotAI* botAI) { return new JumpAction(botAI); }
     static Action* craft(PlayerbotAI* botAI) { return new SetCraftAction(botAI); }
-    static Action* hire(PlayerbotAI* botAI) { return new HireAction(botAI); }
     static Action* wts(PlayerbotAI* botAI) { return new WtsAction(botAI); }
     static Action* cs(PlayerbotAI* botAI) { return new CustomStrategyEditAction(botAI); }
     static Action* debug(PlayerbotAI* botAI) { return new DebugAction(botAI); }
@@ -244,6 +287,9 @@ private:
     static Action* flee_chat_shortcut(PlayerbotAI* botAI) { return new FleeChatShortcutAction(botAI); }
     static Action* runaway_chat_shortcut(PlayerbotAI* botAI) { return new GoawayChatShortcutAction(botAI); }
     static Action* stay_chat_shortcut(PlayerbotAI* botAI) { return new StayChatShortcutAction(botAI); }
+    static Action* guard_chat_shortcut(PlayerbotAI* botAI) { return new GuardChatShortcutAction(botAI); }
+    static Action* wander_chat_shortcut(PlayerbotAI* botAI) { return new WanderChatShortcutAction(botAI); }
+    static Action* free_chat_shortcut(PlayerbotAI* botAI) { return new FreeChatShortcutAction(botAI); }
     static Action* follow_chat_shortcut(PlayerbotAI* botAI) { return new FollowChatShortcutAction(botAI); }
     static Action* move_from_group_chat_shortcut(PlayerbotAI* botAI) { return new MoveFromGroupChatShortcutAction(botAI); }
     static Action* gb(PlayerbotAI* botAI) { return new GuildBankAction(botAI); }
@@ -296,12 +342,15 @@ private:
     static Action* log(PlayerbotAI* botAI) { return new LogLevelAction(botAI); }
     static Action* los(PlayerbotAI* botAI) { return new TellLosAction(botAI); }
     static Action* rpg_status(PlayerbotAI* botAI) { return new TellRpgStatusAction(botAI); }
+    static Action* doquest(PlayerbotAI* botAI) { return new OnlyQuestsAction(botAI); }
     static Action* rpg_do_quest(PlayerbotAI* botAI) { return new StartRpgDoQuestAction(botAI); }
+    static Action* rpg_only(PlayerbotAI* botAI) { return new RpgOnlyAction(botAI); }
     static Action* aura(PlayerbotAI* botAI) { return new TellAuraAction(botAI); }
     static Action* ll(PlayerbotAI* botAI) { return new LootStrategyAction(botAI); }
     static Action* ss(PlayerbotAI* botAI) { return new SkipSpellsListAction(botAI); }
     static Action* add_all_loot(PlayerbotAI* botAI) { return new AddAllLootAction(botAI); }
     static Action* reset_ai(PlayerbotAI* botAI) { return new ResetAiAction(botAI); }
+    static Action* reset_ai_soft(PlayerbotAI* botAI) { return new ResetAiAction(botAI, /*isFull*/ false); }
     static Action* gossip_hello(PlayerbotAI* botAI) { return new GossipHelloAction(botAI); }
     static Action* give_leader(PlayerbotAI* botAI) { return new GiveLeaderAction(botAI); }
     static Action* cheat(PlayerbotAI* botAI) { return new CheatAction(botAI); }
@@ -310,6 +359,8 @@ private:
     static Action* guild_demote(PlayerbotAI* botAI) { return new GuildDemoteAction(botAI); }
     static Action* guild_remove(PlayerbotAI* botAI) { return new GuildRemoveAction(botAI); }
     static Action* guild_leave(PlayerbotAI* botAI) { return new GuildLeaveAction(botAI); }
+    static Action* guild_join(PlayerbotAI* botAI) { return new GuildJoinAction(botAI); }
+    static Action* guild_leader(PlayerbotAI* botAI) { return new GuildLeaderAction(botAI); }
     static Action* rtsc(PlayerbotAI* botAI) { return new RTSCAction(botAI); }
     static Action* naxx_chat_shortcut(PlayerbotAI* botAI) { return new NaxxChatShortcutAction(botAI); }
     static Action* bwl_chat_shortcut(PlayerbotAI* botAI) { return new BwlChatShortcutAction(botAI); }
@@ -325,6 +376,30 @@ private:
     static Action* roll_action(PlayerbotAI* botAI) { return new RollAction(botAI); }
     static Action* wait_for_attack_time(PlayerbotAI* botAI) { return new SetWaitForAttackTimeAction(botAI); }
     static Action* focus_heal_targets(PlayerbotAI* botAI) { return new SetFocusHealTargetsAction(botAI); }
+    static Action* speak(PlayerbotAI* botAI) { return new SpeakAction(botAI); }
+    static Action* keep_command(PlayerbotAI* botAI) { return new KeepItemAction(botAI); }
+    static Action* bb_command(PlayerbotAI* botAI) { return new BuyBackAction(botAI); }
+    static Action* auction_command(PlayerbotAI* botAI) { return new AuctionCommandAction(botAI); }
+    static Action* ah_command(PlayerbotAI* botAI) { return new AuctionShortcutAction(botAI); }
+    static Action* where_command(PlayerbotAI* botAI) { return new WhereAction(botAI); }
+    static Action* skill_command(PlayerbotAI* botAI) { return new SkillAction(botAI); }
+    static Action* wait_command(PlayerbotAI* botAI) { return new WaitAction(botAI); }
+    static Action* glyph_command(PlayerbotAI* botAI) { return new GlyphAction(botAI); }
+    static Action* follow_target_command(PlayerbotAI* botAI) { return new FollowTargetAction(botAI); }
+    static Action* order_command(PlayerbotAI* botAI) { return new CombatOrderAction(botAI); }
+    static Action* survey_command(PlayerbotAI* botAI) { return new SurveyAction(botAI); }
+    static Action* find_command(PlayerbotAI* botAI) { return new FindObjectAction(botAI); }
+    static Action* get_command(PlayerbotAI* botAI) { return new GetObjectAction(botAI); }
+    static Action* boost_target_command(PlayerbotAI* botAI) { return new SetSpellTargetsAction(botAI, "boost target"); }
+    static Action* revive_target_command(PlayerbotAI* botAI)
+    {
+        return new SetSpellTargetsAction(botAI, "revive target");
+    }
+    static Action* buff_target_command(PlayerbotAI* botAI) { return new SetSpellTargetsAction(botAI, "buff target"); }
+    static Action* save_ai_command(PlayerbotAI* botAI) { return new SaveAiAction(botAI, "save ai"); }
+    static Action* load_ai_command(PlayerbotAI* botAI) { return new SaveAiAction(botAI, "load ai"); }
+    static Action* list_ai_command(PlayerbotAI* botAI) { return new SaveAiAction(botAI, "list ai"); }
+    static Action* quest_reward_command(PlayerbotAI* botAI) { return new QuestRewardAction(botAI); }
 };
 
 #endif

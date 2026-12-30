@@ -9,6 +9,7 @@
 
 #include "AggressiveStrategy.h"
 #include "AttackEnemyPlayersStrategy.h"
+#include "AvoidMobsStrategy.h"
 #include "BattlegroundStrategy.h"
 #include "CastTimeStrategy.h"
 #include "ChatCommandHandlerStrategy.h"
@@ -20,6 +21,7 @@
 #include "DpsAssistStrategy.h"
 #include "DuelStrategy.h"
 #include "EmoteStrategy.h"
+#include "FleeStrategy.h"
 #include "FocusTargetStrategy.h"
 #include "FollowMasterStrategy.h"
 #include "ForceRebuff.h"
@@ -45,16 +47,17 @@
 #include "RangedCombatStrategy.h"
 #include "ReactionStrategy.h"
 #include "ReturnStrategy.h"
-#include "RpgStrategy.h"
+#include "JumpStrategy.h"
 #include "RunawayStrategy.h"
 #include "StayStrategy.h"
+#include "SurviveStrategy.h"
 #include "TankAssistStrategy.h"
 #include "TellTargetStrategy.h"
 #include "ThreatStrategy.h"
-#include "TravelStrategy.h"
 #include "UseFoodStrategy.h"
 #include "UsePotionsStrategy.h"
 #include "WaitForAttackStrategy.h"
+#include "WanderStrategy.h"
 #include "WorldPacketHandlerStrategy.h"
 
 class StrategyContext : public NamedObjectContext<Strategy>
@@ -65,6 +68,7 @@ public:
         creators["racials"] = &StrategyContext::racials;
         creators["loot"] = &StrategyContext::loot;
         creators["gather"] = &StrategyContext::gather;
+        creators["fetch"] = &StrategyContext::fetch;
         creators["emote"] = &StrategyContext::emote;
         creators["passive"] = &StrategyContext::passive;
         creators["aggressive"] = &StrategyContext::aggressive;
@@ -78,7 +82,12 @@ public:
         creators["duel"] = &StrategyContext::duel;
         creators["start duel"] = &StrategyContext::start_duel;
         creators["kite"] = &StrategyContext::kite;
+        creators["flee"] = &StrategyContext::flee;
+        creators["survive"] = &StrategyContext::survive;
+        creators["self heal"] = &StrategyContext::self_heal;
+        creators["call for help"] = &StrategyContext::call_for_help;
         creators["potions"] = &StrategyContext::potions;
+        creators["explosives"] = &StrategyContext::explosives;
         creators["react"] = &StrategyContext::react;
         creators["cast time"] = &StrategyContext::cast_time;
         creators["threat"] = &StrategyContext::threat;
@@ -87,15 +96,13 @@ public:
         creators["pvp"] = &StrategyContext::pvp;
         creators["return"] = &StrategyContext::_return;
         creators["lfg"] = &StrategyContext::lfg;
+        creators["avoid mobs"] = &StrategyContext::avoid_mobs;
         creators["custom"] = &StrategyContext::custom;
         creators["reveal"] = &StrategyContext::reveal;
         creators["collision"] = &StrategyContext::collision;
         creators["rpg"] = &StrategyContext::rpg;
-        creators["new rpg"] = &StrategyContext::new_rpg;
-        creators["travel"] = &StrategyContext::travel;
-        creators["explore"] = &StrategyContext::explore;
-        creators["map"] = &StrategyContext::map;
-        creators["map full"] = &StrategyContext::map_full;
+        creators["new rpg"] = &StrategyContext::rpg;  // its old name
+        creators["rpg jump"] = &StrategyContext::rpg_jump;
         creators["sit"] = &StrategyContext::sit;
         creators["mark rti"] = &StrategyContext::mark_rti;
         creators["adds"] = &StrategyContext::possible_adds;
@@ -129,8 +136,10 @@ public:
         creators["formation"] = &StrategyContext::combat_formation;
         creators["move from group"] = &StrategyContext::move_from_group;
         creators["worldbuff"] = &StrategyContext::world_buff;
-        creators["use bobber"] = &StrategyContext::bobber_strategy;
-        creators["master fishing"] = &StrategyContext::master_fishing;
+        creators["silent"] = &StrategyContext::silent;
+        creators["ai chat"] = &StrategyContext::ai_chat;
+        creators["debug llm"] = &StrategyContext::debug_llm;
+        creators["fish"] = &StrategyContext::fish;
         creators["wait for attack"] = &StrategyContext::wait_for_attack;
         creators["focus heal targets"] = &StrategyContext::focus_heal_targets;
     }
@@ -145,13 +154,19 @@ private:
     static Strategy* focus(PlayerbotAI* botAI) { return new FocusStrategy(botAI); }
     static Strategy* cast_time(PlayerbotAI* botAI) { return new CastTimeStrategy(botAI); }
     static Strategy* potions(PlayerbotAI* botAI) { return new UsePotionsStrategy(botAI); }
+    static Strategy* explosives(PlayerbotAI* botAI) { return new ExplosivesStrategy(botAI); }
     static Strategy* react(PlayerbotAI* botAI) { return new ReactionStrategy(botAI); }
     static Strategy* kite(PlayerbotAI* botAI) { return new KiteStrategy(botAI); }
+    static Strategy* flee(PlayerbotAI* botAI) { return new FleeStrategy(botAI); }
+    static Strategy* survive(PlayerbotAI* botAI) { return new SurviveStrategy(botAI); }
+    static Strategy* self_heal(PlayerbotAI* botAI) { return new SelfHealStrategy(botAI); }
+    static Strategy* call_for_help(PlayerbotAI* botAI) { return new CallForHelpStrategy(botAI); }
     static Strategy* duel(PlayerbotAI* botAI) { return new DuelStrategy(botAI); }
     static Strategy* start_duel(PlayerbotAI* botAI) { return new StartDuelStrategy(botAI); }
     static Strategy* dead(PlayerbotAI* botAI) { return new DeadStrategy(botAI); }
     static Strategy* racials(PlayerbotAI* botAI) { return new RacialsStrategy(botAI); }
     static Strategy* loot(PlayerbotAI* botAI) { return new LootNonCombatStrategy(botAI); }
+    static Strategy* fetch(PlayerbotAI* botAI) { return new FetchStrategy(botAI); }
     static Strategy* gather(PlayerbotAI* botAI) { return new GatherStrategy(botAI); }
     static Strategy* emote(PlayerbotAI* botAI) { return new EmoteStrategy(botAI); }
     static Strategy* passive(PlayerbotAI* botAI) { return new PassiveStrategy(botAI); }
@@ -166,15 +181,12 @@ private:
     static Strategy* pvp(PlayerbotAI* botAI) { return new AttackEnemyPlayersStrategy(botAI); }
     static Strategy* _return(PlayerbotAI* botAI) { return new ReturnStrategy(botAI); }
     static Strategy* lfg(PlayerbotAI* botAI) { return new LfgStrategy(botAI); }
+    static Strategy* avoid_mobs(PlayerbotAI* botAI) { return new AvoidMobsStrategy(botAI); }
     static Strategy* custom(PlayerbotAI* botAI) { return new CustomStrategy(botAI); }
     static Strategy* reveal(PlayerbotAI* botAI) { return new RevealStrategy(botAI); }
     static Strategy* collision(PlayerbotAI* botAI) { return new CollisionStrategy(botAI); }
-    static Strategy* rpg(PlayerbotAI* botAI) { return new RpgStrategy(botAI); }
-    static Strategy* new_rpg(PlayerbotAI* botAI) { return new NewRpgStrategy(botAI); }
-    static Strategy* travel(PlayerbotAI* botAI) { return new TravelStrategy(botAI); }
-    static Strategy* explore(PlayerbotAI* botAI) { return new ExploreStrategy(botAI); }
-    static Strategy* map(PlayerbotAI* botAI) { return new MapStrategy(botAI); }
-    static Strategy* map_full(PlayerbotAI* botAI) { return new MapFullStrategy(botAI); }
+    static Strategy* rpg(PlayerbotAI* botAI) { return new NewRpgStrategy(botAI); }
+    static Strategy* rpg_jump(PlayerbotAI* botAI) { return new RpgJumpStrategy(botAI); }
     static Strategy* sit(PlayerbotAI* botAI) { return new SitStrategy(botAI); }
     static Strategy* possible_adds(PlayerbotAI* botAI) { return new PossibleAddsStrategy(botAI); }
     static Strategy* pull_back(PlayerbotAI* botAI) { return new PullBackStrategy(botAI); }
@@ -204,8 +216,10 @@ private:
     static Strategy* combat_formation(PlayerbotAI* botAI) { return new CombatFormationStrategy(botAI); }
     static Strategy* move_from_group(PlayerbotAI* botAI) { return new MoveFromGroupStrategy(botAI); }
     static Strategy* world_buff(PlayerbotAI* botAI) { return new WorldBuffStrategy(botAI); }
-    static Strategy* bobber_strategy(PlayerbotAI* botAI) { return new UseBobberStrategy(botAI); }
-    static Strategy* master_fishing(PlayerbotAI* botAI) { return new MasterFishingStrategy(botAI); }
+    static Strategy* silent(PlayerbotAI* botAI) { return new SilentStrategy(botAI); }
+    static Strategy* ai_chat(PlayerbotAI* botAI) { return new AiChatStrategy(botAI); }
+    static Strategy* debug_llm(PlayerbotAI* botAI) { return new DebugLlmStrategy(botAI); }
+    static Strategy* fish(PlayerbotAI* botAI) { return new FishStrategy(botAI); }
     static Strategy* wait_for_attack(PlayerbotAI* botAI) { return new WaitForAttackStrategy(botAI); }
     static Strategy* focus_heal_targets(PlayerbotAI* botAI) { return new FocusHealTargetsStrategy(botAI); }
 };
@@ -216,6 +230,7 @@ public:
     MovementStrategyContext() : NamedObjectContext<Strategy>(false, true)
     {
         creators["follow"] = &MovementStrategyContext::follow_master;
+        creators["wander"] = &MovementStrategyContext::wander;
         creators["stay"] = &MovementStrategyContext::stay;
         creators["runaway"] = &MovementStrategyContext::runaway;
         creators["guard"] = &MovementStrategyContext::guard;
@@ -224,6 +239,7 @@ public:
 private:
     static Strategy* guard(PlayerbotAI* botAI) { return new GuardStrategy(botAI); }
     static Strategy* follow_master(PlayerbotAI* botAI) { return new FollowMasterStrategy(botAI); }
+    static Strategy* wander(PlayerbotAI* botAI) { return new WanderStrategy(botAI); }
     static Strategy* stay(PlayerbotAI* botAI) { return new StayStrategy(botAI); }
     static Strategy* runaway(PlayerbotAI* botAI) { return new RunawayStrategy(botAI); }
 };
