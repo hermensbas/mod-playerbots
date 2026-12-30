@@ -7,11 +7,14 @@
 #ifndef PLAYERBOTS_RANDOMPLAYERBOTMGR_H
 #define PLAYERBOTS_RANDOMPLAYERBOTMGR_H
 
+#include "AsyncCallbackProcessor.h"
+#include "DatabaseEnvFwd.h"
 #include "GameTime.h"
 #include "NewRpgInfo.h"
 #include "ObjectGuid.h"
 #include "PlayerbotCommandServer.h"
 #include "PlayerbotMgr.h"
+#include "QueryCallback.h"
 #include <algorithm>
 #include <array>
 #include <mutex>
@@ -75,7 +78,6 @@ struct BattlegroundInfo
 };
 
 class ChatHandler;
-class PerfMonitorOperation;
 class WorldLocation;
 
 struct CachedEvent
@@ -129,31 +131,54 @@ public:
 
     void LogPlayerLocation();
     void UpdateAIInternal(uint32 elapsed, bool minimal = false) override;
+    void UpdateBots();
+    void LoginBots();
+    // The character of a player that lives on its own as a bot while the player is away (AlwaysOnlineAlts). Not the
+    // same character as an altbot: then it is in the list of its player.
+    bool IsFreeAlt(Player* bot) const;
+    // World thread.
+    void LoginFreeAlts();
+    // ".playerbots bot always": makes a character of a player a free one, or ends that. Returns whether it is one now.
+    bool ChangeFreeAlt(ObjectGuid guid);
 
     uint32 activeBots = 0;
     static bool HandlePlayerbotConsoleCommand(ChatHandler* handler, char const* args);
     bool IsRandomBot(Player* bot);
+    // The bot was made a short time ago, and waits for its first level and items.
+    static bool IsNewBot(Player* bot);
+    bool IsHeavyUpdate() const { return _isHeavyUpdate; }
+    // Asks the character database a small question each second, and measures the time until the answer.
+    void UpdateDatabaseDelay();
+    // All saves, and the logins of the players too, wait in the same queue. Then no bot logs in or gets a new level
+    // or a teleport. cmangos waits with the logins from 10 seconds on, and does not save a changed bot then.
+    bool IsDatabaseBusy() const { return _databaseDelay >= 2 * IN_MILLISECONDS; }
     bool IsRandomBot(ObjectGuid::LowType bot);
     bool IsAddclassBot(Player* bot);
     bool IsAddclassBot(ObjectGuid::LowType bot);
     void Randomize(Player* bot);
     void Clear(Player* bot);
     void RandomizeFirst(Player* bot);
-    void RandomizeMin(Player* bot);
     void IncreaseLevel(Player* bot);
     void ScheduleTeleport(uint32 bot, uint32 time = 0);
-    void ScheduleChangeStrategy(uint32 bot, uint32 time = 0);
     void HandleCommand(uint32 type, std::string const text, Player* fromPlayer, std::string channelName = "");
+    // Whether what the player says in this chat reaches the bot: its guild, or somebody nearby.
+    static bool CanHear(Player* bot, uint32 type, Player* player);
     std::string const HandleRemoteCommand(std::string const request);
     void OnPlayerLogout(Player* player);
+    // Takes the player or bot out of the lists. World thread.
+    void ForgetPlayer(Player* player);
     void OnPlayerLogin(Player* player);
     void OnPlayerLoginError(uint32 bot);
     Player* GetRandomPlayer();
-    std::vector<Player*> GetPlayers() { return players; };
+    // It only changes in the world thread, while no map updates.
+    std::vector<Player*> const& GetPlayers() const { return players; }
     PlayerBotMap GetAllBots() { return playerBots; };
     void InitArenaTeams();
-    void PrintStats();
-    void PrintQuestTotals(NewRpgStatistic const& stats);
+    // In the chat of who asks, otherwise in the console and the log.
+    void PrintStats(ChatHandler* handler = nullptr);
+    // For `rndbot zones`: all zones with random bots, the busiest first.
+    void PrintZones(ChatHandler* handler);
+    static void AddQuestTotals(std::vector<std::string>& lines, NewRpgStatistic const& stats);
     NewRpgStatistic CollectQuestStats();
     void PrintQuestStats();
     void ExportQuestStatsToJson();
@@ -165,19 +190,15 @@ public:
     void Refresh(Player* bot);
     void RandomTeleportForLevel(Player* bot);
     void RandomTeleportGrindForLevel(Player* bot);
-    void RandomTeleportForRpg(Player* bot);
     uint32 GetMaxAllowedBotCount();
     bool ProcessBot(Player* player);
     void Revive(Player* player);
-    void ChangeStrategy(Player* player);
-    void ChangeStrategyOnce(Player* player);
     uint32 GetValue(Player* bot, std::string const& type);
     uint32 GetValue(uint32 bot, std::string const& type);
     std::string GetData(uint32 bot, std::string const& type);
     void SetValue(uint32 bot, std::string const& type, uint32 value, std::string const& data = "");
     void SetValue(Player* bot, std::string const& type, uint32 value, std::string const& data = "");
     bool IsSpecPvp(uint32 bot, uint8 cls);
-    void Remove(Player* bot);
     ObjectGuid GetBattleMasterGUID(Player* bot, BattlegroundTypeId bgTypeId);
     CreatureData const* GetCreatureDataByEntry(uint32 entry);
     void LoadBattleMastersCache();
@@ -215,8 +236,6 @@ protected:
 private:
     RandomPlayerbotMgr() : PlayerbotHolder()
     {
-        this->playersLevel = sPlayerbotAIConfig.RandomBotStartingLevel;
-
         if (sPlayerbotAIConfig.Enabled || sPlayerbotAIConfig.RandomBotAutologin)
         {
             PlayerbotCommandServer::instance().Start();
@@ -256,9 +275,27 @@ private:
     bool _isBotInitializing = true;
     bool _isBotLogging = true;
     bool _botCountRolled = false;
+    uint32 _updatesLeft = 0;       // how many bots UpdateBots can still update in this run
+    std::size_t _lastUpdated = 0;  // the place of the last one in the list of the bots
+    bool _isHeavyUpdate = false;   // a bot got a new level, new items or a teleport in this update of the server
+    uint32 _maxOnlineBots = 0;     // LoginBots goes on until this many are online
+    uint32 _lastLogins = 0;
+    std::unordered_set<uint32> _freeAlts;  // It only changes in the world thread, while no map has an update.
+    uint32 _lastFreeAltLogins = 0;
+    QueryCallbackProcessor _databaseQuestions;
+    uint32 _lastQuestion = 0;
+    bool _isWaitingForAnswer = false;
+    uint32 _databaseDelay = 0;  // ms
+    uint32 _lastBusyMessage = 0;
     time_t _nextScheduledCountUpdate = 0;
     uint32 _rolledCountMode = 0;
     NewRpgStatistic rpgStasticTotal;
+    bool IsLoggingIn(uint32 bot) const;
+    void LoadCharacters();
+    void LoadEvents();
+    void LoadFreeAlts();
+    bool _areEventsLoaded = false;
+    // Only with the lock of the cache.
     CachedEvent* FindEvent(uint32 bot, std::string const& event);
     uint32 GetEventValue(uint32 bot, std::string const& event);
     std::string GetEventData(uint32 bot, std::string const& event);
@@ -273,33 +310,35 @@ private:
     time_t DelayLoginBotsTimer;
     time_t printStatsTimer;
     uint32 AddRandomBots();
-    uint32 RemoveRandomBots();
+    uint32 RemoveRandomBots(uint32 maxAllowedBotCount);
+    // How many bots have to make room for bots in the group or guild of a player.
+    uint32 CountMissingBotsOfPlayers();
+    // The places that are left for each class and race, by ClassRaceProb.
+    std::map<std::pair<uint8, uint8>, int32> GetClassRacePlaces();
     uint32 GetScheduledBotCount();
     bool IsRemovableBot(Player* bot);
     bool ProcessBot(uint32 bot);
-    void ScheduleRandomize(uint32 bot, uint32 time);
     void RandomTeleport(Player* bot);
     void RandomTeleport(Player* bot, std::vector<WorldLocation>& locs, bool hearth = false);
-    uint32 GetZoneLevel(uint16 mapId, float teleX, float teleY, float teleZ);
-    void UpdatePlayerZones();
-    std::vector<WorldLocation> GetPlayerZoneTeleportLocations(std::vector<WorldLocation> const& locs, Player* bot);
-    std::vector<WorldLocation> GetPlayerZoneHubLocations(std::vector<WorldLocation> const& hubs, Player* bot);
-    std::set<std::pair<uint32, uint32>> GetPlayerZones();
-    std::vector<WorldLocation> FilterPlayerZoneTeleportLocations(
-        std::vector<WorldLocation> const& locs, Player* bot, std::set<std::pair<uint32, uint32>> const& playerMapZones);
     typedef void (RandomPlayerbotMgr::*ConsoleCommandHandler)(Player*);
     std::vector<Player*> players;
 
-    // std::map<uint32, std::vector<WorldLocation>> rpgLocsCache;
-    std::map<uint32, std::map<uint32, std::vector<WorldLocation>>> rpgLocsCacheLevel;
     std::map<TeamId, std::map<BattlegroundTypeId, std::vector<uint32>>> BattleMastersCache;
     std::unordered_map<uint32, ObjectGuid::LowType> BattleMasterSpawnIds;
     std::unordered_map<uint32, BotEventCache> eventCache;
+    std::mutex _eventCacheLock;  // bots read their values on the map threads
     std::unordered_set<uint32> currentBots;
-    uint32 playersLevel;
-    // Written on the world thread, read from map threads.
-    std::set<std::pair<uint32, uint32>> _playerZones;
-    std::mutex _playerZonesLock;
+    struct CharacterInfo
+    {
+        uint32 guid;
+        uint8 rClass;
+        uint8 rRace;
+    };
+    std::vector<CharacterInfo> _characters;  // that can be a random bot
+    // Whether the manager can choose it for one more place.
+    bool IsFree(CharacterInfo const& character);
+    // The highest level that a bot can have with Init.SyncLevelWithPlayers, or 0: nobody has looked yet (CheckPlayers).
+    uint32 playersLevel{0};
 
     // Account lists
     std::vector<uint32> rndBotTypeAccounts;             // Accounts marked as RNDbot (type 1)

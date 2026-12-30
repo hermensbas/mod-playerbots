@@ -5,19 +5,25 @@
  */
 
 #include "RandomPlayerbotMgr.h"
+#include "AccountMgr.h"
 #include "PlayerbotsDatabase.h"
 #include "AiFactory.h"
 #include "Battleground.h"
 #include "BattlegroundMgr.h"
+#include "BotEventCounter.h"
 #include "Cell.h"
 #include "CellImpl.h"
+#include "CharacterCache.h"
 #include "ChannelMgr.h"
+#include "Chat.h"
 #include "Common.h"
+#include "Config.h"
+#include "Containers.h"
+#include "Corpse.h"
 #include "DBCStores.h"
 #include "DBCStructure.h"
 #include "DatabaseEnv.h"
 #include "Define.h"
-#include "FleeManager.h"
 #include "GridNotifiers.h"
 #include "GridNotifiersImpl.h"
 #include "JsonUtils.h"
@@ -36,19 +42,23 @@
 #include "Position.h"
 #include "RaceMgr.h"
 #include "Random.h"
+#include "RandomBotLevelMgr.h"
 #include "RandomPlayerbotFactory.h"
 #include "ServerFacade.h"
 #include "SharedDefines.h"
 #include "Timer.h"
 #include "TravelMgr.h"
 #include "Unit.h"
+#include "UpdateTime.h"
 #include "World.h"
 #include "WorldSessionMgr.h"
+#include "WorldThread.h"
 #include <algorithm>
 #include <boost/thread/thread.hpp>
 #include <cstdlib>
 #include <ctime>
 #include <iomanip>
+#include <limits>
 #include <random>
 #include <set>
 #include <utility>
@@ -59,6 +69,55 @@ struct GuidClassRaceInfo
     uint32 rClass;
     uint32 rRace;
 };
+
+namespace
+{
+// The bot has the level that it was created with.
+bool HasStartLevel(Player const* bot)
+{
+    return bot->GetLevel() < 3 || (bot->GetLevel() < 56 && bot->getClass() == CLASS_DEATH_KNIGHT);
+}
+
+// The groups and guilds of the players who are online. From cmangos (the login criteria "group" and "guild"): their
+// bots come in first.
+class PlayerCircles
+{
+public:
+    explicit PlayerCircles(std::vector<Player*> const& players)
+    {
+        for (Player* player : players)
+        {
+            if (uint32 const guildId = player->GetGuildId())
+                _guilds.insert(guildId);
+
+            // In a battleground the own group is the original one.
+            for (Group const* group : {player->GetGroup(), player->GetOriginalGroup()})
+                if (group)
+                    for (Group::MemberSlot const& member : group->GetMemberSlots())
+                        _groupMembers.insert(member.guid.GetCounter());
+        }
+    }
+
+    bool IsEmpty() const { return _guilds.empty() && _groupMembers.empty(); }
+    bool IsInGroup(uint32 bot) const { return _groupMembers.contains(bot); }
+    bool HasMember(uint32 bot) const
+    {
+        return IsInGroup(bot) || (!_guilds.empty() && _guilds.contains(sCharacterCache->GetCharacterGuildIdByGuid(
+                                                          ObjectGuid::Create<HighGuid::Player>(bot))));
+    }
+
+private:
+    std::unordered_set<uint32> _guilds;
+    std::unordered_set<uint32> _groupMembers;
+};
+}  // namespace
+
+bool RandomPlayerbotMgr::IsNewBot(Player* bot)
+{
+    constexpr uint32 NEW_BOT_TIME = 30 * MINUTE;
+    return HasStartLevel(bot) && bot->GetTotalPlayedTime() < NEW_BOT_TIME &&
+           !sRandomPlayerbotMgr.GetValue(bot, "level");  // RandomizeFirst can choose level 1 or 2
+}
 
 void PrintStatsThread() { sRandomPlayerbotMgr.PrintStats(); }
 
@@ -226,7 +285,7 @@ void RandomPlayerbotMgr::LogPlayerLocation()
                 out << (bot->IsInCombat() ? "combat" : "safe") << ",";
                 out << (bot->isDead() ? (bot->GetCorpse() ? "ghost" : "dead") : "alive");
 
-                sPlayerbotAIConfig.Log("player_location.csv", out.str().c_str());
+                sPlayerbotAIConfig.Log("player_location.csv", "%s", out.str().c_str());
             }
 
             for (auto i : GetPlayers())
@@ -270,7 +329,7 @@ void RandomPlayerbotMgr::LogPlayerLocation()
                 out << (bot->IsInCombat() ? "combat" : "safe") << ",";
                 out << (bot->isDead() ? (bot->GetCorpse() ? "ghost" : "dead") : "alive");
 
-                sPlayerbotAIConfig.Log("player_location.csv", out.str().c_str());
+                sPlayerbotAIConfig.Log("player_location.csv", "%s", out.str().c_str());
             }
         }
     }
@@ -284,16 +343,13 @@ void RandomPlayerbotMgr::LogPlayerLocation()
 
 void RandomPlayerbotMgr::UpdateAIInternal(uint32 /*elapsed*/, bool /*minimal*/)
 {
-    if (totalPmo)
-        totalPmo->finish();
-
-    totalPmo = sPerfMonitor.start(PERF_MON_TOTAL, "RandomPlayerbotMgr::FullTick");
-
     if (!sPlayerbotAIConfig.RandomBotAutologin || !sPlayerbotAIConfig.Enabled)
+    {
+        // A config reload can switch it off.
+        _updatesLeft = 0;
+        _maxOnlineBots = 0;
         return;
-
-    if (sPlayerbotAIConfig.RandomBotConcentrateInPlayerZone)
-        UpdatePlayerZones();
+    }
 
     /*if (sPlayerbotAIConfig.enablePrototypePerformanceDiff)
     {
@@ -321,7 +377,7 @@ void RandomPlayerbotMgr::UpdateAIInternal(uint32 /*elapsed*/, bool /*minimal*/)
     switch (sPlayerbotAIConfig.RandomBotCountMode)
     {
         case 1:
-            // Mode 1 (variable): roll a count at server start and re-roll it every RandomBotCountChangeMin/MaxInterval.
+            // Mode 1 (variable): roll a count at server start, and again every RandomBotCount.ChangeMin/MaxInterval.
             // The start roll is forced, in case there's a stale count from another mode.
             if (!_botCountRolled || !maxAllowedBotCount || countOutOfRange)
             {
@@ -335,7 +391,7 @@ void RandomPlayerbotMgr::UpdateAIInternal(uint32 /*elapsed*/, bool /*minimal*/)
         case 2:
         {
             // Mode 2 (scheduled): population count is set according to a schedule from GetScheduledBotCount, that
-            // changes on a fixed timing, every RandomBotCountChangeMinInterval.
+            // changes on a fixed timing, every RandomBotCount.ChangeMinInterval.
             time_t now = GameTime::GetGameTime().count();
             if (now >= _nextScheduledCountUpdate)
             {
@@ -357,10 +413,11 @@ void RandomPlayerbotMgr::UpdateAIInternal(uint32 /*elapsed*/, bool /*minimal*/)
     }
 
     GetBots();
-    // Copied deliberately: ProcessBot() erases from currentBots while this is
-    // being iterated below, so the loops must run over a snapshot.
-    std::unordered_set<uint32> availableBots = currentBots;
-    uint32 availableBotCount = availableBots.size();
+    // They are made at the start of the server, so one time is enough: it takes a search for each account.
+    if (_characters.empty())
+        LoadCharacters();
+
+    uint32 availableBotCount = currentBots.size();
     uint32 onlineBotCount = playerBots.size();
 
     uint32 onlineBotFocus = 75;
@@ -377,8 +434,8 @@ void RandomPlayerbotMgr::UpdateAIInternal(uint32 /*elapsed*/, bool /*minimal*/)
     uint32 updateIntervalTurboBoost = _isBotInitializing ? 1 : sPlayerbotAIConfig.RandomBotUpdateInterval;
     SetNextCheckDelay(updateIntervalTurboBoost * (onlineBotFocus + 25) * 10);
 
-    PerfMonitorOperation* pmo = sPerfMonitor.start(
-        PERF_MON_TOTAL,
+    PerfMonitorOperation pmo(
+        PERF_MON_RNDBOT,
         onlineBotCount < maxAllowedBotCount ? "RandomPlayerbotMgr::Login" : "RandomPlayerbotMgr::UpdateAIInternal");
 
     bool realPlayerIsLogged = false;
@@ -423,11 +480,12 @@ void RandomPlayerbotMgr::UpdateAIInternal(uint32 /*elapsed*/, bool /*minimal*/)
 
     // If the randombot population requires a trim this cycle, it is not executed when DisabledWithoutRealPlayer is
     // enabled and there are no real players logged-in. In that case, DisabledWithoutRealPlayer handles logouts.
-    if (availableBotCount > maxAllowedBotCount &&
+    uint32 const wantedBotCount = maxAllowedBotCount - std::min(maxAllowedBotCount, CountMissingBotsOfPlayers());
+    if (availableBotCount > wantedBotCount &&
         (!sPlayerbotAIConfig.DisabledWithoutRealPlayer || realPlayerIsLogged))
-        RemoveRandomBots();
+        RemoveRandomBots(wantedBotCount);
 
-    if (sPlayerbotAIConfig.SyncLevelWithPlayers && !players.empty())
+    if (sPlayerbotAIConfig.InitSyncLevelWithPlayers && !players.empty())
     {
         if (time(nullptr) > (PlayersCheckTimer + 60))
             sRandomPlayerbotMgr.CheckPlayers();
@@ -445,6 +503,7 @@ void RandomPlayerbotMgr::UpdateAIInternal(uint32 /*elapsed*/, bool /*minimal*/)
             sRandomPlayerbotMgr.CheckLfgQueue();
     }
 
+    sBotEventCounter.Update(playerBots);
     if (sPlayerbotAIConfig.RandomBotAutologin && sPlayerbotAIConfig.RandomBotPrintStatsInterval &&
         time(nullptr) > (printStatsTimer + sPlayerbotAIConfig.RandomBotPrintStatsInterval))
     {
@@ -458,65 +517,225 @@ void RandomPlayerbotMgr::UpdateAIInternal(uint32 /*elapsed*/, bool /*minimal*/)
             // activatePrintStatsThread();
         }
     }
-    uint32 updateBots = sPlayerbotAIConfig.RandomBotsPerInterval * onlineBotFocus / 100;
-    uint32 maxNewBots =
-        onlineBotCount < maxAllowedBotCount &&
-                (sPlayerbotAIConfig.DisabledWithoutRealPlayer == false ||
-                 (realPlayerIsLogged && DelayLoginBotsTimer != 0 && time(nullptr) >= DelayLoginBotsTimer))
-            ? maxAllowedBotCount - onlineBotCount
-            : 0;
-    uint32 loginBots = std::min(sPlayerbotAIConfig.RandomBotsPerInterval - updateBots, maxNewBots);
+    uint32 const maxUpdates = sPlayerbotAIConfig.RandomBotsPerInterval;
+    _updatesLeft = maxUpdates ? maxUpdates : std::numeric_limits<uint32>::max();  // see UpdateBots
+    bool const canLogIn = !sPlayerbotAIConfig.DisabledWithoutRealPlayer ||
+                          (realPlayerIsLogged && DelayLoginBotsTimer != 0 && time(nullptr) >= DelayLoginBotsTimer);
+    _maxOnlineBots = canLogIn ? maxAllowedBotCount : 0;  // see LoginBots
 
-    if (!availableBots.empty())
-    {
-        // Update bots
-        for (auto bot : availableBots)
-        {
-            if (!GetPlayerBot(bot))
-                continue;
-
-            if (ProcessBot(bot))
-            {
-                updateBots--;
-            }
-
-            if (!updateBots)
-                break;
-        }
-
-        if (loginBots && botLoading.empty())
-        {
-            loginBots += updateBots;
-            loginBots = std::min(loginBots, maxNewBots);
-
-            LOG_DEBUG("playerbots", "{} new bots prepared to login", loginBots);
-
-            // Log in bots
-            for (auto bot : availableBots)
-            {
-                if (GetPlayerBot(bot))
-                    continue;
-
-                if (ProcessBot(bot))
-                {
-                    loginBots--;
-                }
-
-                if (!loginBots)
-                    break;
-            }
-
-            DelayLoginBotsTimer = 0;
-        }
-    }
-
-    if (pmo)
-        pmo->finish();
+    pmo.Finish();
 
     if (sPlayerbotAIConfig.HasLog("player_location.csv"))
     {
         LogPlayerLocation();
     }
+}
+
+// The bots that are due get their update, from where the last run stopped, so that each bot has its turn. A new level,
+// new items or a teleport take a lot of time, and all maps wait for it. So only one bot gets that in an update of the
+// server, and the run goes on in the next one.
+void RandomPlayerbotMgr::UpdateBots()
+{
+    _isHeavyUpdate = false;
+    if (!_updatesLeft || IsDatabaseBusy())
+        return;
+
+    std::vector<uint32> const bots(currentBots.begin(), currentBots.end());  // ProcessBot() erases from currentBots
+    for (std::size_t i = 0; i < bots.size() && _updatesLeft; ++i)
+    {
+        _lastUpdated = (_lastUpdated + 1) % bots.size();
+        uint32 const bot = bots[_lastUpdated];
+        if (!GetPlayerBot(bot))
+            continue;
+
+        if (ProcessBot(bot))
+            --_updatesLeft;
+
+        if (_isHeavyUpdate)
+            return;
+    }
+
+    _updatesLeft = 0;
+}
+
+void RandomPlayerbotMgr::UpdateDatabaseDelay()
+{
+    if (!sPlayerbotAIConfig.Enabled)
+        return;
+
+    _databaseQuestions.ProcessReadyCallbacks();
+    uint32 const waitTime = GetMSTimeDiffToNow(_lastQuestion);
+    if (_isWaitingForAnswer)
+    {
+        _databaseDelay = std::max(_databaseDelay, waitTime);
+        if (IsDatabaseBusy() && GetMSTimeDiffToNow(_lastBusyMessage) > MINUTE * IN_MILLISECONDS)
+        {
+            _lastBusyMessage = getMSTime();
+            LOG_INFO("playerbots", "The character database is busy ({} ms). Bots wait with logins, levels and items.",
+                     _databaseDelay);
+        }
+
+        return;
+    }
+
+    if (waitTime < IN_MILLISECONDS)
+        return;
+
+    _isWaitingForAnswer = true;
+    _lastQuestion = getMSTime();
+    _databaseQuestions.AddCallback(CharacterDatabase.AsyncQuery("SELECT 1").WithCallback(
+        [this](QueryResult /*result*/)
+        {
+            _databaseDelay = GetMSTimeDiffToNow(_lastQuestion);
+            _isWaitingForAnswer = false;
+        }));
+}
+
+// Logs in some bots in each second, until enough of them are online. The limits come from cmangos.
+void RandomPlayerbotMgr::LoginBots()
+{
+    if (IsDatabaseBusy())
+        return;
+
+    // The characters of players are more than the number in the configuration.
+    uint32 const freeAlts =
+        std::count_if(_freeAlts.begin(), _freeAlts.end(), [this](uint32 alt) { return GetPlayerBot(alt) != nullptr; });
+    uint32 const onlineBots = playerBots.size() - freeAlts;
+    if (onlineBots >= _maxOnlineBots || !botLoading.empty() || GetMSTimeDiffToNow(_lastLogins) < IN_MILLISECONDS)
+        return;
+
+    _lastLogins = getMSTime();
+    uint32 loginsLeft = std::max<uint32>(1, sPlayerbotAIConfig.RandomBotMaxLoginsPerSecond);
+    loginsLeft = std::min(loginsLeft, _maxOnlineBots - onlineBots);
+
+    std::vector<uint32> bots;
+    for (uint32 const bot : currentBots)
+        if (!GetPlayerBot(bot))
+            bots.push_back(bot);
+
+    // By chance, so that both sides come in, and a character that cannot log in does not hold up the others.
+    Acore::Containers::RandomShuffle(bots);
+    PlayerCircles const circles(players);
+    std::stable_partition(bots.begin(), bots.end(), [&circles](uint32 bot) { return circles.HasMember(bot); });
+    std::stable_partition(bots.begin(), bots.end(), [&circles](uint32 bot) { return circles.IsInGroup(bot); });
+    for (uint32 const bot : bots)
+        if (ProcessBot(bot) && !--loginsLeft)
+            break;
+}
+
+// The values of the event "always".
+static constexpr uint32 ALWAYS_ONLINE = 1;
+static constexpr uint32 NOT_ALWAYS_ONLINE = 2;
+
+bool RandomPlayerbotMgr::IsFreeAlt(Player* bot) const
+{
+    return bot && _freeAlts.contains(bot->GetGUID().GetCounter()) && GetPlayerBot(bot->GetGUID());
+}
+
+// From cmangos (LoginFreeBots). There the character is its own master, as with ".bot self". Here it has none: a
+// character that is its own master counts as a player who is online.
+void RandomPlayerbotMgr::LoginFreeAlts()
+{
+    // Its player can come back at once with another character, or with the same one.
+    constexpr uint32 INTERVAL = 10 * IN_MILLISECONDS;
+    if (_freeAlts.empty() || !sPlayerbotAIConfig.Enabled || GetMSTimeDiffToNow(_lastFreeAltLogins) < INTERVAL ||
+        IsDatabaseBusy())
+        return;
+
+    if (sPlayerbotAIConfig.DisabledWithoutRealPlayer && !sWorldSessionMgr->GetActiveAndQueuedSessionCount())
+        return;
+
+    _lastFreeAltLogins = getMSTime();
+    uint32 loginsLeft = std::max<uint32>(1, sPlayerbotAIConfig.RandomBotMaxLoginsPerSecond);
+    for (uint32 const alt : _freeAlts)
+    {
+        if (IsLoggingIn(alt) || GetEventValue(alt, "login error"))
+            continue;
+
+        AddPlayerBot(ObjectGuid::Create<HighGuid::Player>(alt), 0);
+        if (!--loginsLeft)
+            break;
+    }
+}
+
+bool RandomPlayerbotMgr::ChangeFreeAlt(ObjectGuid guid)
+{
+    constexpr uint32 FOREVER = 0;
+    uint32 const character = guid.GetCounter();
+    bool const isFree = !_freeAlts.contains(character);
+    SetEventValue(character, "always", isFree ? ALWAYS_ONLINE : NOT_ALWAYS_ONLINE, FOREVER);
+    if (isFree)
+        _freeAlts.insert(character);
+    else
+    {
+        LogoutPlayerBot(guid);
+        _freeAlts.erase(character);
+    }
+
+    return isFree;
+}
+
+void RandomPlayerbotMgr::LoadFreeAlts()
+{
+    // After a reload some no longer belong to them. They log out before anything treats them as a random bot.
+    if (!sPlayerbotAIConfig.AlwaysOnlineAlts)
+    {
+        for (uint32 const character : _freeAlts)
+            LogoutPlayerBot(ObjectGuid::Create<HighGuid::Player>(character));
+
+        _freeAlts.clear();
+        return;
+    }
+
+    std::unordered_set<uint32> const before = std::exchange(_freeAlts, {});
+
+    auto const add = [this](ObjectGuid guid)
+    {
+        uint32 const accountId = sCharacterCache->GetCharacterAccountIdByGuid(guid);
+        if (accountId && !sPlayerbotAIConfig.IsInRandomAccountList(accountId))
+            _freeAlts.insert(guid.GetCounter());
+    };
+
+    for (std::string name : sPlayerbotAIConfig.AlwaysOnlineAltsCharacters)
+        if (normalizePlayerName(name))
+            add(sCharacterCache->GetCharacterGuidByName(name));
+
+    for (std::string const& account : sPlayerbotAIConfig.AlwaysOnlineAltsAccounts)
+    {
+        uint32 const accountId = AccountMgr::GetId(account);
+        QueryResult result =
+            accountId ? CharacterDatabase.Query("SELECT guid FROM characters WHERE account = {}", accountId) : nullptr;
+        if (!result)
+            continue;
+
+        do
+        {
+            add(ObjectGuid::Create<HighGuid::Player>(result->Fetch()->Get<uint32>()));
+        } while (result->NextRow());
+    }
+
+    // What the players chose with ".playerbots bot always" comes before the settings.
+    {
+        std::lock_guard<std::mutex> guard(_eventCacheLock);
+        for (auto const& [character, cache] : eventCache)
+        {
+            auto const choice = cache.events.find("always");
+            if (choice == cache.events.end())
+                continue;
+
+            if (choice->second.value == ALWAYS_ONLINE)
+                add(ObjectGuid::Create<HighGuid::Player>(character));
+            else
+                _freeAlts.erase(character);
+        }
+    }
+
+    for (uint32 const character : before)
+        if (!_freeAlts.contains(character))
+            LogoutPlayerBot(ObjectGuid::Create<HighGuid::Player>(character));
+
+    LOG_INFO("playerbots", "{} characters of players are in the world as bots while their player is away.",
+             _freeAlts.size());
 }
 
 // void RandomPlayerbotMgr::ScaleBotActivity()
@@ -540,8 +759,8 @@ void RandomPlayerbotMgr::UpdateAIInternal(uint32 /*elapsed*/, bool /*minimal*/)
 // }
 
 // Assigns accounts as RNDbot accounts (type 1) based on MaxRandomBots, and assigns accounts as AddClass
-// accounts (type 2) based AddClassAccountPoolSize. Type 1 and 2 assignments are permenant, unless MaxRandomBots
-// or AddClassAccountPoolSize are set to 0. If so, their associated accounts will be unassigned (type 0)
+// accounts (type 2) based AddClass.AccountPoolSize. Type 1 and 2 assignments are permenant, unless MaxRandomBots
+// or AddClass.AccountPoolSize are set to 0. If so, their associated accounts will be unassigned (type 0)
 void RandomPlayerbotMgr::AssignAccountTypes()
 {
     LOG_INFO("playerbots", "Assigning account types for random bot accounts...");
@@ -670,6 +889,19 @@ void RandomPlayerbotMgr::AssignAccountTypes()
             LOG_ERROR("playerbots", "Not enough unassigned accounts to fulfill AddClass requirements. Need {} more accounts.", toAssign - assigned);
     }
 
+    // The numbers of ClassRaceProb need a choice of characters, so all other accounts are for random bots too.
+    if (!sPlayerbotAIConfig.ClassRaceProb.empty() && sPlayerbotAIConfig.MaxRandomBots > 0)
+        for (auto& [accountId, accountType] : currentAssignments)
+            if (accountType == 0)
+            {
+                PlayerbotsDatabasePreparedStatement* stmt =
+                    PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_UPD_ACCOUNT_TYPE);
+                stmt->SetData(0, uint8(1));
+                stmt->SetData(1, accountId);
+                PlayerbotsDatabase.DirectExecute(stmt);
+                accountType = 1;
+            }
+
     // Populate filtered account lists with ALL accounts of each type
     for (auto const& [accountId, accountType] : currentAssignments)
     {
@@ -698,11 +930,91 @@ bool RandomPlayerbotMgr::IsAddClassAccount(uint32 accountId) const
            addClassTypeAccounts.end();
 }
 
-// Logs-in bots in 4 phases. Phase 1 logs Alliance bots up to how much is expected according to the faction ratio,
+// All characters from every RNDbot account.
+void RandomPlayerbotMgr::LoadCharacters()
+{
+    for (uint32 accountId : rndBotTypeAccounts)
+    {
+        CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_ACCOUNT_INFO_CHARS);
+        stmt->SetData(0, accountId);
+        PreparedQueryResult result = CharacterDatabase.Query(stmt);
+        if (!result)
+            continue;
+
+        do
+        {
+            Field* fields = result->Fetch();
+            CharacterInfo info;
+            info.guid = fields[0].Get<uint32>();
+            info.rRace = fields[3].Get<uint8>();
+            info.rClass = fields[4].Get<uint8>();
+            _characters.push_back(info);
+        } while (result->NextRow());
+    }
+}
+
+bool RandomPlayerbotMgr::IsFree(CharacterInfo const& character)
+{
+    return !currentBots.contains(character.guid) && !GetEventValue(character.guid, "add") &&
+           !GetEventValue(character.guid, "login error") && !GetPlayerBot(character.guid) &&
+           (!sPlayerbotAIConfig.DisableDeathKnightLogin || character.rClass != CLASS_DEATH_KNIGHT);
+}
+
+uint32 RandomPlayerbotMgr::CountMissingBotsOfPlayers()
+{
+    PlayerCircles const circles(players);
+    if (circles.IsEmpty())
+        return 0;
+
+    uint32 const missing = std::count_if(_characters.begin(), _characters.end(),
+                                         [this, &circles](CharacterInfo const& character)
+                                         { return circles.HasMember(character.guid) && IsFree(character); });
+    if (!missing)
+        return 0;
+
+    uint32 const others = std::count_if(currentBots.begin(), currentBots.end(),
+                                        [&circles](uint32 bot) { return !circles.HasMember(bot); });
+    return std::min(missing, others);
+}
+
+// From cmangos (classRaceAllowed), but the numbers count within a side: RandomBotAllianceRatio says how big it is.
+std::map<std::pair<uint8, uint8>, int32> RandomPlayerbotMgr::GetClassRacePlaces()
+{
+    double const maxBots = GetEventValue(0, "bot_count");
+    double const totalRatio = sPlayerbotAIConfig.RandomBotAllianceRatio + sPlayerbotAIConfig.RandomBotHordeRatio;
+    double const allianceBots = maxBots * sPlayerbotAIConfig.RandomBotAllianceRatio / totalRatio;
+
+    double allianceTotal = 0.0;
+    double hordeTotal = 0.0;
+    for (auto const& [classAndRace, number] : sPlayerbotAIConfig.ClassRaceProb)
+        (IsAlliance(classAndRace.second) ? allianceTotal : hordeTotal) += number;
+
+    std::map<std::pair<uint8, uint8>, int32> places;
+    for (auto const& [classAndRace, number] : sPlayerbotAIConfig.ClassRaceProb)
+    {
+        if (!number)
+            continue;
+
+        double const wanted = IsAlliance(classAndRace.second) ? allianceBots * number / allianceTotal
+                                                              : (maxBots - allianceBots) * number / hordeTotal;
+        // A part of a bot is a chance, so that rare ones are there with few bots too.
+        places[classAndRace] = int32(wanted + frand(0.0f, 1.0f));
+    }
+
+    for (CharacterInfo const& character : _characters)
+        if (currentBots.contains(character.guid))
+            --places[{character.rClass, character.rRace}];
+
+    return places;
+}
+
+// First the bots in the group or guild of a player who is online (from cmangos), without a look at their faction.
+// Then the numbers of ClassRaceProb, when there are any (from cmangos).
+// Then it logs-in bots in 4 phases. Phase 1 logs Alliance bots up to how much is expected according to the faction ratio,
 // and Phase 2 logs-in the remainder Horde bots to reach the total maxAllowedBotCount. If maxAllowedBotCount is not
 // reached after Phase 2, the function goes back to log-in Alliance bots and reach maxAllowedBotCount. This is done
 // because not every account is guaranteed 5A/5H bots, so the true ratio might be skewed by a few percentages.
-// Finally, Phase 4 is reached if and only if the value of RandomBotAccountCount is lower than it should.
+// Finally, Phase 4 is reached if and only if the value of RandomBotAccount.Count is lower than it should.
 uint32 RandomPlayerbotMgr::AddRandomBots()
 {
     uint32 maxAllowedBotCount = GetEventValue(0, "bot_count");
@@ -710,9 +1022,8 @@ uint32 RandomPlayerbotMgr::AddRandomBots()
 
     if (currentBots.size() < maxAllowedBotCount)
     {
-        // Calculate how many bots to add
+        // Choose all missing bots at once, as in cmangos. LoginBots logs them in, some in each second.
         maxAllowedBotCount -= currentBots.size();
-        maxAllowedBotCount = std::min(sPlayerbotAIConfig.RandomBotsPerInterval, maxAllowedBotCount);
 
         // Single RNG instance for all shuffling
         std::mt19937 rng(std::chrono::steady_clock::now().time_since_epoch().count());
@@ -727,38 +1038,8 @@ uint32 RandomPlayerbotMgr::AddRandomBots()
         if (remainder && urand(1, totalRatio) <= remainder)
             allowedAllianceCount++;
 
-        // Pre-map all characters from every RNDbot account.
-        struct CharacterInfo
-        {
-            uint32 guid;
-            uint8 rClass;
-            uint8 rRace;
-            uint32 accountId;
-        };
-        std::vector<CharacterInfo> allCharacters;
-
-        for (uint32 accountId : rndBotTypeAccounts)
-        {
-            CharacterDatabasePreparedStatement* stmt =
-                CharacterDatabase.GetPreparedStatement(CHAR_SEL_ACCOUNT_INFO_CHARS);
-            stmt->SetData(0, accountId);
-            PreparedQueryResult result = CharacterDatabase.Query(stmt);
-            if (!result)
-                continue;
-
-            do
-            {
-                Field* fields = result->Fetch();
-                CharacterInfo info;
-                info.guid = fields[0].Get<uint32>();
-                info.rRace = fields[3].Get<uint8>();
-                info.rClass = fields[4].Get<uint8>();
-                info.accountId = accountId;
-                allCharacters.push_back(info);
-            } while (result->NextRow());
-        }
-
         // Shuffle for class balance
+        std::vector<CharacterInfo> allCharacters = _characters;
         std::shuffle(allCharacters.begin(), allCharacters.end(), rng);
 
         // Separate characters by faction for phased login
@@ -767,6 +1048,9 @@ uint32 RandomPlayerbotMgr::AddRandomBots()
 
         for (auto const& charInfo : allCharacters)
         {
+            if (!sPlayerbotAIConfig.IsClassRaceAllowed(charInfo.rClass, charInfo.rRace))
+                continue;
+
             if (IsAlliance(charInfo.rRace))
                 allianceChars.push_back(charInfo);
 
@@ -777,10 +1061,7 @@ uint32 RandomPlayerbotMgr::AddRandomBots()
         // Lambda to handle bot login logic
         auto tryLoginBot = [&](CharacterInfo const& charInfo) -> bool
         {
-            if (GetEventValue(charInfo.guid, "add") ||
-                GetPlayerBot(charInfo.guid) ||
-                currentBots.contains(charInfo.guid) ||
-                (sPlayerbotAIConfig.DisableDeathKnightLogin && charInfo.rClass == CLASS_DEATH_KNIGHT))
+            if (!IsFree(charInfo))
                 return false;
 
             SetEventValue(charInfo.guid, "add", 1, YEAR);
@@ -788,6 +1069,52 @@ uint32 RandomPlayerbotMgr::AddRandomBots()
 
             return true;
         };
+
+        PlayerCircles const circles(players);
+        for (auto const& charInfo : allCharacters)
+        {
+            if (!maxAllowedBotCount)
+                break;
+
+            if (circles.HasMember(charInfo.guid) && tryLoginBot(charInfo))
+            {
+                maxAllowedBotCount--;
+                if (allowedAllianceCount && (IsAlliance(charInfo.rRace) || allowedAllianceCount > maxAllowedBotCount))
+                    allowedAllianceCount--;
+            }
+        }
+
+        if (!sPlayerbotAIConfig.ClassRaceProb.empty())
+        {
+            std::map<std::pair<uint8, uint8>, int32> places = GetClassRacePlaces();
+            for (auto const& charInfo : allCharacters)
+            {
+                bool const isAlliance = IsAlliance(charInfo.rRace);
+                uint32 const allowedOfSide =
+                    isAlliance ? allowedAllianceCount : maxAllowedBotCount - allowedAllianceCount;
+                int32& placesLeft = places[{charInfo.rClass, charInfo.rRace}];
+                if (placesLeft <= 0 || !allowedOfSide || !tryLoginBot(charInfo))
+                    continue;
+
+                placesLeft--;
+                maxAllowedBotCount--;
+                if (isAlliance)
+                    allowedAllianceCount--;
+            }
+
+            int32 missing = 0;
+            for (auto const& [classAndRace, placesLeft] : places)
+                missing += std::max(placesLeft, 0);
+
+            static bool isMissingShown = false;
+            if (missing && maxAllowedBotCount && !isMissingShown)
+            {
+                isMissingShown = true;
+                LOG_WARN("playerbots",
+                         "ClassRaceProb: there are not enough characters for {} bots, others take their place. A "
+                         "higher RandomBotAccount.Count makes more.", missing);
+            }
+        }
 
         // PHASE 1: Log-in Alliance bots up to allowedAllianceCount
         for (auto const& charInfo : allianceChars)
@@ -833,9 +1160,9 @@ uint32 RandomPlayerbotMgr::AddRandomBots()
                 int divisor = RandomPlayerbotFactory::CalculateAvailableCharsPerAccount();
                 uint32 moreAccountsNeeded = (maxAllowedBotCount + divisor - 1) / divisor;
                 LOG_ERROR("playerbots",
-                          "Can't log-in all the requested bots. Try increasing RandomBotAccountCount in your conf file.\n"
+                          "Can't log-in all the requested bots. Try increasing RandomBotAccount.Count in your conf file.\n"
                           "{} more accounts needed.", moreAccountsNeeded);
-                missingBotsTimer = 0;   // Reset timer so error is not spammed every tick
+                missingBotsTimer = time(nullptr) + HOUR;  // The next message comes after an hour
             }
         }
         else
@@ -872,7 +1199,8 @@ bool RandomPlayerbotMgr::IsRemovableBot(Player* bot)
     // Controlled by a real player. IsRandomBot is not enough if a real player is logged into a randombot.
     if (PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot))
     {
-        if (botAI->HasGameClientMaster())
+        // A player would see how it vanishes.
+        if (botAI->HasGameClientMaster() || botAI->HasPlayerNearby())
             return false;
     }
 
@@ -891,16 +1219,35 @@ bool RandomPlayerbotMgr::IsRemovableBot(Player* bot)
 }
 
 // Logs out randombots when the online population is above the target count for this cycle.
-uint32 RandomPlayerbotMgr::RemoveRandomBots()
+uint32 RandomPlayerbotMgr::RemoveRandomBots(uint32 maxAllowedBotCount)
 {
-    uint32 maxAllowedBotCount = GetEventValue(0, "bot_count");
-
     if (currentBots.size() <= maxAllowedBotCount)
         return 0;
 
-    // Per-tick cap keeps the downsize gradual, matching how AddRandomBots throttles logins.
-    uint32 toRemove = std::min(sPlayerbotAIConfig.RandomBotsPerInterval,
-                               (uint32)(currentBots.size() - maxAllowedBotCount));
+    // The bots in the group or guild of a player go last.
+    PlayerCircles const circles(players);
+    bool const hasOthers = std::any_of(currentBots.begin(), currentBots.end(),
+                                       [&circles](uint32 bot) { return !circles.HasMember(bot); });
+    auto const isKept = [&circles, hasOthers](uint32 bot) { return hasOthers && circles.HasMember(bot); };
+
+    // First the bots that were chosen and are not in the world yet, by chance, so that no side loses more of them.
+    std::vector<uint32> offlineBots;
+    for (uint32 const bot : currentBots)
+        if (!GetPlayerBot(bot) && !IsLoggingIn(bot) && !isKept(bot))
+            offlineBots.push_back(bot);
+
+    Acore::Containers::RandomShuffle(offlineBots);
+    for (uint32 const bot : offlineBots)
+    {
+        SetEventValue(bot, "add", 0, 0);
+        currentBots.erase(bot);
+        if (currentBots.size() <= maxAllowedBotCount)
+            return 0;
+    }
+
+    // Per-tick cap keeps the downsize gradual: a logout saves the bot.
+    uint32 const maxLogouts = std::max<uint32>(1, sPlayerbotAIConfig.RandomBotMaxLoginsPerSecond);
+    uint32 toRemove = std::min<uint32>(maxLogouts, currentBots.size() - maxAllowedBotCount);
 
     // Ineligible bots still count toward their faction, as they keep occupying its share.
     std::vector<ObjectGuid> allianceBots;
@@ -918,7 +1265,7 @@ uint32 RandomPlayerbotMgr::RemoveRandomBots()
         else
             onlineHorde++;
 
-        if (!IsRemovableBot(bot))
+        if (!IsRemovableBot(bot) || isKept(guid.GetCounter()))
             continue;
 
         if (isAlliance)
@@ -974,8 +1321,8 @@ uint32 RandomPlayerbotMgr::RemoveRandomBots()
     return toLogout.size();
 }
 
-// Population target for RandomBotCountMode 2: a 24 hour cycle ramping from MinRandomBots at RandomBotCountMinTime
-// up to MaxRandomBots at RandomBotCountMaxTime, then back down. The target population count is calculated from the
+// Population target for RandomBotCount.Mode 2: a 24 hour cycle ramping from MinRandomBots at RandomBotCount.MinTime
+// up to MaxRandomBots at RandomBotCount.MaxTime, then back down. The target population count is calculated from the
 // clock at each interval, so the count is never desynced by a server shutdown/restart.
 uint32 RandomPlayerbotMgr::GetScheduledBotCount()
 {
@@ -1510,6 +1857,10 @@ void RandomPlayerbotMgr::CheckLfgQueue()
     LOG_DEBUG("playerbots", "LFG Queue check finished");
 }
 
+// Init.SyncLevelWithPlayers
+constexpr uint32 MAX_LEVELS_ABOVE_PLAYERS = 3;
+constexpr uint32 MAX_LEVELS_BELOW_PLAYERS = 3;
+
 void RandomPlayerbotMgr::CheckPlayers()
 {
     if (!PlayersCheckTimer || time(nullptr) > (PlayersCheckTimer + 60))
@@ -1517,9 +1868,8 @@ void RandomPlayerbotMgr::CheckPlayers()
 
     LOG_INFO("playerbots", "Checking Players...");
 
-    if (!playersLevel)
-        playersLevel = sPlayerbotAIConfig.RandomBotStartingLevel;
-
+    // As in cmangos up and down: the highest player who is online now.
+    uint32 newLevel = 0;
     for (std::vector<Player*>::iterator i = players.begin(); i != players.end(); ++i)
     {
         Player* player = *i;
@@ -1530,14 +1880,18 @@ void RandomPlayerbotMgr::CheckPlayers()
         // if (player->GetSession()->GetSecurity() > SEC_PLAYER)
         //     continue;
 
-        if (player->GetLevel() > playersLevel)
-            playersLevel = player->GetLevel() + 3;
+        newLevel = std::max<uint32>(newLevel, player->GetLevel());
     }
 
-    LOG_INFO("playerbots", "Max player level is {}, max bot level set to {}", playersLevel - 3, playersLevel);
-}
+    // A game master can have a higher one.
+    newLevel = std::min(newLevel, sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL));
 
-void RandomPlayerbotMgr::ScheduleRandomize(uint32 bot, uint32 time) { SetEventValue(bot, "randomize", 1, time); }
+    // Without a player the last one counts.
+    if (newLevel)
+        playersLevel = newLevel + MAX_LEVELS_ABOVE_PLAYERS;
+
+    LOG_INFO("playerbots", "Max player level is {}, max bot level set to {}", newLevel, playersLevel);
+}
 
 void RandomPlayerbotMgr::ScheduleTeleport(uint32 bot, uint32 time)
 {
@@ -1545,15 +1899,6 @@ void RandomPlayerbotMgr::ScheduleTeleport(uint32 bot, uint32 time)
         time = 60 + urand(sPlayerbotAIConfig.RandomBotUpdateInterval, sPlayerbotAIConfig.RandomBotUpdateInterval * 3);
 
     SetEventValue(bot, "teleport", 1, time);
-}
-
-void RandomPlayerbotMgr::ScheduleChangeStrategy(uint32 bot, uint32 time)
-{
-    if (!time)
-        time = urand(sPlayerbotAIConfig.MinRandomBotChangeStrategyTime,
-                     sPlayerbotAIConfig.MaxRandomBotChangeStrategyTime);
-
-    SetEventValue(bot, "change_strategy", 1, time);
 }
 
 bool RandomPlayerbotMgr::ProcessBot(uint32 bot)
@@ -1587,33 +1932,29 @@ bool RandomPlayerbotMgr::ProcessBot(uint32 bot)
     if (!player)
     {
         AddPlayerBot(botGUID, 0);
-        randomTime = urand(1, 2);
+        if (!IsLoggingIn(bot))
+        {
+            OnPlayerLoginError(bot);
+            return false;
+        }
 
-        uint32 randomBotUpdateInterval = _isBotInitializing ? 1 : sPlayerbotAIConfig.RandomBotUpdateInterval;
-        randomTime = urand(std::max(5, static_cast<int>(randomBotUpdateInterval * 0.5)),
-                           std::max(12, static_cast<int>(randomBotUpdateInterval * 2)));
+        // As in cmangos: a new level, items and a teleport come with the first update, some minutes after the login.
+        // Each bot has its own moment, so they do not come for all bots at once.
+        randomTime = urand(sPlayerbotAIConfig.MinRandomBotReviveTime, sPlayerbotAIConfig.MaxRandomBotReviveTime);
         SetEventValue(bot, "update", 1, randomTime);
-
-        // do not randomize or teleport immediately after server start (prevent lagging)
-        if (!GetEventValue(bot, "randomize"))
-        {
-            randomTime = urand(3, std::max(4, static_cast<int>(randomBotUpdateInterval * 0.4)));
-            ScheduleRandomize(bot, randomTime);
-        }
-        if (!GetEventValue(bot, "teleport"))
-        {
-            randomTime = urand(std::max(7, static_cast<int>(randomBotUpdateInterval * 0.7)),
-                               std::max(14, static_cast<int>(randomBotUpdateInterval * 1.4)));
-            ScheduleTeleport(bot, randomTime);
-        }
 
         return true;
     }
 
-    if (!player->IsInWorld())
+    // Its turn comes again. A bot that is being teleported would get a new level, but not go to its area.
+    if (!player->IsInWorld() || player->IsBeingTeleported() || player->GetSession()->IsLoggingOut())
         return false;
 
     if (player->GetGroup() || player->HasUnitState(UNIT_STATE_IN_FLIGHT))
+        return false;
+
+    // A new bot gets its first level right after the fight, and not at its next turn.
+    if (IsNewBot(player) && player->IsInCombat())
         return false;
 
     uint32 update = GetEventValue(bot, "update");
@@ -1636,14 +1977,18 @@ bool RandomPlayerbotMgr::ProcessBot(uint32 bot)
                     update = false;
             }
 
-            // if (botAI->HasPlayerNearby(sPlayerbotAIConfig.GrindDistance))
-            //     update = false;
+            // Not while a player can see it (cmangos).
+            if (botAI->HasPlayerNearby())
+                update = false;
         }
 
         if (update)
-            ProcessBot(player);
+            _isHeavyUpdate = ProcessBot(player);
 
-        randomTime = urand(sPlayerbotAIConfig.MinRandomBotReviveTime, sPlayerbotAIConfig.MaxRandomBotReviveTime);
+        // The rhythm of cmangos: 1 to 25 minutes. With 3000 bots that is 4 updates in a second. A bot that is dead, or
+        // waits for its first level, has its next turn after 1 to 5 minutes.
+        uint32 const calm = player->isDead() || IsNewBot(player) ? 1 : 5;
+        randomTime = urand(sPlayerbotAIConfig.MinRandomBotReviveTime, sPlayerbotAIConfig.MaxRandomBotReviveTime * calm);
         SetEventValue(bot, "update", 1, randomTime);
 
         return true;
@@ -1670,13 +2015,17 @@ bool RandomPlayerbotMgr::ProcessBot(Player* bot)
     // if death revive
     if (bot->isDead())
     {
-        if (!GetEventValue(botId, "dead"))
+        // The mark belongs to one death. Otherwise a bot that came back to life by itself is revived at once, without the
+        // time to run to its corpse, when it dies again.
+        Corpse const* corpse = bot->GetCorpse();
+        uint32 const death = corpse ? uint32(corpse->GetGhostTime()) : 1;
+        if (GetEventValue(botId, "dead") != death)
         {
             uint32 randomTime =
                 urand(sPlayerbotAIConfig.MinRandomBotReviveTime, sPlayerbotAIConfig.MaxRandomBotReviveTime);
             LOG_DEBUG("playerbots", "Mark bot {} as dead, will be revived in {}s.", bot->GetName().c_str(),
                       randomTime);
-            SetEventValue(botId, "dead", 1, DAY);
+            SetEventValue(botId, "dead", death, DAY);
             SetEventValue(botId, "revive", 1, randomTime);
             return false;
         }
@@ -1692,81 +2041,51 @@ bool RandomPlayerbotMgr::ProcessBot(Player* bot)
 
     // leave group if leader is rndbot
     Group* group = bot->GetGroup();
-    if (group && !group->isLFGGroup() && IsRandomBot(group->GetLeader()))
+    if (group && !group->isLFGGroup() && IsRandomBot(group->GetLeader()) && !PlayerbotAI::HasPlayer(group))
     {
         botAI->LeaveOrDisbandGroup();
         LOG_INFO("playerbots", "Bot {} remove from group since leader is random bot.", bot->GetName().c_str());
     }
 
-    // only randomize and teleport idle bots
-    bool idleBot = false;
-    if (TravelTarget* target = botAI->GetAiObjectContext()->GetValue<TravelTarget*>("travel target")->Get())
+    // A bot that travels, quests or rides a transport is busy: a teleport here throws its status away.
+    bool const idleBot = !bot->GetTransport() && botAI->rpgInfo.HasNothingToDo();
+
+    // From cmangos: a bot that is too far above or below the players gets a new level. Not with the level brackets,
+    // which decide it then. The lowest level that the bot can have is never too high.
+    uint32 lowest = sPlayerbotAIConfig.RandomBotMinLevel;
+    if (bot->getClass() == CLASS_DEATH_KNIGHT)
+        lowest = std::max(lowest, sWorld->getIntConfig(CONFIG_START_HEROIC_PLAYER_LEVEL));
+
+    bool const isFree = idleBot && !bot->GetGroup() && !botAI->IsInRealGuild();
+    if (sPlayerbotAIConfig.InitSyncLevelWithPlayers && isFree && !players.empty() && playersLevel &&
+        !sPlayerbotAIConfig.InitDisableRandomLevels && !RandomBotLevelMgr::instance().GetLevelForNewBot(bot) &&
+        (bot->GetLevel() > std::max(playersLevel, lowest) ||
+         bot->GetLevel() + MAX_LEVELS_ABOVE_PLAYERS + MAX_LEVELS_BELOW_PLAYERS < playersLevel))
     {
-        if (target->getTravelState() == TravelState::TRAVEL_STATE_IDLE)
-        {
-            idleBot = true;
-        }
+        LOG_DEBUG("playerbots", "Bot #{} <{}>: level {} does not fit to the players", botId, bot->GetName(),
+                  bot->GetLevel());
+        RandomizeFirst(bot);
+        return true;
     }
-    else
+
+    // As in cmangos: level, equipment and items come once. After that a bot earns its things itself. A new bot is on
+    // its first quest by now, and does not wait until it has nothing to do.
+    if (IsNewBot(bot) && !botAI->IsInRealGuild())
     {
-        idleBot = true;
+        RandomizeFirst(bot);
+        LOG_DEBUG("playerbots", "Bot #{} {}:{} <{}>: first level", botId, bot->GetTeamId() == TEAM_ALLIANCE ? "A" : "H",
+                  bot->GetLevel(), bot->GetName());
+        return true;
     }
 
-    if (idleBot)
+    if (idleBot && !GetEventValue(botId, "teleport"))
     {
-        // randomize
-        uint32 randomize = GetEventValue(botId, "randomize");
-        if (!randomize)
-        {
-            // bool randomiser = true;
-            // if (player->GetGuildId())
-            // {
-            //     if (Guild* guild = sGuildMgr->GetGuildById(player->GetGuildId()))
-            //     {
-            //         if (guild->GetLeaderGUID() == player->GetGUID())
-            //         {
-            //             for (std::vector<Player*>::iterator i = players.begin(); i != players.end(); ++i)
-            //                 GuildTaskMgr::instance().Update(*i, player);
-            //         }
-
-            //         uint32 accountId = sCharacterCache->GetCharacterAccountIdByGuid(guild->GetLeaderGUID());
-            //         if (!sPlayerbotAIConfig.IsInRandomAccountList(accountId))
-            //         {
-            //             uint8 rank = player->GetRank();
-            //             randomiser = rank < 4 ? false : true;
-            //         }
-            //     }
-            // }
-            // if (randomiser)
-            // {
-            Randomize(bot);
-            LOG_DEBUG("playerbots", "Bot #{} {}:{} <{}>: randomized", botId,
-                      bot->GetTeamId() == TEAM_ALLIANCE ? "A" : "H", bot->GetLevel(), bot->GetName());
-            uint32 randomTime =
-                urand(sPlayerbotAIConfig.MinRandomBotRandomizeTime, sPlayerbotAIConfig.MaxRandomBotRandomizeTime);
-            ScheduleRandomize(botId, randomTime);
-            return true;
-        }
-
-        // uint32 changeStrategy = GetEventValue(bot, "change_strategy");
-        // if (!changeStrategy)
-        // {
-        //     LOG_INFO("playerbots", "Changing strategy for bot  #{} <{}>", bot, player->GetName().c_str());
-        //     ChangeStrategy(player);
-        //     return true;
-        // }
-
-        uint32 teleport = GetEventValue(botId, "teleport");
-        if (!teleport)
-        {
-            LOG_DEBUG("playerbots", "Bot #{} <{}>: teleport for level and refresh", botId, bot->GetName());
-            Refresh(bot);
-            RandomTeleportForLevel(bot);
-            uint32 time = urand(sPlayerbotAIConfig.MinRandomBotTeleportInterval,
-                                sPlayerbotAIConfig.MaxRandomBotTeleportInterval);
-            ScheduleTeleport(botId, time);
-            return true;
-        }
+        LOG_DEBUG("playerbots", "Bot #{} <{}>: teleport for level and refresh", botId, bot->GetName());
+        Refresh(bot);
+        RandomTeleportForLevel(bot);
+        ScheduleTeleport(botId, urand(sPlayerbotAIConfig.MinRandomBotTeleportInterval,
+                                      sPlayerbotAIConfig.MaxRandomBotTeleportInterval));
+        return true;
     }
 
     return false;
@@ -1784,8 +2103,32 @@ void RandomPlayerbotMgr::Revive(Player* player)
     RandomTeleportGrindForLevel(player);
 }
 
+// From cmangos: twice as far is half the chance, also over ships and portals. So a bot mostly stays in its part of the
+// world, where its quests are.
+static void SortByChance(std::vector<WorldPosition>& places, WorldPosition from)
+{
+    constexpr float NEAR = 1000.0f;
+    std::vector<std::pair<float, WorldPosition>> lots;
+    lots.reserve(places.size());
+    // The smallest one wins: a random time whose average grows with the distance.
+    for (WorldPosition& place : places)
+        lots.emplace_back(-std::log(std::max(rand_norm(), 1e-9)) * std::max(from.distance(place), NEAR), place);
+
+    std::ranges::sort(lots, {}, &std::pair<float, WorldPosition>::first);
+    std::ranges::transform(lots, places.begin(), &std::pair<float, WorldPosition>::second);
+}
+
 void RandomPlayerbotMgr::RandomTeleport(Player* bot, std::vector<WorldLocation>& locs, bool hearth)
 {
+    // The search looks at water, areas and heights on other maps. Their doors, chests and lifts can change meanwhile.
+    if (!WorldThread::IsCurrent())
+    {
+        if (PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot))
+            botAI->RunInWorldThread([this, locs, hearth](Player* bot) mutable { RandomTeleport(bot, locs, hearth); });
+
+        return;
+    }
+
     // ignore when alrdy teleported or not in the world yet.
     if (bot->IsBeingTeleported() || !bot->IsInWorld())
         return;
@@ -1815,9 +2158,6 @@ void RandomPlayerbotMgr::RandomTeleport(Player* bot, std::vector<WorldLocation>&
             return;
     }
 
-    // if (sPlayerbotAIConfig.RandomBotRpgChance < 0)
-    //     return;
-
     if (locs.empty())
     {
         LOG_DEBUG("playerbots", "Cannot teleport bot {} - no locations available", bot->GetName().c_str());
@@ -1827,33 +2167,22 @@ void RandomPlayerbotMgr::RandomTeleport(Player* bot, std::vector<WorldLocation>&
     std::vector<WorldPosition> tlocs;
     for (auto& loc : locs)
         tlocs.push_back(WorldPosition(loc));
-    // Do not teleport to maps disabled in config
-    tlocs.erase(std::remove_if(tlocs.begin(), tlocs.end(),
-                               [](WorldPosition l)
-                               {
-                                   std::vector<uint32>::iterator i =
-                                       find(sPlayerbotAIConfig.RandomBotMaps.begin(),
-                                            sPlayerbotAIConfig.RandomBotMaps.end(), l.GetMapId());
-                                   return i == sPlayerbotAIConfig.RandomBotMaps.end();
-                               }),
-                tlocs.end());
+    std::erase_if(tlocs, [](WorldLocation const& loc) { return !TravelMgr::IsContinent(loc.GetMapId()); });
     if (tlocs.empty())
     {
         LOG_DEBUG("playerbots", "Cannot teleport bot {} - all locations removed by filter", bot->GetName().c_str());
         return;
     }
 
-    PerfMonitorOperation* pmo = sPerfMonitor.start(PERF_MON_RNDBOT, "RandomTeleportByLocations");
+    PerfMonitorOperation pmo(PERF_MON_RNDBOT, "RandomTeleportByLocations");
 
-    std::shuffle(std::begin(tlocs), std::end(tlocs), RandomEngine::Instance());
+    SortByChance(tlocs, WorldPosition(bot));
     for (uint32 i = 0; i < tlocs.size(); i++)
     {
         WorldLocation loc = tlocs[i];
 
-        float x = loc.GetPositionX();  // + (attemtps > 0 ? urand(0, sPlayerbotAIConfig.GrindDistance) -
-                                       // sPlayerbotAIConfig.GrindDistance / 2 : 0);
-        float y = loc.GetPositionY();  // + (attemtps > 0 ? urand(0, sPlayerbotAIConfig.GrindDistance) -
-                                       // sPlayerbotAIConfig.GrindDistance / 2 : 0);
+        float x = loc.GetPositionX();
+        float y = loc.GetPositionY();
         float z = loc.GetPositionZ();
 
         Map* map = sMapMgr->FindMap(loc.GetMapId(), 0);
@@ -1888,6 +2217,7 @@ void RandomPlayerbotMgr::RandomTeleport(Player* bot, std::vector<WorldLocation>&
             continue;
 
         LocaleConstant const& locale = sWorld->GetDefaultDbcLocale();
+        sBotEventCounter.Add(bot, BotEvent::RANDOM_TELEPORT);
         LOG_DEBUG("playerbots",
                   "Random teleporting bot {} (level {}) to Map: {} ({}) Zone: {} ({}) Area: {} ({}) ZoneLevel: {} "
                   "AreaLevel: {} {},{},{} ({}/{} "
@@ -1896,33 +2226,26 @@ void RandomPlayerbotMgr::RandomTeleport(Player* bot, std::vector<WorldLocation>&
                   zone->area_name[locale], area->ID, area->area_name[locale], zone->area_level, area->area_level, x, y,
                   z, i + 1, tlocs.size());
 
-        if (hearth)
-        {
-            bot->SetHomebind(loc, zone->ID);
-        }
-
         // Prevent blink to be detected by visible real players
         if (botAI->HasPlayerNearby(150.0f))
         {
             break;
         }
 
-        bot->GetMotionMaster()->Clear();
-        PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
-        if (botAI)
-            botAI->Reset(true);
-        bot->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_TELEPORTED | AURA_INTERRUPT_FLAG_CHANGE_MAP);
-        bot->TeleportTo(loc.GetMapId(), x, y, z, loc.GetOrientation());
-        bot->SendMovementFlagUpdate();
+        // As cmangos: right before the teleport. A bot that stays where it is keeps its home.
+        if (hearth)
+            bot->SetHomebind(loc, zone->ID);
 
-        if (pmo)
-            pmo->finish();
+        botAI->TeleportTo(WorldLocation(loc.GetMapId(), x, y, z, loc.GetOrientation()), true);
+
+        // As cmangos RandomTeleportForLevel: the hearthstone goes to the closest inn. With the old home, it brings the
+        // bot back to a place on the other side of the world. TeleportTo can fail, and then the home stays.
+        if (!hearth && bot->IsBeingTeleported())
+            if (TravelMgr::InnInfo const* inn = sTravelMgr.GetNearestInn(bot, loc))
+                bot->SetHomebind(inn->loc, inn->zoneId);
 
         return;
     }
-
-    if (pmo)
-        pmo->finish();
 
     // LOG_ERROR("playerbots", "Cannot teleport bot {} - no locations available ({} locations)", bot->GetName().c_str(),
     //           tlocs.size());
@@ -1965,6 +2288,7 @@ void RandomPlayerbotMgr::PrepareAddclassCache()
 
 void RandomPlayerbotMgr::Init()
 {
+    _characters.clear();
     if (sPlayerbotAIConfig.AddClassCommand)
         sRandomPlayerbotMgr.PrepareAddclassCache();
 
@@ -1974,6 +2298,51 @@ void RandomPlayerbotMgr::Init()
     PlayerbotsDatabasePreparedStatement* stmt = PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_DEL_RANDOM_BOTS_BY_EVENT);
     stmt->SetData(0, std::string("add"));
     PlayerbotsDatabase.DirectExecute(stmt);
+
+    LoadEvents();
+    LoadFreeAlts();
+}
+
+// All events with one search. One by one it took a search for each bot, in the update that chooses the bots.
+void RandomPlayerbotMgr::LoadEvents()
+{
+    std::lock_guard<std::mutex> guard(_eventCacheLock);
+    if (QueryResult result = PlayerbotsDatabase.Query(
+            "SELECT bot, event, `value`, `time`, validIn, `data` FROM playerbots_random_bots WHERE owner = 0"))
+    {
+        std::unordered_map<uint32, BotEventCache> loaded;
+        do
+        {
+            Field* fields = result->Fetch();
+            CachedEvent e;
+            e.value = fields[2].Get<uint32>();
+            e.lastChangeTime = fields[3].Get<uint32>();
+            e.validIn = fields[4].Get<uint32>();
+            e.data = fields[5].Get<std::string>();
+            loaded[fields[0].Get<uint32>()].events.emplace(fields[1].Get<std::string>(), std::move(e));
+        } while (result->NextRow());
+
+        // From cmangos: the time while the server was off does not count. Else each teleport is due at once.
+        uint32 last = 0;
+        for (auto const& [bot, cache] : loaded)
+            for (auto const& [name, event] : cache.events)
+                last = std::max(last, event.lastChangeTime);
+
+        constexpr uint32 MIN_PAUSE = MINUTE;
+        uint32 const now = uint32(std::time(nullptr));
+        uint32 const pause = last && now > last + MIN_PAUSE ? now - last : 0;
+        for (auto& [bot, cache] : loaded)
+        {
+            for (auto& [name, event] : cache.events)
+                event.lastChangeTime += pause;
+
+            cache.loaded = true;
+            if (!eventCache[bot].loaded)
+                eventCache[bot] = std::move(cache);
+        }
+    }
+
+    _areEventsLoaded = true;
 }
 
 void RandomPlayerbotMgr::InitArenaTeams()
@@ -1994,187 +2363,23 @@ void RandomPlayerbotMgr::InitArenaTeams()
 
 void RandomPlayerbotMgr::RandomTeleportForLevel(Player* bot)
 {
+    // As in RandomTeleport: the zones of the players are on other maps too.
+    if (!WorldThread::IsCurrent())
+    {
+        if (PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot))
+            botAI->RunInWorldThread([this](Player* bot) { RandomTeleportForLevel(bot); });
+
+        return;
+    }
+
     if (bot->InBattleground())
         return;
 
-    // One weighted roll across the three destination classes, so each config value is an exact
-    // share of the roll (they are peers, not nested gates):
-    //   quest giver   : ProbTeleToQuestGivers
-    //   city/banker   : ProbTeleToBankers (level >= 10 only)
-    //   innkeeper/hub : the remainder (1 - quest giver - banker); absorbs any branch that had
-    //                   no destination (no valid giver, below level 10, empty city cache)
-    uint32 roll = urand(0, 99);
-
-    if (roll < sPlayerbotAIConfig.ProbTeleToQuestGivers * 100)
-    {
-        std::vector<WorldLocation> qlocs = sTravelMgr.GetValidQuestGiverLocations(bot);
-
-        // Concentrated servers keep bots near players: only givers in a player zone count, and
-        // otherwise the roll falls through to the hub path.
-        if (!qlocs.empty() && sPlayerbotAIConfig.RandomBotConcentrateInPlayerZone)
-        {
-            std::vector<WorldLocation> playerZoneLocs = GetPlayerZoneTeleportLocations(qlocs, bot);
-            qlocs = std::move(playerZoneLocs);
-        }
-
-        if (!qlocs.empty())
-        {
-            LOG_DEBUG("playerbots", "Random teleporting bot {} to a quest giver ({} candidates)",
-                      bot->GetName().c_str(), qlocs.size());
-            RandomTeleport(bot, qlocs, /*hearth=*/false);
-            return;
-        }
-    }
-    else if (bot->GetLevel() >= 10
-             && roll < (sPlayerbotAIConfig.ProbTeleToQuestGivers + sPlayerbotAIConfig.ProbTeleToBankers) * 100)
-    {
-        std::vector<WorldLocation> locs = sTravelMgr.GetCityLocations(bot);
-        if (!locs.empty())
-        {
-            RandomTeleport(bot, locs, /*hearth=*/true);
-            return;
-        }
-    }
-
+    // To an inn. Bots go to quests and to a city by themselves.
     std::vector<WorldLocation> locs = sTravelMgr.GetTeleportLocations(bot);
 
-    if (sPlayerbotAIConfig.RandomBotConcentrateInPlayerZone)
-    {
-        std::vector<WorldLocation> playerZoneLocs = GetPlayerZoneHubLocations(locs, bot);
-        if (!playerZoneLocs.empty())
-            locs = std::move(playerZoneLocs);
-    }
-
     if (!locs.empty())
-    {
         RandomTeleport(bot, locs, false);
-        return;
-    }
-}
-
-// Returns the subset of teleport locations that lie in a zone currently occupied by a real
-// (non-GM) player, so random bots can be gathered where players actually are. Returns an empty
-// vector when no player is online or none of the locations match, letting the caller fall back
-// to the default world-wide behaviour.
-std::vector<WorldLocation> RandomPlayerbotMgr::GetPlayerZoneTeleportLocations(std::vector<WorldLocation> const& locs,
-                                                                              Player* bot)
-{
-    return FilterPlayerZoneTeleportLocations(locs, bot, GetPlayerZones());
-}
-
-// Same filter for the bot's level hubs, falling back to the hubs of nearby levels.
-std::vector<WorldLocation> RandomPlayerbotMgr::GetPlayerZoneHubLocations(std::vector<WorldLocation> const& hubs,
-                                                                         Player* bot)
-{
-    std::set<std::pair<uint32, uint32>> const playerMapZones = GetPlayerZones();
-    std::vector<WorldLocation> filtered = FilterPlayerZoneTeleportLocations(hubs, bot, playerMapZones);
-
-    // Hubs are indexed only for their zone's level range; the legacy cache already includes the margin.
-    if (!filtered.empty() || playerMapZones.empty() || !sPlayerbotAIConfig.EnableNewRpgStrategy)
-        return filtered;
-
-    uint32 botLevel = bot->GetLevel();
-    uint32 maxLevel = sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL);
-    uint32 higher = sPlayerbotAIConfig.RandomBotTeleHigherLevel;
-    uint32 lower = sPlayerbotAIConfig.RandomBotTeleLowerLevel;
-    uint32 maxOffset = std::min(std::max(higher, lower), maxLevel);
-    for (uint32 offset = 1; offset <= maxOffset; ++offset)
-    {
-        if (offset <= higher && botLevel > offset)
-            filtered = FilterPlayerZoneTeleportLocations(sTravelMgr.GetTeleportLocations(bot, botLevel - offset), bot,
-                                                         playerMapZones);
-
-        if (filtered.empty() && offset <= lower && botLevel + offset <= maxLevel)
-            filtered = FilterPlayerZoneTeleportLocations(sTravelMgr.GetTeleportLocations(bot, botLevel + offset), bot,
-                                                         playerMapZones);
-
-        if (!filtered.empty())
-            break;
-    }
-
-    return filtered;
-}
-
-std::set<std::pair<uint32, uint32>> RandomPlayerbotMgr::GetPlayerZones()
-{
-    std::lock_guard<std::mutex> lock(_playerZonesLock);
-    return _playerZones;
-}
-
-std::vector<WorldLocation> RandomPlayerbotMgr::FilterPlayerZoneTeleportLocations(
-    std::vector<WorldLocation> const& locs, Player* bot, std::set<std::pair<uint32, uint32>> const& playerMapZones)
-{
-    std::vector<WorldLocation> filtered;
-    if (playerMapZones.empty())
-        return filtered;
-
-    std::set<uint32> playerMaps;
-    for (auto const& mapZone : playerMapZones)
-        playerMaps.insert(mapZone.first);
-
-    PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
-    for (WorldLocation const& loc : locs)
-    {
-        if (playerMaps.find(loc.GetMapId()) == playerMaps.end())
-            continue;
-
-        uint32 zoneId = sMapMgr->GetZoneId(PHASEMASK_NORMAL, loc);
-        if (playerMapZones.find(std::make_pair(loc.GetMapId(), zoneId)) == playerMapZones.end())
-            continue;
-
-        // Skip enemy-faction zones, matching the check in RandomTeleport. This has to be done here:
-        // the caller only falls back to normal teleporting when the filtered set is empty, so keeping
-        // a hostile location would let the downstream team check drain the set and strand the bot.
-        if (AreaTableEntry const* zone = sAreaTableStore.LookupEntry(zoneId))
-        {
-            if (zone->team == 4 && bot->GetTeamId() == TEAM_ALLIANCE)
-                continue;
-
-            if (zone->team == 2 && bot->GetTeamId() == TEAM_HORDE)
-                continue;
-        }
-
-        if (std::find(sPlayerbotAIConfig.RandomBotMaps.begin(), sPlayerbotAIConfig.RandomBotMaps.end(),
-                      loc.GetMapId()) == sPlayerbotAIConfig.RandomBotMaps.end())
-            continue;
-
-        if (botAI && !botAI->StarterLevelDistanceCheck(bot, loc, true))
-            continue;
-
-        filtered.push_back(loc);
-    }
-
-    return filtered;
-}
-
-// World thread only.
-void RandomPlayerbotMgr::UpdatePlayerZones()
-{
-    std::set<std::pair<uint32, uint32>> playerMapZones;
-
-    for (Player* player : players)
-    {
-        if (!player || !player->IsInWorld() || player->IsGameMaster())
-            continue;
-
-        if (!IsRealPlayer(player) && !IsSelfBot(player))
-            continue;
-
-        Map* map = player->GetMap();
-        if (!map)
-            continue;
-
-        // WorldLocation has no instance id.
-        if (map->Instanceable())
-            continue;
-
-        uint32 zoneId =
-            map->GetZoneId(PHASEMASK_NORMAL, player->GetPositionX(), player->GetPositionY(), player->GetPositionZ());
-        playerMapZones.insert(std::make_pair(map->GetId(), zoneId));
-    }
-
-    std::lock_guard<std::mutex> lock(_playerZonesLock);
-    _playerZones = std::move(playerMapZones);
 }
 
 void RandomPlayerbotMgr::RandomTeleportGrindForLevel(Player* bot)
@@ -2194,36 +2399,9 @@ void RandomPlayerbotMgr::RandomTeleport(Player* bot)
     if (bot->InBattleground())
         return;
 
-    PerfMonitorOperation* pmo = sPerfMonitor.start(PERF_MON_RNDBOT, "RandomTeleport");
-    std::vector<WorldLocation> locs;
-
-    std::list<Unit*> targets;
-    float range = sPlayerbotAIConfig.RandomBotTeleportDistance;
-    Acore::AnyUnitInObjectRangeCheck u_check(bot, range);
-    Acore::UnitListSearcher<Acore::AnyUnitInObjectRangeCheck> searcher(bot, targets, u_check);
-    Cell::VisitObjects(bot, searcher, range);
-
-    if (!targets.empty())
-    {
-        for (Unit* unit : targets)
-        {
-            bot->UpdatePosition(*unit);
-            FleeManager manager(bot, sPlayerbotAIConfig.SightDistance, 0, true);
-            float rx, ry, rz;
-            if (manager.CalculateDestination(&rx, &ry, &rz))
-            {
-                WorldLocation loc(bot->GetMapId(), rx, ry, rz);
-                locs.push_back(loc);
-            }
-        }
-    }
-    else
-    {
-        RandomTeleportForLevel(bot);
-    }
-
-    if (pmo)
-        pmo->finish();
+    PerfMonitorOperation pmo(PERF_MON_RNDBOT, "RandomTeleport");
+    RandomTeleportForLevel(bot);
+    pmo.Finish();
 
     Refresh(bot);
 }
@@ -2233,20 +2411,12 @@ void RandomPlayerbotMgr::Randomize(Player* bot)
     if (bot->InBattleground())
         return;
 
-    if (bot->GetLevel() < 3 || (bot->GetLevel() < 56 && bot->getClass() == CLASS_DEATH_KNIGHT))
-    {
+    if (HasStartLevel(bot))
         RandomizeFirst(bot);
-    }
-    else if (bot->GetLevel() < sPlayerbotAIConfig.RandomBotMaxLevel || !sPlayerbotAIConfig.DowngradeMaxLevelBot)
-    {
-        uint8 level = bot->GetLevel();
-        PlayerbotFactory factory(bot, level);
-        factory.Randomize(true);
-        // IncreaseLevel(bot);
-    }
     else
     {
-        RandomizeFirst(bot);
+        PlayerbotFactory factory(bot, bot->GetLevel());
+        factory.Randomize(true);
     }
 }
 
@@ -2256,7 +2426,7 @@ void RandomPlayerbotMgr::IncreaseLevel(Player* bot)
     if (maxLevel > sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL))
         maxLevel = sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL);
 
-    PerfMonitorOperation* pmo = sPerfMonitor.start(PERF_MON_RNDBOT, "IncreaseLevel");
+    PerfMonitorOperation pmo(PERF_MON_RNDBOT, "IncreaseLevel");
     uint32 lastLevel = GetValue(bot, "level");
     uint8 level = bot->GetLevel() + 1;
     if (level > maxLevel)
@@ -2268,9 +2438,6 @@ void RandomPlayerbotMgr::IncreaseLevel(Player* bot)
         PlayerbotFactory factory(bot, level);
         factory.Randomize(true);
     }
-
-    if (pmo)
-        pmo->finish();
 }
 
 void RandomPlayerbotMgr::RandomizeFirst(Player* bot)
@@ -2284,9 +2451,10 @@ void RandomPlayerbotMgr::RandomizeFirst(Player* bot)
         maxLevel = sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL);
 
     // if lvl sync is enabled, max level is limited by online players lvl
-    if (sPlayerbotAIConfig.SyncLevelWithPlayers)
+    if (sPlayerbotAIConfig.InitSyncLevelWithPlayers)
         maxLevel = std::max(sPlayerbotAIConfig.RandomBotMinLevel,
-                            std::min(playersLevel, sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL)));
+                            std::min(playersLevel ? playersLevel : sPlayerbotAIConfig.InitStartingLevel,
+                                     sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL)));
 
     uint32 minLevel = sPlayerbotAIConfig.RandomBotMinLevel;
     if (bot->getClass() == CLASS_DEATH_KNIGHT)
@@ -2295,22 +2463,20 @@ void RandomPlayerbotMgr::RandomizeFirst(Player* bot)
         minLevel = std::max(minLevel, sWorld->getIntConfig(CONFIG_START_HEROIC_PLAYER_LEVEL));
     }
 
-    PerfMonitorOperation* pmo = sPerfMonitor.start(PERF_MON_RNDBOT, "RandomizeFirst");
+    // Not in cmangos, which draws from all levels, and again and again until one fits (ProcessBot).
+    constexpr uint32 RANGE = MAX_LEVELS_ABOVE_PLAYERS + MAX_LEVELS_BELOW_PLAYERS;
+    if (sPlayerbotAIConfig.InitSyncLevelWithPlayers && !players.empty() && playersLevel > RANGE)
+        minLevel = std::min(std::max(minLevel, playersLevel - RANGE), maxLevel);
 
-    uint32 level;
+    PerfMonitorOperation pmo(PERF_MON_RNDBOT, "RandomizeFirst");
 
-    if (sPlayerbotAIConfig.DowngradeMaxLevelBot && bot->GetLevel() >= sPlayerbotAIConfig.RandomBotMaxLevel)
-    {
-        if (bot->getClass() == CLASS_DEATH_KNIGHT)
-            level = sWorld->getIntConfig(CONFIG_START_HEROIC_PLAYER_LEVEL);
-        else
-            level = sPlayerbotAIConfig.RandomBotMinLevel;
-    }
-    else
+    // With the level brackets on: a level that they miss. Otherwise they would have to move the bot again.
+    uint32 level = std::min<uint32>(RandomBotLevelMgr::instance().GetLevelForNewBot(bot), maxLevel);
+    if (!level)
     {
         // Roll for the top or the bottom of the level range, otherwise land anywhere in between.
-        float maxLevelChance = sPlayerbotAIConfig.RandomBotMaxLevelChance;
-        float minLevelChance = sPlayerbotAIConfig.RandomBotMinLevelChance;
+        float maxLevelChance = sPlayerbotAIConfig.InitMaxLevelChance;
+        float minLevelChance = sPlayerbotAIConfig.InitMinLevelChance;
         uint32 roll = urand(1, 100);
 
         if (roll <= 100 * maxLevelChance)
@@ -2321,106 +2487,35 @@ void RandomPlayerbotMgr::RandomizeFirst(Player* bot)
             level = urand(minLevel, maxLevel);
     }
 
-    if (sPlayerbotAIConfig.DisableRandomLevels)
+    if (sPlayerbotAIConfig.InitDisableRandomLevels)
     {
         // Death knights cannot exist below the heroic starting level.
         if (bot->getClass() == CLASS_DEATH_KNIGHT)
-            level = std::max(sPlayerbotAIConfig.RandomBotStartingLevel,
+            level = std::max(sPlayerbotAIConfig.InitStartingLevel,
                              sWorld->getIntConfig(CONFIG_START_HEROIC_PLAYER_LEVEL));
 
         else
-            level = sPlayerbotAIConfig.RandomBotStartingLevel;
+            level = sPlayerbotAIConfig.InitStartingLevel;
     }
 
     SetValue(bot, "level", level);
     PlayerbotFactory factory(bot, level);
     factory.Randomize(false);
 
-    uint32 randomTime =
-        urand(sPlayerbotAIConfig.MinRandomBotRandomizeTime, sPlayerbotAIConfig.MaxRandomBotRandomizeTime);
-
-    PlayerbotsDatabasePreparedStatement* stmt = PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_UPD_RANDOM_BOTS);
-    stmt->SetData(0, randomTime);
-    stmt->SetData(1, "bot_delete");
-    stmt->SetData(2, bot->GetGUID().GetCounter());
-    PlayerbotsDatabase.Execute(stmt);
-
     // teleport to a random inn for bot level
     botAI->Reset(true);
 
     if (bot->GetGroup())
         botAI->LeaveOrDisbandGroup();
 
-    if (pmo)
-        pmo->finish();
-
+    pmo.Finish();
     RandomTeleportForLevel(bot);
-}
-
-void RandomPlayerbotMgr::RandomizeMin(Player* bot)
-{
-    PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
-    if (!botAI)
-        return;
-
-    PerfMonitorOperation* pmo = sPerfMonitor.start(PERF_MON_RNDBOT, "RandomizeMin");
-    uint32 level = sPlayerbotAIConfig.RandomBotMinLevel;
-    SetValue(bot, "level", level);
-    PlayerbotFactory factory(bot, level);
-    factory.Randomize(false);
-
-    uint32 randomTime =
-        urand(sPlayerbotAIConfig.MinRandomBotRandomizeTime, sPlayerbotAIConfig.MaxRandomBotRandomizeTime);
-
-    PlayerbotsDatabasePreparedStatement* stmt = PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_UPD_RANDOM_BOTS);
-    stmt->SetData(0, randomTime);
-    stmt->SetData(1, "bot_delete");
-    stmt->SetData(2, bot->GetGUID().GetCounter());
-    PlayerbotsDatabase.Execute(stmt);
-
-    // teleport to a random inn for bot level
-    botAI->Reset(true);
-
-    if (bot->GetGroup())
-        botAI->LeaveOrDisbandGroup();
-
-    if (pmo)
-        pmo->finish();
 }
 
 void RandomPlayerbotMgr::Clear(Player* bot)
 {
     PlayerbotFactory factory(bot, bot->GetLevel());
     factory.ClearEverything();
-}
-
-uint32 RandomPlayerbotMgr::GetZoneLevel(uint16 mapId, float teleX, float teleY, float /*teleZ*/)
-{
-    uint32 maxLevel = sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL);
-
-    uint32 level = 0;
-    QueryResult results = WorldDatabase.Query(
-        "SELECT AVG(t.minlevel) minlevel, AVG(t.maxlevel) maxlevel FROM creature c "
-        "INNER JOIN creature_template t ON c.id = t.entry WHERE map = {} AND minlevel > 1 AND ABS(position_x - {}) < "
-        "{} AND ABS(position_y - {}) < {}",
-        mapId, teleX, sPlayerbotAIConfig.RandomBotTeleportDistance / 2, teleY,
-        sPlayerbotAIConfig.RandomBotTeleportDistance / 2);
-
-    if (results)
-    {
-        Field* fields = results->Fetch();
-        uint8 minLevel = fields[0].Get<uint8>();
-        uint8 maxLevel = fields[1].Get<uint8>();
-        level = urand(minLevel, maxLevel);
-        if (level > maxLevel)
-            level = maxLevel;
-    }
-    else
-    {
-        level = urand(1, maxLevel);
-    }
-
-    return level;
 }
 
 void RandomPlayerbotMgr::Refresh(Player* bot)
@@ -2436,15 +2531,12 @@ void RandomPlayerbotMgr::Refresh(Player* bot)
         botAI->ResetStrategies(false);
     }
 
-    // if (sPlayerbotAIConfig.DisableRandomLevels)
-    //     return;
-
     if (bot->InBattleground())
         return;
 
     LOG_DEBUG("playerbots", "Refreshing bot {} <{}>", bot->GetGUID().ToString().c_str(), bot->GetName().c_str());
 
-    PerfMonitorOperation* pmo = sPerfMonitor.start(PERF_MON_RNDBOT, "Refresh");
+    PerfMonitorOperation pmo(PERF_MON_RNDBOT, "Refresh");
 
     botAI->Reset();
 
@@ -2465,9 +2557,6 @@ void RandomPlayerbotMgr::Refresh(Player* bot)
 
     if (bot->GetGroup())
         botAI->LeaveOrDisbandGroup();
-
-    if (pmo)
-        pmo->finish();
 }
 
 bool RandomPlayerbotMgr::IsRandomBot(Player* bot)
@@ -2591,6 +2680,10 @@ CachedEvent* RandomPlayerbotMgr::FindEvent(uint32 bot, std::string const& event)
 {
     BotEventCache& cache = eventCache[bot];
 
+    // A bot that LoadEvents did not find has none.
+    if (_areEventsLoaded)
+        cache.loaded = true;
+
     // Load once
     if (!cache.loaded)
     {
@@ -2648,6 +2741,7 @@ bool RandomPlayerbotMgr::IsSpecPvp(uint32 bot, uint8 cls)
 
 uint32 RandomPlayerbotMgr::GetEventValue(uint32 bot, std::string const& event)
 {
+    std::lock_guard<std::mutex> guard(_eventCacheLock);
     if (CachedEvent* e = FindEvent(bot, event))
         return e->value;
 
@@ -2656,6 +2750,7 @@ uint32 RandomPlayerbotMgr::GetEventValue(uint32 bot, std::string const& event)
 
 std::string RandomPlayerbotMgr::GetEventData(uint32 bot, std::string const& event)
 {
+    std::lock_guard<std::mutex> guard(_eventCacheLock);
     if (CachedEvent* e = FindEvent(bot, event))
         return e->data;
 
@@ -2695,6 +2790,7 @@ uint32 RandomPlayerbotMgr::SetEventValue(uint32 bot, std::string const& event, u
     PlayerbotsDatabase.CommitTransaction(trans);
 
     // Update in-memory cache
+    std::lock_guard<std::mutex> guard(_eventCacheLock);
     BotEventCache& cache = eventCache[bot];
     cache.loaded = true;
 
@@ -2732,138 +2828,21 @@ void RandomPlayerbotMgr::SetValue(Player* bot, std::string const& type, uint32 v
     SetValue(bot->GetGUID().GetCounter(), type, value, data);
 }
 
-bool RandomPlayerbotMgr::HandlePlayerbotConsoleCommand(ChatHandler* /*handler*/, char const* args)
+bool RandomPlayerbotMgr::CanHear(Player* bot, uint32 type, Player* player)
 {
-    if (!sPlayerbotAIConfig.Enabled)
+    constexpr float RANGE_SAY = 25.0f;
+    constexpr float RANGE_YELL = 300.0f;
+    switch (type)
     {
-        LOG_ERROR("playerbots", "Playerbots system is currently disabled!");
-        return false;
+        case CHAT_MSG_GUILD:
+            return bot->GetGuildId() == player->GetGuildId();
+        case CHAT_MSG_SAY:
+            return bot->IsWithinDistInMap(player, RANGE_SAY);
+        case CHAT_MSG_YELL:
+            return bot->IsWithinDistInMap(player, RANGE_YELL);
+        default:
+            return true;
     }
-
-    if (!args || !*args)
-    {
-        LOG_ERROR("playerbots", "Usage: rndbot stats/queststats/questdump/update/reset/init/refresh/add/remove");
-        return false;
-    }
-
-    std::string const cmd = args;
-
-    if (cmd == "reset")
-    {
-        PlayerbotsDatabase.Execute(PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_DEL_RANDOM_BOTS));
-        sRandomPlayerbotMgr.eventCache.clear();
-        LOG_INFO("playerbots", "Random bots were reset for all players. Please restart the Server.");
-        return true;
-    }
-
-    if (cmd == "stats")
-    {
-        sRandomPlayerbotMgr.PrintStats();
-        // activatePrintStatsThread();
-        return true;
-    }
-
-    if (cmd == "queststats")
-    {
-        sRandomPlayerbotMgr.PrintQuestStats();
-        return true;
-    }
-
-    if (cmd == "questdump")
-    {
-        sRandomPlayerbotMgr.ExportQuestStatsToJson();
-        return true;
-    }
-
-    if (cmd == "reload")
-    {
-        sPlayerbotAIConfig.Initialize();
-        return true;
-    }
-
-    if (cmd == "update")
-    {
-        sRandomPlayerbotMgr.UpdateAIInternal(0);
-        return true;
-    }
-
-    std::map<std::string, ConsoleCommandHandler> handlers;
-    // handlers["initmin"] = &RandomPlayerbotMgr::RandomizeMin;
-    handlers["init"] = &RandomPlayerbotMgr::RandomizeFirst;
-    handlers["clear"] = &RandomPlayerbotMgr::Clear;
-    handlers["levelup"] = handlers["level"] = &RandomPlayerbotMgr::IncreaseLevel;
-    handlers["refresh"] = &RandomPlayerbotMgr::Refresh;
-    handlers["teleport"] = &RandomPlayerbotMgr::RandomTeleportForLevel;
-    // handlers["rpg"] = &RandomPlayerbotMgr::RandomTeleportForRpg;
-    handlers["revive"] = &RandomPlayerbotMgr::Revive;
-    handlers["grind"] = &RandomPlayerbotMgr::RandomTeleport;
-    handlers["change_strategy"] = &RandomPlayerbotMgr::ChangeStrategy;
-
-    for (std::map<std::string, ConsoleCommandHandler>::iterator j = handlers.begin(); j != handlers.end(); ++j)
-    {
-        std::string const prefix = j->first;
-        if (cmd.find(prefix) != 0)
-            continue;
-
-        std::string const name = cmd.size() > prefix.size() + 1 ? cmd.substr(1 + prefix.size()) : "%";
-
-        std::vector<uint32> botIds;
-        for (std::vector<uint32>::iterator i = sPlayerbotAIConfig.RandomBotAccounts.begin();
-             i != sPlayerbotAIConfig.RandomBotAccounts.end(); ++i)
-        {
-            uint32 account = *i;
-            if (QueryResult results = CharacterDatabase.Query(
-                    "SELECT guid FROM characters WHERE account = {} AND name like '{}'", account, name.c_str()))
-            {
-                do
-                {
-                    Field* fields = results->Fetch();
-
-                    uint32 botId = fields[0].Get<uint32>();
-                    ObjectGuid guid = ObjectGuid::Create<HighGuid::Player>(botId);
-                    if (!sRandomPlayerbotMgr.IsRandomBot(guid.GetCounter()))
-                    {
-                        continue;
-                    }
-                    Player* bot = ObjectAccessor::FindPlayer(guid);
-                    if (!bot)
-                        continue;
-
-                    botIds.push_back(botId);
-                } while (results->NextRow());
-            }
-        }
-
-        if (botIds.empty())
-        {
-            LOG_INFO("playerbots", "Nothing to do");
-            return false;
-        }
-
-        uint32 processed = 0;
-        for (std::vector<uint32>::iterator i = botIds.begin(); i != botIds.end(); ++i)
-        {
-            ObjectGuid guid = ObjectGuid::Create<HighGuid::Player>(*i);
-            Player* bot = ObjectAccessor::FindPlayer(guid);
-            if (!bot)
-                continue;
-
-            LOG_INFO("playerbots", "[{}/{}] Processing command {} for bot {}", processed++, botIds.size(), cmd.c_str(),
-                     bot->GetName().c_str());
-
-            ConsoleCommandHandler handler = j->second;
-            (sRandomPlayerbotMgr.*handler)(bot);
-        }
-
-        return true;
-    }
-
-    // std::vector<std::string> messages = sRandomPlayerbotMgr.HandlePlayerbotCommand(args);
-    // for (std::vector<std::string>::iterator i = messages.begin(); i != messages.end(); ++i)
-    // {
-    //     LOG_INFO("playerbots", "{}", i->c_str());
-    // }
-    return true;
 }
 
 void RandomPlayerbotMgr::HandleCommand(uint32 type, std::string const text, Player* fromPlayer, std::string channelName)
@@ -2871,7 +2850,7 @@ void RandomPlayerbotMgr::HandleCommand(uint32 type, std::string const text, Play
     for (PlayerBotMap::const_iterator it = GetPlayerBotsBegin(); it != GetPlayerBotsEnd(); ++it)
     {
         Player* const bot = it->second;
-        if (!bot)
+        if (!bot || !CanHear(bot, type, fromPlayer))
             continue;
 
         if (!channelName.empty())
@@ -2892,24 +2871,14 @@ void RandomPlayerbotMgr::HandleCommand(uint32 type, std::string const text, Play
 void RandomPlayerbotMgr::OnPlayerLogout(Player* player)
 {
     DisablePlayerBot(player->GetGUID());
+    PlayerbotsMgr::instance().ForgetMaster(player);
+    ForgetPlayer(player);
+}
 
-    for (PlayerBotMap::const_iterator it = GetPlayerBotsBegin(); it != GetPlayerBotsEnd(); ++it)
-    {
-        Player* const bot = it->second;
-        PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
-        if (botAI && player == botAI->GetMaster())
-        {
-            botAI->SetMaster(nullptr);
-            if (!bot->InBattleground())
-            {
-                botAI->ResetStrategies();
-            }
-        }
-    }
-
-    std::vector<Player*>::iterator i = std::find(players.begin(), players.end(), player);
-    if (i != players.end())
-        players.erase(i);
+void RandomPlayerbotMgr::ForgetPlayer(Player* player)
+{
+    RemoveFromPlayerbotsMap(player);
+    std::erase(players, player);
 }
 
 void RandomPlayerbotMgr::OnBotLoginInternal(Player* const bot)
@@ -2924,6 +2893,10 @@ void RandomPlayerbotMgr::OnBotLoginInternal(Player* const bot)
             _isBotLogging = false;
         }
     }
+
+    // The guild, the arena team and the level of a player's character are not for the server to change.
+    if (IsFreeAlt(bot))
+        return;
 
     // Run guild recovery/assignment at login to handle empty guild tables after restart.
     if (sPlayerbotAIConfig.RandomBotGuildCount > 0)
@@ -2946,19 +2919,15 @@ void RandomPlayerbotMgr::OnBotLoginInternal(Player* const bot)
 
 void RandomPlayerbotMgr::OnPlayerLogin(Player* player)
 {
-    uint32 botsNearby = 0;
-
     for (PlayerBotMap::const_iterator it = GetPlayerBotsBegin(); it != GetPlayerBotsEnd(); ++it)
     {
         Player* const bot = it->second;
         if (player == bot /* || GET_PLAYERBOT_AI(player)*/)  // TEST
             continue;
 
-        Cell playerCell(player->GetPositionX(), player->GetPositionY());
-        Cell botCell(bot->GetPositionX(), bot->GetPositionY());
-
-        // if (playerCell == botCell)
-        // botsNearby++;
+        // Only its own player leads it (PlayerbotAI::FindNewMaster).
+        if (IsFreeAlt(bot))
+            continue;
 
         Group* group = bot->GetGroup();
         if (!group)
@@ -2973,7 +2942,7 @@ void RandomPlayerbotMgr::OnPlayerLogin(Player* player)
                 if (!bot->InBattleground())
                 {
                     botAI->SetMaster(player);
-                    botAI->ResetStrategies();
+                    botAI->ResetStrategies(true);
                     botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
                         "hello", "Hello", {}));
                 }
@@ -2983,63 +2952,32 @@ void RandomPlayerbotMgr::OnPlayerLogin(Player* player)
         }
     }
 
-    if (botsNearby > 100 && false)
-    {
-        WorldPosition botPos(player);
-
-        // botPos.GetReachableRandomPointOnGround(player, sPlayerbotAIConfig.ReactDistance * 2, true);
-
-        // player->TeleportTo(botPos);
-        // player->Relocate(botPos.coord_x, botPos.coord_y, botPos.coord_z, botPos.orientation);
-
-        if (!player->GetFactionTemplateEntry())
-        {
-            botPos.GetReachableRandomPointOnGround(player, sPlayerbotAIConfig.ReactDistance * 2, true);
-        }
-        else
-        {
-            std::vector<TravelDestination*> dests = TravelMgr::instance().getRpgTravelDestinations(player, true, true, 200000.0f);
-
-            do
-            {
-                RpgTravelDestination* dest = (RpgTravelDestination*)dests[urand(0, dests.size() - 1)];
-                CreatureTemplate const* cInfo = dest->GetCreatureTemplate();
-                if (!cInfo)
-                    continue;
-
-                FactionTemplateEntry const* factionEntry = sFactionTemplateStore.LookupEntry(cInfo->faction);
-                ReputationRank reaction = Unit::GetFactionReactionTo(player->GetFactionTemplateEntry(), factionEntry);
-
-                if (reaction > REP_NEUTRAL && dest->nearestPoint(&botPos)->GetMapId() == player->GetMapId())
-                {
-                    botPos = *dest->nearestPoint(&botPos);
-                    break;
-                }
-            } while (true);
-        }
-
-        player->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_TELEPORTED | AURA_INTERRUPT_FLAG_CHANGE_MAP);
-        player->TeleportTo(botPos);
-
-        // player->Relocate(botPos.getX(), botPos.getY(), botPos.getZ(), botPos.getO());
-    }
-
     if (IsRandomBot(player))
     {
         // ObjectGuid::LowType guid = player->GetGUID().GetCounter(); //not used, conditional could be rewritten for
         // simplicity. line marked for removal.
         player->SetPvP(sWorld->IsPvPRealm());
     }
-    else
+    // Not the character of a player that lives on its own: the bots near it would never pause.
+    else if (!_freeAlts.contains(player->GetGUID().GetCounter()) || !player->GetSession()->IsHeadless())
     {
         players.push_back(player);
         LOG_DEBUG("playerbots", "Including non-random bot player {} into random bot update", player->GetName().c_str());
     }
 }
 
+// Its login is under way, or it is in the world and OnBotLogin comes in the next update.
+bool RandomPlayerbotMgr::IsLoggingIn(uint32 bot) const
+{
+    ObjectGuid const guid = ObjectGuid::Create<HighGuid::Player>(bot);
+    return botLoading.contains(guid) || ObjectAccessor::FindConnectedPlayer(guid);
+}
+
 void RandomPlayerbotMgr::OnPlayerLoginError(uint32 bot)
 {
+    LOG_ERROR("playerbots", "Bot #{} cannot log in. Another character takes its place for an hour.", bot);
     SetEventValue(bot, "add", 0, 0);
+    SetEventValue(bot, "login error", 1, HOUR);  // AddRandomBots takes another character
     currentBots.erase(bot);
 }
 
@@ -3050,498 +2988,6 @@ Player* RandomPlayerbotMgr::GetRandomPlayer()
 
     uint32 index = urand(0, players.size() - 1);
     return players[index];
-}
-
-void RandomPlayerbotMgr::PrintStats()
-{
-    printStatsTimer = time(nullptr);
-    LOG_INFO("playerbots", "Random Bots Stats: {} online", playerBots.size());
-
-    std::map<uint8, uint32> alliance, horde;
-    for (uint32 i = 0; i < 10; ++i)
-    {
-        alliance[i] = 0;
-        horde[i] = 0;
-    }
-
-    std::map<uint8, uint32> perRace;
-    std::map<uint8, uint32> perClass;
-
-    std::map<uint8, uint32> lvlPerRace;
-    std::map<uint8, uint32> lvlPerClass;
-    for (uint8 race = RACE_HUMAN; race < sRaceMgr->GetMaxRaces(); ++race)
-    {
-        perRace[race] = 0;
-        lvlPerRace[race] = 0;
-    }
-
-    for (uint8 cls = CLASS_WARRIOR; cls < MAX_CLASSES; ++cls)
-    {
-        perClass[cls] = 0;
-        lvlPerClass[cls] = 0;
-    }
-
-    uint32 dps = 0;
-    uint32 heal = 0;
-    uint32 tank = 0;
-    uint32 active = 0;
-/*    uint32 update = 0;
-    uint32 randomize = 0;
-    uint32 teleport = 0;
-    uint32 changeStrategy = 0;*/
-    uint32 dead = 0;
-    uint32 combat = 0;
-    // uint32 revive = 0; //not used, line marked for removal.
-    uint32 inFlight = 0;
-    uint32 moving = 0;
-    uint32 mounted = 0;
-    uint32 inBg = 0;
-    uint32 rest = 0;
-    uint32 engine_noncombat = 0;
-    uint32 engine_combat = 0;
-    uint32 engine_dead = 0;
-    std::unordered_map<NewRpgStatus, int> rpgStatusCount;
-    // static NewRpgStatistic rpgStasticTotal;
-    std::unordered_map<uint32, int> zoneCount;
-    uint8 maxBotLevel = 0;
-    for (PlayerBotMap::iterator i = playerBots.begin(); i != playerBots.end(); ++i)
-    {
-        Player* bot = i->second;
-        if (IsAlliance(bot->getRace()))
-            ++alliance[bot->GetLevel()];
-        else
-            ++horde[bot->GetLevel()];
-        maxBotLevel = std::max(maxBotLevel, bot->GetLevel());
-
-        ++perRace[bot->getRace()];
-        ++perClass[bot->getClass()];
-
-        lvlPerClass[bot->getClass()] += bot->GetLevel();
-        lvlPerRace[bot->getRace()] += bot->GetLevel();
-
-        PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
-        if (!botAI)
-        {
-            LOG_ERROR("playerbots", "Player/Bot {} is registered in sRandomPlayerbotMgr playerBots and has no bot AI!", bot->GetName().c_str());
-            continue;
-        }
-
-        if (botAI->IsActivityAllowedCached())
-            ++active;
-        /* TODO: Review statistics on rpg merge
-        if (botAI->GetAiObjectContext()->GetValue<bool>("random bot update")->Get())
-            ++update;
-
-        uint32 botId = bot->GetGUID().GetCounter();
-        if (!GetEventValue(botId, "randomize"))
-            ++randomize;
-
-        if (!GetEventValue(botId, "teleport"))
-            ++teleport;
-
-        if (!GetEventValue(botId, "change_strategy"))
-            ++changeStrategy;
-        */
-        if (bot->isDead())
-        {
-            ++dead;
-            // if (!GetEventValue(botId, "dead"))
-            //++revive;
-        }
-        if (bot->IsInCombat())
-            ++combat;
-
-        if (bot->isMoving())
-            ++moving;
-
-        if (bot->IsInFlight())
-            ++inFlight;
-
-        if (bot->IsMounted())
-            ++mounted;
-
-        if (bot->InBattleground() || bot->InArena())
-            ++inBg;
-
-        if (bot->HasFlag(PLAYER_FLAGS, PLAYER_FLAGS_RESTING))
-            ++rest;
-
-        if (botAI->GetState() == BOT_STATE_NON_COMBAT)
-            ++engine_noncombat;
-
-        else if (botAI->GetState() == BOT_STATE_COMBAT)
-            ++engine_combat;
-
-        else
-            ++engine_dead;
-
-        if (PlayerbotAI::IsHeal(bot, false))
-            ++heal;
-
-        else if (PlayerbotAI::IsTank(bot, false))
-            ++tank;
-
-        else
-            ++dps;
-
-        zoneCount[bot->GetZoneId()]++;
-
-        if (sPlayerbotAIConfig.EnableNewRpgStrategy)
-        {
-            rpgStatusCount[botAI->rpgInfo.GetStatus()]++;
-            rpgStasticTotal += botAI->rpgStatistic;
-            botAI->rpgStatistic = NewRpgStatistic();
-        }
-    }
-
-    LOG_INFO("playerbots", "Bots level:");
-    // uint32 maxLevel = sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL);
-    uint32_t currentAlliance = 0, currentHorde = 0;
-    uint32_t step = std::max(1, static_cast<int>((maxBotLevel + 4) / 8));
-    uint32_t from = 1;
-
-    for (uint8 i = 1; i <= maxBotLevel; ++i)
-    {
-        currentAlliance += alliance[i];
-        currentHorde += horde[i];
-
-        if (((i + 1) % step == 0) || i == maxBotLevel)
-        {
-            if (currentAlliance || currentHorde)
-                LOG_INFO("playerbots", "    {}..{}: {} alliance, {} horde", from, i, currentAlliance, currentHorde);
-            currentAlliance = 0;
-            currentHorde = 0;
-            from = i + 1;
-        }
-    }
-
-    LOG_INFO("playerbots", "Bots race:");
-    for (uint8 race = RACE_HUMAN; race < sRaceMgr->GetMaxRaces(); ++race)
-    {
-        if (perRace[race])
-        {
-            uint32 lvl = lvlPerRace[race] * 10 / perRace[race];
-            float flvl = lvl / 10.0f;
-            LOG_INFO("playerbots", "    {}: {}, avg lvl: {}", ChatHelper::FormatRace(race).c_str(), perRace[race],
-                     flvl);
-        }
-    }
-
-    LOG_INFO("playerbots", "Bots class:");
-    for (uint8 cls = CLASS_WARRIOR; cls < MAX_CLASSES; ++cls)
-    {
-        if (perClass[cls])
-        {
-            uint32 lvl = lvlPerClass[cls] * 10 / perClass[cls];
-            float flvl = lvl / 10.0f;
-            LOG_INFO("playerbots", "    {}: {}, avg lvl: {}", ChatHelper::FormatClass(cls).c_str(), perClass[cls],
-                     flvl);
-        }
-    }
-
-    LOG_INFO("playerbots", "Bots role:");
-    LOG_INFO("playerbots", "    tank: {}, heal: {}, dps: {}", tank, heal, dps);
-
-    LOG_INFO("playerbots", "Bots status:");
-    LOG_INFO("playerbots", "    Active: {}", active);
-    LOG_INFO("playerbots", "    Moving: {}", moving);
-
-    // LOG_INFO("playerbots", "Bots to:");
-    // LOG_INFO("playerbots", "    update: {}", update);
-    // LOG_INFO("playerbots", "    randomize: {}", randomize);
-    // LOG_INFO("playerbots", "    teleport: {}", teleport);
-    // LOG_INFO("playerbots", "    change_strategy: {}", changeStrategy);
-    // LOG_INFO("playerbots", "    revive: {}", revive);
-
-    LOG_INFO("playerbots", "    In flight: {}", inFlight);
-    LOG_INFO("playerbots", "    On mount: {}", mounted);
-    LOG_INFO("playerbots", "    In combat: {}", combat);
-    LOG_INFO("playerbots", "    In BG: {}", inBg);
-    LOG_INFO("playerbots", "    In Rest: {}", rest);
-    LOG_INFO("playerbots", "    Dead: {}", dead);
-
-    if (sPlayerbotAIConfig.EnableNewRpgStrategy)
-    {
-        LOG_INFO("playerbots", "Bots rpg status:");
-        LOG_INFO("playerbots",
-                 "    Idle: {}, Rest: {}, GoGrind: {}, GoCamp: {}, MoveRandom: {}, MoveNpc: {}, DoQuest: {}, "
-                 "TravelFlight: {}, OutdoorPvP: {}, DoGather: {}",
-                 rpgStatusCount[RPG_IDLE], rpgStatusCount[RPG_REST], rpgStatusCount[RPG_GO_GRIND],
-                 rpgStatusCount[RPG_GO_CAMP], rpgStatusCount[RPG_WANDER_RANDOM], rpgStatusCount[RPG_WANDER_NPC],
-                 rpgStatusCount[RPG_DO_QUEST], rpgStatusCount[RPG_TRAVEL_FLIGHT], rpgStatusCount[RPG_OUTDOOR_PVP],
-                 rpgStatusCount[RPG_DO_GATHER]);
-
-        PrintQuestTotals(rpgStasticTotal);
-    }
-
-    LOG_INFO("playerbots", "Bots engine:", dead);
-    LOG_INFO("playerbots", "    Non-combat: {}, Combat: {}, Dead: {}", engine_noncombat, engine_combat, engine_dead);
-}
-
-NewRpgStatistic RandomPlayerbotMgr::CollectQuestStats()
-{
-    // Merge each bot's pending statistics on top of the last aggregation, so the report is fresh
-    // even when PrintStats has not run yet.
-    NewRpgStatistic total = rpgStasticTotal;
-    for (PlayerBotMap::iterator i = playerBots.begin(); i != playerBots.end(); ++i)
-    {
-        PlayerbotAI* botAI = GET_PLAYERBOT_AI(i->second);
-        if (!botAI)
-            continue;
-
-        total += botAI->rpgStatistic;
-    }
-    return total;
-}
-
-void RandomPlayerbotMgr::PrintQuestTotals(NewRpgStatistic const& stats)
-{
-    LOG_INFO("playerbots", "Bots total quests:");
-    LOG_INFO("playerbots", "    Accepted: {}, Completed: {}, Rewarded: {}, Dropped: {}, Abandoned: {}",
-             stats.questAccepted, stats.questCompleted, stats.questRewarded, stats.questDropped,
-             stats.questAbandoned);
-
-    if (stats.questAccepted > 0)
-    {
-        LOG_INFO("playerbots", "    Completed: {:.2f}%, Rewarded: {:.2f}%, Dropped: {:.2f}%, Abandoned: {:.2f}%",
-                 stats.questCompleted * 100.0f / stats.questAccepted,
-                 stats.questRewarded * 100.0f / stats.questAccepted,
-                 stats.questDropped * 100.0f / stats.questAccepted,
-                 stats.questAbandoned * 100.0f / stats.questAccepted);
-    }
-}
-
-void RandomPlayerbotMgr::PrintQuestStats()
-{
-    if (!sPlayerbotAIConfig.EnableNewRpgStrategy)
-    {
-        LOG_INFO("playerbots", "New RPG strategy is not enabled. Quest stats not available.");
-        return;
-    }
-
-    LOG_INFO("playerbots", "=== QUEST STATISTICS REPORT ===");
-    NewRpgStatistic const total = CollectQuestStats();
-    PrintQuestTotals(total);
-    LOG_INFO("playerbots", "");
-
-    if (!sPlayerbotAIConfig.CollectDetailedQuestStats)
-    {
-        LOG_INFO("playerbots", "Detailed quest stats are disabled. Set Playerbots.CollectDetailedQuestStats = 1.");
-        return;
-    }
-
-    constexpr size_t dropReasonCount = static_cast<size_t>(QuestDropReason::Count);
-    constexpr size_t abandonReasonCount = static_cast<size_t>(QuestAbandonReason::Count);
-    std::array<uint32, dropReasonCount> dropTotals{};
-    std::array<uint32, abandonReasonCount> abandonTotals{};
-    for (auto const& [questId, counters] : total.byQuest)
-    {
-        for (size_t i = 0; i < dropReasonCount; ++i)
-            dropTotals[i] += counters.dropped[i];
-        for (size_t i = 0; i < abandonReasonCount; ++i)
-            abandonTotals[i] += counters.abandoned[i];
-    }
-
-    uint32 dropTotal = 0;
-    for (uint32 count : dropTotals)
-        dropTotal += count;
-    if (dropTotal)
-    {
-        LOG_INFO("playerbots", "Quest drop reasons:");
-        for (size_t i = 0; i < dropReasonCount; ++i)
-            if (dropTotals[i])
-                LOG_INFO("playerbots", "    {}: {}", QuestDropReasonName(static_cast<QuestDropReason>(i)),
-                         dropTotals[i]);
-        LOG_INFO("playerbots", "");
-    }
-
-    uint32 abandonTotal = 0;
-    for (uint32 count : abandonTotals)
-        abandonTotal += count;
-    if (abandonTotal)
-    {
-        LOG_INFO("playerbots", "Quest abandon reasons:");
-        for (size_t i = 0; i < abandonReasonCount; ++i)
-            if (abandonTotals[i])
-                LOG_INFO("playerbots", "    {}: {}", QuestAbandonReasonName(static_cast<QuestAbandonReason>(i)),
-                         abandonTotals[i]);
-        LOG_INFO("playerbots", "");
-    }
-
-    struct ProblemQuest
-    {
-        uint32 questId{0};
-        uint32 problems{0};
-        std::string reasons;
-    };
-
-    std::vector<ProblemQuest> problems;
-    problems.reserve(total.byQuest.size());
-    for (auto const& [questId, counters] : total.byQuest)
-    {
-        uint32 problemCount = 0;
-        std::string reasons;
-        for (size_t i = 0; i < dropReasonCount; ++i)
-        {
-            if (!counters.dropped[i])
-                continue;
-            problemCount += counters.dropped[i];
-            if (!reasons.empty())
-                reasons += ", ";
-            reasons += std::string(QuestDropReasonName(static_cast<QuestDropReason>(i))) + " x" +
-                       std::to_string(counters.dropped[i]);
-        }
-        for (size_t i = 0; i < abandonReasonCount; ++i)
-        {
-            if (!counters.abandoned[i])
-                continue;
-            problemCount += counters.abandoned[i];
-            if (!reasons.empty())
-                reasons += ", ";
-            reasons += std::string(QuestAbandonReasonName(static_cast<QuestAbandonReason>(i))) + " x" +
-                       std::to_string(counters.abandoned[i]);
-        }
-
-        if (problemCount)
-            problems.push_back({questId, problemCount, std::move(reasons)});
-    }
-
-    if (!problems.empty())
-    {
-        std::sort(problems.begin(), problems.end(),
-                  [](ProblemQuest const& a, ProblemQuest const& b) { return a.problems > b.problems; });
-
-        LOG_INFO("playerbots", "Top quest problems (dropped + abandoned):");
-        for (size_t i = 0; i < problems.size() && i < 10; ++i)
-        {
-            Quest const* quest = sObjectMgr->GetQuestTemplate(problems[i].questId);
-            LOG_INFO("playerbots", "    [{}] {} x{} ({})", problems[i].questId,
-                     quest ? quest->GetTitle() : "Unknown Quest", problems[i].problems, problems[i].reasons);
-        }
-    }
-
-    LOG_INFO("playerbots", "=== END QUEST STATISTICS REPORT ===");
-}
-
-void RandomPlayerbotMgr::ExportQuestStatsToJson()
-{
-    if (!sPlayerbotAIConfig.EnableNewRpgStrategy)
-    {
-        LOG_ERROR("playerbots", "New RPG strategy is not enabled. Quest stats not available.");
-        return;
-    }
-
-    if (!sPlayerbotAIConfig.CollectDetailedQuestStats)
-    {
-        LOG_ERROR("playerbots", "Detailed quest stats are disabled. Set Playerbots.CollectDetailedQuestStats = 1.");
-        return;
-    }
-
-    NewRpgStatistic const total = CollectQuestStats();
-
-    auto dropName = [](size_t i) { return QuestDropReasonName(static_cast<QuestDropReason>(i)); };
-    auto abandonName = [](size_t i) { return QuestAbandonReasonName(static_cast<QuestAbandonReason>(i)); };
-
-    auto reasonsToJson = [](auto const& counts, auto nameFor)
-    {
-        std::ostringstream out;
-        out << "{";
-        bool first = true;
-        for (size_t i = 0; i < counts.size(); ++i)
-        {
-            if (!counts[i])
-                continue;
-            if (!first)
-                out << ", ";
-            out << "\"" << JsonEscape(nameFor(i)) << "\": " << counts[i];
-            first = false;
-        }
-        out << "}";
-        return out.str();
-    };
-
-    struct QuestRow
-    {
-        uint32 questId{0};
-        QuestCounters counters;
-        uint32 Total() const
-        {
-            uint32 count = counters.accepted + counters.completed + counters.rewarded;
-            for (uint32 value : counters.dropped)
-                count += value;
-            for (uint32 value : counters.abandoned)
-                count += value;
-            return count;
-        }
-    };
-
-    std::vector<QuestRow> rows;
-    rows.reserve(total.byQuest.size());
-    for (auto const& [questId, counters] : total.byQuest)
-        rows.push_back({questId, counters});
-
-    std::sort(rows.begin(), rows.end(), [](QuestRow const& a, QuestRow const& b) { return a.Total() > b.Total(); });
-
-    constexpr size_t dropReasonCount = static_cast<size_t>(QuestDropReason::Count);
-    constexpr size_t abandonReasonCount = static_cast<size_t>(QuestAbandonReason::Count);
-    std::array<uint32, dropReasonCount> dropTotals{};
-    std::array<uint32, abandonReasonCount> abandonTotals{};
-    for (QuestRow const& row : rows)
-    {
-        for (size_t i = 0; i < dropReasonCount; ++i)
-            dropTotals[i] += row.counters.dropped[i];
-        for (size_t i = 0; i < abandonReasonCount; ++i)
-            abandonTotals[i] += row.counters.abandoned[i];
-    }
-
-    char stamp[32] = "";
-    std::time_t const now = std::time(nullptr);
-    if (std::tm const* utc = std::gmtime(&now))
-        std::strftime(stamp, sizeof(stamp), "%Y-%m-%dT%H:%M:%SZ", utc);
-
-    std::ostringstream out;
-    out << "{\n";
-    out << "  \"generatedAt\": " << static_cast<uint64>(now) << ",\n";
-    out << "  \"generatedAtUtc\": \"" << stamp << "\",\n";
-    out << "  \"totals\": {\n";
-    out << "    \"accepted\": " << total.questAccepted << ",\n";
-    out << "    \"completed\": " << total.questCompleted << ",\n";
-    out << "    \"rewarded\": " << total.questRewarded << ",\n";
-    out << "    \"dropped\": " << total.questDropped << ",\n";
-    out << "    \"abandoned\": " << total.questAbandoned << "\n";
-    out << "  },\n";
-    out << "  \"dropReasons\": " << reasonsToJson(dropTotals, dropName) << ",\n";
-    out << "  \"abandonReasons\": " << reasonsToJson(abandonTotals, abandonName) << ",\n";
-    out << "  \"quests\": [\n";
-
-    for (size_t i = 0; i < rows.size(); ++i)
-    {
-        QuestRow const& row = rows[i];
-        Quest const* quest = sObjectMgr->GetQuestTemplate(row.questId);
-        uint32 dropped = 0;
-        uint32 abandoned = 0;
-        for (uint32 value : row.counters.dropped)
-            dropped += value;
-        for (uint32 value : row.counters.abandoned)
-            abandoned += value;
-
-        out << "    {\n";
-        out << "      \"id\": " << row.questId << ",\n";
-        out << "      \"name\": \"" << JsonEscape(quest ? quest->GetTitle() : "Unknown Quest") << "\",\n";
-        out << "      \"accepted\": " << row.counters.accepted << ",\n";
-        out << "      \"completed\": " << row.counters.completed << ",\n";
-        out << "      \"rewarded\": " << row.counters.rewarded << ",\n";
-        out << "      \"dropped\": " << dropped << ",\n";
-        out << "      \"abandoned\": " << abandoned << ",\n";
-        out << "      \"dropReasons\": " << reasonsToJson(row.counters.dropped, dropName) << ",\n";
-        out << "      \"abandonReasons\": " << reasonsToJson(row.counters.abandoned, abandonName) << "\n";
-        out << "    }" << (i + 1 < rows.size() ? "," : "") << "\n";
-    }
-
-    out << "  ]\n";
-    out << "}\n";
-
-    WriteJsonFile(LogsJsonPath("playerbots_quest_stats.json"), out.str(), "Quest stats");
 }
 
 double RandomPlayerbotMgr::GetBuyMultiplier(Player* bot)
@@ -3633,68 +3079,6 @@ std::string const RandomPlayerbotMgr::HandleRemoteCommand(std::string const requ
         return "invalid guid";
 
     return botAI->HandleRemoteCommand(command);
-}
-
-void RandomPlayerbotMgr::ChangeStrategy(Player* player)
-{
-    uint32 bot = player->GetGUID().GetCounter();
-
-    if (frand(0.f, 100.f) > sPlayerbotAIConfig.RandomBotRpgChance)
-    {
-        LOG_INFO("playerbots", "Bot #{} <{}>: sent to grind spot", bot, player->GetName().c_str());
-        ScheduleTeleport(bot, 30);
-    }
-    else
-    {
-        LOG_INFO("playerbots", "Changing strategy for bot #{} <{}> to RPG", bot, player->GetName().c_str());
-        LOG_INFO("playerbots", "Bot #{} <{}>: sent to inn", bot, player->GetName().c_str());
-        RandomTeleportForLevel(player);
-        SetEventValue(bot, "teleport", 1, sPlayerbotAIConfig.MaxRandomBotTeleportInterval);
-    }
-
-    ScheduleChangeStrategy(bot);
-}
-
-void RandomPlayerbotMgr::ChangeStrategyOnce(Player* player)
-{
-    uint32 bot = player->GetGUID().GetCounter();
-
-    if (frand(0.f, 100.f) > sPlayerbotAIConfig.RandomBotRpgChance)  // select grind / pvp
-    {
-        LOG_INFO("playerbots", "Bot #{} <{}>: sent to grind spot", bot, player->GetName().c_str());
-        RandomTeleportForLevel(player);
-        Refresh(player);
-    }
-    else
-    {
-        LOG_INFO("playerbots", "Bot #{} <{}>: sent to inn", bot, player->GetName().c_str());
-        RandomTeleportForLevel(player);
-    }
-}
-
-void RandomPlayerbotMgr::RandomTeleportForRpg(Player* bot)
-{
-    uint32 race = bot->getRace();
-    uint32 level = bot->GetLevel();
-    LOG_DEBUG("playerbots", "Random teleporting bot {} for RPG ({} locations available)", bot->GetName().c_str(),
-              rpgLocsCacheLevel[race].size());
-    RandomTeleport(bot, rpgLocsCacheLevel[race][level], true);
-}
-
-void RandomPlayerbotMgr::Remove(Player* bot)
-{
-    ObjectGuid owner = bot->GetGUID();
-
-    PlayerbotsDatabasePreparedStatement* stmt =
-        PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_DEL_RANDOM_BOTS_BY_OWNER);
-    stmt->SetData(0, 0);
-    stmt->SetData(1, owner.GetCounter());
-    PlayerbotsDatabase.Execute(stmt);
-
-    uint32 botId = owner.GetCounter();
-    eventCache.erase(botId);
-
-    LogoutPlayerBot(owner);
 }
 
 CreatureData const* RandomPlayerbotMgr::GetCreatureDataByEntry(uint32 entry)
