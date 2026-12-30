@@ -9,17 +9,32 @@
 
 #include "GenericTriggers.h"
 
-class CanFishTrigger : public Trigger
+// The search for a place next to the player costs some time, so not on every tick.
+class CanJoinFishingTrigger : public Trigger
 {
 public:
-    CanFishTrigger(PlayerbotAI* botAI) : Trigger(botAI, "can fish") {};
+    CanJoinFishingTrigger(PlayerbotAI* botAI) : Trigger(botAI, "can join fishing", 3) {}
     bool IsActive() override;
 };
 
-class CanUseFishingBobberTrigger : public Trigger
+class CanFishTrigger : public Trigger
 {
 public:
-    CanUseFishingBobberTrigger(PlayerbotAI* botAI) : Trigger(botAI, "can use fishing bobber") {};
+    CanFishTrigger(PlayerbotAI* botAI) : Trigger(botAI, "can fish") {}
+    bool IsActive() override;
+};
+
+class CanOpenFishingBobberTrigger : public Trigger
+{
+public:
+    CanOpenFishingBobberTrigger(PlayerbotAI* botAI) : Trigger(botAI, "can open fishing bobber") {}
+    bool IsActive() override;
+};
+
+class DoneFishingTrigger : public Trigger
+{
+public:
+    DoneFishingTrigger(PlayerbotAI* botAI) : Trigger(botAI, "done fishing") {}
     bool IsActive() override;
 };
 
