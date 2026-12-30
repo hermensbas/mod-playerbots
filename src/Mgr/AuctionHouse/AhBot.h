@@ -1,0 +1,150 @@
+/*
+ * This file is part of the mod-playerbots module for AzerothCore. See AUTHORS file for Copyright
+ * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
+ * or (at your option) any later version.
+ */
+
+#ifndef PLAYERBOT_AHBOT_H
+#define PLAYERBOT_AHBOT_H
+
+#include <atomic>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+#include "AhCatalog.h"
+#include "AuctionHouseMgr.h"
+#include "ObjectGuid.h"
+
+/// One auction, for a bot that looks what there is to buy.
+struct AuctionOffer
+{
+    uint32 id;
+    uint32 itemId;
+    int32 randomPropertyId;
+    uint32 count;
+    uint32 nextBid;
+    uint32 buyout;
+    ObjectGuid owner;
+    // A bot put it up itself.
+    bool isFromBags;
+};
+struct AuctionOffers
+{
+    std::vector<AuctionOffer> all;
+    std::unordered_map<uint32, std::vector<uint32>> byItem;  // the numbers of the offers in `all`
+};
+using AuctionOffersPtr = std::shared_ptr<AuctionOffers const>;
+
+/// Fills the auction houses in the names of the random bots, and buys from players (from cmangos ahbot).
+/// The items are new: no bot loses anything. What a bot finds it sells itself (AuctionSellAction).
+class AhBot
+{
+public:
+    static AhBot& instance()
+    {
+        static AhBot instance;
+        return instance;
+    }
+
+    // Also after a reload of the configuration.
+    void Initialize();
+    void Update(uint32 diff);
+
+    [[nodiscard]] bool IsEnabled() const { return _enabled; }
+    [[nodiscard]] static bool IsFromBot(ObjectGuid owner);
+    // An offer in the name of a random bot that knows nothing about it. For its own things a bot pays a deposit.
+    [[nodiscard]] static bool IsMadeUp(AuctionEntry const* auction);
+    static void DeleteItem(AuctionEntry const* auction);
+
+    void StartPass() { _nextPass = 0; }
+    uint32 EndAuctions();
+    [[nodiscard]] std::vector<std::string> GetStats() const;
+    [[nodiscard]] std::vector<std::string> GetPrices(ItemTemplate const* proto) const;
+    // The most that a bot should pay for one piece, in copper.
+    [[nodiscard]] double GetHighestPrice(ItemTemplate const* proto) const;
+    // What a bot asks for one piece of its own, in copper.
+    [[nodiscard]] double GetUsualPrice(ItemTemplate const* proto) const;
+    // Bots never sell for less: a vendor or AhBot would pay as much, and somebody could earn money with that.
+    [[nodiscard]] double GetLowestPrice(ItemTemplate const* proto) const;
+
+    // What a bot pays at most for one piece that it only wants to sell again, at a vendor or at the auction house.
+    [[nodiscard]] double GetResalePrice(ItemTemplate const* proto, bool isForAuction) const;
+
+    // For how long a bot offers its own things, in seconds.
+    static constexpr uint32 OFFER_TIME = 12 * HOUR;
+    [[nodiscard]] static AuctionHouseId GetHouseOf(Player const* bot);
+    // For an offer in that house. 0 when the server asks no deposits (Rate.Auction.Deposit).
+    [[nodiscard]] static uint32 GetDeposit(Player const* bot, ItemTemplate const* proto, uint32 count);
+    // Whether the auction house of the bot has not enough of this item yet, and nobody sells it for much less.
+    // `justNow`: how many the bot put up since the list was made.
+    [[nodiscard]] bool HasRoomFor(Player const* bot, ItemTemplate const* proto, uint32 justNow = 0);
+    // All auctions of a house, in any thread. Each question makes a new list when the last one is older than a minute, so
+    // the first bot after a quiet time gets an old one. Nothing before the first question.
+    [[nodiscard]] AuctionOffersPtr GetOffers(AuctionHouseId house);
+
+private:
+    struct Offer
+    {
+        AuctionHouseId house;
+        uint32 itemId;
+        AhCategory const* category;
+    };
+
+    AhBot() = default;
+
+    [[nodiscard]] static std::vector<AuctionHouseId> GetHouses();
+    [[nodiscard]] static char const* GetHouseName(AuctionHouseId house);
+    // 0 for what the bots do not trade in.
+    [[nodiscard]] double GetCatalogPrice(ItemTemplate const* proto) const;
+
+    void ListOffers(uint32 diff);
+
+    void LoadBots();
+    // An existing bot of the right faction, if possible with the level for the item.
+    [[nodiscard]] ObjectGuid GetRandomBot(AuctionHouseId house, ItemTemplate const* proto) const;
+
+    void PlanOffers(AuctionHouseId house);
+    void AddAuction(Offer const& offer) const;
+
+    void BuyFromPlayers(AuctionHouseId house);
+    [[nodiscard]] time_t GetBuyTime(AuctionEntry const* auction, AhCategory const* category, double priceLevel);
+    static void PlaceBid(AuctionEntry* auction, ObjectGuid bot, uint32 bid);
+    static void BuyOut(AuctionHouseObject* auctionHouse, AuctionEntry* auction, ObjectGuid bot);
+    static void ReturnMoneyToBidder(AuctionEntry* auction, ObjectGuid bot, uint32 bid,
+                                    CharacterDatabaseTransaction trans);
+    void AskForLowerPrice(AuctionEntry const* auction, ObjectGuid bot, double price);
+
+    bool _enabled{false};
+    bool _askForLowerPrice{false};
+    uint32 _passInterval{0};
+    uint32 _money{0};
+    uint32 _buyMinInterval{0};
+    uint32 _buyMaxInterval{0};
+    uint32 _stackReducePrice{0};
+    float _bargainChance{0.0f};
+
+    std::mutex _listLock;
+    std::map<AuctionHouseId, AuctionOffersPtr> _lists;
+    std::atomic<bool> _isListWanted{false};
+    uint32 _listAge{0};
+
+    uint32 _timer{0};
+    time_t _nextPass{0};
+    AhCatalog _catalog;
+    std::vector<ObjectGuid> _allianceBots;
+    std::vector<ObjectGuid> _hordeBots;
+    std::vector<Offer> _offers;  // still to put up
+
+    std::unordered_map<uint32, time_t> _auctionBuyTimes;
+    std::unordered_map<uint32, time_t> _itemBuyTimes;
+    std::map<std::string, time_t> _categoryBuyTimes;
+    std::unordered_map<ObjectGuid, time_t> _nextLetters;
+};
+
+#define sAhBot AhBot::instance()
+
+#endif
