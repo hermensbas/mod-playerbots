@@ -25,11 +25,19 @@
 #include "SpellHistory.h"
 #include "Util.h"
 #include "WorldPacket.h"
-#include <stack>
+#include <atomic>
+#include <functional>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <unordered_map>
 #include <unordered_set>
+#include <vector>
 
 class Action;
+class AiChat;
 class AiObjectContext;
+class BotActivity;
 class Creature;
 class Engine;
 class ExternalEventHelper;
@@ -92,12 +100,10 @@ class PlayerbotChatHandler : protected ChatHandler
 public:
     explicit PlayerbotChatHandler(Player* pMasterPlayer);
     void sysmessage(std::string const str) { SendSysMessage(str.c_str()); }
-    uint32 extractQuestId(std::string const str);
-    uint32 extractSpellId(std::string const str)
-    {
-        char* source = (char*)str.c_str();
-        return extractSpellIdFromLink(source);
-    }
+    // The functions of ChatHandler for links use strtok. That is not safe here: the bots of different maps update in
+    // different threads.
+    uint32 extractQuestId(std::string const& str);
+    uint32 extractSpellId(std::string const& str);
 };
 
 class MinValueCalculator
@@ -189,7 +195,8 @@ enum RoguePoisonId
     DEADLY_POISON_VI    = 22053,
     DEADLY_POISON_VII   = 22054,
     DEADLY_POISON_VIII  = 43232,
-    DEADLY_POISON_IX    = 43233
+    DEADLY_POISON_IX    = 43233,
+    CRIPPLING_POISON    = 3775
 };
 
 enum SharpeningStoneId
@@ -237,6 +244,7 @@ enum class BotTypeNumber : uint8
     ACTIVITY_TYPE_NUMBER = 1,
     GROUPER_TYPE_NUMBER = 2,
     GUILDER_TYPE_NUMBER = 3,
+    TURN_TYPE_NUMBER = 4,
 };
 
 enum class GrouperType : uint8
@@ -246,7 +254,9 @@ enum class GrouperType : uint8
     LEADER_2 = 2,
     LEADER_3 = 3,
     LEADER_4 = 4,
-    LEADER_5 = 5
+    LEADER_5 = 5,
+    RAIDER_10 = 10,
+    RAIDER_MAX = 25
 };
 
 enum class GuilderType : uint8
@@ -352,16 +362,31 @@ enum WARRIOR_TABS
     WARRIOR_TAB_PROTECTION,
 };
 
+// The name of the trigger for each opcode.
+struct PacketHandler
+{
+    PacketHandler(char const* trigger, bool canWait = false) : trigger(trigger), canWait(canWait) {}
+
+    std::string trigger;
+    // Each packet of this kind counts, not only the newest one.
+    bool canWait;
+};
+
+using PacketHandlers = std::unordered_map<uint16, PacketHandler>;
+
 class PacketHandlingHelper
 {
 public:
-    void AddHandler(uint16 opcode, std::string const handler);
+    explicit PacketHandlingHelper(PacketHandlers const& handlers) : handlers(handlers) {}
+
     void Handle(ExternalEventHelper& helper);
     void AddPacket(WorldPacket const& packet);
 
 private:
-    std::map<uint16, std::string> handlers;
-    std::stack<WorldPacket> queue;
+    PacketHandlers const& handlers;
+    std::vector<WorldPacket> queue;
+    // The player of a bot can be on another map, and its thread adds the packets of that player.
+    std::mutex queueLock;
 };
 
 class ChatCommandHolder
@@ -414,11 +439,26 @@ public:
 
     std::string const HandleRemoteCommand(std::string const command);
     void HandleCommand(uint32 type, std::string const text, Player* fromPlayer);
-    void QueueChatResponse(const ChatQueuedReply reply);
+    // From and to the player of the bot, and to the bot itself. All bots handle the same packets.
+    static PacketHandlers const MASTER_INCOMING_PACKETS;
+    static PacketHandlers const MASTER_OUTGOING_PACKETS;
+    static PacketHandlers const BOT_OUTGOING_PACKETS;
+
     void HandleBotOutgoingPacket(WorldPacket const& packet);
     void HandleMasterIncomingPacket(WorldPacket const& packet);
     void HandleMasterOutgoingPacket(WorldPacket const& packet);
+    // Runs `function` in the world thread (see WorldThread.h): at once when the bot is there already, or else after
+    // this update of the maps, when the bot is still in the world. So it may not keep pointers.
+    void RunInWorldThread(std::function<void(Player*)> function);
+    // For the start of an action. False: the bot is in the world thread and the action goes on. True: the action runs
+    // there later, with the same event.
+    bool RunActionInWorldThread(std::string const& name, Event const& event);
+    // For an order in the chat. The chat code of the core still uses the bot and its group.
+    void DoActionLater(std::string const& name);
+
     void HandleTeleportAck();
+    void UpdateBattlegroundStrategies();
+    void TeleportTo(WorldLocation loc, bool resetAI = false);
     void ChangeEngine(BotState type);
     void ChangeEngineOnCombat();
     void ChangeEngineOnNonCombat();
@@ -431,25 +471,36 @@ public:
     std::vector<std::string> GetStrategies(BotState type);
     Strategy* GetStrategy(std::string const name, BotState type);
     void ApplyInstanceStrategies(uint32 mapId, bool tellMaster = false);
+    // Whether this dungeon or raid has a strategy of its own.
+    [[nodiscard]] bool HasInstanceScript() const { return _hasInstanceScript; }
     bool IsInNonRaidDungeon() const;
     bool HasTargetExclusions() const;
     void EvaluateHealerDpsStrategy();
     bool ContainsStrategy(StrategyType type);
     bool HasStrategy(std::string const name, BotState type);
     BotState GetState() { return currentState; };
+    // `load`: put the changes of its player on top again.
     void ResetStrategies(bool load = false);
     void ReInitCurrentEngine();
     void Reset(bool full = false);
     void LeaveOrDisbandGroup();
     static bool IsTank(Player* player, bool bySpec = false);
+    // Of a dungeon, a raid or the world.
+    static bool IsBoss(Unit const* unit);
     static bool IsHeal(Player* player, bool bySpec = false);
+    // Whether a character of a player is in this group. Also one who is away: two minutes after that the core gives the
+    // lead to a bot.
+    static bool HasPlayer(Group const* group);
     static bool IsDps(Player* player, bool bySpec = false);
     static bool IsRanged(Player* player, bool bySpec = false);
     static bool IsMelee(Player* player, bool bySpec = false);
     static bool IsCaster(Player* player, bool bySpec = false);
     static bool IsRangedDps(Player* player, bool bySpec = false);
+    // STRATEGY_TYPE_TANK, HEAL, DPS and RANGED, from the talents and auras. Only in the thread of the player.
+    static uint32 GetRolesByBuild(Player* player);
     static bool IsCombo(Player* player);
-    static ObjectGuid GetMainTankGuid(Group* group);
+    // With `player`: a member on another map only counts when it has the role in the raid frame.
+    static ObjectGuid GetMainTankGuid(Group* group, Player const* player = nullptr);
     static bool IsMainTank(Player* player);
     static bool IsExplicitMainTank(Player* player);
     static bool IsBotMainTank(Player* player);
@@ -465,7 +516,6 @@ public:
     int32 GetRangedIndex(Player* player);
     int32 GetClassIndex(Player* player, uint8 cls);
     int32 GetRangedDpsIndex(Player* player);
-    int32 GetMeleeIndex(Player* player);
 
     Creature* GetCreature(ObjectGuid guid);
     Unit* GetUnit(ObjectGuid guid);
@@ -489,26 +539,35 @@ public:
     bool TellMasterNoFacing(std::string const text,
                             PlayerbotSecurityLevel securityLevel = PLAYERBOT_SECURITY_ALLOW_ALL);
     bool TellError(std::string const text, PlayerbotSecurityLevel securityLevel = PLAYERBOT_SECURITY_ALLOW_ALL);
-    bool SayToGuild(std::string const& msg);
+    // likePlayer: with the packet that a client sends, so that the other bots hear it too (from cmangos).
+    bool SayToGuild(std::string const& msg, bool likePlayer = false);
     bool SayToWorld(std::string const& msg);
     bool SayToChannel(std::string const& msg, ChatChannelId const& chanId);
-    bool SayToParty(std::string const& msg);
+    bool SayToParty(std::string const& msg, bool likePlayer = false);
     bool SayToRaid(std::string const& msg);
-    bool Yell(std::string const& msg);
-    bool Say(std::string const& msg);
+    bool Yell(std::string const& msg, bool likePlayer = false);
+    bool Say(std::string const& msg, bool likePlayer = false);
     bool Whisper(std::string const& msg, std::string const& receiverName);
+    Language GetLanguage() const;
+    // The world thread handles it as it does for a player. The target is the player of a whisper or the channel.
+    void SendChatPacket(ChatMsg type, std::string msg, std::string const& target = "");
+    AiChat& GetAiChat();
+    [[nodiscard]] bool IsTalkingToCreature() const;
 
     void SpellInterrupted(uint32 spellid);
-    int32 CalculateGlobalCooldown(uint32 spellid);
     void RequestSpellInterrupt();
     void RemoveAura(std::string const name);
     void RemoveShapeshift();
+    // Only when the form does not allow the spell. A stance of a warrior stays.
+    void LeaveFormFor(SpellInfo const* spellInfo);
     void WaitForSpellCast(Spell* spell);
     bool PlaySound(uint32 emote);
     bool PlayEmote(uint32 emote);
     void Ping(float x, float y);
     Item* FindPoison() const;
     Item* FindAmmo() const;
+    // Whether the ammunition in use fits the weapon. False without a ranged weapon.
+    bool HasUsableAmmo() const;
     Item* FindBandage() const;
     Item* FindOpenableItem() const;
     Item* FindOpenJunkItem() const;
@@ -526,6 +585,11 @@ public:
     int32 GetNearGroupMemberCount(float dis = sPlayerbotAIConfig.SightDistance);
 
     virtual bool CanCastSpell(std::string const name, Unit* target, Item* itemTarget = nullptr);
+    // How far a spell of the bot reaches, with its talents and its weapon, or 0 for one without a range or in melee. A
+    // player can make it shorter ("range spell", and "range heal" for one on a friend).
+    float GetSpellReach(std::string const& name, Unit* target);
+    // Whether the bot is on its walk to this target for a spell. It can end that walk and cast, once in range.
+    bool IsWalkToCastAt(Unit* target);
     virtual bool CastSpell(std::string const name, Unit* target, Item* itemTarget = nullptr);
     virtual bool HasSpell(std::string const spellName) const;
     virtual bool HasAura(std::string const spellName, Unit* player, bool maxStack = false, bool checkIsOwner = false,
@@ -533,7 +597,9 @@ public:
     virtual bool HasAnyAuraOf(Unit* player, ...);
 
     virtual bool IsInterruptableSpellCasting(Unit* player, std::string const spell);
-    virtual bool HasAuraToDispel(Unit* player, uint32 dispelType);
+    bool IsInterruptableSpellCasting(Unit* target, uint32 spellId);
+    // With a maximum: only auras that never last longer than this many milliseconds.
+    virtual bool HasAuraToDispel(Unit* player, uint32 dispelType, int32 maxDuration = 0);
     bool CanCastSpell(uint32 spellid, Unit* target, bool checkHasSpell = true, Item* itemTarget = nullptr,
                       Item* castItem = nullptr);
     bool CanCastSpell(uint32 spellid, GameObject* goTarget, bool checkHasSpell = true, Item* castItem = nullptr);
@@ -556,59 +622,91 @@ public:
     //uint32 GetEquipGearScore(Player* player, bool withBags, bool withBank);
     static uint32 GetMixedGearScore(Player* player, bool withBags, bool withBank, uint32 topN = 0);
     bool HasSkill(SkillType skill);
-    bool IsAllowedCommand(std::string const text);
-    float GetRange(std::string const type);
+    // What somebody may say who is not the master. For the character of a player only questions.
+    bool IsAllowedCommand(std::string const text, Player* from = nullptr);
+    float GetRange(std::string type);
+    bool IsInSpellReach(std::string const& spell, Unit* target);
 
     Player* GetBot() { return bot; }
     Player* GetMaster() { return master; }
     Player* FindNewMaster();
 
-    // Get the group leader or the master of the bot.
-    // Checks if the bot is summoned an altbot of a player
+    // The bot of a player who is online: an altbot or an addclass bot.
     bool IsAltBot();
+    // Whether an order of this player can cost the bot its things, its guild or its rank. The bots of the server only
+    // do that for an admin.
+    bool GivesThingsTo(Player* player);
     bool HasGameClientMaster();
+    // A dead or a paused bot does not move, a battleground or a flight takes its time, and a fisher stands at water.
+    bool HasReasonToStandStill();
+    // "follow" or "wander".
+    bool HasFollowStrategy();
+    bool IsFarFromPlayer(float range);
     Player* GetGroupLeader();
-    uint32 GetFixedBotNumber(uint32 maxNum = 100);
+    // Whom the bot walks behind: its master, or another member of the group ("follow target").
+    Player* GetFollowTarget();
+    // A number from 0 to 99 that always stays the same for a bot, with another one for each purpose.
+    static uint32 GetFixedNumber(ObjectGuid guid, BotTypeNumber type);
     GrouperType GetGrouperType();
     GuilderType GetGuilderType();
+    // Members with a low rank leave a smaller guild already (cmangos).
+    uint32 GetMaxPreferredGuildSize();
     bool HasPlayerNearby(WorldPosition* pos, float range = sPlayerbotAIConfig.ReactDistance);
     bool HasPlayerNearby(float range = sPlayerbotAIConfig.ReactDistance);
-    bool AllowActive(ActivityType activityType);
+    // See BotActivity.
     bool AllowActivity(ActivityType activityType = ALL_ACTIVITY, bool checkNow = false);
-    bool IsActivityAllowedCached() const { return allowActive[ALL_ACTIVITY]; }
-    uint32 AutoScaleActivity(uint32 mod);
+    bool IsActivityAllowedCached() const;
+    void WakeUp();
+    bool HasRested() const;
 
     // Check if player is safe to use.
     bool IsSafe(Player* player);
     bool IsSafe(WorldObject* obj);
-    ChatChannelSource GetChatChannelSource(Player* bot, uint32 type, std::string channelName);
+    static ChatChannelSource GetChatChannelSource(uint32 type, std::string const& channelName);
 
     bool StarterLevelDistanceCheck(Player* player, WorldLocation const& loc, bool fromStartUp = false);
 
-    bool HasCheat(BotCheatMask mask)
-    {
-        return ((uint32)mask & (uint32)cheatMask) != 0 ||
-               ((uint32)mask & (uint32)sPlayerbotAIConfig.BotCheatMask) != 0;
-    }
+    bool HasCheat(BotCheatMask mask);
     BotCheatMask GetCheat() { return cheatMask; }
     void SetCheat(BotCheatMask mask) { cheatMask = mask; }
 
-    void SetMaster(Player* newMaster) { master = newMaster; }
+    // "wait": also the begin of a fight does not end it (from cmangos).
+    void Wait(uint32 time)
+    {
+        _isWaiting = true;
+        SetNextCheckDelay(time);
+    }
+    void SetMaster(Player* newMaster);
     AiObjectContext* GetAiObjectContext() { return aiObjectContext; }
     ChatHelper* GetChatHelper() { return &chatHelper; }
     bool IsOpposing(Player* player);
     static bool IsOpposing(uint8 race1, uint8 race2);
     PlayerbotSecurity* GetSecurity() { return &security; }
 
-    Position GetJumpDestination() { return jumpDestination; }
-    void SetJumpDestination(Position pos) { jumpDestination = pos; }
-    void ResetJumpDestination() { jumpDestination = Position(); }
-
     bool CanMove();
+    // Every flight with a flight master starts here.
+    bool StartTaxi(std::vector<uint32> const& nodes, Creature* flightMaster, uint32 spell = 0);
+    // The time in ms until the bot is at the end of its move, 0 when it does not move.
+    uint32 GetMoveTimeLeft() const;
+    // This long (in ms) before the end of a part of its way a bot looks for the next part. So it does not stand still
+    // between the two.
+    static constexpr uint32 NEXT_PART_TIME = 400;
+    // The target that the bot could not reach. It does not help against it again for a minute.
+    void SetStuckDroppedTarget(ObjectGuid guid);
+    bool IsStuckDroppedTarget(ObjectGuid guid) const;
+    // On a flying mount, more than this above the ground. In the air, cmangos (10 yards) does not attack or dismount.
+    bool IsAirborne(float height = 10.0f) const;
+    // Straight down to the ground. The mount stays. False when there is no ground.
+    bool LandMount();
+    // Also with only its feet in the water. Unit::isSwimming tells whether the bot swims.
+    bool TouchesWater() const;
     bool IsInRealGuild();
     static std::vector<std::string> dispel_whitelist;
     bool EqualLowercaseName(std::string s1, std::string s2);
     InventoryResult CanEquipItem(uint8 slot, uint16& dest, Item* pItem, bool swap, bool not_loading = true) const;
+    // An item to try on, that nobody gets. It has no number (cmangos CreateTempItem): the counter of the core for the
+    // numbers of items has no lock, and bots on all maps try on thousands of items.
+    static std::unique_ptr<Item> CreateTrialItem(uint32 itemId, Player* owner);
     uint8 FindEquipSlot(ItemTemplate const* proto, uint32 slot, bool swap) const;
     std::vector<Item*> GetInventoryAndEquippedItems();
     std::vector<Item*> GetInventoryItems();
@@ -625,15 +723,26 @@ public:
     std::vector<std::pair<Quest const*, uint32>> GetCurrentQuestsRequiringItemId(uint32 itemId);
     uint32 GetReactDelay();
 
-    std::vector<Quest const*> GetAllCurrentQuests();
     std::vector<Quest const*> GetCurrentIncompleteQuests();
     std::set<uint32> GetAllCurrentQuestIds();
-    std::set<uint32> GetCurrentIncompleteQuestIds();
     void PetFollow();
     static float GetItemScoreMultiplier(ItemQualities quality);
     static bool IsHealingSpell(uint32 spellFamilyName, flag96 spellFamilyFlags);
     static SpellFamilyNames Class2SpellFamilyName(uint8 cls);
     NewRpgInfo rpgInfo;
+    // How the last fight began, for the log line of a death.
+    struct FightStart
+    {
+        uint32 health{0};  // percent
+        uint32 mana{0};    // percent, 0 without mana
+        uint32 kills{0};   // progressKills at that time
+    };
+    FightStart fightStart;
+    // Write a line to the log when the bot has not moved for some minutes. An action that succeeds without an effect
+    // can hold a bot in its place, and nothing else shows which one it is.
+    void LogStandingStill();
+    WorldLocation stillPosition;
+    uint32 stillSince{0};
     NewRpgStatistic rpgStatistic;
     std::unordered_set<uint32> countedQuestCompletions;
     void RecordQuestAccepted(uint32 questId);
@@ -641,11 +750,26 @@ public:
     void RecordQuestRewarded(uint32 questId);
     void RecordQuestDropped(uint32 questId, QuestDropReason reason);
     void RecordQuestAbandoned(uint32 questId, QuestAbandonReason reason);
-    std::unordered_set<uint32> lowPriorityQuest;
+    // A quest that failed is left alone for some time, like a travel target of cmangos in cooldown.
+    // The quests in the log, and when CleanQuestLog saw each for the first time.
+    std::unordered_map<uint32, time_t> questsSince;
+    void BlockQuest(uint32 questId, uint32 seconds);
+    bool IsQuestBlocked(uint32 questId) const;
+    void BlockQuestGiver(WorldPosition const& pos, uint32 seconds);
+    bool IsQuestGiverBlocked(WorldPosition const& pos) const;
+    // When a stuck trigger freed the bot for the last time, by the name of the trigger.
+    void MarkFreed(std::string const& trigger);
+    bool WasFreedWithin(std::string const& trigger, time_t seconds) const;
+    uint32 progressKills = 0;  // kills with credit, for the "progress" value
+    uint32 creatureDeathTime = 0;  // getMSTime of the last death by a creature, for `rndbot stats`
     time_t bgReleaseAttemptTime = 0;
     ForceRebuffState forceRebuff;
+    bool _hasInstanceScript = false;
+    // False when the database has no settings of this bot, so a reset has nothing to remove (PlayerbotRepository).
+    bool hasStoredSettings = true;
 
-    // Schedules a callback to run once after <delayMs> milliseconds.
+    // Schedules a callback to run once after <delayMs> milliseconds, unless this AI is gone by then: a player can turn
+    // its own bot AI off, and the callback may use an action of it.
     void AddTimedEvent(std::function<void()> callback, uint32 delayMs);
 
 private:
@@ -657,6 +781,10 @@ private:
     void ForEachItemInInventory(std::function<bool(Item* item, ItemTemplate const* proto)> visit) const;
     Item* FindHighestRankPoison(bool deadly) const;
     void HandleCommands();
+    void HandleHeardChat();
+    void ThinkOfAnswer(WorldPacket& packet);
+    bool WantsToAnswer(std::string const& message, uint32 type, bool isBot, bool isMentioned, bool isPaused,
+                       ObjectGuid speaker);
     void HandleCommand(uint32 type, std::string const& text, Player& fromPlayer, const uint32 lang = LANG_UNIVERSAL);
     inline bool IsValidUnit(Unit const* unit) const
     {
@@ -678,22 +806,51 @@ protected:
     ChatHelper chatHelper;
     std::list<ChatCommandHolder> chatCommands;
     std::list<ChatQueuedReply> chatReplies;
-    PacketHandlingHelper botOutgoingPacketHandlers;
-    PacketHandlingHelper masterIncomingPacketHandlers;
-    PacketHandlingHelper masterOutgoingPacketHandlers;
+    // What others said near the bot or in its channels, and that it did not read yet.
+    std::vector<WorldPacket> heardChat;
+    std::mutex heardChatLock;
+    // Whether the bot answers at all. Who speaks reads it in another thread.
+    std::atomic<bool> listensToChat{false};
+    PacketHandlingHelper botOutgoingPacketHandlers{BOT_OUTGOING_PACKETS};
+    PacketHandlingHelper masterIncomingPacketHandlers{MASTER_INCOMING_PACKETS};
+    PacketHandlingHelper masterOutgoingPacketHandlers{MASTER_OUTGOING_PACKETS};
     CompositeChatFilter chatFilter;
     PlayerbotSecurity security;
     std::map<std::string, time_t> whispers;
     std::pair<ChatMsg, time_t> currentChat;
     static std::set<std::string> unsecuredCommands;
-    bool allowActive[MAX_ACTIVITY_TYPE];
-    time_t allowActiveCheckTimer[MAX_ACTIVITY_TYPE];
     ReactionEngine* reactionEngine = nullptr;
     bool inCombat = false;
     BotCheatMask cheatMask = BotCheatMask::none;
-    Position jumpDestination = Position();
     uint32 nextTransportCheck = 0;
+    uint32 nextMovementFlagsCheck = 0;
     bool spellInterruptRequested = false;
+    // Ends with this AI. A delayed function looks at it first (AddTimedEvent).
+    std::shared_ptr<bool const> lifetime = std::make_shared<bool const>(true);
+    // The battleground that the strategies are made for, or 0 for the world.
+    uint32 strategiesBattlegroundId = 0;
+
+private:
+    // A random bot forgets the orders of a player who is no longer in its group: what it may sell, take and wear, and
+    // about its pet.
+    void ForgetOldOrders();
+
+    bool _isWaiting{false};
+    // The last player that was its master.
+    ObjectGuid _orderGiver;
+    // The steps of UpdateAI.
+    void ApplyCheats();
+    void UpdateCombatState();
+    bool UpdateCurrentSpell();
+    void UpdateTransport(uint32 elapsed);
+
+    std::unique_ptr<BotActivity> _activity;
+    std::unique_ptr<AiChat> _aiChat;  // only for a bot that uses it
+    std::unordered_map<uint32, time_t> _blockedQuests;  // quest id and the end time of the block
+    std::vector<std::pair<WorldPosition, time_t>> _blockedQuestGivers;  // place and the end time of the block
+    std::unordered_map<std::string, time_t> _freedAt;   // name of the stuck trigger and the last time
+    ObjectGuid _stuckDroppedTarget;
+    uint32 _stuckDroppedTime = 0;
 };
 
 #endif
