@@ -18,6 +18,11 @@ public:
 
     bool Execute(Event event) override;
 
+    // In Stealth or Prowl: the first hit has to be an opening strike.
+    static bool IsHidden(PlayerbotAI* botAI);
+    // cmangos: each hit on this enemy costs the bot 10% of its health, for example by strong thorns.
+    static bool HurtsToHit(Player* bot, Unit* target);
+
 protected:
     bool Attack(Unit* target, bool with_pet = true);
 };

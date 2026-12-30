@@ -11,7 +11,7 @@
 
 bool DelayAction::Execute(Event /*event*/)
 {
-    const uint32 delay = PlayerbotAIConfig::Instance().PassiveDelay + PlayerbotAIConfig::Instance().GlobalCoolDown;
+    uint32 const delay = sPlayerbotAIConfig.ReactDelayWhenBotInactive + sPlayerbotAIConfig.GlobalCoolDown;
 
     botAI->SetNextCheckDelay(delay);
 

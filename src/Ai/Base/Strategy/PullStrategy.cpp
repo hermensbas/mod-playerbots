@@ -128,36 +128,6 @@ std::string PullStrategy::GetPreActionName() const
     return preAction;
 }
 
-namespace
-{
-constexpr uint32 SPELL_REQUIRES_NO_AMMO = 46699;
-
-bool HasAmmoFor(Player* bot, Item const* weapon)
-{
-    uint32 neededAmmo;
-    switch (weapon->GetTemplate()->SubClass)
-    {
-        case ITEM_SUBCLASS_WEAPON_BOW:
-        case ITEM_SUBCLASS_WEAPON_CROSSBOW:
-            neededAmmo = ITEM_SUBCLASS_ARROW;
-            break;
-        case ITEM_SUBCLASS_WEAPON_GUN:
-            neededAmmo = ITEM_SUBCLASS_BULLET;
-            break;
-        default:
-            return true;  // thrown weapons and wands use no ammo
-    }
-
-    if (bot->HasAura(SPELL_REQUIRES_NO_AMMO))
-        return true;
-
-    uint32 const ammoId = bot->GetUInt32Value(PLAYER_AMMO_ID);
-    ItemTemplate const* ammo = ammoId ? sObjectMgr->GetItemTemplate(ammoId) : nullptr;
-    return ammo && ammo->Class == ITEM_CLASS_PROJECTILE && ammo->SubClass == neededAmmo &&
-           bot->HasItemCount(ammoId, 1);
-}
-}
-
 bool PullStrategy::CanDoPullAction(Unit* target)
 {
     Player* bot = botAI->GetBot();
@@ -167,14 +137,7 @@ bool PullStrategy::CanDoPullAction(Unit* target)
     if (!target->IsInWorld() || target->GetMapId() != bot->GetMapId())
         return false;
 
-    if (GetPullActionNameFor(target) == "shoot")
-    {
-        Item const* weapon = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_RANGED);
-        if (!weapon || !HasAmmoFor(bot, weapon))
-            return false;
-    }
-
-    return true;
+    return GetPullActionNameFor(target) != "shoot" || botAI->HasUsableAmmo();
 }
 
 void PullStrategy::RequestPull(Unit* target, bool resetTime)
@@ -186,6 +149,8 @@ void PullStrategy::RequestPull(Unit* target, bool resetTime)
 }
 
 void PullStrategy::OnPullStarted() { pendingToStart = false; }
+
+void PullStrategy::OnPullShot() { pullStartTime = time(nullptr); }
 
 void PullStrategy::OnPullEnded()
 {
@@ -217,7 +182,10 @@ float PullMultiplier::GetValue(Action* action)
         actionName == "set facing")
         return 1.0f;
 
-    return 0.0f;
+    // What saves the life of the bot, and the orders of the player. cmangos gives 0.01 here: then they wait for the
+    // pull, and are lost when it still has something to do.
+    constexpr float MOST_IMPORTANT = 100.0f;
+    return action->getRelevance() >= MOST_IMPORTANT ? 1.0f : 0.0f;
 }
 
 class MagePullMultiplier : public PassiveMultiplier

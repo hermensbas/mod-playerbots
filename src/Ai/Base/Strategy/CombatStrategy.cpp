@@ -5,6 +5,13 @@
  */
 
 #include "CombatStrategy.h"
+#include "AoeValues.h"
+#include "GenericSpellActions.h"
+#include "MovementActions.h"
+#include "Multiplier.h"
+#include "Playerbots.h"
+#include "ReachTargetActions.h"
+#include "SpellMgr.h"
 #include "Strategy.h"
 
 void CombatStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
@@ -17,6 +24,8 @@ void CombatStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             }
         )
     );
+    // The fight begins before the portal is ready: a bot that channels can do nothing else.
+    triggers.push_back(new TriggerNode("in group ritual", { NextAction("cancel channel", ACTION_EMERGENCY) }));
     // drop target relevance 99 (lower than Worldpacket triggers)
     triggers.push_back(
         new TriggerNode(
@@ -36,9 +45,43 @@ void CombatStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     );
     triggers.push_back(
         new TriggerNode(
+            // Before all other actions. In cmangos it is the last one (0.7 and 0.9), but a bot in a fight that
+            // does not end has an action that succeeds in each tick, for example to reach its target.
             "combat stuck",
             {
-                NextAction("reset", 1.0f)
+                NextAction("unstuck", ACTION_EMERGENCY)
+            }
+        )
+    );
+    triggers.push_back(
+        new TriggerNode(
+            "combat long stuck",
+            {
+                NextAction("unstuck", ACTION_EMERGENCY + 1.0f)
+            }
+        )
+    );
+    triggers.push_back(
+        new TriggerNode(
+            "combat standoff",
+            {
+                NextAction("drop standoff", ACTION_EMERGENCY + 1.0f)
+            }
+        )
+    );
+    triggers.push_back(
+        new TriggerNode(
+            "movement loop stuck",
+            {
+                NextAction("release stuck movement", ACTION_EMERGENCY + 1.0f)
+            }
+        )
+    );
+    triggers.push_back(
+        new TriggerNode(
+            "medium health",
+            {
+                NextAction("use lightwell", ACTION_LIGHT_HEAL)
             }
         )
     );
@@ -68,8 +111,38 @@ void AvoidAoeStrategy::InitTriggers(std::vector<TriggerNode*>& /*triggers*/)
 {
 }
 
-void AvoidAoeStrategy::InitMultipliers(std::vector<Multiplier*>& /*multipliers*/)
+// cmangos AvoidAoeStrategyMultiplier: in a fire the bot starts no spell that takes time. Not in raids, which have their
+// own scripts for this.
+class AvoidAoeMultiplier : public Multiplier
 {
+public:
+    explicit AvoidAoeMultiplier(PlayerbotAI* botAI) : Multiplier(botAI, "avoid aoe") {}
+
+    float GetValue(Action* action) override
+    {
+        if (!botAI->CanMove())
+            return 1.0f;
+
+        // It does not walk into the ring again before the cast ends.
+        if (dynamic_cast<ReachTargetAction*>(action) && AI_VALUE(RingCast, "ring cast").caster)
+            return 0.0f;
+
+        bool const isInArea =
+            !bot->GetMap()->IsRaid() && AvoidAoeAction::IsAvoidable(bot, AI_VALUE(Aura*, "area debuff"));
+        // On its way out of a ring no spell stops it. One that finds no way out goes on with its work.
+        if (!isInArea && !(bot->isMoving() && AvoidAoeAction::IsInRing(botAI)))
+            return 1.0f;
+
+        CastSpellAction* cast = dynamic_cast<CastSpellAction*>(action);
+        SpellInfo const* spell =
+            cast ? sSpellMgr->GetSpellInfo(AI_VALUE2(uint32, "spell id", cast->getSpell())) : nullptr;
+        return spell && (spell->IsChanneled() || spell->CalcCastTime(bot)) ? 0.0f : 1.0f;
+    }
+};
+
+void AvoidAoeStrategy::InitMultipliers(std::vector<Multiplier*>& multipliers)
+{
+    multipliers.push_back(new AvoidAoeMultiplier(botAI));
 }
 
 TankFaceStrategy::TankFaceStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}

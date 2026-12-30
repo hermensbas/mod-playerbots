@@ -11,6 +11,7 @@
 #include "Value.h"
 
 class PlayerbotAI;
+class Unit;
 
 class InvalidTargetValue : public BoolCalculatedValue, public Qualified
 {
@@ -20,6 +21,9 @@ public:
     }
 
     bool Calculate() override;
+
+private:
+    bool IsLostFromSight(Unit* target);
 };
 
 #endif

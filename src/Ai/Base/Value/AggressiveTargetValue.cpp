@@ -13,8 +13,7 @@ Unit* AggressiveTargetValue::Calculate()
 {
     Player* master = GetMaster();
 
-    if (master && (master == bot || master->GetMapId() != bot->GetMapId() || master->IsBeingTeleported() ||
-                   !GET_PLAYERBOT_AI(master)))
+    if (master && (master == bot || !botAI->IsSafe(master) || !GET_PLAYERBOT_AI(master)))
         master = nullptr;
 
     GuidVector targets = AI_VALUE(GuidVector, "possible targets");
@@ -44,7 +43,7 @@ Unit* AggressiveTargetValue::Calculate()
         if (abs(bot->GetPositionZ() - unit->GetPositionZ()) > INTERACTION_DISTANCE)
             continue;
 
-        if (!bot->InBattleground() && master && botAI->HasStrategy("follow", BotState::BOT_STATE_NON_COMBAT) &&
+        if (!bot->InBattleground() && master && botAI->HasFollowStrategy() &&
             ServerFacade::instance().GetDistance2d(master, unit) > aggroRange)
             continue;
 

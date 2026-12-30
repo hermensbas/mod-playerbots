@@ -27,9 +27,9 @@ void GenericPaladinNonCombatStrategy::InitTriggers(std::vector<TriggerNode*>& tr
 
     int specTab = AiFactory::GetPlayerSpecTab(botAI->GetBot());
     if (specTab == PALADIN_TAB_HOLY)
-        triggers.push_back(new TriggerNode("often", { NextAction("apply oil", ACTION_IDLE + 1.0f) }));
+        triggers.push_back(new TriggerNode("often", { NextAction("apply oil", ACTION_NORMAL) }));
     if (specTab == PALADIN_TAB_PROTECTION || specTab == PALADIN_TAB_RETRIBUTION)
-        triggers.push_back(new TriggerNode("often", { NextAction("apply stone", ACTION_IDLE + 1.0f) }));
+        triggers.push_back(new TriggerNode("often", { NextAction("apply stone", ACTION_NORMAL) }));
 
     triggers.push_back(new TriggerNode("blessing needed",
         { NextAction("cast blessing", ACTION_NORMAL) }));

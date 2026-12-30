@@ -24,6 +24,10 @@ bool NoRtiTrigger::IsActive()
 // mark — delegates to HasCcTargetTrigger to confirm no one else is already CCing it.
 bool RtiCcTrigger::IsActive()
 {
+    // Without a group there are no raid icons.
+    if (!bot->GetGroup())
+        return HasCcTargetTrigger::IsActive();
+
     Unit* rtiCcTarget = AI_VALUE(Unit*, "rti cc target");
     if (!rtiCcTarget)
         return false;

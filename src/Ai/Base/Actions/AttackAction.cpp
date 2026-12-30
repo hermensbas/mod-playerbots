@@ -14,8 +14,10 @@
 #include "Playerbots.h"
 #include "PvpValues.h"
 #include "ServerFacade.h"
+#include "SpellAuraEffects.h"
 #include "Unit.h"
 #include "WaitForAttackStrategy.h"
+#include <algorithm>
 
 bool AttackAction::Execute(Event /*event*/)
 {
@@ -33,6 +35,10 @@ bool AttackMyTargetAction::Execute(Event /*event*/)
 {
     Player* master = GetMaster();
     if (!master)
+        return false;
+
+    // As in cmangos: a healer without a damage strategy goes on with its heals.
+    if (botAI->ContainsStrategy(STRATEGY_TYPE_HEAL) && !botAI->HasStrategy("healer dps", BOT_STATE_COMBAT))
         return false;
 
     ObjectGuid guid = master->GetTarget();
@@ -76,12 +82,13 @@ bool AttackAction::Attack(Unit* target, bool /*with_pet*/ /*true*/)
     }
 
     if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType() == FLIGHT_MOTION_TYPE ||
-        bot->HasUnitState(UNIT_STATE_IN_FLIGHT))
+        bot->HasUnitState(UNIT_STATE_IN_FLIGHT) || botAI->IsAirborne())
     {
         if (verbose)
             botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
                 "attack_in_flight_error", "I cannot attack in flight", {}));
 
+        botAI->rpgInfo.attackFailure = "in the air";
         return false;
     }
 
@@ -108,6 +115,7 @@ bool AttackAction::Attack(Unit* target, bool /*with_pet*/ /*true*/)
                 "%target is friendly to me.",
                 {{"%target", target->GetName()}}));
 
+        botAI->rpgInfo.attackFailure = "target is friendly";
         return false;
     }
 
@@ -119,13 +127,30 @@ bool AttackAction::Attack(Unit* target, bool /*with_pet*/ /*true*/)
                 "%target is dead.",
                 {{"%target", target->GetName()}}));
 
+        botAI->rpgInfo.attackFailure = "target is dead";
         return false;
     }
 
     if (IsUnavailableCombatTarget(bot, target))
+    {
+        botAI->rpgInfo.attackFailure = "target is not available";
         return false;
+    }
 
-    if (!bot->IsWithinLOSInMap(target))
+    // cmangos: too far away, but not out of sight. The bot walks until it sees its target.
+    if (ServerFacade::instance().GetDistance2d(bot, target) > sPlayerbotAIConfig.SightDistance)
+    {
+        if (verbose)
+            botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
+                "attack_target_too_far_error",
+                "%target is too far away.",
+                {{"%target", target->GetName()}}));
+
+        botAI->rpgInfo.attackFailure = "target is too far away";
+        return false;
+    }
+
+    if (bot->GetMap()->IsRaid() && !bot->IsWithinLOSInMap(target))
     {
         if (verbose)
             botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
@@ -133,6 +158,7 @@ bool AttackAction::Attack(Unit* target, bool /*with_pet*/ /*true*/)
                 "%target is not in my sight.",
                 {{"%target", target->GetName()}}));
 
+        botAI->rpgInfo.attackFailure = "target is not in sight";
         return false;
     }
 
@@ -143,6 +169,18 @@ bool AttackAction::Attack(Unit* target, bool /*with_pet*/ /*true*/)
 
     Unit* oldTarget = context->GetValue<Unit*>("current target")->Get();
     bool shouldMelee = bot->IsWithinMeleeRange(target) || PlayerbotAI::IsMelee(bot);
+
+    if (shouldMelee && HurtsToHit(bot, target))
+    {
+        if (PlayerbotAI::IsMelee(bot))
+        {
+            bot->AttackStop();
+            botAI->rpgInfo.attackFailure = "target hurts whoever hits it";
+            return false;
+        }
+
+        shouldMelee = false;
+    }
 
     bool sameTarget = oldTarget == target && bot->GetVictim() == target;
     bool inCombat = botAI->GetState() == BOT_STATE_COMBAT;
@@ -156,6 +194,7 @@ bool AttackAction::Attack(Unit* target, bool /*with_pet*/ /*true*/)
                 "I am already attacking %target.",
                 {{"%target", target->GetName()}}));
 
+        botAI->rpgInfo.attackFailure = "fights it already";
         return false;
     }
 
@@ -165,6 +204,7 @@ bool AttackAction::Attack(Unit* target, bool /*with_pet*/ /*true*/)
             botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
                 "attack_invalid_target_error", "I cannot attack an invalid target.", {}));
 
+        botAI->rpgInfo.attackFailure = "target is not valid";
         return false;
     }
 
@@ -185,7 +225,8 @@ bool AttackAction::Attack(Unit* target, bool /*with_pet*/ /*true*/)
     bool moveControlled = bot->GetMotionMaster()->GetMotionSlotType(MOTION_SLOT_CONTROLLED) != NULL_MOTION_TYPE;
     if (lastMovement.priority < MovementPriority::MOVEMENT_COMBAT && bot->isMoving() && !moveControlled)
     {
-        AI_VALUE(LastMovement&, "last movement").clear();
+        lastMovement.KeepTrip(WorldPosition(bot));
+        lastMovement.clear();
         bot->GetMotionMaster()->Clear(false);
         bot->StopMoving();
     }
@@ -195,7 +236,12 @@ bool AttackAction::Attack(Unit* target, bool /*with_pet*/ /*true*/)
 
     botAI->ChangeEngine(BOT_STATE_COMBAT);
 
-    if (!WaitForAttackStrategy::ShouldWait(botAI))
+    // From cmangos: a battle cry now and then.
+    constexpr uint32 CRY_CHANCE = 20;
+    if (sPlayerbotAIConfig.RandomBotEmote && !inCombat && !IsHidden(botAI) && !urand(0, CRY_CHANCE))
+        bot->HandleEmoteCommand(EMOTE_ONESHOT_BATTLE_ROAR);
+
+    if (!WaitForAttackStrategy::ShouldWait(botAI) && !IsHidden(botAI))
         bot->Attack(target, shouldMelee);
     /* prevent pet dead immediately in group */
     // if (bot->GetMap()->IsDungeon() && bot->GetGroup() && !target->IsInCombat())
@@ -221,6 +267,25 @@ bool AttackAction::Attack(Unit* target, bool /*with_pet*/ /*true*/)
     return true;
 }
 
+// Not when the enemy attacks the bot: standing still would be worse, most of all for a tank or a bot that is alone. And
+// not in raids, which have their own scripts.
+bool AttackAction::HurtsToHit(Player* bot, Unit* target)
+{
+    if (target->GetVictim() == bot || bot->GetMap()->IsRaid())
+        return false;
+
+    auto const& shields = target->GetAuraEffectsByType(SPELL_AURA_DAMAGE_SHIELD);
+    return std::any_of(shields.begin(), shields.end(), [bot](AuraEffect const* shield)
+                       { return shield->GetAmount() * 10 >= int32(bot->GetMaxHealth()); });
+}
+
+bool AttackAction::IsHidden(PlayerbotAI* botAI)
+{
+    Player* bot = botAI->GetBot();
+    return bot->GetShapeshiftForm() == FORM_STEALTH ||
+           (bot->getClass() == CLASS_DRUID && botAI->HasAura("prowl", bot));
+}
+
 bool AttackDuelOpponentAction::isUseful() { return AI_VALUE(Unit*, "duel target"); }
 
 bool AttackDuelOpponentAction::Execute(Event /*event*/) { return Attack(AI_VALUE(Unit*, "duel target")); }
@@ -231,8 +296,5 @@ bool MeleeAction::isUseful()
     if (botAI->IsInVehicle() && !botAI->IsInVehicle(false, false, true))
         return false;
 
-    // Do not start autoattack while prowled — let opener spells break stealth intentionally.
-    // Future rogue stealth implementation should use this instead:
-    // return !(botAI->HasAura("stealth", bot) || botAI->HasAura("prowl", bot));
-    return !botAI->HasAura("prowl", bot);
+    return !IsHidden(botAI);
 }

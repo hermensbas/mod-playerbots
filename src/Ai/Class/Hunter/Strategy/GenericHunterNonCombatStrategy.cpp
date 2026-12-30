@@ -16,12 +16,17 @@ void GenericHunterNonCombatStrategy::InitTriggers(std::vector<TriggerNode*>& tri
 {
     NonCombatStrategy::InitTriggers(triggers);
 
-    triggers.push_back(new TriggerNode("trueshot aura", { NextAction("trueshot aura", 2.0f) }));
-    triggers.push_back(new TriggerNode("often", { NextAction("apply stone", 1.0f),
-                                                  NextAction("apply oil", 1.0f) }));
+    triggers.push_back(new TriggerNode("trueshot aura", { NextAction("trueshot aura", ACTION_NORMAL + 1) }));
+    triggers.push_back(new TriggerNode("often", { NextAction("apply stone", ACTION_NORMAL),
+                                                  NextAction("apply oil", ACTION_NORMAL) }));
     triggers.push_back(new TriggerNode("low ammo", { NextAction("say::low ammo", ACTION_NORMAL) }));
     triggers.push_back(new TriggerNode("no track", { NextAction("track humanoids", ACTION_NORMAL) }));
-    triggers.push_back(new TriggerNode("no ammo", { NextAction("equip upgrades packet action", ACTION_HIGH + 1) }));
+    triggers.push_back(new TriggerNode("stealthed nearby", { NextAction("flare", ACTION_NORMAL + 3) }));
+    triggers.push_back(new TriggerNode("cheetah with flag", { NextAction("aspect of the cheetah", ACTION_HIGH + 6) }));
+    triggers.push_back(new TriggerNode("cheetah without flag",
+                                       { NextAction("remove aspect of the cheetah", ACTION_HIGH + 7) }));
+    triggers.push_back(new TriggerNode("no ammo", { NextAction("equip ammo", ACTION_HIGH + 1) }));
+    triggers.push_back(new TriggerNode("feign death over", { NextAction("end feign death", ACTION_EMERGENCY) }));
 }
 
 void HunterPetStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)

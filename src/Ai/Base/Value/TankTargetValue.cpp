@@ -4,6 +4,8 @@
  * or (at your option) any later version.
  */
 
+#include "CombatOrderValue.h"
+#include "RtiTargetValue.h"
 #include "TankTargetValue.h"
 #include "AiObjectContext.h"
 #include "AttackersValue.h"
@@ -53,9 +55,9 @@ public:
 
     void CheckAttacker(Unit* attacker, ThreatManager* /*threatMgr*/) override
     {
-        if (Group* group = botAI->GetBot()->GetGroup())
+        if (botAI->GetBot()->GetGroup())
         {
-            ObjectGuid guid = group->GetTargetIcon(4);
+            ObjectGuid guid = RtiTargetValue::GetCcIcon(botAI);
             if (guid && attacker->GetGUID() == guid)
                 return;
         }
@@ -108,6 +110,10 @@ public:
 Unit* TankTargetValue::Calculate()
 {
     GuidSet const exclusions = GatherStrategyTargetExclusions(botAI, TargetValueExclusionType::TankTarget);
+    if (Unit* ordered = CombatOrderValue::FindTarget(botAI, /*isTank*/ true);
+        ordered && !exclusions.contains(ordered->GetGUID()))
+        return ordered;
+
     std::string const rti = botAI->GetAiObjectContext()->GetValue<std::string>("rti")->Get();
     Unit* rtiTarget = RtiTargetValue::Calculate();
     if (rtiTarget && exclusions.find(rtiTarget->GetGUID()) == exclusions.end())

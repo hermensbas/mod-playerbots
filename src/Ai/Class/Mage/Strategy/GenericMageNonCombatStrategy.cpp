@@ -37,8 +37,13 @@ void GenericMageNonCombatStrategy::InitTriggers(std::vector<TriggerNode*>& trigg
 
     triggers.push_back(new TriggerNode("arcane intellect", { NextAction("arcane intellect", 21.0f) }));
     triggers.push_back(new TriggerNode("no focus magic", { NextAction("focus magic on party", 19.0f) }));
-    triggers.push_back(new TriggerNode("often", { NextAction("apply oil", 1.0f) }));
+    triggers.push_back(new TriggerNode("often", { NextAction("apply oil", ACTION_NORMAL) }));
     triggers.push_back(new TriggerNode("no mana gem", { NextAction("conjure mana gem", 20.0f) }));
+    triggers.push_back(new TriggerNode("ritual of refreshment", { NextAction("ritual of refreshment", 18.0f) }));
+    // From cmangos. Random bots need no food as long as they have the cheat for it.
+    triggers.push_back(new TriggerNode("no drink", { NextAction("conjure water", ACTION_NORMAL) }));
+    triggers.push_back(new TriggerNode("no food", { NextAction("conjure refreshment", ACTION_NORMAL + 0.5f),
+                                                    NextAction("conjure food", ACTION_NORMAL) }));
 }
 
 void MageBuffManaStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
@@ -54,4 +59,6 @@ void MageBuffDpsStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 void MageBuffStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     triggers.push_back(new TriggerNode("arcane intellect on party", { NextAction("arcane intellect on party", 20.0f) }));
+    triggers.push_back(new TriggerNode("give water", { NextAction("give water", ACTION_NORMAL + 1) }));
+    triggers.push_back(new TriggerNode("give food", { NextAction("give food", ACTION_NORMAL + 1) }));
 }

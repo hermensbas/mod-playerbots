@@ -64,6 +64,10 @@ bool PossibleTargetsValue::AcceptUnit(Unit* unit)
             }
         }
 
+        // A ghost wants to know who can attack it at its corpse, not whom to attack.
+        if (bot->HasPlayerFlag(PLAYER_FLAGS_GHOST))
+            return true;
+
         // Skip restrictions in BG/Arena
         if (bot->InBattleground() || bot->InArena())
             return true;

@@ -84,7 +84,8 @@ bool FindNonCcTargetStrategy::IsCcTarget(Unit* attacker)
         for (Group::member_citerator itr = groupSlot.begin(); itr != groupSlot.end(); itr++)
         {
             Player* member = ObjectAccessor::FindPlayer(itr->guid);
-            if (!member || !member->IsAlive())
+            // The thread of another map uses the values of its bots at the same moment.
+            if (!botAI->IsSafe(member) || !member->IsAlive())
                 continue;
 
             if (PlayerbotAI* botAI = GET_PLAYERBOT_AI(member))

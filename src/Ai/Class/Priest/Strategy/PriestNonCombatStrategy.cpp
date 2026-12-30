@@ -19,12 +19,14 @@ void PriestNonCombatStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(
         new TriggerNode("inner fire",{ NextAction("inner fire", 10.0f) }));
+    triggers.push_back(new TriggerNode("fear ward", { NextAction("fear ward", 9.0f) }));
+    triggers.push_back(new TriggerNode("spell for chosen member", { NextAction("cast on chosen member", 9.0f) }));
     triggers.push_back(
         new TriggerNode("vampiric embrace", { NextAction("vampiric embrace", 16.0f) }));
     triggers.push_back(new TriggerNode(
         "party member dead",{ NextAction("remove shadowform", ACTION_CRITICAL_HEAL + 11),
                                                NextAction("resurrection", ACTION_CRITICAL_HEAL + 10) }));
-    triggers.push_back(new TriggerNode("often",{ NextAction("apply oil", 1.0f) }));
+    triggers.push_back(new TriggerNode("often", { NextAction("apply oil", ACTION_NORMAL) }));
     triggers.push_back(
         new TriggerNode("party member critical health",
                        { NextAction("renew on party", ACTION_CRITICAL_HEAL + 3),

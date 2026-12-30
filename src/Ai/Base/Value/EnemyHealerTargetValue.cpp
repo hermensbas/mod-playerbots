@@ -6,7 +6,6 @@
 
 #include "EnemyHealerTargetValue.h"
 #include "Playerbots.h"
-#include "ServerFacade.h"
 
 Unit* EnemyHealerTargetValue::Calculate()
 {
@@ -20,7 +19,7 @@ Unit* EnemyHealerTargetValue::Calculate()
         if (!unit || unit == target)
             continue;
 
-        if (ServerFacade::instance().GetDistance2d(bot, unit) > botAI->GetRange("spell"))
+        if (!botAI->IsInSpellReach(spell, unit))
             continue;
 
         if (!botAI->IsInterruptableSpellCasting(unit, spell))

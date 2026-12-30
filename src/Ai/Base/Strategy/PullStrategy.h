@@ -54,6 +54,7 @@ public:
 
     void RequestPull(Unit* target, bool resetTime = true);
     void OnPullStarted();
+    void OnPullShot();
     void OnPullEnded();
 
     ReactStates GetPetReactState() const { return petReactState; }

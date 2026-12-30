@@ -61,7 +61,8 @@ uint8 BalancePercentValue::Calculate()
         for (Group::member_citerator itr = groupSlot.begin(); itr != groupSlot.end(); itr++)
         {
             Player* player = ObjectAccessor::FindPlayer(itr->guid);
-            if (!player || !player->IsAlive())
+            // Who is on another map does not help in this fight.
+            if (!botAI->IsSafe(player) || !player->IsAlive())
                 continue;
 
             playerLevel += player->GetLevel();
@@ -73,6 +74,10 @@ uint8 BalancePercentValue::Calculate()
         else
             playerLevel *= 10;
     }
+    // As in cmangos: alone too. Else a bot uses its long cooldowns on every single enemy.
+    else
+        playerLevel = bot->GetLevel();
+
     GuidVector v = context->GetValue<GuidVector>("attackers")->Get();
     for (ObjectGuid const guid : v)
     {

@@ -76,3 +76,10 @@ Unit* RtiTargetValue::Calculate()
 
     return unit;
 }
+
+ObjectGuid RtiTargetValue::GetCcIcon(PlayerbotAI* botAI)
+{
+    Group* group = botAI->GetBot()->GetGroup();
+    int32 const index = GetRtiIndex(botAI->GetAiObjectContext()->GetValue<std::string>("rti cc")->Get());
+    return group && index >= 0 ? group->GetTargetIcon(index) : ObjectGuid::Empty;
+}

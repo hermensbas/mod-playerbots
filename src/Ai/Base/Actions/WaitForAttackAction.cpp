@@ -19,6 +19,7 @@
 #include "PlayerbotTextMgr.h"
 #include "Playerbots.h"
 #include "ServerFacade.h"
+#include "StringConvert.h"
 #include "TravelMgr.h"
 #include "WaitForAttackStrategy.h"
 #include <algorithm>
@@ -148,7 +149,10 @@ bool SetWaitForAttackTimeAction::Execute(Event event)
         return false;
     }
 
-    if (!std::all_of(newTimeStr.begin(), newTimeStr.end(), ::isdigit))
+    // Not with stoi: it throws an error when the number is too large.
+    constexpr uint8 MAX_TIME = 99;
+    Optional<uint8> const newTime = Acore::StringTo<uint8>(newTimeStr);
+    if (!newTime || *newTime > MAX_TIME)
     {
         std::string const text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
             "wait_for_attack_invalid_time",
@@ -158,21 +162,10 @@ bool SetWaitForAttackTimeAction::Execute(Event event)
         return false;
     }
 
-    int newTime = std::stoi(newTimeStr);
-    if (newTime < 0 || newTime > 99)
-    {
-        std::string const text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "wait_for_attack_invalid_time",
-            "Please provide valid time to set (in seconds) between 0 and 99",
-            std::map<std::string, std::string>());
-        botAI->TellMaster(text);
-        return false;
-    }
-
-    context->GetValue<uint8>("wait for attack time")->Set(static_cast<uint8>(newTime));
+    context->GetValue<uint8>("wait for attack time")->Set(*newTime);
 
     std::map<std::string, std::string> placeholders;
-    placeholders["%new_time"] = std::to_string(newTime);
+    placeholders["%new_time"] = std::to_string(*newTime);
     std::string const text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
         "wait_for_attack_time_set",
         "Wait for attack time set to %new_time seconds",

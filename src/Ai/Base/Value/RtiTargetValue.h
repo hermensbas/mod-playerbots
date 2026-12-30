@@ -21,6 +21,8 @@ public:
     }
 
     static int32 GetRtiIndex(std::string const rti);
+    // The enemy with the icon of `rti cc`, moon by default: only for crowd control.
+    static ObjectGuid GetCcIcon(PlayerbotAI* botAI);
     Unit* Calculate() override;
     static const int8 starIndex = 0;
     static const int8 circleIndex = 1;

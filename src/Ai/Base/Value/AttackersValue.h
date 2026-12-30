@@ -23,12 +23,18 @@ public:
     GuidVector Calculate();
     static bool IsPossibleTarget(Unit* attacker, Player* bot, float range = sPlayerbotAIConfig.SightDistance);
     static bool IsValidTarget(Unit* attacker, Player* bot);
+    // Something is between the bot and its target. Trees and other small models do not count, as for a spell. Always
+    // false in raids: their scripts send bots behind an object to hide.
+    static bool IsOutOfSight(Unit* target, Player* bot);
+    static bool IsCrowdControlled(Unit const* unit);
+    static bool IsOwnFight(PlayerbotAI* botAI);
 
 private:
     void AddAttackersOf(Group* group, std::unordered_set<Unit*>& targets);
     void AddAttackersOf(Player* player, std::unordered_set<Unit*>& targets);
     void RemoveNonThreating(std::unordered_set<Unit*>& targets);
     bool hasRealThreat(Unit* attacker);
+    bool RunsPast(Unit* attacker);
 };
 
 class PossibleAddsValue : public BoolCalculatedValue

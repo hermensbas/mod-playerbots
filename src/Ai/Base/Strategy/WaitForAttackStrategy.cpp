@@ -6,6 +6,7 @@
 
 #include "WaitForAttackStrategy.h"
 #include "Action.h"
+#include "GenericSpellActions.h"
 #include "PlayerbotAI.h"
 #include "PlayerbotAIConfig.h"
 #include "Playerbots.h"
@@ -70,6 +71,11 @@ float WaitForAttackStrategy::GetSafeDistance()
 float WaitForAttackMultiplier::GetValue(Action* action)
 {
     std::string const& actionName = action->getName();
+
+    // From cmangos: crowd control makes no threat, and a potion neither.
+    if (dynamic_cast<CastCrowdControlSpellAction*>(action) || actionName == "healing potion" ||
+        actionName == "mana potion" || actionName == "healthstone")
+        return 1.0f;
 
     if (actionName != "wait for attack keep safe distance" &&
         actionName != "avoid aoe" &&

@@ -28,12 +28,26 @@ float EstimatedLifetimeValue::Calculate()
     return res;
 }
 
+bool LivesLongEnough(PlayerbotAI* botAI, Unit* target, float seconds)
+{
+    if (seconds <= 0.0f)
+        return true;
+
+    if (target->IsPlayer())
+        return target->HealthAbovePct(sPlayerbotAIConfig.CriticalHealth);
+
+    AiObjectContext* context = botAI->GetAiObjectContext();
+    return target->GetHealth() / AI_VALUE(float, "estimated group dps") >= seconds;
+}
+
 float EstimatedGroupDpsValue::Calculate()
 {
     float totalDps = 0;
 
     std::vector<Player*> groupPlayer = {bot};
-    if (Group* group = bot->GetGroup())
+    // In a battleground the others fight their own enemies.
+    bool const fightsTogether = !bot->InBattleground() || bot->InArena();
+    if (Group* group = fightsTogether ? bot->GetGroup() : nullptr)
     {
         for (GroupReference* gref = group->GetFirstMember(); gref; gref = gref->next())
         {
@@ -45,10 +59,8 @@ float EstimatedGroupDpsValue::Calculate()
             if (!GET_PLAYERBOT_AI(member) || IsSelfBot(member))
                 continue;
 
-            if (!member || !member->IsInWorld() || !member->IsAlive())
-                continue;
-
-            if (member->GetMapId() != bot->GetMapId())
+            // Below it looks into the bags of the member. In another copy of the raid another thread changes them.
+            if (!botAI->IsSafe(member) || !member->IsInWorld() || !member->IsAlive())
                 continue;
 
             if (member->GetExactDist(bot) > sPlayerbotAIConfig.SightDistance)

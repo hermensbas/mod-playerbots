@@ -5,27 +5,21 @@
  */
 
 #include "CurrentCcTargetValue.h"
+#include "Group.h"
 #include "PlayerbotAI.h"
+#include "Playerbots.h"
 
-class FindCurrentCcTargetStrategy : public FindTargetStrategy
-{
-public:
-    FindCurrentCcTargetStrategy(PlayerbotAI* botAI, std::string const spell) : FindTargetStrategy(botAI), spell(spell)
-    {
-    }
-
-    void CheckAttacker(Unit* attacker, ThreatManager* /*threatMgr*/) override
-    {
-        if (botAI->HasAura(spell, attacker))
-            result = attacker;
-    }
-
-private:
-    std::string const spell;
-};
-
+// "attackers" leaves out an enemy that is under control already.
 Unit* CurrentCcTargetValue::Calculate()
 {
-    FindCurrentCcTargetStrategy strategy(botAI, qualifier);
-    return FindTarget(&strategy);
+    for (ObjectGuid const guid : AI_VALUE(GuidVector, "possible targets no los"))
+    {
+        Unit* unit = botAI->GetUnit(guid);
+        Aura const* aura = unit ? botAI->GetAura(qualifier, unit) : nullptr;
+        if (aura && (aura->GetCasterGUID() == bot->GetGUID() ||
+                     (bot->GetGroup() && bot->GetGroup()->IsMember(aura->GetCasterGUID()))))
+            return unit;
+    }
+
+    return nullptr;
 }

@@ -59,12 +59,33 @@ public:
     std::string const getName() override { return "worldbuff"; }
 };
 
-class MasterFishingStrategy : public Strategy
+// The bot tells its player nothing and does not chat.
+class SilentStrategy : public Strategy
 {
 public:
-    MasterFishingStrategy(PlayerbotAI* botAI) : Strategy(botAI){}
+    SilentStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
+
     uint32 GetType() const override { return STRATEGY_TYPE_NONCOMBAT; }
-    void InitTriggers(std::vector<TriggerNode*>& triggers) override;
-    std::string const getName() override {return "master fishing";}
+    std::string const getName() override { return "silent"; }
 };
+
+// A language model talks for the bot, see AiChat. Needs the settings Playerbots.LLM.
+class AiChatStrategy : public Strategy
+{
+public:
+    AiChatStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
+
+    uint32 GetType() const override { return STRATEGY_TYPE_NONCOMBAT; }
+    std::string const getName() override { return "ai chat"; }
+};
+
+class FishStrategy : public Strategy
+{
+public:
+    FishStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
+
+    void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    std::string const getName() override { return "fish"; }
+};
+
 #endif

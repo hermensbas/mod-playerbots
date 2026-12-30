@@ -7,11 +7,23 @@
 #include "SnareTargetValue.h"
 #include "AiObjectContext.h"
 #include "PlayerbotAI.h"
+#include "Playerbots.h"
 #include "ServerFacade.h"
+
+static bool IsHeld(Unit const* unit)
+{
+    return unit->HasAuraType(SPELL_AURA_MOD_ROOT) || unit->HasAuraType(SPELL_AURA_MOD_STUN);
+}
 
 Unit* SnareTargetValue::Calculate()
 {
     std::string const spell = qualifier;
+
+    // cmangos: first the enemy player. The check on the way of moving below is for creatures and finds no player.
+    Unit* enemy = AI_VALUE(Unit*, "enemy player target");
+    if (enemy && enemy->IsPlayer() && !IsHeld(enemy) && botAI->IsInSpellReach(spell, enemy) &&
+        (enemy->isMoving() || enemy->IsNonMeleeSpellCast(false) || enemy->GetVictim() == bot))
+        return enemy;
 
     GuidVector attackers = botAI->GetAiObjectContext()->GetValue<GuidVector>("attackers")->Get();
     for (ObjectGuid const guid : attackers)
@@ -20,8 +32,12 @@ Unit* SnareTargetValue::Calculate()
         if (!unit)
             continue;
 
-        if (bot->GetDistance(unit) > botAI->GetRange("spell"))
+        if (!botAI->IsInSpellReach(spell, unit))
             continue;
+
+        // cmangos: another player that fights somebody.
+        if (unit->IsPlayer() && unit->GetVictim() && !IsHeld(unit))
+            return unit;
 
         Unit* chaseTarget;
         switch (unit->GetMotionMaster()->GetCurrentMovementGeneratorType())

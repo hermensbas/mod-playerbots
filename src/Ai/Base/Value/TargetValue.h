@@ -59,26 +59,6 @@ protected:
     Unit* FindTarget(FindTargetStrategy* strategy, GuidSet const& exclusions = {});
 };
 
-class RpgTargetValue : public ManualSetValue<GuidPosition>
-{
-public:
-    RpgTargetValue(PlayerbotAI* botAI, std::string const name = "rpg target")
-        : ManualSetValue<GuidPosition>(botAI, GuidPosition(), name)
-    {
-    }
-};
-
-class TravelTargetValue : public ManualSetValue<TravelTarget*>
-{
-public:
-    TravelTargetValue(PlayerbotAI* botAI, std::string const name = "travel target")
-        : ManualSetValue<TravelTarget*>(botAI, new TravelTarget(botAI), name)
-    {
-    }
-
-    virtual ~TravelTargetValue() { delete value; }
-};
-
 class LastLongMoveValue : public CalculatedValue<WorldPosition>
 {
 public:
@@ -94,15 +74,6 @@ public:
     HomeBindValue(PlayerbotAI* botAI) : CalculatedValue<WorldPosition>(botAI, "home bind", 30 * IN_MILLISECONDS) {}
 
     WorldPosition Calculate() override;
-};
-
-class IgnoreRpgTargetValue : public ManualSetValue<GuidSet&>
-{
-public:
-    IgnoreRpgTargetValue(PlayerbotAI* botAI) : ManualSetValue<GuidSet&>(botAI, data, "ignore rpg targets") {}
-
-private:
-    GuidSet data;
 };
 
 class TalkTargetValue : public ManualSetValue<ObjectGuid>

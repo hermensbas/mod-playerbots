@@ -91,6 +91,8 @@ void GenericWarlockNonCombatStrategy::InitTriggers(std::vector<TriggerNode*>& tr
     triggers.push_back(new TriggerNode("unending breath on party", { NextAction("unending breath on party", 11.0f) }));
     triggers.push_back(new TriggerNode("no healthstone", { NextAction("create healthstone", 26.0f) }));
     triggers.push_back(new TriggerNode("no soulstone", { NextAction("create soulstone", 25.0f) }));
+    triggers.push_back(new TriggerNode("soulstone", { NextAction("soulstone target", 24.5f) }));
+    triggers.push_back(new TriggerNode("ritual of souls", { NextAction("ritual of souls", 24.0f) }));
     triggers.push_back(new TriggerNode("life tap", { NextAction("life tap", 23.0f) }));
 }
 
@@ -187,15 +189,16 @@ void SoulstoneTankStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     triggers.push_back(new TriggerNode("soulstone", { NextAction("soulstone tank", 24.0f) }));
 }
 
-// Non-combat strategy for selecting healers to receive soulstone
-// Disabled by default
+// Non-combat strategy for selecting healers to receive soulstone, and without one a tank
+// Enabled by default in a group
 // To enable, type "nc +ss healer"
 // To disable, type "nc -ss healer"
 SoulstoneHealerStrategy::SoulstoneHealerStrategy(PlayerbotAI* botAI) : NonCombatStrategy(botAI) {}
 
 void SoulstoneHealerStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(new TriggerNode("soulstone", { NextAction("soulstone healer", 24.0f) }));
+    triggers.push_back(
+        new TriggerNode("soulstone", { NextAction("soulstone healer", 24.0f), NextAction("soulstone tank", 23.0f) }));
 }
 
 // Non-combat strategy for using Spellstone

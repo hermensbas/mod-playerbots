@@ -4,9 +4,11 @@
  * or (at your option) any later version.
  */
 
+#include "CombatOrderValue.h"
 #include "DpsTargetValue.h"
 #include "PlayerbotAIConfig.h"
 #include "Playerbots.h"
+#include "RtiTargetValue.h"
 #include "Strategy.h"
 
 class FindMaxThreatGapTargetStrategy : public FindTargetStrategy
@@ -53,9 +55,9 @@ public:
 
     void CheckAttacker(Unit* attacker, ThreatManager* /*threatMgr*/) override
     {
-        if (Group* group = botAI->GetBot()->GetGroup())
+        if (botAI->GetBot()->GetGroup())
         {
-            ObjectGuid guid = group->GetTargetIcon(4);
+            ObjectGuid guid = RtiTargetValue::GetCcIcon(botAI);
             if (guid && attacker->GetGUID() == guid)
                 return;
         }
@@ -135,9 +137,9 @@ public:
 
     void CheckAttacker(Unit* attacker, ThreatManager*) override
     {
-        if (Group* group = botAI->GetBot()->GetGroup())
+        if (botAI->GetBot()->GetGroup())
         {
-            ObjectGuid guid = group->GetTargetIcon(4);
+            ObjectGuid guid = RtiTargetValue::GetCcIcon(botAI);
             if (guid && attacker->GetGUID() == guid)
                 return;
         }
@@ -205,9 +207,9 @@ public:
 
     void CheckAttacker(Unit* attacker, ThreatManager*) override
     {
-        if (Group* group = botAI->GetBot()->GetGroup())
+        if (botAI->GetBot()->GetGroup())
         {
-            ObjectGuid guid = group->GetTargetIcon(4);
+            ObjectGuid guid = RtiTargetValue::GetCcIcon(botAI);
             if (guid && attacker->GetGUID() == guid)
                 return;
         }
@@ -273,6 +275,10 @@ protected:
 Unit* DpsTargetValue::Calculate()
 {
     GuidSet const exclusions = GatherStrategyTargetExclusions(botAI, TargetValueExclusionType::DpsTarget);
+    if (Unit* ordered = CombatOrderValue::FindTarget(botAI, /*isTank*/ false);
+        ordered && !exclusions.contains(ordered->GetGUID()))
+        return ordered;
+
     Unit* rti = RtiTargetValue::Calculate();
     if (rti && exclusions.find(rti->GetGUID()) == exclusions.end())
         return rti;
@@ -305,9 +311,9 @@ public:
 
     void CheckAttacker(Unit* attacker, ThreatManager*) override
     {
-        if (Group* group = botAI->GetBot()->GetGroup())
+        if (botAI->GetBot()->GetGroup())
         {
-            ObjectGuid guid = group->GetTargetIcon(4);
+            ObjectGuid guid = RtiTargetValue::GetCcIcon(botAI);
             if (guid && attacker->GetGUID() == guid)
                 return;
         }

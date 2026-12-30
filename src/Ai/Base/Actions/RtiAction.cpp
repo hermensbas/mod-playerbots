@@ -105,7 +105,15 @@ bool MarkRtiAction::Execute(Event /*event*/)
         return false;
 
     std::string const rti = AI_VALUE(std::string, "rti");
-    uint8 index = RtiTargetValue::GetRtiIndex(rti);
-    group->SetTargetIcon(index, bot->GetGUID(), target->GetGUID());
+    int32 const wanted = RtiTargetValue::GetRtiIndex(rti);
+    // As in cmangos: the skull after "rti none".
+    uint8 const index = wanted < 0 ? RtiTargetValue::skullIndex : wanted;
+    // cmangos: the group is shared with players on other maps.
+    botAI->RunInWorldThread(
+        [index, targetGuid = target->GetGUID()](Player* bot)
+        {
+            if (Group* group = bot->GetGroup())
+                group->SetTargetIcon(index, bot->GetGUID(), targetGuid);
+        });
     return true;
 }

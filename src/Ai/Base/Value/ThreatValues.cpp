@@ -7,6 +7,7 @@
 #include "ThreatValues.h"
 #include "Playerbots.h"
 #include "ThreatManager.h"
+#include <algorithm>
 
 uint8 ThreatValue::Calculate()
 {
@@ -51,7 +52,8 @@ uint8 ThreatValue::Calculate(Unit* target)
     for (GroupReference* gref = group->GetFirstMember(); gref; gref = gref->next())
     {
         Player* player = gref->GetSource();
-        if (!player || !player->IsAlive() || player == bot)
+        // A tank on another map does not hold this enemy, so there is nobody to wait for.
+        if (!botAI->IsSafe(player) || !player->IsAlive() || player == bot)
             continue;
 
         if (PlayerbotAI::IsTank(player))
@@ -78,5 +80,6 @@ uint8 ThreatValue::Calculate(Unit* target)
     if (hasTank && fleeing)
         return 0;
 
-    return botThreat * 100 / maxThreat;
+    constexpr float MAX_PERCENT = 200.0f;
+    return maxThreat > 0.0f ? uint8(std::min(botThreat * 100 / maxThreat, MAX_PERCENT)) : uint8(MAX_PERCENT);
 }
