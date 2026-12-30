@@ -36,7 +36,8 @@ first. This table is for the others.
 
 ## How far the comparison is
 
-Every commit of cmangos playerbots up to `7886f3e8` (2026-12-29) is read and compared. Look only at the newer ones.
+Every commit of cmangos playerbots up to [`7886f3e8`](https://github.com/cmangos/playerbots/commit/7886f3e8) (2026-12-29)
+is read and compared. Look only at the newer ones.
 
 | Not ported yet | Why |
 |---|---|
