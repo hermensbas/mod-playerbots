@@ -20,6 +20,8 @@ so one change reaches impacts every bot on the server.
 
 ## What the reviewer verifies itself
 
+Every assumption, wherever it comes from ([workflow.md](workflow.md#verify-every-assumption)), and:
+
 - Every new action, trigger, strategy, and value name resolves to a registered creator, and no
   registration is left orphaned (grep per `ai-engine.md`).
 - New per-tick work is behind a cheap check (`isUseful()`, a timer) or a cached value; a trigger
@@ -27,6 +29,7 @@ so one change reaches impacts every bot on the server.
 - No synchronous database query on a map-thread path.
 - New `GetBotTextOrDefault` keys ship with their translation SQL.
 - New config options are in `conf/playerbots.conf.dist` with a default and a comment.
+- No action or trigger asks whether a player is near: only `BotActiveAlone` decides ([design.md](design.md)).
 - The PR body's Impact Assessment matches the diff: per-tick work added is not ticked "None",
   and a changed default strategy set or config default is not ticked "No".
 - Ported code carries its upstream notice and the PR's Code Provenance names the source; a
@@ -36,4 +39,4 @@ so one change reaches impacts every bot on the server.
 
 The author tests their change as reviewers cannot. Review for potential impact areas that
 the author has not considered. Changes that can lead to increased per-tick work need to be
-measured with `playerbot pmon stack` before and after.
+measured with `playerbots pmon stack` before and after.

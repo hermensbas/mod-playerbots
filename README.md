@@ -1,84 +1,461 @@
-<p align="center">
-    <a href="https://github.com/mod-playerbots/mod-playerbots/blob/master/README.md">English</a>
-    |
-    <a href="https://github.com/mod-playerbots/mod-playerbots/blob/master/README_CN.md">中文</a>
-    |
-    <a href="https://github.com/mod-playerbots/mod-playerbots/blob/master/README_ES.md">Español</a>
-</p>
-
-
 <div align="center">
-  <img src="banner.png" alt="Playerbots Banner" width="700px">
+  <img src="banner.png" alt="Playerbots" width="700px">
 </div>
 
-<div align="center">
-    <img src="https://github.com/mod-playerbots/mod-playerbots/actions/workflows/macos_build.yml/badge.svg">
-    <img src="https://github.com/mod-playerbots/mod-playerbots/actions/workflows/core_build.yml/badge.svg">
-    <img src="https://github.com/mod-playerbots/mod-playerbots/actions/workflows/windows_build.yml/badge.svg">
-</div>
+# Playerbots
 
-# Playerbots Module
-`mod-playerbots` is an [AzerothCore](https://www.azerothcore.org/) module that adds player-like bots to a server. The project is based off [IKE3's Playerbots](https://github.com/ike3/mangosbot).
+Bots that play World of Warcraft (3.3.5a, Wrath of the Lich King) with you, on your own server.
 
-Features include:
+- They fill the world: they quest, travel, trade, gather, fish, chat, and join guilds.
+- They play with you: invite them for quests, dungeons, raids and battlegrounds.
+- Your own characters can come along as bots.
 
-- The ability to log in alt characters as bots, allowing players to interact with their other characters, form parties, level up, and more
-- Random bots that wander through the world, complete quests, and otherwise behave like players, simulating the MMO experience
-- Bots capable of running most raids and battlegrounds
-- Highly configurable settings to define how bots behave
-- Excellent performance, even when running thousands of bots
+This is a module for [AzerothCore](https://www.azerothcore.org). It needs **our own version** of AzerothCore, which you
+download in step 3. The normal AzerothCore does not work.
 
-We also have a **[Discord server](https://discord.gg/NQm5QShwf9)** where you can discuss the project, ask questions, and get involved in the community!
+**Read more:** [All commands](wiki/Playerbot-Commands.md) · [Wiki](wiki/Home.md)
 
-## Installation
+## The idea behind the bots
 
-Supported platforms are Ubuntu, Windows, and macOS. Other Linux distributions may work, but may not receive support.
+**Your world feels like one with real players in it, also when you play alone.** Some bots are your buddies: for quests,
+dungeons, raids and battlegrounds. The others live in the world and behave like players. They do quests, fight, travel,
+gather, and hang around in the cities.
 
-> **Important:** All `mod-playerbots` installations require a custom fork of AzerothCore: [mod-playerbots/azerothcore-wotlk (Playerbot branch)](https://github.com/mod-playerbots/azerothcore-wotlk/tree/Playerbot). The standard AzerothCore repository will **not** work.
+**Bots do it for real, like cmangos.** An example. A druid needs 5 Earthroot for a quest, but it cannot pick herbs:
 
-### Quick Start
+| | What the bot does |
+|---|---|
+| Somebody sells Earthroot | It travels to a city, buys it at the auction house, takes it out of the mailbox, and goes on with its quest |
+| Nobody sells it | The quest waits, and the bot does something else |
+
+## Where our bots come from
+
+We build on two projects, and each has its own role. **[cmangos playerbots](https://github.com/cmangos/playerbots)** is
+our reference for the core of the bots: how they move, fight and live in the world.
+**[mod-playerbots](https://github.com/mod-playerbots/mod-playerbots)** is our reference for bots that work out of the
+box, and for everything that connects them to AzerothCore.
+
+**cmangos is optimized for Classic, mod-playerbots for Wrath of the Lich King.** Our bots play Wrath. So we take from
+cmangos how a bot behaves, and use the spells, talents and numbers of Wrath with it.
+
+### 1. cmangos playerbots: the core of the bots
+
+This is our first reference. What bots do here, they do for real, like cmangos.
+
+**The brain**
+
+- the engine: strategies, triggers, actions and values
+- which bots are active and which are paused
+- logging the random bots in and out, and managing them
+
+**Movement and travel**
+
+- movement and basic behaviour, including everything in `MovementAction`
+- following, staying, keeping distance and fleeing
+- long journeys: finding the way, travel nodes, flight paths, ships, lifts and portals
+- mounts, flying and swimming
+
+**Fighting**
+
+- classes and class skills
+- choosing a target, pulling, threat, healing, buffs and dispels
+- pets, totems, potions, food and other items used in a fight
+- dying, releasing, walking back to the body and reviving
+- duels, arenas and battlegrounds
+
+**Items and money**
+
+- bag and bank management: what to keep, wear, sell, store or destroy
+- looting and rolling for loot
+- bank, guild bank, mail and trading
+- auction house, vendors, repairs and saving money for a goal
+
+**Questing**
+
+- choosing a quest, accepting it and travelling to the right place
+- doing it: fighting, collecting, using quest items and talking to NPCs
+- getting quest items in another way, such as from the auction house
+- handing in the quest and choosing the best reward
+- sharing quests with the group, and dropping quests that no longer make sense
+
+**Errands: what a bot needs to do first**
+
+- full bags: sell, store or auction items
+- broken gear: repair it
+- new spells: visit a trainer
+- mail: collect it
+
+**Skills**
+
+- crafting, gathering and fishing
+- trainers and professions
+
+**Living with others**
+
+- groups, the dungeon finder, meeting stones and ready checks
+- guilds: inviting, guild orders and sharing items
+- chat, emotes and greetings
+- chat commands to the bots, and who may use them
+- cheats, such as free food and reagents, each with its own setting
+
+### 2. mod-playerbots: bots that work out of the box
+
+This is our second reference. Bots should work right after the install, with little to no micromanagement.
+
+**Out of the box**
+
+- the scripted raids and dungeons
+- talents and glyphs
+- class skill optimization for Wrath (WotLK)
+- level brackets, which balance the bots over the levels
+- `RpgStatusProbWeight`, which steers how often bots choose each activity when they have no errand
+
+**Working with AzerothCore**
+
+- how the module connects to the core: its hooks and events
+- how a bot logs in and plays without a game client: its session and the game packets
+- how bots use the systems of the core: maps, spells, quests, groups, guilds, mail and the auction house
+- how bots use the walking maps (mmaps) of the core
+- the database of the bots, next to the databases of the core
+- the rules and numbers of Wrath (3.3.5a), as AzerothCore has them
+
+### Which one to follow
+
+| Question | Follow |
+|---|---|
+| How does a bot move, fight, trade, craft or manage its bags? | cmangos |
+| How does a bot do its quests? | cmangos |
+| Which activity does a bot choose? | cmangos for what it needs: errands, bags and quests |
+| How often does it choose each activity? | mod-playerbots: `RpgStatusProbWeight` |
+| Which spells, talents and numbers does a bot use? | mod-playerbots: those of Wrath |
+| How are bots balanced over the levels? | mod-playerbots: level brackets |
+| How does a bot play a scripted raid or dungeon? | mod-playerbots |
+| How do we write it in code? | AzerothCore |
+
+**When both play a part:** cmangos tells us *what* a bot does, and AzerothCore decides *how* we write it. The core of
+cmangos is a different one, so the same function can behave differently there. Take the rule from cmangos, then check
+what AzerothCore does with it.
+
+## What you need
+
+| | |
+|---|---|
+| System | Linux: Ubuntu 24.04 or later, also in a virtual machine |
+| Computer | Preferred: 8 cores, 32 GB memory, 100 GB SSD |
+| Game | Your own World of Warcraft 3.3.5a, in English |
+
+## Install
+
+Copy each step into the terminal, one at a time. Does it end with `STOPPED`? Do what it says, and type the same command
+again. Nothing gets lost.
+
+### 1. Get the bots
 
 ```bash
-git clone https://github.com/mod-playerbots/azerothcore-wotlk.git --branch=Playerbot
-cd azerothcore-wotlk/modules
-git clone https://github.com/mod-playerbots/mod-playerbots.git --branch=master
+sudo apt update && sudo apt install -y git make
+git clone https://github.com/hermensbas/mod-playerbots.git --branch=master ~/azerothcore/modules/mod-playerbots
+cd ~/azerothcore/modules/mod-playerbots
 ```
 
-Then build the server following the platform-specific instructions in our **[Installation Guide](https://github.com/mod-playerbots/mod-playerbots/wiki/Installation-Guide)**.
+Stay in this folder: all `make` commands work from here.
 
-> **Testing branch:** A `test-staging` branch is available with the latest features and fixes before they are merged into `master`. To use it, clone with `--branch=test-staging` instead. Note that this branch may contain unstable or breaking changes — use it at your own risk and only if you are comfortable troubleshooting issues.
+### 2. Check your settings
 
-### Detailed Guides
+```bash
+nano Makefile.env
+```
 
-| Guide | Description |
+Give your server a name at `REALM_NAME`. Everything else can stay as it is: the address and the number of cores are found
+automatically. Save with `Ctrl+O` and `Enter`, and close with `Ctrl+X`.
+
+### 3. Download the core and install the programs
+
+```bash
+make download
+make deps
+```
+
+This downloads our AzerothCore, and installs the compiler, the MySQL database and some small tools.
+
+### 4. Install the server
+
+```bash
+make install
+```
+
+This makes the database, compiles the server, downloads the maps and makes the settings files. The compile takes the
+most time.
+
+### 5. Make the walking maps for the bots
+
+```bash
+make playerbot-map
+```
+
+With these maps bots find their way better. You need no game for it. It takes 10 minutes on 24 cores, and an hour on 4.
+
+### 6. Set the number of bots
+
+```bash
+nano ~/azerothcore/env/dist/etc/modules/playerbots.conf
+```
+
+Search with `Ctrl+W` for `MinRandomBots`. Change that number and the one of `MaxRandomBots` below it.
+
+| Your computer | Both numbers |
 |---|---|
-| **[Installation Guide](https://github.com/mod-playerbots/mod-playerbots/wiki/Installation-Guide)** | Full step-by-step instructions for clean installs, migrating from existing AzerothCore, Docker setup, adding modules, and updating |
-| **[Troubleshooting](https://github.com/mod-playerbots/mod-playerbots/wiki/Troubleshooting)** | Solutions to the most common build errors, database issues, configuration mistakes, crashes, and platform-specific problems |
+| 4 cores, 16 GB of memory | 500 |
+| 6 cores, 32 GB of memory | 1500 |
+| 8 fast cores, 32 GB of memory or more | 3000, that is the default |
 
-For additional references, see the [AzerothCore Installation Guide](https://www.azerothcore.org/wiki/installation) and [Installing a Module](https://www.azerothcore.org/wiki/installing-a-module) pages.
+### 7. Start
 
-## Documentation
+```bash
+make start
+make console
+```
 
-The [Playerbots Wiki](https://github.com/mod-playerbots/mod-playerbots/wiki) contains an extensive overview of AddOns, commands, raids with programmed bot strategies, and recommended performance configurations. Please note that documentation may be incomplete or out-of-date in some sections, and contributions are welcome.
+You now look at the server. The first start fills the database: wait some minutes until you see `ready...`. Then make
+two accounts. Type this in the console, with your own names and passwords.
 
-Bots are controlled via chat commands. For larger bot groups, this can be cumbersome. Because of this, community members have developed client AddOns to allow controlling bots through the in-game UI. We recommend you check out their projects listed in the [AddOns and Submodules](https://github.com/mod-playerbots/mod-playerbots/wiki/Playerbot-Addons-and-Sub%E2%80%90Modules) page.
+**An admin account**, to manage the server and to test:
 
-## Contributing
+```
+account create myadmin mypassword
+account set gmlevel myadmin 3 -1
+```
 
-This project is still under development. We encourage anyone to make contributions, anything from pull requests to reporting issues. If you encounter any errors or experience crashes, we encourage you [report them as GitHub issues](https://github.com/mod-playerbots/mod-playerbots/issues/new?template=bug_report.md). Your valuable feedback will help us improve this project collaboratively.
+**A normal account**, to play:
 
-If you make coding contributions, `mod-playerbots` complies with the [C++ Code Standards](https://www.azerothcore.org/wiki/cpp-code-standards) established by AzerothCore. Each Pull Request must include all test scenarios the author performed, along with their results, to demonstrate that the changes were properly verified.
+```
+account create myname mypassword
+```
 
-We recommend joining the [Discord server](https://discord.gg/NQm5QShwf9) to make your contributions to the project easier, as a lot of active support is carried out through this server.
+| | Admin account | Normal account |
+|---|---|---|
+| Play, and take bots along | Yes | Yes |
+| Commands such as `.server info` and `.modify speed` | Yes | No |
+| `.playerbots` shows | Everything | Only `bot` and `account` |
 
-Please click on the "⭐" button to stay up to date and help us gain more visibility on GitHub!
+`3` is the highest level, and `-1` means on every realm. Do you want to take it away again?
+`account set gmlevel myadmin 0 -1`.
 
-## Acknowledgements
+Leave the console with `Ctrl+B` and then `D`: the server goes on. `Ctrl+C` stops the server.
 
-`mod-playerbots` is based on [ZhengPeiRu21/mod-playerbots](https://github.com/ZhengPeiRu21/mod-playerbots) and [celguar/mangosbot-bots](https://github.com/celguar/mangosbot-bots). We extend our gratitude to [@ZhengPeiRu21](https://github.com/ZhengPeiRu21) and [@celguar](https://github.com/celguar) for their continued efforts in maintaining the module.
+### 8. Play
 
-Also, a thank you to the many contributors who've helped build this project:
+1. Open `Data/enUS/realmlist.wtf` in the folder of your game, and put in the line that `make start` showed, such as
+   `set realmlist 192.168.1.10`.
+2. Start the game with `Wow.exe` and log in.
+3. The bots log in during the first minutes. Then type this in the chat of the game:
 
-<a href="https://github.com/mod-playerbots/mod-playerbots/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=mod-playerbots/mod-playerbots" />
-</a>
+| Type this | What happens |
+|---|---|
+| `.playerbots bot addclass priest` | A priest of your level comes to help you |
+| `/w Name join` | This bot from the world joins your group |
+| `/p follow` | Your bots follow you |
+| `/p attack` | Your bots attack your target |
+
+[All commands](wiki/Playerbot-Commands.md)
+
+## Every day
+
+First go to the folder: `cd ~/azerothcore/modules/mod-playerbots`
+
+| Type this | What it does |
+|---|---|
+| `make start` | Starts the server |
+| `make console` | Shows the server. Leave with `Ctrl+B` and then `D` |
+| `make stop` | Saves everything and stops the server |
+| `make backup` | Copies your accounts, characters and bots to `~/azerothcore/var/backup` |
+| `make restore` | Shows your backups, and how to put one back. What is there now is copied first |
+| `make` | Shows all commands |
+
+**Update to the newest version:**
+
+```bash
+make stop && make backup && make download && make build && make config && make start
+```
+
+`make backup` saves your accounts and characters first. A new version can have new settings: they are in
+`playerbots.conf.dist`, next to your own `playerbots.conf`.
+
+## Settings
+
+Your own files are in `~/azerothcore/env/dist/etc`. Change those, and restart: `make stop && make start`. Click on a name
+to see all settings in it, with their explanation.
+
+| File | What is in it | Your own file |
+|---|---|---|
+| **[playerbots.conf](conf/playerbots.conf.dist)** | Everything about the bots | `modules/playerbots.conf` |
+| [worldserver.conf](conf/worldserver.conf) | The game: what we changed. [All settings](https://github.com/hermensbas/azerothcore-wotlk/blob/master/src/server/apps/worldserver/worldserver.conf.dist) | `worldserver.conf` |
+| [authserver.conf](https://github.com/hermensbas/azerothcore-wotlk/blob/master/src/server/apps/authserver/authserver.conf.dist) | The login. Most people never change it | `authserver.conf` |
+| [Makefile.env](Makefile.env) | Name and address of the server, folder of your game, repositories | `Makefile.env`, in the folder of the bots |
+
+For another repository in `Makefile.env` you also need the update line above.
+
+The first install fills `worldserver.conf` with our values: PvP, 1 gold for a new character, fast mail and more, see
+[the list](conf/worldserver.conf). What you change later stays. Do you want to begin again? Delete the file, and type
+`make config`.
+
+### Make the bots as you like them
+
+```bash
+nano ~/azerothcore/env/dist/etc/modules/playerbots.conf
+```
+
+Search with `Ctrl+W`. Every setting has an explanation above it. These change the most:
+
+| Setting | Default | What it does |
+|---|---|---|
+| `MinRandomBots`, `MaxRandomBots` | 3000 | How many bots there are, see [step 6](#6-set-the-number-of-bots) |
+| `BotActiveAlone` | 10 | How many percent of the bots are fully active while no player is near them. The others travel on, but do little. Bots in your zone are always active |
+| `BotActiveAloneSmartScale` | 1 | Fewer active bots when the server gets slow |
+| `LevelBrackets.Enabled` | 1 | Keeps bots of every level in the world, by the table below it |
+| `RandomBotTalk` | 0 | `1` = bots talk in the chat |
+| `RpgStatusProbWeight` | see below | What bots do all day: quests, cities, fishing and more |
+
+**All bots active, everywhere?** `BotActiveAlone = 100` and `BotActiveAloneSmartScale = 0`. Only for a fast computer: look
+at `Mean` in `.server info`. It should stay below 100 ms.
+
+**What do bots do all day?** Each time a bot is done, it draws a lot. The weight is the number of lots: a higher one =
+more often, `0` = never. In the file it looks like this:
+
+```
+Playerbots.RpgStatusProbWeight.DoQuest = 95
+Playerbots.RpgStatusProbWeight.GoCity = 30
+```
+
+| `RpgStatusProbWeight.` | Default | The bot |
+|---|---|---|
+| `DoQuest` | 100 | does quests |
+| `GoCity` | 30 | hangs around in a city |
+| `DoGrindNear` | 25 | fights the creatures near it |
+| `DoGather` | 25 | gathers herbs, ore and skins |
+| `GoInnOrVillage` | 20 | hangs around at an inn or in a village, such as Goldshire |
+| `DoWanderNpc` | 10 | visits the NPCs near it |
+| `GoFish` | 10 | fishes |
+| `GoGrind` | 5 | travels to another place, and fights creatures of its level there |
+| `GoExplore` | 5 | discovers new areas |
+| `GoTravelFlight` | 5 | flies to another area |
+
+Together these are 235 lots, so a bot chooses quests almost every second time. Busier cities? Set `GoCity` to 60. No
+fishing? Set `GoFish` to 0. How long a bot stays with something: `RpgStatusMinMinutes` and `RpgStatusMaxMinutes`, next to
+each weight.
+
+Something else? Look it up in ["I want ..."](wiki/Playerbot-Configuration.md).
+
+**How bots find their way,** and what to do when they cannot reach a place:
+[the travel nodes](wiki/playerbots-travelnode-system.md).
+
+## Debug the movement of bots
+
+Moving well is the heart of a bot. This is how you watch it, with your own character as the bot. You need an admin
+account for it, see [step 7](#7-start).
+
+Type `/macro`, make a macro of each block, and put them on your action bar. Write the name of your character in place of
+`MyName`.
+
+**1. Your character plays by itself.** The same again stops it
+
+```
+.playerbots bot self
+```
+
+**2. It tells you every step.** `nc -debug move` stops it
+
+```
+/w MyName nc +debug move
+```
+
+**3. Good equipment, spells, talents and food**, so that it survives
+
+```
+/w MyName autogear
+/w MyName maintenance
+```
+
+**4. Only quests**, and nothing else: no fishing, no cities, no exploring
+
+```
+/w MyName rpg only doQuest
+```
+
+It has no end until you stop it, switch the bot off, or log out. Everything again:
+
+```
+/w MyName rpg only off
+```
+
+In place of `doQuest` also `doGather`, `goCity`, `goFish`, `goExplore`, `goGrind` or `goTravelFlight`. With full bags or
+broken gear the bot still goes to a vendor first.
+
+**5. Twice as fast**, to see more in less time. `1` is normal
+
+```
+.modify speed all 2
+```
+
+**6. Show the travel nodes** and the ways between them as lights, for a minute
+
+```
+.playerbots debug zone showpath=all
+```
+
+**7. How do all bots do?** Journeys, journeys without a way, bots that stand still
+
+```
+.playerbots rndbot stats
+```
+
+**8. How does the server do?** `Mean` is the time of one update. Below 100 ms is good
+
+```
+.server info
+```
+
+To watch another bot, select it and write `%t` in place of `MyName`.
+
+**What it tells you:**
+
+```
+[M] | new rpg do quest | MoveFar | travel | do-quest | step 59.5y | mob:Mangy Nightsaber @16.3y
+```
+
+From left to right: what the bot does, how it goes, its activity, how far this step is, and its goal with the distance.
+**The distance to the goal goes down? Good.** It goes up, or the same line comes again and again? Then something is
+wrong: type `.gps`, and [send us](#help-us) that place and the last lines.
+
+More: [all debug commands](wiki/Playerbot-Commands.md#17-debug-what-does-this-bot-do-and-why) and
+[the travel nodes](wiki/playerbots-travelnode-system.md).
+
+## Something does not work
+
+| What you see | What to do |
+|---|---|
+| `STOPPED: ...` | Do what the message says, and type the same command again |
+| `Killed` while it compiles | Too little memory. Set `CPU_CORE_COUNT=2` in `Makefile.env`, and type `make build` |
+| You cannot connect | Is the line in `realmlist.wtf` the one that `make start` showed? Do friends play from another place? Set `REALM_IP` in `Makefile.env`, and open the ports 3724 and 8085 in your router |
+| No bots | Wait 5 minutes: they do not all log in at once |
+| The server is slow | Fewer bots, see step 6 |
+| The server crashes | `make stop && make build-debug && make start-debug`. This server is slow, so use fewer bots. After the next crash the report is in `~/azerothcore/env/dist/crashes`. Back to normal: `make stop && make build && make start` |
+| Something else | [The complete list](wiki/Troubleshooting.md) |
+
+## Help us
+
+- **You found a mistake?** [Open an issue](https://github.com/hermensbas/mod-playerbots/issues). Write what you did and
+  what you saw, and add the crash report if you have one.
+- **You repaired something?** Send a pull request to `master`.
+  1. Make your own copy (fork) of this project on GitHub, and a branch in it. One subject per pull request, and the
+     simplest change that does it: see [keep it simple](.agents/docs/design.md#keep-it-simple-kiss).
+  2. [The map of the code](.agents/docs/architecture.md) shows what is where, and where your change belongs. Check it
+     with `python3 apps/codestyle/codestyle-cpp.py`.
+  3. Test it in the game, and write in the pull request how you did that.
+
+## Thanks
+
+This module stands on the work of [IKE3](https://github.com/ike3/mangosbot),
+[celguar](https://github.com/celguar/mangosbot-bots) and the cmangos playerbots team,
+[ZhengPeiRu21](https://github.com/ZhengPeiRu21/mod-playerbots), and everybody who works on
+[mod-playerbots](https://github.com/mod-playerbots/mod-playerbots/graphs/contributors). The
+[readme of the original project](readme_old.md) is still here too.

@@ -13,9 +13,8 @@ them, so there is one copy to keep current.
 ## Relationship to the core's `.agents/`
 
 The module is always checked out at `modules/mod-playerbots/` inside an AzerothCore fork, so the
-core's docs are reachable at `../../.agents/docs/`. The module tree is self-contained anyway:
-`docs/cpp-guidelines.md` is a verbatim copy of the core's, and the other docs hold what is specific
-to the module. Where module and core docs differ, the module docs win for paths under the module.
+core's docs are reachable at `../../.agents/docs/`. The docs here hold only what is specific to the module.
+Where module and core docs differ, the module docs win for paths under the module.
 
 ## Hooking up your agent
 

@@ -1,0 +1,198 @@
+# Bots and the core: packets, threads, memory
+
+Read this before you write C++ that touches anything beside the bot itself. Most crashes of this module came from what
+is in this document.
+
+**In short:**
+
+1. A bot thinks in the update of its map. There it may touch only this map.
+2. What belongs to the whole server changes only in the world thread: groups, guilds, mail, auctions, login, logout.
+3. Between two turns keep an `ObjectGuid`, never a pointer.
+4. After a call that can delete something, look it up again.
+
+## A client, and a bot
+
+A player clicks. The client sends a packet with an opcode (`CMSG_...`), the core does the work, and answers with other
+packets (`SMSG_...`). A bot is the same `Player` with a `WorldSession`, only without a client and without a socket.
+
+```
+player:  client ─ CMSG ─> network thread ─> queue of the session ─> handler ─> the core ─ SMSG ─> client
+bot:     action ─────────── one of the four ways below ──────────> handler ─> the core ─ SMSG ─> hook ─> trigger
+```
+
+| | Player | Bot |
+|---|---|---|
+| Who decides | A person | The engine (`PlayerbotAI::UpdateAI`) |
+| Who empties the queue of the session | The core (`WorldSession::Update`, needs a socket) | The module, in the world thread (`PlayerbotHolder::HandleBotPackets`) |
+| Who reads the answers | The client | The hook `OnPacketSent` makes a trigger of it: `SMSG_GROUP_INVITE` becomes "group invite" |
+| Who sends what the client sends by itself | The client: "I am there" after a teleport, area triggers, the end of a movement | The module, for example `HandleTeleportAck`. Forget it, and the bot hangs |
+| Checks against cheating | The handler | The same handler, so use it: it checks range, money, room in the bags |
+
+**The answer never comes back as a return value.** After a handler look at the state (did the money go down, is the
+item there), or react to the packet with a trigger.
+
+## The threads
+
+- **Network threads** only take packets from the sockets and put them in a queue.
+- **One world thread** runs everything that is not a map.
+- **A pool of map threads** (`MapUpdate.Threads`: 1 in the core, 8 in ours). There is no thread for each map. Each map
+  is a job, and a free thread takes the next job (`MapUpdater`).
+  - One continent is **one** job, with all its zones. Each dungeon, raid and battleground is a job of its own, for each
+    copy.
+  - A map is never updated by two threads at the same time. But the next update can run in another thread, so nothing
+    may depend on "my thread".
+  - The search of the dungeon finder is a job too. It runs **beside** the maps.
+- **The world thread waits** until all maps are done. So the world thread and the maps never work at the same time.
+  That is why it may touch everything, and why everybody waits for it.
+
+One update of the world:
+
+```
+world thread   auctions, sessions of the players (their thread-unsafe packets), logout
+map threads    all maps side by side:  packets that are safe -> Player::Update -> OnPlayerAfterUpdate -> a bot thinks
+world thread   creatures and objects that are gone get deleted
+world thread   groups, battlegrounds, dungeon finder, answers of the database
+world thread   the module: packets of the bots, WorldThread::Update, the managers
+```
+
+## Four ways to the core
+
+Take the first one that fits.
+
+| | Way | Runs | For |
+|---|---|---|---|
+| 1 | Call the core: `botAI->CastSpell(...)`, `bot->GetMotionMaster()` | Now, in the map | The bot itself, and its map |
+| 2 | Call the handler: `bot->GetSession()->HandleGossipHelloOpcode(packet)` | Now, in the map | What a client would click, on this map |
+| 3 | Queue the packet: `bot->GetSession()->QueuePacket(packet)` | Later, in the world thread | A handler that touches more than this map |
+| 4 | Give the work away: `RunActionInWorldThread`, `RunInWorldThread` | Later, in the world thread | Several steps, or work without an opcode |
+
+**Which one for a handler?** `Opcodes.cpp` in the core says it for each opcode:
+
+| In `Opcodes.cpp` | The core runs it | A bot may call it (way 2) |
+|---|---|---|
+| `PROCESS_THREADSAFE` (88) | In the map | Yes |
+| `PROCESS_INPLACE` (377) | Where it comes first, map or world | Read the handler: only when all it touches is on this map |
+| `PROCESS_THREADUNSAFE` (261) | Only in the world thread | No: way 3 or 4 |
+
+With way 3 and 4 the work is not done yet when the function returns. Do not read the result in the same turn.
+
+### The world thread: `src/Script/WorldThr/WorldThread`
+
+`WorldThread::Add` puts a function in a list with a lock. `WorldThread::Update` runs the list, once in each update of
+the world. An action begins with one line:
+
+```cpp
+if (botAI->RunActionInWorldThread(getName(), event))
+    return true;  // Was in a map thread. The same action runs again in the world thread.
+```
+
+The engine asks `isUseful` again there, so never roll the dice in it. Or only a part of the work:
+
+```cpp
+botAI->RunInWorldThread([targetGuid](Player* bot)
+{
+    // It runs later: look everybody up again, and somebody can be gone.
+    if (Player* target = ObjectAccessor::FindPlayer(targetGuid))
+        ...
+});
+```
+
+Use it when you need it, and keep it short: while it runs, all maps wait. Reading what never changes, such as the
+templates of items and quests, needs no thread of its own.
+
+## Who owns what, and when it is gone
+
+| Object | Belongs to | It is gone |
+|---|---|---|
+| Creature, gameobject | Its map | After the update of all maps, or when its grid unloads. So a pointer is good for this turn, not for the next |
+| `Player` | The map where it is now. After a teleport to another one: that map | At the logout, in the world thread |
+| `Item` | Its player | **At once**, when it is destroyed, sold, stacked together, mailed or traded away (`Item::SetState` deletes a new item immediately) |
+| `Spell`, `Aura` | Its caster or target | At any cast, hit, death or removal |
+| Group, guild, arena team, channel, auction, mail | The world thread | There, at any moment |
+| `PlayerbotAI`, `PlayerbotMgr` | The player (`Player::CustomSlots`) | Together with it |
+| Tables of a manager | Everybody | Never, when they are made once and only read after that. Everything else needs a lock |
+
+## The AI lives on its player
+
+The AI of a bot is not in a list of the module. It sits on the player itself, in a place that we added to the core:
+
+```cpp
+std::array<std::unique_ptr<DataMap::Base>, 2> CustomSlots;    // Player.h of our core
+player->CustomSlots[SLOT_BOT_AI] = std::make_unique<PlayerbotAI>(player);     // PlayerbotsMgr::AddPlayerbotData
+```
+
+So the AI is part of the life of its player: the player owns it, and it ends with the player. Nobody has to keep a list
+right.
+
+| | A list by GUID (before) | `Object::CustomData` | `Player::CustomSlots` (now) |
+|---|---|---|---|
+| Finds the AI | A search, with a lock | A search by name, each time | At once, no search and no lock |
+| The player is gone | The entry stays until somebody removes it | Gone too | Gone too |
+| Two objects of one character for a moment | Both get the **same** AI, and two maps update it: a crash | Each has its own | Each has its own |
+
+The third line really happened: a bot in a teleport was loaded a second time, and the server stopped with a
+"double-free".
+
+- **Ask for it with `GET_PLAYERBOT_AI(player)`,** each time, and check for `nullptr`: a real player has none. Slot 0 is
+  the AI, slot 1 the `PlayerbotMgr` with the bots of a player.
+- **The end:** `OnDestructPlayer` runs while the player still exists. There the lists of the module forget the player,
+  and then both slots are emptied. A list that you add must forget the player there too.
+- **The AI may keep a pointer to its own bot,** because it cannot live longer. To every other player: only the GUID.
+- **Data of one bot goes into its AI** (a value, `rpgInfo`), never into a table by GUID in a manager.
+- For a real player nothing changes: 16 bytes, and nothing reads them.
+
+## Four ways to crash, and how to prevent them
+
+**1. A dangling pointer:** the object is gone, the pointer still shows where it was.
+
+```cpp
+Player* target;                    // a member of an action: wrong, the player can log out before the next turn
+ObjectGuid targetGuid;             // right
+
+Unit* target = botAI->GetUnit(targetGuid);     // each turn again, and only on this map
+if (!target)
+    return false;
+```
+
+"Is it still in the world?" does not help: that question reads the same dead memory. It happened with players that
+logged out, with the player of a bot, and with lists of items after a sale: the sale put stacks together, and half of
+the list was gone. Collect ids or GUIDs first, then work, and look up each one again.
+
+**2. Two threads on one object:** a bot touches something on another map, while the thread of that map changes it.
+
+```cpp
+Player* member = ref->GetSource();
+if (!botAI->IsSafe(member))        // the same map and copy, and not in a teleport
+    continue;
+```
+
+It happened with every loop over a group: auras, spells, items and targets of a member on another map. `FindPlayer`,
+`GetMaster` and the members of a group can be anywhere. `GetUnit`, `GetCreature` and `GetPlayer` of `PlayerbotAI` only
+find what is on this map.
+
+**3. A shared table without a lock:** two bots fill it, or one fills it while another one reads. Make it once at the
+start, or as a `static` inside a function (C++ makes that safe), and only read it after that. When it must change, it
+needs a mutex, and that mutex must be one for all, not one for each call.
+
+**4. One object too many, or gone in the middle of its own work:** the same character loaded twice, or a chat command
+that logs out the bot while the chat code still uses it. Login and logout run in the world thread, after the code that
+asked for them.
+
+## Before you push
+
+- [ ] No pointer to a player, creature, object or item in a member or a value.
+- [ ] Each loop over a group asks `IsSafe`, or needs only the GUID.
+- [ ] After selling, destroying, looting, trading or logging out: nothing from before is used again.
+- [ ] No `THREADUNSAFE` handler from a map. `apps/codestyle/codestyle-cpp.py` finds the usual ones.
+- [ ] A lambda for the world thread takes copies and GUIDs, no `this`, no pointers, no references.
+- [ ] No database query that waits (`Query`) while a bot thinks: the whole map waits. Use `AsyncQuery`.
+- [ ] What happens when the bot teleports, dies, or logs out between the two halves?
+
+## It crashed
+
+How you find the mistake, step by step: [after a crash](../debugging.md#after-a-crash).
+
+## Our core
+
+It is AzerothCore with ten small changes, each a commit with its explanation. The two that this module cannot do
+without: `Player::CustomSlots` and the hook `CanCalculatePath`.

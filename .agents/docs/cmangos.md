@@ -1,0 +1,47 @@
+# Where is it in cmangos?
+
+The [cmangos playerbots](https://github.com/cmangos/playerbots) are the mature reference for the core of the bots:
+**if they do it, we do it,** with the rules of Wrath. Look there before you design something, and compare the complete
+function, also the ones that it calls.
+
+Only the scripted raids and dungeons, talents and glyphs, class skill optimization for Wrath, the level brackets, the
+weights of the activities and the connection to AzerothCore follow mod-playerbots. Which one leads for each part:
+[design](design.md#two-references).
+
+Most classes have the same name on both sides, such as `CheckMountStateAction` or `ItemUsageValue`. Search for the name
+first. This table is for the others.
+
+| Part | Theirs, in `playerbot/` | Ours, in `src/` |
+|---|---|---|
+| Engine | `strategy/Engine`, `Trigger`, `Value` ... | `Bot/Engine/` |
+| Actions, values | `strategy/actions/`, `strategy/values/` | `Ai/Base/Actions/`, `Ai/Base/Value/` |
+| Triggers, strategies | `strategy/triggers/`, `strategy/generic/` | `Ai/Base/Trigger/`, `Ai/Base/Strategy/` |
+| One class | `strategy/mage/` ... | `Ai/Class/Mage/` ... |
+| Active or paused | `PlayerbotAI::AllowActivity`, `GetPriorityType`, `RandomPlayerbotMgr::ScaleBotActivity` | `Bot/BotActivity` |
+| **A journey** | `MovementAction::MoveTo2` | `MovementAction::JourneyTo`, in `MovementActionsTravel.cpp` |
+| One walk | `MovementAction::MoveTo` | The same, in `MovementActions.cpp` |
+| Ships | `MoveOnTransport`, `RideUpdate`, `UseTransport` | `HandleSpecialMovement`, `LeaveTransport` |
+| Flying | `MovementAction::FlyDirect` | The same, and `Mgr/Move/FlightPath` |
+| The path itself | The core: `PathFinder` | `Mgr/Move/BotPathGenerator` |
+| Positions | `WorldPosition`, `GuidPosition` | Both in `Mgr/Travel/TravelMgr.h` |
+| Travel nodes | `TravelNode` | `Mgr/Travel/TravelNode` |
+| **What a bot does all day** | `ChooseTravelTargetAction`, `TravelStrategy`, `TravelMgr` with its targets | `Ai/World/Rpg/`: `NewRpgBaseAction::RandomChangeStatus` and an action for each activity |
+| At an NPC | `RpgAction`, `RpgSubActions`, `RpgTriggers` | `NewRpgDoWanderNpc`, `NewRpgGoCity`, `NewRpgGoInnOrVillage` |
+| Fishing, gathering | `FishAction`, travel targets | `NewRpgGoFish`, `NewRpgDoGather` with `Mgr/GatherNode/` |
+| Guild orders | `GuildValues`, `Guild...Action` | `Mgr/Guild/GuildOrderMgr`, `NewRpgGuild` |
+| Auction house | `ahbot/`, `AhAction` | `Mgr/AuctionHouse/AhBot`, `Ai/Base/Actions/AuctionBuyAction` |
+| Language model | `PlayerbotLLMInterface` | `Mgr/AiChat/` |
+| Settings | `AiPlayerbot.<Name>`, `sPlayerbotAIConfig.<name>` | `Playerbots.<Name>`, `sPlayerbotAIConfig.<Name>` |
+| Database | `PlayerbotDbStore` | `Db/PlayerbotRepository` |
+
+## What to watch for
+
+- **They have one code for three versions of the game, and it is optimized for Classic.** Take the part in
+  `MANGOSBOT_TWO`: that is Wrath. Code without a switch runs on all three, but often has Classic in mind: check each
+  spell, rank, level and number against Wrath.
+- **Their core is another one.** The same function can behave differently, such as the search for a path or the check
+  for water. Read both.
+- **Their bots choose a target and travel to it, ours draw an activity with a weight** ([rpg](systems/rpg.md)). Take
+  the rule, not the structure around it.
+- **Different on purpose?** One sentence in a comment: what they do, and why not here.
+- **Copied code keeps its authors:** a `Co-authored-by` line for each one ([pull requests](pull-requests.md)).

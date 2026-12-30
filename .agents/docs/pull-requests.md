@@ -2,8 +2,8 @@
 
 ## Branches
 
-PRs target `test-staging`, never `master`. `master` only receives promotion PRs from
-`test-staging`, opened by maintainers; `check_pr_source.yml` rejects anything else.
+PRs target `master` of `hermensbas/mod-playerbots`. Never open one in the original project
+(`mod-playerbots/mod-playerbots`): that is another code base by now.
 
 ## Commit messages
 
@@ -39,9 +39,8 @@ instructional `<!-- -->` comments.
 - **Impact Assessment**: two questions, performance cost and default behaviour. Any answer other
   than "None" or "No" gets an explanation. Small fixes can tick "None" and skip it. Otherwise,
   say what runs per bot and how often; a high impact also needs a reason the change is worth
-  it. Measure with `playerbot pmon` before and after. Set `BotActiveAlone = 100` and
-  `botActiveAloneSmartScale = 0`, boot, run `playerbot pmon toggle` once the bots have logged
-  in, run `playerbot pmon stack` five minutes later, and compare the last "Total" line.
+  it. Measure with `pmon` before and after, in two equal runs, and compare the last "Total" line
+  ([debugging](debugging.md#what-costs-time)).
 - **AI Use and Self-Review**: answer the AI question honestly and say which parts the AI wrote.
   If AI was used, tick the box confirming you read the
   [AC guidelines for AI Agentic Engineering](https://www.azerothcore.org/wiki/agentic-engineering);
@@ -57,4 +56,4 @@ instructional `<!-- -->` comments.
 
 One PR, one feature. Global changes to shared code are split into their own PR and reviewed as if
 any gated feature they support were off, because for most servers it will be. A change that needs
-core edits gets a companion PR to `mod-playerbots/azerothcore-wotlk`, and the module PR links it.
+core edits gets a companion PR to `hermensbas/azerothcore-wotlk`, and the module PR links it.
