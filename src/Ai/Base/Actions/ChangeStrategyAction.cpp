@@ -47,17 +47,6 @@ bool ChangeNonCombatStrategyAction::Execute(Event event)
 {
     std::string const text = event.getParam();
 
-    uint32 account = bot->GetSession()->GetAccountId();
-    if (sPlayerbotAIConfig.IsInRandomAccountList(account) && botAI->GetMaster() &&
-        !botAI->GetMaster()->CanBeGameMaster())
-    {
-        if (text.find("loot") != std::string::npos)
-        {
-            botAI->TellError("You can change any strategy except loot");
-            return false;
-        }
-    }
-
     botAI->ChangeStrategy(text, BOT_STATE_NON_COMBAT);
     if (event.GetSource() == "nc")
         HandleStrategyCommon(botAI, text, BOT_STATE_NON_COMBAT);

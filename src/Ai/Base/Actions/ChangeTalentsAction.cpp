@@ -12,7 +12,15 @@
 #include "Log.h"
 #include "PlayerbotAIConfig.h"
 #include "PlayerbotFactory.h"
+#include "PlayerbotRepository.h"
 #include "RandomPlayerbotMgr.h"
+
+void ChangeTalentsAction::ResetForNewBuild()
+{
+    // Else those of the old build come back with the next leader, duel or battleground.
+    PlayerbotRepository::instance().DeleteStrategies(botAI);
+    botAI->ResetStrategies();
+}
 
 bool ChangeTalentsAction::Execute(Event event)
 {
@@ -39,7 +47,7 @@ bool ChangeTalentsAction::Execute(Event event)
             {
                 bot->ActivateSpec(0);
                 out << "Active first talent";
-                botAI->ResetStrategies();
+                ResetForNewBuild();
             }
             else if (param.find("switch 2") != std::string::npos)
             {
@@ -50,7 +58,7 @@ bool ChangeTalentsAction::Execute(Event event)
                 }
                 bot->ActivateSpec(1);
                 out << "Active second talent";
-                botAI->ResetStrategies();
+                ResetForNewBuild();
             }
         }
         else if (param.find("autopick") != std::string::npos)
@@ -58,7 +66,17 @@ bool ChangeTalentsAction::Execute(Event event)
             PlayerbotFactory factory(bot, bot->GetLevel());
             factory.InitTalentsTree(true);
             out << "Auto pick talents";
-            botAI->ResetStrategies();
+            ResetForNewBuild();
+        }
+        else if (param == "reset")
+        {
+            // From cmangos.
+            bot->resetTalents(true);
+            bot->SendTalentsInfoData(false);
+            sRandomPlayerbotMgr.SetValue(bot, "specNo", 0);
+            sRandomPlayerbotMgr.SetValue(bot, "specLink", 0);
+            out << "I forgot my talents";
+            ResetForNewBuild();
         }
         else if (param.find("spec list") != std::string::npos)
         {
@@ -68,13 +86,11 @@ bool ChangeTalentsAction::Execute(Event event)
         {
             param = param.substr(5);
             out << SpecPick(param);
-            botAI->ResetStrategies();
         }
         else if (param.find("apply ") != std::string::npos)
         {
             param = param.substr(6);
             out << SpecApply(param);
-            botAI->ResetStrategies();
         }
         else
         {
@@ -98,7 +114,7 @@ bool ChangeTalentsAction::Execute(Event event)
 std::string ChangeTalentsAction::TalentsHelp()
 {
     std::ostringstream out;
-    out << "Talents usage: talents switch <1/2>, talents autopick, talents spec list, "
+    out << "Talents usage: talents switch <1/2>, talents autopick, talents reset, talents spec list, "
            "talents spec <specName>, talents apply <link>.";
     return out.str();
 }
@@ -147,6 +163,7 @@ std::string ChangeTalentsAction::SpecPick(std::string param)
 
             PlayerbotFactory factory(bot, bot->GetLevel());
             factory.InitGlyphs(false);
+            ResetForNewBuild();
 
             std::ostringstream out;
             out << "Picking " << sPlayerbotAIConfig.PremadeSpecName[cls][specNo];
@@ -169,6 +186,7 @@ std::string ChangeTalentsAction::SpecApply(std::string param)
         return out.str();
     }
     PlayerbotFactory::InitTalentsByParsedSpecLink(bot, parsedSpecLink, true);
+    ResetForNewBuild();
     out << "Applying " << param;
     return out.str();
 }

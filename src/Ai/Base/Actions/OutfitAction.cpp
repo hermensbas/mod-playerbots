@@ -60,7 +60,7 @@ bool OutfitAction::Execute(Event event)
                 "Equipping outfit %name",
                 {{"%name", name}}));
 
-            EquipItems(outfit);
+            EquipItems(outfit, /*isOrder*/ true);
             return true;
         }
         else if (command == "replace")
@@ -86,7 +86,7 @@ bool OutfitAction::Execute(Event event)
                 bot->GetSession()->HandleAutoStoreBagItemOpcode(nicePacket);
             }
 
-            EquipItems(outfit);
+            EquipItems(outfit, /*isOrder*/ true);
             return true;
         }
         else if (command == "reset")

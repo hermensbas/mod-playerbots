@@ -15,7 +15,7 @@ class PlayerbotAI;
 class NearestNonBotPlayersValue : public NearestUnitsValue
 {
 public:
-    NearestNonBotPlayersValue(PlayerbotAI* botAI, float range = sPlayerbotAIConfig.GrindDistance)
+    NearestNonBotPlayersValue(PlayerbotAI* botAI, float range = sPlayerbotAIConfig.SightDistance)
         : NearestUnitsValue(botAI, "nearest non bot players", range, true)
     {
     }

@@ -5,13 +5,24 @@
  */
 
 #include "DebugAction.h"
-#include "ChooseTravelTargetAction.h"
+#include "AiChat.h"
+#include "Creature.h"
 #include "MapMgr.h"
 #include "Player.h"
 #include "PlayerbotAI.h"
 #include "Spell.h"
 #include "SpellMgr.h"
+#include "StringConvert.h"
 #include "TravelMgr.h"
+
+namespace
+{
+// The number behind a command, or 0. Not with stoi: it throws an error when a player types something else.
+uint32 GetNumber(std::string const& text, size_t start)
+{
+    return start < text.size() ? Acore::StringTo<uint32>(std::string_view(text).substr(start)).value_or(0) : 0;
+}
+}  // namespace
 
 bool DebugAction::Execute(Event event)
 {
@@ -21,7 +32,22 @@ bool DebugAction::Execute(Event event)
 
     std::string const text = event.getParam();
 
-    if (text == "scan")
+    // cmangos: the maps, spells and sounds are only for game masters. Everybody else can ask for the state of the bot.
+    Player* requester = event.getOwner() ? event.getOwner() : master;
+    if (!requester->CanBeGameMaster())
+    {
+        botAI->TellMaster(botAI->HandleRemoteCommand(text));
+        return true;
+    }
+
+    if (text.starts_with("llm "))
+    {
+        botAI->GetAiChat().Test(text.substr(4));
+        return true;
+    }
+    else if (text.starts_with("monstertalk "))
+        return botAI->GetAiChat().StartTalk(botAI->GetCreature(requester->GetTarget()), text.substr(12));
+    else if (text == "scan")
     {
         sPlayerbotAIConfig.OpenLog("scan.csv", "w");
 
@@ -40,15 +66,15 @@ bool DebugAction::Execute(Event event)
 
             pos.printWKT(out);
 
-            sPlayerbotAIConfig.Log("scan.csv", out.str().c_str());
+            sPlayerbotAIConfig.Log("scan.csv", "%s", out.str().c_str());
 
             if (zoneId == 0 && areaId == 0)
             {
-                sPlayerbotAIConfig.Log("x", out.str().c_str());
+                sPlayerbotAIConfig.Log("x", "%s", out.str().c_str());
             }
             else
             {
-                sPlayerbotAIConfig.Log("y", out.str().c_str());
+                sPlayerbotAIConfig.Log("y", "%s", out.str().c_str());
             }
 
             i = zoneId;
@@ -61,263 +87,9 @@ bool DebugAction::Execute(Event event)
         TravelNodeMap::instance().printNodeStore();
         return true;
     }
-    else if (text.find("travel ") != std::string::npos)
-    {
-        WorldPosition botPos = WorldPosition(bot);
-
-        std::string const destination = text.substr(7);
-
-        TravelDestination* dest = ChooseTravelTargetAction::FindDestination(bot, destination);
-        if (dest)
-        {
-            std::vector<WorldPosition*> points = dest->nextPoint(&botPos, true);
-
-            if (points.empty())
-                return false;
-
-            std::vector<WorldPosition> beginPath, endPath;
-            TravelNodeRoute route = TravelNodeMap::instance().getRoute(botPos, *points.front(), beginPath, bot);
-
-            std::ostringstream out;
-            out << "Traveling to " << dest->getTitle() << ": ";
-
-            for (auto node : route.getNodes())
-            {
-                out << node->getName() << ", ";
-            }
-
-            botAI->TellMasterNoFacing(out.str());
-
-            return true;
-        }
-        else
-        {
-            botAI->TellMasterNoFacing("Destination " + destination + " not found.");
-            return true;
-        }
-    }
-    else if (text.find("quest ") != std::string::npos)
-    {
-        uint32 questId = stoi(text.substr(6));
-
-        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
-
-        if (!quest)
-        {
-            botAI->TellMasterNoFacing("Quest " + text.substr(6) + " not found.");
-            return false;
-        }
-
-        std::ostringstream out;
-
-        out << quest->GetTitle() << ": ";
-
-        QuestContainer* cont = TravelMgr::instance().quests[questId];
-
-        for (auto g : cont->questGivers)
-        {
-            out << g->getTitle() << " +" << cont->questGivers.size() << " ";
-            break;
-        }
-
-        for (auto g : cont->questTakers)
-        {
-            out << g->getTitle() << " +" << cont->questTakers.size() - 1;
-            break;
-        }
-
-        for (auto g : cont->questObjectives)
-        {
-            out << g->getTitle() << " +" << cont->questObjectives.size() - 1;
-            break;
-        }
-
-        botAI->TellMasterNoFacing(out);
-
-        return true;
-    }
-    else if (text.find("quest") != std::string::npos)
-    {
-        std::ostringstream out;
-        out << TravelMgr::instance().quests.size() << " quests ";
-
-        uint32 noT = 0, noG = 0, noO = 0;
-
-        for (auto q : TravelMgr::instance().quests)
-        {
-            if (q.second->questGivers.empty())
-                noG++;
-
-            if (q.second->questTakers.empty())
-                noT++;
-
-            if (q.second->questObjectives.empty())
-                noO++;
-        }
-
-        out << noG << "|" << noT << "|" << noO << " bad.";
-
-        botAI->TellMasterNoFacing(out);
-
-        return true;
-    }
-    else if (text.find("bquest") != std::string::npos)
-    {
-        std::ostringstream out;
-        out << "bad quests:";
-
-        // uint32 noT = 0, noG = 0, noO = 0; //not used, line marked for removal.
-
-        for (auto q : TravelMgr::instance().quests)
-        {
-            Quest const* quest = sObjectMgr->GetQuestTemplate(q.first);
-
-            if (!quest)
-            {
-                out << " " << q.first << " does not exists";
-                continue;
-            }
-
-            if (q.second->questGivers.empty() || q.second->questTakers.empty() || q.second->questObjectives.empty())
-                out << quest->GetTitle() << " ";
-
-            if (q.second->questGivers.empty())
-                out << " no G";
-
-            if (q.second->questTakers.empty())
-                out << " no T";
-
-            if (q.second->questObjectives.empty())
-                out << " no O";
-        }
-        botAI->TellMasterNoFacing(out);
-    }
-    else if (text.find("add node") != std::string::npos)
-    {
-        WorldPosition pos(bot);
-
-        std::string const name = "USER:" + text.substr(9);
-
-        /* TravelNode* startNode  = */ TravelNodeMap::instance().addNode(pos, name, false, false); // startNode not used, but addNode as side effect, fragment marked for removal.
-
-        for (auto& endNode : TravelNodeMap::instance().getNodes(pos, 2000))
-        {
-            endNode->setLinked(false);
-        }
-
-        botAI->TellMasterNoFacing("Node " + name + " created.");
-
-        TravelNodeMap::instance().setHasToGen();
-
-        return true;
-    }
-    else if (text.find("rem node") != std::string::npos)
-    {
-        WorldPosition pos(bot);
-
-        TravelNode* startNode = TravelNodeMap::instance().getNode(pos, nullptr, 50);
-
-        if (!startNode)
-            return false;
-
-        if (startNode->isImportant())
-        {
-            botAI->TellMasterNoFacing("Node can not be removed.");
-        }
-
-        TravelNodeMap::instance().m_nMapMtx.lock();
-        TravelNodeMap::instance().removeNode(startNode);
-        botAI->TellMasterNoFacing("Node removed.");
-        TravelNodeMap::instance().m_nMapMtx.unlock();
-
-        TravelNodeMap::instance().setHasToGen();
-
-        return true;
-    }
-    else if (text.find("reset node") != std::string::npos)
-    {
-        for (auto& node : TravelNodeMap::instance().getNodes())
-            node->setLinked(false);
-        return true;
-    }
-    else if (text.find("reset path") != std::string::npos)
-    {
-        for (auto& node : TravelNodeMap::instance().getNodes())
-            for (auto& path : *node->getLinks())
-                node->removeLinkTo(path.first, true);
-        return true;
-    }
-    else if (text.find("gen node") != std::string::npos)
-    {
-        // Pathfinder
-        TravelNodeMap::instance().generateNodes();
-        return true;
-    }
-    else if (text.find("gen path") != std::string::npos)
-    {
-        TravelNodeMap::instance().generatePaths();
-        return true;
-    }
-    else if (text.find("crop path") != std::string::npos)
-    {
-        TravelNodeMap::instance().removeUselessPaths();
-        return true;
-    }
-    else if (text.find("save node") != std::string::npos)
-    {
-        TravelNodeMap::instance().printNodeStore();
-        TravelNodeMap::instance().saveNodeStore();
-        return true;
-    }
-    else if (text.find("load node") != std::string::npos)
-    {
-        std::thread t(
-            []
-            {
-                TravelNodeMap::instance().removeNodes();
-                TravelNodeMap::instance().loadNodeStore();
-            });
-
-        t.detach();
-
-        return true;
-    }
-    else if (text.find("show node") != std::string::npos)
-    {
-        WorldPosition pos(bot);
-
-        std::vector<TravelNode*> nodes = TravelNodeMap::instance().getNodes(pos, 500);
-
-        for (auto& node : nodes)
-        {
-            for (auto& l : *node->getLinks())
-            {
-                Unit* start = nullptr;
-                GuidVector units;
-
-                // uint32 time = 60 * IN_MILLISECONDS; //not used, line marked for removal.
-
-                std::vector<WorldPosition> ppath = l.second->getPath();
-
-                for (auto p : ppath)
-                {
-                    Creature* wpCreature =
-                        bot->SummonCreature(1, p.GetPositionX(), p.GetPositionY(), p.GetPositionZ(), 0, TEMPSUMMON_TIMED_DESPAWN, 20000.0f);
-                    // addAura(246, wpCreature);
-                    units.push_back(wpCreature->GetGUID());
-
-                    if (!start)
-                        start = wpCreature;
-                }
-
-                // FakeSpell(1064, bot, start, units.front(), units, {}, pos, pos);
-            }
-        }
-        return true;
-    }
     else if (text.find("dspell ") != std::string::npos)
     {
-        uint32 spellEffect = stoi(text.substr(7));
+        uint32 spellEffect = GetNumber(text, 7);
 
         Unit* prev = bot;
 
@@ -343,7 +115,7 @@ bool DebugAction::Execute(Event event)
     }
     else if (text.find("vspell ") != std::string::npos)
     {
-        uint32 spellEffect = stoi(text.substr(7));
+        uint32 spellEffect = GetNumber(text, 7);
 
         // Unit* prev = bot; //not used, line marked for removal.
 
@@ -373,7 +145,7 @@ bool DebugAction::Execute(Event event)
     }
     else if (text.find("aspell ") != std::string::npos)
     {
-        uint32 spellEffect = stoi(text.substr(7));
+        uint32 spellEffect = GetNumber(text, 7);
 
         // Unit* prev = bot; //not used, line marked for removal.
 
@@ -401,7 +173,7 @@ bool DebugAction::Execute(Event event)
     }
     else if (text.find("cspell ") != std::string::npos)
     {
-        uint32 spellEffect = stoi(text.substr(7));
+        uint32 spellEffect = GetNumber(text, 7);
 
         GuidVector units;
 
@@ -433,7 +205,7 @@ bool DebugAction::Execute(Event event)
     }
     else if (text.find("fspell ") != std::string::npos)
     {
-        uint32 spellEffect = stoi(text.substr(7));
+        uint32 spellEffect = GetNumber(text, 7);
 
         {
             WorldPacket data(SMSG_SPELL_START, (8 + 8 + 4 + 2 + 4));
@@ -467,7 +239,7 @@ bool DebugAction::Execute(Event event)
     }
     else if (text.find("spell ") != std::string::npos)
     {
-        uint32 spellEffect = stoi(text.substr(6));
+        uint32 spellEffect = GetNumber(text, 6);
         bot->SendPlaySpellVisual(spellEffect);
         return true;
     }
@@ -477,7 +249,7 @@ bool DebugAction::Execute(Event event)
         {
             for (int32 dy = 0; dy < 10; dy++)
             {
-                uint32 spellEffect = stoi(text.substr(10));
+                uint32 spellEffect = GetNumber(text, 10);
                 uint32 effect = dx + dy * 10 + spellEffect * 100;
                 WorldPosition botPos(bot);
 
@@ -509,7 +281,7 @@ bool DebugAction::Execute(Event event)
         {
             for (int32 dy = 0; dy < 10; dy++)
             {
-                uint32 spellEffect = stoi(text.substr(10));
+                uint32 spellEffect = GetNumber(text, 10);
                 uint32 effect = dx + dy * 10 + spellEffect * 100;
                 WorldPosition botPos(bot);
 
@@ -529,7 +301,7 @@ bool DebugAction::Execute(Event event)
         {
             for (int32 dy = 0; dy < 10; dy++)
             {
-                uint32 spellEffect = stoi(text.substr(10));
+                uint32 spellEffect = GetNumber(text, 10);
                 uint32 effect = dx + dy * 10 + spellEffect * 100;
                 WorldPosition botPos(bot);
 
@@ -549,7 +321,7 @@ bool DebugAction::Execute(Event event)
         {
             for (int32 dy = 0; dy < 10; dy++)
             {
-                uint32 spellEffect = stoi(text.substr(10));
+                uint32 spellEffect = GetNumber(text, 10);
                 uint32 effect = dx + dy * 10 + spellEffect * 100;
                 WorldPosition botPos(bot);
 
@@ -597,7 +369,7 @@ bool DebugAction::Execute(Event event)
         {
             for (int32 dy = 0; dy < 10; dy++)
             {
-                uint32 spellEffect = stoi(text.substr(10));
+                uint32 spellEffect = GetNumber(text, 10);
                 uint32 effect = dx + dy * 10 + spellEffect * 100;
                 WorldPosition botPos(bot);
 
@@ -643,7 +415,7 @@ bool DebugAction::Execute(Event event)
         {
             for (int32 dy = 0; dy < 10; dy++)
             {
-                uint32 spellEffect = stoi(text.substr(10));
+                uint32 spellEffect = GetNumber(text, 10);
                 uint32 effect = dx + dy * 10 + spellEffect * 100;
                 WorldPosition botPos(bot);
 
@@ -672,7 +444,7 @@ bool DebugAction::Execute(Event event)
         {
             for (int32 dy = 0; dy < 10; dy++)
             {
-                uint32 spellEffect = stoi(text.substr(10));
+                uint32 spellEffect = GetNumber(text, 10);
                 uint32 effect = dx + dy * 10 + spellEffect * 100;
                 WorldPosition botPos(bot);
 
@@ -730,7 +502,7 @@ bool DebugAction::Execute(Event event)
             {
                 for (int32 dy = 0; dy < 10; dy++)
                 {
-                    uint32 spellEffect = stoi(text.substr(10));
+                    uint32 spellEffect = GetNumber(text, 10);
                     uint32 effect = dx + dy * 10 + spellEffect * 100;
 
                     uint32 i = dx + dy * 10;
@@ -810,7 +582,7 @@ bool DebugAction::Execute(Event event)
             {
                 for (int32 dy = 0; dy < 10; dy++)
                 {
-                    uint32 spellEffect = stoi(text.substr(10));
+                    uint32 spellEffect = GetNumber(text, 10);
                     uint32 effect = dx + dy * 10 + spellEffect * 100;
 
                     uint32 i = dx + dy * 10;
@@ -861,7 +633,7 @@ bool DebugAction::Execute(Event event)
     }
     else if (text.find("soundmap") != std::string::npos)
     {
-        uint32 soundEffects = stoi(text.substr(9));
+        uint32 soundEffects = GetNumber(text, 9);
         for (int32 dx = 0; dx < 10; dx++)
         {
             for (int32 dy = 0; dy < 10; dy++)
@@ -883,7 +655,7 @@ bool DebugAction::Execute(Event event)
     }
     else if (text.find("sounds") != std::string::npos)
     {
-        uint32 soundEffects = stoi(text.substr(6));
+        uint32 soundEffects = GetNumber(text, 6);
 
         for (uint32 i = 0; i < 100; i++)
         {
@@ -895,19 +667,19 @@ bool DebugAction::Execute(Event event)
     }
     else if (text.find("dsound") != std::string::npos)
     {
-        uint32 soundEffect = stoi(text.substr(7));
+        uint32 soundEffect = GetNumber(text, 7);
         bot->PlayDirectSound(soundEffect);
         return true;
     }
     else if (text.find("dsound") != std::string::npos)
     {
-        uint32 soundEffect = stoi(text.substr(7));
+        uint32 soundEffect = GetNumber(text, 7);
         bot->PlayDirectSound(soundEffect);
         return true;
     }
     else if (text.find("sound") != std::string::npos)
     {
-        uint32 soundEffect = stoi(text.substr(6));
+        uint32 soundEffect = GetNumber(text, 6);
         bot->PlayDistanceSound(soundEffect);
         return true;
     }
@@ -921,6 +693,9 @@ void DebugAction::FakeSpell(uint32 spellId, Unit* truecaster, Unit* caster, Obje
                             GuidVector missTargets, WorldPosition source, WorldPosition dest, bool forceDest)
 {
     SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
+    if (!spellInfo)
+        return;
+
     {
         uint32 castFlags = CAST_FLAG_HAS_TRAJECTORY;
 

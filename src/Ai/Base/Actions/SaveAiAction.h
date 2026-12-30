@@ -4,17 +4,18 @@
  * or (at your option) any later version.
  */
 
-#ifndef PLAYERBOTS_HIREACTION_H
-#define PLAYERBOTS_HIREACTION_H
+#ifndef PLAYERBOTS_SAVEAIACTION_H
+#define PLAYERBOTS_SAVEAIACTION_H
 
 #include "Action.h"
 
 class PlayerbotAI;
 
-class HireAction : public Action
+/// "save ai <name>", "load ai <name>" and "list ai": the strategies and settings of the bot, under a name.
+class SaveAiAction : public Action
 {
 public:
-    HireAction(PlayerbotAI* botAI) : Action(botAI, "hire") {}
+    SaveAiAction(PlayerbotAI* botAI, std::string const& name) : Action(botAI, name) {}
 
     bool Execute(Event event) override;
 };

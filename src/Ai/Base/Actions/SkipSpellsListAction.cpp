@@ -69,11 +69,27 @@ bool SkipSpellsListAction::Execute(Event event)
     }
     else
     {
+        // From cmangos: several at once, "ss fireball, -frostbolt".
+        if (cmd.find(',') != std::string::npos)
+        {
+            bool isChanged = false;
+            for (std::string part : split(cmd, ','))
+            {
+                trim(part);
+                isChanged |= !part.empty() && Execute(Event("ss", part, event.getOwner()));
+            }
+
+            return isChanged;
+        }
+
         bool remove = cmd.size() > 1 && cmd.substr(0, 1) == "-";
         if (remove)
             cmd = cmd.substr(1);
 
         uint32 spellId = chat->parseSpell(cmd);
+        if (!spellId)
+            spellId = AI_VALUE2(uint32, "spell id", cmd);
+
         if (!spellId)
         {
             botAI->TellError("Unknown spell");

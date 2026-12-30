@@ -240,8 +240,8 @@ std::vector<std::pair<uint32, std::string>> ListSpellsAction::GetSpellList(std::
         if (skillLine && skillLine->SkillLine)
         {
             uint32 GrayLevel = skillLine->TrivialSkillLineRankHigh;
-            uint32 GreenLevel = (skillLine->TrivialSkillLineRankHigh + skillLine->MinSkillLineRank) / 2;
-            uint32 YellowLevel = skillLine->MinSkillLineRank;
+            uint32 GreenLevel = (skillLine->TrivialSkillLineRankHigh + skillLine->TrivialSkillLineRankLow) / 2;
+            uint32 YellowLevel = skillLine->TrivialSkillLineRankLow;
             uint32 SkillValue = bot->GetSkillValue(skillLine->SkillLine);
 
             out << " - ";

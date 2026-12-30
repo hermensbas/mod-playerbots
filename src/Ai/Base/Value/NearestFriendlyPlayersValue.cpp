@@ -20,5 +20,6 @@ void NearestFriendlyPlayersValue::FindUnits(std::list<Unit*>& targets)
 bool NearestFriendlyPlayersValue::AcceptUnit(Unit* unit)
 {
     ObjectGuid guid = unit->GetGUID();
-    return guid.IsPlayer() && guid != botAI->GetBot()->GetGUID();
+    // From cmangos: not somebody in stealth, or a hidden game master. A greeting would give him away.
+    return guid.IsPlayer() && guid != bot->GetGUID() && bot->CanSeeOrDetect(unit);
 }

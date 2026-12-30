@@ -17,10 +17,11 @@ bool AcceptDuelAction::Execute(Event event)
     ObjectGuid playerGuid;
     p >> playerGuid;
 
-    // Do not auto duel with low health
+    // Not with low health, and from cmangos: not below level 10. For its own player always.
+    constexpr uint8 DUEL_LEVEL_MIN = 10;
     if ((!botAI->HasGameClientMaster() ||
         (botAI->GetMaster() && botAI->GetMaster()->GetGUID() != playerGuid)) &&
-        AI_VALUE2(uint8, "health", "self target") < 90)
+        (AI_VALUE2(uint8, "health", "self target") < 90 || bot->GetLevel() < DUEL_LEVEL_MIN))
     {
         WorldPacket packet(CMSG_DUEL_CANCELLED, 8);
         packet << flagGuid;
@@ -32,6 +33,6 @@ bool AcceptDuelAction::Execute(Event event)
     packet << flagGuid;
     bot->GetSession()->HandleDuelAcceptedOpcode(packet);
 
-    botAI->ResetStrategies();
+    botAI->ResetStrategies(true);
     return true;
 }

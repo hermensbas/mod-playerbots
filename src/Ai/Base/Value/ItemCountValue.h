@@ -27,7 +27,7 @@ protected:
 class ItemCountValue : public Uint32CalculatedValue, public Qualified, InventoryItemValueBase
 {
 public:
-    ItemCountValue(PlayerbotAI* botAI, std::string const name = "inventory items")
+    ItemCountValue(PlayerbotAI* botAI, std::string const name = "item count")
         : Uint32CalculatedValue(botAI, name), InventoryItemValueBase(botAI)
     {
     }
@@ -38,7 +38,8 @@ public:
 class InventoryItemValue : public CalculatedValue<std::vector<Item*>>, public Qualified, InventoryItemValueBase
 {
 public:
-    InventoryItemValue(PlayerbotAI* botAI) : CalculatedValue<std::vector<Item*>>(botAI), InventoryItemValueBase(botAI)
+    InventoryItemValue(PlayerbotAI* botAI)
+        : CalculatedValue<std::vector<Item*>>(botAI, "inventory items"), InventoryItemValueBase(botAI)
     {
     }
 

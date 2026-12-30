@@ -5,6 +5,9 @@
  */
 
 #include "BankAction.h"
+
+#include <algorithm>
+
 #include "Event.h"
 #include "ItemCountValue.h"
 #include "PlayerbotTextMgr.h"
@@ -73,19 +76,14 @@ bool BankAction::Withdraw(uint32 itemid)
     if (!pItem)
         return false;
 
-    ItemPosCountVec dest;
-    InventoryResult msg = bot->CanStoreItem(NULL_BAG, NULL_SLOT, dest, pItem, false);
-    if (msg != EQUIP_ERR_OK)
+    std::ostringstream out;
+    out << "got " << chat->FormatItem(pItem, pItem->GetCount()) << " from bank";
+
+    if (InventoryResult const msg = MoveToBags(pItem); msg != EQUIP_ERR_OK)
     {
         bot->SendEquipError(msg, pItem, nullptr);
         return false;
     }
-
-    std::ostringstream out;
-    out << "got " << chat->FormatItem(pItem, pItem->GetCount()) << " from bank";
-
-    bot->RemoveItem(pItem->GetBagSlot(), pItem->GetSlot(), true);
-    bot->StoreItem(dest, pItem, true);
 
     botAI->TellMaster(out.str());
     return true;
@@ -93,22 +91,101 @@ bool BankAction::Withdraw(uint32 itemid)
 
 bool BankAction::Deposit(Item* pItem)
 {
-    ItemPosCountVec dest;
-    InventoryResult msg = bot->CanBankItem(NULL_BAG, NULL_SLOT, dest, pItem, false);
-    if (msg != EQUIP_ERR_OK)
+    std::ostringstream out;
+    out << "put " << chat->FormatItem(pItem, pItem->GetCount()) << " to bank";
+
+    if (InventoryResult const msg = MoveToBank(pItem); msg != EQUIP_ERR_OK)
     {
         bot->SendEquipError(msg, pItem, nullptr);
         return false;
     }
 
-    std::ostringstream out;
-    out << "put " << chat->FormatItem(pItem, pItem->GetCount()) << " to bank";
-
-    bot->RemoveItem(pItem->GetBagSlot(), pItem->GetSlot(), true);
-    bot->BankItem(dest, pItem, true);
-
     botAI->TellMaster(out.str());
     return true;
+}
+
+InventoryResult BankAction::MoveToBank(Item* item)
+{
+    ItemPosCountVec dest;
+    if (InventoryResult const msg = bot->CanBankItem(NULL_BAG, NULL_SLOT, dest, item, false); msg != EQUIP_ERR_OK)
+        return msg;
+
+    bot->RemoveItem(item->GetBagSlot(), item->GetSlot(), true);
+    bot->ItemRemovedQuestCheck(item->GetEntry(), item->GetCount());
+    bot->BankItem(dest, item, true);
+    bot->UpdateTitansGrip();
+    return EQUIP_ERR_OK;
+}
+
+InventoryResult BankAction::MoveToBags(Item* item)
+{
+    ItemPosCountVec dest;
+    if (InventoryResult const msg = bot->CanStoreItem(NULL_BAG, NULL_SLOT, dest, item, false); msg != EQUIP_ERR_OK)
+        return msg;
+
+    bot->RemoveItem(item->GetBagSlot(), item->GetSlot(), true);
+    if (Item const* stored = bot->StoreItem(dest, item, true))
+        bot->ItemAddedQuestCheck(stored->GetEntry(), stored->GetCount());
+
+    return EQUIP_ERR_OK;
+}
+
+void BankAction::Visit()
+{
+    if (AI_VALUE(bool, "should bank deposit"))
+        AutoDeposit();
+
+    if (AI_VALUE(bool, "should bank withdraw") && AutoWithdraw())
+        botAI->DoSpecificAction("equip upgrades packet action", Event(), true);
+}
+
+ItemUsage BankAction::GetUsage(Item const* item)
+{
+    std::string const itemKey = std::to_string(item->GetEntry());
+    // The stack before this one can have changed it.
+    RESET_AI_VALUE2(ItemUsage, "item usage", itemKey);
+    return AI_VALUE2(ItemUsage, "item usage", itemKey);
+}
+
+bool BankAction::HasSomethingToTake()
+{
+    CollectItemsVisitor visitor;
+    IterateItems(&visitor, ITERATE_ITEMS_IN_BANK);
+    return std::ranges::any_of(visitor.items, [this](Item const* item) { return GetUsage(item) != ITEM_USAGE_BANK; });
+}
+
+void BankAction::AutoDeposit()
+{
+    for (Item* item : botAI->GetInventoryItems())
+    {
+        // The stack can become a part of another one.
+        ItemTemplate const* proto = item->GetTemplate();
+        uint32 const count = item->GetCount();
+        if (GetUsage(item) == ITEM_USAGE_BANK && MoveToBank(item) == EQUIP_ERR_OK)
+            LOG_DEBUG("playerbots", "[Bank] {} puts away {} {}", bot->GetName(), count, proto->Name1);
+    }
+}
+
+bool BankAction::AutoWithdraw()
+{
+    CollectItemsVisitor visitor;
+    IterateItems(&visitor, ITERATE_ITEMS_IN_BANK);
+
+    bool isTaken = false;
+    for (Item* item : visitor.items)
+    {
+        ItemTemplate const* proto = item->GetTemplate();
+        uint32 const count = item->GetCount();
+        ItemUsage const usage = GetUsage(item);
+        if (usage == ITEM_USAGE_BANK || MoveToBags(item) != EQUIP_ERR_OK)
+            continue;
+
+        LOG_DEBUG("playerbots", "[Bank] {} takes back {} {}, usage {}", bot->GetName(), count, proto->Name1,
+                  uint32(usage));
+        isTaken = true;
+    }
+
+    return isTaken;
 }
 
 void BankAction::ListItems()

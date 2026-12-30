@@ -27,6 +27,8 @@ private:
     // void listPremadePaths(std::vector<TalentPath*> paths, std::ostringstream* out);
     // TalentPath* PickPremadePath(std::vector<TalentPath*> paths, bool useProbability);
     // TalentSpec* GetBestPremadeSpec(uint32 spec);
+    // The strategies of the build that the bot has now.
+    void ResetForNewBuild();
     std::string TalentsHelp();
     std::string SpecList();
     std::string SpecPick(std::string param);

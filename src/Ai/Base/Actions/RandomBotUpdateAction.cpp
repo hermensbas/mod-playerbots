@@ -20,7 +20,7 @@ bool RandomBotUpdateAction::Execute(Event /*event*/)
             return true;
     }
 
-    if (botAI->HasPlayerNearby(sPlayerbotAIConfig.GrindDistance))
+    if (botAI->HasPlayerNearby())
         return true;
 
     return sRandomPlayerbotMgr.ProcessBot(bot);

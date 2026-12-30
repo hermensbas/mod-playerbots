@@ -9,6 +9,14 @@
 
 bool CheatAction::Execute(Event event)
 {
+    // As in cmangos: a bot with endless health or gold is not for every player.
+    Player const* requester = event.getOwner() ? event.getOwner() : GetMaster();
+    if (!requester || requester->GetSession()->GetSecurity() < SEC_GAMEMASTER)
+    {
+        botAI->TellError("Only a game master can use this command");
+        return false;
+    }
+
     std::string const param = event.getParam();
 
     uint32 cheatMask = (uint32)botAI->GetCheat();
@@ -23,7 +31,7 @@ bool CheatAction::Execute(Event event)
                 cheatMask |= (uint32)GetCheatMask(name + 1);
                 break;
             case '-':
-                cheatMask ^= (uint32)GetCheatMask(name + 1);
+                cheatMask &= ~(uint32)GetCheatMask(name + 1);
                 break;
             case '?':
                 ListCheats();
@@ -56,6 +64,15 @@ BotCheatMask CheatAction::GetCheatMask(std::string const cheat)
     if (cheat == "raid")
         return BotCheatMask::raid;
 
+    if (cheat == "food")
+        return BotCheatMask::food;
+
+    if (cheat == "item")
+        return BotCheatMask::item;
+
+    if (cheat == "glyph")
+        return BotCheatMask::glyph;
+
     return BotCheatMask::none;
 }
 
@@ -75,6 +92,14 @@ std::string const CheatAction::GetCheatName(BotCheatMask cheatMask)
             return "power";
         case BotCheatMask::raid:
             return "raid";
+        case BotCheatMask::food:
+            return "food";
+        case BotCheatMask::item:
+            return "item";
+        case BotCheatMask::glyph:
+            return "glyph";
+        case BotCheatMask::breath:
+            return "breath";
         default:
             return "none";
     }
@@ -92,5 +117,5 @@ void CheatAction::ListCheats()
             out << "[" << GetCheatName(BotCheatMask(cheatMask)) << "]";
     }
 
-    botAI->TellMasterNoFacing(out);
+    botAI->TellMasterNoFacing(out.str().empty() ? "I have no cheats" : out.str());
 }

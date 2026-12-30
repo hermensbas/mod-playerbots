@@ -8,6 +8,7 @@
 #define PLAYERBOTS_BANKACTION_H
 
 #include "InventoryAction.h"
+#include "ItemUsageValue.h"
 
 class Item;
 class PlayerbotAI;
@@ -18,8 +19,21 @@ public:
     BankAction(PlayerbotAI* botAI) : InventoryAction(botAI, "bank") {}
 
     bool Execute(Event event) override;
+    /**
+     * What a bot does at a banker by itself, as in cmangos: it puts away what it needs later (ITEM_USAGE_BANK), and
+     * takes back everything else.
+     */
+    void Visit();
+    // Whether something in the bank is of use now, or of no use any more.
+    bool HasSomethingToTake();
 
 private:
+    void AutoDeposit();
+    bool AutoWithdraw();
+    ItemUsage GetUsage(Item const* item);
+    // These two end as the packet handlers of the core, also for the quests that need the item.
+    InventoryResult MoveToBank(Item* item);
+    InventoryResult MoveToBags(Item* item);
     bool ExecuteBank(std::string const text, Unit* bank);
     void ListItems();
     bool Withdraw(uint32 itemid);

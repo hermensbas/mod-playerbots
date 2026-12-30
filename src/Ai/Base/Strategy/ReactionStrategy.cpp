@@ -28,4 +28,11 @@ void ReactionStrategy::InitReactionTriggers(std::vector<TriggerNode*>& triggers)
             }
         )
     );
+
+    // The other actions wait for the end of a cast, these two do not. Without a cast "avoid aoe" and the potions of the
+    // fight do the same.
+    triggers.push_back(new TriggerNode("area debuff during cast", { NextAction("avoid aoe", ACTION_EMERGENCY + 5) }));
+    triggers.push_back(new TriggerNode("critical health during cast",
+                                       { NextAction("healthstone", ACTION_EMERGENCY + 4),
+                                         NextAction("healing potion", ACTION_EMERGENCY + 3) }));
 }
