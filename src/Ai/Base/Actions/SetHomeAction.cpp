@@ -13,17 +13,7 @@ bool SetHomeAction::Execute(Event /*event*/)
 {
     Player* master = GetMaster();
 
-    ObjectGuid selection = bot->GetTarget();
-    bool isRpgAction = AI_VALUE(GuidPosition, "rpg target") == selection;
-
-    if (!isRpgAction)
-    {
-        if (master)
-            selection = master->GetTarget();
-        else
-            return false;
-    }
-
+    ObjectGuid const selection = master ? master->GetTarget() : ObjectGuid::Empty;
     if (Unit* unit = botAI->GetUnit(selection))
         if (unit->HasNpcFlag(UNIT_NPC_FLAG_INNKEEPER))
         {

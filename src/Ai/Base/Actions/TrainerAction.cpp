@@ -27,6 +27,16 @@ bool TrainerAction::Execute(Event event)
     if (!trainer)
         return false;
 
+    if (!CanLearnNow(trainer))
+    {
+        // From cmangos. Not when the player only opens the window of a trainer.
+        if (event.GetSource() == "trainer")
+            botAI->TellError(trainer->IsTrainerValidForPlayer(bot) ? "I can learn nothing from this trainer now"
+                                                                   : "This trainer cannot teach me");
+
+        return false;
+    }
+
     // NOTE: Original version uses SpellIds here, but occasionally only inserts
     // a single spell ID value from parameters. If someone wants to impl multiple
     // spells as parameters, check SkipSpellsListAction::parseIds as an example.
@@ -64,6 +74,12 @@ bool TrainerAction::isPossible()
     if (!trainer)
         return false;
 
+    // The bot of a player says why not (Execute).
+    return botAI->HasGameClientMaster() || CanLearnNow(trainer);
+}
+
+bool TrainerAction::CanLearnNow(Trainer::Trainer const* trainer) const
+{
     if (!trainer->IsTrainerValidForPlayer(bot))
         return false;
 
@@ -89,7 +105,7 @@ Unit* TrainerAction::GetTarget()
     // bot has a master, the master should target a unit; otherwise, the bot
     // should target the unit itself.
     if (Player* master = GetMaster())
-        return master->GetSelectedUnit();
+        return botAI->IsSafe(master) ? master->GetSelectedUnit() : nullptr;
 
     return bot->GetSelectedUnit();
 }
@@ -100,13 +116,51 @@ Creature* TrainerAction::GetCreatureTarget()
     return target ? target->ToCreature() : nullptr;
 }
 
-void TrainerAction::Iterate(Creature* creature, bool learnSpells, uint32 spellId)
+// Which part of its money a bot can spend at this trainer.
+static uint32 GetPurse(Trainer::Trainer const* trainer)
+{
+    switch (trainer->GetTrainerType())
+    {
+        case Trainer::Type::Class:
+            return uint32(NeedMoneyFor::spells);
+        case Trainer::Type::Mount:
+            return uint32(NeedMoneyFor::mount);
+        case Trainer::Type::Tradeskill:
+            return uint32(NeedMoneyFor::skilltraining);
+        default:
+            return uint32(NeedMoneyFor::anything);
+    }
+}
+
+void TrainerAction::LearnFrom(Creature* creature)
+{
+    // One rank of a spell opens the next one.
+    constexpr uint32 MAX_ROUNDS = 15;
+    Trainer::Trainer const* trainer = sObjectMgr->GetTrainer(creature->GetEntry());
+    if (!trainer || !trainer->IsTrainerValidForPlayer(bot))
+        return;
+
+    uint32 const money = bot->GetMoney();
+    uint32 rounds = 0;
+    while (rounds < MAX_ROUNDS && Iterate(creature, /*learnSpells*/ true, 0))
+        ++rounds;
+
+    if (!rounds)
+        return;
+
+    LOG_DEBUG("playerbots", "[Trainer] {} (level {}) learns from {} for {} copper", bot->GetName(), bot->GetLevel(),
+              creature->GetName(), money - bot->GetMoney());
+}
+
+bool TrainerAction::Iterate(Creature* creature, bool learnSpells, uint32 spellId)
 {
     TellHeader(creature);
 
     Trainer::Trainer* trainer = sObjectMgr->GetTrainer(creature->GetEntry());
     if (!trainer)
-        return;
+        return false;
+
+    bool hasLearned = false;
 
     float reputationDiscount = bot->GetReputationPriceDiscount(creature);
     uint32 totalCost = 0;
@@ -139,25 +193,27 @@ void TrainerAction::Iterate(Creature* creature, bool learnSpells, uint32 spellId
         out << chat->FormatSpell(spellInfo) << chat->formatMoney(cost);
 
         if (learnSpells)
-            Learn(spellInfo, cost, out);
+            hasLearned |= Learn(spellInfo, cost, GetPurse(trainer), out);
 
         botAI->TellMaster(out);
     }
 
     TellFooter(totalCost);
+    return hasLearned;
 }
 
-void TrainerAction::Learn(SpellInfo const* spellInfo, uint32 cost, std::ostringstream& out)
+bool TrainerAction::Learn(SpellInfo const* spellInfo, uint32 cost, uint32 purse, std::ostringstream& out)
 {
     if (!botAI->HasCheat(BotCheatMask::gold))
     {
-        if (AI_VALUE2(uint32, "free money for", (uint32)NeedMoneyFor::spells) < cost)
+        if (AI_VALUE2(uint32, "free money for", purse) < cost)
         {
             out << " - too expensive";
-            return;
+            return false;
         }
 
         bot->ModifyMoney(-static_cast<int32>(cost));
+        RESET_AI_VALUE2(uint32, "free money for", purse);
     }
 
     if (spellInfo->HasEffect(SPELL_EFFECT_LEARN_SPELL))
@@ -166,6 +222,7 @@ void TrainerAction::Learn(SpellInfo const* spellInfo, uint32 cost, std::ostrings
         bot->learnSpell(spellInfo->Id, false);
 
     out << " - learned";
+    return true;
 }
 
 void TrainerAction::TellHeader(Creature* creature)
@@ -195,14 +252,15 @@ bool MaintenanceAction::Execute(Event /*event*/)
 
     botAI->TellMaster("I'm maintaining");
     PlayerbotFactory factory(bot, bot->GetLevel());
+    // The character of a player that lives on its own has no master.
+    bool const isAltBot = botAI->IsAltBot() || sRandomPlayerbotMgr.IsFreeAlt(bot);
 
-    if (!botAI->IsAltBot())
+    if (!isAltBot)
     {
         factory.InitAttunementQuests();
         factory.InitBags(false);
         factory.InitAmmo();
         factory.InitFood();
-        factory.InitReagents();
         factory.InitConsumables();
         factory.InitPotions();
         factory.InitTalentsTree(true);
@@ -229,12 +287,6 @@ bool MaintenanceAction::Execute(Event /*event*/)
 
         if (sPlayerbotAIConfig.AltMaintenanceAmmo)
             factory.InitAmmo();
-
-        if (sPlayerbotAIConfig.AltMaintenanceFood)
-            factory.InitFood();
-
-        if (sPlayerbotAIConfig.AltMaintenanceReagents)
-            factory.InitReagents();
 
         if (sPlayerbotAIConfig.AltMaintenanceConsumables)
             factory.InitConsumables();
@@ -279,6 +331,10 @@ bool MaintenanceAction::Execute(Event /*event*/)
             bot->GetLevel() >= sPlayerbotAIConfig.MinEnchantingBotLevel)
             factory.ApplyEnchantAndGemsNew();
     }
+
+    // After the spells and glyphs, because InitReagents reads them.
+    if (!isAltBot || sPlayerbotAIConfig.AltMaintenanceReagents)
+        factory.InitReagents();
 
     bot->DurabilityRepairAll(false, 1.0f, false);
     bot->SendTalentsInfoData(false);
@@ -330,7 +386,7 @@ bool BisGearAction::Execute(Event event)
     if (sPlayerbotAIConfig.AutoGearQualityLimit < 4)
     {
         botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "bis_quality_floor_error", "AutoGearQualityLimit must be 4 for BiS.", {}));
+            "bis_quality_floor_error", "AutoGear.QualityLimit must be 4 for BiS.", {}));
         return false;
     }
 
@@ -377,7 +433,7 @@ bool BisGearAction::Execute(Event event)
             phs["%limit"] = std::to_string(sPlayerbotAIConfig.AutoGearScoreLimit);
             botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
                 "bis_arg_above_limit_error",
-                "BiS ilvl %requested exceeds AutoGearScoreLimit %limit, refusing", phs));
+                "BiS ilvl %requested exceeds AutoGear.ScoreLimit %limit, refusing", phs));
             return false;
         }
         ilvl = static_cast<uint16>(parsed);

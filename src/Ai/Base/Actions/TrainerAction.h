@@ -15,6 +15,11 @@ class PlayerbotAI;
 
 struct TrainerSpell;
 
+namespace Trainer
+{
+class Trainer;
+}
+
 class TrainerAction : public Action
 {
 public:
@@ -24,11 +29,15 @@ public:
     bool isUseful() override;
     bool isPossible() override;
     Unit* GetTarget() override;
+    // What a bot does at a trainer by itself, as in cmangos: it learns all that it can pay.
+    void LearnFrom(Creature* creature);
 
 private:
     Creature* GetCreatureTarget();
-    void Iterate(Creature* creature, bool learnSpells, uint32 spellId);
-    void Learn(SpellInfo const* spellInfo, uint32 cost, std::ostringstream& out);
+    // Whether the bot learned something.
+    bool Iterate(Creature* creature, bool learnSpells, uint32 spellId);
+    bool Learn(SpellInfo const* spellInfo, uint32 cost, uint32 purse, std::ostringstream& out);
+    bool CanLearnNow(Trainer::Trainer const* trainer) const;
     void TellHeader(Creature* creature);
     void TellFooter(uint32 totalCost);
 };
