@@ -13,8 +13,6 @@
 class Player;
 class PlayerbotAI;
 
-struct SkillLineAbilityEntry;
-
 class SetCraftAction : public Action
 {
 public:
@@ -27,8 +25,6 @@ public:
 private:
     void TellCraft();
     void TellProfessions(Player* requester);
-
-    static std::map<uint32, SkillLineAbilityEntry const*> skillSpells;
 };
 
 #endif

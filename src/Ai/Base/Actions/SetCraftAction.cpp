@@ -26,8 +26,6 @@ static constexpr std::array<uint32, 10> CRAFTING_SKILLS = {
     SKILL_TAILORING,
 };
 
-std::map<uint32, SkillLineAbilityEntry const*> SetCraftAction::skillSpells;
-
 // Tells the bot's master through the usual channel, anyone else by whisper.
 static void Tell(PlayerbotAI* botAI, Player* player, std::string const& text)
 {
@@ -82,12 +80,6 @@ bool SetCraftAction::Execute(Event event)
     if (!proto)
         return false;
 
-    if (skillSpells.empty())
-    {
-        for (SkillLineAbilityEntry const* skillLine : sSkillLineAbilityStore)
-            skillSpells[skillLine->Spell] = skillLine;
-    }
-
     data.required.clear();
     data.obtained.clear();
 
@@ -102,14 +94,15 @@ bool SetCraftAction::Execute(Event event)
         if (!spellInfo)
             continue;
 
-        SkillLineAbilityEntry const* skillLine = skillSpells[spellId];
-        if (skillLine != nullptr)
+        SkillLineAbilityMapBounds const skills = sSpellMgr->GetSkillLineAbilityMapBounds(spellId);
+        if (skills.first != skills.second)
         {
             for (uint8 i = 0; i < 3; ++i)
             {
                 if (spellInfo->Effects[i].Effect == SPELL_EFFECT_CREATE_ITEM &&
                     itemId == spellInfo->Effects[i].ItemType)
                 {
+                    data.made = uint32(std::max(1, spellInfo->Effects[i].CalcValue(bot)));
                     for (uint32 x = 0; x < MAX_SPELL_REAGENTS; ++x)
                     {
                         if (spellInfo->Reagent[x] <= 0)
@@ -219,5 +212,6 @@ uint32 SetCraftAction::GetCraftFee(CraftData& data)
         return 0;
 
     uint32 level = std::max(proto->ItemLevel, proto->RequiredLevel);
-    return level * level / 40;
+    // As in cmangos
+    return 1 * SILVER * level * level / 40;
 }

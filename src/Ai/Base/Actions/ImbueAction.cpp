@@ -5,8 +5,66 @@
  */
 
 #include "ImbueAction.h"
+#include "DBCStores.h"
 #include "Event.h"
 #include "Playerbots.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
+
+namespace
+{
+// A stone or an oil takes three seconds, and the bot stands still for it. So first ask what the core asks, or a bot on
+// a trip stops for nothing.
+bool CanUseStoneOrOil(Player const* bot)
+{
+    if (bot->IsInCombat() || bot->IsMounted() || bot->GetVehicle() || bot->InArena() ||
+        bot->HasUnitState(UNIT_STATE_CASTING))
+        return false;
+
+    // As CanUseItemInShapeshiftForm in the core: not as a cat or a bear, but a stance is fine.
+    SpellShapeshiftFormEntry const* form = sSpellShapeshiftFormStore.LookupEntry(bot->GetShapeshiftForm());
+    return !form || (form->flags1 & (SHAPESHIFT_FLAG_STANCE | SHAPESHIFT_FLAG_CAN_USE_ITEMS));
+}
+
+// The weapon in this slot, when it has no stone, oil or poison yet.
+Item* GetWeaponWithoutImbue(Player const* bot, uint8 slot)
+{
+    Item* weapon = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
+    return weapon && !weapon->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT) ? weapon : nullptr;
+}
+
+// As Spell::CheckItems in the core: no stone or oil works on a weapon above item level 165.
+bool IsAllowedOnWeapon(Item const* item, Item const* weapon)
+{
+    SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(item->GetTemplate()->Spells[0].SpellId);
+    if (!spellInfo)
+        return false;
+
+    ItemTemplate const* proto = weapon->GetTemplate();
+    if (spellInfo->MaxLevel && proto->ItemLevel > spellInfo->MaxLevel)
+        return false;
+
+    uint32 const level = proto->RequiredLevel ? proto->RequiredLevel : proto->ItemLevel;
+    return level >= spellInfo->BaseLevel || spellInfo->HasAttribute(SPELL_ATTR2_ALLOW_LOW_LEVEL_BUFF);
+}
+
+void UseOnWeapon(PlayerbotAI* botAI, Item* item, uint8 slot)
+{
+    Player* bot = botAI->GetBot();
+    if (bot->HasStealthAura())
+        bot->RemoveAurasByType(SPELL_AURA_MOD_STEALTH);
+
+    if (bot->getStandState() != UNIT_STAND_STATE_STAND)
+        bot->SetStandState(UNIT_STAND_STATE_STAND);
+
+    // As in cmangos: moving breaks the cast.
+    bot->StopMoving();
+
+    LOG_DEBUG("playerbots", "[Craft] {} puts {} on its weapon", bot->GetName(), item->GetTemplate()->Name1);
+    botAI->ImbueItem(item, slot);
+    botAI->SetNextCheckDelay(5);
+}
+}  // namespace
 
 ImbueWithPoisonAction::ImbueWithPoisonAction(PlayerbotAI* botAI) : Action(botAI, "apply poison") {}
 
@@ -83,44 +141,22 @@ ImbueWithStoneAction::ImbueWithStoneAction(PlayerbotAI* botAI) : Action(botAI, "
 
 bool ImbueWithStoneAction::Execute(Event /*event*/)
 {
-    if (bot->IsInCombat())
+    if (!CanUseStoneOrOil(bot))
         return false;
 
-    // remove stealth
-    if (bot->HasAura(SPELL_AURA_MOD_STEALTH))
-        bot->RemoveAurasByType(SPELL_AURA_MOD_STEALTH);
-
-    // hp check
-    if (bot->getStandState() != UNIT_STAND_STATE_STAND)
-        bot->SetStandState(UNIT_STAND_STATE_STAND);
-
-    // Search and apply stone to weapons
-    // Mainhand ...
-    Item* stone = nullptr;
-    Item* weapon = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
-    if (weapon && weapon->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT) == 0)
+    // One weapon for each turn, as in cmangos: the core refuses a second cast during the first one.
+    for (uint8 slot : {EQUIPMENT_SLOT_MAINHAND, EQUIPMENT_SLOT_OFFHAND})
     {
-        stone = botAI->FindStoneFor(weapon);
-        if (stone)
+        Item* weapon = GetWeaponWithoutImbue(bot, slot);
+        Item* stone = botAI->FindStoneFor(weapon);
+        if (stone && IsAllowedOnWeapon(stone, weapon))
         {
-            botAI->ImbueItem(stone, EQUIPMENT_SLOT_MAINHAND);
-            botAI->SetNextCheckDelay(5);
+            UseOnWeapon(botAI, stone, slot);
+            return true;
         }
     }
 
-    //... and offhand
-    weapon = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
-    if (weapon && weapon->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT) == 0)
-    {
-        stone = botAI->FindStoneFor(weapon);
-        if (stone)
-        {
-            botAI->ImbueItem(stone, EQUIPMENT_SLOT_OFFHAND);
-            botAI->SetNextCheckDelay(5);
-        }
-    }
-
-    return true;
+    return false;
 }
 
 // Search and apply oil to weapons
@@ -128,30 +164,15 @@ ImbueWithOilAction::ImbueWithOilAction(PlayerbotAI* botAI) : Action(botAI, "appl
 
 bool ImbueWithOilAction::Execute(Event /*event*/)
 {
-    if (bot->IsInCombat())
+    if (!CanUseStoneOrOil(bot))
         return false;
 
-    // remove stealth
-    if (bot->HasAura(SPELL_AURA_MOD_STEALTH))
-        bot->RemoveAurasByType(SPELL_AURA_MOD_STEALTH);
+    Item* weapon = GetWeaponWithoutImbue(bot, EQUIPMENT_SLOT_MAINHAND);
+    Item* oil = botAI->FindOilFor(weapon);
+    if (!oil || !IsAllowedOnWeapon(oil, weapon))
+        return false;
 
-    // hp check
-    if (bot->getStandState() != UNIT_STAND_STATE_STAND)
-        bot->SetStandState(UNIT_STAND_STATE_STAND);
-
-    // Search and apply oil to weapons
-    Item* oil = nullptr;
-    Item* weapon = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
-    if (weapon && weapon->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT) == 0)
-    {
-        oil = botAI->FindOilFor(weapon);
-        if (oil)
-        {
-            botAI->ImbueItem(oil, EQUIPMENT_SLOT_MAINHAND);
-            botAI->SetNextCheckDelay(5);
-        }
-    }
-
+    UseOnWeapon(botAI, oil, EQUIPMENT_SLOT_MAINHAND);
     return true;
 }
 
