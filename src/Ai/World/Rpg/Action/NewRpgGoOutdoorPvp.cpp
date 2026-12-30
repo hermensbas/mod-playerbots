@@ -4,11 +4,11 @@
  * or (at your option) any later version.
  */
 
-#include "NewRpgOutdoorPvP.h"
+#include "NewRpgGoOutdoorPvp.h"
 #include "OutdoorPvP.h"
 #include "OutdoorPvPMgr.h"
 
-bool NewRpgOutdoorPvpAction::Execute(Event)
+bool NewRpgGoOutdoorPvpAction::Execute(Event)
 {
     if (!bot->IsPvP())
     {
@@ -29,7 +29,7 @@ bool NewRpgOutdoorPvpAction::Execute(Event)
     OutdoorPvP::OPvPCapturePointMap const& capturePointMap = outdoorPvP->GetCapturePoints();
 
     NewRpgInfo& info = botAI->rpgInfo;
-    auto* dataPtr = std::get_if<NewRpgInfo::OutdoorPvP>(&info.data);
+    auto* dataPtr = std::get_if<NewRpgInfo::GoOutdoorPvp>(&info.data);
     if (!dataPtr)
         return false;
     auto& data = *dataPtr;
@@ -79,10 +79,11 @@ bool NewRpgOutdoorPvpAction::Execute(Event)
     if (!objectiveGO->IsWithinDistInMap(bot, radius))
         return MoveFarTo(WorldPosition(objectiveGO));
 
+    botAI->rpgInfo.EndTravel();
     return PatrolCapturePoint(objectiveGO, radius);
 }
 
-OPvPCapturePoint* NewRpgOutdoorPvpAction::SelectNewObjective(OutdoorPvP::OPvPCapturePointMap const& capturePointMap)
+OPvPCapturePoint* NewRpgGoOutdoorPvpAction::SelectNewObjective(OutdoorPvP::OPvPCapturePointMap const& capturePointMap)
 {
     OPvPCapturePoint* objective = nullptr;
     uint8 faction = bot->GetTeamId();
@@ -117,17 +118,13 @@ OPvPCapturePoint* NewRpgOutdoorPvpAction::SelectNewObjective(OutdoorPvP::OPvPCap
     return objective;
 }
 
-bool NewRpgOutdoorPvpAction::PatrolCapturePoint(GameObject* objectiveGO, float radius)
+bool NewRpgGoOutdoorPvpAction::PatrolCapturePoint(GameObject* objectiveGO, float radius)
 {
     if (IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL))
         return false;
 
-    // Randomly pause at the current spot before picking a new patrol point
-    if (urand(0, 2) == 0)
-        return ForceToWait(urand(3000, 6000));
-
     float patrolRadius = radius * 0.8f;
-    if (MoveRandomNear(patrolRadius, MovementPriority::MOVEMENT_NORMAL, objectiveGO))
+    if (RoamNear(WorldPosition(objectiveGO), patrolRadius, patrolRadius))
         return true;
 
     return ForceToWait(urand(3000, 6000));

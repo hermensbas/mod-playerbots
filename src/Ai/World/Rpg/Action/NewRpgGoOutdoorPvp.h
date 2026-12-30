@@ -4,16 +4,16 @@
  * or (at your option) any later version.
  */
 
-#ifndef PLAYERBOTS_NEWRPGOUTDOORPVP_H
-#define PLAYERBOTS_NEWRPGOUTDOORPVP_H
+#ifndef PLAYERBOTS_NEWRPGGOOUTDOORPVP_H
+#define PLAYERBOTS_NEWRPGGOOUTDOORPVP_H
 
 #include "NewRpgBaseAction.h"
 #include "OutdoorPvP.h"
 
-class NewRpgOutdoorPvpAction : public NewRpgBaseAction
+class NewRpgGoOutdoorPvpAction : public NewRpgBaseAction
 {
 public:
-    NewRpgOutdoorPvpAction(PlayerbotAI* botAI) : NewRpgBaseAction(botAI, "new rpg outdoor pvp") {}
+    NewRpgGoOutdoorPvpAction(PlayerbotAI* botAI) : NewRpgBaseAction(botAI, "new rpg go outdoor pvp") {}
 
     virtual bool Execute(Event event) override;
     OPvPCapturePoint* SelectNewObjective(OutdoorPvP::OPvPCapturePointMap const& capturePointMap);
