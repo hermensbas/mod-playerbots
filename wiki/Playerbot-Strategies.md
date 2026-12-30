@@ -13,6 +13,9 @@ A strategy is a way to behave that you can switch on and off for a bot. Bots cho
 
 `de` works in the same way, for a dead bot. The bot remembers what you change with `co` and `nc`.
 
+- In a battleground a change counts only there. After it the bot has its old ones again.
+- With another build (`talents`) it begins with the strategies of that build.
+
 **On this page:** [In a fight](#in-a-fight-co) · [Outside of a fight](#outside-of-a-fight-nc) · [For one class](#for-one-class) · [Dungeons and raids](#dungeons-and-raids) · [Debug](#debug) · [Your own order of spells](#your-own-order-of-spells)
 
 ## In a fight (`co`)
@@ -54,7 +57,7 @@ Only one of the first three is on.
 |---|---|
 | `behind` | Behind the target |
 | `tank face` | A tank turns the enemy away from the group |
-| `avoid aoe` | Leaves dangerous ground |
+| `avoid aoe` | Leaves dangerous ground. In dungeons and raids, healers and ranged bots also step away from an enemy that casts something like Fire Nova |
 | `formation` | Keeps the distance of `disperse set` |
 | `move from group` | Goes away from the group |
 | `kite` | Runs away from an enemy that attacks it |

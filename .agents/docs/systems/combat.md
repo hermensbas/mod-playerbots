@@ -14,6 +14,19 @@ spell at once.
 | The target, threat, who heals whom | `src/Ai/Base/Value/` |
 | One dungeon or raid | `src/Ai/Dungeon/`, `src/Ai/Raid/`. Do not change these without the word of the maintainer |
 
+## What hurts on the ground, and around an enemy
+
+`AvoidAoeAction` leaves it, with the strategy `avoid aoe`:
+
+| What | Where |
+|---|---|
+| An area on the ground, a trap, an invisible helper | `AreaDebuffValue`, `AvoidGameObjectWithDamage`, `AvoidUnitWithDamageAura` |
+| The cast of an enemy that hits everybody around it, such as Fire Nova | `RingCastValue`. Only healers and ranged bots, only a spell that takes a good part of their health, only when they get out in time. `Playerbots.AvoidRingSpells` |
+
+- **At a boss of a dungeon or raid with a script the script decides** (`HasInstanceScript`): this rule stays out. It has
+  a higher relevance (90) than most of the scripts (60), so it would win.
+- On its way out a bot starts no spell that takes time (`AvoidAoeMultiplier`). One that finds no way out goes on.
+
 ## Rules
 
 - **True to the build.** A rule must make sense for that spec in Wrath: what a good player of it does. Numbers from a

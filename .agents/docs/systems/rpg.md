@@ -66,6 +66,8 @@ quest, the trainer of a profession.
   wait.
 - At the place `DoBusinessWith` does the work, or the stop in the city (`NewRpgGoCity.cpp`).
 - **Not for the bots and characters of a player.** They only sell grey things and repair.
+- **Nothing from nothing.** With the cheat "item" a random bot also crafts without materials, to look busy. What it does
+  not use itself is gone at once (`itemForShow`, `SpellToCraftValue::IsForItself`), or it would be money from nothing.
 - After a change look at `rndbot stats`: quests per hour, and "With new spells at the trainer".
 
 ## Stops on the way

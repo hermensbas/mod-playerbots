@@ -34,6 +34,17 @@ first. This table is for the others.
 | Settings | `AiPlayerbot.<Name>`, `sPlayerbotAIConfig.<name>` | `Playerbots.<Name>`, `sPlayerbotAIConfig.<Name>` |
 | Database | `PlayerbotDbStore` | `Db/PlayerbotRepository` |
 
+## How far the comparison is
+
+Every commit of cmangos playerbots up to `7886f3e8` (2026-12-29) is read and compared. Look only at the newer ones.
+
+| Not ported yet | Why |
+|---|---|
+| Groups of random bots: they share quests, walk to a dungeon for better gear, the leader sells for its members | Large, and `RandomBotGroupNearby` is off by default |
+| The start area of the death knight: horse, cannon, mine car | Large, for one start area |
+
+The rest is ported, or left out on purpose: mod-playerbots leads there, or it only fits Classic.
+
 ## What to watch for
 
 - **They have one code for three versions of the game, and it is optimized for Classic.** Take the part in
