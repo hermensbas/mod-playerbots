@@ -40,6 +40,8 @@ void MarksmanshipHunterStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
             }
         )
     );
+    triggers.push_back(new TriggerNode("silencing shot on enemy healer",
+                                       { NextAction("silencing shot on enemy healer", 39.0f) }));
     triggers.push_back(
         new TriggerNode(
             "kill command",

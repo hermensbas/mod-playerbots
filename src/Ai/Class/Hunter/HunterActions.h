@@ -10,10 +10,19 @@
 #include "AiObject.h"
 #include "Event.h"
 #include "GenericSpellActions.h"
+#include "InventoryAction.h"
 #include "Unit.h"
 
 class PlayerbotAI;
 class Unit;
+
+/// Takes the best ammunition of the bags that fits the weapon. With the cheat "item" the bot gets some if it has none.
+class EquipAmmoAction : public InventoryAction
+{
+public:
+    explicit EquipAmmoAction(PlayerbotAI* botAI) : InventoryAction(botAI, "equip ammo") {}
+    bool Execute(Event event) override;
+};
 
 // Buff and Out of Combat Spells
 
@@ -58,6 +67,8 @@ class CastAspectOfTheCheetahAction : public CastBuffSpellAction
 public:
     CastAspectOfTheCheetahAction(PlayerbotAI* botAI) :
         CastBuffSpellAction(botAI, "aspect of the cheetah") {}
+
+    bool isUseful() override;
 };
 
 class CastAspectOfThePackAction : public CastBuffSpellAction
@@ -65,6 +76,8 @@ class CastAspectOfThePackAction : public CastBuffSpellAction
 public:
     CastAspectOfThePackAction(PlayerbotAI* botAI) :
         CastBuffSpellAction(botAI, "aspect of the pack") {}
+
+    bool isUseful() override;
 };
 
 class CastAspectOfTheViperAction : public CastBuffSpellAction
@@ -97,6 +110,21 @@ public:
         CastBuffSpellAction(botAI, "readiness") {}
 };
 
+// The enemy next to the hunter stands still for 4 seconds (cmangos): time to get away.
+class CastScatterShotAction : public CastSpellAction
+{
+public:
+    CastScatterShotAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "scatter shot") {}
+    bool isUseful() override;
+};
+
+// Works after a parry, and holds the enemy for 5 seconds (cmangos).
+class CastCounterattackAction : public CastMeleeSpellAction
+{
+public:
+    CastCounterattackAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "counterattack") {}
+};
+
 class CastDisengageAction : public CastSpellAction
 {
 public:
@@ -118,9 +146,16 @@ class CastScareBeastCcAction : public CastSpellAction
 {
 public:
     CastScareBeastCcAction(PlayerbotAI* botAI) :
-        CastSpellAction(botAI, "scare beast on cc") {}
+        CastSpellAction(botAI, "scare beast") {}
     Value<Unit*>* GetTargetValue() override;
     bool Execute(Event event) override;
+};
+
+// Survival: a second enemy sleeps.
+class CastWyvernStingCcAction : public CastCrowdControlSpellAction
+{
+public:
+    CastWyvernStingCcAction(PlayerbotAI* botAI) : CastCrowdControlSpellAction(botAI, "wyvern sting") {}
 };
 
 class CastFreezingTrap : public CastDebuffSpellAction
@@ -129,6 +164,17 @@ public:
     CastFreezingTrap(PlayerbotAI* botAI) :
         CastDebuffSpellAction(botAI, "freezing trap") {}
     Value<Unit*>* GetTargetValue() override;
+    // With Freezing Arrow the trap lies under the enemy, and not under the hunter.
+    bool Execute(Event event) override;
+};
+
+// At the feet of the hunter, for the enemy that stands there.
+class CastFreezingTrapInPlaceAction : public CastSpellAction
+{
+public:
+    CastFreezingTrapInPlaceAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "freezing trap") {}
+    std::string const getName() override { return "freezing trap in place"; }
+    std::string const GetTargetName() override { return "self target"; }
 };
 
 class CastWyvernStingAction : public CastDebuffSpellAction
@@ -145,11 +191,85 @@ public:
         CastSpellAction(botAI, "silencing shot") {}
 };
 
+ENEMY_HEALER_ACTION(CastSilencingShotOnEnemyHealerAction, "silencing shot");
+
+// Within its light nobody can go into stealth again.
+class CastFlareAction : public CastSpellAction
+{
+public:
+    CastFlareAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "flare") {}
+
+    std::string const GetTargetName() override { return "nearest stealthed unit"; }
+    bool Execute(Event event) override;
+};
+
+// Swings its weapon while the enemy is too close for the bow (from cmangos).
+class SwitchToMeleeAction : public Action
+{
+public:
+    SwitchToMeleeAction(PlayerbotAI* botAI) : Action(botAI, "switch to melee") {}
+
+    bool Execute(Event event) override;
+};
+
+class SwitchToRangedAction : public Action
+{
+public:
+    SwitchToRangedAction(PlayerbotAI* botAI) : Action(botAI, "switch to ranged") {}
+
+    bool Execute(Event event) override;
+};
+
+class RemoveAspectOfTheCheetahAction : public Action
+{
+public:
+    RemoveAspectOfTheCheetahAction(PlayerbotAI* botAI) : Action(botAI, "remove aspect of the cheetah") {}
+
+    bool Execute(Event event) override;
+};
+
+class CastTameBeastAction : public CastSpellAction
+{
+public:
+    CastTameBeastAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "tame beast") {}
+};
+
+class EndFeignDeathAction : public Action
+{
+public:
+    EndFeignDeathAction(PlayerbotAI* botAI) : Action(botAI, "end feign death") {}
+
+    bool Execute(Event event) override;
+};
+
+// The pet frees the hunter or a member of its group from roots and slows.
+class CastMastersCallAction : public CastSpellAction
+{
+public:
+    CastMastersCallAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "master's call") {}
+
+    Unit* GetTarget() override { return FindTarget(botAI); }
+    ActionThreatType getThreatType() override { return ActionThreatType::None; }
+    bool Execute(Event event) override;
+
+    static Unit* FindTarget(PlayerbotAI* botAI);
+};
+
 class CastConcussiveShotAction : public CastSnareSpellAction
 {
 public:
     CastConcussiveShotAction(PlayerbotAI* botAI) :
         CastSnareSpellAction(botAI, "concussive shot") {}
+};
+
+// From cmangos: for the enemy that the hunter fights, when it comes close.
+class CastConcussiveShotOnEnemyAction : public CastSnareSpellAction
+{
+public:
+    CastConcussiveShotOnEnemyAction(PlayerbotAI* botAI) : CastSnareSpellAction(botAI, "concussive shot") {}
+    Value<Unit*>* GetTargetValue() override;
+    std::string const getName() override { return "concussive shot on enemy"; }
+    bool isUseful() override;
 };
 
 class CastIntimidationAction : public CastBuffSpellAction
@@ -199,6 +319,7 @@ class CastCallPetAction : public CastBuffSpellAction
 {
 public:
     CastCallPetAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "call pet") {}
+    bool isUseful() override;
 };
 
 class CastMendPetAction : public CastAuraSpellAction
@@ -250,6 +371,7 @@ public:
     {
         return ActionThreatType::None;
     }
+    bool Execute(Event event) override;
     bool isUseful() override;
 };
 
@@ -359,11 +481,31 @@ public:
     bool isUseful() override;
 };
 
+class CastFrostTrapAction : public CastSpellAction
+{
+public:
+    CastFrostTrapAction(PlayerbotAI* botAI) :
+        CastSpellAction(botAI, "frost trap") {}
+    bool isUseful() override;
+};
+
 class CastExplosiveTrapAction : public CastSpellAction
 {
 public:
     CastExplosiveTrapAction(PlayerbotAI* botAI) :
         CastSpellAction(botAI, "explosive trap") {}
+    bool isUseful() override;
+};
+
+// It has a cooldown of its own. The snakes slow and poison the enemies next to the hunter.
+class CastSnakeTrapAction : public CastSpellAction
+{
+public:
+    CastSnakeTrapAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "snake trap") {}
+
+    std::string const GetTargetName() override { return "self target"; }
+    bool isUseful() override;
+    bool Execute(Event event) override;
 };
 
 class CastBlackArrowAction : public CastDebuffSpellAction

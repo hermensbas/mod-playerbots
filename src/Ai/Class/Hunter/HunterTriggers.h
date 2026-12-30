@@ -125,6 +125,14 @@ public:
     FreezingTrapTrigger(PlayerbotAI* botAI) : HasCcTargetTrigger(botAI, "freezing trap") {}
 };
 
+class MastersCallTrigger : public SpellTrigger
+{
+public:
+    MastersCallTrigger(PlayerbotAI* botAI) : SpellTrigger(botAI, "master's call") {}
+
+    bool IsActive() override;
+};
+
 class ConcussiveShotOnSnareTargetTrigger : public SnareTargetTrigger
 {
 public:
@@ -137,10 +145,78 @@ public:
     ScareBeastTrigger(PlayerbotAI* botAI) : HasCcTargetTrigger(botAI, "scare beast") {}
 };
 
+class WyvernStingTrigger : public HasCcTargetTrigger
+{
+public:
+    WyvernStingTrigger(PlayerbotAI* botAI) : HasCcTargetTrigger(botAI, "wyvern sting") {}
+};
+
 class SilencingShotTrigger : public InterruptSpellTrigger
 {
 public:
     SilencingShotTrigger(PlayerbotAI* botAI) : InterruptSpellTrigger(botAI, "silencing shot") {}
+};
+
+INTERRUPT_HEALER_TRIGGER(SilencingShotOnEnemyHealerTrigger, "silencing shot");
+
+class StealthedNearbyTrigger : public Trigger
+{
+public:
+    StealthedNearbyTrigger(PlayerbotAI* botAI) : Trigger(botAI, "stealthed nearby", 5) {}
+
+    bool IsActive() override;
+};
+
+class SwitchToMeleeTrigger : public Trigger
+{
+public:
+    SwitchToMeleeTrigger(PlayerbotAI* botAI) : Trigger(botAI, "switch to melee") {}
+
+    bool IsActive() override;
+};
+
+class SwitchToRangedTrigger : public Trigger
+{
+public:
+    SwitchToRangedTrigger(PlayerbotAI* botAI) : Trigger(botAI, "switch to ranged") {}
+
+    bool IsActive() override;
+};
+
+// With the flag, as long as nobody attacks the bot: a hit in this aspect dazes it.
+class CheetahWithFlagTrigger : public Trigger
+{
+public:
+    CheetahWithFlagTrigger(PlayerbotAI* botAI) : Trigger(botAI, "cheetah with flag") {}
+
+    bool IsActive() override;
+    static bool IsWanted(Player* bot);
+};
+
+class CheetahWithoutFlagTrigger : public Trigger
+{
+public:
+    CheetahWithoutFlagTrigger(PlayerbotAI* botAI) : Trigger(botAI, "cheetah without flag") {}
+
+    bool IsActive() override;
+};
+
+// From cmangos: a hunter that has no pet at all, also none to call or to revive, tames the beast that it fights.
+class NoPetToCallTrigger : public Trigger
+{
+public:
+    NoPetToCallTrigger(PlayerbotAI* botAI) : Trigger(botAI, "no pet to call", 2) {}
+
+    bool IsActive() override;
+};
+
+// Two seconds on the ground are enough. While it lies there the core moves nobody.
+class FeignDeathOverTrigger : public Trigger
+{
+public:
+    FeignDeathOverTrigger(PlayerbotAI* botAI) : Trigger(botAI, "feign death over") {}
+
+    bool IsActive() override;
 };
 
 // DoT/Debuff Triggers
@@ -149,7 +225,7 @@ class HuntersMarkTrigger : public DebuffTrigger
 {
 public:
     HuntersMarkTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "hunter's mark", 1, true, 0.5f) {}
-    bool IsActive() override { return BuffTrigger::IsActive(); }
+    bool IsActive() override;
 };
 
 class ExplosiveShotTrigger : public DebuffTrigger

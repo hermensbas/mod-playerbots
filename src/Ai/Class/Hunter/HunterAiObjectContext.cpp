@@ -14,6 +14,7 @@
 #include "MarksmanshipHunterStrategy.h"
 #include "NamedObjectContext.h"
 #include "Playerbots.h"
+#include "PullStrategy.h"
 #include "SurvivalHunterStrategy.h"
 
 class HunterStrategyFactoryInternal : public NamedObjectContext<Strategy>
@@ -29,11 +30,17 @@ public:
         creators["mm"] = &HunterStrategyFactoryInternal::marksmanship;
         creators["surv"] = &HunterStrategyFactoryInternal::survival;
         creators["aoe"] = &HunterStrategyFactoryInternal::aoe;
+        creators["pull"] = &HunterStrategyFactoryInternal::pull;
     }
 
 private:
     static Strategy* nc(PlayerbotAI* botAI) { return new GenericHunterNonCombatStrategy(botAI); }
     static Strategy* pet(PlayerbotAI* botAI) { return new HunterPetStrategy(botAI); }
+    static Strategy* pull(PlayerbotAI* botAI)
+    {
+        return new PullStrategy(botAI, botAI->HasSpell("steady shot") ? "steady shot" : "arcane shot",
+                                "misdirection on main tank");
+    }
     static Strategy* cc(PlayerbotAI* botAI) { return new HunterCcStrategy(botAI); }
     static Strategy* trap_weave(PlayerbotAI* botAI) { return new HunterTrapWeaveStrategy(botAI); }
     static Strategy* beast_mastery(PlayerbotAI* botAI) { return new BeastMasteryHunterStrategy(botAI); }
@@ -92,6 +99,16 @@ public:
         creators["explosive shot"] = &HunterTriggerFactoryInternal::explosive_shot;
         creators["lock and load"] = &HunterTriggerFactoryInternal::lock_and_load;
         creators["silencing shot"] = &HunterTriggerFactoryInternal::silencing_shot;
+        creators["silencing shot on enemy healer"] = &HunterTriggerFactoryInternal::silencing_shot_on_enemy_healer;
+        creators["stealthed nearby"] = &HunterTriggerFactoryInternal::stealthed_nearby;
+        creators["master's call"] = &HunterTriggerFactoryInternal::masters_call;
+        creators["switch to melee"] = &HunterTriggerFactoryInternal::switch_to_melee;
+        creators["switch to ranged"] = &HunterTriggerFactoryInternal::switch_to_ranged;
+        creators["cheetah with flag"] = &HunterTriggerFactoryInternal::cheetah_with_flag;
+        creators["cheetah without flag"] = &HunterTriggerFactoryInternal::cheetah_without_flag;
+        creators["feign death over"] = &HunterTriggerFactoryInternal::feign_death_over;
+        creators["no pet to call"] = &HunterTriggerFactoryInternal::no_pet_to_call;
+        creators["wyvern sting"] = &HunterTriggerFactoryInternal::wyvern_sting;
         creators["intimidation"] = &HunterTriggerFactoryInternal::intimidation;
         creators["volley channel check"] = &HunterTriggerFactoryInternal::volley_channel_check;
     }
@@ -113,6 +130,7 @@ private:
     static Trigger* hunters_pet_medium_health(PlayerbotAI* botAI) { return new HuntersPetMediumHealthTrigger(botAI); }
     static Trigger* hunters_mark(PlayerbotAI* botAI) { return new HuntersMarkTrigger(botAI); }
     static Trigger* freezing_trap(PlayerbotAI* botAI) { return new FreezingTrapTrigger(botAI); }
+    static Trigger* masters_call(PlayerbotAI* botAI) { return new MastersCallTrigger(botAI); }
     static Trigger* aspect_of_the_pack(PlayerbotAI* botAI) { return new HunterAspectOfThePackTrigger(botAI); }
     static Trigger* rapid_fire(PlayerbotAI* botAI) { return new RapidFireTrigger(botAI); }
     static Trigger* aspect_of_the_dragonhawk(PlayerbotAI* botAI) { return new HunterAspectOfTheDragonhawkTrigger(botAI); }
@@ -128,6 +146,18 @@ private:
     static Trigger* explosive_shot(PlayerbotAI* botAI) { return new ExplosiveShotTrigger(botAI); }
     static Trigger* lock_and_load(PlayerbotAI* botAI) { return new LockAndLoadTrigger(botAI); }
     static Trigger* silencing_shot(PlayerbotAI* botAI) { return new SilencingShotTrigger(botAI); }
+    static Trigger* silencing_shot_on_enemy_healer(PlayerbotAI* botAI)
+    {
+        return new SilencingShotOnEnemyHealerTrigger(botAI);
+    }
+    static Trigger* stealthed_nearby(PlayerbotAI* botAI) { return new StealthedNearbyTrigger(botAI); }
+    static Trigger* switch_to_melee(PlayerbotAI* botAI) { return new SwitchToMeleeTrigger(botAI); }
+    static Trigger* switch_to_ranged(PlayerbotAI* botAI) { return new SwitchToRangedTrigger(botAI); }
+    static Trigger* cheetah_with_flag(PlayerbotAI* botAI) { return new CheetahWithFlagTrigger(botAI); }
+    static Trigger* cheetah_without_flag(PlayerbotAI* botAI) { return new CheetahWithoutFlagTrigger(botAI); }
+    static Trigger* feign_death_over(PlayerbotAI* botAI) { return new FeignDeathOverTrigger(botAI); }
+    static Trigger* no_pet_to_call(PlayerbotAI* botAI) { return new NoPetToCallTrigger(botAI); }
+    static Trigger* wyvern_sting(PlayerbotAI* botAI) { return new WyvernStingTrigger(botAI); }
     static Trigger* intimidation(PlayerbotAI* botAI) { return new IntimidationTrigger(botAI); }
     static Trigger* volley_channel_check(PlayerbotAI* botAI) { return new VolleyChannelCheckTrigger(botAI); }
 };
@@ -142,12 +172,14 @@ public:
         creators["chimera shot"] = &HunterAiObjectContextInternal::chimera_shot;
         creators["arcane shot"] = &HunterAiObjectContextInternal::arcane_shot;
         creators["concussive shot"] = &HunterAiObjectContextInternal::concussive_shot;
+        creators["concussive shot on enemy"] = &HunterAiObjectContextInternal::concussive_shot_on_enemy;
         creators["distracting shot"] = &HunterAiObjectContextInternal::distracting_shot;
         creators["multi-shot"] = &HunterAiObjectContextInternal::multi_shot;
         creators["volley"] = &HunterAiObjectContextInternal::volley;
         creators["serpent sting"] = &HunterAiObjectContextInternal::serpent_sting;
         creators["serpent sting on attacker"] = &HunterAiObjectContextInternal::serpent_sting_on_attacker;
         creators["wyvern sting"] = &HunterAiObjectContextInternal::wyvern_sting;
+        creators["wyvern sting on cc"] = &HunterAiObjectContextInternal::wyvern_sting_on_cc;
         creators["viper sting"] = &HunterAiObjectContextInternal::viper_sting;
         creators["scorpid sting"] = &HunterAiObjectContextInternal::scorpid_sting;
         creators["hunter's mark"] = &HunterAiObjectContextInternal::hunters_mark;
@@ -157,6 +189,8 @@ public:
         creators["call pet"] = &HunterAiObjectContextInternal::call_pet;
         creators["black arrow"] = &HunterAiObjectContextInternal::black_arrow;
         creators["freezing trap"] = &HunterAiObjectContextInternal::freezing_trap;
+        creators["freezing trap in place"] = &HunterAiObjectContextInternal::freezing_trap_in_place;
+        creators["frost trap"] = &HunterAiObjectContextInternal::frost_trap;
         creators["rapid fire"] = &HunterAiObjectContextInternal::rapid_fire;
         creators["boost"] = &HunterAiObjectContextInternal::rapid_fire;
         creators["deterrence"] = &HunterAiObjectContextInternal::deterrence;
@@ -171,22 +205,34 @@ public:
         creators["trueshot aura"] = &HunterAiObjectContextInternal::trueshot_aura;
         creators["track humanoids"] = &HunterAiObjectContextInternal::track_humanoids;
         creators["feign death"] = &HunterAiObjectContextInternal::feign_death;
+        creators["end feign death"] = &HunterAiObjectContextInternal::end_feign_death;
+        creators["tame beast"] = &HunterAiObjectContextInternal::tame_beast;
         creators["wing clip"] = &HunterAiObjectContextInternal::wing_clip;
+        creators["scatter shot"] = &HunterAiObjectContextInternal::scatter_shot;
+        creators["counterattack"] = &HunterAiObjectContextInternal::counterattack;
         creators["raptor strike"] = &HunterAiObjectContextInternal::raptor_strike;
         creators["mongoose bite"] = &HunterAiObjectContextInternal::mongoose_bite;
         creators["feed pet"] = &HunterAiObjectContextInternal::feed_pet;
         creators["bestial wrath"] = &HunterAiObjectContextInternal::bestial_wrath;
         creators["scare beast"] = &HunterAiObjectContextInternal::scare_beast;
+        creators["equip ammo"] = &HunterAiObjectContextInternal::equip_ammo;
         creators["scare beast on cc"] = &HunterAiObjectContextInternal::scare_beast_on_cc;
         creators["tranquilizing shot"] = &HunterAiObjectContextInternal::tranquilizing_shot;
         creators["steady shot"] = &HunterAiObjectContextInternal::steady_shot;
         creators["kill shot"] = &HunterAiObjectContextInternal::kill_shot;
         creators["misdirection on main tank"] = &HunterAiObjectContextInternal::misdirection_on_main_tank;
         creators["silencing shot"] = &HunterAiObjectContextInternal::silencing_shot;
+        creators["silencing shot on enemy healer"] = &HunterAiObjectContextInternal::silencing_shot_on_enemy_healer;
+        creators["flare"] = &HunterAiObjectContextInternal::flare;
+        creators["master's call"] = &HunterAiObjectContextInternal::masters_call;
+        creators["snake trap"] = &HunterAiObjectContextInternal::snake_trap;
+        creators["switch to melee"] = &HunterAiObjectContextInternal::switch_to_melee;
+        creators["switch to ranged"] = &HunterAiObjectContextInternal::switch_to_ranged;
+        creators["remove aspect of the cheetah"] = &HunterAiObjectContextInternal::remove_aspect_of_the_cheetah;
         creators["disengage"] = &HunterAiObjectContextInternal::disengage;
         creators["immolation trap"] = &HunterAiObjectContextInternal::immolation_trap;
         creators["explosive trap"] = &HunterAiObjectContextInternal::explosive_trap;
-        creators["explosive shot base"] = &HunterAiObjectContextInternal::explosive_shot_base;
+        creators["explosive shot"] = &HunterAiObjectContextInternal::explosive_shot_base;
         creators["explosive shot rank 4"] = &HunterAiObjectContextInternal::explosive_shot_rank_4;
         creators["explosive shot rank 3"] = &HunterAiObjectContextInternal::explosive_shot_rank_3;
         creators["explosive shot rank 2"] = &HunterAiObjectContextInternal::explosive_shot_rank_2;
@@ -196,10 +242,13 @@ public:
 
 private:
     static Action* scare_beast(PlayerbotAI* botAI) { return new CastScareBeastAction(botAI); }
+    static Action* equip_ammo(PlayerbotAI* botAI) { return new EquipAmmoAction(botAI); }
     static Action* scare_beast_on_cc(PlayerbotAI* botAI) { return new CastScareBeastCcAction(botAI); }
     static Action* bestial_wrath(PlayerbotAI* botAI) { return new CastBestialWrathAction(botAI); }
     static Action* feed_pet(PlayerbotAI* botAI) { return new FeedPetAction(botAI); }
     static Action* feign_death(PlayerbotAI* botAI) { return new CastFeignDeathAction(botAI); }
+    static Action* end_feign_death(PlayerbotAI* botAI) { return new EndFeignDeathAction(botAI); }
+    static Action* tame_beast(PlayerbotAI* botAI) { return new CastTameBeastAction(botAI); }
     static Action* trueshot_aura(PlayerbotAI* botAI) { return new CastTrueshotAuraAction(botAI); }
     static Action* track_humanoids(PlayerbotAI* botAI) { return new CastBuffSpellAction(botAI, "track humanoids"); }
     static Action* auto_shot(PlayerbotAI* botAI) { return new CastAutoShotAction(botAI); }
@@ -207,12 +256,14 @@ private:
     static Action* chimera_shot(PlayerbotAI* botAI) { return new CastChimeraShotAction(botAI); }
     static Action* arcane_shot(PlayerbotAI* botAI) { return new CastArcaneShotAction(botAI); }
     static Action* concussive_shot(PlayerbotAI* botAI) { return new CastConcussiveShotAction(botAI); }
+    static Action* concussive_shot_on_enemy(PlayerbotAI* botAI) { return new CastConcussiveShotOnEnemyAction(botAI); }
     static Action* distracting_shot(PlayerbotAI* botAI) { return new CastDistractingShotAction(botAI); }
     static Action* multi_shot(PlayerbotAI* botAI) { return new CastMultiShotAction(botAI); }
     static Action* volley(PlayerbotAI* botAI) { return new CastVolleyAction(botAI); }
     static Action* serpent_sting(PlayerbotAI* botAI) { return new CastSerpentStingAction(botAI); }
     static Action* serpent_sting_on_attacker(PlayerbotAI* botAI) { return new CastSerpentStingOnAttackerAction(botAI); }
     static Action* wyvern_sting(PlayerbotAI* botAI) { return new CastWyvernStingAction(botAI); }
+    static Action* wyvern_sting_on_cc(PlayerbotAI* botAI) { return new CastWyvernStingCcAction(botAI); }
     static Action* viper_sting(PlayerbotAI* botAI) { return new CastViperStingAction(botAI); }
     static Action* scorpid_sting(PlayerbotAI* botAI) { return new CastScorpidStingAction(botAI); }
     static Action* hunters_mark(PlayerbotAI* botAI) { return new CastHuntersMarkAction(botAI); }
@@ -221,7 +272,9 @@ private:
     static Action* revive_pet(PlayerbotAI* botAI) { return new CastRevivePetAction(botAI); }
     static Action* call_pet(PlayerbotAI* botAI) { return new CastCallPetAction(botAI); }
     static Action* black_arrow(PlayerbotAI* botAI) { return new CastBlackArrowAction(botAI); }
+    static Action* frost_trap(PlayerbotAI* botAI) { return new CastFrostTrapAction(botAI); }
     static Action* freezing_trap(PlayerbotAI* botAI) { return new CastFreezingTrap(botAI); }
+    static Action* freezing_trap_in_place(PlayerbotAI* botAI) { return new CastFreezingTrapInPlaceAction(botAI); }
     static Action* rapid_fire(PlayerbotAI* botAI) { return new CastRapidFireAction(botAI); }
     static Action* deterrence(PlayerbotAI* botAI) { return new CastDeterrenceAction(botAI); }
     static Action* readiness(PlayerbotAI* botAI) { return new CastReadinessAction(botAI); }
@@ -233,6 +286,8 @@ private:
     static Action* aspect_of_the_pack(PlayerbotAI* botAI) { return new CastAspectOfThePackAction(botAI); }
     static Action* aspect_of_the_cheetah(PlayerbotAI* botAI) { return new CastAspectOfTheCheetahAction(botAI); }
     static Action* wing_clip(PlayerbotAI* botAI) { return new CastWingClipAction(botAI); }
+    static Action* scatter_shot(PlayerbotAI* botAI) { return new CastScatterShotAction(botAI); }
+    static Action* counterattack(PlayerbotAI* botAI) { return new CastCounterattackAction(botAI); }
     static Action* raptor_strike(PlayerbotAI* botAI) { return new CastRaptorStrikeAction(botAI); }
     static Action* mongoose_bite(PlayerbotAI* botAI) { return new CastMongooseBiteAction(botAI); }
     static Action* tranquilizing_shot(PlayerbotAI* botAI) { return new CastTranquilizingShotAction(botAI); }
@@ -240,6 +295,19 @@ private:
     static Action* kill_shot(PlayerbotAI* botAI) { return new CastKillShotAction(botAI); }
     static Action* misdirection_on_main_tank(PlayerbotAI* botAI) { return new CastMisdirectionOnMainTankAction(botAI); }
     static Action* silencing_shot(PlayerbotAI* botAI) { return new CastSilencingShotAction(botAI); }
+    static Action* silencing_shot_on_enemy_healer(PlayerbotAI* botAI)
+    {
+        return new CastSilencingShotOnEnemyHealerAction(botAI);
+    }
+    static Action* flare(PlayerbotAI* botAI) { return new CastFlareAction(botAI); }
+    static Action* masters_call(PlayerbotAI* botAI) { return new CastMastersCallAction(botAI); }
+    static Action* snake_trap(PlayerbotAI* botAI) { return new CastSnakeTrapAction(botAI); }
+    static Action* switch_to_melee(PlayerbotAI* botAI) { return new SwitchToMeleeAction(botAI); }
+    static Action* switch_to_ranged(PlayerbotAI* botAI) { return new SwitchToRangedAction(botAI); }
+    static Action* remove_aspect_of_the_cheetah(PlayerbotAI* botAI)
+    {
+        return new RemoveAspectOfTheCheetahAction(botAI);
+    }
     static Action* disengage(PlayerbotAI* botAI) { return new CastDisengageAction(botAI); }
     static Action* immolation_trap(PlayerbotAI* botAI) { return new CastImmolationTrapAction(botAI); }
     static Action* explosive_trap(PlayerbotAI* botAI) { return new CastExplosiveTrapAction(botAI); }
