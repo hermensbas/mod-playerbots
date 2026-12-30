@@ -1,0 +1,104 @@
+# 4. A fast server with bots
+
+Do this when the server runs, and only when you need it. The defaults are made for 3000 bots.
+
+**Do these pages in this order:**
+
+| Step | Page |
+|---|---|
+| 1. Server and maps | [install-guide-core-map-generation](install-guide-core-map-generation.md) |
+| 2. Database | [installation-database-and-config](installation-database-and-config.md) |
+| 3. Playerbots and settings | [install-mod-playerbots-and-config-settings](install-mod-playerbots-and-config-settings.md) |
+| **4. Speed** | You are here |
+| 5. Auction house | [playerbots-ah-config](playerbots-ah-config.md) |
+
+## Is my server fast enough?
+
+Type `.server info` in the game, and look at **Mean**:
+
+| Mean | It means |
+|---|---|
+| Below 100 ms | Good |
+| 100 to 150 ms | Full. The server already lets fewer bots think |
+| Above 150 ms for a long time | Too many bots |
+
+Look at it 15 minutes after the start. While the bots log in, the number is always high.
+
+## What helps, best first
+
+### 1. Fewer bots
+
+Lower `Playerbots.MinRandomBots` and `Playerbots.MaxRandomBots`. Nothing else helps as much.
+
+### 2. MySQL
+
+Did you do [step 3 of the database page](installation-database-and-config.md#step-3-make-mysql-fast-enough-for-bots)? Without it players wait for the disk.
+
+### 3. Threads
+
+`MapUpdate.Threads` in `worldserver.conf` is how many parts of the world the server works on at the same time.
+
+| Cores | `MapUpdate.Threads` |
+|---|---|
+| 4 | 3 |
+| 6 to 8 | 4 to 6 |
+| 16 or more | 8 to 16 |
+
+One continent always uses one thread. So more threads help with many dungeons and battlegrounds, and not with one busy continent. There only a **faster** processor helps.
+
+### 4. How many bots think
+
+**One rule decides what a bot does: it is active, or it is paused.**
+
+| | What it does |
+|---|---|
+| **Active** | Everything: quests, fights, cities, stops at vendors, crafting, fishing |
+| **Paused** | It only goes on along its way. All the rest waits for its turn |
+
+- **Bots near you never pause:** within 150 yards, in your group, and in a battleground.
+- **These are active too, until the server gets slow:** all bots in your zone and in your guild, and each bot in a dungeon or a fight.
+- **All others take turns.** `BotActiveAlone = 10` means: 10 of 100 are active, each for 30 to 60 seconds, then the next ones.
+- **No other setting changes this.** The weights say what an active bot does, and never whether it does something.
+
+So do you want more life far away from you? Raise `BotActiveAlone`. Is the server slow? Lower it.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `BotActiveAlone` | 10 | Percent of the bots that is active, while no player needs them |
+| `BotActiveAloneForce.WhenInZone` | 1 | All bots in the zone of a player are active |
+| `BotActiveAloneForce.WhenInRadius` | 150 | All bots within 150 yards of a player are active |
+| `BotActiveAloneSmartScale` | 1 | Fewer bots are active when the server gets slow |
+| `...DiffLimitFloor`, `...DiffLimitCeiling` | 75, 150 | From which Mean on it starts, and from where only the bots that a player needs are active |
+
+Choose what fits you:
+
+| I want | Settings |
+|---|---|
+| The normal way | Leave the defaults |
+| A world that lives everywhere, on a strong computer | `BotActiveAlone = 100`, SmartScale stays on |
+| As light as possible | `BotActiveAlone = 1` and `WhenInZone = 0` |
+| No bots while nobody plays | `DisabledWithoutRealPlayer = 1` |
+
+### 5. The start
+
+`RandomBotMaxLoginsPerSecond = 10`. With 3000 bots the start takes 5 minutes. A higher number is faster, but the server stands still in that time.
+
+## What does **not** help
+
+- **`ReactDelay` lower than 100** (chapter 30). Bots do not get better, and half the time is twice the work. The times are already dynamic: a bot in a dungeon thinks every 100 ms, in a fight every 250 ms, on its own every second, and a paused one every 3 seconds.
+- **Anything in the part ENGINE.** It decides how bots behave. It is not for speed.
+- **More threads than cores.**
+
+## Memory
+
+With 3000 bots the worldserver uses about 10 GB, and MySQL about 6 GB with our settings.
+
+| Too little memory? | |
+|---|---|
+| `PreloadAllNonInstancedMapGrids = 0` | The world loads piece by piece |
+| Fewer bots | |
+| `innodb_buffer_pool_size = 2G` | MySQL uses less |
+
+Do you want to know exactly what costs time? [Measure it](advanced-measure-and-debug.md#what-costs-time).
+
+**Next:** [5. The auction house](playerbots-ah-config.md)
