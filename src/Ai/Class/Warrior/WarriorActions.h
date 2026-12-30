@@ -13,6 +13,12 @@
 #include "PlayerbotAI.h"
 #include "ReachTargetActions.h"
 
+// All ranks. The spell belongs to the paladins, "Blessing of Protection" (41450) to a boss.
+inline bool HasHandOfProtection(Unit const* unit)
+{
+    return unit->HasAura(1022) || unit->HasAura(5599) || unit->HasAura(10278);
+}
+
 // stances
 BUFF_ACTION(CastBattleStanceAction, "battle stance");
 BUFF_ACTION(CastDefensiveStanceAction, "defensive stance");
@@ -59,7 +65,14 @@ MELEE_ACTION(CastThunderClapAction, "thunder clap");
 SNARE_ACTION(CastThunderClapSnareAction, "thunder clap");
 SNARE_ACTION(CastHamstringAction, "hamstring");
 MELEE_ACTION(CastOverpowerAction, "overpower");
-MELEE_ACTION(CastMockingBlowAction, "mocking blow");
+// It takes the next hit for a hurt group member. The tank of a boss stays where it is, or the boss would follow.
+class CastInterveneAction : public CastProtectSpellAction
+{
+public:
+    CastInterveneAction(PlayerbotAI* botAI) : CastProtectSpellAction(botAI, "intervene") {}
+
+    bool isUseful() override;
+};
 // BUFF_ACTION(CastRetaliationAction, "retaliation");
 // arms 3.3.5
 SPELL_ACTION(CastHeroicThrowAction, "heroic throw");
@@ -73,7 +86,13 @@ BUFF_ACTION(CastSweepingStrikesAction, "sweeping strikes");
 MELEE_ACTION(CastBladestormAction, "bladestorm");
 
 // fury
-MELEE_ACTION(CastCleaveAction, "cleave");
+class CastCleaveAction : public CastMeleeSpellAction
+{
+public:
+    CastCleaveAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "cleave") {}
+    bool isUseful() override;
+};
+
 MELEE_ACTION(CastExecuteAction, "execute");
 REACH_ACTION(CastInterceptAction, "intercept", 8.0f);
 ENEMY_HEALER_ACTION(CastInterceptOnEnemyHealerAction, "intercept");
@@ -106,7 +125,22 @@ DEBUFF_ACTION_R(CastPiercingHowlAction, "piercing howl", 8.0f);
 BUFF_ACTION(CastRampageAction, "rampage");
 
 // protection
-MELEE_ACTION_U(CastTauntAction, "taunt", GetTarget() && GetTarget()->GetTarget() != bot->GetGUID());
+class CastTauntAction : public CastMeleeSpellAction
+{
+public:
+    CastTauntAction(PlayerbotAI* botAI, std::string const spell = "taunt") : CastMeleeSpellAction(botAI, spell) {}
+
+    bool isUseful() override { return GetTarget() && GetTarget()->GetTarget() != bot->GetGUID(); }
+};
+
+// A taunt as well: a raid that stops Taunt, to change the tank, must stop this one too.
+class CastMockingBlowAction : public CastTauntAction
+{
+public:
+    CastMockingBlowAction(PlayerbotAI* botAI) : CastTauntAction(botAI, "mocking blow") {}
+
+    bool isUseful() override { return CastTauntAction::isUseful() && CastMeleeSpellAction::isUseful(); }
+};
 SNARE_ACTION(CastTauntOnSnareTargetAction, "taunt");
 BUFF_ACTION(CastBloodrageAction, "bloodrage");
 MELEE_ACTION(CastShieldBashAction, "shield bash");
@@ -126,7 +160,12 @@ BUFF_ACTION(CastLastStandAction, "last stand");
 MELEE_ACTION(CastShieldSlamAction, "shield slam");
 MELEE_ACTION(CastConcussionBlowAction, "concussion blow");
 // protection talents 2.4.3
-MELEE_ACTION(CastDevastateAction, "devastate");
+class CastDevastateAction : public CastMeleeSpellAction
+{
+public:
+    CastDevastateAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "devastate") {}
+    bool isUseful() override;
+};
 // protection talents 3.3.5
 DEBUFF_ACTION_R(CastShockwaveAction, "shockwave", 8.0f);
 SNARE_ACTION(CastShockwaveSnareAction, "shockwave");

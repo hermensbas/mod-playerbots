@@ -24,7 +24,23 @@ BUFF_TRIGGER(ShieldBlockTrigger, "shield block");
 BUFF_TRIGGER(CommandingShoutTrigger, "commanding shout");
 DEBUFF_TRIGGER(DisarmDebuffTrigger, "disarm");
 DEBUFF_TRIGGER(SunderArmorDebuffTrigger, "sunder armor");
-DEBUFF_TRIGGER(MortalStrikeDebuffTrigger, "mortal strike");
+
+// The main attack of Arms, not only for its debuff.
+class MortalStrikeTrigger : public SpellNoCooldownTrigger
+{
+public:
+    MortalStrikeTrigger(PlayerbotAI* botAI) : SpellNoCooldownTrigger(botAI, "mortal strike") {}
+};
+
+// From cmangos: the main strike of a warrior without Mortal Strike and Bloodthirst, else only for rage to spare.
+class HeroicStrikeTrigger : public Trigger
+{
+public:
+    HeroicStrikeTrigger(PlayerbotAI* botAI) : Trigger(botAI, "heroic strike") {}
+
+    bool IsActive() override;
+};
+
 // DEBUFF_ENEMY_TRIGGER(RendDebuffOnAttackerTrigger, "rend");
 
 class RendDebuffOnAttackerTrigger : public DebuffOnMeleeAttackerTrigger
@@ -82,7 +98,17 @@ public:
 class ShatteringThrowTrigger : public Trigger
 {
 public:
-    ShatteringThrowTrigger(PlayerbotAI* botAI) : Trigger(botAI, "shattering throw trigger") {}
+    // The search takes time, and against creatures the spell is always ready.
+    ShatteringThrowTrigger(PlayerbotAI* botAI) : Trigger(botAI, "shattering throw trigger", 1 * IN_MILLISECONDS) {}
+
+    bool IsActive() override;
+};
+
+// Heroic Fury ends a root. Not when the warrior reaches its target anyway.
+class HeroicFuryTrigger : public Trigger
+{
+public:
+    HeroicFuryTrigger(PlayerbotAI* botAI) : Trigger(botAI, "heroic fury") {}
 
     bool IsActive() override;
 };

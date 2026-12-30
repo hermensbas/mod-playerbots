@@ -14,7 +14,6 @@ public:
         creators["charge"] = &charge;
         creators["death wish"] = &death_wish;
         creators["piercing howl"] = &piercing_howl;
-        creators["mocking blow"] = &mocking_blow;
         creators["heroic strike"] = &heroic_strike;
     }
 
@@ -43,16 +42,6 @@ private:
     {
         return new ActionNode(
             "piercing howl",
-            /*P*/ {},
-            /*A*/ { NextAction("mocking blow") },
-            /*C*/ {}
-        );
-    }
-
-    static ActionNode* mocking_blow(PlayerbotAI* /*botAI*/)
-    {
-        return new ActionNode(
-            "mocking blow",
             /*P*/ {},
             /*A*/ { NextAction("hamstring") },
             /*C*/ {}
@@ -164,7 +153,7 @@ void ArmsWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "hamstring",
             {
-                NextAction("piercing howl", ACTION_HIGH)
+                NextAction("piercing howl", ACTION_HIGH + 8.5f)
             }
         )
     );
@@ -198,9 +187,16 @@ void ArmsWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(
         new TriggerNode(
+            "heroic strike",
+            {
+                NextAction("heroic strike", ACTION_HIGH)
+            }
+        )
+    );
+    triggers.push_back(
+        new TriggerNode(
             "high rage available",
             {
-                NextAction("heroic strike", ACTION_HIGH),
                 NextAction("slam", ACTION_HIGH + 1)
             }
         )

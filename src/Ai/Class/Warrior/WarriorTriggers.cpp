@@ -6,6 +6,7 @@
 
 #include "WarriorTriggers.h"
 #include "Playerbots.h"
+#include "WarriorActions.h"
 
 namespace
 {
@@ -13,7 +14,6 @@ constexpr uint32 SPELL_VIGILANCE = 50720;
 constexpr uint32 SPELL_SHATTERING_THROW = 64382;
 constexpr uint32 SPELL_DIVINE_SHIELD = 642;
 constexpr uint32 SPELL_ICE_BLOCK = 45438;
-constexpr uint32 SPELL_BLESSING_OF_PROTECTION = 41450;
 constexpr uint32 SPELL_COMMANDING_PRESENCE_RANKS[] = { 12318, 12857, 12858, 12860, 12861 };
 }
 
@@ -21,6 +21,18 @@ bool BloodrageBuffTrigger::IsActive()
 {
     return AI_VALUE2(uint8, "health", "self target") >= sPlayerbotAIConfig.MediumHealth &&
            AI_VALUE2(uint8, "rage", "self target") < 20;
+}
+
+bool HeroicStrikeTrigger::IsActive()
+{
+    uint8 const rage = AI_VALUE2(uint8, "rage", "self target");
+    if (AI_VALUE2(uint32, "spell id", "mortal strike") || AI_VALUE2(uint32, "spell id", "bloodthirst"))
+        return rage >= 60;
+
+    // At the end of a fight the rage is for Execute.
+    bool const canExecuteSoon = AI_VALUE2(uint32, "spell id", "execute") &&
+                                AI_VALUE2(uint8, "health", "current target") <= sPlayerbotAIConfig.CriticalHealth;
+    return rage >= 15 && !canExecuteSoon;
 }
 
 bool VigilanceTrigger::IsActive()
@@ -35,7 +47,7 @@ bool VigilanceTrigger::IsActive()
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
-        if (!member || member == bot || !member->IsAlive())
+        if (!botAI->IsSafe(member) || member == bot || !member->IsAlive())
             continue;
 
         // The action casts Vigilance on dps, but the trigger fails if any party member has
@@ -63,7 +75,7 @@ bool ShatteringThrowTrigger::IsActive()
         if (bot->IsWithinDistInMap(enemy, 25.0f) &&
             (enemy->HasAura(SPELL_DIVINE_SHIELD) ||
              enemy->HasAura(SPELL_ICE_BLOCK) ||
-             enemy->HasAura(SPELL_BLESSING_OF_PROTECTION)))
+             HasHandOfProtection(enemy)))
         {
             return true;
         }
@@ -74,7 +86,8 @@ bool ShatteringThrowTrigger::IsActive()
 
 bool BattleShoutTrigger::IsActive()
 {
-    if (!BuffTrigger::IsActive())
+    // From cmangos: a warrior has only one shout at a time.
+    if (!BuffTrigger::IsActive() || botAI->HasAura("commanding shout", bot, false, true))
         return false;
 
     uint32 battleShoutSpellId = AI_VALUE2(uint32, "spell id", "battle shout");
@@ -137,4 +150,10 @@ bool BattleShoutTrigger::IsActive()
     }
 
     return true;
+}
+
+bool HeroicFuryTrigger::IsActive()
+{
+    Unit* target = AI_VALUE(Unit*, "current target");
+    return bot->HasRootAura() && (!target || !bot->IsWithinMeleeRange(target));
 }

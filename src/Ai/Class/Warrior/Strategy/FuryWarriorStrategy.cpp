@@ -87,6 +87,11 @@ void FuryWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             }
         )
     );
+    triggers.push_back(new TriggerNode("heroic fury", { NextAction("heroic fury", ACTION_EMERGENCY) }));
+    // cmangos FuryWarriorCcStrategy
+    triggers.push_back(new TriggerNode("hamstring", { NextAction("piercing howl", ACTION_HIGH + 7.5f) }));
+    triggers.push_back(new TriggerNode("intercept on snare target",
+                                       { NextAction("intercept on snare target", ACTION_NORMAL) }));
     triggers.push_back(
         new TriggerNode(
             "berserker stance", {
@@ -161,6 +166,14 @@ void FuryWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     triggers.push_back(
         new TriggerNode(
             "medium rage available",
+            {
+                NextAction("heroic strike", ACTION_DEFAULT + 0.1f)
+            }
+        )
+    );
+    triggers.push_back(
+        new TriggerNode(
+            "heroic strike",
             {
                 NextAction("heroic strike", ACTION_DEFAULT + 0.1f)
             }

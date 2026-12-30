@@ -13,7 +13,6 @@ namespace
 constexpr uint32 SPELL_RETALIATION = 20230;
 constexpr uint32 SPELL_DIVINE_SHIELD = 642;
 constexpr uint32 SPELL_ICE_BLOCK = 45438;
-constexpr uint32 SPELL_BLESSING_OF_PROTECTION = 41450;
 constexpr uint32 SPELL_VIGILANCE = 50720;
 constexpr uint32 SPELL_SHATTERING_THROW = 64382;
 }
@@ -45,8 +44,25 @@ bool CastBerserkerRageAction::isUseful()
         && CastSpellAction::isUseful();
 }
 
+// Only with rage to spare. Otherwise the rage for the main attack never comes together.
+bool CastCleaveAction::isUseful()
+{
+    return CastMeleeSpellAction::isUseful() && AI_VALUE2(uint8, "rage", "self target") >= 50;
+}
+
+// From cmangos: the rage is for Shield Slam first.
+bool CastDevastateAction::isUseful()
+{
+    return CastMeleeSpellAction::isUseful() && !botAI->CanCastSpell("shield slam", GetTarget());
+}
+
 bool CastSunderArmorAction::isUseful()
 {
+    // cmangos: a player does not live long enough for five of them. A tank uses one, the others none.
+    if (Unit* target = GetTarget(); target && target->IsPlayer())
+        return PlayerbotAI::IsTank(bot, false) && !botAI->HasAura("sunder armor", target) &&
+               !botAI->HasAura("expose armor", target);
+
     Group* group = bot->GetGroup();
     if (!group)
         return false;
@@ -56,8 +72,7 @@ bool CastSunderArmorAction::isUseful()
         for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
         {
             Player* member = ref->GetSource();
-            if (!member || member == bot || !member->IsAlive() || !member->IsInWorld() ||
-                member->GetMapId() != bot->GetMapId())
+            if (!botAI->IsSafe(member) || member == bot || !member->IsAlive() || !member->IsInWorld())
             {
                 continue;
             }
@@ -84,7 +99,7 @@ Unit* CastVigilanceAction::GetTarget()
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
-        if (!member || member == bot || !member->IsAlive())
+        if (!botAI->IsSafe(member) || member == bot || !member->IsAlive())
             continue;
 
         // Same as trigger: early return if the bot's own Vigilance is already applied to a member.
@@ -96,7 +111,7 @@ Unit* CastVigilanceAction::GetTarget()
             continue;
 
         // And it must be in range and be a dps.
-        if (member->GetMapId() != bot->GetMapId() || !PlayerbotAI::IsDps(member) ||
+        if (!PlayerbotAI::IsDps(member) ||
             bot->GetDistance(member) > sPlayerbotAIConfig.SpellDistance)
         {
             continue;
@@ -172,7 +187,7 @@ Unit* CastShatteringThrowAction::GetTarget()
         if (bot->IsWithinDistInMap(enemy, 25.0f) &&
             (enemy->HasAura(SPELL_DIVINE_SHIELD) ||
              enemy->HasAura(SPELL_ICE_BLOCK) ||
-             enemy->HasAura(SPELL_BLESSING_OF_PROTECTION)))
+             HasHandOfProtection(enemy)))
         {
             return enemy;
         }
@@ -206,7 +221,7 @@ bool CastShatteringThrowAction::isUseful()
         if (bot->IsWithinDistInMap(enemy, 25.0f) &&
             (enemy->HasAura(SPELL_DIVINE_SHIELD) ||
              enemy->HasAura(SPELL_ICE_BLOCK) ||
-             enemy->HasAura(SPELL_BLESSING_OF_PROTECTION)))
+             HasHandOfProtection(enemy)))
         {
             return true;
         }
@@ -231,4 +246,10 @@ bool CastShatteringThrowAction::isPossible()
 
     // If the minimal checks above pass, simply return true.
     return true;
+}
+
+bool CastInterveneAction::isUseful()
+{
+    Unit* boss = AI_VALUE(Unit*, "current target");
+    return CastProtectSpellAction::isUseful() && !(PlayerbotAI::IsBoss(boss) && boss->GetVictim() == bot);
 }

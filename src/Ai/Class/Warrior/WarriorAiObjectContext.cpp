@@ -100,10 +100,14 @@ public:
         creators["intercept and rage"] = &WarriorTriggerFactoryInternal::intercept_and_rage;
         // creators["slam"] = &WarriorTriggerFactoryInternal::slam;
         creators["vigilance"] = &WarriorTriggerFactoryInternal::vigilance;
+        creators["heroic fury"] = &WarriorTriggerFactoryInternal::heroic_fury;
+        creators["heroic strike"] = &WarriorTriggerFactoryInternal::heroic_strike;
         creators["shattering throw trigger"] = &WarriorTriggerFactoryInternal::shattering_throw_trigger;
     }
 
 private:
+    static Trigger* heroic_fury(PlayerbotAI* botAI) { return new HeroicFuryTrigger(botAI); }
+    static Trigger* heroic_strike(PlayerbotAI* botAI) { return new HeroicStrikeTrigger(botAI); }
     static Trigger* shield_block(PlayerbotAI* botAI) { return new ShieldBlockTrigger(botAI); }
     static Trigger* defensive_stance(PlayerbotAI* botAI) { return new DefensiveStanceTrigger(botAI); }
     static Trigger* berserker_stance(PlayerbotAI* botAI) { return new BerserkerStanceTrigger(botAI); }
@@ -161,7 +165,7 @@ private:
     static Trigger* whirlwind(PlayerbotAI* botAI) { return new WhirlwindTrigger(botAI); }
     static Trigger* thunder_clap_on_snare_target(PlayerbotAI* botAI) { return new ThunderClapSnareTrigger(botAI); }
     static Trigger* thunder_clap(PlayerbotAI* botAI) { return new ThunderClapTrigger(botAI); }
-    static Trigger* mortal_strike(PlayerbotAI* botAI) { return new MortalStrikeDebuffTrigger(botAI); }
+    static Trigger* mortal_strike(PlayerbotAI* botAI) { return new MortalStrikeTrigger(botAI); }
     static Trigger* rampage(PlayerbotAI* botAI) { return new RampageAvailableTrigger(botAI); }
     static Trigger* mocking_blow(PlayerbotAI* botAI) { return new MockingBlowTrigger(botAI); }
     static Trigger* overpower(PlayerbotAI* botAI) { return new OverpowerAvailableTrigger(botAI); }
@@ -184,6 +188,7 @@ public:
         creators["rend"] = &WarriorAiObjectContextInternal::rend;
         creators["rend on attacker"] = &WarriorAiObjectContextInternal::rend_on_attacker;
         creators["mocking blow"] = &WarriorAiObjectContextInternal::mocking_blow;
+        creators["intervene"] = &WarriorAiObjectContextInternal::intervene;
         creators["death wish"] = &WarriorAiObjectContextInternal::death_wish;
         creators["recklessness"] = &WarriorAiObjectContextInternal::recklessness;
         creators["berserker rage"] = &WarriorAiObjectContextInternal::berserker_rage;
@@ -240,6 +245,7 @@ public:
         creators["shattering throw"] = &WarriorAiObjectContextInternal::shattering_throw;
         creators["vigilance"] = &WarriorAiObjectContextInternal::vigilance;
         creators["enraged regeneration"] = &WarriorAiObjectContextInternal::enraged_regeneration;
+        creators["heroic fury"] = &WarriorAiObjectContextInternal::heroic_fury;
     }
 
 private:
@@ -309,7 +315,9 @@ private:
     static Action* heroic_throw(PlayerbotAI* botAI) { return new CastHeroicThrowAction(botAI); }
     static Action* bladestorm(PlayerbotAI* botAI) { return new CastBladestormAction(botAI); }
     static Action* vigilance(PlayerbotAI* botAI) { return new CastVigilanceAction(botAI); }
+    static Action* intervene(PlayerbotAI* botAI) { return new CastInterveneAction(botAI); }
     static Action* enraged_regeneration(PlayerbotAI* botAI) { return new CastEnragedRegenerationAction(botAI); }
+    static Action* heroic_fury(PlayerbotAI* botAI) { return new CastHeroicFuryAction(botAI); }
 };
 
 SharedNamedObjectContextList<Strategy> WarriorAiObjectContext::sharedStrategyContexts;

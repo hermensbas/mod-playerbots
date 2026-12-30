@@ -17,7 +17,7 @@ private:
     {
         return new ActionNode(
             "berserker rage",
-            /*P*/ { NextAction("berserker stance") },
+            /*P*/ {},
             /*A*/ {},
             /*C*/ {}
         );
@@ -63,7 +63,7 @@ void WarriorAoeStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
                                        NextAction("thunder clap", ACTION_HIGH + 5),
                                        NextAction("shockwave", ACTION_HIGH + 4),
                                        NextAction("demoralizing shout without life time check", ACTION_HIGH + 1),
-                                       NextAction("cleave", ACTION_HIGH) }));
+                                       NextAction("cleave", ACTION_HIGH + 0.5f) }));
     triggers.push_back(
         new TriggerNode("shockwave on snare target",
                         { NextAction("shockwave on snare target", ACTION_HIGH + 5) }));
