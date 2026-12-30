@@ -17,6 +17,11 @@ literal_or_comment_regex = re.compile(
     r'R"([^()\\ \t\r\n]{0,16})\(.*?\)\1"'
     r'|//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', re.DOTALL)
 
+# Handlers of the core that change what players on other maps share: groups, guilds, arena teams, battleground queues, ...
+world_thread_handler_regex = re.compile(
+    r'(?:->|\.)(Handle(?:Group|Guild|ArenaTeam|BattleField|Battlefield|Battlemaster|Lfg|PushQuestToParty|QuestConfirmAccept'
+    r'|RaidReadyCheck|LootRoll|SendMail|ResetInstances|TurnInPetition|SummonResponse)\w*)\(')
+
 def blank_non_code(text: str) -> str:
     return literal_or_comment_regex.sub(lambda m: re.sub(r'\S', ' ', m.group()), text)
 
@@ -31,7 +36,8 @@ results = {
     "NpcFlagHelpers check": "Passed",
     "ItemFlagHelpers check": "Passed",
     "ItemTemplateFlagHelpers check": "Passed",
-    "Qualifier alignment check": "Passed"
+    "Qualifier alignment check": "Passed",
+    "World thread check": "Passed"
 }
 
 # Main function to parse all the files of the project
@@ -62,6 +68,7 @@ def parsing_file(directory: str) -> None:
                         if file_name != 'ItemTemplate.h':
                             itemtemplateflag_helpers_check(file, file_path)
                         qualifier_alignment_check(file, file_path)
+                        world_thread_check(file, file_path)
                 except UnicodeDecodeError:
                     print(f"\nCould not decode file {file_path}")
                     sys.exit(1)
@@ -247,6 +254,24 @@ def qualifier_alignment_check(file: io, file_path: str) -> None:
     if check_failed:
         error_handler = True
         results["Qualifier alignment check"] = "Failed"
+
+# A bot thinks in the thread of its map. These handlers belong in the world thread (src/Script/WorldThr/WorldThread.h)
+def world_thread_check(file: io, file_path: str) -> None:
+    global error_handler, results
+    if f"{os.sep}Ai{os.sep}" not in file_path:
+        return
+
+    file.seek(0)  # Reset file pointer to the beginning
+    text = blank_non_code(file.read())
+    if 'InWorldThread(' in text:
+        return
+
+    for line_number, line in enumerate(text.split('\n'), start = 1):
+        for match in world_thread_handler_regex.finditer(line):
+            print(
+                f"Please use RunInWorldThread, RunActionInWorldThread or QueuePacket for '{match.group(1)}': {file_path} at line {line_number}")
+            error_handler = True
+            results["World thread check"] = "Failed"
 
 # Codestyle patterns checking for various codestyle issues
 def misc_codestyle_check(file: io, file_path: str) -> None:
