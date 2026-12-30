@@ -8,6 +8,7 @@
 #define PLAYERBOTS_PLAYERBOTAICONFIG_H
 
 #include "DBCEnums.h"
+#include "LlmSettings.h"
 #include "SharedDefines.h"
 #include <algorithm>
 #include <map>
@@ -27,7 +28,10 @@ enum class BotCheatMask : uint32
     power = 16,
     raid = 32,
     food = 64,
-    maxMask = 128
+    item = 128,
+    glyph = 256,
+    breath = 512,
+    maxMask = 1024
 };
 
 enum class HealingManaEfficiency : uint8
@@ -59,21 +63,31 @@ enum NewRpgStatus : int
     //Initial Status
     RPG_IDLE = 0,
     RPG_GO_GRIND = 1,
-    RPG_GO_CAMP = 2,
+    RPG_GO_INN_OR_VILLAGE = 2,
     // Exploring nearby
-    RPG_WANDER_RANDOM = 3,
-    RPG_WANDER_NPC = 4,
+    RPG_DO_GRIND_NEAR = 3,
+    RPG_DO_WANDER_NPC = 4,
     // Do Quest (based on quest status)
     RPG_DO_QUEST = 5,
     // Travel
 
-    RPG_TRAVEL_FLIGHT = 6,
+    RPG_GO_TRAVEL_FLIGHT = 6,
     // Taking a break
-    RPG_REST = 7,
-    RPG_OUTDOOR_PVP = 8,
+    RPG_DO_REST = 7,
+    RPG_GO_OUTDOOR_PVP = 8,
     // Roam the current zone harvesting herb/ore nodes
     RPG_DO_GATHER = 9,
-    RPG_STATUS_END = 10
+    // A visit to a city: bank, mailbox, auctioneer, trainers
+    RPG_GO_CITY = 10,
+    // Fish at a lake, a river or the sea
+    RPG_GO_FISH = 11,
+    // At the place that the leader of the guild wrote in the message of the day
+    RPG_GUILD_MEETING = 12,
+    // Farm, hunt or explore for the guild
+    RPG_GUILD_ORDER = 13,
+    // Discover an area where the bot has never been
+    RPG_GO_EXPLORE = 14,
+    RPG_STATUS_END = 15
 };
 
 #define MAX_SPECNO 20
@@ -98,6 +112,7 @@ public:
 
     bool Initialize();
     void LoadRandomBotLevelConfig();
+    void LoadClassRaceProb();
     bool IsInRandomAccountList(uint32 id);
     bool IsInRandomQuestItemList(uint32 id);
     bool IsPvpProhibited(uint32 zoneId, uint32 areaId);
@@ -108,13 +123,39 @@ public:
     bool DisabledWithoutRealPlayer;
     bool EnableICCBuffs;
     bool AllowAccountBots, AllowGuildBots, AllowTrustedAccountBots;
-    bool RandomBotGuildNearby, RandomBotInvitePlayer, InviteChat;
-    uint32 GlobalCoolDown, ReactDelay, MaxWaitForMove, DisableMoveSplinePath, MaxMovementSearchTime, ExpireActionTime,
-        DispelAuraDuration, PassiveDelay, RepeatDelay, ErrorDelay, RpgDelay, SitDelay, ReturnDelay, LootDelay;
-    bool DynamicReactDelay;
-    float SightDistance, SpellDistance, ReactDistance, GrindDistance, LootDistance, ShootDistance, FleeDistance,
-        TooCloseDistance, MeleeDistance, FollowDistance, WhisperDistance, ContactDistance, AoeRadius, RpgDistance,
-        TargetPosRecalcDistance, FarDistance, HealDistance, AggroDistance;
+    bool RandomBotGuildForm, RandomBotGuildNearby, RandomBotInvitePlayer, InviteChat;
+    uint32 GlobalCoolDown, ReactDelay, MaxWaitForMove, ExpireActionTime,
+        DispelAuraDuration, RepeatDelay, ErrorDelay, SitDelay, ReturnDelay, LootDelay;
+    uint32 ReactDelayWhenBotInInstance, ReactDelayWhenBotInCombat, ReactDelayWhenBotActive, ReactDelayWhenBotInactive;
+    float SightDistance, EnemyPlayerSearchDistance, LootDistance, FleeDistance, FollowDistance, WhisperDistance,
+        AggroDistance, WalkDistance, WanderMaxDistance, ProximityDistance, RaidFollowDistance, EatDrinkMinDistance,
+        WanderMinDistance;
+    // Distances (yards) that are no settings: they follow from the rules of the game, or the code counts on them. The
+    // names are those of cmangos.
+    // To its target: the range of a spell comes from the spell itself, SpellDistance is for all other uses and for raids.
+    static constexpr float SpellDistance = 28.5f;
+    static constexpr float ShootDistance = 30.0f;
+    static constexpr float HealDistance = 38.5f;
+    static constexpr float HealSearchDistance = 125.0f;
+    static constexpr float MeleeDistance = 1.5f;
+    static constexpr float ContactDistance = 0.5f;
+    static constexpr float TooCloseDistance = 5.0f;
+    static constexpr float AoeRadius = 5.0f;
+    // Around the bot, and on its way.
+    static constexpr float ReactDistance = 150.0f;
+    static constexpr float FarDistance = 20.0f;
+    static constexpr float TargetPosRecalcDistance = 0.1f;
+    // Loot and gathering: the most that a player can order, and as the settings for loot below.
+    static constexpr float LootDistanceMax = 50.0f;
+    static constexpr float GatheringDistance = 15.0f;
+    static constexpr float GroupMemberGatheringDistance = 10.0f;
+    static constexpr float GroupMemberGatheringDistanceWithActiveMaster = 5.0f;
+    // How a bot follows when nobody told it: "wander" or "follow".
+    bool UseWanderAsDefaultFollowStrategy;
+    char const* GetFollowStrategy() const { return UseWanderAsDefaultFollowStrategy ? "wander" : "follow"; }
+    // Loot (from cmangos): LootDistance alone or as the leader, these in a group and in the group of a player.
+    float GroupMemberLootDistance, GroupMemberLootDistanceWithActiveMaster;
+    uint32 TransportTeleportType;
     uint32 CriticalHealth, LowHealth, MediumHealth, AlmostFullHealth;
     uint32 LowMana, MediumMana, HighMana;
     bool AutoSaveMana;
@@ -130,50 +171,39 @@ public:
     float MaxAoeAvoidRadius;
     std::set<uint32> AoeAvoidSpellWhitelist;
     bool TellWhenAvoidAoe;
+    bool AvoidRingSpells;
     std::set<uint32> DisallowedGameObjects;
+    // The id of the creature, and how many yards bots stay away from it
+    std::map<uint32, float> NoFlyZoneCreatures;
     std::set<uint32> AttunementQuests;
     std::set<uint32> UnobtainableItems;
+    // What a bot always brings to the auction house, and never.
+    std::set<uint32> AlwaysAuctionItemIds;
+    std::set<uint32> OnlyVendorItemIds;
 
     uint32 OpenGoSpell;
     bool RandomBotAutologin;
     bool BotAutologin;
-    std::string RandomBotMapsAsString;
-    float ProbTeleToBankers;
-    float ProbTeleToQuestGivers;
-    bool EnableWeightTeleToCityBankers;
-    int WeightTeleToStormwind;
-    int WeightTeleToIronforge;
-    int WeightTeleToDarnassus;
-    int WeightTeleToExodar;
-    int WeightTeleToOrgrimmar;
-    int WeightTeleToUndercity;
-    int WeightTeleToThunderBluff;
-    int WeightTeleToSilvermoonCity;
-    int WeightTeleToShattrathCity;
-    int WeightTeleToDalaran;
-    std::vector<uint32> RandomBotMaps;
     std::vector<uint32> RandomBotQuestItems;
     std::vector<uint32> RandomBotAccounts;
     std::vector<uint32> RandomBotSpellIds;
     std::vector<uint32> RandomBotQuestIds;
-    uint32 RandomBotTeleportDistance;
     float RandomGearLoweringChance;
     int32 RandomGearQualityLimit;
     int32 RandomGearScoreLimit;
+    float RandomGearTabardChance;
+    bool RandomGearTabardReplaceGuild;
     bool PreferClassArmorType;
     bool PreferredSpecWeapons;
-    float RandomBotMinLevelChance, RandomBotMaxLevelChance;
-    float RandomBotRpgChance;
+    float InitMinLevelChance, InitMaxLevelChance;
     uint32 MinRandomBots, MaxRandomBots;
     uint32 RandomBotCountMode;
     uint32 RandomBotUpdateInterval, RandomBotCountChangeMinInterval, RandomBotCountChangeMaxInterval;
     uint32 RandomBotCountMinTime, RandomBotCountMaxTime;
-    uint32 MinRandomBotRandomizeTime, MaxRandomBotRandomizeTime;
-    uint32 MinRandomBotChangeStrategyTime, MaxRandomBotChangeStrategyTime;
     uint32 MinRandomBotReviveTime, MaxRandomBotReviveTime;
     uint32 MinRandomBotTeleportInterval, MaxRandomBotTeleportInterval;
     uint32 MinRandomBotPvpTime, MaxRandomBotPvpTime;
-    uint32 RandomBotsPerInterval;
+    uint32 RandomBotsPerInterval, RandomBotMaxLoginsPerSecond;
     uint32 RandomBotPrintStatsInterval;
     uint32 MinRandomBotsPriceChangeInterval, MaxRandomBotsPriceChangeInterval;
     uint32 DisabledWithoutRealPlayerLoginDelay, DisabledWithoutRealPlayerLogoutDelay;
@@ -183,14 +213,16 @@ public:
     // Professions
     bool EnableFishingWithMaster;
     uint32 ClassMatchingProfessionChance;
-    float FishingDistanceFromMaster, FishingDistance, EndFishingWithMaster;
 
     // chat
     bool RandomBotTalk;
+    std::string DefaultFormation;
+    bool SyncAltLevelToMaster;
     bool RandomBotEmote;
     bool RandomBotSuggestDungeons;
     bool EnableBroadcasts;
     bool EnableGreet;
+    uint32 GreetChance;
     bool RandomBotSayWithoutMaster;
     bool AnnounceConsumableUse;
 
@@ -204,6 +236,8 @@ public:
     uint32 BroadcastToLocalDefenseGlobalChance;
     uint32 BroadcastToWorldDefenseGlobalChance;
     uint32 BroadcastToGuildRecruitmentGlobalChance;
+    uint32 BroadcastToSayGlobalChance;
+    uint32 BroadcastToYellGlobalChance;
 
     uint32 BroadcastChanceLootingItemPoor;
     uint32 BroadcastChanceLootingItemNormal;
@@ -252,6 +286,7 @@ public:
     uint32 BroadcastChanceGuildManagement;
 
     uint32 GuildRepliesRate;
+    LlmSettings Llm;
 
     bool RandomBotJoinBG;
     bool RandomBotAutoJoinBG;
@@ -274,7 +309,6 @@ public:
     uint32 RandomBotAutoJoinBGRatedArena3v3Count;
     uint32 RandomBotAutoJoinBGRatedArena5v5Count;
 
-    uint32 RandomBotTeleLowerLevel, RandomBotTeleHigherLevel;
     std::map<uint32, std::pair<uint32, uint32>> ZoneBrackets;
     bool LogInGroupOnly, LogValuesPerTick;
     bool SummonAtInnkeepersEnabled;
@@ -296,6 +330,7 @@ public:
     std::vector<std::vector<uint32>> ParsedSpecLinkOrder[MAX_CLASSES][MAX_SPECNO][MAX_LEVEL];
     std::vector<std::vector<uint32>> ParsedHunterPetLinkOrder[3][21];
     uint32 RandomClassSpecProb[MAX_CLASSES][MAX_SPECNO];
+    int32 LevelingHealers;
     uint32 RandomClassSpecIndex[MAX_CLASSES][MAX_SPECNO];
 
     std::string CommandPrefix, CommandSeparator;
@@ -305,26 +340,18 @@ public:
     bool DeleteRandomBotAccounts;
     uint32 RandomBotGuildCount, RandomBotGuildSizeMax;
     bool DeleteRandomBotGuilds;
+    uint32 GuildBank;
+    bool TalentsInPublicNote;
     std::vector<uint32> PvpProhibitedZoneIds;
     std::vector<uint32> PvpProhibitedAreaIds;
-    bool FastReactInBG;
 
-    bool RandomBotsWalkingRPG;
-    bool RandomBotsWalkingRPGInDoors;
     uint32 MinEnchantingBotLevel;
     uint32 LimitEnchantExpansion;
     uint32 LimitGearExpansion;
-    uint32 RandomBotStartingLevel;
+    uint32 InitStartingLevel;
     bool GearScoreCheck;
     bool RandomBotPreQuests;
     bool BotSendMailEnabled;
-
-    bool GuildTaskEnabled;
-    uint32 MinGuildTaskChangeTime, MaxGuildTaskChangeTime;
-    uint32 MinGuildTaskAdvertisementTime, MaxGuildTaskAdvertisementTime;
-    uint32 MinGuildTaskRewardTime, MaxGuildTaskRewardTime;
-    uint32 GuildTaskAdvertCleanupTime;
-    uint32 GuildTaskKillTaskDistance;
 
     uint32 IterationsPerTick;
 
@@ -334,7 +361,7 @@ public:
     std::vector<std::string> AllowedLogFiles;
     std::unordered_map<std::string, std::pair<FILE*, bool>> LogFiles;
 
-    std::vector<std::string> BotCheats;
+    // The cheats that are on for all bots (Playerbots.Cheat), see the enum BotCheatMask.
     uint32 BotCheatMask = 0;
 
     struct WorldBuff
@@ -351,34 +378,54 @@ public:
 
     uint32 CommandServerPort;
     bool PerfMonEnabled;
+    // How many polys one search for a way looks at, at most: normally, and once more before a bot gives up its trip (0 =
+    // no such search). BotPathGenerator reads them when a map gets its first search.
+    int32 PathSearchMaxNodes;
+    int32 PathSearchLastTryMaxNodes;
+    int32 PathSearchTravelNodeMaxNodes;
+    int32 PathSearchTravelNodeMaxYards;
+    int32 PathSearchMaxSearches;
+    int32 PathSearchTravelNodeMaxSearches;
+    // 0: no limit
+    int32 PathSearchTravelNodeMaxDistance;
+    // The longest way that one search gives, in yards.
+    int32 PathSearchMaxYards;
     bool SummonWhenGroup;
     ShowHideCosmetic RandomBotShowHelmet;
     ShowHideCosmetic RandomBotShowCloak;
     bool RandomBotFixedLevel;
-    bool DisableRandomLevels;
+    bool InitDisableRandomLevels;
     float RandomBotXPRate;
     uint32 RandomBotAllianceRatio;
     uint32 RandomBotHordeRatio;
     bool DisableDeathKnightLogin;
+    // How many bots there are of a class and race, compared with the others of their side. Empty = no such setting.
+    std::map<std::pair<uint8, uint8>, uint32> ClassRaceProb;
+    // 0 in ClassRaceProb = never.
+    bool IsClassRaceAllowed(uint8 cls, uint8 race) const;
     bool LimitTalentsExpansion;
     uint32 BotActiveAlone;
-    uint32 BotActiveAloneDurationSeconds;
+    uint32 BotActiveAloneMinDurationSeconds;
+    uint32 BotActiveAloneMaxDurationSeconds;
     uint32 BotActiveAloneForceWhenInRadius;
     bool BotActiveAloneForceWhenInZone;
     bool BotActiveAloneForceWhenInMap;
     bool BotActiveAloneForceWhenIsFriend;
     bool BotActiveAloneForceWhenInGuild;
+    bool BotActiveAloneForceWhenGuildOrder;
     bool BotActiveAloneSmartScale;
     uint32 BotActiveAloneSmartScaleDiffLimitFloor;
     uint32 BotActiveAloneSmartScaleDiffLimitCeiling;
     uint32 BotActiveAloneSmartScaleWhenMinLevel;
     uint32 BotActiveAloneSmartScaleWhenMaxLevel;
+    bool EnableMinimalMove;
 
     bool FreeMethodLoot;
     int32 LootNeedRollLevel;
     bool LootGreedRollLevel;
     bool LootRollRecipe;
     bool LootRollDisenchant;
+    bool LootRollWaitForPlayer;
     std::string AutoPickReward;
     bool AutoEquipUpgradeLoot;
     float EquipUpgradeThreshold;
@@ -394,16 +441,45 @@ public:
     int32 DefaultPetStance;
     int32 PetChatCommandDebug;
     bool AutoLearnTrainerSpells;
-    bool AutoDoQuests;
-    bool EnableNewRpgStrategy;
     float RpgTargetSearchDistance;
     bool CollectDetailedQuestStats;
     std::unordered_map<NewRpgStatus, uint32> RpgStatusProbWeight;
-    bool SyncLevelWithPlayers;
-    bool RandomBotConcentrateInPlayerZone;
-    bool AutoLearnQuestSpells;
+    // What a bot does in a city (RPG_GO_CITY).
+    uint32 RpgCityWeightRandomNpc;
+    uint32 RpgCityWeightMail;
+    uint32 RpgCityWeightBank;
+    uint32 RpgCityWeightAh;
+    uint32 RpgCityWeightIdle;
+    uint32 RpgCityWeightCraft;
+    // How much a bot likes each city, by zone.
+    std::unordered_map<uint32, uint32> RpgCityWeights;
+    // The chance in percent that a bot stops there on its way.
+    uint32 RpgPassByChanceVendor;
+    uint32 RpgPassByChanceMailbox;
+    uint32 RpgPassByChanceTrainer;
+    // And at an inn (RPG_GO_INN_OR_VILLAGE).
+    uint32 RpgCampWeightRandomNpc;
+    uint32 RpgCampWeightMail;
+    uint32 RpgCampWeightIdle;
+    uint32 RpgCampWeightCraft;
+    std::unordered_map<NewRpgStatus, float> RpgStatusMinMinutes;
+    std::unordered_map<NewRpgStatus, float> RpgStatusMaxMinutes;
+    uint32 RouteProbWeightShort, RouteProbWeightMiddle, RouteProbWeightLong, RouteProbWeightFlight;
+    float RouteMinDistance;
+    float ExploreMaxDistance;
     bool AutoTeleportForLevel;
+    // The creatures that a bot grinds, against its own level.
+    uint32 GrindMaxLevelsAbove;
+    uint32 GrindMaxLevelsBelow;
+
+    // jumping
+    float JumpNoCombatChance, JumpMeleeInCombatChance, JumpRandomChance, JumpInPlaceChance, JumpBackwardChance;
+    float JumpHeightLimit;
+    bool JumpWithPlayer, JumpInBg, JumpFollow, JumpChase;
+    bool InitSyncLevelWithPlayers;
+    bool AutoLearnQuestSpells;
     bool RandomBotGroupNearby;
+    bool RandomBotRaidNearby;
     int32 EnableRandomBotTrading;
     uint32 TweakValue;  // Debugging config
 
@@ -414,8 +490,9 @@ public:
     uint32 RandomBotArenaTeam5v5Count;
     bool DeleteRandomBotArenaTeams;
 
-    uint32 SelfBotLevel;
-    bool DowngradeMaxLevelBot;
+    bool AlwaysOnlineAlts;
+    std::vector<std::string> AlwaysOnlineAltsAccounts;
+    std::vector<std::string> AlwaysOnlineAltsCharacters;
     bool EquipAndSpecPersistence;
     int32 EquipAndSpecPersistenceLevel;
     int32 GroupInvitationPermission;
@@ -437,7 +514,6 @@ public:
     bool AltMaintenanceAttunementQs,
             AltMaintenanceBags,
             AltMaintenanceAmmo,
-            AltMaintenanceFood,
             AltMaintenanceReagents,
             AltMaintenanceConsumables,
             AltMaintenancePotions,
@@ -507,20 +583,6 @@ public:
     bool LevelBracketsDynamicDistribution;
     float LevelBracketsRealPlayerWeight;
     bool LevelBracketsSyncFactions;
-
-    // Random bot level reset (reset random bots reaching max level). See RandomBotLevelMgr.
-    bool ResetBotLevelEnabled;
-    uint8 ResetBotLevelMaxLevel;
-    uint8 ResetBotLevelResetTo;
-    uint8 ResetBotLevelSkipFrom;
-    uint8 ResetBotLevelSkipTo;
-    uint8 ResetBotLevelChance;
-    bool ResetBotLevelScaledChance;
-    bool ResetBotLevelRestrictTimePlayed;
-    uint32 ResetBotLevelMinTimePlayed;
-    uint32 ResetBotLevelPlayedTimeCheckFrequency;
-    bool ResetBotLevelIgnoreGuildWithRealPlayers;
-    std::vector<std::string> ResetBotLevelExcludeNames;
 
 private:
     PlayerbotAIConfig() = default;

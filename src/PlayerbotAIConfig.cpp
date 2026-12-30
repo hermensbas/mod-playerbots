@@ -5,6 +5,7 @@
  */
 
 #include "PlayerbotAIConfig.h"
+#include "AhBot.h"
 #include "BisListMgr.h"
 #include "Config.h"
 #include "NewRpgInfo.h"
@@ -12,6 +13,7 @@
 #include "PlayerbotFactory.h"
 #include "PlayerbotGuildMgr.h"
 #include "Playerbots.h"
+#include "RaceMgr.h"
 #include "RandomItemMgr.h"
 #include "RandomPlayerbotFactory.h"
 #include "RandomPlayerbotMgr.h"
@@ -21,6 +23,7 @@
 #include <cctype>
 #include <iostream>
 #include <sstream>
+#include <tuple>
 #include <utility>
 
 template <class T>
@@ -63,8 +66,7 @@ void LoadListString(std::string const value, T& list)
     }
 }
 
-// Parses a comma-separated, whitespace-tolerant bot name list (as used by both
-// Playerbots.LevelBrackets.ExcludeNames and Playerbots.ResetBotLevel.ExcludeNames) into out.
+// Parses a comma-separated, whitespace-tolerant bot name list (Playerbots.LevelBrackets.ExcludeNames) into out.
 static void ParseLevelMgrExcludeNames(std::string const& csv, std::vector<std::string>& out)
 {
     out.clear();
@@ -76,6 +78,30 @@ static void ParseLevelMgrExcludeNames(std::string const& csv, std::vector<std::s
         if (!s.empty())
             out.push_back(s);
     }
+}
+
+// "id:yards,id:yards". Without yards: 80.
+static void LoadNoFlyZones(std::string const& value, std::map<uint32, float>& zones)
+{
+    constexpr float DEFAULT_RANGE = 80.0f;
+    zones.clear();
+    for (std::string const& zone : split(value, ','))
+    {
+        std::size_t const colon = zone.find(':');
+        if (uint32 const id = atoi(zone.c_str()))
+            zones[id] = colon == std::string::npos ? DEFAULT_RANGE : float(atof(zone.c_str() + colon + 1));
+    }
+}
+
+// urand stops the server when the minimum is above the maximum.
+static void OrderRange(uint32& min, uint32& max, char const* name)
+{
+    if (min <= max)
+        return;
+
+    LOG_ERROR("server.loading", "Playerbots: the minimum of {} ({}) is higher than the maximum ({}). Swapping them.",
+              name, min, max);
+    std::swap(min, max);
 }
 
 bool PlayerbotAIConfig::Initialize()
@@ -91,39 +117,46 @@ bool PlayerbotAIConfig::Initialize()
 
     GlobalCoolDown = sConfigMgr->GetOption<int32>("Playerbots.GlobalCooldown", 500);
     MaxWaitForMove = sConfigMgr->GetOption<int32>("Playerbots.MaxWaitForMove", 5000);
-    DisableMoveSplinePath = sConfigMgr->GetOption<int32>("Playerbots.DisableMoveSplinePath", 0);
-    MaxMovementSearchTime = sConfigMgr->GetOption<int32>("Playerbots.MaxMovementSearchTime", 3);
     ExpireActionTime = sConfigMgr->GetOption<int32>("Playerbots.ExpireActionTime", 5000);
     DispelAuraDuration = sConfigMgr->GetOption<int32>("Playerbots.DispelAuraDuration", 700);
     ReactDelay = sConfigMgr->GetOption<int32>("Playerbots.ReactDelay", 100);
-    DynamicReactDelay = sConfigMgr->GetOption<bool>("Playerbots.DynamicReactDelay", true);
-    PassiveDelay = sConfigMgr->GetOption<int32>("Playerbots.PassiveDelay", 10000);
+    ReactDelayWhenBotInInstance = sConfigMgr->GetOption<uint32>("Playerbots.ReactDelay.WhenBotInInstance", 100);
+    ReactDelayWhenBotInCombat = sConfigMgr->GetOption<uint32>("Playerbots.ReactDelay.WhenBotInCombat", 250);
+    ReactDelayWhenBotActive = sConfigMgr->GetOption<uint32>("Playerbots.ReactDelay.WhenBotActive", 1000);
+    ReactDelayWhenBotInactive = sConfigMgr->GetOption<uint32>("Playerbots.ReactDelay.WhenBotInactive", 3000);
     RepeatDelay = sConfigMgr->GetOption<int32>("Playerbots.RepeatDelay", 2000);
     ErrorDelay = sConfigMgr->GetOption<int32>("Playerbots.ErrorDelay", 100);
-    RpgDelay = sConfigMgr->GetOption<int32>("Playerbots.RpgDelay", 10000);
     SitDelay = sConfigMgr->GetOption<int32>("Playerbots.SitDelay", 20000);
     ReturnDelay = sConfigMgr->GetOption<int32>("Playerbots.ReturnDelay", 2000);
     LootDelay = sConfigMgr->GetOption<int32>("Playerbots.LootDelay", 1000);
-    DisabledWithoutRealPlayerLoginDelay = sConfigMgr->GetOption<int32>("Playerbots.DisabledWithoutRealPlayerLoginDelay", 30);
-    DisabledWithoutRealPlayerLogoutDelay = sConfigMgr->GetOption<int32>("Playerbots.DisabledWithoutRealPlayerLogoutDelay", 300);
+    DisabledWithoutRealPlayerLoginDelay =
+        sConfigMgr->GetOption<int32>("Playerbots.DisabledWithoutRealPlayer.LoginDelay", 30);
+    DisabledWithoutRealPlayerLogoutDelay =
+        sConfigMgr->GetOption<int32>("Playerbots.DisabledWithoutRealPlayer.LogoutDelay", 300);
 
-    FarDistance = sConfigMgr->GetOption<float>("Playerbots.FarDistance", 20.0f);
-    SightDistance = sConfigMgr->GetOption<float>("Playerbots.SightDistance", 100.0f);
-    SpellDistance = sConfigMgr->GetOption<float>("Playerbots.SpellDistance", 28.5f);
-    ShootDistance = sConfigMgr->GetOption<float>("Playerbots.ShootDistance", 5.0f);
-    HealDistance = sConfigMgr->GetOption<float>("Playerbots.HealDistance", 38.5f);
-    LootDistance = sConfigMgr->GetOption<float>("Playerbots.LootDistance", 15.0f);
-    FleeDistance = sConfigMgr->GetOption<float>("Playerbots.FleeDistance", 5.0f);
+    SightDistance = sConfigMgr->GetOption<float>("Playerbots.SightDistance", 75.0f);
+    LootDistance = sConfigMgr->GetOption<float>("Playerbots.LootDistance", 25.0f);
+    GroupMemberLootDistance = sConfigMgr->GetOption<float>("Playerbots.GroupMemberLootDistance", 15.0f);
+    GroupMemberLootDistanceWithActiveMaster =
+        sConfigMgr->GetOption<float>("Playerbots.GroupMemberLootDistanceWithActiveMaster", 10.0f);
+    FleeDistance = sConfigMgr->GetOption<float>("Playerbots.FleeDistance", 8.0f);
     AggroDistance = sConfigMgr->GetOption<float>("Playerbots.AggroDistance", 22.0f);
-    TooCloseDistance = sConfigMgr->GetOption<float>("Playerbots.TooCloseDistance", 5.0f);
-    MeleeDistance = sConfigMgr->GetOption<float>("Playerbots.MeleeDistance", 0.75f);
+    TransportTeleportType = sConfigMgr->GetOption<uint32>("Playerbots.TransportTeleportType", 1);
     FollowDistance = sConfigMgr->GetOption<float>("Playerbots.FollowDistance", 1.5f);
+    WanderMinDistance = sConfigMgr->GetOption<float>("Playerbots.WanderMinDistance", 5.0f);
+    UseWanderAsDefaultFollowStrategy =
+        sConfigMgr->GetOption<bool>("Playerbots.UseWanderAsDefaultFollowStrategy", true);
+    EatDrinkMinDistance = sConfigMgr->GetOption<float>("Playerbots.EatDrinkMinDistance", 5.0f);
+    RaidFollowDistance = sConfigMgr->GetOption<float>("Playerbots.RaidFollowDistance", 5.0f);
+    ProximityDistance = sConfigMgr->GetOption<float>("Playerbots.ProximityDistance", 20.0f);
+    WalkDistance = sConfigMgr->GetOption<float>("Playerbots.WalkDistance", 5.0f);
     WhisperDistance = sConfigMgr->GetOption<float>("Playerbots.WhisperDistance", 6000.0f);
-    ContactDistance = sConfigMgr->GetOption<float>("Playerbots.ContactDistance", 0.45f);
-    AoeRadius = sConfigMgr->GetOption<float>("Playerbots.AoeRadius", 10.0f);
-    RpgDistance = sConfigMgr->GetOption<float>("Playerbots.RpgDistance", 200.0f);
-    GrindDistance = sConfigMgr->GetOption<float>("Playerbots.GrindDistance", 75.0f);
-    ReactDistance = sConfigMgr->GetOption<float>("Playerbots.ReactDistance", 150.0f);
+    EnemyPlayerSearchDistance = sConfigMgr->GetOption<float>("Playerbots.EnemyPlayerSearchDistance", 75.0f);
+    // Free-move leash (port of cmangos free-move-range): the radius a bot
+    // may range from its anchor (itself when solo/wandering, its master
+    // when following) to SELECT a grind/attack target. Stops a bot striking
+    // out past nearer mobs toward a distant one or a far camp. 0 disables.
+    WanderMaxDistance = sConfigMgr->GetOption<float>("Playerbots.WanderMaxDistance", 50.0f);
 
     CriticalHealth = sConfigMgr->GetOption<int32>("Playerbots.CriticalHealth", 25);
     LowHealth = sConfigMgr->GetOption<int32>("Playerbots.LowHealth", 45);
@@ -165,23 +198,25 @@ bool PlayerbotAIConfig::Initialize()
     TellWhenMissingBuffReagents = sConfigMgr->GetOption<bool>("Playerbots.TellWhenMissingBuffReagents", true);
     MissingBuffReagentMessageCooldown = sConfigMgr->GetOption<uint32>(
         "Playerbots.MissingBuffReagentMessageCooldown", 300);
-    ForceRebuffOnReadyCheck = sConfigMgr->GetOption<bool>("Playerbots.ForceRebuffOnReadyCheck", false);
-    ForceRebuffMarginSecs = std::min(sConfigMgr->GetOption<uint32>("Playerbots.ForceRebuffMarginSecs", 60), 3600u);
+    ForceRebuffOnReadyCheck = sConfigMgr->GetOption<bool>("Playerbots.ForceRebuff.OnReadyCheck", false);
+    ForceRebuffMarginSecs = std::min(sConfigMgr->GetOption<uint32>("Playerbots.ForceRebuff.MarginSecs", 60), 3600u);
     AutoAvoidAoe = sConfigMgr->GetOption<bool>("Playerbots.AutoAvoidAoe", true);
     MaxAoeAvoidRadius = sConfigMgr->GetOption<float>("Playerbots.MaxAoeAvoidRadius", 15.0f);
     LoadSet<std::set<uint32>>(sConfigMgr->GetOption<std::string>("Playerbots.AoeAvoidSpellWhitelist", "50759,57491,13810,29946"),
                               AoeAvoidSpellWhitelist);
     TellWhenAvoidAoe = sConfigMgr->GetOption<bool>("Playerbots.TellWhenAvoidAoe", false);
+    AvoidRingSpells = sConfigMgr->GetOption<bool>("Playerbots.AvoidRingSpells", true);
 
-    RandomGearLoweringChance = sConfigMgr->GetOption<float>("Playerbots.RandomGearLoweringChance", 0.0f);
-    RandomGearQualityLimit = sConfigMgr->GetOption<int32>("Playerbots.RandomGearQualityLimit", 3);
-    RandomGearScoreLimit = sConfigMgr->GetOption<int32>("Playerbots.RandomGearScoreLimit", 0);
+    RandomGearLoweringChance = sConfigMgr->GetOption<float>("Playerbots.RandomGear.LoweringChance", 0.0f);
+    RandomGearQualityLimit = sConfigMgr->GetOption<int32>("Playerbots.RandomGear.QualityLimit", 3);
+    RandomGearScoreLimit = sConfigMgr->GetOption<int32>("Playerbots.RandomGear.ScoreLimit", 0);
+    RandomGearTabardChance = sConfigMgr->GetOption<float>("Playerbots.RandomGear.TabardChance", 0.0f);
+    RandomGearTabardReplaceGuild = sConfigMgr->GetOption<bool>("Playerbots.RandomGear.TabardReplaceGuild", false);
     PreferClassArmorType  = sConfigMgr->GetOption<bool>("Playerbots.PreferClassArmorType", false);
     PreferredSpecWeapons  = sConfigMgr->GetOption<bool>("Playerbots.PreferredSpecWeapons", false);
 
-    RandomBotMinLevelChance = sConfigMgr->GetOption<float>("Playerbots.RandomBotMinLevelChance", 0.1f);
-    RandomBotMaxLevelChance = sConfigMgr->GetOption<float>("Playerbots.RandomBotMaxLevelChance", 0.1f);
-    RandomBotRpgChance = sConfigMgr->GetOption<float>("Playerbots.RandomBotRpgChance", 0.20f);
+    InitMinLevelChance = sConfigMgr->GetOption<float>("Playerbots.Init.MinLevel.Chance", 0.1f);
+    InitMaxLevelChance = sConfigMgr->GetOption<float>("Playerbots.Init.MaxLevel.Chance", 0.1f);
 
     IterationsPerTick = sConfigMgr->GetOption<int32>("Playerbots.IterationsPerTick", 10);
 
@@ -189,43 +224,33 @@ bool PlayerbotAIConfig::Initialize()
     AllowGuildBots = sConfigMgr->GetOption<bool>("Playerbots.AllowGuildBots", true);
     AllowTrustedAccountBots = sConfigMgr->GetOption<bool>("Playerbots.AllowTrustedAccountBots", true);
     DisabledWithoutRealPlayer = sConfigMgr->GetOption<bool>("Playerbots.DisabledWithoutRealPlayer", false);
-    RandomBotGuildNearby = sConfigMgr->GetOption<bool>("Playerbots.RandomBotGuildNearby", false);
+    RandomBotGuildForm = sConfigMgr->GetOption<bool>("Playerbots.RandomBotGuild.Form", false);
+    RandomBotGuildNearby = sConfigMgr->GetOption<bool>("Playerbots.RandomBotGuild.Nearby", true);
     RandomBotInvitePlayer = sConfigMgr->GetOption<bool>("Playerbots.RandomBotInvitePlayer", false);
     InviteChat = sConfigMgr->GetOption<bool>("Playerbots.InviteChat", false);
 
-    RandomBotMapsAsString = sConfigMgr->GetOption<std::string>("Playerbots.RandomBotMaps", "0,1,530,571");
-    LoadList<std::vector<uint32>>(RandomBotMapsAsString, RandomBotMaps);
-    ProbTeleToBankers = sConfigMgr->GetOption<float>("Playerbots.ProbTeleToBankers", 0.25f);
-    ProbTeleToQuestGivers = sConfigMgr->GetOption<float>("Playerbots.ProbTeleToQuestGivers", 0.0f);
-
-    EnableWeightTeleToCityBankers = sConfigMgr->GetOption<bool>("Playerbots.EnableWeightTeleToCityBankers", false);
-    WeightTeleToStormwind = sConfigMgr->GetOption<int>("Playerbots.TeleToStormwindWeight", 2);
-    WeightTeleToIronforge = sConfigMgr->GetOption<int>("Playerbots.TeleToIronforgeWeight", 1);
-    WeightTeleToDarnassus = sConfigMgr->GetOption<int>("Playerbots.TeleToDarnassusWeight", 1);
-    WeightTeleToExodar = sConfigMgr->GetOption<int>("Playerbots.TeleToExodarWeight", 1);
-    WeightTeleToOrgrimmar = sConfigMgr->GetOption<int>("Playerbots.TeleToOrgrimmarWeight", 2);
-    WeightTeleToUndercity = sConfigMgr->GetOption<int>("Playerbots.TeleToUndercityWeight", 1);
-    WeightTeleToThunderBluff = sConfigMgr->GetOption<int>("Playerbots.TeleToThunderBluffWeight", 1);
-    WeightTeleToSilvermoonCity = sConfigMgr->GetOption<int>("Playerbots.TeleToSilvermoonCityWeight", 1);
-    WeightTeleToShattrathCity = sConfigMgr->GetOption<int>("Playerbots.TeleToShattrathCityWeight", 1);
-    WeightTeleToDalaran = sConfigMgr->GetOption<int>("Playerbots.TeleToDalaranWeight", 1);
     LoadList<std::vector<uint32>>(
         sConfigMgr->GetOption<std::string>("Playerbots.RandomBotQuestItems",
                                            "5175,5176,5177,5178,6948,11000,12382,13704,16309"),
         RandomBotQuestItems);
+    AlwaysAuctionItemIds.clear();
+    OnlyVendorItemIds.clear();
+    LoadSet<std::set<uint32>>(sConfigMgr->GetOption<std::string>("Playerbots.AH.AlwaysAuctionItemIds", ""),
+                              AlwaysAuctionItemIds);
+    LoadSet<std::set<uint32>>(sConfigMgr->GetOption<std::string>("Playerbots.AH.OnlyVendorItemIds", ""),
+                              OnlyVendorItemIds);
     LoadList<std::vector<uint32>>(sConfigMgr->GetOption<std::string>("Playerbots.RandomBotSpellIds", "54197"),
                                   RandomBotSpellIds);
     LoadList<std::vector<uint32>>(
-        sConfigMgr->GetOption<std::string>("Playerbots.PvpProhibitedZoneIds",
+        sConfigMgr->GetOption<std::string>("Playerbots.PvpProhibited.ZoneIds",
                                            "2255,656,2361,2362,2363,976,35,2268,3425,392,541,1446,3828,3712,3738,3565,"
                                            "3539,3623,4152,3988,4658,4284,4418,4436,4275,4323,4395,3703,4298,3951"),
         PvpProhibitedZoneIds);
     LoadList<std::vector<uint32>>(
-        sConfigMgr->GetOption<std::string>("Playerbots.PvpProhibitedAreaIds",
+        sConfigMgr->GetOption<std::string>("Playerbots.PvpProhibited.AreaIds",
                                            "976,35,392,2268,4161,4010,4317,4312,3649,3887,3958,3724,4080,3938,3754,3786,"
                                            "3973,4085,4086,4087,4088,251"),
         PvpProhibitedAreaIds);
-    FastReactInBG = sConfigMgr->GetOption<bool>("Playerbots.FastReactInBG", true);
     LoadList<std::vector<uint32>>(
         sConfigMgr->GetOption<std::string>("Playerbots.RandomBotQuestIds", "3802,5505,6502,7761,7848,10277,10285,11492,"
                                            "13188,13189,24499,24511,24710,24712"),
@@ -237,6 +262,8 @@ bool PlayerbotAIConfig::Initialize()
                                             "128308,128403,141596,160836,160845,165738,165739,175245,175970,176112,"
                                             "176213,176224,176325,176327,179490,179516,180523,181085"),
         DisallowedGameObjects);
+    LoadNoFlyZones(sConfigMgr->GetOption<std::string>("Playerbots.NoFlyZone.Creatures", "23076:80"),
+                   NoFlyZoneCreatures);
     LoadSet<std::set<uint32>>(
         sConfigMgr->GetOption<std::string>("Playerbots.AttunementQuests", "10279,10277,10282,10283,10284,10285,10296,"
                                            "10297,10298,11481,11482,11488,11490,11492,10901,10888,10445,10985"),
@@ -250,50 +277,43 @@ bool PlayerbotAIConfig::Initialize()
     RandomBotAutologin = sConfigMgr->GetOption<bool>("Playerbots.RandomBotAutologin", true);
     MinRandomBots = sConfigMgr->GetOption<int32>("Playerbots.MinRandomBots", 500);
     MaxRandomBots = sConfigMgr->GetOption<int32>("Playerbots.MaxRandomBots", 500);
-    // An inverted range aborts the worldserver on the first population tick, since urand asserts on it.
-    if (MinRandomBots > MaxRandomBots)
-    {
-        LOG_ERROR("server.loading",
-                  "Playerbots.MinRandomBots ({}) is higher than Playerbots.MaxRandomBots ({}). Swapping them.",
-                  MinRandomBots, MaxRandomBots);
-        std::swap(MinRandomBots, MaxRandomBots);
-    }
-    RandomBotCountMode = sConfigMgr->GetOption<uint32>("Playerbots.RandomBotCountMode", 0);
+    OrderRange(MinRandomBots, MaxRandomBots, "RandomBots");
+    RandomBotCountMode = sConfigMgr->GetOption<uint32>("Playerbots.RandomBotCount.Mode", 0);
     if (RandomBotCountMode > 2)
     {
-        LOG_ERROR("server.loading", "Playerbots.RandomBotCountMode ({}) is not 0, 1 or 2. Using 0 (static).",
+        LOG_ERROR("server.loading", "Playerbots.RandomBotCount.Mode ({}) is not 0, 1 or 2. Using 0 (static).",
                   RandomBotCountMode);
         RandomBotCountMode = 0;
     }
     RandomBotUpdateInterval = sConfigMgr->GetOption<int32>("Playerbots.RandomBotUpdateInterval", 20);
     RandomBotCountChangeMinInterval =
-        sConfigMgr->GetOption<int32>("Playerbots.RandomBotCountChangeMinInterval", 30 * MINUTE);
+        sConfigMgr->GetOption<int32>("Playerbots.RandomBotCount.ChangeMinInterval", 30 * MINUTE);
     RandomBotCountChangeMaxInterval =
-        sConfigMgr->GetOption<int32>("Playerbots.RandomBotCountChangeMaxInterval", 2 * HOUR);
+        sConfigMgr->GetOption<int32>("Playerbots.RandomBotCount.ChangeMaxInterval", 2 * HOUR);
+    OrderRange(RandomBotCountChangeMinInterval, RandomBotCountChangeMaxInterval, "RandomBotCount.ChangeInterval");
     RandomBotCountMinTime =
-        std::min<uint32>(sConfigMgr->GetOption<uint32>("Playerbots.RandomBotCountMinTime", 5), 23);
+        std::min<uint32>(sConfigMgr->GetOption<uint32>("Playerbots.RandomBotCount.MinTime", 5), 23);
     RandomBotCountMaxTime =
-        std::min<uint32>(sConfigMgr->GetOption<uint32>("Playerbots.RandomBotCountMaxTime", 20), 23);
-    MinRandomBotRandomizeTime = sConfigMgr->GetOption<int32>("Playerbots.MinRandomBotRandomizeTime", 2 * HOUR);
-    MaxRandomBotRandomizeTime = sConfigMgr->GetOption<int32>("Playerbots.MaxRandomBotRandomizeTime", 14 * 24 * HOUR);
-    MinRandomBotChangeStrategyTime =
-        sConfigMgr->GetOption<int32>("Playerbots.MinRandomBotChangeStrategyTime", 30 * MINUTE);
-    MaxRandomBotChangeStrategyTime =
-        sConfigMgr->GetOption<int32>("Playerbots.MaxRandomBotChangeStrategyTime", 2 * HOUR);
+        std::min<uint32>(sConfigMgr->GetOption<uint32>("Playerbots.RandomBotCount.MaxTime", 20), 23);
     MinRandomBotReviveTime = sConfigMgr->GetOption<int32>("Playerbots.MinRandomBotReviveTime", MINUTE);
     MaxRandomBotReviveTime = sConfigMgr->GetOption<int32>("Playerbots.MaxRandomBotReviveTime", 5 * MINUTE);
     MinRandomBotTeleportInterval = sConfigMgr->GetOption<int32>("Playerbots.MinRandomBotTeleportInterval", 1 * HOUR);
     MaxRandomBotTeleportInterval = sConfigMgr->GetOption<int32>("Playerbots.MaxRandomBotTeleportInterval", 5 * HOUR);
-    RandomBotTeleportDistance = sConfigMgr->GetOption<int32>("Playerbots.RandomBotTeleportDistance", 100);
-    RandomBotsPerInterval = sConfigMgr->GetOption<int32>("Playerbots.RandomBotsPerInterval", 60);
+    OrderRange(MinRandomBotReviveTime, MaxRandomBotReviveTime, "RandomBotReviveTime");
+    MinRandomBotReviveTime = std::max<uint32>(MinRandomBotReviveTime, 1);  // 0 seconds means for ever
+    MaxRandomBotReviveTime = std::max<uint32>(MaxRandomBotReviveTime, 1);
+    OrderRange(MinRandomBotTeleportInterval, MaxRandomBotTeleportInterval, "RandomBotTeleportInterval");
+    RandomBotsPerInterval = sConfigMgr->GetOption<int32>("Playerbots.RandomBotsPerInterval", 0);
+    RandomBotMaxLoginsPerSecond = sConfigMgr->GetOption<uint32>("Playerbots.RandomBotMaxLoginsPerSecond", 10);
     RandomBotPrintStatsInterval = sConfigMgr->GetOption<int32>("Playerbots.RandomBotPrintStatsInterval", 300);
     MinRandomBotsPriceChangeInterval =
         sConfigMgr->GetOption<int32>("Playerbots.MinRandomBotsPriceChangeInterval", 2 * HOUR);
     MaxRandomBotsPriceChangeInterval =
         sConfigMgr->GetOption<int32>("Playerbots.MaxRandomBotsPriceChangeInterval", 48 * HOUR);
+    OrderRange(MinRandomBotsPriceChangeInterval, MaxRandomBotsPriceChangeInterval, "RandomBotsPriceChangeInterval");
     RandomBotJoinLfg = sConfigMgr->GetOption<bool>("Playerbots.RandomBotJoinLfg", true);
     RandomBotJoinLfgOutleveledExpansion =
-        sConfigMgr->GetOption<bool>("Playerbots.RandomBotJoinLfgOutleveledExpansion", true);
+        sConfigMgr->GetOption<bool>("Playerbots.RandomBotJoinLfg.OutleveledExpansion", true);
 
     RestrictHealerDPS = sConfigMgr->GetOption<bool>("Playerbots.HealerDPSMapRestriction", false);
     LoadList<std::vector<uint32>>(
@@ -311,13 +331,12 @@ bool PlayerbotAIConfig::Initialize()
     //////////////////////////// Professions
     ClassMatchingProfessionChance =
         std::min<uint32>(100, sConfigMgr->GetOption<uint32>("Playerbots.ClassMatchingProfessionChance", 30));
-    FishingDistanceFromMaster = sConfigMgr->GetOption<float>("Playerbots.FishingDistanceFromMaster", 10.0f);
-    EndFishingWithMaster = sConfigMgr->GetOption<float>("Playerbots.EndFishingWithMaster", 30.0f);
-    FishingDistance = sConfigMgr->GetOption<float>("Playerbots.FishingDistance", 40.0f);
     EnableFishingWithMaster = sConfigMgr->GetOption<bool>("Playerbots.EnableFishingWithMaster", true);
     //////////////////////////// CHAT
     EnableBroadcasts = sConfigMgr->GetOption<bool>("Playerbots.EnableBroadcasts", true);
     RandomBotTalk = sConfigMgr->GetOption<bool>("Playerbots.RandomBotTalk", false);
+    DefaultFormation = sConfigMgr->GetOption<std::string>("Playerbots.DefaultFormation", "chaos");
+    SyncAltLevelToMaster = sConfigMgr->GetOption<bool>("Playerbots.SyncAltLevelToMaster", false);
     RandomBotEmote = sConfigMgr->GetOption<bool>("Playerbots.RandomBotEmote", false);
     RandomBotSuggestDungeons = sConfigMgr->GetOption<bool>("Playerbots.RandomBotSuggestDungeons", true);
     RandomBotSayWithoutMaster = sConfigMgr->GetOption<bool>("Playerbots.RandomBotSayWithoutMaster", false);
@@ -330,116 +349,118 @@ bool PlayerbotAIConfig::Initialize()
 
     // all broadcast chances should be in range 1-broadcastChanceMaxValue, value of 0 will disable this particular
     // broadcast setting value to max does not guarantee the broadcast, as there are some internal randoms as well
-    BroadcastToGuildGlobalChance = sConfigMgr->GetOption<int32>("Playerbots.BroadcastToGuildGlobalChance", 30000);
-    BroadcastToWorldGlobalChance = sConfigMgr->GetOption<int32>("Playerbots.BroadcastToWorldGlobalChance", 30000);
-    BroadcastToGeneralGlobalChance = sConfigMgr->GetOption<int32>("Playerbots.BroadcastToGeneralGlobalChance", 30000);
-    BroadcastToTradeGlobalChance = sConfigMgr->GetOption<int32>("Playerbots.BroadcastToTradeGlobalChance", 30000);
-    BroadcastToLFGGlobalChance = sConfigMgr->GetOption<int32>("Playerbots.BroadcastToLFGGlobalChance", 30000);
+    BroadcastToGuildGlobalChance = sConfigMgr->GetOption<int32>("Playerbots.BroadcastTo.GuildGlobalChance", 30000);
+    BroadcastToWorldGlobalChance = sConfigMgr->GetOption<int32>("Playerbots.BroadcastTo.WorldGlobalChance", 30000);
+    BroadcastToGeneralGlobalChance = sConfigMgr->GetOption<int32>("Playerbots.BroadcastTo.GeneralGlobalChance", 30000);
+    BroadcastToTradeGlobalChance = sConfigMgr->GetOption<int32>("Playerbots.BroadcastTo.TradeGlobalChance", 30000);
+    BroadcastToLFGGlobalChance = sConfigMgr->GetOption<int32>("Playerbots.BroadcastTo.LFGGlobalChance", 30000);
     BroadcastToLocalDefenseGlobalChance =
-        sConfigMgr->GetOption<int32>("Playerbots.BroadcastToLocalDefenseGlobalChance", 30000);
+        sConfigMgr->GetOption<int32>("Playerbots.BroadcastTo.LocalDefenseGlobalChance", 30000);
     BroadcastToWorldDefenseGlobalChance =
-        sConfigMgr->GetOption<int32>("Playerbots.BroadcastToWorldDefenseGlobalChance", 30000);
+        sConfigMgr->GetOption<int32>("Playerbots.BroadcastTo.WorldDefenseGlobalChance", 30000);
     BroadcastToGuildRecruitmentGlobalChance =
-        sConfigMgr->GetOption<int32>("Playerbots.BroadcastToGuildRecruitmentGlobalChance", 30000);
+        sConfigMgr->GetOption<int32>("Playerbots.BroadcastTo.GuildRecruitmentGlobalChance", 30000);
+    BroadcastToSayGlobalChance = sConfigMgr->GetOption<int32>("Playerbots.BroadcastTo.SayGlobalChance", 30000);
+    BroadcastToYellGlobalChance = sConfigMgr->GetOption<int32>("Playerbots.BroadcastTo.YellGlobalChance", 30000);
 
-    BroadcastChanceLootingItemPoor = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceLootingItemPoor", 30);
+    BroadcastChanceLootingItemPoor = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.LootingItemPoor", 30);
     BroadcastChanceLootingItemNormal =
-        sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceLootingItemNormal", 300);
+        sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.LootingItemNormal", 300);
     BroadcastChanceLootingItemUncommon =
-        sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceLootingItemUncommon", 10000);
-    BroadcastChanceLootingItemRare = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceLootingItemRare", 20000);
-    BroadcastChanceLootingItemEpic = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceLootingItemEpic", 30000);
+        sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.LootingItemUncommon", 10000);
+    BroadcastChanceLootingItemRare = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.LootingItemRare", 20000);
+    BroadcastChanceLootingItemEpic = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.LootingItemEpic", 30000);
     BroadcastChanceLootingItemLegendary =
-        sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceLootingItemLegendary", 30000);
+        sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.LootingItemLegendary", 30000);
     BroadcastChanceLootingItemArtifact =
-        sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceLootingItemArtifact", 30000);
+        sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.LootingItemArtifact", 30000);
 
-    BroadcastChanceQuestAccepted = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceQuestAccepted", 6000);
+    BroadcastChanceQuestAccepted = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.QuestAccepted", 6000);
     BroadcastChanceQuestUpdateObjectiveCompleted =
-        sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceQuestUpdateObjectiveCompleted", 300);
+        sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.QuestUpdateObjectiveCompleted", 300);
     BroadcastChanceQuestUpdateObjectiveProgress =
-        sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceQuestUpdateObjectiveProgress", 300);
+        sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.QuestUpdateObjectiveProgress", 300);
     BroadcastChanceQuestUpdateFailedTimer =
-        sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceQuestUpdateFailedTimer", 300);
+        sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.QuestUpdateFailedTimer", 300);
     BroadcastChanceQuestUpdateComplete =
-        sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceQuestUpdateComplete", 1000);
-    BroadcastChanceQuestTurnedIn = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceQuestTurnedIn", 10000);
+        sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.QuestUpdateComplete", 1000);
+    BroadcastChanceQuestTurnedIn = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.QuestTurnedIn", 10000);
 
-    BroadcastChanceKillNormal = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceKillNormal", 30);
-    BroadcastChanceKillElite = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceKillElite", 300);
-    BroadcastChanceKillRareelite = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceKillRareelite", 3000);
-    BroadcastChanceKillWorldboss = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceKillWorldboss", 20000);
-    BroadcastChanceKillRare = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceKillRare", 10000);
-    BroadcastChanceKillUnknown = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceKillUnknown", 100);
-    BroadcastChanceKillPet = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceKillPet", 10);
-    BroadcastChanceKillPlayer = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceKillPlayer", 30);
+    BroadcastChanceKillNormal = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.KillNormal", 30);
+    BroadcastChanceKillElite = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.KillElite", 300);
+    BroadcastChanceKillRareelite = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.KillRareelite", 3000);
+    BroadcastChanceKillWorldboss = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.KillWorldboss", 20000);
+    BroadcastChanceKillRare = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.KillRare", 10000);
+    BroadcastChanceKillUnknown = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.KillUnknown", 100);
+    BroadcastChanceKillPet = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.KillPet", 10);
+    BroadcastChanceKillPlayer = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.KillPlayer", 30);
 
-    BroadcastChanceLevelupGeneric = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceLevelupGeneric", 20000);
-    BroadcastChanceLevelupTenX = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceLevelupTenX", 30000);
-    BroadcastChanceLevelupMaxLevel = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceLevelupMaxLevel", 30000);
+    BroadcastChanceLevelupGeneric = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.LevelupGeneric", 20000);
+    BroadcastChanceLevelupTenX = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.LevelupTenX", 30000);
+    BroadcastChanceLevelupMaxLevel = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.LevelupMaxLevel", 30000);
 
-    BroadcastChanceSuggestInstance = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceSuggestInstance", 5000);
-    BroadcastChanceSuggestQuest = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceSuggestQuest", 10000);
+    BroadcastChanceSuggestInstance = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.SuggestInstance", 5000);
+    BroadcastChanceSuggestQuest = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.SuggestQuest", 10000);
     BroadcastChanceSuggestGrindMaterials =
-        sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceSuggestGrindMaterials", 5000);
+        sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.SuggestGrindMaterials", 5000);
     BroadcastChanceSuggestGrindReputation =
-        sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceSuggestGrindReputation", 5000);
-    BroadcastChanceSuggestSell = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceSuggestSell", 300);
+        sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.SuggestGrindReputation", 5000);
+    BroadcastChanceSuggestSell = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.SuggestSell", 300);
     BroadcastChanceSuggestSomething =
-        sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceSuggestSomething", 30000);
+        sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.SuggestSomething", 30000);
 
     BroadcastChanceSuggestSomethingToxic =
-        sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceSuggestSomethingToxic", 0);
+        sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.SuggestSomethingToxic", 0);
 
-    BroadcastChanceSuggestToxicLinks = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceSuggestToxicLinks", 0);
+    BroadcastChanceSuggestToxicLinks = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.SuggestToxicLinks", 0);
     ToxicLinksPrefix = sConfigMgr->GetOption<std::string>("Playerbots.ToxicLinksPrefix", "gnomes");
 
     BroadcastChanceSuggestThunderfury =
-        sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceSuggestThunderfury", 1);
+        sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.SuggestThunderfury", 1);
 
     // does not depend on global chance
-    BroadcastChanceGuildManagement = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChanceGuildManagement", 30000);
+    BroadcastChanceGuildManagement = sConfigMgr->GetOption<int32>("Playerbots.BroadcastChance.GuildManagement", 30000);
 
     ToxicLinksRepliesChance = sConfigMgr->GetOption<int32>("Playerbots.ToxicLinksRepliesChance", 30);    // 0-100
     ThunderfuryRepliesChance = sConfigMgr->GetOption<int32>("Playerbots.ThunderfuryRepliesChance", 40);  // 0-100
     GuildRepliesRate = sConfigMgr->GetOption<int32>("Playerbots.GuildRepliesRate", 100);                 // 0-100
+    Llm.Load();
 
     RandomBotJoinBG = sConfigMgr->GetOption<bool>("Playerbots.RandomBotJoinBG", true);
-    RandomBotAutoJoinBG = sConfigMgr->GetOption<bool>("Playerbots.RandomBotAutoJoinBG", false);
+    RandomBotAutoJoinBG = sConfigMgr->GetOption<bool>("Playerbots.RandomBotAutoJoin.BG", false);
 
-    RandomBotAutoJoinArenaBracket = sConfigMgr->GetOption<int32>("Playerbots.RandomBotAutoJoinArenaBracket", 14);
+    RandomBotAutoJoinArenaBracket = sConfigMgr->GetOption<int32>("Playerbots.RandomBotAutoJoin.ArenaBracket", 14);
 
-    RandomBotAutoJoinWSBrackets = sConfigMgr->GetOption<std::string>("Playerbots.RandomBotAutoJoinWSBrackets", "7");
-    RandomBotAutoJoinABBrackets = sConfigMgr->GetOption<std::string>("Playerbots.RandomBotAutoJoinABBrackets", "6");
-    RandomBotAutoJoinAVBrackets = sConfigMgr->GetOption<std::string>("Playerbots.RandomBotAutoJoinAVBrackets", "3");
-    RandomBotAutoJoinEYBrackets = sConfigMgr->GetOption<std::string>("Playerbots.RandomBotAutoJoinEYBrackets", "2");
-    RandomBotAutoJoinICBrackets = sConfigMgr->GetOption<std::string>("Playerbots.RandomBotAutoJoinICBrackets", "1");
+    RandomBotAutoJoinWSBrackets = sConfigMgr->GetOption<std::string>("Playerbots.RandomBotAutoJoin.WSBrackets", "7");
+    RandomBotAutoJoinABBrackets = sConfigMgr->GetOption<std::string>("Playerbots.RandomBotAutoJoin.ABBrackets", "6");
+    RandomBotAutoJoinAVBrackets = sConfigMgr->GetOption<std::string>("Playerbots.RandomBotAutoJoin.AVBrackets", "3");
+    RandomBotAutoJoinEYBrackets = sConfigMgr->GetOption<std::string>("Playerbots.RandomBotAutoJoin.EYBrackets", "2");
+    RandomBotAutoJoinICBrackets = sConfigMgr->GetOption<std::string>("Playerbots.RandomBotAutoJoin.ICBrackets", "1");
 
-    RandomBotAutoJoinBGWSCount = sConfigMgr->GetOption<int32>("Playerbots.RandomBotAutoJoinBGWSCount", 1);
-    RandomBotAutoJoinBGABCount = sConfigMgr->GetOption<int32>("Playerbots.RandomBotAutoJoinBGABCount", 1);
-    RandomBotAutoJoinBGAVCount = sConfigMgr->GetOption<int32>("Playerbots.RandomBotAutoJoinBGAVCount", 0);
-    RandomBotAutoJoinBGEYCount = sConfigMgr->GetOption<int32>("Playerbots.RandomBotAutoJoinBGEYCount", 1);
-    RandomBotAutoJoinBGICCount = sConfigMgr->GetOption<int32>("Playerbots.RandomBotAutoJoinBGICCount", 0);
+    RandomBotAutoJoinBGWSCount = sConfigMgr->GetOption<int32>("Playerbots.RandomBotAutoJoin.BGWSCount", 1);
+    RandomBotAutoJoinBGABCount = sConfigMgr->GetOption<int32>("Playerbots.RandomBotAutoJoin.BGABCount", 1);
+    RandomBotAutoJoinBGAVCount = sConfigMgr->GetOption<int32>("Playerbots.RandomBotAutoJoin.BGAVCount", 0);
+    RandomBotAutoJoinBGEYCount = sConfigMgr->GetOption<int32>("Playerbots.RandomBotAutoJoin.BGEYCount", 1);
+    RandomBotAutoJoinBGICCount = sConfigMgr->GetOption<int32>("Playerbots.RandomBotAutoJoin.BGICCount", 0);
 
     RandomBotAutoJoinBGRatedArena2v2Count =
-        sConfigMgr->GetOption<int32>("Playerbots.RandomBotAutoJoinBGRatedArena2v2Count", 0);
+        sConfigMgr->GetOption<int32>("Playerbots.RandomBotAutoJoin.BGRatedArena2v2Count", 0);
     RandomBotAutoJoinBGRatedArena3v3Count =
-        sConfigMgr->GetOption<int32>("Playerbots.RandomBotAutoJoinBGRatedArena3v3Count", 0);
+        sConfigMgr->GetOption<int32>("Playerbots.RandomBotAutoJoin.BGRatedArena3v3Count", 0);
     RandomBotAutoJoinBGRatedArena5v5Count =
-        sConfigMgr->GetOption<int32>("Playerbots.RandomBotAutoJoinBGRatedArena5v5Count", 0);
+        sConfigMgr->GetOption<int32>("Playerbots.RandomBotAutoJoin.BGRatedArena5v5Count", 0);
     LogInGroupOnly = sConfigMgr->GetOption<bool>("Playerbots.LogInGroupOnly", true);
     LogValuesPerTick = sConfigMgr->GetOption<bool>("Playerbots.LogValuesPerTick", false);
     SummonAtInnkeepersEnabled = sConfigMgr->GetOption<bool>("Playerbots.SummonAtInnkeepersEnabled", true);
     RandomBotMinLevel = sConfigMgr->GetOption<int32>("Playerbots.RandomBotMinLevel", 1);
     RandomBotMaxLevel = sConfigMgr->GetOption<int32>("Playerbots.RandomBotMaxLevel", 80);
-    if (RandomBotMaxLevel > sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL))
-        RandomBotMaxLevel = sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL);
+    OrderRange(RandomBotMinLevel, RandomBotMaxLevel, "RandomBotLevel");
+    RandomBotMaxLevel = std::min(RandomBotMaxLevel, sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL));
+    RandomBotMinLevel = std::min(RandomBotMinLevel, RandomBotMaxLevel);
 
     // Bracket defaults (below) derive from randomBotMaxLevel, so this must run after it is read.
     LoadRandomBotLevelConfig();
 
-    RandomBotTeleLowerLevel = sConfigMgr->GetOption<int32>("Playerbots.RandomBotTeleLowerLevel", 1);
-    RandomBotTeleHigherLevel = sConfigMgr->GetOption<int32>("Playerbots.RandomBotTeleHigherLevel", 3);
     OpenGoSpell = sConfigMgr->GetOption<int32>("Playerbots.OpenGoSpell", 6477);
 
     // Zones for NewRpgStrategy teleportation brackets
@@ -490,8 +511,75 @@ bool PlayerbotAIConfig::Initialize()
     CommandPrefix = sConfigMgr->GetOption<std::string>("Playerbots.CommandPrefix", "");
     CommandSeparator = sConfigMgr->GetOption<std::string>("Playerbots.CommandSeparator", "\\\\");
 
-    CommandServerPort = sConfigMgr->GetOption<int32>("Playerbots.CommandServerPort", 8888);
+    CommandServerPort = sConfigMgr->GetOption<int32>("Playerbots.CommandServerPort", 0);
     PerfMonEnabled = sConfigMgr->GetOption<bool>("Playerbots.PerfMonEnabled", false);
+
+    constexpr int32 PATH_SEARCH_NODES = 1024;           // as in the core and cmangos
+    constexpr int32 PATH_SEARCH_LAST_TRY_NODES = 8192;
+    constexpr int32 MIN_PATH_SEARCH_NODES = 128;
+    constexpr int32 MAX_PATH_SEARCH_NODES = 65535;      // dtNavMeshQuery::init takes no more
+    PathSearchMaxNodes = sConfigMgr->GetOption<int32>("Playerbots.PathSearch.Bot.MaxNodes", PATH_SEARCH_NODES);
+    if (PathSearchMaxNodes < MIN_PATH_SEARCH_NODES || PathSearchMaxNodes > MAX_PATH_SEARCH_NODES)
+    {
+        LOG_ERROR("server.loading", "Playerbots.PathSearch.Bot.MaxNodes = {} is not between {} and {}, {} is used",
+                  PathSearchMaxNodes, MIN_PATH_SEARCH_NODES, MAX_PATH_SEARCH_NODES, PATH_SEARCH_NODES);
+        PathSearchMaxNodes = PATH_SEARCH_NODES;
+    }
+
+    PathSearchLastTryMaxNodes =
+        sConfigMgr->GetOption<int32>("Playerbots.PathSearch.Bot.LastTryMaxNodes", PATH_SEARCH_LAST_TRY_NODES);
+    if (PathSearchLastTryMaxNodes &&
+        (PathSearchLastTryMaxNodes < PathSearchMaxNodes || PathSearchLastTryMaxNodes > MAX_PATH_SEARCH_NODES))
+    {
+        int32 const lastTryNodes = std::max(PathSearchMaxNodes, PATH_SEARCH_LAST_TRY_NODES);
+        LOG_ERROR("server.loading",
+                  "Playerbots.PathSearch.Bot.LastTryMaxNodes = {} is not 0 and not between {} and {}, {} is used",
+                  PathSearchLastTryMaxNodes, PathSearchMaxNodes, MAX_PATH_SEARCH_NODES, lastTryNodes);
+        PathSearchLastTryMaxNodes = lastTryNodes;
+    }
+
+    constexpr int32 PATH_SEARCH_GENERATION_NODES = 1024;
+    PathSearchTravelNodeMaxNodes = sConfigMgr->GetOption<int32>(
+        "Playerbots.PathSearch.TravelNode.MaxNodes", PATH_SEARCH_GENERATION_NODES);
+    if (PathSearchTravelNodeMaxNodes < MIN_PATH_SEARCH_NODES ||
+        PathSearchTravelNodeMaxNodes > MAX_PATH_SEARCH_NODES)
+    {
+        LOG_ERROR("server.loading",
+                  "Playerbots.PathSearch.TravelNode.MaxNodes = {} is not between {} and {}, {} is used",
+                  PathSearchTravelNodeMaxNodes, MIN_PATH_SEARCH_NODES, MAX_PATH_SEARCH_NODES,
+                  PATH_SEARCH_GENERATION_NODES);
+        PathSearchTravelNodeMaxNodes = PATH_SEARCH_GENERATION_NODES;
+    }
+
+    auto const readBetween = [](std::string const& name, int32 defaultValue, int32 lowest, int32 highest)
+    {
+        int32 const value = sConfigMgr->GetOption<int32>(name, defaultValue);
+        if (value >= lowest && value <= highest)
+            return value;
+
+        LOG_ERROR("server.loading", "{} = {} is not between {} and {}, {} is used", name, value, lowest, highest,
+                  defaultValue);
+        return defaultValue;
+    };
+
+    constexpr int32 PATH_SEARCH_YARDS = 592;            // as in cmangos
+    constexpr int32 MIN_PATH_SEARCH_YARDS = 296;        // as in the core
+    constexpr int32 MAX_PATH_SEARCH_YARDS = 1184;
+    PathSearchMaxYards = readBetween("Playerbots.PathSearch.Bot.MaxYards", PATH_SEARCH_YARDS, MIN_PATH_SEARCH_YARDS,
+                                     MAX_PATH_SEARCH_YARDS);
+    PathSearchTravelNodeMaxYards = readBetween("Playerbots.PathSearch.TravelNode.MaxYards", PATH_SEARCH_YARDS,
+                                               MIN_PATH_SEARCH_YARDS, MAX_PATH_SEARCH_YARDS);
+
+    constexpr int32 PATH_SEARCHES = 40;                 // as in cmangos
+    constexpr int32 MAX_PATH_SEARCHES = 200;
+    PathSearchMaxSearches = readBetween("Playerbots.PathSearch.Bot.MaxSearches", PATH_SEARCHES, 1, MAX_PATH_SEARCHES);
+    PathSearchTravelNodeMaxSearches =
+        readBetween("Playerbots.PathSearch.TravelNode.MaxSearches", PATH_SEARCHES, 1, MAX_PATH_SEARCHES);
+
+    constexpr int32 TRAVEL_NODE_DISTANCE = 2000;        // as in cmangos
+    constexpr int32 MAX_TRAVEL_NODE_DISTANCE = 50000;   // wider than any map
+    PathSearchTravelNodeMaxDistance = readBetween("Playerbots.PathSearch.TravelNode.MaxDistance", TRAVEL_NODE_DISTANCE,
+                                                  0, MAX_TRAVEL_NODE_DISTANCE);
 
     UseGroundMountAtMinLevel = sConfigMgr->GetOption<int32>("Playerbots.UseGroundMountAtMinLevel", 20);
     UseFastGroundMountAtMinLevel = sConfigMgr->GetOption<int32>("Playerbots.UseFastGroundMountAtMinLevel", 40);
@@ -499,10 +587,10 @@ bool PlayerbotAIConfig::Initialize()
     UseFastFlyMountAtMinLevel = sConfigMgr->GetOption<int32>("Playerbots.UseFastFlyMountAtMinLevel", 70);
 
     // stagger bot flightpath takeoff
-    BotTaxiDelayMin = sConfigMgr->GetOption<uint32>("Playerbots.BotTaxiDelayMinMs", 350);
-    BotTaxiDelayMax = sConfigMgr->GetOption<uint32>("Playerbots.BotTaxiDelayMaxMs", 5000);
-    BotTaxiGapMs = sConfigMgr->GetOption<uint32>("Playerbots.BotTaxiGapMs", 200);
-    BotTaxiGapJitterMs = sConfigMgr->GetOption<uint32>("Playerbots.BotTaxiGapJitterMs", 100);
+    BotTaxiDelayMin = sConfigMgr->GetOption<uint32>("Playerbots.BotTaxi.DelayMinMs", 350);
+    BotTaxiDelayMax = sConfigMgr->GetOption<uint32>("Playerbots.BotTaxi.DelayMaxMs", 5000);
+    BotTaxiGapMs = sConfigMgr->GetOption<uint32>("Playerbots.BotTaxi.GapMs", 200);
+    BotTaxiGapJitterMs = sConfigMgr->GetOption<uint32>("Playerbots.BotTaxi.GapJitterMs", 100);
 
     LOG_INFO("server.loading", "Loading TalentSpecs...");
 
@@ -567,26 +655,30 @@ bool PlayerbotAIConfig::Initialize()
         }
     }
 
-    BotCheats.clear();
-    LoadListString<std::vector<std::string>>(sConfigMgr->GetOption<std::string>("Playerbots.BotCheats", "food,taxi,raid"),
-                                             BotCheats);
+    constexpr int32 MAX_LEVELING_HEALERS = 40;  // the four classes that can heal are 44% of the bots
+    LevelingHealers = sConfigMgr->GetOption<int32>("Playerbots.LevelingHealers", 10);
+    if (LevelingHealers < -1 || LevelingHealers > MAX_LEVELING_HEALERS)
+    {
+        LOG_ERROR("server.loading", "Playerbots.LevelingHealers = {} is not between -1 and {}, 10 is used",
+                  LevelingHealers, MAX_LEVELING_HEALERS);
+        LevelingHealers = 10;
+    }
 
     BotCheatMask = 0;
-
-    if (std::find(BotCheats.begin(), BotCheats.end(), "food") != BotCheats.end())
-        BotCheatMask |= (uint32)BotCheatMask::food;
-    if (std::find(BotCheats.begin(), BotCheats.end(), "taxi") != BotCheats.end())
-        BotCheatMask |= (uint32)BotCheatMask::taxi;
-    if (std::find(BotCheats.begin(), BotCheats.end(), "gold") != BotCheats.end())
-        BotCheatMask |= (uint32)BotCheatMask::gold;
-    if (std::find(BotCheats.begin(), BotCheats.end(), "health") != BotCheats.end())
-        BotCheatMask |= (uint32)BotCheatMask::health;
-    if (std::find(BotCheats.begin(), BotCheats.end(), "mana") != BotCheats.end())
-        BotCheatMask |= (uint32)BotCheatMask::mana;
-    if (std::find(BotCheats.begin(), BotCheats.end(), "power") != BotCheats.end())
-        BotCheatMask |= (uint32)BotCheatMask::power;
-    if (std::find(BotCheats.begin(), BotCheats.end(), "raid") != BotCheats.end())
-        BotCheatMask |= (uint32)BotCheatMask::raid;
+    auto const loadCheat = [this](std::string const& option, uint32 cheat, bool isOnByDefault)
+    {
+        if (sConfigMgr->GetOption<bool>(option, isOnByDefault))
+            BotCheatMask |= cheat;
+    };
+    loadCheat("Playerbots.Cheat.Food", uint32(BotCheatMask::food), true);
+    loadCheat("Playerbots.Cheat.Item", uint32(BotCheatMask::item), true);
+    loadCheat("Playerbots.Cheat.Glyph", uint32(BotCheatMask::glyph), false);
+    loadCheat("Playerbots.Cheat.Taxi", uint32(BotCheatMask::taxi), true);
+    loadCheat("Playerbots.Cheat.Breath", uint32(BotCheatMask::breath), true);
+    loadCheat("Playerbots.Cheat.Gold", uint32(BotCheatMask::gold), false);
+    loadCheat("Playerbots.Cheat.Raid", uint32(BotCheatMask::raid), true);
+    loadCheat("Playerbots.Cheat.Health", uint32(BotCheatMask::health), false);
+    loadCheat("Playerbots.Cheat.Power", uint32(BotCheatMask::mana) | uint32(BotCheatMask::power), false);
 
     LoadListString<std::vector<std::string>>(sConfigMgr->GetOption<std::string>("Playerbots.AllowedLogFiles", ""),
                                              AllowedLogFiles);
@@ -598,28 +690,19 @@ bool PlayerbotAIConfig::Initialize()
     LoadWorldBuff();
     LOG_INFO("playerbots", "Loading World Buff Feature...");
 
-    RandomBotAccountPrefix = sConfigMgr->GetOption<std::string>("Playerbots.RandomBotAccountPrefix", "rndbot");
-    RandomBotAccountCount = sConfigMgr->GetOption<int32>("Playerbots.RandomBotAccountCount", 0);
+    RandomBotAccountPrefix = sConfigMgr->GetOption<std::string>("Playerbots.RandomBotAccount.Prefix", "rndbot");
+    RandomBotAccountCount = sConfigMgr->GetOption<int32>("Playerbots.RandomBotAccount.Count", 0);
     DeleteRandomBotAccounts = sConfigMgr->GetOption<bool>("Playerbots.DeleteRandomBotAccounts", false);
-    RandomBotGuildCount = sConfigMgr->GetOption<int32>("Playerbots.RandomBotGuildCount", 20);
-    RandomBotGuildSizeMax = sConfigMgr->GetOption<int32>("Playerbots.RandomBotGuildSizeMax", 15);
+    RandomBotGuildCount = sConfigMgr->GetOption<int32>("Playerbots.RandomBotGuild.Count", 20);
+    RandomBotGuildSizeMax = sConfigMgr->GetOption<int32>("Playerbots.RandomBotGuild.SizeMax", 15);
     DeleteRandomBotGuilds = sConfigMgr->GetOption<bool>("Playerbots.DeleteRandomBotGuilds", false);
+    GuildBank = sConfigMgr->GetOption<uint32>("Playerbots.GuildBank", 1);
+    TalentsInPublicNote = sConfigMgr->GetOption<bool>("Playerbots.TalentsInPublicNote", false);
 
     BotSendMailEnabled = sConfigMgr->GetOption<bool>("Playerbots.BotSendMailEnabled", true);
 
-    GuildTaskEnabled = sConfigMgr->GetOption<bool>("Playerbots.EnableGuildTasks", false);
-    MinGuildTaskChangeTime = sConfigMgr->GetOption<int32>("Playerbots.MinGuildTaskChangeTime", 3 * 24 * 3600);
-    MaxGuildTaskChangeTime = sConfigMgr->GetOption<int32>("Playerbots.MaxGuildTaskChangeTime", 4 * 24 * 3600);
-    MinGuildTaskAdvertisementTime = sConfigMgr->GetOption<int32>("Playerbots.MinGuildTaskAdvertisementTime", 300);
-    MaxGuildTaskAdvertisementTime = sConfigMgr->GetOption<int32>("Playerbots.MaxGuildTaskAdvertisementTime", 12 * 3600);
-    MinGuildTaskRewardTime = sConfigMgr->GetOption<int32>("Playerbots.MinGuildTaskRewardTime", 300);
-    MaxGuildTaskRewardTime = sConfigMgr->GetOption<int32>("Playerbots.MaxGuildTaskRewardTime", 3600);
-    GuildTaskAdvertCleanupTime = sConfigMgr->GetOption<int32>("Playerbots.GuildTaskAdvertCleanupTime", 300);
-    GuildTaskKillTaskDistance = sConfigMgr->GetOption<int32>("Playerbots.GuildTaskKillTaskDistance", 2000);
-    TargetPosRecalcDistance = sConfigMgr->GetOption<float>("Playerbots.TargetPosRecalcDistance", 0.1f);
-
     //cosmetics
-    switch (sConfigMgr->GetOption<int32>("Playerbots.RandomBotShowHelmet", 1))
+    switch (sConfigMgr->GetOption<int32>("Playerbots.RandomBotShow.Helmet", 1))
     {
         case 0:
             RandomBotShowHelmet = ShowHideCosmetic::ALWAYS_HIDE;
@@ -632,7 +715,7 @@ bool PlayerbotAIConfig::Initialize()
             RandomBotShowHelmet = ShowHideCosmetic::ALWAYS_SHOW;
             break;
     }
-    switch (sConfigMgr->GetOption<int32>("Playerbots.RandomBotShowCloak", 1))
+    switch (sConfigMgr->GetOption<int32>("Playerbots.RandomBotShow.Cloak", 1))
     {
         case 0:
             RandomBotShowCloak = ShowHideCosmetic::ALWAYS_HIDE;
@@ -648,56 +731,55 @@ bool PlayerbotAIConfig::Initialize()
 
     // SPP switches
     EnableGreet = sConfigMgr->GetOption<bool>("Playerbots.EnableGreet", true);
+    GreetChance = sConfigMgr->GetOption<uint32>("Playerbots.GreetChance", 20);
     SummonWhenGroup = sConfigMgr->GetOption<bool>("Playerbots.SummonWhenGroup", true);
     RandomBotFixedLevel = sConfigMgr->GetOption<bool>("Playerbots.RandomBotFixedLevel", false);
-    DisableRandomLevels = sConfigMgr->GetOption<bool>("Playerbots.DisableRandomLevels", false);
+    InitDisableRandomLevels = sConfigMgr->GetOption<bool>("Playerbots.Init.DisableRandomLevels", false);
     RandomBotRandomPassword = sConfigMgr->GetOption<bool>("Playerbots.RandomBotRandomPassword", true);
-    DowngradeMaxLevelBot = sConfigMgr->GetOption<bool>("Playerbots.DowngradeMaxLevelBot", true);
     EquipAndSpecPersistence = sConfigMgr->GetOption<bool>("Playerbots.EquipAndSpecPersistence", true);
-    EquipAndSpecPersistenceLevel = sConfigMgr->GetOption<int32>("Playerbots.EquipAndSpecPersistenceLevel", 1);
+    EquipAndSpecPersistenceLevel = sConfigMgr->GetOption<int32>("Playerbots.EquipAndSpecPersistence.Level", 1);
     GroupInvitationPermission = sConfigMgr->GetOption<int32>("Playerbots.GroupInvitationPermission", 1);
     AllowBattlegroundCommands = sConfigMgr->GetOption<bool>("Playerbots.AllowBattlegroundCommands", false);
     KeepAltsInGroup = sConfigMgr->GetOption<bool>("Playerbots.KeepAltsInGroup", false);
-    AllowSummonInCombat = sConfigMgr->GetOption<bool>("Playerbots.AllowSummonInCombat", true);
-    AllowSummonWhenMasterIsDead = sConfigMgr->GetOption<bool>("Playerbots.AllowSummonWhenMasterIsDead", true);
-    AllowSummonWhenBotIsDead = sConfigMgr->GetOption<bool>("Playerbots.AllowSummonWhenBotIsDead", true);
+    AllowSummonInCombat = sConfigMgr->GetOption<bool>("Playerbots.AllowSummon.InCombat", true);
+    AllowSummonWhenMasterIsDead = sConfigMgr->GetOption<bool>("Playerbots.AllowSummon.WhenMasterIsDead", true);
+    AllowSummonWhenBotIsDead = sConfigMgr->GetOption<bool>("Playerbots.AllowSummon.WhenBotIsDead", true);
     ReviveBotWhenSummoned = sConfigMgr->GetOption<int32>("Playerbots.ReviveBotWhenSummoned", 1);
     BotRepairWhenSummon = sConfigMgr->GetOption<bool>("Playerbots.BotRepairWhenSummon", true);
-    AutoInitOnly = sConfigMgr->GetOption<bool>("Playerbots.AutoInitOnly", false);
+    AutoInitOnly = sConfigMgr->GetOption<bool>("Playerbots.AutoInit.Only", false);
     ResetInstanceIdForAltBots = sConfigMgr->GetOption<bool>("Playerbots.ResetInstanceIdForAltBots", false);
-    AutoInitEquipLevelLimitRatio = sConfigMgr->GetOption<float>("Playerbots.AutoInitEquipLevelLimitRatio", 1.0);
+    AutoInitEquipLevelLimitRatio = sConfigMgr->GetOption<float>("Playerbots.AutoInit.EquipLevelLimitRatio", 1.0);
 
     MaxAddedBots = sConfigMgr->GetOption<int32>("Playerbots.MaxAddedBots", 40);
-    AddClassCommand = sConfigMgr->GetOption<int32>("Playerbots.AddClassCommand", 1);
-    AddClassAccountPoolSize = sConfigMgr->GetOption<int32>("Playerbots.AddClassAccountPoolSize", 50);
-    AddClassRandomCharacter = sConfigMgr->GetOption<bool>("Playerbots.AddClassRandomCharacter", false);
+    AddClassCommand = sConfigMgr->GetOption<int32>("Playerbots.AddClass.Command", 1);
+    AddClassAccountPoolSize = sConfigMgr->GetOption<int32>("Playerbots.AddClass.AccountPoolSize", 50);
+    AddClassRandomCharacter = sConfigMgr->GetOption<bool>("Playerbots.AddClass.RandomCharacter", false);
     MaintenanceCommand = sConfigMgr->GetOption<int32>("Playerbots.MaintenanceCommand", 1);
 
-    AltMaintenanceAttunementQs = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenanceAttunementQuests", true);
-    AltMaintenanceBags = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenanceBags", true);
-    AltMaintenanceAmmo = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenanceAmmo", true);
-    AltMaintenanceFood = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenanceFood", true);
-    AltMaintenanceReagents = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenanceReagents", true);
-    AltMaintenanceConsumables = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenanceConsumables", true);
-    AltMaintenancePotions = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenancePotions", true);
-    AltMaintenanceTalentTree = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenanceTalentTree", true);
-    AltMaintenancePet = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenancePet", true);
-    AltMaintenancePetTalents = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenancePetTalents", true);
-    AltMaintenanceClassSpells = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenanceClassSpells", true);
-    AltMaintenanceAvailableSpells = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenanceAvailableSpells", true);
-    AltMaintenanceSkills = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenanceSkills", true);
-    AltMaintenanceReputation = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenanceReputation", true);
-    AltMaintenanceSpecialSpells = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenanceSpecialSpells", true);
-    AltMaintenanceMounts = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenanceMounts", true);
-    AltMaintenanceGlyphs = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenanceGlyphs", true);
-    AltMaintenanceKeyring = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenanceKeyring", true);
-    AltMaintenanceGemsEnchants = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenanceGemsEnchants", true);
+    AltMaintenanceAttunementQs = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenance.AttunementQuests", true);
+    AltMaintenanceBags = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenance.Bags", true);
+    AltMaintenanceAmmo = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenance.Ammo", true);
+    AltMaintenanceReagents = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenance.Reagents", true);
+    AltMaintenanceConsumables = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenance.Consumables", true);
+    AltMaintenancePotions = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenance.Potions", true);
+    AltMaintenanceTalentTree = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenance.TalentTree", true);
+    AltMaintenancePet = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenance.Pet", true);
+    AltMaintenancePetTalents = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenance.PetTalents", true);
+    AltMaintenanceClassSpells = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenance.ClassSpells", true);
+    AltMaintenanceAvailableSpells = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenance.AvailableSpells", true);
+    AltMaintenanceSkills = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenance.Skills", true);
+    AltMaintenanceReputation = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenance.Reputation", true);
+    AltMaintenanceSpecialSpells = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenance.SpecialSpells", true);
+    AltMaintenanceMounts = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenance.Mounts", true);
+    AltMaintenanceGlyphs = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenance.Glyphs", true);
+    AltMaintenanceKeyring = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenance.Keyring", true);
+    AltMaintenanceGemsEnchants = sConfigMgr->GetOption<bool>("Playerbots.AltMaintenance.GemsEnchants", true);
 
-    AutoGearCommand = sConfigMgr->GetOption<int32>("Playerbots.AutoGearCommand", 1);
-    AutoGearCommandAltBots = sConfigMgr->GetOption<int32>("Playerbots.AutoGearCommandAltBots", 1);
-    AutoGearBisCommand = sConfigMgr->GetOption<int32>("Playerbots.AutoGearBisCommand", 0);
-    AutoGearQualityLimit = sConfigMgr->GetOption<int32>("Playerbots.AutoGearQualityLimit", 3);
-    AutoGearScoreLimit = sConfigMgr->GetOption<int32>("Playerbots.AutoGearScoreLimit", 0);
+    AutoGearCommand = sConfigMgr->GetOption<int32>("Playerbots.AutoGear.Command", 1);
+    AutoGearCommandAltBots = sConfigMgr->GetOption<int32>("Playerbots.AutoGear.CommandAltBots", 1);
+    AutoGearBisCommand = sConfigMgr->GetOption<int32>("Playerbots.AutoGear.BisCommand", 0);
+    AutoGearQualityLimit = sConfigMgr->GetOption<int32>("Playerbots.AutoGear.QualityLimit", 3);
+    AutoGearScoreLimit = sConfigMgr->GetOption<int32>("Playerbots.AutoGear.ScoreLimit", 0);
 
     RandomBotXPRate = sConfigMgr->GetOption<float>("Playerbots.RandomBotXPRate", 1.0);
     RandomBotAllianceRatio = sConfigMgr->GetOption<int32>("Playerbots.RandomBotAllianceRatio", 50);
@@ -710,26 +792,35 @@ bool PlayerbotAIConfig::Initialize()
         RandomBotHordeRatio = 50;
     }
     DisableDeathKnightLogin = sConfigMgr->GetOption<bool>("Playerbots.DisableDeathKnightLogin", 0);
+    LoadClassRaceProb();
     LimitTalentsExpansion = sConfigMgr->GetOption<bool>("Playerbots.LimitTalentsExpansion", 0);
     BotActiveAlone = sConfigMgr->GetOption<int32>("Playerbots.BotActiveAlone", 10);
-    BotActiveAloneDurationSeconds = sConfigMgr->GetOption<int32>("Playerbots.BotActiveAloneDurationSeconds", 30);
-    BotActiveAloneForceWhenInRadius = sConfigMgr->GetOption<uint32>("Playerbots.BotActiveAloneForceWhenInRadius", 150);
-    BotActiveAloneForceWhenInZone = sConfigMgr->GetOption<bool>("Playerbots.BotActiveAloneForceWhenInZone", 1);
-    BotActiveAloneForceWhenInMap = sConfigMgr->GetOption<bool>("Playerbots.BotActiveAloneForceWhenInMap", 0);
-    BotActiveAloneForceWhenIsFriend = sConfigMgr->GetOption<bool>("Playerbots.BotActiveAloneForceWhenIsFriend", 0);
-    BotActiveAloneForceWhenInGuild = sConfigMgr->GetOption<bool>("Playerbots.BotActiveAloneForceWhenInGuild", 1);
-    BotActiveAloneSmartScale = sConfigMgr->GetOption<bool>("Playerbots.botActiveAloneSmartScale", 1);
-    BotActiveAloneSmartScaleDiffLimitFloor = sConfigMgr->GetOption<uint32>("Playerbots.botActiveAloneSmartScaleDiffLimitfloor", 50);
-    BotActiveAloneSmartScaleDiffLimitCeiling = sConfigMgr->GetOption<uint32>("Playerbots.botActiveAloneSmartScaleDiffLimitCeiling", 200);
-    BotActiveAloneSmartScaleWhenMinLevel = sConfigMgr->GetOption<uint32>("Playerbots.botActiveAloneSmartScaleWhenMinLevel", 1);
-    BotActiveAloneSmartScaleWhenMaxLevel = sConfigMgr->GetOption<uint32>("Playerbots.botActiveAloneSmartScaleWhenMaxLevel", 80);
+    BotActiveAloneMinDurationSeconds =
+        sConfigMgr->GetOption<uint32>("Playerbots.BotActiveAlone.DurationSeconds.Min", 30);
+    BotActiveAloneMaxDurationSeconds =
+        sConfigMgr->GetOption<uint32>("Playerbots.BotActiveAlone.DurationSeconds.Max", 60);
+    BotActiveAloneForceWhenInRadius = sConfigMgr->GetOption<uint32>("Playerbots.BotActiveAloneForce.WhenInRadius", 150);
+    BotActiveAloneForceWhenInZone = sConfigMgr->GetOption<bool>("Playerbots.BotActiveAloneForce.WhenInZone", 1);
+    BotActiveAloneForceWhenInMap = sConfigMgr->GetOption<bool>("Playerbots.BotActiveAloneForce.WhenInMap", 0);
+    BotActiveAloneForceWhenIsFriend = sConfigMgr->GetOption<bool>("Playerbots.BotActiveAloneForce.WhenIsFriend", 0);
+    BotActiveAloneForceWhenInGuild = sConfigMgr->GetOption<bool>("Playerbots.BotActiveAloneForce.WhenInGuild", 1);
+    BotActiveAloneForceWhenGuildOrder =
+        sConfigMgr->GetOption<bool>("Playerbots.BotActiveAloneForce.WhenGuildOrder", true);
+    BotActiveAloneSmartScale = sConfigMgr->GetOption<bool>("Playerbots.BotActiveAloneSmartScale", 1);
+    BotActiveAloneSmartScaleDiffLimitFloor =
+        sConfigMgr->GetOption<uint32>("Playerbots.BotActiveAloneSmartScale.DiffLimitFloor", 75);
+    BotActiveAloneSmartScaleDiffLimitCeiling =
+        sConfigMgr->GetOption<uint32>("Playerbots.BotActiveAloneSmartScale.DiffLimitCeiling", 150);
+    BotActiveAloneSmartScaleWhenMinLevel =
+        sConfigMgr->GetOption<uint32>("Playerbots.BotActiveAloneSmartScale.WhenMinLevel", 1);
+    BotActiveAloneSmartScaleWhenMaxLevel =
+        sConfigMgr->GetOption<uint32>("Playerbots.BotActiveAloneSmartScale.WhenMaxLevel", 80);
+    EnableMinimalMove = sConfigMgr->GetOption<bool>("Playerbots.EnableMinimalMove", true);
 
-    RandomBotsWalkingRPG = sConfigMgr->GetOption<bool>("Playerbots.RandombotsWalkingRPG", false);
-    RandomBotsWalkingRPGInDoors = sConfigMgr->GetOption<bool>("Playerbots.RandombotsWalkingRPG.InDoors", false);
     MinEnchantingBotLevel = sConfigMgr->GetOption<int32>("Playerbots.MinEnchantingBotLevel", 60);
     LimitEnchantExpansion = sConfigMgr->GetOption<int32>("Playerbots.LimitEnchantExpansion", 1);
     LimitGearExpansion = sConfigMgr->GetOption<int32>("Playerbots.LimitGearExpansion", 1);
-    RandomBotStartingLevel = sConfigMgr->GetOption<int32>("Playerbots.RandombotStartingLevel", 1);
+    InitStartingLevel = sConfigMgr->GetOption<int32>("Playerbots.Init.StartingLevel", 1);
     EnableRandomBotTrading = sConfigMgr->GetOption<int32>("Playerbots.EnableRandomBotTrading", 1);
     GearScoreCheck = sConfigMgr->GetOption<bool>("Playerbots.GearScoreCheck", false);
     RandomBotPreQuests = sConfigMgr->GetOption<bool>("Playerbots.PreQuests", false);
@@ -737,55 +828,133 @@ bool PlayerbotAIConfig::Initialize()
     // SPP automation
     FreeMethodLoot = sConfigMgr->GetOption<bool>("Playerbots.FreeMethodLoot", false);
     LootNeedRollLevel = sConfigMgr->GetOption<int32>("Playerbots.LootNeedRollLevel", 1);
-    LootRollRecipe = sConfigMgr->GetOption<bool>("Playerbots.LootRollRecipe", false);
-    LootRollDisenchant = sConfigMgr->GetOption<bool>("Playerbots.LootRollDisenchant", false);
+    LootRollRecipe = sConfigMgr->GetOption<bool>("Playerbots.LootRoll.Recipe", false);
+    LootRollDisenchant = sConfigMgr->GetOption<bool>("Playerbots.LootRoll.Disenchant", false);
+    LootRollWaitForPlayer = sConfigMgr->GetOption<bool>("Playerbots.LootRoll.WaitForPlayer", true);
     LootGreedRollLevel = sConfigMgr->GetOption<bool>("Playerbots.LootGreedRollLevel", false);
     AutoPickReward = sConfigMgr->GetOption<std::string>("Playerbots.AutoPickReward", "yes");
     AutoEquipUpgradeLoot = sConfigMgr->GetOption<bool>("Playerbots.AutoEquipUpgradeLoot", true);
     EquipUpgradeThreshold = sConfigMgr->GetOption<float>("Playerbots.EquipUpgradeThreshold", 1.1f);
     TwoRoundsGearInit = sConfigMgr->GetOption<bool>("Playerbots.TwoRoundsGearInit", false);
-    SyncQuestWithPlayer = sConfigMgr->GetOption<bool>("Playerbots.SyncQuestWithPlayer", true);
-    SyncQuestForPlayer = sConfigMgr->GetOption<bool>("Playerbots.SyncQuestForPlayer", false);
+    SyncQuestWithPlayer = sConfigMgr->GetOption<bool>("Playerbots.SyncQuest.WithPlayer", true);
+    SyncQuestForPlayer = sConfigMgr->GetOption<bool>("Playerbots.SyncQuest.ForPlayer", false);
     DropObsoleteQuests = sConfigMgr->GetOption<bool>("Playerbots.DropObsoleteQuests", true);
     AllowLearnTrainerSpells = sConfigMgr->GetOption<bool>("Playerbots.AllowLearnTrainerSpells", true);
     AutoPickTalents = sConfigMgr->GetOption<bool>("Playerbots.AutoPickTalents", true);
-    AutoPickTalentsForPlayerControlledBots = sConfigMgr->GetOption<bool>("Playerbots.AutoPickTalentsForPlayerControlledBots", false);
-    AutoUpgradeEquip = sConfigMgr->GetOption<bool>("Playerbots.AutoUpgradeEquip", true);
+    AutoPickTalentsForPlayerControlledBots =
+        sConfigMgr->GetOption<bool>("Playerbots.AutoPickTalents.ForPlayerControlledBots", false);
+    AutoUpgradeEquip = sConfigMgr->GetOption<bool>("Playerbots.AutoUpgradeEquip", false);
     HunterWolfPet = sConfigMgr->GetOption<int32>("Playerbots.HunterWolfPet", 0);
     DefaultPetStance = sConfigMgr->GetOption<int32>("Playerbots.DefaultPetStance", 1);
     PetChatCommandDebug = sConfigMgr->GetOption<bool>("Playerbots.PetChatCommandDebug", 0);
-    AutoLearnTrainerSpells = sConfigMgr->GetOption<bool>("Playerbots.AutoLearnTrainerSpells", true);
+    AutoLearnTrainerSpells = sConfigMgr->GetOption<bool>("Playerbots.AutoLearnTrainerSpells", false);
     AutoLearnQuestSpells = sConfigMgr->GetOption<bool>("Playerbots.AutoLearnQuestSpells", true);
-    AutoTeleportForLevel = sConfigMgr->GetOption<bool>("Playerbots.AutoTeleportForLevel", false);
-    AutoDoQuests = sConfigMgr->GetOption<bool>("Playerbots.AutoDoQuests", true);
-    EnableNewRpgStrategy = sConfigMgr->GetOption<bool>("Playerbots.EnableNewRpgStrategy", true);
     RpgTargetSearchDistance = sConfigMgr->GetOption<float>("Playerbots.RpgTargetSearchDistance", 150.0f);
     CollectDetailedQuestStats = sConfigMgr->GetOption<bool>("Playerbots.CollectDetailedQuestStats", false);
 
-    RpgStatusProbWeight[RPG_WANDER_RANDOM] = sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.WanderRandom", 15);
-    RpgStatusProbWeight[RPG_WANDER_NPC] = sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.WanderNpc", 20);
-    RpgStatusProbWeight[RPG_GO_GRIND] = sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.GoGrind", 15);
-    RpgStatusProbWeight[RPG_GO_CAMP] = sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.GoCamp", 10);
-    RpgStatusProbWeight[RPG_DO_QUEST] = sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.DoQuest", 60);
-    RpgStatusProbWeight[RPG_TRAVEL_FLIGHT] = sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.TravelFlight", 15);
-    RpgStatusProbWeight[RPG_REST] = sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.Rest", 5);
-    RpgStatusProbWeight[RPG_OUTDOOR_PVP] = sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.OutdoorPvp", 10);
-    RpgStatusProbWeight[RPG_DO_GATHER] = sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.DoGather", 15);
+    RpgStatusProbWeight[RPG_DO_GRIND_NEAR] =
+        sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.DoGrindNear", 25);
+    RpgStatusProbWeight[RPG_DO_WANDER_NPC] =
+        sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.DoWanderNpc", 10);
+    RpgStatusProbWeight[RPG_GO_GRIND] = sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.GoGrind", 5);
+    RpgStatusProbWeight[RPG_GO_INN_OR_VILLAGE] =
+        sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.GoInnOrVillage", 20);
+    RpgStatusProbWeight[RPG_DO_QUEST] = sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.DoQuest", 100);
+    RpgStatusProbWeight[RPG_GO_TRAVEL_FLIGHT] =
+        sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.GoTravelFlight", 5);
+    RpgStatusProbWeight[RPG_DO_REST] = sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.DoRest", 0);
+    RpgStatusProbWeight[RPG_GO_OUTDOOR_PVP] =
+        sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.GoOutdoorPvp", 0);
+    RpgStatusProbWeight[RPG_DO_GATHER] = sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.DoGather", 25);
+    RpgStatusProbWeight[RPG_GO_CITY] = sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.GoCity", 30);
+    RpgCityWeightRandomNpc = sConfigMgr->GetOption<uint32>("Playerbots.RpgStatusProbWeight.GoCity.RandomNpc", 30);
+    RpgCityWeightMail = sConfigMgr->GetOption<uint32>("Playerbots.RpgStatusProbWeight.GoCity.Mail", 10);
+    RpgCityWeightBank = sConfigMgr->GetOption<uint32>("Playerbots.RpgStatusProbWeight.GoCity.Bank", 10);
+    RpgCityWeightAh = sConfigMgr->GetOption<uint32>("Playerbots.RpgStatusProbWeight.GoCity.Ah", 10);
+    RpgCityWeightIdle = sConfigMgr->GetOption<uint32>("Playerbots.RpgStatusProbWeight.GoCity.Idle", 12);
+    RpgCityWeightCraft = sConfigMgr->GetOption<uint32>("Playerbots.RpgStatusProbWeight.GoCity.Craft", 8);
+    for (auto const& [zoneId, name, weight] : std::initializer_list<std::tuple<uint32, char const*, uint32>>{
+             {AREA_STORMWIND_CITY, "Stormwind", 2},
+             {AREA_IRONFORGE, "Ironforge", 1},
+             {AREA_DARNASSUS, "Darnassus", 1},
+             {AREA_THE_EXODAR, "Exodar", 1},
+             {AREA_ORGRIMMAR, "Orgrimmar", 2},
+             {AREA_UNDERCITY, "Undercity", 1},
+             {AREA_THUNDER_BLUFF, "ThunderBluff", 1},
+             {AREA_SILVERMOON_CITY, "Silvermoon", 1},
+             {AREA_SHATTRATH_CITY, "Shattrath", 1},
+             {AREA_DALARAN, "Dalaran", 1}})
+        RpgCityWeights[zoneId] =
+            sConfigMgr->GetOption<uint32>("Playerbots.RpgStatusProbWeight.GoCity." + std::string(name), weight);
 
-    SyncLevelWithPlayers = sConfigMgr->GetOption<bool>("Playerbots.SyncLevelWithPlayers", false);
-    RandomBotConcentrateInPlayerZone =
-        sConfigMgr->GetOption<bool>("Playerbots.RandomBotConcentrateInPlayerZone", false);
+    RpgPassByChanceVendor = sConfigMgr->GetOption<uint32>("Playerbots.RpgChance.WhenPassBy.Vendor", 15);
+    RpgPassByChanceMailbox = sConfigMgr->GetOption<uint32>("Playerbots.RpgChance.WhenPassBy.Mailbox", 10);
+    RpgPassByChanceTrainer = sConfigMgr->GetOption<uint32>("Playerbots.RpgChance.WhenPassBy.Trainer", 5);
+    RpgCampWeightRandomNpc =
+        sConfigMgr->GetOption<uint32>("Playerbots.RpgStatusProbWeight.GoInnOrVillage.RandomNpc", 30);
+    RpgCampWeightMail = sConfigMgr->GetOption<uint32>("Playerbots.RpgStatusProbWeight.GoInnOrVillage.Mail", 8);
+    RpgCampWeightIdle = sConfigMgr->GetOption<uint32>("Playerbots.RpgStatusProbWeight.GoInnOrVillage.Idle", 12);
+    RpgCampWeightCraft = sConfigMgr->GetOption<uint32>("Playerbots.RpgStatusProbWeight.GoInnOrVillage.Craft", 6);
+    RpgStatusProbWeight[RPG_GO_FISH] = sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.GoFish", 10);
+    RpgStatusProbWeight[RPG_GO_EXPLORE] =
+        sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.GoExplore", 5);
+    ExploreMaxDistance = sConfigMgr->GetOption<float>("Playerbots.ExploreMaxDistance", 1000.0f);
+    AutoTeleportForLevel = sConfigMgr->GetOption<bool>("Playerbots.AutoTeleportForLevel", false);
+    GrindMaxLevelsAbove = sConfigMgr->GetOption<uint32>("Playerbots.GoGrind.MaxLevelsAbove", 1);
+    GrindMaxLevelsBelow = sConfigMgr->GetOption<uint32>("Playerbots.GoGrind.MaxLevelsBelow", 3);
+
+    auto const loadMinutes = [this](NewRpgStatus status, std::string const& name, float min, float max)
+    {
+        RpgStatusMinMinutes[status] = sConfigMgr->GetOption<float>("Playerbots.RpgStatusMinMinutes." + name, min);
+        RpgStatusMaxMinutes[status] = sConfigMgr->GetOption<float>("Playerbots.RpgStatusMaxMinutes." + name, max);
+    };
+    loadMinutes(RPG_DO_QUEST, "DoQuest", 25.0f, 40.0f);
+    loadMinutes(RPG_DO_GATHER, "DoGather", 5.0f, 15.0f);
+    loadMinutes(RPG_GO_CITY, "GoCity", 10.0f, 15.0f);
+    loadMinutes(RPG_GO_FISH, "GoFish", 5.0f, 15.0f);
+    loadMinutes(RPG_GO_EXPLORE, "GoExplore", 10.0f, 15.0f);
+    loadMinutes(RPG_DO_GRIND_NEAR, "DoGrindNear", 4.0f, 8.0f);
+    loadMinutes(RPG_DO_WANDER_NPC, "DoWanderNpc", 3.0f, 8.0f);
+    loadMinutes(RPG_GO_GRIND, "GoGrind", 8.0f, 15.0f);
+    loadMinutes(RPG_GO_INN_OR_VILLAGE, "GoInnOrVillage", 5.0f, 10.0f);
+    loadMinutes(RPG_GO_OUTDOOR_PVP, "GoOutdoorPvp", 30.0f, 60.0f);
+    loadMinutes(RPG_DO_REST, "DoRest", 0.5f, 0.5f);
+
+    RouteProbWeightShort = sConfigMgr->GetOption<uint32>("Playerbots.RouteProbWeight.Short", 30);
+    RouteProbWeightMiddle = sConfigMgr->GetOption<uint32>("Playerbots.RouteProbWeight.Middle", 30);
+    RouteProbWeightLong = sConfigMgr->GetOption<uint32>("Playerbots.RouteProbWeight.Long", 20);
+    RouteProbWeightFlight = sConfigMgr->GetOption<uint32>("Playerbots.RouteProbWeight.Flight", 20);
+    RouteMinDistance = sConfigMgr->GetOption<float>("Playerbots.RouteMinDistance", 2000.0f);
+
+    JumpNoCombatChance = sConfigMgr->GetOption<float>("Playerbots.Jump.NoCombatChance", 0.5f);
+    JumpMeleeInCombatChance = sConfigMgr->GetOption<float>("Playerbots.Jump.MeleeInCombatChance", 0.5f);
+    JumpRandomChance = sConfigMgr->GetOption<float>("Playerbots.Jump.RandomChance", 0.2f);
+    JumpInPlaceChance = sConfigMgr->GetOption<float>("Playerbots.Jump.InPlaceChance", 0.5f);
+    JumpBackwardChance = sConfigMgr->GetOption<float>("Playerbots.Jump.BackwardChance", 0.1f);
+    JumpHeightLimit = sConfigMgr->GetOption<float>("Playerbots.Jump.HeightLimit", 40.0f);
+    JumpWithPlayer = sConfigMgr->GetOption<bool>("Playerbots.Jump.WithPlayer", false);
+    JumpInBg = sConfigMgr->GetOption<bool>("Playerbots.Jump.InBg", false);
+    JumpFollow = sConfigMgr->GetOption<bool>("Playerbots.Jump.Follow", true);
+    JumpChase = sConfigMgr->GetOption<bool>("Playerbots.Jump.Chase", true);
+
+    InitSyncLevelWithPlayers = sConfigMgr->GetOption<bool>("Playerbots.Init.SyncLevelWithPlayers", false);
     RandomBotGroupNearby = sConfigMgr->GetOption<bool>("Playerbots.RandomBotGroupNearby", false);
+    RandomBotRaidNearby = sConfigMgr->GetOption<bool>("Playerbots.RandomBotRaidNearby", true);
 
     // arena
-    RandomBotArenaTeam2v2Count = sConfigMgr->GetOption<int32>("Playerbots.RandomBotArenaTeam2v2Count", 10);
-    RandomBotArenaTeam3v3Count = sConfigMgr->GetOption<int32>("Playerbots.RandomBotArenaTeam3v3Count", 10);
-    RandomBotArenaTeam5v5Count = sConfigMgr->GetOption<int32>("Playerbots.RandomBotArenaTeam5v5Count", 5);
+    RandomBotArenaTeam2v2Count = sConfigMgr->GetOption<int32>("Playerbots.RandomBotArenaTeam.2v2Count", 10);
+    RandomBotArenaTeam3v3Count = sConfigMgr->GetOption<int32>("Playerbots.RandomBotArenaTeam.3v3Count", 10);
+    RandomBotArenaTeam5v5Count = sConfigMgr->GetOption<int32>("Playerbots.RandomBotArenaTeam.5v5Count", 5);
     DeleteRandomBotArenaTeams = sConfigMgr->GetOption<bool>("Playerbots.DeleteRandomBotArenaTeams", false);
-    RandomBotArenaTeamMaxRating = sConfigMgr->GetOption<int32>("Playerbots.RandomBotArenaTeamMaxRating", 2000);
-    RandomBotArenaTeamMinRating = sConfigMgr->GetOption<int32>("Playerbots.RandomBotArenaTeamMinRating", 1000);
+    RandomBotArenaTeamMaxRating = sConfigMgr->GetOption<int32>("Playerbots.RandomBotArenaTeam.MaxRating", 2000);
+    RandomBotArenaTeamMinRating = sConfigMgr->GetOption<int32>("Playerbots.RandomBotArenaTeam.MinRating", 1000);
+    OrderRange(RandomBotArenaTeamMinRating, RandomBotArenaTeamMaxRating, "RandomBotArenaTeam.Rating");
 
-    SelfBotLevel = sConfigMgr->GetOption<int32>("Playerbots.SelfBotLevel", 1);
+    AlwaysOnlineAlts = sConfigMgr->GetOption<bool>("Playerbots.AlwaysOnlineAlts", false);
+    ParseLevelMgrExcludeNames(sConfigMgr->GetOption<std::string>("Playerbots.AlwaysOnlineAlts.Accounts", ""),
+                              AlwaysOnlineAltsAccounts);
+    ParseLevelMgrExcludeNames(sConfigMgr->GetOption<std::string>("Playerbots.AlwaysOnlineAlts.Characters", ""),
+                              AlwaysOnlineAltsCharacters);
 
     RandomPlayerbotFactory::LoadLocalizedNameColumns();
     RandomPlayerbotFactory::CreateRandomBots();
@@ -805,7 +974,7 @@ bool PlayerbotAIConfig::Initialize()
     PlayerbotGuildMgr::instance().Init();
     sRandomPlayerbotMgr.InitArenaTeams();
     sRandomItemMgr.Init();
-    sRandomItemMgr.InitAfterAhBot();
+    sAhBot.Initialize();
     sBisListMgr->LoadAll();
     PlayerbotTextMgr::instance().LoadBotTexts();
     PlayerbotTextMgr::instance().LoadBotTextChance();
@@ -829,14 +998,62 @@ bool PlayerbotAIConfig::Initialize()
     return true;
 }
 
-// Loads Playerbots.LevelBrackets.* and Playerbots.ResetBotLevel.* (see RandomBotLevelMgr). Also
+// From cmangos (AiPlayerbot.ClassRaceProb). A number for a class and race goes before one for the class, and that before
+// one for the race. Without any number the list stays empty.
+void PlayerbotAIConfig::LoadClassRaceProb()
+{
+    static constexpr int32 NOT_SET = -1;
+    constexpr uint32 DEFAULT_NUMBER = 100;
+    auto const getNumber = [](std::string const& name)
+    { return sConfigMgr->GetOption<int32>("Playerbots.ClassRaceProb." + name, NOT_SET, false); };
+
+    ClassRaceProb.clear();
+    bool isSet = false;
+    for (uint8 cls = CLASS_WARRIOR; cls < MAX_CLASSES; ++cls)
+    {
+        if (cls == CLASS_DEATH_KNIGHT && DisableDeathKnightLogin)
+            continue;
+
+        for (uint8 race = RACE_HUMAN; race < sRaceMgr->GetMaxRaces(); ++race)
+        {
+            if (!RandomPlayerbotFactory::IsValidRaceClassCombination(race, cls, sWorld->getIntConfig(CONFIG_EXPANSION)))
+                continue;
+
+            std::string const ofClass = std::to_string(cls);
+            std::string const ofRace = std::to_string(race);
+            uint32 number = DEFAULT_NUMBER;
+            for (std::string const& name : {ofClass + "." + ofRace, ofClass, "0." + ofRace})
+                if (int32 const found = getNumber(name); found >= 0)
+                {
+                    number = found;
+                    isSet = true;
+                    break;
+                }
+
+            ClassRaceProb[{cls, race}] = number;
+        }
+    }
+
+    if (!isSet)
+        ClassRaceProb.clear();
+}
+
+bool PlayerbotAIConfig::IsClassRaceAllowed(uint8 cls, uint8 race) const
+{
+    if (ClassRaceProb.empty())
+        return true;
+
+    auto const itr = ClassRaceProb.find({cls, race});
+    return itr != ClassRaceProb.end() && itr->second;
+}
+
+// Loads Playerbots.LevelBrackets.* (see RandomBotLevelMgr). Also
 // re-run on ".reload config" via RandomBotLevelWorldScript::OnAfterConfigLoad. Bracket
 // bounds/percentages are only the as-configured values here; RandomBotLevelMgr::LoadConfig()
 // copies them into its own working state, since dynamic distribution and clamp/rebalance mutate
 // percentages at runtime.
 void PlayerbotAIConfig::LoadRandomBotLevelConfig()
 {
-    // ---- Level brackets ----
     LevelBracketsEnabled = sConfigMgr->GetOption<bool>("Playerbots.LevelBrackets.Enabled", false);
     LevelBracketsIgnoreGuildWithRealPlayers =
         sConfigMgr->GetOption<bool>("Playerbots.LevelBrackets.IgnoreGuildBotsWithRealPlayers", true);
@@ -908,74 +1125,6 @@ void PlayerbotAIConfig::LoadRandomBotLevelConfig()
             }
         }
     }
-
-    // ---- Level reset ----
-    ResetBotLevelEnabled = sConfigMgr->GetOption<bool>("Playerbots.ResetBotLevel.Enabled", false);
-
-    ResetBotLevelMaxLevel =
-        static_cast<uint8>(sConfigMgr->GetOption<uint32>("Playerbots.ResetBotLevel.MaxLevel", 80));
-    if ((ResetBotLevelMaxLevel < 2 || ResetBotLevelMaxLevel > 80) && ResetBotLevelMaxLevel != 0)
-    {
-        LOG_ERROR("server.loading",
-            "[RandomBotLevelMgr] Invalid Playerbots.ResetBotLevel.MaxLevel value: {}. Using default value 80.",
-            ResetBotLevelMaxLevel);
-        ResetBotLevelMaxLevel = 80;
-    }
-
-    ResetBotLevelResetTo =
-        static_cast<uint8>(sConfigMgr->GetOption<uint32>("Playerbots.ResetBotLevel.ResetToLevel", 1));
-    if (ResetBotLevelResetTo < 1 || (ResetBotLevelMaxLevel > 0 && ResetBotLevelResetTo >= ResetBotLevelMaxLevel))
-    {
-        LOG_ERROR("server.loading",
-            "[RandomBotLevelMgr] Invalid Playerbots.ResetBotLevel.ResetToLevel value: {}. Using default value 1.",
-            ResetBotLevelResetTo);
-        ResetBotLevelResetTo = 1;
-    }
-
-    ResetBotLevelSkipFrom =
-        static_cast<uint8>(sConfigMgr->GetOption<uint32>("Playerbots.ResetBotLevel.SkipFromLevel", 0));
-    if (ResetBotLevelSkipFrom > 80 || (ResetBotLevelMaxLevel > 0 && ResetBotLevelSkipFrom >= ResetBotLevelMaxLevel))
-    {
-        LOG_ERROR("server.loading",
-            "[RandomBotLevelMgr] Invalid Playerbots.ResetBotLevel.SkipFromLevel value: {}. Using default value 0 "
-            "(disabled).",
-            ResetBotLevelSkipFrom);
-        ResetBotLevelSkipFrom = 0;
-    }
-
-    ResetBotLevelSkipTo = static_cast<uint8>(sConfigMgr->GetOption<uint32>("Playerbots.ResetBotLevel.SkipToLevel", 1));
-    if (ResetBotLevelSkipTo < 1 || ResetBotLevelSkipTo > 80 ||
-        (ResetBotLevelMaxLevel > 0 && ResetBotLevelSkipTo > ResetBotLevelMaxLevel))
-    {
-        LOG_ERROR("server.loading",
-            "[RandomBotLevelMgr] Invalid Playerbots.ResetBotLevel.SkipToLevel value: {}. Using default value 1.",
-            ResetBotLevelSkipTo);
-        ResetBotLevelSkipTo = 1;
-    }
-
-    ResetBotLevelChance =
-        static_cast<uint8>(sConfigMgr->GetOption<uint32>("Playerbots.ResetBotLevel.ResetChance", 100));
-    if (ResetBotLevelChance > 100)
-    {
-        LOG_ERROR("server.loading",
-            "[RandomBotLevelMgr] Invalid Playerbots.ResetBotLevel.ResetChance value: {}. Using default value 100.",
-            ResetBotLevelChance);
-        ResetBotLevelChance = 100;
-    }
-
-    ResetBotLevelScaledChance = sConfigMgr->GetOption<bool>("Playerbots.ResetBotLevel.ScaledChance", false);
-
-    ResetBotLevelRestrictTimePlayed =
-        sConfigMgr->GetOption<bool>("Playerbots.ResetBotLevel.RestrictTimePlayed", false);
-    ResetBotLevelMinTimePlayed = sConfigMgr->GetOption<uint32>("Playerbots.ResetBotLevel.MinTimePlayed", 86400);
-    ResetBotLevelPlayedTimeCheckFrequency =
-        sConfigMgr->GetOption<uint32>("Playerbots.ResetBotLevel.PlayedTimeCheckFrequency", 864);
-
-    ResetBotLevelIgnoreGuildWithRealPlayers =
-        sConfigMgr->GetOption<bool>("Playerbots.ResetBotLevel.IgnoreGuildBotsWithRealPlayers", false);
-
-    ParseLevelMgrExcludeNames(sConfigMgr->GetOption<std::string>("Playerbots.ResetBotLevel.ExcludeNames", ""),
-        ResetBotLevelExcludeNames);
 }
 
 bool PlayerbotAIConfig::IsInRandomAccountList(uint32 id)
