@@ -136,11 +136,20 @@ public:
     CastMirrorImageAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "mirror image") {}
 };
 
+// Out of a root or a stun.
+class CastBlinkAction : public CastBuffSpellAction
+{
+public:
+    CastBlinkAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "blink") {}
+    bool Execute(Event event) override;
+};
+
 class CastBlinkBackAction : public CastSpellAction
 {
 public:
     CastBlinkBackAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "blink") {}
     bool Execute(Event event) override;
+    bool isUseful() override;
 };
 
 class CastManaShieldAction : public CastBuffSpellAction
@@ -168,6 +177,13 @@ class CastConjureFoodAction : public CastBuffSpellAction
 {
 public:
     CastConjureFoodAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "conjure food") {}
+};
+
+// From level 75 on: food that also gives mana.
+class CastConjureRefreshmentAction : public CastBuffSpellAction
+{
+public:
+    CastConjureRefreshmentAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "conjure refreshment") {}
 };
 
 class CastConjureWaterAction : public CastBuffSpellAction
@@ -223,6 +239,8 @@ class CastPolymorphAction : public CastCrowdControlSpellAction
 {
 public:
     CastPolymorphAction(PlayerbotAI* botAI) : CastCrowdControlSpellAction(botAI, "polymorph") {}
+
+    bool Execute(Event event) override;
 };
 
 class CastSpellstealAction : public CastSpellAction
@@ -255,7 +273,7 @@ class CastDeepFreezeAction : public CastSpellAction
 {
 public:
     CastDeepFreezeAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "deep freeze") {}
-    bool isPossible() override { return true; }
+    bool isPossible() override;
 };
 
 class CastRemoveCurseAction : public CastCureSpellAction
@@ -372,6 +390,15 @@ public:
     ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
 };
 
+class CastArcaneExplosionAction : public CastSpellAction
+{
+public:
+    CastArcaneExplosionAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "arcane explosion") {}
+
+    std::string const GetTargetName() override { return "self target"; }
+    ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
+};
+
 class CastConeOfColdAction : public CastSpellAction
 {
 public:
@@ -405,5 +432,7 @@ public:
     ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
     bool isUseful() override;
 };
+
+SNARE_ACTION(CastSlowAction, "slow");
 
 #endif

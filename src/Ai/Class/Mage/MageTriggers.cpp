@@ -60,17 +60,17 @@ bool ArcaneIntellectTrigger::IsActive()
 
 bool MageArmorTrigger::IsActive()
 {
+    // Also when the bot does not know it: the action then takes Ice Armor or Frost Armor.
     Unit* target = GetTarget();
-    return botAI->HasSpell("mage armor") && !botAI->HasAura("mage armor", target) &&
-           !botAI->HasAura("ice armor", target) && !botAI->HasAura("frost armor", target) &&
+    return !botAI->HasAura("mage armor", target) && !botAI->HasAura("ice armor", target) && !botAI->HasAura("frost armor", target) &&
            !botAI->HasAura("molten armor", target);
 }
 
 bool MoltenArmorTrigger::IsActive()
 {
+    // Also when the bot does not know it: the action then takes Mage Armor, Ice Armor or Frost Armor.
     Unit* target = GetTarget();
-    return botAI->HasSpell("molten armor") && !botAI->HasAura("molten armor", target) &&
-           !botAI->HasAura("ice armor", target) && !botAI->HasAura("frost armor", target) &&
+    return !botAI->HasAura("molten armor", target) && !botAI->HasAura("ice armor", target) && !botAI->HasAura("frost armor", target) &&
            !botAI->HasAura("mage armor", target);
 }
 
@@ -105,7 +105,7 @@ bool NoFocusMagicTrigger::IsActive()
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
-        if (!member || member == bot || !member->IsAlive())
+        if (!botAI->IsSafe(member) || member == bot || !member->IsAlive())
             continue;
 
         if (member->HasAura(SPELL_FOCUS_MAGIC, bot->GetGUID()))
@@ -146,6 +146,12 @@ bool FlamestrikeNearbyTrigger::IsActive()
 
 bool ImprovedScorchTrigger::IsActive()
 {
+    // Without the talent the debuff never comes.
+    constexpr uint32 IMPROVED_SCORCH_RANKS[] = {11095, 12872, 12873};
+    if (std::none_of(std::begin(IMPROVED_SCORCH_RANKS), std::end(IMPROVED_SCORCH_RANKS),
+                     [this](uint32 spellId) { return bot->HasAura(spellId); }))
+        return false;
+
     Unit* target = GetTarget();
     if (!target || !target->IsAlive() || !target->IsInWorld())
         return false;

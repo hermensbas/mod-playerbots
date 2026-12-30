@@ -19,8 +19,8 @@ std::vector<NextAction> FrostMageStrategy::getDefaultActions()
         NextAction("frostbolt", 5.4f),
         NextAction("ice lance", 5.3f),   // cast during movement
         NextAction("fire blast", 5.2f),  // cast during movement if ice lance is not learned
-        NextAction("shoot", 5.1f),
-        NextAction("fireball", 5.0f)
+        NextAction("fireball", 5.1f),    // frost immune target
+        NextAction("shoot", 5.0f)
     };
 }
 

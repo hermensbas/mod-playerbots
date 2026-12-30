@@ -39,7 +39,7 @@ private:
     {
         return new ActionNode("frostbolt",
                               /*P*/ {},
-                              /*A*/ { NextAction("shoot") },
+                              /*A*/ {},
                               /*C*/ {});
     }
 
@@ -78,7 +78,7 @@ private:
     {
         return new ActionNode("fireball",
                               /*P*/ {},
-                              /*A*/ { NextAction("shoot") },
+                              /*A*/ {},
                               /*C*/ {});
     }
 };
@@ -93,15 +93,18 @@ void GenericMageStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     RangedCombatStrategy::InitTriggers(triggers);
 
     // Threat Triggers
-    triggers.push_back(new TriggerNode("high threat", { NextAction("mirror image", 60.0f) }));
-    triggers.push_back(new TriggerNode("medium threat", { NextAction("invisibility", 30.0f) }));
+    triggers.push_back(
+        new TriggerNode("medium threat", { NextAction("mirror image", 60.0f), NextAction("invisibility", 30.0f) }));
 
     // Defensive Triggers
     triggers.push_back(new TriggerNode("critical health", { NextAction("ice block", 90.0f) }));
+    triggers.push_back(new TriggerNode("blink", { NextAction("blink", ACTION_EMERGENCY) }));
     triggers.push_back(new TriggerNode("low health", { NextAction("mana shield", 85.0f) }));
     triggers.push_back(new TriggerNode("fire ward", { NextAction("fire ward", 90.0f) }));
     triggers.push_back(new TriggerNode("frost ward", { NextAction("frost ward", 90.0f) }));
     triggers.push_back(new TriggerNode("enemy is close and no firestarter strategy", { NextAction("frost nova", 50.0f) }));
+    // cmangos MageCcStrategy, here only against players
+    triggers.push_back(new TriggerNode("enemy player ten yards", { NextAction("frost nova", 50.0f) }));
     triggers.push_back(new TriggerNode("enemy too close for spell and no firestarter strategy", { NextAction("blink back", 35.0f) }));
 
     // Mana Threshold Triggers
@@ -124,6 +127,7 @@ void GenericMageStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     // Counterspell / Spellsteal Triggers
     triggers.push_back(new TriggerNode("spellsteal", { NextAction("spellsteal", 40.0f) }));
     triggers.push_back(new TriggerNode("counterspell on enemy healer", { NextAction("counterspell on enemy healer", 40.0f) }));
+    triggers.push_back(new TriggerNode("counterspell", { NextAction("counterspell", 39.0f) }));
 }
 
 void MageCureStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
@@ -140,6 +144,7 @@ void MageBoostStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     if (tab == MAGE_TAB_ARCANE)
     {
         triggers.push_back(new TriggerNode("arcane power", { NextAction("arcane power", 29.0f) }));
+        triggers.push_back(new TriggerNode("presence of mind", { NextAction("presence of mind", 28.8f) }));
         triggers.push_back(new TriggerNode("icy veins", { NextAction("icy veins", 28.5f) }));
         triggers.push_back(new TriggerNode("mirror image", { NextAction("mirror image", 28.0f) }));
     }
@@ -179,6 +184,8 @@ void MageAoeStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     if (tab == MAGE_TAB_ARCANE)
     {
+        // Instant, and from this distance the others would be interrupted by the hits.
+        triggers.push_back(new TriggerNode("melee medium aoe", { NextAction("arcane explosion", 25.0f) }));
         triggers.push_back(new TriggerNode("flamestrike active and medium aoe", { NextAction("blizzard", 24.0f) }));
         triggers.push_back(new TriggerNode("medium aoe", {
                                                      NextAction("flamestrike", 23.0f),

@@ -10,7 +10,17 @@
 #include "ServerFacade.h"
 #include "SharedDefines.h"
 #include "UseItemAction.h"
+#include <algorithm>
 #include <cmath>
+#include <iterator>
+
+// Also on a target that is immune to stuns: it does damage there.
+bool CastDeepFreezeAction::isPossible()
+{
+    SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(AI_VALUE2(uint32, "spell id", spell));
+    return spellInfo && !bot->GetSpellHistory()->HasCooldown(spellInfo->Id) &&
+           !bot->GetSpellHistory()->HasGlobalCooldown(spellInfo);
+}
 
 std::vector<NextAction> CastMoltenArmorAction::getAlternatives()
 {
@@ -151,6 +161,24 @@ Unit* CastFocusMagicOnPartyAction::GetTarget()
     return target;
 }
 
+// Away from the enemy. A stunned mage cannot turn, so it blinks where it looks.
+bool CastBlinkAction::Execute(Event event)
+{
+    Unit* target = AI_VALUE(Unit*, "current target");
+    if (target && !bot->HasUnitState(UNIT_STATE_CONTROLLED))
+        bot->SetOrientation(target->GetAngle(bot));
+
+    return CastBuffSpellAction::Execute(event);
+}
+
+// Only from an enemy that is very close. From the others the mage walks away, to a place without other creatures.
+bool CastBlinkBackAction::isUseful()
+{
+    Unit* target = AI_VALUE(Unit*, "current target");
+    return target && target->IsWithinCombatRange(bot, sPlayerbotAIConfig.TooCloseDistance) &&
+           CastSpellAction::isUseful();
+}
+
 bool CastBlinkBackAction::Execute(Event event)
 {
     Unit* target = AI_VALUE(Unit*, "current target");
@@ -159,4 +187,19 @@ bool CastBlinkBackAction::Execute(Event event)
 
     bot->SetOrientation(bot->GetAngle(target) + M_PI);
     return CastSpellAction::Execute(event);
+}
+
+// From cmangos: a mage that knows the pig, the turtle and so on takes one of them by chance.
+bool CastPolymorphAction::Execute(Event event)
+{
+    constexpr uint32 OTHERS[] = {/*pig*/ 28272, /*turtle*/ 28271, /*black cat*/ 61305, /*rabbit*/ 61721,
+                                 /*turkey*/ 61780};
+    std::vector<uint32> known;
+    std::ranges::copy_if(OTHERS, std::back_inserter(known), [this](uint32 spellId) { return bot->HasSpell(spellId); });
+    Unit* target = GetTarget();
+    if (target && !known.empty() && roll_chance_i(50) &&
+        botAI->CastSpell(known[urand(0, known.size() - 1)], target))
+        return true;
+
+    return CastCrowdControlSpellAction::Execute(event);
 }

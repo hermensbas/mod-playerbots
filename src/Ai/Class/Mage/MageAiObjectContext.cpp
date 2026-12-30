@@ -10,6 +10,8 @@
 #include "FrostFireMageStrategy.h"
 #include "FrostMageStrategy.h"
 #include "GenericMageNonCombatStrategy.h"
+#include "GroupRitualActions.h"
+#include "GroupRitualTriggers.h"
 #include "MageActions.h"
 #include "MageTriggers.h"
 #include "NamedObjectContext.h"
@@ -104,12 +106,14 @@ public:
         creators["arcane power"] = &MageTriggerFactoryInternal::arcane_power;
         creators["presence of mind"] = &MageTriggerFactoryInternal::presence_of_mind;
         creators["fire ward"] = &MageTriggerFactoryInternal::fire_ward;
+        creators["blink"] = &MageTriggerFactoryInternal::blink;
         creators["frost ward"] = &MageTriggerFactoryInternal::frost_ward;
         creators["arcane blast stack"] = &MageTriggerFactoryInternal::arcane_blast_stack;
         creators["mirror image"] = &MageTriggerFactoryInternal::mirror_image;
         creators["frost nova on target"] = &MageTriggerFactoryInternal::frost_nova_on_target;
         creators["frostbite on target"] = &MageTriggerFactoryInternal::frostbite_on_target;
         creators["no focus magic"] = &MageTriggerFactoryInternal::no_focus_magic;
+        creators["slow on enemy player"] = &MageTriggerFactoryInternal::slow_on_enemy_player;
         creators["frostfire bolt"] = &MageTriggerFactoryInternal::frostfire_bolt;
         creators["firestarter"] = &MageTriggerFactoryInternal::firestarter;
         creators["improved scorch"] = &MageTriggerFactoryInternal::improved_scorch;
@@ -119,6 +123,7 @@ public:
         creators["icy veins on cd"] = &MageTriggerFactoryInternal::icy_veins_on_cd;
         creators["deep freeze on cd"] = &MageTriggerFactoryInternal::deep_freeze_on_cd;
         creators["no mana gem"] = &MageTriggerFactoryInternal::NoManaGem;
+        creators["ritual of refreshment"] = &MageTriggerFactoryInternal::ritual_of_refreshment;
         creators["blizzard channel check"] = &MageTriggerFactoryInternal::blizzard_channel_check;
         creators["blast wave off cd"] = &MageTriggerFactoryInternal::blast_wave_off_cd;
         creators["blast wave off cd and medium aoe"] = &MageTriggerFactoryInternal::blast_wave_off_cd_and_medium_aoe;
@@ -131,6 +136,7 @@ private:
     static Trigger* presence_of_mind(PlayerbotAI* botAI) { return new PresenceOfMindTrigger(botAI); }
     static Trigger* frost_ward(PlayerbotAI* botAI) { return new FrostWardTrigger(botAI); }
     static Trigger* fire_ward(PlayerbotAI* botAI) { return new FireWardTrigger(botAI); }
+    static Trigger* blink(PlayerbotAI* botAI) { return new BlinkTrigger(botAI); }
     static Trigger* arcane_power(PlayerbotAI* botAI) { return new ArcanePowerTrigger(botAI); }
     static Trigger* hot_streak(PlayerbotAI* botAI) { return new HotStreakTrigger(botAI); }
     static Trigger* fireball(PlayerbotAI* botAI) { return new FireballTrigger(botAI); }
@@ -159,6 +165,7 @@ private:
     static Trigger* frost_nova_on_target(PlayerbotAI* botAI) { return new FrostNovaOnTargetTrigger(botAI); }
     static Trigger* frostbite_on_target(PlayerbotAI* botAI) { return new FrostbiteOnTargetTrigger(botAI); }
     static Trigger* no_focus_magic(PlayerbotAI* botAI) { return new NoFocusMagicTrigger(botAI); }
+    static Trigger* slow_on_enemy_player(PlayerbotAI* botAI) { return new SnarePlayerTrigger(botAI, "slow"); }
     static Trigger* frostfire_bolt(PlayerbotAI* botAI) { return new FrostfireBoltTrigger(botAI); }
     static Trigger* improved_scorch(PlayerbotAI* botAI) { return new ImprovedScorchTrigger(botAI); }
     static Trigger* firestarter(PlayerbotAI* botAI) { return new FirestarterTrigger(botAI); }
@@ -168,6 +175,10 @@ private:
     static Trigger* icy_veins_on_cd(PlayerbotAI* botAI) { return new IcyVeinsCooldownTrigger(botAI); }
     static Trigger* deep_freeze_on_cd(PlayerbotAI* botAI) { return new DeepFreezeCooldownTrigger(botAI); }
     static Trigger* NoManaGem(PlayerbotAI* botAI) { return new NoManaGemTrigger(botAI); }
+    static Trigger* ritual_of_refreshment(PlayerbotAI* botAI)
+    {
+        return new GroupRitualTrigger(botAI, "ritual of refreshment");
+    }
     static Trigger* blizzard_channel_check(PlayerbotAI* botAI) { return new BlizzardChannelCheckTrigger(botAI); }
     static Trigger* blast_wave_off_cd(PlayerbotAI* botAI) { return new BlastWaveOffCdTrigger(botAI); }
     static Trigger* blast_wave_off_cd_and_medium_aoe(PlayerbotAI* botAI) { return new BlastWaveOffCdTriggerAndMediumAoeTrigger(botAI); }
@@ -194,6 +205,9 @@ public:
         creators["arcane intellect on party"] = &MageAiObjectContextInternal::arcane_intellect_on_party;
         creators["conjure water"] = &MageAiObjectContextInternal::conjure_water;
         creators["conjure food"] = &MageAiObjectContextInternal::conjure_food;
+        creators["conjure refreshment"] = &MageAiObjectContextInternal::conjure_refreshment;
+        creators["ritual of refreshment"] = &MageAiObjectContextInternal::ritual_of_refreshment;
+        creators["arcane explosion"] = &MageAiObjectContextInternal::arcane_explosion;
         creators["conjure mana gem"] = &MageAiObjectContextInternal::conjure_mana_gem;
         creators["molten armor"] = &MageAiObjectContextInternal::molten_armor;
         creators["mage armor"] = &MageAiObjectContextInternal::mage_armor;
@@ -231,6 +245,8 @@ public:
         creators["frost ward"] = &MageAiObjectContextInternal::frost_ward;
         creators["mirror image"] = &MageAiObjectContextInternal::mirror_image;
         creators["focus magic on party"] = &MageAiObjectContextInternal::focus_magic_on_party;
+        creators["slow on snare target"] = &MageAiObjectContextInternal::slow_on_snare_target;
+        creators["blink"] = &MageAiObjectContextInternal::blink;
         creators["blink back"] = &MageAiObjectContextInternal::blink_back;
         creators["use mana sapphire"] = &MageAiObjectContextInternal::use_mana_sapphire;
         creators["use mana emerald"] = &MageAiObjectContextInternal::use_mana_emerald;
@@ -260,6 +276,12 @@ private:
     static Action* arcane_intellect_on_party(PlayerbotAI* botAI) { return new CastArcaneIntellectOnPartyAction(botAI); }
     static Action* conjure_water(PlayerbotAI* botAI) { return new CastConjureWaterAction(botAI); }
     static Action* conjure_food(PlayerbotAI* botAI) { return new CastConjureFoodAction(botAI); }
+    static Action* conjure_refreshment(PlayerbotAI* botAI) { return new CastConjureRefreshmentAction(botAI); }
+    static Action* ritual_of_refreshment(PlayerbotAI* botAI)
+    {
+        return new CastGroupRitualAction(botAI, "ritual of refreshment");
+    }
+    static Action* arcane_explosion(PlayerbotAI* botAI) { return new CastArcaneExplosionAction(botAI); }
     static Action* conjure_mana_gem(PlayerbotAI* botAI) { return new CastConjureManaGemAction(botAI); }
     static Action* molten_armor(PlayerbotAI* botAI) { return new CastMoltenArmorAction(botAI); }
     static Action* mage_armor(PlayerbotAI* botAI) { return new CastMageArmorAction(botAI); }
@@ -292,6 +314,8 @@ private:
     static Action* counterspell_on_enemy_healer(PlayerbotAI* botAI) { return new CastCounterspellOnEnemyHealerAction(botAI); }
     static Action* mirror_image(PlayerbotAI* botAI) { return new CastMirrorImageAction(botAI); }
     static Action* focus_magic_on_party(PlayerbotAI* botAI) { return new CastFocusMagicOnPartyAction(botAI); }
+    static Action* slow_on_snare_target(PlayerbotAI* botAI) { return new CastSlowAction(botAI); }
+    static Action* blink(PlayerbotAI* botAI) { return new CastBlinkAction(botAI); }
     static Action* blink_back(PlayerbotAI* botAI) { return new CastBlinkBackAction(botAI); }
     static Action* use_mana_sapphire(PlayerbotAI* botAI) { return new UseManaSapphireAction(botAI); }
     static Action* use_mana_emerald(PlayerbotAI* botAI) { return new UseManaEmeraldAction(botAI); }

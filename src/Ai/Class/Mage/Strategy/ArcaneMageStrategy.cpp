@@ -61,4 +61,7 @@ void ArcaneMageStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             }
         )
     );
+
+    triggers.push_back(
+        new TriggerNode("slow on enemy player", { NextAction("slow on snare target", ACTION_INTERRUPT) }));
 }
