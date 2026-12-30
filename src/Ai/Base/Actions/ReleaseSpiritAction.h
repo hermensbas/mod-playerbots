@@ -19,10 +19,8 @@ public:
         : Action(botAI, name) {}
 
     bool Execute(Event event) override;
+    void RepairForPlayer();
     void LogRelease(std::string const& releaseType) const;
-
-protected:
-    void IncrementDeathCount() const;
 };
 
 class AutoReleaseSpiritAction : public ReleaseSpiritAction
@@ -35,28 +33,26 @@ public:
     bool isUseful() override;
 
 private:
-    bool HandleBattlegroundSpiritHealer();
+    void HandleBattlegroundSpiritHealer();
     bool ShouldAutoRelease() const;
     bool ShouldDelayBattlegroundRelease() const;
 
     time_t m_bgGossipTime = 0;
 };
 
-class RepopAction : public SpiritHealerAction
+// Gives up on the place where the bot is: it revives and starts again at the start position of its race
+// and class, as in cmangos. A graveyard can be on the same plateau or island as the bot.
+class RepopAction : public Action
 {
 public:
-    RepopAction(PlayerbotAI* botAI, std::string const& name = "repop")
-        : SpiritHealerAction(botAI, name) {}
+    RepopAction(PlayerbotAI* botAI) : Action(botAI, "repop") {}
 
     bool Execute(Event event) override;
     bool isUseful() override;
-
-private:
-    int64 CalculateDeadTime() const;
-    void PerformGraveyardTeleport(GraveyardStruct const* graveyard) const;
 };
 
 // SelfResurrectAction action registration
+
 class SelfResurrectAction : public Action
 {
 public:

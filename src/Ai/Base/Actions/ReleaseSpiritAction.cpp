@@ -19,19 +19,9 @@
 // ReleaseSpiritAction implementation
 bool ReleaseSpiritAction::Execute(Event event)
 {
+    // The client of a player gives this order by itself when the player releases. The living go on.
     if (bot->IsAlive())
-    {
-        if (!bot->InBattleground())
-        {
-            botAI->TellMasterNoFacing(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "release_spirit_not_dead_wait", "I am not dead, will wait here", {}));
-            // -follow in bg is overwriten each tick with +follow
-            // +stay in bg causes stuttering effect as bot is cycled between +stay and +follow each tick
-            botAI->ChangeStrategy("-follow,+stay", BOT_STATE_NON_COMBAT);
-        }
-
         return false;
-    }
 
     if (bot->GetCorpse() && bot->HasPlayerFlag(PLAYER_FLAGS_GHOST))
     {
@@ -46,8 +36,7 @@ bool ReleaseSpiritAction::Execute(Event event)
         : PlayerbotTextMgr::instance().GetBotTextOrDefault("release_spirit_meet_graveyard", "Meet me at the graveyard", {});
     botAI->TellMasterNoFacing(message);
 
-    IncrementDeathCount();
-    bot->DurabilityRepairAll(false, 1.0f, false);
+    RepairForPlayer();
     LogRelease("released");
 
     WorldPacket releasePacket(CMSG_REPOP_REQUEST);
@@ -57,19 +46,11 @@ bool ReleaseSpiritAction::Execute(Event event)
     return true;
 }
 
-void ReleaseSpiritAction::IncrementDeathCount() const
+// A player should not have to think of the gear of the bots in the group. Other bots go to a vendor, as in cmangos.
+void ReleaseSpiritAction::RepairForPlayer()
 {
-    // BG deaths don't count, matching PlayerbotAI::DoNextAction.
-    if (bot->InBattleground())
-        return;
-
-    // Death Count to prevent skeleton piles
-    Player* master = botAI->GetMaster();
-    if (!master || GET_PLAYERBOT_AI(master))
-    {
-        uint32 deathCount = AI_VALUE(uint32, "death count");
-        context->GetValue<uint32>("death count")->Set(deathCount + 1);
-    }
+    if (botAI->HasGameClientMaster())
+        bot->DurabilityRepairAll(false, 1.0f, false);
 }
 
 void ReleaseSpiritAction::LogRelease(std::string const& releaseMsg) const
@@ -87,20 +68,19 @@ void ReleaseSpiritAction::LogRelease(std::string const& releaseMsg) const
 // AutoReleaseSpiritAction implementation
 bool AutoReleaseSpiritAction::Execute(Event /*event*/)
 {
-    IncrementDeathCount();
-    bot->DurabilityRepairAll(false, 1.0f, false);
-    LogRelease("auto released");
+    // In a battleground the ghost waits for the spirit healer, and this action comes again until then.
+    if (!bot->HasPlayerFlag(PLAYER_FLAGS_GHOST))
+    {
+        RepairForPlayer();
+        LogRelease("auto released");
 
-    WorldPacket packet(CMSG_REPOP_REQUEST);
-    packet << uint8(0);
-    bot->GetSession()->HandleRepopRequestOpcode(packet);
-
-    LogRelease("releases spirit");
+        WorldPacket packet(CMSG_REPOP_REQUEST);
+        packet << uint8(0);
+        bot->GetSession()->HandleRepopRequestOpcode(packet);
+    }
 
     if (bot->InBattleground())
-    {
-        return HandleBattlegroundSpiritHealer();
-    }
+        HandleBattlegroundSpiritHealer();
 
     botAI->SetNextCheckDelay(1000);
     return true;
@@ -120,7 +100,7 @@ bool AutoReleaseSpiritAction::isUseful()
     return ShouldAutoRelease();
 }
 
-bool AutoReleaseSpiritAction::HandleBattlegroundSpiritHealer()
+void AutoReleaseSpiritAction::HandleBattlegroundSpiritHealer()
 {
     constexpr uint32_t RESURRECT_DELAY = 15;
     const time_t now = time(nullptr);
@@ -128,11 +108,12 @@ bool AutoReleaseSpiritAction::HandleBattlegroundSpiritHealer()
     if ((now - m_bgGossipTime < RESURRECT_DELAY) &&
         bot->HasAura(SPELL_WAITING_FOR_RESURRECT))
     {
-        return false;
+        return;
     }
 
     float bgRange = 2000.0f;
-    GuidVector npcs = NearestNpcsValue(botAI, bgRange);
+    // Also without line of sight: before the start the graveyard of Warsong Gulch is inside the base.
+    GuidVector npcs = NearestNpcsValue(botAI, bgRange, /*ignoreLos*/ true);
     Unit* spiritHealer = nullptr;
 
     for (auto const& guid : npcs)
@@ -144,7 +125,7 @@ bool AutoReleaseSpiritAction::HandleBattlegroundSpiritHealer()
     }
 
     if (!spiritHealer)
-        return false;
+        return;
 
     if (bot->GetDistance(spiritHealer) >= INTERACTION_DISTANCE)
     {
@@ -164,8 +145,6 @@ bool AutoReleaseSpiritAction::HandleBattlegroundSpiritHealer()
         packet << spiritHealer->GetGUID();
         bot->GetSession()->HandleGossipHelloOpcode(packet);
     }
-
-    return true;
 }
 
 bool AutoReleaseSpiritAction::ShouldAutoRelease() const
@@ -218,38 +197,30 @@ bool AutoReleaseSpiritAction::ShouldDelayBattlegroundRelease() const
 
 bool RepopAction::Execute(Event /*event*/)
 {
-    GraveyardStruct const* graveyard = GetGrave(
-        AI_VALUE(uint32, "death count") > 10 ||
-        CalculateDeadTime() > 30 * MINUTE
-    );
+    LOG_DEBUG("playerbots", "Bot {} <{}> repops from ({:.0f},{:.0f},{:.0f}) map {}", bot->GetGUID().ToString(),
+              bot->GetName(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), bot->GetMapId());
 
-    if (!graveyard)
-        return false;
+    context->GetValue<uint32>("death count")->Set(0);
 
-    PerformGraveyardTeleport(graveyard);
+    if (bot->isDead())
+    {
+        bot->ResurrectPlayer(1.0f);
+        bot->SpawnCorpseBones();
+    }
+
+    botAI->LeaveOrDisbandGroup();
+
+    WorldLocation destination(bot->m_homebindMapId, bot->m_homebindX, bot->m_homebindY, bot->m_homebindZ, 0.0f);
+    if (PlayerInfo const* info = sObjectMgr->GetPlayerInfo(bot->getRace(), bot->getClass()))
+        destination = WorldLocation(info->mapId, info->positionX, info->positionY, info->positionZ, info->orientation);
+
+    botAI->TeleportTo(destination, true);
+    RESET_AI_VALUE(bool, "combat::self target");
+    RESET_AI_VALUE(WorldPosition, "current position");
     return true;
 }
 
-bool RepopAction::isUseful()
-{
-    return !bot->InBattleground();
-}
-
-int64 RepopAction::CalculateDeadTime() const
-{
-    if (Corpse* corpse = bot->GetCorpse())
-        return time(nullptr) - corpse->GetGhostTime();
-
-    return bot->isDead() ? 0 : 60 * MINUTE;
-}
-
-void RepopAction::PerformGraveyardTeleport(GraveyardStruct const* graveyard) const
-{
-    bot->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_TELEPORTED | AURA_INTERRUPT_FLAG_CHANGE_MAP);
-    bot->TeleportTo(graveyard->Map, graveyard->x, graveyard->y, graveyard->z, 0.f);
-    RESET_AI_VALUE(bool, "combat::self target");
-    RESET_AI_VALUE(WorldPosition, "current position");
-}
+bool RepopAction::isUseful() { return !bot->InBattleground() && !botAI->HasGameClientMaster(); }
 
 // SelfResurrectAction implementation for Warlock's Soulstone Resurrection/Shaman's Reincarnation
 bool SelfResurrectAction::Execute(Event /*event*/)
