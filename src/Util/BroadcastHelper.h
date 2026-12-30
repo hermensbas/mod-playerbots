@@ -37,7 +37,12 @@ public:
         TO_LOOKING_FOR_GROUP = 5,
         TO_LOCAL_DEFENSE = 6,
         TO_WORLD_DEFENSE = 7,
-        TO_GUILD_RECRUITMENT = 8
+        TO_GUILD_RECRUITMENT = 8,
+        // Only when a player can hear it, and with _CITY only in a city or an inn.
+        TO_SAY = 9,
+        TO_YELL = 10,
+        TO_SAY_CITY = 11,
+        TO_YELL_CITY = 12
     };
 
     static uint8_t GetLocale();
@@ -91,10 +96,15 @@ public:
         Player* bot,
         Quest const* quest
     );
-    static bool BroadcastKill(
+    static bool BroadcastCreatureKill(
         PlayerbotAI* botAI,
         Player* bot,
         Creature* creature
+    );
+    static bool BroadcastPlayerKill(
+        PlayerbotAI* botAI,
+        Player* bot,
+        Player* victim
     );
     static bool BroadcastLevelup(
         PlayerbotAI* botAI,

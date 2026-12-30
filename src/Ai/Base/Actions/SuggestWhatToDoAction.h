@@ -31,10 +31,6 @@ protected:
     void thunderfury();
 
     std::vector<uint32> GetIncompletedQuests();
-
-private:
-    static std::map<std::string, uint8> factions;
-    const int32_t _dbc_locale;
 };
 
 class SuggestTradeAction : public SuggestWhatToDoAction
@@ -42,6 +38,7 @@ class SuggestTradeAction : public SuggestWhatToDoAction
 public:
     SuggestTradeAction(PlayerbotAI* botAI);
     bool Execute(Event event) override;
+    bool isUseful() override;
 };
 
 class SuggestDungeonAction : public SuggestWhatToDoAction
@@ -50,8 +47,6 @@ public:
     SuggestDungeonAction(PlayerbotAI* botAI);
 
     bool Execute(Event event) override;
-private:
-    static std::map<std::string, uint8> instances;
 };
 
 #endif

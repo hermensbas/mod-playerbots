@@ -8,6 +8,8 @@
 #define PLAYERBOTS_PLAYERBOTTEXTMGR_H
 
 #include "Common.h"
+#include <array>
+#include <atomic>
 #include <map>
 #include <vector>
 
@@ -102,7 +104,8 @@ private:
 
     std::map<std::string, std::vector<BotTextEntry>> botTexts;
     std::map<std::string, uint32> botTextChance;
-    uint32 botTextLocalePriority[TOTAL_LOCALES];
+    // The bots of all maps read them.
+    std::array<std::atomic<uint32>, TOTAL_LOCALES> botTextLocalePriority;
 };
 
 #endif

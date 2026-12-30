@@ -11,8 +11,8 @@ void EmoteStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     if (sPlayerbotAIConfig.RandomBotEmote)
     {
-        triggers.push_back(new TriggerNode("often", { NextAction("talk", 1.0f) }));
-        triggers.push_back(new TriggerNode("seldom", { NextAction("emote", 1.0f) }));
+        triggers.push_back(new TriggerNode("random", { NextAction("emote", 0.5f) }));
+        triggers.push_back(new TriggerNode("seldom", { NextAction("talk", 0.5f) }));
         triggers.push_back(
             new TriggerNode("receive text emote", { NextAction("emote", 10.0f) }));
         triggers.push_back(
@@ -29,7 +29,19 @@ void EmoteStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     if (sPlayerbotAIConfig.EnableGreet)
         triggers.push_back(
-            new TriggerNode("new player nearby", { NextAction("greet", 1.0f) }));
+            new TriggerNode("new player nearby", { NextAction("greet", ACTION_BESIDE_RPG) }));
 
-    triggers.push_back(new TriggerNode("often", { NextAction("rpg mount anim", 1.0f) }));
+    triggers.push_back(new TriggerNode("random", { NextAction("rpg mount anim", ACTION_BESIDE_RPG) }));
+}
+
+void CallForHelpStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
+{
+    // Below what saves the bot, above its damage.
+    constexpr float PRIORITY = ACTION_EMERGENCY - 10.0f;
+    triggers.push_back(new TriggerNode("critical health", { NextAction("say::critical health", PRIORITY + 1.0f),
+                                                            NextAction("emote::helpme", PRIORITY) }));
+    triggers.push_back(new TriggerNode("low health", { NextAction("say::low health", PRIORITY + 1.0f),
+                                                       NextAction("emote::healme", PRIORITY) }));
+    triggers.push_back(new TriggerNode("low mana", { NextAction("say::low mana", PRIORITY + 1.0f),
+                                                     NextAction("emote::oom", PRIORITY) }));
 }

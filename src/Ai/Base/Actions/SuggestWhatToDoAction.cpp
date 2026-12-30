@@ -7,30 +7,85 @@
 #include "SuggestWhatToDoAction.h"
 #include "AiFactory.h"
 #include "BroadcastHelper.h"
-#include "Channel.h"
 #include "ChatHelper.h"
 #include "Event.h"
 #include "ItemVisitors.h"
 #include "Playerbots.h"
 #include "ServerFacade.h"
+#include "SpellMgr.h"
 #include <functional>
+#include <utility>
 
-enum eTalkType
+namespace
 {
-    /*0x18*/ General = ChannelFlags::CHANNEL_FLAG_GENERAL | ChannelFlags::CHANNEL_FLAG_NOT_LFG,
-    /*0x3C*/ Trade = ChannelFlags::CHANNEL_FLAG_CITY | ChannelFlags::CHANNEL_FLAG_GENERAL |
-                     ChannelFlags::CHANNEL_FLAG_NOT_LFG | ChannelFlags::CHANNEL_FLAG_TRADE,
-    /*0x18*/ LocalDefence = ChannelFlags::CHANNEL_FLAG_GENERAL | ChannelFlags::CHANNEL_FLAG_NOT_LFG,
-    /*x038*/ GuildRecruitment =
-        ChannelFlags::CHANNEL_FLAG_CITY | ChannelFlags::CHANNEL_FLAG_GENERAL | ChannelFlags::CHANNEL_FLAG_NOT_LFG,
-    /*0x50*/ LookingForGroup = ChannelFlags::CHANNEL_FLAG_LFG | ChannelFlags::CHANNEL_FLAG_GENERAL
+// The names, and the level from which a bot talks about them.
+using LevelsByName = std::vector<std::pair<std::string, uint8>>;
+
+LevelsByName const FACTIONS = {
+    {"Argent Dawn", 60}, {"Bloodsail Buccaneers", 40}, {"Brood of Nozdormu", 60}, {"Cenarion Circle", 55},
+    {"Darkmoon Faire", 20}, {"Hydraxian Waterlords", 60}, {"Ravenholdt", 20}, {"Thorium Brotherhood", 40},
+    {"Timbermaw Hold", 50}, {"Wintersaber Trainers", 50}, {"Booty Bay", 30}, {"Everlook", 40}, {"Gadgetzan", 50},
+    {"Ratchet", 20}, {"Ashtongue Deathsworn", 70}, {"Cenarion Expedition", 62}, {"The Consortium", 65},
+    {"Honor Hold", 66}, {"Keepers of Time", 68}, {"Netherwing", 65}, {"Ogri'la", 65}, {"The Scale of the Sands", 65},
+    {"Sporeggar", 65}, {"Tranquillien", 10}, {"The Violet Eye", 70}, {"Argent Crusade", 75}, {"Ashen Verdict", 75},
+    {"The Kalu'ak", 72}, {"Kirin Tor", 75}, {"Knights of the Ebon Blade", 77}, {"The Sons of Hodir", 78},
+    {"The Wyrmrest Accord", 77},
 };
 
-std::map<std::string, uint8> SuggestDungeonAction::instances;
-std::map<std::string, uint8> SuggestWhatToDoAction::factions;
+LevelsByName const INSTANCES = {
+    {"Ragefire Chasm", 15}, {"Deadmines", 18}, {"Wailing Caverns", 18}, {"Shadowfang Keep", 25},
+    {"Blackfathom Deeps", 20}, {"Stockade", 20}, {"Gnomeregan", 35}, {"Razorfen Kraul", 35}, {"Maraudon", 50},
+    {"Scarlet Monastery", 40}, {"Uldaman", 45}, {"Dire Maul", 58}, {"Scholomance", 59}, {"Razorfen Downs", 40},
+    {"Stratholme", 59}, {"Zul'Farrak", 45}, {"Blackrock Depths", 55}, {"Temple of Atal'Hakkar", 55},
+    {"Lower Blackrock Spire", 57}, {"Hellfire Citadel", 65}, {"Coilfang Reservoir", 65}, {"Auchindoun", 65},
+    {"Caverns of Time", 68}, {"Tempest Keep", 69}, {"Magister's Terrace", 70}, {"Utgarde Keep", 75},
+    {"The Nexus", 75}, {"Ahn'kahet: The Old Kingdom", 75}, {"Azjol-Nerub", 75}, {"Drak'Tharon Keep", 75},
+    {"Violet Hold", 80}, {"Gundrak", 77}, {"Halls of Stone", 77}, {"Halls of Lightning", 77}, {"Oculus", 77},
+    {"Utgarde Pinnacle", 77}, {"Trial of the Champion", 80}, {"Forge of Souls", 80}, {"Pit of Saron", 80},
+    {"Halls of Reflection", 80},
+};
+
+std::vector<std::string> GetNamesForLevel(LevelsByName const& levels, uint8 level)
+{
+    std::vector<std::string> names;
+    for (auto const& [name, minLevel] : levels)
+        if (level >= minLevel)
+            names.push_back(name);
+
+    return names;
+}
+
+// What the recipes of all professions need. What more recipes need is more often in it.
+std::vector<uint32> const& GetCraftingReagents()
+{
+    static std::vector<uint32> const reagents = []
+    {
+        std::vector<uint32> items;
+        for (SkillLineAbilityEntry const* ability : sSkillLineAbilityStore)
+        {
+            SkillLineEntry const* skill = sSkillLineStore.LookupEntry(ability->SkillLine);
+            if (!skill ||
+                (skill->categoryId != SKILL_CATEGORY_PROFESSION && skill->categoryId != SKILL_CATEGORY_SECONDARY))
+                continue;
+
+            SpellInfo const* spell = sSpellMgr->GetSpellInfo(ability->Spell);
+            if (!spell)
+                continue;
+
+            for (uint8 i = 0; i < MAX_SPELL_REAGENTS; ++i)
+                if (spell->Reagent[i] > 0 && spell->ReagentCount[i])
+                    items.push_back(spell->Reagent[i]);
+        }
+
+        return items;
+    }();
+
+    return reagents;
+}
+}  // namespace
 
 SuggestWhatToDoAction::SuggestWhatToDoAction(PlayerbotAI* botAI, std::string const name)
-    : InventoryAction{botAI, name}, _dbc_locale{sWorld->GetDefaultDbcLocale()}
+    : InventoryAction{botAI, name}
 {
     suggestions.push_back(std::bind(&SuggestWhatToDoAction::specificQuest, this));
     suggestions.push_back(std::bind(&SuggestWhatToDoAction::grindReputation, this));
@@ -38,6 +93,7 @@ SuggestWhatToDoAction::SuggestWhatToDoAction(PlayerbotAI* botAI, std::string con
     suggestions.push_back(std::bind(&SuggestWhatToDoAction::grindMaterials, this));
     suggestions.push_back(std::bind(&SuggestWhatToDoAction::somethingToxic, this));
     suggestions.push_back(std::bind(&SuggestWhatToDoAction::toxicLinks, this));
+    suggestions.push_back(std::bind(&SuggestWhatToDoAction::thunderfury, this));
 }
 
 bool SuggestWhatToDoAction::isUseful()
@@ -73,7 +129,8 @@ std::vector<uint32> SuggestWhatToDoAction::GetIncompletedQuests()
             continue;
 
         QuestStatus status = bot->GetQuestStatus(questId);
-        if (status == QUEST_STATUS_INCOMPLETE || status == QUEST_STATUS_NONE)
+        if ((status == QUEST_STATUS_INCOMPLETE || status == QUEST_STATUS_NONE) &&
+            sObjectMgr->GetQuestTemplate(questId))
             result.push_back(questId);
     }
 
@@ -91,104 +148,19 @@ void SuggestWhatToDoAction::specificQuest()
 
 void SuggestWhatToDoAction::grindMaterials()
 {
-    /*if (bot->GetLevel() <= 5)
+    if (bot->GetLevel() <= 5 || GetCraftingReagents().empty())
         return;
 
-    auto result = CharacterDatabase.Query("SELECT distinct category, multiplier FROM ahbot_category where category not
-    in ('other', 'quest', 'trade', 'reagent') and multiplier > 3 order by multiplier desc limit 10"); if (!result)
-        return;
-
-    std::map<std::string, double> categories;
-    do
-    {
-        Field* fields = result->Fetch();
-        categories[fields[0].Get<std::string>()] = fields[1].Get<float>();
-    } while (result->NextRow());
-
-    for (std::map<std::string, double>::iterator i = categories.begin(); i != categories.end(); ++i)
-    {
-        if (urand(0, 10) < 3)
-        {
-            std::string name = i->first;
-            double multiplier = i->second;
-
-            for (int j = 0; j < ahbot::CategoryList::instance.size(); j++)
-            {
-                ahbot::Category* category = ahbot::CategoryList::instance[j];
-                if (name == category->GetName())
-                {
-                    std::string item = category->GetLabel();
-                    transform(item.begin(), item.end(), item.begin(), ::tolower);
-                    std::ostringstream itemout;
-                    itemout << "|c0000b000" << item << "|r";
-                    item = itemout.str();
-
-                    std::map<std::string, std::string> placeholders;
-                    placeholders["%role"] = chat->formatClass(bot, AiFactory::GetPlayerSpecTab(bot));
-                    placeholders["%category"] = item;
-
-                    spam(PlayerbotTextMgr::instance().GetBotText("suggest_trade", placeholders), urand(0, 1) ? 0x3C : 0x18, !urand(0, 2), !urand(0,
-    3)); return;
-                }
-            }
-        }
-    }*/
+    uint32 const itemId = Acore::Containers::SelectRandomContainerElement(GetCraftingReagents());
+    if (ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId))
+        BroadcastHelper::BroadcastSuggestGrindMaterials(botAI, ChatHelper::FormatItem(proto), bot);
 }
 
 void SuggestWhatToDoAction::grindReputation()
 {
-    if (factions.empty())
-    {
-        factions["Argent Dawn"] = 60;
-        factions["Bloodsail Buccaneers"] = 40;
-        factions["Brood of Nozdormu"] = 60;
-        factions["Cenarion Circle"] = 55;
-        factions["Darkmoon Faire"] = 20;
-        factions["Hydraxian Waterlords"] = 60;
-        factions["Ravenholdt"] = 20;
-        factions["Thorium Brotherhood"] = 40;
-        factions["Timbermaw Hold"] = 50;
-        factions["Wintersaber Trainers"] = 50;
-        factions["Booty Bay"] = 30;
-        factions["Everlook"] = 40;
-        factions["Gadgetzan"] = 50;
-        factions["Ratchet"] = 20;
-
-        factions["Ashtongue Deathsworn"] = 70;
-        factions["Cenarion Expedition"] = 62;
-        factions["The Consortium"] = 65;
-        factions["Honor Hold"] = 66;
-        factions["Keepers of Time"] = 68;
-        factions["Netherwing"] = 65;
-        factions["Ogri'la"] = 65;
-        factions["The Scale of the Sands"] = 65;
-        factions["Sporeggar"] = 65;
-        factions["Tranquillien"] = 10;
-        factions["The Violet Eye"] = 70;
-
-        factions["Argent Crusade"] = 75;
-        factions["Ashen Verdict"] = 75;
-        factions["The Kalu'ak"] = 72;
-        factions["Kirin Tor"] = 75;
-        factions["Knights of the Ebon Blade"] = 77;
-        factions["The Sons of Hodir"] = 78;
-        factions["The Wyrmrest Accord"] = 77;
-    }
-
-    std::vector<std::string> levels;
-    levels.push_back("honored");
-    levels.push_back("revered");
-    levels.push_back("exalted");
-
-    std::vector<std::string> allowedFactions;
-    for (auto it : factions)
-    {
-        if ((int)bot->GetLevel() >= it.second) allowedFactions.push_back(it.first);
-    }
-
-    if (allowedFactions.empty()) return;
-
-    BroadcastHelper::BroadcastSuggestGrindReputation(botAI, levels, allowedFactions, bot);
+    std::vector<std::string> const factions = GetNamesForLevel(FACTIONS, bot->GetLevel());
+    if (!factions.empty())
+        BroadcastHelper::BroadcastSuggestGrindReputation(botAI, {"honored", "revered", "exalted"}, factions, bot);
 }
 
 void SuggestWhatToDoAction::something()
@@ -252,65 +224,20 @@ bool SuggestDungeonAction::Execute(Event /*event*/)
     if (!sPlayerbotAIConfig.RandomBotSuggestDungeons || bot->GetGroup())
         return false;
 
-    if (instances.empty())
-    {
-        instances["Ragefire Chasm"] = 15;
-        instances["Deadmines"] = 18;
-        instances["Wailing Caverns"] = 18;
-        instances["Shadowfang Keep"] = 25;
-        instances["Blackfathom Deeps"] = 20;
-        instances["Stockade"] = 20;
-        instances["Gnomeregan"] = 35;
-        instances["Razorfen Kraul"] = 35;
-        instances["Maraudon"] = 50;
-        instances["Scarlet Monestery"] = 40;
-        instances["Uldaman"] = 45;
-        instances["Dire Maul"] = 58;
-        instances["Scholomance"] = 59;
-        instances["Razorfen Downs"] = 40;
-        instances["Strathholme"] = 59;
-        instances["Zul'Farrak"] = 45;
-        instances["Blackrock Depths"] = 55;
-        instances["Temple of Atal'Hakkar"] = 55;
-        instances["Lower Blackrock Spire"] = 57;
-
-        instances["Hellfire Citidel"] = 65;
-        instances["Coilfang Reservoir"] = 65;
-        instances["Auchindoun"] = 65;
-        instances["Cavens of Time"] = 68;
-        instances["Tempest Keep"] = 69;
-        instances["Magister's Terrace"] = 70;
-
-        instances["Utgarde Keep"] = 75;
-        instances["The Nexus"] = 75;
-        instances["Ahn'kahet: The Old Kingdom"] = 75;
-        instances["Azjol-Nerub"] = 75;
-        instances["Drak'Tharon Keep"] = 75;
-        instances["Violet Hold"] = 80;
-        instances["Gundrak"] = 77;
-        instances["Halls of Stone"] = 77;
-        instances["Halls of Lightning"] = 77;
-        instances["Oculus"] = 77;
-        instances["Utgarde Pinnacle"] = 77;
-        instances["Trial of the Champion"] = 80;
-        instances["Forge of Souls"] = 80;
-        instances["Pit of Saron"] = 80;
-        instances["Halls of Reflection"] = 80;
-    }
-
-    std::vector<std::string> allowedInstances;
-    for (auto it : instances)
-    {
-        if (bot->GetLevel() >= it.second) allowedInstances.push_back(it.first);
-    }
-
-    if (allowedInstances.empty()) return false;
+    std::vector<std::string> allowedInstances = GetNamesForLevel(INSTANCES, bot->GetLevel());
+    if (allowedInstances.empty())
+        return false;
 
     BroadcastHelper::BroadcastSuggestInstance(botAI, allowedInstances, bot);
     return true;
 }
 
 SuggestTradeAction::SuggestTradeAction(PlayerbotAI* botAI) : SuggestWhatToDoAction(botAI, "suggest trade") {}
+
+bool SuggestTradeAction::isUseful()
+{
+    return sRandomPlayerbotMgr.IsRandomBot(bot) && !bot->GetGroup() && !bot->GetInstanceId();
+}
 
 bool SuggestTradeAction::Execute(Event /*event*/)
 {
@@ -360,7 +287,7 @@ bool SuggestTradeAction::Execute(Event /*event*/)
     if (!proto)
         return false;
 
-    uint32 price = proto->SellPrice * sRandomPlayerbotMgr.GetSellMultiplier(bot) * count;
+    uint32 price = proto->SellPrice ? ItemUsageValue::GetSellPrice(bot, proto) * count : 0;
     if (!price)
         return false;
 

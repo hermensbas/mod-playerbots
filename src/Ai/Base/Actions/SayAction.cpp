@@ -5,51 +5,104 @@
  */
 
 #include "SayAction.h"
+#include "AiChat.h"
 #include "AiFactory.h"
 #include "Event.h"
 #include "PlayerbotTextMgr.h"
 #include "Playerbots.h"
+#include "Util.h"
+#include <algorithm>
+#include <array>
 #include <regex>
 #include <string>
+#include <string_view>
+#include <unordered_set>
 
-static const std::unordered_set<std::string> noReplyMsgs = {
-    "join",
-    "leave",
-    "follow",
-    "attack",
-    "pull",
-    "flee",
-    "reset",
-    "reset ai",
-    "all ?",
-    "talents",
-    "talents list",
-    "talents auto",
-    "talk",
-    "stay",
-    "stats",
-    "who",
-    "items",
-    "leave",
-    "join",
-    "repair",
-    "summon",
-    "nc ?",
-    "co ?",
-    "de ?",
-    "dead ?",
-    "follow",
-    "los",
-    "guard",
-    "do accept invitation",
-    "stats",
-    "react ?",
-    "reset strats",
-    "home",
-};
-static const std::unordered_set<std::string> noReplyMsgParts = {
-    "+", "-", "@", "follow target", "focus heal", "cast ", "accept [", "e [", "destroy [", "go zone"};
-static const std::unordered_set<std::string> noReplyMsgStarts = {"e ", "accept ", "cast ", "destroy "};
+namespace
+{
+// Who gives an order to a bot does not wait for a chat. The lists are from cmangos.
+std::unordered_set<std::string> const COMMANDS = {
+    "all ?", "attack", "attack rti", "autogear", "bank", "c", "co ?", "de ?", "dead ?", "do accept invitation",
+    "faction", "flag", "flee", "follow", "formation", "free", "bg free", "give leader", "guard", "guild leave", "help", "home", "items", "join", "jump",
+    "leave", "lfg", "loot", "los", "maintenance", "nc ?", "pet aggressive", "pet defensive", "pet passive",
+    "pet follow", "pet stay", "pet attack", "pet dismiss", "pet call", "pull", "pull rti", "place totems", "quests",
+    "quests co", "quests in", "quests all", "react ?", "release", "repair", "reset", "reset ai", "reset botAI",
+    "reset strats", "revive", "roll feedback", "rtsc", "rtsc cancel", "rtsc select", "skill", "spells", "stats",
+    "stay", "summon", "talents", "talk", "trainer", "trainer learn", "u go", "wander", "who", "where", "auction", "bb",
+    "keep ?", "list ai", "load ai", "save ai", "survey"};
+
+constexpr auto COMMAND_STARTS = std::to_array<std::string_view>({
+    "@", "accept [", "accept |", "all +", "all -", "avoid creature ", "flag ", "formation ", "rpg ", "b [", "b |", "bank -", "bank [", "bank |",
+    "boost target ", "buff target ", "cast ", "co +", "co -", "cs ", "d [", "d |", "dead +", "dead -", "destroy [",
+    "destroy |", "drop ", "e [", "e |", "emote ", "faction ", "focus heal ", "follow target ", "go npc ", "go zone ",
+    "items ", "jump ", "keep ", "mail ", "nc +", "nc -", "outfit ", "pet autocast ", "q [", "q |", "r [", "r |",
+    "ra ", "range ", "react +", "react -", "repair [", "repair |", "revive target ", "rti ", "rtsc go ",
+    "rtsc save ", "rtsc unsave ", "s [", "s |", "sendmail [", "sendmail |", "share [", "share |", "skill ",
+    "skill unlearn ", "speak ", "ss ", "t ", "talents ", "u [", "u |", "ue [", "ue |", "wait for attack time ",
+    "guild promote ", "guild demote ", "ah [", "ah |", "ah bid ", "auction add ", "auction bid ", "auction remove ",
+    "bb [", "bb |", "find [", "find |", "get [", "get |", "glyph ", "go how ", "go to ", "go travel ", "ll ",
+    "load ai ", "order ", "quest reward ", "roll ", "save ai ", "wait "});
+
+constexpr uint32 ITEM_THUNDERFURY = 19019;
+
+bool IsCommand(std::string const& msg)
+{
+    return COMMANDS.contains(msg) ||
+           std::any_of(COMMAND_STARTS.begin(), COMMAND_STARTS.end(),
+                       [&msg](std::string_view start) { return msg.starts_with(start); });
+}
+
+std::string GetAreaName(AreaTableEntry const* area)
+{
+    return area ? PlayerbotAI::GetLocalizedAreaName(area)
+                : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
+}
+
+// What a text can tell about the bot.
+std::map<std::string, std::string> DescribeBot(PlayerbotAI* botAI)
+{
+    Player* bot = botAI->GetBot();
+    return {
+        {"%area_name", GetAreaName(botAI->GetCurrentArea())},
+        {"%zone_name", GetAreaName(botAI->GetCurrentZone())},
+        {"%my_class", ChatHelper::FormatClass(bot->getClass())},
+        {"%my_race", ChatHelper::FormatRace(bot->getRace())},
+        {"%my_level", std::to_string(bot->GetLevel())},
+        {"%my_role", ChatHelper::FormatClass(bot, AiFactory::GetPlayerSpecTab(bot))},
+    };
+}
+
+// In the place where the bot heard the question.
+bool AnswerThere(PlayerbotAI* botAI, ChatChannelSource source, std::string const& text)
+{
+    switch (source)
+    {
+        case SRC_WORLD:
+            return botAI->SayToWorld(text);
+        case SRC_GENERAL:
+            return botAI->SayToChannel(text, ChatChannelId::GENERAL);
+        case SRC_TRADE:
+            return botAI->SayToChannel(text, ChatChannelId::TRADE);
+        case SRC_LOCAL_DEFENSE:
+            return botAI->SayToChannel(text, ChatChannelId::LOCAL_DEFENSE);
+        case SRC_GUILD:
+            return botAI->SayToGuild(text);
+        case SRC_PARTY:
+            return botAI->SayToParty(text);
+        case SRC_SAY:
+            return botAI->Say(text);
+        case SRC_YELL:
+            return botAI->Yell(text);
+        default:
+            return false;
+    }
+}
+
+void Pause(PlayerbotAI* botAI, uint32 maxSeconds)
+{
+    botAI->GetAiObjectContext()->GetValue<time_t>("last said", "chat")->Set(time(nullptr) + urand(5, maxSeconds));
+}
+}  // namespace
 
 SayAction::SayAction(PlayerbotAI* botAI) : Action(botAI, "say"), Qualified() {}
 
@@ -82,11 +135,8 @@ bool SayAction::Execute(Event /*event*/)
         }
     }
 
-    if (bot->GetMap())
-    {
-        if (AreaTableEntry const* zone = sAreaTableStore.LookupEntry(bot->GetMap()->GetZoneId(bot->GetPhaseMask(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ())))
-            placeholders["<subzone>"] = zone->area_name[sWorld->GetDefaultDbcLocale()];
-    }
+    if (AreaTableEntry const* area = botAI->GetCurrentArea())
+        placeholders["<subzone>"] = PlayerbotAI::GetLocalizedAreaName(area);
 
     // set delay before next say
     uint32 nextTime = time(nullptr) + urand(1, 30);
@@ -104,25 +154,14 @@ bool SayAction::Execute(Event /*event*/)
                 members.push_back(member);
         }
 
-        uint32 count = members.size();
-        if (count > 1)
-        {
-            for (uint32 i = 0; i < count * 5; i++)
-            {
-                int i1 = urand(0, count - 1);
-                int i2 = urand(0, count - 1);
-
-                Player* item = members[i1];
-                members[i1] = members[i2];
-                members[i2] = item;
-            }
-        }
+        Acore::Containers::RandomShuffle(members);
 
         int index = 0;
         for (auto& member : members)
         {
             PlayerbotAI* memberAi = GET_PLAYERBOT_AI(member);
-            if (memberAi)
+            // The thread of another map uses the values of its bots at the same moment.
+            if (memberAi && member->FindMap() == bot->FindMap())
                 memberAi->GetAiObjectContext()
                     ->GetValue<time_t>("last said", qualifier)
                     ->Set(nextTime + (20 * ++index) + urand(1, 15));
@@ -134,11 +173,9 @@ bool SayAction::Execute(Event /*event*/)
         return false;
 
     if (text.find("/y ") == 0)
-        bot->Yell(text.substr(3), (bot->GetTeamId() == TEAM_ALLIANCE ? LANG_COMMON : LANG_ORCISH));
-    else
-        bot->Say(text, (bot->GetTeamId() == TEAM_ALLIANCE ? LANG_COMMON : LANG_ORCISH));
+        return botAI->Yell(text.substr(3));
 
-    return true;
+    return botAI->Say(text);
 }
 
 bool SayAction::isUseful()
@@ -149,428 +186,204 @@ bool SayAction::isUseful()
     if (botAI->HasStrategy("silent", BotState::BOT_STATE_NON_COMBAT))
         return false;
 
+    // "All off: a silent server". A bot with a player still tells it what is wrong.
+    if (!sPlayerbotAIConfig.RandomBotTalk && !botAI->HasGameClientMaster())
+        return false;
+
     time_t lastSaid = AI_VALUE2(time_t, "last said", qualifier);
     return (time(nullptr) - lastSaid) > 30;
 }
 
-void ChatReplyAction::ChatReplyDo(Player* bot, uint32& type, uint32& guid1, std::string& msg, std::string& chanName, std::string& name)
+void ChatReplyAction::ChatReplyDo(Player* bot, ChatQueuedReply const& heard)
 {
-    std::string respondsText = "";
+    std::string const& msg = heard.m_msg;
+    std::string const& name = heard.m_name;
+    if (IsCommand(msg))
+        return;
 
-    // if we're just commanding bots around, don't respond...
-    // first one is for exact word matches
-    if (noReplyMsgs.find(msg) != noReplyMsgs.end())
+    PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
+    ChatChannelSource const source = PlayerbotAI::GetChatChannelSource(heard.m_type, heard.m_chanName);
+    if (AiChat::IsUsedBy(botAI) && source != SRC_UNDEFINED &&
+        !sPlayerbotAIConfig.Llm.blockedChannels.contains(source))
     {
-        /*std::ostringstream out;
-        out << "DEBUG ChatReplyDo decided to ignore exact blocklist match" << msg;
-        bot->Say(out.str(), LANG_UNIVERSAL);*/
+        botAI->RunInWorldThread([heard, source](Player* bot)
+                                { GET_PLAYERBOT_AI(bot)->GetAiChat().Answer(heard, source); });
         return;
     }
 
-    // second one is for partial matches like + or - where we change strats
-    if (std::any_of(noReplyMsgParts.begin(), noReplyMsgParts.end(),
-                    [&msg](std::string const& part) { return msg.find(part) != std::string::npos; }))
+    if (!sPlayerbotAIConfig.RandomBotTalk)
+        return;
+
+    if ((StringStartsWithI(msg, "LFG") || StringStartsWithI(msg, "LFM")) &&
+        HandleLFGQuestsReply(botAI, source, msg, name))
+        return;
+
+    if (StringStartsWithI(msg, "WTB") && HandleWTBItemsReply(botAI, source, msg, name))
+        return;
+
+    std::set<uint32> const itemIds = ChatHelper::ExtractAllItemIds(msg);
+    if (StringStartsWithI(msg, sPlayerbotAIConfig.ToxicLinksPrefix) &&
+        (!itemIds.empty() || !ChatHelper::ExtractAllQuestIds(msg).empty()))
     {
-        /*std::ostringstream out;
-        out << "DEBUG ChatReplyDo decided to ignore partial blocklist match" << msg;
-        bot->Say(out.str(), LANG_UNIVERSAL);*/
+        HandleToxicLinksReply(botAI, source);
         return;
     }
 
-    if (std::any_of(noReplyMsgStarts.begin(), noReplyMsgStarts.end(),
-                    [&msg](std::string const& start)
-                    {
-                        return msg.find(start) == 0;  // Check if the start matches the beginning of msg
-                    }))
+    if (itemIds.contains(ITEM_THUNDERFURY))
     {
-        /*std::ostringstream out;
-        out << "DEBUG ChatReplyDo decided to ignore start blocklist match" << msg;
-        bot->Say(out.str(), LANG_UNIVERSAL);*/
+        HandleThunderfuryReply(botAI, source);
         return;
     }
 
-    ChatChannelSource chatChannelSource = GET_PLAYERBOT_AI(bot)->GetChatChannelSource(bot, type, chanName);
-    if ((msg.starts_with("LFG") || msg.starts_with("LFM")) && HandleLFGQuestsReply(bot, chatChannelSource, msg, name))
-    {
-        return;
-    }
-
-    if (msg.starts_with("WTB") && HandleWTBItemsReply(bot, chatChannelSource, msg, name))
-    {
-        return;
-    }
-
-    //toxic links
-    if (msg.starts_with(sPlayerbotAIConfig.ToxicLinksPrefix)
-        && (GET_PLAYERBOT_AI(bot)->GetChatHelper()->ExtractAllItemIds(msg).size() > 0 || GET_PLAYERBOT_AI(bot)->GetChatHelper()->ExtractAllQuestIds(msg).size() > 0))
-    {
-        HandleToxicLinksReply(bot, chatChannelSource);
-        return;
-    }
-
-    //thunderfury
-    if (GET_PLAYERBOT_AI(bot)->GetChatHelper()->ExtractAllItemIds(msg).count(19019))
-    {
-        HandleThunderfuryReply(bot, chatChannelSource);
-        return;
-    }
-
-    auto messageRepy = GenerateReplyMessage(bot, msg, guid1, name);
-    SendGeneralResponse(bot, chatChannelSource, messageRepy, name);
+    SendGeneralResponse(botAI, source, GenerateReplyMessage(bot, msg, heard.m_guid1, name), name);
 }
 
-bool ChatReplyAction::HandleThunderfuryReply(Player* bot, ChatChannelSource chatChannelSource)
+void ChatReplyAction::HandleThunderfuryReply(PlayerbotAI* botAI, ChatChannelSource source)
 {
     std::map<std::string, std::string> placeholders;
-    const auto thunderfury = sObjectMgr->GetItemTemplate(19019);
-    placeholders["%thunderfury_link"] = GET_PLAYERBOT_AI(bot)->GetChatHelper()->FormatItem(thunderfury);
+    placeholders["%thunderfury_link"] = ChatHelper::FormatItem(sObjectMgr->GetItemTemplate(ITEM_THUNDERFURY));
 
-    std::string responseMessage = PlayerbotTextMgr::instance().GetBotText("thunderfury_spam", placeholders);
+    if (source == SRC_WORLD || source == SRC_GENERAL || source == SRC_YELL)
+        AnswerThere(botAI, source, PlayerbotTextMgr::instance().GetBotText("thunderfury_spam", placeholders));
 
-    switch (chatChannelSource)
-    {
-        case ChatChannelSource::SRC_WORLD:
-        {
-            GET_PLAYERBOT_AI(bot)->SayToWorld(responseMessage);
-            break;
-        }
-        case ChatChannelSource::SRC_GENERAL:
-        {
-            GET_PLAYERBOT_AI(bot)->SayToChannel(responseMessage, ChatChannelId::GENERAL);
-            break;
-        }
-        default:
-            break;
-    }
-
-    GET_PLAYERBOT_AI(bot)->GetAiObjectContext()->GetValue<time_t>("last said", "chat")->Set(time(0) + urand(5, 25));
-    return true;
+    Pause(botAI, 25);
 }
 
-bool ChatReplyAction::HandleToxicLinksReply(Player* bot, ChatChannelSource chatChannelSource)
+void ChatReplyAction::HandleToxicLinksReply(PlayerbotAI* botAI, ChatChannelSource source)
 {
-    //quests
-    std::vector<uint32> incompleteQuests;
-    for (uint16 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
+    Player* bot = botAI->GetBot();
+    std::vector<Quest const*> incompleteQuests;
+    for (uint32 const questId : botAI->GetAllCurrentQuestIds())
     {
-        uint32 questId = bot->GetQuestSlotQuestId(slot);
-        if (!questId)
+        QuestStatus const status = bot->GetQuestStatus(questId);
+        if (status != QUEST_STATUS_INCOMPLETE && status != QUEST_STATUS_NONE)
             continue;
 
-        QuestStatus status = bot->GetQuestStatus(questId);
-        if (status == QUEST_STATUS_INCOMPLETE || status == QUEST_STATUS_NONE)
-            incompleteQuests.push_back(questId);
+        if (Quest const* quest = sObjectMgr->GetQuestTemplate(questId))
+            incompleteQuests.push_back(quest);
     }
 
-    //items
-    std::vector<Item*> botItems = GET_PLAYERBOT_AI(bot)->GetInventoryAndEquippedItems();
-
-    std::map<std::string, std::string> placeholders;
-    placeholders["%random_inventory_item_link"] = botItems.size() > 0 ? GET_PLAYERBOT_AI(bot)->GetChatHelper()->FormatItem(botItems[rand() % botItems.size()]->GetTemplate()) : PlayerbotTextMgr::instance().GetBotText("string_empty_link");
+    std::map<std::string, std::string> placeholders = DescribeBot(botAI);
     placeholders["%prefix"] = sPlayerbotAIConfig.ToxicLinksPrefix;
 
-    if (incompleteQuests.size() > 0)
-    {
-        Quest const* quest = sObjectMgr->GetQuestTemplate(incompleteQuests[rand() % incompleteQuests.size()]);
-        placeholders["%random_taken_quest_or_item_link"] = GET_PLAYERBOT_AI(bot)->GetChatHelper()->FormatQuest(quest);
-    }
-    else
-    {
-        placeholders["%random_taken_quest_or_item_link"] = placeholders["%random_inventory_item_link"];
-    }
+    std::vector<Item*> const items = botAI->GetInventoryAndEquippedItems();
+    placeholders["%random_inventory_item_link"] =
+        items.empty() ? PlayerbotTextMgr::instance().GetBotText("string_empty_link")
+                      : ChatHelper::FormatItem(Acore::Containers::SelectRandomContainerElement(items)->GetTemplate());
+    placeholders["%random_taken_quest_or_item_link"] =
+        incompleteQuests.empty()
+            ? placeholders["%random_inventory_item_link"]
+            : ChatHelper::FormatQuest(Acore::Containers::SelectRandomContainerElement(incompleteQuests));
 
-    placeholders["%my_role"] = ChatHelper::FormatClass(bot, AiFactory::GetPlayerSpecTab(bot));
-    AreaTableEntry const* current_area = GET_PLAYERBOT_AI(bot)->GetCurrentArea();
-    AreaTableEntry const* current_zone = GET_PLAYERBOT_AI(bot)->GetCurrentZone();
-    placeholders["%area_name"] = current_area ? PlayerbotAI::GetLocalizedAreaName(current_area) : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
-    placeholders["%zone_name"] = current_zone ? PlayerbotAI::GetLocalizedAreaName(current_zone) : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
-    placeholders["%my_class"] = GET_PLAYERBOT_AI(bot)->GetChatHelper()->FormatClass(bot->getClass());
-    placeholders["%my_race"] = GET_PLAYERBOT_AI(bot)->GetChatHelper()->FormatRace(bot->getRace());
-    placeholders["%my_level"] = std::to_string(bot->GetLevel());
-
-    switch (chatChannelSource)
+    switch (source)
     {
-        case ChatChannelSource::SRC_WORLD:
-        {
-            GET_PLAYERBOT_AI(bot)->SayToWorld(PlayerbotTextMgr::instance().GetBotText("suggest_toxic_links", placeholders));
+        case SRC_WORLD:
+        case SRC_GENERAL:
+        case SRC_GUILD:
+        case SRC_SAY:
+        case SRC_YELL:
+        case SRC_PARTY:
+            AnswerThere(botAI, source, PlayerbotTextMgr::instance().GetBotText("suggest_toxic_links", placeholders));
             break;
-        }
-        case ChatChannelSource::SRC_GENERAL:
-        {
-            GET_PLAYERBOT_AI(bot)->SayToChannel(PlayerbotTextMgr::instance().GetBotText("suggest_toxic_links", placeholders), ChatChannelId::GENERAL);
-            break;
-        }
-        case ChatChannelSource::SRC_GUILD:
-        {
-            GET_PLAYERBOT_AI(bot)->SayToGuild(PlayerbotTextMgr::instance().GetBotText("suggest_toxic_links", placeholders));
-            break;
-        }
         default:
             break;
     }
 
-    GET_PLAYERBOT_AI(bot)->GetAiObjectContext()->GetValue<time_t>("last said", "chat")->Set(time(0) + urand(5, 60));
-
-    return true;
+    Pause(botAI, 60);
 }
-bool ChatReplyAction::HandleWTBItemsReply(Player* bot, ChatChannelSource chatChannelSource, std::string& msg, std::string& name)
-{
-    auto messageItemIds = GET_PLAYERBOT_AI(bot)->GetChatHelper()->ExtractAllItemIds(msg);
 
-    if (messageItemIds.empty())
-    {
+// True when the message has links of items: then it needs no other answer.
+bool ChatReplyAction::HandleWTBItemsReply(PlayerbotAI* botAI, ChatChannelSource source, std::string const& msg,
+                                          std::string const& name)
+{
+    std::set<uint32> const itemIds = ChatHelper::ExtractAllItemIds(msg);
+    if (itemIds.empty())
         return false;
-    }
 
-    std::set<uint32> matchingItemIds;
+    std::string links;
+    for (uint32 const itemId : itemIds)
+        if (botAI->HasItemInInventory(itemId))
+            links += ChatHelper::FormatItem(sObjectMgr->GetItemTemplate(itemId),
+                                            botAI->GetInventoryItemsCountWithId(itemId)) + " ";
 
-    for (auto messageItemId : messageItemIds)
+    if (links.empty())
+        return true;
+
+    std::map<std::string, std::string> placeholders = DescribeBot(botAI);
+    placeholders["%other_name"] = name;
+    placeholders["%formatted_item_links"] = links;
+
+    if (source == SRC_WORLD || source == SRC_GENERAL || source == SRC_TRADE)
     {
-        if (GET_PLAYERBOT_AI(bot)->HasItemInInventory(messageItemId))
-        {
-            matchingItemIds.insert(messageItemId);
-        }
+        if (urand(0, 1))
+            AnswerThere(botAI, source,
+                        PlayerbotTextMgr::instance().GetBotText("response_wtb_items_channel", placeholders));
+        else
+            botAI->Whisper(PlayerbotTextMgr::instance().GetBotText("response_wtb_items_whisper", placeholders), name);
     }
 
-    if (!matchingItemIds.empty())
-    {
-        std::map<std::string, std::string> placeholders;
-        placeholders["%other_name"] = name;
-        AreaTableEntry const* current_area = GET_PLAYERBOT_AI(bot)->GetCurrentArea();
-        AreaTableEntry const* current_zone = GET_PLAYERBOT_AI(bot)->GetCurrentZone();
-        placeholders["%area_name"] = current_area ? PlayerbotAI::GetLocalizedAreaName(current_area) : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
-        placeholders["%zone_name"] = current_zone ? PlayerbotAI::GetLocalizedAreaName(current_zone) : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
-        placeholders["%my_class"] = GET_PLAYERBOT_AI(bot)->GetChatHelper()->FormatClass(bot->getClass());
-        placeholders["%my_race"] = GET_PLAYERBOT_AI(bot)->GetChatHelper()->FormatRace(bot->getRace());
-        placeholders["%my_level"] = std::to_string(bot->GetLevel());
-        placeholders["%my_role"] = ChatHelper::FormatClass(bot, AiFactory::GetPlayerSpecTab(bot));
-        placeholders["%formatted_item_links"] = "";
-
-        for (auto matchingItemId : matchingItemIds)
-        {
-            ItemTemplate const* proto = sObjectMgr->GetItemTemplate(matchingItemId);
-            placeholders["%formatted_item_links"] += GET_PLAYERBOT_AI(bot)->GetChatHelper()->FormatItem(proto, GET_PLAYERBOT_AI(bot)->GetInventoryItemsCountWithId(matchingItemId));
-            placeholders["%formatted_item_links"] += " ";
-        }
-
-        switch (chatChannelSource)
-        {
-            case ChatChannelSource::SRC_WORLD:
-            {
-                //may reply to the same channel or whisper
-                if (urand(0, 1))
-                {
-                    std::string responseMessage = PlayerbotTextMgr::instance().GetBotText("response_wtb_items_channel", placeholders);
-                    GET_PLAYERBOT_AI(bot)->SayToWorld(responseMessage);
-                }
-                else
-                {
-                    std::string responseMessage = PlayerbotTextMgr::instance().GetBotText("response_wtb_items_whisper", placeholders);
-                    GET_PLAYERBOT_AI(bot)->Whisper(responseMessage, name);
-                }
-                break;
-            }
-            case ChatChannelSource::SRC_GENERAL:
-            {
-                //may reply to the same channel or whisper
-                if (urand(0, 1))
-                {
-                    std::string responseMessage = PlayerbotTextMgr::instance().GetBotText("response_wtb_items_channel", placeholders);
-                    GET_PLAYERBOT_AI(bot)->SayToChannel(responseMessage, ChatChannelId::GENERAL);
-                }
-                else
-                {
-                    std::string responseMessage = PlayerbotTextMgr::instance().GetBotText("response_wtb_items_whisper", placeholders);
-                    GET_PLAYERBOT_AI(bot)->Whisper(responseMessage, name);
-                }
-                break;
-            }
-            case ChatChannelSource::SRC_TRADE:
-            {
-                //may reply to the same channel or whisper
-                if (urand(0, 1))
-                {
-                    std::string responseMessage = PlayerbotTextMgr::instance().GetBotText("response_wtb_items_channel", placeholders);
-                    GET_PLAYERBOT_AI(bot)->SayToChannel(responseMessage, ChatChannelId::TRADE);
-                }
-                else
-                {
-                    std::string responseMessage = PlayerbotTextMgr::instance().GetBotText("response_wtb_items_whisper", placeholders);
-                    GET_PLAYERBOT_AI(bot)->Whisper(responseMessage, name);
-                }
-                break;
-            }
-            default:
-            break;
-        }
-        GET_PLAYERBOT_AI(bot)->GetAiObjectContext()->GetValue<time_t>("last said", "chat")->Set(time(0) + urand(5, 60));
-    }
-
+    Pause(botAI, 60);
     return true;
 }
-bool ChatReplyAction::HandleLFGQuestsReply(Player* bot, ChatChannelSource chatChannelSource, std::string& msg, std::string& name)
-{
-    auto messageQuestIds = GET_PLAYERBOT_AI(bot)->GetChatHelper()->ExtractAllQuestIds(msg);
 
-    if (messageQuestIds.empty())
-    {
+// True when the message has links of quests: then it needs no other answer.
+bool ChatReplyAction::HandleLFGQuestsReply(PlayerbotAI* botAI, ChatChannelSource source, std::string const& msg,
+                                           std::string const& name)
+{
+    std::set<uint32> const questIds = ChatHelper::ExtractAllQuestIds(msg);
+    if (questIds.empty())
         return false;
-    }
 
-    auto botQuestIds = GET_PLAYERBOT_AI(bot)->GetAllCurrentQuestIds();
-    std::set<uint32> matchingQuestIds;
-    for (auto botQuestId : botQuestIds)
-    {
-        if (messageQuestIds.count(botQuestId) != 0)
-        {
-            matchingQuestIds.insert(botQuestId);
-        }
-    }
+    std::string links;
+    for (uint32 const questId : botAI->GetAllCurrentQuestIds())
+        if (questIds.contains(questId))
+            if (Quest const* quest = sObjectMgr->GetQuestTemplate(questId))
+                links += ChatHelper::FormatQuest(quest);
 
-    if (!matchingQuestIds.empty())
-    {
-        std::map<std::string, std::string> placeholders;
-        placeholders["%other_name"] = name;
-        AreaTableEntry const* current_area = GET_PLAYERBOT_AI(bot)->GetCurrentArea();
-        AreaTableEntry const* current_zone = GET_PLAYERBOT_AI(bot)->GetCurrentZone();
-        placeholders["%area_name"] = current_area ? PlayerbotAI::GetLocalizedAreaName(current_area) : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
-        placeholders["%zone_name"] = current_zone ? PlayerbotAI::GetLocalizedAreaName(current_zone) : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
-        placeholders["%my_class"] = GET_PLAYERBOT_AI(bot)->GetChatHelper()->FormatClass(bot->getClass());
-        placeholders["%my_race"] = GET_PLAYERBOT_AI(bot)->GetChatHelper()->FormatRace(bot->getRace());
-        placeholders["%my_level"] = std::to_string(bot->GetLevel());
-        placeholders["%my_role"] = ChatHelper::FormatClass(bot, AiFactory::GetPlayerSpecTab(bot));
-        placeholders["%quest_links"] = "";
-        for (auto matchingQuestId : matchingQuestIds)
-        {
-            Quest const* quest = sObjectMgr->GetQuestTemplate(matchingQuestId);
-            placeholders["%quest_links"] += GET_PLAYERBOT_AI(bot)->GetChatHelper()->FormatQuest(quest);
-        }
+    if (links.empty())
+        return true;
 
-        switch (chatChannelSource)
-        {
-            case ChatChannelSource::SRC_WORLD:
-            {
-                //may reply to the same channel or whisper
-                if (urand(0, 1))
-                {
-                    std::string responseMessage = PlayerbotTextMgr::instance().GetBotText("response_lfg_quests_channel", placeholders);
-                    GET_PLAYERBOT_AI(bot)->SayToWorld(responseMessage);
-                }
-                else
-                {
-                    std::string responseMessage = PlayerbotTextMgr::instance().GetBotText("response_lfg_quests_whisper", placeholders);
-                    GET_PLAYERBOT_AI(bot)->Whisper(responseMessage, name);
-                }
-                break;
-            }
-            case ChatChannelSource::SRC_GENERAL:
-            {
-                //may reply to the same channel or whisper
-                if (urand(0, 1))
-                {
-                    std::string responseMessage = PlayerbotTextMgr::instance().GetBotText("response_lfg_quests_channel", placeholders);
-                    GET_PLAYERBOT_AI(bot)->SayToChannel(responseMessage, ChatChannelId::GENERAL);
-                }
-                else
-                {
-                    std::string responseMessage = PlayerbotTextMgr::instance().GetBotText("response_lfg_quests_whisper", placeholders);
-                    GET_PLAYERBOT_AI(bot)->Whisper(responseMessage, name);
-                }
-                break;
-            }
-            case ChatChannelSource::SRC_LOOKING_FOR_GROUP:
-            {
-                //do not reply to the chat
-                //may whisper
-                std::string responseMessage = PlayerbotTextMgr::instance().GetBotText("response_lfg_quests_whisper", placeholders);
-                GET_PLAYERBOT_AI(bot)->Whisper(responseMessage, name);
-                break;
-            }
-            default:
-            break;
-        }
-        GET_PLAYERBOT_AI(bot)->GetAiObjectContext()->GetValue<time_t>("last said", "chat")->Set(time(0) + urand(5, 25));
-    }
+    std::map<std::string, std::string> placeholders = DescribeBot(botAI);
+    placeholders["%other_name"] = name;
+    placeholders["%quest_links"] = links;
 
+    std::string const suffix = botAI->GetBot()->GetGroup() ? "_in_group" : "";
+    if ((source == SRC_WORLD || source == SRC_GENERAL) && urand(0, 1))
+        AnswerThere(botAI, source,
+                    PlayerbotTextMgr::instance().GetBotText("response_lfg_quests_channel" + suffix, placeholders));
+    else if (source == SRC_WORLD || source == SRC_GENERAL || source == SRC_LOOKING_FOR_GROUP)
+        botAI->Whisper(PlayerbotTextMgr::instance().GetBotText("response_lfg_quests_whisper" + suffix, placeholders),
+                       name);
+
+    Pause(botAI, 25);
     return true;
 }
 
-bool ChatReplyAction::SendGeneralResponse(Player* bot, ChatChannelSource chatChannelSource, std::string& responseMessage, std::string& name)
+void ChatReplyAction::SendGeneralResponse(PlayerbotAI* botAI, ChatChannelSource source, std::string const& response,
+                                          std::string const& name)
 {
-    // send responds
-    switch (chatChannelSource)
+    switch (source)
     {
-        case ChatChannelSource::SRC_WORLD:
-        {
-            //may reply to the same channel or whisper
-            GET_PLAYERBOT_AI(bot)->SayToWorld(responseMessage);
+        case SRC_WORLD:
+        case SRC_LOCAL_DEFENSE:
+        case SRC_SAY:
+        case SRC_YELL:
+        case SRC_GUILD:
+            AnswerThere(botAI, source, response);
             break;
-        }
-        case ChatChannelSource::SRC_GENERAL:
-        {
-            //may reply to the same channel 80% or whisper
-            if (urand(0, 100) < 80)
-                GET_PLAYERBOT_AI(bot)->SayToChannel(responseMessage, ChatChannelId::GENERAL);
-            else
-                GET_PLAYERBOT_AI(bot)->Whisper(responseMessage, name);
+        case SRC_GENERAL:
+        case SRC_WHISPER:
+            botAI->Whisper(response, name);
             break;
-        }
-        case ChatChannelSource::SRC_TRADE:
-        {
-            //do not reply to the chat
-            //may whisper
-            break;
-        }
-        case ChatChannelSource::SRC_LOCAL_DEFENSE:
-        {
-            //may reply to the same channel or whisper
-            GET_PLAYERBOT_AI(bot)->SayToChannel(responseMessage, ChatChannelId::LOCAL_DEFENSE);
-            break;
-        }
-        case ChatChannelSource::SRC_WORLD_DEFENSE:
-        {
-            //may whisper
-            break;
-        }
-        case ChatChannelSource::SRC_LOOKING_FOR_GROUP:
-        {
-            //do not reply to the chat
-            break;
-        }
-        case ChatChannelSource::SRC_GUILD_RECRUITMENT:
-        {
-            //do not reply to the chat
-            break;
-        }
-        case ChatChannelSource::SRC_WHISPER:
-        {
-            GET_PLAYERBOT_AI(bot)->Whisper(responseMessage, name);
-            break;
-        }
-        case ChatChannelSource::SRC_SAY:
-        {
-            GET_PLAYERBOT_AI(bot)->Say(responseMessage);
-            break;
-        }
-        case ChatChannelSource::SRC_YELL:
-        {
-            GET_PLAYERBOT_AI(bot)->Yell(responseMessage);
-            break;
-        }
-        case ChatChannelSource::SRC_GUILD:
-        {
-            GET_PLAYERBOT_AI(bot)->SayToGuild(responseMessage);
-            break;
-        }
         default:
             break;
     }
-    GET_PLAYERBOT_AI(bot)->GetAiObjectContext()->GetValue<time_t>("last said", "chat")->Set(time(0) + urand(5, 25));
 
-    return true;
+    Pause(botAI, 25);
 }
 
-std::string ChatReplyAction::GenerateReplyMessage(Player* bot, std::string& incomingMessage, uint32& guid1, std::string& name)
+std::string ChatReplyAction::GenerateReplyMessage(Player* bot, std::string const& incomingMessage, uint32 guid1,
+                                                  std::string const& name)
 {
     ChatReplyType replyType = REPLY_NOT_UNDERSTAND; // default not understand
 
@@ -1019,7 +832,8 @@ std::string ChatReplyAction::GenerateReplyMessage(Player* bot, std::string& inco
         }
     }
 
-    if (!found)
+    // From cmangos: "hi" with the name of the bot mostly gets an answer about the name.
+    if (!found || urand(0, 4))
     {
         // Name Responds
         if (incomingMessage.find(bot->GetName()) != std::string::npos)
@@ -1027,7 +841,7 @@ std::string ChatReplyAction::GenerateReplyMessage(Player* bot, std::string& inco
             replyType = REPLY_NAME;
             found = true;
         }
-        else  // Does not understand
+        else if (!found)  // Does not understand
         {
             replyType = REPLY_NOT_UNDERSTAND;
             found = true;
@@ -1037,7 +851,10 @@ std::string ChatReplyAction::GenerateReplyMessage(Player* bot, std::string& inco
     // load text if needed
     if (respondsText.empty())
     {
-        respondsText = PlayerbotTextMgr::instance().GetBotText(replyType, name);
+        std::map<std::string, std::string> placeholders;
+        placeholders["%s"] = name;
+        placeholders["%zone_name"] = GetAreaName(GET_PLAYERBOT_AI(bot)->GetCurrentZone());
+        respondsText = PlayerbotTextMgr::instance().GetBotText(replyType, placeholders);
     }
 
     if (respondsText.size() > 255)
@@ -1046,4 +863,44 @@ std::string ChatReplyAction::GenerateReplyMessage(Player* bot, std::string& inco
     }
 
     return respondsText;
+}
+
+bool ChatReplyAction::isUseful() { return !botAI->HasStrategy("silent", BotState::BOT_STATE_NON_COMBAT); }
+
+bool SpeakAction::Execute(Event event)
+{
+    std::string const param = event.getParam();
+    if (param.empty())
+        return false;
+
+    std::string const place = param.substr(0, 3);
+    std::string const text = param.size() > place.size() ? param.substr(place.size()) : "";
+    if (place == "/s ")
+        return botAI->Say(text, true);
+
+    if (place == "/y ")
+        return botAI->Yell(text, true);
+
+    if (place == "/p ")
+        return botAI->SayToParty(text, true);
+
+    if (place == "/g ")
+        return botAI->SayToGuild(text, true);
+
+    if (place == "/r ")
+        return botAI->SayToRaid(text);
+
+    if (place == "/1 ")
+        return botAI->SayToChannel(text, ChatChannelId::GENERAL);
+
+    if (place == "/2 ")
+        return botAI->SayToChannel(text, ChatChannelId::TRADE);
+
+    if (place == "/3 ")
+        return botAI->SayToChannel(text, ChatChannelId::LOCAL_DEFENSE);
+
+    if (place == "/4 ")
+        return botAI->SayToChannel(text, ChatChannelId::LOOKING_FOR_GROUP);
+
+    return botAI->Say(param, true);
 }

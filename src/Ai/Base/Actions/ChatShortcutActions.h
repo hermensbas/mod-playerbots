@@ -20,6 +20,7 @@ public:
     void SetReturnPosition(float x, float y, float z);
     void ResetStayPosition();
     void SetStayPosition(float x, float y, float z);
+    void SetGuardPosition(float x, float y, float z);
 };
 
 class FollowChatShortcutAction : public MovementAction
@@ -35,6 +36,36 @@ class StayChatShortcutAction : public PositionsResetAction
 {
 public:
     StayChatShortcutAction(PlayerbotAI* botAI) : PositionsResetAction(botAI, "stay chat shortcut") {}
+
+    bool Execute(Event event) override;
+    bool isUsefulWithoutControl() override { return true; }
+};
+
+// Follows loosely (from cmangos).
+class WanderChatShortcutAction : public PositionsResetAction
+{
+public:
+    WanderChatShortcutAction(PlayerbotAI* botAI) : PositionsResetAction(botAI, "wander chat shortcut") {}
+
+    bool Execute(Event event) override;
+    bool isUsefulWithoutControl() override { return true; }
+};
+
+/// The end of follow, stay and guard: the bot does its own things.
+class FreeChatShortcutAction : public PositionsResetAction
+{
+public:
+    FreeChatShortcutAction(PlayerbotAI* botAI) : PositionsResetAction(botAI, "free chat shortcut") {}
+
+    bool Execute(Event event) override;
+    bool isUsefulWithoutControl() override { return true; }
+};
+
+// Stays around this place and comes back to it after a fight (from cmangos).
+class GuardChatShortcutAction : public PositionsResetAction
+{
+public:
+    GuardChatShortcutAction(PlayerbotAI* botAI) : PositionsResetAction(botAI, "guard chat shortcut") {}
 
     bool Execute(Event event) override;
     bool isUsefulWithoutControl() override { return true; }

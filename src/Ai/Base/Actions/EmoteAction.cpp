@@ -8,6 +8,7 @@
 #include "Event.h"
 #include "Playerbots.h"
 #include "ServerFacade.h"
+#include <mutex>
 
 std::map<std::string, uint32> EmoteActionBase::emotes;
 std::map<std::string, uint32> EmoteActionBase::textEmotes;
@@ -15,8 +16,9 @@ char* strstri(char const* haystack, char const* needle);
 
 EmoteActionBase::EmoteActionBase(PlayerbotAI* botAI, std::string const name) : Action(botAI, name)
 {
-    if (emotes.empty())
-        InitEmotes();
+    // Bots of several maps come here at the same time.
+    static std::once_flag initialized;
+    std::call_once(initialized, [this] { InitEmotes(); });
 }
 
 EmoteAction::EmoteAction(PlayerbotAI* botAI) : EmoteActionBase(botAI, "emote"), Qualified() {}
@@ -83,11 +85,25 @@ void EmoteActionBase::InitEmotes()
     textEmotes["charge"] = 305;
     textEmotes["help"] = 307;
     textEmotes["train"] = 264;
+    textEmotes["joke"] = TEXT_EMOTE_JOKE;
+    textEmotes["silly"] = TEXT_EMOTE_JOKE;
+    textEmotes["anecdote"] = TEXT_EMOTE_JOKE;
+    textEmotes["cry"] = TEXT_EMOTE_CRY;
+    textEmotes["jk"] = TEXT_EMOTE_JK;
+    textEmotes["introduce"] = TEXT_EMOTE_INTRODUCE;
+    textEmotes["hug"] = TEXT_EMOTE_HUG;
+    textEmotes["kneel"] = TEXT_EMOTE_KNEEL;
+    textEmotes["kiss"] = TEXT_EMOTE_KISS;
+    textEmotes["point"] = TEXT_EMOTE_POINT;
+    textEmotes["roar"] = TEXT_EMOTE_ROAR;
+    textEmotes["rude"] = TEXT_EMOTE_RUDE;
+    textEmotes["chicken"] = TEXT_EMOTE_CHICKEN;
+    textEmotes["flirt"] = TEXT_EMOTE_FLIRT;
 }
 
 bool EmoteActionBase::Emote(Unit* target, uint32 type, bool textEmote)
 {
-    if (target && !bot->HasInArc(static_cast<float>(M_PI), target, sPlayerbotAIConfig.SightDistance))
+    if (target && !bot->HasInArc(static_cast<float>(M_PI), target))
         bot->SetFacingToObject(target);
 
     ObjectGuid oldSelection = bot->GetTarget();
@@ -99,7 +115,7 @@ bool EmoteActionBase::Emote(Unit* target, uint32 type, bool textEmote)
         if (player)
         {
             PlayerbotAI* playerBotAI = GET_PLAYERBOT_AI(player);
-            if (playerBotAI && !player->HasInArc(static_cast<float>(M_PI), bot, sPlayerbotAIConfig.SightDistance))
+            if (playerBotAI && !player->HasInArc(static_cast<float>(M_PI), bot))
             {
                 player->SetFacingToObject(bot);
             }
@@ -110,15 +126,16 @@ bool EmoteActionBase::Emote(Unit* target, uint32 type, bool textEmote)
     {
         WorldPacket data(SMSG_TEXT_EMOTE);
         data << type;
-        data << GetNumberOfEmoteVariants((TextEmotes)type, bot->getRace(), bot->getGender());
+        data << GetRandomEmoteVariant((TextEmotes)type, bot);
         data << ((bot->GetTarget() && urand(0, 1)) ? bot->GetTarget() : ObjectGuid::Empty);
         bot->GetSession()->HandleTextEmoteOpcode(data);
     }
     else
         bot->HandleEmoteCommand(type);
 
+    // For a player SetTarget does nothing.
     if (oldSelection)
-        bot->SetTarget(oldSelection);
+        bot->SetSelection(oldSelection);
 
     return true;
 }
@@ -617,7 +634,7 @@ bool EmoteActionBase::ReceiveEmote(Player* source, uint32 emote, bool verbal)
             break;
     }
 
-    if (source && !bot->isMoving() && !bot->HasInArc(static_cast<float>(M_PI), source, sPlayerbotAIConfig.FarDistance))
+    if (source && !bot->isMoving() && !bot->HasInArc(static_cast<float>(M_PI), source))
         ServerFacade::instance().SetFacingTo(bot, source);
 
     if (verbal)
@@ -633,7 +650,7 @@ bool EmoteActionBase::ReceiveEmote(Player* source, uint32 emote, bool verbal)
     {
         WorldPacket data(SMSG_TEXT_EMOTE);
         data << textEmote;
-        data << GetNumberOfEmoteVariants((TextEmotes)textEmote, bot->getRace(), bot->getGender());
+        data << GetRandomEmoteVariant((TextEmotes)textEmote, bot);
         data << ((source && urand(0, 1)) ? source->GetGUID() : ObjectGuid::Empty);
         bot->GetSession()->HandleTextEmoteOpcode(data);
     }
@@ -653,6 +670,7 @@ bool EmoteAction::Execute(Event event)
 
     Player* pSource = nullptr;
     bool isReact = false;
+    bool isTarget = false;
     if (!p.empty() && p.GetOpcode() == SMSG_TEXT_EMOTE)
     {
         isReact = true;
@@ -666,10 +684,12 @@ bool EmoteAction::Execute(Event event)
         if (namlen > 1)
             p >> nam;
 
+        isTarget = nam.find(bot->GetName()) != std::string::npos;
+
         pSource = ObjectAccessor::FindPlayer(source);
-        if (pSource && (pSource->GetGUID() != bot->GetGUID()) &&
-            ((urand(0, 1) && bot->HasInArc(static_cast<float>(M_PI), pSource, 10.0f)) ||
-             (namlen > 1 && strstri(bot->GetName().c_str(), nam.c_str()))))
+        bool const isTalkOrEat = text_emote == TEXT_EMOTE_TALK || text_emote == TEXT_EMOTE_TALKEX ||
+                                 text_emote == TEXT_EMOTE_TALKQ || text_emote == TEXT_EMOTE_EAT;
+        if (pSource && pSource != bot && !isTalkOrEat)
         {
             /*LOG_INFO("playerbots", "Bot {} {}:{} <{}> received SMSG_TEXT_EMOTE {} from player {} <{}>",
                 bot->GetGUID().ToString().c_str(), bot->GetTeamId() == TEAM_ALLIANCE ? "A" : "H", bot->GetLevel(),
@@ -687,13 +707,15 @@ bool EmoteAction::Execute(Event event)
         p.rpos(0);
         p >> emoteId >> source;
 
+        // From cmangos: only who the player looks at, and nearby.
+        constexpr float ANSWER_DISTANCE = 10.0f;
         pSource = ObjectAccessor::FindPlayer(source);
-        if (pSource && pSource != bot && ServerFacade::instance().GetDistance2d(bot, pSource) < sPlayerbotAIConfig.FarDistance &&
-            emoteId != EMOTE_ONESHOT_NONE)
+        if (pSource && pSource != bot && bot->GetDistance2d(pSource) < ANSWER_DISTANCE &&
+            emoteId != EMOTE_ONESHOT_NONE && emoteId != EMOTE_ONESHOT_EAT)
         {
             if ((pSource->GetGUID() != bot->GetGUID()) &&
                 (pSource->GetTarget() == bot->GetGUID() ||
-                 (urand(0, 1) && bot->HasInArc(static_cast<float>(M_PI), pSource, 10.0f))))
+                 (urand(0, 1) && pSource->HasInArc(static_cast<float>(M_PI), bot))))
             {
                 /*LOG_INFO("playerbots", "Bot {} {}:{} <{}> received SMSG_EMOTE {} from player {} <{}>",
                     bot->GetGUID().ToString().c_str(), bot->GetTeamId() == TEAM_ALLIANCE ? "A" : "H", bot->GetLevel(),
@@ -730,13 +752,26 @@ bool EmoteAction::Execute(Event event)
     if (isReact && !emote)
         return false;
 
+    // From cmangos: a bot nearly always answers a player, and seldom another bot. Otherwise one emote in a busy place
+    // starts dozens of others, and each of them the next ones.
+    if (isReact)
+    {
+        if (botAI->HasGameClientMaster())
+            return false;
+
+        if (sPlayerbotAIConfig.IsInRandomAccountList(pSource->GetSession()->GetAccountId()))
+        {
+            if (time(nullptr) < AI_VALUE2(time_t, "last emote", qualifier) || urand(0, 20) || urand(0, 30))
+                return false;
+        }
+        else if (!isTarget && urand(0, 4))
+            return false;
+    }
+
     std::string param = event.getParam();
     if ((!isReact && param.empty()) || emote)
     {
-        // time_t lastEmote = AI_VALUE2(time_t, "last emote", qualifier); //not used, line marked for removal.
-        botAI->GetAiObjectContext()
-            ->GetValue<time_t>("last emote", qualifier)
-            ->Set(time(nullptr) + urand(1000, sPlayerbotAIConfig.RepeatDelay) / 1000);
+        botAI->GetAiObjectContext()->GetValue<time_t>("last emote", qualifier)->Set(time(nullptr) + urand(5, 25));
         param = qualifier;
     }
 
@@ -752,7 +787,7 @@ bool EmoteAction::Execute(Event event)
     {
         WorldPacket data(SMSG_TEXT_EMOTE);
         data << textEmotes[param];
-        data << GetNumberOfEmoteVariants((TextEmotes)textEmotes[param], bot->getRace(), bot->getGender());
+        data << GetRandomEmoteVariant((TextEmotes)textEmotes[param], bot);
         data << ((bot->GetTarget() && urand(0, 1)) ? bot->GetTarget() : ObjectGuid::Empty);
         bot->GetSession()->HandleTextEmoteOpcode(data);
         return true;
@@ -871,6 +906,11 @@ uint32 TalkAction::GetRandomEmote(Unit* unit, bool textEmote)
     }
 
     return types[urand(0, types.size() - 1)];
+}
+
+uint32 EmoteActionBase::GetRandomEmoteVariant(TextEmotes emote, Player* player)
+{
+    return urand(0, GetNumberOfEmoteVariants(emote, player->getRace(), player->getGender()) - 1);
 }
 
 uint32 EmoteActionBase::GetNumberOfEmoteVariants(TextEmotes emote, uint8 Race, uint8 Gender)
@@ -1437,4 +1477,16 @@ uint32 EmoteActionBase::GetNumberOfEmoteVariants(TextEmotes emote, uint8 Race, u
     }
 
     return 1;
+}
+
+bool RpgMountAnimAction::isUseful()
+{
+    return AI_VALUE2(bool, "mounted", "self target") && !AI_VALUE2(bool, "moving", "self target");
+}
+
+bool RpgMountAnimAction::Execute(Event /*event*/)
+{
+    WorldPacket packet;
+    bot->GetSession()->HandleMountSpecialAnimOpcode(packet);
+    return true;
 }

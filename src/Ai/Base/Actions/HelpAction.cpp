@@ -6,12 +6,10 @@
 
 #include "HelpAction.h"
 #include "AiObjectContext.h"
-#include "ChatActionContext.h"
+#include "ChatCommandHandlerStrategy.h"
+#include "ChatTriggerContext.h"
 #include "Event.h"
-
-HelpAction::HelpAction(PlayerbotAI* botAI) : Action(botAI, "help") { chatContext = new ChatActionContext(); }
-
-HelpAction::~HelpAction() { delete chatContext; }
+#include "Playerbots.h"
 
 bool HelpAction::Execute(Event /*event*/)
 {
@@ -22,31 +20,50 @@ bool HelpAction::Execute(Event /*event*/)
 
 void HelpAction::TellChatCommands()
 {
-    std::ostringstream out;
-    out << "Whisper any of: ";
-    out << CombineSupported(chatContext->supports());
-    out << ", [item], [quest] or [object] link";
-    botAI->TellError(out.str());
+    // The words that the strategy "chat" listens to. One without a trigger for the chat does nothing.
+    std::set<std::string> const known = ChatTriggerContext().supports();
+    std::vector<TriggerNode*> triggers;
+    ChatCommandHandlerStrategy(botAI).InitTriggers(triggers);
+
+    std::set<std::string> commands;
+    for (TriggerNode* trigger : triggers)
+    {
+        if (known.contains(trigger->getName()))
+            commands.insert(trigger->getName());
+
+        delete trigger;
+    }
+
+    // This one is in the strategy of the class.
+    if (bot->IsClass(CLASS_DEATH_KNIGHT))
+        commands.insert("runeforge");
+
+    TellList("Whisper any of", commands);
+    botAI->TellMaster("Also a link to an item, a quest or an object");
 }
 
 void HelpAction::TellStrategies()
 {
-    std::ostringstream out;
-    out << "Possible strategies (co/nc/dead commands): ";
-    out << CombineSupported(botAI->GetAiObjectContext()->GetSupportedStrategies());
-    botAI->TellError(out.str());
+    TellList("Strategies for co, nc and de", botAI->GetAiObjectContext()->GetSupportedStrategies());
 }
 
-std::string const HelpAction::CombineSupported(std::set<std::string> commands)
+void HelpAction::TellList(std::string const& title, std::set<std::string> const& words)
 {
-    std::ostringstream out;
-
-    for (std::set<std::string>::iterator i = commands.begin(); i != commands.end();)
+    constexpr std::size_t MAX_LENGTH = 240;
+    std::string line = title + ": ";
+    bool isFirst = true;
+    for (std::string const& word : words)
     {
-        out << *i;
-        if (++i != commands.end())
-            out << ", ";
+        if (line.size() + word.size() + 2 > MAX_LENGTH)
+        {
+            botAI->TellMaster(line);
+            line.clear();
+            isFirst = true;
+        }
+
+        line += (isFirst ? "" : ", ") + word;
+        isFirst = false;
     }
 
-    return out.str();
+    botAI->TellMaster(line);
 }

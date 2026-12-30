@@ -307,9 +307,10 @@ ItemIds ChatHelper::parseItems(std::string const text)
             break;
 
         std::string const idC = text.substr(pos, endPos - pos);
-        auto id = atol(idC.c_str());
+        uint32 const id = atol(idC.c_str());
         pos = endPos;
-        if (id)
+        // Somebody can write any number into a link.
+        if (sObjectMgr->GetItemTemplate(id))
             itemIds.insert(id);
     }
 
@@ -790,7 +791,11 @@ std::string const ChatHelper::FormatClass(Player* player, int8 spec)
     return out.str();
 }
 
-std::string const ChatHelper::FormatClass(uint8 cls) { return classes[cls]; }
+std::string const ChatHelper::FormatClass(uint8 cls)
+{
+    auto const name = classes.find(cls);
+    return name != classes.end() ? name->second : "";
+}
 
 std::string const ChatHelper::FormatRace(uint8 race)
 {

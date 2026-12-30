@@ -20,4 +20,14 @@ public:
     std::string const getName() override { return "emote"; }
 };
 
+// From cmangos ("custom::say"): a player beside them hears a fight. With RandomBotTalk, not in a battleground.
+class CallForHelpStrategy : public Strategy
+{
+public:
+    CallForHelpStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
+
+    void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    std::string const getName() override { return "call for help"; }
+};
+
 #endif

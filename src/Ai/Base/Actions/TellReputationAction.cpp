@@ -99,7 +99,7 @@ bool TellReputationAction::Execute(Event event)
     }
 
     Player* master = GetMaster();
-    if (!master)
+    if (!botAI->IsSafe(master))
         return false;
 
     ObjectGuid selection = master->GetTarget();

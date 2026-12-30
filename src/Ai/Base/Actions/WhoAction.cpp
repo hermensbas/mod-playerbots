@@ -58,7 +58,7 @@ bool WhoAction::Execute(Event event)
     }
 
     std::string const tell = out.str();
-    if (tell.empty())
+    if (tell.empty() || botAI->HasStrategy("silent", BOT_STATE_NON_COMBAT))
         return false;
 
     // ignore random bot chat filter
@@ -73,10 +73,10 @@ std::string const WhoAction::QueryTrade(std::string const text)
     std::vector<Item*> items = InventoryAction::parseItems(text);
     for (Item* sell : items)
     {
-        int32 sellPrice =
-            sell->GetTemplate()->SellPrice * sRandomPlayerbotMgr.GetSellMultiplier(bot) * sell->GetCount();
-        if (!sellPrice)
+        if (!sell->GetTemplate()->SellPrice)
             continue;
+
+        int32 const sellPrice = ItemUsageValue::GetSellPrice(bot, sell->GetTemplate()) * sell->GetCount();
 
         out << "Selling " << chat->FormatItem(sell->GetTemplate(), sell->GetCount()) << " for "
             << chat->formatMoney(sellPrice);

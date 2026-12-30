@@ -5,6 +5,7 @@
  */
 
 #include "ChatShortcutActions.h"
+#include "BotMovementFlags.h"
 #include "Event.h"
 #include "Formations.h"
 #include "PlayerbotTextMgr.h"
@@ -43,15 +44,23 @@ void PositionsResetAction::SetStayPosition(float x, float y, float z)
     posMap["stay"] = pos;
 }
 
+void PositionsResetAction::SetGuardPosition(float x, float y, float z)
+{
+    PositionMap& posMap = context->GetValue<PositionMap&>("position")->Get();
+    posMap["guard"].Set(x, y, z, bot->GetMapId());
+}
+
 bool FollowChatShortcutAction::Execute(Event /*event*/)
 {
     Player* master = GetMaster();
     if (!master)
         return false;
 
-    // botAI->Reset();
+    // It lets go of its enemy, its loot and its cast.
+    botAI->Reset();
+    botAI->rpgInfo.EndOrder();  // the end of an earlier order, such as "rpg status go city"
     botAI->ChangeStrategy("+follow,-passive,-grind,-move from group", BOT_STATE_NON_COMBAT);
-    botAI->ChangeStrategy("-stay,-follow,-passive,-grind,-move from group", BOT_STATE_COMBAT);
+    botAI->ChangeStrategy("-stay,-guard,-follow,-passive,-grind,-move from group", BOT_STATE_COMBAT);
     botAI->GetAiObjectContext()->GetValue<GuidVector>("prioritized targets")->Reset();
 
     PositionMap& posMap = context->GetValue<PositionMap&>("position")->Get();
@@ -77,8 +86,9 @@ bool FollowChatShortcutAction::Execute(Event /*event*/)
                 return false;
 
             MovementPriority priority = botAI->GetState() == BOT_STATE_COMBAT ? MovementPriority::MOVEMENT_COMBAT : MovementPriority::MOVEMENT_NORMAL;
+            bool const isExact = !BotMovementFlags::StaysBelow(bot, master);  // as FollowAction
             moved = MoveTo(loc.GetMapId(), loc.GetPositionX(), loc.GetPositionY(), loc.GetPositionZ(), false, false, false,
-                        true, priority);
+                        isExact, priority);
         }
 
         if (bot->GetPet())
@@ -122,6 +132,7 @@ bool StayChatShortcutAction::Execute(Event /*event*/)
         return false;
 
     botAI->Reset();
+    botAI->rpgInfo.EndOrder();
     botAI->ChangeStrategy("+stay,-passive,-move from group", BOT_STATE_NON_COMBAT);
     botAI->ChangeStrategy("+stay,-follow,-passive,-move from group", BOT_STATE_COMBAT);
 
@@ -130,6 +141,62 @@ bool StayChatShortcutAction::Execute(Event /*event*/)
 
     botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
         "staying", "Staying", {}));
+    return true;
+}
+
+bool WanderChatShortcutAction::Execute(Event /*event*/)
+{
+    if (!GetMaster())
+        return false;
+
+    botAI->Reset();
+    botAI->rpgInfo.EndOrder();
+    // Also the end of "grind", as "follow" is.
+    botAI->ChangeStrategy("+wander,-passive,-grind,-move from group", BOT_STATE_NON_COMBAT);
+    botAI->ChangeStrategy("-follow,-stay,-guard,-passive,-grind,-move from group", BOT_STATE_COMBAT);
+    ResetReturnPosition();
+    ResetStayPosition();
+
+    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("wandering", "Wandering", {}));
+    return true;
+}
+
+bool FreeChatShortcutAction::Execute(Event /*event*/)
+{
+    if (!GetMaster())
+        return false;
+
+    botAI->Reset();
+    botAI->rpgInfo.EndOrder();
+    botAI->ChangeStrategy("-follow,-wander,-stay,-guard,-passive,-move from group", BOT_STATE_NON_COMBAT);
+    botAI->ChangeStrategy("-follow,-stay,-guard,-passive,-move from group", BOT_STATE_COMBAT);
+    // An altbot does not have them.
+    for (std::string const strategy : {"rpg", "grind"})
+        if (!botAI->HasStrategy(strategy, BOT_STATE_NON_COMBAT))
+            botAI->ChangeStrategy("+" + strategy, BOT_STATE_NON_COMBAT);
+
+    ResetReturnPosition();
+    ResetStayPosition();
+
+    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("free_moving", "I do my own things now", {}));
+    return true;
+}
+
+bool GuardChatShortcutAction::Execute(Event /*event*/)
+{
+    if (!GetMaster())
+        return false;
+
+    botAI->Reset();
+    botAI->rpgInfo.EndOrder();
+    // Each one takes "follow" and "stay" away.
+    botAI->ChangeStrategy("+guard,-passive,-move from group", BOT_STATE_NON_COMBAT);
+    botAI->ChangeStrategy("+guard,-passive,-move from group", BOT_STATE_COMBAT);
+
+    SetReturnPosition(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+    SetGuardPosition(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+
+    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("guarding", "Guarding", {}));
     return true;
 }
 
@@ -241,7 +308,7 @@ bool MaxDpsChatShortcutAction::Execute(Event /*event*/)
 
     botAI->Reset();
 
-    botAI->ChangeStrategy("-threat,-conserve mana,-cast time,+dps debuff,+boost", BOT_STATE_COMBAT);
+    botAI->ChangeStrategy("-threat,-save mana,-cast time,+dps debuff,+boost", BOT_STATE_COMBAT);
     botAI->TellMaster("Max DPS!");
 
     return true;

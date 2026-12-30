@@ -23,6 +23,8 @@ public:
     EmoteActionBase(PlayerbotAI* botAI, std::string const name);
 
     static uint32 GetNumberOfEmoteVariants(TextEmotes emote, uint8 race, uint8 gender);
+    // The voice of a text emote: 0 is the first one.
+    static uint32 GetRandomEmoteVariant(TextEmotes emote, Player* player);
 
 protected:
     bool Emote(Unit* target, uint32 type, bool textEmote = false);
@@ -49,6 +51,16 @@ public:
 
     bool Execute(Event event) override;
     static uint32 GetRandomEmote(Unit* unit, bool textEmote = false);
+};
+
+// The special animation of the mount, for a rider that stands.
+class RpgMountAnimAction : public Action
+{
+public:
+    RpgMountAnimAction(PlayerbotAI* botAI) : Action(botAI, "rpg mount anim") {}
+
+    bool Execute(Event event) override;
+    bool isUseful() override;
 };
 
 #endif

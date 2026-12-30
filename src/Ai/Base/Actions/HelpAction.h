@@ -8,24 +8,23 @@
 #define PLAYERBOTS_HELPACTION_H
 
 #include "Action.h"
-#include "NamedObjectContext.h"
+#include <set>
+#include <string>
 
 class PlayerbotAI;
 
 class HelpAction : public Action
 {
 public:
-    HelpAction(PlayerbotAI* botAI);
+    HelpAction(PlayerbotAI* botAI) : Action(botAI, "help") {}
 
-    virtual ~HelpAction();
     bool Execute(Event event) override;
 
 private:
     void TellChatCommands();
     void TellStrategies();
-    std::string const CombineSupported(std::set<std::string> commands);
-
-    NamedObjectContext<Action>* chatContext;
+    // In several messages: the chat window cuts off a long one.
+    void TellList(std::string const& title, std::set<std::string> const& words);
 };
 
 #endif

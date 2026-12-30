@@ -12,6 +12,7 @@
 #include "PlayerbotAI.h"
 
 class PlayerbotAI;
+
 class SayAction : public Action, public Qualified
 {
 public:
@@ -20,25 +21,37 @@ public:
     bool Execute(Event event) override;
     bool isUseful() override;
     std::string const getName() override { return "say::" + qualifier; }
-
-private:
-    static std::map<std::string, std::vector<std::string>> stringTable;
-    static std::map<std::string, uint32> probabilityTable;
 };
 
+/// What a bot answers when somebody says something near it, to it or in one of its channels (from cmangos).
 class ChatReplyAction : public Action
 {
 public:
     ChatReplyAction(PlayerbotAI* botAI) : Action(botAI, "chat message") {}
-    virtual bool Execute(Event /*event*/) { return true; }
-    bool isUseful() { return true; }
+    bool Execute(Event /*event*/) override { return true; }
+    bool isUseful() override;
 
-    static void ChatReplyDo(Player* bot, uint32& type, uint32& guid1, std::string& msg, std::string& chanName, std::string& name);
-    static bool HandleThunderfuryReply(Player* bot, ChatChannelSource chatChannelSource);
-    static bool HandleToxicLinksReply(Player* bot, ChatChannelSource chatChannelSource);
-    static bool HandleWTBItemsReply(Player* bot, ChatChannelSource chatChannelSource, std::string& msg, std::string& name);
-    static bool HandleLFGQuestsReply(Player* bot, ChatChannelSource chatChannelSource, std::string& msg, std::string& name);
-    static bool SendGeneralResponse(Player* bot, ChatChannelSource chatChannelSource, std::string& responseMessage, std::string& name);
-    static std::string GenerateReplyMessage(Player* bot, std::string& incomingMessage, uint32& guid1, std::string& name);
+    static void ChatReplyDo(Player* bot, ChatQueuedReply const& heard);
+
+private:
+    static void HandleThunderfuryReply(PlayerbotAI* botAI, ChatChannelSource source);
+    static void HandleToxicLinksReply(PlayerbotAI* botAI, ChatChannelSource source);
+    static bool HandleWTBItemsReply(PlayerbotAI* botAI, ChatChannelSource source, std::string const& msg,
+                                    std::string const& name);
+    static bool HandleLFGQuestsReply(PlayerbotAI* botAI, ChatChannelSource source, std::string const& msg,
+                                     std::string const& name);
+    static void SendGeneralResponse(PlayerbotAI* botAI, ChatChannelSource source, std::string const& response,
+                                    std::string const& name);
+    static std::string GenerateReplyMessage(Player* bot, std::string const& incomingMessage, uint32 guid1,
+                                            std::string const& name);
 };
+
+/// The command "speak": the bot says the text, after "/s", "/y", "/p", "/r", "/g" or the number of a channel ("/1").
+class SpeakAction : public Action
+{
+public:
+    SpeakAction(PlayerbotAI* botAI) : Action(botAI, "speak") {}
+    bool Execute(Event event) override;
+};
+
 #endif
