@@ -42,7 +42,6 @@ public:
     bool isPossible() override { return true; }
     bool Mount();
 
-    static void CompleteDismount(Player* bot);
     static void LoadPreferredMounts();
 
 private:
@@ -54,12 +53,14 @@ private:
     float CalculateDismountDistance() const;
     float CalculateMountDistance() const;
     void Dismount();
-    void ClearStaleFlightFlags();
+    // For a random bot: whether it goes to a place that is worth a mount, and whether it is there.
+    bool IsOnTrip() const;
+    bool IsAtGoal() const;
+    bool CanRunInForm() const;
     bool ShouldFollowMasterMountState(Player* master, bool noAttackers, bool shouldMount) const;
     bool ShouldDismountForMaster(Player* master) const;
     int32 CalculateMasterMountSpeed(Player* master) const;
-    bool CheckForSwiftMount() const;
-    std::map<uint32, std::map<int32, std::vector<uint32>>> GetAllMountSpells() const;
+    int32 GetGroupRidingSkill() const;
     bool TryForms(Player* master, int32 masterMountType, int32 masterSpeed) const;
     bool TryPreferredMount(Player* master) const;
     uint32 GetMountType(Player* master) const;

@@ -1,0 +1,29 @@
+/*
+ * This file is part of the mod-playerbots module for AzerothCore. See AUTHORS file for Copyright
+ * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
+ * or (at your option) any later version.
+ */
+
+#ifndef PLAYERBOTS_JUMPACTION_H
+#define PLAYERBOTS_JUMPACTION_H
+
+#include "JumpArc.h"
+#include "MovementActions.h"
+#include "NamedObjectContext.h"
+
+// A jump for the look of it, from cmangos: in place, "forward", "back" or "random". The jumps down after a player or an
+// enemy are in MovementAction::JumpDown.
+class JumpAction : public MovementAction, public Qualified
+{
+public:
+    JumpAction(PlayerbotAI* botAI) : MovementAction(botAI, "jump"), Qualified() {}
+
+    bool Execute(Event event) override;
+    bool isUseful() override;
+
+private:
+    // `isOnItsWay`: the bot goes on with its way after the jump.
+    JumpArc GetArc(float angle, float speed, bool isOnItsWay) const;
+};
+
+#endif
