@@ -125,7 +125,8 @@ the code:
 
 - No timer of your own when a trigger by chance or the interval of a value does it.
 - When you need one: keep the last time as `uint32` from `getMSTime()`, and compare with `GetMSTimeDiffToNow`. It is
-  safe when the counter starts again after 49 days.
+  safe when the counter starts again after 49 days. For an end that you keep: `MsBefore(now, end)` (`Helpers.h`). Never
+  `now < end`, and never `last + time > now`.
 - Do not count turns: a turn is 0.1 or 3 seconds.
 - Test with `BotActiveAlone = 100` and SmartScale off, or most bots pause while you measure. Then again with the
   default settings.

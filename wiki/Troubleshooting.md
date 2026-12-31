@@ -35,7 +35,7 @@ Look in the list, or press `Ctrl+F` and search for the text that you see.
 | What you see | Why | What to do |
 |---|---|---|
 | A change does nothing | You changed the file with `.dist` | Change `playerbots.conf` in `etc/modules` |
-| Still nothing | The setting needs a restart | Restart the server |
+| Still nothing | The server did not read it yet | Type `.playerbots rndbot reload`. Some settings need a restart |
 | Old settings do nothing | The names changed: `AiPlayerbot.` is now `Playerbots.` | Begin with a [new file](Playerbot-Configuration.md#old-settings) |
 | Changes in `playerbots-ah.conf` do nothing | That file is gone | Put them in `playerbots.conf`, part AUCTION HOUSE |
 | `.playerbots` is an unknown command | The module is not in the server | Put it in `modules/mod-playerbots`, and compile again |
@@ -54,7 +54,7 @@ Look in the list, or press `Ctrl+F` and search for the text that you see.
 | A bot is stuck | | Whisper `summon` |
 | Your bots react late | The server is too slow for more: look at **Mean** in `.server info` | [Speed](install-mod-playerbots-performance-and-config.md). A lower `ReactDelay` does not help |
 | A bot is suddenly gone | It had nothing to do, and went to another place. That happens after 30 to 40 minutes at the earliest, and never next to a player | Nothing. Bots in your group stay |
-| The levels of the bots do not follow the brackets | They change slowly: a few bots at a time, and not next to a player | Wait an hour |
+| The levels of the bots do not follow the brackets | They change slowly: a few bots at a time, and not next to a player or in the group of one | Wait an hour |
 | Many bots do not reach the same place | A travel node is missing there | [Add one](playerbots-travelnode-system.md#bots-cannot-reach-a-place) |
 | A bot does not want to join | Its level or your equipment | `GroupInvitationPermission = 2`, `GearScoreCheck = 0` |
 | Bots do not talk | The chat is off by default | [The five lines](install-mod-playerbots-and-config-settings.md#step-3-playerbotsconf) |

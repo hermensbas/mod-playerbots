@@ -104,7 +104,7 @@ The place of the crash is often not the place of the mistake: memory was damaged
    today" proves nothing.
 
 The usual mistakes, and how to prevent them:
-[four ways to crash](systems/core.md#four-ways-to-crash-and-how-to-prevent-them).
+[five ways to crash](systems/core.md#five-ways-to-crash-and-how-to-prevent-them).
 
 ## After a freeze
 

@@ -21,10 +21,10 @@ first. This table is for the others.
 | **A journey** | `MovementAction::MoveTo2` | `MovementAction::JourneyTo`, in `MovementActionsTravel.cpp` |
 | One walk | `MovementAction::MoveTo` | The same, in `MovementActions.cpp` |
 | Ships | `MoveOnTransport`, `RideUpdate`, `UseTransport` | `HandleSpecialMovement`, `LeaveTransport` |
-| Flying | `MovementAction::FlyDirect` | The same, and `Mgr/Move/FlightPath` |
-| The path itself | The core: `PathFinder` | `Mgr/Move/BotPathGenerator` |
-| Positions | `WorldPosition`, `GuidPosition` | Both in `Mgr/Travel/TravelMgr.h` |
-| Travel nodes | `TravelNode` | `Mgr/Travel/TravelNode` |
+| Flying | `MovementAction::FlyDirect` | The same, and `Mgr/Navigation/FlightPath` |
+| The path itself | The core: `PathFinder` | `Mgr/Navigation/BotPathGenerator` |
+| Positions | `WorldPosition`, `GuidPosition` | Both in `Mgr/Navigation/TravelMgr.h` |
+| Travel nodes | `TravelNode` | `Mgr/Navigation/TravelNode` |
 | **What a bot does all day** | `ChooseTravelTargetAction`, `TravelStrategy`, `TravelMgr` with its targets | `Ai/World/Rpg/`: `NewRpgBaseAction::RandomChangeStatus` and an action for each activity |
 | At an NPC | `RpgAction`, `RpgSubActions`, `RpgTriggers` | `NewRpgDoWanderNpc`, `NewRpgGoCity`, `NewRpgGoInnOrVillage` |
 | Fishing, gathering | `FishAction`, travel targets | `NewRpgGoFish`, `NewRpgDoGather` with `Mgr/GatherNode/` |

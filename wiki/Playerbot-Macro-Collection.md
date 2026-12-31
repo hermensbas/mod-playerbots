@@ -47,9 +47,7 @@ To make bots follow you and assist you in attack:
 To make bots stay in place and assist you in attack:
 
 ```
-/p nc -follow,+stay,-passive
-/p co +passive
-/p do stay
+/p stay
 ```
 
 ## Put the skull on a creature by its name

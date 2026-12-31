@@ -89,7 +89,7 @@ A name that is in no context compiles, and never runs. The checklist is in [ai-e
 | A better rotation, one spell | `src/Ai/Class/<Class>/`. Never in `Base/` |
 | Something that every class needs | `src/Ai/Base/`, as an action, a trigger or a value |
 | Another thing that bots do in the world | An activity or a stop with a weight in `src/Ai/World/Rpg/` |
-| A better way to get somewhere | `src/Mgr/Move/`, `src/Mgr/Travel/` or `MovementActions*`. Never in the RPG or in a class |
+| A better way to get somewhere | `src/Mgr/Navigation/` or `MovementActions*`. Never in the RPG or in a class |
 | An answer that several parts need | A value. When it is the same for all bots: a manager |
 | Work with groups, guilds, mail or the auction house | An action that runs in the world thread, see [core](systems/core.md) |
 | A new setting | `conf/playerbots.conf.dist` and `PlayerbotAIConfig`, only when an owner of a server really wants to change it |

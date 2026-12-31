@@ -4,7 +4,7 @@
 
 **A bot finds its own way.** It searches on the walking map, from where it stands to where it wants to go. So bots do not walk on rails: another start or another goal gives another way.
 
-**The travel nodes help where that is not enough:** on a long journey, behind a mountain, in a cave, or on another continent. They are 4,663 places, such as inns, flight masters, docks and cave entrances, with 20,436 tested **links** between them.
+**The travel nodes help where that is not enough:** on a long journey, behind a mountain, in a cave, or on another continent. They are 4,532 places, such as inns, flight masters, docks and cave entrances, with 20,488 tested **links** between them.
 
 ```
 bot ── walks its own way ──> node ── link ──> node ── ship ──> node ── walks its own way ──> goal
@@ -47,8 +47,8 @@ Whisper `nc +debug move` to a bot, and it tells you for each step how it goes.
 
 | Origin | Which nodes | What `generatenode` does |
 |---|---|---|
-| `generated` | The server finds them itself in the data of the game: innkeepers, flight masters, spirit healers, bosses, entrances, portals, docks, and the middle of each area | Moves them to the right place, adds new ones, and removes what is not in the game any more |
-| `manual` | Yours, made with `addnode`, and about 400 special ones that came with the module | Nothing. They only get new links |
+| `generated` | The server finds them itself in the data of the game: innkeepers, flight masters, spirit healers, bosses, entrances, portals, docks, and the middle of each area | Moves them to the right place on the ground, adds new ones, and removes what is not in the game any more, or where no bot can stand |
+| `manual` | Yours, made with `addnode`, and about 360 special ones that came with the module | Nothing. They only get new links |
 
 - **Where links come from:** the server walks each one first, with the same search that a bot uses. Too steep, or through a wall? Then there is no link. Flights, ships and portals come from the game.
 - **When do you need `generatenode`?** After new walking maps, or when NPCs or entrances of the world database have moved. A normal restart changes nothing. Only a node without links, such as your own new one, gets them.

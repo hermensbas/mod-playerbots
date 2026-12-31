@@ -141,7 +141,7 @@ The third line really happened: a bot in a teleport was loaded a second time, an
 - **Data of one bot goes into its AI** (a value, `rpgInfo`), never into a table by GUID in a manager.
 - For a real player nothing changes: 16 bytes, and nothing reads them.
 
-## Four ways to crash, and how to prevent them
+## Five ways to crash, and how to prevent them
 
 **1. A dangling pointer:** the object is gone, the pointer still shows where it was.
 
@@ -157,6 +157,9 @@ if (!target)
 "Is it still in the world?" does not help: that question reads the same dead memory. It happened with players that
 logged out, with the player of a bot, and with lists of items after a sale: the sale put stacks together, and half of
 the list was gone. Collect ids or GUIDs first, then work, and look up each one again.
+
+The core keeps such pointers too. The target of a spell that somebody casts (`m_targets.GetUnitTarget()`) can have left
+during the cast. Compare or look up `m_targets.GetUnitTargetGUID()`.
 
 **2. Two threads on one object:** a bot touches something on another map, while the thread of that map changes it.
 
@@ -178,6 +181,18 @@ needs a mutex, and that mutex must be one for all, not one for each call.
 that logs out the bot while the chat code still uses it. Login and logout run in the world thread, after the code that
 asked for them.
 
+**5. A number or a text that nobody checked:** it comes from a player, the settings or the database.
+
+- **What a player types is read before anybody asks who may give orders** (`ChatFilter`). Never use such a number for a
+  loop, a size or an index. The whisper `@group1-2,1--1 x` gave a loop to four billion, so every player could stop the
+  server.
+- `urand(1, 0)` ends the server: the core has an `ASSERT` for it. Put two numbers in order first, and ask the setting
+  that switches the feature off.
+- `sscanf` gives 0 when it finds no number, not -1, and then the variable was never filled. Ask `== 1`.
+- A command is a whole word. By its beginning "level" also fits "levelup", and the rest counts as a name.
+- An empty text is found in every text: `find("")` is 0. With an empty separator a function called itself for ever.
+- The settings can name a quest, a spell or an item that does not exist. Check for null.
+
 ## Before you push
 
 - [ ] No pointer to a player, creature, object or item in a member or a value.
@@ -187,6 +202,7 @@ asked for them.
 - [ ] A lambda for the world thread takes copies and GUIDs, no `this`, no pointers, no references.
 - [ ] No database query that waits (`Query`) while a bot thinks: the whole map waits. Use `AsyncQuery`.
 - [ ] What happens when the bot teleports, dies, or logs out between the two halves?
+- [ ] A number from the chat, the settings or the database is checked before a loop, an index or `urand` uses it.
 
 ## It crashed
 

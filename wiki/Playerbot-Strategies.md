@@ -39,7 +39,7 @@ Only one of the first three is on.
 
 | Strategy | What it does |
 |---|---|
-| `aoe` | Spells that hit many |
+| `aoe` | Spells that hit many. Not next to an enemy that somebody put to sleep. In a raid it does not look for that |
 | `cc` | Keeps enemies out of the fight |
 | `boost` | Its strongest spells with a long cooldown, such as Heroism, Icy Veins and Adrenaline Rush. On by itself. `co -boost` = it saves them. Mage, shaman, druid, rogue, priest and warlock |
 | `self heal` | A class that can heal does it for itself, when no healer of the group is near. On by itself for damage dealers in a group |
@@ -103,7 +103,7 @@ Only one of the first three is on.
 | `ai chat` | Talks with a language model, see `LLM` in `playerbots.conf` |
 | `worldbuff` | Has the buffs of a raid |
 
-Leave these on, a bot needs them: `nc` `default` `chat` `dead` `duel` `react` `ready check` `force rebuff` `rtsc` `focus heal targets`. In a battleground the bot takes the right one itself: `bg` `battleground` `warsong` `arathi` `alterac` `eye` `isle` `arena`.
+Leave these on, a bot needs them: `nc` `default` `chat` `dead` `duel` `react` `ready check` `force rebuff` `rtsc` `focus heal targets`. In a battleground the bot takes the right one itself: `bg` `battleground` `warsong` `arathi` `alterac` `eye` `isle` `arena`. Your own bots have `follow` there: they stay next to you.
 
 ## For one class
 

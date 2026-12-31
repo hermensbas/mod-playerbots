@@ -82,14 +82,16 @@ Then:
 
 **A bot from the world**: invite it as you invite a player, or whisper `join`.
 
-**Characters of another account.** Both accounts need a key:
+**Characters of another account.** The other account chooses a key, and you use it once. After that each of the two accounts can use the characters of the other:
 
 | Command | What it does |
 |---|---|
-| `.playerbots account setKey <key>` | On the other account: choose a key |
-| `.playerbots account link <account> <key>` | On your account: link it |
+| `.playerbots account setKey <key>` | On the other account: choose a key, one word of at least 8 characters |
+| `.playerbots account link <account> <key>` | On your account: link it. After 5 wrong keys you must wait 10 minutes |
 | `.playerbots account linkedAccounts` | Shows your links |
 | `.playerbots account unlink <account>` | Ends the link, for both |
+
+> Choose a long key that nobody can guess, as for a password. Who knows it can log in your characters as bots, and take their gold and items.
 
 ## 3. Talk to some of your bots only
 
@@ -102,6 +104,7 @@ Put one of these in front of a command in the group or raid:
 | `@warrior` `@priest` ... | By class |
 | `@group1` `@group2-4` `@group1,3` | By raid group |
 | `@60` `@60-70` | By level |
+| `@tier7` `@tier7-8` | By equipment: the average item level is that of this raid equipment |
 | `@skull` `@star` ... | Whoever attacks the target with this icon |
 | `@aura <spell id>` `@noaura <spell id>` | Whoever has this effect, or not |
 | `@aggroby <name>` | Whoever is attacked by this creature |
@@ -308,6 +311,7 @@ Example: `/p range wandermax 20` keeps them closer to you.
 | `eat` `drink` | Now |
 | `open items` | Opens bags and boxes with loot in them |
 | `unlock items` | Rogue: opens the locked boxes in its bags. `unlock traded item` = the one in the trade window |
+| `lockpick` | Rogue: opens the locked door or chest nearest to you, up to 30 yards away |
 | `roll [item]` | Rolls for it when it is better than what it has. `roll 1 50` rolls the dice |
 | `roll need` `roll greed` `roll pass` `roll de` | Its choice for the open rolls of the group, with a link for one item. `roll auto` = as it likes |
 | `keep [item]` | Never sells it. Also `keep need`, `greed`, `equip` or `bag`: what it does with it. `keep none [item]` ends it, `keep ?` shows all |
@@ -408,7 +412,7 @@ Bots without a player do all this by themselves. How often: chapter 7 of the set
 | `pet attack` `pet follow` `pet stay` | Now |
 | `pet autocast <spell>` | The pet uses this by itself, or stops that |
 | `pet dismiss` `pet call` | Sends it away, until you call it |
-| `tame name <name>` | Hunter: gets this pet. Also `tame id <id>` and `tame family <family>` |
+| `tame name <name>` | Hunter: gets this pet. Also `tame id <id>` and `tame family <family>`. A character of yours that has a pet first needs `tame abandon` |
 | Without a pet | Hunter: it tames the beast that it fights, by itself. Not in a dungeon |
 | `tame rename <name>` | A new name for the pet |
 | `tame abandon` | Lets the pet go |
@@ -506,9 +510,10 @@ Bots choose the right ones by their talents, so most of the time you need none o
 | You | Your bots |
 |---|---|
 | Take a quest | Take it too |
-| Talk to a quest giver | Hand in their finished quests |
+| Talk to a quest giver | Hand in their finished quests. When it collects something, such as wool cloth, they give what they have |
 | Mount or dismount | Do the same |
 | Go into a dungeon | Follow you |
+| Go into a battleground | Stay next to you, and leave the flags and bases to others. The server can [change that](Playerbot-Configuration.md#i-want-) |
 | Use a meeting stone | Teleport to it |
 | Take a flight | Fly with you |
 | Click an object and stop | Use it |
@@ -563,7 +568,7 @@ They pay with their own money, and go to the place for it:
 | `playerbots rndbot teleport` | All to a place of their level |
 | `playerbots rndbot grind` | All to a place with enemies of their level |
 | `playerbots rndbot revive` | All dead bots come back |
-| `playerbots rndbot levelup` | One level more for all |
+| `playerbots rndbot level` | One level more for all |
 | `playerbots rndbot clear` | **All** back to the first level |
 | `playerbots rndbot reset` | Forgets what the server remembers about the bots. Restart after it |
 
