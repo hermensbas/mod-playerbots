@@ -86,8 +86,6 @@ namespace MechanarFlames
 
     bool TankMustGrabBoss(Player* bot);
 
-    bool IsFlame(Unit* unit);
-
     Creature* GetNearestFlame(Player* bot, float radius);
 
     void CollectAvoidFlames(Player* bot, std::vector<std::pair<float, float>>& out);

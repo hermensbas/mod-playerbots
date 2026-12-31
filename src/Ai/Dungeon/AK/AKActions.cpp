@@ -58,9 +58,9 @@ bool AvoidShadowCrashAction::Execute(Event /*event*/)
     {
         // This doesn't seem to avoid casts very well, perhaps because this isn't checked while allies are casting.
         victim = botAI->GetUnit(unit->GetTarget());
-        float distance = bot->GetExactDist2d(victim->GetPosition());
+        float distance = victim ? bot->GetExactDist2d(victim) : radius;
 
-        if (victim && distance < radius)
+        if (distance < radius)
         {
             return MoveAway(victim, targetDist - distance);
         }

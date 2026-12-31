@@ -33,7 +33,7 @@ bool AvoidUnstableSphereAction::Execute(Event /*event*/)
 
     if (closestSphere && bot->GetExactDist2d(closestSphere) < radius + extraDistance)
     {
-        return MoveAway(closestSphere, fmin(3.0f, bot->GetExactDist2d(closestSphere) - radius + extraDistance));
+        return MoveAway(closestSphere, fmin(3.0f, radius + extraDistance - bot->GetExactDist2d(closestSphere)));
     }
 
     return false;
@@ -271,7 +271,7 @@ bool OccDrakeAttackAction::EmeraldDrakeAction(Unit* target)
     Spell* currentSpell = vehicleBase->FindCurrentSpellBySpellId(SPELL_DREAM_FUNNEL);
     if (healingTarget)
     {
-        if (!currentSpell || currentSpell->m_targets.GetUnitTarget() != healingTarget)
+        if (!currentSpell || currentSpell->m_targets.GetUnitTargetGUID() != healingTarget->GetGUID())
         {
             float distance = vehicleBase->GetExactDist(healingTarget);
             float range = 55.0f;
