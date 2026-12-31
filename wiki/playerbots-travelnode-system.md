@@ -4,7 +4,7 @@
 
 **A bot finds its own way.** It searches on the walking map, from where it stands to where it wants to go. So bots do not walk on rails: another start or another goal gives another way.
 
-**The travel nodes help where that is not enough:** on a long journey, behind a mountain, in a cave, or on another continent. They are 4,532 places, such as inns, flight masters, docks and cave entrances, with 20,488 tested **links** between them.
+**The travel nodes help where that is not enough:** on a long journey, behind a mountain, in a cave, or on another continent. They are 4,530 places, such as inns, flight masters, docks and cave entrances, with 20,232 tested **links** between them.
 
 ```mermaid
 flowchart LR
