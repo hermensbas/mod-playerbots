@@ -21,7 +21,9 @@ download in step 3. The normal AzerothCore does not work.
 **Read more:** [All commands](wiki/Playerbot-Commands.md) · [Buttons for them](add-ons/multibot/README.md) · [Wiki](wiki/Home.md)
 
 <div align="center">
-  <a href="travelnodes/worldmap.svg"><img src="travelnodes/worldmap.svg" alt="The world map with the ways that our bots know" width="700px"></a>
+  <a href="https://raw.githubusercontent.com/hermensbas/mod-playerbots/master/travelnodes/worldmap.webp"><img src="travelnodes/worldmap.webp" alt="The world map with the ways that our bots know" width="700px"></a>
+  <br>
+  The ways that our bots know. Click for the large picture. <a href="travelnodes/README.md">The map that you can zoom</a>
 </div>
 
 ## Our code standard

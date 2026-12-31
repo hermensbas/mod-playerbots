@@ -49,7 +49,13 @@ a portal to see its name.
 
 One folder in `travelnodes/` belongs to the nodes that come with the module. **New nodes for the module?** Put the new
 folder in its place, and write the name of the new one in `travelnodes/.gitignore`. Copy its `worldmap.svg` to
-`travelnodes/` too: the first page of the project shows that one.
+`travelnodes/` too, and make a picture of it for the first page of the project. GitHub cannot show the large SVG itself:
+
+```bash
+google-chrome --headless=new --hide-scrollbars --window-size=3600,1841 --force-device-scale-factor=2 \
+    --virtual-time-budget=20000 --screenshot=worldmap.png "file://$PWD/travelnodes/worldmap.svg"
+python3 -c "from PIL import Image; Image.open('worldmap.png').convert('RGB').save('travelnodes/worldmap.webp', quality=88)"
+```
 
 | Option | What it does |
 |---|---|

@@ -3,7 +3,13 @@
 Each folder has the date and the time when it was made. The one that you see on GitHub belongs to the nodes that come
 with the module. In a folder are:
 
-`worldmap.svg` beside this page is a copy of the one in that folder, for the first page of the project.
+Beside this page, for the first page of the project: `worldmap.svg` is a copy of the one in that folder, and
+`worldmap.webp` a picture of it.
+
+**The map that you can zoom:**
+[download worldmap.svg](https://github.com/hermensbas/mod-playerbots/raw/master/travelnodes/worldmap.svg) (click with the
+right button, and save it), and open the file in your browser. GitHub itself only shows its source, or the lines without
+the map.
 
 | Picture | What is in it |
 |---|---|
