@@ -185,33 +185,29 @@ bool RandomPlayerbotMgr::HandlePlayerbotConsoleCommand(ChatHandler* handler, cha
             return true;
         }
 
-        uint32 processed = 0;
-        for (std::vector<uint32>::iterator i = botIds.begin(); i != botIds.end(); ++i)
-        {
-            ObjectGuid guid = ObjectGuid::Create<HighGuid::Player>(*i);
-            Player* bot = ObjectAccessor::FindPlayer(guid);
-            if (!bot)
-                continue;
+        // One bot in each update of the server: new equipment for thousands at once stops the world for minutes.
+        for (uint32 const botId : botIds)
+            sRandomPlayerbotMgr._orders.push_back({botId, word, j->second});
 
-            // Not inside the log line: that only counts when the log shows it.
-            ++processed;
-            LOG_INFO("playerbots", "[{}/{}] Processing command {} for bot {}", processed, botIds.size(), cmd,
-                     bot->GetName());
-
-            ConsoleCommandHandler const action = j->second;
-            (sRandomPlayerbotMgr.*action)(bot);
-        }
-
-        handler->PSendSysMessage("{}: {} bots", word, processed);
+        handler->PSendSysMessage("{}: {} bots, one after the other", word, botIds.size());
         return true;
     }
 
-    // std::vector<std::string> messages = sRandomPlayerbotMgr.HandlePlayerbotCommand(args);
-    // for (std::vector<std::string>::iterator i = messages.begin(); i != messages.end(); ++i)
-    // {
-    //     LOG_INFO("playerbots", "{}", i->c_str());
-    // }
     return true;
+}
+
+void RandomPlayerbotMgr::UpdateOrders()
+{
+    if (_orders.empty())
+        return;
+
+    BotOrder const order = _orders.front();
+    _orders.pop_front();
+    if (Player* bot = ObjectAccessor::FindPlayer(ObjectGuid::Create<HighGuid::Player>(order.bot)))
+    {
+        LOG_INFO("playerbots", "Command {} for bot {}, {} to go", order.word, bot->GetName(), _orders.size());
+        (this->*order.handler)(bot);
+    }
 }
 
 namespace

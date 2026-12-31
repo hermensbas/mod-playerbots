@@ -758,6 +758,7 @@ public:
         measure("UpdateDatabaseDelay", [] { sRandomPlayerbotMgr.UpdateDatabaseDelay(); });
         sRandomPlayerbotMgr.UpdateAI(diff);  // It measures itself
         measure("UpdateBots", [] { sRandomPlayerbotMgr.UpdateBots(); });
+        measure("UpdateOrders", [] { sRandomPlayerbotMgr.UpdateOrders(); });
         measure("LoginBots", [] { sRandomPlayerbotMgr.LoginBots(); });
         measure("LoginFreeAlts", [] { sRandomPlayerbotMgr.LoginFreeAlts(); });
         measure("ClearExpiredValues", [] { PlayerbotsMgr::instance().ClearExpiredValues(); });
