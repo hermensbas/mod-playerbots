@@ -1096,16 +1096,21 @@ bool WorldPosition::GetReachableRandomPointOnGround(Player* bot, float radius, b
 
 uint32 WorldPosition::getUnitsAggro(GuidVector& units, Player* bot)
 {
+    // A player attacks from much further away than a creature (EnemyPlayerValue).
+    constexpr float PLAYER_RANGE = 60.0f;
     units.erase(std::remove_if(units.begin(), units.end(),
                                [this, bot](ObjectGuid guid)
                                {
                                    Unit* unit = ObjectAccessor::GetUnit(*bot, guid);
-                                   if (!unit)
+                                   // A yellow creature lets a bot alone.
+                                   if (!unit || !unit->IsHostileTo(bot))
                                    {
                                        return true;
                                    }
 
-                                   float const range = ServerFacade::instance().GetAttackDistance(unit, bot);
+                                   float const range = unit->IsPlayer()
+                                                           ? PLAYER_RANGE
+                                                           : ServerFacade::instance().GetAttackDistance(unit, bot);
                                    return sqDistance(WorldPosition(unit)) > range * range;
                                }),
                 units.end());

@@ -118,6 +118,28 @@ bool ReviveFromCorpseAction::Execute(Event event)
     return true;
 }
 
+/// A place beside the corpse where no enemy notices the bot. There is none? Then the corpse, and the bot goes to the
+/// spirit healer (ShouldSpiritHealerValue).
+static WorldPosition GetSafeSpot(PlayerbotAI* botAI, WorldPosition const& corpsePos, float maxDistance)
+{
+    FleeManager manager(botAI->GetBot(), maxDistance, 0.0f, urand(0, 1), corpsePos);
+    if (!manager.isUseful())
+    {
+        return corpsePos;
+    }
+
+    float x = 0.0f;
+    float y = 0.0f;
+    float z = 0.0f;
+    if (manager.CalculateDestination(&x, &y, &z, /*onlyQuiet*/ true))
+    {
+        return WorldPosition(corpsePos.GetMapId(), x, y, z);
+    }
+
+    botAI->GetAiObjectContext()->GetValue<bool>("manual bool", "enemies near corpse")->Set(true);
+    return corpsePos;
+}
+
 bool FindCorpseAction::Execute(Event /*event*/)
 {
     if (bot->InBattleground())
@@ -189,20 +211,7 @@ bool FindCorpseAction::Execute(Event /*event*/)
         }
         else
         {
-            FleeManager manager(bot, reclaimDist, 0.0, urand(0, 1), moveToPos);
-
-            if (manager.isUseful())
-            {
-                float rx, ry, rz;
-                if (manager.CalculateDestination(&rx, &ry, &rz))
-                {
-                    moveToPos = WorldPosition(moveToPos.GetMapId(), rx, ry, rz, 0.0);
-                }
-                else if (!moveToPos.GetReachableRandomPointOnGround(bot, reclaimDist, urand(0, 1)))
-                {
-                    moveToPos = corpsePos;
-                }
-            }
+            moveToPos = GetSafeSpot(botAI, corpsePos, reclaimDist);
         }
     }
 

@@ -9,8 +9,10 @@
 #include "DeadValues.h"
 #include "Corpse.h"
 #include "GameGraveyard.h"
+#include "ObjectAccessor.h"
 #include "Player.h"
 #include "Playerbots.h"
+#include <algorithm>
 #include <ctime>
 
 namespace
@@ -19,6 +21,19 @@ namespace
 // a row, the other always.
 constexpr time_t DEAD_TIME_AFTER_DEATHS = 10 * MINUTE;
 constexpr time_t DEAD_TIME_MAX = 20 * MINUTE;
+// So long, in seconds, a ghost looks for a safe spot beside its corpse when there are enemies.
+constexpr time_t SAFE_SPOT_TIME = 2 * MINUTE;
+
+/// Is one of these hostile? A yellow creature lets a bot alone.
+bool HasEnemy(Player* bot, GuidVector const& units)
+{
+    return std::ranges::any_of(units,
+                               [bot](ObjectGuid guid)
+                               {
+                                   Unit const* unit = ObjectAccessor::GetUnit(*bot, guid);
+                                   return unit && unit->IsHostileTo(bot);
+                               });
+}
 }  // namespace
 
 // cmangos also counts the deaths in a row here (8, 10 and 15). This module teleports the bot away before
@@ -62,7 +77,7 @@ bool ShouldSpiritHealerValue::Calculate()
         return true;
     }
 
-    if (AI_VALUE(GuidVector, "possible targets").empty())
+    if (!HasEnemy(bot, AI_VALUE(GuidVector, "possible targets")))
     {
         return false;
     }
@@ -77,6 +92,20 @@ bool ShouldSpiritHealerValue::Calculate()
 
     if (bot->GetMapId() == corpse->GetMapId() && bot->GetDistance2d(corpse) < sPlayerbotAIConfig.SightDistance)
     {
+        // In cmangos it goes to the spirit healer at once. But there are nearly always enemies in sight, and at the
+        // healer it gets sick and dies again. So first it looks for a spot where nobody notices it, as a player does
+        // (FindCorpseAction). This is only the last limit.
+        if (_deathTime != corpse->GetGhostTime())
+        {
+            _deathTime = corpse->GetGhostTime();
+            _looksSince = time(nullptr);
+        }
+
+        if (time(nullptr) - _looksSince < SAFE_SPOT_TIME)
+        {
+            return false;
+        }
+
         SET_AI_VALUE2(bool, "manual bool", "enemies near corpse", true);
         return true;
     }

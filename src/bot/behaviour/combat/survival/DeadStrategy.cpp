@@ -14,8 +14,9 @@ void DeadStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     triggers.push_back(new TriggerNode("often", {NextAction("auto release", relevance)}));
     triggers.push_back(new TriggerNode("bg active", {NextAction("auto release", relevance)}));
     triggers.push_back(new TriggerNode("should spirit healer", {NextAction("spirit healer", relevance + 2.0f)}));
-    triggers.push_back(new TriggerNode("dead", {NextAction("find corpse", relevance)}));
-    triggers.push_back(new TriggerNode("corpse near", {NextAction("revive from corpse", relevance - 1.0f)}));
+    // Both at 100 or higher: a paused bot does nothing below that, and would never revive at its corpse.
+    triggers.push_back(new TriggerNode("dead", {NextAction("find corpse", relevance + 0.5f)}));
+    triggers.push_back(new TriggerNode("corpse near", {NextAction("revive from corpse", relevance)}));
     // Before the own ways back to life (cmangos): the bot does one action in each tick, and an offer that keeps losing
     // is never answered.
     triggers.push_back(new TriggerNode("resurrect request", {NextAction("accept resurrect", relevance + 10.0f)}));

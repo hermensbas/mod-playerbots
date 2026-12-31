@@ -23,6 +23,7 @@ mistake. Found a new one? One line, with what is true.
 | A bot has `grind`, so it attacks | An altbot and a bot in the group of a player do not have it. For a quest or its own work `FightsForItsWorkTrigger` does it |
 | A new field in `NewRpgInfo` ends with the activity | Only when `NewRpgInfo::Reset` clears it |
 | A paused bot does not come here | It does when the relevance is 100 or more. `ACTION_PASSTHROUGH` is 100. Ask `AllowActivity` in the trigger |
+| A bot does this step also when it is paused | Only with a relevance of 100 or more. One step of a row at 99, and a paused bot never gets past it: "revive from corpse" had 99, so 9 of 10 bots only came back at the spirit healer |
 
 ## The engine
 

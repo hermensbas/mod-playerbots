@@ -34,6 +34,11 @@ public:
 
     /// Yes after too many deaths, or when enemies stand around its body.
     bool Calculate() override;
+
+private:
+    // Since when the ghost looks for a safe spot beside its corpse, and from which death that corpse is.
+    time_t _looksSince = 0;
+    time_t _deathTime = 0;
 };
 
 #endif
