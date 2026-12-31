@@ -71,9 +71,12 @@ UPDATE acore_auth.realmlist SET address = '192.168.1.10', name = 'My server' WHE
 
 ## Empty the auction house
 
-Better: type `.playerbots ah clear` in the game. It only deletes the auctions of the bots. This one deletes **all** auctions, also those of players:
+**Only those of the bots:** `make delete-auctions` with the server stopped, or `.playerbots ah clear` in the game. That one keeps auctions with a bid.
+
+This query deletes **all** auctions, with their items, also those of players. Nobody gets something back, also not the gold of a bid:
 
 ```sql
+DELETE i FROM acore_characters.item_instance i JOIN acore_characters.auctionhouse h ON h.itemguid = i.guid;
 DELETE FROM acore_characters.auctionhouse;
 ```
 
@@ -87,7 +90,9 @@ PURGE BINARY LOGS BEFORE NOW();
 
 ## Delete all random bots
 
-**The easy way, without a query:** set `Playerbots.DeleteRandomBotAccounts = 1`, start the server, and set it back to `0` when it stopped.
+**The easy way, on Linux:** `make stop`, and then `make delete-bots`. It first shows how many there are, and makes a backup before it deletes.
+
+**By hand, without a query:** set `Playerbots.DeleteRandomBotAccounts = 1`, start the server, and set it back to `0` when it stopped.
 
 <details>
 <summary>The same with a query, with the server stopped</summary>

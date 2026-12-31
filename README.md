@@ -209,7 +209,38 @@ most time.
 
 Do you want to see the menu with all commands? Type only `make`.
 
-### 5. Make the walking maps for the bots
+### 5. The database: read this once
+
+`make install` did all of this for you. It is important, so this is what it did, and why.
+
+| | |
+|---|---|
+| **Version** | MySQL 8.0.30 or later. We use and measure MySQL 9.7 LTS on Ubuntu 24.04: `make deps` installs that one there. Not MariaDB, it does not have all of these settings |
+| **User** | `acore`, with the password `acore`. It works only on this computer, not from outside |
+| **Databases** | `acore_auth` (accounts), `acore_characters` (characters, also of the bots), `acore_world` (the game), `acore_playerbots` (what bots remember) |
+| **Our settings** | In a file of their own: `/etc/mysql/mysql.conf.d/zz-acore.cnf` |
+
+**Why other settings?** MySQL waits for the disk after every save. Thousands of bots save all day long, and players wait
+with them, for example when they log in. On our server with 3,000 bots MySQL waited 352 seconds in each hour, and only 38
+with these settings:
+
+| Setting | What it does | What you give up |
+|---|---|---|
+| `disable_log_bin` | No second copy of every change. That copy is only for a second MySQL server | You cannot go back to any moment in time. So make backups: `make backup` |
+| `innodb_flush_log_at_trx_commit = 2` | Writes to the disk once a second, not after every save | When the power fails, the last second can be lost |
+| `innodb_buffer_pool_size` | Keeps the data in memory: an eighth of yours, from 1 to 5 GB. All data with 3,000 bots is 1.2 GB | That memory |
+| `innodb_redo_log_capacity = 2G` | Fewer pauses to clean up while it saves | 2 GB on the disk |
+
+**Change it:** set `MYSQL_MEMORY_GB` in `Makefile.env`. With `0` MySQL stays as it is, for example because it also works
+for something else. Then, and also once on a server that you installed before 2027:
+
+```bash
+make stop && make mysql-config && make start
+```
+
+By hand, or on Windows: [the database page](wiki/installation-database-and-config.md).
+
+### 6. Make the walking maps for the bots
 
 ```bash
 make playerbot-map
@@ -217,7 +248,7 @@ make playerbot-map
 
 With these maps bots find their way better. You need no game for it. It takes 10 minutes on 24 cores, and an hour on 4.
 
-### 6. Set the number of bots
+### 7. Set the number of bots
 
 ```bash
 nano ~/azerothcore/env/dist/etc/modules/playerbots.conf
@@ -231,7 +262,7 @@ Search with `Ctrl+W` for `MinRandomBots`. Change that number and the one of `Max
 | 6 cores, 32 GB of memory | 1500 |
 | 8 fast cores, 32 GB of memory or more | 3000, that is the default |
 
-### 7. Start
+### 8. Start
 
 ```bash
 make start
@@ -265,7 +296,7 @@ account create myname mypassword
 
 Leave the console with `Ctrl+B` and then `D`: the server goes on. `Ctrl+C` stops the server.
 
-### 8. Play
+### 9. Play
 
 1. Open `Data/enUS/realmlist.wtf` in the folder of your game, and put in the line that `make start` showed, such as
    `set realmlist 192.168.1.10`.
@@ -303,6 +334,14 @@ make stop && make backup && make download && make build && make config && make s
 `make backup` saves your accounts and characters first. A new version can have new settings: they are in
 `playerbots.conf.dist`, next to your own `playerbots.conf`.
 
+**Begin again with the bots.** Stop the server first. These two only show what would go. Add `SURE=yes` to really do it:
+then they make a backup, and delete.
+
+| Type this | What it deletes | What stays |
+|---|---|---|
+| `make delete-bots` | All random bots, with their items, guilds and auctions. The next start makes new ones | Players, with all their characters |
+| `make delete-auctions` | All auctions of the bots. They put up new ones | Auctions of players. Gold that a player bid on an item of a bot goes back to the player |
+
 ## Settings
 
 Your own files are in `~/azerothcore/env/dist/etc`. Change those, and restart: `make stop && make start`. Click on a name
@@ -313,7 +352,7 @@ to see all settings in it, with their explanation.
 | **[playerbots.conf](conf/playerbots.conf.dist)** | Everything about the bots | `modules/playerbots.conf` |
 | [worldserver.conf](conf/worldserver.conf) | The game: what we changed. [All settings](https://github.com/hermensbas/azerothcore-wotlk/blob/master/src/server/apps/worldserver/worldserver.conf.dist) | `worldserver.conf` |
 | [authserver.conf](https://github.com/hermensbas/azerothcore-wotlk/blob/master/src/server/apps/authserver/authserver.conf.dist) | The login. Most people never change it | `authserver.conf` |
-| [Makefile.env](Makefile.env) | Name and address of the server, folder of your game, repositories | `Makefile.env`, in the folder of the bots |
+| [Makefile.env](Makefile.env) | Name and address of the server, memory for MySQL, folder of your game, repositories | `Makefile.env`, in the folder of the bots |
 
 For another repository in `Makefile.env` you also need the update line above.
 
@@ -331,7 +370,7 @@ Search with `Ctrl+W`. Every setting has an explanation above it. These change th
 
 | Setting | Default | What it does |
 |---|---|---|
-| `MinRandomBots`, `MaxRandomBots` | 3000 | How many bots there are, see [step 6](#6-set-the-number-of-bots) |
+| `MinRandomBots`, `MaxRandomBots` | 3000 | How many bots there are, see [step 7](#7-set-the-number-of-bots) |
 | `BotActiveAlone` | 10 | How many percent of the bots are fully active while no player is near them. The others travel on, but do little. Bots in your zone are always active |
 | `BotActiveAloneSmartScale` | 1 | Fewer active bots when the server gets slow |
 | `LevelBrackets.Enabled` | 1 | Keeps bots of every level in the world, by the table below it |
@@ -374,7 +413,7 @@ Something else? Look it up in ["I want ..."](wiki/Playerbot-Configuration.md).
 ## Debug the movement of bots
 
 Moving well is the heart of a bot. This is how you watch it, with your own character as the bot. You need an admin
-account for it, see [step 7](#7-start).
+account for it, see [step 8](#8-start).
 
 Type `/macro`, make a macro of each block, and put them on your action bar. Write the name of your character in place of
 `MyName`.
@@ -460,7 +499,7 @@ More: [all debug commands](wiki/Playerbot-Commands.md#17-debug-what-does-this-bo
 | `Killed` while it compiles | Too little memory. Set `CPU_CORE_COUNT=2` in `Makefile.env`, and type `make build` |
 | You cannot connect | Is the line in `realmlist.wtf` the one that `make start` showed? Do friends play from another place? Set `REALM_IP` in `Makefile.env`, and open the ports 3724 and 8085 in your router |
 | No bots | Wait 5 minutes: they do not all log in at once |
-| The server is slow | Fewer bots, see step 6 |
+| The server is slow | Fewer bots, see step 7. Did you do step 5? |
 | The server crashes | `make stop && make build-debug && make start-debug`. This server is slow, so use fewer bots. After the next crash the report is in `~/azerothcore/env/dist/crashes`. Back to normal: `make stop && make build && make start` |
 | Something else | [The complete list](wiki/Troubleshooting.md) |
 
