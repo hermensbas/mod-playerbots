@@ -146,7 +146,7 @@ bool IccAddsLadyDeathwhisperAction::Execute(Event /*event*/)
         for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
         {
             Player* member = ref->GetSource();
-            if (!member || !member->IsAlive() || member == bot)
+            if (!member || !bot->IsInMap(member) || !member->IsAlive() || member == bot)
                 continue;
 
             PlayerbotAI* memberBotAI = GET_PLAYERBOT_AI(member);

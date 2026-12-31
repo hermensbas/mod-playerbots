@@ -2142,7 +2142,7 @@ bool LadyVashjLootTaintedCoreAction::Execute(Event /*event*/)
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
-        if (member && HasTaintedCore(member))
+        if (member && bot->IsInMap(member) && HasTaintedCore(member))
             return false;
     }
 

@@ -15,9 +15,11 @@
 #include "PlayerbotAI.h"
 #include "Playerbots.h"
 #include "ScriptedCreature.h"
+#include <map>
 #include <mutex>
 #include <string>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 constexpr uint32 ULDUAR_MAP_ID = 603;
@@ -284,7 +286,8 @@ private:
     // The cooldown that applies to every bot
     static const std::time_t _roleSwapCooldown = 10;
 
-    static std::unordered_map<ObjectGuid, time_t> _harpoonCooldowns;
+    // By the copy of the raid and the harpoon: two copies can have the same guid.
+    static std::map<std::pair<uint32, ObjectGuid>, time_t> _harpoonCooldowns;
 };
 
 // template <class BossAiType>

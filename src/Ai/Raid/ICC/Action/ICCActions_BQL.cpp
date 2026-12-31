@@ -1029,7 +1029,7 @@ bool IccBqlPactOfDarkfallenAction::Execute(Event /*event*/)
     for (GroupReference* itr = group->GetFirstMember(); itr != nullptr; itr = itr->next())
     {
         Player* member = itr->GetSource();
-        if (!member || member == bot)
+        if (!member || !bot->IsInMap(member) || member == bot)
             continue;
         if (botAI->GetAura("Pact of the Darkfallen", member))
         {
@@ -1176,7 +1176,7 @@ Player* IccBqlVampiricBiteAction::FindBestBiteTarget(Group* group)
     for (GroupReference* itr = group->GetFirstMember(); itr != nullptr; itr = itr->next())
     {
         Player* member = itr->GetSource();
-        if (!member || !member->IsAlive())
+        if (!member || !bot->IsInMap(member) || !member->IsAlive())
             continue;
 
         if (botAI->GetAura("Frenzied Bloodthirst", member))

@@ -613,7 +613,7 @@ bool AnyGroupMemberHasDoom(Player* bot)
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
-        if (member && IsDoomed(member))
+        if (member && bot->IsInMap(member) && IsDoomed(member))
             return true;
     }
 

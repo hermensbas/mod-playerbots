@@ -465,7 +465,7 @@ bool IccSpikeAction::HandleSpikeAssignment(std::vector<Unit*> const& spikes, Uni
     for (GroupReference* itr = group->GetFirstMember(); itr; itr = itr->next())
     {
         Player* member = itr->GetSource();
-        if (!member || !member->IsAlive() || member->HasAura(SPELL_LM_IMPALED))
+        if (!member || !bot->IsInMap(member) || !member->IsAlive() || member->HasAura(SPELL_LM_IMPALED))
             continue;
 
         if (PlayerbotAI::IsMainTank(member) || PlayerbotAI::IsAssistTank(member))

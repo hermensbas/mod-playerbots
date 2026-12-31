@@ -383,7 +383,7 @@ Player* GetNearestRepentantHealer(Player* bot, Unit* maiden)
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
-        if (!member || !member->IsAlive() ||
+        if (!member || !bot->IsInMap(member) || !member->IsAlive() ||
             !member->HasAura(Id(KaraSpells::SPELL_REPENTANCE)) || !PlayerbotAI::IsHeal(member))
         {
             continue;
@@ -557,7 +557,7 @@ bool IsTerestianSacrificeActive(Player* bot)
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
-        if (member && member->HasAura(Id(KaraSpells::SPELL_SACRIFICE)))
+        if (member && bot->IsInMap(member) && member->HasAura(Id(KaraSpells::SPELL_SACRIFICE)))
             return true;
     }
 

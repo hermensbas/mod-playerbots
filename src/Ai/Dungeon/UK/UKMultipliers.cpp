@@ -64,9 +64,9 @@ float IngvarThePlundererMultiplier::GetValue(Action* action)
         if (boss->FindCurrentSpellBySpellId(SPELL_STAGGERING_ROAR) ||
             boss->FindCurrentSpellBySpellId(SPELL_DREADFUL_ROAR))
         {
-            if (dynamic_cast<CastSpellAction*>(action))
+            if (CastSpellAction* cast = dynamic_cast<CastSpellAction*>(action))
             {
-                uint32 spellId = AI_VALUE2(uint32, "spell id", action->getName());
+                uint32 spellId = AI_VALUE2(uint32, "spell id", cast->getSpell());
                 SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
                 if (!spellInfo) { return 1.0f; }
 

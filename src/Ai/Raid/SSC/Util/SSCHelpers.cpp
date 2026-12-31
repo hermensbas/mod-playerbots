@@ -1635,7 +1635,7 @@ Player* GetVashjHandOfFreedomTarget(PlayerbotAI* botAI, Unit* vashj)
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
-        if (!member || member == skip || !member->IsAlive() ||
+        if (!member || !bot->IsInMap(member) || member == skip || !member->IsAlive() ||
             !member->HasAura(Id(SscSpells::SPELL_ENTANGLE)) || !PlayerbotAI::IsMelee(member))
         {
             continue;
@@ -2288,7 +2288,7 @@ Player* GetVashjAddOwningTank(Player* bot, Unit* add)
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
-        if (member && member->IsAlive() && member->GetVictim() == add &&
+        if (member && bot->IsInMap(member) && member->IsAlive() && member->GetVictim() == add &&
             PlayerbotAI::IsTank(member))
         {
             return member;

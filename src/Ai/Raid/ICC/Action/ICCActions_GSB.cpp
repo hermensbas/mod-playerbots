@@ -687,7 +687,7 @@ bool IccGunshipRocketJumpAction::Execute(Event /*event*/)
                 for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
                 {
                     Player* member = ref->GetSource();
-                    if (!member || !member->IsAlive())
+                    if (!member || !bot->IsInMap(member) || !member->IsAlive())
                         continue;
                     if (!PlayerbotAI::IsAssistTank(member))
                         continue;

@@ -54,7 +54,7 @@ bool IccPutricideMutatedPlagueAction::Execute(Event /*event*/)
         for (GroupReference* itr = group->GetFirstMember(); itr; itr = itr->next())
         {
             Player* member = itr->GetSource();
-            if (!member || member == bot || !member->IsAlive() || !member->IsInWorld())
+            if (!member || !bot->IsInMap(member) || member == bot || !member->IsAlive() || !member->IsInWorld())
                 continue;
 
             if (!PlayerbotAI::IsTank(member))
@@ -634,7 +634,7 @@ Unit* IccPutricideVolatileOozeAction::FindAuraTarget()
     for (GroupReference* itr = group->GetFirstMember(); itr != nullptr; itr = itr->next())
     {
         Player* member = itr->GetSource();
-        if (!member || !member->IsAlive() || member == bot)
+        if (!member || !bot->IsInMap(member) || !member->IsAlive() || member == bot)
             continue;
 
         if (botAI->HasAura("Volatile Ooze Adhesive", member))
@@ -1095,7 +1095,7 @@ bool IccPutricideGasCloudAction::GroupHasGaseousBloat(Group* group)
     for (GroupReference* itr = group->GetFirstMember(); itr != nullptr; itr = itr->next())
     {
         Player* member = itr->GetSource();
-        if (member && botAI->HasAura("Gaseous Bloat", member))
+        if (member && bot->IsInMap(member) && botAI->HasAura("Gaseous Bloat", member))
             return true;
     }
     return false;
@@ -1454,7 +1454,7 @@ bool IccPutricideAbominationAction::IsSomeoneAlreadyPiloting()
     for (GroupReference* itr = group->GetFirstMember(); itr; itr = itr->next())
     {
         Player* m = itr->GetSource();
-        if (!m || m == bot || !m->IsAlive())
+        if (!m || !bot->IsInMap(m) || m == bot || !m->IsAlive())
             continue;
         if (Unit* vb = m->GetVehicleBase())
         {

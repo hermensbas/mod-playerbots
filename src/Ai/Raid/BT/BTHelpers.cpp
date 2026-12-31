@@ -506,7 +506,7 @@ Player* FindNajentusUnassignedImpaledPlayer(Player* bot)
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
-        if (!IsNajentusImpaled(member))
+        if (!member || !bot->IsInMap(member) || !IsNajentusImpaled(member))
             continue;
 
         bool assigned = false;

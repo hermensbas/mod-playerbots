@@ -382,7 +382,7 @@ float IccAddsPutricideMultiplier::GetValue(Action* action)
             for (GroupReference* itr = group->GetFirstMember(); itr; itr = itr->next())
             {
                 Player* member = itr->GetSource();
-                if (!member || member == bot || !member->IsAlive() || !member->IsInWorld())
+                if (!member || !bot->IsInMap(member) || member == bot || !member->IsAlive() || !member->IsInWorld())
                     continue;
                 if (!PlayerbotAI::IsTank(member))
                     continue;
@@ -1033,7 +1033,7 @@ float IccLichKingAddsMultiplier::GetValue(Action* action)
         for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
         {
             Player* member = ref->GetSource();
-            if (!member || !member->IsAlive())
+            if (!member || !bot->IsInMap(member) || !member->IsAlive())
                 continue;
 
             if (!botAI->HasAura("Necrotic Plague", member))

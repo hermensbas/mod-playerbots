@@ -1420,7 +1420,7 @@ std::vector<Player*> MotherShahrazBreakFatalAttractionAction::GetAttractedPlayer
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
-        if (member && member->HasAura(Id(BtSpells::SPELL_FATAL_ATTRACTION)))
+        if (member && bot->IsInMap(member) && member->HasAura(Id(BtSpells::SPELL_FATAL_ATTRACTION)))
             attractedPlayers.push_back(member);
     }
 

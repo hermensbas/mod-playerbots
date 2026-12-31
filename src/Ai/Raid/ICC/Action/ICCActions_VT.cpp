@@ -291,7 +291,7 @@ bool IccValithriaGroupAction::Handle25ManGroupLogic()
     for (GroupReference* itr = group->GetFirstMember(); itr; itr = itr->next())
     {
         Player* member = itr->GetSource();
-        if (!member || !member->IsAlive())
+        if (!member || !bot->IsInMap(member) || !member->IsAlive())
             continue;
 
         PlayerbotAI* memberAI = GET_PLAYERBOT_AI(member);

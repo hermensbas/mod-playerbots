@@ -378,7 +378,7 @@ bool IccPutricideMalleableGooTrigger::IsActive()
             for (GroupReference* itr = buffGroup->GetFirstMember(); itr; itr = itr->next())
             {
                 Player* member = itr->GetSource();
-                if (!member || !member->IsAlive() || !member->IsInWorld())
+                if (!member || !bot->IsInMap(member) || !member->IsAlive() || !member->IsInWorld())
                     continue;
 
                 IccApplyHeroicBuffToMember(member, false, true);
@@ -420,7 +420,7 @@ bool IccPutricideAbominationTrigger::IsActive()
         for (GroupReference* itr = group->GetFirstMember(); itr; itr = itr->next())
         {
             Player* m = itr->GetSource();
-            if (!m || m == bot || !m->IsAlive())
+            if (!m || !bot->IsInMap(m) || m == bot || !m->IsAlive())
                 continue;
             if (Unit* vb = m->GetVehicleBase())
             {
@@ -761,7 +761,7 @@ bool IccSindragosaGroupPositionTrigger::IsActive()
             for (GroupReference* itr = group->GetFirstMember(); itr; itr = itr->next())
             {
                 Player* member = itr->GetSource();
-                if (!member || !member->IsAlive() || !member->IsInWorld())
+                if (!member || !bot->IsInMap(member) || !member->IsAlive() || !member->IsInWorld())
                     continue;
 
                 IccApplyHeroicBuffToMember(member, false, true);
@@ -853,7 +853,7 @@ bool IccSindragosaFrostBeaconTrigger::IsActive()
     for (Group::member_citerator itr = groupSlot.begin(); itr != groupSlot.end(); ++itr)
     {
         Player* member = ObjectAccessor::FindPlayer(itr->guid);
-        if (!member || !member->IsAlive())
+        if (!member || !bot->IsInMap(member) || !member->IsAlive())
             continue;
 
         if (member->HasAura(SPELL_FROST_BEACON))  // If any player has Frost Beacon, keep trigger active

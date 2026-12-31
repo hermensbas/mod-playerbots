@@ -1951,7 +1951,7 @@ bool KaelthasSunstriderBreakMindControlAction::Execute(Event /*event*/)
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
-        if (!member || member == bot)
+        if (!member || !bot->IsInMap(member) || member == bot)
             continue;
 
         if (member->HasAura(Id(TkSpells::SPELL_KAELTHAS_MIND_CONTROL)))

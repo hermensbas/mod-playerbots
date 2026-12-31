@@ -757,7 +757,7 @@ Player* GetGroupMainTank(Player* bot)
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
-        if (member && member->IsAlive() && member->GetGUID() == mainTankGuid)
+        if (member && bot->IsInMap(member) && member->IsAlive() && member->GetGUID() == mainTankGuid)
             return member;
     }
 
@@ -780,7 +780,7 @@ Player* GetGroupAssistTank(Player* bot, uint8 index)
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
-        if (!member || !member->IsAlive() || !PlayerbotAI::IsTank(member) ||
+        if (!member || !bot->IsInMap(member) || !member->IsAlive() || !PlayerbotAI::IsTank(member) ||
             member->GetGUID() == mainTankGuid)
         {
             continue;
@@ -818,7 +818,7 @@ Player* GetNearestPlayerInRadius(Player* bot, float radius)
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
-        if (!member || !member->IsAlive() || member == bot)
+        if (!member || !bot->IsInMap(member) || !member->IsAlive() || member == bot)
             continue;
 
         float distance = bot->GetExactDist2d(member);

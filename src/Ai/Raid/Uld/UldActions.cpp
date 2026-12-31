@@ -396,7 +396,7 @@ bool FlameLeviathanEnterVehicleAction::AllMainVehiclesOnUse()
     for (GroupReference* gref = group->GetFirstMember(); gref; gref = gref->next())
     {
         Player* player = gref->GetSource();
-        if (!player)
+        if (!player || !bot->IsInMap(player))
             continue;
         Unit* vehicleBase = player->GetVehicleBase();
         if (!vehicleBase)
@@ -1074,7 +1074,7 @@ bool RazorscaleFuseArmorAction::isUseful()
     for (GroupReference* gref = group->GetFirstMember(); gref; gref = gref->next())
     {
         Player* member = gref->GetSource();
-        if (!member)
+        if (!member || !bot->IsInMap(member))
             continue;
 
         if (PlayerbotAI::IsMainTank(member) && member != bot)
@@ -2668,7 +2668,7 @@ bool YoggSaronBrainLinkAction::Execute(Event /*event*/)
     for (GroupReference* gref = group->GetFirstMember(); gref; gref = gref->next())
     {
         Player* player = gref->GetSource();
-        if (player && player->IsAlive() && player->HasAura(SPELL_BRAIN_LINK) && player->GetGUID() != bot->GetGUID())
+        if (player && player != bot && bot->IsInMap(player) && player->IsAlive() && player->HasAura(SPELL_BRAIN_LINK))
             return MoveNear(player, 10.0f, MovementPriority::MOVEMENT_FORCED);
     }
 

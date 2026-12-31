@@ -257,7 +257,7 @@ bool RazorscaleFuseArmorTrigger::IsActive()
     for (GroupReference* gref = group->GetFirstMember(); gref; gref = gref->next())
     {
         Player* member = gref->GetSource();
-        if (!member || !PlayerbotAI::IsMainTank(member))
+        if (!member || !bot->IsInMap(member) || !PlayerbotAI::IsMainTank(member))
             continue;
 
         Aura* fuseArmor = member->GetAura(RazorscaleBossHelper::SPELL_FUSEARMOR);

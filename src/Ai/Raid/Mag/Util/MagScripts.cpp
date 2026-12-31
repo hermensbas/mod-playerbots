@@ -15,7 +15,7 @@ using namespace MagHelpers;
 class MagtheridonSpellListenerScript : public AllSpellScript
 {
 public:
-    MagtheridonSpellListenerScript() : AllSpellScript("MagtheridonSpellListenerScript") {}
+    MagtheridonSpellListenerScript() : AllSpellScript("MagtheridonSpellListenerScript", {ALLSPELLHOOK_ON_CAST}) {}
 
     void OnSpellCast(
         Spell* /*spell*/, Unit* caster, SpellInfo const* spellInfo, bool /*skipCheck*/) override

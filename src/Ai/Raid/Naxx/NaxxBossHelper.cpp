@@ -8,19 +8,21 @@
 #include "Playerbots.h"
 #include "SpellAuras.h"
 #include "Timer.h"
+#include <map>
 #include <mutex>
-#include <unordered_map>
+#include <utility>
 
 namespace
 {
     // A fight not observed for this long is over (wipe / evade); the next pull starts from scratch.
     constexpr uint32 HeiganStateStaleMs = 30000;
 
-    // Fight clock shared by every bot fighting the same Heigan (keyed by the boss guid).
+    // Fight clock shared by every bot fighting the same Heigan. By the copy of the raid and the boss guid: two copies
+    // can have a boss with the same guid.
     struct HeiganFightRegistry
     {
         std::mutex lock;
-        std::unordered_map<ObjectGuid, HeiganBossHelper::FightState> states;
+        std::map<std::pair<uint32, ObjectGuid>, HeiganBossHelper::FightState> states;
     };
 
     HeiganFightRegistry& GetHeiganFightRegistry()
@@ -68,7 +70,7 @@ bool HeiganBossHelper::UpdateBossAI()
             ++itr;
     }
 
-    FightState& state = registry.states[_unit->GetGUID()];
+    FightState& state = registry.states[{_unit->GetInstanceId(), _unit->GetGUID()}];
     bool firstObservation = state.lastSeenMs == 0;
     uint32 elapsed = firstObservation ? 0 : now - state.phaseStartMs;
 
