@@ -71,7 +71,10 @@ UPDATE acore_auth.realmlist SET address = '192.168.1.10', name = 'My server' WHE
 
 ## Empty the auction house
 
-**Only those of the bots:** `make delete-auctions` with the server stopped, or `.playerbots ah clear` in the game. That one keeps auctions with a bid.
+**Only those of the bots:**
+
+- **Soft reset:** `.playerbots ah clear`, while the server runs. The auctions of the bots end within a minute, those with a bid stay.
+- **Hard reset:** `make delete-auctions SURE=yes`, with the server stopped. All auctions of the bots go, and a player gets the gold of a bid back.
 
 This query deletes **all** auctions, with their items, also those of players. Nobody gets something back, also not the gold of a bid:
 

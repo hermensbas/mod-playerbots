@@ -346,7 +346,10 @@ then they make a backup, and delete.
 | Type this | What it deletes | What stays |
 |---|---|---|
 | `make delete-bots` | All random bots, with their items, guilds and auctions. The next start makes new ones | Players, with all their characters. But a guild that a bot leads goes too, with everything in its bank, also when you are a member of it |
-| `make delete-auctions` | All auctions of the bots. They put up new ones | Auctions of players. Gold that a player bid on an item of a bot goes back to the player |
+| `make delete-auctions` | The hard reset: all auctions of the bots. They put up new ones | Auctions of players. Gold that a player bid on an item of a bot goes back to the player |
+
+The soft reset of the auction house, while the server runs: `.playerbots ah clear`. The auctions of the bots end within a
+minute, only those with a bid stay.
 
 ## Settings
 

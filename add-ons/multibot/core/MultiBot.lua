@@ -1,8 +1,8 @@
 -- The add-on is this one table. Every file adds its own part to it.
 MultiBot = {
-    data = {},      -- the tables in the folder Data
-    languages = {}, -- the texts in the folder Locales
-    text = {}       -- the texts in the language of the client, see Locales/Locale.lua
+    data = {},      -- the tables in the folder data
+    languages = {}, -- the texts in the folder locales
+    text = {}       -- the texts in the language of the client, see locales/Locale.lua
 }
 
 -- Saved by the client: the first one for each character, the second one for the account.
