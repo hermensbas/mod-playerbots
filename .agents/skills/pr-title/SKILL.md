@@ -12,8 +12,8 @@ the PR, commit, push, or run any state-changing git command.
 
 ## Gather the changes
 
-"The changes" is the union of committed branch work (`git diff origin/test-staging...HEAD`, or
-`upstream/test-staging` when the checkout is a fork with an `upstream` remote), staged and
+"The changes" is the union of committed branch work (`git diff origin/master...HEAD`, or
+`upstream/master` when the checkout is a fork with an `upstream` remote), staged and
 unstaged changes, and the branch's commit messages (context only). If all three are empty, say so
 and stop. When the user names an existing PR, use `gh pr diff <N>` instead.
 
