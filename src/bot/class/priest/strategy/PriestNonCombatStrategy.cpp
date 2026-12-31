@@ -36,7 +36,8 @@ void PriestNonCombatStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(new TriggerNode(
         "party member medium health",
-        {NextAction("renew on party", ACTION_LIGHT_HEAL + 9), NextAction("penance on party", ACTION_LIGHT_HEAL + 8)}));
+        {NextAction("renew on party", ACTION_LIGHT_HEAL + 9), NextAction("penance on party", ACTION_LIGHT_HEAL + 8),
+         NextAction("greater heal on party", ACTION_LIGHT_HEAL + 7)}));
 
     triggers.push_back(
         new TriggerNode("party member almost full health", {NextAction("renew on party", ACTION_LIGHT_HEAL + 3)}));
