@@ -81,9 +81,7 @@ public:
         creators["dispel magic on party"] = &PriestTriggerFactoryInternal::dispel_magic_party_member;
         creators["cure disease"] = &PriestTriggerFactoryInternal::cure_disease;
         creators["party member cure disease"] = &PriestTriggerFactoryInternal::party_member_cure_disease;
-        creators["power word: fortitude"] = &PriestTriggerFactoryInternal::power_word_fortitude;
         creators["power word: fortitude on party"] = &PriestTriggerFactoryInternal::power_word_fortitude_on_party;
-        creators["divine spirit"] = &PriestTriggerFactoryInternal::divine_spirit;
         creators["divine spirit on party"] = &PriestTriggerFactoryInternal::divine_spirit_on_party;
         creators["inner fire"] = &PriestTriggerFactoryInternal::inner_fire;
         creators["vampiric touch"] = &PriestTriggerFactoryInternal::vampiric_touch;
@@ -91,21 +89,16 @@ public:
         creators["shadowform"] = &PriestTriggerFactoryInternal::shadowform;
         creators["vampiric embrace"] = &PriestTriggerFactoryInternal::vampiric_embrace;
         creators["power infusion"] = &PriestTriggerFactoryInternal::power_infusion;
-        creators["inner focus"] = &PriestTriggerFactoryInternal::inner_focus;
+        creators["pain suppression on party"] = &PriestTriggerFactoryInternal::pain_suppression_on_party;
         creators["shadow protection"] = &PriestTriggerFactoryInternal::shadow_protection;
         creators["shadow protection on party"] = &PriestTriggerFactoryInternal::shadow_protection_on_party;
         creators["shackle undead"] = &PriestTriggerFactoryInternal::shackle_undead;
         creators["holy fire"] = &PriestTriggerFactoryInternal::holy_fire;
-        creators["touch of weakness"] = &PriestTriggerFactoryInternal::touch_of_weakness;
-        creators["hex of weakness"] = &PriestTriggerFactoryInternal::hex_of_weakness;
-        creators["shadowguard"] = &PriestTriggerFactoryInternal::shadowguard;
         creators["fear ward on main tank"] = &PriestTriggerFactoryInternal::fear_ward_on_main_tank;
         creators["fear ward"] = &PriestTriggerFactoryInternal::fear_ward;
-        creators["feedback"] = &PriestTriggerFactoryInternal::feedback;
         creators["binding heal"] = &PriestTriggerFactoryInternal::binding_heal;
         creators["lightwell"] = &PriestTriggerFactoryInternal::lightwell;
         creators["mass dispel"] = &PriestTriggerFactoryInternal::mass_dispel;
-        creators["chastise"] = &PriestTriggerFactoryInternal::chastise;
         creators["silence"] = &PriestTriggerFactoryInternal::silence;
         creators["silence on enemy healer"] = &PriestTriggerFactoryInternal::silence_on_enemy_healer;
         creators["psychic horror on enemy player"] = &PriestTriggerFactoryInternal::psychic_horror_on_enemy_player;
@@ -114,6 +107,7 @@ public:
     }
 
 private:
+    static Trigger* pain_suppression_on_party(PlayerbotAI* botAI) { return new PainSuppressionOnPartyTrigger(botAI); }
     static Trigger* vampiric_embrace(PlayerbotAI* botAI) { return new VampiricEmbraceTrigger(botAI); }
     static Trigger* shadowform(PlayerbotAI* botAI) { return new ShadowformTrigger(botAI); }
     static Trigger* vampiric_touch(PlayerbotAI* botAI) { return new VampiricTouchTrigger(botAI); }
@@ -128,25 +122,18 @@ private:
     static Trigger* dispel_magic_party_member(PlayerbotAI* botAI) { return new DispelMagicPartyMemberTrigger(botAI); }
     static Trigger* cure_disease(PlayerbotAI* botAI) { return new CureDiseaseTrigger(botAI); }
     static Trigger* party_member_cure_disease(PlayerbotAI* botAI) { return new PartyMemberCureDiseaseTrigger(botAI); }
-    static Trigger* power_word_fortitude(PlayerbotAI* botAI) { return new PowerWordFortitudeTrigger(botAI); }
     static Trigger* power_word_fortitude_on_party(PlayerbotAI* botAI)
     {
         return new PowerWordFortitudeOnPartyTrigger(botAI);
     }
-    static Trigger* divine_spirit(PlayerbotAI* botAI) { return new DivineSpiritTrigger(botAI); }
     static Trigger* divine_spirit_on_party(PlayerbotAI* botAI) { return new DivineSpiritOnPartyTrigger(botAI); }
     static Trigger* inner_fire(PlayerbotAI* botAI) { return new InnerFireTrigger(botAI); }
     static Trigger* power_infusion(PlayerbotAI* botAI) { return new PowerInfusionTrigger(botAI); }
-    static Trigger* inner_focus(PlayerbotAI* botAI) { return new InnerFocusTrigger(botAI); }
     static Trigger* shadow_protection_on_party(PlayerbotAI* botAI) { return new ShadowProtectionOnPartyTrigger(botAI); }
     static Trigger* shadow_protection(PlayerbotAI* botAI) { return new ShadowProtectionTrigger(botAI); }
     static Trigger* shackle_undead(PlayerbotAI* botAI) { return new ShackleUndeadTrigger(botAI); }
-    static Trigger* feedback(PlayerbotAI* botAI) { return new FeedbackTrigger(botAI); }
     static Trigger* fear_ward(PlayerbotAI* botAI) { return new FearWardTrigger(botAI); }
     static Trigger* fear_ward_on_main_tank(PlayerbotAI* botAI) { return new FearWardOnMainTankTrigger(botAI); }
-    static Trigger* shadowguard(PlayerbotAI* botAI) { return new ShadowguardTrigger(botAI); }
-    static Trigger* hex_of_weakness(PlayerbotAI* botAI) { return new HexOfWeaknessTrigger(botAI); }
-    static Trigger* touch_of_weakness(PlayerbotAI* botAI) { return new TouchOfWeaknessTrigger(botAI); }
     static Trigger* holy_fire(PlayerbotAI* botAI) { return new HolyFireTrigger(botAI); }
     static Trigger* shadowfiend(PlayerbotAI* botAI) { return new ShadowfiendTrigger(botAI); }
     static Trigger* silence_on_enemy_healer(PlayerbotAI* botAI) { return new SilenceEnemyHealerTrigger(botAI); }
@@ -155,7 +142,6 @@ private:
     {
         return new SnarePlayerTrigger(botAI, "psychic horror");
     }
-    static Trigger* chastise(PlayerbotAI* botAI) { return new ChastiseTrigger(botAI); }
     static Trigger* binding_heal(PlayerbotAI* botAI) { return new BindingHealTrigger(botAI); }
     static Trigger* lightwell(PlayerbotAI* botAI) { return new LightwellTrigger(botAI); }
     static Trigger* mass_dispel(PlayerbotAI* botAI) { return new MassDispelTrigger(botAI); }
@@ -179,9 +165,7 @@ public:
         creators["shadowform"] = &PriestAiObjectContextInternal::shadowform;
         creators["remove shadowform"] = &PriestAiObjectContextInternal::remove_shadowform;
         creators["holy nova"] = &PriestAiObjectContextInternal::holy_nova;
-        creators["power word: fortitude"] = &PriestAiObjectContextInternal::power_word_fortitude;
         creators["power word: fortitude on party"] = &PriestAiObjectContextInternal::power_word_fortitude_on_party;
-        creators["divine spirit"] = &PriestAiObjectContextInternal::divine_spirit;
         creators["divine spirit on party"] = &PriestAiObjectContextInternal::divine_spirit_on_party;
         creators["power word: shield"] = &PriestAiObjectContextInternal::power_word_shield;
         creators["power word: shield on party"] = &PriestAiObjectContextInternal::power_word_shield_on_party;
@@ -198,7 +182,6 @@ public:
         creators["flash heal on party"] = &PriestAiObjectContextInternal::flash_heal_on_party;
         creators["dispel magic"] = &PriestAiObjectContextInternal::dispel_magic;
         creators["dispel magic on party"] = &PriestAiObjectContextInternal::dispel_magic_on_party;
-        creators["dispel magic on target"] = &PriestAiObjectContextInternal::dispel_magic_on_target;
         creators["cure disease"] = &PriestAiObjectContextInternal::cure_disease;
         creators["cure disease on party"] = &PriestAiObjectContextInternal::cure_disease_on_party;
         creators["abolish disease"] = &PriestAiObjectContextInternal::abolish_disease;
@@ -215,28 +198,17 @@ public:
         creators["shadow protection"] = &PriestAiObjectContextInternal::shadow_protection;
         creators["shadow protection on party"] = &PriestAiObjectContextInternal::shadow_protection_on_party;
         creators["shackle undead"] = &PriestAiObjectContextInternal::shackle_undead;
-        creators["power infusion on party"] = &PriestAiObjectContextInternal::power_infusion_on_party;
         creators["silence"] = &PriestAiObjectContextInternal::silence;
         creators["silence on enemy healer"] = &PriestAiObjectContextInternal::silence_on_enemy_healer;
         creators["psychic horror on snare target"] =
             &PriestAiObjectContextInternal::psychic_horror_on_snare_target;
         creators["mana burn"] = &PriestAiObjectContextInternal::mana_burn;
-        creators["levitate"] = &PriestAiObjectContextInternal::levitate;
         creators["prayer of healing on party"] = &PriestAiObjectContextInternal::prayer_of_healing;
         creators["lightwell"] = &PriestAiObjectContextInternal::lightwell;
-        creators["mind soothe"] = &PriestAiObjectContextInternal::mind_soothe;
-        creators["touch of weakness"] = &PriestAiObjectContextInternal::touch_of_weakness;
-        creators["hex of weakness"] = &PriestAiObjectContextInternal::hex_of_weakness;
-        creators["shadowguard"] = &PriestAiObjectContextInternal::shadowguard;
         creators["desperate prayer"] = &PriestAiObjectContextInternal::desperate_prayer;
         creators["fear ward on main tank"] = &PriestAiObjectContextInternal::fear_ward_on_main_tank;
         creators["fear ward"] = &PriestAiObjectContextInternal::fear_ward;
         creators["starshards"] = &PriestAiObjectContextInternal::starshards;
-        creators["elune's grace"] = &PriestAiObjectContextInternal::elunes_grace;
-        creators["feedback"] = &PriestAiObjectContextInternal::feedback;
-        creators["symbol of hope"] = &PriestAiObjectContextInternal::symbol_of_hope;
-        creators["consume magic"] = &PriestAiObjectContextInternal::consume_magic;
-        creators["chastise"] = &PriestAiObjectContextInternal::chastise;
         creators["shadow word: death"] = &PriestAiObjectContextInternal::shadow_word_death;
         creators["shadowfiend"] = &PriestAiObjectContextInternal::shadowfiend;
         creators["mass dispel"] = &PriestAiObjectContextInternal::mass_dispel;
@@ -282,12 +254,10 @@ private:
     static Action* shadowform(PlayerbotAI* botAI) { return new CastShadowformAction(botAI); }
     static Action* remove_shadowform(PlayerbotAI* botAI) { return new CastRemoveShadowformAction(botAI); }
     static Action* holy_nova(PlayerbotAI* botAI) { return new CastHolyNovaAction(botAI); }
-    static Action* power_word_fortitude(PlayerbotAI* botAI) { return new CastPowerWordFortitudeAction(botAI); }
     static Action* power_word_fortitude_on_party(PlayerbotAI* botAI)
     {
         return new CastPowerWordFortitudeOnPartyAction(botAI);
     }
-    static Action* divine_spirit(PlayerbotAI* botAI) { return new CastDivineSpiritAction(botAI); }
     static Action* divine_spirit_on_party(PlayerbotAI* botAI) { return new CastDivineSpiritOnPartyAction(botAI); }
     static Action* power_word_shield(PlayerbotAI* botAI) { return new CastPowerWordShieldAction(botAI); }
     static Action* power_word_shield_on_party(PlayerbotAI* botAI)
@@ -307,7 +277,6 @@ private:
     static Action* flash_heal_on_party(PlayerbotAI* botAI) { return new CastFlashHealOnPartyAction(botAI); }
     static Action* dispel_magic(PlayerbotAI* botAI) { return new CastDispelMagicAction(botAI); }
     static Action* dispel_magic_on_party(PlayerbotAI* botAI) { return new CastDispelMagicOnPartyAction(botAI); }
-    static Action* dispel_magic_on_target(PlayerbotAI* botAI) { return new CastDispelMagicOnTargetAction(botAI); }
     static Action* cure_disease(PlayerbotAI* botAI) { return new CastCureDiseaseAction(botAI); }
     static Action* cure_disease_on_party(PlayerbotAI* botAI) { return new CastCureDiseaseOnPartyAction(botAI); }
     static Action* abolish_disease(PlayerbotAI* botAI) { return new CastAbolishDiseaseAction(botAI); }
@@ -315,24 +284,16 @@ private:
     static Action* fade(PlayerbotAI* botAI) { return new CastFadeAction(botAI); }
     static Action* inner_fire(PlayerbotAI* botAI) { return new CastInnerFireAction(botAI); }
     static Action* shackle_undead(PlayerbotAI* botAI) { return new CastShackleUndeadAction(botAI); }
-    static Action* feedback(PlayerbotAI* botAI) { return new CastFeedbackAction(botAI); }
-    static Action* elunes_grace(PlayerbotAI* botAI) { return new CastElunesGraceAction(botAI); }
     static Action* starshards(PlayerbotAI* botAI) { return new CastStarshardsAction(botAI); }
     static Action* fear_ward(PlayerbotAI* botAI) { return new CastFearWardAction(botAI); }
     static Action* fear_ward_on_main_tank(PlayerbotAI* botAI) { return new CastFearWardOnMainTankAction(botAI); }
     static Action* desperate_prayer(PlayerbotAI* botAI) { return new CastDesperatePrayerAction(botAI); }
-    static Action* shadowguard(PlayerbotAI* botAI) { return new CastShadowguardAction(botAI); }
-    static Action* hex_of_weakness(PlayerbotAI* botAI) { return new CastHexOfWeaknessAction(botAI); }
-    static Action* touch_of_weakness(PlayerbotAI* botAI) { return new CastTouchOfWeaknessAction(botAI); }
-    static Action* mind_soothe(PlayerbotAI* botAI) { return new CastMindSootheAction(botAI); }
     static Action* lightwell(PlayerbotAI* botAI) { return new CastLightwellAction(botAI); }
     static Action* prayer_of_healing(PlayerbotAI* botAI) { return new CastPrayerOfHealingAction(botAI); }
-    static Action* levitate(PlayerbotAI* botAI) { return new CastLevitateAction(botAI); }
     static Action* mana_burn(PlayerbotAI* botAI) { return new CastManaBurnAction(botAI); }
     static Action* silence_on_enemy_healer(PlayerbotAI* botAI) { return new CastSilenceOnEnemyHealerAction(botAI); }
     static Action* silence(PlayerbotAI* botAI) { return new CastSilenceAction(botAI); }
     static Action* psychic_horror_on_snare_target(PlayerbotAI* botAI) { return new CastPsychicHorrorAction(botAI); }
-    static Action* power_infusion_on_party(PlayerbotAI* botAI) { return new CastPowerInfusionOnPartyAction(botAI); }
     static Action* binding_heal(PlayerbotAI* botAI) { return new CastBindingHealAction(botAI); }
     static Action* prayer_of_mending(PlayerbotAI* botAI) { return new CastPrayerOfMendingAction(botAI); }
     static Action* pain_suppression_on_party(PlayerbotAI* botAI) { return new CastPainSuppressionOnPartyAction(botAI); }
@@ -340,9 +301,6 @@ private:
     static Action* mass_dispel(PlayerbotAI* botAI) { return new CastMassDispelAction(botAI); }
     static Action* shadowfiend(PlayerbotAI* botAI) { return new CastShadowfiendAction(botAI); }
     static Action* shadow_word_death(PlayerbotAI* botAI) { return new CastShadowWordDeathAction(botAI); }
-    static Action* chastise(PlayerbotAI* botAI) { return new CastChastiseAction(botAI); }
-    static Action* consume_magic(PlayerbotAI* botAI) { return new CastConsumeMagicAction(botAI); }
-    static Action* symbol_of_hope(PlayerbotAI* botAI) { return new CastSymbolOfHopeAction(botAI); }
     static Action* penance_on_party(PlayerbotAI* botAI) { return new CastPenanceOnPartyAction(botAI); }
     static Action* hymn_of_hope(PlayerbotAI* botAI) { return new CastHymnOfHopeAction(botAI); }
     static Action* divine_hymn(PlayerbotAI* botAI) { return new CastDivineHymnAction(botAI); }

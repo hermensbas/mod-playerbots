@@ -193,7 +193,7 @@ void HolyHealPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             {
                 NextAction("circle of healing on party", ACTION_LIGHT_HEAL + 7),
                 NextAction("prayer of mending on party", ACTION_LIGHT_HEAL + 6),
-                NextAction("greater heal on party", ACTION_MEDIUM_HEAL + 5),
+                NextAction("greater heal on party", ACTION_LIGHT_HEAL + 5),
                 NextAction("flash heal on party", ACTION_LIGHT_HEAL + 4),
             }
         )

@@ -130,7 +130,7 @@ void DiscPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     );
     triggers.push_back(
         new TriggerNode(
-            "protect party member",
+            "pain suppression on party",
             {
                 NextAction("pain suppression on party", ACTION_EMERGENCY)
             }

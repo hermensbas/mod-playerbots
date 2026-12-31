@@ -17,22 +17,10 @@ bool ShadowProtectionTrigger::IsActive()
     return BuffTrigger::IsActive() && !botAI->HasAura("prayer of shadow protection", GetTarget());
 }
 
-bool PowerWordFortitudeTrigger::IsActive()
-{
-    return BuffTrigger::IsActive() && !botAI->HasAura("power word: fortitude", GetTarget()) &&
-           !botAI->HasAura("prayer of fortitude", GetTarget());
-}
-
-bool DivineSpiritTrigger::IsActive()
-{
-    return BuffTrigger::IsActive() && !botAI->HasAura("divine spirit", GetTarget()) &&
-           !botAI->HasAura("prayer of spirit", GetTarget());
-}
-
 bool MassDispelTrigger::IsActive()
 {
     // It takes 1.5 seconds and a third of the base mana.
-    return AI_VALUE2(uint32, "spell id", spell) && !MustHealFirst(sPlayerbotAIConfig.LowHealth) &&
+    return AI_VALUE2(uint32, "spell id", spell) && !MustHealFirst(botAI, sPlayerbotAIConfig.LowHealth) &&
            CastMassDispelAction::FindTarget(botAI);
 }
 
