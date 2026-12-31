@@ -23,6 +23,7 @@
 #include "PlayerbotTextMgr.h"
 #include "SpellAuras.h"
 #include "SpellHistory.h"
+#include "Timer.h"
 #include "Util.h"
 #include "WorldPacket.h"
 #include <atomic>
@@ -99,7 +100,6 @@ class PlayerbotChatHandler : protected ChatHandler
 {
 public:
     explicit PlayerbotChatHandler(Player* pMasterPlayer);
-    void sysmessage(std::string const str) { SendSysMessage(str.c_str()); }
     // The functions of ChatHandler for links use strtok. That is not safe here: the bots of different maps update in
     // different threads.
     uint32 extractQuestId(std::string const& str);
@@ -412,12 +412,22 @@ public:
     uint32& GetType() { return type; }
     time_t& GetTime() { return time; }
 
+    // For another order with the same name. Not longer than `maxTime`, in milliseconds.
+    bool CanStillWait(uint32 maxTime)
+    {
+        if (!waitsSince)
+            waitsSince = getMSTime();
+
+        return GetMSTimeDiffToNow(waitsSince) < maxTime;
+    }
+
 private:
     std::string const command;
     ObjectGuid owner;
     PlayerbotSecurityLevel requiredLevel;  // what the sender needed when the command was accepted
     uint32 type;
     time_t time;
+    uint32 waitsSince{0};
 };
 
 class PlayerbotAI : public PlayerbotAIBase
@@ -565,10 +575,8 @@ public:
     bool PlayEmote(uint32 emote);
     void Ping(float x, float y);
     Item* FindPoison() const;
-    Item* FindAmmo() const;
     // Whether the ammunition in use fits the weapon. False without a ranged weapon.
     bool HasUsableAmmo() const;
-    Item* FindBandage() const;
     Item* FindOpenableItem() const;
     Item* FindOpenJunkItem() const;
     Item* FindLockedItem() const;
@@ -581,7 +589,6 @@ public:
     void ImbueItem(Item* item, uint8 targetInventorySlot);
     void ImbueItem(Item* item, Unit* target);
     void ImbueItem(Item* item);
-    void EnchantItemT(uint32 spellid, uint8 slot);
     int32 GetNearGroupMemberCount(float dis = sPlayerbotAIConfig.SightDistance);
 
     virtual bool CanCastSpell(std::string const name, Unit* target, Item* itemTarget = nullptr);
@@ -781,6 +788,8 @@ private:
     void ForEachItemInInventory(std::function<bool(Item* item, ItemTemplate const* proto)> visit) const;
     Item* FindHighestRankPoison(bool deadly) const;
     void HandleCommands();
+    // Whether the bot did not do an earlier order of this trigger yet.
+    bool IsOrderWaiting(Trigger* trigger);
     void HandleHeardChat();
     void ThinkOfAnswer(WorldPacket& packet);
     bool WantsToAnswer(std::string const& message, uint32 type, bool isBot, bool isMentioned, bool isPaused,

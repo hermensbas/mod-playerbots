@@ -11,6 +11,7 @@
 #include "PlayerbotAI.h"
 #include "AiChat.h"
 #include "AiFactory.h"
+#include "AttackersValue.h"
 #include "Bag.h"
 #include "BotActivity.h"
 #include "BotEventCounter.h"
@@ -34,6 +35,7 @@
 #include "LFGMgr.h"
 #include "LastMovementValue.h"
 #include "LastSpellCastValue.h"
+#include "LockpickTargetValue.h"
 #include "LogLevelAction.h"
 #include "LootObjectStack.h"
 #include "MapMgr.h"
@@ -218,7 +220,6 @@ PacketHandlers const PlayerbotAI::BOT_OUTGOING_PACKETS = {
     {SMSG_PARTY_COMMAND_RESULT, "party command"},
     {SMSG_LEVELUP_INFO, {"levelup", true}},
     {SMSG_LOG_XPGAIN, {"xpgain", true}},
-    {SMSG_CAST_FAILED, "cast failed"},
     {SMSG_DUEL_REQUESTED, "duel requested"},
     {SMSG_INVENTORY_CHANGE_FAILURE, "inventory change failure"},
     {SMSG_BATTLEFIELD_STATUS, "bg status"},
@@ -229,7 +230,6 @@ PacketHandlers const PlayerbotAI::BOT_OUTGOING_PACKETS = {
     {SMSG_EMOTE, "receive emote"},
     {SMSG_LOOT_START_ROLL, "loot roll"},  // it looks at all open rolls
     {SMSG_ARENA_TEAM_INVITE, "arena team invite"},
-    {SMSG_GROUP_DESTROYED, "group destroyed"},
     {SMSG_GROUP_LIST, "group list"},
     {SMSG_QUESTUPDATE_COMPLETE, {"quest update complete", true}},
     {SMSG_QUESTUPDATE_ADD_KILL, {"quest update add kill", true}},
@@ -589,7 +589,10 @@ bool PlayerbotAI::UpdateCurrentSpell()
         spellInterruptRequested = false;
     }
 
-    return false;
+    // In cmangos a bot waits for the end of each channel. Here only while it tames: the beast is no enemy then
+    // (AttackersValue), so the bot would leave the fight, and its journey would end the channel.
+    Spell const* channel = bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+    return channel && AttackersValue::IsTamingSpell(channel->GetSpellInfo());
 }
 
 void PlayerbotAI::UpdateTransport(uint32 elapsed)
@@ -822,8 +825,21 @@ void PlayerbotAI::LogStandingStill()
               rpgInfo.attackFailure);
 }
 
+bool PlayerbotAI::IsOrderWaiting(Trigger* trigger)
+{
+    if (!trigger || !trigger->IsExternal())
+        return false;
+
+    std::string const name = trigger->getName();
+    return trigger->needCheck(getMSTime()) || (reactionEngine && reactionEngine->HasOrder(name)) ||
+           (currentEngine && currentEngine->HasOrder(name));
+}
+
 void PlayerbotAI::HandleCommands()
 {
+    // Longer than an order stays in the queue. A trigger that no strategy uses keeps its order for ever.
+    constexpr uint32 MAX_WAIT = 6 * IN_MILLISECONDS;
+
     ExternalEventHelper helper(aiObjectContext);
 
     for (auto it = chatCommands.begin(); it != chatCommands.end();)
@@ -847,6 +863,14 @@ void PlayerbotAI::HandleCommands()
         if (command.empty())
         {
             it = chatCommands.erase(it);
+            continue;
+        }
+
+        // Not in cmangos: a macro with "co +aoe" and "co -boost". The trigger and the queue keep only one of them, so
+        // the second one waits for the first.
+        if (IsOrderWaiting(helper.FindOrder(command).first) && it->CanStillWait(MAX_WAIT))
+        {
+            ++it;
             continue;
         }
 
@@ -884,7 +908,7 @@ void PlayerbotAI::HandleCommand(uint32 type, std::string const& text, Player& fr
     if (type == CHAT_MSG_SYSTEM)
         return;
 
-    if (filtered.find(sPlayerbotAIConfig.CommandSeparator) != std::string::npos)
+    if (sPlayerbotAIConfig.HasSeveralCommands(filtered))
     {
         std::vector<std::string> commands;
         split(commands, filtered, sPlayerbotAIConfig.CommandSeparator.c_str());
@@ -1205,8 +1229,10 @@ void PlayerbotAI::HandleTeleportAck()
             bot->StopMoving();
         }
 
-        // simulate near teleport latency
-        SetNextCheckDelay(urand(1000, 2000));
+        // simulate near teleport latency, but not after the Killing Spree of the bot
+        if (!bot->IsInCombat())
+            SetNextCheckDelay(urand(1000, 2000));
+
         return;
     }
 }
@@ -1257,6 +1283,7 @@ void PlayerbotAI::Reset(bool full)
     aiObjectContext->GetValue<ObjectGuid>("pull target")->Set(ObjectGuid::Empty);
     aiObjectContext->GetValue<ObjectGuid>("pull strategy target")->Set(ObjectGuid::Empty);
     aiObjectContext->GetValue<LootObject>("loot target")->Set(LootObject());
+    aiObjectContext->GetValue<LockpickTarget>("lockpick target")->Set(LockpickTarget());
     aiObjectContext->GetValue<uint32>("lfg proposal")->Set(0);
     bot->SetTarget();
 
@@ -1354,7 +1381,7 @@ void PlayerbotAI::HandleCommand(uint32 type, std::string const text, Player* fro
     if (type == CHAT_MSG_SYSTEM)
         return;
 
-    if (text.find(sPlayerbotAIConfig.CommandSeparator) != std::string::npos)
+    if (sPlayerbotAIConfig.HasSeveralCommands(text))
     {
         std::vector<std::string> commands;
         split(commands, text, sPlayerbotAIConfig.CommandSeparator.c_str());
@@ -1747,6 +1774,14 @@ void PlayerbotAI::HandleBotOutgoingPacket(WorldPacket const& packet)
         case SMSG_FORCE_MOVE_ROOT:      // CMSG_FORCE_MOVE_ROOT_ACK
         case SMSG_FORCE_MOVE_UNROOT:    // CMSG_FORCE_MOVE_UNROOT_ACK
         {
+            // It can be about another unit, that the bot controls.
+            WorldPacket p(packet);
+            p.rpos(0);
+            ObjectGuid guid;
+            p >> guid.ReadAsPacked();
+            if (guid != bot->GetGUID())
+                return;
+
             // Quick fix for CMSG_FORCE_MOVE_ROOT_ACK and CMSG_FORCE_MOVE_UNROOT_ACK:
             // this should resolve issues with MOVEMENTFLAG_ROOT being permanently set
             // when rooted during lost client control (charm + root effects)
@@ -1782,6 +1817,14 @@ void PlayerbotAI::HandleBotOutgoingPacket(WorldPacket const& packet)
             float vcos, vsin, horizontalSpeed, verticalSpeed = 0.f;
 
             p >> guid.ReadAsPacked() >> counter >> vcos >> vsin >> horizontalSpeed >> verticalSpeed;
+            // With a negative speed it is a pull, to the other side.
+            if (horizontalSpeed < 0.0f)
+            {
+                horizontalSpeed = -horizontalSpeed;
+                vcos = -vcos;
+                vsin = -vsin;
+            }
+
             if (horizontalSpeed <= 0.1f)
                 horizontalSpeed = 0.11f;
             verticalSpeed = -verticalSpeed;
@@ -1935,6 +1978,10 @@ void PlayerbotAI::ChangeEngineOnCombat()
         aiObjectContext->GetValue<PositionInfo>("pos", "stay")
             ->Set(PositionInfo(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), bot->GetMapId()));
     }
+
+    // As in cmangos: an attack or a pull ends the meal.
+    if (bot->IsSitState())
+        ResetActionDuration();
 }
 
 void PlayerbotAI::ChangeEngineOnNonCombat()
@@ -1945,7 +1992,8 @@ void PlayerbotAI::ChangeEngineOnNonCombat()
 
 void PlayerbotAI::DoNextAction(bool min)
 {
-    if (!bot->IsInWorld() || bot->IsBeingTeleported() || (GetMaster() && GetMaster()->IsBeingTeleported()))
+    // Blink, Shadowstep and the like are near teleports: they do not stop the bots of a player.
+    if (!bot->IsInWorld() || bot->IsBeingTeleported() || (GetMaster() && GetMaster()->IsBeingTeleportedFar()))
     {
         SetNextCheckDelay(sPlayerbotAIConfig.GlobalCoolDown);
         return;
@@ -1984,6 +2032,8 @@ void PlayerbotAI::DoNextAction(bool min)
         aiObjectContext->GetValue<bool>("manual bool", "no way to corpse")->Set(false);
         aiObjectContext->GetValue<ObjectGuid>("pull target")->Set(ObjectGuid::Empty);
         aiObjectContext->GetValue<ObjectGuid>("pull strategy target")->Set(ObjectGuid::Empty);
+        // As in cmangos ("attack target"). It counts as an attacker, so the bot would attack it again after its revive.
+        aiObjectContext->GetValue<GuidVector>("prioritized targets")->Reset();
         aiObjectContext->GetValue<LootObject>("loot target")->Set(LootObject());
 
         // The dead engine has no battleground strategy, so its "dead" trigger cannot reset this route.
@@ -2791,8 +2841,10 @@ static bool IsTankByBuild(Player* player)
             }
             break;
         case CLASS_DRUID:
-            if (tab == DRUID_TAB_FERAL && (player->GetShapeshiftForm() == FORM_BEAR ||
-                                           player->GetShapeshiftForm() == FORM_DIREBEAR || player->HasAura(16931)))
+            if (tab == DRUID_TAB_FERAL &&
+                (player->GetShapeshiftForm() == FORM_BEAR || player->GetShapeshiftForm() == FORM_DIREBEAR ||
+                 player->HasAura(16931)) &&
+                !AiFactory::IsCatWithoutCatForm(player))
             {
                 return true;
             }
@@ -4917,6 +4969,7 @@ static bool CastsInterruptibleSpell(Unit* target)
 }
 
 // cmangos PlayerbotAI::IsInterruptableSpellCasting. A stun interrupts too: Hammer of Justice, Repentance, Bash.
+// Here also the fear of Death Coil.
 bool PlayerbotAI::IsInterruptableSpellCasting(Unit* target, std::string const spell)
 {
     return IsInterruptableSpellCasting(target, aiObjectContext->GetValue<uint32>("spell id", spell)->Get());
@@ -4942,7 +4995,8 @@ bool PlayerbotAI::IsInterruptableSpellCasting(Unit* target, uint32 spellId)
 
         if (spellInfo->Effects[i].Effect == SPELL_EFFECT_APPLY_AURA &&
             (spellInfo->Effects[i].ApplyAuraName == SPELL_AURA_MOD_SILENCE ||
-             spellInfo->Effects[i].ApplyAuraName == SPELL_AURA_MOD_STUN))
+             spellInfo->Effects[i].ApplyAuraName == SPELL_AURA_MOD_STUN ||
+             spellInfo->Effects[i].ApplyAuraName == SPELL_AURA_MOD_FEAR))
             return true;
     }
 
@@ -5149,8 +5203,7 @@ void PlayerbotAI::ForgetOldOrders()
         PlayerbotRepository::instance().DeleteLists(bot->GetGUID().GetCounter());
 }
 
-// To tell the two kinds apart there is RandomPlayerbotMgr::IsAddclassBot. It can ask the database, so not in the thread
-// of a map.
+// To tell the two kinds apart there is RandomPlayerbotMgr::IsAddclassBot.
 bool PlayerbotAI::IsAltBot()
 {
     return HasGameClientMaster() && !sRandomPlayerbotMgr.IsRandomBot(bot) && !IsSelfBot(bot);
@@ -6030,38 +6083,6 @@ bool PlayerbotAI::HasUsableAmmo() const
            bot->HasItemCount(ammoId, 1);
 }
 
-// Find Ammo
-Item* PlayerbotAI::FindAmmo() const
-{
-    // Get equipped ranged weapon
-    if (Item* rangedWeapon = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_RANGED))
-    {
-        uint32 weaponSubClass = rangedWeapon->GetTemplate()->SubClass;
-        uint32 requiredAmmoType = 0;
-
-        // Determine the correct ammo type based on the weapon
-        switch (weaponSubClass)
-        {
-            case ITEM_SUBCLASS_WEAPON_GUN:
-                requiredAmmoType = ITEM_SUBCLASS_BULLET;
-                break;
-            case ITEM_SUBCLASS_WEAPON_BOW:
-            case ITEM_SUBCLASS_WEAPON_CROSSBOW:
-                requiredAmmoType = ITEM_SUBCLASS_ARROW;
-                break;
-            default:
-                return nullptr;  // Not a ranged weapon that requires ammo
-        }
-
-        // Search inventory for the correct ammo type
-        return FindItemInInventory(
-            [requiredAmmoType](ItemTemplate const* pItemProto) -> bool
-            { return pItemProto->Class == ITEM_CLASS_PROJECTILE && pItemProto->SubClass == requiredAmmoType; });
-    }
-
-    return nullptr;  // No ranged weapon equipped
-}
-
 // Find Consumable
 Item* PlayerbotAI::FindConsumable(uint32 itemId) const
 {
@@ -6100,14 +6121,6 @@ Item* PlayerbotAI::FindHighestRankPoison(bool deadly) const
     });
 
     return best;
-}
-
-// Find Bandage
-Item* PlayerbotAI::FindBandage() const
-{
-    return FindItemInInventory(
-        [](ItemTemplate const* pItemProto) -> bool
-        { return pItemProto->Class == ITEM_CLASS_CONSUMABLE && pItemProto->SubClass == ITEM_SUBCLASS_BANDAGE; });
 }
 
 Item* PlayerbotAI::FindOpenableItem() const
@@ -6577,13 +6590,15 @@ std::vector<std::pair<Quest const*, uint32>> PlayerbotAI::GetCurrentQuestsRequir
         if (!questId)
             continue;
 
-        // QuestStatus status = bot->GetQuestStatus(questId);
         Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        if (!quest)
+            continue;
+
         for (uint8 i = 0; i < std::size(quest->RequiredItemId); ++i)
         {
             if (quest->RequiredItemId[i] == itemId)
             {
-                result.push_back(std::pair(quest, quest->RequiredItemId[i]));
+                result.push_back(std::pair(quest, quest->RequiredItemCount[i]));
                 break;
             }
         }
@@ -6654,39 +6669,6 @@ void PlayerbotAI::ImbueItem(Item* item, uint32 targetFlag, ObjectGuid targetGUID
         *packet << targetGUID.WriteAsPacked();
 
     bot->GetSession()->QueuePacket(packet);
-}
-
-void PlayerbotAI::EnchantItemT(uint32 spellid, uint8 slot)
-{
-    Item* pItem = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
-    if (!pItem || !pItem->IsInWorld() || !pItem->GetOwner() || !pItem->GetOwner()->IsInWorld() ||
-        !pItem->GetOwner()->GetSession())
-        return;
-
-    SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellid);
-    if (!spellInfo)
-        return;
-
-    uint32 enchantid = spellInfo->Effects[0].MiscValue;
-    if (!enchantid)
-    {
-        // LOG_ERROR("playerbots", "{}: Invalid enchantid ", enchantid, " report to devs", bot->GetName().c_str());
-        return;
-    }
-
-    if (!((1 << pItem->GetTemplate()->SubClass) & spellInfo->EquippedItemSubClassMask) &&
-        !((1 << pItem->GetTemplate()->InventoryType) & spellInfo->EquippedItemInventoryTypeMask))
-    {
-        // LOG_ERROR("playerbots", "{}: items could not be enchanted, wrong item type equipped",
-        // bot->GetName().c_str());
-        return;
-    }
-
-    bot->ApplyEnchantment(pItem, PERM_ENCHANTMENT_SLOT, false);
-    pItem->SetEnchantment(PERM_ENCHANTMENT_SLOT, enchantid, 0, 0);
-    bot->ApplyEnchantment(pItem, PERM_ENCHANTMENT_SLOT, true);
-
-    LOG_INFO("playerbots", "{}: items was enchanted successfully!", bot->GetName().c_str());
 }
 
 int32 PlayerbotAI::GetNearGroupMemberCount(float dis)
