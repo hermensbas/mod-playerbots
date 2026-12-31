@@ -21,7 +21,9 @@ class PlayerbotAI;
 class HunterAspectOfTheDragonhawkTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "aspect of the dragonhawk".
     HunterAspectOfTheDragonhawkTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "aspect of the dragonhawk") {}
+    /// Yes with 60% of its mana or more, when it comes back from the viper.
     bool IsActive() override;
 };
 
@@ -29,6 +31,7 @@ public:
 class HunterAspectOfTheWildTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "aspect of the wild".
     HunterAspectOfTheWildTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "aspect of the wild") {}
 };
 
@@ -36,7 +39,9 @@ public:
 class HunterAspectOfTheViperTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "aspect of the viper".
     HunterAspectOfTheViperTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "aspect of the viper") {}
+    /// Yes with very little mana. Not with a strategy for another aspect.
     bool IsActive() override;
 };
 
@@ -44,7 +49,9 @@ public:
 class HunterAspectOfThePackTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "aspect of the pack".
     HunterAspectOfThePackTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "aspect of the pack") {}
+    /// Yes when both are gone.
     bool IsActive() override;
 };
 
@@ -52,6 +59,7 @@ public:
 class TrueshotAuraTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "trueshot aura".
     TrueshotAuraTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "trueshot aura") {}
 };
 
@@ -59,7 +67,9 @@ public:
 class NoTrackTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "no track".
     NoTrackTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "no track") {}
+    /// Yes when it tracks nothing.
     bool IsActive() override;
 };
 
@@ -67,8 +77,10 @@ public:
 class HunterLowAmmoTrigger : public AmmoCountTrigger
 {
 public:
+    /// The trigger "ammo" of a bot.
     HunterLowAmmoTrigger(PlayerbotAI* botAI) : AmmoCountTrigger(botAI, "ammo", 1, 30) {}
 
+    /// Yes when there are fewer, but still some.
     bool IsActive() override;
 };
 
@@ -76,6 +88,7 @@ public:
 class HunterNoAmmoTrigger : public AmmoCountTrigger
 {
 public:
+    /// The trigger "ammo" of a bot.
     HunterNoAmmoTrigger(PlayerbotAI* botAI) : AmmoCountTrigger(botAI, "ammo", 1, 10) {}
 };
 
@@ -85,6 +98,7 @@ public:
 class RapidFireTrigger : public BoostTrigger
 {
 public:
+    /// The trigger "rapid fire" of a bot.
     RapidFireTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "rapid fire") {}
 };
 
@@ -92,6 +106,7 @@ public:
 class BestialWrathTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "bestial wrath".
     BestialWrathTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "bestial wrath") {}
 };
 
@@ -99,6 +114,7 @@ public:
 class IntimidationTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "intimidation".
     IntimidationTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "intimidation") {}
 };
 
@@ -106,7 +122,9 @@ public:
 class KillCommandTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "kill command".
     KillCommandTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "kill command") {}
+    /// Yes when it is gone.
     bool IsActive() override;
 };
 
@@ -114,8 +132,10 @@ public:
 class LockAndLoadTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "lock and load".
     LockAndLoadTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "lock and load") {}
 
+    /// Yes while it is there.
     bool IsActive() override { return botAI->HasAura("lock and load", botAI->GetBot()); }
 };
 
@@ -125,6 +145,7 @@ public:
 class FreezingTrapTrigger : public HasCcTargetTrigger
 {
 public:
+    /// The trigger "freezing trap" of a bot.
     FreezingTrapTrigger(PlayerbotAI* botAI) : HasCcTargetTrigger(botAI, "freezing trap") {}
 };
 
@@ -132,8 +153,10 @@ public:
 class MastersCallTrigger : public SpellTrigger
 {
 public:
+    /// The trigger for "master's call".
     MastersCallTrigger(PlayerbotAI* botAI) : SpellTrigger(botAI, "master's call") {}
 
+    /// Yes when the pet is there and somebody needs it.
     bool IsActive() override;
 };
 
@@ -141,6 +164,7 @@ public:
 class ConcussiveShotOnSnareTargetTrigger : public SnareTargetTrigger
 {
 public:
+    /// The trigger "concussive shot" of a bot.
     ConcussiveShotOnSnareTargetTrigger(PlayerbotAI* botAI) : SnareTargetTrigger(botAI, "concussive shot") {}
 };
 
@@ -148,6 +172,7 @@ public:
 class ScareBeastTrigger : public HasCcTargetTrigger
 {
 public:
+    /// The trigger "scare beast" of a bot.
     ScareBeastTrigger(PlayerbotAI* botAI) : HasCcTargetTrigger(botAI, "scare beast") {}
 };
 
@@ -155,6 +180,7 @@ public:
 class WyvernStingTrigger : public HasCcTargetTrigger
 {
 public:
+    /// The trigger "wyvern sting" of a bot.
     WyvernStingTrigger(PlayerbotAI* botAI) : HasCcTargetTrigger(botAI, "wyvern sting") {}
 };
 
@@ -162,6 +188,7 @@ public:
 class SilencingShotTrigger : public InterruptSpellTrigger
 {
 public:
+    /// The trigger for "silencing shot".
     SilencingShotTrigger(PlayerbotAI* botAI) : InterruptSpellTrigger(botAI, "silencing shot") {}
 };
 
@@ -171,8 +198,10 @@ INTERRUPT_HEALER_TRIGGER(SilencingShotOnEnemyHealerTrigger, "silencing shot");
 class StealthedNearbyTrigger : public Trigger
 {
 public:
+    /// The trigger "stealthed nearby" of a bot.
     StealthedNearbyTrigger(PlayerbotAI* botAI) : Trigger(botAI, "stealthed nearby", 5) {}
 
+    /// Yes when both are so.
     bool IsActive() override;
 };
 
@@ -180,8 +209,10 @@ public:
 class SwitchToMeleeTrigger : public Trigger
 {
 public:
+    /// The trigger "switch to melee" of a bot.
     SwitchToMeleeTrigger(PlayerbotAI* botAI) : Trigger(botAI, "switch to melee") {}
 
+    /// Yes when it still shoots and the enemy is next to it.
     bool IsActive() override;
 };
 
@@ -189,8 +220,10 @@ public:
 class SwitchToRangedTrigger : public Trigger
 {
 public:
+    /// The trigger "switch to ranged" of a bot.
     SwitchToRangedTrigger(PlayerbotAI* botAI) : Trigger(botAI, "switch to ranged") {}
 
+    /// Yes when it still strikes and the enemy is 8 yards away.
     bool IsActive() override;
 };
 
@@ -198,9 +231,12 @@ public:
 class CheetahWithFlagTrigger : public Trigger
 {
 public:
+    /// The trigger "cheetah with flag" of a bot.
     CheetahWithFlagTrigger(PlayerbotAI* botAI) : Trigger(botAI, "cheetah with flag") {}
 
+    /// Yes when it wants the aspect and does not have it.
     bool IsActive() override;
+    /// Should this hunter run with the aspect?
     static bool IsWanted(Player* bot);
 };
 
@@ -208,8 +244,10 @@ public:
 class CheetahWithoutFlagTrigger : public Trigger
 {
 public:
+    /// The trigger "cheetah without flag" of a bot.
     CheetahWithoutFlagTrigger(PlayerbotAI* botAI) : Trigger(botAI, "cheetah without flag") {}
 
+    /// Yes when it still has it.
     bool IsActive() override;
 };
 
@@ -217,8 +255,10 @@ public:
 class NoPetToCallTrigger : public Trigger
 {
 public:
+    /// The trigger "no pet to call" of a bot.
     NoPetToCallTrigger(PlayerbotAI* botAI) : Trigger(botAI, "no pet to call", 2) {}
 
+    /// Yes when its target is a beast that it can tame, with enough health.
     bool IsActive() override;
 };
 
@@ -226,8 +266,10 @@ public:
 class FeignDeathOverTrigger : public Trigger
 {
 public:
+    /// The trigger "feign death over" of a bot.
     FeignDeathOverTrigger(PlayerbotAI* botAI) : Trigger(botAI, "feign death over") {}
 
+    /// Yes after two seconds.
     bool IsActive() override;
 };
 
@@ -237,7 +279,9 @@ public:
 class HuntersMarkTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "hunter's mark".
     HuntersMarkTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "hunter's mark", 1, true, 0.5f) {}
+    /// Yes when it is gone.
     bool IsActive() override;
 };
 
@@ -245,7 +289,9 @@ public:
 class ExplosiveShotTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "explosive shot".
     ExplosiveShotTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "explosive shot", 1, true) {}
+    /// Yes when it is gone, also when the enemy dies soon.
     bool IsActive() override { return BuffTrigger::IsActive(); }
 };
 
@@ -253,7 +299,9 @@ public:
 class BlackArrowTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "black arrow".
     BlackArrowTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "black arrow", 1, true) {}
+    /// Yes when it is gone.
     bool IsActive() override;
 };
 
@@ -261,7 +309,9 @@ public:
 class HunterNoStingsActiveTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "no stings".
     HunterNoStingsActiveTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "no stings") {}
+    /// Yes when none is there.
     bool IsActive() override;
 };
 
@@ -269,7 +319,9 @@ public:
 class SerpentStingOnAttackerTrigger : public DebuffOnAttackerTrigger
 {
 public:
+    /// The trigger for "serpent sting".
     SerpentStingOnAttackerTrigger(PlayerbotAI* botAI) : DebuffOnAttackerTrigger(botAI, "serpent sting", true) {}
+    /// Yes when none is there.
     bool IsActive() override;
 };
 
@@ -279,6 +331,7 @@ public:
 class AutoShotTrigger : public Trigger
 {
 public:
+    /// The trigger "auto shot" of a bot.
     AutoShotTrigger(PlayerbotAI* botAI) : Trigger(botAI, "auto shot") {}
 };
 
@@ -286,6 +339,7 @@ public:
 class TargetRemoveEnrageTrigger : public TargetAuraDispelTrigger
 {
 public:
+    /// The trigger for "tranquilizing shot".
     TargetRemoveEnrageTrigger(PlayerbotAI* botAI) : TargetAuraDispelTrigger(botAI, "tranquilizing shot", DISPEL_ENRAGE)
     {
     }
@@ -295,6 +349,7 @@ public:
 class TargetRemoveMagicTrigger : public TargetAuraDispelTrigger
 {
 public:
+    /// The trigger for "tranquilizing shot".
     TargetRemoveMagicTrigger(PlayerbotAI* botAI) : TargetAuraDispelTrigger(botAI, "tranquilizing shot", DISPEL_MAGIC) {}
 };
 
@@ -302,6 +357,7 @@ public:
 class ImmolationTrapNoCdTrigger : public SpellNoCooldownTrigger
 {
 public:
+    /// The trigger for "immolation trap".
     ImmolationTrapNoCdTrigger(PlayerbotAI* botAI) : SpellNoCooldownTrigger(botAI, "immolation trap") {}
 };
 
@@ -321,11 +377,13 @@ END_TRIGGER()
 class VolleyChannelCheckTrigger : public Trigger
 {
 public:
+    /// `minEnemies`: from how many on it is worth it.
     VolleyChannelCheckTrigger(PlayerbotAI* botAI, uint32 minEnemies = 2)
         : Trigger(botAI, "volley channel check"), minEnemies(minEnemies)
     {
     }
 
+    /// Yes when there are fewer.
     bool IsActive() override;
 
 protected:

@@ -38,10 +38,12 @@ enum BossAuraIDs
 class BossFireResistanceTrigger : public Trigger
 {
 public:
+    /// `bossName`: only for this one.
     BossFireResistanceTrigger(PlayerbotAI* botAI, std::string const bossName)
         : Trigger(botAI, bossName + " fire resistance trigger"), bossName(bossName)
     {
     }
+    /// Yes for the first living paladin of the group.
     bool IsActive() override;
 
 private:
@@ -52,10 +54,12 @@ private:
 class BossFrostResistanceTrigger : public Trigger
 {
 public:
+    /// `bossName`: only for this one.
     BossFrostResistanceTrigger(PlayerbotAI* botAI, std::string const bossName)
         : Trigger(botAI, bossName + " frost resistance trigger"), bossName(bossName)
     {
     }
+    /// Yes for the first living paladin of the group.
     bool IsActive() override;
 
 private:
@@ -66,10 +70,12 @@ private:
 class BossNatureResistanceTrigger : public Trigger
 {
 public:
+    /// `bossName`: only for this one.
     BossNatureResistanceTrigger(PlayerbotAI* botAI, std::string const bossName)
         : Trigger(botAI, " nature resistance trigger"), bossName(bossName)
     {
     }
+    /// Yes for the first living hunter of the group.
     bool IsActive() override;
 
 private:
@@ -80,10 +86,12 @@ private:
 class BossShadowResistanceTrigger : public Trigger
 {
 public:
+    /// `bossName`: only for this one.
     BossShadowResistanceTrigger(PlayerbotAI* botAI, std::string const bossName)
         : Trigger(botAI, " shadow resistance trigger"), bossName(bossName)
     {
     }
+    /// Yes for the first living paladin of the group.
     bool IsActive() override;
 
 private:

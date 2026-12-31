@@ -28,6 +28,7 @@
 namespace
 {
 
+/// A place between these distances from the target that the bot can reach, and from which it sees the target.
 WorldPosition GetBestPoint(AiObjectContext* context, Player* bot, Unit* target, float minDistance, float maxDistance)
 {
     WorldPosition botPosition(bot);

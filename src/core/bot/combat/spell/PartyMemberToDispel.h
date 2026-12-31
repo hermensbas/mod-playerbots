@@ -17,12 +17,14 @@ class Unit;
 class PartyMemberToDispel : public PartyMemberValue, public Qualified
 {
 public:
+    /// Its name is "party member to dispel", unless a class that builds on it gives another one.
     PartyMemberToDispel(PlayerbotAI* botAI, std::string const name = "party member to dispel")
         : PartyMemberValue(botAI, name, 1000), Qualified()
     {
     }
 
 protected:
+    /// The parameter is the kind and the name of the spell.
     Unit* Calculate() override;
 };
 

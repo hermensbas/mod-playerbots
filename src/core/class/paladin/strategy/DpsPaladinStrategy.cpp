@@ -12,6 +12,7 @@
 class DpsPaladinStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     DpsPaladinStrategyActionNodeFactory()
     {
         creators["retribution aura"] = &retribution_aura;
@@ -22,6 +23,7 @@ public:
     }
 
 private:
+    /// How to do "repentance": "hammer of justice" when it is not possible.
     static ActionNode* repentance([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("repentance",
@@ -30,6 +32,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "repentance on enemy healer": "hammer of justice on enemy healer" when it is not possible.
     static ActionNode* repentance_on_enemy_healer([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("repentance on enemy healer",
@@ -38,6 +41,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "repentance on snare target": "hammer of justice on snare target" when it is not possible.
     static ActionNode* repentance_on_snare_target([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("repentance on snare target",
@@ -46,6 +50,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "retribution aura": "devotion aura" when it is not possible.
     static ActionNode* retribution_aura([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("retribution aura",
@@ -54,6 +59,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "repentance": "divine shield" when it is not possible.
     static ActionNode* repentance_or_shield([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("repentance",

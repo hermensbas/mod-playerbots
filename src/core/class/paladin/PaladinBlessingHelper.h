@@ -25,13 +25,14 @@ namespace ai::blessing
 static constexpr uint32 SPELL_RENEWED_HOPE_R1 = 57470;
 static constexpr uint32 SPELL_RENEWED_HOPE_R2 = 57472;
 
+/// Is this a paladin with a player?
 inline bool IsHumanPaladin(ObjectGuid guid)
 {
     Player* player = ObjectAccessor::FindPlayer(guid);
     return player && player->getClass() == CLASS_PALADIN && GET_PLAYERBOT_AI(player) == nullptr;
 }
 
-// Maps a blessing category to the AuraType that carries its primary stat effect.
+/// Maps a blessing category to the AuraType that carries its primary stat effect.
 inline AuraType statAuraTypeFor(BaseBlessingCategory cat)
 {
     switch (cat)
@@ -49,6 +50,7 @@ inline AuraType statAuraTypeFor(BaseBlessingCategory cat)
     }
 }
 
+/// The highest number that this aura gives.
 inline int32 GetAuraStrength(Aura const* aura, AuraType auraType)
 {
     if (!aura)
@@ -71,6 +73,7 @@ inline int32 GetAuraStrength(Aura const* aura, AuraType auraType)
     return amount;
 }
 
+/// How much this blessing would give when this paladin casts it, with its talents.
 inline int32 GetBlessingCastStrength(Player* caster, BlessingType type, uint32 spellId)
 {
     if (!caster || !spellId)
@@ -136,10 +139,10 @@ inline int32 GetBlessingCastStrength(Player* caster, BlessingType type, uint32 s
     return amount;
 }
 
-// Strength of the strongest Blessing of Might / Wisdom `paladin` can currently cast (highest known
-// rank × Improved talent).  Lets the assignment pick the strongest provider rather than just a
-// talented one — a higher-rank paladin without the talent can out-buff a lower-level one who
-// has it.  Returns 0 for Kings/Sanctuary (no rank/strength variance) or if untrained.
+/// Strength of the strongest Blessing of Might / Wisdom `paladin` can currently cast (highest known
+/// rank × Improved talent).  Lets the assignment pick the strongest provider rather than just a
+/// talented one — a higher-rank paladin without the talent can out-buff a lower-level one who
+/// has it.  Returns 0 for Kings/Sanctuary (no rank/strength variance) or if untrained.
 inline int32 HighestKnownBlessingStrength(Player* paladin, BaseBlessingCategory category)
 {
     if (category != BASE_MIGHT && category != BASE_WISDOM)
@@ -171,8 +174,8 @@ struct MemberBlessing
     int32 strength;
 };
 
-// Walk member's applied-aura list ONCE and return every blessing-category aura with its
-// caster, greater/single flag, remaining duration, and (Might/Wisdom) stat strength.
+/// Walk member's applied-aura list ONCE and return every blessing-category aura with its
+/// caster, greater/single flag, remaining duration, and (Might/Wisdom) stat strength.
 inline std::vector<MemberBlessing> scanBlessingAuras(Unit* member, std::unordered_map<ObjectGuid, bool>& humanCasters)
 {
     std::vector<MemberBlessing> result;
@@ -222,8 +225,8 @@ inline std::vector<MemberBlessing> scanBlessingAuras(Unit* member, std::unordere
 
 using CoverageMap = std::unordered_map<ObjectGuid, std::vector<MemberBlessing>>;
 
-// Does this bot already provide `cat` to `member`, fresh (not near expiry, or topped off during
-// an out-of-combat force-rebuff)?
+/// Does this bot already provide `cat` to `member`, fresh (not near expiry, or topped off during
+/// an out-of-combat force-rebuff)?
 inline bool IsCoveredByMe(PlayerbotAI* botAI, Unit* member, BaseBlessingCategory cat, CoverageMap const& coverage)
 {
     auto it = coverage.find(member->GetGUID());
@@ -246,7 +249,7 @@ inline bool IsCoveredByMe(PlayerbotAI* botAI, Unit* member, BaseBlessingCategory
     return false;
 }
 
-// Does `member` carry a `cat` blessing from a HUMAN paladin?
+/// Does `member` carry a `cat` blessing from a HUMAN paladin?
 inline bool HasHumanBlessing(Unit* member, BaseBlessingCategory cat, CoverageMap const& coverage)
 {
     auto it = coverage.find(member->GetGUID());
@@ -266,6 +269,7 @@ inline bool HasHumanBlessing(Unit* member, BaseBlessingCategory cat, CoverageMap
     return false;
 }
 
+/// Has this member a better one of the same kind already?
 inline bool HasStrongerBlessing(Unit* member, BaseBlessingCategory cat, int32 myStrength, CoverageMap const& coverage)
 {
     auto it = coverage.find(member->GetGUID());

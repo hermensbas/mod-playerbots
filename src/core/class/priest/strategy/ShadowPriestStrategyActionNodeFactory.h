@@ -16,6 +16,7 @@ class PlayerbotAI;
 class ShadowPriestStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     ShadowPriestStrategyActionNodeFactory()
     {
         creators["mind blast"] = &mind_blast;
@@ -24,6 +25,7 @@ public:
     }
 
 private:
+    /// How to do "mind blast": "mind flay" when it is not possible.
     static ActionNode* mind_blast([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("mind blast",
@@ -32,6 +34,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "mind flay": "smite" when it is not possible.
     static ActionNode* mind_flay([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("mind flay",
@@ -40,6 +43,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "smite": "shoot" when it is not possible.
     static ActionNode* smite([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("smite",

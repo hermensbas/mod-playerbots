@@ -21,14 +21,20 @@ class PlayerbotAI;
 class Qualified
 {
 public:
+    /// Without a parameter.
     Qualified() {};
+    /// `qualifier`: the word behind the name.
     Qualified(std::string const qualifier) : qualifier(qualifier) {}
+    /// `qualifier1`: a number as the word behind the name.
     Qualified(int32 qualifier1) { Qualify(qualifier1); }
 
+    /// Sets a number as the word behind the name.
     virtual void Qualify(int qual);
 
+    /// Sets the word behind the name.
     virtual void Qualify(std::string const qual) { qualifier = qual; }
 
+    /// The word behind the name.
     std::string const getQualifier() { return qualifier; }
 
 protected:
@@ -44,8 +50,10 @@ public:
     std::unordered_map<std::string, ObjectCreator> creators;
 
 public:
+    /// Nothing to clean up.
     virtual ~NamedObjectFactory() = default;
 
+    /// Makes the object with this name, or nullptr. A word behind "::" is its parameter.
     virtual T* create(std::string name, PlayerbotAI* botAI)
     {
         size_t found = name.find("::");
@@ -73,6 +81,7 @@ public:
         return object;
     }
 
+    /// All names in the list.
     std::set<std::string> supports()
     {
         std::set<std::string> keys;
@@ -91,13 +100,16 @@ template <class T>
 class NamedObjectContext : public NamedObjectFactory<T>
 {
 public:
+    /// `supportsSiblings`: only one of them can be on at the same time.
     NamedObjectContext(bool shared = false, bool supportsSiblings = false)
         : NamedObjectFactory<T>(), shared(shared), supportsSiblings(supportsSiblings)
     {
     }
 
+    /// Frees all that it made.
     virtual ~NamedObjectContext() { Clear(); }
 
+    /// The object with this name. Makes it at the first question.
     virtual T* create(std::string name, PlayerbotAI* botAI) override
     {
         if (created.find(name) == created.end())
@@ -108,6 +120,7 @@ public:
         return created[name];
     }
 
+    /// Frees all that it made.
     void Clear()
     {
         for (typename std::unordered_map<std::string, T*>::const_iterator i = created.begin(); i != created.end(); i++)
@@ -121,8 +134,10 @@ public:
         created.clear();
     }
 
+    /// Can only one of them be on at the same time?
     bool IsSupportsSiblings() { return supportsSiblings; }
 
+    /// The names of all that it made.
     std::set<std::string> GetCreated()
     {
         std::set<std::string> keys;
@@ -149,6 +164,7 @@ public:
     std::unordered_map<std::string, ObjectCreator> creators;
     std::vector<NamedObjectContext<T>*> contexts;
 
+    /// Frees all lists.
     ~SharedNamedObjectContextList()
     {
         for (typename std::vector<NamedObjectContext<T>*>::const_iterator i = contexts.begin(); i != contexts.end();
@@ -158,6 +174,7 @@ public:
         }
     }
 
+    /// Adds a list. Its names take the place of the same names before.
     void Add(NamedObjectContext<T>* context)
     {
         contexts.push_back(context);
@@ -178,11 +195,13 @@ public:
     std::vector<NamedObjectContext<T>*> const& contexts;
     std::unordered_map<std::string, T*> created;
 
+    /// Uses the lists that the bots of this class share.
     NamedObjectContextList(SharedNamedObjectContextList<T> const& shared)
         : creators(shared.creators), contexts(shared.contexts)
     {
     }
 
+    /// Frees all that it made.
     ~NamedObjectContextList()
     {
         for (typename std::unordered_map<std::string, T*>::const_iterator i = created.begin(); i != created.end(); i++)
@@ -196,6 +215,7 @@ public:
         created.clear();
     }
 
+    /// Makes the object with this name, or nullptr. A word behind "::" is its parameter.
     T* create(std::string name, PlayerbotAI* botAI)
     {
         size_t found = name.find("::");
@@ -223,6 +243,7 @@ public:
         return object;
     }
 
+    /// The object with this name, or nullptr. Makes it at the first question.
     T* GetContextObject(std::string const& name, PlayerbotAI* botAI)
     {
         // One search in the map: bots do this for each value, trigger and action.
@@ -243,6 +264,7 @@ public:
         return object;
     }
 
+    /// The names that cannot be on together with this one.
     std::set<std::string> GetSiblings(std::string const& name)
     {
         for (auto i = contexts.begin(); i != contexts.end(); i++)
@@ -266,6 +288,7 @@ public:
         return std::set<std::string>();
     }
 
+    /// All names in the lists.
     std::set<std::string> supports()
     {
         std::set<std::string> result;
@@ -281,6 +304,7 @@ public:
         return result;
     }
 
+    /// The names of all that it made.
     std::set<std::string> GetCreated()
     {
         std::set<std::string> result;
@@ -302,6 +326,7 @@ public:
     std::vector<NamedObjectFactory<T>*> factories;
     std::unordered_map<std::string, ObjectCreator> creators;
 
+    /// Frees all lists.
     virtual ~NamedObjectFactoryList()
     {
         for (typename std::vector<NamedObjectFactory<T>*>::const_iterator i = factories.begin(); i != factories.end();
@@ -311,6 +336,7 @@ public:
         }
     }
 
+    /// Makes the object with this name, or nullptr. A word behind "::" is its parameter.
     T* create(std::string name, PlayerbotAI* botAI)
     {
         size_t found = name.find("::");
@@ -338,6 +364,7 @@ public:
         return object;
     }
 
+    /// Adds a list. Its names take the place of the same names before.
     void Add(NamedObjectFactory<T>* context)
     {
         factories.push_back(context);
@@ -347,6 +374,7 @@ public:
         }
     }
 
+    /// A new object with this name, or nullptr.
     T* GetContextObject(std::string const& name, PlayerbotAI* botAI)
     {
         if (T* object = create(name, botAI))

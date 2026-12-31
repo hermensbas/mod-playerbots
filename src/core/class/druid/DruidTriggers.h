@@ -26,6 +26,7 @@ class PlayerbotAI;
 class MarkOfTheWildOnPartyTrigger : public BuffOnPartyTrigger
 {
 public:
+    /// The trigger for "mark of the wild".
     MarkOfTheWildOnPartyTrigger(PlayerbotAI* botAI) : BuffOnPartyTrigger(botAI, "mark of the wild", 8 * IN_MILLISECONDS)
     {
     }
@@ -35,8 +36,10 @@ public:
 class MarkOfTheWildTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "mark of the wild".
     MarkOfTheWildTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "mark of the wild", 8 * IN_MILLISECONDS) {}
 
+    /// Yes when both are gone.
     bool IsActive() override;
 };
 
@@ -44,6 +47,7 @@ public:
 class ThornsOnMainTankTrigger : public BuffOnMainTankTrigger
 {
 public:
+    /// The trigger for "thorns".
     ThornsOnMainTankTrigger(PlayerbotAI* botAI) : BuffOnMainTankTrigger(botAI, "thorns", false, 4 * IN_MILLISECONDS) {}
 };
 
@@ -51,8 +55,10 @@ public:
 class ThornsTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "thorns".
     ThornsTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "thorns", 4 * IN_MILLISECONDS) {}
 
+    /// Yes when it is gone.
     bool IsActive() override;
 };
 
@@ -60,6 +66,7 @@ public:
 class ClearcastingTrigger : public HasAuraTrigger
 {
 public:
+    /// The trigger for "clearcasting".
     ClearcastingTrigger(PlayerbotAI* botAI) : HasAuraTrigger(botAI, "clearcasting") {}
 };
 
@@ -67,6 +74,7 @@ public:
 class PredatorsSwiftnessTrigger : public HasAuraTrigger
 {
 public:
+    /// The trigger for "predator's swiftness".
     PredatorsSwiftnessTrigger(PlayerbotAI* botAI) : HasAuraTrigger(botAI, "predator's swiftness") {}
 };
 
@@ -74,7 +82,9 @@ public:
 class NaturesSwiftnessActiveTrigger : public HasAuraTrigger
 {
 public:
+    /// The trigger for "nature's swiftness".
     NaturesSwiftnessActiveTrigger(PlayerbotAI* botAI) : HasAuraTrigger(botAI, "nature's swiftness") {}
+    /// Yes when it is so.
     bool IsActive() override { return botAI->HasAura("nature's swiftness", bot); }
 };
 
@@ -82,7 +92,9 @@ public:
 class RakeTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "rake".
     RakeTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "rake", 1, true) {}
+    /// Yes when it is gone.
     bool IsActive() override { return !botAI->HasAura("prowl", bot) && DebuffTrigger::IsActive(); }
 };
 
@@ -90,6 +102,7 @@ public:
 class InsectSwarmTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "insect swarm".
     InsectSwarmTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "insect swarm", 1, true) {}
 };
 
@@ -97,7 +110,9 @@ public:
 class InsectSwarmOnAttackerTrigger : public DebuffOnAttackerTrigger
 {
 public:
+    /// The trigger for "insect swarm".
     InsectSwarmOnAttackerTrigger(PlayerbotAI* botAI) : DebuffOnAttackerTrigger(botAI, "insect swarm", true) {}
+    /// Yes when it is gone, also when the attacker dies soon.
     bool IsActive() override { return BuffTrigger::IsActive(); }
 };
 
@@ -105,6 +120,7 @@ public:
 class MoonfireTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "moonfire".
     MoonfireTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "moonfire", 1, true) {}
 };
 
@@ -112,7 +128,9 @@ public:
 class MoonfireOnAttackerTrigger : public DebuffOnAttackerTrigger
 {
 public:
+    /// The trigger for "moonfire".
     MoonfireOnAttackerTrigger(PlayerbotAI* botAI) : DebuffOnAttackerTrigger(botAI, "moonfire", true) {}
+    /// Yes when it is gone, also when the attacker dies soon.
     bool IsActive() override { return BuffTrigger::IsActive(); }
 };
 
@@ -120,7 +138,9 @@ public:
 class FaerieFireTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "faerie fire".
     FaerieFireTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "faerie fire", 1, false, 25.0f) {}
+    /// Yes when it is gone.
     bool IsActive() override;
 };
 
@@ -128,8 +148,10 @@ public:
 class FaerieFireFeralTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "faerie fire (feral)".
     FaerieFireFeralTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "faerie fire (feral)") {}
 
+    /// Yes for a bear in each turn, for a cat when it is gone.
     bool IsActive() override
     {
         if (!bot->IsInCombat())
@@ -170,6 +192,7 @@ public:
 class BashInterruptSpellTrigger : public InterruptSpellTrigger
 {
 public:
+    /// The trigger for "bash".
     BashInterruptSpellTrigger(PlayerbotAI* botAI) : InterruptSpellTrigger(botAI, "bash") {}
 };
 
@@ -177,6 +200,7 @@ public:
 class BerserkTrigger : public BoostTrigger
 {
 public:
+    /// The trigger "berserk" of a bot.
     BerserkTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "berserk") {}
 };
 
@@ -184,6 +208,7 @@ public:
 class BerserkActiveTrigger : public HasAuraTrigger
 {
 public:
+    /// The trigger for "berserk".
     BerserkActiveTrigger(PlayerbotAI* botAI) : HasAuraTrigger(botAI, "berserk") {}
 };
 
@@ -191,6 +216,7 @@ public:
 class SavageRoarTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "savage roar".
     SavageRoarTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "savage roar") {}
 };
 
@@ -198,6 +224,7 @@ public:
 class EntanglingRootsTrigger : public RtiCcTrigger
 {
 public:
+    /// The trigger "entangling roots" of a bot.
     EntanglingRootsTrigger(PlayerbotAI* botAI) : RtiCcTrigger(botAI, "entangling roots") {}
 };
 
@@ -205,8 +232,10 @@ public:
 class EntanglingRootsKiteTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "entangling roots".
     EntanglingRootsKiteTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "entangling roots") {}
 
+    /// Yes against such a player, when few others attack.
     bool IsActive() override;
 };
 
@@ -214,6 +243,7 @@ public:
 class HibernateTrigger : public RtiCcTrigger
 {
 public:
+    /// The trigger "hibernate" of a bot.
     HibernateTrigger(PlayerbotAI* botAI) : RtiCcTrigger(botAI, "hibernate") {}
 };
 
@@ -221,7 +251,9 @@ public:
 class CyclonePlayerTrigger : public HasCcTargetTrigger
 {
 public:
+    /// The trigger "cyclone" of a bot.
     CyclonePlayerTrigger(PlayerbotAI* botAI) : HasCcTargetTrigger(botAI, "cyclone") {}
+    /// Yes when there is one on whom it still works.
     bool IsActive() override;
 };
 
@@ -229,6 +261,7 @@ public:
 class CycloneTrigger : public RtiCcTrigger
 {
 public:
+    /// The trigger "cyclone" of a bot.
     CycloneTrigger(PlayerbotAI* botAI) : RtiCcTrigger(botAI, "cyclone") {}
 };
 
@@ -236,6 +269,7 @@ public:
 class PartyMemberCurePoisonTrigger : public PartyMemberNeedCureTrigger
 {
 public:
+    /// The trigger "cure poison" of a bot.
     PartyMemberCurePoisonTrigger(PlayerbotAI* botAI) : PartyMemberNeedCureTrigger(botAI, "cure poison", DISPEL_POISON)
     {
     }
@@ -245,8 +279,10 @@ public:
 class BearFormTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "bear form".
     BearFormTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "bear form") {}
 
+    /// Yes when it is none.
     bool IsActive() override;
 };
 
@@ -254,8 +290,10 @@ public:
 class CatFormTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "cat form".
     CatFormTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "cat form") {}
 
+    /// Yes when it is none.
     bool IsActive() override;
 };
 
@@ -263,8 +301,10 @@ public:
 class AquaticFormTrigger : public Trigger
 {
 public:
+    /// The trigger "aquatic form" of a bot.
     AquaticFormTrigger(PlayerbotAI* botAI) : Trigger(botAI, "aquatic form") {}
 
+    /// Yes outside of a fight.
     bool IsActive() override;
 };
 
@@ -272,7 +312,9 @@ public:
 class AquaticFormInCombatTrigger : public Trigger
 {
 public:
+    /// The trigger "aquatic form in combat" of a bot.
     AquaticFormInCombatTrigger(PlayerbotAI* botAI) : Trigger(botAI, "aquatic form in combat") {}
+    /// Yes when it fights as a seal.
     bool IsActive() override;
 };
 
@@ -280,8 +322,10 @@ public:
 class SnaredInFormTrigger : public Trigger
 {
 public:
+    /// The trigger "snared in form" of a bot.
     SnaredInFormTrigger(PlayerbotAI* botAI) : Trigger(botAI, "snared in form", 2) {}
 
+    /// Yes when the bot does not reach its enemy.
     bool IsActive() override;
 };
 
@@ -289,6 +333,7 @@ public:
 class EclipseSolarTrigger : public HasAuraTrigger
 {
 public:
+    /// The trigger for "eclipse (solar)".
     EclipseSolarTrigger(PlayerbotAI* botAI) : HasAuraTrigger(botAI, "eclipse (solar)") {}
 };
 
@@ -296,6 +341,7 @@ public:
 class EclipseLunarTrigger : public HasAuraTrigger
 {
 public:
+    /// The trigger for "eclipse (lunar)".
     EclipseLunarTrigger(PlayerbotAI* botAI) : HasAuraTrigger(botAI, "eclipse (lunar)") {}
 };
 
@@ -303,6 +349,7 @@ public:
 class BashInterruptEnemyHealerSpellTrigger : public InterruptEnemyHealerTrigger
 {
 public:
+    /// The trigger for "bash".
     BashInterruptEnemyHealerSpellTrigger(PlayerbotAI* botAI) : InterruptEnemyHealerTrigger(botAI, "bash") {}
 };
 
@@ -310,6 +357,7 @@ public:
 class DruidPartyMemberRemoveCurseTrigger : public PartyMemberNeedCureTrigger
 {
 public:
+    /// The trigger "druid remove curse" of a bot.
     DruidPartyMemberRemoveCurseTrigger(PlayerbotAI* botAI)
         : PartyMemberNeedCureTrigger(botAI, "druid remove curse", DISPEL_CURSE)
     {
@@ -320,6 +368,7 @@ public:
 class StarfallTrigger : public SpellNoCooldownTrigger
 {
 public:
+    /// The trigger for "starfall".
     StarfallTrigger(PlayerbotAI* botAI) : SpellNoCooldownTrigger(botAI, "starfall") {}
 };
 
@@ -327,6 +376,7 @@ public:
 class ForceOfNatureTrigger : public BoostTrigger
 {
 public:
+    /// The trigger "force of nature" of a bot.
     ForceOfNatureTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "force of nature") {}
 };
 
@@ -334,8 +384,10 @@ public:
 class MangleBearTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "mangle (bear)".
     MangleBearTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "mangle (bear)") {}
 
+    /// Yes when both are so.
     bool IsActive() override
     {
         if (!bot->IsInCombat() || !botAI->HasAnyAuraOf(bot, "bear form", "dire bear form", nullptr))
@@ -351,8 +403,10 @@ public:
 class LacerateTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "lacerate".
     LacerateTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "lacerate") {}
 
+    /// Yes with fewer than five, or when it ends within 6 seconds.
     bool IsActive() override
     {
         if (!bot->IsInCombat() || !botAI->HasAnyAuraOf(bot, "bear form", "dire bear form", nullptr))
@@ -385,8 +439,10 @@ public:
 class DemoralizeRoarTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "demoralizing roar".
     DemoralizeRoarTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "demoralizing roar") {}
 
+    /// Yes when none of them is there.
     bool IsActive() override
     {
         return DebuffTrigger::IsActive() && !botAI->HasAura("curse of weakness", GetTarget(), false, false) &&
@@ -399,7 +455,9 @@ public:
 class MangleCatTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "mangle (cat)".
     MangleCatTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "mangle (cat)", 1, false, 0.0f) {}
+    /// Yes when none of them is there. Not while the cat hides.
     bool IsActive() override
     {
         if (botAI->HasAura("prowl", bot))
@@ -415,7 +473,9 @@ public:
 class FerociousBiteTimeTrigger : public Trigger
 {
 public:
+    /// The trigger "ferocious bite time" of a bot.
     FerociousBiteTimeTrigger(PlayerbotAI* botAI) : Trigger(botAI, "ferocious bite time") {}
+    /// Yes when both last for 10 seconds or longer.
     bool IsActive() override
     {
         Unit* target = AI_VALUE(Unit*, "current target");
@@ -452,7 +512,9 @@ public:
 class FerociousBiteExecuteTrigger : public Trigger
 {
 public:
+    /// The trigger "ferocious bite execute" of a bot.
     FerociousBiteExecuteTrigger(PlayerbotAI* botAI) : Trigger(botAI, "ferocious bite execute") {}
+    /// Yes when it has few health left, and there are enough points.
     bool IsActive() override
     {
         Unit* target = AI_VALUE(Unit*, "current target");
@@ -489,11 +551,13 @@ public:
 class HurricaneChannelCheckTrigger : public Trigger
 {
 public:
+    /// `minEnemies`: from how many on it is worth it.
     HurricaneChannelCheckTrigger(PlayerbotAI* botAI, uint32 minEnemies = 3)
         : Trigger(botAI, "hurricane channel check"), minEnemies(minEnemies)
     {
     }
 
+    /// Yes when there are fewer.
     bool IsActive() override;
 
 protected:
@@ -505,8 +569,10 @@ protected:
 class NoHealerDpsStrategyTrigger : public Trigger
 {
 public:
+    /// The trigger "no healer dps strategy" of a bot.
     NoHealerDpsStrategyTrigger(PlayerbotAI* botAI) : Trigger(botAI, "no healer dps strategy") {}
 
+    /// Yes without the strategy "healer dps".
     bool IsActive() override { return !botAI->HasStrategy("healer dps", BOT_STATE_COMBAT); }
 };
 
@@ -515,9 +581,12 @@ public:
 class HealerShouldAttackAndNotBlanketingTrigger : public HealerShouldAttackTrigger
 {
 public:
+    /// For one bot.
     HealerShouldAttackAndNotBlanketingTrigger(PlayerbotAI* botAI) : HealerShouldAttackTrigger(botAI) {}
 
+    /// Its name: "healer should attack and not blanketing".
     std::string const getName() override { return "healer should attack and not blanketing"; }
+    /// Yes when it has time, and is no tree.
     bool IsActive() override;
 };
 
@@ -525,12 +594,15 @@ public:
 class BlanketHotTrigger : public Trigger
 {
 public:
+    /// `spell`: the heal.
     BlanketHotTrigger(PlayerbotAI* botAI, std::string const& name, std::string const& spell)
         : Trigger(botAI, name), _spell(spell)
     {
     }
 
+    /// The next member.
     Unit* GetTarget() override;
+    /// Yes when there is one.
     bool IsActive() override;
 
 private:
@@ -541,8 +613,10 @@ private:
 class ProwlTrigger : public Trigger
 {
 public:
+    /// The trigger "prowl" of a bot.
     ProwlTrigger(PlayerbotAI* botAI) : Trigger(botAI, "prowl") {}
 
+    /// Yes when it does not hide yet, it is ready, and an enemy is near enough.
     bool IsActive() override;
 };
 
@@ -550,8 +624,10 @@ public:
 class DruidUnstealthTrigger : public Trigger
 {
 public:
+    /// The trigger "unstealth" of a bot.
     DruidUnstealthTrigger(PlayerbotAI* botAI) : Trigger(botAI, "unstealth", 2) {}
 
+    /// Yes when nobody is near and its player is far away.
     bool IsActive() override;
 };
 

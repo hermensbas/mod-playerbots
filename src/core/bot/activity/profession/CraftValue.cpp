@@ -40,6 +40,7 @@ uint32 HasReagentsForValue::CountCasts(Player* bot, SpellInfo const* spellInfo)
     return casts;
 }
 
+/// Does this spell make an item from materials, with a profession?
 static bool IsCraftSpell(SpellInfo const* spellInfo)
 {
     SpellEffectInfo const& effect = spellInfo->Effects[EFFECT_0];

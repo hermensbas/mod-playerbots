@@ -16,8 +16,10 @@ class PlayerbotAI;
 class IsBehindValue : public BoolCalculatedValue, public Qualified
 {
 public:
+    /// The value "behind" of a bot.
     IsBehindValue(PlayerbotAI* botAI) : BoolCalculatedValue(botAI, "behind") {}
 
+    /// Yes when the bot is in its back half.
     bool Calculate() override;
 };
 

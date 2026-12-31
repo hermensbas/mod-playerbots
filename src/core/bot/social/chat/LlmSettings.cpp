@@ -38,17 +38,19 @@ std::unordered_map<std::string_view, ChatChannelSource> const CHANNELS = {
     {"raid", SRC_RAID},
 };
 
+/// Reads a text from the settings.
 std::string GetText(std::string const& name, std::string const& defaultValue)
 {
     return sConfigMgr->GetOption<std::string>("Playerbots.LLM." + name, defaultValue);
 }
 
+/// Reads a number from the settings.
 uint32 GetNumber(std::string const& name, uint32 defaultValue)
 {
     return sConfigMgr->GetOption<uint32>("Playerbots.LLM." + name, defaultValue);
 }
 
-// The core drops each double quote of a config file, so there a single quote stands for it.
+/// The core drops each double quote of a config file, so there a single quote stands for it.
 std::string GetTextWithQuotes(std::string const& name, std::string const& defaultValue)
 {
     std::string text = GetText(name, defaultValue);
@@ -56,6 +58,7 @@ std::string GetTextWithQuotes(std::string const& name, std::string const& defaul
     return text;
 }
 
+/// Writes an error to the log when this is no pattern.
 void CheckPattern(std::string const& name, std::string const& pattern)
 {
     try

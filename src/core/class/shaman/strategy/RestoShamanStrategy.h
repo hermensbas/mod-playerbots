@@ -16,10 +16,14 @@ class PlayerbotAI;
 class RestoShamanStrategy : public GenericShamanStrategy
 {
 public:
+    /// The strategy of a bot.
     RestoShamanStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "resto".
     std::string const getName() override { return "resto"; }
+    /// What it is for: ranged combat, healing.
     uint32 GetType() const override { return STRATEGY_TYPE_RANGED | STRATEGY_TYPE_HEAL; }
 };
 
@@ -27,9 +31,12 @@ public:
 class ShamanHealerDpsStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     ShamanHealerDpsStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "healer dps".
     std::string const getName() override { return "healer dps"; }
 };
 

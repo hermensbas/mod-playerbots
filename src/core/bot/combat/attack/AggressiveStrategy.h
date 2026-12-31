@@ -15,9 +15,12 @@ class PlayerbotAI;
 class AggressiveStrategy : public NonCombatStrategy
 {
 public:
+    /// The strategy of a bot.
     AggressiveStrategy(PlayerbotAI* botAI) : NonCombatStrategy(botAI) {}
 
+    /// Its name: "aggressive".
     std::string const getName() override { return "aggressive"; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 

@@ -77,8 +77,8 @@ constexpr uint32 SPELL_HEARTHSTONE = 8690;
 // A creature to click for a flight (UseTaxi) is searched in this range around the bot.
 constexpr float SPELL_CLICK_SEARCH_RANGE = INTERACTION_DISTANCE * 3;
 
-// True when a transport with this entry is at the stop: within interaction distance in 2D, the boarding
-// test of cmangos MovementAction::UseTransport.
+/// True when a transport with this entry is at the stop: within interaction distance in 2D, the boarding
+/// test of cmangos MovementAction::UseTransport.
 bool IsTransportAtStop(uint32 entry, WorldPosition stop)
 {
     for (Transport* transport : stop.getTransports(entry))
@@ -95,9 +95,9 @@ bool IsTransportAtStop(uint32 entry, WorldPosition stop)
 
 using PathPointIterator = std::vector<PathNodePoint>::const_iterator;
 
-// Where a bot gets off a transport that stands at `stop`: the first point of its way that is not on the platform of a
-// lift. The height does not count, because the platform moves up and down. A ship has its dock on land, so there the
-// first point is good. The way over another transport is skipped, a flight or a portal is not.
+/// Where a bot gets off a transport that stands at `stop`: the first point of its way that is not on the platform of a
+/// lift. The height does not count, because the platform moves up and down. A ship has its dock on land, so there the
+/// first point is good. The way over another transport is skipped, a flight or a portal is not.
 PathPointIterator FindTransportExit(PathPointIterator point, PathPointIterator end, WorldPosition const& stop,
                                     GameObjectTemplate const* transport)
 {
@@ -137,13 +137,13 @@ PathPointIterator FindTransportExit(PathPointIterator point, PathPointIterator e
     return exitPoint;
 }
 
-// Conform a teleport destination's Z to the live ground when resolvable, and
-// REJECT an unresolved / out-of-bounds Z before it reaches Player::TeleportTo. A
-// baked travel-node position can carry Z = VMAP_INVALID_HEIGHT_VALUE (-200000),
-// which UpdateAllowedPositionZ cannot re-resolve; teleporting to it makes the
-// core log "invalid coordinates". Returns false (caller skips the teleport this
-// tick and re-paths) when the Z cannot be made valid.
-// With `savesPet`, a pet that would be far behind goes into the database and comes out again, as for a player.
+/// Conform a teleport destination's Z to the live ground when resolvable, and
+/// REJECT an unresolved / out-of-bounds Z before it reaches Player::TeleportTo. A
+/// baked travel-node position can carry Z = VMAP_INVALID_HEIGHT_VALUE (-200000),
+/// which UpdateAllowedPositionZ cannot re-resolve; teleporting to it makes the
+/// core log "invalid coordinates". Returns false (caller skips the teleport this
+/// tick and re-paths) when the Z cannot be made valid.
+/// With `savesPet`, a pet that would be far behind goes into the database and comes out again, as for a player.
 bool SafeBotTeleport(Player* bot, WorldPosition dst, float orientation, bool savesPet = true)
 {
     float z = dst.GetPositionZ();
@@ -181,7 +181,7 @@ bool SafeBotTeleport(Player* bot, WorldPosition dst, float orientation, bool sav
     return true;
 }
 
-// One line for each ship, lift, portal, flight and teleport spell that a bot uses on its way.
+/// One line for each ship, lift, portal, flight and teleport spell that a bot uses on its way.
 void LogTravel(Player* bot, BotEvent event, char const* kind, std::string const& name, uint32 toMapId)
 {
     sBotEventCounter.Add(bot, event);
@@ -265,7 +265,7 @@ bool MovementAction::UseTaxi(PlayerbotAI* botAI, uint32 entry, bool needNpc)
     return goTaxi;
 }
 
-// On the last yards of a flight, straight down to the place that it chose.
+/// On the last yards of a flight, straight down to the place that it chose.
 static bool IsLanding(Player const* bot, WorldPosition const& landing)
 {
     if (bot->movespline->Finalized() || landing.GetMapId() != bot->GetMapId() ||

@@ -227,8 +227,11 @@ class PlayerbotAI;
 class StrengthOfEarthTotemStrategy : public GenericShamanStrategy
 {
 public:
+    /// The strategy of a bot.
     StrengthOfEarthTotemStrategy(PlayerbotAI* botAI);
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "strength of earth".
     std::string const getName() override { return "strength of earth"; }
 };
 
@@ -236,8 +239,11 @@ public:
 class StoneskinTotemStrategy : public GenericShamanStrategy
 {
 public:
+    /// The strategy of a bot.
     StoneskinTotemStrategy(PlayerbotAI* botAI);
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "stoneskin".
     std::string const getName() override { return "stoneskin"; }
 };
 
@@ -245,8 +251,11 @@ public:
 class EarthTotemStrategy : public GenericShamanStrategy
 {
 public:
+    /// The strategy of a bot.
     EarthTotemStrategy(PlayerbotAI* botAI);
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "tremor".
     std::string const getName() override { return "tremor"; }
 };
 
@@ -254,8 +263,11 @@ public:
 class EarthbindTotemStrategy : public GenericShamanStrategy
 {
 public:
+    /// The strategy of a bot.
     EarthbindTotemStrategy(PlayerbotAI* botAI);
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "earthbind".
     std::string const getName() override { return "earthbind"; }
 };
 
@@ -265,8 +277,11 @@ public:
 class SearingTotemStrategy : public GenericShamanStrategy
 {
 public:
+    /// The strategy of a bot.
     SearingTotemStrategy(PlayerbotAI* botAI);
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "searing".
     std::string const getName() override { return "searing"; }
 };
 
@@ -274,8 +289,11 @@ public:
 class MagmaTotemStrategy : public GenericShamanStrategy
 {
 public:
+    /// The strategy of a bot.
     MagmaTotemStrategy(PlayerbotAI* botAI);
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "magma".
     std::string const getName() override { return "magma"; }
 };
 
@@ -283,8 +301,11 @@ public:
 class FlametongueTotemStrategy : public GenericShamanStrategy
 {
 public:
+    /// The strategy of a bot.
     FlametongueTotemStrategy(PlayerbotAI* botAI);
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "flametongue".
     std::string const getName() override { return "flametongue"; }
 };
 
@@ -292,8 +313,11 @@ public:
 class TotemOfWrathStrategy : public GenericShamanStrategy
 {
 public:
+    /// The strategy of a bot.
     TotemOfWrathStrategy(PlayerbotAI* botAI);
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "wrath".
     std::string const getName() override { return "wrath"; }
 };
 
@@ -301,8 +325,11 @@ public:
 class FrostResistanceTotemStrategy : public GenericShamanStrategy
 {
 public:
+    /// The strategy of a bot.
     FrostResistanceTotemStrategy(PlayerbotAI* botAI);
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "frost resistance".
     std::string const getName() override { return "frost resistance"; }
 };
 
@@ -312,8 +339,11 @@ public:
 class HealingStreamTotemStrategy : public GenericShamanStrategy
 {
 public:
+    /// The strategy of a bot.
     HealingStreamTotemStrategy(PlayerbotAI* botAI);
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "healing stream".
     std::string const getName() override { return "healing stream"; }
 };
 
@@ -321,8 +351,11 @@ public:
 class ManaSpringTotemStrategy : public GenericShamanStrategy
 {
 public:
+    /// The strategy of a bot.
     ManaSpringTotemStrategy(PlayerbotAI* botAI);
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "mana spring".
     std::string const getName() override { return "mana spring"; }
 };
 
@@ -330,8 +363,11 @@ public:
 class CleansingTotemStrategy : public GenericShamanStrategy
 {
 public:
+    /// The strategy of a bot.
     CleansingTotemStrategy(PlayerbotAI* botAI);
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "cleansing".
     std::string const getName() override { return "cleansing"; }
 };
 
@@ -339,8 +375,11 @@ public:
 class FireResistanceTotemStrategy : public GenericShamanStrategy
 {
 public:
+    /// The strategy of a bot.
     FireResistanceTotemStrategy(PlayerbotAI* botAI);
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "fire resistance".
     std::string const getName() override { return "fire resistance"; }
 };
 
@@ -350,8 +389,11 @@ public:
 class WrathOfAirTotemStrategy : public GenericShamanStrategy
 {
 public:
+    /// The strategy of a bot.
     WrathOfAirTotemStrategy(PlayerbotAI* botAI);
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "wrath of air".
     std::string const getName() override { return "wrath of air"; }
 };
 
@@ -359,8 +401,11 @@ public:
 class WindfuryTotemStrategy : public GenericShamanStrategy
 {
 public:
+    /// The strategy of a bot.
     WindfuryTotemStrategy(PlayerbotAI* botAI);
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "windfury".
     std::string const getName() override { return "windfury"; }
 };
 
@@ -368,8 +413,11 @@ public:
 class NatureResistanceTotemStrategy : public GenericShamanStrategy
 {
 public:
+    /// The strategy of a bot.
     NatureResistanceTotemStrategy(PlayerbotAI* botAI);
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "nature resistance".
     std::string const getName() override { return "nature resistance"; }
 };
 
@@ -377,8 +425,11 @@ public:
 class GroundingTotemStrategy : public GenericShamanStrategy
 {
 public:
+    /// The strategy of a bot.
     GroundingTotemStrategy(PlayerbotAI* botAI);
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "grounding".
     std::string const getName() override { return "grounding"; }
 };
 

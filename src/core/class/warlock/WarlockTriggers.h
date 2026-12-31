@@ -23,8 +23,10 @@ class PlayerbotAI;
 class DemonArmorTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "demon armor".
     DemonArmorTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "demon armor") {}
 
+    /// Yes when it has none.
     bool IsActive() override;
 };
 
@@ -32,7 +34,9 @@ public:
 class SoulLinkTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "soul link".
     SoulLinkTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "soul link") {}
+    /// Yes when it is so.
     bool IsActive() override;
 };
 
@@ -40,7 +44,9 @@ public:
 class UnendingBreathTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "unending breath".
     UnendingBreathTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "unending breath", 10 * IN_MILLISECONDS) {}
+    /// Yes when it is so.
     bool IsActive() override;
 };
 
@@ -48,9 +54,11 @@ public:
 class UnendingBreathOnPartyTrigger : public BuffOnPartyTrigger
 {
 public:
+    /// The trigger for "unending breath".
     UnendingBreathOnPartyTrigger(PlayerbotAI* botAI) : BuffOnPartyTrigger(botAI, "unending breath", 4 * IN_MILLISECONDS)
     {
     }
+    /// Yes when it is so.
     bool IsActive() override;
 };
 
@@ -58,7 +66,9 @@ public:
 class OutOfSoulShardsTrigger : public Trigger
 {
 public:
+    /// The trigger "no soul shard" of a bot.
     OutOfSoulShardsTrigger(PlayerbotAI* botAI) : Trigger(botAI, "no soul shard", 2) {}
+    /// Yes when it is so.
     bool IsActive() override;
 };
 
@@ -66,7 +76,9 @@ public:
 class TooManySoulShardsTrigger : public Trigger
 {
 public:
+    /// The trigger "too many soul shards" of a bot.
     TooManySoulShardsTrigger(PlayerbotAI* botAI) : Trigger(botAI, "too many soul shards") {}
+    /// Yes when it is so.
     bool IsActive() override;
 };
 
@@ -74,7 +86,9 @@ public:
 class FirestoneTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "firestone".
     FirestoneTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "firestone") {}
+    /// Yes when both are so.
     bool IsActive() override;
 };
 
@@ -82,7 +96,9 @@ public:
 class SpellstoneTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "spellstone".
     SpellstoneTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "spellstone") {}
+    /// Yes when both are so.
     bool IsActive() override;
 };
 
@@ -90,7 +106,9 @@ public:
 class OutOfSoulstoneTrigger : public Trigger
 {
 public:
+    /// The trigger "no soulstone" of a bot.
     OutOfSoulstoneTrigger(PlayerbotAI* botAI) : Trigger(botAI, "no soulstone") {}
+    /// Yes when both are so.
     bool IsActive() override;
 };
 
@@ -98,8 +116,10 @@ public:
 class SoulstoneTrigger : public Trigger
 {
 public:
+    /// The trigger "soulstone" of a bot.
     SoulstoneTrigger(PlayerbotAI* botAI) : Trigger(botAI, "soulstone") {}
 
+    /// Yes when it is so.
     bool IsActive() override;
 };
 
@@ -107,7 +127,9 @@ public:
 class WarlockConjuredItemTrigger : public ItemCountTrigger
 {
 public:
+    /// `item`: which item, by its name or kind.
     WarlockConjuredItemTrigger(PlayerbotAI* botAI, std::string const item) : ItemCountTrigger(botAI, item, 1) {}
+    /// Yes when both are so.
     bool IsActive() override;
 };
 
@@ -115,7 +137,9 @@ public:
 class HasSpellstoneTrigger : public WarlockConjuredItemTrigger
 {
 public:
+    /// The trigger "spellstone" of a bot.
     HasSpellstoneTrigger(PlayerbotAI* botAI) : WarlockConjuredItemTrigger(botAI, "spellstone") {}
+    /// Yes when it is so.
     bool IsActive() override;
 };
 
@@ -123,7 +147,9 @@ public:
 class HasFirestoneTrigger : public WarlockConjuredItemTrigger
 {
 public:
+    /// The trigger "firestone" of a bot.
     HasFirestoneTrigger(PlayerbotAI* botAI) : WarlockConjuredItemTrigger(botAI, "firestone") {}
+    /// Yes when it is so.
     bool IsActive() override;
 };
 
@@ -131,6 +157,7 @@ public:
 class HasHealthstoneTrigger : public WarlockConjuredItemTrigger
 {
 public:
+    /// The trigger "healthstone" of a bot.
     HasHealthstoneTrigger(PlayerbotAI* botAI) : WarlockConjuredItemTrigger(botAI, "healthstone") {}
 };
 
@@ -138,7 +165,9 @@ public:
 class WrongPetTrigger : public Trigger
 {
 public:
+    /// The trigger "wrong pet" of a bot.
     WrongPetTrigger(PlayerbotAI* botAI) : Trigger(botAI, "wrong pet") {}
+    /// Yes when it is so, and the warlock knows the spell for the right one.
     bool IsActive() override;
 };
 
@@ -148,6 +177,7 @@ public:
 class BanishTrigger : public RtiCcTrigger
 {
 public:
+    /// The trigger "banish" of a bot.
     BanishTrigger(PlayerbotAI* botAI) : RtiCcTrigger(botAI, "banish") {}
 };
 
@@ -155,6 +185,7 @@ public:
 class FearTrigger : public RtiCcTrigger
 {
 public:
+    /// The trigger "fear" of a bot.
     FearTrigger(PlayerbotAI* botAI) : RtiCcTrigger(botAI, "fear") {}
 };
 
@@ -162,7 +193,9 @@ public:
 class FearPvpTrigger : public Trigger
 {
 public:
+    /// The trigger "fear pvp" of a bot.
     FearPvpTrigger(PlayerbotAI* botAI) : Trigger(botAI, "fear pvp") {}
+    /// Yes when it is so, and the warlock frightens nobody else yet.
     bool IsActive() override;
 };
 
@@ -170,7 +203,9 @@ public:
 class DeathCoilInterruptTrigger : public InterruptSpellTrigger
 {
 public:
+    /// The trigger for "death coil".
     DeathCoilInterruptTrigger(PlayerbotAI* botAI) : InterruptSpellTrigger(botAI, "death coil") {}
+    /// Yes when it casts something that this stops.
     bool IsActive() override;
 };
 
@@ -181,6 +216,7 @@ INTERRUPT_HEALER_TRIGGER(SpellLockOnHealerTrigger, "spell lock");
 class SpellLockInterruptSpellTrigger : public InterruptSpellTrigger
 {
 public:
+    /// The trigger for "spell lock".
     SpellLockInterruptSpellTrigger(PlayerbotAI* botAI) : InterruptSpellTrigger(botAI, "spell lock") {}
 };
 
@@ -188,6 +224,7 @@ public:
 class ShadowWardTrigger : public DeflectSpellTrigger
 {
 public:
+    /// The trigger for "shadow ward".
     ShadowWardTrigger(PlayerbotAI* botAI) : DeflectSpellTrigger(botAI, "shadow ward") {}
 };
 
@@ -195,6 +232,7 @@ public:
 class DevourMagicPurgeTrigger : public TargetAuraDispelTrigger
 {
 public:
+    /// The trigger for "devour magic".
     DevourMagicPurgeTrigger(PlayerbotAI* botAI) : TargetAuraDispelTrigger(botAI, "devour magic", DISPEL_MAGIC) {}
 };
 
@@ -202,6 +240,7 @@ public:
 class DevourMagicCleanseTrigger : public PartyMemberNeedCureTrigger
 {
 public:
+    /// The trigger "devour magic" of a bot.
     DevourMagicCleanseTrigger(PlayerbotAI* botAI) : PartyMemberNeedCureTrigger(botAI, "devour magic", DISPEL_MAGIC) {}
 };
 
@@ -211,7 +250,9 @@ public:
 class CorruptionTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "corruption".
     CorruptionTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "corruption", 1, true, 0.5f) {}
+    /// Yes when both are gone, also when the enemy dies soon.
     bool IsActive() override
     {
         return BuffTrigger::IsActive() && !botAI->HasAura("seed of corruption", GetTarget(), false, true);
@@ -222,7 +263,9 @@ public:
 class CorruptionOnAttackerTrigger : public DebuffOnAttackerTrigger
 {
 public:
+    /// The trigger for "corruption".
     CorruptionOnAttackerTrigger(PlayerbotAI* botAI) : DebuffOnAttackerTrigger(botAI, "corruption", true) {}
+    /// Yes when both are gone, also when the attacker dies soon.
     bool IsActive() override
     {
         return BuffTrigger::IsActive() && !botAI->HasAura("seed of corruption", GetTarget(), false, true);
@@ -233,7 +276,9 @@ public:
 class ImmolateTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "immolate".
     ImmolateTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "immolate", 1, true, 0.5f) {}
+    /// Yes when it is gone, also when the enemy dies soon.
     bool IsActive() override { return BuffTrigger::IsActive(); }
 };
 
@@ -241,7 +286,9 @@ public:
 class ImmolateOnAttackerTrigger : public DebuffOnAttackerTrigger
 {
 public:
+    /// The trigger for "immolate".
     ImmolateOnAttackerTrigger(PlayerbotAI* botAI) : DebuffOnAttackerTrigger(botAI, "immolate", true) {}
+    /// Yes when it is gone, also when the attacker dies soon.
     bool IsActive() override { return BuffTrigger::IsActive(); }
 };
 
@@ -249,7 +296,9 @@ public:
 class UnstableAfflictionTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "unstable affliction".
     UnstableAfflictionTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "unstable affliction", 1, true, 0.5f) {}
+    /// Yes when it is gone, also when the enemy dies soon.
     bool IsActive() override { return BuffTrigger::IsActive(); }
 };
 
@@ -257,10 +306,12 @@ public:
 class UnstableAfflictionOnAttackerTrigger : public DebuffOnAttackerTrigger
 {
 public:
+    /// The trigger for "unstable affliction".
     UnstableAfflictionOnAttackerTrigger(PlayerbotAI* botAI)
         : DebuffOnAttackerTrigger(botAI, "unstable affliction", true)
     {
     }
+    /// Yes when it is gone, also when the attacker dies soon.
     bool IsActive() override { return BuffTrigger::IsActive(); }
 };
 
@@ -268,6 +319,7 @@ public:
 class HauntTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "haunt".
     HauntTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "haunt", 1, true, 0) {}
 };
 
@@ -275,7 +327,9 @@ public:
 class CurseOfAgonyTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "curse of agony".
     CurseOfAgonyTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "curse of agony", 1, true, 0.5f) {}
+    /// Yes when it is gone, also when the enemy dies soon.
     bool IsActive() override { return BuffTrigger::IsActive(); }
 };
 
@@ -283,7 +337,9 @@ public:
 class DrainSoulForShardTrigger : public Trigger
 {
 public:
+    /// The trigger "drain soul for shard" of a bot.
     DrainSoulForShardTrigger(PlayerbotAI* botAI) : Trigger(botAI, "drain soul for shard") {}
+    /// Yes below 15% of its health, when the enemy is worth experience.
     bool IsActive() override;
 };
 
@@ -291,7 +347,9 @@ public:
 class OtherCurseTrigger : public CurseOfAgonyTrigger
 {
 public:
+    /// For one bot.
     OtherCurseTrigger(PlayerbotAI* botAI) : CurseOfAgonyTrigger(botAI) {}
+    /// Yes when it is so, and the enemy lives for 15 seconds or longer.
     bool IsActive() override;
 };
 
@@ -299,7 +357,9 @@ public:
 class CurseOfAgonyOnAttackerTrigger : public DebuffOnAttackerTrigger
 {
 public:
+    /// The trigger for "curse of agony".
     CurseOfAgonyOnAttackerTrigger(PlayerbotAI* botAI) : DebuffOnAttackerTrigger(botAI, "curse of agony", true) {}
+    /// Yes when it is gone, also when the attacker dies soon.
     bool IsActive() override { return BuffTrigger::IsActive(); }
 };
 
@@ -307,7 +367,9 @@ public:
 class CurseOfTheElementsTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "curse of the elements".
     CurseOfTheElementsTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "curse of the elements", 1, true, 0.5f) {}
+    /// Yes when both are so.
     bool IsActive() override;
 };
 
@@ -315,7 +377,9 @@ public:
 class CurseOfDoomTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "curse of doom".
     CurseOfDoomTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "curse of doom", 1, true, 0.5f) {}
+    /// Yes when it is gone, also when the enemy dies soon.
     bool IsActive() override { return BuffTrigger::IsActive(); }
 };
 
@@ -323,7 +387,9 @@ public:
 class CurseOfExhaustionTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "curse of exhaustion".
     CurseOfExhaustionTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "curse of exhaustion", 1, true, 0.5f) {}
+    /// Yes when it is gone, also when the enemy dies soon.
     bool IsActive() override { return BuffTrigger::IsActive(); }
 };
 
@@ -331,7 +397,9 @@ public:
 class CurseOfTonguesTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "curse of tongues".
     CurseOfTonguesTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "curse of tongues", 1, true, 0.5f) {}
+    /// Yes when it is gone, also when the enemy dies soon.
     bool IsActive() override { return BuffTrigger::IsActive(); }
 };
 
@@ -339,7 +407,9 @@ public:
 class CurseOfWeaknessTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "curse of weakness".
     CurseOfWeaknessTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "curse of weakness", 1, true, 0.5f) {}
+    /// Yes when none of them is there.
     bool IsActive() override;
 };
 
@@ -349,8 +419,10 @@ public:
 class DarkPactTrigger : public Trigger
 {
 public:
+    /// The trigger "dark pact" of a bot.
     DarkPactTrigger(PlayerbotAI* botAI) : Trigger(botAI, "dark pact") {}
 
+    /// Yes when the warlock needs mana.
     bool IsActive() override;
 };
 
@@ -358,8 +430,10 @@ public:
 class InfernoTrigger : public Trigger
 {
 public:
+    /// The trigger "inferno" of a bot.
     InfernoTrigger(PlayerbotAI* botAI) : Trigger(botAI, "inferno", 5) {}
 
+    /// Yes when it is ready and worth it.
     bool IsActive() override;
 };
 
@@ -367,7 +441,9 @@ public:
 class LifeTapTrigger : public Trigger
 {
 public:
+    /// The trigger "life tap" of a bot.
     LifeTapTrigger(PlayerbotAI* botAI) : Trigger(botAI, "life tap") {}
+    /// Yes when both are so. Without a healer only in a fight and with little mana.
     bool IsActive() override;
 };
 
@@ -375,7 +451,9 @@ public:
 class LifeTapGlyphBuffTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "life tap".
     LifeTapGlyphBuffTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "life tap") {}
+    /// Yes when both are so.
     bool IsActive() override;
 };
 
@@ -383,6 +461,7 @@ public:
 class MetamorphosisTrigger : public BoostTrigger
 {
 public:
+    /// The trigger "metamorphosis" of a bot.
     MetamorphosisTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "metamorphosis") {}
 };
 
@@ -390,7 +469,9 @@ public:
 class DemonicEmpowermentTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "demonic empowerment".
     DemonicEmpowermentTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "demonic empowerment") {}
+    /// Yes when it is gone.
     bool IsActive() override;
 };
 
@@ -398,6 +479,7 @@ public:
 class ImmolationAuraActiveTrigger : public HasAuraTrigger
 {
 public:
+    /// The trigger for "immolation aura".
     ImmolationAuraActiveTrigger(PlayerbotAI* botAI) : HasAuraTrigger(botAI, "immolation aura") {}
 };
 
@@ -405,6 +487,7 @@ public:
 class ShadowTranceTrigger : public HasAuraTrigger
 {
 public:
+    /// The trigger for "shadow trance".
     ShadowTranceTrigger(PlayerbotAI* botAI) : HasAuraTrigger(botAI, "shadow trance") {}
 };
 
@@ -412,6 +495,7 @@ public:
 class BacklashTrigger : public HasAuraTrigger
 {
 public:
+    /// The trigger for "backlash".
     BacklashTrigger(PlayerbotAI* botAI) : HasAuraTrigger(botAI, "backlash") {}
 };
 
@@ -419,7 +503,9 @@ public:
 class DecimationTrigger : public HasAuraTrigger
 {
 public:
+    /// The trigger for "decimation".
     DecimationTrigger(PlayerbotAI* botAI) : HasAuraTrigger(botAI, "decimation") {}
+    /// Yes for more than 3 seconds.
     bool IsActive() override;
 };
 
@@ -427,6 +513,7 @@ public:
 class MoltenCoreTrigger : public HasAuraTrigger
 {
 public:
+    /// The trigger for "molten core".
     MoltenCoreTrigger(PlayerbotAI* botAI) : HasAuraTrigger(botAI, "molten core") {}
 };
 
@@ -434,6 +521,7 @@ public:
 class MetamorphosisNotActiveTrigger : public HasNoAuraTrigger
 {
 public:
+    /// The trigger for "metamorphosis".
     MetamorphosisNotActiveTrigger(PlayerbotAI* botAI) : HasNoAuraTrigger(botAI, "metamorphosis") {}
 };
 
@@ -441,6 +529,7 @@ public:
 class MetaMeleeEnemyTooCloseForSpellTrigger : public TwoTriggers
 {
 public:
+    /// The trigger "enemy too close for spell" of a bot.
     MetaMeleeEnemyTooCloseForSpellTrigger(PlayerbotAI* botAI)
         : TwoTriggers(botAI, "enemy too close for spell", "metamorphosis not active")
     {
@@ -451,7 +540,9 @@ public:
 class HealthFunnelTrigger : public Trigger
 {
 public:
+    /// The trigger "health funnel" of a bot.
     HealthFunnelTrigger(PlayerbotAI* botAI) : Trigger(botAI, "health funnel") {}
+    /// Yes when it is so, and the warlock itself has health enough.
     bool IsActive() override;
 };
 
@@ -459,11 +550,13 @@ public:
 class RainOfFireChannelCheckTrigger : public Trigger
 {
 public:
+    /// `minEnemies`: from how many on it is worth it.
     RainOfFireChannelCheckTrigger(PlayerbotAI* botAI, uint32 minEnemies = 2)
         : Trigger(botAI, "rain of fire channel check"), minEnemies(minEnemies)
     {
     }
 
+    /// Yes when there are fewer.
     bool IsActive() override;
 
 protected:

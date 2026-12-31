@@ -38,35 +38,57 @@ class PlayerbotAI;
 class CheckMountStateAction : public UseItemAction
 {
 public:
+    /// The action "check mount state" of a bot.
     CheckMountStateAction(PlayerbotAI* botAI) : UseItemAction(botAI, "check mount state", true) {}
 
+    /// Gets on, gets off, or does nothing.
     bool Execute(Event event) override;
+    /// Yes outside, when the bot is free and it could make a difference.
     bool isUseful() override;
+    /// Always.
     bool isPossible() override { return true; }
+    /// Gets on the best mount, or takes a form for running.
     bool Mount();
 
+    /// Reads from the database which mounts bots like most.
     static void LoadPreferredMounts();
 
 private:
+    /// Does the bot loot something here?
     bool IsLootTargetInRange();
     Player* master = nullptr;
     ShapeshiftForm masterInShapeshiftForm = FORM_NONE;
     ShapeshiftForm botInShapeshiftForm = FORM_NONE;
     static std::unordered_map<uint32, PreferredMountCache> mountCache;
+    /// How near an enemy must be before the bot gets off.
     float CalculateDismountDistance() const;
+    /// How long a way must be before the bot gets on.
     float CalculateMountDistance() const;
+    /// Gets off, and lands first when it is in the air.
     void Dismount();
-    // For a random bot: whether it goes to a place that is worth a mount, and whether it is there.
+    /// For a random bot: whether it goes to a place that is worth a mount, and whether it is there.
     bool IsOnTrip() const;
+    /// Is the bot where it wanted to go, so that it needs no mount?
     bool IsAtGoal() const;
+    /// Can this druid run in its form in place of a mount?
     bool CanRunInForm() const;
+    /// Should the bot get on because its player rides?
     bool ShouldFollowMasterMountState(Player* master, bool noAttackers, bool shouldMount) const;
+    /// Should the bot get off because its player walks?
     bool ShouldDismountForMaster(Player* master) const;
+    /// How fast the bot may ride next to its player.
     int32 CalculateMasterMountSpeed(Player* master) const;
+    /// The lowest riding skill in the group, so that nobody stays behind.
     int32 GetGroupRidingSkill() const;
+    /// Takes the form of a druid that fits to its player.
+    /// @return true when it did
     bool TryForms(Player* master, int32 masterMountType, int32 masterSpeed) const;
+    /// Gets on the mount that the bot likes most.
+    /// @return true when it did
     bool TryPreferredMount(Player* master) const;
+    /// 0 = on the ground, 1 = in the air.
     uint32 GetMountType(Player* master) const;
+    /// Gets on a random mount that is not faster than its player.
     bool TryRandomMountFiltered(std::map<int32, std::vector<uint32>> const& spells, int32 masterSpeed) const;
 };
 

@@ -34,25 +34,27 @@ class Unit;
 class AiChat
 {
 public:
+    /// For one bot.
     explicit AiChat(PlayerbotAI* botAI) : _botAI(botAI) {}
 
-    // Whether the model talks for this bot.
+    /// Whether the model talks for this bot.
     static bool IsUsedBy(PlayerbotAI* botAI);
 
-    // Says what is ready.
+    /// Says what is ready.
     void Update();
 
-    // Only in the world thread: who speaks can be on another map.
+    /// Only in the world thread: who speaks can be on another map.
     void Answer(ChatQueuedReply const& heard, ChatChannelSource source);
-    // What the bot said itself.
+    /// What the bot said itself.
     void Remember(ChatChannelSource source, std::string const& message);
 
-    // A short talk with a creature, once at each visit. Without a first message only sometimes, and when a player hears
-    // it.
+    /// A short talk with a creature, once at each visit. Without a first message only sometimes, and when a player
+    /// hears it.
     bool StartTalk(Creature* creature, std::string const& firstMessage = "");
+    /// Does the bot talk with a creature now?
     [[nodiscard]] bool IsTalking() const { return _talk != nullptr; }
 
-    // For a test of the settings: tells the player of the bot what the server sends.
+    /// For a test of the settings: tells the player of the bot what the server sends.
     void Test(std::string const& prompt);
 
 private:
@@ -86,18 +88,29 @@ private:
         std::deque<std::string> messages{};
     };
 
+    /// All that the service may know about somebody: name, race, class, level, place. `observer`: who reads what the
+    /// creature has to say.
     static LlmText::Placeholders Describe(Unit* unit, std::string const& name, Player* observer);
+    /// What a creature says to somebody who speaks to it.
     static std::string DescribeGossip(Creature* creature, Player* reader);
+    /// Puts a question for the service together, and shortens the talk before it when it is too long.
     static LlmQuestion MakeQuestion(std::string const& prePrompt, std::string const& prompt,
                                     std::string const& postPrompt, std::string& context,
                                     LlmText::Placeholders const& placeholders);
+    /// Would a real player hear the answer of the bot in this chat?
     static bool IsHeardByPlayer(PlayerbotAI* botAI, ChatChannelSource source);
+    /// Under which name the bot remembers this talk.
     static std::string GetContextName(ChatChannelSource source, std::string const& player);
 
+    /// Remembers a sentence of this talk.
     void AddToContext(std::string const& name, std::string const& message);
+    /// Cuts the answer into messages, and puts them in a queue.
     void QueueMessages(Question& question);
+    /// Goes on with the talk with a creature, or ends it.
     void UpdateTalk();
+    /// Asks the service what comes next in the talk.
     void AskForNextTurn(Creature* creature);
+    /// Lets the bot or the creature say something.
     void SayInTalk(Creature* creature, std::string const& message);
 
     PlayerbotAI* const _botAI;

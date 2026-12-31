@@ -19,8 +19,10 @@ class PlayerbotAI;
 class CastFeralChargeCatAction : public CastReachTargetSpellAction
 {
 public:
+    /// For the spell "feral charge - cat".
     CastFeralChargeCatAction(PlayerbotAI* botAI) : CastReachTargetSpellAction(botAI, "feral charge - cat", 1.5f) {}
 
+    /// Not while it hides.
     bool isUseful() override
     {
         if (botAI->HasAura("prowl", bot))
@@ -36,7 +38,9 @@ public:
 class CastCowerAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "cower".
     CastCowerAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "cower") {}
+    /// Not against a player, who has no threat.
     bool isUseful() override;
 };
 
@@ -44,6 +48,7 @@ public:
 class CastBerserkAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "berserk".
     CastBerserkAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "berserk") {}
 };
 
@@ -51,6 +56,7 @@ public:
 class CastTigersFuryAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "tiger's fury".
     CastTigersFuryAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "tiger's fury") {}
 };
 
@@ -58,7 +64,9 @@ public:
 class CastSavageRoarAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "savage roar".
     CastSavageRoarAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "savage roar") {}
+    /// Its target is the value "current target".
     std::string const GetTargetName() override { return "current target"; }
 };
 
@@ -66,6 +74,7 @@ public:
 class CastRakeAction : public CastDebuffSpellAction
 {
 public:
+    /// For the spell "rake".
     CastRakeAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "rake", true, 6.0f) {}
 };
 
@@ -73,8 +82,10 @@ public:
 class CastClawAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "claw".
     CastClawAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "claw") {}
 
+    /// Not from hiding, when the cat knows something better.
     bool isUseful() override
     {
         // Block Claw once Pounce is learned; Claw remains available as the stealth opener before then.
@@ -91,8 +102,10 @@ public:
 class CastMangleCatAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "mangle (cat)".
     CastMangleCatAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "mangle (cat)") {}
 
+    /// Not while it hides.
     bool isUseful() override
     {
         if (botAI->HasAura("prowl", bot))
@@ -108,8 +121,10 @@ public:
 class CastSwipeCatAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "swipe (cat)".
     CastSwipeCatAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "swipe (cat)") {}
 
+    /// Not while it hides.
     bool isUseful() override
     {
         if (botAI->HasAura("prowl", bot))
@@ -125,6 +140,7 @@ public:
 class CastFerociousBiteAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "ferocious bite".
     CastFerociousBiteAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "ferocious bite") {}
 };
 
@@ -132,8 +148,10 @@ public:
 class CastMaimAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "maim".
     CastMaimAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "maim") {}
 
+    /// Yes against a player.
     bool isUseful() override
     {
         Unit* target = GetTarget();
@@ -150,6 +168,7 @@ public:
 class CastRipAction : public CastMeleeDebuffSpellAction
 {
 public:
+    /// For the spell "rip".
     CastRipAction(PlayerbotAI* botAI) : CastMeleeDebuffSpellAction(botAI, "rip", true, 12.0f) {}
 };
 
@@ -157,8 +176,10 @@ public:
 class CastShredAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "shred".
     CastShredAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "shred") {}
 
+    /// Not from hiding, when the cat knows something better.
     bool isUseful() override
     {
         if (botAI->HasAura("prowl", bot) && bot->HasSpell(SPELL_RAVAGE_RANK_1))
@@ -174,9 +195,10 @@ public:
 class CastProwlAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "prowl".
     CastProwlAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "prowl") {}
 
-    // The core takes the flag of a battleground away from whoever hides.
+    /// The core takes the flag of a battleground away from whoever hides.
     bool isPossible() override;
 };
 
@@ -184,8 +206,10 @@ public:
 class DruidUnstealthAction : public Action
 {
 public:
+    /// The action "unstealth" of a bot.
     DruidUnstealthAction(PlayerbotAI* botAI) : Action(botAI, "unstealth") {}
 
+    /// Ends it.
     bool Execute(Event event) override;
 };
 
@@ -193,6 +217,7 @@ public:
 class CastDashAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "dash".
     CastDashAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "dash") {}
 };
 
@@ -200,8 +225,10 @@ public:
 class CastRavageAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "ravage".
     CastRavageAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "ravage") {}
 
+    /// Only while it hides.
     bool isUseful() override
     {
         if (!botAI->HasAura("prowl", bot))
@@ -217,8 +244,10 @@ public:
 class CastPounceAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "pounce".
     CastPounceAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "pounce") {}
 
+    /// Only while it hides.
     bool isUseful() override
     {
         if (!botAI->HasAura("prowl", bot))

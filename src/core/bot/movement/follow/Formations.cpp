@@ -15,6 +15,7 @@
 
 WorldLocation Formation::NullLocation = WorldLocation();
 
+/// Are these two places the same?
 bool IsSameLocation(WorldLocation const& a, WorldLocation const& b)
 {
     return a.GetPositionX() == b.GetPositionX() && a.GetPositionY() == b.GetPositionY() &&
@@ -31,8 +32,8 @@ float Formation::GetMaxDistance()
     return botAI->GetRange("follow");
 }
 
-// First the maps: when they are the same, no other thread moves `a` or takes it out of the world meanwhile. Not GetMap,
-// that stops the server for a player who is between two maps.
+/// First the maps: when they are the same, no other thread moves `a` or takes it out of the world meanwhile. Not
+/// GetMap, that stops the server for a player who is between two maps.
 bool ValidateTargetContext(Unit* a, Unit* b, Map*& outMap)
 {
     if (!a || !b || a == b)
@@ -57,6 +58,7 @@ bool ValidateTargetContext(Unit* a, Unit* b, Map*& outMap)
     return true;
 }
 
+/// Are both in the world and on the same map?
 bool ValidateTargetContext(Unit* a, Unit* b)
 {
     Map* unused = nullptr;
@@ -65,8 +67,8 @@ bool ValidateTargetContext(Unit* a, Unit* b)
 
 namespace
 {
-// As in cmangos: a bot that cannot fly has its place on the ground, below somebody who flies. In the air it finds no
-// path, and the core moves it there in a straight line. Without any ground there is no place for it.
+/// As in cmangos: a bot that cannot fly has its place on the ground, below somebody who flies. In the air it finds no
+/// path, and the core moves it there in a straight line. Without any ground there is no place for it.
 WorldLocation GetPlace(Player const* bot, Unit const* target, float x, float y, float z)
 {
     if (BotMovementFlags::StaysBelow(bot, target) && !BotMovementFlags::PutBelow(bot, x, y, z))
@@ -120,8 +122,10 @@ WorldLocation MoveAheadFormation::GetLocation()
 class MeleeFormation : public FollowFormation
 {
 public:
+    /// The formation "melee" of a bot.
     MeleeFormation(PlayerbotAI* botAI) : FollowFormation(botAI, "melee") {}
 
+    /// Its target is the value "group leader".
     std::string const GetTargetName() override { return "group leader"; }
 };
 
@@ -129,8 +133,10 @@ public:
 class QueueFormation : public FollowFormation
 {
 public:
+    /// The formation "queue" of a bot.
     QueueFormation(PlayerbotAI* botAI) : FollowFormation(botAI, "queue") {}
 
+    /// Its target is the value "line target".
     std::string const GetTargetName() override { return "line target"; }
 };
 
@@ -138,8 +144,10 @@ public:
 class NearFormation : public MoveAheadFormation
 {
 public:
+    /// The formation "near" of a bot.
     NearFormation(PlayerbotAI* botAI) : MoveAheadFormation(botAI, "near") {}
 
+    /// The place of the bot next to the leader.
     WorldLocation GetLocationInternal() override
     {
         Player* master = botAI->GetFollowTarget();
@@ -165,6 +173,7 @@ public:
         return WorldLocation(master->GetMapId(), x, y, z);
     }
 
+    /// How far it may be from its place.
     float GetMaxDistance() override { return botAI->GetRange("follow"); }
 };
 
@@ -172,8 +181,10 @@ public:
 class ChaosFormation : public MoveAheadFormation
 {
 public:
+    /// The formation "chaos" of a bot.
     ChaosFormation(PlayerbotAI* botAI) : MoveAheadFormation(botAI, "chaos"), lastChangeTime(0) {}
 
+    /// A place that changes from time to time.
     WorldLocation GetLocationInternal() override
     {
         Player* master = botAI->GetFollowTarget();
@@ -214,6 +225,7 @@ public:
         return WorldLocation(master->GetMapId(), x, y, z);
     }
 
+    /// How far it may be from its place.
     float GetMaxDistance() override { return botAI->GetRange("follow") + dr; }
 
 private:
@@ -227,8 +239,10 @@ private:
 class CircleFormation : public MoveFormation
 {
 public:
+    /// The formation "circle" of a bot.
     CircleFormation(PlayerbotAI* botAI) : MoveFormation(botAI, "circle") {}
 
+    /// The place of the bot on the circle.
     WorldLocation GetLocation() override
     {
         Unit* target = AI_VALUE(Unit*, "current target");
@@ -291,8 +305,10 @@ public:
 class LineFormation : public MoveAheadFormation
 {
 public:
+    /// The formation "line" of a bot.
     LineFormation(PlayerbotAI* botAI) : MoveAheadFormation(botAI, "line") {}
 
+    /// The place of the bot in the line.
     WorldLocation GetLocationInternal() override
     {
         Group* group = bot->GetGroup();
@@ -337,8 +353,10 @@ public:
 class ShieldFormation : public MoveFormation
 {
 public:
+    /// The formation "shield" of a bot.
     ShieldFormation(PlayerbotAI* botAI) : MoveFormation(botAI, "shield") {}
 
+    /// The place of the bot in its row.
     WorldLocation GetLocation() override
     {
         Group* group = bot->GetGroup();
@@ -422,8 +440,10 @@ public:
 class FarFormation : public FollowFormation
 {
 public:
+    /// The formation "far" of a bot.
     FarFormation(PlayerbotAI* botAI) : FollowFormation(botAI, "far") {}
 
+    /// The nearest place behind the leader on the way of the bot.
     WorldLocation GetLocation() override
     {
         Player* master = botAI->GetFollowTarget();
@@ -461,6 +481,7 @@ public:
 class CustomFormation : public MoveAheadFormation
 {
 public:
+    /// `stored`: "custom", the distance and the angle. Without numbers it takes the place of now.
     CustomFormation(PlayerbotAI* botAI, std::string const& stored) : MoveAheadFormation(botAI, "custom")
     {
         std::istringstream values(stored);
@@ -479,8 +500,10 @@ public:
                        : static_cast<float>(M_PI);
     }
 
+    /// "custom", the distance and the angle.
     std::string const Save() override { return Acore::StringFormat("custom {:.1f} {:.2f}", range, angle); }
 
+    /// The place of the bot, seen from the player.
     WorldLocation GetLocationInternal() override
     {
         Player* master = botAI->GetFollowTarget();

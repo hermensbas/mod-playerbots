@@ -15,10 +15,14 @@ class PlayerbotAI;
 class TankWarlockStrategy : public GenericWarlockStrategy
 {
 public:
+    /// The strategy of a bot.
     TankWarlockStrategy(PlayerbotAI* botAI);
 
+    /// Its name: "tank".
     std::string const getName() override { return "tank"; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// What it does when nothing else is needed: "shadow ward" and "searing pain".
     std::vector<NextAction> getDefaultActions() override;
 };
 

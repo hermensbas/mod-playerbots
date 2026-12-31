@@ -17,16 +17,24 @@ class PlayerbotAI;
 class TameAction : public Action
 {
 public:
+    /// The action "tame" of a bot.
     TameAction(PlayerbotAI* botAI) : Action(botAI, "tame") {}
 
+    /// Reads the order and does it.
     bool Execute(Event event) override;
 
 private:
+    /// Gets a pet by the name of the creature.
     bool SetPetByName(std::string const& name);
+    /// Gets a pet by the number of the creature.
     bool SetPetById(uint32 id);
+    /// Gets a random pet of this family.
     bool SetPetByFamily(std::string const& family);
+    /// Gives the pet another name.
     bool RenamePet(std::string const& newName);
+    /// Makes the new pet, with its level, talents and spells.
     bool CreateAndSetPet(uint32 creatureEntry);
+    /// Gives the pet up for ever.
     bool AbandonPet();
 
     std::string lastPetName;

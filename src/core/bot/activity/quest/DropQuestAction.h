@@ -17,8 +17,10 @@ class Quest;
 class DropQuestAction : public Action
 {
 public:
+    /// The action "drop quest" of a bot.
     DropQuestAction(PlayerbotAI* botAI) : Action(botAI, "drop quest") {}
 
+    /// Gives up the quest in the link, or all, or all that are too easy.
     bool Execute(Event event) override;
 };
 
@@ -26,8 +28,10 @@ public:
 class CleanQuestLogAction : public Action
 {
 public:
+    /// The action "clean quest log" of a bot.
     CleanQuestLogAction(PlayerbotAI* botAI) : Action(botAI, "clean quest log") {}
 
+    /// Gives up quests that are of no use any more. Never those of a player.
     bool Execute(Event event) override;
 };
 

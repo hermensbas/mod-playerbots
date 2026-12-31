@@ -38,40 +38,50 @@ struct ItemRecipe
 class ItemSourceMgr
 {
 public:
+    /// The only one, for the whole server.
     static ItemSourceMgr& instance()
     {
         static ItemSourceMgr instance;
         return instance;
     }
 
+    /// Builds the lists.
     void Load();
 
-    // The whole name of an item or a part of it, in any case. 0 when there is none.
+    /// The whole name of an item or a part of it, in any case. 0 when there is none.
     [[nodiscard]] uint32 FindItem(std::string const& name) const;
-    // Only drops with a chance above 5%, from what is somewhere on a continent.
+    /// Only drops with a chance above 5%, from what is somewhere on a continent.
     [[nodiscard]] std::vector<DropSource> const& GetDrops(uint32 itemId) const;
-    // The creatures that always have it, for gold.
+    /// The creatures that always have it, for gold.
     [[nodiscard]] std::vector<uint32> const& GetVendors(uint32 itemId) const;
-    // Whether a vendor has a few of it, for gold.
+    /// Whether a vendor has a few of it, for gold.
     [[nodiscard]] bool IsInSmallStock(uint32 itemId) const { return _smallStocks.contains(itemId); }
-    // Two effects make an item. Most cut gems of Northrend and the tarot cards use the second one.
+    /// Two effects make an item. Most cut gems of Northrend and the tarot cards use the second one.
     [[nodiscard]] static bool MakesItem(SpellEffectInfo const& effect);
-    // nullptr when no profession makes it.
+    /// nullptr when no profession makes it.
     [[nodiscard]] ItemRecipe const* GetRecipe(uint32 itemId) const;
+    /// Is this a material for this profession?
     [[nodiscard]] bool IsMaterialOf(uint32 itemId, uint32 skillId) const;
+    /// Is this a material for any profession?
     [[nodiscard]] bool IsMaterial(uint32 itemId) const;
-    // Of any profession that the bot has.
+    /// Of any profession that the bot has.
     [[nodiscard]] bool IsMaterialForSkillOf(Player const* bot, uint32 itemId) const;
-    // The repeatable quests that give it.
+    /// The repeatable quests that give it.
     [[nodiscard]] std::vector<uint32> const& GetRewardQuests(uint32 itemId) const;
 
 private:
+    /// Begins empty.
     ItemSourceMgr() = default;
 
+    /// Remembers each item by its name.
     void LoadNames();
+    /// Finds the recipe of each item, and the materials of each profession.
     void LoadRecipes();
+    /// Finds out who sells what, and what they have only a few of.
     void LoadVendors();
+    /// Finds out which creatures and objects drop what, when the chance is not too small.
     void LoadDrops();
+    /// Finds out which quests give what.
     void LoadQuests();
 
     std::unordered_map<std::string, uint32> _items;  // by the name in lower case

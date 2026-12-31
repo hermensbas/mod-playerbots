@@ -15,8 +15,10 @@ class PlayerbotAI;
 class AcceptResurrectAction : public Action
 {
 public:
+    /// The action "accept resurrect" of a bot.
     AcceptResurrectAction(PlayerbotAI* botAI) : Action(botAI, "accept resurrect") {}
 
+    /// Accepts.
     bool Execute(Event event) override;
 
 private:

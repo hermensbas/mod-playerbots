@@ -13,8 +13,8 @@
 
 namespace
 {
-// A stone or an oil takes three seconds, and the bot stands still for it. So first ask what the core asks, or a bot on
-// a trip stops for nothing.
+/// A stone or an oil takes three seconds, and the bot stands still for it. So first ask what the core asks, or a bot on
+/// a trip stops for nothing.
 bool CanUseStoneOrOil(Player const* bot)
 {
     if (bot->IsInCombat() || bot->IsMounted() || bot->GetVehicle() || bot->InArena() ||
@@ -28,14 +28,14 @@ bool CanUseStoneOrOil(Player const* bot)
     return !form || (form->flags1 & (SHAPESHIFT_FLAG_STANCE | SHAPESHIFT_FLAG_CAN_USE_ITEMS));
 }
 
-// The weapon in this slot, when it has no stone, oil or poison yet.
+/// The weapon in this slot, when it has no stone, oil or poison yet.
 Item* GetWeaponWithoutImbue(Player const* bot, uint8 slot)
 {
     Item* weapon = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
     return weapon && !weapon->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT) ? weapon : nullptr;
 }
 
-// As Spell::CheckItems in the core: no stone or oil works on a weapon above item level 165.
+/// As Spell::CheckItems in the core: no stone or oil works on a weapon above item level 165.
 bool IsAllowedOnWeapon(Item const* item, Item const* weapon)
 {
     SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(item->GetTemplate()->Spells[0].SpellId);
@@ -54,6 +54,7 @@ bool IsAllowedOnWeapon(Item const* item, Item const* weapon)
     return level >= spellInfo->BaseLevel || spellInfo->HasAttribute(SPELL_ATTR2_ALLOW_LOW_LEVEL_BUFF);
 }
 
+/// Puts something on the weapon in this slot. Ends a stealth first.
 void UseOnWeapon(PlayerbotAI* botAI, Item* item, uint8 slot)
 {
     Player* bot = botAI->GetBot();

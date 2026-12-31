@@ -15,14 +15,20 @@ class PlayerbotAI;
 class CustomStrategyEditAction : public Action
 {
 public:
+    /// The action "cs" of a bot.
     CustomStrategyEditAction(PlayerbotAI* botAI) : Action(botAI, "cs") {}
 
+    /// Reads the order: shows a strategy, or changes a line of it.
     bool Execute(Event event) override;
 
 private:
+    /// Shows the names of all strategies, and how to use the order.
     bool PrintHelp();
+    /// Shows one line.
     bool PrintActionLine(uint32 idx, std::string const command);
+    /// Shows all lines of a strategy.
     bool Print(std::string const name);
+    /// Changes a line, or deletes it when the text is empty.
     bool Edit(std::string const name, uint32 idx, std::string const command);
 };
 

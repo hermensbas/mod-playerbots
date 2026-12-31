@@ -15,9 +15,12 @@ class PlayerbotAI;
 class ListSpellsAction : public InventoryAction
 {
 public:
+    /// Its name is "spells", unless a class that builds on it gives another one.
     ListSpellsAction(PlayerbotAI* botAI, std::string const name = "spells") : InventoryAction(botAI, name) {}
 
+    /// Shows them, those with this text or of this profession when the player says one.
     bool Execute(Event event) override;
+    /// The spells and their links, by a part of the name, the profession or the level.
     virtual std::vector<std::pair<uint32, std::string>> GetSpellList(std::string filter = "");
 };
 

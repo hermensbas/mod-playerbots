@@ -15,8 +15,10 @@ class PlayerbotAI;
 class RepairAllAction : public Action
 {
 public:
+    /// The action "repair" of a bot.
     RepairAllAction(PlayerbotAI* botAI) : Action(botAI, "repair") {}
 
+    /// Has it done by the first one near it who can.
     bool Execute(Event event) override;
 };
 

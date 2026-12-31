@@ -15,9 +15,12 @@ class PlayerbotAI;
 class CastBearFormAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "bear form".
     CastBearFormAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "bear form") {}
 
+    /// Not as a dire bear.
     bool isUseful() override;
+    /// Not as a dire bear.
     bool isPossible() override;
 };
 
@@ -25,8 +28,10 @@ public:
 class CastDireBearFormAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "dire bear form".
     CastDireBearFormAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "dire bear form") {}
 
+    /// The form of a normal bear.
     std::vector<NextAction> getAlternatives() override;
 };
 
@@ -34,6 +39,7 @@ public:
 class CastCatFormAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "cat form".
     CastCatFormAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "cat form") {}
 };
 
@@ -41,8 +47,10 @@ public:
 class CastTreeFormAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "tree of life".
     CastTreeFormAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "tree of life") {}
 
+    /// Yes when it is none yet.
     bool isUseful() override;
 };
 
@@ -50,6 +58,7 @@ public:
 class CastMoonkinFormAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "moonkin form".
     CastMoonkinFormAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "moonkin form") {}
 };
 
@@ -57,6 +66,7 @@ public:
 class CastAquaticFormAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "aquatic form".
     CastAquaticFormAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "aquatic form") {}
 };
 
@@ -64,8 +74,10 @@ public:
 class CastTravelFormAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "travel form".
     CastTravelFormAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "travel form") {}
 
+    /// Yes without a mount, when it is no cheetah yet.
     bool isUseful() override;
 };
 
@@ -73,10 +85,14 @@ public:
 class CastCasterFormAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "caster form".
     CastCasterFormAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "caster form") {}
 
+    /// Ends all forms.
     bool Execute(Event event) override;
+    /// Yes in a form in which it cannot cast, with enough mana to come back.
     bool isUseful() override;
+    /// Always.
     bool isPossible() override { return true; }
 };
 
@@ -84,13 +100,17 @@ public:
 class CastCancelDruidAction : public CastBuffSpellAction
 {
 public:
+    /// `auraName`, `auraId`: the form.
     CastCancelDruidAction(PlayerbotAI* botAI, std::string const& actionName, std::string const& auraName, uint32 auraId)
         : CastBuffSpellAction(botAI, actionName), auraName(auraName), auraId(auraId)
     {
     }
 
+    /// Ends the form.
     bool Execute(Event event) override;
+    /// Yes in this form.
     bool isUseful() override;
+    /// Always.
     bool isPossible() override { return true; }
 
 private:
@@ -102,6 +122,7 @@ private:
 class CastCancelTreeFormAction : public CastCancelDruidAction
 {
 public:
+    /// For the spell "cancel tree form".
     CastCancelTreeFormAction(PlayerbotAI* botAI)
         : CastCancelDruidAction(botAI, "cancel tree form", "tree of life", 33891)
     {
@@ -112,6 +133,7 @@ public:
 class CastCancelTravelFormAction : public CastCancelDruidAction
 {
 public:
+    /// For the spell "cancel travel form".
     CastCancelTravelFormAction(PlayerbotAI* botAI)
         : CastCancelDruidAction(botAI, "cancel travel form", "travel form", 783)
     {
@@ -122,6 +144,7 @@ public:
 class CastCancelBearFormAction : public CastCancelDruidAction
 {
 public:
+    /// For the spell "cancel bear form".
     CastCancelBearFormAction(PlayerbotAI* botAI) : CastCancelDruidAction(botAI, "cancel bear form", "bear form", 5487)
     {
     }
@@ -131,6 +154,7 @@ public:
 class CastCancelDireBearFormAction : public CastCancelDruidAction
 {
 public:
+    /// For the spell "cancel dire bear form".
     CastCancelDireBearFormAction(PlayerbotAI* botAI)
         : CastCancelDruidAction(botAI, "cancel dire bear form", "dire bear form", 9634)
     {
@@ -141,6 +165,7 @@ public:
 class CastCancelCatFormAction : public CastCancelDruidAction
 {
 public:
+    /// For the spell "cancel cat form".
     CastCancelCatFormAction(PlayerbotAI* botAI) : CastCancelDruidAction(botAI, "cancel cat form", "cat form", 768) {}
 };
 
@@ -148,6 +173,7 @@ public:
 class CastCancelMoonkinFormAction : public CastCancelDruidAction
 {
 public:
+    /// For the spell "cancel moonkin form".
     CastCancelMoonkinFormAction(PlayerbotAI* botAI)
         : CastCancelDruidAction(botAI, "cancel moonkin form", "moonkin form", 24858)
     {
@@ -158,6 +184,7 @@ public:
 class CastCancelAquaticFormAction : public CastCancelDruidAction
 {
 public:
+    /// For the spell "cancel aquatic form".
     CastCancelAquaticFormAction(PlayerbotAI* botAI)
         : CastCancelDruidAction(botAI, "cancel aquatic form", "aquatic form", 1066)
     {

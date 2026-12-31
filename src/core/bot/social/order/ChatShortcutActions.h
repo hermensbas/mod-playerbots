@@ -15,12 +15,18 @@ class PlayerbotAI;
 class PositionsResetAction : public Action
 {
 public:
+    /// The action with this name.
     PositionsResetAction(PlayerbotAI* botAI, std::string const name) : Action(botAI, name) {}
 
+    /// Forgets the place to return to.
     void ResetReturnPosition();
+    /// Sets the place to return to.
     void SetReturnPosition(float x, float y, float z);
+    /// Forgets where to stay.
     void ResetStayPosition();
+    /// Sets where to stay.
     void SetStayPosition(float x, float y, float z);
+    /// Sets what to guard.
     void SetGuardPosition(float x, float y, float z);
 };
 
@@ -28,9 +34,12 @@ public:
 class FollowChatShortcutAction : public MovementAction
 {
 public:
+    /// The action "follow chat shortcut" of a bot.
     FollowChatShortcutAction(PlayerbotAI* botAI) : MovementAction(botAI, "follow chat shortcut") {}
 
+    /// Follows its player from now on, and comes to them.
     bool Execute(Event event) override;
+    /// Yes: an order counts always.
     bool isUsefulWithoutControl() override { return true; }
 };
 
@@ -38,9 +47,12 @@ public:
 class StayChatShortcutAction : public PositionsResetAction
 {
 public:
+    /// The action "stay chat shortcut" of a bot.
     StayChatShortcutAction(PlayerbotAI* botAI) : PositionsResetAction(botAI, "stay chat shortcut") {}
 
+    /// Stays where it is from now on.
     bool Execute(Event event) override;
+    /// Yes: an order counts always.
     bool isUsefulWithoutControl() override { return true; }
 };
 
@@ -48,9 +60,12 @@ public:
 class WanderChatShortcutAction : public PositionsResetAction
 {
 public:
+    /// The action "wander chat shortcut" of a bot.
     WanderChatShortcutAction(PlayerbotAI* botAI) : PositionsResetAction(botAI, "wander chat shortcut") {}
 
+    /// Follows loosely from now on.
     bool Execute(Event event) override;
+    /// Yes: an order counts always.
     bool isUsefulWithoutControl() override { return true; }
 };
 
@@ -58,9 +73,12 @@ public:
 class FreeChatShortcutAction : public PositionsResetAction
 {
 public:
+    /// The action "free chat shortcut" of a bot.
     FreeChatShortcutAction(PlayerbotAI* botAI) : PositionsResetAction(botAI, "free chat shortcut") {}
 
+    /// Switches the other orders for moving off.
     bool Execute(Event event) override;
+    /// Yes: an order counts always.
     bool isUsefulWithoutControl() override { return true; }
 };
 
@@ -68,9 +86,12 @@ public:
 class GuardChatShortcutAction : public PositionsResetAction
 {
 public:
+    /// The action "guard chat shortcut" of a bot.
     GuardChatShortcutAction(PlayerbotAI* botAI) : PositionsResetAction(botAI, "guard chat shortcut") {}
 
+    /// Guards this place from now on.
     bool Execute(Event event) override;
+    /// Yes: an order counts always.
     bool isUsefulWithoutControl() override { return true; }
 };
 
@@ -78,8 +99,10 @@ public:
 class MoveFromGroupChatShortcutAction : public Action
 {
 public:
+    /// The action "move from group chat shortcut" of a bot.
     MoveFromGroupChatShortcutAction(PlayerbotAI* botAI) : Action(botAI, "move from group chat shortcut") {}
 
+    /// Switches the strategy on.
     bool Execute(Event event) override;
 };
 
@@ -87,9 +110,12 @@ public:
 class FleeChatShortcutAction : public PositionsResetAction
 {
 public:
+    /// The action "flee chat shortcut" of a bot.
     FleeChatShortcutAction(PlayerbotAI* botAI) : PositionsResetAction(botAI, "flee chat shortcut") {}
 
+    /// Follows from now on, and does nothing else.
     bool Execute(Event event) override;
+    /// Yes: an order counts always.
     bool isUsefulWithoutControl() override { return true; }
 };
 
@@ -97,8 +123,10 @@ public:
 class GoawayChatShortcutAction : public PositionsResetAction
 {
 public:
+    /// The action "runaway chat shortcut" of a bot.
     GoawayChatShortcutAction(PlayerbotAI* botAI) : PositionsResetAction(botAI, "runaway chat shortcut") {}
 
+    /// Runs away from now on.
     bool Execute(Event event) override;
 };
 
@@ -106,9 +134,12 @@ public:
 class GrindChatShortcutAction : public PositionsResetAction
 {
 public:
+    /// The action "grind chat shortcut" of a bot.
     GrindChatShortcutAction(PlayerbotAI* botAI) : PositionsResetAction(botAI, "grind chat shortcut") {}
 
+    /// Fights from now on.
     bool Execute(Event event) override;
+    /// Yes: an order counts always.
     bool isUsefulWithoutControl() override { return true; }
 };
 
@@ -116,8 +147,10 @@ public:
 class TankAttackChatShortcutAction : public PositionsResetAction
 {
 public:
+    /// The action "tank attack chat shortcut" of a bot.
     TankAttackChatShortcutAction(PlayerbotAI* botAI) : PositionsResetAction(botAI, "tank attack chat shortcut") {}
 
+    /// Attacks the target of its player, when it is a tank.
     bool Execute(Event event) override;
 };
 
@@ -125,8 +158,10 @@ public:
 class MaxDpsChatShortcutAction : public Action
 {
 public:
+    /// The action "max dps chat shortcut" of a bot.
     MaxDpsChatShortcutAction(PlayerbotAI* botAI) : Action(botAI, "max dps chat shortcut") {}
 
+    /// Switches the strategies for it on.
     bool Execute(Event event) override;
 };
 

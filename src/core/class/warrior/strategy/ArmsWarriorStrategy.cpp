@@ -10,6 +10,7 @@
 class ArmsWarriorStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     ArmsWarriorStrategyActionNodeFactory()
     {
         creators["charge"] = &charge;
@@ -19,6 +20,7 @@ public:
     }
 
 private:
+    /// How to do "charge": "reach melee" when it is not possible.
     static ActionNode* charge(PlayerbotAI* /*botAI*/)
     {
         return new ActionNode("charge",
@@ -27,6 +29,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "death wish": "bloodrage" when it is not possible.
     static ActionNode* death_wish(PlayerbotAI* /*botAI*/)
     {
         return new ActionNode("death wish",
@@ -35,6 +38,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "piercing howl": "hamstring" when it is not possible.
     static ActionNode* piercing_howl(PlayerbotAI* /*botAI*/)
     {
         return new ActionNode("piercing howl",
@@ -43,6 +47,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "heroic strike": "melee" when it is not possible.
     static ActionNode* heroic_strike(PlayerbotAI* /*botAI*/)
     {
         return new ActionNode("heroic strike",

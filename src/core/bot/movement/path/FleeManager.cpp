@@ -64,6 +64,7 @@ void FleeManager::calculateDistanceToCreatures(FleePoint* point, std::vector<Ene
     }
 }
 
+/// Is this angle too near to one in the list?
 bool intersectsOri(float angle, std::vector<float>& angles, float angleIncrement)
 {
     for (std::vector<float>::iterator i = angles.begin(); i != angles.end(); ++i)

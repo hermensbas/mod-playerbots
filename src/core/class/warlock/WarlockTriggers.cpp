@@ -16,6 +16,7 @@
 
 static const uint32 SOUL_SHARD_ITEM_ID = 6265;
 
+/// How many soul shards the bot has.
 uint32 GetSoulShardCount(Player* bot)
 {
     return bot->GetItemCount(SOUL_SHARD_ITEM_ID, false);  // false = only bags
@@ -32,6 +33,7 @@ static const std::vector<uint32> soulstoneItemIds = {
     36895   // Demonic Soulstone
 };
 
+/// How many soulstones the bot has.
 uint32 GetSoulstoneCount(Player* bot)
 {
     uint32 count = 0;
@@ -42,13 +44,14 @@ uint32 GetSoulstoneCount(Player* bot)
     return count;
 }
 
-// The stones of the warlock go on the weapon for one hour, so there is no aura to look for.
+/// The stones of the warlock go on the weapon for one hour, so there is no aura to look for.
 static bool HasWeaponWithoutStone(Player* bot)
 {
     Item* weapon = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
     return weapon && !weapon->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT);
 }
 
+/// Has the bot a soul shard, and not this stone yet?
 static bool CanCreateStone(PlayerbotAI* botAI, std::string const& name)
 {
     AiObjectContext* context = botAI->GetAiObjectContext();
@@ -235,7 +238,7 @@ bool LifeTapGlyphBuffTrigger::IsActive()
 
 namespace
 {
-// Whether the target has Curse of the Elements, or a debuff that does the same.
+/// Whether the target has Curse of the Elements, or a debuff that does the same.
 bool HasMoreMagicDamage(Unit const* target)
 {
     // List of all spell IDs for Ebon Plague, Earth and Moon, and Curse of the Elements

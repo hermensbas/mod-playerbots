@@ -15,10 +15,14 @@ class PlayerbotAI;
 class TankAssistStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     TankAssistStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Its name: "tank assist".
     std::string const getName() override { return "tank assist"; }
+    /// What it is for: tanks.
     uint32 GetType() const override { return STRATEGY_TYPE_TANK; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 

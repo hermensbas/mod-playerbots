@@ -15,9 +15,13 @@ class PlayerbotAI;
 class RangedCombatStrategy : public CombatStrategy
 {
 public:
+    /// The strategy of a bot.
     RangedCombatStrategy(PlayerbotAI* botAI) : CombatStrategy(botAI) {}
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// What it is for: fights, ranged combat.
     uint32 GetType() const override { return STRATEGY_TYPE_COMBAT | STRATEGY_TYPE_RANGED; }
+    /// Its name: "ranged".
     std::string const getName() override { return "ranged"; }
 };
 

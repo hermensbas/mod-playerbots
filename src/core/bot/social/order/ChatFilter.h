@@ -17,9 +17,12 @@ class PlayerbotAI;
 class ChatFilter : public PlayerbotAIAware
 {
 public:
+    /// For one bot.
     ChatFilter(PlayerbotAI* botAI) : PlayerbotAIAware(botAI) {}
+    /// Nothing to clean up.
     virtual ~ChatFilter() {}
 
+    /// The message without its first word, or as it is when nothing in it chooses bots.
     virtual std::string const Filter(std::string& message);
 };
 
@@ -27,9 +30,12 @@ public:
 class CompositeChatFilter : public ChatFilter
 {
 public:
+    /// For one bot.
     CompositeChatFilter(PlayerbotAI* botAI);
 
+    /// Frees all kinds.
     virtual ~CompositeChatFilter();
+    /// The message without these words, or empty when it is not for this bot.
     std::string const Filter(std::string& message) override;
 
 private:

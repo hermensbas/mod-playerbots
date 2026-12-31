@@ -16,8 +16,10 @@ class Unit;
 class PetTargetValue : public UnitCalculatedValue
 {
 public:
+    /// Its name is "pet target", unless a class that builds on it gives another one.
     PetTargetValue(PlayerbotAI* botAI, std::string const name = "pet target") : UnitCalculatedValue(botAI, name) {}
 
+    /// nullptr without a pet.
     Unit* Calculate() override;
 };
 

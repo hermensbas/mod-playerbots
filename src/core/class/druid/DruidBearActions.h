@@ -16,6 +16,7 @@ class PlayerbotAI;
 class CastFeralChargeBearAction : public CastReachTargetSpellAction
 {
 public:
+    /// For the spell "feral charge - bear".
     CastFeralChargeBearAction(PlayerbotAI* botAI) : CastReachTargetSpellAction(botAI, "feral charge - bear", 1.5f) {}
 };
 
@@ -23,6 +24,7 @@ public:
 class CastGrowlAction : public CastSpellAction
 {
 public:
+    /// For the spell "growl".
     CastGrowlAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "growl") {}
 };
 
@@ -30,6 +32,7 @@ public:
 class CastChallengingRoarAction : public CastMeleeDebuffSpellAction
 {
 public:
+    /// For the spell "challenging roar".
     CastChallengingRoarAction(PlayerbotAI* botAI) : CastMeleeDebuffSpellAction(botAI, "challenging roar") {}
 };
 
@@ -37,8 +40,10 @@ public:
 class CastMaulAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "maul".
     CastMaulAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "maul") {}
 
+    /// Yes from 45 rage on.
     bool isUseful() override;
 };
 
@@ -46,6 +51,7 @@ public:
 class CastBashAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "bash".
     CastBashAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "bash") {}
 };
 
@@ -53,6 +59,7 @@ public:
 class CastDemoralizingRoarAction : public CastMeleeDebuffSpellAction
 {
 public:
+    /// For the spell "demoralizing roar".
     CastDemoralizingRoarAction(PlayerbotAI* botAI) : CastMeleeDebuffSpellAction(botAI, "demoralizing roar") {}
 };
 
@@ -60,6 +67,7 @@ public:
 class CastMangleBearAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "mangle (bear)".
     CastMangleBearAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "mangle (bear)") {}
 };
 
@@ -67,6 +75,7 @@ public:
 class CastSwipeBearAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "swipe (bear)".
     CastSwipeBearAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "swipe (bear)") {}
 };
 
@@ -74,6 +83,7 @@ public:
 class CastLacerateAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "lacerate".
     CastLacerateAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "lacerate") {}
 };
 
@@ -81,6 +91,7 @@ public:
 class CastBashOnEnemyHealerAction : public CastSpellOnEnemyHealerAction
 {
 public:
+    /// For the spell "bash".
     CastBashOnEnemyHealerAction(PlayerbotAI* botAI) : CastSpellOnEnemyHealerAction(botAI, "bash") {}
 };
 

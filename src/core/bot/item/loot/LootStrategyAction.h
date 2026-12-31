@@ -15,12 +15,16 @@ class PlayerbotAI;
 class LootStrategyAction : public Action
 {
 public:
+    /// The action "ll" of a bot.
     LootStrategyAction(PlayerbotAI* botAI) : Action(botAI, "ll") {}
 
+    /// Reads the order: shows or changes the rule, or a single item.
     bool Execute(Event event) override;
 
 private:
+    /// Tells which items it never takes.
     void TellSkipped();
+    /// Adds items to the list "never" or takes them off, and saves it.
     void Skip(std::string const& text);
 };
 

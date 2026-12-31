@@ -16,8 +16,10 @@ class Unit;
 class LeastHpTargetValue : public TargetValue
 {
 public:
+    /// Its name is "least hp target", unless a class that builds on it gives another one.
     LeastHpTargetValue(PlayerbotAI* botAI, std::string const name = "least hp target") : TargetValue(botAI, name) {}
 
+    /// nullptr when nobody attacks.
     Unit* Calculate() override;
 };
 

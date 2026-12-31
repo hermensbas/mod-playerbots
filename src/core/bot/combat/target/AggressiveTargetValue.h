@@ -16,10 +16,12 @@ class Unit;
 class AggressiveTargetValue : public TargetValue
 {
 public:
+    /// Its name is "aggressive target", unless a class that builds on it gives another one.
     AggressiveTargetValue(PlayerbotAI* botAI, std::string const name = "aggressive target") : TargetValue(botAI, name)
     {
     }
 
+    /// nullptr when nobody is near.
     Unit* Calculate() override;
 };
 

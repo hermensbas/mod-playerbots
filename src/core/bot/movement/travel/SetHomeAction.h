@@ -15,8 +15,10 @@ class PlayerbotAI;
 class SetHomeAction : public MovementAction
 {
 public:
+    /// The action "home" of a bot.
     SetHomeAction(PlayerbotAI* botAI) : MovementAction(botAI, "home") {}
 
+    /// Asks an innkeeper near it.
     bool Execute(Event event) override;
 };
 

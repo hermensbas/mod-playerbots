@@ -18,12 +18,14 @@ class Unit;
 class NearestEnemyPlayersValue : public PossibleTargetsValue
 {
 public:
+    /// `range`: how far around the bot.
     NearestEnemyPlayersValue(PlayerbotAI* botAI, float range = sPlayerbotAIConfig.EnemyPlayerSearchDistance)
         : PossibleTargetsValue(botAI, "nearest enemy players", range)
     {
     }
 
 public:
+    /// Only players of the other side whom the bot may attack.
     bool AcceptUnit(Unit* unit) override;
 };
 
@@ -31,17 +33,20 @@ public:
 class EnemyPlayerValue : public UnitCalculatedValue
 {
 public:
+    /// Its name is "enemy player", unless a class that builds on it gives another one.
     EnemyPlayerValue(PlayerbotAI* botAI, std::string const name = "enemy player")
         : UnitCalculatedValue(botAI, name, 1 * IN_MILLISECONDS)
     {
     }
 
+    /// One that is near or attacks the group, or nullptr.
     Unit* Calculate() override;
-    // From cmangos: an enemy under the map, on a roof or on a ledge without a way is near, but the bot never gets
-    // there.
+    /// From cmangos: an enemy under the map, on a roof or on a ledge without a way is near, but the bot never gets
+    /// there.
     static bool IsReachable(Player* bot, Unit* enemy);
 
 private:
+    /// How far away an enemy player may be: in a battleground less than outside.
     float GetMaxAttackDistance();
 };
 

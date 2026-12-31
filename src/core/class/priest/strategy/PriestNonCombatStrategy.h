@@ -15,9 +15,12 @@ class PlayerbotAI;
 class PriestNonCombatStrategy : public NonCombatStrategy
 {
 public:
+    /// The strategy of a bot.
     PriestNonCombatStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "nc".
     std::string const getName() override { return "nc"; }
 };
 
@@ -25,9 +28,12 @@ public:
 class PriestBuffStrategy : public NonCombatStrategy
 {
 public:
+    /// The strategy of a bot.
     PriestBuffStrategy(PlayerbotAI* botAI) : NonCombatStrategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "buff".
     std::string const getName() override { return "buff"; }
 };
 
@@ -35,9 +41,12 @@ public:
 class PriestShadowResistanceStrategy : public NonCombatStrategy
 {
 public:
+    /// The strategy of a bot.
     PriestShadowResistanceStrategy(PlayerbotAI* botAI) : NonCombatStrategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "rshadow".
     std::string const getName() override { return "rshadow"; }
 };
 

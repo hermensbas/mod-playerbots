@@ -16,15 +16,17 @@ class WorldPosition;
 class GoAction : public MovementAction
 {
 public:
+    /// The action "Go" of a bot.
     GoAction(PlayerbotAI* botAI) : MovementAction(botAI, "Go") {}
 
+    /// Reads the place: coordinates, an object, a creature or a name.
     bool Execute(Event event) override;
 
 private:
-    // "go to <name>", "go travel <name>" and "go how <name>": an area or a creature, however far it is (from cmangos).
+    /// "go to <name>", "go travel <name>" and "go how <name>": an area or a creature, however far it is (from cmangos).
     bool GoToPlace(std::string const& how, std::string const& name);
 
-    // Tells how to write the order. Always false, so that the caller can return it.
+    /// Tells how to write the order. Always false, so that the caller can return it.
     bool TellUsage();
 };
 

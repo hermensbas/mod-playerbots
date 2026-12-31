@@ -13,14 +13,14 @@
 #include "ServerFacade.h"
 #include "SharedDefines.h"
 
-// Free-move leash — functional port of cmangos CanFreeMoveValue::CanFreeTarget.
-// A bot may only SELECT a grind/attack target within its free-move range of
-// its anchor: its master when following (so it stays with the group, unless
-// the master sent it to a quest or a place), else
-// itself with a wander radius (WanderMaxDistance), or the place that it guards
-// (SightDistance). This stops a bot striking
-// out past nearer hostiles toward a distant mob or a far camp. Range 0 (or in
-// a battleground) disables the leash.
+/// Free-move leash — functional port of cmangos CanFreeMoveValue::CanFreeTarget.
+/// A bot may only SELECT a grind/attack target within its free-move range of
+/// its anchor: its master when following (so it stays with the group, unless
+/// the master sent it to a quest or a place), else
+/// itself with a wander radius (WanderMaxDistance), or the place that it guards
+/// (SightDistance). This stops a bot striking
+/// out past nearer hostiles toward a distant mob or a far camp. Range 0 (or in
+/// a battleground) disables the leash.
 static bool CanFreeTarget(PlayerbotAI* botAI, Player* bot, Unit* unit)
 {
     if (!unit || bot->InBattleground())

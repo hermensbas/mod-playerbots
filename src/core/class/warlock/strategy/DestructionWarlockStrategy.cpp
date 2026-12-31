@@ -11,10 +11,12 @@
 class DestructionWarlockStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     DestructionWarlockStrategyActionNodeFactory() { creators["incinerate with backlash"] = &incinerate_with_backlash; }
 
 private:
-    // Backlash also makes Shadow Bolt instant, for a warlock below level 64 that does not know Incinerate.
+    /// How to do "incinerate": "shadow bolt" when it is not possible.
+    /// Backlash also makes Shadow Bolt instant, for a warlock below level 64 that does not know Incinerate.
     static ActionNode* incinerate_with_backlash(PlayerbotAI* /*botAI*/)
     {
         return new ActionNode("incinerate",

@@ -17,11 +17,13 @@ class WorldObject;
 class AcceptAllQuestsAction : public QuestAction
 {
 public:
+    /// Its name is "accept all quests", unless a class that builds on it gives another one.
     AcceptAllQuestsAction(PlayerbotAI* botAI, std::string const name = "accept all quests") : QuestAction(botAI, name)
     {
     }
 
 protected:
+    /// Takes the quest.
     bool ProcessQuest(Quest const* quest, Object* questGiver) override;
 };
 
@@ -29,7 +31,9 @@ protected:
 class AcceptQuestAction : public AcceptAllQuestsAction
 {
 public:
+    /// The action "accept quest" of a bot.
     AcceptQuestAction(PlayerbotAI* botAI) : AcceptAllQuestsAction(botAI, "accept quest") {}
+    /// Takes the quest in the link, all of them, or what the player just took.
     bool Execute(Event event) override;
 };
 
@@ -37,11 +41,13 @@ public:
 class AcceptQuestShareAction : public Action
 {
 public:
+    /// Its name is "accept quest share", unless a class that builds on it gives another one.
     AcceptQuestShareAction(PlayerbotAI* botAI, std::string const name = "accept quest share") : Action(botAI, name) {}
+    /// Takes the quest that the player of the bot shares.
     bool Execute(Event event) override;
 
 protected:
-    // The one who shares the quest is the "divider" of the bot.
+    /// The one who shares the quest is the "divider" of the bot.
     bool AcceptSharedQuest(uint32 questId);
 };
 
@@ -50,7 +56,9 @@ protected:
 class QuestDetailsAction : public AcceptQuestShareAction
 {
 public:
+    /// The action "quest details" of a bot.
     QuestDetailsAction(PlayerbotAI* botAI) : AcceptQuestShareAction(botAI, "quest details") {}
+    /// Takes a quest that anybody in the group shares.
     bool Execute(Event event) override;
 };
 
@@ -58,7 +66,9 @@ public:
 class ConfirmQuestAction : public Action
 {
 public:
+    /// The action "confirm quest" of a bot.
     ConfirmQuestAction(PlayerbotAI* botAI) : Action(botAI, "confirm quest") {}
+    /// Takes the quest too, when it can.
     bool Execute(Event event);
 };
 

@@ -14,26 +14,30 @@
 class BisListMgr
 {
 public:
+    /// The only one, for the whole server.
     static BisListMgr* instance()
     {
         static BisListMgr inst;
         return &inst;
     }
 
+    /// Reads the lists from the database.
     void LoadAll();
 
-    // faction: 1=Alliance, 2=Horde. Faction-specific rows override faction=0 (Both).
-    // Returns slot -> itemId for the matching auto_gear_score_limit tier. Empty map = no data.
+    /// faction: 1=Alliance, 2=Horde. Faction-specific rows override faction=0 (Both).
+    /// Returns slot -> itemId for the matching auto_gear_score_limit tier. Empty map = no data.
     std::map<uint8, uint32> GetBisFor(uint16 autoGearScoreLimit, uint8 cls, uint8 tab, uint8 faction) const;
 
-    // Closest-lower fallback: scan ilvls down from requested to (requested - maxDrop), return first non-empty set.
-    // outResolved receives the matched ilvl (0 if nothing matched within the window).
+    /// Closest-lower fallback: scan ilvls down from requested to (requested - maxDrop), return first non-empty set.
+    /// outResolved receives the matched ilvl (0 if nothing matched within the window).
     std::map<uint8, uint32> GetBisForNearest(uint16 requestedIlvl, uint16 maxDrop, uint8 cls, uint8 tab, uint8 faction,
                                              uint16* outResolved = nullptr) const;
 
 private:
+    /// Begins empty.
     BisListMgr() = default;
 
+    /// Class and talent tree as one number.
     static uint16 MakeKey(uint8 cls, uint8 tab) { return (uint16(cls) << 8) | tab; }
 
     // autoGearScoreLimit -> (cls<<8|tab) -> faction (0/1/2) -> slot -> itemId

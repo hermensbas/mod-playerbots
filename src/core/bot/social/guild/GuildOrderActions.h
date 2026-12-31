@@ -19,9 +19,12 @@ struct GuildPlan;
 class GuildCraftOrderAction : public CraftRandomItemAction
 {
 public:
+    /// The action "guild craft order" of a bot.
     GuildCraftOrderAction(PlayerbotAI* botAI) : CraftRandomItemAction(botAI, "guild craft order") {}
 
+    /// Yes when there is such an order, and the bot stands still and has time.
     bool isUseful() override;
+    /// Makes one.
     bool Execute(Event event) override;
 };
 
@@ -29,12 +32,15 @@ public:
 class GuildShareItemAction : public Action
 {
 public:
+    /// The action "guild share item" of a bot.
     GuildShareItemAction(PlayerbotAI* botAI) : Action(botAI, "guild share item") {}
 
+    /// Yes when there is somebody who needs something.
     bool isUseful() override;
+    /// Gives it, and both tell their players.
     bool Execute(Event event) override;
 
-    // Between two bots. As a trade in the core: the item changes its owner, and both players are saved together.
+    /// Between two bots. As a trade in the core: the item changes its owner, and both players are saved together.
     static bool Give(Player* giver, Player* receiver, Item* item, uint32 count);
 };
 
@@ -42,9 +48,12 @@ public:
 class GuildAcceptQuestOrderAction : public NewRpgBaseAction
 {
 public:
+    /// The action "guild accept quest order" of a bot.
     GuildAcceptQuestOrderAction(PlayerbotAI* botAI) : NewRpgBaseAction(botAI, "guild accept quest order") {}
 
+    /// Yes when there is such an order, and the bot does not have the quest yet.
     bool isUseful() override;
+    /// Goes to the quest giver and takes the quest.
     bool Execute(Event event) override;
 };
 
@@ -52,14 +61,20 @@ public:
 class GuildAuctionBuyAction : public AuctioneerAction
 {
 public:
+    /// The action "guild auction buy" of a bot.
     GuildAuctionBuyAction(PlayerbotAI* botAI) : AuctioneerAction(botAI, "guild auction buy") {}
 
+    /// Yes next to an auctioneer, with money and room in the bags.
     bool isUseful() override;
+    /// Looks for it in the world thread.
     bool Execute(Event event) override;
 
 private:
+    /// Buys the cheapest one of what the bot needs.
     void Buy();
+    /// What the bot needs, and how many of each.
     std::unordered_map<uint32, uint32> GetNeededItems(GuildPlan const& plan);
+    /// How many of this item lie in its mailbox.
     uint32 CountInMail(uint32 itemId);
 
     uint32 _lastSearch{0};
@@ -69,9 +84,12 @@ private:
 class BuyGuildBankTabAction : public Action
 {
 public:
+    /// The action "buy guild bank tab" of a bot.
     BuyGuildBankTabAction(PlayerbotAI* botAI) : Action(botAI, "buy guild bank tab") {}
 
+    /// Yes for a leader with enough money, when the guild has no tab yet.
     bool isUseful() override;
+    /// Buys it.
     bool Execute(Event event) override;
 };
 

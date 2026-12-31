@@ -15,12 +15,17 @@ class PlayerbotAI;
 class CatDruidStrategy : public FeralDruidStrategy
 {
 public:
+    /// The strategy of a bot.
     CatDruidStrategy(PlayerbotAI* botAI);
 
 public:
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "cat".
     std::string const getName() override { return "cat"; }
+    /// What it does when nothing else is needed.
     std::vector<NextAction> getDefaultActions() override;
+    /// What it is for: damage, melee combat.
     uint32 GetType() const override { return STRATEGY_TYPE_DPS | STRATEGY_TYPE_MELEE; }
 };
 
@@ -30,9 +35,12 @@ public:
 class CatOffhealStrategy : public CombatStrategy
 {
 public:
+    /// The strategy of a bot.
     CatOffhealStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "offheal".
     std::string const getName() override { return "offheal"; }
 };
 

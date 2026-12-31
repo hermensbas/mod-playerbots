@@ -136,7 +136,7 @@ inline constexpr Line DEBUG[] = {
      "showobject=<id>"},
 };
 
-// Whether the text begins with a word of this menu.
+/// Whether the text begins with a word of this menu.
 template <std::size_t N>
 bool HasWord(std::string_view text, Line const (&lines)[N])
 {
@@ -145,7 +145,7 @@ bool HasWord(std::string_view text, Line const (&lines)[N])
            std::any_of(std::begin(lines), std::end(lines), [word](Line const& line) { return line.word == word; });
 }
 
-// `part`: the word behind `.playerbots`, or nothing for the whole menu.
+/// `part`: the word behind `.playerbots`, or nothing for the whole menu.
 template <std::size_t N>
 void Send(ChatHandler* handler, std::string_view part, std::string_view title, Line const (&lines)[N])
 {

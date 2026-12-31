@@ -13,6 +13,7 @@
 #include "Player.h"
 #include "PlayerbotAI.h"
 
+/// Has the bot to collect or use something now, and not to kill?
 static bool IsGatherObjectiveForDoQuest(NewRpgInfo::DoQuest const* data)
 {
     Quest const* q = data ? data->GetQuest() : nullptr;

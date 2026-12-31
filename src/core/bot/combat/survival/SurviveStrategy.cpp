@@ -18,6 +18,7 @@ constexpr float ACTION_SELF_HEAL = ACTION_EMERGENCY - 5.0f;
 class SurviveStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     SurviveStrategyActionNodeFactory()
     {
         creators["regrowth"] = &regrowth;
@@ -25,7 +26,8 @@ public:
     }
 
 private:
-    // As in cmangos. A druid cannot cast these as a cat, a bear or a moonkin.
+    /// How to do "regrowth": first "caster form", "healing touch" when it is not possible.
+    /// As in cmangos. A druid cannot cast these as a cat, a bear or a moonkin.
     static ActionNode* regrowth(PlayerbotAI* /*botAI*/)
     {
         return new ActionNode("regrowth",
@@ -34,6 +36,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "healing touch": first "caster form".
     static ActionNode* healing_touch(PlayerbotAI* /*botAI*/)
     {
         return new ActionNode("healing touch",

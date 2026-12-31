@@ -15,8 +15,10 @@ class PlayerbotAI;
 class RememberTaxiAction : public Action
 {
 public:
+    /// The action "remember taxi" of a bot.
     RememberTaxiAction(PlayerbotAI* botAI) : Action(botAI, "remember taxi") {}
 
+    /// Reads the packet, and remembers the flight.
     bool Execute(Event event) override;
 };
 

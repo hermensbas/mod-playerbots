@@ -18,8 +18,10 @@
 class FindTargetForTankStrategy : public FindNonCcTargetStrategy
 {
 public:
+    /// The strategy of a bot.
     FindTargetForTankStrategy(PlayerbotAI* botAI) : FindNonCcTargetStrategy(botAI), minThreat(0) {}
 
+    /// Looks at one attacker.
     void CheckAttacker(Unit* creature, ThreatManager* threatMgr) override
     {
         if (!creature || !creature->IsAlive())
@@ -57,8 +59,10 @@ protected:
 class FindTankTargetSmartStrategy : public FindTargetStrategy
 {
 public:
+    /// The strategy of a bot.
     FindTankTargetSmartStrategy(PlayerbotAI* botAI) : FindTargetStrategy(botAI) {}
 
+    /// Looks at one attacker. Never one with the icon for a crowd control.
     void CheckAttacker(Unit* attacker, ThreatManager* /*threatMgr*/) override
     {
         if (botAI->GetBot()->GetGroup())
@@ -80,6 +84,7 @@ public:
             result = attacker;
         }
     }
+    /// Is the new one more important for a tank than the old one?
     bool IsBetter(Unit* new_unit, Unit* old_unit)
     {
         Player* bot = botAI->GetBot();
@@ -115,6 +120,7 @@ public:
 
         return new_threat < old_threat;
     }
+    /// 2 = attacks somebody else, 1 = near the bot, 0 = the rest.
     int32_t GetIntervalLevel(Unit* unit)
     {
         if (!botAI->HasAggro(unit))

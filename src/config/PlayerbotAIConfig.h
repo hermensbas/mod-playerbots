@@ -105,6 +105,7 @@ struct LevelBracketConfig
 class PlayerbotAIConfig
 {
 public:
+    /// The only one, for the whole server.
     static PlayerbotAIConfig& Instance()
     {
         static PlayerbotAIConfig instance;
@@ -112,13 +113,21 @@ public:
         return instance;
     }
 
+    /// Reads all settings of playerbots.conf. False when the module is switched off.
     bool Initialize();
+    /// Reads the settings of the level brackets, and corrects what does not fit.
     void LoadRandomBotLevelConfig();
+    /// Reads how often each class and race may come (Playerbots.ClassRaceProb). Without any number all are equal.
     void LoadClassRaceProb();
+    /// Is this the account of a random bot?
     bool IsInRandomAccountList(uint32 id);
+    /// Is this an item that random bots may take for a quest?
     bool IsInRandomQuestItemList(uint32 id);
+    /// Is this a place where bots do not fight players?
     bool IsPvpProhibited(uint32 zoneId, uint32 areaId);
+    /// Is this zone on the list where bots do not fight players?
     bool IsInPvpProhibitedZone(uint32 id);
+    /// Is this area on the list where bots do not fight players?
     bool IsInPvpProhibitedArea(uint32 id);
 
     bool Enabled;
@@ -155,6 +164,7 @@ public:
     static constexpr float GroupMemberGatheringDistanceWithActiveMaster = 5.0f;
     // How a bot follows when nobody told it: "wander" or "follow".
     bool UseWanderAsDefaultFollowStrategy;
+    /// How bots go with a player by default: "wander" or "follow".
     char const* GetFollowStrategy() const { return UseWanderAsDefaultFollowStrategy ? "wander" : "follow"; }
     // Loot (from cmangos): LootDistance alone or as the leader, these in a group and in the group of a player.
     float GroupMemberLootDistance, GroupMemberLootDistanceWithActiveMaster;
@@ -335,7 +345,7 @@ public:
     uint32 RandomClassSpecIndex[MAX_CLASSES][MAX_SPECNO];
 
     std::string CommandPrefix, CommandSeparator;
-    // Whether this line of chat has several commands. An empty separator means: never.
+    /// Whether this line of chat has several commands. An empty separator means: never.
     bool HasSeveralCommands(std::string const& text) const
     {
         return !CommandSeparator.empty() && text.find(CommandSeparator) != std::string::npos;
@@ -408,7 +418,7 @@ public:
     bool DisableDeathKnightLogin;
     // How many bots there are of a class and race, compared with the others of their side. Empty = no such setting.
     std::map<std::pair<uint8, uint8>, uint32> ClassRaceProb;
-    // 0 in ClassRaceProb = never.
+    /// 0 in ClassRaceProb = never.
     bool IsClassRaceAllowed(uint8 cls, uint8 race) const;
     bool LimitTalentsExpansion;
     uint32 BotActiveAlone;
@@ -537,26 +547,35 @@ public:
     uint32 BotTaxiGapMs;
     uint32 BotTaxiGapJitterMs;
 
+    /// The time now as a text, for the name of a file: YYYY-MM-DD HH-MM-SS.
     std::string const GetTimestampStr();
+    /// May this log file be written (Playerbots.AllowedLogFiles)?
     bool HasLog(std::string const fileName)
     {
         return std::find(AllowedLogFiles.begin(), AllowedLogFiles.end(), fileName) != AllowedLogFiles.end();
     };
+    /// Opens a log file. False when it is not allowed, or cannot be opened.
     bool OpenLog(std::string const fileName, char const* mode = "a");
+    /// Is this log file open?
     bool IsLogOpen(std::string const fileName)
     {
         auto it = LogFiles.find(fileName);
         return it != LogFiles.end() && it->second.second;
     }
+    /// Writes a line to a log file, as printf. It opens the file when that is needed.
     void Log(std::string const fileName, char const* str, ...);
 
+    /// Reads which buffs of the world bots get (Playerbots.WorldBuffMatrix).
     void LoadWorldBuff();
 
+    /// Reads a talent link of the settings into the talents of each tree, in the order in which a bot learns them.
     static std::vector<std::vector<uint32>> ParseTempTalentsOrder(uint32 cls, std::string temp_talents_order);
+    /// Reads a talent link for a pet of a hunter into its talents, in the order in which it learns them.
     static std::vector<std::vector<uint32>> ParseTempPetTalentsOrder(uint32 spec, std::string temp_talents_order);
 
     bool RestrictHealerDPS = false;
     std::vector<uint32> RestrictedHealerDPSMaps;
+    /// May healers not do damage on this map?
     bool IsRestrictedHealerDPSMap(uint32 mapId) const;
 
     std::vector<uint32> ExcludedHunterPetFamilies;
@@ -579,13 +598,19 @@ public:
     bool LevelBracketsSyncFactions;
 
 private:
+    /// Begins empty.
     PlayerbotAIConfig() = default;
+    /// Nothing to clean up.
     ~PlayerbotAIConfig() = default;
 
+    /// It cannot be copied.
     PlayerbotAIConfig(PlayerbotAIConfig const&) = delete;
+    /// It cannot be assigned.
     PlayerbotAIConfig& operator=(PlayerbotAIConfig const&) = delete;
 
+    /// It cannot be moved.
     PlayerbotAIConfig(PlayerbotAIConfig&&) = delete;
+    /// It cannot be moved.
     PlayerbotAIConfig& operator=(PlayerbotAIConfig&&) = delete;
 };
 

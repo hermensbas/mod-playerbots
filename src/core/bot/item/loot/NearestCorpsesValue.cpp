@@ -13,8 +13,11 @@
 class AnyDeadUnitInObjectRangeCheck
 {
 public:
+    /// `obj`: around whom it looks.
     AnyDeadUnitInObjectRangeCheck(WorldObject const* obj, float /*range*/) : i_obj(obj) {}
+    /// Around whom it looks.
     WorldObject const& GetFocusObject() const { return *i_obj; }
+    /// Is it dead?
     bool operator()(Unit* u) { return !u->IsAlive(); }
 
 private:

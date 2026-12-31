@@ -21,6 +21,7 @@ class Unit;
 class CastDemonSkinAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "demon skin".
     CastDemonSkinAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "demon skin") {}
 };
 
@@ -28,6 +29,7 @@ public:
 class CastDemonArmorAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "demon armor".
     CastDemonArmorAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "demon armor") {}
 };
 
@@ -35,6 +37,7 @@ public:
 class CastFelArmorAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "fel armor".
     CastFelArmorAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "fel armor") {}
 };
 
@@ -42,7 +45,9 @@ public:
 class CastSoulLinkAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "soul link".
     CastSoulLinkAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "soul link", false, 5000) {}
+    /// Its target is the value "pet target".
     std::string const GetTargetName() override { return "pet target"; }
 };
 
@@ -50,6 +55,7 @@ public:
 class CastUnendingBreathAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "unending breath".
     CastUnendingBreathAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "unending breath") {}
 };
 
@@ -57,6 +63,7 @@ public:
 class CastUnendingBreathOnPartyAction : public BuffOnPartyAction
 {
 public:
+    /// For the spell "unending breath".
     CastUnendingBreathOnPartyAction(PlayerbotAI* botAI) : BuffOnPartyAction(botAI, "unending breath") {}
 };
 
@@ -64,8 +71,11 @@ public:
 class CreateSoulShardAction : public Action
 {
 public:
+    /// The action "create soul shard" of a bot.
     CreateSoulShardAction(PlayerbotAI* botAI) : Action(botAI, "create soul shard") {}
+    /// Puts one in its bags.
     bool Execute(Event event) override;
+    /// Yes with fewer than six and the cheat "item".
     bool isUseful() override;
 };
 
@@ -73,8 +83,10 @@ public:
 class DestroySoulShardAction : public InventoryAction
 {
 public:
+    /// The action "destroy soul shard" of a bot.
     DestroySoulShardAction(PlayerbotAI* botAI) : InventoryAction(botAI, "destroy soul shard") {}
 
+    /// Destroys the first one that it finds.
     bool Execute(Event event) override;
 };
 
@@ -82,6 +94,7 @@ public:
 class CastCreateHealthstoneAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "create healthstone".
     CastCreateHealthstoneAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "create healthstone") {}
 };
 
@@ -89,8 +102,11 @@ public:
 class CastCreateFirestoneAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "create firestone".
     CastCreateFirestoneAction(PlayerbotAI* botAI);
+    /// Makes it.
     bool Execute(Event event) override;
+    /// Yes when it knows one of the spells.
     bool isUseful() override;
 
 private:
@@ -101,6 +117,7 @@ private:
 class CastCreateSpellstoneAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "create spellstone".
     CastCreateSpellstoneAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "create spellstone") {}
 };
 
@@ -108,7 +125,9 @@ public:
 class CastCreateSoulstoneAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "create soulstone".
     CastCreateSoulstoneAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "create soulstone") {}
+    /// Yes when it can make one and has room for it.
     bool isUseful() override;
 };
 
@@ -116,11 +135,15 @@ public:
 class UseWeaponStoneAction : public UseItemAction
 {
 public:
+    /// The action with this name.
     UseWeaponStoneAction(PlayerbotAI* botAI, std::string const name) : UseItemAction(botAI, name) {}
 
+    /// Always.
     bool isUseful() override { return true; }
+    /// Puts it on the weapon in the main hand.
     bool Execute(Event event) override;
 
+    /// The stone with this name in the bags, or nullptr.
     static Item* FindStone(PlayerbotAI* botAI, std::string const& name);
 };
 
@@ -128,9 +151,10 @@ public:
 class UseSoulstoneAction : public UseSpellItemAction
 {
 public:
+    /// For the spell "soulstone".
     UseSoulstoneAction(PlayerbotAI* botAI) : UseSpellItemAction(botAI, "soulstone") {}
 
-    // Not while the player chose somebody ("revive target").
+    /// Not while the player chose somebody ("revive target").
     bool isUseful() override;
 };
 
@@ -138,12 +162,16 @@ public:
 class UseSoulstoneTargetAction : public UseSpellItemAction
 {
 public:
+    /// For the spell "soulstone".
     UseSoulstoneTargetAction(PlayerbotAI* botAI) : UseSpellItemAction(botAI, "soulstone") {}
 
+    /// Yes when there is one without a soulstone.
     bool isUseful() override { return FindTarget() && UseSpellItemAction::isUseful(); }
+    /// Uses it on them.
     bool Execute(Event event) override;
 
 private:
+    /// The first one near the bot without a soulstone, or nullptr.
     Player* FindTarget();
 };
 
@@ -151,8 +179,11 @@ private:
 class UseSoulstoneSelfAction : public UseSoulstoneAction
 {
 public:
+    /// For one bot.
     UseSoulstoneSelfAction(PlayerbotAI* botAI) : UseSoulstoneAction(botAI) {}
+    /// Yes when it has none on itself.
     bool isUseful() override;
+    /// Uses it.
     bool Execute(Event event) override;
 };
 
@@ -160,7 +191,9 @@ public:
 class UseSoulstoneMasterAction : public UseSoulstoneAction
 {
 public:
+    /// For one bot.
     UseSoulstoneMasterAction(PlayerbotAI* botAI) : UseSoulstoneAction(botAI) {}
+    /// Uses it on them, when no other warlock does it now.
     bool Execute(Event event) override;
 };
 
@@ -168,7 +201,9 @@ public:
 class UseSoulstoneTankAction : public UseSoulstoneAction
 {
 public:
+    /// For one bot.
     UseSoulstoneTankAction(PlayerbotAI* botAI) : UseSoulstoneAction(botAI) {}
+    /// The main tank first, then another one. Not when another warlock does it now.
     bool Execute(Event event) override;
 };
 
@@ -176,7 +211,9 @@ public:
 class UseSoulstoneHealerAction : public UseSoulstoneAction
 {
 public:
+    /// For one bot.
     UseSoulstoneHealerAction(PlayerbotAI* botAI) : UseSoulstoneAction(botAI) {}
+    /// Uses it on the first one without it. Not when another warlock does it now.
     bool Execute(Event event) override;
 };
 
@@ -186,7 +223,9 @@ public:
 class CastHealthFunnelAction : public CastSpellAction
 {
 public:
+    /// For the spell "health funnel".
     CastHealthFunnelAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "health funnel") {}
+    /// Its target is the value "pet target".
     std::string const GetTargetName() override { return "pet target"; }
 };
 
@@ -194,6 +233,7 @@ public:
 class CastSummonVoidwalkerAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "summon voidwalker".
     CastSummonVoidwalkerAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "summon voidwalker") {}
 };
 
@@ -201,6 +241,7 @@ public:
 class CastSummonFelguardAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "summon felguard".
     CastSummonFelguardAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "summon felguard") {}
 };
 
@@ -208,6 +249,7 @@ public:
 class CastSummonFelhunterAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "summon felhunter".
     CastSummonFelhunterAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "summon felhunter") {}
 };
 
@@ -215,6 +257,7 @@ public:
 class CastSummonImpAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "summon imp".
     CastSummonImpAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "summon imp") {}
 };
 
@@ -222,12 +265,14 @@ public:
 class CastSummonSuccubusAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "summon succubus".
     CastSummonSuccubusAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "summon succubus") {}
 };
 /// The bot casts Fel Domination on itself.
 class CastFelDominationAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "fel domination".
     CastFelDominationAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "fel domination") {}
 };
 
@@ -237,8 +282,11 @@ public:
 class CastBanishOnCcAction : public CastCrowdControlSpellAction
 {
 public:
+    /// For the spell "banish".
     CastBanishOnCcAction(PlayerbotAI* botAI) : CastCrowdControlSpellAction(botAI, "banish") {}
+    /// Its target is the value "rti cc target".
     Value<Unit*>* GetTargetValue() override;
+    /// Yes when it is one.
     bool isPossible() override;
 };
 
@@ -246,8 +294,11 @@ public:
 class CastFearOnCcAction : public CastCrowdControlSpellAction
 {
 public:
+    /// For the spell "fear".
     CastFearOnCcAction(PlayerbotAI* botAI) : CastCrowdControlSpellAction(botAI, "fear") {}
+    /// Its target is the value "rti cc target".
     Value<Unit*>* GetTargetValue() override;
+    /// Yes when it works on this kind of enemy.
     bool isPossible() override;
 };
 
@@ -255,6 +306,7 @@ public:
 class CastFearAction : public CastAuraSpellAction
 {
 public:
+    /// For the spell "fear".
     CastFearAction(PlayerbotAI* botAI) : CastAuraSpellAction(botAI, "fear", true) {}
 };
 
@@ -267,6 +319,7 @@ ENEMY_HEALER_ACTION(CastSpellLockOnHealerAction, "spell lock");
 class CastSpellLockAction : public CastSpellAction
 {
 public:
+    /// For the spell "spell lock".
     CastSpellLockAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "spell lock") {}
 };
 
@@ -274,8 +327,10 @@ public:
 class CastDevourMagicPurgeAction : public CastSpellAction
 {
 public:
+    /// For the spell "devour magic".
     CastDevourMagicPurgeAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "devour magic") {}
 
+    /// Its target is the value "current target".
     std::string const GetTargetName() override { return "current target"; }
 };
 
@@ -283,7 +338,9 @@ public:
 class CastDevourMagicCleanseAction : public CurePartyMemberAction
 {
 public:
+    /// The action "devour magic" of a bot.
     CastDevourMagicCleanseAction(PlayerbotAI* botAI) : CurePartyMemberAction(botAI, "devour magic", DISPEL_MAGIC) {}
+    /// Its name: "cleanse magic on party".
     std::string const getName() override { return "cleanse magic on party"; }
 };
 
@@ -293,6 +350,7 @@ public:
 class CastShadowWardAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "shadow ward".
     CastShadowWardAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "shadow ward") {}
 };
 
@@ -300,7 +358,9 @@ public:
 class CastSoulshatterAction : public CastSpellAction
 {
 public:
+    /// For the spell "soulshatter".
     CastSoulshatterAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "soulshatter") {}
+    /// Not for a tank, and not against a player.
     bool isUseful() override;
 };
 
@@ -308,10 +368,12 @@ public:
 class CastDarkPactAction : public CastSpellAction
 {
 public:
+    /// For the spell "dark pact".
     CastDarkPactAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "dark pact") {}
 
-    // The core refuses it on anybody but a demon.
+    /// The core refuses it on anybody but a demon.
     std::string const GetTargetName() override { return "pet target"; }
+    /// Yes when the pet has more than 30% of its mana.
     bool isUseful() override;
 };
 
@@ -319,8 +381,10 @@ public:
 class CastInfernoAction : public CastSpellAction
 {
 public:
+    /// For the spell "inferno".
     CastInfernoAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "inferno") {}
 
+    /// It makes threat for several enemies.
     ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
 };
 
@@ -328,9 +392,12 @@ public:
 class CastLifeTapAction : public CastSpellAction
 {
 public:
+    /// For the spell "life tap".
     CastLifeTapAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "life tap") {}
 
+    /// Its target is the value "self target".
     std::string const GetTargetName() override { return "self target"; }
+    /// Yes above the value LowHealth.
     bool isUseful() override;
 };
 
@@ -338,6 +405,7 @@ public:
 class DemonChargeAction : public CastSpellAction
 {
 public:
+    /// For the spell "demon charge".
     DemonChargeAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "demon charge") {}
 };
 
@@ -347,6 +415,7 @@ public:
 class CastMetamorphosisAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "metamorphosis".
     CastMetamorphosisAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "metamorphosis") {}
 };
 
@@ -354,7 +423,9 @@ public:
 class CastDemonicEmpowermentAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "demonic empowerment".
     CastDemonicEmpowermentAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "demonic empowerment") {}
+    /// Its target is the value "pet target".
     std::string const GetTargetName() override { return "pet target"; }
 };
 
@@ -364,7 +435,9 @@ public:
 class CastCorruptionAction : public CastDebuffSpellAction
 {
 public:
+    /// For the spell "corruption".
     CastCorruptionAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "corruption", true) {}
+    /// Yes when neither of them is there.
     bool isUseful() override
     {
         // Bypass TTL check and prevent casting if Seed of Corruption is present
@@ -376,7 +449,9 @@ public:
 class CastCorruptionOnAttackerAction : public CastDebuffSpellOnAttackerAction
 {
 public:
+    /// For the spell "corruption".
     CastCorruptionOnAttackerAction(PlayerbotAI* botAI) : CastDebuffSpellOnAttackerAction(botAI, "corruption", true) {}
+    /// Yes when neither of them is there.
     bool isUseful() override
     {
         // Bypass TTL check and prevent casting if Seed of Corruption is present
@@ -388,7 +463,9 @@ public:
 class CastImmolateAction : public CastDebuffSpellAction
 {
 public:
+    /// For the spell "immolate".
     CastImmolateAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "immolate", true) {}
+    /// Yes when the enemy does not have it, also when it dies soon.
     bool isUseful() override
     {
         // Bypass TTL check
@@ -400,7 +477,9 @@ public:
 class CastImmolateOnAttackerAction : public CastDebuffSpellOnAttackerAction
 {
 public:
+    /// For the spell "immolate".
     CastImmolateOnAttackerAction(PlayerbotAI* botAI) : CastDebuffSpellOnAttackerAction(botAI, "immolate", true) {}
+    /// Yes when the attacker does not have it, also when it dies soon.
     bool isUseful() override
     {
         // Bypass TTL check
@@ -412,7 +491,9 @@ public:
 class CastUnstableAfflictionAction : public CastDebuffSpellAction
 {
 public:
+    /// For the spell "unstable affliction".
     CastUnstableAfflictionAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "unstable affliction", true) {}
+    /// Yes when the enemy does not have it, also when it dies soon.
     bool isUseful() override
     {
         // Bypass TTL check
@@ -424,10 +505,12 @@ public:
 class CastUnstableAfflictionOnAttackerAction : public CastDebuffSpellOnAttackerAction
 {
 public:
+    /// For the spell "unstable affliction".
     CastUnstableAfflictionOnAttackerAction(PlayerbotAI* botAI)
         : CastDebuffSpellOnAttackerAction(botAI, "unstable affliction", true)
     {
     }
+    /// Yes when the attacker does not have it, also when it dies soon.
     bool isUseful() override
     {
         // Bypass TTL check
@@ -439,7 +522,9 @@ public:
 class CastCurseOfAgonyAction : public CastDebuffSpellAction
 {
 public:
+    /// For the spell "curse of agony".
     CastCurseOfAgonyAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "curse of agony", true) {}
+    /// Yes when the enemy does not have it, also when it dies soon.
     bool isUseful() override
     {
         // Bypass TTL check
@@ -451,10 +536,12 @@ public:
 class CastCurseOfAgonyOnAttackerAction : public CastDebuffSpellOnAttackerAction
 {
 public:
+    /// For the spell "curse of agony".
     CastCurseOfAgonyOnAttackerAction(PlayerbotAI* botAI)
         : CastDebuffSpellOnAttackerAction(botAI, "curse of agony", true)
     {
     }
+    /// Yes when the attacker does not have it, also when it dies soon.
     bool isUseful() override
     {
         // Bypass TTL check
@@ -466,7 +553,9 @@ public:
 class CastCurseOfTheElementsAction : public CastDebuffSpellAction
 {
 public:
+    /// For the spell "curse of the elements".
     CastCurseOfTheElementsAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "curse of the elements", true) {}
+    /// Yes when the enemy does not have it, also when it dies soon.
     bool isUseful() override
     {
         // Bypass TTL check
@@ -478,7 +567,9 @@ public:
 class CastCurseOfDoomAction : public CastDebuffSpellAction
 {
 public:
+    /// For the spell "curse of doom".
     CastCurseOfDoomAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "curse of doom", true, 0) {}
+    /// Yes when the enemy does not have it, also when it dies soon.
     bool isUseful() override
     {
         // Bypass TTL check
@@ -490,7 +581,9 @@ public:
 class CastCurseOfExhaustionAction : public CastDebuffSpellAction
 {
 public:
+    /// For the spell "curse of exhaustion".
     CastCurseOfExhaustionAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "curse of exhaustion") {}
+    /// Yes when the enemy does not have it, also when it dies soon.
     bool isUseful() override
     {
         // Bypass TTL check
@@ -502,7 +595,9 @@ public:
 class CastCurseOfTonguesAction : public CastDebuffSpellAction
 {
 public:
+    /// For the spell "curse of tongues".
     CastCurseOfTonguesAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "curse of tongues") {}
+    /// Yes when the enemy does not have it, also when it dies soon.
     bool isUseful() override
     {
         // Bypass TTL check
@@ -514,7 +609,9 @@ public:
 class CastCurseOfWeaknessAction : public CastDebuffSpellAction
 {
 public:
+    /// For the spell "curse of weakness".
     CastCurseOfWeaknessAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "curse of weakness") {}
+    /// Yes when the enemy does not have it, also when it dies soon.
     bool isUseful() override
     {
         // Bypass TTL check
@@ -528,6 +625,7 @@ public:
 class CastShadowBoltAction : public CastSpellAction
 {
 public:
+    /// For the spell "shadow bolt".
     CastShadowBoltAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "shadow bolt") {}
 };
 
@@ -535,8 +633,10 @@ public:
 class CastDrainSoulAction : public CastSpellAction
 {
 public:
+    /// For the spell "drain soul".
     CastDrainSoulAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "drain soul") {}
 
+    /// Yes when it has fewer.
     bool isUseful() override;
 };
 
@@ -546,7 +646,9 @@ SPELL_ACTION(CastWarlockDeathCoilAction, "death coil");
 class CastHowlOfTerrorAction : public CastSpellAction
 {
 public:
+    /// For the spell "howl of terror".
     CastHowlOfTerrorAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "howl of terror") {}
+    /// Yes within 10 yards.
     bool isUseful() override;
 };
 
@@ -554,6 +656,7 @@ public:
 class CastDrainLifeAction : public CastSpellAction
 {
 public:
+    /// For the spell "drain life".
     CastDrainLifeAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "drain life") {}
 };
 
@@ -561,11 +664,16 @@ public:
 class CastSacrificeAction : public CastSpellAction
 {
 public:
+    /// For the spell "sacrifice".
     CastSacrificeAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "sacrifice") {}
 
+    /// Its target is the value "self target".
     std::string const GetTargetName() override { return "self target"; }
+    /// Lets the pet cast it.
     bool Execute(Event event) override;
+    /// Yes when the pet knows it and it is ready.
     bool isPossible() override;
+    /// Yes when the shield is not there yet.
     bool isUseful() override;
 };
 
@@ -573,6 +681,7 @@ public:
 class CastConflagrateAction : public CastSpellAction
 {
 public:
+    /// For the spell "conflagrate".
     CastConflagrateAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "conflagrate") {}
 };
 
@@ -580,6 +689,7 @@ public:
 class CastIncinerateAction : public CastSpellAction
 {
 public:
+    /// For the spell "incinerate".
     CastIncinerateAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "incinerate") {}
 };
 
@@ -587,6 +697,7 @@ public:
 class CastHauntAction : public CastSpellAction
 {
 public:
+    /// For the spell "haunt".
     CastHauntAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "haunt") {}
 };
 
@@ -594,6 +705,7 @@ public:
 class CastSoulFireAction : public CastSpellAction
 {
 public:
+    /// For the spell "soul fire".
     CastSoulFireAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "soul fire") {}
 };
 
@@ -601,6 +713,7 @@ public:
 class CastShadowburnAction : public CastSpellAction
 {
 public:
+    /// For the spell "shadowburn".
     CastShadowburnAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "shadowburn") {}
 };
 
@@ -608,6 +721,7 @@ public:
 class CastChaosBoltAction : public CastSpellAction
 {
 public:
+    /// For the spell "chaos bolt".
     CastChaosBoltAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "chaos bolt") {}
 };
 
@@ -615,6 +729,7 @@ public:
 class CastSearingPainAction : public CastSpellAction
 {
 public:
+    /// For the spell "searing pain".
     CastSearingPainAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "searing pain") {}
 };
 
@@ -624,12 +739,15 @@ public:
 class CastSeedOfCorruptionAction : public CastDebuffSpellAction
 {
 public:
+    /// For the spell "seed of corruption".
     CastSeedOfCorruptionAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "seed of corruption", true, 0) {}
+    /// Yes when the enemy does not have it, also when it dies soon.
     bool isUseful() override
     {
         // Bypass TTL check
         return CastAuraSpellAction::isUseful();
     }
+    /// It makes threat for several enemies.
     ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
 };
 
@@ -637,15 +755,18 @@ public:
 class CastSeedOfCorruptionOnAttackerAction : public CastDebuffSpellOnAttackerAction
 {
 public:
+    /// For the spell "seed of corruption".
     CastSeedOfCorruptionOnAttackerAction(PlayerbotAI* botAI)
         : CastDebuffSpellOnAttackerAction(botAI, "seed of corruption", true, 0)
     {
     }
+    /// Yes when the attacker does not have it, also when it dies soon.
     bool isUseful() override
     {
         // Bypass TTL check
         return CastAuraSpellAction::isUseful();
     }
+    /// It makes threat for several enemies.
     ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
 };
 
@@ -653,8 +774,11 @@ public:
 class CastRainOfFireAction : public CastSpellAction
 {
 public:
+    /// For the spell "rain of fire".
     CastRainOfFireAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "rain of fire") {}
+    /// It makes threat for several enemies.
     ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
+    /// Yes when it does not know the better one.
     bool isUseful() override;
 };
 
@@ -662,7 +786,9 @@ public:
 class CastShadowflameAction : public CastSpellAction
 {
 public:
+    /// For the spell "shadowflame".
     CastShadowflameAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "shadowflame") {}
+    /// Yes within 7 yards in front of the warlock.
     bool isUseful() override;
 };
 
@@ -670,6 +796,7 @@ public:
 class CastShadowfuryAction : public CastSpellAction
 {
 public:
+    /// For the spell "shadowfury".
     CastShadowfuryAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "shadowfury") {}
 };
 
@@ -677,8 +804,11 @@ public:
 class CastImmolationAuraAction : public CastSpellAction
 {
 public:
+    /// For the spell "immolation aura".
     CastImmolationAuraAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "immolation aura") {}
+    /// It makes threat for several enemies.
     ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
+    /// Yes in this form within 5 yards. Always with "meta melee".
     bool isUseful() override;
 };
 

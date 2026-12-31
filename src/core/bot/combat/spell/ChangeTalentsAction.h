@@ -15,16 +15,22 @@ class PlayerbotAI;
 class ChangeTalentsAction : public Action
 {
 public:
+    /// Its name is "talents", unless a class that builds on it gives another one.
     ChangeTalentsAction(PlayerbotAI* botAI, std::string const name = "talents") : Action(botAI, name) {}
 
+    /// Reads the order and does it.
     bool Execute(Event event);
 
 private:
-    // The strategies of the build that the bot has now.
+    /// The strategies of the build that the bot has now.
     void ResetForNewBuild();
+    /// How to use the order.
     std::string TalentsHelp();
+    /// All builds from the settings for this class.
     std::string SpecList();
+    /// Takes the build with this name.
     std::string SpecPick(std::string param);
+    /// Takes the talents of this link.
     std::string SpecApply(std::string param);
 };
 

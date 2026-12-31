@@ -15,8 +15,10 @@ class PlayerbotAI;
 class ImbueWithStoneAction : public Action
 {
 public:
+    /// The action "apply stone" of a bot.
     ImbueWithStoneAction(PlayerbotAI* botAI);
 
+    /// Does it for one weapon that has nothing on it.
     bool Execute(Event event) override;
 };
 
@@ -24,8 +26,10 @@ public:
 class ImbueWithOilAction : public Action
 {
 public:
+    /// The action "apply oil" of a bot.
     ImbueWithOilAction(PlayerbotAI* botAI);
 
+    /// Does it for the weapon in the main hand.
     bool Execute(Event event) override;
 };
 

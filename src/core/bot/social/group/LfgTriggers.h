@@ -15,8 +15,10 @@ class PlayerbotAI;
 class LfgProposalActiveTrigger : public Trigger
 {
 public:
+    /// The trigger "lfg proposal active" of a bot.
     LfgProposalActiveTrigger(PlayerbotAI* botAI) : Trigger(botAI, "lfg proposal active", 40 * IN_MILLISECONDS) {}
 
+    /// Yes when there is one.
     bool IsActive() override;
 };
 
@@ -24,8 +26,10 @@ public:
 class UnknownDungeonTrigger : public Trigger
 {
 public:
+    /// The trigger "unknown dungeon" of a bot.
     UnknownDungeonTrigger(PlayerbotAI* botAI) : Trigger(botAI, "unknown dungeon", 40 * IN_MILLISECONDS) {}
 
+    /// Yes when both are there.
     bool IsActive() override;
 };
 

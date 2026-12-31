@@ -12,11 +12,13 @@
 namespace
 {
 
+/// This letter as a small one.
 char LowerAscii(char c)
 {
     return c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c;
 }
 
+/// Are both texts the same, in any case?
 bool EqualsIgnoringAsciiCase(std::string_view a, std::string_view b)
 {
     if (a.size() != b.size())

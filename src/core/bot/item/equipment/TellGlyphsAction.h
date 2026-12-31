@@ -13,8 +13,10 @@
 class TellGlyphsAction : public Action
 {
 public:
+    /// Its name is "glyphs", unless a class that builds on it gives another one.
     TellGlyphsAction(PlayerbotAI* botAI, std::string const name = "glyphs") : Action(botAI, name) {}
 
+    /// Shows them.
     bool Execute(Event event) override;
 };
 

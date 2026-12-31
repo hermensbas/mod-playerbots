@@ -18,7 +18,7 @@
 
 namespace
 {
-// What a bot sells or takes apart.
+/// What a bot sells or takes apart.
 bool IsUseless(PlayerbotAI* botAI, Item const* item)
 {
     std::string itemKey = std::to_string(item->GetEntry());

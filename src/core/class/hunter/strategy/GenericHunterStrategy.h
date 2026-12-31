@@ -16,10 +16,14 @@ class PlayerbotAI;
 class GenericHunterStrategy : public CombatStrategy
 {
 public:
+    /// The strategy of a bot.
     GenericHunterStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "hunter".
     std::string const getName() override { return "hunter"; }
+    /// It fights from a distance and makes damage.
     uint32 GetType() const override { return CombatStrategy::GetType() | STRATEGY_TYPE_RANGED | STRATEGY_TYPE_DPS; }
 };
 
@@ -27,9 +31,12 @@ public:
 class AoEHunterStrategy : public CombatStrategy
 {
 public:
+    /// The strategy of a bot.
     AoEHunterStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "aoe".
     std::string const getName() override { return "aoe"; }
 };
 
@@ -37,9 +44,12 @@ public:
 class HunterCcStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     HunterCcStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "cc".
     std::string const getName() override { return "cc"; }
 };
 
@@ -47,9 +57,12 @@ public:
 class HunterTrapWeaveStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     HunterTrapWeaveStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "trap weave".
     std::string const getName() override { return "trap weave"; }
 };
 

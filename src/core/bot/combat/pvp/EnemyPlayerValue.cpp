@@ -16,14 +16,14 @@
 #include <algorithm>
 #include <limits>
 
-// In Warsong Gulch the flag of the own team, in the Eye of the Storm the only one.
+/// In Warsong Gulch the flag of the own team, in the Eye of the Storm the only one.
 static bool CarriesFlag(Player* bot, Unit* enemy)
 {
     return enemy->HasAura(bot->GetTeamId() == TEAM_HORDE ? BG_WS_SPELL_WARSONG_FLAG : BG_WS_SPELL_SILVERWING_FLAG) ||
            enemy->HasAura(BG_EY_NETHERSTORM_FLAG_SPELL);
 }
 
-// Not an enemy under Polymorph and the like, or one that takes no damage now.
+/// Not an enemy under Polymorph and the like, or one that takes no damage now.
 static bool CanFightNow(Player* bot, Unit* enemy)
 {
     return AttackersValue::IsPossibleTarget(enemy, bot) && !AttackersValue::IsCrowdControlled(enemy) &&

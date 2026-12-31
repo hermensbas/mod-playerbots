@@ -17,9 +17,11 @@ class Unit;
 class EnemyHealerTargetValue : public UnitCalculatedValue, public Qualified
 {
 public:
+    /// The value "enemy healer target" of a bot.
     EnemyHealerTargetValue(PlayerbotAI* botAI) : UnitCalculatedValue(botAI, "enemy healer target") {}
 
 protected:
+    /// An attacker with such a cast, or nullptr.
     Unit* Calculate() override;
 };
 

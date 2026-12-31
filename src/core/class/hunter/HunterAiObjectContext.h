@@ -15,12 +15,18 @@ class PlayerbotAI;
 class HunterAiObjectContext : public AiObjectContext
 {
 public:
+    /// For one bot.
     HunterAiObjectContext(PlayerbotAI* botAI);
 
+    /// Makes the lists of names that all bots of this class share.
     static void BuildSharedContexts();
+    /// Adds the strategies of this class to the list of names.
     static void BuildSharedStrategyContexts(SharedNamedObjectContextList<Strategy>& strategyContexts);
+    /// Adds the actions of this class to the list of names.
     static void BuildSharedActionContexts(SharedNamedObjectContextList<Action>& actionContexts);
+    /// Adds the triggers of this class to the list of names.
     static void BuildSharedTriggerContexts(SharedNamedObjectContextList<Trigger>& triggerContexts);
+    /// Adds the values of this class to the list of names.
     static void BuildSharedValueContexts(SharedNamedObjectContextList<UntypedValue>& valueContexts);
 
     static SharedNamedObjectContextList<Strategy> sharedStrategyContexts;

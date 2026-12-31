@@ -10,6 +10,7 @@
 #include "Playerbots.h"
 #include "PositionValue.h"
 
+/// Tells a place with its name.
 void TellPosition(PlayerbotAI* botAI, std::string const name, PositionInfo pos)
 {
     std::ostringstream out;

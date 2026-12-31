@@ -15,8 +15,11 @@ class PlayerbotAI;
 class CancelChannelAction : public Action
 {
 public:
+    /// The action "cancel channel" of a bot.
     CancelChannelAction(PlayerbotAI* botAI) : Action(botAI, "cancel channel") {}
 
+    /// Ends it.
+    /// @return false when there is none
     bool Execute(Event event) override;
 };
 

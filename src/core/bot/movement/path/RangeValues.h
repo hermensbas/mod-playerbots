@@ -16,9 +16,12 @@ class PlayerbotAI;
 class RangeValue : public ManualSetValue<float>, public Qualified
 {
 public:
+    /// The value "range" of a bot.
     RangeValue(PlayerbotAI* botAI);
 
+    /// The distance as text.
     std::string const Save() override;
+    /// Reads the distance.
     bool Load(std::string const value) override;
 };
 

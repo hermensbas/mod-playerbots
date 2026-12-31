@@ -26,6 +26,7 @@ struct LockpickTarget
 class LockpickTargetValue : public ManualSetValue<LockpickTarget>
 {
 public:
+    /// The value of a bot.
     LockpickTargetValue(PlayerbotAI* botAI) : ManualSetValue<LockpickTarget>(botAI, {}, "lockpick target") {}
 };
 

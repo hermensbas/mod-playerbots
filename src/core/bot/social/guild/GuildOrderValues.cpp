@@ -29,6 +29,7 @@ constexpr SkillType CRAFT_SKILLS[] = {SKILL_ALCHEMY,   SKILL_BLACKSMITHING, SKIL
                                       SKILL_TAILORING, SKILL_ENCHANTING,    SKILL_JEWELCRAFTING, SKILL_INSCRIPTION,
                                       SKILL_COOKING,   SKILL_FIRST_AID};
 
+/// All items that are on the list for somebody.
 std::unordered_set<uint32> GetSharedItems(GuildPlan const& plan)
 {
     std::unordered_set<uint32> items;

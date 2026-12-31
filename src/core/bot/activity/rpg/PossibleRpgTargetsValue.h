@@ -18,16 +18,20 @@ class PlayerbotAI;
 class PossibleNewRpgTargetsValue : public NearestUnitsValue
 {
 public:
+    /// The value "possible new rpg targets" of a bot.
     PossibleNewRpgTargetsValue(PlayerbotAI* botAI);
 
-    // Candidate-cache radius: Playerbots.RpgTargetSearchDistance above 0, otherwise the map visibility range.
+    /// Candidate-cache radius: Playerbots.RpgTargetSearchDistance above 0, otherwise the map visibility range.
     static float GetSearchRange(Player* bot);
 
     static const std::vector<uint32> allowedNpcFlags;
+    /// Looks around, the nearest first.
     GuidVector Calculate() override;
 
 protected:
+    /// Adds everybody within the range.
     void FindUnits(std::list<Unit*>& targets) override;
+    /// A living, friendly person that stands still. Of others only a part, so that not all bots visit the same one.
     bool AcceptUnit(Unit* unit) override;
 };
 
@@ -35,12 +39,14 @@ protected:
 class PossibleNewRpgGameObjectsValue : public ObjectGuidListCalculatedValue
 {
 public:
+    /// `ignoreLos`: also what the bot cannot see from here.
     PossibleNewRpgGameObjectsValue(PlayerbotAI* botAI, bool ignoreLos = true)
         : ObjectGuidListCalculatedValue(botAI, "possible new rpg game objects", ONCE_PER_TURN), ignoreLos(ignoreLos)
     {
     }
 
     static const std::vector<GameobjectTypes> allowedGOFlags;
+    /// Looks around, the nearest first.
     GuidVector Calculate() override;
 
 private:

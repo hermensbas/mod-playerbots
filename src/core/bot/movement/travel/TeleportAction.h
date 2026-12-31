@@ -15,8 +15,10 @@ class PlayerbotAI;
 class TeleportAction : public Action
 {
 public:
+    /// The action "teleport" of a bot.
     TeleportAction(PlayerbotAI* botAI) : Action(botAI, "teleport") {}
 
+    /// Clicks on a portal, or uses a spell that does the same.
     bool Execute(Event event) override;
 };
 

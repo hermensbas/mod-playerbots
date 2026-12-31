@@ -15,9 +15,12 @@ class PlayerbotAI;
 class GenericDKStrategy : public MeleeCombatStrategy
 {
 public:
+    /// The strategy of a bot.
     GenericDKStrategy(PlayerbotAI* botAI);
 
+    /// Its name: "DK".
     std::string const getName() override { return "DK"; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 

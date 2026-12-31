@@ -22,6 +22,7 @@ namespace
 std::unordered_map<uint32, ItemTemplate const*> s_GlyphItemCache;
 std::once_flag s_GlyphItemCacheFlag;
 
+/// Finds the item of each glyph. Once, at the first question.
 void BuildGlyphItemCache()
 {
     ItemTemplateContainer const* store = sObjectMgr->GetItemTemplateStore();

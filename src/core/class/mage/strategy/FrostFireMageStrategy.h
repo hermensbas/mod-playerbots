@@ -15,10 +15,14 @@ class PlayerbotAI;
 class FrostFireMageStrategy : public GenericMageStrategy
 {
 public:
+    /// The strategy of a bot.
     FrostFireMageStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "frostfire".
     std::string const getName() override { return "frostfire"; }
+    /// What it does when nothing else is needed: "frostfire bolt", "fire blast" and "shoot".
     std::vector<NextAction> getDefaultActions() override;
 };
 

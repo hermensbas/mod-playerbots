@@ -12,9 +12,11 @@
 class GenericMageNonCombatStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     GenericMageNonCombatStrategyActionNodeFactory() { creators["ice armor"] = &ice_armor; }
 
 private:
+    /// How to do "ice armor": "frost armor" when it is not possible.
     static ActionNode* ice_armor([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("ice armor",

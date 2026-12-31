@@ -17,12 +17,13 @@
 class PlayerbotsSecureLoginServerScript : public ServerScript
 {
 public:
+    /// The one "PlayerbotsSecureLoginServerScript" of a bot.
     PlayerbotsSecureLoginServerScript()
         : ServerScript("PlayerbotsSecureLoginServerScript", {SERVERHOOK_CAN_PACKET_RECEIVE})
     {
     }
 
-    // Comes just before the core handles the packet. For a login that is in the world thread.
+    /// Comes just before the core handles the packet. For a login that is in the world thread.
     bool CanPacketReceive(WorldSession* session, WorldPacket const& packet) override
     {
         if (packet.GetOpcode() != CMSG_PLAYER_LOGIN || packet.size() < sizeof(uint64))
@@ -43,6 +44,7 @@ public:
     }
 };
 
+/// Registers the script.
 void AddPlayerbotsSecureLoginScripts()
 {
     new PlayerbotsSecureLoginServerScript();

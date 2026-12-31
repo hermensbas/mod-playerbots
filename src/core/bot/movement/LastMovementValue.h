@@ -33,9 +33,12 @@ constexpr uint32 TRANSPORT_MAX_WAIT_MS = 10 * MINUTE * IN_MILLISECONDS;
 class LastMovement
 {
 public:
+    /// Nothing yet.
     LastMovement();
+    /// A copy.
     LastMovement(LastMovement& other);
 
+    /// A copy.
     LastMovement& operator=(LastMovement const& other)
     {
         taxiNodes = other.taxiNodes;
@@ -54,24 +57,28 @@ public:
         return *this;
     };
 
+    /// Forgets everything.
     void clear();
 
+    /// The bot follows this one.
     void Set(Unit* follow);
+    /// The bot goes to this place. `delayTime`: how long it takes, in milliseconds.
     void Set(uint32 mapId, float x, float y, float z, float ori, float delayTime,
              MovementPriority priority = MovementPriority::MOVEMENT_NORMAL);
 
+    /// The bot goes to this place next, and follows nobody.
     void setShort(WorldPosition point);
-    // `isWhole`: it leads to the goal. KeepTrip does not keep a way that ends somewhere else.
+    /// `isWhole`: it leads to the goal. KeepTrip does not keep a way that ends somewhere else.
     void setPath(TravelPath path, bool isWhole = false);
 
-    // A fight, a corpse or a quest giver interrupts a trip. The rest of its way is worth to keep: a new search takes up
-    // to 40 parts, and most of them are the same. Not when little of the way is left at `place`, where the bot is or
-    // goes now: then it has arrived, and an older trip can go on.
+    /// A fight, a corpse or a quest giver interrupts a trip. The rest of its way is worth to keep: a new search takes
+    /// up to 40 parts, and most of them are the same. Not when little of the way is left at `place`, where the bot is
+    /// or goes now: then it has arrived, and an older trip can go on.
     void KeepTrip(WorldPosition const& place);
-    // Whether the kept way leads to `goal`.
+    /// Whether the kept way leads to `goal`.
     bool IsTripTo(WorldPosition const& goal, float maxDistance);
 
-    // Whether the bot waits at a dock for its transport. After the time limit it goes across without it.
+    /// Whether the bot waits at a dock for its transport. After the time limit it goes across without it.
     bool IsWaitingForTransport() const;
 
     /// A jump down that the bot has chosen (MovementAction::JumpDown). It goes to the edge first.
@@ -87,7 +94,7 @@ public:
     };
     JumpPlan jump;
 
-    // Whether the bot is in the air of a JumpArc (PlayerbotAI::IsJumping in cmangos).
+    /// Whether the bot is in the air of a JumpArc (PlayerbotAI::IsJumping in cmangos).
     bool IsJumping(Unit const* bot) const;
     uint32 jumpSpline = 0;
     bool isKnocked = false;
@@ -123,6 +130,7 @@ public:
 class LastMovementValue : public ManualSetValue<LastMovement&>
 {
 public:
+    /// The value of a bot.
     LastMovementValue(PlayerbotAI* botAI) : ManualSetValue<LastMovement&>(botAI, data) {}
 
 private:
@@ -133,6 +141,7 @@ private:
 class StayTimeValue : public ManualSetValue<time_t>
 {
 public:
+    /// The value of a bot.
     StayTimeValue(PlayerbotAI* botAI) : ManualSetValue<time_t>(botAI, 0) {}
 };
 

@@ -15,8 +15,10 @@ class PlayerbotAI;
 class LootAvailableTrigger : public Trigger
 {
 public:
+    /// The trigger "loot available" of a bot.
     LootAvailableTrigger(PlayerbotAI* botAI) : Trigger(botAI, "loot available") {}
 
+    /// Yes when it is near enough, the bags have room, and no enemy is around.
     bool IsActive() override;
 };
 
@@ -24,8 +26,10 @@ public:
 class FarFromCurrentLootTrigger : public Trigger
 {
 public:
+    /// The trigger "far from current loot" of a bot.
     FarFromCurrentLootTrigger(PlayerbotAI* botAI) : Trigger(botAI, "far from current loot") {}
 
+    /// Yes when the bot should walk to it.
     bool IsActive() override;
 };
 
@@ -33,8 +37,10 @@ public:
 class CanLootTrigger : public Trigger
 {
 public:
+    /// The trigger "can loot" of a bot.
     CanLootTrigger(PlayerbotAI* botAI) : Trigger(botAI, "can loot") {}
 
+    /// Yes when it is near enough.
     bool IsActive() override;
 };
 

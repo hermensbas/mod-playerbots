@@ -11,6 +11,7 @@
 class BearDruidStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     BearDruidStrategyActionNodeFactory()
     {
         creators["feral charge - bear"] = &feral_charge_bear;
@@ -23,6 +24,7 @@ public:
     }
 
 private:
+    /// How to do "feral charge - bear": "reach melee" when it is not possible.
     static ActionNode* feral_charge_bear([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("feral charge - bear",
@@ -31,6 +33,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "dire bear form": first "caster form", "bear form" when it is not possible.
     static ActionNode* dire_bear_form([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("dire bear form",
@@ -39,6 +42,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "maul": "melee" when it is not possible.
     static ActionNode* maul([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("maul",
@@ -47,6 +51,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "bash": "melee" when it is not possible.
     static ActionNode* bash([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("bash",
@@ -55,6 +60,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "swipe (bear)": "melee" when it is not possible.
     static ActionNode* swipe_bear([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("swipe (bear)",
@@ -63,6 +69,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "lacerate": "maul" when it is not possible.
     static ActionNode* lacerate([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("lacerate",
@@ -71,6 +78,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "growl": nothing before it, and nothing in its place.
     static ActionNode* growl([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("growl",

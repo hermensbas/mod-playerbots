@@ -15,8 +15,10 @@ class PlayerbotAI;
 class PetitionTurnInTrigger : public Trigger
 {
 public:
+    /// The trigger "petition signed" of a bot.
     PetitionTurnInTrigger(PlayerbotAI* botAI) : Trigger(botAI, "petition signed", 5 * IN_MILLISECONDS) {}
 
+    /// Yes when there are enough.
     bool IsActive() override;
 };
 
@@ -24,8 +26,10 @@ public:
 class BuyTabardTrigger : public Trigger
 {
 public:
+    /// The trigger "buy tabard" of a bot.
     BuyTabardTrigger(PlayerbotAI* botAI) : Trigger(botAI, "buy tabard", 5 * IN_MILLISECONDS) {}
 
+    /// Yes when it is so.
     bool IsActive() override;
 };
 
@@ -33,8 +37,10 @@ public:
 class LeaveLargeGuildTrigger : public Trigger
 {
 public:
+    /// For one bot.
     LeaveLargeGuildTrigger(PlayerbotAI* botAI) : Trigger(botAI) {}
 
+    /// Yes when it is larger than this bot likes. Not in the guild of a player.
     bool IsActive();
 };
 

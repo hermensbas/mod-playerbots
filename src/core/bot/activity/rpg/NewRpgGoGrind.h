@@ -13,7 +13,9 @@
 class NewRpgGoGrindAction : public NewRpgBaseAction
 {
 public:
+    /// The action "new rpg go grind" of a bot.
     NewRpgGoGrindAction(PlayerbotAI* botAI) : NewRpgBaseAction(botAI, "new rpg go grind") {}
+    /// Goes there, and looks for quests on arrival.
     bool Execute(Event event) override;
 };
 

@@ -14,7 +14,7 @@
 #include "ServerFacade.h"
 #include "SharedDefines.h"
 
-// From cmangos EnemyTooCloseForSpellTrigger: a bot that is much faster than the enemy can win distance.
+/// From cmangos EnemyTooCloseForSpellTrigger: a bot that is much faster than the enemy can win distance.
 static bool IsSlowedAgainst(Unit* target, Player* bot, float maxPart = 0.65f)
 {
     return target->GetSpeed(MOVE_RUN) <= bot->GetSpeed(MOVE_RUN) * maxPart;
@@ -26,7 +26,7 @@ bool CannotFollow(Unit* target)
     return target->isFrozen() || target->HasRootAura() || target->HasStunAura() || target->HasConfuseAura();
 }
 
-// An enemy player that casts has a target, but no victim.
+/// An enemy player that casts has a target, but no victim.
 static bool IsAttacking(Unit* target, Player* bot)
 {
     return target->GetVictim() == bot || target->GetTarget() == bot->GetGUID();
@@ -53,8 +53,9 @@ bool IsEnemyWithin(PlayerbotAI* botAI, float distance)
     return false;
 }
 
-// The distance that all ranged bots keep in cmangos: 60% of the spell range to an enemy that attacks the bot, 40% to
-// another one. In a dungeon only an enemy next to the bot is too close, because other creatures stand around the fight.
+/// The distance that all ranged bots keep in cmangos: 60% of the spell range to an enemy that attacks the bot, 40% to
+/// another one. In a dungeon only an enemy next to the bot is too close, because other creatures stand around the
+/// fight.
 static bool IsTooClose(PlayerbotAI* botAI, Unit* target, Player* bot)
 {
     if (botAI->HasStrategy("stay", BOT_STATE_COMBAT) || botAI->HasStrategy("guard", BOT_STATE_COMBAT) ||
@@ -78,8 +79,8 @@ static bool IsTooClose(PlayerbotAI* botAI, Unit* target, Player* bot)
     return target->IsWithinCombatRange(bot, botAI->GetRange("spell") * (target->GetVictim() == bot ? 0.6f : 0.4f));
 }
 
-// From cmangos SwitchToRangedTrigger: a hunter wins the distance for a shot only from an enemy that is half as fast.
-// And without a pet it stays, and finishes a creature that is weaker than itself.
+/// From cmangos SwitchToRangedTrigger: a hunter wins the distance for a shot only from an enemy that is half as fast.
+/// And without a pet it stays, and finishes a creature that is weaker than itself.
 static bool CanHunterWinDistance(Unit* target, Player* bot)
 {
     constexpr float HALF = 0.5f;
@@ -90,7 +91,7 @@ static bool CanHunterWinDistance(Unit* target, Player* bot)
     return IsSlowedAgainst(target, bot, HALF) && !isAlmostDead;
 }
 
-// An enemy at full speed that attacks the bot keeps up with it.
+/// An enemy at full speed that attacks the bot keeps up with it.
 static bool CanWinDistance(Unit* target, Player* bot)
 {
     return !IsAttacking(target, bot) || CannotFollow(target) || IsSlowedAgainst(target, bot);

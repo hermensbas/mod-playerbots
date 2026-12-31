@@ -53,7 +53,9 @@ struct PerformanceData
     // How often a multiplier stopped an action.
     uint64 blocks = 0;
 
+    /// Adds one measurement.
     void Add(uint64 elapsed);
+    /// Adds the measurements of another one.
     void Add(PerformanceData const& other);
 };
 
@@ -62,6 +64,7 @@ struct PerformanceTree;
 /// One thing that was measured. Its parent is what called it.
 struct PerformanceNode
 {
+    /// A node below `parent`, without a time yet.
     PerformanceNode(PerformanceTree* tree, PerformanceNode* parent, PerformanceMetric metric, std::string name)
         : tree(tree), parent(parent), metric(metric), name(std::move(name))
     {
@@ -78,6 +81,7 @@ struct PerformanceNode
 /// Everything that was measured on one map. Each map has its own lock, so the maps do not wait for each other.
 struct PerformanceTree
 {
+    /// An empty tree for this map.
     explicit PerformanceTree(uint32 mapId) : mapId(mapId), root(this, nullptr, PERF_MON_TOTAL, "") {}
 
     uint32 mapId;
@@ -111,6 +115,7 @@ public:
     // The world thread, and everything else outside of the turn of a bot.
     static constexpr uint32 NO_MAP = std::numeric_limits<uint32>::max();
 
+    /// The only one, for the whole server.
     static PerfMonitor& instance()
     {
         static PerfMonitor instance;
@@ -118,32 +123,45 @@ public:
         return instance;
     }
 
+    /// Is the measurement on?
     static bool IsEnabled() { return _isEnabled; }
+    /// Switches the measurement on or off.
     static void SetEnabled(bool isEnabled) { _isEnabled = isEnabled; }
 
-    // Each update of the server, with the milliseconds since the last one.
+    /// Each update of the server, with the milliseconds since the last one.
     void CountTick(uint32 diff);
+    /// Was anything measured since the last reset?
     bool HasData() const { return _ticks.count > 0; }
 
+    /// Writes the table with all times to the log.
     void PrintStats(PerfMonitorView const& view);
-    // Always by name only: other programs read it.
+    /// Always by name only: other programs read it.
     void DumpJson(bool perTick);
-    // A few lines for the chat.
+    /// A few lines for the chat.
     std::vector<std::string> GetMostCostly(PerfMonitorView const& view);
+    /// Forgets all times.
     void Reset();
 
+    /// The measurements of this map. Makes the tree when it is not there yet.
     PerformanceTree& GetTree(uint32 mapId);
 
 private:
+    /// Begins empty.
     PerfMonitor() = default;
+    /// Nothing to clean up.
     ~PerfMonitor() = default;
 
+    /// It cannot be copied.
     PerfMonitor(PerfMonitor const&) = delete;
+    /// It cannot be assigned.
     PerfMonitor& operator=(PerfMonitor const&) = delete;
 
+    /// It cannot be moved.
     PerfMonitor(PerfMonitor&&) = delete;
+    /// It cannot be moved.
     PerfMonitor& operator=(PerfMonitor&&) = delete;
 
+    /// Adds up the measurements of all maps.
     PerformanceTable Collect(PerfMonitorView const& view);
 
     inline static bool _isEnabled = false;
@@ -159,6 +177,7 @@ private:
 class PerfMonitorOperation
 {
 public:
+    /// Begins to measure something that belongs to no map.
     PerfMonitorOperation(PerformanceMetric metric, std::string_view name)
     {
         if (PerfMonitor::IsEnabled())
@@ -167,7 +186,7 @@ public:
         }
     }
 
-    // It only asks for the name when the measurement is on: that makes a copy.
+    /// It only asks for the name when the measurement is on: that makes a copy.
     PerfMonitorOperation(PerformanceMetric metric, AiNamedObject& object, std::string_view detail = {})
     {
         if (PerfMonitor::IsEnabled())
@@ -176,7 +195,7 @@ public:
         }
     }
 
-    // An action, with what asked for it.
+    /// An action, with what asked for it.
     PerfMonitorOperation(AiNamedObject& action, Event& event)
     {
         if (PerfMonitor::IsEnabled())
@@ -185,7 +204,7 @@ public:
         }
     }
 
-    // The turn of a bot on this map, or a part of it.
+    /// The turn of a bot on this map, or a part of it.
     PerfMonitorOperation(std::string_view name, uint32 mapId)
     {
         if (PerfMonitor::IsEnabled())
@@ -194,12 +213,15 @@ public:
         }
     }
 
+    /// Ends the measurement.
     ~PerfMonitorOperation() { Finish(); }
 
+    /// It cannot be copied.
     PerfMonitorOperation(PerfMonitorOperation const&) = delete;
+    /// It cannot be assigned.
     PerfMonitorOperation& operator=(PerfMonitorOperation const&) = delete;
 
-    // Before the end of the block. The last one that started must finish first.
+    /// Before the end of the block. The last one that started must finish first.
     void Finish()
     {
         if (_node)
@@ -208,12 +230,17 @@ public:
         }
     }
 
+    /// Counts that this multiplier stopped an action.
     void CountBlock();
 
 private:
+    /// Begins the clock for this name, below what is being measured now.
     void Start(PerformanceMetric metric, std::string_view name, uint32 mapId);
+    /// Begins the clock for a trigger, a value, an action or a multiplier.
     void StartObject(PerformanceMetric metric, AiNamedObject& object, std::string_view detail);
+    /// Begins the clock for an action, with the trigger that asked for it.
     void StartAction(AiNamedObject& action, Event& event);
+    /// Stops the clock and adds the time.
     void Record();
 
     PerformanceNode* _node = nullptr;

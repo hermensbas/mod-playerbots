@@ -15,9 +15,12 @@ class PlayerbotAI;
 class GenericWarlockNonCombatStrategy : public NonCombatStrategy
 {
 public:
+    /// The strategy of a bot.
     GenericWarlockNonCombatStrategy(PlayerbotAI* botAI);
 
+    /// Its name: "nc".
     std::string const getName() override { return "nc"; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
@@ -25,10 +28,13 @@ public:
 class SummonImpStrategy : public NonCombatStrategy
 {
 public:
+    /// The strategy of a bot.
     SummonImpStrategy(PlayerbotAI* botAI);
+    /// Its name: "imp".
     virtual std::string const getName() override { return "imp"; }
 
 public:
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
@@ -36,10 +42,13 @@ public:
 class SummonVoidwalkerStrategy : public NonCombatStrategy
 {
 public:
+    /// The strategy of a bot.
     SummonVoidwalkerStrategy(PlayerbotAI* botAI);
+    /// Its name: "voidwalker".
     virtual std::string const getName() override { return "voidwalker"; }
 
 public:
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
@@ -47,10 +56,13 @@ public:
 class SummonSuccubusStrategy : public NonCombatStrategy
 {
 public:
+    /// The strategy of a bot.
     SummonSuccubusStrategy(PlayerbotAI* botAI);
+    /// Its name: "succubus".
     virtual std::string const getName() override { return "succubus"; }
 
 public:
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
@@ -58,10 +70,13 @@ public:
 class SummonFelhunterStrategy : public NonCombatStrategy
 {
 public:
+    /// The strategy of a bot.
     SummonFelhunterStrategy(PlayerbotAI* botAI);
+    /// Its name: "felhunter".
     virtual std::string const getName() override { return "felhunter"; }
 
 public:
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
@@ -69,10 +84,13 @@ public:
 class SummonFelguardStrategy : public NonCombatStrategy
 {
 public:
+    /// The strategy of a bot.
     SummonFelguardStrategy(PlayerbotAI* botAI);
+    /// Its name: "felguard".
     virtual std::string const getName() override { return "felguard"; }
 
 public:
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
@@ -80,10 +98,13 @@ public:
 class SoulstoneSelfStrategy : public NonCombatStrategy
 {
 public:
+    /// The strategy of a bot.
     SoulstoneSelfStrategy(PlayerbotAI* botAI);
+    /// Its name: "ss self".
     virtual std::string const getName() override { return "ss self"; }
 
 public:
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
@@ -91,10 +112,13 @@ public:
 class SoulstoneMasterStrategy : public NonCombatStrategy
 {
 public:
+    /// The strategy of a bot.
     SoulstoneMasterStrategy(PlayerbotAI* botAI);
+    /// Its name: "ss master".
     virtual std::string const getName() override { return "ss master"; }
 
 public:
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
@@ -102,10 +126,13 @@ public:
 class SoulstoneTankStrategy : public NonCombatStrategy
 {
 public:
+    /// The strategy of a bot.
     SoulstoneTankStrategy(PlayerbotAI* botAI);
+    /// Its name: "ss tank".
     virtual std::string const getName() override { return "ss tank"; }
 
 public:
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
@@ -113,10 +140,13 @@ public:
 class SoulstoneHealerStrategy : public NonCombatStrategy
 {
 public:
+    /// The strategy of a bot.
     SoulstoneHealerStrategy(PlayerbotAI* botAI);
+    /// Its name: "ss healer".
     virtual std::string const getName() override { return "ss healer"; }
 
 public:
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
@@ -124,10 +154,13 @@ public:
 class UseSpellstoneStrategy : public NonCombatStrategy
 {
 public:
+    /// The strategy of a bot.
     UseSpellstoneStrategy(PlayerbotAI* botAI);
+    /// Its name: "spellstone".
     virtual std::string const getName() override { return "spellstone"; }
 
 public:
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
@@ -135,10 +168,13 @@ public:
 class UseFirestoneStrategy : public NonCombatStrategy
 {
 public:
+    /// The strategy of a bot.
     UseFirestoneStrategy(PlayerbotAI* botAI);
+    /// Its name: "firestone".
     virtual std::string const getName() override { return "firestone"; }
 
 public:
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 

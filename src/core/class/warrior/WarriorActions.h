@@ -13,7 +13,7 @@
 #include "PlayerbotAI.h"
 #include "ReachTargetActions.h"
 
-// All ranks. The spell belongs to the paladins, "Blessing of Protection" (41450) to a boss.
+/// All ranks. The spell belongs to the paladins, "Blessing of Protection" (41450) to a boss.
 inline bool HasHandOfProtection(Unit const* unit)
 {
     return unit->HasAura(1022) || unit->HasAura(5599) || unit->HasAura(10278);
@@ -32,6 +32,7 @@ BUFF_ACTION(CastBattleShoutAction, "battle shout");
 class CastDemoralizingShoutAction : public CastMeleeDebuffSpellAction
 {
 public:
+    /// For the spell "demoralizing shout".
     CastDemoralizingShoutAction(PlayerbotAI* botAI) : CastMeleeDebuffSpellAction(botAI, "demoralizing shout") {}
 };
 
@@ -39,6 +40,7 @@ public:
 class CastDemoralizingShoutWithoutLifeTimeCheckAction : public CastMeleeDebuffSpellAction
 {
 public:
+    /// For the spell "demoralizing shout".
     CastDemoralizingShoutWithoutLifeTimeCheckAction(PlayerbotAI* botAI)
         : CastMeleeDebuffSpellAction(botAI, "demoralizing shout", false, 0.0f)
     {
@@ -60,6 +62,7 @@ DEBUFF_CHECKISOWNER_ACTION(CastRendAction, "rend");
 class CastRendOnAttackerAction : public CastDebuffSpellOnMeleeAttackerAction
 {
 public:
+    /// For the spell "rend".
     CastRendOnAttackerAction(PlayerbotAI* botAI) : CastDebuffSpellOnMeleeAttackerAction(botAI, "rend") {}
 };
 
@@ -70,8 +73,10 @@ MELEE_ACTION(CastOverpowerAction, "overpower");
 class CastInterveneAction : public CastProtectSpellAction
 {
 public:
+    /// For the spell "intervene".
     CastInterveneAction(PlayerbotAI* botAI) : CastProtectSpellAction(botAI, "intervene") {}
 
+    /// Yes when somebody needs it.
     bool isUseful() override;
 };
 // BUFF_ACTION(CastRetaliationAction, "retaliation");
@@ -92,7 +97,9 @@ MELEE_ACTION(CastBladestormAction, "bladestorm");
 class CastCleaveAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "cleave".
     CastCleaveAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "cleave") {}
+    /// Yes from 50 rage on.
     bool isUseful() override;
 };
 
@@ -104,10 +111,14 @@ MELEE_ACTION(CastSlamAction, "slam");
 class CastBerserkerRageAction : public CastSpellAction
 {
 public:
+    /// For the spell "berserker rage".
     CastBerserkerRageAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "berserker rage") {}
 
+    /// Its target is the value "self target".
     std::string const GetTargetName() override { return "self target"; }
+    /// Yes when it is ready. The normal check would refuse it for a bot that is afraid.
     bool isPossible() override;
+    /// Yes when it is so.
     bool isUseful() override;
 };
 MELEE_ACTION(CastWhirlwindAction, "whirlwind");
@@ -125,8 +136,10 @@ BUFF_ACTION(CastHeroicFuryAction, "heroic fury");
 class CastDeathWishAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "death wish".
     CastDeathWishAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "death wish") {}
 
+    /// Yes without Hysteria.
     bool isUseful() override;
 };
 
@@ -140,8 +153,10 @@ DEBUFF_ACTION_R(CastPiercingHowlAction, "piercing howl", 8.0f);
 class CastTauntAction : public CastMeleeSpellAction
 {
 public:
+    /// Its name is "taunt", unless a class that builds on it gives another one.
     CastTauntAction(PlayerbotAI* botAI, std::string const spell = "taunt") : CastMeleeSpellAction(botAI, spell) {}
 
+    /// Yes when it is so.
     bool isUseful() override { return GetTarget() && GetTarget()->GetTarget() != bot->GetGUID(); }
 };
 
@@ -149,8 +164,10 @@ public:
 class CastMockingBlowAction : public CastTauntAction
 {
 public:
+    /// For the spell "mocking blow".
     CastMockingBlowAction(PlayerbotAI* botAI) : CastTauntAction(botAI, "mocking blow") {}
 
+    /// Yes when it is so and the enemy is near enough.
     bool isUseful() override { return CastTauntAction::isUseful() && CastMeleeSpellAction::isUseful(); }
 };
 SNARE_ACTION(CastTauntOnSnareTargetAction, "taunt");
@@ -177,7 +194,9 @@ MELEE_ACTION(CastConcussionBlowAction, "concussion blow");
 class CastDevastateAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "devastate".
     CastDevastateAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "devastate") {}
+    /// Yes when Shield Slam is not possible now.
     bool isUseful() override;
 };
 // protection talents 3.3.5
@@ -188,11 +207,13 @@ SNARE_ACTION(CastShockwaveSnareAction, "shockwave");
 class CastSunderArmorAction : public CastDebuffSpellAction
 {
 public:
+    /// For the spell "sunder armor".
     CastSunderArmorAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "sunder armor")
     {
         range = ATTACK_DISTANCE;
     }
 
+    /// Yes with fewer than five, or when it ends soon.
     bool isUseful() override;
 };
 
@@ -200,8 +221,10 @@ public:
 class CastVigilanceAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "vigilance".
     CastVigilanceAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "vigilance") {}
 
+    /// The first damage dealer in the group, or nullptr.
     Unit* GetTarget() override;
 };
 
@@ -209,8 +232,10 @@ public:
 class CastRetaliationAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "retaliation".
     CastRetaliationAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "retaliation") {}
 
+    /// Yes with two of them or more.
     bool isUseful() override;
 };
 
@@ -218,11 +243,16 @@ public:
 class CastShatteringThrowAction : public CastSpellAction
 {
 public:
+    /// For the spell "shattering throw".
     CastShatteringThrowAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "shattering throw") {}
 
+    /// Casts it.
     bool Execute(Event event) override;
+    /// Yes when it is ready and there is somebody like that.
     bool isUseful() override;
+    /// Yes within 30 yards and in sight.
     bool isPossible() override;
+    /// An enemy with Divine Shield, Ice Block or Hand of Protection, or nullptr.
     Unit* GetTarget() override;
 };
 

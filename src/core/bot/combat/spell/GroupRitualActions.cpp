@@ -44,12 +44,14 @@ constexpr uint32 MIN_BOTS_IN_NEED = 3;
 // A player who does not take it does not want it. The spell itself is ready after 5 minutes.
 constexpr uint32 PAUSE = 15 * MINUTE * IN_MILLISECONDS;
 
+/// The ritual of this spell, or nullptr.
 GroupRitual const* FindRitual(uint32 spellId)
 {
     auto const itr = std::ranges::find(RITUALS, spellId, &GroupRitual::SpellId);
     return itr != RITUALS.end() ? &*itr : nullptr;
 }
 
+/// Does this player need what the ritual gives?
 bool Lacks(Player* player, GroupRitual const& ritual)
 {
     if (player->GetLevel() < ritual.RequiredLevel)
@@ -68,7 +70,7 @@ bool Lacks(Player* player, GroupRitual const& ritual)
     return (!botAI || !botAI->HasCheat(BotCheatMask::food)) && std::ranges::none_of(REFRESHMENTS, hasItem);
 }
 
-// A bot that a person plays decides for itself.
+/// A bot that a person plays decides for itself.
 bool CanHelp(Player* player)
 {
     return player->IsAlive() && !player->IsInCombat() && !player->IsMounted() && !player->GetVehicle() &&

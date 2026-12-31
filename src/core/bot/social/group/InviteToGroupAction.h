@@ -26,8 +26,10 @@ class PlayerbotAI;
 class InviteToGroupAction : public Action
 {
 public:
+    /// Its name is "invite", unless a class that builds on it gives another one.
     InviteToGroupAction(PlayerbotAI* botAI, std::string const name = "invite") : Action(botAI, name) {}
 
+    /// Invites the one with this name, or the one who asks.
     bool Execute(Event event) override
     {
         // "invite Bob", or the one who asks.
@@ -36,10 +38,11 @@ public:
         return Invite(bot, named ? named : event.getOwner());
     }
 
+    /// Sends the invitation, and makes a raid when the group is full.
     virtual bool Invite(Player* inviter, Player* player);
 
 protected:
-    // The group of the bot.
+    /// The group of the bot.
     void ConvertToRaid();
 };
 
@@ -47,7 +50,9 @@ protected:
 class JoinGroupAction : public InviteToGroupAction
 {
 public:
+    /// Its name is "join", unless a class that builds on it gives another one.
     JoinGroupAction(PlayerbotAI* botAI, std::string name = "join") : InviteToGroupAction(botAI, name) {}
+    /// Leaves its group and joins the other one.
     bool Execute(Event event) override;
 };
 
@@ -55,11 +60,14 @@ public:
 class InviteNearbyToGroupAction : public InviteToGroupAction
 {
 public:
+    /// Its name is "invite nearby", unless a class that builds on it gives another one.
     InviteNearbyToGroupAction(PlayerbotAI* botAI, std::string const name = "invite nearby")
         : InviteToGroupAction(botAI, name)
     {
     }
+    /// Chooses somebody and invites them.
     bool Execute(Event event) override;
+    /// Yes for a bot that likes groups and has room in its own.
     bool isUseful() override;
 };
 
@@ -67,10 +75,13 @@ public:
 class FindGuildMembers
 {
 public:
+    /// Nobody yet.
     FindGuildMembers() {};
 
+    /// Keeps this one.
     void operator()(Player* player) { data.push_back(player); };
 
+    /// All that it found.
     std::vector<Player*> const GetResult() { return data; };
 
 private:
@@ -81,15 +92,19 @@ private:
 class InviteGuildToGroupAction : public InviteNearbyToGroupAction
 {
 public:
+    /// Its name is "invite guild", unless a class that builds on it gives another one.
     InviteGuildToGroupAction(PlayerbotAI* botAI, std::string const name = "invite guild")
         : InviteNearbyToGroupAction(botAI, name)
     {
     }
 
+    /// Chooses a member and invites them.
     bool Execute(Event event) override;
+    /// Yes for a bot with a guild, that likes groups.
     bool isUseful() override { return bot->GetGuildId() && InviteNearbyToGroupAction::isUseful(); };
 
 private:
+    /// The members who are online.
     std::vector<Player*> getGuildMembers();
 };
 
@@ -97,7 +112,9 @@ private:
 class LfgAction : public InviteToGroupAction
 {
 public:
+    /// Its name is "lfg", unless a class that builds on it gives another one.
     LfgAction(PlayerbotAI* botAI, std::string name = "lfg") : InviteToGroupAction(botAI, name) {}
+    /// Joins when there is still room for its role.
     bool Execute(Event event) override;
 };
 

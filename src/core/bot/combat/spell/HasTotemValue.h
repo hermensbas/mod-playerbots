@@ -16,8 +16,10 @@ class PlayerbotAI;
 class HasTotemValue : public BoolCalculatedValue, public Qualified
 {
 public:
+    /// Its name is "has totem", unless a class that builds on it gives another one.
     HasTotemValue(PlayerbotAI* botAI, std::string const name = "has totem") : BoolCalculatedValue(botAI, name) {}
 
+    /// Yes when a totem with this name stands near enough.
     bool Calculate() override;
 };
 

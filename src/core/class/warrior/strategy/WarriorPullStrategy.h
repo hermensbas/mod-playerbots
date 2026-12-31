@@ -13,8 +13,10 @@
 class WarriorPullStrategy : public PullStrategy
 {
 public:
+    /// The strategy "shoot" of a bot.
     WarriorPullStrategy(PlayerbotAI* botAI) : PullStrategy(botAI, "shoot") {}
 
+    /// With Heroic Throw when it is ready.
     std::string GetPullActionName() const override;
 };
 

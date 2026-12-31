@@ -130,13 +130,13 @@ constexpr int32 AREA_LEVEL_MIN = 6;
 // Without anything to do for its quests, a bot goes this far for a new one, as in cmangos.
 constexpr float QUEST_GIVER_RANGE = 10000.0f;
 
-// The room in the log that a bot needs before it goes to a quest giver.
+/// The room in the log that a bot needs before it goes to a quest giver.
 uint32 GetNeededQuestSlots(bool canFightEqual)
 {
     return canFightEqual ? QUEST_GIVER_FREE_SLOTS : QUEST_GIVER_FREE_SLOTS_WEAK;
 }
 
-// How far a quest can be from the bot, as in cmangos: more for a higher level.
+/// How far a quest can be from the bot, as in cmangos: more for a higher level.
 float GetQuestRange(Player* bot)
 {
     constexpr float RANGE_BASE = 1000.0f;
@@ -154,7 +154,7 @@ constexpr uint32 NORTHREND_LEVEL_MIN = 68;
 // The travel manager gives this distance when there is no way to another map.
 constexpr float NO_WAY_DISTANCE = 200000.0f;
 
-// In 2D. For a place on another map it is the way over the nearest ship, zeppelin or portal.
+/// In 2D. For a place on another map it is the way over the nearest ship, zeppelin or portal.
 float GetDistanceToPlace(Player* bot, uint32 mapId, float x, float y)
 {
     if (mapId == bot->GetMapId())
@@ -165,8 +165,8 @@ float GetDistanceToPlace(Player* bot, uint32 mapId, float x, float y)
     return WorldPosition(bot).fDist(WorldPosition(mapId, x, y, 0.0f));
 }
 
-// The highest level of an area for the bot (cmangos TravelMgr::IsLocationLevelValid). With broken gear, or sick after a
-// resurrection, it goes to easier ones, and with each death in a row to a still easier one.
+/// The highest level of an area for the bot (cmangos TravelMgr::IsLocationLevelValid). With broken gear, or sick after
+/// a resurrection, it goes to easier ones, and with each death in a row to a still easier one.
 int32 GetAreaLevelMax(Player* bot)
 {
     AiObjectContext* context = GET_PLAYERBOT_AI(bot)->GetAiObjectContext();
@@ -188,8 +188,8 @@ int32 GetAreaLevelMax(Player* bot)
     return std::max(level, AREA_LEVEL_MIN);
 }
 
-// Whether a place is in reach and not in an area for a higher level.
-// `areaId`: 0 when it is not known.
+/// Whether a place is in reach and not in an area for a higher level.
+/// `areaId`: 0 when it is not known.
 bool IsPlaceForBot(Player* bot, uint32 mapId, float x, float y, float range = 0.0f, uint32 areaId = 0)
 {
     bool const isOtherMap = mapId != bot->GetMapId();
@@ -240,13 +240,14 @@ bool IsPlaceForBot(Player* bot, uint32 mapId, float x, float y, float range = 0.
     return sTravelMgr.GetAreaLevel(areaId) <= GetAreaLevelMax(bot);
 }
 
+/// In which band of distances is this one?
 size_t GetTravelBand(float distance)
 {
     return std::lower_bound(std::begin(TRAVEL_BANDS), std::end(TRAVEL_BANDS), distance) - std::begin(TRAVEL_BANDS);
 }
 
-// Picks one of the places as cmangos does: a random one in the nearest distance band that has any, and
-// sometimes one in a longer band. Returns its index. There must be at least one place.
+/// Picks one of the places as cmangos does: a random one in the nearest distance band that has any, and
+/// sometimes one in a longer band. Returns its index. There must be at least one place.
 size_t PickByDistance(std::vector<float> const& distances, bool isNearestOnly = false)
 {
     std::vector<size_t> bands[std::size(TRAVEL_BANDS) + 1];
@@ -273,8 +274,8 @@ size_t PickByDistance(std::vector<float> const& distances, bool isNearestOnly = 
     return (*picked)[urand(0, picked->size() - 1)];
 }
 
-// The place with the lowest cost (GetTripCost), and of equal ones the nearest, or one that is hardly farther: not all
-// bots at a quest giver go for the same quest.
+/// The place with the lowest cost (GetTripCost), and of equal ones the nearest, or one that is hardly farther: not all
+/// bots at a quest giver go for the same quest.
 size_t PickByCost(std::vector<float> const& costs, std::vector<float> const& distances)
 {
     constexpr float SAME = 100.0f;
@@ -300,7 +301,7 @@ size_t PickByCost(std::vector<float> const& costs, std::vector<float> const& dis
     return picks[urand(0, picks.size() - 1)];
 }
 
-// In yards. Nearby the distance does not count, so there the easiest quest goes first.
+/// In yards. Nearby the distance does not count, so there the easiest quest goes first.
 float GetTripCost(float distance, int32 levels = 0)
 {
     constexpr float NEARBY = 500.0f;
@@ -309,7 +310,7 @@ float GetTripCost(float distance, int32 levels = 0)
     return std::max(distance, NEARBY) + YARDS_PER_LEVEL * float(levels);
 }
 
-// The items that quests ask for, and the materials for them.
+/// The items that quests ask for, and the materials for them.
 std::unordered_set<uint32> const& GetQuestItems()
 {
     static std::unordered_set<uint32> const items = []
@@ -326,11 +327,11 @@ std::unordered_set<uint32> const& GetQuestItems()
     return items;
 }
 
-// The items of quests and what drops them: creature entries, and gameobject entries as negative numbers. The quest
-// item tables do not list every source, the loot templates do. The rule is that of cmangos
-// (EntryQuestRelationMapValue): a quest item counts always, and another one (meat, a spice) only with a good chance. In
-// cmangos that is 5%, and then a bot looks for a herb in chests. A quest item can also be inside another item, such as
-// a clam.
+/// The items of quests and what drops them: creature entries, and gameobject entries as negative numbers. The quest
+/// item tables do not list every source, the loot templates do. The rule is that of cmangos
+/// (EntryQuestRelationMapValue): a quest item counts always, and another one (meat, a spice) only with a good chance.
+/// In cmangos that is 5%, and then a bot looks for a herb in chests. A quest item can also be inside another item, such
+/// as a clam.
 std::unordered_multimap<uint32, int32> BuildQuestItemSources()
 {
     constexpr float MIN_CHANCE = 20.0f;
@@ -388,14 +389,14 @@ std::unordered_multimap<uint32, int32> BuildQuestItemSources()
     return sources;
 }
 
-// Built on the first use. The loot templates do not change while the server runs.
+/// Built on the first use. The loot templates do not change while the server runs.
 std::unordered_multimap<uint32, int32> const& QuestItemSources()
 {
     static std::unordered_multimap<uint32, int32> const sources = BuildQuestItemSources();
     return sources;
 }
 
-// The vendors that always have an item of a quest, for gold (ItemVendorListValue of cmangos).
+/// The vendors that always have an item of a quest, for gold (ItemVendorListValue of cmangos).
 std::unordered_multimap<uint32, uint32> const& QuestItemVendors()
 {
     static std::unordered_multimap<uint32, uint32> const vendors = []
@@ -422,7 +423,7 @@ std::unordered_multimap<uint32, uint32> const& QuestItemVendors()
     return vendors;
 }
 
-// Whether a creature attacks the bot, by its template.
+/// Whether a creature attacks the bot, by its template.
 bool IsHostileEntry(Player* bot, uint32 entry)
 {
     CreatureTemplate const* creature = sObjectMgr->GetCreatureTemplate(entry);
@@ -430,7 +431,7 @@ bool IsHostileEntry(Player* bot, uint32 entry)
     return faction && faction->IsHostileTo(*bot->GetFactionTemplateEntry());
 }
 
-// From cmangos: also with an unfriendly reputation an NPC does no business with this bot.
+/// From cmangos: also with an unfriendly reputation an NPC does no business with this bot.
 bool RefusesBusiness(Player* bot, uint32 entry)
 {
     if (IsHostileEntry(bot, entry))
@@ -445,7 +446,7 @@ bool RefusesBusiness(Player* bot, uint32 entry)
            bot->GetReputationMgr().GetRank(reputation) <= REP_UNFRIENDLY;
 }
 
-// Whether the bot can buy this item of a quest there, all that it needs (QuestObjectiveTravelDestination of cmangos).
+/// Whether the bot can buy this item of a quest there, all that it needs (QuestObjectiveTravelDestination of cmangos).
 bool CanBuyQuestItem(Player* bot, uint32 vendor, uint32 itemId, uint32 count)
 {
     ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
@@ -467,7 +468,7 @@ struct QuestSpawn
     uint32 areaId;
 };
 
-// The spawns of game events that do not run now. Those of a positive event are in the upper half of the lists.
+/// The spawns of game events that do not run now. Those of a positive event are in the upper half of the lists.
 template <typename GuidLists>
 std::unordered_set<ObjectGuid::LowType> GetEventUnspawned(GuidLists const& lists)
 {
@@ -484,8 +485,8 @@ std::unordered_set<ObjectGuid::LowType> GetEventUnspawned(GuidLists const& lists
     return unspawned;
 }
 
-// Where a creature (entry) or a gameobject (-entry) spawns. Built on the first use: there are far too many spawns to
-// look at all of them for each quest. A spawn that a game master adds counts after the next start of the server.
+/// Where a creature (entry) or a gameobject (-entry) spawns. Built on the first use: there are far too many spawns to
+/// look at all of them for each quest. A spawn that a game master adds counts after the next start of the server.
 std::vector<QuestSpawn> const& GetSpawns(int32 entry)
 {
     static std::unordered_map<int32, std::vector<QuestSpawn>> const spawns = []
@@ -535,7 +536,7 @@ struct QuestEntry
     bool isExtra;
 };
 
-// The rule is that of cmangos (EntryQuestRelationMapValue). Only entries with a spawn count.
+/// The rule is that of cmangos (EntryQuestRelationMapValue). Only entries with a spawn count.
 std::unordered_map<uint32, std::vector<QuestEntry>> BuildQuestEntries()
 {
     std::unordered_multimap<uint32, int32> sources = QuestItemSources();
@@ -688,6 +689,7 @@ std::unordered_map<uint32, std::vector<QuestEntry>> BuildQuestEntries()
     return quests;
 }
 
+/// The creatures and objects of this quest.
 std::vector<QuestEntry> const& GetQuestEntries(uint32 questId)
 {
     static std::unordered_map<uint32, std::vector<QuestEntry>> const quests = BuildQuestEntries();
@@ -696,8 +698,8 @@ std::vector<QuestEntry> const& GetQuestEntries(uint32 questId)
     return itr != quests.end() ? itr->second : none;
 }
 
-// Whether the bot can open the object, with an item that it has or with a skill. A quest item can be in a herb or an
-// ore vein. `canFindKey`: a key counts also when the bot does not have it yet.
+/// Whether the bot can open the object, with an item that it has or with a skill. A quest item can be in a herb or an
+/// ore vein. `canFindKey`: a key counts also when the bot does not have it yet.
 bool CanOpenLock(Player* bot, GameObjectTemplate const* object, bool canFindKey)
 {
     LockEntry const* lock = sLockStore.LookupEntry(object->GetLockId());
@@ -730,7 +732,7 @@ bool CanOpenLock(Player* bot, GameObjectTemplate const* object, bool canFindKey)
     return !isLocked;
 }
 
-// QuestObjectiveTravelDestination::IsPossible of cmangos. The quest itself is checked when the bot takes it.
+/// QuestObjectiveTravelDestination::IsPossible of cmangos. The quest itself is checked when the bot takes it.
 bool IsQuestEntryPossible(Player* bot, Quest const* quest, QuestEntry const& entry, bool canFightElite)
 {
     constexpr uint32 MAX_LEVELS_ABOVE = 4;
@@ -765,8 +767,8 @@ bool IsQuestEntryPossible(Player* bot, Quest const* quest, QuestEntry const& ent
            (creature->rank <= CREATURE_ELITE_NORMAL || canFightElite);
 }
 
-// Whether the bot can get an item of its quests itself, now or later: a creature drops it, a vendor always has it, or
-// it is in an object that the bot can open.
+/// Whether the bot can get an item of its quests itself, now or later: a creature drops it, a vendor always has it, or
+/// it is in an object that the bot can open.
 bool HasWayToQuestItem(Player* bot, uint32 itemId)
 {
     for (uint8 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
@@ -794,7 +796,7 @@ bool HasWayToQuestItem(Player* bot, uint32 itemId)
     return false;
 }
 
-// Whether the bot fights this creature for the quest: no vendor, and nobody to talk to or to use an item on.
+/// Whether the bot fights this creature for the quest: no vendor, and nobody to talk to or to use an item on.
 bool IsPrey(Player* bot, QuestEntry const& entry)
 {
     if (entry.entry < 0 || entry.isVendor || entry.isExtra)
@@ -809,8 +811,8 @@ bool IsPrey(Player* bot, QuestEntry const& entry)
     return faction && !(creature->unit_flags & NO_TARGET) && !faction->IsFriendlyTo(*bot->GetFactionTemplateEntry());
 }
 
-// The level that a bot needs for its quest: that of the quest, or of the creatures that it fights there. Some quests
-// have a too low level of their own.
+/// The level that a bot needs for its quest: that of the quest, or of the creatures that it fights there. Some quests
+/// have a too low level of their own.
 int32 GetNeededLevel(Player* bot, uint32 questId, std::vector<QuestPlace> const& places)
 {
     // For each objective the easiest creature counts.
@@ -850,6 +852,7 @@ struct QuestChoice
     int32 levels;
 };
 
+/// How well a quest fits now: far too hard, grey, or good, and the level that it needs.
 QuestChoice GetQuestChoice(Player* bot, uint32 questId, std::vector<QuestPlace> const& places)
 {
     QuestPlace const& nearest =
@@ -877,10 +880,10 @@ QuestChoice GetQuestChoice(Player* bot, uint32 questId, std::vector<QuestPlace> 
             needed + (areaLevel > 0 ? areaLevel : needed)};
 }
 
-// Not in cmangos, which only looks at the distance: a bot works from the easy areas and quests up. Each level more
-// counts as a longer way, so an easier quest goes first when it is not much farther away. Quests that are too hard or
-// grey wait for the others, also for one to hand in that is not far away. That one only counts with its distance.
-// Returns the cost of each quest that is left.
+/// Not in cmangos, which only looks at the distance: a bot works from the easy areas and quests up. Each level more
+/// counts as a longer way, so an easier quest goes first when it is not much farther away. Quests that are too hard or
+/// grey wait for the others, also for one to hand in that is not far away. That one only counts with its distance.
+/// Returns the cost of each quest that is left.
 std::vector<float> PreferEasyQuests(std::vector<QuestChoice>& choices)
 {
     // When only quests that are too hard or grey are open.
@@ -917,6 +920,7 @@ std::vector<float> PreferEasyQuests(std::vector<QuestChoice>& choices)
 // By quest: creatures (entry) and gameobjects (-entry).
 using QuestNpcs = std::unordered_map<uint32, std::vector<int32>>;
 
+/// Puts creatures and objects in one list for each quest. Objects have a negative number.
 QuestNpcs MakeQuestNpcs(QuestRelations const& creatures, QuestRelations const& objects)
 {
     QuestNpcs found;
@@ -933,6 +937,7 @@ QuestNpcs MakeQuestNpcs(QuestRelations const& creatures, QuestRelations const& o
     return found;
 }
 
+/// Who gives or takes this quest. Empty when nobody does.
 std::vector<int32> const& FindQuestNpcs(QuestNpcs const& npcs, uint32 questId)
 {
     static std::vector<int32> const none;
@@ -940,7 +945,7 @@ std::vector<int32> const& FindQuestNpcs(QuestNpcs const& npcs, uint32 questId)
     return itr != npcs.end() ? itr->second : none;
 }
 
-// Those that take a finished quest.
+/// Those that take a finished quest.
 std::vector<int32> const& GetQuestEnders(uint32 questId)
 {
     static QuestNpcs const enders =
@@ -948,7 +953,7 @@ std::vector<int32> const& GetQuestEnders(uint32 questId)
     return FindQuestNpcs(enders, questId);
 }
 
-// Those that give it.
+/// Those that give it.
 std::vector<int32> const& GetQuestStarters(uint32 questId)
 {
     static QuestNpcs const starters =
@@ -998,7 +1003,7 @@ struct QuestItemNeeds
     bool isSourceItem{false};
 };
 
-// Items that work on another creature than the one that counts for the quest.
+/// Items that work on another creature than the one that counts for the quest.
 void AddSpecialItemTargets(uint32 itemEntry, std::unordered_set<int32>& entries)
 {
     switch (itemEntry)
@@ -1017,6 +1022,7 @@ void AddSpecialItemTargets(uint32 itemEntry, std::unordered_set<int32>& entries)
     }
 }
 
+/// The items for its quests that the bot has with it and can use.
 std::map<uint32, QuestItemNeeds> GetUsableQuestItems(Player* bot)
 {
     std::map<uint32, QuestItemNeeds> items;
@@ -1078,7 +1084,7 @@ std::map<uint32, QuestItemNeeds> GetUsableQuestItems(Player* bot)
     return items;
 }
 
-// How far the first effect of the spell reaches (GetScriptTargetRadius of cmangos).
+/// How far the first effect of the spell reaches (GetScriptTargetRadius of cmangos).
 float GetQuestItemRadius(Player* bot, SpellInfo const* spellInfo)
 {
     constexpr float UNLIMITED = 50000.0f;
@@ -1097,7 +1103,7 @@ float GetQuestItemRadius(Player* bot, SpellInfo const* spellInfo)
     return castRange > 0.0f ? std::min(radius, castRange) : radius;
 }
 
-// The spell needs no choice of a target, it works where the bot stands.
+/// The spell needs no choice of a target, it works where the bot stands.
 bool IsHereUseTarget(uint32 target)
 {
     switch (target)
@@ -1130,13 +1136,14 @@ bool IsHereUseTarget(uint32 target)
     }
 }
 
+/// Is this creature there, alive, and on the list?
 bool IsNeededCreature(Player* bot, Creature* creature, std::unordered_set<int32> const& entries)
 {
     return creature->IsInWorld() && creature->IsAlive() && (creature->GetPhaseMask() & bot->GetPhaseMask()) &&
            entries.contains(int32(creature->GetEntry()));
 }
 
-// Whether this item opens the lock of the object: a termite mound with a jar, a cage with its key. 0: any item.
+/// Whether this item opens the lock of the object: a termite mound with a jar, a cage with its key. 0: any item.
 bool IsOpenedByItem(GameObject* go, uint32 itemEntry)
 {
     LockEntry const* lock = sLockStore.LookupEntry(go->GetGOInfo()->GetLockId());
@@ -1156,20 +1163,22 @@ bool IsOpenedByItem(GameObject* go, uint32 itemEntry)
     return false;
 }
 
+/// Is this object there, and on the list?
 bool IsNeededObject(Player* bot, GameObject* go, std::unordered_set<int32> const& entries)
 {
     return go->IsInWorld() && go->isSpawned() && (go->GetPhaseMask() & bot->GetPhaseMask()) &&
            entries.contains(-int32(go->GetEntry()));
 }
 
+/// Does a script of this creature wait for this spell?
 bool HasSpellHitScript(uint32 creatureEntry, uint32 spellId)
 {
     std::vector<uint32> const& creatures = NewRpgHelpers::GetSpellHitCreatures(spellId);
     return std::find(creatures.begin(), creatures.end(), creatureEntry) != creatures.end();
 }
 
-// The spells of a player that a creature waits for, by its script. The scripts of the core for the Draenei Survivor and
-// for the Garments quests of the priest are in C++, the others are in the database.
+/// The spells of a player that a creature waits for, by its script. The scripts of the core for the Draenei Survivor
+/// and for the Garments quests of the priest are in C++, the others are in the database.
 std::vector<uint32> GetQuestSpellsFor(Creature* creature)
 {
     switch (creature->GetEntry())
@@ -1202,7 +1211,7 @@ std::vector<uint32> GetQuestSpellsFor(Creature* creature)
     return spells;
 }
 
-// The conditions of the spell name this creature as a target.
+/// The conditions of the spell name this creature as a target.
 bool IsNamedBySpellConditions(Creature* creature, uint32 spellId)
 {
     ConditionList const conditions =
@@ -1216,6 +1225,7 @@ bool IsNamedBySpellConditions(Creature* creature, uint32 spellId)
                        });
 }
 
+/// The nearest creature that fits. `alsoDead`: dead ones count too.
 template <typename Accept>
 Creature* FindNearestCreature(Player* bot, float range, Accept const& accept, bool alsoDead = false)
 {
@@ -1237,6 +1247,7 @@ Creature* FindNearestCreature(Player* bot, float range, Accept const& accept, bo
     return best;
 }
 
+/// The nearest object that fits.
 template <typename Accept>
 GameObject* FindNearestObject(Player* bot, float range, Accept const& accept)
 {
@@ -1868,8 +1879,8 @@ void NewRpgBaseAction::TurnToObject(WorldObject* object)
     bot->SetSelection(object->GetGUID());
 }
 
-/// @TODO: Fix redundant code
-/// Quest related method refer to TalkToQuestGiverAction.h
+// @TODO: Fix redundant code
+// Quest related method refer to TalkToQuestGiverAction.h
 bool NewRpgBaseAction::InteractWithNpcOrGameObjectForQuest(ObjectGuid guid)
 {
     WorldObject* object = ObjectAccessor::GetWorldObject(*bot, guid);

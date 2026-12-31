@@ -17,6 +17,7 @@ class PlayerbotAI;
 class ChatValue : public ManualSetValue<ChatMsg>
 {
 public:
+    /// Its name is "chat", unless a class that builds on it gives another one.
     ChatValue(PlayerbotAI* botAI, std::string const name = "chat")
         : ManualSetValue<ChatMsg>(botAI, CHAT_MSG_WHISPER, name)
     {

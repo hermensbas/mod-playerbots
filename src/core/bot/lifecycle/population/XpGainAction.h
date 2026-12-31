@@ -16,8 +16,10 @@ class Unit;
 class XpGainAction : public Action
 {
 public:
+    /// The action "xp gain" of a bot.
     XpGainAction(PlayerbotAI* botAI) : Action(botAI, "xp gain") {}
 
+    /// Reads the packet and tells it.
     bool Execute(Event event) override;
 
 private:

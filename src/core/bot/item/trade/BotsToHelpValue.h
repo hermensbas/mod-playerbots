@@ -14,18 +14,23 @@
 class BotsToHelpValue : public ObjectGuidListCalculatedValue
 {
 public:
+    /// Its name is "bots to help", unless a class that builds on it gives another one.
     BotsToHelpValue(PlayerbotAI* botAI, std::string const name = "bots to help")
         : ObjectGuidListCalculatedValue(botAI, name, 5)
     {
     }
 
+    /// Some of those near it, at random.
     GuidVector Calculate() override;
 
 protected:
+    /// Only bots without a player.
     virtual bool CanBeHelped(Player* player);
+    /// Is this one near, alive, and not in a fight, a duel or hidden?
     bool IsNearAndCalm(Player* player);
 
 private:
+    /// Has this bot time for others?
     bool CanHelpOthers();
 };
 
@@ -33,9 +38,11 @@ private:
 class PlayersToBuffValue : public BotsToHelpValue
 {
 public:
+    /// The value "players to buff" of a bot.
     PlayersToBuffValue(PlayerbotAI* botAI) : BotsToHelpValue(botAI, "players to buff") {}
 
 protected:
+    /// Everybody who is near and not in a fight.
     bool CanBeHelped(Player* player) override;
 };
 

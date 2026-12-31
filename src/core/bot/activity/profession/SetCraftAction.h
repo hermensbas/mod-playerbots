@@ -17,14 +17,19 @@ class PlayerbotAI;
 class SetCraftAction : public Action
 {
 public:
+    /// The action "craft" of a bot.
     SetCraftAction(PlayerbotAI* botAI) : Action(botAI, "craft") {}
 
+    /// Remembers what to make, shows it again, or forgets it.
     bool Execute(Event event) override;
 
+    /// What the bot asks for its work, in copper.
     static uint32 GetCraftFee(CraftData& craftData);
 
 private:
+    /// Tells what it will make, what it needs for it and what it costs.
     void TellCraft();
+    /// Tells the player its professions, as links.
     void TellProfessions(Player* requester);
 };
 

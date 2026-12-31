@@ -48,6 +48,7 @@ struct CityStopSounds
     uint32 close{0};
 };
 
+/// The sounds of a visit there: to open, during it, and to close.
 CityStopSounds GetSounds(TravelMgr::CityPlaceType type)
 {
     switch (type)

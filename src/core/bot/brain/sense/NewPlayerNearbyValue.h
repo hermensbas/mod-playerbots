@@ -16,8 +16,10 @@ class PlayerbotAI;
 class NewPlayerNearbyValue : public CalculatedValue<ObjectGuid>
 {
 public:
+    /// The value "new player nearby" of a bot.
     NewPlayerNearbyValue(PlayerbotAI* botAI) : CalculatedValue<ObjectGuid>(botAI, "new player nearby") {}
 
+    /// The first player whom the bot has not greeted yet.
     ObjectGuid Calculate() override;
 };
 
@@ -25,6 +27,7 @@ public:
 class AlreadySeenPlayersValue : public ManualSetValue<GuidSet&>
 {
 public:
+    /// The value "already seen players" of a bot.
     AlreadySeenPlayersValue(PlayerbotAI* botAI) : ManualSetValue<GuidSet&>(botAI, data, "already seen players") {}
 
     GuidSet data;

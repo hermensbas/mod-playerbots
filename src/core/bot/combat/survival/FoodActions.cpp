@@ -21,12 +21,13 @@ constexpr uint32 SPELL_GRACCUS_MINCE_MEAT_FRUITCAKE = 25990;
 constexpr uint32 RECOVERY_MAX_MS = 20 * IN_MILLISECONDS;
 constexpr uint32 REGEN_TICK_MS = 2 * IN_MILLISECONDS;
 
+/// Has the bot all its mana?
 bool IsFullMana(Player* bot)
 {
     return bot->GetPower(POWER_MANA) >= bot->GetMaxPower(POWER_MANA);
 }
 
-// Rounded up since partial ticks provide no regen value.
+/// Rounded up since partial ticks provide no regen value.
 uint32 RecoveryTicks(uint32 current, uint32 max)
 {
     if (!max || current >= max)
@@ -39,8 +40,8 @@ uint32 RecoveryTicks(uint32 current, uint32 max)
     return (missing * ticksPerPool + max - 1) / max;
 }
 
-// Larger gap of the two pools, plus a tick because the next health regen tick can be up to 2s away.
-// Capped at the aura's max duration, so the bot never sits longer than a player could.
+/// Larger gap of the two pools, plus a tick because the next health regen tick can be up to 2s away.
+/// Capped at the aura's max duration, so the bot never sits longer than a player could.
 uint32 FoodCheatRecoveryDurationMs(Player* bot)
 {
     uint32 ticks = RecoveryTicks(bot->GetHealth(), bot->GetMaxHealth());
@@ -53,7 +54,7 @@ uint32 FoodCheatRecoveryDurationMs(Player* bot)
     return std::min((ticks + 1) * REGEN_TICK_MS, RECOVERY_MAX_MS);
 }
 
-// The one that the bot follows in its group, or nullptr.
+/// The one that the bot follows in its group, or nullptr.
 Player* GetFollowed(PlayerbotAI* botAI, Player* bot)
 {
     // cmangos EatDrinkMaxDistance.
@@ -65,8 +66,8 @@ Player* GetFollowed(PlayerbotAI* botAI, Player* bot)
                : nullptr;
 }
 
-// cmangos ShouldDrinkValue and ShouldEatValue: not while the player walks away. The bot sits down when the player
-// stops.
+/// cmangos ShouldDrinkValue and ShouldEatValue: not while the player walks away. The bot sits down when the player
+/// stops.
 bool IsLeftBehind(PlayerbotAI* botAI, Player* bot)
 {
     Player* leader = GetFollowed(botAI, bot);
@@ -74,7 +75,7 @@ bool IsLeftBehind(PlayerbotAI* botAI, Player* bot)
            !bot->IsWithinDist(leader, sPlayerbotAIConfig.EatDrinkMinDistance + botAI->GetRange("follow"));
 }
 
-// cmangos DrinkDurationValue and EatDurationValue: a bot that sits behind its player gets up again soon.
+/// cmangos DrinkDurationValue and EatDurationValue: a bot that sits behind its player gets up again soon.
 uint32 GetTimeToSit(PlayerbotAI* botAI, Player* bot, uint32 duration)
 {
     constexpr uint32 BEHIND_DIVISOR = 4;
@@ -90,6 +91,8 @@ uint32 GetTimeToSit(PlayerbotAI* botAI, Player* bot, uint32 duration)
     return isBehind ? duration / BEHIND_DIVISOR : duration;
 }
 
+/// Lets the bot sit and get health and mana without food.
+/// @return how long, in milliseconds
 uint32 StartFoodCheatRecovery(PlayerbotAI* botAI, Player* bot)
 {
     bot->ClearUnitState(UNIT_STATE_CHASE);
@@ -108,6 +111,7 @@ uint32 StartFoodCheatRecovery(PlayerbotAI* botAI, Player* bot)
     return durationMs;
 }
 
+/// Can the bot not eat now, because it swims, flies, or is in a form?
 bool IsDisallowedFoodState(Player* bot)
 {
     // A player cannot sit down while swimming or in the air.
@@ -132,7 +136,7 @@ bool IsDisallowedFoodState(Player* bot)
     return bot->getClass() == CLASS_PRIEST && bot->GetShapeshiftForm() == FORM_SPIRITOFREDEMPTION;
 }
 
-// A bot on its own gets off its mount to eat (cmangos). A bot of a player stays with the player.
+/// A bot on its own gets off its mount to eat (cmangos). A bot of a player stays with the player.
 bool CanGetOffMount(PlayerbotAI* botAI, Player* bot)
 {
     return !bot->IsMounted() || (!bot->IsFlying() && !botAI->HasGameClientMaster());

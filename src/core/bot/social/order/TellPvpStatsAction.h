@@ -15,8 +15,10 @@ class PlayerbotAI;
 class TellPvpStatsAction : public Action
 {
 public:
+    /// The action "tell pvp stats" of a bot.
     TellPvpStatsAction(PlayerbotAI* botAI) : Action(botAI, "tell pvp stats") {}
 
+    /// Shows them to the one who asks.
     bool Execute(Event event) override;
 };
 #endif

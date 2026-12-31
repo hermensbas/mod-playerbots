@@ -24,8 +24,8 @@ struct LocaleColumn
     std::string Column;
 };
 
-// Registered non-enUS locales with a column in the table; the rest fall back to enUS instead of breaking the query.
-// Blocking query: call at startup on the world thread and cache the result.
+/// Registered non-enUS locales with a column in the table; the rest fall back to enUS instead of breaking the query.
+/// Blocking query: call at startup on the world thread and cache the result.
 template <class DatabasePool>
 std::vector<LocaleColumn> GetLocaleColumns(DatabasePool& db, std::string const& table,
                                            std::function<std::string(LocaleConstant)> const& columnName)

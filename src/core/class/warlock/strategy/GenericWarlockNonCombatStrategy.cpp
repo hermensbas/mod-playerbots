@@ -12,6 +12,7 @@
 class GenericWarlockNonCombatStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     GenericWarlockNonCombatStrategyActionNodeFactory()
     {
         creators["fel armor"] = &fel_armor;
@@ -28,6 +29,7 @@ public:
     // shard available
 
 private:
+    /// How to do "fel armor": "demon armor" when it is not possible.
     static ActionNode* fel_armor([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("fel armor",
@@ -36,6 +38,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "demon armor": "demon skin" when it is not possible.
     static ActionNode* demon_armor([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("demon armor",
@@ -43,6 +46,7 @@ private:
                               /*A*/ {NextAction("demon skin")},
                               /*C*/ {});
     }
+    /// How to do "summon voidwalker": "summon imp" when it is not possible.
     static ActionNode* summon_voidwalker([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("summon voidwalker",
@@ -50,6 +54,7 @@ private:
                               /*A*/ {NextAction("summon imp")},
                               /*C*/ {});
     }
+    /// How to do "summon succubus": "summon voidwalker" when it is not possible.
     static ActionNode* summon_succubus([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("summon succubus",
@@ -57,6 +62,7 @@ private:
                               /*A*/ {NextAction("summon voidwalker")},
                               /*C*/ {});
     }
+    /// How to do "summon felhunter": "summon succubus" when it is not possible.
     static ActionNode* summon_felhunter([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("summon felhunter",
@@ -64,6 +70,7 @@ private:
                               /*A*/ {NextAction("summon succubus")},
                               /*C*/ {});
     }
+    /// How to do "summon felguard": "summon felhunter" when it is not possible.
     static ActionNode* summon_felguard([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("summon felguard",

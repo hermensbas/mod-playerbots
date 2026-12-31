@@ -14,7 +14,9 @@
 class BattleShoutTrigger : public HighestBuffTrigger
 {
 public:
+    /// The trigger for "battle shout".
     BattleShoutTrigger(PlayerbotAI* botAI) : HighestBuffTrigger(botAI, "battle shout") {}
+    /// Yes when both are gone.
     bool IsActive() override;
 };
 
@@ -22,6 +24,7 @@ public:
 class CommandingShoutTrigger : public HighestBuffTrigger
 {
 public:
+    /// The trigger for "commanding shout".
     CommandingShoutTrigger(PlayerbotAI* botAI) : HighestBuffTrigger(botAI, "commanding shout") {}
 };
 
@@ -36,6 +39,7 @@ DEBUFF_TRIGGER(SunderArmorDebuffTrigger, "sunder armor");
 class MortalStrikeTrigger : public SpellNoCooldownTrigger
 {
 public:
+    /// The trigger for "mortal strike".
     MortalStrikeTrigger(PlayerbotAI* botAI) : SpellNoCooldownTrigger(botAI, "mortal strike") {}
 };
 
@@ -43,8 +47,10 @@ public:
 class HeroicStrikeTrigger : public Trigger
 {
 public:
+    /// The trigger "heroic strike" of a bot.
     HeroicStrikeTrigger(PlayerbotAI* botAI) : Trigger(botAI, "heroic strike") {}
 
+    /// Yes from 60 rage on, without the better strikes from 15 on.
     bool IsActive() override;
 };
 
@@ -54,6 +60,7 @@ public:
 class RendDebuffOnAttackerTrigger : public DebuffOnMeleeAttackerTrigger
 {
 public:
+    /// The trigger for "rend".
     RendDebuffOnAttackerTrigger(PlayerbotAI* botAI) : DebuffOnMeleeAttackerTrigger(botAI, "rend") {}
 };
 
@@ -85,6 +92,7 @@ HAS_AURA_TRIGGER(TasteForBloodTrigger, "taste for blood");
 class RendDebuffTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "rend".
     RendDebuffTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "rend", 1, true) {}
 };
 
@@ -92,8 +100,10 @@ public:
 class VigilanceTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "vigilance".
     VigilanceTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "vigilance", 5 * IN_MILLISECONDS) {}
 
+    /// Yes when nobody has it from this warrior.
     bool IsActive() override;
 };
 
@@ -101,9 +111,10 @@ public:
 class ShatteringThrowTrigger : public Trigger
 {
 public:
-    // The search takes time, and against creatures the spell is always ready.
+    /// The search takes time, and against creatures the spell is always ready.
     ShatteringThrowTrigger(PlayerbotAI* botAI) : Trigger(botAI, "shattering throw trigger", 1 * IN_MILLISECONDS) {}
 
+    /// Yes when both are so.
     bool IsActive() override;
 };
 
@@ -111,8 +122,10 @@ public:
 class HeroicFuryTrigger : public Trigger
 {
 public:
+    /// The trigger "heroic fury" of a bot.
     HeroicFuryTrigger(PlayerbotAI* botAI) : Trigger(botAI, "heroic fury") {}
 
+    /// Yes when it is so.
     bool IsActive() override;
 };
 

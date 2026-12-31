@@ -54,7 +54,7 @@ constexpr std::array disabledPetSpells = {
     // Leap jumps to the target ahead of the group, which can pull extra mobs or break positioning.
     SPELL_GHOUL_LEAP, SPELL_SPIRIT_WOLF_LEAP};
 
-// Most pet taunts (Growl, Torment, Suffering, Anguish) are flat threat. Twin Howl is a true taunt.
+/// Most pet taunts (Growl, Torment, Suffering, Anguish) are flat threat. Twin Howl is a true taunt.
 bool IsTaunt(SpellInfo const* spellInfo)
 {
     if (spellInfo->HasAura(SPELL_AURA_MOD_TAUNT) || spellInfo->HasEffect(SPELL_EFFECT_ATTACK_ME))
@@ -73,6 +73,7 @@ bool IsTaunt(SpellInfo const* spellInfo)
     return false;
 }
 
+/// Should the pet use this spell by itself? As its player ordered, and in a group in a dungeon no taunt.
 bool ShouldAutocast(Player* bot, SpellInfo const* spellInfo)
 {
     AiObjectContext* context = GET_PLAYERBOT_AI(bot)->GetAiObjectContext();
@@ -92,6 +93,8 @@ bool ShouldAutocast(Player* bot, SpellInfo const* spellInfo)
     return !groupedInDungeon || !IsTaunt(spellInfo);
 }
 
+/// Switches the spells of a helper that is not a normal pet on or off.
+/// @return true when it changed one
 bool ToggleGuardianAutocast(Player* bot, Unit* guardian)
 {
     CharmInfo* charmInfo = guardian->GetCharmInfo();
@@ -131,6 +134,8 @@ bool ToggleGuardianAutocast(Player* bot, Unit* guardian)
     return toggled;
 }
 
+/// Switches the spells of the pet on or off.
+/// @return true when it changed one
 bool TogglePetAutocast(Player* bot, Pet* pet)
 {
     // Drop autocast entries for spells the pet no longer knows, such as ranks left from setup at a lower level.

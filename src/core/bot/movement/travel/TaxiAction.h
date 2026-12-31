@@ -15,8 +15,10 @@ class PlayerbotAI;
 class TaxiAction : public Action
 {
 public:
+    /// The action "taxi" of a bot.
     TaxiAction(PlayerbotAI* botAI) : Action(botAI, "taxi") {}
 
+    /// Reads the order and does it, or flies behind its leader.
     bool Execute(Event event) override;
 };
 

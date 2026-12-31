@@ -23,11 +23,14 @@
 class PullRequestAction : public Action
 {
 public:
+    /// The action with this name.
     PullRequestAction(PlayerbotAI* botAI, std::string const name) : Action(botAI, name) {}
 
+    /// Looks whether the pull is possible, and gives the enemy to the strategy.
     bool Execute(Event event) override;
 
 protected:
+    /// Whom to pull, or nullptr.
     virtual Unit* GetPullTarget(Event event) = 0;
 };
 
@@ -35,9 +38,11 @@ protected:
 class PullMyTargetAction : public PullRequestAction
 {
 public:
+    /// The action "pull my target" of a bot.
     PullMyTargetAction(PlayerbotAI* botAI) : PullRequestAction(botAI, "pull my target") {}
 
 private:
+    /// The target of the one who gave the order.
     Unit* GetPullTarget(Event event) override;
 };
 
@@ -45,9 +50,11 @@ private:
 class PullRtiTargetAction : public PullRequestAction
 {
 public:
+    /// The action "pull rti target" of a bot.
     PullRtiTargetAction(PlayerbotAI* botAI) : PullRequestAction(botAI, "pull rti target") {}
 
 private:
+    /// The enemy with the icon of the bot, else one with the icon of its group.
     Unit* GetPullTarget(Event event) override;
 };
 
@@ -55,8 +62,10 @@ private:
 class PullStartAction : public Action
 {
 public:
+    /// Its name is "pull start", unless a class that builds on it gives another one.
     PullStartAction(PlayerbotAI* botAI, std::string const name = "pull start") : Action(botAI, name) {}
 
+    /// Does what comes before the pull, such as a stealth, and lets the pet wait.
     bool Execute(Event event) override;
 };
 
@@ -64,14 +73,20 @@ public:
 class PullAction : public CastSpellAction
 {
 public:
+    /// Its name is "pull action", unless a class that builds on it gives another one.
     PullAction(PlayerbotAI* botAI, std::string const name = "pull action");
 
+    /// Shoots or casts at the enemy.
     bool Execute(Event event) override;
+    /// Yes when the enemy is there and the bot has something to pull with.
     bool isPossible() override;
+    /// First goes near enough.
     std::vector<NextAction> getPrerequisites() override;
+    /// Whom to pull.
     Unit* GetTarget() override;
 
 private:
+    /// Takes the spell and the range from the strategy.
     void InitPullAction();
 };
 
@@ -79,8 +94,10 @@ private:
 class PullEndAction : public Action
 {
 public:
+    /// Its name is "pull end", unless a class that builds on it gives another one.
     PullEndAction(PlayerbotAI* botAI, std::string const name = "pull end") : Action(botAI, name) {}
 
+    /// Forgets the enemy of the pull, and lets the pet fight again.
     bool Execute(Event event) override;
 };
 
@@ -88,10 +105,14 @@ public:
 class ReachPullAction : public ReachTargetAction
 {
 public:
+    /// The action "reach pull" of a bot.
     ReachPullAction(PlayerbotAI* botAI) : ReachTargetAction(botAI, "reach pull", botAI->GetRange("spell")) {}
 
+    /// Walks to the distance of the pull.
     bool Execute(Event event) override;
+    /// Yes when it is too far away. Not with the strategy "stay".
     bool isUseful() override;
+    /// Whom to pull.
     Unit* GetTarget() override;
 };
 
@@ -99,9 +120,12 @@ public:
 class ReturnToPullPositionAction : public MovementAction
 {
 public:
+    /// The action "return to pull position" of a bot.
     ReturnToPullPositionAction(PlayerbotAI* botAI) : MovementAction(botAI, "return to pull position") {}
 
+    /// Walks back.
     bool Execute(Event event) override;
+    /// Yes when the enemy fights, and the bot is away from its place.
     bool isUseful() override;
 };
 

@@ -15,8 +15,10 @@ class PlayerbotAI;
 class CastTimeMultiplier : public Multiplier
 {
 public:
+    /// The multiplier "cast time" of a bot.
     CastTimeMultiplier(PlayerbotAI* botAI) : Multiplier(botAI, "cast time") {}
 
+    /// 0 for a long cast on an enemy that is nearly dead, else 1.
     float GetValue(Action* action) override;
 };
 
@@ -24,9 +26,12 @@ public:
 class CastTimeStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     CastTimeStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its multipliers.
     void InitMultipliers(std::vector<Multiplier*>& multipliers) override;
+    /// Its name: "cast time".
     std::string const getName() override { return "cast time"; }
 };
 

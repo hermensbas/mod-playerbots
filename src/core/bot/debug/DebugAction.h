@@ -18,13 +18,17 @@ class Unit;
 class DebugAction : public Action
 {
 public:
+    /// The action "Debug" of a bot.
     DebugAction(PlayerbotAI* botAI) : Action(botAI, "Debug") {}
 
+    /// Reads the order and shows it. Only for an admin.
     bool Execute(Event event) override;
 
+    /// Shows the look of a spell without casting it.
     void FakeSpell(uint32 spellId, Unit* truecaster, Unit* caster, ObjectGuid target = ObjectGuid::Empty,
                    GuidVector otherTargets = {}, GuidVector missTargets = {}, WorldPosition source = WorldPosition(),
                    WorldPosition dest = WorldPosition(), bool forceDest = false);
+    /// Puts an aura on somebody, for a test.
     void addAura(uint32 spellId, Unit* target);
 };
 

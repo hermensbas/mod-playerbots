@@ -15,8 +15,10 @@ class PlayerbotAI;
 class TellEmblemsAction : public InventoryAction
 {
 public:
+    /// The action "emblems" of a bot.
     TellEmblemsAction(PlayerbotAI* botAI) : InventoryAction(botAI, "emblems") {}
 
+    /// Shows them.
     bool Execute(Event event) override;
 };
 

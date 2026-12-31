@@ -10,8 +10,8 @@
 
 namespace
 {
-// The thresholds are those of the triggers that start to eat and drink (UseFoodStrategy, NewRpgStrategy). With the food
-// cheat a bot can always drink, and it does below HighMana, as in cmangos.
+/// The thresholds are those of the triggers that start to eat and drink (UseFoodStrategy, NewRpgStrategy). With the
+/// food cheat a bot can always drink, and it does below HighMana, as in cmangos.
 bool NeedsRest(PlayerbotAI* botAI, Player* bot)
 {
     // Under water the bot must be able to come up for air, and in the air to land.

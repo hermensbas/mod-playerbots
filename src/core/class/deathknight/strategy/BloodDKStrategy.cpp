@@ -11,6 +11,7 @@
 class BloodDKStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     BloodDKStrategyActionNodeFactory()
     {
         creators["rune strike"] = &rune_strike;
@@ -22,18 +23,21 @@ public:
     }
 
 private:
+    /// How to do "rune strike": first "frost presence".
     static ActionNode* rune_strike([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("rune strike", {NextAction("frost presence")},
                               /*A*/ {},
                               /*C*/ {});
     }
+    /// How to do "icy touch": first "frost presence".
     static ActionNode* icy_touch([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("icy touch", {NextAction("frost presence")},
                               /*A*/ {},
                               /*C*/ {});
     }
+    /// How to do "heart strike": first "frost presence", "blood strike" when it is not possible.
     static ActionNode* heart_strike([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("heart strike", {NextAction("frost presence")},
@@ -41,12 +45,14 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "death strike": first "frost presence".
     static ActionNode* death_strike([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("death strike", {NextAction("frost presence")},
                               /*A*/ {},
                               /*C*/ {});
     }
+    /// How to do "dark command": first "frost presence", "death grip" when it is not possible.
     static ActionNode* dark_command([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("dark command", {NextAction("frost presence")},

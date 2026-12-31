@@ -36,13 +36,14 @@ constexpr uint32 MIN_PAUSE_TIME = MINUTE * IN_MILLISECONDS;
 // A paused bot without a way is active at 1 in this many checks, to choose something to do.
 constexpr uint32 NO_PATH_CHANCE = 6;
 
-// The state of a bot between two maps says nothing about its activity.
+/// The state of a bot between two maps says nothing about its activity.
 bool IsReady(Player const* bot)
 {
     return bot && bot->GetSession() && !bot->GetSession()->IsLoggingOut() && bot->IsInWorld() &&
            !bot->IsBeingTeleported() && !bot->IsDuringRemoveFromWorld();
 }
 
+/// Is there a player in the group of this bot?
 bool IsGroupedWithPlayer(Player const* bot)
 {
     Group const* group = bot->GetGroup();
@@ -69,8 +70,8 @@ bool IsGroupedWithPlayer(Player const* bot)
     return false;
 }
 
-// Each member of a group in the queue has the state itself. The core makes an entry for everyone that it is asked
-// about. A bot has one since its login (PlayerbotsMgr::AddPlayerbotData). A group would get it here, in a map thread.
+/// Each member of a group in the queue has the state itself. The core makes an entry for everyone that it is asked
+/// about. A bot has one since its login (PlayerbotsMgr::AddPlayerbotData). A group would get it here, in a map thread.
 bool IsInLfgQueue(Player const* bot)
 {
     return sLFGMgr->isOptionEnabled(lfg::LFG_OPTION_ENABLE_DUNGEON_FINDER | lfg::LFG_OPTION_ENABLE_RAID_BROWSER |

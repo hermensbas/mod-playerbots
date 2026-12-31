@@ -15,9 +15,12 @@ class PlayerbotAI;
 class PaladinBuffManaStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     PaladinBuffManaStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "bwisdom".
     std::string const getName() override { return "bwisdom"; }
 };
 
@@ -25,9 +28,12 @@ public:
 class PaladinBuffHealthStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     PaladinBuffHealthStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "bsanc".
     std::string const getName() override { return "bsanc"; }
 };
 
@@ -35,9 +41,12 @@ public:
 class PaladinBuffDpsStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     PaladinBuffDpsStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "bmight".
     std::string const getName() override { return "bmight"; }
 };
 
@@ -45,9 +54,12 @@ public:
 class PaladinBuffArmorStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     PaladinBuffArmorStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "barmor".
     std::string const getName() override { return "barmor"; }
 };
 
@@ -55,9 +67,12 @@ public:
 class PaladinBuffAoeStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     PaladinBuffAoeStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "baoe".
     std::string const getName() override { return "baoe"; }
 };
 
@@ -65,9 +80,12 @@ public:
 class PaladinBuffCastStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     PaladinBuffCastStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "bcast".
     std::string const getName() override { return "bcast"; }
 };
 
@@ -75,9 +93,12 @@ public:
 class PaladinBuffSpeedStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     PaladinBuffSpeedStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "bspeed".
     std::string const getName() override { return "bspeed"; }
 };
 
@@ -85,9 +106,12 @@ public:
 class PaladinBuffThreatStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     PaladinBuffThreatStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "bthreat".
     std::string const getName() override { return "bthreat"; }
 };
 
@@ -95,9 +119,12 @@ public:
 class PaladinBuffStatsStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     PaladinBuffStatsStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "bkings".
     std::string const getName() override { return "bkings"; }
 };
 
@@ -105,9 +132,12 @@ public:
 class PaladinShadowResistanceStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     PaladinShadowResistanceStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "rshadow".
     std::string const getName() override { return "rshadow"; }
 };
 
@@ -115,9 +145,12 @@ public:
 class PaladinFrostResistanceStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     PaladinFrostResistanceStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "rfrost".
     std::string const getName() override { return "rfrost"; }
 };
 
@@ -125,9 +158,12 @@ public:
 class PaladinFireResistanceStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     PaladinFireResistanceStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "rfire".
     std::string const getName() override { return "rfire"; }
 };
 

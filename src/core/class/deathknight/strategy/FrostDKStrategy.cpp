@@ -11,6 +11,7 @@
 class FrostDKStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     FrostDKStrategyActionNodeFactory()
     {
         creators["icy touch"] = &icy_touch;
@@ -22,6 +23,7 @@ public:
     }
 
 private:
+    /// How to do "icy touch": first "blood presence".
     static ActionNode* icy_touch([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("icy touch",
@@ -30,6 +32,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "obliterate": first "blood presence".
     static ActionNode* obliterate([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("obliterate",
@@ -38,6 +41,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "rune strike": first "blood presence", "melee" when it is not possible.
     static ActionNode* rune_strike([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("rune strike",
@@ -46,6 +50,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "frost strike": first "blood presence".
     static ActionNode* frost_strike([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("frost strike",
@@ -54,6 +59,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "howling blast": first "blood presence".
     static ActionNode* howling_blast([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("howling blast",
@@ -61,6 +67,7 @@ private:
                               /*A*/ {},
                               /*C*/ {});
     }
+    /// How to do "unbreakable armor": first "blood tap".
     static ActionNode* unbreakable_armor([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("unbreakable armor",

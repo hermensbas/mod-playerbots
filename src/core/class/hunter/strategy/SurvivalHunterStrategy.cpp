@@ -11,6 +11,7 @@
 class SurvivalHunterStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     SurvivalHunterStrategyActionNodeFactory()
     {
         creators["explosive shot rank 4"] = &explosive_shot_rank_4;
@@ -19,6 +20,7 @@ public:
     }
 
 private:
+    /// How to do "explosive shot rank 4": "explosive shot rank 3" when it is not possible.
     static ActionNode* explosive_shot_rank_4([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("explosive shot rank 4",
@@ -26,6 +28,7 @@ private:
                               /*A*/ {NextAction("explosive shot rank 3")},
                               /*C*/ {});
     }
+    /// How to do "explosive shot rank 3": "explosive shot rank 2" when it is not possible.
     static ActionNode* explosive_shot_rank_3([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("explosive shot rank 3",
@@ -33,6 +36,7 @@ private:
                               /*A*/ {NextAction("explosive shot rank 2")},
                               /*C*/ {});
     }
+    /// How to do "explosive shot rank 2": "explosive shot rank 1" when it is not possible.
     static ActionNode* explosive_shot_rank_2([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("explosive shot rank 2",

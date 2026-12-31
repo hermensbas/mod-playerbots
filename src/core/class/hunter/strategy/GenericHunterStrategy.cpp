@@ -10,6 +10,7 @@
 class GenericHunterStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     GenericHunterStrategyActionNodeFactory()
     {
         creators["rapid fire"] = &rapid_fire;
@@ -19,6 +20,7 @@ public:
     }
 
 private:
+    /// How to do "rapid fire": "readiness" when it is not possible.
     static ActionNode* rapid_fire([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("rapid fire",
@@ -26,6 +28,7 @@ private:
                               /*A*/ {NextAction("readiness")},
                               /*C*/ {});
     }
+    /// How to do "mongoose bite": "raptor strike" when it is not possible.
     static ActionNode* mongoose_bite([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("mongoose bite",
@@ -33,6 +36,7 @@ private:
                               /*A*/ {NextAction("raptor strike")},
                               /*C*/ {});
     }
+    /// How to do "raptor strike": first "melee".
     static ActionNode* raptor_strike([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("raptor strike",
@@ -40,6 +44,7 @@ private:
                               /*A*/ {},
                               /*C*/ {});
     }
+    /// How to do "explosive trap": "immolation trap" when it is not possible.
     static ActionNode* explosive_trap([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("explosive trap",

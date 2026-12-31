@@ -127,11 +127,13 @@ constexpr ClassRoleText CLASS_ROLE_HANDOVER_TEXT = {
     "%name takes over as the %role.",
 };
 
+/// A text in the language of the players.
 std::string GetClassRoleText(ClassRoleText const& text, std::map<std::string, std::string> const& placeholders = {})
 {
     return PlayerbotTextMgr::instance().GetBotTextOrDefault(text.name, text.defaultText, placeholders);
 }
 
+/// Why somebody got the job, as text.
 ClassRoleText const& GetClassRoleChoiceText(ClassRoleChoiceReason reason)
 {
     switch (reason)
@@ -147,6 +149,7 @@ ClassRoleText const& GetClassRoleChoiceText(ClassRoleChoiceReason reason)
     }
 }
 
+/// Tells the raid who has a job now. `isHandover`: somebody else had it before.
 bool SayClassRoleChoice(PlayerbotAI* botAI, ClassRole const& role, ClassRoleChoice const& choice, bool isHandover)
 {
     std::map<std::string, std::string> placeholders = {
@@ -373,12 +376,14 @@ namespace
 class CreatureEntriesAroundCheck
 {
 public:
+    /// `includeDead`: dead ones count too.
     CreatureEntriesAroundCheck(Position const& center, float radius, std::vector<uint32> const& entries,
                                bool includeDead)
         : _center(center), _radius(radius), _entries(entries), _includeDead(includeDead)
     {
     }
 
+    /// Is it one of these, and near enough?
     bool operator()(Creature* creature) const
     {
         return std::find(_entries.begin(), _entries.end(), creature->GetEntry()) != _entries.end() &&
@@ -396,11 +401,13 @@ private:
 class GameObjectEntriesAroundCheck
 {
 public:
+    /// `entries`: which objects.
     GameObjectEntriesAroundCheck(Position const& center, float radius, std::vector<uint32> const& entries)
         : _center(center), _radius(radius), _entries(entries)
     {
     }
 
+    /// Is it one of these, and near enough?
     bool operator()(GameObject* gameObject) const
     {
         return std::find(_entries.begin(), _entries.end(), gameObject->GetEntry()) != _entries.end() &&
@@ -1143,14 +1150,15 @@ float GetDpsHoldValue(Player* bot, Action* action)
 namespace
 {
 
-// Blizzard, Hurricane, Rain of Fire, and Volley have no unit target. TARGET_DEST_DYNOBJ_ENEMY
-// excludes friendly channeled AoEs.
+/// Blizzard, Hurricane, Rain of Fire, and Volley have no unit target. TARGET_DEST_DYNOBJ_ENEMY
+/// excludes friendly channeled AoEs.
 bool IsGroundChannelOnEnemies(Spell const* channel)
 {
     return channel && std::ranges::any_of(channel->GetSpellInfo()->Effects, [](SpellEffectInfo const& effect)
                                           { return effect.TargetA.GetTarget() == TARGET_DEST_DYNOBJ_ENEMY; });
 }
 
+/// Does the bot shoot at this one again and again?
 bool IsAutoRepeatAimedAt(Player* bot, Unit* target)
 {
     if (!target)
@@ -1162,8 +1170,8 @@ bool IsAutoRepeatAimedAt(Player* bot, Unit* target)
     return shot && shot->m_targets.GetUnitTargetGUID() == target->GetGUID();
 }
 
-// True if the channel is on this unit, or on the ground at enemies (which counts as on every
-// enemy). Excludes a self-channel (e.g., Evocation).
+/// True if the channel is on this unit, or on the ground at enemies (which counts as on every
+/// enemy). Excludes a self-channel (e.g., Evocation).
 bool IsChannelAimedAt(Player* bot, Unit* target)
 {
     if (!target)
@@ -1176,8 +1184,8 @@ bool IsChannelAimedAt(Player* bot, Unit* target)
            (channel->m_targets.GetUnitTargetGUID() == target->GetGUID() || IsGroundChannelOnEnemies(channel));
 }
 
-// True if the channel is on a hostile unit, whichever one, or on the ground at enemies. Excludes a
-// self-channel or channeled heal (Tranquility, Divine Hymn, Penance on an ally).
+/// True if the channel is on a hostile unit, whichever one, or on the ground at enemies. Excludes a
+/// self-channel or channeled heal (Tranquility, Divine Hymn, Penance on an ally).
 bool IsOffensiveChannel(Player* bot, Spell const* channel)
 {
     if (!channel)

@@ -55,7 +55,7 @@ struct BlessingConstraints
     std::vector<std::pair<ObjectGuid, BaseBlessingCategory>> forced;
 };
 
-// Priority weight of `cat` for `role`: rank 0 -> highest … last rank -> 1; 0 if not wanted.
+/// Priority weight of `cat` for `role`: rank 0 -> highest … last rank -> 1; 0 if not wanted.
 inline int RoleWeight(RoleProfile role, BaseBlessingCategory cat)
 {
     auto const& priorities = BASE_BLESSING_PRIORITIES[role].priorities;
@@ -70,6 +70,7 @@ inline int RoleWeight(RoleProfile role, BaseBlessingCategory cat)
     return 0;
 }
 
+/// Does this paladin know this blessing?
 inline bool PaladinCanCast(PaladinFlags const& paladin, BaseBlessingCategory cat)
 {
     switch (cat)
@@ -87,6 +88,7 @@ inline bool PaladinCanCast(PaladinFlags const& paladin, BaseBlessingCategory cat
     }
 }
 
+/// Does one of the paladins know this blessing?
 inline bool SomeBotCanCast(std::vector<PaladinFlags> const& bots, BaseBlessingCategory cat)
 {
     for (auto const& paladin : bots)
@@ -99,6 +101,7 @@ inline bool SomeBotCanCast(std::vector<PaladinFlags> const& bots, BaseBlessingCa
     return false;
 }
 
+/// How much this blessing of this paladin gives.
 inline int32 CategoryStrength(PaladinFlags const& paladin, BaseBlessingCategory cat)
 {
     switch (cat)
@@ -112,6 +115,7 @@ inline int32 CategoryStrength(PaladinFlags const& paladin, BaseBlessingCategory 
     }
 }
 
+/// Is the blessing of one paladin better than the one of another?
 inline bool HasStrengthGap(std::vector<PaladinFlags> const& bots, BaseBlessingCategory cat)
 {
     if (cat != BASE_MIGHT && cat != BASE_WISDOM)
@@ -140,11 +144,11 @@ inline bool HasStrengthGap(std::vector<PaladinFlags> const& bots, BaseBlessingCa
     return false;
 }
 
-// Assigns each bot paladin (sorted by GUID) a DISTINCT class-wide greater category for one
-// class, by priority-weighted demand.  Forced strategy casts pin a bot to its category;
-// Might/Wisdom go to the strongest free caster, Sanctuary to a talented one; the rest take the
-// highest-demand unclaimed category they can cast.  Deterministic: every paladin computes the
-// same result.
+/// Assigns each bot paladin (sorted by GUID) a DISTINCT class-wide greater category for one
+/// class, by priority-weighted demand.  Forced strategy casts pin a bot to its category;
+/// Might/Wisdom go to the strongest free caster, Sanctuary to a talented one; the rest take the
+/// highest-demand unclaimed category they can cast.  Deterministic: every paladin computes the
+/// same result.
 inline std::vector<BaseBlessingCategory> AssignClassGreaters(
     std::vector<PaladinFlags> const& bots, std::array<int, BLESSING_CATEGORY_SLOTS> const& demand,
     std::array<bool, BLESSING_CATEGORY_SLOTS> const& honoredHuman,
@@ -307,10 +311,10 @@ inline std::vector<BaseBlessingCategory> AssignClassGreaters(
     return greaters;
 }
 
-// When my class greater is useless to a member, the single-target category I should give it
-// instead. Paladins whose greater is useless to the member, lowest-GUID first,
-// take the uncovered wants in order, so the choice is collision-free across paladins.  Returns
-// BASE_NONE if I am not the designated provider for any uncovered want.
+/// When my class greater is useless to a member, the single-target category I should give it
+/// instead. Paladins whose greater is useless to the member, lowest-GUID first,
+/// take the uncovered wants in order, so the choice is collision-free across paladins.  Returns
+/// BASE_NONE if I am not the designated provider for any uncovered want.
 inline BaseBlessingCategory ResolveExceptionCategory(RoleProfile role,
                                                      std::array<bool, BLESSING_CATEGORY_SLOTS> const& memberWanted,
                                                      std::array<bool, BLESSING_CATEGORY_SLOTS> const& coveredByGreaters,

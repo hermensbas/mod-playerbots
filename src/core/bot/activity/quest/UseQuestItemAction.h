@@ -14,9 +14,13 @@
 class UseQuestItemAction : public NewRpgBaseAction
 {
 public:
+    /// The action "use quest item" of a bot.
     UseQuestItemAction(PlayerbotAI* botAI) : NewRpgBaseAction(botAI, "use quest item") {}
 
+    /// Yes for a bot that follows somebody, and now and then for a free one. Not in a fight, on a mount or in a
+    /// battleground.
     bool isUseful() override;
+    /// Uses the item of a quest on something near.
     bool Execute(Event event) override;
 
 private:

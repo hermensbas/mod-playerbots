@@ -9,7 +9,7 @@
 #include "PlayerbotsDatabase.h"
 #include "Playerbots.h"
 
-// Players write these lines in chat. From cmangos: a wrong part is skipped.
+/// Players write these lines in chat. From cmangos: a wrong part is skipped.
 Optional<NextAction> toNextAction(std::string const action)
 {
     std::vector<std::string> tokens = split(action, '!');
@@ -28,6 +28,7 @@ Optional<NextAction> toNextAction(std::string const action)
     return std::nullopt;
 }
 
+/// Reads "action!importance,action!importance".
 std::vector<NextAction> toNextActionArray(const std::string actions)
 {
     const std::vector<std::string> tokens = split(actions, ',');
@@ -44,6 +45,7 @@ std::vector<NextAction> toNextActionArray(const std::string actions)
     return res;
 }
 
+/// Reads "trigger>action!importance". nullptr when it is wrong.
 TriggerNode* toTriggerNode(std::string const actionLine)
 {
     std::vector<std::string> tokens = split(actionLine, '>');

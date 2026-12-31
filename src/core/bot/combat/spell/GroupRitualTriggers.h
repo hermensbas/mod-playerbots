@@ -15,8 +15,10 @@ class PlayerbotAI;
 class GroupRitualTrigger : public SpellTrigger
 {
 public:
+    /// For the spell with this name.
     GroupRitualTrigger(PlayerbotAI* botAI, std::string const spell) : SpellTrigger(botAI, spell, 10) {}
 
+    /// Yes when enough members need it and can help.
     bool IsActive() override;
 };
 
@@ -24,8 +26,10 @@ public:
 class CanJoinGroupRitualTrigger : public Trigger
 {
 public:
+    /// The trigger "can join group ritual" of a bot.
     CanJoinGroupRitualTrigger(PlayerbotAI* botAI) : Trigger(botAI, "can join group ritual", 2) {}
 
+    /// Yes when there is a portal.
     bool IsActive() override;
 };
 
@@ -33,8 +37,10 @@ public:
 class CanUseGroupRitualTrigger : public Trigger
 {
 public:
+    /// The trigger "can use group ritual" of a bot.
     CanUseGroupRitualTrigger(PlayerbotAI* botAI) : Trigger(botAI, "can use group ritual", 5) {}
 
+    /// Yes when there is one.
     bool IsActive() override;
 };
 
@@ -42,8 +48,10 @@ public:
 class InGroupRitualTrigger : public Trigger
 {
 public:
+    /// The trigger "in group ritual" of a bot.
     InGroupRitualTrigger(PlayerbotAI* botAI) : Trigger(botAI, "in group ritual") {}
 
+    /// Yes while it casts or helps.
     bool IsActive() override;
 };
 

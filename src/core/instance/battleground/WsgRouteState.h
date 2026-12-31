@@ -19,6 +19,7 @@ typedef void (*BattleBotWaypointFunc)();
 /// One point of a fixed path, and what the bot does there.
 struct BattleBotWaypoint
 {
+    /// `func`: what the bot does there, or nullptr.
     BattleBotWaypoint(float x_, float y_, float z_, BattleBotWaypointFunc func) : x(x_), y(y_), z(z_), pFunc(func) {};
 
     float x = 0.0f;
@@ -62,6 +63,7 @@ struct WsgRouteState
 class WsgRouteStateValue : public ManualSetValue<WsgRouteState>
 {
 public:
+    /// The value of a bot.
     WsgRouteStateValue(PlayerbotAI* botAI) : ManualSetValue<WsgRouteState>(botAI, {}, "wsg route") {}
 };
 

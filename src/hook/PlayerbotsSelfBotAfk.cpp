@@ -17,11 +17,13 @@
 class PlayerbotsSelfBotAfkServerScript : public ServerScript
 {
 public:
+    /// The one "PlayerbotsSelfBotAfkServerScript" of a bot.
     PlayerbotsSelfBotAfkServerScript()
         : ServerScript("PlayerbotsSelfBotAfkServerScript", {SERVERHOOK_CAN_PACKET_RECEIVE})
     {
     }
 
+    /// Answers "no" to the client that wants to log out because its player is away.
     bool CanPacketReceive(WorldSession* session, WorldPacket const& packet) override
     {
         if (packet.GetOpcode() != CMSG_LOGOUT_REQUEST)
@@ -46,6 +48,7 @@ public:
     }
 };
 
+/// Registers the script.
 void AddPlayerbotsSelfBotAfkScripts()
 {
     new PlayerbotsSelfBotAfkServerScript();

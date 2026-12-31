@@ -16,10 +16,13 @@ class Unit;
 class WorldBuffAction : public Action
 {
 public:
+    /// The action "world buff" of a bot.
     WorldBuffAction(PlayerbotAI* botAI) : Action(botAI, "world buff") {}
 
+    /// Gives those that are missing.
     bool Execute(Event event) override;
 
+    /// The buffs from the settings that fit to this class, build and level, and are not there.
     static std::vector<uint32> NeedWorldBuffs(Unit* unit);
 };
 

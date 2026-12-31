@@ -26,7 +26,8 @@ constexpr uint32 WEAPON_TRIES_FAILED_WAIT = MINUTE * IN_MILLISECONDS;
 
 constexpr uint32 FAILED_SPOT_WAIT = MINUTE * IN_MILLISECONDS;
 
-// With an order to attack, or when only its player is attacked, the bot is not in combat yet, but it needs its weapons.
+/// With an order to attack, or when only its player is attacked, the bot is not in combat yet, but it needs its
+/// weapons.
 bool IsFighting(PlayerbotAI* botAI)
 {
     Player const* bot = botAI->GetBot();

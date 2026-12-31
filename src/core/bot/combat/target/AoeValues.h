@@ -20,8 +20,10 @@ class PlayerbotAI;
 class AoePositionValue : public CalculatedValue<WorldLocation>
 {
 public:
+    /// The value "aoe position" of a bot.
     AoePositionValue(PlayerbotAI* botAI) : CalculatedValue<WorldLocation>(botAI, "aoe position") {}
 
+    /// An empty place when nobody is there.
     WorldLocation Calculate() override;
 };
 
@@ -29,8 +31,10 @@ public:
 class AoeCountValue : public CalculatedValue<uint8>
 {
 public:
+    /// The value "aoe count" of a bot.
     AoeCountValue(PlayerbotAI* botAI) : CalculatedValue<uint8>(botAI, "aoe count") {}
 
+    /// 0 when nobody is there.
     uint8 Calculate() override;
 };
 
@@ -38,14 +42,17 @@ public:
 class HasAreaDebuffValue : public BoolCalculatedValue, public Qualified
 {
 public:
+    /// The value "has area debuff" of a bot.
     HasAreaDebuffValue(PlayerbotAI* botAI) : BoolCalculatedValue(botAI, "has area debuff") {}
 
+    /// The unit that the parameter names.
     Unit* GetTarget()
     {
         AiObjectContext* ctx = AiObject::context;
 
         return ctx->GetValue<Unit*>(qualifier)->Get();
     }
+    /// Yes when there is one.
     virtual bool Calculate();
 };
 
@@ -53,8 +60,10 @@ public:
 class AreaDebuffValue : public CalculatedValue<Aura*>
 {
 public:
+    /// The value "area debuff" of a bot.
     AreaDebuffValue(PlayerbotAI* botAI) : CalculatedValue<Aura*>(botAI, "area debuff", 1) {}
 
+    /// nullptr when there is none.
     Aura* Calculate() override;
 };
 
@@ -69,8 +78,10 @@ struct Hazard
 class HazardsValue : public CalculatedValue<std::vector<Hazard>>
 {
 public:
+    /// The value "hazards" of a bot, looked up again after 1 second.
     HazardsValue(PlayerbotAI* botAI) : CalculatedValue<std::vector<Hazard>>(botAI, "hazards", 1 * IN_MILLISECONDS) {}
 
+    /// Where each of them is, and how far it reaches.
     std::vector<Hazard> Calculate() override;
 };
 
@@ -89,8 +100,10 @@ struct RingCast
 class RingCastValue : public CalculatedValue<RingCast>
 {
 public:
+    /// The value "ring cast" of a bot.
     RingCastValue(PlayerbotAI* botAI) : CalculatedValue<RingCast>(botAI, "ring cast", 1) {}
 
+    /// The caster is empty when there is none.
     RingCast Calculate() override;
 };
 

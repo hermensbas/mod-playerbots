@@ -16,8 +16,10 @@ class PlayerbotAI;
 class CombatStartTrigger : public Trigger
 {
 public:
+    /// The trigger "combat start" of a bot.
     CombatStartTrigger(PlayerbotAI* botAI) : Trigger(botAI, "combat start") {}
 
+    /// Yes once, when the first attacker comes.
     bool IsActive() override;
 
 private:

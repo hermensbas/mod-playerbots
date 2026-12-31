@@ -17,8 +17,10 @@ struct GraveyardStruct;
 class ReviveFromCorpseAction : public MovementAction
 {
 public:
+    /// The action "revive from corpse" of a bot.
     ReviveFromCorpseAction(PlayerbotAI* botAI) : MovementAction(botAI, "revive from corpse") {}
 
+    /// Comes back to life, when it is near enough and waited long enough.
     bool Execute(Event event) override;
 };
 
@@ -26,9 +28,12 @@ public:
 class FindCorpseAction : public MovementAction
 {
 public:
+    /// The action "find corpse" of a bot.
     FindCorpseAction(PlayerbotAI* botAI) : MovementAction(botAI, "find corpse") {}
 
+    /// Runs there, or goes to a spirit healer when that takes too long.
     bool Execute(Event event) override;
+    /// Yes when there is a body.
     bool isUseful() override;
 };
 
@@ -36,11 +41,16 @@ public:
 class SpiritHealerAction : public MovementAction
 {
 public:
+    /// Its name is "spirit healer", unless a class that builds on it gives another one.
     SpiritHealerAction(PlayerbotAI* botAI, std::string const name = "spirit healer") : MovementAction(botAI, name) {}
 
+    /// The graveyard near the place where the bot wants to go, or nullptr.
     GraveyardStruct const* GetGraveNearDestination();
+    /// The nearest graveyard: to its leader, or to its body. `startZone`: one of the zone where it began.
     GraveyardStruct const* GetGrave(bool startZone);
+    /// Teleports the ghost there, and brings it back to life.
     bool Execute(Event event) override;
+    /// Yes for a ghost.
     bool isUseful() override;
 };
 

@@ -43,6 +43,7 @@ constexpr float SPOT_HEIGHT_DIFFERENCE_MAX = 2.5f;
 constexpr float WADE_DEPTH_MAX = 0.8f;
 constexpr uint32 TELL_AGAIN_TIME = 5 * MINUTE * IN_MILLISECONDS;
 
+/// Puts a weapon in this hand, as a client does.
 void EquipWeapon(Player* bot, Item* item, uint8 slot)
 {
     WorldPacket packet(CMSG_AUTOEQUIP_ITEM_SLOT, 9);

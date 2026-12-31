@@ -15,8 +15,10 @@
 class AuctionShortcutAction : public Action
 {
 public:
+    /// The action "ah" of a bot.
     AuctionShortcutAction(PlayerbotAI* botAI) : Action(botAI, "ah") {}
 
+    /// Gives it to the action "auction".
     bool Execute(Event event) override
     {
         std::string const text = event.getParam();

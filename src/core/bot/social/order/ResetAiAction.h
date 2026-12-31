@@ -16,14 +16,17 @@ class PlayerbotAI;
 class ResetAiAction : public Action
 {
 public:
+    /// `isFull`: also forgets all that the player told it.
     ResetAiAction(PlayerbotAI* botAI, bool isFull = true)
         : Action(botAI, isFull ? "reset botAI" : "reset ai soft"), _isFull(isFull)
     {
     }
 
+    /// Gives the bot the strategies that it had at the beginning.
     bool Execute(Event event) override;
 
 private:
+    /// Forgets all that the player told it.
     void ResetValues();
 
     bool const _isFull;
@@ -33,8 +36,10 @@ private:
 class ResetAction : public Action
 {
 public:
+    /// The action "reset" of a bot.
     ResetAction(PlayerbotAI* botAI) : Action(botAI, "reset") {}
 
+    /// Forgets what it does.
     bool Execute(Event event) override;
 };
 

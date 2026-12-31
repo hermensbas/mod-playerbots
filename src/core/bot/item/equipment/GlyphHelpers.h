@@ -26,14 +26,14 @@ struct WantedGlyph
     uint8 slot;
 };
 
-// The glyphs of its build that the bot does not have yet, for a slot that is free or has a glyph that it does not want.
-// The most important one first. Nothing with the cheat, or when the player chose the glyphs.
+/// The glyphs of its build that the bot does not have yet, for a slot that is free or has a glyph that it does not
+/// want. The most important one first. Nothing with the cheat, or when the player chose the glyphs.
 std::vector<WantedGlyph> GetMissing(PlayerbotAI* botAI);
-// The number of the glyph in the item (GlyphProperties.dbc), or 0.
+/// The number of the glyph in the item (GlyphProperties.dbc), or 0.
 uint32 GetGlyph(ItemTemplate const* proto);
-// A slot for this kind of glyph: a free one, or else the first. MAX_GLYPH_SLOT_INDEX when there is none.
+/// A slot for this kind of glyph: a free one, or else the first. MAX_GLYPH_SLOT_INDEX when there is none.
 uint8 FindSlot(PlayerbotAI* botAI, uint32 glyph);
-// As the client does it. The item is gone after the cast.
+/// As the client does it. The item is gone after the cast.
 bool Use(PlayerbotAI* botAI, Item* item, uint8 slot);
 }  // namespace GlyphHelpers
 

@@ -20,13 +20,18 @@ class WorldPacket;
 class ExternalEventHelper
 {
 public:
+    /// For one bot.
     ExternalEventHelper(AiObjectContext* aiObjectContext) : aiObjectContext(aiObjectContext) {}
 
+    /// Gives an order from the chat to its trigger.
+    /// @return false when there is none
     bool ParseChatCommand(std::string const command, Player* owner = nullptr);
-    // The trigger of an order, and the text behind its name. Without a trigger: not an order.
+    /// The trigger of an order, and the text behind its name. Without a trigger: not an order.
     std::pair<Trigger*, std::string> FindOrder(std::string const& command);
-    // False: the trigger still has a packet that the bot did not think about.
+    /// False: the trigger still has a packet that the bot did not think about.
     bool HandlePacket(std::string const& triggerName, WorldPacket const& packet, Player* owner = nullptr);
+    /// Tells the trigger with this name that something happened.
+    /// @return false when there is none
     bool HandleCommand(std::string const name, std::string const param, Player* owner = nullptr);
 
 private:

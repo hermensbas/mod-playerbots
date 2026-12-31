@@ -16,9 +16,12 @@ class PlayerbotAI;
 class SummonAction : public MovementAction
 {
 public:
+    /// Its name is "summon", unless a class that builds on it gives another one.
     SummonAction(PlayerbotAI* botAI, std::string const name = "summon") : MovementAction(botAI, name) {}
 
+    /// Comes to its player.
     bool Execute(Event event) override;
+    /// Teleports this one to a free place near the other one. `preserveAuras`: food and other effects go on.
     bool Teleport(Player* summoner, Player* player, bool preserveAuras);
 };
 
@@ -26,8 +29,10 @@ public:
 class UseMeetingStoneAction : public SummonAction
 {
 public:
+    /// The action "use meeting stone" of a bot.
     UseMeetingStoneAction(PlayerbotAI* botAI) : SummonAction(botAI, "use meeting stone") {}
 
+    /// Comes to its player.
     bool Execute(Event event) override;
 };
 
@@ -35,8 +40,10 @@ public:
 class AcceptSummonAction : public Action
 {
 public:
+    /// The action "accept summon" of a bot.
     AcceptSummonAction(PlayerbotAI* botAI) : Action(botAI, "accept summon") {}
 
+    /// Says yes.
     bool Execute(Event event) override;
 };
 

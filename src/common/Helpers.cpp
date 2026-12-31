@@ -13,9 +13,6 @@
 #include <string>
 #include <vector>
 
-/**
- * Case-insensitive substring search.
- */
 char* strstri(char const* haystack, char const* needle)
 {
     if (!*needle)
@@ -48,35 +45,23 @@ char* strstri(char const* haystack, char const* needle)
     return 0;
 }
 
-/**
- * Trim whitespace from the left side of a string (in place).
- */
 std::string& ltrim(std::string& s)
 {
     s.erase(s.begin(), std::find_if(s.begin(), s.end(), [](int c) { return !std::isspace(c); }));
     return s;
 }
 
-/**
- * Trim whitespace from the right side of a string (in place).
- */
 std::string& rtrim(std::string& s)
 {
     s.erase(std::find_if(s.rbegin(), s.rend(), [](int c) { return !std::isspace(c); }).base(), s.end());
     return s;
 }
 
-/**
- * Trim whitespace from both ends of a string (in place).
- */
 std::string& trim(std::string& s)
 {
     return ltrim(rtrim(s));
 }
 
-/**
- * Split a string using a C-string delimiter.
- */
 void split(std::vector<std::string>& dest, std::string const str, char const* delim)
 {
     // Not with strtok: it keeps its place in a variable that all map threads share.
@@ -89,9 +74,6 @@ void split(std::vector<std::string>& dest, std::string const str, char const* de
     }
 }
 
-/**
- * Split a string using a single character delimiter.
- */
 std::vector<std::string>& split(std::string const s, char delim, std::vector<std::string>& elems)
 {
     std::stringstream ss(s);
@@ -105,9 +87,6 @@ std::vector<std::string>& split(std::string const s, char delim, std::vector<std
     return elems;
 }
 
-/**
- * Split a string using a single character delimiter.
- */
 std::vector<std::string> split(std::string const s, char delim)
 {
     std::vector<std::string> elems;

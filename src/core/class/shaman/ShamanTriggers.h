@@ -43,7 +43,9 @@ const uint32 SPELL_CALL_OF_THE_ELEMENTS = 66842;
 class MainHandWeaponNoImbueTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "main hand".
     MainHandWeaponNoImbueTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "main hand", 1) {}
+    /// Yes when there is none.
     virtual bool IsActive();
 };
 
@@ -51,7 +53,9 @@ public:
 class OffHandWeaponNoImbueTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "off hand".
     OffHandWeaponNoImbueTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "off hand", 1) {}
+    /// Yes when there is none. A shield does not count.
     virtual bool IsActive();
 };
 
@@ -59,7 +63,9 @@ public:
 class WaterShieldTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "water shield".
     WaterShieldTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "water shield") {}
+    /// Yes when it is gone.
     bool IsActive() override;
 };
 
@@ -67,6 +73,7 @@ public:
 class LightningShieldTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "lightning shield".
     LightningShieldTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "lightning shield") {}
 };
 
@@ -74,8 +81,10 @@ public:
 class WaterWalkingTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "water walking".
     WaterWalkingTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "water walking", 7) {}
 
+    /// Yes when it is so.
     bool IsActive() override;
 };
 
@@ -83,8 +92,10 @@ public:
 class WaterBreathingTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "water breathing".
     WaterBreathingTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "water breathing", 10 * IN_MILLISECONDS) {}
 
+    /// Yes when it is so.
     bool IsActive() override;
 };
 
@@ -92,8 +103,10 @@ public:
 class WaterWalkingOnPartyTrigger : public BuffOnPartyTrigger
 {
 public:
+    /// The trigger for "water walking".
     WaterWalkingOnPartyTrigger(PlayerbotAI* botAI) : BuffOnPartyTrigger(botAI, "water walking", 4 * IN_MILLISECONDS) {}
 
+    /// Yes when it is so.
     bool IsActive() override;
 };
 
@@ -101,10 +114,12 @@ public:
 class WaterBreathingOnPartyTrigger : public BuffOnPartyTrigger
 {
 public:
+    /// The trigger for "water breathing".
     WaterBreathingOnPartyTrigger(PlayerbotAI* botAI) : BuffOnPartyTrigger(botAI, "water breathing", 4 * IN_MILLISECONDS)
     {
     }
 
+    /// Yes when it is so.
     bool IsActive() override;
 };
 
@@ -114,6 +129,7 @@ public:
 class HeroismTrigger : public BoostTrigger
 {
 public:
+    /// The trigger "heroism" of a bot.
     HeroismTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "heroism") {}
 };
 
@@ -121,6 +137,7 @@ public:
 class BloodlustTrigger : public BoostTrigger
 {
 public:
+    /// The trigger "bloodlust" of a bot.
     BloodlustTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "bloodlust") {}
 };
 
@@ -128,8 +145,10 @@ public:
 class ElementalMasteryTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "elemental mastery".
     ElementalMasteryTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "elemental mastery") {}
 
+    /// Yes when it is so.
     bool IsActive() override;
 };
 
@@ -137,7 +156,9 @@ public:
 class ShamanNaturesSwiftnessActiveTrigger : public Trigger
 {
 public:
+    /// The trigger "nature's swiftness active" of a bot.
     ShamanNaturesSwiftnessActiveTrigger(PlayerbotAI* botAI) : Trigger(botAI, "nature's swiftness active") {}
+    /// Yes when it is so.
     bool IsActive() override { return botAI->HasAura("nature's swiftness", bot); }
 };
 
@@ -145,8 +166,10 @@ public:
 class SpiritWalkTrigger : public Trigger
 {
 public:
+    /// The trigger "spirit walk ready" of a bot.
     SpiritWalkTrigger(PlayerbotAI* botAI) : Trigger(botAI, "spirit walk ready") {}
 
+    /// Yes when something holds the shaman and the wolves are there.
     bool IsActive() override;
 
 private:
@@ -157,6 +180,7 @@ private:
 class FireElementalTotemTrigger : public BoostTrigger
 {
 public:
+    /// The trigger "fire elemental totem" of a bot.
     FireElementalTotemTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "fire elemental totem") {}
 };
 
@@ -166,6 +190,7 @@ public:
 class WindShearInterruptSpellTrigger : public InterruptSpellTrigger
 {
 public:
+    /// The trigger for "wind shear".
     WindShearInterruptSpellTrigger(PlayerbotAI* botAI) : InterruptSpellTrigger(botAI, "wind shear") {}
 };
 
@@ -173,6 +198,7 @@ public:
 class WindShearInterruptEnemyHealerSpellTrigger : public InterruptEnemyHealerTrigger
 {
 public:
+    /// The trigger for "wind shear".
     WindShearInterruptEnemyHealerSpellTrigger(PlayerbotAI* botAI) : InterruptEnemyHealerTrigger(botAI, "wind shear") {}
 };
 
@@ -180,6 +206,7 @@ public:
 class PurgeTrigger : public TargetAuraDispelTrigger
 {
 public:
+    /// The trigger for "purge".
     PurgeTrigger(PlayerbotAI* botAI) : TargetAuraDispelTrigger(botAI, "purge", DISPEL_MAGIC) {}
 };
 
@@ -189,6 +216,7 @@ CC_TRIGGER(HexTrigger, "hex");
 class CleanseSpiritPoisonTrigger : public NeedCureTrigger
 {
 public:
+    /// The trigger "cleanse spirit" of a bot.
     CleanseSpiritPoisonTrigger(PlayerbotAI* botAI) : NeedCureTrigger(botAI, "cleanse spirit", DISPEL_POISON) {}
 };
 
@@ -196,6 +224,7 @@ public:
 class PartyMemberCleanseSpiritPoisonTrigger : public PartyMemberNeedCureTrigger
 {
 public:
+    /// The trigger "cleanse spirit" of a bot.
     PartyMemberCleanseSpiritPoisonTrigger(PlayerbotAI* botAI)
         : PartyMemberNeedCureTrigger(botAI, "cleanse spirit", DISPEL_POISON)
     {
@@ -206,6 +235,7 @@ public:
 class CleanseSpiritCurseTrigger : public NeedCureTrigger
 {
 public:
+    /// The trigger "cleanse spirit" of a bot.
     CleanseSpiritCurseTrigger(PlayerbotAI* botAI) : NeedCureTrigger(botAI, "cleanse spirit", DISPEL_CURSE) {}
 };
 
@@ -213,6 +243,7 @@ public:
 class PartyMemberCleanseSpiritCurseTrigger : public PartyMemberNeedCureTrigger
 {
 public:
+    /// The trigger "cleanse spirit" of a bot.
     PartyMemberCleanseSpiritCurseTrigger(PlayerbotAI* botAI)
         : PartyMemberNeedCureTrigger(botAI, "cleanse spirit", DISPEL_CURSE)
     {
@@ -223,6 +254,7 @@ public:
 class CleanseSpiritDiseaseTrigger : public NeedCureTrigger
 {
 public:
+    /// The trigger "cleanse spirit" of a bot.
     CleanseSpiritDiseaseTrigger(PlayerbotAI* botAI) : NeedCureTrigger(botAI, "cleanse spirit", DISPEL_DISEASE) {}
 };
 
@@ -230,6 +262,7 @@ public:
 class PartyMemberCleanseSpiritDiseaseTrigger : public PartyMemberNeedCureTrigger
 {
 public:
+    /// The trigger "cleanse spirit" of a bot.
     PartyMemberCleanseSpiritDiseaseTrigger(PlayerbotAI* botAI)
         : PartyMemberNeedCureTrigger(botAI, "cleanse spirit", DISPEL_DISEASE)
     {
@@ -242,6 +275,7 @@ public:
 class FrostShockSnareTrigger : public SnarePlayerTrigger
 {
 public:
+    /// The trigger "frost shock" of a bot.
     FrostShockSnareTrigger(PlayerbotAI* botAI) : SnarePlayerTrigger(botAI, "frost shock") {}
 };
 
@@ -249,6 +283,7 @@ public:
 class MaelstromWeaponTrigger : public HasAuraStackTrigger
 {
 public:
+    /// `stack`: how many.
     MaelstromWeaponTrigger(PlayerbotAI* botAI, int stack = 5) : HasAuraStackTrigger(botAI, "maelstrom weapon", stack) {}
 };
 
@@ -256,7 +291,9 @@ public:
 class FlameShockTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "flame shock".
     FlameShockTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "flame shock", 1, true, 6.0f) {}
+    /// Yes when it is gone, also when the enemy dies soon.
     bool IsActive() override { return BuffTrigger::IsActive(); }
 };
 
@@ -264,8 +301,10 @@ public:
 class EarthShockExecuteTrigger : public Trigger
 {
 public:
+    /// The trigger "earth shock execute" of a bot.
     EarthShockExecuteTrigger(PlayerbotAI* botAI) : Trigger(botAI, "earth shock execute") {}
 
+    /// Yes when it is nearly dead.
     bool IsActive() override;
 };
 
@@ -273,6 +312,7 @@ public:
 class MaelstromWeapon5AndMediumAoeTrigger : public TwoTriggers
 {
 public:
+    /// The trigger "maelstrom weapon 5" of a bot.
     MaelstromWeapon5AndMediumAoeTrigger(PlayerbotAI* botAI) : TwoTriggers(botAI, "maelstrom weapon 5", "medium aoe") {}
 };
 
@@ -280,6 +320,7 @@ public:
 class MaelstromWeapon4AndMediumAoeTrigger : public TwoTriggers
 {
 public:
+    /// The trigger "maelstrom weapon 4" of a bot.
     MaelstromWeapon4AndMediumAoeTrigger(PlayerbotAI* botAI) : TwoTriggers(botAI, "maelstrom weapon 4", "medium aoe") {}
 };
 
@@ -287,6 +328,7 @@ public:
 class ChainLightningNoCdTrigger : public SpellNoCooldownTrigger
 {
 public:
+    /// The trigger for "chain lightning".
     ChainLightningNoCdTrigger(PlayerbotAI* botAI) : SpellNoCooldownTrigger(botAI, "chain lightning") {}
 };
 
@@ -296,6 +338,7 @@ public:
 class EarthShieldOnMainTankTrigger : public BuffOnMainTankTrigger
 {
 public:
+    /// The trigger for "earth shield".
     EarthShieldOnMainTankTrigger(PlayerbotAI* botAI) : BuffOnMainTankTrigger(botAI, "earth shield", false) {}
 };
 
@@ -305,11 +348,13 @@ public:
 class TotemTrigger : public Trigger
 {
 public:
+    /// `attackerCount`: from how many enemies on.
     TotemTrigger(PlayerbotAI* botAI, std::string const spell, uint32 attackerCount = 0)
         : Trigger(botAI, spell), attackerCount(attackerCount)
     {
     }
 
+    /// Yes when both are so.
     bool IsActive() override;
 
 protected:
@@ -320,7 +365,9 @@ protected:
 class CallOfTheElementsTrigger : public Trigger
 {
 public:
+    /// The trigger "call of the elements" of a bot.
     CallOfTheElementsTrigger(PlayerbotAI* botAI) : Trigger(botAI, "call of the elements") {}
+    /// Yes when at least two are missing.
     bool IsActive() override;
 };
 
@@ -328,7 +375,9 @@ public:
 class TotemicRecallTrigger : public Trigger
 {
 public:
+    /// The trigger "totemic recall" of a bot.
     TotemicRecallTrigger(PlayerbotAI* botAI) : Trigger(botAI, "totemic recall") {}
+    /// Yes when nobody needs them any more.
     bool IsActive() override;
 };
 
@@ -336,7 +385,9 @@ public:
 class NoEarthTotemTrigger : public Trigger
 {
 public:
+    /// The trigger "no earth totem" of a bot.
     NoEarthTotemTrigger(PlayerbotAI* botAI) : Trigger(botAI, "no earth totem") {}
+    /// Yes when it is missing, too far away, or not the one on the bar.
     bool IsActive() override;
 };
 
@@ -344,7 +395,9 @@ public:
 class NoFireTotemTrigger : public Trigger
 {
 public:
+    /// The trigger "no fire totem" of a bot.
     NoFireTotemTrigger(PlayerbotAI* botAI) : Trigger(botAI, "no fire totem") {}
+    /// Yes when it is missing, too far away, or not the one on the bar.
     bool IsActive() override;
 };
 
@@ -352,7 +405,9 @@ public:
 class NoWaterTotemTrigger : public Trigger
 {
 public:
+    /// The trigger "no water totem" of a bot.
     NoWaterTotemTrigger(PlayerbotAI* botAI) : Trigger(botAI, "no water totem") {}
+    /// Yes when it is missing, too far away, or not the one on the bar.
     bool IsActive() override;
 };
 
@@ -360,7 +415,9 @@ public:
 class NoAirTotemTrigger : public Trigger
 {
 public:
+    /// The trigger "no air totem" of a bot.
     NoAirTotemTrigger(PlayerbotAI* botAI) : Trigger(botAI, "no air totem") {}
+    /// Yes when it is missing, too far away, or not the one on the bar.
     bool IsActive() override;
 };
 
@@ -368,6 +425,7 @@ public:
 class CallOfTheElementsAndEnemyWithinMeleeTrigger : public TwoTriggers
 {
 public:
+    /// The trigger "call of the elements" of a bot.
     CallOfTheElementsAndEnemyWithinMeleeTrigger(PlayerbotAI* botAI)
         : TwoTriggers(botAI, "call of the elements", "enemy within melee")
     {
@@ -380,12 +438,13 @@ public:
 class SetTotemTrigger : public Trigger
 {
 public:
-    // Template constructor: infers N (size of the id array) at compile time
+    /// Template constructor: infers N (size of the id array) at compile time
     template <size_t N>
     SetTotemTrigger(PlayerbotAI* botAI, std::string const& spellName, const uint32 (&ids)[N], int actionButtonId)
         : Trigger(botAI, "set " + spellName), totemSpellIds(ids), totemSpellIdsCount(N), actionButtonId(actionButtonId)
     {
     }
+    /// Yes when it is so.
     bool IsActive() override;
 
 private:
@@ -398,6 +457,7 @@ private:
 class SetStrengthOfEarthTotemTrigger : public SetTotemTrigger
 {
 public:
+    /// The trigger for "strength of earth totem".
     SetStrengthOfEarthTotemTrigger(PlayerbotAI* botAI)
         : SetTotemTrigger(botAI, "strength of earth totem", STRENGTH_OF_EARTH_TOTEM, TOTEM_BAR_SLOT_EARTH)
     {
@@ -408,6 +468,7 @@ public:
 class SetStoneskinTotemTrigger : public SetTotemTrigger
 {
 public:
+    /// The trigger for "stoneskin totem".
     SetStoneskinTotemTrigger(PlayerbotAI* botAI)
         : SetTotemTrigger(botAI, "stoneskin totem", STONESKIN_TOTEM, TOTEM_BAR_SLOT_EARTH)
     {
@@ -418,6 +479,7 @@ public:
 class SetTremorTotemTrigger : public SetTotemTrigger
 {
 public:
+    /// The trigger for "tremor totem".
     SetTremorTotemTrigger(PlayerbotAI* botAI)
         : SetTotemTrigger(botAI, "tremor totem", TREMOR_TOTEM, TOTEM_BAR_SLOT_EARTH)
     {
@@ -428,6 +490,7 @@ public:
 class SetEarthbindTotemTrigger : public SetTotemTrigger
 {
 public:
+    /// The trigger for "earthbind totem".
     SetEarthbindTotemTrigger(PlayerbotAI* botAI)
         : SetTotemTrigger(botAI, "earthbind totem", EARTHBIND_TOTEM, TOTEM_BAR_SLOT_EARTH)
     {
@@ -438,6 +501,7 @@ public:
 class SetSearingTotemTrigger : public SetTotemTrigger
 {
 public:
+    /// The trigger for "searing totem".
     SetSearingTotemTrigger(PlayerbotAI* botAI)
         : SetTotemTrigger(botAI, "searing totem", SEARING_TOTEM, TOTEM_BAR_SLOT_FIRE)
     {
@@ -448,6 +512,7 @@ public:
 class SetMagmaTotemTrigger : public SetTotemTrigger
 {
 public:
+    /// The trigger for "magma totem".
     SetMagmaTotemTrigger(PlayerbotAI* botAI) : SetTotemTrigger(botAI, "magma totem", MAGMA_TOTEM, TOTEM_BAR_SLOT_FIRE)
     {
     }
@@ -457,6 +522,7 @@ public:
 class SetFlametongueTotemTrigger : public SetTotemTrigger
 {
 public:
+    /// The trigger for "flametongue totem".
     SetFlametongueTotemTrigger(PlayerbotAI* botAI)
         : SetTotemTrigger(botAI, "flametongue totem", FLAMETONGUE_TOTEM, TOTEM_BAR_SLOT_FIRE)
     {
@@ -467,6 +533,7 @@ public:
 class SetTotemOfWrathTrigger : public SetTotemTrigger
 {
 public:
+    /// The trigger for "totem of wrath".
     SetTotemOfWrathTrigger(PlayerbotAI* botAI)
         : SetTotemTrigger(botAI, "totem of wrath", TOTEM_OF_WRATH, TOTEM_BAR_SLOT_FIRE)
     {
@@ -477,6 +544,7 @@ public:
 class SetFrostResistanceTotemTrigger : public SetTotemTrigger
 {
 public:
+    /// The trigger for "frost resistance totem".
     SetFrostResistanceTotemTrigger(PlayerbotAI* botAI)
         : SetTotemTrigger(botAI, "frost resistance totem", FROST_RESISTANCE_TOTEM, TOTEM_BAR_SLOT_FIRE)
     {
@@ -487,6 +555,7 @@ public:
 class SetHealingStreamTotemTrigger : public SetTotemTrigger
 {
 public:
+    /// The trigger for "healing stream totem".
     SetHealingStreamTotemTrigger(PlayerbotAI* botAI)
         : SetTotemTrigger(botAI, "healing stream totem", HEALING_STREAM_TOTEM, TOTEM_BAR_SLOT_WATER)
     {
@@ -497,6 +566,7 @@ public:
 class SetManaSpringTotemTrigger : public SetTotemTrigger
 {
 public:
+    /// The trigger for "mana spring totem".
     SetManaSpringTotemTrigger(PlayerbotAI* botAI)
         : SetTotemTrigger(botAI, "mana spring totem", MANA_SPRING_TOTEM, TOTEM_BAR_SLOT_WATER)
     {
@@ -507,6 +577,7 @@ public:
 class SetCleansingTotemTrigger : public SetTotemTrigger
 {
 public:
+    /// The trigger for "cleansing totem".
     SetCleansingTotemTrigger(PlayerbotAI* botAI)
         : SetTotemTrigger(botAI, "cleansing totem", CLEANSING_TOTEM, TOTEM_BAR_SLOT_WATER)
     {
@@ -517,6 +588,7 @@ public:
 class SetFireResistanceTotemTrigger : public SetTotemTrigger
 {
 public:
+    /// The trigger for "fire resistance totem".
     SetFireResistanceTotemTrigger(PlayerbotAI* botAI)
         : SetTotemTrigger(botAI, "fire resistance totem", FIRE_RESISTANCE_TOTEM, TOTEM_BAR_SLOT_WATER)
     {
@@ -527,6 +599,7 @@ public:
 class SetWrathOfAirTotemTrigger : public SetTotemTrigger
 {
 public:
+    /// The trigger for "wrath of air totem".
     SetWrathOfAirTotemTrigger(PlayerbotAI* botAI)
         : SetTotemTrigger(botAI, "wrath of air totem", WRATH_OF_AIR_TOTEM, TOTEM_BAR_SLOT_AIR)
     {
@@ -537,6 +610,7 @@ public:
 class SetWindfuryTotemTrigger : public SetTotemTrigger
 {
 public:
+    /// The trigger for "windfury totem".
     SetWindfuryTotemTrigger(PlayerbotAI* botAI)
         : SetTotemTrigger(botAI, "windfury totem", WINDFURY_TOTEM, TOTEM_BAR_SLOT_AIR)
     {
@@ -547,6 +621,7 @@ public:
 class SetNatureResistanceTotemTrigger : public SetTotemTrigger
 {
 public:
+    /// The trigger for "nature resistance totem".
     SetNatureResistanceTotemTrigger(PlayerbotAI* botAI)
         : SetTotemTrigger(botAI, "nature resistance totem", NATURE_RESISTANCE_TOTEM, TOTEM_BAR_SLOT_AIR)
     {
@@ -557,6 +632,7 @@ public:
 class SetGroundingTotemTrigger : public SetTotemTrigger
 {
 public:
+    /// The trigger for "grounding totem".
     SetGroundingTotemTrigger(PlayerbotAI* botAI)
         : SetTotemTrigger(botAI, "grounding totem", GROUNDING_TOTEM, TOTEM_BAR_SLOT_AIR)
     {

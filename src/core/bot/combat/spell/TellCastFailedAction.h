@@ -15,8 +15,10 @@ class PlayerbotAI;
 class TellSpellAction : public Action
 {
 public:
+    /// The action "spell" of a bot.
     TellSpellAction(PlayerbotAI* botAI) : Action(botAI, "spell") {}
 
+    /// Shows it.
     bool Execute(Event event) override;
 };
 

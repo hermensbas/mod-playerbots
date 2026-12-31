@@ -15,9 +15,12 @@ class PlayerbotAI;
 class RTSCStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     RTSCStrategy(PlayerbotAI* botAI);
 
+    /// Its name: "rtsc".
     std::string const getName() override { return "rtsc"; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 

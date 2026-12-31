@@ -15,12 +15,17 @@ class PlayerbotAI;
 class BalanceDruidStrategy : public GenericDruidStrategy
 {
 public:
+    /// The strategy of a bot.
     BalanceDruidStrategy(PlayerbotAI* botAI);
 
 public:
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "balance".
     std::string const getName() override { return "balance"; }
+    /// What it does when nothing else is needed: "starfire" and "wrath".
     std::vector<NextAction> getDefaultActions() override;
+    /// What it is for: damage, ranged combat.
     uint32 GetType() const override { return STRATEGY_TYPE_DPS | STRATEGY_TYPE_RANGED; }
 };
 

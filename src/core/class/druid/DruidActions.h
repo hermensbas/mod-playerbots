@@ -18,6 +18,7 @@ class Unit;
 class CastFaerieFireAction : public CastDebuffSpellAction
 {
 public:
+    /// For the spell "faerie fire".
     CastFaerieFireAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "faerie fire") {}
 };
 
@@ -25,6 +26,7 @@ public:
 class CastFaerieFireFeralAction : public CastSpellAction
 {
 public:
+    /// For the spell "faerie fire (feral)".
     CastFaerieFireFeralAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "faerie fire (feral)") {}
 };
 
@@ -32,6 +34,7 @@ public:
 class CastRegrowthAction : public CastHealingSpellAction
 {
 public:
+    /// For the spell "regrowth".
     CastRegrowthAction(PlayerbotAI* botAI) : CastHealingSpellAction(botAI, "regrowth") {}
 };
 
@@ -39,6 +42,7 @@ public:
 class CastHealingTouchAction : public CastHealingSpellAction
 {
 public:
+    /// For the spell "healing touch".
     CastHealingTouchAction(PlayerbotAI* botAI) : CastHealingSpellAction(botAI, "healing touch") {}
 };
 
@@ -46,6 +50,7 @@ public:
 class CastRejuvenationOnPartyAction : public HealPartyMemberAction
 {
 public:
+    /// For the spell "rejuvenation".
     CastRejuvenationOnPartyAction(PlayerbotAI* botAI)
         : HealPartyMemberAction(botAI, "rejuvenation", 15.0f, HealingManaEfficiency::VERY_HIGH)
     {
@@ -56,6 +61,7 @@ public:
 class CastRegrowthOnPartyAction : public HealPartyMemberAction
 {
 public:
+    /// For the spell "regrowth".
     CastRegrowthOnPartyAction(PlayerbotAI* botAI)
         : HealPartyMemberAction(botAI, "regrowth", 35.0f, HealingManaEfficiency::HIGH)
     {
@@ -66,6 +72,7 @@ public:
 class CastHealingTouchOnPartyAction : public HealPartyMemberAction
 {
 public:
+    /// For the spell "healing touch".
     CastHealingTouchOnPartyAction(PlayerbotAI* botAI)
         : HealPartyMemberAction(botAI, "healing touch", 50.0f, HealingManaEfficiency::MEDIUM)
     {
@@ -76,8 +83,10 @@ public:
 class CastReviveAction : public ResurrectPartyMemberAction
 {
 public:
+    /// The action "revive" of a bot.
     CastReviveAction(PlayerbotAI* botAI) : ResurrectPartyMemberAction(botAI, "revive") {}
 
+    /// Before it: "caster form".
     std::vector<NextAction> getPrerequisites() override;
 };
 
@@ -85,9 +94,12 @@ public:
 class CastRebirthAction : public ResurrectPartyMemberAction
 {
 public:
+    /// The action "rebirth" of a bot.
     CastRebirthAction(PlayerbotAI* botAI) : ResurrectPartyMemberAction(botAI, "rebirth") {}
 
+    /// Before it: "caster form".
     std::vector<NextAction> getPrerequisites() override;
+    /// Yes when the member is near enough, and the player chose nobody.
     bool isUseful() override;
 };
 
@@ -95,6 +107,7 @@ public:
 class CastMarkOfTheWildAction : public GroupBuffSpellAction
 {
 public:
+    /// For the spell "mark of the wild".
     CastMarkOfTheWildAction(PlayerbotAI* botAI) : GroupBuffSpellAction(botAI, "mark of the wild") {}
 };
 
@@ -102,6 +115,7 @@ public:
 class CastMarkOfTheWildOnPartyAction : public GroupBuffOnPartyAction
 {
 public:
+    /// For the spell "mark of the wild".
     CastMarkOfTheWildOnPartyAction(PlayerbotAI* botAI) : GroupBuffOnPartyAction(botAI, "mark of the wild") {}
 };
 
@@ -109,6 +123,7 @@ public:
 class CastSurvivalInstinctsAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "survival instincts".
     CastSurvivalInstinctsAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "survival instincts") {}
 };
 
@@ -116,6 +131,7 @@ public:
 class CastFrenziedRegenerationAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "frenzied regeneration".
     CastFrenziedRegenerationAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "frenzied regeneration") {}
 };
 
@@ -123,8 +139,10 @@ public:
 class CastThornsAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "thorns".
     CastThornsAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "thorns") {}
 
+    /// Casts it.
     bool Execute(Event event) override;
 };
 
@@ -132,8 +150,10 @@ public:
 class CastThornsOnMainTankAction : public BuffOnMainTankAction
 {
 public:
+    /// For the spell "thorns".
     CastThornsOnMainTankAction(PlayerbotAI* botAI) : BuffOnMainTankAction(botAI, "thorns", false) {}
 
+    /// Casts it.
     bool Execute(Event event) override;
 };
 
@@ -141,8 +161,10 @@ public:
 class CastLifebloomOnMainTankAction : public BuffOnMainTankAction
 {
 public:
+    /// For the spell "lifebloom".
     CastLifebloomOnMainTankAction(PlayerbotAI* botAI) : BuffOnMainTankAction(botAI, "lifebloom", true) {}
 
+    /// Yes with fewer than three, or when it ends soon.
     bool isUseful() override;
 };
 
@@ -150,7 +172,9 @@ public:
 class CastWrathAction : public CastSpellAction
 {
 public:
+    /// For the spell "wrath".
     CastWrathAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "wrath") {}
+    /// Not during a lunar eclipse.
     bool isUseful() override;
 };
 
@@ -158,8 +182,10 @@ public:
 class CastStarfallAction : public CastSpellAction
 {
 public:
+    /// For the spell "starfall".
     CastStarfallAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "starfall") {}
 
+    /// Not when somebody who should not fight stands near.
     bool isUseful() override;
 };
 
@@ -167,7 +193,9 @@ public:
 class CastHurricaneAction : public CastSpellAction
 {
 public:
+    /// For the spell "hurricane".
     CastHurricaneAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "hurricane") {}
+    /// It makes threat for several enemies.
     ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
 };
 
@@ -177,8 +205,11 @@ inline constexpr uint32 SPELL_GLYPH_OF_TYPHOON = 62135;
 class CastTyphoonAction : public CastKnockbackSpellAction
 {
 public:
+    /// For the spell "typhoon".
     CastTyphoonAction(PlayerbotAI* botAI) : CastKnockbackSpellAction(botAI, "typhoon", SPELL_GLYPH_OF_TYPHOON) {}
+    /// It makes threat for several enemies.
     ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
+    /// Yes when the enemy is within 15 yards in front of the bot.
     bool isUseful() override;
 };
 
@@ -186,6 +217,7 @@ public:
 class CastMoonfireAction : public CastDebuffSpellAction
 {
 public:
+    /// For the spell "moonfire".
     CastMoonfireAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "moonfire", true) {}
 };
 
@@ -193,6 +225,7 @@ public:
 class CastInsectSwarmAction : public CastDebuffSpellAction
 {
 public:
+    /// For the spell "insect swarm".
     CastInsectSwarmAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "insect swarm", true) {}
 };
 
@@ -200,7 +233,9 @@ public:
 class CastStarfireAction : public CastSpellAction
 {
 public:
+    /// For the spell "starfire".
     CastStarfireAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "starfire") {}
+    /// Not during a solar eclipse.
     bool isUseful() override;
 };
 
@@ -208,6 +243,7 @@ public:
 class CastEntanglingRootsAction : public CastSpellAction
 {
 public:
+    /// For the spell "entangling roots".
     CastEntanglingRootsAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "entangling roots") {}
 };
 
@@ -215,7 +251,9 @@ public:
 class CastEntanglingRootsCcAction : public CastCrowdControlSpellAction
 {
 public:
+    /// For the spell "entangling roots".
     CastEntanglingRootsCcAction(PlayerbotAI* botAI) : CastCrowdControlSpellAction(botAI, "entangling roots") {}
+    /// Its target is the value "rti cc target".
     Value<Unit*>* GetTargetValue() override;
 };
 
@@ -223,7 +261,9 @@ public:
 class CastHibernateCcAction : public CastCrowdControlSpellAction
 {
 public:
+    /// For the spell "hibernate".
     CastHibernateCcAction(PlayerbotAI* botAI) : CastCrowdControlSpellAction(botAI, "hibernate") {}
+    /// Its target is the value "rti cc target".
     Value<Unit*>* GetTargetValue() override;
 };
 
@@ -231,6 +271,7 @@ public:
 class CastCyclonePlayerAction : public CastCrowdControlSpellAction
 {
 public:
+    /// For the spell "cyclone".
     CastCyclonePlayerAction(PlayerbotAI* botAI) : CastCrowdControlSpellAction(botAI, "cyclone") {}
 };
 
@@ -238,7 +279,9 @@ public:
 class CastCycloneCcAction : public CastCrowdControlSpellAction
 {
 public:
+    /// For the spell "cyclone".
     CastCycloneCcAction(PlayerbotAI* botAI) : CastCrowdControlSpellAction(botAI, "cyclone") {}
+    /// Its target is the value "rti cc target".
     Value<Unit*>* GetTargetValue() override;
 };
 
@@ -246,6 +289,7 @@ public:
 class CastNaturesGraspAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "nature's grasp".
     CastNaturesGraspAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "nature's grasp") {}
 };
 
@@ -253,6 +297,7 @@ public:
 class CastCurePoisonOnPartyAction : public CurePartyMemberAction
 {
 public:
+    /// The action "cure poison" of a bot.
     CastCurePoisonOnPartyAction(PlayerbotAI* botAI) : CurePartyMemberAction(botAI, "cure poison", DISPEL_POISON) {}
 };
 
@@ -260,10 +305,12 @@ public:
 class CastAbolishPoisonOnPartyAction : public CurePartyMemberAction
 {
 public:
+    /// The action "abolish poison" of a bot.
     CastAbolishPoisonOnPartyAction(PlayerbotAI* botAI) : CurePartyMemberAction(botAI, "abolish poison", DISPEL_POISON)
     {
     }
 
+    /// Cure Poison.
     std::vector<NextAction> getAlternatives() override;
 };
 
@@ -271,6 +318,7 @@ public:
 class CastBarkskinAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "barkskin".
     CastBarkskinAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "barkskin") {}
 };
 
@@ -278,9 +326,12 @@ public:
 class CastInnervateAction : public CastSpellAction
 {
 public:
+    /// For the spell "innervate".
     CastInnervateAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "innervate") {}
 
+    /// Its target is the value "self target".
     std::string const GetTargetName() override { return "self target"; }
+    /// Not when the player chose somebody.
     bool isUseful() override;
 };
 
@@ -288,10 +339,14 @@ public:
 class CastInnervateOnHealerAction : public CastSpellAction
 {
 public:
+    /// For the spell "innervate".
     CastInnervateOnHealerAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "innervate") {}
 
+    /// Its target is the value "healer low mana".
     std::string const GetTargetName() override { return "healer low mana"; }
+    /// Yes when it is ready, and the player chose nobody.
     bool isPossible() override;
+    /// Before it: "caster form".
     std::vector<NextAction> getPrerequisites() override;
 };
 
@@ -299,6 +354,7 @@ public:
 class CastTranquilityAction : public CastAoeHealSpellAction
 {
 public:
+    /// For the spell "tranquility".
     CastTranquilityAction(PlayerbotAI* botAI)
         : CastAoeHealSpellAction(botAI, "tranquility", 15.0f, HealingManaEfficiency::MEDIUM)
     {
@@ -309,6 +365,7 @@ public:
 class CastNaturesSwiftnessAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "nature's swiftness".
     CastNaturesSwiftnessAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "nature's swiftness") {}
 };
 
@@ -316,6 +373,7 @@ public:
 class CastWildGrowthOnPartyAction : public HealPartyMemberAction
 {
 public:
+    /// For the spell "wild growth".
     CastWildGrowthOnPartyAction(PlayerbotAI* botAI)
         : HealPartyMemberAction(botAI, "wild growth", 15.0f, HealingManaEfficiency::VERY_HIGH)
     {
@@ -326,6 +384,7 @@ public:
 class CastPartySwiftmendAction : public HealPartyMemberAction
 {
 public:
+    /// For the spell "swiftmend".
     CastPartySwiftmendAction(PlayerbotAI* botAI)
         : HealPartyMemberAction(botAI, "swiftmend", 15.0f, HealingManaEfficiency::MEDIUM)
     {
@@ -336,6 +395,7 @@ public:
 class CastPartyNourishAction : public HealPartyMemberAction
 {
 public:
+    /// For the spell "nourish".
     CastPartyNourishAction(PlayerbotAI* botAI)
         : HealPartyMemberAction(botAI, "nourish", 25.0f, HealingManaEfficiency::LOW)
     {
@@ -346,6 +406,7 @@ public:
 class CastDruidRemoveCurseOnPartyAction : public CurePartyMemberAction
 {
 public:
+    /// The action "remove curse" of a bot.
     CastDruidRemoveCurseOnPartyAction(PlayerbotAI* botAI) : CurePartyMemberAction(botAI, "remove curse", DISPEL_CURSE)
     {
     }
@@ -355,10 +416,12 @@ public:
 class CastInsectSwarmOnAttackerAction : public CastDebuffSpellOnAttackerAction
 {
 public:
+    /// For the spell "insect swarm".
     CastInsectSwarmOnAttackerAction(PlayerbotAI* botAI)
         : CastDebuffSpellOnAttackerAction(botAI, "insect swarm", true, 0.0f)
     {
     }
+    /// Yes when the attacker does not have it, also when it dies soon.
     bool isUseful() override { return CastAuraSpellAction::isUseful(); }
 };
 
@@ -366,7 +429,9 @@ public:
 class CastMoonfireOnAttackerAction : public CastDebuffSpellOnAttackerAction
 {
 public:
+    /// For the spell "moonfire".
     CastMoonfireOnAttackerAction(PlayerbotAI* botAI) : CastDebuffSpellOnAttackerAction(botAI, "moonfire", true, 0.0f) {}
+    /// Yes when the attacker does not have it, also when it dies soon.
     bool isUseful() override { return CastAuraSpellAction::isUseful(); }
 };
 
@@ -374,6 +439,7 @@ public:
 class CastEnrageAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "enrage".
     CastEnrageAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "enrage") {}
 };
 
@@ -381,6 +447,7 @@ public:
 class CastForceOfNatureAction : public CastSpellAction
 {
 public:
+    /// For the spell "force of nature".
     CastForceOfNatureAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "force of nature") {}
 };
 
@@ -390,12 +457,14 @@ inline constexpr uint32 BLANKET_TARGET_CACHE_MS = 200;
 class BlanketHotTargetValue : public CalculatedValue<ObjectGuid>, public Qualified
 {
 public:
+    /// The value "blanket hot target" of a bot.
     BlanketHotTargetValue(PlayerbotAI* botAI)
         : CalculatedValue<ObjectGuid>(botAI, "blanket hot target", BLANKET_TARGET_CACHE_MS)
     {
     }
 
 protected:
+    /// Tanks come first, then those who fight near the enemy.
     ObjectGuid Calculate() override;
 };
 
@@ -403,9 +472,12 @@ protected:
 class CastBlanketHotAction : public CastHealingSpellAction
 {
 public:
+    /// `spell`: the heal, such as Rejuvenation.
     CastBlanketHotAction(PlayerbotAI* botAI, std::string const& spell) : CastHealingSpellAction(botAI, spell) {}
 
+    /// The next member.
     Unit* GetTarget() override;
+    /// Yes when there is a member without it.
     bool isUseful() override;
 };
 
@@ -413,7 +485,9 @@ public:
 class CastRejuvenationBlanketAction : public CastBlanketHotAction
 {
 public:
+    /// For the spell "rejuvenation".
     CastRejuvenationBlanketAction(PlayerbotAI* botAI) : CastBlanketHotAction(botAI, "rejuvenation") {}
+    /// Its name: "rejuvenation blanket".
     std::string const getName() override { return "rejuvenation blanket"; }
 };
 
@@ -421,7 +495,9 @@ public:
 class CastWildGrowthBlanketAction : public CastBlanketHotAction
 {
 public:
+    /// For the spell "wild growth".
     CastWildGrowthBlanketAction(PlayerbotAI* botAI) : CastBlanketHotAction(botAI, "wild growth") {}
+    /// Its name: "wild growth blanket".
     std::string const getName() override { return "wild growth blanket"; }
 };
 
@@ -429,6 +505,7 @@ public:
 class EclipseSolarProcTimeValue : public ManualSetValue<time_t>
 {
 public:
+    /// The value of a bot.
     EclipseSolarProcTimeValue(PlayerbotAI* botAI) : ManualSetValue<time_t>(botAI, 0) {}
 };
 
@@ -436,6 +513,7 @@ public:
 class EclipseLunarProcTimeValue : public ManualSetValue<time_t>
 {
 public:
+    /// The value of a bot.
     EclipseLunarProcTimeValue(PlayerbotAI* botAI) : ManualSetValue<time_t>(botAI, 0) {}
 };
 

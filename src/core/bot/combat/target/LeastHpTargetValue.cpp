@@ -12,8 +12,10 @@
 class FindLeastHpTargetStrategy : public FindNonCcTargetStrategy
 {
 public:
+    /// The strategy of a bot.
     FindLeastHpTargetStrategy(PlayerbotAI* botAI) : FindNonCcTargetStrategy(botAI), minHealth(0) {}
 
+    /// Looks at one attacker.
     void CheckAttacker(Unit* attacker, ThreatManager* /*threatMgr*/) override
     {
         if (IsCcTarget(attacker))

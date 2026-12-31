@@ -17,8 +17,10 @@ class Unit;
 class CcTargetValue : public TargetValue, public Qualified
 {
 public:
+    /// Its name is "cc target", unless a class that builds on it gives another one.
     CcTargetValue(PlayerbotAI* botAI, std::string const name = "cc target") : TargetValue(botAI, name) {}
 
+    /// nullptr when there is none, or this spell already holds one.
     Unit* Calculate() override;
 };
 

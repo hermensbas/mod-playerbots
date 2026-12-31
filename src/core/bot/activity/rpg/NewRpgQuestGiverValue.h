@@ -15,10 +15,11 @@ class PlayerbotAI;
 class NewRpgQuestGiverValue : public ObjectGuidCalculatedValue
 {
 public:
-    // The search looks at all NPCs and objects around the bot and builds quest menus. Reset it after a talk, or when
-    // the bot gives up on a quest giver.
+    /// The search looks at all NPCs and objects around the bot and builds quest menus. Reset it after a talk, or when
+    /// the bot gives up on a quest giver.
     NewRpgQuestGiverValue(PlayerbotAI* botAI) : ObjectGuidCalculatedValue(botAI, "new rpg quest giver", 4000) {}
 
+    /// The nearest one that the bot can reach.
     ObjectGuid Calculate() override;
 };
 

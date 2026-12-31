@@ -16,8 +16,10 @@ class PlayerbotAI;
 class DistanceValue : public FloatCalculatedValue, public Qualified
 {
 public:
+    /// Its name is "distance", unless a class that builds on it gives another one.
     DistanceValue(PlayerbotAI* botAI, std::string const name = "distance") : FloatCalculatedValue(botAI, name) {}
 
+    /// The distance to the loot, the place or the unit that the parameter names.
     float Calculate() override;
 };
 
@@ -25,8 +27,10 @@ public:
 class FollowDistanceValue : public FloatCalculatedValue
 {
 public:
+    /// The value "follow distance" of a bot.
     FollowDistanceValue(PlayerbotAI* botAI) : FloatCalculatedValue(botAI, "follow distance", CHECK_INTERVAL) {}
 
+    /// The distance to that place.
     float Calculate() override;
 
 private:

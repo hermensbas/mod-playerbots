@@ -16,6 +16,7 @@ import subprocess
 import sys
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
 
 sys.dont_write_bytecode = True
 from cpp_reader import blank_comments_and_texts, read_scopes  # noqa: E402
@@ -39,7 +40,7 @@ def own_files():
             path = os.path.join(folder, name).replace(os.sep, '/')
             if name.endswith(('.cpp', '.h')) and not path.startswith(NOT_OURS):
                 files.append(path)
-    return sorted(files)
+    return tuple(sorted(files))
 
 
 def find_clang_format():
@@ -81,19 +82,45 @@ def format_files(files):
     sys.exit('clang-format does not come to an end.')
 
 
-def find_old_code(files):
-    """Counts everything that breaks a rule that clang-format cannot check: (rule, file, name) -> number."""
-    found = Counter()
+@lru_cache
+def read_files(files):
+    """Each file: its code without comments and texts, and its classes and functions."""
+    read = {}
     for path in files:
         with open(path, encoding='utf-8') as file:
             text = file.read()
-        name = os.path.basename(path)
         code = blank_comments_and_texts(text)
+        read[path] = code, read_scopes(text, code)
+    return read
+
+
+def find_functions_without_comment(files):
+    """Each function has its sentence once: where a header or a class declares it, or else where it is written."""
+    own = [(path, scope) for path, (_, scopes) in read_files(files).items() for scope in scopes if scope.kind != 'class']
+    # What a header or a class declares: (class, function), and '' for no class.
+    declared = {(scope.owner, scope.name.split('::')[-1]) for path, scope in own if scope.owner or path.endswith('.h')}
+    faults = []
+    for path, scope in own:
+        *outer, name = re.sub(r'<[^<>]*>', '', scope.name).split('::')
+        is_declared = any((owner, name) in declared for owner in (*outer[-1:], ''))
+        is_elsewhere = path.endswith('.cpp') and not scope.owner and (scope.kind == 'declaration' or is_declared)
+        if not is_elsewhere and not scope.comment:
+            faults.append(f'{path}:{scope.line}: {scope.name}: one sentence above it says what it does, after ///')
+        elif is_elsewhere and outer and scope.comment == '///':
+            faults.append(f'{path}:{scope.line}: {scope.name} has its sentence in the header. Use // here')
+    return sorted(faults)
+
+
+def find_old_code(files):
+    """Counts everything that breaks a rule that clang-format cannot check: (rule, file, name) -> number."""
+    found = Counter()
+    for path, (code, scopes) in read_files(files).items():
+        name = os.path.basename(path)
         found['NULL', name, ''] += len(OLD_NULL.findall(code))
         found['pointer cast', name, ''] += len(POINTER_CAST.findall(code))
         found['#define', name, ''] += sum(bool(NUMBER_MACRO.match(line)) for line in code.split('\n'))
-        for scope in read_scopes(text, code):
-            if scope.kind == 'class' and not scope.has_comment:
+        for scope in scopes:
+            if scope.kind == 'class' and not scope.comment:
                 found['comment', name, scope.name] += 1
             elif scope.kind == 'function' and scope.lines > MAX_FUNCTION_LINES:
                 found['long', name, scope.name] = max(found['long', name, scope.name], scope.lines)
@@ -149,7 +176,8 @@ def main():
         return
 
     layout = sorted(set(re.findall(r'^(.*?\.(?:cpp|h)):\d+:\d+: error', run_clang_format(files, '--dry-run', '-Werror'), re.M)))
-    faults = [f'{path}: the layout is not right, repair it with --format' for path in layout] + check_old_code(files)
+    faults = [f'{path}: the layout is not right, repair it with --format' for path in layout]
+    faults += check_old_code(files) + find_functions_without_comment(files)
     print('\n'.join(faults), flush=True)
     linter = subprocess.run([sys.executable, os.path.join('apps', 'codestyle', 'codestyle-cpp.py')])
     if faults or linter.returncode:

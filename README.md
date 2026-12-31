@@ -26,8 +26,8 @@ download in step 3. The normal AzerothCore does not work.
 Good bots need good code. These rules hold for every change:
 
 - **Simple first.** The simplest code that does the job, in small functions that do one thing.
-- **Readable.** One layout for all files, braces always, clear names, and above every class one sentence that says what
-  it is for.
+- **Readable.** One layout for all files, braces always, clear names, and above every class and every function one short
+  sentence that says what it is for.
 - **Safe.** Every pointer has a clear owner, and a bot never keeps a player or creature longer than one moment.
 - **Real players come first.** No change may slow down or harm a real player.
 - **Checked.** `make check` tests the rules that a computer can test. A push with a fault is refused.
@@ -531,12 +531,12 @@ For everybody who changes the code. Why we have it: see [our code standard](#our
 |---|---|---|
 | 1 | One layout for all files. `make format` makes it | `make check` |
 | 2 | Braces always, also around a single line | `make check` |
-| 3 | One plain sentence above every class, after `///`: what is it for | `make check` |
+| 3 | One short, plain sentence above every class and every function, after `///`: what is it for. Only once: in the header, or in the `.cpp` when the function is only there | `make check` |
 | 4 | A function has 100 lines at most. An old one that is longer may not grow | `make check` |
 | 5 | No `NULL`, no `#define` for a number, no cast like `(Player*)` | `make check` |
 | 6 | No warnings of the compiler | `make check-warnings` |
 | 7 | Every pointer has a clear owner. A bot remembers a player or a creature by its GUID, never by its pointer | review |
-| 8 | A comment above a function only when its name is not enough. No switched-off code | review |
+| 8 | A comment with `//` in the code only for what the code does not say: why. No switched-off code | review |
 | 9 | Real players notice nothing: not slower, not different | review and test |
 
 ```mermaid

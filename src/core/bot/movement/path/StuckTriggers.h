@@ -14,11 +14,14 @@
 class StuckRearmTrigger : public Trigger
 {
 public:
+    /// `name`: the name of the trigger.
     StuckRearmTrigger(PlayerbotAI* botAI, std::string const& name) : Trigger(botAI, name, 5) {}
 
+    /// Yes when the bot is stuck, and was not freed a short while ago.
     bool IsActive() override;
 
 protected:
+    /// Is the bot stuck?
     virtual bool IsStuck() = 0;
 };
 
@@ -26,9 +29,11 @@ protected:
 class MoveStuckTrigger : public StuckRearmTrigger
 {
 public:
+    /// The trigger "move stuck" of a bot.
     MoveStuckTrigger(PlayerbotAI* botAI) : StuckRearmTrigger(botAI, "move stuck") {}
 
 protected:
+    /// Yes when it did nothing useful and hardly moved.
     bool IsStuck() override;
 };
 
@@ -36,9 +41,11 @@ protected:
 class MoveLongStuckTrigger : public StuckRearmTrigger
 {
 public:
+    /// The trigger "move long stuck" of a bot.
     MoveLongStuckTrigger(PlayerbotAI* botAI) : StuckRearmTrigger(botAI, "move long stuck") {}
 
 protected:
+    /// Yes when it did nothing useful and hardly moved.
     bool IsStuck() override;
 };
 
@@ -46,9 +53,11 @@ protected:
 class CombatStuckTrigger : public StuckRearmTrigger
 {
 public:
+    /// The trigger "combat stuck" of a bot.
     CombatStuckTrigger(PlayerbotAI* botAI) : StuckRearmTrigger(botAI, "combat stuck") {}
 
 protected:
+    /// Yes when nobody loses health.
     bool IsStuck() override;
 };
 
@@ -56,9 +65,11 @@ protected:
 class CombatLongStuckTrigger : public StuckRearmTrigger
 {
 public:
+    /// The trigger "combat long stuck" of a bot.
     CombatLongStuckTrigger(PlayerbotAI* botAI) : StuckRearmTrigger(botAI, "combat long stuck") {}
 
 protected:
+    /// Yes when nobody loses health.
     bool IsStuck() override;
 };
 
@@ -66,8 +77,10 @@ protected:
 class CombatStandoffTrigger : public Trigger
 {
 public:
+    /// The trigger "combat standoff" of a bot.
     CombatStandoffTrigger(PlayerbotAI* botAI) : Trigger(botAI, "combat standoff", 5) {}
 
+    /// Yes after some seconds without a change.
     bool IsActive() override;
 
 private:
@@ -78,8 +91,10 @@ private:
 class LeaderIsAfkTrigger : public Trigger
 {
 public:
+    /// The trigger "leader is afk" of a bot.
     LeaderIsAfkTrigger(PlayerbotAI* botAI) : Trigger(botAI, "leader is afk", 10) {}
 
+    /// Yes when it is.
     bool IsActive() override;
 };
 
@@ -87,8 +102,10 @@ public:
 class MovementLoopStuckTrigger : public Trigger
 {
 public:
+    /// The trigger "movement loop stuck" of a bot.
     MovementLoopStuckTrigger(PlayerbotAI* botAI) : Trigger(botAI, "movement loop stuck", 5) {}
 
+    /// Yes when this goes on for too long.
     bool IsActive() override;
 };
 

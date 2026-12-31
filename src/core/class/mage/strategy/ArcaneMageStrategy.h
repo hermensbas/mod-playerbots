@@ -15,10 +15,14 @@ class PlayerbotAI;
 class ArcaneMageStrategy : public GenericMageStrategy
 {
 public:
+    /// The strategy of a bot.
     ArcaneMageStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "arcane".
     std::string const getName() override { return "arcane"; }
+    /// What it does when nothing else is needed.
     std::vector<NextAction> getDefaultActions() override;
 };
 

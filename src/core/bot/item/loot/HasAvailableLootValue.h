@@ -15,8 +15,10 @@ class PlayerbotAI;
 class HasAvailableLootValue : public BoolCalculatedValue
 {
 public:
+    /// The value "has available loot" of a bot.
     HasAvailableLootValue(PlayerbotAI* botAI) : BoolCalculatedValue(botAI, "has available loot") {}
 
+    /// Yes when there is something.
     bool Calculate() override;
 };
 

@@ -15,8 +15,10 @@ class PlayerbotAI;
 class ChangeCombatStrategyAction : public Action
 {
 public:
+    /// Its name is "co", unless a class that builds on it gives another one.
     ChangeCombatStrategyAction(PlayerbotAI* botAI, std::string const name = "co") : Action(botAI, name) {}
 
+    /// Reads the order: "+on,-off,~the other way", or "?" to show them.
     bool Execute(Event event) override;
 };
 
@@ -24,8 +26,10 @@ public:
 class ChangeNonCombatStrategyAction : public Action
 {
 public:
+    /// The action "nc" of a bot.
     ChangeNonCombatStrategyAction(PlayerbotAI* botAI) : Action(botAI, "nc") {}
 
+    /// Reads the order: "+on,-off,~the other way", or "?" to show them.
     bool Execute(Event event) override;
 };
 
@@ -33,8 +37,10 @@ public:
 class ChangeDeadStrategyAction : public Action
 {
 public:
+    /// The action "de" of a bot.
     ChangeDeadStrategyAction(PlayerbotAI* botAI) : Action(botAI, "de") {}
 
+    /// Reads the order: "+on,-off,~the other way".
     bool Execute(Event event) override;
 };
 

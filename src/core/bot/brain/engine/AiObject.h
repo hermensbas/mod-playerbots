@@ -19,10 +19,12 @@ class PlayerbotAI;
 class AiObject : public PlayerbotAIAware
 {
 public:
+    /// For one bot.
     AiObject(PlayerbotAI* botAI);
 
 protected:
     Player* bot;
+    /// The player or bot that the bot follows, or nullptr.
     Player* GetMaster();
     AiObjectContext* context;
     ChatHelper* chat;
@@ -32,9 +34,11 @@ protected:
 class AiNamedObject : public AiObject
 {
 public:
+    /// The one with this name.
     AiNamedObject(PlayerbotAI* botAI, std::string const name) : AiObject(botAI), name(name) {}
 
 public:
+    /// The name under which others find it.
     virtual std::string const getName() { return name; }
 
 protected:

@@ -15,8 +15,10 @@ class PlayerbotAI;
 class SetFocusHealTargetsAction : public Action
 {
 public:
+    /// The action "focus heal targets" of a bot.
     SetFocusHealTargetsAction(PlayerbotAI* botAI) : Action(botAI, "focus heal targets") {}
 
+    /// Reads the names, and switches the strategy on or off.
     bool Execute(Event event) override;
 };
 

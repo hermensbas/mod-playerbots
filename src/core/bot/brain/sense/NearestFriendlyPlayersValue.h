@@ -16,13 +16,16 @@ class PlayerbotAI;
 class NearestFriendlyPlayersValue : public NearestUnitsValue
 {
 public:
+    /// `range`: how far around the bot.
     NearestFriendlyPlayersValue(PlayerbotAI* botAI, float range = sPlayerbotAIConfig.SightDistance)
         : NearestUnitsValue(botAI, "nearest friendly players", range)
     {
     }
 
 protected:
+    /// All friends within the range.
     void FindUnits(std::list<Unit*>& targets) override;
+    /// Only other players, and only those that the bot can see.
     bool AcceptUnit(Unit* unit) override;
 };
 

@@ -74,6 +74,7 @@ struct GuildShareEntry
     uint32 itemId{0};
     uint32 amount{0};
 
+    /// Is this line of the list for this player?
     bool IsFor(Player* player) const;
 };
 
@@ -105,32 +106,33 @@ public:
     // Of the first tab.
     static constexpr uint32 BANK_TAB_PRICE = 100 * GOLD;
 
+    /// The only one, for the whole server.
     static GuildOrderMgr& instance()
     {
         static GuildOrderMgr instance;
         return instance;
     }
 
-    // World thread only.
+    /// World thread only.
     void Update(uint32 diff);
 
-    // From any thread. nullptr when the leader wants nothing.
+    /// From any thread. nullptr when the leader wants nothing.
     [[nodiscard]] GuildPlanPtr GetPlan(uint32 guildId) const;
-    // The same, but nullptr for a bot that takes no part in the work.
+    /// The same, but nullptr for a bot that takes no part in the work.
     [[nodiscard]] GuildPlanPtr GetWorkPlan(Player const* bot) const;
 
-    // Whether the bots use the bank of this guild on their own (Playerbots.GuildBank).
+    /// Whether the bots use the bank of this guild on their own (Playerbots.GuildBank).
     [[nodiscard]] static bool MayUseBank(uint32 guildId);
-    // Whether the guild has bought a tab. It can take some minutes until the one of a player counts.
+    /// Whether the guild has bought a tab. It can take some minutes until the one of a player counts.
     [[nodiscard]] bool HasBankTab(uint32 guildId) const;
-    // From any thread. Empty when it is not known yet: a new name can take some minutes too.
+    /// From any thread. Empty when it is not known yet: a new name can take some minutes too.
     [[nodiscard]] std::string GetRankName(uint32 guildId, uint8 rank) const;
 
-    // World thread only. The leader buys the first tab, and gives the ranks their rights.
+    /// World thread only. The leader buys the first tab, and gives the ranks their rights.
     void BuyBankTab(Player* leader);
-    // World thread only. The bot stands at the vault: it takes what it needs, and puts in what it has too much of.
+    /// World thread only. The bot stands at the vault: it takes what it needs, and puts in what it has too much of.
     void VisitBank(Player* bot);
-    // World thread only.
+    /// World thread only.
     void OnBankItemMove(uint32 guildId);
 
 private:
@@ -169,22 +171,36 @@ private:
     };
     using Members = std::vector<Player*>;
 
+    /// Begins empty.
     GuildOrderMgr() = default;
 
+    /// Makes a new plan for each guild with bots.
     void UpdatePlans();
+    /// Puts the plan of one guild together. nullptr when there is nothing to do.
     [[nodiscard]] GuildPlanPtr MakePlan(Guild* guild, Members const& members);
+    /// Reads the meeting out of the message of the day.
     void ReadMeeting(Guild const* guild);
+    /// Reads the share list out of the guild information.
     void ReadShareList(Guild const* guild);
+    /// Reads the order in the officer note of one bot.
     void ReadNote(ObjectGuid bot, std::string const& text);
-    // The build of the bot in its public note, when it is new (Playerbots.TalentsInPublicNote).
+    /// The build of the bot in its public note, when it is new (Playerbots.TalentsInPublicNote).
     void WriteTalents(Guild* guild, Player* bot);
+    /// Counts what the members have, and what is missing.
     static void CountDeficits(ShareList& list, Members const& members);
+    /// Is it time for the meeting, or half an hour before it?
     [[nodiscard]] static bool IsMeetingNow(Meeting const& meeting);
+    /// Allows the ranks of a guild of bots to use the first tab of the bank.
     void SetBankRights(Player* leader);
+    /// Sets the rights once, when the leader is online.
     void UpdateBankRights(Guild const* guild, Members const& members);
+    /// Lets the bot take from the bank what it needs.
     static void TakeFromBank(Player* bot, std::vector<BankItem> const& items);
+    /// Lets the bot put into the bank what others need.
     static void PutInBank(Player* bot);
+    /// Finds out which guilds have a tab in their bank.
     void ReadBankTabs();
+    /// Reads the names of the ranks, for orders to a rank.
     void ReadRankNames();
 
     // Bots read these from other threads.

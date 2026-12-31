@@ -15,9 +15,12 @@ class PlayerbotAI;
 class GenericPaladinNonCombatStrategy : public NonCombatStrategy
 {
 public:
+    /// The strategy of a bot.
     GenericPaladinNonCombatStrategy(PlayerbotAI* botAI);
 
+    /// Its name: "nc".
     std::string const getName() override { return "nc"; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 

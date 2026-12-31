@@ -20,7 +20,9 @@ enum class GlyphKind : uint32
 class EquipGlyphsAction : public Action
 {
 public:
+    /// The action "glyph equip" of a bot.
     EquipGlyphsAction(PlayerbotAI* botAI) : Action(botAI, "glyph equip") {}
+    /// Reads the numbers of the glyphs and puts them in.
     bool Execute(Event event) override;
 
     /// A glyph: its row in GlyphProperties.dbc, and its item.
@@ -33,6 +35,7 @@ public:
 private:
     /// Construit la cache {itemId -> GlyphInfo}
     static void BuildGlyphCache();
+    /// What this glyph is: large or small, and for which spell. nullptr when it is none.
     static GlyphInfo const* GetGlyphInfo(uint32 itemId);
 
     /// Parse & valide la liste d’items glyphes

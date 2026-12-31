@@ -13,9 +13,12 @@
 class DruidPullStrategy : public PullStrategy
 {
 public:
+    /// The strategy "faerie fire" of a bot.
     DruidPullStrategy(PlayerbotAI* botAI) : PullStrategy(botAI, "faerie fire", "dire bear form") {}
 
+    /// With Growl when Faerie Fire is not ready.
     std::string GetPullActionName() const override;
+    /// A druid without a form for the spell does nothing before it.
     std::string GetPreActionName() const override;
 };
 

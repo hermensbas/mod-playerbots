@@ -25,7 +25,7 @@ bool WsgSupportThreat::IsActive()
 
 namespace
 {
-// a game from the random queue records BATTLEGROUND_RB as the player's type: use the rolled map
+/// a game from the random queue records BATTLEGROUND_RB as the player's type: use the rolled map
 BattlegroundTypeId RealBgType(Player* bot)
 {
     BattlegroundTypeId bgType = bot->GetBattlegroundTypeId();

@@ -16,6 +16,7 @@ class PlayerbotAI;
 class GenericPaladinStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     GenericPaladinStrategyActionNodeFactory()
     {
         creators["cleanse poison"] = &cleanse_poison;
@@ -40,6 +41,7 @@ public:
     }
 
 private:
+    /// How to do "retribution aura": "devotion aura" when it is not possible.
     static ActionNode* retribution_aura(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("retribution aura",
@@ -47,7 +49,8 @@ private:
                               /*A*/ {NextAction("devotion aura")},
                               /*C*/ {});
     }
-    // Before level 22
+    /// How to do "concentration aura": "devotion aura" when it is not possible.
+    /// Before level 22
     static ActionNode* concentration_aura(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("concentration aura",
@@ -55,6 +58,7 @@ private:
                               /*A*/ {NextAction("devotion aura")},
                               /*C*/ {});
     }
+    /// How to do "cleanse poison": "purify poison" when it is not possible.
     static ActionNode* cleanse_poison(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("cleanse poison",
@@ -62,6 +66,7 @@ private:
                               /*A*/ {NextAction("purify poison")},
                               /*C*/ {});
     }
+    /// How to do "cleanse disease": "purify disease" when it is not possible.
     static ActionNode* cleanse_disease(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("cleanse disease",
@@ -69,6 +74,7 @@ private:
                               /*A*/ {NextAction("purify disease")},
                               /*C*/ {});
     }
+    /// How to do "cleanse poison on party": "purify poison on party" when it is not possible.
     static ActionNode* cleanse_poison_on_party(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("cleanse poison on party",
@@ -76,6 +82,7 @@ private:
                               /*A*/ {NextAction("purify poison on party")},
                               /*C*/ {});
     }
+    /// How to do "cleanse disease on party": "purify disease on party" when it is not possible.
     static ActionNode* cleanse_disease_on_party(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("cleanse disease on party",
@@ -83,6 +90,7 @@ private:
                               /*A*/ {NextAction("purify disease on party")},
                               /*C*/ {});
     }
+    /// How to do "seal of corruption": "seal of vengeance" when it is not possible.
     static ActionNode* seal_of_corruption(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("seal of corruption",
@@ -90,6 +98,7 @@ private:
                               /*A*/ {NextAction("seal of vengeance")},
                               /*C*/ {});
     }
+    /// How to do "seal of vengeance": "seal of command" when it is not possible.
     static ActionNode* seal_of_vengeance(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("seal of vengeance",
@@ -97,6 +106,7 @@ private:
                               /*A*/ {NextAction("seal of command")},
                               /*C*/ {});
     }
+    /// How to do "seal of command": "seal of righteousness" when it is not possible.
     static ActionNode* seal_of_command(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("seal of command",
@@ -104,6 +114,7 @@ private:
                               /*A*/ {NextAction("seal of righteousness")},
                               /*C*/ {});
     }
+    /// How to do "seal of wisdom": "seal of corruption" when it is not possible.
     static ActionNode* seal_of_wisdom(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("seal of wisdom",
@@ -111,6 +122,7 @@ private:
                               /*A*/ {NextAction("seal of corruption")},
                               /*C*/ {});
     }
+    /// How to do "hand of reckoning": "righteous defense" when it is not possible.
     static ActionNode* hand_of_reckoning(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("hand of reckoning",
@@ -118,6 +130,7 @@ private:
                               /*A*/ {NextAction("righteous defense")},
                               /*C*/ {});
     }
+    /// How to do "righteous defense": "avenger's shield" when it is not possible.
     static ActionNode* righteous_defense(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("righteous defense",
@@ -125,6 +138,7 @@ private:
                               /*A*/ {NextAction("avenger's shield")},
                               /*C*/ {});
     }
+    /// How to do "avenger's shield": "judgement of wisdom" when it is not possible.
     static ActionNode* avengers_shield(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("avenger's shield",
@@ -132,6 +146,7 @@ private:
                               /*A*/ {NextAction("judgement of wisdom")},
                               /*C*/ {});
     }
+    /// How to do "divine sacrifice": "cancel divine sacrifice" after it.
     static ActionNode* divine_sacrifice(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("divine sacrifice",
@@ -139,6 +154,7 @@ private:
                               /*A*/ {},
                               /*C*/ {NextAction("cancel divine sacrifice")});
     }
+    /// How to do "judgement of wisdom": "judgement of light" when it is not possible.
     static ActionNode* judgement_of_wisdom(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("judgement of wisdom",
@@ -146,6 +162,7 @@ private:
                               /*A*/ {NextAction("judgement of light")},
                               /*C*/ {});
     }
+    /// How to do "divine shield": "divine protection" when it is not possible.
     static ActionNode* divine_shield(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("divine shield",
@@ -153,6 +170,7 @@ private:
                               /*A*/ {NextAction("divine protection")},
                               /*C*/ {});
     }
+    /// How to do "flash of light": "holy light" when it is not possible.
     static ActionNode* flash_of_light(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("flash of light",
@@ -160,6 +178,7 @@ private:
                               /*A*/ {NextAction("holy light")},
                               /*C*/ {});
     }
+    /// How to do "flash of light on party": "holy light on party" when it is not possible.
     static ActionNode* flash_of_light_on_party(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("flash of light on party",

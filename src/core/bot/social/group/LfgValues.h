@@ -15,6 +15,7 @@ class PlayerbotAI;
 class LfgProposalValue : public ManualSetValue<uint32>
 {
 public:
+    /// The value "lfg proposal" of a bot.
     LfgProposalValue(PlayerbotAI* botAI) : ManualSetValue<uint32>(botAI, 0, "lfg proposal") {}
 };
 

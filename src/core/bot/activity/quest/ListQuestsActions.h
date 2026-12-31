@@ -23,12 +23,17 @@ enum QuestListFilter
 class ListQuestsAction : public Action
 {
 public:
+    /// The action "quests" of a bot.
     ListQuestsAction(PlayerbotAI* botAI) : Action(botAI, "quests") {}
 
+    /// Tells its quests: all, only those that are done, or only the others.
     bool Execute(Event event) override;
 
 private:
+    /// Tells the quests of this kind, with their number.
     void ListQuests(QuestListFilter filter);
+    /// Tells the quests that are done, or the others. `silent`: only counts them.
+    /// @return how many there are
     uint32 ListQuests(bool completed, bool silent);
 };
 

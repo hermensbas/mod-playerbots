@@ -20,6 +20,7 @@ using PetAutocast = std::map<uint32, bool>;
 class PetAutocastValue : public ManualSetValue<PetAutocast&>
 {
 public:
+    /// The value "pet autocast" of a bot.
     PetAutocastValue(PlayerbotAI* botAI) : ManualSetValue<PetAutocast&>(botAI, _spells, "pet autocast") {}
 
 private:
@@ -30,6 +31,7 @@ private:
 class PetDismissedValue : public ManualSetValue<bool>
 {
 public:
+    /// The value "pet dismissed" of a bot.
     PetDismissedValue(PlayerbotAI* botAI) : ManualSetValue<bool>(botAI, false, "pet dismissed") {}
 };
 

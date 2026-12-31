@@ -9,6 +9,7 @@
 
 namespace
 {
+/// Adds the trigger for the aura that nobody gives.
 void AddFreeAura(std::vector<TriggerNode*>& triggers)
 {
     triggers.push_back(new TriggerNode("free aura", {NextAction("free aura", ACTION_NORMAL - 0.5f)}));

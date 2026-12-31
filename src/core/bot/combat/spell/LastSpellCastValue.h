@@ -15,9 +15,12 @@ class PlayerbotAI;
 class LastSpellCast
 {
 public:
+    /// No spell yet.
     LastSpellCast();
 
+    /// Remembers a spell.
     void Set(uint32 id, ObjectGuid target, time_t time);
+    /// Forgets the spell.
     void Reset();
 
     uint32 id;
@@ -29,6 +32,7 @@ public:
 class LastSpellCastValue : public ManualSetValue<LastSpellCast&>
 {
 public:
+    /// Its name is "last spell cast", unless a class that builds on it gives another one.
     LastSpellCastValue(PlayerbotAI* botAI, std::string const name = "last spell cast")
         : ManualSetValue<LastSpellCast&>(botAI, data, name)
     {

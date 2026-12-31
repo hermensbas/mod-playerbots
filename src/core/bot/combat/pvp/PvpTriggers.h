@@ -16,7 +16,9 @@ class PlayerbotAI;
 class WsgSupportThreat : public Trigger
 {
 public:
+    /// The trigger "wsg support threat" of a bot.
     WsgSupportThreat(PlayerbotAI* botAI) : Trigger(botAI, "wsg support threat", 250) {}
+    /// Yes when there is such an enemy.
     bool IsActive() override;
 };
 
@@ -24,8 +26,10 @@ public:
 class EnemyPlayerNear : public Trigger
 {
 public:
+    /// The trigger "enemy player near" of a bot.
     EnemyPlayerNear(PlayerbotAI* botAI) : Trigger(botAI, "enemy player near", 3) {}
 
+    /// Yes when there is such an enemy.
     bool IsActive() override;
 };
 
@@ -33,8 +37,10 @@ public:
 class FastFormWithoutFlag : public Trigger
 {
 public:
+    /// The trigger "fast form without flag" of a bot.
     FastFormWithoutFlag(PlayerbotAI* botAI) : Trigger(botAI, "fast form without flag") {}
 
+    /// Yes when it is in such a form without the flag.
     bool IsActive() override;
 };
 
@@ -42,12 +48,15 @@ public:
 class PlayerHasFlag : public Trigger
 {
 public:
+    /// The trigger "player has flag" of a bot.
     PlayerHasFlag(PlayerbotAI* botAI) : Trigger(botAI, "player has flag") {}
 
+    /// Yes when the bot has the flag and should bring it home.
     bool IsActive() override;
+    /// Has this player a flag that it should bring home?
     static bool IsCapturingFlag(Player* bot);
-    // Also next to the own flag stand, where IsCapturingFlag says no. The core takes the flag from a player that gets
-    // immune or invisible.
+    /// Also next to the own flag stand, where IsCapturingFlag says no. The core takes the flag from a player that gets
+    /// immune or invisible.
     static bool CarriesFlag(Player* bot);
 };
 
@@ -55,8 +64,10 @@ public:
 class EnemyFlagCarrierNear : public Trigger
 {
 public:
+    /// The trigger "enemy flagcarrier near" of a bot.
     EnemyFlagCarrierNear(PlayerbotAI* botAI) : Trigger(botAI, "enemy flagcarrier near") {}
 
+    /// Yes when the bot can reach it before the others.
     bool IsActive() override;
 };
 
@@ -64,7 +75,9 @@ public:
 class WsgEscortSeparated : public Trigger
 {
 public:
+    /// The trigger "wsg escort separated" of a bot.
     WsgEscortSeparated(PlayerbotAI* botAI) : Trigger(botAI, "wsg escort separated", 250) {}
+    /// Yes when it should go back to its carrier.
     bool IsActive() override;
 };
 
@@ -72,8 +85,10 @@ public:
 class WsgFlagStateChanged : public Trigger
 {
 public:
+    /// The trigger "wsg flag state changed" of a bot.
     WsgFlagStateChanged(PlayerbotAI* botAI) : Trigger(botAI, "wsg flag state changed", 250) {}
 
+    /// Yes when a flag or the job of the bot changed.
     bool IsActive() override;
 
 private:
@@ -109,8 +124,10 @@ private:
 class BgWaitingTrigger : public Trigger
 {
 public:
+    /// The trigger "bg waiting" of a bot.
     BgWaitingTrigger(PlayerbotAI* botAI) : Trigger(botAI, "bg waiting", 30) {}
 
+    /// Yes before the start.
     bool IsActive() override;
 };
 
@@ -118,8 +135,10 @@ public:
 class BgActiveTrigger : public Trigger
 {
 public:
+    /// The trigger "bg active" of a bot.
     BgActiveTrigger(PlayerbotAI* botAI) : Trigger(botAI, "bg active", 1) {}
 
+    /// Yes after the start.
     bool IsActive() override;
 };
 
@@ -127,8 +146,10 @@ public:
 class BgInviteActiveTrigger : public Trigger
 {
 public:
+    /// The trigger "bg invite active" of a bot.
     BgInviteActiveTrigger(PlayerbotAI* botAI) : Trigger(botAI, "bg invite active", 10) {}
 
+    /// Yes when there is an invitation.
     bool IsActive() override;
 };
 
@@ -136,8 +157,10 @@ public:
 class InVehicleTrigger : public Trigger
 {
 public:
+    /// The trigger "in vehicle" of a bot.
     InVehicleTrigger(PlayerbotAI* botAI) : Trigger(botAI, "in vehicle") {}
 
+    /// Yes when it sits in one.
     bool IsActive() override;
 };
 

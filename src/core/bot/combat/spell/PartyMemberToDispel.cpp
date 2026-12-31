@@ -22,6 +22,7 @@ public:
         float Hostile;
     };
 
+    /// `dispelType`: magic, a curse, a poison or a disease. `range`: how far the spell reaches.
     PartyMemberToDispelPredicate(PlayerbotAI* botAI, uint32 dispelType, std::optional<Range> range)
         : FindPlayerPredicate(), PlayerbotAIAware(botAI), _dispelType(dispelType), _range(range)
     {
@@ -30,6 +31,7 @@ public:
         _isOnlyForHeld = bot->InBattleground() && !PlayerbotAI::IsHeal(bot);
     }
 
+    /// Is it one?
     bool Check(Unit* unit) override
     {
         if (!unit->IsAlive())

@@ -38,17 +38,20 @@ struct LlmAnswer
 class LlmClient
 {
 public:
+    /// The only one, for the whole server.
     static LlmClient& instance();
 
-    // From any thread. With get() the answer throws std::future_error when the server stops before it comes.
+    /// From any thread. With get() the answer throws std::future_error when the server stops before it comes.
     std::future<LlmAnswer> Ask(LlmQuestion question);
-    // Drops all requests. After it there are no answers any more.
+    /// Drops all requests. After it there are no answers any more.
     void Stop();
 
 private:
     class Worker;
 
+    /// Makes the worker, without a thread yet.
     LlmClient();
+    /// Nothing to clean up.
     ~LlmClient();
 
     std::unique_ptr<Worker> _worker;

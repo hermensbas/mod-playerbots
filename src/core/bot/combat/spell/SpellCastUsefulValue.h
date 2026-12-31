@@ -16,11 +16,13 @@ class PlayerbotAI;
 class SpellCastUsefulValue : public BoolCalculatedValue, public Qualified
 {
 public:
+    /// Its name is "spell cast useful", unless a class that builds on it gives another one.
     SpellCastUsefulValue(PlayerbotAI* botAI, std::string const name = "spell cast useful")
         : BoolCalculatedValue(botAI, name)
     {
     }
 
+    /// No for a spell on the list "ss", and for one that is on already or switched on.
     bool Calculate() override;
 };
 

@@ -1423,11 +1423,13 @@ thread_local std::unordered_set<uint32> itemsBeingEvaluated;
 class UsefullSpellRecursionGuard
 {
 public:
+    /// `itemId`: the item about which somebody asks.
     explicit UsefullSpellRecursionGuard(uint32 itemId)
         : _itemId(itemId), _entered(itemsBeingEvaluated.insert(itemId).second)
     {
     }
 
+    /// The question about this item is over.
     ~UsefullSpellRecursionGuard()
     {
         if (_entered)
@@ -1436,9 +1438,12 @@ public:
         }
     }
 
+    /// It cannot be copied.
     UsefullSpellRecursionGuard(UsefullSpellRecursionGuard const&) = delete;
+    /// It cannot be assigned.
     UsefullSpellRecursionGuard& operator=(UsefullSpellRecursionGuard const&) = delete;
 
+    /// Is this the first question about this item?
     bool Entered() const { return _entered; }
 
 private:
@@ -1512,6 +1517,7 @@ bool ItemUsageValue::IsItemNeededForClassSpell(ItemTemplate const* proto)
     return false;
 }
 
+/// The spell of an item that puts something on a weapon for some time, or nullptr.
 static SpellInfo const* GetTemporaryEnchantSpell(ItemTemplate const* proto)
 {
     for (uint8 i = 0; i < MAX_ITEM_PROTO_SPELLS; ++i)
@@ -1540,8 +1546,8 @@ static SpellInfo const* GetTemporaryEnchantSpell(ItemTemplate const* proto)
     return nullptr;
 }
 
-// True for rogue poisons: their temporary enchant spell is the rogue family and carries a
-// per-poison family flag (stones/oils share the subclass but use family-less spells).
+/// True for rogue poisons: their temporary enchant spell is the rogue family and carries a
+/// per-poison family flag (stones/oils share the subclass but use family-less spells).
 static bool IsRoguePoison(ItemTemplate const* proto)
 {
     if (proto->SubClass != ITEM_SUBCLASS_CONSUMABLE_OTHER)
@@ -1789,6 +1795,7 @@ std::vector<uint32> ItemUsageValue::SpellsUsingItem(uint32 itemId, Player* bot)
     return retSpells;
 }
 
+/// How likely it is that the skill goes up, by the colour of the recipe.
 inline int32 SkillGainChance(uint32 SkillValue, uint32 GrayLevel, uint32 GreenLevel, uint32 YellowLevel)
 {
     if (SkillValue >= GrayLevel)

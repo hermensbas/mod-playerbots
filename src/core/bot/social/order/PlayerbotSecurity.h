@@ -43,9 +43,12 @@ enum DenyReason
 class PlayerbotSecurity
 {
 public:
+    /// Finds out to whose account the bot belongs.
     PlayerbotSecurity(Player* const bot);
 
+    /// What this player may do. `reason`: gets why it is not more. `ignoreGroup`: do not look at their groups.
     PlayerbotSecurityLevel LevelFor(Player* from, DenyReason* reason = nullptr, bool ignoreGroup = false);
+    /// May this player do that? `silent`: do not tell them why not.
     bool CheckLevelFor(PlayerbotSecurityLevel level, bool silent, Player* from, bool ignoreGroup = false);
 
 private:

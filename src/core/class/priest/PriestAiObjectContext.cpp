@@ -20,6 +20,7 @@
 class PriestStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
+    /// Fills the list of names.
     PriestStrategyFactoryInternal()
     {
         creators["nc"] = &PriestStrategyFactoryInternal::nc;
@@ -37,15 +38,25 @@ public:
     }
 
 private:
+    /// Makes the strategy "cc".
     static Strategy* cc(PlayerbotAI* botAI) { return new PriestCcStrategy(botAI); }
+    /// Makes the strategy "rshadow".
     static Strategy* rshadow(PlayerbotAI* botAI) { return new PriestShadowResistanceStrategy(botAI); }
+    /// Makes the strategy "boost".
     static Strategy* boost(PlayerbotAI* botAI) { return new PriestBoostStrategy(botAI); }
+    /// Makes the strategy "buff".
     static Strategy* buff(PlayerbotAI* botAI) { return new PriestBuffStrategy(botAI); }
+    /// Makes the strategy "nc".
     static Strategy* nc(PlayerbotAI* botAI) { return new PriestNonCombatStrategy(botAI); }
+    /// Makes the strategy "aoe" and "shadow aoe".
     static Strategy* shadow_aoe(PlayerbotAI* botAI) { return new ShadowPriestAoeStrategy(botAI); }
+    /// Makes the strategy "pull".
     static Strategy* pull(PlayerbotAI* botAI) { return new PullStrategy(botAI, "shoot"); }
+    /// Makes the strategy "dps debuff" and "shadow debuff".
     static Strategy* shadow_debuff(PlayerbotAI* botAI) { return new ShadowPriestDebuffStrategy(botAI); }
+    /// Makes the strategy "cure".
     static Strategy* cure(PlayerbotAI* botAI) { return new PriestCureStrategy(botAI); }
+    /// Makes the strategy "healer dps".
     static Strategy* healer_dps(PlayerbotAI* botAI) { return new PriestHealerDpsStrategy(botAI); }
 };
 
@@ -53,6 +64,7 @@ private:
 class PriestCombatStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
+    /// Fills the list of names.
     PriestCombatStrategyFactoryInternal() : NamedObjectContext<Strategy>(false, true)
     {
         creators["disc"] = &PriestCombatStrategyFactoryInternal::disc;
@@ -65,9 +77,13 @@ public:
     }
 
 private:
+    /// Makes the strategy "disc" and "heal".
     static Strategy* disc(PlayerbotAI* botAI) { return new DiscPriestStrategy(botAI); }
+    /// Makes the strategy "shadow" and "dps".
     static Strategy* shadow(PlayerbotAI* botAI) { return new ShadowPriestStrategy(botAI); }
+    /// Makes the strategy "holy dps".
     static Strategy* holy_dps(PlayerbotAI* botAI) { return new HolyDpsPriestStrategy(botAI); }
+    /// Makes the strategy "holy" and "holy heal".
     static Strategy* holy_heal(PlayerbotAI* botAI) { return new HolyHealPriestStrategy(botAI); }
 };
 
@@ -75,6 +91,7 @@ private:
 class PriestTriggerFactoryInternal : public NamedObjectContext<Trigger>
 {
 public:
+    /// Fills the list of names.
     PriestTriggerFactoryInternal()
     {
         creators["devouring plague"] = &PriestTriggerFactoryInternal::devouring_plague;
@@ -110,44 +127,74 @@ public:
     }
 
 private:
+    /// Makes the trigger "pain suppression on party".
     static Trigger* pain_suppression_on_party(PlayerbotAI* botAI) { return new PainSuppressionOnPartyTrigger(botAI); }
+    /// Makes the trigger "vampiric embrace".
     static Trigger* vampiric_embrace(PlayerbotAI* botAI) { return new VampiricEmbraceTrigger(botAI); }
+    /// Makes the trigger "shadowform".
     static Trigger* shadowform(PlayerbotAI* botAI) { return new ShadowformTrigger(botAI); }
+    /// Makes the trigger "vampiric touch".
     static Trigger* vampiric_touch(PlayerbotAI* botAI) { return new VampiricTouchTrigger(botAI); }
+    /// Makes the trigger "vampiric touch on attacker".
     static Trigger* vampiric_touch_on_attacker(PlayerbotAI* botAI) { return new VampiricTouchOnAttackerTrigger(botAI); }
+    /// Makes the trigger "devouring plague".
     static Trigger* devouring_plague(PlayerbotAI* botAI) { return new DevouringPlagueTrigger(botAI); }
+    /// Makes the trigger "shadow word: pain".
     static Trigger* shadow_word_pain(PlayerbotAI* botAI) { return new ShadowWordPainTrigger(botAI); }
+    /// Makes the trigger "shadow word: pain on attacker".
     static Trigger* shadow_word_pain_on_attacker(PlayerbotAI* botAI)
     {
         return new ShadowWordPainOnAttackerTrigger(botAI);
     }
+    /// Makes the trigger "dispel magic".
     static Trigger* dispel_magic(PlayerbotAI* botAI) { return new DispelMagicTrigger(botAI); }
+    /// Makes the trigger "dispel magic on party".
     static Trigger* dispel_magic_party_member(PlayerbotAI* botAI) { return new DispelMagicPartyMemberTrigger(botAI); }
+    /// Makes the trigger "cure disease".
     static Trigger* cure_disease(PlayerbotAI* botAI) { return new CureDiseaseTrigger(botAI); }
+    /// Makes the trigger "party member cure disease".
     static Trigger* party_member_cure_disease(PlayerbotAI* botAI) { return new PartyMemberCureDiseaseTrigger(botAI); }
+    /// Makes the trigger "power word: fortitude on party".
     static Trigger* power_word_fortitude_on_party(PlayerbotAI* botAI)
     {
         return new PowerWordFortitudeOnPartyTrigger(botAI);
     }
+    /// Makes the trigger "divine spirit on party".
     static Trigger* divine_spirit_on_party(PlayerbotAI* botAI) { return new DivineSpiritOnPartyTrigger(botAI); }
+    /// Makes the trigger "inner fire".
     static Trigger* inner_fire(PlayerbotAI* botAI) { return new InnerFireTrigger(botAI); }
+    /// Makes the trigger "power infusion".
     static Trigger* power_infusion(PlayerbotAI* botAI) { return new PowerInfusionTrigger(botAI); }
+    /// Makes the trigger "shadow protection on party".
     static Trigger* shadow_protection_on_party(PlayerbotAI* botAI) { return new ShadowProtectionOnPartyTrigger(botAI); }
+    /// Makes the trigger "shadow protection".
     static Trigger* shadow_protection(PlayerbotAI* botAI) { return new ShadowProtectionTrigger(botAI); }
+    /// Makes the trigger "shackle undead".
     static Trigger* shackle_undead(PlayerbotAI* botAI) { return new ShackleUndeadTrigger(botAI); }
+    /// Makes the trigger "fear ward".
     static Trigger* fear_ward(PlayerbotAI* botAI) { return new FearWardTrigger(botAI); }
+    /// Makes the trigger "fear ward on main tank".
     static Trigger* fear_ward_on_main_tank(PlayerbotAI* botAI) { return new FearWardOnMainTankTrigger(botAI); }
+    /// Makes the trigger "holy fire".
     static Trigger* holy_fire(PlayerbotAI* botAI) { return new HolyFireTrigger(botAI); }
+    /// Makes the trigger "shadowfiend".
     static Trigger* shadowfiend(PlayerbotAI* botAI) { return new ShadowfiendTrigger(botAI); }
+    /// Makes the trigger "silence on enemy healer".
     static Trigger* silence_on_enemy_healer(PlayerbotAI* botAI) { return new SilenceEnemyHealerTrigger(botAI); }
+    /// Makes the trigger "silence".
     static Trigger* silence(PlayerbotAI* botAI) { return new SilenceTrigger(botAI); }
+    /// Makes the trigger "psychic horror on enemy player".
     static Trigger* psychic_horror_on_enemy_player(PlayerbotAI* botAI)
     {
         return new SnarePlayerTrigger(botAI, "psychic horror");
     }
+    /// Makes the trigger "binding heal".
     static Trigger* binding_heal(PlayerbotAI* botAI) { return new BindingHealTrigger(botAI); }
+    /// Makes the trigger "lightwell".
     static Trigger* lightwell(PlayerbotAI* botAI) { return new LightwellTrigger(botAI); }
+    /// Makes the trigger "mass dispel".
     static Trigger* mass_dispel(PlayerbotAI* botAI) { return new MassDispelTrigger(botAI); }
+    /// Makes the trigger "mind sear channel check".
     static Trigger* mind_sear_channel_check(PlayerbotAI* botAI) { return new MindSearChannelCheckTrigger(botAI); }
 };
 
@@ -155,6 +202,7 @@ private:
 class PriestAiObjectContextInternal : public NamedObjectContext<Action>
 {
 public:
+    /// Fills the list of names.
     PriestAiObjectContextInternal()
     {
         creators["power infusion"] = &PriestAiObjectContextInternal::power_infusion;
@@ -227,90 +275,157 @@ public:
     }
 
 private:
+    /// Makes the action "shadow protection on party".
     static Action* shadow_protection_on_party(PlayerbotAI* botAI)
     {
         return new CastShadowProtectionOnPartyAction(botAI);
     }
+    /// Makes the action "shadow protection".
     static Action* shadow_protection(PlayerbotAI* botAI) { return new CastShadowProtectionAction(botAI); }
+    /// Makes the action "power infusion".
     static Action* power_infusion(PlayerbotAI* botAI) { return new CastPowerInfusionAction(botAI); }
+    /// Makes the action "inner focus".
     static Action* inner_focus(PlayerbotAI* botAI) { return new CastInnerFocusAction(botAI); }
+    /// Makes the action "dispersion".
     static Action* dispersion(PlayerbotAI* botAI) { return new CastDispersionAction(botAI); }
+    /// Makes the action "vampiric embrace".
     static Action* vampiric_embrace(PlayerbotAI* botAI) { return new CastVampiricEmbraceAction(botAI); }
+    /// Makes the action "vampiric touch".
     static Action* vampiric_touch(PlayerbotAI* botAI) { return new CastVampiricTouchAction(botAI); }
+    /// Makes the action "vampiric touch on attacker".
     static Action* vampiric_touch_on_attacker(PlayerbotAI* botAI)
     {
         return new CastVampiricTouchOnAttackerAction(botAI);
     }
+    /// Makes the action "psychic scream".
     static Action* psychic_scream(PlayerbotAI* botAI) { return new CastPsychicScreamAction(botAI); }
+    /// Makes the action "circle of healing on party".
     static Action* circle_of_healing(PlayerbotAI* botAI) { return new CastCircleOfHealingAction(botAI); }
+    /// Makes the action "resurrection".
     static Action* resurrection(PlayerbotAI* botAI) { return new CastResurrectionAction(botAI); }
+    /// Makes the action "shadow word: pain".
     static Action* shadow_word_pain(PlayerbotAI* botAI) { return new CastShadowWordPainAction(botAI); }
+    /// Makes the action "shadow word: pain on attacker".
     static Action* shadow_word_pain_on_attacker(PlayerbotAI* botAI)
     {
         return new CastShadowWordPainOnAttackerAction(botAI);
     }
+    /// Makes the action "devouring plague".
     static Action* devouring_plague(PlayerbotAI* botAI) { return new CastDevouringPlagueAction(botAI); }
+    /// Makes the action "mind flay".
     static Action* mind_flay(PlayerbotAI* botAI) { return new CastMindFlayAction(botAI); }
+    /// Makes the action "holy fire".
     static Action* holy_fire(PlayerbotAI* botAI) { return new CastHolyFireAction(botAI); }
+    /// Makes the action "smite".
     static Action* smite(PlayerbotAI* botAI) { return new CastSmiteAction(botAI); }
+    /// Makes the action "mind blast".
     static Action* mind_blast(PlayerbotAI* botAI) { return new CastMindBlastAction(botAI); }
+    /// Makes the action "shadowform".
     static Action* shadowform(PlayerbotAI* botAI) { return new CastShadowformAction(botAI); }
+    /// Makes the action "remove shadowform".
     static Action* remove_shadowform(PlayerbotAI* botAI) { return new CastRemoveShadowformAction(botAI); }
+    /// Makes the action "holy nova".
     static Action* holy_nova(PlayerbotAI* botAI) { return new CastHolyNovaAction(botAI); }
+    /// Makes the action "power word: fortitude on party".
     static Action* power_word_fortitude_on_party(PlayerbotAI* botAI)
     {
         return new CastPowerWordFortitudeOnPartyAction(botAI);
     }
+    /// Makes the action "divine spirit on party".
     static Action* divine_spirit_on_party(PlayerbotAI* botAI) { return new CastDivineSpiritOnPartyAction(botAI); }
+    /// Makes the action "power word: shield".
     static Action* power_word_shield(PlayerbotAI* botAI) { return new CastPowerWordShieldAction(botAI); }
+    /// Makes the action "power word: shield on party".
     static Action* power_word_shield_on_party(PlayerbotAI* botAI)
     {
         return new CastPowerWordShieldOnPartyAction(botAI);
     }
+    /// Makes the action "power word: shield on not full".
     static Action* power_word_shield_on_not_full(PlayerbotAI* botAI)
     {
         return new CastPowerWordShieldOnNotFullAction(botAI);
     }
+    /// Makes the action "renew".
     static Action* renew(PlayerbotAI* botAI) { return new CastRenewAction(botAI); }
+    /// Makes the action "renew on party".
     static Action* renew_on_party(PlayerbotAI* botAI) { return new CastRenewOnPartyAction(botAI); }
+    /// Makes the action "greater heal".
     static Action* greater_heal(PlayerbotAI* botAI) { return new CastGreaterHealAction(botAI); }
+    /// Makes the action "greater heal on party".
     static Action* greater_heal_on_party(PlayerbotAI* botAI) { return new CastGreaterHealOnPartyAction(botAI); }
+    /// Makes the action "heal".
     static Action* heal(PlayerbotAI* botAI) { return new CastHealAction(botAI); }
+    /// Makes the action "heal on party".
     static Action* heal_on_party(PlayerbotAI* botAI) { return new CastHealOnPartyAction(botAI); }
+    /// Makes the action "lesser heal".
     static Action* lesser_heal(PlayerbotAI* botAI) { return new CastLesserHealAction(botAI); }
+    /// Makes the action "lesser heal on party".
     static Action* lesser_heal_on_party(PlayerbotAI* botAI) { return new CastLesserHealOnPartyAction(botAI); }
+    /// Makes the action "flash heal".
     static Action* flash_heal(PlayerbotAI* botAI) { return new CastFlashHealAction(botAI); }
+    /// Makes the action "flash heal on party".
     static Action* flash_heal_on_party(PlayerbotAI* botAI) { return new CastFlashHealOnPartyAction(botAI); }
+    /// Makes the action "dispel magic".
     static Action* dispel_magic(PlayerbotAI* botAI) { return new CastDispelMagicAction(botAI); }
+    /// Makes the action "dispel magic on party".
     static Action* dispel_magic_on_party(PlayerbotAI* botAI) { return new CastDispelMagicOnPartyAction(botAI); }
+    /// Makes the action "cure disease".
     static Action* cure_disease(PlayerbotAI* botAI) { return new CastCureDiseaseAction(botAI); }
+    /// Makes the action "cure disease on party".
     static Action* cure_disease_on_party(PlayerbotAI* botAI) { return new CastCureDiseaseOnPartyAction(botAI); }
+    /// Makes the action "abolish disease".
     static Action* abolish_disease(PlayerbotAI* botAI) { return new CastAbolishDiseaseAction(botAI); }
+    /// Makes the action "abolish disease on party".
     static Action* abolish_disease_on_party(PlayerbotAI* botAI) { return new CastAbolishDiseaseOnPartyAction(botAI); }
+    /// Makes the action "fade".
     static Action* fade(PlayerbotAI* botAI) { return new CastFadeAction(botAI); }
+    /// Makes the action "inner fire".
     static Action* inner_fire(PlayerbotAI* botAI) { return new CastInnerFireAction(botAI); }
+    /// Makes the action "shackle undead".
     static Action* shackle_undead(PlayerbotAI* botAI) { return new CastShackleUndeadAction(botAI); }
+    /// Makes the action "starshards".
     static Action* starshards(PlayerbotAI* botAI) { return new CastStarshardsAction(botAI); }
+    /// Makes the action "fear ward".
     static Action* fear_ward(PlayerbotAI* botAI) { return new CastFearWardAction(botAI); }
+    /// Makes the action "fear ward on main tank".
     static Action* fear_ward_on_main_tank(PlayerbotAI* botAI) { return new CastFearWardOnMainTankAction(botAI); }
+    /// Makes the action "desperate prayer".
     static Action* desperate_prayer(PlayerbotAI* botAI) { return new CastDesperatePrayerAction(botAI); }
+    /// Makes the action "lightwell".
     static Action* lightwell(PlayerbotAI* botAI) { return new CastLightwellAction(botAI); }
+    /// Makes the action "prayer of healing on party".
     static Action* prayer_of_healing(PlayerbotAI* botAI) { return new CastPrayerOfHealingAction(botAI); }
+    /// Makes the action "mana burn".
     static Action* mana_burn(PlayerbotAI* botAI) { return new CastManaBurnAction(botAI); }
+    /// Makes the action "silence on enemy healer".
     static Action* silence_on_enemy_healer(PlayerbotAI* botAI) { return new CastSilenceOnEnemyHealerAction(botAI); }
+    /// Makes the action "silence".
     static Action* silence(PlayerbotAI* botAI) { return new CastSilenceAction(botAI); }
+    /// Makes the action "psychic horror on snare target".
     static Action* psychic_horror_on_snare_target(PlayerbotAI* botAI) { return new CastPsychicHorrorAction(botAI); }
+    /// Makes the action "binding heal".
     static Action* binding_heal(PlayerbotAI* botAI) { return new CastBindingHealAction(botAI); }
+    /// Makes the action "prayer of mending on party".
     static Action* prayer_of_mending(PlayerbotAI* botAI) { return new CastPrayerOfMendingAction(botAI); }
+    /// Makes the action "pain suppression on party".
     static Action* pain_suppression_on_party(PlayerbotAI* botAI) { return new CastPainSuppressionOnPartyAction(botAI); }
+    /// Makes the action "pain suppression".
     static Action* pain_suppression(PlayerbotAI* botAI) { return new CastPainSuppressionAction(botAI); }
+    /// Makes the action "mass dispel".
     static Action* mass_dispel(PlayerbotAI* botAI) { return new CastMassDispelAction(botAI); }
+    /// Makes the action "shadowfiend".
     static Action* shadowfiend(PlayerbotAI* botAI) { return new CastShadowfiendAction(botAI); }
+    /// Makes the action "shadow word: death".
     static Action* shadow_word_death(PlayerbotAI* botAI) { return new CastShadowWordDeathAction(botAI); }
+    /// Makes the action "penance on party".
     static Action* penance_on_party(PlayerbotAI* botAI) { return new CastPenanceOnPartyAction(botAI); }
+    /// Makes the action "hymn of hope".
     static Action* hymn_of_hope(PlayerbotAI* botAI) { return new CastHymnOfHopeAction(botAI); }
+    /// Makes the action "divine hymn".
     static Action* divine_hymn(PlayerbotAI* botAI) { return new CastDivineHymnAction(botAI); }
+    /// Makes the action "mind sear".
     static Action* mind_sear(PlayerbotAI* botAI) { return new CastMindSearAction(botAI); }
+    /// Makes the action "guardian spirit on party".
     static Action* guardian_spirit_on_party(PlayerbotAI* botAI) { return new CastGuardianSpiritOnPartyAction(botAI); }
 };
 

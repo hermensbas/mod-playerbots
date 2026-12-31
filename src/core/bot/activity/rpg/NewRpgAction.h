@@ -30,14 +30,17 @@ struct GuildOrder;
 class TellRpgStatusAction : public NewRpgBaseAction
 {
 public:
+    /// The action "rpg status" of a bot.
     TellRpgStatusAction(PlayerbotAI* botAI) : NewRpgBaseAction(botAI, "rpg status") {}
 
+    /// Shows the status, or changes it to the one that the player named.
     bool Execute(Event event) override;
 
 private:
     static constexpr char const* RPG_STATUS_CHANGED_KEY = "rpg_status_changed";
     static constexpr char const* RPG_STATUS_CHANGED_DEFAULT = "rpg status -> %status";
 
+    /// Tells the player which status it has now, and remembers that it is an order.
     void WhisperStatusChange(Player* owner, std::string const& statusName);
 };
 
@@ -45,8 +48,10 @@ private:
 class RpgOnlyAction : public Action
 {
 public:
+    /// The action "rpg only" of a bot.
     RpgOnlyAction(PlayerbotAI* botAI) : Action(botAI, "rpg only") {}
 
+    /// Remembers the only activity that the bot may choose, or forgets it.
     bool Execute(Event event) override;
 };
 
@@ -54,8 +59,10 @@ public:
 class StartRpgDoQuestAction : public Action
 {
 public:
+    /// The action "start rpg do quest" of a bot.
     StartRpgDoQuestAction(PlayerbotAI* botAI) : Action(botAI, "start rpg do quest") {}
 
+    /// Begins with the quest that the player named.
     bool Execute(Event event) override;
 };
 
@@ -64,11 +71,14 @@ public:
 class OnlyQuestsAction : public Action
 {
 public:
+    /// The action "doquest" of a bot.
     OnlyQuestsAction(PlayerbotAI* botAI) : Action(botAI, "doquest") {}
 
+    /// Remembers, tells or forgets the quests that the player wants.
     bool Execute(Event event) override;
 
 private:
+    /// Tells the player a text, and the quests below it.
     void TellQuests(Player* owner, std::string const& text, std::set<uint32> const& quests);
 };
 
@@ -76,56 +86,67 @@ private:
 class NewRpgStatusUpdateAction : public NewRpgBaseAction
 {
 public:
+    /// The action "new rpg status update" of a bot.
     NewRpgStatusUpdateAction(PlayerbotAI* botAI) : NewRpgBaseAction(botAI, "new rpg status update") {}
+    /// Looks whether the activity is over. If so, the next errand or activity comes.
     bool Execute(Event event) override;
 
 protected:
-    // Whether a wandering bot can hand in a finished quest. Looks at the quest log every handInCheckInterval.
+    /// Whether a wandering bot can hand in a finished quest. Looks at the quest log every handInCheckInterval.
     bool CanHandInQuest();
 
-    // What the leader of the guild wants, see NewRpgGuild.cpp.
+    /// What the leader of the guild wants, see NewRpgGuild.cpp.
     bool GoToGuildMeeting();
+    /// Has the guild no meeting any more, or one at another place?
     bool IsGuildMeetingOver();
-    // From cmangos: the work for the guild comes before everything but a meeting, and breaks off what the bot does.
+    /// From cmangos: the work for the guild comes before everything but a meeting, and breaks off what the bot does.
     bool PutGuildFirst();
+    /// Goes to the place of an order of its guild. False when there is none, or another errand is more urgent.
     bool GoForGuildOrder(GuildOrder const& order);
+    /// Goes to a vendor of reagents, when it needs some and can pay them.
     bool GoToReagentVendor();
-    // To a place with one of the creatures or objects, on this map if there is one.
+    /// To a place with one of the creatures or objects, on this map if there is one.
     bool GoToGuildPlace(std::vector<uint32> const& entries, bool isCreature, bool isPrey);
 
-    // Whether the bot travelled to a quest giver and nobody near it has a quest for it (any more).
+    /// Whether the bot travelled to a quest giver and nobody near it has a quest for it (any more).
     bool IsDoneAtQuestGiver();
 
-    // The next one of the quests that the player named. Without a way to go on it tells the player.
+    /// The next one of the quests that the player named. Without a way to go on it tells the player.
     void GoOnWithListedQuests();
-    // From cmangos: a random bot in the group of a player also does its own work, within "wandermax" of the player.
+    /// From cmangos: a random bot in the group of a player also does its own work, within "wandermax" of the player.
     bool WorkNearPlayer();
 
-    // Whether the bot has something to do in a village or a city first. Then it is on its way.
+    /// Whether the bot has something to do in a village or a city first. Then it is on its way.
     bool GoOnErrand();
+    /// Goes to a vendor, to sell or to repair.
     bool GoToVendor();
-    // To an auctioneer or a banker. `isUrgent`: also when it is far away and the bot has a quest to do.
+    /// To an auctioneer or a banker. `isUrgent`: also when it is far away and the bot has a quest to do.
     bool GoToCity(NewRpgInfo::Errand errand, TravelMgr::CityPlaceType type, bool isUrgent);
+    /// Goes to a trainer of this kind, when it can pay all that it wants to learn.
     bool GoToTrainer(NewRpgInfo::Errand errand, Trainer::Type type, NeedMoneyFor purse);
+    /// Goes to a mailbox. With a quest to do only to one that is near.
     bool GoToMailbox();
+    /// Goes to its bank, to bring or to fetch something.
     bool GoToBank();
+    /// Goes to somebody who sells mounts, when it is old enough and has none.
     bool GoToMountVendor();
-    // To the place where some bots fight each other now. Only on a PvP realm.
+    /// To the place where some bots fight each other now. Only on a PvP realm.
     bool GoToWorldPvp();
-    // Not all the time: what it wants to do can be impossible.
+    /// Not all the time: what it wants to do can be impossible.
     bool IsTimeFor(NewRpgInfo::Errand errand, int32 chance = 100);
+    /// Has the bot a quest that it can go on with?
     bool HasQuestToDo();
-    // Now and then to somebody in sight to duel with, also between its quests.
+    /// Now and then to somebody in sight to duel with, also between its quests.
     bool GoForDuel();
 
-    // Whether the bot was long enough at this activity (RpgStatusMinMinutes and RpgStatusMaxMinutes).
+    /// Whether the bot was long enough at this activity (RpgStatusMinMinutes and RpgStatusMaxMinutes).
     bool IsTimeOver(NewRpgStatus status);
-    // For a minute no creature that fits, nearby or at the place of GO_GRIND.
+    /// For a minute no creature that fits, nearby or at the place of GO_GRIND.
     bool HasNothingToGrind();
-    // The next quest, herb or fishing spot, until the time of the activity is over. False when there is none.
+    /// The next quest, herb or fishing spot, until the time of the activity is over. False when there is none.
     bool GoOnWithActivity();
 
-    // Leave the quest or the quest giver of this status alone for some time.
+    /// Leave the quest or the quest giver of this status alone for some time.
     void BlockDestination();
 
     // static NewRpgStatusTransitionProb transitionMat;

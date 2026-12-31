@@ -15,6 +15,7 @@ extern std::vector<std::string> split(std::string const s, char delim);
 class PlayerWithoutAuraPredicate : public FindPlayerPredicate, public PlayerbotAIAware
 {
 public:
+    /// `aura`: the names of the buff, with a comma between them. Each of them counts.
     PlayerWithoutAuraPredicate(PlayerbotAI* botAI, std::string const aura)
         : FindPlayerPredicate(), PlayerbotAIAware(botAI), auras(split(aura, ','))
     {
@@ -26,6 +27,7 @@ public:
     }
 
 public:
+    /// Is it one? Not when the member has too low a level for it.
     bool Check(Unit* unit) override
     {
         if (!unit->IsAlive() || (buffSpellInfo && !buffSpellInfo->GetAuraRankForLevel(unit->GetLevel())))

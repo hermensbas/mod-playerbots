@@ -13,7 +13,9 @@
 class NewRpgGoExploreAction : public NewRpgBaseAction
 {
 public:
+    /// The action "new rpg go explore" of a bot.
     NewRpgGoExploreAction(PlayerbotAI* botAI) : NewRpgBaseAction(botAI, "new rpg go explore") {}
+    /// Goes to the area, waits until it is discovered, and chooses the next one.
     bool Execute(Event event) override;
 };
 

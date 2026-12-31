@@ -16,8 +16,10 @@ class PlayerbotAI;
 class SpellIdValue : public CalculatedValue<uint32>, public Qualified
 {
 public:
+    /// The value "spell id" of a bot, looked up again after 20 seconds.
     SpellIdValue(PlayerbotAI* botAI);
 
+    /// 0 when the bot does not know it.
     uint32 Calculate() override;
 };
 
@@ -25,8 +27,10 @@ public:
 class VehicleSpellIdValue : public CalculatedValue<uint32>, public Qualified
 {
 public:
+    /// The value "vehicle spell id" of a bot.
     VehicleSpellIdValue(PlayerbotAI* botAI);
 
+    /// 0 when the vehicle has no such spell.
     uint32 Calculate() override;
 };
 

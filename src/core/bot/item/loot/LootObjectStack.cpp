@@ -23,6 +23,7 @@ constexpr std::chrono::seconds LOOT_RETRY_MAX_DELAY(16);
 
 namespace
 {
+/// Is this a skill to gather with?
 bool IsGatheringSkill(uint32 skillId)
 {
     return skillId == SKILL_SKINNING || skillId == SKILL_HERBALISM || skillId == SKILL_MINING ||
@@ -356,7 +357,7 @@ bool LootObject::IsAtInteractDistance(Player* bot)
     return false;
 }
 
-// From cmangos: with a master looter in a dungeon the others leave the corpses alone. Not what their quests need.
+/// From cmangos: with a master looter in a dungeon the others leave the corpses alone. Not what their quests need.
 static bool IsLeftForMasterLooter(Player* bot, Creature const* creature)
 {
     Group const* group = bot->GetGroup();

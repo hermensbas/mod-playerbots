@@ -14,14 +14,15 @@ using namespace Acore::ChatCommands;
 
 namespace
 {
+/// Shows the help of `.playerbots travel`.
 bool HandleTravelHelpCommand(ChatHandler* handler, char const* /*args*/)
 {
     PlayerbotCommandHelp::Send(handler, "travel", "the travel nodes", PlayerbotCommandHelp::TRAVEL);
     return true;
 }
 
-// The path search of the new links starts from the player. It takes a way through the air for a player who can fly,
-// and finds nothing for a player on a transport.
+/// The path search of the new links starts from the player. It takes a way through the air for a player who can fly,
+/// and finds nothing for a player on a transport.
 bool CanLinkTravelNodes(ChatHandler* handler, Player* player)
 {
     if (!player->CanFly() && !player->IsInFlight() && !player->GetTransport())
@@ -33,7 +34,7 @@ bool CanLinkTravelNodes(ChatHandler* handler, Player* player)
     return false;
 }
 
-// .playerbots travel addnode [name] (cmangos "debug add node")
+/// .playerbots travel addnode [name] (cmangos "debug add node")
 bool HandleAddTravelNodeCommand(ChatHandler* handler, char const* args)
 {
     Player* player = handler->GetSession()->GetPlayer();
@@ -72,7 +73,7 @@ bool HandleAddTravelNodeCommand(ChatHandler* handler, char const* args)
     return true;
 }
 
-// .playerbots travel remnode (cmangos "debug rem node")
+/// .playerbots travel remnode (cmangos "debug rem node")
 bool HandleRemoveTravelNodeCommand(ChatHandler* handler, char const* /*args*/)
 {
     Player* player = handler->GetSession()->GetPlayer();
@@ -110,7 +111,7 @@ bool HandleRemoveTravelNodeCommand(ChatHandler* handler, char const* /*args*/)
     return true;
 }
 
-// .playerbots travel savenode (cmangos "debug save node")
+/// .playerbots travel savenode (cmangos "debug save node")
 bool HandleSaveTravelNodesCommand(ChatHandler* handler, char const* /*args*/)
 {
     std::lock_guard<std::shared_timed_mutex> lock(sTravelNodeMap.m_nMapMtx);
@@ -126,9 +127,9 @@ bool HandleSaveTravelNodesCommand(ChatHandler* handler, char const* /*args*/)
     return true;
 }
 
-// .playerbots travel generatenode
-// Generation uses and changes the navmesh of each map, which is not safe while the maps run. The
-// command stores a request; the next server start generates before any map runs, then saves.
+/// .playerbots travel generatenode
+/// Generation uses and changes the navmesh of each map, which is not safe while the maps run. The
+/// command stores a request; the next server start generates before any map runs, then saves.
 bool HandleGenerateTravelNodesCommand(ChatHandler* handler, char const* /*args*/)
 {
     if (!TravelNodeMap::RequestGeneration())

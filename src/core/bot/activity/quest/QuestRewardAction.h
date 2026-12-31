@@ -16,8 +16,10 @@ class PlayerbotAI;
 class QuestRewardValue : public ManualSetValue<std::string>
 {
 public:
+    /// The value of a bot.
     QuestRewardValue(PlayerbotAI* botAI) : ManualSetValue<std::string>(botAI, "", "quest reward") {}
 
+    /// The choice of this bot, or that of the settings.
     static std::string GetChoice(PlayerbotAI* botAI);
 };
 
@@ -25,8 +27,10 @@ public:
 class QuestRewardAction : public Action
 {
 public:
+    /// The action "quest reward" of a bot.
     QuestRewardAction(PlayerbotAI* botAI) : Action(botAI, "quest reward") {}
 
+    /// Changes or tells who chooses the rewards.
     bool Execute(Event event) override;
 };
 

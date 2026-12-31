@@ -15,11 +15,16 @@ class PlayerbotAI;
 class ShadowPriestStrategy : public GenericPriestStrategy
 {
 public:
+    /// The strategy of a bot.
     ShadowPriestStrategy(PlayerbotAI* botAI);
 
+    /// What it does when nothing else is needed.
     std::vector<NextAction> getDefaultActions() override;
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "shadow".
     std::string const getName() override { return "shadow"; }
+    /// What it is for: damage, ranged combat.
     uint32 GetType() const override { return STRATEGY_TYPE_DPS | STRATEGY_TYPE_RANGED; }
 };
 
@@ -27,9 +32,12 @@ public:
 class ShadowPriestAoeStrategy : public CombatStrategy
 {
 public:
+    /// The strategy of a bot.
     ShadowPriestAoeStrategy(PlayerbotAI* botAI) : CombatStrategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "shadow aoe".
     std::string const getName() override { return "shadow aoe"; }
 };
 
@@ -37,9 +45,12 @@ public:
 class ShadowPriestDebuffStrategy : public CombatStrategy
 {
 public:
+    /// The strategy of a bot.
     ShadowPriestDebuffStrategy(PlayerbotAI* botAI) : CombatStrategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "shadow debuff".
     std::string const getName() override { return "shadow debuff"; }
 };
 

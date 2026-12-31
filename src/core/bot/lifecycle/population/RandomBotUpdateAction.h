@@ -15,9 +15,12 @@ class PlayerbotAI;
 class RandomBotUpdateAction : public Action
 {
 public:
+    /// The action "random bot update" of a bot.
     RandomBotUpdateAction(PlayerbotAI* botAI) : Action(botAI, "random bot update") {}
 
+    /// Lets the manager look at it, but not at a bot in the group of a player.
     bool Execute(Event event) override;
+    /// Yes when it is time for it.
     bool isUseful() override;
 };
 

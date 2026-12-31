@@ -13,6 +13,7 @@
 class ShamanNonCombatStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     ShamanNonCombatStrategyActionNodeFactory()
     {
         creators["flametongue weapon main hand"] = &flametongue_weapon_main_hand;
@@ -26,7 +27,8 @@ public:
     }
 
 private:
-    // Water Shield comes at level 20.
+    /// How to do "water shield": "lightning shield" when it is not possible.
+    /// Water Shield comes at level 20.
     static ActionNode* water_shield([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("water shield",
@@ -34,6 +36,7 @@ private:
                               /*A*/ {NextAction("lightning shield")},
                               /*C*/ {});
     }
+    /// How to do "flametongue weapon main hand": "rockbiter weapon main hand" when it is not possible.
     static ActionNode* flametongue_weapon_main_hand([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("flametongue weapon main hand",
@@ -48,6 +51,7 @@ private:
     //                           /*A*/ { NextAction("flametongue weapon off hand") },
     //                           /*C*/ {});
     // }
+    /// How to do "earthliving weapon main hand": "flametongue weapon main hand" when it is not possible.
     static ActionNode* earthliving_weapon_main_hand([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("earthliving weapon main hand",
@@ -55,6 +59,7 @@ private:
                               /*A*/ {NextAction("flametongue weapon main hand")},
                               /*C*/ {});
     }
+    /// How to do "windfury weapon main hand": "flametongue weapon main hand" when it is not possible.
     static ActionNode* windfury_weapon_main_hand([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("windfury weapon main hand",
@@ -62,6 +67,7 @@ private:
                               /*A*/ {NextAction("flametongue weapon main hand")},
                               /*C*/ {});
     }
+    /// How to do "cleanse spirit": "cure toxins" when it is not possible.
     static ActionNode* cleanse_spirit([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("cleanse spirit",
@@ -69,6 +75,7 @@ private:
                               /*A*/ {NextAction("cure toxins")},
                               /*C*/ {});
     }
+    /// How to do "cleanse spirit poison on party": "cure toxins poison on party" when it is not possible.
     static ActionNode* cleanse_spirit_poison_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("cleanse spirit poison on party",
@@ -76,6 +83,7 @@ private:
                               /*A*/ {NextAction("cure toxins poison on party")},
                               /*C*/ {});
     }
+    /// How to do "cleanse spirit disease on party": "cure toxins disease on party" when it is not possible.
     static ActionNode* cleanse_spirit_disease_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("cleanse spirit disease on party",

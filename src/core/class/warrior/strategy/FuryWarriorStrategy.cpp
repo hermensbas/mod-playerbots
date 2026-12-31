@@ -10,6 +10,7 @@
 class FuryWarriorStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     FuryWarriorStrategyActionNodeFactory()
     {
         creators["charge"] = &charge;
@@ -19,6 +20,7 @@ public:
     }
 
 private:
+    /// How to do "charge": "intercept" when it is not possible.
     static ActionNode* charge(PlayerbotAI* /*botAI*/)
     {
         return new ActionNode("charge",
@@ -27,6 +29,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "intercept": "reach melee" when it is not possible.
     static ActionNode* intercept(PlayerbotAI* /*botAI*/)
     {
         return new ActionNode("intercept",
@@ -35,6 +38,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "piercing howl": "hamstring" when it is not possible.
     static ActionNode* piercing_howl(PlayerbotAI* /*botAI*/)
     {
         return new ActionNode("piercing howl",
@@ -43,6 +47,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "pummel": "intercept" when it is not possible.
     static ActionNode* pummel(PlayerbotAI* /*botAI*/)
     {
         return new ActionNode("pummel",

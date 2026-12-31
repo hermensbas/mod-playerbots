@@ -17,12 +17,16 @@ class PlayerbotAI;
 class GuildBankAction : public InventoryAction
 {
 public:
+    /// The action "gb" of a bot.
     GuildBankAction(PlayerbotAI* botAI) : InventoryAction(botAI, "gb") {}
 
+    /// Reads the order, and looks for the bank.
     bool Execute(Event event) override;
 
 private:
+    /// Puts the items that the text means into this bank.
     bool Execute(std::string const text, GameObject* bank);
+    /// Puts one item into the first tab, and tells it.
     bool MoveFromCharToBank(Item* item, GameObject* bank);
 };
 

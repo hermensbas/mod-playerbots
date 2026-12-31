@@ -17,11 +17,14 @@ class PlayerbotAI;
 class TellReputationAction : public Action
 {
 public:
+    /// The action "reputation" of a bot.
     TellReputationAction(PlayerbotAI* botAI) : Action(botAI, "reputation") {}
 
+    /// Shows the one with the target or this name, or all.
     bool Execute(Event event) override;
 
 private:
+    /// The reputation with one faction as text.
     std::string BuildReputationLine(FactionEntry const* entry);
 };
 

@@ -17,9 +17,11 @@
 class GenericRogueStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     GenericRogueStrategyActionNodeFactory() { creators["kick"] = &kick; }
 
 private:
+    /// How to do "kick": "kidney shot" or "gouge" when it is not possible.
     static ActionNode* kick([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("kick",
@@ -33,8 +35,10 @@ private:
 class HiddenRogueMultiplier : public Multiplier
 {
 public:
+    /// The multiplier "hidden rogue" of a bot.
     explicit HiddenRogueMultiplier(PlayerbotAI* botAI) : Multiplier(botAI, "hidden rogue") {}
 
+    /// 0 for all that would end it, else 1.
     float GetValue(Action* action) override
     {
         if (!AttackAction::IsHidden(botAI))
@@ -114,6 +118,7 @@ void GenericRogueStrategy::InitMultipliers(std::vector<Multiplier*>& multipliers
 class StealthedRogueStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     StealthedRogueStrategyActionNodeFactory()
     {
         creators["ambush"] = &ambush;
@@ -121,6 +126,7 @@ public:
     }
 
 private:
+    /// How to do "ambush": "garrote" when it is not possible.
     static ActionNode* ambush([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("ambush",
@@ -129,6 +135,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "sinister strike": "cheap shot" when it is not possible.
     static ActionNode* sinister_strike([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("sinister strike",

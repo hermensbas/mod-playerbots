@@ -15,12 +15,15 @@ class PlayerbotAI;
 class AlwaysLootListValue : public ManualSetValue<std::set<uint32>&>
 {
 public:
+    /// Its name is "always loot list", unless a class that builds on it gives another one.
     AlwaysLootListValue(PlayerbotAI* botAI, std::string const name = "always loot list")
         : ManualSetValue<std::set<uint32>&>(botAI, list, name)
     {
     }
 
+    /// The numbers with commas between them.
     std::string const Save() override;
+    /// Reads the numbers.
     bool Load(std::string const value) override;
 
 private:
@@ -31,6 +34,7 @@ private:
 class SkipLootListValue : public AlwaysLootListValue
 {
 public:
+    /// The value "skip loot list" of a bot.
     SkipLootListValue(PlayerbotAI* botAI) : AlwaysLootListValue(botAI, "skip loot list") {}
 };
 
@@ -38,6 +42,7 @@ public:
 class SkipObjectListValue : public AlwaysLootListValue
 {
 public:
+    /// The value "skip object list" of a bot.
     SkipObjectListValue(PlayerbotAI* botAI) : AlwaysLootListValue(botAI, "skip object list") {}
 };
 

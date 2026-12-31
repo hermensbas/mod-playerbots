@@ -15,13 +15,18 @@ class PlayerbotAI;
 class LfgJoinAction : public InventoryAction
 {
 public:
+    /// Its name is "lfg join", unless a class that builds on it gives another one.
     LfgJoinAction(PlayerbotAI* botAI, std::string const name = "lfg join") : InventoryAction(botAI, name) {}
 
+    /// Signs up.
     bool Execute(Event event) override;
+    /// Yes for a bot of the world that has time, when players wait too.
     bool isUseful() override;
 
 protected:
+    /// Chooses dungeons and roles, and signs up.
     bool JoinLFG();
+    /// Tank, healer or damage dealer, by its talents.
     uint32 GetRoles();
 };
 
@@ -29,9 +34,12 @@ protected:
 class LfgAcceptAction : public LfgJoinAction
 {
 public:
+    /// The action "lfg accept" of a bot.
     LfgAcceptAction(PlayerbotAI* botAI) : LfgJoinAction(botAI, "lfg accept") {}
 
+    /// Accepts, when it is not busy.
     bool Execute(Event event) override;
+    /// Always.
     bool isUseful() override { return true; }
 };
 
@@ -39,9 +47,12 @@ public:
 class LfgRoleCheckAction : public LfgJoinAction
 {
 public:
+    /// The action "lfg role check" of a bot.
     LfgRoleCheckAction(PlayerbotAI* botAI) : LfgJoinAction(botAI, "lfg role check") {}
 
+    /// Tells it.
     bool Execute(Event event) override;
+    /// Always.
     bool isUseful() override { return true; }
 };
 
@@ -49,8 +60,10 @@ public:
 class LfgBootVoteAction : public Action
 {
 public:
+    /// The action "lfg boot vote" of a bot.
     LfgBootVoteAction(PlayerbotAI* botAI) : Action(botAI, "lfg boot vote") {}
 
+    /// Votes yes.
     bool Execute(Event event) override;
 };
 
@@ -58,9 +71,12 @@ public:
 class LfgLeaveAction : public Action
 {
 public:
+    /// The action "lfg leave" of a bot.
     LfgLeaveAction(PlayerbotAI* botAI) : Action(botAI, "lfg leave") {}
 
+    /// Leaves the queue.
     bool Execute(Event event) override;
+    /// Always.
     bool isUseful() override;
 };
 
@@ -68,8 +84,10 @@ public:
 class LfgTeleportAction : public Action
 {
 public:
+    /// The action "lfg teleport" of a bot.
     LfgTeleportAction(PlayerbotAI* botAI) : Action(botAI, "lfg teleport") {}
 
+    /// Goes in or out.
     bool Execute(Event event) override;
 };
 

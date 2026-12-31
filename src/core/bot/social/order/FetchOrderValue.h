@@ -27,6 +27,7 @@ struct FetchOrder
 class FetchOrderValue : public ManualSetValue<FetchOrder>
 {
 public:
+    /// The value of a bot.
     FetchOrderValue(PlayerbotAI* botAI) : ManualSetValue<FetchOrder>(botAI, {}, "fetch order") {}
 };
 

@@ -15,12 +15,17 @@ class PlayerbotAI;
 class ArmsWarriorStrategy : public GenericWarriorStrategy
 {
 public:
+    /// The strategy of a bot.
     ArmsWarriorStrategy(PlayerbotAI* botAI);
 
 public:
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "arms".
     std::string const getName() override { return "arms"; }
+    /// What it does when nothing else is needed.
     std::vector<NextAction> getDefaultActions() override;
+    /// What it is for: damage, melee combat.
     uint32 GetType() const override { return STRATEGY_TYPE_DPS | STRATEGY_TYPE_MELEE; }
 };
 

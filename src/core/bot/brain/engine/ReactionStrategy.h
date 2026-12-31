@@ -13,11 +13,15 @@
 class ReactionStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     ReactionStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
+    /// Its name: "react".
     std::string const getName() override { return "react"; }
+    /// It belongs to the engine for urgent things.
     uint32 GetType() const override { return STRATEGY_TYPE_REACTION; }
 
 protected:
+    /// Adds its triggers for the engine that reacts at once.
     void InitReactionTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 

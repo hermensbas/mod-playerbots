@@ -15,9 +15,12 @@ class PlayerbotAI;
 class NonCombatStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     NonCombatStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// What it is for: outside of fights.
     uint32 GetType() const override { return STRATEGY_TYPE_NONCOMBAT; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
@@ -25,10 +28,14 @@ public:
 class CollisionStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     CollisionStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// What it is for: outside of fights.
     uint32 GetType() const override { return STRATEGY_TYPE_NONCOMBAT; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "collision".
     std::string const getName() override { return "collision"; }
 };
 
@@ -36,10 +43,14 @@ public:
 class MountStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     MountStrategy(PlayerbotAI* botAI) : Strategy(botAI) {};
 
+    /// What it is for: outside of fights.
     uint32 GetType() const override { return STRATEGY_TYPE_NONCOMBAT; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "mount".
     std::string const getName() override { return "mount"; }
 };
 
@@ -47,9 +58,12 @@ public:
 class AttackTaggedStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     AttackTaggedStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// What it is for: outside of fights.
     uint32 GetType() const override { return STRATEGY_TYPE_NONCOMBAT; }
+    /// Its name: "attack tagged".
     std::string const getName() override { return "attack tagged"; }
 };
 
@@ -57,10 +71,14 @@ public:
 class WorldBuffStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     WorldBuffStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// What it is for: outside of fights.
     uint32 GetType() const override { return STRATEGY_TYPE_NONCOMBAT; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "worldbuff".
     std::string const getName() override { return "worldbuff"; }
 };
 
@@ -68,9 +86,12 @@ public:
 class SilentStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     SilentStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// What it is for: outside of fights.
     uint32 GetType() const override { return STRATEGY_TYPE_NONCOMBAT; }
+    /// Its name: "silent".
     std::string const getName() override { return "silent"; }
 };
 
@@ -78,9 +99,12 @@ public:
 class AiChatStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     AiChatStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// What it is for: outside of fights.
     uint32 GetType() const override { return STRATEGY_TYPE_NONCOMBAT; }
+    /// Its name: "ai chat".
     std::string const getName() override { return "ai chat"; }
 };
 
@@ -88,9 +112,12 @@ public:
 class FishStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     FishStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "fish".
     std::string const getName() override { return "fish"; }
 };
 

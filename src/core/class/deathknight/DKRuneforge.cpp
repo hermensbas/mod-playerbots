@@ -31,6 +31,7 @@ constexpr uint32 RUNE_SWORDBREAKING = 54446;       // one hand
 // "Runeforging: Preparation For Battle" needs a new rune, also when the best one is there already.
 constexpr uint32 QUEST_RUNEFORGING = 12842;
 
+/// Is there a rune of a death knight on this weapon?
 bool HasRune(Item const* weapon)
 {
     constexpr uint32 RUNES[] = {RUNE_FALLEN_CRUSADER, RUNE_RAZORICE,           RUNE_CINDERGLACIER,

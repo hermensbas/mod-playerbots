@@ -37,23 +37,29 @@ class AhCatalog
 public:
     using Categories = std::vector<AhCategory*>;
 
+    /// Reads the settings of the auction house.
     void LoadConfig();
-    // Reads all items once. The settings can change later.
+    /// Reads all items once. The settings can change later.
     void Load();
 
-    // The demand changes every few days, so that a kind of item is worth more in one week than in another.
+    /// The demand changes every few days, so that a kind of item is worth more in one week than in another.
     void UpdateDemand();
 
+    /// The kinds of items, such as food or gems.
     [[nodiscard]] std::deque<AhCategory>& GetCategories() { return _categories; }
-    // Empty for an item that nobody can sell or that a vendor always has.
+    /// Empty for an item that nobody can sell or that a vendor always has.
     [[nodiscard]] Categories const& GetCategoriesOf(uint32 itemId) const;
 
-    // Prices of one piece in copper. A bot asks more than it pays.
+    /// Prices of one piece in copper. A bot asks more than it pays.
     [[nodiscard]] double GetSellPrice(ItemTemplate const* proto, AhCategory const& category) const;
+    /// What a bot pays for one of this item.
     [[nodiscard]] double GetBuyPrice(ItemTemplate const* proto, AhCategory const& category) const;
+    /// How much more a rare item costs.
     [[nodiscard]] double GetRarityMultiplier(uint32 itemId) const;
+    /// How many of this item are in one auction at most.
     [[nodiscard]] uint32 GetMaxStack(ItemTemplate const* proto) const;
 
+    /// Rounds a price as a person would do it.
     static uint32 RoundPrice(double price);
 
 private:
@@ -74,21 +80,32 @@ private:
         uint32 count;
     };
 
+    /// Reads the settings of one kind of items.
     void LoadCategoryConfig(AhCategory& category) const;
+    /// Finds out what each profession makes and uses up.
     void LoadTradeSkills();
+    /// Adds one recipe.
     void AddTradeSpell(TradeSkill& tradeSkill, SpellInfo const* spellInfo);
+    /// Finds out which items somebody can get at all.
     void LoadItemSources();
+    /// May this item be in the auction house at all?
     [[nodiscard]] bool IsForSale(ItemTemplate const* proto) const;
+    /// The kinds to which this item belongs.
     [[nodiscard]] std::vector<std::string> GetKinds(ItemTemplate const* proto) const;
+    /// The price by its level and quality.
     [[nodiscard]] double GetBasePrice(ItemTemplate const* proto) const;
-    // For cloth, leather, ore, herbs, meat and elementals, 0 for any other item.
+    /// For cloth, leather, ore, herbs, meat and elementals, 0 for any other item.
     [[nodiscard]] double GetRawMaterialPrice(ItemTemplate const* proto) const;
+    /// The price: of its materials, by its level, or what a vendor pays, the highest.
     [[nodiscard]] double GetPrice(ItemTemplate const* proto, double multiplier) const;
+    /// Adds up what the materials of each item cost.
     void CalculateMaterialCosts();
-    // What somebody pays to get one piece: at a vendor, or for the materials. With the demand of today it is the price
-    // in the auction house.
+    /// What somebody pays to get one piece: at a vendor, or for the materials. With the demand of today it is the price
+    /// in the auction house.
     [[nodiscard]] double GetCost(uint32 itemId, uint32 depth, bool withDemand) const;
+    /// The price, with how much people want it now.
     [[nodiscard]] double GetPriceWithDemand(ItemTemplate const* proto, AhCategory const& category) const;
+    /// How much people want this kind now. It changes from time to time.
     [[nodiscard]] static double GetDemand(std::string const& category, uint64 period);
 
     std::deque<AhCategory> _categories;  // a deque keeps the addresses

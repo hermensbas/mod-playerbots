@@ -8,6 +8,7 @@
 void AddPlayerbotsScripts();
 
 // Add all
+/// The core calls it at the start. Its name comes from the folder of the module.
 void Addmod_playerbotsScripts()
 {
     AddPlayerbotsScripts();

@@ -109,6 +109,7 @@ bool CastTricksOfTheTradeOnMainTankAction::isUseful()
 
 namespace
 {
+/// The poison that it wants, or else the other one.
 Item* FindPoison(PlayerbotAI* botAI, bool preferDeadly)
 {
     Item* const preferred = preferDeadly ? botAI->FindDeadlyPoison() : botAI->FindInstantPoison();
@@ -119,6 +120,7 @@ Item* FindPoison(PlayerbotAI* botAI, bool preferDeadly)
     return preferDeadly ? botAI->FindInstantPoison() : botAI->FindDeadlyPoison();
 }
 
+/// The time between two strikes with this weapon, in milliseconds.
 uint32 GetWeaponDelay(Item const* item)
 {
     if (!item)

@@ -19,7 +19,9 @@ class PlayerbotAI;
 class CastMoltenArmorAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "molten armor".
     CastMoltenArmorAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "molten armor") {}
+    /// Mage Armor.
     std::vector<NextAction> getAlternatives() override;
 };
 
@@ -27,7 +29,9 @@ public:
 class CastMageArmorAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "mage armor".
     CastMageArmorAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "mage armor") {}
+    /// Ice Armor.
     std::vector<NextAction> getAlternatives() override;
 };
 
@@ -35,6 +39,7 @@ public:
 class CastIceArmorAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "ice armor".
     CastIceArmorAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "ice armor") {}
 };
 
@@ -42,6 +47,7 @@ public:
 class CastFrostArmorAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "frost armor".
     CastFrostArmorAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "frost armor") {}
 };
 
@@ -49,6 +55,7 @@ public:
 class CastArcaneIntellectAction : public GroupBuffSpellAction
 {
 public:
+    /// For the spell "arcane intellect".
     CastArcaneIntellectAction(PlayerbotAI* botAI) : GroupBuffSpellAction(botAI, "arcane intellect") {}
 };
 
@@ -56,6 +63,7 @@ public:
 class CastArcaneIntellectOnPartyAction : public GroupBuffOnPartyAction
 {
 public:
+    /// For the spell "arcane intellect".
     CastArcaneIntellectOnPartyAction(PlayerbotAI* botAI) : GroupBuffOnPartyAction(botAI, "arcane intellect") {}
 };
 
@@ -63,7 +71,9 @@ public:
 class CastFocusMagicOnPartyAction : public CastSpellAction
 {
 public:
+    /// For the spell "focus magic".
     CastFocusMagicOnPartyAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "focus magic") {}
+    /// A damage dealer first, then a healer. nullptr when somebody has it already.
     Unit* GetTarget() override;
 };
 
@@ -71,6 +81,7 @@ public:
 class CastSummonWaterElementalAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "summon water elemental".
     CastSummonWaterElementalAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "summon water elemental") {}
 };
 
@@ -80,6 +91,7 @@ public:
 class CastCombustionAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "combustion".
     CastCombustionAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "combustion") {}
 };
 
@@ -87,6 +99,7 @@ public:
 class CastArcanePowerAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "arcane power".
     CastArcanePowerAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "arcane power") {}
 };
 
@@ -94,6 +107,7 @@ public:
 class CastPresenceOfMindAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "presence of mind".
     CastPresenceOfMindAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "presence of mind") {}
 };
 
@@ -101,6 +115,7 @@ public:
 class CastIcyVeinsAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "icy veins".
     CastIcyVeinsAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "icy veins") {}
 };
 
@@ -108,6 +123,7 @@ public:
 class CastColdSnapAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "cold snap".
     CastColdSnapAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "cold snap") {}
 };
 
@@ -117,6 +133,7 @@ public:
 class CastFireWardAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "fire ward".
     CastFireWardAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "fire ward") {}
 };
 
@@ -124,6 +141,7 @@ public:
 class CastFrostWardAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "frost ward".
     CastFrostWardAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "frost ward") {}
 };
 
@@ -131,6 +149,7 @@ public:
 class CastIceBarrierAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "ice barrier".
     CastIceBarrierAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "ice barrier") {}
 };
 
@@ -138,7 +157,9 @@ public:
 class CastInvisibilityAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "invisibility".
     CastInvisibilityAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "invisibility") {}
+    /// Not in a battleground.
     bool isUseful() override;
 };
 
@@ -146,7 +167,9 @@ public:
 class CastIceBlockAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "ice block".
     CastIceBlockAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "ice block") {}
+    /// Not with a flag.
     bool isUseful() override;
 };
 
@@ -154,6 +177,7 @@ public:
 class CastMirrorImageAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "mirror image".
     CastMirrorImageAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "mirror image") {}
 };
 
@@ -161,7 +185,9 @@ public:
 class CastBlinkAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "blink".
     CastBlinkAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "blink") {}
+    /// Turns away from its enemy first, when it can.
     bool Execute(Event event) override;
 };
 
@@ -169,8 +195,11 @@ public:
 class CastBlinkBackAction : public CastSpellAction
 {
 public:
+    /// For the spell "blink".
     CastBlinkBackAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "blink") {}
+    /// Turns around and blinks.
     bool Execute(Event event) override;
+    /// Yes when the enemy is too close.
     bool isUseful() override;
 };
 
@@ -178,6 +207,7 @@ public:
 class CastManaShieldAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "mana shield".
     CastManaShieldAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "mana shield") {}
 };
 
@@ -187,7 +217,9 @@ public:
 class CastEvocationAction : public CastSpellAction
 {
 public:
+    /// For the spell "evocation".
     CastEvocationAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "evocation") {}
+    /// Its target is the value "self target".
     std::string const GetTargetName() override { return "self target"; }
 };
 
@@ -195,6 +227,7 @@ public:
 class CastConjureManaGemAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "conjure mana gem".
     CastConjureManaGemAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "conjure mana gem") {}
 };
 
@@ -202,6 +235,7 @@ public:
 class CastConjureFoodAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "conjure food".
     CastConjureFoodAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "conjure food") {}
 };
 
@@ -209,6 +243,7 @@ public:
 class CastConjureRefreshmentAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "conjure refreshment".
     CastConjureRefreshmentAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "conjure refreshment") {}
 };
 
@@ -216,6 +251,7 @@ public:
 class CastConjureWaterAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "conjure water".
     CastConjureWaterAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "conjure water") {}
 };
 
@@ -223,14 +259,18 @@ public:
 class UseManaSapphireAction : public UseItemAction
 {
 public:
+    /// The action "mana sapphire" of a bot.
     UseManaSapphireAction(PlayerbotAI* botAI) : UseItemAction(botAI, "mana sapphire") {}
+    /// Yes in a fight, when it has one.
     bool isUseful() override;
 };
 /// The mage uses a Mana Emerald in a fight.
 class UseManaEmeraldAction : public UseItemAction
 {
 public:
+    /// The action "mana emerald" of a bot.
     UseManaEmeraldAction(PlayerbotAI* botAI) : UseItemAction(botAI, "mana emerald") {}
+    /// Yes in a fight, when it has one.
     bool isUseful() override;
 };
 
@@ -238,7 +278,9 @@ public:
 class UseManaRubyAction : public UseItemAction
 {
 public:
+    /// The action "mana ruby" of a bot.
     UseManaRubyAction(PlayerbotAI* botAI) : UseItemAction(botAI, "mana ruby") {}
+    /// Yes in a fight, when it has one.
     bool isUseful() override;
 };
 
@@ -246,7 +288,9 @@ public:
 class UseManaCitrineAction : public UseItemAction
 {
 public:
+    /// The action "mana citrine" of a bot.
     UseManaCitrineAction(PlayerbotAI* botAI) : UseItemAction(botAI, "mana citrine") {}
+    /// Yes in a fight, when it has one.
     bool isUseful() override;
 };
 
@@ -254,7 +298,9 @@ public:
 class UseManaJadeAction : public UseItemAction
 {
 public:
+    /// The action "mana jade" of a bot.
     UseManaJadeAction(PlayerbotAI* botAI) : UseItemAction(botAI, "mana jade") {}
+    /// Yes in a fight, when it has one.
     bool isUseful() override;
 };
 
@@ -262,7 +308,9 @@ public:
 class UseManaAgateAction : public UseItemAction
 {
 public:
+    /// The action "mana agate" of a bot.
     UseManaAgateAction(PlayerbotAI* botAI) : UseItemAction(botAI, "mana agate") {}
+    /// Yes in a fight, when it has one.
     bool isUseful() override;
 };
 
@@ -272,8 +320,10 @@ public:
 class CastPolymorphAction : public CastCrowdControlSpellAction
 {
 public:
+    /// For the spell "polymorph".
     CastPolymorphAction(PlayerbotAI* botAI) : CastCrowdControlSpellAction(botAI, "polymorph") {}
 
+    /// Takes one of the animals that it knows, at random.
     bool Execute(Event event) override;
 };
 
@@ -281,6 +331,7 @@ public:
 class CastSpellstealAction : public CastSpellAction
 {
 public:
+    /// For the spell "spellsteal".
     CastSpellstealAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "spellsteal") {}
 };
 
@@ -288,6 +339,7 @@ public:
 class CastCounterspellAction : public CastSpellAction
 {
 public:
+    /// For the spell "counterspell".
     CastCounterspellAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "counterspell") {}
 };
 
@@ -295,6 +347,7 @@ public:
 class CastCounterspellOnEnemyHealerAction : public CastSpellOnEnemyHealerAction
 {
 public:
+    /// For the spell "counterspell".
     CastCounterspellOnEnemyHealerAction(PlayerbotAI* botAI) : CastSpellOnEnemyHealerAction(botAI, "counterspell") {}
 };
 
@@ -302,7 +355,9 @@ public:
 class CastFrostNovaAction : public CastSpellAction
 {
 public:
+    /// For the spell "frost nova".
     CastFrostNovaAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "frost nova") {}
+    /// Yes within 10 yards, when the enemy is not frozen and can be.
     bool isUseful() override;
 };
 
@@ -310,7 +365,9 @@ public:
 class CastDeepFreezeAction : public CastSpellAction
 {
 public:
+    /// For the spell "deep freeze".
     CastDeepFreezeAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "deep freeze") {}
+    /// Yes when it is ready. The core would say no as long as the enemy is not frozen.
     bool isPossible() override;
 };
 
@@ -318,6 +375,7 @@ public:
 class CastRemoveCurseAction : public CastCureSpellAction
 {
 public:
+    /// For the spell "remove curse".
     CastRemoveCurseAction(PlayerbotAI* botAI) : CastCureSpellAction(botAI, "remove curse") {}
 };
 
@@ -325,6 +383,7 @@ public:
 class CastRemoveLesserCurseAction : public CastCureSpellAction
 {
 public:
+    /// For the spell "remove lesser curse".
     CastRemoveLesserCurseAction(PlayerbotAI* botAI) : CastCureSpellAction(botAI, "remove lesser curse") {}
 };
 
@@ -332,6 +391,7 @@ public:
 class CastRemoveCurseOnPartyAction : public CurePartyMemberAction
 {
 public:
+    /// The action "remove curse" of a bot.
     CastRemoveCurseOnPartyAction(PlayerbotAI* botAI) : CurePartyMemberAction(botAI, "remove curse", DISPEL_CURSE) {}
 };
 
@@ -339,6 +399,7 @@ public:
 class CastRemoveLesserCurseOnPartyAction : public CurePartyMemberAction
 {
 public:
+    /// The action "remove lesser curse" of a bot.
     CastRemoveLesserCurseOnPartyAction(PlayerbotAI* botAI)
         : CurePartyMemberAction(botAI, "remove lesser curse", DISPEL_CURSE)
     {
@@ -351,6 +412,7 @@ public:
 class CastFireballAction : public CastSpellAction
 {
 public:
+    /// For the spell "fireball".
     CastFireballAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "fireball") {}
 };
 
@@ -358,6 +420,7 @@ public:
 class CastScorchAction : public CastSpellAction
 {
 public:
+    /// For the spell "scorch".
     CastScorchAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "scorch") {}
 };
 
@@ -365,6 +428,7 @@ public:
 class CastFireBlastAction : public CastSpellAction
 {
 public:
+    /// For the spell "fire blast".
     CastFireBlastAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "fire blast") {}
 };
 
@@ -372,6 +436,7 @@ public:
 class CastArcaneBlastAction : public CastSpellAction
 {
 public:
+    /// For the spell "arcane blast".
     CastArcaneBlastAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "arcane blast") {}
 };
 
@@ -379,6 +444,7 @@ public:
 class CastArcaneBarrageAction : public CastSpellAction
 {
 public:
+    /// For the spell "arcane barrage".
     CastArcaneBarrageAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "arcane barrage") {}
 };
 
@@ -386,6 +452,7 @@ public:
 class CastArcaneMissilesAction : public CastSpellAction
 {
 public:
+    /// For the spell "arcane missiles".
     CastArcaneMissilesAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "arcane missiles") {}
 };
 
@@ -393,6 +460,7 @@ public:
 class CastPyroblastAction : public CastSpellAction
 {
 public:
+    /// For the spell "pyroblast".
     CastPyroblastAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "pyroblast") {}
 };
 
@@ -400,7 +468,9 @@ public:
 class CastLivingBombAction : public CastDebuffSpellAction
 {
 public:
+    /// For the spell "living bomb".
     CastLivingBombAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "living bomb", true) {}
+    /// Yes when the enemy does not have it.
     bool isUseful() override { return CastAuraSpellAction::isUseful(); }
 };
 
@@ -408,7 +478,9 @@ public:
 class CastLivingBombOnAttackersAction : public CastDebuffSpellOnAttackerAction
 {
 public:
+    /// For the spell "living bomb".
     CastLivingBombOnAttackersAction(PlayerbotAI* botAI) : CastDebuffSpellOnAttackerAction(botAI, "living bomb", true) {}
+    /// Yes when the attacker does not have it.
     bool isUseful() override { return CastAuraSpellAction::isUseful(); }
 };
 
@@ -416,6 +488,7 @@ public:
 class CastFrostboltAction : public CastSpellAction
 {
 public:
+    /// For the spell "frostbolt".
     CastFrostboltAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "frostbolt") {}
 };
 
@@ -423,6 +496,7 @@ public:
 class CastFrostfireBoltAction : public CastSpellAction
 {
 public:
+    /// For the spell "frostfire bolt".
     CastFrostfireBoltAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "frostfire bolt") {}
 };
 
@@ -430,6 +504,7 @@ public:
 class CastIceLanceAction : public CastSpellAction
 {
 public:
+    /// For the spell "ice lance".
     CastIceLanceAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "ice lance") {}
 };
 
@@ -437,7 +512,9 @@ public:
 class CastBlizzardAction : public CastSpellAction
 {
 public:
+    /// For the spell "blizzard".
     CastBlizzardAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "blizzard") {}
+    /// It makes threat for several enemies.
     ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
 };
 
@@ -445,9 +522,12 @@ public:
 class CastArcaneExplosionAction : public CastSpellAction
 {
 public:
+    /// For the spell "arcane explosion".
     CastArcaneExplosionAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "arcane explosion") {}
 
+    /// Its target is the value "self target".
     std::string const GetTargetName() override { return "self target"; }
+    /// It makes threat for several enemies.
     ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
 };
 
@@ -455,8 +535,11 @@ public:
 class CastConeOfColdAction : public CastSpellAction
 {
 public:
+    /// For the spell "cone of cold".
     CastConeOfColdAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "cone of cold") {}
+    /// It makes threat for several enemies.
     ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
+    /// Yes within 10 yards in front of the mage.
     bool isUseful() override;
 };
 
@@ -464,7 +547,9 @@ public:
 class CastFlamestrikeAction : public CastDebuffSpellAction
 {
 public:
+    /// For the spell "flamestrike".
     CastFlamestrikeAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "flamestrike", true, 0.0f) {}
+    /// It makes threat for several enemies.
     ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
 };
 
@@ -472,8 +557,11 @@ public:
 class CastDragonsBreathAction : public CastSpellAction
 {
 public:
+    /// For the spell "dragon's breath".
     CastDragonsBreathAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "dragon's breath") {}
+    /// It makes threat for several enemies.
     ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
+    /// Yes within 10 yards in front of the mage.
     bool isUseful() override;
 };
 
@@ -483,10 +571,13 @@ inline constexpr uint32 SPELL_GLYPH_OF_BLAST_WAVE = 62126;
 class CastBlastWaveAction : public CastKnockbackSpellAction
 {
 public:
+    /// For the spell "blast wave".
     CastBlastWaveAction(PlayerbotAI* botAI) : CastKnockbackSpellAction(botAI, "blast wave", SPELL_GLYPH_OF_BLAST_WAVE)
     {
     }
+    /// It makes threat for several enemies.
     ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
+    /// Yes within 10 yards.
     bool isUseful() override;
 };
 

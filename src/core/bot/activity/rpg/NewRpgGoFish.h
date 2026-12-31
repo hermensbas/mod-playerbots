@@ -13,10 +13,13 @@
 class NewRpgGoFishAction : public NewRpgBaseAction
 {
 public:
+    /// The action "new rpg go fish" of a bot.
     NewRpgGoFishAction(PlayerbotAI* botAI) : NewRpgBaseAction(botAI, "new rpg go fish") {}
+    /// Goes to the place at the water, and ends when it is no use.
     bool Execute(Event event) override;
 
 private:
+    /// Does somebody else fish at this place?
     bool IsSpotTaken(WorldPosition const& spot);
 };
 

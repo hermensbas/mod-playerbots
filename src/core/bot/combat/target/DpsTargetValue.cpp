@@ -15,8 +15,10 @@
 class FindMaxThreatGapTargetStrategy : public FindTargetStrategy
 {
 public:
+    /// The strategy of a bot.
     FindMaxThreatGapTargetStrategy(PlayerbotAI* botAI) : FindTargetStrategy(botAI), minThreat(0) {}
 
+    /// Looks at one attacker. An icon for the damage dealers comes first.
     void CheckAttacker(Unit* attacker, ThreatManager* threatMgr) override
     {
         if (!attacker->IsAlive())
@@ -40,6 +42,7 @@ public:
             result = attacker;
         }
     }
+    /// How much more threat the one has whom this creature attacks.
     float CalcThreatGap(Unit* attacker, ThreatManager* threatMgr)
     {
         Unit* victim = attacker->GetVictim();
@@ -54,12 +57,14 @@ protected:
 class CasterFindTargetSmartStrategy : public FindTargetStrategy
 {
 public:
+    /// `dps`: the damage of the group in a second.
     CasterFindTargetSmartStrategy(PlayerbotAI* botAI, float dps)
         : FindTargetStrategy(botAI), dps_(dps), targetExpectedLifeTime(1000000)
     {
         result = nullptr;
     }
 
+    /// Looks at one attacker. An icon for the damage dealers comes first, never one for a crowd control.
     void CheckAttacker(Unit* attacker, ThreatManager* /*threatMgr*/) override
     {
         if (botAI->GetBot()->GetGroup())
@@ -94,6 +99,7 @@ public:
             result = attacker;
         }
     }
+    /// Is the new one a better enemy than the old one?
     bool IsBetter(Unit* new_unit, Unit* old_unit)
     {
         float new_time = new_unit->GetHealth() / dps_;
@@ -125,6 +131,7 @@ public:
 
         return new_time > old_time;
     }
+    /// How good an enemy is: near enough, and not dead too soon. More = better.
     int32_t GetIntervalLevel(Unit* unit)
     {
         float time = unit->GetHealth() / dps_;
@@ -155,11 +162,13 @@ protected:
 class GeneralFindTargetSmartStrategy : public FindTargetStrategy
 {
 public:
+    /// `dps`: the damage of the group in a second.
     GeneralFindTargetSmartStrategy(PlayerbotAI* botAI, float dps)
         : FindTargetStrategy(botAI), dps_(dps), targetExpectedLifeTime(1000000)
     {
     }
 
+    /// Looks at one attacker. An icon for the damage dealers comes first, never one for a crowd control.
     void CheckAttacker(Unit* attacker, ThreatManager*) override
     {
         if (botAI->GetBot()->GetGroup())
@@ -194,6 +203,7 @@ public:
             result = attacker;
         }
     }
+    /// Is the new one a better enemy than the old one?
     bool IsBetter(Unit* new_unit, Unit* old_unit)
     {
         float new_time = new_unit->GetHealth() / dps_;
@@ -214,6 +224,7 @@ public:
         // all targets are far away, choose the closest one
         return botAI->GetBot()->GetDistance(new_unit) < botAI->GetBot()->GetDistance(old_unit);
     }
+    /// How good an enemy is: more when it is near enough.
     int32_t GetIntervalLevel(Unit* unit)
     {
         float dis = unit->GetDistance(botAI->GetBot());
@@ -233,11 +244,13 @@ protected:
 class ComboFindTargetSmartStrategy : public FindTargetStrategy
 {
 public:
+    /// `dps`: the damage of the group in a second.
     ComboFindTargetSmartStrategy(PlayerbotAI* botAI, float dps)
         : FindTargetStrategy(botAI), dps_(dps), targetExpectedLifeTime(1000000)
     {
     }
 
+    /// Looks at one attacker. An icon for the damage dealers comes first, never one for a crowd control.
     void CheckAttacker(Unit* attacker, ThreatManager*) override
     {
         if (botAI->GetBot()->GetGroup())
@@ -272,6 +285,7 @@ public:
             result = attacker;
         }
     }
+    /// Is the new one a better enemy than the old one? The bot stays with the one on which it has combo points.
     bool IsBetter(Unit* new_unit, Unit* old_unit)
     {
         float new_time = new_unit->GetHealth() / dps_;
@@ -300,6 +314,7 @@ public:
         // all targets are far away, choose the closest one
         return bot->GetDistance(new_unit) < bot->GetDistance(old_unit);
     }
+    /// How good an enemy is: more when it is near enough.
     int32_t GetIntervalLevel(Unit* unit)
     {
         float dis = unit->GetDistance(botAI->GetBot());
@@ -355,8 +370,10 @@ Unit* DpsTargetValue::Calculate()
 class FindMaxHpTargetStrategy : public FindTargetStrategy
 {
 public:
+    /// The strategy of a bot.
     FindMaxHpTargetStrategy(PlayerbotAI* botAI) : FindTargetStrategy(botAI), maxHealth(0) {}
 
+    /// Looks at one attacker. Never one with the icon for a crowd control.
     void CheckAttacker(Unit* attacker, ThreatManager*) override
     {
         if (botAI->GetBot()->GetGroup())

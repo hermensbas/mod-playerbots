@@ -11,6 +11,7 @@
 class BalanceDruidStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     BalanceDruidStrategyActionNodeFactory()
     {
         creators["faerie fire"] = &faerie_fire;
@@ -30,6 +31,7 @@ public:
     }
 
 private:
+    /// How to do "faerie fire": first "moonkin form".
     static ActionNode* faerie_fire([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("faerie fire",
@@ -38,6 +40,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "entangling roots": first "moonkin form".
     static ActionNode* entangling_roots([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("entangling roots",
@@ -46,6 +49,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "entangling roots on cc": first "moonkin form".
     static ActionNode* entangling_roots_on_cc([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("entangling roots on cc",
@@ -54,6 +58,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "hibernate on cc": first "moonkin form".
     static ActionNode* hibernate_on_cc([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("hibernate on cc",
@@ -62,6 +67,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "wrath": first "moonkin form".
     static ActionNode* wrath([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("wrath",
@@ -70,6 +76,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "starfall": first "moonkin form".
     static ActionNode* starfall([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("starfall",
@@ -78,6 +85,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "insect swarm": first "moonkin form".
     static ActionNode* insect_swarm([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("insect swarm",
@@ -86,6 +94,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "moonfire": first "moonkin form".
     static ActionNode* moonfire([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("moonfire",
@@ -94,6 +103,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "starfire": first "moonkin form".
     static ActionNode* starfire([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("starfire",
@@ -102,6 +112,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "moonkin form": first "caster form".
     static ActionNode* moonkin_form([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("moonkin form",
@@ -110,6 +121,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "typhoon": first "moonkin form".
     static ActionNode* typhoon([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("typhoon",
@@ -118,6 +130,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "hurricane": first "moonkin form".
     static ActionNode* hurricane([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("hurricane",
@@ -126,6 +139,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "force of nature": first "moonkin form".
     static ActionNode* force_of_nature([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("force of nature",
@@ -134,6 +148,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "cyclone on cc": first "moonkin form".
     static ActionNode* cyclone_on_cc([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("cyclone on cc",

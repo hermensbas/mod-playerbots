@@ -213,7 +213,7 @@ bool CastDivineShieldAction::isUseful()
            (!bot->GetGroup() || bot->InBattleground() || !PlayerbotAI::IsTank(bot));
 }
 
-// Whether another paladin gives this aura too. Of two bots one changes, and next to a player always the bot.
+/// Whether another paladin gives this aura too. Of two bots one changes, and next to a player always the bot.
 static bool IsGivenTwice(Player* bot, std::string const& name)
 {
     for (auto const& [spellId, application] : bot->GetAppliedAuras())

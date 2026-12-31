@@ -114,6 +114,7 @@ class PlayerbotAI;
 class ValueContext : public NamedObjectContext<UntypedValue>
 {
 public:
+    /// Fills the list of names.
     ValueContext()
     {
         creators["active spell"] = &ValueContext::active_spell;
@@ -382,307 +383,547 @@ public:
     }
 
 private:
+    /// Makes the value "party member without water".
     static UntypedValue* party_member_without_water(PlayerbotAI* botAI)
     {
         return new PartyMemberWithoutWaterValue(botAI);
     }
+    /// Makes the value "party member without food".
     static UntypedValue* party_member_without_food(PlayerbotAI* botAI)
     {
         return new PartyMemberWithoutFoodValue(botAI);
     }
+    /// Makes the value "party member without item".
     static UntypedValue* party_member_without_item(PlayerbotAI* botAI)
     {
         return new PartyMemberWithoutItemValue(botAI);
     }
+    /// Makes the value "range".
     static UntypedValue* range(PlayerbotAI* botAI) { return new RangeValue(botAI); }
+    /// Makes the value "active spell".
     static UntypedValue* active_spell(PlayerbotAI* botAI) { return new ActiveSpellValue(botAI); }
+    /// Makes the value "group".
     static UntypedValue* group(PlayerbotAI* botAI) { return new IsInGroupValue(botAI); }
+    /// Makes the value "craft".
     static UntypedValue* craft(PlayerbotAI* botAI) { return new CraftValue(botAI); }
+    /// Makes the value "has reagents for".
     static UntypedValue* has_reagents_for(PlayerbotAI* botAI) { return new HasReagentsForValue(botAI); }
+    /// Makes the value "craft spells".
     static UntypedValue* craft_spells(PlayerbotAI* botAI) { return new CraftSpellsValue(botAI); }
+    /// Makes the value "should craft spell".
     static UntypedValue* should_craft_spell(PlayerbotAI* botAI) { return new ShouldCraftSpellValue(botAI); }
+    /// Makes the value "spell to craft".
     static UntypedValue* spell_to_craft(PlayerbotAI* botAI) { return new SpellToCraftValue(botAI); }
+    /// Makes the value "guild order".
     static UntypedValue* guild_order(PlayerbotAI* botAI) { return new GuildOrderValue(botAI); }
+    /// Makes the value "missing reagents".
     static UntypedValue* missing_reagents(PlayerbotAI* botAI) { return new MissingReagentsValue(botAI); }
+    /// Makes the value "guild share target".
     static UntypedValue* guild_share_target(PlayerbotAI* botAI) { return new GuildShareTargetValue(botAI); }
+    /// Makes the value "action useful".
     static UntypedValue* action_useful(PlayerbotAI* botAI) { return new ActionUsefulValue(botAI); }
+    /// Makes the value "time since last change".
     static UntypedValue* time_since_last_change(PlayerbotAI* botAI) { return new TimeSinceLastChangeValue(botAI); }
+    /// Makes the value "distance moved since".
     static UntypedValue* distance_moved_since(PlayerbotAI* botAI) { return new DistanceMovedSinceValue(botAI); }
+    /// Makes the value "combat health age".
     static UntypedValue* combat_health_age(PlayerbotAI* botAI) { return new CombatHealthAgeValue(botAI); }
+    /// Makes the value "movement loop age".
     static UntypedValue* movement_loop_age(PlayerbotAI* botAI) { return new MovementLoopAgeValue(botAI); }
+    /// Makes the value "collision".
     static UntypedValue* collision(PlayerbotAI* botAI) { return new CollisionValue(botAI); }
+    /// Makes the value "already seen players".
     static UntypedValue* already_seen_players(PlayerbotAI* botAI) { return new AlreadySeenPlayersValue(botAI); }
+    /// Makes the value "new player nearby".
     static UntypedValue* new_player_nearby(PlayerbotAI* botAI) { return new NewPlayerNearbyValue(botAI); }
+    /// Makes the value "item usage".
     static UntypedValue* item_usage(PlayerbotAI* botAI) { return new ItemUsageValue(botAI); }
+    /// Makes the value "item upgrade".
     static UntypedValue* item_upgrade(PlayerbotAI* botAI) { return new ItemUpgradeValue(botAI); }
+    /// Makes the value "formation".
     static UntypedValue* formation(PlayerbotAI* botAI) { return new FormationValue(botAI); }
+    /// Makes the value "invalid target".
     static UntypedValue* invalid_target(PlayerbotAI* botAI) { return new InvalidTargetValue(botAI); }
+    /// Makes the value "balance".
     static UntypedValue* balance(PlayerbotAI* botAI) { return new BalancePercentValue(botAI); }
+    /// Makes the value "attackers".
     static UntypedValue* attackers(PlayerbotAI* botAI) { return new AttackersValue(botAI); }
 
+    /// Makes the value "position".
     static UntypedValue* position(PlayerbotAI* botAI) { return new PositionValue(botAI); }
+    /// Makes the value "pos".
     static UntypedValue* pos(PlayerbotAI* botAI) { return new SinglePositionValue(botAI); }
+    /// Makes the value "current position".
     static UntypedValue* current_position(PlayerbotAI* botAI) { return new CurrentPositionValue(botAI); }
+    /// Makes the value "rti".
     static UntypedValue* rti(PlayerbotAI* botAI) { return new RtiValue(botAI); }
+    /// Makes the value "rti cc".
     static UntypedValue* rti_cc(PlayerbotAI* botAI) { return new RtiCcValue(botAI); }
 
+    /// Makes the value "aoe heal".
     static UntypedValue* aoe_heal(PlayerbotAI* botAI) { return new AoeHealValue(botAI); }
 
+    /// Makes the value "chat".
     static UntypedValue* chat(PlayerbotAI* botAI) { return new ChatValue(botAI); }
+    /// Makes the value "last spell cast".
     static UntypedValue* last_spell_cast(PlayerbotAI* botAI) { return new LastSpellCastValue(botAI); }
+    /// Makes the value "last spell cast time".
     static UntypedValue* last_spell_cast_time(PlayerbotAI* botAI) { return new LastSpellCastTimeValue(botAI); }
+    /// Makes the value "spell cast useful".
     static UntypedValue* spell_cast_useful(PlayerbotAI* botAI) { return new SpellCastUsefulValue(botAI); }
+    /// Makes the value "item for spell".
     static UntypedValue* item_for_spell(PlayerbotAI* botAI) { return new ItemForSpellValue(botAI); }
+    /// Makes the value "missing buff reagent notice".
     static UntypedValue* missing_buff_reagent_notice(PlayerbotAI* botAI)
     {
         return new MissingBuffReagentNoticeValue(botAI);
     }
+    /// Makes the value "spell id".
     static UntypedValue* spell_id(PlayerbotAI* botAI) { return new SpellIdValue(botAI); }
+    /// Makes the value "vehicle spell id".
     static UntypedValue* vehicle_spell_id(PlayerbotAI* botAI) { return new VehicleSpellIdValue(botAI); }
+    /// Makes the value "inventory items".
     static UntypedValue* inventory_item(PlayerbotAI* botAI) { return new InventoryItemValue(botAI); }
+    /// Makes the value "item count".
     static UntypedValue* item_count(PlayerbotAI* botAI) { return new ItemCountValue(botAI); }
+    /// Makes the value "behind".
     static UntypedValue* behind(PlayerbotAI* botAI) { return new IsBehindValue(botAI); }
+    /// Makes the value "facing".
     static UntypedValue* facing(PlayerbotAI* botAI) { return new IsFacingValue(botAI); }
+    /// Makes the value "moving".
     static UntypedValue* moving(PlayerbotAI* botAI) { return new IsMovingValue(botAI); }
+    /// Makes the value "swimming".
     static UntypedValue* swimming(PlayerbotAI* botAI) { return new IsSwimmingValue(botAI); }
+    /// Makes the value "distance".
     static UntypedValue* distance(PlayerbotAI* botAI) { return new DistanceValue(botAI); }
+    /// Makes the value "follow distance".
     static UntypedValue* follow_distance(PlayerbotAI* botAI) { return new FollowDistanceValue(botAI); }
+    /// Makes the value "last movement", "last taxi" and "last area trigger".
     static UntypedValue* last_movement(PlayerbotAI* botAI) { return new LastMovementValue(botAI); }
+    /// Makes the value "stay time".
     static UntypedValue* stay_time(PlayerbotAI* botAI) { return new StayTimeValue(botAI); }
 
+    /// Makes the value "can loot".
     static UntypedValue* can_loot(PlayerbotAI* botAI) { return new CanLootValue(botAI); }
+    /// Makes the value "available loot".
     static UntypedValue* available_loot(PlayerbotAI* botAI) { return new AvailableLootValue(botAI); }
+    /// Makes the value "loot target".
     static UntypedValue* loot_target(PlayerbotAI* botAI) { return new LootTargetValue(botAI); }
+    /// Makes the value "has available loot".
     static UntypedValue* has_available_loot(PlayerbotAI* botAI) { return new HasAvailableLootValue(botAI); }
+    /// Makes the value "nearest loot".
     static UntypedValue* nearest_loot(PlayerbotAI* botAI) { return new NearestLootValue(botAI); }
+    /// Makes the value "always loot list".
     static UntypedValue* always_loot_list(PlayerbotAI* botAI) { return new AlwaysLootListValue(botAI); }
+    /// Makes the value "item orders".
     static UntypedValue* item_orders(PlayerbotAI* botAI) { return new ItemOrdersValue(botAI); }
+    /// Makes the value "skip loot list".
     static UntypedValue* skip_loot_list(PlayerbotAI* botAI) { return new SkipLootListValue(botAI); }
+    /// Makes the value "skip object list".
     static UntypedValue* skip_object_list(PlayerbotAI* botAI) { return new SkipObjectListValue(botAI); }
+    /// Makes the value "fetch order".
     static UntypedValue* fetch_order(PlayerbotAI* botAI) { return new FetchOrderValue(botAI); }
+    /// Makes the value "lockpick target".
     static UntypedValue* lockpick_target(PlayerbotAI* botAI) { return new LockpickTargetValue(botAI); }
+    /// Makes the value "combat order".
     static UntypedValue* combat_order(PlayerbotAI* botAI) { return new CombatOrderValue(botAI); }
+    /// Makes the value "quest reward".
     static UntypedValue* quest_reward(PlayerbotAI* botAI) { return new QuestRewardValue(botAI); }
+    /// Makes the value "pet autocast".
     static UntypedValue* pet_autocast(PlayerbotAI* botAI) { return new PetAutocastValue(botAI); }
+    /// Makes the value "pet dismissed".
     static UntypedValue* pet_dismissed(PlayerbotAI* botAI) { return new PetDismissedValue(botAI); }
+    /// Makes the value "boost target".
     static UntypedValue* boost_target(PlayerbotAI* botAI) { return new SpellTargetsValue(botAI, "boost target"); }
+    /// Makes the value "revive target".
     static UntypedValue* revive_target(PlayerbotAI* botAI) { return new SpellTargetsValue(botAI, "revive target"); }
+    /// Makes the value "buff target".
     static UntypedValue* buff_target(PlayerbotAI* botAI) { return new SpellTargetsValue(botAI, "buff target"); }
+    /// Makes the value "follow target".
     static UntypedValue* follow_target(PlayerbotAI* botAI) { return new FollowTargetValue(botAI); }
+    /// Makes the value "loot strategy".
     static UntypedValue* loot_strategy(PlayerbotAI* botAI) { return new LootStrategyValue(botAI); }
 
+    /// Makes the value "attacker count".
     static UntypedValue* attacker_count(PlayerbotAI* botAI) { return new AttackerCountValue(botAI); }
+    /// Makes the value "my attacker count".
     static UntypedValue* my_attacker_count(PlayerbotAI* botAI) { return new MyAttackerCountValue(botAI); }
+    /// Makes the value "has aggro".
     static UntypedValue* has_aggro(PlayerbotAI* botAI) { return new HasAggroValue(botAI); }
+    /// Makes the value "mounted".
     static UntypedValue* mounted(PlayerbotAI* botAI) { return new IsMountedValue(botAI); }
+    /// Makes the value "health".
     static UntypedValue* health(PlayerbotAI* botAI) { return new HealthValue(botAI); }
+    /// Makes the value "rage".
     static UntypedValue* rage(PlayerbotAI* botAI) { return new RageValue(botAI); }
+    /// Makes the value "energy".
     static UntypedValue* energy(PlayerbotAI* botAI) { return new EnergyValue(botAI); }
+    /// Makes the value "mana".
     static UntypedValue* mana(PlayerbotAI* botAI) { return new ManaValue(botAI); }
+    /// Makes the value "combo".
     static UntypedValue* combo(PlayerbotAI* botAI) { return new ComboPointsValue(botAI); }
+    /// Makes the value "dead".
     static UntypedValue* dead(PlayerbotAI* botAI) { return new IsDeadValue(botAI); }
+    /// Makes the value "pet happy".
     static UntypedValue* pet_happy(PlayerbotAI* botAI) { return new PetIsHappyValue(botAI); }
+    /// Makes the value "pet dead".
     static UntypedValue* pet_dead(PlayerbotAI* botAI) { return new PetIsDeadValue(botAI); }
+    /// Makes the value "has mana".
     static UntypedValue* has_mana(PlayerbotAI* botAI) { return new HasManaValue(botAI); }
+    /// Makes the value "nearest game objects".
     static UntypedValue* nearest_game_objects(PlayerbotAI* botAI) { return new NearestGameObjects(botAI); }
+    /// Makes the value "nearest game objects no los".
     static UntypedValue* nearest_game_objects_no_los(PlayerbotAI* botAI)
     {
         return new NearestGameObjects(botAI, sPlayerbotAIConfig.SightDistance, true);
     }
+    /// Makes the value "closest game objects".
     static UntypedValue* closest_game_objects(PlayerbotAI* botAI)
     {
         return new NearestGameObjects(botAI, INTERACTION_DISTANCE);
     }
+    /// Makes the value "log level".
     static UntypedValue* log_level(PlayerbotAI* botAI) { return new LogLevelValue(botAI); }
+    /// Makes the value "nearest npcs".
     static UntypedValue* nearest_npcs(PlayerbotAI* botAI) { return new NearestNpcsValue(botAI); }
+    /// Makes the value "nearest hostile npcs".
     static UntypedValue* nearest_hostile_npcs(PlayerbotAI* botAI) { return new NearestHostileNpcsValue(botAI); }
+    /// Makes the value "nearest vehicles".
     static UntypedValue* nearest_vehicles(PlayerbotAI* botAI) { return new NearestVehiclesValue(botAI); }
+    /// Makes the value "nearest vehicles far".
     static UntypedValue* nearest_vehicles_far(PlayerbotAI* botAI) { return new NearestVehiclesValue(botAI, 200.0f); }
+    /// Makes the value "nearest friendly players".
     static UntypedValue* nearest_friendly_players(PlayerbotAI* botAI) { return new NearestFriendlyPlayersValue(botAI); }
+    /// Makes the value "bots to help".
     static UntypedValue* bots_to_help(PlayerbotAI* botAI) { return new BotsToHelpValue(botAI); }
+    /// Makes the value "players to buff".
     static UntypedValue* players_to_buff(PlayerbotAI* botAI) { return new PlayersToBuffValue(botAI); }
+    /// Makes the value "closest friendly players".
     static UntypedValue* closest_friendly_players(PlayerbotAI* botAI)
     {
         return new NearestFriendlyPlayersValue(botAI, INTERACTION_DISTANCE);
     }
+    /// Makes the value "nearest enemy players".
     static UntypedValue* nearest_enemy_players(PlayerbotAI* botAI) { return new NearestEnemyPlayersValue(botAI); }
+    /// Makes the value "nearest stealthed unit".
     static UntypedValue* nearest_stealthed_unit(PlayerbotAI* botAI) { return new NearestStealthedUnitValue(botAI); }
+    /// Makes the value "nearest corpses".
     static UntypedValue* nearest_corpses(PlayerbotAI* botAI) { return new NearestCorpsesValue(botAI); }
+    /// Makes the value "possible new rpg targets".
     static UntypedValue* possible_new_rpg_targets(PlayerbotAI* botAI) { return new PossibleNewRpgTargetsValue(botAI); }
+    /// Makes the value "possible new rpg game objects".
     static UntypedValue* possible_new_rpg_game_objects(PlayerbotAI* botAI)
     {
         return new PossibleNewRpgGameObjectsValue(botAI);
     }
+    /// Makes the value "new rpg quest giver".
     static UntypedValue* new_rpg_quest_giver(PlayerbotAI* botAI) { return new NewRpgQuestGiverValue(botAI); }
+    /// Makes the value "possible targets".
     static UntypedValue* possible_targets(PlayerbotAI* botAI) { return new PossibleTargetsValue(botAI); }
+    /// Makes the value "possible triggers".
     static UntypedValue* possible_triggers(PlayerbotAI* botAI) { return new PossibleTriggersValue(botAI); }
+    /// Makes the value "possible targets no los".
     static UntypedValue* possible_targets_no_los(PlayerbotAI* botAI)
     {
         return new PossibleTargetsValue(botAI, "possible targets", sPlayerbotAIConfig.SightDistance, true);
     }
+    /// Makes the value "possible adds".
     static UntypedValue* possible_adds(PlayerbotAI* botAI) { return new PossibleAddsValue(botAI); }
+    /// Makes the value "prioritized targets".
     static UntypedValue* prioritized_targets(PlayerbotAI* botAI) { return new PrioritizedTargetsValue(botAI); }
+    /// Makes the value "all targets".
     static UntypedValue* all_targets(PlayerbotAI* botAI) { return new AllTargetsValue(botAI); }
+    /// Makes the value "party member without aura".
     static UntypedValue* party_member_without_aura(PlayerbotAI* botAI)
     {
         return new PartyMemberWithoutAuraValue(botAI);
     }
+    /// Makes the value "attacker without aura".
     static UntypedValue* attacker_without_aura(PlayerbotAI* botAI) { return new AttackerWithoutAuraTargetValue(botAI); }
+    /// Makes the value "melee attacker without aura".
     static UntypedValue* melee_attacker_without_aura(PlayerbotAI* botAI)
     {
         return new MeleeAttackerWithoutAuraTargetValue(botAI);
     }
+    /// Makes the value "party member to heal".
     static UntypedValue* party_member_to_heal(PlayerbotAI* botAI) { return new PartyMemberToHeal(botAI); }
+    /// Makes the value "party member for totem".
     static UntypedValue* party_member_for_totem(PlayerbotAI* botAI) { return new PartyMemberForTotemValue(botAI); }
+    /// Makes the value "party member to shield".
     static UntypedValue* party_member_to_shield(PlayerbotAI* botAI) { return new PartyMemberToShield(botAI); }
+    /// Makes the value "healer low mana".
     static UntypedValue* healer_low_mana(PlayerbotAI* botAI) { return new HealerLowMana(botAI); }
+    /// Makes the value "party member to resurrect".
     static UntypedValue* party_member_to_resurrect(PlayerbotAI* botAI) { return new PartyMemberToResurrect(botAI); }
+    /// Makes the value "party member to dispel".
     static UntypedValue* party_member_to_dispel(PlayerbotAI* botAI) { return new PartyMemberToDispel(botAI); }
+    /// Makes the value "party member to protect".
     static UntypedValue* party_member_to_protect(PlayerbotAI* botAI) { return new PartyMemberToProtect(botAI); }
+    /// Makes the value "party member or tank to protect".
     static UntypedValue* party_member_or_tank_to_protect(PlayerbotAI* botAI)
     {
         return new PartyMemberOrTankToProtect(botAI);
     }
+    /// Makes the value "party member snared target".
     static UntypedValue* party_member_snared_target(PlayerbotAI* botAI)
     {
         return new PartyMemberSnaredTargetValue(botAI);
     }
+    /// Makes the value "current target".
     static UntypedValue* current_target(PlayerbotAI* botAI) { return new CurrentTargetValue(botAI); }
+    /// Makes the value "old target".
     static UntypedValue* old_target(PlayerbotAI* botAI) { return new CurrentTargetValue(botAI); }
+    /// Makes the value "self target".
     static UntypedValue* self_target(PlayerbotAI* botAI) { return new SelfTargetValue(botAI); }
+    /// Makes the value "group leader".
     static UntypedValue* group_leader(PlayerbotAI* botAI) { return new GroupLeaderValue(botAI); }
+    /// Makes the value "line target".
     static UntypedValue* line_target(PlayerbotAI* botAI) { return new LineTargetValue(botAI); }
+    /// Makes the value "tank target".
     static UntypedValue* tank_target(PlayerbotAI* botAI) { return new TankTargetValue(botAI); }
+    /// Makes the value "dps target".
     static UntypedValue* dps_target(PlayerbotAI* botAI) { return new DpsTargetValue(botAI); }
+    /// Makes the value "dps aoe target".
     static UntypedValue* dps_aoe_target(PlayerbotAI* botAI) { return new DpsAoeTargetValue(botAI); }
+    /// Makes the value "least hp target".
     static UntypedValue* least_hp_target(PlayerbotAI* botAI) { return new LeastHpTargetValue(botAI); }
+    /// Makes the value "enemy player target".
     static UntypedValue* enemy_player_target(PlayerbotAI* botAI) { return new EnemyPlayerValue(botAI); }
+    /// Makes the value "cc target".
     static UntypedValue* cc_target(PlayerbotAI* botAI) { return new CcTargetValue(botAI); }
+    /// Makes the value "current cc target".
     static UntypedValue* current_cc_target(PlayerbotAI* botAI) { return new CurrentCcTargetValue(botAI); }
+    /// Makes the value "pet target".
     static UntypedValue* pet_target(PlayerbotAI* botAI) { return new PetTargetValue(botAI); }
+    /// Makes the value "grind target".
     static UntypedValue* grind_target(PlayerbotAI* botAI) { return new GrindTargetValue(botAI); }
+    /// Makes the value "aggressive target".
     static UntypedValue* aggressive_target(PlayerbotAI* botAI) { return new AggressiveTargetValue(botAI); }
+    /// Makes the value "rti target".
     static UntypedValue* rti_target(PlayerbotAI* botAI) { return new RtiTargetValue(botAI); }
+    /// Makes the value "rti cc target".
     static UntypedValue* rti_cc_target(PlayerbotAI* botAI) { return new RtiCcTargetValue(botAI); }
+    /// Makes the value "duel target".
     static UntypedValue* duel_target(PlayerbotAI* botAI) { return new DuelTargetValue(botAI); }
+    /// Makes the value "has totem".
     static UntypedValue* has_totem(PlayerbotAI* botAI) { return new HasTotemValue(botAI); }
+    /// Makes the value "threat".
     static UntypedValue* threat(PlayerbotAI* botAI) { return new ThreatValue(botAI); }
+    /// Makes the value "combat".
     static UntypedValue* combat(PlayerbotAI* botAI) { return new IsInCombatValue(botAI); }
+    /// Makes the value "lfg proposal".
     static UntypedValue* lfg_proposal(PlayerbotAI* botAI) { return new LfgProposalValue(botAI); }
+    /// Makes the value "bag space".
     static UntypedValue* bag_space(PlayerbotAI* botAI) { return new BagSpaceValue(botAI); }
+    /// Makes the value "bank space".
     static UntypedValue* bank_space(PlayerbotAI* botAI) { return new BankSpaceValue(botAI); }
+    /// Makes the value "durability".
     static UntypedValue* durability(PlayerbotAI* botAI) { return new DurabilityValue(botAI); }
+    /// Makes the value "lowest durability".
     static UntypedValue* lowest_durability(PlayerbotAI* botAI) { return new LowestDurabilityValue(botAI); }
+    /// Makes the value "max repair cost".
     static UntypedValue* max_repair_cost(PlayerbotAI* botAI) { return new MaxGearRepairCostValue(botAI); }
+    /// Makes the value "min repair cost".
     static UntypedValue* min_repair_cost(PlayerbotAI* botAI) { return new MinRepairCostValue(botAI); }
+    /// Makes the value "repair cost".
     static UntypedValue* repair_cost(PlayerbotAI* botAI) { return new RepairCostValue(botAI); }
+    /// Makes the value "train cost".
     static UntypedValue* train_cost(PlayerbotAI* botAI) { return new TrainCostValue(botAI); }
+    /// Makes the value "enemy healer target".
     static UntypedValue* enemy_healer_target(PlayerbotAI* botAI) { return new EnemyHealerTargetValue(botAI); }
+    /// Makes the value "snare target".
     static UntypedValue* snare_target(PlayerbotAI* botAI) { return new SnareTargetValue(botAI); }
+    /// Makes the value "speed".
     static UntypedValue* speed(PlayerbotAI* botAI) { return new SpeedValue(botAI); }
+    /// Makes the value "last said".
     static UntypedValue* last_said(PlayerbotAI* botAI) { return new LastSaidValue(botAI); }
+    /// Makes the value "last emote".
     static UntypedValue* last_emote(PlayerbotAI* botAI) { return new LastEmoteValue(botAI); }
+    /// Makes the value "aoe count".
     static UntypedValue* aoe_count(PlayerbotAI* botAI) { return new AoeCountValue(botAI); }
+    /// Makes the value "aoe position".
     static UntypedValue* aoe_position(PlayerbotAI* botAI) { return new AoePositionValue(botAI); }
+    /// Makes the value "outfit list".
     static UntypedValue* outfit_list_value(PlayerbotAI* botAI) { return new OutfitListValue(botAI); }
+    /// Makes the value "random bot update".
     static UntypedValue* random_bot_update_value(PlayerbotAI* botAI) { return new RandomBotUpdateValue(botAI); }
+    /// Makes the value "nearest non bot players".
     static UntypedValue* nearest_non_bot_players(PlayerbotAI* botAI) { return new NearestNonBotPlayersValue(botAI); }
+    /// Makes the value "skip spells list".
     static UntypedValue* skip_spells_list_value(PlayerbotAI* botAI) { return new SkipSpellsListValue(botAI); }
+    /// Makes the value "talk target".
     static UntypedValue* talk_target(PlayerbotAI* botAI) { return new TalkTargetValue(botAI); }
+    /// Makes the value "pull target".
     static UntypedValue* pull_target(PlayerbotAI* botAI) { return new PullTargetValue(botAI); }
+    /// Makes the value "pull strategy target".
     static UntypedValue* pull_strategy_target(PlayerbotAI* botAI) { return new PullStrategyTargetValue(botAI); }
+    /// Makes the value "focus heal targets".
     static UntypedValue* focus_heal_targets(PlayerbotAI* botAI) { return new FocusHealTargetValue(botAI); }
 
+    /// Makes the value "bg role".
     static UntypedValue* bg_role(PlayerbotAI* botAI) { return new BgRoleValue(botAI); }
+    /// Makes the value "wsg route".
     static UntypedValue* wsg_route(PlayerbotAI* botAI) { return new WsgRouteStateValue(botAI); }
+    /// Makes the value "ab objective".
     static UntypedValue* ab_objective(PlayerbotAI* botAI) { return new AbObjectiveValue(botAI); }
+    /// Makes the value "wsg team assignment".
     static UntypedValue* wsg_team_assignment(PlayerbotAI* botAI) { return new WsgTeamAssignmentValue(botAI); }
+    /// Makes the value "wsg support target".
     static UntypedValue* wsg_support_target(PlayerbotAI* botAI) { return new WsgSupportTargetValue(botAI); }
+    /// Makes the value "wsg follow carrier".
     static UntypedValue* wsg_follow_carrier(PlayerbotAI* botAI)
     {
         return new ManualSetValue<ObjectGuid>(botAI, ObjectGuid::Empty, "wsg follow carrier");
     }
+    /// Makes the value "arena type".
     static UntypedValue* arena_type(PlayerbotAI* botAI) { return new ArenaTypeValue(botAI); }
+    /// Makes the value "bg type".
     static UntypedValue* bg_type(PlayerbotAI* botAI) { return new BgTypeValue(botAI); }
+    /// Makes the value "team flag carrier".
     static UntypedValue* team_fc(PlayerbotAI* botAI) { return new FlagCarrierValue(botAI, true, true); }
+    /// Makes the value "enemy flag carrier".
     static UntypedValue* enemy_fc(PlayerbotAI* botAI) { return new FlagCarrierValue(botAI, false, true); }
 
+    /// Makes the value "last long move".
     static UntypedValue* last_long_move(PlayerbotAI* botAI) { return new LastLongMoveValue(botAI); }
+    /// Makes the value "home bind".
     static UntypedValue* home_bind(PlayerbotAI* botAI) { return new HomeBindValue(botAI); }
 
+    /// Makes the value "free quest log slots".
     static UntypedValue* free_quest_log_slots(PlayerbotAI* botAI) { return new FreeQuestLogSlotValue(botAI); }
 
+    /// Makes the value "money needed for".
     static UntypedValue* money_needed_for(PlayerbotAI* botAI) { return new MoneyNeededForValue(botAI); }
+    /// Makes the value "total money needed for".
     static UntypedValue* total_money_needed_for(PlayerbotAI* botAI) { return new TotalMoneyNeededForValue(botAI); }
+    /// Makes the value "free money for".
     static UntypedValue* free_money_for(PlayerbotAI* botAI) { return new FreeMoneyForValue(botAI); }
+    /// Makes the value "should get money".
     static UntypedValue* should_get_money(PlayerbotAI* botAI) { return new ShouldGetMoneyValue(botAI); }
 
+    /// Makes the value "can move around".
     static UntypedValue* can_move_around(PlayerbotAI* botAI) { return new CanMoveAroundValue(botAI); }
+    /// Makes the value "should repair".
     static UntypedValue* should_repair(PlayerbotAI* botAI) { return new ShouldRepairValue(botAI); }
+    /// Makes the value "can repair".
     static UntypedValue* can_repair(PlayerbotAI* botAI) { return new CanRepairValue(botAI); }
+    /// Makes the value "should sell".
     static UntypedValue* should_sell(PlayerbotAI* botAI) { return new ShouldSellValue(botAI); }
+    /// Makes the value "can sell".
     static UntypedValue* can_sell(PlayerbotAI* botAI) { return new CanSellValue(botAI); }
+    /// Makes the value "bank full".
     static UntypedValue* bank_full(PlayerbotAI* botAI) { return new BankFullValue(botAI); }
+    /// Makes the value "should ah sell".
     static UntypedValue* should_ah_sell(PlayerbotAI* botAI) { return new ShouldAHSellValue(botAI); }
+    /// Makes the value "can ah sell".
     static UntypedValue* can_ah_sell(PlayerbotAI* botAI) { return new CanAHSellValue(botAI); }
+    /// Makes the value "should bank deposit".
     static UntypedValue* should_bank_deposit(PlayerbotAI* botAI) { return new ShouldBankDepositValue(botAI); }
+    /// Makes the value "should bank withdraw".
     static UntypedValue* should_bank_withdraw(PlayerbotAI* botAI) { return new ShouldBankWithdrawValue(botAI); }
+    /// Makes the value "should get mail".
     static UntypedValue* should_get_mail(PlayerbotAI* botAI) { return new ShouldGetMailValue(botAI); }
+    /// Makes the value "has all money for".
     static UntypedValue* has_all_money_for(PlayerbotAI* botAI) { return new HasAllMoneyForValue(botAI); }
+    /// Makes the value "can get mail".
     static UntypedValue* can_get_mail(PlayerbotAI* botAI) { return new CanGetMailValue(botAI); }
+    /// Makes the value "can train".
     static UntypedValue* can_train(PlayerbotAI* botAI) { return new CanTrainValue(botAI); }
+    /// Makes the value "can fight equal".
     static UntypedValue* can_fight_equal(PlayerbotAI* botAI) { return new CanFightEqualValue(botAI); }
+    /// Makes the value "can fight elite".
     static UntypedValue* can_fight_elite(PlayerbotAI* botAI) { return new CanFightEliteValue(botAI); }
+    /// Makes the value "can fight boss".
     static UntypedValue* can_fight_boss(PlayerbotAI* botAI) { return new CanFightBossValue(botAI); }
 
+    /// Makes the value "death count".
     static UntypedValue* death_count(PlayerbotAI* botAI) { return new DeathCountValue(botAI); }
+    /// Makes the value "should spirit healer".
     static UntypedValue* should_spirit_healer(PlayerbotAI* botAI) { return new ShouldSpiritHealerValue(botAI); }
+    /// Makes the value "manual bool".
     static UntypedValue* manual_bool(PlayerbotAI* botAI) { return new BoolManualSetValue(botAI); }
 
+    /// Makes the value "group members".
     static UntypedValue* group_members(PlayerbotAI* botAI) { return new GroupMembersValue(botAI); }
+    /// Makes the value "following party".
     static UntypedValue* following_party(PlayerbotAI* botAI) { return new IsFollowingPartyValue(botAI); }
+    /// Makes the value "and".
     static UntypedValue* and_value(PlayerbotAI* botAI) { return new BoolANDValue(botAI); }
+    /// Makes the value "group and".
     static UntypedValue* group_and(PlayerbotAI* botAI) { return new GroupBoolANDValue(botAI); }
+    /// Makes the value "group or".
     static UntypedValue* group_or(PlayerbotAI* botAI) { return new GroupBoolORValue(botAI); }
+    /// Makes the value "group ready".
     static UntypedValue* group_ready(PlayerbotAI* botAI) { return new GroupReadyValue(botAI); }
 
+    /// Makes the value "petition signs".
     static UntypedValue* petition_signs(PlayerbotAI* botAI) { return new PetitionSignsValue(botAI); }
 
+    /// Makes the value "experience".
     static UntypedValue* experience(PlayerbotAI* botAI) { return new ExperienceValue(botAI); }
+    /// Makes the value "progress".
     static UntypedValue* progress(PlayerbotAI* botAI) { return new ProgressValue(botAI); }
 
+    /// Makes the value "see spell location".
     static UntypedValue* see_spell_location(PlayerbotAI* botAI) { return new SeeSpellLocationValue(botAI); }
+    /// Makes the value "RTSC selected".
     static UntypedValue* RTSC_selected(PlayerbotAI* botAI) { return new RTSCSelectedValue(botAI); }
+    /// Makes the value "RTSC next spell action".
     static UntypedValue* RTSC_next_spell_action(PlayerbotAI* botAI) { return new RTSCNextSpellActionValue(botAI); }
+    /// Makes the value "RTSC saved location".
     static UntypedValue* RTSC_saved_location(PlayerbotAI* botAI) { return new RTSCSavedLocationValue(botAI); }
 
+    /// Makes the value "has area debuff".
     static UntypedValue* has_area_debuff(PlayerbotAI* botAI) { return new HasAreaDebuffValue(botAI); }
 
+    /// Makes the value "main tank".
     static UntypedValue* main_tank(PlayerbotAI* botAI) { return new PartyMemberMainTankValue(botAI); }
+    /// Makes the value "find target".
     static UntypedValue* find_target(PlayerbotAI* botAI) { return new FindTargetValue(botAI); }
+    /// Makes the value "boss target".
     static UntypedValue* boss_target(PlayerbotAI* botAI) { return new BossTargetValue(botAI); }
+    /// Makes the value "nearest triggers".
     static UntypedValue* nearest_triggers(PlayerbotAI* botAI) { return new NearestTriggersValue(botAI); }
+    /// Makes the value "neglect threat".
     static UntypedValue* neglect_threat(PlayerbotAI* botAI) { return new NeglectThreatResetValue(botAI); }
+    /// Makes the value "estimated group dps".
     static UntypedValue* expected_group_dps(PlayerbotAI* botAI) { return new EstimatedGroupDpsValue(botAI); }
+    /// Makes the value "area debuff".
     static UntypedValue* area_debuff(PlayerbotAI* botAI) { return new AreaDebuffValue(botAI); }
+    /// Makes the value "ring cast".
     static UntypedValue* ring_cast(PlayerbotAI* botAI) { return new RingCastValue(botAI); }
+    /// Makes the value "hazards".
     static UntypedValue* hazards(PlayerbotAI* botAI) { return new HazardsValue(botAI); }
+    /// Makes the value "nearest trap with damage".
     static UntypedValue* nearest_trap_with_damange(PlayerbotAI* botAI) { return new NearestTrapWithDamageValue(botAI); }
+    /// Makes the value "disperse distance".
     static UntypedValue* disperse_distance(PlayerbotAI* botAI) { return new DisperseDistanceValue(botAI); }
+    /// Makes the value "recently flee info".
     static UntypedValue* recently_flee_info(PlayerbotAI* botAI) { return new RecentlyFleeInfo(botAI); }
+    /// Makes the value "can join fishing".
     static UntypedValue* can_join_fishing(PlayerbotAI* botAI) { return new CanJoinFishingValue(botAI); }
+    /// Makes the value "can fish".
     static UntypedValue* can_fish(PlayerbotAI* botAI) { return new CanFishValue(botAI); }
+    /// Makes the value "can open fishing bobber".
     static UntypedValue* can_open_fishing_bobber(PlayerbotAI* botAI) { return new CanOpenFishingBobberValue(botAI); }
+    /// Makes the value "done fishing".
     static UntypedValue* done_fishing(PlayerbotAI* botAI) { return new DoneFishingValue(botAI); }
+    /// Makes the value "fish spot".
     static UntypedValue* fish_spot(PlayerbotAI* botAI) { return new FishSpotValue(botAI); }
+    /// Makes the value "fish spot with player".
     static UntypedValue* fish_spot_with_player(PlayerbotAI* botAI) { return new FishSpotWithPlayerValue(botAI); }
+    /// Makes the value "fish spot failed".
     static UntypedValue* fish_spot_failed(PlayerbotAI* botAI) { return new FishSpotFailedValue(botAI); }
+    /// Makes the value "fishing weapons".
     static UntypedValue* fishing_weapons(PlayerbotAI* botAI) { return new FishingWeaponsValue(botAI); }
+    /// Makes the value "custom_glyphs".
     static UntypedValue* custom_glyphs(PlayerbotAI* botAI)
     {
         return new ManualSetValue<bool>(botAI, false, "custom_glyphs");
     }
+    /// Makes the value "wait for attack time".
     static UntypedValue* wait_for_attack_time(PlayerbotAI* botAI) { return new WaitForAttackTimeValue(botAI); }
+    /// Makes the value "combat start time".
     static UntypedValue* combat_start_time(PlayerbotAI* botAI) { return new CombatStartTimeValue(botAI); }
 };
 

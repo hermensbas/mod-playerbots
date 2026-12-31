@@ -17,7 +17,7 @@
 
 namespace
 {
-// The number behind a command, or 0. Not with stoi: it throws an error when a player types something else.
+/// The number behind a command, or 0. Not with stoi: it throws an error when a player types something else.
 uint32 GetNumber(std::string const& text, size_t start)
 {
     return start < text.size() ? Acore::StringTo<uint32>(std::string_view(text).substr(start)).value_or(0) : 0;

@@ -17,7 +17,9 @@ class PlayerbotAI;
 class NewRpgDoQuestMultiplier : public Multiplier
 {
 public:
+    /// The multiplier "new rpg do quest" of a bot.
     NewRpgDoQuestMultiplier(PlayerbotAI* botAI) : Multiplier(botAI, "new rpg do quest") {}
+    /// Below 1 for "attack anything": on the way, and at a place where it does not have to kill.
     float GetValue(Action* action) override;
 };
 
@@ -25,11 +27,16 @@ public:
 class NewRpgStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     NewRpgStrategy(PlayerbotAI* botAI);
 
+    /// Its name: "rpg".
     std::string const getName() override { return "rpg"; }
+    /// What it does when nothing else is needed: "new rpg status update".
     std::vector<NextAction> getDefaultActions() override;
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Adds its multipliers.
     void InitMultipliers(std::vector<Multiplier*>& multipliers) override;
 };
 

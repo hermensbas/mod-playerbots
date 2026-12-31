@@ -13,6 +13,7 @@
 
 namespace
 {
+/// How often bots use this channel, from the settings.
 uint32 GetGlobalChance(BroadcastHelper::ToChannel channel)
 {
     using enum BroadcastHelper::ToChannel;
@@ -45,6 +46,8 @@ uint32 GetGlobalChance(BroadcastHelper::ToChannel channel)
     }
 }
 
+/// Says something in this channel.
+/// @return false when it was not possible
 bool SayTo(PlayerbotAI* botAI, BroadcastHelper::ToChannel channel, std::string const& message)
 {
     using enum BroadcastHelper::ToChannel;
@@ -103,12 +106,6 @@ uint8 BroadcastHelper::GetLocale()
     return locale;
 }
 
-/**
-@param toChannels - map of (ToChannel, chance), where chance is in range 0-100 as uint32 (unless global chance is not
-100%)
-
-@return true if said to the channel, false otherwise
-*/
 bool BroadcastHelper::BroadcastToChannelWithGlobalChance(PlayerbotAI* botAI, std::string message,
                                                          std::list<std::pair<ToChannel, uint32>> toChannels)
 {

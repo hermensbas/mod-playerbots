@@ -16,11 +16,13 @@ class PlayerbotAI;
 class CollisionValue : public BoolCalculatedValue, public Qualified
 {
 public:
+    /// Its name is "collision", unless a class that builds on it gives another one.
     CollisionValue(PlayerbotAI* botAI, std::string const name = "collision")
         : BoolCalculatedValue(botAI, name), Qualified()
     {
     }
 
+    /// Yes when another one stands at the same place.
     bool Calculate() override;
 };
 

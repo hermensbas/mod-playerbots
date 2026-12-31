@@ -11,6 +11,7 @@
 class CombatRogueStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     CombatRogueStrategyActionNodeFactory()
     {
         creators["sinister strike"] = &sinister_strike;
@@ -18,6 +19,7 @@ public:
     }
 
 private:
+    /// How to do "sinister strike": "melee" when it is not possible.
     static ActionNode* sinister_strike([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("sinister strike",
@@ -25,6 +27,7 @@ private:
                               /*A*/ {NextAction("melee")},
                               /*C*/ {});
     }
+    /// How to do "rupture": "eviscerate" when it is not possible.
     static ActionNode* rupture([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("rupture",

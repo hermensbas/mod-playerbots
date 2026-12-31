@@ -16,10 +16,12 @@ class PlayerbotAI;
 class GroupMembersValue : public ObjectGuidListCalculatedValue
 {
 public:
+    /// The value "group members" of a bot, looked up again after 2 seconds.
     GroupMembersValue(PlayerbotAI* botAI) : ObjectGuidListCalculatedValue(botAI, "group members", 2 * IN_MILLISECONDS)
     {
     }
 
+    /// Those that are online.
     GuidVector Calculate() override;
 };
 
@@ -27,8 +29,10 @@ public:
 class IsFollowingPartyValue : public BoolCalculatedValue
 {
 public:
+    /// The value "following party" of a bot.
     IsFollowingPartyValue(PlayerbotAI* botAI) : BoolCalculatedValue(botAI, "following party") {}
 
+    /// Yes when it follows or leads.
     bool Calculate() override;
 };
 
@@ -36,8 +40,10 @@ public:
 class BoolANDValue : public BoolCalculatedValue, public Qualified
 {
 public:
+    /// The value "bool and" of a bot.
     BoolANDValue(PlayerbotAI* botAI) : BoolCalculatedValue(botAI, "bool and") {}
 
+    /// The parameter is a list of names with commas between them.
     bool Calculate() override;
 };
 
@@ -45,8 +51,10 @@ public:
 class GroupBoolANDValue : public BoolCalculatedValue, public Qualified
 {
 public:
+    /// The value "group bool and" of a bot.
     GroupBoolANDValue(PlayerbotAI* botAI) : BoolCalculatedValue(botAI, "group bool and") {}
 
+    /// The parameter is a list of names with commas between them.
     bool Calculate() override;
 };
 
@@ -54,8 +62,10 @@ public:
 class GroupBoolORValue : public BoolCalculatedValue, public Qualified
 {
 public:
+    /// The value "group bool or" of a bot.
     GroupBoolORValue(PlayerbotAI* botAI) : BoolCalculatedValue(botAI, "group bool or") {}
 
+    /// The parameter is a list of names with commas between them.
     bool Calculate() override;
 };
 
@@ -63,8 +73,10 @@ public:
 class GroupReadyValue : public BoolCalculatedValue, public Qualified
 {
 public:
+    /// The value "group ready" of a bot, looked up again after 4 seconds.
     GroupReadyValue(PlayerbotAI* botAI) : BoolCalculatedValue(botAI, "group ready", 4 * IN_MILLISECONDS) {}
 
+    /// Looks at each member. In a dungeon all must be near.
     bool Calculate() override;
 };
 

@@ -15,11 +15,14 @@ class PlayerbotAI;
 class RtiAction : public Action
 {
 public:
+    /// The action "rti" of a bot.
     RtiAction(PlayerbotAI* botAI) : Action(botAI, "rti") {}
 
+    /// Shows or changes the icon.
     bool Execute(Event event) override;
 
 private:
+    /// Adds the icon, and the enemy that has it.
     void AppendRti(std::ostringstream& out, std::string const type);
 };
 
@@ -27,8 +30,10 @@ private:
 class MarkRtiAction : public Action
 {
 public:
+    /// The action "mark rti" of a bot.
     MarkRtiAction(PlayerbotAI* botAI) : Action(botAI, "mark rti") {}
 
+    /// Gives the icon to an enemy that has none yet.
     bool Execute(Event event) override;
 };
 

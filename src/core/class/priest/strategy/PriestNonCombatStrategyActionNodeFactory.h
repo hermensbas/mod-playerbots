@@ -16,6 +16,7 @@ class PlayerbotAI;
 class PriestNonCombatStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     PriestNonCombatStrategyActionNodeFactory()
     {
         creators["holy nova"] = &holy_nova;
@@ -35,6 +36,7 @@ public:
     }
 
 private:
+    /// How to do "holy nova": first "remove shadowform".
     static ActionNode* holy_nova([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("holy nova",
@@ -42,6 +44,7 @@ private:
                               /*A*/ {},
                               /*C*/ {});
     }
+    /// How to do "power word: shield": "renew" when it is not possible.
     static ActionNode* power_word_shield([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("power word: shield",
@@ -49,6 +52,7 @@ private:
                               /*A*/ {NextAction("renew", 50.0f)},
                               /*C*/ {});
     }
+    /// How to do "power word: shield on party": "renew on party" when it is not possible.
     static ActionNode* power_word_shield_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("power word: shield on party",
@@ -56,6 +60,7 @@ private:
                               /*A*/ {NextAction("renew on party", 50.0f)},
                               /*C*/ {});
     }
+    /// How to do "renew": first "remove shadowform".
     static ActionNode* renew([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("renew",
@@ -63,6 +68,7 @@ private:
                               /*A*/ {},
                               /*C*/ {});
     }
+    /// How to do "renew on party": first "remove shadowform".
     static ActionNode* renew_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("renew on party",
@@ -70,6 +76,7 @@ private:
                               /*A*/ {},
                               /*C*/ {});
     }
+    /// How to do "greater heal": first "remove shadowform", "heal" when it is not possible.
     static ActionNode* greater_heal([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("greater heal",
@@ -77,6 +84,7 @@ private:
                               /*A*/ {NextAction("heal")},
                               /*C*/ {});
     }
+    /// How to do "greater heal on party": "heal on party" when it is not possible.
     static ActionNode* greater_heal_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("greater heal on party",
@@ -84,6 +92,7 @@ private:
                               /*A*/ {NextAction("heal on party")},
                               /*C*/ {});
     }
+    /// How to do "heal": first "remove shadowform", "lesser heal" when it is not possible.
     static ActionNode* heal([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("heal",
@@ -91,6 +100,7 @@ private:
                               /*A*/ {NextAction("lesser heal")},
                               /*C*/ {});
     }
+    /// How to do "heal on party": first "remove shadowform", "lesser heal on party" when it is not possible.
     static ActionNode* heal_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("heal on party",
@@ -98,6 +108,7 @@ private:
                               /*A*/ {NextAction("lesser heal on party")},
                               /*C*/ {});
     }
+    /// How to do "lesser heal": first "remove shadowform".
     static ActionNode* lesser_heal([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("lesser heal",
@@ -105,6 +116,7 @@ private:
                               /*A*/ {},
                               /*C*/ {});
     }
+    /// How to do "lesser heal on party": first "remove shadowform".
     static ActionNode* lesser_heal_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("lesser heal on party",
@@ -112,6 +124,7 @@ private:
                               /*A*/ {},
                               /*C*/ {});
     }
+    /// How to do "flash heal": first "remove shadowform".
     static ActionNode* flash_heal([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("flash heal",
@@ -119,6 +132,7 @@ private:
                               /*A*/ {},
                               /*C*/ {});
     }
+    /// How to do "flash heal on party": first "remove shadowform".
     static ActionNode* flash_heal_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("flash heal on party",
@@ -126,6 +140,8 @@ private:
                               /*A*/ {},
                               /*C*/ {});
     }
+    /// How to do "circle of healing on party": first "remove shadowform", "flash heal on party" when it is not
+    /// possible.
     static ActionNode* circle_of_healing([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("circle of healing on party",

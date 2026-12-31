@@ -15,11 +15,13 @@ class PlayerbotAI;
 class WhereAction : public Action
 {
 public:
+    /// The action "where" of a bot.
     WhereAction(PlayerbotAI* botAI) : Action(botAI, "where") {}
 
+    /// Whispers it to the one who asks.
     bool Execute(Event event) override;
 
-    // "north", "northwest" and so on: where something is, seen from here.
+    /// "north", "northwest" and so on: where something is, seen from here.
     static char const* GetDirection(Position const& from, Position const& to);
 };
 

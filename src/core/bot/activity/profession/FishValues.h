@@ -25,16 +25,19 @@ constexpr float FISHING_RANGE = 30.0f;
 // A bot that is farther from its player looks for a new place.
 constexpr float NEXT_TO_PLAYER_RANGE = 16.0f;
 
+/// Is this a fishing pole?
 bool IsFishingPole(Item const* item);
+/// Does this player hold a fishing pole?
 bool HasPoleInHand(Player const* player);
-// In the hand or in the bags.
+/// In the hand or in the bags.
 Item* FindFishingPole(Player* bot);
-// The same, and a random bot gets a pole when it has none.
+/// The same, and a random bot gets a pole when it has none.
 Item* GetFishingPole(Player* bot);
-// The line is in the water.
+/// The line is in the water.
 bool IsFishing(Player const* player);
+/// Is the bot so near this place that it can fish there?
 bool IsAtSpot(Player const* bot, WorldPosition const& spot);
-// The water is deep enough and in sight, at the distance where the bobber lands (Spell, TARGET_DEST_CASTER_FISHING).
+/// The water is deep enough and in sight, at the distance where the bobber lands (Spell, TARGET_DEST_CASTER_FISHING).
 bool HasWaterInFront(Player const* bot, WorldPosition const& spot);
 }  // namespace FishingHelpers
 
@@ -42,7 +45,9 @@ bool HasWaterInFront(Player const* bot, WorldPosition const& spot);
 class FishSpotValue : public CalculatedValue<WorldPosition>
 {
 public:
+    /// The value "fish spot" of a bot.
     FishSpotValue(PlayerbotAI* botAI) : CalculatedValue<WorldPosition>(botAI, "fish spot") {}
+    /// The place of its RPG status, or else the one next to its player.
     WorldPosition Calculate() override;
 };
 
@@ -50,6 +55,7 @@ public:
 class FishSpotWithPlayerValue : public ManualSetValue<WorldPosition>
 {
 public:
+    /// The value "fish spot with player" of a bot.
     FishSpotWithPlayerValue(PlayerbotAI* botAI)
         : ManualSetValue<WorldPosition>(botAI, WorldPosition(), "fish spot with player")
     {
@@ -60,6 +66,7 @@ public:
 class FishSpotFailedValue : public ManualSetValue<uint32>
 {
 public:
+    /// The value "fish spot failed" of a bot.
     FishSpotFailedValue(PlayerbotAI* botAI) : ManualSetValue<uint32>(botAI, 0, "fish spot failed") {}
 };
 
@@ -78,6 +85,7 @@ struct FishingWeapons
 class FishingWeaponsValue : public ManualSetValue<FishingWeapons&>
 {
 public:
+    /// The value "fishing weapons" of a bot.
     FishingWeaponsValue(PlayerbotAI* botAI) : ManualSetValue<FishingWeapons&>(botAI, _weapons, "fishing weapons") {}
 
 private:
@@ -88,7 +96,9 @@ private:
 class CanJoinFishingValue : public BoolCalculatedValue
 {
 public:
+    /// The value "can join fishing" of a bot.
     CanJoinFishingValue(PlayerbotAI* botAI) : BoolCalculatedValue(botAI, "can join fishing") {}
+    /// Looks whether the player fishes near it, and the bot is free and knows how.
     bool Calculate() override;
 };
 
@@ -96,7 +106,9 @@ public:
 class CanFishValue : public BoolCalculatedValue
 {
 public:
+    /// The value "can fish" of a bot.
     CanFishValue(PlayerbotAI* botAI) : BoolCalculatedValue(botAI, "can fish") {}
+    /// Needs a place, the skill and a fishing pole, and no fight.
     bool Calculate() override;
 };
 
@@ -104,7 +116,9 @@ public:
 class CanOpenFishingBobberValue : public BoolCalculatedValue
 {
 public:
+    /// The value "can open fishing bobber" of a bot.
     CanOpenFishingBobberValue(PlayerbotAI* botAI) : BoolCalculatedValue(botAI, "can open fishing bobber") {}
+    /// Yes while the line is in the water and the bot is at its place.
     bool Calculate() override;
 };
 
@@ -112,7 +126,9 @@ public:
 class DoneFishingValue : public BoolCalculatedValue
 {
 public:
+    /// The value "done fishing" of a bot.
     DoneFishingValue(PlayerbotAI* botAI) : BoolCalculatedValue(botAI, "done fishing") {}
+    /// Yes when it still holds the pole without a place to fish, or in a fight.
     bool Calculate() override;
 };
 

@@ -29,6 +29,7 @@ constexpr uint32 SPELL_ICE_SHARDS = 15047;
 class GenericMageStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     GenericMageStrategyActionNodeFactory()
     {
         creators["frostbolt"] = &frostbolt;
@@ -40,6 +41,7 @@ public:
     }
 
 private:
+    /// How to do "frostbolt": nothing before it, and nothing in its place.
     static ActionNode* frostbolt([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("frostbolt",
@@ -48,6 +50,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "frostfire bolt": "fireball" when it is not possible.
     static ActionNode* frostfire_bolt([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("frostfire bolt",
@@ -56,6 +59,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "scorch": "shoot" when it is not possible.
     static ActionNode* scorch([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("scorch",
@@ -64,6 +68,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "remove curse": "remove lesser curse" when it is not possible.
     static ActionNode* remove_curse([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("remove curse",
@@ -72,6 +77,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "remove curse on party": "remove lesser curse on party" when it is not possible.
     static ActionNode* remove_curse_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("remove curse on party",
@@ -79,6 +85,7 @@ private:
                               /*A*/ {NextAction("remove lesser curse on party")},
                               /*C*/ {});
     }
+    /// How to do "fireball": nothing before it, and nothing in its place.
     static ActionNode* fireball([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("fireball",
@@ -92,8 +99,10 @@ private:
 class FadingMageMultiplier : public Multiplier
 {
 public:
+    /// The multiplier "fading mage" of a bot.
     explicit FadingMageMultiplier(PlayerbotAI* botAI) : Multiplier(botAI, "fading mage") {}
 
+    /// 0 for all that would end it. Ice Block stays allowed.
     float GetValue(Action* action) override
     {
         constexpr uint32 SPELL_INVISIBILITY_FADING = 66;

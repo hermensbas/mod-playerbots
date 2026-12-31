@@ -17,12 +17,14 @@ struct ItemTemplate;
 class DestroyItemAction : public InventoryAction
 {
 public:
+    /// Its name is "destroy", unless a class that builds on it gives another one.
     DestroyItemAction(PlayerbotAI* botAI, std::string const name = "destroy") : InventoryAction(botAI, name) {}
 
+    /// Reads the order and does it.
     bool Execute(Event event) override;
 
 protected:
-    // Destroys every match. An unsaved Item is deleted here, so callers must not hold Item* across this.
+    /// Destroys every match. An unsaved Item is deleted here, so callers must not hold Item* across this.
     void DestroyItem(FindItemVisitor* visitor);
 };
 
@@ -30,15 +32,21 @@ protected:
 class SmartDestroyItemAction : public DestroyItemAction
 {
 public:
+    /// The action "smart destroy" of a bot.
     SmartDestroyItemAction(PlayerbotAI* botAI) : DestroyItemAction(botAI, "smart destroy") {}
 
+    /// Destroys one kind of item after the other, the least useful first, until there is room.
     bool Execute(Event event) override;
+    /// Not for the bot of a player, and not for a character that plays by itself.
     bool isUseful() override;
 
 private:
+    /// Destroys these items one after the other.
+    /// @return true when there is room again
     bool DestroyUntilBagSpace(std::vector<uint32> const& itemIds);
-    // What the bot has no use for and no vendor buys: items of quests that are over, and odds and ends.
+    /// What the bot has no use for and no vendor buys: items of quests that are over, and odds and ends.
     bool DestroyWorthless();
+    /// Has this item no price and no use for the bot?
     bool IsWorthless(ItemTemplate const* proto) const;
 };
 

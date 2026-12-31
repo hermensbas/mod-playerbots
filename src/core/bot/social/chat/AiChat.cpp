@@ -36,21 +36,25 @@ constexpr std::size_t MAX_MESSAGE_SIZE = 200;
 constexpr std::size_t MAX_CONTEXT_SIZE = 64 * 1024;
 constexpr std::size_t MAX_CONTEXTS = 20;
 
+/// The settings of the AI chat.
 LlmSettings const& GetSettings()
 {
     return sPlayerbotAIConfig.Llm;
 }
 
+/// How many letters of the talk the service gets.
 std::size_t GetMaxContextSize()
 {
     return GetSettings().contextLength ? GetSettings().contextLength : MAX_CONTEXT_SIZE;
 }
 
+/// Is the answer there?
 bool IsReady(std::future<LlmAnswer> const& answer)
 {
     return answer.wait_for(std::chrono::seconds(0)) == std::future_status::ready;
 }
 
+/// The answer. Empty when the program ends.
 LlmAnswer Take(std::future<LlmAnswer>& answer)
 {
     try
@@ -63,24 +67,26 @@ LlmAnswer Take(std::future<LlmAnswer>& answer)
     }
 }
 
+/// Is this moment over?
 bool HasPassed(uint32 time)
 {
     return int32(getMSTime() - time) >= 0;
 }
 
-// The model marks what somebody does and does not say: "*smiles*".
+/// The model marks what somebody does and does not say: "*smiles*".
 bool IsEmote(std::string const& message)
 {
     return message.starts_with('*') || message.starts_with('[');
 }
 
+/// The text without stars and brackets, which others in the game would not write.
 std::string WithoutMarks(std::string message)
 {
     std::erase_if(message, [](char c) { return c == '*' || c == '[' || c == ']'; });
     return message;
 }
 
-// A player could write the name of a placeholder.
+/// A player could write the name of a placeholder.
 std::string WithoutPlaceholders(std::string text)
 {
     PlayerbotTextMgr::replaceAll(text, "<", "*");
@@ -88,12 +94,14 @@ std::string WithoutPlaceholders(std::string text)
     return text;
 }
 
+/// The name of this area, or an empty text.
 std::string GetAreaName(uint32 areaId)
 {
     AreaTableEntry const* area = sAreaTableStore.LookupEntry(areaId);
     return area ? PlayerbotAI::GetLocalizedAreaName(area) : "";
 }
 
+/// What kind of creature this is, as a word.
 std::string GetCreatureType(Creature* creature)
 {
     switch (creature->GetCreatureType())
@@ -123,6 +131,7 @@ std::string GetCreatureType(Creature* creature)
     }
 }
 
+/// The kind of chat as words for the service.
 char const* DescribeChannel(ChatChannelSource source)
 {
     switch (source)
@@ -162,7 +171,7 @@ char const* DescribeChannel(ChatChannelSource source)
     }
 }
 
-// How the bot answers: in the place where it heard the question.
+/// How the bot answers: in the place where it heard the question.
 ChatMsg GetAnswerType(ChatChannelSource source)
 {
     switch (source)

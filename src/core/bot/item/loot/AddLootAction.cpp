@@ -21,7 +21,7 @@
 #include "Playerbots.h"
 #include "ServerFacade.h"
 
-// From cmangos: in a group a bot stays closer to the others, and most of all in the group of a player.
+/// From cmangos: in a group a bot stays closer to the others, and most of all in the group of a player.
 static float ChooseByGroup(PlayerbotAI* botAI, Player* bot, float alone, float member, float memberOfPlayer)
 {
     Group const* group = bot->GetGroup();

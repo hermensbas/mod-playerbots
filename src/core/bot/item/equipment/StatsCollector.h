@@ -71,36 +71,56 @@ enum CollectorType : uint8
 class StatsCollector
 {
 public:
+    /// `type`: melee, ranged, tank, spells or heals. `cls`, `lvl`: for whom, -1 = for everybody.
     StatsCollector(CollectorType type, int32 cls = -1, int32 lvl = -1, Player* player = nullptr);
+    /// Begins empty.
     StatsCollector(StatsCollector& stats) = default;
+    /// All stats back to 0.
     void Reset();
+    /// Adds all stats of an item, with its spells, sockets and enchantments.
     void CollectItemStats(ItemTemplate const* proto);
+    /// Adds what a spell gives, by its time and its chance.
     void CollectSpellStats(uint32 spellId, float multiplier = 1.0f, Milliseconds spellCooldown = -1ms);
+    /// Adds what an enchantment gives.
     void CollectEnchantStats(SpellItemEnchantmentEntry const* enchant, uint32 default_enchant_amount = 0,
                              uint32 weaponDelay = 0, bool isRanged = false);
+    /// Would this kind of fighter set this spell off?
     bool CanBeTriggeredByType(SpellInfo const* spellInfo, uint32 procFlags, bool strict = true);
+    /// Does this kind of fighter use the spells that this one is for?
     bool CheckSpellValidation(uint32 spellFamilyName, flag96 spelFalimyFlags, bool strict = true);
 
 public:
     float stats[STATS_TYPE_MAX];
 
 private:
+    /// Adds the damage of a weapon.
     void CollectWeaponDamageStats(ItemTemplate const* proto, ScalingStatValuesEntry const* ssv);
+    /// Adds the numbers that stand on the item.
     void CollectItemStatValues(ItemTemplate const* proto, ScalingStatDistributionEntry const* ssd,
                                ScalingStatValuesEntry const* ssv);
+    /// Adds one number that stands on the item.
     void CollectByItemStatType(uint32 itemStatType, int32 val);
+    /// Adds resistance against magic.
     void CollectMagicResistance(uint32 schoolMask, float val);
+    /// Spells that need numbers of their own.
+    /// @return true when this is one
     bool SpecialSpellFilter(uint32 spellId);
+    /// Enchantments that need numbers of their own.
+    /// @return true when this is one
     bool SpecialEnchantFilter(uint32 enchantSpellId);
 
+    /// Adds what an aura gives, by the time that it is there.
     void HandleApplyAura(SpellEffectInfo const& effectInfo, SpellInfo const* spellInfo, float multiplier,
                          bool canNextTrigger, Milliseconds triggerCooldown, bool permanent);
+    /// The average number of an effect at this level.
     float AverageValue(SpellEffectInfo const& effectInfo, SpellInfo const* spellInfo);
 
-    // Gets the value of the buff that a core script casts on proc. The spell_proc cooldown sets the uptime.
+    /// Gets the value of the buff that a core script casts on proc. The spell_proc cooldown sets the uptime.
     void CollectScriptedProcBuff(uint32 procSpellId, uint32 buffSpellId, float multiplier = 1.0f);
+    /// Adds the numbers of a spell that only a script knows.
+    /// @return true when there are any
     bool ApplyScriptedProcValues(uint32 spellId);
-    // For spell_item_trinket_stack procs: gets the value of the trigger spell over stacks x ICD.
+    /// For spell_item_trinket_stack procs: gets the value of the trigger spell over stacks x ICD.
     void CollectStackTriggerProc(uint32 procSpellId, uint32 triggerSpellId);
 
 private:

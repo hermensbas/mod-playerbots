@@ -15,6 +15,7 @@
 class TellMailProcessor : public MailProcessor
 {
 public:
+    /// The headline.
     bool Before(PlayerbotAI* botAI) override
     {
         botAI->TellMaster("=== Mailbox ===");
@@ -22,6 +23,7 @@ public:
         return true;
     }
 
+    /// Notes one letter: from whom, what is in it, and for how many days.
     bool Process(uint32 index, Mail* mail, PlayerbotAI* botAI) override
     {
         Player* bot = botAI->GetBot();
@@ -67,6 +69,7 @@ public:
         return true;
     }
 
+    /// Shows them, the newest first.
     bool After(PlayerbotAI* botAI) override
     {
         for (std::list<std::string>::iterator i = tells.begin(); i != tells.end(); ++i)
@@ -87,6 +90,7 @@ private:
 class TakeMailProcessor : public MailProcessor
 {
 public:
+    /// Empties one letter and deletes it.
     bool Process(uint32 /*index*/, Mail* mail, PlayerbotAI* botAI) override
     {
         Player* bot = botAI->GetBot();
@@ -167,6 +171,7 @@ public:
     static TakeMailProcessor instance;
 
 private:
+    /// Is there still room in the bags?
     bool CheckBagSpace(Player* bot)
     {
         uint32 totalused = 0;
@@ -199,6 +204,7 @@ private:
 class DeleteMailProcessor : public MailProcessor
 {
 public:
+    /// Deletes one letter.
     bool Process(uint32 /*index*/, Mail* mail, PlayerbotAI* botAI) override
     {
         std::ostringstream out;
@@ -215,6 +221,7 @@ public:
 class ReadMailProcessor : public MailProcessor
 {
 public:
+    /// Shows one letter.
     bool Process(uint32 /*index*/, Mail* mail, PlayerbotAI* botAI) override
     {
         std::ostringstream out, body;
@@ -232,6 +239,7 @@ TakeMailProcessor TakeMailProcessor::instance;
 DeleteMailProcessor DeleteMailProcessor::instance;
 ReadMailProcessor ReadMailProcessor::instance;
 
+/// The letters that the player means: one, some or all of them.
 std::map<uint32, Mail*> filterList(std::vector<Mail*> src, std::string const filter)
 {
     std::map<uint32, Mail*> result;

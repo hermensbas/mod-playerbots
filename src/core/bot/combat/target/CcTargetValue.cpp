@@ -17,12 +17,14 @@
 class FindTargetForCcStrategy : public FindTargetStrategy
 {
 public:
+    /// For the spell with this name.
     FindTargetForCcStrategy(PlayerbotAI* botAI, std::string const spell)
         : FindTargetStrategy(botAI), spell(spell), maxDistance(0.f)
     {
     }
 
 public:
+    /// Looks at one attacker. The one with the icon comes first, never the one that the group fights.
     void CheckAttacker(Unit* creature, ThreatManager* /*threatMgr*/) override
     {
         AiObjectContext* context = botAI->GetAiObjectContext();
@@ -66,8 +68,8 @@ public:
     }
 
 private:
-    // Nobody's target, and the one that is the farthest from the tanks. In cmangos a player only with a raid icon; here
-    // also without one, or bots would control nobody in a battleground.
+    /// Nobody's target, and the one that is the farthest from the tanks. In cmangos a player only with a raid icon;
+    /// here also without one, or bots would control nobody in a battleground.
     void CheckAttackerOfGroup(Unit* creature)
     {
         // Nobody can hurt the target of Cyclone: only for a player.
@@ -114,8 +116,8 @@ private:
         }
     }
 
-    // A bot without a group takes the strongest of the other attackers out of the fight. Not with Fear: a creature that
-    // runs away brings others back.
+    /// A bot without a group takes the strongest of the other attackers out of the fight. Not with Fear: a creature
+    /// that runs away brings others back.
     void CheckAttackerAlone(Unit* creature)
     {
         if (spell != "polymorph" && spell != "shackle undead" && spell != "hibernate" && spell != "banish" &&

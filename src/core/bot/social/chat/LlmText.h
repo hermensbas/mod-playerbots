@@ -27,18 +27,20 @@ namespace LlmText
 // "<bot name>" and what comes in its place.
 using Placeholders = std::map<std::string, std::string>;
 
+/// Puts the values in place of their names, such as "<bot name>".
 std::string Fill(std::string text, Placeholders const& placeholders);
+/// The values, so that they fit into JSON.
 Placeholders EscapeForJson(Placeholders placeholders);
-// The names of creatures can have characters with a meaning in a pattern.
+/// The names of creatures can have characters with a meaning in a pattern.
 LlmPatterns Fill(LlmPatterns patterns, Placeholders placeholders);
 
-// Forgets the oldest words, so that "length", the size of the whole question, is not more than "maxLength".
+/// Forgets the oldest words, so that "length", the size of the whole question, is not more than "maxLength".
 void LimitContext(std::string& context, std::size_t length, std::size_t maxLength);
 
-// The messages in the answer of the server. Throws std::regex_error for a wrong pattern.
+/// The messages in the answer of the server. Throws std::regex_error for a wrong pattern.
 std::vector<std::string> GetMessages(std::string const& answer, LlmPatterns const& patterns);
 
-// Parts that a client can show, without an end in the middle of a word.
+/// Parts that a client can show, without an end in the middle of a word.
 std::vector<std::string> SplitLongMessage(std::string const& message, std::size_t maxLength);
 }  // namespace LlmText
 

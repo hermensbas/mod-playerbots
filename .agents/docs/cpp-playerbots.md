@@ -12,7 +12,7 @@ the rest simple.
 | 2 | A function on one line only inside a class | `make check` |
 | 3 | **Braces always, also around a single line.** The core does not want them there. We do: without braces it is too easy to make a mistake | `make check` |
 | 4 | One plain sentence above every class, after `///`, so that Doxygen can read it: what is it for | `make check` |
-| 5 | A comment above a function only when its name is not enough: the thread, can it be null, who owns it, the unit | review |
+| 5 | One short sentence above every function too, only once: in the header, or in the `.cpp` when it is only there. See [Comments](#comments) | `make check` |
 | 6 | No switched-off code | review |
 | 7 | A function has 100 lines at most. Rows of a table do not count. An old one that is longer may not grow | `make check` |
 | 8 | Every pointer has a clear owner. Never keep the pointer of a player or a creature after the tick, keep the GUID | review |
@@ -51,6 +51,20 @@ the rest simple.
   files keep their upstream notice and add an in-file "Ported/adapted from <project>" note.
 
 ## Comments
+
+**Above a function: what does it do, in one short sentence after `///`.** Doxygen reads it, and so does the next
+developer who has never seen the code.
+
+```cpp
+/// Searches a way on foot. Empty when there is none.
+/// @return false when the bot is not on the ground
+bool FindWay(WorldPosition const& goal, float maxDistance);
+```
+
+- **Say what the name does not say:** can it be null, the unit, the thread, when it is yes. Not "Gets the way".
+- **A parameter only when its name is not enough:** "`maxDistance`: 0 = any distance."
+- **Only once.** In the `.cpp` a comment with `//` tells how it works, or why it is so.
+- **Not in the dungeons and raids.** They stay as they are.
 
 Code comments and `conf/playerbots.conf.dist` comments follow ASD-STE100 Simplified Technical
 English, on top of the `cpp-guidelines.md` rules on when to comment:

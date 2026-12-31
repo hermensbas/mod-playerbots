@@ -16,15 +16,17 @@ class PlayerbotAI;
 class CraftRandomItemAction : public MovementAction
 {
 public:
+    /// Its name is "craft random item", unless a class that builds on it gives another one.
     CraftRandomItemAction(PlayerbotAI* botAI, std::string const& name = "craft random item")
         : MovementAction(botAI, name)
     {
     }
 
+    /// Goes to the forge or the fire when that is needed, and makes one item.
     bool Execute(Event event) override;
 
 protected:
-    // `canBeFree`: also without materials, when the bot may do that.
+    /// `canBeFree`: also without materials, when the bot may do that.
     bool Craft(uint32 spellId, bool canBeFree = false);
 };
 

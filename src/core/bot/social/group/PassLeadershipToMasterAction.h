@@ -15,13 +15,16 @@ class PlayerbotAI;
 class PassLeadershipToMasterAction : public Action
 {
 public:
+    /// `message`: what the bot says.
     PassLeadershipToMasterAction(PlayerbotAI* botAI, std::string const name = "leader",
                                  std::string const message = "Passing leader to you!")
         : Action(botAI, name), message(message)
     {
     }
 
+    /// Makes its player the leader, and tells it.
     bool Execute(Event event) override;
+    /// Yes for the bot of a player that leads the group.
     bool isUseful() override;
 
 protected:
@@ -32,11 +35,13 @@ protected:
 class GiveLeaderAction : public PassLeadershipToMasterAction
 {
 public:
+    /// Its name is "Lead the way!", unless a class that builds on it gives another one.
     GiveLeaderAction(PlayerbotAI* botAI, std::string const message = "Lead the way!")
         : PassLeadershipToMasterAction(botAI, "give leader", message)
     {
     }
 
+    /// Yes for a bot that leads the group of a player.
     bool isUseful() override;
 };
 

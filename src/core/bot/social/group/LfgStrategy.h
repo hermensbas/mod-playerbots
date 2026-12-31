@@ -13,10 +13,14 @@
 class LfgStrategy : public PassThroughStrategy
 {
 public:
+    /// The strategy of a bot.
     LfgStrategy(PlayerbotAI* botAI);
 
+    /// What it is for: outside of fights.
     uint32 GetType() const override { return STRATEGY_TYPE_NONCOMBAT; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "lfg".
     std::string const getName() override { return "lfg"; }
 };
 

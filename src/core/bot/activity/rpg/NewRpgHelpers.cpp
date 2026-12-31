@@ -48,6 +48,7 @@
 
 namespace
 {
+/// Finds all places that a quest wants to be explored. Once, at the start.
 std::unordered_map<uint32, std::vector<AreaTrigger const*>> BuildExplorePlaces()
 {
     // The object manager gives the quest of a trigger, but not the list of all triggers.
@@ -74,6 +75,7 @@ struct TalkCreatures
     std::unordered_map<uint32, std::vector<uint32>> byCredit;
 };
 
+/// Finds all creatures for which talking counts for a quest. Once, at the first question.
 TalkCreatures BuildTalkCreatures()
 {
     TalkCreatures creatures;
@@ -125,13 +127,14 @@ TalkCreatures BuildTalkCreatures()
     return creatures;
 }
 
+/// The creatures for which talking counts for a quest.
 TalkCreatures const& GetTalkCreatures()
 {
     static TalkCreatures const creatures = BuildTalkCreatures();
     return creatures;
 }
 
-// Whether the click puts the player on a vehicle or a mount. A bot does not steer the vehicle of a quest.
+/// Whether the click puts the player on a vehicle or a mount. A bot does not steer the vehicle of a quest.
 bool IsRideSpell(SpellInfo const* spellInfo)
 {
     for (SpellEffectInfo const& effect : spellInfo->Effects)
@@ -155,7 +158,7 @@ bool IsRideSpell(SpellInfo const* spellInfo)
     return false;
 }
 
-// The creatures that a player clicks while the quest runs: the condition of the click asks for the quest.
+/// The creatures that a player clicks while the quest runs: the condition of the click asks for the quest.
 std::unordered_map<uint32, std::vector<uint32>> BuildClickCreatures()
 {
     std::unordered_map<uint32, std::vector<uint32>> creatures;
@@ -194,6 +197,7 @@ std::unordered_map<uint32, std::vector<uint32>> BuildClickCreatures()
     return creatures;
 }
 
+/// Finds all objects that a quest wants to be used. Once, at the first question.
 std::unordered_map<uint32, std::vector<uint32>> BuildUsedObjects()
 {
     std::unordered_map<uint32, std::vector<uint32>> objects;
@@ -208,7 +212,7 @@ std::unordered_map<uint32, std::vector<uint32>> BuildUsedObjects()
     return objects;
 }
 
-// The quests for which a player steers a vehicle: the click on it asks for the quest.
+/// The quests for which a player steers a vehicle: the click on it asks for the quest.
 std::unordered_set<uint32> BuildVehicleQuests()
 {
     std::unordered_set<uint32> quests;
@@ -242,7 +246,7 @@ struct CorpseItem
     std::vector<uint32> creatures;
 };
 
-// The quests with an item for a corpse, and the creatures: the conditions of the spell name them.
+/// The quests with an item for a corpse, and the creatures: the conditions of the spell name them.
 std::unordered_map<uint32, std::vector<CorpseItem>> BuildCorpseItems()
 {
     std::unordered_map<uint32, std::vector<CorpseItem>> items;
@@ -275,6 +279,7 @@ std::unordered_map<uint32, std::vector<CorpseItem>> BuildCorpseItems()
     return items;
 }
 
+/// What belongs to this number, or an empty list.
 template <typename Value>
 std::vector<Value> const& FindOrEmpty(std::unordered_map<uint32, std::vector<Value>> const& map, uint32 key)
 {
@@ -283,7 +288,7 @@ std::vector<Value> const& FindOrEmpty(std::unordered_map<uint32, std::vector<Val
     return itr == map.end() ? none : itr->second;
 }
 
-// Creatures with a script for the hit of a spell, by spell.
+/// Creatures with a script for the hit of a spell, by spell.
 std::unordered_map<uint32, std::vector<uint32>> BuildSpellHitCreatures()
 {
     std::unordered_map<uint32, std::vector<uint32>> creatures;
@@ -305,7 +310,7 @@ std::unordered_map<uint32, std::vector<uint32>> BuildSpellHitCreatures()
     return creatures;
 }
 
-// The spells of the items that a quest gives.
+/// The spells of the items that a quest gives.
 std::vector<SpellInfo const*> GetQuestItemSpells(Quest const* quest)
 {
     std::vector<uint32> items(std::begin(quest->ItemDrop), std::end(quest->ItemDrop));
@@ -322,6 +327,7 @@ std::vector<SpellInfo const*> GetQuestItemSpells(Quest const* quest)
     return spells;
 }
 
+/// Finds the creatures and objects on which an item of a quest works. Once, at the first question.
 std::unordered_map<uint32, std::vector<int32>> BuildItemTargets()
 {
     std::unordered_map<uint32, std::vector<int32>> targets;
@@ -364,6 +370,7 @@ std::unordered_map<uint32, std::vector<int32>> BuildItemTargets()
     return targets;
 }
 
+/// Finds the places where an item of a quest works. Once, at the first question.
 std::unordered_map<uint32, std::vector<int32>> BuildItemPlaces()
 {
     std::unordered_map<uint32, std::vector<uint32>> objectsByFocus;
@@ -631,7 +638,7 @@ bool IsRepeatQuest(Player* bot, Quest const* quest)
     return IsHandOverQuest(quest) || (quest->IsRepeatable() && bot->IsQuestRewarded(quest->GetQuestId()));
 }
 
-// NeedQuestRewardValue of cmangos.
+/// NeedQuestRewardValue of cmangos.
 static bool HasUsefulReward(Player* bot, Quest const* quest)
 {
     AiObjectContext* context = GET_PLAYERBOT_AI(bot)->GetAiObjectContext();
@@ -647,6 +654,7 @@ static bool HasUsefulReward(Player* bot, Quest const* quest)
     return false;
 }
 
+/// Is this quest so easy that it is grey for the bot?
 static bool IsLowLevelQuest(Player* bot, Quest const* quest)
 {
     int32 const lowLevelDiff = sWorld->getIntConfig(CONFIG_QUEST_LOW_LEVEL_HIDE_DIFF);
@@ -698,7 +706,7 @@ bool IsQuestAhead(Player* bot, Quest const* quest)
     return bot->SatisfyQuestClass(quest, false) && bot->SatisfyQuestRace(quest, false) && !IsQuestTooEasy(bot, quest);
 }
 
-// The quests that each item belongs to: they start with it, give it, or ask for it.
+/// The quests that each item belongs to: they start with it, give it, or ask for it.
 static std::unordered_map<uint32, std::vector<uint32>> const& GetQuestsOfItems()
 {
     static std::unordered_map<uint32, std::vector<uint32>> const quests = []
@@ -1376,7 +1384,7 @@ void LeaveFishSpot(PlayerbotAI* botAI)
 
 namespace
 {
-// The first objective of the quest that is not done, or the quest itself.
+/// The first objective of the quest that is not done, or the quest itself.
 std::string DescribeQuestGoal(Player* bot, Quest const* quest)
 {
     std::string const title = quest->GetTitle() + "(" + std::to_string(quest->GetQuestId()) + ")";

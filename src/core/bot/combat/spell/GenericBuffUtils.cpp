@@ -83,6 +83,7 @@ bool BuffBelowRefreshTarget(PlayerbotAI* botAI, Aura* aura, uint32 baseBeforeDur
     return botAI->forceRebuff.BuffBelowRefreshTarget(aura->GetDuration(), aura->GetMaxDuration(), baseBeforeDuration);
 }
 
+/// Do at least this many members on the same map not have the buff?
 static bool HasEnoughSameMapMissingPlayersForGroupVariant(Player* bot, PlayerbotAI* botAI, std::string const& baseName,
                                                           std::string const& groupName, SpellInfo const* groupSpellInfo,
                                                           uint32 requiredCount = 3)
@@ -118,6 +119,7 @@ static bool HasEnoughSameMapMissingPlayersForGroupVariant(Player* bot, Playerbot
     return false;
 }
 
+/// Do the settings allow buffs for a whole group in this one?
 static bool IsEligibleGroupForPartyBuffs(Group const* group)
 {
     return IsGroupEligibleForBuffMode(group, sPlayerbotAIConfig.AutoPartyBuffs);

@@ -16,9 +16,12 @@ class Unit;
 class CastSapAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "sap".
     CastSapAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "sap") {}
 
+    /// Its target is the value "cc target".
     Value<Unit*>* GetTargetValue() override;
+    /// Always.
     bool isUseful() override { return true; }
 };
 
@@ -26,6 +29,7 @@ public:
 class CastGarroteAction : public CastDebuffSpellAction
 {
 public:
+    /// For the spell "garrote".
     CastGarroteAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "garrote", true, 8.0f) {}
 };
 
@@ -33,6 +37,7 @@ public:
 class CastCheapShotAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "cheap shot".
     CastCheapShotAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "cheap shot") {}
 };
 
@@ -40,6 +45,7 @@ public:
 class CastAmbushAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "ambush".
     CastAmbushAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "ambush") {}
 };
 

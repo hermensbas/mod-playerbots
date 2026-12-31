@@ -29,8 +29,8 @@ constexpr float HAZARD_MAX_DETOUR = 10.0f;
 constexpr float HAZARD_MAX_TURN = 0.7f * float(M_PI);
 constexpr float HAZARD_MAX_STEP = 12.0f;
 
-// The point where the bot turns on its way past a circle: the line from the bot and the line from the end of its run
-// both touch the circle, and they meet there. `side`: 1 is counterclockwise.
+/// The point where the bot turns on its way past a circle: the line from the bot and the line from the end of its run
+/// both touch the circle, and they meet there. `side`: 1 is counterclockwise.
 std::optional<Position> GetTurningPoint(Position const& middle, float radius, Position const& start,
                                         Position const& end, float side)
 {
@@ -50,6 +50,7 @@ std::optional<Position> GetTurningPoint(Position const& middle, float radius, Po
                     start.GetPositionZ());
 }
 
+/// How far a point is from a line.
 float GetDistanceToLine(Position const& point, Position const& start, Position const& end)
 {
     float const x = end.GetPositionX() - start.GetPositionX();

@@ -15,8 +15,10 @@ class PlayerbotAI;
 class ReachAreaTriggerAction : public MovementAction
 {
 public:
+    /// The action "reach area trigger" of a bot.
     ReachAreaTriggerAction(PlayerbotAI* botAI) : MovementAction(botAI, "reach area trigger") {}
 
+    /// Finds the entrance, and walks to it.
     bool Execute(Event event) override;
 };
 
@@ -24,8 +26,10 @@ public:
 class AreaTriggerAction : public MovementAction
 {
 public:
+    /// The action "area trigger" of a bot.
     AreaTriggerAction(PlayerbotAI* botAI) : MovementAction(botAI, "area trigger") {}
 
+    /// Goes through.
     bool Execute(Event event) override;
 };
 

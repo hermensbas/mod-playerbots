@@ -15,10 +15,14 @@ class PlayerbotAI;
 class FireMageStrategy : public GenericMageStrategy
 {
 public:
+    /// The strategy of a bot.
     FireMageStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "fire".
     std::string const getName() override { return "fire"; }
+    /// What it does when nothing else is needed.
     std::vector<NextAction> getDefaultActions() override;
 };
 
@@ -26,9 +30,12 @@ public:
 class FirestarterStrategy : public CombatStrategy
 {
 public:
+    /// The strategy of a bot.
     FirestarterStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "firestarter".
     std::string const getName() override { return "firestarter"; }
 };
 

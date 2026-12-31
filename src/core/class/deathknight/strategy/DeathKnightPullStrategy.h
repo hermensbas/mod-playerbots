@@ -13,8 +13,10 @@
 class DeathKnightPullStrategy : public PullStrategy
 {
 public:
+    /// The strategy "icy touch" of a bot.
     DeathKnightPullStrategy(PlayerbotAI* botAI) : PullStrategy(botAI, "icy touch") {}
 
+    /// With a taunt when the enemy already fights somebody else.
     std::string GetPullActionName() const override;
 };
 

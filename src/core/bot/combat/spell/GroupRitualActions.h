@@ -18,15 +18,19 @@ class PlayerbotAI;
 class CastGroupRitualAction : public CastSpellAction
 {
 public:
+    /// For the spell with this name.
     CastGroupRitualAction(PlayerbotAI* botAI, std::string const spell) : CastSpellAction(botAI, spell) {}
 
+    /// Its target is the value "self target".
     std::string const GetTargetName() override { return "self target"; }
+    /// Begins the ritual.
     bool Execute(Event event) override;
+    /// Not again shortly after the last one.
     bool isUseful() override;
 
-    // In a dungeon, or before a battleground begins: enough members lack it, and two bots are there to help.
+    /// In a dungeon, or before a battleground begins: enough members lack it, and two bots are there to help.
     static bool IsWanted(PlayerbotAI* botAI, uint32 spellId);
-    // The bot takes part in one, its own or that of a member.
+    /// The bot takes part in one, its own or that of a member.
     static bool IsIn(Player const* player);
 
 private:
@@ -37,9 +41,11 @@ private:
 class GroupRitualObjectAction : public MovementAction
 {
 public:
+    /// The action with this name.
     GroupRitualObjectAction(PlayerbotAI* botAI, std::string const name) : MovementAction(botAI, name) {}
 
 protected:
+    /// Goes to it, and clicks it when it is near enough.
     bool GoAndClick(GameObject* object);
 };
 
@@ -47,11 +53,13 @@ protected:
 class JoinGroupRitualAction : public GroupRitualObjectAction
 {
 public:
+    /// The action "join group ritual" of a bot.
     JoinGroupRitualAction(PlayerbotAI* botAI) : GroupRitualObjectAction(botAI, "join group ritual") {}
 
+    /// Goes to the portal and clicks it.
     bool Execute(Event /*event*/) override { return GoAndClick(FindPortal(botAI)); }
 
-    // Of a member near the bot. Only for as many bots as it still needs, the nearest ones.
+    /// Of a member near the bot. Only for as many bots as it still needs, the nearest ones.
     static GameObject* FindPortal(PlayerbotAI* botAI);
 };
 
@@ -59,10 +67,13 @@ public:
 class UseGroupRitualAction : public GroupRitualObjectAction
 {
 public:
+    /// The action "use group ritual" of a bot.
     UseGroupRitualAction(PlayerbotAI* botAI) : GroupRitualObjectAction(botAI, "use group ritual") {}
 
+    /// Goes to the table and clicks it.
     bool Execute(Event /*event*/) override { return GoAndClick(FindTable(botAI)); }
 
+    /// The table of a member with something that the bot needs, or nullptr.
     static GameObject* FindTable(PlayerbotAI* botAI);
 };
 

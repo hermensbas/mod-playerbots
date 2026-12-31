@@ -16,12 +16,16 @@ class PlayerbotAI;
 class SkipSpellsListAction : public Action
 {
 public:
+    /// The action "ss" of a bot.
     SkipSpellsListAction(PlayerbotAI* botAI) : Action(botAI, "ss") {}
 
+    /// Shows or changes the list, and saves it.
     bool Execute(Event event) override;
 
 private:
+    /// Reads numbers with commas between them.
     SpellIds parseIds(std::string const text);
+    /// Adds a spell to the list or takes it off.
     bool Change(std::string spell);
 };
 

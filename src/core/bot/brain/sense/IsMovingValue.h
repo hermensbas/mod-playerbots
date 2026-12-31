@@ -16,8 +16,10 @@ class PlayerbotAI;
 class IsMovingValue : public BoolCalculatedValue, public Qualified
 {
 public:
+    /// Its name is "is moving", unless a class that builds on it gives another one.
     IsMovingValue(PlayerbotAI* botAI, std::string const name = "is moving") : BoolCalculatedValue(botAI, name) {}
 
+    /// Yes when it moves.
     bool Calculate() override;
 };
 
@@ -25,8 +27,10 @@ public:
 class IsSwimmingValue : public BoolCalculatedValue, public Qualified
 {
 public:
+    /// Its name is "is swimming", unless a class that builds on it gives another one.
     IsSwimmingValue(PlayerbotAI* botAI, std::string const name = "is swimming") : BoolCalculatedValue(botAI, name) {}
 
+    /// Yes when it swims.
     bool Calculate() override;
 };
 

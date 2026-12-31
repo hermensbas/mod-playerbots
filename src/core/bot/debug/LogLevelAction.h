@@ -16,12 +16,16 @@ class PlayerbotAI;
 class LogLevelAction : public Action
 {
 public:
+    /// The action "log" of a bot.
     LogLevelAction(PlayerbotAI* botAI) : Action(botAI, "log") {}
 
+    /// Shows it, or sets a new one.
     bool Execute(Event event) override;
 
 public:
+    /// The name of the level.
     static std::string const logLevel2string(LogLevel level);
+    /// The level with this name.
     static LogLevel string2logLevel(std::string const level);
 };
 

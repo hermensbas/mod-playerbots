@@ -15,10 +15,14 @@ class PlayerbotAI;
 class CombatRogueStrategy : public GenericRogueStrategy
 {
 public:
+    /// The strategy of a bot.
     CombatRogueStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "combat".
     std::string const getName() override { return "combat"; }
+    /// What it does when nothing else is needed: "killing spree" and "melee".
     std::vector<NextAction> getDefaultActions() override;
 };
 

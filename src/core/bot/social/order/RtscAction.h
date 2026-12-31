@@ -17,8 +17,10 @@ class PlayerbotAI;
 class RTSCAction : public SeeSpellAction
 {
 public:
+    /// For the spell "rtsc".
     RTSCAction(PlayerbotAI* botAI) : SeeSpellAction(botAI, "rtsc") {}
 
+    /// Reads the order: choose bots, save a place, go there and so on.
     bool Execute(Event event) override;
 };
 

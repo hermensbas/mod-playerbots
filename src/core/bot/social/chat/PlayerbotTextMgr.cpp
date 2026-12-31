@@ -15,7 +15,7 @@
 
 namespace
 {
-// %item prefixes %item_link, and the map's reverse order replaces the longer key first.
+/// %item prefixes %item_link, and the map's reverse order replaces the longer key first.
 void ApplyPlaceholders(std::string& text, std::map<std::string, std::string> const& placeholders)
 {
     for (auto it = placeholders.rbegin(); it != placeholders.rend(); ++it)

@@ -13,9 +13,12 @@
 class DebugStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     DebugStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// What it is for: outside of fights.
     uint32 GetType() const override { return STRATEGY_TYPE_NONCOMBAT; }
+    /// Its name: "debug".
     std::string const getName() override { return "debug"; }
 };
 
@@ -23,9 +26,12 @@ public:
 class DebugMoveStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     DebugMoveStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// What it is for: outside of fights.
     uint32 GetType() const override { return STRATEGY_TYPE_NONCOMBAT; }
+    /// Its name: "debug move".
     std::string const getName() override { return "debug move"; }
 };
 
@@ -33,9 +39,12 @@ public:
 class DebugRpgStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     DebugRpgStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// What it is for: outside of fights.
     uint32 GetType() const override { return STRATEGY_TYPE_NONCOMBAT; }
+    /// Its name: "debug rpg".
     std::string const getName() override { return "debug rpg"; }
 };
 
@@ -43,9 +52,12 @@ public:
 class DebugSpellStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     DebugSpellStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// What it is for: outside of fights.
     uint32 GetType() const override { return STRATEGY_TYPE_NONCOMBAT; }
+    /// Its name: "debug spell".
     std::string const getName() override { return "debug spell"; }
 };
 
@@ -53,9 +65,12 @@ public:
 class DebugLlmStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     DebugLlmStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// What it is for: outside of fights.
     uint32 GetType() const override { return STRATEGY_TYPE_NONCOMBAT; }
+    /// Its name: "debug llm".
     std::string const getName() override { return "debug llm"; }
 };
 
@@ -63,9 +78,12 @@ public:
 class DebugQuestStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     DebugQuestStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// What it is for: outside of fights, fights.
     uint32 GetType() const override { return STRATEGY_TYPE_NONCOMBAT | STRATEGY_TYPE_COMBAT; }
+    /// Its name: "debug quest".
     std::string const getName() override { return "debug quest"; }
 };
 

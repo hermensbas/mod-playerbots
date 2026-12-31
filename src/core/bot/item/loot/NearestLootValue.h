@@ -16,9 +16,10 @@ class PlayerbotAI;
 class NearestLootValue : public CalculatedValue<LootObject>
 {
 public:
-    // 500ms cache: the stack walk is heavy and the loot trigger evaluates this every tick.
+    /// 500ms cache: the stack walk is heavy and the loot trigger evaluates this every tick.
     NearestLootValue(PlayerbotAI* botAI) : CalculatedValue<LootObject>(botAI, "nearest loot", 500) {}
 
+    /// Empty when there is none.
     LootObject Calculate() override;
 };
 

@@ -13,10 +13,14 @@
 class BGStrategy : public PassThroughStrategy
 {
 public:
+    /// The strategy of a bot.
     BGStrategy(PlayerbotAI* botAI);
 
+    /// What it is for: outside of fights.
     uint32 GetType() const override { return STRATEGY_TYPE_NONCOMBAT; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "bg".
     std::string const getName() override { return "bg"; }
 };
 
@@ -24,10 +28,14 @@ public:
 class BattlegroundStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     BattlegroundStrategy(PlayerbotAI* botAI) : Strategy(botAI) {};
 
+    /// What it is for: outside of fights.
     uint32 GetType() const override { return STRATEGY_TYPE_NONCOMBAT; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "battleground".
     std::string const getName() override { return "battleground"; }
 };
 
@@ -35,11 +43,16 @@ public:
 class WarsongStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     WarsongStrategy(PlayerbotAI* botAI) : Strategy(botAI) {};
 
+    /// What it is for: everything.
     uint32 GetType() const override { return STRATEGY_TYPE_GENERIC; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Adds its multipliers.
     void InitMultipliers(std::vector<Multiplier*>& multipliers) override;
+    /// Its name: "warsong".
     std::string const getName() override { return "warsong"; }
 };
 
@@ -47,10 +60,14 @@ public:
 class AlteracStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     AlteracStrategy(PlayerbotAI* botAI) : Strategy(botAI) {};
 
+    /// What it is for: everything.
     uint32 GetType() const override { return STRATEGY_TYPE_GENERIC; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "alterac".
     std::string const getName() override { return "alterac"; }
 };
 
@@ -58,10 +75,14 @@ public:
 class ArathiStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     ArathiStrategy(PlayerbotAI* botAI) : Strategy(botAI) {};
 
+    /// What it is for: everything.
     uint32 GetType() const override { return STRATEGY_TYPE_GENERIC; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "arathi".
     std::string const getName() override { return "arathi"; }
 };
 
@@ -69,10 +90,14 @@ public:
 class EyeStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     EyeStrategy(PlayerbotAI* botAI) : Strategy(botAI) {};
 
+    /// What it is for: everything.
     uint32 GetType() const override { return STRATEGY_TYPE_GENERIC; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "eye".
     std::string const getName() override { return "eye"; }
 };
 
@@ -80,10 +105,14 @@ public:
 class IsleStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     IsleStrategy(PlayerbotAI* botAI) : Strategy(botAI) {};
 
+    /// What it is for: everything.
     uint32 GetType() const override { return STRATEGY_TYPE_GENERIC; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "isle".
     std::string const getName() override { return "isle"; }
 };
 
@@ -91,10 +120,14 @@ public:
 class ArenaStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     ArenaStrategy(PlayerbotAI* botAI) : Strategy(botAI) {};
 
+    /// What it is for: everything.
     uint32 GetType() const override { return STRATEGY_TYPE_GENERIC; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "arena".
     std::string const getName() override { return "arena"; }
 };
 

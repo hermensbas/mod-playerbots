@@ -17,14 +17,19 @@ class PlayerbotAI;
 class ChatCommandTrigger : public Trigger
 {
 public:
+    /// `command`: the words of the order.
     ChatCommandTrigger(PlayerbotAI* botAI, std::string const command);
 
     using Trigger::ExternalEvent;  // keep the WorldPacket& overload visible
+    /// The order came: keeps it for the next turn.
     void ExternalEvent(std::string const param, Player* owner = nullptr) override;
+    /// Yes: an order switches it on.
     bool IsExternal() const override { return true; }
+    /// The order, or an empty event.
     Event Check() override;
-    // A bot has more than a hundred of these triggers, and almost never one with an event.
+    /// A bot has more than a hundred of these triggers, and almost never one with an event.
     bool needCheck(uint32 /*now*/) override { return triggered; }
+    /// Forgets the order.
     void Reset() override;
 
 private:

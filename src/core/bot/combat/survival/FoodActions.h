@@ -15,10 +15,14 @@ class PlayerbotAI;
 class DrinkAction : public UseItemAction
 {
 public:
+    /// The action "drink" of a bot.
     DrinkAction(PlayerbotAI* botAI) : UseItemAction(botAI, "drink") {}
 
+    /// Drinks. With the cheat it needs nothing for it.
     bool Execute(Event event) override;
+    /// Yes when its mana is not full, and its group is not far away.
     bool isUseful() override;
+    /// Yes outside of a fight, when it has a drink or the cheat.
     bool isPossible() override;
 };
 
@@ -26,11 +30,14 @@ public:
 class EatAction : public UseItemAction
 {
 public:
-    // "food" is the inventory category; the action and chat command are named "eat".
+    /// "food" is the inventory category; the action and chat command are named "eat".
     EatAction(PlayerbotAI* botAI) : UseItemAction(botAI, "eat", false, "food") {}
 
+    /// Eats. With the cheat it needs nothing for it.
     bool Execute(Event event) override;
+    /// Yes when its health is not full, and its group is not far away.
     bool isUseful() override;
+    /// Yes outside of a fight, when it has food or the cheat.
     bool isPossible() override;
 };
 

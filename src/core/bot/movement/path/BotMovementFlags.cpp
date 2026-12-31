@@ -41,6 +41,7 @@ void Send(Player* bot, uint16 opcode)
     bot->SendMessageToSet(&data, false);
 }
 
+/// Does its player fly near it?
 bool IsNearFlyingMaster(Player const* bot, Player const* master)
 {
     return master && master != bot && master->IsInWorld() && master->IsInMap(bot) &&
@@ -48,6 +49,7 @@ bool IsNearFlyingMaster(Player const* bot, Player const* master)
            bot->GetExactDist2d(master) < sPlayerbotAIConfig.SightDistance;
 }
 
+/// Lets a bot fly up or land, together with its player.
 void UpdateFlying(Player* bot, Player const* master)
 {
     if (!bot->IsFreeFlying())
@@ -81,8 +83,8 @@ void UpdateFlying(Player* bot, Player const* master)
     }
 }
 
-// A move goes along the surface or in the water, and nothing pulls a bot up or down after it. Without a move, a bot
-// with Water Walking stands on the surface, and one without it floats in deep water.
+/// A move goes along the surface or in the water, and nothing pulls a bot up or down after it. Without a move, a bot
+/// with Water Walking stands on the surface, and one without it floats in deep water.
 void SettleInWater(Player* bot, bool walksOnWater)
 {
     LiquidData const& liquid = bot->GetLiquidData();
@@ -119,8 +121,8 @@ void SettleInWater(Player* bot, bool walksOnWater)
     init.Launch();
 }
 
-// The points of a way have a fixed height: on the surface, or in the water. When Water Walking begins or ends on the
-// way, the bot needs a new one to the same place. Not in dungeons and raids, where the strategies move the bot.
+/// The points of a way have a fixed height: on the surface, or in the water. When Water Walking begins or ends on the
+/// way, the bot needs a new one to the same place. Not in dungeons and raids, where the strategies move the bot.
 void RenewWay(Player* bot)
 {
     MotionMaster* motionMaster = bot->GetMotionMaster();
@@ -148,8 +150,8 @@ void RenewWay(Player* bot)
                             /*forceDestination*/ false);
 }
 
-// Levitate. The core tells only the client of the player about it, so everybody saw the bot stand on the ground. A bot
-// walks on the ground, and floats again when it stands still.
+/// Levitate. The core tells only the client of the player about it, so everybody saw the bot stand on the ground. A bot
+/// walks on the ground, and floats again when it stands still.
 void UpdateHover(Player* bot)
 {
     bool const hovers = bot->IsAlive() && bot->HasHoverAura();
@@ -188,6 +190,7 @@ void UpdateHover(Player* bot)
     init.Launch();
 }
 
+/// Lets a bot swim or walk, by the water around it.
 void UpdateSwimming(Player* bot, bool walksOnWater)
 {
     // The ground can be a ship, a dock or stairs in the water: the liquid data only knows the terrain.

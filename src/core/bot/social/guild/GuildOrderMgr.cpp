@@ -36,7 +36,7 @@ constexpr uint32 COUNT_INTERVAL = 30 * IN_MILLISECONDS;
 constexpr uint32 DATABASE_INTERVAL = 5 * MINUTE * IN_MILLISECONDS;
 constexpr uint32 MINUTES_OF_DAY = 24 * 60;
 
-// What stands behind `prefix`, for example " Copper Ore 40" for "Farm:". In any case, and anywhere in the text.
+/// What stands behind `prefix`, for example " Copper Ore 40" for "Farm:". In any case, and anywhere in the text.
 std::optional<std::string> GetTextBehind(std::string const& text, std::string const& prefix)
 {
     auto const itr = std::search(text.begin(), text.end(), prefix.begin(), prefix.end(),
@@ -49,7 +49,7 @@ std::optional<std::string> GetTextBehind(std::string const& text, std::string co
     return std::string(itr + prefix.size(), text.end());
 }
 
-// Cuts the number from the end of "Copper Ore 40".
+/// Cuts the number from the end of "Copper Ore 40".
 std::optional<uint32> CutAmount(std::string& text)
 {
     size_t const space = text.rfind(' ');
@@ -68,7 +68,7 @@ std::optional<uint32> CutAmount(std::string& text)
     return *amount;
 }
 
-// "20:00", "8:00PM" or "8:00 PM", as the minute of the day. Takes the words from the end of the list.
+/// "20:00", "8:00PM" or "8:00 PM", as the minute of the day. Takes the words from the end of the list.
 std::optional<uint32> CutTime(std::vector<std::string>& words)
 {
     if (words.empty())
@@ -108,8 +108,8 @@ std::optional<uint32> CutTime(std::vector<std::string>& words)
     return hourOfDay * 60 + *minute;
 }
 
-// The creature in the middle of the area with the most of them, so that all bots meet at one place. In cmangos each bot
-// takes a place of its own in the area.
+/// The creature in the middle of the area with the most of them, so that all bots meet at one place. In cmangos each
+/// bot takes a place of its own in the area.
 WorldPosition FindMeetingPlace(std::string const& name)
 {
     std::vector<WorldPosition> places;
@@ -139,7 +139,7 @@ WorldPosition FindMeetingPlace(std::string const& name)
                              { return a.GetExactDist2dSq(x, y) < b.GetExactDist2dSq(x, y); });
 }
 
-// Enough for each bot to find one that is not far away.
+/// Enough for each bot to find one that is not far away.
 std::vector<WorldPosition> FindPlacesToExplore(std::string const& name)
 {
     constexpr size_t MAX_PLACES = 100;
@@ -156,7 +156,7 @@ std::vector<WorldPosition> FindPlacesToExplore(std::string const& name)
     return places;
 }
 
-// The filter of a line of the share list, or nothing for an unknown word.
+/// The filter of a line of the share list, or nothing for an unknown word.
 std::optional<GuildShareEntry> ReadFilter(std::string word)
 {
     if (!word.empty() && word.back() == ':')

@@ -18,6 +18,7 @@ class PlayerbotAI;
 class FleePoint
 {
 public:
+    /// A place to run to.
     FleePoint(float x, float y, float z) : x(x), y(y), z(z), sumDistance(0.0f), minDistance(0.0f) {}
 
     float x;
@@ -34,11 +35,13 @@ public:
 class FleeManager
 {
 public:
+    /// `maxAllowedDistance`: how far it may run. `followAngle`: the direction that comes first.
     FleeManager(Player* bot, float maxAllowedDistance, float followAngle, bool forceMaxDistance = false,
                 WorldPosition startPosition = WorldPosition());
 
-    // With `onlyQuiet`, only a place where no other creature joins the fight.
+    /// With `onlyQuiet`, only a place where no other creature joins the fight.
     bool CalculateDestination(float* rx, float* ry, float* rz, bool onlyQuiet = false);
+    /// Yes when an enemy is near.
     bool isUseful();
 
 private:
@@ -51,11 +54,17 @@ private:
         bool isVisible;
     };
 
+    /// Finds places in all directions.
     void calculatePossibleDestinations(std::vector<FleePoint*>& points);
+    /// The enemies that count, and from how far each attacks.
     std::vector<Enemy> GetEnemies(PlayerbotAI* botAI) const;
+    /// Finds out how far the place is from all enemies.
     void calculateDistanceToCreatures(FleePoint* point, std::vector<Enemy> const& enemies) const;
+    /// Frees the places.
     void cleanup(std::vector<FleePoint*>& points);
+    /// The best place, or nullptr.
     FleePoint* selectOptimalDestination(std::vector<FleePoint*>& points);
+    /// Is the first place better than the other one?
     bool isBetterThan(FleePoint* point, FleePoint* other);
 
     Player* bot;

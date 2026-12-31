@@ -24,6 +24,7 @@ struct CombatOrder
 class CombatOrderValue : public ManualSetValue<CombatOrder>
 {
 public:
+    /// The value of a bot.
     CombatOrderValue(PlayerbotAI* botAI) : ManualSetValue<CombatOrder>(botAI, {}, "combat order") {}
 
     /**
@@ -37,6 +38,7 @@ public:
 class FollowTargetValue : public ManualSetValue<ObjectGuid>
 {
 public:
+    /// The value "follow target" of a bot.
     FollowTargetValue(PlayerbotAI* botAI) : ManualSetValue<ObjectGuid>(botAI, ObjectGuid::Empty, "follow target") {}
 };
 

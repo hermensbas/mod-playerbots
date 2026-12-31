@@ -15,11 +15,16 @@ class PlayerbotAI;
 class ElementalShamanStrategy : public GenericShamanStrategy
 {
 public:
+    /// The strategy of a bot.
     ElementalShamanStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// What it does when nothing else is needed: "lava burst" and "lightning bolt".
     std::vector<NextAction> getDefaultActions() override;
+    /// Its name: "ele".
     std::string const getName() override { return "ele"; }
+    /// What it is for: damage, ranged combat.
     uint32 GetType() const override { return STRATEGY_TYPE_DPS | STRATEGY_TYPE_RANGED; }
 };
 

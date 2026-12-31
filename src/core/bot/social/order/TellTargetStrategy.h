@@ -15,9 +15,12 @@ class PlayerbotAI;
 class TellTargetStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     TellTargetStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "tell target".
     std::string const getName() override { return "tell target"; }
 };
 

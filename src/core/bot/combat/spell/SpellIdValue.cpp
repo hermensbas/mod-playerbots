@@ -12,7 +12,7 @@
 
 namespace
 {
-// A name can match a rank chain and unrelated chainless spells. Always prefer the chained spell.
+/// A name can match a rank chain and unrelated chainless spells. Always prefer the chained spell.
 bool IsBetterRank(SpellInfo const* candidate, SpellInfo const* best)
 {
     if (candidate->IsRanked() != best->IsRanked())

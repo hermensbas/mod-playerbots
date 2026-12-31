@@ -15,8 +15,10 @@ class PlayerbotAI;
 class SendMailAction : public InventoryAction
 {
 public:
+    /// The action "sendmail" of a bot.
     SendMailAction(PlayerbotAI* botAI) : InventoryAction(botAI, "sendmail") {}
 
+    /// Reads what and how much, and sends it to the player.
     bool Execute(Event event) override;
 };
 

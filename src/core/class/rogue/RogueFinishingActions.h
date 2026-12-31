@@ -15,6 +15,7 @@ class PlayerbotAI;
 class CastEviscerateAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "eviscerate".
     CastEviscerateAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "eviscerate") {}
 };
 
@@ -22,6 +23,7 @@ public:
 class CastSliceAndDiceAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "slice and dice".
     CastSliceAndDiceAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "slice and dice") {}
 };
 
@@ -29,6 +31,7 @@ public:
 class CastExposeArmorAction : public CastDebuffSpellAction
 {
 public:
+    /// For the spell "expose armor".
     CastExposeArmorAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "expose armor", false, 25.0f) {}
 };
 
@@ -36,6 +39,7 @@ public:
 class CastRuptureAction : public CastDebuffSpellAction
 {
 public:
+    /// For the spell "rupture".
     CastRuptureAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "rupture", true, 6.0f) {}
 };
 
@@ -43,7 +47,9 @@ public:
 class CastDeadlyThrowAction : public CastSpellAction
 {
 public:
+    /// For the spell "deadly throw".
     CastDeadlyThrowAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "deadly throw") {}
+    /// Casts it.
     bool Execute(Event event) override;
 };
 
@@ -51,6 +57,7 @@ public:
 class CastKidneyShotAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "kidney shot".
     CastKidneyShotAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "kidney shot") {}
 };
 

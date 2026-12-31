@@ -14,6 +14,7 @@
 
 namespace
 {
+/// Is this the name of a kind of item, and not of an item?
 bool isReservedQualifier(std::string const& text)
 {
     static std::array<std::string_view, 15> const exactQualifiers = {
@@ -145,6 +146,7 @@ void InventoryAction::IterateItemsInBank(IterateItemsVisitor* visitor)
     }
 }
 
+/// The order for lists: by kind, then quality and level.
 bool compare_items(ItemTemplate const* proto1, ItemTemplate const* proto2)
 {
     if (proto1->Class != proto2->Class)
@@ -170,6 +172,7 @@ bool compare_items(ItemTemplate const* proto1, ItemTemplate const* proto2)
     return false;
 }
 
+/// The order for lists: by kind, then quality and level.
 bool compare_items_by_level(Item const* item1, Item const* item2)
 {
     return compare_items(item1->GetTemplate(), item2->GetTemplate());

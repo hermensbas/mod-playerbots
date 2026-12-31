@@ -15,8 +15,10 @@ class PlayerbotAI;
 class AcceptBgInvitationAction : public Action
 {
 public:
+    /// The action "accept bg invitation" of a bot.
     AcceptBgInvitationAction(PlayerbotAI* botAI) : Action(botAI, "accept bg invitation") {}
 
+    /// Accepts the invitation, and takes the strategies for the battleground.
     bool Execute(Event event) override;
 };
 

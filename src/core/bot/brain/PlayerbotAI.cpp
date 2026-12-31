@@ -97,8 +97,8 @@ constexpr time_t MAX_COMBAT_TIME = 5 * MINUTE;
 constexpr uint32 STANDING_STILL_TIME = 3 * MINUTE * IN_MILLISECONDS;
 constexpr float STANDING_STILL_DISTANCE = 3.0f;
 
-// Whether a search in the group of `player` can ask for the build of `member` (`bySpec`). Not that of a bot on another
-// map, whose thread can change it meanwhile. That of a player is safe everywhere, see PlayerbotMgr::HasRole.
+/// Whether a search in the group of `player` can ask for the build of `member` (`bySpec`). Not that of a bot on another
+/// map, whose thread can change it meanwhile. That of a player is safe everywhere, see PlayerbotMgr::HasRole.
 bool CanReadBuild(Player const* player, Player* member)
 {
     return member->FindMap() == player->FindMap() || !GET_PLAYERBOT_AI(member);
@@ -118,7 +118,7 @@ std::set<std::string> PlayerbotAI::unsecuredCommands;
 
 PlayerbotChatHandler::PlayerbotChatHandler(Player* pMasterPlayer) : ChatHandler(pMasterPlayer->GetSession()) {}
 
-// The numbers of a link: |color|Hkey:id:value|h[name]|h|r. Returns false when the text has no link with this key.
+/// The numbers of a link: |color|Hkey:id:value|h[name]|h|r. Returns false when the text has no link with this key.
 static bool ParseLink(std::string const& str, std::string const& key, uint32& id, uint32& value)
 {
     std::string const start = "|H" + key + ":";
@@ -134,6 +134,7 @@ static bool ParseLink(std::string const& str, std::string const& key, uint32& id
     return true;
 }
 
+/// The number at the beginning of the text, or 0.
 static uint32 ParseNumber(std::string const& str)
 {
     size_t const pos = str.find_first_not_of(" \t\b");
@@ -531,7 +532,8 @@ void PlayerbotAI::UpdateCombatState()
 
 namespace
 {
-// From cmangos (HealTargetFullHealthTrigger): somebody else was faster, and more than half of the heal would be wasted.
+/// From cmangos (HealTargetFullHealthTrigger): somebody else was faster, and more than half of the heal would be
+/// wasted.
 bool IsHealWasted(Player* bot, Unit* target, SpellInfo const* spellInfo)
 {
     // Never below the health at which a healer starts a heal, or it would start and stop all the time.
@@ -2832,6 +2834,7 @@ void PlayerbotAI::ResetStrategies(bool load)
     }
 }
 
+/// Does a player with these talents fight from a distance?
 static bool IsRangedByBuild(Player* player)
 {
     int tab = AiFactory::GetPlayerSpecTab(player);
@@ -3213,6 +3216,7 @@ bool PlayerbotAI::IsBoss(Unit const* unit)
     return creature && (creature->IsDungeonBoss() || creature->isWorldBoss());
 }
 
+/// Is a player with these talents a tank?
 static bool IsTankByBuild(Player* player)
 {
     int tab = AiFactory::GetPlayerSpecTab(player);
@@ -3249,6 +3253,7 @@ static bool IsTankByBuild(Player* player)
     return false;
 }
 
+/// Is a player with these talents a healer?
 static bool IsHealByBuild(Player* player)
 {
     int tab = AiFactory::GetPlayerSpecTab(player);
@@ -3282,6 +3287,7 @@ static bool IsHealByBuild(Player* player)
     return false;
 }
 
+/// Does a player with these talents make damage, and not tank or heal?
 static bool IsDpsByBuild(Player* player)
 {
     int tab = AiFactory::GetPlayerSpecTab(player);
@@ -3362,8 +3368,8 @@ uint32 PlayerbotAI::GetRolesByBuild(Player* player)
     return roles;
 }
 
-// The role of a bot comes from its strategies, or from its build. That of a player always comes from the build, and the
-// manager of the player keeps it: bots on other maps ask for it too, for example those of a raid.
+/// The role of a bot comes from its strategies, or from its build. That of a player always comes from the build, and
+/// the manager of the player keeps it: bots on other maps ask for it too, for example those of a raid.
 static bool HasRole(Player* player, StrategyType role, bool bySpec)
 {
     PlayerbotAI* botAI = GET_PLAYERBOT_AI(player);
@@ -3672,11 +3678,14 @@ namespace acore
 class UnitByGuidInRangeCheck
 {
 public:
+    /// Looks for `guid` within this range of `obj`.
     UnitByGuidInRangeCheck(WorldObject const* obj, ObjectGuid guid, float range)
         : i_obj(obj), i_range(range), i_guid(guid)
     {
     }
+    /// Around whom it looks.
     WorldObject const& GetFocusObject() const { return *i_obj; }
+    /// Is this the one, and near enough?
     bool operator()(Unit* u) { return u->GetGUID() == i_guid && i_obj->IsWithinDistInMap(u, i_range); }
 
 private:
@@ -3689,11 +3698,14 @@ private:
 class GameObjectByGuidInRangeCheck
 {
 public:
+    /// Looks for `guid` within this range of `obj`.
     GameObjectByGuidInRangeCheck(WorldObject const* obj, ObjectGuid guid, float range)
         : i_obj(obj), i_range(range), i_guid(guid)
     {
     }
+    /// Around whom it looks.
     WorldObject const& GetFocusObject() const { return *i_obj; }
+    /// Is this the one, is it there, and near enough?
     bool operator()(GameObject* u)
     {
         if (u && i_obj->IsWithinDistInMap(u, i_range) && u->isSpawned() && u->GetGOInfo() && u->GetGUID() == i_guid)
@@ -3727,6 +3739,7 @@ Player* PlayerbotAI::GetPlayer(ObjectGuid guid)
     return unit ? unit->ToPlayer() : nullptr;
 }
 
+/// The number of a place where this creature lives, or 0.
 uint32 GetCreatureIdForCreatureTemplateId(uint32 creatureTemplateId)
 {
     // Map-thread safe: resolve from memory, never the world DB.
@@ -4289,6 +4302,7 @@ bool PlayerbotAI::TellMaster(std::string const text, PlayerbotSecurityLevel secu
     return true;
 }
 
+/// Does this aura count for the bot: its own, a good one, or one for everybody in an area?
 bool IsRealAura(Player* bot, AuraEffect const* aurEff, Unit const* unit)
 {
     if (!unit || !unit->IsInWorld() || unit->IsDuringRemoveFromWorld())
@@ -4327,7 +4341,7 @@ bool IsRealAura(Player* bot, AuraEffect const* aurEff, Unit const* unit)
     return false;
 }
 
-// The effects of the auras with this name on a unit, in the order in which the core lists them: by their kind.
+/// The effects of the auras with this name on a unit, in the order in which the core lists them: by their kind.
 static std::vector<AuraEffect const*> GetAuraEffects(Unit* unit, std::string const& name)
 {
     auto const hasName = [&name](SpellInfo const* spellInfo)
@@ -5356,7 +5370,7 @@ bool PlayerbotAI::CastSpell(uint32 spellId, float x, float y, float z, Item* ite
     return true;
 }
 
-// Implemented for IoC (extend for SotA if needed): building-damaging missile at the siege position, or Ram at the gate
+/// Implemented for IoC (extend for SotA if needed): building-damaging missile at the siege position, or Ram at the gate
 static bool IsSiegeShot(Player* bot, AiObjectContext* context, uint32 spellId)
 {
     SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId);
@@ -5778,7 +5792,7 @@ void PlayerbotAI::RequestSpellInterrupt()
     }
 }
 
-// The conditions of Spell::EffectInterruptCast (cmangos Unit::IsInterruptible).
+/// The conditions of Spell::EffectInterruptCast (cmangos Unit::IsInterruptible).
 static bool CastsInterruptibleSpell(Unit* target)
 {
     for (CurrentSpellTypes const type : {CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL})
@@ -7166,7 +7180,7 @@ Item* PlayerbotAI::FindOpenableItem() const
 
 namespace
 {
-// Items like clams loot via an on-use SPELL_EFFECT_CREATE_RANDOM_ITEM spell, not ITEM_FLAG_HAS_LOOT.
+/// Items like clams loot via an on-use SPELL_EFFECT_CREATE_RANDOM_ITEM spell, not ITEM_FLAG_HAS_LOOT.
 bool IsCreateRandomItemSpell(uint32 spellId)
 {
     SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
@@ -8421,8 +8435,8 @@ bool PlayerbotAI::IsSafe(WorldObject* obj)
     return obj && obj->GetMapId() == bot->GetMapId() && obj->GetInstanceId() == bot->GetInstanceId() &&
            (!obj->IsPlayer() || !((Player*)obj)->IsBeingTeleported());
 }
-// The number of a channel that the game has, from its name in any language, or 0. The list of all channels belongs to
-// the world thread.
+/// The number of a channel that the game has, from its name in any language, or 0. The list of all channels belongs to
+/// the world thread.
 static uint32 GetBuiltInChannelId(std::string const& name)
 {
     constexpr std::string_view ZONE = "%s";

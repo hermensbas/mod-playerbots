@@ -21,7 +21,7 @@
 
 namespace
 {
-// Which part of its money a bot can spend on it, as in cmangos.
+/// Which part of its money a bot can spend on it, as in cmangos.
 NeedMoneyFor GetPurse(ItemUsage usage)
 {
     switch (usage)
@@ -46,18 +46,19 @@ NeedMoneyFor GetPurse(ItemUsage usage)
     }
 }
 
+/// Is this something to wear?
 bool IsGear(ItemUsage usage)
 {
     return GetPurse(usage) == NeedMoneyFor::gear;
 }
 
-// Of no use to the bot, but a bargain when a vendor or somebody else pays more for it.
+/// Of no use to the bot, but a bargain when a vendor or somebody else pays more for it.
 bool IsForResale(ItemUsage usage)
 {
     return usage == ITEM_USAGE_VENDOR || usage == ITEM_USAGE_AH;
 }
 
-// The core refuses these. A character of the same account that is online can buy, but there are enough others.
+/// The core refuses these. A character of the same account that is online can buy, but there are enough others.
 bool IsOwnOffer(Player* bot, AuctionOffer const& offer)
 {
     uint32 const accountId = bot->GetSession()->GetAccountId();
@@ -65,6 +66,7 @@ bool IsOwnOffer(Player* bot, AuctionOffer const& offer)
            (offer.owner && sCharacterCache->GetCharacterAccountIdByGuid(offer.owner) == accountId);
 }
 
+/// What it costs to get this one: a bid, or to buy it at once.
 uint32 GetLowestPrice(AuctionOffer const& offer)
 {
     return offer.buyout ? std::min(offer.buyout, offer.nextBid) : offer.nextBid;

@@ -278,7 +278,7 @@ bool DestroySoulShardAction::Execute(Event /*event*/)
     return false;
 }
 
-// Checks if the target has a soulstone aura
+/// Checks if the target has a soulstone aura
 static bool HasSoulstoneAura(Unit* unit)
 {
     static const std::vector<uint32> soulstoneAuraIds = {20707, 20762, 20763, 20764, 20765, 27239, 47883};
@@ -367,7 +367,7 @@ bool UseSoulstoneSelfAction::Execute(Event /*event*/)
 static std::unordered_map<ObjectGuid, uint32> soulstoneReservations;
 static std::mutex soulstoneReservationsMutex;
 
-// Helper to clean up expired reservations
+/// Helper to clean up expired reservations
 void CleanupSoulstoneReservations()
 {
     uint32 now = getMSTime();

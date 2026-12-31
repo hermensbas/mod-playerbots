@@ -16,14 +16,19 @@ class PlayerbotAI;
 class CustomStrategy : public Strategy, public Qualified
 {
 public:
+    /// The strategy of a bot.
     CustomStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// "custom::" and the name that the owner gave it.
     std::string const getName() override { return std::string("custom::" + qualifier); }
+    /// Forgets the lines, so that they come from the database again.
     void Reset();
 
 private:
     std::vector<std::string> actionLines;
+    /// Reads the lines of this owner from the database.
     void LoadActionLines(uint32 owner);
 };
 

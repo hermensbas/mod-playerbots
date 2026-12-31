@@ -15,11 +15,14 @@ class PlayerbotAI;
 class RangeAction : public Action
 {
 public:
+    /// The action "range" of a bot.
     RangeAction(PlayerbotAI* botAI) : Action(botAI, "range") {}
 
+    /// Reads the order: shows or changes a distance.
     bool Execute(Event event) override;
 
 private:
+    /// Shows one distance, and whether it is the one of the settings.
     void PrintRange(std::string const type);
 };
 

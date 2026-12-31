@@ -22,6 +22,7 @@ class PlayerbotAI;
 class WaitForAttackTimeValue : public ManualSetValue<uint8>
 {
 public:
+    /// The value "wait for attack time" of a bot.
     WaitForAttackTimeValue(PlayerbotAI* botAI) : ManualSetValue<uint8>(botAI, 10, "wait for attack time") {}
 };
 
@@ -29,6 +30,7 @@ public:
 class CombatStartTimeValue : public ManualSetValue<time_t>
 {
 public:
+    /// The value "combat start time" of a bot.
     CombatStartTimeValue(PlayerbotAI* botAI) : ManualSetValue<time_t>(botAI, 0, "combat start time") {}
 };
 

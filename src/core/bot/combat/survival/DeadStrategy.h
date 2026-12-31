@@ -15,9 +15,12 @@ class PlayerbotAI;
 class DeadStrategy : public PassThroughStrategy
 {
 public:
+    /// The strategy of a bot.
     DeadStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "dead".
     std::string const getName() override { return "dead"; }
 };
 

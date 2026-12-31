@@ -24,16 +24,22 @@ class Creature;
 class BuyAction : public InventoryAction
 {
 public:
+    /// The action "buy" of a bot.
     BuyAction(PlayerbotAI* botAI) : InventoryAction(botAI, "buy") {}
 
+    /// Buys what the player says, or all that the bot needs.
     bool Execute(Event event) override;
 
 private:
+    /// Buys one item, or a stack of it.
     bool BuyItem(VendorItemData const* tItems, ObjectGuid vendorguid, ItemTemplate const* proto);
+    /// Buys what the bot still needs to make something for its guild.
     void BuyForGuild(Creature* vendor);
     /** True if the vendor has stock and the bot can pay the extended cost; gold is checked by the core. */
     bool CanAfford(VendorItem const* tItem, ItemTemplate const* proto, Creature* vendor) const;
+    /// Puts the items that the visitor finds in the trade.
     bool TradeItem(FindItemVisitor* visitor, int8 slot);
+    /// Puts this item in the trade.
     bool TradeItem(Item const* item, int8 slot);
 };
 

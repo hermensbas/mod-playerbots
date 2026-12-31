@@ -11,6 +11,7 @@
 class FeralDruidStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     FeralDruidStrategyActionNodeFactory()
     {
         creators["survival instincts"] = &survival_instincts;
@@ -20,6 +21,7 @@ public:
     }
 
 private:
+    /// How to do "survival instincts": "barkskin" when it is not possible.
     static ActionNode* survival_instincts([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("survival instincts",
@@ -28,6 +30,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "thorns": first "caster form".
     static ActionNode* thorns([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("thorns",
@@ -36,6 +39,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "cure poison on party": first "caster form".
     static ActionNode* cure_poison_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("cure poison on party",
@@ -44,6 +48,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "abolish poison on party": first "caster form".
     static ActionNode* abolish_poison_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("abolish poison on party",

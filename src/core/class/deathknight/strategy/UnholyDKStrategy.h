@@ -15,11 +15,16 @@ class PlayerbotAI;
 class UnholyDKStrategy : public GenericDKStrategy
 {
 public:
+    /// The strategy of a bot.
     UnholyDKStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "unholy".
     std::string const getName() override { return "unholy"; }
+    /// What it does when nothing else is needed.
     std::vector<NextAction> getDefaultActions() override;
+    /// What it is for: damage, melee combat.
     uint32 GetType() const override { return STRATEGY_TYPE_DPS | STRATEGY_TYPE_MELEE; }
 };
 
@@ -27,9 +32,12 @@ public:
 class UnholyDKAoeStrategy : public CombatStrategy
 {
 public:
+    /// The strategy of a bot.
     UnholyDKAoeStrategy(PlayerbotAI* botAI) : CombatStrategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "unholy aoe".
     std::string const getName() override { return "unholy aoe"; }
 };
 

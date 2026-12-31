@@ -11,6 +11,7 @@
 class UnholyDKStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     UnholyDKStrategyActionNodeFactory()
     {
         creators["death strike"] = &death_strike;
@@ -21,6 +22,7 @@ public:
     }
 
 private:
+    /// How to do "death strike": first "blood presence".
     static ActionNode* death_strike([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("death strike",
@@ -28,6 +30,7 @@ private:
                               /*A*/ {},
                               /*C*/ {});
     }
+    /// How to do "ghoul frenzy": first "blood presence".
     static ActionNode* ghoul_frenzy([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("ghoul frenzy",
@@ -35,6 +38,7 @@ private:
                               /*A*/ {},
                               /*C*/ {});
     }
+    /// How to do "corpse explosion": first "blood presence".
     static ActionNode* corpse_explosion([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("corpse explosion",
@@ -43,6 +47,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "scourge strike": first "blood presence".
     static ActionNode* scourge_strike([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("scourge strike",
@@ -50,6 +55,7 @@ private:
                               /*A*/ {},
                               /*C*/ {});
     }
+    /// How to do "icy touch": first "blood presence".
     static ActionNode* icy_touch([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("icy touch",

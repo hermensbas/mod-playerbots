@@ -76,8 +76,10 @@ bool ForceRebuffState::BuffBelowRefreshTarget(int32 remaining, int32 maxDuration
 class ForceRebuffBuffFirstMultiplier : public Multiplier
 {
 public:
+    /// The multiplier "force rebuff buff first" of a bot.
     ForceRebuffBuffFirstMultiplier(PlayerbotAI* botAI) : Multiplier(botAI, "force rebuff buff first") {}
 
+    /// 0 for a heal while there are buffs to cast, else 1.
     float GetValue(Action* action) override
     {
         ForceRebuffState const& rebuff = botAI->forceRebuff;

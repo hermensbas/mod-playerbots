@@ -17,11 +17,14 @@ class Unit;
 class ThreatValue : public Uint8CalculatedValue, public Qualified
 {
 public:
+    /// Its name is "threat", unless a class that builds on it gives another one.
     ThreatValue(PlayerbotAI* botAI, std::string const name = "threat") : Uint8CalculatedValue(botAI, name) {}
 
+    /// For the enemies in a fight, the highest number.
     uint8 Calculate() override;
 
 protected:
+    /// For this enemy.
     uint8 Calculate(Unit* target);
 };
 
@@ -29,10 +32,12 @@ protected:
 class NeglectThreatResetValue : public ManualSetValue<bool>
 {
 public:
+    /// `defaultValue`: the answer after each question.
     NeglectThreatResetValue(PlayerbotAI* botAI, bool defaultValue = false, std::string name = "neglect threat")
         : ManualSetValue<bool>(botAI, defaultValue, name)
     {
     }
+    /// The answer. The next one is no again.
     virtual bool Get()
     {
         bool ret = value;

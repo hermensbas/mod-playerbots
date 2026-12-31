@@ -16,8 +16,10 @@ class PlayerbotAI;
 class RandomJumpTrigger : public Trigger
 {
 public:
+    /// The trigger "random jump" of a bot.
     RandomJumpTrigger(PlayerbotAI* botAI) : Trigger(botAI, "random jump", 2) {}
 
+    /// Yes by chance, when it runs or stands still.
     bool IsActive() override;
 
 private:

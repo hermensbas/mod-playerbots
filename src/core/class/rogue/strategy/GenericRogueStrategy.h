@@ -15,11 +15,16 @@ class PlayerbotAI;
 class GenericRogueStrategy : public CombatStrategy
 {
 public:
+    /// The strategy of a bot.
     GenericRogueStrategy(PlayerbotAI* botAI);
 
+    /// Its name: "rogue".
     std::string const getName() override { return "rogue"; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Adds its multipliers.
     void InitMultipliers(std::vector<Multiplier*>& multipliers) override;
+    /// It fights near the enemy and makes damage.
     uint32 GetType() const override { return CombatStrategy::GetType() | STRATEGY_TYPE_DPS | STRATEGY_TYPE_MELEE; }
 };
 
@@ -27,10 +32,14 @@ public:
 class StealthedRogueStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     StealthedRogueStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "stealthed".
     std::string const getName() override { return "stealthed"; }
+    /// What it does when nothing else is needed.
     std::vector<NextAction> getDefaultActions() override;
 };
 
@@ -38,9 +47,12 @@ public:
 class StealthStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     StealthStrategy(PlayerbotAI* botAI) : Strategy(botAI) {};
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "stealth".
     std::string const getName() override { return "stealth"; }
 };
 
@@ -48,9 +60,12 @@ public:
 class RogueAoeStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     RogueAoeStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "aoe".
     std::string const getName() override { return "aoe"; }
 };
 
@@ -58,9 +73,12 @@ public:
 class RogueBoostStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     RogueBoostStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "boost".
     std::string const getName() override { return "boost"; }
 };
 
@@ -68,9 +86,12 @@ public:
 class RogueCcStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     RogueCcStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "cc".
     std::string const getName() override { return "cc"; }
 };
 

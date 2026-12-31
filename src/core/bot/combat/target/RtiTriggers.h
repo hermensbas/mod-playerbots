@@ -16,8 +16,10 @@ class PlayerbotAI;
 class NoRtiTrigger : public Trigger
 {
 public:
+    /// The trigger "no rti target" of a bot.
     NoRtiTrigger(PlayerbotAI* botAI) : Trigger(botAI, "no rti target") {}
 
+    /// Yes in a fight without such an enemy.
     bool IsActive() override;
 };
 
@@ -25,8 +27,10 @@ public:
 class RtiCcTrigger : public HasCcTargetTrigger
 {
 public:
+    /// The trigger with this name.
     RtiCcTrigger(PlayerbotAI* botAI, std::string const name) : HasCcTargetTrigger(botAI, name) {}
 
+    /// Yes when the spell is possible on it, and it is not held yet.
     bool IsActive() override;
 };
 

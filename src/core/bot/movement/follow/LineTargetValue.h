@@ -16,8 +16,10 @@ class Unit;
 class LineTargetValue : public UnitCalculatedValue
 {
 public:
+    /// Its name is "line target", unless a class that builds on it gives another one.
     LineTargetValue(PlayerbotAI* botAI, std::string const name = "line target") : UnitCalculatedValue(botAI, name) {}
 
+    /// The leader for the first bot in the queue.
     Unit* Calculate() override;
 };
 

@@ -15,9 +15,12 @@ class PlayerbotAI;
 class HunterBuffSpeedStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     HunterBuffSpeedStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "bspeed".
     std::string const getName() override { return "bspeed"; }
 };
 
@@ -25,9 +28,12 @@ public:
 class HunterBuffDpsStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     HunterBuffDpsStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "bdps".
     std::string const getName() override { return "bdps"; }
 };
 
@@ -35,9 +41,12 @@ public:
 class HunterNatureResistanceStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     HunterNatureResistanceStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "rnature".
     std::string const getName() override { return "rnature"; }
 };
 

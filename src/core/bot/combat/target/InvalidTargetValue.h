@@ -17,13 +17,16 @@ class Unit;
 class InvalidTargetValue : public BoolCalculatedValue, public Qualified
 {
 public:
+    /// Its name is "invalid target", unless a class that builds on it gives another one.
     InvalidTargetValue(PlayerbotAI* botAI, std::string const name = "invalid target") : BoolCalculatedValue(botAI, name)
     {
     }
 
+    /// Yes when it is dead, gone, held by a spell, not allowed, or out of reach.
     bool Calculate() override;
 
 private:
+    /// Is the target too far away and out of sight?
     bool IsLostFromSight(Unit* target);
 };
 

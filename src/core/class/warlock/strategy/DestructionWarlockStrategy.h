@@ -16,10 +16,14 @@ class PlayerbotAI;
 class DestructionWarlockStrategy : public GenericWarlockStrategy
 {
 public:
+    /// The strategy of a bot.
     DestructionWarlockStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "destro".
     std::string const getName() override { return "destro"; }
+    /// What it does when nothing else is needed.
     std::vector<NextAction> getDefaultActions() override;
 };
 

@@ -64,15 +64,16 @@ enum class BotEvent : uint8
 class BotEventCounter
 {
 public:
+    /// The only one, for the whole server.
     static BotEventCounter& instance();
 
-    // From any thread. The bots of players do not count.
+    /// From any thread. The bots of players do not count.
     void Add(Player* bot, BotEvent event);
 
-    // From the world thread. Looks at the bots once a minute.
+    /// From the world thread. Looks at the bots once a minute.
     void Update(PlayerBotMap const& bots);
 
-    // The lines of the table: the last 10 minutes, and since the start of the server.
+    /// The lines of the table: the last 10 minutes, and since the start of the server.
     [[nodiscard]] std::vector<std::string> GetTable(bool isForChat) const;
 
 private:
@@ -95,8 +96,11 @@ private:
         uint32 minutes = 0;
     };
 
+    /// All numbers since the start of the server.
     [[nodiscard]] Totals GetTotals() const;
+    /// How often this happened per 1,000 hours of a bot, between two looks. "-" without any time.
     [[nodiscard]] static std::string FormatRate(std::size_t event, Totals const& from, Totals const& to);
+    /// Finds the bots that stand at one place for too long, and counts them.
     void CountStandingBots(PlayerBotMap const& bots);
 
     std::array<std::atomic<uint32>, EVENT_COUNT> _events{};

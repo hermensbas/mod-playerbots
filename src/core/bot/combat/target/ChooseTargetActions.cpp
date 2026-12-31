@@ -132,9 +132,9 @@ bool TargetRequesterAction::Execute(Event event)
     return true;
 }
 
-// cmangos AttackAnythingAction::Execute: a tank starts the fight from a distance and waits for the enemy where it
-// stands, so that the creatures next to the enemy stay out of it. The bot must know the spell and have it ready: it
-// does nothing else until the pull ends.
+/// cmangos AttackAnythingAction::Execute: a tank starts the fight from a distance and waits for the enemy where it
+/// stands, so that the creatures next to the enemy stay out of it. The bot must know the spell and have it ready: it
+/// does nothing else until the pull ends.
 static bool PullTarget(PlayerbotAI* botAI, Unit* target)
 {
     if (!botAI->HasStrategy("pull", BOT_STATE_COMBAT) || botAI->GetBot()->InBattleground())
@@ -182,11 +182,11 @@ bool AttackAnythingAction::Execute(Event event)
     return result;
 }
 
-// True when this creature IS a quest objective for the bot: a kill-credit
-// target still needed, or a mob that drops a quest item the bot still
-// needs. Used to exempt such mobs from the travel-focus attack gate — a
-// spider that drops the venom we are questing for is the objective, not a
-// distraction to walk past.
+/// True when this creature IS a quest objective for the bot: a kill-credit
+/// target still needed, or a mob that drops a quest item the bot still
+/// needs. Used to exempt such mobs from the travel-focus attack gate — a
+/// spider that drops the venom we are questing for is the objective, not a
+/// distraction to walk past.
 static bool IsQuestObjectiveCreature(Player* bot, Creature* creature)
 {
     if (!creature)
