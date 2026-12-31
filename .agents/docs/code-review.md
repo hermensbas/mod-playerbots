@@ -1,7 +1,9 @@
 # Code review (module)
 
 The core's `../../.agents/docs/code-review.md` applies as written: findings only, verify every
-claim, walk every discussion item, review codestyle on every changed line. The module docs
+claim, walk every discussion item, review codestyle on every changed line. What `make check` finds is no work for a
+reviewer: look at the rules that only a person can check (5, 6 and 8 of the
+[code standard](cpp-playerbots.md#the-code-standard)). Braces always: there we differ from the core. The module docs
 (`cpp-guidelines.md`, `cpp-playerbots.md`, `ai-engine.md`, `sql-guidelines.md`,
 `pull-requests.md`) apply as a checklist to every changed line. The sections below are what the
 module adds.
@@ -23,7 +25,7 @@ Any new feature needs maintainer approval and a clear understanding of runtime c
   names in the same area, then grep for their consumers; zero consumers is an orphan the PR must
   wire up, remove, or explain. Check the base classes the new code inherits, too.
 - Built at the right layer: a per-class rotation fix belongs in that class's directory, an
-  encounter fix in `Dungeon/` or `Raid/`, shared behaviour in `Base/`.
+  encounter fix in `src/Instance/`, shared behaviour in the folder of its topic in `src/Bot/`.
 - It does not defeat an exclusive mechanism (sibling strategy groups, `ApplyInstanceStrategies`).
 - One PR, one feature.
 

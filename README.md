@@ -20,6 +20,19 @@ download in step 3. The normal AzerothCore does not work.
 
 **Read more:** [All commands](wiki/Playerbot-Commands.md) · [Wiki](wiki/Home.md)
 
+## Our code standard
+
+Good bots need good code. These rules hold for every change:
+
+- **Simple first.** The simplest code that does the job, in small functions that do one thing.
+- **Readable.** One layout for all files, braces always, clear names, and above every class one sentence that says what
+  it is for.
+- **Safe.** Every pointer has a clear owner, and a bot never keeps a player or creature longer than one moment.
+- **Real players come first.** No change may slow down or harm a real player.
+- **Checked.** `make check` tests the rules that a computer can test. A push with a fault is refused.
+
+[The complete rules](.agents/docs/cpp-playerbots.md)
+
 ## The idea behind the bots
 
 **Your world feels like one with real players in it, also when you play alone.** Some bots are your buddies: for quests,
@@ -458,7 +471,7 @@ More: [all debug commands](wiki/Playerbot-Commands.md#17-debug-what-does-this-bo
   1. Make your own copy (fork) of this project on GitHub, and a branch in it. One subject per pull request, and the
      simplest change that does it: see [keep it simple](.agents/docs/design.md#keep-it-simple-kiss).
   2. [The map of the code](.agents/docs/architecture.md) shows what is where, and where your change belongs. Check it
-     with `python3 apps/codestyle/codestyle-cpp.py`.
+     with `make check`, or `python3 apps/codestyle/check.py`.
   3. Test it in the game, and write in the pull request how you did that.
 
 ## Thanks

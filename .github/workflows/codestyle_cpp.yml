@@ -1,17 +1,6 @@
-name: C++ Codestyle
-on:
-  pull_request:
-    types:
-      - opened
-      - reopened
-      - synchronize
-      - ready_for_review
-    paths:
-      - src/**
-      - apps/codestyle/**
-      - .github/workflows/codestyle_cpp.yml
-      - "!README.md"
-      - "!docs/**"
+# Off. Our checks run with `make check`. Start this one by hand, or put a trigger back to use it.
+name: cppcheck
+on: workflow_dispatch
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -24,12 +13,6 @@ jobs:
     if: '!github.event.pull_request.draft'
     steps:
       - uses: actions/checkout@v7
-      - name: Setup python
-        uses: actions/setup-python@v7
-        with:
-          python-version: '3.10'
-      - name: AzerothCore codestyle
-        run: python ./apps/codestyle/codestyle-cpp.py
       - name: C++ Advanced
         run: |
           sudo apt update -y

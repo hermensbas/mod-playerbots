@@ -1,11 +1,7 @@
+# Off. Our checks run with `make check`. Start this one by hand, or put a trigger back to use it.
 name: windows-build
 
-on:
-  push:
-    branches: [ "master", "test-staging" ]
-  pull_request:
-    branches: [ "master", "test-staging" ]
-    types: [opened, reopened, synchronize, ready_for_review]
+on: workflow_dispatch
 
 concurrency:
   group: "windows-build-${{ github.event.pull_request.number || github.ref }}"
@@ -32,8 +28,9 @@ jobs:
       - name: Checkout AzerothCore
         uses: actions/checkout@v4
         with:
-          repository: 'mod-playerbots/azerothcore-wotlk'
-          ref: ${{ (github.head_ref == 'test-staging' || (github.base_ref || github.ref_name) == 'test-staging') && 'test-staging' || 'Playerbot' }}
+          # The module needs this core, see CORE_REPO in Makefile.env
+          repository: 'hermensbas/azerothcore-wotlk'
+          ref: master
           path: a
 
       - name: Checkout Playerbot Module

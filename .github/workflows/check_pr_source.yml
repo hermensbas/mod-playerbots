@@ -1,22 +1,21 @@
-name: Enforce test-staging → master
+# Off. Our checks run with `make check`. Start this one by hand, or put a trigger back to use it.
+name: Pull requests go to master
 
-on:
-  pull_request:
-    types: [opened, synchronize, reopened, edited]
-    branches:
-      - master
-      - test-staging
+on: workflow_dispatch
 
 jobs:
-  require-test-staging:
-    runs-on: ubuntu-22.04
-    if: github.event.pull_request.base.ref == 'master'
+  goes-to-master:
+    runs-on: ubuntu-latest
     steps:
-      - name: Ensure PR source is test-staging
+      - name: Look at the pull request
+        env:
+          TARGET: ${{ github.event.pull_request.base.ref }}
         run: |
-          echo "Base: ${{ github.event.pull_request.base.ref }}"
-          echo "Head: ${{ github.event.pull_request.head.ref }}"
-          if [ "${{ github.event.pull_request.head.ref }}" != "test-staging" ]; then
-            echo "✖ Pull request must come from test-staging"
+          if [ -z "$TARGET" ]; then
+            echo "There is no pull request: this check needs the trigger pull_request, not a start by hand."
+            exit 1
+          fi
+          if [ "$TARGET" != "master" ]; then
+            echo "A pull request must go to master, not to $TARGET."
             exit 1
           fi
