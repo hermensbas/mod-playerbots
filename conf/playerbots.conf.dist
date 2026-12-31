@@ -22,7 +22,7 @@
 #   random bots   - created by the server. They fill the world, and you can invite them
 #   addclass bots - created by the server too, for the command "addclass": a bot of a class, ready to play with you
 #   altbots       - the characters of a real account, logged in as a bot by their player
-# The commands: https://github.com/mod-playerbots/mod-playerbots/wiki/Playerbot-Commands
+# The commands: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/Playerbot-Commands.md
 #
 # SERVER
 #   On, off and database             1. On and off
@@ -259,18 +259,18 @@ Playerbots.DisableDeathKnightLogin = 0
 #--- Their accounts -------------------------------------------------------------------------------------------------
 # The accounts of the random bots begin with this name
 # [DANGER] Never change the prefix while there are bots. All bots are made again, and the old ones still log in, but get
-# no level, items or teleports any more. Accounts that begin with the prefix belong to the bots.
+# no level, items or teleports any more. An account whose name is the prefix and a number belongs to the bots.
 Playerbots.RandomBotAccount.Prefix = "rndbot"
 # How many accounts there are for random bots. 0 = as many as needed
 Playerbots.RandomBotAccount.Count = 0
 
-# 0 = the password of a bot account is its name, so anybody can log in with it. 1 = a random password. Only for new
-# accounts
-Playerbots.RandomBotRandomPassword = 0
+# 1 = a bot account gets a random password. 0 = the password is the name of the account, so anybody can log in with it,
+# and take the gold and the items of the bots. Only for new accounts
+Playerbots.RandomBotRandomPassword = 1
 
-# 1 = delete all random bots and addclass bots at the next start, with every account whose name begins with
-# RandomBotAccount.Prefix. The server stops after that. Set it back to 0 before you start it again
-# [DANGER] There is no way back. An account of a player that begins with the prefix is gone too.
+# 1 = delete all random bots and addclass bots at the next start, with every account whose name is
+# RandomBotAccount.Prefix and a number. The server stops after that. Set it back to 0 before you start it again
+# [DANGER] There is no way back. An account of a player with such a name is gone too.
 Playerbots.DeleteRandomBotAccounts = 0
 
 
@@ -556,6 +556,10 @@ Playerbots.RandomBotJoinBG = 1
 
 # 1 = the players of a side can give commands to its random bots in a battleground or arena
 Playerbots.AllowBattlegroundCommands = 0
+
+# 1 = your own bots (altbots and addclass bots) stay with you in a battleground, help you and heal you. 0 = they go for
+# the flags and the bases on their own, as the other bots do. In an arena this changes nothing
+Playerbots.BattlegroundBotsFollowMaster = 1
 
 # 1 = bots start battlegrounds and arenas on their own, without a real player in the queue
 # [TOGETHER] It needs the levels and the numbers below, and RandomBotJoinBG = 1.
@@ -865,6 +869,7 @@ Playerbots.Cheat.Gold = 0
 # Bots always tank, heal and fight in a raid. With this they also cheat in a few fights that are too hard for them, in
 # Ulduar, Icecrown Citadel, Ruby Sanctum, Blackwing Lair and Ahn'Qiraj. For example: some small enemies die at once, a
 # taunt of a bot tank always works, and bots teleport to their place in the fight with Yogg-Saron
+# 0 does not stop all of them: most cheats in Icecrown Citadel and Ruby Sanctum, and a few at Mimiron, stay on
 Playerbots.Cheat.Raid = 1
 
 # [DANGER] With Power bots are much stronger than players, and with Health nobody can win against a bot.
@@ -916,8 +921,8 @@ Playerbots.AnnounceConsumableUse = 1
 
 # The characters that a command to a bot has to begin with. Empty = none
 Playerbots.CommandPrefix = ""
-# The characters between two commands in one message
-Playerbots.CommandSeparator = "\\\\"
+# The characters between two commands in one message, for example: follow\\co +aoe
+Playerbots.CommandSeparator = "\\"
 
 
 #####################################################################################################################
@@ -1301,6 +1306,7 @@ Playerbots.LimitTalentsExpansion = 0
 Playerbots.AllowLearnTrainerSpells = 1
 
 # Spells that all random bots know, and altbots after "maintenance". 54197 = Cold Weather Flying
+# When an item teaches the spell, the bot needs the level and the skill of that item
 Playerbots.RandomBotSpellIds = "54197"
 
 
@@ -1310,11 +1316,12 @@ Playerbots.RandomBotSpellIds = "54197"
 
 # The buffs for a bot with the strategy "worldbuff" (whisper "nc +worldbuff"), as if it has flasks, food and so on.
 #   number:side,class,build,lowest level,highest level:spell,spell; and so on. Side 0 = both
-# There is an entry for each build of a dungeon or raid at level 60 to 69, 70 to 79 and 80
+# There is an entry for each build of a dungeon or raid at level 60 to 69, 70 to 79 and 80. Without this line: no buffs
 Playerbots.WorldBuffMatrix = "# WARRIOR ARMS 1:0,1,0,80,80:53760,57358; # WARRIOR FURY 2:0,1,1,80,80:53760,57358; # WARRIOR PROTECTION 3:0,1,2,80,80:53758,57356; # PALADIN HOLY 4:0,2,0,80,80:53749,57332,60347; # PALADIN PROTECTION 5:0,2,1,80,80:53758,57356; # PALADIN RETRIBUTION 6:0,2,2,80,80:53760,57371; # HUNTER BEAST 7:0,3,0,80,80:53760,57325; # HUNTER MARKSMANSHIP 8:0,3,1,80,80:53760,57358; # HUNTER SURVIVAL 9:0,3,2,80,80:53760,57367; # ROGUE ASSASSINATION 10:0,4,0,80,80:53760,57325; # ROGUE COMBAT 11:0,4,1,80,80:53760,57358; # ROGUE SUBTLETY 12:0,4,2,80,80:53760,57367; # PRIEST DISCIPLINE 13:0,5,0,80,80:53755,57327; # PRIEST HOLY 14:0,5,1,80,80:53755,57327; # PRIEST SHADOW 15:0,5,2,80,80:53755,57327; # DEATH KNIGHT BLOOD 16:0,6,0,80,80:53758,57356; # DEATH KNIGHT FROST 17:0,6,1,80,80:53760,57358; # DEATH KNIGHT UNHOLY 18:0,6,2,80,80:53760,57358; # DEATH KNIGHT BLOOD DPS 19:0,6,3,80,80:53760,57371; # SHAMAN ELEMENTAL 20:0,7,0,80,80:53755,57327; # SHAMAN ENHANCEMENT 21:0,7,1,80,80:53760,57325; # SHAMAN RESTORATION 22:0,7,2,80,80:53755,57327; # MAGE ARCANE 23:0,8,0,80,80:53755,57327; # MAGE FIRE 24:0,8,1,80,80:53755,57327; # MAGE FROST 25:0,8,2,80,80:53755,57327; # WARLOCK AFFLICTION 26:0,9,0,80,80:53755,57327; # WARLOCK DEMONOLOGY 27:0,9,1,80,80:53755,57327; # WARLOCK DESTRUCTION 28:0,9,2,80,80:53755,57327; # DRUID BALANCE 29:0,11,0,80,80:53755,57327; # DRUID FERAL BEAR 30:0,11,1,80,80:53749,53763,57367; # DRUID RESTORATION 31:0,11,2,80,80:54212,57334; # DRUID FERAL CAT 32:0,11,3,80,80:53760,57358; # WARRIOR ARMS TBC 33:0,1,0,70,79:28520,33256; # WARRIOR FURY TBC 34:0,1,1,70,79:28520,33256; # WARRIOR PROTECTION TBC 35:0,1,2,70,79:28518,33257; # PALADIN HOLY TBC 36:0,2,0,70,79:28491,39627,33263; # PALADIN PROTECTION TBC 37:0,2,1,70,79:28518,33257; # PALADIN RETRIBUTION TBC 38:0,2,2,70,79:28520,33256; # HUNTER BEAST TBC 39:0,3,0,70,79:28520,33261; # HUNTER MARKSMANSHIP TBC 40:0,3,1,70,79:28520,33261; # HUNTER SURVIVAL TBC 41:0,3,2,70,79:28520,33261; # ROGUE ASSASSINATION TBC 42:0,4,0,70,79:28520,33261; # ROGUE COMBAT TBC 43:0,4,1,70,79:28520,33261; # ROGUE SUBTLETY TBC 44:0,4,2,70,79:28520,33261; # PRIEST DISCIPLINE TBC 45:0,5,0,70,79:28491,39627,33263; # PRIEST HOLY TBC 46:0,5,1,70,79:28491,39627,33263; # PRIEST SHADOW TBC 47:0,5,2,70,79:28540,33263; # SHAMAN ELEMENTAL TBC 48:0,7,0,70,79:28521,33263; # SHAMAN ENHANCEMENT TBC 49:0,7,1,70,79:28520,33261; # SHAMAN RESTORATION TBC 50:0,7,2,70,79:28491,39627,33263; # MAGE ARCANE TBC 51:0,8,0,70,79:28521,33263; # MAGE FIRE TBC 52:0,8,1,70,79:28540,33263; # MAGE FROST TBC 53:0,8,2,70,79:28540,33263; # WARLOCK AFFLICTION TBC 54:0,9,0,70,79:28540,33263; # WARLOCK DEMONOLOGY TBC 55:0,9,1,70,79:28540,33263; # WARLOCK DESTRUCTION TBC 56:0,9,2,70,79:28540,33263; # DRUID BALANCE TBC 57:0,11,0,70,79:28521,33263; # DRUID FERAL BEAR TBC 58:0,11,1,70,79:28518,33257; # DRUID RESTORATION TBC 59:0,11,2,70,79:28491,39627,33263; # DRUID FERAL CAT TBC 60:0,11,3,70,79:28520,33261; # WARRIOR ARMS VANILLA 61:0,1,0,60,69:17538,24799; # WARRIOR FURY VANILLA 62:0,1,1,60,69:17538,24799; # WARRIOR PROTECTION VANILLA 63:0,1,2,60,69:17626,25661; # PALADIN HOLY VANILLA 64:0,2,0,60,69:17627,18194; # PALADIN PROTECTION VANILLA 65:0,2,1,60,69:17626,25661; # PALADIN RETRIBUTION VANILLA 66:0,2,2,60,69:17628,24799; # HUNTER BEAST VANILLA 67:0,3,0,60,69:17538,18192; # HUNTER MARKSMANSHIP VANILLA 68:0,3,1,60,69:17538,18192; # HUNTER SURVIVAL VANILLA 69:0,3,2,60,69:17538,18192; # ROGUE ASSASSINATION VANILLA 70:0,4,0,60,69:17538,18192; # ROGUE COMBAT VANILLA 71:0,4,1,60,69:17538,18192; # ROGUE SUBTLETY VANILLA 72:0,4,2,60,69:17538,18192; # PRIEST DISCIPLINE VANILLA 73:0,5,0,60,69:17628,18194; # PRIEST HOLY VANILLA 74:0,5,1,60,69:17627,18194; # PRIEST SHADOW VANILLA 75:0,5,2,60,69:17628,18194; # SHAMAN ELEMENTAL VANILLA 76:0,7,0,60,69:17628,18194; # SHAMAN ENHANCEMENT VANILLA 77:0,7,1,60,69:17538,24799; # SHAMAN RESTORATION VANILLA 78:0,7,2,60,69:17627,18194; # MAGE ARCANE VANILLA 79:0,8,0,60,69:17628,18194; # MAGE FIRE VANILLA 80:0,8,1,60,69:17628,18194; # MAGE FROST VANILLA 81:0,8,2,60,69:17628,18194; # WARLOCK AFFLICTION VANILLA 82:0,9,0,60,69:17628,25661; # WARLOCK DEMONOLOGY VANILLA 83:0,9,1,60,69:17628,25661; # WARLOCK DESTRUCTION VANILLA 84:0,9,2,60,69:17628,25661; # DRUID BALANCE VANILLA 85:0,11,0,60,69:17628,18194; # DRUID FERAL BEAR VANILLA 86:0,11,1,60,69:17626,25661; # DRUID RESTORATION VANILLA 87:0,11,2,60,69:17627,18194; # DRUID FERAL CAT VANILLA 88:0,11,3,60,69:17538,24799"
 
-# 1 = in Icecrown Citadel bots do 30% more damage and take less, and tanks hold the enemies better. At Deathwhisper,
-# Putricide, Sindragosa and the Lich King
+# 1 = on heroic in Icecrown Citadel bots do 30% more damage and take less, and tanks hold the enemies better. At
+# Deathwhisper, Putricide, Sindragosa and the Lich King. Real players in a raid with bots get this too, except at
+# Deathwhisper
 Playerbots.EnableICCBuffs = 1
 
 
@@ -1726,8 +1733,8 @@ Playerbots.AH.ItemBuyMinInterval = 600
 # Longest time before that, in seconds
 Playerbots.AH.ItemBuyMaxInterval = 7200
 
-# 1 = a bot writes a letter to a player whose price is too high, with the price that it would pay. At most one letter in
-# the longest time above
+# 1 = a bot writes a letter to a player whose price is too high, with the price that it would pay. One letter for each
+# item, and at most one in the longest time above
 Playerbots.AH.SendMail = 1
 
 
@@ -1737,7 +1744,7 @@ Playerbots.AH.SendMail = 1
 #   MaxAuctionCount.<category>.<quality>      auctions in one auction house at the same time
 #   MaxItemTypeCount.<category>.<quality>     auctions with the same item
 #   PriceMultiplier.Sell.<category>.<quality> for the prices of the bots
-#   PriceMultiplier.Buy.<category>.<quality>  for what bots pay to players
+#   PriceMultiplier.Buy.<category>.<quality>  for what bots pay to players, never above the one for Sell
 #   BuyOnlyRare.<category>                    bots buy only blue and epic items from players
 #
 # <quality> is white, green, blue or epic. Without a line for the quality, the line of the category counts, then the
@@ -1846,6 +1853,10 @@ Playerbots.AH.MaxAuctionCount.trade.jewelcrafting.white = 200
 Playerbots.AH.MaxAuctionCount.trade.jewelcrafting.green = 80
 Playerbots.AH.MaxAuctionCount.trade.jewelcrafting.blue = 40
 Playerbots.AH.MaxAuctionCount.trade.jewelcrafting.epic = 10
+# Cut gems
+Playerbots.AH.MaxAuctionCount.trade.jewelcrafting.craft.green = 40
+Playerbots.AH.MaxAuctionCount.trade.jewelcrafting.craft.blue = 40
+Playerbots.AH.MaxAuctionCount.trade.jewelcrafting.craft.epic = 40
 Playerbots.AH.MaxAuctionCount.trade.inscription.white = 80
 Playerbots.AH.MaxAuctionCount.trade.inscription.green = 20
 Playerbots.AH.MaxAuctionCount.trade.mining.white = 200
@@ -2189,7 +2200,7 @@ Playerbots.PremadeSpecLink.3.2.60 = --5000032500033330502135201311
 Playerbots.PremadeSpecLink.3.2.80 = -005305101-5000032500033330532135301321
 
 Playerbots.PremadeSpecName.3.3 = bm pvp
-Playerbots.PremadeSpecGlyph.3.3 = 42897,42900,42902,43356,43338,42900
+Playerbots.PremadeSpecGlyph.3.3 = 42897,43350,42902,43356,43338,42900
 Playerbots.PremadeSpecLink.3.3.60 = 05203201505012233100531151
 Playerbots.PremadeSpecLink.3.3.80 = 05203201505012233100531351-005305101-03
 

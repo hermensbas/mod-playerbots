@@ -320,7 +320,6 @@ public:
     float RandomChangeMultiplier;
 
     // std::string premadeLevelSpec[MAX_CLASSES][10][91]; //lvl 10 - 100
-    // ClassSpecs classSpecs[MAX_CLASSES];
 
     std::string PremadeSpecName[MAX_CLASSES][MAX_SPECNO];
     std::string PremadeSpecGlyph[MAX_CLASSES][MAX_SPECNO];
@@ -334,6 +333,11 @@ public:
     uint32 RandomClassSpecIndex[MAX_CLASSES][MAX_SPECNO];
 
     std::string CommandPrefix, CommandSeparator;
+    // Whether this line of chat has several commands. An empty separator means: never.
+    bool HasSeveralCommands(std::string const& text) const
+    {
+        return !CommandSeparator.empty() && text.find(CommandSeparator) != std::string::npos;
+    }
     std::string RandomBotAccountPrefix;
     uint32 RandomBotAccountCount;
     bool RandomBotRandomPassword;
@@ -481,7 +485,6 @@ public:
     bool RandomBotGroupNearby;
     bool RandomBotRaidNearby;
     int32 EnableRandomBotTrading;
-    uint32 TweakValue;  // Debugging config
 
     uint32 RandomBotArenaTeamMaxRating;
     uint32 RandomBotArenaTeamMinRating;
@@ -497,6 +500,7 @@ public:
     int32 EquipAndSpecPersistenceLevel;
     int32 GroupInvitationPermission;
     bool AllowBattlegroundCommands;
+    bool BattlegroundBotsFollowMaster;
     bool KeepAltsInGroup = false;
     bool AllowSummonInCombat;
     bool AllowSummonWhenMasterIsDead;
