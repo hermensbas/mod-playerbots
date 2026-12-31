@@ -67,6 +67,7 @@ public:
     operator T() { return Get(); }
 };
 
+/// A value that is calculated again after a time.
 template <class T>
 class CalculatedValue : public UntypedValue, public Value<T>
 {
@@ -147,6 +148,7 @@ protected:
     T value;
 };
 
+/// A value that is calculated once, and kept until somebody resets it.
 template <class T>
 class SingleCalculatedValue : public CalculatedValue<T>
 {
@@ -170,6 +172,7 @@ public:
     }
 };
 
+/// A value that also remembers its last other result, and when it changed.
 template <class T>
 class MemoryCalculatedValue : public CalculatedValue<T>
 {
@@ -234,6 +237,7 @@ protected:
     time_t lastChangeTime;
 };
 
+/// A value that keeps a list of its last changes.
 template <class T>
 class LogCalculatedValue : public MemoryCalculatedValue<T>
 {
@@ -364,6 +368,7 @@ public:
     std::string const Format() override;
 };
 
+/// A value that somebody sets. Nothing calculates it.
 template <class T>
 class ManualSetValue : public UntypedValue, public Value<T>
 {

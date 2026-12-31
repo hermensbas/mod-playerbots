@@ -302,6 +302,7 @@ END_SPELL_ACTION()
 BEGIN_SPELL_ACTION(CastExorcismAction, "exorcism")
 END_SPELL_ACTION()
 
+/// The bot raises its Holy Shield.
 class CastHolyShieldAction : public CastBuffSpellAction
 {
 public:

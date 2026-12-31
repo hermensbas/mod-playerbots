@@ -45,6 +45,8 @@ def own_files():
 def find_clang_format():
     """The program with exactly our version: another one gives another layout."""
     candidates = [shutil.which(name) for name in ('clang-format', 'clang-format-23')]
+    # Where pipx puts it. That folder is often not in the PATH before the next login.
+    candidates.append(shutil.which('clang-format', path=os.path.expanduser('~/.local/bin')))
     try:
         import clang_format
         candidates.insert(0, clang_format.get_executable('clang-format'))
@@ -54,8 +56,10 @@ def find_clang_format():
         answer = subprocess.run([program, '--version'], capture_output=True, text=True).stdout
         if f'version {CLANG_FORMAT_VERSION}' in answer:
             return program
+    # Ubuntu does not let pip install into its own Python.
+    pip = 'sudo apt install -y pipx && pipx' if sys.platform == 'linux' else f'"{sys.executable}" -m pip'
     sys.exit(f'clang-format {CLANG_FORMAT_VERSION} is missing (another version gives another layout).\n'
-             f'Install it: "{sys.executable}" -m pip install clang-format=={CLANG_FORMAT_VERSION}')
+             f'Install it: {pip} install clang-format=={CLANG_FORMAT_VERSION}')
 
 
 def run_clang_format(files, *arguments):

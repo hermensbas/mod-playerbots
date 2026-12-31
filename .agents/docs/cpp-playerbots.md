@@ -20,8 +20,14 @@ the rest simple.
 | 10 | No warnings of the compiler | `make check-warnings` |
 
 - **`make check` starts `apps/codestyle/check.py`.** Without `make`: `python apps/codestyle/check.py`. The layout:
-  `make format`, or `check.py --format`. It needs `clang-format` 23.1.1, another version gives another layout:
-  `python -m pip install clang-format==23.1.1`.
+  `make format`, or `check.py --format`.
+- **It needs `clang-format` 23.1.1,** another version gives another layout. Install it once:
+
+  | | |
+  |---|---|
+  | Ubuntu | `sudo apt install -y pipx && pipx install clang-format==23.1.1` |
+  | Windows | `python -m pip install clang-format==23.1.1` |
+
 - **Build after `make format`.** It can put a brace in the middle of a line that begins with a macro, such as
   `AI_VALUE(PositionMap&, "position")[name].Set(...)`.
 - **A push with a fault is refused.** Switch that on once: `git config core.hooksPath .githooks`.

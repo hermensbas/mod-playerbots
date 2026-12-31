@@ -345,7 +345,7 @@ then they make a backup, and delete.
 
 | Type this | What it deletes | What stays |
 |---|---|---|
-| `make delete-bots` | All random bots, with their items, guilds and auctions. The next start makes new ones | Players, with all their characters |
+| `make delete-bots` | All random bots, with their items, guilds and auctions. The next start makes new ones | Players, with all their characters. But a guild that a bot leads goes too, with everything in its bank, also when you are a member of it |
 | `make delete-auctions` | All auctions of the bots. They put up new ones | Auctions of players. Gold that a player bid on an item of a bot goes back to the player |
 
 ## Settings
@@ -543,6 +543,9 @@ flowchart LR
     push -. "the same check: a fault? Refused" .-> check
 ```
 
+- **Install `clang-format` once,** it makes the layout. On Ubuntu:
+  `sudo apt install -y pipx && pipx install clang-format==23.1.1`. On Windows:
+  `python -m pip install clang-format==23.1.1`. You do not need it to install or play.
 - **Before a push** the check runs by itself. Switch that on once: `git config core.hooksPath .githooks`.
 - **The dungeons and raids** are left alone. They stay almost the same as in the original project, so its repairs still
   fit.

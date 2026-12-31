@@ -50,7 +50,7 @@ public:
 BEGIN_RANGED_SPELL_ACTION(CastDeathGripAction, "death grip")
 END_SPELL_ACTION()
 
-// Unholy presence
+/// The base for strikes that need Unholy Presence first.
 class CastUnholyMeleeSpellAction : public CastMeleeSpellAction
 {
 public:
@@ -120,6 +120,7 @@ public:
 BEGIN_DEBUFF_ACTION(CastMarkOfBloodAction, "mark of blood")
 END_SPELL_ACTION()
 
+/// The bot puts Mark of Blood on somebody who attacks it, and not on its target.
 class CastMarkOfBloodOnAttackerAction : public CastDebuffSpellOnAttackerAction
 {
 public:
@@ -161,7 +162,7 @@ public:
 BEGIN_MELEE_SPELL_ACTION(CastAntiMagicZoneAction, "anti-magic zone")
 END_SPELL_ACTION()
 
-// 20 yards, less than the range that the bot takes for a spell.
+/// The bot slows its target with Chains of Ice, from 20 yards: less than the range that it takes for a spell.
 class CastChainsOfIceAction : public CastSpellAction
 {
 public:

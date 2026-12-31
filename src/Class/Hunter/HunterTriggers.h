@@ -317,6 +317,7 @@ END_TRIGGER()
 BEGIN_TRIGGER(HunterPetNotHappy, Trigger)
 END_TRIGGER()
 
+/// Volley still runs, but too few enemies are left for it.
 class VolleyChannelCheckTrigger : public Trigger
 {
 public:

@@ -9,6 +9,9 @@ TYPE = re.compile(r'\b(class|struct|union|enum)\b(?:\s+(?:class|struct))?\s+(?:\
 FUNCTION = re.compile(r'((?:[\w~]+(?:<[^<>()]*>)?::)*(?:operator\s*[^\s(]+|~?\w+))\s*\(', re.DOTALL)
 CONTROL = re.compile(r'^(?:if|else|for|while|do|switch|try|catch|return|case|default)\b')
 MACRO = re.compile(r'^[ \t]*#[ \t]*define\b(?:[^\n]*\\\n)*[^\n]*', re.MULTILINE)
+# What can stand before a class or a function without a `;`: public:, an #include, or a macro such as END_TRIGGER().
+START = re.compile(r'^\s*(?:(?:public|private|protected)\s*:|#[^\n]*\n|[A-Z][A-Z0-9_]*\([^()\n]*\)[ \t]*\n|\s)*')
+TEMPLATE = re.compile(r'^template\s*<.*?>\s*(?=\w)', re.DOTALL)
 # Rows of a table: names in a context, or the values of a list. They do not make a function hard to read.
 DATA_ROW = re.compile(r'^\s*(?:creators\[|\{.*\}?,?\s*$|[\w:]+,\s*$|-?[\d.]+f?,)')
 
@@ -35,12 +38,12 @@ def blank(match):
 
 def kind_of(header, outer):
     """What does a brace after this header open: a namespace, a class, a function, or only a block?"""
-    header = re.sub(r'^\s*(?:(?:public|private|protected)\s*:|#[^\n]*\n|\s)*', '', header)
+    header = START.sub('', header)
     if header.startswith('namespace') or header.startswith('extern'):
         return 'namespace', ''
     if outer not in ('namespace', 'class') or not header or CONTROL.match(header) or header.rstrip().endswith('='):
         return 'block', ''
-    plain = re.sub(r'^template\s*<.*?>\s*(?=\w)', '', header, flags=re.DOTALL)
+    plain = TEMPLATE.sub('', header)
     found = TYPE.match(plain) if '(' not in plain.split(':')[0] else None
     if found:
         return ('class' if found[1] in ('class', 'struct') else 'block'), found[2]
@@ -92,11 +95,12 @@ def read_scopes(text, code):
         # `value{1}` in the list of a constructor, or a default value: no new scope.
         if outer in ('namespace', 'class') and re.search(r'[\w>]$', header) and re.search(r'[):,=]', header) \
                 and not re.search(r'\)\s*(?:const|noexcept|override|final|\s)*$', header) \
-                and not TYPE.match(re.sub(r'^\s*(?:(?:public|private|protected)\s*:|#[^\n]*\n|\s)*', '', header)):
+                and not re.match(r'namespace\b', START.sub('', header)) \
+                and not TYPE.match(TEMPLATE.sub('', START.sub('', header))):
             stack.append(('value', '', 0, True))
             continue
         kind, name = kind_of(header, outer)
-        first = line_at(start + len(header) - len(re.sub(r'^\s*(?:(?:public|private|protected)\s*:|#[^\n]*\n|\s)*', '', header)))
+        first = line_at(start + len(header) - len(START.sub('', header)))
         stack.append((kind, name, first, False))
         start = position + 1
     return found

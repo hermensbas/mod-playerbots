@@ -90,7 +90,7 @@ PURGE BINARY LOGS BEFORE NOW();
 
 ## Delete all random bots
 
-**The easy way, on Linux:** `make stop`, and then `make delete-bots`. It first shows how many there are, and makes a backup before it deletes.
+**The easy way, on Linux:** `make stop`, and then `make delete-bots`. It first shows how many there are, and makes a backup before it deletes. A guild that a bot leads goes too, with its bank, also when you are a member of it.
 
 **By hand, without a query:** set `Playerbots.DeleteRandomBotAccounts = 1`, start the server, and set it back to `0` when it stopped.
 
