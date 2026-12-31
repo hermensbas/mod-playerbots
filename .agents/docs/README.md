@@ -24,6 +24,7 @@ Read them **before** you begin.
 | The add-on, the name of a chat command, or the text of an answer | [multibot](systems/multibot.md) |
 | SQL, texts for the chat | [sql-guidelines](sql-guidelines.md) |
 | A review, your own too | [code-review](code-review.md), [self-review-rules](self-review-rules.md) |
+| A newer AzerothCore under our core | [workflow](workflow.md#a-newer-azerothcore-under-our-core): read every commit |
 | A commit or a pull request | [pull-requests](pull-requests.md) |
 
 **Only name what is on GitHub.** Notes on your own computer are of no use for others: link to a document here, a page of

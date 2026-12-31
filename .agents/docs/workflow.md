@@ -59,6 +59,35 @@ git -c merge.directoryRenames=true cherry-pick -Xfind-renames=30% <commit>
 
 Look afterwards: the folder `src/Ai` may not be back. Then `make format`, and `make check`.
 
+## A newer AzerothCore under our core
+
+**Be very careful here: read every single commit, without exception.** [Our core](https://github.com/hermensbas/azerothcore-wotlk)
+is AzerothCore with a few commits of our own on top. A commit that has nothing to do with bots can still break them, and
+most of these mistakes compile without an error.
+
+```
+list of new commits ──> read each one ──> a verdict for each ──> repair the module ──> build ──> test cycle ──> push
+                                                 │
+                                                 └── a choice? ask the maintainer, and wait for the answer
+```
+
+| Look for | Example |
+|---|---|
+| Something that we call has a new name, place or type | The compiler finds it. Is a value counted in another unit now? That it does not find |
+| A packet handler got an extra check | "The player must stand next to the NPC": bots call the handler from anywhere, and now nothing happens |
+| Something is done later, or a function says "no" now | Our code goes on as if it worked |
+| We keep a copy of something of the core | A structure, a list or a number in our code that must be the same as there |
+| Speed: per player, per creature, per update | It is small for 10 players and large for 3,000 bots |
+| Threads, visibility, how long an object lives | The memory checker and a long run |
+| A new database update | It also has to work on a database that exists already |
+
+1. Work in a separate copy of the core and the module, never in the one that runs.
+2. **Write one line for each commit:** does it touch us, and what do we do? "Only a creature script" is a verdict too.
+3. Our own commits go on top again. Did AzerothCore repair the same thing? Then ours can go.
+4. Repair what breaks in the module, not in the core. Raid and dungeon scripts: only what is needed to compile.
+5. Test everything again afterwards, as if all code is new: classes, movement, groups, battlegrounds, speed, memory.
+6. Do it often. A hundred commits are a day of work, five hundred are a risk.
+
 ## Verify every assumption
 
 **An assumption is not a fact, wherever it comes from:** cmangos, our core, our own code, the game data, a comment, a
