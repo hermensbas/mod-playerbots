@@ -13,7 +13,6 @@ class DpsPaladinStrategyActionNodeFactory : public NamedObjectFactory<ActionNode
 public:
     DpsPaladinStrategyActionNodeFactory()
     {
-        creators["sanctity aura"] = &sanctity_aura;
         creators["retribution aura"] = &retribution_aura;
         creators["repentance"] = &repentance;
         creators["repentance on enemy healer"] = &repentance_on_enemy_healer;
@@ -48,16 +47,6 @@ private:
             "repentance on snare target",
             /*P*/ {},
             /*A*/ { NextAction("hammer of justice on snare target") },
-            /*C*/ {}
-        );
-    }
-
-    static ActionNode* sanctity_aura([[maybe_unused]] PlayerbotAI* botAI)
-    {
-        return new ActionNode(
-            "sanctity aura",
-            /*P*/ {},
-            /*A*/ { NextAction("retribution aura") },
             /*C*/ {}
         );
     }

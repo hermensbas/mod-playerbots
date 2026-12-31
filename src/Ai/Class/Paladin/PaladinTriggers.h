@@ -36,7 +36,6 @@ class RetributionAuraTrigger : public OwnAuraTrigger
 public:
     RetributionAuraTrigger(PlayerbotAI* botAI) : OwnAuraTrigger(botAI, "retribution aura") {}
 };
-BUFF_TRIGGER(SanctityAuraTrigger, "sanctity aura");
 
 class CrusaderAuraTrigger : public BuffTrigger
 {
@@ -53,13 +52,6 @@ public:
 
     bool IsActive() override;
 };
-
-// judgements
-DEBUFF_TRIGGER(JudgementTrigger, "judgement");
-DEBUFF_TRIGGER(JudgementOfLightTrigger, "judgement of light");
-DEBUFF_TRIGGER(JudgementOfWisdomTrigger, "judgement of wisdom");
-
-DEBUFF_TRIGGER(ConsecrationTrigger, "consecration");
 
 // repentance triggers
 INTERRUPT_HEALER_TRIGGER(RepentanceOnHealerTrigger, "repentance");
@@ -161,12 +153,6 @@ public:
         : InterruptEnemyHealerTrigger(botAI, "hammer of justice") {}
 };
 
-class DivineFavorTrigger : public BuffTrigger
-{
-public:
-    DivineFavorTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "divine favor") {}
-};
-
 class FreeAuraTrigger : public Trigger
 {
 public:
@@ -196,8 +182,6 @@ class TurnEvilTrigger : public HasCcTargetTrigger
 public:
     TurnEvilTrigger(PlayerbotAI* botAI) : HasCcTargetTrigger(botAI, "turn evil") {}
 };
-
-DEBUFF_TRIGGER(AvengerShieldTrigger, "avenger's shield");
 
 class BeaconOfLightOnMainTankTrigger : public BuffOnMainTankTrigger
 {

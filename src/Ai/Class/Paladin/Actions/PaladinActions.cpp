@@ -13,6 +13,7 @@
 #include "PaladinHelper.h"
 #include "Pet.h"
 #include "Playerbots.h"
+#include "PvpTriggers.h"
 #include "SharedDefines.h"
 #include "SpellAuras.h"
 #include "ThreatManager.h"
@@ -27,6 +28,13 @@ CastHolyShieldAction::CastHolyShieldAction(PlayerbotAI* botAI)
 bool CastSealSpellAction::isUseful()
 {
     return AI_VALUE2(bool, "combat", "self target");
+}
+
+bool CastAvengingWrathAction::isUseful()
+{
+    // The core does not allow both at the same time.
+    constexpr uint32 SPELL_HYSTERIA = 49016;
+    return !bot->HasAura(SPELL_HYSTERIA) && CastBuffSpellAction::isUseful();
 }
 
 bool CastHolyWrathAction::isUseful()
@@ -177,7 +185,7 @@ bool CastCancelDivineSacrificeAction::isUseful()
 // All enemies would leave the tank and run to its group.
 bool CastDivineShieldAction::isUseful()
 {
-    return CastBuffSpellAction::isUseful() &&
+    return !PlayerHasFlag::CarriesFlag(bot) && CastBuffSpellAction::isUseful() &&
            (!bot->GetGroup() || bot->InBattleground() || !PlayerbotAI::IsTank(bot));
 }
 
@@ -228,7 +236,8 @@ std::string CastFreeAuraAction::FindAura(PlayerbotAI* botAI)
                                                    "shadow resistance aura", "frost resistance aura",
                                                    "fire resistance aura"};
     Player* bot = botAI->GetBot();
-    if (!bot->GetGroup() || botAI->HasAura("crusader aura", bot, false, true))
+    // Crusader Aura ("bspeed") is only for the ride.
+    if (!bot->GetGroup() || (bot->IsMounted() && botAI->HasAura("crusader aura", bot, false, true)))
         return "";
 
     std::string free;
