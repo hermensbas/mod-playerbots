@@ -33,8 +33,12 @@ public:
 
     static uint8 GetPlayerSpecTab(Player* player);
     static std::map<uint8, uint32> GetPlayerSpecTabs(Player* player);
-    static BotRoles GetPlayerRoles(Player* player);
     static std::string GetPlayerSpecName(Player* player);
+    /// From the original mod-playerbots: a bot with the build of a cat, on a level where it only has Bear Form.
+    static bool IsCatWithoutCatForm(Player* player);
+
+    /// The bot of a player that stays with its player in a battleground, and does not go for the flags and the bases.
+    static bool FollowsMasterInBattleground(Player* player, PlayerbotAI* botAI);
 };
 
 #endif

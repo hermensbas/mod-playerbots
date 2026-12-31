@@ -24,16 +24,6 @@ namespace Trainer
 
 struct ItemTemplate;
 
-struct EnchantTemplate
-{
-    uint8 ClassId;
-    uint8 SpecId;
-    uint32 SpellId;
-    uint8 SlotId;
-};
-
-typedef std::vector<EnchantTemplate> EnchantContainer;
-
 // TODO: more spec/role
 /* classid+talenttree
 enum spec : uint8
@@ -68,7 +58,8 @@ public:
     void ClearEverything();
     void InitSkills();
     // The professions of a random bot, with the skill of its level.
-    void InitTradeSkills();
+    // True when the bot learned a new profession.
+    bool InitTradeSkills();
     // Riding, with the levels of Playerbots.UseGroundMountAtMinLevel and so on.
     void InitRiding();
     // The hammer of a smith and so on, that the bot does not have.
@@ -77,7 +68,6 @@ public:
     void InitShirt();
 
     static uint32 tradeSkills[];
-    static float CalculateEnchantScore(uint32 enchant_id, Player* bot);
     uint32 InitTalentsTree(bool incremental = false, bool use_template = true, bool reset = false);
     // Few bots level with a healer build, see Playerbots.LevelingHealers.
     [[nodiscard]] bool ChoosesNewBuildAfterLeveling() const;
@@ -89,13 +79,15 @@ public:
     // The same trainers in groups: those of a group teach the same.
     static std::vector<std::vector<uint32>> const& GetTrainerGroups(Player* bot);
     static bool CanLearnFrom(Player* bot, Trainer::Trainer const* trainer, Trainer::Spell const& spell);
+    // World bots and the bots of "addclass". For its own character a player chooses.
+    static bool HasGivenProfessions(Player* bot);
     static bool IsTrainerSpellAllowedForBot(Player* bot, Trainer::Trainer const* trainer,
                                              Trainer::Spell const* trainerSpell);
     void InitClassSpells();
     void InitSpecialSpells();
     void InitEquipment(bool incremental, bool second_chance = false);
     void InitPet();
-    // `destroysOld`: also makes room for it.
+    // `destroysOld`: also makes room for it, but never in the bags of a player's own character.
     void InitAmmo(bool destroysOld = true);
     static uint32 CalcMixedGearScore(uint32 gs, uint32 quality);
     static void DestroyEquippedGear(Player* bot);
@@ -208,10 +200,10 @@ private:
     bool InitLeatherworkingSpecialization();
     bool InitTailoringSpecialization();
     bool InitBlacksmithingSpecialization();
-    void UpdateTradeSkills();
     void SetRandomSkill(uint16 id);
     void ClearSpells();
     void ClearSkills();
+    void RestoreTalents();
     void InitTalents(uint32 specNo);
     [[nodiscard]] static uint32 GetFirstLevelAfterLeveling();
     [[nodiscard]] uint32 ChooseSpec() const;
@@ -228,27 +220,14 @@ private:
     static void BuildCcBreakTrinketCache();
     static void BuildTabardCache();
     uint8 GetPreferredArmorType(uint8 cls);
-    void EnchantItem(Item* item);
-    void AddItemStats(uint32 mod, uint8& sp, uint8& ap, uint8& tank);
-    bool CheckItemStats(uint8 sp, uint8 ap, uint8 tank);
     void CancelAuras();
-    bool IsDesiredReplacement(Item* item);
-    void InitInventory();
-    void InitInventoryTrade();
-    void InitInventoryEquip();
     Item* StoreItem(uint32 itemId, uint32 count);
-    void InitImmersive();
     static void AddPrevQuests(uint32 questId, std::list<uint32>& questIds);
-    void LoadEnchantContainer();
-    void ApplyEnchantTemplate();
-    void ApplyEnchantTemplate(uint8 spec);
     std::vector<InventoryType> GetPossibleInventoryTypeListBySlot(EquipmentSlots slot);
     void IterateItems(IterateItemsVisitor* visitor, IterateItemsMask mask = ITERATE_ITEMS_IN_BAGS);
     void IterateItemsInBags(IterateItemsVisitor* visitor);
     void IterateItemsInEquip(IterateItemsVisitor* visitor);
     void IterateItemsInBank(IterateItemsVisitor* visitor);
-    EnchantContainer::const_iterator GetEnchantContainerBegin() { return m_EnchantContainer.begin(); }
-    EnchantContainer::const_iterator GetEnchantContainerEnd() { return m_EnchantContainer.end(); }
     uint32 level;
     uint32 itemQuality;
     uint32 gearScoreLimit;
@@ -259,7 +238,6 @@ private:
     static std::vector<uint32> tabardCache;
 
 protected:
-    EnchantContainer m_EnchantContainer;
     Player* bot;
     PlayerbotAI* botAI;
 };

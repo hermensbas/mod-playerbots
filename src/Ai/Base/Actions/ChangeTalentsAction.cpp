@@ -10,6 +10,7 @@
 #include "ChatHelper.h"
 #include "Event.h"
 #include "Log.h"
+#include "PaladinHelper.h"
 #include "PlayerbotAIConfig.h"
 #include "PlayerbotFactory.h"
 #include "PlayerbotRepository.h"
@@ -20,6 +21,7 @@ void ChangeTalentsAction::ResetForNewBuild()
     // Else those of the old build come back with the next leader, duel or battleground.
     PlayerbotRepository::instance().DeleteStrategies(botAI);
     botAI->ResetStrategies();
+    ai::paladin::DropRighteousFury(bot);
 }
 
 bool ChangeTalentsAction::Execute(Event event)
@@ -186,220 +188,11 @@ std::string ChangeTalentsAction::SpecApply(std::string param)
         return out.str();
     }
     PlayerbotFactory::InitTalentsByParsedSpecLink(bot, parsedSpecLink, true);
+    // The link replaces the build, so the druid is no cat by that one any more.
+    if (AiFactory::IsCatWithoutCatForm(bot))
+        sRandomPlayerbotMgr.SetValue(bot, "specNo", 0);
+
     ResetForNewBuild();
     out << "Applying " << param;
     return out.str();
-}
-
-// std::vector<TalentPath*> ChangeTalentsAction::getPremadePaths(std::string const findName)
-// {
-//     std::vector<TalentPath*> ret;
-//     // for (auto& path : sPlayerbotAIConfig.classSpecs[bot->getClass()].talentPath)
-//     // {
-//     //     if (findName.empty() || path.name.find(findName) != std::string::npos)
-//     //     {
-//     //         ret.push_back(&path);
-//     //     }
-//     // }
-
-//     return ret;
-// }
-
-// std::vector<TalentPath*> ChangeTalentsAction::getPremadePaths(TalentSpec* oldSpec)
-// {
-//     std::vector<TalentPath*> ret;
-
-//     // for (auto& path : sPlayerbotAIConfig.classSpecs[bot->getClass()].talentPath)
-//     // {
-//     //     TalentSpec newSpec = *GetBestPremadeSpec(path.id);
-//     //     newSpec.CropTalents(bot->GetLevel());
-//     //     if (oldSpec->isEarlierVersionOf(newSpec))
-//     //     {
-//     //         ret.push_back(&path);
-//     //     }
-//     // }
-
-//     return ret;
-// }
-
-// TalentPath* ChangeTalentsAction::getPremadePath(uint32 id)
-// {
-//     // for (auto& path : sPlayerbotAIConfig.classSpecs[bot->getClass()].talentPath)
-//     // {
-//     //     if (id == path.id)
-//     //     {
-//     //         return &path;
-//     //     }
-//     // }
-
-//     // return &sPlayerbotAIConfig.classSpecs[bot->getClass()].talentPath[0];
-//     return nullptr;
-// }
-
-// void ChangeTalentsAction::listPremadePaths(std::vector<TalentPath*> paths, std::ostringstream* out)
-// {
-//     if (paths.size() == 0)
-//     {
-//         *out << "No predefined talents found..";
-//     }
-
-//     *out << "|h|cffffffff";
-
-//     for (auto path : paths)
-//     {
-//         *out << path->name << " (" << path->talentSpec.back().FormatSpec(bot) << "), ";
-//     }
-
-//     out->seekp(-2, out->cur);
-//     *out << ".";
-// }
-
-// TalentPath* ChangeTalentsAction::PickPremadePath(std::vector<TalentPath*> paths, bool useProbability)
-// {
-//     uint32 totProbability = 0;
-//     uint32 curProbability = 0;
-
-//     if (paths.size() == 1)
-//         return paths[0];
-
-//     for (auto path : paths)
-//     {
-//         totProbability += useProbability ? path->probability : 1;
-//     }
-
-//     totProbability = urand(0, totProbability);
-
-//     for (auto path : paths)
-//     {
-//         curProbability += (useProbability ? path->probability : 1);
-//         if (curProbability >= totProbability)
-//             return path;
-//     }
-
-//     return paths[0];
-// }
-
-// bool ChangeTalentsAction::AutoSelectTalents(std::ostringstream* out)
-// {
-//     // Does the bot have talentpoints?
-//     if (bot->GetLevel() < 10)
-//     {
-//         *out << "No free talent points.";
-//         return false;
-//     }
-
-//     uint32 specNo = sRandomPlayerbotMgr.GetValue(bot->GetGUID().GetCounter(), "specNo");
-//     uint32 specId = specNo - 1;
-//     std::string specLink = sRandomPlayerbotMgr.GetData(bot->GetGUID().GetCounter(), "specLink");
-
-//     //Continue the current spec
-//     if (specNo > 0)
-//     {
-//         TalentSpec newSpec = *GetBestPremadeSpec(specId);
-//         newSpec.CropTalents(bot->GetLevel());
-//         newSpec.ApplyTalents(bot, out);
-//         if (newSpec.GetTalentPoints() > 0)
-//         {
-//             *out << "Upgrading spec " << "|h|cffffffff" << getPremadePath(specId)->name << "" <<
-//             newSpec.FormatSpec(bot);
-//         }
-//     }
-//     else if (!specLink.empty())
-//     {
-//         TalentSpec newSpec(bot, specLink);
-//         newSpec.CropTalents(bot->GetLevel());
-//         newSpec.ApplyTalents(bot, out);
-//         if (newSpec.GetTalentPoints() > 0)
-//         {
-//             *out << "Upgrading saved spec "
-//                  << "|h|cffffffff" << chat->FormatClass(bot, newSpec.highestTree()) << " (" <<
-//                  newSpec.FormatSpec(bot) << ")";
-//         }
-//     }
-
-//     //Spec was not found or not sufficient
-//     if (bot->GetFreeTalentPoints() > 0 || (!specNo && specLink.empty()))
-//     {
-//         TalentSpec oldSpec(bot);
-//         std::vector<TalentPath*> paths = getPremadePaths(&oldSpec);
-
-//         if (paths.size() == 0) //No spec like the old one found. Pick any.
-//         {
-//             if (bot->CalculateTalentsPoints() > 0)
-//                 *out << "No specs like the current spec found. ";
-
-//             paths = getPremadePaths("");
-//         }
-
-//         if (paths.size() == 0)
-//         {
-//             *out << "No predefined talents found for this class.";
-//             specId = -1;
-//             // specLink = "";
-//         }
-//         else if (paths.size() > 1 && false/*!sPlayerbotAIConfig.AutoPickTalents*/ &&
-//         !sRandomPlayerbotMgr.IsRandomBot(bot))
-//         {
-//             *out << "Found multiple specs: ";
-//             listPremadePaths(paths, out);
-//         }
-//         else
-//         {
-//             specId = PickPremadePath(paths, sRandomPlayerbotMgr.IsRandomBot(bot))->id;
-//             TalentSpec newSpec = *GetBestPremadeSpec(specId);
-//             specLink = newSpec.GetTalentLink();
-//             newSpec.CropTalents(bot->GetLevel());
-//             newSpec.ApplyTalents(bot, out);
-
-//             if (paths.size() > 1)
-//                 *out << "Found " << paths.size() << " possible specs to choose from. ";
-
-//             *out << "Apply spec " << "|h|cffffffff" << getPremadePath(specId)->name << " " <<
-//             newSpec.FormatSpec(bot);
-//         }
-//     }
-
-//     sRandomPlayerbotMgr.SetValue(bot->GetGUID().GetCounter(), "specNo", specId + 1);
-
-//     if (!specLink.empty() && specId == -1)
-//         sRandomPlayerbotMgr.SetValue(bot->GetGUID().GetCounter(), "specLink", 1, specLink);
-//     else
-//         sRandomPlayerbotMgr.SetValue(bot->GetGUID().GetCounter(), "specLink", 0);
-
-//     return (specNo == 0) ? false : true;
-// }
-
-// //Returns a pre-made talentspec that best suits the bots current talents.
-// TalentSpec* ChangeTalentsAction::GetBestPremadeSpec(uint32 specId)
-// {
-//     TalentPath* path = getPremadePath(specId);
-//     for (auto& spec : path->talentSpec)
-//     {
-//         if (spec.points >= bot->CalculateTalentsPoints())
-//             return &spec;
-//     }
-
-//     if (path->talentSpec.size())
-//         return &path->talentSpec.back();
-
-//     // return &sPlayerbotAIConfig.classSpecs[bot->getClassMask()].baseSpec;
-//     return nullptr;
-// }
-
-bool AutoSetTalentsAction::Execute(Event /*event*/)
-{
-    std::ostringstream out;
-
-    if (!PlayerbotAIConfig::Instance().AutoPickTalents || !RandomPlayerbotMgr::instance().IsRandomBot(bot))
-        return false;
-
-    if (bot->GetFreeTalentPoints() <= 0)
-        return false;
-
-    PlayerbotFactory factory(bot, bot->GetLevel());
-    factory.InitTalentsTree(true, true, true);
-    factory.InitPetTalents();
-    botAI->TellMaster(out);
-
-    return true;
 }

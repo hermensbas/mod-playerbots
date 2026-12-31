@@ -29,6 +29,7 @@
 #include "Timer.h"
 #include "World.h"
 #include "WorldThread.h"
+#include <algorithm>
 
 void RandomPlayerbotFactory::LoadLocalizedNameColumns()
 {
@@ -528,8 +529,32 @@ uint32 RandomPlayerbotFactory::CalculateAvailableCharsPerAccount()
     return availableChars;
 }
 
+std::vector<uint32> RandomPlayerbotFactory::FindBotAccounts()
+{
+    std::string const& prefix = sPlayerbotAIConfig.RandomBotAccountPrefix;
+    std::vector<uint32> accounts;
+    QueryResult result = LoginDatabase.Query("SELECT id, username FROM account WHERE username LIKE '{}%%' ORDER BY id",
+                                             prefix);
+    if (!result)
+        return accounts;
+
+    do
+    {
+        // The account of a player can begin with the same letters.
+        Field* fields = result->Fetch();
+        std::string const name = fields[1].Get<std::string>();
+        if (name.size() > prefix.size() && std::all_of(name.begin() + prefix.size(), name.end(),
+                                                       [](char letter) { return letter >= '0' && letter <= '9'; }))
+            accounts.push_back(fields[0].Get<uint32>());
+    } while (result->NextRow());
+
+    return accounts;
+}
+
 void RandomPlayerbotFactory::CreateRandomBots()
 {
+    constexpr uint32 CHARACTERS_PER_ACCOUNT = 10;
+
     /* multi-thread here is meaningless? since the async db operations */
 
     if (sPlayerbotAIConfig.DeleteRandomBotAccounts)
@@ -537,16 +562,7 @@ void RandomPlayerbotFactory::CreateRandomBots()
         // Collect bot account ids from the login database so the cleanup below
         // never needs a cross-database subquery (the login database may live on
         // a different server than the character database)
-        std::vector<uint32> botAccounts;
-        QueryResult accountResult = LoginDatabase.Query("SELECT id FROM account WHERE username LIKE '{}%%' ORDER BY id",
-            sPlayerbotAIConfig.RandomBotAccountPrefix.c_str());
-        if (accountResult)
-        {
-            do
-            {
-                botAccounts.push_back(accountResult->Fetch()->Get<uint32>());
-            } while (accountResult->NextRow());
-        }
+        std::vector<uint32> const botAccounts = FindBotAccounts();
 
         std::string botAccountIds;
         for (uint32 accountId : botAccounts)
@@ -598,6 +614,11 @@ void RandomPlayerbotFactory::CreateRandomBots()
         CharacterDatabase.Execute("DELETE item_instance FROM item_instance "
                                   "JOIN auctionhouse ON auctionhouse.itemguid = item_instance.guid "
                                   "WHERE auctionhouse.itemowner NOT IN (SELECT guid FROM characters)");
+        // The gold that a player bid on the item of a bot goes back.
+        CharacterDatabase.Execute("UPDATE characters JOIN (SELECT buyguid, SUM(lastbid) AS bids FROM auctionhouse "
+                                  "WHERE itemowner NOT IN (SELECT guid FROM characters) GROUP BY buyguid) AS lost "
+                                  "ON lost.buyguid = characters.guid "
+                                  "SET characters.money = LEAST(characters.money + lost.bids, {})", MAX_MONEY_AMOUNT);
         CharacterDatabase.Execute("DELETE FROM auctionhouse WHERE itemowner NOT IN (SELECT guid FROM characters)");
 
         // Clean up pet data
@@ -637,18 +658,11 @@ void RandomPlayerbotFactory::CreateRandomBots()
 
         // Finally, delete the bot accounts themselves
         LOG_INFO("playerbots", "Deleting random bot accounts...");
-        QueryResult results = LoginDatabase.Query("SELECT id FROM account WHERE username LIKE '{}%%'",
-                                             sPlayerbotAIConfig.RandomBotAccountPrefix.c_str());
         int32 deletion_count = 0;
-        if (results)
+        for (uint32 const accountId : botAccounts)
         {
-            do
-            {
-                Field* fields = results->Fetch();
-                uint32 accId = fields[0].Get<uint32>();
-                LOG_DEBUG("playerbots", "Deleting account accID: {}({})...", accId, ++deletion_count);
-                AccountMgr::DeleteAccount(accId);
-            } while (results->NextRow());
+            LOG_DEBUG("playerbots", "Deleting account accID: {}({})...", accountId, ++deletion_count);
+            AccountMgr::DeleteAccount(accountId);
         }
 
         uint32 timer = getMSTime();
@@ -726,6 +740,7 @@ void RandomPlayerbotFactory::CreateRandomBots()
     }
 
     LOG_INFO("playerbots", "Creating random bot characters...");
+    sPlayerbotAIConfig.RandomBotAccounts.clear();
     uint32 totalRandomBotChars = 0;
     std::vector<std::pair<Player*, uint32>> playerBots;
     std::vector<WorldSession*> sessionBots;
@@ -750,7 +765,7 @@ void RandomPlayerbotFactory::CreateRandomBots()
         sPlayerbotAIConfig.RandomBotAccounts.push_back(accountId);
 
         uint32 count = AccountMgr::GetCharactersCount(accountId);
-        if (count >= 10)
+        if (count >= CHARACTERS_PER_ACCOUNT)
         {
             continue;
         }
@@ -795,7 +810,8 @@ void RandomPlayerbotFactory::CreateRandomBots()
         bool const hasNumbers = !sPlayerbotAIConfig.ClassRaceProb.empty() &&
                                 accountNumber + sPlayerbotAIConfig.AddClassAccountPoolSize < totalAccountCount;
 
-        for (uint8 cls = CLASS_WARRIOR; cls < MAX_CLASSES - count; ++cls)
+        uint32 made = 0;
+        for (uint8 cls = CLASS_WARRIOR; cls < MAX_CLASSES - count && count + made < CHARACTERS_PER_ACCOUNT; ++cls)
         {
             // skip nonexistent classes
             if (!((1 << (cls - 1)) & CLASSMASK_ALL_PLAYABLE) || !sChrClassesStore.LookupEntry(cls))
@@ -820,6 +836,7 @@ void RandomPlayerbotFactory::CreateRandomBots()
             playerBot->CleanupsBeforeDelete();
             delete playerBot;
             bot_creation++;
+            made++;
         }
     }
 

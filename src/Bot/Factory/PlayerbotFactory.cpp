@@ -50,6 +50,8 @@
 #include <mutex>
 #include <optional>
 #include <set>
+#include <tuple>
+#include <unordered_map>
 #include <unordered_set>
 #include <utility>
 
@@ -252,13 +254,18 @@ uint16 PlayerbotFactory::GetTrainerSpellTradeSkill(Trainer::Spell const* trainer
     return 0;
 }
 
+bool PlayerbotFactory::HasGivenProfessions(Player* bot)
+{
+    return sRandomPlayerbotMgr.IsRandomBot(bot) || sRandomPlayerbotMgr.IsAddclassBot(bot);
+}
+
 bool PlayerbotFactory::IsTrainerSpellAllowedForBot(Player* bot, Trainer::Trainer const* trainer,
                                                      Trainer::Spell const* trainerSpell)
 {
     if (!bot || !trainer || !trainerSpell)
         return false;
 
-    if (trainer->GetTrainerType() != Trainer::Type::Tradeskill || !sRandomPlayerbotMgr.IsRandomBot(bot))
+    if (trainer->GetTrainerType() != Trainer::Type::Tradeskill || !HasGivenProfessions(bot))
         return true;
 
     uint16 const skillId = GetTrainerSpellTradeSkill(trainerSpell);
@@ -634,14 +641,25 @@ void PlayerbotFactory::Init()
         }
     }
 
-    for (std::vector<uint32>::iterator i = sPlayerbotAIConfig.RandomBotQuestIds.begin();
-         i != sPlayerbotAIConfig.RandomBotQuestIds.end(); ++i)
+    for (uint32 const questId : sPlayerbotAIConfig.AttunementQuests)
+        if (!sObjectMgr->GetQuestTemplate(questId))
+            LOG_ERROR("playerbots", "Playerbots.AttunementQuests: there is no quest {}", questId);
+
+    for (uint32 const questId : sPlayerbotAIConfig.RandomBotQuestIds)
     {
-        uint32 questId = *i;
+        if (!sObjectMgr->GetQuestTemplate(questId))
+        {
+            LOG_ERROR("playerbots", "Playerbots.RandomBotQuestIds: there is no quest {}", questId);
+            continue;
+        }
+
         AddPrevQuests(questId, specialQuestIds);
         specialQuestIds.remove(questId);
         specialQuestIds.push_back(questId);
     }
+    // A reload of the settings comes here again.
+    enchantSpellIdCache.clear();
+    enchantGemIdCache.clear();
     uint32 maxStoreSize = sSpellMgr->GetSpellInfoStoreSize();
     for (uint32 id = 1; id < maxStoreSize; ++id)
     {
@@ -888,11 +906,6 @@ void PlayerbotFactory::Randomize(bool incremental)
     // bot->SaveToDB(false, false);
     pmo.reset();
 
-    // pmo.emplace(PERF_MON_RNDBOT, "PlayerbotFactory_Immersive");
-    // LOG_INFO("playerbots", "Initializing immersive...");
-    // InitImmersive();
-    // pmo.reset();
-
     if (sPlayerbotAIConfig.RandomBotPreQuests)
     {
         pmo.emplace(PERF_MON_RNDBOT, "PlayerbotFactory_Quests");
@@ -921,6 +934,7 @@ void PlayerbotFactory::Randomize(bool incremental)
 
     pmo.emplace(PERF_MON_RNDBOT, "PlayerbotFactory_Talents");
     LOG_DEBUG("playerbots", "Initializing talents...");
+    RestoreTalents();
     if (!incremental || !sPlayerbotAIConfig.EquipAndSpecPersistence ||
         bot->GetLevel() < sPlayerbotAIConfig.EquipAndSpecPersistenceLevel)
     {
@@ -955,11 +969,6 @@ void PlayerbotFactory::Randomize(bool incremental)
     // bot->SaveToDB(false, false);
     pmo.reset();
 
-    // pmo.emplace(PERF_MON_RNDBOT, "PlayerbotFactory_Skills2");
-    // LOG_INFO("playerbots", "Initializing skills (step 2)...");
-    // UpdateTradeSkills();
-    // pmo.reset();
-
     pmo.emplace(PERF_MON_RNDBOT, "PlayerbotFactory_Equip");
     LOG_DEBUG("playerbots", "Initializing equipmemt...");
     if (!incremental || !sPlayerbotAIConfig.EquipAndSpecPersistence ||
@@ -970,14 +979,6 @@ void PlayerbotFactory::Randomize(bool incremental)
     }
     // bot->SaveToDB(false, false);
     pmo.reset();
-
-    // if (bot->GetLevel() >= sPlayerbotAIConfig.MinEnchantingBotLevel)
-    // {
-    //     pmo.emplace(PERF_MON_RNDBOT, "PlayerbotFactory_Enchant");
-    //     LOG_INFO("playerbots", "Initializing enchant templates...");
-    //     LoadEnchantContainer();
-    //     pmo.reset();
-    // }
 
     pmo.emplace(PERF_MON_RNDBOT, "PlayerbotFactory_Bags");
     LOG_DEBUG("playerbots", "Initializing bags...");
@@ -1016,12 +1017,6 @@ void PlayerbotFactory::Randomize(bool incremental)
         ApplyEnchantAndGemsNew();
         pmo.reset();
     }
-    // {
-    // pmo.emplace(PERF_MON_RNDBOT, "PlayerbotFactory_EnchantTemplate");
-    // LOG_INFO("playerbots", "Initializing enchant templates...");
-    // ApplyEnchantTemplate();
-    // pmo.reset();
-    // }
 
     pmo.emplace(PERF_MON_RNDBOT, "PlayerbotFactory_Consumable");
     LOG_DEBUG("playerbots", "Initializing consumables...");
@@ -1448,8 +1443,8 @@ void PlayerbotFactory::InitPetTalents()
                 // maxRank);
                 if (talentInfo->DependsOn)
                 {
-                    bot->LearnPetTalent(pet->GetGUID(), talentInfo->DependsOn,
-                                        std::min(talentInfo->DependsOnRank, bot->GetFreeTalentPoints() - 1));
+                    uint32 const rank = std::min<uint32>(talentInfo->DependsOnRank, pet->GetFreeTalentPoints() - 1);
+                    bot->LearnPetTalent(pet->GetGUID(), talentInfo->DependsOn, rank);
                 }
                 bot->LearnPetTalent(pet->GetGUID(), talentInfo->TalentID, maxRank);
                 spells_row.erase(spells_row.begin() + index);
@@ -1484,8 +1479,8 @@ void PlayerbotFactory::InitPetTalents()
                     }
                     if (talentInfo->DependsOn)
                     {
-                        bot->LearnPetTalent(pet->GetGUID(), talentInfo->DependsOn,
-                                            std::min(talentInfo->DependsOnRank, bot->GetFreeTalentPoints() - 1));
+                        uint32 const rank = std::min<uint32>(talentInfo->DependsOnRank, pet->GetFreeTalentPoints() - 1);
+                        bot->LearnPetTalent(pet->GetGUID(), talentInfo->DependsOn, rank);
                     }
                     talentID = talentInfo->TalentID;
 
@@ -1520,6 +1515,12 @@ void PlayerbotFactory::InitPet()
     Pet* pet = bot->GetPet();
 
     if (!pet && bot->GetPetStable() && bot->GetPetStable()->CurrentPet)
+        return;
+
+    // A pet that is dismissed, dead, or put away with another talent build. A new one would delete it, so the hunter of
+    // a player keeps it.
+    if (!pet && bot->GetPetStable() && bot->GetPetStable()->GetUnslottedHunterPet() &&
+        !sPlayerbotAIConfig.IsInRandomAccountList(bot->GetSession()->GetAccountId()))
         return;
 
     if (!pet)
@@ -1706,6 +1707,29 @@ void PlayerbotFactory::ClearSpells()
     }
 }
 
+// The reset takes the spells and auras of the talents that the bot keeps. LearnTalent does not give them back, because
+// the talent is still there.
+void PlayerbotFactory::RestoreTalents()
+{
+    for (auto const& [spellId, talent] : bot->GetTalentMap())
+    {
+        if (talent->State == PLAYERSPELL_REMOVED || !talent->IsInSpec(bot->GetActiveSpec()))
+            continue;
+
+        // The core does not apply a passive spell again while the bot still knows it.
+        bot->_removeTalentAurasAndSpells(spellId);
+
+        if (talent->inSpellBook)
+            bot->learnSpell(spellId);
+
+        for (SpellEffectInfo const& effect : sSpellMgr->AssertSpellInfo(spellId)->GetEffects())
+            if (effect.IsEffect(SPELL_EFFECT_LEARN_SPELL) && sSpellMgr->IsAdditionalTalentSpell(effect.TriggerSpell))
+                bot->learnSpell(effect.TriggerSpell);
+
+        bot->_addTalentAurasAndSpells(spellId);
+    }
+}
+
 void PlayerbotFactory::ResetQuests()
 {
     for (uint8 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
@@ -1738,7 +1762,8 @@ uint32 PlayerbotFactory::InitTalentsTree(bool increment /*false*/, bool use_temp
         /// @todo: match current talent with template
         specTab = AiFactory::GetPlayerSpecTab(bot);
         /// @todo: fix cat druid hardcode
-        if (bot->getClass() == CLASS_DRUID && specTab == DRUID_TAB_FERAL && bot->GetLevel() >= 20)
+        if (bot->getClass() == CLASS_DRUID && specTab == DRUID_TAB_FERAL &&
+            (bot->GetLevel() >= 20 || AiFactory::IsCatWithoutCatForm(bot)))
         {
             bool isCat = !bot->HasAura(SPELL_DRUID_THICK_HIDE);
             if (!isCat && bot->GetLevel() == 20)
@@ -1786,7 +1811,11 @@ uint32 PlayerbotFactory::InitTalentsTree(bool increment /*false*/, bool use_temp
 
     bot->SendTalentsInfoData(false);
     uint32 const specIndex = sPlayerbotAIConfig.RandomClassSpecIndex[cls][specTab];
-    sRandomPlayerbotMgr.SetValue(bot->GetGUID().GetCounter(), "specNo", specIndex + 1);
+    // A druid that keeps its talents keeps the build too: before Cat Form only that tells a cat from a bear.
+    bool const keepsTalents = !increment && !reset && total_tabs != 0;
+    if (cls != CLASS_DRUID || !keepsTalents)
+        sRandomPlayerbotMgr.SetValue(bot->GetGUID().GetCounter(), "specNo", specIndex + 1);
+
     return specIndex;
 }
 
@@ -2137,95 +2166,6 @@ bool PlayerbotFactory::CanEquipArmor(ItemTemplate const* proto)
     }
 
     return true;
-    // for (uint8 slot = 0; slot < EQUIPMENT_SLOT_END; ++slot)
-    // {
-    //     if (slot == EQUIPMENT_SLOT_TABARD || slot == EQUIPMENT_SLOT_BODY)
-    //         continue;
-
-    //     if (slot == EQUIPMENT_SLOT_OFFHAND && bot->getClass() == CLASS_ROGUE && proto->Class != ITEM_CLASS_WEAPON)
-    //         continue;
-
-    //     if (slot == EQUIPMENT_SLOT_OFFHAND && bot->getClass() == CLASS_PALADIN && proto->SubClass !=
-    //     ITEM_SUBCLASS_ARMOR_SHIELD)
-    //         continue;
-    // }
-
-    // uint8 sp = 0;
-    // uint8 ap = 0;
-    // uint8 tank = 0;
-    // for (uint8 j = 0; j < MAX_ITEM_PROTO_STATS; ++j)
-    // {
-    //     // for ItemStatValue != 0
-    //     if (!proto->ItemStat[j].ItemStatValue)
-    //         continue;
-
-    //     AddItemStats(proto->ItemStat[j].ItemStatType, sp, ap, tank);
-    // }
-
-    // return CheckItemStats(sp, ap, tank);
-}
-
-bool PlayerbotFactory::CheckItemStats(uint8 sp, uint8 ap, uint8 tank)
-{
-    switch (bot->getClass())
-    {
-        case CLASS_PRIEST:
-        case CLASS_MAGE:
-        case CLASS_WARLOCK:
-            if (!sp || ap > sp || tank > sp)
-                return false;
-            break;
-        case CLASS_PALADIN:
-        case CLASS_WARRIOR:
-            if ((!ap && !tank) || sp > ap || sp > tank)
-                return false;
-            break;
-        case CLASS_HUNTER:
-        case CLASS_ROGUE:
-            if (!ap || sp > ap || sp > tank)
-                return false;
-            break;
-        case CLASS_DEATH_KNIGHT:
-            if ((!ap && !tank) || sp > ap || sp > tank)
-                return false;
-            break;
-    }
-
-    return sp || ap || tank;
-}
-
-void PlayerbotFactory::AddItemStats(uint32 mod, uint8& sp, uint8& ap, uint8& tank)
-{
-    switch (mod)
-    {
-        case ITEM_MOD_HEALTH:
-        case ITEM_MOD_STAMINA:
-        case ITEM_MOD_MANA:
-        case ITEM_MOD_INTELLECT:
-        case ITEM_MOD_SPIRIT:
-            ++sp;
-            break;
-    }
-
-    switch (mod)
-    {
-        case ITEM_MOD_AGILITY:
-        case ITEM_MOD_STRENGTH:
-        case ITEM_MOD_HEALTH:
-        case ITEM_MOD_STAMINA:
-            ++tank;
-            break;
-    }
-
-    switch (mod)
-    {
-        case ITEM_MOD_HEALTH:
-        case ITEM_MOD_STAMINA:
-        case ITEM_MOD_AGILITY:
-        case ITEM_MOD_STRENGTH:
-            ++ap;
-            break;
-    }
 }
 
 bool PlayerbotFactory::CanEquipWeapon(ItemTemplate const* proto)
@@ -2326,149 +2266,6 @@ bool PlayerbotFactory::CanEquipItem(ItemTemplate const* proto)
 
     return true;
 }
-
-void Shuffle(std::vector<uint32>& items)
-{
-    uint32 count = items.size();
-    for (uint32 i = 0; i < count * 5; i++)
-    {
-        int i1 = urand(0, count - 1);
-        int i2 = urand(0, count - 1);
-
-        uint32 item = items[i1];
-        items[i1] = items[i2];
-        items[i2] = item;
-    }
-}
-
-// void PlayerbotFactory::InitEquipmentNew(bool incremental)
-// {
-//     if (incremental)
-//     {
-//         DestroyItemsVisitor visitor(bot);
-//         IterateItems(&visitor, (IterateItemsMask)(ITERATE_ITEMS_IN_BAGS | ITERATE_ITEMS_IN_BANK));
-//     }
-//     else
-//     {
-//     DestroyItemsVisitor visitor(bot);
-//     IterateItems(&visitor, ITERATE_ALL_ITEMS);
-//     }
-
-//     std::string const& specName = AiFactory::GetPlayerSpecName(bot);
-//     if (specName.empty())
-//         return;
-
-//     // look for upgrades
-//     for (uint8 slot = 0; slot < EQUIPMENT_SLOT_END; ++slot)
-//     {
-//         if (slot == EQUIPMENT_SLOT_TABARD && !bot->GetGuildId())
-//             continue;
-
-//         bool isUpgrade = false;
-//         bool found = false;
-//         bool noItem = false;
-//         uint32 quality = urand(ITEM_QUALITY_UNCOMMON, ITEM_QUALITY_EPIC);
-//         uint32 attempts = 10;
-//         if (urand(0, 100) < 100 * sPlayerbotAIConfig.RandomGearLoweringChance && quality > ITEM_QUALITY_NORMAL)
-//         {
-//             quality--;
-//         }
-//         // current item;
-//         Item* oldItem = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
-//         if (oldItem)
-//             isUpgrade = true;
-
-//         uint32 itemInSlot = isUpgrade ? oldItem->GetTemplate()->ItemId : 0;
-
-//         uint32 maxLevel = sPlayerbotAIConfig.RandomBotMaxLevel;
-//         if (maxLevel > sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL))
-//             maxLevel = sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL);
-
-//         uint32 minLevel = sPlayerbotAIConfig.RandomBotMinLevel;
-//         if (minLevel < sWorld->getIntConfig(CONFIG_START_PLAYER_LEVEL))
-//             minLevel = sWorld->getIntConfig(CONFIG_START_PLAYER_LEVEL);
-
-//         // test
-//         do
-//         {
-//             if (isUpgrade)
-//             {
-//                 std::vector<uint32> ids = sRandomItemMgr.GetUpgradeList(bot, specName, slot, 0, itemInSlot);
-//                 if (!ids.empty())
-//                     Shuffle(ids);
-
-//                 for (uint32 index = 0; index < ids.size(); ++index)
-//                 {
-//                     uint32 newItemId = ids[index];
-//                     if (incremental && !IsDesiredReplacement(oldItem))
-//                     {
-//                         continue;
-//                     }
-
-//                     uint16 dest;
-//                     if (!CanEquipUnseenItem(slot, dest, newItemId))
-//                         continue;
-
-//                     if (oldItem)
-//                     {
-//                         bot->RemoveItem(INVENTORY_SLOT_BAG_0, slot, true);
-//                         oldItem->DestroyForPlayer(bot);
-//                     }
-
-//                     Item* newItem = bot->EquipNewItem(dest, newItemId, true);
-//                     if (newItem)
-//                     {
-//                         newItem->AddToWorld();
-//                         newItem->AddToUpdateQueueOf(bot);
-//                         bot->AutoUnequipOffhandIfNeed();
-//                         newItem->SetOwnerGUID(bot->GetGUID());
-//                         EnchantItem(newItem);
-//                         LOG_INFO("playerbots", "Bot {} {}:{} <{}>: Equip: {}, slot: {}, Old item: {}",
-//                             bot->GetGUID().ToString().c_str(), IsAlliance(bot->getRace()) ? "A" : "H",
-//                             bot->GetLevel(), bot->GetName(), newItemId, slot, itemInSlot);
-//                         found = true;
-//                         break;
-//                     }
-//                 }
-//             }
-//             else
-//             {
-//                 std::vector<uint32> ids = sRandomItemMgr.GetUpgradeList(bot, specName, slot, quality, itemInSlot);
-//                 if (!ids.empty())
-//                     Shuffle(ids);
-
-//                 for (uint32 index = 0; index < ids.size(); ++index)
-//                 {
-//                     uint32 newItemId = ids[index];
-//                     uint16 dest;
-//                     if (!CanEquipUnseenItem(slot, dest, newItemId))
-//                         continue;
-
-//                     Item* newItem = bot->EquipNewItem(dest, newItemId, true);
-//                     if (newItem)
-//                     {
-//                         bot->AutoUnequipOffhandIfNeed();
-//                         newItem->SetOwnerGUID(bot->GetGUID());
-//                         EnchantItem(newItem);
-//                         found = true;
-//                         LOG_INFO("playerbots", "Bot {} {}:{} <{}>: Equip: {}, slot: {}",
-//                             bot->GetGUID().ToString().c_str(), IsAlliance(bot->getRace()) ? "A" : "H",
-//                             bot->GetLevel(), bot->GetName(), newItemId, slot);
-//                         break;
-//                     }
-//                 }
-//             }
-//             quality--;
-//         } while (!found && quality != ITEM_QUALITY_POOR);
-//         if (!found)
-//         {
-//             LOG_INFO("playerbots", "Bot {} {}:{} <{}>: no item for slot {}",
-//                 bot->GetGUID().ToString().c_str(), IsAlliance(bot->getRace()) ? "A" : "H", bot->GetLevel(),
-//                 bot->GetName(), slot);
-//             continue;
-//         }
-//     }
-// }
 
 // From cmangos: a random common shirt.
 void PlayerbotFactory::InitShirt()
@@ -2910,20 +2707,6 @@ void PlayerbotFactory::InitEquipment(bool incremental, bool second_chance)
     }
 }
 
-bool PlayerbotFactory::IsDesiredReplacement(Item* item)
-{
-    if (!item)
-        return true;
-
-    ItemTemplate const* proto = item->GetTemplate();
-    uint32 requiredLevel = proto->RequiredLevel;
-    if (!requiredLevel)
-        return true;
-
-    uint32 delta = 1 + (80 - bot->GetLevel()) / 10;
-    return proto->Quality < ITEM_QUALITY_RARE || (bot->GetLevel() - requiredLevel) > delta;
-}
-
 inline Item* StoreNewItemInInventorySlot(Player* player, uint32 newItemId, uint32 count)
 {
     ItemPosCountVec vDest;
@@ -2936,115 +2719,6 @@ inline Item* StoreNewItemInInventorySlot(Player* player, uint32 newItemId, uint3
 
     return nullptr;
 }
-
-// void PlayerbotFactory::InitSecondEquipmentSet()
-// {
-//     if (bot->getClass() == CLASS_MAGE || bot->getClass() == CLASS_WARLOCK || bot->getClass() == CLASS_PRIEST)
-//         return;
-
-//     std::map<uint32, std::vector<uint32>> items;
-
-//     uint32 desiredQuality = itemQuality;
-//     while (urand(0, 100) < 100 * sPlayerbotAIConfig.RandomGearLoweringChance && desiredQuality >
-//     ITEM_QUALITY_NORMAL)
-//     {
-//         desiredQuality--;
-//     }
-
-//     ItemTemplateContainer const* itemTemplate = sObjectMgr->GetItemTemplateStore();
-//     do
-//     {
-//         for (auto const& itr : *itemTemplate)
-//         {
-//             ItemTemplate const* proto = &itr.second;
-//             if (!proto)
-//                 continue;
-//             if (!CanEquipItem(proto, desiredQuality))
-//                 continue;
-
-//             if (proto->Class == ITEM_CLASS_WEAPON)
-//             {
-//                 //if (!CanEquipWeapon(proto))
-//                 //    continue;
-
-//                 if (sRandomItemMgr.HasStatWeight(proto->ItemId))
-//                 {
-//                     if (!sRandomItemMgr.GetLiveStatWeight(bot, proto->ItemId))
-//                         continue;
-//                 }
-
-//                 Item* existingItem = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
-//                 if (existingItem)
-//                 {
-//                     switch (existingItem->GetTemplate()->SubClass)
-//                     {
-//                         case ITEM_SUBCLASS_WEAPON_AXE:
-//                         case ITEM_SUBCLASS_WEAPON_DAGGER:
-//                         case ITEM_SUBCLASS_WEAPON_FIST:
-//                         case ITEM_SUBCLASS_WEAPON_MACE:
-//                         case ITEM_SUBCLASS_WEAPON_SWORD:
-//                             if (proto->SubClass == ITEM_SUBCLASS_WEAPON_AXE || proto->SubClass ==
-//                             ITEM_SUBCLASS_WEAPON_DAGGER || proto->SubClass == ITEM_SUBCLASS_WEAPON_FIST ||
-//                                 proto->SubClass == ITEM_SUBCLASS_WEAPON_MACE || proto->SubClass ==
-//                                 ITEM_SUBCLASS_WEAPON_SWORD) continue;
-//                             break;
-//                         default:
-//                             if (proto->SubClass != ITEM_SUBCLASS_WEAPON_AXE && proto->SubClass !=
-//                             ITEM_SUBCLASS_WEAPON_DAGGER && proto->SubClass != ITEM_SUBCLASS_WEAPON_FIST &&
-//                                 proto->SubClass != ITEM_SUBCLASS_WEAPON_MACE && proto->SubClass !=
-//                                 ITEM_SUBCLASS_WEAPON_SWORD) continue;
-//                             break;
-//                     }
-//                 }
-//             }
-//             else if (proto->Class == ITEM_CLASS_ARMOR && proto->SubClass == ITEM_SUBCLASS_ARMOR_SHIELD)
-//             {
-//                 //if (!CanEquipArmor(proto))
-//                 //    continue;
-
-//                 if (sRandomItemMgr.HasStatWeight(proto->ItemId))
-//                 {
-//                     if (!sRandomItemMgr.GetLiveStatWeight(bot, proto->ItemId))
-//                         continue;
-//                 }
-
-//                 if (Item* existingItem = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND))
-//                     if (existingItem->GetTemplate()->SubClass == ITEM_SUBCLASS_ARMOR_SHIELD)
-//                         continue;
-//             }
-//             else
-//                 continue;
-
-//             items[proto->Class].push_back(itr.first);
-//         }
-//     } while (items[ITEM_CLASS_ARMOR].empty() && items[ITEM_CLASS_WEAPON].empty() && desiredQuality-- >
-//     ITEM_QUALITY_NORMAL);
-
-//     for (std::map<uint32, std::vector<uint32>>::iterator i = items.begin(); i != items.end(); ++i)
-//     {
-//         std::vector<uint32>& ids = i->second;
-//         if (ids.empty())
-//         {
-//             LOG_DEBUG("playerbots",   "{}: no items to make second equipment set for slot {}",
-//             bot->GetName().c_str(), i->first); continue;
-//         }
-
-//         for (uint32 attempts = 0; attempts < 15; attempts++)
-//         {
-//             uint32 index = urand(0, ids.size() - 1);
-//             uint32 newItemId = ids[index];
-
-//             if (Item* newItem = StoreNewItemInInventorySlot(bot, newItemId, 1))
-//             {
-//                 newItem->SetOwnerGUID(bot->GetGUID());
-//                 EnchantItem(newItem);
-//                 newItem->AddToWorld();
-//                 newItem->AddToUpdateQueueOf(bot);
-//                 break;
-//             }
-//         }
-//     }
-// }
 
 void PlayerbotFactory::InitBags(bool destroyOld)
 {
@@ -3059,11 +2733,11 @@ void PlayerbotFactory::InitBags(bool destroyOld)
         if (!CanEquipUnseenItem(slot, dest, newItemId))
             continue;
 
-        if (old_bag && destroyOld)
-            bot->DestroyItem(INVENTORY_SLOT_BAG_0, slot, true);
+        if (old_bag && !destroyOld)
+            continue;
 
         if (old_bag)
-            continue;
+            bot->DestroyItem(INVENTORY_SLOT_BAG_0, slot, true);
 
         bot->EquipNewItem(dest, newItemId, true);
         // if (newItem)
@@ -3072,96 +2746,6 @@ void PlayerbotFactory::InitBags(bool destroyOld)
         //     newItem->AddToUpdateQueueOf(bot);
         // }
     }
-}
-
-void PlayerbotFactory::EnchantItem(Item* item)
-{
-    if (bot->GetLevel() < sPlayerbotAIConfig.MinEnchantingBotLevel)
-        return;
-
-    if (urand(0, 100) < 100 * sPlayerbotAIConfig.RandomGearLoweringChance)
-        return;
-
-    ItemTemplate const* proto = item->GetTemplate();
-    uint32 itemLevel = proto->ItemLevel;
-
-    std::vector<uint32> ids;
-
-    for (uint32 id = 1; id < sSpellMgr->GetSpellInfoStoreSize(); ++id)
-    {
-        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(id);
-        if (!spellInfo)
-            continue;
-
-        uint32 requiredLevel = spellInfo->BaseLevel;
-        if (requiredLevel && (requiredLevel > itemLevel || requiredLevel < itemLevel - 35))
-            continue;
-
-        if (spellInfo->MaxLevel && level > spellInfo->MaxLevel)
-            continue;
-
-        uint32 spellLevel = spellInfo->SpellLevel;
-        if (spellLevel && (spellLevel > level || spellLevel < level - 10))
-            continue;
-
-        for (uint8 j = 0; j < MAX_SPELL_EFFECTS; ++j)
-        {
-            if (spellInfo->Effects[j].Effect != SPELL_EFFECT_ENCHANT_ITEM)
-                continue;
-
-            uint32 enchant_id = spellInfo->Effects[j].MiscValue;
-            if (!enchant_id)
-                continue;
-
-            SpellItemEnchantmentEntry const* enchant = sSpellItemEnchantmentStore.LookupEntry(enchant_id);
-            if (!enchant || enchant->slot != PERM_ENCHANTMENT_SLOT)
-                continue;
-
-            SpellInfo const* enchantSpell = sSpellMgr->GetSpellInfo(enchant->spellid[0]);
-            if (!enchantSpell || (enchantSpell->SpellLevel && enchantSpell->SpellLevel > level))
-                continue;
-
-            uint8 sp = 0;
-            uint8 ap = 0;
-            uint8 tank = 0;
-            for (uint8 i = 0; i < MAX_SPELL_ITEM_ENCHANTMENT_EFFECTS; ++i)
-            {
-                if (enchant->type[i] != ITEM_ENCHANTMENT_TYPE_STAT)
-                    continue;
-
-                AddItemStats(enchant->spellid[i], sp, ap, tank);
-            }
-
-            if (!CheckItemStats(sp, ap, tank))
-                continue;
-
-            if (enchant->EnchantmentCondition && !bot->EnchantmentFitsRequirements(enchant->EnchantmentCondition, -1))
-                continue;
-
-            if (!item->IsFitToSpellRequirements(spellInfo))
-                continue;
-
-            ids.push_back(enchant_id);
-        }
-    }
-
-    if (ids.empty())
-    {
-        LOG_DEBUG("playerbots", "{}: no enchantments found for item {}", bot->GetName().c_str(),
-                  item->GetTemplate()->ItemId);
-        return;
-    }
-
-    uint32 index = urand(0, ids.size() - 1);
-    uint32 id = ids[index];
-
-    SpellItemEnchantmentEntry const* enchant = sSpellItemEnchantmentStore.LookupEntry(id);
-    if (!enchant)
-        return;
-
-    bot->ApplyEnchantment(item, PERM_ENCHANTMENT_SLOT, false);
-    item->SetEnchantment(PERM_ENCHANTMENT_SLOT, id, 0, 0, bot->GetGUID());
-    bot->ApplyEnchantment(item, PERM_ENCHANTMENT_SLOT, true);
 }
 
 bool PlayerbotFactory::CanEquipUnseenItem(uint8 slot, uint16& dest, uint32 item)
@@ -3176,10 +2760,10 @@ bool PlayerbotFactory::CanEquipUnseenItem(uint8 slot, uint16& dest, uint32 item)
                   : bot->CanEquipItem(slot, dest, trialItem.get(), true, true)) == EQUIP_ERR_OK;
 }
 
-void PlayerbotFactory::InitTradeSkills()
+bool PlayerbotFactory::InitTradeSkills()
 {
-    if (!sRandomPlayerbotMgr.IsRandomBot(bot))
-        return;
+    if (!HasGivenProfessions(bot))
+        return false;
 
     uint32 const maxPrimaryTradeSkills =
         std::min<uint32>(2, sWorld->getIntConfig(CONFIG_MAX_PRIMARY_TRADE_SKILL));
@@ -3223,7 +2807,12 @@ void PlayerbotFactory::InitTradeSkills()
         return std::find(knownPrimarySkills.begin(), knownPrimarySkills.end(), skillId) != knownPrimarySkills.end();
     };
 
-    if (knownPrimarySkills.empty())
+    // The bots of "addclass" once learned the first two professions of the trainers, and never used them.
+    constexpr uint32 UNUSED_SKILL = 10;
+    bool const areUnused = sRandomPlayerbotMgr.IsAddclassBot(bot) &&
+                           std::ranges::all_of(knownPrimarySkills, [this](uint16 skillId)
+                                               { return bot->GetPureSkillValue(skillId) < UNUSED_SKILL; });
+    if (knownPrimarySkills.empty() || areUnused)
     {
         // A full randomization clears skills before this method. Keep a valid stored assignment stable and relearn it.
         addPrimarySkill(firstSkill);
@@ -3305,6 +2894,7 @@ void PlayerbotFactory::InitTradeSkills()
                                 ? maxPrimaryTradeSkills - selectedPrimaryStarterSpells
                                 : 0));
 
+    bool hasNewProfession = false;
     for (uint16 skillId : skillsToLearn)
     {
         uint32 const spellId = GetProfessionStarterSpell(skillId);
@@ -3315,6 +2905,7 @@ void PlayerbotFactory::InitTradeSkills()
             continue;
 
         bot->learnSpell(spellId, false);
+        hasNewProfession = true;
     }
 
     for (uint16 skillId : skillsToLearn)
@@ -3326,6 +2917,7 @@ void PlayerbotFactory::InitTradeSkills()
                                 : 0));
 
     InitTradeSpecializations();
+    return hasNewProfession;
 }
 
 void PlayerbotFactory::InitTradeSpecializations()
@@ -3505,18 +3097,13 @@ bool PlayerbotFactory::InitBlacksmithingSpecialization()
     }
 }
 
-void PlayerbotFactory::UpdateTradeSkills()
-{
-    for (uint32 i = 0; i < sizeof(tradeSkills) / sizeof(uint32); ++i)
-    {
-        if (bot->GetSkillValue(tradeSkills[i]) == 1)
-            bot->SetSkill(tradeSkills[i], 0, 0, 0);
-    }
-}
-
 void PlayerbotFactory::InitRiding()
 {
-    bot->SetSkill(SKILL_RIDING, 0, 0, 0);
+    // A random bot can come to a lower level. The character of a player keeps what it paid for: with the skill the core
+    // takes the spells too.
+    if (sPlayerbotAIConfig.IsInRandomAccountList(bot->GetSession()->GetAccountId()))
+        bot->SetSkill(SKILL_RIDING, 0, 0, 0);
+
     if (bot->GetLevel() >= sPlayerbotAIConfig.UseGroundMountAtMinLevel)
         bot->learnSpell(33388);
     if (bot->GetLevel() >= sPlayerbotAIConfig.UseFastGroundMountAtMinLevel)
@@ -3764,6 +3351,7 @@ bool PlayerbotFactory::CanLearnFrom(Player* bot, Trainer::Trainer const* trainer
 
 void PlayerbotFactory::InitAvailableSpells()
 {
+    bool const hasGivenProfessions = HasGivenProfessions(bot);
     for (uint32 trainerId : GetTrainerIds(bot))
     {
         Trainer::Trainer* trainer = sObjectMgr->GetTrainer(trainerId);
@@ -3781,6 +3369,12 @@ void PlayerbotFactory::InitAvailableSpells()
 
             if (!trainer->CanTeachSpell(bot, trainerSpell))
                 continue;
+
+            // A player chooses the professions of its own character.
+            if (!hasGivenProfessions && trainer->GetTrainerType() == Trainer::Type::Tradeskill)
+                if (uint16 const skillId = GetTrainerSpellTradeSkill(trainerSpell);
+                    IsPrimaryTradeSkill(skillId) && !bot->HasSkill(skillId))
+                    continue;
 
             if (trainerSpell->IsCastable())
                 bot->CastSpell(bot, trainerSpell->SpellId, true);
@@ -3889,14 +3483,46 @@ void PlayerbotFactory::InitClassSpells()
     }
 }
 
+// The item with the lowest level, and then the lowest skill, that teaches a spell. Null when no item does.
+static ItemTemplate const* GetItemTeachingSpell(uint32 spellId)
+{
+    static std::unordered_map<uint32, ItemTemplate const*> const TEACHERS = []
+    {
+        std::unordered_map<uint32, ItemTemplate const*> found;
+        for (auto const& [entry, proto] : *sObjectMgr->GetItemTemplateStore())
+        {
+            for (auto const& itemSpell : proto.Spells)
+            {
+                if (itemSpell.SpellTrigger != ITEM_SPELLTRIGGER_LEARN_SPELL_ID || itemSpell.SpellId <= 0)
+                    continue;
+
+                auto [itr, isNew] = found.try_emplace(uint32(itemSpell.SpellId), &proto);
+                if (!isNew && std::tie(proto.RequiredLevel, proto.RequiredSkillRank) <
+                                  std::tie(itr->second->RequiredLevel, itr->second->RequiredSkillRank))
+                    itr->second = &proto;
+            }
+        }
+
+        return found;
+    }();
+
+    auto const itr = TEACHERS.find(spellId);
+    return itr != TEACHERS.end() ? itr->second : nullptr;
+}
+
 void PlayerbotFactory::InitSpecialSpells()
 {
-    for (std::vector<uint32>::iterator i = sPlayerbotAIConfig.RandomBotSpellIds.begin();
-         i != sPlayerbotAIConfig.RandomBotSpellIds.end(); ++i)
+    for (uint32 const spellId : sPlayerbotAIConfig.RandomBotSpellIds)
     {
-        uint32 spellId = *i;
+        // What an item teaches (Cold Weather Flying) needs the level and the skill of that item.
+        if (ItemTemplate const* teacher = GetItemTeachingSpell(spellId))
+            if (bot->GetLevel() < teacher->RequiredLevel ||
+                (teacher->RequiredSkill && bot->GetSkillValue(teacher->RequiredSkill) < teacher->RequiredSkillRank))
+                continue;
+
         bot->learnSpell(spellId);
     }
+
     // to leave DK starting area
     if (bot->getClass() == CLASS_DEATH_KNIGHT)
     {
@@ -4091,6 +3717,9 @@ ObjectGuid PlayerbotFactory::GetRandomBot()
 void PlayerbotFactory::AddPrevQuests(uint32 questId, std::list<uint32>& questIds)
 {
     Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+    if (!quest)
+        return;
+
     for (Quest::PrevQuests::const_iterator iter = quest->prevQuests.begin(); iter != quest->prevQuests.end(); ++iter)
     {
         uint32 prevId = abs(*iter);
@@ -4106,6 +3735,8 @@ void PlayerbotFactory::InitQuests(std::list<uint32>& questMap, bool withRewardIt
     {
         uint32 questId = *i;
         Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        if (!quest)
+            continue;
 
         if (!bot->SatisfyQuestClass(quest, false) || quest->GetMinLevel() > bot->GetLevel() ||
             !bot->SatisfyQuestRace(quest, false))
@@ -4168,26 +3799,14 @@ void PlayerbotFactory::ClearAllItems()
     IterateItems(&visitor, ITERATE_ALL_ITEMS);
 }
 
-static void DestroyObsoleteAmmo(Player* bot, ItemTemplate const* ammo)
+// All arrows and bullets in the bags.
+static std::vector<Item*> GetAmmoInBags(Player* bot)
 {
-    std::vector<Item*> obsolete;
-    auto const collect = [&](Item* item)
+    std::vector<Item*> ammo;
+    auto const collect = [&ammo](Item* item)
     {
-        ItemTemplate const* proto = item->GetTemplate();
-        if (proto->Class != ITEM_CLASS_PROJECTILE || proto->ItemId == ammo->ItemId)
-            return;
-
-        if (proto->SubClass != ammo->SubClass)
-        {
-            obsolete.push_back(item);
-            return;
-        }
-
-        // Ranked as in RandomItemMgr::BuildCacheAmmo(); ammo above the stocked kind can only come from a player
-        uint32 const stack = proto->GetMaxStackSize();
-        uint32 const ammoStack = ammo->GetMaxStackSize();
-        if (stack < ammoStack || (stack == ammoStack && proto->ItemLevel <= ammo->ItemLevel))
-            obsolete.push_back(item);
+        if (item->GetTemplate()->Class == ITEM_CLASS_PROJECTILE)
+            ammo.push_back(item);
     };
 
     for (uint8 slot = INVENTORY_SLOT_ITEM_START; slot < INVENTORY_SLOT_ITEM_END; ++slot)
@@ -4200,8 +3819,43 @@ static void DestroyObsoleteAmmo(Player* bot, ItemTemplate const* ammo)
                 if (Item* item = bag->GetItemByPos(slot))
                     collect(item);
 
-    for (Item* item : obsolete)
-        bot->DestroyItem(item->GetBagSlot(), item->GetSlot(), true);
+    return ammo;
+}
+
+static void DestroyObsoleteAmmo(Player* bot, ItemTemplate const* ammo)
+{
+    for (Item* item : GetAmmoInBags(bot))
+    {
+        ItemTemplate const* proto = item->GetTemplate();
+        if (proto->ItemId == ammo->ItemId)
+            continue;
+
+        // Ranked as in RandomItemMgr::BuildCacheAmmo(); ammo above the stocked kind can only come from a player
+        uint32 const stack = proto->GetMaxStackSize();
+        uint32 const ammoStack = ammo->GetMaxStackSize();
+        if (proto->SubClass != ammo->SubClass || stack < ammoStack ||
+            (stack == ammoStack && proto->ItemLevel <= ammo->ItemLevel))
+            bot->DestroyItem(item->GetBagSlot(), item->GetSlot(), true);
+    }
+}
+
+// The bot shoots with the best that it has, so also with what a player gave it.
+static void UseBestAmmo(Player* bot, uint32 subClass)
+{
+    auto const damage = [](ItemTemplate const* proto)
+    { return proto->Damage[0].DamageMin + proto->Damage[0].DamageMax; };
+
+    ItemTemplate const* best = nullptr;
+    for (Item const* item : GetAmmoInBags(bot))
+    {
+        ItemTemplate const* proto = item->GetTemplate();
+        if (proto->SubClass == subClass && (!best || damage(proto) > damage(best)) &&
+            bot->CanUseAmmo(proto->ItemId) == EQUIP_ERR_OK)
+            best = proto;
+    }
+
+    if (best)
+        bot->SetAmmo(best->ItemId);
 }
 
 void PlayerbotFactory::InitAmmo(bool destroysOld)
@@ -4240,7 +3894,8 @@ void PlayerbotFactory::InitAmmo(bool destroysOld)
     if (!ammoProto)
         return;
 
-    if (destroysOld)
+    // The character of a player keeps what is in its bags.
+    if (destroysOld && sPlayerbotAIConfig.IsInRandomAccountList(bot->GetSession()->GetAccountId()))
         DestroyObsoleteAmmo(bot, ammoProto);
 
     uint32 count = bot->GetItemCount(entry);
@@ -4248,7 +3903,7 @@ void PlayerbotFactory::InitAmmo(bool destroysOld)
 
     if (count < maxCount)
     {
-        // Stock as much as fits: each stack destroyed above has freed a slot for a full stack of the new ammo
+        // Stock as much as fits: each stack destroyed above has freed a slot for a full stack of the new ammo.
         ItemPosCountVec dest;
         bot->CanStoreNewItem(INVENTORY_SLOT_BAG_0, NULL_SLOT, dest, entry, maxCount - count);
         if (!dest.empty())
@@ -4258,7 +3913,7 @@ void PlayerbotFactory::InitAmmo(bool destroysOld)
         }
     }
 
-    bot->SetAmmo(entry);
+    UseBestAmmo(bot, subClass);
 }
 
 uint32 PlayerbotFactory::CalcMixedGearScore(uint32 gs, uint32 quality)
@@ -4323,7 +3978,7 @@ void PlayerbotFactory::InitMounts()
             break;
         case RACE_NIGHTELF:
             slow = {10789, 8394, 10793};
-            fast = {23219, 23220, 63637};
+            fast = {23219, 23338, 63637};
             break;
         case RACE_UNDEAD_PLAYER:
             slow = {17463, 17464, 17462};
@@ -4346,8 +4001,8 @@ void PlayerbotFactory::InitMounts()
             fast = {35713, 35712, 35714};
             break;
         case RACE_BLOODELF:
-            slow = {33660, 35020, 35022, 35018};
-            fast = {35025, 35025, 35027};
+            slow = {34795, 35020, 35022, 35018};
+            fast = {33660, 35025, 35027};
             break;
         default:
             if (bot->GetTeamId() == TEAM_HORDE)
@@ -4445,7 +4100,7 @@ void PlayerbotFactory::InitPotions()
     {
         uint32 effect = effects[i];
 
-        if (effect == SPELL_EFFECT_ENERGIZE && !bot->GetPower(POWER_MANA))
+        if (effect == SPELL_EFFECT_ENERGIZE && !bot->GetMaxPower(POWER_MANA))
             continue;
 
         FindPotionVisitor visitor(bot, effect);
@@ -4675,7 +4330,8 @@ void PlayerbotFactory::InitReagents()
                 if (level >= 20)
                     items.push_back({5177, 1});  // Water Totem
             }
-            else
+            // Not from the character of a player.
+            else if (sPlayerbotAIConfig.IsInRandomAccountList(bot->GetSession()->GetAccountId()))
             {
                 ItemIds totemIds = {5175, 5176, 5177, 5178};
                 FindItemByIdsVisitor totemVisitor(totemIds);
@@ -4956,15 +4612,15 @@ uint8 PlayerbotFactory::GetGlyphTab(Player* bot)
     // Druid PvE/PvP exceptions
     if (bot->getClass() == CLASS_DRUID)
     {
+        // Feral PvP (spec index 5): If the bot has the Primal Tenacity talent. Before cat PvE: it has no Thick Hide.
+        if (bot->HasAura(SPELL_PRIMAL_TENACITY))
+            tab = 5;
         // Cat PvE (spec index 3): If the bot is Feral spec, level 20 or higher, and does NOT have the Thick Hide talent
-        if (tab == DRUID_TAB_FERAL && bot->GetLevel() >= 20 && !bot->HasAura(SPELL_DRUID_THICK_HIDE))
+        else if (tab == DRUID_TAB_FERAL && bot->GetLevel() >= 20 && !bot->HasAura(SPELL_DRUID_THICK_HIDE))
             tab = 3;
         // Balance PvP (spec index 4): If the bot has the Owlkin Frenzy talent
         else if (bot->HasAura(SPELL_OWLKIN_FRENZY))
             tab = 4;
-        // Feral PvP (spec index 5): If the bot has the Primal Tenacity talent
-        else if (bot->HasAura(SPELL_PRIMAL_TENACITY))
-            tab = 5;
         // Resto PvP (spec index 6): If the bot has the Improved Barkskin talent
         else if (bot->HasAura(SPELL_IMPROVED_BARKSKIN))
             tab = 6;
@@ -5086,7 +4742,7 @@ void PlayerbotFactory::InitGlyphs(bool increment)
         {
             uint32 itemId = sPlayerbotAIConfig.ParsedSpecGlyph[cls][tab][slotIndex];
             ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
-            if (proto->Class != ITEM_CLASS_GLYPH)
+            if (!proto || proto->Class != ITEM_CLASS_GLYPH)
                 continue;
 
             if ((proto->AllowableClass & bot->getClassMask()) == 0 || (proto->AllowableRace & bot->getRaceMask()) == 0)
@@ -5170,13 +4826,6 @@ void PlayerbotFactory::InitGlyphs(bool increment)
 
 void PlayerbotFactory::CancelAuras() { bot->RemoveAllAuras(); }
 
-void PlayerbotFactory::InitInventory()
-{
-    InitInventoryTrade();
-    InitInventoryEquip();
-    InitInventorySkill();
-}
-
 std::vector<uint32> PlayerbotFactory::GetProfessionTools(Player* bot)
 {
     std::vector<uint32> tools;
@@ -5225,89 +4874,6 @@ Item* PlayerbotFactory::StoreItem(uint32 itemId, uint32 count)
         return nullptr;
 
     return bot->StoreNewItem(sDest, itemId, true, Item::GenerateItemRandomPropertyId(itemId));
-}
-
-void PlayerbotFactory::InitInventoryTrade()
-{
-    uint32 itemId = sRandomItemMgr.GetRandomTrade(level);
-    if (!itemId)
-    {
-        LOG_ERROR("playerbots", "No trade items available for bot {} ({} level)", bot->GetName().c_str(),
-                  bot->GetLevel());
-        return;
-    }
-
-    ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
-    if (!proto)
-        return;
-
-    uint32 count = 1, stacks = 1;
-    switch (proto->Quality)
-    {
-        case ITEM_QUALITY_NORMAL:
-            count = proto->GetMaxStackSize();
-            stacks = urand(1, 3);
-            break;
-        case ITEM_QUALITY_UNCOMMON:
-            stacks = 1;
-            int maxStackSize = proto->GetMaxStackSize() / 2;
-            uint32 max = std::max(1, maxStackSize);
-            count = urand(1, max);
-            break;
-    }
-
-    for (uint32 i = 0; i < stacks; i++)
-        StoreItem(itemId, count);
-}
-
-void PlayerbotFactory::InitInventoryEquip()
-{
-    std::vector<uint32> ids;
-
-    uint32 desiredQuality = itemQuality;
-    if (urand(0, 100) < 100 * sPlayerbotAIConfig.RandomGearLoweringChance && desiredQuality > ITEM_QUALITY_NORMAL)
-    {
-        desiredQuality--;
-    }
-
-    ItemTemplateContainer const* itemTemplates = sObjectMgr->GetItemTemplateStore();
-    for (auto const& itr : *itemTemplates)
-    {
-        ItemTemplate const* proto = &itr.second;
-        if (!proto)
-            continue;
-
-        if ((proto->Class != ITEM_CLASS_ARMOR && proto->Class != ITEM_CLASS_WEAPON) ||
-            (proto->Bonding == BIND_WHEN_PICKED_UP || proto->Bonding == BIND_WHEN_USE))
-            continue;
-
-        if (proto->Class == ITEM_CLASS_ARMOR && !CanEquipArmor(proto))
-            continue;
-
-        if (proto->Class == ITEM_CLASS_WEAPON && !CanEquipWeapon(proto))
-            continue;
-
-        if (proto->Quality != desiredQuality)
-            continue;
-
-        if (!CanEquipItem(proto))
-            continue;
-
-        ids.push_back(itr.first);
-    }
-
-    uint32 maxCount = urand(0, 3);
-    uint32 count = 0;
-    for (uint32 attempts = 0; attempts < 15; attempts++)
-    {
-        uint32 index = urand(0, ids.size() - 1);
-        if (index >= ids.size())
-            continue;
-
-        uint32 itemId = ids[index];
-        if (StoreItem(itemId, 1) && count++ >= maxCount)
-            break;
-    }
 }
 
 void PlayerbotFactory::InitGuild()
@@ -5375,194 +4941,6 @@ void PlayerbotFactory::InitTabard()
         bot->EquipNewItem(dest, itemId, true);
         return;
     }
-}
-
-void PlayerbotFactory::InitImmersive()
-{
-    uint32 owner = bot->GetGUID().GetCounter();
-    std::map<Stats, uint32> percentMap;
-
-    bool initialized = false;
-    for (uint32 i = STAT_STRENGTH; i < MAX_STATS; ++i)
-    {
-        Stats type = (Stats)i;
-
-        std::ostringstream name;
-        name << "immersive_stat_" << i;
-
-        uint32 value = sRandomPlayerbotMgr.GetValue(owner, name.str());
-        if (value)
-            initialized = true;
-
-        percentMap[type] = value;
-    }
-
-    if (!initialized)
-    {
-        switch (bot->getClass())
-        {
-            case CLASS_DRUID:
-            case CLASS_SHAMAN:
-                percentMap[STAT_STRENGTH] = 10;
-                percentMap[STAT_INTELLECT] = 10;
-                percentMap[STAT_SPIRIT] = 20;
-                percentMap[STAT_AGILITY] = 30;
-                percentMap[STAT_STAMINA] = 30;
-                break;
-            case CLASS_PALADIN:
-                percentMap[STAT_STRENGTH] = 10;
-                percentMap[STAT_INTELLECT] = 10;
-                percentMap[STAT_SPIRIT] = 20;
-                percentMap[STAT_AGILITY] = 50;
-                percentMap[STAT_STAMINA] = 10;
-                break;
-            case CLASS_WARRIOR:
-                percentMap[STAT_STRENGTH] = 10;
-                percentMap[STAT_SPIRIT] = 20;
-                percentMap[STAT_AGILITY] = 50;
-                percentMap[STAT_STAMINA] = 20;
-                break;
-            case CLASS_ROGUE:
-            case CLASS_HUNTER:
-                percentMap[STAT_SPIRIT] = 40;
-                percentMap[STAT_AGILITY] = 50;
-                percentMap[STAT_STAMINA] = 10;
-                break;
-            case CLASS_MAGE:
-                percentMap[STAT_INTELLECT] = 50;
-                percentMap[STAT_SPIRIT] = 40;
-                percentMap[STAT_STAMINA] = 10;
-                break;
-            case CLASS_PRIEST:
-                percentMap[STAT_INTELLECT] = 50;
-                percentMap[STAT_SPIRIT] = 40;
-                percentMap[STAT_STAMINA] = 10;
-                break;
-            case CLASS_WARLOCK:
-                percentMap[STAT_INTELLECT] = 50;
-                percentMap[STAT_SPIRIT] = 10;
-                percentMap[STAT_STAMINA] = 40;
-                break;
-        }
-
-        for (uint8 i = 0; i < 5; i++)
-        {
-            Stats from = (Stats)urand(STAT_STRENGTH, MAX_STATS - 1);
-            Stats to = (Stats)urand(STAT_STRENGTH, MAX_STATS - 1);
-            int32 delta = urand(0, 5 + bot->GetLevel() / 3);
-            if (from != to && static_cast<int32>(percentMap[to]) + delta <= 100 &&
-                static_cast<int32>(percentMap[from]) - delta >= 0)
-            {
-                percentMap[to] += delta;
-                percentMap[from] -= delta;
-            }
-        }
-
-        for (uint8 i = STAT_STRENGTH; i < MAX_STATS; ++i)
-        {
-            Stats type = (Stats)i;
-
-            std::ostringstream name;
-            name << "immersive_stat_" << i;
-            sRandomPlayerbotMgr.SetValue(owner, name.str(), percentMap[type]);
-        }
-    }
-}
-
-void PlayerbotFactory::ApplyEnchantTemplate()
-{
-    uint8 tab = AiFactory::GetPlayerSpecTab(bot);
-
-    switch (bot->getClass())
-    {
-        case CLASS_WARRIOR:
-            if (tab == 2)
-                ApplyEnchantTemplate(12);
-            else if (tab == 1)
-                ApplyEnchantTemplate(11);
-            else
-                ApplyEnchantTemplate(10);
-            break;
-        case CLASS_DRUID:
-            if (tab == 2)
-                ApplyEnchantTemplate(112);
-            else if (tab == 0)
-                ApplyEnchantTemplate(110);
-            else
-                ApplyEnchantTemplate(111);
-            break;
-        case CLASS_SHAMAN:
-            if (tab == 0)
-                ApplyEnchantTemplate(70);
-            else if (tab == 2)
-                ApplyEnchantTemplate(71);
-            else
-                ApplyEnchantTemplate(72);
-            break;
-        case CLASS_PALADIN:
-            if (tab == 0)
-                ApplyEnchantTemplate(20);
-            else if (tab == 2)
-                ApplyEnchantTemplate(22);
-            else if (tab == 1)
-                ApplyEnchantTemplate(21);
-            break;
-        case CLASS_HUNTER:
-            ApplyEnchantTemplate(30);
-            break;
-        case CLASS_ROGUE:
-            ApplyEnchantTemplate(40);
-            break;
-        case CLASS_MAGE:
-            ApplyEnchantTemplate(80);
-            break;
-        case CLASS_WARLOCK:
-            ApplyEnchantTemplate(90);
-            break;
-        case CLASS_PRIEST:
-            ApplyEnchantTemplate(50);
-            break;
-    }
-}
-
-void PlayerbotFactory::ApplyEnchantTemplate(uint8 spec)
-{
-    for (EnchantContainer::const_iterator itr = GetEnchantContainerBegin(); itr != GetEnchantContainerEnd(); ++itr)
-        if ((*itr).ClassId == bot->getClass() && (*itr).SpecId == spec)
-        {
-            uint32 spellid = (*itr).SpellId;
-            uint32 slot = (*itr).SlotId;
-            Item* pItem = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
-            if (!pItem || !pItem->IsInWorld() || !pItem->GetOwner() || !pItem->GetOwner()->IsInWorld() ||
-                !pItem->GetOwner()->GetSession())
-                return;
-
-            SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellid);
-            if (!spellInfo)
-                return;
-
-            uint32 enchantid = spellInfo->Effects[0].MiscValue;
-            if (!enchantid)
-            {
-                // LOG_ERROR("playerbots", "{}: Invalid enchantid ", enchantid, " report to devs",
-                // bot->GetName().c_str());
-                return;
-            }
-
-            if (!((1 << pItem->GetTemplate()->SubClass) & spellInfo->EquippedItemSubClassMask) &&
-                !((1 << pItem->GetTemplate()->InventoryType) & spellInfo->EquippedItemInventoryTypeMask))
-            {
-                // LOG_ERROR("playerbots", "{}: items could not be enchanted, wrong item type equipped",
-                // bot->GetName().c_str());
-                return;
-            }
-
-            bot->ApplyEnchantment(pItem, PERM_ENCHANTMENT_SLOT, false);
-            pItem->SetEnchantment(PERM_ENCHANTMENT_SLOT, enchantid, 0, 0);
-            bot->ApplyEnchantment(pItem, PERM_ENCHANTMENT_SLOT, true);
-        }
-    // botAI->EnchantItemT((*itr).SpellId, (*itr).SlotId);
-    // const SpellItemEnchantmentEntry* a = sSpellItemEnchantmentStore.LookupEntry(1);
 }
 
 void PlayerbotFactory::ApplyEnchantAndGemsNew(bool /*destroyOld*/)
@@ -5838,28 +5216,6 @@ std::vector<InventoryType> PlayerbotFactory::GetPossibleInventoryTypeListBySlot(
             break;
     }
     return ret;
-}
-
-void PlayerbotFactory::LoadEnchantContainer()
-{
-    m_EnchantContainer.clear();
-
-    PlayerbotsDatabasePreparedStatement* stmt = PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_SEL_ENCHANTS);
-    if (PreparedQueryResult result = PlayerbotsDatabase.Query(stmt))
-    {
-        do
-        {
-            Field* fields = result->Fetch();
-
-            EnchantTemplate pEnchant;
-            pEnchant.ClassId = fields[0].Get<uint8>();
-            pEnchant.SpecId = fields[1].Get<uint8>();
-            pEnchant.SpellId = fields[2].Get<uint32>();
-            pEnchant.SlotId = fields[3].Get<uint8>();
-
-            m_EnchantContainer.push_back(std::move(pEnchant));
-        } while (result->NextRow());
-    }
 }
 
 void PlayerbotFactory::IterateItems(IterateItemsVisitor* visitor, IterateItemsMask mask)

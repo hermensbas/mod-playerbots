@@ -450,6 +450,16 @@ bool TameAction::CreateAndSetPet(uint32 creatureEntry)
         return false;
     }
 
+    // The new pet replaces the old one, with its name and its talents. The hunter of a player keeps it.
+    PetStable const* stable = bot->GetPetStable();
+    if (stable && (stable->CurrentPet || stable->GetUnslottedHunterPet()) &&
+        !sPlayerbotAIConfig.IsInRandomAccountList(bot->GetSession()->GetAccountId()))
+    {
+        botAI->TellError(
+            "I have a pet already, and it would be lost. Say: pet call, then tame abandon, then this again");
+        return false;
+    }
+
     // If the bot already has a current pet or an unslotted pet, remove them to avoid conflicts
     if (bot->GetPetStable() && bot->GetPetStable()->CurrentPet)
     {
