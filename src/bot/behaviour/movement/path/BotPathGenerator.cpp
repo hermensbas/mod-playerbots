@@ -23,6 +23,7 @@
 #include <cmath>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <unordered_map>
 #include <utility>
 
@@ -58,6 +59,9 @@ constexpr size_t MAX_POCKET_POLYS = 16384;
 
 // A piece with not more polys than this is a thing and not a place to walk (FindSpotBeside).
 constexpr size_t MAX_THING_POLYS = 100;
+// The floor behind a counter. A closed room has more.
+constexpr size_t MAX_COUNTER_POLYS = 16;
+constexpr float SAME_FLOOR_HEIGHT = 1.5f;
 constexpr size_t MAX_POLYS_BESIDE = 128;
 
 // A swimmer goes in a straight line where the water has no navmesh. The line is tested against the ground at these
@@ -883,21 +887,32 @@ bool BotPathGenerator::FindSpotBeside(G3D::Vector3 const& start, G3D::Vector3& g
     // Not through a wall or a floor. The thing itself is in the way as well, so only buildings count.
     // The same height for a small and a tall bot.
     constexpr float EYE_HEIGHT = 2.0f;
+    // The bankers of Stormwind are behind bars. Nobody has to see them for the bank, only to be near them.
+    bool const isBehindCounter = _pocket.size() <= MAX_COUNTER_POLYS;
+    std::optional<G3D::Vector3> hidden;
     for (Spot const& spot : spots)
     {
-        if (FloodPocket({spot.poly}, MAX_THING_POLYS) ||
-            !_source->GetMap()->isInLineOfSight(spot.point.x, spot.point.y, spot.point.z + EYE_HEIGHT, goal.x, goal.y,
-                                                goal.z + EYE_HEIGHT, _source->GetPhaseMask(), LINEOFSIGHT_CHECK_VMAP,
-                                                VMAP::ModelIgnoreFlags::M2))
+        if (FloodPocket({spot.poly}, MAX_THING_POLYS))
         {
             continue;
         }
 
-        goal = spot.point;
-        return true;
+        if (_source->GetMap()->isInLineOfSight(spot.point.x, spot.point.y, spot.point.z + EYE_HEIGHT, goal.x, goal.y,
+                                               goal.z + EYE_HEIGHT, _source->GetPhaseMask(), LINEOFSIGHT_CHECK_VMAP,
+                                               VMAP::ModelIgnoreFlags::M2))
+        {
+            goal = spot.point;
+            return true;
+        }
+
+        if (isBehindCounter && !hidden && std::fabs(spot.point.z - goal.z) < SAME_FLOOR_HEIGHT)
+        {
+            hidden = spot.point;
+        }
     }
 
-    return false;
+    goal = hidden.value_or(goal);
+    return hidden.has_value();
 }
 
 bool BotPathGenerator::FindGroundBelow(G3D::Vector3 const& start, float minDrop, float maxDrop, G3D::Vector3& ground)
