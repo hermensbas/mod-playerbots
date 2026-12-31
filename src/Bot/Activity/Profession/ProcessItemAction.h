@@ -18,7 +18,8 @@ class PlayerbotAI;
 class ProcessItemAction : public InventoryAction
 {
 public:
-    ProcessItemAction(PlayerbotAI* botAI, std::string const& name, SpellEffects effect, SkillType skill, uint32 itemFlag)
+    ProcessItemAction(PlayerbotAI* botAI, std::string const& name, SpellEffects effect, SkillType skill,
+                      uint32 itemFlag)
         : InventoryAction(botAI, name), _effect(effect), _skill(skill), _itemFlag(itemFlag)
     {
     }

@@ -126,9 +126,15 @@ bool StealthTrigger::IsActive()
     return target && ServerFacade::instance().GetDistance2d(bot, target) < distance;
 }
 
-bool SapTrigger::IsPossible() { return bot->GetLevel() > 10 && botAI->HasSpell("sap") && !bot->IsInCombat(); }
+bool SapTrigger::IsPossible()
+{
+    return bot->GetLevel() > 10 && botAI->HasSpell("sap") && !bot->IsInCombat();
+}
 
-bool SprintTrigger::IsPossible() { return bot->HasSpell(SPELL_SPRINT_RANK_1); }
+bool SprintTrigger::IsPossible()
+{
+    return bot->HasSpell(SPELL_SPRINT_RANK_1);
+}
 
 bool SprintTrigger::IsActive()
 {
@@ -163,7 +169,8 @@ bool SprintTrigger::IsActive()
     return AI_VALUE2(bool, "moving", "self target") &&
            (AI_VALUE2(bool, "moving", "dps target") || AI_VALUE2(bool, "moving", "enemy player target")) && targeted &&
            (ServerFacade::instance().IsDistanceGreaterThan(AI_VALUE2(float, "distance", "dps target"), distance) ||
-            ServerFacade::instance().IsDistanceGreaterThan(AI_VALUE2(float, "distance", "enemy player target"), distance));
+            ServerFacade::instance().IsDistanceGreaterThan(AI_VALUE2(float, "distance", "enemy player target"),
+                                                           distance));
 }
 
 bool ExposeArmorTrigger::IsActive()
@@ -277,4 +284,7 @@ bool GougeOnAttackerTrigger::IsActive()
            CastGougeOnAttackerAction::FindTarget(botAI);
 }
 
-bool LockpickTargetTrigger::IsActive() { return !AI_VALUE(LockpickTarget, "lockpick target").object.IsEmpty(); }
+bool LockpickTargetTrigger::IsActive()
+{
+    return !AI_VALUE(LockpickTarget, "lockpick target").object.IsEmpty();
+}

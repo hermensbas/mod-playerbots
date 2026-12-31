@@ -9,6 +9,5 @@
 
 void MarkRtiStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(
-        new TriggerNode("no rti target", { NextAction("mark rti", ACTION_NORMAL) }));
+    triggers.push_back(new TriggerNode("no rti target", {NextAction("mark rti", ACTION_NORMAL)}));
 }

@@ -18,8 +18,8 @@ class Item;
 
 namespace Trainer
 {
-    class Trainer;
-    struct Spell;
+class Trainer;
+struct Spell;
 }
 
 struct ItemTemplate;
@@ -82,7 +82,7 @@ public:
     // World bots and the bots of "addclass". For its own character a player chooses.
     static bool HasGivenProfessions(Player* bot);
     static bool IsTrainerSpellAllowedForBot(Player* bot, Trainer::Trainer const* trainer,
-                                             Trainer::Spell const* trainerSpell);
+                                            Trainer::Spell const* trainerSpell);
     void InitClassSpells();
     void InitSpecialSpells();
     void InitEquipment(bool incremental, bool second_chance = false);
@@ -99,7 +99,7 @@ public:
     // The places without new gear get their old item back.
     static void PutBackGear(Player* bot, OldGear const& oldGear);
     static void AutoGear(Player* bot, uint32 itemQuality, uint32 ilvl, bool incremental, bool secondChance = false,
-                        bool applyFinishers = true);
+                         bool applyFinishers = true);
     void InitPetTalents();
     void CleanupConsumables();
     void InitReagents();
@@ -193,14 +193,13 @@ private:
     static std::vector<WeightedProfessionPair> GetClassProfessionPairs(Player* bot);
     static std::vector<WeightedProfessionPair> GetRandomProfessionPairs();
     static std::pair<uint16, uint16> ChooseProfessionPair(std::vector<WeightedProfessionPair> const& professionPairs);
-    static uint16 ChooseComplementaryProfession(
-        std::vector<WeightedProfessionPair> const& professionPairs, uint16 existingSkill);
+    static uint16 ChooseComplementaryProfession(std::vector<WeightedProfessionPair> const& professionPairs,
+                                                uint16 existingSkill);
     static uint16 ChooseSingleProfession(std::vector<WeightedProfessionPair> const& professionPairs);
     static uint32 GetStoredOrRandomValue(Player* bot, std::string const& key, uint32 minValue, uint32 maxValue);
     static bool HasAnySpell(Player* bot, std::vector<uint32> const& spells);
-    static bool LearnProfessionSpecialization(Player* bot,
-                                             ProfessionSpecializationSpell knownSpell,
-                                             ProfessionSpecializationSpell learnSpell);
+    static bool LearnProfessionSpecialization(Player* bot, ProfessionSpecializationSpell knownSpell,
+                                              ProfessionSpecializationSpell learnSpell);
     void InitTradeSpecializations();
     bool InitAlchemySpecialization();
     bool InitEngineeringSpecialization();

@@ -34,8 +34,8 @@ bool InvalidTargetValue::Calculate()
 
     if (target && qualifier == "current target")
     {
-        // Not when it is the last creature of the fight or has the skull of the group, see AttackersValue. Otherwise the
-        // bot drops it and chooses it again until the fear ends, and has no time to heal itself.
+        // Not when it is the last creature of the fight or has the skull of the group, see AttackersValue. Otherwise
+        // the bot drops it and chooses it again until the fear ends, and has no time to heal itself.
         bool isOutOfFight =
             AttackersValue::IsCrowdControlled(target) || (target->HasFearAura() && AttackersValue::IsOwnFight(botAI));
         if (isOutOfFight)

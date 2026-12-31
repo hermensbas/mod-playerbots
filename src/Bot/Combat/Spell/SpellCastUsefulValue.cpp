@@ -41,9 +41,8 @@ bool SpellCastUsefulValue::Calculate()
         return false;
     }
 
-    if (qualifier == "windfury weapon" || qualifier == "flametongue weapon" ||
-        qualifier == "frostbrand weapon" ||  qualifier == "rockbiter weapon" ||
-        qualifier == "earthliving weapon" || qualifier == "spellstone")
+    if (qualifier == "windfury weapon" || qualifier == "flametongue weapon" || qualifier == "frostbrand weapon" ||
+        qualifier == "rockbiter weapon" || qualifier == "earthliving weapon" || qualifier == "spellstone")
     {
         if (Item* item = AI_VALUE2(Item*, "item for spell", spellid);
             item && item->IsInWorld() && item->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT))

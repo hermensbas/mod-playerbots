@@ -81,13 +81,15 @@ bool LootRollAction::Execute(Event event)
 
         ItemUsage usage = AI_VALUE2(ItemUsage, "item usage", itemUsageParam);
 
-        // Armor Tokens are classed as MISC JUNK (Class 15, Subclass 0), luckily no other items I found have class bits and epic quality.
-        if (proto->Class == ITEM_CLASS_MISC && proto->SubClass == ITEM_SUBCLASS_JUNK && proto->Quality == ITEM_QUALITY_EPIC)
+        // Armor Tokens are classed as MISC JUNK (Class 15, Subclass 0), luckily no other items I found have class bits
+        // and epic quality.
+        if (proto->Class == ITEM_CLASS_MISC && proto->SubClass == ITEM_SUBCLASS_JUNK &&
+            proto->Quality == ITEM_QUALITY_EPIC)
         {
             if (CanBotUseToken(proto, bot))
-                vote = NEED; // Eligible for "Need"
+                vote = NEED;  // Eligible for "Need"
             else
-                vote = GREED; // Not eligible, so "Greed"
+                vote = GREED;  // Not eligible, so "Greed"
         }
         else if (usage == ITEM_USAGE_DISENCHANT)
             vote = sPlayerbotAIConfig.LootRollDisenchant ? DISENCHANT : GREED;
@@ -211,9 +213,9 @@ bool CanBotUseToken(ItemTemplate const* proto, Player* bot)
 
     // Check if the bot's class is allowed to use the token
     if (proto->AllowableClass & botClassMask)
-        return true; // Bot's class is eligible to use this token
+        return true;  // Bot's class is eligible to use this token
 
-    return false; // Bot's class cannot use this token
+    return false;  // Bot's class cannot use this token
 }
 
 bool RollUniqueCheck(ItemTemplate const* proto, Player* bot)
@@ -278,8 +280,8 @@ bool RollAction::Execute(Event event)
     {
         case ITEM_CLASS_WEAPON:
         case ITEM_CLASS_ARMOR:
-        if (usage == ITEM_USAGE_EQUIP || usage == ITEM_USAGE_REPLACE || usage == ITEM_USAGE_BAD_EQUIP)
-            bot->DoRandomRoll(1, 100);
+            if (usage == ITEM_USAGE_EQUIP || usage == ITEM_USAGE_REPLACE || usage == ITEM_USAGE_BAD_EQUIP)
+                bot->DoRandomRoll(1, 100);
     }
     return true;
 }

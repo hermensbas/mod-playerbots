@@ -24,19 +24,31 @@
 const int ITEM_SOUL_SHARD = 6265;
 
 // Checks if the bot has less than 26 soul shards, and if so, allows casting Drain Soul
-bool CastDrainSoulAction::isUseful() { return AI_VALUE2(uint32, "item count", "soul shard") < 26; }
+bool CastDrainSoulAction::isUseful()
+{
+    return AI_VALUE2(uint32, "item count", "soul shard") < 26;
+}
 
 // Checks if the bot's health is above a certain threshold, and if so, allows casting Life Tap
-bool CastLifeTapAction::isUseful() { return AI_VALUE2(uint8, "health", "self target") > sPlayerbotAIConfig.LowHealth; }
+bool CastLifeTapAction::isUseful()
+{
+    return AI_VALUE2(uint8, "health", "self target") > sPlayerbotAIConfig.LowHealth;
+}
 
-bool CastHowlOfTerrorAction::isUseful() { return IsEnemyWithin(botAI, 10.0f); }
+bool CastHowlOfTerrorAction::isUseful()
+{
+    return IsEnemyWithin(botAI, 10.0f);
+}
 
 Value<Unit*>* CastBanishOnCcAction::GetTargetValue()
 {
     return bot->GetGroup() ? context->GetValue<Unit*>("rti cc target") : CastCrowdControlSpellAction::GetTargetValue();
 }
 
-Value<Unit*>* CastFearOnCcAction::GetTargetValue() { return context->GetValue<Unit*>("rti cc target"); }
+Value<Unit*>* CastFearOnCcAction::GetTargetValue()
+{
+    return context->GetValue<Unit*>("rti cc target");
+}
 
 bool CastSacrificeAction::Execute(Event /*event*/)
 {
@@ -51,7 +63,10 @@ bool CastSacrificeAction::isPossible()
     return spellId && pet && pet->IsAlive() && pet->HasSpell(spellId) && !pet->GetSpellHistory()->HasCooldown(spellId);
 }
 
-bool CastSacrificeAction::isUseful() { return !botAI->HasAura(spell, bot); }
+bool CastSacrificeAction::isUseful()
+{
+    return !botAI->HasAura(spell, bot);
+}
 
 // Checks if the target marked with the moon icon can be banished
 bool CastBanishOnCcAction::isPossible()
@@ -156,7 +171,7 @@ bool CreateSoulShardAction::isUseful()
         return false;
 
     uint32 currentShards = bot->GetItemCount(ITEM_SOUL_SHARD, false);  // false = only bags
-    const uint32 SHARD_CAP = 6;                                    // adjust as needed
+    const uint32 SHARD_CAP = 6;                                        // adjust as needed
 
     // Only allow if under cap AND there is space for a new shard
     ItemPosCountVec dest;
@@ -188,7 +203,7 @@ bool CastCreateSoulstoneAction::isUseful()
     for (uint32 id : soulstoneIds)
     {
         if (bot->GetItemCount(id, false) > 0)
-            return false;                      // Already has a soulstone
+            return false;  // Already has a soulstone
     }
 
     // Only need to check one soulstone type for bag space (usually the highest-tier)
@@ -291,7 +306,10 @@ bool UseSoulstoneTargetAction::Execute(Event /*event*/)
 }
 
 // Use the soulstone item on the bot itself with nc strategy "ss self"
-bool UseSoulstoneSelfAction::isUseful() { return !HasSoulstoneAura(bot) && UseSoulstoneAction::isUseful(); }
+bool UseSoulstoneSelfAction::isUseful()
+{
+    return !HasSoulstoneAura(bot) && UseSoulstoneAction::isUseful();
+}
 
 bool UseSoulstoneSelfAction::Execute(Event /*event*/)
 {

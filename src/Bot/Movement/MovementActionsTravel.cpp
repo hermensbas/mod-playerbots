@@ -338,10 +338,12 @@ bool MovementAction::FlyDirect(WorldPosition const& startPosition, WorldPosition
     motionMaster->MoveSplinePath(&points, FORCED_MOVEMENT_FLY);
 
     sBotEventCounter.Add(bot, BotEvent::FLIGHT_ON_MOUNT);
-    LOG_DEBUG("playerbots", "[Travel] {} flies {:.0f} of {:.0f} yards from ({:.0f},{:.0f},{:.0f}) to "
-              "({:.0f},{:.0f},{:.0f}) map {}{}", bot->GetName(), path.GetGroundLength(), distance,
-              startPos.GetPositionX(), startPos.GetPositionY(), startPos.GetPositionZ(), landing.GetPositionX(),
-              landing.GetPositionY(), landing.GetPositionZ(), bot->GetMapId(), path.IsLanding() ? ", lands" : "");
+    LOG_DEBUG("playerbots",
+              "[Travel] {} flies {:.0f} of {:.0f} yards from ({:.0f},{:.0f},{:.0f}) to "
+              "({:.0f},{:.0f},{:.0f}) map {}{}",
+              bot->GetName(), path.GetGroundLength(), distance, startPos.GetPositionX(), startPos.GetPositionY(),
+              startPos.GetPositionZ(), landing.GetPositionX(), landing.GetPositionY(), landing.GetPositionZ(),
+              bot->GetMapId(), path.IsLanding() ? ", lands" : "");
     EmitDebugMove("Fly", path.IsLanding() ? "land" : "fly", landing.GetPositionX(), landing.GetPositionY(),
                   landing.GetPositionZ());
 
@@ -413,8 +415,8 @@ TravelPath MovementAction::ResolveMovePath(WorldPosition const& startPosition, W
             return false;
 
         outMovePath = std::exchange(lastMove.tripPath, TravelPath());
-        EmitDebugMove("Resolve", "rejoin", outMovePath.getFront().GetPositionX(),
-                      outMovePath.getFront().GetPositionY(), outMovePath.getFront().GetPositionZ());
+        EmitDebugMove("Resolve", "rejoin", outMovePath.getFront().GetPositionX(), outMovePath.getFront().GetPositionY(),
+                      outMovePath.getFront().GetPositionZ());
         return true;
     };
 
@@ -450,14 +452,13 @@ TravelPath MovementAction::ResolveMovePath(WorldPosition const& startPosition, W
             float const endGap = outMovePath.getBack().distance(endPos);
             bool const reached = endGap < totalDistance * 0.1f;
             char const* const route = outMovePath.UsesNodes() ? "node-route" : "navmesh-route";
-            EmitDebugMove("Resolve", reached ? route : "partial-fallback",
-                          outMovePath.getBack().GetPositionX(), outMovePath.getBack().GetPositionY(),
-                          outMovePath.getBack().GetPositionZ(),
+            EmitDebugMove("Resolve", reached ? route : "partial-fallback", outMovePath.getBack().GetPositionX(),
+                          outMovePath.getBack().GetPositionY(), outMovePath.getBack().GetPositionZ(),
                           reached ? nullptr : TravelNodeMap::GetLastRouteFailReason().c_str());
         }
         else
-            EmitDebugMove("Resolve", "no-route", endPos.GetPositionX(), endPos.GetPositionY(),
-                          endPos.GetPositionZ(), TravelNodeMap::GetLastRouteFailReason().c_str());
+            EmitDebugMove("Resolve", "no-route", endPos.GetPositionX(), endPos.GetPositionY(), endPos.GetPositionZ(),
+                          TravelNodeMap::GetLastRouteFailReason().c_str());
     }
     else
     {
@@ -493,7 +494,8 @@ TravelPath MovementAction::ResolveMovePath(WorldPosition const& startPosition, W
     // (unstick / no-path / caller fallbacks) runs instead.
     if (!outMovePath.empty())
     {
-        bool const noProgress = outMovePath.getPointPath().size() < 2 ||
+        bool const noProgress =
+            outMovePath.getPointPath().size() < 2 ||
             (startPos.distance(outMovePath.getBack()) < NO_PROGRESS_DISTANCE && totalDistance > NO_PROGRESS_MIN_TRIP);
         if (noProgress)
             outMovePath.clear();
@@ -662,14 +664,16 @@ bool MovementAction::HandleSpecialMovement(TravelPath& path)
         // A ship stop has a dock node on land. The link between them is a transport link without an
         // entry, so the leg can start and end with such points: dock, stop, ..., stop, dock. The entry
         // of the transport is on the points of the transport itself, starting at the first stop.
-        auto const firstStop = std::find_if(legFirst, legEnd, [](PathNodePoint const& point)
-                                            { return point.entry != 0; });
+        auto const firstStop =
+            std::find_if(legFirst, legEnd, [](PathNodePoint const& point) { return point.entry != 0; });
         uint32 const entry = firstStop != legEnd ? firstStop->entry : 0;
 
         // The last stop: the way on begins there. On the platform of a lift the bot would become a passenger, and
         // above the shaft it would fall.
         auto lastStop = legEnd;
-        while (lastStop != legFirst && (--lastStop)->entry == 0) {}
+        while (lastStop != legFirst && (--lastStop)->entry == 0)
+        {
+        }
         auto const exitPoint =
             FindTransportExit(legEnd, points.end(), lastStop->point, sObjectMgr->GetGameObjectTemplate(entry));
 
@@ -875,11 +879,8 @@ bool MovementAction::DispatchMovement(TravelPath movePath, bool generatePath, bo
 
         mm.Clear();
         mm.MovePoint(hopPosition.GetMapId(),
-                     Position(hopPosition.GetPositionX(), hopPosition.GetPositionY(),
-                              hopPosition.GetPositionZ(), 0.f),
-                     moveMode,
-                     bot->IsFlying() ? bot->GetSpeed(MOVE_FLIGHT) : 0.f,
-                     bot->IsFlying());
+                     Position(hopPosition.GetPositionX(), hopPosition.GetPositionY(), hopPosition.GetPositionZ(), 0.f),
+                     moveMode, bot->IsFlying() ? bot->GetSpeed(MOVE_FLIGHT) : 0.f, bot->IsFlying());
         EmitDebugMove("Dispatch", "movepoint", hopPosition.GetPositionX(), hopPosition.GetPositionY(),
                       hopPosition.GetPositionZ());
 
@@ -932,11 +933,10 @@ bool MovementAction::DispatchMovement(TravelPath movePath, bool generatePath, bo
 
             PathType const type = probe.GetPathType();
             G3D::Vector3 const& end = probe.GetActualEndPosition();
-            bool const usable = !(type & (PATHFIND_NOPATH | PATHFIND_SHORT)) && type != PATHFIND_SHORTCUT &&
-                                type != PATHFIND_BLANK &&
-                                botPos.GetExactDist(end.x, end.y, end.z) >= NO_PROGRESS_DISTANCE &&
-                                (!atGap || point.GetExactDist(end.x, end.y, end.z) <= GAP_ARRIVE_DISTANCE) &&
-                                getsNearer(point, end);
+            bool const usable =
+                !(type & (PATHFIND_NOPATH | PATHFIND_SHORT)) && type != PATHFIND_SHORTCUT && type != PATHFIND_BLANK &&
+                botPos.GetExactDist(end.x, end.y, end.z) >= NO_PROGRESS_DISTANCE &&
+                (!atGap || point.GetExactDist(end.x, end.y, end.z) <= GAP_ARRIVE_DISTANCE) && getsNearer(point, end);
             arrives = usable && point.GetExactDist(end.x, end.y, end.z) <= GAP_ARRIVE_DISTANCE;
             if (arrives || (usable && !found))
             {
@@ -960,8 +960,8 @@ bool MovementAction::DispatchMovement(TravelPath movePath, bool generatePath, bo
 
         mm.Clear();
         mm.MovePoint(movePosition.GetMapId(), movePosition.GetPositionX(), movePosition.GetPositionY(),
-                     movePosition.GetPositionZ(), moveMode, bot->IsFlying() ? bot->GetSpeed(MOVE_FLIGHT) : 0.f,
-                     0.f, !bot->IsFlying(), false);
+                     movePosition.GetPositionZ(), moveMode, bot->IsFlying() ? bot->GetSpeed(MOVE_FLIGHT) : 0.f, 0.f,
+                     !bot->IsFlying(), false);
         EmitDebugMove("Dispatch", "movepoint-path", movePosition.GetPositionX(), movePosition.GetPositionY(),
                       movePosition.GetPositionZ());
     }
@@ -1098,7 +1098,8 @@ bool MovementAction::JourneyTo(WorldPosition const& endPos, bool idle, bool reac
     // An object on the sea floor often lies a little below it, where this core sees no water. The path ends above it.
     if (bot->GetMapId() == endPosNc.GetMapId())
         endPosNc.setZ(BotPathGenerator::RaiseToSeaFloor(
-            bot, G3D::Vector3(endPosNc.GetPositionX(), endPosNc.GetPositionY(), endPosNc.GetPositionZ())).z);
+                          bot, G3D::Vector3(endPosNc.GetPositionX(), endPosNc.GetPositionY(), endPosNc.GetPositionZ()))
+                          .z);
 
     // cmangos MoveTo2: the bot swims at the water surface, unless the destination is under water. This
     // also applies to the end point of the move and to the teleport below.

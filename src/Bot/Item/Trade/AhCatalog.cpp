@@ -26,44 +26,44 @@
 
 namespace
 {
-    std::string const CONFIG_PREFIX = "Playerbots.AH.";
+std::string const CONFIG_PREFIX = "Playerbots.AH.";
 
-    constexpr std::array<std::pair<uint32, char const*>, 4> QUALITIES = {{
-        {ITEM_QUALITY_NORMAL, "white"},
-        {ITEM_QUALITY_UNCOMMON, "green"},
-        {ITEM_QUALITY_RARE, "blue"},
-        {ITEM_QUALITY_EPIC, "epic"},
-    }};
+constexpr std::array<std::pair<uint32, char const*>, 4> QUALITIES = {{
+    {ITEM_QUALITY_NORMAL, "white"},
+    {ITEM_QUALITY_UNCOMMON, "green"},
+    {ITEM_QUALITY_RARE, "blue"},
+    {ITEM_QUALITY_EPIC, "epic"},
+}};
 
-    std::unordered_set<uint32> LoadItemList(std::string const& key)
+std::unordered_set<uint32> LoadItemList(std::string const& key)
+{
+    std::istringstream list(sConfigMgr->GetOption<std::string>(CONFIG_PREFIX + key, ""));
+    std::unordered_set<uint32> items;
+    uint32 item = 0;
+    for (char comma; list >> item; list >> comma)
+        items.insert(item);
+
+    return items;
+}
+
+// "trade.mining.white" takes the value of "trade.mining" or "trade" when it has none of its own.
+template <typename T>
+T GetCategoryOption(std::string const& option, std::string category, T defaultValue)
+{
+    T const unset = T(-1);
+    while (true)
     {
-        std::istringstream list(sConfigMgr->GetOption<std::string>(CONFIG_PREFIX + key, ""));
-        std::unordered_set<uint32> items;
-        uint32 item = 0;
-        for (char comma; list >> item; list >> comma)
-            items.insert(item);
+        T const value = sConfigMgr->GetOption<T>(CONFIG_PREFIX + option + "." + category, unset, false);
+        if (value != unset)
+            return value;
 
-        return items;
+        std::size_t const dot = category.rfind('.');
+        if (dot == std::string::npos)
+            return defaultValue;
+
+        category.erase(dot);
     }
-
-    // "trade.mining.white" takes the value of "trade.mining" or "trade" when it has none of its own.
-    template <typename T>
-    T GetCategoryOption(std::string const& option, std::string category, T defaultValue)
-    {
-        T const unset = T(-1);
-        while (true)
-        {
-            T const value = sConfigMgr->GetOption<T>(CONFIG_PREFIX + option + "." + category, unset, false);
-            if (value != unset)
-                return value;
-
-            std::size_t const dot = category.rfind('.');
-            if (dot == std::string::npos)
-                return defaultValue;
-
-            category.erase(dot);
-        }
-    }
+}
 }
 
 void AhCatalog::LoadConfig()
@@ -160,8 +160,9 @@ void AhCatalog::LoadTradeSkills()
 
     for (SkillLineAbilityEntry const* ability : sSkillLineAbilityStore)
     {
-        auto const tradeSkill = std::find_if(_tradeSkills.begin(), _tradeSkills.end(),
-            [ability](TradeSkill const& entry) { return entry.skill == ability->SkillLine; });
+        auto const tradeSkill =
+            std::find_if(_tradeSkills.begin(), _tradeSkills.end(),
+                         [ability](TradeSkill const& entry) { return entry.skill == ability->SkillLine; });
         if (tradeSkill == _tradeSkills.end())
             continue;
 
@@ -202,9 +203,9 @@ void AhCatalog::AddTradeSpell(TradeSkill& tradeSkill, SpellInfo const* spellInfo
 // An auction house has only what somebody could really have found, made or got as a reward.
 void AhCatalog::LoadItemSources()
 {
-    static std::array<char const*, 12> const lootTables = {
-        "creature", "gameobject", "reference", "item", "pickpocketing", "skinning",
-        "fishing", "disenchant", "milling", "prospecting", "mail", "spell"};
+    static std::array<char const*, 12> const lootTables = {"creature",      "gameobject",  "reference", "item",
+                                                           "pickpocketing", "skinning",    "fishing",   "disenchant",
+                                                           "milling",       "prospecting", "mail",      "spell"};
 
     std::string query;
     for (char const* table : lootTables)

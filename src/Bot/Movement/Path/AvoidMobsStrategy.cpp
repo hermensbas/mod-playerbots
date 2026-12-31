@@ -9,5 +9,5 @@
 
 void AvoidMobsStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(new TriggerNode("very often", { NextAction("set avoid area", ACTION_NORMAL) }));
+    triggers.push_back(new TriggerNode("very often", {NextAction("set avoid area", ACTION_NORMAL)}));
 }

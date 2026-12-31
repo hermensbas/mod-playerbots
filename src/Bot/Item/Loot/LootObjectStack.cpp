@@ -34,9 +34,15 @@ LootTarget::LootTarget(ObjectGuid guid) : guid(guid), asOfTime(time(nullptr)) {}
 
 LootTarget::LootTarget(ObjectGuid guid, time_t asOfTime) : guid(guid), asOfTime(asOfTime) {}
 
-bool LootTarget::operator<(LootTarget const& other) const { return guid < other.guid; }
+bool LootTarget::operator<(LootTarget const& other) const
+{
+    return guid < other.guid;
+}
 
-bool LootTarget::IsReady() const { return std::chrono::steady_clock::now() >= _retryUntil; }
+bool LootTarget::IsReady() const
+{
+    return std::chrono::steady_clock::now() >= _retryUntil;
+}
 
 void LootTarget::Defer()
 {
@@ -128,10 +134,9 @@ void LootObject::Refresh(Player* bot, ObjectGuid lootGUID)
             bool const botNeedsItem = IsNeededForQuest(bot, itemId);
 
             // gameobject_questitem entries are not in the loot template ActivateToQuest checks.
-            if (leavesQuestLoot &&
-                (botNeedsItem ||
-                 std::any_of(questLootReceivers.begin(), questLootReceivers.end(),
-                             [itemId](Player* receiver) { return IsNeededForQuest(receiver, itemId); })))
+            if (leavesQuestLoot && (botNeedsItem || std::any_of(questLootReceivers.begin(), questLootReceivers.end(),
+                                                                [itemId](Player* receiver)
+                                                                { return IsNeededForQuest(receiver, itemId); })))
                 return;
 
             if (botNeedsItem)
@@ -167,7 +172,8 @@ void LootObject::Refresh(Player* bot, ObjectGuid lootGUID)
             if (LootTemplate const* lootTemplate = LootTemplates_Gameobject.GetLootFor(lootEntry))
                 lootTemplate->CollectItemIds(itemIds);
 
-            if (std::ranges::none_of(itemIds, [](uint32 itemId)
+            if (std::ranges::none_of(itemIds,
+                                     [](uint32 itemId)
                                      {
                                          ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
                                          return proto && proto->Class != ITEM_CLASS_QUEST;
@@ -335,11 +341,9 @@ bool LootObject::IsLootPossible(Player* bot, bool isByOrder)
     // Prevent bot from running to chests that are unlootable (e.g. Gunship Armory before completing the event) or on
     // respawn time
     GameObject* go = botAI->GetGameObject(guid);
-    if (go && (go->HasFlag(GAMEOBJECT_FLAGS, GO_FLAG_NOT_SELECTABLE) || !go->isSpawned() ||
-               botAI->GetAiObjectContext()
-                   ->GetValue<std::set<uint32>&>("skip object list")
-                   ->Get()
-                   .contains(go->GetEntry())))
+    if (go &&
+        (go->HasFlag(GAMEOBJECT_FLAGS, GO_FLAG_NOT_SELECTABLE) || !go->isSpawned() ||
+         botAI->GetAiObjectContext()->GetValue<std::set<uint32>&>("skip object list")->Get().contains(go->GetEntry())))
         return false;
 
     // Conditional objects (quest chests, goobers, ...) are gated client-side on quest state.
@@ -472,8 +476,7 @@ bool LootObjectStack::IsInRange(PlayerbotAI* botAI, ObjectGuid guid)
     if (!object)
         return false;
 
-    PositionInfo const place =
-        botAI->GetAiObjectContext()->GetValue<PositionMap&>("position")->Get()["stay"];
+    PositionInfo const place = botAI->GetAiObjectContext()->GetValue<PositionMap&>("position")->Get()["stay"];
     float const distance = place.isSet() && place.mapId == bot->GetMapId()
                                ? object->GetExactDist(place.x, place.y, place.z)
                                : object->GetExactDist(bot);
@@ -571,7 +574,10 @@ bool LootObjectStack::CanAttemptLoot(ObjectGuid guid) const
     return itr == availableLoot.end() || itr->IsReady();
 }
 
-LootObject LootObjectStack::GetLoot(float maxDistance) { return GetNearest(maxDistance); }
+LootObject LootObjectStack::GetLoot(float maxDistance)
+{
+    return GetNearest(maxDistance);
+}
 
 LootObject LootObjectStack::GetNearest(float maxDistance)
 {

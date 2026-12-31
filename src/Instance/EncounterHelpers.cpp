@@ -117,11 +117,9 @@ constexpr ClassRoleText CLASS_ROLE_HANDOVER_TEXT = {
     "%name takes over as the %role.",
 };
 
-std::string GetClassRoleText(
-    ClassRoleText const& text, std::map<std::string, std::string> const& placeholders = {})
+std::string GetClassRoleText(ClassRoleText const& text, std::map<std::string, std::string> const& placeholders = {})
 {
-    return PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        text.name, text.defaultText, placeholders);
+    return PlayerbotTextMgr::instance().GetBotTextOrDefault(text.name, text.defaultText, placeholders);
 }
 
 ClassRoleText const& GetClassRoleChoiceText(ClassRoleChoiceReason reason)
@@ -139,12 +137,11 @@ ClassRoleText const& GetClassRoleChoiceText(ClassRoleChoiceReason reason)
     }
 }
 
-bool SayClassRoleChoice(
-    PlayerbotAI* botAI, ClassRole const& role, ClassRoleChoice const& choice, bool isHandover)
+bool SayClassRoleChoice(PlayerbotAI* botAI, ClassRole const& role, ClassRoleChoice const& choice, bool isHandover)
 {
     std::map<std::string, std::string> placeholders = {
-        { "%role", GetClassRoleText(role.role) },
-        { "%class", GetClassRoleText(role.candidate) },
+        {"%role", GetClassRoleText(role.role)},
+        {"%class", GetClassRoleText(role.candidate)},
     };
 
     if (role.preferredSpec)
@@ -159,12 +156,11 @@ bool SayClassRoleChoice(
         placeholders["%name"] = player->GetName();
     }
 
-    ClassRoleText const& text =
-        isHandover ? CLASS_ROLE_HANDOVER_TEXT : GetClassRoleChoiceText(choice.reason);
+    ClassRoleText const& text = isHandover ? CLASS_ROLE_HANDOVER_TEXT : GetClassRoleChoiceText(choice.reason);
     return botAI->SayToRaid(GetClassRoleText(text, placeholders));
 }
 
-} // end anonymous namespace (Class Roles)
+}  // end anonymous namespace (Class Roles)
 
 ClassRoleChoice FindClassRoleChoice(PlayerbotAI* botAI, uint32 mapId, ClassRole const& role)
 {
@@ -178,8 +174,7 @@ ClassRoleChoice FindClassRoleChoice(PlayerbotAI* botAI, uint32 mapId, ClassRole 
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
-        if (!member || !member->IsAlive() || !bot->IsInMap(member) ||
-            member->getClass() != role.playerClass)
+        if (!member || !member->IsAlive() || !bot->IsInMap(member) || member->getClass() != role.playerClass)
         {
             continue;
         }
@@ -206,7 +201,7 @@ ClassRoleChoice FindClassRoleChoice(PlayerbotAI* botAI, uint32 mapId, ClassRole 
         auto const bestRank = std::tuple(best.reason, bestGearScore);
         if (rank > bestRank || (rank == bestRank && guid < best.guid))
         {
-            best = { guid, reason };
+            best = {guid, reason};
             bestGearScore = std::get<1>(rank);
         }
     }
@@ -214,8 +209,7 @@ ClassRoleChoice FindClassRoleChoice(PlayerbotAI* botAI, uint32 mapId, ClassRole 
     return best;
 }
 
-bool UpdateClassRoleAssignments(
-    PlayerbotAI* botAI, uint32 mapId, std::initializer_list<ClassRoleSlot> slots)
+bool UpdateClassRoleAssignments(PlayerbotAI* botAI, uint32 mapId, std::initializer_list<ClassRoleSlot> slots)
 {
     Player* bot = botAI->GetBot();
     bool const isInEncounter = IsEncounterInProgress(bot, mapId);
@@ -241,10 +235,9 @@ bool UpdateClassRoleAssignments(
     return changed;
 }
 
-bool UpdateClassRoleAnnouncement(
-    PlayerbotAI* botAI, uint32 bossEntry, Position const& bossSpawn, float announceDistance,
-    float rearmDistance, std::initializer_list<ClassRoleSlot> slots,
-    std::optional<uint32> blockerEntry)
+bool UpdateClassRoleAnnouncement(PlayerbotAI* botAI, uint32 bossEntry, Position const& bossSpawn,
+                                 float announceDistance, float rearmDistance,
+                                 std::initializer_list<ClassRoleSlot> slots, std::optional<uint32> blockerEntry)
 {
     Player* bot = botAI->GetBot();
     float const distance = bot->GetExactDist2d(bossSpawn);
@@ -261,10 +254,7 @@ bool UpdateClassRoleAnnouncement(
         return false;
 
     auto const isUnannounced = [](ClassRoleSlot const& slot)
-    {
-        return slot.assignment.choice &&
-            slot.assignment.choice != slot.assignment.announcedChoice;
-    };
+    { return slot.assignment.choice && slot.assignment.choice != slot.assignment.announcedChoice; };
 
     if (std::ranges::none_of(slots, isUnannounced))
         return false;
@@ -311,8 +301,8 @@ bool IsClassRolePlayer(Player* bot, ClassRoleAssignment const& assignment)
 
 // Instance Object Lists
 
-GuidVector const& GetInstanceObjectList(
-    InstanceObjectList& list, uint32 intervalMs, Player* bot, GuidVector (*search)(Player*))
+GuidVector const& GetInstanceObjectList(InstanceObjectList& list, uint32 intervalMs, Player* bot,
+                                        GuidVector (*search)(Player*))
 {
     uint32 const now = getMSTime();
     if (!list.refreshedAt || getMSTimeDiff(*list.refreshedAt, now) >= intervalMs)
@@ -336,15 +326,16 @@ namespace
 class CreatureEntriesAroundCheck
 {
 public:
-    CreatureEntriesAroundCheck(
-        Position const& center, float radius, std::vector<uint32> const& entries, bool includeDead)
-        : _center(center), _radius(radius), _entries(entries), _includeDead(includeDead) {}
+    CreatureEntriesAroundCheck(Position const& center, float radius, std::vector<uint32> const& entries,
+                               bool includeDead)
+        : _center(center), _radius(radius), _entries(entries), _includeDead(includeDead)
+    {
+    }
 
     bool operator()(Creature* creature) const
     {
-        return std::find(_entries.begin(), _entries.end(), creature->GetEntry()) !=
-            _entries.end() && (_includeDead || creature->IsAlive()) &&
-            creature->GetExactDist2d(_center) <= _radius;
+        return std::find(_entries.begin(), _entries.end(), creature->GetEntry()) != _entries.end() &&
+               (_includeDead || creature->IsAlive()) && creature->GetExactDist2d(_center) <= _radius;
     }
 
 private:
@@ -357,14 +348,15 @@ private:
 class GameObjectEntriesAroundCheck
 {
 public:
-    GameObjectEntriesAroundCheck(
-        Position const& center, float radius, std::vector<uint32> const& entries)
-        : _center(center), _radius(radius), _entries(entries) {}
+    GameObjectEntriesAroundCheck(Position const& center, float radius, std::vector<uint32> const& entries)
+        : _center(center), _radius(radius), _entries(entries)
+    {
+    }
 
     bool operator()(GameObject* gameObject) const
     {
-        return std::find(_entries.begin(), _entries.end(), gameObject->GetEntry()) !=
-            _entries.end() && gameObject->GetExactDist2d(_center) <= _radius;
+        return std::find(_entries.begin(), _entries.end(), gameObject->GetEntry()) != _entries.end() &&
+               gameObject->GetExactDist2d(_center) <= _radius;
     }
 
 private:
@@ -373,17 +365,15 @@ private:
     std::vector<uint32> const& _entries;
 };
 
-} // end anonymous namespace (Instance Object Lists)
+}  // end anonymous namespace (Instance Object Lists)
 
-GuidVector FindCreatureGuidsAround(
-    Player* bot, Position const& center, float radius, std::vector<uint32> const& entries,
-    bool includeDead)
+GuidVector FindCreatureGuidsAround(Player* bot, Position const& center, float radius,
+                                   std::vector<uint32> const& entries, bool includeDead)
 {
     std::list<Creature*> creatures;
     CreatureEntriesAroundCheck check(center, radius, entries, includeDead);
     Acore::CreatureListSearcher<CreatureEntriesAroundCheck> searcher(bot, creatures, check);
-    Cell::VisitObjects(
-        center.GetPositionX(), center.GetPositionY(), bot->GetMap(), searcher, radius);
+    Cell::VisitObjects(center.GetPositionX(), center.GetPositionY(), bot->GetMap(), searcher, radius);
 
     GuidVector guids;
     guids.reserve(creatures.size());
@@ -393,14 +383,13 @@ GuidVector FindCreatureGuidsAround(
     return guids;
 }
 
-GuidVector FindGameObjectGuidsAround(
-    Player* bot, Position const& center, float radius, std::vector<uint32> const& entries)
+GuidVector FindGameObjectGuidsAround(Player* bot, Position const& center, float radius,
+                                     std::vector<uint32> const& entries)
 {
     std::list<GameObject*> gameObjects;
     GameObjectEntriesAroundCheck check(center, radius, entries);
     Acore::GameObjectListSearcher<GameObjectEntriesAroundCheck> searcher(bot, gameObjects, check);
-    Cell::VisitObjects(
-        center.GetPositionX(), center.GetPositionY(), bot->GetMap(), searcher, radius);
+    Cell::VisitObjects(center.GetPositionX(), center.GetPositionY(), bot->GetMap(), searcher, radius);
 
     GuidVector guids;
     guids.reserve(gameObjects.size());
@@ -448,8 +437,7 @@ bool MarkTargetWithMoon(Player* bot, Unit* target)
 
 void SetRtiTarget(PlayerbotAI* botAI, std::string const& rtiName)
 {
-    Value<std::string>* rtiValue =
-        botAI->GetAiObjectContext()->GetValue<std::string>("rti");
+    Value<std::string>* rtiValue = botAI->GetAiObjectContext()->GetValue<std::string>("rti");
 
     if (rtiValue->Get() != rtiName)
         rtiValue->Set(rtiName);
@@ -486,9 +474,8 @@ bool ClearStrategyTargetIcon(Player* bot, uint8 iconId, std::initializer_list<ui
 
 // Movement
 
-bool CanTakeStepTowards(
-    Player* bot, float destinationX, float destinationY, float moveDist,
-    float& stepX, float& stepY, float& stepZ)
+bool CanTakeStepTowards(Player* bot, float destinationX, float destinationY, float moveDist, float& stepX, float& stepY,
+                        float& stepZ)
 {
     constexpr float minMoveDistance = 0.5f;
 
@@ -519,8 +506,8 @@ bool CanTakeStepTowards(
     float const requestedX = candidateX;
     float const requestedY = candidateY;
 
-    if (!bot->GetMap()->CanReachPositionAndGetValidCoords(
-            bot, botX, botY, botZ, candidateX, candidateY, candidateZ, true, failOnSlopes))
+    if (!bot->GetMap()->CanReachPositionAndGetValidCoords(bot, botX, botY, botZ, candidateX, candidateY, candidateZ,
+                                                          true, failOnSlopes))
     {
         return false;
     }
@@ -535,9 +522,8 @@ bool CanTakeStepTowards(
     return true;
 }
 
-bool GetStepToPosition(
-    Player* bot, Position const& position, float arrivalDist, Unit* facing, float& stepX,
-    float& stepY, bool& backwards)
+bool GetStepToPosition(Player* bot, Position const& position, float arrivalDist, Unit* facing, float& stepX,
+                       float& stepY, bool& backwards)
 {
     float const distToPosition = bot->GetExactDist2d(position);
     if (distToPosition <= arrivalDist)
@@ -576,9 +562,8 @@ bool GetStepToPosition(
     return true;
 }
 
-bool GetPathStepTowardPoint(
-    Player* bot, Position const& destination, float stopDistance, float stepDistance,
-    float& stepX, float& stepY)
+bool GetPathStepTowardPoint(Player* bot, Position const& destination, float stopDistance, float stepDistance,
+                            float& stepX, float& stepY)
 {
     if (bot->GetExactDist(destination) < stopDistance)
         return false;
@@ -590,8 +575,7 @@ bool GetPathStepTowardPoint(
     float const aimDistance = std::max(0.0f, stopDistance - stopMargin);
 
     PathGenerator path(bot);
-    path.CalculatePath(
-        destination.GetPositionX(), destination.GetPositionY(), destination.GetPositionZ());
+    path.CalculatePath(destination.GetPositionX(), destination.GetPositionY(), destination.GetPositionZ());
     if (!(path.GetPathType() & (PATHFIND_NORMAL | PATHFIND_INCOMPLETE | PATHFIND_SHORTCUT)))
         return false;
 
@@ -599,8 +583,7 @@ bool GetPathStepTowardPoint(
     if (points.size() < 2)
         return false;
 
-    G3D::Vector3 const targetPos(
-        destination.GetPositionX(), destination.GetPositionY(), destination.GetPositionZ());
+    G3D::Vector3 const targetPos(destination.GetPositionX(), destination.GetPositionY(), destination.GetPositionZ());
 
     float remaining = stepDistance;
     for (std::size_t i = 1; i < points.size(); ++i)
@@ -643,14 +626,13 @@ bool GetPathStepTowardPoint(
     return remaining < stepDistance;
 }
 
-bool GetPathStepTowardUnit(
-    Player* bot, Unit* target, float stopDistance, float stepDistance, float& stepX, float& stepY)
+bool GetPathStepTowardUnit(Player* bot, Unit* target, float stopDistance, float stepDistance, float& stepX,
+                           float& stepY)
 {
     if (!target)
         return false;
 
-    return GetPathStepTowardPoint(
-        bot, target->GetPosition(), stopDistance, stepDistance, stepX, stepY);
+    return GetPathStepTowardPoint(bot, target->GetPosition(), stopDistance, stepDistance, stepX, stepY);
 }
 
 // Spell Range
@@ -684,7 +666,7 @@ SpellReach GetSpellReach(Unit* caster, uint32 spellId)
         for (SpellEffectInfo const& effect : spellInfo->Effects)
             radius = std::max(radius, effect.CalcRadius(caster));
 
-        return SpellReach{ SpellReachType::Self, radius, radius };
+        return SpellReach{SpellReachType::Self, radius, radius};
     };
 
     // Range entry 1 is "Self Only", which CheckRange passes without measuring.
@@ -693,20 +675,19 @@ SpellReach GetSpellReach(Unit* caster, uint32 spellId)
         return getSelfReach();
 
     float const hostileRange = spellInfo->GetMaxRange(false, caster);
-    float const friendlyRange = rangeEntry->RangeMax[0] == rangeEntry->RangeMax[1] ?
-        hostileRange : spellInfo->GetMaxRange(true, caster);
+    float const friendlyRange =
+        rangeEntry->RangeMax[0] == rangeEntry->RangeMax[1] ? hostileRange : spellInfo->GetMaxRange(true, caster);
 
     // With no target unit, CheckRange takes the friendly range.
     if (spellInfo->Targets & TARGET_FLAG_DEST_LOCATION)
-        return { SpellReachType::Point, friendlyRange, friendlyRange };
+        return {SpellReachType::Point, friendlyRange, friendlyRange};
 
     // CastSpell aims these at the caster's own position.
     if (spellInfo->Targets & TARGET_FLAG_SOURCE_LOCATION)
         return getSelfReach();
 
-    SpellReachType const type =
-        rangeEntry->Flags & SPELL_RANGE_MELEE ? SpellReachType::Melee : SpellReachType::Target;
-    return { type, hostileRange, friendlyRange };
+    SpellReachType const type = rangeEntry->Flags & SPELL_RANGE_MELEE ? SpellReachType::Melee : SpellReachType::Target;
+    return {type, hostileRange, friendlyRange};
 }
 
 bool IsInSpellReach(Unit* caster, Unit* target, SpellReach const& reach)
@@ -714,16 +695,15 @@ bool IsInSpellReach(Unit* caster, Unit* target, SpellReach const& reach)
     if (!target)
         return false;
 
-    float const range = reach.hostileRange == reach.friendlyRange || caster->IsHostileTo(target) ?
-        reach.hostileRange : reach.friendlyRange;
+    float const range = reach.hostileRange == reach.friendlyRange || caster->IsHostileTo(target) ? reach.hostileRange
+                                                                                                 : reach.friendlyRange;
 
     switch (reach.type)
     {
         case SpellReachType::Self:
         {
             // An area search adds a creature victim's combat reach for a player-controlled caster.
-            float const victimReach =
-                target->IsControlledByPlayer() ? 0.0f : target->GetCombatReach();
+            float const victimReach = target->IsControlledByPlayer() ? 0.0f : target->GetCombatReach();
             return caster->GetExactDist(target) <= range + victimReach;
         }
         case SpellReachType::Point:
@@ -837,7 +817,7 @@ Player* GetNearestPlayerInRadius(Player* bot, float radius)
 bool IsDpsCooldownAction(Player* bot, Action* action)
 {
     uint8 const botClass = bot->getClass();
-    if (botClass == CLASS_SHAMAN && // Before dps gate to capture Resto
+    if (botClass == CLASS_SHAMAN &&  // Before dps gate to capture Resto
         (dynamic_cast<CastBloodlustAction*>(action) || dynamic_cast<CastHeroismAction*>(action)))
     {
         return true;
@@ -854,43 +834,39 @@ bool IsDpsCooldownAction(Player* bot, Action* action)
     {
         case CLASS_DEATH_KNIGHT:
         {
-            isClassCooldown = dynamic_cast<CastSummonGargoyleAction*>(action) ||
-                dynamic_cast<CastDeathchillAction*>(action) ||
-                dynamic_cast<CastEmpowerRuneWeaponAction*>(action) ||
-                dynamic_cast<CastArmyOfTheDeadAction*>(action);
+            isClassCooldown =
+                dynamic_cast<CastSummonGargoyleAction*>(action) || dynamic_cast<CastDeathchillAction*>(action) ||
+                dynamic_cast<CastEmpowerRuneWeaponAction*>(action) || dynamic_cast<CastArmyOfTheDeadAction*>(action);
             break;
         }
         case CLASS_DRUID:
         {
             isClassCooldown = dynamic_cast<CastStarfallAction*>(action) ||
-                dynamic_cast<CastForceOfNatureAction*>(action) ||
-                dynamic_cast<CastBerserkAction*>(action);
+                              dynamic_cast<CastForceOfNatureAction*>(action) ||
+                              dynamic_cast<CastBerserkAction*>(action);
             break;
         }
         case CLASS_HUNTER:
         {
-            isClassCooldown = dynamic_cast<CastKillCommandAction*>(action) ||
-                dynamic_cast<CastRapidFireAction*>(action) ||
-                dynamic_cast<CastReadinessAction*>(action) ||
-                dynamic_cast<CastBestialWrathAction*>(action);
+            isClassCooldown =
+                dynamic_cast<CastKillCommandAction*>(action) || dynamic_cast<CastRapidFireAction*>(action) ||
+                dynamic_cast<CastReadinessAction*>(action) || dynamic_cast<CastBestialWrathAction*>(action);
             break;
         }
         case CLASS_MAGE:
         {
-            isClassCooldown = dynamic_cast<CastArcanePowerAction*>(action) ||
-                dynamic_cast<CastCombustionAction*>(action) ||
-                dynamic_cast<CastIcyVeinsAction*>(action) ||
-                dynamic_cast<CastMirrorImageAction*>(action) ||
-                dynamic_cast<CastColdSnapAction*>(action) ||
-                dynamic_cast<CastPresenceOfMindAction*>(action);
+            isClassCooldown =
+                dynamic_cast<CastArcanePowerAction*>(action) || dynamic_cast<CastCombustionAction*>(action) ||
+                dynamic_cast<CastIcyVeinsAction*>(action) || dynamic_cast<CastMirrorImageAction*>(action) ||
+                dynamic_cast<CastColdSnapAction*>(action) || dynamic_cast<CastPresenceOfMindAction*>(action);
             break;
         }
         case CLASS_SHAMAN:
         {
             isClassCooldown = dynamic_cast<CastElementalMasteryAction*>(action) ||
-                dynamic_cast<CastFeralSpiritAction*>(action) ||
-                dynamic_cast<CastFireElementalTotemAction*>(action) ||
-                dynamic_cast<CastFireElementalTotemMeleeAction*>(action);
+                              dynamic_cast<CastFeralSpiritAction*>(action) ||
+                              dynamic_cast<CastFireElementalTotemAction*>(action) ||
+                              dynamic_cast<CastFireElementalTotemMeleeAction*>(action);
             break;
         }
         case CLASS_PALADIN:
@@ -900,10 +876,9 @@ bool IsDpsCooldownAction(Player* bot, Action* action)
         }
         case CLASS_ROGUE:
         {
-            isClassCooldown = dynamic_cast<CastKillingSpreeAction*>(action) ||
-                dynamic_cast<CastBladeFlurryAction*>(action) ||
-                dynamic_cast<CastAdrenalineRushAction*>(action) ||
-                dynamic_cast<CastColdBloodAction*>(action);
+            isClassCooldown =
+                dynamic_cast<CastKillingSpreeAction*>(action) || dynamic_cast<CastBladeFlurryAction*>(action) ||
+                dynamic_cast<CastAdrenalineRushAction*>(action) || dynamic_cast<CastColdBloodAction*>(action);
             break;
         }
         case CLASS_WARLOCK:
@@ -914,12 +889,12 @@ bool IsDpsCooldownAction(Player* bot, Action* action)
         case CLASS_WARRIOR:
         {
             isClassCooldown = dynamic_cast<CastDeathWishAction*>(action) ||
-                dynamic_cast<CastBladestormAction*>(action) ||
-                dynamic_cast<CastRecklessnessAction*>(action);
+                              dynamic_cast<CastBladestormAction*>(action) ||
+                              dynamic_cast<CastRecklessnessAction*>(action);
             break;
         }
         default:
-            break; // Priest =(
+            break;  // Priest =(
     }
 
     if (isClassCooldown)
@@ -942,7 +917,7 @@ bool IsBlinkOrDisengage(Player* bot, Action* action)
 {
     uint8 const botClass = bot->getClass();
     return (botClass == CLASS_MAGE && dynamic_cast<CastBlinkBackAction*>(action)) ||
-        (botClass == CLASS_HUNTER && dynamic_cast<CastDisengageAction*>(action));
+           (botClass == CLASS_HUNTER && dynamic_cast<CastDisengageAction*>(action));
 }
 
 bool IsKillingSpree(Player* bot, Action* action)
@@ -956,24 +931,21 @@ bool IsTauntAction(Player* bot, Action* action)
     {
         case CLASS_DEATH_KNIGHT:
         {
-            return dynamic_cast<CastDarkCommandAction*>(action) ||
-                dynamic_cast<CastDeathGripAction*>(action);
+            return dynamic_cast<CastDarkCommandAction*>(action) || dynamic_cast<CastDeathGripAction*>(action);
         }
         case CLASS_DRUID:
         {
-            return dynamic_cast<CastGrowlAction*>(action) ||
-                dynamic_cast<CastChallengingRoarAction*>(action);
+            return dynamic_cast<CastGrowlAction*>(action) || dynamic_cast<CastChallengingRoarAction*>(action);
         }
         case CLASS_PALADIN:
         {
             return dynamic_cast<CastHandOfReckoningAction*>(action) ||
-                dynamic_cast<CastRighteousDefenseAction*>(action);
+                   dynamic_cast<CastRighteousDefenseAction*>(action);
         }
         case CLASS_WARRIOR:
         {
-            return dynamic_cast<CastTauntAction*>(action) ||
-                dynamic_cast<CastChallengingShoutAction*>(action) ||
-                dynamic_cast<CastMockingBlowAction*>(action);
+            return dynamic_cast<CastTauntAction*>(action) || dynamic_cast<CastChallengingShoutAction*>(action) ||
+                   dynamic_cast<CastMockingBlowAction*>(action);
         }
         default:
             return false;
@@ -989,31 +961,26 @@ bool IsAoeThreatAction(Player* bot, Action* action)
     {
         case CLASS_DEATH_KNIGHT:
         {
-            return dynamic_cast<CastDeathAndDecayAction*>(action) ||
-                dynamic_cast<CastPestilenceAction*>(action) ||
-                dynamic_cast<CastBloodBoilAction*>(action) ||
-                dynamic_cast<CastHeartStrikeAction*>(action);
+            return dynamic_cast<CastDeathAndDecayAction*>(action) || dynamic_cast<CastPestilenceAction*>(action) ||
+                   dynamic_cast<CastBloodBoilAction*>(action) || dynamic_cast<CastHeartStrikeAction*>(action);
         }
         case CLASS_DRUID:
         {
             return dynamic_cast<CastSwipeBearAction*>(action) ||
-                dynamic_cast<CastMaulAction*>(action) || // Hits multiple targets with the Glyph
-                dynamic_cast<CastDemoralizingRoarAction*>(action) ||
-                dynamic_cast<CastBerserkAction*>(action); // Causes Mangle (Bear) to chain
+                   dynamic_cast<CastMaulAction*>(action) ||  // Hits multiple targets with the Glyph
+                   dynamic_cast<CastDemoralizingRoarAction*>(action) ||
+                   dynamic_cast<CastBerserkAction*>(action);  // Causes Mangle (Bear) to chain
         }
         case CLASS_PALADIN:
         {
-            return dynamic_cast<CastAvengersShieldAction*>(action) ||
-                dynamic_cast<CastConsecrationAction*>(action) ||
-                dynamic_cast<CastHammerOfTheRighteousAction*>(action);
+            return dynamic_cast<CastAvengersShieldAction*>(action) || dynamic_cast<CastConsecrationAction*>(action) ||
+                   dynamic_cast<CastHammerOfTheRighteousAction*>(action);
         }
         case CLASS_WARRIOR:
         {
-            return dynamic_cast<CastThunderClapAction*>(action) ||
-                dynamic_cast<CastShockwaveAction*>(action) ||
-                dynamic_cast<CastCleaveAction*>(action) ||
-                dynamic_cast<CastDemoralizingShoutAction*>(action) ||
-                dynamic_cast<CastDemoralizingShoutWithoutLifeTimeCheckAction*>(action);
+            return dynamic_cast<CastThunderClapAction*>(action) || dynamic_cast<CastShockwaveAction*>(action) ||
+                   dynamic_cast<CastCleaveAction*>(action) || dynamic_cast<CastDemoralizingShoutAction*>(action) ||
+                   dynamic_cast<CastDemoralizingShoutWithoutLifeTimeCheckAction*>(action);
         }
         default:
             return false;
@@ -1033,10 +1000,9 @@ float GetDpsHoldValue(Player* bot, Action* action)
     if (bot->getClass() == CLASS_SHAMAN && dynamic_cast<CastTotemAction*>(action))
         return 0.0f;
 
-    bool const castOnRaidSpell = dynamic_cast<CastBuffSpellAction*>(action) ||
-        dynamic_cast<CastCureSpellAction*>(action) ||
-        dynamic_cast<CurePartyMemberAction*>(action) ||
-        dynamic_cast<ResurrectPartyMemberAction*>(action) ||
+    bool const castOnRaidSpell =
+        dynamic_cast<CastBuffSpellAction*>(action) || dynamic_cast<CastCureSpellAction*>(action) ||
+        dynamic_cast<CurePartyMemberAction*>(action) || dynamic_cast<ResurrectPartyMemberAction*>(action) ||
         dynamic_cast<CastProtectSpellAction*>(action);
 
     return castOnRaidSpell ? 1.0f : 0.0f;
@@ -1051,9 +1017,8 @@ namespace
 // excludes friendly channeled AoEs.
 bool IsGroundChannelOnEnemies(Spell const* channel)
 {
-    return channel && std::ranges::any_of(
-        channel->GetSpellInfo()->Effects, [](SpellEffectInfo const& effect)
-        { return effect.TargetA.GetTarget() == TARGET_DEST_DYNOBJ_ENEMY; });
+    return channel && std::ranges::any_of(channel->GetSpellInfo()->Effects, [](SpellEffectInfo const& effect)
+                                          { return effect.TargetA.GetTarget() == TARGET_DEST_DYNOBJ_ENEMY; });
 }
 
 bool IsAutoRepeatAimedAt(Player* bot, Unit* target)
@@ -1073,8 +1038,8 @@ bool IsChannelAimedAt(Player* bot, Unit* target)
         return false;
 
     Spell* channel = bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
-    return channel && (channel->m_targets.GetUnitTargetGUID() == target->GetGUID() ||
-        IsGroundChannelOnEnemies(channel));
+    return channel &&
+           (channel->m_targets.GetUnitTargetGUID() == target->GetGUID() || IsGroundChannelOnEnemies(channel));
 }
 
 // True if the channel is on a hostile unit, whichever one, or on the ground at enemies. Excludes a
@@ -1090,15 +1055,14 @@ bool IsOffensiveChannel(Player* bot, Spell const* channel)
     return IsGroundChannelOnEnemies(channel);
 }
 
-} // end anonymous namespace (Stopping Attacks and Offensive Channels)
+}  // end anonymous namespace (Stopping Attacks and Offensive Channels)
 
 bool IsAttackingTarget(Player* bot, Unit* target)
 {
     if (!target)
         return false;
 
-    return bot->GetVictim() == target || IsAutoRepeatAimedAt(bot, target) ||
-        IsChannelAimedAt(bot, target);
+    return bot->GetVictim() == target || IsAutoRepeatAimedAt(bot, target) || IsChannelAimedAt(bot, target);
 }
 
 bool StopAttackingAndChanneling(Player* bot)
@@ -1273,12 +1237,8 @@ bool HasControllableMinion(Player* bot)
 bool IsMinionStanceWrongForHold(Player* bot, bool isHeld)
 {
     return std::any_of(
-        bot->m_Controlled.begin(), bot->m_Controlled.end(),
-        [isHeld](Unit* unit)
-        {
-            return IsControllableMinion(unit) &&
-                unit->ToCreature()->HasReactState(REACT_PASSIVE) != isHeld;
-        });
+        bot->m_Controlled.begin(), bot->m_Controlled.end(), [isHeld](Unit* unit)
+        { return IsControllableMinion(unit) && unit->ToCreature()->HasReactState(REACT_PASSIVE) != isHeld; });
 }
 
 bool SetMinionStancesForHold(Player* bot, bool isHeld, std::vector<SavedMinionStance>& savedStances)
@@ -1329,7 +1289,7 @@ bool SetMinionStancesForHold(Player* bot, bool isHeld, std::vector<SavedMinionSt
     for (Creature* minion : minionsToHold)
     {
         uint32 const petNumber = minion->IsPet() ? minion->GetCharmInfo()->GetPetNumber() : 0;
-        savedStances.push_back({ minion->GetGUID(), petNumber, minion->GetReactState() });
+        savedStances.push_back({minion->GetGUID(), petNumber, minion->GetReactState()});
         minion->SetReactState(REACT_PASSIVE);
     }
 
@@ -1344,7 +1304,7 @@ namespace
 constexpr uint32 SPELL_MISDIRECTION = 34477;
 constexpr uint32 SPELL_MISDIRECTION_PROC = 35079;
 
-} // end anonymous namespace (Misdirection)
+}  // end anonymous namespace (Misdirection)
 
 bool IsMisdirectionActive(Player* bot)
 {
@@ -1362,8 +1322,7 @@ bool MisdirectToTank(PlayerbotAI* botAI, Unit* enemy, Player* tank)
         return false;
 
     Player* bot = botAI->GetBot();
-    if (IsInSpellReach(bot, tank, SPELL_MISDIRECTION) &&
-        botAI->CanCastSpell(SPELL_MISDIRECTION, tank))
+    if (IsInSpellReach(bot, tank, SPELL_MISDIRECTION) && botAI->CanCastSpell(SPELL_MISDIRECTION, tank))
     {
         return botAI->CastSpell(SPELL_MISDIRECTION, tank);
     }
@@ -1371,10 +1330,9 @@ bool MisdirectToTank(PlayerbotAI* botAI, Unit* enemy, Player* tank)
     if (!IsMisdirectionActive(bot))
         return false;
 
-    uint32 const steadyShot =
-        botAI->GetAiObjectContext()->GetValue<uint32>("spell id", "steady shot")->Get();
+    uint32 const steadyShot = botAI->GetAiObjectContext()->GetValue<uint32>("spell id", "steady shot")->Get();
     return IsInSpellReach(bot, enemy, steadyShot) && botAI->CanCastSpell(steadyShot, enemy) &&
-        botAI->CastSpell(steadyShot, enemy);
+           botAI->CastSpell(steadyShot, enemy);
 }
 
 // Miscellaneous
@@ -1388,8 +1346,7 @@ bool IsMechanicTrackerBot(Player* bot, uint32 mapId)
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
-        if (!member || !member->IsAlive() || !bot->IsInMap(member) ||
-            !GET_PLAYERBOT_AI(member))
+        if (!member || !member->IsAlive() || !bot->IsInMap(member) || !GET_PLAYERBOT_AI(member))
         {
             continue;
         }
@@ -1404,8 +1361,8 @@ std::vector<Position> GetDynamicObjectPositions(Player* bot, float searchRadius,
 {
     std::list<WorldObject*> objs;
     Acore::AllWorldObjectsInRange check(bot, searchRadius);
-    Acore::WorldObjectListSearcher<Acore::AllWorldObjectsInRange> searcher(
-        bot, objs, check, GRID_MAP_TYPE_MASK_DYNAMICOBJECT);
+    Acore::WorldObjectListSearcher<Acore::AllWorldObjectsInRange> searcher(bot, objs, check,
+                                                                           GRID_MAP_TYPE_MASK_DYNAMICOBJECT);
     Cell::VisitObjects(bot, searcher, searchRadius);
 
     std::vector<Position> dynObjs;
@@ -1417,8 +1374,7 @@ std::vector<Position> GetDynamicObjectPositions(Player* bot, float searchRadius,
         DynamicObject* dynObj = static_cast<DynamicObject*>(obj);
         if (dynObj->GetSpellId() == spellId)
         {
-            dynObjs.emplace_back(
-                dynObj->GetPositionX(), dynObj->GetPositionY(), dynObj->GetPositionZ());
+            dynObjs.emplace_back(dynObj->GetPositionX(), dynObj->GetPositionY(), dynObj->GetPositionZ());
         }
     }
 

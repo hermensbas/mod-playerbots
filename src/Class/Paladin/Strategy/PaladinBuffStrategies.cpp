@@ -11,7 +11,7 @@ namespace
 {
 void AddFreeAura(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(new TriggerNode("free aura", { NextAction("free aura", ACTION_NORMAL - 0.5f) }));
+    triggers.push_back(new TriggerNode("free aura", {NextAction("free aura", ACTION_NORMAL - 0.5f)}));
 }
 }  // namespace
 
@@ -33,54 +33,45 @@ void PaladinBuffDpsStrategy::InitTriggers(std::vector<TriggerNode*>& /*triggers*
 void PaladinShadowResistanceStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     triggers.push_back(
-        new TriggerNode("shadow resistance aura",
-                        { NextAction("shadow resistance aura", ACTION_NORMAL) }));
+        new TriggerNode("shadow resistance aura", {NextAction("shadow resistance aura", ACTION_NORMAL)}));
 }
 
 void PaladinFrostResistanceStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(
-        new TriggerNode("frost resistance aura",
-                        { NextAction("frost resistance aura", ACTION_NORMAL) }));
+    triggers.push_back(new TriggerNode("frost resistance aura", {NextAction("frost resistance aura", ACTION_NORMAL)}));
 }
 
 void PaladinFireResistanceStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(new TriggerNode(
-        "fire resistance aura", { NextAction("fire resistance aura", ACTION_NORMAL) }));
+    triggers.push_back(new TriggerNode("fire resistance aura", {NextAction("fire resistance aura", ACTION_NORMAL)}));
 }
 
 void PaladinBuffArmorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(new TriggerNode("devotion aura",
-                                       { NextAction("devotion aura", ACTION_NORMAL) }));
+    triggers.push_back(new TriggerNode("devotion aura", {NextAction("devotion aura", ACTION_NORMAL)}));
     AddFreeAura(triggers);
 }
 
 void PaladinBuffAoeStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(new TriggerNode(
-        "retribution aura", { NextAction("retribution aura", ACTION_NORMAL) }));
+    triggers.push_back(new TriggerNode("retribution aura", {NextAction("retribution aura", ACTION_NORMAL)}));
     AddFreeAura(triggers);
 }
 
 void PaladinBuffCastStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(new TriggerNode(
-        "concentration aura", { NextAction("concentration aura", ACTION_NORMAL) }));
+    triggers.push_back(new TriggerNode("concentration aura", {NextAction("concentration aura", ACTION_NORMAL)}));
     AddFreeAura(triggers);
 }
 
 void PaladinBuffSpeedStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(new TriggerNode(
-        "crusader aura", { NextAction("crusader aura", ACTION_NORMAL) }));
+    triggers.push_back(new TriggerNode("crusader aura", {NextAction("crusader aura", ACTION_NORMAL)}));
 }
 
 void PaladinBuffThreatStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(new TriggerNode(
-        "righteous fury", { NextAction("righteous fury", ACTION_HIGH + 8) }));
+    triggers.push_back(new TriggerNode("righteous fury", {NextAction("righteous fury", ACTION_HIGH + 8)}));
 }
 
 void PaladinBuffStatsStrategy::InitTriggers(std::vector<TriggerNode*>& /*triggers*/)

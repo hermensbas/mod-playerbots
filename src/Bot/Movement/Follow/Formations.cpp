@@ -21,9 +21,15 @@ bool IsSameLocation(WorldLocation const& a, WorldLocation const& b)
            a.GetPositionZ() == b.GetPositionZ() && a.GetMapId() == b.GetMapId();
 }
 
-bool Formation::IsNullLocation(WorldLocation const& loc) { return IsSameLocation(loc, Formation::NullLocation); }
+bool Formation::IsNullLocation(WorldLocation const& loc)
+{
+    return IsSameLocation(loc, Formation::NullLocation);
+}
 
-float Formation::GetMaxDistance() { return botAI->GetRange("follow"); }
+float Formation::GetMaxDistance()
+{
+    return botAI->GetRange("follow");
+}
 
 // First the maps: when they are the same, no other thread moves `a` or takes it out of the world meanwhile. Not GetMap,
 // that stops the server for a player who is between two maps.
@@ -408,8 +414,8 @@ public:
         }
 
         Player* master = botAI->GetFollowTarget();
-        bool const isNear = master && botAI->IsSafe(master) &&
-                            bot->GetExactDist2d(master) <= sPlayerbotAIConfig.ReactDistance;
+        bool const isNear =
+            master && botAI->IsSafe(master) && bot->GetExactDist2d(master) <= sPlayerbotAIConfig.ReactDistance;
         range = isNear ? bot->GetExactDist2d(master) : botAI->GetRange("follow");
         angle = isNear ? Position::NormalizeOrientation(master->GetAngle(bot) - master->GetOrientation())
                        : static_cast<float>(M_PI);
@@ -522,8 +528,7 @@ float Formation::GetFollowAngle()
     return start + (0.125f + 1.75f * index / total + (total == 2 ? 0.125f : 0.0f)) * M_PI;
 }
 
-FormationValue::FormationValue(PlayerbotAI* botAI)
-    : ManualSetValue<Formation*>(botAI, nullptr, "formation")
+FormationValue::FormationValue(PlayerbotAI* botAI) : ManualSetValue<Formation*>(botAI, nullptr, "formation")
 {
     Load("default");
 }
@@ -537,9 +542,15 @@ FormationValue::~FormationValue()
     }
 }
 
-void FormationValue::Reset() { Load("default"); }
+void FormationValue::Reset()
+{
+    Load("default");
+}
 
-std::string const FormationValue::Save() { return value ? value->Save() : "?"; }
+std::string const FormationValue::Save()
+{
+    return value ? value->Save() : "?";
+}
 
 bool FormationValue::Load(std::string const formation)
 {

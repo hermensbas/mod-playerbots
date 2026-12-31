@@ -60,6 +60,7 @@ class PlayerbotLoginQueryHolder : public LoginQueryHolder
 {
 private:
     uint32 masterAccountId;
+
 public:
     PlayerbotLoginQueryHolder(uint32 masterAccount, uint32 accountId, ObjectGuid guid)
         : LoginQueryHolder(accountId, guid), masterAccountId(masterAccount)
@@ -111,7 +112,8 @@ void PlayerbotHolder::AddPlayerBot(ObjectGuid playerGuid, uint32 masterAccountId
         PlayerbotMgr* mgr = GET_PLAYERBOT_MGR(masterPlayer);
         if (!mgr)
         {
-            LOG_DEBUG("playerbots", "PlayerbotMgr not found for master player with GUID: {}", masterPlayer->GetGUID().GetRawValue());
+            LOG_DEBUG("playerbots", "PlayerbotMgr not found for master player with GUID: {}",
+                      masterPlayer->GetGUID().GetRawValue());
             return;
         }
         uint32 loadingForMaster = 0;
@@ -347,7 +349,8 @@ void PlayerbotHolder::HandleBotPackets(WorldSession* session)
         ClientOpcodeHandler const* opHandle = opcodeTable[opcode];
         if (!opHandle)
         {
-            LOG_ERROR("playerbots", "Unhandled opcode {} queued for bot session {}. Packet dropped.", static_cast<uint32>(opcode), session->GetAccountId());
+            LOG_ERROR("playerbots", "Unhandled opcode {} queued for bot session {}. Packet dropped.",
+                      static_cast<uint32>(opcode), session->GetAccountId());
             continue;
         }
 
@@ -416,7 +419,8 @@ void PlayerbotHolder::LogoutPlayerBot(ObjectGuid guid)
         bot->SaveToDB(false, false);
 
         WorldSession* botWorldSessionPtr = bot->GetSession();
-        [[maybe_unused]] WorldSession* masterWorldSessionPtr = nullptr;     // Remove [[maybe_unused]] tag if timed logout implemented.
+        [[maybe_unused]] WorldSession* masterWorldSessionPtr =
+            nullptr;  // Remove [[maybe_unused]] tag if timed logout implemented.
 
         if (botWorldSessionPtr->IsLoggingOut())
             return;
@@ -427,34 +431,32 @@ void PlayerbotHolder::LogoutPlayerBot(ObjectGuid guid)
 
         // TODO: Review whether or not to implement timed logout.
         // Unused block. Useful only for timed logout.
-/*
-        // check for instant logout
-        bool logout = botWorldSessionPtr->ShouldLogOut(time(nullptr));
+        /*
+                // check for instant logout
+                bool logout = botWorldSessionPtr->ShouldLogOut(time(nullptr));
 
-        if (masterWorldSessionPtr && masterWorldSessionPtr->ShouldLogOut(time(nullptr)))
-            logout = true;
+                if (masterWorldSessionPtr && masterWorldSessionPtr->ShouldLogOut(time(nullptr)))
+                    logout = true;
 
-        if (masterWorldSessionPtr && !masterWorldSessionPtr->GetPlayer())
-            logout = true;
+                if (masterWorldSessionPtr && !masterWorldSessionPtr->GetPlayer())
+                    logout = true;
 
-        if (bot->HasFlag(PLAYER_FLAGS, PLAYER_FLAGS_RESTING) || bot->HasUnitState(UNIT_STATE_IN_FLIGHT) ||
-            botWorldSessionPtr->GetSecurity() >= (AccountTypes)sWorld->getIntConfig(CONFIG_INSTANT_LOGOUT))
-            logout = true;
+                if (bot->HasFlag(PLAYER_FLAGS, PLAYER_FLAGS_RESTING) || bot->HasUnitState(UNIT_STATE_IN_FLIGHT) ||
+                    botWorldSessionPtr->GetSecurity() >= (AccountTypes)sWorld->getIntConfig(CONFIG_INSTANT_LOGOUT))
+                    logout = true;
 
-        if (master &&
-            (master->HasFlag(PLAYER_FLAGS, PLAYER_FLAGS_RESTING) || master->HasUnitState(UNIT_STATE_IN_FLIGHT) ||
-             (masterWorldSessionPtr &&
-              masterWorldSessionPtr->GetSecurity() >= (AccountTypes)sWorld->getIntConfig(CONFIG_INSTANT_LOGOUT))))
-            logout = true;
-*/
+                if (master &&
+                    (master->HasFlag(PLAYER_FLAGS, PLAYER_FLAGS_RESTING) || master->HasUnitState(UNIT_STATE_IN_FLIGHT)
+           || (masterWorldSessionPtr && masterWorldSessionPtr->GetSecurity() >=
+           (AccountTypes)sWorld->getIntConfig(CONFIG_INSTANT_LOGOUT)))) logout = true;
+        */
         // Instant logout (the only option right now)
         {
-            std::string message = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "goodbye", "Goodbye!", {});
+            std::string message = PlayerbotTextMgr::instance().GetBotTextOrDefault("goodbye", "Goodbye!", {});
             botAI->TellMaster(message);
             RemoveFromPlayerbotsMap(bot);
-            botWorldSessionPtr->LogoutPlayer(true);     // this will delete the bot Player object and PlayerbotAI object
-            delete botWorldSessionPtr;                  // finally delete the bot's WorldSession
+            botWorldSessionPtr->LogoutPlayer(true);  // this will delete the bot Player object and PlayerbotAI object
+            delete botWorldSessionPtr;               // finally delete the bot's WorldSession
         }
     }
 }
@@ -468,8 +470,7 @@ void PlayerbotHolder::DisablePlayerBot(ObjectGuid guid)
         {
             return;
         }
-        botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "goodbye", "Goodbye!", {}));
+        botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("goodbye", "Goodbye!", {}));
 
         // A bot in transfer can be without a map, and resetting its movement needs one.
         if (bot->IsInWorld() && !bot->IsBeingTeleported())
@@ -627,8 +628,7 @@ void PlayerbotHolder::OnBotLogin(Player* const bot)
     // set delay on login
     botAI->SetNextCheckDelay(urand(2000, 4000));
 
-    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "hello", "Hello!", {}), PLAYERBOT_SECURITY_TALK);
+    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("hello", "Hello!", {}), PLAYERBOT_SECURITY_TALK);
 
     if (master && !group)
         AddToGroupOf(master, bot);
@@ -728,10 +728,11 @@ void PlayerbotHolder::OnBotLogin(Player* const bot)
                 case ChatChannelId::GUILD_RECRUITMENT:
                 {
                     char new_channel_name_buf[100];
-                    //3459 is ID for a zone named "City" (only exists for the sake of using its name)
-                    //Currently in magons TBC, if you switch zones, then you join "Trade - <zone>" and "GuildRecruitment - <zone>"
-                    //which is a core bug, should be "Trade - City" and "GuildRecruitment - City" in both 1.12 and TBC
-                    //but if you (actual player) logout in a city and log back in - you join "City" versions
+                    // 3459 is ID for a zone named "City" (only exists for the sake of using its name)
+                    // Currently in magons TBC, if you switch zones, then you join "Trade - <zone>" and
+                    // "GuildRecruitment - <zone>" which is a core bug, should be "Trade - City" and "GuildRecruitment -
+                    // City" in both 1.12 and TBC but if you (actual player) logout in a city and log back in - you join
+                    // "City" versions
                     constexpr uint32 AREA_ID_CITY = 3459;
                     std::string const cityName =
                         PlayerbotAI::GetLocalizedAreaName(sAreaTableStore.LookupEntry(AREA_ID_CITY));
@@ -793,7 +794,10 @@ void PlayerbotHolder::AddToGroupOf(Player* master, Player* bot)
         SummonAction(GET_PLAYERBOT_AI(bot), "group summon").Teleport(master, bot, true);
 }
 
-uint32 PlayerbotHolder::GetAccountId(std::string const name) { return AccountMgr::GetId(name); }
+uint32 PlayerbotHolder::GetAccountId(std::string const name)
+{
+    return AccountMgr::GetId(name);
+}
 
 uint32 PlayerbotHolder::GetAccountId(ObjectGuid guid)
 {
@@ -968,7 +972,8 @@ void PlayerbotMgr::OnPlayerLogin(Player* player)
     WorldSession* session = player->GetSession();
     if (!session)
     {
-        LOG_WARN("playerbots", "Unable to register locale priority for player {} because the session is missing", player->GetName());
+        LOG_WARN("playerbots", "Unable to register locale priority for player {} because the session is missing",
+                 player->GetName());
         return;
     }
 
@@ -978,7 +983,7 @@ void PlayerbotMgr::OnPlayerLogin(Player* player)
     // For bot texts (DB-driven), prefer the database locale with a safe fallback.
     LocaleConstant usedLocale = databaseLocale;
     if (usedLocale >= TOTAL_LOCALES)
-        usedLocale = LOCALE_enUS; // fallback
+        usedLocale = LOCALE_enUS;  // fallback
 
     // set locale priority for bot texts
     PlayerbotTextMgr::instance().AddLocalePriority(usedLocale);
@@ -1082,7 +1087,10 @@ void PlayerbotsMgr::AddPlayerbotData(Player* player, bool isBotAI)
     }
 }
 
-void PlayerbotsMgr::RemovePlayerbotAI(Player* player) { player->CustomSlots[SLOT_BOT_AI].reset(); }
+void PlayerbotsMgr::RemovePlayerbotAI(Player* player)
+{
+    player->CustomSlots[SLOT_BOT_AI].reset();
+}
 
 void PlayerbotsMgr::OnDestructPlayer(Player* player)
 {

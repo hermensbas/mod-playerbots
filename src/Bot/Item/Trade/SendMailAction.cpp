@@ -86,16 +86,15 @@ bool SendMailAction::Execute(Event event)
     uint32 const trading = sPlayerbotAIConfig.EnableRandomBotTrading;
     if (!sPlayerbotAIConfig.BotSendMailEnabled || (randomBot && (trading == 0 || trading == 2)))
     {
-        bot->Whisper(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                         "send_mail_disabled", "I cannot send mail", {}),
+        bot->Whisper(PlayerbotTextMgr::instance().GetBotTextOrDefault("send_mail_disabled", "I cannot send mail", {}),
                      LANG_UNIVERSAL, tellTo);
         return false;
     }
 
     if (!mailboxFound && !randomBot)
     {
-        bot->Whisper(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                         "send_mail_no_mailbox_nearby", "There is no mailbox nearby", {}),
+        bot->Whisper(PlayerbotTextMgr::instance().GetBotTextOrDefault("send_mail_no_mailbox_nearby",
+                                                                      "There is no mailbox nearby", {}),
                      LANG_UNIVERSAL, tellTo);
         return false;
     }
@@ -103,8 +102,8 @@ bool SendMailAction::Execute(Event event)
     ItemIds ids = chat->parseItems(text);
     if (ids.size() > 1)
     {
-        bot->Whisper(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                         "send_mail_one_item_only", "You can not request more than one item", {}),
+        bot->Whisper(PlayerbotTextMgr::instance().GetBotTextOrDefault("send_mail_one_item_only",
+                                                                      "You can not request more than one item", {}),
                      LANG_UNIVERSAL, tellTo);
         return false;
     }
@@ -117,16 +116,16 @@ bool SendMailAction::Execute(Event event)
 
         if (randomBot)
         {
-            bot->Whisper(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                             "send_mail_cannot_send_money", "I cannot send money", {}),
+            bot->Whisper(PlayerbotTextMgr::instance().GetBotTextOrDefault("send_mail_cannot_send_money",
+                                                                          "I cannot send money", {}),
                          LANG_UNIVERSAL, tellTo);
             return false;
         }
 
         if (bot->GetMoney() < money)
         {
-            botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "send_mail_not_enough_money", "I don't have enough money", {}));
+            botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault("send_mail_not_enough_money",
+                                                                              "I don't have enough money", {}));
             return false;
         }
 
@@ -149,9 +148,7 @@ bool SendMailAction::Execute(Event event)
 
         std::ostringstream out;
         botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "send_mail_sending_to",
-            "Sending mail to %receiver",
-            {{"%receiver", receiverName}}));
+            "send_mail_sending_to", "Sending mail to %receiver", {{"%receiver", receiverName}}));
         return true;
     }
 
@@ -179,8 +176,7 @@ bool SendMailAction::Execute(Event event)
             {
                 std::ostringstream out;
                 out << PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                    "send_mail_cannot_send_item",
-                    "Cannot send %item",
+                    "send_mail_cannot_send_item", "Cannot send %item",
                     {{"%item", ChatHelper::FormatItem(item->GetTemplate())}});
                 bot->Whisper(out.str(), LANG_UNIVERSAL, tellTo);
                 continue;
@@ -192,14 +188,12 @@ bool SendMailAction::Execute(Event event)
 
             if (randomBot)
             {
-                uint32 const price =
-                    proto->SellPrice ? item->GetCount() * ItemUsageValue::GetSellPrice(bot, proto) : 0;
+                uint32 const price = proto->SellPrice ? item->GetCount() * ItemUsageValue::GetSellPrice(bot, proto) : 0;
                 if (!price)
                 {
                     std::ostringstream out;
                     out << PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                        "send_mail_item_not_for_sale",
-                        "%item: it is not for sale",
+                        "send_mail_item_not_for_sale", "%item: it is not for sale",
                         {{"%item", ChatHelper::FormatItem(item->GetTemplate())}});
                     bot->Whisper(out.str(), LANG_UNIVERSAL, tellTo);
                     return false;
@@ -220,10 +214,8 @@ bool SendMailAction::Execute(Event event)
             CharacterDatabase.CommitTransaction(trans);
 
             std::ostringstream out;
-            out << PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "send_mail_sent_to",
-                "Sent mail to %receiver",
-                {{"%receiver", receiverName}});
+            out << PlayerbotTextMgr::instance().GetBotTextOrDefault("send_mail_sent_to", "Sent mail to %receiver",
+                                                                    {{"%receiver", receiverName}});
             bot->Whisper(out.str(), LANG_UNIVERSAL, tellTo);
             return true;
         }

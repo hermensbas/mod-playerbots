@@ -36,7 +36,10 @@ constexpr std::size_t MAX_MESSAGE_SIZE = 200;
 constexpr std::size_t MAX_CONTEXT_SIZE = 64 * 1024;
 constexpr std::size_t MAX_CONTEXTS = 20;
 
-LlmSettings const& GetSettings() { return sPlayerbotAIConfig.Llm; }
+LlmSettings const& GetSettings()
+{
+    return sPlayerbotAIConfig.Llm;
+}
 
 std::size_t GetMaxContextSize()
 {
@@ -60,10 +63,16 @@ LlmAnswer Take(std::future<LlmAnswer>& answer)
     }
 }
 
-bool HasPassed(uint32 time) { return int32(getMSTime() - time) >= 0; }
+bool HasPassed(uint32 time)
+{
+    return int32(getMSTime() - time) >= 0;
+}
 
 // The model marks what somebody does and does not say: "*smiles*".
-bool IsEmote(std::string const& message) { return message.starts_with('*') || message.starts_with('['); }
+bool IsEmote(std::string const& message)
+{
+    return message.starts_with('*') || message.starts_with('[');
+}
 
 std::string WithoutMarks(std::string message)
 {
@@ -248,8 +257,8 @@ void AiChat::QueueMessages(Question& question)
             if (HasPassed(time))
                 time = getMSTime();
 
-            _messages.push_back(Message{isEmote ? CHAT_MSG_EMOTE : question.type, isEmote ? "" : question.target, part,
-                                        time});
+            _messages.push_back(
+                Message{isEmote ? CHAT_MSG_EMOTE : question.type, isEmote ? "" : question.target, part, time});
             // The bot hears itself everywhere but here.
             if (question.type == CHAT_MSG_WHISPER)
                 AddToContext(question.context, _botAI->GetBot()->GetName() + ":" + part);
@@ -317,9 +326,8 @@ std::string AiChat::DescribeGossip(Creature* creature, Player* reader)
     return WithoutPlaceholders(gossip);
 }
 
-LlmQuestion AiChat::MakeQuestion(std::string const& prePrompt, std::string const& prompt,
-                                 std::string const& postPrompt, std::string& context,
-                                 LlmText::Placeholders const& placeholders)
+LlmQuestion AiChat::MakeQuestion(std::string const& prePrompt, std::string const& prompt, std::string const& postPrompt,
+                                 std::string& context, LlmText::Placeholders const& placeholders)
 {
     LlmText::Placeholders parts = {
         {"<pre prompt>", LlmText::Fill(prePrompt, placeholders)},

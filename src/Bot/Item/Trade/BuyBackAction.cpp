@@ -28,8 +28,7 @@ bool BuyBackAction::Execute(Event event)
     for (uint32 slot = BUYBACK_SLOT_START; slot < BUYBACK_SLOT_END; ++slot)
         if (Item const* item = bot->GetItemFromBuyBackSlot(slot);
             item && (itemIds.empty() || itemIds.contains(item->GetEntry())))
-            found.push_back(
-                {bot->GetUInt32Value(PLAYER_FIELD_BUYBACK_TIMESTAMP_1 + slot - BUYBACK_SLOT_START), slot});
+            found.push_back({bot->GetUInt32Value(PLAYER_FIELD_BUYBACK_TIMESTAMP_1 + slot - BUYBACK_SLOT_START), slot});
 
     if (found.empty())
     {

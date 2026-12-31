@@ -213,7 +213,10 @@ LootStrategy* LootStrategyValue::Change(LootStrategy* current, std::string const
     return CustomLootStrategy::Get(text, current);
 }
 
-std::string const LootStrategyValue::Save() { return value ? value->GetName() : "?"; }
+std::string const LootStrategyValue::Save()
+{
+    return value ? value->GetName() : "?";
+}
 
 bool LootStrategyValue::Load(std::string const text)
 {

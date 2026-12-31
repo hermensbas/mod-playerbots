@@ -26,11 +26,10 @@ void AcceptInvitationAction::SayYes(Player* inviter)
         return;
 
     std::map<std::string, std::string> const placeholders = {{"%name", inviter->GetName()}};
-    std::string const text =
-        urand(0, 3) ? PlayerbotTextMgr::instance().GetBotTextOrDefault("invite_accept", "Send me an invite %name!",
-                                                                       placeholders)
-                    : PlayerbotTextMgr::instance().GetBotTextOrDefault("join_accept", "Sure I will join you.",
-                                                                       placeholders);
+    std::string const text = urand(0, 3) ? PlayerbotTextMgr::instance().GetBotTextOrDefault(
+                                               "invite_accept", "Send me an invite %name!", placeholders)
+                                         : PlayerbotTextMgr::instance().GetBotTextOrDefault(
+                                               "join_accept", "Sure I will join you.", placeholders);
     Guild* guild = sGuildMgr->GetGuildById(bot->GetGuildId());
     if (guild && inviter->GetGuildId() == bot->GetGuildId())
         guild->BroadcastToGuild(bot->GetSession(), false, text, LANG_UNIVERSAL);
@@ -81,7 +80,8 @@ bool AcceptInvitationAction::Execute(Event event)
     // PlayerbotRepository::instance().Save(botAI);
 
     botAI->ResetStrategies(true);
-    botAI->ChangeStrategy(std::string("+") + sPlayerbotAIConfig.GetFollowStrategy() + ",-lfg,-bg", BOT_STATE_NON_COMBAT);
+    botAI->ChangeStrategy(std::string("+") + sPlayerbotAIConfig.GetFollowStrategy() + ",-lfg,-bg",
+                          BOT_STATE_NON_COMBAT);
     botAI->Reset();
 
     botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("hello", "Hello", {}));

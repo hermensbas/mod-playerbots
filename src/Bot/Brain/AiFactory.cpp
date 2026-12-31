@@ -40,7 +40,10 @@ constexpr uint32 SPELL_DRUID_THICK_HIDE = 16931;
 constexpr uint32 SPELL_SUMMON_FELGUARD = 30146;
 
 // Nobody heals this bot, and nobody keeps the enemies away from it.
-bool IsAlone(Player* player) { return !player->GetGroup() && !player->InBattleground() && !player->InArena(); }
+bool IsAlone(Player* player)
+{
+    return !player->GetGroup() && !player->InBattleground() && !player->InArena();
+}
 
 // As in cmangos, not next to a player and not in a battleground, unless the configuration allows it.
 bool CanJumpRandomly(Player* player, PlayerbotAI* facade)
@@ -296,7 +299,7 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
                 engine->addStrategiesNoInit("shadow", "shadow debuff", "shadow aoe", nullptr);
             else if (tab == PRIEST_TAB_DISCIPLINE)
                 engine->addStrategy("disc", false);
-            else // if (tab == PRIEST_TAB_HOLY)
+            else  // if (tab == PRIEST_TAB_HOLY)
                 engine->addStrategy("holy heal", false);
             engine->addStrategiesNoInit("dps assist", "cure", "cc", nullptr);
             break;
@@ -311,7 +314,7 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
                 else
                     engine->addStrategiesNoInit("fire", "bdps", nullptr);
             }
-            else // if (tab == MAGE_TAB_FROST)
+            else  // if (tab == MAGE_TAB_FROST)
                 engine->addStrategiesNoInit("frost", "bmana", nullptr);
             engine->addStrategiesNoInit("dps assist", "cure", "cc", "aoe", nullptr);
             break;
@@ -321,7 +324,7 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
                 engine->addStrategiesNoInit("prot", "tank assist", "pull", "pull back", "aoe", nullptr);
             else if (tab == WARRIOR_TAB_ARMS || !player->HasSpell(SPELL_WHIRLWIND))
                 engine->addStrategiesNoInit("arms", "aoe", "dps assist", nullptr);
-            else // if (tab == WARRIOR_TAB_FURY)
+            else  // if (tab == WARRIOR_TAB_FURY)
                 engine->addStrategiesNoInit("fury", "aoe", "dps assist", nullptr);
             break;
 
@@ -329,11 +332,12 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
             if (tab == SHAMAN_TAB_ELEMENTAL)
                 engine->addStrategiesNoInit("ele", "stoneskin", "wrath", "mana spring", "wrath of air", nullptr);
             else if (tab == SHAMAN_TAB_RESTORATION)
-                engine->addStrategiesNoInit("resto", "stoneskin", "flametongue", "mana spring", "wrath of air", nullptr);
-            else // if (tab == SHAMAN_TAB_ENHANCEMENT)
+                engine->addStrategiesNoInit("resto", "stoneskin", "flametongue", "mana spring", "wrath of air",
+                                            nullptr);
+            else  // if (tab == SHAMAN_TAB_ENHANCEMENT)
             {
-                // Magma Totem costs 27% of the base mana for 20 seconds, Searing Totem 7%. Alone the shaman needs that mana
-                // to heal itself.
+                // Magma Totem costs 27% of the base mana for 20 seconds, Searing Totem 7%. Alone the shaman needs that
+                // mana to heal itself.
                 engine->addStrategiesNoInit("enh", "strength of earth", IsAlone(player) ? "searing" : "magma",
                                             "healing stream", "windfury", nullptr);
             }
@@ -345,10 +349,11 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
 
         case CLASS_PALADIN:
             if (tab == PALADIN_TAB_PROTECTION)
-                engine->addStrategiesNoInit("prot", "tank assist", "pull", "pull back", "bthreat", "barmor", "cure", nullptr);
+                engine->addStrategiesNoInit("prot", "tank assist", "pull", "pull back", "bthreat", "barmor", "cure",
+                                            nullptr);
             else if (tab == PALADIN_TAB_HOLY)
                 engine->addStrategiesNoInit("holy", "dps assist", "cure", "bcast", nullptr);
-            else // if (tab == PALADIN_TAB_RETRIBUTION)
+            else  // if (tab == PALADIN_TAB_RETRIBUTION)
                 engine->addStrategiesNoInit("ret", "dps assist", "cure", "baoe", nullptr);
             break;
 
@@ -374,7 +379,7 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
                 engine->addStrategy("bm", false);
             else if (tab == HUNTER_TAB_MARKSMANSHIP)
                 engine->addStrategy("mm", false);
-            else // if (tab == HUNTER_TAB_SURVIVAL)
+            else  // if (tab == HUNTER_TAB_SURVIVAL)
                 engine->addStrategy("surv", false);
             engine->addStrategiesNoInit("cc", "dps assist", "aoe", "bdps", nullptr);
             break;
@@ -384,7 +389,7 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
                 engine->addStrategiesNoInit("combat", nullptr);
             else if (tab == ROGUE_TAB_SUBTLETY && player->HasSpell(SPELL_HEMORRHAGE))
                 engine->addStrategiesNoInit("subtlety", nullptr);
-            else // if (tab == ROGUE_TAB_ASSASSINATION)
+            else  // if (tab == ROGUE_TAB_ASSASSINATION)
                 engine->addStrategiesNoInit("assassin", nullptr);
             engine->addStrategiesNoInit("dps assist", "aoe", nullptr);
             break;
@@ -394,10 +399,10 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
                 engine->addStrategiesNoInit("affli", "curse of agony", nullptr);
             else if (tab == WARLOCK_TAB_DEMONOLOGY)
                 engine->addStrategiesNoInit("demo", "curse of agony", "meta melee", nullptr);
-            else // if (tab == WARLOCK_TAB_DESTRUCTION)
+            else  // if (tab == WARLOCK_TAB_DESTRUCTION)
                 engine->addStrategiesNoInit(
-                    "destro",
-                    player->GetGroup() && !player->InBattleground() ? "curse of elements" : "curse of agony", nullptr);
+                    "destro", player->GetGroup() && !player->InBattleground() ? "curse of elements" : "curse of agony",
+                    nullptr);
             engine->addStrategiesNoInit("cc", "dps assist", "aoe", nullptr);
             break;
 
@@ -406,7 +411,7 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
                 engine->addStrategiesNoInit("blood", "tank assist", "pull", "pull back", nullptr);
             else if (tab == DEATH_KNIGHT_TAB_FROST)
                 engine->addStrategiesNoInit("frost", "frost aoe", "dps assist", nullptr);
-            else // if (tab == DEATH_KNIGHT_TAB_UNHOLY)
+            else  // if (tab == DEATH_KNIGHT_TAB_UNHOLY)
                 engine->addStrategiesNoInit("unholy", "unholy aoe", "dps assist", nullptr);
             break;
     }
@@ -511,10 +516,12 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
         if (player->InArena())
         {
             engine->addStrategy("arena", false);
-            engine->addStrategiesNoInit("boost", "racials", "chat", "default", "aoe", "cast time", "dps assist", nullptr);
+            engine->addStrategiesNoInit("boost", "racials", "chat", "default", "aoe", "cast time", "dps assist",
+                                        nullptr);
         }
         else
-            engine->addStrategiesNoInit("boost", "racials", "chat", "default", "aoe", "potions", "cast time", "dps assist", nullptr);
+            engine->addStrategiesNoInit("boost", "racials", "chat", "default", "aoe", "potions", "cast time",
+                                        "dps assist", nullptr);
 
         engine->removeStrategy("custom::say", false);
         engine->removeStrategy("flee", false);
@@ -589,12 +596,13 @@ void AiFactory::AddDefaultNonCombatStrategies(Player* player, PlayerbotAI* const
             break;
         case CLASS_WARLOCK:
         {
-            // Alone the warlock needs a pet that holds the enemy (cmangos WarlockPetPveStrategy). The imp and the felhunter
-            // are for a group.
+            // Alone the warlock needs a pet that holds the enemy (cmangos WarlockPetPveStrategy). The imp and the
+            // felhunter are for a group.
             bool const isAlone = IsAlone(player);
             if (tab == WARLOCK_TAB_DEMONOLOGY)
                 nonCombatEngine->addStrategiesNoInit(
-                    isAlone && !player->HasSpell(SPELL_SUMMON_FELGUARD) ? "voidwalker" : "felguard", "spellstone", nullptr);
+                    isAlone && !player->HasSpell(SPELL_SUMMON_FELGUARD) ? "voidwalker" : "felguard", "spellstone",
+                    nullptr);
             else if (tab == WARLOCK_TAB_AFFLICTION)
                 nonCombatEngine->addStrategiesNoInit(isAlone ? "voidwalker" : "felhunter", "spellstone", nullptr);
             else if (tab == WARLOCK_TAB_DESTRUCTION)
@@ -721,7 +729,7 @@ void AiFactory::AddDefaultNonCombatStrategies(Player* player, PlayerbotAI* const
     if (player->InBattleground() && player->GetBattleground())
     {
         nonCombatEngine->addStrategiesNoInit("nc", "chat", "default", "force rebuff", "buff", "food", "mount", "pvp",
-                                       "collision", "dps assist", "attack tagged", "emote", nullptr);
+                                             "collision", "dps assist", "attack tagged", "emote", nullptr);
         nonCombatEngine->removeStrategy("custom::say", false);
         // NonCombatStrategies in the configuration can bring these in.
         nonCombatEngine->removeStrategy("rpg", false);
@@ -812,7 +820,8 @@ void AiFactory::AddDefaultReactionStrategies(Player* player, PlayerbotAI* const 
         reactionEngine->ChangeStrategy(sPlayerbotAIConfig.ReactStrategies);
 }
 
-ReactionEngine* AiFactory::createReactionEngine(Player* player, PlayerbotAI* const facade, AiObjectContext* aiObjectContext)
+ReactionEngine* AiFactory::createReactionEngine(Player* player, PlayerbotAI* const facade,
+                                                AiObjectContext* aiObjectContext)
 {
     ReactionEngine* reactionEngine = new ReactionEngine(facade, aiObjectContext);
     AddDefaultReactionStrategies(player, facade, reactionEngine);

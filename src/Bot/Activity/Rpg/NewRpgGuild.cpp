@@ -33,8 +33,8 @@ bool NewRpgStatusUpdateAction::GoToGuildMeeting()
     NewRpgInfo& info = botAI->rpgInfo;
     GuildPlanPtr const plan = sGuildOrderMgr.GetPlan(bot->GetGuildId());
     if (!plan || !plan->isMeeting || NewRpgHelpers::HasOrder(botAI) || info.only != RPG_STATUS_END ||
-        info.GetStatus() == RPG_GUILD_MEETING || !bot->IsAlive() ||
-        bot->IsInCombat() || bot->GetTransport() || bot->GetMap()->Instanceable() ||
+        info.GetStatus() == RPG_GUILD_MEETING || !bot->IsAlive() || bot->IsInCombat() || bot->GetTransport() ||
+        bot->GetMap()->Instanceable() ||
         (info.lastMeetingTrip && GetMSTimeDiffToNow(info.lastMeetingTrip) < RETRY_TIME))
         return false;
 
@@ -110,8 +110,7 @@ bool NewRpgStatusUpdateAction::GoForGuildOrder(GuildOrder const& order)
                 else if (!source.skillId)
                     prey.push_back(source.entry);
                 else if (HasSkillFor(botAI, source.skillId,
-                                     GatherNodeMgr::GetNeededLootSkill(
-                                         sObjectMgr->GetCreatureTemplate(source.entry))))
+                                     GatherNodeMgr::GetNeededLootSkill(sObjectMgr->GetCreatureTemplate(source.entry))))
                     corpses.push_back(source.entry);
             }
 
@@ -207,9 +206,11 @@ bool NewRpgStatusUpdateAction::GoToGuildPlace(std::vector<uint32> const& entries
     else if (!data.order->questId)
         data.nodes.insert(entries.begin(), entries.end());
 
-    LOG_DEBUG("playerbots", "[Guild] {} (level {}) goes {:.0f} yards for the guild: order type {}, item {}, quest {}, "
-              "{} kinds of places", bot->GetName(), bot->GetLevel(), GetDistanceTo(data.pos), uint32(data.order->type),
-              data.order->itemId, data.order->questId, entries.size());
+    LOG_DEBUG("playerbots",
+              "[Guild] {} (level {}) goes {:.0f} yards for the guild: order type {}, item {}, quest {}, "
+              "{} kinds of places",
+              bot->GetName(), bot->GetLevel(), GetDistanceTo(data.pos), uint32(data.order->type), data.order->itemId,
+              data.order->questId, entries.size());
     botAI->rpgInfo.ChangeToGuildOrder(std::move(data));
     return true;
 }

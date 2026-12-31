@@ -39,8 +39,7 @@ uint32 HasReagentsForValue::CountCasts(Player* bot, SpellInfo const* spellInfo)
 static bool IsCraftSpell(SpellInfo const* spellInfo)
 {
     SpellEffectInfo const& effect = spellInfo->Effects[EFFECT_0];
-    if (!(effect.Effect == SPELL_EFFECT_CREATE_ITEM && effect.ItemType) &&
-        effect.Effect != SPELL_EFFECT_CREATE_ITEM_2)
+    if (!(effect.Effect == SPELL_EFFECT_CREATE_ITEM && effect.ItemType) && effect.Effect != SPELL_EFFECT_CREATE_ITEM_2)
         return false;
 
     if (!std::any_of(spellInfo->ReagentCount.begin(), spellInfo->ReagentCount.end(),
@@ -236,21 +235,22 @@ uint32 SpellToCraftValue::Calculate()
     std::vector<uint32> spells = AI_VALUE(std::vector<uint32>, "craft spells");
     // Most recipes of a smith need the same anvil: look only once for each kind.
     std::unordered_map<uint32, bool> hasFocus;
-    std::erase_if(spells, [this, isFree, &hasFocus](uint32 spellId)
-    {
-        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
-        if (uint32 const focusId = spellInfo ? spellInfo->RequiresSpellFocus : 0)
-        {
-            auto const [focus, isNew] = hasFocus.try_emplace(focusId, false);
-            if (isNew)
-                focus->second = FindFocus(botAI, focusId) != nullptr;
+    std::erase_if(spells,
+                  [this, isFree, &hasFocus](uint32 spellId)
+                  {
+                      SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
+                      if (uint32 const focusId = spellInfo ? spellInfo->RequiresSpellFocus : 0)
+                      {
+                          auto const [focus, isNew] = hasFocus.try_emplace(focusId, false);
+                          if (isNew)
+                              focus->second = FindFocus(botAI, focusId) != nullptr;
 
-            if (!focus->second)
-                return true;
-        }
+                          if (!focus->second)
+                              return true;
+                      }
 
-        return !IsPossible(botAI, spellId, isFree, /*checkFocus*/ false);
-    });
+                      return !IsPossible(botAI, spellId, isFree, /*checkFocus*/ false);
+                  });
     Acore::Containers::RandomShuffle(spells);
     if (!isFree)
     {

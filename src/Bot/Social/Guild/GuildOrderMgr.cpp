@@ -39,8 +39,8 @@ constexpr uint32 MINUTES_OF_DAY = 24 * 60;
 // What stands behind `prefix`, for example " Copper Ore 40" for "Farm:". In any case, and anywhere in the text.
 std::optional<std::string> GetTextBehind(std::string const& text, std::string const& prefix)
 {
-    auto const itr = std::search(text.begin(), text.end(), prefix.begin(), prefix.end(), [](char a, char b)
-                                 { return std::tolower(uint8(a)) == std::tolower(uint8(b)); });
+    auto const itr = std::search(text.begin(), text.end(), prefix.begin(), prefix.end(),
+                                 [](char a, char b) { return std::tolower(uint8(a)) == std::tolower(uint8(b)); });
     if (itr == text.end())
         return {};
 
@@ -139,13 +139,13 @@ std::optional<GuildShareEntry> ReadFilter(std::string word)
         word.pop_back();
 
     static std::pair<char const*, GuildShareFilter> const filters[] = {
-        {"all", GuildShareFilter::All},       {"melee", GuildShareFilter::Melee}, {"ranged", GuildShareFilter::Ranged},
-        {"tank", GuildShareFilter::Tank},     {"dps", GuildShareFilter::Dps},     {"heal", GuildShareFilter::Heal}};
+        {"all", GuildShareFilter::All},   {"melee", GuildShareFilter::Melee}, {"ranged", GuildShareFilter::Ranged},
+        {"tank", GuildShareFilter::Tank}, {"dps", GuildShareFilter::Dps},     {"heal", GuildShareFilter::Heal}};
     static std::pair<char const*, uint8> const classes[] = {
-        {"warrior", CLASS_WARRIOR},   {"paladin", CLASS_PALADIN},    {"hunter", CLASS_HUNTER},
-        {"rogue", CLASS_ROGUE},       {"priest", CLASS_PRIEST},      {"shaman", CLASS_SHAMAN},
-        {"mage", CLASS_MAGE},         {"warlock", CLASS_WARLOCK},    {"druid", CLASS_DRUID},
-        {"dk", CLASS_DEATH_KNIGHT},   {"deathknight", CLASS_DEATH_KNIGHT}};
+        {"warrior", CLASS_WARRIOR}, {"paladin", CLASS_PALADIN},         {"hunter", CLASS_HUNTER},
+        {"rogue", CLASS_ROGUE},     {"priest", CLASS_PRIEST},           {"shaman", CLASS_SHAMAN},
+        {"mage", CLASS_MAGE},       {"warlock", CLASS_WARLOCK},         {"druid", CLASS_DRUID},
+        {"dk", CLASS_DEATH_KNIGHT}, {"deathknight", CLASS_DEATH_KNIGHT}};
 
     for (auto const& [name, filter] : filters)
         if (StringEqualI(word, name))
@@ -307,7 +307,8 @@ void GuildOrderMgr::ReadMeeting(Guild const* guild)
     meeting.start = *start;
     meeting.end = *end;
     meeting.place = FindMeetingPlace(name);
-    LOG_DEBUG("playerbots", "[Guild] {}: a meeting from {:02}:{:02} to {:02}:{:02} at {}: map {} ({:.0f},{:.0f},{:.0f})",
+    LOG_DEBUG("playerbots",
+              "[Guild] {}: a meeting from {:02}:{:02} to {:02}:{:02} at {}: map {} ({:.0f},{:.0f},{:.0f})",
               guild->GetName(), meeting.start / 60, meeting.start % 60, meeting.end / 60, meeting.end % 60, name,
               meeting.place.GetMapId(), meeting.place.GetPositionX(), meeting.place.GetPositionY(),
               meeting.place.GetPositionZ());
@@ -456,8 +457,8 @@ void GuildOrderMgr::ReadNote(ObjectGuid bot, std::string const& text)
 void GuildOrderMgr::WriteTalents(Guild* guild, Player* bot)
 {
     std::map<uint8, uint32> points = AiFactory::GetPlayerSpecTabs(bot);
-    std::string const text = Acore::StringFormat("{} ({}/{}/{})", AiFactory::GetPlayerSpecName(bot), points[0],
-                                                 points[1], points[2]);
+    std::string const text =
+        Acore::StringFormat("{} ({}/{}/{})", AiFactory::GetPlayerSpecName(bot), points[0], points[1], points[2]);
     std::string& last = _talents[bot->GetGUID()];
     if (last == text || !guild->HasRankRight(bot, GR_RIGHT_EPNOTE))
         return;
@@ -520,18 +521,19 @@ void GuildOrderMgr::ReadBankTabs()
     if (!sPlayerbotAIConfig.GuildBank)
         return;
 
-    _queries.AddCallback(CharacterDatabase.AsyncQuery("SELECT DISTINCT guildid FROM guild_bank_tab").WithCallback(
-        [this](QueryResult result)
-        {
-            std::unordered_set<uint32> guilds;
-            if (result)
-                do
-                    guilds.insert((*result)[0].Get<uint32>());
-                while (result->NextRow());
+    _queries.AddCallback(CharacterDatabase.AsyncQuery("SELECT DISTINCT guildid FROM guild_bank_tab")
+                             .WithCallback(
+                                 [this](QueryResult result)
+                                 {
+                                     std::unordered_set<uint32> guilds;
+                                     if (result)
+                                         do
+                                             guilds.insert((*result)[0].Get<uint32>());
+                                         while (result->NextRow());
 
-            std::unique_lock<std::shared_mutex> lock(_lock);
-            _guildsWithTab.swap(guilds);
-        }));
+                                     std::unique_lock<std::shared_mutex> lock(_lock);
+                                     _guildsWithTab.swap(guilds);
+                                 }));
 }
 
 std::string GuildOrderMgr::GetRankName(uint32 guildId, uint8 rank) const
@@ -544,23 +546,24 @@ std::string GuildOrderMgr::GetRankName(uint32 guildId, uint8 rank) const
 // The core does not tell others the names of the ranks.
 void GuildOrderMgr::ReadRankNames()
 {
-    _queries.AddCallback(CharacterDatabase.AsyncQuery("SELECT guildid, rid, rname FROM guild_rank").WithCallback(
-        [this](QueryResult result)
-        {
-            std::unordered_map<uint32, std::vector<std::string>> rankNames;
-            if (result)
-                do
-                {
-                    std::vector<std::string>& names = rankNames[(*result)[0].Get<uint32>()];
-                    std::size_t const rank = (*result)[1].Get<uint8>();
-                    if (names.size() <= rank)
-                        names.resize(rank + 1);
-                    names[rank] = (*result)[2].Get<std::string>();
-                } while (result->NextRow());
+    _queries.AddCallback(CharacterDatabase.AsyncQuery("SELECT guildid, rid, rname FROM guild_rank")
+                             .WithCallback(
+                                 [this](QueryResult result)
+                                 {
+                                     std::unordered_map<uint32, std::vector<std::string>> rankNames;
+                                     if (result)
+                                         do
+                                         {
+                                             std::vector<std::string>& names = rankNames[(*result)[0].Get<uint32>()];
+                                             std::size_t const rank = (*result)[1].Get<uint8>();
+                                             if (names.size() <= rank)
+                                                 names.resize(rank + 1);
+                                             names[rank] = (*result)[2].Get<std::string>();
+                                         } while (result->NextRow());
 
-            std::unique_lock<std::shared_mutex> lock(_lock);
-            _rankNames.swap(rankNames);
-        }));
+                                     std::unique_lock<std::shared_mutex> lock(_lock);
+                                     _rankNames.swap(rankNames);
+                                 }));
 }
 
 void GuildOrderMgr::BuyBankTab(Player* leader)
@@ -640,7 +643,10 @@ void GuildOrderMgr::SetBankRights(Player* leader)
                 }));
 }
 
-void GuildOrderMgr::OnBankItemMove(uint32 guildId) { _bankMoves[guildId] = getMSTime(); }
+void GuildOrderMgr::OnBankItemMove(uint32 guildId)
+{
+    _bankMoves[guildId] = getMSTime();
+}
 
 void GuildOrderMgr::VisitBank(Player* bot)
 {
@@ -653,7 +659,8 @@ void GuildOrderMgr::VisitBank(Player* bot)
         CharacterDatabase
             .AsyncQuery(Acore::StringFormat("SELECT b.TabId, b.SlotId, i.itemEntry, i.randomPropertyId "
                                             "FROM guild_bank_item b JOIN item_instance i ON i.guid = b.item_guid "
-                                            "WHERE b.guildid = {}", guildId))
+                                            "WHERE b.guildid = {}",
+                                            guildId))
             .WithCallback(
                 [this, guildId, guid = bot->GetGUID(), start = getMSTime()](QueryResult result)
                 {
@@ -704,8 +711,8 @@ void GuildOrderMgr::TakeFromBank(Player* bot, std::vector<BankItem> const& items
         ItemUsage const usage = AI_VALUE2(ItemUsage, "item usage", qualifier);
         bool const isGear = proto->InventoryType != INVTYPE_NON_EQUIP && bot->CanUseItem(proto) == EQUIP_ERR_OK &&
                             (usage == ITEM_USAGE_EQUIP || usage == ITEM_USAGE_REPLACE);
-        bool const isMaterial = (proto->Class == ITEM_CLASS_TRADE_GOODS || proto->Class == ITEM_CLASS_REAGENT) &&
-                                usage == ITEM_USAGE_SKILL;
+        bool const isMaterial =
+            (proto->Class == ITEM_CLASS_TRADE_GOODS || proto->Class == ITEM_CLASS_REAGENT) && usage == ITEM_USAGE_SKILL;
         if (!isGear && !isMaterial)
             continue;
 

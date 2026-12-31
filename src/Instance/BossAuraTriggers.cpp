@@ -139,8 +139,7 @@ bool BossNatureResistanceTrigger::IsActive()
     // Check that the bot actually knows Aspect of the Wild
     if (!bot->HasActiveSpell(SPELL_ASPECT_OF_THE_WILD_RANK_4) &&
         !bot->HasActiveSpell(SPELL_ASPECT_OF_THE_WILD_RANK_3) &&
-        !bot->HasActiveSpell(SPELL_ASPECT_OF_THE_WILD_RANK_2) &&
-        !bot->HasActiveSpell(SPELL_ASPECT_OF_THE_WILD_RANK_1))
+        !bot->HasActiveSpell(SPELL_ASPECT_OF_THE_WILD_RANK_2) && !bot->HasActiveSpell(SPELL_ASPECT_OF_THE_WILD_RANK_1))
         return false;
 
     // Get the group and ensure it's a raid group

@@ -42,8 +42,10 @@ inline constexpr Line MENU[] = {
 
 inline constexpr Line BOT[] = {
     {"", "", "A new bot", false},
-    {"addclass", "<class> [male|female]", "Of your level. Classes: warrior paladin hunter rogue priest dk shaman mage "
-                                          "warlock druid", false},
+    {"addclass", "<class> [male|female]",
+     "Of your level. Classes: warrior paladin hunter rogue priest dk shaman mage "
+     "warlock druid",
+     false},
     {"lookup", "", "The classes, with pictures", false},
     {"", "", "Your own characters", false},
     {"add", "<name,name>", "They log in as bots. * = all of your group", false},
@@ -61,8 +63,9 @@ inline constexpr Line BOT[] = {
     {"random", "<name>", "A completely new bot", false},
     {"quests", "<name>", "Finishes the quests that open dungeons and raids. It empties the bags!", false},
     {"", "", "Careful"},
-    {"initself", "", "New level, talents and equipment for your OWN character. Also initself=rare, =epic, "
-                     "=<gear score>"},
+    {"initself", "",
+     "New level, talents and equipment for your OWN character. Also initself=rare, =epic, "
+     "=<gear score>"},
     {"reload", "", "Reads playerbots.conf again"},
 };
 
@@ -127,8 +130,9 @@ inline constexpr Line TRAVEL[] = {
 
 inline constexpr Line DEBUG[] = {
     {"zone", "showpath=all", "Shows the travel nodes and links of this zone for a minute. Also =node and =link"},
-    {"bg", "showpath=all", "The ways of the bots in this battleground. Also showpath=<number>, showcreature=<id>, "
-                           "showobject=<id>"},
+    {"bg", "showpath=all",
+     "The ways of the bots in this battleground. Also showpath=<number>, showcreature=<id>, "
+     "showobject=<id>"},
 };
 
 // Whether the text begins with a word of this menu.

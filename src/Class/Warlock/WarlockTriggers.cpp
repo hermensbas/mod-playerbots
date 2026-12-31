@@ -63,16 +63,25 @@ bool FirestoneTrigger::IsActive()
     return HasWeaponWithoutStone(bot) && UseWeaponStoneAction::FindStone(botAI, "firestone");
 }
 
-bool HasSpellstoneTrigger::IsActive() { return CanCreateStone(botAI, "spellstone"); }
+bool HasSpellstoneTrigger::IsActive()
+{
+    return CanCreateStone(botAI, "spellstone");
+}
 
-bool HasFirestoneTrigger::IsActive() { return CanCreateStone(botAI, "firestone"); }
+bool HasFirestoneTrigger::IsActive()
+{
+    return CanCreateStone(botAI, "firestone");
+}
 
 bool WarlockConjuredItemTrigger::IsActive()
 {
     return ItemCountTrigger::IsActive() && AI_VALUE2(uint32, "item count", "soul shard") > 0;
 }
 
-bool OutOfSoulShardsTrigger::IsActive() { return GetSoulShardCount(botAI->GetBot()) == 0; }
+bool OutOfSoulShardsTrigger::IsActive()
+{
+    return GetSoulShardCount(botAI->GetBot()) == 0;
+}
 
 // The warlock of a player keeps what it has.
 bool TooManySoulShardsTrigger::IsActive()
@@ -94,7 +103,10 @@ bool SoulstoneTrigger::IsActive()
     return false;
 }
 
-bool OutOfSoulstoneTrigger::IsActive() { return !GetSoulstoneCount(bot) && GetSoulShardCount(bot); }
+bool OutOfSoulstoneTrigger::IsActive()
+{
+    return !GetSoulstoneCount(bot) && GetSoulShardCount(bot);
+}
 
 bool DeathCoilInterruptTrigger::IsActive()
 {
@@ -172,8 +184,8 @@ bool InfernoTrigger::IsActive()
 
 bool LifeTapTrigger::IsActive()
 {
-    // Without a group, and mostly in a battleground too, nobody heals the bot. It taps only when it runs out of mana in a
-    // fight, as in cmangos.
+    // Without a group, and mostly in a battleground too, nobody heals the bot. It taps only when it runs out of mana in
+    // a fight, as in cmangos.
     if ((!bot->GetGroup() || bot->InBattleground()) &&
         (!bot->IsInCombat() || AI_VALUE2(uint8, "mana", "self target") > sPlayerbotAIConfig.LowMana))
         return false;
@@ -380,8 +392,7 @@ bool HealthFunnelTrigger::IsActive()
 {
     Pet* pet = bot->GetPet();
     return pet && pet->IsAlive() && !bot->GetGroup() && !pet->getAttackers().empty() && bot->getAttackers().empty() &&
-           pet->GetHealthPct() < sPlayerbotAIConfig.LowHealth &&
-           bot->GetHealthPct() > sPlayerbotAIConfig.MediumHealth;
+           pet->GetHealthPct() < sPlayerbotAIConfig.LowHealth && bot->GetHealthPct() > sPlayerbotAIConfig.MediumHealth;
 }
 
 bool DrainSoulForShardTrigger::IsActive()
@@ -390,6 +401,5 @@ bool DrainSoulForShardTrigger::IsActive()
     constexpr float NEARLY_DEAD = 15.0f;
     Unit* target = AI_VALUE(Unit*, "current target");
     return target && target->IsCreature() && target->GetHealthPct() < NEARLY_DEAD &&
-           !botAI->HasCheat(BotCheatMask::item) && GetSoulShardCount(bot) < ENOUGH &&
-           bot->isHonorOrXPTarget(target);
+           !botAI->HasCheat(BotCheatMask::item) && GetSoulShardCount(bot) < ENOUGH && bot->isHonorOrXPTarget(target);
 }

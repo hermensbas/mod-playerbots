@@ -97,8 +97,7 @@ bool NewRpgDoWanderNpcAction::IsNearPlayer(ObjectGuid guid)
     WorldObject const* object = ObjectAccessor::GetWorldObject(*bot, guid);
     Player const* player = botAI->GetMaster();
     // The bot may stand on the far side of the NPC, and that place counts as well.
-    return object && player &&
-           player->IsWithinDist(object, botAI->GetRange("wandermax") - INTERACTION_DISTANCE);
+    return object && player && player->IsWithinDist(object, botAI->GetRange("wandermax") - INTERACTION_DISTANCE);
 }
 
 ObjectGuid NewRpgDoWanderNpcAction::FindMailbox()

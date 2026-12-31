@@ -99,10 +99,7 @@ private:
 class ArrowFormation : public MoveAheadFormation
 {
 public:
-    ArrowFormation(PlayerbotAI* botAI)
-        : MoveAheadFormation(botAI, "arrow"), masterUnit(nullptr), botUnit(nullptr)
-    {
-    }
+    ArrowFormation(PlayerbotAI* botAI) : MoveAheadFormation(botAI, "arrow"), masterUnit(nullptr), botUnit(nullptr) {}
 
     WorldLocation GetLocationInternal() override;
 

@@ -35,7 +35,7 @@ bool SeeSpellAction::Execute(Event event)
         return false;
 
     // read RTSC packet data
-    p.rpos(0); // set read position to start
+    p.rpos(0);  // set read position to start
     p >> castCount >> spellId >> castFlags;
 
     // if (!botAI->HasStrategy("RTSC", botAI->GetState()))
@@ -106,9 +106,9 @@ bool SeeSpellAction::Execute(Event event)
         SET_AI_VALUE2(WorldPosition, "RTSC saved location", locationName, spellPosition);
         PlayerbotRepository::instance().Save(botAI);
 
-        Creature* wpCreature =
-            bot->SummonCreature(15631, spellPosition.GetPositionX(), spellPosition.GetPositionY(), spellPosition.GetPositionZ(),
-                                spellPosition.GetOrientation(), TEMPSUMMON_TIMED_DESPAWN, 2000.0f);
+        Creature* wpCreature = bot->SummonCreature(15631, spellPosition.GetPositionX(), spellPosition.GetPositionY(),
+                                                   spellPosition.GetPositionZ(), spellPosition.GetOrientation(),
+                                                   TEMPSUMMON_TIMED_DESPAWN, 2000.0f);
         if (wpCreature)
             wpCreature->SetObjectScale(0.5f);
         RESET_AI_VALUE(std::string, "RTSC next spell action");
@@ -127,14 +127,16 @@ bool SeeSpellAction::MoveToSpell(WorldPosition& spellPosition, bool inFormation)
     // The new place of a bot that stays or guards.
     for (char const* order : {"stay", "guard"})
         if (botAI->HasStrategy(order, botAI->GetState()))
-            AI_VALUE(PositionMap&, "position")[order].Set(spellPosition.GetPositionX(), spellPosition.GetPositionY(),
-                                                          spellPosition.GetPositionZ(), spellPosition.GetMapId());
+            AI_VALUE(PositionMap&, "position")
+    [order].Set(spellPosition.GetPositionX(), spellPosition.GetPositionY(), spellPosition.GetPositionZ(),
+                spellPosition.GetMapId());
 
     if (bot->IsWithinLOS(spellPosition.GetPositionX(), spellPosition.GetPositionY(), spellPosition.GetPositionZ()))
-        return MoveNear(spellPosition.GetMapId(), spellPosition.GetPositionX(), spellPosition.GetPositionY(), spellPosition.GetPositionZ(), 0);
+        return MoveNear(spellPosition.GetMapId(), spellPosition.GetPositionX(), spellPosition.GetPositionY(),
+                        spellPosition.GetPositionZ(), 0);
 
-    return MoveTo(spellPosition.GetMapId(), spellPosition.GetPositionX(), spellPosition.GetPositionY(), spellPosition.GetPositionZ(), false,
-                  false);
+    return MoveTo(spellPosition.GetMapId(), spellPosition.GetPositionX(), spellPosition.GetPositionY(),
+                  spellPosition.GetPositionZ(), false, false);
 }
 
 void SeeSpellAction::SetFormationOffset(WorldPosition& spellPosition)

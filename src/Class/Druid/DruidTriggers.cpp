@@ -25,11 +25,20 @@ bool EntanglingRootsKiteTrigger::IsActive()
            !target->GetPower(POWER_MANA) && !CannotFollow(target);
 }
 
-bool ThornsTrigger::IsActive() { return BuffTrigger::IsActive() && !botAI->HasAura("thorns", GetTarget()); }
+bool ThornsTrigger::IsActive()
+{
+    return BuffTrigger::IsActive() && !botAI->HasAura("thorns", GetTarget());
+}
 
-bool BearFormTrigger::IsActive() { return !botAI->HasAnyAuraOf(bot, "bear form", "dire bear form", nullptr); }
+bool BearFormTrigger::IsActive()
+{
+    return !botAI->HasAnyAuraOf(bot, "bear form", "dire bear form", nullptr);
+}
 
-bool CatFormTrigger::IsActive() { return !botAI->HasAura("cat form", bot); }
+bool CatFormTrigger::IsActive()
+{
+    return !botAI->HasAura("cat form", bot);
+}
 
 bool HealerShouldAttackAndNotBlanketingTrigger::IsActive()
 {
@@ -43,7 +52,10 @@ bool HealerShouldAttackAndNotBlanketingTrigger::IsActive()
     return HealerShouldAttackTrigger::IsActive();
 }
 
-Unit* BlanketHotTrigger::GetTarget() { return botAI->GetUnit(AI_VALUE2(ObjectGuid, "blanket hot target", _spell)); }
+Unit* BlanketHotTrigger::GetTarget()
+{
+    return botAI->GetUnit(AI_VALUE2(ObjectGuid, "blanket hot target", _spell));
+}
 
 bool BlanketHotTrigger::IsActive()
 {
@@ -59,7 +71,10 @@ bool AquaticFormTrigger::IsActive()
            bot->GetLiquidData().Status == LIQUID_MAP_UNDER_WATER;
 }
 
-bool AquaticFormInCombatTrigger::IsActive() { return bot->IsInCombat() && bot->GetShapeshiftForm() == FORM_AQUA; }
+bool AquaticFormInCombatTrigger::IsActive()
+{
+    return bot->IsInCombat() && bot->GetShapeshiftForm() == FORM_AQUA;
+}
 
 bool SnaredInFormTrigger::IsActive()
 {
@@ -120,8 +135,8 @@ bool DruidUnstealthTrigger::IsActive()
         return false;
 
     constexpr float NEAR_MASTER = 10.0f;
-    return !botAI->GetMaster() || ServerFacade::instance().IsDistanceGreaterThan(
-                                      AI_VALUE2(float, "distance", "group leader"), NEAR_MASTER);
+    return !botAI->GetMaster() ||
+           ServerFacade::instance().IsDistanceGreaterThan(AI_VALUE2(float, "distance", "group leader"), NEAR_MASTER);
 }
 
 const std::set<uint32> HurricaneChannelCheckTrigger::HURRICANE_SPELL_IDS = {

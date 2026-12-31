@@ -63,7 +63,8 @@ private:
 class CastAuraSpellAction : public CastSpellAction
 {
 public:
-    CastAuraSpellAction(PlayerbotAI* botAI, std::string const spell, bool isOwner = false, bool checkDuration = false, uint32 beforeDuration = 0)
+    CastAuraSpellAction(PlayerbotAI* botAI, std::string const spell, bool isOwner = false, bool checkDuration = false,
+                        uint32 beforeDuration = 0)
         : CastSpellAction(botAI, spell)
     {
         this->isOwner = isOwner;
@@ -90,7 +91,9 @@ class CastDebuffSpellAction : public CastAuraSpellAction
 {
 public:
     CastDebuffSpellAction(PlayerbotAI* botAI, std::string const spell, bool isOwner = false, float needLifeTime = 8.0f)
-        : CastAuraSpellAction(botAI, spell, isOwner), needLifeTime(needLifeTime) {}
+        : CastAuraSpellAction(botAI, spell, isOwner), needLifeTime(needLifeTime)
+    {
+    }
     bool isUseful() override;
 
 private:
@@ -100,7 +103,8 @@ private:
 class CastMeleeDebuffSpellAction : public CastDebuffSpellAction
 {
 public:
-    CastMeleeDebuffSpellAction(PlayerbotAI* botAI, std::string const spell, bool isOwner = false, float needLifeTime = 8.0f);
+    CastMeleeDebuffSpellAction(PlayerbotAI* botAI, std::string const spell, bool isOwner = false,
+                               float needLifeTime = 8.0f);
     bool isUseful() override;
 };
 
@@ -109,7 +113,9 @@ class CastDebuffSpellOnAttackerAction : public CastDebuffSpellAction
 public:
     CastDebuffSpellOnAttackerAction(PlayerbotAI* botAI, std::string const spell, bool isOwner = true,
                                     float needLifeTime = 8.0f)
-        : CastDebuffSpellAction(botAI, spell, isOwner, needLifeTime) {}
+        : CastDebuffSpellAction(botAI, spell, isOwner, needLifeTime)
+    {
+    }
 
     Value<Unit*>* GetTargetValue() override;
     std::string const getName() override { return spell + " on attacker"; }
@@ -121,7 +127,9 @@ class CastDebuffSpellOnMeleeAttackerAction : public CastDebuffSpellAction
 public:
     CastDebuffSpellOnMeleeAttackerAction(PlayerbotAI* botAI, std::string const spell, bool isOwner = true,
                                          float needLifeTime = 8.0f)
-        : CastDebuffSpellAction(botAI, spell, isOwner, needLifeTime) {}
+        : CastDebuffSpellAction(botAI, spell, isOwner, needLifeTime)
+    {
+    }
 
     Value<Unit*>* GetTargetValue() override;
     std::string const getName() override { return spell + " on attacker"; }
@@ -131,7 +139,8 @@ public:
 class CastBuffSpellAction : public CastAuraSpellAction
 {
 public:
-    CastBuffSpellAction(PlayerbotAI* botAI, std::string const spell, bool checkIsOwner = false, uint32 beforeDuration = 0);
+    CastBuffSpellAction(PlayerbotAI* botAI, std::string const spell, bool checkIsOwner = false,
+                        uint32 beforeDuration = 0);
 
     std::string const GetTargetName() override { return "self target"; }
     bool isUseful() override;
@@ -143,7 +152,9 @@ class GroupBuffSpellAction : public CastBuffSpellAction
 public:
     GroupBuffSpellAction(PlayerbotAI* botAI, std::string const spell, bool checkIsOwner = false,
                          uint32 beforeDuration = 0)
-        : CastBuffSpellAction(botAI, spell, checkIsOwner, beforeDuration) {}
+        : CastBuffSpellAction(botAI, spell, checkIsOwner, beforeDuration)
+    {
+    }
 
     bool isUseful() override;
     bool Execute(Event event) override;
@@ -218,7 +229,9 @@ class HealPartyMemberAction : public CastHealingSpellAction, public PartyMemberA
 public:
     HealPartyMemberAction(PlayerbotAI* botAI, std::string const spell, uint8 estAmount = 15.0f,
                           HealingManaEfficiency manaEfficiency = HealingManaEfficiency::MEDIUM, bool isOwner = true)
-        : CastHealingSpellAction(botAI, spell, estAmount, manaEfficiency, isOwner), PartyMemberActionNameSupport(spell) {}
+        : CastHealingSpellAction(botAI, spell, estAmount, manaEfficiency, isOwner), PartyMemberActionNameSupport(spell)
+    {
+    }
 
     std::string const GetTargetName() override { return "party member to heal"; }
     std::string const getName() override { return PartyMemberActionNameSupport::getName(); }
@@ -232,10 +245,7 @@ public:
     std::string const GetTargetName() override { return "party member to resurrect"; }
     std::vector<NextAction> getPrerequisites() override
     {
-        return NextAction::merge(
-            { NextAction("reach party member to resurrect") },
-            Action::getPrerequisites()
-        );
+        return NextAction::merge({NextAction("reach party member to resurrect")}, Action::getPrerequisites());
     }
 };
 
@@ -243,7 +253,9 @@ class CurePartyMemberAction : public CastSpellAction, public PartyMemberActionNa
 {
 public:
     CurePartyMemberAction(PlayerbotAI* botAI, std::string const spell, uint32 dispelType)
-        : CastSpellAction(botAI, spell), PartyMemberActionNameSupport(spell), dispelType(dispelType) {}
+        : CastSpellAction(botAI, spell), PartyMemberActionNameSupport(spell), dispelType(dispelType)
+    {
+    }
 
     Value<Unit*>* GetTargetValue() override;
     std::string const getName() override { return PartyMemberActionNameSupport::getName(); }
@@ -256,7 +268,9 @@ class BuffOnPartyAction : public CastBuffSpellAction, public PartyMemberActionNa
 {
 public:
     BuffOnPartyAction(PlayerbotAI* botAI, std::string const spell)
-        : CastBuffSpellAction(botAI, spell), PartyMemberActionNameSupport(spell) {}
+        : CastBuffSpellAction(botAI, spell), PartyMemberActionNameSupport(spell)
+    {
+    }
 
     Value<Unit*>* GetTargetValue() override;
     std::string const getName() override { return PartyMemberActionNameSupport::getName(); }
@@ -267,7 +281,9 @@ class GroupBuffOnPartyAction : public GroupBuffSpellAction, public PartyMemberAc
 {
 public:
     GroupBuffOnPartyAction(PlayerbotAI* botAI, std::string const spell)
-        : GroupBuffSpellAction(botAI, spell), PartyMemberActionNameSupport(spell) {}
+        : GroupBuffSpellAction(botAI, spell), PartyMemberActionNameSupport(spell)
+    {
+    }
 
     Value<Unit*>* GetTargetValue() override;
     std::string const getName() override { return PartyMemberActionNameSupport::getName(); }
@@ -532,7 +548,9 @@ class BuffOnMainTankAction : public CastBuffSpellAction, public MainTankActionNa
 {
 public:
     BuffOnMainTankAction(PlayerbotAI* botAI, std::string spell, bool checkIsOwner = false)
-        : CastBuffSpellAction(botAI, spell, checkIsOwner), MainTankActionNameSupport(spell) {}
+        : CastBuffSpellAction(botAI, spell, checkIsOwner), MainTankActionNameSupport(spell)
+    {
+    }
 
 public:
     virtual Value<Unit*>* GetTargetValue();

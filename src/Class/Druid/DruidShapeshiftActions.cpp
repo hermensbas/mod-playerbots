@@ -57,7 +57,10 @@ bool CastCancelDruidAction::Execute(Event /*event*/)
     return true;
 }
 
-bool CastCancelDruidAction::isUseful() { return bot->HasAura(auraId); }
+bool CastCancelDruidAction::isUseful()
+{
+    return bot->HasAura(auraId);
+}
 
 bool CastTreeFormAction::isUseful()
 {

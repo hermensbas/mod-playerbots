@@ -24,7 +24,7 @@
 static std::string ToLower(std::string const& str)
 {
     std::string out = str;
-    std::transform(out.begin(), out.end(), out.begin(), [](unsigned char c){ return std::tolower(c); });
+    std::transform(out.begin(), out.end(), out.begin(), [](unsigned char c) { return std::tolower(c); });
     return out;
 }
 
@@ -104,8 +104,8 @@ public:
         else if (guild && word.starts_with(WITH_NAME))
             isFor = word.substr(WITH_NAME.size()) == GetAsWord(guild->GetName());
         else if (guild && word.starts_with(WITH_RANK))
-            isFor = word.substr(WITH_RANK.size()) ==
-                    GetAsWord(sGuildOrderMgr.GetRankName(guild->GetId(), bot->GetRank()));
+            isFor =
+                word.substr(WITH_RANK.size()) == GetAsWord(sGuildOrderMgr.GetRankName(guild->GetId(), bot->GetRank()));
 
         return isFor ? ChatFilter::Filter(message) : message;
     }
@@ -291,16 +291,16 @@ public:
 
 // From cmangos: the full name of a build, for each class that has it.
 std::vector<std::pair<std::pair<uint8, int>, std::string>> const FULL_NAMES = {
-    {{CLASS_PALADIN, 0}, "holy"}, {{CLASS_PALADIN, 1}, "protection"}, {{CLASS_PALADIN, 2}, "retribution"},
-    {{CLASS_PRIEST, 0}, "discipline"}, {{CLASS_PRIEST, 1}, "holy"}, {{CLASS_PRIEST, 2}, "shadow"},
-    {{CLASS_MAGE, 0}, "arcane"}, {{CLASS_MAGE, 1}, "fire"}, {{CLASS_MAGE, 2}, "frost"},
-    {{CLASS_WARRIOR, 0}, "arms"}, {{CLASS_WARRIOR, 1}, "fury"}, {{CLASS_WARRIOR, 2}, "protection"},
-    {{CLASS_WARLOCK, 0}, "affliction"}, {{CLASS_WARLOCK, 1}, "demonology"}, {{CLASS_WARLOCK, 2}, "destruction"},
-    {{CLASS_SHAMAN, 0}, "elemental"}, {{CLASS_SHAMAN, 1}, "enhancement"}, {{CLASS_SHAMAN, 2}, "restoration"},
-    {{CLASS_DRUID, 0}, "balance"}, {{CLASS_DRUID, 1}, "feral"}, {{CLASS_DRUID, 2}, "restoration"},
+    {{CLASS_PALADIN, 0}, "holy"},        {{CLASS_PALADIN, 1}, "protection"},  {{CLASS_PALADIN, 2}, "retribution"},
+    {{CLASS_PRIEST, 0}, "discipline"},   {{CLASS_PRIEST, 1}, "holy"},         {{CLASS_PRIEST, 2}, "shadow"},
+    {{CLASS_MAGE, 0}, "arcane"},         {{CLASS_MAGE, 1}, "fire"},           {{CLASS_MAGE, 2}, "frost"},
+    {{CLASS_WARRIOR, 0}, "arms"},        {{CLASS_WARRIOR, 1}, "fury"},        {{CLASS_WARRIOR, 2}, "protection"},
+    {{CLASS_WARLOCK, 0}, "affliction"},  {{CLASS_WARLOCK, 1}, "demonology"},  {{CLASS_WARLOCK, 2}, "destruction"},
+    {{CLASS_SHAMAN, 0}, "elemental"},    {{CLASS_SHAMAN, 1}, "enhancement"},  {{CLASS_SHAMAN, 2}, "restoration"},
+    {{CLASS_DRUID, 0}, "balance"},       {{CLASS_DRUID, 1}, "feral"},         {{CLASS_DRUID, 2}, "restoration"},
     {{CLASS_HUNTER, 0}, "beastmastery"}, {{CLASS_HUNTER, 1}, "marksmanship"}, {{CLASS_HUNTER, 2}, "survival"},
-    {{CLASS_ROGUE, 0}, "assassination"}, {{CLASS_ROGUE, 1}, "combat"}, {{CLASS_ROGUE, 2}, "subtlety"},
-    {{CLASS_DEATH_KNIGHT, 0}, "blood"}, {{CLASS_DEATH_KNIGHT, 1}, "frost"}, {{CLASS_DEATH_KNIGHT, 2}, "unholy"}};
+    {{CLASS_ROGUE, 0}, "assassination"}, {{CLASS_ROGUE, 1}, "combat"},        {{CLASS_ROGUE, 2}, "subtlety"},
+    {{CLASS_DEATH_KNIGHT, 0}, "blood"},  {{CLASS_DEATH_KNIGHT, 1}, "frost"},  {{CLASS_DEATH_KNIGHT, 2}, "unholy"}};
 
 class SpecChatFilter : public ChatFilter
 {
@@ -439,7 +439,8 @@ public:
             return message;
         }
 
-        // Trim any leading spaces after @aura or @noaura (can use space between prefix and spell ID if desired, but not required)
+        // Trim any leading spaces after @aura or @noaura (can use space between prefix and spell ID if desired, but not
+        // required)
         std::string auraIdOrName = message.substr(prefixLen);
         auraIdOrName.erase(0, auraIdOrName.find_first_not_of(' '));
         if (auraIdOrName.empty())
@@ -485,7 +486,8 @@ public:
             return message;
         }
 
-        // Trim any leading spaces after @aggroby (can use space between prefix and entry ID/creature name if desired, but not required)
+        // Trim any leading spaces after @aggroby (can use space between prefix and entry ID/creature name if desired,
+        // but not required)
         std::string enemyStr = message.substr(prefixLen);
         enemyStr.erase(0, enemyStr.find_first_not_of(' '));
         if (enemyStr.empty())
@@ -493,7 +495,8 @@ public:
             return message;
         }
 
-        // If creature name is more than one word, it must be enclosed in quotes, e.g. @aggroby "Scarlet Commander Mograine" flee
+        // If creature name is more than one word, it must be enclosed in quotes, e.g. @aggroby "Scarlet Commander
+        // Mograine" flee
         std::string rest = "";
         std::string enemyName = "";
         bool isName = false;
@@ -737,8 +740,7 @@ private:
             return false;
 
         ItemUsage const usage = AI_VALUE2(ItemUsage, "item usage", *itemIds.begin());
-        bool const isToSell =
-            usage == ITEM_USAGE_VENDOR || usage == ITEM_USAGE_AH || usage == ITEM_USAGE_BROKEN_AH;
+        bool const isToSell = usage == ITEM_USAGE_VENDOR || usage == ITEM_USAGE_AH || usage == ITEM_USAGE_BROKEN_AH;
         bool const isNeeded = usage == ITEM_USAGE_EQUIP || usage == ITEM_USAGE_REPLACE ||
                               usage == ITEM_USAGE_BAD_EQUIP || usage == ITEM_USAGE_FORCE_NEED;
         if (name == "use")

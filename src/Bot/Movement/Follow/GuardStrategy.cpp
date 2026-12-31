@@ -8,9 +8,7 @@
 
 std::vector<NextAction> GuardStrategy::getDefaultActions()
 {
-    return {
-        NextAction("guard", 4.0f)
-    };
+    return {NextAction("guard", 4.0f)};
 }
 
 void GuardStrategy::InitTriggers(std::vector<TriggerNode*>& /*triggers*/) {}

@@ -8,7 +8,7 @@
 #include "PlayerbotsDatabase.h"
 #include "DatabaseEnv.h"
 #include "LocaleColumns.h"
-#include "QueryResult.h"    // Required due to a poor implementation by AC
+#include "QueryResult.h"  // Required due to a poor implementation by AC
 #include "Random.h"
 #include "StringFormat.h"
 #include "WorldSessionMgr.h"
@@ -43,9 +43,9 @@ void PlayerbotTextMgr::LoadBotTexts()
     botTexts.clear();
 
     // `text` holds enUS; fields[4 + k] holds localeColumns[k]
-    std::vector<LocaleColumn> const localeColumns = GetLocaleColumns(
-        PlayerbotsDatabase, "ai_playerbot_texts",
-        [](LocaleConstant locale) { return Acore::StringFormat("text_loc{}", static_cast<uint32>(locale)); });
+    std::vector<LocaleColumn> const localeColumns =
+        GetLocaleColumns(PlayerbotsDatabase, "ai_playerbot_texts", [](LocaleConstant locale)
+                         { return Acore::StringFormat("text_loc{}", static_cast<uint32>(locale)); });
 
     std::string sql = "SELECT `name`, `text`, `say_type`, `reply_type`";
     for (LocaleColumn const& localeColumn : localeColumns)
@@ -132,12 +132,11 @@ std::string PlayerbotTextMgr::GetBotText(std::string name, std::map<std::string,
 }
 
 std::string PlayerbotTextMgr::GetBotTextOrDefault(std::string name, std::string defaultText,
-    std::map<std::string, std::string> placeholders)
+                                                  std::map<std::string, std::string> placeholders)
 {
     // Without a row in the table the text of the code is meant, so that is no error for the log.
     auto const found = botTexts.find(name);
-    std::string const botText =
-        found != botTexts.end() && !found->second.empty() ? GetBotText(name, placeholders) : "";
+    std::string const botText = found != botTexts.end() && !found->second.empty() ? GetBotText(name, placeholders) : "";
     if (botText.empty())
     {
         ApplyPlaceholders(defaultText, placeholders);
@@ -223,7 +222,8 @@ void PlayerbotTextMgr::AddLocalePriority(uint32 locale)
 {
     if (locale >= TOTAL_LOCALES)
     {
-        LOG_WARN("playerbots", "Ignoring locale {} for bot texts because it exceeds TOTAL_LOCALES ({})", locale, TOTAL_LOCALES - 1);
+        LOG_WARN("playerbots", "Ignoring locale {} for bot texts because it exceeds TOTAL_LOCALES ({})", locale,
+                 TOTAL_LOCALES - 1);
         return;
     }
 

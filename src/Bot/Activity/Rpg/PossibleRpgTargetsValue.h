@@ -24,6 +24,7 @@ public:
 
     static const std::vector<uint32> allowedNpcFlags;
     GuidVector Calculate() override;
+
 protected:
     void FindUnits(std::list<Unit*>& targets) override;
     bool AcceptUnit(Unit* unit) override;

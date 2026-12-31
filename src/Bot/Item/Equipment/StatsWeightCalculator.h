@@ -42,7 +42,7 @@ public:
     StatsCollector const* GetCollector() const { return collector_.get(); }
     float const* GetStatWeights() const { return stats_weights_; }
 
-    private:
+private:
     void GenerateWeights(Player* player);
     void GenerateBasicWeights(Player* player);
     void GenerateAdditionalWeights(Player* player);

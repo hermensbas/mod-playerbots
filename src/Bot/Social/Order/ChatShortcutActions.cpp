@@ -85,10 +85,11 @@ bool FollowChatShortcutAction::Execute(Event /*event*/)
             if (Formation::IsNullLocation(loc) || loc.GetMapId() == MAPID_INVALID)
                 return false;
 
-            MovementPriority priority = botAI->GetState() == BOT_STATE_COMBAT ? MovementPriority::MOVEMENT_COMBAT : MovementPriority::MOVEMENT_NORMAL;
+            MovementPriority priority = botAI->GetState() == BOT_STATE_COMBAT ? MovementPriority::MOVEMENT_COMBAT
+                                                                              : MovementPriority::MOVEMENT_NORMAL;
             bool const isExact = !BotMovementFlags::StaysBelow(bot, master);  // as FollowAction
-            moved = MoveTo(loc.GetMapId(), loc.GetPositionX(), loc.GetPositionY(), loc.GetPositionZ(), false, false, false,
-                        isExact, priority);
+            moved = MoveTo(loc.GetMapId(), loc.GetPositionX(), loc.GetPositionY(), loc.GetPositionZ(), false, false,
+                           false, isExact, priority);
         }
 
         if (bot->GetPet())
@@ -96,8 +97,7 @@ bool FollowChatShortcutAction::Execute(Event /*event*/)
 
         if (moved)
         {
-            botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "following", "Following", {}));
+            botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("following", "Following", {}));
             return true;
         }
     }
@@ -120,8 +120,7 @@ bool FollowChatShortcutAction::Execute(Event /*event*/)
     }
     */
 
-    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "following", "Following", {}));
+    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("following", "Following", {}));
     return true;
 }
 
@@ -139,8 +138,7 @@ bool StayChatShortcutAction::Execute(Event /*event*/)
     SetReturnPosition(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
     SetStayPosition(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
 
-    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "staying", "Staying", {}));
+    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("staying", "Staying", {}));
     return true;
 }
 
@@ -211,8 +209,8 @@ bool MoveFromGroupChatShortcutAction::Execute(Event /*event*/)
     botAI->ChangeStrategy("+move from group", BOT_STATE_NON_COMBAT);
     botAI->ChangeStrategy("+move from group", BOT_STATE_COMBAT);
 
-    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "move_from_group", "Moving away from group", {}));
+    botAI->TellMaster(
+        PlayerbotTextMgr::instance().GetBotTextOrDefault("move_from_group", "Moving away from group", {}));
     return true;
 }
 
@@ -236,8 +234,7 @@ bool FleeChatShortcutAction::Execute(Event /*event*/)
         return true;
     }
 
-    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "fleeing", "Fleeing", {}));
+    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("fleeing", "Fleeing", {}));
     return true;
 }
 
@@ -254,8 +251,7 @@ bool GoawayChatShortcutAction::Execute(Event /*event*/)
     ResetReturnPosition();
     ResetStayPosition();
 
-    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "running_away", "Running away", {}));
+    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("running_away", "Running away", {}));
     return true;
 }
 
@@ -271,8 +267,7 @@ bool GrindChatShortcutAction::Execute(Event /*event*/)
     ResetReturnPosition();
     ResetStayPosition();
 
-    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "grinding", "Grinding", {}));
+    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("grinding", "Grinding", {}));
     return true;
 }
 
@@ -294,8 +289,7 @@ bool TankAttackChatShortcutAction::Execute(Event event)
 
     // Here, and not as an action that follows: the reaction engine gets the commands first, and runs no such actions.
     if (botAI->DoSpecificAction("attack my target", event, true))
-        botAI->TellMasterNoFacing(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "attacking", "Attacking", {}));
+        botAI->TellMasterNoFacing(PlayerbotTextMgr::instance().GetBotTextOrDefault("attacking", "Attacking", {}));
 
     return true;
 }

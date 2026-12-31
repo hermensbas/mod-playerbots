@@ -16,26 +16,17 @@
 #include <unordered_set>
 
 const std::vector<uint32> PossibleNewRpgTargetsValue::allowedNpcFlags = {
-    UNIT_NPC_FLAG_INNKEEPER,
-    UNIT_NPC_FLAG_GOSSIP,
-    UNIT_NPC_FLAG_QUESTGIVER,
-    UNIT_NPC_FLAG_FLIGHTMASTER,
-    UNIT_NPC_FLAG_BANKER,
-    UNIT_NPC_FLAG_GUILD_BANKER,
-    UNIT_NPC_FLAG_TRAINER_CLASS,
-    UNIT_NPC_FLAG_TRAINER_PROFESSION,
-    UNIT_NPC_FLAG_VENDOR_AMMO,
-    UNIT_NPC_FLAG_VENDOR_FOOD,
-    UNIT_NPC_FLAG_VENDOR_POISON,
-    UNIT_NPC_FLAG_VENDOR_REAGENT,
-    UNIT_NPC_FLAG_AUCTIONEER,
-    UNIT_NPC_FLAG_STABLEMASTER,
-    UNIT_NPC_FLAG_PETITIONER,
-    UNIT_NPC_FLAG_TABARDDESIGNER,
+    UNIT_NPC_FLAG_INNKEEPER,     UNIT_NPC_FLAG_GOSSIP,
+    UNIT_NPC_FLAG_QUESTGIVER,    UNIT_NPC_FLAG_FLIGHTMASTER,
+    UNIT_NPC_FLAG_BANKER,        UNIT_NPC_FLAG_GUILD_BANKER,
+    UNIT_NPC_FLAG_TRAINER_CLASS, UNIT_NPC_FLAG_TRAINER_PROFESSION,
+    UNIT_NPC_FLAG_VENDOR_AMMO,   UNIT_NPC_FLAG_VENDOR_FOOD,
+    UNIT_NPC_FLAG_VENDOR_POISON, UNIT_NPC_FLAG_VENDOR_REAGENT,
+    UNIT_NPC_FLAG_AUCTIONEER,    UNIT_NPC_FLAG_STABLEMASTER,
+    UNIT_NPC_FLAG_PETITIONER,    UNIT_NPC_FLAG_TABARDDESIGNER,
     UNIT_NPC_FLAG_BATTLEMASTER,
 
-    UNIT_NPC_FLAG_TRAINER,
-    UNIT_NPC_FLAG_VENDOR,
+    UNIT_NPC_FLAG_TRAINER,       UNIT_NPC_FLAG_VENDOR,
     UNIT_NPC_FLAG_REPAIR,
 };
 
@@ -46,7 +37,7 @@ float PossibleNewRpgTargetsValue::GetSearchRange(Player* bot)
 }
 
 // Sparse starting zones where the default scan range is insufficient for DO_WANDER_NPC (requires >= 3 NPCs)
-static const std::unordered_set<uint32> rpgRangeOverrideAreaIds = { 3526 /* Ammen Vale */, 2117 /* Deathknell */ };
+static const std::unordered_set<uint32> rpgRangeOverrideAreaIds = {3526 /* Ammen Vale */, 2117 /* Deathknell */};
 
 PossibleNewRpgTargetsValue::PossibleNewRpgTargetsValue(PlayerbotAI* botAI)
     : NearestUnitsValue(botAI, "possible new rpg targets", sPlayerbotAIConfig.RpgTargetSearchDistance, true)
@@ -72,11 +63,11 @@ GuidVector PossibleNewRpgTargetsValue::Calculate()
             guidDistancePairs.push_back({unit->GetGUID(), bot->GetExactDist(unit)});
     }
     // Override to sort by distance
-    std::sort(guidDistancePairs.begin(), guidDistancePairs.end(), [](auto const& a, auto const& b) {
-        return a.second < b.second;
-    });
+    std::sort(guidDistancePairs.begin(), guidDistancePairs.end(),
+              [](auto const& a, auto const& b) { return a.second < b.second; });
 
-    for (auto const& pair : guidDistancePairs) {
+    for (auto const& pair : guidDistancePairs)
+    {
         results.push_back(pair.first);
     }
     return results;
@@ -111,18 +102,14 @@ bool PossibleNewRpgTargetsValue::AcceptUnit(Unit* unit)
     Creature const* creature = unit->ToCreature();
     return creature && creature->GetCreatureType() == CREATURE_TYPE_HUMANOID && creature->IsFriendlyTo(bot) &&
            !creature->IsTrigger() && !creature->IsPet() && !creature->IsSummon() && creature->IsAlive() &&
-           !creature->isMoving() &&
-           (bot->GetGUID().GetCounter() + creature->GetGUID().GetCounter()) % PART == 0;
+           !creature->isMoving() && (bot->GetGUID().GetCounter() + creature->GetGUID().GetCounter()) % PART == 0;
 }
 
 // questgivers for accept/turn-in; rest for quest progression
 // (chests, runes, altars, moonwells, lily piles, …)
 const std::vector<GameobjectTypes> PossibleNewRpgGameObjectsValue::allowedGOFlags = {
-    GAMEOBJECT_TYPE_QUESTGIVER,
-    GAMEOBJECT_TYPE_CHEST,
-    GAMEOBJECT_TYPE_GOOBER,
-    GAMEOBJECT_TYPE_SPELL_FOCUS,
-    GAMEOBJECT_TYPE_GENERIC,
+    GAMEOBJECT_TYPE_QUESTGIVER,  GAMEOBJECT_TYPE_CHEST,   GAMEOBJECT_TYPE_GOOBER,
+    GAMEOBJECT_TYPE_SPELL_FOCUS, GAMEOBJECT_TYPE_GENERIC,
 };
 
 GuidVector PossibleNewRpgGameObjectsValue::Calculate()
@@ -157,11 +144,11 @@ GuidVector PossibleNewRpgGameObjectsValue::Calculate()
     GuidVector results;
 
     // Sort by distance
-    std::sort(guidDistancePairs.begin(), guidDistancePairs.end(), [](auto const& a, auto const& b) {
-        return a.second < b.second;
-    });
+    std::sort(guidDistancePairs.begin(), guidDistancePairs.end(),
+              [](auto const& a, auto const& b) { return a.second < b.second; });
 
-    for (auto const& pair : guidDistancePairs) {
+    for (auto const& pair : guidDistancePairs)
+    {
         results.push_back(pair.first);
     }
     return results;

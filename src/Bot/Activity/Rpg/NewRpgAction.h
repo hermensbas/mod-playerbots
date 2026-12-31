@@ -73,9 +73,7 @@ private:
 class NewRpgStatusUpdateAction : public NewRpgBaseAction
 {
 public:
-    NewRpgStatusUpdateAction(PlayerbotAI* botAI) : NewRpgBaseAction(botAI, "new rpg status update")
-    {
-    }
+    NewRpgStatusUpdateAction(PlayerbotAI* botAI) : NewRpgBaseAction(botAI, "new rpg status update") {}
     bool Execute(Event event) override;
 
 protected:

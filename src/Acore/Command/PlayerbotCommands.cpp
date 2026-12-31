@@ -68,8 +68,9 @@ public:
 
         if (command.empty())
         {
-            handler->SendErrorMessage("Usage: .playerbots exec <bot> <command> (state-changing commands; "
-                                      "query replies go to the bot's master - use inspect)");
+            handler->SendErrorMessage(
+                "Usage: .playerbots exec <bot> <command> (state-changing commands; "
+                "query replies go to the bot's master - use inspect)");
             return false;
         }
 
@@ -87,8 +88,9 @@ public:
 
         if (command.empty())
         {
-            handler->SendErrorMessage("Usage: .playerbots inspect <bot> <query> (state, position, tpos, "
-                                      "movement, target, hp, strategy, action, values, budget)");
+            handler->SendErrorMessage(
+                "Usage: .playerbots inspect <bot> <query> (state, position, tpos, "
+                "movement, target, hp, strategy, action, values, budget)");
             return false;
         }
 
@@ -98,4 +100,7 @@ public:
     }
 };
 
-void AddPlayerbotsCommandscripts() { new playerbots_commandscript(); }
+void AddPlayerbotsCommandscripts()
+{
+    new playerbots_commandscript();
+}

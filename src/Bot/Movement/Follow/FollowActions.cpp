@@ -120,8 +120,8 @@ bool FollowAction::FollowOnTransport(Player* master)
 // last part can need a lift.
 bool FollowAction::IsFarFromPlayer()
 {
-    bool const isFar = botAI->IsFarFromPlayer(isTravelling ? sPlayerbotAIConfig.FarDistance
-                                                           : sPlayerbotAIConfig.SightDistance);
+    bool const isFar =
+        botAI->IsFarFromPlayer(isTravelling ? sPlayerbotAIConfig.FarDistance : sPlayerbotAIConfig.SightDistance);
     if (!isFar)
         isTravelling = false;
 
@@ -149,8 +149,8 @@ bool FollowAction::JourneyToPlayer(Player* master)
             return false;
     }
 
-    // Let the bot finish its leg, as on its own trips. A new command while it moves takes another shortcut each time, and
-    // on a winding way the bot goes back and forth.
+    // Let the bot finish its leg, as on its own trips. A new command while it moves takes another shortcut each time,
+    // and on a winding way the bot goes back and forth.
     if (isTravelling && bot->isMoving())
         return true;
 
@@ -225,7 +225,8 @@ bool FollowAction::Execute(Event /*event*/)
         // In a straight line when there is no path, for example up to a player on a roof. Not down from an island of
         // Outland, to the ground far below a player who flies.
         bool const isExact = !master || !BotMovementFlags::StaysBelow(bot, master);
-        MovementPriority priority = botAI->GetState() == BOT_STATE_COMBAT ? MovementPriority::MOVEMENT_COMBAT : MovementPriority::MOVEMENT_NORMAL;
+        MovementPriority priority = botAI->GetState() == BOT_STATE_COMBAT ? MovementPriority::MOVEMENT_COMBAT
+                                                                          : MovementPriority::MOVEMENT_NORMAL;
         moved = MoveTo(loc.GetMapId(), loc.GetPositionX(), loc.GetPositionY(), loc.GetPositionZ(), false, false, false,
                        isExact, priority, true);
     }

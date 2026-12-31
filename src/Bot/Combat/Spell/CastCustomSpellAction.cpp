@@ -55,7 +55,8 @@ bool CastCustomSpellAction::Execute(Event event)
 
     // The spells for its demons and mounts have a name with "summon" too.
     if (std::string const summon = "summon"; bot->IsClass(CLASS_WARLOCK) && text.starts_with(summon) &&
-        (text.size() == summon.size() || text[summon.size()] == ' ') && !AI_VALUE2(uint32, "spell id", text))
+                                             (text.size() == summon.size() || text[summon.size()] == ' ') &&
+                                             !AI_VALUE2(uint32, "spell id", text))
         return SummonMember(Acore::String::Trim(text.substr(summon.size())));
 
     GuidVector gos = chat->parseGameobjects(text);
@@ -214,8 +215,8 @@ bool CastCustomSpellAction::Execute(Event event)
     std::ostringstream spellName;
     spellName << ChatHelper::FormatSpell(spellInfo) << " on ";
 
-    bool const hasItemTarget = itemTarget &&
-        (spellInfo->Targets & TARGET_FLAG_ITEM || spellInfo->Targets & TARGET_FLAG_GAMEOBJECT_ITEM);
+    bool const hasItemTarget =
+        itemTarget && (spellInfo->Targets & TARGET_FLAG_ITEM || spellInfo->Targets & TARGET_FLAG_GAMEOBJECT_ITEM);
 
     if (bot->GetTrader())
         spellName << "trade item";
@@ -285,8 +286,8 @@ bool CastCustomSpellAction::SummonMember(std::string name)
 
     uint32 members = 0;
     for (GroupReference const* ref = group->GetFirstMember(); ref; ref = ref->next())
-        if (Player* member = ref->GetSource(); botAI->IsSafe(member) &&
-            bot->IsWithinDistInMap(member, sPlayerbotAIConfig.ReactDistance))
+        if (Player* member = ref->GetSource();
+            botAI->IsSafe(member) && bot->IsWithinDistInMap(member, sPlayerbotAIConfig.ReactDistance))
             ++members;
 
     if (members < MEMBERS_NEEDED)
@@ -330,7 +331,10 @@ bool CastCustomSpellAction::SummonMember(std::string name)
     return true;
 }
 
-bool CastCustomNcSpellAction::isUseful() { return !bot->IsInCombat(); }
+bool CastCustomNcSpellAction::isUseful()
+{
+    return !bot->IsInCombat();
+}
 
 std::string const CastCustomNcSpellAction::castString(WorldObject* target)
 {
@@ -440,15 +444,17 @@ std::pair<SpellInfo const*, Item*> EnchantRandomItemAction::FindForSkill()
 {
     bool const isFree = SpellToCraftValue::IsFreeCrafter(botAI);
     std::vector<Item*> items = botAI->GetInventoryItems();
-    std::erase_if(items, [this](Item const* item)
-    {
-        if (item->GetTemplate()->Class != ITEM_CLASS_WEAPON && item->GetTemplate()->Class != ITEM_CLASS_ARMOR)
-            return true;
+    std::erase_if(
+        items,
+        [this](Item const* item)
+        {
+            if (item->GetTemplate()->Class != ITEM_CLASS_WEAPON && item->GetTemplate()->Class != ITEM_CLASS_ARMOR)
+                return true;
 
-        ItemUsage const usage = AI_VALUE2(ItemUsage, "item usage", item->GetEntry());
-        return usage != ITEM_USAGE_AH && usage != ITEM_USAGE_BROKEN_AH && usage != ITEM_USAGE_VENDOR &&
-               usage != ITEM_USAGE_DISENCHANT && usage != ITEM_USAGE_NONE;
-    });
+            ItemUsage const usage = AI_VALUE2(ItemUsage, "item usage", item->GetEntry());
+            return usage != ITEM_USAGE_AH && usage != ITEM_USAGE_BROKEN_AH && usage != ITEM_USAGE_VENDOR &&
+                   usage != ITEM_USAGE_DISENCHANT && usage != ITEM_USAGE_NONE;
+        });
     if (items.empty())
         return {};
 

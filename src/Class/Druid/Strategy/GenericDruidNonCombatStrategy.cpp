@@ -28,7 +28,7 @@ private:
     static ActionNode* thorns([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("thorns",
-                              /*P*/ { NextAction("caster form") },
+                              /*P*/ {NextAction("caster form")},
                               /*A*/ {},
                               /*C*/ {});
     }
@@ -36,7 +36,7 @@ private:
     static ActionNode* mark_of_the_wild([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("mark of the wild",
-                              /*P*/ { NextAction("caster form") },
+                              /*P*/ {NextAction("caster form")},
                               /*A*/ {},
                               /*C*/ {});
     }
@@ -44,42 +44,42 @@ private:
     static ActionNode* mark_of_the_wild_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("mark of the wild on party",
-                              /*P*/ { NextAction("caster form") },
+                              /*P*/ {NextAction("caster form")},
                               /*A*/ {},
                               /*C*/ {});
     }
     static ActionNode* regrowth_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("regrowth on party",
-                              /*P*/ { NextAction("caster form") },
+                              /*P*/ {NextAction("caster form")},
                               /*A*/ {},
                               /*C*/ {});
     }
     static ActionNode* rejuvenation_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("rejuvenation on party",
-                              /*P*/ { NextAction("caster form") },
+                              /*P*/ {NextAction("caster form")},
                               /*A*/ {},
                               /*C*/ {});
     }
     static ActionNode* remove_curse_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("remove curse on party",
-                              /*P*/ { NextAction("caster form") },
+                              /*P*/ {NextAction("caster form")},
                               /*A*/ {},
                               /*C*/ {});
     }
     static ActionNode* abolish_poison_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("abolish poison on party",
-                              /*P*/ { NextAction("caster form") },
+                              /*P*/ {NextAction("caster form")},
                               /*A*/ {},
                               /*C*/ {});
     }
     static ActionNode* revive([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("revive",
-                              /*P*/ { NextAction("caster form") },
+                              /*P*/ {NextAction("caster form")},
                               /*A*/ {},
                               /*C*/ {});
     }
@@ -87,7 +87,7 @@ private:
     static ActionNode* aquatic_form([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("aquatic form",
-                              /*P*/ { NextAction("caster form") },
+                              /*P*/ {NextAction("caster form")},
                               /*A*/ {},
                               /*C*/ {});
     }
@@ -103,52 +103,56 @@ void GenericDruidNonCombatStrategy::InitTriggers(std::vector<TriggerNode*>& trig
     NonCombatStrategy::InitTriggers(triggers);
 
     // From cmangos: with the flag it cannot ride a mount.
-    triggers.push_back(new TriggerNode("player has flag", { NextAction("travel form", ACTION_EMERGENCY + 1.5f) }));
-    triggers.push_back(new TriggerNode("fast form without flag", { NextAction("cancel travel form", ACTION_EMERGENCY + 1.5f) }));
+    triggers.push_back(new TriggerNode("player has flag", {NextAction("travel form", ACTION_EMERGENCY + 1.5f)}));
+    triggers.push_back(
+        new TriggerNode("fast form without flag", {NextAction("cancel travel form", ACTION_EMERGENCY + 1.5f)}));
 
-    triggers.push_back(new TriggerNode("unstealth", { NextAction("unstealth", ACTION_NORMAL) }));
+    triggers.push_back(new TriggerNode("unstealth", {NextAction("unstealth", ACTION_NORMAL)}));
 
-    triggers.push_back(new TriggerNode("mark of the wild", { NextAction("mark of the wild", 14.0f) }));
-    triggers.push_back(new TriggerNode("party member cure poison", { NextAction("abolish poison on party", 20.0f) }));
-    triggers.push_back(new TriggerNode("party member dead", { NextAction("revive", ACTION_CRITICAL_HEAL + 10) }));
+    triggers.push_back(new TriggerNode("mark of the wild", {NextAction("mark of the wild", 14.0f)}));
+    triggers.push_back(new TriggerNode("party member cure poison", {NextAction("abolish poison on party", 20.0f)}));
+    triggers.push_back(new TriggerNode("party member dead", {NextAction("revive", ACTION_CRITICAL_HEAL + 10)}));
 
-    triggers.push_back(new TriggerNode("new pet", { NextAction("set pet stance", 60.0f),
-                                                    NextAction("toggle pet spell", 60.0f) }));
+    triggers.push_back(
+        new TriggerNode("new pet", {NextAction("set pet stance", 60.0f), NextAction("toggle pet spell", 60.0f)}));
 
-    triggers.push_back(new TriggerNode("party member critical health", {
-                       NextAction("wild growth on party", ACTION_MEDIUM_HEAL + 7),
-                       NextAction("regrowth on party", ACTION_MEDIUM_HEAL + 6),
-                       NextAction("rejuvenation on party", ACTION_MEDIUM_HEAL + 5),
-                       }));
-    triggers.push_back(new TriggerNode("party member low health", {
-                       NextAction("wild growth on party", ACTION_MEDIUM_HEAL + 5),
-                       NextAction("regrowth on party", ACTION_MEDIUM_HEAL + 4),
-                       NextAction("rejuvenation on party", ACTION_MEDIUM_HEAL + 3),
-                       }));
-    triggers.push_back(new TriggerNode("party member medium health", {
-                       NextAction("wild growth on party", ACTION_MEDIUM_HEAL + 3),
-                       NextAction("regrowth on party", ACTION_MEDIUM_HEAL + 2),
-                       NextAction("rejuvenation on party", ACTION_MEDIUM_HEAL + 1),
-                       }));
-    triggers.push_back(new TriggerNode("party member almost full health", {
-                       NextAction("wild growth on party", ACTION_LIGHT_HEAL + 3),
-                       NextAction("rejuvenation on party", ACTION_LIGHT_HEAL + 2),
-                       }));
-    triggers.push_back(new TriggerNode("party member remove curse", {
-                       NextAction("remove curse on party", ACTION_DISPEL + 7),
-                       }));
+    triggers.push_back(
+        new TriggerNode("party member critical health", {
+                                                            NextAction("wild growth on party", ACTION_MEDIUM_HEAL + 7),
+                                                            NextAction("regrowth on party", ACTION_MEDIUM_HEAL + 6),
+                                                            NextAction("rejuvenation on party", ACTION_MEDIUM_HEAL + 5),
+                                                        }));
+    triggers.push_back(
+        new TriggerNode("party member low health", {
+                                                       NextAction("wild growth on party", ACTION_MEDIUM_HEAL + 5),
+                                                       NextAction("regrowth on party", ACTION_MEDIUM_HEAL + 4),
+                                                       NextAction("rejuvenation on party", ACTION_MEDIUM_HEAL + 3),
+                                                   }));
+    triggers.push_back(
+        new TriggerNode("party member medium health", {
+                                                          NextAction("wild growth on party", ACTION_MEDIUM_HEAL + 3),
+                                                          NextAction("regrowth on party", ACTION_MEDIUM_HEAL + 2),
+                                                          NextAction("rejuvenation on party", ACTION_MEDIUM_HEAL + 1),
+                                                      }));
+    triggers.push_back(new TriggerNode("party member almost full health",
+                                       {
+                                           NextAction("wild growth on party", ACTION_LIGHT_HEAL + 3),
+                                           NextAction("rejuvenation on party", ACTION_LIGHT_HEAL + 2),
+                                       }));
+    triggers.push_back(
+        new TriggerNode("party member remove curse", {
+                                                         NextAction("remove curse on party", ACTION_DISPEL + 7),
+                                                     }));
 
-    triggers.push_back(new TriggerNode("aquatic form", { NextAction("aquatic form", 10.0f) }));
+    triggers.push_back(new TriggerNode("aquatic form", {NextAction("aquatic form", 10.0f)}));
 
     int specTab = AiFactory::GetPlayerSpecTab(botAI->GetBot());
     if (specTab == DRUID_TAB_BALANCE || specTab == DRUID_TAB_RESTORATION)
-        triggers.push_back(new TriggerNode("often", { NextAction("apply oil", ACTION_NORMAL) }));
+        triggers.push_back(new TriggerNode("often", {NextAction("apply oil", ACTION_NORMAL)}));
     if (specTab == DRUID_TAB_RESTORATION)
-        triggers.push_back(
-            new TriggerNode("medium aoe heal", { NextAction("tranquility", ACTION_MEDIUM_HEAL + 5.5f) }));
+        triggers.push_back(new TriggerNode("medium aoe heal", {NextAction("tranquility", ACTION_MEDIUM_HEAL + 5.5f)}));
     if (specTab == DRUID_TAB_FERAL)
-        triggers.push_back(new TriggerNode("often", { NextAction("apply stone", ACTION_NORMAL) }));
-
+        triggers.push_back(new TriggerNode("often", {NextAction("apply stone", ACTION_NORMAL)}));
 }
 
 GenericDruidBuffStrategy::GenericDruidBuffStrategy(PlayerbotAI* botAI) : NonCombatStrategy(botAI)
@@ -161,12 +165,12 @@ void GenericDruidBuffStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     NonCombatStrategy::InitTriggers(triggers);
 
     triggers.push_back(new TriggerNode("mark of the wild on party", {
-                       NextAction("mark of the wild on party", 13.0f),
-                       }));
+                                                                        NextAction("mark of the wild on party", 13.0f),
+                                                                    }));
     triggers.push_back(new TriggerNode("thorns on main tank", {
-                       NextAction("thorns on main tank", 11.0f),
-                       }));
+                                                                  NextAction("thorns on main tank", 11.0f),
+                                                              }));
     triggers.push_back(new TriggerNode("thorns", {
-                       NextAction("thorns", 10.0f),
-                       }));
+                                                     NextAction("thorns", 10.0f),
+                                                 }));
 }

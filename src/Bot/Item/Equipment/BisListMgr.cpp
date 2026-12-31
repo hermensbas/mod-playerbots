@@ -27,19 +27,18 @@ void BisListMgr::LoadAll()
     do
     {
         Field* fields = result->Fetch();
-        uint8  cls       = fields[0].Get<uint8>();
-        uint8  tab       = fields[1].Get<uint8>();
-        uint8  slot      = fields[2].Get<uint8>();
-        uint8  faction   = fields[3].Get<uint8>();
+        uint8 cls = fields[0].Get<uint8>();
+        uint8 tab = fields[1].Get<uint8>();
+        uint8 slot = fields[2].Get<uint8>();
+        uint8 faction = fields[3].Get<uint8>();
         uint16 autoGearScoreLimit = fields[4].Get<uint16>();
-        uint32 item      = fields[5].Get<uint32>();
+        uint32 item = fields[5].Get<uint32>();
 
         _bis[autoGearScoreLimit][MakeKey(cls, tab)][faction][slot] = item;
         ++count;
     } while (result->NextRow());
 
-    LOG_INFO("server.loading", "Loaded {} BiS entries across {} item levels",
-             count, static_cast<uint32>(_bis.size()));
+    LOG_INFO("server.loading", "Loaded {} BiS entries across {} item levels", count, static_cast<uint32>(_bis.size()));
 }
 
 std::map<uint8, uint32> BisListMgr::GetBisFor(uint16 autoGearScoreLimit, uint8 cls, uint8 tab, uint8 faction) const
@@ -72,7 +71,7 @@ std::map<uint8, uint32> BisListMgr::GetBisFor(uint16 autoGearScoreLimit, uint8 c
 }
 
 std::map<uint8, uint32> BisListMgr::GetBisForNearest(uint16 requestedIlvl, uint16 maxDrop, uint8 cls, uint8 tab,
-                                                    uint8 faction, uint16* outResolved) const
+                                                     uint8 faction, uint16* outResolved) const
 {
     uint16 floor = requestedIlvl > maxDrop ? requestedIlvl - maxDrop : 1;
     for (uint16 try_ilvl = requestedIlvl; try_ilvl >= floor; --try_ilvl)

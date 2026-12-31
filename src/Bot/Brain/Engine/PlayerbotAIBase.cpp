@@ -42,7 +42,10 @@ void PlayerbotAIBase::IncreaseNextCheckDelay(uint32 delay)
     //     LOG_DEBUG("playerbots",  "increase next check delay: {}", nextAICheckDelay);
 }
 
-bool PlayerbotAIBase::CanUpdateAI() { return nextAICheckDelay == 0; }
+bool PlayerbotAIBase::CanUpdateAI()
+{
+    return nextAICheckDelay == 0;
+}
 
 void PlayerbotAIBase::YieldThread(Player* bot, uint32 delay)
 {
@@ -54,7 +57,10 @@ void PlayerbotAIBase::YieldThread(Player* bot, uint32 delay)
     }
 }
 
-bool PlayerbotAIBase::IsActive() { return nextAICheckDelay < sPlayerbotAIConfig.MaxWaitForMove; }
+bool PlayerbotAIBase::IsActive()
+{
+    return nextAICheckDelay < sPlayerbotAIConfig.MaxWaitForMove;
+}
 
 void PlayerbotAIBase::SetActionDuration(uint32 duration)
 {

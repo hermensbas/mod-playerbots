@@ -83,7 +83,9 @@ public:
     // Ignoring type results in all four types of exclusions being applied. However, exclusions can
     // also be filtered by adding checks where they are used in the strategies (role, class, etc.).
     virtual void AppendTargetExclusions([[maybe_unused]] GuidSet& exclusions,
-                                        [[maybe_unused]] TargetValueExclusionType type) {}
+                                        [[maybe_unused]] TargetValueExclusionType type)
+    {
+    }
     virtual bool HasTargetExclusions() const { return false; }
     virtual std::string const getName() = 0;
     virtual uint32 GetType() const { return STRATEGY_TYPE_GENERIC; }

@@ -17,7 +17,9 @@ class PlayerbotsSelfBotAfkServerScript : public ServerScript
 {
 public:
     PlayerbotsSelfBotAfkServerScript()
-        : ServerScript("PlayerbotsSelfBotAfkServerScript", { SERVERHOOK_CAN_PACKET_RECEIVE }) {}
+        : ServerScript("PlayerbotsSelfBotAfkServerScript", {SERVERHOOK_CAN_PACKET_RECEIVE})
+    {
+    }
 
     bool CanPacketReceive(WorldSession* session, WorldPacket const& packet) override
     {

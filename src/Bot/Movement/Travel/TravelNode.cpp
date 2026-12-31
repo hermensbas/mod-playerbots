@@ -45,659 +45,657 @@
 
 namespace
 {
-    // cmangos puts the node of an area trigger this far below the centre of the trigger, near the ground.
-    // From there it goes to the walkable ground (SnapToGround). A node this near to that ground belongs
-    // to the trigger.
-    constexpr float AREA_TRIGGER_NODE_Z_OFFSET = 4.0f;
-    constexpr float AREA_TRIGGER_NODE_TOLERANCE = 2.0f;
+// cmangos puts the node of an area trigger this far below the centre of the trigger, near the ground.
+// From there it goes to the walkable ground (SnapToGround). A node this near to that ground belongs
+// to the trigger.
+constexpr float AREA_TRIGGER_NODE_Z_OFFSET = 4.0f;
+constexpr float AREA_TRIGGER_NODE_TOLERANCE = 2.0f;
 
-    // Search boxes for the walkable ground under or beside a node. The nearest ground in the first box
-    // that has any is used, so a node stays on its own floor.
-    struct GroundSearchBox
+// Search boxes for the walkable ground under or beside a node. The nearest ground in the first box
+// that has any is used, so a node stays on its own floor.
+struct GroundSearchBox
+{
+    float range;
+    float height;
+};
+constexpr std::array<GroundSearchBox, 3> GROUND_SEARCH_BOXES = {{{2.0f, 5.0f}, {5.0f, 5.0f}, {5.0f, 10.0f}}};
+// For a creature without ground in those boxes: a statue on a block, or a giant in a pit.
+constexpr std::array<GroundSearchBox, 1> CREATURE_SEARCH_BOXES = {{{15.0f, 10.0f}}};
+
+// A node this near to the ground or the surface of the water stands on it.
+constexpr float FLOOR_TOLERANCE = 2.0f;
+
+// An area trigger entrance with a walk link shorter than this to a trigger exit keeps no other walk
+// links (cmangos TravelNode::isUselessLink).
+constexpr float AREA_TRIGGER_EXIT_LINK_RANGE = 20.0f;
+
+// A path point more than this above or below the bot is on another level (a floor of a building, a
+// cave under a hill). The closest point on the path is chosen on the level of the bot first.
+constexpr float PATH_LEVEL_HEIGHT = 5.0f;
+
+// ClipPath ends a part of the path where it winds: longer than CLIP_WINDING_LENGTH along the path and
+// more than CLIP_WINDING_RATIO times the straight distance (a junction, a ramp, a bend in a cave). The
+// core finds its own path to the end of each part, so a part must not leave room for another branch.
+constexpr float CLIP_WINDING_LENGTH = 30.0f;
+constexpr float CLIP_WINDING_RATIO = 1.5f;
+
+// Teleport spells in a route, as in cmangos: the hearthstone costs as much as a walk of this many
+// minutes, a mage teleport as much as a walk of one minute.
+constexpr uint32 SPELL_HEARTHSTONE = 8690;
+constexpr int32 HEARTHSTONE_COST_MINUTES = 10;
+// cmangos has 50 yards, because its bots have their home at an innkeeper. A random bot has its home anywhere in a
+// city (RandomPlayerbotMgr), and more than one in three had no node that near.
+constexpr float HOME_NODE_RANGE = 200.0f;
+
+// Stormwind, Ironforge, Undercity, Darnassus, Thunder Bluff, Orgrimmar and Moonglade.
+constexpr std::array<uint32, 7> MAGE_TELEPORT_SPELLS = {3561, 3562, 3563, 3565, 3566, 3567, 18960};
+constexpr float TELEPORT_NODE_RANGE = 10.0f;
+
+// A flight master, and so its travel node, is within this distance of its taxi node. At Amber Ledge it is 23 yards:
+// with the 15 of cmangos no bot can fly to Coldarra.
+constexpr float TAXI_NODE_RANGE = 25.0f;
+
+// A taxi path end nearer than this to its travel node is on the node.
+constexpr float TAXI_PATH_NODE_TOLERANCE = 0.1f;
+
+// The bot is at the dock of a transport leg when it is nearer than this to the last point before
+// the leg.
+constexpr float TRANSPORT_DOCK_RANGE = 10.0f;
+
+// A dock node is the navmesh point nearest to the transport stop. The first search box is the one
+// of cmangos; the next ones are wider, but not higher, so that the dock does not go down to the
+// ground under the water of a harbour. An existing node within DOCK_NODE_MERGE_RANGE is used
+// instead of a new one.
+struct DockSearchBox
+{
+    float range;
+    float height;
+};
+constexpr std::array<DockSearchBox, 3> DOCK_SEARCH_BOXES = {{{20.0f, 1.0f}, {30.0f, 2.0f}, {40.0f, 3.0f}}};
+constexpr float DOCK_NODE_MERGE_RANGE = 1.0f;
+
+// The first choice for a dock is a point in this box around the stop from which the bot can walk away: the piece of
+// navmesh that it belongs to has at least this many polys.
+constexpr DockSearchBox DOCK_WAY_OUT_BOX = {20.0f, 6.0f};
+constexpr size_t DOCK_WAY_OUT_POLYS = 400;
+constexpr float DOCK_WAY_OUT_GRID_RANGE = 200.0f;
+
+// A new node with the name of an old node within this distance is the same place: in another world database the
+// innkeeper or spirit healer stands a little further.
+constexpr float DOUBLE_NODE_RANGE = 100.0f;
+
+// The old middle of an area stays, but not next to another one: a generation can choose a place nearby.
+constexpr float MIDDLE_OF_AREA_RANGE = 50.0f;
+
+// The lifts of Shattrath and of the Stormspire still move a few hundredths of a yard while they wait.
+constexpr float LIFT_STOP_MOVE = 0.1f;
+constexpr uint32 LIFT_STOP_TIME = 1 * IN_MILLISECONDS;
+
+// An old way begins and ends within this distance of its nodes. And it has a point every few yards: a longer jump
+// goes through a wall or the air.
+constexpr float OLD_WAY_END_RANGE = 3.0f;
+constexpr float OLD_WAY_MAX_JUMP = 20.0f;
+constexpr float OLD_WAY_MAX_CLIMB = 10.0f;
+
+// A node that a game master adds or removes gets links to nodes that are not farther away than this (cmangos).
+// While people play that must not take longer, so the setting of the generation does not count here.
+constexpr float WALK_LINK_RANGE = 2000.0f;
+
+// The same for the generation, as getNodes wants it: -1 = no limit.
+float GetGenerationLinkRange()
+{
+    int32 const distance = sPlayerbotAIConfig.PathSearchTravelNodeMaxDistance;
+    return distance ? float(distance) : -1.0f;
+}
+
+// The doors and gates of lifts, plungers and pumps move at most 12.1 yards up or down, the smallest lift 12.8. cmangos
+// skips only the plunger, so its bots ride the door of the Undercity lift.
+constexpr float LIFT_MIN_CLIMB = 12.5f;
+
+// Null when it does not move, or not enough to be a lift or a tram.
+TransportAnimation const* GetLiftAnimation(uint32 entry)
+{
+    TransportAnimation const* animation = sTransportMgr->GetTransportAnimInfo(entry);
+    if (!animation || animation->Path.empty())
+        return nullptr;
+
+    auto const [lowest, highest] =
+        std::ranges::minmax(animation->Path | std::views::values, {}, &TransportAnimationEntry::Z);
+    return highest->Z - lowest->Z < LIFT_MIN_CLIMB ? nullptr : animation;
+}
+
+// The speed of a taxi, and of a transport without a speed, in yards per second (cmangos).
+constexpr float TAXI_FLIGHT_SPEED = 36.0f;
+constexpr float DEFAULT_TRANSPORT_SPEED = 30.0f;
+
+// A stored ride longer than this, or with a longer time than a day, is broken data (cmangos).
+constexpr float MAX_RIDE_LENGTH = 100000.0f;
+constexpr float MAX_RIDE_TIME = float(DAY);
+
+// A route with a ride is not needed when the walk ends this near to the destination and is not slower (cmangos).
+constexpr float WALK_INSTEAD_OF_RIDE_RANGE = 40.0f;
+
+// The length of a ride. The jump to another map does not count.
+float GetPathLengthSameMap(std::vector<WorldPosition> const& path)
+{
+    float length = 0.0f;
+    for (size_t i = 1; i < path.size(); ++i)
+        if (path[i].GetMapId() == path[i - 1].GetMapId())
+            length += path[i].GetExactDist(&path[i - 1]);
+
+    return length;
+}
+
+// The time of a ride in seconds: the transport speeds up, and slows down before the stop.
+float GetTransportRideTime(float distance, float speed, float acceleration)
+{
+    if (distance <= 0.0f || speed <= 0.0f)
+        return 0.0f;
+
+    if (acceleration <= 0.0f)
+        return distance / speed;
+
+    if (distance < speed * speed / acceleration)
+        return 2.0f * std::sqrt(distance / acceleration);
+
+    return distance / speed + speed / acceleration;
+}
+
+// Height of the dock above the stop of a ship or zeppelin, by display id. cmangos has no value for the zeppelins to
+// Northrend; their docks are as far below the stop as those of the other zeppelins.
+float GetShipDockHeight(uint32 displayId)
+{
+    switch (displayId)
     {
-        float range;
-        float height;
-    };
-    constexpr std::array<GroundSearchBox, 3> GROUND_SEARCH_BOXES = {{{2.0f, 5.0f}, {5.0f, 5.0f}, {5.0f, 10.0f}}};
-    // For a creature without ground in those boxes: a statue on a block, or a giant in a pit.
-    constexpr std::array<GroundSearchBox, 1> CREATURE_SEARCH_BOXES = {{{15.0f, 10.0f}}};
-
-    // A node this near to the ground or the surface of the water stands on it.
-    constexpr float FLOOR_TOLERANCE = 2.0f;
-
-    // An area trigger entrance with a walk link shorter than this to a trigger exit keeps no other walk
-    // links (cmangos TravelNode::isUselessLink).
-    constexpr float AREA_TRIGGER_EXIT_LINK_RANGE = 20.0f;
-
-    // A path point more than this above or below the bot is on another level (a floor of a building, a
-    // cave under a hill). The closest point on the path is chosen on the level of the bot first.
-    constexpr float PATH_LEVEL_HEIGHT = 5.0f;
-
-    // ClipPath ends a part of the path where it winds: longer than CLIP_WINDING_LENGTH along the path and
-    // more than CLIP_WINDING_RATIO times the straight distance (a junction, a ramp, a bend in a cave). The
-    // core finds its own path to the end of each part, so a part must not leave room for another branch.
-    constexpr float CLIP_WINDING_LENGTH = 30.0f;
-    constexpr float CLIP_WINDING_RATIO = 1.5f;
-
-    // Teleport spells in a route, as in cmangos: the hearthstone costs as much as a walk of this many
-    // minutes, a mage teleport as much as a walk of one minute.
-    constexpr uint32 SPELL_HEARTHSTONE = 8690;
-    constexpr int32 HEARTHSTONE_COST_MINUTES = 10;
-    // cmangos has 50 yards, because its bots have their home at an innkeeper. A random bot has its home anywhere in a
-    // city (RandomPlayerbotMgr), and more than one in three had no node that near.
-    constexpr float HOME_NODE_RANGE = 200.0f;
-
-    // Stormwind, Ironforge, Undercity, Darnassus, Thunder Bluff, Orgrimmar and Moonglade.
-    constexpr std::array<uint32, 7> MAGE_TELEPORT_SPELLS = {3561, 3562, 3563, 3565, 3566, 3567, 18960};
-    constexpr float TELEPORT_NODE_RANGE = 10.0f;
-
-    // A flight master, and so its travel node, is within this distance of its taxi node. At Amber Ledge it is 23 yards:
-    // with the 15 of cmangos no bot can fly to Coldarra.
-    constexpr float TAXI_NODE_RANGE = 25.0f;
-
-    // A taxi path end nearer than this to its travel node is on the node.
-    constexpr float TAXI_PATH_NODE_TOLERANCE = 0.1f;
-
-    // The bot is at the dock of a transport leg when it is nearer than this to the last point before
-    // the leg.
-    constexpr float TRANSPORT_DOCK_RANGE = 10.0f;
-
-    // A dock node is the navmesh point nearest to the transport stop. The first search box is the one
-    // of cmangos; the next ones are wider, but not higher, so that the dock does not go down to the
-    // ground under the water of a harbour. An existing node within DOCK_NODE_MERGE_RANGE is used
-    // instead of a new one.
-    struct DockSearchBox
-    {
-        float range;
-        float height;
-    };
-    constexpr std::array<DockSearchBox, 3> DOCK_SEARCH_BOXES = {{{20.0f, 1.0f}, {30.0f, 2.0f}, {40.0f, 3.0f}}};
-    constexpr float DOCK_NODE_MERGE_RANGE = 1.0f;
-
-    // The first choice for a dock is a point in this box around the stop from which the bot can walk away: the piece of
-    // navmesh that it belongs to has at least this many polys.
-    constexpr DockSearchBox DOCK_WAY_OUT_BOX = {20.0f, 6.0f};
-    constexpr size_t DOCK_WAY_OUT_POLYS = 400;
-    constexpr float DOCK_WAY_OUT_GRID_RANGE = 200.0f;
-
-    // A new node with the name of an old node within this distance is the same place: in another world database the
-    // innkeeper or spirit healer stands a little further.
-    constexpr float DOUBLE_NODE_RANGE = 100.0f;
-
-    // The old middle of an area stays, but not next to another one: a generation can choose a place nearby.
-    constexpr float MIDDLE_OF_AREA_RANGE = 50.0f;
-
-    // The lifts of Shattrath and of the Stormspire still move a few hundredths of a yard while they wait.
-    constexpr float LIFT_STOP_MOVE = 0.1f;
-    constexpr uint32 LIFT_STOP_TIME = 1 * IN_MILLISECONDS;
-
-    // An old way begins and ends within this distance of its nodes. And it has a point every few yards: a longer jump
-    // goes through a wall or the air.
-    constexpr float OLD_WAY_END_RANGE = 3.0f;
-    constexpr float OLD_WAY_MAX_JUMP = 20.0f;
-    constexpr float OLD_WAY_MAX_CLIMB = 10.0f;
-
-    // A node that a game master adds or removes gets links to nodes that are not farther away than this (cmangos).
-    // While people play that must not take longer, so the setting of the generation does not count here.
-    constexpr float WALK_LINK_RANGE = 2000.0f;
-
-    // The same for the generation, as getNodes wants it: -1 = no limit.
-    float GetGenerationLinkRange()
-    {
-        int32 const distance = sPlayerbotAIConfig.PathSearchTravelNodeMaxDistance;
-        return distance ? float(distance) : -1.0f;
-    }
-
-    // The doors and gates of lifts, plungers and pumps move at most 12.1 yards up or down, the smallest lift 12.8. cmangos
-    // skips only the plunger, so its bots ride the door of the Undercity lift.
-    constexpr float LIFT_MIN_CLIMB = 12.5f;
-
-    // Null when it does not move, or not enough to be a lift or a tram.
-    TransportAnimation const* GetLiftAnimation(uint32 entry)
-    {
-        TransportAnimation const* animation = sTransportMgr->GetTransportAnimInfo(entry);
-        if (!animation || animation->Path.empty())
-            return nullptr;
-
-        auto const [lowest, highest] = std::ranges::minmax(animation->Path | std::views::values, {},
-                                                           &TransportAnimationEntry::Z);
-        return highest->Z - lowest->Z < LIFT_MIN_CLIMB ? nullptr : animation;
-    }
-
-    // The speed of a taxi, and of a transport without a speed, in yards per second (cmangos).
-    constexpr float TAXI_FLIGHT_SPEED = 36.0f;
-    constexpr float DEFAULT_TRANSPORT_SPEED = 30.0f;
-
-    // A stored ride longer than this, or with a longer time than a day, is broken data (cmangos).
-    constexpr float MAX_RIDE_LENGTH = 100000.0f;
-    constexpr float MAX_RIDE_TIME = float(DAY);
-
-    // A route with a ride is not needed when the walk ends this near to the destination and is not slower (cmangos).
-    constexpr float WALK_INSTEAD_OF_RIDE_RANGE = 40.0f;
-
-    // The length of a ride. The jump to another map does not count.
-    float GetPathLengthSameMap(std::vector<WorldPosition> const& path)
-    {
-        float length = 0.0f;
-        for (size_t i = 1; i < path.size(); ++i)
-            if (path[i].GetMapId() == path[i - 1].GetMapId())
-                length += path[i].GetExactDist(&path[i - 1]);
-
-        return length;
-    }
-
-    // The time of a ride in seconds: the transport speeds up, and slows down before the stop.
-    float GetTransportRideTime(float distance, float speed, float acceleration)
-    {
-        if (distance <= 0.0f || speed <= 0.0f)
+        case 3015:  // Boat
+            return 6.0f;
+        case 3031:  // Zeppelin
+        case 7546:  // Zeppelin, Horde (to Northrend)
+            return -17.0f;
+        case 7087:  // Moonspray
+            return 4.88f;
+        default:
             return 0.0f;
-
-        if (acceleration <= 0.0f)
-            return distance / speed;
-
-        if (distance < speed * speed / acceleration)
-            return 2.0f * std::sqrt(distance / acceleration);
-
-        return distance / speed + speed / acceleration;
     }
+}
 
-    // Height of the dock above the stop of a ship or zeppelin, by display id. cmangos has no value for the zeppelins to
-    // Northrend; their docks are as far below the stop as those of the other zeppelins.
-    float GetShipDockHeight(uint32 displayId)
+// Height of the entry below the stop of an elevator or tram, by display id. cmangos uses a
+// slightly different value for the elevator in its second pass over the animation.
+float GetElevatorEntryHeight(uint32 displayId, bool secondPass)
+{
+    switch (displayId)
     {
-        switch (displayId)
-        {
-            case 3015:  // Boat
-                return 6.0f;
-            case 3031:  // Zeppelin
-            case 7546:  // Zeppelin, Horde (to Northrend)
-                return -17.0f;
-            case 7087:  // Moonspray
-                return 4.88f;
-            default:
-                return 0.0f;
-        }
+        case 3831:  // Subway
+            return -10.0f;
+        case 807:  // Elevator
+            return secondPass ? -1.24f : -1.25f;
+        case 455:  // Undervator
+            return -0.46f;
+        default:
+            return 0.0f;
     }
+}
 
-    // Height of the entry below the stop of an elevator or tram, by display id. cmangos uses a
-    // slightly different value for the elevator in its second pass over the animation.
-    float GetElevatorEntryHeight(uint32 displayId, bool secondPass)
-    {
-        switch (displayId)
-        {
-            case 3831:  // Subway
-                return -10.0f;
-            case 807:   // Elevator
-                return secondPass ? -1.24f : -1.25f;
-            case 455:   // Undervator
-                return -0.46f;
-            default:
-                return 0.0f;
-        }
-    }
-
-    // The spell of a gameobject or spell that teleports, after its trigger spell, or nullptr.
-    SpellInfo const* GetTeleportSpell(uint32 spellId)
-    {
-        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
-        if (!spellInfo)
-            return nullptr;
-
-        if (spellInfo->Effects[EFFECT_0].TriggerSpell)
-            spellInfo = sSpellMgr->GetSpellInfo(spellInfo->Effects[EFFECT_0].TriggerSpell);
-
-        // An Orb of Translocation casts its teleport with a script (table spell_scripts).
-        else if (auto const scripts = sSpellScripts.find(spellId); scripts != sSpellScripts.end())
-            for (auto const& [delay, script] : scripts->second)
-                if (script.command == SCRIPT_COMMAND_CAST_SPELL)
-                    spellInfo = sSpellMgr->GetSpellInfo(script.CastSpell.SpellID);
-
-        if (!spellInfo)
-            return nullptr;
-
-        for (SpellEffectInfo const& effect : spellInfo->Effects)
-            if (effect.Effect == SPELL_EFFECT_TELEPORT_UNITS)
-                return spellInfo;
-
+// The spell of a gameobject or spell that teleports, after its trigger spell, or nullptr.
+SpellInfo const* GetTeleportSpell(uint32 spellId)
+{
+    SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
+    if (!spellInfo)
         return nullptr;
-    }
 
-    // The destination of a teleport spell, from its first teleport effect that has one.
-    SpellTargetPosition const* GetTeleportTarget(SpellInfo const* spellInfo)
-    {
-        for (uint8 effIndex = EFFECT_0; effIndex < MAX_SPELL_EFFECTS; ++effIndex)
-        {
-            if (spellInfo->Effects[effIndex].Effect != SPELL_EFFECT_TELEPORT_UNITS)
-                continue;
+    if (spellInfo->Effects[EFFECT_0].TriggerSpell)
+        spellInfo = sSpellMgr->GetSpellInfo(spellInfo->Effects[EFFECT_0].TriggerSpell);
 
-            if (SpellTargetPosition const* target =
-                    sSpellMgr->GetSpellTargetPosition(spellInfo->Id, SpellEffIndex(effIndex)))
-                return target;
-        }
+    // An Orb of Translocation casts its teleport with a script (table spell_scripts).
+    else if (auto const scripts = sSpellScripts.find(spellId); scripts != sSpellScripts.end())
+        for (auto const& [delay, script] : scripts->second)
+            if (script.command == SCRIPT_COMMAND_CAST_SPELL)
+                spellInfo = sSpellMgr->GetSpellInfo(script.CastSpell.SpellID);
 
+    if (!spellInfo)
         return nullptr;
+
+    for (SpellEffectInfo const& effect : spellInfo->Effects)
+        if (effect.Effect == SPELL_EFFECT_TELEPORT_UNITS)
+            return spellInfo;
+
+    return nullptr;
+}
+
+// The destination of a teleport spell, from its first teleport effect that has one.
+SpellTargetPosition const* GetTeleportTarget(SpellInfo const* spellInfo)
+{
+    for (uint8 effIndex = EFFECT_0; effIndex < MAX_SPELL_EFFECTS; ++effIndex)
+    {
+        if (spellInfo->Effects[effIndex].Effect != SPELL_EFFECT_TELEPORT_UNITS)
+            continue;
+
+        if (SpellTargetPosition const* target =
+                sSpellMgr->GetSpellTargetPosition(spellInfo->Id, SpellEffIndex(effIndex)))
+            return target;
     }
 
-    // The request of the generatenode command waits in the table of the bot values until the next server start.
-    constexpr char const* GENERATION_REQUEST_EVENT = "generate_travelnodes";
+    return nullptr;
+}
 
-    // The values of the column `origin`.
-    constexpr char const* ORIGIN_MANUAL = "manual";
-    constexpr char const* ORIGIN_GENERATED = "generated";
+// The request of the generatenode command waits in the table of the bot values until the next server start.
+constexpr char const* GENERATION_REQUEST_EVENT = "generate_travelnodes";
 
-    bool HasGenerationRequest()
+// The values of the column `origin`.
+constexpr char const* ORIGIN_MANUAL = "manual";
+constexpr char const* ORIGIN_GENERATED = "generated";
+
+bool HasGenerationRequest()
+{
+    PlayerbotsDatabasePreparedStatement* stmt =
+        PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_SEL_RANDOM_BOTS_VALUE);
+    stmt->SetData(0, GENERATION_REQUEST_EVENT);
+    return PlayerbotsDatabase.Query(stmt) != nullptr;
+}
+
+void ClearGenerationRequest()
+{
+    PlayerbotsDatabasePreparedStatement* stmt =
+        PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_DEL_RANDOM_BOTS_BY_EVENT);
+    stmt->SetData(0, GENERATION_REQUEST_EVENT);
+    PlayerbotsDatabase.DirectExecute(stmt);
+}
+
+// Read the stored request and remove it, so that the request runs once.
+bool TakeGenerationRequest()
+{
+    if (!HasGenerationRequest())
+        return false;
+
+    ClearGenerationRequest();
+    return true;
+}
+
+PlayerbotsDatabasePreparedStatement* GetInsertStatement(TravelNode* node)
+{
+    std::string name = node->getName();
+    std::erase(name, '\'');
+
+    PlayerbotsDatabasePreparedStatement* stmt = PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_INS_TRAVELNODE);
+    stmt->SetData(0, node->GetId());
+    stmt->SetData(1, name);
+    stmt->SetData(2, node->GetMapId());
+    stmt->SetData(3, node->getX());
+    stmt->SetData(4, node->getY());
+    stmt->SetData(5, node->getZ());
+    stmt->SetData(6, node->isLinked());
+    stmt->SetData(7, std::string(node->IsManual() ? ORIGIN_MANUAL : ORIGIN_GENERATED));
+    return stmt;
+}
+
+std::string JoinIds(std::vector<uint32> const& ids)
+{
+    std::string list;
+    for (uint32 id : ids)
+        list += (list.empty() ? "" : ",") + std::to_string(id);
+
+    return list;
+}
+
+// cmangos load hotfix. Older exports give each flight and ride a length of 0.1 yards, a flight a time that is 100
+// times too short, and some rides no time. Then a flight looks like the shortest way to everything.
+bool RepairRideCost(TravelNodePath& path)
+{
+    bool const isFlight = path.getPathType() == TravelNodePathType::flightPath;
+    if ((!isFlight && path.getPathType() != TravelNodePathType::transport) || path.GetPath().size() < 2)
+        return false;
+
+    float const length = GetPathLengthSameMap(path.GetPath());
+    if (!std::isfinite(length) || length <= 0.0f || length > MAX_RIDE_LENGTH)
+        return false;
+
+    if (isFlight)
     {
-        PlayerbotsDatabasePreparedStatement* stmt =
-            PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_SEL_RANDOM_BOTS_VALUE);
-        stmt->SetData(0, GENERATION_REQUEST_EVENT);
-        return PlayerbotsDatabase.Query(stmt) != nullptr;
-    }
-
-    void ClearGenerationRequest()
-    {
-        PlayerbotsDatabasePreparedStatement* stmt =
-            PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_DEL_RANDOM_BOTS_BY_EVENT);
-        stmt->SetData(0, GENERATION_REQUEST_EVENT);
-        PlayerbotsDatabase.DirectExecute(stmt);
-    }
-
-    // Read the stored request and remove it, so that the request runs once.
-    bool TakeGenerationRequest()
-    {
-        if (!HasGenerationRequest())
-            return false;
-
-        ClearGenerationRequest();
-        return true;
-    }
-
-    PlayerbotsDatabasePreparedStatement* GetInsertStatement(TravelNode* node)
-    {
-        std::string name = node->getName();
-        std::erase(name, '\'');
-
-        PlayerbotsDatabasePreparedStatement* stmt = PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_INS_TRAVELNODE);
-        stmt->SetData(0, node->GetId());
-        stmt->SetData(1, name);
-        stmt->SetData(2, node->GetMapId());
-        stmt->SetData(3, node->getX());
-        stmt->SetData(4, node->getY());
-        stmt->SetData(5, node->getZ());
-        stmt->SetData(6, node->isLinked());
-        stmt->SetData(7, std::string(node->IsManual() ? ORIGIN_MANUAL : ORIGIN_GENERATED));
-        return stmt;
-    }
-
-    std::string JoinIds(std::vector<uint32> const& ids)
-    {
-        std::string list;
-        for (uint32 id : ids)
-            list += (list.empty() ? "" : ",") + std::to_string(id);
-
-        return list;
-    }
-
-    // cmangos load hotfix. Older exports give each flight and ride a length of 0.1 yards, a flight a time that is 100
-    // times too short, and some rides no time. Then a flight looks like the shortest way to everything.
-    bool RepairRideCost(TravelNodePath& path)
-    {
-        bool const isFlight = path.getPathType() == TravelNodePathType::flightPath;
-        if ((!isFlight && path.getPathType() != TravelNodePathType::transport) || path.GetPath().size() < 2)
-            return false;
-
-        float const length = GetPathLengthSameMap(path.GetPath());
-        if (!std::isfinite(length) || length <= 0.0f || length > MAX_RIDE_LENGTH)
-            return false;
-
-        if (isFlight)
-        {
-            // The gryphons of Acherus are flights without a taxi path: they keep their time.
-            if (!sTaxiPathStore.LookupEntry(path.getPathObject()))
-                return false;
-
-            path.setDistance(length);
-            path.setExtraCost(length / TAXI_FLIGHT_SPEED);
-            return true;
-        }
-
-        bool const isUnmeasured = path.getDistance() <= 0.2f && path.getExtraCost() <= 0.05f;
-        bool const isBroken = !std::isfinite(path.getExtraCost()) || path.getExtraCost() > MAX_RIDE_TIME;
-        if (!isUnmeasured && !isBroken)
-            return false;
-
-        GameObjectTemplate const* goInfo = sObjectMgr->GetGameObjectTemplate(path.getPathObject());
-        if (!goInfo || goInfo->type != GAMEOBJECT_TYPE_MO_TRANSPORT || !goInfo->moTransport.moveSpeed)
+        // The gryphons of Acherus are flights without a taxi path: they keep their time.
+        if (!sTaxiPathStore.LookupEntry(path.getPathObject()))
             return false;
 
         path.setDistance(length);
-        path.setExtraCost(GetTransportRideTime(length, goInfo->moTransport.moveSpeed, goInfo->moTransport.accelRate));
+        path.setExtraCost(length / TAXI_FLIGHT_SPEED);
         return true;
     }
 
-    // Many dungeons have no terrain files, only a model and its navmesh.
-    bool HasNavMeshTile(uint32 mapId, int32 gridX, int32 gridY)
-    {
-        std::error_code error;
-        return std::filesystem::exists(
-            Acore::StringFormat(MMAP::TILE_FILE_NAME_FORMAT, sWorld->GetDataPath(), mapId, gridX, gridY), error);
-    }
-
-    // Create the base map and the grid at the position, with its terrain and navmesh tile.
-    Map* LoadTerrainAt(WorldPosition const& pos)
-    {
-        Map* map = sMapMgr->CreateBaseMap(pos.GetMapId());
-        if (map)
-            map->EnsureGridCreated(Acore::ComputeGridCoord(pos.GetPositionX(), pos.GetPositionY()));
-
-        return map;
-    }
-
-    // Move a position to the walkable ground near it. A walk path ends on the ground, and a node counts as
-    // reached only within 2 yards of its height, so a node above or below the ground gets no walk links.
-    // Returns false and keeps the position when there is no ground (a flying or swimming creature).
-    bool SnapToGround(WorldPosition& pos, std::span<GroundSearchBox const> boxes = GROUND_SEARCH_BOXES,
-                      bool withWater = false)
-    {
-        if (!LoadTerrainAt(pos))
-            return false;
-
-        for (GroundSearchBox const& box : boxes)
-        {
-            // The search finds a poly that touches the box. Its nearest point can be outside the box.
-            WorldPosition ground = pos;
-            if (ground.ClosestCorrectPoint(box.range, box.height, withWater) &&
-                ground.GetExactDist2d(&pos) <= box.range &&
-                std::fabs(ground.GetPositionZ() - pos.GetPositionZ()) <= box.height)
-            {
-                pos = ground;
-                return true;
-            }
-        }
-
+    bool const isUnmeasured = path.getDistance() <= 0.2f && path.getExtraCost() <= 0.05f;
+    bool const isBroken = !std::isfinite(path.getExtraCost()) || path.getExtraCost() > MAX_RIDE_TIME;
+    if (!isUnmeasured && !isBroken)
         return false;
-    }
 
-    // Move a position in water, or a little above it, to the surface. The walking map has no ground under water.
-    bool SnapToWater(WorldPosition& pos)
+    GameObjectTemplate const* goInfo = sObjectMgr->GetGameObjectTemplate(path.getPathObject());
+    if (!goInfo || goInfo->type != GAMEOBJECT_TYPE_MO_TRANSPORT || !goInfo->moTransport.moveSpeed)
+        return false;
+
+    path.setDistance(length);
+    path.setExtraCost(GetTransportRideTime(length, goInfo->moTransport.moveSpeed, goInfo->moTransport.accelRate));
+    return true;
+}
+
+// Many dungeons have no terrain files, only a model and its navmesh.
+bool HasNavMeshTile(uint32 mapId, int32 gridX, int32 gridY)
+{
+    std::error_code error;
+    return std::filesystem::exists(
+        Acore::StringFormat(MMAP::TILE_FILE_NAME_FORMAT, sWorld->GetDataPath(), mapId, gridX, gridY), error);
+}
+
+// Create the base map and the grid at the position, with its terrain and navmesh tile.
+Map* LoadTerrainAt(WorldPosition const& pos)
+{
+    Map* map = sMapMgr->CreateBaseMap(pos.GetMapId());
+    if (map)
+        map->EnsureGridCreated(Acore::ComputeGridCoord(pos.GetPositionX(), pos.GetPositionY()));
+
+    return map;
+}
+
+// Move a position to the walkable ground near it. A walk path ends on the ground, and a node counts as
+// reached only within 2 yards of its height, so a node above or below the ground gets no walk links.
+// Returns false and keeps the position when there is no ground (a flying or swimming creature).
+bool SnapToGround(WorldPosition& pos, std::span<GroundSearchBox const> boxes = GROUND_SEARCH_BOXES,
+                  bool withWater = false)
+{
+    if (!LoadTerrainAt(pos))
+        return false;
+
+    for (GroundSearchBox const& box : boxes)
     {
-        if (!LoadTerrainAt(pos))
-            return false;
-
-        WorldPosition surface = pos;
-        surface.setAtWaterSurface();
-        if (!SnapToGround(surface, GROUND_SEARCH_BOXES, /*withWater*/ true))
-            return false;
-
-        pos = surface;
-        return true;
-    }
-
-    // Whether a bot can be here: on the ground, or at the surface of water.
-    bool IsOnFloor(WorldPosition const& pos)
-    {
+        // The search finds a poly that touches the box. Its nearest point can be outside the box.
         WorldPosition ground = pos;
-        WorldPosition water = pos;
-        return (SnapToGround(ground) && ground.GetExactDist(&pos) <= FLOOR_TOLERANCE) ||
-               (SnapToWater(water) && water.GetExactDist(&pos) <= FLOOR_TOLERANCE);
-    }
-
-    // The stored names have no quotes (saveNodeStore).
-    std::string GetPlainName(std::string name)
-    {
-        std::erase(name, '\'');
-        return name;
-    }
-
-    // The middle of an area has the name of that area (generateZoneMeanNodes). Only while generating: it loads terrain.
-    bool IsMiddleOfArea(TravelNode* node)
-    {
-        LoadTerrainAt(*node->getPosition());
-        return GetPlainName(node->getName()) == GetPlainName(node->getPosition()->getAreaName());
-    }
-
-    bool HasWayOut(dtNavMesh const* navMesh, dtQueryFilter const& filter, dtPolyRef start)
-    {
-        std::unordered_set<dtPolyRef> visited = {start};
-        std::queue<dtPolyRef> open;
-        open.push(start);
-        while (!open.empty() && visited.size() < DOCK_WAY_OUT_POLYS)
+        if (ground.ClosestCorrectPoint(box.range, box.height, withWater) && ground.GetExactDist2d(&pos) <= box.range &&
+            std::fabs(ground.GetPositionZ() - pos.GetPositionZ()) <= box.height)
         {
-            dtMeshTile const* tile = nullptr;
-            dtPoly const* poly = nullptr;
-            dtPolyRef const ref = open.front();
-            open.pop();
-            if (dtStatusFailed(navMesh->getTileAndPolyByRef(ref, &tile, &poly)))
-                continue;
+            pos = ground;
+            return true;
+        }
+    }
 
-            for (uint32 i = poly->firstLink; i != DT_NULL_LINK; i = tile->links[i].next)
+    return false;
+}
+
+// Move a position in water, or a little above it, to the surface. The walking map has no ground under water.
+bool SnapToWater(WorldPosition& pos)
+{
+    if (!LoadTerrainAt(pos))
+        return false;
+
+    WorldPosition surface = pos;
+    surface.setAtWaterSurface();
+    if (!SnapToGround(surface, GROUND_SEARCH_BOXES, /*withWater*/ true))
+        return false;
+
+    pos = surface;
+    return true;
+}
+
+// Whether a bot can be here: on the ground, or at the surface of water.
+bool IsOnFloor(WorldPosition const& pos)
+{
+    WorldPosition ground = pos;
+    WorldPosition water = pos;
+    return (SnapToGround(ground) && ground.GetExactDist(&pos) <= FLOOR_TOLERANCE) ||
+           (SnapToWater(water) && water.GetExactDist(&pos) <= FLOOR_TOLERANCE);
+}
+
+// The stored names have no quotes (saveNodeStore).
+std::string GetPlainName(std::string name)
+{
+    std::erase(name, '\'');
+    return name;
+}
+
+// The middle of an area has the name of that area (generateZoneMeanNodes). Only while generating: it loads terrain.
+bool IsMiddleOfArea(TravelNode* node)
+{
+    LoadTerrainAt(*node->getPosition());
+    return GetPlainName(node->getName()) == GetPlainName(node->getPosition()->getAreaName());
+}
+
+bool HasWayOut(dtNavMesh const* navMesh, dtQueryFilter const& filter, dtPolyRef start)
+{
+    std::unordered_set<dtPolyRef> visited = {start};
+    std::queue<dtPolyRef> open;
+    open.push(start);
+    while (!open.empty() && visited.size() < DOCK_WAY_OUT_POLYS)
+    {
+        dtMeshTile const* tile = nullptr;
+        dtPoly const* poly = nullptr;
+        dtPolyRef const ref = open.front();
+        open.pop();
+        if (dtStatusFailed(navMesh->getTileAndPolyByRef(ref, &tile, &poly)))
+            continue;
+
+        for (uint32 i = poly->firstLink; i != DT_NULL_LINK; i = tile->links[i].next)
+        {
+            dtPolyRef const next = tile->links[i].ref;
+            dtMeshTile const* nextTile = nullptr;
+            dtPoly const* nextPoly = nullptr;
+            if (next && !visited.contains(next) &&
+                dtStatusSucceed(navMesh->getTileAndPolyByRef(next, &nextTile, &nextPoly)) &&
+                filter.passFilter(next, nextTile, nextPoly))
             {
-                dtPolyRef const next = tile->links[i].ref;
-                dtMeshTile const* nextTile = nullptr;
-                dtPoly const* nextPoly = nullptr;
-                if (next && !visited.contains(next) &&
-                    dtStatusSucceed(navMesh->getTileAndPolyByRef(next, &nextTile, &nextPoly)) &&
-                    filter.passFilter(next, nextTile, nextPoly))
-                {
-                    visited.insert(next);
-                    open.push(next);
-                }
+                visited.insert(next);
+                open.push(next);
             }
         }
-
-        return visited.size() >= DOCK_WAY_OUT_POLYS;
     }
 
-    // The bot walks and swims, but does not climb steep ground (BotPathGenerator).
-    dtQueryFilter GetWalkFilter()
-    {
-        dtQueryFilter filter;
-        filter.setIncludeFlags(NAV_GROUND | NAV_WATER);
-        filter.setExcludeFlags(NAV_MAGMA | NAV_SLIME | BOT_NAV_GROUND_STEEP);
-        return filter;
-    }
+    return visited.size() >= DOCK_WAY_OUT_POLYS;
+}
 
-    // The walking map at a position, with the grids around it: a way out can lead over the next one. Or nullptr.
-    dtNavMeshQuery const* LoadNavMeshAround(WorldPosition const& pos)
-    {
-        for (float const x : {-DOCK_WAY_OUT_GRID_RANGE, DOCK_WAY_OUT_GRID_RANGE})
-            for (float const y : {-DOCK_WAY_OUT_GRID_RANGE, DOCK_WAY_OUT_GRID_RANGE})
-                LoadTerrainAt(WorldPosition(pos.GetMapId(), pos.GetPositionX() + x, pos.GetPositionY() + y,
-                                            pos.GetPositionZ()));
+// The bot walks and swims, but does not climb steep ground (BotPathGenerator).
+dtQueryFilter GetWalkFilter()
+{
+    dtQueryFilter filter;
+    filter.setIncludeFlags(NAV_GROUND | NAV_WATER);
+    filter.setExcludeFlags(NAV_MAGMA | NAV_SLIME | BOT_NAV_GROUND_STEEP);
+    return filter;
+}
 
-        Map* map = LoadTerrainAt(pos);
-        return map ? map->GetMapCollisionData().GetMMapData().GetNavMeshQuery() : nullptr;
-    }
+// The walking map at a position, with the grids around it: a way out can lead over the next one. Or nullptr.
+dtNavMeshQuery const* LoadNavMeshAround(WorldPosition const& pos)
+{
+    for (float const x : {-DOCK_WAY_OUT_GRID_RANGE, DOCK_WAY_OUT_GRID_RANGE})
+        for (float const y : {-DOCK_WAY_OUT_GRID_RANGE, DOCK_WAY_OUT_GRID_RANGE})
+            LoadTerrainAt(
+                WorldPosition(pos.GetMapId(), pos.GetPositionX() + x, pos.GetPositionY() + y, pos.GetPositionZ()));
 
-    // Whether a bot can walk away from this place. A room without a door, and the top of a rock, are loose pieces of
-    // the walking map.
-    bool HasWayOut(WorldPosition const& pos)
-    {
-        dtNavMeshQuery const* query = LoadNavMeshAround(pos);
-        if (!query)
-            return false;
+    Map* map = LoadTerrainAt(pos);
+    return map ? map->GetMapCollisionData().GetMMapData().GetNavMeshQuery() : nullptr;
+}
 
-        // Detour stores coordinates as {Y, Z, X}.
-        float const point[VERTEX_SIZE] = {pos.GetPositionY(), pos.GetPositionZ(), pos.GetPositionX()};
-        float const extents[VERTEX_SIZE] = {FLOOR_TOLERANCE, FLOOR_TOLERANCE, FLOOR_TOLERANCE};
-        float closest[VERTEX_SIZE] = {};
-        dtPolyRef poly = 0;
-        dtQueryFilter const filter = GetWalkFilter();
-        return dtStatusSucceed(query->findNearestPoly(point, extents, &filter, &poly, closest)) && poly &&
-               HasWayOut(query->getAttachedNavMesh(), filter, poly);
-    }
-
-    // Move the position of a stop to the nearest point near it from which the bot can walk away. The nearest ground is
-    // not always such a point: between the two lifts of Thunder Bluff stands a block that no path leaves, half a yard
-    // nearer to the stops than the landings.
-    bool FindDockWithWayOut(WorldPosition& pos)
-    {
-        dtNavMeshQuery const* query = LoadNavMeshAround(pos);
-        if (!query)
-            return false;
-
-        dtQueryFilter dockFilter;
-        dockFilter.setIncludeFlags(NAV_GROUND);
-        dockFilter.setExcludeFlags(BOT_NAV_GROUND_STEEP | NAV_WATER | NAV_MAGMA | NAV_SLIME);
-
-        // Detour stores coordinates as {Y, Z, X}.
-        float const center[VERTEX_SIZE] = {pos.GetPositionY(), pos.GetPositionZ(), pos.GetPositionX()};
-        float const extents[VERTEX_SIZE] = {DOCK_WAY_OUT_BOX.range, DOCK_WAY_OUT_BOX.height, DOCK_WAY_OUT_BOX.range};
-        std::array<dtPolyRef, 1024> polys;
-        int polyCount = 0;
-        if (dtStatusFailed(query->queryPolygons(center, extents, &dockFilter, polys.data(), &polyCount,
-                                                int(polys.size()))))
-            return false;
-
-        struct DockPoint
-        {
-            float distance;
-            dtPolyRef poly;
-            std::array<float, VERTEX_SIZE> point;
-        };
-        std::vector<DockPoint> points;
-        for (int i = 0; i < polyCount; ++i)
-        {
-            // The search finds a poly that touches the box. Its nearest point can be outside the box.
-            DockPoint dock{0.0f, polys[i], {}};
-            if (dtStatusFailed(query->closestPointOnPoly(polys[i], center, dock.point.data(), nullptr)) ||
-                dtVdist2D(center, dock.point.data()) > DOCK_WAY_OUT_BOX.range ||
-                std::fabs(center[1] - dock.point[1]) > DOCK_WAY_OUT_BOX.height)
-                continue;
-
-            dock.distance = dtVdist(center, dock.point.data());
-            points.push_back(dock);
-        }
-        std::sort(points.begin(), points.end(),
-                  [](DockPoint const& a, DockPoint const& b) { return a.distance < b.distance; });
-
-        dtQueryFilter const walkFilter = GetWalkFilter();
-        for (DockPoint const& dock : points)
-        {
-            if (!HasWayOut(query->getAttachedNavMesh(), walkFilter, dock.poly))
-                continue;
-
-            pos.setX(dock.point[2]);
-            pos.setY(dock.point[0]);
-            pos.setZ(dock.point[1]);
-            return true;
-        }
-
+// Whether a bot can walk away from this place. A room without a door, and the top of a rock, are loose pieces of
+// the walking map.
+bool HasWayOut(WorldPosition const& pos)
+{
+    dtNavMeshQuery const* query = LoadNavMeshAround(pos);
+    if (!query)
         return false;
-    }
 
-    // Whether an area trigger teleports a bot. The transporter in Booty Bay and the waygates, for example, have no
-    // teleport in this server, and AreaTriggerAction does nothing there. With a SmartAI script the script runs instead
-    // of the teleport (SmartTrigger), at Voltarus only for a player with an aura of a quest. As in cmangos, a bot does
-    // not use a trigger that it cannot use at any time.
-    bool HasTriggerTeleport(uint32 triggerId)
+    // Detour stores coordinates as {Y, Z, X}.
+    float const point[VERTEX_SIZE] = {pos.GetPositionY(), pos.GetPositionZ(), pos.GetPositionX()};
+    float const extents[VERTEX_SIZE] = {FLOOR_TOLERANCE, FLOOR_TOLERANCE, FLOOR_TOLERANCE};
+    float closest[VERTEX_SIZE] = {};
+    dtPolyRef poly = 0;
+    dtQueryFilter const filter = GetWalkFilter();
+    return dtStatusSucceed(query->findNearestPoly(point, extents, &filter, &poly, closest)) && poly &&
+           HasWayOut(query->getAttachedNavMesh(), filter, poly);
+}
+
+// Move the position of a stop to the nearest point near it from which the bot can walk away. The nearest ground is
+// not always such a point: between the two lifts of Thunder Bluff stands a block that no path leaves, half a yard
+// nearer to the stops than the landings.
+bool FindDockWithWayOut(WorldPosition& pos)
+{
+    dtNavMeshQuery const* query = LoadNavMeshAround(pos);
+    if (!query)
+        return false;
+
+    dtQueryFilter dockFilter;
+    dockFilter.setIncludeFlags(NAV_GROUND);
+    dockFilter.setExcludeFlags(BOT_NAV_GROUND_STEEP | NAV_WATER | NAV_MAGMA | NAV_SLIME);
+
+    // Detour stores coordinates as {Y, Z, X}.
+    float const center[VERTEX_SIZE] = {pos.GetPositionY(), pos.GetPositionZ(), pos.GetPositionX()};
+    float const extents[VERTEX_SIZE] = {DOCK_WAY_OUT_BOX.range, DOCK_WAY_OUT_BOX.height, DOCK_WAY_OUT_BOX.range};
+    std::array<dtPolyRef, 1024> polys;
+    int polyCount = 0;
+    if (dtStatusFailed(query->queryPolygons(center, extents, &dockFilter, polys.data(), &polyCount, int(polys.size()))))
+        return false;
+
+    struct DockPoint
     {
-        if (!sObjectMgr->GetAreaTriggerTeleport(triggerId))
-            return false;
-
-        uint32 const scriptId = sObjectMgr->GetAreaTriggerScriptId(triggerId);
-        return !scriptId || sObjectMgr->GetScriptName(scriptId) != "SmartTrigger";
-    }
-
-    bool IsInTrigger(WorldPosition const& pos, AreaTrigger const* at)
+        float distance;
+        dtPolyRef poly;
+        std::array<float, VERTEX_SIZE> point;
+    };
+    std::vector<DockPoint> points;
+    for (int i = 0; i < polyCount; ++i)
     {
-        // As for a bot at the end of its way (HandleSpecialMovement).
-        constexpr float TOLERANCE = 0.5f;
-        return WithinAreaTrigger::IsPointInAreaTriggerZone(at, pos.GetMapId(), pos.GetPositionX(), pos.GetPositionY(),
-                                                           pos.GetPositionZ(), TOLERANCE);
-    }
+        // The search finds a poly that touches the box. Its nearest point can be outside the box.
+        DockPoint dock{0.0f, polys[i], {}};
+        if (dtStatusFailed(query->closestPointOnPoly(polys[i], center, dock.point.data(), nullptr)) ||
+            dtVdist2D(center, dock.point.data()) > DOCK_WAY_OUT_BOX.range ||
+            std::fabs(center[1] - dock.point[1]) > DOCK_WAY_OUT_BOX.height)
+            continue;
 
-    // The walkable ground inside an area trigger that is nearest to its middle. Ground from which a bot can walk away
-    // goes first.
-    std::optional<WorldPosition> FindGroundInTrigger(AreaTrigger const* at)
+        dock.distance = dtVdist(center, dock.point.data());
+        points.push_back(dock);
+    }
+    std::sort(points.begin(), points.end(),
+              [](DockPoint const& a, DockPoint const& b) { return a.distance < b.distance; });
+
+    dtQueryFilter const walkFilter = GetWalkFilter();
+    for (DockPoint const& dock : points)
     {
-        constexpr int32 STEPS_TO_SIDE = 4;
-        constexpr float STEP_UP = 4.0f;
-        bool const isRound = at->radius > 0.0f;
-        float const height = isRound ? at->radius : at->height / 2.0f;
-        float const step = (isRound ? at->radius : std::hypot(at->length, at->width) / 2.0f) / STEPS_TO_SIDE;
+        if (!HasWayOut(query->getAttachedNavMesh(), walkFilter, dock.poly))
+            continue;
 
-        WorldPosition const start(at->map, at->x, at->y, at->z - AREA_TRIGGER_NODE_Z_OFFSET);
-        std::vector<std::pair<float, WorldPosition>> places;
-        for (int32 x = -STEPS_TO_SIDE; x <= STEPS_TO_SIDE; ++x)
-            for (int32 y = -STEPS_TO_SIDE; y <= STEPS_TO_SIDE; ++y)
-                for (float z = -height; z <= height; z += STEP_UP)
-                {
-                    WorldPosition ground(at->map, at->x + x * step, at->y + y * step, at->z + z);
-                    if (LoadTerrainAt(ground) && ground.ClosestCorrectPoint(step, STEP_UP) && IsInTrigger(ground, at))
-                        places.emplace_back(ground.GetExactDist(&start), ground);
-                }
-
-        if (places.empty())
-            return std::nullopt;
-
-        std::ranges::stable_sort(places, {}, [](auto const& place) { return place.first; });
-        auto const itr = std::ranges::find_if(places, [](auto const& place) { return HasWayOut(place.second); });
-        return (itr == places.end() ? places.front() : *itr).second;
+        pos.setX(dock.point[2]);
+        pos.setY(dock.point[0]);
+        pos.setZ(dock.point[1]);
+        return true;
     }
 
-    // Where a bot goes into an area trigger: on the ground, and inside the trigger. Many triggers are much larger than
-    // the search boxes: the middle of the raid entrance of Ulduar hangs 75 yards above the ground. Nothing when there
-    // is no ground: that one catches who falls down, or belongs to an arena. But a dungeon keeps its way out.
-    std::optional<WorldPosition> GetAreaTriggerNodePos(AreaTrigger const* at)
-    {
-        WorldPosition ground(at->map, at->x, at->y, at->z - AREA_TRIGGER_NODE_Z_OFFSET, 0.0f);
-        bool const isOnGround = SnapToGround(ground);
-        bool const isInside = isOnGround && IsInTrigger(ground, at);
-        if (isInside && HasWayOut(ground))
-            return ground;
+    return false;
+}
 
-        std::optional<WorldPosition> const inside = FindGroundInTrigger(at);
-        if (inside && (!isInside || HasWayOut(*inside)))
-            return inside;
+// Whether an area trigger teleports a bot. The transporter in Booty Bay and the waygates, for example, have no
+// teleport in this server, and AreaTriggerAction does nothing there. With a SmartAI script the script runs instead
+// of the teleport (SmartTrigger), at Voltarus only for a player with an aura of a quest. As in cmangos, a bot does
+// not use a trigger that it cannot use at any time.
+bool HasTriggerTeleport(uint32 triggerId)
+{
+    if (!sObjectMgr->GetAreaTriggerTeleport(triggerId))
+        return false;
 
-        MapEntry const* map = sMapStore.LookupEntry(at->map);
-        return isOnGround || (map && map->IsDungeon()) ? std::optional<WorldPosition>(ground) : std::nullopt;
-    }
+    uint32 const scriptId = sObjectMgr->GetAreaTriggerScriptId(triggerId);
+    return !scriptId || sObjectMgr->GetScriptName(scriptId) != "SmartTrigger";
+}
 
-    // Is a node at this position the node of the place: at the place itself, or on the ground near it?
-    // Only while generating: it can load terrain.
-    bool IsNodeOfPlace(WorldPosition const& node, WorldPosition const& place)
-    {
-        if (node == place)
-            return true;
+bool IsInTrigger(WorldPosition const& pos, AreaTrigger const* at)
+{
+    // As for a bot at the end of its way (HandleSpecialMovement).
+    constexpr float TOLERANCE = 0.5f;
+    return WithinAreaTrigger::IsPointInAreaTriggerZone(at, pos.GetMapId(), pos.GetPositionX(), pos.GetPositionY(),
+                                                       pos.GetPositionZ(), TOLERANCE);
+}
 
-        GroundSearchBox const& largestBox = GROUND_SEARCH_BOXES.back();
-        if (node.GetMapId() != place.GetMapId() ||
-            node.GetExactDist2d(&place) > largestBox.range + AREA_TRIGGER_NODE_TOLERANCE)
-            return false;
+// The walkable ground inside an area trigger that is nearest to its middle. Ground from which a bot can walk away
+// goes first.
+std::optional<WorldPosition> FindGroundInTrigger(AreaTrigger const* at)
+{
+    constexpr int32 STEPS_TO_SIDE = 4;
+    constexpr float STEP_UP = 4.0f;
+    bool const isRound = at->radius > 0.0f;
+    float const height = isRound ? at->radius : at->height / 2.0f;
+    float const step = (isRound ? at->radius : std::hypot(at->length, at->width) / 2.0f) / STEPS_TO_SIDE;
 
-        WorldPosition ground = place;
-        return SnapToGround(ground) && node.GetExactDist(&ground) <= AREA_TRIGGER_NODE_TOLERANCE;
-    }
+    WorldPosition const start(at->map, at->x, at->y, at->z - AREA_TRIGGER_NODE_Z_OFFSET);
+    std::vector<std::pair<float, WorldPosition>> places;
+    for (int32 x = -STEPS_TO_SIDE; x <= STEPS_TO_SIDE; ++x)
+        for (int32 y = -STEPS_TO_SIDE; y <= STEPS_TO_SIDE; ++y)
+            for (float z = -height; z <= height; z += STEP_UP)
+            {
+                WorldPosition ground(at->map, at->x + x * step, at->y + y * step, at->z + z);
+                if (LoadTerrainAt(ground) && ground.ClosestCorrectPoint(step, STEP_UP) && IsInTrigger(ground, at))
+                    places.emplace_back(ground.GetExactDist(&start), ground);
+            }
 
-    // The creatures to click for the gryphon flights of Ebon Hold (cmangos addManualNodes).
-    constexpr uint32 EBON_HOLD_GRYPHON_DOWN = 29488;
-    constexpr uint32 EBON_HOLD_GRYPHON_UP = 29501;
+    if (places.empty())
+        return std::nullopt;
 
-    // Minimum levels for a route to Outland and Northrend (cmangos TravelNodePath::getCost).
-    constexpr uint8 MIN_LEVEL_OUTLAND = 58;
-    constexpr uint8 MIN_LEVEL_NORTHREND = 68;
+    std::ranges::stable_sort(places, {}, [](auto const& place) { return place.first; });
+    auto const itr = std::ranges::find_if(places, [](auto const& place) { return HasWayOut(place.second); });
+    return (itr == places.end() ? places.front() : *itr).second;
+}
 
-    // The time in seconds that a bot needs for a lift. It crosses at once (MovementAction::HandleSpecialMovement).
-    constexpr float LIFT_CROSSING_TIME = 2.0f;
+// Where a bot goes into an area trigger: on the ground, and inside the trigger. Many triggers are much larger than
+// the search boxes: the middle of the raid entrance of Ulduar hangs 75 yards above the ground. Nothing when there
+// is no ground: that one catches who falls down, or belongs to an arena. But a dungeon keeps its way out.
+std::optional<WorldPosition> GetAreaTriggerNodePos(AreaTrigger const* at)
+{
+    WorldPosition ground(at->map, at->x, at->y, at->z - AREA_TRIGGER_NODE_Z_OFFSET, 0.0f);
+    bool const isOnGround = SnapToGround(ground);
+    bool const isInside = isOnGround && IsInTrigger(ground, at);
+    if (isInside && HasWayOut(ground))
+        return ground;
 
-    // A ride straight up or down. The stored time of such a ride is measured from the start of the animation: 15 seconds
-    // up and 5 down for one lift of Thunder Bluff, and the other way round for the lift next to it. So a bot went over
-    // the platform of the first lift to take the second one.
-    bool IsLiftRide(TravelNodePath& ride)
-    {
-        if (ride.getPathType() != TravelNodePathType::transport || !ride.getPathObject())
-            return false;
+    std::optional<WorldPosition> const inside = FindGroundInTrigger(at);
+    if (inside && (!isInside || HasWayOut(*inside)))
+        return inside;
 
-        std::vector<WorldPosition> const points = ride.GetPath();
-        if (points.size() < 2 || points.front().GetMapId() != points.back().GetMapId())
-            return false;
+    MapEntry const* map = sMapStore.LookupEntry(at->map);
+    return isOnGround || (map && map->IsDungeon()) ? std::optional<WorldPosition>(ground) : std::nullopt;
+}
 
-        GameObjectTemplate const* transport = sObjectMgr->GetGameObjectTemplate(ride.getPathObject());
-        return transport && transport->type == GAMEOBJECT_TYPE_TRANSPORT &&
-               std::fabs(points.front().GetPositionZ() - points.back().GetPositionZ()) >
-                   points.front().GetExactDist2d(&points.back());
-    }
+// Is a node at this position the node of the place: at the place itself, or on the ground near it?
+// Only while generating: it can load terrain.
+bool IsNodeOfPlace(WorldPosition const& node, WorldPosition const& place)
+{
+    if (node == place)
+        return true;
+
+    GroundSearchBox const& largestBox = GROUND_SEARCH_BOXES.back();
+    if (node.GetMapId() != place.GetMapId() ||
+        node.GetExactDist2d(&place) > largestBox.range + AREA_TRIGGER_NODE_TOLERANCE)
+        return false;
+
+    WorldPosition ground = place;
+    return SnapToGround(ground) && node.GetExactDist(&ground) <= AREA_TRIGGER_NODE_TOLERANCE;
+}
+
+// The creatures to click for the gryphon flights of Ebon Hold (cmangos addManualNodes).
+constexpr uint32 EBON_HOLD_GRYPHON_DOWN = 29488;
+constexpr uint32 EBON_HOLD_GRYPHON_UP = 29501;
+
+// Minimum levels for a route to Outland and Northrend (cmangos TravelNodePath::getCost).
+constexpr uint8 MIN_LEVEL_OUTLAND = 58;
+constexpr uint8 MIN_LEVEL_NORTHREND = 68;
+
+// The time in seconds that a bot needs for a lift. It crosses at once (MovementAction::HandleSpecialMovement).
+constexpr float LIFT_CROSSING_TIME = 2.0f;
+
+// A ride straight up or down. The stored time of such a ride is measured from the start of the animation: 15 seconds
+// up and 5 down for one lift of Thunder Bluff, and the other way round for the lift next to it. So a bot went over
+// the platform of the first lift to take the second one.
+bool IsLiftRide(TravelNodePath& ride)
+{
+    if (ride.getPathType() != TravelNodePathType::transport || !ride.getPathObject())
+        return false;
+
+    std::vector<WorldPosition> const points = ride.GetPath();
+    if (points.size() < 2 || points.front().GetMapId() != points.back().GetMapId())
+        return false;
+
+    GameObjectTemplate const* transport = sObjectMgr->GetGameObjectTemplate(ride.getPathObject());
+    return transport && transport->type == GAMEOBJECT_TYPE_TRANSPORT &&
+           std::fabs(points.front().GetPositionZ() - points.back().GetPositionZ()) >
+               points.front().GetExactDist2d(&points.back());
+}
 }
 
 // TravelNodePath(float distance = 0.1f, float extraCost = 0, TravelNodePathType pathType = TravelNodePathType::walk,
@@ -841,8 +839,8 @@ float TravelNodePath::getCost(Player* bot, uint32 cGold)
                     !sWorld->getBoolConfig(CONFIG_INSTANCE_IGNORE_RAID))
                     return -1.0f;
 
-                DungeonProgressionRequirements const* access = sObjectMgr->GetAccessRequirement(
-                    teleport->target_mapId, bot->GetDifficulty(targetMap->IsRaid()));
+                DungeonProgressionRequirements const* access =
+                    sObjectMgr->GetAccessRequirement(teleport->target_mapId, bot->GetDifficulty(targetMap->IsRaid()));
                 if (!bot->Satisfy(access, teleport->target_mapId, false))
                     return -1.0f;
             }
@@ -1012,8 +1010,7 @@ TravelNodePath* TravelNode::BuildPath(TravelNode* endNode, Unit* bot, bool postP
     // 20y of the dest. Add a midpoint waypoint (if the gap is >1y) plus
     // the endpoint and accept. Must run before the IsPathCheating 2-point
     // reject so the appended points lift size above 2.
-    if (!canPath && !isTransport() && !isPortal() &&
-        (endNode->isPortal() || endNode->isTransport()))
+    if (!canPath && !isTransport() && !isPortal() && (endNode->isPortal() || endNode->isTransport()))
     {
         if (endPos->isPathTo(path, 20.0f))
         {
@@ -1521,8 +1518,7 @@ bool TravelPath::makeShortCut(WorldPosition startPos, float maxDist, Unit* bot)
             if (&p != &fullPath.front())
                 totalDist += p.point.sqDistance(std::prev(&p)->point);
 
-            if (curDist <
-                    sPlayerbotAIConfig.TooCloseDistance * sPlayerbotAIConfig.TooCloseDistance &&
+            if (curDist < sPlayerbotAIConfig.TooCloseDistance * sPlayerbotAIConfig.TooCloseDistance &&
                 std::fabs(p.point.GetPositionZ() - startPos.GetPositionZ()) <=
                     PATH_LEVEL_HEIGHT)  // We are on the path. This is a good starting point
             {
@@ -1531,7 +1527,8 @@ bool TravelPath::makeShortCut(WorldPosition startPos, float maxDist, Unit* bot)
                 newPath.clear();
             }
 
-            if (p.type != PathNodeType::NODE_PREPATH)  // Only look at the part after the first node and in the same map.
+            if (p.type !=
+                PathNodeType::NODE_PREPATH)  // Only look at the part after the first node and in the same map.
             {
                 if (!firstNode)
                     firstNode = p.point;
@@ -1565,8 +1562,7 @@ bool TravelPath::makeShortCut(WorldPosition startPos, float maxDist, Unit* bot)
 
     // The old path seems to be the best — either the closest walkable
     // point IS the original front, or it's within tooCloseDistance.
-    if (newPath.front() == fullPath.front() ||
-        beginPos.distance(firstNode) < sPlayerbotAIConfig.TooCloseDistance)
+    if (newPath.front() == fullPath.front() || beginPos.distance(firstNode) < sPlayerbotAIConfig.TooCloseDistance)
         return false;
 
     // We are (nearly) on the new path, on the same level. Just follow the rest.
@@ -1695,8 +1691,7 @@ bool TravelPath::cutTo(PathNodePoint point, bool including)
 
         if (cutIt != fullPath.begin())
             if (std::prev(cutIt)->type == PathNodeType::NODE_FLIGHTPATH)
-                ASSERT(cutIt->type != PathNodeType::NODE_FLIGHTPATH ||
-                       cutIt->entry != std::prev(cutIt)->entry);
+                ASSERT(cutIt->type != PathNodeType::NODE_FLIGHTPATH || cutIt->entry != std::prev(cutIt)->entry);
 
         fullPath.erase(fullPath.begin(), cutIt);
         return true;
@@ -1707,10 +1702,8 @@ bool TravelPath::cutTo(PathNodePoint point, bool including)
 
 // Ported from cmangos TravelNode.cpp:905. Decide whether the walker should keep
 // advancing past point p towards the next point.
-bool TravelPath::shouldMoveToNextPoint(WorldPosition startPos,
-                                       std::vector<PathNodePoint>::iterator beg,
-                                       std::vector<PathNodePoint>::iterator ed,
-                                       std::vector<PathNodePoint>::iterator p,
+bool TravelPath::shouldMoveToNextPoint(WorldPosition startPos, std::vector<PathNodePoint>::iterator beg,
+                                       std::vector<PathNodePoint>::iterator ed, std::vector<PathNodePoint>::iterator p,
                                        float& moveDist, float maxDist)
 {
     if (p == ed)  // We are the end. Stop now.
@@ -1736,8 +1729,8 @@ bool TravelPath::shouldMoveToNextPoint(WorldPosition startPos,
         return false;  // Move to teleport and activate the portal.
     }
 
-    // We are almost at a transport node. Move to the node before this. The links between a dock and a stop have no entry
-    // (cmangos has no docks). The way from one platform to the other (Deeprun Tram) can be only such links.
+    // We are almost at a transport node. Move to the node before this. The links between a dock and a stop have no
+    // entry (cmangos has no docks). The way from one platform to the other (Deeprun Tram) can be only such links.
     if (nextP->type == PathNodeType::NODE_TRANSPORT && (nextP->entry || p->type != PathNodeType::NODE_TRANSPORT))
     {
         return false;
@@ -1985,8 +1978,8 @@ void TravelPath::ClipPath(Unit* mover)
         return;
 
     // cmangos also ends the walk at a hazard, and at the attack range of a creature that already fights the bot or that
-    // the bot attacks next. Here the bot is in the combat state then and does not travel (see also HasCreatureAboutToAttack
-    // and the "avoid mobs" strategy), and `avoid aoe` handles the hazards.
+    // the bot attacks next. Here the bot is in the combat state then and does not travel (see also
+    // HasCreatureAboutToAttack and the "avoid mobs" strategy), and `avoid aoe` handles the hazards.
 
     // The path starts on a transport leg and the bot is not at its dock. There is no point to walk to.
     if (fullPath.begin()->type == PathNodeType::NODE_TRANSPORT)
@@ -2001,8 +1994,8 @@ void TravelPath::ClipPath(Unit* mover)
     // The bot stands on the first point. If a gap follows, a clip at the gap leaves only this point and
     // the bot does not move again. In that case, go across the gap: the core finds the path to the
     // other side.
-    bool const atFirstPoint = mover && WorldPosition(mover).distance(fullPath.begin()->point) <
-                                           sPlayerbotAIConfig.TooCloseDistance;
+    bool const atFirstPoint =
+        mover && WorldPosition(mover).distance(fullPath.begin()->point) < sPlayerbotAIConfig.TooCloseDistance;
 
     float pathLength = 0.0f;
 
@@ -2375,9 +2368,9 @@ bool TravelNodeMap::HasRide(TravelNode* node)
     if (std::any_of(node->getPaths()->begin(), node->getPaths()->end(), isRide))
         return true;
 
-    return std::any_of(nodes.begin(), nodes.end(), [node](TravelNode* other)
-                       { return other->hasPathTo(node) &&
-                                other->getPathTo(node)->getPathType() != TravelNodePathType::walk; });
+    return std::any_of(
+        nodes.begin(), nodes.end(), [node](TravelNode* other)
+        { return other->hasPathTo(node) && other->getPathTo(node)->getPathType() != TravelNodePathType::walk; });
 }
 
 bool TravelNodeMap::LinkNodes(TravelNode* first, TravelNode* second, Unit* unit)
@@ -2575,9 +2568,9 @@ std::vector<std::string> TravelNodeMap::GetReport()
 
         for (auto const& [mapId, mapNodes] : maps)
             for (TravelNode* node : mapNodes)
-                doubles += std::ranges::any_of(mapNodes, [&](TravelNode* other)
-                                               { return other != node && node->getDistance(*other->getPosition()) <
-                                                                            DOUBLE_RANGE; });
+                doubles += std::ranges::any_of(
+                    mapNodes, [&](TravelNode* other)
+                    { return other != node && node->getDistance(*other->getPosition()) < DOUBLE_RANGE; });
     }
 
     struct PlaceCount
@@ -2604,8 +2597,8 @@ std::vector<std::string> TravelNodeMap::GetReport()
     std::vector<std::string> lines = {"Travel nodes:"};
     lines.push_back(Acore::StringFormat("    On the four continents: {}", allNodes - dungeonNodes));
     lines.push_back(Acore::StringFormat("    In dungeons, raids and battlegrounds: {}", dungeonNodes));
-    lines.push_back(Acore::StringFormat("    Total: {} ({} generated, {} manual)", allNodes, allNodes - manualNodes,
-                                        manualNodes));
+    lines.push_back(
+        Acore::StringFormat("    Total: {} ({} generated, {} manual)", allNodes, allNodes - manualNodes, manualNodes));
 
     lines.push_back("Links, each direction counts as one:");
     for (auto const& [type, name] : LINKS)
@@ -2615,11 +2608,11 @@ std::vector<std::string> TravelNodeMap::GetReport()
 
     lines.push_back("Where they are:");
     for (auto const& [mapId, name] : CONTINENTS)
-        lines.push_back(Acore::StringFormat("    {}: {} nodes, {} links", name, continents[name].first,
-                                            continents[name].second));
+        lines.push_back(
+            Acore::StringFormat("    {}: {} nodes, {} links", name, continents[name].first, continents[name].second));
 
-    lines.push_back(Acore::StringFormat("    {}: {} nodes, {} links", OTHER_MAPS, dungeonNodes,
-                                        continents[OTHER_MAPS].second));
+    lines.push_back(
+        Acore::StringFormat("    {}: {} nodes, {} links", OTHER_MAPS, dungeonNodes, continents[OTHER_MAPS].second));
 
     lines.push_back("Kinds of nodes:");
     for (Kind const& kind : KINDS)
@@ -2630,8 +2623,8 @@ std::vector<std::string> TravelNodeMap::GetReport()
 
     lines.push_back("Places in the game, how many have a node, and how many of these a bot can get to:");
     for (auto const& [kind, count] : placeCounts)
-        lines.push_back(Acore::StringFormat("    {}: {}, node {}, link {}", kind, count.all, count.withNode,
-                                            count.withLink));
+        lines.push_back(
+            Acore::StringFormat("    {}: {}, node {}, link {}", kind, count.all, count.withNode, count.withLink));
 
     lines.push_back("Worth a look:");
     lines.push_back(Acore::StringFormat("    Without a link: {}", unlinkedNodes));
@@ -2656,8 +2649,8 @@ std::vector<TravelNodeMap::Place> TravelNodeMap::GetPlaces()
             trigger && HasTriggerTeleport(triggerId))
         {
             if (std::optional<WorldPosition> pos = GetAreaTriggerNodePos(trigger))
-                places.push_back({ENTRANCES, pos->getAreaName(false) + " trigger " + std::to_string(triggerId), *pos, 0,
-                                  triggerId});
+                places.push_back(
+                    {ENTRANCES, pos->getAreaName(false) + " trigger " + std::to_string(triggerId), *pos, 0, triggerId});
         }
 
     std::set<uint32> rides;
@@ -2790,8 +2783,7 @@ std::vector<TravelNode*> TravelNodeMap::getNodes(WorldPosition pos, float range,
         }
     }
 
-    std::sort(retVec.begin(), retVec.end(),
-              [pos](TravelNode* i, TravelNode* j)
+    std::sort(retVec.begin(), retVec.end(), [pos](TravelNode* i, TravelNode* j)
               { return i->getPosition()->distance(pos) < j->getPosition()->distance(pos); });
 
     return retVec;
@@ -2800,9 +2792,9 @@ std::vector<TravelNode*> TravelNodeMap::getNodes(WorldPosition pos, float range,
 TravelNode* TravelNodeMap::getNode(WorldPosition pos, [[maybe_unused]] std::vector<WorldPosition>& ppath, Unit* bot,
                                    float range)
 {
-    //float x = pos.getX(); //not used, line marked for removal.
-    //float y = pos.getY(); //not used, line marked for removal.
-    //float z = pos.getZ(); //not used, line marked for removal.
+    // float x = pos.getX(); //not used, line marked for removal.
+    // float y = pos.getY(); //not used, line marked for removal.
+    // float z = pos.getZ(); //not used, line marked for removal.
 
     if (bot && !bot->GetMap())
         return nullptr;
@@ -2871,8 +2863,7 @@ std::vector<TeleportSpellTarget> TravelNodeMap::GetTeleportSpells(Player* bot)
 }
 
 TravelNodeRoute TravelNodeMap::GetNodeRoute(TravelNode* start, TravelNode* goal, Player* bot,
-                                            std::vector<TeleportSpellTarget> const& teleports,
-                                            FailedNodeSearch* failed)
+                                            std::vector<TeleportSpellTarget> const& teleports, FailedNodeSearch* failed)
 {
     float botSpeed = bot ? bot->GetSpeed(MOVE_RUN) : 7.0f;
 
@@ -2982,9 +2973,9 @@ TravelNodeRoute TravelNodeMap::GetNodeRoute(TravelNode* start, TravelNode* goal,
 
             if (linkCost <= 0)
             {
-                if (uint32 const price = link.second->getPrice();
-                    failed && bot && !bot->isTaxiCheater() && price > currentNode->currentGold &&
-                    price <= startStub->currentGold)
+                if (uint32 const price = link.second->getPrice(); failed && bot && !bot->isTaxiCheater() &&
+                                                                  price > currentNode->currentGold &&
+                                                                  price <= startStub->currentGold)
                     failed->isShortOfMoney = true;
 
                 continue;
@@ -2994,10 +2985,10 @@ TravelNodeRoute TravelNodeMap::GetNodeRoute(TravelNode* start, TravelNode* goal,
             g = currentNode->costFromStart + linkCost;  // stance from start + distance between the two nodes
             if ((childNode->open || childNode->closed) &&
                 childNode->costFromStart <= g)  // n' is already in opend or closed with a lower cost g(n')
-                continue;             // consider next successor
+                continue;                       // consider next successor
 
             h = childNode->dataNode->fDist(goal) / botSpeed;
-            f = g + h; // compute f(n')
+            f = g + h;  // compute f(n')
             childNode->totalCost = f;
             childNode->costFromStart = g;
             childNode->heuristic = h;
@@ -3041,7 +3032,8 @@ std::string const& TravelNodeMap::GetLastRouteFailReason()
 }
 
 TravelNodeRoute TravelNodeMap::getRoute(WorldPosition startPos, WorldPosition endPos,
-    std::vector<WorldPosition>& startPath, std::vector<WorldPosition>& endPath, Unit* unit)
+                                        std::vector<WorldPosition>& startPath, std::vector<WorldPosition>& endPath,
+                                        Unit* unit)
 {
     s_lastRouteFailReason.clear();
 
@@ -3090,9 +3082,12 @@ TravelNodeRoute TravelNodeMap::getRoute(WorldPosition startPos, WorldPosition en
                     return false;
 
                 // It left out the teleport spells that do not help for its own goal.
-                return std::none_of(teleports.begin(), teleports.end(), [&](TeleportSpellTarget const& teleport)
-                                    { return !search.reached.contains(teleport.node) &&
-                                             (teleport.node == end || teleport.node->hasRouteTo(end)); });
+                return std::none_of(teleports.begin(), teleports.end(),
+                                    [&](TeleportSpellTarget const& teleport)
+                                    {
+                                        return !search.reached.contains(teleport.node) &&
+                                               (teleport.node == end || teleport.node->hasRouteTo(end));
+                                    });
             });
     };
     auto const findNodeRoute = [&](TravelNode* start, TravelNode* end, std::vector<TeleportSpellTarget> const& spells)
@@ -3274,8 +3269,8 @@ TravelNodeRoute TravelNodeMap::getRoute(WorldPosition startPos, WorldPosition en
                 if (isStartRaised || isNodeRaised)
                 {
                     newStartPath = surfaceStart.getPathTo(surfaceNode, unit);
-                    hasPath = surfaceNode.isPathTo(newStartPath, maxStartDistance,
-                                                   isNodeRaised ? MAX_SWIM_DEPTH : MAX_STEP);
+                    hasPath =
+                        surfaceNode.isPathTo(newStartPath, maxStartDistance, isNodeRaised ? MAX_SWIM_DEPTH : MAX_STEP);
                 }
             }
             if (!hasPath)
@@ -3299,9 +3294,12 @@ TravelNodeRoute TravelNodeMap::getRoute(WorldPosition startPos, WorldPosition en
         for (TravelNode* endNode : endNodes)
         {
             // Each route begins with one of the spells.
-            if (std::none_of(teleports.begin(), teleports.end(), [&](TeleportSpellTarget const& teleport)
-                             { return (teleport.node == endNode || teleport.node->hasRouteTo(endNode)) &&
-                                      !isKnownToFail(teleport.node, endNode); }))
+            if (std::none_of(teleports.begin(), teleports.end(),
+                             [&](TeleportSpellTarget const& teleport)
+                             {
+                                 return (teleport.node == endNode || teleport.node->hasRouteTo(endNode)) &&
+                                        !isKnownToFail(teleport.node, endNode);
+                             }))
                 continue;
 
             TravelNodeRoute route = GetNodeRoute(&botNode, endNode, botPlayer, teleports);
@@ -3318,12 +3316,9 @@ TravelNodeRoute TravelNodeMap::getRoute(WorldPosition startPos, WorldPosition en
         }
     }
 
-    s_lastRouteFailReason = "noReach:" + std::to_string(pairsNoReach) +
-                            " noAstar:" + std::to_string(pairsNoAstar) +
-                            " tailFail:" + std::to_string(tailFails) +
-                            " beginFail:" + std::to_string(beginFails) +
-                            " (s:" + std::to_string(startNodes.size()) +
-                            " e:" + std::to_string(endNodes.size()) + ")";
+    s_lastRouteFailReason = "noReach:" + std::to_string(pairsNoReach) + " noAstar:" + std::to_string(pairsNoAstar) +
+                            " tailFail:" + std::to_string(tailFails) + " beginFail:" + std::to_string(beginFails) +
+                            " (s:" + std::to_string(startNodes.size()) + " e:" + std::to_string(endNodes.size()) + ")";
     return TravelNodeRoute();
 }
 
@@ -3333,8 +3328,8 @@ TravelNodeRoute TravelNodeMap::getRoute(WorldPosition startPos, WorldPosition en
 // cmangos getFullPath: a walk that ends near the destination, against a route with a flight, ship or lift.
 bool TravelNodeMap::IsWalkFaster(TravelNodeRoute& route, WorldPosition startPos, WorldPosition endPos,
                                  std::vector<WorldPosition> const& walkPath,
-                                 std::vector<WorldPosition> const& startPath,
-                                 std::vector<WorldPosition> const& endPath, Unit* unit)
+                                 std::vector<WorldPosition> const& startPath, std::vector<WorldPosition> const& endPath,
+                                 Unit* unit)
 {
     if (!unit || unit->GetTransport() || startPos.GetMapId() != endPos.GetMapId() || walkPath.size() < 2 ||
         !endPos.IsReachedBy(walkPath, WALK_INSTEAD_OF_RIDE_RANGE, unit))
@@ -3402,8 +3397,8 @@ TravelPath TravelNodeMap::getFullPath(WorldPosition startPos, WorldPosition endP
         // the target but on the wrong side of the obstacle) — a
         // different diagnosis than a failed node route.
         float const probeGap = beginPath.empty() ? -1.0f : endPos.distance(beginPath.back());
-        s_lastRouteFailReason = "navmesh-reached spellDist (nodes skipped), probeGap=" +
-                                std::to_string((int)probeGap) + " pts=" + std::to_string(beginPath.size());
+        s_lastRouteFailReason = "navmesh-reached spellDist (nodes skipped), probeGap=" + std::to_string((int)probeGap) +
+                                " pts=" + std::to_string(beginPath.size());
         return TravelPath(beginPath);
     }
 
@@ -3433,8 +3428,8 @@ TravelPath TravelNodeMap::getFullPath(WorldPosition startPos, WorldPosition endP
 
     if (route.isEmpty())
     {
-        s_lastRouteFailReason = "rawProbeGap=" + std::to_string((int)rawProbeGap) + "/" +
-                                std::to_string(rawProbePts) + "pts | " + s_lastRouteFailReason;
+        s_lastRouteFailReason = "rawProbeGap=" + std::to_string((int)rawProbeGap) + "/" + std::to_string(rawProbePts) +
+                                "pts | " + s_lastRouteFailReason;
 
         graphLock.unlock();
 
@@ -3609,10 +3604,12 @@ void TravelNodeMap::generateAreaTriggerNodes()
         else
             nodeName = ground->getAreaName(false) + " portal";
 
-        //TravelNode* entryNode = TravelNodeMap::instance().getNode(outPos, nullptr, 20.0f);  // Entry side, portal exit. //not used, line marked for removal.
+        // TravelNode* entryNode = TravelNodeMap::instance().getNode(outPos, nullptr, 20.0f);  // Entry side, portal
+        // exit. //not used, line marked for removal.
 
         SnapToGround(outPos);
-        TravelNode* outNode = TravelNodeMap::instance().addNode(outPos, nodeName, true, true);  // Exit size, portal exit.
+        TravelNode* outNode =
+            TravelNodeMap::instance().addNode(outPos, nodeName, true, true);  // Exit size, portal exit.
 
         TravelNode* inNode = TravelNodeMap::instance().getNode(*ground, nullptr, 5.0f);  // Entry side, portal center.
 
@@ -3668,9 +3665,9 @@ void TravelNodeMap::generateTransportNodes()
         if (transportTemplate && !transportTemplate->keyFrames.empty())
         {
             for (KeyFrame const& keyFrame : transportTemplate->keyFrames)
-                transportPoints.push_back({WorldPosition(keyFrame.Node->mapid, keyFrame.Node->x, keyFrame.Node->y,
-                                                         keyFrame.Node->z, 0.0f),
-                                           keyFrame.IsStopFrame()});
+                transportPoints.push_back(
+                    {WorldPosition(keyFrame.Node->mapid, keyFrame.Node->x, keyFrame.Node->y, keyFrame.Node->z, 0.0f),
+                     keyFrame.IsStopFrame()});
         }
         else
         {
@@ -4015,8 +4012,8 @@ void TravelNodeMap::generateZoneMeanNodes()
 
         // As WP_MEAN_CENTROID: the point nearest to the centre. But not one on a loose piece of the walking map.
         WorldPosition const centre(centrePoints, WP_CENTROID);
-        std::ranges::stable_sort(centrePoints, {}, [&centre](WorldPosition* point)
-                                 { return centre.GetExactDist(point); });
+        std::ranges::stable_sort(centrePoints, {},
+                                 [&centre](WorldPosition* point) { return centre.GetExactDist(point); });
         auto const itr = std::ranges::find_if(centrePoints, [](WorldPosition* point) { return HasWayOut(*point); });
         WorldPosition pos = **(itr == centrePoints.end() ? centrePoints.begin() : itr);
         // A sunken building: the core knows no water in it, and nobody walks out of it. The node goes to the surface.
@@ -4202,8 +4199,8 @@ void TravelNodeMap::SetMobAvoidArea(std::vector<TravelNode*> const& mapNodes)
 
         BotPathGenerator::MarkNavArea(map, creatureData.posX, creatureData.posY, creatureData.posZ,
                                       NAV_AREA_MOB_PROXIMITY, 50.0f);
-        BotPathGenerator::MarkNavArea(map, creatureData.posX, creatureData.posY, creatureData.posZ,
-                                      NAV_AREA_MOB_AGGRO, 20.0f);
+        BotPathGenerator::MarkNavArea(map, creatureData.posX, creatureData.posY, creatureData.posZ, NAV_AREA_MOB_AGGRO,
+                                      20.0f);
         ++marked;
     }
 
@@ -4395,8 +4392,10 @@ void TravelNodeMap::RestoreManualLinks(std::vector<OldLink> const& oldLinks)
         if (node->IsTransportStop())
             node->setLinked(true);
 
-    LOG_INFO("playerbots", ">> Kept {} of the {} old portals, rides and flights: they belong to a manual node, and the "
-                           "game data does not have them.", count, oldLinks.size());
+    LOG_INFO("playerbots",
+             ">> Kept {} of the {} old portals, rides and flights: they belong to a manual node, and the "
+             "game data does not have them.",
+             count, oldLinks.size());
 }
 
 std::vector<WorldPosition> TravelNodeMap::GetWayOfOldLink(OldLink const& link)
@@ -4441,8 +4440,7 @@ void TravelNodeMap::RestoreNeededLinks(std::vector<OldLink> const& oldLinks)
             continue;
 
         // A portal goes one way. In the stock data a few of them have a walk link back, straight through the world.
-        if (link.to->hasPathTo(link.from) &&
-            link.to->getPathTo(link.from)->getPathType() != TravelNodePathType::walk)
+        if (link.to->hasPathTo(link.from) && link.to->getPathTo(link.from)->getPathType() != TravelNodePathType::walk)
             continue;
 
         // A way that does not arrive is worse than none: a bot walks all of it, and stands still at the end.
@@ -4462,8 +4460,10 @@ void TravelNodeMap::RestoreNeededLinks(std::vector<OldLink> const& oldLinks)
         ++count;
     }
 
-    LOG_INFO("playerbots", ">> Kept {} of the {} old walk links: there is no other way between their nodes. {} do not "
-                           "arrive and are gone.", count, oldLinks.size(), broken);
+    LOG_INFO("playerbots",
+             ">> Kept {} of the {} old walk links: there is no other way between their nodes. {} do not "
+             "arrive and are gone.",
+             count, oldLinks.size(), broken);
 }
 
 void TravelNodeMap::RemoveDoubleNodes(std::unordered_set<TravelNode*> const& oldNodes)
@@ -4519,8 +4519,8 @@ void TravelNodeMap::RemoveDoubleNodes(std::unordered_set<TravelNode*> const& old
         // not where no bot can go. And where a creature flies is no place to walk to.
         WorldPosition const newPos = *pair.newNode->getPosition();
         WorldPosition const oldPos = *pair.oldNode->getPosition();
-        bool const isBetter = IsOnFloor(newPos) && (!pair.isMiddle || !IsOnFloor(oldPos) ||
-                                                    (!HasWayOut(oldPos) && HasWayOut(newPos)));
+        bool const isBetter =
+            IsOnFloor(newPos) && (!pair.isMiddle || !IsOnFloor(oldPos) || (!HasWayOut(oldPos) && HasWayOut(newPos)));
         if (!pair.oldNode->IsManual() && isBetter)
         {
             pair.oldNode->SetPosition(*pair.newNode->getPosition());
@@ -4587,8 +4587,8 @@ void TravelNodeMap::removeLowNodes(std::unordered_set<TravelNode*> const& oldNod
         if (!from || !to)
             continue;
 
-        TravelNode* fromNode = getNode(WorldPosition(from->map_id, from->x, from->y, from->z), nullptr,
-                                       TAXI_NODE_RANGE);
+        TravelNode* fromNode =
+            getNode(WorldPosition(from->map_id, from->x, from->y, from->z), nullptr, TAXI_NODE_RANGE);
         TravelNode* toNode = getNode(WorldPosition(to->map_id, to->x, to->y, to->z), nullptr, TAXI_NODE_RANGE);
         if (fromNode && toNode)
             flightNodes.insert({fromNode, toNode});
@@ -4708,8 +4708,7 @@ void TravelNodeMap::calculatePathCosts()
 
 // Same order as cmangos TravelNodeMap::generatePaths: mark the mob areas first so the walk paths
 // route around mob camps, then always remove the nodes and links that the new paths made useless.
-void TravelNodeMap::generatePaths(std::unordered_set<TravelNode*> const& oldNodes,
-                                  std::vector<OldLink> const& oldLinks)
+void TravelNodeMap::generatePaths(std::unordered_set<TravelNode*> const& oldNodes, std::vector<OldLink> const& oldLinks)
 {
     LOG_INFO("playerbots", "-Applying mob avoidance areas");
     SetMobAvoidArea(getNodes());
@@ -4769,7 +4768,7 @@ bool TravelNodeMap::RequestGeneration()
     stmt->SetData(3, 0);  // it does not expire
     stmt->SetData(4, GENERATION_REQUEST_EVENT);
     stmt->SetData(5, 1);
-    stmt->SetData(6);     // no data
+    stmt->SetData(6);  // no data
     PlayerbotsDatabase.DirectExecute(stmt);
 
     return HasGenerationRequest();
@@ -4798,8 +4797,9 @@ void TravelNodeMap::Init()
     // only on request (.playerbots travel generatenode); in cmangos also for an empty table.
     if (TakeGenerationRequest())
     {
-        LOG_INFO("playerbots", "Full travel node generation: the manual nodes stay, the generated nodes follow the "
-                               "game data, and the walk links are new.");
+        LOG_INFO("playerbots",
+                 "Full travel node generation: the manual nodes stay, the generated nodes follow the "
+                 "game data, and the walk links are new.");
 
         std::vector<TravelNode*> const loadedNodes = getNodes();
         std::unordered_set<TravelNode*> oldNodes(loadedNodes.begin(), loadedNodes.end());
@@ -4825,8 +4825,9 @@ void TravelNodeMap::Init()
         ClearGenerationRequest();
     }
     else if (hasToFullGen)
-        LOG_ERROR("playerbots", "The travel node tables are empty: bots have no node routes. Use "
-                                "'.playerbots travel generatenode' and restart the server.");
+        LOG_ERROR("playerbots",
+                  "The travel node tables are empty: bots have no node routes. Use "
+                  "'.playerbots travel generatenode' and restart the server.");
     else if (hasToGen)
         LinkNewNodes();
 
@@ -4851,7 +4852,7 @@ void TravelNodeMap::printMap()
 
     std::vector<TravelNode*> anodes = getNodes();
 
-    //uint32 nr = 0; //not used, line marked for removal.
+    // uint32 nr = 0; //not used, line marked for removal.
 
     for (auto& node : anodes)
     {
@@ -4905,7 +4906,8 @@ void TravelNodeMap::printNodeStore()
 
         /*
                 out << std::fixed << std::setprecision(2) << "        nodes[" << i << "] =
-           TravelNodeMap::instance().addNode(&WorldPosition(" << node->GetMapId() << "," << node->getX() << "f," << node->getY()
+           TravelNodeMap::instance().addNode(&WorldPosition(" << node->GetMapId() << "," << node->getX() << "f," <<
+           node->getY()
            << "f," << node->getZ() << "f,"<< node->getO() <<"f), \""
                     << name << "\", " << (node->isImportant() ? "true" : "false") << ", true";
                 if (node->isTransport())
@@ -5133,8 +5135,10 @@ void TravelNodeMap::LoadNodeStore()
             } while (result->NextRow());
 
             if (uncalculated)
-                LOG_WARN("playerbots", "{} travel node links have no costs. Use '.playerbots travel generatenode' and "
-                                       "restart the server to make them new.", uncalculated);
+                LOG_WARN("playerbots",
+                         "{} travel node links have no costs. Use '.playerbots travel generatenode' and "
+                         "restart the server to make them new.",
+                         uncalculated);
 
             LOG_INFO("playerbots", ">> Loaded {} travelNode paths.", result->GetRowCount());
         }
@@ -5367,9 +5371,8 @@ void TravelNodeMap::calcMapOffset()
     //+X -> -Y
     for (auto& mapId : mapIds)
     {
-        mapOffsets.push_back(std::make_pair(
-            mapId, WorldPosition(mapId, curPos.GetPositionX() - min[i].GetPositionX(),
-                                 curPos.GetPositionY() - max[i].GetPositionY(), 0, 0)));
+        mapOffsets.push_back(std::make_pair(mapId, WorldPosition(mapId, curPos.GetPositionX() - min[i].GetPositionX(),
+                                                                 curPos.GetPositionY() - max[i].GetPositionY(), 0, 0)));
 
         maxY = std::max(maxY, (max[i].GetPositionY() - min[i].GetPositionY() + 500));
         curPos.setX(curPos.GetPositionX() + (max[i].GetPositionX() - min[i].GetPositionX() + 500));
@@ -5501,10 +5504,10 @@ std::unordered_map<uint32, uint32> TravelNodeMap::BFS(uint32 fromNode)
 }
 
 std::vector<uint32> TravelNodeMap::BuildPath(uint32 fromNode, uint32 toNode,
-                                              std::unordered_map<uint32, uint32> const& parentMap)
+                                             std::unordered_map<uint32, uint32> const& parentMap)
 {
     if (!parentMap.count(toNode))
-        return {}; // unreachable
+        return {};  // unreachable
 
     std::vector<uint32> path;
     uint32 current = toNode;

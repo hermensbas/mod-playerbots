@@ -28,16 +28,14 @@
 namespace
 {
 
-WorldPosition GetBestPoint(AiObjectContext* context, Player* bot, Unit* target,
-                           float minDistance, float maxDistance)
+WorldPosition GetBestPoint(AiObjectContext* context, Player* bot, Unit* target, float minDistance, float maxDistance)
 {
     WorldPosition botPosition(bot);
     WorldPosition targetPosition(target);
 
     int8 startDir = urand(0, 1) * 2 - 1;
     float const radiansIncrement = (5.0f / 180.0f) * static_cast<float>(M_PI);
-    float startAngle = targetPosition.getAngleTo(botPosition) +
-                       frand(0.0f, radiansIncrement) * startDir;
+    float startAngle = targetPosition.getAngleTo(botPosition) + frand(0.0f, radiansIncrement) * startDir;
     float distance = frand(minDistance, maxDistance);
 
     GuidVector enemies = AI_VALUE(GuidVector, "possible targets no los");
@@ -119,17 +117,16 @@ bool WaitForAttackKeepSafeDistanceAction::Execute(Event /*event*/)
 
     if (target->IsAlive())
     {
-        float safeDistance = std::max(
-            target->GetCombatReach() + ATTACK_DISTANCE,
-            WaitForAttackStrategy::GetSafeDistance());
+        float safeDistance =
+            std::max(target->GetCombatReach() + ATTACK_DISTANCE, WaitForAttackStrategy::GetSafeDistance());
         float safeDistanceThreshold = WaitForAttackStrategy::GetSafeDistanceThreshold();
 
-        WorldPosition bestPoint = GetBestPoint(context, bot, target,
-            safeDistance - safeDistanceThreshold, safeDistance);
+        WorldPosition bestPoint =
+            GetBestPoint(context, bot, target, safeDistance - safeDistanceThreshold, safeDistance);
 
         if (bestPoint)
-            return MoveTo(bestPoint.GetMapId(), bestPoint.GetPositionX(),
-                          bestPoint.GetPositionY(), bestPoint.GetPositionZ());
+            return MoveTo(bestPoint.GetMapId(), bestPoint.GetPositionX(), bestPoint.GetPositionY(),
+                          bestPoint.GetPositionZ());
     }
 
     return false;
@@ -142,8 +139,7 @@ bool SetWaitForAttackTimeAction::Execute(Event event)
     if (newTimeStr.empty())
     {
         std::string const text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "wait_for_attack_provide_time",
-            "Please provide a time to set (in seconds)",
+            "wait_for_attack_provide_time", "Please provide a time to set (in seconds)",
             std::map<std::string, std::string>());
         botAI->TellMaster(text);
         return false;
@@ -155,8 +151,7 @@ bool SetWaitForAttackTimeAction::Execute(Event event)
     if (!newTime || *newTime > MAX_TIME)
     {
         std::string const text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "wait_for_attack_invalid_time",
-            "Please provide valid time to set (in seconds) between 0 and 99",
+            "wait_for_attack_invalid_time", "Please provide valid time to set (in seconds) between 0 and 99",
             std::map<std::string, std::string>());
         botAI->TellMaster(text);
         return false;
@@ -167,9 +162,7 @@ bool SetWaitForAttackTimeAction::Execute(Event event)
     std::map<std::string, std::string> placeholders;
     placeholders["%new_time"] = std::to_string(*newTime);
     std::string const text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "wait_for_attack_time_set",
-        "Wait for attack time set to %new_time seconds",
-        placeholders);
+        "wait_for_attack_time_set", "Wait for attack time set to %new_time seconds", placeholders);
     botAI->TellMaster(text);
     return true;
 }

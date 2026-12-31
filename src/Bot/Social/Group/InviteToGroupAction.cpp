@@ -254,7 +254,8 @@ bool InviteGuildToGroupAction::Execute(Event event)
             player->GetLevel() + 5)  // Do not invite members that too low level or risk dragging them to deadly places.
             continue;
 
-        if (!playerAi && ServerFacade::instance().GetDistance2d(bot, player) > PlayerbotAIConfig::Instance().SightDistance)
+        if (!playerAi &&
+            ServerFacade::instance().GetDistance2d(bot, player) > PlayerbotAIConfig::Instance().SightDistance)
             continue;
 
         Group* group = bot->GetGroup();
@@ -429,8 +430,9 @@ bool LfgAction::Execute(Event event)
             if (!botAI->IsSafe(player))
                 continue;
 
-            role = PlayerbotAI::IsTank(player, true) ? BOT_ROLE_TANK
-                                               : (PlayerbotAI::IsHeal(player, true) ? BOT_ROLE_HEALER : BOT_ROLE_DPS);
+            role = PlayerbotAI::IsTank(player, true)
+                       ? BOT_ROLE_TANK
+                       : (PlayerbotAI::IsHeal(player, true) ? BOT_ROLE_HEALER : BOT_ROLE_DPS);
             cls = (Classes)player->getClass();
 
             if (allowedRoles[role] > 0)
@@ -487,16 +489,16 @@ bool LfgAction::Execute(Event event)
                 << placeholders["%role"] << " spots left.";
             botAI->TellMasterNoFacing(out.str());
 
-            //botAI->DoSpecificAction("autogear");
-            //botAI->DoSpecificAction("maintenance");
+            // botAI->DoSpecificAction("autogear");
+            // botAI->DoSpecificAction("maintenance");
         }
         else
         {
             out << "Joining as " << placeholders["%role"] << ".";
             botAI->TellMasterNoFacing(out.str());
 
-            //botAI->DoSpecificAction("autogear");
-            //botAI->DoSpecificAction("maintenance");
+            // botAI->DoSpecificAction("autogear");
+            // botAI->DoSpecificAction("maintenance");
         }
 
         return true;

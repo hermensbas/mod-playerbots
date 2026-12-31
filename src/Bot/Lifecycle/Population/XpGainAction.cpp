@@ -23,7 +23,7 @@ bool XpGainAction::Execute(Event event)
     // float groupBonus = 0;
 
     p.rpos(0);
-    p >> guid;    // 8 victim
+    p >> guid;  // 8 victim
     // p >> xpgain;  // 1 given experience
     // p >> type;    // 1 00-kill_xp type, 01-non_kill_xp type
 

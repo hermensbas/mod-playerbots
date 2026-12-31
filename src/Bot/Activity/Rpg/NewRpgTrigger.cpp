@@ -9,7 +9,10 @@
 #include "PlayerbotAI.h"
 #include "Playerbots.h"
 
-bool NewRpgStatusTrigger::IsActive() { return status == botAI->rpgInfo.GetStatus(); }
+bool NewRpgStatusTrigger::IsActive()
+{
+    return status == botAI->rpgInfo.GetStatus();
+}
 
 bool FightsForItsWorkTrigger::IsActive()
 {

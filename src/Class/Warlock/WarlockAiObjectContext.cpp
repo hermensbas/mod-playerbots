@@ -247,7 +247,10 @@ private:
     static Trigger* immolate(PlayerbotAI* botAI) { return new ImmolateTrigger(botAI); }
     static Trigger* immolate_on_attacker(PlayerbotAI* botAI) { return new ImmolateOnAttackerTrigger(botAI); }
     static Trigger* unstable_affliction(PlayerbotAI* botAI) { return new UnstableAfflictionTrigger(botAI); }
-    static Trigger* unstable_affliction_on_attacker(PlayerbotAI* botAI) { return new UnstableAfflictionOnAttackerTrigger(botAI); }
+    static Trigger* unstable_affliction_on_attacker(PlayerbotAI* botAI)
+    {
+        return new UnstableAfflictionOnAttackerTrigger(botAI);
+    }
     static Trigger* haunt(PlayerbotAI* botAI) { return new HauntTrigger(botAI); }
     static Trigger* decimation(PlayerbotAI* botAI) { return new DecimationTrigger(botAI); }
     static Trigger* life_tap(PlayerbotAI* botAI) { return new LifeTapTrigger(botAI); }
@@ -259,7 +262,10 @@ private:
     static Trigger* demonic_empowerment(PlayerbotAI* botAI) { return new DemonicEmpowermentTrigger(botAI); }
     static Trigger* immolation_aura_active(PlayerbotAI* botAI) { return new ImmolationAuraActiveTrigger(botAI); }
     static Trigger* metamorphosis_not_active(PlayerbotAI* botAI) { return new MetamorphosisNotActiveTrigger(botAI); }
-    static Trigger* meta_melee_flee_check(PlayerbotAI* botAI) { return new MetaMeleeEnemyTooCloseForSpellTrigger(botAI); }
+    static Trigger* meta_melee_flee_check(PlayerbotAI* botAI)
+    {
+        return new MetaMeleeEnemyTooCloseForSpellTrigger(botAI);
+    }
     static Trigger* curse_of_agony(PlayerbotAI* botAI) { return new CurseOfAgonyTrigger(botAI); }
     static Trigger* curse_of_agony_on_attacker(PlayerbotAI* botAI) { return new CurseOfAgonyOnAttackerTrigger(botAI); }
     static Trigger* curse_of_the_elements(PlayerbotAI* botAI) { return new CurseOfTheElementsTrigger(botAI); }
@@ -406,14 +412,20 @@ private:
     static Action* devour_magic_purge(PlayerbotAI* botAI) { return new CastDevourMagicPurgeAction(botAI); }
     static Action* devour_magic_cleanse(PlayerbotAI* botAI) { return new CastDevourMagicCleanseAction(botAI); }
     static Action* seed_of_corruption(PlayerbotAI* botAI) { return new CastSeedOfCorruptionAction(botAI); }
-    static Action* seed_of_corruption_on_attacker(PlayerbotAI* botAI) { return new CastSeedOfCorruptionOnAttackerAction(botAI); }
+    static Action* seed_of_corruption_on_attacker(PlayerbotAI* botAI)
+    {
+        return new CastSeedOfCorruptionOnAttackerAction(botAI);
+    }
     static Action* rain_of_fire(PlayerbotAI* botAI) { return new CastRainOfFireAction(botAI); }
     static Action* shadowfury(PlayerbotAI* botAI) { return new CastShadowfuryAction(botAI); }
     static Action* life_tap(PlayerbotAI* botAI) { return new CastLifeTapAction(botAI); }
     static Action* dark_pact(PlayerbotAI* botAI) { return new CastDarkPactAction(botAI); }
     static Action* inferno(PlayerbotAI* botAI) { return new CastInfernoAction(botAI); }
     static Action* unstable_affliction(PlayerbotAI* botAI) { return new CastUnstableAfflictionAction(botAI); }
-    static Action* unstable_affliction_on_attacker(PlayerbotAI* botAI) { return new CastUnstableAfflictionOnAttackerAction(botAI); }
+    static Action* unstable_affliction_on_attacker(PlayerbotAI* botAI)
+    {
+        return new CastUnstableAfflictionOnAttackerAction(botAI);
+    }
     static Action* haunt(PlayerbotAI* botAI) { return new CastHauntAction(botAI); }
     static Action* demonic_empowerment(PlayerbotAI* botAI) { return new CastDemonicEmpowermentAction(botAI); }
     static Action* metamorphosis(PlayerbotAI* botAI) { return new CastMetamorphosisAction(botAI); }
@@ -427,7 +439,10 @@ private:
     static Action* searing_pain(PlayerbotAI* botAI) { return new CastSearingPainAction(botAI); }
     static Action* shadow_ward(PlayerbotAI* botAI) { return new CastShadowWardAction(botAI); }
     static Action* curse_of_agony(PlayerbotAI* botAI) { return new CastCurseOfAgonyAction(botAI); }
-    static Action* curse_of_agony_on_attacker(PlayerbotAI* botAI) { return new CastCurseOfAgonyOnAttackerAction(botAI); }
+    static Action* curse_of_agony_on_attacker(PlayerbotAI* botAI)
+    {
+        return new CastCurseOfAgonyOnAttackerAction(botAI);
+    }
     static Action* curse_of_the_elements(PlayerbotAI* botAI) { return new CastCurseOfTheElementsAction(botAI); }
     static Action* curse_of_doom(PlayerbotAI* botAI) { return new CastCurseOfDoomAction(botAI); }
     static Action* curse_of_exhaustion(PlayerbotAI* botAI) { return new CastCurseOfExhaustionAction(botAI); }

@@ -37,7 +37,7 @@ bool QueryItemUsageAction::Execute(Event event)
         std::string itemInfo = QueryItem(itemTemplate, count, total);
 
         botAI->TellMaster(itemInfo);
-        return true; // Only process the first valid item
+        return true;  // Only process the first valid item
     }
 
     return false;
@@ -140,8 +140,7 @@ std::string const QueryItemUsageAction::QueryItemPrice(ItemTemplate const* item)
         for (std::vector<Item*>::iterator i = items.begin(); i != items.end(); ++i)
         {
             Item* sell = *i;
-            int32 price =
-                sell->GetCount() * ItemUsageValue::GetSellPrice(bot, sell->GetTemplate());
+            int32 price = sell->GetCount() * ItemUsageValue::GetSellPrice(bot, sell->GetTemplate());
             if (!sellPrice || sellPrice > price)
                 sellPrice = price;
         }

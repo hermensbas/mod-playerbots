@@ -18,9 +18,9 @@
 
 namespace
 {
-    // itemId -> GlyphInfo. The first bot fills it, and the bots of other maps ask at the same time.
-    std::unordered_map<uint32, EquipGlyphsAction::GlyphInfo> s_GlyphCache;
-    std::once_flag s_GlyphCacheFlag;
+// itemId -> GlyphInfo. The first bot fills it, and the bots of other maps ask at the same time.
+std::unordered_map<uint32, EquipGlyphsAction::GlyphInfo> s_GlyphCache;
+std::once_flag s_GlyphCacheFlag;
 }
 
 void EquipGlyphsAction::BuildGlyphCache()
@@ -38,10 +38,12 @@ void EquipGlyphsAction::BuildGlyphCache()
         for (uint32 i = 0; i < MAX_ITEM_PROTO_SPELLS; ++i)
         {
             uint32 spellId = proto->Spells[i].SpellId;
-            if (!spellId) continue;
+            if (!spellId)
+                continue;
 
             SpellInfo const* si = sSpellMgr->GetSpellInfo(spellId);
-            if (!si)         continue;
+            if (!si)
+                continue;
 
             for (uint8 eff = 0; eff <= EFFECT_2; ++eff)
             {
@@ -49,7 +51,8 @@ void EquipGlyphsAction::BuildGlyphCache()
                     continue;
 
                 uint32 glyphId = si->Effects[eff].MiscValue;
-                if (!glyphId) continue;
+                if (!glyphId)
+                    continue;
 
                 if (auto const* gp = sGlyphPropertiesStore.LookupEntry(glyphId))
                     s_GlyphCache[itemId] = {gp, proto};
@@ -68,18 +71,17 @@ EquipGlyphsAction::GlyphInfo const* EquipGlyphsAction::GetGlyphInfo(uint32 itemI
 /// -----------------------------------------------------------------
 ///  Validation and collect
 /// -----------------------------------------------------------------
-bool EquipGlyphsAction::CollectGlyphs(std::vector<uint32> const& itemIds,
-                                      std::vector<GlyphInfo const*>& out) const
+bool EquipGlyphsAction::CollectGlyphs(std::vector<uint32> const& itemIds, std::vector<GlyphInfo const*>& out) const
 {
     std::unordered_set<uint32> seen;
 
     for (uint32 itemId : itemIds)
     {
         if (!seen.insert(itemId).second)
-            return false;                                 // double
+            return false;  // double
 
         auto const* info = GetGlyphInfo(itemId);
-        if (!info)                                        // no good glyph
+        if (!info)  // no good glyph
             return false;
 
         // check class by AllowableClass
@@ -99,7 +101,8 @@ bool EquipGlyphsAction::Execute(Event event)
     // 1) parse IDs
     std::vector<uint32> itemIds;
     std::istringstream iss(event.getParam());
-    for (uint32 id; iss >> id; ) itemIds.push_back(id);
+    for (uint32 id; iss >> id;)
+        itemIds.push_back(id);
 
     std::vector<GlyphInfo const*> glyphs;
     if (!CollectGlyphs(itemIds, glyphs))
@@ -109,7 +112,7 @@ bool EquipGlyphsAction::Execute(Event event)
     }
 
     // 2) prepare a empty slots table ?
-    bool used[6] = {false,false,false,false,false,false};
+    bool used[6] = {false, false, false, false, false, false};
 
     // 3) for each glyph, find the first available and compatible socket
     for (auto const* g : glyphs)
@@ -118,12 +121,13 @@ bool EquipGlyphsAction::Execute(Event event)
 
         for (uint8 i = 0; i < MAX_GLYPH_SLOT_INDEX; ++i)
         {
-            if (used[i]) continue;
+            if (used[i])
+                continue;
 
-            uint32 slotId   = bot->GetGlyphSlot(i);
-            auto const* gs  = sGlyphSlotStore.LookupEntry(slotId);
+            uint32 slotId = bot->GetGlyphSlot(i);
+            auto const* gs = sGlyphSlotStore.LookupEntry(slotId);
             if (!gs || gs->TypeFlags != g->prop->TypeFlags)
-                continue;                                   // major/minor don't match
+                continue;  // major/minor don't match
 
             // Remove aura if exist
             uint32 cur = bot->GetGlyph(i);
@@ -136,7 +140,7 @@ bool EquipGlyphsAction::Execute(Event event)
             bot->SetGlyph(i, g->prop->Id, true);
 
             used[i] = true;
-            placed  = true;
+            placed = true;
             break;
         }
 

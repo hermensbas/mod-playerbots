@@ -74,7 +74,10 @@ bool IsSleeperNear(PlayerbotAI* botAI, Position const& center, float range)
     return false;
 }
 
-Unit* FindTargetStrategy::GetResult() { return result; }
+Unit* FindTargetStrategy::GetResult()
+{
+    return result;
+}
 
 Unit* TargetValue::FindTarget(FindTargetStrategy* strategy, GuidSet const& exclusions)
 {
@@ -163,7 +166,10 @@ WorldPosition HomeBindValue::Calculate()
     return WorldPosition(bot->m_homebindMapId, bot->m_homebindX, bot->m_homebindY, bot->m_homebindZ, 0.f);
 }
 
-Unit* FindTargetValue::Calculate() { return FindThreatTarget(bot, qualifier); }
+Unit* FindTargetValue::Calculate()
+{
+    return FindThreatTarget(bot, qualifier);
+}
 
 void FindBossTargetStrategy::CheckAttacker(Unit* attacker, ThreatManager* /*threatManager*/)
 {

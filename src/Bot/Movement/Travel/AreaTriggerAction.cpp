@@ -38,8 +38,8 @@ bool ReachAreaTriggerAction::Execute(Event event)
     // Beyond its sight it would only stand and wait (cmangos).
     if (bot->GetMapId() != at->map || bot->GetDistance(at->x, at->y, at->z) > sPlayerbotAIConfig.SightDistance)
     {
-        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "area_trigger_follow_too_far_error", "I won't follow: too far away", {}));
+        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault("area_trigger_follow_too_far_error",
+                                                                          "I won't follow: too far away", {}));
         return true;
     }
 
@@ -47,15 +47,14 @@ bool ReachAreaTriggerAction::Execute(Event event)
         /*id*/ at->map,
         /*coords*/ at->x, at->y, at->z,
         /*forcedMovement*/ FORCED_MOVEMENT_NONE,
-        /*speed*/ 0.0f,             // default speed (not handled here)
-        /*orientation*/ 0.0f,       // keep current orientation of bot
-        /*generatePath*/ true,      // true => terrain path (2d mmap); false => straight spline (3d vmap)
+        /*speed*/ 0.0f,         // default speed (not handled here)
+        /*orientation*/ 0.0f,   // keep current orientation of bot
+        /*generatePath*/ true,  // true => terrain path (2d mmap); false => straight spline (3d vmap)
         /*forceDestination*/ false);
 
     float distance = bot->GetDistance(at->x, at->y, at->z);
     float delay = IN_MILLISECONDS * distance / bot->GetSpeed(MOVE_RUN) + sPlayerbotAIConfig.ReactDelay;
-    botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "area_trigger_wait_for_me", "Wait for me", {}));
+    botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault("area_trigger_wait_for_me", "Wait for me", {}));
     botAI->SetNextCheckDelay(delay);
     context->GetValue<LastMovement&>("last area trigger")->Get().lastAreaTrigger = triggerId;
 

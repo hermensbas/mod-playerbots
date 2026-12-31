@@ -15,7 +15,9 @@ class Unit;
 class AggressiveTargetValue : public TargetValue
 {
 public:
-    AggressiveTargetValue(PlayerbotAI* botAI, std::string const name = "aggressive target") : TargetValue(botAI, name) {}
+    AggressiveTargetValue(PlayerbotAI* botAI, std::string const name = "aggressive target") : TargetValue(botAI, name)
+    {
+    }
 
     Unit* Calculate() override;
 };

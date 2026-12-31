@@ -25,15 +25,17 @@ bool ReleaseSpiritAction::Execute(Event event)
 
     if (bot->GetCorpse() && bot->HasPlayerFlag(PLAYER_FLAGS_GHOST))
     {
-        botAI->TellMasterNoFacing(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "release_spirit_already_spirit", "I am already a spirit", {}));
+        botAI->TellMasterNoFacing(PlayerbotTextMgr::instance().GetBotTextOrDefault("release_spirit_already_spirit",
+                                                                                   "I am already a spirit", {}));
         return false;
     }
 
     WorldPacket const& packet = event.getPacket();
-    const std::string message = !packet.empty() && packet.GetOpcode() == CMSG_REPOP_REQUEST
-        ? PlayerbotTextMgr::instance().GetBotTextOrDefault("release_spirit_releasing", "Releasing...", {})
-        : PlayerbotTextMgr::instance().GetBotTextOrDefault("release_spirit_meet_graveyard", "Meet me at the graveyard", {});
+    const std::string message =
+        !packet.empty() && packet.GetOpcode() == CMSG_REPOP_REQUEST
+            ? PlayerbotTextMgr::instance().GetBotTextOrDefault("release_spirit_releasing", "Releasing...", {})
+            : PlayerbotTextMgr::instance().GetBotTextOrDefault("release_spirit_meet_graveyard",
+                                                               "Meet me at the graveyard", {});
     botAI->TellMasterNoFacing(message);
 
     RepairForPlayer();
@@ -57,12 +59,8 @@ void ReleaseSpiritAction::LogRelease(std::string const& releaseMsg) const
 {
     const std::string teamPrefix = bot->GetTeamId() == TEAM_ALLIANCE ? "A" : "H";
 
-    LOG_DEBUG("playerbots", "Bot {} {}:{} <{}> {}",
-        bot->GetGUID().ToString().c_str(),
-        teamPrefix,
-        bot->GetLevel(),
-        bot->GetName().c_str(),
-        releaseMsg.c_str());
+    LOG_DEBUG("playerbots", "Bot {} {}:{} <{}> {}", bot->GetGUID().ToString().c_str(), teamPrefix, bot->GetLevel(),
+              bot->GetName().c_str(), releaseMsg.c_str());
 }
 
 // AutoReleaseSpiritAction implementation
@@ -105,8 +103,7 @@ void AutoReleaseSpiritAction::HandleBattlegroundSpiritHealer()
     constexpr uint32_t RESURRECT_DELAY = 15;
     const time_t now = time(nullptr);
 
-    if ((now - m_bgGossipTime < RESURRECT_DELAY) &&
-        bot->HasAura(SPELL_WAITING_FOR_RESURRECT))
+    if ((now - m_bgGossipTime < RESURRECT_DELAY) && bot->HasAura(SPELL_WAITING_FOR_RESURRECT))
     {
         return;
     }
@@ -134,7 +131,8 @@ void AutoReleaseSpiritAction::HandleBattlegroundSpiritHealer()
 
         // Teleport to nearest friendly Spirit Healer when not currently in range of one.
         bot->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_TELEPORTED | AURA_INTERRUPT_FLAG_CHANGE_MAP);
-        bot->TeleportTo(bot->GetMapId(), spiritHealer->GetPositionX(), spiritHealer->GetPositionY(), spiritHealer->GetPositionZ(), 0.f);
+        bot->TeleportTo(bot->GetMapId(), spiritHealer->GetPositionX(), spiritHealer->GetPositionY(),
+                        spiritHealer->GetPositionZ(), 0.f);
         RESET_AI_VALUE(bool, "combat::self target");
         RESET_AI_VALUE(WorldPosition, "current position");
     }
@@ -165,8 +163,8 @@ bool AutoReleaseSpiritAction::ShouldAutoRelease() const
         return false;
     }
 
-    return ServerFacade::instance().IsDistanceGreaterThan(
-        AI_VALUE2(float, "distance", "group leader"), sPlayerbotAIConfig.SightDistance);
+    return ServerFacade::instance().IsDistanceGreaterThan(AI_VALUE2(float, "distance", "group leader"),
+                                                          sPlayerbotAIConfig.SightDistance);
 }
 
 bool AutoReleaseSpiritAction::ShouldDelayBattlegroundRelease() const
@@ -220,7 +218,10 @@ bool RepopAction::Execute(Event /*event*/)
     return true;
 }
 
-bool RepopAction::isUseful() { return !bot->InBattleground() && !botAI->HasGameClientMaster(); }
+bool RepopAction::isUseful()
+{
+    return !bot->InBattleground() && !botAI->HasGameClientMaster();
+}
 
 // SelfResurrectAction implementation for Warlock's Soulstone Resurrection/Shaman's Reincarnation
 bool SelfResurrectAction::Execute(Event /*event*/)

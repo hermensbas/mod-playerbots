@@ -68,8 +68,7 @@ void EquipAction::TellItems()
 void EquipAction::EquipByName(std::string const& name, uint8 slot)
 {
     std::vector<Item*> items = parseItems(name, ITERATE_ITEMS_IN_BAGS);
-    std::ranges::stable_sort(items, std::greater(),
-                             [](Item const* item) { return item->GetTemplate()->ItemLevel; });
+    std::ranges::stable_sort(items, std::greater(), [](Item const* item) { return item->GetTemplate()->ItemLevel; });
     std::set<uint16> places;
     ItemIds ordered;
     for (Item* item : items)
@@ -302,7 +301,7 @@ void EquipAction::EquipItem(Item* item, ItemIds const* ordered)
         {
             // Fetch current main hand and offhand items
             Item* mainHandItem = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
-            Item* offHandItem  = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
+            Item* offHandItem = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
 
             // Set up the stats calculator once and reuse results for performance
             StatsWeightCalculator calculator(bot);
@@ -315,17 +314,13 @@ void EquipAction::EquipItem(Item* item, ItemIds const* ordered)
             float const offHandScore = GetWornScore(EQUIPMENT_SLOT_OFFHAND);
 
             // Determine where this weapon can go
-            bool canGoMain = (invType == INVTYPE_WEAPON ||
-                              invType == INVTYPE_WEAPONMAINHAND ||
-                              isTwoHander);
+            bool canGoMain = (invType == INVTYPE_WEAPON || invType == INVTYPE_WEAPONMAINHAND || isTwoHander);
 
             bool canTGOff = false;
             if (canTitanGrip && isTwoHander && isValidTGWeapon)
                 canTGOff = true;
 
-            bool canGoOff = (invType == INVTYPE_WEAPON ||
-                             invType == INVTYPE_WEAPONOFFHAND ||
-                             canTGOff);
+            bool canGoOff = (invType == INVTYPE_WEAPON || invType == INVTYPE_WEAPONOFFHAND || canTGOff);
 
             // Check if the main hand item can go to offhand if needed
             bool mainHandCanGoOff = false;
@@ -340,18 +335,17 @@ void EquipAction::EquipItem(Item* item, ItemIds const* ordered)
                                    mhProto->SubClass == ITEM_SUBCLASS_WEAPON_SWORD2);
                 }
 
-                mainHandCanGoOff = (mhProto->InventoryType == INVTYPE_WEAPON ||
-                                    mhProto->InventoryType == INVTYPE_WEAPONOFFHAND ||
-                                    (mhProto->InventoryType == INVTYPE_2HWEAPON && mhIsValidTG));
+                mainHandCanGoOff =
+                    (mhProto->InventoryType == INVTYPE_WEAPON || mhProto->InventoryType == INVTYPE_WEAPONOFFHAND ||
+                     (mhProto->InventoryType == INVTYPE_2HWEAPON && mhIsValidTG));
             }
 
             // Priority 1: Replace main hand if the new weapon is strictly better
             // and if conditions allow (e.g. no conflicting 2H logic)
             bool betterThanMH = (newItemScore > mainHandScore);
             // If a one-handed weapon is better, we can still use it instead of a two-handed weapon
-            bool mhConditionOK = (invType != INVTYPE_2HWEAPON ||
-                      (isTwoHander && !canTitanGrip) ||
-                      (canTitanGrip && isValidTGWeapon));
+            bool mhConditionOK =
+                (invType != INVTYPE_2HWEAPON || (isTwoHander && !canTitanGrip) || (canTitanGrip && isValidTGWeapon));
 
             if (canGoMain && betterThanMH && mhConditionOK)
             {
@@ -412,16 +406,13 @@ void EquipAction::EquipItem(Item* item, ItemIds const* ordered)
         }
 
         // If not a special dual-wield/TG scenario or no improvement found, fall back to original logic
-        if (dstSlot == EQUIPMENT_SLOT_FINGER1 ||
-            dstSlot == EQUIPMENT_SLOT_TRINKET1 ||
+        if (dstSlot == EQUIPMENT_SLOT_FINGER1 || dstSlot == EQUIPMENT_SLOT_TRINKET1 ||
             (dstSlot == EQUIPMENT_SLOT_MAINHAND && canDualWield &&
-                ((invType != INVTYPE_2HWEAPON && !have2HWeaponEquipped) || (canTitanGrip && isValidTGWeapon))))
+             ((invType != INVTYPE_2HWEAPON && !have2HWeaponEquipped) || (canTitanGrip && isValidTGWeapon))))
         {
             // Handle ring/trinket dual-slot logic
-            Item* const equippedItems[2] = {
-                bot->GetItemByPos(INVENTORY_SLOT_BAG_0, dstSlot),
-                bot->GetItemByPos(INVENTORY_SLOT_BAG_0, dstSlot + 1)
-            };
+            Item* const equippedItems[2] = {bot->GetItemByPos(INVENTORY_SLOT_BAG_0, dstSlot),
+                                            bot->GetItemByPos(INVENTORY_SLOT_BAG_0, dstSlot + 1)};
 
             if (equippedItems[0])
             {
@@ -451,11 +442,11 @@ void EquipAction::EquipItem(Item* item, ItemIds const* ordered)
                     {
                         // New item is better than both - replace the worse of the two equipped items
                         if (firstItemScore > secondItemScore)
-                            dstSlot++; // Replace second slot (worse)
+                            dstSlot++;  // Replace second slot (worse)
                         // else: keep dstSlot as-is (replace first slot)
                     }
                     else if (betterThanSecond)
-                        dstSlot++; // Only better than second slot - replace it
+                        dstSlot++;  // Only better than second slot - replace it
                 }
                 else
                 {
@@ -497,8 +488,8 @@ ItemIds EquipAction::SelectInventoryItemsToEquip()
         if (!itemTemplate)
             continue;
 
-        //TODO Expand to Glyphs and Gems, that can be placed in equipment
-        //Pre-filter non-equipable items
+        // TODO Expand to Glyphs and Gems, that can be placed in equipment
+        // Pre-filter non-equipable items
         if (itemTemplate->InventoryType == INVTYPE_NON_EQUIP)
             continue;
 

@@ -78,9 +78,9 @@ std::string const PlayerbotHolder::ProcessBotCommand(std::string const cmd, Obje
     if (!sPlayerbotAIConfig.Enabled || guid.IsEmpty())
         return "bot system is disabled";
 
-    //bool isRandomBot = sRandomPlayerbotMgr.IsRandomBot(guid.GetCounter()); //not used, line marked for removal.
-    //bool isRandomAccount = sPlayerbotAIConfig.IsInRandomAccountList(botAccount); //not used, shadowed, line marked for removal.
-    //bool isMasterAccount = (masterAccountId == botAccount); //not used, line marked for removal.
+    // bool isRandomBot = sRandomPlayerbotMgr.IsRandomBot(guid.GetCounter()); //not used, line marked for removal.
+    // bool isRandomAccount = sPlayerbotAIConfig.IsInRandomAccountList(botAccount); //not used, shadowed, line marked
+    // for removal. bool isMasterAccount = (masterAccountId == botAccount); //not used, line marked for removal.
 
     if (cmd == "add" || cmd == "addaccount" || cmd == "login")
     {
@@ -230,7 +230,9 @@ std::string const PlayerbotHolder::ProcessBotCommand(std::string const cmd, Obje
                     mixedGearScore = 1;
                 PlayerbotFactory factory(bot, master->GetLevel(), ITEM_QUALITY_LEGENDARY, mixedGearScore);
                 factory.Randomize(false);
-                return "ok, gear score limit: " + std::to_string(mixedGearScore / PlayerbotAI::GetItemScoreMultiplier(ItemQualities(ITEM_QUALITY_EPIC))) +
+                return "ok, gear score limit: " +
+                       std::to_string(mixedGearScore /
+                                      PlayerbotAI::GetItemScoreMultiplier(ItemQualities(ITEM_QUALITY_EPIC))) +
                        "(for epic)";
             }
             else if (cmd.starts_with(INIT))
@@ -286,13 +288,12 @@ std::string const PlayerbotHolder::ProcessBotCommand(std::string const cmd, Obje
 // Added for gender choice : Returns the gender of an offline character: 0 = male, 1 = female.
 static uint8 GetOfflinePlayerGender(ObjectGuid guid)
 {
-    QueryResult result = CharacterDatabase.Query(
-        "SELECT gender FROM characters WHERE guid = {}", guid.GetCounter());
+    QueryResult result = CharacterDatabase.Query("SELECT gender FROM characters WHERE guid = {}", guid.GetCounter());
 
     if (result)
-        return (*result)[0].Get<uint8>();       // 0 = male, 1 = female
+        return (*result)[0].Get<uint8>();  // 0 = male, 1 = female
 
-    return GENDER_MALE;                         // fallback value
+    return GENDER_MALE;  // fallback value
 }
 
 bool PlayerbotMgr::HandlePlayerbotMgrCommand(ChatHandler* handler, char const* args)
@@ -343,7 +344,7 @@ std::vector<std::string> PlayerbotHolder::HandlePlayerbotCommand(char const* arg
 
     char* cmd = strtok((char*)args, " ");
     char* charname = strtok(nullptr, " ");
-    char* genderArg = strtok(nullptr, " ");    // Added for gender choice [male|female|0|1] optionnel
+    char* genderArg = strtok(nullptr, " ");  // Added for gender choice [male|female|0|1] optionnel
 
     if (!cmd)
     {
@@ -581,22 +582,22 @@ std::vector<std::string> PlayerbotHolder::HandlePlayerbotCommand(char const* arg
             return messages;
         }
         //  Added for gender choice : Parsing gender
-        int8 gender = -1; // -1 = gender will be random
+        int8 gender = -1;  // -1 = gender will be random
         if (genderArg)
         {
             std::string g = genderArg;
             std::transform(g.begin(), g.end(), g.begin(), ::tolower);
 
             if (g == "male" || g == "0")
-                gender = GENDER_MALE; // 0
+                gender = GENDER_MALE;  // 0
             else if (g == "female" || g == "1")
-                gender = GENDER_FEMALE; // 1
+                gender = GENDER_FEMALE;  // 1
             else
             {
                 messages.push_back("Unknown gender : " + g + " (male/female/0/1)");
                 return messages;
             }
-        } //end
+        }  // end
 
         if (claz == 6 && master->GetLevel() < sWorld->getIntConfig(CONFIG_START_HEROIC_PLAYER_LEVEL))
         {
@@ -604,7 +605,8 @@ std::vector<std::string> PlayerbotHolder::HandlePlayerbotCommand(char const* arg
             return messages;
         }
         uint8 teamId = master->GetTeamId(true);
-        std::unordered_set<ObjectGuid> const& guidCache = sRandomPlayerbotMgr.addclassCache[RandomPlayerbotMgr::GetTeamClassIdx(teamId == TEAM_ALLIANCE, claz)];
+        std::unordered_set<ObjectGuid> const& guidCache =
+            sRandomPlayerbotMgr.addclassCache[RandomPlayerbotMgr::GetTeamClassIdx(teamId == TEAM_ALLIANCE, claz)];
         auto const pickFirstEligible = [&](auto const& pool) -> ObjectGuid
         {
             for (ObjectGuid const& guid : pool)
@@ -715,8 +717,8 @@ std::vector<std::string> PlayerbotHolder::HandlePlayerbotCommand(char const* arg
                 // The name of an account, or of one of its characters.
                 uint32 accountId = GetAccountId(name);
                 if (!accountId && normalizePlayerName(bot))
-                    accountId = sCharacterCache->GetCharacterAccountIdByGuid(
-                        sCharacterCache->GetCharacterGuidByName(bot));
+                    accountId =
+                        sCharacterCache->GetCharacterAccountIdByGuid(sCharacterCache->GetCharacterGuidByName(bot));
 
                 if (!accountId)
                 {
@@ -761,8 +763,7 @@ std::vector<std::string> PlayerbotHolder::HandlePlayerbotCommand(char const* arg
         // "always" is also for the character that the player plays now.
         else if (master && (member != master->GetGUID() || cmdStr == "always"))
         {
-            out << ProcessBotCommand(cmdStr, member, master->GetGUID(),
-                                     master->CanBeGameMaster(),
+            out << ProcessBotCommand(cmdStr, member, master->GetGUID(), master->CanBeGameMaster(),
                                      master->GetSession()->GetAccountId(), master->GetGuildId());
         }
         else if (!master)

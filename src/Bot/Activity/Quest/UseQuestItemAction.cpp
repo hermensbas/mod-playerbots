@@ -15,8 +15,7 @@ bool UseQuestItemAction::isUseful()
     // It does not ask each time, but it goes on with the one that it walks to.
     bool const isFree = botAI->HasStrategy("rpg", BOT_STATE_NON_COMBAT) && !NewRpgHelpers::HasOrder(botAI) &&
                         (_object || _target || !urand(0, 2));
-    return (NewRpgHelpers::IsLed(botAI) || isFree) && !bot->IsInCombat() && !bot->IsMounted() &&
-           !bot->InBattleground();
+    return (NewRpgHelpers::IsLed(botAI) || isFree) && !bot->IsInCombat() && !bot->IsMounted() && !bot->InBattleground();
 }
 
 bool UseQuestItemAction::Execute(Event /*event*/)

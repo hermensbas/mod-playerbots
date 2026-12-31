@@ -46,7 +46,10 @@ bool CanRepairValue::Calculate()
            AI_VALUE(uint32, "min repair cost") < AI_VALUE2(uint32, "free money for", (uint32)NeedMoneyFor::repair);
 }
 
-bool ShouldSellValue::Calculate() { return AI_VALUE(uint8, "bag space") > 80; }
+bool ShouldSellValue::Calculate()
+{
+    return AI_VALUE(uint8, "bag space") > 80;
+}
 
 bool BankFullValue::Calculate()
 {
@@ -94,8 +97,7 @@ bool CanAHSellValue::Calculate()
 
 bool ShouldBankDepositValue::Calculate()
 {
-    return !AI_VALUE(bool, "bank full") &&
-           AI_VALUE2(uint32, "item count", "usage " + std::to_string(ITEM_USAGE_BANK));
+    return !AI_VALUE(bool, "bank full") && AI_VALUE2(uint32, "item count", "usage " + std::to_string(ITEM_USAGE_BANK));
 }
 
 bool ShouldBankWithdrawValue::Calculate()
@@ -109,8 +111,8 @@ bool CanGetMailValue::Calculate()
     if (AI_VALUE(bool, "should sell"))
         return false;
 
-    // Not in cmangos: what the bot must pay for stays in the mailbox (MailAction), and so does the second one of an item
-    // that it can have only once.
+    // Not in cmangos: what the bot must pay for stays in the mailbox (MailAction), and so does the second one of an
+    // item that it can have only once.
     auto const canStore = [this](MailItemInfo const& info)
     {
         ItemPosCountVec dest;

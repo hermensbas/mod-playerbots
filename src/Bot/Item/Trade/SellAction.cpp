@@ -206,7 +206,7 @@ void SellAction::Sell(Item* item, bool force)
     uint32 keepRequirement = force ? 0 : GetQuestItemRequirement(itemId);
 
     if (!force && (proto->Class == ITEM_CLASS_TRADE_GOODS || proto->Class == ITEM_CLASS_MISC ||
-        proto->Class == ITEM_CLASS_REAGENT))
+                   proto->Class == ITEM_CLASS_REAGENT))
     {
         // Needed class reagents (spells in the bot's book consume them): keep exactly 2 full
         // stacks, so the sell stop point is consistent regardless of bag stack order.

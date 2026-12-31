@@ -76,8 +76,7 @@ Unit* PartyMemberToHeal::Calculate()
     // If focus heal targets strategy is active, only heal those targets
     if (botAI->HasStrategy("focus heal targets", BOT_STATE_COMBAT))
     {
-        std::list<ObjectGuid> const focusHealTargets =
-            AI_VALUE(std::list<ObjectGuid>, "focus heal targets");
+        std::list<ObjectGuid> const focusHealTargets = AI_VALUE(std::list<ObjectGuid>, "focus heal targets");
 
         for (ObjectGuid const& focusHealTarget : focusHealTargets)
         {
@@ -87,8 +86,7 @@ Unit* PartyMemberToHeal::Calculate()
                 continue;
 
             float health = player->GetHealthPct();
-            if (isRaid || health < sPlayerbotAIConfig.MediumHealth ||
-                !IsTargetOfSpellCast(player, predicate))
+            if (isRaid || health < sPlayerbotAIConfig.MediumHealth || !IsTargetOfSpellCast(player, predicate))
             {
                 float probeValue = 100.0f;
                 if (player->GetDistance2d(bot) > sPlayerbotAIConfig.HealDistance)
@@ -166,8 +164,7 @@ uint32 PartyMemberToHeal::GetPlaceAmongHealers() const
     {
         Player* member = ref->GetSource();
         if (member && member != bot && member->GetGUID() < bot->GetGUID() && GET_PLAYERBOT_AI(member) &&
-            !IsSelfBot(member) && botAI->IsSafe(member) &&
-            member->IsAlive() && PlayerbotAI::IsHeal(member) &&
+            !IsSelfBot(member) && botAI->IsSafe(member) && member->IsAlive() && PlayerbotAI::IsHeal(member) &&
             member->GetPowerPct(POWER_MANA) > sPlayerbotAIConfig.LowMana &&
             bot->IsWithinDistInMap(member, sPlayerbotAIConfig.HealDistance))
             ++place;
@@ -199,7 +196,10 @@ Unit* PartyMemberToHeal::FindWounded(std::vector<std::pair<float, Unit*>>& wound
     return found.empty() ? nullptr : found[place % found.size()];
 }
 
-bool PartyMemberToHeal::IsLastResort(Unit* unit) { return CannotBeHealed(unit); }
+bool PartyMemberToHeal::IsLastResort(Unit* unit)
+{
+    return CannotBeHealed(unit);
+}
 
 bool PartyMemberToHeal::Check(Unit* player)
 {
@@ -207,7 +207,8 @@ bool PartyMemberToHeal::Check(Unit* player)
            bot->GetDistance2d(player) < GetSearchDistance() && bot->IsWithinLOSInMap(player);
 }
 
-// From cmangos: far, because a healer walks up to the range of its heal. The scripts of raids count on the old distance.
+// From cmangos: far, because a healer walks up to the range of its heal. The scripts of raids count on the old
+// distance.
 float PartyMemberToHeal::GetSearchDistance() const
 {
     if (bot->GetMap()->IsRaid())
@@ -217,7 +218,10 @@ float PartyMemberToHeal::GetSearchDistance() const
 }
 
 // No bot walks to somebody only for a shield.
-float PartyMemberToShield::GetSearchDistance() const { return sPlayerbotAIConfig.HealDistance * 2.0f; }
+float PartyMemberToShield::GetSearchDistance() const
+{
+    return sPlayerbotAIConfig.HealDistance * 2.0f;
+}
 
 bool PartyMemberToShield::Check(Unit* player)
 {
@@ -225,7 +229,10 @@ bool PartyMemberToShield::Check(Unit* player)
            !botAI->HasAnyAuraOf(player, "weakened soul", "power word: shield", nullptr);
 }
 
-bool PartyMemberToShield::IsLastResort(Unit* /*unit*/) { return false; }
+bool PartyMemberToShield::IsLastResort(Unit* /*unit*/)
+{
+    return false;
+}
 
 Unit* HealerLowMana::Calculate()
 {

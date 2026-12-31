@@ -10,9 +10,7 @@
 
 std::vector<NextAction> MoveFromGroupStrategy::getDefaultActions()
 {
-    return {
-        NextAction("move from group", 1.0f)
-    };
+    return {NextAction("move from group", 1.0f)};
 }
 
 void MoveFromGroupStrategy::InitMultipliers(std::vector<Multiplier*>& multipliers)

@@ -18,9 +18,15 @@ namespace
 constexpr uint32 FREE_ITEMS = 5;
 }  // namespace
 
-bool UseCombatItemAction::CanGetForFree() const { return botAI->HasCheat(BotCheatMask::item); }
+bool UseCombatItemAction::CanGetForFree() const
+{
+    return botAI->HasCheat(BotCheatMask::item);
+}
 
-bool UseCombatItemAction::CanDrinkPotion() const { return !bot->GetLastPotionId() && !bot->InArena(); }
+bool UseCombatItemAction::CanDrinkPotion() const
+{
+    return !bot->GetLastPotionId() && !bot->InArena();
+}
 
 uint32 UseCombatItemAction::Choose(std::span<Choice const> choices, uint32 skillOrLevel) const
 {
@@ -43,8 +49,7 @@ bool UseCombatItemAction::isPossible()
     uint32 const itemId = GetItemId();
     SpellInfo const* spell = GetItemSpell();
     return spell && bot->CanUseItem(sObjectMgr->GetItemTemplate(itemId)) == EQUIP_ERR_OK &&
-           !bot->GetSpellHistory()->HasCooldown(spell->Id, itemId) &&
-           !bot->IsNonMeleeSpellCast(false, false, true);
+           !bot->GetSpellHistory()->HasCooldown(spell->Id, itemId) && !bot->IsNonMeleeSpellCast(false, false, true);
 }
 
 bool UseCombatItemAction::Execute(Event /*event*/)
@@ -88,7 +93,10 @@ bool UseCombatItemAction::Execute(Event /*event*/)
     return true;
 }
 
-bool UseExplosiveAction::isUseful() { return !bot->InArena() && !bot->IsMounted() && GetItemId(); }
+bool UseExplosiveAction::isUseful()
+{
+    return !bot->InArena() && !bot->IsMounted() && GetItemId();
+}
 
 bool UseExplosiveAction::IsSafeBlast(Unit* center, float radius)
 {
@@ -103,7 +111,10 @@ bool UseExplosiveAction::IsSafeBlast(Unit* center, float radius)
     return true;
 }
 
-Unit* ThrowBombAction::GetThrowTarget() { return AI_VALUE(Unit*, "current target"); }
+Unit* ThrowBombAction::GetThrowTarget()
+{
+    return AI_VALUE(Unit*, "current target");
+}
 
 uint32 ThrowBombAction::GetItemId() const
 {
@@ -130,7 +141,10 @@ bool ThrowBombAction::isUseful()
     return HasEnoughAoeTargets(botAI, target->GetPosition(), radius, minTargets) && IsSafeBlast(target, radius);
 }
 
-Unit* ThrowGrenadeAction::GetThrowTarget() { return AI_VALUE(Unit*, "current target"); }
+Unit* ThrowGrenadeAction::GetThrowTarget()
+{
+    return AI_VALUE(Unit*, "current target");
+}
 
 uint32 ThrowGrenadeAction::GetItemId() const
 {
@@ -232,4 +246,7 @@ uint32 UseAntiVenomAction::GetItemId() const
     return Choose(VENOMS, bot->GetSkillValue(SKILL_FIRST_AID));
 }
 
-bool UseAntiVenomAction::isUseful() { return GetItemId() && botAI->HasAuraToDispel(bot, DISPEL_POISON); }
+bool UseAntiVenomAction::isUseful()
+{
+    return GetItemId() && botAI->HasAuraToDispel(bot, DISPEL_POISON);
+}

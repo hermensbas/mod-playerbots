@@ -246,7 +246,10 @@ bool ReadyCheckAction::ReadyCheck()
     return true;
 }
 
-bool FinishReadyCheckAction::Execute(Event /*event*/) { return ReadyCheck(); }
+bool FinishReadyCheckAction::Execute(Event /*event*/)
+{
+    return ReadyCheck();
+}
 
 // Manual "rebuff" command: opens a rebuff window with no ready check to answer.
 bool ForceRebuffAction::Execute(Event /*event*/)
@@ -261,9 +264,8 @@ bool ForceRebuffAction::Execute(Event /*event*/)
 bool ReadyReplyAction::isUseful()
 {
     ForceRebuffState const& rebuff = botAI->forceRebuff;
-    return rebuff.IsPending() && !rebuff.IsOnGlobalCooldown() &&
-           !bot->GetCurrentSpell(CURRENT_GENERIC_SPELL) && !bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL) &&
-           !rebuff.IsBuffPendingThisCycle();
+    return rebuff.IsPending() && !rebuff.IsOnGlobalCooldown() && !bot->GetCurrentSpell(CURRENT_GENERIC_SPELL) &&
+           !bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL) && !rebuff.IsBuffPendingThisCycle();
 }
 
 bool ReadyReplyAction::Execute(Event /*event*/)

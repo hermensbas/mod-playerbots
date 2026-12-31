@@ -77,8 +77,7 @@ void TellRpgStatusAction::WhisperStatusChange(Player* owner, std::string const& 
         NewRpgHelpers::StartOrder(botAI);
 
     std::string msg = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        RPG_STATUS_CHANGED_KEY, RPG_STATUS_CHANGED_DEFAULT,
-        {{"%status", statusName}});
+        RPG_STATUS_CHANGED_KEY, RPG_STATUS_CHANGED_DEFAULT, {{"%status", statusName}});
     bot->Whisper(msg, LANG_UNIVERSAL, owner);
 }
 
@@ -102,8 +101,7 @@ bool TellRpgStatusAction::Execute(Event event)
     if (!isMaster && !isGM)
     {
         std::string msg = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "rpg_debug_permission_error",
-            "Only your master or a GM can change my rpg status.", {});
+            "rpg_debug_permission_error", "Only your master or a GM can change my rpg status.", {});
         bot->Whisper(msg, LANG_UNIVERSAL, owner);
         return false;
     }
@@ -161,8 +159,8 @@ bool TellRpgStatusAction::Execute(Event event)
         WorldPosition pos = SelectRandomGrindPos(bot);
         if (pos == WorldPosition())
         {
-            std::string msg = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "rpg_no_grind_pos_error", "No grind position available.", {});
+            std::string msg = PlayerbotTextMgr::instance().GetBotTextOrDefault("rpg_no_grind_pos_error",
+                                                                               "No grind position available.", {});
             bot->Whisper(msg, LANG_UNIVERSAL, owner);
             return false;
         }
@@ -175,8 +173,8 @@ bool TellRpgStatusAction::Execute(Event event)
         WorldPosition pos = SelectRandomCampPos(bot);
         if (pos == WorldPosition())
         {
-            std::string msg = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "rpg_no_camp_pos_error", "No camp position available.", {});
+            std::string msg = PlayerbotTextMgr::instance().GetBotTextOrDefault("rpg_no_camp_pos_error",
+                                                                               "No camp position available.", {});
             bot->Whisper(msg, LANG_UNIVERSAL, owner);
             return false;
         }
@@ -191,8 +189,8 @@ bool TellRpgStatusAction::Execute(Event event)
         std::vector<uint32> path;
         if (!SelectRandomFlightTaxiNode(flightMasterEntry, flightMasterPos, path))
         {
-            std::string msg = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "rpg_no_flight_path_error", "No flight path available.", {});
+            std::string msg = PlayerbotTextMgr::instance().GetBotTextOrDefault("rpg_no_flight_path_error",
+                                                                               "No flight path available.", {});
             bot->Whisper(msg, LANG_UNIVERSAL, owner);
             return false;
         }
@@ -223,8 +221,8 @@ bool TellRpgStatusAction::Execute(Event event)
         std::vector<NewRpgInfo::CityStop> stops = SelectCityStops();
         if (stops.empty())
         {
-            std::string msg = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "rpg_no_city_error", "No city available.", {});
+            std::string msg =
+                PlayerbotTextMgr::instance().GetBotTextOrDefault("rpg_no_city_error", "No city available.", {});
             bot->Whisper(msg, LANG_UNIVERSAL, owner);
             return false;
         }
@@ -237,8 +235,8 @@ bool TellRpgStatusAction::Execute(Event event)
         // An order has no limit for the distance.
         if (!StartExploring(WorldPosition(bot), 0.0f))
         {
-            std::string msg = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "rpg_no_explore_error", "I know every area of my level.", {});
+            std::string msg = PlayerbotTextMgr::instance().GetBotTextOrDefault("rpg_no_explore_error",
+                                                                               "I know every area of my level.", {});
             bot->Whisper(msg, LANG_UNIVERSAL, owner);
             return false;
         }
@@ -250,8 +248,8 @@ bool TellRpgStatusAction::Execute(Event event)
         WorldPosition const spot = SelectFishSpot();
         if (spot == WorldPosition() || !FishingHelpers::GetFishingPole(bot))
         {
-            std::string msg = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "rpg_no_fish_spot_error", "No place to fish available.", {});
+            std::string msg = PlayerbotTextMgr::instance().GetBotTextOrDefault("rpg_no_fish_spot_error",
+                                                                               "No place to fish available.", {});
             bot->Whisper(msg, LANG_UNIVERSAL, owner);
             return false;
         }
@@ -287,8 +285,7 @@ bool TellRpgStatusAction::Execute(Event event)
         if (!quest || (questStatus != QUEST_STATUS_INCOMPLETE && questStatus != QUEST_STATUS_COMPLETE))
         {
             std::string msg = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "rpg_invalid_quest_error", "Invalid quest %quest_id",
-                {{"%quest_id", std::to_string(questId)}});
+                "rpg_invalid_quest_error", "Invalid quest %quest_id", {{"%quest_id", std::to_string(questId)}});
             bot->Whisper(msg, LANG_UNIVERSAL, owner);
             return false;
         }
@@ -301,7 +298,8 @@ bool TellRpgStatusAction::Execute(Event event)
         "rpg_unknown_status_error",
         "Unknown rpg status. Options: idle, do rest, do grind near, do wander npc, "
         "go grind, go inn or village, do quest [<id>], go travel flight, go outdoor pvp, do gather, go city, "
-        "go fish, go explore.", {});
+        "go fish, go explore.",
+        {});
     bot->Whisper(msg, LANG_UNIVERSAL, owner);
     return false;
 }
@@ -317,9 +315,12 @@ bool RpgOnlyAction::Execute(Event event)
     NewRpgStatus const status = NewRpgInfo::StatusFromString(name);
     if (name != "off" && (status == RPG_STATUS_END || status == RPG_IDLE))
     {
-        bot->Whisper(PlayerbotTextMgr::instance().GetBotTextOrDefault("rpg_only_usage",
-            "Type 'rpg only' with: doQuest, doGather, goCity, goFish, goExplore, goGrind, goInnOrVillage, "
-            "goTravelFlight, doGrindNear, doWanderNpc, goOutdoorPvp, doRest. 'rpg only off' = everything again.", {}),
+        bot->Whisper(
+            PlayerbotTextMgr::instance().GetBotTextOrDefault(
+                "rpg_only_usage",
+                "Type 'rpg only' with: doQuest, doGather, goCity, goFish, goExplore, goGrind, goInnOrVillage, "
+                "goTravelFlight, doGrindNear, doWanderNpc, goOutdoorPvp, doRest. 'rpg only off' = everything again.",
+                {}),
             LANG_UNIVERSAL, owner);
         return false;
     }
@@ -328,7 +329,8 @@ bool RpgOnlyAction::Execute(Event event)
     info.only = name == "off" ? RPG_STATUS_END : status;
     info.activity = RPG_STATUS_END;
     bot->Whisper(PlayerbotTextMgr::instance().GetBotTextOrDefault("rpg_only_changed", "rpg only -> %status",
-                                                                  {{"%status", name}}), LANG_UNIVERSAL, owner);
+                                                                  {{"%status", name}}),
+                 LANG_UNIVERSAL, owner);
     return true;
 }
 
@@ -618,8 +620,8 @@ bool NewRpgStatusUpdateAction::GoToTrainer(NewRpgInfo::Errand errand, Trainer::T
     if (trainer == WorldPosition())
         return false;
 
-    LOG_DEBUG("playerbots", "[Errand] {} (level {}) goes to a {}, {}, to learn for {} copper",
-              bot->GetName(), bot->GetLevel(), GetErrandName(errand), DescribeDistance(trainer), cost);
+    LOG_DEBUG("playerbots", "[Errand] {} (level {}) goes to a {}, {}, to learn for {} copper", bot->GetName(),
+              bot->GetLevel(), GetErrandName(errand), DescribeDistance(trainer), cost);
     botAI->rpgInfo.ChangeToGoInnOrVillage(trainer, /*toQuestGiver*/ false, /*toVendor*/ true);
     return true;
 }
@@ -630,8 +632,8 @@ bool NewRpgStatusUpdateAction::GoToMailbox()
     if (mailbox == WorldPosition())
         return false;
 
-    LOG_DEBUG("playerbots", "[Errand] {} (level {}) goes to a mailbox, {}", bot->GetName(),
-              bot->GetLevel(), DescribeDistance(mailbox));
+    LOG_DEBUG("playerbots", "[Errand] {} (level {}) goes to a mailbox, {}", bot->GetName(), bot->GetLevel(),
+              DescribeDistance(mailbox));
     botAI->rpgInfo.ChangeToGoInnOrVillage(mailbox, /*toQuestGiver*/ false, /*toVendor*/ true);
     return true;
 }
@@ -646,8 +648,8 @@ bool NewRpgStatusUpdateAction::GoToBank()
     if (banker == WorldPosition())
         return false;
 
-    LOG_DEBUG("playerbots", "[Errand] {} (level {}) goes to its bank, {}, bags {}%", bot->GetName(),
-              bot->GetLevel(), DescribeDistance(banker), AI_VALUE(uint8, "bag space"));
+    LOG_DEBUG("playerbots", "[Errand] {} (level {}) goes to its bank, {}, bags {}%", bot->GetName(), bot->GetLevel(),
+              DescribeDistance(banker), AI_VALUE(uint8, "bag space"));
     botAI->rpgInfo.ChangeToGoInnOrVillage(banker, /*toQuestGiver*/ false, /*toVendor*/ true);
     return true;
 }
@@ -681,8 +683,8 @@ bool NewRpgStatusUpdateAction::GoToMountVendor()
     if (vendor == WorldPosition())
         return false;
 
-    LOG_DEBUG("playerbots", "[Errand] {} (level {}) goes to a vendor for a mount, {}", bot->GetName(),
-              bot->GetLevel(), DescribeDistance(vendor));
+    LOG_DEBUG("playerbots", "[Errand] {} (level {}) goes to a vendor for a mount, {}", bot->GetName(), bot->GetLevel(),
+              DescribeDistance(vendor));
     botAI->rpgInfo.ChangeToGoInnOrVillage(vendor, /*toQuestGiver*/ false, /*toVendor*/ true);
     return true;
 }
@@ -698,12 +700,12 @@ bool NewRpgStatusUpdateAction::GoToVendor()
     bool const isToRepair =
         (AI_VALUE(bool, "should repair") && AI_VALUE(bool, "can repair")) ||
         (bot->GetGroup() && AI_VALUE2(bool, "group or", "should repair,can repair,following party"));
-    bool const isForOthers =
-        bot->GetGroup() && AI_VALUE2(bool, "group or", "should sell,can sell,following party");
+    bool const isForOthers = bot->GetGroup() && AI_VALUE2(bool, "group or", "should sell,can sell,following party");
     // The character of a player only sells grey things.
-    if (!isToRepair && !isForOthers && (!(AI_VALUE(bool, "should sell") && AI_VALUE(bool, "can sell")) ||
-                        ((sRandomPlayerbotMgr.IsFreeAlt(bot) || botAI->HasGameClientMaster()) &&
-                         !AI_VALUE2(uint32, "item count", "gray"))))
+    if (!isToRepair && !isForOthers &&
+        (!(AI_VALUE(bool, "should sell") && AI_VALUE(bool, "can sell")) ||
+         ((sRandomPlayerbotMgr.IsFreeAlt(bot) || botAI->HasGameClientMaster()) &&
+          !AI_VALUE2(uint32, "item count", "gray"))))
         return false;
 
     if (!IsTimeFor(NewRpgInfo::Errand::Vendor, CHANCE))
@@ -714,9 +716,9 @@ bool NewRpgStatusUpdateAction::GoToVendor()
     if (vendor == WorldPosition())
         return false;
 
-    LOG_DEBUG("playerbots", "[Errand] {} (level {}) goes to a vendor to {}, {}, bags {}%, gear {}%",
-              bot->GetName(), bot->GetLevel(), isToRepair ? "repair" : "sell", DescribeDistance(vendor),
-              AI_VALUE(uint8, "bag space"), AI_VALUE(uint8, "durability"));
+    LOG_DEBUG("playerbots", "[Errand] {} (level {}) goes to a vendor to {}, {}, bags {}%, gear {}%", bot->GetName(),
+              bot->GetLevel(), isToRepair ? "repair" : "sell", DescribeDistance(vendor), AI_VALUE(uint8, "bag space"),
+              AI_VALUE(uint8, "durability"));
     botAI->rpgInfo.ChangeToGoInnOrVillage(vendor, /*toQuestGiver*/ false, /*toVendor*/ true);
     return true;
 }
@@ -912,9 +914,9 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
     {
         bool const nearer = info.GetTravelLeft(WorldPosition(bot)) < info.travelDistance * TRAVEL_NEARER_RATIO;
 
-        // Fights, rests and deaths on the way take time too, and a route can first lead away from the destination. As in
-        // cmangos, the bot goes on to the same destination with a new time limit. cmangos also does that for a bot that
-        // stands still and did not come nearer. Here that ends the trip: the bot does not get there.
+        // Fights, rests and deaths on the way take time too, and a route can first lead away from the destination. As
+        // in cmangos, the bot goes on to the same destination with a new time limit. cmangos also does that for a bot
+        // that stands still and did not come nearer. Here that ends the trip: the bot does not get there.
         bool const hadFight = info.travelFights > 0;
         bool const isOnTheWay = nearer || hadFight || bot->isMoving();
         char const* const doing = bot->IsInCombat()   ? "in combat"
@@ -922,8 +924,8 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
                                   : bot->IsRooted()   ? "rooted"
                                   : bot->IsSitState() ? "sitting"
                                                       : "standing";
-        bool const canGoOn = isOnTheWay && !isFarAway && !hasOtherSpawn &&
-                             info.travelExtensions < NewRpgInfo::MAX_TRAVEL_EXTENSIONS;
+        bool const canGoOn =
+            isOnTheWay && !isFarAway && !hasOtherSpawn && info.travelExtensions < NewRpgInfo::MAX_TRAVEL_EXTENSIONS;
         // It does not change its mind about something that it needs.
         if (canGoOn && (info.IsOnErrand() || roll_chance_i(TRAVEL_EXTENSION_CHANCE)))
         {
@@ -936,9 +938,10 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
 
             ++info.travelExtensions;
             StartTripTimer();
-            LOG_DEBUG("playerbots", "[New RPG] {} goes on with its trip in status {}: {:.0f} yards left, extension {}, "
-                      "{:.0f} yards left {} seconds ago, {} fights, {}, last step {} {} {} seconds ago", bot->GetName(),
-                      uint32(status), info.travelDistance, info.travelExtensions, lastDistance,
+            LOG_DEBUG("playerbots",
+                      "[New RPG] {} goes on with its trip in status {}: {:.0f} yards left, extension {}, "
+                      "{:.0f} yards left {} seconds ago, {} fights, {}, last step {} {} {} seconds ago",
+                      bot->GetName(), uint32(status), info.travelDistance, info.travelExtensions, lastDistance,
                       travelTime / IN_MILLISECONDS, fights, doing, info.lastMoveStep, info.lastMoveResult,
                       GetMSTimeDiffToNow(info.lastMoveTime) / IN_MILLISECONDS);
             return true;
@@ -950,15 +953,16 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
 
         // Nothing is wrong with a bot that could go on: it only lost the draw.
         sBotEventCounter.Add(bot, canGoOn ? BotEvent::JOURNEY_GIVEN_UP : BotEvent::TRIP_TOO_LONG);
-        LOG_DEBUG("playerbots", "[New RPG] {} ends status {}: {} ({}{}), {:.0f} of {:.0f} yards "
+        LOG_DEBUG("playerbots",
+                  "[New RPG] {} ends status {}: {} ({}{}), {:.0f} of {:.0f} yards "
                   "left, last step {} {} {} seconds ago, {} at ({:.0f},{:.0f},{:.0f}) map {}, to "
-                  "({:.0f},{:.0f},{:.0f}) map {}", bot->GetName(), uint32(status),
+                  "({:.0f},{:.0f},{:.0f}) map {}",
+                  bot->GetName(), uint32(status),
                   canGoOn     ? "it changes its mind"
                   : isFarAway ? "it is far away from its goal now"
                               : "the journey takes too long",
                   nearer ? "came nearer" : "not nearer", hadFight ? ", had a fight" : "",
-                  info.GetTravelLeft(WorldPosition(bot)),
-                  info.travelDistance, info.lastMoveStep, info.lastMoveResult,
+                  info.GetTravelLeft(WorldPosition(bot)), info.travelDistance, info.lastMoveStep, info.lastMoveResult,
                   GetMSTimeDiffToNow(info.lastMoveTime) / IN_MILLISECONDS, doing, bot->GetPositionX(),
                   bot->GetPositionY(), bot->GetPositionZ(), bot->GetMapId(), info.moveFarPos.GetPositionX(),
                   info.moveFarPos.GetPositionY(), info.moveFarPos.GetPositionZ(), info.moveFarPos.GetMapId());
@@ -983,12 +987,12 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
         {
             BlockDestination();
             sBotEventCounter.Add(bot, BotEvent::TRIP_WITHOUT_WAY);
-            LOG_DEBUG("playerbots", "[New RPG] {} ends status {}: no path to its destination, ({:.0f},{:.0f},{:.0f}) "
-                      "map {} to ({:.0f},{:.0f},{:.0f}) map {}, failed at {} {}, {}, flight: {}", bot->GetName(),
-                      uint32(status),
-                      bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), bot->GetMapId(),
-                      destination.GetPositionX(), destination.GetPositionY(), destination.GetPositionZ(),
-                      destination.GetMapId(), info.lastFailedStep, info.lastFailedResult,
+            LOG_DEBUG("playerbots",
+                      "[New RPG] {} ends status {}: no path to its destination, ({:.0f},{:.0f},{:.0f}) "
+                      "map {} to ({:.0f},{:.0f},{:.0f}) map {}, failed at {} {}, {}, flight: {}",
+                      bot->GetName(), uint32(status), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
+                      bot->GetMapId(), destination.GetPositionX(), destination.GetPositionY(),
+                      destination.GetPositionZ(), destination.GetMapId(), info.lastFailedStep, info.lastFailedResult,
                       bot->IsMounted() ? "mounted" : "not mounted", info.lastFailedFlight);
             info.ChangeToIdle();
             return true;

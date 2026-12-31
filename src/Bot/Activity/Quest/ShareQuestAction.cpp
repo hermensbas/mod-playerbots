@@ -34,8 +34,7 @@ bool ShareQuestAction::Execute(Event event)
             WorldPacket* pushQuest = new WorldPacket(CMSG_PUSHQUESTTOPARTY, 4);
             *pushQuest << entry;
             bot->GetSession()->QueuePacket(pushQuest);
-            botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "quest_shared", "Quest shared", {}));
+            botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("quest_shared", "Quest shared", {}));
             return true;
         }
     }
@@ -61,7 +60,7 @@ bool AutoShareQuestAction::Execute(Event /*event*/)
         {
             Player* player = itr->GetSource();
 
-            if (!player || player == bot || !player->IsInWorld() || !botAI->IsSafe(player)) // skip self
+            if (!player || player == bot || !player->IsInWorld() || !botAI->IsSafe(player))  // skip self
                 continue;
 
             if (bot->GetDistance(player) > 10)
@@ -94,8 +93,7 @@ bool AutoShareQuestAction::Execute(Event /*event*/)
         WorldPacket* pushQuest = new WorldPacket(CMSG_PUSHQUESTTOPARTY, 4);
         *pushQuest << logQuest;
         bot->GetSession()->QueuePacket(pushQuest);
-        botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "quest_shared", "Quest shared", {}));
+        botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("quest_shared", "Quest shared", {}));
         shared = true;
     }
 

@@ -33,9 +33,9 @@ constexpr uint32 QUEST_RUNEFORGING = 12842;
 
 bool HasRune(Item const* weapon)
 {
-    constexpr uint32 RUNES[] = {RUNE_FALLEN_CRUSADER,   RUNE_RAZORICE,           RUNE_CINDERGLACIER,
-                                RUNE_LICHBANE,          RUNE_STONESKIN_GARGOYLE, RUNE_NERUBIAN_CARAPACE,
-                                RUNE_SWORDSHATTERING,   RUNE_SWORDBREAKING};
+    constexpr uint32 RUNES[] = {RUNE_FALLEN_CRUSADER, RUNE_RAZORICE,           RUNE_CINDERGLACIER,
+                                RUNE_LICHBANE,        RUNE_STONESKIN_GARGOYLE, RUNE_NERUBIAN_CARAPACE,
+                                RUNE_SWORDSHATTERING, RUNE_SWORDBREAKING};
     uint32 const enchantment = weapon->GetEnchantmentId(PERM_ENCHANTMENT_SLOT);
     return enchantment && std::ranges::find(RUNES, enchantment, &Runeforge::GetEnchantment) != std::end(RUNES);
 }
@@ -53,15 +53,14 @@ uint32 Runeforge::FindBestRune(Player* bot, Item const* weapon)
 
     bool const isForQuest = bot->GetQuestStatus(QUEST_RUNEFORGING) == QUEST_STATUS_INCOMPLETE;
     runes.insert(runes.end(), {RUNE_FALLEN_CRUSADER, RUNE_RAZORICE, RUNE_CINDERGLACIER, RUNE_LICHBANE});
-    auto const rune = std::find_if(runes.begin(), runes.end(),
-                                   [bot, weapon, isForQuest](uint32 spellId)
-                                   {
-                                       SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
-                                       return spellInfo && bot->HasSpell(spellId) &&
-                                              weapon->IsFitToSpellRequirements(spellInfo) &&
-                                              (!isForQuest || weapon->GetEnchantmentId(PERM_ENCHANTMENT_SLOT) !=
-                                                                  GetEnchantment(spellId));
-                                   });
+    auto const rune = std::find_if(
+        runes.begin(), runes.end(),
+        [bot, weapon, isForQuest](uint32 spellId)
+        {
+            SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
+            return spellInfo && bot->HasSpell(spellId) && weapon->IsFitToSpellRequirements(spellInfo) &&
+                   (!isForQuest || weapon->GetEnchantmentId(PERM_ENCHANTMENT_SLOT) != GetEnchantment(spellId));
+        });
     return rune != runes.end() ? *rune : 0;
 }
 
@@ -101,8 +100,8 @@ bool CanRuneforgeTrigger::IsActive()
 bool RuneforgeAction::Execute(Event event)
 {
     uint32 const wanted = event.getParam().empty() ? 0 : chat->parseSpell(event.getParam());
-    Item* weapon = wanted ? bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND)
-                          : Runeforge::FindWeaponToForge(bot);
+    Item* weapon =
+        wanted ? bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND) : Runeforge::FindWeaponToForge(bot);
     GameObject* forge = SpellToCraftValue::FindFocus(botAI, SPELL_FOCUS_RUNEFORGE);
     if (!weapon || !forge)
     {

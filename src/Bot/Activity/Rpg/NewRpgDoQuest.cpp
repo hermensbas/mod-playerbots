@@ -121,8 +121,8 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
         GoToPlace(data, PickQuestPlace(places));
     }
 
-    bool const isExploring = data.objectiveIdx == NewRpgHelpers::QUEST_MARKER_EXPLORE &&
-                             !NewRpgHelpers::GetExplorePlaces(questId).empty();
+    bool const isExploring =
+        data.objectiveIdx == NewRpgHelpers::QUEST_MARKER_EXPLORE && !NewRpgHelpers::GetExplorePlaces(questId).empty();
     if (isExploring && !data.lastReachPOI && TryExploreQuestPlace(data.GetQuest()))
     {
         // Once for each visit, as the client of a player does.
@@ -131,8 +131,8 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
         return true;
     }
 
-    // Not in cmangos: the bot sees from afar which objects are still there. It takes the nearest one, and does not go to
-    // a place where others took it already. An empty place on the way is not the end of the trip.
+    // Not in cmangos: the bot sees from afar which objects are still there. It takes the nearest one, and does not go
+    // to a place where others took it already. An empty place on the way is not the end of the trip.
     bool const isToLoot = IsLootObject(data.entry);
     bool const seesObject = isToLoot && !data.lastReachPOI &&
                             GetDistanceTo(data.pos) < PossibleNewRpgTargetsValue::GetSearchRange(bot) &&
@@ -202,9 +202,8 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
     // has something to attack or to take for a quest. Without a living one of the creature in sight it does not wait.
     // Then it goes to another spawn of the same creature, or chooses something else.
     step = "is done here";
-    bool const isTimeOver =
-        GetMSTimeDiffToNow(data.lastReachPOI) >= WORK_TIME && !data.pursuedLootGO &&
-        !HasNearbyQuestMob(sPlayerbotAIConfig.SightDistance);
+    bool const isTimeOver = GetMSTimeDiffToNow(data.lastReachPOI) >= WORK_TIME && !data.pursuedLootGO &&
+                            !HasNearbyQuestMob(sPlayerbotAIConfig.SightDistance);
     if (isTimeOver || (data.isPrey && !HasLivingTarget(data.entry)))
     {
         if (!GoToNextSpawn(data))

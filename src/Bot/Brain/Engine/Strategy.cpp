@@ -27,102 +27,82 @@ public:
 private:
     static ActionNode* melee([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "melee",
-            /*P*/ {},
-            /*A*/ {},
-            /*C*/ {}
-        );
+        return new ActionNode("melee",
+                              /*P*/ {},
+                              /*A*/ {},
+                              /*C*/ {});
     }
 
     static ActionNode* healthstone([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "healthstone",
-            /*P*/ {},
-            /*A*/ { NextAction("healing potion") },
-            /*C*/ {}
-        );
+        return new ActionNode("healthstone",
+                              /*P*/ {},
+                              /*A*/ {NextAction("healing potion")},
+                              /*C*/ {});
     }
 
     static ActionNode* follow_master_random([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "be near",
-            /*P*/ {},
-            /*A*/ { NextAction("follow") },
-            /*C*/ {}
-        );
+        return new ActionNode("be near",
+                              /*P*/ {},
+                              /*A*/ {NextAction("follow")},
+                              /*C*/ {});
     }
 
     static ActionNode* attack_anything([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "attack anything",
-            /*P*/ {},
-            /*A*/ {},
-            /*C*/ {}
-        );
+        return new ActionNode("attack anything",
+                              /*P*/ {},
+                              /*A*/ {},
+                              /*C*/ {});
     }
 
     static ActionNode* move_random([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "move random",
-            /*P*/ {},
-            /*A*/ {},
-            /*C*/ {}
-        );
+        return new ActionNode("move random",
+                              /*P*/ {},
+                              /*A*/ {},
+                              /*C*/ {});
     }
 
     static ActionNode* move_to_loot([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "move to loot",
-            /*P*/ {},
-            /*A*/ {},
-            /*C*/ {}
-        );
+        return new ActionNode("move to loot",
+                              /*P*/ {},
+                              /*A*/ {},
+                              /*C*/ {});
     }
 
     static ActionNode* eat([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "eat",
-            /*P*/ {},
-            /*A*/ {},
-            /*C*/ {}
-        );
+        return new ActionNode("eat",
+                              /*P*/ {},
+                              /*A*/ {},
+                              /*C*/ {});
     }
 
     static ActionNode* drink([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "drink",
-            /*P*/ {},
-            /*A*/ {},
-            /*C*/ {}
-        );
+        return new ActionNode("drink",
+                              /*P*/ {},
+                              /*A*/ {},
+                              /*C*/ {});
     }
 
     static ActionNode* mana_potion([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "mana potion",
-            /*P*/ {},
-            /*A*/ {},
-            /*C*/ {}
-        );
+        return new ActionNode("mana potion",
+                              /*P*/ {},
+                              /*A*/ {},
+                              /*C*/ {});
     }
 
     static ActionNode* healing_potion([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "healing potion",
-            /*P*/ {},
-            /*A*/ { NextAction("eat") },
-            /*C*/ {}
-        );
+        return new ActionNode("healing potion",
+                              /*P*/ {},
+                              /*A*/ {NextAction("eat")},
+                              /*C*/ {});
     }
 };
 
@@ -131,4 +111,7 @@ Strategy::Strategy(PlayerbotAI* botAI) : PlayerbotAIAware(botAI)
     actionNodeFactories.Add(new ActionNodeFactoryInternal());
 }
 
-ActionNode* Strategy::GetAction(std::string const name) { return actionNodeFactories.GetContextObject(name, botAI); }
+ActionNode* Strategy::GetAction(std::string const name)
+{
+    return actionNodeFactories.GetContextObject(name, botAI);
+}

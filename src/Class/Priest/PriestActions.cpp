@@ -64,8 +64,7 @@ Unit* CastMassDispelAction::FindTarget(PlayerbotAI* botAI)
     for (ObjectGuid const& guid : AI_VALUE(GuidVector, "possible targets"))
     {
         Unit* enemy = botAI->GetUnit(guid);
-        if (enemy && target->IsWithinDistInMap(enemy, RADIUS) &&
-            std::ranges::find(attackers, guid) == attackers.end())
+        if (enemy && target->IsWithinDistInMap(enemy, RADIUS) && std::ranges::find(attackers, guid) == attackers.end())
             return nullptr;
     }
 
@@ -131,7 +130,10 @@ bool CastFadeAction::isUseful()
     return bot->GetGroup() && !(target && target->IsPlayer());  // players have no threat
 }
 
-bool CastRemoveShadowformAction::isUseful() { return botAI->HasAura("shadowform", AI_VALUE(Unit*, "self target")); }
+bool CastRemoveShadowformAction::isUseful()
+{
+    return botAI->HasAura("shadowform", AI_VALUE(Unit*, "self target"));
+}
 
 Unit* CastPowerWordShieldOnNotFullAction::GetTarget()
 {
@@ -158,4 +160,7 @@ Unit* CastPowerWordShieldOnNotFullAction::GetTarget()
     return static_cast<Unit*>(calc.param);
 }
 
-bool CastPowerWordShieldOnNotFullAction::isUseful() { return GetTarget(); }
+bool CastPowerWordShieldOnNotFullAction::isUseful()
+{
+    return GetTarget();
+}

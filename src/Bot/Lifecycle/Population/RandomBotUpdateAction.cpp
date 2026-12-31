@@ -26,4 +26,7 @@ bool RandomBotUpdateAction::Execute(Event /*event*/)
     return sRandomPlayerbotMgr.ProcessBot(bot);
 }
 
-bool RandomBotUpdateAction::isUseful() { return AI_VALUE(bool, "random bot update"); }
+bool RandomBotUpdateAction::isUseful()
+{
+    return AI_VALUE(bool, "random bot update");
+}

@@ -52,10 +52,10 @@ float GetDistanceToLine(Position const& point, Position const& start, Position c
 {
     float const x = end.GetPositionX() - start.GetPositionX();
     float const y = end.GetPositionY() - start.GetPositionY();
-    float const part = std::clamp(((point.GetPositionX() - start.GetPositionX()) * x +
-                                   (point.GetPositionY() - start.GetPositionY()) * y) /
-                                      std::max(x * x + y * y, 0.01f),
-                                  0.0f, 1.0f);
+    float const part = std::clamp(
+        ((point.GetPositionX() - start.GetPositionX()) * x + (point.GetPositionY() - start.GetPositionY()) * y) /
+            std::max(x * x + y * y, 0.01f),
+        0.0f, 1.0f);
     return point.GetExactDist2d(start.GetPositionX() + part * x, start.GetPositionY() + part * y);
 }
 }  // namespace
@@ -138,8 +138,7 @@ bool ReachTargetAction::RunPastHazard(Unit* target)
     };
     Hazard const* hazard = nullptr;
     for (Hazard const& other : hazards)
-        if (isInWay(other) &&
-            (!hazard || other.middle.GetExactDist2d(&start) < hazard->middle.GetExactDist2d(&start)))
+        if (isInWay(other) && (!hazard || other.middle.GetExactDist2d(&start) < hazard->middle.GetExactDist2d(&start)))
             hazard = &other;
 
     if (!hazard)
@@ -153,8 +152,7 @@ bool ReachTargetAction::RunPastHazard(Unit* target)
         float z = to.GetPositionZ();
         if (!bot->GetMap()->CheckCollisionAndGetValidCoords(bot, from.GetPositionX(), from.GetPositionY(),
                                                             from.GetPositionZ(), x, y, z) ||
-            to.GetExactDist2d(x, y) > HAZARD_MARGIN ||
-            std::fabs(z - from.GetPositionZ()) > from.GetExactDist2d(x, y))
+            to.GetExactDist2d(x, y) > HAZARD_MARGIN || std::fabs(z - from.GetPositionZ()) > from.GetExactDist2d(x, y))
             return false;
 
         to.Relocate(x, y, z);
@@ -166,8 +164,7 @@ bool ReachTargetAction::RunPastHazard(Unit* target)
     bool found = false;
     for (float const side : {1.0f, -1.0f})
     {
-        std::optional<Position> turn =
-            GetTurningPoint(hazard->middle, hazard->range + HAZARD_MARGIN, start, end, side);
+        std::optional<Position> turn = GetTurningPoint(hazard->middle, hazard->range + HAZARD_MARGIN, start, end, side);
         if (!turn || start.GetExactDist2d(&*turn) + turn->GetExactDist2d(&end) >= bestLength)
             continue;
 
@@ -216,11 +213,13 @@ bool ReachTargetAction::isUseful()
         return false;
     }
     Unit* target = GetTarget();
-    return target &&
-           (!bot->IsWithinCombatRange(target, GetDistance()) || AttackersValue::IsOutOfSight(target, bot));
+    return target && (!bot->IsWithinCombatRange(target, GetDistance()) || AttackersValue::IsOutOfSight(target, bot));
 }
 
-std::string const ReachTargetAction::GetTargetName() { return "current target"; }
+std::string const ReachTargetAction::GetTargetName()
+{
+    return "current target";
+}
 
 float ReachTargetAction::GetDistance()
 {
@@ -239,7 +238,7 @@ bool CastReachTargetSpellAction::isUseful()
     }
 
     return ServerFacade::instance().IsDistanceGreaterThan(AI_VALUE2(float, "distance", "current target"),
-                                                (distance + sPlayerbotAIConfig.ContactDistance));
+                                                          (distance + sPlayerbotAIConfig.ContactDistance));
 }
 
 ReachSpellAction::ReachSpellAction(PlayerbotAI* botAI)
@@ -252,7 +251,10 @@ ReachPartyMemberToHealAction::ReachPartyMemberToHealAction(PlayerbotAI* botAI)
 {
 }
 
-std::string const ReachPartyMemberToHealAction::GetTargetName() { return "party member to heal"; }
+std::string const ReachPartyMemberToHealAction::GetTargetName()
+{
+    return "party member to heal";
+}
 
 ReachPartyMemberForTotemAction::ReachPartyMemberForTotemAction(PlayerbotAI* botAI)
     : ReachTargetAction(botAI, "reach party member for totem", PartyMemberForTotemValue::RANGE)
@@ -274,4 +276,7 @@ ReachPartyMemberToResurrectAction::ReachPartyMemberToResurrectAction(PlayerbotAI
 {
 }
 
-std::string const ReachPartyMemberToResurrectAction::GetTargetName() { return "party member to resurrect"; }
+std::string const ReachPartyMemberToResurrectAction::GetTargetName()
+{
+    return "party member to resurrect";
+}

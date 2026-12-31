@@ -18,7 +18,7 @@ bool IsBehindValue::Calculate()
 
     float deltaAngle = Position::NormalizeOrientation(targetOrientation - target->GetAngle(bot));
     if (deltaAngle > M_PI)
-        deltaAngle -= 2.0f * M_PI; // -PI..PI
+        deltaAngle -= 2.0f * M_PI;  // -PI..PI
 
     return fabs(deltaAngle) > M_PI_2;
 }

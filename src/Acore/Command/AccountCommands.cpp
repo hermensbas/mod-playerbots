@@ -218,8 +218,8 @@ void PlayerbotMgr::HandleLinkAccountCommand(Player* player, std::string const& a
     uint32 const accountId = player->GetSession()->GetAccountId();
     if (IsPausedForWrongKeys(accountId))
     {
-        ChatHandler(player->GetSession()).PSendSysMessage("Too many wrong keys. Try it again in {} minutes.",
-                                                          WRONG_KEYS_PAUSE.count());
+        ChatHandler(player->GetSession())
+            .PSendSysMessage("Too many wrong keys. Try it again in {} minutes.", WRONG_KEYS_PAUSE.count());
         return;
     }
 

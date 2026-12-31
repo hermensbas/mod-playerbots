@@ -52,8 +52,7 @@ bool CanLandAt(Player const* bot, WorldPosition const& position)
     auto const isInWater = [&](float height)
     { return bot->GetMap()->IsInWater(bot->GetPhaseMask(), x, y, height, bot->GetCollisionHeight()); };
 
-    return IsFlyingAllowed(bot, x, y, z) &&
-           !isInWater(std::fabs(aboveGround - z) < 3.0f ? aboveGround : z) &&
+    return IsFlyingAllowed(bot, x, y, z) && !isInWater(std::fabs(aboveGround - z) < 3.0f ? aboveGround : z) &&
            (!isInWater(belowSurface) || bot->GetMapHeight(x, y, z) > belowSurface) &&
            FlightPath::IsUnderOpenSky(bot, position);
 }

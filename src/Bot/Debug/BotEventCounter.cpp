@@ -155,10 +155,10 @@ std::vector<std::string> BotEventCounter::GetTable(bool isForChat) const
     {
         // One bot that stands still is one bug, also on a large server.
         bool const isRate = static_cast<BotEvent>(i) != BotEvent::STOOD_STILL;
-        std::string const lately = isRate ? FormatRate(i, _history.front(), now)
-                                          : Acore::StringFormat("{} bots now", _stuckBots);
-        std::string const sinceStart = isRate ? FormatRate(i, Totals(), now)
-                                              : Acore::StringFormat("{} bots", now.events[i]);
+        std::string const lately =
+            isRate ? FormatRate(i, _history.front(), now) : Acore::StringFormat("{} bots now", _stuckBots);
+        std::string const sinceStart =
+            isRate ? FormatRate(i, Totals(), now) : Acore::StringFormat("{} bots", now.events[i]);
         if (!isForChat)
             lines.push_back(Acore::StringFormat("    {:<46}{:>16}{:>16}", EVENT_NAMES[i], lately, sinceStart));
         else if (now.events[i])

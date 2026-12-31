@@ -9,12 +9,5 @@
 
 void AggressiveStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(
-        new TriggerNode(
-            "no target",
-            {
-                NextAction("aggressive target", 4.0f)
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode("no target", {NextAction("aggressive target", 4.0f)}));
 }

@@ -39,22 +39,21 @@ void AiObjectContext::BuildAllSharedContexts()
 {
     // Contexts only map names to compile-time creators, so a reload has nothing to refresh.
     static std::once_flag built;
-    std::call_once(
-        built,
-        []()
-        {
-            AiObjectContext::BuildSharedContexts();
-            PriestAiObjectContext::BuildSharedContexts();
-            MageAiObjectContext::BuildSharedContexts();
-            WarlockAiObjectContext::BuildSharedContexts();
-            WarriorAiObjectContext::BuildSharedContexts();
-            ShamanAiObjectContext::BuildSharedContexts();
-            PaladinAiObjectContext::BuildSharedContexts();
-            DruidAiObjectContext::BuildSharedContexts();
-            HunterAiObjectContext::BuildSharedContexts();
-            RogueAiObjectContext::BuildSharedContexts();
-            DKAiObjectContext::BuildSharedContexts();
-        });
+    std::call_once(built,
+                   []()
+                   {
+                       AiObjectContext::BuildSharedContexts();
+                       PriestAiObjectContext::BuildSharedContexts();
+                       MageAiObjectContext::BuildSharedContexts();
+                       WarlockAiObjectContext::BuildSharedContexts();
+                       WarriorAiObjectContext::BuildSharedContexts();
+                       ShamanAiObjectContext::BuildSharedContexts();
+                       PaladinAiObjectContext::BuildSharedContexts();
+                       DruidAiObjectContext::BuildSharedContexts();
+                       HunterAiObjectContext::BuildSharedContexts();
+                       RogueAiObjectContext::BuildSharedContexts();
+                       DKAiObjectContext::BuildSharedContexts();
+                   });
 }
 
 void AiObjectContext::BuildSharedContexts()
@@ -121,9 +120,15 @@ std::set<std::string> AiObjectContext::GetSiblingStrategy(std::string const name
     return strategyContexts.GetSiblings(name);
 }
 
-Trigger* AiObjectContext::GetTrigger(std::string const& name) { return triggerContexts.GetContextObject(name, botAI); }
+Trigger* AiObjectContext::GetTrigger(std::string const& name)
+{
+    return triggerContexts.GetContextObject(name, botAI);
+}
 
-Action* AiObjectContext::GetAction(std::string const& name) { return actionContexts.GetContextObject(name, botAI); }
+Action* AiObjectContext::GetAction(std::string const& name)
+{
+    return actionContexts.GetContextObject(name, botAI);
+}
 
 UntypedValue* AiObjectContext::GetUntypedValue(std::string const& name)
 {
@@ -146,9 +151,15 @@ void AiObjectContext::ClearExpiredValues()
     _valueTable.Clear();
 }
 
-std::set<std::string> AiObjectContext::GetValues() { return valueContexts.GetCreated(); }
+std::set<std::string> AiObjectContext::GetValues()
+{
+    return valueContexts.GetCreated();
+}
 
-std::set<std::string> AiObjectContext::GetSupportedStrategies() { return strategyContexts.supports(); }
+std::set<std::string> AiObjectContext::GetSupportedStrategies()
+{
+    return strategyContexts.supports();
+}
 
 std::string const AiObjectContext::FormatValues()
 {

@@ -17,7 +17,9 @@ class GrindTargetValue : public TargetValue
 {
 public:
     GrindTargetValue(PlayerbotAI* botAI, std::string const name = "grind target")
-        : TargetValue(botAI, name, ONCE_PER_TURN) {}
+        : TargetValue(botAI, name, ONCE_PER_TURN)
+    {
+    }
 
     Unit* Calculate() override;
 

@@ -57,12 +57,12 @@
 
 namespace
 {
-    // WotLK Eternal Belt Buckle mechanics
-    constexpr uint32 ITEM_ETERNAL_BELT_BUCKLE = 41611;  // Eternal Belt Buckle (consumable)
-    constexpr uint32 ENCHANT_SOCKET_BELT = 3729;        // "Socket Belt" -> adds 1 prismatic socket
-    constexpr uint8 ETERNAL_BELT_BUCKLE_LEVEL = 70;     // required level of the buckle
+// WotLK Eternal Belt Buckle mechanics
+constexpr uint32 ITEM_ETERNAL_BELT_BUCKLE = 41611;  // Eternal Belt Buckle (consumable)
+constexpr uint32 ENCHANT_SOCKET_BELT = 3729;        // "Socket Belt" -> adds 1 prismatic socket
+constexpr uint8 ETERNAL_BELT_BUCKLE_LEVEL = 70;     // required level of the buckle
 
-    constexpr uint32 GUILD_TABARD = 5976;
+constexpr uint32 GUILD_TABARD = 5976;
 }
 
 // A non-zero prismatic enchantment is the socket marker, so the belt already has its extra socket.
@@ -98,16 +98,17 @@ static bool TryApplyBeltBuckle(Player* bot, Item* waist)
 const uint64 diveMask = (1LL << 7) | (1LL << 44) | (1LL << 37) | (1LL << 38) | (1LL << 26) | (1LL << 30) | (1LL << 27) |
                         (1LL << 33) | (1LL << 24) | (1LL << 34);
 
-static std::vector<uint32> initSlotsOrder = {EQUIPMENT_SLOT_TRINKET1, EQUIPMENT_SLOT_TRINKET2, EQUIPMENT_SLOT_MAINHAND,
-    EQUIPMENT_SLOT_OFFHAND, EQUIPMENT_SLOT_RANGED, EQUIPMENT_SLOT_HEAD, EQUIPMENT_SLOT_SHOULDERS, EQUIPMENT_SLOT_CHEST,
-    EQUIPMENT_SLOT_LEGS, EQUIPMENT_SLOT_HANDS, EQUIPMENT_SLOT_NECK, EQUIPMENT_SLOT_BODY, EQUIPMENT_SLOT_WAIST,
-    EQUIPMENT_SLOT_FEET, EQUIPMENT_SLOT_WRISTS, EQUIPMENT_SLOT_FINGER1, EQUIPMENT_SLOT_FINGER2, EQUIPMENT_SLOT_BACK};
+static std::vector<uint32> initSlotsOrder = {EQUIPMENT_SLOT_TRINKET1,  EQUIPMENT_SLOT_TRINKET2, EQUIPMENT_SLOT_MAINHAND,
+                                             EQUIPMENT_SLOT_OFFHAND,   EQUIPMENT_SLOT_RANGED,   EQUIPMENT_SLOT_HEAD,
+                                             EQUIPMENT_SLOT_SHOULDERS, EQUIPMENT_SLOT_CHEST,    EQUIPMENT_SLOT_LEGS,
+                                             EQUIPMENT_SLOT_HANDS,     EQUIPMENT_SLOT_NECK,     EQUIPMENT_SLOT_BODY,
+                                             EQUIPMENT_SLOT_WAIST,     EQUIPMENT_SLOT_FEET,     EQUIPMENT_SLOT_WRISTS,
+                                             EQUIPMENT_SLOT_FINGER1,   EQUIPMENT_SLOT_FINGER2,  EQUIPMENT_SLOT_BACK};
 
-uint32 PlayerbotFactory::tradeSkills[] = {SKILL_ALCHEMY,         SKILL_ENCHANTING,   SKILL_SKINNING,
-                                          SKILL_TAILORING,       SKILL_LEATHERWORKING, SKILL_ENGINEERING,
-                                          SKILL_HERBALISM,       SKILL_INSCRIPTION,  SKILL_MINING,
-                                          SKILL_BLACKSMITHING,   SKILL_COOKING,      SKILL_FIRST_AID,
-                                          SKILL_FISHING,         SKILL_JEWELCRAFTING};
+uint32 PlayerbotFactory::tradeSkills[] = {SKILL_ALCHEMY,        SKILL_ENCHANTING,    SKILL_SKINNING,  SKILL_TAILORING,
+                                          SKILL_LEATHERWORKING, SKILL_ENGINEERING,   SKILL_HERBALISM, SKILL_INSCRIPTION,
+                                          SKILL_MINING,         SKILL_BLACKSMITHING, SKILL_COOKING,   SKILL_FIRST_AID,
+                                          SKILL_FISHING,        SKILL_JEWELCRAFTING};
 
 std::list<uint32> PlayerbotFactory::classQuestIds;
 std::list<uint32> PlayerbotFactory::specialQuestIds;
@@ -260,7 +261,7 @@ bool PlayerbotFactory::HasGivenProfessions(Player* bot)
 }
 
 bool PlayerbotFactory::IsTrainerSpellAllowedForBot(Player* bot, Trainer::Trainer const* trainer,
-                                                     Trainer::Spell const* trainerSpell)
+                                                   Trainer::Spell const* trainerSpell)
 {
     if (!bot || !trainer || !trainerSpell)
         return false;
@@ -295,8 +296,7 @@ bool PlayerbotFactory::IsTrainerSpellAllowedForBot(Player* bot, Trainer::Trainer
             ++knownPrimarySkills;
     }
 
-    uint32 const maxPrimaryTradeSkills =
-        std::min<uint32>(2, sWorld->getIntConfig(CONFIG_MAX_PRIMARY_TRADE_SKILL));
+    uint32 const maxPrimaryTradeSkills = std::min<uint32>(2, sWorld->getIntConfig(CONFIG_MAX_PRIMARY_TRADE_SKILL));
     return knownPrimarySkills <= maxPrimaryTradeSkills && bot->HasSkill(skillId);
 }
 
@@ -320,22 +320,20 @@ bool PlayerbotFactory::IsCraftingTradeSkill(uint16 skillId)
 
 uint32 PlayerbotFactory::GetProfessionStarterSpell(uint16 skillId)
 {
-    static constexpr std::array<std::pair<uint16, uint32>, 14> ProfessionStarterSpells = {{
-        {SKILL_ALCHEMY, 2259},
-        {SKILL_BLACKSMITHING, 2018},
-        {SKILL_COOKING, 2550},
-        {SKILL_ENCHANTING, 7411},
-        {SKILL_ENGINEERING, 4036},
-        {SKILL_FIRST_AID, 3273},
-        {SKILL_FISHING, 7620},
-        {SKILL_HERBALISM, 2366},
-        {SKILL_INSCRIPTION, 45357},
-        {SKILL_JEWELCRAFTING, 25229},
-        {SKILL_LEATHERWORKING, 2108},
-        {SKILL_MINING, 2575},
-        {SKILL_SKINNING, 8613},
-        {SKILL_TAILORING, 3908}
-    }};
+    static constexpr std::array<std::pair<uint16, uint32>, 14> ProfessionStarterSpells = {{{SKILL_ALCHEMY, 2259},
+                                                                                           {SKILL_BLACKSMITHING, 2018},
+                                                                                           {SKILL_COOKING, 2550},
+                                                                                           {SKILL_ENCHANTING, 7411},
+                                                                                           {SKILL_ENGINEERING, 4036},
+                                                                                           {SKILL_FIRST_AID, 3273},
+                                                                                           {SKILL_FISHING, 7620},
+                                                                                           {SKILL_HERBALISM, 2366},
+                                                                                           {SKILL_INSCRIPTION, 45357},
+                                                                                           {SKILL_JEWELCRAFTING, 25229},
+                                                                                           {SKILL_LEATHERWORKING, 2108},
+                                                                                           {SKILL_MINING, 2575},
+                                                                                           {SKILL_SKINNING, 8613},
+                                                                                           {SKILL_TAILORING, 3908}}};
 
     for (auto const& [professionSkill, starterSpell] : ProfessionStarterSpells)
     {
@@ -403,16 +401,11 @@ std::vector<PlayerbotFactory::WeightedProfessionPair> PlayerbotFactory::GetClass
 
 std::vector<PlayerbotFactory::WeightedProfessionPair> PlayerbotFactory::GetRandomProfessionPairs()
 {
-    return {{SKILL_MINING, SKILL_BLACKSMITHING, 20},
-            {SKILL_MINING, SKILL_ENGINEERING, 18},
-            {SKILL_MINING, SKILL_JEWELCRAFTING, 16},
-            {SKILL_SKINNING, SKILL_LEATHERWORKING, 18},
-            {SKILL_HERBALISM, SKILL_ALCHEMY, 18},
-            {SKILL_HERBALISM, SKILL_INSCRIPTION, 14},
-            {SKILL_TAILORING, SKILL_ENCHANTING, 10},
-            {SKILL_HERBALISM, SKILL_MINING, 6},
-            {SKILL_HERBALISM, SKILL_SKINNING, 5},
-            {SKILL_MINING, SKILL_SKINNING, 5}};
+    return {{SKILL_MINING, SKILL_BLACKSMITHING, 20}, {SKILL_MINING, SKILL_ENGINEERING, 18},
+            {SKILL_MINING, SKILL_JEWELCRAFTING, 16}, {SKILL_SKINNING, SKILL_LEATHERWORKING, 18},
+            {SKILL_HERBALISM, SKILL_ALCHEMY, 18},    {SKILL_HERBALISM, SKILL_INSCRIPTION, 14},
+            {SKILL_TAILORING, SKILL_ENCHANTING, 10}, {SKILL_HERBALISM, SKILL_MINING, 6},
+            {SKILL_HERBALISM, SKILL_SKINNING, 5},    {SKILL_MINING, SKILL_SKINNING, 5}};
 }
 
 std::pair<uint16, uint16> PlayerbotFactory::ChooseProfessionPair(
@@ -500,8 +493,8 @@ uint16 PlayerbotFactory::ChooseSingleProfession(std::vector<WeightedProfessionPa
     return selectedPool->back().first;
 }
 
-uint16 PlayerbotFactory::ChooseComplementaryProfession(
-    std::vector<WeightedProfessionPair> const& professionPairs, uint16 existingSkill)
+uint16 PlayerbotFactory::ChooseComplementaryProfession(std::vector<WeightedProfessionPair> const& professionPairs,
+                                                       uint16 existingSkill)
 {
     std::vector<std::pair<uint16, uint32>> candidates;
     uint32 totalWeight = 0;
@@ -552,10 +545,7 @@ uint16 PlayerbotFactory::ChooseComplementaryProfession(
     return candidates.back().first;
 }
 
-uint32 PlayerbotFactory::GetStoredOrRandomValue(Player* bot,
-                                                std::string const& key,
-                                                uint32 minValue,
-                                                uint32 maxValue)
+uint32 PlayerbotFactory::GetStoredOrRandomValue(Player* bot, std::string const& key, uint32 minValue, uint32 maxValue)
 {
     uint32 value = sRandomPlayerbotMgr.GetValue(bot, key);
     if (value < minValue || value > maxValue)
@@ -578,8 +568,7 @@ bool PlayerbotFactory::HasAnySpell(Player* bot, std::vector<uint32> const& spell
     return false;
 }
 
-bool PlayerbotFactory::LearnProfessionSpecialization(Player* bot,
-                                                     ProfessionSpecializationSpell knownSpell,
+bool PlayerbotFactory::LearnProfessionSpecialization(Player* bot, ProfessionSpecializationSpell knownSpell,
                                                      ProfessionSpecializationSpell learnSpell)
 {
     uint32 const knownSpellId = static_cast<uint32>(knownSpell);
@@ -663,24 +652,24 @@ void PlayerbotFactory::Init()
     uint32 maxStoreSize = sSpellMgr->GetSpellInfoStoreSize();
     for (uint32 id = 1; id < maxStoreSize; ++id)
     {
-        if (id == 7218 || id == 19927 || id == 44119 || id == 47147 || id == 47181 ||
-            id == 47242 || id == 50358 || id == 52639) // Test Enchants
+        if (id == 7218 || id == 19927 || id == 44119 || id == 47147 || id == 47181 || id == 47242 || id == 50358 ||
+            id == 52639)  // Test Enchants
             continue;
 
-        if (id == 35791 || id == 39405) // Grandfathered TBC Enchants
+        if (id == 35791 || id == 39405)  // Grandfathered TBC Enchants
             continue;
 
-        if (id == 15463 || id == 15490) // Legendary Arcane Amalgamation
+        if (id == 15463 || id == 15490)  // Legendary Arcane Amalgamation
             continue;
 
-        if (id == 29467 || id == 29475 || id == 29480 || id == 29483) // Naxx40 Sapphiron Shoulder Enchants
+        if (id == 29467 || id == 29475 || id == 29480 || id == 29483)  // Naxx40 Sapphiron Shoulder Enchants
             continue;
 
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(id);
         if (!spellInfo)
             continue;
 
-        //uint32 requiredLevel = spellInfo->BaseLevel; //not used, line marked for removal.
+        // uint32 requiredLevel = spellInfo->BaseLevel; //not used, line marked for removal.
 
         for (uint8 j = 0; j < MAX_SPELL_EFFECTS; ++j)
         {
@@ -733,7 +722,7 @@ void PlayerbotFactory::Init()
 
         if (sRandomItemMgr.IsInternalItem(proto))
         {
-           continue;
+            continue;
         }
 
         if (!sGemPropertiesStore.LookupEntry(proto->GemProperties))
@@ -790,7 +779,11 @@ void PlayerbotFactory::BuildCcBreakTrinketCache()
         return;
     }
 
-    struct CcItem { uint32 itemId; uint16 itemLevel; };
+    struct CcItem
+    {
+        uint32 itemId;
+        uint16 itemLevel;
+    };
     std::vector<CcItem> tmp;
     do
     {
@@ -798,9 +791,7 @@ void PlayerbotFactory::BuildCcBreakTrinketCache()
         tmp.push_back({f[0].Get<uint32>(), f[1].Get<uint16>()});
     } while (result->NextRow());
 
-    std::sort(tmp.begin(), tmp.end(), [](CcItem const& a, CcItem const& b) {
-        return a.itemLevel > b.itemLevel;
-    });
+    std::sort(tmp.begin(), tmp.end(), [](CcItem const& a, CcItem const& b) { return a.itemLevel > b.itemLevel; });
     for (auto& c : tmp)
         ccBreakTrinketCache.push_back(c.itemId);
 
@@ -871,15 +862,14 @@ void PlayerbotFactory::Prepare()
 void PlayerbotFactory::Randomize(bool incremental)
 {
     LOG_DEBUG("playerbots", "{} randomizing {} (level {} class = {})...", (incremental ? "Incremental" : "Full"),
-             bot->GetName().c_str(), level, bot->getClass());
+              bot->GetName().c_str(), level, bot->getClass());
     // LOG_DEBUG("playerbots", "Preparing to {} randomize...", (incremental ? "incremental" : "full"));
     uint32 oldLevel = bot->GetLevel();
     Prepare();
     LOG_DEBUG("playerbots", "Resetting player...");
     std::optional<PerfMonitorOperation> pmo(std::in_place, PERF_MON_RNDBOT, "PlayerbotFactory_Reset");
 
-    if (!sPlayerbotAIConfig.EquipAndSpecPersistence ||
-        level < uint32(sPlayerbotAIConfig.EquipAndSpecPersistenceLevel))
+    if (!sPlayerbotAIConfig.EquipAndSpecPersistence || level < uint32(sPlayerbotAIConfig.EquipAndSpecPersistenceLevel))
     {
         bot->resetTalents(true);
     }
@@ -1151,8 +1141,8 @@ void PlayerbotFactory::InitConsumables()
         {
             if (specTab == PRIEST_TAB_SHADOW)
             {
-                std::vector<uint32> wizard_oils = {
-                    BRILLIANT_WIZARD_OIL, SUPERIOR_WIZARD_OIL, WIZARD_OIL, LESSER_WIZARD_OIL, MINOR_WIZARD_OIL };
+                std::vector<uint32> wizard_oils = {BRILLIANT_WIZARD_OIL, SUPERIOR_WIZARD_OIL, WIZARD_OIL,
+                                                   LESSER_WIZARD_OIL, MINOR_WIZARD_OIL};
                 for (uint32 itemId : wizard_oils)
                 {
                     ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
@@ -1164,8 +1154,8 @@ void PlayerbotFactory::InitConsumables()
             }
             else
             {
-                std::vector<uint32> mana_oils = {
-                    BRILLIANT_MANA_OIL, SUPERIOR_MANA_OIL, LESSER_MANA_OIL, MINOR_MANA_OIL };
+                std::vector<uint32> mana_oils = {BRILLIANT_MANA_OIL, SUPERIOR_MANA_OIL, LESSER_MANA_OIL,
+                                                 MINOR_MANA_OIL};
                 for (uint32 itemId : mana_oils)
                 {
                     ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
@@ -1179,8 +1169,8 @@ void PlayerbotFactory::InitConsumables()
         }
         case CLASS_MAGE:
         {
-            std::vector<uint32> wizard_oils = {
-                BRILLIANT_WIZARD_OIL, SUPERIOR_WIZARD_OIL, WIZARD_OIL, LESSER_WIZARD_OIL, MINOR_WIZARD_OIL };
+            std::vector<uint32> wizard_oils = {BRILLIANT_WIZARD_OIL, SUPERIOR_WIZARD_OIL, WIZARD_OIL, LESSER_WIZARD_OIL,
+                                               MINOR_WIZARD_OIL};
             for (uint32 itemId : wizard_oils)
             {
                 ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
@@ -1195,8 +1185,8 @@ void PlayerbotFactory::InitConsumables()
         {
             if (specTab == DRUID_TAB_BALANCE)
             {
-                std::vector<uint32> wizard_oils = {
-                    BRILLIANT_WIZARD_OIL, SUPERIOR_WIZARD_OIL, WIZARD_OIL, LESSER_WIZARD_OIL, MINOR_WIZARD_OIL };
+                std::vector<uint32> wizard_oils = {BRILLIANT_WIZARD_OIL, SUPERIOR_WIZARD_OIL, WIZARD_OIL,
+                                                   LESSER_WIZARD_OIL, MINOR_WIZARD_OIL};
                 for (uint32 itemId : wizard_oils)
                 {
                     ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
@@ -1208,12 +1198,13 @@ void PlayerbotFactory::InitConsumables()
             }
             else if (specTab == DRUID_TAB_FERAL)
             {
-                std::vector<uint32> sharpening_stones = {
-                    ADAMANTITE_SHARPENING_STONE, FEL_SHARPENING_STONE, DENSE_SHARPENING_STONE, SOLID_SHARPENING_STONE,
-                    HEAVY_SHARPENING_STONE, COARSE_SHARPENING_STONE, ROUGH_SHARPENING_STONE };
-                std::vector<uint32> weightstones = {
-                    ADAMANTITE_WEIGHTSTONE, FEL_WEIGHTSTONE, DENSE_WEIGHTSTONE, SOLID_WEIGHTSTONE,
-                    HEAVY_WEIGHTSTONE, COARSE_WEIGHTSTONE, ROUGH_WEIGHTSTONE };
+                std::vector<uint32> sharpening_stones = {ADAMANTITE_SHARPENING_STONE, FEL_SHARPENING_STONE,
+                                                         DENSE_SHARPENING_STONE,      SOLID_SHARPENING_STONE,
+                                                         HEAVY_SHARPENING_STONE,      COARSE_SHARPENING_STONE,
+                                                         ROUGH_SHARPENING_STONE};
+                std::vector<uint32> weightstones = {ADAMANTITE_WEIGHTSTONE, FEL_WEIGHTSTONE,   DENSE_WEIGHTSTONE,
+                                                    SOLID_WEIGHTSTONE,      HEAVY_WEIGHTSTONE, COARSE_WEIGHTSTONE,
+                                                    ROUGH_WEIGHTSTONE};
                 for (uint32 itemId : sharpening_stones)
                 {
                     ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
@@ -1233,8 +1224,8 @@ void PlayerbotFactory::InitConsumables()
             }
             else
             {
-                std::vector<uint32> mana_oils = {
-                    BRILLIANT_MANA_OIL, SUPERIOR_MANA_OIL, LESSER_MANA_OIL, MINOR_MANA_OIL };
+                std::vector<uint32> mana_oils = {BRILLIANT_MANA_OIL, SUPERIOR_MANA_OIL, LESSER_MANA_OIL,
+                                                 MINOR_MANA_OIL};
                 for (uint32 itemId : mana_oils)
                 {
                     ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
@@ -1250,8 +1241,8 @@ void PlayerbotFactory::InitConsumables()
         {
             if (specTab == PALADIN_TAB_HOLY)
             {
-                std::vector<uint32> mana_oils = {
-                    BRILLIANT_MANA_OIL, SUPERIOR_MANA_OIL, LESSER_MANA_OIL, MINOR_MANA_OIL };
+                std::vector<uint32> mana_oils = {BRILLIANT_MANA_OIL, SUPERIOR_MANA_OIL, LESSER_MANA_OIL,
+                                                 MINOR_MANA_OIL};
                 for (uint32 itemId : mana_oils)
                 {
                     ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
@@ -1263,12 +1254,13 @@ void PlayerbotFactory::InitConsumables()
             }
             else
             {
-                std::vector<uint32> sharpening_stones = {
-                    ADAMANTITE_SHARPENING_STONE, FEL_SHARPENING_STONE, DENSE_SHARPENING_STONE, SOLID_SHARPENING_STONE,
-                    HEAVY_SHARPENING_STONE, COARSE_SHARPENING_STONE, ROUGH_SHARPENING_STONE };
-                std::vector<uint32> weightstones = {
-                    ADAMANTITE_WEIGHTSTONE, FEL_WEIGHTSTONE, DENSE_WEIGHTSTONE, SOLID_WEIGHTSTONE,
-                    HEAVY_WEIGHTSTONE, COARSE_WEIGHTSTONE, ROUGH_WEIGHTSTONE };
+                std::vector<uint32> sharpening_stones = {ADAMANTITE_SHARPENING_STONE, FEL_SHARPENING_STONE,
+                                                         DENSE_SHARPENING_STONE,      SOLID_SHARPENING_STONE,
+                                                         HEAVY_SHARPENING_STONE,      COARSE_SHARPENING_STONE,
+                                                         ROUGH_SHARPENING_STONE};
+                std::vector<uint32> weightstones = {ADAMANTITE_WEIGHTSTONE, FEL_WEIGHTSTONE,   DENSE_WEIGHTSTONE,
+                                                    SOLID_WEIGHTSTONE,      HEAVY_WEIGHTSTONE, COARSE_WEIGHTSTONE,
+                                                    ROUGH_WEIGHTSTONE};
                 for (uint32 itemId : sharpening_stones)
                 {
                     ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
@@ -1293,11 +1285,11 @@ void PlayerbotFactory::InitConsumables()
         case CLASS_DEATH_KNIGHT:
         {
             std::vector<uint32> sharpening_stones = {
-                ADAMANTITE_SHARPENING_STONE, FEL_SHARPENING_STONE, DENSE_SHARPENING_STONE, SOLID_SHARPENING_STONE,
-                HEAVY_SHARPENING_STONE, COARSE_SHARPENING_STONE, ROUGH_SHARPENING_STONE };
-            std::vector<uint32> weightstones = {
-                ADAMANTITE_WEIGHTSTONE, FEL_WEIGHTSTONE, DENSE_WEIGHTSTONE, SOLID_WEIGHTSTONE,
-                HEAVY_WEIGHTSTONE, COARSE_WEIGHTSTONE, ROUGH_WEIGHTSTONE };
+                ADAMANTITE_SHARPENING_STONE, FEL_SHARPENING_STONE,    DENSE_SHARPENING_STONE, SOLID_SHARPENING_STONE,
+                HEAVY_SHARPENING_STONE,      COARSE_SHARPENING_STONE, ROUGH_SHARPENING_STONE};
+            std::vector<uint32> weightstones = {ADAMANTITE_WEIGHTSTONE, FEL_WEIGHTSTONE,   DENSE_WEIGHTSTONE,
+                                                SOLID_WEIGHTSTONE,      HEAVY_WEIGHTSTONE, COARSE_WEIGHTSTONE,
+                                                ROUGH_WEIGHTSTONE};
             for (uint32 itemId : sharpening_stones)
             {
                 ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
@@ -1318,12 +1310,12 @@ void PlayerbotFactory::InitConsumables()
         }
         case CLASS_ROGUE:
         {
-            std::vector<uint32> instant_poisons = {
-                INSTANT_POISON_IX, INSTANT_POISON_VIII, INSTANT_POISON_VII, INSTANT_POISON_VI, INSTANT_POISON_V,
-                INSTANT_POISON_IV, INSTANT_POISON_III, INSTANT_POISON_II, INSTANT_POISON };
-            std::vector<uint32> deadly_poisons = {
-                DEADLY_POISON_IX, DEADLY_POISON_VIII, DEADLY_POISON_VII, DEADLY_POISON_VI, DEADLY_POISON_V,
-                DEADLY_POISON_IV, DEADLY_POISON_III, DEADLY_POISON_II, DEADLY_POISON };
+            std::vector<uint32> instant_poisons = {INSTANT_POISON_IX,  INSTANT_POISON_VIII, INSTANT_POISON_VII,
+                                                   INSTANT_POISON_VI,  INSTANT_POISON_V,    INSTANT_POISON_IV,
+                                                   INSTANT_POISON_III, INSTANT_POISON_II,   INSTANT_POISON};
+            std::vector<uint32> deadly_poisons = {DEADLY_POISON_IX,  DEADLY_POISON_VIII, DEADLY_POISON_VII,
+                                                  DEADLY_POISON_VI,  DEADLY_POISON_V,    DEADLY_POISON_IV,
+                                                  DEADLY_POISON_III, DEADLY_POISON_II,   DEADLY_POISON};
             if (ItemTemplate const* proto = sObjectMgr->GetItemTemplate(CRIPPLING_POISON);
                 proto && proto->RequiredLevel <= level)
                 items.push_back({CRIPPLING_POISON, 20});
@@ -1407,8 +1399,7 @@ void PlayerbotFactory::InitPetTalents()
         spells[talentInfo->Row].push_back(talentInfo);
     }
 
-    std::vector<std::vector<uint32>> order =
-        sPlayerbotAIConfig.ParsedHunterPetLinkOrder[pet_family->petTalentType][20];
+    std::vector<std::vector<uint32>> order = sPlayerbotAIConfig.ParsedHunterPetLinkOrder[pet_family->petTalentType][20];
     uint32 maxTalentPoints = pet->GetMaxTalentPointsForLevel(pet->GetLevel());
 
     if (order.empty())
@@ -1431,7 +1422,8 @@ void PlayerbotFactory::InitPetTalents()
                 int index = urand(0, spells_row.size() - 1);
                 TalentEntry const* talentInfo = spells_row[index];
                 int maxRank = 0;
-                for (uint32 rank = 0; rank < std::min((uint32)MAX_TALENT_RANK, (uint32)pet->GetFreeTalentPoints()); ++rank)
+                for (uint32 rank = 0; rank < std::min((uint32)MAX_TALENT_RANK, (uint32)pet->GetFreeTalentPoints());
+                     ++rank)
                 {
                     uint32 spellId = talentInfo->RankID[rank];
                     if (!spellId)
@@ -1579,7 +1571,7 @@ void PlayerbotFactory::InitPet()
                 continue;
             if (bot->GetPetStable() && bot->GetPetStable()->CurrentPet)
             {
-                auto petGuid = bot->GetPetStable()->CurrentPet.value(); // To correct the build warnin in VS
+                auto petGuid = bot->GetPetStable()->CurrentPet.value();  // To correct the build warnin in VS
                 // bot->GetPetStable()->CurrentPet.value();
                 // bot->GetPetStable()->CurrentPet.reset();
                 bot->RemovePet(nullptr, PET_SAVE_AS_CURRENT);
@@ -1692,7 +1684,7 @@ void PlayerbotFactory::ClearSpells()
     for (PlayerSpellMap::iterator itr = bot->GetSpellMap().begin(); itr != bot->GetSpellMap().end(); ++itr)
     {
         uint32 spellId = itr->first;
-        //const SpellInfo* spellInfo = sSpellMgr->GetSpellInfo(spellId); //not used, line marked for removal.
+        // const SpellInfo* spellInfo = sSpellMgr->GetSpellInfo(spellId); //not used, line marked for removal.
         if (itr->second->State == PLAYERSPELL_REMOVED)
         {
             continue;
@@ -1747,7 +1739,6 @@ void PlayerbotFactory::ResetQuests()
 
         bot->RemoveRewardedQuest(entry);
         bot->RemoveActiveQuest(entry, false);
-
     }
 }
 
@@ -1855,8 +1846,7 @@ uint32 PlayerbotFactory::GetFirstLevelAfterLeveling()
 bool PlayerbotFactory::ChoosesNewBuildAfterLeveling() const
 {
     uint8 const cls = bot->getClass();
-    bool const canHeal =
-        cls == CLASS_PALADIN || cls == CLASS_PRIEST || cls == CLASS_SHAMAN || cls == CLASS_DRUID;
+    bool const canHeal = cls == CLASS_PALADIN || cls == CLASS_PRIEST || cls == CLASS_SHAMAN || cls == CLASS_DRUID;
     return canHeal && sPlayerbotAIConfig.LevelingHealers >= 0 && bot->GetLevel() == GetFirstLevelAfterLeveling() &&
            sRandomPlayerbotMgr.IsRandomBot(bot);
 }
@@ -2270,8 +2260,8 @@ bool PlayerbotFactory::CanEquipItem(ItemTemplate const* proto)
 // From cmangos: a random common shirt.
 void PlayerbotFactory::InitShirt()
 {
-    constexpr uint32 SHIRTS[] = {38,   45,   49,   53,   2105, 2575,  2576,  2577,  2579,  2587, 4330,
-                                 4332, 4333, 4334, 4335, 4336, 6795,  6796,  10034, 10052, 10054, 10055, 10056};
+    constexpr uint32 SHIRTS[] = {38,   45,   49,   53,   2105, 2575, 2576,  2577,  2579,  2587,  4330, 4332,
+                                 4333, 4334, 4335, 4336, 6795, 6796, 10034, 10052, 10054, 10055, 10056};
     if (!sRandomPlayerbotMgr.IsRandomBot(bot) || bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_BODY))
         return;
 
@@ -2287,7 +2277,8 @@ void PlayerbotFactory::InitEquipment(bool incremental, bool second_chance)
     if (level < 5)
     {
         // original items
-        if (CharStartOutfitEntry const* oEntry = GetCharStartOutfitEntry(bot->getRace(), bot->getClass(), bot->getGender()))
+        if (CharStartOutfitEntry const* oEntry =
+                GetCharStartOutfitEntry(bot->getRace(), bot->getClass(), bot->getGender()))
         {
             for (int j = 0; j < MAX_OUTFIT_ITEMS; ++j)
             {
@@ -2348,13 +2339,18 @@ void PlayerbotFactory::InitEquipment(bool incremental, bool second_chance)
         for (uint32 itemId : ccBreakTrinketCache)
         {
             ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
-            if (!proto) continue;
+            if (!proto)
+                continue;
             // Respect gear quality limit: trinket must not exceed itemQuality setting
-            if (static_cast<int32>(proto->Quality) > static_cast<int32>(itemQuality)) continue;
-            if (proto->RequiredLevel > level) continue;
-            if (!CanEquipItem(proto)) continue;
+            if (static_cast<int32>(proto->Quality) > static_cast<int32>(itemQuality))
+                continue;
+            if (proto->RequiredLevel > level)
+                continue;
+            if (!CanEquipItem(proto))
+                continue;
             uint16 dest;
-            if (!CanEquipUnseenItem(EQUIPMENT_SLOT_TRINKET1, dest, itemId)) continue;
+            if (!CanEquipUnseenItem(EQUIPMENT_SLOT_TRINKET1, dest, itemId))
+                continue;
             pvpTrinket1 = itemId;
             break;
         }
@@ -2398,15 +2394,16 @@ void PlayerbotFactory::InitEquipment(bool incremental, bool second_chance)
             if (oldItem)
             {
                 uint8 bagIndex = oldItem->GetBagSlot();
-                uint8 oldSlot  = oldItem->GetSlot();
-                uint8 dstBag   = NULL_BAG;
+                uint8 oldSlot = oldItem->GetSlot();
+                uint8 dstBag = NULL_BAG;
                 WorldPacket packet(CMSG_AUTOSTORE_BAG_ITEM, 3);
                 packet << bagIndex << oldSlot << dstBag;
                 WorldPackets::Item::AutoStoreBagItem nicePacket(std::move(packet));
                 nicePacket.Read();
                 bot->GetSession()->HandleAutoStoreBagItemOpcode(nicePacket);
                 oldItem = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
-                if (oldItem) continue;
+                if (oldItem)
+                    continue;
             }
             uint16 dest;
             if (CanEquipUnseenItem(slot, dest, pvpTrinket1))
@@ -2543,7 +2540,8 @@ void PlayerbotFactory::InitEquipment(bool incremental, bool second_chance)
 
             float cur_score = calculator.CalculateItem(newItemId, newItemProp, slot);
 
-            if (cur_score > 0.0f && proto && proto->Class == ITEM_CLASS_ARMOR && sPlayerbotAIConfig.PreferClassArmorType)
+            if (cur_score > 0.0f && proto && proto->Class == ITEM_CLASS_ARMOR &&
+                sPlayerbotAIConfig.PreferClassArmorType)
             {
                 uint8 preferredArmorType = GetPreferredArmorType(bot->getClass());
                 if (preferredArmorType != 0 && proto->SubClass == preferredArmorType)
@@ -2664,7 +2662,8 @@ void PlayerbotFactory::InitEquipment(bool incremental, bool second_chance)
 
                 float cur_score = calculator.CalculateItem(newItemId, newItemProp, slot);
 
-                if (cur_score > 0.0f && proto && proto->Class == ITEM_CLASS_ARMOR && sPlayerbotAIConfig.PreferClassArmorType)
+                if (cur_score > 0.0f && proto && proto->Class == ITEM_CLASS_ARMOR &&
+                    sPlayerbotAIConfig.PreferClassArmorType)
                 {
                     uint8 preferredArmorType = GetPreferredArmorType(bot->getClass());
                     if (preferredArmorType != 0 && proto->SubClass == preferredArmorType)
@@ -2765,8 +2764,7 @@ bool PlayerbotFactory::InitTradeSkills()
     if (!HasGivenProfessions(bot))
         return false;
 
-    uint32 const maxPrimaryTradeSkills =
-        std::min<uint32>(2, sWorld->getIntConfig(CONFIG_MAX_PRIMARY_TRADE_SKILL));
+    uint32 const maxPrimaryTradeSkills = std::min<uint32>(2, sWorld->getIntConfig(CONFIG_MAX_PRIMARY_TRADE_SKILL));
 
     uint16 firstSkill = sRandomPlayerbotMgr.GetValue(bot, "firstSkill");
     uint16 secondSkill = sRandomPlayerbotMgr.GetValue(bot, "secondSkill");
@@ -2781,9 +2779,8 @@ bool PlayerbotFactory::InitTradeSkills()
         sRandomPlayerbotMgr.SetValue(bot, "professionRollType", static_cast<uint32>(professionRollType));
     }
 
-    std::vector<WeightedProfessionPair> professionPairs = professionRollType == ProfessionRollType::Class
-                                                              ? GetClassProfessionPairs(bot)
-                                                              : GetRandomProfessionPairs();
+    std::vector<WeightedProfessionPair> professionPairs =
+        professionRollType == ProfessionRollType::Class ? GetClassProfessionPairs(bot) : GetRandomProfessionPairs();
 
     std::vector<uint16> knownPrimarySkills;
     for (uint32 tradeSkill : tradeSkills)
@@ -2803,9 +2800,7 @@ bool PlayerbotFactory::InitTradeSkills()
     };
 
     auto isKnownPrimarySkill = [&knownPrimarySkills](uint16 skillId)
-    {
-        return std::find(knownPrimarySkills.begin(), knownPrimarySkills.end(), skillId) != knownPrimarySkills.end();
-    };
+    { return std::find(knownPrimarySkills.begin(), knownPrimarySkills.end(), skillId) != knownPrimarySkills.end(); };
 
     // The bots of "addclass" once learned the first two professions of the trainers, and never used them.
     constexpr uint32 UNUSED_SKILL = 10;
@@ -2889,10 +2884,9 @@ bool PlayerbotFactory::InitTradeSkills()
             ++selectedPrimaryStarterSpells;
     }
 
-    bot->SetFreePrimaryProfessions(
-        static_cast<uint16>(maxPrimaryTradeSkills > selectedPrimaryStarterSpells
-                                ? maxPrimaryTradeSkills - selectedPrimaryStarterSpells
-                                : 0));
+    bot->SetFreePrimaryProfessions(static_cast<uint16>(maxPrimaryTradeSkills > selectedPrimaryStarterSpells
+                                                           ? maxPrimaryTradeSkills - selectedPrimaryStarterSpells
+                                                           : 0));
 
     bool hasNewProfession = false;
     for (uint16 skillId : skillsToLearn)
@@ -2911,10 +2905,8 @@ bool PlayerbotFactory::InitTradeSkills()
     for (uint16 skillId : skillsToLearn)
         SetRandomSkill(skillId);
 
-    bot->SetFreePrimaryProfessions(
-        static_cast<uint16>(maxPrimaryTradeSkills > primarySkills.size()
-                                ? maxPrimaryTradeSkills - primarySkills.size()
-                                : 0));
+    bot->SetFreePrimaryProfessions(static_cast<uint16>(
+        maxPrimaryTradeSkills > primarySkills.size() ? maxPrimaryTradeSkills - primarySkills.size() : 0));
 
     InitTradeSpecializations();
     return hasNewProfession;
@@ -2931,9 +2923,7 @@ void PlayerbotFactory::InitTradeSpecializations()
 
 bool PlayerbotFactory::InitAlchemySpecialization()
 {
-    if (!bot->HasSkill(SKILL_ALCHEMY) ||
-        bot->GetBaseSkillValue(SKILL_ALCHEMY) < 325 ||
-        bot->GetLevel() <= 67)
+    if (!bot->HasSkill(SKILL_ALCHEMY) || bot->GetBaseSkillValue(SKILL_ALCHEMY) < 325 || bot->GetLevel() <= 67)
         return false;
 
     if (HasAnySpell(bot, {static_cast<uint32>(ProfessionSpecializationSpell::Transmute),
@@ -2944,26 +2934,21 @@ bool PlayerbotFactory::InitAlchemySpecialization()
     switch (GetStoredOrRandomValue(bot, "alchemySpecialization", 1, 3))
     {
         case 1:
-            return LearnProfessionSpecialization(bot,
-                                                 ProfessionSpecializationSpell::Transmute,
+            return LearnProfessionSpecialization(bot, ProfessionSpecializationSpell::Transmute,
                                                  ProfessionSpecializationSpell::LearnTransmute);
         case 2:
-            return LearnProfessionSpecialization(bot,
-                                                 ProfessionSpecializationSpell::Elixir,
+            return LearnProfessionSpecialization(bot, ProfessionSpecializationSpell::Elixir,
                                                  ProfessionSpecializationSpell::LearnElixir);
         case 3:
         default:
-            return LearnProfessionSpecialization(bot,
-                                                 ProfessionSpecializationSpell::Potion,
+            return LearnProfessionSpecialization(bot, ProfessionSpecializationSpell::Potion,
                                                  ProfessionSpecializationSpell::LearnPotion);
     }
 }
 
 bool PlayerbotFactory::InitEngineeringSpecialization()
 {
-    if (!bot->HasSkill(SKILL_ENGINEERING) ||
-        bot->GetBaseSkillValue(SKILL_ENGINEERING) < 200 ||
-        bot->GetLevel() < 30)
+    if (!bot->HasSkill(SKILL_ENGINEERING) || bot->GetBaseSkillValue(SKILL_ENGINEERING) < 200 || bot->GetLevel() < 30)
         return false;
 
     if (HasAnySpell(bot, {static_cast<uint32>(ProfessionSpecializationSpell::Goblin),
@@ -2973,21 +2958,18 @@ bool PlayerbotFactory::InitEngineeringSpecialization()
     switch (GetStoredOrRandomValue(bot, "engineeringSpecialization", 1, 2))
     {
         case 1:
-            return LearnProfessionSpecialization(bot,
-                                                 ProfessionSpecializationSpell::Goblin,
+            return LearnProfessionSpecialization(bot, ProfessionSpecializationSpell::Goblin,
                                                  ProfessionSpecializationSpell::LearnGoblin);
         case 2:
         default:
-            return LearnProfessionSpecialization(bot,
-                                                 ProfessionSpecializationSpell::Gnomish,
+            return LearnProfessionSpecialization(bot, ProfessionSpecializationSpell::Gnomish,
                                                  ProfessionSpecializationSpell::LearnGnomish);
     }
 }
 
 bool PlayerbotFactory::InitLeatherworkingSpecialization()
 {
-    if (!bot->HasSkill(SKILL_LEATHERWORKING) ||
-        bot->GetBaseSkillValue(SKILL_LEATHERWORKING) < 225 ||
+    if (!bot->HasSkill(SKILL_LEATHERWORKING) || bot->GetBaseSkillValue(SKILL_LEATHERWORKING) < 225 ||
         bot->GetLevel() <= 40)
         return false;
 
@@ -2999,26 +2981,21 @@ bool PlayerbotFactory::InitLeatherworkingSpecialization()
     switch (GetStoredOrRandomValue(bot, "leatherSpecialization", 1, 3))
     {
         case 1:
-            return LearnProfessionSpecialization(bot,
-                                                 ProfessionSpecializationSpell::Dragon,
+            return LearnProfessionSpecialization(bot, ProfessionSpecializationSpell::Dragon,
                                                  ProfessionSpecializationSpell::LearnDragon);
         case 2:
-            return LearnProfessionSpecialization(bot,
-                                                 ProfessionSpecializationSpell::Elemental,
+            return LearnProfessionSpecialization(bot, ProfessionSpecializationSpell::Elemental,
                                                  ProfessionSpecializationSpell::LearnElemental);
         case 3:
         default:
-            return LearnProfessionSpecialization(bot,
-                                                 ProfessionSpecializationSpell::Tribal,
+            return LearnProfessionSpecialization(bot, ProfessionSpecializationSpell::Tribal,
                                                  ProfessionSpecializationSpell::LearnTribal);
     }
 }
 
 bool PlayerbotFactory::InitTailoringSpecialization()
 {
-    if (!bot->HasSkill(SKILL_TAILORING) ||
-        bot->GetBaseSkillValue(SKILL_TAILORING) < 350 ||
-        bot->GetLevel() <= 59)
+    if (!bot->HasSkill(SKILL_TAILORING) || bot->GetBaseSkillValue(SKILL_TAILORING) < 350 || bot->GetLevel() <= 59)
         return false;
 
     if (HasAnySpell(bot, {static_cast<uint32>(ProfessionSpecializationSpell::Spellfire),
@@ -3029,17 +3006,14 @@ bool PlayerbotFactory::InitTailoringSpecialization()
     switch (GetStoredOrRandomValue(bot, "tailorSpecialization", 1, 3))
     {
         case 1:
-            return LearnProfessionSpecialization(bot,
-                                                 ProfessionSpecializationSpell::Spellfire,
+            return LearnProfessionSpecialization(bot, ProfessionSpecializationSpell::Spellfire,
                                                  ProfessionSpecializationSpell::LearnSpellfire);
         case 2:
-            return LearnProfessionSpecialization(bot,
-                                                 ProfessionSpecializationSpell::Mooncloth,
+            return LearnProfessionSpecialization(bot, ProfessionSpecializationSpell::Mooncloth,
                                                  ProfessionSpecializationSpell::LearnMooncloth);
         case 3:
         default:
-            return LearnProfessionSpecialization(bot,
-                                                 ProfessionSpecializationSpell::Shadoweave,
+            return LearnProfessionSpecialization(bot, ProfessionSpecializationSpell::Shadoweave,
                                                  ProfessionSpecializationSpell::LearnShadoweave);
     }
 }
@@ -3048,8 +3022,7 @@ bool PlayerbotFactory::InitBlacksmithingSpecialization()
 {
     bool learnedSpecialization = false;
 
-    if (!bot->HasSkill(SKILL_BLACKSMITHING) ||
-        bot->GetBaseSkillValue(SKILL_BLACKSMITHING) < 225)
+    if (!bot->HasSkill(SKILL_BLACKSMITHING) || bot->GetBaseSkillValue(SKILL_BLACKSMITHING) < 225)
         return false;
 
     if (!bot->HasSpell(static_cast<uint32>(ProfessionSpecializationSpell::Armor)) &&
@@ -3058,22 +3031,19 @@ bool PlayerbotFactory::InitBlacksmithingSpecialization()
         switch (GetStoredOrRandomValue(bot, "blacksmithSpecialization", 1, 2))
         {
             case 1:
-                learnedSpecialization = LearnProfessionSpecialization(bot,
-                                                                      ProfessionSpecializationSpell::Armor,
+                learnedSpecialization = LearnProfessionSpecialization(bot, ProfessionSpecializationSpell::Armor,
                                                                       ProfessionSpecializationSpell::LearnArmor);
                 break;
             case 2:
             default:
-                learnedSpecialization = LearnProfessionSpecialization(bot,
-                                                                      ProfessionSpecializationSpell::Weapon,
+                learnedSpecialization = LearnProfessionSpecialization(bot, ProfessionSpecializationSpell::Weapon,
                                                                       ProfessionSpecializationSpell::LearnWeapon);
                 break;
         }
     }
 
     if (!bot->HasSpell(static_cast<uint32>(ProfessionSpecializationSpell::Weapon)) ||
-        bot->GetBaseSkillValue(SKILL_BLACKSMITHING) < 250 ||
-        bot->GetLevel() <= 49 ||
+        bot->GetBaseSkillValue(SKILL_BLACKSMITHING) < 250 || bot->GetLevel() <= 49 ||
         HasAnySpell(bot, {static_cast<uint32>(ProfessionSpecializationSpell::Hammer),
                           static_cast<uint32>(ProfessionSpecializationSpell::Axe),
                           static_cast<uint32>(ProfessionSpecializationSpell::Sword)}))
@@ -3082,17 +3052,14 @@ bool PlayerbotFactory::InitBlacksmithingSpecialization()
     switch (GetStoredOrRandomValue(bot, "blacksmithWeaponSpecialization", 1, 3))
     {
         case 1:
-            return LearnProfessionSpecialization(bot,
-                                                 ProfessionSpecializationSpell::Hammer,
+            return LearnProfessionSpecialization(bot, ProfessionSpecializationSpell::Hammer,
                                                  ProfessionSpecializationSpell::LearnHammer);
         case 2:
-            return LearnProfessionSpecialization(bot,
-                                                 ProfessionSpecializationSpell::Axe,
+            return LearnProfessionSpecialization(bot, ProfessionSpecializationSpell::Axe,
                                                  ProfessionSpecializationSpell::LearnAxe);
         case 3:
         default:
-            return LearnProfessionSpecialization(bot,
-                                                 ProfessionSpecializationSpell::Sword,
+            return LearnProfessionSpecialization(bot, ProfessionSpecializationSpell::Sword,
                                                  ProfessionSpecializationSpell::LearnSword);
     }
 }
@@ -3116,7 +3083,7 @@ void PlayerbotFactory::InitRiding()
 
 void PlayerbotFactory::InitSkills()
 {
-    //uint32 maxValue = level * 5; //not used, line marked for removal.
+    // uint32 maxValue = level * 5; //not used, line marked for removal.
     bot->UpdateSkillsForLevel();
     InitRiding();
 
@@ -3267,7 +3234,7 @@ void PlayerbotFactory::SetRandomSkill(uint16 id)
 
     // uint32 value = urand(maxValue - level, maxValue);
     uint32 value = maxValue;
-    //uint32 curValue = bot->GetSkillValue(id); //not used, line marked for removal.
+    // uint32 curValue = bot->GetSkillValue(id); //not used, line marked for removal.
 
     uint16 step = bot->GetSkillValue(id) ? bot->GetSkillStep(id) : 1;
 
@@ -3300,20 +3267,20 @@ std::vector<uint32> const& PlayerbotFactory::GetTrainerIds(Player* bot)
 
     uint8 const cls = bot->getClass();
     std::call_once(isSearched[cls],
-        [bot, &ids = trainerIds[cls]]()
-        {
-            for (auto const& [entry, creature] : *sObjectMgr->GetCreatureTemplates())
-            {
-                Trainer::Trainer* trainer = sObjectMgr->GetTrainer(entry);
-                if (!trainer)
-                    continue;
+                   [bot, &ids = trainerIds[cls]]()
+                   {
+                       for (auto const& [entry, creature] : *sObjectMgr->GetCreatureTemplates())
+                       {
+                           Trainer::Trainer* trainer = sObjectMgr->GetTrainer(entry);
+                           if (!trainer)
+                               continue;
 
-                Trainer::Type const type = trainer->GetTrainerType();
-                if (type == Trainer::Type::Tradeskill ||
-                    (type == Trainer::Type::Class && trainer->IsTrainerValidForPlayer(bot)))
-                    ids.push_back(entry);
-            }
-        });
+                           Trainer::Type const type = trainer->GetTrainerType();
+                           if (type == Trainer::Type::Tradeskill ||
+                               (type == Trainer::Type::Class && trainer->IsTrainerValidForPlayer(bot)))
+                               ids.push_back(entry);
+                       }
+                   });
 
     return trainerIds[cls];
 }
@@ -3325,21 +3292,22 @@ std::vector<std::vector<uint32>> const& PlayerbotFactory::GetTrainerGroups(Playe
 
     uint8 const cls = bot->getClass();
     std::call_once(isGrouped[cls],
-        [bot, &groups = trainerGroups[cls]]()
-        {
-            std::unordered_map<Trainer::Trainer const*, std::vector<uint32>> entries;
-            for (uint32 const trainerId : GetTrainerIds(bot))
-                entries[sObjectMgr->GetTrainer(trainerId)].push_back(trainerId);
+                   [bot, &groups = trainerGroups[cls]]()
+                   {
+                       std::unordered_map<Trainer::Trainer const*, std::vector<uint32>> entries;
+                       for (uint32 const trainerId : GetTrainerIds(bot))
+                           entries[sObjectMgr->GetTrainer(trainerId)].push_back(trainerId);
 
-            // Riding: not in the list of what a bot learns for nothing, because that goes with its level (InitRiding).
-            for (auto const& [entry, creature] : *sObjectMgr->GetCreatureTemplates())
-                if (Trainer::Trainer const* trainer = sObjectMgr->GetTrainer(entry);
-                    trainer && trainer->GetTrainerType() == Trainer::Type::Mount)
-                    entries[trainer].push_back(entry);
+                       // Riding: not in the list of what a bot learns for nothing, because that goes with its level
+                       // (InitRiding).
+                       for (auto const& [entry, creature] : *sObjectMgr->GetCreatureTemplates())
+                           if (Trainer::Trainer const* trainer = sObjectMgr->GetTrainer(entry);
+                               trainer && trainer->GetTrainerType() == Trainer::Type::Mount)
+                               entries[trainer].push_back(entry);
 
-            for (auto& [trainer, group] : entries)
-                groups.push_back(std::move(group));
-        });
+                       for (auto& [trainer, group] : entries)
+                           groups.push_back(std::move(group));
+                   });
 
     return trainerGroups[cls];
 }
@@ -3407,7 +3375,7 @@ void PlayerbotFactory::InitClassSpells()
             if (level >= 12)
                 bot->learnSpell(7328, false);  // Redemption
             if (level >= 20)
-                bot->learnSpell(5502, false); // Sense Undead
+                bot->learnSpell(5502, false);  // Sense Undead
             break;
         case CLASS_ROGUE:
             bot->learnSpell(1752, true);
@@ -3627,10 +3595,12 @@ void PlayerbotFactory::InitTalentsByTemplate(uint32 specTab)
         for (std::vector<uint32>& p : sPlayerbotAIConfig.ParsedSpecLinkOrder[cls][specIndex][level])
         {
             uint32 tab = p[0], row = p[1], col = p[2], lvl = p[3];
-            if (sPlayerbotAIConfig.LimitTalentsExpansion && bot->GetLevel() <= 60 && (row > 6 || (row == 6 && col != 1)))
+            if (sPlayerbotAIConfig.LimitTalentsExpansion && bot->GetLevel() <= 60 &&
+                (row > 6 || (row == 6 && col != 1)))
                 continue;
 
-            if (sPlayerbotAIConfig.LimitTalentsExpansion && bot->GetLevel() <= 70 && (row > 8 || (row == 8 && col != 1)))
+            if (sPlayerbotAIConfig.LimitTalentsExpansion && bot->GetLevel() <= 70 &&
+                (row > 8 || (row == 8 && col != 1)))
                 continue;
 
             uint32 talentID = 0;
@@ -3880,7 +3850,7 @@ void PlayerbotFactory::InitAmmo(bool destroysOld)
         case ITEM_SUBCLASS_WEAPON_CROSSBOW:
             subClass = ITEM_SUBCLASS_ARROW;
             break;
-        default: // invalid weapon type, nothing to do
+        default:  // invalid weapon type, nothing to do
             return;
     }
 
@@ -4069,11 +4039,11 @@ void PlayerbotFactory::InitMounts()
             break;
         default:
             if (bot->GetTeamId() == TEAM_HORDE)
-            { // Orc mounts
+            {  // Orc mounts
                 slow = {6654, 6653, 580};
                 fast = {23250, 23252, 23251};
             }
-            else // Human mounts
+            else  // Human mounts
             {
                 slow = {470, 6648, 458, 472};
                 fast = {23228, 23227, 23229};
@@ -4307,45 +4277,45 @@ void PlayerbotFactory::InitReagents()
     switch (bot->getClass())
     {
         case CLASS_DEATH_KNIGHT:
-        if (level >= 56)
-                items.push_back({37201, 40});   // Corpse Dust
+            if (level >= 56)
+                items.push_back({37201, 40});  // Corpse Dust
             break;
         case CLASS_DRUID:
             if (level >= 20 && level < 30)
-                items.push_back({17034, 20});   // Maple Seed
+                items.push_back({17034, 20});  // Maple Seed
             else if (level >= 30 && level < 40)
-                items.push_back({17035, 20});   // Stranglethorn Seed
+                items.push_back({17035, 20});  // Stranglethorn Seed
             else if (level >= 40 && level < 50)
-                items.push_back({17036, 20});   // Ashwood Seed
+                items.push_back({17036, 20});  // Ashwood Seed
             else if (level >= 50 && level < 60)
             {
-                items.push_back({17037, 20});   // Hornbeam Seed
-                items.push_back({17021, 20});   // Wild Berries
+                items.push_back({17037, 20});  // Hornbeam Seed
+                items.push_back({17021, 20});  // Wild Berries
             }
             else if (level >= 60 && level < 69)
             {
-                items.push_back({17038, 20});   // Ironwood Seed
-                items.push_back({17026, 20});   // Wild Thornroot
+                items.push_back({17038, 20});  // Ironwood Seed
+                items.push_back({17026, 20});  // Wild Thornroot
             }
             else if (level == 69)
             {
-                items.push_back({22147, 20});   // Flintweed Seed
-                items.push_back({17026, 20});   // Wild Thornroot
+                items.push_back({22147, 20});  // Flintweed Seed
+                items.push_back({17026, 20});  // Wild Thornroot
             }
             else if (level >= 70 && level < 79)
             {
-                items.push_back({22147, 20});   // Flintweed Seed
-                items.push_back({22148, 20});   // Wild Quillvine
+                items.push_back({22147, 20});  // Flintweed Seed
+                items.push_back({22148, 20});  // Wild Quillvine
             }
             else if (level == 79)
             {
-                items.push_back({44614, 20});   // Starleaf Seed
-                items.push_back({22148, 20});   // Wild Quillvine
+                items.push_back({44614, 20});  // Starleaf Seed
+                items.push_back({22148, 20});  // Wild Quillvine
             }
             else if (level >= 80)
             {
-                items.push_back({44614, 20});   // Starleaf Seed
-                items.push_back({44605, 20});   // Wild Spineleaf
+                items.push_back({44614, 20});  // Starleaf Seed
+                items.push_back({44605, 20});  // Wild Spineleaf
             }
             break;
         case CLASS_MAGE:
@@ -4358,7 +4328,7 @@ void PlayerbotFactory::InitReagents()
             break;
         case CLASS_PALADIN:
             if (level >= 52)
-                items.push_back({21177, 100});   // Symbol of Kings
+                items.push_back({21177, 100});  // Symbol of Kings
             break;
         case CLASS_PRIEST:
             if (level >= 48 && level < 56)
@@ -4398,7 +4368,8 @@ void PlayerbotFactory::InitReagents()
             {
                 ItemIds totemIds = {5175, 5176, 5177, 5178};
                 FindItemByIdsVisitor totemVisitor(totemIds);
-                IterateItems(&totemVisitor, (IterateItemsMask)(ITERATE_ITEMS_IN_BAGS | ITERATE_ITEMS_IN_EQUIP | ITERATE_ITEMS_IN_BANK));
+                IterateItems(&totemVisitor, (IterateItemsMask)(ITERATE_ITEMS_IN_BAGS | ITERATE_ITEMS_IN_EQUIP |
+                                                               ITERATE_ITEMS_IN_BANK));
                 for (Item* item : totemVisitor.GetResult())
                     bot->DestroyItem(item->GetBagSlot(), item->GetSlot(), true);
             }
@@ -4406,7 +4377,7 @@ void PlayerbotFactory::InitReagents()
             {
                 if (!hasRelic)
                     items.push_back({5178, 1});  // Air Totem
-                items.push_back({17030, 20});  // Ankh
+                items.push_back({17030, 20});    // Ankh
             }
             break;
         }
@@ -4467,7 +4438,7 @@ void PlayerbotFactory::InitReagents()
     }
 }
 
-void PlayerbotFactory::CleanupConsumables() // remove old consumables as part of randombot level-up maintenance
+void PlayerbotFactory::CleanupConsumables()  // remove old consumables as part of randombot level-up maintenance
 {
     std::vector<Item*> itemsToDelete;
 
@@ -4485,7 +4456,8 @@ void PlayerbotFactory::CleanupConsumables() // remove old consumables as part of
     for (Item* item : items)
     {
         ItemTemplate const* proto = item->GetTemplate();
-        if (!proto) continue;
+        if (!proto)
+            continue;
 
         // Remove ammo
         if (proto->Class == ITEM_CLASS_PROJECTILE)
@@ -4505,23 +4477,54 @@ void PlayerbotFactory::CleanupConsumables() // remove old consumables as part of
             itemsToDelete.push_back(item);
     }
 
-    std::set<uint32> idsToDelete = {
-        BRILLIANT_MANA_OIL, SUPERIOR_MANA_OIL, LESSER_MANA_OIL, MINOR_MANA_OIL,
-        BRILLIANT_WIZARD_OIL, SUPERIOR_WIZARD_OIL, WIZARD_OIL, LESSER_WIZARD_OIL, MINOR_WIZARD_OIL,
-        ADAMANTITE_SHARPENING_STONE, FEL_SHARPENING_STONE, DENSE_SHARPENING_STONE, SOLID_SHARPENING_STONE,
-        HEAVY_SHARPENING_STONE, COARSE_SHARPENING_STONE, ROUGH_SHARPENING_STONE,
-        ADAMANTITE_WEIGHTSTONE, FEL_WEIGHTSTONE, DENSE_WEIGHTSTONE, SOLID_WEIGHTSTONE,
-        HEAVY_WEIGHTSTONE, COARSE_WEIGHTSTONE, ROUGH_WEIGHTSTONE,
-        INSTANT_POISON_IX, INSTANT_POISON_VIII, INSTANT_POISON_VII, INSTANT_POISON_VI, INSTANT_POISON_V,
-        INSTANT_POISON_IV, INSTANT_POISON_III, INSTANT_POISON_II, INSTANT_POISON,
-        DEADLY_POISON_IX, DEADLY_POISON_VIII, DEADLY_POISON_VII, DEADLY_POISON_VI, DEADLY_POISON_V,
-        DEADLY_POISON_IV, DEADLY_POISON_III, DEADLY_POISON_II, DEADLY_POISON, CRIPPLING_POISON
-    };
+    std::set<uint32> idsToDelete = {BRILLIANT_MANA_OIL,
+                                    SUPERIOR_MANA_OIL,
+                                    LESSER_MANA_OIL,
+                                    MINOR_MANA_OIL,
+                                    BRILLIANT_WIZARD_OIL,
+                                    SUPERIOR_WIZARD_OIL,
+                                    WIZARD_OIL,
+                                    LESSER_WIZARD_OIL,
+                                    MINOR_WIZARD_OIL,
+                                    ADAMANTITE_SHARPENING_STONE,
+                                    FEL_SHARPENING_STONE,
+                                    DENSE_SHARPENING_STONE,
+                                    SOLID_SHARPENING_STONE,
+                                    HEAVY_SHARPENING_STONE,
+                                    COARSE_SHARPENING_STONE,
+                                    ROUGH_SHARPENING_STONE,
+                                    ADAMANTITE_WEIGHTSTONE,
+                                    FEL_WEIGHTSTONE,
+                                    DENSE_WEIGHTSTONE,
+                                    SOLID_WEIGHTSTONE,
+                                    HEAVY_WEIGHTSTONE,
+                                    COARSE_WEIGHTSTONE,
+                                    ROUGH_WEIGHTSTONE,
+                                    INSTANT_POISON_IX,
+                                    INSTANT_POISON_VIII,
+                                    INSTANT_POISON_VII,
+                                    INSTANT_POISON_VI,
+                                    INSTANT_POISON_V,
+                                    INSTANT_POISON_IV,
+                                    INSTANT_POISON_III,
+                                    INSTANT_POISON_II,
+                                    INSTANT_POISON,
+                                    DEADLY_POISON_IX,
+                                    DEADLY_POISON_VIII,
+                                    DEADLY_POISON_VII,
+                                    DEADLY_POISON_VI,
+                                    DEADLY_POISON_V,
+                                    DEADLY_POISON_IV,
+                                    DEADLY_POISON_III,
+                                    DEADLY_POISON_II,
+                                    DEADLY_POISON,
+                                    CRIPPLING_POISON};
 
     for (Item* item : items)
     {
         ItemTemplate const* proto = item->GetTemplate();
-        if (!proto) continue;
+        if (!proto)
+            continue;
 
         if (idsToDelete.find(proto->ItemId) != idsToDelete.end())
             itemsToDelete.push_back(item);
@@ -4576,7 +4579,8 @@ uint8 PlayerbotFactory::GetGlyphTab(Player* bot)
         // Marksmanship PvP (spec index 4): If the bot has the Concussive Barrage talent
         else if (bot->HasAura(SPELL_CONCUSSIVE_BARRAGE))
             tab = 4;
-        // Survival PvP (spec index 5): If the bot has the Entrapment talent and does NOT have the Concussive Barrage talent
+        // Survival PvP (spec index 5): If the bot has the Entrapment talent and does NOT have the Concussive Barrage
+        // talent
         else if (bot->HasAura(SPELL_ENTRAPMENT) && !bot->HasAura(SPELL_CONCUSSIVE_BARRAGE))
             tab = 5;
     }
@@ -4695,9 +4699,8 @@ uint8 PlayerbotFactory::GetGlyphTab(Player* bot)
 void PlayerbotFactory::InitGlyphs(bool increment)
 {
     bot->InitGlyphsForLevel();
-    if (!increment && botAI &&
-        botAI->GetAiObjectContext()->GetValue<bool>("custom_glyphs")->Get())
-        return;   // // Added for custom Glyphs - custom glyphs flag test
+    if (!increment && botAI && botAI->GetAiObjectContext()->GetValue<bool>("custom_glyphs")->Get())
+        return;  // // Added for custom Glyphs - custom glyphs flag test
 
     if (!increment)
     {
@@ -4759,7 +4762,7 @@ void PlayerbotFactory::InitGlyphs(bool increment)
     ItemTemplateContainer const* itemTemplates = sObjectMgr->GetItemTemplateStore();
     for (ItemTemplateContainer::const_iterator i = itemTemplates->begin(); i != itemTemplates->end(); ++i)
     {
-        //uint32 itemId = i->first; //not used, line marked for removal.
+        // uint32 itemId = i->first; //not used, line marked for removal.
         ItemTemplate const* proto = &i->second;
         if (!proto)
             continue;
@@ -4859,9 +4862,9 @@ void PlayerbotFactory::InitGlyphs(bool increment)
                 ids.push_back(id);
             }
 
-            //int maxCount = urand(0, 3); //not used, line marked for removal.
-            //int count = 0; //not used, line marked for removal.
-            //bool found = false; //not used, line marked for removal.
+            // int maxCount = urand(0, 3); //not used, line marked for removal.
+            // int count = 0; //not used, line marked for removal.
+            // bool found = false; //not used, line marked for removal.
             for (int attempts = 0; attempts < 15; ++attempts)
             {
                 uint32 index = urand(0, ids.size() - 1);
@@ -4879,7 +4882,7 @@ void PlayerbotFactory::InitGlyphs(bool increment)
                                                 ~(TRIGGERED_IGNORE_SHAPESHIFT | TRIGGERED_IGNORE_CASTER_AURASTATE)));
 
                 bot->SetGlyph(realSlot, id, true);
-                //found = true; //not used, line marked for removal.
+                // found = true; //not used, line marked for removal.
                 break;
             }
         }
@@ -4887,7 +4890,10 @@ void PlayerbotFactory::InitGlyphs(bool increment)
     bot->SendTalentsInfoData(false);
 }
 
-void PlayerbotFactory::CancelAuras() { bot->RemoveAllAuras(); }
+void PlayerbotFactory::CancelAuras()
+{
+    bot->RemoveAllAuras();
+}
 
 std::vector<uint32> PlayerbotFactory::GetProfessionTools(Player* bot)
 {
@@ -4930,7 +4936,7 @@ void PlayerbotFactory::InitInventorySkill()
 
 Item* PlayerbotFactory::StoreItem(uint32 itemId, uint32 count)
 {
-    //ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId); //not used, line marked for removal.
+    // ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId); //not used, line marked for removal.
     ItemPosCountVec sDest;
     InventoryResult msg = bot->CanStoreNewItem(INVENTORY_SLOT_BAG_0, NULL_SLOT, sDest, itemId, count);
     if (msg != EQUIP_ERR_OK)
@@ -4963,15 +4969,15 @@ void PlayerbotFactory::InitGuild()
     if (!guild)
     {
         if (!PlayerbotGuildMgr::instance().CreateGuild(bot, guildName))
-            LOG_ERROR("playerbots","Failed to create guild {} for bot {}", guildName, bot->GetName());
+            LOG_ERROR("playerbots", "Failed to create guild {} for bot {}", guildName, bot->GetName());
         return;
     }
     else
     {
-        if (guild->AddMember(bot->GetGUID(),urand(GR_OFFICER, GR_INITIATE)))
+        if (guild->AddMember(bot->GetGUID(), urand(GR_OFFICER, GR_INITIATE)))
             PlayerbotGuildMgr::instance().OnGuildUpdate(guild);
         else
-            LOG_ERROR("playerbots","Bot {} failed to join guild {}.", bot->GetName(), guildName);
+            LOG_ERROR("playerbots", "Bot {} failed to join guild {}.", bot->GetName(), guildName);
     }
     // add guild tabard
     if (bot->GetGuildId() && bot->GetLevel() > 9 && urand(0, 4) && !bot->HasItemCount(GUILD_TABARD, 1))
@@ -5368,25 +5374,27 @@ void PlayerbotFactory::InitKeyring()
     if (bot->GetLevel() < 70)
         return;
 
-    ReputationMgr& repMgr = bot->GetReputationMgr(); // Reference, use . instead of ->
+    ReputationMgr& repMgr = bot->GetReputationMgr();  // Reference, use . instead of ->
 
     std::vector<std::pair<uint32, uint32>> keysToCheck;
 
     // Reputation-based Keys (Honored requirement)
     if (repMgr.GetRank(sFactionStore.LookupEntry(1011)) >= REP_HONORED && !bot->HasItemCount(30633, 1))
-        keysToCheck.emplace_back(1011, 30633); // Lower City - Auchenai Key
+        keysToCheck.emplace_back(1011, 30633);  // Lower City - Auchenai Key
     if (repMgr.GetRank(sFactionStore.LookupEntry(942)) >= REP_HONORED && !bot->HasItemCount(30623, 1))
-        keysToCheck.emplace_back(942, 30623); // Cenarion Expedition - Reservoir Key
+        keysToCheck.emplace_back(942, 30623);  // Cenarion Expedition - Reservoir Key
     if (repMgr.GetRank(sFactionStore.LookupEntry(989)) >= REP_HONORED && !bot->HasItemCount(30635, 1))
-        keysToCheck.emplace_back(989, 30635); // Keepers of Time - Key of Time
+        keysToCheck.emplace_back(989, 30635);  // Keepers of Time - Key of Time
     if (repMgr.GetRank(sFactionStore.LookupEntry(935)) >= REP_HONORED && !bot->HasItemCount(30634, 1))
-        keysToCheck.emplace_back(935, 30634); // The Sha'tar - Warpforged Key
+        keysToCheck.emplace_back(935, 30634);  // The Sha'tar - Warpforged Key
 
     // Faction-specific Keys (Honored requirement)
-    if (bot->GetTeamId() == TEAM_ALLIANCE && repMgr.GetRank(sFactionStore.LookupEntry(946)) >= REP_HONORED && !bot->HasItemCount(30622, 1))
-        keysToCheck.emplace_back(946, 30622); // Honor Hold - Flamewrought Key (Alliance)
-    if (bot->GetTeamId() == TEAM_HORDE && repMgr.GetRank(sFactionStore.LookupEntry(947)) >= REP_HONORED && !bot->HasItemCount(30637, 1))
-        keysToCheck.emplace_back(947, 30637); // Thrallmar - Flamewrought Key (Horde)
+    if (bot->GetTeamId() == TEAM_ALLIANCE && repMgr.GetRank(sFactionStore.LookupEntry(946)) >= REP_HONORED &&
+        !bot->HasItemCount(30622, 1))
+        keysToCheck.emplace_back(946, 30622);  // Honor Hold - Flamewrought Key (Alliance)
+    if (bot->GetTeamId() == TEAM_HORDE && repMgr.GetRank(sFactionStore.LookupEntry(947)) >= REP_HONORED &&
+        !bot->HasItemCount(30637, 1))
+        keysToCheck.emplace_back(947, 30637);  // Thrallmar - Flamewrought Key (Horde)
 
     // Keys that do not require Rep or Faction
     // Shattered Halls Key, Shadow Labyrinth Key, Key to the Arcatraz, Master's Key
@@ -5403,7 +5411,7 @@ void PlayerbotFactory::InitKeyring()
         uint32 keyId = keyPair.second;
         if (keyId > 0)
         {
-            if (Item* newItem = StoreNewItemInInventorySlot(bot,keyId, 1))
+            if (Item* newItem = StoreNewItemInInventorySlot(bot, keyId, 1))
             {
                 newItem->AddToUpdateQueueOf(bot);
             }
@@ -5416,23 +5424,23 @@ void PlayerbotFactory::InitReputation()
         return;
 
     if (bot->GetLevel() < 70)
-        return; // Only apply for level 70+ bots
+        return;  // Only apply for level 70+ bots
 
     ReputationMgr& repMgr = bot->GetReputationMgr();
 
     // List of factions that require Honored reputation for heroic keys
     std::vector<uint32> factions = {
-        1011, // Lower City
-        942,  // Cenarion Expedition
-        989,  // Keepers of Time
-        935   // The Sha'tar
+        1011,  // Lower City
+        942,   // Cenarion Expedition
+        989,   // Keepers of Time
+        935    // The Sha'tar
     };
 
     // Add faction-specific reputation
     if (bot->GetTeamId() == TEAM_ALLIANCE)
-        factions.push_back(946); // Honor Hold (Alliance)
+        factions.push_back(946);  // Honor Hold (Alliance)
     else if (bot->GetTeamId() == TEAM_HORDE)
-        factions.push_back(947); // Thrallmar (Horde)
+        factions.push_back(947);  // Thrallmar (Horde)
 
     // Set reputation to Honored for each required faction
     for (uint32 factionId : factions)
@@ -5459,7 +5467,7 @@ void PlayerbotFactory::InitAttunementQuests()
 {
     uint32 level = bot->GetLevel();
     if (level < 55)
-        return; // Only apply for level 55+ bots
+        return;  // Only apply for level 55+ bots
 
     uint32 currentXP = bot->GetUInt32Value(PLAYER_XP);
 
@@ -5473,7 +5481,7 @@ void PlayerbotFactory::InitAttunementQuests()
         {
             QuestStatus questStatus = bot->GetQuestStatus(questId);
 
-            if (questStatus == QUEST_STATUS_NONE) // Quest not yet taken/completed
+            if (questStatus == QUEST_STATUS_NONE)  // Quest not yet taken/completed
             {
                 questsToComplete.push_back(questId);
             }

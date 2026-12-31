@@ -138,16 +138,9 @@ std::vector<uint32> const vFlagsAV = {
     BG_AV_OBJECTID_BANNER_CONT_H_B, BG_AV_OBJECTID_BANNER_CONT_H, BG_AV_OBJECTID_BANNER_SNOWFALL_N};
 
 std::vector<uint32> const vFlagsAB = {
-    BG_AB_OBJECTID_BANNER_A,
-    BG_AB_OBJECTID_BANNER_CONT_A,
-    BG_AB_OBJECTID_BANNER_H,
-    BG_AB_OBJECTID_BANNER_CONT_H,
-    BG_AB_OBJECTID_NODE_BANNER_0,
-    BG_AB_OBJECTID_NODE_BANNER_1,
-    BG_AB_OBJECTID_NODE_BANNER_2,
-    BG_AB_OBJECTID_NODE_BANNER_3,
-    BG_AB_OBJECTID_NODE_BANNER_4
-};
+    BG_AB_OBJECTID_BANNER_A,      BG_AB_OBJECTID_BANNER_CONT_A, BG_AB_OBJECTID_BANNER_H,
+    BG_AB_OBJECTID_BANNER_CONT_H, BG_AB_OBJECTID_NODE_BANNER_0, BG_AB_OBJECTID_NODE_BANNER_1,
+    BG_AB_OBJECTID_NODE_BANNER_2, BG_AB_OBJECTID_NODE_BANNER_3, BG_AB_OBJECTID_NODE_BANNER_4};
 
 std::vector<uint32> const vFlagsWS = {BG_OBJECT_A_FLAG_WS_ENTRY, BG_OBJECT_H_FLAG_WS_ENTRY,
                                       BG_OBJECT_A_FLAG_GROUND_WS_ENTRY, BG_OBJECT_H_FLAG_GROUND_WS_ENTRY};
@@ -298,32 +291,22 @@ BattleBotPath vPath_WSG_AllianceTunnel_to_AllianceBaseRoof = {
 
 // Alliance Tunnel to Horde Tunnel
 BattleBotPath vPath_WSG_AllianceTunnel_to_HordeTunnel = {
-    {1129.30f, 1461.03f, 315.206f, nullptr},
-    {1149.55f, 1466.57f, 311.031f, nullptr},
-    {1196.39f, 1477.25f, 305.697f, nullptr},
-    {1227.73f, 1478.38f, 307.418f, nullptr},
-    {1267.06f, 1463.40f, 312.227f, nullptr},
-    {1303.42f, 1460.18f, 317.257f, nullptr},
+    {1129.30f, 1461.03f, 315.206f, nullptr}, {1149.55f, 1466.57f, 311.031f, nullptr},
+    {1196.39f, 1477.25f, 305.697f, nullptr}, {1227.73f, 1478.38f, 307.418f, nullptr},
+    {1267.06f, 1463.40f, 312.227f, nullptr}, {1303.42f, 1460.18f, 317.257f, nullptr},
 };
 
 // Alliance Graveyard (lower) to Horde Flag room
 BattleBotPath vPath_WSG_AllianceGraveyardLower_to_HordeFlagRoom = {
     //{1370.71f, 1543.55f, 321.585f, nullptr},
     //{1339.41f, 1533.42f, 313.336f, nullptr},
-    {1316.07f, 1533.53f, 315.700f, nullptr},
-    {1276.17f, 1533.72f, 311.722f, nullptr},
-    {1246.25f, 1533.86f, 307.072f, nullptr},
-    {1206.84f, 1528.22f, 307.677f, nullptr},
-    {1172.28f, 1523.28f, 301.958f, nullptr},
-    {1135.93f, 1505.27f, 308.085f, nullptr},
-    {1103.54f, 1521.89f, 314.583f, nullptr},
-    {1073.49f, 1551.19f, 319.418f, nullptr},
-    {1042.92f, 1530.49f, 336.667f, nullptr},
-    {1052.11f, 1493.52f, 342.176f, nullptr},
-    {1057.42f, 1452.75f, 341.131f, nullptr},
-    {1037.96f, 1422.27f, 339.919f, nullptr},
-    {966.01f, 1422.84f, 345.223f, nullptr},
-    {942.74f, 1423.10f, 345.467f, nullptr},
+    {1316.07f, 1533.53f, 315.700f, nullptr}, {1276.17f, 1533.72f, 311.722f, nullptr},
+    {1246.25f, 1533.86f, 307.072f, nullptr}, {1206.84f, 1528.22f, 307.677f, nullptr},
+    {1172.28f, 1523.28f, 301.958f, nullptr}, {1135.93f, 1505.27f, 308.085f, nullptr},
+    {1103.54f, 1521.89f, 314.583f, nullptr}, {1073.49f, 1551.19f, 319.418f, nullptr},
+    {1042.92f, 1530.49f, 336.667f, nullptr}, {1052.11f, 1493.52f, 342.176f, nullptr},
+    {1057.42f, 1452.75f, 341.131f, nullptr}, {1037.96f, 1422.27f, 339.919f, nullptr},
+    {966.01f, 1422.84f, 345.223f, nullptr},  {942.74f, 1423.10f, 345.467f, nullptr},
     {929.39f, 1434.75f, 345.535f, nullptr},
 };
 
@@ -331,18 +314,12 @@ BattleBotPath vPath_WSG_AllianceGraveyardLower_to_HordeFlagRoom = {
 BattleBotPath vPath_WSG_HordeGraveyardLower_to_AllianceFlagRoom = {
     //{1096.59f, 1395.07f, 317.016f, nullptr},
     //{1134.38f, 1370.13f, 312.741f, nullptr},
-    {1164.96f, 1356.91f, 313.884f, nullptr},
-    {1208.32f, 1346.27f, 313.816f, nullptr},
-    {1245.06f, 1346.12f, 312.112f, nullptr},
-    {1291.43f, 1394.60f, 314.359f, nullptr},
-    {1329.33f, 1411.13f, 318.399f, nullptr},
-    {1361.57f, 1391.21f, 326.756f, nullptr},
-    {1382.19f, 1381.03f, 332.314f, nullptr},
-    {1408.06f, 1412.93f, 344.565f, nullptr},
-    {1407.88f, 1458.76f, 347.346f, nullptr},
-    {1430.40f, 1489.34f, 348.658f, nullptr},
-    {1466.64f, 1493.50f, 351.869f, nullptr},
-    {1511.51f, 1493.75f, 352.009f, nullptr},
+    {1164.96f, 1356.91f, 313.884f, nullptr}, {1208.32f, 1346.27f, 313.816f, nullptr},
+    {1245.06f, 1346.12f, 312.112f, nullptr}, {1291.43f, 1394.60f, 314.359f, nullptr},
+    {1329.33f, 1411.13f, 318.399f, nullptr}, {1361.57f, 1391.21f, 326.756f, nullptr},
+    {1382.19f, 1381.03f, 332.314f, nullptr}, {1408.06f, 1412.93f, 344.565f, nullptr},
+    {1407.88f, 1458.76f, 347.346f, nullptr}, {1430.40f, 1489.34f, 348.658f, nullptr},
+    {1466.64f, 1493.50f, 351.869f, nullptr}, {1511.51f, 1493.75f, 352.009f, nullptr},
     {1531.44f, 1481.79f, 351.959f, nullptr},
 };
 
@@ -579,8 +556,7 @@ BattleBotPath vPath_AV_AllianceSpawn_To_AllianceCrossroad1 = {
     {650.696f, -400.027f, 67.948f, nullptr}, {621.638f, -383.551f, 67.511f, nullptr},
     {584.176f, -395.038f, 65.210f, nullptr}, {554.333f, -392.831f, 55.495f, nullptr},
     {518.020f, -415.663f, 43.470f, nullptr}, {444.974f, -429.032f, 27.276f, nullptr},
-    {418.297f, -409.409f, 9.173f, nullptr},  {400.182f, -392.450f, -1.197f, nullptr}
-};
+    {418.297f, -409.409f, 9.173f, nullptr},  {400.182f, -392.450f, -1.197f, nullptr}};
 
 BattleBotPath vPath_AV_AllianceFortress_To_AllianceCrossroad1 = {
     {654.750f, -32.779f, 48.611f, nullptr},  {639.731f, -46.509f, 44.072f, nullptr},
@@ -594,8 +570,7 @@ BattleBotPath vPath_AV_AllianceFortress_To_AllianceCrossroad1 = {
     {560.140f, -327.872f, 17.396f, nullptr}, {530.523f, -324.481f, 1.718f, nullptr},
     {511.340f, -329.767f, -1.084f, nullptr}, {497.221f, -341.494f, -1.184f, nullptr},
     {465.281f, -365.577f, -1.243f, nullptr}, {437.839f, -376.473f, -1.243f, nullptr},
-    {414.292f, -384.557f, -1.243f, nullptr}
-};
+    {414.292f, -384.557f, -1.243f, nullptr}};
 
 BattleBotPath vPath_AV_AllianceCrossroad1_To_AllianceCrossroad2 = {
     {391.160f, -391.667f, -1.244f, nullptr}, {369.595f, -388.874f, -0.153f, nullptr},
@@ -605,14 +580,12 @@ BattleBotPath vPath_AV_AllianceCrossroad1_To_AllianceCrossroad2 = {
     {237.243f, -416.570f, 37.103f, nullptr}, {216.805f, -416.987f, 40.497f, nullptr},
     {195.369f, -407.750f, 42.876f, nullptr}, {179.619f, -402.642f, 42.793f, nullptr},
     {157.154f, -391.535f, 43.616f, nullptr}, {137.928f, -380.956f, 43.018f, nullptr},
-    {117.990f, -380.243f, 43.571f, nullptr}
-};
+    {117.990f, -380.243f, 43.571f, nullptr}};
 
 BattleBotPath vPath_AV_StoneheartGrave_To_AllianceCrossroad2 = {
     {73.141f, -481.863f, 48.479f, nullptr}, {72.974f, -461.923f, 48.498f, nullptr},
     {73.498f, -443.377f, 48.989f, nullptr}, {74.061f, -423.435f, 49.235f, nullptr},
-    {83.086f, -403.871f, 47.412f, nullptr}, {102.003f, -388.023f, 45.095f, nullptr}
-};
+    {83.086f, -403.871f, 47.412f, nullptr}, {102.003f, -388.023f, 45.095f, nullptr}};
 
 BattleBotPath vPath_AV_AllianceCrossroad2_To_StoneheartBunker = {
     {113.412f, -381.154f, 44.324f, nullptr},  {87.868f, -389.039f, 45.025f, nullptr},
@@ -621,36 +594,32 @@ BattleBotPath vPath_AV_AllianceCrossroad2_To_StoneheartBunker = {
     {-19.595f, -437.877f, 46.383f, nullptr},  {-31.747f, -451.316f, 45.500f, nullptr},
     {-49.279f, -466.706f, 41.101f, nullptr},  {-78.427f, -459.899f, 27.648f, nullptr},
     {-103.623f, -467.766f, 24.806f, nullptr}, {-113.718f, -476.527f, 25.802f, nullptr},
-    {-129.793f, -481.160f, 27.735f, nullptr}
-};
+    {-129.793f, -481.160f, 27.735f, nullptr}};
 
 BattleBotPath vPath_AV_AllianceCrossroad2_To_AllianceCaptain = {
     {117.948f, -363.836f, 43.485f, nullptr}, {110.096f, -342.635f, 41.331f, nullptr},
     {92.672f, -320.463f, 35.312f, nullptr},  {75.147f, -303.007f, 29.411f, nullptr},
     {59.694f, -293.137f, 24.670f, nullptr},  {41.342f, -293.374f, 17.193f, nullptr},
-    {22.388f, -299.599f, 14.204f, nullptr}
-};
+    {22.388f, -299.599f, 14.204f, nullptr}};
 
 BattleBotPath vPath_AV_AllianceCrossroads3_To_SnowfallGraveyard = {
     {-141.090f, -248.599f, 6.746f, nullptr},  {-147.551f, -233.354f, 9.675f, nullptr},
     {-153.353f, -219.665f, 17.267f, nullptr}, {-159.091f, -205.990f, 26.091f, nullptr},
     {-164.041f, -188.716f, 35.813f, nullptr}, {-170.634f, -166.838f, 51.540f, nullptr},
     {-183.338f, -154.159f, 64.252f, nullptr}, {-193.333f, -139.166f, 74.581f, nullptr},
-    {-199.853f, -124.194f, 78.247f, nullptr}
-};
+    {-199.853f, -124.194f, 78.247f, nullptr}};
 
 BattleBotPath vPath_AV_AllianceCaptain_To_AllianceCrossroad3 = {
-    {31.023f, -290.783f, 15.966f, nullptr},   {31.857f, -270.165f, 16.040f, nullptr},
-    {26.531f, -242.488f, 14.158f, nullptr},   {3.448f, -241.318f, 11.900f, nullptr},
-    {-24.158f, -233.744f, 9.802f, nullptr},   {-55.556f, -235.327f, 10.038f, nullptr},
-    {-93.670f, -255.273f, 6.264f, nullptr},   {-117.164f, -263.636f, 6.363f, nullptr}
-};
-
-BattleBotPath vPath_AV_AllianceCaptain_To_HordeCrossroad3 = {
     {31.023f, -290.783f, 15.966f, nullptr}, {31.857f, -270.165f, 16.040f, nullptr},
     {26.531f, -242.488f, 14.158f, nullptr}, {3.448f, -241.318f, 11.900f, nullptr},
     {-24.158f, -233.744f, 9.802f, nullptr}, {-55.556f, -235.327f, 10.038f, nullptr},
-    {-93.670f, -255.273f, 6.264f, nullptr}, {-117.164f, -263.636f, 6.363f, nullptr},
+    {-93.670f, -255.273f, 6.264f, nullptr}, {-117.164f, -263.636f, 6.363f, nullptr}};
+
+BattleBotPath vPath_AV_AllianceCaptain_To_HordeCrossroad3 = {
+    {31.023f, -290.783f, 15.966f, nullptr},   {31.857f, -270.165f, 16.040f, nullptr},
+    {26.531f, -242.488f, 14.158f, nullptr},   {3.448f, -241.318f, 11.900f, nullptr},
+    {-24.158f, -233.744f, 9.802f, nullptr},   {-55.556f, -235.327f, 10.038f, nullptr},
+    {-93.670f, -255.273f, 6.264f, nullptr},   {-117.164f, -263.636f, 6.363f, nullptr},
     {-154.433f, -272.428f, 8.016f, nullptr},  {-165.219f, -277.141f, 9.138f, nullptr},
     {-174.154f, -281.561f, 7.062f, nullptr},  {-189.765f, -290.755f, 6.668f, nullptr},
     {-213.121f, -303.227f, 6.668f, nullptr},  {-240.497f, -315.013f, 6.668f, nullptr},
@@ -661,8 +630,7 @@ BattleBotPath vPath_AV_AllianceCaptain_To_HordeCrossroad3 = {
     {-411.324f, -335.019f, 17.564f, nullptr}, {-421.800f, -316.128f, 17.843f, nullptr},
     {-435.855f, -293.863f, 19.553f, nullptr}, {-454.279f, -277.457f, 21.943f, nullptr},
     {-473.868f, -280.536f, 24.837f, nullptr}, {-492.305f, -289.846f, 29.787f, nullptr},
-    {-504.724f, -313.745f, 31.938f, nullptr}, {-518.431f, -333.087f, 34.017f, nullptr}
-};
+    {-504.724f, -313.745f, 31.938f, nullptr}, {-518.431f, -333.087f, 34.017f, nullptr}};
 
 BattleBotPath vPath_AV_StoneheartBunker_To_HordeCrossroad3 = {
     {-507.656f, -342.031f, 33.079f, nullptr}, {-490.580f, -348.193f, 29.170f, nullptr},
@@ -675,8 +643,7 @@ BattleBotPath vPath_AV_StoneheartBunker_To_HordeCrossroad3 = {
     {-272.700f, -459.303f, 28.764f, nullptr}, {-262.987f, -457.030f, 30.248f, nullptr},
     {-244.145f, -452.620f, 25.754f, nullptr}, {-221.311f, -448.195f, 25.166f, nullptr},
     {-201.762f, -457.441f, 27.413f, nullptr}, {-172.130f, -474.654f, 28.884f, nullptr},
-    {-153.135f, -480.692f, 30.459f, nullptr}, {-137.077f, -478.766f, 28.798f, nullptr}
-};
+    {-153.135f, -480.692f, 30.459f, nullptr}, {-137.077f, -478.766f, 28.798f, nullptr}};
 
 BattleBotPath vPath_AV_AllianceCrossroad1_To_AllianceMine = {
     {414.329f, -386.483f, -1.244f, nullptr}, {428.252f, -380.010f, -1.244f, nullptr},
@@ -702,8 +669,7 @@ BattleBotPath vPath_AV_AllianceCrossroad1_To_AllianceMine = {
     {917.319f, -424.261f, 56.972f, nullptr}, {909.302f, -429.930f, 58.459f, nullptr},
     {893.164f, -430.083f, 55.782f, nullptr}, {873.846f, -425.108f, 51.387f, nullptr},
     {860.920f, -421.705f, 51.032f, nullptr}, {839.651f, -412.104f, 47.572f, nullptr},
-    {831.515f, -410.477f, 47.778f, nullptr}
-};
+    {831.515f, -410.477f, 47.778f, nullptr}};
 //* ALLIANCE SIDE WAYPOINTS *//
 
 //* HORDE SIDE WAYPOINTS *//
@@ -713,8 +679,7 @@ BattleBotPath vPath_AV_HordeSpawn_To_MainRoad = {
     {-1201.299f, -500.807f, 51.665f, nullptr}, {-1161.199f, -476.367f, 54.956f, nullptr},
     {-1135.679f, -469.551f, 56.934f, nullptr}, {-1113.439f, -458.271f, 52.196f, nullptr},
     {-1086.750f, -444.735f, 52.903f, nullptr}, {-1061.950f, -434.380f, 51.396f, nullptr},
-    {-1031.777f, -424.596f, 51.262f, nullptr}, {-967.556f, -399.110f, 49.213f, nullptr}
-};
+    {-1031.777f, -424.596f, 51.262f, nullptr}, {-967.556f, -399.110f, 49.213f, nullptr}};
 
 BattleBotPath vPath_AV_SnowfallGraveyard_To_HordeCaptain = {
     {-213.992f, -103.451f, 79.389f, nullptr}, {-222.690f, -95.820f, 77.588f, nullptr},
@@ -726,33 +691,29 @@ BattleBotPath vPath_AV_SnowfallGraveyard_To_HordeCaptain = {
     {-420.646f, -122.109f, 23.955f, nullptr}, {-418.916f, -143.640f, 24.135f, nullptr},
     {-419.211f, -171.836f, 24.088f, nullptr}, {-425.798f, -195.843f, 26.290f, nullptr},
     {-445.352f, -195.483f, 35.300f, nullptr}, {-464.614f, -194.387f, 49.409f, nullptr},
-    {-477.910f, -193.219f, 54.985f, nullptr}, {-488.230f, -187.985f, 56.729f, nullptr}
-};
+    {-477.910f, -193.219f, 54.985f, nullptr}, {-488.230f, -187.985f, 56.729f, nullptr}};
 
-BattleBotPath vPath_AV_HordeCrossroad3_To_IcebloodTower = {
-    {-533.792f, -341.435f, 35.860f, nullptr}, {-551.527f, -332.298f, 38.432f, nullptr},
-    {-574.093f, -312.653f, 44.791f, nullptr}
-};
+BattleBotPath vPath_AV_HordeCrossroad3_To_IcebloodTower = {{-533.792f, -341.435f, 35.860f, nullptr},
+                                                           {-551.527f, -332.298f, 38.432f, nullptr},
+                                                           {-574.093f, -312.653f, 44.791f, nullptr}};
 
 BattleBotPath vPath_AV_IcebloodTower_To_HordeCaptain = {
     {-569.690f, -295.928f, 49.096f, nullptr}, {-559.809f, -282.641f, 52.074f, nullptr},
     {-546.890f, -261.488f, 53.194f, nullptr}, {-529.471f, -236.931f, 56.746f, nullptr},
     {-518.182f, -222.736f, 56.922f, nullptr}, {-500.372f, -205.938f, 57.364f, nullptr},
-    {-494.455f, -190.473f, 57.190f, nullptr}
-};
+    {-494.455f, -190.473f, 57.190f, nullptr}};
 
-BattleBotPath vPath_AV_IcebloodTower_To_IcebloodGrave = {
-    {-584.305f, -313.025f, 47.651f, nullptr}, {-600.831f, -327.032f, 51.026f, nullptr},
-    {-613.276f, -343.187f, 54.958f, nullptr}, {-625.873f, -364.812f, 56.829f, nullptr},
-    {-625.494f, -390.816f, 58.781f, nullptr}
-};
+BattleBotPath vPath_AV_IcebloodTower_To_IcebloodGrave = {{-584.305f, -313.025f, 47.651f, nullptr},
+                                                         {-600.831f, -327.032f, 51.026f, nullptr},
+                                                         {-613.276f, -343.187f, 54.958f, nullptr},
+                                                         {-625.873f, -364.812f, 56.829f, nullptr},
+                                                         {-625.494f, -390.816f, 58.781f, nullptr}};
 
 BattleBotPath vPath_AV_IcebloodGrave_To_TowerBottom = {
     {-635.524f, -393.738f, 59.527f, nullptr}, {-659.484f, -386.214f, 63.131f, nullptr},
     {-679.221f, -374.851f, 65.710f, nullptr}, {-694.579f, -368.145f, 66.017f, nullptr},
     {-726.698f, -346.235f, 66.804f, nullptr}, {-743.446f, -345.899f, 66.566f, nullptr},
-    {-754.564f, -344.804f, 67.422f, nullptr}
-};
+    {-754.564f, -344.804f, 67.422f, nullptr}};
 
 BattleBotPath vPath_AV_TowerBottom_To_HordeCrossroad1 = {
     {-764.722f, -339.262f, 67.669f, nullptr},  {-777.559f, -338.964f, 66.287f, nullptr},
@@ -763,13 +724,11 @@ BattleBotPath vPath_AV_TowerBottom_To_HordeCrossroad1 = {
     {-947.087f, -392.660f, 48.533f, nullptr},  {-977.268f, -395.606f, 49.426f, nullptr},
     {-993.685f, -394.251f, 50.180f, nullptr},  {-1016.760f, -390.774f, 50.955f, nullptr},
     {-1042.994f, -383.854f, 50.904f, nullptr}, {-1066.925f, -377.541f, 52.535f, nullptr},
-    {-1103.309f, -365.939f, 51.502f, nullptr}, {-1127.469f, -354.968f, 51.502f, nullptr}
-};
+    {-1103.309f, -365.939f, 51.502f, nullptr}, {-1127.469f, -354.968f, 51.502f, nullptr}};
 
-BattleBotPath vPath_AV_HordeCrossroad1_To_FrostwolfGrave = {
-    {-1127.565f, -340.254f, 51.753f, nullptr}, {-1112.843f, -337.645f, 53.368f, nullptr},
-    {-1089.873f, -334.993f, 54.580f, nullptr}
-};
+BattleBotPath vPath_AV_HordeCrossroad1_To_FrostwolfGrave = {{-1127.565f, -340.254f, 51.753f, nullptr},
+                                                            {-1112.843f, -337.645f, 53.368f, nullptr},
+                                                            {-1089.873f, -334.993f, 54.580f, nullptr}};
 
 BattleBotPath vPath_AV_HordeCrossroad1_To_HordeFortress = {
     {-1140.070f, -349.834f, 51.090f, nullptr}, {-1161.807f, -352.447f, 51.782f, nullptr},
@@ -783,8 +742,7 @@ BattleBotPath vPath_AV_HordeCrossroad1_To_HordeFortress = {
     {-1257.051f, -272.847f, 73.018f, nullptr}, {-1265.600f, -284.769f, 77.939f, nullptr},
     {-1282.656f, -290.696f, 88.334f, nullptr}, {-1292.589f, -290.809f, 90.446f, nullptr},
     {-1307.385f, -290.950f, 90.681f, nullptr}, {-1318.955f, -291.061f, 90.451f, nullptr},
-    {-1332.717f, -291.117f, 90.806f, nullptr}, {-1346.880f, -287.015f, 91.066f, nullptr}
-};
+    {-1332.717f, -291.117f, 90.806f, nullptr}, {-1346.880f, -287.015f, 91.066f, nullptr}};
 
 BattleBotPath vPath_AV_FrostwolfGrave_To_HordeMine = {
     {-1075.070f, -332.081f, 55.758f, nullptr}, {-1055.926f, -326.469f, 57.026f, nullptr},
@@ -878,11 +836,10 @@ BattleBotPath vPath_EY_Fel_Reaver_to_Mage_Tower = {
     {2220.635f, 1757.837f, 1151.886f, nullptr}, {2249.922f, 1721.807f, 1161.550f, nullptr},
     {2281.021f, 1694.735f, 1174.020f, nullptr}, {2284.522f, 1728.234f, 1189.015f, nullptr}};
 
-BattleBotPath vPath_IC_Ally_Keep_to_Ally_Front_Crossroad = {
-    //{ 351.652f, -834.837f, 48.916f, nullptr },
-    {434.768f, -833.976f, 46.090f, nullptr},
-    {506.782f, -828.594f, 24.313f, nullptr},
-    {524.955f, -799.002f, 19.498f, nullptr}};
+BattleBotPath vPath_IC_Ally_Keep_to_Ally_Front_Crossroad = {//{ 351.652f, -834.837f, 48.916f, nullptr },
+                                                            {434.768f, -833.976f, 46.090f, nullptr},
+                                                            {506.782f, -828.594f, 24.313f, nullptr},
+                                                            {524.955f, -799.002f, 19.498f, nullptr}};
 
 BattleBotPath vPath_IC_Ally_Front_Crossroad_to_Workshop = {
     {524.955f, -799.002f, 19.498f, nullptr}, {573.557f, -804.838f, 9.6291f, nullptr},
@@ -1120,23 +1077,21 @@ BattleBotPath vPath_IC_Hanger_to_Workshop = {
     {790.787f, -809.678f, 6.450f, nullptr},
 };
 
-std::vector<BattleBotPath*> const vPaths_WS = {
-    &vPath_WSG_HordeFlagRoom_to_HordeGraveyard,
-    &vPath_WSG_HordeGraveyard_to_HordeTunnel,
-    &vPath_WSG_HordeTunnel_to_HordeFlagRoom,
-    &vPath_WSG_AllianceFlagRoom_to_AllianceGraveyard,
-    &vPath_WSG_AllianceGraveyard_to_AllianceTunnel,
-    &vPath_WSG_AllianceTunnel_to_AllianceFlagRoom,
-    &vPath_WSG_HordeTunnel_to_HordeBaseRoof,
-    &vPath_WSG_AllianceTunnel_to_AllianceBaseRoof,
-    &vPath_WSG_AllianceTunnel_to_HordeTunnel,
-    &vPath_WSG_AllianceGraveyardLower_to_HordeFlagRoom,
-    &vPath_WSG_HordeGraveyardLower_to_AllianceFlagRoom,
-    &vPath_WSG_HordeGraveyardLower_to_HordeTunnel,
-    &vPath_WSG_AllianceGraveyardLower_to_AllianceTunnel,
-    &vPath_WSG_AllianceGraveyardJump,
-    &vPath_WSG_HordeGraveyardJump
-};
+std::vector<BattleBotPath*> const vPaths_WS = {&vPath_WSG_HordeFlagRoom_to_HordeGraveyard,
+                                               &vPath_WSG_HordeGraveyard_to_HordeTunnel,
+                                               &vPath_WSG_HordeTunnel_to_HordeFlagRoom,
+                                               &vPath_WSG_AllianceFlagRoom_to_AllianceGraveyard,
+                                               &vPath_WSG_AllianceGraveyard_to_AllianceTunnel,
+                                               &vPath_WSG_AllianceTunnel_to_AllianceFlagRoom,
+                                               &vPath_WSG_HordeTunnel_to_HordeBaseRoof,
+                                               &vPath_WSG_AllianceTunnel_to_AllianceBaseRoof,
+                                               &vPath_WSG_AllianceTunnel_to_HordeTunnel,
+                                               &vPath_WSG_AllianceGraveyardLower_to_HordeFlagRoom,
+                                               &vPath_WSG_HordeGraveyardLower_to_AllianceFlagRoom,
+                                               &vPath_WSG_HordeGraveyardLower_to_HordeTunnel,
+                                               &vPath_WSG_AllianceGraveyardLower_to_AllianceTunnel,
+                                               &vPath_WSG_AllianceGraveyardJump,
+                                               &vPath_WSG_HordeGraveyardJump};
 
 std::vector<BattleBotPath*> const vPaths_AB = {
     &vPath_AB_AllianceBase_to_Stables,  &vPath_AB_AllianceBase_to_GoldMine, &vPath_AB_AllianceBase_to_LumberMill,
@@ -1147,28 +1102,17 @@ std::vector<BattleBotPath*> const vPaths_AB = {
 };
 
 std::vector<BattleBotPath*> const vPaths_AV = {
-    &vPath_AV_AllianceSpawn_To_AllianceCrossroad1,
-    &vPath_AV_AllianceFortress_To_AllianceCrossroad1,
-    &vPath_AV_AllianceCrossroad1_To_AllianceCrossroad2,
-    &vPath_AV_StoneheartGrave_To_AllianceCrossroad2,
-    &vPath_AV_AllianceCrossroad2_To_StoneheartBunker,
-    &vPath_AV_AllianceCrossroad2_To_AllianceCaptain,
-    &vPath_AV_AllianceCaptain_To_HordeCrossroad3,
-    &vPath_AV_AllianceCrossroads3_To_SnowfallGraveyard,
+    &vPath_AV_AllianceSpawn_To_AllianceCrossroad1, &vPath_AV_AllianceFortress_To_AllianceCrossroad1,
+    &vPath_AV_AllianceCrossroad1_To_AllianceCrossroad2, &vPath_AV_StoneheartGrave_To_AllianceCrossroad2,
+    &vPath_AV_AllianceCrossroad2_To_StoneheartBunker, &vPath_AV_AllianceCrossroad2_To_AllianceCaptain,
+    &vPath_AV_AllianceCaptain_To_HordeCrossroad3, &vPath_AV_AllianceCrossroads3_To_SnowfallGraveyard,
     //&vPath_AV_AllianceCaptain_To_AllianceCrossroad3,
-    &vPath_AV_StoneheartBunker_To_HordeCrossroad3,
-    &vPath_AV_AllianceCrossroad1_To_AllianceMine,
-    &vPath_AV_HordeSpawn_To_MainRoad,
-    &vPath_AV_SnowfallGraveyard_To_HordeCaptain,
-    &vPath_AV_HordeCrossroad3_To_IcebloodTower,
-    &vPath_AV_IcebloodTower_To_HordeCaptain,
-    &vPath_AV_IcebloodTower_To_IcebloodGrave,
-    &vPath_AV_IcebloodGrave_To_TowerBottom,
-    &vPath_AV_TowerBottom_To_HordeCrossroad1,
-    &vPath_AV_HordeCrossroad1_To_FrostwolfGrave,
-    &vPath_AV_HordeCrossroad1_To_HordeFortress,
-    &vPath_AV_FrostwolfGrave_To_HordeMine
-};
+    &vPath_AV_StoneheartBunker_To_HordeCrossroad3, &vPath_AV_AllianceCrossroad1_To_AllianceMine,
+    &vPath_AV_HordeSpawn_To_MainRoad, &vPath_AV_SnowfallGraveyard_To_HordeCaptain,
+    &vPath_AV_HordeCrossroad3_To_IcebloodTower, &vPath_AV_IcebloodTower_To_HordeCaptain,
+    &vPath_AV_IcebloodTower_To_IcebloodGrave, &vPath_AV_IcebloodGrave_To_TowerBottom,
+    &vPath_AV_TowerBottom_To_HordeCrossroad1, &vPath_AV_HordeCrossroad1_To_FrostwolfGrave,
+    &vPath_AV_HordeCrossroad1_To_HordeFortress, &vPath_AV_FrostwolfGrave_To_HordeMine};
 
 std::vector<BattleBotPath*> const vPaths_EY = {
     &vPath_EY_Horde_Spawn_to_Crossroad1Horde,
@@ -1280,26 +1224,20 @@ static std::vector<std::pair<uint8, uint32>> AV_DefendObjectives_Alliance = {
     {BG_AV_NODES_STONEHEART_GRAVE, BG_AV_OBJECT_FLAG_A_STONEHEART_GRAVE},
 };
 
-static uint32 AB_AttackObjectives[] = {
-    BG_AB_NODE_STABLES,
-    BG_AB_NODE_BLACKSMITH,
-    BG_AB_NODE_FARM, BG_AB_NODE_LUMBER_MILL,
-    BG_AB_NODE_GOLD_MINE
-};
+static uint32 AB_AttackObjectives[] = {BG_AB_NODE_STABLES, BG_AB_NODE_BLACKSMITH, BG_AB_NODE_FARM,
+                                       BG_AB_NODE_LUMBER_MILL, BG_AB_NODE_GOLD_MINE};
 
 static std::tuple<uint32, uint32, uint32> EY_AttackObjectives[] = {
     {POINT_FEL_REAVER, BG_EY_OBJECT_FLAG_FEL_REAVER, AT_FEL_REAVER_POINT},
     {POINT_BLOOD_ELF, BG_EY_OBJECT_FLAG_BLOOD_ELF, AT_BLOOD_ELF_POINT},
     {POINT_DRAENEI_RUINS, BG_EY_OBJECT_FLAG_DRAENEI_RUINS, AT_DRAENEI_RUINS_POINT},
-    {POINT_MAGE_TOWER, BG_EY_OBJECT_FLAG_MAGE_TOWER, AT_MAGE_TOWER_POINT}
-};
+    {POINT_MAGE_TOWER, BG_EY_OBJECT_FLAG_MAGE_TOWER, AT_MAGE_TOWER_POINT}};
 
 static std::unordered_map<uint32, Position> EY_NodePositions = {
     {POINT_FEL_REAVER, Position(2044.173f, 1727.503f, 1189.505f)},
     {POINT_BLOOD_ELF, Position(2048.277f, 1395.093f, 1194.255f)},
     {POINT_DRAENEI_RUINS, Position(2286.245f, 1404.683f, 1196.991f)},
-    {POINT_MAGE_TOWER, Position(2284.720f, 1728.457f, 1189.153f)}
-};
+    {POINT_MAGE_TOWER, Position(2284.720f, 1728.457f, 1189.153f)}};
 
 static std::pair<uint32, uint32> IC_AttackObjectives[] = {
     {NODE_TYPE_WORKSHOP, BG_IC_GO_WORKSHOP_BANNER},
@@ -1441,8 +1379,8 @@ std::string const BGTactics::HandleConsoleCommandPrivate(WorldSession* session, 
         wpCreature->SetOwnerGUID(player->GetGUID());
         float distance = player->GetDistance(c);
         float exactDistance = player->GetExactDist(c);
-        return fmt::format("Showing Creature {} location={:.3f},{:.3f},{:.3f} distance={} exactDistance={}",
-            num, c->GetPositionX(), c->GetPositionY(), c->GetPositionZ(), distance, exactDistance);
+        return fmt::format("Showing Creature {} location={:.3f},{:.3f},{:.3f} distance={} exactDistance={}", num,
+                           c->GetPositionX(), c->GetPositionY(), c->GetPositionZ(), distance, exactDistance);
     }
 
     if (!strncmp(cmd, "showobject=", 11))
@@ -1460,8 +1398,8 @@ std::string const BGTactics::HandleConsoleCommandPrivate(WorldSession* session, 
         wpCreature->SetOwnerGUID(player->GetGUID());
         float distance = player->GetDistance(o);
         float exactDistance = player->GetExactDist(o);
-        return fmt::format("Showing GameObject {} location={:.3f},{:.3f},{:.3f} distance={} exactDistance={}",
-            num, o->GetPositionX(), o->GetPositionY(), o->GetPositionZ(), distance, exactDistance);
+        return fmt::format("Showing GameObject {} location={:.3f},{:.3f},{:.3f} distance={} exactDistance={}", num,
+                           o->GetPositionX(), o->GetPositionY(), o->GetPositionZ(), distance, exactDistance);
     }
 
     return usage;
@@ -1620,11 +1558,8 @@ bool BGTactics::eyJumpDown()
         {1849.041f, 1518.884f, 1223.624f},
     };
     Position const allianceJumpPositions[] = {
-        EY_WAITING_POS_ALLIANCE,
-        {2492.955f, 1597.769f, 1254.828f},
-        {2484.601f, 1598.209f, 1244.344f},
-        {2478.424f, 1609.539f, 1238.651f},
-        {2475.926f, 1619.658f, 1218.706f},
+        EY_WAITING_POS_ALLIANCE,           {2492.955f, 1597.769f, 1254.828f}, {2484.601f, 1598.209f, 1244.344f},
+        {2478.424f, 1609.539f, 1238.651f}, {2475.926f, 1619.658f, 1218.706f},
     };
     Position const* positons = bot->GetTeamId() == TEAM_HORDE ? hordeJumpPositions : allianceJumpPositions;
     {
@@ -1726,10 +1661,8 @@ bool BGTactics::Execute(Event /*event*/)
 
     if (getName() == "reset objective force")
     {
-        bool isCarryingFlag =
-            bot->HasAura(BG_WS_SPELL_WARSONG_FLAG) ||
-            bot->HasAura(BG_WS_SPELL_SILVERWING_FLAG) ||
-            bot->HasAura(BG_EY_NETHERSTORM_FLAG_SPELL);
+        bool isCarryingFlag = bot->HasAura(BG_WS_SPELL_WARSONG_FLAG) || bot->HasAura(BG_WS_SPELL_SILVERWING_FLAG) ||
+                              bot->HasAura(BG_EY_NETHERSTORM_FLAG_SPELL);
 
         if (!isCarryingFlag)
         {
@@ -1772,16 +1705,16 @@ bool BGTactics::Execute(Event /*event*/)
         // NOTE: can't use IsInCombat() when in vehicle as player is stuck in combat forever while in vehicle (ac bug?)
         bool inCombat = bot->GetVehicle() ? (bool)AI_VALUE(Unit*, "enemy player target") : bot->IsInCombat();
         // a vehicle driver with a siege position keeps driving to it; its weapons still fire on the way
-        bool const siegeDrive = botAI->IsInVehicle(true) &&
-                                context->GetValue<PositionMap&>("position")->Get()["bg siege"].isSet();
+        bool const siegeDrive =
+            botAI->IsInVehicle(true) && context->GetValue<PositionMap&>("position")->Get()["bg siege"].isSet();
         if (inCombat && !siegeDrive && !PlayerHasFlag::IsCapturingFlag(bot))
         {
             // bot->GetMotionMaster()->MovementExpired();
             return false;
         }
 
-        // One move at a time, as in cmangos. A bot that came to its goal took a random path before it went to the next goal,
-        // and walked a third farther in Arathi Basin.
+        // One move at a time, as in cmangos. A bot that came to its goal took a random path before it went to the next
+        // goal, and walked a third farther in Arathi Basin.
         if (moveToObjective(false) || selectObjectiveWp(*vPaths))
             return true;
 
@@ -1933,7 +1866,10 @@ bool WsgObjectiveRefreshAction::isUseful()
     return bg && bg->GetBgTypeID(true) == BATTLEGROUND_WS && bg->GetStatus() == STATUS_IN_PROGRESS && bot->IsAlive();
 }
 
-bool WsgObjectiveRefreshAction::Execute(Event /*event*/) { return RefreshWsgObjective(); }
+bool WsgObjectiveRefreshAction::Execute(Event /*event*/)
+{
+    return RefreshWsgObjective();
+}
 
 bool BGTactics::RefreshWsgObjective()
 {
@@ -2018,18 +1954,30 @@ bool WsgObjectiveApproachAction::isUseful()
     return CanStartWsgRouteFallback() && WsgObjectiveRouteAction::isUseful();
 }
 
-bool WsgObjectiveApproachAction::Execute(Event /*event*/) { return moveToObjective(false); }
+bool WsgObjectiveApproachAction::Execute(Event /*event*/)
+{
+    return moveToObjective(false);
+}
 
 bool WsgObjectiveCorridorAction::isUseful()
 {
     return CanStartWsgRouteFallback() && WsgObjectiveRouteAction::isUseful();
 }
 
-bool WsgObjectiveCorridorAction::Execute(Event /*event*/) { return selectObjectiveWp(vPaths_WS); }
+bool WsgObjectiveCorridorAction::Execute(Event /*event*/)
+{
+    return selectObjectiveWp(vPaths_WS);
+}
 
-bool WsgObjectiveDirectAction::isUseful() { return CanStartWsgRouteFallback() && WsgObjectiveRouteAction::isUseful(); }
+bool WsgObjectiveDirectAction::isUseful()
+{
+    return CanStartWsgRouteFallback() && WsgObjectiveRouteAction::isUseful();
+}
 
-bool WsgObjectiveDirectAction::Execute(Event /*event*/) { return moveToObjective(true); }
+bool WsgObjectiveDirectAction::Execute(Event /*event*/)
+{
+    return moveToObjective(true);
+}
 
 void BGTactics::SuspendWsgRouteProgress()
 {
@@ -2089,7 +2037,10 @@ bool WsgSupportAttackAction::isUseful()
            target != AI_VALUE(Unit*, "current target");
 }
 
-bool WsgRegroupAction::isUseful() { return ShouldRegroupWsgEscort(botAI); }
+bool WsgRegroupAction::isUseful()
+{
+    return ShouldRegroupWsgEscort(botAI);
+}
 
 bool BGTactics::ShouldYieldWsgTactics(PlayerbotAI* botAI)
 {
@@ -2150,9 +2101,7 @@ bool BGTactics::selectObjective(bool reset)
                 return h;
             };
             auto stableRoll = [&](uint32 salt, uint32 range) -> uint32
-            {
-                return stableHash(bot->GetGUID().GetCounter(), salt) % range;
-            };
+            { return stableHash(bot->GetGUID().GetCounter(), salt) % range; };
             // Each bot ranks every node by its own score, so a node joining or leaving the list only moves the bots
             // that were headed there; an index into the list would send everyone elsewhere whenever it changed
             auto stablePick = [&](std::vector<GameObject*> const& objectives, uint32 salt) -> GameObject*
@@ -2161,7 +2110,8 @@ bool BGTactics::selectObjective(bool reset)
                 uint32 bestScore = 0;
                 for (GameObject* go : objectives)
                 {
-                    uint32 score = stableHash(go->GetGUID().GetCounter(), stableHash(bot->GetGUID().GetCounter(), salt));
+                    uint32 score =
+                        stableHash(go->GetGUID().GetCounter(), stableHash(bot->GetGUID().GetCounter(), salt));
                     if (!best || score > bestScore)
                     {
                         best = go;
@@ -2290,7 +2240,8 @@ bool BGTactics::selectObjective(bool reset)
                                                            (team == TEAM_HORDE) ? &AV_MINE_SOUTH_3 : &AV_MINE_NORTH_3};
 
                         Position const* chosen = minePositions[stableRoll(9, 3)];
-                        pos.Set(chosen->GetPositionX(), chosen->GetPositionY(), chosen->GetPositionZ(), bot->GetMapId());
+                        pos.Set(chosen->GetPositionX(), chosen->GetPositionY(), chosen->GetPositionZ(),
+                                bot->GetMapId());
                         posMap["bg objective"] = pos;
                         return true;
                     }
@@ -2312,7 +2263,8 @@ bool BGTactics::selectObjective(bool reset)
             }
 
             // --- Snowfall ---
-            bool hasSnowfallRole = enableSnowfall && ((team == TEAM_ALLIANCE && role < 6) || (team == TEAM_HORDE && role < 5));
+            bool hasSnowfallRole =
+                enableSnowfall && ((team == TEAM_ALLIANCE && role < 6) || (team == TEAM_HORDE && role < 5));
 
             if (!BgObjective && hasSnowfallRole)
             {
@@ -2419,8 +2371,8 @@ bool BGTactics::selectObjective(bool reset)
             auto bossGroupReady = [&]() -> bool
             {
                 if (!bossGroupReadyCache)
-                    bossGroupReadyCache = enemyBoss &&
-                        (ownsFinalGY || getPlayersInArea(team, enemyBoss->GetPosition(), 200.0f) >= bossGatherCount);
+                    bossGroupReadyCache = enemyBoss && (ownsFinalGY || getPlayersInArea(team, enemyBoss->GetPosition(),
+                                                                                        200.0f) >= bossGatherCount);
 
                 return *bossGroupReadyCache;
             };
@@ -2435,7 +2387,7 @@ bool BGTactics::selectObjective(bool reset)
                 std::vector<GameObject*> assaultedByTeam;
 
                 // Nodes we are assaulting still fill the window, so it doesn't slide forward and back as they flip
-                size_t windowSize = isAdvanced ? 1
+                size_t windowSize = isAdvanced                          ? 1
                                     : strategy == AV_STRATEGY_OFFENSIVE ? 3
                                     : strategy == AV_STRATEGY_DEFENSIVE ? 1
                                                                         : 2;
@@ -2743,14 +2695,14 @@ bool BGTactics::selectObjective(bool reset)
             {
                 uint8 const state = ab->GetCapturePointInfo(nodeId)._state;
                 return state == BG_AB_NODE_STATE_ALLY_CONTESTED || state == BG_AB_NODE_STATE_HORDE_CONTESTED ||
-                       state == (team == TEAM_ALLIANCE ? BG_AB_NODE_STATE_ALLY_OCCUPIED
-                                                       : BG_AB_NODE_STATE_HORDE_OCCUPIED);
+                       state ==
+                           (team == TEAM_ALLIANCE ? BG_AB_NODE_STATE_ALLY_OCCUPIED : BG_AB_NODE_STATE_HORDE_OCCUPIED);
             };
             auto const getFlag = [&](uint32 nodeId) { return bg->GetBGObject(nodeId * BG_AB_OBJECTS_PER_NODE); };
 
             // --- PRIORITY 2: No valid nodes? Camp or attack visible enemy
-            bool const hasValidTarget = std::any_of(std::begin(AB_AttackObjectives), std::end(AB_AttackObjectives),
-                                                      isAttackable);
+            bool const hasValidTarget =
+                std::any_of(std::begin(AB_AttackObjectives), std::end(AB_AttackObjectives), isAttackable);
             if (!hasValidTarget)
             {
                 if (Unit* enemy = AI_VALUE(Unit*, "enemy player target"))
@@ -2780,8 +2732,7 @@ bool BGTactics::selectObjective(bool reset)
             AbObjective& chosen = context->GetValue<AbObjective>("ab objective")->RefGet();
             std::optional<uint32> const oldNode = chosen.node;
             GameObject* const oldFlag = oldNode ? getFlag(*oldNode) : nullptr;
-            bool const isOldValid =
-                oldFlag && (isAttackable(*oldNode) || (isDefender && isDefendable(*oldNode)));
+            bool const isOldValid = oldFlag && (isAttackable(*oldNode) || (isDefender && isDefendable(*oldNode)));
             if (isOldValid)
             {
                 uint32 const keepTime = bot->GetDistance(oldFlag) < NEAR_DISTANCE ? KEEP_TIME_NEAR : KEEP_TIME;
@@ -2859,19 +2810,21 @@ bool BGTactics::selectObjective(bool reset)
             auto IsOwned = [&](uint32 nodeId) -> bool
             { return eyeOfTheStormBG->GetCapturePointInfo(nodeId)._ownerTeamId == team; };
 
-            // As many of the team are there already as the core counts for the speed of a capture. Without this the whole
-            // team runs to the nearest tower, while the enemy leaves the others empty.
+            // As many of the team are there already as the core counts for the speed of a capture. Without this the
+            // whole team runs to the nearest tower, while the enemy leaves the others empty.
             auto const isCrowded = [&](uint32 nodeId)
             {
                 auto const node = EY_NodePositions.find(nodeId);
                 auto const& players = bg->GetPlayers();
                 return node != EY_NodePositions.end() &&
-                       std::count_if(players.begin(), players.end(), [&](auto const& entry)
-                       {
-                           Player* player = entry.second;
-                           return player && player != bot && player->GetTeamId() == team && player->IsAlive() &&
-                                  player->GetExactDist2d(node->second) < float(BG_EY_POINT_RADIUS);
-                       }) >= int(BG_EY_POINT_MAX_CAPTURERS_COUNT);
+                       std::count_if(players.begin(), players.end(),
+                                     [&](auto const& entry)
+                                     {
+                                         Player* player = entry.second;
+                                         return player && player != bot && player->GetTeamId() == team &&
+                                                player->IsAlive() &&
+                                                player->GetExactDist2d(node->second) < float(BG_EY_POINT_RADIUS);
+                                     }) >= int(BG_EY_POINT_MAX_CAPTURERS_COUNT);
             };
 
             uint8 defendersProhab = 4;
@@ -3012,7 +2965,8 @@ bool BGTactics::selectObjective(bool reset)
                 {
                     if (bot->CanSeeOrDetect(enemyFC, false, false, true) && enemyFC->IsAlive())
                     {
-                        pos.Set(enemyFC->GetPositionX(), enemyFC->GetPositionY(), enemyFC->GetPositionZ(), bot->GetMapId());
+                        pos.Set(enemyFC->GetPositionX(), enemyFC->GetPositionY(), enemyFC->GetPositionZ(),
+                                bot->GetMapId());
                         foundObjective = true;
                     }
                 }
@@ -3024,7 +2978,8 @@ bool BGTactics::selectObjective(bool reset)
                     {
                         if (friendlyFC->IsAlive())
                         {
-                            pos.Set(friendlyFC->GetPositionX(), friendlyFC->GetPositionY(), friendlyFC->GetPositionZ(), bot->GetMapId());
+                            pos.Set(friendlyFC->GetPositionX(), friendlyFC->GetPositionY(), friendlyFC->GetPositionZ(),
+                                    bot->GetMapId());
                             foundObjective = true;
                         }
                     }
@@ -3209,7 +3164,7 @@ bool BGTactics::selectObjective(bool reset)
             BattlegroundIC* isleOfConquestBG = (BattlegroundIC*)bg;
             // the Horde siege spot's ground height, looked up once
             static float const icParkZ = bg->GetBgMap()->GetHeight(IC_GATE_ATTACK_POS_HORDE.GetPositionX(),
-                                                                    IC_GATE_ATTACK_POS_HORDE.GetPositionY(), 60.0f);
+                                                                   IC_GATE_ATTACK_POS_HORDE.GetPositionY(), 60.0f);
             Position icHordePark = IC_GATE_ATTACK_POS_HORDE;
             if (icParkZ > INVALID_HEIGHT)
                 icHordePark.m_positionZ = icParkZ;
@@ -3269,7 +3224,8 @@ bool BGTactics::selectObjective(bool reset)
                         {
                             BgObjective = gate;
                             PositionInfo siegePos = context->GetValue<PositionMap&>("position")->Get()["bg siege"];
-                            siegePos.Set(gate->GetPositionX(), gate->GetPositionY(), gate->GetPositionZ(), bot->GetMapId());
+                            siegePos.Set(gate->GetPositionX(), gate->GetPositionY(), gate->GetPositionZ(),
+                                         bot->GetMapId());
                             posMap["bg siege"] = siegePos;
                             // LOG_INFO("playerbots", "bot={} (in siege-engine) attack gate", bot->GetName());
                         }
@@ -3281,8 +3237,8 @@ bool BGTactics::selectObjective(bool reset)
                                 pos.Set(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), bot->GetMapId());
                             else
                                 pos.Set(icHordePark.GetPositionX() + frand(-5.0f, +5.0f),
-                                        icHordePark.GetPositionY() + frand(-5.0f, +5.0f),
-                                        icHordePark.GetPositionZ(), bot->GetMapId());
+                                        icHordePark.GetPositionY() + frand(-5.0f, +5.0f), icHordePark.GetPositionZ(),
+                                        bot->GetMapId());
                             posMap["bg objective"] = pos;
                             // set siege position
                             PositionInfo siegePos = context->GetValue<PositionMap&>("position")->Get()["bg siege"];
@@ -3370,8 +3326,8 @@ bool BGTactics::selectObjective(bool reset)
                         pos.Set(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), bot->GetMapId());
                     else
                         pos.Set(icHordePark.GetPositionX() + frand(-5.0f, +5.0f),
-                                icHordePark.GetPositionY() + frand(-5.0f, +5.0f),
-                                icHordePark.GetPositionZ(), bot->GetMapId());
+                                icHordePark.GetPositionY() + frand(-5.0f, +5.0f), icHordePark.GetPositionZ(),
+                                bot->GetMapId());
                     posMap["bg objective"] = pos;
                     // LOG_INFO("playerbots", "bot={} guard vehicles as they attack gate", bot->GetName());
                     return true;
@@ -3424,7 +3380,8 @@ bool BGTactics::selectObjective(bool reset)
                         {
                             BgObjective = gate;
                             PositionInfo siegePos = context->GetValue<PositionMap&>("position")->Get()["bg siege"];
-                            siegePos.Set(gate->GetPositionX(), gate->GetPositionY(), gate->GetPositionZ(), bot->GetMapId());
+                            siegePos.Set(gate->GetPositionX(), gate->GetPositionY(), gate->GetPositionZ(),
+                                         bot->GetMapId());
                             posMap["bg siege"] = siegePos;
                             // LOG_INFO("playerbots", "bot={} (in siege-engine) attack gate", bot->GetName());
                         }
@@ -3574,7 +3531,8 @@ bool BGTactics::moveToObjective(bool ignoreDist)
                 return true;
         }
 
-        if (!ignoreDist && ServerFacade::instance().IsDistanceGreaterThan(ServerFacade::instance().GetDistance2d(bot, pos.x, pos.y), 100.0f))
+        if (!ignoreDist && ServerFacade::instance().IsDistanceGreaterThan(
+                               ServerFacade::instance().GetDistance2d(bot, pos.x, pos.y), 100.0f))
         {
             return false;
         }
@@ -4893,7 +4851,7 @@ bool BGTactics::useBuff()
 
         // use speed buff only if close
         if (ServerFacade::instance().IsDistanceGreaterThan(ServerFacade::instance().GetDistance2d(bot, go),
-                                                 go->GetEntry() == Buff_Entries[0] ? 20.0f : 50.0f))
+                                                           go->GetEntry() == Buff_Entries[0] ? 20.0f : 50.0f))
             continue;
 
         if (needSpeed && go->GetEntry() == Buff_Entries[0])

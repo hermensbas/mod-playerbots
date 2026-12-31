@@ -80,7 +80,10 @@ bool GuidManageAction::Execute(Event event)
     return true;
 }
 
-bool GuidManageAction::PlayerIsValid(Player* member) { return !member->GetGuildId(); }
+bool GuidManageAction::PlayerIsValid(Player* member)
+{
+    return !member->GetGuildId();
+}
 
 // Not in cmangos: there a player can take over a guild of bots with its bank, or gets a rank from a bot.
 bool GuidManageAction::MayAsk(Player* player)
@@ -169,7 +172,10 @@ bool GuildJoinAction::Execute(Event event)
     return true;
 }
 
-bool GuildJoinAction::isUseful() { return !bot->GetGuildId(); }
+bool GuildJoinAction::isUseful()
+{
+    return !bot->GetGuildId();
+}
 
 bool GuildLeaderAction::isUseful()
 {
@@ -177,7 +183,10 @@ bool GuildLeaderAction::isUseful()
     return guild && guild->GetLeaderGUID() == bot->GetGUID();
 }
 
-bool GuildLeaderAction::PlayerIsValid(Player* member) { return member->GetGuildId() == bot->GetGuildId(); }
+bool GuildLeaderAction::PlayerIsValid(Player* member)
+{
+    return member->GetGuildId() == bot->GetGuildId();
+}
 
 bool GuildManageNearbyAction::Execute(Event /*event*/)
 {
@@ -214,15 +223,13 @@ bool GuildManageNearbyAction::Execute(Event /*event*/)
             if (!member)
                 continue;
 
-            if (canPromote && deaths < 2 && own->GetRankId() + 1 < member->GetRankId() &&
-                !urand(0, RANK_CHANGE_ROLL))
+            if (canPromote && deaths < 2 && own->GetRankId() + 1 < member->GetRankId() && !urand(0, RANK_CHANGE_ROLL))
             {
                 BroadcastHelper::BroadcastGuildMemberPromotion(botAI, bot, player);
                 botAI->DoSpecificAction("guild promote", Event("guild management", guid), true);
             }
             // The core refuses it for the lowest rank.
-            else if (canDemote && deaths > 2 && own->GetRankId() < member->GetRankId() &&
-                     !urand(0, RANK_CHANGE_ROLL))
+            else if (canDemote && deaths > 2 && own->GetRankId() < member->GetRankId() && !urand(0, RANK_CHANGE_ROLL))
             {
                 BroadcastHelper::BroadcastGuildMemberDemotion(botAI, bot, player);
                 botAI->DoSpecificAction("guild demote", Event("guild management", guid), true);
@@ -232,8 +239,8 @@ bool GuildManageNearbyAction::Execute(Event /*event*/)
         }
 
         uint32 const size = guild->GetMemberSize();
-        if (!canInvite || size >= MAX_MEMBERS || size >= botAI->GetMaxPreferredGuildSize() || player->GetGuildIdInvited() ||
-            (isPlayer && !sPlayerbotAIConfig.RandomBotInvitePlayer))
+        if (!canInvite || size >= MAX_MEMBERS || size >= botAI->GetMaxPreferredGuildSize() ||
+            player->GetGuildIdInvited() || (isPlayer && !sPlayerbotAIConfig.RandomBotInvitePlayer))
             continue;
 
         if (PlayerbotAI* memberAI = isPlayer ? nullptr : GET_PLAYERBOT_AI(player))
@@ -292,7 +299,8 @@ void GuildManageNearbyAction::TalkAbout(Player* player, Guild const* guild, bool
     for (char const* text : texts[urand(0, last) * urand(0, last) / last])
         _lines.push_back(PlayerbotTextMgr::instance().GetBotTextOrDefault(
             text, text,
-            {{"%name", player->GetName()}, {"%guildname", guild->GetName()},
+            {{"%name", player->GetName()},
+             {"%guildname", guild->GetName()},
              {"%members", std::to_string(guild->GetMemberSize())},
              {"%zone_name", zone ? PlayerbotAI::GetLocalizedAreaName(zone) : guild->GetName()}}));
 
@@ -333,4 +341,7 @@ bool GuildLeaveAction::Execute(Event event)
     return true;
 }
 
-bool GuildLeaveAction::isUseful() { return bot->GetGuildId(); }
+bool GuildLeaveAction::isUseful()
+{
+    return bot->GetGuildId();
+}

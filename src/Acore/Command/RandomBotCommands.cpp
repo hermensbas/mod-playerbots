@@ -174,9 +174,8 @@ bool RandomPlayerbotMgr::HandlePlayerbotConsoleCommand(ChatHandler* handler, cha
         // As in cmangos: the bots that are online, and the beginning of the name is enough.
         std::vector<uint32> botIds;
         for (auto itr = sRandomPlayerbotMgr.GetPlayerBotsBegin(); itr != sRandomPlayerbotMgr.GetPlayerBotsEnd(); ++itr)
-            if (Player* bot = itr->second;
-                bot && bot->IsInWorld() && sRandomPlayerbotMgr.IsRandomBot(bot) &&
-                (name == "%" || StringStartsWithI(bot->GetName(), name)))
+            if (Player* bot = itr->second; bot && bot->IsInWorld() && sRandomPlayerbotMgr.IsRandomBot(bot) &&
+                                           (name == "%" || StringStartsWithI(bot->GetName(), name)))
                 botIds.push_back(bot->GetGUID().GetCounter());
 
         if (botIds.empty())
@@ -245,8 +244,7 @@ void CountProblems(Player* bot, PlayerbotAI* botAI, BotProblems& problems, bool 
     count(BotProblem::BROKEN_GEAR, isBroken);
     count(BotProblem::FREE_TALENT_POINTS, bot->GetFreeTalentPoints() > 0);
     count(BotProblem::FULL_BAGS, botAI->GetAiObjectContext()->GetValue<uint8>("bag space")->Get() >= FULL);
-    count(BotProblem::NO_AMMUNITION,
-          isHunter && ranged && !bot->HasItemCount(bot->GetUInt32Value(PLAYER_AMMO_ID)));
+    count(BotProblem::NO_AMMUNITION, isHunter && ranged && !bot->HasItemCount(bot->GetUInt32Value(PLAYER_AMMO_ID)));
     if (!isFull)
         return;
 
@@ -351,8 +349,8 @@ void RandomPlayerbotMgr::PrintStats(ChatHandler* handler)
     uint32 heal = 0;
     uint32 tank = 0;
     uint32 active = 0;
-/*    uint32 update = 0;
-    uint32 teleport = 0;*/
+    /*    uint32 update = 0;
+        uint32 teleport = 0;*/
     uint32 dead = 0;
     uint32 combat = 0;
     // uint32 revive = 0; //not used, line marked for removal.
@@ -386,7 +384,8 @@ void RandomPlayerbotMgr::PrintStats(ChatHandler* handler)
         PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
         if (!botAI)
         {
-            LOG_ERROR("playerbots", "Player/Bot {} is registered in sRandomPlayerbotMgr playerBots and has no bot AI!", bot->GetName().c_str());
+            LOG_ERROR("playerbots", "Player/Bot {} is registered in sRandomPlayerbotMgr playerBots and has no bot AI!",
+                      bot->GetName().c_str());
             continue;
         }
 
@@ -466,8 +465,8 @@ void RandomPlayerbotMgr::PrintStats(ChatHandler* handler)
         if (((i + 1) % step == 0) || i == maxBotLevel)
         {
             if (currentAlliance || currentHorde)
-                lines.push_back(Acore::StringFormat("    {}..{}: {} alliance, {} horde", from, i, currentAlliance,
-                                                    currentHorde));
+                lines.push_back(
+                    Acore::StringFormat("    {}..{}: {} alliance, {} horde", from, i, currentAlliance, currentHorde));
             currentAlliance = 0;
             currentHorde = 0;
             from = i + 1;
@@ -518,24 +517,22 @@ void RandomPlayerbotMgr::PrintStats(ChatHandler* handler)
     lines.push_back(Acore::StringFormat("    Dead: {}", dead));
 
     lines.push_back("Bots rpg status:");
-    lines.push_back(
-        Acore::StringFormat("    Idle: {}, DoRest: {}, GoGrind: {}, "
-                            "GoInnOrVillage: {}, DoGrindNear: {}, DoWanderNpc: {}, DoQuest: {}, GoTravelFlight: {}, "
-                            "GoOutdoorPvp: {}, DoGather: {}, GoCity: {}, GoFish: {}, GuildMeeting: {}, "
-                            "GuildOrder: {}, GoExplore: {}", rpgStatusCount[RPG_IDLE],
-                            rpgStatusCount[RPG_DO_REST], rpgStatusCount[RPG_GO_GRIND],
-                            rpgStatusCount[RPG_GO_INN_OR_VILLAGE], rpgStatusCount[RPG_DO_GRIND_NEAR],
-                            rpgStatusCount[RPG_DO_WANDER_NPC], rpgStatusCount[RPG_DO_QUEST],
-                            rpgStatusCount[RPG_GO_TRAVEL_FLIGHT], rpgStatusCount[RPG_GO_OUTDOOR_PVP],
-                            rpgStatusCount[RPG_DO_GATHER], rpgStatusCount[RPG_GO_CITY],
-                            rpgStatusCount[RPG_GO_FISH], rpgStatusCount[RPG_GUILD_MEETING],
-                            rpgStatusCount[RPG_GUILD_ORDER], rpgStatusCount[RPG_GO_EXPLORE]));
+    lines.push_back(Acore::StringFormat(
+        "    Idle: {}, DoRest: {}, GoGrind: {}, "
+        "GoInnOrVillage: {}, DoGrindNear: {}, DoWanderNpc: {}, DoQuest: {}, GoTravelFlight: {}, "
+        "GoOutdoorPvp: {}, DoGather: {}, GoCity: {}, GoFish: {}, GuildMeeting: {}, "
+        "GuildOrder: {}, GoExplore: {}",
+        rpgStatusCount[RPG_IDLE], rpgStatusCount[RPG_DO_REST], rpgStatusCount[RPG_GO_GRIND],
+        rpgStatusCount[RPG_GO_INN_OR_VILLAGE], rpgStatusCount[RPG_DO_GRIND_NEAR], rpgStatusCount[RPG_DO_WANDER_NPC],
+        rpgStatusCount[RPG_DO_QUEST], rpgStatusCount[RPG_GO_TRAVEL_FLIGHT], rpgStatusCount[RPG_GO_OUTDOOR_PVP],
+        rpgStatusCount[RPG_DO_GATHER], rpgStatusCount[RPG_GO_CITY], rpgStatusCount[RPG_GO_FISH],
+        rpgStatusCount[RPG_GUILD_MEETING], rpgStatusCount[RPG_GUILD_ORDER], rpgStatusCount[RPG_GO_EXPLORE]));
 
     AddQuestTotals(lines, rpgStasticTotal);
 
     lines.push_back("Bots engine:");
-    lines.push_back(Acore::StringFormat("    Non-combat: {}, Combat: {}, Dead: {}", engine_noncombat, engine_combat,
-                                        engine_dead));
+    lines.push_back(
+        Acore::StringFormat("    Non-combat: {}, Combat: {}, Dead: {}", engine_noncombat, engine_combat, engine_dead));
 
     AddProblems(lines, problems, handler != nullptr);
     lines.push_back("Travel nodes:");
@@ -585,13 +582,11 @@ void RandomPlayerbotMgr::AddQuestTotals(std::vector<std::string>& lines, NewRpgS
 
     if (stats.questAccepted > 0)
     {
-        lines.push_back(
-            Acore::StringFormat("    Completed: {:.2f}%, Rewarded: "
-                                "{:.2f}%, Dropped: {:.2f}%, Abandoned: {:.2f}%",
-                                stats.questCompleted * 100.0f / stats.questAccepted,
-                                stats.questRewarded * 100.0f / stats.questAccepted,
-                                stats.questDropped * 100.0f / stats.questAccepted,
-                                stats.questAbandoned * 100.0f / stats.questAccepted));
+        lines.push_back(Acore::StringFormat(
+            "    Completed: {:.2f}%, Rewarded: "
+            "{:.2f}%, Dropped: {:.2f}%, Abandoned: {:.2f}%",
+            stats.questCompleted * 100.0f / stats.questAccepted, stats.questRewarded * 100.0f / stats.questAccepted,
+            stats.questDropped * 100.0f / stats.questAccepted, stats.questAbandoned * 100.0f / stats.questAccepted));
     }
 }
 

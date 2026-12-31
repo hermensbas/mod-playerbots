@@ -44,4 +44,7 @@ bool PartyMemberNeedCureTrigger::IsActive()
     return target && target->IsInWorld();
 }
 
-bool NeedWorldBuffTrigger::IsActive() { return !WorldBuffAction::NeedWorldBuffs(bot).empty(); }
+bool NeedWorldBuffTrigger::IsActive()
+{
+    return !WorldBuffAction::NeedWorldBuffs(bot).empty();
+}

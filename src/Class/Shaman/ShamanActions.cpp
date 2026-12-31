@@ -17,9 +17,7 @@
 
 bool CastTotemAction::isUseful()
 {
-    return CastBuffSpellAction::isUseful()
-        && !AI_VALUE2(bool, "has totem", name)
-        && !botAI->HasAura(buff, bot);
+    return CastBuffSpellAction::isUseful() && !AI_VALUE2(bool, "has totem", name) && !botAI->HasAura(buff, bot);
 }
 
 bool CastHexAction::Execute(Event event)
@@ -32,7 +30,8 @@ bool CastHexAction::Execute(Event event)
     return true;
 }
 
-bool CastMagmaTotemAction::isUseful() {
+bool CastMagmaTotemAction::isUseful()
+{
     Unit* target = AI_VALUE(Unit*, "current target");
     if (!target || !bot->IsWithinMeleeRange(target))
         return false;
@@ -40,7 +39,8 @@ bool CastMagmaTotemAction::isUseful() {
     return CastTotemAction::isUseful() && !AI_VALUE2(bool, "has totem", name);
 }
 
-bool CastFireNovaAction::isUseful() {
+bool CastFireNovaAction::isUseful()
+{
     Unit* target = AI_VALUE(Unit*, "current target");
     if (!target)
         return false;
@@ -99,8 +99,7 @@ bool CastLavaBurstAction::isUseful()
     if (!target)
         return false;
 
-    static const uint32 FLAME_SHOCK_SPELL_IDS[] =
-        {8050, 8052, 8053, 10447, 10448, 29228, 25457, 49232, 49233};
+    static const uint32 FLAME_SHOCK_SPELL_IDS[] = {8050, 8052, 8053, 10447, 10448, 29228, 25457, 49232, 49233};
 
     ObjectGuid botGuid = bot->GetGUID();
     for (uint32 spellId : FLAME_SHOCK_SPELL_IDS)
@@ -150,8 +149,7 @@ bool SetTotemAction::Execute(Event /*event*/)
         return false;
 
     if (ActionButton const* button = bot->GetActionButton(actionButtonId);
-        button && button->GetType() == ACTION_BUTTON_SPELL &&
-        button->GetAction() == totemSpell)
+        button && button->GetType() == ACTION_BUTTON_SPELL && button->GetAction() == totemSpell)
     {
         return false;
     }

@@ -31,8 +31,8 @@ constexpr float GHOST_SIGHT_RANGE = 45.0f;
 // A bot on a long trip does not stop for a creature that is more than this many levels higher (cmangos).
 constexpr uint32 LEVELS_TOO_STRONG = 5;
 
-// A script keeps some creatures alive at 1 health, like the servants in the Blasted Lands. That fight has no end. Ask for
-// the script: every other creature can have 1 health for a moment too, most of all at a low level.
+// A script keeps some creatures alive at 1 health, like the servants in the Blasted Lands. That fight has no end. Ask
+// for the script: every other creature can have 1 health for a moment too, most of all at a low level.
 bool CannotDie(Creature* creature)
 {
     if (!creature || creature->GetHealth() > 1 || creature->GetCreatureTemplate()->AIName != "SmartAI")
@@ -40,17 +40,20 @@ bool CannotDie(Creature* creature)
 
     SmartAIEventList const scripts =
         sSmartScriptMgr->GetScript(int32(creature->GetEntry()), SMART_SCRIPT_TYPE_CREATURE);
-    return std::any_of(scripts.begin(), scripts.end(), [](SmartScriptHolder const& script)
-                       { return script.GetActionType() == SMART_ACTION_SET_INVINCIBILITY_HP_LEVEL &&
-                                script.action.invincHP.minHP == 1; });
+    return std::any_of(scripts.begin(), scripts.end(),
+                       [](SmartScriptHolder const& script)
+                       {
+                           return script.GetActionType() == SMART_ACTION_SET_INVINCIBILITY_HP_LEVEL &&
+                                  script.action.invincHP.minHP == 1;
+                       });
 }
 
 // cmangos: nobody attacks a beast that a hunter tames.
 bool IsBeingTamed(Creature const* creature)
 {
     auto const& effects = creature->GetAuraEffectsByType(SPELL_AURA_DUMMY);
-    return std::any_of(effects.begin(), effects.end(), [](AuraEffect const* effect)
-                       { return AttackersValue::IsTamingSpell(effect->GetSpellInfo()); });
+    return std::any_of(effects.begin(), effects.end(),
+                       [](AuraEffect const* effect) { return AttackersValue::IsTamingSpell(effect->GetSpellInfo()); });
 }
 }  // namespace
 
@@ -74,14 +77,14 @@ GuidVector AttackersValue::Calculate()
         AddAttackersOf(group, targets);
 
     // As in cmangos: also those of its player when the two are not in one group.
-    if (Player* master = botAI->GetMaster();
-        master && master != bot && !bot->IsInSameGroupWith(master) && botAI->IsSafe(master) && master->IsAlive() &&
-        bot->IsWithinDistInMap(master, sPlayerbotAIConfig.SightDistance))
+    if (Player* master = botAI->GetMaster(); master && master != bot && !bot->IsInSameGroupWith(master) &&
+                                             botAI->IsSafe(master) && master->IsAlive() &&
+                                             bot->IsWithinDistInMap(master, sPlayerbotAIConfig.SightDistance))
         AddAttackersOf(master, targets);
 
     // cmangos PossibleAttackTargetsValue::RemoveNonThreating, here not for a bot with a player as its master: an enemy
-    // that is out of the fight for a while waits until the others are dead. The damage of the bot ends most crowd control,
-    // so those are last.
+    // that is out of the fight for a while waits until the others are dead. The damage of the bot ends most crowd
+    // control, so those are last.
     std::unordered_set<Unit*> feared;
     std::unordered_set<Unit*> crowdControlled;
     bool const isOwnFight = IsOwnFight(botAI);
@@ -185,13 +188,12 @@ void AttackersValue::AddAttackersOf(Player* player, std::unordered_set<Unit*>& t
         if (!attacker)
             continue;
 
-        if (player->IsValidAttackTarget(attacker) &&
-            player->GetDistance2d(attacker) < sPlayerbotAIConfig.SightDistance)
+        if (player->IsValidAttackTarget(attacker) && player->GetDistance2d(attacker) < sPlayerbotAIConfig.SightDistance)
             targets.insert(attacker);
     }
 
-    // An enemy player and its pet have no threat list. In a battleground Calculate adds the enemy players nearby, and it
-    // always adds the opponent of a duel.
+    // An enemy player and its pet have no threat list. In a battleground Calculate adds the enemy players nearby, and
+    // it always adds the opponent of a duel.
     if (bot->InBattleground())
         return;
 
@@ -211,8 +213,7 @@ void AttackersValue::RemoveNonThreating(std::unordered_set<Unit*>& targets)
     for (std::unordered_set<Unit*>::iterator tIter = targets.begin(); tIter != targets.end();)
     {
         Unit* unit = *tIter;
-        if (bot->GetMapId() != unit->GetMapId() || !hasRealThreat(unit) || !IsValidTarget(unit, bot) ||
-            RunsPast(unit))
+        if (bot->GetMapId() != unit->GetMapId() || !hasRealThreat(unit) || !IsValidTarget(unit, bot) || RunsPast(unit))
         {
             std::unordered_set<Unit*>::iterator tIter2 = tIter;
             ++tIter;
@@ -223,8 +224,8 @@ void AttackersValue::RemoveNonThreating(std::unordered_set<Unit*>& targets)
     }
 }
 
-// cmangos AttackersValue::IgnoreTarget. A bot loses half of these fights. When the attacker does not count, the bot does
-// not start to fight: it runs on, and the creature turns back when it is too far from its place.
+// cmangos AttackersValue::IgnoreTarget. A bot loses half of these fights. When the attacker does not count, the bot
+// does not start to fight: it runs on, and the creature turns back when it is too far from its place.
 bool AttackersValue::RunsPast(Unit* attacker)
 {
     if (attacker->GetLevel() <= bot->GetLevel() + LEVELS_TOO_STRONG || botAI->GetState() != BOT_STATE_NON_COMBAT)
@@ -243,13 +244,15 @@ bool AttackersValue::RunsPast(Unit* attacker)
 bool AttackersValue::IsCrowdControlled(Unit const* unit)
 {
     return unit->HasAuraWithMechanic((1ULL << MECHANIC_POLYMORPH) | (1ULL << MECHANIC_SHACKLE) |
-                                     (1ULL << MECHANIC_SAPPED) | (1ULL << MECHANIC_SLEEP) |
-                                     (1ULL << MECHANIC_FREEZE) | (1ULL << MECHANIC_KNOCKOUT) |
-                                     (1ULL << MECHANIC_DISORIENTED));
+                                     (1ULL << MECHANIC_SAPPED) | (1ULL << MECHANIC_SLEEP) | (1ULL << MECHANIC_FREEZE) |
+                                     (1ULL << MECHANIC_KNOCKOUT) | (1ULL << MECHANIC_DISORIENTED));
 }
 
 // A player as the master decides himself what happens to the last enemy, for example a creature under Polymorph.
-bool AttackersValue::IsOwnFight(PlayerbotAI* botAI) { return !botAI->GetBot()->GetGroup() || !botAI->HasGameClientMaster(); }
+bool AttackersValue::IsOwnFight(PlayerbotAI* botAI)
+{
+    return !botAI->GetBot()->GetGroup() || !botAI->HasGameClientMaster();
+}
 
 bool AttackersValue::hasRealThreat(Unit* attacker)
 {
@@ -286,8 +289,7 @@ bool AttackersValue::IsPossibleTarget(Unit* attacker, Player* bot, float /*range
         return false;
 
     // Skip targets that are immune to all damage (e.g., Ice Block, Divine Shield)
-    if (attacker->IsImmunedToDamage(SPELL_SCHOOL_MASK_NORMAL) &&
-        attacker->IsImmunedToDamage(SPELL_SCHOOL_MASK_MAGIC))
+    if (attacker->IsImmunedToDamage(SPELL_SCHOOL_MASK_NORMAL) && attacker->IsImmunedToDamage(SPELL_SCHOOL_MASK_MAGIC))
         return false;
 
     if (CannotDie(attacker->ToCreature()))
@@ -317,14 +319,13 @@ bool AttackersValue::IsPossibleTarget(Unit* attacker, Player* bot, float /*range
     if ((attacker->GetGUID().IsPlayer() || attacker->GetGUID().IsPet()) &&
         (!bot->duel || bot->duel->Opponent != attacker) &&
         (sPlayerbotAIConfig.IsPvpProhibited(attacker->GetZoneId(), attacker->GetAreaId()) ||
-        sPlayerbotAIConfig.IsPvpProhibited(bot->GetZoneId(), bot->GetAreaId())))
+         sPlayerbotAIConfig.IsPvpProhibited(bot->GetZoneId(), bot->GetAreaId())))
     {
         // This will stop aggresive pets from starting an attack.
         // This will stop currently attacking pets from continuing their attack.
         // This will first require the bot to change from a combat strat. It will
         // not be reached if the bot only switches targets, including NPC targets.
-        for (Unit::ControlSet::const_iterator itr = bot->m_Controlled.begin();
-            itr != bot->m_Controlled.end(); ++itr)
+        for (Unit::ControlSet::const_iterator itr = bot->m_Controlled.begin(); itr != bot->m_Controlled.end(); ++itr)
         {
             Creature* creature = dynamic_cast<Creature*>(*itr);
             if (creature && creature->GetVictim() == attacker)

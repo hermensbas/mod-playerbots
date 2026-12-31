@@ -198,7 +198,7 @@ public:
         creators["my attacker count"] = &ValueContext::my_attacker_count;
         creators["has aggro"] = &ValueContext::has_aggro;
         creators["mounted"] = &ValueContext::mounted;
-        creators["custom_glyphs"] = &ValueContext::custom_glyphs;   // Added for custom glyphs
+        creators["custom_glyphs"] = &ValueContext::custom_glyphs;  // Added for custom glyphs
 
         creators["can loot"] = &ValueContext::can_loot;
         creators["loot target"] = &ValueContext::loot_target;
@@ -432,7 +432,10 @@ private:
     static UntypedValue* last_spell_cast_time(PlayerbotAI* botAI) { return new LastSpellCastTimeValue(botAI); }
     static UntypedValue* spell_cast_useful(PlayerbotAI* botAI) { return new SpellCastUsefulValue(botAI); }
     static UntypedValue* item_for_spell(PlayerbotAI* botAI) { return new ItemForSpellValue(botAI); }
-    static UntypedValue* missing_buff_reagent_notice(PlayerbotAI* botAI) { return new MissingBuffReagentNoticeValue(botAI); }
+    static UntypedValue* missing_buff_reagent_notice(PlayerbotAI* botAI)
+    {
+        return new MissingBuffReagentNoticeValue(botAI);
+    }
     static UntypedValue* spell_id(PlayerbotAI* botAI) { return new SpellIdValue(botAI); }
     static UntypedValue* vehicle_spell_id(PlayerbotAI* botAI) { return new VehicleSpellIdValue(botAI); }
     static UntypedValue* inventory_item(PlayerbotAI* botAI) { return new InventoryItemValue(botAI); }
@@ -505,7 +508,10 @@ private:
     static UntypedValue* nearest_stealthed_unit(PlayerbotAI* botAI) { return new NearestStealthedUnitValue(botAI); }
     static UntypedValue* nearest_corpses(PlayerbotAI* botAI) { return new NearestCorpsesValue(botAI); }
     static UntypedValue* possible_new_rpg_targets(PlayerbotAI* botAI) { return new PossibleNewRpgTargetsValue(botAI); }
-    static UntypedValue* possible_new_rpg_game_objects(PlayerbotAI* botAI) { return new PossibleNewRpgGameObjectsValue(botAI); }
+    static UntypedValue* possible_new_rpg_game_objects(PlayerbotAI* botAI)
+    {
+        return new PossibleNewRpgGameObjectsValue(botAI);
+    }
     static UntypedValue* new_rpg_quest_giver(PlayerbotAI* botAI) { return new NewRpgQuestGiverValue(botAI); }
     static UntypedValue* possible_targets(PlayerbotAI* botAI) { return new PossibleTargetsValue(botAI); }
     static UntypedValue* possible_triggers(PlayerbotAI* botAI) { return new PossibleTriggersValue(botAI); }
@@ -527,10 +533,7 @@ private:
     }
     static UntypedValue* party_member_to_heal(PlayerbotAI* botAI) { return new PartyMemberToHeal(botAI); }
     static UntypedValue* party_member_for_totem(PlayerbotAI* botAI) { return new PartyMemberForTotemValue(botAI); }
-    static UntypedValue* party_member_to_shield(PlayerbotAI* botAI)
-    {
-        return new PartyMemberToShield(botAI);
-    }
+    static UntypedValue* party_member_to_shield(PlayerbotAI* botAI) { return new PartyMemberToShield(botAI); }
     static UntypedValue* healer_low_mana(PlayerbotAI* botAI) { return new HealerLowMana(botAI); }
     static UntypedValue* party_member_to_resurrect(PlayerbotAI* botAI) { return new PartyMemberToResurrect(botAI); }
     static UntypedValue* party_member_to_dispel(PlayerbotAI* botAI) { return new PartyMemberToDispel(botAI); }
@@ -539,7 +542,10 @@ private:
     {
         return new PartyMemberOrTankToProtect(botAI);
     }
-    static UntypedValue* party_member_snared_target(PlayerbotAI* botAI) { return new PartyMemberSnaredTargetValue(botAI); }
+    static UntypedValue* party_member_snared_target(PlayerbotAI* botAI)
+    {
+        return new PartyMemberSnaredTargetValue(botAI);
+    }
     static UntypedValue* current_target(PlayerbotAI* botAI) { return new CurrentTargetValue(botAI); }
     static UntypedValue* old_target(PlayerbotAI* botAI) { return new CurrentTargetValue(botAI); }
     static UntypedValue* self_target(PlayerbotAI* botAI) { return new SelfTargetValue(botAI); }

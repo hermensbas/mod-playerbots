@@ -41,13 +41,11 @@ RoleProfile ResolveRoleProfile(Player* player)
         case CLASS_HUNTER:
             return ROLE_HYBRID_DPS;
         case CLASS_SHAMAN:
-            return AiFactory::GetPlayerSpecTab(player) == SHAMAN_TAB_ENHANCEMENT
-                ? ROLE_HYBRID_DPS : ROLE_CASTER;
+            return AiFactory::GetPlayerSpecTab(player) == SHAMAN_TAB_ENHANCEMENT ? ROLE_HYBRID_DPS : ROLE_CASTER;
         case CLASS_PALADIN:
             if (PlayerbotAI::IsTank(player))
                 return ROLE_PALADIN_TANK;
-            return AiFactory::GetPlayerSpecTab(player) == PALADIN_TAB_HOLY
-                ? ROLE_CASTER : ROLE_HYBRID_DPS;
+            return AiFactory::GetPlayerSpecTab(player) == PALADIN_TAB_HOLY ? ROLE_CASTER : ROLE_HYBRID_DPS;
         case CLASS_DRUID:
             if (AiFactory::GetPlayerSpecTab(player) == DRUID_TAB_FERAL)
                 return PlayerbotAI::IsTank(player) ? ROLE_DRUID_TANK : ROLE_HYBRID_DPS;
@@ -62,10 +60,7 @@ bool IsEligibleGroupForAutoBlessings(Group const* group)
     return ai::buff::IsGroupEligibleForBuffMode(group, sPlayerbotAIConfig.AutoGreaterBlessings);
 }
 
-PaladinBlessingPlanner::PaladinBlessingPlanner(PlayerbotAI* botAI)
-    : _botAI(botAI), _bot(botAI->GetBot())
-{
-}
+PaladinBlessingPlanner::PaladinBlessingPlanner(PlayerbotAI* botAI) : _botAI(botAI), _bot(botAI->GetBot()) {}
 
 PendingBlessing PaladinBlessingPlanner::Plan()
 {
@@ -74,8 +69,8 @@ PendingBlessing PaladinBlessingPlanner::Plan()
 
     BlessingConstraints constraints;
     std::unordered_map<uint8, ClassGroup> classGroups;
-    bool renewedHopePresent = false;   // a Disc priest's Renewed Hope suppresses Sanctuary
-    bool recentLogin = false;          // any member still in post-login grace
+    bool renewedHopePresent = false;  // a Disc priest's Renewed Hope suppresses Sanctuary
+    bool recentLogin = false;         // any member still in post-login grace
     _coverage.clear();
     _humanCaster.clear();
 
@@ -98,9 +93,9 @@ PendingBlessing PaladinBlessingPlanner::Plan()
 // Provider/role facts and per-class demand are gathered regardless of alive state, so the
 // deterministic assignment stays stable across deaths and reses; only alive, assist-valid members
 // (and their pets) are scanned into _coverage and become actual blessing targets.
-void PaladinBlessingPlanner::ProcessMember(
-    Player* member, BlessingConstraints& constraints,
-    std::unordered_map<uint8, ClassGroup>& classGroups, bool& renewedHopePresent, bool& recentLogin)
+void PaladinBlessingPlanner::ProcessMember(Player* member, BlessingConstraints& constraints,
+                                           std::unordered_map<uint8, ClassGroup>& classGroups, bool& renewedHopePresent,
+                                           bool& recentLogin)
 {
     if (!member || !member->IsInWorld() || member->GetMap() != _bot->GetMap())
         return;
@@ -125,11 +120,11 @@ void PaladinBlessingPlanner::ProcessMember(
     {
         PlayerbotAI* memberAI = GET_PLAYERBOT_AI(member);
         PaladinFlags flags;
-        flags.guid           = member->GetGUID();
-        flags.isHuman        = (memberAI == nullptr);
-        flags.hasKings       = member->HasSpell(SPELL_BLESSING_OF_KINGS);
-        flags.hasSanctuary   = member->HasSpell(SPELL_BLESSING_OF_SANCTUARY);
-        flags.mightStrength  = ai::blessing::HighestKnownBlessingStrength(member, BASE_MIGHT);
+        flags.guid = member->GetGUID();
+        flags.isHuman = (memberAI == nullptr);
+        flags.hasKings = member->HasSpell(SPELL_BLESSING_OF_KINGS);
+        flags.hasSanctuary = member->HasSpell(SPELL_BLESSING_OF_SANCTUARY);
+        flags.mightStrength = ai::blessing::HighestKnownBlessingStrength(member, BASE_MIGHT);
         flags.wisdomStrength = ai::blessing::HighestKnownBlessingStrength(member, BASE_WISDOM);
         constraints.paladins.push_back(flags);
 
@@ -137,23 +132,26 @@ void PaladinBlessingPlanner::ProcessMember(
         {
             ObjectGuid const guid = member->GetGUID();
             auto& forced = constraints.forced;
-            if (memberAI->HasStrategy("bmight",  BOT_STATE_NON_COMBAT)) forced.push_back({ guid, BASE_MIGHT });
-            if (memberAI->HasStrategy("bwisdom", BOT_STATE_NON_COMBAT)) forced.push_back({ guid, BASE_WISDOM });
-            if (memberAI->HasStrategy("bkings",  BOT_STATE_NON_COMBAT)) forced.push_back({ guid, BASE_KINGS });
-            if (memberAI->HasStrategy("bsanc",   BOT_STATE_NON_COMBAT)) forced.push_back({ guid, BASE_SANCTUARY });
+            if (memberAI->HasStrategy("bmight", BOT_STATE_NON_COMBAT))
+                forced.push_back({guid, BASE_MIGHT});
+            if (memberAI->HasStrategy("bwisdom", BOT_STATE_NON_COMBAT))
+                forced.push_back({guid, BASE_WISDOM});
+            if (memberAI->HasStrategy("bkings", BOT_STATE_NON_COMBAT))
+                forced.push_back({guid, BASE_KINGS});
+            if (memberAI->HasStrategy("bsanc", BOT_STATE_NON_COMBAT))
+                forced.push_back({guid, BASE_SANCTUARY});
         }
     }
 
     addDemand(member);
 
-    if (Pet* pet = member->GetPet();
-        pet && pet->IsAlive() && pet->IsInWorld() && pet->GetMap() == _bot->GetMap())
+    if (Pet* pet = member->GetPet(); pet && pet->IsAlive() && pet->IsInWorld() && pet->GetMap() == _bot->GetMap())
         addDemand(pet);
 }
 
-PendingBlessing PaladinBlessingPlanner::SelectCast(
-    BlessingConstraints const& constraints,
-    std::unordered_map<uint8, ClassGroup> const& classGroups, bool renewedHopePresent)
+PendingBlessing PaladinBlessingPlanner::SelectCast(BlessingConstraints const& constraints,
+                                                   std::unordered_map<uint8, ClassGroup> const& classGroups,
+                                                   bool renewedHopePresent)
 {
     _intended.clear();
 
@@ -164,7 +162,7 @@ PendingBlessing PaladinBlessingPlanner::SelectCast(
         if (!paladin.isHuman)
             bots.push_back(paladin);
     std::sort(bots.begin(), bots.end(),
-        [](PaladinFlags const& lhs, PaladinFlags const& rhs) { return lhs.guid < rhs.guid; });
+              [](PaladinFlags const& lhs, PaladinFlags const& rhs) { return lhs.guid < rhs.guid; });
     std::optional<std::size_t> selfIdx;
     for (std::size_t i = 0; i < bots.size(); ++i)
         if (bots[i].guid == _bot->GetGUID())
@@ -194,11 +192,10 @@ PendingBlessing PaladinBlessingPlanner::SelectCast(
     return SelectSingle(classGroups, classMajority, myCats);
 }
 
-BaseBlessingCategory PaladinBlessingPlanner::PlanClass(
-    ClassGroup const& group,
-    std::vector<PaladinFlags> const& bots, std::size_t selfIdx,
-    BlessingConstraints const& constraints, bool renewedHopePresent,
-    std::vector<BaseBlessingCategory>& myCats)
+BaseBlessingCategory PaladinBlessingPlanner::PlanClass(ClassGroup const& group, std::vector<PaladinFlags> const& bots,
+                                                       std::size_t selfIdx, BlessingConstraints const& constraints,
+                                                       bool renewedHopePresent,
+                                                       std::vector<BaseBlessingCategory>& myCats)
 {
     std::size_t const memberCount = group.members.size();
     std::size_t const paladinCount = bots.size();
@@ -222,20 +219,20 @@ BaseBlessingCategory PaladinBlessingPlanner::PlanClass(
     std::array<int, BLESSING_CATEGORY_SLOTS> demand{};
     std::array<bool, BLESSING_CATEGORY_SLOTS> botCanCast{};
 
-    for (BaseBlessingCategory category : { BASE_MIGHT, BASE_WISDOM, BASE_KINGS, BASE_SANCTUARY })
+    for (BaseBlessingCategory category : {BASE_MIGHT, BASE_WISDOM, BASE_KINGS, BASE_SANCTUARY})
         botCanCast[category] = SomeBotCanCast(bots, category);
 
     // Greaters land class-wide, so a pet sharing its class with a player adds no demand (it would
     // flip the player's blessing) and takes its wants as exception singles; mage-class pets are casters.
-    bool const petsFollow = std::any_of(group.members.begin(), group.members.end(),
-        [](Unit* unit) { return unit->IsPlayer(); });
+    bool const petsFollow =
+        std::any_of(group.members.begin(), group.members.end(), [](Unit* unit) { return unit->IsPlayer(); });
 
     for (std::size_t k = 0; k < memberCount; ++k)
     {
         Unit* const member = group.members[k];
         RoleProfile const role = member->IsPlayer()
-            ? ai::blessing::ResolveRoleProfile(member->ToPlayer())
-            : (member->getClass() == CLASS_MAGE ? ROLE_CASTER : ROLE_PHYSICAL_DPS);
+                                     ? ai::blessing::ResolveRoleProfile(member->ToPlayer())
+                                     : (member->getClass() == CLASS_MAGE ? ROLE_CASTER : ROLE_PHYSICAL_DPS);
         roles[k] = role;
         bool const addsDemand = member->IsPlayer() || !petsFollow;
         std::size_t taken = 0;
@@ -268,16 +265,17 @@ BaseBlessingCategory PaladinBlessingPlanner::PlanClass(
     for (BaseBlessingCategory greater : greaters)
         if (greater != BASE_NONE)
             coveredByGreaters[greater] = true;
-    for (BaseBlessingCategory category : { BASE_MIGHT, BASE_WISDOM, BASE_KINGS, BASE_SANCTUARY })
+    for (BaseBlessingCategory category : {BASE_MIGHT, BASE_WISDOM, BASE_KINGS, BASE_SANCTUARY})
         if (humanGreaterCoversClass[category])
             coveredByGreaters[category] = true;
 
     // What this bot delivers to each member: my greater if it's wanted, else an exception single.
     for (std::size_t k = 0; k < memberCount; ++k)
     {
-        BaseBlessingCategory const intended = (myGreater != BASE_NONE && wantedSet[k][myGreater])
-            ? myGreater
-            : ResolveExceptionCategory(roles[k], wantedSet[k], coveredByGreaters, greaters, bots, selfIdx);
+        BaseBlessingCategory const intended =
+            (myGreater != BASE_NONE && wantedSet[k][myGreater])
+                ? myGreater
+                : ResolveExceptionCategory(roles[k], wantedSet[k], coveredByGreaters, greaters, bots, selfIdx);
 
         if (intended != BASE_NONE)
         {
@@ -356,7 +354,7 @@ PendingBlessing PaladinBlessingPlanner::SelectGreater(
             if (!classNeedsGreater || !target)
                 continue;
 
-            return { *greaterId, target->GetGUID(), cat, ReagentNoticeKind::Clear };
+            return {*greaterId, target->GetGUID(), cat, ReagentNoticeKind::Clear};
         }
     }
     return {};
@@ -407,7 +405,7 @@ PendingBlessing PaladinBlessingPlanner::SelectSingle(
                 if (greaterId)
                     notice = hasReagent ? ReagentNoticeKind::Clear : ReagentNoticeKind::Announce;
 
-                return { *singleId, member->GetGUID(), cat, notice };
+                return {*singleId, member->GetGUID(), cat, notice};
             }
         }
     }
@@ -430,7 +428,10 @@ bool CastBlessingAction::isUseful()
     return _pending.spellId && GetTarget();
 }
 
-bool CastBlessingAction::isPossible() { return true; }
+bool CastBlessingAction::isPossible()
+{
+    return true;
+}
 
 bool CastBlessingAction::Execute(Event /*event*/)
 {
@@ -449,9 +450,8 @@ bool CastBlessingAction::Execute(Event /*event*/)
     if (planned.notice == ReagentNoticeKind::Clear)
         ai::buff::ClearMissingBuffReagentNotice(botAI, BlessingSpellName(ToGreaterVariant(planned.category)));
     else if (planned.notice == ReagentNoticeKind::Announce)
-        ai::buff::TryAnnounceMissingBuffReagents(
-            botAI, BlessingSpellName(ToSingleVariant(planned.category)),
-            BlessingSpellName(ToGreaterVariant(planned.category)));
+        ai::buff::TryAnnounceMissingBuffReagents(botAI, BlessingSpellName(ToSingleVariant(planned.category)),
+                                                 BlessingSpellName(ToGreaterVariant(planned.category)));
 
     return cast;
 }

@@ -120,7 +120,10 @@ bool RandomPlayerbotMgr::IsNewBot(Player* bot)
            !sRandomPlayerbotMgr.GetValue(bot, "level");  // RandomizeFirst can choose level 1 or 2
 }
 
-uint32 RandomPlayerbotMgr::GetMaxAllowedBotCount() { return GetEventValue(0, "bot_count"); }
+uint32 RandomPlayerbotMgr::GetMaxAllowedBotCount()
+{
+    return GetEventValue(0, "bot_count");
+}
 
 void RandomPlayerbotMgr::LogPlayerLocation()
 {
@@ -322,9 +325,9 @@ void RandomPlayerbotMgr::UpdateAIInternal(uint32 /*elapsed*/, bool /*minimal*/)
     uint32 updateIntervalTurboBoost = _isBotInitializing ? 1 : sPlayerbotAIConfig.RandomBotUpdateInterval;
     SetNextCheckDelay(updateIntervalTurboBoost * (onlineBotFocus + 25) * 10);
 
-    PerfMonitorOperation pmo(
-        PERF_MON_RNDBOT,
-        onlineBotCount < maxAllowedBotCount ? "RandomPlayerbotMgr::Login" : "RandomPlayerbotMgr::UpdateAIInternal");
+    PerfMonitorOperation pmo(PERF_MON_RNDBOT, onlineBotCount < maxAllowedBotCount
+                                                  ? "RandomPlayerbotMgr::Login"
+                                                  : "RandomPlayerbotMgr::UpdateAIInternal");
 
     bool realPlayerIsLogged = false;
     if (sPlayerbotAIConfig.DisabledWithoutRealPlayer)
@@ -369,8 +372,7 @@ void RandomPlayerbotMgr::UpdateAIInternal(uint32 /*elapsed*/, bool /*minimal*/)
     // If the randombot population requires a trim this cycle, it is not executed when DisabledWithoutRealPlayer is
     // enabled and there are no real players logged-in. In that case, DisabledWithoutRealPlayer handles logouts.
     uint32 const wantedBotCount = maxAllowedBotCount - std::min(maxAllowedBotCount, CountMissingBotsOfPlayers());
-    if (availableBotCount > wantedBotCount &&
-        (!sPlayerbotAIConfig.DisabledWithoutRealPlayer || realPlayerIsLogged))
+    if (availableBotCount > wantedBotCount && (!sPlayerbotAIConfig.DisabledWithoutRealPlayer || realPlayerIsLogged))
         RemoveRandomBots(wantedBotCount);
 
     if (sPlayerbotAIConfig.InitSyncLevelWithPlayers && !players.empty())
@@ -470,12 +472,13 @@ void RandomPlayerbotMgr::UpdateDatabaseDelay()
 
     _isWaitingForAnswer = true;
     _lastQuestion = getMSTime();
-    _databaseQuestions.AddCallback(CharacterDatabase.AsyncQuery("SELECT 1").WithCallback(
-        [this](QueryResult /*result*/)
-        {
-            _databaseDelay = GetMSTimeDiffToNow(_lastQuestion);
-            _isWaitingForAnswer = false;
-        }));
+    _databaseQuestions.AddCallback(CharacterDatabase.AsyncQuery("SELECT 1")
+                                       .WithCallback(
+                                           [this](QueryResult /*result*/)
+                                           {
+                                               _databaseDelay = GetMSTimeDiffToNow(_lastQuestion);
+                                               _isWaitingForAnswer = false;
+                                           }));
 }
 
 // Logs in some bots in each second, until enough of them are online. The limits come from cmangos.
@@ -653,7 +656,8 @@ void RandomPlayerbotMgr::AssignAccountTypes()
     LOG_INFO("playerbots", "Found {} total randombot accounts in database", allRandomBotAccounts.size());
 
     // Check existing assignments
-    PlayerbotsDatabasePreparedStatement* assignmentsStmt = PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_SEL_ACCOUNT_TYPE);
+    PlayerbotsDatabasePreparedStatement* assignmentsStmt =
+        PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_SEL_ACCOUNT_TYPE);
     PreparedQueryResult existingAssignments = PlayerbotsDatabase.Query(assignmentsStmt);
     std::map<uint32, uint8> currentAssignments;
 
@@ -675,7 +679,8 @@ void RandomPlayerbotMgr::AssignAccountTypes()
     {
         if (currentAssignments.find(accountId) == currentAssignments.end())
         {
-            PlayerbotsDatabasePreparedStatement* stmt = PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_INS_ACCOUNT_TYPE);
+            PlayerbotsDatabasePreparedStatement* stmt =
+                PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_INS_ACCOUNT_TYPE);
             stmt->SetData(0, accountId);
             stmt->SetData(1, uint8(0));
             PlayerbotsDatabase.DirectExecute(stmt);
@@ -690,7 +695,8 @@ void RandomPlayerbotMgr::AssignAccountTypes()
         int divisor = RandomPlayerbotFactory::CalculateAvailableCharsPerAccount();
         int maxBots = sPlayerbotAIConfig.MaxRandomBots;
 
-        // Calculate base accounts needed for RNDbots, ensuring round up for maxBots not cleanly divisible by the divisor
+        // Calculate base accounts needed for RNDbots, ensuring round up for maxBots not cleanly divisible by the
+        // divisor
         neededRndBotAccounts = (maxBots + divisor - 1) / divisor;
     }
 
@@ -715,9 +721,10 @@ void RandomPlayerbotMgr::AssignAccountTypes()
         for (uint32 i = 0; i < allRandomBotAccounts.size() && assigned < toAssign; i++)
         {
             uint32 accountId = allRandomBotAccounts[i];
-            if (currentAssignments[accountId] == 0) // Unassigned
+            if (currentAssignments[accountId] == 0)  // Unassigned
             {
-                PlayerbotsDatabasePreparedStatement* stmt = PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_UPD_ACCOUNT_TYPE);
+                PlayerbotsDatabasePreparedStatement* stmt =
+                    PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_UPD_ACCOUNT_TYPE);
                 stmt->SetData(0, uint8(1));
                 stmt->SetData(1, accountId);
                 PlayerbotsDatabase.DirectExecute(stmt);
@@ -727,7 +734,9 @@ void RandomPlayerbotMgr::AssignAccountTypes()
         }
 
         if (assigned < toAssign)
-            LOG_ERROR("playerbots", "Not enough unassigned accounts to fulfill RNDbot requirements. Need {} more accounts.", toAssign - assigned);
+            LOG_ERROR("playerbots",
+                      "Not enough unassigned accounts to fulfill RNDbot requirements. Need {} more accounts.",
+                      toAssign - assigned);
     }
 
     // Assign AddClass accounts from highest position if needed
@@ -741,9 +750,10 @@ void RandomPlayerbotMgr::AssignAccountTypes()
         for (size_t idx = allRandomBotAccounts.size(); idx-- > 0 && assigned < toAssign;)
         {
             uint32 accountId = allRandomBotAccounts[idx];
-            if (currentAssignments[accountId] == 0) // Unassigned
+            if (currentAssignments[accountId] == 0)  // Unassigned
             {
-                PlayerbotsDatabasePreparedStatement* stmt = PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_UPD_ACCOUNT_TYPE);
+                PlayerbotsDatabasePreparedStatement* stmt =
+                    PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_UPD_ACCOUNT_TYPE);
                 stmt->SetData(0, uint8(2));
                 stmt->SetData(1, accountId);
                 PlayerbotsDatabase.DirectExecute(stmt);
@@ -753,7 +763,9 @@ void RandomPlayerbotMgr::AssignAccountTypes()
         }
 
         if (assigned < toAssign)
-            LOG_ERROR("playerbots", "Not enough unassigned accounts to fulfill AddClass requirements. Need {} more accounts.", toAssign - assigned);
+            LOG_ERROR("playerbots",
+                      "Not enough unassigned accounts to fulfill AddClass requirements. Need {} more accounts.",
+                      toAssign - assigned);
     }
 
     // The numbers of ClassRaceProb need a choice of characters, so all other accounts are for random bots too.
@@ -785,8 +797,7 @@ void RandomPlayerbotMgr::AssignAccountTypes()
 
 bool RandomPlayerbotMgr::IsAddClassAccount(uint32 accountId) const
 {
-    return std::find(addClassTypeAccounts.begin(), addClassTypeAccounts.end(), accountId) !=
-           addClassTypeAccounts.end();
+    return std::find(addClassTypeAccounts.begin(), addClassTypeAccounts.end(), accountId) != addClassTypeAccounts.end();
 }
 
 // All characters from every RNDbot account.
@@ -825,9 +836,9 @@ uint32 RandomPlayerbotMgr::CountMissingBotsOfPlayers()
     if (circles.IsEmpty())
         return 0;
 
-    uint32 const missing = std::count_if(_characters.begin(), _characters.end(),
-                                         [this, &circles](CharacterInfo const& character)
-                                         { return circles.HasMember(character.guid) && IsFree(character); });
+    uint32 const missing =
+        std::count_if(_characters.begin(), _characters.end(), [this, &circles](CharacterInfo const& character)
+                      { return circles.HasMember(character.guid) && IsFree(character); });
     if (!missing)
         return 0;
 
@@ -869,9 +880,9 @@ std::map<std::pair<uint8, uint8>, int32> RandomPlayerbotMgr::GetClassRacePlaces(
 
 // First the bots in the group or guild of a player who is online (from cmangos), without a look at their faction.
 // Then the numbers of ClassRaceProb, when there are any (from cmangos).
-// Then it logs-in bots in 4 phases. Phase 1 logs Alliance bots up to how much is expected according to the faction ratio,
-// and Phase 2 logs-in the remainder Horde bots to reach the total maxAllowedBotCount. If maxAllowedBotCount is not
-// reached after Phase 2, the function goes back to log-in Alliance bots and reach maxAllowedBotCount. This is done
+// Then it logs-in bots in 4 phases. Phase 1 logs Alliance bots up to how much is expected according to the faction
+// ratio, and Phase 2 logs-in the remainder Horde bots to reach the total maxAllowedBotCount. If maxAllowedBotCount is
+// not reached after Phase 2, the function goes back to log-in Alliance bots and reach maxAllowedBotCount. This is done
 // because not every account is guaranteed 5A/5H bots, so the true ratio might be skewed by a few percentages.
 // Finally, Phase 4 is reached if and only if the value of RandomBotAccount.Count is lower than it should.
 uint32 RandomPlayerbotMgr::AddRandomBots()
@@ -971,7 +982,8 @@ uint32 RandomPlayerbotMgr::AddRandomBots()
                 isMissingShown = true;
                 LOG_WARN("playerbots",
                          "ClassRaceProb: there are not enough characters for {} bots, others take their place. A "
-                         "higher RandomBotAccount.Count makes more.", missing);
+                         "higher RandomBotAccount.Count makes more.",
+                         missing);
             }
         }
 
@@ -1018,17 +1030,19 @@ uint32 RandomPlayerbotMgr::AddRandomBots()
             {
                 int divisor = RandomPlayerbotFactory::CalculateAvailableCharsPerAccount();
                 uint32 moreAccountsNeeded = (maxAllowedBotCount + divisor - 1) / divisor;
-                LOG_ERROR("playerbots",
-                          "Can't log-in all the requested bots. Try increasing RandomBotAccount.Count in your conf file.\n"
-                          "{} more accounts needed.", moreAccountsNeeded);
+                LOG_ERROR(
+                    "playerbots",
+                    "Can't log-in all the requested bots. Try increasing RandomBotAccount.Count in your conf file.\n"
+                    "{} more accounts needed.",
+                    moreAccountsNeeded);
                 missingBotsTimer = time(nullptr) + HOUR;  // The next message comes after an hour
             }
         }
         else
-            missingBotsTimer = 0;       // Reset timer if logins for this interval were successful
+            missingBotsTimer = 0;  // Reset timer if logins for this interval were successful
     }
     else
-        missingBotsTimer = 0;           // Reset timer if there's enough bots
+        missingBotsTimer = 0;  // Reset timer if there's enough bots
 
     return currentBots.size();
 }
@@ -1085,8 +1099,8 @@ uint32 RandomPlayerbotMgr::RemoveRandomBots(uint32 maxAllowedBotCount)
 
     // The bots in the group or guild of a player go last.
     PlayerCircles const circles(players);
-    bool const hasOthers = std::any_of(currentBots.begin(), currentBots.end(),
-                                       [&circles](uint32 bot) { return !circles.HasMember(bot); });
+    bool const hasOthers =
+        std::any_of(currentBots.begin(), currentBots.end(), [&circles](uint32 bot) { return !circles.HasMember(bot); });
     auto const isKept = [&circles, hasOthers](uint32 bot) { return hasOthers && circles.HasMember(bot); };
 
     // First the bots that were chosen and are not in the world yet, by chance, so that no side loses more of them.
@@ -1203,7 +1217,7 @@ uint32 RandomPlayerbotMgr::GetScheduledBotCount()
     uint32 riseDuration = (maxCountTime + DAY - minCountTime) % DAY;
     uint32 fallDuration = DAY - riseDuration;
 
-    uint64 range = maxCount - minCount; // uint64, for a cursed server with more than 49710 bots.
+    uint64 range = maxCount - minCount;  // uint64, for a cursed server with more than 49710 bots.
 
     if (sinceMinCount < riseDuration)
         return static_cast<uint32>(minCount + range * sinceMinCount / riseDuration);
@@ -1324,8 +1338,8 @@ void RandomPlayerbotMgr::CheckBgQueue()
 
     // A participant may level past the queue's bracket while waiting or inside the match.
     // Use the bracket assigned by the queue or the instance, never their current level.
-    auto getQueueBracket = [&](Player* participant, Battleground* bg, uint8 slot,
-                               BattlegroundQueueTypeId queueTypeId, uint32 mapId) -> PvPDifficultyEntry const*
+    auto getQueueBracket = [&](Player* participant, Battleground* bg, uint8 slot, BattlegroundQueueTypeId queueTypeId,
+                               uint32 mapId) -> PvPDifficultyEntry const*
     {
         if (participant->InBattleground() && participant->GetCurrentBattlegroundQueueSlot() == slot)
             return bg ? GetBattlegroundBracketById(mapId, bg->GetBracketId()) : nullptr;
@@ -1381,8 +1395,7 @@ void RandomPlayerbotMgr::CheckBgQueue()
                     isRated = ginfo.IsRated;
                 }
 
-                if (bgQueue.IsPlayerInvitedToRatedArena(player->GetGUID()) ||
-                    (player->InArena() && bg->isRated()))
+                if (bgQueue.IsPlayerInvitedToRatedArena(player->GetGUID()) || (player->InArena() && bg->isRated()))
                     isRated = true;
 
                 if (isRated)
@@ -1858,7 +1871,6 @@ bool RandomPlayerbotMgr::ProcessBot(uint32 bot)
 
 bool RandomPlayerbotMgr::ProcessBot(Player* bot)
 {
-
     PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
     if (!botAI)
         return false;
@@ -1869,21 +1881,20 @@ bool RandomPlayerbotMgr::ProcessBot(Player* bot)
     if (bot->InBattlegroundQueue())
         return false;
 
-     uint32 botId = bot->GetGUID().GetCounter();
+    uint32 botId = bot->GetGUID().GetCounter();
 
     // if death revive
     if (bot->isDead())
     {
-        // The mark belongs to one death. Otherwise a bot that came back to life by itself is revived at once, without the
-        // time to run to its corpse, when it dies again.
+        // The mark belongs to one death. Otherwise a bot that came back to life by itself is revived at once, without
+        // the time to run to its corpse, when it dies again.
         Corpse const* corpse = bot->GetCorpse();
         uint32 const death = corpse ? uint32(corpse->GetGhostTime()) : 1;
         if (GetEventValue(botId, "dead") != death)
         {
             uint32 randomTime =
                 urand(sPlayerbotAIConfig.MinRandomBotReviveTime, sPlayerbotAIConfig.MaxRandomBotReviveTime);
-            LOG_DEBUG("playerbots", "Mark bot {} as dead, will be revived in {}s.", bot->GetName().c_str(),
-                      randomTime);
+            LOG_DEBUG("playerbots", "Mark bot {} as dead, will be revived in {}s.", bot->GetName().c_str(), randomTime);
             SetEventValue(botId, "dead", death, DAY);
             SetEventValue(botId, "revive", 1, randomTime);
             return false;
@@ -2142,7 +2153,8 @@ void RandomPlayerbotMgr::PrepareAddclassCache()
         }
     }
 
-    LOG_INFO("playerbots", ">> {} characters collected for addclass command from {} AddClass accounts.", collected, addClassTypeAccounts.size());
+    LOG_INFO("playerbots", ">> {} characters collected for addclass command from {} AddClass accounts.", collected,
+             addClassTypeAccounts.size());
 }
 
 void RandomPlayerbotMgr::Init()
@@ -2154,7 +2166,8 @@ void RandomPlayerbotMgr::Init()
     if (sPlayerbotAIConfig.RandomBotJoinBG)
         sRandomPlayerbotMgr.LoadBattleMastersCache();
 
-    PlayerbotsDatabasePreparedStatement* stmt = PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_DEL_RANDOM_BOTS_BY_EVENT);
+    PlayerbotsDatabasePreparedStatement* stmt =
+        PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_DEL_RANDOM_BOTS_BY_EVENT);
     stmt->SetData(0, std::string("add"));
     PlayerbotsDatabase.DirectExecute(stmt);
 
@@ -2219,10 +2232,11 @@ void RandomPlayerbotMgr::InitArenaTeams()
 
     RandomPlayerbotFactory::LoadArenaTeamData();
 
-    LOG_INFO("playerbots", "Bot arena teams: 2v2={}/{}, 3v3={}/{}, 5v5={}/{}",
-             RandomPlayerbotFactory::GetBotArenaTeamCount(ARENA_TYPE_2v2), sPlayerbotAIConfig.RandomBotArenaTeam2v2Count,
-             RandomPlayerbotFactory::GetBotArenaTeamCount(ARENA_TYPE_3v3), sPlayerbotAIConfig.RandomBotArenaTeam3v3Count,
-             RandomPlayerbotFactory::GetBotArenaTeamCount(ARENA_TYPE_5v5), sPlayerbotAIConfig.RandomBotArenaTeam5v5Count);
+    LOG_INFO(
+        "playerbots", "Bot arena teams: 2v2={}/{}, 3v3={}/{}, 5v5={}/{}",
+        RandomPlayerbotFactory::GetBotArenaTeamCount(ARENA_TYPE_2v2), sPlayerbotAIConfig.RandomBotArenaTeam2v2Count,
+        RandomPlayerbotFactory::GetBotArenaTeamCount(ARENA_TYPE_3v3), sPlayerbotAIConfig.RandomBotArenaTeam3v3Count,
+        RandomPlayerbotFactory::GetBotArenaTeamCount(ARENA_TYPE_5v5), sPlayerbotAIConfig.RandomBotArenaTeam5v5Count);
 }
 
 void RandomPlayerbotMgr::RandomTeleportForLevel(Player* bot)
@@ -2355,8 +2369,8 @@ void RandomPlayerbotMgr::RandomizeFirst(Player* bot)
     {
         // Death knights cannot exist below the heroic starting level.
         if (bot->getClass() == CLASS_DEATH_KNIGHT)
-            level = std::max(sPlayerbotAIConfig.InitStartingLevel,
-                             sWorld->getIntConfig(CONFIG_START_HEROIC_PLAYER_LEVEL));
+            level =
+                std::max(sPlayerbotAIConfig.InitStartingLevel, sWorld->getIntConfig(CONFIG_START_HEROIC_PLAYER_LEVEL));
 
         else
             level = sPlayerbotAIConfig.InitStartingLevel;
@@ -2556,8 +2570,7 @@ CachedEvent* RandomPlayerbotMgr::FindEvent(uint32 bot, std::string const& event)
 
     // The spec and the professions of a bot stay.
     static constexpr std::string_view KEPT[] = {"specNo", "specLink", "firstSkill", "secondSkill"};
-    if (e.validIn && (NowSeconds() - e.lastChangeTime) >= e.validIn &&
-        std::ranges::find(KEPT, event) == std::end(KEPT))
+    if (e.validIn && (NowSeconds() - e.lastChangeTime) >= e.validIn && std::ranges::find(KEPT, event) == std::end(KEPT))
     {
         cache.events.erase(it);
         return nullptr;
@@ -2645,7 +2658,10 @@ uint32 RandomPlayerbotMgr::SetEventValue(uint32 bot, std::string const& event, u
     return value;
 }
 
-uint32 RandomPlayerbotMgr::GetValue(uint32 bot, std::string const& type) { return GetEventValue(bot, type); }
+uint32 RandomPlayerbotMgr::GetValue(uint32 bot, std::string const& type)
+{
+    return GetEventValue(bot, type);
+}
 
 uint32 RandomPlayerbotMgr::GetValue(Player* bot, std::string const& type)
 {
@@ -2719,8 +2735,8 @@ void RandomPlayerbotMgr::OnBotLoginInternal(Player* const bot)
 {
     if (_isBotLogging)
     {
-        LOG_INFO("playerbots", "{}/{} Bot {} logged in", playerBots.size(),
-                 sRandomPlayerbotMgr.GetMaxAllowedBotCount(), bot->GetName().c_str());
+        LOG_INFO("playerbots", "{}/{} Bot {} logged in", playerBots.size(), sRandomPlayerbotMgr.GetMaxAllowedBotCount(),
+                 bot->GetName().c_str());
 
         if (playerBots.size() == sRandomPlayerbotMgr.GetMaxAllowedBotCount())
         {
@@ -2777,8 +2793,7 @@ void RandomPlayerbotMgr::OnPlayerLogin(Player* player)
                 {
                     botAI->SetMaster(player);
                     botAI->ResetStrategies(true);
-                    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                        "hello", "Hello", {}));
+                    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("hello", "Hello", {}));
                 }
 
                 break;

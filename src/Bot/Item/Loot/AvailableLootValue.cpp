@@ -15,9 +15,15 @@ AvailableLootValue::AvailableLootValue(PlayerbotAI* botAI, std::string const nam
     value = new LootObjectStack(botAI->GetBot());
 }
 
-AvailableLootValue::~AvailableLootValue() { delete value; }
+AvailableLootValue::~AvailableLootValue()
+{
+    delete value;
+}
 
-void AvailableLootValue::Reset() { value->Clear(); }
+void AvailableLootValue::Reset()
+{
+    value->Clear();
+}
 
 LootTargetValue::LootTargetValue(PlayerbotAI* botAI, std::string const name)
     : ManualSetValue<LootObject>(botAI, LootObject(), name)

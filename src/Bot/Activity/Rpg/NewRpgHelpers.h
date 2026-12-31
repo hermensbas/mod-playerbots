@@ -60,8 +60,8 @@ bool CanHandOver(Player* bot, Object const* object, Quest const* quest);
 // The same, when nobody asked the bot for it. It gives away nothing that belongs to a player.
 bool WantsToHandOver(Player* bot, Object const* object, Quest const* quest);
 bool IsQuestCapableDoing(Player* bot, Quest const* quest);
-// Bots do not take these. An escort ends with the event of a script, and nothing else tells what to do: no place to find,
-// nobody to talk to, no item to use. The flag alone is not enough, normal quests have it too.
+// Bots do not take these. An escort ends with the event of a script, and nothing else tells what to do: no place to
+// find, nobody to talk to, no item to use. The flag alone is not enough, normal quests have it too.
 bool IsEscortQuest(Quest const* quest);
 bool IsVehicleQuest(uint32 questId);
 // Some quest items work only on a corpse ("Testing the Vessel"). The bot kills these creatures for it.
@@ -144,8 +144,8 @@ bool ChooseOtherFishSpot(PlayerbotAI* botAI);
 // The bot cannot fish where it is: go to another place, or stop.
 void LeaveFishSpot(PlayerbotAI* botAI);
 
-// Chooses the way of a long trip from here to `dest` (NewRpgInfo::routeTown, prefersFlight): the short one, a longer one
-// over a town, or a flight.
+// Chooses the way of a long trip from here to `dest` (NewRpgInfo::routeTown, prefersFlight): the short one, a longer
+// one over a town, or a flight.
 void ChooseRoute(PlayerbotAI* botAI, WorldPosition const& dest);
 // The town of the way until the bot is there, then `dest`.
 WorldPosition GetNextGoal(PlayerbotAI* botAI, WorldPosition const& dest);

@@ -19,8 +19,7 @@ class PlayerbotAI;
 class CastPowerWordFortitudeOnPartyAction : public GroupBuffOnPartyAction
 {
 public:
-    CastPowerWordFortitudeOnPartyAction(PlayerbotAI* botAI)
-        : GroupBuffOnPartyAction(botAI, "power word: fortitude") {}
+    CastPowerWordFortitudeOnPartyAction(PlayerbotAI* botAI) : GroupBuffOnPartyAction(botAI, "power word: fortitude") {}
 };
 BUFF_ACTION(CastPowerWordShieldAction, "power word: shield");
 
@@ -34,8 +33,7 @@ SPELL_ACTION_U(CastManaBurnAction, "mana burn",
 class CastDivineSpiritOnPartyAction : public GroupBuffOnPartyAction
 {
 public:
-    CastDivineSpiritOnPartyAction(PlayerbotAI* botAI)
-        : GroupBuffOnPartyAction(botAI, "divine spirit") {}
+    CastDivineSpiritOnPartyAction(PlayerbotAI* botAI) : GroupBuffOnPartyAction(botAI, "divine spirit") {}
 };
 // disc 2.4.3
 // Around a member of the group: harmful magic on at least three of them.
@@ -61,7 +59,9 @@ class CastPainSuppressionOnPartyAction : public CastProtectSpellAction, public P
 {
 public:
     CastPainSuppressionOnPartyAction(PlayerbotAI* botAI)
-        : CastProtectSpellAction(botAI, "pain suppression"), PartyMemberActionNameSupport("pain suppression") {}
+        : CastProtectSpellAction(botAI, "pain suppression"), PartyMemberActionNameSupport("pain suppression")
+    {
+    }
 
     std::string const getName() override { return PartyMemberActionNameSupport::getName(); }
     std::string const GetTargetName() override { return "party member or tank to protect"; }
@@ -155,15 +155,13 @@ public:
 class CastShadowProtectionAction : public GroupBuffSpellAction
 {
 public:
-    CastShadowProtectionAction(PlayerbotAI* botAI)
-        : GroupBuffSpellAction(botAI, "shadow protection") {}
+    CastShadowProtectionAction(PlayerbotAI* botAI) : GroupBuffSpellAction(botAI, "shadow protection") {}
 };
 
 class CastShadowProtectionOnPartyAction : public GroupBuffOnPartyAction
 {
 public:
-    CastShadowProtectionOnPartyAction(PlayerbotAI* botAI)
-        : GroupBuffOnPartyAction(botAI, "shadow protection") {}
+    CastShadowProtectionOnPartyAction(PlayerbotAI* botAI) : GroupBuffOnPartyAction(botAI, "shadow protection") {}
 };
 
 // shadow talents
@@ -239,8 +237,7 @@ class CastPowerWordShieldOnPartyAction : public HealPartyMemberAction
 {
 public:
     CastPowerWordShieldOnPartyAction(PlayerbotAI* botAI)
-        : HealPartyMemberAction(
-            botAI, "power word: shield", 15.0f, HealingManaEfficiency::VERY_HIGH)
+        : HealPartyMemberAction(botAI, "power word: shield", 15.0f, HealingManaEfficiency::VERY_HIGH)
     {
     }
 

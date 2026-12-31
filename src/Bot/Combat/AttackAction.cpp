@@ -54,8 +54,8 @@ bool AttackMyTargetAction::Execute(Event /*event*/)
     if (!guid)
     {
         if (verbose)
-            botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "pull_no_target_error", "You have no target", {}));
+            botAI->TellError(
+                PlayerbotTextMgr::instance().GetBotTextOrDefault("pull_no_target_error", "You have no target", {}));
 
         return false;
     }
@@ -78,8 +78,8 @@ bool AttackAction::Attack(Unit* target, bool /*with_pet*/ /*true*/)
     if (!target)
     {
         if (verbose)
-            botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "attack_no_target_error", "I have no target", {}));
+            botAI->TellError(
+                PlayerbotTextMgr::instance().GetBotTextOrDefault("attack_no_target_error", "I have no target", {}));
 
         return false;
     }
@@ -87,10 +87,9 @@ bool AttackAction::Attack(Unit* target, bool /*with_pet*/ /*true*/)
     if (!target->IsInWorld())
     {
         if (verbose)
-            botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "attack_target_not_in_world_error",
-                "%target is no longer in the world.",
-                {{"%target", target->GetName()}}));
+            botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault("attack_target_not_in_world_error",
+                                                                              "%target is no longer in the world.",
+                                                                              {{"%target", target->GetName()}}));
 
         return false;
     }
@@ -99,24 +98,21 @@ bool AttackAction::Attack(Unit* target, bool /*with_pet*/ /*true*/)
         bot->HasUnitState(UNIT_STATE_IN_FLIGHT) || botAI->IsAirborne())
     {
         if (verbose)
-            botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "attack_in_flight_error", "I cannot attack in flight", {}));
+            botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault("attack_in_flight_error",
+                                                                              "I cannot attack in flight", {}));
 
         botAI->rpgInfo.attackFailure = "in the air";
         return false;
     }
 
     // Check if bot OR target is in prohibited zone/area (skip for duels)
-    if ((target->IsPlayer() || target->IsPet()) &&
-        (!bot->duel || bot->duel->Opponent != target) &&
+    if ((target->IsPlayer() || target->IsPet()) && (!bot->duel || bot->duel->Opponent != target) &&
         (sPlayerbotAIConfig.IsPvpProhibited(bot->GetZoneId(), bot->GetAreaId()) ||
-        sPlayerbotAIConfig.IsPvpProhibited(target->GetZoneId(), target->GetAreaId())))
+         sPlayerbotAIConfig.IsPvpProhibited(target->GetZoneId(), target->GetAreaId())))
     {
         if (verbose)
             botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "attack_pvp_prohibited_error",
-                "I cannot attack other players in PvP prohibited areas.",
-                {}));
+                "attack_pvp_prohibited_error", "I cannot attack other players in PvP prohibited areas.", {}));
 
         return false;
     }
@@ -125,9 +121,7 @@ bool AttackAction::Attack(Unit* target, bool /*with_pet*/ /*true*/)
     {
         if (verbose)
             botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "attack_target_friendly_error",
-                "%target is friendly to me.",
-                {{"%target", target->GetName()}}));
+                "attack_target_friendly_error", "%target is friendly to me.", {{"%target", target->GetName()}}));
 
         botAI->rpgInfo.attackFailure = "target is friendly";
         return false;
@@ -137,9 +131,7 @@ bool AttackAction::Attack(Unit* target, bool /*with_pet*/ /*true*/)
     {
         if (verbose)
             botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "attack_target_dead_error",
-                "%target is dead.",
-                {{"%target", target->GetName()}}));
+                "attack_target_dead_error", "%target is dead.", {{"%target", target->GetName()}}));
 
         botAI->rpgInfo.attackFailure = "target is dead";
         return false;
@@ -156,9 +148,7 @@ bool AttackAction::Attack(Unit* target, bool /*with_pet*/ /*true*/)
     {
         if (verbose)
             botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "attack_target_too_far_error",
-                "%target is too far away.",
-                {{"%target", target->GetName()}}));
+                "attack_target_too_far_error", "%target is too far away.", {{"%target", target->GetName()}}));
 
         botAI->rpgInfo.attackFailure = "target is too far away";
         return false;
@@ -168,9 +158,7 @@ bool AttackAction::Attack(Unit* target, bool /*with_pet*/ /*true*/)
     {
         if (verbose)
             botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "attack_target_not_in_sight_error",
-                "%target is not in my sight.",
-                {{"%target", target->GetName()}}));
+                "attack_target_not_in_sight_error", "%target is not in my sight.", {{"%target", target->GetName()}}));
 
         botAI->rpgInfo.attackFailure = "target is not in sight";
         return false;
@@ -204,9 +192,7 @@ bool AttackAction::Attack(Unit* target, bool /*with_pet*/ /*true*/)
     {
         if (verbose)
             botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "attack_already_attacking_error",
-                "I am already attacking %target.",
-                {{"%target", target->GetName()}}));
+                "attack_already_attacking_error", "I am already attacking %target.", {{"%target", target->GetName()}}));
 
         botAI->rpgInfo.attackFailure = "fights it already";
         return false;
@@ -296,13 +282,18 @@ bool AttackAction::HurtsToHit(Player* bot, Unit* target)
 bool AttackAction::IsHidden(PlayerbotAI* botAI)
 {
     Player* bot = botAI->GetBot();
-    return bot->GetShapeshiftForm() == FORM_STEALTH ||
-           (bot->getClass() == CLASS_DRUID && botAI->HasAura("prowl", bot));
+    return bot->GetShapeshiftForm() == FORM_STEALTH || (bot->getClass() == CLASS_DRUID && botAI->HasAura("prowl", bot));
 }
 
-bool AttackDuelOpponentAction::isUseful() { return AI_VALUE(Unit*, "duel target"); }
+bool AttackDuelOpponentAction::isUseful()
+{
+    return AI_VALUE(Unit*, "duel target");
+}
 
-bool AttackDuelOpponentAction::Execute(Event /*event*/) { return Attack(AI_VALUE(Unit*, "duel target")); }
+bool AttackDuelOpponentAction::Execute(Event /*event*/)
+{
+    return Attack(AI_VALUE(Unit*, "duel target"));
+}
 
 bool MeleeAction::isUseful()
 {

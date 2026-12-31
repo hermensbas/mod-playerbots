@@ -52,7 +52,7 @@ class WorldPosition : public WorldLocation
 {
 public:
     // Constructors
-    WorldPosition() : WorldLocation(){};
+    WorldPosition() : WorldLocation() {};
     WorldPosition(WorldLocation const& loc) : WorldLocation(loc) {}
     WorldPosition(WorldPosition const& pos) : WorldLocation(pos), visitors(pos.visitors) {}
     WorldPosition(std::string const str);
@@ -68,7 +68,7 @@ public:
     WorldPosition(uint32 mapid, CellCoord cell);
     WorldPosition(uint32 mapid, mGridCoord grid);
 
-    //Setters
+    // Setters
     void set(WorldLocation const& pos);
     void set(WorldObject const* wo);
     void set(WorldPosition const& pos);
@@ -135,23 +135,18 @@ public:
     // Returns the closest point from the list.
     WorldPosition* closest(std::vector<WorldPosition*> list)
     {
-        return *std::min_element(list.begin(), list.end(),
-                                 [this](WorldPosition* i, WorldPosition* j)
+        return *std::min_element(list.begin(), list.end(), [this](WorldPosition* i, WorldPosition* j)
                                  { return this->distance(i) < this->distance(j); });
     }
 
     WorldPosition closest(std::vector<WorldPosition> list)
     {
-        return *std::min_element(list.begin(), list.end(),
-                                 [this](WorldPosition i, WorldPosition j)
+        return *std::min_element(list.begin(), list.end(), [this](WorldPosition i, WorldPosition j)
                                  { return this->distance(i) < this->distance(j); });
     }
 
     // Quick square distance in 2d plane.
-    float sqDistance2d(WorldPosition center)
-    {
-        return GetExactDist2dSq(center.GetPositionX(), center.GetPositionY());
-    }
+    float sqDistance2d(WorldPosition center) { return GetExactDist2dSq(center.GetPositionX(), center.GetPositionY()); }
 
     // Quick square distance calculation without map check. Used for getting the minimum distant points.
     float sqDistance(WorldPosition center)
@@ -176,15 +171,13 @@ public:
     // Returns the closest point of the list. Fast but only works for the same map.
     WorldPosition* closestSq(std::vector<WorldPosition*> list)
     {
-        return *std::min_element(list.begin(), list.end(),
-                                 [this](WorldPosition* i, WorldPosition* j)
+        return *std::min_element(list.begin(), list.end(), [this](WorldPosition* i, WorldPosition* j)
                                  { return this->sqDistance(i) < this->sqDistance(j); });
     }
 
     WorldPosition closestSq(std::vector<WorldPosition> list)
     {
-        return *std::min_element(list.begin(), list.end(),
-                                 [this](WorldPosition i, WorldPosition j)
+        return *std::min_element(list.begin(), list.end(), [this](WorldPosition i, WorldPosition j)
                                  { return this->sqDistance(i) < this->sqDistance(j); });
     }
 
@@ -262,8 +255,7 @@ public:
         WorldPosition const& back = path.back();
         if (back.GetMapId() != GetMapId())
             return false;
-        float const realMax = maxDistance > 0.0f ? maxDistance
-                                                 : sPlayerbotAIConfig.TargetPosRecalcDistance;
+        float const realMax = maxDistance > 0.0f ? maxDistance : sPlayerbotAIConfig.TargetPosRecalcDistance;
         if (GetExactDist2dSq(&back) >= realMax * realMax)
             return false;
         return std::fabs(back.GetPositionZ() - GetPositionZ()) < maxZDistance;
@@ -384,7 +376,7 @@ private:
 class GuidPosition : public ObjectGuid, public WorldPosition
 {
 public:
-    GuidPosition() : ObjectGuid(), WorldPosition(), loadedFromDB(false) { }
+    GuidPosition() : ObjectGuid(), WorldPosition(), loadedFromDB(false) {}
     GuidPosition(WorldObject* wo);
     GuidPosition(CreatureData const& creData);
     GuidPosition(GameObjectData const& goData);
@@ -486,11 +478,11 @@ public:
     struct FlightMasterInfo
     {
         WorldPosition pos;
-        uint32        zoneId;          // resolved once at cache load
-        uint32        taxiNodeId;      // DBC taxi node nearest to this flight master
-        uint32        templateEntry;   // creature template ID (for ObjectGuid construction)
-        uint32        dbGuid;          // DB spawn GUID (for ObjectGuid construction)
-        NpcPhase      phase;
+        uint32 zoneId;         // resolved once at cache load
+        uint32 taxiNodeId;     // DBC taxi node nearest to this flight master
+        uint32 templateEntry;  // creature template ID (for ObjectGuid construction)
+        uint32 dbGuid;         // DB spawn GUID (for ObjectGuid construction)
+        NpcPhase phase;
     };
 
     static TravelMgr& instance()
@@ -661,9 +653,9 @@ private:
     struct QuestGiverTeleportCandidate
     {
         uint32 questId;
-        uint32 giverEntry;       // creature entry (used for the fine faction-reaction check at call time), 0: object
-        WorldLocation loc;       // precomputed: ~5y in front of the giver spawn
-        uint16 questLevel;       // 0 = unknown (falls back to bot level), mirrors Player::GetQuestLevel
+        uint32 giverEntry;  // creature entry (used for the fine faction-reaction check at call time), 0: object
+        WorldLocation loc;  // precomputed: ~5y in front of the giver spawn
+        uint16 questLevel;  // 0 = unknown (falls back to bot level), mirrors Player::GetQuestLevel
         uint32 phaseMask;
         uint32 areaId;
         uint32 allowableRaces;   // 0 = all; Quest::GetAllowableRaces bitmask

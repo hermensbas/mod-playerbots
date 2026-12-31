@@ -83,10 +83,8 @@ public:
         creators["no stealth"] = &RogueTriggerFactoryInternal::no_stealth;
         creators["stealth"] = &RogueTriggerFactoryInternal::stealth;
         creators["sprint"] = &RogueTriggerFactoryInternal::sprint;
-        creators["main hand weapon no enchant"] =
-            &RogueTriggerFactoryInternal::main_hand_weapon_no_enchant;
-        creators["off hand weapon no enchant"] =
-            &RogueTriggerFactoryInternal::off_hand_weapon_no_enchant;
+        creators["main hand weapon no enchant"] = &RogueTriggerFactoryInternal::main_hand_weapon_no_enchant;
+        creators["off hand weapon no enchant"] = &RogueTriggerFactoryInternal::off_hand_weapon_no_enchant;
         creators["adrenaline rush"] = &RogueTriggerFactoryInternal::adrenaline_rush;
         creators["blade flurry"] = &RogueTriggerFactoryInternal::blade_flurry;
         creators["lockpick target"] = &RogueTriggerFactoryInternal::lockpick_target;
@@ -104,15 +102,9 @@ private:
     static Trigger* riposte(PlayerbotAI* botAI) { return new RiposteAvailableTrigger(botAI); }
     static Trigger* slice_and_dice(PlayerbotAI* botAI) { return new SliceAndDiceTrigger(botAI); }
     static Trigger* hunger_for_blood(PlayerbotAI* botAI) { return new HungerForBloodTrigger(botAI); }
-    static Trigger* rupture_for_hunger(PlayerbotAI* botAI)
-    {
-        return new RuptureForHungerTrigger(botAI);
-    }
+    static Trigger* rupture_for_hunger(PlayerbotAI* botAI) { return new RuptureForHungerTrigger(botAI); }
     static Trigger* expose_armor(PlayerbotAI* botAI) { return new ExposeArmorTrigger(botAI); }
-    static Trigger* kick_on_enemy_healer(PlayerbotAI* botAI)
-    {
-        return new KickInterruptEnemyHealerSpellTrigger(botAI);
-    }
+    static Trigger* kick_on_enemy_healer(PlayerbotAI* botAI) { return new KickInterruptEnemyHealerSpellTrigger(botAI); }
     static Trigger* unstealth(PlayerbotAI* botAI) { return new UnstealthTrigger(botAI); }
     static Trigger* sap(PlayerbotAI* botAI) { return new SapTrigger(botAI); }
     static Trigger* gouge_on_attacker(PlayerbotAI* botAI) { return new GougeOnAttackerTrigger(botAI); }
@@ -125,10 +117,7 @@ private:
     {
         return new MainHandWeaponNoEnchantTrigger(botAI);
     }
-    static Trigger* off_hand_weapon_no_enchant(PlayerbotAI* botAI)
-    {
-        return new OffHandWeaponNoEnchantTrigger(botAI);
-    }
+    static Trigger* off_hand_weapon_no_enchant(PlayerbotAI* botAI) { return new OffHandWeaponNoEnchantTrigger(botAI); }
     static Trigger* adrenaline_rush(PlayerbotAI* botAI) { return new AdrenalineRushTrigger(botAI); }
     static Trigger* blade_flurry(PlayerbotAI* botAI) { return new BladeFlurryTrigger(botAI); }
     static Trigger* lockpick_target(PlayerbotAI* botAI) { return new LockpickTargetTrigger(botAI); }
@@ -177,12 +166,9 @@ public:
         creators["shiv"] = &RogueAiObjectContextInternal::shiv;
         creators["check stealth"] = &RogueAiObjectContextInternal::check_stealth;
         creators["envenom"] = &RogueAiObjectContextInternal::envenom;
-        creators["tricks of the trade on main tank"] =
-            &RogueAiObjectContextInternal::tricks_of_the_trade_on_main_tank;
-        creators["use best main hand poison"] =
-            &RogueAiObjectContextInternal::use_best_main_hand_poison;
-        creators["use best off hand poison"] =
-            &RogueAiObjectContextInternal::use_best_off_hand_poison;
+        creators["tricks of the trade on main tank"] = &RogueAiObjectContextInternal::tricks_of_the_trade_on_main_tank;
+        creators["use best main hand poison"] = &RogueAiObjectContextInternal::use_best_main_hand_poison;
+        creators["use best off hand poison"] = &RogueAiObjectContextInternal::use_best_off_hand_poison;
         creators["fan of knives"] = &RogueAiObjectContextInternal::fan_of_knives;
         creators["killing spree"] = &RogueAiObjectContextInternal::killing_spree;
         creators["cold blood"] = &RogueAiObjectContextInternal::cold_blood;
@@ -196,41 +182,26 @@ public:
     }
 
 private:
-    static Action* adrenaline_rush(PlayerbotAI* botAI)
-    {
-        return new CastAdrenalineRushAction(botAI);
-    }
+    static Action* adrenaline_rush(PlayerbotAI* botAI) { return new CastAdrenalineRushAction(botAI); }
     static Action* blade_flurry(PlayerbotAI* botAI) { return new CastBladeFlurryAction(botAI); }
     static Action* riposte(PlayerbotAI* botAI) { return new CastRiposteAction(botAI); }
     static Action* mutilate(PlayerbotAI* botAI) { return new CastMutilateAction(botAI); }
-    static Action* sinister_strike(PlayerbotAI* botAI)
-    {
-        return new CastSinisterStrikeAction(botAI);
-    }
+    static Action* sinister_strike(PlayerbotAI* botAI) { return new CastSinisterStrikeAction(botAI); }
     static Action* gouge(PlayerbotAI* botAI) { return new CastGougeAction(botAI); }
     static Action* kidney_shot(PlayerbotAI* botAI) { return new CastKidneyShotAction(botAI); }
     static Action* rupture(PlayerbotAI* botAI) { return new CastRuptureAction(botAI); }
     static Action* slice_and_dice(PlayerbotAI* botAI) { return new CastSliceAndDiceAction(botAI); }
-    static Action* hunger_for_blood(PlayerbotAI* botAI)
-    {
-        return new CastHungerForBloodAction(botAI);
-    }
+    static Action* hunger_for_blood(PlayerbotAI* botAI) { return new CastHungerForBloodAction(botAI); }
     static Action* eviscerate(PlayerbotAI* botAI) { return new CastEviscerateAction(botAI); }
     static Action* vanish(PlayerbotAI* botAI) { return new CastVanishAction(botAI); }
     static Action* evasion(PlayerbotAI* botAI) { return new CastEvasionAction(botAI); }
-    static Action* cloak_of_shadows(PlayerbotAI* botAI)
-    {
-        return new CastCloakOfShadowsAction(botAI);
-    }
+    static Action* cloak_of_shadows(PlayerbotAI* botAI) { return new CastCloakOfShadowsAction(botAI); }
     static Action* kick(PlayerbotAI* botAI) { return new CastKickAction(botAI); }
     static Action* dismantle(PlayerbotAI* botAI) { return new CastDismantleAction(botAI); }
     static Action* feint(PlayerbotAI* botAI) { return new CastFeintAction(botAI); }
     static Action* backstab(PlayerbotAI* botAI) { return new CastBackstabAction(botAI); }
     static Action* expose_armor(PlayerbotAI* botAI) { return new CastExposeArmorAction(botAI); }
-    static Action* kick_on_enemy_healer(PlayerbotAI* botAI)
-    {
-        return new CastKickOnEnemyHealerAction(botAI);
-    }
+    static Action* kick_on_enemy_healer(PlayerbotAI* botAI) { return new CastKickOnEnemyHealerAction(botAI); }
     static Action* ambush(PlayerbotAI* botAI) { return new CastAmbushAction(botAI); }
     static Action* stealth(PlayerbotAI* botAI) { return new CastStealthAction(botAI); }
     static Action* sprint(PlayerbotAI* botAI) { return new CastSprintAction(botAI); }
@@ -248,14 +219,8 @@ private:
     {
         return new CastTricksOfTheTradeOnMainTankAction(botAI);
     }
-    static Action* use_best_main_hand_poison(PlayerbotAI* botAI)
-    {
-        return new UseBestMainHandPoisonAction(botAI);
-    }
-    static Action* use_best_off_hand_poison(PlayerbotAI* botAI)
-    {
-        return new UseBestOffHandPoisonAction(botAI);
-    }
+    static Action* use_best_main_hand_poison(PlayerbotAI* botAI) { return new UseBestMainHandPoisonAction(botAI); }
+    static Action* use_best_off_hand_poison(PlayerbotAI* botAI) { return new UseBestOffHandPoisonAction(botAI); }
     static Action* fan_of_knives(PlayerbotAI* botAI) { return new FanOfKnivesAction(botAI); }
     static Action* killing_spree(PlayerbotAI* botAI) { return new CastKillingSpreeAction(botAI); }
     static Action* cold_blood(PlayerbotAI* botAI) { return new CastColdBloodAction(botAI); }
@@ -274,8 +239,7 @@ SharedNamedObjectContextList<Trigger> RogueAiObjectContext::sharedTriggerContext
 SharedNamedObjectContextList<UntypedValue> RogueAiObjectContext::sharedValueContexts;
 
 RogueAiObjectContext::RogueAiObjectContext(PlayerbotAI* botAI)
-    : AiObjectContext(botAI, sharedStrategyContexts, sharedActionContexts,
-                      sharedTriggerContexts, sharedValueContexts)
+    : AiObjectContext(botAI, sharedStrategyContexts, sharedActionContexts, sharedTriggerContexts, sharedValueContexts)
 {
 }
 
@@ -287,30 +251,26 @@ void RogueAiObjectContext::BuildSharedContexts()
     BuildSharedValueContexts(sharedValueContexts);
 }
 
-void RogueAiObjectContext::BuildSharedStrategyContexts(
-    SharedNamedObjectContextList<Strategy>& strategyContexts)
+void RogueAiObjectContext::BuildSharedStrategyContexts(SharedNamedObjectContextList<Strategy>& strategyContexts)
 {
     AiObjectContext::BuildSharedStrategyContexts(strategyContexts);
     strategyContexts.Add(new RogueStrategyFactoryInternal());
     strategyContexts.Add(new RogueCombatStrategyFactoryInternal());
 }
 
-void RogueAiObjectContext::BuildSharedActionContexts(
-    SharedNamedObjectContextList<Action>& actionContexts)
+void RogueAiObjectContext::BuildSharedActionContexts(SharedNamedObjectContextList<Action>& actionContexts)
 {
     AiObjectContext::BuildSharedActionContexts(actionContexts);
     actionContexts.Add(new RogueAiObjectContextInternal());
 }
 
-void RogueAiObjectContext::BuildSharedTriggerContexts(
-    SharedNamedObjectContextList<Trigger>& triggerContexts)
+void RogueAiObjectContext::BuildSharedTriggerContexts(SharedNamedObjectContextList<Trigger>& triggerContexts)
 {
     AiObjectContext::BuildSharedTriggerContexts(triggerContexts);
     triggerContexts.Add(new RogueTriggerFactoryInternal());
 }
 
-void RogueAiObjectContext::BuildSharedValueContexts(
-    SharedNamedObjectContextList<UntypedValue>& valueContexts)
+void RogueAiObjectContext::BuildSharedValueContexts(SharedNamedObjectContextList<UntypedValue>& valueContexts)
 {
     AiObjectContext::BuildSharedValueContexts(valueContexts);
 }

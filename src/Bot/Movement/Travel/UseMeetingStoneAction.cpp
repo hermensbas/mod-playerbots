@@ -37,8 +37,8 @@ bool UseMeetingStoneAction::Execute(Event event)
 
     if (bot->IsInCombat())
     {
-        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "meeting_stone_in_combat", "I am in combat", {}));
+        botAI->TellError(
+            PlayerbotTextMgr::instance().GetBotTextOrDefault("meeting_stone_in_combat", "I am in combat", {}));
         return false;
     }
 
@@ -110,14 +110,14 @@ bool SummonAction::Teleport(Player* summoner, Player* player, bool preserveAuras
 
             if (isFree || isLastTry)
             {
-                if (sPlayerbotAIConfig.BotRepairWhenSummon)  // .conf option to repair bot gear when summoned 0 = off, 1 = on
+                if (sPlayerbotAIConfig
+                        .BotRepairWhenSummon)  // .conf option to repair bot gear when summoned 0 = off, 1 = on
                     bot->DurabilityRepairAll(false, 1.0f, false);
 
                 if (summoner->IsInCombat() && !sPlayerbotAIConfig.AllowSummonInCombat)
                 {
                     botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                        "meeting_stone_cannot_summon_master_in_combat",
-                        "You cannot summon me while you're in combat",
+                        "meeting_stone_cannot_summon_master_in_combat", "You cannot summon me while you're in combat",
                         {}));
                     return false;
                 }
@@ -125,9 +125,7 @@ bool SummonAction::Teleport(Player* summoner, Player* player, bool preserveAuras
                 if (!summoner->IsAlive() && !sPlayerbotAIConfig.AllowSummonWhenMasterIsDead)
                 {
                     botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                        "meeting_stone_cannot_summon_master_dead",
-                        "You cannot summon me while you're dead",
-                        {}));
+                        "meeting_stone_cannot_summon_master_dead", "You cannot summon me while you're dead", {}));
                     return false;
                 }
 
@@ -136,8 +134,7 @@ bool SummonAction::Teleport(Player* summoner, Player* player, bool preserveAuras
                 {
                     botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
                         "meeting_stone_cannot_summon_bot_dead",
-                        "You cannot summon me while I'm dead, you need to release my spirit first",
-                        {}));
+                        "You cannot summon me while I'm dead, you need to release my spirit first", {}));
                     return false;
                 }
 
@@ -149,8 +146,8 @@ bool SummonAction::Teleport(Player* summoner, Player* player, bool preserveAuras
                 {
                     bot->ResurrectPlayer(1.0f, false);
                     bot->SpawnCorpseBones();
-                    botAI->TellMasterNoFacing(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                        "meeting_stone_revived", "I live, again!", {}));
+                    botAI->TellMasterNoFacing(PlayerbotTextMgr::instance().GetBotTextOrDefault("meeting_stone_revived",
+                                                                                               "I live, again!", {}));
                     botAI->GetAiObjectContext()->GetValue<GuidVector>("prioritized targets")->Reset();
                 }
 
@@ -163,8 +160,9 @@ bool SummonAction::Teleport(Player* summoner, Player* player, bool preserveAuras
                 if (!player->TeleportTo(mapId, x, y, z, 0))
                 {
                     if (player == bot)
-                        botAI->TellError("I may not enter there. It can be a quest, a key, my level, the size of the "
-                                         "group, or more than 5 dungeons in this hour");
+                        botAI->TellError(
+                            "I may not enter there. It can be a quest, a key, my level, the size of the "
+                            "group, or more than 5 dungeons in this hour");
 
                     return false;
                 }
@@ -183,8 +181,8 @@ bool SummonAction::Teleport(Player* summoner, Player* player, bool preserveAuras
     }
 
     if (summoner != player)
-         botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-             "meeting_stone_not_enough_space", "Not enough place to summon", {}));
+        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault("meeting_stone_not_enough_space",
+                                                                          "Not enough place to summon", {}));
     return false;
 }
 

@@ -25,15 +25,12 @@
 class PullStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
-    PullStrategyActionNodeFactory()
-    {
-        creators["pull start"] = &pull_start;
-    }
+    PullStrategyActionNodeFactory() { creators["pull start"] = &pull_start; }
 
 private:
     static ActionNode* pull_start(PlayerbotAI* /*botAI*/)
     {
-        return new ActionNode("pull start", {}, {}, { NextAction("pull action", ACTION_NORMAL) });
+        return new ActionNode("pull start", {}, {}, {NextAction("pull action", ACTION_NORMAL)});
     }
 };
 
@@ -65,18 +62,22 @@ Unit* PullStrategy::GetTarget() const
 
     Unit* target = botAI->GetUnit(guid);
     Player* bot = botAI->GetBot();
-    if (!bot || !target || !target->IsAlive() || !target->IsInWorld() ||
-        target->GetMapId() != bot->GetMapId())
+    if (!bot || !target || !target->IsAlive() || !target->IsInWorld() || target->GetMapId() != bot->GetMapId())
         return nullptr;
 
     return target;
 }
 
-bool PullStrategy::HasTarget() const { return GetTarget() != nullptr; }
+bool PullStrategy::HasTarget() const
+{
+    return GetTarget() != nullptr;
+}
 
 void PullStrategy::SetTarget(Unit* target)
 {
-    botAI->GetAiObjectContext()->GetValue<ObjectGuid>("pull strategy target")->Set(target ? target->GetGUID() : ObjectGuid::Empty);
+    botAI->GetAiObjectContext()
+        ->GetValue<ObjectGuid>("pull strategy target")
+        ->Set(target ? target->GetGUID() : ObjectGuid::Empty);
 }
 
 std::string PullStrategy::GetPullActionName() const
@@ -148,9 +149,15 @@ void PullStrategy::RequestPull(Unit* target, bool resetTime)
         pullStartTime = time(nullptr);
 }
 
-void PullStrategy::OnPullStarted() { pendingToStart = false; }
+void PullStrategy::OnPullStarted()
+{
+    pendingToStart = false;
+}
 
-void PullStrategy::OnPullShot() { pullStartTime = time(nullptr); }
+void PullStrategy::OnPullShot()
+{
+    pullStartTime = time(nullptr);
+}
 
 void PullStrategy::OnPullEnded()
 {
@@ -171,15 +178,9 @@ float PullMultiplier::GetValue(Action* action)
         return 1.0f;
 
     std::string const actionName = action->getName();
-    if (actionName == "pull my target" ||
-        actionName == "pull rti target" ||
-        actionName == "reach pull" ||
-        actionName == "pull start" ||
-        actionName == "pull action" ||
-        actionName == "return to pull position" ||
-        actionName == "pull end" ||
-        actionName == "follow" ||
-        actionName == "set facing")
+    if (actionName == "pull my target" || actionName == "pull rti target" || actionName == "reach pull" ||
+        actionName == "pull start" || actionName == "pull action" || actionName == "return to pull position" ||
+        actionName == "pull end" || actionName == "follow" || actionName == "set facing")
         return 1.0f;
 
     // What saves the life of the bot, and the orders of the player. cmangos gives 0.01 here: then they wait for the
@@ -210,10 +211,8 @@ float MagePullMultiplier::GetValue(Action* action)
 
     std::string const name = action->getName();
     if (actionName == name || name == "pull action" || name == "pull start" || name == "pull end" ||
-        name == "pull my target" || name == "pull rti target" ||
-        name == "reach spell" || name == "reach pull" ||
-        name == "return to pull position" || name == "follow" ||
-        name == "set facing" || name == "change strategy")
+        name == "pull my target" || name == "pull rti target" || name == "reach spell" || name == "reach pull" ||
+        name == "return to pull position" || name == "follow" || name == "set facing" || name == "change strategy")
         return 1.0f;
 
     return PassiveMultiplier::GetValue(action);
@@ -228,20 +227,10 @@ std::vector<NextAction> PullStrategy::getDefaultActions()
 
 void PullStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(new TriggerNode(
-        "pull start",
-        {
-            NextAction("pull start", 106.0f),
-            NextAction("pull action", ACTION_MOVE)
-        }
-    ));
+    triggers.push_back(
+        new TriggerNode("pull start", {NextAction("pull start", 106.0f), NextAction("pull action", ACTION_MOVE)}));
 
-    triggers.push_back(new TriggerNode(
-        "pull end",
-        {
-            NextAction("pull end", 107.0f)
-        }
-    ));
+    triggers.push_back(new TriggerNode("pull end", {NextAction("pull end", 107.0f)}));
 }
 
 void PullStrategy::InitMultipliers(std::vector<Multiplier*>& multipliers)
@@ -254,24 +243,13 @@ void PossibleAddsStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     Strategy::InitTriggers(triggers);
 
-    triggers.push_back(
-        new TriggerNode(
-            "possible adds",
-            {
-                NextAction("flee with pet", 60)
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode("possible adds", {NextAction("flee with pet", 60)}));
 }
 
 void PullBackStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     Strategy::InitTriggers(triggers);
 
-    triggers.push_back(new TriggerNode(
-        "return to pull position",
-        {
-            NextAction("return to pull position", ACTION_MOVE + 5.0f)
-        }
-    ));
+    triggers.push_back(
+        new TriggerNode("return to pull position", {NextAction("return to pull position", ACTION_MOVE + 5.0f)}));
 }

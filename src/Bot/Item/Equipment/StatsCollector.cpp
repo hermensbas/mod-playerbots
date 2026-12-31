@@ -21,212 +21,210 @@
 
 namespace
 {
-    struct RelicModAbility
-    {
-        uint32 spellId = 0;
-        uint32 castTime = 0;
-        uint32 cooldown = 0;
-        uint32 duration = 0;
-        uint32 tickInterval = 0;
-        uint32 powerType = 0;
-        uint32 requiredLevel = 0;
-    };
+struct RelicModAbility
+{
+    uint32 spellId = 0;
+    uint32 castTime = 0;
+    uint32 cooldown = 0;
+    uint32 duration = 0;
+    uint32 tickInterval = 0;
+    uint32 powerType = 0;
+    uint32 requiredLevel = 0;
+};
 
-    // Flat modifiers that target SPELLMOD_EFFECT1/2/3 can modify resources, shields or other
-    // non-damage effects. Only value the ones that land on a damage or heal effect.
-    bool IsDamageOrHealEffect(SpellEffectInfo const& effect)
+// Flat modifiers that target SPELLMOD_EFFECT1/2/3 can modify resources, shields or other
+// non-damage effects. Only value the ones that land on a damage or heal effect.
+bool IsDamageOrHealEffect(SpellEffectInfo const& effect)
+{
+    switch (effect.Effect)
     {
-        switch (effect.Effect)
+        case SPELL_EFFECT_SCHOOL_DAMAGE:
+        case SPELL_EFFECT_HEAL:
+        case SPELL_EFFECT_HEAL_MAX_HEALTH:
+        case SPELL_EFFECT_WEAPON_DAMAGE:
+        case SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL:
+        case SPELL_EFFECT_WEAPON_PERCENT_DAMAGE:
+        case SPELL_EFFECT_NORMALIZED_WEAPON_DMG:
+            return true;
+        case SPELL_EFFECT_APPLY_AURA:
+            return effect.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE ||
+                   effect.ApplyAuraName == SPELL_AURA_PERIODIC_HEAL;
+        default:
+            return false;
+    }
+}
+
+bool IsDirectDamageEffect(SpellEffectInfo const& effect)
+{
+    switch (effect.Effect)
+    {
+        case SPELL_EFFECT_SCHOOL_DAMAGE:
+        case SPELL_EFFECT_WEAPON_DAMAGE:
+        case SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL:
+        case SPELL_EFFECT_WEAPON_PERCENT_DAMAGE:
+        case SPELL_EFFECT_NORMALIZED_WEAPON_DMG:
+            return true;
+        default:
+            return false;
+    }
+}
+
+bool HasPeriodicDamageOrHeal(SpellInfo const* spell)
+{
+    for (uint8 e = 0; e < MAX_SPELL_EFFECTS; ++e)
+    {
+        SpellEffectInfo const& effect = spell->Effects[e];
+        if (effect.Effect == SPELL_EFFECT_APPLY_AURA &&
+            (effect.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE || effect.ApplyAuraName == SPELL_AURA_PERIODIC_HEAL))
+            return true;
+    }
+    return false;
+}
+
+// A flat modifier only applies to the kind of ability its SpellModOp names. Without this
+// filter the highest-level spell sharing a mask bit can win (e.g. a seal over Judgement).
+bool AbilityMatchesModifier(SpellInfo const* ability, uint32 op, uint32 effectIndex)
+{
+    switch (op)
+    {
+        case SPELLMOD_DAMAGE:
+            for (uint8 e = 0; e < MAX_SPELL_EFFECTS; ++e)
+                if (IsDirectDamageEffect(ability->Effects[e]) || ability->Effects[e].Effect == SPELL_EFFECT_HEAL)
+                    return true;
+            return false;
+        case SPELLMOD_DOT:
+            return HasPeriodicDamageOrHeal(ability);
+        case SPELLMOD_COST:
+            return ability->PowerType == POWER_MANA;
+        case SPELLMOD_EFFECT1:
+        case SPELLMOD_EFFECT2:
+        case SPELLMOD_EFFECT3:
+            return effectIndex < MAX_SPELL_EFFECTS && IsDamageOrHealEffect(ability->Effects[effectIndex]);
+        default:
+            return true;
+    }
+}
+
+// How often the ability can actually be used. A hard cooldown wins; otherwise resource
+// regeneration (or the GCD/cast time for free abilities) sets the floor. Without the
+// resource floor a no-cooldown instant is valued as if cast every 1.5 s.
+uint32 RelicCycleMs(RelicModAbility const& ability)
+{
+    uint32 cycle = std::max(std::max(ability.cooldown, ability.duration), ability.castTime + 1500);
+    if (ability.cooldown == 0)
+    {
+        switch (ability.powerType)
         {
-            case SPELL_EFFECT_SCHOOL_DAMAGE:
-            case SPELL_EFFECT_HEAL:
-            case SPELL_EFFECT_HEAL_MAX_HEALTH:
-            case SPELL_EFFECT_WEAPON_DAMAGE:
-            case SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL:
-            case SPELL_EFFECT_WEAPON_PERCENT_DAMAGE:
-            case SPELL_EFFECT_NORMALIZED_WEAPON_DMG:
-                return true;
-            case SPELL_EFFECT_APPLY_AURA:
-                return effect.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE ||
-                       effect.ApplyAuraName == SPELL_AURA_PERIODIC_HEAL;
+            case POWER_RUNE:
+                cycle = std::max(cycle, 10000u);
+                break;
+            case POWER_ENERGY:
+            case POWER_FOCUS:
+            case POWER_RAGE:
+            case POWER_RUNIC_POWER:
+            case POWER_MANA:
+                cycle = std::max(cycle, 5000u);
+                break;
             default:
-                return false;
+                break;
         }
     }
+    return cycle ? cycle : 1500;
+}
 
-    bool IsDirectDamageEffect(SpellEffectInfo const& effect)
+uint32 RelicModEffectIndex(uint32 op)
+{
+    switch (op)
     {
-        switch (effect.Effect)
-        {
-            case SPELL_EFFECT_SCHOOL_DAMAGE:
-            case SPELL_EFFECT_WEAPON_DAMAGE:
-            case SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL:
-            case SPELL_EFFECT_WEAPON_PERCENT_DAMAGE:
-            case SPELL_EFFECT_NORMALIZED_WEAPON_DMG:
-                return true;
-            default:
-                return false;
-        }
+        case SPELLMOD_EFFECT1:
+            return 0;
+        case SPELLMOD_EFFECT2:
+            return 1;
+        case SPELLMOD_EFFECT3:
+            return 2;
+        default:
+            return MAX_SPELL_EFFECTS;
     }
+}
 
-    bool HasPeriodicDamageOrHeal(SpellInfo const* spell)
+// Cache of (relic spell id, family mask) -> every ability the flat modifier targets. The mask is
+// part of the key: one spell can carry several flat modifiers with different masks. A class mask
+// bit is often shared across the ranks of a spell, so all ranks are cached and the highest one
+// available to the bot is picked at lookup time.
+// Guarded by a mutex because the collector runs on several map threads in parallel (and the world
+// thread) and the cache is lazily written.
+std::mutex RelicAbilityCacheMutex;
+std::map<std::pair<uint32, flag96>, std::vector<RelicModAbility>> RelicAbilityCache;
+
+std::vector<RelicModAbility> ResolveRelicAbilities(SpellInfo const* relicSpell, flag96 mask)
+{
+    auto const key = std::make_pair(relicSpell->Id, mask);
     {
-        for (uint8 e = 0; e < MAX_SPELL_EFFECTS; ++e)
-        {
-            SpellEffectInfo const& effect = spell->Effects[e];
-            if (effect.Effect == SPELL_EFFECT_APPLY_AURA &&
-                (effect.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE ||
-                 effect.ApplyAuraName == SPELL_AURA_PERIODIC_HEAL))
-                return true;
-        }
-        return false;
-    }
-
-    // A flat modifier only applies to the kind of ability its SpellModOp names. Without this
-    // filter the highest-level spell sharing a mask bit can win (e.g. a seal over Judgement).
-    bool AbilityMatchesModifier(SpellInfo const* ability, uint32 op, uint32 effectIndex)
-    {
-        switch (op)
-        {
-            case SPELLMOD_DAMAGE:
-                for (uint8 e = 0; e < MAX_SPELL_EFFECTS; ++e)
-                    if (IsDirectDamageEffect(ability->Effects[e]) || ability->Effects[e].Effect == SPELL_EFFECT_HEAL)
-                        return true;
-                return false;
-            case SPELLMOD_DOT:
-                return HasPeriodicDamageOrHeal(ability);
-            case SPELLMOD_COST:
-                return ability->PowerType == POWER_MANA;
-            case SPELLMOD_EFFECT1:
-            case SPELLMOD_EFFECT2:
-            case SPELLMOD_EFFECT3:
-                return effectIndex < MAX_SPELL_EFFECTS && IsDamageOrHealEffect(ability->Effects[effectIndex]);
-            default:
-                return true;
-        }
-    }
-
-    // How often the ability can actually be used. A hard cooldown wins; otherwise resource
-    // regeneration (or the GCD/cast time for free abilities) sets the floor. Without the
-    // resource floor a no-cooldown instant is valued as if cast every 1.5 s.
-    uint32 RelicCycleMs(RelicModAbility const& ability)
-    {
-        uint32 cycle = std::max(std::max(ability.cooldown, ability.duration), ability.castTime + 1500);
-        if (ability.cooldown == 0)
-        {
-            switch (ability.powerType)
-            {
-                case POWER_RUNE:
-                    cycle = std::max(cycle, 10000u);
-                    break;
-                case POWER_ENERGY:
-                case POWER_FOCUS:
-                case POWER_RAGE:
-                case POWER_RUNIC_POWER:
-                case POWER_MANA:
-                    cycle = std::max(cycle, 5000u);
-                    break;
-                default:
-                    break;
-            }
-        }
-        return cycle ? cycle : 1500;
-    }
-
-    uint32 RelicModEffectIndex(uint32 op)
-    {
-        switch (op)
-        {
-            case SPELLMOD_EFFECT1:
-                return 0;
-            case SPELLMOD_EFFECT2:
-                return 1;
-            case SPELLMOD_EFFECT3:
-                return 2;
-            default:
-                return MAX_SPELL_EFFECTS;
-        }
-    }
-
-    // Cache of (relic spell id, family mask) -> every ability the flat modifier targets. The mask is
-    // part of the key: one spell can carry several flat modifiers with different masks. A class mask
-    // bit is often shared across the ranks of a spell, so all ranks are cached and the highest one
-    // available to the bot is picked at lookup time.
-    // Guarded by a mutex because the collector runs on several map threads in parallel (and the world
-    // thread) and the cache is lazily written.
-    std::mutex RelicAbilityCacheMutex;
-    std::map<std::pair<uint32, flag96>, std::vector<RelicModAbility>> RelicAbilityCache;
-
-    std::vector<RelicModAbility> ResolveRelicAbilities(SpellInfo const* relicSpell, flag96 mask)
-    {
-        auto const key = std::make_pair(relicSpell->Id, mask);
-        {
-            std::lock_guard<std::mutex> lock(RelicAbilityCacheMutex);
-            auto it = RelicAbilityCache.find(key);
-            if (it != RelicAbilityCache.end())
-                return it->second;
-        }
-
-        std::vector<RelicModAbility> abilities;
-        for (uint32 id = 1; id < sSpellMgr->GetSpellInfoStoreSize(); ++id)
-        {
-            SpellInfo const* si = sSpellMgr->GetSpellInfo(id);
-            if (!si || si->SpellFamilyName != relicSpell->SpellFamilyName)
-                continue;
-            // A relic may target several abilities (e.g. a feral relic buffing Lacerate, Swipe,
-            // Mangle and Shred); match any ability sharing a bit with the mask, not just a spell
-            // carrying every mask bit.
-            if (!(si->SpellFamilyFlags & mask).IsEqual())
-            {
-                RelicModAbility ability;
-                ability.spellId = id;
-                ability.castTime = si->CalcCastTime(nullptr);
-                ability.cooldown = std::max(si->RecoveryTime, si->CategoryRecoveryTime);
-                ability.duration = si->GetDuration() > 0 ? uint32(si->GetDuration()) : 0;
-                ability.powerType = si->PowerType;
-                // BaseLevel drives scaling; SpellLevel is the rank's learn level. Use the higher
-                // one so a rank cannot be selected before the bot can learn it.
-                ability.requiredLevel = std::max(si->BaseLevel, si->SpellLevel);
-                for (uint8 e = 0; e < MAX_SPELL_EFFECTS; ++e)
-                {
-                    SpellEffectInfo const& effect = si->Effects[e];
-                    if (effect.Effect == SPELL_EFFECT_APPLY_AURA &&
-                        (effect.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE ||
-                         effect.ApplyAuraName == SPELL_AURA_PERIODIC_HEAL))
-                    {
-                        ability.tickInterval = effect.Amplitude;
-                        break;
-                    }
-                }
-                abilities.push_back(ability);
-            }
-        }
-
         std::lock_guard<std::mutex> lock(RelicAbilityCacheMutex);
-        auto result = RelicAbilityCache.emplace(key, std::move(abilities));
-        return result.first->second;
+        auto it = RelicAbilityCache.find(key);
+        if (it != RelicAbilityCache.end())
+            return it->second;
     }
 
-    // Highest-rank ability matching the relic's modifier and op that the bot can cast (<= its level).
-    RelicModAbility ResolveRelicAbility(SpellInfo const* relicSpell, flag96 mask, int32 lvl, uint32 op)
+    std::vector<RelicModAbility> abilities;
+    for (uint32 id = 1; id < sSpellMgr->GetSpellInfoStoreSize(); ++id)
     {
-        uint32 const effectIndex = RelicModEffectIndex(op);
-        RelicModAbility best;
-        for (RelicModAbility const& ability : ResolveRelicAbilities(relicSpell, mask))
+        SpellInfo const* si = sSpellMgr->GetSpellInfo(id);
+        if (!si || si->SpellFamilyName != relicSpell->SpellFamilyName)
+            continue;
+        // A relic may target several abilities (e.g. a feral relic buffing Lacerate, Swipe,
+        // Mangle and Shred); match any ability sharing a bit with the mask, not just a spell
+        // carrying every mask bit.
+        if (!(si->SpellFamilyFlags & mask).IsEqual())
         {
-            if (lvl > 0 && int32(ability.requiredLevel) > lvl)
-                continue;
-
-            SpellInfo const* abilityInfo = sSpellMgr->GetSpellInfo(ability.spellId);
-            if (!abilityInfo || !AbilityMatchesModifier(abilityInfo, op, effectIndex))
-                continue;
-
-            if (!best.spellId || ability.requiredLevel > best.requiredLevel ||
-                (ability.requiredLevel == best.requiredLevel && ability.spellId > best.spellId))
-                best = ability;
+            RelicModAbility ability;
+            ability.spellId = id;
+            ability.castTime = si->CalcCastTime(nullptr);
+            ability.cooldown = std::max(si->RecoveryTime, si->CategoryRecoveryTime);
+            ability.duration = si->GetDuration() > 0 ? uint32(si->GetDuration()) : 0;
+            ability.powerType = si->PowerType;
+            // BaseLevel drives scaling; SpellLevel is the rank's learn level. Use the higher
+            // one so a rank cannot be selected before the bot can learn it.
+            ability.requiredLevel = std::max(si->BaseLevel, si->SpellLevel);
+            for (uint8 e = 0; e < MAX_SPELL_EFFECTS; ++e)
+            {
+                SpellEffectInfo const& effect = si->Effects[e];
+                if (effect.Effect == SPELL_EFFECT_APPLY_AURA && (effect.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE ||
+                                                                 effect.ApplyAuraName == SPELL_AURA_PERIODIC_HEAL))
+                {
+                    ability.tickInterval = effect.Amplitude;
+                    break;
+                }
+            }
+            abilities.push_back(ability);
         }
-        return best;
     }
+
+    std::lock_guard<std::mutex> lock(RelicAbilityCacheMutex);
+    auto result = RelicAbilityCache.emplace(key, std::move(abilities));
+    return result.first->second;
+}
+
+// Highest-rank ability matching the relic's modifier and op that the bot can cast (<= its level).
+RelicModAbility ResolveRelicAbility(SpellInfo const* relicSpell, flag96 mask, int32 lvl, uint32 op)
+{
+    uint32 const effectIndex = RelicModEffectIndex(op);
+    RelicModAbility best;
+    for (RelicModAbility const& ability : ResolveRelicAbilities(relicSpell, mask))
+    {
+        if (lvl > 0 && int32(ability.requiredLevel) > lvl)
+            continue;
+
+        SpellInfo const* abilityInfo = sSpellMgr->GetSpellInfo(ability.spellId);
+        if (!abilityInfo || !AbilityMatchesModifier(abilityInfo, op, effectIndex))
+            continue;
+
+        if (!best.spellId || ability.requiredLevel > best.requiredLevel ||
+            (ability.requiredLevel == best.requiredLevel && ability.spellId > best.spellId))
+            best = ability;
+    }
+    return best;
+}
 }
 
 namespace
@@ -306,9 +304,11 @@ void StatsCollector::CollectItemStats(ItemTemplate const* proto)
                 if (type_ & (CollectorType::MELEE | CollectorType::RANGED))
                 {
                     if (proto->Spells[j].SpellPPMRate > 0.01f)
-                        CollectSpellStats(proto->Spells[j].SpellId, 1.0f, Milliseconds(static_cast<int>(60000 / proto->Spells[j].SpellPPMRate)));
+                        CollectSpellStats(proto->Spells[j].SpellId, 1.0f,
+                                          Milliseconds(static_cast<int>(60000 / proto->Spells[j].SpellPPMRate)));
                     else
-                        CollectSpellStats(proto->Spells[j].SpellId, 1.0f, Milliseconds(static_cast<int>(60000 / 1.8f)));  // Default PPM = 1.8
+                        CollectSpellStats(proto->Spells[j].SpellId, 1.0f,
+                                          Milliseconds(static_cast<int>(60000 / 1.8f)));  // Default PPM = 1.8
                 }
                 break;
             }
@@ -469,8 +469,8 @@ void StatsCollector::CollectSpellStats(uint32 spellId, float multiplier, Millise
                 if (spellCooldown.count() <= 2000 || spellInfo->GetDuration() == -1)
                     coverage = 1.0f;
                 else
-                    coverage =
-                        std::min(1.0f, (float)spellInfo->GetDuration() / (spellInfo->GetDuration() + spellCooldown.count()));
+                    coverage = std::min(
+                        1.0f, (float)spellInfo->GetDuration() / (spellInfo->GetDuration() + spellCooldown.count()));
 
                 // Do not store coverage in multiplier. Each aura effect must get the coverage one time only.
                 HandleApplyAura(effectInfo, spellInfo, multiplier * coverage, canNextTrigger, triggerCooldown,
@@ -480,9 +480,8 @@ void StatsCollector::CollectSpellStats(uint32 spellId, float multiplier, Millise
             case SPELL_EFFECT_HEAL:
             {
                 // No known cycle (no-ICD proc / on-equip): fall back to a default 1.8 PPM interval.
-                float normalizedCd = spellCooldown.count() == 0
-                    ? 60000.0f / 1.8f / 1000
-                    : std::max((float)spellCooldown.count() / 1000, 5.0f);
+                float normalizedCd = spellCooldown.count() == 0 ? 60000.0f / 1.8f / 1000
+                                                                : std::max((float)spellCooldown.count() / 1000, 5.0f);
                 int32 val = AverageValue(effectInfo, spellInfo);
                 float transfer_multiplier = 1;
                 stats[STATS_TYPE_HEAL_POWER] += (float)val / normalizedCd * multiplier * transfer_multiplier;
@@ -493,9 +492,8 @@ void StatsCollector::CollectSpellStats(uint32 spellId, float multiplier, Millise
                 if (effectInfo.MiscValue != POWER_MANA)
                     break;
                 // No known cycle (no-ICD proc / on-equip): fall back to a default 1.8 PPM interval.
-                float normalizedCd = spellCooldown.count() == 0
-                    ? 60000.0f / 1.8f / 1000
-                    : std::max((float)spellCooldown.count() / 1000, 5.0f);
+                float normalizedCd = spellCooldown.count() == 0 ? 60000.0f / 1.8f / 1000
+                                                                : std::max((float)spellCooldown.count() / 1000, 5.0f);
                 int32 val = AverageValue(effectInfo, spellInfo);
                 float transfer_multiplier = 0.2;
                 stats[STATS_TYPE_MANA_REGENERATION] += (float)val / normalizedCd * multiplier * transfer_multiplier;
@@ -504,9 +502,8 @@ void StatsCollector::CollectSpellStats(uint32 spellId, float multiplier, Millise
             case SPELL_EFFECT_SCHOOL_DAMAGE:
             {
                 // No known cycle (no-ICD proc / on-equip): fall back to a default 1.8 PPM interval.
-                float normalizedCd = spellCooldown.count() == 0
-                    ? 60000.0f / 1.8f / 1000
-                    : std::max((float)spellCooldown.count() / 1000, 5.0f);
+                float normalizedCd = spellCooldown.count() == 0 ? 60000.0f / 1.8f / 1000
+                                                                : std::max((float)spellCooldown.count() / 1000, 5.0f);
                 int32 val = AverageValue(effectInfo, spellInfo);
                 if (type_ & (CollectorType::MELEE | CollectorType::RANGED))
                 {
@@ -528,7 +525,7 @@ void StatsCollector::CollectSpellStats(uint32 spellId, float multiplier, Millise
 }
 
 void StatsCollector::CollectEnchantStats(SpellItemEnchantmentEntry const* enchant, uint32 default_enchant_amount,
-                                          uint32 weaponDelay, bool isRanged)
+                                         uint32 weaponDelay, bool isRanged)
 {
     for (int s = 0; s < MAX_SPELL_ITEM_ENCHANTMENT_EFFECTS; ++s)
     {
@@ -606,17 +603,20 @@ static bool UsesStrengthProcBuff(uint32 cls)
     return cls == CLASS_WARRIOR || cls == CLASS_PALADIN || cls == CLASS_DEATH_KNIGHT;
 }
 
-constexpr uint32 ScriptedProcClassMask(uint32 cls) { return cls >= 1 && cls <= 32 ? (1u << (cls - 1)) : 0; }
+constexpr uint32 ScriptedProcClassMask(uint32 cls)
+{
+    return cls >= 1 && cls <= 32 ? (1u << (cls - 1)) : 0;
+}
 
 // Proc buffs that a core script casts (the DBC TriggerSpell is 0). The scripts that select the buff
 // from the current stats stay in SpecialSpellFilter.
 struct ScriptedProcValue
 {
     uint32 procSpellId;
-    uint32 buffSpellId;     // 0 = use directStat and directValue
-    uint32 classMask;       // 0 = all classes
-    CollectorType role;     // 0 = all roles
-    float multiplier;       // proc chance or uptime
+    uint32 buffSpellId;  // 0 = use directStat and directValue
+    uint32 classMask;    // 0 = all classes
+    CollectorType role;  // 0 = all roles
+    float multiplier;    // proc chance or uptime
     StatsType directStat = STATS_TYPE_MAX;
     float directValue = 0.0f;
 };
@@ -765,10 +765,10 @@ bool StatsCollector::SpecialSpellFilter(uint32 spellId)
         case 71562:  // Deathbringer's Will (heroic)
         {
             bool heroic = spellId == 71562;
-            uint32 str   = heroic ? 71561 : 71484;  // Strength of the Taunka
-            uint32 agi   = heroic ? 71556 : 71485;  // Agility of the Vrykul
+            uint32 str = heroic ? 71561 : 71484;    // Strength of the Taunka
+            uint32 agi = heroic ? 71556 : 71485;    // Agility of the Vrykul
             uint32 power = heroic ? 71558 : 71486;  // Power of the Taunka (AP)
-            uint32 aim   = heroic ? 71559 : 71491;  // Aim of the Iron Dwarves (crit)
+            uint32 aim = heroic ? 71559 : 71491;    // Aim of the Iron Dwarves (crit)
             uint32 speed = heroic ? 71560 : 71492;  // Speed of the Vrykul (haste)
 
             auto addPool = [&](uint32 a, uint32 b, uint32 c)

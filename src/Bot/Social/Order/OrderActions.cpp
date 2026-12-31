@@ -17,9 +17,8 @@ Player* OrderAction::FindMember(std::string name)
 {
     Group* group = bot->GetGroup();
     ObjectGuid const guid = normalizePlayerName(name) ? sCharacterCache->GetCharacterGuidByName(name) : ObjectGuid();
-    Player* player = guid && guid != bot->GetGUID() && group && group->IsMember(guid)
-                         ? ObjectAccessor::FindPlayer(guid)
-                         : nullptr;
+    Player* player =
+        guid && guid != bot->GetGUID() && group && group->IsMember(guid) ? ObjectAccessor::FindPlayer(guid) : nullptr;
     if (!player)
         botAI->TellError(name + " is not in my group");
 

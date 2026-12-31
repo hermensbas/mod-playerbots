@@ -27,7 +27,8 @@ struct ItemTemplate;
 typedef std::set<uint32> ItemIds;
 typedef std::set<uint32> SpellIds;
 
-struct ItemWithRandomProperty {
+struct ItemWithRandomProperty
+{
     uint32 itemId{0};
     int32 randomPropertyId{0};
 };

@@ -125,7 +125,10 @@ bool CastExplosiveTrapAction::isUseful()
            CastSpellAction::isUseful() && !IsSleeperNear(botAI, bot->GetPosition(), BLAST_RANGE);
 }
 
-Value<Unit*>* CastConcussiveShotOnEnemyAction::GetTargetValue() { return context->GetValue<Unit*>("current target"); }
+Value<Unit*>* CastConcussiveShotOnEnemyAction::GetTargetValue()
+{
+    return context->GetValue<Unit*>("current target");
+}
 
 bool CastConcussiveShotOnEnemyAction::isUseful()
 {
@@ -205,8 +208,7 @@ bool CastSnakeTrapAction::Execute(Event event)
 
 bool FeedPetAction::Execute(Event /*event*/)
 {
-    if (Pet* pet = bot->GetPet(); pet && pet->getPetType() == HUNTER_PET &&
-        pet->GetHappinessState() != HAPPY)
+    if (Pet* pet = bot->GetPet(); pet && pet->getPetType() == HUNTER_PET && pet->GetHappinessState() != HAPPY)
     {
         pet->SetPower(POWER_HAPPINESS, pet->GetMaxPower(Powers(POWER_HAPPINESS)));
     }
@@ -266,8 +268,8 @@ bool CastDisengageAction::isUseful()
     // As a player does, look back first: not over a cliff, and not against a wall. The speeds are those of the core
     // (Spell::EffectLeapBack).
     SpellEffectInfo const& effect = spellInfo->Effects[EFFECT_0];
-    JumpArc const arc = JumpArc::Knockback(bot, target->GetAngle(bot), effect.MiscValue / 10.0f,
-                                           effect.CalcValue(bot) / 10.0f);
+    JumpArc const arc =
+        JumpArc::Knockback(bot, target->GetAngle(bot), effect.MiscValue / 10.0f, effect.CalcValue(bot) / 10.0f);
     return !arc.IsEmpty() && arc.IsHarmless() && bot->GetExactDist2d(&arc.GetLanding()) >= DISENGAGE_MIN_WAY;
 }
 

@@ -200,8 +200,7 @@ public:
         creators["shackle undead"] = &PriestAiObjectContextInternal::shackle_undead;
         creators["silence"] = &PriestAiObjectContextInternal::silence;
         creators["silence on enemy healer"] = &PriestAiObjectContextInternal::silence_on_enemy_healer;
-        creators["psychic horror on snare target"] =
-            &PriestAiObjectContextInternal::psychic_horror_on_snare_target;
+        creators["psychic horror on snare target"] = &PriestAiObjectContextInternal::psychic_horror_on_snare_target;
         creators["mana burn"] = &PriestAiObjectContextInternal::mana_burn;
         creators["prayer of healing on party"] = &PriestAiObjectContextInternal::prayer_of_healing;
         creators["lightwell"] = &PriestAiObjectContextInternal::lightwell;
@@ -264,7 +263,10 @@ private:
     {
         return new CastPowerWordShieldOnPartyAction(botAI);
     }
-    static Action* power_word_shield_on_not_full(PlayerbotAI* botAI) { return new CastPowerWordShieldOnNotFullAction(botAI); }
+    static Action* power_word_shield_on_not_full(PlayerbotAI* botAI)
+    {
+        return new CastPowerWordShieldOnNotFullAction(botAI);
+    }
     static Action* renew(PlayerbotAI* botAI) { return new CastRenewAction(botAI); }
     static Action* renew_on_party(PlayerbotAI* botAI) { return new CastRenewOnPartyAction(botAI); }
     static Action* greater_heal(PlayerbotAI* botAI) { return new CastGreaterHealAction(botAI); }

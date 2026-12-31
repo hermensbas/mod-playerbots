@@ -38,7 +38,10 @@ uint64 Now()
         .count();
 }
 
-double GetRatio(double value, double total) { return total > 0.0 ? value / total : 0.0; }
+double GetRatio(double value, double total)
+{
+    return total > 0.0 ? value / total : 0.0;
+}
 
 std::string GetMetricName(PerformanceMetric metric)
 {
@@ -158,11 +161,10 @@ std::string FormatRow(PerformanceMetric metric, std::string name, PerformanceDat
               : Acore::StringFormat("{:10.3f}s", data.totalTime / MICROSECONDS_PER_SECOND);
     std::string const count = ticks ? Acore::StringFormat("{:10.2f}", GetRatio(data.count, ticks->count))
                                     : Acore::StringFormat("{:10d}", data.count);
-    return Acore::StringFormat("{:7.3f}% {} | {:7.1f} .. {:7.1f} ({:10.3f} of {}) - {:6}    : {}",
-                               100.0 * GetRatio(data.totalTime, wholeTime), time,
-                               data.minTime / MICROSECONDS_PER_MILLISECOND, data.maxTime / MICROSECONDS_PER_MILLISECOND,
-                               GetRatio(data.totalTime / MICROSECONDS_PER_MILLISECOND, data.count), count,
-                               GetMetricName(metric), name);
+    return Acore::StringFormat(
+        "{:7.3f}% {} | {:7.1f} .. {:7.1f} ({:10.3f} of {}) - {:6}    : {}", 100.0 * GetRatio(data.totalTime, wholeTime),
+        time, data.minTime / MICROSECONDS_PER_MILLISECOND, data.maxTime / MICROSECONDS_PER_MILLISECOND,
+        GetRatio(data.totalTime / MICROSECONDS_PER_MILLISECOND, data.count), count, GetMetricName(metric), name);
 }
 
 // Hundreds of lines cost nearly nothing. Those are left out. With its callers one thing has many lines, and the server

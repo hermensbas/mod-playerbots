@@ -158,7 +158,8 @@ bool QuestAction::CompleteQuest(Player* player, uint32 entry)
     }
 
     const std::string text_quest = ChatHelper::FormatQuest(pQuest);
-    if (botAI->HasStrategy("debug quest", BotState::BOT_STATE_NON_COMBAT) || botAI->HasStrategy("debug rpg", BotState::BOT_STATE_COMBAT))
+    if (botAI->HasStrategy("debug quest", BotState::BOT_STATE_NON_COMBAT) ||
+        botAI->HasStrategy("debug rpg", BotState::BOT_STATE_COMBAT))
     {
         LOG_INFO("playerbots", "{} => Quest [ {} ] completed", bot->GetName(), pQuest->GetTitle());
         bot->Say("Quest [ " + text_quest + " ] completed", LANG_UNIVERSAL);
@@ -189,7 +190,8 @@ bool QuestAction::ProcessQuests(WorldObject* questGiver)
 
     if (bot->GetDistance(questGiver) > INTERACTION_DISTANCE && !sPlayerbotAIConfig.SyncQuestWithPlayer)
     {
-        //if (botAI->HasStrategy("debug", BotState::BOT_STATE_COMBAT) || botAI->HasStrategy("debug", BotState::BOT_STATE_NON_COMBAT))
+        // if (botAI->HasStrategy("debug", BotState::BOT_STATE_COMBAT) || botAI->HasStrategy("debug",
+        // BotState::BOT_STATE_NON_COMBAT))
 
         botAI->TellError("Cannot talk to quest giver");
         return false;
@@ -320,11 +322,12 @@ bool QuestUpdateCompleteAction::Execute(Event event)
         // std::map<std::string, std::string> placeholders;
         // placeholders["%quest_link"] = format;
 
-        // if (botAI->HasStrategy("debug quest", BotState::BOT_STATE_NON_COMBAT) || botAI->HasStrategy("debug rpg", BotState::BOT_STATE_COMBAT))
+        // if (botAI->HasStrategy("debug quest", BotState::BOT_STATE_NON_COMBAT) || botAI->HasStrategy("debug rpg",
+        // BotState::BOT_STATE_COMBAT))
         // {
-            //     LOG_INFO("playerbots", "{} => Quest [ {} ] completed", bot->GetName(), qInfo->GetTitle());
-            //     bot->Say("Quest [ " + format + " ] completed", LANG_UNIVERSAL);
-            // }
+        //     LOG_INFO("playerbots", "{} => Quest [ {} ] completed", bot->GetName(), qInfo->GetTitle());
+        //     bot->Say("Quest [ " + format + " ] completed", LANG_UNIVERSAL);
+        // }
         const auto format = ChatHelper::FormatQuest(qInfo);
         if (botAI->GetMaster())
             botAI->TellMasterNoFacing("Quest completed " + format);
@@ -337,8 +340,8 @@ bool QuestUpdateCompleteAction::Execute(Event event)
 }
 
 /*
-* For creature or gameobject
-*/
+ * For creature or gameobject
+ */
 bool QuestUpdateAddKillAction::Execute(Event event)
 {
     WorldPacket p(event.getPacket());
@@ -439,7 +442,7 @@ bool QuestItemPushResultAction::Execute(Event event)
 
 bool QuestUpdateFailedAction::Execute(Event /*event*/)
 {
-    //opcode SMSG_QUESTUPDATE_FAILED is never sent...(yet?)
+    // opcode SMSG_QUESTUPDATE_FAILED is never sent...(yet?)
     return false;
 }
 

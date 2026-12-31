@@ -27,23 +27,23 @@ constexpr int32 PESTILENCE_REFRESH_TIME = 3 * IN_MILLISECONDS;
 
 std::vector<NextAction> CastUnholyMeleeSpellAction::getPrerequisites()
 {
-    return NextAction::merge({ NextAction("unholy presence") },
-                             CastMeleeSpellAction::getPrerequisites());
+    return NextAction::merge({NextAction("unholy presence")}, CastMeleeSpellAction::getPrerequisites());
 }
 
 std::vector<NextAction> CastFrostMeleeSpellAction::getPrerequisites()
 {
-    return NextAction::merge({ NextAction("frost presence") },
-                             CastMeleeSpellAction::getPrerequisites());
+    return NextAction::merge({NextAction("frost presence")}, CastMeleeSpellAction::getPrerequisites());
 }
 
 std::vector<NextAction> CastBloodMeleeSpellAction::getPrerequisites()
 {
-    return NextAction::merge({ NextAction("blood presence") },
-                             CastMeleeSpellAction::getPrerequisites());
+    return NextAction::merge({NextAction("blood presence")}, CastMeleeSpellAction::getPrerequisites());
 }
 
-bool CastRaiseDeadAction::isUseful() { return !bot->GetGuardianPet() && CastBuffSpellAction::isUseful(); }
+bool CastRaiseDeadAction::isUseful()
+{
+    return !bot->GetGuardianPet() && CastBuffSpellAction::isUseful();
+}
 
 // The core takes the turn also when there is no corpse to explode. The same rules as CorpseExplosionCheck there.
 bool CastCorpseExplosionAction::isUseful()
@@ -53,13 +53,15 @@ bool CastCorpseExplosionAction::isUseful()
         return false;
 
     constexpr float BLAST_RANGE = 10.0f;
-    return std::ranges::any_of(AI_VALUE(GuidVector, "nearest corpses"), [&](ObjectGuid const& guid)
-    {
-        Unit* corpse = botAI->GetUnit(guid);
-        return corpse && corpse->isDead() && corpse->IsWithinDistInMap(target, BLAST_RANGE) &&
-               !(corpse->GetCreatureTypeMask() & CREATURE_TYPEMASK_MECHANICAL_OR_ELEMENTAL) &&
-               corpse->GetDisplayId() == corpse->GetNativeDisplayId();
-    });
+    return std::ranges::any_of(
+        AI_VALUE(GuidVector, "nearest corpses"),
+        [&](ObjectGuid const& guid)
+        {
+            Unit* corpse = botAI->GetUnit(guid);
+            return corpse && corpse->isDead() && corpse->IsWithinDistInMap(target, BLAST_RANGE) &&
+                   !(corpse->GetCreatureTypeMask() & CREATURE_TYPEMASK_MECHANICAL_OR_ELEMENTAL) &&
+                   corpse->GetDisplayId() == corpse->GetNativeDisplayId();
+        });
 }
 
 // From the original mod-playerbots: the best of those whose damage is physical. Without a group the bot itself.
@@ -188,4 +190,7 @@ bool CastDeathAndDecayAction::IsWorthTheRunes(PlayerbotAI* botAI)
            ((bot->GetGroup() && !bot->InBattleground()) || AI_VALUE(uint8, "attacker count") >= 2);
 }
 
-bool CastDeathAndDecayAction::isUseful() { return CastSpellAction::isUseful() && IsWorthTheRunes(botAI); }
+bool CastDeathAndDecayAction::isUseful()
+{
+    return CastSpellAction::isUseful() && IsWorthTheRunes(botAI);
+}

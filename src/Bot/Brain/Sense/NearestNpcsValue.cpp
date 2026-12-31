@@ -18,7 +18,10 @@ void NearestNpcsValue::FindUnits(std::list<Unit*>& targets)
     Cell::VisitObjects(bot, searcher, range);
 }
 
-bool NearestNpcsValue::AcceptUnit(Unit* unit) { return !unit->IsPlayer(); }
+bool NearestNpcsValue::AcceptUnit(Unit* unit)
+{
+    return !unit->IsPlayer();
+}
 
 void NearestHostileNpcsValue::FindUnits(std::list<Unit*>& targets)
 {
@@ -64,4 +67,7 @@ void NearestTriggersValue::FindUnits(std::list<Unit*>& targets)
     Cell::VisitObjects(bot, searcher, range);
 }
 
-bool NearestTriggersValue::AcceptUnit(Unit* unit) { return !unit->IsPlayer(); }
+bool NearestTriggersValue::AcceptUnit(Unit* unit)
+{
+    return !unit->IsPlayer();
+}

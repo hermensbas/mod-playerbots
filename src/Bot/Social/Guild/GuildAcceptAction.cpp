@@ -43,15 +43,15 @@ bool GuildAcceptAction::Execute(Event event)
     uint32 guildId = inviter->GetGuildId();
     if (!guildId)
     {
-        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "guild_accept_inviter_not_in_guild", "You are not in a guild!", {}));
+        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault("guild_accept_inviter_not_in_guild",
+                                                                          "You are not in a guild!", {}));
         refuseAloud("You are not in a guild %name!");
         accept = false;
     }
     else if (bot->GetGuildId())
     {
-        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "guild_accept_already_in_guild", "Sorry, I am in a guild already", {}));
+        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault("guild_accept_already_in_guild",
+                                                                          "Sorry, I am in a guild already", {}));
         refuseAloud("Sorry, I am in a guild already %name.");
         accept = false;
     }

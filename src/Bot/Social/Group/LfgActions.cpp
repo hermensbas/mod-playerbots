@@ -19,28 +19,31 @@ using namespace lfg;
 
 namespace
 {
-    constexpr uint8 CLASSIC_MAX_LEVEL = 60;
-    constexpr uint8 TBC_MAX_LEVEL = 70;
+constexpr uint8 CLASSIC_MAX_LEVEL = 60;
+constexpr uint8 TBC_MAX_LEVEL = 70;
 
-    bool IsExpansionOutleveled(LFGDungeonEntry const* dungeon, uint8 level)
+bool IsExpansionOutleveled(LFGDungeonEntry const* dungeon, uint8 level)
+{
+    // Seasonal bosses keep their original expansion but are level 78-82.
+    if (dungeon->Flags & LFG_FLAG_SEASONAL)
+        return false;
+
+    switch (dungeon->ExpansionLevel)
     {
-        // Seasonal bosses keep their original expansion but are level 78-82.
-        if (dungeon->Flags & LFG_FLAG_SEASONAL)
+        case EXPANSION_CLASSIC:
+            return level > CLASSIC_MAX_LEVEL;
+        case EXPANSION_THE_BURNING_CRUSADE:
+            return level > TBC_MAX_LEVEL;
+        default:
             return false;
-
-        switch (dungeon->ExpansionLevel)
-        {
-            case EXPANSION_CLASSIC:
-                return level > CLASSIC_MAX_LEVEL;
-            case EXPANSION_THE_BURNING_CRUSADE:
-                return level > TBC_MAX_LEVEL;
-            default:
-                return false;
-        }
     }
 }
+}
 
-bool LfgJoinAction::Execute(Event /*event*/) { return JoinLFG(); }
+bool LfgJoinAction::Execute(Event /*event*/)
+{
+    return JoinLFG();
+}
 
 uint32 LfgJoinAction::GetRoles()
 {
@@ -177,7 +180,7 @@ bool LfgJoinAction::JoinLFG()
              many ? "several dungeons" : dungeon->Name[0]);
 
     // Set RbotAId Browser comment
-    std::string const _gs = std::to_string(botAI->GetEquipGearScore(bot/*, false, false*/));
+    std::string const _gs = std::to_string(botAI->GetEquipGearScore(bot /*, false, false*/));
 
     // JoinLfg is not threadsafe, so make packet and queue into session
     // sLFGMgr->JoinLfg(bot, roleMask, list, _gs);
@@ -341,7 +344,10 @@ bool LfgLeaveAction::Execute(Event /*event*/)
     return true;
 }
 
-bool LfgLeaveAction::isUseful() { return true; }
+bool LfgLeaveAction::isUseful()
+{
+    return true;
+}
 
 bool LfgTeleportAction::Execute(Event event)
 {

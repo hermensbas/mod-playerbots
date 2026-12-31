@@ -28,4 +28,7 @@ uint32 ItemCountValue::Calculate()
     return count;
 }
 
-std::vector<Item*> InventoryItemValue::Calculate() { return Find(qualifier); }
+std::vector<Item*> InventoryItemValue::Calculate()
+{
+    return Find(qualifier);
+}

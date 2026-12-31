@@ -66,7 +66,10 @@ uint32 MinRepairCostValue::Calculate()
     return AI_VALUE(uint32, "repair cost");
 }
 
-uint32 TrainCostValue::Calculate() { return GetCost(bot, Trainer::Type(stoi(getQualifier()))); }
+uint32 TrainCostValue::Calculate()
+{
+    return GetCost(bot, Trainer::Type(stoi(getQualifier())));
+}
 
 uint32 TrainCostValue::GetCost(Player* bot, Trainer::Type type)
 {

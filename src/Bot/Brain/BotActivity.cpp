@@ -181,10 +181,8 @@ BotActivity::Priority BotActivity::GetPriority(ActivityType type) const
     // Not for a bot that is active already, or it could pause in the middle of its turn. MinimalMove does not move the
     // members of a group.
     if (sPlayerbotAIConfig.EnableMinimalMove && !_answers[type].isAllowed && !urand(0, NO_PATH_CHANCE - 1) &&
-        (bot->GetGroup() || _botAI->GetAiObjectContext()
-                                ->GetValue<LastMovement&>("last movement")
-                                ->Get()
-                                .lastPath.empty()))
+        (bot->GetGroup() ||
+         _botAI->GetAiObjectContext()->GetValue<LastMovement&>("last movement")->Get().lastPath.empty()))
         return Priority::NO_PATH;
 
     if (!hasPlayers)
@@ -244,7 +242,10 @@ void BotActivity::WakeUp()
     _answers[ALL_ACTIVITY].time = 0;
 }
 
-bool BotActivity::HasRested() const { return GetMSTimeDiffToNow(_pauseStart) >= MIN_PAUSE_TIME; }
+bool BotActivity::HasRested() const
+{
+    return GetMSTimeDiffToNow(_pauseStart) >= MIN_PAUSE_TIME;
+}
 
 bool BotActivity::Calculate(ActivityType type)
 {
@@ -258,8 +259,8 @@ bool BotActivity::Calculate(ActivityType type)
     Priority const priority = GetPriority(type);
 
     // Where a player can see it, or when it counts, a bot really walks and has all its reactions.
-    if (type == DETAILED_MOVE_ACTIVITY && (priority == Priority::INSTANCE || priority == Priority::COMBAT ||
-                                           priority == Priority::AROUND_PLAYER))
+    if (type == DETAILED_MOVE_ACTIVITY &&
+        (priority == Priority::INSTANCE || priority == Priority::COMBAT || priority == Priority::AROUND_PLAYER))
         return true;
 
     if (type == REACT_ACTIVITY && priority == Priority::INSTANCE)

@@ -62,7 +62,10 @@ bool PositionValue::Load(std::string const text)
     return true;
 }
 
-WorldPosition CurrentPositionValue::Calculate() { return WorldPosition(bot); }
+WorldPosition CurrentPositionValue::Calculate()
+{
+    return WorldPosition(bot);
+}
 
 PositionInfo SinglePositionValue::Calculate()
 {

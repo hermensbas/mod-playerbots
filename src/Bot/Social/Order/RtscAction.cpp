@@ -83,10 +83,9 @@ bool RTSCAction::Execute(Event event)
         SET_AI_VALUE2(WorldPosition, "RTSC saved location", locationName, spellPosition);
         PlayerbotRepository::instance().Save(botAI);
 
-        Creature* wpCreature =
-            bot->SummonCreature(15631, spellPosition.GetPositionX(), spellPosition.GetPositionY(),
-                                spellPosition.GetPositionZ(), spellPosition.GetOrientation(), TEMPSUMMON_TIMED_DESPAWN,
-                                2000.0f);
+        Creature* wpCreature = bot->SummonCreature(15631, spellPosition.GetPositionX(), spellPosition.GetPositionY(),
+                                                   spellPosition.GetPositionZ(), spellPosition.GetOrientation(),
+                                                   TEMPSUMMON_TIMED_DESPAWN, 2000.0f);
         if (wpCreature)
             wpCreature->SetObjectScale(0.5f);
 
@@ -116,10 +115,9 @@ bool RTSCAction::Execute(Event event)
 
         if (spellPosition)
         {
-            Creature* wpCreature =
-                bot->SummonCreature(15631, spellPosition.GetPositionX(), spellPosition.GetPositionY(),
-                                    spellPosition.GetPositionZ(), spellPosition.GetOrientation(),
-                                    TEMPSUMMON_TIMED_DESPAWN, 2000.0f);
+            Creature* wpCreature = bot->SummonCreature(
+                15631, spellPosition.GetPositionX(), spellPosition.GetPositionY(), spellPosition.GetPositionZ(),
+                spellPosition.GetOrientation(), TEMPSUMMON_TIMED_DESPAWN, 2000.0f);
             if (wpCreature)
                 wpCreature->SetObjectScale(0.5f);
         }

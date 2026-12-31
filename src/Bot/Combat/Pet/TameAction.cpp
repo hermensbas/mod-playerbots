@@ -125,8 +125,8 @@ bool TameAction::Execute(Event event)
         }
         catch (...)
         {
-            botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "tame_invalid_id_error", "Invalid tame id.", {}));
+            botAI->TellError(
+                PlayerbotTextMgr::instance().GetBotTextOrDefault("tame_invalid_id_error", "Invalid tame id.", {}));
         }
     }
     else if (mode == "family" && !value.empty())
@@ -163,14 +163,13 @@ bool TameAction::Execute(Event event)
         {
             std::ostringstream oss;
             botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "tame_pet_changed",
-                "Pet changed to %name, ID: %id.",
+                "tame_pet_changed", "Pet changed to %name, ID: %id.",
                 {{"%name", lastPetName}, {"%id", std::to_string(lastPetId)}}));
         }
         else
         {
-            botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "tame_pet_changed_initialized", "Pet changed and initialized!", {}));
+            botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("tame_pet_changed_initialized",
+                                                                               "Pet changed and initialized!", {}));
         }
     }
 
@@ -207,8 +206,7 @@ bool TameAction::SetPetByName(std::string const& name)
             {
                 botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
                     "tame_exotic_requires_beast_mastery",
-                    "I cannot use exotic pets unless I have the Beast Mastery talent.",
-                    {}));
+                    "I cannot use exotic pets unless I have the Beast Mastery talent.", {}));
                 return false;
             }
 
@@ -253,8 +251,7 @@ bool TameAction::SetPetById(uint32 id)
         {
             botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
                 "tame_exotic_requires_beast_mastery",
-                "I cannot use exotic pets unless I have the Beast Mastery talent.",
-                {}));
+                "I cannot use exotic pets unless I have the Beast Mastery talent.", {}));
             return false;
         }
 
@@ -335,8 +332,7 @@ bool TameAction::SetPetByFamily(std::string const& family)
         if (foundExotic && !HasBeastMastery(bot))
             botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
                 "tame_exotic_requires_beast_mastery",
-                "I cannot use exotic pets unless I have the Beast Mastery talent.",
-                {}));
+                "I cannot use exotic pets unless I have the Beast Mastery talent.", {}));
         else
             botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
                 "tame_no_pet_by_family", "No tameable pet found with family: %family", {{"%family", family}}));
@@ -364,8 +360,8 @@ bool TameAction::RenamePet(std::string const& newName)
     // Check if the bot currently has a pet
     if (!pet)
     {
-        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "tame_no_pet_to_rename", "You have no pet to rename.", {}));
+        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault("tame_no_pet_to_rename",
+                                                                          "You have no pet to rename.", {}));
         return false;
     }
 
@@ -373,9 +369,7 @@ bool TameAction::RenamePet(std::string const& newName)
     if (newName.empty() || newName.length() > 12)
     {
         botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "tame_pet_name_length_error",
-            "Pet name must be between 1 and 12 alphabetic characters.",
-            {}));
+            "tame_pet_name_length_error", "Pet name must be between 1 and 12 alphabetic characters.", {}));
         return false;
     }
 
@@ -385,9 +379,7 @@ bool TameAction::RenamePet(std::string const& newName)
         if (!std::isalpha(static_cast<unsigned char>(c)))
         {
             botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "tame_pet_name_alpha_error",
-                "Pet name must only contain alphabetic characters (A-Z, a-z).",
-                {}));
+                "tame_pet_name_alpha_error", "Pet name must only contain alphabetic characters (A-Z, a-z).", {}));
             return false;
         }
     }
@@ -402,9 +394,7 @@ bool TameAction::RenamePet(std::string const& newName)
     if (sObjectMgr->IsReservedName(normalized))
     {
         botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "tame_pet_name_forbidden_error",
-            "That pet name is forbidden. Please choose another name.",
-            {}));
+            "tame_pet_name_forbidden_error", "That pet name is forbidden. Please choose another name.", {}));
         return false;
     }
 
@@ -417,9 +407,7 @@ bool TameAction::RenamePet(std::string const& newName)
     botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
         "tame_pet_renamed", "Your pet has been renamed to %name!", {{"%name", normalized}}));
     botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "tame_pet_rename_refresh_hint",
-        "If you do not see the new name, please dismiss and recall your pet.",
-        {}));
+        "tame_pet_rename_refresh_hint", "If you do not see the new name, please dismiss and recall your pet.", {}));
 
     // Remove the current pet and (re-)cast Call Pet spell if the bot is a hunter
     bot->RemovePet(nullptr, PET_SAVE_AS_CURRENT, true);
@@ -436,8 +424,8 @@ bool TameAction::CreateAndSetPet(uint32 creatureEntry)
     // Ensure the player is a hunter and at least level 10 (required for pets)
     if (bot->getClass() != CLASS_HUNTER || bot->GetLevel() < 10)
     {
-        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "tame_only_hunters_level_10", "Only level 10+ hunters can have pets.", {}));
+        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault("tame_only_hunters_level_10",
+                                                                          "Only level 10+ hunters can have pets.", {}));
         return false;
     }
 
@@ -445,8 +433,8 @@ bool TameAction::CreateAndSetPet(uint32 creatureEntry)
     CreatureTemplate const* creature = sObjectMgr->GetCreatureTemplate(creatureEntry);
     if (!creature)
     {
-        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "tame_creature_template_not_found", "Creature template not found.", {}));
+        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault("tame_creature_template_not_found",
+                                                                          "Creature template not found.", {}));
         return false;
     }
 
@@ -477,8 +465,8 @@ bool TameAction::CreateAndSetPet(uint32 creatureEntry)
     Pet* pet = bot->CreateTamedPetFrom(creatureEntry, 0);
     if (!pet)
     {
-        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "tame_create_pet_failed", "Failed to create pet.", {}));
+        botAI->TellError(
+            PlayerbotTextMgr::instance().GetBotTextOrDefault("tame_create_pet_failed", "Failed to create pet.", {}));
         return false;
     }
 
@@ -533,15 +521,15 @@ bool TameAction::AbandonPet()
         // Remove the pet from the bot and mark it as deleted in the database
         bot->RemovePet(pet, PET_SAVE_AS_DELETED);
         // Inform the bot's master/player that the pet was abandoned
-        botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "tame_pet_abandoned", "Your pet has been abandoned.", {}));
+        botAI->TellMaster(
+            PlayerbotTextMgr::instance().GetBotTextOrDefault("tame_pet_abandoned", "Your pet has been abandoned.", {}));
         return true;
     }
     else
     {
         // If there is no hunter pet, show an error message
-        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "tame_no_hunter_pet_to_abandon", "You have no hunter pet to abandon.", {}));
+        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault("tame_no_hunter_pet_to_abandon",
+                                                                          "You have no hunter pet to abandon.", {}));
         return false;
     }
 }

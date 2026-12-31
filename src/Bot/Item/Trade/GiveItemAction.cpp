@@ -59,14 +59,20 @@ bool GiveItemAction::Execute(Event /*event*/)
     return true;
 }
 
-Unit* GiveItemAction::GetTarget() { return AI_VALUE2(Unit*, "party member without item", item); }
+Unit* GiveItemAction::GetTarget()
+{
+    return AI_VALUE2(Unit*, "party member without item", item);
+}
 
 bool GiveItemAction::isUseful()
 {
     return GetTarget() && AI_VALUE2(uint8, "mana", "self target") > sPlayerbotAIConfig.LowMana;
 }
 
-Unit* GiveFoodAction::GetTarget() { return AI_VALUE(Unit*, "party member without food"); }
+Unit* GiveFoodAction::GetTarget()
+{
+    return AI_VALUE(Unit*, "party member without food");
+}
 
 bool GiveFoodAction::isUseful()
 {
@@ -78,7 +84,10 @@ bool GiveFoodAction::isUseful()
     return !isRandomBot || (isRandomBot && !botAI->HasCheat(BotCheatMask::food));
 }
 
-Unit* GiveWaterAction::GetTarget() { return AI_VALUE(Unit*, "party member without water"); }
+Unit* GiveWaterAction::GetTarget()
+{
+    return AI_VALUE(Unit*, "party member without water");
+}
 
 bool GiveWaterAction::isUseful()
 {

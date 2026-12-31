@@ -23,63 +23,34 @@ public:
 private:
     static ActionNode* rune_strike([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "rune strike",
-            {
-                NextAction("frost presence")
-            },
-            /*A*/ {},
-            /*C*/ {}
-        );
+        return new ActionNode("rune strike", {NextAction("frost presence")},
+                              /*A*/ {},
+                              /*C*/ {});
     }
     static ActionNode* icy_touch([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "icy touch",
-            {
-                NextAction("frost presence")
-            },
-            /*A*/ {},
-            /*C*/ {}
-        );
+        return new ActionNode("icy touch", {NextAction("frost presence")},
+                              /*A*/ {},
+                              /*C*/ {});
     }
     static ActionNode* heart_strike([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "heart strike",
-            {
-                NextAction("frost presence")
-            },
-            /*A*/ {
-                NextAction("blood strike")
-            },
-            /*C*/ {}
-        );
+        return new ActionNode("heart strike", {NextAction("frost presence")},
+                              /*A*/ {NextAction("blood strike")},
+                              /*C*/ {});
     }
 
     static ActionNode* death_strike([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "death strike",
-            {
-                NextAction("frost presence")
-            },
-            /*A*/ {},
-            /*C*/ {}
-        );
+        return new ActionNode("death strike", {NextAction("frost presence")},
+                              /*A*/ {},
+                              /*C*/ {});
     }
     static ActionNode* dark_command([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "dark command",
-            {
-                NextAction("frost presence")
-            },
-            /*A*/ {
-                NextAction("death grip")
-            },
-            /*C*/ {}
-        );
+        return new ActionNode("dark command", {NextAction("frost presence")},
+                              /*A*/ {NextAction("death grip")},
+                              /*C*/ {});
     }
 };
 
@@ -90,97 +61,32 @@ BloodDKStrategy::BloodDKStrategy(PlayerbotAI* botAI) : GenericDKStrategy(botAI)
 
 std::vector<NextAction> BloodDKStrategy::getDefaultActions()
 {
-    return {
-        NextAction("rune strike", ACTION_DEFAULT + 0.6f),
-        NextAction("death strike", ACTION_DEFAULT + 0.5f),
-        NextAction("heart strike", ACTION_DEFAULT + 0.4f),
-        NextAction("dancing rune weapon", ACTION_DEFAULT + 0.3f),
-        NextAction("death coil", ACTION_DEFAULT + 0.2f),
-        NextAction("horn of winter", ACTION_DEFAULT + 0.1f),
-        NextAction("melee", ACTION_DEFAULT)
-    };
+    return {NextAction("rune strike", ACTION_DEFAULT + 0.6f),
+            NextAction("death strike", ACTION_DEFAULT + 0.5f),
+            NextAction("heart strike", ACTION_DEFAULT + 0.4f),
+            NextAction("dancing rune weapon", ACTION_DEFAULT + 0.3f),
+            NextAction("death coil", ACTION_DEFAULT + 0.2f),
+            NextAction("horn of winter", ACTION_DEFAULT + 0.1f),
+            NextAction("melee", ACTION_DEFAULT)};
 }
 
 void BloodDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     GenericDKStrategy::InitTriggers(triggers);
 
-    triggers.push_back(
-        new TriggerNode(
-            "hysteria",
-            {
-                NextAction("hysteria", ACTION_NORMAL + 4)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "rune strike",
-            {
-                NextAction("rune strike", ACTION_NORMAL + 3)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "blood tap",
-            {
-                NextAction("blood tap", ACTION_HIGH + 5)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "lose aggro",
-            {
-                NextAction("dark command", ACTION_DISPEL + 5)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "low health",
-            {
-                NextAction("army of the dead", ACTION_HIGH + 4),
-                NextAction("mark of blood", ACTION_HIGH + 3.5f),
-                NextAction("death strike", ACTION_HIGH + 3)
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode("hysteria", {NextAction("hysteria", ACTION_NORMAL + 4)}));
+    triggers.push_back(new TriggerNode("rune strike", {NextAction("rune strike", ACTION_NORMAL + 3)}));
+    triggers.push_back(new TriggerNode("blood tap", {NextAction("blood tap", ACTION_HIGH + 5)}));
+    triggers.push_back(new TriggerNode("lose aggro", {NextAction("dark command", ACTION_DISPEL + 5)}));
+    triggers.push_back(new TriggerNode(
+        "low health", {NextAction("army of the dead", ACTION_HIGH + 4), NextAction("mark of blood", ACTION_HIGH + 3.5f),
+                       NextAction("death strike", ACTION_HIGH + 3)}));
     // Every hit of the enemy heals the one that it hits.
-    triggers.push_back(new TriggerNode("medium health", { NextAction("mark of blood", ACTION_HIGH + 3.5f) }));
-    triggers.push_back(
-        new TriggerNode(
-            "critical health",
-            {
-                NextAction("vampiric blood", ACTION_HIGH + 5)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "icy touch",
-            {
-                NextAction("icy touch", ACTION_HIGH + 2)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "plague strike",
-            {
-                NextAction("plague strike", ACTION_HIGH + 2)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "high unholy rune",
-            {
-                NextAction("death strike", ACTION_HIGH + 1)
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode("medium health", {NextAction("mark of blood", ACTION_HIGH + 3.5f)}));
+    triggers.push_back(new TriggerNode("critical health", {NextAction("vampiric blood", ACTION_HIGH + 5)}));
+    triggers.push_back(new TriggerNode("icy touch", {NextAction("icy touch", ACTION_HIGH + 2)}));
+    triggers.push_back(new TriggerNode("plague strike", {NextAction("plague strike", ACTION_HIGH + 2)}));
+    triggers.push_back(new TriggerNode("high unholy rune", {NextAction("death strike", ACTION_HIGH + 1)}));
     // Only a rune that Death Strike does not need.
-    triggers.push_back(new TriggerNode("high frost rune", { NextAction("icy touch", ACTION_DEFAULT + 0.15f) }));
+    triggers.push_back(new TriggerNode("high frost rune", {NextAction("icy touch", ACTION_DEFAULT + 0.15f)}));
 }

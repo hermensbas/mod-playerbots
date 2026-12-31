@@ -37,9 +37,15 @@ bool IsToRevive(Player* member)
     return member->getDeathState() == DeathState::Corpse && !member->isResurrectRequested();
 }
 
-bool IsFighting(Player* member) { return member->IsAlive() && member->IsInCombat(); }
+bool IsFighting(Player* member)
+{
+    return member->IsAlive() && member->IsInCombat();
+}
 
-bool IsAlive(Player* member) { return member->IsAlive(); }
+bool IsAlive(Player* member)
+{
+    return member->IsAlive();
+}
 
 // The bot leaves its form for the spell, so everything else must be right before.
 bool HasPriceOf(Player* bot, SpellInfo const* spellInfo)

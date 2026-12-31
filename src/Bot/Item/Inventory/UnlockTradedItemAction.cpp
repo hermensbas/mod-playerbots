@@ -15,11 +15,11 @@ bool UnlockTradedItemAction::Execute(Event /*event*/)
 {
     Player* trader = bot->GetTrader();
     if (!trader)
-        return false; // No active trade session
+        return false;  // No active trade session
 
     TradeData* tradeData = trader->GetTradeData();
     if (!tradeData)
-        return false; // No trade data available
+        return false;  // No trade data available
 
     Item* lockbox = tradeData->GetItem(TRADE_SLOT_NONTRADED);
     if (!lockbox)
@@ -72,8 +72,8 @@ bool UnlockTradedItemAction::CanUnlockItem(Item* item)
             else
             {
                 std::ostringstream out;
-                out << "Lockpicking skill too low (" << botSkill << "/" << requiredSkill << ") to unlock: "
-                    << item->GetTemplate()->Name1;
+                out << "Lockpicking skill too low (" << botSkill << "/" << requiredSkill
+                    << ") to unlock: " << item->GetTemplate()->Name1;
                 botAI->TellMaster(out.str());
             }
         }
@@ -91,7 +91,7 @@ void UnlockTradedItemAction::UnlockItem(Item* item)
     }
 
     // Use CastSpell to unlock the item
-    if (botAI->CastSpell(PICK_LOCK_SPELL_ID, bot->GetTrader(), item)) // Unit target is trader
+    if (botAI->CastSpell(PICK_LOCK_SPELL_ID, bot->GetTrader(), item))  // Unit target is trader
     {
         std::ostringstream out;
         out << "Picking Lock on traded item: " << item->GetTemplate()->Name1;

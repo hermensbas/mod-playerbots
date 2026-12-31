@@ -13,6 +13,12 @@ void WorldPacketTrigger::ExternalEvent(WorldPacket& packet, Player* owner)
     triggered = true;
 }
 
-Event WorldPacketTrigger::Check() { return triggered ? event : Event(); }
+Event WorldPacketTrigger::Check()
+{
+    return triggered ? event : Event();
+}
 
-void WorldPacketTrigger::Reset() { triggered = false; }
+void WorldPacketTrigger::Reset()
+{
+    triggered = false;
+}

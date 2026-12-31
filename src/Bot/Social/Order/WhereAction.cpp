@@ -58,8 +58,7 @@ bool WhereAction::Execute(Event event)
         text += ". I follow " + leader->GetName();
 
     constexpr uint32 STUCK_TIME = MINUTE;
-    if (botAI->rpgInfo.IsTraveling() &&
-        AI_VALUE2(uint32, "time since last change", "current position") > STUCK_TIME)
+    if (botAI->rpgInfo.IsTraveling() && AI_VALUE2(uint32, "time since last change", "current position") > STUCK_TIME)
         text += ". I am stuck";
 
     bot->Whisper(text, LANG_UNIVERSAL, owner);

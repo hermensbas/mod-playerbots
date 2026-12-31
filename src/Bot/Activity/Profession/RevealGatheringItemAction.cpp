@@ -29,7 +29,7 @@ bool RevealGatheringItemAction::Execute(Event /*event*/)
     {
         if (!go || !go->isSpawned() ||
             ServerFacade::instance().IsDistanceLessOrEqualThan(ServerFacade::instance().GetDistance2d(bot, go),
-                                                     sPlayerbotAIConfig.GatheringDistance))
+                                                               sPlayerbotAIConfig.GatheringDistance))
             continue;
 
         if (LockEntry const* lockInfo = sLockStore.LookupEntry(go->GetGOInfo()->GetLockId()))

@@ -46,8 +46,7 @@ float NewRpgRestMultiplier::GetValue(Action* action)
     std::string const name = action->getName();
     // The mount can wait too: a bot does not eat on it.
     bool const waits = name == "attack anything" || name == "check mount state" || name == "fish" ||
-                       name == "move to fish" ||
-                       (name.starts_with("new rpg ") && name != "new rpg status update");
+                       name == "move to fish" || (name.starts_with("new rpg ") && name != "new rpg status update");
     return waits ? 0.0f : 1.0f;
 }
 

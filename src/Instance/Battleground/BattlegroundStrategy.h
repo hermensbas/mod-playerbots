@@ -22,7 +22,7 @@ public:
 class BattlegroundStrategy : public Strategy
 {
 public:
-    BattlegroundStrategy(PlayerbotAI* botAI) : Strategy(botAI){};
+    BattlegroundStrategy(PlayerbotAI* botAI) : Strategy(botAI) {};
 
     uint32 GetType() const override { return STRATEGY_TYPE_NONCOMBAT; }
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
@@ -32,7 +32,7 @@ public:
 class WarsongStrategy : public Strategy
 {
 public:
-    WarsongStrategy(PlayerbotAI* botAI) : Strategy(botAI){};
+    WarsongStrategy(PlayerbotAI* botAI) : Strategy(botAI) {};
 
     uint32 GetType() const override { return STRATEGY_TYPE_GENERIC; }
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
@@ -43,7 +43,7 @@ public:
 class AlteracStrategy : public Strategy
 {
 public:
-    AlteracStrategy(PlayerbotAI* botAI) : Strategy(botAI){};
+    AlteracStrategy(PlayerbotAI* botAI) : Strategy(botAI) {};
 
     uint32 GetType() const override { return STRATEGY_TYPE_GENERIC; }
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
@@ -53,7 +53,7 @@ public:
 class ArathiStrategy : public Strategy
 {
 public:
-    ArathiStrategy(PlayerbotAI* botAI) : Strategy(botAI){};
+    ArathiStrategy(PlayerbotAI* botAI) : Strategy(botAI) {};
 
     uint32 GetType() const override { return STRATEGY_TYPE_GENERIC; }
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
@@ -63,7 +63,7 @@ public:
 class EyeStrategy : public Strategy
 {
 public:
-    EyeStrategy(PlayerbotAI* botAI) : Strategy(botAI){};
+    EyeStrategy(PlayerbotAI* botAI) : Strategy(botAI) {};
 
     uint32 GetType() const override { return STRATEGY_TYPE_GENERIC; }
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
@@ -73,7 +73,7 @@ public:
 class IsleStrategy : public Strategy
 {
 public:
-    IsleStrategy(PlayerbotAI* botAI) : Strategy(botAI){};
+    IsleStrategy(PlayerbotAI* botAI) : Strategy(botAI) {};
 
     uint32 GetType() const override { return STRATEGY_TYPE_GENERIC; }
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
@@ -83,7 +83,7 @@ public:
 class ArenaStrategy : public Strategy
 {
 public:
-    ArenaStrategy(PlayerbotAI* botAI) : Strategy(botAI){};
+    ArenaStrategy(PlayerbotAI* botAI) : Strategy(botAI) {};
 
     uint32 GetType() const override { return STRATEGY_TYPE_GENERIC; }
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;

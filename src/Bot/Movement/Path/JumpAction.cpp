@@ -72,8 +72,8 @@ bool JumpAction::Execute(Event event)
     MotionMaster* motionMaster = bot->GetMotionMaster();
     MovementGeneratorType const movement = motionMaster->GetCurrentMovementGeneratorType();
     bool const isMoving = !bot->movespline->Finalized();
-    bool const canGoOn = movement == POINT_MOTION_TYPE || movement == FOLLOW_MOTION_TYPE ||
-                         movement == CHASE_MOTION_TYPE;
+    bool const canGoOn =
+        movement == POINT_MOTION_TYPE || movement == FOLLOW_MOTION_TYPE || movement == CHASE_MOTION_TYPE;
     if (isMoving && (!canGoOn || bot->HasUnitMovementFlag(MOVEMENTFLAG_BACKWARD)))
         return false;
 
@@ -105,9 +105,12 @@ bool JumpAction::Execute(Event event)
 
     WorldPosition const& landing = arc.GetLanding();
     LOG_DEBUG("playerbots", "[Jump] {} jumps {}{} at ({:.0f},{:.0f},{:.0f}) map {}, {:.1f} yards, {:.1f} down",
-              bot->GetName(), isInPlace ? "in place" : isBackward ? "back" : "forward", isMoving ? " on its way" : "",
-              bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), bot->GetMapId(),
-              bot->GetExactDist2d(&landing), bot->GetPositionZ() - landing.GetPositionZ());
+              bot->GetName(),
+              isInPlace    ? "in place"
+              : isBackward ? "back"
+                           : "forward",
+              isMoving ? " on its way" : "", bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
+              bot->GetMapId(), bot->GetExactDist2d(&landing), bot->GetPositionZ() - landing.GetPositionZ());
 
     // In cmangos the bot sends the packets of a player that jumps. A client shows those later than the moves of the
     // core: the bot stood still first, and it was put back after the landing.

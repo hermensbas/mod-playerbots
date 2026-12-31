@@ -72,7 +72,10 @@ void PlayerbotRepository::SaveRows(PlayerbotsDatabaseTransaction trans, Playerbo
     SaveValue(trans, guid, prefix + "dead", FormatStrategies("dead", botAI->GetStrategies(BOT_STATE_DEAD)));
 }
 
-void PlayerbotRepository::Load(PlayerbotAI* botAI) { botAI->hasStoredSettings = LoadRows(botAI, ""); }
+void PlayerbotRepository::Load(PlayerbotAI* botAI)
+{
+    botAI->hasStoredSettings = LoadRows(botAI, "");
+}
 
 void PlayerbotRepository::Save(PlayerbotAI* botAI)
 {
@@ -126,7 +129,8 @@ std::vector<std::string> PlayerbotRepository::GetPresets(PlayerbotAI* botAI)
     std::vector<std::string> names;
     if (QueryResult result = PlayerbotsDatabase.Query(
             "SELECT DISTINCT SUBSTRING_INDEX(`key`, ':', 1) FROM `playerbots_db_store` WHERE `guid` = {} "
-            "AND `key` LIKE '%:%'", botAI->GetBot()->GetGUID().GetCounter()))
+            "AND `key` LIKE '%:%'",
+            botAI->GetBot()->GetGUID().GetCounter()))
         do
             names.push_back(result->Fetch()->Get<std::string>());
         while (result->NextRow());
@@ -152,9 +156,11 @@ void PlayerbotRepository::DeleteStrategies(PlayerbotAI* botAI)
 
 void PlayerbotRepository::DeleteLists(ObjectGuid::LowType guid)
 {
-    PlayerbotsDatabase.Execute("DELETE FROM playerbots_db_store WHERE guid = {} AND `key` = 'value' AND "
-                               "SUBSTRING_INDEX(`value`, '>', 1) IN ('item orders', 'always loot list', "
-                               "'skip loot list', 'skip object list')", guid);
+    PlayerbotsDatabase.Execute(
+        "DELETE FROM playerbots_db_store WHERE guid = {} AND `key` = 'value' AND "
+        "SUBSTRING_INDEX(`value`, '>', 1) IN ('item orders', 'always loot list', "
+        "'skip loot list', 'skip object list')",
+        guid);
 }
 
 void PlayerbotRepository::DeleteOrders(PlayerbotAI* botAI)

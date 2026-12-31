@@ -170,7 +170,7 @@ bool PlayerHasFlag::IsCapturingFlag(Player* bot)
 
                 // If no bases are controlled, bot should go aggressive
                 if (controlledBases == 0)
-                    return false; // bot has flag but no place to take it
+                    return false;  // bot has flag but no place to take it
 
                 // Otherwise, return false and stay defensive / move to base
                 return bot->GetGUID() == bg->GetFlagPickerGUID();
@@ -208,7 +208,10 @@ bool EnemyFlagCarrierNear::IsActive()
     return true;
 }
 
-bool WsgEscortSeparated::IsActive() { return ShouldRegroupWsgEscort(botAI); }
+bool WsgEscortSeparated::IsActive()
+{
+    return ShouldRegroupWsgEscort(botAI);
+}
 
 bool WsgFlagStateChanged::IsActive()
 {
@@ -315,4 +318,7 @@ bool WsgFlagStateChanged::IsActive()
     return changed || markerChanged;
 }
 
-bool InVehicleTrigger::IsActive() { return botAI->IsInVehicle(); }
+bool InVehicleTrigger::IsActive()
+{
+    return botAI->IsInVehicle();
+}

@@ -17,24 +17,23 @@ constexpr uint32 SPELL_ECLIPSE_LUNAR = 48518;
 
 namespace
 {
-    bool PrepareThornsTarget(PlayerbotAI* botAI, Unit* target)
-    {
-        if (!target)
-            return false;
+bool PrepareThornsTarget(PlayerbotAI* botAI, Unit* target)
+{
+    if (!target)
+        return false;
 
-        Aura* existingThorns = botAI->GetAura("thorns", target, true);
-        if (!existingThorns)
-            return true;
-
-        target->RemoveOwnedAura(existingThorns, AURA_REMOVE_BY_CANCEL);
+    Aura* existingThorns = botAI->GetAura("thorns", target, true);
+    if (!existingThorns)
         return true;
-    }
+
+    target->RemoveOwnedAura(existingThorns, AURA_REMOVE_BY_CANCEL);
+    return true;
+}
 }
 
 std::vector<NextAction> CastAbolishPoisonOnPartyAction::getAlternatives()
 {
-    return NextAction::merge({ NextAction("cure poison on party") },
-                             CastSpellAction::getPrerequisites());
+    return NextAction::merge({NextAction("cure poison on party")}, CastSpellAction::getPrerequisites());
 }
 
 bool CastLifebloomOnMainTankAction::isUseful()
@@ -133,7 +132,10 @@ Value<Unit*>* CastHibernateCcAction::GetTargetValue()
     return bot->GetGroup() ? context->GetValue<Unit*>("rti cc target") : CastCrowdControlSpellAction::GetTargetValue();
 }
 
-Value<Unit*>* CastCycloneCcAction::GetTargetValue() { return context->GetValue<Unit*>("rti cc target"); }
+Value<Unit*>* CastCycloneCcAction::GetTargetValue()
+{
+    return context->GetValue<Unit*>("rti cc target");
+}
 
 bool CastTyphoonAction::isUseful()
 {
@@ -141,8 +143,8 @@ bool CastTyphoonAction::isUseful()
         return false;
 
     bool facingTarget = AI_VALUE2(bool, "facing", "current target");
-    bool targetClose  = ServerFacade::instance().IsDistanceLessOrEqualThan(
-        AI_VALUE2(float, "distance", GetTargetName()), 15.f);
+    bool targetClose =
+        ServerFacade::instance().IsDistanceLessOrEqualThan(AI_VALUE2(float, "distance", GetTargetName()), 15.f);
     return facingTarget && targetClose;
 }
 
@@ -189,14 +191,12 @@ bool CastStarfallAction::isUseful()
 
 std::vector<NextAction> CastReviveAction::getPrerequisites()
 {
-    return NextAction::merge({ NextAction("caster form") },
-                             ResurrectPartyMemberAction::getPrerequisites());
+    return NextAction::merge({NextAction("caster form")}, ResurrectPartyMemberAction::getPrerequisites());
 }
 
 std::vector<NextAction> CastRebirthAction::getPrerequisites()
 {
-    return NextAction::merge({ NextAction("caster form") },
-                             ResurrectPartyMemberAction::getPrerequisites());
+    return NextAction::merge({NextAction("caster form")}, ResurrectPartyMemberAction::getPrerequisites());
 }
 
 bool CastRebirthAction::isUseful()
@@ -225,7 +225,7 @@ bool CastInnervateOnHealerAction::isPossible()
 
 std::vector<NextAction> CastInnervateOnHealerAction::getPrerequisites()
 {
-    return { NextAction("caster form") };
+    return {NextAction("caster form")};
 }
 
 // --- Blanket HoT actions ---
@@ -238,14 +238,12 @@ ObjectGuid BlanketHotTargetValue::Calculate()
 
     auto eligible = [&](Player* member) -> bool
     {
-        return botAI->IsSafe(member) && member->IsAlive() &&
-               !member->IsGameMaster() &&
+        return botAI->IsSafe(member) && member->IsAlive() && !member->IsGameMaster() &&
                bot->GetDistance2d(member) <= sPlayerbotAIConfig.SpellDistance &&
-               !botAI->HasAura(qualifier, member, false, true) &&
-               bot->IsWithinLOSInMap(member);
+               !botAI->HasAura(qualifier, member, false, true) && bot->IsWithinLOSInMap(member);
     };
 
-    Player* firstMelee  = nullptr;
+    Player* firstMelee = nullptr;
     Player* firstRanged = nullptr;
 
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
@@ -274,6 +272,12 @@ ObjectGuid BlanketHotTargetValue::Calculate()
     return ObjectGuid::Empty;
 }
 
-Unit* CastBlanketHotAction::GetTarget() { return botAI->GetUnit(AI_VALUE2(ObjectGuid, "blanket hot target", spell)); }
+Unit* CastBlanketHotAction::GetTarget()
+{
+    return botAI->GetUnit(AI_VALUE2(ObjectGuid, "blanket hot target", spell));
+}
 
-bool CastBlanketHotAction::isUseful() { return GetTarget() != nullptr; }
+bool CastBlanketHotAction::isUseful()
+{
+    return GetTarget() != nullptr;
+}

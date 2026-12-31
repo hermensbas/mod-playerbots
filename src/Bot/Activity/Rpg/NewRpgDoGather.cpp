@@ -117,8 +117,7 @@ bool NewRpgDoGatherAction::Execute(Event /*event*/)
         return true;
     }
 
-    bool runPeriodicChecks =
-        !data.lastPassiveCheck || GetMSTimeDiffToNow(data.lastPassiveCheck) > passiveCheckInterval;
+    bool runPeriodicChecks = !data.lastPassiveCheck || GetMSTimeDiffToNow(data.lastPassiveCheck) > passiveCheckInterval;
     if (runPeriodicChecks)
         data.lastPassiveCheck = getMSTime();
 

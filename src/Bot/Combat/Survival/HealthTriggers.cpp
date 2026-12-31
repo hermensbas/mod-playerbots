@@ -24,15 +24,30 @@ bool HealthInRangeTrigger::IsActive()
     return ValueInRangeTrigger::IsActive() && !AI_VALUE2(bool, "dead", GetTargetName());
 }
 
-float HealthInRangeTrigger::GetValue() { return AI_VALUE2(uint8, "health", GetTargetName()); }
+float HealthInRangeTrigger::GetValue()
+{
+    return AI_VALUE2(uint8, "health", GetTargetName());
+}
 
-bool PartyMemberDeadTrigger::IsActive() { return GetTarget(); }
+bool PartyMemberDeadTrigger::IsActive()
+{
+    return GetTarget();
+}
 
-bool CombatPartyMemberDeadTrigger::IsActive() { return GetTarget(); }
+bool CombatPartyMemberDeadTrigger::IsActive()
+{
+    return GetTarget();
+}
 
-bool DeadTrigger::IsActive() { return AI_VALUE2(bool, "dead", GetTargetName()); }
+bool DeadTrigger::IsActive()
+{
+    return AI_VALUE2(bool, "dead", GetTargetName());
+}
 
-bool AoeHealTrigger::IsActive() { return AI_VALUE2(uint8, "aoe heal", type) >= count; }
+bool AoeHealTrigger::IsActive()
+{
+    return AI_VALUE2(uint8, "aoe heal", type) >= count;
+}
 
 bool HealerLowManaTrigger::IsActive()
 {

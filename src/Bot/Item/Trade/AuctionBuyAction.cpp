@@ -46,10 +46,16 @@ NeedMoneyFor GetPurse(ItemUsage usage)
     }
 }
 
-bool IsGear(ItemUsage usage) { return GetPurse(usage) == NeedMoneyFor::gear; }
+bool IsGear(ItemUsage usage)
+{
+    return GetPurse(usage) == NeedMoneyFor::gear;
+}
 
 // Of no use to the bot, but a bargain when a vendor or somebody else pays more for it.
-bool IsForResale(ItemUsage usage) { return usage == ITEM_USAGE_VENDOR || usage == ITEM_USAGE_AH; }
+bool IsForResale(ItemUsage usage)
+{
+    return usage == ITEM_USAGE_VENDOR || usage == ITEM_USAGE_AH;
+}
 
 // The core refuses these. A character of the same account that is online can buy, but there are enough others.
 bool IsOwnOffer(Player* bot, AuctionOffer const& offer)
@@ -203,9 +209,9 @@ bool AuctionBuyAction::IsSomethingForQuest(PlayerbotAI* botAI, std::unordered_ma
 
         double const highest = sAhBot.GetHighestPrice(proto);
         for (uint32 const index : found->second)
-            if (AuctionOffer const& offer = offers->all[index];
-                offer.buyout && offer.buyout <= money && offer.buyout <= highest * offer.count &&
-                !IsOwnOffer(botAI->GetBot(), offer))
+            if (AuctionOffer const& offer = offers->all[index]; offer.buyout && offer.buyout <= money &&
+                                                                offer.buyout <= highest * offer.count &&
+                                                                !IsOwnOffer(botAI->GetBot(), offer))
                 return true;
     }
 
@@ -252,8 +258,8 @@ void AuctionBuyAction::Buy(std::vector<Pick> picks)
         return needed == neededItems.end() || count >= needed->second;
     };
 
-    std::ranges::stable_sort(picks, [](Pick const& a, Pick const& b)
-                             { return a.isNeeded != b.isNeeded ? a.isNeeded : a.worth > b.worth; });
+    std::ranges::stable_sort(
+        picks, [](Pick const& a, Pick const& b) { return a.isNeeded != b.isNeeded ? a.isNeeded : a.worth > b.worth; });
     for (Pick const& pick : picks)
     {
         if (purchases >= MAX_PURCHASES)
@@ -264,8 +270,7 @@ void AuctionBuyAction::Buy(std::vector<Pick> picks)
         if (!proto || !auction->itemCount || auction->owner == bot->GetGUID() || auction->bidder == bot->GetGUID())
             continue;
 
-        if (isEnough(pick, proto) ||
-            (IsGear(pick.usage) && boughtSlots.contains(proto->InventoryType)))
+        if (isEnough(pick, proto) || (IsGear(pick.usage) && boughtSlots.contains(proto->InventoryType)))
             continue;
 
         uint32 const purse = uint32(GetPurse(pick.usage));
@@ -274,8 +279,7 @@ void AuctionBuyAction::Buy(std::vector<Pick> picks)
         // Not in cmangos: on the auction of a player no bid. AhBot leaves it alone then, and would have paid more.
         bool const isFromBot = AhBot::IsFromBot(auction->owner);
         // A quest does not wait until the auction ends.
-        bool const isLow =
-            isFromBot && !pick.isNeeded && nextBid < auction->buyout * LOW_BID && urand(0, 1);
+        bool const isLow = isFromBot && !pick.isNeeded && nextBid < auction->buyout * LOW_BID && urand(0, 1);
         bool const isBid = !auction->buyout || IsForResale(pick.usage) || auction->buyout > money || isLow;
         if (isBid && !isFromBot)
             continue;

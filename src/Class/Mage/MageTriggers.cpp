@@ -62,16 +62,16 @@ bool MageArmorTrigger::IsActive()
 {
     // Also when the bot does not know it: the action then takes Ice Armor or Frost Armor.
     Unit* target = GetTarget();
-    return !botAI->HasAura("mage armor", target) && !botAI->HasAura("ice armor", target) && !botAI->HasAura("frost armor", target) &&
-           !botAI->HasAura("molten armor", target);
+    return !botAI->HasAura("mage armor", target) && !botAI->HasAura("ice armor", target) &&
+           !botAI->HasAura("frost armor", target) && !botAI->HasAura("molten armor", target);
 }
 
 bool MoltenArmorTrigger::IsActive()
 {
     // Also when the bot does not know it: the action then takes Mage Armor, Ice Armor or Frost Armor.
     Unit* target = GetTarget();
-    return !botAI->HasAura("molten armor", target) && !botAI->HasAura("ice armor", target) && !botAI->HasAura("frost armor", target) &&
-           !botAI->HasAura("mage armor", target);
+    return !botAI->HasAura("molten armor", target) && !botAI->HasAura("ice armor", target) &&
+           !botAI->HasAura("frost armor", target) && !botAI->HasAura("mage armor", target);
 }
 
 bool FrostNovaOnTargetTrigger::IsActive()
@@ -117,13 +117,11 @@ bool NoFocusMagicTrigger::IsActive()
 bool DeepFreezeCooldownTrigger::IsActive()
 {
     constexpr uint32 SPELL_DEEP_FREEZE = 44572;
-    return !bot->HasSpell(SPELL_DEEP_FREEZE) ||
-           SpellCooldownTrigger::IsActive();
+    return !bot->HasSpell(SPELL_DEEP_FREEZE) || SpellCooldownTrigger::IsActive();
 }
 
-const std::unordered_set<uint32> FlamestrikeNearbyTrigger::FLAMESTRIKE_SPELL_IDS = {
-    2120, 2121, 8422, 8423, 10215, 10216, 27086, 42925, 42926
-};
+const std::unordered_set<uint32> FlamestrikeNearbyTrigger::FLAMESTRIKE_SPELL_IDS = {2120,  2121,  8422,  8423, 10215,
+                                                                                    10216, 27086, 42925, 42926};
 
 bool FlamestrikeNearbyTrigger::IsActive()
 {

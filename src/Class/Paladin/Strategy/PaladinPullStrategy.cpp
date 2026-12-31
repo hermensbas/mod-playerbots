@@ -11,8 +11,7 @@
 std::string PaladinPullStrategy::GetPullActionName() const
 {
     Unit* target = GetTarget();
-    if (!target ||
-        (!botAI->HasStrategy("prot", BOT_STATE_COMBAT) && !botAI->HasStrategy("prot", BOT_STATE_NON_COMBAT)))
+    if (!target || (!botAI->HasStrategy("prot", BOT_STATE_COMBAT) && !botAI->HasStrategy("prot", BOT_STATE_NON_COMBAT)))
     {
         return PullStrategy::GetPullActionName();
     }

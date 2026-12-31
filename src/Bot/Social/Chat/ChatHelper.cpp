@@ -342,7 +342,8 @@ ItemWithRandomProperty ChatHelper::parseItemWithRandomProperty(std::string const
     std::vector<std::string> params;
     size_t currentPos = colonPos + 1;
 
-    while (currentPos < text.length()) {
+    while (currentPos < text.length())
+    {
         size_t nextColon = text.find(':', currentPos);
         if (nextColon == std::string::npos)
         {
@@ -383,7 +384,8 @@ std::string const ChatHelper::FormatQuest(Quest const* quest)
     if (questTitle.empty())
         questTitle = quest->GetTitle();
 
-    out << "|cFFFFFF00|Hquest:" << quest->GetQuestId() << ':' << quest->GetQuestLevel() << "|h[" << questTitle << "]|h|r";
+    out << "|cFFFFFF00|Hquest:" << quest->GetQuestId() << ':' << quest->GetQuestLevel() << "|h[" << questTitle
+        << "]|h|r";
     return out.str();
 }
 
@@ -409,8 +411,9 @@ std::string const ChatHelper::FormatWorldobject(WorldObject* wo)
 std::string const ChatHelper::FormatSpell(SpellInfo const* spellInfo)
 {
     std::ostringstream out;
-    std::string spellName = spellInfo->SpellName[sWorld->GetDefaultDbcLocale()] ?
-        spellInfo->SpellName[sWorld->GetDefaultDbcLocale()] : spellInfo->SpellName[LOCALE_enUS];
+    std::string spellName = spellInfo->SpellName[sWorld->GetDefaultDbcLocale()]
+                                ? spellInfo->SpellName[sWorld->GetDefaultDbcLocale()]
+                                : spellInfo->SpellName[LOCALE_enUS];
     out << "|cffffffff|Hspell:" << spellInfo->Id << "|h[" << spellName << "]|h|r";
     return out.str();
 }
@@ -646,7 +649,7 @@ GuidVector ChatHelper::parseGameobjects(std::string const text)
             break;
 
         std::string const entryC = text.substr(pos, endPos - pos);  // get std::string const within window i.e entry
-        //uint32 entry = atol(entryC.c_str());                        // convert ascii to float
+        // uint32 entry = atol(entryC.c_str());                        // convert ascii to float
 
         ObjectGuid lootCurrent = ObjectGuid(guid);
 
@@ -815,7 +818,10 @@ std::string const ChatHelper::FormatSkill(uint32 skill)
     return entry ? entry->name[LOCALE_enUS] : "";
 }
 
-std::string const ChatHelper::FormatBoolean(bool flag) { return flag ? "|cff00ff00ON|r" : "|cffffff00OFF|r"; }
+std::string const ChatHelper::FormatBoolean(bool flag)
+{
+    return flag ? "|cff00ff00ON|r" : "|cffffff00OFF|r";
+}
 
 void ChatHelper::eraseAllSubStr(std::string& mainStr, std::string const toErase)
 {

@@ -36,8 +36,7 @@ std::optional<uint32> GetNeededSkill(GameObject const* object, Player* bot)
         (object->HasGameObjectFlag(GO_FLAG_INTERACT_COND) && !object->ActivateToQuest(bot)))
         return std::nullopt;
 
-    bool const isClosedDoor =
-        object->GetGoType() == GAMEOBJECT_TYPE_DOOR && object->GetGoState() == GO_STATE_READY;
+    bool const isClosedDoor = object->GetGoType() == GAMEOBJECT_TYPE_DOOR && object->GetGoState() == GO_STATE_READY;
     bool const isClosedChest = object->GetGoType() == GAMEOBJECT_TYPE_CHEST && object->getLootState() == GO_READY;
     LockEntry const* lock =
         isClosedDoor || isClosedChest ? sLockStore.LookupEntry(object->GetGOInfo()->GetLockId()) : nullptr;
@@ -55,8 +54,8 @@ std::optional<uint32> GetNeededSkill(GameObject const* object, Player* bot)
 bool IsForQuestOfPlayer(GameObject const* object, Player* bot, std::vector<Player*> const& players)
 {
     return !players.empty() &&
-           (object->ActivateToQuest(bot) || std::ranges::any_of(players, [object](Player* player)
-                                                                { return object->ActivateToQuest(player); }));
+           (object->ActivateToQuest(bot) ||
+            std::ranges::any_of(players, [object](Player* player) { return object->ActivateToQuest(player); }));
 }
 }  // namespace
 
@@ -78,11 +77,12 @@ bool LockpickAction::Execute(Event event)
     Cell::VisitObjects(bot, searcher, SEARCH_RANGE);
 
     std::vector<Player*> const players = LootObject::GetQuestLootReceivers(bot);
-    std::erase_if(objects, [this, &players](GameObject const* object)
-    {
-        return sPlayerbotAIConfig.DisallowedGameObjects.contains(object->GetEntry()) || !GetNeededSkill(object, bot) ||
-               IsForQuestOfPlayer(object, bot, players);
-    });
+    std::erase_if(objects,
+                  [this, &players](GameObject const* object)
+                  {
+                      return sPlayerbotAIConfig.DisallowedGameObjects.contains(object->GetEntry()) ||
+                             !GetNeededSkill(object, bot) || IsForQuestOfPlayer(object, bot, players);
+                  });
     if (objects.empty())
     {
         botAI->TellMasterNoFacing("I see no lock here that I can pick");

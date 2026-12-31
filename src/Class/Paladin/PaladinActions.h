@@ -100,14 +100,18 @@ class CastHolyShockOnPartyAction : public HealPartyMemberAction
 {
 public:
     CastHolyShockOnPartyAction(PlayerbotAI* botAI)
-        : HealPartyMemberAction(botAI, "holy shock", 25.0f, HealingManaEfficiency::LOW) {}
+        : HealPartyMemberAction(botAI, "holy shock", 25.0f, HealingManaEfficiency::LOW)
+    {
+    }
 };
 
 class CastHolyLightOnPartyAction : public HealPartyMemberAction
 {
 public:
     CastHolyLightOnPartyAction(PlayerbotAI* botAI)
-        : HealPartyMemberAction(botAI, "holy light", 50.0f, HealingManaEfficiency::MEDIUM) {}
+        : HealPartyMemberAction(botAI, "holy light", 50.0f, HealingManaEfficiency::MEDIUM)
+    {
+    }
 };
 
 class CastFlashOfLightAction : public CastHealingSpellAction
@@ -120,7 +124,9 @@ class CastFlashOfLightOnPartyAction : public HealPartyMemberAction
 {
 public:
     CastFlashOfLightOnPartyAction(PlayerbotAI* botAI)
-        : HealPartyMemberAction(botAI, "flash of light", 15.0f, HealingManaEfficiency::HIGH) {}
+        : HealPartyMemberAction(botAI, "flash of light", 15.0f, HealingManaEfficiency::HIGH)
+    {
+    }
 };
 
 class CastLayOnHandsAction : public CastHealingSpellAction
@@ -285,7 +291,9 @@ class CastHammerOfJusticeOnEnemyHealerAction : public CastSpellOnEnemyHealerActi
 {
 public:
     CastHammerOfJusticeOnEnemyHealerAction(PlayerbotAI* botAI)
-        : CastSpellOnEnemyHealerAction(botAI, "hammer of justice") {}
+        : CastSpellOnEnemyHealerAction(botAI, "hammer of justice")
+    {
+    }
 };
 
 class CastHammerOfJusticeSnareAction : public CastSnareSpellAction
@@ -312,7 +320,9 @@ class CastHandOfFreedomOnPartyAction : public CastBuffSpellAction, public PartyM
 {
 public:
     CastHandOfFreedomOnPartyAction(PlayerbotAI* botAI)
-        : CastBuffSpellAction(botAI, "hand of freedom"), PartyMemberActionNameSupport("hand of freedom") {}
+        : CastBuffSpellAction(botAI, "hand of freedom"), PartyMemberActionNameSupport("hand of freedom")
+    {
+    }
 
     Unit* GetTarget() override;
     Value<Unit*>* GetTargetValue() override;
@@ -326,7 +336,9 @@ class CastHandOfSalvationOnPartyAction : public CastSpellAction, public PartyMem
 {
 public:
     CastHandOfSalvationOnPartyAction(PlayerbotAI* botAI)
-        : CastSpellAction(botAI, "hand of salvation"), PartyMemberActionNameSupport("hand of salvation") {}
+        : CastSpellAction(botAI, "hand of salvation"), PartyMemberActionNameSupport("hand of salvation")
+    {
+    }
 
     Unit* GetTarget() override { return FindTarget(botAI); }
     ActionThreatType getThreatType() override { return ActionThreatType::None; }
@@ -340,7 +352,9 @@ class CastHandOfProtectionOnPartyAction : public CastProtectSpellAction, public 
 {
 public:
     CastHandOfProtectionOnPartyAction(PlayerbotAI* botAI)
-        : CastProtectSpellAction(botAI, "hand of protection"), PartyMemberActionNameSupport("hand of protection") {}
+        : CastProtectSpellAction(botAI, "hand of protection"), PartyMemberActionNameSupport("hand of protection")
+    {
+    }
 
     std::string const getName() override { return PartyMemberActionNameSupport::getName(); }
 };

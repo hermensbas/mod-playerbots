@@ -81,8 +81,8 @@ bool ProcessItemAction::Execute(Event event)
     };
 
     // By itself only a random bot, and when it has nothing else to do: the goods of other bots are for their player.
-    if (!isOrder && (!sRandomPlayerbotMgr.IsRandomBot(bot) || botAI->HasGameClientMaster() || bot->IsMounted() ||
-                     bot->isMoving()))
+    if (!isOrder &&
+        (!sRandomPlayerbotMgr.IsRandomBot(bot) || botAI->HasGameClientMaster() || bot->IsMounted() || bot->isMoving()))
         return false;
 
     if (bot->IsInCombat())

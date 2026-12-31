@@ -11,7 +11,7 @@
 
 std::vector<uint32> GetPossibleSpawnEntries(CreatureData const& data)
 {
-    std::vector<uint32> entries{ data.id };
+    std::vector<uint32> entries{data.id};
     auto const add = [&entries](uint32 entry)
     {
         if (std::find(entries.begin(), entries.end(), entry) == entries.end())

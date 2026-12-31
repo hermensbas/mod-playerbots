@@ -36,8 +36,9 @@ void RandomPlayerbotFactory::LoadLocalizedNameColumns()
     LocaleConstant const locale = sWorld->GetDefaultDbcLocale();
     auto hasDefaultLocaleColumn = [locale](std::string const& table)
     {
-        for (LocaleColumn const& localeColumn : GetLocaleColumns(CharacterDatabase, table,
-                 [](LocaleConstant columnLocale) { return std::string("name_") + localeNames[columnLocale]; }))
+        for (LocaleColumn const& localeColumn :
+             GetLocaleColumns(CharacterDatabase, table, [](LocaleConstant columnLocale)
+                              { return std::string("name_") + localeNames[columnLocale]; }))
         {
             if (localeColumn.Locale == locale)
                 return true;
@@ -72,19 +73,35 @@ std::string RandomPlayerbotFactory::GetLocalizedNameSelector(bool localized, std
 }
 
 constexpr RandomPlayerbotFactory::NameRaceAndGender RandomPlayerbotFactory::CombineRaceAndGender(uint8 race,
-                                                                                                uint8 gender)
+                                                                                                 uint8 gender)
 {
     NameRaceAndGender baseIndex;
     switch (race)
     {
-        case RACE_ORC:        baseIndex = NameRaceAndGender::OrcMale; break;
-        case RACE_DWARF:      baseIndex = NameRaceAndGender::DwarfMale; break;
-        case RACE_NIGHTELF:   baseIndex = NameRaceAndGender::NightelfMale; break;
-        case RACE_TAUREN:     baseIndex = NameRaceAndGender::TaurenMale; break;
-        case RACE_GNOME:      baseIndex = NameRaceAndGender::GnomeMale; break;
-        case RACE_TROLL:      baseIndex = NameRaceAndGender::TrollMale; break;
-        case RACE_BLOODELF:   baseIndex = NameRaceAndGender::BloodelfMale; break;
-        case RACE_DRAENEI:    baseIndex = NameRaceAndGender::DraeneiMale; break;
+        case RACE_ORC:
+            baseIndex = NameRaceAndGender::OrcMale;
+            break;
+        case RACE_DWARF:
+            baseIndex = NameRaceAndGender::DwarfMale;
+            break;
+        case RACE_NIGHTELF:
+            baseIndex = NameRaceAndGender::NightelfMale;
+            break;
+        case RACE_TAUREN:
+            baseIndex = NameRaceAndGender::TaurenMale;
+            break;
+        case RACE_GNOME:
+            baseIndex = NameRaceAndGender::GnomeMale;
+            break;
+        case RACE_TROLL:
+            baseIndex = NameRaceAndGender::TrollMale;
+            break;
+        case RACE_BLOODELF:
+            baseIndex = NameRaceAndGender::BloodelfMale;
+            break;
+        case RACE_DRAENEI:
+            baseIndex = NameRaceAndGender::DraeneiMale;
+            break;
         case RACE_HUMAN:
         case RACE_UNDEAD_PLAYER:
         default:
@@ -129,7 +146,8 @@ std::pair<uint8, uint8> RandomPlayerbotFactory::ChooseClassAndRace()
         return {};
 
     return Acore::Containers::SelectRandomWeightedContainerElement(
-        options, [](auto const& option) { return double(option.second); })->first;
+               options, [](auto const& option) { return double(option.second); })
+        ->first;
 }
 
 Player* RandomPlayerbotFactory::CreateRandomBot(
@@ -174,8 +192,7 @@ Player* RandomPlayerbotFactory::CreateRandomBot(
     {
         if (nameCache[raceAndGender].empty())
         {
-            LOG_ERROR("playerbots", "No names found for the specified race: {} and gender: {}",
-                    race, gender);
+            LOG_ERROR("playerbots", "No names found for the specified race: {} and gender: {}", race, gender);
             return nullptr;
         }
 
@@ -219,7 +236,7 @@ Player* RandomPlayerbotFactory::CreateRandomBot(
         }
     }
 
-    //uint8 skinColor = skinColors[urand(0, skinColors.size() - 1)]; //not used, line marked for removal.
+    // uint8 skinColor = skinColors[urand(0, skinColors.size() - 1)]; //not used, line marked for removal.
     std::pair<uint8, uint8> face = faces[urand(0, faces.size() - 1)];
     std::pair<uint8, uint8> hair = hairs[urand(0, hairs.size() - 1)];
 
@@ -237,8 +254,8 @@ Player* RandomPlayerbotFactory::CreateRandomBot(
         player->CleanupsBeforeDelete();
         delete player;
 
-        LOG_ERROR("playerbots", "Unable to create random bot - name: \"{}\", race: {}, class: {}",
-                name.c_str(), race, cls);
+        LOG_ERROR("playerbots", "Unable to create random bot - name: \"{}\", race: {}, class: {}", name.c_str(), race,
+                  cls);
         return nullptr;
     }
 
@@ -250,8 +267,7 @@ Player* RandomPlayerbotFactory::CreateRandomBot(
         player->learnSpell(50977, false);
     }
 
-    LOG_DEBUG("playerbots", "Random bot created - name: \"{}\", race: {}, class: {}",
-            name.c_str(), race, cls);
+    LOG_DEBUG("playerbots", "Random bot created - name: \"{}\", race: {}, class: {}", name.c_str(), race, cls);
 
     return player;
 }
@@ -343,7 +359,7 @@ std::string const RandomPlayerbotFactory::CreateRandomBotName(NameRaceAndGender 
         // Capitalize first letter
         botName[0] -= 32;
 
-        if (ObjectMgr::CheckPlayerName(botName) != CHAR_NAME_SUCCESS) // Checks for reservation & profanity, too
+        if (ObjectMgr::CheckPlayerName(botName) != CHAR_NAME_SUCCESS)  // Checks for reservation & profanity, too
         {
             botName.clear();
             continue;
@@ -399,23 +415,28 @@ uint32 RandomPlayerbotFactory::CalculateTotalAccountCount()
     {
         if (sPlayerbotAIConfig.MaxRandomBots == 0)
         {
-            PlayerbotsDatabasePreparedStatement* stmt = PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_UPD_ACCOUNT_TYPE_UNASSIGN);
+            PlayerbotsDatabasePreparedStatement* stmt =
+                PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_UPD_ACCOUNT_TYPE_UNASSIGN);
             stmt->SetData(0, uint8(1));
             PlayerbotsDatabase.DirectExecute(stmt);
             LOG_INFO("playerbots", "MaxRandomBots set to 0, any RNDbot accounts (type 1) will be unassigned (type 0)");
         }
         if (sPlayerbotAIConfig.AddClassAccountPoolSize == 0)
         {
-            PlayerbotsDatabasePreparedStatement* stmt = PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_UPD_ACCOUNT_TYPE_UNASSIGN);
+            PlayerbotsDatabasePreparedStatement* stmt =
+                PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_UPD_ACCOUNT_TYPE_UNASSIGN);
             stmt->SetData(0, uint8(2));
             PlayerbotsDatabase.DirectExecute(stmt);
-            LOG_INFO("playerbots", "AddClass.AccountPoolSize set to 0, any AddClass accounts (type 2) will be unassigned (type 0)");
+            LOG_INFO("playerbots",
+                     "AddClass.AccountPoolSize set to 0, any AddClass accounts (type 2) will be unassigned (type 0)");
         }
 
-        // Wait for DB to reflect the change, up to 1 second max. This is needed to make sure other logs don't show wrong info
+        // Wait for DB to reflect the change, up to 1 second max. This is needed to make sure other logs don't show
+        // wrong info
         for (int waited = 0; waited < 1000; waited += 50)
         {
-            PlayerbotsDatabasePreparedStatement* stmt = PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_SEL_ACCOUNT_TYPE_COUNT_BY_TYPES);
+            PlayerbotsDatabasePreparedStatement* stmt =
+                PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_SEL_ACCOUNT_TYPE_COUNT_BY_TYPES);
             stmt->SetData(0, int32(sPlayerbotAIConfig.MaxRandomBots == 0 ? 1 : -1));
             stmt->SetData(1, int32(sPlayerbotAIConfig.AddClassAccountPoolSize == 0 ? 2 : -1));
             PreparedQueryResult res = PlayerbotsDatabase.Query(stmt);
@@ -423,7 +444,7 @@ uint32 RandomPlayerbotFactory::CalculateTotalAccountCount()
             if (!res || res->Fetch()[0].Get<uint64>() == 0)
                 break;
 
-            std::this_thread::sleep_for(std::chrono::milliseconds(50));     // Extra 50ms fixed delay for safety.
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));  // Extra 50ms fixed delay for safety.
         }
     }
 
@@ -432,7 +453,8 @@ uint32 RandomPlayerbotFactory::CalculateTotalAccountCount()
     uint32 existingAddClassAccounts = 0;
     uint32 existingUnassignedAccounts = 0;
 
-    PlayerbotsDatabasePreparedStatement* typeStmt = PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_SEL_ACCOUNT_TYPE_COUNT_BY_TYPE);
+    PlayerbotsDatabasePreparedStatement* typeStmt =
+        PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_SEL_ACCOUNT_TYPE_COUNT_BY_TYPE);
     PreparedQueryResult typeCheck = PlayerbotsDatabase.Query(typeStmt);
     if (typeCheck)
     {
@@ -442,9 +464,12 @@ uint32 RandomPlayerbotFactory::CalculateTotalAccountCount()
             uint8 accountType = fields[0].Get<uint8>();
             uint32 count = static_cast<uint32>(fields[1].Get<uint64>());
 
-            if (accountType == 0) existingUnassignedAccounts = count;
-            else if (accountType == 1) existingRndBotAccounts = count;
-            else if (accountType == 2) existingAddClassAccounts = count;
+            if (accountType == 0)
+                existingUnassignedAccounts = count;
+            else if (accountType == 1)
+                existingRndBotAccounts = count;
+            else if (accountType == 2)
+                existingAddClassAccounts = count;
         } while (typeCheck->NextRow());
     }
 
@@ -500,8 +525,10 @@ uint32 RandomPlayerbotFactory::CalculateTotalAccountCount()
         return sPlayerbotAIConfig.RandomBotAccountCount;
     // Manually set randomBotAccountCount doesn't meet the requirements. Using calculated value
     if (sPlayerbotAIConfig.RandomBotAccountCount > 0)
-        LOG_WARN("playerbots", "RandomBotAccount.Count ({}) is lower than the required calculated value ({}). Using the calculated value instead.",
-            sPlayerbotAIConfig.RandomBotAccountCount, calculatedTotal);
+        LOG_WARN("playerbots",
+                 "RandomBotAccount.Count ({}) is lower than the required calculated value ({}). Using the calculated "
+                 "value instead.",
+                 sPlayerbotAIConfig.RandomBotAccountCount, calculatedTotal);
 
     return calculatedTotal;
 }
@@ -509,7 +536,8 @@ uint32 RandomPlayerbotFactory::CalculateTotalAccountCount()
 uint32 RandomPlayerbotFactory::CalculateAvailableCharsPerAccount()
 {
     // Death Knight availability according to their login eligibility, and if WotLK is enabled at all.
-    bool noDK = sPlayerbotAIConfig.DisableDeathKnightLogin || sWorld->getIntConfig(CONFIG_EXPANSION) != EXPANSION_WRATH_OF_THE_LICH_KING;
+    bool noDK = sPlayerbotAIConfig.DisableDeathKnightLogin ||
+                sWorld->getIntConfig(CONFIG_EXPANSION) != EXPANSION_WRATH_OF_THE_LICH_KING;
 
     uint32 availableChars = noDK ? 9 : 10;
 
@@ -519,7 +547,8 @@ uint32 RandomPlayerbotFactory::CalculateAvailableCharsPerAccount()
     // horde : alliance = 50 : 50 -> 0%
     // horde : alliance = 0 : 50 -> 50%
     // horde : alliance = 10 : 50 -> 40%
-    float unavailableRatio = static_cast<float>((std::max(hordeRatio, allianceRatio) - std::min(hordeRatio, allianceRatio))) /
+    float unavailableRatio =
+        static_cast<float>((std::max(hordeRatio, allianceRatio) - std::min(hordeRatio, allianceRatio))) /
         (std::max(hordeRatio, allianceRatio) * 2);
 
     // Conservative floor to ensure enough characters (may result in more accounts than needed).
@@ -533,8 +562,8 @@ std::vector<uint32> RandomPlayerbotFactory::FindBotAccounts()
 {
     std::string const& prefix = sPlayerbotAIConfig.RandomBotAccountPrefix;
     std::vector<uint32> accounts;
-    QueryResult result = LoginDatabase.Query("SELECT id, username FROM account WHERE username LIKE '{}%%' ORDER BY id",
-                                             prefix);
+    QueryResult result =
+        LoginDatabase.Query("SELECT id, username FROM account WHERE username LIKE '{}%%' ORDER BY id", prefix);
     if (!result)
         return accounts;
 
@@ -572,9 +601,10 @@ void RandomPlayerbotFactory::CreateRandomBots()
             botAccountIds += std::to_string(accountId);
         }
         if (botAccountIds.empty())
-            botAccountIds = "0";    // account ids start at 1, so this matches nothing
+            botAccountIds = "0";  // account ids start at 1, so this matches nothing
 
-        LOG_INFO("playerbots", "Deleting all random bot characters and accounts ({} bot accounts found)...", botAccounts.size());
+        LOG_INFO("playerbots", "Deleting all random bot characters and accounts ({} bot accounts found)...",
+                 botAccounts.size());
 
         // First execute all the cleanup SQL commands
         // Clear playerbots_random_bots and playerbots_account_type
@@ -592,17 +622,20 @@ void RandomPlayerbotFactory::CreateRandomBots()
         {
             std::this_thread::sleep_for(1s);
         }
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));    // Extra 100ms fixed delay for safety.
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));  // Extra 100ms fixed delay for safety.
 
         // Clean up orphaned entries in playerbots_db_store (explicit id list, no cross-database subquery)
-        PlayerbotsDatabase.DirectExecute("DELETE FROM playerbots_db_store WHERE guid NOT IN (SELECT guid FROM " + characterDBName + ".characters WHERE account NOT IN (" + botAccountIds + "))");
+        PlayerbotsDatabase.DirectExecute("DELETE FROM playerbots_db_store WHERE guid NOT IN (SELECT guid FROM " +
+                                         characterDBName + ".characters WHERE account NOT IN (" + botAccountIds + "))");
 
         // Clean up orphaned records in character-related tables
         CharacterDatabase.Execute("DELETE FROM arena_team_member WHERE guid NOT IN (SELECT guid FROM characters)");
-        CharacterDatabase.Execute("DELETE FROM arena_team WHERE arenaTeamId NOT IN (SELECT arenaTeamId FROM arena_team_member)");
+        CharacterDatabase.Execute(
+            "DELETE FROM arena_team WHERE arenaTeamId NOT IN (SELECT arenaTeamId FROM arena_team_member)");
         CharacterDatabase.Execute("DELETE FROM character_account_data WHERE guid NOT IN (SELECT guid FROM characters)");
         CharacterDatabase.Execute("DELETE FROM character_achievement WHERE guid NOT IN (SELECT guid FROM characters)");
-        CharacterDatabase.Execute("DELETE FROM character_achievement_progress WHERE guid NOT IN (SELECT guid FROM characters)");
+        CharacterDatabase.Execute(
+            "DELETE FROM character_achievement_progress WHERE guid NOT IN (SELECT guid FROM characters)");
         CharacterDatabase.Execute("DELETE FROM character_action WHERE guid NOT IN (SELECT guid FROM characters)");
         CharacterDatabase.Execute("DELETE FROM character_arena_stats WHERE guid NOT IN (SELECT guid FROM characters)");
         CharacterDatabase.Execute("DELETE FROM character_aura WHERE guid NOT IN (SELECT guid FROM characters)");
@@ -610,15 +643,19 @@ void RandomPlayerbotFactory::CreateRandomBots()
         CharacterDatabase.Execute("DELETE FROM character_glyphs WHERE guid NOT IN (SELECT guid FROM characters)");
         CharacterDatabase.Execute("DELETE FROM character_homebind WHERE guid NOT IN (SELECT guid FROM characters)");
         CharacterDatabase.Execute("DELETE FROM character_inventory WHERE guid NOT IN (SELECT guid FROM characters)");
-        CharacterDatabase.Execute("DELETE FROM item_instance WHERE owner_guid NOT IN (SELECT guid FROM characters) AND owner_guid > 0");
-        CharacterDatabase.Execute("DELETE item_instance FROM item_instance "
-                                  "JOIN auctionhouse ON auctionhouse.itemguid = item_instance.guid "
-                                  "WHERE auctionhouse.itemowner NOT IN (SELECT guid FROM characters)");
+        CharacterDatabase.Execute(
+            "DELETE FROM item_instance WHERE owner_guid NOT IN (SELECT guid FROM characters) AND owner_guid > 0");
+        CharacterDatabase.Execute(
+            "DELETE item_instance FROM item_instance "
+            "JOIN auctionhouse ON auctionhouse.itemguid = item_instance.guid "
+            "WHERE auctionhouse.itemowner NOT IN (SELECT guid FROM characters)");
         // The gold that a player bid on the item of a bot goes back.
-        CharacterDatabase.Execute("UPDATE characters JOIN (SELECT buyguid, SUM(lastbid) AS bids FROM auctionhouse "
-                                  "WHERE itemowner NOT IN (SELECT guid FROM characters) GROUP BY buyguid) AS lost "
-                                  "ON lost.buyguid = characters.guid "
-                                  "SET characters.money = LEAST(characters.money + lost.bids, {})", MAX_MONEY_AMOUNT);
+        CharacterDatabase.Execute(
+            "UPDATE characters JOIN (SELECT buyguid, SUM(lastbid) AS bids FROM auctionhouse "
+            "WHERE itemowner NOT IN (SELECT guid FROM characters) GROUP BY buyguid) AS lost "
+            "ON lost.buyguid = characters.guid "
+            "SET characters.money = LEAST(characters.money + lost.bids, {})",
+            MAX_MONEY_AMOUNT);
         CharacterDatabase.Execute("DELETE FROM auctionhouse WHERE itemowner NOT IN (SELECT guid FROM characters)");
 
         // Clean up pet data
@@ -629,12 +666,14 @@ void RandomPlayerbotFactory::CreateRandomBots()
 
         // Clean up character data
         CharacterDatabase.Execute("DELETE FROM character_queststatus WHERE guid NOT IN (SELECT guid FROM characters)");
-        CharacterDatabase.Execute("DELETE FROM character_queststatus_rewarded WHERE guid NOT IN (SELECT guid FROM characters)");
+        CharacterDatabase.Execute(
+            "DELETE FROM character_queststatus_rewarded WHERE guid NOT IN (SELECT guid FROM characters)");
         CharacterDatabase.Execute("DELETE FROM character_reputation WHERE guid NOT IN (SELECT guid FROM characters)");
         CharacterDatabase.Execute("DELETE FROM character_skills WHERE guid NOT IN (SELECT guid FROM characters)");
         CharacterDatabase.Execute("DELETE FROM character_social WHERE friend NOT IN (SELECT guid FROM characters)");
         CharacterDatabase.Execute("DELETE FROM character_spell WHERE guid NOT IN (SELECT guid FROM characters)");
-        CharacterDatabase.Execute("DELETE FROM character_spell_cooldown WHERE guid NOT IN (SELECT guid FROM characters)");
+        CharacterDatabase.Execute(
+            "DELETE FROM character_spell_cooldown WHERE guid NOT IN (SELECT guid FROM characters)");
         CharacterDatabase.Execute("DELETE FROM character_talent WHERE guid NOT IN (SELECT guid FROM characters)");
         CharacterDatabase.Execute("DELETE FROM corpse WHERE guid NOT IN (SELECT guid FROM characters)");
 
@@ -649,12 +688,16 @@ void RandomPlayerbotFactory::CreateRandomBots()
         // Clean up guild data
         CharacterDatabase.Execute("DELETE FROM guild WHERE leaderguid NOT IN (SELECT guid FROM characters)");
         CharacterDatabase.Execute("DELETE FROM guild_bank_eventlog WHERE guildid NOT IN (SELECT guildid FROM guild)");
-        CharacterDatabase.Execute("DELETE FROM guild_member WHERE guildid NOT IN (SELECT guildid FROM guild) OR guid NOT IN (SELECT guid FROM characters)");
+        CharacterDatabase.Execute(
+            "DELETE FROM guild_member WHERE guildid NOT IN (SELECT guildid FROM guild) OR guid NOT IN (SELECT guid "
+            "FROM characters)");
         CharacterDatabase.Execute("DELETE FROM guild_rank WHERE guildid NOT IN (SELECT guildid FROM guild)");
 
         // Clean up petition data
         CharacterDatabase.Execute("DELETE FROM petition WHERE ownerguid NOT IN (SELECT guid FROM characters)");
-        CharacterDatabase.Execute("DELETE FROM petition_sign WHERE ownerguid NOT IN (SELECT guid FROM characters) OR playerguid NOT IN (SELECT guid FROM characters)");
+        CharacterDatabase.Execute(
+            "DELETE FROM petition_sign WHERE ownerguid NOT IN (SELECT guid FROM characters) OR playerguid NOT IN "
+            "(SELECT guid FROM characters)");
 
         // Finally, delete the bot accounts themselves
         LOG_INFO("playerbots", "Deleting random bot accounts...");
@@ -676,7 +719,7 @@ void RandomPlayerbotFactory::CreateRandomBots()
         {
             std::this_thread::sleep_for(1s);
         }
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));    // Extra 100ms fixed delay for safety.
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));  // Extra 100ms fixed delay for safety.
 
         // Flush tables to ensure all data in memory are written to disk
         LoginDatabase.Execute("FLUSH TABLES");
@@ -729,14 +772,16 @@ void RandomPlayerbotFactory::CreateRandomBots()
     }
     if (account_creation)
     {
-        LOG_INFO("playerbots", "Waiting for {} accounts loading into database ({} queries)...", account_creation, LoginDatabase.QueueSize());
+        LOG_INFO("playerbots", "Waiting for {} accounts loading into database ({} queries)...", account_creation,
+                 LoginDatabase.QueueSize());
         /* wait for async accounts create to make character create correctly */
 
         while (LoginDatabase.QueueSize())
         {
             std::this_thread::sleep_for(1s);
         }
-        LOG_INFO("playerbots", ">> {} Accounts loaded into database in {} ms", account_creation, GetMSTimeDiffToNow(timer));
+        LOG_INFO("playerbots", ">> {} Accounts loaded into database in {} ms", account_creation,
+                 GetMSTimeDiffToNow(timer));
     }
 
     LOG_INFO("playerbots", "Creating random bot characters...");
@@ -787,7 +832,8 @@ void RandomPlayerbotFactory::CreateRandomBots()
                 NameRaceAndGender raceAndGender = static_cast<NameRaceAndGender>(fields[1].Get<uint8>());
                 if (sObjectMgr->CheckPlayerName(name) == CHAR_NAME_SUCCESS)
                 {
-                    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_CHECK_NAME);
+                    CharacterDatabasePreparedStatement* stmt =
+                        CharacterDatabase.GetPreparedStatement(CHAR_SEL_CHECK_NAME);
                     stmt->SetData(0, name);
 
                     if (PreparedQueryResult result = CharacterDatabase.Query(stmt))
@@ -799,11 +845,13 @@ void RandomPlayerbotFactory::CreateRandomBots()
             } while (result->NextRow());
         }
 
-        LOG_DEBUG("playerbots", "Creating random bot characters for account: [{}/{}]", accountNumber + 1, totalAccountCount);
+        LOG_DEBUG("playerbots", "Creating random bot characters for account: [{}/{}]", accountNumber + 1,
+                  totalAccountCount);
         RandomPlayerbotFactory factory;
 
-        WorldSession* session = new WorldSession(accountId, "", 0x0, nullptr, SEC_PLAYER, EXPANSION_WRATH_OF_THE_LICH_KING,
-                                                time_t(0), LOCALE_enUS, 0, false, false, 0);
+        WorldSession* session =
+            new WorldSession(accountId, "", 0x0, nullptr, SEC_PLAYER, EXPANSION_WRATH_OF_THE_LICH_KING, time_t(0),
+                             LOCALE_enUS, 0, false, false, 0);
         sessionBots.push_back(session);
 
         // The last accounts are for the addclass bots of the players (AssignAccountTypes): one of each class.
@@ -822,7 +870,8 @@ void RandomPlayerbotFactory::CreateRandomBots()
                 continue;
 
             auto const [numberClass, numberRace] = hasNumbers ? ChooseClassAndRace() : std::pair<uint8, uint8>{};
-            Player* playerBot = factory.CreateRandomBot(session, numberClass ? numberClass : cls, nameCache, numberRace);
+            Player* playerBot =
+                factory.CreateRandomBot(session, numberClass ? numberClass : cls, nameCache, numberRace);
             if (!playerBot)
             {
                 LOG_ERROR("playerbots", "Fail to create character for account {}", accountId);
@@ -831,8 +880,8 @@ void RandomPlayerbotFactory::CreateRandomBots()
 
             playerBot->SaveToDB(true, false);
             sCharacterCache->AddCharacterCacheEntry(playerBot->GetGUID(), accountId, playerBot->GetName(),
-                                                    playerBot->getGender(), playerBot->getRace(),
-                                                    playerBot->getClass(), playerBot->GetLevel());
+                                                    playerBot->getGender(), playerBot->getRace(), playerBot->getClass(),
+                                                    playerBot->GetLevel());
             playerBot->CleanupsBeforeDelete();
             delete playerBot;
             bot_creation++;
@@ -842,13 +891,15 @@ void RandomPlayerbotFactory::CreateRandomBots()
 
     if (bot_creation)
     {
-        LOG_INFO("playerbots", "Waiting for {} characters loading into database ({} queries)...", bot_creation, CharacterDatabase.QueueSize());
+        LOG_INFO("playerbots", "Waiting for {} characters loading into database ({} queries)...", bot_creation,
+                 CharacterDatabase.QueueSize());
         /* wait for characters load into database, or characters will fail to loggin */
         while (CharacterDatabase.QueueSize())
         {
             std::this_thread::sleep_for(1s);
         }
-        LOG_INFO("playerbots", ">> {} Characters loaded into database in {} ms", bot_creation, GetMSTimeDiffToNow(timer));
+        LOG_INFO("playerbots", ">> {} Characters loaded into database in {} ms", bot_creation,
+                 GetMSTimeDiffToNow(timer));
     }
 
     for (WorldSession* session : sessionBots)
@@ -860,7 +911,7 @@ void RandomPlayerbotFactory::CreateRandomBots()
     }
 
     LOG_INFO("server.loading", ">> {} random bot accounts with {} characters available",
-            sPlayerbotAIConfig.RandomBotAccounts.size(), totalRandomBotChars);
+             sPlayerbotAIConfig.RandomBotAccounts.size(), totalRandomBotChars);
 }
 
 std::string const RandomPlayerbotFactory::CreateRandomGuildName()
@@ -1021,8 +1072,7 @@ void RandomPlayerbotFactory::AssignBotToArenaTeamInternal(Player* bot)
     // Check if bot has team, only one per bot to avoid queue conflicts
     for (uint8 arenaSlot = ARENA_SLOT_2v2; arenaSlot <= ARENA_SLOT_5v5; ++arenaSlot)
     {
-        if (bot->GetArenaTeamId(arenaSlot) ||
-            sCharacterCache->GetCharacterArenaTeamIdByGuid(bot->GetGUID(), arenaSlot))
+        if (bot->GetArenaTeamId(arenaSlot) || sCharacterCache->GetCharacterArenaTeamIdByGuid(bot->GetGUID(), arenaSlot))
             return;
     }
 
@@ -1045,8 +1095,8 @@ void RandomPlayerbotFactory::AssignBotToArenaTeamInternal(Player* bot)
 
         if (!team->AddMember(bot->GetGUID()))
         {
-            LOG_DEBUG("playerbots", "Failed to add bot {} to arena team '{}', trying next candidate",
-                      bot->GetName(), team->GetName());
+            LOG_DEBUG("playerbots", "Failed to add bot {} to arena team '{}', trying next candidate", bot->GetName(),
+                      team->GetName());
             continue;
         }
 
@@ -1107,8 +1157,7 @@ void RandomPlayerbotFactory::CreateBotArenaTeam(Player* bot, ArenaType type)
     sArenaTeamMgr->AddArenaTeam(arenateam);
     _botArenaTeamRegistry[type].push_back(arenateam->GetId());
 
-    LOG_DEBUG("playerbots", "Created {}v{} arena team '{}' with captain {}",
-              type, type, teamName, bot->GetName());
+    LOG_DEBUG("playerbots", "Created {}v{} arena team '{}' with captain {}", type, type, teamName, bot->GetName());
 }
 
 uint32 RandomPlayerbotFactory::GetBotArenaTeamCount(ArenaType type)

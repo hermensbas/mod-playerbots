@@ -95,16 +95,15 @@ struct ClassRoleSlot
 ClassRoleChoice FindClassRoleChoice(PlayerbotAI* botAI, uint32 mapId, ClassRole const& role);
 // Out of encounters, picks every class role player again. During one, picks a player only if the
 // role is empty or its player has died or left, and announces the handover.
-bool UpdateClassRoleAssignments(
-    PlayerbotAI* botAI, uint32 mapId, std::initializer_list<ClassRoleSlot> slots);
+bool UpdateClassRoleAssignments(PlayerbotAI* botAI, uint32 mapId, std::initializer_list<ClassRoleSlot> slots);
 // Announces any unannounced choice once the bot is within 2D announceDistance of the boss's spawn
 // point, and forgets what was announced once it is beyond 2D rearmDistance. The announcement also
 // requires that the boss be found alive within 3D rearmDistance and the blocker not be. The
 // blocker is for a boss whose 2D area overlaps another's, such as Illidan above the Council.
-bool UpdateClassRoleAnnouncement(
-    PlayerbotAI* botAI, uint32 bossEntry, Position const& bossSpawn, float announceDistance,
-    float rearmDistance, std::initializer_list<ClassRoleSlot> slots,
-    std::optional<uint32> blockerEntry = std::nullopt);
+bool UpdateClassRoleAnnouncement(PlayerbotAI* botAI, uint32 bossEntry, Position const& bossSpawn,
+                                 float announceDistance, float rearmDistance,
+                                 std::initializer_list<ClassRoleSlot> slots,
+                                 std::optional<uint32> blockerEntry = std::nullopt);
 // Null if nobody has the role, or its player is dead or not in the bot's instance.
 Player* GetClassRolePlayer(Player* bot, ClassRoleAssignment const& assignment);
 // Unlike GetClassRolePlayer, returns the GUID even while the player is dead or out of the instance.
@@ -130,8 +129,8 @@ struct InstanceObjectList
 // A longer intervalMs is fine for units present at the pull, while a shorter one is needed if bots
 // must respond quickly to a spawn. Read each list through one getter, so every reader passes the
 // same interval.
-GuidVector const& GetInstanceObjectList(
-    InstanceObjectList& list, uint32 intervalMs, Player* bot, GuidVector (*search)(Player*));
+GuidVector const& GetInstanceObjectList(InstanceObjectList& list, uint32 intervalMs, Player* bot,
+                                        GuidVector (*search)(Player*));
 // Void because clearing a cache is not a reset worth the bot's tick: a reset action that returns
 // true ends the tick, and a list read outside encounters (e.g., Illidan's speech check) would be
 // set again before every reset.
@@ -139,12 +138,11 @@ void ResetInstanceObjectList(InstanceObjectList& list);
 // Creatures of the entries within 2D radius of a fixed center, on the bot's map and in its phase,
 // in loaded grids only. Living only unless includeDead. Unlike a search centered on the bot, the
 // result is the same whichever bot runs it.
-GuidVector FindCreatureGuidsAround(
-    Player* bot, Position const& center, float radius, std::vector<uint32> const& entries,
-    bool includeDead = false);
+GuidVector FindCreatureGuidsAround(Player* bot, Position const& center, float radius,
+                                   std::vector<uint32> const& entries, bool includeDead = false);
 // The same for GameObjects, spawned or not; readers check isSpawned.
-GuidVector FindGameObjectGuidsAround(
-    Player* bot, Position const& center, float radius, std::vector<uint32> const& entries);
+GuidVector FindGameObjectGuidsAround(Player* bot, Position const& center, float radius,
+                                     std::vector<uint32> const& entries);
 
 // Raid Target Icons (RTI)
 
@@ -167,26 +165,23 @@ bool ClearStrategyTargetIcon(Player* bot, uint8 iconId, std::initializer_list<ui
 // gives a destination and how far to travel towards it per tick. The helper projects that step,
 // checks whether the bot can actually take it, and returns where it lands. The returned stepZ is
 // snapped to the ground, so a MoveTo() using this helper should pass stepZ rather than the bot's Z.
-bool CanTakeStepTowards(
-    Player* bot, float destinationX, float destinationY, float moveDist, float& stepX, float& stepY,
-    float& stepZ);
+bool CanTakeStepTowards(Player* bot, float destinationX, float destinationY, float moveDist, float& stepX, float& stepY,
+                        float& stepZ);
 // Calculate incremental movement to a position. No ground or collision is validated, unlike
 // CanTakeStepTowards(). The Z position passed for the MoveTo() action using this helper should
 // use the bot's Z, not the position's. Returns false once the bot is within arrivalDist.
-bool GetStepToPosition(
-    Player* bot, Position const& position, float arrivalDist, Unit* facing, float& stepX,
-    float& stepY, bool& backwards);
+bool GetStepToPosition(Player* bot, Position const& position, float arrivalDist, Unit* facing, float& stepX,
+                       float& stepY, bool& backwards);
 // One step along the bot's path to a point, stopping short of it by stopDistance - 0.1 yd. The step
 // follows the path corner-by-corner, rather than aiming at the far end of it, so a bot can move
 // around an obstacle between it and the point. Measured in 3D. A 2D distance is never longer, so a
 // caller testing arrival in 2D at the same distance sees the bot arrive no later than this does. A
 // caller that keeps a bot at least stopDistance AWAY in 2D needs a margin for height changes.
-bool GetPathStepTowardPoint(
-    Player* bot, Position const& destination, float stopDistance, float stepDistance, float& stepX,
-    float& stepY);
+bool GetPathStepTowardPoint(Player* bot, Position const& destination, float stopDistance, float stepDistance,
+                            float& stepX, float& stepY);
 // The same as GetPathStepTowardPoint, but toward a unit's position.
-bool GetPathStepTowardUnit(
-    Player* bot, Unit* target, float stopDistance, float stepDistance, float& stepX, float& stepY);
+bool GetPathStepTowardUnit(Player* bot, Unit* target, float stopDistance, float stepDistance, float& stepX,
+                           float& stepY);
 
 // Spell Range
 
@@ -214,11 +209,11 @@ bool GetPathStepTowardUnit(
 // GetSpellReach returns this for IsInSpellReach; callers don't need to read it.
 enum class SpellReachType : uint8
 {
-    None,   // no such spell (e.g., id 0 from an unknown name), or no range entry
-    Self,   // an area around the caster
-    Point,  // cast at the target's position
-    Melee,  // melee range
-    Target, // cast on the target
+    None,    // no such spell (e.g., id 0 from an unknown name), or no range entry
+    Self,    // an area around the caster
+    Point,   // cast at the target's position
+    Melee,   // melee range
+    Target,  // cast on the target
 };
 struct SpellReach
 {
@@ -345,8 +340,7 @@ bool IsMinionStanceWrongForHold(Player* bot, bool isHeld);
 // saved stances and drops them from the list, except a pet that isn't summoned, which keeps its
 // entry until it returns. Returns true if a stance was set or restored. A raid action should keep
 // savedStances as a member, with its reset calling this with isHeld false and clearing the list.
-bool SetMinionStancesForHold(
-    Player* bot, bool isHeld, std::vector<SavedMinionStance>& savedStances);
+bool SetMinionStancesForHold(Player* bot, bool isHeld, std::vector<SavedMinionStance>& savedStances);
 
 // Misdirection
 

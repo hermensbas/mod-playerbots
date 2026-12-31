@@ -89,6 +89,12 @@ public:
     }
 };
 
-FindPlayerPredicate* PartyMemberWithoutFoodValue::CreatePredicate() { return new PlayerWithoutFoodPredicate(botAI); }
+FindPlayerPredicate* PartyMemberWithoutFoodValue::CreatePredicate()
+{
+    return new PlayerWithoutFoodPredicate(botAI);
+}
 
-FindPlayerPredicate* PartyMemberWithoutWaterValue::CreatePredicate() { return new PlayerWithoutWaterPredicate(botAI); }
+FindPlayerPredicate* PartyMemberWithoutWaterValue::CreatePredicate()
+{
+    return new PlayerWithoutWaterPredicate(botAI);
+}

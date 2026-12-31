@@ -292,7 +292,10 @@ private:
     static Trigger* melee_medium_aoe(PlayerbotAI* botAI) { return new MeleeMediumAoeTrigger(botAI); }
     static Trigger* HighAoe(PlayerbotAI* botAI) { return new HighAoeTrigger(botAI); }
     static Trigger* healer_should_attack(PlayerbotAI* botAI) { return new HealerShouldAttackTrigger(botAI); }
-    static Trigger* medium_aoe_and_healer_should_attack(PlayerbotAI* botAI) { return new TwoTriggers(botAI, "medium aoe", "healer should attack"); }
+    static Trigger* medium_aoe_and_healer_should_attack(PlayerbotAI* botAI)
+    {
+        return new TwoTriggers(botAI, "medium aoe", "healer should attack");
+    }
     static Trigger* area_debuff_during_cast(PlayerbotAI* botAI) { return new AreaDebuffDuringCastTrigger(botAI); }
     static Trigger* critical_health_during_cast(PlayerbotAI* botAI)
     {
@@ -380,7 +383,10 @@ private:
         return new TargetWithComboPointsLowerHealTrigger(botAI, 3, 6.0f);
     }
     static Trigger* ComboPointsNotFull(PlayerbotAI* botAI) { return new ComboPointsNotFullTrigger(botAI); }
-    static Trigger* ComboPointsNotFullAndHighEnergy(PlayerbotAI* botAI) { return new TwoTriggers(botAI, "combo points not full", "high energy available"); }
+    static Trigger* ComboPointsNotFullAndHighEnergy(PlayerbotAI* botAI)
+    {
+        return new TwoTriggers(botAI, "combo points not full", "high energy available");
+    }
     static Trigger* BeingAttacked(PlayerbotAI* botAI) { return new BeingAttackedTrigger(botAI); }
     static Trigger* MediumThreat(PlayerbotAI* botAI) { return new MediumThreatTrigger(botAI); }
     static Trigger* low_tank_threat(PlayerbotAI* botAI) { return new LowTankThreatTrigger(botAI); }
@@ -478,7 +484,10 @@ private:
     static Trigger* can_open_fishing_bobber(PlayerbotAI* botAI) { return new CanOpenFishingBobberTrigger(botAI); }
     static Trigger* done_fishing(PlayerbotAI* botAI) { return new DoneFishingTrigger(botAI); }
     static Trigger* new_pet(PlayerbotAI* botAI) { return new NewPetTrigger(botAI); }
-    static Trigger* wait_for_attack_safe_distance(PlayerbotAI* botAI) { return new WaitForAttackSafeDistanceTrigger(botAI); }
+    static Trigger* wait_for_attack_safe_distance(PlayerbotAI* botAI)
+    {
+        return new WaitForAttackSafeDistanceTrigger(botAI);
+    }
 };
 
 #endif

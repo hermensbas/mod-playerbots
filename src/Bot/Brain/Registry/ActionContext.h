@@ -272,7 +272,7 @@ public:
         creators["rocket blast"] = &ActionContext::rocket_blast;
         creators["glaive throw"] = &ActionContext::glaive_throw;
 
-        //Rpg
+        // Rpg
         creators["rpg mount anim"] = &ActionContext::rpg_mount_anim;
 
         creators["toggle pet spell"] = &ActionContext::toggle_pet_spell;
@@ -333,7 +333,10 @@ private:
     {
         return new ReachPartyMemberForTotemAction(botAI);
     }
-    static Action* reach_party_member_to_resurrect(PlayerbotAI* botAI) { return new ReachPartyMemberToResurrectAction(botAI); }
+    static Action* reach_party_member_to_resurrect(PlayerbotAI* botAI)
+    {
+        return new ReachPartyMemberToResurrectAction(botAI);
+    }
     static Action* flee(PlayerbotAI* botAI) { return new FleeAction(botAI); }
     static Action* flee_with_pet(PlayerbotAI* botAI) { return new FleeWithPetAction(botAI); }
     static Action* flee_from_enemies(PlayerbotAI* botAI) { return new FleeFromEnemiesAction(botAI); }
@@ -457,7 +460,10 @@ private:
 
     // BG Tactics
     static Action* bg_move_to_start(PlayerbotAI* botAI) { return new BGTactics(botAI, "move to start"); }
-    static Action* bg_reset_objective_force(PlayerbotAI* botAI) { return new BGTactics(botAI, "reset objective force"); }
+    static Action* bg_reset_objective_force(PlayerbotAI* botAI)
+    {
+        return new BGTactics(botAI, "reset objective force");
+    }
     static Action* bg_move_to_objective(PlayerbotAI* botAI) { return new BGTactics(botAI, "move to objective"); }
     static Action* bg_check_objective(PlayerbotAI* botAI) { return new BGTactics(botAI, "check objective"); }
     static Action* bg_refresh_wsg_objective(PlayerbotAI* botAI) { return new WsgObjectiveRefreshAction(botAI); }
@@ -513,7 +519,10 @@ private:
     static Action* new_rpg_go_travel_flight(PlayerbotAI* botAI) { return new NewRpgGoTravelFlightAction(botAI); }
     static Action* new_rpg_go_outdoor_pvp(PlayerbotAI* botAI) { return new NewRpgGoOutdoorPvpAction(botAI); }
     static Action* new_rpg_do_gather(PlayerbotAI* botAI) { return new NewRpgDoGatherAction(botAI); }
-    static Action* wait_for_attack_keep_safe_distance(PlayerbotAI* botAI) { return new WaitForAttackKeepSafeDistanceAction(botAI); }
+    static Action* wait_for_attack_keep_safe_distance(PlayerbotAI* botAI)
+    {
+        return new WaitForAttackKeepSafeDistanceAction(botAI);
+    }
 };
 
 #endif

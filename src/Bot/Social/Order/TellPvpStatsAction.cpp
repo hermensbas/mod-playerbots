@@ -18,15 +18,18 @@
 
 namespace
 {
-    inline char const* BracketName(uint8 slot)
+inline char const* BracketName(uint8 slot)
+{
+    switch (slot)
     {
-        switch (slot)
-        {
-            case ARENA_SLOT_2v2: return "2v2";
-            case ARENA_SLOT_3v3: return "3v3";
-            default:             return "5v5"; // ARENA_SLOT_5v5
-        }
+        case ARENA_SLOT_2v2:
+            return "2v2";
+        case ARENA_SLOT_3v3:
+            return "3v3";
+        default:
+            return "5v5";  // ARENA_SLOT_5v5
     }
+}
 }
 
 bool TellPvpStatsAction::Execute(Event event)
@@ -54,9 +57,7 @@ bool TellPvpStatsAction::Execute(Event event)
     currencyPlaceholders["%honor_points"] = std::to_string(bot->GetHonorPoints());
 
     std::string const currencyText = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "pvp_currency",
-        "[PVP] Arena points: %arena_points | Honor Points: %honor_points",
-        currencyPlaceholders);
+        "pvp_currency", "[PVP] Arena points: %arena_points | Honor Points: %honor_points", currencyPlaceholders);
 
     bot->Whisper(currencyText, LANG_UNIVERSAL, requester);
 
@@ -77,9 +78,7 @@ bool TellPvpStatsAction::Execute(Event event)
             placeholders["%team_rating"] = std::to_string(team->GetRating());
 
             std::string const teamText = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "pvp_arena_team",
-                "[PVP] %bracket: <%team_name> (rating %team_rating)",
-                placeholders);
+                "pvp_arena_team", "[PVP] %bracket: <%team_name> (rating %team_rating)", placeholders);
 
             bot->Whisper(teamText, LANG_UNIVERSAL, requester);
         }
@@ -88,9 +87,7 @@ bool TellPvpStatsAction::Execute(Event event)
     if (!anyTeam)
     {
         std::string const noTeamText = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "pvp_no_arena_team",
-            "[PVP] I have no Arena Team.",
-            std::map<std::string, std::string>());
+            "pvp_no_arena_team", "[PVP] I have no Arena Team.", std::map<std::string, std::string>());
 
         bot->Whisper(noTeamText, LANG_UNIVERSAL, requester);
     }

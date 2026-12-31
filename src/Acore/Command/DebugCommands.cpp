@@ -105,10 +105,9 @@ bool HandleDebugZoneCommand(ChatHandler* handler, char const* args)
             WorldPosition* pos = node->getPosition();
             if (!pos || pos->GetMapId() != player->GetMapId())
                 continue;
-            Creature* wp = player->SummonCreature(SHOWPATH_NODE_CREATURE,
-                                                  pos->GetPositionX(), pos->GetPositionY(),
-                                                  pos->GetPositionZ(), 0,
-                                                  TEMPSUMMON_TIMED_DESPAWN, SHOWPATH_DESPAWN_MS);
+            Creature* wp =
+                player->SummonCreature(SHOWPATH_NODE_CREATURE, pos->GetPositionX(), pos->GetPositionY(),
+                                       pos->GetPositionZ(), 0, TEMPSUMMON_TIMED_DESPAWN, SHOWPATH_DESPAWN_MS);
             if (wp)
             {
                 wp->SetOwnerGUID(player->GetGUID());
@@ -147,8 +146,8 @@ bool HandleDebugZoneCommand(ChatHandler* handler, char const* args)
                 continue;
 
             std::vector<WorldPosition> points = path->GetPath();
-            std::erase_if(points, [player](WorldPosition const& point)
-                          { return point.GetMapId() != player->GetMapId(); });
+            std::erase_if(points,
+                          [player](WorldPosition const& point) { return point.GetMapId() != player->GetMapId(); });
             if (points.empty())
                 continue;
 
@@ -184,8 +183,8 @@ bool HandleDebugZoneCommand(ChatHandler* handler, char const* args)
                 Creature* marker = player->SummonCreature(
                     SHOWPATH_PATH_CREATURE, from.GetPositionX() + (to.GetPositionX() - from.GetPositionX()) * part,
                     from.GetPositionY() + (to.GetPositionY() - from.GetPositionY()) * part,
-                    from.GetPositionZ() + (to.GetPositionZ() - from.GetPositionZ()) * part, 0,
-                    TEMPSUMMON_TIMED_DESPAWN, SHOWPATH_DESPAWN_MS);
+                    from.GetPositionZ() + (to.GetPositionZ() - from.GetPositionZ()) * part, 0, TEMPSUMMON_TIMED_DESPAWN,
+                    SHOWPATH_DESPAWN_MS);
                 if (!marker)
                     continue;
 
@@ -199,8 +198,10 @@ bool HandleDebugZoneCommand(ChatHandler* handler, char const* args)
         }
     }
 
-    handler->PSendSysMessage("Showing {} nodes and {} link markers on the {} nearest of {} walking links in zone "
-                             "{} (60s)", nodesPlaced, pathPlaced, linksDrawn, trails.size(), zoneId);
+    handler->PSendSysMessage(
+        "Showing {} nodes and {} link markers on the {} nearest of {} walking links in zone "
+        "{} (60s)",
+        nodesPlaced, pathPlaced, linksDrawn, trails.size(), zoneId);
     return true;
 }
 }  // namespace

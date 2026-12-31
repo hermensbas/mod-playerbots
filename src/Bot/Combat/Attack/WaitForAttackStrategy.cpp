@@ -14,12 +14,8 @@
 
 void WaitForAttackStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(new TriggerNode(
-        "wait for attack safe distance",
-        {
-            NextAction("wait for attack keep safe distance", ACTION_RAID)
-        }
-    ));
+    triggers.push_back(new TriggerNode("wait for attack safe distance",
+                                       {NextAction("wait for attack keep safe distance", ACTION_RAID)}));
 }
 
 void WaitForAttackStrategy::InitMultipliers(std::vector<Multiplier*>& multipliers)
@@ -77,15 +73,9 @@ float WaitForAttackMultiplier::GetValue(Action* action)
         actionName == "mana potion" || actionName == "healthstone")
         return 1.0f;
 
-    if (actionName != "wait for attack keep safe distance" &&
-        actionName != "avoid aoe" &&
-        actionName != "dps assist" &&
-        actionName != "set facing" &&
-        actionName != "pull my target" &&
-        actionName != "pull rti target" &&
-        actionName != "reach pull" &&
-        actionName != "pull start" &&
-        actionName != "pull action" &&
+    if (actionName != "wait for attack keep safe distance" && actionName != "avoid aoe" && actionName != "dps assist" &&
+        actionName != "set facing" && actionName != "pull my target" && actionName != "pull rti target" &&
+        actionName != "reach pull" && actionName != "pull start" && actionName != "pull action" &&
         actionName != "pull end")
     {
         return WaitForAttackStrategy::ShouldWait(botAI) ? 0.0f : 1.0f;

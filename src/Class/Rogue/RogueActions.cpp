@@ -64,8 +64,8 @@ bool CastVanishAction::Execute(Event event)
     if (!CastBuffSpellAction::Execute(event))
         return false;
 
-    // Blind, a potion or a strike would end the stealth at once (cmangos: StealthedRogueStrategy). A bot without a group
-    // leaves the fight.
+    // Blind, a potion or a strike would end the stealth at once (cmangos: StealthedRogueStrategy). A bot without a
+    // group leaves the fight.
     if (!bot->GetGroup())
         botAI->DoSpecificAction("drop target", Event(), true);
 
@@ -162,8 +162,7 @@ bool UseBestOffHandPoisonAction::Execute(Event /*event*/)
     Item* const mh = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
     bool const useDeadly = mh && GetWeaponDelay(oh) < GetWeaponDelay(mh);
 
-    Item* const poison =
-        WantsCrippling(botAI) ? botAI->FindConsumable(CRIPPLING_POISON) : FindPoison(botAI, useDeadly);
+    Item* const poison = WantsCrippling(botAI) ? botAI->FindConsumable(CRIPPLING_POISON) : FindPoison(botAI, useDeadly);
     if (!poison)
         return false;
 

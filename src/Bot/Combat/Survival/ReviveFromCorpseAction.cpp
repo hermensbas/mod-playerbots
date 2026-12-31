@@ -60,12 +60,13 @@ bool ReviveFromCorpseAction::Execute(Event event)
     if (!p.empty() && p.GetOpcode() == CMSG_RECLAIM_CORPSE && groupLeader && !corpse && bot->IsAlive())
     {
         if (ServerFacade::instance().IsDistanceLessThan(AI_VALUE2(float, "distance", "group leader"),
-                                              sPlayerbotAIConfig.FarDistance))
+                                                        sPlayerbotAIConfig.FarDistance))
         {
             if (!botAI->HasFollowStrategy())
             {
                 botAI->TellMasterNoFacing("Welcome back!");
-                botAI->ChangeStrategy(std::string("-stay,+") + sPlayerbotAIConfig.GetFollowStrategy(), BOT_STATE_NON_COMBAT);
+                botAI->ChangeStrategy(std::string("-stay,+") + sPlayerbotAIConfig.GetFollowStrategy(),
+                                      BOT_STATE_NON_COMBAT);
                 return true;
             }
         }
@@ -83,10 +84,9 @@ bool ReviveFromCorpseAction::Execute(Event event)
     {
         // First the map: the corpse is in a list of the map of the leader, and another thread can change that list.
         // Also a bot (cmangos): so the group starts again together.
-        if (groupLeader != bot && botAI->IsSafe(groupLeader) && groupLeader->isDead() &&
-            groupLeader->GetCorpse() &&
+        if (groupLeader != bot && botAI->IsSafe(groupLeader) && groupLeader->isDead() && groupLeader->GetCorpse() &&
             ServerFacade::instance().IsDistanceLessThan(AI_VALUE2(float, "distance", "group leader"),
-                                              sPlayerbotAIConfig.FarDistance))
+                                                        sPlayerbotAIConfig.FarDistance))
             return false;
     }
 
@@ -185,7 +185,8 @@ bool FindCorpseAction::Execute(Event /*event*/)
         {
             bot->GetMotionMaster()->Clear();
             bot->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_TELEPORTED | AURA_INTERRUPT_FLAG_CHANGE_MAP);
-            bot->TeleportTo(moveToPos.GetMapId(), moveToPos.GetPositionX(), moveToPos.GetPositionY(), moveToPos.GetPositionZ(), 0);
+            bot->TeleportTo(moveToPos.GetMapId(), moveToPos.GetPositionX(), moveToPos.GetPositionY(),
+                            moveToPos.GetPositionZ(), 0);
         }
 
         moved = true;
@@ -384,4 +385,7 @@ bool SpiritHealerAction::Execute(Event /*event*/)
     return bot->TeleportTo(grave->Map, grave->x, grave->y, grave->z, 0.0f);
 }
 
-bool SpiritHealerAction::isUseful() { return bot->HasPlayerFlag(PLAYER_FLAGS_GHOST); }
+bool SpiritHealerAction::isUseful()
+{
+    return bot->HasPlayerFlag(PLAYER_FLAGS_GHOST);
+}

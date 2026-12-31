@@ -11,6 +11,5 @@ void RangedCombatStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     CombatStrategy::InitTriggers(triggers);
 
-    triggers.push_back(new TriggerNode("enemy too close for spell",
-                                        { NextAction("flee", ACTION_MOVE + 4) }));
+    triggers.push_back(new TriggerNode("enemy too close for spell", {NextAction("flee", ACTION_MOVE + 4)}));
 }

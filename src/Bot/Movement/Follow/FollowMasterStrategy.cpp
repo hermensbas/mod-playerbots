@@ -8,11 +8,7 @@
 
 std::vector<NextAction> FollowMasterStrategy::getDefaultActions()
 {
-    return {
-        NextAction("follow", 1.0f)
-    };
+    return {NextAction("follow", 1.0f)};
 }
 
-void FollowMasterStrategy::InitTriggers(std::vector<TriggerNode*>& /*triggers*/)
-{
-}
+void FollowMasterStrategy::InitTriggers(std::vector<TriggerNode*>& /*triggers*/) {}

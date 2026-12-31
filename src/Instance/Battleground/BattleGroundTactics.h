@@ -23,10 +23,10 @@ class PositionInfo;
 
 enum WSBotStrategy : uint8
 {
-    WS_STRATEGY_BALANCED      = 0,
-    WS_STRATEGY_OFFENSIVE     = 1,
-    WS_STRATEGY_DEFENSIVE     = 2,
-    WS_STRATEGY_MAX           = 3,
+    WS_STRATEGY_BALANCED = 0,
+    WS_STRATEGY_OFFENSIVE = 1,
+    WS_STRATEGY_DEFENSIVE = 2,
+    WS_STRATEGY_MAX = 3,
 };
 
 constexpr uint8 WSG_DEFENDER_ROLES_BALANCED = 3;
@@ -38,27 +38,27 @@ constexpr uint8 WSG_ATTACKER_ROLES_DEFENSIVE = 2;
 
 enum ABBotStrategy : uint8
 {
-    AB_STRATEGY_BALANCED      = 0,
-    AB_STRATEGY_OFFENSIVE     = 1,
-    AB_STRATEGY_DEFENSIVE     = 2,
-    AB_STRATEGY_MAX           = 3,
+    AB_STRATEGY_BALANCED = 0,
+    AB_STRATEGY_OFFENSIVE = 1,
+    AB_STRATEGY_DEFENSIVE = 2,
+    AB_STRATEGY_MAX = 3,
 };
 
 enum AVBotStrategy : uint8
 {
-    AV_STRATEGY_BALANCED      = 0,
-    AV_STRATEGY_OFFENSIVE     = 1,
-    AV_STRATEGY_DEFENSIVE     = 2,
-    AV_STRATEGY_MAX           = 3,
+    AV_STRATEGY_BALANCED = 0,
+    AV_STRATEGY_OFFENSIVE = 1,
+    AV_STRATEGY_DEFENSIVE = 2,
+    AV_STRATEGY_MAX = 3,
 };
 
 enum EYBotStrategy : uint8
 {
-    EY_STRATEGY_BALANCED      = 0,
-    EY_STRATEGY_FRONT_FOCUS   = 1,
-    EY_STRATEGY_BACK_FOCUS    = 2,
-    EY_STRATEGY_FLAG_FOCUS    = 3,
-    EY_STRATEGY_MAX           = 4
+    EY_STRATEGY_BALANCED = 0,
+    EY_STRATEGY_FRONT_FOCUS = 1,
+    EY_STRATEGY_BACK_FOCUS = 2,
+    EY_STRATEGY_FLAG_FOCUS = 3,
+    EY_STRATEGY_MAX = 4
 };
 
 struct BGStrategyData

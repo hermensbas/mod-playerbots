@@ -70,8 +70,8 @@ class CalculatedValue : public UntypedValue, public Value<T>
 public:
     CalculatedValue(PlayerbotAI* botAI, std::string const name = "value", uint32 checkInterval = 1)
         : UntypedValue(botAI, name),
-          checkInterval(
-              checkInterval == 1 ? 1 : (checkInterval < 100 ? checkInterval * IN_MILLISECONDS : checkInterval)),
+          checkInterval(checkInterval == 1 ? 1
+                                           : (checkInterval < 100 ? checkInterval * IN_MILLISECONDS : checkInterval)),
           lastCheckTime(0)
     {
     }
@@ -402,6 +402,7 @@ public:
         : ManualSetValue<std::list<FleeInfo>&>(botAI, data, name)
     {
     }
+
 private:
     std::list<FleeInfo> data = {};
 };
@@ -409,8 +410,7 @@ private:
 class MissingBuffReagentNoticeValue : public ManualSetValue<std::unordered_map<std::string, uint32>&>
 {
 public:
-    MissingBuffReagentNoticeValue(
-        PlayerbotAI* botAI, std::string const name = "missing buff reagent notice")
+    MissingBuffReagentNoticeValue(PlayerbotAI* botAI, std::string const name = "missing buff reagent notice")
         : ManualSetValue<std::unordered_map<std::string, uint32>&>(botAI, noticeTimes, name)
     {
     }

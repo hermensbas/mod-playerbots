@@ -126,7 +126,10 @@ bool GetObjectAction::Execute(Event event)
     return true;
 }
 
-bool FetchObjectAction::isUseful() { return !bot->IsNonMeleeSpellCast(true) && !bot->IsInCombat(); }
+bool FetchObjectAction::isUseful()
+{
+    return !bot->IsNonMeleeSpellCast(true) && !bot->IsInCombat();
+}
 
 bool FetchObjectAction::Execute(Event event)
 {

@@ -72,14 +72,14 @@ void LoadListString(std::string const value, T& list)
 constexpr uint32 CLASS_SPEC_PROBS[MAX_CLASSES][7] = {
     {},
     {17, 34, 34, 15, 0, 0, 0},  // Warrior
-    {25, 34, 26, 7, 0, 8, 0},  // Paladin
-    {28, 28, 29, 3, 9, 3, 0},  // Hunter
-    {34, 51, 0, 5, 0, 10, 0},  // Rogue
-    {34, 30, 21, 8, 0, 7, 0},  // Priest
-    {25, 34, 26, 0, 0, 6, 9},  // Death knight
-    {28, 29, 28, 5, 4, 6, 0},  // Shaman
+    {25, 34, 26, 7, 0, 8, 0},   // Paladin
+    {28, 28, 29, 3, 9, 3, 0},   // Hunter
+    {34, 51, 0, 5, 0, 10, 0},   // Rogue
+    {34, 30, 21, 8, 0, 7, 0},   // Priest
+    {25, 34, 26, 0, 0, 6, 9},   // Death knight
+    {28, 29, 28, 5, 4, 6, 0},   // Shaman
     {26, 25, 34, 0, 3, 2, 10},  // Mage
-    {28, 29, 28, 6, 3, 6, 0},  // Warlock
+    {28, 29, 28, 6, 3, 6, 0},   // Warlock
     {},
     {17, 21, 30, 17, 4, 5, 6},  // Druid
 };
@@ -124,7 +124,8 @@ static void OrderRange(uint32& min, uint32& max, char const* name)
 
 bool PlayerbotAIConfig::Initialize()
 {
-    LOG_INFO("server.loading", "Initializing mod-playerbots, based on AI Playerbots by ike3 and the original Playerbots by blueboy");
+    LOG_INFO("server.loading",
+             "Initializing mod-playerbots, based on AI Playerbots by ike3 and the original Playerbots by blueboy");
 
     Enabled = sConfigMgr->GetOption<bool>("Playerbots.Enabled", true);
     if (!Enabled)
@@ -162,8 +163,7 @@ bool PlayerbotAIConfig::Initialize()
     TransportTeleportType = sConfigMgr->GetOption<uint32>("Playerbots.TransportTeleportType", 1);
     FollowDistance = sConfigMgr->GetOption<float>("Playerbots.FollowDistance", 1.5f);
     WanderMinDistance = sConfigMgr->GetOption<float>("Playerbots.WanderMinDistance", 5.0f);
-    UseWanderAsDefaultFollowStrategy =
-        sConfigMgr->GetOption<bool>("Playerbots.UseWanderAsDefaultFollowStrategy", true);
+    UseWanderAsDefaultFollowStrategy = sConfigMgr->GetOption<bool>("Playerbots.UseWanderAsDefaultFollowStrategy", true);
     EatDrinkMinDistance = sConfigMgr->GetOption<float>("Playerbots.EatDrinkMinDistance", 5.0f);
     RaidFollowDistance = sConfigMgr->GetOption<float>("Playerbots.RaidFollowDistance", 5.0f);
     ProximityDistance = sConfigMgr->GetOption<float>("Playerbots.ProximityDistance", 20.0f);
@@ -198,8 +198,7 @@ bool PlayerbotAIConfig::Initialize()
             AutoGreaterBlessings = AutoPartyBuffMode::RAID_ONLY;
             break;
     }
-    BlessingRefreshThresholdSeconds =
-        sConfigMgr->GetOption<uint32>("Playerbots.BlessingRefreshThresholdSeconds", 60);
+    BlessingRefreshThresholdSeconds = sConfigMgr->GetOption<uint32>("Playerbots.BlessingRefreshThresholdSeconds", 60);
     switch (sConfigMgr->GetOption<uint32>("Playerbots.AutoPartyBuffs", 2))
     {
         case 0:
@@ -214,14 +213,15 @@ bool PlayerbotAIConfig::Initialize()
             break;
     }
     TellWhenMissingBuffReagents = sConfigMgr->GetOption<bool>("Playerbots.TellWhenMissingBuffReagents", true);
-    MissingBuffReagentMessageCooldown = sConfigMgr->GetOption<uint32>(
-        "Playerbots.MissingBuffReagentMessageCooldown", 300);
+    MissingBuffReagentMessageCooldown =
+        sConfigMgr->GetOption<uint32>("Playerbots.MissingBuffReagentMessageCooldown", 300);
     ForceRebuffOnReadyCheck = sConfigMgr->GetOption<bool>("Playerbots.ForceRebuff.OnReadyCheck", false);
     ForceRebuffMarginSecs = std::min(sConfigMgr->GetOption<uint32>("Playerbots.ForceRebuff.MarginSecs", 60), 3600u);
     AutoAvoidAoe = sConfigMgr->GetOption<bool>("Playerbots.AutoAvoidAoe", true);
     MaxAoeAvoidRadius = sConfigMgr->GetOption<float>("Playerbots.MaxAoeAvoidRadius", 15.0f);
-    LoadSet<std::set<uint32>>(sConfigMgr->GetOption<std::string>("Playerbots.AoeAvoidSpellWhitelist", "50759,57491,13810,29946"),
-                              AoeAvoidSpellWhitelist);
+    LoadSet<std::set<uint32>>(
+        sConfigMgr->GetOption<std::string>("Playerbots.AoeAvoidSpellWhitelist", "50759,57491,13810,29946"),
+        AoeAvoidSpellWhitelist);
     TellWhenAvoidAoe = sConfigMgr->GetOption<bool>("Playerbots.TellWhenAvoidAoe", false);
     AvoidRingSpells = sConfigMgr->GetOption<bool>("Playerbots.AvoidRingSpells", true);
 
@@ -230,8 +230,8 @@ bool PlayerbotAIConfig::Initialize()
     RandomGearScoreLimit = sConfigMgr->GetOption<int32>("Playerbots.RandomGear.ScoreLimit", 0);
     RandomGearTabardChance = sConfigMgr->GetOption<float>("Playerbots.RandomGear.TabardChance", 0.0f);
     RandomGearTabardReplaceGuild = sConfigMgr->GetOption<bool>("Playerbots.RandomGear.TabardReplaceGuild", false);
-    PreferClassArmorType  = sConfigMgr->GetOption<bool>("Playerbots.PreferClassArmorType", false);
-    PreferredSpecWeapons  = sConfigMgr->GetOption<bool>("Playerbots.PreferredSpecWeapons", false);
+    PreferClassArmorType = sConfigMgr->GetOption<bool>("Playerbots.PreferClassArmorType", false);
+    PreferredSpecWeapons = sConfigMgr->GetOption<bool>("Playerbots.PreferredSpecWeapons", false);
 
     InitMinLevelChance = sConfigMgr->GetOption<float>("Playerbots.Init.MinLevel.Chance", 0.1f);
     InitMaxLevelChance = sConfigMgr->GetOption<float>("Playerbots.Init.MaxLevel.Chance", 0.1f);
@@ -262,26 +262,27 @@ bool PlayerbotAIConfig::Initialize()
                                            "2255,656,2361,2362,2363,976,35,2268,3425,392,541,1446,3828,3712,3738,3565,"
                                            "3539,3623,4152,3988,4658,4284,4418,4436,4275,4323,4395,3703,4298,3951"),
         PvpProhibitedZoneIds);
-    LoadList<std::vector<uint32>>(
-        sConfigMgr->GetOption<std::string>("Playerbots.PvpProhibited.AreaIds",
-                                           "976,35,392,2268,4161,4010,4317,4312,3649,3887,3958,3724,4080,3938,3754,3786,"
-                                           "3973,4085,4086,4087,4088,251"),
-        PvpProhibitedAreaIds);
-    LoadList<std::vector<uint32>>(
-        sConfigMgr->GetOption<std::string>("Playerbots.RandomBotQuestIds", "3802,5505,6502,7761,7848,10277,10285,11492,"
-                                           "13188,13189,24499,24511,24710,24712"),
-        RandomBotQuestIds);
+    LoadList<std::vector<uint32>>(sConfigMgr->GetOption<std::string>(
+                                      "Playerbots.PvpProhibited.AreaIds",
+                                      "976,35,392,2268,4161,4010,4317,4312,3649,3887,3958,3724,4080,3938,3754,3786,"
+                                      "3973,4085,4086,4087,4088,251"),
+                                  PvpProhibitedAreaIds);
+    LoadList<std::vector<uint32>>(sConfigMgr->GetOption<std::string>("Playerbots.RandomBotQuestIds",
+                                                                     "3802,5505,6502,7761,7848,10277,10285,11492,"
+                                                                     "13188,13189,24499,24511,24710,24712"),
+                                  RandomBotQuestIds);
 
     LoadSet<std::set<uint32>>(
         sConfigMgr->GetOption<std::string>("Playerbots.DisallowedGameObjects",
-                                            "2560,2656,2857,3658,3705,3706,3719,17155,19020,74448,75293,105579,123329,"
-                                            "128308,128403,141596,160836,160845,165738,165739,175245,175970,176112,"
-                                            "176213,176224,176325,176327,179490,179516,180523,181085"),
+                                           "2560,2656,2857,3658,3705,3706,3719,17155,19020,74448,75293,105579,123329,"
+                                           "128308,128403,141596,160836,160845,165738,165739,175245,175970,176112,"
+                                           "176213,176224,176325,176327,179490,179516,180523,181085"),
         DisallowedGameObjects);
     LoadNoFlyZones(sConfigMgr->GetOption<std::string>("Playerbots.NoFlyZone.Creatures", "23076:80"),
                    NoFlyZoneCreatures);
     LoadSet<std::set<uint32>>(
-        sConfigMgr->GetOption<std::string>("Playerbots.AttunementQuests", "10279,10277,10282,10283,10284,10285,10296,"
+        sConfigMgr->GetOption<std::string>("Playerbots.AttunementQuests",
+                                           "10279,10277,10282,10283,10284,10285,10296,"
                                            "10297,10298,11481,11482,11488,11490,11492,10901,10888,10445,10985"),
         AttunementQuests);
 
@@ -307,8 +308,7 @@ bool PlayerbotAIConfig::Initialize()
     RandomBotCountChangeMaxInterval =
         sConfigMgr->GetOption<int32>("Playerbots.RandomBotCount.ChangeMaxInterval", 2 * HOUR);
     OrderRange(RandomBotCountChangeMinInterval, RandomBotCountChangeMaxInterval, "RandomBotCount.ChangeInterval");
-    RandomBotCountMinTime =
-        std::min<uint32>(sConfigMgr->GetOption<uint32>("Playerbots.RandomBotCount.MinTime", 5), 23);
+    RandomBotCountMinTime = std::min<uint32>(sConfigMgr->GetOption<uint32>("Playerbots.RandomBotCount.MinTime", 5), 23);
     RandomBotCountMaxTime =
         std::min<uint32>(sConfigMgr->GetOption<uint32>("Playerbots.RandomBotCount.MaxTime", 20), 23);
     MinRandomBotReviveTime = sConfigMgr->GetOption<int32>("Playerbots.MinRandomBotReviveTime", MINUTE);
@@ -334,10 +334,10 @@ bool PlayerbotAIConfig::Initialize()
     RestrictHealerDPS = sConfigMgr->GetOption<bool>("Playerbots.HealerDPSMapRestriction", true);
     LoadList<std::vector<uint32>>(
         sConfigMgr->GetOption<std::string>("Playerbots.RestrictedHealerDPSMaps",
-                                             "33,34,36,43,47,48,70,90,109,129,209,229,230,329,349,389,429,1001,1004,"
-                                             "1007,269,540,542,543,545,546,547,552,553,554,555,556,557,558,560,585,574,"
-                                             "575,576,578,595,599,600,601,602,604,608,619,632,650,658,668,409,469,509,"
-                                             "531,532,534,544,548,550,564,565,580,249,533,603,615,616,624,631,649,724"),
+                                           "33,34,36,43,47,48,70,90,109,129,209,229,230,329,349,389,429,1001,1004,"
+                                           "1007,269,540,542,543,545,546,547,552,553,554,555,556,557,558,560,585,574,"
+                                           "575,576,578,595,599,600,601,602,604,608,619,632,650,658,668,409,469,509,"
+                                           "531,532,534,544,548,550,564,565,580,249,533,603,615,616,624,631,649,724"),
         RestrictedHealerDPSMaps);
 
     //////////////////////////// ICC
@@ -479,22 +479,20 @@ bool PlayerbotAIConfig::Initialize()
     OpenGoSpell = sConfigMgr->GetOption<int32>("Playerbots.OpenGoSpell", 6477);
 
     // Zones for NewRpgStrategy teleportation brackets
-    std::vector<uint32> zoneIds = {
-        // Classic WoW - Low-level zones
-        1, 12, 14, 85, 141, 215, 3430, 3524,
-        // Classic WoW - Mid-level zones
-        17, 38, 40, 130, 148, 3433, 3525,
-        // Classic WoW - High-level zones
-        10, 11, 44, 267, 331, 400, 406,
-        // Classic WoW - Higher-level zones
-        3, 8, 15, 16, 33, 45, 47, 51, 357, 405, 440,
-        // Classic WoW - Top-level zones
-        4, 28, 46, 139, 361, 490, 618, 1377,
-        // The Burning Crusade - Zones
-        3483, 3518, 3519, 3520, 3521, 3522, 3523, 4080,
-        // Wrath of the Lich King - Zones
-        65, 66, 67, 210, 394, 495, 2817, 3537, 3711, 4197
-    };
+    std::vector<uint32> zoneIds = {// Classic WoW - Low-level zones
+                                   1, 12, 14, 85, 141, 215, 3430, 3524,
+                                   // Classic WoW - Mid-level zones
+                                   17, 38, 40, 130, 148, 3433, 3525,
+                                   // Classic WoW - High-level zones
+                                   10, 11, 44, 267, 331, 400, 406,
+                                   // Classic WoW - Higher-level zones
+                                   3, 8, 15, 16, 33, 45, 47, 51, 357, 405, 440,
+                                   // Classic WoW - Top-level zones
+                                   4, 28, 46, 139, 361, 490, 618, 1377,
+                                   // The Burning Crusade - Zones
+                                   3483, 3518, 3519, 3520, 3521, 3522, 3523, 4080,
+                                   // Wrath of the Lich King - Zones
+                                   65, 66, 67, 210, 394, 495, 2817, 3537, 3711, 4197};
 
     ZoneBrackets.clear();
     for (uint32 zoneId : zoneIds)
@@ -530,10 +528,10 @@ bool PlayerbotAIConfig::Initialize()
     CommandServerPort = sConfigMgr->GetOption<int32>("Playerbots.CommandServerPort", 0);
     PerfMonEnabled = sConfigMgr->GetOption<bool>("Playerbots.PerfMonEnabled", false);
 
-    constexpr int32 PATH_SEARCH_NODES = 1024;           // as in the core and cmangos
+    constexpr int32 PATH_SEARCH_NODES = 1024;  // as in the core and cmangos
     constexpr int32 PATH_SEARCH_LAST_TRY_NODES = 8192;
     constexpr int32 MIN_PATH_SEARCH_NODES = 128;
-    constexpr int32 MAX_PATH_SEARCH_NODES = 65535;      // dtNavMeshQuery::init takes no more
+    constexpr int32 MAX_PATH_SEARCH_NODES = 65535;  // dtNavMeshQuery::init takes no more
     PathSearchMaxNodes = sConfigMgr->GetOption<int32>("Playerbots.PathSearch.Bot.MaxNodes", PATH_SEARCH_NODES);
     if (PathSearchMaxNodes < MIN_PATH_SEARCH_NODES || PathSearchMaxNodes > MAX_PATH_SEARCH_NODES)
     {
@@ -555,15 +553,13 @@ bool PlayerbotAIConfig::Initialize()
     }
 
     constexpr int32 PATH_SEARCH_GENERATION_NODES = 1024;
-    PathSearchTravelNodeMaxNodes = sConfigMgr->GetOption<int32>(
-        "Playerbots.PathSearch.TravelNode.MaxNodes", PATH_SEARCH_GENERATION_NODES);
-    if (PathSearchTravelNodeMaxNodes < MIN_PATH_SEARCH_NODES ||
-        PathSearchTravelNodeMaxNodes > MAX_PATH_SEARCH_NODES)
+    PathSearchTravelNodeMaxNodes =
+        sConfigMgr->GetOption<int32>("Playerbots.PathSearch.TravelNode.MaxNodes", PATH_SEARCH_GENERATION_NODES);
+    if (PathSearchTravelNodeMaxNodes < MIN_PATH_SEARCH_NODES || PathSearchTravelNodeMaxNodes > MAX_PATH_SEARCH_NODES)
     {
-        LOG_ERROR("server.loading",
-                  "Playerbots.PathSearch.TravelNode.MaxNodes = {} is not between {} and {}, {} is used",
-                  PathSearchTravelNodeMaxNodes, MIN_PATH_SEARCH_NODES, MAX_PATH_SEARCH_NODES,
-                  PATH_SEARCH_GENERATION_NODES);
+        LOG_ERROR(
+            "server.loading", "Playerbots.PathSearch.TravelNode.MaxNodes = {} is not between {} and {}, {} is used",
+            PathSearchTravelNodeMaxNodes, MIN_PATH_SEARCH_NODES, MAX_PATH_SEARCH_NODES, PATH_SEARCH_GENERATION_NODES);
         PathSearchTravelNodeMaxNodes = PATH_SEARCH_GENERATION_NODES;
     }
 
@@ -578,24 +574,24 @@ bool PlayerbotAIConfig::Initialize()
         return defaultValue;
     };
 
-    constexpr int32 PATH_SEARCH_YARDS = 592;            // as in cmangos
-    constexpr int32 MIN_PATH_SEARCH_YARDS = 296;        // as in the core
+    constexpr int32 PATH_SEARCH_YARDS = 592;      // as in cmangos
+    constexpr int32 MIN_PATH_SEARCH_YARDS = 296;  // as in the core
     constexpr int32 MAX_PATH_SEARCH_YARDS = 1184;
     PathSearchMaxYards = readBetween("Playerbots.PathSearch.Bot.MaxYards", PATH_SEARCH_YARDS, MIN_PATH_SEARCH_YARDS,
                                      MAX_PATH_SEARCH_YARDS);
     PathSearchTravelNodeMaxYards = readBetween("Playerbots.PathSearch.TravelNode.MaxYards", PATH_SEARCH_YARDS,
                                                MIN_PATH_SEARCH_YARDS, MAX_PATH_SEARCH_YARDS);
 
-    constexpr int32 PATH_SEARCHES = 40;                 // as in cmangos
+    constexpr int32 PATH_SEARCHES = 40;  // as in cmangos
     constexpr int32 MAX_PATH_SEARCHES = 200;
     PathSearchMaxSearches = readBetween("Playerbots.PathSearch.Bot.MaxSearches", PATH_SEARCHES, 1, MAX_PATH_SEARCHES);
     PathSearchTravelNodeMaxSearches =
         readBetween("Playerbots.PathSearch.TravelNode.MaxSearches", PATH_SEARCHES, 1, MAX_PATH_SEARCHES);
 
-    constexpr int32 TRAVEL_NODE_DISTANCE = 2000;        // as in cmangos
-    constexpr int32 MAX_TRAVEL_NODE_DISTANCE = 50000;   // wider than any map
-    PathSearchTravelNodeMaxDistance = readBetween("Playerbots.PathSearch.TravelNode.MaxDistance", TRAVEL_NODE_DISTANCE,
-                                                  0, MAX_TRAVEL_NODE_DISTANCE);
+    constexpr int32 TRAVEL_NODE_DISTANCE = 2000;       // as in cmangos
+    constexpr int32 MAX_TRAVEL_NODE_DISTANCE = 50000;  // wider than any map
+    PathSearchTravelNodeMaxDistance =
+        readBetween("Playerbots.PathSearch.TravelNode.MaxDistance", TRAVEL_NODE_DISTANCE, 0, MAX_TRAVEL_NODE_DISTANCE);
 
     UseGroundMountAtMinLevel = sConfigMgr->GetOption<int32>("Playerbots.UseGroundMountAtMinLevel", 20);
     UseFastGroundMountAtMinLevel = sConfigMgr->GetOption<int32>("Playerbots.UseFastGroundMountAtMinLevel", 40);
@@ -714,7 +710,7 @@ bool PlayerbotAIConfig::Initialize()
 
     BotSendMailEnabled = sConfigMgr->GetOption<bool>("Playerbots.BotSendMailEnabled", true);
 
-    //cosmetics
+    // cosmetics
     switch (sConfigMgr->GetOption<int32>("Playerbots.RandomBotShow.Helmet", 1))
     {
         case 0:
@@ -798,7 +794,7 @@ bool PlayerbotAIConfig::Initialize()
     RandomBotXPRate = sConfigMgr->GetOption<float>("Playerbots.RandomBotXPRate", 1.0);
     RandomBotAllianceRatio = sConfigMgr->GetOption<int32>("Playerbots.RandomBotAllianceRatio", 50);
     RandomBotHordeRatio = sConfigMgr->GetOption<int32>("Playerbots.RandomBotHordeRatio", 50);
-    if (!RandomBotAllianceRatio && !RandomBotHordeRatio)    // AddRandomBots() divides by 0 if both ratio = 0
+    if (!RandomBotAllianceRatio && !RandomBotHordeRatio)  // AddRandomBots() divides by 0 if both ratio = 0
     {
         LOG_ERROR("server.loading",
                   "Playerbots.RandomBotAllianceRatio and Playerbots.RandomBotHordeRatio are both 0. Using 50/50.");
@@ -887,17 +883,17 @@ bool PlayerbotAIConfig::Initialize()
     RpgCityWeightAh = sConfigMgr->GetOption<uint32>("Playerbots.RpgStatusProbWeight.GoCity.Ah", 10);
     RpgCityWeightIdle = sConfigMgr->GetOption<uint32>("Playerbots.RpgStatusProbWeight.GoCity.Idle", 12);
     RpgCityWeightCraft = sConfigMgr->GetOption<uint32>("Playerbots.RpgStatusProbWeight.GoCity.Craft", 8);
-    for (auto const& [zoneId, name, weight] : std::initializer_list<std::tuple<uint32, char const*, uint32>>{
-             {AREA_STORMWIND_CITY, "Stormwind", 2},
-             {AREA_IRONFORGE, "Ironforge", 1},
-             {AREA_DARNASSUS, "Darnassus", 1},
-             {AREA_THE_EXODAR, "Exodar", 1},
-             {AREA_ORGRIMMAR, "Orgrimmar", 2},
-             {AREA_UNDERCITY, "Undercity", 1},
-             {AREA_THUNDER_BLUFF, "ThunderBluff", 1},
-             {AREA_SILVERMOON_CITY, "Silvermoon", 1},
-             {AREA_SHATTRATH_CITY, "Shattrath", 1},
-             {AREA_DALARAN, "Dalaran", 1}})
+    for (auto const& [zoneId, name, weight] :
+         std::initializer_list<std::tuple<uint32, char const*, uint32>>{{AREA_STORMWIND_CITY, "Stormwind", 2},
+                                                                        {AREA_IRONFORGE, "Ironforge", 1},
+                                                                        {AREA_DARNASSUS, "Darnassus", 1},
+                                                                        {AREA_THE_EXODAR, "Exodar", 1},
+                                                                        {AREA_ORGRIMMAR, "Orgrimmar", 2},
+                                                                        {AREA_UNDERCITY, "Undercity", 1},
+                                                                        {AREA_THUNDER_BLUFF, "ThunderBluff", 1},
+                                                                        {AREA_SILVERMOON_CITY, "Silvermoon", 1},
+                                                                        {AREA_SHATTRATH_CITY, "Shattrath", 1},
+                                                                        {AREA_DALARAN, "Dalaran", 1}})
         RpgCityWeights[zoneId] =
             sConfigMgr->GetOption<uint32>("Playerbots.RpgStatusProbWeight.GoCity." + std::string(name), weight);
 
@@ -910,8 +906,7 @@ bool PlayerbotAIConfig::Initialize()
     RpgCampWeightIdle = sConfigMgr->GetOption<uint32>("Playerbots.RpgStatusProbWeight.GoInnOrVillage.Idle", 12);
     RpgCampWeightCraft = sConfigMgr->GetOption<uint32>("Playerbots.RpgStatusProbWeight.GoInnOrVillage.Craft", 6);
     RpgStatusProbWeight[RPG_GO_FISH] = sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.GoFish", 10);
-    RpgStatusProbWeight[RPG_GO_EXPLORE] =
-        sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.GoExplore", 5);
+    RpgStatusProbWeight[RPG_GO_EXPLORE] = sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.GoExplore", 5);
     ExploreMaxDistance = sConfigMgr->GetOption<float>("Playerbots.ExploreMaxDistance", 1000.0f);
     AutoTeleportForLevel = sConfigMgr->GetOption<bool>("Playerbots.AutoTeleportForLevel", false);
     GrindMaxLevelsAbove = sConfigMgr->GetOption<uint32>("Playerbots.GoGrind.MaxLevelsAbove", 1);
@@ -998,7 +993,8 @@ bool PlayerbotAIConfig::Initialize()
 
     sTravelMgr.Init();
 
-    LoadList<std::vector<uint32>>(sConfigMgr->GetOption<std::string>("Playerbots.ExcludedHunterPetFamilies", ""), ExcludedHunterPetFamilies);
+    LoadList<std::vector<uint32>>(sConfigMgr->GetOption<std::string>("Playerbots.ExcludedHunterPetFamilies", ""),
+                                  ExcludedHunterPetFamilies);
 
     LOG_INFO("server.loading", "---------------------------------------");
     LOG_INFO("server.loading", "       mod-playerbots initialized      ");
@@ -1007,8 +1003,8 @@ bool PlayerbotAIConfig::Initialize()
     return true;
 }
 
-// From cmangos (AiPlayerbot.ClassRaceProb). A number for a class and race goes before one for the class, and that before
-// one for the race. Without any number the list stays empty.
+// From cmangos (AiPlayerbot.ClassRaceProb). A number for a class and race goes before one for the class, and that
+// before one for the race. Without any number the list stays empty.
 void PlayerbotAIConfig::LoadClassRaceProb()
 {
     static constexpr int32 NOT_SET = -1;
@@ -1082,7 +1078,7 @@ void PlayerbotAIConfig::LoadRandomBotLevelConfig()
         sConfigMgr->GetOption<uint32>("Playerbots.LevelBrackets.FlaggedProcessLimit", 10);
 
     ParseLevelMgrExcludeNames(sConfigMgr->GetOption<std::string>("Playerbots.LevelBrackets.ExcludeNames", ""),
-        LevelBracketsExcludeNames);
+                              LevelBracketsExcludeNames);
 
     LevelBracketsNumRanges =
         static_cast<uint8>(sConfigMgr->GetOption<uint32>("Playerbots.LevelBrackets.NumRanges", 15));
@@ -1126,12 +1122,13 @@ void PlayerbotAIConfig::LoadRandomBotLevelConfig()
             if (LevelBracketsAlliance[i].Lower != LevelBracketsHorde[i].Lower ||
                 LevelBracketsAlliance[i].Upper != LevelBracketsHorde[i].Upper)
             {
-                LOG_ERROR("server.loading",
+                LOG_ERROR(
+                    "server.loading",
                     "[RandomBotLevelMgr] Bracket mismatch detected between factions at index {}. Alliance: {}-{}, "
                     "Horde: {}-{}. SyncFactions requires both bracket count and min/max levels to match exactly; "
                     "forcibly disabling SyncFactions for this session. Check your configuration.",
-                    i, LevelBracketsAlliance[i].Lower, LevelBracketsAlliance[i].Upper,
-                    LevelBracketsHorde[i].Lower, LevelBracketsHorde[i].Upper);
+                    i, LevelBracketsAlliance[i].Lower, LevelBracketsAlliance[i].Upper, LevelBracketsHorde[i].Lower,
+                    LevelBracketsHorde[i].Upper);
                 LevelBracketsSyncFactions = false;
                 break;
             }
@@ -1166,8 +1163,8 @@ bool PlayerbotAIConfig::IsInPvpProhibitedArea(uint32 id)
 
 bool PlayerbotAIConfig::IsRestrictedHealerDPSMap(uint32 mapId) const
 {
-    return RestrictHealerDPS &&
-            std::find(RestrictedHealerDPSMaps.begin(), RestrictedHealerDPSMaps.end(), mapId) != RestrictedHealerDPSMaps.end();
+    return RestrictHealerDPS && std::find(RestrictedHealerDPSMaps.begin(), RestrictedHealerDPSMaps.end(), mapId) !=
+                                    RestrictedHealerDPSMaps.end();
 }
 
 std::string const PlayerbotAIConfig::GetTimestampStr()
@@ -1183,8 +1180,8 @@ std::string const PlayerbotAIConfig::GetTimestampStr()
     // Sized for the widest output snprintf can produce for these int conversions, so the
     // result is never truncated.
     char buf[128];
-    snprintf(buf, sizeof(buf), "%04d-%02d-%02d %02d-%02d-%02d", aTm->tm_year + 1900, aTm->tm_mon + 1, aTm->tm_mday, aTm->tm_hour,
-             aTm->tm_min, aTm->tm_sec);
+    snprintf(buf, sizeof(buf), "%04d-%02d-%02d %02d-%02d-%02d", aTm->tm_year + 1900, aTm->tm_mon + 1, aTm->tm_mday,
+             aTm->tm_hour, aTm->tm_min, aTm->tm_sec);
     return std::string(buf);
 }
 
@@ -1255,7 +1252,6 @@ void PlayerbotAIConfig::LoadWorldBuff()
 
     while (std::getline(entryStream, entry, ';'))
     {
-
         entry.erase(0, entry.find_first_not_of(" \t\r\n"));
         entry.erase(entry.find_last_not_of(" \t\r\n") + 1);
 
@@ -1276,9 +1272,12 @@ void PlayerbotAIConfig::LoadWorldBuff()
         std::string token;
         while (std::getline(metaStream, token, ','))
         {
-            try {
+            try
+            {
                 ids.push_back(static_cast<uint32>(std::stoi(token)));
-            } catch (...) {
+            }
+            catch (...)
+            {
                 LOG_ERROR("playerbots", "Invalid meta token in [{}]", entry);
                 break;
             }
@@ -1293,11 +1292,14 @@ void PlayerbotAIConfig::LoadWorldBuff()
         std::istringstream spellStream(spellPart);
         while (std::getline(spellStream, token, ','))
         {
-            try {
+            try
+            {
                 uint32 spellId = static_cast<uint32>(std::stoi(token));
-                WorldBuff wb = { spellId, ids[0], ids[1], ids[2], ids[3], ids[4] };
+                WorldBuff wb = {spellId, ids[0], ids[1], ids[2], ids[3], ids[4]};
                 WorldBuffs.push_back(wb);
-            } catch (...) {
+            }
+            catch (...)
+            {
                 LOG_ERROR("playerbots", "Invalid spell ID in [{}]", entry);
             }
         }
@@ -1354,8 +1356,7 @@ std::vector<std::vector<uint32>> PlayerbotAIConfig::ParseTempTalentsOrder(uint32
         {
             break;
         }
-        std::sort(spells[tab].begin(), spells[tab].end(),
-                  [&](TalentEntry const* lhs, TalentEntry const* rhs)
+        std::sort(spells[tab].begin(), spells[tab].end(), [&](TalentEntry const* lhs, TalentEntry const* rhs)
                   { return lhs->Row != rhs->Row ? lhs->Row < rhs->Row : lhs->Col < rhs->Col; });
         for (uint32 i = 0; i < tab_links[tab].size(); i++)
         {
@@ -1403,8 +1404,7 @@ std::vector<std::vector<uint32>> PlayerbotAIConfig::ParseTempPetTalentsOrder(uin
 
         spells.push_back(talentInfo);
     }
-    std::sort(spells.begin(), spells.end(),
-              [&](TalentEntry const* lhs, TalentEntry const* rhs)
+    std::sort(spells.begin(), spells.end(), [&](TalentEntry const* lhs, TalentEntry const* rhs)
               { return lhs->Row != rhs->Row ? lhs->Row < rhs->Row : lhs->Col < rhs->Col; });
     for (uint32 i = 0; i < tab_link.size(); i++)
     {

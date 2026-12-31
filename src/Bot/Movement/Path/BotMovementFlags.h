@@ -28,11 +28,11 @@ public:
     // The mount or the form that flies is gone. In the air the bot falls.
     static void EndFlight(Player* bot);
 
-    // The spell of somebody else lets the bot fly, such as Gravity Lapse: no mount and no flight form. Not in dungeons and
-    // raids, where the strategies move the bot. A ghost can have such a spell to get to its corpse.
+    // The spell of somebody else lets the bot fly, such as Gravity Lapse: no mount and no flight form. Not in dungeons
+    // and raids, where the strategies move the bot. A ghost can have such a spell to get to its corpse.
     static bool IsLiftedBySpell(Player const* bot);
-    // It is in the air by such a spell. It fights and stays with its player there, but it does not travel, eat or mount:
-    // it falls when the spell ends.
+    // It is in the air by such a spell. It fights and stays with its player there, but it does not travel, eat or
+    // mount: it falls when the spell ends.
     static bool IsFloating(Player const* bot);
     // A floating bot flies in a straight line, so it must see the place. Not down to the ground: Gravity Lapse throws
     // everybody up again who comes nearer than 4 yards to it.
@@ -53,8 +53,8 @@ public:
     static void PutOnGround(Player* bot);
 
     static bool WalksOnWater(Unit const* unit);
-    // Before the bot goes under water. Not an effect of its own that others walk on too (Path of Frost): a player in the
-    // group would fall into the water.
+    // Before the bot goes under water. Not an effect of its own that others walk on too (Path of Frost): a player in
+    // the group would fall into the water.
     static void EndWaterWalking(Player* bot);
     // The player of the bot is under water. With Water Walking the bot cannot follow.
     static bool IsMasterDiving(Player const* bot, Player const* master);

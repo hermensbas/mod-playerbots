@@ -12,7 +12,8 @@
 
 class PlayerbotAI;
 
-// What the bot does for its guild: the order in its officer note, or else something for the share list. nullptr: nothing.
+// What the bot does for its guild: the order in its officer note, or else something for the share list. nullptr:
+// nothing.
 class GuildOrderValue : public CalculatedValue<GuildOrderPtr>
 {
 public:

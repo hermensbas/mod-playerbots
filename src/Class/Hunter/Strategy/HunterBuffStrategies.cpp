@@ -22,21 +22,21 @@ private:
     {
         return new ActionNode("aspect of the dragonhawk",
                               /*P*/ {},
-                              /*A*/ { NextAction("aspect of the hawk") },
+                              /*A*/ {NextAction("aspect of the hawk")},
                               /*C*/ {});
     }
     static ActionNode* aspect_of_the_hawk([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("aspect of the hawk",
                               /*P*/ {},
-                              /*A*/ { NextAction("aspect of the monkey") },
+                              /*A*/ {NextAction("aspect of the monkey")},
                               /*C*/ {});
     }
     static ActionNode* aspect_of_the_pack([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("aspect of the pack",
                               /*P*/ {},
-                              /*A*/ { NextAction("aspect of the cheetah") },
+                              /*A*/ {NextAction("aspect of the cheetah")},
                               /*C*/ {});
     }
 };
@@ -49,35 +49,15 @@ HunterBuffDpsStrategy::HunterBuffDpsStrategy(PlayerbotAI* botAI) : Strategy(botA
 void HunterBuffDpsStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     triggers.push_back(
-        new TriggerNode(
-            "aspect of the dragonhawk",
-            {
-                NextAction("aspect of the dragonhawk", ACTION_HIGH)
-            }
-        )
-    );
+        new TriggerNode("aspect of the dragonhawk", {NextAction("aspect of the dragonhawk", ACTION_HIGH)}));
 }
 
 void HunterNatureResistanceStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(
-        new TriggerNode(
-            "aspect of the wild",
-            {
-                NextAction("aspect of the wild", ACTION_HIGH)
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode("aspect of the wild", {NextAction("aspect of the wild", ACTION_HIGH)}));
 }
 
 void HunterBuffSpeedStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(
-        new TriggerNode(
-            "aspect of the pack",
-            {
-                NextAction("aspect of the pack", ACTION_HIGH)
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode("aspect of the pack", {NextAction("aspect of the pack", ACTION_HIGH)}));
 }

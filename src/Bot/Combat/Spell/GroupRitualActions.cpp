@@ -160,8 +160,7 @@ bool GroupRitualObjectAction::GoAndClick(GameObject* object)
     WorldPacket packet(CMSG_GAMEOBJ_USE, 8);
     packet << object->GetGUID();
     bot->GetSession()->HandleGameObjectUseOpcode(packet);
-    LOG_DEBUG("playerbots", "[ClassSpell] {} (level {}) clicks {}", bot->GetName(), bot->GetLevel(),
-              object->GetName());
+    LOG_DEBUG("playerbots", "[ClassSpell] {} (level {}) clicks {}", bot->GetName(), bot->GetLevel(), object->GetName());
     return true;
 }
 

@@ -78,14 +78,9 @@ bool PossibleTargetsValue::AcceptUnit(Unit* unit)
 
         // Capital cities - no restrictions
         uint32 zoneId = bot->GetZoneId();
-        bool inCapitalCity = (zoneId == AREA_STORMWIND_CITY ||
-                            zoneId == AREA_IRONFORGE        ||
-                            zoneId == AREA_DARNASSUS        ||
-                            zoneId == AREA_THE_EXODAR       ||
-                            zoneId == AREA_ORGRIMMAR        ||
-                            zoneId == AREA_THUNDER_BLUFF    ||
-                            zoneId == AREA_UNDERCITY        ||
-                            zoneId == AREA_SILVERMOON_CITY);
+        bool inCapitalCity = (zoneId == AREA_STORMWIND_CITY || zoneId == AREA_IRONFORGE || zoneId == AREA_DARNASSUS ||
+                              zoneId == AREA_THE_EXODAR || zoneId == AREA_ORGRIMMAR || zoneId == AREA_THUNDER_BLUFF ||
+                              zoneId == AREA_UNDERCITY || zoneId == AREA_SILVERMOON_CITY);
 
         if (inCapitalCity)
             return true;
@@ -99,7 +94,7 @@ bool PossibleTargetsValue::AcceptUnit(Unit* unit)
             return false;
 
         // Calculate attack chance based on level difference
-        uint32 attackChance = 100; // Default 100%: Bot and target's levels are very close
+        uint32 attackChance = 100;  // Default 100%: Bot and target's levels are very close
 
         // There's a chance a bot might gank on an extremly low target
         if ((absLevelDifference < EXTREME_LEVEL_DIFF && absLevelDifference >= HIGH_LEVEL_DIFF) ||

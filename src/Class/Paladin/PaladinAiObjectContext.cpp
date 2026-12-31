@@ -157,10 +157,7 @@ private:
     static Trigger* righteous_fury(PlayerbotAI* botAI) { return new RighteousFuryTrigger(botAI); }
     static Trigger* seal(PlayerbotAI* botAI) { return new SealTrigger(botAI); }
     static Trigger* hand_of_sacrifice(PlayerbotAI* botAI) { return new HandOfSacrificeTrigger(botAI); }
-    static Trigger* hand_of_salvation_on_party(PlayerbotAI* botAI)
-    {
-        return new HandOfSalvationOnPartyTrigger(botAI);
-    }
+    static Trigger* hand_of_salvation_on_party(PlayerbotAI* botAI) { return new HandOfSalvationOnPartyTrigger(botAI); }
     static Trigger* art_of_war(PlayerbotAI* botAI) { return new ArtOfWarTrigger(botAI); }
     static Trigger* crusader_aura(PlayerbotAI* botAI) { return new CrusaderAuraTrigger(botAI); }
     static Trigger* free_aura(PlayerbotAI* botAI) { return new FreeAuraTrigger(botAI); }
@@ -200,15 +197,15 @@ private:
     static Trigger* repentance_on_enemy_healer(PlayerbotAI* botAI) { return new RepentanceOnHealerTrigger(botAI); }
     static Trigger* repentance_on_snare_target(PlayerbotAI* botAI) { return new RepentanceSnareTrigger(botAI); }
     static Trigger* repentance_interrupt(PlayerbotAI* botAI) { return new RepentanceInterruptTrigger(botAI); }
-    static Trigger* beacon_of_light_on_main_tank(PlayerbotAI* botAI) { return new BeaconOfLightOnMainTankTrigger(botAI); }
+    static Trigger* beacon_of_light_on_main_tank(PlayerbotAI* botAI)
+    {
+        return new BeaconOfLightOnMainTankTrigger(botAI);
+    }
     static Trigger* sacred_shield_on_main_tank(PlayerbotAI* botAI) { return new SacredShieldOnMainTankTrigger(botAI); }
     static Trigger* hand_of_freedom_on_party(PlayerbotAI* botAI) { return new HandOfFreedomOnPartyTrigger(botAI); }
 
     static Trigger* avenging_wrath(PlayerbotAI* botAI) { return new AvengingWrathTrigger(botAI); }
-    static Trigger* blessing_needed(PlayerbotAI* botAI)
-    {
-        return new BlessingNeededTrigger(botAI);
-    }
+    static Trigger* blessing_needed(PlayerbotAI* botAI) { return new BlessingNeededTrigger(botAI); }
 };
 
 class PaladinAiObjectContextInternal : public NamedObjectContext<Action>
@@ -364,8 +361,14 @@ private:
     static Action* holy_shock_on_party(PlayerbotAI* botAI) { return new CastHolyShockOnPartyAction(botAI); }
     static Action* divine_plea(PlayerbotAI* botAI) { return new CastDivinePleaAction(botAI); }
     static Action* shield_of_righteousness(PlayerbotAI* botAI) { return new ShieldOfRighteousnessAction(botAI); }
-    static Action* beacon_of_light_on_main_tank(PlayerbotAI* botAI) { return new CastBeaconOfLightOnMainTankAction(botAI); }
-    static Action* sacred_shield_on_main_tank(PlayerbotAI* botAI) { return new CastSacredShieldOnMainTankAction(botAI); }
+    static Action* beacon_of_light_on_main_tank(PlayerbotAI* botAI)
+    {
+        return new CastBeaconOfLightOnMainTankAction(botAI);
+    }
+    static Action* sacred_shield_on_main_tank(PlayerbotAI* botAI)
+    {
+        return new CastSacredShieldOnMainTankAction(botAI);
+    }
     static Action* avenging_wrath(PlayerbotAI* botAI) { return new CastAvengingWrathAction(botAI); }
     static Action* divine_illumination(PlayerbotAI* botAI) { return new CastDivineIlluminationAction(botAI); }
     static Action* divine_sacrifice(PlayerbotAI* botAI) { return new CastDivineSacrificeAction(botAI); }

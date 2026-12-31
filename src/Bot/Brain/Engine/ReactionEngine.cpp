@@ -104,8 +104,8 @@ bool ReactionEngine::FindReaction(bool minimal, bool canControlSelf)
                             if ((reactionRelevance > 0.0f) && IsPossible(reaction))
                             {
                                 if (!skipReactionPrerequisites &&
-                                    MultiplyAndPush(reactionNode->getPrerequisites(), reactionRelevance + 0.02f,
-                                                    false, reactionEvent, "prereq"))
+                                    MultiplyAndPush(reactionNode->getPrerequisites(), reactionRelevance + 0.02f, false,
+                                                    reactionEvent, "prereq"))
                                 {
                                     PushAgain(reactionNode, reactionRelevance + 0.01f, reactionEvent);
                                     continue;
@@ -118,8 +118,8 @@ bool ReactionEngine::FindReaction(bool minimal, bool canControlSelf)
                             }
                             else
                             {
-                                MultiplyAndPush(reactionNode->getAlternatives(), reactionRelevance + 0.03f,
-                                                false, reactionEvent, "alt");
+                                MultiplyAndPush(reactionNode->getAlternatives(), reactionRelevance + 0.03f, false,
+                                                reactionEvent, "alt");
                             }
                         }
                     }
@@ -271,9 +271,7 @@ bool ReactionEngine::CanUpdateAIReaction() const
     // The delay is reset to reactDelay after every empty search; only search again once it
     // has fully elapsed, otherwise the trigger pass runs on every world tick.
     Player* bot = botAI->GetBot();
-    return (aiReactionUpdateDelay == 0U) &&
-           bot->IsInWorld() &&
-           !bot->IsBeingTeleported();
+    return (aiReactionUpdateDelay == 0U) && bot->IsInWorld() && !bot->IsBeingTeleported();
 }
 
 Reaction const* ReactionEngine::GetReaction() const

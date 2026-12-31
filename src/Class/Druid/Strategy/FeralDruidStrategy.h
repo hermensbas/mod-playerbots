@@ -10,7 +10,7 @@
 #include "Action.h"
 #include "GenericDruidStrategy.h"
 
-constexpr uint32 SPELL_CAT_FORM  = 768;
+constexpr uint32 SPELL_CAT_FORM = 768;
 constexpr uint32 AURA_THICK_HIDE = 16931;
 
 class PlayerbotAI;
@@ -31,15 +31,15 @@ private:
     static ActionNode* regrowth([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("regrowth",
-                              /*P*/ { NextAction("caster form") },
-                              /*A*/ { NextAction("healing touch") },
-                              /*C*/ { NextAction("melee", 10.0f) });
+                              /*P*/ {NextAction("caster form")},
+                              /*A*/ {NextAction("healing touch")},
+                              /*C*/ {NextAction("melee", 10.0f)});
     }
 
     static ActionNode* healing_touch([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("healing touch",
-                              /*P*/ { NextAction("caster form") },
+                              /*P*/ {NextAction("caster form")},
                               /*A*/ {},
                               /*C*/ {});
     }
@@ -47,15 +47,15 @@ private:
     static ActionNode* regrowth_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("regrowth on party",
-                              /*P*/ { NextAction("caster form") },
-                              /*A*/ { NextAction("healing touch on party") },
-                              /*C*/ { NextAction("melee", 10.0f) });
+                              /*P*/ {NextAction("caster form")},
+                              /*A*/ {NextAction("healing touch on party")},
+                              /*C*/ {NextAction("melee", 10.0f)});
     }
 
     static ActionNode* rejuvenation_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("rejuvenation on party",
-                              /*P*/ { NextAction("caster form") },
+                              /*P*/ {NextAction("caster form")},
                               /*A*/ {},
                               /*C*/ {});
     }
@@ -63,7 +63,7 @@ private:
     static ActionNode* healing_touch_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("healing touch on party",
-                              /*P*/ { NextAction("caster form") },
+                              /*P*/ {NextAction("caster form")},
                               /*A*/ {},
                               /*C*/ {});
     }

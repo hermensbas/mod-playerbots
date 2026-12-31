@@ -125,8 +125,8 @@ public:
     MindFreezeOnEnemyHealerTrigger(PlayerbotAI* botAI) : InterruptEnemyHealerTrigger(botAI, "mind freeze") {}
 };
 
-// The enemy comes to the bot, and not the bot to the others next to it. In a group only against players, because it is a
-// taunt too.
+// The enemy comes to the bot, and not the bot to the others next to it. In a group only against players, because it is
+// a taunt too.
 class DeathGripTrigger : public SpellCanBeCastTrigger
 {
 public:

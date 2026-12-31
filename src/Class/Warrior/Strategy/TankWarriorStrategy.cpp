@@ -26,94 +26,76 @@ public:
 private:
     static ActionNode* heroic_throw_taunt(PlayerbotAI* /*botAI*/)
     {
-        return new ActionNode(
-            "heroic throw",
-            /*P*/ {},
-            /*A*/ { NextAction("shield slam") },
-            /*C*/ {}
-        );
+        return new ActionNode("heroic throw",
+                              /*P*/ {},
+                              /*A*/ {NextAction("shield slam")},
+                              /*C*/ {});
     }
 
     static ActionNode* heroic_throw_on_snare_target(PlayerbotAI* /*botAI*/)
     {
-        return new ActionNode(
-            "heroic throw on snare target",
-            /*P*/ {},
-            /*A*/ { NextAction("taunt on snare target") },
-            /*C*/ {}
-        );
+        return new ActionNode("heroic throw on snare target",
+                              /*P*/ {},
+                              /*A*/ {NextAction("taunt on snare target")},
+                              /*C*/ {});
     }
 
     static ActionNode* last_stand(PlayerbotAI* /*botAI*/)
     {
-        return new ActionNode(
-            "last stand",
-            /*P*/ {},
-            /*A*/ { NextAction("intimidating shout") },
-            /*C*/ {}
-        );
+        return new ActionNode("last stand",
+                              /*P*/ {},
+                              /*A*/ {NextAction("intimidating shout")},
+                              /*C*/ {});
     }
 
     static ActionNode* devastate(PlayerbotAI* /*botAI*/)
     {
-        return new ActionNode(
-            "devastate",
-            /*P*/ {},
-            /*A*/ { NextAction("sunder armor") },
-            /*C*/ {}
-        );
+        return new ActionNode("devastate",
+                              /*P*/ {},
+                              /*A*/ {NextAction("sunder armor")},
+                              /*C*/ {});
     }
 
     static ActionNode* sunder_armor(PlayerbotAI* /*botAI*/)
     {
-        return new ActionNode(
-            "sunder armor",
-            /*P*/ {},
-            /*A*/ { NextAction("melee") },
-            /*C*/ {}
-        );
+        return new ActionNode("sunder armor",
+                              /*P*/ {},
+                              /*A*/ {NextAction("melee")},
+                              /*C*/ {});
     }
 
     static ActionNode* charge(PlayerbotAI* /*botAI*/)
     {
-        return new ActionNode(
-            "charge",
-            /*P*/ {},
-            /*A*/ { NextAction("intercept"), NextAction("reach melee") },
-            /*C*/ {}
-        );
+        return new ActionNode("charge",
+                              /*P*/ {},
+                              /*A*/ {NextAction("intercept"), NextAction("reach melee")},
+                              /*C*/ {});
     }
 
     // From cmangos, but only with Warbringer: then it works in Defensive Stance. The tank never leaves that one for it.
     static ActionNode* intercept(PlayerbotAI* /*botAI*/)
     {
-        return new ActionNode(
-            "intercept",
-            /*P*/ {},
-            /*A*/ {},
-            /*C*/ {}
-        );
+        return new ActionNode("intercept",
+                              /*P*/ {},
+                              /*A*/ {},
+                              /*C*/ {});
     }
 
     static ActionNode* taunt(PlayerbotAI* /*botAI*/)
     {
-        return new ActionNode(
-            "taunt",
-            /*P*/ {},
-            /*A*/ { NextAction("mocking blow"), NextAction("heroic throw taunt") },
-            /*C*/ {}
-        );
+        return new ActionNode("taunt",
+                              /*P*/ {},
+                              /*A*/ {NextAction("mocking blow"), NextAction("heroic throw taunt")},
+                              /*C*/ {});
     }
 
     // In Wrath of the Lich King it works in Defensive Stance too.
     static ActionNode* mocking_blow(PlayerbotAI* /*botAI*/)
     {
-        return new ActionNode(
-            "mocking blow",
-            /*P*/ {},
-            /*A*/ {},
-            /*C*/ {}
-        );
+        return new ActionNode("mocking blow",
+                              /*P*/ {},
+                              /*A*/ {},
+                              /*C*/ {});
     }
 };
 
@@ -124,238 +106,47 @@ TankWarriorStrategy::TankWarriorStrategy(PlayerbotAI* botAI) : GenericWarriorStr
 
 std::vector<NextAction> TankWarriorStrategy::getDefaultActions()
 {
-    return {
-        NextAction("devastate", ACTION_DEFAULT + 0.3f),
-        NextAction("revenge", ACTION_DEFAULT + 0.2f),
-        NextAction("demoralizing shout", ACTION_DEFAULT + 0.1f),
-        NextAction("melee", ACTION_DEFAULT)
-    };
+    return {NextAction("devastate", ACTION_DEFAULT + 0.3f), NextAction("revenge", ACTION_DEFAULT + 0.2f),
+            NextAction("demoralizing shout", ACTION_DEFAULT + 0.1f), NextAction("melee", ACTION_DEFAULT)};
 }
 
 void TankWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     GenericWarriorStrategy::InitTriggers(triggers);
 
-    triggers.push_back(
-        new TriggerNode(
-            "vigilance",
-            {
-                NextAction("vigilance", ACTION_HIGH + 7)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "enemy out of melee",
-            {
-                NextAction("heroic throw", ACTION_MOVE + 11),
-                NextAction("charge", ACTION_MOVE + 10)
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode("vigilance", {NextAction("vigilance", ACTION_HIGH + 7)}));
+    triggers.push_back(new TriggerNode(
+        "enemy out of melee", {NextAction("heroic throw", ACTION_MOVE + 11), NextAction("charge", ACTION_MOVE + 10)}));
 
+    triggers.push_back(new TriggerNode("thunder clap and rage", {NextAction("thunder clap", ACTION_MOVE + 11)}));
+    triggers.push_back(new TriggerNode("defensive stance", {NextAction("defensive stance", ACTION_HIGH + 9)}));
+    triggers.push_back(new TriggerNode("commanding shout", {NextAction("commanding shout", ACTION_HIGH + 8)}));
+    triggers.push_back(new TriggerNode("battle shout", {NextAction("battle shout", ACTION_HIGH + 7)}));
+    triggers.push_back(new TriggerNode("bloodrage", {NextAction("bloodrage", ACTION_HIGH + 2)}));
+    triggers.push_back(new TriggerNode("sunder armor", {NextAction("devastate", ACTION_HIGH + 2)}));
+    triggers.push_back(new TriggerNode("light rage available", {NextAction("shield slam", ACTION_HIGH + 2.5f)}));
+    triggers.push_back(new TriggerNode("medium rage available", {NextAction("devastate", ACTION_HIGH + 1)}));
+    triggers.push_back(new TriggerNode("shield block", {NextAction("shield block", ACTION_INTERRUPT + 1)}));
+    triggers.push_back(new TriggerNode("revenge", {NextAction("revenge", ACTION_HIGH + 2)}));
+    triggers.push_back(new TriggerNode("disarm", {NextAction("disarm", ACTION_HIGH + 1)}));
+    triggers.push_back(new TriggerNode("lose aggro", {NextAction("taunt", ACTION_DISPEL + 5)}));
+    triggers.push_back(new TriggerNode("protect party member", {NextAction("intervene", ACTION_EMERGENCY)}));
     triggers.push_back(
-        new TriggerNode(
-            "thunder clap and rage",
-            {
-                NextAction("thunder clap", ACTION_MOVE + 11)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "defensive stance",
-            {
-                NextAction("defensive stance", ACTION_HIGH + 9)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "commanding shout",
-            {
-                NextAction("commanding shout", ACTION_HIGH + 8)
-            }
-        )
-    );
-    triggers.push_back(new TriggerNode("battle shout", { NextAction("battle shout", ACTION_HIGH + 7) }));
-    triggers.push_back(
-        new TriggerNode(
-            "bloodrage",
-            {
-                NextAction("bloodrage", ACTION_HIGH + 2)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "sunder armor",
-            {
-                NextAction("devastate", ACTION_HIGH + 2)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "light rage available",
-            {
-                NextAction("shield slam", ACTION_HIGH + 2.5f)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "medium rage available",
-            {
-                NextAction("devastate", ACTION_HIGH + 1)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "shield block",
-            {
-                NextAction("shield block", ACTION_INTERRUPT + 1)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "revenge",
-            {
-                NextAction("revenge", ACTION_HIGH + 2)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "disarm",
-            {
-                NextAction("disarm", ACTION_HIGH + 1)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "lose aggro",
-            {
-                NextAction("taunt", ACTION_DISPEL + 5)
-            }
-        )
-    );
-    triggers.push_back(new TriggerNode("protect party member", { NextAction("intervene", ACTION_EMERGENCY) }));
-    triggers.push_back(
-        new TriggerNode(
-            "taunt on snare target",
-            {
-                NextAction("heroic throw on snare target", ACTION_INTERRUPT)
-            }
-        )
-    );
+        new TriggerNode("taunt on snare target", {NextAction("heroic throw on snare target", ACTION_INTERRUPT)}));
     // Above all strikes, as in cmangos. There it waits for critical health.
+    triggers.push_back(new TriggerNode("low health", {NextAction("shield wall", ACTION_EMERGENCY + 1)}));
+    triggers.push_back(new TriggerNode("critical health", {NextAction("last stand", ACTION_EMERGENCY + 3),
+                                                           NextAction("enraged regeneration", ACTION_EMERGENCY + 2)}));
+    triggers.push_back(new TriggerNode("high aoe", {NextAction("challenging shout", ACTION_HIGH + 3)}));
+    triggers.push_back(new TriggerNode("concussion blow", {NextAction("concussion blow", ACTION_INTERRUPT)}));
+    triggers.push_back(new TriggerNode("shield bash", {NextAction("shield bash", ACTION_INTERRUPT)}));
     triggers.push_back(
-        new TriggerNode(
-            "low health",
-            {
-                NextAction("shield wall", ACTION_EMERGENCY + 1)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "critical health",
-            {
-                NextAction("last stand", ACTION_EMERGENCY + 3),
-                NextAction("enraged regeneration", ACTION_EMERGENCY + 2)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "high aoe",
-            {
-                NextAction("challenging shout", ACTION_HIGH + 3)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "concussion blow",
-            {
-                NextAction("concussion blow", ACTION_INTERRUPT)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "shield bash",
-            {
-                NextAction("shield bash", ACTION_INTERRUPT)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "shield bash on enemy healer",
-            {
-                NextAction("shield bash on enemy healer", ACTION_INTERRUPT)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "spell reflection",
-            {
-                NextAction("spell reflection", ACTION_INTERRUPT + 1)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "victory rush",
-            {
-                NextAction("victory rush", ACTION_INTERRUPT)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "sword and board",
-            {
-                NextAction("shield slam", ACTION_INTERRUPT)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "rend",
-            {
-                NextAction("rend", ACTION_NORMAL + 1)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-        "rend on attacker",
-            {
-                NextAction("rend on attacker", ACTION_NORMAL + 1)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "high rage available",
-            {
-                NextAction("heroic strike", ACTION_HIGH)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "medium rage available",
-            {
-                NextAction("thunder clap", ACTION_HIGH + 1)
-            }
-        )
-    );
+        new TriggerNode("shield bash on enemy healer", {NextAction("shield bash on enemy healer", ACTION_INTERRUPT)}));
+    triggers.push_back(new TriggerNode("spell reflection", {NextAction("spell reflection", ACTION_INTERRUPT + 1)}));
+    triggers.push_back(new TriggerNode("victory rush", {NextAction("victory rush", ACTION_INTERRUPT)}));
+    triggers.push_back(new TriggerNode("sword and board", {NextAction("shield slam", ACTION_INTERRUPT)}));
+    triggers.push_back(new TriggerNode("rend", {NextAction("rend", ACTION_NORMAL + 1)}));
+    triggers.push_back(new TriggerNode("rend on attacker", {NextAction("rend on attacker", ACTION_NORMAL + 1)}));
+    triggers.push_back(new TriggerNode("high rage available", {NextAction("heroic strike", ACTION_HIGH)}));
+    triggers.push_back(new TriggerNode("medium rage available", {NextAction("thunder clap", ACTION_HIGH + 1)}));
 }

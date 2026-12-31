@@ -33,19 +33,19 @@ public:
 private:
     enum class Priority : uint8
     {
-        WITH_PLAYER,        // its master or a member of its group is a player
-        NEAR_PLAYER,        // within BotActiveAloneForce.WhenInRadius
+        WITH_PLAYER,  // its master or a member of its group is a player
+        NEAR_PLAYER,  // within BotActiveAloneForce.WhenInRadius
         BATTLEGROUND,
         INSTANCE,
         COMBAT,
         BATTLEGROUND_QUEUE,
         LFG_QUEUE,
-        AROUND_PLAYER,      // just out of sight of a player, or in the same zone (ForceWhenInZone)
-        FORCED,             // same map, friend or guild of a player, guild orders (the other ForceWhen settings)
-        FLYING,             // on its own mount: a flight has many parts
-        WOKEN_UP,           // for a flight, a ship or a portal on its way (WakeUp)
-        NO_PATH,            // has no way to go on, so it may choose something to do (EnableMinimalMove)
-        EMPTY_SERVER,       // no player is online
+        AROUND_PLAYER,  // just out of sight of a player, or in the same zone (ForceWhenInZone)
+        FORCED,         // same map, friend or guild of a player, guild orders (the other ForceWhen settings)
+        FLYING,         // on its own mount: a flight has many parts
+        WOKEN_UP,       // for a flight, a ship or a portal on its way (WakeUp)
+        NO_PATH,        // has no way to go on, so it may choose something to do (EnableMinimalMove)
+        EMPTY_SERVER,   // no player is online
         PLAYER_ZONE,
         PLAYER_MAP,
         OTHER_MAP

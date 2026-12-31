@@ -50,7 +50,7 @@ std::vector<uint32> WorldBuffAction::NeedWorldBuffs(Unit* unit)
     // If this is a druid in the Feral tab, decide Bear vs. Cat
     if (botClass == CLASS_DRUID && tab == 1)  // 1 = feral
     {
-        bool isBear = bot->HasTalent(16931, bot->GetActiveSpec()); // Thick Hide rank 3
+        bool isBear = bot->HasTalent(16931, bot->GetActiveSpec());  // Thick Hide rank 3
         if (!isBear)
         {
             // If not bear, then treat it as "cat" spec = 3
@@ -62,7 +62,7 @@ std::vector<uint32> WorldBuffAction::NeedWorldBuffs(Unit* unit)
     // If this is a Death Knight in the Blood tab, decide Tank vs. DPS
     if (botClass == CLASS_DEATH_KNIGHT && tab == 0)  // 0 = Blood
     {
-        bool isTank = bot->HasTalent(55226, bot->GetActiveSpec()); // Blade Barrier rank 5
+        bool isTank = bot->HasTalent(55226, bot->GetActiveSpec());  // Blade Barrier rank 5
         if (!isTank)
         {
             // If not tank, then treat it as DPS spec = 3

@@ -59,7 +59,8 @@ protected:
     // context such as RPG status and target name. Optional `extra`
     // is appended verbatim (use it to attach hop labels like
     // "node:Stormwind innkeeper" or fallback reasons).
-    virtual void EmitDebugMove(char const* method, char const* generator, float x, float y, float z, char const* extra = nullptr);
+    virtual void EmitDebugMove(char const* method, char const* generator, float x, float y, float z,
+                               char const* extra = nullptr);
 
     bool JumpTo(uint32 mapId, float x, float y, float z, MovementPriority priority = MovementPriority::MOVEMENT_NORMAL);
     // Jump down a ledge when that makes the way to `dest` much shorter, or first go to the edge.
@@ -120,7 +121,8 @@ protected:
     void RecordFlee(Position const& pos, float radius, float angle);
     bool CheckLastFlee(float curAngle, std::list<FleeInfo>& infoList);
 
-    PathResult GeneratePath(float x, float y, float z, uint32 acceptMask = DEFAULT_PATH_ACCEPT_MASK, bool forceDestination = false);
+    PathResult GeneratePath(float x, float y, float z, uint32 acceptMask = DEFAULT_PATH_ACCEPT_MASK,
+                            bool forceDestination = false);
 
     // A trip of any length, also to another continent; MoveTo2 of cmangos, where each move is one. The way goes over
     // the travel nodes, with flights, ships, lifts and portals. The bot does not think until the end of the move or
@@ -132,8 +134,8 @@ protected:
     // the same destination; otherwise picks node-graph routing for cross-map /
     // long-distance and navmesh routing otherwise. Returns an EMPTY path on
     // pathfinding failure (never fabricates a 1-point path).
-    TravelPath ResolveMovePath(WorldPosition const& startPosition, WorldPosition const& endPosition,
-                               Unit* mover, LastMovement& lastMove);
+    TravelPath ResolveMovePath(WorldPosition const& startPosition, WorldPosition const& endPosition, Unit* mover,
+                               LastMovement& lastMove);
     // Plays back the already-computed point path with MoveSplinePath
     // (usePath=true) to avoid the engine re-generating it and freezing the bot.
     // False when no point of the path can be reached: nothing was sent.
@@ -166,9 +168,7 @@ private:
 class FleeAction : public MovementAction
 {
 public:
-    FleeAction(PlayerbotAI* botAI) : MovementAction(botAI, "flee")
-    {
-    }
+    FleeAction(PlayerbotAI* botAI) : MovementAction(botAI, "flee") {}
 
     bool Execute(Event event) override;
     bool isUseful() override;
@@ -277,8 +277,9 @@ class BossRearFlankAction : public RearFlankAction
 public:
     BossRearFlankAction(PlayerbotAI* botAI, std::string bossName, float distance = 0.0f, float minAngle = ANGLE_90_DEG,
                         float maxAngle = ANGLE_120_DEG)
-        : RearFlankAction(botAI, distance, minAngle, maxAngle, bossName + " rear flank"),
-          bossName(std::move(bossName)) {}
+        : RearFlankAction(botAI, distance, minAngle, maxAngle, bossName + " rear flank"), bossName(std::move(bossName))
+    {
+    }
 
     Unit* GetTarget() override;
 

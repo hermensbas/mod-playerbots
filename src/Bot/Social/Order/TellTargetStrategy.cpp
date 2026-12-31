@@ -9,6 +9,5 @@
 
 void TellTargetStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(
-        new TriggerNode("target changed", { NextAction("tell target", 51.0f) }));
+    triggers.push_back(new TriggerNode("target changed", {NextAction("tell target", 51.0f)}));
 }

@@ -106,11 +106,7 @@ bool CanReadBuild(Player const* player, Player* member)
 }
 
 std::vector<std::string> PlayerbotAI::dispel_whitelist = {
-    "mutating injection",
-    "frostbolt",
-    "dreamless sleep",
-    "greater dreamless sleep",
-    "major dreamless sleep",
+    "mutating injection", "frostbolt", "dreamless sleep", "greater dreamless sleep", "major dreamless sleep",
 };
 
 std::vector<std::string>& split(std::string const s, char delim, std::vector<std::string>& elems);
@@ -405,8 +401,7 @@ void PlayerbotAI::UpdateAI(uint32 elapsed, bool minimal)
     YieldThread(bot, GetReactDelay());
 
     if (uint32 const timeLeft = GetMoveTimeLeft(); timeLeft && !bot->IsInCombat() && !_isWaiting)
-        nextAICheckDelay =
-            std::min(nextAICheckDelay, timeLeft > NEXT_PART_TIME ? timeLeft - NEXT_PART_TIME : timeLeft);
+        nextAICheckDelay = std::min(nextAICheckDelay, timeLeft > NEXT_PART_TIME ? timeLeft - NEXT_PART_TIME : timeLeft);
 }
 
 bool PlayerbotAI::HasCheat(BotCheatMask mask)
@@ -737,11 +732,10 @@ void PlayerbotAI::UpdateAIGroupMaster()
                 botAI->ChangeStrategy(std::string("+") + sPlayerbotAIConfig.GetFollowStrategy(), BOT_STATE_NON_COMBAT);
 
                 if (botAI->GetMaster() == botAI->GetGroupLeader())
-                    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                        "hello_follow", "Hello, I follow you!", {}));
+                    botAI->TellMaster(
+                        PlayerbotTextMgr::instance().GetBotTextOrDefault("hello_follow", "Hello, I follow you!", {}));
                 else
-                    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                        "hello", "Hello!", {}));
+                    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("hello", "Hello!", {}));
             }
             else
             {
@@ -754,7 +748,6 @@ void PlayerbotAI::UpdateAIGroupMaster()
 
 void PlayerbotAI::UpdateAIInternal([[maybe_unused]] uint32 elapsed, bool minimal)
 {
-
     if (!bot || !bot->GetSession())
         return;
 
@@ -762,7 +755,7 @@ void PlayerbotAI::UpdateAIInternal([[maybe_unused]] uint32 elapsed, bool minimal
         return;
 
     if (!bot->GetMap())
-        return; // instances are created and destroyed on demand
+        return;  // instances are created and destroyed on demand
 
     PerfMonitorOperation pmo("PlayerbotAI::UpdateAIInternal", bot->GetMapId());
 
@@ -818,17 +811,17 @@ void PlayerbotAI::LogStandingStill()
 
     stillSince = getMSTime();
     auto const* doQuest = std::get_if<NewRpgInfo::DoQuest>(&rpgInfo.data);
-    Unit* target = aiObjectContext->GetValue<Unit*>(currentState == BOT_STATE_COMBAT ? "current target" : "grind target")
-                       ->Get();
-    LOG_DEBUG("playerbots", "[Still] {} (level {}) has not moved for {} minutes at ({:.0f},{:.0f},{:.0f}) map {}: "
-              "{}, status {}, {}% health, last action {}, quest {}, {}, target {} at {:.0f} yards, last failed attack: {}",
-              bot->GetName(), bot->GetLevel(),
-              time / (MINUTE * IN_MILLISECONDS), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
-              bot->GetMapId(), currentState == BOT_STATE_COMBAT ? "in a fight" : "not in a fight",
-              uint32(rpgInfo.GetStatus()), uint32(bot->GetHealthPct()),
-              currentEngine ? currentEngine->GetLastSuccess() : "none", doQuest ? doQuest->questId : 0,
-              rpgInfo.questStep, target ? target->GetName() : "none", target ? bot->GetDistance(target) : 0.0f,
-              rpgInfo.attackFailure);
+    Unit* target =
+        aiObjectContext->GetValue<Unit*>(currentState == BOT_STATE_COMBAT ? "current target" : "grind target")->Get();
+    LOG_DEBUG(
+        "playerbots",
+        "[Still] {} (level {}) has not moved for {} minutes at ({:.0f},{:.0f},{:.0f}) map {}: "
+        "{}, status {}, {}% health, last action {}, quest {}, {}, target {} at {:.0f} yards, last failed attack: {}",
+        bot->GetName(), bot->GetLevel(), time / (MINUTE * IN_MILLISECONDS), bot->GetPositionX(), bot->GetPositionY(),
+        bot->GetPositionZ(), bot->GetMapId(), currentState == BOT_STATE_COMBAT ? "in a fight" : "not in a fight",
+        uint32(rpgInfo.GetStatus()), uint32(bot->GetHealthPct()),
+        currentEngine ? currentEngine->GetLastSuccess() : "none", doQuest ? doQuest->questId : 0, rpgInfo.questStep,
+        target ? target->GetName() : "none", target ? bot->GetDistance(target) : 0.0f, rpgInfo.attackFailure);
 }
 
 bool PlayerbotAI::IsOrderWaiting(Trigger* trigger)
@@ -959,8 +952,8 @@ void PlayerbotAI::HandleCommand(uint32 type, std::string const& text, Player& fr
 
     // Security gate for all commands, including "debug" (same rule as the Player* overload).
     if (!IsAllowedCommand(filtered, &fromPlayer) &&
-        !GetSecurity()->CheckLevelFor(PlayerbotSecurityLevel::PLAYERBOT_SECURITY_ALLOW_ALL,
-                                      type != CHAT_MSG_WHISPER, &fromPlayer))
+        !GetSecurity()->CheckLevelFor(PlayerbotSecurityLevel::PLAYERBOT_SECURITY_ALLOW_ALL, type != CHAT_MSG_WHISPER,
+                                      &fromPlayer))
         return;
 
     if (filtered.substr(0, 6) == "debug ")
@@ -1261,8 +1254,7 @@ void PlayerbotAI::Reset(bool full)
     {
         WorldPackets::Character::LogoutCancel data = WorldPacket(CMSG_LOGOUT_CANCEL);
         bot->GetSession()->HandleLogoutCancelOpcode(data);
-        TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "logout_cancel", "Logout cancelled!", {}));
+        TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("logout_cancel", "Logout cancelled!", {}));
     }
 
     // As in cmangos: a fight that takes this long does not end by itself, for example with a creature that
@@ -1386,8 +1378,8 @@ void PlayerbotAI::HandleCommand(uint32 type, std::string const text, Player* fro
     // channel all bots of the server would answer.
     bool const isQuestion = type == CHAT_MSG_WHISPER && sRandomPlayerbotMgr.IsRandomBot(bot) &&
                             (text == "who" || text.starts_with("who ") || text == "where" || text.starts_with("wts "));
-    if (!isQuestion && !GetSecurity()->CheckLevelFor(PLAYERBOT_SECURITY_INVITE, type != CHAT_MSG_WHISPER, fromPlayer,
-                                                     isForOtherGroup))
+    if (!isQuestion &&
+        !GetSecurity()->CheckLevelFor(PLAYERBOT_SECURITY_INVITE, type != CHAT_MSG_WHISPER, fromPlayer, isForOtherGroup))
         return;
 
     if (type == CHAT_MSG_ADDON)
@@ -1511,8 +1503,8 @@ void PlayerbotAI::HandleCommand(uint32 type, std::string const text, Player* fro
         {
             if (type == CHAT_MSG_WHISPER)
             {
-                std::string message = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                    "bot_not_your_master", "You are not my master!", {});
+                std::string message = PlayerbotTextMgr::instance().GetBotTextOrDefault("bot_not_your_master",
+                                                                                       "You are not my master!", {});
                 bot->Whisper(message, LANG_UNIVERSAL, fromPlayer);
             }
             return;
@@ -1527,8 +1519,8 @@ void PlayerbotAI::HandleCommand(uint32 type, std::string const text, Player* fro
         {
             if (type == CHAT_MSG_WHISPER)
             {
-                std::string message = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                    "logout_start", "I'm logging out!", {});
+                std::string message =
+                    PlayerbotTextMgr::instance().GetBotTextOrDefault("logout_start", "I'm logging out!", {});
                 TellMaster(message);
             }
 
@@ -1555,8 +1547,8 @@ void PlayerbotAI::HandleCommand(uint32 type, std::string const text, Player* fro
 
         if (type == CHAT_MSG_WHISPER)
         {
-            std::string message = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "logout_cancel", "Logout cancelled!", {});
+            std::string message =
+                PlayerbotTextMgr::instance().GetBotTextOrDefault("logout_cancel", "Logout cancelled!", {});
             TellMaster(message);
         }
 
@@ -1577,12 +1569,15 @@ AiChat& PlayerbotAI::GetAiChat()
     return *_aiChat;
 }
 
-bool PlayerbotAI::IsTalkingToCreature() const { return _aiChat && _aiChat->IsTalking(); }
+bool PlayerbotAI::IsTalkingToCreature() const
+{
+    return _aiChat && _aiChat->IsTalking();
+}
 
 void PlayerbotAI::HandleHeardChat()
 {
-    listensToChat = (sPlayerbotAIConfig.RandomBotTalk || AiChat::IsUsedBy(this)) &&
-                    !HasStrategy("silent", BOT_STATE_NON_COMBAT);
+    listensToChat =
+        (sPlayerbotAIConfig.RandomBotTalk || AiChat::IsUsedBy(this)) && !HasStrategy("silent", BOT_STATE_NON_COMBAT);
 
     std::vector<WorldPacket> packets;
     {
@@ -1684,8 +1679,7 @@ bool PlayerbotAI::WantsToAnswer(std::string const& message, uint32 type, bool is
         return false;
 
     std::set<uint32> const itemIds = ChatHelper::ExtractAllItemIds(message);
-    if (sPlayerbotAIConfig.ToxicLinksRepliesChance &&
-        StringStartsWithI(message, sPlayerbotAIConfig.ToxicLinksPrefix) &&
+    if (sPlayerbotAIConfig.ToxicLinksRepliesChance && StringStartsWithI(message, sPlayerbotAIConfig.ToxicLinksPrefix) &&
         (!itemIds.empty() || !ChatHelper::ExtractAllQuestIds(message).empty()))
         return !urand(0, 50) && urand(1, 100) <= sPlayerbotAIConfig.ToxicLinksRepliesChance;
 
@@ -1709,8 +1703,8 @@ void PlayerbotAI::HandleBotOutgoingPacket(WorldPacket const& packet)
     if (!bot)
         return;
 
-    // "You will be saved to this instance", on the way into it. The core takes that as a yes after 60 seconds, and until
-    // then the bot may not loot.
+    // "You will be saved to this instance", on the way into it. The core takes that as a yes after 60 seconds, and
+    // until then the bot may not loot.
     if (packet.GetOpcode() == SMSG_INSTANCE_LOCK_WARNING_QUERY && !IsSelfBot(bot))
     {
         WorldPacket* answer = new WorldPacket(CMSG_INSTANCE_LOCK_RESPONSE, 1);
@@ -1786,8 +1780,8 @@ void PlayerbotAI::HandleBotOutgoingPacket(WorldPacket const& packet)
 
             return;
         }
-        case SMSG_FORCE_MOVE_ROOT:      // CMSG_FORCE_MOVE_ROOT_ACK
-        case SMSG_FORCE_MOVE_UNROOT:    // CMSG_FORCE_MOVE_UNROOT_ACK
+        case SMSG_FORCE_MOVE_ROOT:    // CMSG_FORCE_MOVE_ROOT_ACK
+        case SMSG_FORCE_MOVE_UNROOT:  // CMSG_FORCE_MOVE_UNROOT_ACK
         {
             // It can be about another unit, that the bot controls.
             WorldPacket p(packet);
@@ -1822,7 +1816,7 @@ void PlayerbotAI::HandleBotOutgoingPacket(WorldPacket const& packet)
 
             return;
         }
-        case SMSG_MOVE_KNOCK_BACK:      // CMSG_MOVE_KNOCK_BACK_ACK
+        case SMSG_MOVE_KNOCK_BACK:  // CMSG_MOVE_KNOCK_BACK_ACK
         {
             WorldPacket p(packet);
             p.rpos(0);
@@ -1894,10 +1888,11 @@ void PlayerbotAI::HandleBotOutgoingPacket(WorldPacket const& packet)
 
             float const time = 2.0f * verticalSpeed / float(Movement::gravity);
             G3D::Vector3 const way = bot->movespline->FinalDestination() - G3D::Vector3(bot->GetPosition());
-            LOG_DEBUG("playerbots", "[Knockback] {} at ({:.0f},{:.0f},{:.0f}) map {}: speed {:.1f}, up {:.1f}, goes "
-                      "{:.1f} of {:.1f} yards in {} of {:.0f} ms, {:.1f} down, {}, #{}", bot->GetName(),
-                      bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), bot->GetMapId(), horizontalSpeed,
-                      verticalSpeed, way.length(), time * horizontalSpeed, bot->movespline->Duration(),
+            LOG_DEBUG("playerbots",
+                      "[Knockback] {} at ({:.0f},{:.0f},{:.0f}) map {}: speed {:.1f}, up {:.1f}, goes "
+                      "{:.1f} of {:.1f} yards in {} of {:.0f} ms, {:.1f} down, {}, #{}",
+                      bot->GetName(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), bot->GetMapId(),
+                      horizontalSpeed, verticalSpeed, way.length(), time * horizontalSpeed, bot->movespline->Duration(),
                       time * IN_MILLISECONDS, -way.z, isRealArc ? "real arc" : "stops at the edge", counter);
             return;
         }
@@ -2036,8 +2031,8 @@ void PlayerbotAI::DoNextAction(bool min)
             uint32 dCount = aiObjectContext->GetValue<uint32>("death count")->Get();
             aiObjectContext->GetValue<uint32>("death count")->Set(++dCount);
 
-            // The count starts again when the bot gets experience. With each death in a row it chooses places of a lower
-            // level, as in cmangos (GetAreaLevelMax).
+            // The count starts again when the bot gets experience. With each death in a row it chooses places of a
+            // lower level, as in cmangos (GetAreaLevelMax).
         }
 
         aiObjectContext->GetValue<Unit*>("current target")->Set(nullptr);
@@ -2188,15 +2183,13 @@ std::vector<std::string> PlayerbotAI::GetStrategies(BotState type)
 
 void PlayerbotAI::ApplyInstanceStrategies(uint32 mapId, bool tellMaster)
 {
-    static const std::vector<std::string> allInstanceStrategies =
-    {
-        "aq20", "aq40", "blacktemple", "bwl", "gruulslair", "hyjal", "icc", "karazhan", "magtheridon",
-        "maraudon", "moltencore", "naxx", "onyxia", "rs", "ssc", "sunwell", "tbc-ac", "tbc-mech", "tbc-mgt",
-        "tbc-ramp", "tbc-seth", "tbc-ub", "tempestkeep", "ulduar", "voa", "wotlk-an", "wotlk-cos",
-        "wotlk-dtk", "wotlk-eoe", "wotlk-fos", "wotlk-gd", "wotlk-hol", "wotlk-hos", "wotlk-nex",
-        "wotlk-occ", "wotlk-ok", "wotlk-os", "wotlk-pos", "wotlk-toc", "wotlk-uk", "wotlk-up",
-        "wotlk-vh", "zulaman", "zulgurub"
-    };
+    static const std::vector<std::string> allInstanceStrategies = {
+        "aq20",        "aq40",      "blacktemple", "bwl",       "gruulslair", "hyjal",     "icc",         "karazhan",
+        "magtheridon", "maraudon",  "moltencore",  "naxx",      "onyxia",     "rs",        "ssc",         "sunwell",
+        "tbc-ac",      "tbc-mech",  "tbc-mgt",     "tbc-ramp",  "tbc-seth",   "tbc-ub",    "tempestkeep", "ulduar",
+        "voa",         "wotlk-an",  "wotlk-cos",   "wotlk-dtk", "wotlk-eoe",  "wotlk-fos", "wotlk-gd",    "wotlk-hol",
+        "wotlk-hos",   "wotlk-nex", "wotlk-occ",   "wotlk-ok",  "wotlk-os",   "wotlk-pos", "wotlk-toc",   "wotlk-uk",
+        "wotlk-up",    "wotlk-vh",  "zulaman",     "zulgurub"};
 
     for (std::string const& strat : allInstanceStrategies)
     {
@@ -2439,9 +2432,10 @@ bool PlayerbotAI::PlayEmote(uint32 emote)
     WorldPacket data(SMSG_TEXT_EMOTE);
     data << (TextEmotes)emote;
     data << EmoteAction::GetRandomEmoteVariant((TextEmotes)emote, bot);
-    data << ((master && (ServerFacade::instance().GetDistance2d(bot, master) < 30.0f) && urand(0, 1)) ? master->GetGUID()
-             : (bot->GetTarget() && urand(0, 1))                                            ? bot->GetTarget()
-                                                                                            : ObjectGuid::Empty);
+    data << ((master && (ServerFacade::instance().GetDistance2d(bot, master) < 30.0f) && urand(0, 1))
+                 ? master->GetGUID()
+             : (bot->GetTarget() && urand(0, 1)) ? bot->GetTarget()
+                                                 : ObjectGuid::Empty);
     bot->GetSession()->HandleTextEmoteOpcode(data);
 
     return false;
@@ -2458,7 +2452,10 @@ bool PlayerbotAI::ContainsStrategy(StrategyType type)
     return false;
 }
 
-bool PlayerbotAI::HasStrategy(std::string const name, BotState type) { return engines[type]->HasStrategy(name); }
+bool PlayerbotAI::HasStrategy(std::string const name, BotState type)
+{
+    return engines[type]->HasStrategy(name);
+}
 
 Strategy* PlayerbotAI::GetStrategy(std::string const name, BotState type)
 {
@@ -2525,7 +2522,10 @@ static bool IsRangedByBuild(Player* player)
     return true;
 }
 
-bool PlayerbotAI::IsMelee(Player* player, bool bySpec) { return !IsRanged(player, bySpec); }
+bool PlayerbotAI::IsMelee(Player* player, bool bySpec)
+{
+    return !IsRanged(player, bySpec);
+}
 
 bool PlayerbotAI::IsCaster(Player* player, bool bySpec)
 {
@@ -2591,8 +2591,8 @@ bool PlayerbotAI::IsAssistHealOfIndex(Player* player, uint8 index, bool indexLiv
 
     // If the player is an assistant, their index is just the number of assistants before them.
     // If they are a non-assistant, their index is shifted by the total number of assistants.
-    uint8 playerIndex = group->IsAssistant(player->GetGUID())
-        ? assistantsBeforePlayer : (totalAssistants + nonAssistantsBeforePlayer);
+    uint8 playerIndex =
+        group->IsAssistant(player->GetGUID()) ? assistantsBeforePlayer : (totalAssistants + nonAssistantsBeforePlayer);
 
     return playerIndex == index;
 }
@@ -2644,8 +2644,8 @@ bool PlayerbotAI::IsAssistRangedDpsOfIndex(Player* player, uint8 index, bool ind
 
     // If the player is an assistant, their index is just the number of assistants before them.
     // If they are a non-assistant, their index is shifted by the total number of assistants.
-    uint8 playerIndex = group->IsAssistant(player->GetGUID())
-        ? assistantsBeforePlayer : (totalAssistants + nonAssistantsBeforePlayer);
+    uint8 playerIndex =
+        group->IsAssistant(player->GetGUID()) ? assistantsBeforePlayer : (totalAssistants + nonAssistantsBeforePlayer);
 
     return playerIndex == index;
 }
@@ -2999,13 +2999,25 @@ static bool HasRole(Player* player, StrategyType role, bool bySpec)
     }
 }
 
-bool PlayerbotAI::IsTank(Player* player, bool bySpec) { return HasRole(player, STRATEGY_TYPE_TANK, bySpec); }
+bool PlayerbotAI::IsTank(Player* player, bool bySpec)
+{
+    return HasRole(player, STRATEGY_TYPE_TANK, bySpec);
+}
 
-bool PlayerbotAI::IsHeal(Player* player, bool bySpec) { return HasRole(player, STRATEGY_TYPE_HEAL, bySpec); }
+bool PlayerbotAI::IsHeal(Player* player, bool bySpec)
+{
+    return HasRole(player, STRATEGY_TYPE_HEAL, bySpec);
+}
 
-bool PlayerbotAI::IsDps(Player* player, bool bySpec) { return HasRole(player, STRATEGY_TYPE_DPS, bySpec); }
+bool PlayerbotAI::IsDps(Player* player, bool bySpec)
+{
+    return HasRole(player, STRATEGY_TYPE_DPS, bySpec);
+}
 
-bool PlayerbotAI::IsRanged(Player* player, bool bySpec) { return HasRole(player, STRATEGY_TYPE_RANGED, bySpec); }
+bool PlayerbotAI::IsRanged(Player* player, bool bySpec)
+{
+    return HasRole(player, STRATEGY_TYPE_RANGED, bySpec);
+}
 
 ObjectGuid PlayerbotAI::GetMainTankGuid(Group* group, Player const* player)
 {
@@ -3031,13 +3043,13 @@ ObjectGuid PlayerbotAI::GetMainTankGuid(Group* group, Player const* player)
 
 bool PlayerbotAI::HasPlayer(Group const* group)
 {
-    return group && std::ranges::any_of(
-                        group->GetMemberSlots(),
-                        [](Group::MemberSlot const& slot)
-                        {
-                            uint32 const accountId = sCharacterCache->GetCharacterAccountIdByGuid(slot.guid);
-                            return accountId && !sPlayerbotAIConfig.IsInRandomAccountList(accountId);
-                        });
+    return group && std::ranges::any_of(group->GetMemberSlots(),
+                                        [](Group::MemberSlot const& slot)
+                                        {
+                                            uint32 const accountId =
+                                                sCharacterCache->GetCharacterAccountIdByGuid(slot.guid);
+                                            return accountId && !sPlayerbotAIConfig.IsInRandomAccountList(accountId);
+                                        });
 }
 
 bool PlayerbotAI::IsMainTank(Player* player)
@@ -3169,8 +3181,7 @@ bool PlayerbotAI::IsAssistTankOfIndex(Player* player, uint8 index, bool indexLiv
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
-        if (!member || (indexLivingOnly && !member->IsAlive()) || !IsTank(member) ||
-            member->GetGUID() == mainTankGuid)
+        if (!member || (indexLivingOnly && !member->IsAlive()) || !IsTank(member) || member->GetGUID() == mainTankGuid)
         {
             continue;
         }
@@ -3196,8 +3207,8 @@ bool PlayerbotAI::IsAssistTankOfIndex(Player* player, uint8 index, bool indexLiv
 
     // If the player is an assistant, their index is just the number of assistants before them.
     // If they are a non-assistant, their index is shifted by the total number of assistants.
-    uint8 playerIndex = group->IsAssistant(player->GetGUID())
-        ? assistantsBeforePlayer : (totalAssistants + nonAssistantsBeforePlayer);
+    uint8 playerIndex =
+        group->IsAssistant(player->GetGUID()) ? assistantsBeforePlayer : (totalAssistants + nonAssistantsBeforePlayer);
 
     return playerIndex == index;
 }
@@ -3936,8 +3947,8 @@ bool PlayerbotAI::CanCastSpell(uint32 spellid, Unit* target, bool checkHasSpell,
     if (!spellid)
         return false;
 
-    // Stunned, feared or confused, a bot can still cast a few spells: Blink, Divine Shield, Berserker Rage. cmangos has a
-    // list of them. Here the core decides (CheckCasterAuras).
+    // Stunned, feared or confused, a bot can still cast a few spells: Blink, Divine Shield, Berserker Rage. cmangos has
+    // a list of them. Here the core decides (CheckCasterAuras).
     bool const isControlled = bot->HasUnitState(UNIT_STATE_CONTROLLED);
     SpellInfo const* const controlledSpell = isControlled ? sSpellMgr->GetSpellInfo(spellid) : nullptr;
     bool const isForControlled =
@@ -3948,7 +3959,8 @@ bool PlayerbotAI::CanCastSpell(uint32 spellid, Unit* target, bool checkHasSpell,
     if (bot->HasUnitState(UNIT_STATE_LOST_CONTROL) && !isForControlled)
     {
         if (!sPlayerbotAIConfig.LogInGroupOnly || (bot->GetGroup() && HasGameClientMaster()))
-            LOG_DEBUG("playerbots", "Can cast spell failed. Unit state lost control. - spellid: {}, bot name: {}", spellid, bot->GetName());
+            LOG_DEBUG("playerbots", "Can cast spell failed. Unit state lost control. - spellid: {}, bot name: {}",
+                      spellid, bot->GetName());
 
         return false;
     }
@@ -3956,7 +3968,7 @@ bool PlayerbotAI::CanCastSpell(uint32 spellid, Unit* target, bool checkHasSpell,
     if (!target)
         target = bot;
 
-     if (!IsValidUnit(target))
+    if (!IsValidUnit(target))
         return false;
 
     if (Pet* pet = bot->GetPet())
@@ -3966,8 +3978,9 @@ bool PlayerbotAI::CanCastSpell(uint32 spellid, Unit* target, bool checkHasSpell,
     if (checkHasSpell && !bot->HasSpell(spellid))
     {
         if (!sPlayerbotAIConfig.LogInGroupOnly || (bot->GetGroup() && HasGameClientMaster()))
-            LOG_DEBUG("playerbots", "Can cast spell failed. Bot not has spell. - target name: {}, spellid: {}, bot name: {}",
-                target->GetName(), spellid, bot->GetName());
+            LOG_DEBUG("playerbots",
+                      "Can cast spell failed. Bot not has spell. - target name: {}, spellid: {}, bot name: {}",
+                      target->GetName(), spellid, bot->GetName());
 
         return false;
     }
@@ -3975,7 +3988,9 @@ bool PlayerbotAI::CanCastSpell(uint32 spellid, Unit* target, bool checkHasSpell,
     if (bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL) != nullptr)
     {
         if (!sPlayerbotAIConfig.LogInGroupOnly || (bot->GetGroup() && HasGameClientMaster()))
-            LOG_DEBUG("playerbots", "CanCastSpell() target name: {}, spellid: {}, bot name: {}, failed because has current channeled spell",
+            LOG_DEBUG(
+                "playerbots",
+                "CanCastSpell() target name: {}, spellid: {}, bot name: {}, failed because has current channeled spell",
                 target->GetName(), spellid, bot->GetName());
 
         return false;
@@ -3984,8 +3999,9 @@ bool PlayerbotAI::CanCastSpell(uint32 spellid, Unit* target, bool checkHasSpell,
     if (bot->GetSpellHistory()->HasCooldown(spellid))
     {
         if (!sPlayerbotAIConfig.LogInGroupOnly || (bot->GetGroup() && HasGameClientMaster()))
-            LOG_DEBUG("playerbots", "Can cast spell failed. Spell not has cooldown. - target name: {}, spellid: {}, bot name: {}",
-                target->GetName(), spellid, bot->GetName());
+            LOG_DEBUG("playerbots",
+                      "Can cast spell failed. Spell not has cooldown. - target name: {}, spellid: {}, bot name: {}",
+                      target->GetName(), spellid, bot->GetName());
 
         return false;
     }
@@ -3995,7 +4011,7 @@ bool PlayerbotAI::CanCastSpell(uint32 spellid, Unit* target, bool checkHasSpell,
     {
         if (!sPlayerbotAIConfig.LogInGroupOnly || (bot->GetGroup() && HasGameClientMaster()))
             LOG_DEBUG("playerbots", "Can cast spell failed. No spellInfo. - target name: {}, spellid: {}, bot name: {}",
-                target->GetName(), spellid, bot->GetName());
+                      target->GetName(), spellid, bot->GetName());
 
         return false;
     }
@@ -4003,7 +4019,9 @@ bool PlayerbotAI::CanCastSpell(uint32 spellid, Unit* target, bool checkHasSpell,
     if ((bot->GetShapeshiftForm() == FORM_FLIGHT || bot->GetShapeshiftForm() == FORM_FLIGHT_EPIC) && !bot->IsInCombat())
     {
         if (!sPlayerbotAIConfig.LogInGroupOnly || (bot->GetGroup() && HasGameClientMaster()))
-            LOG_DEBUG("playerbots", "Can cast spell failed. In flight form (not in combat). - target name: {}, spellid: {}, bot name: {}",
+            LOG_DEBUG(
+                "playerbots",
+                "Can cast spell failed. In flight form (not in combat). - target name: {}, spellid: {}, bot name: {}",
                 target->GetName(), spellid, bot->GetName());
 
         return false;
@@ -4015,7 +4033,7 @@ bool PlayerbotAI::CanCastSpell(uint32 spellid, Unit* target, bool checkHasSpell,
     {
         if (!sPlayerbotAIConfig.LogInGroupOnly || (bot->GetGroup() && HasGameClientMaster()))
             LOG_DEBUG("playerbots", "Casting time and bot is moving - target name: {}, spellid: {}, bot name: {}",
-                target->GetName(), spellid, bot->GetName());
+                      target->GetName(), spellid, bot->GetName());
 
         return false;
     }
@@ -4029,7 +4047,7 @@ bool PlayerbotAI::CanCastSpell(uint32 spellid, Unit* target, bool checkHasSpell,
             {
                 if (!sPlayerbotAIConfig.LogInGroupOnly || (bot->GetGroup() && HasGameClientMaster()))
                     LOG_DEBUG("playerbots", "target is immuned to spell - target name: {}, spellid: {}, bot name: {}",
-                        target->GetName(), spellid, bot->GetName());
+                              target->GetName(), spellid, bot->GetName());
 
                 return false;
             }
@@ -4040,7 +4058,7 @@ bool PlayerbotAI::CanCastSpell(uint32 spellid, Unit* target, bool checkHasSpell,
         {
             if (!sPlayerbotAIConfig.LogInGroupOnly || (bot->GetGroup() && HasGameClientMaster()))
                 LOG_DEBUG("playerbots", "target is out of sight distance - target name: {}, spellid: {}, bot name: {}",
-                    target->GetName(), spellid, bot->GetName());
+                          target->GetName(), spellid, bot->GetName());
 
             return false;
         }
@@ -4088,8 +4106,9 @@ bool PlayerbotAI::CanCastSpell(uint32 spellid, Unit* target, bool checkHasSpell,
             return true;
         default:
             if (!sPlayerbotAIConfig.LogInGroupOnly || (bot->GetGroup() && HasGameClientMaster()))
-                LOG_DEBUG("playerbots", "CanCastSpell Check Failed. - target name: {}, spellid: {}, bot name: {}, result: {}",
-                    target->GetName(), spellid, bot->GetName(), result);
+                LOG_DEBUG("playerbots",
+                          "CanCastSpell Check Failed. - target name: {}, spellid: {}, bot name: {}, result: {}",
+                          target->GetName(), spellid, bot->GetName(), result);
 
             return false;
     }
@@ -4385,8 +4404,8 @@ bool PlayerbotAI::CastSpell(uint32 spellId, Unit* target, Item* itemTarget)
         }
     }
 
-    // As in cmangos a bot stops to cast, but here only on the walk that it made for a spell on this target. One that runs
-    // out of a fire, or to its place, goes on.
+    // As in cmangos a bot stops to cast, but here only on the walk that it made for a spell on this target. One that
+    // runs out of a fire, or to its place, goes on.
     bool const isStandingSpell =
         spellInfo->IsChanneled() || spellInfo->IsAutoRepeatRangedSpell() || spellInfo->CalcCastTime(bot) > 0;
     if (isStandingSpell && bot->isMoving() && IsWalkToCastAt(target))
@@ -4967,7 +4986,7 @@ void PlayerbotAI::RequestSpellInterrupt()
 // The conditions of Spell::EffectInterruptCast (cmangos Unit::IsInterruptible).
 static bool CastsInterruptibleSpell(Unit* target)
 {
-    for (CurrentSpellTypes const type : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
+    for (CurrentSpellTypes const type : {CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL})
     {
         Spell const* current = target->GetCurrentSpell(type);
         if (!current || (current->getState() != SPELL_STATE_CASTING &&
@@ -5233,8 +5252,12 @@ bool PlayerbotAI::GivesThingsTo(Player* player)
            !sPlayerbotAIConfig.IsInRandomAccountList(bot->GetSession()->GetAccountId());
 }
 
-// True when the bot's master is driven by a player with a game client: a regular player (no bot AI) or a SelfBot player.
-bool PlayerbotAI::HasGameClientMaster() { return IsRealPlayer(master) || IsSelfBot(master); }
+// True when the bot's master is driven by a player with a game client: a regular player (no bot AI) or a SelfBot
+// player.
+bool PlayerbotAI::HasGameClientMaster()
+{
+    return IsRealPlayer(master) || IsSelfBot(master);
+}
 
 bool PlayerbotAI::HasFollowStrategy()
 {
@@ -5251,8 +5274,7 @@ bool PlayerbotAI::IsFarFromPlayer(float range)
         return false;
 
     MapEntry const* map = sMapStore.LookupEntry(master->GetMapId());
-    return map && !map->Instanceable() &&
-           (master->GetMapId() != bot->GetMapId() || bot->GetExactDist(master) > range);
+    return map && !map->Instanceable() && (master->GetMapId() != bot->GetMapId() || bot->GetExactDist(master) > range);
 }
 
 Player* PlayerbotAI::GetFollowTarget()
@@ -5390,13 +5412,25 @@ bool PlayerbotAI::AllowActivity(ActivityType activityType, bool checkNow)
     return _activity->IsAllowed(activityType, checkNow);
 }
 
-bool PlayerbotAI::IsActivityAllowedCached() const { return _activity->IsActive(); }
+bool PlayerbotAI::IsActivityAllowedCached() const
+{
+    return _activity->IsActive();
+}
 
-void PlayerbotAI::WakeUp() { _activity->WakeUp(); }
+void PlayerbotAI::WakeUp()
+{
+    _activity->WakeUp();
+}
 
-bool PlayerbotAI::HasRested() const { return _activity->HasRested(); }
+bool PlayerbotAI::HasRested() const
+{
+    return _activity->HasRested();
+}
 
-bool PlayerbotAI::IsOpposing(Player* player) { return IsOpposing(player->getRace(), bot->getRace()); }
+bool PlayerbotAI::IsOpposing(Player* player)
+{
+    return IsOpposing(player->getRace(), bot->getRace());
+}
 
 bool PlayerbotAI::IsOpposing(uint8 race1, uint8 race2)
 {
@@ -5935,7 +5969,10 @@ std::string const PlayerbotAI::HandleRemoteCommand(std::string const command)
     return out.str();
 }
 
-bool PlayerbotAI::HasSkill(SkillType skill) { return bot->HasSkill(skill) && bot->GetSkillValue(skill) > 0; }
+bool PlayerbotAI::HasSkill(SkillType skill)
+{
+    return bot->HasSkill(skill) && bot->GetSkillValue(skill) > 0;
+}
 
 // Kick reaches less far than Counterspell.
 bool PlayerbotAI::IsInSpellReach(std::string const& spell, Unit* target)
@@ -6053,13 +6090,14 @@ void PlayerbotAI::ForEachItemInInventory(std::function<bool(Item* item, ItemTemp
 Item* PlayerbotAI::FindItemInInventory(std::function<bool(ItemTemplate const*)> checkItem) const
 {
     Item* found = nullptr;
-    ForEachItemInInventory([&](Item* item, ItemTemplate const* proto) -> bool
-    {
-        if (!checkItem(proto))
-            return false;
-        found = item;
-        return true;
-    });
+    ForEachItemInInventory(
+        [&](Item* item, ItemTemplate const* proto) -> bool
+        {
+            if (!checkItem(proto))
+                return false;
+            found = item;
+            return true;
+        });
     return found;
 }
 
@@ -6096,8 +6134,7 @@ bool PlayerbotAI::HasUsableAmmo() const
 
     uint32 const ammoId = bot->GetUInt32Value(PLAYER_AMMO_ID);
     ItemTemplate const* ammo = ammoId ? sObjectMgr->GetItemTemplate(ammoId) : nullptr;
-    return ammo && ammo->Class == ITEM_CLASS_PROJECTILE && ammo->SubClass == neededAmmo &&
-           bot->HasItemCount(ammoId, 1);
+    return ammo && ammo->Class == ITEM_CLASS_PROJECTILE && ammo->SubClass == neededAmmo && bot->HasItemCount(ammoId, 1);
 }
 
 // Find Consumable
@@ -6113,29 +6150,31 @@ Item* PlayerbotAI::FindConsumable(uint32 itemId) const
 
 Item* PlayerbotAI::FindHighestRankPoison(bool deadly) const
 {
-    static std::vector<uint32> const deadlyPoisonIds = {
-        DEADLY_POISON_IX, DEADLY_POISON_VIII, DEADLY_POISON_VII, DEADLY_POISON_VI, DEADLY_POISON_V,
-        DEADLY_POISON_IV, DEADLY_POISON_III, DEADLY_POISON_II, DEADLY_POISON};
-    static std::vector<uint32> const instantPoisonIds = {
-        INSTANT_POISON_IX, INSTANT_POISON_VIII, INSTANT_POISON_VII, INSTANT_POISON_VI, INSTANT_POISON_V,
-        INSTANT_POISON_IV, INSTANT_POISON_III, INSTANT_POISON_II, INSTANT_POISON};
+    static std::vector<uint32> const deadlyPoisonIds = {DEADLY_POISON_IX,  DEADLY_POISON_VIII, DEADLY_POISON_VII,
+                                                        DEADLY_POISON_VI,  DEADLY_POISON_V,    DEADLY_POISON_IV,
+                                                        DEADLY_POISON_III, DEADLY_POISON_II,   DEADLY_POISON};
+    static std::vector<uint32> const instantPoisonIds = {INSTANT_POISON_IX,  INSTANT_POISON_VIII, INSTANT_POISON_VII,
+                                                         INSTANT_POISON_VI,  INSTANT_POISON_V,    INSTANT_POISON_IV,
+                                                         INSTANT_POISON_III, INSTANT_POISON_II,   INSTANT_POISON};
 
     std::vector<uint32> const& ids = deadly ? deadlyPoisonIds : instantPoisonIds;
     Item* best = nullptr;
     std::size_t bestRank = ids.size();
 
-    ForEachItemInInventory([&](Item* item, ItemTemplate const* proto) -> bool {
-        for (std::size_t rank = 0; rank < ids.size(); ++rank)
+    ForEachItemInInventory(
+        [&](Item* item, ItemTemplate const* proto) -> bool
         {
-            if (proto->ItemId == ids[rank] && rank < bestRank)
+            for (std::size_t rank = 0; rank < ids.size(); ++rank)
             {
-                best = item;
-                bestRank = rank;
-                break;
+                if (proto->ItemId == ids[rank] && rank < bestRank)
+                {
+                    best = item;
+                    bestRank = rank;
+                    break;
+                }
             }
-        }
-        return false;
-    });
+            return false;
+        });
 
     return best;
 }
@@ -6152,17 +6191,17 @@ Item* PlayerbotAI::FindOpenableItem() const
 
 namespace
 {
-    // Items like clams loot via an on-use SPELL_EFFECT_CREATE_RANDOM_ITEM spell, not ITEM_FLAG_HAS_LOOT.
-    bool IsCreateRandomItemSpell(uint32 spellId)
-    {
-        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
-        if (!spellInfo || spellInfo->Effects[0].Effect != SPELL_EFFECT_CREATE_RANDOM_ITEM)
-            return false;
+// Items like clams loot via an on-use SPELL_EFFECT_CREATE_RANDOM_ITEM spell, not ITEM_FLAG_HAS_LOOT.
+bool IsCreateRandomItemSpell(uint32 spellId)
+{
+    SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
+    if (!spellInfo || spellInfo->Effects[0].Effect != SPELL_EFFECT_CREATE_RANDOM_ITEM)
+        return false;
 
-        return spellInfo->TargetCreatureType == 0 && spellInfo->RequiresSpellFocus == 0 &&
-               spellInfo->CasterAuraState == 0 && spellInfo->TargetAuraState == 0 && spellInfo->MaxLevel == 0 &&
-               spellInfo->BaseLevel == 0;
-    }
+    return spellInfo->TargetCreatureType == 0 && spellInfo->RequiresSpellFocus == 0 &&
+           spellInfo->CasterAuraState == 0 && spellInfo->TargetAuraState == 0 && spellInfo->MaxLevel == 0 &&
+           spellInfo->BaseLevel == 0;
+}
 }
 
 Item* PlayerbotAI::FindOpenJunkItem() const
@@ -6238,9 +6277,9 @@ Item* PlayerbotAI::FindStoneFor(Item* weapon) const
 
     // The use spell's weapon mask decides fit; list is best-first.
     static const std::vector<uint32_t> uPrioritizedStoneIds = {
-        ADAMANTITE_SHARPENING_STONE, ADAMANTITE_WEIGHTSTONE, FEL_SHARPENING_STONE,   FEL_WEIGHTSTONE,
-        ELEMENTAL_SHARPENING_STONE,  DENSE_SHARPENING_STONE, DENSE_WEIGHTSTONE,      SOLID_SHARPENING_STONE,
-        SOLID_WEIGHTSTONE,           HEAVY_SHARPENING_STONE, HEAVY_WEIGHTSTONE,      COARSE_SHARPENING_STONE,
+        ADAMANTITE_SHARPENING_STONE, ADAMANTITE_WEIGHTSTONE, FEL_SHARPENING_STONE, FEL_WEIGHTSTONE,
+        ELEMENTAL_SHARPENING_STONE,  DENSE_SHARPENING_STONE, DENSE_WEIGHTSTONE,    SOLID_SHARPENING_STONE,
+        SOLID_WEIGHTSTONE,           HEAVY_SHARPENING_STONE, HEAVY_WEIGHTSTONE,    COARSE_SHARPENING_STONE,
         COARSE_WEIGHTSTONE,          ROUGH_SHARPENING_STONE, ROUGH_WEIGHTSTONE};
 
     uint32 const subclassBit = 1u << item_template->SubClass;
@@ -6265,8 +6304,7 @@ Item* PlayerbotAI::FindStoneFor(Item* weapon) const
             if (spellInfo->EquippedItemClass != -1 && spellInfo->EquippedItemClass != ITEM_CLASS_WEAPON)
                 continue;
 
-            fits = spellInfo->EquippedItemSubClassMask == 0 ||
-                   (spellInfo->EquippedItemSubClassMask & subclassBit) != 0;
+            fits = spellInfo->EquippedItemSubClassMask == 0 || (spellInfo->EquippedItemSubClassMask & subclassBit) != 0;
         }
 
         if (fits)
@@ -6625,7 +6663,10 @@ std::vector<std::pair<Quest const*, uint32>> PlayerbotAI::GetCurrentQuestsRequir
 }
 
 //  on self
-void PlayerbotAI::ImbueItem(Item* item) { ImbueItem(item, TARGET_FLAG_NONE, ObjectGuid::Empty); }
+void PlayerbotAI::ImbueItem(Item* item)
+{
+    ImbueItem(item, TARGET_FLAG_NONE, ObjectGuid::Empty);
+}
 
 //  item on unit
 void PlayerbotAI::ImbueItem(Item* item, Unit* target)
@@ -6716,12 +6757,14 @@ bool PlayerbotAI::IsAirborne(float height) const
     if (!bot->IsFreeFlying())
         return false;
 
-    float const ground =
-        bot->GetMapWaterOrGroundLevel(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+    float const ground = bot->GetMapWaterOrGroundLevel(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
     return ground <= INVALID_HEIGHT || bot->GetPositionZ() > ground + height;
 }
 
-bool PlayerbotAI::TouchesWater() const { return bot->GetLiquidData().Status & MAP_LIQUID_STATUS_IN_CONTACT; }
+bool PlayerbotAI::TouchesWater() const
+{
+    return bot->GetLiquidData().Status & MAP_LIQUID_STATUS_IN_CONTACT;
+}
 
 bool PlayerbotAI::LandMount()
 {
@@ -7410,7 +7453,10 @@ bool PlayerbotAI::IsQuestGiverBlocked(WorldPosition const& pos) const
                        [&](auto const& block) { return block.second > now && block.first == pos; });
 }
 
-void PlayerbotAI::MarkFreed(std::string const& trigger) { _freedAt[trigger] = time(nullptr); }
+void PlayerbotAI::MarkFreed(std::string const& trigger)
+{
+    _freedAt[trigger] = time(nullptr);
+}
 
 bool PlayerbotAI::WasFreedWithin(std::string const& trigger, time_t seconds) const
 {

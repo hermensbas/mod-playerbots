@@ -13,8 +13,9 @@ std::string DruidPullStrategy::GetPullActionName() const
     std::string const pullActionName = PullStrategy::GetPullActionName();
     std::string const actionName =
         botAI->HasSpell("faerie fire (feral)") &&
-            (botAI->HasStrategy("bear", BOT_STATE_COMBAT) || botAI->HasStrategy("cat", BOT_STATE_COMBAT))
-            ? "faerie fire (feral)" : pullActionName;
+                (botAI->HasStrategy("bear", BOT_STATE_COMBAT) || botAI->HasStrategy("cat", BOT_STATE_COMBAT))
+            ? "faerie fire (feral)"
+            : pullActionName;
 
     Unit* target = GetTarget();
     if (!target)

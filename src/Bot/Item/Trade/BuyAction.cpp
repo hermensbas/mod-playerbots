@@ -81,14 +81,14 @@ bool BuyAction::Execute(Event event)
             }
 
             std::sort(m_items_sorted.begin(), m_items_sorted.end(),
-                [&itemScores](VendorItem* i, VendorItem* j)
-                {
-                    auto const& score1 = itemScores.at(i->item);
-                    auto const& score2 = itemScores.at(j->item);
-                    if (score1.first != score2.first)
-                        return score1.first > score2.first;
-                    return score1.second > score2.second;
-                });
+                      [&itemScores](VendorItem* i, VendorItem* j)
+                      {
+                          auto const& score1 = itemScores.at(i->item);
+                          auto const& score2 = itemScores.at(j->item);
+                          if (score1.first != score2.first)
+                              return score1.first > score2.first;
+                          return score1.second > score2.second;
+                      });
 
             std::unordered_map<uint32, float> bestPurchasedItemScore;  // Track best item score per InventoryType
 

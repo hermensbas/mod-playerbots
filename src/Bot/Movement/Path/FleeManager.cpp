@@ -30,9 +30,9 @@ std::vector<FleeManager::Enemy> FleeManager::GetEnemies(PlayerbotAI* botAI) cons
 
         Creature* creature = unit->ToCreature();
         bool const canAttack = creature && !creature->GetVictim() && creature->IsHostileTo(bot);
-        enemies.push_back(
-            {unit, canAttack ? creature->GetAttackDistance(bot) + sPlayerbotAIConfig.FollowDistance : 0.0f,
-             bot->IsWithinLOSInMap(unit)});
+        enemies.push_back({unit,
+                           canAttack ? creature->GetAttackDistance(bot) + sPlayerbotAIConfig.FollowDistance : 0.0f,
+                           bot->IsWithinLOSInMap(unit)});
     }
 
     return enemies;
@@ -92,8 +92,8 @@ void FleeManager::calculatePossibleDestinations(std::vector<FleePoint*>& points)
     for (Enemy const& enemy : enemies)
         enemyOri.push_back(bot->GetAngle(enemy.unit));
 
-    float distIncrement = std::max(sPlayerbotAIConfig.FollowDistance,
-                                   (maxAllowedDistance - sPlayerbotAIConfig.TooCloseDistance) / 10.0f);
+    float distIncrement =
+        std::max(sPlayerbotAIConfig.FollowDistance, (maxAllowedDistance - sPlayerbotAIConfig.TooCloseDistance) / 10.0f);
     for (float dist = maxAllowedDistance; dist >= sPlayerbotAIConfig.TooCloseDistance; dist -= distIncrement)
     {
         float angleIncrement = std::max(M_PI / 20, M_PI / 4 / (1.0 + dist - sPlayerbotAIConfig.TooCloseDistance));
@@ -106,9 +106,9 @@ void FleeManager::calculatePossibleDestinations(std::vector<FleePoint*>& points)
                     continue;
 
                 float x = botPosX + cos(angle) * dist, y = botPosY + sin(angle) * dist, z = botPosZ + CONTACT_DISTANCE;
-                if (forceMaxDistance &&
-                    ServerFacade::instance().IsDistanceLessThan(ServerFacade::instance().GetDistance2d(bot, x, y),
-                                                      maxAllowedDistance - sPlayerbotAIConfig.TooCloseDistance))
+                if (forceMaxDistance && ServerFacade::instance().IsDistanceLessThan(
+                                            ServerFacade::instance().GetDistance2d(bot, x, y),
+                                            maxAllowedDistance - sPlayerbotAIConfig.TooCloseDistance))
                     continue;
 
                 BotPathGenerator::RaiseToHill(bot, x, y, z);
@@ -125,7 +125,7 @@ void FleeManager::calculatePossibleDestinations(std::vector<FleePoint*>& points)
                 calculateDistanceToCreatures(point, enemies);
 
                 if (ServerFacade::instance().IsDistanceGreaterOrEqualThan(point->minDistance - start.minDistance,
-                                                                sPlayerbotAIConfig.FollowDistance))
+                                                                          sPlayerbotAIConfig.FollowDistance))
                     points.push_back(point);
                 else
                     delete point;

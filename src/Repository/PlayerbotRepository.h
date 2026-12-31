@@ -54,8 +54,7 @@ private:
     bool LoadRows(PlayerbotAI* botAI, std::string const& prefix);
     void SaveRows(PlayerbotsDatabaseTransaction trans, PlayerbotAI* botAI, std::string const& prefix,
                   bool withStrategies = true);
-    void SaveValue(PlayerbotsDatabaseTransaction trans, uint32_t guid, std::string const key,
-                   std::string const value);
+    void SaveValue(PlayerbotsDatabaseTransaction trans, uint32_t guid, std::string const key, std::string const value);
     std::string const FormatStrategies(std::string const type, std::vector<std::string> strategies);
 };
 

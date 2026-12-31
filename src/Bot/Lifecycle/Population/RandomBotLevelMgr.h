@@ -65,9 +65,10 @@ private:
     int GetOrFlagPlayerBracket(Player* player);
     void RunLevelBracketsDistribution();
     void ProcessFactionDistribution(TeamId team, uint32 totalBots, std::vector<int>& actualCounts,
-        std::vector<std::vector<Player*>>& botsByRange);
+                                    std::vector<std::vector<Player*>>& botsByRange);
     void RedistributeSurplusBots(std::vector<Player*>& sourceBots, int fromRange, TeamId team,
-        std::vector<int>& actualCounts, std::vector<int> const& desiredCounts, std::vector<int> const& targetRanges);
+                                 std::vector<int>& actualCounts, std::vector<int> const& desiredCounts,
+                                 std::vector<int> const& targetRanges);
     bool ProcessPendingLevelReset();
 
     // Working copies, since dynamic distribution and the clamp/rebalance pass
@@ -80,12 +81,12 @@ private:
     std::vector<PendingResetEntry> _pendingLevelResets;
     std::vector<uint32> _socialFriendsList;
 
-    uint32 _bracketsTimer = 0; // distribution adjustments
-    uint32 _flaggedTimer = 0;  // pending reset checks
-    uint32 _resetsLeft = 0;    // how many bots can still get another level in this check
+    uint32 _bracketsTimer = 0;  // distribution adjustments
+    uint32 _flaggedTimer = 0;   // pending reset checks
+    uint32 _resetsLeft = 0;     // how many bots can still get another level in this check
 };
 
 // Registers the random bot level brackets world/player scripts.
 void AddSC_randombot_level_mgr();
 
-#endif // PLAYERBOTS_RANDOMBOTLEVELMGR_H
+#endif  // PLAYERBOTS_RANDOMBOTLEVELMGR_H

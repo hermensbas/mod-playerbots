@@ -87,7 +87,7 @@ public:
 
 void ForceRebuffStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(new TriggerNode("force rebuff pending", { NextAction("ready reply", 6.0f) }));
+    triggers.push_back(new TriggerNode("force rebuff pending", {NextAction("ready reply", 6.0f)}));
 }
 
 void ForceRebuffStrategy::InitMultipliers(std::vector<Multiplier*>& multipliers)

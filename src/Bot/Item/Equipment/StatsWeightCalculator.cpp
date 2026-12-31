@@ -23,8 +23,8 @@
 
 namespace
 {
-constexpr uint32 SPELL_MOLTEN_ARMOR_RANKS[] = { 30482, 43045, 43046 };
-constexpr uint32 SPELL_FEL_ARMOR_RANKS[] = { 28176, 28189, 47892, 47893 };
+constexpr uint32 SPELL_MOLTEN_ARMOR_RANKS[] = {30482, 43045, 43046};
+constexpr uint32 SPELL_FEL_ARMOR_RANKS[] = {28176, 28189, 47892, 47893};
 constexpr uint32 SPELL_CAREFUL_AIM = 34484;
 constexpr uint32 SPELL_HUNTER_VS_WILD = 56341;
 constexpr uint32 SPELL_ARMORED_TO_THE_TEETH = 61222;
@@ -446,10 +446,8 @@ void StatsWeightCalculator::GenerateBasicWeights(Player* player)
         stats_weights_[STATS_TYPE_EXPERTISE] += 2.0f;
         stats_weights_[STATS_TYPE_MELEE_DPS] += 8.5f;
     }
-    else if (cls == CLASS_WARLOCK ||
-             (cls == CLASS_MAGE && tab != MAGE_TAB_FIRE) ||
-             (cls == CLASS_PRIEST && tab == PRIEST_TAB_SHADOW) ||
-             (cls == CLASS_DRUID && tab == DRUID_TAB_BALANCE))
+    else if (cls == CLASS_WARLOCK || (cls == CLASS_MAGE && tab != MAGE_TAB_FIRE) ||
+             (cls == CLASS_PRIEST && tab == PRIEST_TAB_SHADOW) || (cls == CLASS_DRUID && tab == DRUID_TAB_BALANCE))
     {
         stats_weights_[STATS_TYPE_INTELLECT] += 0.3f;
         stats_weights_[STATS_TYPE_SPIRIT] += 0.6f;
@@ -490,8 +488,7 @@ void StatsWeightCalculator::GenerateBasicWeights(Player* player)
         stats_weights_[STATS_TYPE_CRIT] += 0.6f;
         stats_weights_[STATS_TYPE_HASTE] += 0.8f;
     }
-    else if ((cls == CLASS_PRIEST && tab != PRIEST_TAB_SHADOW) ||
-             (cls == CLASS_DRUID && tab == DRUID_TAB_RESTORATION))
+    else if ((cls == CLASS_PRIEST && tab != PRIEST_TAB_SHADOW) || (cls == CLASS_DRUID && tab == DRUID_TAB_RESTORATION))
     {
         stats_weights_[STATS_TYPE_INTELLECT] += 0.8f;
         stats_weights_[STATS_TYPE_SPIRIT] += 0.6f;
@@ -735,8 +732,7 @@ void StatsWeightCalculator::CalculateSocketBonus(Player* /*player*/, ItemTemplat
 
 bool StatsWeightCalculator::IsCasterWithShield() const
 {
-    return (cls == CLASS_PALADIN && tab == PALADIN_TAB_HOLY) ||
-           (cls == CLASS_SHAMAN && tab != SHAMAN_TAB_ENHANCEMENT);
+    return (cls == CLASS_PALADIN && tab == PALADIN_TAB_HOLY) || (cls == CLASS_SHAMAN && tab != SHAMAN_TAB_ENHANCEMENT);
 }
 
 void StatsWeightCalculator::CalculateItemTypePenalty(ItemTemplate const* proto)
@@ -784,7 +780,7 @@ void StatsWeightCalculator::CalculateItemTypePenalty(ItemTemplate const* proto)
             }
             // caster's main hand (cannot duel weapon but can equip two-hands stuff)
             if ((cls == CLASS_MAGE || cls == CLASS_PRIEST || cls == CLASS_WARLOCK || cls == CLASS_DRUID ||
-                (cls == CLASS_SHAMAN && !player_->CanDualWield())) &&
+                 (cls == CLASS_SHAMAN && !player_->CanDualWield())) &&
                 !IsCasterWithShield())
             {
                 weight_ *= 0.65;
@@ -953,9 +949,7 @@ float StatsWeightCalculator::ApplyPreferredSpecWeapons(ItemTemplate const* proto
     float weight = 2.0f;
 
     // Applies to mainhand, offhand, and ranged slots only.
-    if (slot != EQUIPMENT_SLOT_MAINHAND &&
-        slot != EQUIPMENT_SLOT_OFFHAND  &&
-        slot != EQUIPMENT_SLOT_RANGED)
+    if (slot != EQUIPMENT_SLOT_MAINHAND && slot != EQUIPMENT_SLOT_OFFHAND && slot != EQUIPMENT_SLOT_RANGED)
         return 1.0f;
 
     uint32 delay = proto->Delay;  // milliseconds
@@ -981,8 +975,8 @@ float StatsWeightCalculator::ApplyPreferredSpecWeapons(ItemTemplate const* proto
             if (tab == WARRIOR_TAB_ARMS)
             {
                 // Arms: slow 2H axes or polearms in mainhand only (Axe Specialization: +5% crit).
-                bool isAxeOrPolearm = (proto->SubClass == ITEM_SUBCLASS_WEAPON_AXE2 ||
-                                       proto->SubClass == ITEM_SUBCLASS_WEAPON_POLEARM);
+                bool isAxeOrPolearm =
+                    (proto->SubClass == ITEM_SUBCLASS_WEAPON_AXE2 || proto->SubClass == ITEM_SUBCLASS_WEAPON_POLEARM);
                 if (slot == EQUIPMENT_SLOT_MAINHAND && delay >= 3400 && isAxeOrPolearm)
                     return boost;
             }

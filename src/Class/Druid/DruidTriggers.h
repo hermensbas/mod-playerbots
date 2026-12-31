@@ -25,8 +25,9 @@ class PlayerbotAI;
 class MarkOfTheWildOnPartyTrigger : public BuffOnPartyTrigger
 {
 public:
-    MarkOfTheWildOnPartyTrigger(PlayerbotAI* botAI)
-        : BuffOnPartyTrigger(botAI, "mark of the wild", 8 * IN_MILLISECONDS) {}
+    MarkOfTheWildOnPartyTrigger(PlayerbotAI* botAI) : BuffOnPartyTrigger(botAI, "mark of the wild", 8 * IN_MILLISECONDS)
+    {
+    }
 };
 
 class MarkOfTheWildTrigger : public BuffTrigger
@@ -337,10 +338,9 @@ public:
 
     bool IsActive() override
     {
-        return DebuffTrigger::IsActive()
-            && !botAI->HasAura("curse of weakness",  GetTarget(), false, false)
-            && !botAI->HasAura("demoralizing shout", GetTarget(), false, false)
-            && !botAI->HasAura("vindication",        GetTarget(), false, false);
+        return DebuffTrigger::IsActive() && !botAI->HasAura("curse of weakness", GetTarget(), false, false) &&
+               !botAI->HasAura("demoralizing shout", GetTarget(), false, false) &&
+               !botAI->HasAura("vindication", GetTarget(), false, false);
     }
 };
 
@@ -352,8 +352,8 @@ public:
     {
         if (botAI->HasAura("prowl", bot))
             return false;
-        return DebuffTrigger::IsActive() && !botAI->HasAura("mangle (bear)", GetTarget(), false, false, -1, true)
-            && !botAI->HasAura("trauma", GetTarget(), false, false, -1, true);
+        return DebuffTrigger::IsActive() && !botAI->HasAura("mangle (bear)", GetTarget(), false, false, -1, true) &&
+               !botAI->HasAura("trauma", GetTarget(), false, false, -1, true);
     }
 };
 
@@ -431,10 +431,7 @@ class NoHealerDpsStrategyTrigger : public Trigger
 public:
     NoHealerDpsStrategyTrigger(PlayerbotAI* botAI) : Trigger(botAI, "no healer dps strategy") {}
 
-    bool IsActive() override
-    {
-        return !botAI->HasStrategy("healer dps", BOT_STATE_COMBAT);
-    }
+    bool IsActive() override { return !botAI->HasStrategy("healer dps", BOT_STATE_COMBAT); }
 };
 
 // Blanketing and healer dps compete for a druid in tree form, so healer dps does not take effect
@@ -452,7 +449,9 @@ class BlanketHotTrigger : public Trigger
 {
 public:
     BlanketHotTrigger(PlayerbotAI* botAI, std::string const& name, std::string const& spell)
-        : Trigger(botAI, name), _spell(spell) {}
+        : Trigger(botAI, name), _spell(spell)
+    {
+    }
 
     Unit* GetTarget() override;
     bool IsActive() override;

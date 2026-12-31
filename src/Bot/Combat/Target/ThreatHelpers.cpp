@@ -12,7 +12,10 @@
 namespace
 {
 
-char LowerAscii(char c) { return c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c; }
+char LowerAscii(char c)
+{
+    return c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c;
+}
 
 bool EqualsIgnoringAsciiCase(std::string_view a, std::string_view b)
 {
@@ -28,7 +31,7 @@ bool EqualsIgnoringAsciiCase(std::string_view a, std::string_view b)
     return true;
 }
 
-} // end anonymous namespace
+}  // end anonymous namespace
 
 Unit* FindThreatTarget(Player* bot, std::string_view name)
 {

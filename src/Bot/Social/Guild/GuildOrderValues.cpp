@@ -25,7 +25,7 @@ namespace
 {
 constexpr uint32 MAX_PRIORITY = 4;
 constexpr SkillType GATHER_SKILLS[] = {SKILL_HERBALISM, SKILL_MINING, SKILL_SKINNING};
-constexpr SkillType CRAFT_SKILLS[] = {SKILL_ALCHEMY,   SKILL_BLACKSMITHING, SKILL_ENGINEERING, SKILL_LEATHERWORKING,
+constexpr SkillType CRAFT_SKILLS[] = {SKILL_ALCHEMY,   SKILL_BLACKSMITHING, SKILL_ENGINEERING,   SKILL_LEATHERWORKING,
                                       SKILL_TAILORING, SKILL_ENCHANTING,    SKILL_JEWELCRAFTING, SKILL_INSCRIPTION,
                                       SKILL_COOKING,   SKILL_FIRST_AID};
 
@@ -50,8 +50,9 @@ bool GuildOrderHelpers::NeedsForItself(Player* bot, uint32 itemId)
 {
     GuildPlanPtr const plan = sGuildOrderMgr.GetWorkPlan(bot);
     return plan && plan->sharedGoods.contains(itemId) &&
-           std::any_of(plan->shareList.begin(), plan->shareList.end(), [bot, itemId](GuildShareEntry const& entry)
-                       { return entry.itemId == itemId && entry.IsFor(bot) && bot->GetItemCount(itemId) < entry.amount; });
+           std::any_of(
+               plan->shareList.begin(), plan->shareList.end(), [bot, itemId](GuildShareEntry const& entry)
+               { return entry.itemId == itemId && entry.IsFor(bot) && bot->GetItemCount(itemId) < entry.amount; });
 }
 
 bool GuildOrderHelpers::IsKept(PlayerbotAI* botAI, uint32 itemId)
@@ -202,8 +203,9 @@ uint32 GuildOrderValue::GetFarmPriority(uint32 itemId)
     if (!isFromMob)
         return MAX_PRIORITY;
 
-    bool const isForOwnSkill = std::any_of(std::begin(CRAFT_SKILLS), std::end(CRAFT_SKILLS), [&](SkillType skill)
-        { return botAI->HasSkill(skill) && sItemSourceMgr.IsMaterialOf(itemId, skill); });
+    bool const isForOwnSkill =
+        std::any_of(std::begin(CRAFT_SKILLS), std::end(CRAFT_SKILLS), [&](SkillType skill)
+                    { return botAI->HasSkill(skill) && sItemSourceMgr.IsMaterialOf(itemId, skill); });
     return isForOwnSkill ? 1 : 2;
 }
 

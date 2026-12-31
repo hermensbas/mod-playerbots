@@ -119,18 +119,15 @@ protected:
 class ActionNode
 {
 public:
-    ActionNode(
-        std::string name,
-        std::vector<NextAction> prerequisites = {},
-        std::vector<NextAction> alternatives = {},
-        std::vector<NextAction> continuers = {}
-    ) :
-    name(std::move(name)),
-    action(nullptr),
-    continuers(continuers),
-    alternatives(alternatives),
-    prerequisites(prerequisites)
-    {}
+    ActionNode(std::string name, std::vector<NextAction> prerequisites = {}, std::vector<NextAction> alternatives = {},
+               std::vector<NextAction> continuers = {})
+        : name(std::move(name)),
+          action(nullptr),
+          continuers(continuers),
+          alternatives(alternatives),
+          prerequisites(prerequisites)
+    {
+    }
 
     virtual ~ActionNode() = default;
 
@@ -138,10 +135,7 @@ public:
     void setAction(Action* action) { this->action = action; }
     std::string const& getName() const { return name; }
 
-    std::vector<NextAction> getContinuers()
-    {
-        return NextAction::merge(this->continuers, action->getContinuers());
-    }
+    std::vector<NextAction> getContinuers() { return NextAction::merge(this->continuers, action->getContinuers()); }
     std::vector<NextAction> getAlternatives()
     {
         return NextAction::merge(this->alternatives, action->getAlternatives());

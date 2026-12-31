@@ -28,9 +28,15 @@ Event Trigger::Check()
     return event;
 }
 
-Value<Unit*>* Trigger::GetTargetValue() { return context->GetValue<Unit*>(GetTargetName()); }
+Value<Unit*>* Trigger::GetTargetValue()
+{
+    return context->GetValue<Unit*>(GetTargetName());
+}
 
-Unit* Trigger::GetTarget() { return GetTargetValue()->Get(); }
+Unit* Trigger::GetTarget()
+{
+    return GetTargetValue()->Get();
+}
 
 bool Trigger::needCheck(uint32 now)
 {

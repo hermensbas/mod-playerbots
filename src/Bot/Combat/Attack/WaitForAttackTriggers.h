@@ -17,8 +17,7 @@ class PlayerbotAI;
 class WaitForAttackSafeDistanceTrigger : public Trigger
 {
 public:
-    WaitForAttackSafeDistanceTrigger(PlayerbotAI* botAI)
-        : Trigger(botAI, "wait for attack safe distance") {}
+    WaitForAttackSafeDistanceTrigger(PlayerbotAI* botAI) : Trigger(botAI, "wait for attack safe distance") {}
 
     bool IsActive() override
     {

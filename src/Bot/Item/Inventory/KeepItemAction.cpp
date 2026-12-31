@@ -41,8 +41,9 @@ bool KeepItemAction::Execute(Event event)
         }
 
         if (orders.empty())
-            botAI->TellMaster("There is nothing that I must keep. Say: keep [item], or keep need, greed, equip, bag or "
-                              "none with an [item]");
+            botAI->TellMaster(
+                "There is nothing that I must keep. Say: keep [item], or keep need, greed, equip, bag or "
+                "none with an [item]");
 
         return true;
     }

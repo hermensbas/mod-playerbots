@@ -87,11 +87,12 @@ bool DropTargetAction::Execute(Event /*event*/)
     bot->SetTarget(ObjectGuid::Empty);
     bot->SetSelection(ObjectGuid());
     botAI->ChangeEngine(BOT_STATE_NON_COMBAT);
-    if (bot->getClass() == CLASS_HUNTER) // Check for Hunter Class
+    if (bot->getClass() == CLASS_HUNTER)  // Check for Hunter Class
     {
-        Spell const* spell = bot->GetCurrentSpell(CURRENT_AUTOREPEAT_SPELL); // Get the current spell being cast by the bot
-        if (spell && spell->m_spellInfo->Id == 75) //Check spell is not nullptr before accessing m_spellInfo
-            bot->InterruptSpell(CURRENT_AUTOREPEAT_SPELL); // Interrupt Auto Shot
+        Spell const* spell =
+            bot->GetCurrentSpell(CURRENT_AUTOREPEAT_SPELL);  // Get the current spell being cast by the bot
+        if (spell && spell->m_spellInfo->Id == 75)           // Check spell is not nullptr before accessing m_spellInfo
+            bot->InterruptSpell(CURRENT_AUTOREPEAT_SPELL);   // Interrupt Auto Shot
     }
     bot->AttackStop();
 
@@ -107,18 +108,15 @@ bool TargetRequesterAction::Execute(Event event)
 
     bot->SetSelection(requester->GetGUID());
 
-    botAI->TellMasterNoFacing(
-        PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "target_requester_success",
-            "Targeting %target",
-            {{"%target", requester->GetName()}}));
+    botAI->TellMasterNoFacing(PlayerbotTextMgr::instance().GetBotTextOrDefault(
+        "target_requester_success", "Targeting %target", {{"%target", requester->GetName()}}));
 
     return true;
 }
 
-// cmangos AttackAnythingAction::Execute: a tank starts the fight from a distance and waits for the enemy where it stands, so
-// that the creatures next to the enemy stay out of it. The bot must know the spell and have it ready: it does nothing else
-// until the pull ends.
+// cmangos AttackAnythingAction::Execute: a tank starts the fight from a distance and waits for the enemy where it
+// stands, so that the creatures next to the enemy stay out of it. The bot must know the spell and have it ready: it
+// does nothing else until the pull ends.
 static bool PullTarget(PlayerbotAI* botAI, Unit* target)
 {
     if (!botAI->HasStrategy("pull", BOT_STATE_COMBAT) || botAI->GetBot()->InBattleground())
@@ -253,8 +251,8 @@ bool AttackAnythingAction::isUseful()
     if (botAI->rpgInfo.GetStatus() == RPG_DO_QUEST)
     {
         auto* data = std::get_if<NewRpgInfo::DoQuest>(&botAI->rpgInfo.data);
-        bool const headingToTurnIn = data && data->questId &&
-            bot->GetQuestStatus(data->questId) == QUEST_STATUS_COMPLETE;
+        bool const headingToTurnIn =
+            data && data->questId && bot->GetQuestStatus(data->questId) == QUEST_STATUS_COMPLETE;
         bool const travelingToPOI = data && !data->lastReachPOI;
         if (headingToTurnIn || travelingToPOI)
         {
@@ -275,7 +273,10 @@ bool AttackAnythingAction::isUseful()
     return true;
 }
 
-bool AttackAnythingAction::isPossible() { return GetTarget() && AttackAction::isPossible(); }
+bool AttackAnythingAction::isPossible()
+{
+    return GetTarget() && AttackAction::isPossible();
+}
 
 bool DpsAssistAction::isUseful()
 {

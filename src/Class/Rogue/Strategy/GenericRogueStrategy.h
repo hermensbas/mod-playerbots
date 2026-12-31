@@ -19,10 +19,7 @@ public:
     std::string const getName() override { return "rogue"; }
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
     void InitMultipliers(std::vector<Multiplier*>& multipliers) override;
-    uint32 GetType() const override
-    {
-        return CombatStrategy::GetType() | STRATEGY_TYPE_DPS | STRATEGY_TYPE_MELEE;
-    }
+    uint32 GetType() const override { return CombatStrategy::GetType() | STRATEGY_TYPE_DPS | STRATEGY_TYPE_MELEE; }
 };
 
 class StealthedRogueStrategy : public Strategy
@@ -38,7 +35,7 @@ public:
 class StealthStrategy : public Strategy
 {
 public:
-    StealthStrategy(PlayerbotAI* botAI) : Strategy(botAI){};
+    StealthStrategy(PlayerbotAI* botAI) : Strategy(botAI) {};
 
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
     std::string const getName() override { return "stealth"; }

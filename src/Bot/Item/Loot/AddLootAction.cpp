@@ -64,9 +64,15 @@ bool AddAllLootAction::Execute(Event /*event*/)
     return added;
 }
 
-bool AddLootAction::isUseful() { return true; }
+bool AddLootAction::isUseful()
+{
+    return true;
+}
 
-bool AddAllLootAction::isUseful() { return true; }
+bool AddAllLootAction::isUseful()
+{
+    return true;
+}
 
 float AddAllLootAction::GetMaxDistance()
 {
@@ -87,8 +93,8 @@ bool AddAllLootAction::IsNear(ObjectGuid guid)
 
     // A bot on its own trip or at its own place takes what is near itself.
     Player* master = GetMaster();
-    bool const isFollowing = master && botAI->IsSafe(master) && !NewRpgHelpers::HasOrder(botAI) &&
-                             botAI->HasFollowStrategy();
+    bool const isFollowing =
+        master && botAI->IsSafe(master) && !NewRpgHelpers::HasOrder(botAI) && botAI->HasFollowStrategy();
     return ServerFacade::instance().IsDistanceLessOrEqualThan(
         ServerFacade::instance().GetDistance2d(isFollowing ? master : bot, object), GetMaxDistance());
 }
@@ -100,8 +106,7 @@ bool AddAllLootAction::IsGuardedNode(ObjectGuid guid)
     uint32 skillId = 0;
     uint32 reqSkillValue = 0;
     return node && GatherNodeMgr::GetGatherSkill(node->GetGOInfo(), skillId, reqSkillValue) &&
-           botAI->HasSkill(SkillType(skillId)) && !node->ActivateToQuest(bot) &&
-           GatherNodeMgr::IsGuarded(botAI, node);
+           botAI->HasSkill(SkillType(skillId)) && !node->ActivateToQuest(bot) && GatherNodeMgr::IsGuarded(botAI, node);
 }
 
 bool AddAllLootAction::IsNextToEnemies(ObjectGuid guid)

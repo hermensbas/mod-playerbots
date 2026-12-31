@@ -7,11 +7,20 @@
 #include "RTSCValues.h"
 #include "Playerbots.h"
 
-bool SeeSpellLocationValue::EqualToLast(WorldPosition value) { return value == lastValue; }
+bool SeeSpellLocationValue::EqualToLast(WorldPosition value)
+{
+    return value == lastValue;
+}
 
-WorldPosition SeeSpellLocationValue::Calculate() { return value; }
+WorldPosition SeeSpellLocationValue::Calculate()
+{
+    return value;
+}
 
-std::string const RTSCSavedLocationValue::Save() { return value ? value.to_string() : "?"; }
+std::string const RTSCSavedLocationValue::Save()
+{
+    return value ? value.to_string() : "?";
+}
 
 bool RTSCSavedLocationValue::Load(std::string const text)
 {

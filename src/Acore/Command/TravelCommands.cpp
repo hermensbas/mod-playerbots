@@ -56,8 +56,10 @@ bool HandleAddTravelNodeCommand(ChatHandler* handler, char const* args)
 
     LOG_INFO("playerbots", "Travel node {} added with {} links in {} ms.", newNode->getName(), links,
              GetMSTimeDiffToNow(startTime));
-    handler->PSendSysMessage("Travel node {} added with {} links. Bots use it now. '.playerbots travel savenode' "
-                             "keeps it after a restart.", newNode->getName(), links);
+    handler->PSendSysMessage(
+        "Travel node {} added with {} links. Bots use it now. '.playerbots travel savenode' "
+        "keeps it after a restart.",
+        newNode->getName(), links);
     if (!links)
         handler->PSendSysMessage("There is no way on foot from here to another node: bots cannot use this node.");
 
@@ -93,8 +95,10 @@ bool HandleRemoveTravelNodeCommand(ChatHandler* handler, char const* /*args*/)
     sTravelNodeMap.DeleteNode(node, player);
 
     LOG_INFO("playerbots", "Travel node {} removed in {} ms.", name, GetMSTimeDiffToNow(startTime));
-    handler->PSendSysMessage("Travel node {} removed. Bots do not use it now. '.playerbots travel savenode' keeps "
-                             "the change after a restart.", name);
+    handler->PSendSysMessage(
+        "Travel node {} removed. Bots do not use it now. '.playerbots travel savenode' keeps "
+        "the change after a restart.",
+        name);
     return true;
 }
 
@@ -121,8 +125,9 @@ bool HandleGenerateTravelNodesCommand(ChatHandler* handler, char const* /*args*/
         return false;
     }
 
-    handler->PSendSysMessage("At the next server start, missing travel nodes are added and all walk links are made "
-                             "new. That start takes longer.");
+    handler->PSendSysMessage(
+        "At the next server start, missing travel nodes are added and all walk links are made "
+        "new. That start takes longer.");
     LOG_INFO("playerbots", "Full travel node generation requested for the next server start.");
     return true;
 }

@@ -42,8 +42,7 @@ void AutoMaintenanceOnLevelupAction::AutoTeleportForLevel()
 void AutoMaintenanceOnLevelupAction::AutoPickTalents()
 {
     bool const isRandomBot = sRandomPlayerbotMgr.IsRandomBot(bot);
-    if (!(isRandomBot ? sPlayerbotAIConfig.AutoPickTalents
-                      : sPlayerbotAIConfig.AutoPickTalentsForPlayerControlledBots))
+    if (!(isRandomBot ? sPlayerbotAIConfig.AutoPickTalents : sPlayerbotAIConfig.AutoPickTalentsForPlayerControlledBots))
         return;
 
     if (bot->GetFreeTalentPoints() <= 0)

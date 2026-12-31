@@ -18,6 +18,12 @@ void ChatCommandTrigger::ExternalEvent(std::string const param, Player* owner)
     triggered = true;
 }
 
-Event ChatCommandTrigger::Check() { return triggered ? event : Event(); }
+Event ChatCommandTrigger::Check()
+{
+    return triggered ? event : Event();
+}
 
-void ChatCommandTrigger::Reset() { triggered = false; }
+void ChatCommandTrigger::Reset()
+{
+    triggered = false;
+}

@@ -10,61 +10,53 @@ void WorldPacketHandlerStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
 {
     PassThroughStrategy::InitTriggers(triggers);
 
+    triggers.push_back(new TriggerNode("group invite", {NextAction("accept invitation", relevance)}));
+    triggers.push_back(new TriggerNode("uninvite", {NextAction("uninvite", relevance)}));
+    triggers.push_back(new TriggerNode("uninvite guid", {NextAction("uninvite", relevance)}));
+    triggers.push_back(new TriggerNode("group set leader", {NextAction("reset ai soft", relevance)}));
+    triggers.push_back(new TriggerNode("buy failed", {NextAction("buy failed", relevance)}));
+    triggers.push_back(new TriggerNode("summon request", {NextAction("accept summon", relevance)}));
+    triggers.push_back(new TriggerNode("cannot equip", {NextAction("tell cannot equip", relevance)}));
+    triggers.push_back(new TriggerNode(
+        "use game object", {NextAction("add loot", relevance), NextAction("use meeting stone", relevance)}));
+    triggers.push_back(new TriggerNode("gossip hello", {NextAction("trainer", relevance)}));
     triggers.push_back(
-        new TriggerNode("group invite", { NextAction("accept invitation", relevance) }));
-    triggers.push_back(
-        new TriggerNode("uninvite", { NextAction("uninvite", relevance) }));
-    triggers.push_back(
-        new TriggerNode("uninvite guid", { NextAction("uninvite", relevance) }));
-    triggers.push_back(
-        new TriggerNode("group set leader", { NextAction("reset ai soft", relevance) }));
-    triggers.push_back(new TriggerNode("buy failed", { NextAction("buy failed", relevance) }));
-    triggers.push_back(new TriggerNode("summon request", { NextAction("accept summon", relevance) }));
-    triggers.push_back(
-        new TriggerNode("cannot equip", { NextAction("tell cannot equip", relevance) }));
-    triggers.push_back(
-        new TriggerNode("use game object", { NextAction("add loot", relevance),
-                                                             NextAction("use meeting stone", relevance) }));
-    triggers.push_back(
-        new TriggerNode("gossip hello", { NextAction("trainer", relevance) }));
-    triggers.push_back(new TriggerNode("activate taxi", { NextAction("remember taxi", relevance),
-                                                                          NextAction("taxi", relevance) }));
-    triggers.push_back(new TriggerNode("taxi done", { NextAction("taxi", relevance) }));
-    triggers.push_back(new TriggerNode("trade status", { NextAction("accept trade", relevance), NextAction("equip upgrades packet action", relevance) }));
-    triggers.push_back(new TriggerNode("trade status extended", { NextAction("trade status extended", relevance) }));
-    triggers.push_back(new TriggerNode("area trigger", { NextAction("reach area trigger", relevance) }));
-    triggers.push_back(new TriggerNode("within area trigger", { NextAction("area trigger", relevance) }));
-    triggers.push_back(new TriggerNode("loot response", { NextAction("store loot", relevance) }));
-    triggers.push_back(new TriggerNode("item push result", { NextAction("unlock items", relevance),
-                                                                                NextAction("open items", relevance),
-                                                                                NextAction("use start quest item", relevance),
-                                                                                NextAction("query item usage", relevance),
-                                                                                NextAction("equip upgrades packet action", relevance) }));
-    triggers.push_back(new TriggerNode("item push result", { NextAction("quest item push result", relevance) }));
-    triggers.push_back(new TriggerNode("loot roll won", { NextAction("equip upgrades packet action", relevance) }));
-    triggers.push_back(new TriggerNode("ready check finished", { NextAction("ready check finished", relevance) }));
+        new TriggerNode("activate taxi", {NextAction("remember taxi", relevance), NextAction("taxi", relevance)}));
+    triggers.push_back(new TriggerNode("taxi done", {NextAction("taxi", relevance)}));
+    triggers.push_back(new TriggerNode("trade status", {NextAction("accept trade", relevance),
+                                                        NextAction("equip upgrades packet action", relevance)}));
+    triggers.push_back(new TriggerNode("trade status extended", {NextAction("trade status extended", relevance)}));
+    triggers.push_back(new TriggerNode("area trigger", {NextAction("reach area trigger", relevance)}));
+    triggers.push_back(new TriggerNode("within area trigger", {NextAction("area trigger", relevance)}));
+    triggers.push_back(new TriggerNode("loot response", {NextAction("store loot", relevance)}));
+    triggers.push_back(new TriggerNode(
+        "item push result", {NextAction("unlock items", relevance), NextAction("open items", relevance),
+                             NextAction("use start quest item", relevance), NextAction("query item usage", relevance),
+                             NextAction("equip upgrades packet action", relevance)}));
+    triggers.push_back(new TriggerNode("item push result", {NextAction("quest item push result", relevance)}));
+    triggers.push_back(new TriggerNode("loot roll won", {NextAction("equip upgrades packet action", relevance)}));
+    triggers.push_back(new TriggerNode("ready check finished", {NextAction("ready check finished", relevance)}));
     // cmangos also has "security check" here: a bot refuses a player with master looter who is not in its guild.
-    triggers.push_back(new TriggerNode("often", { NextAction("check mail", relevance) }));
-    triggers.push_back(new TriggerNode("guild invite", { NextAction("guild accept", relevance) }));
-    triggers.push_back(new TriggerNode("petition offer", { NextAction("petition sign", relevance) }));
-    triggers.push_back(new TriggerNode("lfg proposal", { NextAction("lfg accept", relevance) }));
-    triggers.push_back(new TriggerNode("lfg proposal active", { NextAction("lfg accept", relevance) }));
-    triggers.push_back(new TriggerNode("arena team invite", { NextAction("arena team accept", relevance) }));
-    triggers.push_back(new TriggerNode("bg status", { NextAction("bg status", relevance) }));
-    triggers.push_back(new TriggerNode("xpgain", { NextAction("xp gain", relevance) }));
-    triggers.push_back(
-        new TriggerNode("levelup", { NextAction("auto maintenance on levelup", relevance + 3) }));
-    triggers.push_back(new TriggerNode("group list", { NextAction("reset ai soft", relevance) }));
-    triggers.push_back(new TriggerNode("see spell", { NextAction("see spell", relevance) }));
-    triggers.push_back(new TriggerNode("release spirit", { NextAction("release", relevance) }));
-    triggers.push_back(new TriggerNode("revive from corpse", { NextAction("revive from corpse", relevance) }));
+    triggers.push_back(new TriggerNode("often", {NextAction("check mail", relevance)}));
+    triggers.push_back(new TriggerNode("guild invite", {NextAction("guild accept", relevance)}));
+    triggers.push_back(new TriggerNode("petition offer", {NextAction("petition sign", relevance)}));
+    triggers.push_back(new TriggerNode("lfg proposal", {NextAction("lfg accept", relevance)}));
+    triggers.push_back(new TriggerNode("lfg proposal active", {NextAction("lfg accept", relevance)}));
+    triggers.push_back(new TriggerNode("arena team invite", {NextAction("arena team accept", relevance)}));
+    triggers.push_back(new TriggerNode("bg status", {NextAction("bg status", relevance)}));
+    triggers.push_back(new TriggerNode("xpgain", {NextAction("xp gain", relevance)}));
+    triggers.push_back(new TriggerNode("levelup", {NextAction("auto maintenance on levelup", relevance + 3)}));
+    triggers.push_back(new TriggerNode("group list", {NextAction("reset ai soft", relevance)}));
+    triggers.push_back(new TriggerNode("see spell", {NextAction("see spell", relevance)}));
+    triggers.push_back(new TriggerNode("release spirit", {NextAction("release", relevance)}));
+    triggers.push_back(new TriggerNode("revive from corpse", {NextAction("revive from corpse", relevance)}));
 
     // quest ?
-    //triggers.push_back(new TriggerNode("quest confirm", { NextAction("quest confirm", relevance) }));
-    triggers.push_back(new TriggerNode("questgiver quest details", { NextAction("turn in query quest", relevance) }));
+    // triggers.push_back(new TriggerNode("quest confirm", { NextAction("quest confirm", relevance) }));
+    triggers.push_back(new TriggerNode("questgiver quest details", {NextAction("turn in query quest", relevance)}));
 
     // loot roll
-    triggers.push_back(new TriggerNode("very often", { NextAction("loot roll", relevance) }));
+    triggers.push_back(new TriggerNode("very often", {NextAction("loot roll", relevance)}));
 }
 
 WorldPacketHandlerStrategy::WorldPacketHandlerStrategy(PlayerbotAI* botAI) : PassThroughStrategy(botAI)
@@ -91,6 +83,5 @@ WorldPacketHandlerStrategy::WorldPacketHandlerStrategy(PlayerbotAI* botAI) : Pas
 
 void ReadyCheckStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(
-        new TriggerNode("timer", { NextAction("ready check", relevance) }));
+    triggers.push_back(new TriggerNode("timer", {NextAction("ready check", relevance)}));
 }

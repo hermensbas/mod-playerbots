@@ -133,7 +133,7 @@ protected:
     }
 
     MySQLConnection* CreateAsyncConnection(ProducerConsumerQueue<SQLOperation*>* queue,
-        MySQLConnectionInfo& connInfo) override
+                                           MySQLConnectionInfo& connInfo) override
     {
         return new PlayerbotsDatabaseConnection(queue, connInfo);
     }

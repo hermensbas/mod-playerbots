@@ -12,4 +12,7 @@ AiObject::AiObject(PlayerbotAI* botAI)
 {
 }
 
-Player* AiObject::GetMaster() { return botAI->GetMaster(); }
+Player* AiObject::GetMaster()
+{
+    return botAI->GetMaster();
+}

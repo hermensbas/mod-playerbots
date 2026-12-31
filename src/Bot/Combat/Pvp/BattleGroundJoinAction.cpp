@@ -20,7 +20,7 @@
 
 namespace
 {
-    constexpr uint32 BG_JOIN_LOGIN_DELAY_MS = 120 * IN_MILLISECONDS;
+constexpr uint32 BG_JOIN_LOGIN_DELAY_MS = 120 * IN_MILLISECONDS;
 }
 
 bool BGJoinAction::Execute(Event event)
@@ -192,8 +192,8 @@ bool BGJoinAction::gatherArenaTeam(ArenaType type)
         if (!group->AddMember(member))
             continue;
 
-        // The member is not teleported or reset here: it can be on another map, which another thread updates. It can queue
-        // from every place, and goes into the arena when the match starts.
+        // The member is not teleported or reset here: it can be on another map, which another thread updates. It can
+        // queue from every place, and goes into the arena when the match starts.
         LOG_INFO("playerbots", "Bot {} <{}>: Member of <{}>", member->GetGUID().ToString().c_str(),
                  member->GetName().c_str(), arenateam->GetName().c_str());
     }
@@ -393,8 +393,8 @@ bool BGJoinAction::isUseful()
 
     // The free places go to whoever asks first. Bots with a PvP build ask more often. The action asks this again in the
     // world thread (see Execute): only one roll.
-    if (!WorldThread::IsCurrent() &&
-        !sRandomPlayerbotMgr.IsSpecPvp(bot->GetGUID().GetCounter(), bot->getClass()) && urand(0, 2))
+    if (!WorldThread::IsCurrent() && !sRandomPlayerbotMgr.IsSpecPvp(bot->GetGUID().GetCounter(), bot->getClass()) &&
+        urand(0, 2))
         return false;
 
     bgList.clear();
@@ -666,8 +666,7 @@ void BGStatusAction::LeaveBG(Player* bot)
     botAI->ChangeStrategy("-arena", BOT_STATE_NON_COMBAT);
 
     LOG_INFO("playerbots", "Bot {} {}:{} <{}> leaves {}", bot->GetGUID().ToString().c_str(),
-             bot->GetTeamId() == TEAM_ALLIANCE ? "A" : "H", bot->GetLevel(), bot->GetName(),
-             isArena ? "Arena" : "BG");
+             bot->GetTeamId() == TEAM_ALLIANCE ? "A" : "H", bot->GetLevel(), bot->GetName(), isArena ? "Arena" : "BG");
 
     WorldPacket packet(CMSG_LEAVE_BATTLEFIELD);
     packet << uint8(0);
@@ -687,7 +686,10 @@ void BGStatusAction::LeaveBG(Player* bot)
     posMap["bg objective"] = pos;
 }
 
-bool BGStatusAction::isUseful() { return bot->InBattlegroundQueue(); }
+bool BGStatusAction::isUseful()
+{
+    return bot->InBattlegroundQueue();
+}
 
 bool BGStatusAction::Execute(Event event)
 {
@@ -811,7 +813,7 @@ bool BGStatusAction::Execute(Event event)
             break;
     }
 
-    //TeamId teamId = bot->GetTeamId(); //not used, line marked for removal.
+    // TeamId teamId = bot->GetTeamId(); //not used, line marked for removal.
 
     if (Time1 == TIME_TO_AUTOREMOVE)  // Battleground is over, bot needs to leave
     {
@@ -893,13 +895,12 @@ bool BGStatusAction::Execute(Event event)
         if (leaveQ && ((bot->GetGroup() && bot->GetGroup()->IsLeader(bot->GetGUID())) ||
                        !(bot->GetGroup() || botAI->GetMaster())))
         {
-            //TeamId teamId = bot->GetTeamId(); //not used, line marked for removal.
+            // TeamId teamId = bot->GetTeamId(); //not used, line marked for removal.
             bool realPlayers = false;
             if (isRated)
                 realPlayers = sRandomPlayerbotMgr.BattlegroundData[queueTypeId][bracketId].ratedArenaPlayerCount > 0;
             else
-                realPlayers =
-                    sRandomPlayerbotMgr.BattlegroundData[queueTypeId][bracketId].skirmishArenaPlayerCount > 0;
+                realPlayers = sRandomPlayerbotMgr.BattlegroundData[queueTypeId][bracketId].skirmishArenaPlayerCount > 0;
 
             if (realPlayers)
                 return false;
@@ -1015,7 +1016,10 @@ bool BGStatusCheckAction::Execute(Event /*event*/)
     return true;
 }
 
-bool BGStatusCheckAction::isUseful() { return bot->InBattlegroundQueue(); }
+bool BGStatusCheckAction::isUseful()
+{
+    return bot->InBattlegroundQueue();
+}
 
 bool BGStrategyCheckAction::Execute(Event /*event*/)
 {

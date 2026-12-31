@@ -14,8 +14,17 @@ bool GroupRitualTrigger::IsActive()
     return spellId && CastGroupRitualAction::IsWanted(botAI, spellId);
 }
 
-bool CanJoinGroupRitualTrigger::IsActive() { return JoinGroupRitualAction::FindPortal(botAI); }
+bool CanJoinGroupRitualTrigger::IsActive()
+{
+    return JoinGroupRitualAction::FindPortal(botAI);
+}
 
-bool CanUseGroupRitualTrigger::IsActive() { return UseGroupRitualAction::FindTable(botAI); }
+bool CanUseGroupRitualTrigger::IsActive()
+{
+    return UseGroupRitualAction::FindTable(botAI);
+}
 
-bool InGroupRitualTrigger::IsActive() { return CastGroupRitualAction::IsIn(bot); }
+bool InGroupRitualTrigger::IsActive()
+{
+    return CastGroupRitualAction::IsIn(bot);
+}

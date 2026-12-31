@@ -16,7 +16,7 @@ class WorldObject;
 class TalkToQuestGiverAction : public QuestAction
 {
 public:
-    TalkToQuestGiverAction(PlayerbotAI* botAI, std::string name = "talk to quest giver") : QuestAction(botAI, name) { }
+    TalkToQuestGiverAction(PlayerbotAI* botAI, std::string name = "talk to quest giver") : QuestAction(botAI, name) {}
 
 protected:
     bool ProcessQuest(Quest const* quest, Object* questGiver) override;

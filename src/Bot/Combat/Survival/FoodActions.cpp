@@ -55,13 +55,14 @@ Player* GetFollowed(PlayerbotAI* botAI, Player* bot)
     // cmangos EatDrinkMaxDistance.
     constexpr float FOLLOW_RANGE = 1000.0f;
     Player* leader = botAI->GetMaster();
-    return leader && leader != bot && bot->GetGroup() && botAI->IsSafe(leader) &&
-                   botAI->HasFollowStrategy() && bot->IsWithinDist(leader, FOLLOW_RANGE)
+    return leader && leader != bot && bot->GetGroup() && botAI->IsSafe(leader) && botAI->HasFollowStrategy() &&
+                   bot->IsWithinDist(leader, FOLLOW_RANGE)
                ? leader
                : nullptr;
 }
 
-// cmangos ShouldDrinkValue and ShouldEatValue: not while the player walks away. The bot sits down when the player stops.
+// cmangos ShouldDrinkValue and ShouldEatValue: not while the player walks away. The bot sits down when the player
+// stops.
 bool IsLeftBehind(PlayerbotAI* botAI, Player* bot)
 {
     Player* leader = GetFollowed(botAI, bot);
@@ -77,7 +78,8 @@ uint32 GetTimeToSit(PlayerbotAI* botAI, Player* bot, uint32 duration)
     if (!leader)
         return duration;
 
-    float const range = botAI->GetRange("follow") + (leader->isMoving() ? 0.0f : sPlayerbotAIConfig.EatDrinkMinDistance);
+    float const range =
+        botAI->GetRange("follow") + (leader->isMoving() ? 0.0f : sPlayerbotAIConfig.EatDrinkMinDistance);
     bool const isBehind = !bot->IsWithinDist(leader, range) && !leader->HasInArc(static_cast<float>(M_PI), bot);
     return isBehind ? duration / BEHIND_DIVISOR : duration;
 }
@@ -123,7 +125,7 @@ bool CanGetOffMount(PlayerbotAI* botAI, Player* bot)
 {
     return !bot->IsMounted() || (!bot->IsFlying() && !botAI->HasGameClientMaster());
 }
-} // end anonymous namespace
+}  // end anonymous namespace
 
 bool DrinkAction::Execute(Event event)
 {
@@ -142,7 +144,7 @@ bool DrinkAction::Execute(Event event)
 
 bool DrinkAction::isUseful()
 {
-    if (!bot->GetMaxPower(POWER_MANA)) // no mana pool to refill
+    if (!bot->GetMaxPower(POWER_MANA))  // no mana pool to refill
         return false;
 
     if (IsLeftBehind(botAI, bot))

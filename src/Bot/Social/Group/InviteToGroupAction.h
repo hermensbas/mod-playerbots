@@ -52,7 +52,10 @@ public:
 class InviteNearbyToGroupAction : public InviteToGroupAction
 {
 public:
-    InviteNearbyToGroupAction(PlayerbotAI* botAI, std::string const name = "invite nearby") : InviteToGroupAction(botAI, name) {}
+    InviteNearbyToGroupAction(PlayerbotAI* botAI, std::string const name = "invite nearby")
+        : InviteToGroupAction(botAI, name)
+    {
+    }
     bool Execute(Event event) override;
     bool isUseful() override;
 };
@@ -61,7 +64,7 @@ public:
 class FindGuildMembers
 {
 public:
-    FindGuildMembers(){};
+    FindGuildMembers() {};
 
     void operator()(Player* player) { data.push_back(player); };
 

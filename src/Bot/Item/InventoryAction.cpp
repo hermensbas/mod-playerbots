@@ -17,25 +17,12 @@ namespace
 bool isReservedQualifier(std::string const& text)
 {
     static std::array<std::string_view, 15> const exactQualifiers = {
-        "ammo",
-        "conjured drink",
-        "conjured food",
-        "conjured water",
-        "drink",
-        "food",
-        "healing potion",
-        "materials",
-        "mount",
-        "mana potion",
-        "pet",
-        "quest",
-        "recipe",
-        "start quest",
-        "water"
-    };
+        "ammo", "conjured drink", "conjured food", "conjured water", "drink",
+        "food", "healing potion", "materials",     "mount",          "mana potion",
+        "pet",  "quest",          "recipe",        "start quest",    "water"};
 
     return std::find(exactQualifiers.begin(), exactQualifiers.end(), text) != exactQualifiers.end() ||
-        text.rfind("usage ", 0) == 0;
+           text.rfind("usage ", 0) == 0;
 }
 }
 

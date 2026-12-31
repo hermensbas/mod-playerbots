@@ -12,10 +12,7 @@
 class PartyMemberSnaredTargetPredicate : public FindPlayerPredicate, public PlayerbotAIAware
 {
 public:
-    PartyMemberSnaredTargetPredicate(PlayerbotAI* botAI)
-        : PlayerbotAIAware(botAI)
-    {
-    }
+    PartyMemberSnaredTargetPredicate(PlayerbotAI* botAI) : PlayerbotAIAware(botAI) {}
 
     bool Check(Unit* unit) override
     {

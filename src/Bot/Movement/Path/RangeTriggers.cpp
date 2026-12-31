@@ -66,8 +66,8 @@ static bool IsTooClose(PlayerbotAI* botAI, Unit* target, Player* bot)
     return target->IsWithinCombatRange(bot, botAI->GetRange("spell") * (target->GetVictim() == bot ? 0.6f : 0.4f));
 }
 
-// From cmangos SwitchToRangedTrigger: a hunter wins the distance for a shot only from an enemy that is half as fast. And
-// without a pet it stays, and finishes a creature that is weaker than itself.
+// From cmangos SwitchToRangedTrigger: a hunter wins the distance for a shot only from an enemy that is half as fast.
+// And without a pet it stays, and finishes a creature that is weaker than itself.
 static bool CanHunterWinDistance(Unit* target, Player* bot)
 {
     constexpr float HALF = 0.5f;
@@ -107,8 +107,8 @@ bool EnemyTooCloseForAutoShotTrigger::IsActive()
     if (spellId && bot->getClass() == CLASS_HUNTER && !bot->GetSpellHistory()->HasCooldown(spellId))
         return false;
 
-    // A creature mostly fights the pet. A hunter that kept more distance from it walked instead of shooting, and handed in
-    // a third fewer quests.
+    // A creature mostly fights the pet. A hunter that kept more distance from it walked instead of shooting, and handed
+    // in a third fewer quests.
     return bot->IsWithinMeleeRange(target) &&
            (target->GetVictim() != bot || CannotFollow(target) || CanHunterWinDistance(target, bot));
 }
@@ -117,7 +117,7 @@ bool EnemyIsCloseTrigger::IsActive()
 {
     Unit* target = AI_VALUE(Unit*, "current target");
     return target && ServerFacade::instance().IsDistanceLessOrEqualThan(AI_VALUE2(float, "distance", "current target"),
-                                                              sPlayerbotAIConfig.TooCloseDistance);
+                                                                        sPlayerbotAIConfig.TooCloseDistance);
 }
 
 bool EnemyInRangeTrigger::IsActive()
@@ -172,7 +172,10 @@ EnemyOutOfSpellRangeTrigger::EnemyOutOfSpellRangeTrigger(PlayerbotAI* botAI)
 {
 }
 
-bool EnemyOutOfSpellRangeTrigger::IsActive() { return bot->GetMap()->IsRaid() && OutOfRangeTrigger::IsActive(); }
+bool EnemyOutOfSpellRangeTrigger::IsActive()
+{
+    return bot->GetMap()->IsRaid() && OutOfRangeTrigger::IsActive();
+}
 
 bool PartyMemberToHealOutOfSpellRangeTrigger::IsActive()
 {
@@ -180,8 +183,9 @@ bool PartyMemberToHealOutOfSpellRangeTrigger::IsActive()
     if (!target)
         return false;
 
-    return target && (ServerFacade::instance().GetDistance2d(bot, target) > (distance + sPlayerbotAIConfig.ContactDistance) ||
-                      !bot->IsWithinLOSInMap(target));
+    return target &&
+           (ServerFacade::instance().GetDistance2d(bot, target) > (distance + sPlayerbotAIConfig.ContactDistance) ||
+            !bot->IsWithinLOSInMap(target));
 }
 
 PartyMemberToHealOutOfSpellRangeTrigger::PartyMemberToHealOutOfSpellRangeTrigger(PlayerbotAI* botAI)
@@ -189,7 +193,10 @@ PartyMemberToHealOutOfSpellRangeTrigger::PartyMemberToHealOutOfSpellRangeTrigger
 {
 }
 
-bool WanderFarTrigger::IsActive() { return AI_VALUE(float, "follow distance") > botAI->GetRange("wandermax"); }
+bool WanderFarTrigger::IsActive()
+{
+    return AI_VALUE(float, "follow distance") > botAI->GetRange("wandermax");
+}
 
 bool WanderMediumTrigger::IsActive()
 {
@@ -197,7 +204,10 @@ bool WanderMediumTrigger::IsActive()
     return distance > botAI->GetRange("wandermin") && distance <= botAI->GetRange("wandermax");
 }
 
-bool WanderNearTrigger::IsActive() { return AI_VALUE(float, "follow distance") <= botAI->GetRange("wandermin"); }
+bool WanderNearTrigger::IsActive()
+{
+    return AI_VALUE(float, "follow distance") <= botAI->GetRange("wandermin");
+}
 
 bool TooCloseToCreatureTrigger::TooCloseToCreature(uint32 creatureId, float range, bool alive)
 {

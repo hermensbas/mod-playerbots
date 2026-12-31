@@ -15,16 +15,8 @@
 #include <array>
 
 static constexpr std::array<uint32, 10> CRAFTING_SKILLS = {
-    SKILL_ALCHEMY,
-    SKILL_BLACKSMITHING,
-    SKILL_COOKING,
-    SKILL_ENCHANTING,
-    SKILL_ENGINEERING,
-    SKILL_FIRST_AID,
-    SKILL_INSCRIPTION,
-    SKILL_JEWELCRAFTING,
-    SKILL_LEATHERWORKING,
-    SKILL_TAILORING,
+    SKILL_ALCHEMY,   SKILL_BLACKSMITHING, SKILL_COOKING,       SKILL_ENCHANTING,     SKILL_ENGINEERING,
+    SKILL_FIRST_AID, SKILL_INSCRIPTION,   SKILL_JEWELCRAFTING, SKILL_LEATHERWORKING, SKILL_TAILORING,
 };
 
 // Tells the bot's master through the usual channel, anyone else by whisper.
@@ -57,8 +49,8 @@ bool SetCraftAction::Execute(Event event)
     if (link == "reset")
     {
         data.Reset();
-        botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "craft_reset", "I will not craft anything", {}));
+        botAI->TellMaster(
+            PlayerbotTextMgr::instance().GetBotTextOrDefault("craft_reset", "I will not craft anything", {}));
         return true;
     }
 
@@ -123,8 +115,8 @@ bool SetCraftAction::Execute(Event event)
 
     if (data.required.empty())
     {
-        botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "craft_cannot_craft", "I cannot craft this", {}));
+        botAI->TellMaster(
+            PlayerbotTextMgr::instance().GetBotTextOrDefault("craft_cannot_craft", "I cannot craft this", {}));
         return false;
     }
 
@@ -162,8 +154,8 @@ void SetCraftAction::TellCraft()
     CraftData& data = AI_VALUE(CraftData&, "craft");
     if (data.IsEmpty())
     {
-        botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "craft_reset", "I will not craft anything", {}));
+        botAI->TellMaster(
+            PlayerbotTextMgr::instance().GetBotTextOrDefault("craft_reset", "I will not craft anything", {}));
         return;
     }
 
@@ -195,8 +187,7 @@ void SetCraftAction::TellCraft()
     }
 
     botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "craft_summary",
-        "I will craft %item using reagents: %reagents (craft fee: %money)",
+        "craft_summary", "I will craft %item using reagents: %reagents (craft fee: %money)",
         {{"%item", chat->FormatItem(proto)},
          {"%reagents", reagentsOut.str()},
          {"%money", chat->formatMoney(GetCraftFee(data))}}));

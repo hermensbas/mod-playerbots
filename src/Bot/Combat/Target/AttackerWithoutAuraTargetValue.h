@@ -29,7 +29,10 @@ protected:
 class MeleeAttackerWithoutAuraTargetValue : public AttackerWithoutAuraTargetValue
 {
 public:
-    MeleeAttackerWithoutAuraTargetValue(PlayerbotAI* botAI, bool checkArc = true) : AttackerWithoutAuraTargetValue(botAI, "melee"), checkArc(checkArc) {}
+    MeleeAttackerWithoutAuraTargetValue(PlayerbotAI* botAI, bool checkArc = true)
+        : AttackerWithoutAuraTargetValue(botAI, "melee"), checkArc(checkArc)
+    {
+    }
     Unit* Calculate() override;
     bool checkArc;
 };

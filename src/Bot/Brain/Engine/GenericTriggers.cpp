@@ -184,13 +184,25 @@ bool EnoughManaTrigger::IsActive()
            AI_VALUE2(uint8, "mana", "self target") > sPlayerbotAIConfig.HighMana;
 }
 
-bool RageAvailable::IsActive() { return AI_VALUE2(uint8, "rage", "self target") >= amount; }
+bool RageAvailable::IsActive()
+{
+    return AI_VALUE2(uint8, "rage", "self target") >= amount;
+}
 
-bool EnergyAvailable::IsActive() { return AI_VALUE2(uint8, "energy", "self target") >= amount; }
+bool EnergyAvailable::IsActive()
+{
+    return AI_VALUE2(uint8, "energy", "self target") >= amount;
+}
 
-bool ComboPointsAvailableTrigger::IsActive() { return AI_VALUE2(uint8, "combo", "current target") >= amount; }
+bool ComboPointsAvailableTrigger::IsActive()
+{
+    return AI_VALUE2(uint8, "combo", "current target") >= amount;
+}
 
-bool ComboPointsNotFullTrigger::IsActive() { return AI_VALUE2(uint8, "combo", "current target") < amount; }
+bool ComboPointsNotFullTrigger::IsActive()
+{
+    return AI_VALUE2(uint8, "combo", "current target") < amount;
+}
 
 bool TargetWithComboPointsLowerHealTrigger::IsActive()
 {
@@ -210,7 +222,10 @@ bool LoseAggroTrigger::IsActive()
     return !AI_VALUE2(bool, "has aggro", "current target");
 }
 
-bool HasAggroTrigger::IsActive() { return AI_VALUE2(bool, "has aggro", "current target"); }
+bool HasAggroTrigger::IsActive()
+{
+    return AI_VALUE2(bool, "has aggro", "current target");
+}
 
 bool BuffTrigger::IsActive()
 {
@@ -233,8 +248,7 @@ bool HighestBuffTrigger::IsActive()
 
 Value<Unit*>* BuffOnPartyTrigger::GetTargetValue()
 {
-    return context->GetValue<Unit*>(
-        "party member without aura", ai::buff::MakeAuraQualifierForBuff(spell));
+    return context->GetValue<Unit*>("party member without aura", ai::buff::MakeAuraQualifierForBuff(spell));
 }
 
 bool BuffOnPartyTrigger::IsActive()
@@ -246,7 +260,10 @@ bool BuffOnPartyTrigger::IsActive()
     return BuffTrigger::IsActive();
 }
 
-bool ProtectPartyMemberTrigger::IsActive() { return AI_VALUE(Unit*, "party member to protect"); }
+bool ProtectPartyMemberTrigger::IsActive()
+{
+    return AI_VALUE(Unit*, "party member to protect");
+}
 
 bool DebuffOnAttackerTrigger::IsActive()
 {
@@ -281,8 +298,8 @@ bool InvalidTargetTrigger::IsActive()
     if (AI_VALUE2(bool, "invalid target", "current target"))
         return true;
 
-    // cmangos NoTargetTrigger: the bot has a target, but there is no fight, and it has not moved for a minute. It cannot
-    // reach the target, for example a creature under water below it.
+    // cmangos NoTargetTrigger: the bot has a target, but there is no fight, and it has not moved for a minute. It
+    // cannot reach the target, for example a creature under water below it.
     Unit* target = AI_VALUE(Unit*, "current target");
     if (!target || target->IsPlayer() || bot->IsInCombat() || !bot->IsAlive() || bot->InBattleground() ||
         botAI->HasGameClientMaster() || WaitForAttackStrategy::ShouldWait(botAI) ||
@@ -300,8 +317,8 @@ bool InvalidTargetTrigger::IsActive()
     return true;
 }
 
-// cmangos NoTargetTrigger::IsActive. A target that is left over from an earlier fight does not count: with it the bot would
-// never attack another creature.
+// cmangos NoTargetTrigger::IsActive. A target that is left over from an earlier fight does not count: with it the bot
+// would never attack another creature.
 bool NoTargetTrigger::IsActive()
 {
     if (!AI_VALUE(Unit*, "current target") || AI_VALUE2(bool, "invalid target", "current target"))
@@ -315,8 +332,7 @@ bool NoTargetTrigger::IsActive()
     if (pull && pull->HasPullStarted() && time(nullptr) - pull->GetPullStartTime() < PullStrategy::GetMaxPullTime())
         return false;
 
-    return !bot->isMoving() ||
-           AI_VALUE2(uint32, "time since last change", "current position") > UNREACHED_TARGET_TIME;
+    return !bot->isMoving() || AI_VALUE2(uint32, "time since last change", "current position") > UNREACHED_TARGET_TIME;
 }
 
 bool MyAttackerCountTrigger::IsActive()
@@ -341,8 +357,8 @@ bool MediumThreatTrigger::IsActive()
         return false;
 
     Unit* target = AI_VALUE(Unit*, "current target");
-    return target && target->GetVictim() && !PlayerbotAI::IsTank(bot) &&
-           target->GetThreatMgr().GetThreat(bot) > 0.0f && AI_VALUE2(uint8, "threat", "current target") >= HIGH_THREAT;
+    return target && target->GetVictim() && !PlayerbotAI::IsTank(bot) && target->GetThreatMgr().GetThreat(bot) > 0.0f &&
+           AI_VALUE2(uint8, "threat", "current target") >= HIGH_THREAT;
 }
 
 bool LowTankThreatTrigger::IsActive()
@@ -428,7 +444,10 @@ bool DebuffOnBossTrigger::IsActive()
     return DebuffTrigger::IsActive() && PlayerbotAI::IsBoss(GetTarget());
 }
 
-bool SpellTrigger::IsActive() { return GetTarget(); }
+bool SpellTrigger::IsActive()
+{
+    return GetTarget();
+}
 
 bool SpellCanBeCastTrigger::IsActive()
 {
@@ -455,7 +474,9 @@ bool SpellCooldownTrigger::IsActive()
 }
 
 RandomTrigger::RandomTrigger(PlayerbotAI* botAI, std::string const name, int32 probability)
-    : Trigger(botAI, name), probability(probability), lastCheck(getMSTime()) {}
+    : Trigger(botAI, name), probability(probability), lastCheck(getMSTime())
+{
+}
 
 bool RandomTrigger::IsActive()
 {
@@ -470,7 +491,10 @@ bool RandomTrigger::IsActive()
     return (rand() % k) == 0;
 }
 
-bool AndTrigger::IsActive() { return ls && rs && ls->IsActive() && rs->IsActive(); }
+bool AndTrigger::IsActive()
+{
+    return ls && rs && ls->IsActive() && rs->IsActive();
+}
 
 std::string const AndTrigger::getName()
 {
@@ -534,7 +558,7 @@ bool HealerShouldAttackTrigger::IsActive()
     if (AI_VALUE2(uint8, "health", "party member to heal") < sPlayerbotAIConfig.AlmostFullHealth)
         return false;
 
-    if (bot->GetAura(33891)) // Tree of Life
+    if (bot->GetAura(33891))  // Tree of Life
     {
         LastSpellCast& lastSpell = botAI->GetAiObjectContext()->GetValue<LastSpellCast&>("last spell cast")->Get();
         if (lastSpell.timer + 5 > time(nullptr))
@@ -556,7 +580,10 @@ bool HealerShouldAttackTrigger::IsActive()
     return true;
 }
 
-bool ItemCountTrigger::IsActive() { return AI_VALUE2(uint32, "item count", item) < uint32(count); }
+bool ItemCountTrigger::IsActive()
+{
+    return AI_VALUE2(uint32, "item count", item) < uint32(count);
+}
 
 bool InterruptSpellTrigger::IsActive()
 {
@@ -608,9 +635,15 @@ bool DeflectSpellTrigger::IsActive()
     return false;
 }
 
-bool AttackerCountTrigger::IsActive() { return AI_VALUE(uint8, "attacker count") >= amount; }
+bool AttackerCountTrigger::IsActive()
+{
+    return AI_VALUE(uint8, "attacker count") >= amount;
+}
 
-bool HasAuraTrigger::IsActive() { return botAI->HasAura(getName(), GetTarget(), false, false, -1, true); }
+bool HasAuraTrigger::IsActive()
+{
+    return botAI->HasAura(getName(), GetTarget(), false, false, -1, true);
+}
 
 bool GrenadeInterruptTrigger::IsActive()
 {
@@ -620,10 +653,8 @@ bool GrenadeInterruptTrigger::IsActive()
 
 bool LossOfControlTrigger::IsActive()
 {
-    return bot->HasAuraType(SPELL_AURA_MOD_STUN) ||
-           bot->HasAuraType(SPELL_AURA_MOD_FEAR) ||
-           bot->HasAuraType(SPELL_AURA_MOD_ROOT) ||
-           bot->HasAuraType(SPELL_AURA_MOD_CONFUSE) ||
+    return bot->HasAuraType(SPELL_AURA_MOD_STUN) || bot->HasAuraType(SPELL_AURA_MOD_FEAR) ||
+           bot->HasAuraType(SPELL_AURA_MOD_ROOT) || bot->HasAuraType(SPELL_AURA_MOD_CONFUSE) ||
            bot->HasAuraType(SPELL_AURA_MOD_CHARM);
 }
 
@@ -641,10 +672,8 @@ bool LongLossOfControlTrigger::IsActive()
 
 bool FearCharmSleepTrigger::IsActive()
 {
-    return bot->HasAuraType(SPELL_AURA_MOD_FEAR) ||
-           bot->HasAuraType(SPELL_AURA_MOD_CHARM) ||
-           bot->HasAuraType(SPELL_AURA_AOE_CHARM) ||
-           bot->HasAuraWithMechanic(1 << MECHANIC_SLEEP);
+    return bot->HasAuraType(SPELL_AURA_MOD_FEAR) || bot->HasAuraType(SPELL_AURA_MOD_CHARM) ||
+           bot->HasAuraType(SPELL_AURA_AOE_CHARM) || bot->HasAuraWithMechanic(1 << MECHANIC_SLEEP);
 }
 
 bool CannibalizeTrigger::IsActive()
@@ -665,22 +694,19 @@ bool CannibalizeTrigger::IsActive()
 
 bool FearSleepSapTrigger::IsActive()
 {
-    return bot->HasAuraType(SPELL_AURA_MOD_FEAR) ||
-           bot->HasAuraWithMechanic(1 << MECHANIC_SLEEP) ||
+    return bot->HasAuraType(SPELL_AURA_MOD_FEAR) || bot->HasAuraWithMechanic(1 << MECHANIC_SLEEP) ||
            bot->HasAuraWithMechanic(1 << MECHANIC_SAPPED);
 }
 
 bool PoisonDiseaseBleedTrigger::IsActive()
 {
-    return botAI->HasAuraToDispel(bot, DISPEL_POISON) ||
-           botAI->HasAuraToDispel(bot, DISPEL_DISEASE) ||
+    return botAI->HasAuraToDispel(bot, DISPEL_POISON) || botAI->HasAuraToDispel(bot, DISPEL_DISEASE) ||
            bot->HasAuraWithMechanic(1 << MECHANIC_BLEED);
 }
 
 bool MovementImpairedTrigger::IsActive()
 {
-    return botAI->IsMovementImpaired(bot) &&
-           !botAI->HasAnyAuraOf(bot, "stealth", "prowl", nullptr);
+    return botAI->IsMovementImpaired(bot) && !botAI->HasAnyAuraOf(bot, "stealth", "prowl", nullptr);
 }
 
 bool HasAuraStackTrigger::IsActive()
@@ -727,7 +753,10 @@ bool TimerBGTrigger::IsActive()
     return false;
 }
 
-bool HasNoAuraTrigger::IsActive() { return !botAI->HasAura(getName(), GetTarget()); }
+bool HasNoAuraTrigger::IsActive()
+{
+    return !botAI->HasAura(getName(), GetTarget());
+}
 
 bool TankAssistTrigger::IsActive()
 {
@@ -769,8 +798,8 @@ bool IsNotFacingTargetTrigger::IsActive()
     if (botAI->HasStrategy("stay", botAI->GetState()))
         return false;
 
-    // A bot that runs cannot turn: its movement turns it back at once. It tried that on every tick, and used no spell on the
-    // way. A spell turns the bot by itself, so cmangos does not use this rule at all.
+    // A bot that runs cannot turn: its movement turns it back at once. It tried that on every tick, and used no spell
+    // on the way. A spell turns the bot by itself, so cmangos does not use this rule at all.
     if (!bot->movespline->Finalized())
         return false;
 
@@ -798,7 +827,10 @@ bool HasCcTargetTrigger::IsCcTargetFree(Unit* ccTarget, Unit* rtiCcTarget)
     return !AI_VALUE2(Unit*, "current cc target", getName());
 }
 
-bool NoMovementTrigger::IsActive() { return !AI_VALUE2(bool, "moving", "self target"); }
+bool NoMovementTrigger::IsActive()
+{
+    return !AI_VALUE2(bool, "moving", "self target");
+}
 
 bool NoPossibleTargetsTrigger::IsActive()
 {
@@ -820,8 +852,8 @@ bool NotDpsTargetActiveTrigger::IsActive()
         if (target == enemy)
             return false;
 
-        // As in cmangos, this rule takes no bot away from an enemy player, "enemy player near" does that. Only the skull of
-        // the group does.
+        // As in cmangos, this rule takes no bot away from an enemy player, "enemy player near" does that. Only the
+        // skull of the group does.
         Unit* skull = AI_VALUE(Unit*, "rti target");
         if (target->IsPlayer() && (!skull || skull == target))
             return false;
@@ -867,9 +899,15 @@ bool RandomBotUpdateTrigger::IsActive()
     return RandomTrigger::IsActive() && AI_VALUE(bool, "random bot update");
 }
 
-bool NewPlayerNearbyTrigger::IsActive() { return AI_VALUE(ObjectGuid, "new player nearby"); }
+bool NewPlayerNearbyTrigger::IsActive()
+{
+    return AI_VALUE(ObjectGuid, "new player nearby");
+}
 
-bool CollisionTrigger::IsActive() { return AI_VALUE2(bool, "collision", "self target"); }
+bool CollisionTrigger::IsActive()
+{
+    return AI_VALUE2(bool, "collision", "self target");
+}
 
 bool ReturnToStayPositionTrigger::IsActive()
 {
@@ -898,7 +936,10 @@ bool GiveWaterTrigger::IsActive()
     return AI_VALUE(Unit*, "party member without water") && AI_VALUE2(uint32, "item count", item);
 }
 
-Value<Unit*>* SnareTargetTrigger::GetTargetValue() { return context->GetValue<Unit*>("snare target", spell); }
+Value<Unit*>* SnareTargetTrigger::GetTargetValue()
+{
+    return context->GetValue<Unit*>("snare target", spell);
+}
 
 bool StayTimeTrigger::IsActive()
 {
@@ -907,16 +948,25 @@ bool StayTimeTrigger::IsActive()
     return delay && stayTime && now > stayTime + 2 * delay / 1000;
 }
 
-bool IsMountedTrigger::IsActive() { return AI_VALUE2(bool, "mounted", "self target"); }
+bool IsMountedTrigger::IsActive()
+{
+    return AI_VALUE2(bool, "mounted", "self target");
+}
 
-bool ShouldSpiritHealerTrigger::IsActive() { return AI_VALUE(bool, "should spirit healer"); }
+bool ShouldSpiritHealerTrigger::IsActive()
+{
+    return AI_VALUE(bool, "should spirit healer");
+}
 
 bool CorpseNearTrigger::IsActive()
 {
     return bot->GetCorpse() && bot->GetCorpse()->IsWithinDistInMap(bot, CORPSE_RECLAIM_RADIUS, true);
 }
 
-bool IsFallingFarTrigger::IsActive() { return bot->HasUnitMovementFlag(MOVEMENTFLAG_FALLING_FAR); }
+bool IsFallingFarTrigger::IsActive()
+{
+    return bot->HasUnitMovementFlag(MOVEMENTFLAG_FALLING_FAR);
+}
 
 bool AreaDebuffDuringCastTrigger::IsActive()
 {
@@ -933,7 +983,10 @@ bool CriticalHealthDuringCastTrigger::IsActive()
             (!bot->GetLastPotionId() && UseItemAction::FindReadyItem(botAI, "healing potion")));
 }
 
-Value<Unit*>* BuffOnMainTankTrigger::GetTargetValue() { return context->GetValue<Unit*>("main tank", spell); }
+Value<Unit*>* BuffOnMainTankTrigger::GetTargetValue()
+{
+    return context->GetValue<Unit*>("main tank", spell);
+}
 
 bool AmmoCountTrigger::IsActive()
 {
@@ -945,7 +998,10 @@ bool WeaponWithoutAmmoTrigger::IsActive()
     return bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_RANGED) && !botAI->HasUsableAmmo();
 }
 
-bool SpellForChosenMemberTrigger::IsActive() { return CastOnChosenMemberAction::FindSpell(botAI).target != nullptr; }
+bool SpellForChosenMemberTrigger::IsActive()
+{
+    return CastOnChosenMemberAction::FindSpell(botAI).target != nullptr;
+}
 
 bool NewPetTrigger::IsActive()
 {

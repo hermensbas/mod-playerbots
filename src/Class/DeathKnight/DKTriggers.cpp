@@ -97,8 +97,8 @@ bool ChainsOfIceTrigger::IsActive()
 
 bool DeathGripTrigger::IsActive()
 {
-    // The alternative of the action is Icy Touch. While Death Grip is not ready, that would take the runes for Chains of
-    // Ice and Obliterate.
+    // The alternative of the action is Icy Touch. While Death Grip is not ready, that would take the runes for Chains
+    // of Ice and Obliterate.
     constexpr float RANGE = 30.0f;
     Unit* target = GetTarget();
     return target && !bot->IsWithinMeleeRange(target) && bot->IsWithinCombatRange(target, RANGE) &&

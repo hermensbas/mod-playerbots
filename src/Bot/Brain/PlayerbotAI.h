@@ -178,65 +178,65 @@ enum ChatChannelId
 
 enum RoguePoisonId
 {
-    INSTANT_POISON      = 6947,
-    INSTANT_POISON_II   = 6949,
-    INSTANT_POISON_III  = 6950,
-    INSTANT_POISON_IV   = 8926,
-    INSTANT_POISON_V    = 8927,
-    INSTANT_POISON_VI   = 8928,
-    INSTANT_POISON_VII  = 21927,
+    INSTANT_POISON = 6947,
+    INSTANT_POISON_II = 6949,
+    INSTANT_POISON_III = 6950,
+    INSTANT_POISON_IV = 8926,
+    INSTANT_POISON_V = 8927,
+    INSTANT_POISON_VI = 8928,
+    INSTANT_POISON_VII = 21927,
     INSTANT_POISON_VIII = 43230,
-    INSTANT_POISON_IX   = 43231,
-    DEADLY_POISON       = 2892,
-    DEADLY_POISON_II    = 2893,
-    DEADLY_POISON_III   = 8984,
-    DEADLY_POISON_IV    = 8985,
-    DEADLY_POISON_V     = 20844,
-    DEADLY_POISON_VI    = 22053,
-    DEADLY_POISON_VII   = 22054,
-    DEADLY_POISON_VIII  = 43232,
-    DEADLY_POISON_IX    = 43233,
-    CRIPPLING_POISON    = 3775
+    INSTANT_POISON_IX = 43231,
+    DEADLY_POISON = 2892,
+    DEADLY_POISON_II = 2893,
+    DEADLY_POISON_III = 8984,
+    DEADLY_POISON_IV = 8985,
+    DEADLY_POISON_V = 20844,
+    DEADLY_POISON_VI = 22053,
+    DEADLY_POISON_VII = 22054,
+    DEADLY_POISON_VIII = 43232,
+    DEADLY_POISON_IX = 43233,
+    CRIPPLING_POISON = 3775
 };
 
 enum SharpeningStoneId
 {
-    ROUGH_SHARPENING_STONE      = 2862,
-    COARSE_SHARPENING_STONE     = 2863,
-    HEAVY_SHARPENING_STONE      = 2871,
-    SOLID_SHARPENING_STONE      = 7964,
-    DENSE_SHARPENING_STONE      = 12404,
-    ELEMENTAL_SHARPENING_STONE  = 18262,
-    FEL_SHARPENING_STONE        = 23528,
+    ROUGH_SHARPENING_STONE = 2862,
+    COARSE_SHARPENING_STONE = 2863,
+    HEAVY_SHARPENING_STONE = 2871,
+    SOLID_SHARPENING_STONE = 7964,
+    DENSE_SHARPENING_STONE = 12404,
+    ELEMENTAL_SHARPENING_STONE = 18262,
+    FEL_SHARPENING_STONE = 23528,
     ADAMANTITE_SHARPENING_STONE = 23529
 };
 
 enum WeightstoneId
 {
-    ROUGH_WEIGHTSTONE      = 3239,
-    COARSE_WEIGHTSTONE     = 3240,
-    HEAVY_WEIGHTSTONE      = 3241,
-    SOLID_WEIGHTSTONE      = 7965,
-    DENSE_WEIGHTSTONE      = 12643,
-    FEL_WEIGHTSTONE        = 28420,
+    ROUGH_WEIGHTSTONE = 3239,
+    COARSE_WEIGHTSTONE = 3240,
+    HEAVY_WEIGHTSTONE = 3241,
+    SOLID_WEIGHTSTONE = 7965,
+    DENSE_WEIGHTSTONE = 12643,
+    FEL_WEIGHTSTONE = 28420,
     ADAMANTITE_WEIGHTSTONE = 28421
 };
 
 enum WizardOilId
 {
-    MINOR_WIZARD_OIL      = 20744,
-    LESSER_WIZARD_OIL     = 20746,
-    WIZARD_OIL            = 20750,
-    BRILLIANT_WIZARD_OIL  = 20749,
-    SUPERIOR_WIZARD_OIL   = 22522
+    MINOR_WIZARD_OIL = 20744,
+    LESSER_WIZARD_OIL = 20746,
+    WIZARD_OIL = 20750,
+    BRILLIANT_WIZARD_OIL = 20749,
+    SUPERIOR_WIZARD_OIL = 22522
 };
 
 enum ManaOilId
 {
-    MINOR_MANA_OIL        = 20745,
-    LESSER_MANA_OIL       = 20747,
-    BRILLIANT_MANA_OIL    = 20748,
-    SUPERIOR_MANA_OIL     = 22521
+    MINOR_MANA_OIL = 20745,
+    LESSER_MANA_OIL = 20747,
+    BRILLIANT_MANA_OIL = 20748,
+    SUPERIOR_MANA_OIL = 22521
 };
 
 enum class BotTypeNumber : uint8
@@ -612,8 +612,7 @@ public:
     bool CanCastSpell(uint32 spellid, Unit* target, bool checkHasSpell = true, Item* itemTarget = nullptr,
                       Item* castItem = nullptr);
     bool CanCastSpell(uint32 spellid, GameObject* goTarget, bool checkHasSpell = true, Item* castItem = nullptr);
-    bool CanCastSpell(uint32 spellid, float x, float y, float z, bool checkHasSpell = true,
-                      Item* itemTarget = nullptr);
+    bool CanCastSpell(uint32 spellid, float x, float y, float z, bool checkHasSpell = true, Item* itemTarget = nullptr);
 
     Aura* GetAura(std::string const spellName, Unit* unit, bool checkIsOwner = false, bool checkDuration = false,
                   int checkStack = -1);
@@ -628,7 +627,7 @@ public:
                      bool fixed = false);
 
     uint32 GetEquipGearScore(Player* player);
-    //uint32 GetEquipGearScore(Player* player, bool withBags, bool withBank);
+    // uint32 GetEquipGearScore(Player* player, bool withBags, bool withBank);
     static uint32 GetMixedGearScore(Player* player, bool withBags, bool withBank, uint32 topN = 0);
     bool HasSkill(SkillType skill);
     // What somebody may say who is not the master. For the character of a player only questions.
@@ -769,7 +768,7 @@ public:
     // When a stuck trigger freed the bot for the last time, by the name of the trigger.
     void MarkFreed(std::string const& trigger);
     bool WasFreedWithin(std::string const& trigger, time_t seconds) const;
-    uint32 progressKills = 0;  // kills with credit, for the "progress" value
+    uint32 progressKills = 0;      // kills with credit, for the "progress" value
     uint32 creatureDeathTime = 0;  // getMSTime of the last death by a creature, for `rndbot stats`
     time_t bgReleaseAttemptTime = 0;
     ForceRebuffState forceRebuff;
@@ -806,6 +805,7 @@ private:
         return player && player->GetSession() && player->IsInWorld() && !player->IsDuringRemoveFromWorld() &&
                !player->IsBeingTeleported();
     }
+
 protected:
     Player* bot;
     Player* master;
@@ -856,10 +856,10 @@ private:
     void UpdateTransport(uint32 elapsed);
 
     std::unique_ptr<BotActivity> _activity;
-    std::unique_ptr<AiChat> _aiChat;  // only for a bot that uses it
-    std::unordered_map<uint32, time_t> _blockedQuests;  // quest id and the end time of the block
+    std::unique_ptr<AiChat> _aiChat;                                    // only for a bot that uses it
+    std::unordered_map<uint32, time_t> _blockedQuests;                  // quest id and the end time of the block
     std::vector<std::pair<WorldPosition, time_t>> _blockedQuestGivers;  // place and the end time of the block
-    std::unordered_map<std::string, time_t> _freedAt;   // name of the stuck trigger and the last time
+    std::unordered_map<std::string, time_t> _freedAt;                   // name of the stuck trigger and the last time
     ObjectGuid _stuckDroppedTarget;
     uint32 _stuckDroppedTime = 0;
 };

@@ -59,7 +59,10 @@ bool PetIsDeadValue::Calculate()
     return stable && Pet::GetLoadPetInfo(*stable, 0, 0, false).first;
 }
 
-bool PetIsHappyValue::Calculate() { return !bot->GetPet() || bot->GetPet()->GetHappinessState() == HAPPY; }
+bool PetIsHappyValue::Calculate()
+{
+    return !bot->GetPet() || bot->GetPet()->GetHappinessState() == HAPPY;
+}
 
 Unit* RageValue::GetTarget()
 {
@@ -182,9 +185,9 @@ bool IsInCombatValue::Calculate()
                 if (!botAI->IsSafe(member) || member == bot)
                     continue;
 
-                if (member->IsInCombat() &&
-                    ServerFacade::instance().IsDistanceLessOrEqualThan(ServerFacade::instance().GetDistance2d(member, bot),
-                                                             PlayerbotAIConfig::Instance().ReactDistance))
+                if (member->IsInCombat() && ServerFacade::instance().IsDistanceLessOrEqualThan(
+                                                ServerFacade::instance().GetDistance2d(member, bot),
+                                                PlayerbotAIConfig::Instance().ReactDistance))
                     return true;
             }
         }
@@ -193,7 +196,10 @@ bool IsInCombatValue::Calculate()
     return false;
 }
 
-bool IsInCombatValue::EqualToLast(bool value) { return value == lastValue; }
+bool IsInCombatValue::EqualToLast(bool value)
+{
+    return value == lastValue;
+}
 
 // In percent, of the slots of the backpack or the bank and its bags. Bags for one kind of item do not count.
 static uint8 GetUsedSpace(Player* bot, uint8 slotStart, uint8 slotEnd, uint8 bagStart, uint8 bagEnd)
@@ -290,11 +296,20 @@ uint8 SpeedValue::Calculate()
     return (uint8)(100.0f * target->GetSpeedRate(MOVE_RUN));
 }
 
-bool IsInGroupValue::Calculate() { return bot->GetGroup(); }
+bool IsInGroupValue::Calculate()
+{
+    return bot->GetGroup();
+}
 
-bool ExperienceValue::EqualToLast(uint32 value) { return value != lastValue; }
+bool ExperienceValue::EqualToLast(uint32 value)
+{
+    return value != lastValue;
+}
 
-uint32 ExperienceValue::Calculate() { return bot->GetUInt32Value(PLAYER_XP); }
+uint32 ExperienceValue::Calculate()
+{
+    return bot->GetUInt32Value(PLAYER_XP);
+}
 
 ProgressValue::Snapshot ProgressValue::TakeSnapshot() const
 {

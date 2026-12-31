@@ -9,6 +9,8 @@
 
 void ReturnStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(new TriggerNode("return", { NextAction("set return position", 1.5f),
-                                                                   NextAction("return", 1.0f), }));
+    triggers.push_back(new TriggerNode("return", {
+                                                     NextAction("set return position", 1.5f),
+                                                     NextAction("return", 1.0f),
+                                                 }));
 }

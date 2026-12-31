@@ -553,12 +553,11 @@ bool StoreLootAction::Execute(Event event)
 
         // Skip loot that isn't useful when bags are nearly full (quest items exempt:
         // the make-room step below frees a slot for them).
-        if (!IsRealPlayer(botAI->GetMaster()) && AI_VALUE(uint8, "bag space") > 80 &&
-            !bot->HasQuestForItem(itemid))
+        if (!IsRealPlayer(botAI->GetMaster()) && AI_VALUE(uint8, "bag space") > 80 && !bot->HasQuestForItem(itemid))
         {
             ItemUsage usage = AI_VALUE2(ItemUsage, "item usage", itemid);
-            bool const isUsefulItem = proto->StartQuest ||
-                                      (usage != ITEM_USAGE_NONE && usage != ITEM_USAGE_VENDOR && usage != ITEM_USAGE_AH);
+            bool const isUsefulItem =
+                proto->StartQuest || (usage != ITEM_USAGE_NONE && usage != ITEM_USAGE_VENDOR && usage != ITEM_USAGE_AH);
 
             if (isUsefulItem)
             {
@@ -606,8 +605,7 @@ bool StoreLootAction::Execute(Event event)
             !botAI->IsInRealGuild() && !sRandomPlayerbotMgr.IsFreeAlt(bot))
         {
             ItemPosCountVec dest;
-            InventoryResult can =
-                bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, itemid, itemcount);
+            InventoryResult can = bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, itemid, itemcount);
             if (can == EQUIP_ERR_INVENTORY_FULL || can == EQUIP_ERR_BAG_FULL)
             {
                 // picked by usage, not quality — high-level bots have no grays
@@ -624,8 +622,8 @@ bool StoreLootAction::Execute(Event event)
                     if (bot->HasQuestForItem(tpl->ItemId))
                         return;
                     ItemUsage usage = AI_VALUE2(ItemUsage, "item usage", tpl->ItemId);
-                    if (usage != ITEM_USAGE_NONE && usage != ITEM_USAGE_VENDOR &&
-                        usage != ITEM_USAGE_BAD_EQUIP && usage != ITEM_USAGE_BROKEN_EQUIP)
+                    if (usage != ITEM_USAGE_NONE && usage != ITEM_USAGE_VENDOR && usage != ITEM_USAGE_BAD_EQUIP &&
+                        usage != ITEM_USAGE_BROKEN_EQUIP)
                         return;
                     if (tpl->SellPrice < minPrice)
                     {
@@ -796,8 +794,7 @@ void StoreLootAction::HandOffKeyClaim(Creature* creature)
     {
         Player* member = ref->GetSource();
         if (botAI->IsSafe(member) && (IsRealPlayer(member) || IsSelfBot(member)) &&
-            member->IsAtLootRewardDistance(creature) &&
-            CanTakeKey(member, keyId))
+            member->IsAtLootRewardDistance(creature) && CanTakeKey(member, keyId))
             newLooter = member;
     }
 

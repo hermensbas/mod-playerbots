@@ -70,8 +70,8 @@ std::vector<GlyphHelpers::WantedGlyph> GlyphHelpers::GetMissing(PlayerbotAI* bot
     std::vector<WantedGlyph> missing;
     for (std::size_t i = 0; i < glyphs.size(); ++i)
     {
-        bool const hasIt = std::ranges::any_of(SLOTS, [&](GlyphSlot const& slot)
-                                               { return bot->GetGlyph(slot.index) == glyphs[i]; });
+        bool const hasIt =
+            std::ranges::any_of(SLOTS, [&](GlyphSlot const& slot) { return bot->GetGlyph(slot.index) == glyphs[i]; });
         if (!glyphs[i] || hasIt)
             continue;
 

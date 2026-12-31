@@ -450,7 +450,7 @@ public:
 class FindRecipeVisitor : public FindUsableItemVisitor
 {
 public:
-    FindRecipeVisitor(Player* bot, SkillType skill = SKILL_NONE) : FindUsableItemVisitor(bot), skill(skill){};
+    FindRecipeVisitor(Player* bot, SkillType skill = SKILL_NONE) : FindUsableItemVisitor(bot), skill(skill) {};
 
     bool Accept(ItemTemplate const* proto) override
     {

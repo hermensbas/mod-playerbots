@@ -144,8 +144,7 @@ bool GuardAction::isUseful()
         return true;
 
     PositionInfo const place = AI_VALUE(PositionMap&, "position")["guard"];
-    return PlayerbotAI::IsRanged(bot) &&
-           target->GetExactDist2d(place.x, place.y) <= botAI->GetRange("spell");
+    return PlayerbotAI::IsRanged(bot) && target->GetExactDist2d(place.x, place.y) <= botAI->GetRange("spell");
 }
 
 bool SetReturnPositionAction::Execute(Event /*event*/)

@@ -52,8 +52,7 @@ Value<Unit*>* CastTurnEvilAction::GetTargetValue()
 Unit* CastHandOfFreedomOnPartyAction::GetTarget()
 {
     bool const selfImpaired = botAI->IsMovementImpaired(bot);
-    bool const hasSelfHand =
-        selfImpaired && ai::paladin::HasAnyPaladinHandFromCaster(bot, bot);
+    bool const hasSelfHand = selfImpaired && ai::paladin::HasAnyPaladinHandFromCaster(bot, bot);
 
     if (!bot->GetGroup())
     {
@@ -80,8 +79,7 @@ bool CastHandOfFreedomOnPartyAction::isUseful()
     if (!target)
         return false;
 
-    return CastBuffSpellAction::isUseful() &&
-           !ai::paladin::HasAnyPaladinHandFromCaster(target, bot);
+    return CastBuffSpellAction::isUseful() && !ai::paladin::HasAnyPaladinHandFromCaster(target, bot);
 }
 
 Unit* CastHandOfSalvationOnPartyAction::FindTarget(PlayerbotAI* botAI)
@@ -151,8 +149,8 @@ bool CastHandOfSalvationOnPartyAction::Execute(Event /*event*/)
     if (!target || !botAI->CastSpell(spell, target))
         return false;
 
-    LOG_DEBUG("playerbots", "[ClassSpell] {} (level {}) casts hand of salvation on {}", bot->GetName(),
-              bot->GetLevel(), target->GetName());
+    LOG_DEBUG("playerbots", "[ClassSpell] {} (level {}) casts hand of salvation on {}", bot->GetName(), bot->GetLevel(),
+              target->GetName());
     return true;
 }
 
@@ -232,9 +230,9 @@ bool CastFreeAuraAction::IsGivenByOther(Player* bot, std::string const& name)
 
 std::string CastFreeAuraAction::FindAura(PlayerbotAI* botAI)
 {
-    static std::vector<std::string> const auras = {"devotion aura", "retribution aura", "concentration aura",
-                                                   "shadow resistance aura", "frost resistance aura",
-                                                   "fire resistance aura"};
+    static std::vector<std::string> const auras = {"devotion aura",         "retribution aura",
+                                                   "concentration aura",    "shadow resistance aura",
+                                                   "frost resistance aura", "fire resistance aura"};
     Player* bot = botAI->GetBot();
     // Crusader Aura ("bspeed") is only for the ride.
     if (!bot->GetGroup() || (bot->IsMounted() && botAI->HasAura("crusader aura", bot, false, true)))

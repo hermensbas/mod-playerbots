@@ -57,4 +57,7 @@ bool FarFromCurrentLootTrigger::IsActive()
     return loot.IsLootPossible(bot);
 }
 
-bool CanLootTrigger::IsActive() { return AI_VALUE(bool, "can loot"); }
+bool CanLootTrigger::IsActive()
+{
+    return AI_VALUE(bool, "can loot");
+}

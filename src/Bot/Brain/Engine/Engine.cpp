@@ -130,7 +130,7 @@ void Engine::Init()
         hasTargetExclusions |= strategy->HasTargetExclusions();
         strategy->InitMultipliers(multipliers);
         strategy->InitTriggers(triggers);
-        for (auto &iter : strategy->actionNodeFactories.creators)
+        for (auto& iter : strategy->actionNodeFactories.creators)
         {
             actionNodeFactories.creators[iter.first] = iter.second;
         }
@@ -209,7 +209,8 @@ bool Engine::DoNextAction(Unit* /*unit*/, uint32 /*depth*/, bool minimal)
 
                 if (relevance <= 0)
                 {
-                    LogAction("Multiplier %s made action %s useless", multiplier->getName().c_str(), action->getName().c_str());
+                    LogAction("Multiplier %s made action %s useless", multiplier->getName().c_str(),
+                              action->getName().c_str());
                     break;
                 }
             }
@@ -219,7 +220,7 @@ bool Engine::DoNextAction(Unit* /*unit*/, uint32 /*depth*/, bool minimal)
                 next && next->getRelevance() > relevance)
             {
                 lowered.push_back(action);
-                MultiplyAndPush({ NextAction(actionNode->getName(), relevance) }, relevance, skipPrerequisites, event,
+                MultiplyAndPush({NextAction(actionNode->getName(), relevance)}, relevance, skipPrerequisites, event,
                                 "again");
                 delete actionNode;
                 continue;
@@ -316,8 +317,8 @@ void Engine::RenewMovementLoop()
     StartMovementLoop();
 }
 
-// cmangos Engine::TrackLoop: how long the bot already repeats one movement action without a sign of life. That is a move
-// of more than a few yards, or a fight in which somebody loses health. Another target is no sign of life.
+// cmangos Engine::TrackLoop: how long the bot already repeats one movement action without a sign of life. That is a
+// move of more than a few yards, or a fight in which somebody loses health. Another target is no sign of life.
 void Engine::TrackMovementLoop(Action* action)
 {
     RenewMovementLoop();
@@ -361,13 +362,8 @@ ActionNode* Engine::CreateActionNode(std::string const& name)
                           /*C*/ {});
 }
 
-bool Engine::MultiplyAndPush(
-    std::vector<NextAction> const& actions,
-    float forceRelevance,
-    bool skipPrerequisites,
-    Event const& event,
-    char const* pushType
-)
+bool Engine::MultiplyAndPush(std::vector<NextAction> const& actions, float forceRelevance, bool skipPrerequisites,
+                             Event const& event, char const* pushType)
 {
     bool pushed = false;
 
@@ -394,7 +390,6 @@ bool Engine::MultiplyAndPush(
         }
 
         delete action;
-
     }
 
     return pushed;
@@ -529,7 +524,10 @@ void Engine::removeAllStrategies()
     Init();
 }
 
-bool Engine::HasStrategy(std::string const name) { return strategies.find(name) != strategies.end(); }
+bool Engine::HasStrategy(std::string const name)
+{
+    return strategies.find(name) != strategies.end();
+}
 
 Strategy* Engine::GetStrategy(std::string const name)
 {
@@ -661,7 +659,7 @@ std::vector<std::string> Engine::GetStrategies()
 
 void Engine::PushAgain(ActionNode* actionNode, float relevance, Event event)
 {
-    std::vector<NextAction> nextAction = { NextAction(actionNode->getName(), relevance) };
+    std::vector<NextAction> nextAction = {NextAction(actionNode->getName(), relevance)};
 
     MultiplyAndPush(nextAction, relevance, true, event, "again");
 

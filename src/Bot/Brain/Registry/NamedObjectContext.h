@@ -20,7 +20,7 @@ class PlayerbotAI;
 class Qualified
 {
 public:
-    Qualified(){};
+    Qualified() {};
     Qualified(std::string const qualifier) : qualifier(qualifier) {}
     Qualified(int32 qualifier1) { Qualify(qualifier1); }
 
@@ -135,7 +135,8 @@ public:
 
     ~SharedNamedObjectContextList()
     {
-        for (typename std::vector<NamedObjectContext<T>*>::const_iterator i = contexts.begin(); i != contexts.end(); i++)
+        for (typename std::vector<NamedObjectContext<T>*>::const_iterator i = contexts.begin(); i != contexts.end();
+             i++)
             delete *i;
     }
 
@@ -263,7 +264,8 @@ public:
 
     virtual ~NamedObjectFactoryList()
     {
-        for (typename std::vector<NamedObjectFactory<T>*>::const_iterator i = factories.begin(); i != factories.end(); i++)
+        for (typename std::vector<NamedObjectFactory<T>*>::const_iterator i = factories.begin(); i != factories.end();
+             i++)
             delete *i;
     }
 

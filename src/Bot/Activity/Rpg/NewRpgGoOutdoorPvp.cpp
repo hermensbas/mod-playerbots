@@ -46,7 +46,10 @@ bool NewRpgGoOutdoorPvpAction::Execute(Event)
                 float threshold = capturePoint->GetMinValue();
                 float slider = capturePoint->GetSlider();
                 uint8 faction = bot->GetTeamId();
-                LOG_DEBUG("playerbots", "[NEW RPG] Bot {} with faction {} is evaluating existing RPG objective {} with threshold {} and slider value {}", bot->GetName(), faction, capturePoint->_capturePoint->GetName(), threshold, slider);
+                LOG_DEBUG("playerbots",
+                          "[NEW RPG] Bot {} with faction {} is evaluating existing RPG objective {} with threshold {} "
+                          "and slider value {}",
+                          bot->GetName(), faction, capturePoint->_capturePoint->GetName(), threshold, slider);
                 if ((faction == TEAM_HORDE && slider >= -threshold) ||
                     (faction == TEAM_ALLIANCE && slider <= threshold))
                     objective = capturePoint;
@@ -65,7 +68,8 @@ bool NewRpgGoOutdoorPvpAction::Execute(Event)
             return true;
         }
         data.capturePointSpawnId = objective->m_capturePointSpawnId;
-        LOG_DEBUG("playerbots","[NEW RPG] Bot {} selected OutDoorPvP target capturePointSpawnId {}", bot->GetName(), data.capturePointSpawnId);
+        LOG_DEBUG("playerbots", "[NEW RPG] Bot {} selected OutDoorPvP target capturePointSpawnId {}", bot->GetName(),
+                  data.capturePointSpawnId);
     }
 
     GameObject* objectiveGO = objective->_capturePoint;

@@ -67,7 +67,10 @@ bool CheetahWithFlagTrigger::IsWanted(Player* bot)
     return PlayerHasFlag::IsCapturingFlag(bot) && bot->getAttackers().empty();
 }
 
-bool CheetahWithFlagTrigger::IsActive() { return IsWanted(bot) && !botAI->HasAura("aspect of the cheetah", bot); }
+bool CheetahWithFlagTrigger::IsActive()
+{
+    return IsWanted(bot) && !botAI->HasAura("aspect of the cheetah", bot);
+}
 
 bool CheetahWithoutFlagTrigger::IsActive()
 {
@@ -90,8 +93,7 @@ bool NoPetToCallTrigger::IsActive()
     Unit* target = AI_VALUE(Unit*, "current target");
     Creature const* beast = target ? target->ToCreature() : nullptr;
     return beast && beast->IsAlive() && !beast->GetOwnerGUID() && beast->GetHealthPct() > MIN_HEALTH &&
-           beast->GetLevel() <= bot->GetLevel() &&
-           beast->GetCreatureTemplate()->IsTameable(bot->CanTameExoticPets()) &&
+           beast->GetLevel() <= bot->GetLevel() && beast->GetCreatureTemplate()->IsTameable(bot->CanTameExoticPets()) &&
            botAI->CanCastSpell("tame beast", target);
 }
 
@@ -115,8 +117,7 @@ bool HunterAspectOfTheDragonhawkTrigger::IsActive()
     if (!SpellTrigger::IsActive())
         return false;
 
-    if (botAI->HasAura("aspect of the hawk", target) ||
-        botAI->HasAura("aspect of the dragonhawk", target))
+    if (botAI->HasAura("aspect of the hawk", target) || botAI->HasAura("aspect of the dragonhawk", target))
         return false;
 
     if (botAI->HasAura("aspect of the viper", target))
@@ -128,10 +129,8 @@ bool HunterAspectOfTheDragonhawkTrigger::IsActive()
 bool HunterNoStingsActiveTrigger::IsActive()
 {
     Unit* target = AI_VALUE(Unit*, "current target");
-    return DebuffTrigger::IsActive() && target &&
-           !botAI->HasAura("serpent sting", target, false, true) &&
-           !botAI->HasAura("scorpid sting", target, false, true) &&
-           !botAI->HasAura("viper sting", target, false, true);
+    return DebuffTrigger::IsActive() && target && !botAI->HasAura("serpent sting", target, false, true) &&
+           !botAI->HasAura("scorpid sting", target, false, true) && !botAI->HasAura("viper sting", target, false, true);
 }
 
 bool HuntersPetDeadTrigger::IsActive()
@@ -143,8 +142,7 @@ bool HuntersPetDeadTrigger::IsActive()
 bool HuntersPetLowHealthTrigger::IsActive()
 {
     Unit* pet = AI_VALUE(Unit*, "pet target");
-    return pet && AI_VALUE2(uint8, "health", "pet target") < 40 &&
-           !AI_VALUE2(bool, "dead", "pet target") &&
+    return pet && AI_VALUE2(uint8, "health", "pet target") < 40 && !AI_VALUE2(bool, "dead", "pet target") &&
            !AI_VALUE2(bool, "mounted", "self target");
 }
 
@@ -168,8 +166,7 @@ bool HunterAspectOfTheViperTrigger::IsActive()
         botAI->HasStrategy("bspeed", BotState::BOT_STATE_NON_COMBAT))
         return false;
 
-    return BuffTrigger::IsActive() &&
-           AI_VALUE2(uint8, "mana", "self target") < (sPlayerbotAIConfig.LowMana / 2);
+    return BuffTrigger::IsActive() && AI_VALUE2(uint8, "mana", "self target") < (sPlayerbotAIConfig.LowMana / 2);
 }
 
 bool HunterAspectOfThePackTrigger::IsActive()
@@ -188,13 +185,8 @@ bool HunterLowAmmoTrigger::IsActive()
 bool NoTrackTrigger::IsActive()
 {
     std::vector<std::string> track_list = {
-        "track beasts",
-        "track demons",
-        "track dragonkin",
-        "track elementals",
-        "track giants",
-        "track humanoids",
-        "track undead",
+        "track beasts", "track demons",    "track dragonkin", "track elementals",
+        "track giants", "track humanoids", "track undead",
         // "track hidden",
         // "find herbs",
         // "find minerals",
@@ -202,7 +194,7 @@ bool NoTrackTrigger::IsActive()
         // "find treasure",
     };
 
-    for (auto &track: track_list)
+    for (auto& track : track_list)
     {
         if (botAI->HasAura(track, bot))
             return false;
@@ -220,12 +212,10 @@ bool SerpentStingOnAttackerTrigger::IsActive()
     if (!target)
         return false;
 
-    return !botAI->HasAura("scorpid sting", target, false, true) &&
-           !botAI->HasAura("viper sting", target, false, true);
+    return !botAI->HasAura("scorpid sting", target, false, true) && !botAI->HasAura("viper sting", target, false, true);
 }
 
-const std::set<uint32> VolleyChannelCheckTrigger::VOLLEY_SPELL_IDS =
-{
+const std::set<uint32> VolleyChannelCheckTrigger::VOLLEY_SPELL_IDS = {
     1510,   // Volley Rank 1
     14294,  // Volley Rank 2
     14295,  // Volley Rank 3

@@ -45,16 +45,14 @@ enum PetSpells : uint32
 
 constexpr std::array disabledPetSpells = {
     // Warlock bots cast these from their own triggers; autocast would burn the cooldown at random.
-    SPELL_SPELL_LOCK_1, SPELL_SPELL_LOCK_2,
-    SPELL_DEVOUR_MAGIC_1, SPELL_DEVOUR_MAGIC_2, SPELL_DEVOUR_MAGIC_3,
+    SPELL_SPELL_LOCK_1, SPELL_SPELL_LOCK_2, SPELL_DEVOUR_MAGIC_1, SPELL_DEVOUR_MAGIC_2, SPELL_DEVOUR_MAGIC_3,
     SPELL_DEVOUR_MAGIC_4, SPELL_DEVOUR_MAGIC_5, SPELL_DEVOUR_MAGIC_6, SPELL_DEVOUR_MAGIC_7,
     // Prowl slows down the pet, causing it to fall behind and miss out on the fight.
     SPELL_PROWL_1, SPELL_PROWL_2, SPELL_PROWL_3,
     // Cower lowers the pet's damage and speed for reduced threat, which is not a good tradeoff.
     SPELL_COWER,
     // Leap jumps to the target ahead of the group, which can pull extra mobs or break positioning.
-    SPELL_GHOUL_LEAP, SPELL_SPIRIT_WOLF_LEAP
-};
+    SPELL_GHOUL_LEAP, SPELL_SPIRIT_WOLF_LEAP};
 
 // Most pet taunts (Growl, Torment, Suffering, Anguish) are flat threat. Twin Howl is a true taunt.
 bool IsTaunt(SpellInfo const* spellInfo)
@@ -275,8 +273,8 @@ bool PetsAction::Execute(Event event)
     // If no pets or guardians are found, notify and return.
     if (targets.empty())
     {
-        std::string text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "pet_no_pet_error", "You have no pet or guardian pet.", {});
+        std::string text = PlayerbotTextMgr::instance().GetBotTextOrDefault("pet_no_pet_error",
+                                                                            "You have no pet or guardian pet.", {});
         botAI->TellError(text);
         return false;
     }
@@ -288,48 +286,42 @@ bool PetsAction::Execute(Event event)
     if (param == "aggressive")
     {
         react = REACT_AGGRESSIVE;
-        stanceText = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "pet_stance_aggressive", "aggressive", {});
+        stanceText = PlayerbotTextMgr::instance().GetBotTextOrDefault("pet_stance_aggressive", "aggressive", {});
     }
     else if (param == "defensive")
     {
         react = REACT_DEFENSIVE;
-        stanceText = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "pet_stance_defensive", "defensive", {});
+        stanceText = PlayerbotTextMgr::instance().GetBotTextOrDefault("pet_stance_defensive", "defensive", {});
     }
     else if (param == "passive")
     {
         react = REACT_PASSIVE;
-        stanceText = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "pet_stance_passive", "passive", {});
+        stanceText = PlayerbotTextMgr::instance().GetBotTextOrDefault("pet_stance_passive", "passive", {});
     }
     // The "stance" command simply reports the current stance of each pet/guardian.
     else if (param == "stance")
     {
         for (Creature* target : targets)
         {
-            std::string type = target->IsPet() ?
-                PlayerbotTextMgr::instance().GetBotTextOrDefault("pet_type_pet", "pet", {}) :
-                PlayerbotTextMgr::instance().GetBotTextOrDefault("pet_type_guardian", "guardian", {});
+            std::string type =
+                target->IsPet() ? PlayerbotTextMgr::instance().GetBotTextOrDefault("pet_type_pet", "pet", {})
+                                : PlayerbotTextMgr::instance().GetBotTextOrDefault("pet_type_guardian", "guardian", {});
             std::string name = target->GetName();
             std::string stance;
             switch (target->GetReactState())
             {
                 case REACT_AGGRESSIVE:
-                    stance = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                        "pet_stance_aggressive", "aggressive", {});
+                    stance =
+                        PlayerbotTextMgr::instance().GetBotTextOrDefault("pet_stance_aggressive", "aggressive", {});
                     break;
                 case REACT_DEFENSIVE:
-                    stance = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                        "pet_stance_defensive", "defensive", {});
+                    stance = PlayerbotTextMgr::instance().GetBotTextOrDefault("pet_stance_defensive", "defensive", {});
                     break;
                 case REACT_PASSIVE:
-                    stance = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                        "pet_stance_passive", "passive", {});
+                    stance = PlayerbotTextMgr::instance().GetBotTextOrDefault("pet_stance_passive", "passive", {});
                     break;
                 default:
-                    stance = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                        "pet_stance_unknown", "unknown", {});
+                    stance = PlayerbotTextMgr::instance().GetBotTextOrDefault("pet_stance_unknown", "unknown", {});
                     break;
             }
             std::string text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
@@ -363,8 +355,8 @@ bool PetsAction::Execute(Event event)
         }
         if (!targetUnit->IsAlive())
         {
-            std::string text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "pet_target_dead_error", "Target is not alive.", {});
+            std::string text =
+                PlayerbotTextMgr::instance().GetBotTextOrDefault("pet_target_dead_error", "Target is not alive.", {});
             botAI->TellError(text);
             return false;
         }
@@ -450,8 +442,8 @@ bool PetsAction::Execute(Event event)
         botAI->PetFollow();
         if (sPlayerbotAIConfig.PetChatCommandDebug == 1)
         {
-            std::string text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "pet_follow_success", "Pet commanded to follow.", {});
+            std::string text =
+                PlayerbotTextMgr::instance().GetBotTextOrDefault("pet_follow_success", "Pet commanded to follow.", {});
             botAI->TellMaster(text);
         }
         return true;
@@ -490,8 +482,8 @@ bool PetsAction::Execute(Event event)
         }
         if (sPlayerbotAIConfig.PetChatCommandDebug == 1)
         {
-            std::string text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "pet_stay_success", "Pet commanded to stay.", {});
+            std::string text =
+                PlayerbotTextMgr::instance().GetBotTextOrDefault("pet_stay_success", "Pet commanded to stay.", {});
             botAI->TellMaster(text);
         }
         return true;
@@ -521,8 +513,7 @@ bool PetsAction::Execute(Event event)
     if (sPlayerbotAIConfig.PetChatCommandDebug == 1)
     {
         std::string text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "pet_stance_set_success", "Pet stance set to %stance.",
-            {{"%stance", stanceText}});
+            "pet_stance_set_success", "Pet stance set to %stance.", {{"%stance", stanceText}});
         botAI->TellMaster(text);
     }
 
@@ -614,8 +605,8 @@ bool SetPetStanceAction::Execute(Event /*event*/)
     // If there are no controlled pets or guardians, notify the player and exit
     if (targets.empty())
     {
-        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "pet_no_pet_error", "You have no pet or guardian pet.", {}));
+        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault("pet_no_pet_error",
+                                                                          "You have no pet or guardian pet.", {}));
         return false;
     }
 

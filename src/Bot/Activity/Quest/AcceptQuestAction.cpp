@@ -12,18 +12,18 @@
 
 bool AcceptAllQuestsAction::ProcessQuest(Quest const* quest, Object* questGiver)
 {
-    if (!AcceptQuest(quest, questGiver->GetGUID())) return false;
+    if (!AcceptQuest(quest, questGiver->GetGUID()))
+        return false;
 
     auto text_quest = ChatHelper::FormatQuest(quest);
     bot->PlayDistanceSound(620);
 
-    if (botAI->HasStrategy("debug quest", BotState::BOT_STATE_NON_COMBAT) || botAI->HasStrategy("debug rpg", BotState::BOT_STATE_COMBAT))
+    if (botAI->HasStrategy("debug quest", BotState::BOT_STATE_NON_COMBAT) ||
+        botAI->HasStrategy("debug rpg", BotState::BOT_STATE_COMBAT))
     {
         LOG_INFO("playerbots", "{} => Quest [{}] accepted", bot->GetName(), quest->GetTitle());
         std::string text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "quest_accept_debug",
-            "Quest [%quest] accepted",
-            {{"%quest", text_quest}});
+            "quest_accept_debug", "Quest [%quest] accepted", {{"%quest", text_quest}});
         bot->Say(text, LANG_UNIVERSAL);
     }
 
@@ -123,15 +123,15 @@ bool AcceptQuestShareAction::AcceptSharedQuest(uint32 questId)
 
     if (bot->HasQuest(questId))
     {
-        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "quest_already_have_error", "I have this quest", {}));
+        botAI->TellError(
+            PlayerbotTextMgr::instance().GetBotTextOrDefault("quest_already_have_error", "I have this quest", {}));
         return false;
     }
 
     if (!bot->CanTakeQuest(quest, false))
     {
-        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "quest_cant_take_error", "I can't take this quest", {}));
+        botAI->TellError(
+            PlayerbotTextMgr::instance().GetBotTextOrDefault("quest_cant_take_error", "I can't take this quest", {}));
         return false;
     }
 

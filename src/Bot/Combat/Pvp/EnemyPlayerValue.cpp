@@ -42,7 +42,8 @@ bool NearestEnemyPlayersValue::AcceptUnit(Unit* unit)
         !sPlayerbotAIConfig.IsPvpProhibited(enemy->GetZoneId(), enemy->GetAreaId()) &&
         !enemy->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_NON_ATTACKABLE_2) &&
         ((inCannon || !enemy->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE))) &&
-        /*!enemy->HasStealthAura() && !enemy->HasInvisibilityAura()*/ (bot->InBattleground() ? bot->CanSeeOrDetect(enemy) : enemy->CanSeeOrDetect(bot)) &&
+        /*!enemy->HasStealthAura() && !enemy->HasInvisibilityAura()*/
+        (bot->InBattleground() ? bot->CanSeeOrDetect(enemy) : enemy->CanSeeOrDetect(bot)) &&
         !(enemy->HasSpiritOfRedemptionAura()))
     {
         // If with master, only attack if master is PvP flagged
@@ -74,8 +75,8 @@ Unit* EnemyPlayerValue::Calculate()
             controllingVehicle = true;
     }
 
-    // 1. Check units we are currently in PvP combat with, also the one that the bot attacks (cmangos). Without that one the
-    // bot always finds another enemy, and changes its target all the time.
+    // 1. Check units we are currently in PvP combat with, also the one that the bot attacks (cmangos). Without that one
+    // the bot always finds another enemy, and changes its target all the time.
     Unit* best = nullptr;
     float bestScore = std::numeric_limits<float>::max();
     bool const isRanged = PlayerbotAI::IsRanged(bot);
@@ -93,8 +94,8 @@ Unit* EnemyPlayerValue::Calculate()
         if (CarriesFlag(bot, pTarget) && IsReachable(bot, pTarget))
             return pTarget;
 
-        // cmangos: the weakest enemy for a ranged bot, the nearest one for a melee bot. Unlike there, a ranged bot does not
-        // run to a weak enemy that is out of its range, and a melee bot stays on the one that it can hit.
+        // cmangos: the weakest enemy for a ranged bot, the nearest one for a melee bot. Unlike there, a ranged bot does
+        // not run to a weak enemy that is out of its range, and a melee bot stays on the one that it can hit.
         constexpr float outOfRange = 1.0e7f;
         float score = bot->GetDistance(pTarget);
         if (isRanged)
@@ -118,9 +119,9 @@ Unit* EnemyPlayerValue::Calculate()
 
     GuidVector players = AI_VALUE(GuidVector, "nearest enemy players");
     float const maxAggroDistance = GetMaxAttackDistance();
-    bool const isVictimNear =
-        pVictim && std::find(players.begin(), players.end(), pVictim->GetGUID()) != players.end() &&
-        !IsUnavailableCombatTarget(bot, pVictim) && CanFightNow(bot, pVictim);
+    bool const isVictimNear = pVictim &&
+                              std::find(players.begin(), players.end(), pVictim->GetGUID()) != players.end() &&
+                              !IsUnavailableCombatTarget(bot, pVictim) && CanFightNow(bot, pVictim);
     for (auto const& gTarget : players)
     {
         Unit* pUnit = botAI->GetUnit(gTarget);

@@ -50,8 +50,8 @@ bool PullRequestAction::Execute(Event event)
     Unit* target = GetPullTarget(event);
     if (!target || !target->IsInWorld())
     {
-        std::string const text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "pull_no_target_error", "You have no target", {});
+        std::string const text =
+            PlayerbotTextMgr::instance().GetBotTextOrDefault("pull_no_target_error", "You have no target", {});
         botAI->TellError(text);
         return false;
     }
@@ -59,16 +59,16 @@ bool PullRequestAction::Execute(Event event)
     float const maxPullDistance = sPlayerbotAIConfig.ReactDistance * 3.0f;
     if (target->GetMapId() != bot->GetMapId() || bot->GetDistance(target) > maxPullDistance)
     {
-        std::string const text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "pull_target_too_far_error", "The target is too far away", {});
+        std::string const text = PlayerbotTextMgr::instance().GetBotTextOrDefault("pull_target_too_far_error",
+                                                                                  "The target is too far away", {});
         botAI->TellError(text);
         return false;
     }
 
     if (!AttackersValue::IsPossibleTarget(target, bot))
     {
-        std::string const text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "pull_invalid_target_error", "The target can't be pulled", {});
+        std::string const text = PlayerbotTextMgr::instance().GetBotTextOrDefault("pull_invalid_target_error",
+                                                                                  "The target can't be pulled", {});
         botAI->TellError(text);
         return false;
     }
@@ -77,8 +77,7 @@ bool PullRequestAction::Execute(Event event)
     {
         std::string const actionName = strategy->GetPullActionNameFor(target);
         std::string const text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "pull_action_unavailable_error",
-            "Can't perform pull action '%action_name'",
+            "pull_action_unavailable_error", "Can't perform pull action '%action_name'",
             {{"%action_name", actionName}});
         botAI->TellError(text);
         return false;
@@ -159,7 +158,10 @@ bool PullStartAction::Execute(Event event)
     return prepared;
 }
 
-PullAction::PullAction(PlayerbotAI* botAI, std::string const name) : CastSpellAction(botAI, name) { InitPullAction(); }
+PullAction::PullAction(PlayerbotAI* botAI, std::string const name) : CastSpellAction(botAI, name)
+{
+    InitPullAction();
+}
 
 Unit* PullAction::GetTarget()
 {
@@ -178,7 +180,7 @@ std::vector<NextAction> PullAction::getPrerequisites()
         return {};
 
     return IsWithinPullRange(bot, target, strategy) ? std::vector<NextAction>{}
-                                                     : std::vector<NextAction>{ NextAction("reach pull", ACTION_MOVE) };
+                                                    : std::vector<NextAction>{NextAction("reach pull", ACTION_MOVE)};
 }
 
 bool PullAction::Execute(Event event)
@@ -277,8 +279,8 @@ bool PullEndAction::Execute(Event /*event*/)
     if (pullPosition.isSet())
         posMap.erase("pull");
 
-    // A bot alone keeps its target, as in cmangos: when the pull did not hit, it walks to the enemy and fights it. Without a
-    // target it would choose the same enemy and start the same pull again.
+    // A bot alone keeps its target, as in cmangos: when the pull did not hit, it walks to the enemy and fights it.
+    // Without a target it would choose the same enemy and start the same pull again.
     if (bot->GetGroup() && pullTarget && context->GetValue<Unit*>("current target")->Get() == pullTarget)
         context->GetValue<Unit*>("current target")->Set(nullptr);
 
@@ -292,8 +294,8 @@ bool ReturnToPullPositionAction::Execute(Event /*event*/)
     if (!pullPosition.isSet() || pullPosition.mapId != bot->GetMapId())
         return false;
 
-    return MoveTo(pullPosition.mapId, pullPosition.x, pullPosition.y, pullPosition.z,
-                  false, false, false, false, MovementPriority::MOVEMENT_COMBAT, true);
+    return MoveTo(pullPosition.mapId, pullPosition.x, pullPosition.y, pullPosition.z, false, false, false, false,
+                  MovementPriority::MOVEMENT_COMBAT, true);
 }
 
 bool ReturnToPullPositionAction::isUseful()

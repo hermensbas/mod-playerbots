@@ -38,8 +38,8 @@ bool GoAction::GoToPlace(std::string const& how, std::string const& name)
     }
 
     WorldPosition here(bot);
-    WorldPosition const place = *std::ranges::min_element(
-        places, {}, [&here](WorldPosition const& other) { return here.distance(other); });
+    WorldPosition const place =
+        *std::ranges::min_element(places, {}, [&here](WorldPosition const& other) { return here.distance(other); });
     // From cmangos: a bot that follows only tells the way.
     if (how == "how" || (how != "travel" && NewRpgHelpers::IsLed(botAI)))
     {
@@ -100,7 +100,7 @@ bool GoAction::Execute(Event event)
                 if (go->isSpawned())
                 {
                     if (ServerFacade::instance().IsDistanceGreaterThan(ServerFacade::instance().GetDistance2d(bot, go),
-                                                             sPlayerbotAIConfig.ReactDistance))
+                                                                       sPlayerbotAIConfig.ReactDistance))
                     {
                         botAI->TellError("It is too far away");
                         return false;
@@ -211,7 +211,7 @@ bool GoAction::Execute(Event event)
         bot->UpdateAllowedPositionZ(x, y, z);
 
         if (ServerFacade::instance().IsDistanceGreaterThan(ServerFacade::instance().GetDistance2d(bot, x, y),
-                                                 sPlayerbotAIConfig.ReactDistance))
+                                                           sPlayerbotAIConfig.ReactDistance))
         {
             botAI->TellMaster("It is too far away");
             return false;
@@ -244,7 +244,7 @@ bool GoAction::Execute(Event event)
     if (pos.isSet())
     {
         if (ServerFacade::instance().IsDistanceGreaterThan(ServerFacade::instance().GetDistance2d(bot, pos.x, pos.y),
-                                                 sPlayerbotAIConfig.ReactDistance))
+                                                           sPlayerbotAIConfig.ReactDistance))
         {
             botAI->TellError("It is too far away");
             return false;
@@ -261,7 +261,8 @@ bool GoAction::Execute(Event event)
 
 bool GoAction::TellUsage()
 {
-    botAI->TellMaster("Whisper 'go x,y', 'go [game object]', 'go unit' or 'go position' and I will go there. "
-                      "For a long way: 'go to <area or creature>', 'go how <name>'");
+    botAI->TellMaster(
+        "Whisper 'go x,y', 'go [game object]', 'go unit' or 'go position' and I will go there. "
+        "For a long way: 'go to <area or creature>', 'go how <name>'");
     return false;
 }

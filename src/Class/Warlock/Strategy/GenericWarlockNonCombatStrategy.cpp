@@ -23,14 +23,15 @@ public:
 
     // Pet skills are setup in pass-through fashion, so if one fails, it attempts to cast the next one
     // The order goes Felguard -> Felhunter -> Succubus -> Voidwalker -> Imp
-    // Pets are summoned based on the non-combat strategy you have active, the warlock's level, and if they have a soul shard available
+    // Pets are summoned based on the non-combat strategy you have active, the warlock's level, and if they have a soul
+    // shard available
 
 private:
     static ActionNode* fel_armor([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("fel armor",
                               /*P*/ {},
-                              /*A*/ { NextAction("demon armor") },
+                              /*A*/ {NextAction("demon armor")},
                               /*C*/ {});
     }
 
@@ -38,35 +39,35 @@ private:
     {
         return new ActionNode("demon armor",
                               /*P*/ {},
-                              /*A*/ { NextAction("demon skin") },
+                              /*A*/ {NextAction("demon skin")},
                               /*C*/ {});
     }
     static ActionNode* summon_voidwalker([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("summon voidwalker",
                               /*P*/ {},
-                              /*A*/ { NextAction("summon imp") },
+                              /*A*/ {NextAction("summon imp")},
                               /*C*/ {});
     }
     static ActionNode* summon_succubus([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("summon succubus",
                               /*P*/ {},
-                              /*A*/ { NextAction("summon voidwalker") },
+                              /*A*/ {NextAction("summon voidwalker")},
                               /*C*/ {});
     }
     static ActionNode* summon_felhunter([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("summon felhunter",
                               /*P*/ {},
-                              /*A*/ { NextAction("summon succubus") },
+                              /*A*/ {NextAction("summon succubus")},
                               /*C*/ {});
     }
     static ActionNode* summon_felguard([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("summon felguard",
                               /*P*/ {},
-                              /*A*/ { NextAction("summon felhunter") },
+                              /*A*/ {NextAction("summon felhunter")},
                               /*C*/ {});
     }
 };
@@ -79,21 +80,21 @@ GenericWarlockNonCombatStrategy::GenericWarlockNonCombatStrategy(PlayerbotAI* bo
 void GenericWarlockNonCombatStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     NonCombatStrategy::InitTriggers(triggers);
-    triggers.push_back(new TriggerNode("has pet", { NextAction("toggle pet spell", 60.0f) }));
-    triggers.push_back(new TriggerNode("new pet", { NextAction("set pet stance", 60.0f),
-                                                    NextAction("toggle pet spell", 60.0f) }));
-    triggers.push_back(new TriggerNode("no pet", { NextAction("fel domination", 30.0f) }));
-    triggers.push_back(new TriggerNode("no soul shard", { NextAction("create soul shard", 60.0f) }));
-    triggers.push_back(new TriggerNode("too many soul shards", { NextAction("destroy soul shard", 60.0f) }));
-    triggers.push_back(new TriggerNode("soul link", { NextAction("soul link", 28.0f) }));
-    triggers.push_back(new TriggerNode("demon armor", { NextAction("fel armor", 27.0f) }));
-    triggers.push_back(new TriggerNode("unending breath", { NextAction("unending breath", 12.0f) }));
-    triggers.push_back(new TriggerNode("unending breath on party", { NextAction("unending breath on party", 11.0f) }));
-    triggers.push_back(new TriggerNode("no healthstone", { NextAction("create healthstone", 26.0f) }));
-    triggers.push_back(new TriggerNode("no soulstone", { NextAction("create soulstone", 25.0f) }));
-    triggers.push_back(new TriggerNode("soulstone", { NextAction("soulstone target", 24.5f) }));
-    triggers.push_back(new TriggerNode("ritual of souls", { NextAction("ritual of souls", 24.0f) }));
-    triggers.push_back(new TriggerNode("life tap", { NextAction("life tap", 23.0f) }));
+    triggers.push_back(new TriggerNode("has pet", {NextAction("toggle pet spell", 60.0f)}));
+    triggers.push_back(
+        new TriggerNode("new pet", {NextAction("set pet stance", 60.0f), NextAction("toggle pet spell", 60.0f)}));
+    triggers.push_back(new TriggerNode("no pet", {NextAction("fel domination", 30.0f)}));
+    triggers.push_back(new TriggerNode("no soul shard", {NextAction("create soul shard", 60.0f)}));
+    triggers.push_back(new TriggerNode("too many soul shards", {NextAction("destroy soul shard", 60.0f)}));
+    triggers.push_back(new TriggerNode("soul link", {NextAction("soul link", 28.0f)}));
+    triggers.push_back(new TriggerNode("demon armor", {NextAction("fel armor", 27.0f)}));
+    triggers.push_back(new TriggerNode("unending breath", {NextAction("unending breath", 12.0f)}));
+    triggers.push_back(new TriggerNode("unending breath on party", {NextAction("unending breath on party", 11.0f)}));
+    triggers.push_back(new TriggerNode("no healthstone", {NextAction("create healthstone", 26.0f)}));
+    triggers.push_back(new TriggerNode("no soulstone", {NextAction("create soulstone", 25.0f)}));
+    triggers.push_back(new TriggerNode("soulstone", {NextAction("soulstone target", 24.5f)}));
+    triggers.push_back(new TriggerNode("ritual of souls", {NextAction("ritual of souls", 24.0f)}));
+    triggers.push_back(new TriggerNode("life tap", {NextAction("life tap", 23.0f)}));
 }
 
 // Non-combat strategy for summoning a Imp
@@ -104,8 +105,8 @@ SummonImpStrategy::SummonImpStrategy(PlayerbotAI* botAI) : NonCombatStrategy(bot
 
 void SummonImpStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(new TriggerNode("no pet", { NextAction("summon imp", 29.0f) }));
-    triggers.push_back(new TriggerNode("wrong pet", { NextAction("summon imp", 29.0f) }));
+    triggers.push_back(new TriggerNode("no pet", {NextAction("summon imp", 29.0f)}));
+    triggers.push_back(new TriggerNode("wrong pet", {NextAction("summon imp", 29.0f)}));
 }
 
 // Non-combat strategy for summoning a Voidwalker
@@ -116,8 +117,8 @@ SummonVoidwalkerStrategy::SummonVoidwalkerStrategy(PlayerbotAI* botAI) : NonComb
 
 void SummonVoidwalkerStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(new TriggerNode("no pet", { NextAction("summon voidwalker", 29.0f) }));
-    triggers.push_back(new TriggerNode("wrong pet", { NextAction("summon voidwalker", 29.0f) }));
+    triggers.push_back(new TriggerNode("no pet", {NextAction("summon voidwalker", 29.0f)}));
+    triggers.push_back(new TriggerNode("wrong pet", {NextAction("summon voidwalker", 29.0f)}));
 }
 
 // Non-combat strategy for summoning a Succubus
@@ -128,8 +129,8 @@ SummonSuccubusStrategy::SummonSuccubusStrategy(PlayerbotAI* botAI) : NonCombatSt
 
 void SummonSuccubusStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(new TriggerNode("no pet", { NextAction("summon succubus", 29.0f) }));
-    triggers.push_back(new TriggerNode("wrong pet", { NextAction("summon succubus", 29.0f) }));
+    triggers.push_back(new TriggerNode("no pet", {NextAction("summon succubus", 29.0f)}));
+    triggers.push_back(new TriggerNode("wrong pet", {NextAction("summon succubus", 29.0f)}));
 }
 
 // Non-combat strategy for summoning a Felhunter
@@ -140,8 +141,8 @@ SummonFelhunterStrategy::SummonFelhunterStrategy(PlayerbotAI* botAI) : NonCombat
 
 void SummonFelhunterStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(new TriggerNode("no pet", { NextAction("summon felhunter", 29.0f) }));
-    triggers.push_back(new TriggerNode("wrong pet", { NextAction("summon felhunter", 29.0f) }));
+    triggers.push_back(new TriggerNode("no pet", {NextAction("summon felhunter", 29.0f)}));
+    triggers.push_back(new TriggerNode("wrong pet", {NextAction("summon felhunter", 29.0f)}));
 }
 
 // Non-combat strategy for summoning a Felguard
@@ -152,8 +153,8 @@ SummonFelguardStrategy::SummonFelguardStrategy(PlayerbotAI* botAI) : NonCombatSt
 
 void SummonFelguardStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(new TriggerNode("no pet", { NextAction("summon felguard", 29.0f) }));
-    triggers.push_back(new TriggerNode("wrong pet", { NextAction("summon felguard", 29.0f) }));
+    triggers.push_back(new TriggerNode("no pet", {NextAction("summon felguard", 29.0f)}));
+    triggers.push_back(new TriggerNode("wrong pet", {NextAction("summon felguard", 29.0f)}));
 }
 
 // Non-combat strategy for selecting themselves to receive soulstone
@@ -164,7 +165,7 @@ SoulstoneSelfStrategy::SoulstoneSelfStrategy(PlayerbotAI* botAI) : NonCombatStra
 
 void SoulstoneSelfStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(new TriggerNode("soulstone", { NextAction("soulstone self", 24.0f) }));
+    triggers.push_back(new TriggerNode("soulstone", {NextAction("soulstone self", 24.0f)}));
 }
 
 // Non-combat strategy for selecting the master to receive soulstone
@@ -175,7 +176,7 @@ SoulstoneMasterStrategy::SoulstoneMasterStrategy(PlayerbotAI* botAI) : NonCombat
 
 void SoulstoneMasterStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(new TriggerNode("soulstone", { NextAction("soulstone master", 24.0f) }));
+    triggers.push_back(new TriggerNode("soulstone", {NextAction("soulstone master", 24.0f)}));
 }
 
 // Non-combat strategy for selecting tanks to receive soulstone
@@ -186,7 +187,7 @@ SoulstoneTankStrategy::SoulstoneTankStrategy(PlayerbotAI* botAI) : NonCombatStra
 
 void SoulstoneTankStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(new TriggerNode("soulstone", { NextAction("soulstone tank", 24.0f) }));
+    triggers.push_back(new TriggerNode("soulstone", {NextAction("soulstone tank", 24.0f)}));
 }
 
 // Non-combat strategy for selecting healers to receive soulstone, and without one a tank
@@ -198,7 +199,7 @@ SoulstoneHealerStrategy::SoulstoneHealerStrategy(PlayerbotAI* botAI) : NonCombat
 void SoulstoneHealerStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     triggers.push_back(
-        new TriggerNode("soulstone", { NextAction("soulstone healer", 24.0f), NextAction("soulstone tank", 23.0f) }));
+        new TriggerNode("soulstone", {NextAction("soulstone healer", 24.0f), NextAction("soulstone tank", 23.0f)}));
 }
 
 // Non-combat strategy for using Spellstone
@@ -209,8 +210,8 @@ UseSpellstoneStrategy::UseSpellstoneStrategy(PlayerbotAI* botAI) : NonCombatStra
 
 void UseSpellstoneStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(new TriggerNode("no spellstone", { NextAction("create spellstone", 24.0f) }));
-    triggers.push_back(new TriggerNode("spellstone", { NextAction("spellstone", 24.0f) }));
+    triggers.push_back(new TriggerNode("no spellstone", {NextAction("create spellstone", 24.0f)}));
+    triggers.push_back(new TriggerNode("spellstone", {NextAction("spellstone", 24.0f)}));
 }
 
 // Non-combat strategy for using Firestone
@@ -221,6 +222,6 @@ UseFirestoneStrategy::UseFirestoneStrategy(PlayerbotAI* botAI) : NonCombatStrate
 
 void UseFirestoneStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(new TriggerNode("no firestone", { NextAction("create firestone", 24.0f) }));
-    triggers.push_back(new TriggerNode("firestone", { NextAction("firestone", 24.0f) }));
+    triggers.push_back(new TriggerNode("no firestone", {NextAction("create firestone", 24.0f)}));
+    triggers.push_back(new TriggerNode("firestone", {NextAction("firestone", 24.0f)}));
 }

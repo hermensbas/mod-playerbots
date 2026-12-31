@@ -68,7 +68,10 @@ bool BuyPetitionAction::Execute(Event /*event*/)
     return false;
 }
 
-bool BuyPetitionAction::isUseful() { return canBuyPetition(bot); };
+bool BuyPetitionAction::isUseful()
+{
+    return canBuyPetition(bot);
+};
 
 bool BuyPetitionAction::canBuyPetition(Player* bot)
 {
@@ -153,7 +156,10 @@ bool PetitionOfferAction::Execute(Event event)
     return true;
 }
 
-bool PetitionOfferAction::isUseful() { return !bot->GetGuildId(); }
+bool PetitionOfferAction::isUseful()
+{
+    return !bot->GetGuildId();
+}
 
 bool PetitionOfferNearbyAction::Execute(Event /*event*/)
 {

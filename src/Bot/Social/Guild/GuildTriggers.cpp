@@ -29,8 +29,7 @@ bool LeaveLargeGuildTrigger::IsActive()
     if (guild->GetMemberSize() >= MAX_MEMBERS)
         return true;
 
-    if (!sPlayerbotAIConfig.RandomBotGuildNearby || guild->GetLeaderGUID() == bot->GetGUID() ||
-        botAI->IsInRealGuild())
+    if (!sPlayerbotAIConfig.RandomBotGuildNearby || guild->GetLeaderGUID() == bot->GetGUID() || botAI->IsInRealGuild())
         return false;
 
     // Only when the leader is a bot.

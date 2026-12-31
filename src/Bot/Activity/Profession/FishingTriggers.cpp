@@ -7,10 +7,22 @@
 #include "FishingTriggers.h"
 #include "Playerbots.h"
 
-bool CanJoinFishingTrigger::IsActive() { return AI_VALUE(bool, "can join fishing"); }
+bool CanJoinFishingTrigger::IsActive()
+{
+    return AI_VALUE(bool, "can join fishing");
+}
 
-bool CanFishTrigger::IsActive() { return AI_VALUE(bool, "can fish"); }
+bool CanFishTrigger::IsActive()
+{
+    return AI_VALUE(bool, "can fish");
+}
 
-bool CanOpenFishingBobberTrigger::IsActive() { return AI_VALUE(bool, "can open fishing bobber"); }
+bool CanOpenFishingBobberTrigger::IsActive()
+{
+    return AI_VALUE(bool, "can open fishing bobber");
+}
 
-bool DoneFishingTrigger::IsActive() { return AI_VALUE(bool, "done fishing"); }
+bool DoneFishingTrigger::IsActive()
+{
+    return AI_VALUE(bool, "done fishing");
+}

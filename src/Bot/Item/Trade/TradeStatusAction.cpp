@@ -56,18 +56,16 @@ bool TradeStatusAction::Execute(Event event)
     if (trader != master && traderIsGameClientPlayer &&
         (isOwn || !bot->GetGroup() || !bot->GetGroup()->IsMember(trader->GetGUID())))
     {
-        bot->Whisper(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                         "trade_busy_now", "I'm kind of busy now", {}),
+        bot->Whisper(PlayerbotTextMgr::instance().GetBotTextOrDefault("trade_busy_now", "I'm kind of busy now", {}),
                      LANG_UNIVERSAL, trader);
         CancelTrade();
         return false;
     }
 
     if (sPlayerbotAIConfig.EnableRandomBotTrading == 0 &&
-        (sRandomPlayerbotMgr.IsRandomBot(bot)|| sRandomPlayerbotMgr.IsAddclassBot(bot)))
+        (sRandomPlayerbotMgr.IsRandomBot(bot) || sRandomPlayerbotMgr.IsAddclassBot(bot)))
     {
-        bot->Whisper(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                         "trade_disabled", "Trading is disabled", {}),
+        bot->Whisper(PlayerbotTextMgr::instance().GetBotTextOrDefault("trade_disabled", "Trading is disabled", {}),
                      LANG_UNIVERSAL, trader);
         CancelTrade();
         return false;
@@ -88,8 +86,7 @@ bool TradeStatusAction::Execute(Event event)
     p >> status;
 
     if (status == TRADE_STATUS_TRADE_ACCEPT ||
-        (status == TRADE_STATUS_BACK_TO_TRADE &&
-         trader->GetTradeData() && trader->GetTradeData()->IsAccepted()))
+        (status == TRADE_STATUS_BACK_TO_TRADE && trader->GetTradeData() && trader->GetTradeData()->IsAccepted()))
     {
         WorldPacket p;
         // The core counts an accept only when it echoes the partner's current offer version.
@@ -214,8 +211,7 @@ bool TradeStatusAction::CheckTrade()
     if (!bot->GetTradeData() || !trader || !trader->GetTradeData())
         return false;
 
-    if (!botAI->HasGameClientMaster() && GET_PLAYERBOT_AI(bot->GetTrader()) &&
-        !IsSelfBot(bot->GetTrader()))
+    if (!botAI->HasGameClientMaster() && GET_PLAYERBOT_AI(bot->GetTrader()) && !IsSelfBot(bot->GetTrader()))
     {
         for (uint32 slot = 0; slot < TRADE_SLOT_TRADED_COUNT; ++slot)
         {
@@ -240,16 +236,12 @@ bool TradeStatusAction::CheckTrade()
                 botAI->HasGameClientMaster())
             {
                 botAI->TellMasterNoFacing(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                    "trade_thank_you_player",
-                    "Thank you %player",
-                    {{"%player", bot->GetTrader()->GetName()}}));
+                    "trade_thank_you_player", "Thank you %player", {{"%player", bot->GetTrader()->GetName()}}));
             }
             else
             {
-                bot->Say(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                             "trade_thank_you_player",
-                             "Thank you %player",
-                             {{"%player", bot->GetTrader()->GetName()}}),
+                bot->Say(PlayerbotTextMgr::instance().GetBotTextOrDefault("trade_thank_you_player", "Thank you %player",
+                                                                          {{"%player", bot->GetTrader()->GetName()}}),
                          (bot->GetTeamId() == TEAM_ALLIANCE ? LANG_COMMON : LANG_ORCISH));
             }
         }
@@ -274,19 +266,19 @@ bool TradeStatusAction::CheckTrade()
     int32 playerItemsMoney = CalculateCost(trader, false);
     int32 playerMoney = trader->GetTradeData()->GetMoney() + playerItemsMoney;
     if (botItemsMoney > 0 && sPlayerbotAIConfig.EnableRandomBotTrading == 2 &&
-        (sRandomPlayerbotMgr.IsRandomBot(bot)|| sRandomPlayerbotMgr.IsAddclassBot(bot)))
+        (sRandomPlayerbotMgr.IsRandomBot(bot) || sRandomPlayerbotMgr.IsAddclassBot(bot)))
     {
-        bot->Whisper(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                         "trade_selling_disabled", "Selling is disabled.", {}),
-                     LANG_UNIVERSAL, trader);
+        bot->Whisper(
+            PlayerbotTextMgr::instance().GetBotTextOrDefault("trade_selling_disabled", "Selling is disabled.", {}),
+            LANG_UNIVERSAL, trader);
         return false;
     }
     if (playerItemsMoney && sPlayerbotAIConfig.EnableRandomBotTrading == 3 &&
-        (sRandomPlayerbotMgr.IsRandomBot(bot)|| sRandomPlayerbotMgr.IsAddclassBot(bot)))
+        (sRandomPlayerbotMgr.IsRandomBot(bot) || sRandomPlayerbotMgr.IsAddclassBot(bot)))
     {
-        bot->Whisper(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                         "trade_buying_disabled", "Buying is disabled.", {}),
-                     LANG_UNIVERSAL, trader);
+        bot->Whisper(
+            PlayerbotTextMgr::instance().GetBotTextOrDefault("trade_buying_disabled", "Buying is disabled.", {}),
+            LANG_UNIVERSAL, trader);
         return false;
     }
     for (uint32 slot = 0; slot < TRADE_SLOT_TRADED_COUNT; ++slot)
@@ -296,9 +288,8 @@ bool TradeStatusAction::CheckTrade()
         {
             std::ostringstream out;
             Tell(trader, PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "trade_item_not_for_sale",
-                "%item - This is not for sale",
-                {{"%item", chat->FormatItem(item->GetTemplate())}}));
+                             "trade_item_not_for_sale", "%item - This is not for sale",
+                             {{"%item", chat->FormatItem(item->GetTemplate())}}));
             botAI->PlaySound(TEXT_EMOTE_NO);
             return false;
         }
@@ -316,9 +307,8 @@ bool TradeStatusAction::CheckTrade()
             {
                 std::ostringstream out;
                 Tell(trader, PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                    "trade_item_not_needed",
-                    "%item - I don't need this",
-                    {{"%item", chat->FormatItem(item->GetTemplate())}}));
+                                 "trade_item_not_needed", "%item - I don't need this",
+                                 {{"%item", chat->FormatItem(item->GetTemplate())}}));
                 botAI->PlaySound(TEXT_EMOTE_NO);
                 return false;
             }
@@ -330,8 +320,8 @@ bool TradeStatusAction::CheckTrade()
 
     if (!botItemsMoney && !playerItemsMoney)
     {
-        Tell(trader, PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "trade_no_items_error", "There are no items to trade", {}));
+        Tell(trader, PlayerbotTextMgr::instance().GetBotTextOrDefault("trade_no_items_error",
+                                                                      "There are no items to trade", {}));
         return false;
     }
 
@@ -346,7 +336,7 @@ bool TradeStatusAction::CheckTrade()
             if (moneyDelta < 0)
             {
                 Tell(trader, PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                    "trade_discount_buy_only", "You can use discount to buy items only", {}));
+                                 "trade_discount_buy_only", "You can use discount to buy items only", {}));
                 botAI->PlaySound(TEXT_EMOTE_NO);
                 return false;
             }
@@ -363,19 +353,18 @@ bool TradeStatusAction::CheckTrade()
         {
             case 0:
                 Tell(trader, PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                    "trade_success_pleasure", "A pleasure doing business with you", {}));
+                                 "trade_success_pleasure", "A pleasure doing business with you", {}));
                 break;
             case 1:
-                Tell(trader, PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                    "trade_success_fair_trade", "Fair trade", {}));
+                Tell(trader,
+                     PlayerbotTextMgr::instance().GetBotTextOrDefault("trade_success_fair_trade", "Fair trade", {}));
                 break;
             case 2:
-                Tell(trader, PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                    "trade_success_thanks", "Thanks", {}));
+                Tell(trader, PlayerbotTextMgr::instance().GetBotTextOrDefault("trade_success_thanks", "Thanks", {}));
                 break;
             case 3:
-                Tell(trader, PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                    "trade_success_off_with_you", "Off with you", {}));
+                Tell(trader, PlayerbotTextMgr::instance().GetBotTextOrDefault("trade_success_off_with_you",
+                                                                              "Off with you", {}));
                 break;
         }
 
@@ -384,10 +373,9 @@ bool TradeStatusAction::CheckTrade()
     }
 
     std::ostringstream out;
-    Tell(trader, PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "trade_want_money_for_this",
-        "I want %money for this",
-        {{"%money", chat->formatMoney(-(delta + discount))}}));
+    Tell(trader,
+         PlayerbotTextMgr::instance().GetBotTextOrDefault("trade_want_money_for_this", "I want %money for this",
+                                                          {{"%money", chat->formatMoney(-(delta + discount))}}));
     botAI->PlaySound(TEXT_EMOTE_NO);
     return false;
 }

@@ -53,9 +53,10 @@ void ItemSourceMgr::Load()
     LoadVendors();
     LoadDrops();
     LoadQuests();
-    LOG_INFO("playerbots", ">> Loaded the sources of items in {} ms: {} recipes, {} at vendors, {} drops, {} from "
-             "quests", GetMSTimeDiffToNow(start), _recipes.size(), _vendors.size(), _drops.size(),
-             _rewardQuests.size());
+    LOG_INFO("playerbots",
+             ">> Loaded the sources of items in {} ms: {} recipes, {} at vendors, {} drops, {} from "
+             "quests",
+             GetMSTimeDiffToNow(start), _recipes.size(), _vendors.size(), _drops.size(), _rewardQuests.size());
 }
 
 uint32 ItemSourceMgr::FindItem(std::string const& name) const
@@ -75,9 +76,15 @@ uint32 ItemSourceMgr::FindItem(std::string const& name) const
     return found;
 }
 
-std::vector<DropSource> const& ItemSourceMgr::GetDrops(uint32 itemId) const { return FindOrEmpty(_drops, itemId); }
+std::vector<DropSource> const& ItemSourceMgr::GetDrops(uint32 itemId) const
+{
+    return FindOrEmpty(_drops, itemId);
+}
 
-std::vector<uint32> const& ItemSourceMgr::GetVendors(uint32 itemId) const { return FindOrEmpty(_vendors, itemId); }
+std::vector<uint32> const& ItemSourceMgr::GetVendors(uint32 itemId) const
+{
+    return FindOrEmpty(_vendors, itemId);
+}
 
 bool ItemSourceMgr::MakesItem(SpellEffectInfo const& effect)
 {
@@ -206,13 +213,14 @@ void ItemSourceMgr::LoadDrops()
 
     auto const add = [this](ObjectGuid guid, int32 entry, LootType type, uint32 skillId)
     {
-        ForEachLoot(guid, type, [&](uint32 itemId, float chance)
-        {
-            ItemTemplate const* proto = chance > MIN_CHANCE ? sObjectMgr->GetItemTemplate(itemId) : nullptr;
-            // An item of a quest only drops for who has the quest.
-            if (IsGood(proto) && proto->Class != ITEM_CLASS_QUEST)
-                _drops[itemId].push_back({entry, skillId});
-        });
+        ForEachLoot(guid, type,
+                    [&](uint32 itemId, float chance)
+                    {
+                        ItemTemplate const* proto = chance > MIN_CHANCE ? sObjectMgr->GetItemTemplate(itemId) : nullptr;
+                        // An item of a quest only drops for who has the quest.
+                        if (IsGood(proto) && proto->Class != ITEM_CLASS_QUEST)
+                            _drops[itemId].push_back({entry, skillId});
+                    });
     };
 
     for (uint32 const entry : creatures)

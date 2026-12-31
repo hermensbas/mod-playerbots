@@ -31,7 +31,10 @@ bool StatsAction::Execute(Event /*event*/)
     return true;
 }
 
-void StatsAction::ListGold(std::ostringstream& out) { out << chat->formatMoney(bot->GetMoney()); }
+void StatsAction::ListGold(std::ostringstream& out)
+{
+    out << chat->formatMoney(bot->GetMoney());
+}
 
 void StatsAction::ListBagSlots(std::ostringstream& out)
 {

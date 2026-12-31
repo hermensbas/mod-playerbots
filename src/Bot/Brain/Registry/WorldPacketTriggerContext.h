@@ -75,7 +75,10 @@ public:
     }
 
 private:
-    static Trigger* inventory_change_failure(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "inventory change failure"); }
+    static Trigger* inventory_change_failure(PlayerbotAI* botAI)
+    {
+        return new WorldPacketTrigger(botAI, "inventory change failure");
+    }
     static Trigger* guild_invite(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "guild invite"); }
     static Trigger* lfg_teleport(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "lfg teleport"); }
     static Trigger* lfg_boot_vote(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "lfg boot vote"); }
@@ -83,7 +86,10 @@ private:
     static Trigger* lfg_role_check(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "lfg role check"); }
     static Trigger* uninvite(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "uninvite"); }
     static Trigger* uninvite_guid(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "uninvite guid"); }
-    static Trigger* ready_check_finished(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "ready check finished"); }
+    static Trigger* ready_check_finished(PlayerbotAI* botAI)
+    {
+        return new WorldPacketTrigger(botAI, "ready check finished");
+    }
     static Trigger* ready_check(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "ready check"); }
     static Trigger* duel_requested(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "duel requested"); }
     static Trigger* taxi_done(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "taxi done"); }
@@ -92,20 +98,38 @@ private:
     static Trigger* loot_roll_won(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "loot roll won"); }
 
     // quest
-    static Trigger* quest_update_add_kill(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "quest update add kill"); }
-    static Trigger* quest_update_failed(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "quest update failed"); }
-    static Trigger* quest_update_failed_timer(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "quest update failed timer"); }
-    static Trigger* quest_update_complete(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "quest update complete"); }
+    static Trigger* quest_update_add_kill(PlayerbotAI* botAI)
+    {
+        return new WorldPacketTrigger(botAI, "quest update add kill");
+    }
+    static Trigger* quest_update_failed(PlayerbotAI* botAI)
+    {
+        return new WorldPacketTrigger(botAI, "quest update failed");
+    }
+    static Trigger* quest_update_failed_timer(PlayerbotAI* botAI)
+    {
+        return new WorldPacketTrigger(botAI, "quest update failed timer");
+    }
+    static Trigger* quest_update_complete(PlayerbotAI* botAI)
+    {
+        return new WorldPacketTrigger(botAI, "quest update complete");
+    }
     static Trigger* complete_quest(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "complete quest"); }
     static Trigger* accept_quest(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "accept quest"); }
     static Trigger* quest_confirm_accept(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "confirm quest"); }
     static Trigger* quest_share(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "quest share"); }
     static Trigger* quest_details(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "quest details"); }
-    static Trigger* questgiver_quest_details(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "questgiver quest details"); }
+    static Trigger* questgiver_quest_details(PlayerbotAI* botAI)
+    {
+        return new WorldPacketTrigger(botAI, "questgiver quest details");
+    }
 
     static Trigger* loot_response(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "loot response"); }
     static Trigger* trade_status(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "trade status"); }
-    static Trigger* trade_status_extended(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "trade status extended"); }
+    static Trigger* trade_status_extended(PlayerbotAI* botAI)
+    {
+        return new WorldPacketTrigger(botAI, "trade status extended");
+    }
     static Trigger* cannot_equip(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "cannot equip"); }
     static Trigger* check_mount_state(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "check mount state"); }
     static Trigger* area_trigger(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "area trigger"); }
@@ -125,9 +149,15 @@ private:
     static Trigger* petition_offer(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "petition offer"); }
     static Trigger* seespell(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "see spell"); }
     static Trigger* release_spirit(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "release spirit"); }
-    static Trigger* revive_from_corpse(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "revive from corpse"); }
+    static Trigger* revive_from_corpse(PlayerbotAI* botAI)
+    {
+        return new WorldPacketTrigger(botAI, "revive from corpse");
+    }
     static Trigger* receive_emote(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "receive emote"); }
-    static Trigger* receive_text_emote(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "receive text emote"); }
+    static Trigger* receive_text_emote(PlayerbotAI* botAI)
+    {
+        return new WorldPacketTrigger(botAI, "receive text emote");
+    }
     static Trigger* arena_team_invite(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "arena team invite"); }
     static Trigger* group_list(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "group list"); }
 };

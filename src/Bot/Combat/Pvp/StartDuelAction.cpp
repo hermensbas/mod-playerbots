@@ -30,8 +30,8 @@ bool StartDuelAction::CanChallenge(PlayerbotAI* botAI)
     if (botAI->HasGameClientMaster() && !botAI->GetMaster()->isAFK())
         return false;
 
-    return bot->GetLevel() >= MIN_LEVEL && bot->IsAlive() && !bot->IsInCombat() && !bot->duel &&
-           !bot->IsInFlight() && !bot->InBattleground() && IsDuelArea(bot) &&
+    return bot->GetLevel() >= MIN_LEVEL && bot->IsAlive() && !bot->IsInCombat() && !bot->duel && !bot->IsInFlight() &&
+           !bot->InBattleground() && IsDuelArea(bot) &&
            !sPlayerbotAIConfig.IsPvpProhibited(bot->GetZoneId(), bot->GetAreaId()) &&
            AI_VALUE2(uint8, "health", "self target") >= MIN_HEALTH;
 }
@@ -45,11 +45,12 @@ bool StartDuelAction::isUseful()
 bool StartDuelAction::IsEnemyNear()
 {
     constexpr float RANGE = 30.0f;
-    return std::ranges::any_of(AI_VALUE(GuidVector, "possible targets"), [this](ObjectGuid guid)
-    {
-        Unit const* enemy = botAI->GetUnit(guid);
-        return enemy && bot->IsWithinDistInMap(enemy, RANGE);
-    });
+    return std::ranges::any_of(AI_VALUE(GuidVector, "possible targets"),
+                               [this](ObjectGuid guid)
+                               {
+                                   Unit const* enemy = botAI->GetUnit(guid);
+                                   return enemy && bot->IsWithinDistInMap(enemy, RANGE);
+                               });
 }
 
 bool StartDuelAction::IsOpponent(PlayerbotAI* botAI, Player* player)

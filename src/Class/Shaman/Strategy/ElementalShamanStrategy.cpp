@@ -15,10 +15,7 @@ ElementalShamanStrategy::ElementalShamanStrategy(PlayerbotAI* botAI) : GenericSh
 // ===== Default Actions =====
 std::vector<NextAction> ElementalShamanStrategy::getDefaultActions()
 {
-    return {
-        NextAction("lava burst", 5.2f),
-        NextAction("lightning bolt", 5.0f)
-    };
+    return {NextAction("lava burst", 5.2f), NextAction("lightning bolt", 5.0f)};
 }
 
 // ===== Trigger Initialization ===
@@ -27,82 +24,26 @@ void ElementalShamanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     GenericShamanStrategy::InitTriggers(triggers);
 
     // As every other class that casts, also in cmangos (RangedCombatStrategy).
-    triggers.push_back(new TriggerNode("enemy too close for spell", { NextAction("flee", ACTION_MOVE + 9) }));
+    triggers.push_back(new TriggerNode("enemy too close for spell", {NextAction("flee", ACTION_MOVE + 9)}));
 
     // cmangos ElementalShamanCcStrategy
-    triggers.push_back(new TriggerNode("frost shock snare", { NextAction("frost shock", ACTION_HIGH) }));
+    triggers.push_back(new TriggerNode("frost shock snare", {NextAction("frost shock", ACTION_HIGH)}));
 
     // Totem Triggers
-    triggers.push_back(
-        new TriggerNode(
-            "call of the elements",
-            {
-                NextAction("call of the elements", 60.0f)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "low health",
-            {
-                NextAction("stoneclaw totem", 40.0f)
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode("call of the elements", {NextAction("call of the elements", 60.0f)}));
+    triggers.push_back(new TriggerNode("low health", {NextAction("stoneclaw totem", 40.0f)}));
 
     // Cooldown Trigger
-    triggers.push_back(
-        new TriggerNode(
-            "elemental mastery",
-            {
-                NextAction("elemental mastery", 29.0f)
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode("elemental mastery", {NextAction("elemental mastery", 29.0f)}));
 
     // Damage Triggers
-    triggers.push_back(
-        new TriggerNode(
-            "earth shock execute",
-            {
-                NextAction("earth shock", 5.5f)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "flame shock",
-            {
-                NextAction("flame shock", 5.3f)
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode("earth shock execute", {NextAction("earth shock", 5.5f)}));
+    triggers.push_back(new TriggerNode("flame shock", {NextAction("flame shock", 5.3f)}));
 
     // Mana Triggers
-    triggers.push_back(
-        new TriggerNode(
-            "water shield",
-            {
-                NextAction("water shield", 19.5f)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "high mana",
-            {
-                NextAction("thunderstorm", 19.0f)
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode("water shield", {NextAction("water shield", 19.5f)}));
+    triggers.push_back(new TriggerNode("high mana", {NextAction("thunderstorm", 19.0f)}));
 
     // Range Triggers
-    triggers.push_back(
-        new TriggerNode(
-            "enemy is close",
-            {
-                NextAction("thunderstorm", 19.0f)
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode("enemy is close", {NextAction("thunderstorm", 19.0f)}));
 }

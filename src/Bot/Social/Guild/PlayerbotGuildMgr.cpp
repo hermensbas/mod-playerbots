@@ -29,8 +29,7 @@ bool PlayerbotGuildMgr::CreateGuild(Player* player, std::string guildName)
     Guild* guild = new Guild();
     if (!guild->Create(player, guildName))
     {
-        LOG_ERROR("playerbots", "Error creating guild [ {} ] with leader [ {} ]", guildName,
-            player->GetName());
+        LOG_ERROR("playerbots", "Error creating guild [ {} ] with leader [ {} ]", guildName, player->GetName());
         delete guild;
         return false;
     }
@@ -93,13 +92,9 @@ std::string PlayerbotGuildMgr::AssignToGuild(Player* player)
         return (partiallyfilledguilds[idx]->name);
     }
 
-    size_t count = std::count_if(
-        _guildCache.begin(), _guildCache.end(),
-        [](std::pair<const uint32, GuildCache> const& pair)
-        {
-            return !pair.second.hasRealPlayer;
-        }
-        );
+    size_t count =
+        std::count_if(_guildCache.begin(), _guildCache.end(),
+                      [](std::pair<const uint32, GuildCache> const& pair) { return !pair.second.hasRealPlayer; });
 
     if (count < sPlayerbotAIConfig.RandomBotGuildCount)
     {
@@ -107,11 +102,11 @@ std::string PlayerbotGuildMgr::AssignToGuild(Player* player)
         {
             if (_guildNames[key])
             {
-                LOG_INFO("playerbots","Assigning player [{}] to guild [{}]", player->GetName(), key);
+                LOG_INFO("playerbots", "Assigning player [{}] to guild [{}]", player->GetName(), key);
                 return key;
             }
         }
-        LOG_ERROR("playerbots","No available guild names left.");
+        LOG_ERROR("playerbots", "No available guild names left.");
     }
     return "";
 }
@@ -127,7 +122,7 @@ void PlayerbotGuildMgr::OnGuildUpdate(Guild* guild)
     if (entry.memberCount < entry.maxMembers)
         entry.status = 1;
     else if (entry.memberCount >= entry.maxMembers)
-        entry.status = 2; // Full
+        entry.status = 2;  // Full
     std::string guildName = guild->GetName();
     for (auto& it : _guildNames)
     {
@@ -154,9 +149,8 @@ void PlayerbotGuildMgr::LoadGuildNames()
     _guildNames.clear();
     _shuffled_guild_keys.clear();
 
-    QueryResult result = CharacterDatabase.Query(
-        "SELECT {} FROM playerbots_guild_names",
-        RandomPlayerbotFactory::GetGuildNameSelector("name"));
+    QueryResult result = CharacterDatabase.Query("SELECT {} FROM playerbots_guild_names",
+                                                 RandomPlayerbotFactory::GetGuildNameSelector("name"));
 
     if (!result)
     {
@@ -209,7 +203,7 @@ void PlayerbotGuildMgr::ValidateGuildCache()
         cache.name = it->second;
         cache.maxMembers = sPlayerbotAIConfig.RandomBotGuildSizeMax;
 
-        Guild* guild = sGuildMgr ->GetGuildById(guildId);
+        Guild* guild = sGuildMgr->GetGuildById(guildId);
         if (!guild)
             continue;
 
@@ -223,11 +217,11 @@ void PlayerbotGuildMgr::ValidateGuildCache()
         cache.hasRealPlayer = !(sPlayerbotAIConfig.IsInRandomAccountList(leaderAccount));
         cache.faction = Player::TeamIdForRace(leaderEntry->Race);
         if (cache.memberCount == 0)
-            cache.status = 0; // empty
+            cache.status = 0;  // empty
         else if (cache.memberCount < cache.maxMembers)
-            cache.status = 1; // partially filled
+            cache.status = 1;  // partially filled
         else
-            cache.status = 2; // full
+            cache.status = 2;  // full
 
         _guildCache.insert_or_assign(guildId, cache);
         for (auto& it : _guildNames)
@@ -292,26 +286,24 @@ bool PlayerbotGuildMgr::IsRealGuild(uint32 guildId)
 
 class BotGuildCacheWorldScript : public WorldScript
 {
-    public:
+public:
+    BotGuildCacheWorldScript() : WorldScript("BotGuildCacheWorldScript", {WORLDHOOK_ON_UPDATE}), _validateTimer(0) {}
 
-        BotGuildCacheWorldScript()
-            : WorldScript("BotGuildCacheWorldScript", { WORLDHOOK_ON_UPDATE }), _validateTimer(0) {}
+    void OnUpdate(uint32 diff) override
+    {
+        _validateTimer += diff;
 
-        void OnUpdate(uint32 diff) override
+        if (_validateTimer >= _validateInterval)  // Validate every hour
         {
-            _validateTimer += diff;
-
-            if (_validateTimer >= _validateInterval) // Validate every hour
-            {
-                _validateTimer = 0;
-                PlayerbotGuildMgr::instance().ValidateGuildCache();
-                LOG_INFO("playerbots", "Scheduled guild cache validation");
-            }
+            _validateTimer = 0;
+            PlayerbotGuildMgr::instance().ValidateGuildCache();
+            LOG_INFO("playerbots", "Scheduled guild cache validation");
         }
+    }
 
-    private:
-        uint32 _validateInterval = HOUR*IN_MILLISECONDS;
-        uint32 _validateTimer;
+private:
+    uint32 _validateInterval = HOUR * IN_MILLISECONDS;
+    uint32 _validateTimer;
 };
 
 void PlayerBotsGuildValidationScript()

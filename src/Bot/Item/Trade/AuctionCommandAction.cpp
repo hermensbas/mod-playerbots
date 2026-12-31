@@ -97,8 +97,8 @@ void AuctionCommandAction::Add(Creature* auctioneer, std::string const& text)
     ItemIds const itemIds = chat->parseItems(text);
     uint32 price = ParsePrice(text);
     std::vector<Item*> items = botAI->GetInventoryItems();
-    std::erase_if(items, [&itemIds](Item const* item)
-                  { return !itemIds.contains(item->GetEntry()) || !item->CanBeTraded(); });
+    std::erase_if(items,
+                  [&itemIds](Item const* item) { return !itemIds.contains(item->GetEntry()) || !item->CanBeTraded(); });
     if (items.empty())
     {
         botAI->TellError("I have no such item that I can sell");
@@ -173,8 +173,7 @@ void AuctionCommandAction::Bid(Creature* auctioneer, std::string const& text)
 
         uint32 const nextBid = auction->bid ? auction->bid + auction->GetAuctionOutBid() : auction->startbid;
         uint32 const cost = auction->buyout && auction->buyout <= limit ? auction->buyout : nextBid;
-        if (cost && cost <= limit &&
-            (!best || uint64(cost) * best->itemCount < uint64(bestPrice) * auction->itemCount))
+        if (cost && cost <= limit && (!best || uint64(cost) * best->itemCount < uint64(bestPrice) * auction->itemCount))
         {
             best = auction;
             bestPrice = cost;

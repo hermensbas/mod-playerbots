@@ -105,8 +105,8 @@ void SettleInWater(Player* bot, bool walksOnWater)
     init.Launch();
 }
 
-// The points of a way have a fixed height: on the surface, or in the water. When Water Walking begins or ends on the way,
-// the bot needs a new one to the same place. Not in dungeons and raids, where the strategies move the bot.
+// The points of a way have a fixed height: on the surface, or in the water. When Water Walking begins or ends on the
+// way, the bot needs a new one to the same place. Not in dungeons and raids, where the strategies move the bot.
 void RenewWay(Player* bot)
 {
     MotionMaster* motionMaster = bot->GetMotionMaster();
@@ -146,8 +146,7 @@ void UpdateHover(Player* bot)
     }
 
     if (!hovers || !bot->IsStandState() || bot->HasUnitMovementFlag(FLYING_FLAGS) || bot->GetTransport() ||
-        !bot->movespline->Finalized() || bot->HasUnitState(UNIT_STATE_NOT_MOVE) ||
-        bot->IsMovementPreventedByCasting())
+        !bot->movespline->Finalized() || bot->HasUnitState(UNIT_STATE_NOT_MOVE) || bot->IsMovementPreventedByCasting())
         return;
 
     float const x = bot->GetPositionX();
@@ -167,10 +166,10 @@ void UpdateSwimming(Player* bot, bool walksOnWater)
 {
     // The ground can be a ship, a dock or stairs in the water: the liquid data only knows the terrain.
     LiquidData const& liquid = bot->GetLiquidData();
-    bool const swims = !walksOnWater && !bot->GetTransport() && !bot->HasUnitMovementFlag(FLYING_FLAGS) &&
-                       liquid.Status & MAP_LIQUID_STATUS_IN_CONTACT &&
-                       liquid.Level - std::max(liquid.DepthLevel, bot->GetFloorZ()) >=
-                           BotMovementFlags::GetSwimDepth(bot);
+    bool const swims =
+        !walksOnWater && !bot->GetTransport() && !bot->HasUnitMovementFlag(FLYING_FLAGS) &&
+        liquid.Status & MAP_LIQUID_STATUS_IN_CONTACT &&
+        liquid.Level - std::max(liquid.DepthLevel, bot->GetFloorZ()) >= BotMovementFlags::GetSwimDepth(bot);
     if (bot->SetSwim(swims))
     {
         Send(bot, swims ? SMSG_SPLINE_MOVE_START_SWIM : SMSG_SPLINE_MOVE_STOP_SWIM);
@@ -241,7 +240,10 @@ void BotMovementFlags::EndWaterWalking(Player* bot)
         bot->RemoveAurasDueToSpell(spellId, caster);
 }
 
-float BotMovementFlags::GetSwimDepth(Unit const* unit) { return SWIM_DEPTH_PART * unit->GetCollisionHeight(); }
+float BotMovementFlags::GetSwimDepth(Unit const* unit)
+{
+    return SWIM_DEPTH_PART * unit->GetCollisionHeight();
+}
 
 void BotMovementFlags::TakeOff(Player* bot)
 {
@@ -275,7 +277,10 @@ bool BotMovementFlags::IsLiftedBySpell(Player const* bot)
            form != FORM_FLIGHT && form != FORM_FLIGHT_EPIC;
 }
 
-bool BotMovementFlags::IsFloating(Player const* bot) { return bot->IsFlying() && IsLiftedBySpell(bot); }
+bool BotMovementFlags::IsFloating(Player const* bot)
+{
+    return bot->IsFlying() && IsLiftedBySpell(bot);
+}
 
 bool BotMovementFlags::CanFloatTo(Player const* bot, float x, float y, float z)
 {

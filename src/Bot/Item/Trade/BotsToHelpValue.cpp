@@ -33,7 +33,10 @@ bool BotsToHelpValue::CanBeHelped(Player* player)
            IsNearAndCalm(player);
 }
 
-bool PlayersToBuffValue::CanBeHelped(Player* player) { return IsNearAndCalm(player); }
+bool PlayersToBuffValue::CanBeHelped(Player* player)
+{
+    return IsNearAndCalm(player);
+}
 
 GuidVector BotsToHelpValue::Calculate()
 {

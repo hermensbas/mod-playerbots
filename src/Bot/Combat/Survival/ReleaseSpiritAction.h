@@ -15,8 +15,7 @@ class PlayerbotAI;
 class ReleaseSpiritAction : public Action
 {
 public:
-    ReleaseSpiritAction(PlayerbotAI* botAI, std::string const& name = "release")
-        : Action(botAI, name) {}
+    ReleaseSpiritAction(PlayerbotAI* botAI, std::string const& name = "release") : Action(botAI, name) {}
 
     bool Execute(Event event) override;
     void RepairForPlayer();
@@ -27,7 +26,9 @@ class AutoReleaseSpiritAction : public ReleaseSpiritAction
 {
 public:
     AutoReleaseSpiritAction(PlayerbotAI* botAI, std::string const& name = "auto release")
-        : ReleaseSpiritAction(botAI, name) {}
+        : ReleaseSpiritAction(botAI, name)
+    {
+    }
 
     bool Execute(Event event) override;
     bool isUseful() override;

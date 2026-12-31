@@ -98,8 +98,7 @@ bool GroupReadyValue::Calculate()
             PlayerbotAI* memberAi = GET_PLAYERBOT_AI(member);
 
             // A ghost is outside, on another map. It comes back.
-            bool const isFollowing = !memberAi || !botAI->IsSafe(member) ||
-                                     memberAi->HasFollowStrategy();
+            bool const isFollowing = !memberAi || !botAI->IsSafe(member) || memberAi->HasFollowStrategy();
 
             if (!member->IsAlive() && isFollowing)
                 return false;

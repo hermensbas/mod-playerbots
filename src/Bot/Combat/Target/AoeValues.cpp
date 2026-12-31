@@ -95,10 +95,16 @@ WorldLocation AoePositionValue::Calculate()
     return WorldLocation(bot->GetMapId(), x, y, z, 0);
 }
 
-uint8 AoeCountValue::Calculate() { return FindMaxDensity(bot).size(); }
+uint8 AoeCountValue::Calculate()
+{
+    return FindMaxDensity(bot).size();
+}
 
 // As in cmangos: the bot stands in a harmful spell on the ground.
-bool HasAreaDebuffValue::Calculate() { return AI_VALUE(Aura*, "area debuff"); }
+bool HasAreaDebuffValue::Calculate()
+{
+    return AI_VALUE(Aura*, "area debuff");
+}
 
 Aura* AreaDebuffValue::Calculate()
 {
@@ -112,9 +118,9 @@ Aura* AreaDebuffValue::Calculate()
         bot->GetAuraEffectsByType(SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE);
     Unit::AuraEffectList const& aurasDummy = bot->GetAuraEffectsByType(SPELL_AURA_DUMMY);
     // Pointers, for a list of the lists themselves is a copy of each.
-    for (Unit::AuraEffectList const* list : {&aurasPeriodicDamage, &aurasPeriodicDamagePercent,
-                                             &aurasPeriodicTriggerSpell, &aurasPeriodicTriggerWithValueSpell,
-                                             &aurasDummy})
+    for (Unit::AuraEffectList const* list :
+         {&aurasPeriodicDamage, &aurasPeriodicDamagePercent, &aurasPeriodicTriggerSpell,
+          &aurasPeriodicTriggerWithValueSpell, &aurasDummy})
     {
         for (auto i = list->begin(); i != list->end(); ++i)
         {
@@ -146,15 +152,15 @@ Aura* AreaDebuffValue::Calculate()
 std::vector<Hazard> HazardsValue::Calculate()
 {
     // The area spells that "avoid aoe" leaves (AreaDebuffValue, AvoidAoeAction::AvoidAuraWithDynamicObj).
-    constexpr std::array<AuraType, 5> HARMFUL_AURAS = {
-        SPELL_AURA_PERIODIC_DAMAGE, SPELL_AURA_PERIODIC_DAMAGE_PERCENT, SPELL_AURA_PERIODIC_TRIGGER_SPELL,
-        SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE, SPELL_AURA_DUMMY};
+    constexpr std::array<AuraType, 5> HARMFUL_AURAS = {SPELL_AURA_PERIODIC_DAMAGE, SPELL_AURA_PERIODIC_DAMAGE_PERCENT,
+                                                       SPELL_AURA_PERIODIC_TRIGGER_SPELL,
+                                                       SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE, SPELL_AURA_DUMMY};
 
     float const searchRange = sPlayerbotAIConfig.SpellDistance + sPlayerbotAIConfig.MaxAoeAvoidRadius;
     std::list<WorldObject*> objects;
     Acore::AllWorldObjectsInRange check(bot, searchRange);
     Acore::WorldObjectListSearcher<Acore::AllWorldObjectsInRange> searcher(bot, objects, check,
-                                                                            GRID_MAP_TYPE_MASK_DYNAMICOBJECT);
+                                                                           GRID_MAP_TYPE_MASK_DYNAMICOBJECT);
     Cell::VisitObjects(bot, searcher, searchRange);
 
     std::vector<Hazard> hazards;

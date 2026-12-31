@@ -27,8 +27,8 @@ bool BankAction::Execute(Event event)
         return ExecuteBank(text, npc);
     }
 
-    botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "bank_no_banker_nearby_error", "Cannot find banker nearby", {}));
+    botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault("bank_no_banker_nearby_error",
+                                                                      "Cannot find banker nearby", {}));
     return false;
 }
 

@@ -75,9 +75,8 @@ bool EarthShockExecuteTrigger::IsActive()
 
 bool TotemTrigger::IsActive()
 {
-    return AI_VALUE(uint8, "attacker count") >= attackerCount &&
-        !AI_VALUE2(bool, "has totem", name) &&
-        !botAI->HasAura(name, bot);
+    return AI_VALUE(uint8, "attacker count") >= attackerCount && !AI_VALUE2(bool, "has totem", name) &&
+           !botAI->HasAura(name, bot);
 }
 
 bool WaterWalkingTrigger::IsActive()
@@ -260,13 +259,12 @@ bool TotemicRecallTrigger::IsActive()
 
     return !bot->m_SummonSlot[SUMMON_SLOT_TOTEM_EARTH].IsEmpty() ||
            !bot->m_SummonSlot[SUMMON_SLOT_TOTEM_FIRE].IsEmpty() ||
-           !bot->m_SummonSlot[SUMMON_SLOT_TOTEM_WATER].IsEmpty() ||
-           !bot->m_SummonSlot[SUMMON_SLOT_TOTEM_AIR].IsEmpty();
+           !bot->m_SummonSlot[SUMMON_SLOT_TOTEM_WATER].IsEmpty() || !bot->m_SummonSlot[SUMMON_SLOT_TOTEM_AIR].IsEmpty();
 }
 
 // Find the active totem strategy for this slot, and return the highest-rank spellId the bot knows for it
-static uint32 GetRequiredTotemSpellId(PlayerbotAI* botAI, char const* strategies[],
-    uint32 const* spellList[], const size_t spellCounts[], size_t numStrategies)
+static uint32 GetRequiredTotemSpellId(PlayerbotAI* botAI, char const* strategies[], uint32 const* spellList[],
+                                      const size_t spellCounts[], size_t numStrategies)
 {
     Player* bot = botAI->GetBot();
     for (size_t i = 0; i < numStrategies; ++i)
@@ -350,8 +348,8 @@ bool NoFireTotemTrigger::IsActive()
     static char const* names[] = {"searing", "magma", "flametongue", "wrath", "frost resistance"};
     static uint32 const* spells[] = {SEARING_TOTEM, MAGMA_TOTEM, FLAMETONGUE_TOTEM, TOTEM_OF_WRATH,
                                      FROST_RESISTANCE_TOTEM};
-    static const size_t counts[] = {SEARING_TOTEM_COUNT, MAGMA_TOTEM_COUNT, FLAMETONGUE_TOTEM_COUNT, TOTEM_OF_WRATH_COUNT,
-                                    FROST_RESISTANCE_TOTEM_COUNT};
+    static const size_t counts[] = {SEARING_TOTEM_COUNT, MAGMA_TOTEM_COUNT, FLAMETONGUE_TOTEM_COUNT,
+                                    TOTEM_OF_WRATH_COUNT, FROST_RESISTANCE_TOTEM_COUNT};
 
     uint32 requiredSpell = GetRequiredTotemSpellId(botAI, names, spells, counts, 5);
 
@@ -451,28 +449,28 @@ bool NoAirTotemTrigger::IsActive()
 
 bool SetTotemTrigger::IsActive()
 {
-   uint32 highestKnownSpell = 0;
-   for (size_t i = 0; i < totemSpellIdsCount; ++i)
-   {
-       const uint32 spellId = totemSpellIds[i];
-       if (bot->HasSpell(spellId))
-       {
-           highestKnownSpell = spellId;
-           break;
-       }
-   }
+    uint32 highestKnownSpell = 0;
+    for (size_t i = 0; i < totemSpellIdsCount; ++i)
+    {
+        const uint32 spellId = totemSpellIds[i];
+        if (bot->HasSpell(spellId))
+        {
+            highestKnownSpell = spellId;
+            break;
+        }
+    }
 
-   if (!highestKnownSpell)
-       return false;
+    if (!highestKnownSpell)
+        return false;
 
-   ActionButton const* button = bot->GetActionButton(actionButtonId);
-   if (!button || button->GetType() != ACTION_BUTTON_SPELL || button->GetAction() == 0)
-       return true;
+    ActionButton const* button = bot->GetActionButton(actionButtonId);
+    if (!button || button->GetType() != ACTION_BUTTON_SPELL || button->GetAction() == 0)
+        return true;
 
-   if (button->GetAction() != highestKnownSpell)
-       return true;
+    if (button->GetAction() != highestKnownSpell)
+        return true;
 
-   return false;
+    return false;
 }
 
 bool WaterShieldTrigger::IsActive()

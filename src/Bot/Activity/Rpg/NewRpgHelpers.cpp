@@ -76,9 +76,12 @@ TalkCreatures BuildTalkCreatures()
             continue;
 
         SmartAIEventList events = sSmartScriptMgr->GetScript(int32(entry), SMART_SCRIPT_TYPE_CREATURE);
-        if (std::none_of(events.begin(), events.end(), [](SmartScriptHolder const& holder)
-                         { return holder.event.type == SMART_EVENT_GOSSIP_SELECT ||
-                                  holder.event.type == SMART_EVENT_GOSSIP_HELLO; }))
+        if (std::none_of(events.begin(), events.end(),
+                         [](SmartScriptHolder const& holder)
+                         {
+                             return holder.event.type == SMART_EVENT_GOSSIP_SELECT ||
+                                    holder.event.type == SMART_EVENT_GOSSIP_HELLO;
+                         }))
             continue;
 
         // The talk often starts a list of actions, and the last of them counts for the quest.
@@ -423,8 +426,8 @@ bool CanHandOver(Player* bot, Object const* object, Quest const* quest)
 {
     PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
     return IsHandOverQuest(quest) && object->hasInvolvedQuest(quest->GetQuestId()) && botAI &&
-           !botAI->IsQuestBlocked(quest->GetQuestId()) &&
-           bot->CanTakeQuest(quest, false) && bot->CanRewardQuest(quest, 0, false) && IsQuestWorthDoing(bot, quest);
+           !botAI->IsQuestBlocked(quest->GetQuestId()) && bot->CanTakeQuest(quest, false) &&
+           bot->CanRewardQuest(quest, 0, false) && IsQuestWorthDoing(bot, quest);
 }
 
 bool WantsToHandOver(Player* bot, Object const* object, Quest const* quest)
@@ -434,8 +437,7 @@ bool WantsToHandOver(Player* bot, Object const* object, Quest const* quest)
 
     bool const takesThings = quest->GetRewOrReqMoney() < 0 ||
                              std::ranges::any_of(quest->RequiredItemId, [](uint32 item) { return item != 0; });
-    return !takesThings ||
-           (!GET_PLAYERBOT_AI(bot)->HasGameClientMaster() && !sRandomPlayerbotMgr.IsFreeAlt(bot));
+    return !takesThings || (!GET_PLAYERBOT_AI(bot)->HasGameClientMaster() && !sRandomPlayerbotMgr.IsFreeAlt(bot));
 }
 
 bool HasQuestToAcceptOrReward(Player* bot, WorldObject* object)
@@ -608,7 +610,10 @@ std::unordered_map<uint32, uint32> GetMissingQuestItems(Player* bot)
     return missing;
 }
 
-bool HasKnownQuest(uint32 itemId) { return GetQuestsOfItems().contains(itemId); }
+bool HasKnownQuest(uint32 itemId)
+{
+    return GetQuestsOfItems().contains(itemId);
+}
 
 bool IsNeededForQuest(Player* bot, ItemTemplate const* proto)
 {
@@ -650,8 +655,8 @@ bool IsQuestCapableDoing(Player* bot, Quest const* quest)
         return false;
 
     // In a raid the core counts nothing for the other quests.
-    bool const isRaidOfBots = group && group->isRaidGroup() && !bot->InBattleground() && botAI &&
-                              !botAI->HasGameClientMaster();
+    bool const isRaidOfBots =
+        group && group->isRaidGroup() && !bot->InBattleground() && botAI && !botAI->HasGameClientMaster();
     if (isRaidOfBots && !quest->IsAllowedInRaid(RAID_DIFFICULTY_10MAN_NORMAL) &&
         !sWorld->getBoolConfig(CONFIG_QUEST_IGNORE_RAID))
         return false;
@@ -757,8 +762,7 @@ bool IsQuestMarkerOpen(Player* bot, Quest const* quest, int32 marker)
 
     QuestStatusData const& status = itr->second;
     if (marker >= 0 && marker < QUEST_OBJECTIVES_COUNT)
-        return quest->RequiredNpcOrGo[marker] &&
-               status.CreatureOrGOCount[marker] < quest->RequiredNpcOrGoCount[marker];
+        return quest->RequiredNpcOrGo[marker] && status.CreatureOrGOCount[marker] < quest->RequiredNpcOrGoCount[marker];
 
     if (marker == QUEST_MARKER_EXPLORE)
         return quest->HasSpecialFlag(QUEST_SPECIAL_FLAGS_EXPLORATION_OR_EVENT) && !status.Explored &&
@@ -872,41 +876,45 @@ void CleanQuestLog(PlayerbotAI* botAI)
         // In cmangos only random, and then one in four goes within a minute after the bot took it. Those that it has
         // longest are often the ones that it cannot do.
         std::ranges::stable_sort(slots, {}, [&](uint16 slot) { return since[bot->GetQuestSlotQuestId(slot)]; });
-        std::erase_if(slots, [&](uint16 slot)
-        {
-            Quest const* quest = sObjectMgr->GetQuestTemplate(bot->GetQuestSlotQuestId(slot));
-            QuestStatus const status = quest ? bot->GetQuestStatus(quest->GetQuestId()) : QUEST_STATUS_NONE;
-            if (!quest || remaining <= limit || quest->GetRequiredClasses() ||
-                (order && order->questId == quest->GetQuestId()))
-                return false;
+        std::erase_if(slots,
+                      [&](uint16 slot)
+                      {
+                          Quest const* quest = sObjectMgr->GetQuestTemplate(bot->GetQuestSlotQuestId(slot));
+                          QuestStatus const status =
+                              quest ? bot->GetQuestStatus(quest->GetQuestId()) : QUEST_STATUS_NONE;
+                          if (!quest || remaining <= limit || quest->GetRequiredClasses() ||
+                              (order && order->questId == quest->GetQuestId()))
+                              return false;
 
-            int32 const level = bot->GetLevel();
-            int32 const questLevel = bot->GetQuestLevel(quest);
-            int32 const lowLevelDiff = sWorld->getIntConfig(CONFIG_QUEST_LOW_LEVEL_HIDE_DIFF);
-            bool const isGrey = lowLevelDiff >= 0 && level > questLevel + lowLevelDiff;
-            bool const isRed = questLevel >= level + LEVELS_ABOVE;
-            if (isGrey ? isNormalToo : !isRed && !isNormalToo)
-                return false;
+                          int32 const level = bot->GetLevel();
+                          int32 const questLevel = bot->GetQuestLevel(quest);
+                          int32 const lowLevelDiff = sWorld->getIntConfig(CONFIG_QUEST_LOW_LEVEL_HIDE_DIFF);
+                          bool const isGrey = lowLevelDiff >= 0 && level > questLevel + lowLevelDiff;
+                          bool const isRed = questLevel >= level + LEVELS_ABOVE;
+                          if (isGrey ? isNormalToo : !isRed && !isNormalToo)
+                              return false;
 
-            if ((!isCompleteToo && status == QUEST_STATUS_COMPLETE) ||
-                (!hasProgressToo && (status == QUEST_STATUS_COMPLETE || GetQuestProgress(bot, quest->GetQuestId()))))
-                return false;
+                          if ((!isCompleteToo && status == QUEST_STATUS_COMPLETE) ||
+                              (!hasProgressToo &&
+                               (status == QUEST_STATUS_COMPLETE || GetQuestProgress(bot, quest->GetQuestId()))))
+                              return false;
 
-            if (!dropSlot(slot, quest, isGrey ? QuestDropReason::Trivial : QuestDropReason::LogFull))
-                return false;
+                          if (!dropSlot(slot, quest, isGrey ? QuestDropReason::Trivial : QuestDropReason::LogFull))
+                              return false;
 
-            --remaining;
-            return true;
-        });
+                          --remaining;
+                          return true;
+                      });
     };
 
-    std::erase_if(slots, [&](uint16 slot)
-    {
-        uint32 const questId = bot->GetQuestSlotQuestId(slot);
-        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
-        return quest && bot->GetQuestStatus(questId) == QUEST_STATUS_FAILED &&
-               dropSlot(slot, quest, QuestDropReason::Failed);
-    });
+    std::erase_if(slots,
+                  [&](uint16 slot)
+                  {
+                      uint32 const questId = bot->GetQuestSlotQuestId(slot);
+                      Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+                      return quest && bot->GetQuestStatus(questId) == QUEST_STATUS_FAILED &&
+                             dropSlot(slot, quest, QuestDropReason::Failed);
+                  });
 
     remaining = slots.size();
     if (MAX_QUEST_LOG_SIZE - remaining > 6)
@@ -1047,7 +1055,10 @@ void SwitchOnRpg(PlayerbotAI* botAI)
     botAI->TellMaster("For this I switch on my strategy rpg. Say 'nc -rpg' to switch it off");
 }
 
-bool IsLedByPlayer(PlayerbotAI* botAI) { return botAI->HasGameClientMaster() && IsLed(botAI); }
+bool IsLedByPlayer(PlayerbotAI* botAI)
+{
+    return botAI->HasGameClientMaster() && IsLed(botAI);
+}
 
 bool HasSomethingToMake(PlayerbotAI* botAI)
 {
@@ -1235,10 +1246,9 @@ void ChooseRoute(PlayerbotAI* botAI, WorldPosition const& dest)
     if (distance < sPlayerbotAIConfig.RouteMinDistance)
         return;
 
-    std::array<uint32, 4> const weights = {sPlayerbotAIConfig.RouteProbWeightShort,
-                                           sPlayerbotAIConfig.RouteProbWeightMiddle,
-                                           sPlayerbotAIConfig.RouteProbWeightLong,
-                                           sPlayerbotAIConfig.RouteProbWeightFlight};
+    std::array<uint32, 4> const weights = {
+        sPlayerbotAIConfig.RouteProbWeightShort, sPlayerbotAIConfig.RouteProbWeightMiddle,
+        sPlayerbotAIConfig.RouteProbWeightLong, sPlayerbotAIConfig.RouteProbWeightFlight};
     uint32 const sum = std::accumulate(weights.begin(), weights.end(), 0u);
     if (!sum)
         return;
@@ -1282,8 +1292,10 @@ void ChooseRoute(PlayerbotAI* botAI, WorldPosition const& dest)
     }
 
     info.routeTown = towns[urand(0, towns.size() - 1)];
-    LOG_DEBUG("playerbots", "[New RPG] {} takes a {} way over ({:.0f},{:.0f}) map {}: {:.0f} yards, straight {:.0f}, {} "
-              "towns", bot->GetName(), choice == 1 ? "middle" : "long", info.routeTown.GetPositionX(),
+    LOG_DEBUG("playerbots",
+              "[New RPG] {} takes a {} way over ({:.0f},{:.0f}) map {}: {:.0f} yards, straight {:.0f}, {} "
+              "towns",
+              bot->GetName(), choice == 1 ? "middle" : "long", info.routeTown.GetPositionX(),
               info.routeTown.GetPositionY(), dest.GetMapId(), info.GetTravelLeft(WorldPosition(bot)), distance,
               towns.size());
 }

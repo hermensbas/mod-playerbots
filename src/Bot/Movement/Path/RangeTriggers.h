@@ -160,7 +160,9 @@ public:
 class TooCloseToPlayerWithDebuffTrigger : public Trigger
 {
 public:
-    TooCloseToPlayerWithDebuffTrigger(PlayerbotAI* botAI) : Trigger(botAI, "too cloose to player with debuff trigger") {}
+    TooCloseToPlayerWithDebuffTrigger(PlayerbotAI* botAI) : Trigger(botAI, "too cloose to player with debuff trigger")
+    {
+    }
 
     bool TooCloseToPlayerWithDebuff(uint32 spellId, float range);
 };

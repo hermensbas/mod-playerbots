@@ -90,7 +90,10 @@ bool MovedLessThanStuckDistance(AiObjectContext* context, uint32 seconds)
 }
 }  // namespace
 
-bool StuckRearmTrigger::IsActive() { return !botAI->WasFreedWithin(getName(), STUCK_REARM_TIME) && IsStuck(); }
+bool StuckRearmTrigger::IsActive()
+{
+    return !botAI->WasFreedWithin(getName(), STUCK_REARM_TIME) && IsStuck();
+}
 
 bool MoveStuckTrigger::IsStuck()
 {
@@ -128,7 +131,10 @@ bool MoveLongStuckTrigger::IsStuck()
            MovedLessThanStuckDistance(context, MOVE_LONG_STUCK_DISTANCE_TIME);
 }
 
-bool CombatStuckTrigger::IsStuck() { return CanBeCombatStuck(botAI) && IsCombatStuckFor(context, COMBAT_STUCK_TIME); }
+bool CombatStuckTrigger::IsStuck()
+{
+    return CanBeCombatStuck(botAI) && IsCombatStuckFor(context, COMBAT_STUCK_TIME);
+}
 
 bool CombatLongStuckTrigger::IsStuck()
 {

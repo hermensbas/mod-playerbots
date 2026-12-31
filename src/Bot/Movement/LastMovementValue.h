@@ -56,7 +56,8 @@ public:
     void clear();
 
     void Set(Unit* follow);
-    void Set(uint32 mapId, float x, float y, float z, float ori, float delayTime, MovementPriority priority = MovementPriority::MOVEMENT_NORMAL);
+    void Set(uint32 mapId, float x, float y, float z, float ori, float delayTime,
+             MovementPriority priority = MovementPriority::MOVEMENT_NORMAL);
 
     void setShort(WorldPosition point);
     // `isWhole`: it leads to the goal. KeepTrip does not keep a way that ends somewhere else.

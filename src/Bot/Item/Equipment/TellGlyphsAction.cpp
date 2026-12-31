@@ -16,46 +16,46 @@
 
 namespace
 {
-    // -----------------------------------------------------------------
-    // Cache : GlyphID (MiscValue) -> ItemTemplate*
-    // -----------------------------------------------------------------
-    std::unordered_map<uint32, ItemTemplate const*> s_GlyphItemCache;
-    std::once_flag s_GlyphItemCacheFlag;
+// -----------------------------------------------------------------
+// Cache : GlyphID (MiscValue) -> ItemTemplate*
+// -----------------------------------------------------------------
+std::unordered_map<uint32, ItemTemplate const*> s_GlyphItemCache;
+std::once_flag s_GlyphItemCacheFlag;
 
-    void BuildGlyphItemCache()
+void BuildGlyphItemCache()
+{
+    ItemTemplateContainer const* store = sObjectMgr->GetItemTemplateStore();
+
+    for (auto const& kv : *store)  // C++17 : range-for sur map
     {
-        ItemTemplateContainer const* store = sObjectMgr->GetItemTemplateStore();
+        ItemTemplate const* proto = &kv.second;
 
-        for (auto const& kv : *store)                       // C++17 : range-for sur map
+        if (!proto || proto->Class != ITEM_CLASS_GLYPH)
+            continue;
+
+        for (uint32 i = 0; i < MAX_ITEM_PROTO_SPELLS; ++i)
         {
-            ItemTemplate const* proto = &kv.second;
-
-            if (!proto || proto->Class != ITEM_CLASS_GLYPH)
+            uint32 spellId = proto->Spells[i].SpellId;
+            if (!spellId)
                 continue;
 
-            for (uint32 i = 0; i < MAX_ITEM_PROTO_SPELLS; ++i)
+            SpellInfo const* spell = sSpellMgr->GetSpellInfo(spellId);
+            if (!spell)
+                continue;
+
+            for (uint32 eff = 0; eff <= EFFECT_2; ++eff)
             {
-                uint32 spellId = proto->Spells[i].SpellId;
-                if (!spellId)
+                if (spell->Effects[eff].Effect != SPELL_EFFECT_APPLY_GLYPH)
                     continue;
 
-                SpellInfo const* spell = sSpellMgr->GetSpellInfo(spellId);
-                if (!spell)
-                    continue;
-
-                for (uint32 eff = 0; eff <= EFFECT_2; ++eff)
-                {
-                    if (spell->Effects[eff].Effect != SPELL_EFFECT_APPLY_GLYPH)
-                        continue;
-
-                    uint32 glyphId = spell->Effects[eff].MiscValue;
-                    if (glyphId)
-                        s_GlyphItemCache[glyphId] = proto;
-                }
+                uint32 glyphId = spell->Effects[eff].MiscValue;
+                if (glyphId)
+                    s_GlyphItemCache[glyphId] = proto;
             }
         }
     }
-} // namespace
+}
+}  // namespace
 
 // -----------------------------------------------------------------
 // Action
@@ -65,7 +65,7 @@ bool TellGlyphsAction::Execute(Event event)
     //-----------------------------------------------------------------
     // 1. who sended the wisp ?  (source of event)
     //-----------------------------------------------------------------
-    Player* sender = event.getOwner();          // API Event
+    Player* sender = event.getOwner();  // API Event
     if (!sender)
         return false;
 
@@ -88,7 +88,7 @@ bool TellGlyphsAction::Execute(Event event)
 
         auto it = s_GlyphItemCache.find(glyphId);
         if (it == s_GlyphItemCache.end())
-            continue;                                // No glyph found (rare)
+            continue;  // No glyph found (rare)
 
         if (!first)
             list << ", ";
@@ -101,7 +101,7 @@ bool TellGlyphsAction::Execute(Event event)
     //-----------------------------------------------------------------
     // 4. Send chat messages
     //-----------------------------------------------------------------
-    if (first)                                       // no glyphs
+    if (first)  // no glyphs
         botAI->TellMaster("No glyphs equipped");
     else
         botAI->TellMaster(std::string("Glyphs: ") + list.str());

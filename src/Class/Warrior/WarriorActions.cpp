@@ -44,11 +44,9 @@ bool CastBerserkerRageAction::isPossible()
 
 bool CastBerserkerRageAction::isUseful()
 {
-    return (bot->HasAuraType(SPELL_AURA_MOD_FEAR) ||
-           bot->HasAuraWithMechanic(1 << MECHANIC_SLEEP) ||
-           bot->HasAuraWithMechanic(1 << MECHANIC_SAPPED))
-        && !botAI->HasAura("berserker rage", bot)
-        && CastSpellAction::isUseful();
+    return (bot->HasAuraType(SPELL_AURA_MOD_FEAR) || bot->HasAuraWithMechanic(1 << MECHANIC_SLEEP) ||
+            bot->HasAuraWithMechanic(1 << MECHANIC_SAPPED)) &&
+           !botAI->HasAura("berserker rage", bot) && CastSpellAction::isUseful();
 }
 
 // Only with rage to spare. Otherwise the rage for the main attack never comes together.
@@ -84,8 +82,7 @@ bool CastSunderArmorAction::isUseful()
                 continue;
             }
 
-            if (member->getClass() == CLASS_WARRIOR &&
-                PlayerbotAI::IsTank(member, false))
+            if (member->getClass() == CLASS_WARRIOR && PlayerbotAI::IsTank(member, false))
                 return false;
         }
     }
@@ -118,8 +115,7 @@ Unit* CastVigilanceAction::GetTarget()
             continue;
 
         // And it must be in range and be a dps.
-        if (!PlayerbotAI::IsDps(member) ||
-            bot->GetDistance(member) > sPlayerbotAIConfig.SpellDistance)
+        if (!PlayerbotAI::IsDps(member) || bot->GetDistance(member) > sPlayerbotAIConfig.SpellDistance)
         {
             continue;
         }
@@ -156,9 +152,8 @@ bool CastRetaliationAction::isUseful()
         if (attacker->IsCreature())
         {
             Creature* creature = attacker->ToCreature();
-            if (creature && (creature->IsClass(CLASS_WARRIOR)
-                || creature->IsClass(CLASS_ROGUE)
-                || creature->IsClass(CLASS_PALADIN)))
+            if (creature && (creature->IsClass(CLASS_WARRIOR) || creature->IsClass(CLASS_ROGUE) ||
+                             creature->IsClass(CLASS_PALADIN)))
             {
                 ++meleeAttackers;
             }
@@ -166,7 +161,7 @@ bool CastRetaliationAction::isUseful()
         else if (attacker->IsPlayer())
         {
             Player* playerAttacker = attacker->ToPlayer();
-            if (playerAttacker && PlayerbotAI::IsMelee(playerAttacker)) // Reuse existing Player melee check
+            if (playerAttacker && PlayerbotAI::IsMelee(playerAttacker))  // Reuse existing Player melee check
             {
                 ++meleeAttackers;
             }
@@ -192,9 +187,7 @@ Unit* CastShatteringThrowAction::GetTarget()
             continue;
 
         if (bot->IsWithinDistInMap(enemy, 25.0f) &&
-            (enemy->HasAura(SPELL_DIVINE_SHIELD) ||
-             enemy->HasAura(SPELL_ICE_BLOCK) ||
-             HasHandOfProtection(enemy)))
+            (enemy->HasAura(SPELL_DIVINE_SHIELD) || enemy->HasAura(SPELL_ICE_BLOCK) || HasHandOfProtection(enemy)))
         {
             return enemy;
         }
@@ -226,9 +219,7 @@ bool CastShatteringThrowAction::isUseful()
             continue;
 
         if (bot->IsWithinDistInMap(enemy, 25.0f) &&
-            (enemy->HasAura(SPELL_DIVINE_SHIELD) ||
-             enemy->HasAura(SPELL_ICE_BLOCK) ||
-             HasHandOfProtection(enemy)))
+            (enemy->HasAura(SPELL_DIVINE_SHIELD) || enemy->HasAura(SPELL_ICE_BLOCK) || HasHandOfProtection(enemy)))
         {
             return true;
         }

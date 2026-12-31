@@ -10,7 +10,10 @@
 #include "Unit.h"
 #include <utility>
 
-LastMovement::LastMovement() { clear(); }
+LastMovement::LastMovement()
+{
+    clear();
+}
 
 LastMovement::LastMovement(LastMovement& other)
     : taxiNodes(other.taxiNodes),

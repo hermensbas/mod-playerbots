@@ -39,23 +39,17 @@
 
 struct Capital
 {
-    uint32              zoneId;
-    TeamId              team;
-    char const*         name;
+    uint32 zoneId;
+    TeamId team;
+    char const* name;
 };
 
 static const std::vector<Capital> capitals = {
-    { AREA_STORMWIND_CITY,  TEAM_ALLIANCE, "Stormwind" },
-    { AREA_IRONFORGE,       TEAM_ALLIANCE, "Ironforge" },
-    { AREA_DARNASSUS,       TEAM_ALLIANCE, "Darnassus" },
-    { AREA_THE_EXODAR,      TEAM_ALLIANCE, "Exodar" },
-    { AREA_ORGRIMMAR,       TEAM_HORDE,    "Orgrimmar" },
-    { AREA_UNDERCITY,       TEAM_HORDE,    "Undercity" },
-    { AREA_THUNDER_BLUFF,   TEAM_HORDE,    "Thunder Bluff" },
-    { AREA_SILVERMOON_CITY, TEAM_HORDE,    "Silvermoon" },
-    { AREA_SHATTRATH_CITY,  TEAM_NEUTRAL,  "Shattrath" },
-    { AREA_DALARAN,         TEAM_NEUTRAL,  "Dalaran" }
-};
+    {AREA_STORMWIND_CITY, TEAM_ALLIANCE, "Stormwind"}, {AREA_IRONFORGE, TEAM_ALLIANCE, "Ironforge"},
+    {AREA_DARNASSUS, TEAM_ALLIANCE, "Darnassus"},      {AREA_THE_EXODAR, TEAM_ALLIANCE, "Exodar"},
+    {AREA_ORGRIMMAR, TEAM_HORDE, "Orgrimmar"},         {AREA_UNDERCITY, TEAM_HORDE, "Undercity"},
+    {AREA_THUNDER_BLUFF, TEAM_HORDE, "Thunder Bluff"}, {AREA_SILVERMOON_CITY, TEAM_HORDE, "Silvermoon"},
+    {AREA_SHATTRATH_CITY, TEAM_NEUTRAL, "Shattrath"},  {AREA_DALARAN, TEAM_NEUTRAL, "Dalaran"}};
 
 static Capital const* FindCapitalByZone(uint32 zoneId)
 {
@@ -179,7 +173,10 @@ WorldPosition::WorldPosition(uint32 mapid, mGridCoord grid)
 {
 }
 
-void WorldPosition::set(WorldLocation const& pos) { WorldRelocate(pos); }
+void WorldPosition::set(WorldLocation const& pos)
+{
+    WorldRelocate(pos);
+}
 
 void WorldPosition::set(WorldPosition const& pos)
 {
@@ -188,14 +185,24 @@ void WorldPosition::set(WorldPosition const& pos)
 
 void WorldPosition::set(WorldObject const* pos)
 {
-    WorldRelocate(pos->GetMapId(), pos->GetPositionX(), pos->GetPositionY(), pos->GetPositionZ(), pos->GetOrientation());
+    WorldRelocate(pos->GetMapId(), pos->GetPositionX(), pos->GetPositionY(), pos->GetPositionZ(),
+                  pos->GetOrientation());
 }
 
-void WorldPosition::setX(float x) { m_positionX = x; }
+void WorldPosition::setX(float x)
+{
+    m_positionX = x;
+}
 
-void WorldPosition::setY(float y) { m_positionY = y; }
+void WorldPosition::setY(float y)
+{
+    m_positionY = y;
+}
 
-void WorldPosition::setZ(float z) { m_positionZ = z; }
+void WorldPosition::setZ(float z)
+{
+    m_positionZ = z;
+}
 
 // As cmangos: a position is set when it has coordinates. The map id must not count. The default map id
 // of this core is MAPID_INVALID, not 0, so with the map id a default position was a set position, and a
@@ -212,7 +219,10 @@ bool operator==(WorldPosition const& p1, WorldPosition const& p2)
            p2.GetOrientation() == p1.GetOrientation();
 }
 
-bool operator!=(WorldPosition const& p1, WorldPosition const& p2) { return !(p1 == p2); }
+bool operator!=(WorldPosition const& p1, WorldPosition const& p2)
+{
+    return !(p1 == p2);
+}
 
 WorldPosition& WorldPosition::operator+=(WorldPosition const& p1)
 {
@@ -315,9 +325,9 @@ bool WorldPosition::ClosestCorrectPoint(float maxRange, float maxHeight, bool wi
     filter.setExcludeFlags(BOT_NAV_GROUND_STEEP | NAV_MAGMA | NAV_SLIME | (withWater ? 0 : NAV_WATER));
 
     // Detour stores coordinates as {Y, Z, X}.
-    float const point[VERTEX_SIZE]   = { GetPositionY(), GetPositionZ(), GetPositionX() };
-    float const extents[VERTEX_SIZE] = { maxRange, maxHeight, maxRange };
-    float closest[VERTEX_SIZE]       = { 0.0f, 0.0f, 0.0f };
+    float const point[VERTEX_SIZE] = {GetPositionY(), GetPositionZ(), GetPositionX()};
+    float const extents[VERTEX_SIZE] = {maxRange, maxHeight, maxRange};
+    float closest[VERTEX_SIZE] = {0.0f, 0.0f, 0.0f};
     dtPolyRef polyRef = INVALID_POLYREF;
 
     if (!dtStatusSucceed(query->findNearestPoly(point, extents, &filter, &polyRef, closest)) ||
@@ -375,10 +385,11 @@ float WorldPosition::projectOnSegment(WorldPosition p1, WorldPosition p2)
 
     float lenSq = dx * dx + dy * dy + dz * dz;
     if (lenSq == 0.0f)
-        return 0.0f; // p1 and p2 are the same point
+        return 0.0f;  // p1 and p2 are the same point
 
     return ((GetPositionX() - p1.GetPositionX()) * dx + (GetPositionY() - p1.GetPositionY()) * dy +
-            (GetPositionZ() - p1.GetPositionZ()) * dz) / lenSq;
+            (GetPositionZ() - p1.GetPositionZ()) * dz) /
+           lenSq;
 }
 
 float mapTransfer::fDist(WorldPosition start, WorldPosition end)
@@ -405,7 +416,10 @@ bool WorldPosition::isInside(WorldPosition* p1, WorldPosition* p2, WorldPosition
     return !(has_neg && has_pos);
 }
 
-MapEntry const* WorldPosition::getMapEntry() { return sMapStore.LookupEntry(GetMapId()); };
+MapEntry const* WorldPosition::getMapEntry()
+{
+    return sMapStore.LookupEntry(GetMapId());
+};
 
 uint32 WorldPosition::getInstanceId()
 {
@@ -702,8 +716,8 @@ std::vector<WorldPosition> WorldPosition::getPathStepFrom(WorldPosition startPos
 {
     // Explicit-start overload. Without this, the chain begins from the
     // unit's current position every step and never advances.
-    path.CalculatePath(startPos.GetPositionX(), startPos.GetPositionY(), startPos.GetPositionZ(),
-                       GetPositionX(), GetPositionY(), GetPositionZ(), false);
+    path.CalculatePath(startPos.GetPositionX(), startPos.GetPositionY(), startPos.GetPositionZ(), GetPositionX(),
+                       GetPositionY(), GetPositionZ(), false);
 
     Movement::PointsArray points = path.GetPath();
     PathType type = path.GetPathType();
@@ -731,10 +745,10 @@ std::vector<WorldPosition> WorldPosition::getPathStepFrom(WorldPosition startPos
         if (dist < 50.0f && lastPoint.isUnderWater() && end.isUnderWater())
         {
             Map* m = end.getMap();
-            bool inLos = m && m->isInLineOfSight(
-                lastPoint.GetPositionX(), lastPoint.GetPositionY(), lastPoint.GetPositionZ() + 1.0f,
-                end.GetPositionX(), end.GetPositionY(), end.GetPositionZ() + 1.0f,
-                PHASEMASK_NORMAL, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing);
+            bool inLos = m && m->isInLineOfSight(lastPoint.GetPositionX(), lastPoint.GetPositionY(),
+                                                 lastPoint.GetPositionZ() + 1.0f, end.GetPositionX(),
+                                                 end.GetPositionY(), end.GetPositionZ() + 1.0f, PHASEMASK_NORMAL,
+                                                 LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing);
             if (inLos)
             {
                 if (dist < 5.0f)
@@ -745,10 +759,8 @@ std::vector<WorldPosition> WorldPosition::getPathStepFrom(WorldPosition startPos
                     float dy = end.GetPositionY() - lastPoint.GetPositionY();
                     float dz = end.GetPositionZ() - lastPoint.GetPositionZ();
                     float scale = 5.0f / dist;
-                    retvec.emplace_back(end.GetMapId(),
-                                        lastPoint.GetPositionX() + dx * scale,
-                                        lastPoint.GetPositionY() + dy * scale,
-                                        lastPoint.GetPositionZ() + dz * scale);
+                    retvec.emplace_back(end.GetMapId(), lastPoint.GetPositionX() + dx * scale,
+                                        lastPoint.GetPositionY() + dy * scale, lastPoint.GetPositionZ() + dz * scale);
                 }
             }
         }
@@ -762,8 +774,7 @@ bool WorldPosition::cropPathTo(std::vector<WorldPosition>& path, float maxDistan
     if (path.empty())
         return false;
 
-    auto bestPos = std::min_element(path.begin(), path.end(),
-                                    [this](WorldPosition i, WorldPosition j)
+    auto bestPos = std::min_element(path.begin(), path.end(), [this](WorldPosition i, WorldPosition j)
                                     { return this->sqDistance(i) < this->sqDistance(j); });
 
     bool insRange = this->sqDistance(*bestPos) <= maxDistance * maxDistance;
@@ -850,8 +861,8 @@ bool WorldPosition::IsReachedBy(std::vector<WorldPosition> const& path, float ma
     WorldPosition const& end = path.back();
     if (end.GetMapId() == GetMapId() && GetExactDist(&end) < INTERACTION_DISTANCE &&
         bot->GetMap()->isInLineOfSight(end.GetPositionX(), end.GetPositionY(), end.GetPositionZ() + EYE_HEIGHT,
-                                       GetPositionX(), GetPositionY(), GetPositionZ() + EYE_HEIGHT,
-                                       bot->GetPhaseMask(), LINEOFSIGHT_CHECK_VMAP, VMAP::ModelIgnoreFlags::M2))
+                                       GetPositionX(), GetPositionY(), GetPositionZ() + EYE_HEIGHT, bot->GetPhaseMask(),
+                                       LINEOFSIGHT_CHECK_VMAP, VMAP::ModelIgnoreFlags::M2))
         return true;
 
     if (!isPathTo(path, maxDistance, INTERACTION_DISTANCE))
@@ -1049,7 +1060,7 @@ GameObject* GuidPosition::GetGameObject()
     if (loadedFromDB)
         return ObjectAccessor::GetSpawnedGameObjectByDBGUID(GetMapId(), GetCounter());
 
-    return getMap()->GetGameObject(*this); // fallback
+    return getMap()->GetGameObject(*this);  // fallback
 }
 
 Unit* GuidPosition::GetUnit()
@@ -1074,7 +1085,7 @@ Creature* GuidPosition::GetCreature()
     if (loadedFromDB)
         return ObjectAccessor::GetSpawnedCreatureByDBGUID(GetMapId(), GetCounter());
 
-    return getMap()->GetCreature(*this); // fallback
+    return getMap()->GetCreature(*this);  // fallback
 }
 
 Player* GuidPosition::GetPlayer()
@@ -1088,7 +1099,10 @@ Player* GuidPosition::GetPlayer()
     return nullptr;
 }
 
-bool GuidPosition::HasNpcFlag(NPCFlags flag) { return IsCreature() && GetCreatureTemplate()->npcflag & flag; }
+bool GuidPosition::HasNpcFlag(NPCFlags flag)
+{
+    return IsCreature() && GetCreatureTemplate()->npcflag & flag;
+}
 
 GuidPosition::GuidPosition(WorldObject* wo) : ObjectGuid(wo->GetGUID()), WorldPosition(wo), loadedFromDB(false) {}
 
@@ -1129,8 +1143,7 @@ std::vector<WorldPosition*> TravelMgr::getNextPoint(WorldPosition* center, std::
     // 1 + 1000 * exp(-1 * pow(point.distance(center) / 400.0, 2)); });
 
     // List of weights based on distance (Twice the distance = half the weight). Caps out at 200.0000 range.
-    std::transform(retVec.begin(), retVec.end(), std::back_inserter(weights),
-                   [center](WorldPosition* point)
+    std::transform(retVec.begin(), retVec.end(), std::back_inserter(weights), [center](WorldPosition* point)
                    { return static_cast<uint32>(200000.f / (1.f + point->distance(center))); });
 
     Acore::Containers::RandomShuffle(retVec);
@@ -1156,8 +1169,7 @@ std::vector<WorldPosition> TravelMgr::getNextPoint(WorldPosition center, std::ve
     // List of weights based on distance (Gausian curve that starts at 100 and lower to 1 at 1000 distance)
     std::vector<uint32> weights;
 
-    std::transform(points.begin(), points.end(), std::back_inserter(weights),
-                   [center](WorldPosition point)
+    std::transform(points.begin(), points.end(), std::back_inserter(weights), [center](WorldPosition point)
                    { return 1 + 1000 * static_cast<uint32>(exp(-1.f * pow(point.distance(center) / 400.f, 2.f))); });
 
     // Total sum of all those weights.
@@ -1413,8 +1425,7 @@ TravelMgr::FlightMasterInfo const* TravelMgr::GetNearestFlightMasterInfo(Player*
 
 std::vector<uint32> TravelMgr::GetFlightNodesInZone(Player const* bot, uint32 zoneId, uint32 excludeNode) const
 {
-    auto const& cache =
-        (bot->GetTeamId() == TEAM_ALLIANCE) ? allianceFlightMasterCache : hordeFlightMasterCache;
+    auto const& cache = (bot->GetTeamId() == TEAM_ALLIANCE) ? allianceFlightMasterCache : hordeFlightMasterCache;
     std::unordered_set<uint32> seen;
     std::vector<uint32> result;
     for (auto const& [entry, info] : cache)
@@ -1618,77 +1629,77 @@ std::vector<TravelMgr::QuestGiverPlace> TravelMgr::GetValidQuestGivers(Player* b
 void TravelMgr::PrepareZone2LevelBracket()
 {
     // Classic WoW - starter zones
-    zone2LevelBracket[AREA_DUN_MOROGH]        = {5, 12};
-    zone2LevelBracket[AREA_ELWYNN_FOREST]     = {5, 12};
-    zone2LevelBracket[AREA_DUROTAR]           = {5, 12};
-    zone2LevelBracket[AREA_TIRISFAL_GLADES]   = {5, 12};
-    zone2LevelBracket[AREA_TELDRASSIL]        = {5, 12};
-    zone2LevelBracket[AREA_MULGORE]           = {5, 12};
-    zone2LevelBracket[AREA_EVERSONG_WOODS]    = {5, 12};
-    zone2LevelBracket[AREA_AZUREMYST_ISLE]    = {5, 12};
+    zone2LevelBracket[AREA_DUN_MOROGH] = {5, 12};
+    zone2LevelBracket[AREA_ELWYNN_FOREST] = {5, 12};
+    zone2LevelBracket[AREA_DUROTAR] = {5, 12};
+    zone2LevelBracket[AREA_TIRISFAL_GLADES] = {5, 12};
+    zone2LevelBracket[AREA_TELDRASSIL] = {5, 12};
+    zone2LevelBracket[AREA_MULGORE] = {5, 12};
+    zone2LevelBracket[AREA_EVERSONG_WOODS] = {5, 12};
+    zone2LevelBracket[AREA_AZUREMYST_ISLE] = {5, 12};
 
     // Classic WoW - low level zones
-    zone2LevelBracket[AREA_THE_BARRENS]       = {10, 25};
-    zone2LevelBracket[AREA_LOCH_MODAN]        = {10, 20};
-    zone2LevelBracket[AREA_WESTFALL]          = {10, 21};
+    zone2LevelBracket[AREA_THE_BARRENS] = {10, 25};
+    zone2LevelBracket[AREA_LOCH_MODAN] = {10, 20};
+    zone2LevelBracket[AREA_WESTFALL] = {10, 21};
     zone2LevelBracket[AREA_SILVERPINE_FOREST] = {10, 23};
-    zone2LevelBracket[AREA_DARKSHORE]         = {10, 21};
-    zone2LevelBracket[AREA_GHOSTLANDS]        = {10, 22};
-    zone2LevelBracket[AREA_BLOODMYST_ISLE]    = {10, 21};
+    zone2LevelBracket[AREA_DARKSHORE] = {10, 21};
+    zone2LevelBracket[AREA_GHOSTLANDS] = {10, 22};
+    zone2LevelBracket[AREA_BLOODMYST_ISLE] = {10, 21};
 
     // Classic WoW - mid-level zones
-    zone2LevelBracket[AREA_DUSKWOOD]             = {19, 33};
-    zone2LevelBracket[AREA_WETLANDS]             = {21, 30};
-    zone2LevelBracket[AREA_REDRIDGE_MOUNTAINS]   = {16, 28};
-    zone2LevelBracket[AREA_HILLSBRAD_FOOTHILLS]  = {20, 34};
-    zone2LevelBracket[AREA_ASHENVALE]            = {18, 33};
-    zone2LevelBracket[AREA_THOUSAND_NEEDLES]     = {24, 36};
+    zone2LevelBracket[AREA_DUSKWOOD] = {19, 33};
+    zone2LevelBracket[AREA_WETLANDS] = {21, 30};
+    zone2LevelBracket[AREA_REDRIDGE_MOUNTAINS] = {16, 28};
+    zone2LevelBracket[AREA_HILLSBRAD_FOOTHILLS] = {20, 34};
+    zone2LevelBracket[AREA_ASHENVALE] = {18, 33};
+    zone2LevelBracket[AREA_THOUSAND_NEEDLES] = {24, 36};
     zone2LevelBracket[AREA_STONETALON_MOUNTAINS] = {16, 29};
 
     // Classic WoW - 30-52 zones
-    zone2LevelBracket[AREA_BADLANDS]            = {36, 46};
-    zone2LevelBracket[AREA_SWAMP_OF_SORROWS]    = {36, 46};
-    zone2LevelBracket[AREA_DUSTWALLOW_MARSH]    = {35, 46};
-    zone2LevelBracket[AREA_AZSHARA]             = {45, 52};
-    zone2LevelBracket[AREA_STRANGLETHORN_VALE]  = {32, 47};
-    zone2LevelBracket[AREA_ARATHI_HIGHLANDS]    = {30, 42};
-    zone2LevelBracket[AREA_THE_HINTERLANDS]     = {42, 51};
-    zone2LevelBracket[AREA_SEARING_GORGE]       = {45, 51};
-    zone2LevelBracket[AREA_FERALAS]             = {40, 52};
-    zone2LevelBracket[AREA_DESOLACE]            = {30, 41};
-    zone2LevelBracket[AREA_TANARIS]             = {41, 52};
+    zone2LevelBracket[AREA_BADLANDS] = {36, 46};
+    zone2LevelBracket[AREA_SWAMP_OF_SORROWS] = {36, 46};
+    zone2LevelBracket[AREA_DUSTWALLOW_MARSH] = {35, 46};
+    zone2LevelBracket[AREA_AZSHARA] = {45, 52};
+    zone2LevelBracket[AREA_STRANGLETHORN_VALE] = {32, 47};
+    zone2LevelBracket[AREA_ARATHI_HIGHLANDS] = {30, 42};
+    zone2LevelBracket[AREA_THE_HINTERLANDS] = {42, 51};
+    zone2LevelBracket[AREA_SEARING_GORGE] = {45, 51};
+    zone2LevelBracket[AREA_FERALAS] = {40, 52};
+    zone2LevelBracket[AREA_DESOLACE] = {30, 41};
+    zone2LevelBracket[AREA_TANARIS] = {41, 52};
 
     // Classic WoW - top level zones
-    zone2LevelBracket[AREA_BLASTED_LANDS]        = {52, 57};
-    zone2LevelBracket[AREA_WESTERN_PLAGUELANDS]  = {50, 60};
-    zone2LevelBracket[AREA_BURNING_STEPPES]      = {51, 60};
-    zone2LevelBracket[AREA_EASTERN_PLAGUELANDS]  = {54, 62};
-    zone2LevelBracket[361]                       = {47, 57}; // Felwood (no AREA_ define)
-    zone2LevelBracket[490]                       = {49, 56}; // Un'Goro Crater (no AREA_ define)
-    zone2LevelBracket[AREA_WINTERSPRING]         = {54, 61};
-    zone2LevelBracket[AREA_SILITHUS]             = {54, 63};
+    zone2LevelBracket[AREA_BLASTED_LANDS] = {52, 57};
+    zone2LevelBracket[AREA_WESTERN_PLAGUELANDS] = {50, 60};
+    zone2LevelBracket[AREA_BURNING_STEPPES] = {51, 60};
+    zone2LevelBracket[AREA_EASTERN_PLAGUELANDS] = {54, 62};
+    zone2LevelBracket[361] = {47, 57};  // Felwood (no AREA_ define)
+    zone2LevelBracket[490] = {49, 56};  // Un'Goro Crater (no AREA_ define)
+    zone2LevelBracket[AREA_WINTERSPRING] = {54, 61};
+    zone2LevelBracket[AREA_SILITHUS] = {54, 63};
 
     // The Burning Crusade zones
-    zone2LevelBracket[AREA_HELLFIRE_PENINSULA]    = {58, 66};
-    zone2LevelBracket[AREA_NAGRAND]               = {64, 70};
-    zone2LevelBracket[AREA_TEROKKAR_FOREST]       = {62, 73};
-    zone2LevelBracket[AREA_SHADOWMOON_VALLEY]     = {66, 73};
-    zone2LevelBracket[AREA_ZANGARMARSH]           = {60, 67};
+    zone2LevelBracket[AREA_HELLFIRE_PENINSULA] = {58, 66};
+    zone2LevelBracket[AREA_NAGRAND] = {64, 70};
+    zone2LevelBracket[AREA_TEROKKAR_FOREST] = {62, 73};
+    zone2LevelBracket[AREA_SHADOWMOON_VALLEY] = {66, 73};
+    zone2LevelBracket[AREA_ZANGARMARSH] = {60, 67};
     zone2LevelBracket[AREA_BLADES_EDGE_MOUNTAINS] = {64, 73};
-    zone2LevelBracket[AREA_NETHERSTORM]           = {67, 73};
-    zone2LevelBracket[AREA_ISLE_OF_QUEL_DANAS]    = {68, 73};
+    zone2LevelBracket[AREA_NETHERSTORM] = {67, 73};
+    zone2LevelBracket[AREA_ISLE_OF_QUEL_DANAS] = {68, 73};
 
     // Wrath of the Lich King zones
-    zone2LevelBracket[AREA_DRAGONBLIGHT]        = {71, 77};
-    zone2LevelBracket[AREA_ZUL_DRAK]            = {74, 80};
-    zone2LevelBracket[AREA_THE_STORM_PEAKS]     = {77, 80};
-    zone2LevelBracket[210]                      = {77, 80}; // Icecrown Glacier (no AREA_ define)
-    zone2LevelBracket[AREA_GRIZZLY_HILLS]       = {72, 78};
-    zone2LevelBracket[AREA_HOWLING_FJORD]       = {68, 74};
-    zone2LevelBracket[AREA_CRYSTALSONG_FOREST]  = {77, 80};
-    zone2LevelBracket[AREA_BOREAN_TUNDRA]       = {68, 75};
-    zone2LevelBracket[AREA_SHOLAZAR_BASIN]      = {75, 80};
-    zone2LevelBracket[AREA_WINTERGRASP]         = {79, 80};
+    zone2LevelBracket[AREA_DRAGONBLIGHT] = {71, 77};
+    zone2LevelBracket[AREA_ZUL_DRAK] = {74, 80};
+    zone2LevelBracket[AREA_THE_STORM_PEAKS] = {77, 80};
+    zone2LevelBracket[210] = {77, 80};  // Icecrown Glacier (no AREA_ define)
+    zone2LevelBracket[AREA_GRIZZLY_HILLS] = {72, 78};
+    zone2LevelBracket[AREA_HOWLING_FJORD] = {68, 74};
+    zone2LevelBracket[AREA_CRYSTALSONG_FOREST] = {77, 80};
+    zone2LevelBracket[AREA_BOREAN_TUNDRA] = {68, 75};
+    zone2LevelBracket[AREA_SHOLAZAR_BASIN] = {75, 80};
+    zone2LevelBracket[AREA_WINTERGRASP] = {79, 80};
 
     // Override with values from config
     for (auto const& [zoneId, bracketPair] : sPlayerbotAIConfig.ZoneBrackets)
@@ -1958,18 +1969,13 @@ void TravelMgr::PrepareDestinationCache()
             bossPlaces[templateEntry].push_back({templateEntry, WorldLocation(mapId, x, y, z), area->ID});
 
         // CREATURES
-        if (creatureTemplate->npcflag == 0 &&
-            creatureTemplate->lootid != 0 &&
-            creatureTemplate->maxlevel - creatureTemplate->minlevel < 3 &&
-            creatureTemplate->Entry != 32820 && creatureTemplate->Entry != 24196 &&
-            creatureTemplate->Entry != 30627 && creatureTemplate->Entry != 30617 &&
-            creatureData.spawntimesecs < 1000 &&
-            creatureTemplate->faction != 11 && creatureTemplate->faction != 71 &&
-            creatureTemplate->faction != 79 && creatureTemplate->faction != 85 &&
-            creatureTemplate->faction != 188 && creatureTemplate->faction != 1575 &&
-            (creatureTemplate->unit_flags & 256) == 0 &&
-            (creatureTemplate->unit_flags & 4096) == 0 &&
-            creatureTemplate->rank == 0)
+        if (creatureTemplate->npcflag == 0 && creatureTemplate->lootid != 0 &&
+            creatureTemplate->maxlevel - creatureTemplate->minlevel < 3 && creatureTemplate->Entry != 32820 &&
+            creatureTemplate->Entry != 24196 && creatureTemplate->Entry != 30627 && creatureTemplate->Entry != 30617 &&
+            creatureData.spawntimesecs < 1000 && creatureTemplate->faction != 11 && creatureTemplate->faction != 71 &&
+            creatureTemplate->faction != 79 && creatureTemplate->faction != 85 && creatureTemplate->faction != 188 &&
+            creatureTemplate->faction != 1575 && (creatureTemplate->unit_flags & 256) == 0 &&
+            (creatureTemplate->unit_flags & 4096) == 0 && creatureTemplate->rank == 0)
         {
             int32 const roundX = static_cast<int32>(std::round(x / 50.0f));
             int32 const roundY = static_cast<int32>(std::round(y / 50.0f));
@@ -1982,7 +1988,7 @@ void TravelMgr::PrepareDestinationCache()
         // isn't a real usable flight master; skip it.
         else if ((creatureTemplate->npcflag & UNIT_NPC_FLAG_FLIGHTMASTER ||
                   creatureTemplate->npcflag & UNIT_NPC_FLAG_INNKEEPER) &&
-                creatureTemplate->Entry != 29480)
+                 creatureTemplate->Entry != 29480)
         {
             FactionTemplateEntry const* factionEntry = sFactionTemplateStore.LookupEntry(creatureTemplate->faction);
             if (!factionEntry)
@@ -2021,17 +2027,15 @@ void TravelMgr::PrepareDestinationCache()
                 flightMastersCount++;
 
                 // Zones that have flight masters but no innkeepers — use flight master as hub
-                static const std::set<uint32> zonesWithoutInnkeeper = {
-                    AREA_BLASTED_LANDS,
-                    AREA_AZSHARA,
-                    AREA_WESTERN_PLAGUELANDS,
-                    AREA_BURNING_STEPPES,
-                    AREA_SEARING_GORGE,
-                    361,  // Felwood (47-57)
-                    490,  // Un'Goro Crater (49-56)
-                    AREA_CRYSTALSONG_FOREST,
-                    AREA_WINTERGRASP
-                };
+                static const std::set<uint32> zonesWithoutInnkeeper = {AREA_BLASTED_LANDS,
+                                                                       AREA_AZSHARA,
+                                                                       AREA_WESTERN_PLAGUELANDS,
+                                                                       AREA_BURNING_STEPPES,
+                                                                       AREA_SEARING_GORGE,
+                                                                       361,  // Felwood (47-57)
+                                                                       490,  // Un'Goro Crater (49-56)
+                                                                       AREA_CRYSTALSONG_FOREST,
+                                                                       AREA_WINTERGRASP};
                 if (zonesWithoutInnkeeper.count(areaId))
                 {
                     LevelBracket bracket = zone2LevelBracket[areaId];
@@ -2097,8 +2101,8 @@ void TravelMgr::PrepareDestinationCache()
         }
     }
 
-    // The client has a mount for both sides at Zabra'jin and Orebor Harborage, and a bot with the taxi cheat knows every
-    // flight point.
+    // The client has a mount for both sides at Zabra'jin and Orebor Harborage, and a bot with the taxi cheat knows
+    // every flight point.
     for (TeamId const team : {TEAM_ALLIANCE, TEAM_HORDE})
     {
         auto const& own = team == TEAM_ALLIANCE ? allianceFlightMasterCache : hordeFlightMasterCache;
@@ -2325,8 +2329,8 @@ void TravelMgr::PrepareCityPlaces()
         if (!creature || !creature->npcflag || eventSpawns.contains(guid))
             continue;
 
-        constexpr uint32 OTHER = UNIT_NPC_FLAG_TRAINER | UNIT_NPC_FLAG_BATTLEMASTER | UNIT_NPC_FLAG_INNKEEPER |
-                                 UNIT_NPC_FLAG_STABLEMASTER;
+        constexpr uint32 OTHER =
+            UNIT_NPC_FLAG_TRAINER | UNIT_NPC_FLAG_BATTLEMASTER | UNIT_NPC_FLAG_INNKEEPER | UNIT_NPC_FLAG_STABLEMASTER;
         if (creature->npcflag & UNIT_NPC_FLAG_BANKER)
             add(data, CityPlaceType::Bank, creature->faction);
         else if (creature->npcflag & UNIT_NPC_FLAG_AUCTIONEER)
@@ -2358,9 +2362,11 @@ void TravelMgr::PrepareCityPlaces()
             for (CityPlace const& place : places)
                 ++count[size_t(place.type)];
 
-            LOG_DEBUG("playerbots", "City {} for team {}: {} bankers, {} mailboxes, {} auctioneers, {} guild vaults, {} "
-                      "guild masters, {} tabard vendors, {} places to work, {} others", zoneId, uint32(team), count[0],
-                      count[1], count[2], count[3], count[4], count[5], count[6], count[7]);
+            LOG_DEBUG("playerbots",
+                      "City {} for team {}: {} bankers, {} mailboxes, {} auctioneers, {} guild vaults, {} "
+                      "guild masters, {} tabard vendors, {} places to work, {} others",
+                      zoneId, uint32(team), count[0], count[1], count[2], count[3], count[4], count[5], count[6],
+                      count[7]);
         }
 }
 
@@ -2431,8 +2437,8 @@ void TravelMgr::PrepareQuestGiverTeleportIndex()
     // event state, so without this they would be indexed all year.
     std::unordered_set<ObjectGuid::LowType> const eventSpawns = GetEventCreatureSpawns();
 
-    auto const addGiver = [&](SpawnData const& spawn, uint32 creatureEntry, Quest const* quest, bool forAlliance,
-                              bool forHorde)
+    auto const addGiver =
+        [&](SpawnData const& spawn, uint32 creatureEntry, Quest const* quest, bool forAlliance, bool forHorde)
     {
         // Static worth/capable parts are baked out; level and core checks run at call time.
         // The quests of an event are only for a bot that meets the NPC: this list is made once, at the start.
@@ -2448,10 +2454,7 @@ void TravelMgr::PrepareQuestGiverTeleportIndex()
 
         // ~5y in front of the spawn, facing it (same offset idiom as the other hubs).
         float o = spawn.orientation;
-        cand.loc = WorldLocation(spawn.mapid,
-                                 spawn.posX + cos(o) * 5.0f,
-                                 spawn.posY + sin(o) * 5.0f,
-                                 spawn.posZ + 0.5f,
+        cand.loc = WorldLocation(spawn.mapid, spawn.posX + cos(o) * 5.0f, spawn.posY + sin(o) * 5.0f, spawn.posZ + 0.5f,
                                  o + M_PI);
 
         int32 qLevel = quest->GetQuestLevel();
@@ -2515,6 +2518,6 @@ void TravelMgr::PrepareQuestGiverTeleportIndex()
             addGiver(goData, 0, sObjectMgr->GetQuestTemplate(it->second), true, true);
     }
 
-    LOG_INFO("playerbots", ">> Prepared quest-giver teleport index: {} candidates across {} levels.",
-             candidateCount, questGiverTeleportIndex.size());
+    LOG_INFO("playerbots", ">> Prepared quest-giver teleport index: {} candidates across {} levels.", candidateCount,
+             questGiverTeleportIndex.size());
 }

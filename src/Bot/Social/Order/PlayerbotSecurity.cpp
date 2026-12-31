@@ -40,8 +40,7 @@ PlayerbotSecurityLevel PlayerbotSecurity::LevelFor(Player* from, DenyReason* rea
     }
 
     // Not when the server allows groups of both sides.
-    bool const isOpposing =
-        botAI->IsOpposing(from) && !sWorld->getBoolConfig(CONFIG_ALLOW_TWO_SIDE_INTERACTION_GROUP);
+    bool const isOpposing = botAI->IsOpposing(from) && !sWorld->getBoolConfig(CONFIG_ALLOW_TWO_SIDE_INTERACTION_GROUP);
     if (isOpposing)
     {
         if (reason)

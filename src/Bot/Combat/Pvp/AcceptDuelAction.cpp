@@ -19,8 +19,7 @@ bool AcceptDuelAction::Execute(Event event)
 
     // Not with low health, and from cmangos: not below level 10. For its own player always.
     constexpr uint8 DUEL_LEVEL_MIN = 10;
-    if ((!botAI->HasGameClientMaster() ||
-        (botAI->GetMaster() && botAI->GetMaster()->GetGUID() != playerGuid)) &&
+    if ((!botAI->HasGameClientMaster() || (botAI->GetMaster() && botAI->GetMaster()->GetGUID() != playerGuid)) &&
         (AI_VALUE2(uint8, "health", "self target") < 90 || bot->GetLevel() < DUEL_LEVEL_MIN))
     {
         WorldPacket packet(CMSG_DUEL_CANCELLED, 8);

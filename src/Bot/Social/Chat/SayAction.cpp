@@ -21,35 +21,193 @@
 namespace
 {
 // Who gives an order to a bot does not wait for a chat. The lists are from cmangos.
-std::unordered_set<std::string> const COMMANDS = {
-    "all ?", "attack", "attack rti", "autogear", "bank", "c", "co ?", "de ?", "dead ?", "do accept invitation",
-    "faction", "flag", "flee", "follow", "formation", "free", "bg free", "give leader", "guard", "guild leave", "help", "home", "items", "join", "jump",
-    "leave", "lfg", "loot", "los", "maintenance", "nc ?", "pet aggressive", "pet defensive", "pet passive",
-    "pet follow", "pet stay", "pet attack", "pet dismiss", "pet call", "pull", "pull rti", "place totems", "quests",
-    "quests co", "quests in", "quests all", "react ?", "release", "repair", "reset", "reset ai", "reset botAI",
-    "reset strats", "revive", "roll feedback", "rtsc", "rtsc cancel", "rtsc select", "skill", "spells", "stats",
-    "stay", "summon", "talents", "talk", "trainer", "trainer learn", "u go", "wander", "who", "where", "auction", "bb",
-    "keep ?", "list ai", "load ai", "lockpick", "save ai", "survey"};
+std::unordered_set<std::string> const COMMANDS = {"all ?",
+                                                  "attack",
+                                                  "attack rti",
+                                                  "autogear",
+                                                  "bank",
+                                                  "c",
+                                                  "co ?",
+                                                  "de ?",
+                                                  "dead ?",
+                                                  "do accept invitation",
+                                                  "faction",
+                                                  "flag",
+                                                  "flee",
+                                                  "follow",
+                                                  "formation",
+                                                  "free",
+                                                  "bg free",
+                                                  "give leader",
+                                                  "guard",
+                                                  "guild leave",
+                                                  "help",
+                                                  "home",
+                                                  "items",
+                                                  "join",
+                                                  "jump",
+                                                  "leave",
+                                                  "lfg",
+                                                  "loot",
+                                                  "los",
+                                                  "maintenance",
+                                                  "nc ?",
+                                                  "pet aggressive",
+                                                  "pet defensive",
+                                                  "pet passive",
+                                                  "pet follow",
+                                                  "pet stay",
+                                                  "pet attack",
+                                                  "pet dismiss",
+                                                  "pet call",
+                                                  "pull",
+                                                  "pull rti",
+                                                  "place totems",
+                                                  "quests",
+                                                  "quests co",
+                                                  "quests in",
+                                                  "quests all",
+                                                  "react ?",
+                                                  "release",
+                                                  "repair",
+                                                  "reset",
+                                                  "reset ai",
+                                                  "reset botAI",
+                                                  "reset strats",
+                                                  "revive",
+                                                  "roll feedback",
+                                                  "rtsc",
+                                                  "rtsc cancel",
+                                                  "rtsc select",
+                                                  "skill",
+                                                  "spells",
+                                                  "stats",
+                                                  "stay",
+                                                  "summon",
+                                                  "talents",
+                                                  "talk",
+                                                  "trainer",
+                                                  "trainer learn",
+                                                  "u go",
+                                                  "wander",
+                                                  "who",
+                                                  "where",
+                                                  "auction",
+                                                  "bb",
+                                                  "keep ?",
+                                                  "list ai",
+                                                  "load ai",
+                                                  "lockpick",
+                                                  "save ai",
+                                                  "survey"};
 
-constexpr auto COMMAND_STARTS = std::to_array<std::string_view>({
-    "@", "accept [", "accept |", "all +", "all -", "avoid creature ", "flag ", "formation ", "rpg ", "b [", "b |", "bank -", "bank [", "bank |",
-    "boost target ", "buff target ", "cast ", "co +", "co -", "cs ", "d [", "d |", "dead +", "dead -", "destroy [",
-    "destroy |", "drop ", "e [", "e |", "emote ", "faction ", "focus heal ", "follow target ", "go npc ", "go zone ",
-    "items ", "jump ", "keep ", "mail ", "nc +", "nc -", "outfit ", "pet autocast ", "q [", "q |", "r [", "r |",
-    "ra ", "range ", "react +", "react -", "repair [", "repair |", "revive target ", "rti ", "rtsc go ",
-    "rtsc save ", "rtsc unsave ", "s [", "s |", "sendmail [", "sendmail |", "share [", "share |", "skill ",
-    "skill unlearn ", "speak ", "ss ", "t ", "talents ", "u [", "u |", "ue [", "ue |", "wait for attack time ",
-    "guild promote ", "guild demote ", "ah [", "ah |", "ah bid ", "auction add ", "auction bid ", "auction remove ",
-    "bb [", "bb |", "find [", "find |", "get [", "get |", "glyph ", "go how ", "go to ", "go travel ", "ll ",
-    "load ai ", "order ", "quest reward ", "roll ", "save ai ", "wait "});
+constexpr auto COMMAND_STARTS = std::to_array<std::string_view>({"@",
+                                                                 "accept [",
+                                                                 "accept |",
+                                                                 "all +",
+                                                                 "all -",
+                                                                 "avoid creature ",
+                                                                 "flag ",
+                                                                 "formation ",
+                                                                 "rpg ",
+                                                                 "b [",
+                                                                 "b |",
+                                                                 "bank -",
+                                                                 "bank [",
+                                                                 "bank |",
+                                                                 "boost target ",
+                                                                 "buff target ",
+                                                                 "cast ",
+                                                                 "co +",
+                                                                 "co -",
+                                                                 "cs ",
+                                                                 "d [",
+                                                                 "d |",
+                                                                 "dead +",
+                                                                 "dead -",
+                                                                 "destroy [",
+                                                                 "destroy |",
+                                                                 "drop ",
+                                                                 "e [",
+                                                                 "e |",
+                                                                 "emote ",
+                                                                 "faction ",
+                                                                 "focus heal ",
+                                                                 "follow target ",
+                                                                 "go npc ",
+                                                                 "go zone ",
+                                                                 "items ",
+                                                                 "jump ",
+                                                                 "keep ",
+                                                                 "mail ",
+                                                                 "nc +",
+                                                                 "nc -",
+                                                                 "outfit ",
+                                                                 "pet autocast ",
+                                                                 "q [",
+                                                                 "q |",
+                                                                 "r [",
+                                                                 "r |",
+                                                                 "ra ",
+                                                                 "range ",
+                                                                 "react +",
+                                                                 "react -",
+                                                                 "repair [",
+                                                                 "repair |",
+                                                                 "revive target ",
+                                                                 "rti ",
+                                                                 "rtsc go ",
+                                                                 "rtsc save ",
+                                                                 "rtsc unsave ",
+                                                                 "s [",
+                                                                 "s |",
+                                                                 "sendmail [",
+                                                                 "sendmail |",
+                                                                 "share [",
+                                                                 "share |",
+                                                                 "skill ",
+                                                                 "skill unlearn ",
+                                                                 "speak ",
+                                                                 "ss ",
+                                                                 "t ",
+                                                                 "talents ",
+                                                                 "u [",
+                                                                 "u |",
+                                                                 "ue [",
+                                                                 "ue |",
+                                                                 "wait for attack time ",
+                                                                 "guild promote ",
+                                                                 "guild demote ",
+                                                                 "ah [",
+                                                                 "ah |",
+                                                                 "ah bid ",
+                                                                 "auction add ",
+                                                                 "auction bid ",
+                                                                 "auction remove ",
+                                                                 "bb [",
+                                                                 "bb |",
+                                                                 "find [",
+                                                                 "find |",
+                                                                 "get [",
+                                                                 "get |",
+                                                                 "glyph ",
+                                                                 "go how ",
+                                                                 "go to ",
+                                                                 "go travel ",
+                                                                 "ll ",
+                                                                 "load ai ",
+                                                                 "order ",
+                                                                 "quest reward ",
+                                                                 "roll ",
+                                                                 "save ai ",
+                                                                 "wait "});
 
 constexpr uint32 ITEM_THUNDERFURY = 19019;
 
 bool IsCommand(std::string const& msg)
 {
-    return COMMANDS.contains(msg) ||
-           std::any_of(COMMAND_STARTS.begin(), COMMAND_STARTS.end(),
-                       [&msg](std::string_view start) { return msg.starts_with(start); });
+    return COMMANDS.contains(msg) || std::any_of(COMMAND_STARTS.begin(), COMMAND_STARTS.end(),
+                                                 [&msg](std::string_view start) { return msg.starts_with(start); });
 }
 
 std::string GetAreaName(AreaTableEntry const* area)
@@ -203,8 +361,7 @@ void ChatReplyAction::ChatReplyDo(Player* bot, ChatQueuedReply const& heard)
 
     PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
     ChatChannelSource const source = PlayerbotAI::GetChatChannelSource(heard.m_type, heard.m_chanName);
-    if (AiChat::IsUsedBy(botAI) && source != SRC_UNDEFINED &&
-        !sPlayerbotAIConfig.Llm.blockedChannels.contains(source))
+    if (AiChat::IsUsedBy(botAI) && source != SRC_UNDEFINED && !sPlayerbotAIConfig.Llm.blockedChannels.contains(source))
     {
         botAI->RunInWorldThread([heard, source](Player* bot)
                                 { GET_PLAYERBOT_AI(bot)->GetAiChat().Answer(heard, source); });
@@ -304,7 +461,8 @@ bool ChatReplyAction::HandleWTBItemsReply(PlayerbotAI* botAI, ChatChannelSource 
     for (uint32 const itemId : itemIds)
         if (botAI->HasItemInInventory(itemId))
             links += ChatHelper::FormatItem(sObjectMgr->GetItemTemplate(itemId),
-                                            botAI->GetInventoryItemsCountWithId(itemId)) + " ";
+                                            botAI->GetInventoryItemsCountWithId(itemId)) +
+                     " ";
 
     if (links.empty())
         return true;
@@ -385,7 +543,7 @@ void ChatReplyAction::SendGeneralResponse(PlayerbotAI* botAI, ChatChannelSource 
 std::string ChatReplyAction::GenerateReplyMessage(Player* bot, std::string const& incomingMessage, uint32 guid1,
                                                   std::string const& name)
 {
-    ChatReplyType replyType = REPLY_NOT_UNDERSTAND; // default not understand
+    ChatReplyType replyType = REPLY_NOT_UNDERSTAND;  // default not understand
 
     std::string respondsText = "";
 
@@ -493,188 +651,299 @@ std::string ChatReplyAction::GenerateReplyMessage(Player* bot, std::string const
     {
         switch (is_quest)
         {
-        case 2:
-        {
-            uint32 rnd = urand(0, 3);
-            std::string msg = "";
-
-            switch (rnd)
-            {
-            case 0:
-                msg = "i dont know what";
-                break;
-            case 1:
-                msg = "i dont know %s";
-                break;
             case 2:
-                msg = "who cares";
-                break;
-            case 3:
-                msg = "afraid that was before i was around or paying attention";
-                break;
-            }
-
-            msg = std::regex_replace(msg, std::regex("%s"), name);
-            respondsText = msg;
-            found = true;
-            break;
-        }
-        case 3:
-        {
-            uint32 rnd = urand(0, 4);
-            std::string msg = "";
-
-            switch (rnd)
-            {
-            case 0:
-                msg = "nobody";
-                break;
-            case 1:
-                msg = "we all do";
-                break;
-            case 2:
-                msg = "perhaps its you, %s";
-                break;
-            case 3:
-                msg = "dunno %s";
-                break;
-            case 4:
-                msg = "is it me?";
-                break;
-            }
-
-            msg = std::regex_replace(msg, std::regex("%s"), name);
-            respondsText = msg;
-            found = true;
-            break;
-        }
-        case 4:
-        {
-            uint32 rnd = urand(0, 6);
-            std::string msg = "";
-
-            switch (rnd)
-            {
-            case 0:
-                msg = "soon perhaps %s";
-                break;
-            case 1:
-                msg = "probably later";
-                break;
-            case 2:
-                msg = "never";
-                break;
-            case 3:
-                msg = "what do i look like, a psychic?";
-                break;
-            case 4:
-                msg = "a few minutes, maybe an hour ... years?";
-                break;
-            case 5:
-                msg = "when? good question %s";
-                break;
-            case 6:
-                msg = "dunno %s";
-                break;
-            }
-
-            msg = std::regex_replace(msg, std::regex("%s"), name);
-            respondsText = msg;
-            found = true;
-            break;
-        }
-        case 5:
-        {
-            uint32 rnd = urand(0, 6);
-            std::string msg = "";
-
-            switch (rnd)
-            {
-            case 0:
-                msg = "really want me to answer that?";
-                break;
-            case 1:
-                msg = "on the map?";
-                break;
-            case 2:
-                msg = "who cares";
-                break;
-            case 3:
-                msg = "afk?";
-                break;
-            case 4:
-                msg = "none of your buisiness where";
-                break;
-            case 5:
-                msg = "yeah, where?";
-                break;
-            case 6:
-                msg = "dunno %s";
-                break;
-            }
-
-            msg = std::regex_replace(msg, std::regex("%s"), name);
-            respondsText = msg;
-            found = true;
-            break;
-        }
-        case 6:
-        {
-            uint32 rnd = urand(0, 6);
-            std::string msg = "";
-
-            switch (rnd)
-            {
-            case 0:
-                msg = "dunno %s";
-                break;
-            case 1:
-                msg = "why? just because %s";
-                break;
-            case 2:
-                msg = "why is the sky blue?";
-                break;
-            case 3:
-                msg = "dont ask me %s, im just a bot";
-                break;
-            case 4:
-                msg = "your asking the wrong person";
-                break;
-            case 5:
-                msg = "who knows?";
-                break;
-            case 6:
-                msg = "dunno %s";
-                break;
-            }
-            msg = std::regex_replace(msg, std::regex("%s"), name);
-            respondsText = msg;
-            found = true;
-            break;
-        }
-        default:
-        {
-            switch (verb_type)
-            {
-            case 1:
             {
                 uint32 rnd = urand(0, 3);
                 std::string msg = "";
 
                 switch (rnd)
                 {
-                case 0:
-                    msg = "its true, " + word[verb_pos + 1] + " " + word[verb_pos] + " " + word[verb_pos + 2] + " " + word[verb_pos + 3] + " " + word[verb_pos + 4] + " " + word[verb_pos + 4];
-                    break;
-                case 1:
-                    msg = "ya %s but thats in the past";
-                    break;
-                case 2:
-                    msg = "nah, but " + word[verb_pos + 1] + " will " + word[verb_pos + 3] + " again though %s";
-                    break;
-                case 3:
-                    msg = "afraid that was before i was around or paying attention";
-                    break;
+                    case 0:
+                        msg = "i dont know what";
+                        break;
+                    case 1:
+                        msg = "i dont know %s";
+                        break;
+                    case 2:
+                        msg = "who cares";
+                        break;
+                    case 3:
+                        msg = "afraid that was before i was around or paying attention";
+                        break;
+                }
+
+                msg = std::regex_replace(msg, std::regex("%s"), name);
+                respondsText = msg;
+                found = true;
+                break;
+            }
+            case 3:
+            {
+                uint32 rnd = urand(0, 4);
+                std::string msg = "";
+
+                switch (rnd)
+                {
+                    case 0:
+                        msg = "nobody";
+                        break;
+                    case 1:
+                        msg = "we all do";
+                        break;
+                    case 2:
+                        msg = "perhaps its you, %s";
+                        break;
+                    case 3:
+                        msg = "dunno %s";
+                        break;
+                    case 4:
+                        msg = "is it me?";
+                        break;
+                }
+
+                msg = std::regex_replace(msg, std::regex("%s"), name);
+                respondsText = msg;
+                found = true;
+                break;
+            }
+            case 4:
+            {
+                uint32 rnd = urand(0, 6);
+                std::string msg = "";
+
+                switch (rnd)
+                {
+                    case 0:
+                        msg = "soon perhaps %s";
+                        break;
+                    case 1:
+                        msg = "probably later";
+                        break;
+                    case 2:
+                        msg = "never";
+                        break;
+                    case 3:
+                        msg = "what do i look like, a psychic?";
+                        break;
+                    case 4:
+                        msg = "a few minutes, maybe an hour ... years?";
+                        break;
+                    case 5:
+                        msg = "when? good question %s";
+                        break;
+                    case 6:
+                        msg = "dunno %s";
+                        break;
+                }
+
+                msg = std::regex_replace(msg, std::regex("%s"), name);
+                respondsText = msg;
+                found = true;
+                break;
+            }
+            case 5:
+            {
+                uint32 rnd = urand(0, 6);
+                std::string msg = "";
+
+                switch (rnd)
+                {
+                    case 0:
+                        msg = "really want me to answer that?";
+                        break;
+                    case 1:
+                        msg = "on the map?";
+                        break;
+                    case 2:
+                        msg = "who cares";
+                        break;
+                    case 3:
+                        msg = "afk?";
+                        break;
+                    case 4:
+                        msg = "none of your buisiness where";
+                        break;
+                    case 5:
+                        msg = "yeah, where?";
+                        break;
+                    case 6:
+                        msg = "dunno %s";
+                        break;
+                }
+
+                msg = std::regex_replace(msg, std::regex("%s"), name);
+                respondsText = msg;
+                found = true;
+                break;
+            }
+            case 6:
+            {
+                uint32 rnd = urand(0, 6);
+                std::string msg = "";
+
+                switch (rnd)
+                {
+                    case 0:
+                        msg = "dunno %s";
+                        break;
+                    case 1:
+                        msg = "why? just because %s";
+                        break;
+                    case 2:
+                        msg = "why is the sky blue?";
+                        break;
+                    case 3:
+                        msg = "dont ask me %s, im just a bot";
+                        break;
+                    case 4:
+                        msg = "your asking the wrong person";
+                        break;
+                    case 5:
+                        msg = "who knows?";
+                        break;
+                    case 6:
+                        msg = "dunno %s";
+                        break;
+                }
+                msg = std::regex_replace(msg, std::regex("%s"), name);
+                respondsText = msg;
+                found = true;
+                break;
+            }
+            default:
+            {
+                switch (verb_type)
+                {
+                    case 1:
+                    {
+                        uint32 rnd = urand(0, 3);
+                        std::string msg = "";
+
+                        switch (rnd)
+                        {
+                            case 0:
+                                msg = "its true, " + word[verb_pos + 1] + " " + word[verb_pos] + " " +
+                                      word[verb_pos + 2] + " " + word[verb_pos + 3] + " " + word[verb_pos + 4] + " " +
+                                      word[verb_pos + 4];
+                                break;
+                            case 1:
+                                msg = "ya %s but thats in the past";
+                                break;
+                            case 2:
+                                msg = "nah, but " + word[verb_pos + 1] + " will " + word[verb_pos + 3] +
+                                      " again though %s";
+                                break;
+                            case 3:
+                                msg = "afraid that was before i was around or paying attention";
+                                break;
+                        }
+                        msg = std::regex_replace(msg, std::regex("%s"), name);
+                        respondsText = msg;
+                        found = true;
+                        break;
+                    }
+                    case 2:
+                    {
+                        uint32 rnd = urand(0, 6);
+                        std::string msg = "";
+
+                        switch (rnd)
+                        {
+                            case 0:
+                                msg = "its true, " + word[verb_pos + 1] + " " + word[verb_pos] + " " +
+                                      word[verb_pos + 2] + " " + word[verb_pos + 3] + " " + word[verb_pos + 4] + " " +
+                                      word[verb_pos + 5];
+                                break;
+                            case 1:
+                                msg = "ya %s thats true";
+                                break;
+                            case 2:
+                                msg = "maybe " + word[verb_pos + 1] + " " + word[verb_pos] + " " + word[verb_pos + 2] +
+                                      " " + word[verb_pos + 3] + " " + word[verb_pos + 4] + " " + word[verb_pos + 5];
+                                break;
+                            case 3:
+                                msg = "dunno %s";
+                                break;
+                            case 4:
+                                msg = "i dont think so %s";
+                                break;
+                            case 5:
+                                msg = "yes";
+                                break;
+                            case 6:
+                                msg = "no";
+                                break;
+                        }
+                        msg = std::regex_replace(msg, std::regex("%s"), name);
+                        respondsText = msg;
+                        found = true;
+                        break;
+                    }
+                    case 3:
+                    {
+                        uint32 rnd = urand(0, 8);
+                        std::string msg = "";
+
+                        switch (rnd)
+                        {
+                            case 0:
+                                msg = "dunno %s";
+                                break;
+                            case 1:
+                                msg = "beats me %s";
+                                break;
+                            case 2:
+                                msg = "how should i know %s";
+                                break;
+                            case 3:
+                                msg = "dont ask me %s, im just a bot";
+                                break;
+                            case 4:
+                                msg = "your asking the wrong person";
+                                break;
+                            case 5:
+                                msg = "what do i look like, a psychic?";
+                                break;
+                            case 6:
+                                msg = "sure %s";
+                                break;
+                            case 7:
+                                msg = "i dont think so %s";
+                                break;
+                            case 8:
+                                msg = "maybe";
+                                break;
+                        }
+                        msg = std::regex_replace(msg, std::regex("%s"), name);
+                        respondsText = msg;
+                        found = true;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    else if (!found)
+    {
+        switch (verb_type)
+        {
+            case 1:
+            {
+                uint32 rnd = urand(0, 2);
+                std::string msg = "";
+
+                switch (rnd)
+                {
+                    case 0:
+                        msg = "yeah %s, the key word being " + word[verb_pos] + " " + word[verb_pos + 1];
+                        break;
+                    case 1:
+                        msg = "ya %s but thats in the past";
+                        break;
+                    case 2:
+                        msg = word[verb_pos ? verb_pos - 1 : verb_pos + 1] + " will " + word[verb_pos + 1] +
+                              " again though %s";
+                        break;
                 }
                 msg = std::regex_replace(msg, std::regex("%s"), name);
                 respondsText = msg;
@@ -683,32 +952,21 @@ std::string ChatReplyAction::GenerateReplyMessage(Player* bot, std::string const
             }
             case 2:
             {
-                uint32 rnd = urand(0, 6);
+                uint32 rnd = urand(0, 2);
                 std::string msg = "";
 
                 switch (rnd)
                 {
-                case 0:
-                    msg = "its true, " + word[verb_pos + 1] + " " + word[verb_pos] + " " + word[verb_pos + 2] + " " + word[verb_pos + 3] + " " + word[verb_pos + 4] + " " + word[verb_pos + 5];
-                    break;
-                case 1:
-                    msg = "ya %s thats true";
-                    break;
-                case 2:
-                    msg = "maybe " + word[verb_pos + 1] + " " + word[verb_pos] + " " + word[verb_pos + 2] + " " + word[verb_pos + 3] + " " + word[verb_pos + 4] + " " + word[verb_pos + 5];
-                    break;
-                case 3:
-                    msg = "dunno %s";
-                    break;
-                case 4:
-                    msg = "i dont think so %s";
-                    break;
-                case 5:
-                    msg = "yes";
-                    break;
-                case 6:
-                    msg = "no";
-                    break;
+                    case 0:
+                        msg = "%s, what do you mean " + word[verb_pos + 1] + "?";
+                        break;
+                    case 1:
+                        msg = "%s, what is a " + word[verb_pos + 1] + "?";
+                        break;
+                    case 2:
+                        msg = "yeah i know " + word[verb_pos ? verb_pos - 1 : verb_pos + 1] + " is a " +
+                              word[verb_pos + 1];
+                        break;
                 }
                 msg = std::regex_replace(msg, std::regex("%s"), name);
                 respondsText = msg;
@@ -717,118 +975,27 @@ std::string ChatReplyAction::GenerateReplyMessage(Player* bot, std::string const
             }
             case 3:
             {
-                uint32 rnd = urand(0, 8);
+                uint32 rnd = urand(0, 1);
                 std::string msg = "";
 
                 switch (rnd)
                 {
-                case 0:
-                    msg = "dunno %s";
-                    break;
-                case 1:
-                    msg = "beats me %s";
-                    break;
-                case 2:
-                    msg = "how should i know %s";
-                    break;
-                case 3:
-                    msg = "dont ask me %s, im just a bot";
-                    break;
-                case 4:
-                    msg = "your asking the wrong person";
-                    break;
-                case 5:
-                    msg = "what do i look like, a psychic?";
-                    break;
-                case 6:
-                    msg = "sure %s";
-                    break;
-                case 7:
-                    msg = "i dont think so %s";
-                    break;
-                case 8:
-                    msg = "maybe";
-                    break;
+                    case 0:
+                        msg = "are you sure thats going to happen %s?";
+                        break;
+                    case 1:
+                        msg = "%s, what will happen %s?";
+                        break;
+                    case 2:
+                        msg = "are you saying " + word[verb_pos ? verb_pos - 1 : verb_pos + 1] + " will " +
+                              word[verb_pos + 1] + " " + word[verb_pos + 2] + " %s?";
+                        break;
                 }
                 msg = std::regex_replace(msg, std::regex("%s"), name);
                 respondsText = msg;
                 found = true;
                 break;
             }
-            }
-        }
-        }
-    }
-    else if (!found)
-    {
-        switch (verb_type)
-        {
-        case 1:
-        {
-            uint32 rnd = urand(0, 2);
-            std::string msg = "";
-
-            switch (rnd)
-            {
-            case 0:
-                msg = "yeah %s, the key word being " + word[verb_pos] + " " + word[verb_pos + 1];
-                break;
-            case 1:
-                msg = "ya %s but thats in the past";
-                break;
-            case 2:
-                msg = word[verb_pos ? verb_pos - 1 : verb_pos + 1] + " will " + word[verb_pos + 1] + " again though %s";
-                break;
-            }
-            msg = std::regex_replace(msg, std::regex("%s"), name);
-            respondsText = msg;
-            found = true;
-            break;
-        }
-        case 2:
-        {
-            uint32 rnd = urand(0, 2);
-            std::string msg = "";
-
-            switch (rnd)
-            {
-            case 0:
-                msg = "%s, what do you mean " + word[verb_pos + 1] + "?";
-                break;
-            case 1:
-                msg = "%s, what is a " + word[verb_pos + 1] + "?";
-                break;
-            case 2:
-                msg = "yeah i know " + word[verb_pos ? verb_pos - 1 : verb_pos + 1] + " is a " + word[verb_pos + 1];
-                break;
-            }
-            msg = std::regex_replace(msg, std::regex("%s"), name);
-            respondsText = msg;
-            found = true;
-            break;
-        }
-        case 3:
-        {
-            uint32 rnd = urand(0, 1);
-            std::string msg = "";
-
-            switch (rnd)
-            {
-            case 0:
-                msg = "are you sure thats going to happen %s?";
-                break;
-            case 1:
-                msg = "%s, what will happen %s?";
-                break;
-            case 2:
-                msg = "are you saying " + word[verb_pos ? verb_pos - 1 : verb_pos + 1] + " will " + word[verb_pos + 1] + " " + word[verb_pos + 2] + " %s?";
-                break;
-            }
-            msg = std::regex_replace(msg, std::regex("%s"), name);
-            respondsText = msg;
-            found = true;
-            break;
-        }
         }
     }
 
@@ -865,7 +1032,10 @@ std::string ChatReplyAction::GenerateReplyMessage(Player* bot, std::string const
     return respondsText;
 }
 
-bool ChatReplyAction::isUseful() { return !botAI->HasStrategy("silent", BotState::BOT_STATE_NON_COMBAT); }
+bool ChatReplyAction::isUseful()
+{
+    return !botAI->HasStrategy("silent", BotState::BOT_STATE_NON_COMBAT);
+}
 
 bool SpeakAction::Execute(Event event)
 {

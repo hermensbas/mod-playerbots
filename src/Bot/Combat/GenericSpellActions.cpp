@@ -31,118 +31,111 @@ using ai::spell::HasSpellOrCategoryCooldown;
 
 namespace
 {
-    constexpr uint32 SPELL_PVP_TRINKET = 42292;
+constexpr uint32 SPELL_PVP_TRINKET = 42292;
 
-    std::unordered_set<uint32> const& GetMixedTriggerTrinketSpellIds()
+std::unordered_set<uint32> const& GetMixedTriggerTrinketSpellIds()
+{
+    static std::unordered_set<uint32> const mixedTriggerSpellIds = []()
     {
-        static std::unordered_set<uint32> const mixedTriggerSpellIds = []()
-        {
-            std::unordered_set<uint32> onUseSpellIds;
-            std::unordered_set<uint32> onEquipSpellIds;
-            std::unordered_set<uint32> mixedSpellIds;
+        std::unordered_set<uint32> onUseSpellIds;
+        std::unordered_set<uint32> onEquipSpellIds;
+        std::unordered_set<uint32> mixedSpellIds;
 
-            auto const* itemTemplates = sObjectMgr->GetItemTemplateStore();
-            if (!itemTemplates)
-                return mixedSpellIds;
-
-            auto const markSpellId = [&](int32 spellId, uint8 spellTrigger)
-            {
-                if (spellId <= 0)
-                    return;
-
-                if (spellTrigger == ITEM_SPELLTRIGGER_ON_USE)
-                {
-                    if (onEquipSpellIds.find(spellId) != onEquipSpellIds.end())
-                        mixedSpellIds.insert(spellId);
-
-                    onUseSpellIds.insert(spellId);
-                }
-                else if (spellTrigger == ITEM_SPELLTRIGGER_ON_EQUIP)
-                {
-                    if (onUseSpellIds.find(spellId) != onUseSpellIds.end())
-                        mixedSpellIds.insert(spellId);
-
-                    onEquipSpellIds.insert(spellId);
-                }
-            };
-
-            for (auto const& itr : *itemTemplates)
-            {
-                ItemTemplate const& proto = itr.second;
-                if (proto.InventoryType != INVTYPE_TRINKET)
-                    continue;
-
-                for (uint8 spellIndex = 0; spellIndex < MAX_ITEM_PROTO_SPELLS; ++spellIndex)
-                {
-                    auto const& spellData = proto.Spells[spellIndex];
-                    markSpellId(spellData.SpellId, spellData.SpellTrigger);
-                }
-            }
-
+        auto const* itemTemplates = sObjectMgr->GetItemTemplateStore();
+        if (!itemTemplates)
             return mixedSpellIds;
-        }();
 
-        return mixedTriggerSpellIds;
-    }
-
-    bool IsManaRestoreEffect(SpellEffectInfo const& effectInfo)
-    {
-        return (effectInfo.Effect == SPELL_EFFECT_ENERGIZE &&
-                effectInfo.MiscValue == POWER_MANA) ||
-               (effectInfo.Effect == SPELL_EFFECT_APPLY_AURA &&
-                effectInfo.ApplyAuraName == SPELL_AURA_PERIODIC_ENERGIZE &&
-                effectInfo.MiscValue == POWER_MANA);
-    }
-
-    bool IsManaEfficiencyEffect(SpellEffectInfo const& effectInfo)
-    {
-        return effectInfo.Effect == SPELL_EFFECT_APPLY_AURA &&
-               (((effectInfo.ApplyAuraName == SPELL_AURA_MOD_POWER_REGEN ||
-                  effectInfo.ApplyAuraName == SPELL_AURA_MOD_POWER_REGEN_PERCENT) &&
-                 effectInfo.MiscValue == POWER_MANA) ||
-                effectInfo.ApplyAuraName == SPELL_AURA_MOD_POWER_COST_SCHOOL ||
-                effectInfo.ApplyAuraName == SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT ||
-                effectInfo.ApplyAuraName == SPELL_AURA_MOD_MANA_REGEN_INTERRUPT);
-    }
-
-    bool IsDefensiveTankEffect(SpellEffectInfo const& effectInfo)
-    {
-        if (effectInfo.Effect != SPELL_EFFECT_APPLY_AURA)
-            return false;
-
-        uint32 const tankRatingsMask =
-            (1u << CR_DEFENSE_SKILL) |
-            (1u << CR_DODGE) |
-            (1u << CR_PARRY) |
-            (1u << CR_BLOCK) |
-            (1u << CR_HIT_TAKEN_MELEE) |
-            (1u << CR_HIT_TAKEN_RANGED) |
-            (1u << CR_HIT_TAKEN_SPELL) |
-            (1u << CR_CRIT_TAKEN_MELEE) |
-            (1u << CR_CRIT_TAKEN_RANGED) |
-            (1u << CR_CRIT_TAKEN_SPELL);
-
-        switch (effectInfo.ApplyAuraName)
+        auto const markSpellId = [&](int32 spellId, uint8 spellTrigger)
         {
-            case SPELL_AURA_MOD_RESISTANCE:
-                return (effectInfo.MiscValue & SPELL_SCHOOL_MASK_NORMAL) != 0;
-            case SPELL_AURA_MOD_RATING:
-                return (effectInfo.MiscValue & tankRatingsMask) != 0;
-            case SPELL_AURA_MOD_INCREASE_HEALTH:
-            case SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT:
-            case SPELL_AURA_MOD_PARRY_PERCENT:
-            case SPELL_AURA_MOD_DODGE_PERCENT:
-            case SPELL_AURA_MOD_BLOCK_PERCENT:
-            case SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN:
-                return true;
-            default:
-                return false;
+            if (spellId <= 0)
+                return;
+
+            if (spellTrigger == ITEM_SPELLTRIGGER_ON_USE)
+            {
+                if (onEquipSpellIds.find(spellId) != onEquipSpellIds.end())
+                    mixedSpellIds.insert(spellId);
+
+                onUseSpellIds.insert(spellId);
+            }
+            else if (spellTrigger == ITEM_SPELLTRIGGER_ON_EQUIP)
+            {
+                if (onUseSpellIds.find(spellId) != onUseSpellIds.end())
+                    mixedSpellIds.insert(spellId);
+
+                onEquipSpellIds.insert(spellId);
+            }
+        };
+
+        for (auto const& itr : *itemTemplates)
+        {
+            ItemTemplate const& proto = itr.second;
+            if (proto.InventoryType != INVTYPE_TRINKET)
+                continue;
+
+            for (uint8 spellIndex = 0; spellIndex < MAX_ITEM_PROTO_SPELLS; ++spellIndex)
+            {
+                auto const& spellData = proto.Spells[spellIndex];
+                markSpellId(spellData.SpellId, spellData.SpellTrigger);
+            }
         }
+
+        return mixedSpellIds;
+    }();
+
+    return mixedTriggerSpellIds;
+}
+
+bool IsManaRestoreEffect(SpellEffectInfo const& effectInfo)
+{
+    return (effectInfo.Effect == SPELL_EFFECT_ENERGIZE && effectInfo.MiscValue == POWER_MANA) ||
+           (effectInfo.Effect == SPELL_EFFECT_APPLY_AURA && effectInfo.ApplyAuraName == SPELL_AURA_PERIODIC_ENERGIZE &&
+            effectInfo.MiscValue == POWER_MANA);
+}
+
+bool IsManaEfficiencyEffect(SpellEffectInfo const& effectInfo)
+{
+    return effectInfo.Effect == SPELL_EFFECT_APPLY_AURA &&
+           (((effectInfo.ApplyAuraName == SPELL_AURA_MOD_POWER_REGEN ||
+              effectInfo.ApplyAuraName == SPELL_AURA_MOD_POWER_REGEN_PERCENT) &&
+             effectInfo.MiscValue == POWER_MANA) ||
+            effectInfo.ApplyAuraName == SPELL_AURA_MOD_POWER_COST_SCHOOL ||
+            effectInfo.ApplyAuraName == SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT ||
+            effectInfo.ApplyAuraName == SPELL_AURA_MOD_MANA_REGEN_INTERRUPT);
+}
+
+bool IsDefensiveTankEffect(SpellEffectInfo const& effectInfo)
+{
+    if (effectInfo.Effect != SPELL_EFFECT_APPLY_AURA)
+        return false;
+
+    uint32 const tankRatingsMask = (1u << CR_DEFENSE_SKILL) | (1u << CR_DODGE) | (1u << CR_PARRY) | (1u << CR_BLOCK) |
+                                   (1u << CR_HIT_TAKEN_MELEE) | (1u << CR_HIT_TAKEN_RANGED) |
+                                   (1u << CR_HIT_TAKEN_SPELL) | (1u << CR_CRIT_TAKEN_MELEE) |
+                                   (1u << CR_CRIT_TAKEN_RANGED) | (1u << CR_CRIT_TAKEN_SPELL);
+
+    switch (effectInfo.ApplyAuraName)
+    {
+        case SPELL_AURA_MOD_RESISTANCE:
+            return (effectInfo.MiscValue & SPELL_SCHOOL_MASK_NORMAL) != 0;
+        case SPELL_AURA_MOD_RATING:
+            return (effectInfo.MiscValue & tankRatingsMask) != 0;
+        case SPELL_AURA_MOD_INCREASE_HEALTH:
+        case SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT:
+        case SPELL_AURA_MOD_PARRY_PERCENT:
+        case SPELL_AURA_MOD_DODGE_PERCENT:
+        case SPELL_AURA_MOD_BLOCK_PERCENT:
+        case SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN:
+            return true;
+        default:
+            return false;
     }
+}
 }
 
 CastSpellAction::CastSpellAction(PlayerbotAI* botAI, std::string const spell)
-    : Action(botAI, spell), spell(spell), range(botAI->GetRange("spell")) {}
+    : Action(botAI, spell), spell(spell), range(botAI->GetRange("spell"))
+{
+}
 
 bool CastSpellAction::Execute(Event /*event*/)
 {
@@ -214,7 +207,8 @@ bool CastSpellAction::isUseful()
             !spellInfo->HasAttribute(SPELL_ATTR1_NO_REFLECTION) &&
             spellTarget->GetTotalAuraModifier(SPELL_AURA_REFLECT_SPELLS) +
                     spellTarget->GetTotalAuraModifierByMiscMask(SPELL_AURA_REFLECT_SPELLS_SCHOOL,
-                                                                spellInfo->GetSchoolMask()) > 50)
+                                                                spellInfo->GetSchoolMask()) >
+                50)
             return false;
     }
 
@@ -223,7 +217,7 @@ bool CastSpellAction::isUseful()
     //     combatReach += 4.0f / 3.0f;
 
     return AI_VALUE2(bool, "spell cast useful", spell);
-           // && ServerFacade::instance().GetDistance2d(bot, target) <= (range + combatReach);
+    // && ServerFacade::instance().GetDistance2d(bot, target) <= (range + combatReach);
 }
 
 bool CastSpellAction::isPossible()
@@ -264,11 +258,14 @@ bool CastSpellAction::HasToComeCloser()
     uint32 const spellId = AI_VALUE2(uint32, "spell id", spell);
     SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
     return !bot->IsNonMeleeSpellCast(false, false, true) && !bot->GetSpellHistory()->HasCooldown(spellId) &&
-           (spellInfo->PowerType >= MAX_POWERS ||
-            spellInfo->CalcPowerCost(bot, spellInfo->GetSchoolMask()) <= int32(bot->GetPower(Powers(spellInfo->PowerType))));
+           (spellInfo->PowerType >= MAX_POWERS || spellInfo->CalcPowerCost(bot, spellInfo->GetSchoolMask()) <=
+                                                      int32(bot->GetPower(Powers(spellInfo->PowerType))));
 }
 
-bool CastSpellAction::IsForHurtMember() { return GetTargetName() == "party member to heal"; }
+bool CastSpellAction::IsForHurtMember()
+{
+    return GetTargetName() == "party member to heal";
+}
 
 // From cmangos: each spell has its own range, so a bot walks up to the one of the spell that it wants to cast.
 std::vector<NextAction> CastSpellAction::getPrerequisites()
@@ -279,11 +276,10 @@ std::vector<NextAction> CastSpellAction::getPrerequisites()
     char const* const reach = IsForHurtMember()   ? "reach party member to heal::"
                               : IsBuffForMember() ? "reach party member to buff::"
                                                   : "reach spell::";
-    return { NextAction(reach + spell) };
+    return {NextAction(reach + spell)};
 }
 
-CastMeleeSpellAction::CastMeleeSpellAction(
-    PlayerbotAI* botAI, std::string const spell) : CastSpellAction(botAI, spell)
+CastMeleeSpellAction::CastMeleeSpellAction(PlayerbotAI* botAI, std::string const spell) : CastSpellAction(botAI, spell)
 {
     range = ATTACK_DISTANCE;
 }
@@ -297,9 +293,9 @@ bool CastMeleeSpellAction::isUseful()
     return CastSpellAction::isUseful();
 }
 
-CastMeleeDebuffSpellAction::CastMeleeDebuffSpellAction(
-    PlayerbotAI* botAI, std::string const spell, bool isOwner, float needLifeTime) :
-    CastDebuffSpellAction(botAI, spell, isOwner, needLifeTime)
+CastMeleeDebuffSpellAction::CastMeleeDebuffSpellAction(PlayerbotAI* botAI, std::string const spell, bool isOwner,
+                                                       float needLifeTime)
+    : CastDebuffSpellAction(botAI, spell, isOwner, needLifeTime)
 {
     range = ATTACK_DISTANCE;
 }
@@ -348,8 +344,9 @@ bool GroupBuffSpellAction::isUseful()
     if (ai::buff::IsGroupVariantEnabled(bot, spell))
     {
         std::string const groupVariant = ai::buff::GroupVariantFor(spell);
-        if (!groupVariant.empty() && !BuffBelowRefreshTarget(
-                botAI, botAI->GetAura(groupVariant, target, isOwner, checkDuration), beforeDuration))
+        if (!groupVariant.empty() &&
+            !BuffBelowRefreshTarget(botAI, botAI->GetAura(groupVariant, target, isOwner, checkDuration),
+                                    beforeDuration))
             return false;
     }
 
@@ -362,8 +359,7 @@ bool GroupBuffSpellAction::Execute(Event /*event*/)
     botAI->forceRebuff.NoteBuffWork();
 
     std::string missingReagentGroupName;
-    std::string const castName = ai::buff::UpgradeToGroupIfAppropriate(
-        bot, botAI, spell, &missingReagentGroupName);
+    std::string const castName = ai::buff::UpgradeToGroupIfAppropriate(bot, botAI, spell, &missingReagentGroupName);
 
     if (!botAI->CastSpell(castName, GetTarget()))
         return false;
@@ -374,8 +370,10 @@ bool GroupBuffSpellAction::Execute(Event /*event*/)
     return true;
 }
 
-CastEnchantItemMainHandAction::CastEnchantItemMainHandAction(
-    PlayerbotAI* botAI, std::string const spell) : CastSpellAction(botAI, spell) {}
+CastEnchantItemMainHandAction::CastEnchantItemMainHandAction(PlayerbotAI* botAI, std::string const spell)
+    : CastSpellAction(botAI, spell)
+{
+}
 
 bool CastEnchantItemMainHandAction::Execute(Event /*event*/)
 {
@@ -396,8 +394,10 @@ bool CastEnchantItemMainHandAction::isPossible()
     return botAI->CanCastSpell(spell, bot, item);
 }
 
-CastEnchantItemOffHandAction::CastEnchantItemOffHandAction(
-    PlayerbotAI* botAI, std::string const spell) : CastSpellAction(botAI, spell) {}
+CastEnchantItemOffHandAction::CastEnchantItemOffHandAction(PlayerbotAI* botAI, std::string const spell)
+    : CastSpellAction(botAI, spell)
+{
+}
 
 bool CastEnchantItemOffHandAction::Execute(Event /*event*/)
 {
@@ -424,12 +424,17 @@ CastHealingSpellAction::CastHealingSpellAction(PlayerbotAI* botAI, std::string c
     range = botAI->GetRange("heal");
 }
 
-bool CastHealingSpellAction::isUseful() { return CastAuraSpellAction::isUseful(); }
+bool CastHealingSpellAction::isUseful()
+{
+    return CastAuraSpellAction::isUseful();
+}
 
-bool CastAoeHealSpellAction::isUseful() { return CastSpellAction::isUseful(); }
+bool CastAoeHealSpellAction::isUseful()
+{
+    return CastSpellAction::isUseful();
+}
 
-CastCureSpellAction::CastCureSpellAction(
-    PlayerbotAI* botAI, std::string const spell) : CastSpellAction(botAI, spell)
+CastCureSpellAction::CastCureSpellAction(PlayerbotAI* botAI, std::string const spell) : CastSpellAction(botAI, spell)
 {
     range = botAI->GetRange("heal");
 }
@@ -524,8 +529,8 @@ Value<Unit*>* CastDebuffSpellOnMeleeAttackerAction::GetTargetValue()
     return context->GetValue<Unit*>("melee attacker without aura", spell);
 }
 
-CastBuffSpellAction::CastBuffSpellAction(
-    PlayerbotAI* botAI, std::string const spell, bool checkIsOwner, uint32 beforeDuration)
+CastBuffSpellAction::CastBuffSpellAction(PlayerbotAI* botAI, std::string const spell, bool checkIsOwner,
+                                         uint32 beforeDuration)
     : CastAuraSpellAction(botAI, spell, checkIsOwner, false, beforeDuration)
 {
     range = botAI->GetRange("spell");
@@ -536,17 +541,35 @@ Value<Unit*>* CastSpellOnEnemyHealerAction::GetTargetValue()
     return context->GetValue<Unit*>("enemy healer target", spell);
 }
 
-Value<Unit*>* CastSnareSpellAction::GetTargetValue() { return context->GetValue<Unit*>("snare target", spell); }
+Value<Unit*>* CastSnareSpellAction::GetTargetValue()
+{
+    return context->GetValue<Unit*>("snare target", spell);
+}
 
-Value<Unit*>* CastCrowdControlSpellAction::GetTargetValue() { return context->GetValue<Unit*>("cc target", getName()); }
+Value<Unit*>* CastCrowdControlSpellAction::GetTargetValue()
+{
+    return context->GetValue<Unit*>("cc target", getName());
+}
 
-bool CastCrowdControlSpellAction::Execute(Event /*event*/) { return botAI->CastSpell(getName(), GetTarget()); }
+bool CastCrowdControlSpellAction::Execute(Event /*event*/)
+{
+    return botAI->CastSpell(getName(), GetTarget());
+}
 
-bool CastCrowdControlSpellAction::isPossible() { return botAI->CanCastSpell(getName(), GetTarget()); }
+bool CastCrowdControlSpellAction::isPossible()
+{
+    return botAI->CanCastSpell(getName(), GetTarget());
+}
 
-bool CastCrowdControlSpellAction::isUseful() { return true; }
+bool CastCrowdControlSpellAction::isUseful()
+{
+    return true;
+}
 
-std::string const CastProtectSpellAction::GetTargetName() { return "party member to protect"; }
+std::string const CastProtectSpellAction::GetTargetName()
+{
+    return "party member to protect";
+}
 
 bool CastShadowmeldAction::isUseful()
 {
@@ -573,7 +596,10 @@ bool CastShadowmeldAction::Execute(Event event)
     return true;
 }
 
-bool CastProtectSpellAction::isUseful() { return GetTarget() && !botAI->HasAura(spell, GetTarget()); }
+bool CastProtectSpellAction::isUseful()
+{
+    return GetTarget() && !botAI->HasAura(spell, GetTarget());
+}
 
 bool CastVehicleSpellAction::isPossible()
 {
@@ -581,7 +607,10 @@ bool CastVehicleSpellAction::isPossible()
     return botAI->CanCastVehicleSpell(spellId, GetTarget());
 }
 
-bool CastVehicleSpellAction::isUseful() { return botAI->IsInVehicle(false, true); }
+bool CastVehicleSpellAction::isUseful()
+{
+    return botAI->IsInVehicle(false, true);
+}
 
 bool CastVehicleSpellAction::Execute(Event /*event*/)
 {
@@ -765,7 +794,10 @@ bool TrinketAction::UseTrinket(Item* item)
     return true;
 }
 
-Value<Unit*>* BuffOnMainTankAction::GetTargetValue() { return context->GetValue<Unit*>("main tank", spell); }
+Value<Unit*>* BuffOnMainTankAction::GetTargetValue()
+{
+    return context->GetValue<Unit*>("main tank", spell);
+}
 
 // See SnareTargetTrigger.
 bool CastSnareSpellAction::isUseful()

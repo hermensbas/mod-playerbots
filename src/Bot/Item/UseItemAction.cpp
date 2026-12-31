@@ -96,8 +96,8 @@ bool UseItemAction::UseFreeItem(std::string const& name)
         return false;
 
     bool const isBomb = proto->Class == ITEM_CLASS_TRADE_GOODS && proto->SubClass == ITEM_SUBCLASS_EXPLOSIVES;
-    bool const isSupply = proto->Class == ITEM_CLASS_CONSUMABLE &&
-                          std::ranges::find(KINDS, proto->SubClass) != std::end(KINDS);
+    bool const isSupply =
+        proto->Class == ITEM_CLASS_CONSUMABLE && std::ranges::find(KINDS, proto->SubClass) != std::end(KINDS);
     ItemPosCountVec dest;
     if ((!isBomb && !isSupply) || bot->CanUseItem(proto) != EQUIP_ERR_OK ||
         bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, proto->ItemId, 1) != EQUIP_ERR_OK)
@@ -272,9 +272,15 @@ bool UseItemAction::OpenLock(GameObject* go)
     return false;
 }
 
-bool UseItemAction::UseItemAuto(Item* item) { return UseItem(item, ObjectGuid::Empty, nullptr); }
+bool UseItemAction::UseItemAuto(Item* item)
+{
+    return UseItem(item, ObjectGuid::Empty, nullptr);
+}
 
-bool UseItemAction::UseItemOnGameObject(Item* item, ObjectGuid go) { return UseItem(item, go, nullptr); }
+bool UseItemAction::UseItemOnGameObject(Item* item, ObjectGuid go)
+{
+    return UseItem(item, go, nullptr);
+}
 
 // In cmangos the order "eat" holds back all other orders until the end of the meal, and the bot does not even fight
 // back. Here it waits as in a meal of its own, and an order to attack or an enemy ends that.
@@ -672,9 +678,15 @@ bool UseItemAction::SocketItem(Item* item, Item* gem, bool replace)
     return fits;
 }
 
-bool UseItemAction::isPossible() { return getName() == "use" || AI_VALUE2(uint32, "item count", itemName) > 0; }
+bool UseItemAction::isPossible()
+{
+    return getName() == "use" || AI_VALUE2(uint32, "item count", itemName) > 0;
+}
 
-bool UseSpellItemAction::isUseful() { return AI_VALUE2(bool, "spell cast useful", getName()); }
+bool UseSpellItemAction::isUseful()
+{
+    return AI_VALUE2(bool, "spell cast useful", getName());
+}
 
 bool UsePotionAction::Execute(Event event)
 {
@@ -696,7 +708,10 @@ bool UsePotionAction::Execute(Event event)
 }
 
 // A bot can drink one potion in a fight. The core keeps the last one until the fight ends.
-bool UsePotionAction::isUseful() { return AI_VALUE2(bool, "combat", "self target") && !bot->GetLastPotionId(); }
+bool UsePotionAction::isUseful()
+{
+    return AI_VALUE2(bool, "combat", "self target") && !bot->GetLastPotionId();
+}
 
 bool UsePotionAction::isPossible()
 {
@@ -719,9 +734,12 @@ Item* UseItemAction::FindReadyItem(PlayerbotAI* botAI, std::string const& name)
                         [&skipped](_Spell const& spell) { return skipped.contains(uint32(spell.SpellId)); }))
             return false;
 
-        return std::none_of(std::begin(spells), std::end(spells), [&](_Spell const& spell)
-                            { return spell.SpellId > 0 && spell.SpellTrigger == ITEM_SPELLTRIGGER_ON_USE &&
-                                     history->HasCooldown(uint32(spell.SpellId), item->GetEntry()); });
+        return std::none_of(std::begin(spells), std::end(spells),
+                            [&](_Spell const& spell)
+                            {
+                                return spell.SpellId > 0 && spell.SpellTrigger == ITEM_SPELLTRIGGER_ON_USE &&
+                                       history->HasCooldown(uint32(spell.SpellId), item->GetEntry());
+                            });
     };
     auto const itr = std::find_if(items.begin(), items.end(), isReady);
     return itr != items.end() ? *itr : nullptr;

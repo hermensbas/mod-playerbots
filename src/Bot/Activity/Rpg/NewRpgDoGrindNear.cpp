@@ -21,7 +21,7 @@ bool NewRpgDoGrindNearAction::Execute(Event /*event*/)
     constexpr float WANDER_RANGE = 100.0f;
     constexpr float WANDER_STEP = 50.0f;
     // Beside its player it does not go farther than it may.
-    float const range = botAI->rpgInfo.staysNearPlayer ? std::min(WANDER_RANGE, botAI->GetRange("wandermax") / 2.0f)
-                                                       : WANDER_RANGE;
+    float const range =
+        botAI->rpgInfo.staysNearPlayer ? std::min(WANDER_RANGE, botAI->GetRange("wandermax") / 2.0f) : WANDER_RANGE;
     return RoamNear(data->pos, range, std::min(WANDER_STEP, range));
 }

@@ -88,11 +88,9 @@ public:
         if (updatesEnabled)
         {
             DBUpdaterInfo const info = {
-                "Playerbots",
-                BuiltInConfig::GetSourceDirectory() + "/modules/mod-playerbots",
+                "Playerbots", BuiltInConfig::GetSourceDirectory() + "/modules/mod-playerbots",
                 BuiltInConfig::GetSourceDirectory() + "/modules/mod-playerbots/data/sql/playerbots/base/",
-                "db_playerbot"
-            };
+                "db_playerbot"};
 
             if (!ModuleDBUpdater::Populate(PlayerbotsDatabase, info))
             {
@@ -109,7 +107,8 @@ public:
 
         if (!PlayerbotsDatabase.PrepareStatements())
         {
-            LOG_ERROR("server.playerbots", "Could not prepare statements of the playerbots database, see log for details.");
+            LOG_ERROR("server.playerbots",
+                      "Could not prepare statements of the playerbots database, see log for details.");
             return false;
         }
 
@@ -191,45 +190,47 @@ void LogBotDeath(Player* bot, Unit* killer)
                                  : "not on a trip";
     time_t const combatStart = context->GetValue<time_t>("combat start time")->Get();
 
-    LOG_DEBUG("playerbots",
-              "[Death] {} (level {}, class {}) in zone {}: killed by {} {} (level {}, entry {}, rank {}), {} attackers "
-              "(levels {}), status {}, quest {}, {}, {}, fight of {} seconds, began at {}% health and {}% mana, {} kills",
-              bot->GetName(), bot->GetLevel(), bot->getClass(), bot->GetZoneId(), player ? "player" : "creature",
-              player ? player->GetName() : killer->GetName(), killer->GetLevel(), creature ? creature->GetEntry() : 0,
-              creature ? creature->GetCreatureTemplate()->rank : 0, attackers, levels.str(), uint32(info.GetStatus()),
-              doQuest ? doQuest->questId : 0, lastFlee && time(nullptr) - lastFlee < 15 ? "ran away" : "did not run",
-              trip, combatStart ? uint32(time(nullptr) - combatStart) : 0, botAI->fightStart.health,
-              botAI->fightStart.mana, botAI->progressKills - botAI->fightStart.kills);
+    LOG_DEBUG(
+        "playerbots",
+        "[Death] {} (level {}, class {}) in zone {}: killed by {} {} (level {}, entry {}, rank {}), {} attackers "
+        "(levels {}), status {}, quest {}, {}, {}, fight of {} seconds, began at {}% health and {}% mana, {} kills",
+        bot->GetName(), bot->GetLevel(), bot->getClass(), bot->GetZoneId(), player ? "player" : "creature",
+        player ? player->GetName() : killer->GetName(), killer->GetLevel(), creature ? creature->GetEntry() : 0,
+        creature ? creature->GetCreatureTemplate()->rank : 0, attackers, levels.str(), uint32(info.GetStatus()),
+        doQuest ? doQuest->questId : 0, lastFlee && time(nullptr) - lastFlee < 15 ? "ran away" : "did not run", trip,
+        combatStart ? uint32(time(nullptr) - combatStart) : 0, botAI->fightStart.health, botAI->fightStart.mana,
+        botAI->progressKills - botAI->fightStart.kills);
 }
 }  // namespace
 
 class PlayerbotsPlayerScript : public PlayerScript
 {
 public:
-    PlayerbotsPlayerScript() : PlayerScript("PlayerbotsPlayerScript", {
-        PLAYERHOOK_ON_CREATE,
-        PLAYERHOOK_ON_CREATE_ITEM,
-        PLAYERHOOK_ON_DELETE_FROM_DB,
-        PLAYERHOOK_ON_LOGIN,
-        PLAYERHOOK_ON_BEFORE_LOGOUT,
-        PLAYERHOOK_CAN_MARK_ACCOUNT_OFFLINE,
-        PLAYERHOOK_ON_AFTER_UPDATE,
-        PLAYERHOOK_ON_CREATURE_KILL_CREDIT,
-        PLAYERHOOK_ON_LEVEL_CHANGED,
-        PLAYERHOOK_ON_PVP_KILL,
-        PLAYERHOOK_ON_PLAYER_KILLED_BY_CREATURE,
-        PLAYERHOOK_ON_BEFORE_PETITION_SIGN,
-        PLAYERHOOK_ON_BEFORE_ACHI_COMPLETE,
-        PLAYERHOOK_CAN_PLAYER_USE_CHAT,
-        PLAYERHOOK_CAN_PLAYER_USE_PRIVATE_CHAT,
-        PLAYERHOOK_CAN_PLAYER_USE_GROUP_CHAT,
-        PLAYERHOOK_CAN_PLAYER_USE_GUILD_CHAT,
-        PLAYERHOOK_CAN_PLAYER_USE_CHANNEL_CHAT,
-        PLAYERHOOK_ON_GIVE_EXP,
-        PLAYERHOOK_ON_MAP_CHANGED,
-        PLAYERHOOK_ON_CALCULATE_TALENTS_POINTS,
-        PLAYERHOOK_ON_UPDATE_GATHERING_SKILL
-    }) {}
+    PlayerbotsPlayerScript()
+        : PlayerScript("PlayerbotsPlayerScript", {PLAYERHOOK_ON_CREATE,
+                                                  PLAYERHOOK_ON_CREATE_ITEM,
+                                                  PLAYERHOOK_ON_DELETE_FROM_DB,
+                                                  PLAYERHOOK_ON_LOGIN,
+                                                  PLAYERHOOK_ON_BEFORE_LOGOUT,
+                                                  PLAYERHOOK_CAN_MARK_ACCOUNT_OFFLINE,
+                                                  PLAYERHOOK_ON_AFTER_UPDATE,
+                                                  PLAYERHOOK_ON_CREATURE_KILL_CREDIT,
+                                                  PLAYERHOOK_ON_LEVEL_CHANGED,
+                                                  PLAYERHOOK_ON_PVP_KILL,
+                                                  PLAYERHOOK_ON_PLAYER_KILLED_BY_CREATURE,
+                                                  PLAYERHOOK_ON_BEFORE_PETITION_SIGN,
+                                                  PLAYERHOOK_ON_BEFORE_ACHI_COMPLETE,
+                                                  PLAYERHOOK_CAN_PLAYER_USE_CHAT,
+                                                  PLAYERHOOK_CAN_PLAYER_USE_PRIVATE_CHAT,
+                                                  PLAYERHOOK_CAN_PLAYER_USE_GROUP_CHAT,
+                                                  PLAYERHOOK_CAN_PLAYER_USE_GUILD_CHAT,
+                                                  PLAYERHOOK_CAN_PLAYER_USE_CHANNEL_CHAT,
+                                                  PLAYERHOOK_ON_GIVE_EXP,
+                                                  PLAYERHOOK_ON_MAP_CHANGED,
+                                                  PLAYERHOOK_ON_CALCULATE_TALENTS_POINTS,
+                                                  PLAYERHOOK_ON_UPDATE_GATHERING_SKILL})
+    {
+    }
 
     // Each herb, vein and skin, also without a point for the skill.
     void OnPlayerUpdateGatheringSkill(Player* player, uint32 skillId, uint32 /*current*/, uint32 /*gray*/,
@@ -270,17 +271,19 @@ public:
             // but it should be publicly accessible and include all modifications you've made
             if (sPlayerbotAIConfig.Enabled)
             {
-                ChatHandler(player->GetSession()).SendSysMessage(
-                    "|cff00ff00This server runs with |cff00ccffmod-playerbots|r "
-                    "|cffcccccchttps://github.com/hermensbas/mod-playerbots|r");
+                ChatHandler(player->GetSession())
+                    .SendSysMessage(
+                        "|cff00ff00This server runs with |cff00ccffmod-playerbots|r "
+                        "|cffcccccchttps://github.com/hermensbas/mod-playerbots|r");
             }
 
             if (sPlayerbotAIConfig.Enabled || sPlayerbotAIConfig.RandomBotAutologin)
             {
                 std::string maxAllowedBotCount = std::to_string(sRandomPlayerbotMgr.GetMaxAllowedBotCount());
 
-                ChatHandler(player->GetSession()).SendSysMessage(
-                    "|cff00ff00Playerbots:|r The server is configured with " + maxAllowedBotCount + " bots.");
+                ChatHandler(player->GetSession())
+                    .SendSysMessage("|cff00ff00Playerbots:|r The server is configured with " + maxAllowedBotCount +
+                                    " bots.");
             }
         }
     }
@@ -499,7 +502,8 @@ public:
         if (playerbotMgr == nullptr)
             return true;
 
-        for (PlayerBotMap::const_iterator it = playerbotMgr->GetPlayerBotsBegin(); it != playerbotMgr->GetPlayerBotsEnd(); ++it)
+        for (PlayerBotMap::const_iterator it = playerbotMgr->GetPlayerBotsBegin();
+             it != playerbotMgr->GetPlayerBotsEnd(); ++it)
         {
             Player* const bot = it->second;
 
@@ -571,7 +575,8 @@ public:
     }
 
 private:
-    // It is no command for other bots: a language model can write it, and the bot can be on the account of a game master.
+    // It is no command for other bots: a language model can write it, and the bot can be on the account of a game
+    // master.
     static bool IsSaidByBot(Player* player) { return GET_PLAYERBOT_AI(player) && !IsSelfBot(player); }
 };
 
@@ -586,10 +591,10 @@ public:
 class PlayerbotsServerScript : public ServerScript
 {
 public:
-    PlayerbotsServerScript() : ServerScript("PlayerbotsServerScript", {
-        SERVERHOOK_ON_PACKET_SENT,
-        SERVERHOOK_CAN_PACKET_RECEIVE
-    }) {}
+    PlayerbotsServerScript()
+        : ServerScript("PlayerbotsServerScript", {SERVERHOOK_ON_PACKET_SENT, SERVERHOOK_CAN_PACKET_RECEIVE})
+    {
+    }
 
     void OnPacketSent(WorldSession* session, WorldPacket const& packet) override
     {
@@ -620,9 +625,7 @@ public:
 class PlayerbotsSessionScript : public SessionScript
 {
 public:
-    PlayerbotsSessionScript() : SessionScript("PlayerbotsSessionScript", {
-        SESSIONHOOK_ON_UPDATE
-    }) {}
+    PlayerbotsSessionScript() : SessionScript("PlayerbotsSessionScript", {SESSIONHOOK_ON_UPDATE}) {}
 
     // Runs on the world thread for every real session: drains the packet queues of the bots it owns
     void OnSessionUpdate(WorldSession* session, uint32 /*diff*/) override
@@ -636,15 +639,13 @@ public:
 class PlayerbotsAllMapScript : public AllMapScript
 {
 public:
-    PlayerbotsAllMapScript() : AllMapScript("PlayerbotsAllMapScript", {
-        ALLMAPHOOK_ON_DESTROY_MAP,
-        ALLMAPHOOK_CAN_SEND_OBJECT_UPDATES_TO_PLAYER
-    }) {}
-
-    void OnDestroyMap(Map* map) override
+    PlayerbotsAllMapScript()
+        : AllMapScript("PlayerbotsAllMapScript",
+                       {ALLMAPHOOK_ON_DESTROY_MAP, ALLMAPHOOK_CAN_SEND_OBJECT_UPDATES_TO_PLAYER})
     {
-        BotPathGenerator::ForgetMap(map);
     }
+
+    void OnDestroyMap(Map* map) override { BotPathGenerator::ForgetMap(map); }
 
     // Bots have no client to render object updates; only self bots still need them
     bool CanSendObjectUpdatesToPlayer(Map* /*map*/, Player* player) override
@@ -661,9 +662,10 @@ public:
 class PlayerbotsWorldObjectScript : public WorldObjectScript
 {
 public:
-    PlayerbotsWorldObjectScript() : WorldObjectScript("PlayerbotsWorldObjectScript", {
-        WORLDOBJECTHOOK_CAN_CALCULATE_PATH
-    }) {}
+    PlayerbotsWorldObjectScript()
+        : WorldObjectScript("PlayerbotsWorldObjectScript", {WORLDOBJECTHOOK_CAN_CALCULATE_PATH})
+    {
+    }
 
     // No client steers a bot or a SelfBot, so it gets its own path search
     bool CanCalculatePath(WorldObject const* object, PathGenerator& path, bool forceDest) override
@@ -675,9 +677,7 @@ public:
 class PlayerbotsGlobalScript : public GlobalScript
 {
 public:
-    PlayerbotsGlobalScript() : GlobalScript("PlayerbotsGlobalScript", {
-        GLOBALHOOK_CAN_CREATE_LFG_PROPOSAL
-    }) {}
+    PlayerbotsGlobalScript() : GlobalScript("PlayerbotsGlobalScript", {GLOBALHOOK_CAN_CREATE_LFG_PROPOSAL}) {}
 
     // Never form a dungeon group made only of bots
     bool CanCreateLfgProposal(lfg::Lfg5Guids const& guids) override
@@ -697,11 +697,11 @@ public:
 class PlayerbotsWorldScript : public WorldScript
 {
 public:
-    PlayerbotsWorldScript() : WorldScript("PlayerbotsWorldScript", {
-        WORLDHOOK_ON_BEFORE_WORLD_INITIALIZED,
-        WORLDHOOK_ON_UPDATE,
-        WORLDHOOK_ON_SHUTDOWN
-    }) {}
+    PlayerbotsWorldScript()
+        : WorldScript("PlayerbotsWorldScript",
+                      {WORLDHOOK_ON_BEFORE_WORLD_INITIALIZED, WORLDHOOK_ON_UPDATE, WORLDHOOK_ON_SHUTDOWN})
+    {
+    }
 
     void OnBeforeWorldInitialized() override
     {
@@ -779,7 +779,7 @@ public:
 class PlayerbotsGuildScript : public GuildScript
 {
 public:
-    PlayerbotsGuildScript() : GuildScript("PlayerbotsGuildScript", { GUILDHOOK_ON_ITEM_MOVE }) {}
+    PlayerbotsGuildScript() : GuildScript("PlayerbotsGuildScript", {GUILDHOOK_ON_ITEM_MOVE}) {}
 
     void OnItemMove(Guild* guild, Player* /*player*/, Item* /*item*/, bool /*isSrcBank*/, uint8 /*srcContainer*/,
                     uint8 /*srcSlotId*/, bool /*isDestBank*/, uint8 /*destContainer*/, uint8 /*destSlotId*/) override
@@ -792,11 +792,13 @@ public:
 class PlayerbotsAuctionHouseScript : public AuctionHouseScript
 {
 public:
-    PlayerbotsAuctionHouseScript() : AuctionHouseScript("PlayerbotsAuctionHouseScript", {
-        AUCTIONHOUSEHOOK_ON_AUCTION_EXPIRE,
-        AUCTIONHOUSEHOOK_ON_BEFORE_AUCTIONHOUSEMGR_SEND_AUCTION_SALE_PENDING_MAIL,
-        AUCTIONHOUSEHOOK_ON_BEFORE_AUCTIONHOUSEMGR_SEND_AUCTION_EXPIRED_MAIL
-    }) {}
+    PlayerbotsAuctionHouseScript()
+        : AuctionHouseScript("PlayerbotsAuctionHouseScript",
+                             {AUCTIONHOUSEHOOK_ON_AUCTION_EXPIRE,
+                              AUCTIONHOUSEHOOK_ON_BEFORE_AUCTIONHOUSEMGR_SEND_AUCTION_SALE_PENDING_MAIL,
+                              AUCTIONHOUSEHOOK_ON_BEFORE_AUCTIONHOUSEMGR_SEND_AUCTION_EXPIRED_MAIL})
+    {
+    }
 
     // The core would lose track of an item that nobody bought and nobody gets back.
     void OnAuctionExpire(AuctionHouseObject* /*ah*/, AuctionEntry* entry) override
@@ -807,14 +809,16 @@ public:
 
     // A letter without money, for all bots.
     void OnBeforeAuctionHouseMgrSendAuctionSalePendingMail(AuctionHouseMgr* /*auctionHouseMgr*/, AuctionEntry* auction,
-        Player* /*owner*/, uint32& /*owner_accId*/, bool& sendMail) override
+                                                           Player* /*owner*/, uint32& /*owner_accId*/,
+                                                           bool& sendMail) override
     {
         if (AhBot::IsFromBot(auction->owner))
             sendMail = false;
     }
 
     void OnBeforeAuctionHouseMgrSendAuctionExpiredMail(AuctionHouseMgr* /*auctionHouseMgr*/, AuctionEntry* auction,
-        Player* /*owner*/, uint32& /*owner_accId*/, bool& /*sendNotification*/, bool& sendMail) override
+                                                       Player* /*owner*/, uint32& /*owner_accId*/,
+                                                       bool& /*sendNotification*/, bool& sendMail) override
     {
         if (AhBot::IsMadeUp(auction))
             sendMail = false;
@@ -824,11 +828,12 @@ public:
 class PlayerBotsBGScript : public BGScript
 {
 public:
-    PlayerBotsBGScript() : BGScript("PlayerBotsBGScript", {
-        ALLBATTLEGROUNDHOOK_ON_BATTLEGROUND_START,
-        ALLBATTLEGROUNDHOOK_ON_BATTLEGROUND_END_REWARD,
-        ALLBATTLEGROUNDHOOK_ON_BATTLEGROUND_DESTROY
-    }) {}
+    PlayerBotsBGScript()
+        : BGScript("PlayerBotsBGScript",
+                   {ALLBATTLEGROUNDHOOK_ON_BATTLEGROUND_START, ALLBATTLEGROUNDHOOK_ON_BATTLEGROUND_END_REWARD,
+                    ALLBATTLEGROUNDHOOK_ON_BATTLEGROUND_DESTROY})
+    {
+    }
 
     void OnBattlegroundStart(Battleground* bg) override
     {
@@ -873,10 +878,7 @@ public:
     }
 
     // Not at its end: a battleground that all players leave has none.
-    void OnBattlegroundDestroy(Battleground* bg) override
-    {
-        BGTactics::ClearBotStrategies(bg->GetInstanceID());
-    }
+    void OnBattlegroundDestroy(Battleground* bg) override { BGTactics::ClearBotStrategies(bg->GetInstanceID()); }
 };
 
 void AddPlayerbotsSecureLoginScripts();

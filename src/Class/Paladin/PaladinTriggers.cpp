@@ -35,7 +35,10 @@ bool OwnAuraTrigger::IsActive()
     return !CastFreeAuraAction::IsGivenByOther(bot, spell) && BuffTrigger::IsActive();
 }
 
-bool FreeAuraTrigger::IsActive() { return !CastFreeAuraAction::FindAura(botAI).empty(); }
+bool FreeAuraTrigger::IsActive()
+{
+    return !CastFreeAuraAction::FindAura(botAI).empty();
+}
 
 bool DivineShieldLowHealthTrigger::IsActive()
 {
@@ -49,8 +52,7 @@ bool HandOfSacrificeTrigger::IsActive()
     return tank && tank != bot && PlayerbotAI::IsTank(tank) &&
            tank->GetHealthPct() < sPlayerbotAIConfig.CriticalHealth &&
            bot->GetHealthPct() > sPlayerbotAIConfig.MediumHealth &&
-           !tank->HasAura(ai::paladin::SPELL_HAND_OF_SACRIFICE) &&
-           !ai::paladin::HasAnyPaladinHandFromCaster(tank, bot);
+           !tank->HasAura(ai::paladin::SPELL_HAND_OF_SACRIFICE) && !ai::paladin::HasAnyPaladinHandFromCaster(tank, bot);
 }
 
 Unit* HandOfFreedomOnPartyTrigger::GetTarget()
@@ -78,8 +80,7 @@ bool HandOfFreedomOnPartyTrigger::IsActive()
     if (!target)
         return false;
 
-    if (target != bot &&
-        bot->GetExactDist2dSq(target->GetPositionX(), target->GetPositionY()) > 30.0f * 30.0f)
+    if (target != bot && bot->GetExactDist2dSq(target->GetPositionX(), target->GetPositionY()) > 30.0f * 30.0f)
         return false;
 
     if (!botAI->CanCastSpell("hand of freedom", target))

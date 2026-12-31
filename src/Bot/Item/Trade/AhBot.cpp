@@ -35,26 +35,26 @@ namespace
 // AhBot pays up to this part of its price, in percent.
 constexpr uint32 MAX_PART_PAID = 133;
 
-    constexpr uint32 STEP_INTERVAL = IN_MILLISECONDS;
-    constexpr uint32 AUCTIONS_PER_STEP = 50;
-    constexpr uint32 LETTER_LIFETIME = 2;  // days
+constexpr uint32 STEP_INTERVAL = IN_MILLISECONDS;
+constexpr uint32 AUCTIONS_PER_STEP = 50;
+constexpr uint32 LETTER_LIFETIME = 2;  // days
 
-    std::string FormatPrice(uint32 copper)
-    {
-        std::ostringstream out;
-        if (copper >= GOLD)
-            out << copper / GOLD << " gold ";
-        if (copper % GOLD >= SILVER)
-            out << copper % GOLD / SILVER << " silver ";
-        if (copper % SILVER)
-            out << copper % SILVER << " copper ";
+std::string FormatPrice(uint32 copper)
+{
+    std::ostringstream out;
+    if (copper >= GOLD)
+        out << copper / GOLD << " gold ";
+    if (copper % GOLD >= SILVER)
+        out << copper % GOLD / SILVER << " silver ";
+    if (copper % SILVER)
+        out << copper % SILVER << " copper ";
 
-        std::string text = out.str();
-        if (!text.empty())
-            text.pop_back();
+    std::string text = out.str();
+    if (!text.empty())
+        text.pop_back();
 
-        return text;
-    }
+    return text;
+}
 }
 
 void AhBot::Initialize()
@@ -142,7 +142,10 @@ bool AhBot::IsFromBot(ObjectGuid owner)
     return account && sPlayerbotAIConfig.IsInRandomAccountList(account);
 }
 
-bool AhBot::IsMadeUp(AuctionEntry const* auction) { return !auction->deposit && IsFromBot(auction->owner); }
+bool AhBot::IsMadeUp(AuctionEntry const* auction)
+{
+    return !auction->deposit && IsFromBot(auction->owner);
+}
 
 AuctionHouseId AhBot::GetHouseOf(Player const* bot)
 {
@@ -254,8 +257,7 @@ void AhBot::ListOffers(uint32 diff)
                 offers.byItem[auction->item_template].push_back(offers.all.size());
                 offers.all.push_back({id, auction->item_template, item->GetItemRandomPropertyId(), auction->itemCount,
                                       auction->bid ? auction->bid + auction->GetAuctionOutBid() : auction->startbid,
-                                      auction->buyout, auction->owner,
-                                      auction->deposit && IsFromBot(auction->owner)});
+                                      auction->buyout, auction->owner, auction->deposit && IsFromBot(auction->owner)});
             }
 
         lists[house] = std::make_shared<AuctionOffers const>(std::move(offers));
@@ -393,7 +395,7 @@ void AhBot::BuyFromPlayers(AuctionHouseId house)
     struct Offered
     {
         ObjectGuid owner;
-        double bid;     // for one piece
+        double bid;  // for one piece
         double buyout;
     };
 
@@ -485,8 +487,7 @@ void AhBot::BuyFromPlayers(AuctionHouseId house)
         // Never above the limit: GetLowestPrice counts on that.
         uint32 const bid = std::min(minBid + urand(0, uint32(worth / 10)), uint32(limit));
         bool const isBuyoutFair = auction->buyout && auction->buyout <= std::min(bid + worth / 4, limit) &&
-                                  auction->buyout <= money &&
-                                  !(cheapestBuyout && cheapestBuyout < auction->buyout);
+                                  auction->buyout <= money && !(cheapestBuyout && cheapestBuyout < auction->buyout);
         if (!isBuyoutFair && auction->buyout && bid >= auction->buyout)
             continue;
 
@@ -523,7 +524,8 @@ void AhBot::ReturnMoneyToBidder(AuctionEntry* auction, ObjectGuid bot, uint32 bi
     // The core can only tell the old bidder about a new one that is online.
     if (Player* bidder = ObjectAccessor::FindConnectedPlayer(auction->bidder))
         bidder->GetSession()->SendAuctionBidderNotification(uint32(auction->GetHouseId()), auction->Id, bot, bid,
-            AuctionEntry::CalculateAuctionOutBid(auction->bid), auction->item_template);
+                                                            AuctionEntry::CalculateAuctionOutBid(auction->bid),
+                                                            auction->item_template);
 
     sAuctionMgr->SendAuctionOutbiddedMail(auction, bid, nullptr, trans, false);
 }
@@ -593,13 +595,14 @@ void AhBot::AskForLowerPrice(AuctionEntry const* auction, ObjectGuid bot, double
     if (auction->itemCount > 1)
         body << " x" << auction->itemCount;
     body << " to the auction house and I really need that at the moment. Could you lower your price at least to "
-         << FormatPrice(AhCatalog::RoundPrice(price)) << "? I'll buy it then.\n\nRegards,\n" << name << "\n";
+         << FormatPrice(AhCatalog::RoundPrice(price)) << "? I'll buy it then.\n\nRegards,\n"
+         << name << "\n";
 
     Player* owner = ObjectAccessor::FindConnectedPlayer(auction->owner);
     CharacterDatabaseTransaction trans = CharacterDatabase.BeginTransaction();
     MailDraft("AH Proposition: " + proto->Name1, body.str())
-        .SendMailTo(trans, MailReceiver(owner, auction->owner.GetCounter()),
-                    MailSender(MAIL_NORMAL, bot.GetCounter()), MAIL_CHECK_MASK_NONE, 0, LETTER_LIFETIME);
+        .SendMailTo(trans, MailReceiver(owner, auction->owner.GetCounter()), MailSender(MAIL_NORMAL, bot.GetCounter()),
+                    MAIL_CHECK_MASK_NONE, 0, LETTER_LIFETIME);
     CharacterDatabase.CommitTransaction(trans);
 }
 
@@ -649,7 +652,7 @@ std::vector<std::string> AhBot::GetStats() const
     }
 
     lines.push_back(Acore::StringFormat("{} offers of bots still to come, next check in {} seconds", _offers.size(),
-        std::max<int64>(0, _nextPass - GameTime::GetGameTime().count())));
+                                        std::max<int64>(0, _nextPass - GameTime::GetGameTime().count())));
     return lines;
 }
 
@@ -659,9 +662,9 @@ std::vector<std::string> AhBot::GetPrices(ItemTemplate const* proto) const
     for (AhCategory const* category : _catalog.GetCategoriesOf(proto->ItemId))
     {
         bool const canBuy = !category->buyOnlyRare || proto->Quality >= ITEM_QUALITY_RARE;
-        lines.push_back(Acore::StringFormat("{}: {} auctions, {} per item. Bots ask {} and pay {}", category->name,
-            category->maxAuctions, category->maxPerItem,
-            FormatPrice(AhCatalog::RoundPrice(_catalog.GetSellPrice(proto, *category))),
+        lines.push_back(Acore::StringFormat(
+            "{}: {} auctions, {} per item. Bots ask {} and pay {}", category->name, category->maxAuctions,
+            category->maxPerItem, FormatPrice(AhCatalog::RoundPrice(_catalog.GetSellPrice(proto, *category))),
             canBuy ? FormatPrice(AhCatalog::RoundPrice(_catalog.GetBuyPrice(proto, *category))) : "nothing"));
     }
 

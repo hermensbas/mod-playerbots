@@ -18,7 +18,9 @@ class PlayerbotsSecureLoginServerScript : public ServerScript
 {
 public:
     PlayerbotsSecureLoginServerScript()
-        : ServerScript("PlayerbotsSecureLoginServerScript", { SERVERHOOK_CAN_PACKET_RECEIVE }) {}
+        : ServerScript("PlayerbotsSecureLoginServerScript", {SERVERHOOK_CAN_PACKET_RECEIVE})
+    {
+    }
 
     // Comes just before the core handles the packet. For a login that is in the world thread.
     bool CanPacketReceive(WorldSession* session, WorldPacket const& packet) override

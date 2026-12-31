@@ -87,8 +87,8 @@ ItemUsage ItemUsageValue::Calculate()
 
             if (proto->Class == ITEM_CLASS_TRADE_GOODS || proto->Class == ITEM_CLASS_MISC ||
                 proto->Class == ITEM_CLASS_REAGENT || proto->Class == ITEM_CLASS_GEM)
-                needItem = IsItemNeededForUsefullSpell(proto, lowBagSpace) ||
-                           (!lowBagSpace && IsToMillOrProspect(proto));
+                needItem =
+                    IsItemNeededForUsefullSpell(proto, lowBagSpace) || (!lowBagSpace && IsToMillOrProspect(proto));
             else if (proto->Class == ITEM_CLASS_RECIPE)
             {
                 if (bot->HasSpell(GetRecipeSpell(proto)))
@@ -113,8 +113,7 @@ ItemUsage ItemUsageValue::Calculate()
 
     const uint32_t maxCount = proto->MaxCount;
 
-    if (proto->Class == ITEM_CLASS_CONSUMABLE &&
-        (maxCount == 0 || bot->GetItemCount(itemId, false) < maxCount))
+    if (proto->Class == ITEM_CLASS_CONSUMABLE && (maxCount == 0 || bot->GetItemCount(itemId, false) < maxCount))
     {
         std::string const foodType = GetConsumableType(proto, bot->GetMaxPower(POWER_MANA));
 
@@ -145,8 +144,8 @@ ItemUsage ItemUsageValue::Calculate()
         return mount;
 
     if (proto->Class == ITEM_CLASS_GLYPH &&
-        std::ranges::any_of(GlyphHelpers::GetMissing(botAI), [itemId](GlyphHelpers::WantedGlyph const& glyph)
-                            { return glyph.itemId == itemId; }))
+        std::ranges::any_of(GlyphHelpers::GetMissing(botAI),
+                            [itemId](GlyphHelpers::WantedGlyph const& glyph) { return glyph.itemId == itemId; }))
         return bot->HasItemCount(itemId) ? ITEM_USAGE_KEEP : ITEM_USAGE_EQUIP;
 
     ItemUsage equip = QueryItemUsageForEquip(proto, randomPropertyId);
@@ -157,8 +156,7 @@ ItemUsage ItemUsageValue::Calculate()
     Item* item = bot->GetItemByEntry(proto->ItemId);
     bool isSoulbound = item && item->IsSoulBound();
 
-    if ((proto->Class == ITEM_CLASS_ARMOR || proto->Class == ITEM_CLASS_WEAPON) &&
-        botAI->HasSkill(SKILL_ENCHANTING) &&
+    if ((proto->Class == ITEM_CLASS_ARMOR || proto->Class == ITEM_CLASS_WEAPON) && botAI->HasSkill(SKILL_ENCHANTING) &&
         proto->Quality >= ITEM_QUALITY_UNCOMMON)
     {
         // Retrieve the bot's Enchanting skill level
@@ -178,8 +176,8 @@ ItemUsage ItemUsageValue::Calculate()
 
     Player* master = botAI->GetMaster();
     bool botNeedsItemForQuest = IsItemUsefulForQuest(bot, proto);
-    bool masterNeedsItemForQuest = botAI->IsSafe(master) && sPlayerbotAIConfig.SyncQuestWithPlayer &&
-                                   IsItemUsefulForQuest(master, proto);
+    bool masterNeedsItemForQuest =
+        botAI->IsSafe(master) && sPlayerbotAIConfig.SyncQuestWithPlayer && IsItemUsefulForQuest(master, proto);
 
     // Identify the source of loot
     LootObject lootObject = AI_VALUE(LootObject, "loot target");
@@ -282,8 +280,8 @@ ItemUsage ItemUsageValue::Calculate()
         if (!quest)
             continue;
 
-        if (quest->GetSrcItemId() == proto->ItemId ||
-            std::find(std::begin(quest->ItemDrop), std::end(quest->ItemDrop), proto->ItemId) != std::end(quest->ItemDrop))
+        if (quest->GetSrcItemId() == proto->ItemId || std::find(std::begin(quest->ItemDrop), std::end(quest->ItemDrop),
+                                                                proto->ItemId) != std::end(quest->ItemDrop))
             return ITEM_USAGE_KEEP;
     }
 
@@ -329,8 +327,7 @@ double ItemUsageValue::GetBuyPrice(Player* bot, ItemTemplate const* proto)
     double const vendorPrice = double(proto->BuyPrice) / std::max(1u, proto->BuyCount);
     bool const isFromVendor =
         !sItemSourceMgr.GetVendors(proto->ItemId).empty() || sItemSourceMgr.IsInSmallStock(proto->ItemId);
-    double const highest =
-        isFromVendor ? vendorPrice * BELOW_VENDORS : sAhBot.GetUsualPrice(proto) * BELOW_AUCTIONS;
+    double const highest = isFromVendor ? vendorPrice * BELOW_VENDORS : sAhBot.GetUsualPrice(proto) * BELOW_AUCTIONS;
     return std::min(vendorPrice * sRandomPlayerbotMgr.GetBuyMultiplier(bot), highest);
 }
 
@@ -525,8 +522,8 @@ ItemUsage ItemUsageValue::QueryItemUsageForEquip(ItemTemplate const* itemProto, 
         return ITEM_USAGE_NONE;
 
     // Check if unique items are equipped or not
-    bool needToCheckUnique = result == EQUIP_ERR_CANT_CARRY_MORE_OF_THIS ||
-         itemProto->HasFlag(ITEM_FLAG_UNIQUE_EQUIPPABLE);
+    bool needToCheckUnique =
+        result == EQUIP_ERR_CANT_CARRY_MORE_OF_THIS || itemProto->HasFlag(ITEM_FLAG_UNIQUE_EQUIPPABLE);
 
     if (needToCheckUnique && bot->HasItemOrGemWithIdEquipped(itemProto->ItemId, 1))
         return ITEM_USAGE_NONE;  // Item is already equipped
@@ -604,9 +601,9 @@ ItemUsage ItemUsageValue::QueryItemUsageForEquip(ItemTemplate const* itemProto, 
         have2HWeapon = currentWeapon && currentWeapon->GetTemplate()->InventoryType == INVTYPE_2HWEAPON;
 
         // Determine if the new weapon is a valid Titan Grip weapon
-        isValidTGWeapon = (itemProto->SubClass == ITEM_SUBCLASS_WEAPON_AXE2 ||
-                           itemProto->SubClass == ITEM_SUBCLASS_WEAPON_MACE2 ||
-                           itemProto->SubClass == ITEM_SUBCLASS_WEAPON_SWORD2);
+        isValidTGWeapon =
+            (itemProto->SubClass == ITEM_SUBCLASS_WEAPON_AXE2 || itemProto->SubClass == ITEM_SUBCLASS_WEAPON_MACE2 ||
+             itemProto->SubClass == ITEM_SUBCLASS_WEAPON_SWORD2);
 
         // If the bot can Titan Grip, ignore any 2H weapon that isn't a 2H sword, mace, or axe.
         // If this weapon is 2H but not one of the valid TG weapon types, do not equip it at all.
@@ -619,9 +616,8 @@ ItemUsage ItemUsageValue::QueryItemUsageForEquip(ItemTemplate const* itemProto, 
         // OR
         // - The bot can Titan Grip and it is a valid TG weapon
         // Then we can consider the offhand slot as well.
-        if (bot->CanDualWield() &&
-            ((itemProto->InventoryType != INVTYPE_2HWEAPON && !have2HWeapon) ||
-             (bot->CanTitanGrip() && isValidTGWeapon)))
+        if (bot->CanDualWield() && ((itemProto->InventoryType != INVTYPE_2HWEAPON && !have2HWeapon) ||
+                                    (bot->CanTitanGrip() && isValidTGWeapon)))
         {
             possibleSlots = 2;
         }
@@ -650,7 +646,8 @@ ItemUsage ItemUsageValue::QueryItemUsageForEquip(ItemTemplate const* itemProto, 
         if (isOldOrdered)
             continue;
 
-        float oldScore = calculator.CalculateItem(oldItemProto->ItemId, oldItem->GetInt32Value(ITEM_FIELD_RANDOM_PROPERTIES_ID));
+        float oldScore =
+            calculator.CalculateItem(oldItemProto->ItemId, oldItem->GetInt32Value(ITEM_FIELD_RANDOM_PROPERTIES_ID));
         if (oldItem)
         {
             // uint32 oldStatWeight = sRandomItemMgr.GetLiveStatWeight(bot, oldItemProto->ItemId);
@@ -677,10 +674,10 @@ ItemUsage ItemUsageValue::QueryItemUsageForEquip(ItemTemplate const* itemProto, 
         //     isBetter = true;
 
         Item* item = CurrentItem(itemProto);
-        bool itemIsBroken =
-            item && item->GetUInt32Value(ITEM_FIELD_DURABILITY) == 0 && item->GetUInt32Value(ITEM_FIELD_MAXDURABILITY) > 0;
-        bool oldItemIsBroken =
-            oldItem->GetUInt32Value(ITEM_FIELD_DURABILITY) == 0 && oldItem->GetUInt32Value(ITEM_FIELD_MAXDURABILITY) > 0;
+        bool itemIsBroken = item && item->GetUInt32Value(ITEM_FIELD_DURABILITY) == 0 &&
+                            item->GetUInt32Value(ITEM_FIELD_MAXDURABILITY) > 0;
+        bool oldItemIsBroken = oldItem->GetUInt32Value(ITEM_FIELD_DURABILITY) == 0 &&
+                               oldItem->GetUInt32Value(ITEM_FIELD_MAXDURABILITY) > 0;
 
         if (itemProto->ItemId != oldItemProto->ItemId && (shouldEquipInSlot || !existingShouldEquip) && isBetter)
         {
@@ -689,8 +686,9 @@ ItemUsage ItemUsageValue::QueryItemUsageForEquip(ItemTemplate const* itemProto, 
                 case ITEM_CLASS_ARMOR:
                     if (oldItemProto->SubClass <= itemProto->SubClass)
                     {
-                        // Need to add some logic to check second slot before returning, but as it happens, all three of these
-                        // return vals will result in an attempted equip action so it wouldn't have much effect currently
+                        // Need to add some logic to check second slot before returning, but as it happens, all three of
+                        // these return vals will result in an attempted equip action so it wouldn't have much effect
+                        // currently
                         if (itemIsBroken && !oldItemIsBroken)
                             return ITEM_USAGE_BROKEN_EQUIP;
                         else if (shouldEquipInSlot)
@@ -745,7 +743,7 @@ ItemUsage ItemUsageValue::QueryItemUsageForAmmo(ItemTemplate const* proto)
     if (proto->SubClass == requiredSubClass)
     {
         float ammoCount = BetterStacks(proto, "ammo");
-        float requiredAmmo = (bot->getClass() == CLASS_HUNTER) ? 8 : 2; // Hunters get 8 stacks, others 2
+        float requiredAmmo = (bot->getClass() == CLASS_HUNTER) ? 8 : 2;  // Hunters get 8 stacks, others 2
         uint32 currentAmmoId = bot->GetUInt32Value(PLAYER_AMMO_ID);
 
         // No ammo in use, or ammo of the weapon that the bot had before
@@ -753,13 +751,14 @@ ItemUsage ItemUsageValue::QueryItemUsageForAmmo(ItemTemplate const* proto)
         if (!currentAmmoProto || currentAmmoProto->SubClass != requiredSubClass)
             return ITEM_USAGE_EQUIP;
         {
-            uint32 currentAmmoDPS = (currentAmmoProto->Damage[0].DamageMin + currentAmmoProto->Damage[0].DamageMax) * 1000 / 2;
+            uint32 currentAmmoDPS =
+                (currentAmmoProto->Damage[0].DamageMin + currentAmmoProto->Damage[0].DamageMax) * 1000 / 2;
             uint32 newAmmoDPS = (proto->Damage[0].DamageMin + proto->Damage[0].DamageMax) * 1000 / 2;
 
-            if (newAmmoDPS > currentAmmoDPS) // New ammo meets upgrade condition
+            if (newAmmoDPS > currentAmmoDPS)  // New ammo meets upgrade condition
                 return ITEM_USAGE_EQUIP;
 
-            if (newAmmoDPS < currentAmmoDPS) // New ammo is worse
+            if (newAmmoDPS < currentAmmoDPS)  // New ammo is worse
                 return ITEM_USAGE_NONE;
         }
         // Ensure we have enough ammo in the inventory
@@ -894,7 +893,7 @@ bool ItemUsageValue::IsItemUsefulForQuest(Player* player, ItemTemplate const* pr
                 if (player->GetItemCount(proto->ItemId, false) >= quest->RequiredItemCount[i])
                     continue;
 
-                return true; // Item is directly required for a quest
+                return true;  // Item is directly required for a quest
             }
         }
 
@@ -923,7 +922,7 @@ bool ItemUsageValue::IsItemUsefulForQuest(Player* player, ItemTemplate const* pr
                             if (player->GetItemCount(createdItemId, false) >= quest->RequiredItemCount[j])
                                 continue;
 
-                            return true; // Item is useful because it creates a required quest item
+                            return true;  // Item is useful because it creates a required quest item
                         }
                     }
                 }
@@ -931,7 +930,7 @@ bool ItemUsageValue::IsItemUsefulForQuest(Player* player, ItemTemplate const* pr
         }
     }
 
-    return false; // Item is not useful for any active quests
+    return false;  // Item is not useful for any active quests
 }
 
 bool ItemUsageValue::IsStartQuestItemUsefulFor(Player* player, ItemTemplate const* proto)
@@ -961,7 +960,9 @@ bool ItemUsageValue::IsItemNeededForSkill(ItemTemplate const* proto)
         case 20723:  // Brann's Trusty Pick
             return botAI->HasSkill(SKILL_MINING);
         case 40772:  // Gnomish Army Knife
-            return botAI->HasSkill(SKILL_MINING) || botAI->HasSkill(SKILL_ENGINEERING) || botAI->HasSkill(SKILL_BLACKSMITHING) || botAI->HasSkill(SKILL_COOKING) || botAI->HasSkill(SKILL_SKINNING);
+            return botAI->HasSkill(SKILL_MINING) || botAI->HasSkill(SKILL_ENGINEERING) ||
+                   botAI->HasSkill(SKILL_BLACKSMITHING) || botAI->HasSkill(SKILL_COOKING) ||
+                   botAI->HasSkill(SKILL_SKINNING);
         case 40892:  // Hammer Pick
             return botAI->HasSkill(SKILL_MINING) || botAI->HasSkill(SKILL_BLACKSMITHING);
         case 40893:  // Bladed Pickaxe
@@ -1128,33 +1129,33 @@ bool ItemUsageValue::IsItemUsefulForSkill(ItemTemplate const* proto)
 
 namespace
 {
-    // Crafting chains can be cyclic: Remember which items are already being evaluated
-    // further up the stack and stop as soon as a cycle closes.
-    thread_local std::unordered_set<uint32> itemsBeingEvaluated;
+// Crafting chains can be cyclic: Remember which items are already being evaluated
+// further up the stack and stop as soon as a cycle closes.
+thread_local std::unordered_set<uint32> itemsBeingEvaluated;
 
-    class UsefullSpellRecursionGuard
+class UsefullSpellRecursionGuard
+{
+public:
+    explicit UsefullSpellRecursionGuard(uint32 itemId)
+        : _itemId(itemId), _entered(itemsBeingEvaluated.insert(itemId).second)
     {
-    public:
-        explicit UsefullSpellRecursionGuard(uint32 itemId)
-            : _itemId(itemId), _entered(itemsBeingEvaluated.insert(itemId).second)
-        {
-        }
+    }
 
-        ~UsefullSpellRecursionGuard()
-        {
-            if (_entered)
-                itemsBeingEvaluated.erase(_itemId);
-        }
+    ~UsefullSpellRecursionGuard()
+    {
+        if (_entered)
+            itemsBeingEvaluated.erase(_itemId);
+    }
 
-        UsefullSpellRecursionGuard(UsefullSpellRecursionGuard const&) = delete;
-        UsefullSpellRecursionGuard& operator=(UsefullSpellRecursionGuard const&) = delete;
+    UsefullSpellRecursionGuard(UsefullSpellRecursionGuard const&) = delete;
+    UsefullSpellRecursionGuard& operator=(UsefullSpellRecursionGuard const&) = delete;
 
-        bool Entered() const { return _entered; }
+    bool Entered() const { return _entered; }
 
-    private:
-        uint32 _itemId;
-        bool _entered;
-    };
+private:
+    uint32 _itemId;
+    bool _entered;
+};
 }
 
 bool ItemUsageValue::IsItemNeededForUsefullSpell(ItemTemplate const* proto, bool checkAllReagents)

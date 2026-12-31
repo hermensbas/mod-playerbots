@@ -40,8 +40,8 @@ static bool CanFreeTarget(PlayerbotAI* botAI, Player* bot, Unit* unit)
 
     if (Player* master = botAI->GetMaster())
     {
-        if (master != bot && master->IsInWorld() && botAI->IsSafe(master) &&
-            botAI->HasFollowStrategy() && !NewRpgHelpers::HasOrder(botAI))
+        if (master != bot && master->IsInWorld() && botAI->IsSafe(master) && botAI->HasFollowStrategy() &&
+            !NewRpgHelpers::HasOrder(botAI))
         {
             anchor = master;
             range += botAI->GetRange("follow");
@@ -76,8 +76,7 @@ Unit* GrindTargetValue::FindTargetForGrinding(uint32 assistCount)
     Group* group = bot->GetGroup();
     Player* master = GetMaster();
 
-    if (master && (master == bot || !botAI->IsSafe(master) ||
-                   !GET_PLAYERBOT_AI(master)))
+    if (master && (master == bot || !botAI->IsSafe(master) || !GET_PLAYERBOT_AI(master)))
         master = nullptr;
 
     // Engage the CLOSEST attacker first, not an arbitrary one. The
@@ -122,8 +121,7 @@ Unit* GrindTargetValue::FindTargetForGrinding(uint32 assistCount)
     // A bot that somebody leads is idle too, but it does not run off to each creature around.
     bool const inactiveGrindStatus =
         (status != RPG_DO_GRIND_NEAR && status != RPG_IDLE) ||
-        (status != RPG_DO_GRIND_NEAR && NewRpgHelpers::IsLed(botAI) &&
-         botAI->HasStrategy("rpg", BOT_STATE_NON_COMBAT));
+        (status != RPG_DO_GRIND_NEAR && NewRpgHelpers::IsLed(botAI) && botAI->HasStrategy("rpg", BOT_STATE_NON_COMBAT));
 
     for (ObjectGuid const guid : targets)
     {

@@ -67,25 +67,23 @@ bool DropQuestAction::Execute(Event event)
     bot->RemoveRewardedQuest(entry);
     bot->RemoveActiveQuest(entry, false);
 
-    if (botAI->HasStrategy("debug quest", BotState::BOT_STATE_NON_COMBAT) || botAI->HasStrategy("debug rpg", BotState::BOT_STATE_COMBAT))
+    if (botAI->HasStrategy("debug quest", BotState::BOT_STATE_NON_COMBAT) ||
+        botAI->HasStrategy("debug rpg", BotState::BOT_STATE_COMBAT))
     {
         Quest const* pQuest = sObjectMgr->GetQuestTemplate(entry);
         const std::string text_quest = ChatHelper::FormatQuest(pQuest);
         LOG_INFO("playerbots", "{} => Quest [ {} ] removed", bot->GetName(), pQuest->GetTitle());
         std::string text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "quest_removed_debug",
-            "Quest [%quest] removed",
-            {{"%quest", text_quest}});
+            "quest_removed_debug", "Quest [%quest] removed", {{"%quest", text_quest}});
         bot->Say(text, LANG_UNIVERSAL);
     }
 
-    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "quest_remove", "Quest removed", {}));
+    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("quest_remove", "Quest removed", {}));
     return true;
 }
 
-// For every bot, also for one that does no quests by itself. cmangos leaves the log of a player's bots alone, but with a
-// full log they take no new quests.
+// For every bot, also for one that does no quests by itself. cmangos leaves the log of a player's bots alone, but with
+// a full log they take no new quests.
 bool CleanQuestLogAction::Execute(Event /*event*/)
 {
     // Never for the character that the player plays.

@@ -367,14 +367,12 @@ bool BisGearAction::RunAutogearFallback(uint16 effectiveIlvl)
     if (!sPlayerbotAIConfig.AutoGearCommand)
     {
         botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "bis_autogear_unavailable_error",
-            "autogear command is not allowed, please check the configuration.", {}));
+            "bis_autogear_unavailable_error", "autogear command is not allowed, please check the configuration.", {}));
         return false;
     }
 
     botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "bis_no_rows_fallback",
-        "No BiS for your tier/spec/level, check cfg, running autogear instead", {}));
+        "bis_no_rows_fallback", "No BiS for your tier/spec/level, check cfg, running autogear instead", {}));
 
     // Everything off, so autogear gears from scratch at the requested ilvl
     // (avoids old high-tier items surviving the incremental 1.2x threshold).
@@ -393,16 +391,15 @@ bool BisGearAction::Execute(Event event)
     if (!sPlayerbotAIConfig.AutoGearBisCommand)
     {
         botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "bis_command_unavailable_error",
-            "bis command is not allowed, please check the configuration.", {}));
+            "bis_command_unavailable_error", "bis command is not allowed, please check the configuration.", {}));
         return false;
     }
 
     if (!sPlayerbotAIConfig.AutoGearCommandAltBots &&
         !sPlayerbotAIConfig.IsInRandomAccountList(bot->GetSession()->GetAccountId()))
     {
-        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "bis_altbot_refused_error", "You cannot use bis on alt bots.", {}));
+        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault("bis_altbot_refused_error",
+                                                                          "You cannot use bis on alt bots.", {}));
         return false;
     }
 
@@ -445,8 +442,7 @@ bool BisGearAction::Execute(Event event)
             std::map<std::string, std::string> phs;
             phs["%param"] = param;
             botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "bis_invalid_arg_error",
-                "Invalid BiS ilvl argument '%param'. Use a positive integer.", phs));
+                "bis_invalid_arg_error", "Invalid BiS ilvl argument '%param'. Use a positive integer.", phs));
             return false;
         }
         if (parsed > static_cast<unsigned long>(sPlayerbotAIConfig.AutoGearScoreLimit))
@@ -455,8 +451,7 @@ bool BisGearAction::Execute(Event event)
             phs["%requested"] = std::to_string(parsed);
             phs["%limit"] = std::to_string(sPlayerbotAIConfig.AutoGearScoreLimit);
             botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "bis_arg_above_limit_error",
-                "BiS ilvl %requested exceeds AutoGear.ScoreLimit %limit, refusing", phs));
+                "bis_arg_above_limit_error", "BiS ilvl %requested exceeds AutoGear.ScoreLimit %limit, refusing", phs));
             return false;
         }
         ilvl = static_cast<uint16>(parsed);
@@ -482,8 +477,7 @@ bool BisGearAction::Execute(Event event)
         std::map<std::string, std::string> phs;
         phs["%ilvl"] = std::to_string(ilvl);
         botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "bis_no_rows_autogear_msg",
-            "No BiS at ilvl %ilvl, using Autogear %ilvl instead", phs));
+            "bis_no_rows_autogear_msg", "No BiS at ilvl %ilvl, using Autogear %ilvl instead", phs));
         return RunAutogearFallback(ilvl);
     }
 
@@ -493,8 +487,7 @@ bool BisGearAction::Execute(Event event)
         phs["%requested"] = std::to_string(ilvl);
         phs["%resolved"] = std::to_string(resolvedIlvl);
         botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "bis_closest_match_msg",
-            "No BiS at ilvl %requested, using closest match at ilvl %resolved", phs));
+            "bis_closest_match_msg", "No BiS at ilvl %requested, using closest match at ilvl %resolved", phs));
     }
 
     // 1. Everything off, so autogear starts from a clean slate.
@@ -502,8 +495,7 @@ bool BisGearAction::Execute(Event event)
     if (!RemoveGearOrTell(botAI, oldGear))
         return false;
 
-    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "bis_applying_msg", "Applying BiS gear", {}));
+    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("bis_applying_msg", "Applying BiS gear", {}));
 
     // A player's own character keeps all that it has. Its bags can hold an item of the list too.
     bool const keepsItems = !sPlayerbotAIConfig.IsInRandomAccountList(bot->GetSession()->GetAccountId());
@@ -585,8 +577,8 @@ bool BisGearAction::Execute(Event event)
                 ReputationRank requiredRank = static_cast<ReputationRank>(proto->RequiredReputationRank);
                 if (bot->GetReputationRank(proto->RequiredReputationFaction) < requiredRank)
                 {
-                    int32 standing = ReputationMgr::ReputationRankToStanding(
-                                         static_cast<ReputationRank>(requiredRank - 1)) + 1;
+                    int32 standing =
+                        ReputationMgr::ReputationRankToStanding(static_cast<ReputationRank>(requiredRank - 1)) + 1;
                     bot->GetReputationMgr().SetReputation(fac, standing);
                 }
             }
@@ -613,10 +605,14 @@ bool BisGearAction::Execute(Event event)
         if (eqResult != EQUIP_ERR_OK)
         {
             uint8 pairedSlot = 0xFF;
-            if (slot == EQUIPMENT_SLOT_FINGER1)        pairedSlot = EQUIPMENT_SLOT_FINGER2;
-            else if (slot == EQUIPMENT_SLOT_FINGER2)   pairedSlot = EQUIPMENT_SLOT_FINGER1;
-            else if (slot == EQUIPMENT_SLOT_TRINKET1)  pairedSlot = EQUIPMENT_SLOT_TRINKET2;
-            else if (slot == EQUIPMENT_SLOT_TRINKET2)  pairedSlot = EQUIPMENT_SLOT_TRINKET1;
+            if (slot == EQUIPMENT_SLOT_FINGER1)
+                pairedSlot = EQUIPMENT_SLOT_FINGER2;
+            else if (slot == EQUIPMENT_SLOT_FINGER2)
+                pairedSlot = EQUIPMENT_SLOT_FINGER1;
+            else if (slot == EQUIPMENT_SLOT_TRINKET1)
+                pairedSlot = EQUIPMENT_SLOT_TRINKET2;
+            else if (slot == EQUIPMENT_SLOT_TRINKET2)
+                pairedSlot = EQUIPMENT_SLOT_TRINKET1;
 
             if (pairedSlot != 0xFF)
             {
@@ -649,8 +645,7 @@ bool BisGearAction::Execute(Event event)
 
     bot->DurabilityRepairAll(false, 1.0f, false);
 
-    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "bis_applied_msg", "BiS applied", {}));
+    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("bis_applied_msg", "BiS applied", {}));
     return true;
 }
 
@@ -759,7 +754,6 @@ bool AutoGearAction::Execute(Event event)
         }
         else if (ChatHelper::parseItemQuality(param) != MAX_ITEM_QUALITY)
         {
-
             uint32 const requestedQuality = std::max<uint32>(ChatHelper::parseItemQuality(param), ITEM_QUALITY_NORMAL);
 
             quality = std::min(requestedQuality, qualityCap);

@@ -98,11 +98,13 @@ uint8 BroadcastHelper::GetLocale()
 }
 
 /**
-@param toChannels - map of (ToChannel, chance), where chance is in range 0-100 as uint32 (unless global chance is not 100%)
+@param toChannels - map of (ToChannel, chance), where chance is in range 0-100 as uint32 (unless global chance is not
+100%)
 
 @return true if said to the channel, false otherwise
 */
-bool BroadcastHelper::BroadcastToChannelWithGlobalChance(PlayerbotAI* botAI, std::string message, std::list<std::pair<ToChannel, uint32>> toChannels)
+bool BroadcastHelper::BroadcastToChannelWithGlobalChance(PlayerbotAI* botAI, std::string message,
+                                                         std::list<std::pair<ToChannel, uint32>> toChannels)
 {
     if (!sPlayerbotAIConfig.EnableBroadcasts)
         return false;
@@ -142,8 +144,10 @@ bool BroadcastHelper::BroadcastLootingItem(PlayerbotAI* botAI, Player* bot, Item
         item ? botAI->GetChatHelper()->FormatItem(item) : botAI->GetChatHelper()->FormatItem(proto);
     AreaTableEntry const* current_area = botAI->GetCurrentArea();
     AreaTableEntry const* current_zone = botAI->GetCurrentZone();
-    placeholders["%area_name"] = current_area ? PlayerbotAI::GetLocalizedAreaName(current_area) : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
-    placeholders["%zone_name"] = current_zone ? PlayerbotAI::GetLocalizedAreaName(current_zone) : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
+    placeholders["%area_name"] = current_area ? PlayerbotAI::GetLocalizedAreaName(current_area)
+                                              : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
+    placeholders["%zone_name"] = current_zone ? PlayerbotAI::GetLocalizedAreaName(current_zone)
+                                              : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
     placeholders["%my_class"] = botAI->GetChatHelper()->FormatClass(bot->getClass());
     placeholders["%my_race"] = botAI->GetChatHelper()->FormatRace(bot->getRace());
     placeholders["%my_level"] = std::to_string(bot->GetLevel());
@@ -151,73 +155,66 @@ bool BroadcastHelper::BroadcastLootingItem(PlayerbotAI* botAI, Player* bot, Item
     switch (proto->Quality)
     {
         case ITEM_QUALITY_POOR:
-            if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceLootingItemPoor)
+            if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <=
+                sPlayerbotAIConfig.BroadcastChanceLootingItemPoor)
             {
                 return BroadcastToChannelWithGlobalChance(
-                    botAI,
-                    PlayerbotTextMgr::instance().GetBotText("broadcast_looting_item_poor", placeholders),
-                    { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
-                );
+                    botAI, PlayerbotTextMgr::instance().GetBotText("broadcast_looting_item_poor", placeholders),
+                    {{TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100}});
             }
             break;
         case ITEM_QUALITY_NORMAL:
-            if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceLootingItemNormal)
+            if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <=
+                sPlayerbotAIConfig.BroadcastChanceLootingItemNormal)
             {
                 return BroadcastToChannelWithGlobalChance(
-                    botAI,
-                    PlayerbotTextMgr::instance().GetBotText("broadcast_looting_item_normal", placeholders),
-                    { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
-                );
+                    botAI, PlayerbotTextMgr::instance().GetBotText("broadcast_looting_item_normal", placeholders),
+                    {{TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100}});
             }
             break;
         case ITEM_QUALITY_UNCOMMON:
-            if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceLootingItemUncommon)
+            if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <=
+                sPlayerbotAIConfig.BroadcastChanceLootingItemUncommon)
             {
                 return BroadcastToChannelWithGlobalChance(
-                    botAI,
-                    PlayerbotTextMgr::instance().GetBotText("broadcast_looting_item_uncommon", placeholders),
-                    { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
-                );
+                    botAI, PlayerbotTextMgr::instance().GetBotText("broadcast_looting_item_uncommon", placeholders),
+                    {{TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100}});
             }
             break;
         case ITEM_QUALITY_RARE:
-            if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceLootingItemRare)
+            if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <=
+                sPlayerbotAIConfig.BroadcastChanceLootingItemRare)
             {
                 return BroadcastToChannelWithGlobalChance(
-                    botAI,
-                    PlayerbotTextMgr::instance().GetBotText("broadcast_looting_item_rare", placeholders),
-                    { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
-                );
+                    botAI, PlayerbotTextMgr::instance().GetBotText("broadcast_looting_item_rare", placeholders),
+                    {{TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100}});
             }
             break;
         case ITEM_QUALITY_EPIC:
-            if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceLootingItemEpic)
+            if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <=
+                sPlayerbotAIConfig.BroadcastChanceLootingItemEpic)
             {
                 return BroadcastToChannelWithGlobalChance(
-                    botAI,
-                    PlayerbotTextMgr::instance().GetBotText("broadcast_looting_item_epic", placeholders),
-                    { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
-                );
+                    botAI, PlayerbotTextMgr::instance().GetBotText("broadcast_looting_item_epic", placeholders),
+                    {{TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100}});
             }
             break;
         case ITEM_QUALITY_LEGENDARY:
-            if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceLootingItemLegendary)
+            if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <=
+                sPlayerbotAIConfig.BroadcastChanceLootingItemLegendary)
             {
                 return BroadcastToChannelWithGlobalChance(
-                    botAI,
-                    PlayerbotTextMgr::instance().GetBotText("broadcast_looting_item_legendary", placeholders),
-                    { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
-                );
+                    botAI, PlayerbotTextMgr::instance().GetBotText("broadcast_looting_item_legendary", placeholders),
+                    {{TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100}});
             }
             break;
         case ITEM_QUALITY_ARTIFACT:
-            if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceLootingItemArtifact)
+            if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <=
+                sPlayerbotAIConfig.BroadcastChanceLootingItemArtifact)
             {
                 return BroadcastToChannelWithGlobalChance(
-                    botAI,
-                    PlayerbotTextMgr::instance().GetBotText("broadcast_looting_item_artifact", placeholders),
-                    { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
-                );
+                    botAI, PlayerbotTextMgr::instance().GetBotText("broadcast_looting_item_artifact", placeholders),
+                    {{TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100}});
             }
             break;
         default:
@@ -237,31 +234,34 @@ bool BroadcastHelper::BroadcastQuestAccepted(PlayerbotAI* botAI, Player* bot, Qu
         placeholders["%quest_link"] = botAI->GetChatHelper()->FormatQuest(quest);
         AreaTableEntry const* current_area = botAI->GetCurrentArea();
         AreaTableEntry const* current_zone = botAI->GetCurrentZone();
-        placeholders["%area_name"] = current_area ? PlayerbotAI::GetLocalizedAreaName(current_area) : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
-        placeholders["%zone_name"] = current_zone ? PlayerbotAI::GetLocalizedAreaName(current_zone) : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
+        placeholders["%area_name"] = current_area ? PlayerbotAI::GetLocalizedAreaName(current_area)
+                                                  : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
+        placeholders["%zone_name"] = current_zone ? PlayerbotAI::GetLocalizedAreaName(current_zone)
+                                                  : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
         placeholders["%my_class"] = botAI->GetChatHelper()->FormatClass(bot->getClass());
         placeholders["%my_race"] = botAI->GetChatHelper()->FormatRace(bot->getRace());
         placeholders["%my_level"] = std::to_string(bot->GetLevel());
 
         return BroadcastToChannelWithGlobalChance(
-            botAI,
-            PlayerbotTextMgr::instance().GetBotText("broadcast_quest_accepted_generic", placeholders),
-            { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
-        );
+            botAI, PlayerbotTextMgr::instance().GetBotText("broadcast_quest_accepted_generic", placeholders),
+            {{TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100}});
     }
 
     return false;
 }
 
-bool BroadcastHelper::BroadcastQuestUpdateAddKill(PlayerbotAI* botAI, Player* bot, Quest const* quest, uint32 availableCount, uint32 requiredCount, std::string obectiveName)
+bool BroadcastHelper::BroadcastQuestUpdateAddKill(PlayerbotAI* botAI, Player* bot, Quest const* quest,
+                                                  uint32 availableCount, uint32 requiredCount, std::string obectiveName)
 {
     if (!sPlayerbotAIConfig.EnableBroadcasts)
         return false;
     std::map<std::string, std::string> placeholders;
     AreaTableEntry const* current_area = botAI->GetCurrentArea();
     AreaTableEntry const* current_zone = botAI->GetCurrentZone();
-    placeholders["%area_name"] = current_area ? PlayerbotAI::GetLocalizedAreaName(current_area) : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
-    placeholders["%zone_name"] = current_zone ? PlayerbotAI::GetLocalizedAreaName(current_zone) : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
+    placeholders["%area_name"] = current_area ? PlayerbotAI::GetLocalizedAreaName(current_area)
+                                              : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
+    placeholders["%zone_name"] = current_zone ? PlayerbotAI::GetLocalizedAreaName(current_zone)
+                                              : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
     placeholders["%quest_link"] = botAI->GetChatHelper()->FormatQuest(quest);
     placeholders["%quest_obj_name"] = obectiveName;
     placeholders["%my_class"] = botAI->GetChatHelper()->FormatClass(bot->getClass());
@@ -270,39 +270,43 @@ bool BroadcastHelper::BroadcastQuestUpdateAddKill(PlayerbotAI* botAI, Player* bo
     placeholders["%quest_obj_available"] = std::to_string(availableCount);
     placeholders["%quest_obj_required"] = std::to_string(requiredCount);
     placeholders["%quest_obj_missing"] = std::to_string(requiredCount - std::min(availableCount, requiredCount));
-    placeholders["%quest_obj_full_formatted"] = botAI->GetChatHelper()->FormatQuestObjective(obectiveName, availableCount, requiredCount);
+    placeholders["%quest_obj_full_formatted"] =
+        botAI->GetChatHelper()->FormatQuestObjective(obectiveName, availableCount, requiredCount);
 
-    if (availableCount < requiredCount
-        && urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceQuestUpdateObjectiveProgress)
+    if (availableCount < requiredCount && urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <=
+                                              sPlayerbotAIConfig.BroadcastChanceQuestUpdateObjectiveProgress)
     {
         return BroadcastToChannelWithGlobalChance(
             botAI,
             PlayerbotTextMgr::instance().GetBotText("broadcast_quest_update_add_kill_objective_progress", placeholders),
-            { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
-        );
+            {{TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100}});
     }
-    else if (availableCount == requiredCount
-        && urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceQuestUpdateObjectiveCompleted)
+    else if (availableCount == requiredCount && urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <=
+                                                    sPlayerbotAIConfig.BroadcastChanceQuestUpdateObjectiveCompleted)
     {
         return BroadcastToChannelWithGlobalChance(
             botAI,
-            PlayerbotTextMgr::instance().GetBotText("broadcast_quest_update_add_kill_objective_completed", placeholders),
-            { {TO_YELL, 10}, {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
-        );
+            PlayerbotTextMgr::instance().GetBotText("broadcast_quest_update_add_kill_objective_completed",
+                                                    placeholders),
+            {{TO_YELL, 10}, {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100}});
     }
 
     return false;
 }
 
-bool BroadcastHelper::BroadcastQuestUpdateAddItem(PlayerbotAI* botAI, Player* bot, Quest const* quest, uint32 availableCount, uint32 requiredCount, ItemTemplate const* proto)
+bool BroadcastHelper::BroadcastQuestUpdateAddItem(PlayerbotAI* botAI, Player* bot, Quest const* quest,
+                                                  uint32 availableCount, uint32 requiredCount,
+                                                  ItemTemplate const* proto)
 {
     if (!sPlayerbotAIConfig.EnableBroadcasts)
         return false;
     std::map<std::string, std::string> placeholders;
     AreaTableEntry const* current_area = botAI->GetCurrentArea();
     AreaTableEntry const* current_zone = botAI->GetCurrentZone();
-    placeholders["%area_name"] = current_area ? PlayerbotAI::GetLocalizedAreaName(current_area) : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
-    placeholders["%zone_name"] = current_zone ? PlayerbotAI::GetLocalizedAreaName(current_zone) : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
+    placeholders["%area_name"] = current_area ? PlayerbotAI::GetLocalizedAreaName(current_area)
+                                              : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
+    placeholders["%zone_name"] = current_zone ? PlayerbotAI::GetLocalizedAreaName(current_zone)
+                                              : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
     placeholders["%quest_link"] = botAI->GetChatHelper()->FormatQuest(quest);
     std::string itemLinkFormatted = botAI->GetChatHelper()->FormatItem(proto);
     placeholders["%item_link"] = itemLinkFormatted;
@@ -312,25 +316,25 @@ bool BroadcastHelper::BroadcastQuestUpdateAddItem(PlayerbotAI* botAI, Player* bo
     placeholders["%quest_obj_available"] = std::to_string(availableCount);
     placeholders["%quest_obj_required"] = std::to_string(requiredCount);
     placeholders["%quest_obj_missing"] = std::to_string(requiredCount - std::min(availableCount, requiredCount));
-    placeholders["%quest_obj_full_formatted"] = botAI->GetChatHelper()->FormatQuestObjective(itemLinkFormatted, availableCount, requiredCount);
+    placeholders["%quest_obj_full_formatted"] =
+        botAI->GetChatHelper()->FormatQuestObjective(itemLinkFormatted, availableCount, requiredCount);
 
-    if (availableCount < requiredCount
-        && urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceQuestUpdateObjectiveProgress)
+    if (availableCount < requiredCount && urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <=
+                                              sPlayerbotAIConfig.BroadcastChanceQuestUpdateObjectiveProgress)
     {
         return BroadcastToChannelWithGlobalChance(
             botAI,
             PlayerbotTextMgr::instance().GetBotText("broadcast_quest_update_add_item_objective_progress", placeholders),
-            { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
-        );
+            {{TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100}});
     }
-    else if (availableCount == requiredCount
-        && urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceQuestUpdateObjectiveCompleted)
+    else if (availableCount == requiredCount && urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <=
+                                                    sPlayerbotAIConfig.BroadcastChanceQuestUpdateObjectiveCompleted)
     {
         return BroadcastToChannelWithGlobalChance(
             botAI,
-            PlayerbotTextMgr::instance().GetBotText("broadcast_quest_update_add_item_objective_completed", placeholders),
-            { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
-        );
+            PlayerbotTextMgr::instance().GetBotText("broadcast_quest_update_add_item_objective_completed",
+                                                    placeholders),
+            {{TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100}});
     }
 
     return false;
@@ -340,23 +344,24 @@ bool BroadcastHelper::BroadcastQuestUpdateFailedTimer(PlayerbotAI* botAI, Player
 {
     if (!sPlayerbotAIConfig.EnableBroadcasts)
         return false;
-    if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceQuestUpdateFailedTimer)
+    if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <=
+        sPlayerbotAIConfig.BroadcastChanceQuestUpdateFailedTimer)
     {
         std::map<std::string, std::string> placeholders;
         placeholders["%quest_link"] = botAI->GetChatHelper()->FormatQuest(quest);
         AreaTableEntry const* current_area = botAI->GetCurrentArea();
         AreaTableEntry const* current_zone = botAI->GetCurrentZone();
-        placeholders["%area_name"] = current_area ? PlayerbotAI::GetLocalizedAreaName(current_area) : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
-        placeholders["%zone_name"] = current_zone ? PlayerbotAI::GetLocalizedAreaName(current_zone) : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
+        placeholders["%area_name"] = current_area ? PlayerbotAI::GetLocalizedAreaName(current_area)
+                                                  : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
+        placeholders["%zone_name"] = current_zone ? PlayerbotAI::GetLocalizedAreaName(current_zone)
+                                                  : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
         placeholders["%my_class"] = botAI->GetChatHelper()->FormatClass(bot->getClass());
         placeholders["%my_race"] = botAI->GetChatHelper()->FormatRace(bot->getRace());
         placeholders["%my_level"] = std::to_string(bot->GetLevel());
 
         return BroadcastToChannelWithGlobalChance(
-            botAI,
-            PlayerbotTextMgr::instance().GetBotText("broadcast_quest_update_failed_timer", placeholders),
-            { {TO_YELL, 10}, {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
-        );
+            botAI, PlayerbotTextMgr::instance().GetBotText("broadcast_quest_update_failed_timer", placeholders),
+            {{TO_YELL, 10}, {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100}});
     }
 
     return false;
@@ -372,17 +377,17 @@ bool BroadcastHelper::BroadcastQuestUpdateComplete(PlayerbotAI* botAI, Player* b
         placeholders["%quest_link"] = botAI->GetChatHelper()->FormatQuest(quest);
         AreaTableEntry const* current_area = botAI->GetCurrentArea();
         AreaTableEntry const* current_zone = botAI->GetCurrentZone();
-        placeholders["%area_name"] = current_area ? PlayerbotAI::GetLocalizedAreaName(current_area) : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
-        placeholders["%zone_name"] = current_zone ? PlayerbotAI::GetLocalizedAreaName(current_zone) : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
+        placeholders["%area_name"] = current_area ? PlayerbotAI::GetLocalizedAreaName(current_area)
+                                                  : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
+        placeholders["%zone_name"] = current_zone ? PlayerbotAI::GetLocalizedAreaName(current_zone)
+                                                  : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
         placeholders["%my_class"] = botAI->GetChatHelper()->FormatClass(bot->getClass());
         placeholders["%my_race"] = botAI->GetChatHelper()->FormatRace(bot->getRace());
         placeholders["%my_level"] = std::to_string(bot->GetLevel());
 
         return BroadcastToChannelWithGlobalChance(
-            botAI,
-            PlayerbotTextMgr::instance().GetBotText("broadcast_quest_update_complete", placeholders),
-            { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
-        );
+            botAI, PlayerbotTextMgr::instance().GetBotText("broadcast_quest_update_complete", placeholders),
+            {{TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100}});
     }
 
     return false;
@@ -398,17 +403,17 @@ bool BroadcastHelper::BroadcastQuestTurnedIn(PlayerbotAI* botAI, Player* bot, Qu
         placeholders["%quest_link"] = botAI->GetChatHelper()->FormatQuest(quest);
         AreaTableEntry const* current_area = botAI->GetCurrentArea();
         AreaTableEntry const* current_zone = botAI->GetCurrentZone();
-        placeholders["%area_name"] = current_area ? PlayerbotAI::GetLocalizedAreaName(current_area) : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
-        placeholders["%zone_name"] = current_zone ? PlayerbotAI::GetLocalizedAreaName(current_zone) : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
+        placeholders["%area_name"] = current_area ? PlayerbotAI::GetLocalizedAreaName(current_area)
+                                                  : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
+        placeholders["%zone_name"] = current_zone ? PlayerbotAI::GetLocalizedAreaName(current_zone)
+                                                  : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
         placeholders["%my_class"] = botAI->GetChatHelper()->FormatClass(bot->getClass());
         placeholders["%my_race"] = botAI->GetChatHelper()->FormatRace(bot->getRace());
         placeholders["%my_level"] = std::to_string(bot->GetLevel());
 
         return BroadcastToChannelWithGlobalChance(
-            botAI,
-            PlayerbotTextMgr::instance().GetBotText("broadcast_quest_turned_in", placeholders),
-            { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
-        );
+            botAI, PlayerbotTextMgr::instance().GetBotText("broadcast_quest_turned_in", placeholders),
+            {{TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100}});
     }
 
     return false;
@@ -422,27 +427,27 @@ bool BroadcastHelper::BroadcastCreatureKill(PlayerbotAI* botAI, Player* bot, Cre
     placeholders["%victim_name"] = creature->GetName();
     AreaTableEntry const* current_area = botAI->GetCurrentArea();
     AreaTableEntry const* current_zone = botAI->GetCurrentZone();
-    placeholders["%area_name"] = current_area ? PlayerbotAI::GetLocalizedAreaName(current_area) : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
-    placeholders["%zone_name"] = current_zone ? PlayerbotAI::GetLocalizedAreaName(current_zone) : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
+    placeholders["%area_name"] = current_area ? PlayerbotAI::GetLocalizedAreaName(current_area)
+                                              : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
+    placeholders["%zone_name"] = current_zone ? PlayerbotAI::GetLocalizedAreaName(current_zone)
+                                              : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
     placeholders["%victim_level"] = std::to_string(creature->GetLevel());
     placeholders["%my_class"] = botAI->GetChatHelper()->FormatClass(bot->getClass());
     placeholders["%my_race"] = botAI->GetChatHelper()->FormatRace(bot->getRace());
     placeholders["%my_level"] = std::to_string(bot->GetLevel());
 
-    //if ((creature->IsElite() && !creature->GetMap()->IsDungeon())
-    //if creature->IsWorldBoss()
-    //if creature->GetLevel() > DEFAULT_MAX_LEVEL + 1
-    //if creature->GetLevel() > bot->GetLevel() + 4
+    // if ((creature->IsElite() && !creature->GetMap()->IsDungeon())
+    // if creature->IsWorldBoss()
+    // if creature->GetLevel() > DEFAULT_MAX_LEVEL + 1
+    // if creature->GetLevel() > bot->GetLevel() + 4
 
     if (creature->IsPet())
     {
         if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceKillPet)
         {
             return BroadcastToChannelWithGlobalChance(
-                botAI,
-                PlayerbotTextMgr::instance().GetBotText("broadcast_killed_pet", placeholders),
-                { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
-            );
+                botAI, PlayerbotTextMgr::instance().GetBotText("broadcast_killed_pet", placeholders),
+                {{TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100}});
         }
     }
     else
@@ -450,63 +455,55 @@ bool BroadcastHelper::BroadcastCreatureKill(PlayerbotAI* botAI, Player* bot, Cre
         switch (creature->GetCreatureTemplate()->rank)
         {
             case CREATURE_ELITE_NORMAL:
-                if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceKillNormal)
+                if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <=
+                    sPlayerbotAIConfig.BroadcastChanceKillNormal)
                 {
                     return BroadcastToChannelWithGlobalChance(
-                        botAI,
-                        PlayerbotTextMgr::instance().GetBotText("broadcast_killed_normal", placeholders),
-                        { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
-                    );
+                        botAI, PlayerbotTextMgr::instance().GetBotText("broadcast_killed_normal", placeholders),
+                        {{TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100}});
                 }
                 break;
             case CREATURE_ELITE_ELITE:
                 if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceKillElite)
                 {
                     return BroadcastToChannelWithGlobalChance(
-                        botAI,
-                        PlayerbotTextMgr::instance().GetBotText("broadcast_killed_elite", placeholders),
-                        { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
-                    );
+                        botAI, PlayerbotTextMgr::instance().GetBotText("broadcast_killed_elite", placeholders),
+                        {{TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100}});
                 }
                 break;
             case CREATURE_ELITE_RAREELITE:
-                if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceKillRareelite)
+                if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <=
+                    sPlayerbotAIConfig.BroadcastChanceKillRareelite)
                 {
                     return BroadcastToChannelWithGlobalChance(
-                        botAI,
-                        PlayerbotTextMgr::instance().GetBotText("broadcast_killed_rareelite", placeholders),
-                        { {TO_YELL, 10}, {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
-                    );
+                        botAI, PlayerbotTextMgr::instance().GetBotText("broadcast_killed_rareelite", placeholders),
+                        {{TO_YELL, 10}, {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100}});
                 }
                 break;
             case CREATURE_ELITE_WORLDBOSS:
-                if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceKillWorldboss)
+                if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <=
+                    sPlayerbotAIConfig.BroadcastChanceKillWorldboss)
                 {
                     return BroadcastToChannelWithGlobalChance(
-                        botAI,
-                        PlayerbotTextMgr::instance().GetBotText("broadcast_killed_worldboss", placeholders),
-                        { {TO_YELL, 10}, {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
-                    );
+                        botAI, PlayerbotTextMgr::instance().GetBotText("broadcast_killed_worldboss", placeholders),
+                        {{TO_YELL, 10}, {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100}});
                 }
                 break;
             case CREATURE_ELITE_RARE:
                 if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceKillRare)
                 {
                     return BroadcastToChannelWithGlobalChance(
-                        botAI,
-                        PlayerbotTextMgr::instance().GetBotText("broadcast_killed_rare", placeholders),
-                        { {TO_YELL, 10}, {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
-                    );
+                        botAI, PlayerbotTextMgr::instance().GetBotText("broadcast_killed_rare", placeholders),
+                        {{TO_YELL, 10}, {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100}});
                 }
                 break;
             case CREATURE_UNKNOWN:
-                if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceKillUnknown)
+                if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <=
+                    sPlayerbotAIConfig.BroadcastChanceKillUnknown)
                 {
                     return BroadcastToChannelWithGlobalChance(
-                        botAI,
-                        PlayerbotTextMgr::instance().GetBotText("broadcast_killed_unknown", placeholders),
-                        { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
-                    );
+                        botAI, PlayerbotTextMgr::instance().GetBotText("broadcast_killed_unknown", placeholders),
+                        {{TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100}});
                 }
                 break;
             default:
@@ -532,16 +529,16 @@ bool BroadcastHelper::BroadcastPlayerKill(PlayerbotAI* botAI, Player* bot, Playe
     placeholders["%victim_name"] = victim->GetName();
     placeholders["%victim_level"] = std::to_string(victim->GetLevel());
     placeholders["%victim_class"] = botAI->GetChatHelper()->FormatClass(victim->getClass());
-    placeholders["%area_name"] = area ? PlayerbotAI::GetLocalizedAreaName(area) : texts.GetBotText("string_unknown_area");
-    placeholders["%zone_name"] = zone ? PlayerbotAI::GetLocalizedAreaName(zone) : texts.GetBotText("string_unknown_area");
+    placeholders["%area_name"] =
+        area ? PlayerbotAI::GetLocalizedAreaName(area) : texts.GetBotText("string_unknown_area");
+    placeholders["%zone_name"] =
+        zone ? PlayerbotAI::GetLocalizedAreaName(zone) : texts.GetBotText("string_unknown_area");
     placeholders["%my_class"] = botAI->GetChatHelper()->FormatClass(bot->getClass());
     placeholders["%my_race"] = botAI->GetChatHelper()->FormatRace(bot->getRace());
     placeholders["%my_level"] = std::to_string(bot->GetLevel());
     return BroadcastToChannelWithGlobalChance(
-        botAI,
-        texts.GetBotText("broadcast_killed_player", placeholders),
-        { {TO_WORLD_DEFENSE, 50}, {TO_LOCAL_DEFENSE, 50}, {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
-    );
+        botAI, texts.GetBotText("broadcast_killed_player", placeholders),
+        {{TO_WORLD_DEFENSE, 50}, {TO_LOCAL_DEFENSE, 50}, {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100}});
 }
 
 bool BroadcastHelper::BroadcastLevelup(PlayerbotAI* botAI, Player* bot)
@@ -553,38 +550,34 @@ bool BroadcastHelper::BroadcastLevelup(PlayerbotAI* botAI, Player* bot)
     std::map<std::string, std::string> placeholders;
     AreaTableEntry const* current_area = botAI->GetCurrentArea();
     AreaTableEntry const* current_zone = botAI->GetCurrentZone();
-    placeholders["%area_name"] = current_area ? PlayerbotAI::GetLocalizedAreaName(current_area) : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
-    placeholders["%zone_name"] = current_zone ? PlayerbotAI::GetLocalizedAreaName(current_zone) : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
+    placeholders["%area_name"] = current_area ? PlayerbotAI::GetLocalizedAreaName(current_area)
+                                              : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
+    placeholders["%zone_name"] = current_zone ? PlayerbotAI::GetLocalizedAreaName(current_zone)
+                                              : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
     placeholders["%my_class"] = botAI->GetChatHelper()->FormatClass(bot->getClass());
     placeholders["%my_race"] = botAI->GetChatHelper()->FormatRace(bot->getRace());
     placeholders["%my_level"] = std::to_string(level);
 
-    if (level == sPlayerbotAIConfig.RandomBotMaxLevel
-        && urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceLevelupMaxLevel)
+    if (level == sPlayerbotAIConfig.RandomBotMaxLevel &&
+        urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceLevelupMaxLevel)
     {
         return BroadcastToChannelWithGlobalChance(
-            botAI,
-            PlayerbotTextMgr::instance().GetBotText("broadcast_levelup_max_level", placeholders),
-            { {TO_GUILD, 30}, {TO_WORLD, 90}, {TO_GENERAL, 100} }
-        );
+            botAI, PlayerbotTextMgr::instance().GetBotText("broadcast_levelup_max_level", placeholders),
+            {{TO_GUILD, 30}, {TO_WORLD, 90}, {TO_GENERAL, 100}});
     }
     // It's divisible by 10
-    else if (level % 10 == 0
-        && urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceLevelupTenX)
+    else if (level % 10 == 0 &&
+             urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceLevelupTenX)
     {
         return BroadcastToChannelWithGlobalChance(
-            botAI,
-            PlayerbotTextMgr::instance().GetBotText("broadcast_levelup_10x", placeholders),
-            { {TO_GUILD, 50}, {TO_WORLD, 90}, {TO_GENERAL, 100} }
-        );
+            botAI, PlayerbotTextMgr::instance().GetBotText("broadcast_levelup_10x", placeholders),
+            {{TO_GUILD, 50}, {TO_WORLD, 90}, {TO_GENERAL, 100}});
     }
     else if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceLevelupGeneric)
     {
         return BroadcastToChannelWithGlobalChance(
-            botAI,
-            PlayerbotTextMgr::instance().GetBotText("broadcast_levelup_generic", placeholders),
-            { {TO_GUILD, 90}, {TO_WORLD, 90}, {TO_GENERAL, 100} }
-        );
+            botAI, PlayerbotTextMgr::instance().GetBotText("broadcast_levelup_generic", placeholders),
+            {{TO_GUILD, 90}, {TO_WORLD, 90}, {TO_GENERAL, 100}});
     }
 
     return false;
@@ -626,7 +619,8 @@ bool BroadcastHelper::BroadcastGuildMemberDemotion(PlayerbotAI* botAI, Player* /
     return false;
 }
 
-bool BroadcastHelper::BroadcastGuildGroupOrRaidInvite(PlayerbotAI* botAI, Player* /* bot */, Player* player, Group* group)
+bool BroadcastHelper::BroadcastGuildGroupOrRaidInvite(PlayerbotAI* botAI, Player* /* bot */, Player* player,
+                                                      Group* group)
 {
     if (!sPlayerbotAIConfig.EnableBroadcasts)
         return false;
@@ -634,10 +628,12 @@ bool BroadcastHelper::BroadcastGuildGroupOrRaidInvite(PlayerbotAI* botAI, Player
     placeholders["%name"] = player->GetName();
     AreaTableEntry const* current_area = botAI->GetCurrentArea();
     AreaTableEntry const* current_zone = botAI->GetCurrentZone();
-    placeholders["%area_name"] = current_area ? PlayerbotAI::GetLocalizedAreaName(current_area) : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
-    placeholders["%zone_name"] = current_zone ? PlayerbotAI::GetLocalizedAreaName(current_zone) : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
+    placeholders["%area_name"] = current_area ? PlayerbotAI::GetLocalizedAreaName(current_area)
+                                              : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
+    placeholders["%zone_name"] = current_zone ? PlayerbotAI::GetLocalizedAreaName(current_zone)
+                                              : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
 
-    //TODO move texts to sql!
+    // TODO move texts to sql!
     if (group && group->isRaidGroup())
     {
         if (urand(0, 3))
@@ -648,7 +644,8 @@ bool BroadcastHelper::BroadcastGuildGroupOrRaidInvite(PlayerbotAI* botAI, Player
         else
         {
             return botAI->SayToGuild(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "Hey %name I'm raiding in %zone_name do you wan to join me?", "Hey %name I'm raiding in %zone_name do you want to join me?", placeholders));
+                "Hey %name I'm raiding in %zone_name do you wan to join me?",
+                "Hey %name I'm raiding in %zone_name do you want to join me?", placeholders));
         }
     }
     else
@@ -662,14 +659,16 @@ bool BroadcastHelper::BroadcastGuildGroupOrRaidInvite(PlayerbotAI* botAI, Player
         else
         {
             return botAI->SayToGuild(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "Hey %name do you want join my group? I'm heading for %zone_name", "Hey %name do you want join my group? I'm heading for %zone_name", placeholders));
+                "Hey %name do you want join my group? I'm heading for %zone_name",
+                "Hey %name do you want join my group? I'm heading for %zone_name", placeholders));
         }
     }
 
     return false;
 }
 
-bool BroadcastHelper::BroadcastSuggestInstance(PlayerbotAI* botAI, std::vector<std::string>& allowedInstances, Player* bot)
+bool BroadcastHelper::BroadcastSuggestInstance(PlayerbotAI* botAI, std::vector<std::string>& allowedInstances,
+                                               Player* bot)
 {
     if (!sPlayerbotAIConfig.EnableBroadcasts)
         return false;
@@ -679,7 +678,7 @@ bool BroadcastHelper::BroadcastSuggestInstance(PlayerbotAI* botAI, std::vector<s
         placeholders["%my_role"] = ChatHelper::FormatClass(bot, AiFactory::GetPlayerSpecTab(bot));
 
         std::ostringstream itemout;
-        //itemout << "|c00b000b0" << allowedInstances[urand(0, allowedInstances.size() - 1)] << "|r";
+        // itemout << "|c00b000b0" << allowedInstances[urand(0, allowedInstances.size() - 1)] << "|r";
         itemout << allowedInstances[urand(0, allowedInstances.size() - 1)];
         placeholders["%instance_name"] = itemout.str();
 
@@ -688,10 +687,13 @@ bool BroadcastHelper::BroadcastSuggestInstance(PlayerbotAI* botAI, std::vector<s
         placeholders["%my_level"] = std::to_string(bot->GetLevel());
 
         return BroadcastToChannelWithGlobalChance(
-            botAI,
-            PlayerbotTextMgr::instance().GetBotText("suggest_instance", placeholders),
-            { {TO_SAY_CITY, 50}, {TO_YELL_CITY, 10}, {TO_LOOKING_FOR_GROUP, 50}, {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
-        );
+            botAI, PlayerbotTextMgr::instance().GetBotText("suggest_instance", placeholders),
+            {{TO_SAY_CITY, 50},
+             {TO_YELL_CITY, 10},
+             {TO_LOOKING_FOR_GROUP, 50},
+             {TO_GUILD, 50},
+             {TO_WORLD, 50},
+             {TO_GENERAL, 100}});
     }
 
     return false;
@@ -703,7 +705,6 @@ bool BroadcastHelper::BroadcastSuggestQuest(PlayerbotAI* botAI, std::vector<uint
         return false;
     if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceSuggestQuest)
     {
-
         int index = rand() % quests.size();
 
         Quest const* quest = sObjectMgr->GetQuestTemplate(quests[index]);
@@ -717,10 +718,13 @@ bool BroadcastHelper::BroadcastSuggestQuest(PlayerbotAI* botAI, std::vector<uint
         placeholders["%my_level"] = std::to_string(bot->GetLevel());
 
         return BroadcastToChannelWithGlobalChance(
-            botAI,
-            PlayerbotTextMgr::instance().GetBotText("suggest_quest", placeholders),
-            { {TO_SAY_CITY, 50}, {TO_YELL_CITY, 10}, {TO_LOOKING_FOR_GROUP, 50}, {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
-        );
+            botAI, PlayerbotTextMgr::instance().GetBotText("suggest_quest", placeholders),
+            {{TO_SAY_CITY, 50},
+             {TO_YELL_CITY, 10},
+             {TO_LOOKING_FOR_GROUP, 50},
+             {TO_GUILD, 50},
+             {TO_WORLD, 50},
+             {TO_GENERAL, 100}});
     }
 
     return false;
@@ -732,7 +736,6 @@ bool BroadcastHelper::BroadcastSuggestGrindMaterials(PlayerbotAI* botAI, std::st
         return false;
     if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceSuggestGrindMaterials)
     {
-
         std::map<std::string, std::string> placeholders;
         placeholders["%my_role"] = ChatHelper::FormatClass(bot, AiFactory::GetPlayerSpecTab(bot));
         placeholders["%category"] = item;
@@ -742,30 +745,36 @@ bool BroadcastHelper::BroadcastSuggestGrindMaterials(PlayerbotAI* botAI, std::st
         placeholders["%my_level"] = std::to_string(bot->GetLevel());
 
         return BroadcastToChannelWithGlobalChance(
-            botAI,
-            PlayerbotTextMgr::instance().GetBotText("suggest_trade", placeholders),
-            { {TO_SAY_CITY, 50}, {TO_YELL_CITY, 10}, {TO_TRADE, 50}, {TO_LOOKING_FOR_GROUP, 50}, {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
-        );
+            botAI, PlayerbotTextMgr::instance().GetBotText("suggest_trade", placeholders),
+            {{TO_SAY_CITY, 50},
+             {TO_YELL_CITY, 10},
+             {TO_TRADE, 50},
+             {TO_LOOKING_FOR_GROUP, 50},
+             {TO_GUILD, 50},
+             {TO_WORLD, 50},
+             {TO_GENERAL, 100}});
     }
 
     return false;
 }
 
-bool BroadcastHelper::BroadcastSuggestGrindReputation(PlayerbotAI* botAI, std::vector<std::string> levels, std::vector<std::string> allowedFactions, Player* bot)
+bool BroadcastHelper::BroadcastSuggestGrindReputation(PlayerbotAI* botAI, std::vector<std::string> levels,
+                                                      std::vector<std::string> allowedFactions, Player* bot)
 {
     if (!sPlayerbotAIConfig.EnableBroadcasts)
         return false;
-    if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceSuggestGrindReputation)
+    if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <=
+        sPlayerbotAIConfig.BroadcastChanceSuggestGrindReputation)
     {
-
         std::map<std::string, std::string> placeholders;
         placeholders["%my_role"] = ChatHelper::FormatClass(bot, AiFactory::GetPlayerSpecTab(bot));
         placeholders["%rep_level"] = levels[urand(0, 2)];
-        std::ostringstream rnd; rnd << urand(1, 5) << "K";
+        std::ostringstream rnd;
+        rnd << urand(1, 5) << "K";
         placeholders["%rndK"] = rnd.str();
 
         std::ostringstream itemout;
-        //itemout << "|c004040b0" << allowedFactions[urand(0, allowedFactions.size() - 1)] << "|r";
+        // itemout << "|c004040b0" << allowedFactions[urand(0, allowedFactions.size() - 1)] << "|r";
         itemout << allowedFactions[urand(0, allowedFactions.size() - 1)];
         placeholders["%faction"] = itemout.str();
 
@@ -774,22 +783,25 @@ bool BroadcastHelper::BroadcastSuggestGrindReputation(PlayerbotAI* botAI, std::v
         placeholders["%my_level"] = std::to_string(bot->GetLevel());
 
         return BroadcastToChannelWithGlobalChance(
-            botAI,
-            PlayerbotTextMgr::instance().GetBotText("suggest_faction", placeholders),
-            { {TO_SAY_CITY, 50}, {TO_YELL_CITY, 10}, {TO_LOOKING_FOR_GROUP, 50}, {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
-        );
+            botAI, PlayerbotTextMgr::instance().GetBotText("suggest_faction", placeholders),
+            {{TO_SAY_CITY, 50},
+             {TO_YELL_CITY, 10},
+             {TO_LOOKING_FOR_GROUP, 50},
+             {TO_GUILD, 50},
+             {TO_WORLD, 50},
+             {TO_GENERAL, 100}});
     }
 
     return false;
 }
 
-bool BroadcastHelper::BroadcastSuggestSell(PlayerbotAI* botAI, ItemTemplate const* proto, uint32 count, uint32 price, Player* bot)
+bool BroadcastHelper::BroadcastSuggestSell(PlayerbotAI* botAI, ItemTemplate const* proto, uint32 count, uint32 price,
+                                           Player* bot)
 {
     if (!sPlayerbotAIConfig.EnableBroadcasts)
         return false;
     if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceSuggestSell)
     {
-
         std::map<std::string, std::string> placeholders;
         placeholders["%item_link"] = botAI->GetChatHelper()->FormatItem(proto, 0);
         placeholders["%item_formatted_link"] = botAI->GetChatHelper()->FormatItem(proto, count);
@@ -801,10 +813,8 @@ bool BroadcastHelper::BroadcastSuggestSell(PlayerbotAI* botAI, ItemTemplate cons
         placeholders["%my_level"] = std::to_string(bot->GetLevel());
 
         return BroadcastToChannelWithGlobalChance(
-            botAI,
-            PlayerbotTextMgr::instance().GetBotText("suggest_sell", placeholders),
-            { {TO_SAY_CITY, 50}, {TO_YELL_CITY, 10}, {TO_TRADE, 90}, {TO_GENERAL, 100} }
-        );
+            botAI, PlayerbotTextMgr::instance().GetBotText("suggest_sell", placeholders),
+            {{TO_SAY_CITY, 50}, {TO_YELL_CITY, 10}, {TO_TRADE, 90}, {TO_GENERAL, 100}});
     }
 
     return false;
@@ -821,17 +831,17 @@ bool BroadcastHelper::BroadcastSuggestSomething(PlayerbotAI* botAI, Player* bot)
 
         AreaTableEntry const* current_area = botAI->GetCurrentArea();
         AreaTableEntry const* current_zone = botAI->GetCurrentZone();
-        placeholders["%area_name"] = current_area ? PlayerbotAI::GetLocalizedAreaName(current_area) : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
-        placeholders["%zone_name"] = current_zone ? PlayerbotAI::GetLocalizedAreaName(current_zone) : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
+        placeholders["%area_name"] = current_area ? PlayerbotAI::GetLocalizedAreaName(current_area)
+                                                  : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
+        placeholders["%zone_name"] = current_zone ? PlayerbotAI::GetLocalizedAreaName(current_zone)
+                                                  : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
         placeholders["%my_class"] = botAI->GetChatHelper()->FormatClass(bot->getClass());
         placeholders["%my_race"] = botAI->GetChatHelper()->FormatRace(bot->getRace());
         placeholders["%my_level"] = std::to_string(bot->GetLevel());
 
         return BroadcastToChannelWithGlobalChance(
-            botAI,
-            PlayerbotTextMgr::instance().GetBotText("suggest_something", placeholders),
-            { {TO_SAY, 70}, {TO_YELL, 10}, {TO_GUILD, 10}, {TO_WORLD, 70}, {TO_GENERAL, 100} }
-        );
+            botAI, PlayerbotTextMgr::instance().GetBotText("suggest_something", placeholders),
+            {{TO_SAY, 70}, {TO_YELL, 10}, {TO_GUILD, 10}, {TO_WORLD, 70}, {TO_GENERAL, 100}});
     }
 
     return false;
@@ -843,27 +853,29 @@ bool BroadcastHelper::BroadcastSuggestSomethingToxic(PlayerbotAI* botAI, Player*
         return false;
     if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceSuggestSomethingToxic)
     {
-        //items
+        // items
         std::vector<Item*> botItems = botAI->GetInventoryAndEquippedItems();
 
         std::map<std::string, std::string> placeholders;
 
-        placeholders["%random_inventory_item_link"] = botItems.size() > 0 ? botAI->GetChatHelper()->FormatItem(botItems[rand() % botItems.size()]->GetTemplate()) : PlayerbotTextMgr::instance().GetBotText("string_empty_link");
+        placeholders["%random_inventory_item_link"] =
+            botItems.size() > 0 ? botAI->GetChatHelper()->FormatItem(botItems[rand() % botItems.size()]->GetTemplate())
+                                : PlayerbotTextMgr::instance().GetBotText("string_empty_link");
 
         placeholders["%my_role"] = ChatHelper::FormatClass(bot, AiFactory::GetPlayerSpecTab(bot));
         AreaTableEntry const* current_area = botAI->GetCurrentArea();
         AreaTableEntry const* current_zone = botAI->GetCurrentZone();
-        placeholders["%area_name"] = current_area ? PlayerbotAI::GetLocalizedAreaName(current_area) : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
-        placeholders["%zone_name"] = current_zone ? PlayerbotAI::GetLocalizedAreaName(current_zone) : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
+        placeholders["%area_name"] = current_area ? PlayerbotAI::GetLocalizedAreaName(current_area)
+                                                  : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
+        placeholders["%zone_name"] = current_zone ? PlayerbotAI::GetLocalizedAreaName(current_zone)
+                                                  : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
         placeholders["%my_class"] = botAI->GetChatHelper()->FormatClass(bot->getClass());
         placeholders["%my_race"] = botAI->GetChatHelper()->FormatRace(bot->getRace());
         placeholders["%my_level"] = std::to_string(bot->GetLevel());
 
         return BroadcastToChannelWithGlobalChance(
-            botAI,
-            PlayerbotTextMgr::instance().GetBotText("suggest_something_toxic", placeholders),
-            { {TO_SAY, 70}, {TO_YELL, 10}, {TO_GUILD, 10}, {TO_WORLD, 70}, {TO_GENERAL, 100} }
-        );
+            botAI, PlayerbotTextMgr::instance().GetBotText("suggest_something_toxic", placeholders),
+            {{TO_SAY, 70}, {TO_YELL, 10}, {TO_GUILD, 10}, {TO_WORLD, 70}, {TO_GENERAL, 100}});
     }
 
     return false;
@@ -875,7 +887,7 @@ bool BroadcastHelper::BroadcastSuggestToxicLinks(PlayerbotAI* botAI, Player* bot
         return false;
     if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceSuggestToxicLinks)
     {
-        //quests
+        // quests
         std::vector<uint32> incompleteQuests;
         for (uint16 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
         {
@@ -888,15 +900,17 @@ bool BroadcastHelper::BroadcastSuggestToxicLinks(PlayerbotAI* botAI, Player* bot
                 incompleteQuests.push_back(questId);
         }
 
-        //items
+        // items
         std::vector<Item*> botItems = botAI->GetInventoryAndEquippedItems();
 
-        //spells
+        // spells
         //?
 
         std::map<std::string, std::string> placeholders;
 
-        placeholders["%random_inventory_item_link"] = botItems.size() > 0 ? botAI->GetChatHelper()->FormatItem(botItems[rand() % botItems.size()]->GetTemplate()) : PlayerbotTextMgr::instance().GetBotText("string_empty_link");
+        placeholders["%random_inventory_item_link"] =
+            botItems.size() > 0 ? botAI->GetChatHelper()->FormatItem(botItems[rand() % botItems.size()]->GetTemplate())
+                                : PlayerbotTextMgr::instance().GetBotText("string_empty_link");
         placeholders["%prefix"] = sPlayerbotAIConfig.ToxicLinksPrefix;
 
         if (incompleteQuests.size() > 0)
@@ -912,17 +926,17 @@ bool BroadcastHelper::BroadcastSuggestToxicLinks(PlayerbotAI* botAI, Player* bot
         placeholders["%my_role"] = ChatHelper::FormatClass(bot, AiFactory::GetPlayerSpecTab(bot));
         AreaTableEntry const* current_area = botAI->GetCurrentArea();
         AreaTableEntry const* current_zone = botAI->GetCurrentZone();
-        placeholders["%area_name"] = current_area ? PlayerbotAI::GetLocalizedAreaName(current_area) : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
-        placeholders["%zone_name"] = current_zone ? PlayerbotAI::GetLocalizedAreaName(current_zone) : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
+        placeholders["%area_name"] = current_area ? PlayerbotAI::GetLocalizedAreaName(current_area)
+                                                  : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
+        placeholders["%zone_name"] = current_zone ? PlayerbotAI::GetLocalizedAreaName(current_zone)
+                                                  : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
         placeholders["%my_class"] = botAI->GetChatHelper()->FormatClass(bot->getClass());
         placeholders["%my_race"] = botAI->GetChatHelper()->FormatRace(bot->getRace());
         placeholders["%my_level"] = std::to_string(bot->GetLevel());
 
         return BroadcastToChannelWithGlobalChance(
-            botAI,
-            PlayerbotTextMgr::instance().GetBotText("suggest_toxic_links", placeholders),
-            { {TO_SAY, 70}, {TO_YELL, 10}, {TO_GUILD, 10}, {TO_WORLD, 70}, {TO_GENERAL, 100} }
-        );
+            botAI, PlayerbotTextMgr::instance().GetBotText("suggest_toxic_links", placeholders),
+            {{TO_SAY, 70}, {TO_YELL, 10}, {TO_GUILD, 10}, {TO_WORLD, 70}, {TO_GENERAL, 100}});
     }
 
     return false;
@@ -939,10 +953,8 @@ bool BroadcastHelper::BroadcastSuggestThunderfury(PlayerbotAI* botAI, Player* bo
         placeholders["%thunderfury_link"] = GET_PLAYERBOT_AI(bot)->GetChatHelper()->FormatItem(thunderfuryProto);
 
         return BroadcastToChannelWithGlobalChance(
-            botAI,
-            PlayerbotTextMgr::instance().GetBotText("thunderfury_spam", placeholders),
-            { {TO_SAY, 70}, {TO_YELL, 10}, {TO_WORLD, 70}, {TO_GENERAL, 100} }
-        );
+            botAI, PlayerbotTextMgr::instance().GetBotText("thunderfury_spam", placeholders),
+            {{TO_SAY, 70}, {TO_YELL, 10}, {TO_WORLD, 70}, {TO_GENERAL, 100}});
     }
 
     return false;

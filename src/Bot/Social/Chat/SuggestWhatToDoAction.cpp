@@ -22,26 +22,80 @@ namespace
 using LevelsByName = std::vector<std::pair<std::string, uint8>>;
 
 LevelsByName const FACTIONS = {
-    {"Argent Dawn", 60}, {"Bloodsail Buccaneers", 40}, {"Brood of Nozdormu", 60}, {"Cenarion Circle", 55},
-    {"Darkmoon Faire", 20}, {"Hydraxian Waterlords", 60}, {"Ravenholdt", 20}, {"Thorium Brotherhood", 40},
-    {"Timbermaw Hold", 50}, {"Wintersaber Trainers", 50}, {"Booty Bay", 30}, {"Everlook", 40}, {"Gadgetzan", 50},
-    {"Ratchet", 20}, {"Ashtongue Deathsworn", 70}, {"Cenarion Expedition", 62}, {"The Consortium", 65},
-    {"Honor Hold", 66}, {"Keepers of Time", 68}, {"Netherwing", 65}, {"Ogri'la", 65}, {"The Scale of the Sands", 65},
-    {"Sporeggar", 65}, {"Tranquillien", 10}, {"The Violet Eye", 70}, {"Argent Crusade", 75}, {"Ashen Verdict", 75},
-    {"The Kalu'ak", 72}, {"Kirin Tor", 75}, {"Knights of the Ebon Blade", 77}, {"The Sons of Hodir", 78},
+    {"Argent Dawn", 60},
+    {"Bloodsail Buccaneers", 40},
+    {"Brood of Nozdormu", 60},
+    {"Cenarion Circle", 55},
+    {"Darkmoon Faire", 20},
+    {"Hydraxian Waterlords", 60},
+    {"Ravenholdt", 20},
+    {"Thorium Brotherhood", 40},
+    {"Timbermaw Hold", 50},
+    {"Wintersaber Trainers", 50},
+    {"Booty Bay", 30},
+    {"Everlook", 40},
+    {"Gadgetzan", 50},
+    {"Ratchet", 20},
+    {"Ashtongue Deathsworn", 70},
+    {"Cenarion Expedition", 62},
+    {"The Consortium", 65},
+    {"Honor Hold", 66},
+    {"Keepers of Time", 68},
+    {"Netherwing", 65},
+    {"Ogri'la", 65},
+    {"The Scale of the Sands", 65},
+    {"Sporeggar", 65},
+    {"Tranquillien", 10},
+    {"The Violet Eye", 70},
+    {"Argent Crusade", 75},
+    {"Ashen Verdict", 75},
+    {"The Kalu'ak", 72},
+    {"Kirin Tor", 75},
+    {"Knights of the Ebon Blade", 77},
+    {"The Sons of Hodir", 78},
     {"The Wyrmrest Accord", 77},
 };
 
 LevelsByName const INSTANCES = {
-    {"Ragefire Chasm", 15}, {"Deadmines", 18}, {"Wailing Caverns", 18}, {"Shadowfang Keep", 25},
-    {"Blackfathom Deeps", 20}, {"Stockade", 20}, {"Gnomeregan", 35}, {"Razorfen Kraul", 35}, {"Maraudon", 50},
-    {"Scarlet Monastery", 40}, {"Uldaman", 45}, {"Dire Maul", 58}, {"Scholomance", 59}, {"Razorfen Downs", 40},
-    {"Stratholme", 59}, {"Zul'Farrak", 45}, {"Blackrock Depths", 55}, {"Temple of Atal'Hakkar", 55},
-    {"Lower Blackrock Spire", 57}, {"Hellfire Citadel", 65}, {"Coilfang Reservoir", 65}, {"Auchindoun", 65},
-    {"Caverns of Time", 68}, {"Tempest Keep", 69}, {"Magister's Terrace", 70}, {"Utgarde Keep", 75},
-    {"The Nexus", 75}, {"Ahn'kahet: The Old Kingdom", 75}, {"Azjol-Nerub", 75}, {"Drak'Tharon Keep", 75},
-    {"Violet Hold", 80}, {"Gundrak", 77}, {"Halls of Stone", 77}, {"Halls of Lightning", 77}, {"Oculus", 77},
-    {"Utgarde Pinnacle", 77}, {"Trial of the Champion", 80}, {"Forge of Souls", 80}, {"Pit of Saron", 80},
+    {"Ragefire Chasm", 15},
+    {"Deadmines", 18},
+    {"Wailing Caverns", 18},
+    {"Shadowfang Keep", 25},
+    {"Blackfathom Deeps", 20},
+    {"Stockade", 20},
+    {"Gnomeregan", 35},
+    {"Razorfen Kraul", 35},
+    {"Maraudon", 50},
+    {"Scarlet Monastery", 40},
+    {"Uldaman", 45},
+    {"Dire Maul", 58},
+    {"Scholomance", 59},
+    {"Razorfen Downs", 40},
+    {"Stratholme", 59},
+    {"Zul'Farrak", 45},
+    {"Blackrock Depths", 55},
+    {"Temple of Atal'Hakkar", 55},
+    {"Lower Blackrock Spire", 57},
+    {"Hellfire Citadel", 65},
+    {"Coilfang Reservoir", 65},
+    {"Auchindoun", 65},
+    {"Caverns of Time", 68},
+    {"Tempest Keep", 69},
+    {"Magister's Terrace", 70},
+    {"Utgarde Keep", 75},
+    {"The Nexus", 75},
+    {"Ahn'kahet: The Old Kingdom", 75},
+    {"Azjol-Nerub", 75},
+    {"Drak'Tharon Keep", 75},
+    {"Violet Hold", 80},
+    {"Gundrak", 77},
+    {"Halls of Stone", 77},
+    {"Halls of Lightning", 77},
+    {"Oculus", 77},
+    {"Utgarde Pinnacle", 77},
+    {"Trial of the Champion", 80},
+    {"Forge of Souls", 80},
+    {"Pit of Saron", 80},
     {"Halls of Reflection", 80},
 };
 
@@ -84,8 +138,7 @@ std::vector<uint32> const& GetCraftingReagents()
 }
 }  // namespace
 
-SuggestWhatToDoAction::SuggestWhatToDoAction(PlayerbotAI* botAI, std::string const name)
-    : InventoryAction{botAI, name}
+SuggestWhatToDoAction::SuggestWhatToDoAction(PlayerbotAI* botAI, std::string const name) : InventoryAction{botAI, name}
 {
     suggestions.push_back(std::bind(&SuggestWhatToDoAction::specificQuest, this));
     suggestions.push_back(std::bind(&SuggestWhatToDoAction::grindReputation, this));
@@ -129,8 +182,7 @@ std::vector<uint32> SuggestWhatToDoAction::GetIncompletedQuests()
             continue;
 
         QuestStatus status = bot->GetQuestStatus(questId);
-        if ((status == QUEST_STATUS_INCOMPLETE || status == QUEST_STATUS_NONE) &&
-            sObjectMgr->GetQuestTemplate(questId))
+        if ((status == QUEST_STATUS_INCOMPLETE || status == QUEST_STATUS_NONE) && sObjectMgr->GetQuestTemplate(questId))
             result.push_back(questId);
     }
 
