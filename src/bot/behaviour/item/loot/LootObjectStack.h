@@ -64,6 +64,8 @@ public:
     /// True when the bot is within the server's interaction range for this target: the core
     /// creature range for corpses, or the gameobject's own type/display/spell based range.
     bool IsAtInteractDistance(Player* bot);
+    /// How far from the middle of a chest or another object a bot stands: beside it, not on it.
+    static float GetPlaceDistance(WorldObject const* object);
     /// Finds out again what the bot needs to open it.
     void Refresh(Player* bot, ObjectGuid guid);
     /// The body or object, or nullptr when it is gone.

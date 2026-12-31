@@ -1608,7 +1608,7 @@ bool NewRpgBaseAction::MoveWorldObjectTo(ObjectGuid guid, float distance, bool c
     // a wall. Pulling it ~2y inward keeps the bot comfortably in range and
     // on ground nearer where the object actually stands (so, walkable),
     // while staying clear of the object's own footprint.
-    float const ringDist = std::max(distance - 2.0f + (part - 0.5f), 2.5f);
+    float const ringDist = std::max({distance - 2.0f + (part - 0.5f), 2.5f, LootObject::GetPlaceDistance(object)});
 
     // LOS is a PREFERENCE, never a hard reject (reference parity: the
     // source only biases its angle choice by LOS and always produces a

@@ -2513,8 +2513,8 @@ bool MoveToLootAction::Execute(Event /*event*/)
     }
 
     // MoveNear adds the size of a creature. An object has none there, so the bot stood on top of it.
-    constexpr float OBJECT_SIZE = 1.5f;
-    return MoveNear(target, sPlayerbotAIConfig.ContactDistance + (target->IsGameObject() ? OBJECT_SIZE : 0.0f));
+    return MoveNear(target,
+                    target->IsGameObject() ? LootObject::GetPlaceDistance(target) : sPlayerbotAIConfig.ContactDistance);
 }
 
 bool SetFacingTargetAction::Execute(Event /*event*/)
