@@ -48,14 +48,11 @@ these folders: delete them when you do not need them any more.
 a portal to see its name.
 
 One folder in `travelnodes/` belongs to the nodes that come with the module. **New nodes for the module?** Put the new
-folder in its place, and write the name of the new one in `travelnodes/.gitignore`. Copy its `worldmap.svg` to
-`travelnodes/` too, and make a picture of it for the first page of the project. GitHub cannot show the large SVG itself:
+folder in its place, and write the name of the new one in `travelnodes/.gitignore`. Copy its `worldmap.svg` and
+`worldmap.webp` to `travelnodes/` too: the first page of the project shows them.
 
-```bash
-google-chrome --headless=new --hide-scrollbars --window-size=3600,1841 --force-device-scale-factor=2 \
-    --virtual-time-budget=20000 --screenshot=worldmap.png "file://$PWD/travelnodes/worldmap.svg"
-python3 -c "from PIL import Image; Image.open('worldmap.png').convert('RGB').save('travelnodes/worldmap.webp', quality=88)"
-```
+`worldmap.webp` is a photo of the world map, because GitHub cannot show the large SVG itself. The tool makes it when
+there is Chrome or Chromium on the computer. Without it you get everything else.
 
 | Option | What it does |
 |---|---|
@@ -92,6 +89,7 @@ server. Did you update the module? Start your server one time first: that brings
 | `ground.py` | Puts the land and the rooms together, from the pictures of the minimap. |
 | `model.py` | Draws an airship from its 3D model. |
 | `picture.py` | Writes a picture as an SVG file. |
+| `photo.py` | Takes a photo of the world map with Chrome, for the first page on GitHub. |
 | `client.py`, `mpq.py` | Read the files and the archives of the game client. |
 | `zones.csv` | The name of each zone, and the place for it. |
 | `borders.csv` | The lines between the zones, from the area of the ground in the `maps` of the server. |
