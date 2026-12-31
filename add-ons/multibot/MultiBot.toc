@@ -1,0 +1,67 @@
+## Interface: 30300
+## Version: 3.0.0
+## Title: MultiBot
+## Notes: User Interface for Playerbot
+## Author: Nico Löbbert
+## X-Contributors: Wishmaster117 aka TheWarlock
+## SavedVariablesPerCharacter: MultiBotSave
+## SavedVariables: MultiBotGlobalSave
+
+Core\MultiBot.lua
+
+# One file per language. To add one: copy enUS.lua, translate it, and add it here.
+Locales\enUS.lua
+Locales\deDE.lua
+Locales\esES.lua
+Locales\frFR.lua
+Locales\koKR.lua
+Locales\ruRU.lua
+Locales\zhCN.lua
+Locales\Locale.lua
+
+Data\Creatures1.lua
+Data\Creatures2.lua
+Data\Creatures3.lua
+Data\Creatures4.lua
+Data\PetFamilies.lua
+Data\Glyphs.lua
+Data\Graveyards.lua
+Data\Icons.lua
+Data\Items.lua
+Data\Talents.lua
+
+Core\Settings.lua
+Core\Timer.lua
+Core\Chat.lua
+Core\Button.lua
+Core\Frame.lua
+Core\Window.lua
+Core\Bots.lua
+
+UI\Dialog.lua
+UI\Controls.lua
+UI\Strategies.lua
+UI\BotBar.lua
+UI\Units.lua
+UI\BotWindow.lua
+UI\Inventory.lua
+UI\Spellbook.lua
+UI\TalentTree.lua
+UI\Glyphs.lua
+UI\Talents.lua
+UI\Builds.lua
+UI\Stats.lua
+UI\Pvp.lua
+UI\Quests.lua
+UI\Rewards.lua
+UI\Pets.lua
+UI\RaidPlanner.lua
+UI\Rtsc.lua
+UI\GameMaster.lua
+UI\Catalog.lua
+UI\Graveyards.lua
+UI\Options.lua
+UI\Minimap.lua
+UI\Bar.lua
+
+Core\Events.lua
