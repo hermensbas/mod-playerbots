@@ -18,7 +18,8 @@ Bots that play World of Warcraft (3.3.5a, Wrath of the Lich King) with you, on y
 This is a module for [AzerothCore](https://www.azerothcore.org). It needs **our own version** of AzerothCore, which you
 download in step 3. The normal AzerothCore does not work.
 
-**Read more:** [All commands](wiki/Playerbot-Commands.md) · [Buttons for them](add-ons/multibot/README.md) · [Wiki](wiki/Home.md) · [Code standard](#the-code-standard-rule-by-rule)
+**Read more:** [All commands](wiki/Playerbot-Commands.md) · [Buttons for them](add-ons/multibot/README.md) · [Wiki](wiki/Home.md) ·
+[World map](https://raw.githubusercontent.com/hermensbas/mod-playerbots/master/travelnodes/worldmap.webp) · [Code standard](#the-code-standard-rule-by-rule)
 
 <div align="center">
   <a href="https://raw.githubusercontent.com/hermensbas/mod-playerbots/master/travelnodes/worldmap.webp"><img src="travelnodes/worldmap.webp" alt="The world map with the ways that our bots know" width="700px"></a>
