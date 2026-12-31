@@ -142,7 +142,7 @@ A random bot that is not in your group listens only to `who`, `where`, `join`, `
 | `stay` | Stays here |
 | `free` | A bot of your group goes its own way, until you say something else |
 | `guard` | Guards this place: it fights around it and comes back after a fight. With `nc +grind` it also attacks what comes near by itself. `follow` ends it |
-| `flee` | Runs to you and ignores everything else |
+| `flee` | Runs to you and leaves every fight, until you say `follow`, `wander` or `attack` |
 | `runaway` | Runs from the enemy |
 | `summon` | Teleports to you |
 | `go <name>` or `go <x>,<y>` | Goes to an NPC, a player, an object, a `position` or a place near it. `go ?` shows where it is |
@@ -490,7 +490,7 @@ Bots choose the right ones by their talents, so most of the time you need none o
 
 | Write | It does |
 |---|---|
-| `co +passive` | Does nothing in a fight |
+| `co +passive` | Does nothing in a fight, until you say `attack` |
 | `co -cc` | No Polymorph and so on |
 | `co +focus` | Only one enemy, no spells that hit others |
 | `co +threat` | Takes care not to get the enemy |

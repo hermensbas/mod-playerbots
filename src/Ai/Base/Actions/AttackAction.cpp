@@ -60,6 +60,11 @@ bool AttackMyTargetAction::Execute(Event /*event*/)
         return false;
     }
 
+    // As for "tank attack": after "flee" a bot is passive, and casts only what takes no time.
+    for (BotState const state : {BOT_STATE_NON_COMBAT, BOT_STATE_COMBAT})
+        if (botAI->HasStrategy("passive", state) || botAI->HasStrategy("move from group", state))
+            botAI->ChangeStrategy("-passive,-move from group", state);
+
     botAI->GetAiObjectContext()->GetValue<GuidVector>("prioritized targets")->Set({guid});
     bool result = Attack(botAI->GetUnit(guid));
     if (result)
