@@ -439,7 +439,7 @@ bool KaelthasSunstriderRaidMemberIsMindControlledTrigger::IsActiveInEncounter()
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
-        if (member && member->HasAura(Id(TkSpells::SPELL_KAELTHAS_MIND_CONTROL)))
+        if (member && bot->IsInMap(member) && member->HasAura(Id(TkSpells::SPELL_KAELTHAS_MIND_CONTROL)))
             return true;
     }
 

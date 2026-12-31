@@ -222,7 +222,7 @@ bool IccAnyGroupMemberHasAura(Player* bot, uint32 spellId)
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
-        if (member && member->IsAlive() && member->HasAura(spellId))
+        if (member && bot->IsInMap(member) && member->IsAlive() && member->HasAura(spellId))
             return true;
     }
 

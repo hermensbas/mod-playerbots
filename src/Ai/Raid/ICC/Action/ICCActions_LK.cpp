@@ -1813,7 +1813,7 @@ bool IccLichKingAddsAction::Execute(Event /*event*/)
             for (GroupReference* itr = buffGroup->GetFirstMember(); itr; itr = itr->next())
             {
                 Player* member = itr->GetSource();
-                if (!member || !member->IsAlive() || !member->IsInWorld())
+                if (!member || !bot->IsInMap(member) || !member->IsAlive() || !member->IsInWorld())
                     continue;
 
                 IccApplyHeroicBuffToMember(member, true, true);

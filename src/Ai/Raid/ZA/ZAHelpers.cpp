@@ -93,7 +93,7 @@ Player* GetElectricalStormTarget(Player* bot)
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
-        if (member && member->HasAura(Id(ZaSpells::SPELL_ELECTRICAL_STORM)))
+        if (member && bot->IsInMap(member) && member->HasAura(Id(ZaSpells::SPELL_ELECTRICAL_STORM)))
             return member;
     }
 
@@ -303,7 +303,7 @@ Player* GetZuljinCreepingParalysisDispelTarget(Player* bot)
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
-        if (!member || !member->HasAura(Id(ZaSpells::SPELL_CREEPING_PARALYSIS)))
+        if (!member || !bot->IsInMap(member) || !member->HasAura(Id(ZaSpells::SPELL_CREEPING_PARALYSIS)))
             continue;
 
         float distance = bot->GetExactDist(member);

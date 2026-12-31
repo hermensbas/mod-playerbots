@@ -28,7 +28,7 @@ bool SgMajorityLostMysticBuffet(Player* bot, PlayerbotAI* botAI)
     for (GroupReference* itr = group->GetFirstMember(); itr != nullptr; itr = itr->next())
     {
         Player* member = itr->GetSource();
-        if (!member || !member->IsAlive())
+        if (!member || !bot->IsInMap(member) || !member->IsAlive())
             continue;
         ++total;
         if (!botAI->GetAura("mystic buffet", member))
@@ -419,7 +419,7 @@ bool IccSindragosaFrostBeaconAction::TryDropTombFlares(Unit const* boss)
     for (GroupReference* itr = group->GetFirstMember(); itr != nullptr; itr = itr->next())
     {
         Player* member = itr->GetSource();
-        if (!member || !member->IsAlive())
+        if (!member || !bot->IsInMap(member) || !member->IsAlive())
             continue;
         PlayerbotAI* memberAI = sPlayerbotsMgr.GetPlayerbotAI(member);
         if (!memberAI)
@@ -551,7 +551,7 @@ bool IccSindragosaFrostBeaconAction::HandleSupportActions()
         for (GroupReference* itr = group->GetFirstMember(); itr != nullptr; itr = itr->next())
         {
             Player* member = itr->GetSource();
-            if (!member || !member->IsAlive() || !PlayerbotAI::IsTank(member))
+            if (!member || !bot->IsInMap(member) || !member->IsAlive() || !PlayerbotAI::IsTank(member))
             {
                 continue;
             }
@@ -628,7 +628,7 @@ bool IccSindragosaFrostBeaconAction::HandleBeaconedPlayer(Unit const* boss)
     for (GroupReference* itr = group->GetFirstMember(); itr != nullptr; itr = itr->next())
     {
         Player* member = itr->GetSource();
-        if (member && member->IsAlive() && member->HasAura(SPELL_FROST_BEACON))
+        if (member && bot->IsInMap(member) && member->IsAlive() && member->HasAura(SPELL_FROST_BEACON))
             beaconedPlayers.push_back(member);
     }
 
