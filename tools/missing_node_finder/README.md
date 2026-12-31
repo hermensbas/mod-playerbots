@@ -36,7 +36,7 @@ python3 find_nodes.py /path/to/logs/Playerbots.log \
 
 | Option | Default | |
 |---|---|---|
-| `--size` | 1024 | The search size of the bots. `NAV_QUERY_NODES` in `src/Mgr/Move/BotPathGenerator.cpp` |
+| `--size` | 1024 | The search size of the bots. `NAV_QUERY_NODES` in `src/Mgr/Navigation/BotPathGenerator.cpp` |
 | `--top` | 40 | How many places, the worst ones first |
 | `--jobs` | 4 | How many searches at the same time |
 | `--navq` | `./navq` | The program that `build.sh` made |

@@ -382,6 +382,8 @@ public:
 
     // The area trigger of which this node is the entrance, or 0 (cmangos TravelNode::getAreaTriggerId).
     uint32 getAreaTriggerId();
+    // Whether a bot goes from here through this area trigger.
+    bool IsEntranceOf(uint32 areaTriggerId);
     // True when this node is the exit of the area trigger, or of any area trigger for 0.
     bool isAreaTriggerTarget(uint32 areaTriggerId = 0);
 
@@ -775,6 +777,8 @@ public:
         WorldPosition pos;
         // For a ship, an elevator or a tram: its stops have the node.
         uint32 ride = 0;
+        // For an entrance: its node can stand far from the middle of the area trigger.
+        uint32 trigger = 0;
     };
     // The creatures that get a node, for the generator and for the report.
     static std::vector<Place> GetNpcPlaces();
@@ -833,6 +837,7 @@ public:
     void generateWalkPathMap(uint32 mapId);
     void generateWalkPaths();
     void removeLowNodes(std::unordered_set<TravelNode*> const& oldNodes);
+    void RemoveNodesWithoutLinks();
     void removeUselessPaths();
     void calculatePathCosts();
     void generateTaxiPaths();
