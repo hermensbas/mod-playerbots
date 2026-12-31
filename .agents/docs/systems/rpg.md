@@ -65,7 +65,9 @@ quest, the trainer of a profession.
 - With a quest to do only within 1,000 yards (`RANGE_WITH_QUEST`). Full bags, broken gear, class spells and riding cannot
   wait.
 - At the place `DoBusinessWith` does the work, or the stop in the city (`NewRpgGoCity.cpp`).
-- **Not for the bots and characters of a player.** They only sell grey things and repair.
+- **Not for the bots and characters of a player.** They only sell grey things and repair. They give nothing to an NPC
+  that collects something (`WantsToHandOver`), unless their player opens its window, as in cmangos. A character of
+  `AlwaysOnlineAlts` also buys nothing.
 - **Nothing from nothing.** With the cheat "item" a random bot also crafts without materials, to look busy. What it does
   not use itself is gone at once (`itemForShow`, `SpellToCraftValue::IsForItself`), or it would be money from nothing.
 - After a change look at `rndbot stats`: quests per hour, and "With new spells at the trainer".

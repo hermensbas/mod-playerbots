@@ -791,7 +791,8 @@ bool NewRpgStatusUpdateAction::GoForDuel()
     NewRpgInfo& info = botAI->rpgInfo;
     NewRpgStatus const status = info.GetStatus();
     if ((status != RPG_DO_QUEST && status != RPG_DO_GATHER && status != RPG_DO_GRIND_NEAR && status != RPG_DO_REST) ||
-        info.only != RPG_STATUS_END || info.IsTraveling() || bot->IsMounted() || bot->GetTradeData())
+        info.only != RPG_STATUS_END || info.IsTraveling() || bot->IsMounted() || bot->GetTradeData() ||
+        NewRpgHelpers::HasOrder(botAI))
         return false;
 
     // Not all bots at once after the start.
