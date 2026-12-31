@@ -489,12 +489,6 @@ public:
     bool isUseful() override;
 };
 
-class CastDrainManaAction : public CastSpellAction
-{
-public:
-    CastDrainManaAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "drain mana") {}
-};
-
 SPELL_ACTION(CastWarlockDeathCoilAction, "death coil");
 
 class CastHowlOfTerrorAction : public CastSpellAction
@@ -601,14 +595,6 @@ public:
     bool isUseful() override;
 };
 
-class CastHellfireAction : public CastSpellAction
-{
-public:
-    CastHellfireAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "hellfire") {}
-    ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
-    bool isUseful() override;
-};
-
 class CastShadowflameAction : public CastSpellAction
 {
 public:
@@ -630,9 +616,4 @@ public:
     bool isUseful() override;
 };
 
-class ShadowCleaveAction : public CastMeleeSpellAction
-{
-public:
-    ShadowCleaveAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "shadow cleave") {}
-};
 #endif

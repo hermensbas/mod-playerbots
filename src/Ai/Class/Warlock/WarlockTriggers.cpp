@@ -74,7 +74,13 @@ bool WarlockConjuredItemTrigger::IsActive()
 
 bool OutOfSoulShardsTrigger::IsActive() { return GetSoulShardCount(botAI->GetBot()) == 0; }
 
-bool TooManySoulShardsTrigger::IsActive() { return GetSoulShardCount(botAI->GetBot()) >= 26; }
+// The warlock of a player keeps what it has.
+bool TooManySoulShardsTrigger::IsActive()
+{
+    constexpr uint32 MAX_SHARDS = 25;
+    return GetSoulShardCount(bot) > MAX_SHARDS &&
+           sPlayerbotAIConfig.IsInRandomAccountList(bot->GetSession()->GetAccountId());
+}
 
 bool SoulstoneTrigger::IsActive()
 {
@@ -88,7 +94,12 @@ bool SoulstoneTrigger::IsActive()
     return false;
 }
 
-bool OutOfSoulstoneTrigger::IsActive() { return GetSoulstoneCount(botAI->GetBot()) == 0; }
+bool OutOfSoulstoneTrigger::IsActive() { return !GetSoulstoneCount(bot) && GetSoulShardCount(bot); }
+
+bool DeathCoilInterruptTrigger::IsActive()
+{
+    return InterruptSpellTrigger::IsActive() && (GetTarget()->IsPlayer() || !bot->GetMap()->IsDungeon());
+}
 
 bool DemonArmorTrigger::IsActive()
 {
@@ -155,7 +166,8 @@ bool InfernoTrigger::IsActive()
     constexpr uint32 MIN_ENEMIES = 4;
     constexpr float BOSS_HEALTH = 35.0f;
     return (PlayerbotAI::IsBoss(target) && target->GetHealthPct() < BOSS_HEALTH) ||
-           HasEnoughAoeTargets(botAI, target->GetPosition(), RANGE, MIN_ENEMIES);
+           (HasEnoughAoeTargets(botAI, target->GetPosition(), RANGE, MIN_ENEMIES) &&
+            !IsSleeperNear(botAI, target->GetPosition(), RANGE));
 }
 
 bool LifeTapTrigger::IsActive()
@@ -181,7 +193,8 @@ bool LifeTapTrigger::IsActive()
 bool LifeTapGlyphBuffTrigger::IsActive()
 {
     // The buff is not worth the health of a bot without a healer.
-    if (!bot->GetGroup() && AI_VALUE2(uint8, "health", "self target") < sPlayerbotAIConfig.AlmostFullHealth)
+    if ((!bot->GetGroup() || bot->InBattleground()) &&
+        AI_VALUE2(uint8, "health", "self target") < sPlayerbotAIConfig.AlmostFullHealth)
         return false;
 
     constexpr uint32 SPELL_LIFE_TAP_GLYPH = 63320;
@@ -196,8 +209,8 @@ bool HasMoreMagicDamage(Unit const* target)
     // List of all spell IDs for Ebon Plague, Earth and Moon, and Curse of the Elements
     static const uint32 CurseOfTheElementsExclusiveDebuffs[] = {// Ebon Plague
                                                                 51735, 51734, 51726,
-                                                                // Earth and Moon
-                                                                48511, 48513, 48514,
+                                                                // Earth and Moon (on the enemy, not the talent)
+                                                                60431, 60432, 60433,
                                                                 // Curse of the Elements
                                                                 1490, 11721, 11722, 27228, 47865};
 

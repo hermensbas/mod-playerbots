@@ -148,6 +148,14 @@ public:
     bool IsActive() override;
 };
 
+/// The enemy runs away for three seconds. In a dungeon a creature would bring others back.
+class DeathCoilInterruptTrigger : public InterruptSpellTrigger
+{
+public:
+    DeathCoilInterruptTrigger(PlayerbotAI* botAI) : InterruptSpellTrigger(botAI, "death coil") {}
+    bool IsActive() override;
+};
+
 INTERRUPT_HEALER_TRIGGER(DeathCoilOnHealerTrigger, "death coil");
 INTERRUPT_HEALER_TRIGGER(SpellLockOnHealerTrigger, "spell lock");
 
