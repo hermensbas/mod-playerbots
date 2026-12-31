@@ -110,6 +110,7 @@
 
 class PlayerbotAI;
 
+// The names of all values that every class has.
 class ValueContext : public NamedObjectContext<UntypedValue>
 {
 public:

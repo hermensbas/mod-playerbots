@@ -12,6 +12,7 @@
 
 class PlayerbotAI;
 
+// The base for walking up to somebody, as near as needed.
 class ReachTargetAction : public MovementAction
 {
 public:
@@ -42,6 +43,7 @@ private:
     uint32 fails{0};
 };
 
+// A spell that brings the bot to its enemy, such as Charge.
 class CastReachTargetSpellAction : public CastSpellAction
 {
 public:
@@ -111,6 +113,7 @@ public:
     std::string const GetTargetName() override { return "party member for totem"; }
 };
 
+// The bot walks to the dead member that it wants to bring back to life.
 class ReachPartyMemberToResurrectAction : public ReachTargetAction
 {
 public:

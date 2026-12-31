@@ -74,6 +74,7 @@ struct FishingWeapons
     uint32 lastTry{0};
 };
 
+// The weapons that the bot puts back on after fishing.
 class FishingWeaponsValue : public ManualSetValue<FishingWeapons&>
 {
 public:
@@ -91,6 +92,7 @@ public:
     bool Calculate() override;
 };
 
+// Whether the bot can fish at this place now.
 class CanFishValue : public BoolCalculatedValue
 {
 public:
@@ -98,6 +100,7 @@ public:
     bool Calculate() override;
 };
 
+// Whether the line of the bot is in the water.
 class CanOpenFishingBobberValue : public BoolCalculatedValue
 {
 public:
@@ -105,6 +108,7 @@ public:
     bool Calculate() override;
 };
 
+// Whether the bot should put its weapons back on.
 class DoneFishingValue : public BoolCalculatedValue
 {
 public:

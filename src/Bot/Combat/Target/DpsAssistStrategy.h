@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// The bot chooses its enemy as a damage dealer.
 class DpsAssistStrategy : public NonCombatStrategy
 {
 public:
@@ -20,6 +21,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
+// The bot chooses its enemy for spells on an area.
 class DpsAoeStrategy : public NonCombatStrategy
 {
 public:

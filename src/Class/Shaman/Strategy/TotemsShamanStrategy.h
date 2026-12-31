@@ -230,6 +230,7 @@ public:
     std::string const getName() override { return "strength of earth"; }
 };
 
+// The earth totem of the shaman is Stoneskin Totem.
 class StoneskinTotemStrategy : public GenericShamanStrategy
 {
 public:
@@ -238,6 +239,7 @@ public:
     std::string const getName() override { return "stoneskin"; }
 };
 
+// The earth totem of the shaman is Tremor Totem.
 class EarthTotemStrategy : public GenericShamanStrategy
 {
 public:
@@ -246,6 +248,7 @@ public:
     std::string const getName() override { return "tremor"; }
 };
 
+// The earth totem of the shaman is Earthbind Totem.
 class EarthbindTotemStrategy : public GenericShamanStrategy
 {
 public:
@@ -263,6 +266,7 @@ public:
     std::string const getName() override { return "searing"; }
 };
 
+// The fire totem of the shaman is Magma Totem.
 class MagmaTotemStrategy : public GenericShamanStrategy
 {
 public:
@@ -271,6 +275,7 @@ public:
     std::string const getName() override { return "magma"; }
 };
 
+// The fire totem of the shaman is Flametongue Totem.
 class FlametongueTotemStrategy : public GenericShamanStrategy
 {
 public:
@@ -279,6 +284,7 @@ public:
     std::string const getName() override { return "flametongue"; }
 };
 
+// The fire totem of the shaman is Totem of Wrath, or another one before it knows that.
 class TotemOfWrathStrategy : public GenericShamanStrategy
 {
 public:
@@ -287,6 +293,7 @@ public:
     std::string const getName() override { return "wrath"; }
 };
 
+// The fire totem of the shaman is Frost Resistance Totem.
 class FrostResistanceTotemStrategy : public GenericShamanStrategy
 {
 public:
@@ -304,6 +311,7 @@ public:
     std::string const getName() override { return "healing stream"; }
 };
 
+// The water totem of the shaman is Mana Spring Totem.
 class ManaSpringTotemStrategy : public GenericShamanStrategy
 {
 public:
@@ -312,6 +320,7 @@ public:
     std::string const getName() override { return "mana spring"; }
 };
 
+// The water totem of the shaman is Cleansing Totem, or another one before it knows that.
 class CleansingTotemStrategy : public GenericShamanStrategy
 {
 public:
@@ -320,6 +329,7 @@ public:
     std::string const getName() override { return "cleansing"; }
 };
 
+// The water totem of the shaman is Fire Resistance Totem.
 class FireResistanceTotemStrategy : public GenericShamanStrategy
 {
 public:
@@ -337,6 +347,7 @@ public:
     std::string const getName() override { return "wrath of air"; }
 };
 
+// The air totem of the shaman is Windfury Totem, or another one before it knows that.
 class WindfuryTotemStrategy : public GenericShamanStrategy
 {
 public:
@@ -345,6 +356,7 @@ public:
     std::string const getName() override { return "windfury"; }
 };
 
+// The air totem of the shaman is Nature Resistance Totem.
 class NatureResistanceTotemStrategy : public GenericShamanStrategy
 {
 public:
@@ -353,6 +365,7 @@ public:
     std::string const getName() override { return "nature resistance"; }
 };
 
+// The air totem of the shaman is Grounding Totem.
 class GroundingTotemStrategy : public GenericShamanStrategy
 {
 public:

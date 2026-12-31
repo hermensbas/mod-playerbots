@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// With little mana: forbids heals that cost too much for what they do.
 class HealerAutoSaveManaMultiplier : public Multiplier
 {
 public:
@@ -19,6 +20,7 @@ public:
     float GetValue(Action* action) override;
 };
 
+// A healer saves its mana.
 class HealerAutoSaveManaStrategy : public Strategy
 {
 public:

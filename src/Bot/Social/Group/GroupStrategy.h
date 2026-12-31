@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// World bots invite each other, and leave when the group is no use any more.
 class GroupStrategy : public NonCombatStrategy
 {
 public:

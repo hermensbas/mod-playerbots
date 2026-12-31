@@ -322,6 +322,7 @@ bool PlayerbotGuildMgr::IsRealGuild(uint32 guildId)
     return leaderAccount && !sPlayerbotAIConfig.IsInRandomAccountList(leaderAccount);
 }
 
+// Checks the list of guilds every hour.
 class BotGuildCacheWorldScript : public WorldScript
 {
 public:

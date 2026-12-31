@@ -12,6 +12,7 @@
 class Player;
 class PlayerbotAI;
 
+// The order "leave": the bot leaves its group.
 class LeaveGroupAction : public Action
 {
 public:
@@ -22,6 +23,7 @@ public:
     virtual bool Leave();
 };
 
+// The bot leaves the group when its player does.
 class PartyCommandAction : public LeaveGroupAction
 {
 public:
@@ -30,6 +32,7 @@ public:
     bool Execute(Event event) override;
 };
 
+// Somebody threw the bot out of the group.
 class UninviteAction : public LeaveGroupAction
 {
 public:
@@ -38,6 +41,7 @@ public:
     bool Execute(Event event) override;
 };
 
+// The bot leaves a group that is no use to it any more.
 class LeaveFarAwayAction : public LeaveGroupAction
 {
 public:

@@ -28,6 +28,7 @@ private:
     uint32 _lastMove{0};
 };
 
+// The bot takes its fishing pole and casts the line.
 class FishAction : public Action
 {
 public:
@@ -45,6 +46,7 @@ private:
     uint32 _failedCasts{0};
 };
 
+// The bot pulls the fish out when the bobber moves.
 class UseFishingBobberAction : public Action
 {
 public:

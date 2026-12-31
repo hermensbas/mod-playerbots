@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// The bot uses potions and healthstones in need.
 class UsePotionsStrategy : public Strategy
 {
 public:

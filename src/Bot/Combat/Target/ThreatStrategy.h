@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// Forbids attacks that would take the enemy away from the tank.
 class ThreatMultiplier : public Multiplier
 {
 public:
@@ -19,6 +20,7 @@ public:
     float GetValue(Action* action) override;
 };
 
+// The bot takes care not to take the enemy away from the tank.
 class ThreatStrategy : public Strategy
 {
 public:
@@ -28,6 +30,7 @@ public:
     std::string const getName() override { return "threat"; }
 };
 
+// Forbids spells on an area.
 class FocusMultiplier : public Multiplier
 {
 public:
@@ -36,6 +39,7 @@ public:
     float GetValue(Action* action) override;
 };
 
+// The bot only attacks one enemy, and uses no spells on an area.
 class FocusStrategy : public Strategy
 {
 public:

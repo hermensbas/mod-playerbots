@@ -12,6 +12,7 @@
 class PlayerbotAI;
 class Unit;
 
+// Gives the bot the world buffs from the settings.
 class WorldBuffAction : public Action
 {
 public:

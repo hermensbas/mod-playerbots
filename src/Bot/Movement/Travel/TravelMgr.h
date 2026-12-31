@@ -383,6 +383,7 @@ private:
     std::vector<GameObjectData const*> data;
 };
 
+// A creature or an object together with its place.
 class GuidPosition : public ObjectGuid, public WorldPosition
 {
 public:
@@ -422,6 +423,7 @@ std::vector<std::pair<T, WorldPosition>> GetPosList(std::vector<T> oList)
     return retList;
 };
 
+// A way from one map to another, and how long it is.
 class mapTransfer
 {
 public:
@@ -465,6 +467,7 @@ private:
 class TravelMgr
 {
 public:
+    // An NPC and its place.
     struct NpcLocation
     {
         WorldLocation loc;
@@ -487,6 +490,7 @@ public:
         uint32 phaseMask = PHASEMASK_NORMAL;
     };
 
+    // A flight master: its place, its flight point, and who can see it.
     struct FlightMasterInfo
     {
         WorldPosition pos;
@@ -534,6 +538,7 @@ public:
         // Trainers, battlemasters, innkeepers and stables
         Other
     };
+    // A place in a city where bots like to be.
     struct CityPlace
     {
         CityPlaceType type;
@@ -654,6 +659,7 @@ private:
         uint32 team;
     };
 
+    // The lowest and the highest level of a zone.
     struct LevelBracket
     {
         uint32 low;
@@ -683,6 +689,7 @@ private:
     // Navigation caches
     std::map<uint32, FlightMasterInfo> allianceFlightMasterCache;
     std::map<uint32, FlightMasterInfo> hordeFlightMasterCache;
+    // A place where bots do not fly, because a creature shoots them down.
     struct NoFlyZone
     {
         WorldPosition pos;

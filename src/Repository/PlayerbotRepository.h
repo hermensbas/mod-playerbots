@@ -13,6 +13,7 @@
 #include <string>
 #include <vector>
 
+// Saves the strategies and settings of a bot, and loads them again.
 class PlayerbotRepository
 {
 public:

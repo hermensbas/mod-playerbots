@@ -9,6 +9,7 @@
 #include "ItemCountValue.h"
 #include "Playerbots.h"
 
+// Collects the items in the bags that give a buff.
 class FindBuffVisitor : public IterateItemsVisitor
 {
 public:

@@ -14,6 +14,7 @@
 class PlayerbotAI;
 class Unit;
 
+// The order "debug": shows an admin what a bot knows and does.
 class DebugAction : public Action
 {
 public:

@@ -33,6 +33,7 @@
 #include <unordered_set>
 #include <vector>
 
+// Keeps a bot from getting new gear two times at the same moment.
 class BotInitGuard
 {
 public:

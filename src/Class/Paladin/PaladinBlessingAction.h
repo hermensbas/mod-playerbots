@@ -31,6 +31,7 @@ public:
     PendingBlessing Plan();
 
 private:
+    // All members of one class, for the greater blessings.
     struct ClassGroup
     {
         uint8 cls = 0;

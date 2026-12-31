@@ -17,6 +17,7 @@ class Unit;
 
 #include "SharedDefines.h"
 
+// The base for actions with emotes.
 class EmoteActionBase : public Action
 {
 public:
@@ -35,6 +36,7 @@ protected:
     static std::map<std::string, uint32> textEmotes;
 };
 
+// The bot shows an emote, or answers one.
 class EmoteAction : public EmoteActionBase, public Qualified
 {
 public:
@@ -44,6 +46,7 @@ public:
     bool isUseful() override;
 };
 
+// The bot stands with somebody, as if they talk.
 class TalkAction : public EmoteActionBase
 {
 public:

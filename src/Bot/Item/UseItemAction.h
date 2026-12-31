@@ -17,6 +17,7 @@ class Unit;
 constexpr uint32 ITEM_HEARTHSTONE = 6948;
 constexpr uint32 ITEM_SCOURGESTONE = 40582;
 
+// The bot uses an item.
 class UseItemAction : public Action
 {
 public:
@@ -48,6 +49,7 @@ private:
     bool selfOnly;
 };
 
+// The bot uses an item when its spell is useful now.
 class UseSpellItemAction : public UseItemAction
 {
 public:
@@ -59,6 +61,7 @@ public:
     bool isUseful() override;
 };
 
+// The bot uses a healthstone.
 class UseHealthstoneAction : public UseItemAction
 {
 public:
@@ -85,6 +88,7 @@ private:
     time_t nextTime{0};
 };
 
+// The bot drinks a potion. Only one in each fight.
 class UsePotionAction : public UseItemAction
 {
 public:
@@ -96,12 +100,14 @@ public:
     bool isPossible() override;
 };
 
+// The bot drinks a healing potion.
 class UseHealingPotion : public UsePotionAction
 {
 public:
     UseHealingPotion(PlayerbotAI* botAI) : UsePotionAction(botAI, "healing potion") {}
 };
 
+// The bot drinks a mana potion.
 class UseManaPotion : public UsePotionAction
 {
 public:
@@ -124,6 +130,7 @@ private:
     Item* FindUsableBandage() const;
 };
 
+// The bot goes home with its hearthstone.
 class UseHearthStone : public UseItemAction
 {
 public:
@@ -134,6 +141,7 @@ public:
     bool isPossible() override;
 };
 
+// The bot learns from a recipe or a mount in its bags.
 class UseRandomRecipe : public UseItemAction
 {
 public:
@@ -144,6 +152,7 @@ public:
     bool isPossible() override;
 };
 
+// The bot uses an item that starts a quest.
 class UseStartQuestItem : public UseItemAction
 {
 public:

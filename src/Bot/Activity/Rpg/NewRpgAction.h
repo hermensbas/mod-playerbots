@@ -26,6 +26,7 @@
 class Player;
 struct GuildOrder;
 
+// The order "rpg status": shows or changes what the bot does by itself.
 class TellRpgStatusAction : public NewRpgBaseAction
 {
 public:
@@ -49,6 +50,7 @@ public:
     bool Execute(Event event) override;
 };
 
+// The order "rpg do quest": the bot does this quest by itself.
 class StartRpgDoQuestAction : public Action
 {
 public:
@@ -70,6 +72,7 @@ private:
     void TellQuests(Player* owner, std::string const& text, std::set<uint32> const& quests);
 };
 
+// The bot chooses what it does next, and when it stops with it.
 class NewRpgStatusUpdateAction : public NewRpgBaseAction
 {
 public:

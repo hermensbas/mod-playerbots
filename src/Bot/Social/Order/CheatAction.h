@@ -13,6 +13,7 @@ class PlayerbotAI;
 
 enum class BotCheatMask : uint32;
 
+// The order "cheat", only for game masters: which help the bot gets.
 class CheatAction : public Action
 {
 public:

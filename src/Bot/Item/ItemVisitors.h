@@ -25,6 +25,7 @@ enum IterateItemsMask : uint32
     ITERATE_ALL_ITEMS = 255
 };
 
+// The base for looking at each item of a bot, one after the other.
 class IterateItemsVisitor
 {
 public:
@@ -33,6 +34,7 @@ public:
     virtual bool Visit(Item* item) = 0;
 };
 
+// Collects the items that fit.
 class FindItemVisitor : public IterateItemsVisitor
 {
 public:
@@ -58,6 +60,7 @@ private:
     std::vector<Item*> result;
 };
 
+// Collects the items that fit, and that the bot can use.
 class FindUsableItemVisitor : public FindItemVisitor
 {
 public:
@@ -69,6 +72,7 @@ private:
     Player* bot;
 };
 
+// Is there a relic of this kind?
 class HasRelicBySubclassVisitor : public IterateItemsVisitor
 {
 public:
@@ -92,6 +96,7 @@ private:
     uint32 subClass;
 };
 
+// Collects items of this quality.
 class FindItemsByQualityVisitor : public IterateItemsVisitor
 {
 public:
@@ -121,6 +126,7 @@ private:
     std::vector<Item*> result;
 };
 
+// Collects items of this quality that the bot can give away.
 class FindItemsToTradeByQualityVisitor : public FindItemsByQualityVisitor
 {
 public:
@@ -137,6 +143,7 @@ public:
     }
 };
 
+// Collects items of this kind that the bot can give away.
 class FindItemsToTradeByClassVisitor : public IterateItemsVisitor
 {
 public:
@@ -234,6 +241,7 @@ private:
     std::vector<Item*> result;
 };
 
+// Counts one item.
 class QueryItemCountVisitor : public IterateItemsVisitor
 {
 public:
@@ -256,6 +264,7 @@ protected:
     uint32 itemId;
 };
 
+// Counts the items with this word in their name.
 class QueryNamedItemCountVisitor : public QueryItemCountVisitor
 {
 public:
@@ -276,6 +285,7 @@ private:
     std::string const name;
 };
 
+// Collects the items with this word in their name.
 class FindNamedItemVisitor : public FindItemVisitor
 {
 public:
@@ -290,6 +300,7 @@ private:
     std::string const name;
 };
 
+// Collects one item.
 class FindItemByIdVisitor : public FindItemVisitor
 {
 public:
@@ -301,6 +312,7 @@ private:
     uint32 id;
 };
 
+// Collects these items.
 class FindItemByIdsVisitor : public FindItemVisitor
 {
 public:
@@ -312,6 +324,7 @@ private:
     ItemIds ids;
 };
 
+// Counts how many there are of each item.
 class ListItemsVisitor : public IterateItemsVisitor
 {
 public:
@@ -333,6 +346,7 @@ public:
     }
 };
 
+// Collects all items.
 class CollectItemsVisitor : public IterateItemsVisitor
 {
 public:
@@ -347,6 +361,7 @@ public:
     }
 };
 
+// Counts the items of each quality.
 class ItemCountByQuality : public IterateItemsVisitor
 {
 public:
@@ -368,6 +383,7 @@ public:
     std::map<uint32, uint32> count;
 };
 
+// Collects potions with this effect.
 class FindPotionVisitor : public FindUsableItemVisitor
 {
 public:
@@ -379,6 +395,7 @@ private:
     uint32 effectId;
 };
 
+// Collects food or drinks.
 class FindFoodVisitor : public FindUsableItemVisitor
 {
 public:
@@ -399,6 +416,7 @@ private:
     bool conjured;
 };
 
+// Collects mounts.
 class FindMountVisitor : public FindUsableItemVisitor
 {
 public:
@@ -407,6 +425,7 @@ public:
     bool Accept(ItemTemplate const* proto) override;
 };
 
+// Collects small pets.
 class FindPetVisitor : public FindUsableItemVisitor
 {
 public:
@@ -415,6 +434,7 @@ public:
     bool Accept(ItemTemplate const* proto) override;
 };
 
+// Collects ammunition for this weapon.
 class FindAmmoVisitor : public FindUsableItemVisitor
 {
 public:
@@ -454,6 +474,7 @@ private:
     uint32 weaponType;
 };
 
+// Collects items of quests.
 class FindQuestItemVisitor : public FindUsableItemVisitor
 {
 public:
@@ -481,6 +502,7 @@ public:
     bool Accept(ItemTemplate const* proto) override { return proto->StartQuest != 0; }
 };
 
+// Collects recipes for this profession.
 class FindRecipeVisitor : public FindUsableItemVisitor
 {
 public:
@@ -552,6 +574,7 @@ private:
     ItemUsage usage;
 };
 
+// Collects the items with this word in their name that the bot can use.
 class FindUsableNamedItemVisitor : public FindUsableItemVisitor
 {
 public:

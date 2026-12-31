@@ -16,6 +16,7 @@
 class PlayerbotAI;
 class Unit;
 
+// The base for triggers that need an amount of something.
 class StatAvailable : public Trigger
 {
 public:
@@ -28,6 +29,7 @@ protected:
     int32 amount;
 };
 
+// The mana is below the value HighMana.
 class HighManaTrigger : public Trigger
 {
 public:
@@ -36,6 +38,7 @@ public:
     bool IsActive() override;
 };
 
+// The mana is above the value HighMana.
 class EnoughManaTrigger : public Trigger
 {
 public:
@@ -44,6 +47,7 @@ public:
     bool IsActive() override;
 };
 
+// The bot has at least this much rage.
 class RageAvailable : public StatAvailable
 {
 public:
@@ -52,24 +56,28 @@ public:
     bool IsActive() override;
 };
 
+// The bot has at least 20 rage.
 class LightRageAvailableTrigger : public RageAvailable
 {
 public:
     LightRageAvailableTrigger(PlayerbotAI* botAI) : RageAvailable(botAI, 20) {}
 };
 
+// The bot has at least 40 rage.
 class MediumRageAvailableTrigger : public RageAvailable
 {
 public:
     MediumRageAvailableTrigger(PlayerbotAI* botAI) : RageAvailable(botAI, 40) {}
 };
 
+// The bot has at least 60 rage.
 class HighRageAvailableTrigger : public RageAvailable
 {
 public:
     HighRageAvailableTrigger(PlayerbotAI* botAI) : RageAvailable(botAI, 60) {}
 };
 
+// The bot has at least this much energy.
 class EnergyAvailable : public StatAvailable
 {
 public:
@@ -78,18 +86,21 @@ public:
     bool IsActive() override;
 };
 
+// The bot has at least 40 energy.
 class MediumEnergyAvailableTrigger : public EnergyAvailable
 {
 public:
     MediumEnergyAvailableTrigger(PlayerbotAI* botAI) : EnergyAvailable(botAI, 40) {}
 };
 
+// The bot has at least 60 energy.
 class HighEnergyAvailableTrigger : public EnergyAvailable
 {
 public:
     HighEnergyAvailableTrigger(PlayerbotAI* botAI) : EnergyAvailable(botAI, 60) {}
 };
 
+// The bot has at least this many combo points on its enemy.
 class ComboPointsAvailableTrigger : public StatAvailable
 {
 public:
@@ -101,6 +112,7 @@ public:
     bool IsActive() override;
 };
 
+// There are enough combo points, and the enemy dies soon.
 class TargetWithComboPointsLowerHealTrigger : public ComboPointsAvailableTrigger
 {
 public:
@@ -114,6 +126,7 @@ private:
     float lifeTime;
 };
 
+// The bot has fewer combo points than this on its enemy.
 class ComboPointsNotFullTrigger : public StatAvailable
 {
 public:
@@ -125,6 +138,7 @@ public:
     bool IsActive() override;
 };
 
+// The creature that the bot fights attacks somebody else.
 class LoseAggroTrigger : public Trigger
 {
 public:
@@ -133,6 +147,7 @@ public:
     bool IsActive() override;
 };
 
+// The enemy attacks the bot.
 class HasAggroTrigger : public Trigger
 {
 public:
@@ -141,6 +156,7 @@ public:
     bool IsActive() override;
 };
 
+// The base for triggers about one spell: there is a target for it.
 class SpellTrigger : public Trigger
 {
 public:
@@ -157,6 +173,7 @@ protected:
     std::string spell;
 };
 
+// The bot can cast this spell on its target now.
 class SpellCanBeCastTrigger : public SpellTrigger
 {
 public:
@@ -165,6 +182,7 @@ public:
     bool IsActive() override;
 };
 
+// This spell is ready: it has no cooldown.
 class SpellNoCooldownTrigger : public SpellTrigger
 {
 public:
@@ -173,6 +191,7 @@ public:
     bool IsActive() override;
 };
 
+// This spell is not ready: it has a cooldown.
 class SpellCooldownTrigger : public SpellTrigger
 {
 public:
@@ -182,6 +201,7 @@ public:
     bool IsActive() override;
 };
 
+// The enemy casts something that the bot can interrupt.
 class InterruptSpellTrigger : public SpellTrigger
 {
 public:
@@ -199,6 +219,7 @@ public:
     bool IsActive() override;
 };
 
+// An enemy casts a spell at the bot that this spell can stop.
 class DeflectSpellTrigger : public SpellTrigger
 {
 public:
@@ -207,6 +228,7 @@ public:
     bool IsActive() override;
 };
 
+// At least this many enemies fight against the group.
 class AttackerCountTrigger : public Trigger
 {
 public:
@@ -223,6 +245,7 @@ protected:
     float distance;
 };
 
+// At least this many enemies attack the bot itself.
 class MyAttackerCountTrigger : public AttackerCountTrigger
 {
 public:
@@ -232,6 +255,7 @@ public:
     std::string const getName() override { return "my attacker count"; }
 };
 
+// Somebody attacks the bot itself.
 class BeingAttackedTrigger : public MyAttackerCountTrigger
 {
 public:
@@ -239,6 +263,7 @@ public:
     std::string const getName() override { return "being attacked"; }
 };
 
+// There is a main tank, but two enemies attack the bot, or it has nearly as much threat as the tank.
 class MediumThreatTrigger : public MyAttackerCountTrigger
 {
 public:
@@ -246,6 +271,7 @@ public:
     bool IsActive() override;
 };
 
+// The main tank has too little threat on the enemy.
 class LowTankThreatTrigger : public Trigger
 {
 public:
@@ -253,6 +279,7 @@ public:
     bool IsActive() override;
 };
 
+// At least this many enemies stand together, so a spell for an area is worth it.
 class AoeTrigger : public AttackerCountTrigger
 {
 public:
@@ -270,6 +297,7 @@ private:
     bool _hurts;
 };
 
+// The bot has no food.
 class NoFoodTrigger : public Trigger
 {
 public:
@@ -278,6 +306,7 @@ public:
     bool IsActive() override;
 };
 
+// The bot has nothing to drink.
 class NoDrinkTrigger : public Trigger
 {
 public:
@@ -286,12 +315,14 @@ public:
     bool IsActive() override;
 };
 
+// At least two enemies stand together.
 class LightAoeTrigger : public AoeTrigger
 {
 public:
     LightAoeTrigger(PlayerbotAI* botAI) : AoeTrigger(botAI, 2, 8.0f) {}
 };
 
+// At least three enemies stand together.
 class MediumAoeTrigger : public AoeTrigger
 {
 public:
@@ -314,6 +345,7 @@ public:
     bool IsActive() override;
 };
 
+// The bot does not have this buff, or it ends soon.
 class BuffTrigger : public SpellTrigger
 {
 public:
@@ -345,6 +377,7 @@ public:
     bool IsActive() override;
 };
 
+// Somebody in the group does not have this buff.
 class BuffOnPartyTrigger : public BuffTrigger
 {
 public:
@@ -358,6 +391,7 @@ public:
     std::string const getName() override { return spell + " on party"; }
 };
 
+// Somebody in the group needs protection.
 class ProtectPartyMemberTrigger : public Trigger
 {
 public:
@@ -367,6 +401,7 @@ public:
     bool IsActive() override;
 };
 
+// The bot has no target, and somebody attacks it.
 class NoAttackersTrigger : public Trigger
 {
 public:
@@ -375,6 +410,7 @@ public:
     bool IsActive() override;
 };
 
+// The bot has no enemy to fight.
 class NoTargetTrigger : public Trigger
 {
 public:
@@ -383,6 +419,7 @@ public:
     bool IsActive() override;
 };
 
+// The enemy of the bot is dead, gone or not allowed.
 class InvalidTargetTrigger : public Trigger
 {
 public:
@@ -391,6 +428,7 @@ public:
     bool IsActive() override;
 };
 
+// The enemy does not have this debuff, and lives long enough for it.
 class DebuffTrigger : public BuffTrigger
 {
 public:
@@ -408,6 +446,7 @@ protected:
     float needLifeTime;
 };
 
+// A boss does not have this debuff.
 class DebuffOnBossTrigger : public DebuffTrigger
 {
 public:
@@ -418,6 +457,7 @@ public:
     bool IsActive() override;
 };
 
+// One of the attackers does not have this debuff.
 class DebuffOnAttackerTrigger : public DebuffTrigger
 {
 public:
@@ -432,6 +472,7 @@ public:
     std::string const getName() override { return spell + " on attacker"; }
 };
 
+// One of the attackers near the bot does not have this debuff.
 class DebuffOnMeleeAttackerTrigger : public DebuffTrigger
 {
 public:
@@ -445,6 +486,7 @@ public:
     std::string const getName() override { return spell + " on attacker"; }
 };
 
+// The fight is hard enough for this strong buff, or the enemy is a player.
 class BoostTrigger : public BuffTrigger
 {
 public:
@@ -459,6 +501,7 @@ protected:
     float balance;
 };
 
+// The fight is hard, or the enemy is a player: time for everything that makes the bot stronger.
 class GenericBoostTrigger : public Trigger
 {
 public:
@@ -472,6 +515,7 @@ protected:
     float balance;
 };
 
+// A healer has time to fight along.
 class HealerShouldAttackTrigger : public Trigger
 {
 public:
@@ -480,6 +524,7 @@ public:
     bool IsActive() override;
 };
 
+// Now and then, by chance.
 class RandomTrigger : public Trigger
 {
 public:
@@ -492,6 +537,7 @@ protected:
     uint32 lastCheck;
 };
 
+// Both triggers are true.
 class AndTrigger : public Trigger
 {
 public:
@@ -510,6 +556,7 @@ protected:
     Trigger* rs;
 };
 
+// Both triggers are true, found by their names.
 class TwoTriggers : public Trigger
 {
 public:
@@ -526,6 +573,7 @@ protected:
     std::string name2;
 };
 
+// An enemy should be slowed down, and is not yet.
 class SnareTargetTrigger : public DebuffTrigger
 {
 public:
@@ -563,6 +611,7 @@ public:
     bool IsActive() override;
 };
 
+// The mana is below the value LowMana.
 class LowManaTrigger : public Trigger
 {
 public:
@@ -571,6 +620,7 @@ public:
     bool IsActive() override;
 };
 
+// The mana is below the value MediumMana.
 class MediumManaTrigger : public Trigger
 {
 public:
@@ -579,6 +629,7 @@ public:
     bool IsActive() override;
 };
 
+// The bot has less energy than this.
 class LowEnergyTrigger : public Trigger
 {
 public:
@@ -590,6 +641,7 @@ private:
     uint8 threshold;
 };
 
+// The bot has no pet, and does not ride.
 class NoPetTrigger : public Trigger
 {
 public:
@@ -598,6 +650,7 @@ public:
     virtual bool IsActive() override;
 };
 
+// The bot has a pet, and does not ride.
 class HasPetTrigger : public Trigger
 {
 public:
@@ -606,6 +659,7 @@ public:
     virtual bool IsActive() override;
 };
 
+// The pet does not attack the enemy of the bot yet.
 class PetAttackTrigger : public Trigger
 {
 public:
@@ -614,6 +668,7 @@ public:
     virtual bool IsActive() override;
 };
 
+// The bot has fewer of this item than it should.
 class ItemCountTrigger : public Trigger
 {
 public:
@@ -630,6 +685,7 @@ protected:
     int32 count;
 };
 
+// The bot has no ammunition that it can use.
 class AmmoCountTrigger : public ItemCountTrigger
 {
 public:
@@ -649,6 +705,7 @@ public:
     bool IsActive() override;
 };
 
+// The bot has this aura.
 class HasAuraTrigger : public Trigger
 {
 public:
@@ -661,6 +718,7 @@ public:
     bool IsActive() override;
 };
 
+// The bot has this aura with enough stacks.
 class HasAuraStackTrigger : public Trigger
 {
 public:
@@ -676,6 +734,7 @@ private:
     int stack;
 };
 
+// The bot does not have this aura.
 class HasNoAuraTrigger : public Trigger
 {
 public:
@@ -685,6 +744,7 @@ public:
     bool IsActive() override;
 };
 
+// Once a second.
 class TimerTrigger : public Trigger
 {
 public:
@@ -708,6 +768,7 @@ private:
     uint32 _lastCheck = 0;
 };
 
+// Once a minute, for battlegrounds.
 class TimerBGTrigger : public Trigger
 {
 public:
@@ -719,6 +780,7 @@ private:
     time_t lastCheck;
 };
 
+// An enemy attacks somebody else, and a tank should take it over.
 class TankAssistTrigger : public NoAttackersTrigger
 {
 public:
@@ -727,6 +789,7 @@ public:
     bool IsActive() override;
 };
 
+// The bot stands behind its enemy.
 class IsBehindTargetTrigger : public Trigger
 {
 public:
@@ -735,6 +798,7 @@ public:
     bool IsActive() override;
 };
 
+// The bot does not stand behind its enemy, and may move.
 class IsNotBehindTargetTrigger : public Trigger
 {
 public:
@@ -743,6 +807,7 @@ public:
     bool IsActive() override;
 };
 
+// The bot does not look at its enemy.
 class IsNotFacingTargetTrigger : public Trigger
 {
 public:
@@ -751,6 +816,7 @@ public:
     bool IsActive() override;
 };
 
+// There is an enemy that this spell should take out of the fight.
 class HasCcTargetTrigger : public Trigger
 {
 public:
@@ -762,6 +828,7 @@ protected:
     bool IsCcTargetFree(Unit* ccTarget, Unit* rtiCcTarget);
 };
 
+// The bot stands still.
 class NoMovementTrigger : public Trigger
 {
 public:
@@ -770,6 +837,7 @@ public:
     bool IsActive() override;
 };
 
+// There is no enemy near the bot.
 class NoPossibleTargetsTrigger : public Trigger
 {
 public:
@@ -778,6 +846,7 @@ public:
     bool IsActive() override;
 };
 
+// Another enemy is a better target for a damage dealer.
 class NotDpsTargetActiveTrigger : public Trigger
 {
 public:
@@ -786,6 +855,7 @@ public:
     bool IsActive() override;
 };
 
+// Another enemy is a better target for spells on an area.
 class NotDpsAoeTargetActiveTrigger : public Trigger
 {
 public:
@@ -794,6 +864,7 @@ public:
     bool IsActive() override;
 };
 
+// More enemies could join the fight.
 class PossibleAddsTrigger : public Trigger
 {
 public:
@@ -811,6 +882,7 @@ public:
     bool IsActive() override;
 };
 
+// The bot is stunned, afraid, rooted or confused.
 class LossOfControlTrigger : public Trigger
 {
 public:
@@ -827,6 +899,7 @@ public:
     bool IsActive() override;
 };
 
+// The bot is afraid, charmed or asleep.
 class FearCharmSleepTrigger : public Trigger
 {
 public:
@@ -844,6 +917,7 @@ public:
     bool IsActive() override;
 };
 
+// The bot is afraid, asleep or sapped.
 class FearSleepSapTrigger : public Trigger
 {
 public:
@@ -852,6 +926,7 @@ public:
     bool IsActive() override;
 };
 
+// The bot has a poison, a disease or a bleeding wound.
 class PoisonDiseaseBleedTrigger : public Trigger
 {
 public:
@@ -860,6 +935,7 @@ public:
     bool IsActive() override;
 };
 
+// Something slows or holds the bot.
 class MovementImpairedTrigger : public Trigger
 {
 public:
@@ -868,6 +944,7 @@ public:
     bool IsActive() override;
 };
 
+// The bot has the item that this spell needs.
 class HasItemForSpellTrigger : public Trigger
 {
 public:
@@ -876,6 +953,7 @@ public:
     bool IsActive() override;
 };
 
+// The bot has another enemy than before.
 class TargetChangedTrigger : public Trigger
 {
 public:
@@ -884,6 +962,7 @@ public:
     bool IsActive() override;
 };
 
+// An enemy healer casts something that the bot can interrupt.
 class InterruptEnemyHealerTrigger : public SpellTrigger
 {
 public:
@@ -893,6 +972,7 @@ public:
     std::string const getName() override { return spell + " on enemy healer"; }
 };
 
+// The manager of the random bots should look at this bot.
 class RandomBotUpdateTrigger : public RandomTrigger
 {
 public:
@@ -901,6 +981,7 @@ public:
     bool IsActive() override;
 };
 
+// A player came near that the bot has not greeted yet.
 class NewPlayerNearbyTrigger : public Trigger
 {
 public:
@@ -909,6 +990,7 @@ public:
     bool IsActive() override;
 };
 
+// The bot stands inside somebody else.
 class CollisionTrigger : public Trigger
 {
 public:
@@ -917,6 +999,7 @@ public:
     bool IsActive() override;
 };
 
+// The bot stands at one place for this long.
 class StayTimeTrigger : public Trigger
 {
 public:
@@ -931,12 +1014,14 @@ private:
     uint32 delay;
 };
 
+// The bot stands at one place for so long that it can sit down.
 class SitTrigger : public StayTimeTrigger
 {
 public:
     SitTrigger(PlayerbotAI* botAI) : StayTimeTrigger(botAI, sPlayerbotAIConfig.SitDelay, "sit") {}
 };
 
+// The bot is too far from the place where it should stay.
 class ReturnToStayPositionTrigger : public Trigger
 {
 public:
@@ -945,12 +1030,14 @@ public:
     virtual bool IsActive() override;
 };
 
+// The bot stands at one place for so long that it should go back.
 class ReturnTrigger : public StayTimeTrigger
 {
 public:
     ReturnTrigger(PlayerbotAI* botAI) : StayTimeTrigger(botAI, sPlayerbotAIConfig.ReturnDelay, "return") {}
 };
 
+// Somebody in the group needs an item that the bot has.
 class GiveItemTrigger : public Trigger
 {
 public:
@@ -965,6 +1052,7 @@ protected:
     std::string const item;
 };
 
+// Somebody in the group has no food, and the bot has some.
 class GiveFoodTrigger : public GiveItemTrigger
 {
 public:
@@ -973,6 +1061,7 @@ public:
     bool IsActive() override;
 };
 
+// Somebody in the group has nothing to drink, and the bot has some.
 class GiveWaterTrigger : public GiveItemTrigger
 {
 public:
@@ -981,6 +1070,7 @@ public:
     bool IsActive() override;
 };
 
+// The bot rides.
 class IsMountedTrigger : public Trigger
 {
 public:
@@ -989,6 +1079,7 @@ public:
     bool IsActive() override;
 };
 
+// A dead bot should go to the spirit healer.
 class ShouldSpiritHealerTrigger : public Trigger
 {
 public:
@@ -997,6 +1088,7 @@ public:
     bool IsActive() override;
 };
 
+// The ghost is near enough to its body.
 class CorpseNearTrigger : public Trigger
 {
 public:
@@ -1005,6 +1097,7 @@ public:
     bool IsActive() override;
 };
 
+// The bot falls down deep.
 class IsFallingFarTrigger : public Trigger
 {
 public:
@@ -1029,6 +1122,7 @@ public:
     bool IsActive() override;
 };
 
+// The main tank does not have this buff.
 class BuffOnMainTankTrigger : public BuffTrigger
 {
 public:
@@ -1041,6 +1135,7 @@ public:
     virtual Value<Unit*>* GetTargetValue();
 };
 
+// A dead bot can bring itself back to life.
 class SelfResurrectTrigger : public Trigger
 {
 public:
@@ -1049,6 +1144,7 @@ public:
     bool IsActive() override { return !bot->IsAlive() && bot->GetUInt32Value(PLAYER_SELF_RES_SPELL); }
 };
 
+// Somebody offers to bring the bot back to life.
 class ResurrectPendingTrigger : public Trigger
 {
 public:
@@ -1066,6 +1162,7 @@ public:
     bool IsActive() override;
 };
 
+// The bot has another pet than before.
 class NewPetTrigger : public Trigger
 {
 public:
@@ -1078,6 +1175,7 @@ private:
     bool triggered;
 };
 
+// A player asked for new buffs.
 class ForceRebuffPendingTrigger : public Trigger
 {
 public:

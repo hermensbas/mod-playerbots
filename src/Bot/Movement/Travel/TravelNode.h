@@ -457,6 +457,7 @@ struct TeleportSpellTarget
     float cost;  // in seconds: walk when the bot gets there on foot in this time
 };
 
+// What a search without a result has seen, so that the next one does not look there again.
 struct FailedNodeSearch
 {
     std::unordered_set<TravelNode*> reached;
@@ -477,6 +478,7 @@ enum class PathNodeType : uint8
     NODE_STATIC_PORTAL = 7
 };
 
+// A point on the way between two travel nodes, and what happens there.
 struct PathNodePoint
 {
     WorldPosition point;
@@ -758,6 +760,7 @@ public:
     // The creatures that get a node, for the generator and for the report.
     static std::vector<Place> GetNpcPlaces();
     static std::vector<Place> GetPlaces();
+    // Whether a place has a travel node, and whether that one has a link.
     struct PlaceState
     {
         bool hasNode = false;
@@ -780,12 +783,14 @@ public:
     // The stops for which the log already says that there is no dock.
     std::unordered_set<TravelNode const*> stopsWithoutDock;
 
+    // A link between two travel nodes, kept while the server makes new ones.
     struct OldLink
     {
         TravelNode* from;
         TravelNode* to;
         TravelNodePath path;
     };
+    // The links from before, to use them again when nothing changed.
     struct OldLinks
     {
         std::vector<OldLink> walks;

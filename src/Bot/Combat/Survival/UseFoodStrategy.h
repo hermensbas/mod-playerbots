@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// The bot eats and drinks.
 class UseFoodStrategy : public Strategy
 {
 public:

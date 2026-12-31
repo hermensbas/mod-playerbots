@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// The bot shows emotes, talks and greets.
 class EmoteStrategy : public Strategy
 {
 public:

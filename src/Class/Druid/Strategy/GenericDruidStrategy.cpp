@@ -9,6 +9,7 @@
 #include "FeralDruidStrategy.h"
 #include "Playerbots.h"
 
+// For the actions of this strategy: what comes before them, and what takes their place.
 class GenericDruidStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:

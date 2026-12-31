@@ -21,6 +21,7 @@
 class Player;
 class WorldSession;
 
+// Makes the accounts and characters of the bots of the world, with their names and looks.
 class RandomPlayerbotFactory
 {
 public:

@@ -12,6 +12,7 @@
 class PlayerbotAI;
 class Unit;
 
+// Sap takes an enemy out of the fight before it begins.
 class CastSapAction : public CastMeleeSpellAction
 {
 public:
@@ -21,18 +22,21 @@ public:
     bool isUseful() override { return true; }
 };
 
+// The bot puts Garrote on its enemy.
 class CastGarroteAction : public CastDebuffSpellAction
 {
 public:
     CastGarroteAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "garrote", true, 8.0f) {}
 };
 
+// The bot uses Cheap Shot against an enemy near it.
 class CastCheapShotAction : public CastMeleeSpellAction
 {
 public:
     CastCheapShotAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "cheap shot") {}
 };
 
+// The bot uses Ambush against an enemy near it.
 class CastAmbushAction : public CastMeleeSpellAction
 {
 public:

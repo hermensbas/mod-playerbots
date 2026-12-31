@@ -211,6 +211,7 @@ std::future<LlmAnswer> GiveNoAnswer(std::promise<LlmAnswer> answer, std::string 
 }
 }  // namespace
 
+// One thread that sends the questions to the server for AI chat, and waits for the answers.
 class LlmClient::Worker
 {
 public:

@@ -13,6 +13,7 @@ class Player;
 class PlayerbotAI;
 class Unit;
 
+// The best creature near the bot to fight, for its quests or for experience.
 class GrindTargetValue : public TargetValue
 {
 public:

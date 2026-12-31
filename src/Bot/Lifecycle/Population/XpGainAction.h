@@ -12,6 +12,7 @@
 class PlayerbotAI;
 class Unit;
 
+// After experience for a kill: tells it in the chat, and starts the count of its deaths again.
 class XpGainAction : public Action
 {
 public:

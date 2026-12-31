@@ -13,6 +13,7 @@
 class PlayerbotAI;
 class Unit;
 
+// How many enemies near the bot fight against the group.
 class AttackerCountValue : public Uint8CalculatedValue, public Qualified
 {
 public:
@@ -25,6 +26,7 @@ public:
     uint8 Calculate() override;
 };
 
+// How many enemies attack the bot itself.
 class MyAttackerCountValue : public Uint8CalculatedValue, public Qualified
 {
 public:
@@ -37,6 +39,7 @@ public:
     uint8 Calculate() override;
 };
 
+// Whether the enemy attacks the bot, or a tank that should have it.
 class HasAggroValue : public BoolCalculatedValue, public Qualified
 {
 public:
@@ -46,6 +49,7 @@ public:
     bool Calculate() override;
 };
 
+// How strong the group is against its enemies, in percent.
 class BalancePercentValue : public Uint8CalculatedValue, public Qualified
 {
 public:

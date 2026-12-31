@@ -134,6 +134,7 @@ public:
     void OnBankItemMove(uint32 guildId);
 
 private:
+    // A meeting of a guild, out of the message of the day.
     struct Meeting
     {
         std::string text;
@@ -142,6 +143,7 @@ private:
         uint32 start{0};
         uint32 end{0};
     };
+    // What the members share, out of the text of a guild.
     struct ShareList
     {
         std::string text;
@@ -150,12 +152,14 @@ private:
         std::unordered_map<uint32, uint32> deficits;
         uint32 countTime{0};
     };
+    // The note of a member, and the order in it.
     struct Note
     {
         std::string text;
         GuildOrderPtr order;
         bool isOrder{false};
     };
+    // One place in the bank of a guild.
     struct BankItem
     {
         uint8 tabId;

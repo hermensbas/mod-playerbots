@@ -104,6 +104,7 @@
 #include "WipeAction.h"
 #include "WtsAction.h"
 
+// The names of all actions for orders in the chat.
 class ChatActionContext : public NamedObjectContext<Action>
 {
 public:

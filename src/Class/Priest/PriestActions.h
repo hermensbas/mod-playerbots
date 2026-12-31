@@ -30,6 +30,7 @@ CC_ACTION(CastShackleUndeadAction, "shackle undead");
 SPELL_ACTION_U(CastManaBurnAction, "mana burn",
                AI_VALUE2(uint8, "mana", "self target") < 50 && AI_VALUE2(uint8, "mana", "current target") >= 20);
 
+// The bot puts Divine Spirit on a member that does not have it, or the version for the whole group.
 class CastDivineSpiritOnPartyAction : public GroupBuffOnPartyAction
 {
 public:
@@ -55,6 +56,7 @@ BUFF_ACTION_U(CastPowerInfusionAction, "power infusion",
 BUFF_ACTION(CastInnerFocusAction, "inner focus");
 // disc 2.4.3 talents
 BUFF_ACTION(CastPainSuppressionAction, "pain suppression");
+// Pain Suppression on a member or a tank in danger.
 class CastPainSuppressionOnPartyAction : public CastProtectSpellAction, public PartyMemberActionNameSupport
 {
 public:
@@ -146,18 +148,21 @@ DEBUFF_CHECKISOWNER_ACTION(CastShadowWordPainAction, "shadow word: pain");
 DEBUFF_ENEMY_ACTION(CastShadowWordPainOnAttackerAction, "shadow word: pain");
 SPELL_ACTION(CastMindBlastAction, "mind blast");
 SPELL_ACTION_U(CastPsychicScreamAction, "psychic scream", IsEnemyWithin(botAI, 8.0f));
+// Fade lowers the threat. Only in a group, and not against players.
 class CastFadeAction : public CastBuffSpellAction
 {
 public:
     CastFadeAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "fade") {}
     bool isUseful() override;
 };
+// The bot casts Shadow Protection on itself, or the version for the whole group.
 class CastShadowProtectionAction : public GroupBuffSpellAction
 {
 public:
     CastShadowProtectionAction(PlayerbotAI* botAI) : GroupBuffSpellAction(botAI, "shadow protection") {}
 };
 
+// The bot puts Shadow Protection on a member that does not have it, or the version for the whole group.
 class CastShadowProtectionOnPartyAction : public GroupBuffOnPartyAction
 {
 public:
@@ -183,6 +188,7 @@ SPELL_ACTION_U(CastStarshardsAction, "starshards",
                 AI_VALUE2(float, "distance", "current target") > 15.0f));
 SNARE_ACTION(CastPsychicHorrorAction, "psychic horror");
 
+// The priest leaves the shadow form, to heal.
 class CastRemoveShadowformAction : public Action
 {
 public:
@@ -192,6 +198,7 @@ public:
     bool isUseful() override;
 };
 
+// The bot casts Dispersion on itself.
 class CastDispersionAction : public CastSpellAction
 {
 public:
@@ -200,6 +207,7 @@ public:
     virtual std::string const GetTargetName() { return "self target"; }
 };
 
+// The bot heals the member that needs it most with Penance.
 class CastPenanceOnPartyAction : public HealPartyMemberAction
 {
 public:
@@ -209,6 +217,7 @@ public:
     }
 };
 
+// The bot casts Hymn of Hope on itself.
 class CastHymnOfHopeAction : public CastSpellAction
 {
 public:
@@ -217,6 +226,7 @@ public:
     virtual std::string const GetTargetName() { return "self target"; }
 };
 
+// The bot casts Divine Hymn on itself.
 class CastDivineHymnAction : public CastSpellAction
 {
 public:
@@ -225,6 +235,7 @@ public:
     virtual std::string const GetTargetName() { return "self target"; }
 };
 
+// The bot casts Shadowfiend on its enemy.
 class CastShadowfiendAction : public CastSpellAction
 {
 public:
@@ -233,6 +244,7 @@ public:
     virtual std::string const GetTargetName() { return "current target"; }
 };
 
+// Power Word: Shield on the member who needs it most.
 class CastPowerWordShieldOnPartyAction : public HealPartyMemberAction
 {
 public:
@@ -244,6 +256,7 @@ public:
     std::string const GetTargetName() override { return "party member to shield"; }
 };
 
+// Power Word: Shield on the member with the least health.
 class CastPowerWordShieldOnNotFullAction : public HealPartyMemberAction
 {
 public:
@@ -256,6 +269,7 @@ public:
     Unit* GetTarget() override;
 };
 
+// Fear Ward on the main tank, when the player chose nobody.
 class CastFearWardOnMainTankAction : public BuffOnMainTankAction
 {
 public:
@@ -267,6 +281,7 @@ public:
     }
 };
 
+// Mind Sear on several enemies.
 class CastMindSearAction : public CastSpellAction
 {
 public:
@@ -275,6 +290,7 @@ public:
     ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
 };
 
+// The bot heals the member that needs it most with Guardian Spirit.
 class CastGuardianSpiritOnPartyAction : public HealPartyMemberAction
 {
 public:

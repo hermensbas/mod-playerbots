@@ -69,6 +69,7 @@ static constexpr float ACTION_CRITICAL_HEAL = 30.0f;
 static constexpr float ACTION_EMERGENCY = 90.0f;
 static constexpr float ACTION_PASSTHROUGH = 100.0f;
 
+// A set of behaviour that is on or off: which triggers lead to which actions.
 class Strategy : public PlayerbotAIAware
 {
 public:

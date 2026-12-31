@@ -11,6 +11,7 @@
 #include "SpellMgr.h"
 #include <optional>
 
+// Is this a member with something bad of this kind, near enough for the spell?
 class PartyMemberToDispelPredicate : public FindPlayerPredicate, public PlayerbotAIAware
 {
 public:

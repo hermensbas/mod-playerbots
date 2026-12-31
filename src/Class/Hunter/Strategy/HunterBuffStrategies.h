@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// The hunter keeps Aspect of the Pack on: the group runs faster.
 class HunterBuffSpeedStrategy : public Strategy
 {
 public:
@@ -20,6 +21,7 @@ public:
     std::string const getName() override { return "bspeed"; }
 };
 
+// The hunter keeps its aspect for damage on.
 class HunterBuffDpsStrategy : public Strategy
 {
 public:
@@ -29,6 +31,7 @@ public:
     std::string const getName() override { return "bdps"; }
 };
 
+// The hunter keeps Aspect of the Wild on.
 class HunterNatureResistanceStrategy : public Strategy
 {
 public:

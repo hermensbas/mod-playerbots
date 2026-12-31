@@ -19,6 +19,7 @@ class WorldObject;
 
 struct ItemTemplate;
 
+// The base for the rules which items a bot takes.
 class LootStrategy
 {
 public:
@@ -30,6 +31,7 @@ public:
 
 constexpr uint8 MAX_LOOT_LOCK_REQUIREMENTS = 8;
 
+// What is needed to open a lock: a skill or a key.
 struct LootLockRequirement
 {
     uint32 SkillId = 0;
@@ -38,6 +40,7 @@ struct LootLockRequirement
     uint32 LockType = 0;
 };
 
+// Something to loot, and what the bot needs to open it.
 class LootObject
 {
 public:
@@ -71,6 +74,7 @@ private:
     static bool IsNeededForQuest(Player* bot, uint32 itemId);
 };
 
+// Something to loot, and when the bot saw it.
 class LootTarget
 {
 public:
@@ -93,12 +97,14 @@ private:
     uint8 _retryCount = 0;
 };
 
+// All that the bot wants to loot. What is too old goes away.
 class LootTargetList : public std::set<LootTarget>
 {
 public:
     void shrink(time_t fromTime);
 };
 
+// Remembers what the bot wants to loot, and gives the nearest thing.
 class LootObjectStack
 {
 public:

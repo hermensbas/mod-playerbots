@@ -12,12 +12,14 @@
 
 class PlayerbotAI;
 
+// When the bot may say this again.
 class LastSaidValue : public ManualSetValue<time_t>, public Qualified
 {
 public:
     LastSaidValue(PlayerbotAI* botAI) : ManualSetValue<time_t>(botAI, time(nullptr) - 120, "last said") {}
 };
 
+// When the bot may show this emote again.
 class LastEmoteValue : public ManualSetValue<time_t>, public Qualified
 {
 public:

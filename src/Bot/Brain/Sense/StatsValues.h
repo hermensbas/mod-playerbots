@@ -13,6 +13,7 @@
 class PlayerbotAI;
 class Unit;
 
+// The health of somebody in percent.
 class HealthValue : public Uint8CalculatedValue, public Qualified
 {
 public:
@@ -22,6 +23,7 @@ public:
     uint8 Calculate() override;
 };
 
+// Whether somebody is dead.
 class IsDeadValue : public BoolCalculatedValue, public Qualified
 {
 public:
@@ -31,6 +33,7 @@ public:
     bool Calculate() override;
 };
 
+// Whether the pet of the bot is dead.
 class PetIsDeadValue : public BoolCalculatedValue
 {
 public:
@@ -39,6 +42,7 @@ public:
     bool Calculate() override;
 };
 
+// Whether the pet of the bot is happy. Without a pet: yes.
 class PetIsHappyValue : public BoolCalculatedValue
 {
 public:
@@ -47,6 +51,7 @@ public:
     bool Calculate() override;
 };
 
+// The rage of somebody.
 class RageValue : public Uint8CalculatedValue, public Qualified
 {
 public:
@@ -56,6 +61,7 @@ public:
     uint8 Calculate() override;
 };
 
+// The energy of somebody.
 class EnergyValue : public Uint8CalculatedValue, public Qualified
 {
 public:
@@ -65,6 +71,7 @@ public:
     uint8 Calculate() override;
 };
 
+// The mana of somebody in percent.
 class ManaValue : public Uint8CalculatedValue, public Qualified
 {
 public:
@@ -74,6 +81,7 @@ public:
     uint8 Calculate() override;
 };
 
+// Whether somebody uses mana.
 class HasManaValue : public BoolCalculatedValue, public Qualified
 {
 public:
@@ -86,6 +94,7 @@ public:
     bool Calculate() override;
 };
 
+// The combo points of the bot on somebody.
 class ComboPointsValue : public Uint8CalculatedValue, public Qualified
 {
 public:
@@ -95,6 +104,7 @@ public:
     uint8 Calculate() override;
 };
 
+// Whether somebody rides.
 class IsMountedValue : public BoolCalculatedValue, public Qualified
 {
 public:
@@ -104,6 +114,7 @@ public:
     bool Calculate() override;
 };
 
+// Whether somebody is in a fight. For the bot itself also when its group fights near it.
 class IsInCombatValue : public MemoryCalculatedValue<bool>, public Qualified
 {
 public:
@@ -123,6 +134,7 @@ public:
     uint8 Calculate() override;
 };
 
+// How full the bank of the bot is, in percent.
 class BankSpaceValue : public Uint8CalculatedValue
 {
 public:
@@ -131,6 +143,7 @@ public:
     uint8 Calculate() override;
 };
 
+// The state of all gear of the bot, in percent.
 class DurabilityValue : public Uint8CalculatedValue
 {
 public:
@@ -139,6 +152,7 @@ public:
     uint8 Calculate() override;
 };
 
+// The state of its most broken item, in percent.
 class LowestDurabilityValue : public Uint8CalculatedValue
 {
 public:
@@ -147,6 +161,7 @@ public:
     uint8 Calculate() override;
 };
 
+// How fast somebody runs, in percent of the normal speed.
 class SpeedValue : public Uint8CalculatedValue, public Qualified
 {
 public:
@@ -156,6 +171,7 @@ public:
     uint8 Calculate() override;
 };
 
+// Whether the bot is in a group.
 class IsInGroupValue : public BoolCalculatedValue
 {
 public:
@@ -164,6 +180,7 @@ public:
     bool Calculate() override;
 };
 
+// How often the bot has died.
 class DeathCountValue : public ManualSetValue<uint32>
 {
 public:
@@ -172,6 +189,7 @@ public:
     }
 };
 
+// The experience of the bot, and since when it has not changed.
 class ExperienceValue : public MemoryCalculatedValue<uint32>
 {
 public:
@@ -195,6 +213,7 @@ public:
     uint32 Calculate() override;
 
 private:
+    // What counts as progress: experience, money, quests, kills and items.
     struct Snapshot
     {
         uint32 xp = 0;

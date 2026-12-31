@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// Shows how far the bot is with a quest.
 class QueryQuestAction : public Action
 {
 public:

@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// The order "range": the distances that the bot keeps.
 class RangeAction : public Action
 {
 public:

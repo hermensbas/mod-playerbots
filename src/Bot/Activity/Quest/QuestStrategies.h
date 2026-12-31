@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// What all strategies for quests have: shared quests and messages about them.
 class QuestStrategy : public PassThroughStrategy
 {
 public:
@@ -19,6 +20,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
+// The bot talks to those who give quests, together with the player.
 class DefaultQuestStrategy : public QuestStrategy
 {
 public:
@@ -28,6 +30,7 @@ public:
     std::string const getName() override { return "quest"; }
 };
 
+// The same, and the bot takes all quests.
 class AcceptAllQuestsStrategy : public QuestStrategy
 {
 public:

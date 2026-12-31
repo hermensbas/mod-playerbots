@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// The bot stays at one place.
 class StayStrategy : public Strategy
 {
 public:
@@ -21,6 +22,7 @@ public:
     std::vector<NextAction> getDefaultActions() override;
 };
 
+// The bot sits down when it stands still for some time.
 class SitStrategy : public NonCombatStrategy
 {
 public:

@@ -12,6 +12,7 @@
 
 class PlayerbotAI;
 
+// The enemy casts something that Kick can stop.
 class KickInterruptSpellTrigger : public InterruptSpellTrigger
 {
 public:
@@ -33,6 +34,7 @@ public:
     CloakOfShadowsTrigger(PlayerbotAI* botAI) : NeedCureTrigger(botAI, "cloak of shadows", DISPEL_MAGIC) {}
 };
 
+// Slice and Dice ends soon, and the enemy lives long enough for it.
 class SliceAndDiceTrigger : public BuffTrigger
 {
 public:
@@ -43,6 +45,7 @@ public:
 
 constexpr int32 HFB_REFRESH_EARLY_MS = 5 * IN_MILLISECONDS;
 
+// The bot does not have Hunger for Blood, or it ends soon.
 class HungerForBloodTrigger : public BuffTrigger
 {
 public:
@@ -52,6 +55,7 @@ public:
     }
 };
 
+// Hunger for Blood ends soon, and needs a bleeding enemy.
 class RuptureForHungerTrigger : public Trigger
 {
 public:
@@ -59,6 +63,7 @@ public:
     bool IsActive() override;
 };
 
+// The fight is hard enough for Adrenaline Rush.
 class AdrenalineRushTrigger : public BoostTrigger
 {
 public:
@@ -67,6 +72,7 @@ public:
     // bool isPossible();
 };
 
+// The fight is hard enough for Blade Flurry.
 class BladeFlurryTrigger : public BoostTrigger
 {
 public:
@@ -112,12 +118,14 @@ private:
     uint8 _comboPoints;
 };
 
+// The bot can use Riposte now.
 class RiposteAvailableTrigger : public SpellCanBeCastTrigger
 {
 public:
     RiposteAvailableTrigger(PlayerbotAI* botAI) : SpellCanBeCastTrigger(botAI, "riposte") {}
 };
 
+// In a group: the enemy has neither Expose Armor nor Sunder Armor.
 class ExposeArmorTrigger : public DebuffTrigger
 {
 public:
@@ -125,18 +133,21 @@ public:
     virtual bool IsActive() override;
 };
 
+// A healer of the enemy casts something that Kick can stop.
 class KickInterruptEnemyHealerSpellTrigger : public InterruptEnemyHealerTrigger
 {
 public:
     KickInterruptEnemyHealerSpellTrigger(PlayerbotAI* botAI) : InterruptEnemyHealerTrigger(botAI, "kick") {}
 };
 
+// The bot does not have Stealth.
 class NoStealthTrigger : public HasNoAuraTrigger
 {
 public:
     NoStealthTrigger(PlayerbotAI* botAI) : HasNoAuraTrigger(botAI, "stealth") {}
 };
 
+// The rogue hides for nothing, and should stop with it.
 class UnstealthTrigger : public BuffTrigger
 {
 public:
@@ -145,6 +156,7 @@ public:
     bool IsActive() override;
 };
 
+// An enemy is near, and the rogue can hide.
 class StealthTrigger : public Trigger
 {
 public:
@@ -181,6 +193,7 @@ public:
     bool IsActive() override;
 };
 
+// There is an enemy for Sap.
 class SapTrigger : public HasCcTargetTrigger
 {
 public:
@@ -189,6 +202,7 @@ public:
     bool IsPossible();
 };
 
+// The enemy is far away, and the rogue runs to it.
 class SprintTrigger : public BuffTrigger
 {
 public:
@@ -198,6 +212,7 @@ public:
     bool IsActive() override;
 };
 
+// There is no poison on the weapon in the main hand.
 class MainHandWeaponNoEnchantTrigger : public BuffTrigger
 {
 public:
@@ -205,6 +220,7 @@ public:
     virtual bool IsActive();
 };
 
+// There is no poison on the weapon in the off hand, or the wrong one.
 class OffHandWeaponNoEnchantTrigger : public BuffTrigger
 {
 public:

@@ -45,6 +45,7 @@ enum spec : uint8
     ROLE_CDPS   = 3
 };*/
 
+// Gives a bot all that belongs to its level: talents, spells, gear, professions, supplies.
 class PlayerbotFactory
 {
 public:
@@ -172,6 +173,7 @@ private:
         Class = 2
     };
 
+    // Two professions that fit together, and how often a bot gets them.
     struct WeightedProfessionPair
     {
         uint16 firstSkill;

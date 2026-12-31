@@ -13,6 +13,7 @@
 #include <map>
 #include <vector>
 
+// A line for bots out of the database, in all languages.
 struct BotTextEntry
 {
     BotTextEntry(std::string name, std::map<uint32, std::string> text, uint32 say_type, uint32 reply_type)
@@ -25,6 +26,7 @@ struct BotTextEntry
     uint32 m_replyType;
 };
 
+// A line that a bot could answer.
 struct ChatReplyData
 {
     ChatReplyData(uint32 guid, uint32 type, std::string chat) : m_type(type), m_guid(guid), m_chat(chat) {}
@@ -32,6 +34,7 @@ struct ChatReplyData
     std::string m_chat = "";
 };
 
+// A line that a bot answers a little later.
 struct ChatQueuedReply
 {
     ChatQueuedReply(uint32 type, uint32 guid1, uint32 guid2, std::string msg, std::string chanName, std::string name,
@@ -59,6 +62,7 @@ enum ChatReplyType
     REPLY_ADMIN_ABUSE
 };
 
+// All lines for bots out of the database, in the language of the players.
 class PlayerbotTextMgr
 {
 public:

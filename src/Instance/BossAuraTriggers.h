@@ -34,6 +34,7 @@ enum BossAuraIDs
     SPELL_ASPECT_OF_THE_WILD_RANK_4 = 49071
 };
 
+// The raid fights this boss, and its first paladin has no Fire Resistance Aura on.
 class BossFireResistanceTrigger : public Trigger
 {
 public:
@@ -47,6 +48,7 @@ private:
     std::string bossName;
 };
 
+// The raid fights this boss, and its first paladin has no Frost Resistance Aura on.
 class BossFrostResistanceTrigger : public Trigger
 {
 public:
@@ -60,6 +62,7 @@ private:
     std::string bossName;
 };
 
+// The raid fights this boss, and its first hunter has no Aspect of the Wild on.
 class BossNatureResistanceTrigger : public Trigger
 {
 public:
@@ -73,6 +76,7 @@ private:
     std::string bossName;
 };
 
+// The raid fights this boss, and its first paladin has no Shadow Resistance Aura on.
 class BossShadowResistanceTrigger : public Trigger
 {
 public:

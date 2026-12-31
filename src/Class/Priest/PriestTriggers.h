@@ -28,6 +28,7 @@ BUFF_TRIGGER_A(InnerFireTrigger, "inner fire");
 BUFF_TRIGGER_A(ShadowformTrigger, "shadowform");
 BOOST_TRIGGER(PowerInfusionTrigger, "power infusion");
 
+// A member or a tank is in danger.
 class PainSuppressionOnPartyTrigger : public Trigger
 {
 public:
@@ -37,6 +38,7 @@ public:
     bool IsActive() override { return GetTarget(); }
 };
 
+// There is an undead to shackle. In a raid only with the icon for it.
 class ShackleUndeadTrigger : public HasCcTargetTrigger
 {
 public:
@@ -49,6 +51,7 @@ INTERRUPT_HEALER_TRIGGER(SilenceEnemyHealerTrigger, "silence");
 DEBUFF_CHECKISOWNER_TRIGGER(DevouringPlagueTrigger, "devouring plague");
 BOOST_TRIGGER_A(ShadowfiendTrigger, "shadowfiend");
 
+// The bot has no Shadow Protection, and also not the version for the group.
 class ShadowProtectionTrigger : public BuffTrigger
 {
 public:
@@ -57,6 +60,7 @@ public:
     bool IsActive() override;
 };
 
+// A member does not have Shadow Protection.
 class ShadowProtectionOnPartyTrigger : public BuffOnPartyTrigger
 {
 public:
@@ -66,6 +70,7 @@ public:
     }
 };
 
+// A member does not have Power Word: Fortitude.
 class PowerWordFortitudeOnPartyTrigger : public BuffOnPartyTrigger
 {
 public:
@@ -75,6 +80,7 @@ public:
     }
 };
 
+// A member does not have Divine Spirit.
 class DivineSpiritOnPartyTrigger : public BuffOnPartyTrigger
 {
 public:
@@ -90,6 +96,7 @@ public:
     bool IsActive() override;
 };
 
+// Fear Ward is ready, and the main tank does not have it.
 class FearWardOnMainTankTrigger : public BuffOnMainTankTrigger
 {
 public:
@@ -101,6 +108,7 @@ public:
     bool IsActive() override;
 };
 
+// Both a member and the priest are hurt.
 class BindingHealTrigger : public PartyMemberLowHealthTrigger
 {
 public:
@@ -118,6 +126,7 @@ public:
     bool IsActive() override;
 };
 
+// Mass Dispel is worth it, and nobody needs a heal first.
 class MassDispelTrigger : public NeedCureTrigger
 {
 public:
@@ -126,6 +135,7 @@ public:
     bool IsActive() override;
 };
 
+// The priest casts Mind Sear, but too few enemies stand near the target.
 class MindSearChannelCheckTrigger : public Trigger
 {
 public:

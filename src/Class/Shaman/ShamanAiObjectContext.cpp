@@ -17,6 +17,7 @@
 #include "ShamanTriggers.h"
 #include "TotemsShamanStrategy.h"
 
+// The strategies of a shaman, by name.
 class ShamanStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
@@ -41,6 +42,7 @@ private:
     static Strategy* pull(PlayerbotAI* botAI) { return new PullStrategy(botAI, "lightning bolt"); }
 };
 
+// Strategies of a shaman: only one of these at a time.
 class ShamanCombatStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
@@ -62,6 +64,7 @@ private:
     static Strategy* ele(PlayerbotAI* botAI) { return new ElementalShamanStrategy(botAI); }
 };
 
+// Strategies of a shaman: only one of these at a time.
 class ShamanEarthTotemStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
@@ -80,6 +83,7 @@ private:
     static Strategy* earthbind_totem(PlayerbotAI* botAI) { return new EarthbindTotemStrategy(botAI); }
 };
 
+// Strategies of a shaman: only one of these at a time.
 class ShamanFireTotemStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
@@ -100,6 +104,7 @@ private:
     static Strategy* frost_resistance_totem(PlayerbotAI* botAI) { return new FrostResistanceTotemStrategy(botAI); }
 };
 
+// Strategies of a shaman: only one of these at a time.
 class ShamanWaterTotemStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
@@ -118,6 +123,7 @@ private:
     static Strategy* fire_resistance_totem(PlayerbotAI* botAI) { return new FireResistanceTotemStrategy(botAI); }
 };
 
+// Strategies of a shaman: only one of these at a time.
 class ShamanAirTotemStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
@@ -136,6 +142,7 @@ private:
     static Strategy* grounding_totem(PlayerbotAI* botAI) { return new GroundingTotemStrategy(botAI); }
 };
 
+// The triggers of a shaman, by name.
 class ShamanATriggerFactoryInternal : public NamedObjectContext<Trigger>
 {
 public:
@@ -293,6 +300,7 @@ private:
     static Trigger* set_grounding_totem(PlayerbotAI* botAI) { return new SetGroundingTotemTrigger(botAI); }
 };
 
+// The actions of a shaman, by name.
 class ShamanAiObjectContextInternal : public NamedObjectContext<Action>
 {
 public:

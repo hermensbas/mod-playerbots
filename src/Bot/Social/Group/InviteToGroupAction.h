@@ -22,6 +22,7 @@
 
 class PlayerbotAI;
 
+// The bot invites a player.
 class InviteToGroupAction : public Action
 {
 public:
@@ -42,6 +43,7 @@ protected:
     void ConvertToRaid();
 };
 
+// The order "join": the bot joins the group of the player who asks.
 class JoinGroupAction : public InviteToGroupAction
 {
 public:
@@ -49,6 +51,7 @@ public:
     bool Execute(Event event) override;
 };
 
+// A world bot invites others near it.
 class InviteNearbyToGroupAction : public InviteToGroupAction
 {
 public:
@@ -74,6 +77,7 @@ private:
     std::vector<Player*> data;
 };
 
+// A world bot invites members of its guild.
 class InviteGuildToGroupAction : public InviteNearbyToGroupAction
 {
 public:
@@ -89,6 +93,7 @@ private:
     std::vector<Player*> getGuildMembers();
 };
 
+// The order "lfg": the bot joins when the group still needs its class and role.
 class LfgAction : public InviteToGroupAction
 {
 public:

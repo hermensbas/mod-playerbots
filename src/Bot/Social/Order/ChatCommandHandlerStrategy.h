@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// Which action belongs to which order in the chat.
 class ChatCommandHandlerStrategy : public PassThroughStrategy
 {
 public:

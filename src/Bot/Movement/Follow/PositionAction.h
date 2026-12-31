@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// The order "position": remembers, shows or forgets a place with a name.
 class PositionAction : public Action
 {
 public:
@@ -19,6 +20,7 @@ public:
     bool Execute(Event event) override;
 };
 
+// The bot goes to a place with a name.
 class MoveToPositionAction : public MovementAction
 {
 public:
@@ -35,6 +37,7 @@ protected:
     bool idle;
 };
 
+// The bot goes back to the place that it guards.
 class GuardAction : public MoveToPositionAction
 {
 public:
@@ -43,6 +46,7 @@ public:
     bool isUseful() override;
 };
 
+// The bot goes back to the place where it should stay.
 class ReturnToStayPositionAction : public MoveToPositionAction
 {
 public:
@@ -50,6 +54,7 @@ public:
     virtual bool isPossible();
 };
 
+// Chooses a point near the place to return to.
 class SetReturnPositionAction : public Action
 {
 public:
@@ -59,6 +64,7 @@ public:
     bool isUseful() override;
 };
 
+// The bot goes back to the place to return to.
 class ReturnAction : public MoveToPositionAction
 {
 public:

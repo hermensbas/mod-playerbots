@@ -81,6 +81,7 @@ enum PlayerbotsDatabaseStatements : uint32
     MAX_PLAYERBOTS_STATEMENTS
 };
 
+// A connection to the database of the module, with its prepared statements.
 class PlayerbotsDatabaseConnection : public MySQLConnection
 {
 public:

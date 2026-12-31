@@ -20,6 +20,7 @@ struct CombatOrder
     bool isToProtect{false};
 };
 
+// Whom the bot should help or protect, by order of a player.
 class CombatOrderValue : public ManualSetValue<CombatOrder>
 {
 public:
@@ -32,6 +33,7 @@ public:
     static Unit* FindTarget(PlayerbotAI* botAI, bool isTank);
 };
 
+// Whom the bot follows, when a player chose somebody.
 class FollowTargetValue : public ManualSetValue<ObjectGuid>
 {
 public:

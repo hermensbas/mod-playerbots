@@ -17,6 +17,7 @@ public:
     bool IsActive() override;
 };
 
+// The bot can fish at this place.
 class CanFishTrigger : public Trigger
 {
 public:
@@ -24,6 +25,7 @@ public:
     bool IsActive() override;
 };
 
+// The line of the bot is in the water.
 class CanOpenFishingBobberTrigger : public Trigger
 {
 public:
@@ -31,6 +33,7 @@ public:
     bool IsActive() override;
 };
 
+// The bot has finished, and still holds its fishing pole.
 class DoneFishingTrigger : public Trigger
 {
 public:

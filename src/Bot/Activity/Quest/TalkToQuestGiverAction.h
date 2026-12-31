@@ -13,6 +13,7 @@ class Quest;
 class PlayerbotAI;
 class WorldObject;
 
+// The bot hands in its quests, and chooses the best reward.
 class TalkToQuestGiverAction : public QuestAction
 {
 public:
@@ -30,6 +31,7 @@ private:
     void AskToSelectReward(Quest const* quest, std::ostringstream& out, bool forEquip);
 };
 
+// The bot hands in the quest that the player has open.
 class TurnInQueryQuestAction : public TalkToQuestGiverAction
 {
 public:

@@ -12,6 +12,7 @@
 
 class PlayerbotAI;
 
+// The bot joins the group of a player who invites it.
 class AcceptInvitationAction : public SummonAction
 {
 public:

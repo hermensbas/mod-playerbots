@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// The dungeon finder has a group for the bot.
 class LfgProposalActiveTrigger : public Trigger
 {
 public:
@@ -19,6 +20,7 @@ public:
     bool IsActive() override;
 };
 
+// The bot is in a dungeon together with its player.
 class UnknownDungeonTrigger : public Trigger
 {
 public:

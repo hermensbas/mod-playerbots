@@ -16,6 +16,7 @@ class Player;
 class Trigger;
 class WorldPacket;
 
+// Gives a chat command or a packet to the trigger that waits for it.
 class ExternalEventHelper
 {
 public:

@@ -101,6 +101,7 @@ struct LevelBracketConfig
     uint8 Pct = 0;
 };
 
+// All settings of playerbots.conf, read once.
 class PlayerbotAIConfig
 {
 public:
@@ -369,6 +370,7 @@ public:
     // The cheats that are on for all bots (Playerbots.Cheat), see the enum BotCheatMask.
     uint32 BotCheatMask = 0;
 
+    // A buff from the settings, and the bots that get it.
     struct WorldBuff
     {
         uint32 SpellId;

@@ -13,6 +13,7 @@
 class Player;
 class PlayerbotAI;
 
+// A player gave this order in the chat.
 class ChatCommandTrigger : public Trigger
 {
 public:

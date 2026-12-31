@@ -8,6 +8,7 @@
 #include "Battleground.h"
 #include "Playerbots.h"
 
+// Does this spell bring somebody back to life?
 class IsTargetOfResurrectSpell : public SpellEntryPredicate
 {
 public:
@@ -27,6 +28,7 @@ public:
     }
 };
 
+// Is this a dead member that nobody helps yet?
 class FindDeadPlayer : public FindPlayerPredicate
 {
 public:

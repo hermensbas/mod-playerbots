@@ -25,6 +25,7 @@ constexpr uint32 SPELL_FROSTFIRE_BOLT = 44614;
 constexpr uint32 SPELL_ICE_SHARDS = 15047;
 }
 
+// For the actions of this strategy: what comes before them, and what takes their place.
 class GenericMageStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:

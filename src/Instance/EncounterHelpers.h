@@ -57,6 +57,7 @@ enum class ClassRoleChoiceReason : uint8
     PreferredSpecBot,
     Assistant,
 };
+// The bot that got a special job, and why.
 struct ClassRoleChoice
 {
     ObjectGuid guid;
@@ -64,11 +65,13 @@ struct ClassRoleChoice
 
     bool operator==(ClassRoleChoice const&) const = default;
 };
+// A line for the chat: its name in the database, and the text itself.
 struct ClassRoleText
 {
     char const* name = nullptr;
     char const* defaultText = nullptr;
 };
+// A special job for one class, and which talents it needs.
 struct ClassRole
 {
     uint8 playerClass;
@@ -85,6 +88,7 @@ struct ClassRoleAssignment
     std::optional<ClassRoleChoice> choice;
     std::optional<ClassRoleChoice> announcedChoice;
 };
+// A special job, and who has it.
 struct ClassRoleSlot
 {
     ClassRole const& role;
@@ -215,6 +219,7 @@ enum class SpellReachType : uint8
     Melee,   // melee range
     Target,  // cast on the target
 };
+// How far the spells of a bot reach.
 struct SpellReach
 {
     SpellReachType type = SpellReachType::None;

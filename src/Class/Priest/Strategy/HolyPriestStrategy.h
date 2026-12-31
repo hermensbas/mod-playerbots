@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// A holy priest who does damage.
 class HolyDpsPriestStrategy : public GenericPriestStrategy
 {
 public:
@@ -22,6 +23,7 @@ public:
     uint32 GetType() const override { return STRATEGY_TYPE_DPS | STRATEGY_TYPE_RANGED; }
 };
 
+// A holy priest: the healer.
 class HolyHealPriestStrategy : public GenericPriestStrategy
 {
 public:

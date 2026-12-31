@@ -20,6 +20,7 @@ class Player;
 class PlayerbotAI;
 class SpellInfo;
 
+// What a player ordered the bot to make, what it needs for it, and what it has got.
 class CraftData
 {
 public:
@@ -64,6 +65,7 @@ public:
     }
 };
 
+// What the bot makes for a player.
 class CraftValue : public ManualSetValue<CraftData&>
 {
 public:

@@ -9,6 +9,7 @@
 
 #include "GenericRogueStrategy.h"
 
+// An assassination rogue: poison and daggers.
 class AssassinationRogueStrategy : public GenericRogueStrategy
 {
 public:

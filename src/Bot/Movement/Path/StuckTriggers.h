@@ -22,6 +22,7 @@ protected:
     virtual bool IsStuck() = 0;
 };
 
+// A bot without a player makes no progress for some minutes.
 class MoveStuckTrigger : public StuckRearmTrigger
 {
 public:
@@ -31,6 +32,7 @@ protected:
     bool IsStuck() override;
 };
 
+// A bot without a player makes no progress for a long time.
 class MoveLongStuckTrigger : public StuckRearmTrigger
 {
 public:
@@ -40,6 +42,7 @@ protected:
     bool IsStuck() override;
 };
 
+// A fight takes too long.
 class CombatStuckTrigger : public StuckRearmTrigger
 {
 public:
@@ -49,6 +52,7 @@ protected:
     bool IsStuck() override;
 };
 
+// A fight takes very long.
 class CombatLongStuckTrigger : public StuckRearmTrigger
 {
 public:

@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// The bot answers when somebody asks it for a duel.
 class DuelStrategy : public PassThroughStrategy
 {
 public:
@@ -20,6 +21,7 @@ public:
     std::string const getName() override { return "duel"; }
 };
 
+// The bot asks others for a duel by itself.
 class StartDuelStrategy : public Strategy
 {
 public:

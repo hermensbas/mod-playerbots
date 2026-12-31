@@ -15,6 +15,7 @@ class Pet;
 class PlayerbotAI;
 class Unit;
 
+// The member of the group that needs a heal most. Two healers heal two members.
 class PartyMemberToHeal : public PartyMemberValue
 {
 public:
@@ -34,6 +35,7 @@ private:
     Unit* FindWounded(std::vector<std::pair<float, Unit*>>& wounded, uint32 place);
 };
 
+// The member that needs a heal most and can get the shield of a priest.
 class PartyMemberToShield : public PartyMemberToHeal
 {
 public:
@@ -45,6 +47,7 @@ protected:
     float GetSearchDistance() const override;
 };
 
+// A member with little health that an enemy attacks.
 class PartyMemberToProtect : public PartyMemberValue
 {
 public:
@@ -70,6 +73,7 @@ public:
     }
 };
 
+// The healer with the least mana.
 class HealerLowMana : public PartyMemberValue
 {
 public:

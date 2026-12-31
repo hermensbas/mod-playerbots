@@ -12,6 +12,7 @@
 class Item;
 class PlayerbotAI;
 
+// The order "t": the bot opens a trade and puts items or gold in it.
 class TradeAction : public InventoryAction
 {
 public:

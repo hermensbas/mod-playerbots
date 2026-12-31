@@ -16,6 +16,7 @@ class PlayerbotAI;
 
 typedef void (*BattleBotWaypointFunc)();
 
+// One point of a fixed path, and what the bot does there.
 struct BattleBotWaypoint
 {
     BattleBotWaypoint(float x_, float y_, float z_, BattleBotWaypointFunc func) : x(x_), y(y_), z(z_), pFunc(func) {};
@@ -28,6 +29,7 @@ struct BattleBotWaypoint
 
 typedef std::vector<BattleBotWaypoint> BattleBotPath;
 
+// What a bot remembers of its way through Warsong Gulch.
 struct WsgRouteState
 {
     BattleBotPath* _wsgPath = nullptr;
@@ -56,6 +58,7 @@ struct WsgRouteState
     bool _wsgRouteBlocked = false;
 };
 
+// The way of the bot through Warsong Gulch.
 class WsgRouteStateValue : public ManualSetValue<WsgRouteState>
 {
 public:

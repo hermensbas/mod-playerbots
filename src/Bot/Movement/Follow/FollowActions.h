@@ -21,6 +21,7 @@ public:
     bool isUseful() override;
 };
 
+// The bot goes after its leader, in the formation that was chosen.
 class FollowAction : public MovementAction
 {
 public:

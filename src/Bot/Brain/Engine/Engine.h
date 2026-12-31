@@ -31,6 +31,7 @@ enum ActionResult
     ACTION_RESULT_FAILED
 };
 
+// Somebody who wants to know about each action, and can forbid it.
 class ActionExecutionListener
 {
 public:
@@ -42,6 +43,7 @@ public:
     virtual bool OverrideResult(Action* action, bool executed, Event event) = 0;
 };
 
+// Passes each action on to all who want to know about it.
 class ActionExecutionListeners : public ActionExecutionListener
 {
 public:
@@ -60,6 +62,7 @@ private:
     std::list<ActionExecutionListener*> listeners;
 };
 
+// The machine of a bot: asks the triggers, puts actions in a queue and does the most important one.
 class Engine : public PlayerbotAIAware
 {
 public:

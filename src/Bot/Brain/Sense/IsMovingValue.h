@@ -12,6 +12,7 @@
 
 class PlayerbotAI;
 
+// Whether somebody moves.
 class IsMovingValue : public BoolCalculatedValue, public Qualified
 {
 public:
@@ -20,6 +21,7 @@ public:
     bool Calculate() override;
 };
 
+// Whether somebody swims.
 class IsSwimmingValue : public BoolCalculatedValue, public Qualified
 {
 public:

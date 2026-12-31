@@ -173,6 +173,7 @@ private:
     }
 };
 
+// What all warriors do in a fight.
 class GenericWarriorStrategy : public CombatStrategy
 {
 public:
@@ -182,6 +183,7 @@ public:
     std::string const getName() override { return "warrior"; }
 };
 
+// A warrior against several enemies.
 class WarriorAoeStrategy : public CombatStrategy
 {
 public:

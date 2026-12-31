@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// The order "buff": shows the items that give a buff.
 class BuffAction : public InventoryAction
 {
 public:

@@ -12,6 +12,7 @@
 
 class PlayerbotAI;
 
+// All members of the group. Without a group only the bot.
 class GroupMembersValue : public ObjectGuidListCalculatedValue
 {
 public:
@@ -22,6 +23,7 @@ public:
     GuidVector Calculate() override;
 };
 
+// Whether the bot follows its group, or leads it.
 class IsFollowingPartyValue : public BoolCalculatedValue
 {
 public:
@@ -30,6 +32,7 @@ public:
     bool Calculate() override;
 };
 
+// Whether all of these values are true.
 class BoolANDValue : public BoolCalculatedValue, public Qualified
 {
 public:
@@ -38,6 +41,7 @@ public:
     bool Calculate() override;
 };
 
+// Whether these values are true for all bots of the group.
 class GroupBoolANDValue : public BoolCalculatedValue, public Qualified
 {
 public:
@@ -46,6 +50,7 @@ public:
     bool Calculate() override;
 };
 
+// Whether these values are true for one bot of the group.
 class GroupBoolORValue : public BoolCalculatedValue, public Qualified
 {
 public:
@@ -54,6 +59,7 @@ public:
     bool Calculate() override;
 };
 
+// Whether the group can go on: nobody is dead, weak or far away.
 class GroupReadyValue : public BoolCalculatedValue, public Qualified
 {
 public:

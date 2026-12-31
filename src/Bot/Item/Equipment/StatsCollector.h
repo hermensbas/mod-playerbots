@@ -67,6 +67,7 @@ enum CollectorType : uint8
     SPELL = SPELL_DMG | SPELL_HEAL
 };
 
+// Adds up the stats of an item, also those of its spells.
 class StatsCollector
 {
 public:

@@ -11,6 +11,7 @@
 #include "RtiTargetValue.h"
 #include "Strategy.h"
 
+// Finds the enemy where the tank has the most threat, so the bot does not take it over.
 class FindMaxThreatGapTargetStrategy : public FindTargetStrategy
 {
 public:
@@ -350,6 +351,7 @@ Unit* DpsTargetValue::Calculate()
     return TargetValue::FindTarget(&strategy, exclusions);
 }
 
+// Finds the enemy with the most health.
 class FindMaxHpTargetStrategy : public FindTargetStrategy
 {
 public:

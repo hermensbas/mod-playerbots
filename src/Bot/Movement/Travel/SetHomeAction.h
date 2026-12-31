@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// The order "home": an inn becomes the home of the bot.
 class SetHomeAction : public MovementAction
 {
 public:

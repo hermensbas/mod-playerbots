@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// What all death knights do in a fight.
 class GenericDKStrategy : public MeleeCombatStrategy
 {
 public:

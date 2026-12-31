@@ -17,6 +17,7 @@ class Player;
 class PlayerbotAI;
 class WorldObject;
 
+// The bot says yes when a member of its group starts a quest for all.
 class QuestConfirmAcceptAction : public Action
 {
 public:

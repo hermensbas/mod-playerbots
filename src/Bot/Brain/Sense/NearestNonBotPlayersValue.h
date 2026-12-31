@@ -12,6 +12,7 @@
 
 class PlayerbotAI;
 
+// The real players near the bot.
 class NearestNonBotPlayersValue : public NearestUnitsValue
 {
 public:

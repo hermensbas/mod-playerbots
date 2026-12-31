@@ -26,6 +26,7 @@ typedef std::vector<uint32> RandomItemList;
 typedef std::unordered_map<InventoryType, RandomItemList> EquipByInventoryType;
 typedef std::unordered_map<uint32, EquipByInventoryType> BotEquipCacheNew;
 
+// Lists of gear, food, potions and ammunition for each level.
 class RandomItemMgr
 {
 public:

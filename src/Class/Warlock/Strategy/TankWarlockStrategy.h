@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// A warlock as the tank, for bosses that need one: Shadow Ward and Searing Pain.
 class TankWarlockStrategy : public GenericWarlockStrategy
 {
 public:

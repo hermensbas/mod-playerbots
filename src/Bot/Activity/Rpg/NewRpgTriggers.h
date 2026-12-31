@@ -11,6 +11,7 @@
 #include "GenericTriggers.h"
 #include "Trigger.h"
 
+// The bot is busy with this kind of work.
 class NewRpgStatusTrigger : public Trigger
 {
 public:

@@ -459,6 +459,7 @@ bool CanBuyQuestItem(Player* bot, uint32 vendor, uint32 itemId, uint32 count)
     return uint64(proto->BuyPrice) * ((count + perPurchase - 1) / perPurchase) <= bot->GetMoney();
 }
 
+// A place where a creature or object for a quest stands.
 struct QuestSpawn
 {
     WorldPosition pos;
@@ -986,6 +987,7 @@ constexpr int32 NPC_MANA_WYRM = 15274;
 constexpr uint32 SPELL_AWAKEN_PEON = 19938;
 constexpr uint32 SPELL_PEON_SLEEP = 17743;
 
+// What a quest item is still needed for.
 struct QuestItemNeeds
 {
     // What the quests of the item still need: creature entries, and object entries as negative numbers.

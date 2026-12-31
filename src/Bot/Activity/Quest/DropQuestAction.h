@@ -13,6 +13,7 @@ class Player;
 class PlayerbotAI;
 class Quest;
 
+// The order "drop": the bot gives up a quest, or all.
 class DropQuestAction : public Action
 {
 public:
@@ -21,6 +22,7 @@ public:
     bool Execute(Event event) override;
 };
 
+// The bot gives up quests that are no use to it any more.
 class CleanQuestLogAction : public Action
 {
 public:

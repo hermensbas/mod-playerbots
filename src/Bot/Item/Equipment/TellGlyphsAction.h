@@ -9,6 +9,7 @@
 
 #include "Action.h"
 
+// The order "glyphs": shows the glyphs of the bot.
 class TellGlyphsAction : public Action
 {
 public:

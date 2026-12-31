@@ -80,6 +80,7 @@ private:
     // Minutes of the first column of the table.
     static constexpr std::size_t WINDOW = 10;
 
+    // How often each event happened, and in how many hours of bots.
     struct Totals
     {
         std::array<uint32, EVENT_COUNT> events{};

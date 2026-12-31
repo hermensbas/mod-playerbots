@@ -9,6 +9,7 @@
 
 #include "Strategy.h"
 
+// The bot tells what it does.
 class DebugStrategy : public Strategy
 {
 public:
@@ -18,6 +19,7 @@ public:
     std::string const getName() override { return "debug"; }
 };
 
+// The bot tells how it moves.
 class DebugMoveStrategy : public Strategy
 {
 public:
@@ -27,6 +29,7 @@ public:
     std::string const getName() override { return "debug move"; }
 };
 
+// The bot tells what it does with its day.
 class DebugRpgStrategy : public Strategy
 {
 public:
@@ -36,6 +39,7 @@ public:
     std::string const getName() override { return "debug rpg"; }
 };
 
+// The bot tells which spells it casts.
 class DebugSpellStrategy : public Strategy
 {
 public:
@@ -55,6 +59,7 @@ public:
     std::string const getName() override { return "debug llm"; }
 };
 
+// The bot tells what it does for its quests.
 class DebugQuestStrategy : public Strategy
 {
 public:

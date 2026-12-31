@@ -13,6 +13,7 @@
 
 class PlayerbotAI;
 
+// Finds all objects near somebody.
 class AnyGameObjectInObjectRangeCheck
 {
 public:
@@ -33,6 +34,7 @@ private:
     float i_range;
 };
 
+// The objects near the bot.
 class NearestGameObjects : public ObjectGuidListCalculatedValue
 {
 public:
@@ -49,6 +51,7 @@ private:
     float range;
 };
 
+// The traps near the bot that hurt.
 class NearestTrapWithDamageValue : public ObjectGuidListCalculatedValue
 {
 public:

@@ -9,6 +9,7 @@
 
 #include "NewRpgBaseAction.h"
 
+// The bot fights creatures around the place where it is.
 class NewRpgDoGrindNearAction : public NewRpgBaseAction
 {
 public:

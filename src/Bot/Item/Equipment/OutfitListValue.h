@@ -13,6 +13,7 @@ class PlayerbotAI;
 
 typedef std::vector<std::string> Outfit;
 
+// The sets of gear of the bot.
 class OutfitListValue : public ManualSetValue<Outfit&>
 {
 public:

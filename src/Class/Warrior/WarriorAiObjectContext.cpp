@@ -15,6 +15,7 @@
 #include "WarriorPullStrategy.h"
 #include "WarriorTriggers.h"
 
+// The strategies of a warrior, by name.
 class WarriorStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
@@ -31,6 +32,7 @@ private:
     static Strategy* pull(PlayerbotAI* botAI) { return new WarriorPullStrategy(botAI); }
 };
 
+// Strategies of a warrior: only one of these at a time.
 class WarriorCombatStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
@@ -48,6 +50,7 @@ private:
     static Strategy* fury(PlayerbotAI* botAI) { return new FuryWarriorStrategy(botAI); }
 };
 
+// The triggers of a warrior, by name.
 class WarriorTriggerFactoryInternal : public NamedObjectContext<Trigger>
 {
 public:
@@ -147,6 +150,7 @@ private:
     static Trigger* shattering_throw_trigger(PlayerbotAI* botAI) { return new ShatteringThrowTrigger(botAI); }
 };
 
+// The actions of a warrior, by name.
 class WarriorAiObjectContextInternal : public NamedObjectContext<Action>
 {
 public:

@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// The order "spells": shows the spells and recipes of the bot.
 class ListSpellsAction : public InventoryAction
 {
 public:

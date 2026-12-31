@@ -6,6 +6,7 @@
 
 #include "UsePotionsStrategy.h"
 
+// Without a healthstone the bot drinks a potion.
 class UsePotionsStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:

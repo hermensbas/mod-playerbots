@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// The bot cares for itself: its quest log, recipes, boxes and gear.
 class MaintenanceStrategy : public NonCombatStrategy
 {
 public:

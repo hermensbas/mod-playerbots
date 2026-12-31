@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// A retribution paladin who also heals.
 class OffhealRetPaladinStrategy : public GenericPaladinStrategy
 {
 public:

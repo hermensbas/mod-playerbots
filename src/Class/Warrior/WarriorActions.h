@@ -28,12 +28,14 @@ BUFF_ACTION(CastBerserkerStanceAction, "berserker stance");
 BUFF_ACTION(CastBattleShoutAction, "battle shout");
 // DEBUFF_ACTION_R(CastDemoralizingShoutAction, "demoralizing shout", 8.0f);                 // low range debuff
 
+// The bot puts Demoralizing Shout on an enemy near it.
 class CastDemoralizingShoutAction : public CastMeleeDebuffSpellAction
 {
 public:
     CastDemoralizingShoutAction(PlayerbotAI* botAI) : CastMeleeDebuffSpellAction(botAI, "demoralizing shout") {}
 };
 
+// The bot puts Demoralizing Shout on an enemy near it.
 class CastDemoralizingShoutWithoutLifeTimeCheckAction : public CastMeleeDebuffSpellAction
 {
 public:
@@ -54,6 +56,7 @@ REACH_ACTION(CastChargeAction, "charge", 8.0f);
 DEBUFF_CHECKISOWNER_ACTION(CastRendAction, "rend");
 // DEBUFF_ENEMY_ACTION(CastRendOnAttackerAction, "rend");
 
+// The bot puts Rend on an attacker near it that does not have it.
 class CastRendOnAttackerAction : public CastDebuffSpellOnMeleeAttackerAction
 {
 public:
@@ -95,6 +98,7 @@ MELEE_ACTION(CastExecuteAction, "execute");
 REACH_ACTION(CastInterceptAction, "intercept", 8.0f);
 SNARE_ACTION(CastInterceptOnSnareTargetAction, "intercept");
 MELEE_ACTION(CastSlamAction, "slam");
+// Berserker Rage, when the warrior is afraid, asleep or sapped.
 class CastBerserkerRageAction : public CastSpellAction
 {
 public:
@@ -172,6 +176,7 @@ public:
 DEBUFF_ACTION_R(CastShockwaveAction, "shockwave", 8.0f);
 SNARE_ACTION(CastShockwaveSnareAction, "shockwave");
 
+// Sunder Armor, up to five times. Only in a group, and a warrior who is the tank goes first.
 class CastSunderArmorAction : public CastDebuffSpellAction
 {
 public:
@@ -183,6 +188,7 @@ public:
     bool isUseful() override;
 };
 
+// Vigilance on the member who fits best.
 class CastVigilanceAction : public CastBuffSpellAction
 {
 public:
@@ -191,6 +197,7 @@ public:
     Unit* GetTarget() override;
 };
 
+// Retaliation, when several enemies near the warrior attack it.
 class CastRetaliationAction : public CastBuffSpellAction
 {
 public:
@@ -199,6 +206,7 @@ public:
     bool isUseful() override;
 };
 
+// Shattering Throw against somebody who cannot be hurt otherwise.
 class CastShatteringThrowAction : public CastSpellAction
 {
 public:

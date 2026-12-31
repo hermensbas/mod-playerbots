@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// Whether there is something to loot near the bot.
 class HasAvailableLootValue : public BoolCalculatedValue
 {
 public:

@@ -18,6 +18,7 @@ enum ArenaType : uint8;
 enum BattlegroundQueueTypeId : uint8;
 enum BattlegroundBracketId : uint8;
 
+// A bot of the world joins the queue for a battleground or an arena.
 class BGJoinAction : public Action
 {
 public:
@@ -35,6 +36,7 @@ protected:
     std::vector<uint32> ratedList;
 };
 
+// The order "bg free": out of the battleground, or out of the queue.
 class BGLeaveAction : public Action
 {
 public:
@@ -43,6 +45,7 @@ public:
     bool Execute(Event event) override;
 };
 
+// The bot reacts to news about its queue or battleground.
 class BGStatusAction : public Action
 {
 public:
@@ -56,6 +59,7 @@ private:
     static void LeaveBG(Player* bot);
 };
 
+// The bot asks the server how its queue is.
 class BGStatusCheckAction : public Action
 {
 public:
@@ -65,6 +69,7 @@ public:
     bool isUseful() override;
 };
 
+// Switches the strategies for a battleground on inside, and off outside.
 class BGStrategyCheckAction : public Action
 {
 public:

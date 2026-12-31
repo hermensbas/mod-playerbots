@@ -27,12 +27,14 @@ struct ItemTemplate;
 typedef std::set<uint32> ItemIds;
 typedef std::set<uint32> SpellIds;
 
+// An item in a chat link, and its suffix such as "of the Bear".
 struct ItemWithRandomProperty
 {
     uint32 itemId{0};
     int32 randomPropertyId{0};
 };
 
+// Reads and writes chat text: links, money, names of classes and more.
 class ChatHelper : public PlayerbotAIAware
 {
 public:

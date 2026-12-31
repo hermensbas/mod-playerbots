@@ -17,6 +17,7 @@
 #include <unordered_set>
 #include <vector>
 
+// A language, and the column of a table with the texts in that language.
 struct LocaleColumn
 {
     LocaleConstant Locale;

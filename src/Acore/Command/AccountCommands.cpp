@@ -32,6 +32,7 @@ constexpr std::size_t MIN_KEY_LENGTH = 8;
 constexpr uint32 MAX_WRONG_KEYS = 5;
 constexpr Minutes WRONG_KEYS_PAUSE = 10min;
 
+// How often an account gave a wrong security key, and when it did so last.
 struct WrongKeys
 {
     uint32 count = 0;

@@ -21,6 +21,7 @@
 
 namespace
 {
+// A spell that a relic makes better, and how often a bot can cast it.
 struct RelicModAbility
 {
     uint32 spellId = 0;

@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// The items that the bot always takes, by order of a player.
 class AlwaysLootListValue : public ManualSetValue<std::set<uint32>&>
 {
 public:

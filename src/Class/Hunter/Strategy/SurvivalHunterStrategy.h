@@ -12,6 +12,7 @@
 
 class PlayerbotAI;
 
+// A survival hunter: damage with explosive shots.
 class SurvivalHunterStrategy : public GenericHunterStrategy
 {
 public:

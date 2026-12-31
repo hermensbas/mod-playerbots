@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// What a priest does outside of a fight.
 class PriestNonCombatStrategy : public NonCombatStrategy
 {
 public:
@@ -20,6 +21,7 @@ public:
     std::string const getName() override { return "nc"; }
 };
 
+// A priest gives its buffs to the group.
 class PriestBuffStrategy : public NonCombatStrategy
 {
 public:
@@ -29,6 +31,7 @@ public:
     std::string const getName() override { return "buff"; }
 };
 
+// A priest keeps Shadow Protection on the group.
 class PriestShadowResistanceStrategy : public NonCombatStrategy
 {
 public:

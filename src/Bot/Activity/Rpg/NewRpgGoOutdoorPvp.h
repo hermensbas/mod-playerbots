@@ -10,6 +10,7 @@
 #include "NewRpgBaseAction.h"
 #include "OutdoorPvP.h"
 
+// The bot takes and guards the towers of a zone.
 class NewRpgGoOutdoorPvpAction : public NewRpgBaseAction
 {
 public:

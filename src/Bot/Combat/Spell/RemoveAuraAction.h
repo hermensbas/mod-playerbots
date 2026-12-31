@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// The order "ra": takes an aura away from the bot.
 class RemoveAuraAction : public Action
 {
 public:

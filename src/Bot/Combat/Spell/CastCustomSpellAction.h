@@ -33,6 +33,7 @@ private:
     bool SummonMember(std::string name);
 };
 
+// The order "castnc": casts a spell, only outside of a fight.
 class CastCustomNcSpellAction : public CastCustomSpellAction
 {
 public:
@@ -45,6 +46,7 @@ public:
     std::string const castString(WorldObject* target) override;
 };
 
+// Disenchants an item that the bot does not need.
 class DisEnchantRandomItemAction : public CastCustomSpellAction
 {
 public:

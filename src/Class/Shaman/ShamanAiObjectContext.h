@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// All strategies, triggers, actions and values that only a shaman has.
 class ShamanAiObjectContext : public AiObjectContext
 {
 public:

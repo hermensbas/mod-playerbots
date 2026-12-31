@@ -22,6 +22,7 @@ inline constexpr uint32 SPELL_TREE_OF_LIFE = 33891;
 
 class PlayerbotAI;
 
+// A member does not have Mark of the Wild.
 class MarkOfTheWildOnPartyTrigger : public BuffOnPartyTrigger
 {
 public:
@@ -30,6 +31,7 @@ public:
     }
 };
 
+// The bot has neither Mark of the Wild nor Gift of the Wild.
 class MarkOfTheWildTrigger : public BuffTrigger
 {
 public:
@@ -38,12 +40,14 @@ public:
     bool IsActive() override;
 };
 
+// The main tank does not have Thorns.
 class ThornsOnMainTankTrigger : public BuffOnMainTankTrigger
 {
 public:
     ThornsOnMainTankTrigger(PlayerbotAI* botAI) : BuffOnMainTankTrigger(botAI, "thorns", false, 4 * IN_MILLISECONDS) {}
 };
 
+// The bot does not have Thorns.
 class ThornsTrigger : public BuffTrigger
 {
 public:
@@ -52,18 +56,21 @@ public:
     bool IsActive() override;
 };
 
+// The bot has Clearcasting.
 class ClearcastingTrigger : public HasAuraTrigger
 {
 public:
     ClearcastingTrigger(PlayerbotAI* botAI) : HasAuraTrigger(botAI, "clearcasting") {}
 };
 
+// The bot has Predator's Swiftness.
 class PredatorsSwiftnessTrigger : public HasAuraTrigger
 {
 public:
     PredatorsSwiftnessTrigger(PlayerbotAI* botAI) : HasAuraTrigger(botAI, "predator's swiftness") {}
 };
 
+// The next spell of the bot has no cast time.
 class NaturesSwiftnessActiveTrigger : public HasAuraTrigger
 {
 public:
@@ -71,6 +78,7 @@ public:
     bool IsActive() override { return botAI->HasAura("nature's swiftness", bot); }
 };
 
+// The enemy does not have Rake, and the cat does not hide.
 class RakeTrigger : public DebuffTrigger
 {
 public:
@@ -78,12 +86,14 @@ public:
     bool IsActive() override { return !botAI->HasAura("prowl", bot) && DebuffTrigger::IsActive(); }
 };
 
+// The enemy does not have Insect Swarm.
 class InsectSwarmTrigger : public DebuffTrigger
 {
 public:
     InsectSwarmTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "insect swarm", 1, true) {}
 };
 
+// An attacker does not have Insect Swarm.
 class InsectSwarmOnAttackerTrigger : public DebuffOnAttackerTrigger
 {
 public:
@@ -91,12 +101,14 @@ public:
     bool IsActive() override { return BuffTrigger::IsActive(); }
 };
 
+// The enemy does not have Moonfire.
 class MoonfireTrigger : public DebuffTrigger
 {
 public:
     MoonfireTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "moonfire", 1, true) {}
 };
 
+// An attacker does not have Moonfire.
 class MoonfireOnAttackerTrigger : public DebuffOnAttackerTrigger
 {
 public:
@@ -104,6 +116,7 @@ public:
     bool IsActive() override { return BuffTrigger::IsActive(); }
 };
 
+// The enemy does not have Faerie Fire. Of the players only rogues and druids, who can hide.
 class FaerieFireTrigger : public DebuffTrigger
 {
 public:
@@ -111,6 +124,7 @@ public:
     bool IsActive() override;
 };
 
+// Faerie Fire for a bear or a cat: a bear uses it all the time for threat.
 class FaerieFireFeralTrigger : public DebuffTrigger
 {
 public:
@@ -152,36 +166,42 @@ public:
     }
 };
 
+// The enemy casts something that Bash can stop.
 class BashInterruptSpellTrigger : public InterruptSpellTrigger
 {
 public:
     BashInterruptSpellTrigger(PlayerbotAI* botAI) : InterruptSpellTrigger(botAI, "bash") {}
 };
 
+// The fight is hard enough for Berserk.
 class BerserkTrigger : public BoostTrigger
 {
 public:
     BerserkTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "berserk") {}
 };
 
+// The bot has Berserk.
 class BerserkActiveTrigger : public HasAuraTrigger
 {
 public:
     BerserkActiveTrigger(PlayerbotAI* botAI) : HasAuraTrigger(botAI, "berserk") {}
 };
 
+// The bot does not have Savage Roar, or it ends soon.
 class SavageRoarTrigger : public BuffTrigger
 {
 public:
     SavageRoarTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "savage roar") {}
 };
 
+// An enemy with the icon for it should be taken out of the fight with Entangling Roots.
 class EntanglingRootsTrigger : public RtiCcTrigger
 {
 public:
     EntanglingRootsTrigger(PlayerbotAI* botAI) : RtiCcTrigger(botAI, "entangling roots") {}
 };
 
+// A player without mana runs after the bot: roots hold them.
 class EntanglingRootsKiteTrigger : public DebuffTrigger
 {
 public:
@@ -190,6 +210,7 @@ public:
     bool IsActive() override;
 };
 
+// An enemy with the icon for it should be taken out of the fight with Hibernate.
 class HibernateTrigger : public RtiCcTrigger
 {
 public:
@@ -204,12 +225,14 @@ public:
     bool IsActive() override;
 };
 
+// An enemy with the icon for it should be taken out of the fight with Cyclone.
 class CycloneTrigger : public RtiCcTrigger
 {
 public:
     CycloneTrigger(PlayerbotAI* botAI) : RtiCcTrigger(botAI, "cyclone") {}
 };
 
+// A member has a poison that Cure Poison takes away.
 class PartyMemberCurePoisonTrigger : public PartyMemberNeedCureTrigger
 {
 public:
@@ -218,6 +241,7 @@ public:
     }
 };
 
+// The bot is no bear.
 class BearFormTrigger : public BuffTrigger
 {
 public:
@@ -226,6 +250,7 @@ public:
     bool IsActive() override;
 };
 
+// The bot is no cat.
 class CatFormTrigger : public BuffTrigger
 {
 public:
@@ -234,6 +259,7 @@ public:
     bool IsActive() override;
 };
 
+// The bot swims under water, and is no seal.
 class AquaticFormTrigger : public Trigger
 {
 public:
@@ -259,24 +285,28 @@ public:
     bool IsActive() override;
 };
 
+// The bot has Eclipse (solar).
 class EclipseSolarTrigger : public HasAuraTrigger
 {
 public:
     EclipseSolarTrigger(PlayerbotAI* botAI) : HasAuraTrigger(botAI, "eclipse (solar)") {}
 };
 
+// The bot has Eclipse (lunar).
 class EclipseLunarTrigger : public HasAuraTrigger
 {
 public:
     EclipseLunarTrigger(PlayerbotAI* botAI) : HasAuraTrigger(botAI, "eclipse (lunar)") {}
 };
 
+// A healer of the enemy casts something that Bash can stop.
 class BashInterruptEnemyHealerSpellTrigger : public InterruptEnemyHealerTrigger
 {
 public:
     BashInterruptEnemyHealerSpellTrigger(PlayerbotAI* botAI) : InterruptEnemyHealerTrigger(botAI, "bash") {}
 };
 
+// A member has a curse that Remove Curse takes away.
 class DruidPartyMemberRemoveCurseTrigger : public PartyMemberNeedCureTrigger
 {
 public:
@@ -286,18 +316,21 @@ public:
     }
 };
 
+// Starfall is ready.
 class StarfallTrigger : public SpellNoCooldownTrigger
 {
 public:
     StarfallTrigger(PlayerbotAI* botAI) : SpellNoCooldownTrigger(botAI, "starfall") {}
 };
 
+// The fight is hard enough for Force of Nature.
 class ForceOfNatureTrigger : public BoostTrigger
 {
 public:
     ForceOfNatureTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "force of nature") {}
 };
 
+// A bear fights, and can use Mangle.
 class MangleBearTrigger : public DebuffTrigger
 {
 public:
@@ -314,6 +347,7 @@ public:
     }
 };
 
+// The enemy of a bear needs Lacerate: more of it, or again.
 class LacerateTrigger : public DebuffTrigger
 {
 public:
@@ -347,6 +381,7 @@ public:
     }
 };
 
+// The enemy has neither Demoralizing Roar nor something like it.
 class DemoralizeRoarTrigger : public DebuffTrigger
 {
 public:
@@ -360,6 +395,7 @@ public:
     }
 };
 
+// The enemy has neither Mangle nor something like it.
 class MangleCatTrigger : public DebuffTrigger
 {
 public:
@@ -375,6 +411,7 @@ public:
     }
 };
 
+// Five combo points, and Savage Roar and Rip last long enough for Ferocious Bite.
 class FerociousBiteTimeTrigger : public Trigger
 {
 public:
@@ -411,6 +448,7 @@ public:
     }
 };
 
+// The enemy dies soon: time for Ferocious Bite.
 class FerociousBiteExecuteTrigger : public Trigger
 {
 public:
@@ -447,6 +485,7 @@ public:
     }
 };
 
+// The bot casts Hurricane, but too few enemies stand in it.
 class HurricaneChannelCheckTrigger : public Trigger
 {
 public:
@@ -462,6 +501,7 @@ protected:
     static const std::set<uint32> HURRICANE_SPELL_IDS;
 };
 
+// The healer has no order to fight along.
 class NoHealerDpsStrategyTrigger : public Trigger
 {
 public:
@@ -481,6 +521,7 @@ public:
     bool IsActive() override;
 };
 
+// In a raid: there is a member for the next heal over time.
 class BlanketHotTrigger : public Trigger
 {
 public:
@@ -496,6 +537,7 @@ private:
     std::string _spell;
 };
 
+// An enemy is near, and the cat can hide.
 class ProwlTrigger : public Trigger
 {
 public:

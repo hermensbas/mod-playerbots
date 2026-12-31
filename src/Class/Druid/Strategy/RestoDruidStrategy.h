@@ -12,6 +12,7 @@
 
 class PlayerbotAI;
 
+// A restoration druid: the healer.
 class RestoDruidStrategy : public GenericDruidStrategy
 {
 public:
@@ -22,6 +23,7 @@ public:
     uint32 GetType() const override { return STRATEGY_TYPE_RANGED | STRATEGY_TYPE_HEAL; }
 };
 
+// A healing druid puts heals over time on the whole raid.
 class DruidBlanketStrategy : public Strategy
 {
 public:
@@ -31,6 +33,7 @@ public:
     std::string const getName() override { return "blanketing"; }
 };
 
+// A healing druid uses Tranquility when many are hurt.
 class DruidTranquilityStrategy : public Strategy
 {
 public:

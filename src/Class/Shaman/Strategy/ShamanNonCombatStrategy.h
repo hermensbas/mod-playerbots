@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// What a shaman does outside of a fight.
 class ShamanNonCombatStrategy : public NonCombatStrategy
 {
 public:

@@ -15,6 +15,7 @@ constexpr uint32 AURA_THICK_HIDE = 16931;
 
 class PlayerbotAI;
 
+// For a bear or a cat: which spells need its own body first.
 class ShapeshiftDruidStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
@@ -69,6 +70,7 @@ private:
     }
 };
 
+// What a bear and a cat both do in a fight.
 class FeralDruidStrategy : public GenericDruidStrategy
 {
 protected:

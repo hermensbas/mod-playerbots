@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// The bot keeps away from its group and does not fight.
 class MoveFromGroupStrategy : public Strategy
 {
 public:

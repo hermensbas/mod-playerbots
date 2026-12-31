@@ -18,6 +18,7 @@
 
 namespace
 {
+// A spell that a player can give to chosen members, and who needs it.
 struct ChosenSpell
 {
     uint8 playerClass;

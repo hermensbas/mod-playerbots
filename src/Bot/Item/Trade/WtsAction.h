@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// A player offers an item in the chat: the bot says that it wants to buy it.
 class WtsAction : public InventoryAction
 {
 public:

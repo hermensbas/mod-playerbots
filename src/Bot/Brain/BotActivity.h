@@ -59,6 +59,7 @@ private:
         float all;
     };
 
+    // Whether the bot was allowed to do something, and when somebody asked.
     struct Answer
     {
         bool isAllowed = false;

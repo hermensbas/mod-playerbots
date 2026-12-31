@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// The order "wipe": the bot dies.
 class WipeAction : public Action
 {
 public:

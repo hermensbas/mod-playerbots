@@ -12,6 +12,7 @@
 
 class PlayerbotAI;
 
+// How far something is away.
 class DistanceValue : public FloatCalculatedValue, public Qualified
 {
 public:

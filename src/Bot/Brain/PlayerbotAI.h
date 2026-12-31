@@ -96,6 +96,7 @@ bool IsRealPlayer(Player* player);
 bool IsSelfBot(Player* player);
 bool IsAlliance(uint8 race);
 
+// Reads links in the chat: a quest, a spell, an item.
 class PlayerbotChatHandler : protected ChatHandler
 {
 public:
@@ -106,6 +107,7 @@ public:
     uint32 extractSpellId(std::string const& str);
 };
 
+// Remembers which of many things has the lowest number.
 class MinValueCalculator
 {
 public:
@@ -374,6 +376,7 @@ struct PacketHandler
 
 using PacketHandlers = std::unordered_map<uint16, PacketHandler>;
 
+// Keeps the packets for a bot until its turn, and then gives them to the triggers.
 class PacketHandlingHelper
 {
 public:
@@ -389,6 +392,7 @@ private:
     std::mutex queueLock;
 };
 
+// An order in the chat that waits for the turn of the bot.
 class ChatCommandHolder
 {
 public:
@@ -432,6 +436,7 @@ private:
     uint32 waitsSince{0};
 };
 
+// The AI of one bot: its turn, its state, casting spells, and talking with its player.
 class PlayerbotAI : public PlayerbotAIBase
 {
     // Consumes queued chat commands from FindReaction(); needs HandleCommands().

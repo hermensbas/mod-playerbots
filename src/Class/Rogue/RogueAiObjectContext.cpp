@@ -21,6 +21,7 @@
 #include "RogueTriggers.h"
 #include "SubtletyRogueStrategy.h"
 
+// The strategies of a rogue, by name.
 class RogueStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
@@ -45,6 +46,7 @@ private:
     static Strategy* cc(PlayerbotAI* botAI) { return new RogueCcStrategy(botAI); }
 };
 
+// Strategies of a rogue: only one of these at a time.
 class RogueCombatStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
@@ -61,6 +63,7 @@ private:
     static Strategy* subtlety(PlayerbotAI* botAI) { return new SubtletyRogueStrategy(botAI); }
 };
 
+// The triggers of a rogue, by name.
 class RogueTriggerFactoryInternal : public NamedObjectContext<Trigger>
 {
 public:
@@ -128,6 +131,7 @@ private:
     static Trigger* kidney_shot_on_player(PlayerbotAI* botAI) { return new StunPlayerTrigger(botAI, "kidney shot", 4); }
 };
 
+// The actions of a rogue, by name.
 class RogueAiObjectContextInternal : public NamedObjectContext<Action>
 {
 public:

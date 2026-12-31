@@ -9,6 +9,7 @@
 
 #include "PullStrategy.h"
 
+// How a druid pulls: with Faerie Fire.
 class DruidPullStrategy : public PullStrategy
 {
 public:

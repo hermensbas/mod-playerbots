@@ -16,6 +16,7 @@ class PlayerbotAI;
 /// What the player chose with "pet autocast <spell>": the first rank of the spell, and whether the pet uses it.
 using PetAutocast = std::map<uint32, bool>;
 
+// The spells of the pet that a player switched on or off.
 class PetAutocastValue : public ManualSetValue<PetAutocast&>
 {
 public:

@@ -64,6 +64,7 @@
 #include <set>
 #include <utility>
 
+// A character with its class and race.
 struct GuidClassRaceInfo
 {
     ObjectGuid::LowType guid;

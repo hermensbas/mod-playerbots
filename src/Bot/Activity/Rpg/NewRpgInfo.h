@@ -44,6 +44,7 @@ constexpr uint32 QUEST_BLOCK_NOTHING_DONE_MAX = 10 * MINUTE;
 constexpr uint32 QUEST_GIVER_BLOCK_NO_PATH = 10 * MINUTE;
 constexpr uint32 QUEST_GIVER_BLOCK_VISITED = HOUR;
 
+// What the bot does by itself now, and all it must remember for it.
 struct NewRpgInfo
 {
     NewRpgInfo() : data(Idle{}) {}
@@ -172,6 +173,7 @@ struct NewRpgInfo
         TravelMgr::CityPlaceType type{TravelMgr::CityPlaceType::Other};
         StopKind kind{StopKind::Visit};
     };
+    // A visit to a city: the places on it, and how long the bot stays there.
     struct GoCity
     {
         // The next one is the last of the list.
@@ -223,6 +225,7 @@ struct NewRpgInfo
         std::unordered_set<uint32> nodes;
         uint32 lastReach{0};
     };
+    // The bot has nothing to do yet.
     struct Idle
     {
     };
@@ -603,6 +606,7 @@ inline char const* QuestAbandonReasonName(QuestAbandonReason reason)
     }
 }
 
+// Counts for one quest: taken, done, handed in, dropped, given up.
 struct QuestCounters
 {
     uint32 accepted{0};
@@ -612,6 +616,7 @@ struct QuestCounters
     std::array<uint32, static_cast<size_t>(QuestAbandonReason::Count)> abandoned{};
 };
 
+// Counts how the quests of a bot went.
 struct NewRpgStatistic
 {
     uint32 questAccepted{0};

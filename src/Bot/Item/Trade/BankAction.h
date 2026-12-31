@@ -13,6 +13,7 @@
 class Item;
 class PlayerbotAI;
 
+// The order "bank": the bot puts items into its bank, or takes them out.
 class BankAction : public InventoryAction
 {
 public:

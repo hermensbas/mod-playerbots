@@ -9,6 +9,7 @@
 
 #include "PullStrategy.h"
 
+// How a warrior pulls: with Shoot.
 class WarriorPullStrategy : public PullStrategy
 {
 public:

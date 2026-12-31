@@ -11,24 +11,28 @@
 
 class PlayerbotAI;
 
+// The bot uses Eviscerate against an enemy near it.
 class CastEviscerateAction : public CastMeleeSpellAction
 {
 public:
     CastEviscerateAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "eviscerate") {}
 };
 
+// The bot uses Slice and Dice.
 class CastSliceAndDiceAction : public CastMeleeSpellAction
 {
 public:
     CastSliceAndDiceAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "slice and dice") {}
 };
 
+// The bot puts Expose Armor on its enemy.
 class CastExposeArmorAction : public CastDebuffSpellAction
 {
 public:
     CastExposeArmorAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "expose armor", false, 25.0f) {}
 };
 
+// The bot puts Rupture on its enemy.
 class CastRuptureAction : public CastDebuffSpellAction
 {
 public:
@@ -43,6 +47,7 @@ public:
     bool Execute(Event event) override;
 };
 
+// The bot uses Kidney Shot against an enemy near it.
 class CastKidneyShotAction : public CastMeleeSpellAction
 {
 public:

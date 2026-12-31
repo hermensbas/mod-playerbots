@@ -8,6 +8,7 @@
 #include "AttackersValue.h"
 #include "Playerbots.h"
 
+// Finds the enemy with the least health.
 class FindLeastHpTargetStrategy : public FindNonCcTargetStrategy
 {
 public:

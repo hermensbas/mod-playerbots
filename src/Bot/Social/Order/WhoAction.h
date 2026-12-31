@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// The order "who": the bot answers when it has this skill, item or talent build.
 class WhoAction : public InventoryAction
 {
 public:

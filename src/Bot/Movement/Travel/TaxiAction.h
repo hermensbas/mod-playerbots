@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// The order "taxi": shows the flights, or takes one, also behind the leader.
 class TaxiAction : public Action
 {
 public:

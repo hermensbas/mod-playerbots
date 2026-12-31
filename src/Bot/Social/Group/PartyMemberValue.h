@@ -12,6 +12,7 @@
 
 class PlayerbotAI;
 
+// The base for questions about a member of the group.
 class FindPlayerPredicate
 {
 public:
@@ -19,12 +20,14 @@ public:
     virtual bool Check(Unit* /*unit*/) = 0;
 };
 
+// The base for questions about a spell.
 class SpellEntryPredicate
 {
 public:
     virtual bool Check(SpellInfo const* /*spellInfo*/) = 0;
 };
 
+// The base for values that look for a member of the group.
 class PartyMemberValue : public UnitCalculatedValue
 {
 public:
@@ -41,6 +44,7 @@ protected:
     virtual bool Check(Unit* player);
 };
 
+// The main tank of the group.
 class PartyMemberMainTankValue : public PartyMemberValue
 {
 public:

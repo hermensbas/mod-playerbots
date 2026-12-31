@@ -23,6 +23,7 @@ class WorldSession;
 typedef std::map<ObjectGuid, Player*> PlayerBotMap;
 typedef std::map<std::string, std::set<std::string> > PlayerBotErrorMap;
 
+// A bot that waits for its data from the database.
 struct PendingBotLogin
 {
     uint32 masterAccountId = 0;
@@ -30,6 +31,7 @@ struct PendingBotLogin
     bool failed = false;  // torn down by UpdatePendingLogins(), never inside the session's own callback
 };
 
+// Logs bots in and out, and keeps the list of them.
 class PlayerbotHolder : public PlayerbotAIBase
 {
 public:
@@ -80,6 +82,7 @@ protected:
     static std::unordered_map<ObjectGuid, PendingBotLogin> botLoading;
 };
 
+// The bots of one player.
 class PlayerbotMgr : public PlayerbotHolder
 {
 public:
@@ -125,6 +128,7 @@ private:
     time_t lastErrorTell;
 };
 
+// Finds the AI of a bot and the manager of a player.
 class PlayerbotsMgr
 {
 public:

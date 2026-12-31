@@ -20,24 +20,28 @@ public:
     bool isUseful() override;
 };
 
+// The bot makes combo points with Sinister Strike.
 class CastSinisterStrikeAction : public CastComboAction
 {
 public:
     CastSinisterStrikeAction(PlayerbotAI* botAI) : CastComboAction(botAI, "sinister strike") {}
 };
 
+// The bot makes combo points with Mutilate.
 class CastMutilateAction : public CastComboAction
 {
 public:
     CastMutilateAction(PlayerbotAI* botAI) : CastComboAction(botAI, "mutilate") {}
 };
 
+// The bot makes combo points with Riposte.
 class CastRiposteAction : public CastComboAction
 {
 public:
     CastRiposteAction(PlayerbotAI* botAI) : CastComboAction(botAI, "riposte") {}
 };
 
+// The bot makes combo points with Gouge.
 class CastGougeAction : public CastComboAction
 {
 public:
@@ -65,18 +69,21 @@ public:
     static Unit* FindTarget(PlayerbotAI* botAI);
 };
 
+// The bot makes combo points with Backstab.
 class CastBackstabAction : public CastComboAction
 {
 public:
     CastBackstabAction(PlayerbotAI* botAI) : CastComboAction(botAI, "backstab") {}
 };
 
+// The bot makes combo points with Hemorrhage.
 class CastHemorrhageAction : public CastComboAction
 {
 public:
     CastHemorrhageAction(PlayerbotAI* botAI) : CastComboAction(botAI, "hemorrhage") {}
 };
 
+// The bot makes combo points with Ghostly Strike.
 class CastGhostlyStrikeAction : public CastComboAction
 {
 public:

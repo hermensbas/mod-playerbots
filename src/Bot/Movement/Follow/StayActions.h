@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// The base for standing still.
 class StayActionBase : public MovementAction
 {
 public:
@@ -20,6 +21,7 @@ protected:
     bool Stay();
 };
 
+// The bot stops and stays at its place.
 class StayAction : public StayActionBase
 {
 public:
@@ -29,6 +31,7 @@ public:
     bool isUseful() override;
 };
 
+// The bot sits down.
 class SitAction : public StayActionBase
 {
 public:

@@ -16,6 +16,7 @@
 
 class PlayerbotAI;
 
+// The middle of the place where most enemies stand together.
 class AoePositionValue : public CalculatedValue<WorldLocation>
 {
 public:
@@ -24,6 +25,7 @@ public:
     WorldLocation Calculate() override;
 };
 
+// How many enemies stand together.
 class AoeCountValue : public CalculatedValue<uint8>
 {
 public:
@@ -32,6 +34,7 @@ public:
     uint8 Calculate() override;
 };
 
+// Whether the bot stands in a harmful spell on the ground.
 class HasAreaDebuffValue : public BoolCalculatedValue, public Qualified
 {
 public:
@@ -46,6 +49,7 @@ public:
     virtual bool Calculate();
 };
 
+// The harmful spell on the ground in which the bot stands.
 class AreaDebuffValue : public CalculatedValue<Aura*>
 {
 public:

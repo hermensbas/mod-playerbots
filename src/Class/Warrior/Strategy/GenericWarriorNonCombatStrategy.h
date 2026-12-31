@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// What a warrior does outside of a fight.
 class GenericWarriorNonCombatStrategy : public NonCombatStrategy
 {
 public:

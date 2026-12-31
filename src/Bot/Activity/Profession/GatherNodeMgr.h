@@ -22,6 +22,7 @@ class Map;
 class Player;
 class PlayerbotAI;
 
+// A place with a herb or ore, and the skill it needs.
 struct GatherNodeSpawn
 {
     ObjectGuid::LowType spawnId{0};

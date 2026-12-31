@@ -46,6 +46,7 @@
 
 class PlayerbotAI;
 
+// The names of all actions for messages of the server.
 class WorldPacketActionContext : public NamedObjectContext<Action>
 {
 public:

@@ -85,6 +85,7 @@ struct PerformanceTree
     PerformanceNode root;
 };
 
+// The measured times of "pmon", ready to show.
 struct PerformanceTable
 {
     std::map<PerformanceMetric, std::map<std::string, PerformanceData>> rows;
@@ -92,6 +93,7 @@ struct PerformanceTable
     std::map<PerformanceMetric, PerformanceData> totals;
 };
 
+// How "pmon" shows its table.
 struct PerfMonitorView
 {
     // For one update of the server, and not since the start.
@@ -102,6 +104,7 @@ struct PerfMonitorView
     bool showMap = false;
 };
 
+// Measures what costs time: the parts of the bots, for "pmon" and "rndbot stats".
 class PerfMonitor
 {
 public:

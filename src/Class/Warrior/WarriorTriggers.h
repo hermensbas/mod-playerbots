@@ -10,6 +10,7 @@
 #include "GenericTriggers.h"
 #include "PlayerbotAI.h"
 
+// The warrior has neither Battle Shout nor its own Commanding Shout.
 class BattleShoutTrigger : public HighestBuffTrigger
 {
 public:
@@ -17,6 +18,7 @@ public:
     bool IsActive() override;
 };
 
+// The bot does not have Commanding Shout, or only a weaker one.
 class CommandingShoutTrigger : public HighestBuffTrigger
 {
 public:
@@ -48,6 +50,7 @@ public:
 
 // DEBUFF_ENEMY_TRIGGER(RendDebuffOnAttackerTrigger, "rend");
 
+// An attacker near the bot does not have Rend.
 class RendDebuffOnAttackerTrigger : public DebuffOnMeleeAttackerTrigger
 {
 public:
@@ -78,12 +81,14 @@ HAS_AURA_TRIGGER(SuddenDeathTrigger, "sudden death");
 HAS_AURA_TRIGGER(SlamInstantTrigger, "slam!");
 HAS_AURA_TRIGGER(TasteForBloodTrigger, "taste for blood");
 
+// The enemy does not have Rend.
 class RendDebuffTrigger : public DebuffTrigger
 {
 public:
     RendDebuffTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "rend", 1, true) {}
 };
 
+// A member should get Vigilance, or a better one than the one who has it.
 class VigilanceTrigger : public BuffTrigger
 {
 public:
@@ -92,6 +97,7 @@ public:
     bool IsActive() override;
 };
 
+// Shattering Throw is ready, and there is an enemy for it.
 class ShatteringThrowTrigger : public Trigger
 {
 public:

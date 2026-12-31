@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// The bot loots what it finds near it.
 class LootNonCombatStrategy : public Strategy
 {
 public:
@@ -20,6 +21,7 @@ public:
     std::string const getName() override { return "loot"; }
 };
 
+// The bot looks for herbs, ore and skins.
 class GatherStrategy : public Strategy
 {
 public:
@@ -39,6 +41,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
+// The bot tells the player about things to gather near it.
 class RevealStrategy : public Strategy
 {
 public:

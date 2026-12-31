@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// A bear: the tank.
 class BearDruidStrategy : public FeralDruidStrategy
 {
 public:

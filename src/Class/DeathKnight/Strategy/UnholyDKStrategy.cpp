@@ -7,6 +7,7 @@
 #include "UnholyDKStrategy.h"
 #include "Playerbots.h"
 
+// For the actions of this strategy: what comes before them, and what takes their place.
 class UnholyDKStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:

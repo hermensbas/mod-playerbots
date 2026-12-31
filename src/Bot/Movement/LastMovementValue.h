@@ -29,6 +29,7 @@ enum class MovementPriority
 // the stop position stored in the travel nodes must not hold the bot at the dock without end.
 constexpr uint32 TRANSPORT_MAX_WAIT_MS = 10 * MINUTE * IN_MILLISECONDS;
 
+// The last way of the bot: where to, for how long, and how important it was.
 class LastMovement
 {
 public:
@@ -118,6 +119,7 @@ public:
     uint32 transportWaitSince = 0;
 };
 
+// Remembers the last way of the bot.
 class LastMovementValue : public ManualSetValue<LastMovement&>
 {
 public:
@@ -127,6 +129,7 @@ private:
     LastMovement data = LastMovement();
 };
 
+// Since when the bot stands at one place.
 class StayTimeValue : public ManualSetValue<time_t>
 {
 public:

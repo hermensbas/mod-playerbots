@@ -20,6 +20,7 @@
 
 class PlayerbotAI;
 
+// While the tank gets the enemy first, the bot keeps a safe distance.
 class WaitForAttackKeepSafeDistanceAction : public MovementAction
 {
 public:
@@ -31,6 +32,7 @@ public:
     bool Execute(Event event) override;
 };
 
+// The order "wait for attack time": for how many seconds the bots wait.
 class SetWaitForAttackTimeAction : public Action
 {
 public:

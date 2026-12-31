@@ -12,6 +12,7 @@
 
 class PlayerbotAI;
 
+// How much the bot writes about itself.
 class LogLevelValue : public ManualSetValue<LogLevel>
 {
 public:

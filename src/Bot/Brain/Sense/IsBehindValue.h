@@ -12,6 +12,7 @@
 
 class PlayerbotAI;
 
+// Whether the bot stands behind somebody.
 class IsBehindValue : public BoolCalculatedValue, public Qualified
 {
 public:

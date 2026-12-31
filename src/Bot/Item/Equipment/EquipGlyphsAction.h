@@ -16,6 +16,7 @@ enum class GlyphKind : uint32
     MINOR = 2
 };
 
+// The order "glyph equip": the bot gets these glyphs.
 class EquipGlyphsAction : public Action
 {
 public:

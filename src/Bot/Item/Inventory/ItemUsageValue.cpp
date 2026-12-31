@@ -1419,6 +1419,7 @@ namespace
 // further up the stack and stop as soon as a cycle closes.
 thread_local std::unordered_set<uint32> itemsBeingEvaluated;
 
+// Keeps the question "what is this item good for" from asking itself without an end.
 class UsefullSpellRecursionGuard
 {
 public:

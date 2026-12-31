@@ -13,6 +13,7 @@
 
 class PlayerbotAI;
 
+// The base for values about items in the bags.
 class InventoryItemValueBase : public InventoryAction
 {
 public:
@@ -24,6 +25,7 @@ protected:
     std::vector<Item*> Find(std::string const qualifier);
 };
 
+// How many of these items the bot has.
 class ItemCountValue : public Uint32CalculatedValue, public Qualified, InventoryItemValueBase
 {
 public:
@@ -35,6 +37,7 @@ public:
     uint32 Calculate() override;
 };
 
+// The items in the bags that fit a name or a kind.
 class InventoryItemValue : public CalculatedValue<std::vector<Item*>>, public Qualified, InventoryItemValueBase
 {
 public:

@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// A holy paladin: the healer.
 class HealPaladinStrategy : public GenericPaladinStrategy
 {
 public:

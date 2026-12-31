@@ -12,6 +12,7 @@
 
 class PlayerbotAI;
 
+// The first enemy attacks the bot or its group.
 class CombatStartTrigger : public Trigger
 {
 public:

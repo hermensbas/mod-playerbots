@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// The bot comes back to life when somebody offers it.
 class AcceptResurrectAction : public Action
 {
 public:

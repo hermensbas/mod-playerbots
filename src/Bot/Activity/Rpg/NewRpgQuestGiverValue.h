@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// Somebody near the bot who has a quest for it, or takes one.
 class NewRpgQuestGiverValue : public ObjectGuidCalculatedValue
 {
 public:

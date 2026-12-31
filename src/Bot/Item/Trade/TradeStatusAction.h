@@ -12,6 +12,7 @@
 class Player;
 class PlayerbotAI;
 
+// The bot checks a trade, and accepts or refuses it.
 class TradeStatusAction : public QueryItemUsageAction
 {
 public:

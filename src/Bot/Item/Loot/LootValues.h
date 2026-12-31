@@ -19,6 +19,7 @@ public:
     LootStoreItemList EqualChanced;       // Zero chances - every entry takes the same chance
 };
 
+// Opens the loot lists of the core, which are private there. Same order of members as in the core.
 class LootTemplateAccess
 {
 public:

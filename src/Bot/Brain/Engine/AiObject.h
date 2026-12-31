@@ -15,6 +15,7 @@ class ChatHelper;
 class Player;
 class PlayerbotAI;
 
+// The base of all parts of the AI: knows the bot, its player and its values.
 class AiObject : public PlayerbotAIAware
 {
 public:
@@ -27,6 +28,7 @@ protected:
     ChatHelper* chat;
 };
 
+// A part of the AI that others find by its name.
 class AiNamedObject : public AiObject
 {
 public:

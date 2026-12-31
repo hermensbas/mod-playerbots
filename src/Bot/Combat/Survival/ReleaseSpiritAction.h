@@ -12,6 +12,7 @@
 
 class PlayerbotAI;
 
+// The order "release": a dead bot becomes a ghost.
 class ReleaseSpiritAction : public Action
 {
 public:
@@ -22,6 +23,7 @@ public:
     void LogRelease(std::string const& releaseType) const;
 };
 
+// A dead bot becomes a ghost by itself, also in a battleground.
 class AutoReleaseSpiritAction : public ReleaseSpiritAction
 {
 public:
@@ -54,6 +56,7 @@ public:
 
 // SelfResurrectAction action registration
 
+// A dead bot uses its soulstone or Reincarnation.
 class SelfResurrectAction : public Action
 {
 public:

@@ -12,6 +12,7 @@
 
 class PlayerbotAI;
 
+// The bot fights, and no enemy has its icon.
 class NoRtiTrigger : public Trigger
 {
 public:
@@ -20,6 +21,7 @@ public:
     bool IsActive() override;
 };
 
+// An enemy with the icon for it should be taken out of the fight.
 class RtiCcTrigger : public HasCcTargetTrigger
 {
 public:

@@ -18,6 +18,7 @@
 
 #include "Trigger.h"
 
+// A pull should begin.
 class PullStartTrigger : public Trigger
 {
 public:
@@ -26,6 +27,7 @@ public:
     bool IsActive() override;
 };
 
+// The enemy comes, or the pull failed.
 class PullEndTrigger : public Trigger
 {
 public:
@@ -34,6 +36,7 @@ public:
     bool IsActive() override;
 };
 
+// The pull has begun, and the bot is not back at its place yet.
 class ReturnToPullPositionTrigger : public Trigger
 {
 public:

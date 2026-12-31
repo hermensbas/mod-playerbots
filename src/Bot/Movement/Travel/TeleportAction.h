@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// The bot uses a portal near it.
 class TeleportAction : public Action
 {
 public:

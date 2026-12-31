@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// A cat: damage near the enemy.
 class CatDruidStrategy : public FeralDruidStrategy
 {
 public:

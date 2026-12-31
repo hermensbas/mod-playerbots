@@ -9,6 +9,7 @@
 
 #include "PullStrategy.h"
 
+// How a paladin pulls: with Judgement of Light.
 class PaladinPullStrategy : public PullStrategy
 {
 public:

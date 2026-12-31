@@ -9,6 +9,7 @@
 #include "GridNotifiers.h"
 #include "GridNotifiersImpl.h"
 
+// Finds dead creatures near something.
 class AnyDeadUnitInObjectRangeCheck
 {
 public:

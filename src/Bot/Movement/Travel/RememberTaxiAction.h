@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// Remembers which flight the leader takes.
 class RememberTaxiAction : public Action
 {
 public:

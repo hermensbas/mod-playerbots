@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// After a new level: talents, spells, gear, and a place of the new level.
 class AutoMaintenanceOnLevelupAction : public Action
 {
 public:

@@ -12,6 +12,7 @@
 class PlayerbotAI;
 class Object;
 
+// The order "r": which reward of a quest the bot takes.
 class RewardAction : public InventoryAction
 {
 public:

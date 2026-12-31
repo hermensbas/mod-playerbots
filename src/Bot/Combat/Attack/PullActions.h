@@ -19,6 +19,7 @@
 #include "GenericSpellActions.h"
 #include "ReachTargetActions.h"
 
+// The base for orders to pull an enemy: checks it, and gives it to the strategy.
 class PullRequestAction : public Action
 {
 public:
@@ -30,6 +31,7 @@ protected:
     virtual Unit* GetPullTarget(Event event) = 0;
 };
 
+// The order to pull the target of the player.
 class PullMyTargetAction : public PullRequestAction
 {
 public:
@@ -39,6 +41,7 @@ private:
     Unit* GetPullTarget(Event event) override;
 };
 
+// The order to pull the target with the icon.
 class PullRtiTargetAction : public PullRequestAction
 {
 public:
@@ -48,6 +51,7 @@ private:
     Unit* GetPullTarget(Event event) override;
 };
 
+// Gets the bot ready to pull.
 class PullStartAction : public Action
 {
 public:
@@ -56,6 +60,7 @@ public:
     bool Execute(Event event) override;
 };
 
+// Pulls the enemy with a shot, a spell or a throw.
 class PullAction : public CastSpellAction
 {
 public:
@@ -70,6 +75,7 @@ private:
     void InitPullAction();
 };
 
+// Ends the pull.
 class PullEndAction : public Action
 {
 public:
@@ -78,6 +84,7 @@ public:
     bool Execute(Event event) override;
 };
 
+// The bot walks near enough to pull.
 class ReachPullAction : public ReachTargetAction
 {
 public:
@@ -88,6 +95,7 @@ public:
     Unit* GetTarget() override;
 };
 
+// After the pull the bot goes back to where it stood.
 class ReturnToPullPositionAction : public MovementAction
 {
 public:

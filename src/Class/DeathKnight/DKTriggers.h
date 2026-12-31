@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+// The bot does not have Horn of Winter, or only a weaker one.
 class HornOfWinterTrigger : public HighestBuffTrigger
 {
 public:
@@ -25,6 +26,7 @@ public:
     PlagueStrikeDebuffTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "blood plague", 1, true, .0f) {}
 };
 
+// The enemy does not have Blood Plague.
 class PlagueStrike3sDebuffTrigger : public DebuffTrigger
 {
 public:
@@ -38,6 +40,7 @@ public:
     IcyTouchDebuffTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "frost fever", 1, true, .0f) {}
 };
 
+// The enemy does not have Frost Fever.
 class IcyTouch3sDebuffTrigger : public DebuffTrigger
 {
 public:
@@ -47,6 +50,7 @@ public:
 BUFF_TRIGGER(UnbreakableArmorTrigger, "unbreakable armor");
 BUFF_TRIGGER(DeathchillTrigger, "deathchill");
 
+// The bot has no presence.
 class DKPresenceTrigger : public BuffTrigger
 {
 public:
@@ -55,6 +59,7 @@ public:
     bool IsActive() override;
 };
 
+// The bot does not have Blood Tap, or it ends soon.
 class BloodTapTrigger : public BuffTrigger
 {
 public:
@@ -70,18 +75,21 @@ public:
     bool IsActive() override;
 };
 
+// The bot can use Rune Strike now.
 class RuneStrikeTrigger : public SpellCanBeCastTrigger
 {
 public:
     RuneStrikeTrigger(PlayerbotAI* botAI) : SpellCanBeCastTrigger(botAI, "rune strike") {}
 };
 
+// The bot can use Death Coil now.
 class DeathCoilTrigger : public SpellCanBeCastTrigger
 {
 public:
     DeathCoilTrigger(PlayerbotAI* botAI) : SpellCanBeCastTrigger(botAI, "death coil") {}
 };
 
+// With its glyph, Pestilence should renew the diseases before they end.
 class PestilenceGlyphTrigger : public SpellTrigger
 {
 public:
@@ -89,36 +97,42 @@ public:
     virtual bool IsActive() override;
 };
 
+// The enemy does not have Howling Blast.
 class HowlingBlastTrigger : public DebuffTrigger
 {
 public:
     HowlingBlastTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "howling blast", 1, true) {}
 };
 
+// An enemy casts a spell at the bot that Anti-magic Shell can stop.
 class AntiMagicShellTrigger : public DeflectSpellTrigger
 {
 public:
     AntiMagicShellTrigger(PlayerbotAI* botAI) : DeflectSpellTrigger(botAI, "anti-magic shell") {}
 };
 
+// The enemy casts something that Mind Freeze can stop.
 class MindFreezeInterruptSpellTrigger : public InterruptSpellTrigger
 {
 public:
     MindFreezeInterruptSpellTrigger(PlayerbotAI* botAI) : InterruptSpellTrigger(botAI, "mind freeze") {}
 };
 
+// The enemy casts something that Strangulate can stop.
 class StrangulateInterruptSpellTrigger : public InterruptSpellTrigger
 {
 public:
     StrangulateInterruptSpellTrigger(PlayerbotAI* botAI) : InterruptSpellTrigger(botAI, "strangulate") {}
 };
 
+// The fight is hard enough for Killing Machine.
 class KillingMachineTrigger : public BoostTrigger
 {
 public:
     KillingMachineTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "killing machine") {}
 };
 
+// A healer of the enemy casts something that Mind Freeze can stop.
 class MindFreezeOnEnemyHealerTrigger : public InterruptEnemyHealerTrigger
 {
 public:
@@ -142,12 +156,14 @@ public:
     bool IsActive() override;
 };
 
+// A healer of the enemy casts something that Strangulate can stop.
 class StrangulateOnEnemyHealerTrigger : public InterruptEnemyHealerTrigger
 {
 public:
     StrangulateOnEnemyHealerTrigger(PlayerbotAI* botAI) : InterruptEnemyHealerTrigger(botAI, "strangulate") {}
 };
 
+// Both blood runes are ready, or almost.
 class HighBloodRuneTrigger : public Trigger
 {
 public:
@@ -155,6 +171,7 @@ public:
     bool IsActive() override;
 };
 
+// Both frost runes are ready, or almost.
 class HighFrostRuneTrigger : public Trigger
 {
 public:
@@ -162,6 +179,7 @@ public:
     bool IsActive() override;
 };
 
+// Both unholy runes are ready, or almost.
 class HighUnholyRuneTrigger : public Trigger
 {
 public:
@@ -169,6 +187,7 @@ public:
     bool IsActive() override;
 };
 
+// No rune is ready.
 class NoRuneTrigger : public Trigger
 {
 public:
@@ -176,12 +195,14 @@ public:
     bool IsActive() override;
 };
 
+// The bot has Freezing Fog.
 class FreezingFogTrigger : public HasAuraTrigger
 {
 public:
     FreezingFogTrigger(PlayerbotAI* botAI) : HasAuraTrigger(botAI, "freezing fog") {}
 };
 
+// The bot has the talent, and the buff of Desolation ends soon.
 class DesolationTrigger : public BuffTrigger
 {
 public:
@@ -189,6 +210,7 @@ public:
     bool IsActive() override;
 };
 
+// Death and Decay is not ready, or not worth its runes.
 class DeathAndDecayCooldownTrigger : public SpellCooldownTrigger
 {
 public:
@@ -196,12 +218,14 @@ public:
     bool IsActive() override;
 };
 
+// The fight is hard enough for Army of the Dead.
 class ArmyOfTheDeadTrigger : public BoostTrigger
 {
 public:
     ArmyOfTheDeadTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "army of the dead") {}
 };
 
+// Raise Ally is ready, and there is a dead member for it.
 class RaiseAllyTrigger : public SpellTrigger
 {
 public:
@@ -209,6 +233,7 @@ public:
     bool IsActive() override;
 };
 
+// Hysteria is ready, and there is a member for it.
 class HysteriaTrigger : public SpellTrigger
 {
 public:

@@ -40,6 +40,7 @@ public:
     std::vector<uint32> Calculate() override;
 };
 
+// A member who needs something that the bot can share.
 struct GuildShareTarget
 {
     ObjectGuid receiver;
