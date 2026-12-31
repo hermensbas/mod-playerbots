@@ -54,7 +54,7 @@ const Position ULDUAR_YOGG_SARON_PHASE_3_RANGED_SPOT = Position(2018.7628f, -18.
 
 std::mutex RazorscaleBossHelper::_cooldownMutex;
 // Prevent harpoon spam
-std::unordered_map<ObjectGuid, time_t> RazorscaleBossHelper::_harpoonCooldowns;
+std::map<std::pair<uint32, ObjectGuid>, time_t> RazorscaleBossHelper::_harpoonCooldowns;
 // Prevent role assignment spam
 std::unordered_map<ObjectGuid, std::time_t> RazorscaleBossHelper::_lastRoleSwapTime;
 const std::time_t RazorscaleBossHelper::_roleSwapCooldown;
@@ -99,7 +99,7 @@ bool RazorscaleBossHelper::IsHarpoonReady(GameObject* harpoonGO)
 
     {
         std::lock_guard<std::mutex> lock(_cooldownMutex);
-        auto const it = _harpoonCooldowns.find(harpoonGO->GetGUID());
+        auto const it = _harpoonCooldowns.find({harpoonGO->GetInstanceId(), harpoonGO->GetGUID()});
         if (it != _harpoonCooldowns.end() && std::time(nullptr) - it->second < HARPOON_COOLDOWN_DURATION)
             return false;
     }
@@ -113,7 +113,7 @@ void RazorscaleBossHelper::SetHarpoonOnCooldown(GameObject* harpoonGO)
         return;
 
     std::lock_guard<std::mutex> lock(_cooldownMutex);
-    _harpoonCooldowns[harpoonGO->GetGUID()] = std::time(nullptr);
+    _harpoonCooldowns[{harpoonGO->GetInstanceId(), harpoonGO->GetGUID()}] = std::time(nullptr);
 }
 
 std::vector<RazorscaleBossHelper::HarpoonData> const& RazorscaleBossHelper::GetHarpoonData()
@@ -203,16 +203,24 @@ void RazorscaleBossHelper::AssignRolesBasedOnHealth()
     if (!newMainTank) // Safety check
         return;
 
-    // Unflag everyone from main tank
+    std::vector<ObjectGuid> oldMainTanks;
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
-    {
-        Player* member = ref->GetSource();
-        if (member && PlayerbotAI::IsMainTank(member))
-            group->SetGroupMemberFlag(member->GetGUID(), false, MEMBER_FLAG_MAINTANK);
-    }
+        if (Player* member = ref->GetSource(); member && PlayerbotAI::IsMainTank(member))
+            oldMainTanks.push_back(member->GetGUID());
 
-    // Assign the single main tank
-    group->SetGroupMemberFlag(newMainTank->GetGUID(), true, MEMBER_FLAG_MAINTANK);
+    // The group can have members on other maps, so its marks change in the world thread.
+    botAI->RunInWorldThread(
+        [oldMainTanks, newMainTankGuid = newMainTank->GetGUID()](Player* bot)
+        {
+            Group* group = bot->GetGroup();
+            if (!group)
+                return;
+
+            for (ObjectGuid const& guid : oldMainTanks)
+                group->SetGroupMemberFlag(guid, false, MEMBER_FLAG_MAINTANK);
+
+            group->SetGroupMemberFlag(newMainTankGuid, true, MEMBER_FLAG_MAINTANK);
+        });
 
     // Yell a message regardless of whether the new main tank is a bot or a real player
     const std::string playerName = newMainTank->GetName();
