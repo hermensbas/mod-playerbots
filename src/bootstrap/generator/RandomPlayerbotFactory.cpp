@@ -638,13 +638,6 @@ std::vector<uint32> RandomPlayerbotFactory::FindBotAccounts()
 {
     std::string const& prefix = sPlayerbotAIConfig.RandomBotAccountPrefix;
     std::vector<uint32> accounts;
-    // Without one, each account with only a number as its name would be a bot, also that of a player.
-    if (prefix.empty())
-    {
-        LOG_ERROR("playerbots", "Playerbots.RandomBotAccountPrefix is empty: the accounts of the bots are not found");
-        return accounts;
-    }
-
     QueryResult result =
         LoginDatabase.Query("SELECT id, username FROM account WHERE username LIKE '{}%%' ORDER BY id", prefix);
     if (!result)

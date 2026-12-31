@@ -133,6 +133,21 @@ static void OrderRange(uint32& min, uint32& max, char const* name)
     std::swap(min, max);
 }
 
+/// What the names of the accounts of the bots begin with. Without that, each account with only a number as its name
+/// would be a bot, also that of a player.
+static std::string ReadAccountPrefix()
+{
+    constexpr char const* DEFAULT = "rndbot";
+    std::string const prefix = sConfigMgr->GetOption<std::string>("Playerbots.RandomBotAccount.Prefix", DEFAULT);
+    if (!prefix.empty())
+    {
+        return prefix;
+    }
+
+    LOG_ERROR("playerbots", "Playerbots.RandomBotAccount.Prefix is empty. It is {} now", DEFAULT);
+    return DEFAULT;
+}
+
 bool PlayerbotAIConfig::Initialize()
 {
     LOG_INFO("server.loading",
@@ -713,7 +728,7 @@ bool PlayerbotAIConfig::Initialize()
     LoadWorldBuff();
     LOG_INFO("playerbots", "Loading World Buff Feature...");
 
-    RandomBotAccountPrefix = sConfigMgr->GetOption<std::string>("Playerbots.RandomBotAccount.Prefix", "rndbot");
+    RandomBotAccountPrefix = ReadAccountPrefix();
     RandomBotAccountCount = sConfigMgr->GetOption<int32>("Playerbots.RandomBotAccount.Count", 0);
     DeleteRandomBotAccounts = sConfigMgr->GetOption<bool>("Playerbots.DeleteRandomBotAccounts", false);
     RandomBotGuildCount = sConfigMgr->GetOption<int32>("Playerbots.RandomBotGuild.Count", 20);
