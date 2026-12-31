@@ -1,0 +1,7 @@
+# Commits that only change the layout. Git looks through them and shows who really wrote a line, after:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# The layout of clang-format in all files
+9bd1dd3ff3d1326d28ff6940fa1d015a53d7c9e7
+# Braces always
+f9c167984e250b8d34fd556147a54cfcfda489e4
