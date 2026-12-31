@@ -14,7 +14,7 @@ Look in the list, or press `Ctrl+F` and search for the text that you see.
 |---|---|---|
 | Hundreds of errors when you compile | You have the normal AzerothCore | Use [our core](install-guide-core-map-generation.md#step-2-download-the-source-code) |
 | Errors after an update | Core and module do not fit | Update both, delete the `build` folder, compile again |
-| `git pull` in `mod-playerbots` says "divergent branches", or finds conflicts in files that you never changed | Our commits were grouped again on 2026-12-30. The files are the same, the history is new | Once: `git merge --abort` if it is in the middle of it, then `git fetch` and `git reset --keep origin/master`. It keeps changes that you did not commit, or stops when they are in the way. `make download` does it by itself |
+| `git pull` in `mod-playerbots` says "divergent branches", or finds conflicts in files that you never changed | Our commits were grouped again on 2026-12-30 and 2026-12-31. The files are the same, the history is new | Once: `git merge --abort` if it is in the middle of it, then `git fetch` and `git reset --keep origin/master`. It keeps changes that you did not commit, or stops when they are in the way. `make download` does it by itself |
 | Another module does not compile | It is made for a newer AzerothCore | Take an older version of that module |
 | Windows: Visual Studio runs out of memory | Too much at the same time | *Tools > Options > Projects and Solutions > Build and Run*: 4 projects at once |
 | Warnings about "unused parameter" | | Nothing. They are harmless |
