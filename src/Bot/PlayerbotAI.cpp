@@ -1296,6 +1296,10 @@ void PlayerbotAI::Reset(bool full)
     LastSpellCast& lastSpell = aiObjectContext->GetValue<LastSpellCast&>("last spell cast")->Get();
     lastSpell.Reset();
 
+    // As in cmangos, or two bots could stay in a trade that no one ends.
+    if (bot->GetTradeData())
+        bot->TradeCancel(true);
+
     if (full)
     {
         // clear() also drops the teleport throttle and the wait at a dock: they belong to the old place.
