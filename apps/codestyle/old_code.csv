@@ -167,7 +167,7 @@ long,RandomPlayerbotMgr.cpp,RandomPlayerbotMgr::RandomTeleport,170
 long,RandomPlayerbotMgr.cpp,RandomPlayerbotMgr::RemoveRandomBots,125
 long,RandomPlayerbotMgr.cpp,RandomPlayerbotMgr::UpdateAIInternal,199
 long,ReachTargetActions.cpp,ReachTargetAction::RunPastHazard,111
-long,ReviveFromCorpseAction.cpp,FindCorpseAction::Execute,126
+long,ReviveFromCorpseAction.cpp,FindCorpseAction::Execute,124
 long,ReviveFromCorpseAction.cpp,SpiritHealerAction::GetGrave,101
 long,RtscAction.cpp,RTSCAction::Execute,172
 long,SayAction.cpp,ChatReplyAction::GenerateReplyMessage,513

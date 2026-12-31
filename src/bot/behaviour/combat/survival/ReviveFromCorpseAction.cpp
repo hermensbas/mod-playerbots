@@ -15,6 +15,7 @@
 #include "Playerbots.h"
 #include "RandomPlayerbotMgr.h"
 #include "ServerFacade.h"
+#include <algorithm>
 
 // Top of the default start-zone brackets (Playerbots.ZoneBracket.*).
 constexpr uint32 START_ZONE_GRAVEYARD_MAX_LEVEL = 12;
@@ -194,10 +195,15 @@ bool FindCorpseAction::Execute(Event /*event*/)
         else
         {
             GuidVector units = AI_VALUE(GuidVector, "possible targets no los");
-
-            if (botPos.getUnitsAggro(units, bot) == 0)  // There are no mobs near.
+            if (botPos.getUnitsAggro(units, bot) == 0)
             {
                 return false;
+            }
+
+            // From an enemy player no spot nearby is safe. So it waits, and does not search on each turn.
+            if (std::ranges::all_of(units, [](ObjectGuid guid) { return guid.IsPlayer(); }))
+            {
+                return true;
             }
         }
     }
@@ -205,14 +211,7 @@ bool FindCorpseAction::Execute(Event /*event*/)
     // If we are getting close move to a save ressurrection spot instead of just the corpse.
     if (corpseDist < sPlayerbotAIConfig.ReactDistance)
     {
-        if (moveToLeader)
-        {
-            moveToPos = leaderPos;
-        }
-        else
-        {
-            moveToPos = GetSafeSpot(botAI, corpsePos, reclaimDist);
-        }
+        moveToPos = moveToLeader ? leaderPos : GetSafeSpot(botAI, corpsePos, reclaimDist);
     }
 
     // Actual mobing part.
