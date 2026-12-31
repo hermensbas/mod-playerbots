@@ -73,7 +73,6 @@ public:
     bool HasStrategy(std::string const name);
     Strategy* GetStrategy(std::string const name);
     void removeAllStrategies();
-    void toggleStrategy(std::string const name);
     std::string const ListStrategies();
     std::vector<std::string> GetStrategies();
     bool ContainsStrategy(StrategyType type);

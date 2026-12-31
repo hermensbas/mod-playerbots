@@ -563,7 +563,7 @@ They pay with their own money, and go to the place for it:
 | `playerbots rndbot queststats` | Which quests the bots finish or give up. Needs `Playerbots.CollectDetailedQuestStats = 1`. `questdump` writes it to `playerbots_quest_stats.json` |
 | `playerbots rndbot reload` | Reads the settings again |
 | `playerbots rndbot update` | The manager looks at the bots now, not at its next turn |
-| `playerbots rndbot init` | New level, talents and equipment for all |
+| `playerbots rndbot init` | New level, talents and equipment for all. This and the next ones do one bot after the other, so with thousands of bots it takes minutes |
 | `playerbots rndbot refresh` | Heals and repairs all |
 | `playerbots rndbot teleport` | All to a place of their level |
 | `playerbots rndbot grind` | All to a place with enemies of their level |

@@ -204,7 +204,11 @@ public:
 
         // Not in one statement: a new object can create others.
         T* const object = create(name, botAI);
-        return created[name] = object;
+        // Not an unknown name: every first word of a chat text comes along here.
+        if (object)
+            created[name] = object;
+
+        return object;
     }
 
     std::set<std::string> GetSiblings(std::string const& name)

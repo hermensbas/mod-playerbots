@@ -17,8 +17,10 @@
 #include "QueryCallback.h"
 #include <algorithm>
 #include <array>
+#include <deque>
 #include <mutex>
 #include <set>
+#include <string>
 #include <unordered_set>
 
 struct BattlegroundInfo
@@ -109,6 +111,8 @@ public:
     void LogPlayerLocation();
     void UpdateAIInternal(uint32 elapsed, bool minimal = false) override;
     void UpdateBots();
+    // The next bot for an order to many of them, "rndbot init".
+    void UpdateOrders();
     void LoginBots();
     // The character of a player that lives on its own as a bot while the player is away (AlwaysOnlineAlts). Not the
     // same character as an altbot: then it is in the list of its player.
@@ -285,6 +289,14 @@ private:
     void RandomTeleport(Player* bot);
     void RandomTeleport(Player* bot, std::vector<WorldLocation>& locs, bool hearth = false);
     typedef void (RandomPlayerbotMgr::*ConsoleCommandHandler)(Player*);
+    // "rndbot init" and so on, for one bot.
+    struct BotOrder
+    {
+        uint32 bot;
+        std::string word;
+        ConsoleCommandHandler handler;
+    };
+    std::deque<BotOrder> _orders;
     std::vector<Player*> players;
 
     std::map<TeamId, std::map<BattlegroundTypeId, std::vector<uint32>>> BattleMastersCache;

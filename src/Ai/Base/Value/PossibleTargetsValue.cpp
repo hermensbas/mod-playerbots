@@ -156,9 +156,10 @@ bool PossibleTriggersValue::AcceptUnit(Unit* unit)
         unit->GetAuraEffectsByType(SPELL_AURA_PERIODIC_TRIGGER_SPELL);
     Unit::AuraEffectList const& aurasPeriodicTriggerWithValueSpell =
         unit->GetAuraEffectsByType(SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE);
-    for (Unit::AuraEffectList const& list : {aurasPeriodicTriggerSpell, aurasPeriodicTriggerWithValueSpell})
+    // Pointers, for a list of the lists themselves is a copy of each.
+    for (Unit::AuraEffectList const* list : {&aurasPeriodicTriggerSpell, &aurasPeriodicTriggerWithValueSpell})
     {
-        for (auto i = list.begin(); i != list.end(); ++i)
+        for (auto i = list->begin(); i != list->end(); ++i)
         {
             AuraEffect* aurEff = *i;
             SpellInfo const* spellInfo = aurEff->GetSpellInfo();

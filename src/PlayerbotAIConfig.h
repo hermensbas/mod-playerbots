@@ -16,6 +16,7 @@
 #include <set>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 enum class BotCheatMask : uint32
@@ -185,7 +186,7 @@ public:
     bool RandomBotAutologin;
     bool BotAutologin;
     std::vector<uint32> RandomBotQuestItems;
-    std::vector<uint32> RandomBotAccounts;
+    std::unordered_set<uint32> RandomBotAccounts;
     std::vector<uint32> RandomBotSpellIds;
     std::vector<uint32> RandomBotQuestIds;
     float RandomGearLoweringChance;

@@ -762,7 +762,7 @@ void RandomPlayerbotFactory::CreateRandomBots()
         Field* fields = result->Fetch();
         uint32 accountId = fields[0].Get<uint32>();
 
-        sPlayerbotAIConfig.RandomBotAccounts.push_back(accountId);
+        sPlayerbotAIConfig.RandomBotAccounts.insert(accountId);
 
         uint32 count = AccountMgr::GetCharactersCount(accountId);
         if (count >= CHARACTERS_PER_ACCOUNT)

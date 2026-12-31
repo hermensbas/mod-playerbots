@@ -8,29 +8,24 @@
 #include "Event.h"
 #include "PlayerbotRepository.h"
 #include "Playerbots.h"
+#include "StringFormat.h"
 
 // Helper function for prefixes used by combat and non-combat strategy commands.
 static void HandleStrategyCommon(PlayerbotAI* botAI, std::string const& text, BotState state)
 {
-    std::vector<std::string> splitted = split(text, ',');
-    for (std::vector<std::string>::iterator i = splitted.begin(); i != splitted.end(); i++)
+    bool isChanged = false;
+    for (std::string const& part : split(text, ','))
     {
-        char const* name = i->c_str();
-        switch (name[0])
-        {
-            case '+':
-            case '-':
-            case '~':
-                PlayerbotRepository::instance().Save(botAI);
-                break;
-            case '!':
-                botAI->SelectiveResetStrategies(state);
-                PlayerbotRepository::instance().Save(botAI);
-                break;
-            case '?':
-                break;
-        }
+        std::string const change = Acore::String::Trim(part);
+        if (change.starts_with('!'))
+            botAI->SelectiveResetStrategies(state);
+
+        isChanged |= change.find_first_of("+-~!") == 0;
     }
+
+    // Once for all parts: the map waits for the database.
+    if (isChanged)
+        PlayerbotRepository::instance().Save(botAI);
 }
 
 bool ChangeCombatStrategyAction::Execute(Event event)
