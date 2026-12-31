@@ -94,7 +94,7 @@ float IonarMultiplier::GetValue(Action* action)
     if (boss->FindCurrentSpellBySpellId(SPELL_DISPERSE))
     {
         // Explicitly block the CastChargeAction during dispersal.
-        if (dynamic_cast<CastChargeAction*>(action))
+        if (dynamic_cast<CastChargeAction*>(action) || dynamic_cast<CastInterceptAction*>(action))
         {
             return 0.0f;
         }
@@ -118,7 +118,7 @@ float LokenMultiplier::GetValue(Action* action)
         }
 
         // Specifically prevent Charge during Lightning Nova.
-        if (dynamic_cast<CastChargeAction*>(action))
+        if (dynamic_cast<CastChargeAction*>(action) || dynamic_cast<CastInterceptAction*>(action))
         {
             return 0.0f;
         }

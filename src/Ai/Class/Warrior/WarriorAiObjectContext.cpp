@@ -73,31 +73,21 @@ public:
         creators["sunder armor"] = &WarriorTriggerFactoryInternal::sunder_armor;
         creators["revenge"] = &WarriorTriggerFactoryInternal::revenge;
         creators["overpower"] = &WarriorTriggerFactoryInternal::overpower;
-        creators["mocking blow"] = &WarriorTriggerFactoryInternal::mocking_blow;
-        creators["rampage"] = &WarriorTriggerFactoryInternal::rampage;
         creators["mortal strike"] = &WarriorTriggerFactoryInternal::mortal_strike;
-        creators["thunder clap on snare target"] = &WarriorTriggerFactoryInternal::thunder_clap_on_snare_target;
         creators["thunder clap"] = &WarriorTriggerFactoryInternal::thunder_clap;
         creators["bloodthirst"] = &WarriorTriggerFactoryInternal::bloodthirst;
         creators["whirlwind"] = &WarriorTriggerFactoryInternal::whirlwind;
-        creators["berserker rage"] = &WarriorTriggerFactoryInternal::berserker_rage;
         creators["pummel on enemy healer"] = &WarriorTriggerFactoryInternal::pummel_on_enemy_healer;
         creators["pummel"] = &WarriorTriggerFactoryInternal::pummel;
-        creators["intercept on enemy healer"] = &WarriorTriggerFactoryInternal::intercept_on_enemy_healer;
-        creators["intercept"] = &WarriorTriggerFactoryInternal::intercept;
         creators["taunt on snare target"] = &WarriorTriggerFactoryInternal::taunt_on_snare_target;
         creators["commanding shout"] = &WarriorTriggerFactoryInternal::commanding_shout;
         creators["intercept on snare target"] = &WarriorTriggerFactoryInternal::intercept_on_snare_target;
         creators["spell reflection"] = &WarriorTriggerFactoryInternal::spell_reflection;
         creators["sudden death"] = &WarriorTriggerFactoryInternal::sudden_death;
         creators["instant slam"] = &WarriorTriggerFactoryInternal::instant_slam;
-        creators["shockwave"] = &WarriorTriggerFactoryInternal::shockwave;
         creators["shockwave on snare target"] = &WarriorTriggerFactoryInternal::shockwave_on_snare_target;
         creators["taste for blood"] = &WarriorTriggerFactoryInternal::taste_for_blood;
         creators["thunder clap and rage"] = &WarriorTriggerFactoryInternal::thunderclap_and_rage;
-        creators["intercept can cast"] = &WarriorTriggerFactoryInternal::intercept_can_cast;
-        creators["intercept and far enemy"] = &WarriorTriggerFactoryInternal::intercept_and_far_enemy;
-        creators["intercept and rage"] = &WarriorTriggerFactoryInternal::intercept_and_rage;
         // creators["slam"] = &WarriorTriggerFactoryInternal::slam;
         creators["vigilance"] = &WarriorTriggerFactoryInternal::vigilance;
         creators["heroic fury"] = &WarriorTriggerFactoryInternal::heroic_fury;
@@ -132,42 +122,23 @@ private:
     {
         return new TwoTriggers(botAI, "thunder clap", "light rage available");
     }
-    static Trigger* intercept_can_cast(PlayerbotAI* botAI) { return new InterceptCanCastTrigger(botAI); }
-    static Trigger* intercept_and_far_enemy(PlayerbotAI* botAI)
-    {
-        return new TwoTriggers(botAI, "enemy is out of melee", "intercept can cast");
-    }
-    static Trigger* intercept_and_rage(PlayerbotAI* botAI)
-    {
-        return new TwoTriggers(botAI, "intercept and far enemy", "light rage available");
-    }
     static Trigger* intercept_on_snare_target(PlayerbotAI* botAI) { return new InterceptSnareTrigger(botAI); }
     static Trigger* spell_reflection(PlayerbotAI* botAI) { return new SpellReflectionTrigger(botAI); }
     static Trigger* taste_for_blood(PlayerbotAI* botAI) { return new TasteForBloodTrigger(botAI); }
     static Trigger* shockwave_on_snare_target(PlayerbotAI* botAI) { return new ShockwaveSnareTrigger(botAI); }
-    static Trigger* shockwave(PlayerbotAI* botAI) { return new ShockwaveTrigger(botAI); }
     static Trigger* instant_slam(PlayerbotAI* botAI) { return new SlamInstantTrigger(botAI); }
     static Trigger* sudden_death(PlayerbotAI* botAI) { return new SuddenDeathTrigger(botAI); }
     static Trigger* commanding_shout(PlayerbotAI* botAI) { return new CommandingShoutTrigger(botAI); }
     static Trigger* taunt_on_snare_target(PlayerbotAI* botAI) { return new TauntSnareTrigger(botAI); }
-    static Trigger* intercept(PlayerbotAI* botAI) { return new InterceptInterruptSpellTrigger(botAI); }
-    static Trigger* intercept_on_enemy_healer(PlayerbotAI* botAI)
-    {
-        return new InterceptInterruptEnemyHealerSpellTrigger(botAI);
-    }
     static Trigger* pummel(PlayerbotAI* botAI) { return new PummelInterruptSpellTrigger(botAI); }
     static Trigger* pummel_on_enemy_healer(PlayerbotAI* botAI)
     {
         return new PummelInterruptEnemyHealerSpellTrigger(botAI);
     }
-    static Trigger* berserker_rage(PlayerbotAI* botAI) { return new BerserkerRageBuffTrigger(botAI); }
     static Trigger* bloodthirst(PlayerbotAI* botAI) { return new BloodthirstBuffTrigger(botAI); }
     static Trigger* whirlwind(PlayerbotAI* botAI) { return new WhirlwindTrigger(botAI); }
-    static Trigger* thunder_clap_on_snare_target(PlayerbotAI* botAI) { return new ThunderClapSnareTrigger(botAI); }
     static Trigger* thunder_clap(PlayerbotAI* botAI) { return new ThunderClapTrigger(botAI); }
     static Trigger* mortal_strike(PlayerbotAI* botAI) { return new MortalStrikeTrigger(botAI); }
-    static Trigger* rampage(PlayerbotAI* botAI) { return new RampageAvailableTrigger(botAI); }
-    static Trigger* mocking_blow(PlayerbotAI* botAI) { return new MockingBlowTrigger(botAI); }
     static Trigger* overpower(PlayerbotAI* botAI) { return new OverpowerAvailableTrigger(botAI); }
     static Trigger* revenge(PlayerbotAI* botAI) { return new RevengeAvailableTrigger(botAI); }
     static Trigger* sunder_armor(PlayerbotAI* botAI) { return new SunderArmorDebuffTrigger(botAI); }
@@ -208,7 +179,6 @@ public:
         creators["challenging shout"] = &WarriorAiObjectContextInternal::challenging_shout;
         creators["shield wall"] = &WarriorAiObjectContextInternal::shield_wall;
         creators["battle shout"] = &WarriorAiObjectContextInternal::battle_shout;
-        creators["battle shout taunt"] = &WarriorAiObjectContextInternal::battle_shout_taunt;
         creators["thunder clap"] = &WarriorAiObjectContextInternal::thunder_clap;
         creators["taunt"] = &WarriorAiObjectContextInternal::taunt;
         creators["revenge"] = &WarriorAiObjectContextInternal::revenge;
@@ -231,13 +201,9 @@ public:
         creators["whirlwind"] = &WarriorAiObjectContextInternal::whirlwind;
         creators["pummel"] = &WarriorAiObjectContextInternal::pummel;
         creators["pummel on enemy healer"] = &WarriorAiObjectContextInternal::pummel_on_enemy_healer;
-        creators["recklessness"] = &WarriorAiObjectContextInternal::recklessness;
         creators["piercing howl"] = &WarriorAiObjectContextInternal::piercing_howl;
-        creators["rampage"] = &WarriorAiObjectContextInternal::rampage;
         creators["spell reflection"] = &WarriorAiObjectContextInternal::spell_reflection;
-        creators["thunder clap on snare target"] = &WarriorAiObjectContextInternal::thunder_clap_on_snare_target;
         creators["taunt on snare target"] = &WarriorAiObjectContextInternal::taunt_on_snare_target;
-        creators["intercept on enemy healer"] = &WarriorAiObjectContextInternal::intercept_on_enemy_healer;
         creators["intercept on snare target"] = &WarriorAiObjectContextInternal::intercept_on_snare_target;
         creators["bladestorm"] = &WarriorAiObjectContextInternal::bladestorm;
         creators["heroic throw"] = &WarriorAiObjectContextInternal::heroic_throw;
@@ -288,16 +254,13 @@ private:
     static Action* challenging_shout(PlayerbotAI* botAI) { return new CastChallengingShoutAction(botAI); }
     static Action* shield_wall(PlayerbotAI* botAI) { return new CastShieldWallAction(botAI); }
     static Action* battle_shout(PlayerbotAI* botAI) { return new CastBattleShoutAction(botAI); }
-    static Action* battle_shout_taunt(PlayerbotAI* botAI) { return new CastBattleShoutTauntAction(botAI); }
     static Action* thunder_clap(PlayerbotAI* botAI) { return new CastThunderClapAction(botAI); }
     static Action* shield_bash_on_enemy_healer(PlayerbotAI* botAI)
     {
         return new CastShieldBashOnEnemyHealerAction(botAI);
     }
     static Action* intercept_on_snare_target(PlayerbotAI* botAI) { return new CastInterceptOnSnareTargetAction(botAI); }
-    static Action* intercept_on_enemy_healer(PlayerbotAI* botAI) { return new CastInterceptOnEnemyHealerAction(botAI); }
     static Action* taunt_on_snare_target(PlayerbotAI* botAI) { return new CastTauntOnSnareTargetAction(botAI); }
-    static Action* thunder_clap_on_snare_target(PlayerbotAI* botAI) { return new CastThunderClapSnareAction(botAI); }
     static Action* berserker_stance(PlayerbotAI* botAI) { return new CastBerserkerStanceAction(botAI); }
     static Action* commanding_shout(PlayerbotAI* botAI) { return new CastCommandingShoutAction(botAI); }
     static Action* retaliation(PlayerbotAI* botAI) { return new CastRetaliationAction(botAI); }
@@ -308,7 +271,6 @@ private:
     static Action* pummel(PlayerbotAI* botAI) { return new CastPummelAction(botAI); }
     static Action* pummel_on_enemy_healer(PlayerbotAI* botAI) { return new CastPummelOnEnemyHealerAction(botAI); }
     static Action* piercing_howl(PlayerbotAI* botAI) { return new CastPiercingHowlAction(botAI); }
-    static Action* rampage(PlayerbotAI* botAI) { return new CastRampageAction(botAI); }
     static Action* spell_reflection(PlayerbotAI* botAI) { return new CastSpellReflectionAction(botAI); }
     static Action* shattering_throw(PlayerbotAI* botAI) { return new CastShatteringThrowAction(botAI); }
     static Action* heroic_throw_on_snare_target(PlayerbotAI* botAI) { return new CastHeroicThrowSnareAction(botAI); }

@@ -12,6 +12,7 @@
 #include "DruidBearActions.h"
 #include "FollowActions.h"
 #include "GenericSpellActions.h"
+#include "Helpers.h"
 #include "HunterActions.h"
 #include "ICCActions.h"
 #include "ICCScripts.h"
@@ -225,7 +226,7 @@ float IccFestergutMultiplier::GetValue(Action* action)
     {
         auto const& waitMap = IcecrownHelpers::IccState(bot->GetMap()->GetInstanceId()).festergutGooWaitUntil;
         auto it = waitMap.find(bot->GetGUID());
-        if (it != waitMap.end() && getMSTime() < it->second)
+        if (it != waitMap.end() && MsBefore(getMSTime(), it->second))
         {
             if (dynamic_cast<IccFestergutAvoidMalleableGooAction*>(action))
                 return 1.0f;
@@ -250,7 +251,7 @@ float IccRotfaceMultiplier::GetValue(Action* action)
         IcecrownHelpers::IccInstanceState& st = IcecrownHelpers::IccState(bot->GetMap()->GetInstanceId());
         auto const& waitMap = st.rotfaceVileGasWaitUntil;
         auto it = waitMap.find(bot->GetGUID());
-        bool const inWait = it != waitMap.end() && now < it->second;
+        bool const inWait = it != waitMap.end() && MsBefore(now, it->second);
         bool const isVictim =
             st.rotfaceVileGas.victimGuid == bot->GetGUID() &&
             getMSTimeDiff(st.rotfaceVileGas.castTime, now) < 8000;
@@ -978,6 +979,7 @@ float IccLichKingAddsMultiplier::GetValue(Action* action)
         if (dynamic_cast<CombatFormationMoveAction*>(action) || dynamic_cast<FollowAction*>(action) ||
             dynamic_cast<FleeAction*>(action) || dynamic_cast<CastBlinkBackAction*>(action) ||
             dynamic_cast<CastDisengageAction*>(action) || dynamic_cast<CastChargeAction*>(action) ||
+            dynamic_cast<CastInterceptAction*>(action) ||
             dynamic_cast<CastFeralChargeBearAction*>(action) || dynamic_cast<CastIceBlockAction*>(action) ||
             dynamic_cast<CastRevivePetAction*>(action) || dynamic_cast<TankAssistAction*>(action) ||
             dynamic_cast<CastArmyOfTheDeadAction*>(action))

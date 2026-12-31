@@ -17,6 +17,13 @@ constexpr uint32 SPELL_VIGILANCE = 50720;
 constexpr uint32 SPELL_SHATTERING_THROW = 64382;
 }
 
+bool CastDeathWishAction::isUseful()
+{
+    // The core does not allow both at the same time.
+    constexpr uint32 SPELL_HYSTERIA = 49016;
+    return !bot->HasAura(SPELL_HYSTERIA) && CastBuffSpellAction::isUseful();
+}
+
 bool CastBerserkerRageAction::isPossible()
 {
     if (botAI->IsInVehicle() && !botAI->IsInVehicle(false, false, true))

@@ -12,6 +12,7 @@ public:
     TankWarriorStrategyActionNodeFactory()
     {
         creators["charge"] = &charge;
+        creators["intercept"] = &intercept;
         creators["sunder armor"] = &sunder_armor;
         creators["devastate"] = &devastate;
         creators["last stand"] = &last_stand;
@@ -78,7 +79,18 @@ private:
         return new ActionNode(
             "charge",
             /*P*/ {},
-            /*A*/ { NextAction("reach melee") },
+            /*A*/ { NextAction("intercept"), NextAction("reach melee") },
+            /*C*/ {}
+        );
+    }
+
+    // From cmangos, but only with Warbringer: then it works in Defensive Stance. The tank never leaves that one for it.
+    static ActionNode* intercept(PlayerbotAI* /*botAI*/)
+    {
+        return new ActionNode(
+            "intercept",
+            /*P*/ {},
+            /*A*/ {},
             /*C*/ {}
         );
     }
@@ -227,7 +239,7 @@ void TankWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "lose aggro",
             {
-                NextAction("taunt", ACTION_INTERRUPT + 1)
+                NextAction("taunt", ACTION_DISPEL + 5)
             }
         )
     );
@@ -240,11 +252,12 @@ void TankWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             }
         )
     );
+    // Above all strikes, as in cmangos. There it waits for critical health.
     triggers.push_back(
         new TriggerNode(
             "low health",
             {
-                NextAction("shield wall", ACTION_MEDIUM_HEAL)
+                NextAction("shield wall", ACTION_EMERGENCY + 1)
             }
         )
     );

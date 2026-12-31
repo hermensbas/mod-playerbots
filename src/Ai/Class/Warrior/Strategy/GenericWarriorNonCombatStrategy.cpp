@@ -34,6 +34,7 @@ void GenericWarriorNonCombatStrategy::InitTriggers(std::vector<TriggerNode*>& tr
     NonCombatStrategy::InitTriggers(triggers);
 
     triggers.push_back(new TriggerNode("often", { NextAction("apply stone", ACTION_NORMAL) }));
+    triggers.push_back(new TriggerNode("weapon without ammo", { NextAction("equip ammo", ACTION_HIGH + 1) }));
     triggers.push_back(new TriggerNode("vigilance", { NextAction("vigilance", 10.0f) }));
     // As in cmangos: Charge is only possible in this stance. A tank stays in Defensive Stance.
     if (!PlayerbotAI::IsTank(botAI->GetBot()))

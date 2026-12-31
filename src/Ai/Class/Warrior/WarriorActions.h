@@ -26,7 +26,6 @@ BUFF_ACTION(CastBerserkerStanceAction, "berserker stance");
 
 // shouts
 BUFF_ACTION(CastBattleShoutAction, "battle shout");
-MELEE_ACTION_U(CastBattleShoutTauntAction, "battle shout", CastSpellAction::isUseful());  // useful to rebuff
 // DEBUFF_ACTION_R(CastDemoralizingShoutAction, "demoralizing shout", 8.0f);                 // low range debuff
 
 class CastDemoralizingShoutAction : public CastMeleeDebuffSpellAction
@@ -62,7 +61,6 @@ public:
 };
 
 MELEE_ACTION(CastThunderClapAction, "thunder clap");
-SNARE_ACTION(CastThunderClapSnareAction, "thunder clap");
 SNARE_ACTION(CastHamstringAction, "hamstring");
 MELEE_ACTION(CastOverpowerAction, "overpower");
 // It takes the next hit for a hurt group member. The tank of a boss stays where it is, or the boss would follow.
@@ -95,7 +93,6 @@ public:
 
 MELEE_ACTION(CastExecuteAction, "execute");
 REACH_ACTION(CastInterceptAction, "intercept", 8.0f);
-ENEMY_HEALER_ACTION(CastInterceptOnEnemyHealerAction, "intercept");
 SNARE_ACTION(CastInterceptOnSnareTargetAction, "intercept");
 MELEE_ACTION(CastSlamAction, "slam");
 class CastBerserkerRageAction : public CastSpellAction
@@ -117,12 +114,17 @@ BUFF_ACTION(CastEnragedRegenerationAction, "enraged regeneration");
 BUFF_ACTION(CastHeroicFuryAction, "heroic fury");
 
 // fury talents
-BUFF_ACTION(CastDeathWishAction, "death wish");
+class CastDeathWishAction : public CastBuffSpellAction
+{
+public:
+    CastDeathWishAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "death wish") {}
+
+    bool isUseful() override;
+};
+
 BUFF_ACTION(CastRecklessnessAction, "recklessness");
 MELEE_ACTION(CastBloodthirstAction, "bloodthirst");
 DEBUFF_ACTION_R(CastPiercingHowlAction, "piercing howl", 8.0f);
-// fury talents 2.4.3
-BUFF_ACTION(CastRampageAction, "rampage");
 
 // protection
 class CastTauntAction : public CastMeleeSpellAction
