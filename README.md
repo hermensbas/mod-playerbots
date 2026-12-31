@@ -19,7 +19,7 @@ This is a module for [AzerothCore](https://www.azerothcore.org). It needs **our 
 download in step 3. The normal AzerothCore does not work.
 
 **Read more:** [All commands](wiki/Playerbot-Commands.md) · [Buttons for them](add-ons/multibot/README.md) · [Wiki](wiki/Home.md) ·
-[World map](https://raw.githubusercontent.com/hermensbas/mod-playerbots/master/travelnodes/worldmap.webp) · [Overview](overview.md) · [Code standard](#the-code-standard-rule-by-rule)
+[World map](https://raw.githubusercontent.com/hermensbas/mod-playerbots/master/travelnodes/worldmap.webp) · [Overview](overview.md)
 
 <div align="center">
   <a href="https://raw.githubusercontent.com/hermensbas/mod-playerbots/master/travelnodes/worldmap.webp"><img src="travelnodes/worldmap.webp" alt="The world map with the ways that our bots know" width="700px"></a>
@@ -504,59 +504,3 @@ More: [all debug commands](wiki/Playerbot-Commands.md#17-debug-what-does-this-bo
 | The server is slow | Fewer bots, see step 7. Did you do step 5? |
 | The server crashes | `make stop && make build-debug && make start-debug`. This server is slow, so use fewer bots. After the next crash the report is in `~/azerothcore/env/dist/crashes`. Back to normal: `make stop && make build && make start` |
 | Something else | [The complete list](wiki/Troubleshooting.md) |
-
-## Help us
-
-- **You found a mistake?** [Open an issue](https://github.com/hermensbas/mod-playerbots/issues). Write what you did and
-  what you saw, and add the crash report if you have one.
-- **You repaired something?** Send a pull request to `master`.
-  1. Make your own copy (fork) of this project on GitHub, and a branch in it. One subject per pull request, and the
-     simplest change that does it: see [keep it simple](.agents/docs/design.md#keep-it-simple-kiss).
-  2. [The map of the code](.agents/docs/architecture.md) shows what is where, and where your change belongs. Check it
-     with `make check`, or `python3 apps/codestyle/check.py`.
-  3. Test it in the game, and write in the pull request how you did that.
-
-## The code standard, rule by rule
-
-For everybody who changes the code. Good bots need good code: simple, readable and safe, and real players come first.
-
-| | Rule | Who checks it |
-|---|---|---|
-| 1 | One layout for all files. `make format` makes it | `make check` |
-| 2 | Braces always, also around a single line | `make check` |
-| 3 | One short, plain sentence above every class and every function, after `///`: what is it for. Only once: in the header, or in the `.cpp` when the function is only there | `make check` |
-| 4 | A function has 100 lines at most. An old one that is longer may not grow | `make check` |
-| 5 | No `NULL`, no `#define` for a number, no cast like `(Player*)` | `make check` |
-| 6 | No warnings of the compiler | `make check-warnings` |
-| 7 | Every pointer has a clear owner. A bot remembers a player or a creature by its GUID, never by its pointer | review |
-| 8 | A comment with `//` in the code only for what the code does not say: why. No switched-off code | review |
-| 9 | Real players notice nothing: not slower, not different | review and test |
-
-```mermaid
-flowchart LR
-    change([Your change]) --> format["make format"] --> check["make check"] --> build[Build]
-    build --> test["Test on a second server"] --> push([Push])
-    push -. "the same check: a fault? Refused" .-> check
-```
-
-- **Install `clang-format` once,** it makes the layout. On Ubuntu:
-  `sudo apt install -y pipx && pipx install clang-format==23.1.1`. On Windows:
-  `python -m pip install clang-format==23.1.1`. You do not need it to install or play.
-- **Before a push** the check runs by itself. Switch that on once: `git config core.hooksPath .githooks`.
-- **The dungeons and raids** are left alone. They stay almost the same as in the original project, so its repairs still
-  fit.
-- **More:** [the rules with their reasons](.agents/docs/cpp-playerbots.md), [how we work](.agents/docs/workflow.md), and
-  [what a good bot is](.agents/docs/design.md).
-
-## Thanks
-
-These bots are the work of many people, over many years. We only build on it.
-
-- **[cmangos playerbots](https://github.com/cmangos/playerbots) did most of the work.** How our bots move, travel, do
-  quests, fight, trade and live in the world comes from there. Without it our bots would not be what they are.
-- **[mod-playerbots](https://github.com/mod-playerbots/mod-playerbots)** made the bots work with AzerothCore and Wrath of
-  the Lich King: the raids and dungeons, the talents, the gear, and bots that play well right after the install. The
-  [readme of that project](readme_old.md) is still here too.
-- **[mangosbot](https://github.com/ike3/mangosbot)** was the first project with playerbots. Everything began there.
-- **[MultiBot](https://github.com/Macx-Lio/MultiBot)** is the add-on that ours comes from.
-- **[AzerothCore](https://github.com/azerothcore/azerothcore-wotlk)** made the world that the bots live in.
