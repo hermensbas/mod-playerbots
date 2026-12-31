@@ -25,13 +25,13 @@ public:
         creators["seal of vengeance"] = &seal_of_vengeance;
         creators["seal of command"] = &seal_of_command;
         creators["seal of wisdom"] = &seal_of_wisdom;
-        creators["seal of justice"] = &seal_of_justice;
         creators["hand of reckoning"] = &hand_of_reckoning;
         creators["judgement of wisdom"] = &judgement_of_wisdom;
         creators["divine shield"] = &divine_shield;
         creators["flash of light"] = &flash_of_light;
         creators["flash of light on party"] = &flash_of_light_on_party;
         creators["retribution aura"] = &retribution_aura;
+        creators["concentration aura"] = &concentration_aura;
         creators["taunt spell"] = &hand_of_reckoning;
         creators["righteous defense"] = &righteous_defense;
         creators["avenger's shield"] = &avengers_shield;
@@ -42,6 +42,14 @@ private:
     static ActionNode* retribution_aura(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("retribution aura",
+                              /*P*/ {},
+                              /*A*/ { NextAction("devotion aura") },
+                              /*C*/ {});
+    }
+    // Before level 22
+    static ActionNode* concentration_aura(PlayerbotAI* /* botAI */)
+    {
+        return new ActionNode("concentration aura",
                               /*P*/ {},
                               /*A*/ { NextAction("devotion aura") },
                               /*C*/ {});
@@ -98,13 +106,6 @@ private:
     static ActionNode* seal_of_wisdom(PlayerbotAI* /* botAI */)
     {
         return new ActionNode ("seal of wisdom",
-                              /*P*/ {},
-                              /*A*/ { NextAction("seal of corruption") },
-                              /*C*/ {});
-    }
-    static ActionNode* seal_of_justice(PlayerbotAI* /* botAI */)
-    {
-        return new ActionNode("seal of justice",
                               /*P*/ {},
                               /*A*/ { NextAction("seal of corruption") },
                               /*C*/ {});

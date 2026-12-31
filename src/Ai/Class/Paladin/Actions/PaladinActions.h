@@ -12,7 +12,6 @@
 
 // seals
 BUFF_ACTION(CastSealOfRighteousnessAction, "seal of righteousness");
-BUFF_ACTION(CastSealOfJusticeAction, "seal of justice");
 // It does less damage and gives no mana, so only with the glyph that makes the heals of the bot stronger.
 inline constexpr uint32 SPELL_GLYPH_OF_SEAL_OF_LIGHT = 54943;
 BUFF_ACTION_U(CastSealOfLightAction, "seal of light",
@@ -23,11 +22,8 @@ BUFF_ACTION(CastSealOfVengeanceAction, "seal of vengeance");
 BUFF_ACTION(CastSealOfCorruptionAction, "seal of corruption");
 
 // judgements
-SPELL_ACTION(CastJudgementAction, "judgement");
-
 SPELL_ACTION(CastJudgementOfLightAction, "judgement of light");
 SPELL_ACTION(CastJudgementOfWisdomAction, "judgement of wisdom");
-SPELL_ACTION(CastJudgementOfJusticeAction, "judgement of justice");
 
 // auras
 BUFF_ACTION(CastDevotionAuraAction, "devotion aura");
@@ -143,14 +139,6 @@ class CastDivineProtectionAction : public CastBuffSpellAction
 {
 public:
     CastDivineProtectionAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "divine protection") {}
-};
-
-class CastDivineProtectionOnPartyAction : public HealPartyMemberAction
-{
-public:
-    CastDivineProtectionOnPartyAction(PlayerbotAI* botAI) : HealPartyMemberAction(botAI, "divine protection") {}
-
-    std::string const getName() override { return "divine protection on party"; }
 };
 
 class CastDivineShieldAction : public CastBuffSpellAction
@@ -385,6 +373,8 @@ class CastAvengingWrathAction : public CastBuffSpellAction
 {
 public:
     CastAvengingWrathAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "avenging wrath") {}
+
+    bool isUseful() override;
 };
 
 class CastDivineIlluminationAction : public CastBuffSpellAction
