@@ -17,9 +17,7 @@ public:
     {
         creators["inner fire"] = &inner_fire;
         creators["holy nova"] = &holy_nova;
-        creators["power word: fortitude"] = &power_word_fortitude;
         creators["power word: fortitude on party"] = &power_word_fortitude_on_party;
-        creators["divine spirit"] = &divine_spirit;
         creators["divine spirit on party"] = &divine_spirit_on_party;
         creators["power word: shield"] = &power_word_shield;
         creators["renew"] = &renew;
@@ -54,28 +52,10 @@ private:
             /*C*/ {}
         );
     }
-    static ActionNode* power_word_fortitude([[maybe_unused]] PlayerbotAI* botAI)
-    {
-        return new ActionNode(
-            "power word: fortitude",
-            /*P*/ {},
-            /*A*/ {},
-            /*C*/ {}
-        );
-    }
     static ActionNode* power_word_fortitude_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
             "power word: fortitude on party",
-            /*P*/ {},
-            /*A*/ {},
-            /*C*/ {}
-        );
-    }
-    static ActionNode* divine_spirit([[maybe_unused]] PlayerbotAI* botAI)
-    {
-        return new ActionNode(
-            "divine spirit",
             /*P*/ {},
             /*A*/ {},
             /*C*/ {}

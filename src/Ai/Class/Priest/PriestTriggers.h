@@ -27,7 +27,16 @@ CURE_PARTY_TRIGGER(PartyMemberCureDiseaseTrigger, "cure disease", DISPEL_DISEASE
 BUFF_TRIGGER_A(InnerFireTrigger, "inner fire");
 BUFF_TRIGGER_A(ShadowformTrigger, "shadowform");
 BOOST_TRIGGER(PowerInfusionTrigger, "power infusion");
-BUFF_TRIGGER(InnerFocusTrigger, "inner focus");
+
+class PainSuppressionOnPartyTrigger : public Trigger
+{
+public:
+    PainSuppressionOnPartyTrigger(PlayerbotAI* botAI) : Trigger(botAI, "pain suppression on party") {}
+
+    std::string const GetTargetName() override { return "party member or tank to protect"; }
+    bool IsActive() override { return GetTarget(); }
+};
+
 class ShackleUndeadTrigger : public HasCcTargetTrigger
 {
 public:
@@ -38,11 +47,6 @@ public:
 INTERRUPT_TRIGGER(SilenceTrigger, "silence");
 INTERRUPT_HEALER_TRIGGER(SilenceEnemyHealerTrigger, "silence");
 DEBUFF_CHECKISOWNER_TRIGGER(DevouringPlagueTrigger, "devouring plague");
-BUFF_TRIGGER(TouchOfWeaknessTrigger, "touch of weakness");
-DEBUFF_TRIGGER(HexOfWeaknessTrigger, "hex of weakness");
-BUFF_TRIGGER(ShadowguardTrigger, "shadowguard");
-DEFLECT_TRIGGER(FeedbackTrigger, "feedback");
-SNARE_TRIGGER(ChastiseTrigger, "chastise");
 BOOST_TRIGGER_A(ShadowfiendTrigger, "shadowfiend");
 
 class ShadowProtectionTrigger : public BuffTrigger
@@ -68,29 +72,11 @@ public:
         : BuffOnPartyTrigger(botAI, "power word: fortitude", 8 * IN_MILLISECONDS) {}
 };
 
-class PowerWordFortitudeTrigger : public BuffTrigger
-{
-public:
-    PowerWordFortitudeTrigger(PlayerbotAI* botAI)
-        : BuffTrigger(botAI, "power word: fortitude", 8 * IN_MILLISECONDS) {}
-
-    bool IsActive() override;
-};
-
 class DivineSpiritOnPartyTrigger : public BuffOnPartyTrigger
 {
 public:
     DivineSpiritOnPartyTrigger(PlayerbotAI* botAI)
         : BuffOnPartyTrigger(botAI, "divine spirit", 8 * IN_MILLISECONDS) {}
-};
-
-class DivineSpiritTrigger : public BuffTrigger
-{
-public:
-    DivineSpiritTrigger(PlayerbotAI* botAI)
-        : BuffTrigger(botAI, "divine spirit", 8 * IN_MILLISECONDS) {}
-
-    bool IsActive() override;
 };
 
 // From cmangos: on itself when there is no tank that needs it.

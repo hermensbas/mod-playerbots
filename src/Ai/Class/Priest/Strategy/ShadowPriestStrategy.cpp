@@ -27,11 +27,12 @@ void ShadowPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     GenericPriestStrategy::InitTriggers(triggers);
 
+    // As in cmangos before the damage over time: that keeps the bonus of its start.
     triggers.push_back(
         new TriggerNode(
             "shadowform",
             {
-                NextAction("shadowform", ACTION_HIGH)
+                NextAction("shadowform", ACTION_HIGH + 4)
             }
         )
     );

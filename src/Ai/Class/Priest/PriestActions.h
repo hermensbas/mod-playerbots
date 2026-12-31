@@ -16,13 +16,6 @@
 class PlayerbotAI;
 
 // disc
-class CastPowerWordFortitudeAction : public GroupBuffSpellAction
-{
-public:
-    CastPowerWordFortitudeAction(PlayerbotAI* botAI)
-        : GroupBuffSpellAction(botAI, "power word: fortitude") {}
-};
-
 class CastPowerWordFortitudeOnPartyAction : public GroupBuffOnPartyAction
 {
 public:
@@ -34,17 +27,9 @@ BUFF_ACTION(CastPowerWordShieldAction, "power word: shield");
 BUFF_ACTION(CastInnerFireAction, "inner fire");
 CURE_ACTION(CastDispelMagicAction, "dispel magic");
 CURE_PARTY_ACTION(CastDispelMagicOnPartyAction, "dispel magic", DISPEL_MAGIC);
-SPELL_ACTION(CastDispelMagicOnTargetAction, "dispel magic");
 CC_ACTION(CastShackleUndeadAction, "shackle undead");
 SPELL_ACTION_U(CastManaBurnAction, "mana burn",
                AI_VALUE2(uint8, "mana", "self target") < 50 && AI_VALUE2(uint8, "mana", "current target") >= 20);
-BUFF_ACTION(CastLevitateAction, "levitate");
-class CastDivineSpiritAction : public GroupBuffSpellAction
-{
-public:
-    CastDivineSpiritAction(PlayerbotAI* botAI)
-        : GroupBuffSpellAction(botAI, "divine spirit") {}
-};
 
 class CastDivineSpiritOnPartyAction : public GroupBuffOnPartyAction
 {
@@ -69,7 +54,6 @@ public:
 // disc talents
 BUFF_ACTION_U(CastPowerInfusionAction, "power infusion",
               CastBuffSpellAction::isUseful() && !SpellTargetsValue::HasOrder(botAI, "boost target"));
-BUFF_PARTY_ACTION(CastPowerInfusionOnPartyAction, "power infusion");
 BUFF_ACTION(CastInnerFocusAction, "inner focus");
 // disc 2.4.3 talents
 BUFF_ACTION(CastPainSuppressionAction, "pain suppression");
@@ -80,6 +64,7 @@ public:
         : CastProtectSpellAction(botAI, "pain suppression"), PartyMemberActionNameSupport("pain suppression") {}
 
     std::string const getName() override { return PartyMemberActionNameSupport::getName(); }
+    std::string const GetTargetName() override { return "party member or tank to protect"; }
 };
 
 // holy
@@ -152,14 +137,15 @@ public:
 
 // shadow 2.4.3
 // BUFF_ACTION(CastShadowfiendAction, "shadowfiend");
-SPELL_ACTION(CastShadowWordDeathAction, "shadow word: death");
+// It hurts the priest as much as the enemy.
+SPELL_ACTION_U(CastShadowWordDeathAction, "shadow word: death",
+               CastSpellAction::isUseful() && bot->GetHealthPct() > sPlayerbotAIConfig.LowHealth);
 
 // shadow
 DEBUFF_CHECKISOWNER_ACTION(CastShadowWordPainAction, "shadow word: pain");
 DEBUFF_ENEMY_ACTION(CastShadowWordPainOnAttackerAction, "shadow word: pain");
 SPELL_ACTION(CastMindBlastAction, "mind blast");
 SPELL_ACTION_U(CastPsychicScreamAction, "psychic scream", IsEnemyWithin(botAI, 8.0f));
-DEBUFF_ACTION(CastMindSootheAction, "mind soothe");
 class CastFadeAction : public CastBuffSpellAction
 {
 public:
@@ -191,20 +177,12 @@ DEBUFF_CHECKISOWNER_ACTION(CastVampiricTouchAction, "vampiric touch");
 DEBUFF_ENEMY_ACTION(CastVampiricTouchOnAttackerAction, "vampiric touch");
 // racials
 DEBUFF_CHECKISOWNER_ACTION(CastDevouringPlagueAction, "devouring plague");
-BUFF_ACTION(CastTouchOfWeaknessAction, "touch of weakness");
-DEBUFF_ACTION(CastHexOfWeaknessAction, "hex of weakness");
 BUFF_ACTION_U(CastFearWardAction, "fear ward",
               CastBuffSpellAction::isUseful() && !SpellTargetsValue::HasOrder(botAI, "buff target"));
-BUFF_ACTION(CastShadowguardAction, "shadowguard");
 HEAL_ACTION(CastDesperatePrayerAction, "desperate prayer");
 SPELL_ACTION_U(CastStarshardsAction, "starshards",
                (AI_VALUE2(uint8, "mana", "self target") > 50 && AI_VALUE(Unit*, "current target") &&
                 AI_VALUE2(float, "distance", "current target") > 15.0f));
-BUFF_ACTION(CastElunesGraceAction, "elune's grace");
-BUFF_ACTION(CastFeedbackAction, "feedback");
-BUFF_ACTION(CastSymbolOfHopeAction, "symbol of hope");
-SPELL_ACTION(CastConsumeMagicAction, "consume magic");
-SNARE_ACTION(CastChastiseAction, "chastise");
 SNARE_ACTION(CastPsychicHorrorAction, "psychic horror");
 
 class CastRemoveShadowformAction : public Action
