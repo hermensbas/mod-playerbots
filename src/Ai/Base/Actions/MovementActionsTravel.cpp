@@ -235,6 +235,17 @@ bool MovementAction::UseTaxi(PlayerbotAI* botAI, uint32 entry, bool needNpc)
     return goTaxi;
 }
 
+// On the last yards of a flight, straight down to the place that it chose.
+static bool IsLanding(Player const* bot, WorldPosition const& landing)
+{
+    if (bot->movespline->Finalized() || landing.GetMapId() != bot->GetMapId() ||
+        bot->GetExactDist2d(&landing) > FlightPath::STEP)
+        return false;
+
+    G3D::Vector3 const end = bot->movespline->FinalDestination();
+    return landing.GetExactDist(end.x, end.y, end.z) < NO_PROGRESS_DISTANCE;
+}
+
 // Port of cmangos FlyDirect: a bot on a flying mount flies to a far destination (FlightPath has the differences).
 bool MovementAction::FlyDirect(WorldPosition const& startPosition, WorldPosition const& endPosition,
                                TravelPath lastPath, bool noWayOnFoot)
@@ -245,6 +256,14 @@ bool MovementAction::FlyDirect(WorldPosition const& startPosition, WorldPosition
         return false;
 
     WorldPosition startPos = startPosition;
+    // On its way down the bot can pass the edge of a roof or a tree. It took that for the ground, and walked on there.
+    if (IsLanding(bot, info.flightLanding))
+    {
+        info.lastFlight = "yes";
+        WaitForReach(startPos.distance(info.flightLanding));
+        return true;
+    }
+
     bool const airborne = botAI->IsAirborne(BotMovementFlags::LANDED_HEIGHT);
     bool const isFar = noWayOnFoot || startPos.GetMapId() != endPosition.GetMapId() ||
                        startPos.distance(endPosition) > sPlayerbotAIConfig.ReactDistance;
