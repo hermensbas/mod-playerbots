@@ -7,9 +7,27 @@
 #include "DestructionWarlockStrategy.h"
 #include "Playerbots.h"
 
+class DestructionWarlockStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
+{
+public:
+    DestructionWarlockStrategyActionNodeFactory() { creators["incinerate with backlash"] = &incinerate_with_backlash; }
+
+private:
+    // Backlash also makes Shadow Bolt instant, for a warlock below level 64 that does not know Incinerate.
+    static ActionNode* incinerate_with_backlash(PlayerbotAI* /*botAI*/)
+    {
+        return new ActionNode(
+            "incinerate",
+            /*P*/ {},
+            /*A*/ { NextAction("shadow bolt") },
+            /*C*/ {}
+        );
+    }
+};
+
 DestructionWarlockStrategy::DestructionWarlockStrategy(PlayerbotAI* botAI) : GenericWarlockStrategy(botAI)
 {
-    // No custom ActionNodeFactory needed
+    actionNodeFactories.Add(new DestructionWarlockStrategyActionNodeFactory());
 }
 
 // ===== Default Actions =====
@@ -55,6 +73,16 @@ void DestructionWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
             "corruption",
             {
                 NextAction("corruption", 5.4f)
+            }
+        )
+    );
+
+    // From cmangos, before everything else of the build: the next spell has no cast time.
+    triggers.push_back(
+        new TriggerNode(
+            "backlash",
+            {
+                NextAction("incinerate with backlash", ACTION_HIGH + 2)
             }
         )
     );

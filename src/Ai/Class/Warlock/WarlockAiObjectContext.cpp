@@ -224,7 +224,7 @@ private:
     static Trigger* banish(PlayerbotAI* botAI) { return new BanishTrigger(botAI); }
     static Trigger* fear(PlayerbotAI* botAI) { return new FearTrigger(botAI); }
     static Trigger* fear_pvp(PlayerbotAI* botAI) { return new FearPvpTrigger(botAI); }
-    static Trigger* death_coil(PlayerbotAI* botAI) { return new InterruptSpellTrigger(botAI, "death coil"); }
+    static Trigger* death_coil(PlayerbotAI* botAI) { return new DeathCoilInterruptTrigger(botAI); }
     static Trigger* shadowfury(PlayerbotAI* botAI) { return new InterruptSpellTrigger(botAI, "shadowfury"); }
     static Trigger* other_curse(PlayerbotAI* botAI) { return new OtherCurseTrigger(botAI); }
     static Trigger* drain_soul_for_shard(PlayerbotAI* botAI) { return new DrainSoulForShardTrigger(botAI); }
@@ -309,7 +309,6 @@ public:
         creators["corruption on attacker"] = &WarlockAiObjectContextInternal::corruption_on_attacker;
         creators["shadow bolt"] = &WarlockAiObjectContextInternal::shadow_bolt;
         creators["drain soul"] = &WarlockAiObjectContextInternal::drain_soul;
-        creators["drain mana"] = &WarlockAiObjectContextInternal::drain_mana;
         creators["death coil"] = &WarlockAiObjectContextInternal::death_coil;
         creators["drain life"] = &WarlockAiObjectContextInternal::drain_life;
         creators["sacrifice"] = &WarlockAiObjectContextInternal::sacrifice;
@@ -327,7 +326,6 @@ public:
         creators["seed of corruption"] = &WarlockAiObjectContextInternal::seed_of_corruption;
         creators["seed of corruption on attacker"] = &WarlockAiObjectContextInternal::seed_of_corruption_on_attacker;
         creators["rain of fire"] = &WarlockAiObjectContextInternal::rain_of_fire;
-        creators["hellfire"] = &WarlockAiObjectContextInternal::hellfire;
         creators["shadowfury"] = &WarlockAiObjectContextInternal::shadowfury;
         creators["life tap"] = &WarlockAiObjectContextInternal::life_tap;
         creators["dark pact"] = &WarlockAiObjectContextInternal::dark_pact;
@@ -340,9 +338,7 @@ public:
         creators["demonic empowerment"] = &WarlockAiObjectContextInternal::demonic_empowerment;
         creators["metamorphosis"] = &WarlockAiObjectContextInternal::metamorphosis;
         creators["soul fire"] = &WarlockAiObjectContextInternal::soul_fire;
-        creators["incinerate"] = &WarlockAiObjectContextInternal::incinerate;
         creators["demon charge"] = &WarlockAiObjectContextInternal::demon_charge;
-        creators["shadow cleave"] = &WarlockAiObjectContextInternal::shadow_cleave;
         creators["shadowburn"] = &WarlockAiObjectContextInternal::shadowburn;
         creators["shadowflame"] = &WarlockAiObjectContextInternal::shadowflame;
         creators["immolation aura"] = &WarlockAiObjectContextInternal::immolation_aura;
@@ -395,7 +391,6 @@ private:
     static Action* corruption_on_attacker(PlayerbotAI* botAI) { return new CastCorruptionOnAttackerAction(botAI); }
     static Action* shadow_bolt(PlayerbotAI* botAI) { return new CastShadowBoltAction(botAI); }
     static Action* drain_soul(PlayerbotAI* botAI) { return new CastDrainSoulAction(botAI); }
-    static Action* drain_mana(PlayerbotAI* botAI) { return new CastDrainManaAction(botAI); }
     static Action* death_coil(PlayerbotAI* botAI) { return new CastWarlockDeathCoilAction(botAI); }
     static Action* drain_life(PlayerbotAI* botAI) { return new CastDrainLifeAction(botAI); }
     static Action* sacrifice(PlayerbotAI* botAI) { return new CastSacrificeAction(botAI); }
@@ -413,7 +408,6 @@ private:
     static Action* seed_of_corruption(PlayerbotAI* botAI) { return new CastSeedOfCorruptionAction(botAI); }
     static Action* seed_of_corruption_on_attacker(PlayerbotAI* botAI) { return new CastSeedOfCorruptionOnAttackerAction(botAI); }
     static Action* rain_of_fire(PlayerbotAI* botAI) { return new CastRainOfFireAction(botAI); }
-    static Action* hellfire(PlayerbotAI* botAI) { return new CastHellfireAction(botAI); }
     static Action* shadowfury(PlayerbotAI* botAI) { return new CastShadowfuryAction(botAI); }
     static Action* life_tap(PlayerbotAI* botAI) { return new CastLifeTapAction(botAI); }
     static Action* dark_pact(PlayerbotAI* botAI) { return new CastDarkPactAction(botAI); }
@@ -425,7 +419,6 @@ private:
     static Action* metamorphosis(PlayerbotAI* botAI) { return new CastMetamorphosisAction(botAI); }
     static Action* soul_fire(PlayerbotAI* botAI) { return new CastSoulFireAction(botAI); }
     static Action* demon_charge(PlayerbotAI* botAI) { return new DemonChargeAction(botAI); }
-    static Action* shadow_cleave(PlayerbotAI* botAI) { return new ShadowCleaveAction(botAI); }
     static Action* shadowburn(PlayerbotAI* botAI) { return new CastShadowburnAction(botAI); }
     static Action* shadowflame(PlayerbotAI* botAI) { return new CastShadowflameAction(botAI); }
     static Action* immolation_aura(PlayerbotAI* botAI) { return new CastImmolationAuraAction(botAI); }
