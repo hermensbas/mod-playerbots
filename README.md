@@ -488,7 +488,7 @@ To watch another bot, select it and write `%t` in place of `MyName`.
 
 From left to right: what the bot does, how it goes, its activity, how far this step is, and its goal with the distance.
 **The distance to the goal goes down? Good.** It goes up, or the same line comes again and again? Then something is
-wrong: type `.gps`, and [send us](#help-us) that place and the last lines.
+wrong: type `.gps`, and [send us](https://github.com/hermensbas/mod-playerbots/issues) that place and the last lines.
 
 More: [all debug commands](wiki/Playerbot-Commands.md#17-debug-what-does-this-bot-do-and-why) and
 [the travel nodes](wiki/playerbots-travelnode-system.md).

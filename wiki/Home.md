@@ -87,4 +87,4 @@ You do not need these pages to play or to have a server.
 | [Measure and find mistakes](advanced-measure-and-debug.md) | Everybody who wants to know what bots do, why the server is slow, or where it crashed |
 | [Queries for developers](advanced-queries.md) | What the bots do, and how to find things in the world |
 | [How the code works](../.agents/docs/architecture.md) | Developers and their AI agents: where everything is, and [what a good bot is](../.agents/docs/design.md) |
-| [Our code standard](https://github.com/hermensbas/mod-playerbots#the-code-standard-rule-by-rule) | Everybody who changes the code: nine rules, and `make check` tests most of them |
+| [Our code standard](https://github.com/hermensbas/mod-playerbots/blob/master/.agents/docs/cpp-playerbots.md#the-code-standard) | Everybody who changes the code: the rules, and `make check` tests most of them |
