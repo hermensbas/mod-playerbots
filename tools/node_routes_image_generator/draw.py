@@ -11,6 +11,7 @@ from pathlib import Path
 from ground import draw_ground
 from layout import CONTINENT_TITLE, CONTINENTS, FRAME, Map, add_nodes, arrange_continents, fill_frame, find_place
 from nodes import read_nodes
+from photo import take_photo
 from picture import write_picture
 from report import count_links, count_nodes, make_report
 
@@ -44,6 +45,10 @@ def main():
         write_picture(out / folders.get(map_id, 'other') / f'{file_name(area.name)}.svg', area.name, {map_id: area},
                       FRAME, grounds, [count_nodes(area.nodes), count_links(area.nodes)])
     print(f'{out}: {len(nodes):,} nodes, a map of the world and {len(dungeons)} other pictures')
+
+    # 4. The first page of the project on GitHub shows a photo of the world map.
+    if not take_photo(out / 'worldmap.svg'):
+        print('Without worldmap.webp, the photo for the first page on GitHub: that needs Chrome or Chromium.')
 
 
 def read_options():
