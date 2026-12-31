@@ -124,6 +124,10 @@ void Engine::Reset()
 
 void Engine::Init()
 {
+    // Not in cmangos: "co +aoe", "stay" and "nc +debug" in one message. "nc" starts the engine again, and "stay" that
+    // still waited was gone. Not an old one of a fight before this.
+    queue.RemoveExpired();
+    std::vector<ActionBasket*> const orders = queue.TakeOrders();
     Reset();
 
     hasTargetExclusions = false;
@@ -138,6 +142,11 @@ void Engine::Init()
         {
             actionNodeFactories.creators[iter.first] = iter.second;
         }
+    }
+
+    for (ActionBasket* order : orders)
+    {
+        queue.Push(order);
     }
 
     if (testMode)
