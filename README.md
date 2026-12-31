@@ -18,26 +18,13 @@ Bots that play World of Warcraft (3.3.5a, Wrath of the Lich King) with you, on y
 This is a module for [AzerothCore](https://www.azerothcore.org). It needs **our own version** of AzerothCore, which you
 download in step 3. The normal AzerothCore does not work.
 
-**Read more:** [All commands](wiki/Playerbot-Commands.md) · [Buttons for them](add-ons/multibot/README.md) · [Wiki](wiki/Home.md)
+**Read more:** [All commands](wiki/Playerbot-Commands.md) · [Buttons for them](add-ons/multibot/README.md) · [Wiki](wiki/Home.md) · [Code standard](#the-code-standard-rule-by-rule)
 
 <div align="center">
   <a href="https://raw.githubusercontent.com/hermensbas/mod-playerbots/master/travelnodes/worldmap.webp"><img src="travelnodes/worldmap.webp" alt="The world map with the ways that our bots know" width="700px"></a>
   <br>
   The ways that our bots know. Click for the large picture. <a href="travelnodes/README.md">The map that you can zoom</a>
 </div>
-
-## Our code standard
-
-Good bots need good code. These rules hold for every change:
-
-- **Simple first.** The simplest code that does the job, in small functions that do one thing.
-- **Readable.** One layout for all files, braces always, clear names, and above every class and every function one short
-  sentence that says what it is for.
-- **Safe.** Every pointer has a clear owner, and a bot never keeps a player or creature longer than one moment.
-- **Real players come first.** No change may slow down or harm a real player.
-- **Checked.** `make check` tests the rules that a computer can test. A push with a fault is refused.
-
-[All rules, one by one](#the-code-standard-rule-by-rule)
 
 ## The idea behind the bots
 
@@ -530,7 +517,7 @@ More: [all debug commands](wiki/Playerbot-Commands.md#17-debug-what-does-this-bo
 
 ## The code standard, rule by rule
 
-For everybody who changes the code. Why we have it: see [our code standard](#our-code-standard).
+For everybody who changes the code. Good bots need good code: simple, readable and safe, and real players come first.
 
 | | Rule | Who checks it |
 |---|---|---|
