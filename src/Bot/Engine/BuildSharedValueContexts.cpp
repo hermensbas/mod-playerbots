@@ -19,6 +19,7 @@
 #include "SWPValueContext.h"
 #include "TKValueContext.h"
 #include "UBValueContext.h"
+#include "UldValueContext.h"
 #include "ZAValueContext.h"
 #include "ValueContext.h"
 
@@ -35,6 +36,7 @@ void AiObjectContext::BuildSharedValueContexts(
     valueContexts.Add(new RaidSscValueContext());
     valueContexts.Add(new RaidSwpValueContext());
     valueContexts.Add(new RaidTempestKeepValueContext());
+    valueContexts.Add(new RaidUlduarValueContext());
     valueContexts.Add(new RaidZulAmanValueContext());
     valueContexts.Add(new VanillaDungeonMaraudonValueContext());
     valueContexts.Add(new TbcDungeonMechValueContext());

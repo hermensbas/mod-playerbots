@@ -47,24 +47,6 @@ std::string const FloatCalculatedValue::Format()
     return out.str();
 }
 
-CDPairCalculatedValue::CDPairCalculatedValue(PlayerbotAI* botAI, std::string const name, int32 checkInterval)
-    : CalculatedValue<CreatureData const*>(botAI, name, checkInterval)
-{
-    // lastCheckTime = getMSTime() - checkInterval / 2;
-}
-
-std::string const CDPairCalculatedValue::Format()
-{
-    CreatureData const* creatureData = Calculate();
-    if (creatureData)
-    {
-        CreatureTemplate const* bmTemplate = sObjectMgr->GetCreatureTemplate(creatureData->id);
-        return bmTemplate ? bmTemplate->Name : "<none>";
-    }
-
-    return "<none>";
-}
-
 CDPairListCalculatedValue::CDPairListCalculatedValue(PlayerbotAI* botAI, std::string const name, int32 checkInterval)
     : CalculatedValue<std::vector<CreatureData const*>>(botAI, name, checkInterval)
 {

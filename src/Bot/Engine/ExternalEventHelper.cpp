@@ -10,11 +10,12 @@
 #include "Timer.h"
 #include "Trigger.h"
 
-bool ExternalEventHelper::ParseChatCommand(std::string const command, Player* owner)
+std::pair<Trigger*, std::string> ExternalEventHelper::FindOrder(std::string const& command)
 {
-    if (HandleCommand(command, "", owner))
-        return true;
+    if (Trigger* trigger = aiObjectContext->GetTrigger(command))
+        return {trigger, ""};
 
+    // The longest name first: "pull back" is not "pull".
     size_t i = std::string::npos;
     while (true)
     {
@@ -22,13 +23,22 @@ bool ExternalEventHelper::ParseChatCommand(std::string const command, Player* ow
         if (found == std::string::npos || !found)
             break;
 
-        std::string const name = command.substr(0, found);
-        std::string const param = command.substr(found + 1);
+        if (Trigger* trigger = aiObjectContext->GetTrigger(command.substr(0, found)))
+            return {trigger, command.substr(found + 1)};
 
         i = found - 1;
+    }
 
-        if (HandleCommand(name, param, owner))
-            return true;
+    return {nullptr, ""};
+}
+
+bool ExternalEventHelper::ParseChatCommand(std::string const command, Player* owner)
+{
+    if (auto const [trigger, param] = FindOrder(command); trigger)
+    {
+        trigger->ExternalEvent(param, owner);
+        ++aiObjectContext->externalEvents;
+        return true;
     }
 
     if (!ChatHelper::parseableItem(command))

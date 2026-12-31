@@ -70,6 +70,8 @@ change, confirm:
   class's `src/Ai/Class/<Class>/<Class>AiObjectContext.cpp`.
 - New trigger names are registered in `src/Ai/Base/TriggerContext.h` or the class context; new
   strategy names in `src/Ai/Base/StrategyContext.h` or the class context. `getName()` is unique.
+- `AI_VALUE(type, "name")` has exactly the type of the value class, `uint8` is not `uint32`. With
+  another type or an unknown name `GetValue` gives `nullptr`, and the server crashes. It compiles.
 - Chat-driven features are registered in `src/Ai/Base/ChatActionContext.h` and
   `ChatTriggerContext.h` and handled in `ChatCommandHandlerStrategy.cpp`.
 - Every `NextAction("...")`, `TriggerNode("...")`, and `engine->addStrategy("...")` matches a
@@ -84,6 +86,20 @@ change, confirm:
 
 Check without a build: grep the creator tables for each new name, and grep `NextAction("`,
 `TriggerNode("`, and `addStrategy("` for each consumer.
+
+## An order of a player
+
+1. `PlayerbotAI::HandleCommand` cuts a line with several commands, runs the filters such as `@tank`, checks who asks,
+   and puts the text in a list.
+2. `HandleCommands` takes it out in the update of the bot. Mostly the reaction engine is first, on a flight the main
+   engine.
+3. The longest name that is a trigger wins: "pull back", and not "pull" (`ExternalEventHelper::FindOrder`).
+
+- **One order of each name at a time.** `co +aoe` and `co -boost` in one macro: the second one waits in the list until
+  the first one is out of the trigger and out of the queue, for 6 seconds at most. Orders with another name go on, so
+  "flee" never waits.
+- **A change of strategies builds the engine again** (`Engine::Init`) and empties its queue. That also ends what the bot
+  still did for the last order, so do not keep the queue.
 
 ## What a player told a bot
 

@@ -5,26 +5,23 @@
  */
 
 #include "CustomStrategy.h"
+#include "Optional.h"
 #include "PlayerbotsDatabase.h"
 #include "Playerbots.h"
-#include <stdexcept>
 
-NextAction toNextAction(std::string const action)
+// Players write these lines in chat. From cmangos: a wrong part is skipped.
+Optional<NextAction> toNextAction(std::string const action)
 {
     std::vector<std::string> tokens = split(action, '!');
 
-    if (tokens[0].empty())
-        throw std::invalid_argument("Invalid action");
-
-    if (tokens.size() == 2)
+    if (tokens.size() == 2 && !tokens[0].empty())
         return NextAction(tokens[0], atof(tokens[1].c_str()));
 
-    if (tokens.size() == 1)
+    if (tokens.size() == 1 && !tokens[0].empty())
         return NextAction(tokens[0], ACTION_NORMAL);
 
-    LOG_ERROR("playerbots", "Invalid action {}", action.c_str());
-
-    throw std::invalid_argument("Invalid action");
+    LOG_ERROR("playerbots", "Invalid action '{}'", action);
+    return std::nullopt;
 }
 
 std::vector<NextAction> toNextActionArray(const std::string actions)
@@ -33,7 +30,8 @@ std::vector<NextAction> toNextActionArray(const std::string actions)
     std::vector<NextAction> res = {};
 
     for (std::string const& token : tokens)
-        res.push_back(toNextAction(token));
+        if (Optional<NextAction> const action = toNextAction(token))
+            res.push_back(*action);
 
     return res;
 }

@@ -170,7 +170,6 @@ public:
     ActionNode* getAction() { return action; }
     Event getEvent() { return event; }
     bool isSkipPrerequisites() { return skipPrerequisites; }
-    void AmendRelevance(float k) { relevance *= k; }
     void setRelevance(float relevance) { this->relevance = relevance; }
     void setEvent(Event const& newEvent) { event = newEvent; }
     bool isExpired(uint32_t msecs);

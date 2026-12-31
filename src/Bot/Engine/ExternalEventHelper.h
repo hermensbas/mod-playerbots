@@ -9,9 +9,11 @@
 
 #include "Common.h"
 #include <string>
+#include <utility>
 
 class AiObjectContext;
 class Player;
+class Trigger;
 class WorldPacket;
 
 class ExternalEventHelper
@@ -20,6 +22,8 @@ public:
     ExternalEventHelper(AiObjectContext* aiObjectContext) : aiObjectContext(aiObjectContext) {}
 
     bool ParseChatCommand(std::string const command, Player* owner = nullptr);
+    // The trigger of an order, and the text behind its name. Without a trigger: not an order.
+    std::pair<Trigger*, std::string> FindOrder(std::string const& command);
     // False: the trigger still has a packet that the bot did not think about.
     bool HandlePacket(std::string const& triggerName, WorldPacket const& packet, Player* owner = nullptr);
     bool HandleCommand(std::string const name, std::string const param, Player* owner = nullptr);

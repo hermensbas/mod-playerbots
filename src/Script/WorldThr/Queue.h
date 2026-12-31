@@ -55,6 +55,11 @@ public:
     uint32 Size();
 
     /**
+     * @brief Whether an order of a player with this name still waits here
+     */
+    bool HasOrder(std::string const& name) const;
+
+    /**
      * @brief Removes and deletes expired actions from the queue
      *
      * Uses sPlayerbotAIConfig.ExpireActionTime to determine if actions have expired.

@@ -7,6 +7,7 @@
 #include "Queue.h"
 #include "Log.h"
 #include "PlayerbotAIConfig.h"
+#include <algorithm>
 
 void Queue::Push(ActionBasket* action)
 {
@@ -46,6 +47,16 @@ ActionBasket* Queue::Peek()
 uint32 Queue::Size()
 {
     return actions.size();
+}
+
+bool Queue::HasOrder(std::string const& name) const
+{
+    return std::ranges::any_of(actions,
+                               [&name](ActionBasket* basket)
+                               {
+                                   Event event = basket->getEvent();
+                                   return event.HasOwner() && event.GetSource() == name;
+                               });
 }
 
 void Queue::RemoveExpired()

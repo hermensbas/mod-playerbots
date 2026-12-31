@@ -29,7 +29,6 @@ public:
     float radius;
     float angle;
     uint32 timestamp;
-    int GetAngleRangeIndex() { return (angle + 2 * M_PI) / (M_PI / 2); }  // [0, 7)
 };
 
 struct CreatureData;
@@ -189,9 +188,9 @@ public:
         return true;
     }
 
-    void Set([[maybe_unused]] T value) override
+    void Set(T value) override
     {
-        CalculatedValue<T>::Set(this->value);
+        CalculatedValue<T>::Set(value);
         UpdateChange();
     }
 
@@ -320,14 +319,6 @@ public:
 private:
     // Of the last search. The unit can be gone when the value is asked for again.
     ObjectGuid unitGuid;
-};
-
-class CDPairCalculatedValue : public CalculatedValue<CreatureData const*>
-{
-public:
-    CDPairCalculatedValue(PlayerbotAI* botAI, std::string const name = "value", int32 checkInterval = 1);
-
-    std::string const Format() override;
 };
 
 class CDPairListCalculatedValue : public CalculatedValue<std::vector<CreatureData const*>>

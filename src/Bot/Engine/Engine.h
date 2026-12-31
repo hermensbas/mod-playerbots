@@ -91,6 +91,8 @@ public:
     bool HasStrategyType(StrategyType type) { return strategyTypeMask & type; }
     bool HasTargetExclusions() const { return hasTargetExclusions; }
     std::vector<Multiplier*> const& GetMultipliers() const { return multipliers; }
+    // Whether an order of a player with this name still waits in the queue.
+    bool HasOrder(std::string const& name) const { return queue.HasOrder(name); }
     virtual ~Engine(void);
 
     bool testMode;
