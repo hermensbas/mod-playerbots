@@ -661,7 +661,7 @@ void PlayerbotHolder::OnBotLogin(Player* const bot)
     }
 
     bot->SaveToDB(false, false);
-    bool addClassBot = sRandomPlayerbotMgr.IsAccountType(accountId, 2);
+    bool addClassBot = sRandomPlayerbotMgr.IsAddClassAccount(accountId);
     if (addClassBot && master && abs((int)master->GetLevel() - (int)bot->GetLevel()) > 3)
     {
         // PlayerbotFactory factory(bot, master->GetLevel());
@@ -673,6 +673,16 @@ void PlayerbotHolder::OnBotLogin(Player* const bot)
             mixedGearScore = 1;
         PlayerbotFactory factory(bot, master->GetLevel(), ITEM_QUALITY_LEGENDARY, mixedGearScore);
         factory.Randomize(false);
+    }
+    else if (addClassBot)
+    {
+        // Older ones have no professions that fit them.
+        PlayerbotFactory factory(bot, bot->GetLevel());
+        if (factory.InitTradeSkills())
+        {
+            factory.InitInventorySkill();
+            factory.InitAvailableSpells();
+        }
     }
 
     // bots join World chat if not solo oriented
@@ -804,20 +814,6 @@ uint32 PlayerbotHolder::GetAccountId(ObjectGuid guid)
     return 0;
 }
 
-uint32 PlayerbotHolder::GetPlayerbotsCountByClass(uint32 cls)
-{
-    uint32 count = 0;
-    for (PlayerBotMap::const_iterator it = GetPlayerBotsBegin(); it != GetPlayerBotsEnd(); ++it)
-    {
-        Player* const bot = it->second;
-        if (bot && bot->IsInWorld() && bot->getClass() == cls)
-        {
-            count++;
-        }
-    }
-    return count;
-}
-
 PlayerbotMgr::PlayerbotMgr(Player* const master) : PlayerbotHolder(), master(master), lastErrorTell(0)
 {
     UpdateRoles();
@@ -883,7 +879,7 @@ void PlayerbotMgr::HandleCommand(uint32 type, std::string const text)
     if (!master)
         return;
 
-    if (text.find(sPlayerbotAIConfig.CommandSeparator) != std::string::npos)
+    if (sPlayerbotAIConfig.HasSeveralCommands(text))
     {
         std::vector<std::string> commands;
         split(commands, text, sPlayerbotAIConfig.CommandSeparator.c_str());
@@ -895,20 +891,12 @@ void PlayerbotMgr::HandleCommand(uint32 type, std::string const text)
         return;
     }
 
+    // Not the random bots that follow the player: they hear it from RandomPlayerbotMgr, and would do it twice.
     for (PlayerBotMap::const_iterator it = GetPlayerBotsBegin(); it != GetPlayerBotsEnd(); ++it)
     {
         Player* const bot = it->second;
         PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
         if (botAI)
-            botAI->HandleCommand(type, text, master);
-    }
-
-    for (PlayerBotMap::const_iterator it = sRandomPlayerbotMgr.GetPlayerBotsBegin();
-         it != sRandomPlayerbotMgr.GetPlayerBotsEnd(); ++it)
-    {
-        Player* const bot = it->second;
-        PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
-        if (botAI && botAI->GetMaster() == master)
             botAI->HandleCommand(type, text, master);
     }
 }

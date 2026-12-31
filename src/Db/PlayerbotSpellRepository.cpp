@@ -9,6 +9,7 @@
 #include "DBCStores.h"
 #include "DatabaseEnv.h"
 #include "Field.h"
+#include "ItemSourceMgr.h"
 #include "Log.h"
 #include "ObjectMgr.h"
 #include "QueryResult.h"  // Required due to a poor implementation by AC
@@ -147,7 +148,7 @@ void PlayerbotSpellRepository::InitTradeSkillLinks(
             {
                 for (SpellEffectInfo const& effect : spellInfo->GetEffects())
                 {
-                    if (effect.Effect != SPELL_EFFECT_CREATE_ITEM || !effect.ItemType)
+                    if (!ItemSourceMgr::MakesItem(effect))
                         continue;
 
                     ItemTemplate const* proto = sObjectMgr->GetItemTemplate(effect.ItemType);

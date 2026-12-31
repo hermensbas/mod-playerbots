@@ -96,29 +96,6 @@ struct BotEventCache
     std::unordered_map<std::string, CachedEvent> events;
 };
 
-// https://gist.github.com/bradley219/5373998
-
-class botPIDImpl;
-class botPID
-{
-public:
-    // Kp -  proportional gain
-    // Ki -  Integral gain
-    // Kd -  derivative gain
-    // dt -  loop interval time
-    // max - maximum value of manipulated variable
-    // min - minimum value of manipulated variable
-    botPID(double dt, double max, double min, double Kp, double Ki, double Kd);
-    void adjust(double Kp, double Ki, double Kd);
-    void reset();
-
-    double calculate(double setpoint, double pv);
-    ~botPID();
-
-private:
-    botPIDImpl* pimpl;
-};
-
 class RandomPlayerbotMgr : public PlayerbotHolder
 {
 public:
@@ -140,6 +117,8 @@ public:
     void LoginFreeAlts();
     // ".playerbots bot always": makes a character of a player a free one, or ends that. Returns whether it is one now.
     bool ChangeFreeAlt(ObjectGuid guid);
+    // All that is stored for this character. The next one can get the same number.
+    void DeleteStoredEvents(ObjectGuid::LowType character);
 
     uint32 activeBots = 0;
     static bool HandlePlayerbotConsoleCommand(ChatHandler* handler, char const* args);
@@ -169,7 +148,6 @@ public:
     void ForgetPlayer(Player* player);
     void OnPlayerLogin(Player* player);
     void OnPlayerLoginError(uint32 bot);
-    Player* GetRandomPlayer();
     // It only changes in the world thread, while no map updates.
     std::vector<Player*> const& GetPlayers() const { return players; }
     PlayerBotMap GetAllBots() { return playerBots; };
@@ -195,10 +173,10 @@ public:
     void Revive(Player* player);
     uint32 GetValue(Player* bot, std::string const& type);
     uint32 GetValue(uint32 bot, std::string const& type);
-    std::string GetData(uint32 bot, std::string const& type);
     void SetValue(uint32 bot, std::string const& type, uint32 value, std::string const& data = "");
     void SetValue(Player* bot, std::string const& type, uint32 value, std::string const& data = "");
     bool IsSpecPvp(uint32 bot, uint8 cls);
+    bool IsSpecCat(uint32 bot);
     ObjectGuid GetBattleMasterGUID(Player* bot, BattlegroundTypeId bgTypeId);
     CreatureData const* GetCreatureDataByEntry(uint32 entry);
     void LoadBattleMastersCache();
@@ -211,14 +189,6 @@ public:
     void CheckPlayers();
     void LogBattlegroundInfo();
 
-    std::map<TeamId, std::map<BattlegroundTypeId, std::vector<uint32>>> getBattleMastersCache()
-    {
-        return BattleMastersCache;
-    }
-
-    float getActivityMod() { return activityMod; }
-    float getActivityPercentage() { return activityMod * 100.0f; }
-    void setActivityPercentage(float percentage) { activityMod = percentage / 100.0f; }
     static uint8 GetTeamClassIdx(bool isAlliance, uint8 claz) { return isAlliance * 20 + claz; }
 
     void PrepareAddclassCache();
@@ -227,7 +197,6 @@ public:
 
     // Account type management
     void AssignAccountTypes();
-    bool IsAccountType(uint32 accountId, uint8 accountType);
     bool IsAddClassAccount(uint32 accountId) const;
 
 protected:
@@ -269,9 +238,6 @@ private:
     RandomPlayerbotMgr(RandomPlayerbotMgr&&) = delete;
     RandomPlayerbotMgr& operator=(RandomPlayerbotMgr&&) = delete;
 
-    // pid values are set in constructor
-    botPID pid = botPID(1, 50, -50, 0, 0, 0);
-    float activityMod = 0.25;
     bool _isBotInitializing = true;
     bool _isBotLogging = true;
     bool _botCountRolled = false;
@@ -298,11 +264,9 @@ private:
     // Only with the lock of the cache.
     CachedEvent* FindEvent(uint32 bot, std::string const& event);
     uint32 GetEventValue(uint32 bot, std::string const& event);
-    std::string GetEventData(uint32 bot, std::string const& event);
     uint32 SetEventValue(uint32 bot, std::string const& event, uint32 value, uint32 validIn,
                          std::string const& data = "");
     void GetBots();
-    std::vector<uint32> GetBgBots(uint32 bracket);
     time_t BgCheckTimer;
     time_t LfgCheckTimer;
     time_t PlayersCheckTimer;

@@ -46,6 +46,8 @@
 #include "RandomPlayerbotFactory.h"
 #include "ServerFacade.h"
 #include "SharedDefines.h"
+#include "StringConvert.h"
+#include "StringFormat.h"
 #include "Timer.h"
 #include "TravelMgr.h"
 #include "Unit.h"
@@ -54,7 +56,6 @@
 #include "WorldSessionMgr.h"
 #include "WorldThread.h"
 #include <algorithm>
-#include <boost/thread/thread.hpp>
 #include <cstdlib>
 #include <ctime>
 #include <iomanip>
@@ -118,119 +119,6 @@ bool RandomPlayerbotMgr::IsNewBot(Player* bot)
     return HasStartLevel(bot) && bot->GetTotalPlayedTime() < NEW_BOT_TIME &&
            !sRandomPlayerbotMgr.GetValue(bot, "level");  // RandomizeFirst can choose level 1 or 2
 }
-
-void PrintStatsThread() { sRandomPlayerbotMgr.PrintStats(); }
-
-void activatePrintStatsThread()
-{
-    boost::thread t(PrintStatsThread);
-    t.detach();
-}
-
-void CheckBgQueueThread() { sRandomPlayerbotMgr.CheckBgQueue(); }
-
-void activateCheckBgQueueThread()
-{
-    boost::thread t(CheckBgQueueThread);
-    t.detach();
-}
-
-void CheckLfgQueueThread() { sRandomPlayerbotMgr.CheckLfgQueue(); }
-
-void activateCheckLfgQueueThread()
-{
-    boost::thread t(CheckLfgQueueThread);
-    t.detach();
-}
-
-void CheckPlayersThread() { sRandomPlayerbotMgr.CheckPlayers(); }
-
-void activateCheckPlayersThread()
-{
-    boost::thread t(CheckPlayersThread);
-    t.detach();
-}
-
-class botPIDImpl
-{
-public:
-    botPIDImpl(double dt, double max, double min, double Kp, double Ki, double Kd);
-    ~botPIDImpl();
-    double calculate(double setpoint, double pv);
-    void adjust(double Kp, double Ki, double Kd)
-    {
-        _Kp = Kp;
-        _Ki = Ki;
-        _Kd = Kd;
-    }
-    void reset() { _integral = 0; }
-
-private:
-    double _dt;
-    double _max;
-    double _min;
-    double _Kp;
-    double _Ki;
-    double _Kd;
-    double _pre_error;
-    double _integral;
-};
-
-botPID::botPID(double dt, double max, double min, double Kp, double Ki, double Kd)
-{
-    pimpl = new botPIDImpl(dt, max, min, Kp, Ki, Kd);
-}
-void botPID::adjust(double Kp, double Ki, double Kd) { pimpl->adjust(Kp, Ki, Kd); }
-void botPID::reset() { pimpl->reset(); }
-double botPID::calculate(double setpoint, double pv) { return pimpl->calculate(setpoint, pv); }
-botPID::~botPID() { delete pimpl; }
-
-/**
- * Implementation
- */
-botPIDImpl::botPIDImpl(double dt, double max, double min, double Kp, double Ki, double Kd)
-    : _dt(dt), _max(max), _min(min), _Kp(Kp), _Ki(Ki), _Kd(Kd), _pre_error(0), _integral(0)
-{
-}
-
-double botPIDImpl::calculate(double setpoint, double pv)
-{
-    // Calculate error
-    double error = setpoint - pv;
-
-    // Proportional term
-    double Pout = _Kp * error;
-
-    // Integral term
-    _integral += error * _dt;
-    double Iout = _Ki * _integral;
-
-    // Derivative term
-    double derivative = (error - _pre_error) / _dt;
-    double Dout = _Kd * derivative;
-
-    // Calculate total output
-    double output = Pout + Iout + Dout;
-
-    // Restrict to max/min
-    if (output > _max)
-    {
-        output = _max;
-        _integral -= error * _dt;  // Stop integral buildup at max
-    }
-    else if (output < _min)
-    {
-        output = _min;
-        _integral -= error * _dt;  // Stop integral buildup at min
-    }
-
-    // Save error to previous error
-    _pre_error = error;
-
-    return output;
-}
-
-botPIDImpl::~botPIDImpl() {}
 
 uint32 RandomPlayerbotMgr::GetMaxAllowedBotCount() { return GetEventValue(0, "bot_count"); }
 
@@ -514,7 +402,6 @@ void RandomPlayerbotMgr::UpdateAIInternal(uint32 /*elapsed*/, bool /*minimal*/)
         else
         {
             sRandomPlayerbotMgr.PrintStats();
-            // activatePrintStatsThread();
         }
     }
     uint32 const maxUpdates = sPlayerbotAIConfig.RandomBotsPerInterval;
@@ -675,6 +562,17 @@ bool RandomPlayerbotMgr::ChangeFreeAlt(ObjectGuid guid)
     return isFree;
 }
 
+void RandomPlayerbotMgr::DeleteStoredEvents(ObjectGuid::LowType character)
+{
+    _freeAlts.erase(character);
+    {
+        std::lock_guard<std::mutex> guard(_eventCacheLock);
+        eventCache.erase(character);
+    }
+
+    PlayerbotsDatabase.Execute("DELETE FROM playerbots_random_bots WHERE owner = 0 AND bot = {}", character);
+}
+
 void RandomPlayerbotMgr::LoadFreeAlts()
 {
     // After a reload some no longer belong to them. They log out before anything treats them as a random bot.
@@ -738,26 +636,6 @@ void RandomPlayerbotMgr::LoadFreeAlts()
              _freeAlts.size());
 }
 
-// void RandomPlayerbotMgr::ScaleBotActivity()
-//{
-//     float activityPercentage = getActivityPercentage();
-//
-//     // if (activityPercentage >= 100.0f || activityPercentage <= 0.0f) pid.reset(); //Stop integer buildup during
-//     // max/min activity
-//
-//     //    % increase/decrease                   wanted diff                                         , avg diff
-//     float activityPercentageMod = pid.calculate(
-//         sRandomPlayerbotMgr.GetPlayers().empty() ? sPlayerbotAIConfig.diffEmpty :
-//         sPlayerbotAIConfig.diffWithPlayer, sWorldUpdateTime.GetAverageUpdateTime());
-//
-//     activityPercentage = activityPercentageMod + 50;
-//
-//     // Cap the percentage between 0 and 100.
-//     activityPercentage = std::max(0.0f, std::min(100.0f, activityPercentage));
-//
-//     setActivityPercentage(activityPercentage);
-// }
-
 // Assigns accounts as RNDbot accounts (type 1) based on MaxRandomBots, and assigns accounts as AddClass
 // accounts (type 2) based AddClass.AccountPoolSize. Type 1 and 2 assignments are permenant, unless MaxRandomBots
 // or AddClass.AccountPoolSize are set to 0. If so, their associated accounts will be unassigned (type 0)
@@ -770,20 +648,7 @@ void RandomPlayerbotMgr::AssignAccountTypes()
     addClassTypeAccounts.clear();
 
     // First, get ALL randombot accounts from the database
-    std::vector<uint32> allRandomBotAccounts;
-    QueryResult allAccounts = LoginDatabase.Query(
-        "SELECT id FROM account WHERE username LIKE '{}%%' ORDER BY id",
-        sPlayerbotAIConfig.RandomBotAccountPrefix.c_str());
-
-    if (allAccounts)
-    {
-        do
-        {
-            Field* fields = allAccounts->Fetch();
-            uint32 accountId = fields[0].Get<uint32>();
-            allRandomBotAccounts.push_back(accountId);
-        } while (allAccounts->NextRow());
-    }
+    std::vector<uint32> const allRandomBotAccounts = RandomPlayerbotFactory::FindBotAccounts();
 
     LOG_INFO("playerbots", "Found {} total randombot accounts in database", allRandomBotAccounts.size());
 
@@ -799,7 +664,9 @@ void RandomPlayerbotMgr::AssignAccountTypes()
             Field* fields = existingAssignments->Fetch();
             uint32 accountId = fields[0].Get<uint32>();
             uint8 accountType = fields[1].Get<uint8>();
-            currentAssignments[accountId] = accountType;
+            if (std::find(allRandomBotAccounts.begin(), allRandomBotAccounts.end(), accountId) !=
+                allRandomBotAccounts.end())
+                currentAssignments[accountId] = accountType;
         } while (existingAssignments->NextRow());
     }
 
@@ -914,14 +781,6 @@ void RandomPlayerbotMgr::AssignAccountTypes()
     LOG_INFO("playerbots", "Account type assignment complete: {} RNDbot accounts, {} AddClass accounts, {} unassigned",
              rndBotTypeAccounts.size(), addClassTypeAccounts.size(),
              currentAssignments.size() - rndBotTypeAccounts.size() - addClassTypeAccounts.size());
-}
-
-bool RandomPlayerbotMgr::IsAccountType(uint32 accountId, uint8 accountType)
-{
-    PlayerbotsDatabasePreparedStatement* stmt = PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_SEL_ACCOUNT_TYPE_BY_ACCOUNT_AND_TYPE);
-    stmt->SetData(0, accountId);
-    stmt->SetData(1, accountType);
-    return PlayerbotsDatabase.Query(stmt) != nullptr;
 }
 
 bool RandomPlayerbotMgr::IsAddClassAccount(uint32 accountId) const
@@ -1427,10 +1286,10 @@ std::vector<uint32> parseBrackets(std::string const& str)
     std::stringstream ss(str);
     std::string item;
 
+    // A wrong number in the settings is skipped, it must not stop the server.
     while (std::getline(ss, item, ','))
-    {
-        brackets.push_back(static_cast<uint32>(std::stoi(item)));
-    }
+        if (Optional<uint32> const bracket = Acore::StringTo<uint32>(Acore::String::Trim(item)))
+            brackets.push_back(*bracket);
 
     return brackets;
 }
@@ -2331,6 +2190,11 @@ void RandomPlayerbotMgr::LoadEvents()
         constexpr uint32 MIN_PAUSE = MINUTE;
         uint32 const now = uint32(std::time(nullptr));
         uint32 const pause = last && now > last + MIN_PAUSE ? now - last : 0;
+        // Also in the table, else the next start only knows its own pause.
+        if (pause)
+            PlayerbotsDatabase.Execute(
+                "UPDATE playerbots_random_bots SET `time` = `time` + {} WHERE owner = 0 AND `time` <= {}", pause, last);
+
         for (auto& [bot, cache] : loaded)
         {
             for (auto& [name, event] : cache.events)
@@ -2619,13 +2483,7 @@ bool RandomPlayerbotMgr::IsAddclassBot(ObjectGuid::LowType bot)
     }
 
     // If not in cache, check the account type
-    uint32 accountId = sCharacterCache->GetCharacterAccountIdByGuid(guid);
-    if (accountId && IsAccountType(accountId, 2)) // Type 2 = AddClass
-    {
-        return true;
-    }
-
-    return false;
+    return IsAddClassAccount(sCharacterCache->GetCharacterAccountIdByGuid(guid));
 }
 
 void RandomPlayerbotMgr::GetBots()
@@ -2651,29 +2509,6 @@ void RandomPlayerbotMgr::GetBots()
                 break;
         } while (result->NextRow());
     }
-}
-
-std::vector<uint32> RandomPlayerbotMgr::GetBgBots(uint32 bracket)
-{
-    // if (!currentBgBots.empty()) return currentBgBots;
-
-    std::vector<uint32> BgBots;
-
-    PlayerbotsDatabasePreparedStatement* stmt =
-        PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_SEL_RANDOM_BOTS_BY_EVENT_AND_VALUE);
-    stmt->SetData(0, "bg");
-    stmt->SetData(1, bracket);
-    if (PreparedQueryResult result = PlayerbotsDatabase.Query(stmt))
-    {
-        do
-        {
-            Field* fields = result->Fetch();
-            uint32 bot = fields[0].Get<uint32>();
-            BgBots.push_back(bot);
-        } while (result->NextRow());
-    }
-
-    return BgBots;
 }
 
 CachedEvent* RandomPlayerbotMgr::FindEvent(uint32 bot, std::string const& event)
@@ -2719,8 +2554,10 @@ CachedEvent* RandomPlayerbotMgr::FindEvent(uint32 bot, std::string const& event)
 
     CachedEvent& e = it->second;
 
-    // remove expired events
-    if (e.validIn && (NowSeconds() - e.lastChangeTime) >= e.validIn && event != "specNo" && event != "specLink")
+    // The spec and the professions of a bot stay.
+    static constexpr std::string_view KEPT[] = {"specNo", "specLink", "firstSkill", "secondSkill"};
+    if (e.validIn && (NowSeconds() - e.lastChangeTime) >= e.validIn &&
+        std::ranges::find(KEPT, event) == std::end(KEPT))
     {
         cache.events.erase(it);
         return nullptr;
@@ -2739,6 +2576,13 @@ bool RandomPlayerbotMgr::IsSpecPvp(uint32 bot, uint8 cls)
     return !name.empty() && name.find("pvp") != std::string::npos;
 }
 
+bool RandomPlayerbotMgr::IsSpecCat(uint32 bot)
+{
+    uint32 const stored = GetValue(bot, "specNo");
+    return stored && stored <= MAX_SPECNO &&
+           sPlayerbotAIConfig.PremadeSpecName[CLASS_DRUID][stored - 1].starts_with("cat");
+}
+
 uint32 RandomPlayerbotMgr::GetEventValue(uint32 bot, std::string const& event)
 {
     std::lock_guard<std::mutex> guard(_eventCacheLock);
@@ -2746,15 +2590,6 @@ uint32 RandomPlayerbotMgr::GetEventValue(uint32 bot, std::string const& event)
         return e->value;
 
     return 0;
-}
-
-std::string RandomPlayerbotMgr::GetEventData(uint32 bot, std::string const& event)
-{
-    std::lock_guard<std::mutex> guard(_eventCacheLock);
-    if (CachedEvent* e = FindEvent(bot, event))
-        return e->data;
-
-    return "";
 }
 
 uint32 RandomPlayerbotMgr::SetEventValue(uint32 bot, std::string const& event, uint32 value, uint32 validIn,
@@ -2815,8 +2650,6 @@ uint32 RandomPlayerbotMgr::GetValue(Player* bot, std::string const& type)
 {
     return GetValue(bot->GetGUID().GetCounter(), type);
 }
-
-std::string RandomPlayerbotMgr::GetData(uint32 bot, std::string const& type) { return GetEventData(bot, type); }
 
 void RandomPlayerbotMgr::SetValue(uint32 bot, std::string const& type, uint32 value, std::string const& data)
 {
@@ -2979,15 +2812,6 @@ void RandomPlayerbotMgr::OnPlayerLoginError(uint32 bot)
     SetEventValue(bot, "add", 0, 0);
     SetEventValue(bot, "login error", 1, HOUR);  // AddRandomBots takes another character
     currentBots.erase(bot);
-}
-
-Player* RandomPlayerbotMgr::GetRandomPlayer()
-{
-    if (players.empty())
-        return nullptr;
-
-    uint32 index = urand(0, players.size() - 1);
-    return players[index];
 }
 
 double RandomPlayerbotMgr::GetBuyMultiplier(Player* bot)
