@@ -4,13 +4,12 @@ Thank you for contributing to mod-playerbots, please make sure that you...
 2. Read the guidelines below before submitting.
 3. Don't delete parts of this template.
 
-DESIGN PHILOSOPHY: We prioritize STABILITY, PERFORMANCE, AND PREDICTABILITY over behavioral realism.
+WHAT WE WANT
+- Bots do things for real, like in the cmangos playerbots: no shortcuts that only look like it.
+- Real players notice nothing of it: the server does not become slower or different for them.
+- Every action runs for thousands of bots. Keep it simple: a small cost for one bot is a large one for all.
 
-Every action and decision executes PER BOT AND PER TRIGGER. Small increases in logic complexity scale
-poorly across thousands of bots and negatively affect all. We prioritize a stable system over a smarter
-one. Bots don't need to behave perfectly; believable behavior is the goal, not human simulation.
-
-Before submitting, make sure your changes aligns with these principles.
+The complete rules: .agents/docs/design.md
 -->
 
 ## Pull Request Description
@@ -34,8 +33,8 @@ Before submitting, make sure your changes aligns with these principles.
 Every line of code incurs processing costs that may cause unexpected results at scale. Small fixes can tick "None" and skip the explanation.
 It's important to know whether the feature incurs minimal costs vs very large ones.
 Use pmon to determine the performance hit by taking measurements before and after implementing the changes.
-For comparable numbers, set BotActiveAlone = 100 and BotActiveAloneSmartScale = 0, run `playerbot pmon toggle`
-once the bots finish logging in, then `playerbot pmon stack` 5 minutes later, and post the last "Total" line
+For comparable numbers, set BotActiveAlone = 100 and BotActiveAloneSmartScale = 0, run `playerbots pmon toggle`
+once the bots finish logging in, then `playerbots pmon stack` 5 minutes later, and post the last "Total" line
 from each run.
 In some cases direct code profiling of specific functions may be needed.
 If there is a high impact then there needs to be some justification for the change.
@@ -85,6 +84,7 @@ Was any code copied or adapted from another project (CMaNGOS playerbots, MaNGOS,
 - [ ] Yes (name the project and original authors below)
 
 ## Checklist
+- [ ] `make check` has no faults, and the module builds without new warnings.
 <!--
 Translations: anything new that bots say in chat must go through GetBotTextOrDefault with English
 as the fallback, and the translations for all nine AzerothCore locales go in an SQL update. Example:

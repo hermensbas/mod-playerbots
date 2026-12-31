@@ -69,7 +69,9 @@ Always the core **and** the module, together:
 ```bash
 cd ~/azerothcore && git pull
 cd modules/mod-playerbots && git pull
-cd ../.. && ./acore.sh compiler build
+cd ../..
+export CTOOLS_BUILD=all        # also the tools for the maps
+./acore.sh compiler build
 ```
 
 Then look for new settings in `playerbots.conf.dist`. Make a [backup](installation-database-and-config.md#backups) first.

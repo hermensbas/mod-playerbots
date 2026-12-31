@@ -97,7 +97,6 @@ For `playerbots.conf` you see what you changed: the number of bots, and the five
 
    ```bash
    cd ~/azerothcore/env/dist/bin
-   mkdir -p /tmp/ac/logs
    tmux new -s auth  ./authserver       # leave the window with Ctrl-b, then d
    tmux new -s world ./worldserver
    ```
