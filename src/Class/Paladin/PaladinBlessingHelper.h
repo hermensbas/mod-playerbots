@@ -159,7 +159,7 @@ inline int32 HighestKnownBlessingStrength(Player* paladin, BaseBlessingCategory 
 // Single-pass aura scanner
 // -------------------------------------------------------------------------
 
-// A blessing found on a member during the single aura-walk pass.
+/// A blessing that a member of the group has now.
 struct MemberBlessing
 {
     BaseBlessingCategory category;

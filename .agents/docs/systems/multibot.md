@@ -19,7 +19,7 @@ These texts stay English on the server, or the add-on must know every language o
 
 ## Keep it up to date
 
-**The add-on is in step with the module up to `ce77add20` (2026-12-31).** Look only at what came after it:
+**The add-on is in step with the module up to `14959dffa` (2026-12-31).** Look only at what came after it:
 
 1. `python3 tools/multibot/compare.py`. Repair every error. It also lists the commands that have no button.
 2. Read what changed for players:

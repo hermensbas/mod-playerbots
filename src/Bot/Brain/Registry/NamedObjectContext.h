@@ -86,6 +86,7 @@ public:
     }
 };
 
+/// A factory that keeps what it made, so that each name exists once.
 template <class T>
 class NamedObjectContext : public NamedObjectFactory<T>
 {

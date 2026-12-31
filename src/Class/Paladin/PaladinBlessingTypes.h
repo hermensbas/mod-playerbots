@@ -67,6 +67,7 @@ static constexpr size_t BLESSING_PRIORITY_SLOTS = 4;                   // catego
 static_assert(BASE_MIGHT == 1 && BASE_WISDOM == 2 && BASE_KINGS == 3 && BASE_SANCTUARY == 4,
               "blessing category enum values double as array indices");
 
+/// The blessings that one role wants, the most important one first.
 struct BaseBlessingPriorityEntry
 {
     BaseBlessingCategory priorities[BLESSING_PRIORITY_SLOTS];

@@ -21,6 +21,7 @@
 // chain -- no name lookup, no full spell-map scan.
 namespace ai::blessing
 {
+/// Which blessing a spell is, and whether it is a greater one.
 struct BlessingSpellInfo
 {
     BaseBlessingCategory category;
@@ -34,6 +35,7 @@ inline std::size_t BlessingChainIndex(BaseBlessingCategory category, bool greate
     return static_cast<std::size_t>(category) * 2 + (greater ? 1 : 0);
 }
 
+/// All blessings of the game: by spell, and all ranks of each kind.
 struct BlessingRegistry
 {
     std::unordered_map<uint32, BlessingSpellInfo> byId;

@@ -41,7 +41,8 @@ Did you do [step 3 of the database page](installation-database-and-config.md#ste
 | Cores | `MapUpdate.Threads` |
 |---|---|
 | 4 | 3 |
-| 6 to 8 | 4 to 6 |
+| 6 | 5 |
+| 8 | 8 |
 | 16 or more | 8 to 16 |
 
 One continent always uses one thread. So more threads help with many dungeons and battlegrounds, and not with one busy continent. There only a **faster** processor helps.

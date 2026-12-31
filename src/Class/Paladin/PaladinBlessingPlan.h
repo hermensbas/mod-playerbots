@@ -28,7 +28,7 @@ enum class ReagentNoticeKind
     Announce
 };
 
-// One bot's next blessing cast for this tick (spellId 0 = nothing to cast).
+/// The next blessing that a bot casts. With spellId 0 there is nothing to cast.
 struct PendingBlessing
 {
     uint32 spellId = 0;
@@ -37,6 +37,7 @@ struct PendingBlessing
     ReagentNoticeKind notice = ReagentNoticeKind::None;
 };
 
+/// A paladin of the group: which blessings it knows, and how strong they are.
 struct PaladinFlags
 {
     ObjectGuid guid;
@@ -47,6 +48,7 @@ struct PaladinFlags
     int32 wisdomStrength = 0;
 };
 
+/// What the planner has to respect: the paladins of the group, and who has to give which blessing.
 struct BlessingConstraints
 {
     std::vector<PaladinFlags> paladins;

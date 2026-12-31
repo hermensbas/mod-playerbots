@@ -102,6 +102,8 @@ long,NewRpgGuild.cpp,NewRpgStatusUpdateAction::GoForGuildOrder,149
 long,NewRpgHelpers.cpp,CleanQuestLog,155
 long,NewRpgInfo.cpp,NewRpgInfo::ToString,130
 long,OutfitAction.cpp,OutfitAction::Execute,124
+long,PaladinBlessingAction.cpp,PaladinBlessingPlanner::PlanClass,127
+long,PaladinBlessingPlan.h,AssignClassGreaters,161
 long,PartyMemberToHeal.cpp,PartyMemberToHeal::Calculate,143
 long,PetsAction.cpp,PetsAction::Execute,314
 long,PlayerbotAI.cpp,PlayerbotAI::ApplyInstanceStrategies,171

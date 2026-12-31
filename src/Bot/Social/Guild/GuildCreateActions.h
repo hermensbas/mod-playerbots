@@ -48,7 +48,7 @@ public:
 class PetitionTurnInAction : public MovementAction
 {
 public:
-    PetitionTurnInAction(PlayerbotAI* botAI) : MovementAction(botAI, "turn in petitn") {}
+    PetitionTurnInAction(PlayerbotAI* botAI) : MovementAction(botAI, "turn in petition") {}
 
     bool Execute(Event event) override;
     bool isUseful() override;

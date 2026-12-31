@@ -51,7 +51,7 @@ public:
     uint32 Calculate() override;
 };
 
-/// What the repair of the weapons costs, without which the bot cannot fight.
+/// What the bot needs at least: the repair of its first broken weapon. Is no weapon broken, then of everything.
 class MinRepairCostValue : public Uint32CalculatedValue
 {
 public:

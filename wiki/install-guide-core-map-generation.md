@@ -81,7 +81,7 @@ make playerbot-map
 
 Out of memory? Each core that it uses needs 1 to 2 GB. Set `CPU_CORE_COUNT=2` in `Makefile.env` and try it again.
 
-It takes about 8 minutes on 24 cores. With 4 cores, count on an hour.
+It takes about 10 minutes on 24 cores. With 4 cores, count on an hour.
 
 **Check:** the folder `mmaps` has about 3,800 files that end with `.mmtile`.
 
@@ -118,7 +118,7 @@ git diff --stat <old commit> <new commit> -- src/tools/mmaps_generator
 |---|---|
 | Hundreds of errors when you compile | You have the normal AzerothCore. Go back to step 2 |
 | `mmaps_generator: No such file` | Set `CTOOLS_BUILD=all` and compile again |
-| The computer runs out of memory in step 5 | Lower `MMAP_THREADS` |
+| The computer runs out of memory in step 5 | Set `CPU_CORE_COUNT=2` in `Makefile.env`, and type `make playerbot-map` again |
 | The log says `was built with generator v..., expected v20` | The mmaps are too old. Do step 5 |
 
 **Next:** [2. The database](installation-database-and-config.md)

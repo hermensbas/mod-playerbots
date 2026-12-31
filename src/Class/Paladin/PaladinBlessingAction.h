@@ -21,8 +21,7 @@ class Unit;
 
 namespace ai::blessing
 {
-// Builds this bot's single next blessing cast for the tick from shared ground truth.
-// No outward side effects (queries only)
+/// Chooses the next blessing that this paladin casts. It only looks, and changes nothing.
 class PaladinBlessingPlanner
 {
 public:
@@ -67,6 +66,7 @@ private:
 };
 }
 
+/// The bot casts the blessing that the planner chose.
 class CastBlessingAction : public CastBuffSpellAction
 {
 public:
