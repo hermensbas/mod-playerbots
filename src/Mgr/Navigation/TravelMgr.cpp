@@ -24,7 +24,6 @@
 #include "PlayerbotsDatabase.h"
 #include "RaceMgr.h"
 #include "ServerFacade.h"
-#include "Talentspec.h"
 #include "Transport.h"
 #include "TransportMgr.h"
 #include "TravelNode.h"
@@ -33,6 +32,7 @@
 #include <algorithm>
 #include <iomanip>
 #include <numeric>
+#include <utility>
 
 // Navigation data
 
@@ -295,7 +295,8 @@ bool WorldPosition::setAtWaterSurface()
 // report whether one was found. Lets callers validate an approach point
 // before pathing to it — an offset landing inside a tree, rock or ledge
 // has no nearby walkable poly and is rejected instead of walked into.
-bool WorldPosition::ClosestCorrectPoint(float maxRange, float maxHeight)
+// With water: also the surface where a bot can swim.
+bool WorldPosition::ClosestCorrectPoint(float maxRange, float maxHeight, bool withWater)
 {
     if (!std::isfinite(GetPositionX()) || !std::isfinite(GetPositionY()) || !std::isfinite(GetPositionZ()))
         return false;
@@ -309,8 +310,8 @@ bool WorldPosition::ClosestCorrectPoint(float maxRange, float maxHeight)
         return false;
 
     dtQueryFilter filter;
-    filter.setIncludeFlags(NAV_GROUND);
-    filter.setExcludeFlags(BOT_NAV_GROUND_STEEP | NAV_WATER | NAV_MAGMA | NAV_SLIME);
+    filter.setIncludeFlags(withWater ? NAV_GROUND | NAV_WATER : NAV_GROUND);
+    filter.setExcludeFlags(BOT_NAV_GROUND_STEEP | NAV_MAGMA | NAV_SLIME | (withWater ? 0 : NAV_WATER));
 
     // Detour stores coordinates as {Y, Z, X}.
     float const point[VERTEX_SIZE]   = { GetPositionY(), GetPositionZ(), GetPositionX() };
@@ -1088,28 +1089,6 @@ Player* GuidPosition::GetPlayer()
 
 bool GuidPosition::HasNpcFlag(NPCFlags flag) { return IsCreature() && GetCreatureTemplate()->npcflag & flag; }
 
-bool GuidPosition::IsCreatureOrGOAccessible()
-{
-    Map* map = getMap();
-    if (!map || !map->IsGridLoaded(GetPositionX(), GetPositionY()))
-        return false;
-
-    if (IsCreature())
-    {
-        Creature* creature = GetCreature();
-        if (creature && creature->IsInWorld() && creature->IsAlive())
-            return true;
-    }
-    else if (IsGameObject())
-    {
-        GameObject* go = GetGameObject();
-        if (go && go->IsInWorld())
-            return true;
-    }
-
-    return false;
-}
-
 GuidPosition::GuidPosition(WorldObject* wo) : ObjectGuid(wo->GetGUID()), WorldPosition(wo), loadedFromDB(false) {}
 
 GuidPosition::GuidPosition(CreatureData const& creData)
@@ -1124,117 +1103,6 @@ GuidPosition::GuidPosition(GameObjectData const& goData)
       WorldPosition(goData.mapid, goData.posX, goData.posY, goData.posZ, goData.orientation)
 {
     loadedFromDB = true;
-}
-
-uint32 TravelMgr::getDialogStatus(Player* pPlayer, int32 questgiver, Quest const* pQuest)
-{
-    uint32 dialogStatus = DIALOG_STATUS_NONE;
-
-    QuestRelationBounds rbounds;   // QuestRelations (quest-giver)
-    QuestRelationBounds irbounds;  // InvolvedRelations (quest-finisher)
-
-    uint32 questId = pQuest->GetQuestId();
-
-    if (questgiver > 0)
-    {
-        rbounds = sObjectMgr->GetCreatureQuestRelationBounds(questgiver);
-        irbounds = sObjectMgr->GetCreatureQuestInvolvedRelationBounds(questgiver);
-    }
-    else
-    {
-        rbounds = sObjectMgr->GetGOQuestRelationBounds(questgiver * -1);
-        irbounds = sObjectMgr->GetGOQuestInvolvedRelationBounds(questgiver * -1);
-    }
-
-    // Check markings for quest-finisher
-    for (QuestRelations::const_iterator itr = irbounds.first; itr != irbounds.second; ++itr)
-    {
-        if (itr->second != questId)
-            continue;
-
-        uint32 dialogStatusNew = DIALOG_STATUS_NONE;
-
-        if (!pQuest)
-        {
-            continue;
-        }
-
-        QuestStatus status = pPlayer->GetQuestStatus(questId);
-
-        if ((status == QUEST_STATUS_COMPLETE && !pPlayer->GetQuestRewardStatus(questId)) ||
-            (pQuest->IsAutoComplete() && pPlayer->CanTakeQuest(pQuest, false)))
-        {
-            if (pQuest->IsAutoComplete() && pQuest->IsRepeatable())
-            {
-                dialogStatusNew = DIALOG_STATUS_REWARD_REP;
-            }
-            else
-            {
-                dialogStatusNew = DIALOG_STATUS_REWARD2;
-            }
-        }
-        else if (status == QUEST_STATUS_INCOMPLETE)
-        {
-            dialogStatusNew = DIALOG_STATUS_INCOMPLETE;
-        }
-
-        if (dialogStatusNew > dialogStatus)
-        {
-            dialogStatus = dialogStatusNew;
-        }
-    }
-
-    // check markings for quest-giver
-    for (QuestRelations::const_iterator itr = rbounds.first; itr != rbounds.second; ++itr)
-    {
-        if (itr->second != questId)
-            continue;
-
-        uint32 dialogStatusNew = DIALOG_STATUS_NONE;
-
-        if (!pQuest)
-        {
-            continue;
-        }
-
-        QuestStatus status = pPlayer->GetQuestStatus(questId);
-
-        if (status == QUEST_STATUS_NONE)  // For all other cases the mark is handled either at some place else, or with
-                                          // involved-relations already
-        {
-            if (pPlayer->CanSeeStartQuest(pQuest))
-            {
-                if (pPlayer->SatisfyQuestLevel(pQuest, false))
-                {
-                    int32 lowLevelDiff = sWorld->getIntConfig(CONFIG_QUEST_LOW_LEVEL_HIDE_DIFF);
-                    if (pQuest->IsAutoComplete() || (pQuest->IsRepeatable() && pPlayer->IsQuestRewarded(questId)))
-                    {
-                        dialogStatusNew = DIALOG_STATUS_REWARD_REP;
-                    }
-                    else if (lowLevelDiff < 0 ||
-                             pPlayer->GetLevel() <= pPlayer->GetQuestLevel(pQuest) + uint32(lowLevelDiff))
-                    {
-                        dialogStatusNew = DIALOG_STATUS_AVAILABLE;
-                    }
-                    else
-                    {
-                        dialogStatusNew = DIALOG_STATUS_LOW_LEVEL_AVAILABLE;
-                    }
-                }
-                else
-                {
-                    dialogStatusNew = DIALOG_STATUS_UNAVAILABLE;
-                }
-            }
-        }
-
-        if (dialogStatusNew > dialogStatus)
-        {
-            dialogStatus = dialogStatusNew;
-        }
-    }
-
-    return dialogStatus;
 }
 
 // Selects a random WorldPosition from a list. Use a distance weighted distribution.
@@ -1322,8 +1190,6 @@ std::vector<WorldPosition> TravelMgr::getNextPoint(WorldPosition center, std::ve
 
     return retVec;
 }
-
-QuestStatusData* TravelMgr::getQuestStatus(Player* bot, uint32 questId) { return &bot->getQuestStatusMap()[questId]; }
 
 void TravelMgr::addMapTransfer(WorldPosition start, WorldPosition end, float portalDistance, bool makeShortcuts)
 {
@@ -1434,9 +1300,15 @@ float TravelMgr::fastMapTransDistance(WorldPosition start, WorldPosition end)
 
 void TravelMgr::Init()
 {
+    // The levels of the zones are settings. A reload of the settings must not load the rest a second time.
+    if (sPlayerbotAIConfig.Enabled)
+        PrepareZone2LevelBracket();
+
+    if (std::exchange(_isLoaded, true))
+        return;
+
     if (sPlayerbotAIConfig.Enabled)
     {
-        PrepareZone2LevelBracket();
         PrepareAreas();
         PrepareDestinationCache();
         PrepareCityPlaces();
@@ -2072,9 +1944,9 @@ void TravelMgr::PrepareDestinationCache()
             (creatureTemplate->unit_flags & 4096) == 0 &&
             creatureTemplate->rank == 0)
         {
-            uint32 roundX = static_cast<uint32>(std::round(x / 50.0f));
-            uint32 roundY = static_cast<uint32>(std::round(y / 50.0f));
-            uint32 roundZ = static_cast<uint32>(std::round(z / 50.0f));
+            int32 const roundX = static_cast<int32>(std::round(x / 50.0f));
+            int32 const roundY = static_cast<int32>(std::round(y / 50.0f));
+            int32 const roundZ = static_cast<int32>(std::round(z / 50.0f));
             tempLocsCache[std::make_tuple(mapId, roundX, roundY, roundZ)].push_back(creatureData);
             tempCreatureCache[templateEntry][areaId].push_back(WorldLocation(mapId, x, y, z));
         }
@@ -2086,6 +1958,9 @@ void TravelMgr::PrepareDestinationCache()
                 creatureTemplate->Entry != 29480)
         {
             FactionTemplateEntry const* factionEntry = sFactionTemplateStore.LookupEntry(creatureTemplate->faction);
+            if (!factionEntry)
+                continue;
+
             bool forHorde = !(factionEntry->hostileMask & 4);
             bool forAlliance = !(factionEntry->hostileMask & 2);
             NpcPhase const phase = {areaId, area->ID, creatureData.phaseMask};

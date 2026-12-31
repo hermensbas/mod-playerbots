@@ -31,7 +31,6 @@ public:
         master = other.master;
     }
 
-    uint32 GetGroupIdex() { return groupIndex; }
     void SetLocation(UnitPosition pos) { position = pos; }
     void SetLocation(float x, float y)
     {

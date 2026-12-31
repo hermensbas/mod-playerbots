@@ -100,7 +100,7 @@ public:
     // Water that is too deep to walk through, also right above its surface: there the points of a path are.
     bool IsSwimPlace();
     bool setAtWaterSurface();
-    bool ClosestCorrectPoint(float maxRange, float maxHeight);
+    bool ClosestCorrectPoint(float maxRange, float maxHeight, bool withWater = false);
     bool IsValid();
 
     WorldPosition offset(WorldPosition* center);
@@ -397,7 +397,6 @@ public:
     Player* GetPlayer();
 
     bool HasNpcFlag(NPCFlags flag);
-    bool IsCreatureOrGOAccessible(); // For loaded grids check if the creature/gameobject is in world + alive
 
     operator bool() const { return !IsEmpty(); }
     bool operator==(ObjectGuid const& guid) const { return GetRawValue() == guid.GetRawValue(); }
@@ -414,16 +413,6 @@ std::vector<std::pair<T, WorldPosition>> GetPosList(std::vector<T> oList)
     std::vector<std::pair<T, WorldPosition>> retList;
     for (auto& obj : oList)
         retList.push_back(std::make_pair(obj, WorldPosition(obj)));
-
-    return retList;
-};
-
-template <class T>
-std::vector<std::pair<T, WorldPosition>> GetPosVector(std::vector<T> oList)
-{
-    std::vector<std::pair<T, WorldPosition>> retList;
-    for (auto& obj : oList)
-        retList.push_back(make_pair(obj, WorldPosition(obj)));
 
     return retList;
 };
@@ -598,29 +587,9 @@ public:
     }
     std::vector<BossPlace> const& GetBosses() const { return bosses; }
 
-    template <class D, class W, class URBG>
-    void weighted_shuffle(D first, D last, W first_weight, W last_weight, URBG&& g)
-    {
-        while (first != last && first_weight != last_weight)
-        {
-            std::discrete_distribution<int> dd(first_weight, last_weight);
-            auto i = dd(g);
-
-            if (i)
-            {
-                std::swap(*first, *std::next(first, i));
-                std::swap(*first_weight, *std::next(first_weight, i));
-            }
-            ++first;
-            ++first_weight;
-        }
-    }
-
     std::vector<WorldPosition*> getNextPoint(WorldPosition* center, std::vector<WorldPosition*> points,
                                              uint32 amount = 1);
     std::vector<WorldPosition> getNextPoint(WorldPosition center, std::vector<WorldPosition> points, uint32 amount = 1);
-    QuestStatusData* getQuestStatus(Player* bot, uint32 questId);
-    uint32 getDialogStatus(Player* pPlayer, int32 questgiver, Quest const* pQuest);
     void addMapTransfer(WorldPosition start, WorldPosition end, float portalDistance = 0.1f, bool makeShortcuts = true);
     void loadMapTransfers();
     float mapTransDistance(WorldPosition start, WorldPosition end);
@@ -684,7 +653,6 @@ private:
     {
         uint32 low;
         uint32 high;
-        bool InsideBracket(uint32 val) const { return val >= low && val <= high; }
     };
 
     // One (quest, giver-spawn) pair a bot might accept. Static fields are pre-extracted so
@@ -736,6 +704,7 @@ private:
     // Quest-giver teleport index, built once at startup by PrepareQuestGiverTeleportIndex.
     // Keyed by (level -> team -> candidates) so the hot path is an O(1) bucket lookup.
     std::map<uint32, std::map<TeamId, std::vector<QuestGiverTeleportCandidate>>> questGiverTeleportIndex;
+    bool _isLoaded = false;
 };
 
 #define sTravelMgr TravelMgr::instance()

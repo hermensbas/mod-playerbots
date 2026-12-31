@@ -717,7 +717,7 @@ WorldLocation MoveFormation::MoveSingleLine(std::vector<Player*> line, float dif
             float lz = cz;
 
             // Without a player on this map the place would be a point of another map.
-            Player* master = botAI->GetMaster();
+            Player* master = botAI->GetFollowTarget();
             Map* map = nullptr;
             if (!ValidateTargetContext(master, bot, map))
                 return Formation::NullLocation;
