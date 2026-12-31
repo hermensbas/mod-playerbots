@@ -1608,7 +1608,7 @@ bool NewRpgBaseAction::MoveWorldObjectTo(ObjectGuid guid, float distance, bool c
     // a wall. Pulling it ~2y inward keeps the bot comfortably in range and
     // on ground nearer where the object actually stands (so, walkable),
     // while staying clear of the object's own footprint.
-    float const ringDist = std::max(distance - 2.0f + (part - 0.5f), 2.5f);
+    float const ringDist = std::max({distance - 2.0f + (part - 0.5f), 2.5f, LootObject::GetPlaceDistance(object)});
 
     // LOS is a PREFERENCE, never a hard reject (reference parity: the
     // source only biases its angle choice by LOS and always produces a
@@ -1881,6 +1881,21 @@ void NewRpgBaseAction::TurnToObject(WorldObject* object)
 
 // @TODO: Fix redundant code
 // Quest related method refer to TalkToQuestGiverAction.h
+// The core lets them talk from 8 yards, middle to middle. A bot that stopped there stood too far away.
+bool NewRpgBaseAction::WalksNearerTo(WorldObject const* object) const
+{
+    constexpr float TALK_DISTANCE = 4.0f;
+    constexpr float MIN_GAIN = 0.5f;
+    float const distance = bot->GetExactDist2d(object);
+    if (!bot->isMoving() || bot->movespline->Finalized() || distance <= TALK_DISTANCE)
+    {
+        return false;
+    }
+
+    G3D::Vector3 const end = bot->movespline->FinalDestination();
+    return object->GetExactDist2d(end.x, end.y) + MIN_GAIN < distance;
+}
+
 bool NewRpgBaseAction::InteractWithNpcOrGameObjectForQuest(ObjectGuid guid)
 {
     WorldObject* object = ObjectAccessor::GetWorldObject(*bot, guid);
@@ -2179,6 +2194,11 @@ bool NewRpgBaseAction::SearchQuestGiverAndAcceptOrReward()
 
     if (bot->CanInteractWithQuestGiver(object))
     {
+        if (WalksNearerTo(object))
+        {
+            return true;
+        }
+
         InteractWithNpcOrGameObjectForQuest(npcOrGo);
         RESET_AI_VALUE(ObjectGuid, "new rpg quest giver");
         PlayEmoteAt(object->ToCreature());
@@ -2302,6 +2322,11 @@ bool NewRpgBaseAction::StopOnTheWay()
 
     if (IsWithinInteractionDist(object))
     {
+        if (WalksNearerTo(object))
+        {
+            return true;
+        }
+
         info.stop.Clear();
         TurnToObject(object);
         bot->HandleEmoteCommand(creature ? EMOTE_ONESHOT_TALK : EMOTE_ONESHOT_USE_STANDING);
@@ -2771,6 +2796,11 @@ bool NewRpgBaseAction::TryTalkToQuestCreature(float searchRange)
         return false;
     }
 
+    if (WalksNearerTo(target))
+    {
+        return true;
+    }
+
     info.SetQuestTalkDone(guid);
     int32 const entry = int32(target->GetEntry());
     LOG_DEBUG("playerbots", "[New RPG] {} talks to {} for a quest", bot->GetName(), target->GetName());
@@ -2851,6 +2881,11 @@ bool NewRpgBaseAction::TryClickQuestCreature(float searchRange)
 
         info.SetQuestTargetUsed(guid);
         return false;
+    }
+
+    if (WalksNearerTo(target))
+    {
+        return true;
     }
 
     info.SetQuestTalkDone(guid);
@@ -2959,18 +2994,18 @@ bool NewRpgBaseAction::TryBuyQuestItem(float searchRange)
         return false;
     }
 
-    if (bot->GetDistance(vendor) > INTERACTION_DISTANCE)
+    bool const isNear = bot->GetDistance(vendor) <= INTERACTION_DISTANCE;
+    if (isNear ? WalksNearerTo(vendor) : MoveWorldObjectTo(vendor->GetGUID(), INTERACTION_DISTANCE))
     {
-        if (MoveWorldObjectTo(vendor->GetGUID(), INTERACTION_DISTANCE))
-        {
-            return true;
-        }
-
-        info.SetQuestTargetUsed(vendor->GetGUID());
-        return false;
+        return true;
     }
 
     info.SetQuestTargetUsed(vendor->GetGUID());
+    if (!isNear)
+    {
+        return false;
+    }
+
     bool bought = false;
     VendorItemData const* items = vendor->GetVendorItems();
     for (uint32 slot = 0; slot < items->GetItemCount(); ++slot)

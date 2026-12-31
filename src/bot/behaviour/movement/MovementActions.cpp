@@ -2512,7 +2512,9 @@ bool MoveToLootAction::Execute(Event /*event*/)
         return MoveTo(target->GetMapId(), target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
     }
 
-    return MoveNear(target, sPlayerbotAIConfig.ContactDistance);
+    // MoveNear adds the size of a creature. An object has none there, so the bot stood on top of it.
+    return MoveNear(target,
+                    target->IsGameObject() ? LootObject::GetPlaceDistance(target) : sPlayerbotAIConfig.ContactDistance);
 }
 
 bool SetFacingTargetAction::Execute(Event /*event*/)

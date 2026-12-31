@@ -331,6 +331,27 @@ void LootObject::AddLockRequirement(LootLockRequirement const& requirement)
     }
 }
 
+// The core has no size for objects, only the box around the model that the client shows. A bot can use an object from 5
+// yards beside that box.
+float LootObject::GetPlaceDistance(WorldObject const* object)
+{
+    constexpr float MIN_DISTANCE = 2.0f;
+    // Farther away the RPG does not count the bot as there. Into the really large ones, such as a tree, no path leads.
+    constexpr float MAX_DISTANCE = 3.5f;
+    constexpr float BESIDE = 1.0f;
+    GameObject const* go = object->ToGameObject();
+    GameObjectDisplayInfoEntry const* model =
+        go ? sGameObjectDisplayInfoStore.LookupEntry(go->GetGOInfo()->displayId) : nullptr;
+    if (!model)
+    {
+        return MIN_DISTANCE;
+    }
+
+    float const toEdge =
+        std::max({std::fabs(model->minX), std::fabs(model->minY), std::fabs(model->maxX), std::fabs(model->maxY)});
+    return std::clamp(toEdge * go->GetObjectScale() + BESIDE, MIN_DISTANCE, MAX_DISTANCE);
+}
+
 bool LootObject::IsAtInteractDistance(Player* bot)
 {
     if (IsEmpty() || !bot)

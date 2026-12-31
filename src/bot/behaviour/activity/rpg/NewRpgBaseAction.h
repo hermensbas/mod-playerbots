@@ -81,6 +81,8 @@ protected:
     void TurnToObject(WorldObject* object);
     /// Is the bot near enough to talk to this quest giver?
     bool IsWithinInteractionDist(Object* object);
+    /// Is the bot still on its way to a place nearer to the object? Then it walks on before it talks.
+    bool WalksNearerTo(WorldObject const* object) const;
     /// The number of the best reward to choose.
     uint32 BestRewardIndex(Quest const* quest);
 
