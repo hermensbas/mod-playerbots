@@ -111,8 +111,20 @@ bool RaiseAllyTrigger::IsActive()
     return spellId && !bot->GetSpellHistory()->HasCooldown(spellId) && CastRaiseAllyAction::FindTarget(botAI);
 }
 
+bool HysteriaTrigger::IsActive()
+{
+    uint32 const spellId = AI_VALUE2(uint32, "spell id", spell);
+    return spellId && !bot->GetSpellHistory()->HasCooldown(spellId) && CastHysteriaAction::FindTarget(botAI);
+}
+
 bool HungeringColdTrigger::IsActive()
 {
     return AI_VALUE2(uint8, "health", "self target") < sPlayerbotAIConfig.MediumHealth &&
            AI_VALUE(uint8, "my attacker count") >= 2 && SpellCanBeCastTrigger::IsActive();
+}
+
+bool RaiseDeadTrigger::IsActive()
+{
+    constexpr uint32 SPELL_MASTER_OF_GHOULS = 52143;
+    return bot->HasAura(SPELL_MASTER_OF_GHOULS) && NoPetTrigger::IsActive();
 }

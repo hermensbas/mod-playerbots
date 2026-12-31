@@ -107,7 +107,7 @@ void BloodDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(
         new TriggerNode(
-            "hysteria no cd",
+            "hysteria",
             {
                 NextAction("hysteria", ACTION_NORMAL + 4)
             }
@@ -133,7 +133,7 @@ void BloodDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "lose aggro",
             {
-                NextAction("dark command", ACTION_HIGH + 3)
+                NextAction("dark command", ACTION_DISPEL + 5)
             }
         )
     );
