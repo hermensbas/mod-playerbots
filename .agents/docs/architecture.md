@@ -69,8 +69,9 @@ You know the name of a file? Its name is the same as before and there is only on
 | `conf/playerbots.conf.dist` | All settings with their explanation. `conf/worldserver.conf`: the few lines of the core that bots need |
 | `data/sql/` | `playerbots/`: our own database. `characters/`, `world/`: changes to those of the core. See [sql](sql-guidelines.md) |
 | `wiki/` | The manual, for players, owners of a server and advanced users |
+| `add-ons/multibot/` | An add-on for the game client with buttons for the commands, see [multibot](systems/multibot.md) |
 | `Makefile`, `Makefile.env` | Install, start and update a server |
-| `tools/` | Maps from a game client, missing travel nodes from a log, the pictures in `travelnodes/` |
+| `tools/` | Maps from a game client, missing travel nodes from a log, the pictures in `travelnodes/`, and the check of the add-on |
 | `apps/codestyle/` | The check of the code style |
 
 ## Where does my code go?

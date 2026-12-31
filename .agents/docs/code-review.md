@@ -40,6 +40,8 @@ Any new feature needs maintainer approval and a clear understanding of runtime c
 ## Wiring and lifetime
 
 - Every new name is registered and every consumer resolves (`ai-engine.md` checklist).
+- A changed name of a chat command or strategy, or a changed text of an answer, is also changed in the add-on
+  ([multibot](systems/multibot.md)).
 - `InitTriggers()` chains the parent unless the override is deliberate.
 - Multipliers return 0 only for the actions that should not be taken.
 - No raw `new` without an owner; pointers should not be held across ticks.

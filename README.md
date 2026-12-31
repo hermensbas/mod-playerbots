@@ -19,7 +19,7 @@ Bots that play World of Warcraft (3.3.5a, Wrath of the Lich King) with you, on y
 This is a module for [AzerothCore](https://www.azerothcore.org). It needs **our own version** of AzerothCore, which you
 download in step 3. The normal AzerothCore does not work.
 
-**Read more:** [All commands](wiki/Playerbot-Commands.md) · [Wiki](wiki/Home.md)
+**Read more:** [All commands](wiki/Playerbot-Commands.md) · [Buttons for them](add-ons/multibot/README.md) · [Wiki](wiki/Home.md)
 
 ## Our code standard
 
@@ -313,6 +313,9 @@ Leave the console with `Ctrl+B` and then `D`: the server goes on. `Ctrl+C` stops
 
 [All commands](wiki/Playerbot-Commands.md)
 
+**Rather buttons?** Copy the folder [`add-ons/multibot`](add-ons/multibot/README.md) to `Interface\AddOns` in the folder of your
+game, and name it `MultiBot`. It needs nothing else.
+
 ## Every day
 
 First go to the folder: `cd ~/azerothcore/modules/mod-playerbots`. Or write `menu` in place of `make`: that works in
@@ -562,4 +565,6 @@ These bots are the work of many people, over many years. We only build on it.
   [many people](https://github.com/mod-playerbots/mod-playerbots/graphs/contributors) go on with it. The
   [readme of that project](readme_old.md) is still here too.
 - **[ike3](https://github.com/ike3/mangosbot)** wrote the first playerbots. Everything began there.
+- **[Macx-Lio](https://github.com/Macx-Lio/MultiBot)** made the add-on MultiBot, and
+  [Wishmaster117](https://github.com/Wishmaster117) made it much larger.
 - **[AzerothCore](https://github.com/azerothcore/azerothcore-wotlk)** made the world that the bots live in.

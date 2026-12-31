@@ -31,9 +31,8 @@ reviews:
   labeling_instructions:
     - label: "Multibot requires update"
       instructions: |
-        Apply this label only when the PR requires a corresponding change in MultiBot-Chatless
-        (https://github.com/Wishmaster117/MultiBot-Chatless) or mod-multibot-bridge
-        (https://github.com/Wishmaster117/mod-multibot-bridge).
+        Apply this label only when the PR requires a corresponding change in the add-on in add-ons/multibot,
+        and does not make it.
 
         The integration surface is limited to playerbot chat controls: apply the label when a player-facing
         chat command is added, removed, renamed, or has its syntax, subcommands, arguments, aliases, or

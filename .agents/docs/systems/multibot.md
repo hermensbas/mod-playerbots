@@ -1,0 +1,62 @@
+# MultiBot, the add-on
+
+`add-ons/multibot/` is an add-on for the game client 3.3.5a, in Lua 5.1. The server does not use it. How a player uses it is in
+[its readme](../../../add-ons/multibot/README.md).
+
+**It only talks in the chat.** It sends the same commands as a player, and reads the answers of the bots.
+
+## You change a command or an answer?
+
+The add-on knows these. Change it in the same commit:
+
+- the names of chat commands, strategies and builds, in `UI/Strategies.lua`, `UI/BotBar.lua` and `UI/Bar.lua`
+- **answers of bots:** `Strategies:`, `=== Inventory ===`, `=== Spells ===`, `Ignored spell list`, `Glyphs:`,
+  `My current talent spec is:`, the lines of `talents spec list`, `stats`, `who`, `quests` and `los gos`, `[PVP]`, and
+  "Meet me at the graveyard"
+- **answers of the server:** `Bot roster:`, `add: Name - ok`, `remove: Name - ok`, `SelfBot is now active.`
+
+These texts stay English on the server, or the add-on must know every language of them.
+
+## Keep it up to date
+
+**The add-on is in step with the module up to `ce77add20` (2026-12-31).** Look only at what came after it:
+
+1. `python3 tools/multibot/compare.py`. Repair every error. It also lists the commands that have no button.
+2. Read what changed for players:
+   `git log -p <commit above>..HEAD -- wiki/Playerbot-Commands.md wiki/Playerbot-Strategies.md`
+3. Read what changed in the commands and their answers:
+   `git log --oneline <commit above>..HEAD -- src/Bot/Social/Order src/Bot/Brain/Registry src/Acore/Command`
+   and the actions behind them. Compare each answer in the list above with the code that writes it.
+4. New and useful for a player? A line in the list where the player looks for it, and a text in `Locales/enUS.lua`.
+   Not every command needs a button: debug, the guild bank and commands with many words are better typed.
+5. New talents, glyphs, items or tameable creatures: `Data/`. The talents must have the order of
+   `PlayerbotAIConfig::ParseTempTalentsOrder`: by row, then by column.
+6. Put the new commit at the top of this part, and a new number in `MultiBot.toc`: `## Version`.
+
+**The original** ([Macx-Lio](https://github.com/Macx-Lio/MultiBot)) stopped in July 2025. The newer one, "MultiBot-Chatless", needs
+an extra module on the server: take ideas from it, never its way to talk with the server. Ours is written again, so a commit
+of theirs does not fit any more.
+
+**Test it in the game.** A computer can check the names, but not how it looks: log in, open every window, and look at the
+bars of a few classes.
+
+## Where is what
+
+| Folder | What |
+|---|---|
+| `Core/` | Frames, buttons, windows, timers, chat, the bots (`Bots.lua`), and who gets which message (`Events.lua`) |
+| `UI/` | One file for each window or part of the bar |
+| `Data/` | Only tables: items, icons, talents, glyphs, graveyards, pets |
+| `Locales/` | Only texts, one file for each language |
+
+## Rules
+
+- **KISS.** Every button is always there, at the same place. No button appears only under a condition.
+- **Show what the bot says, not what the player clicked.** A bot ignores a strategy that it does not know, and tells nobody.
+- **A new button is a line in a list.** Each class has its list in `UI/Strategies.lua`.
+- **A new text** goes in `Locales/enUS.lua`, and in the other languages when you can. No text in the code.
+- **A window that reads answers** has `read(bot, text)`, and returns true when the text was for this window.
+- **Send only with `Core/Chat.lua`.** The server mutes a player who sends too many messages at once.
+- **Orders that change a bot go only to bots,** never to a real player in the group: `Bots:tellGroup`.
+- Only functions that the client 3.3.5a has. Many add-ons on the internet are for newer clients.
+- In a fight the client does not let you show, hide or move a button that casts a spell: `MultiBot.afterFight`.
