@@ -244,7 +244,7 @@ void RecordKiljaedenArmageddonTarget(Creature* armageddonTarget)
 class KalecgosRiftSpellListenerScript : public AllSpellScript
 {
 public:
-    KalecgosRiftSpellListenerScript() : AllSpellScript("KalecgosRiftSpellListenerScript") {}
+    KalecgosRiftSpellListenerScript() : AllSpellScript("KalecgosRiftSpellListenerScript", {ALLSPELLHOOK_ON_CAST}) {}
 
     void OnSpellCast(
         Spell* /*spell*/, Unit* caster, SpellInfo const* spellInfo, bool /*skipCheck*/) override
@@ -274,7 +274,8 @@ public:
 class FelmystSpellListenerScript : public AllSpellScript
 {
 public:
-    FelmystSpellListenerScript() : AllSpellScript("FelmystSpellListenerScript") {}
+    FelmystSpellListenerScript()
+        : AllSpellScript("FelmystSpellListenerScript", {ALLSPELLHOOK_ON_CAST, ALLSPELLHOOK_ON_PREPARE}) {}
 
     void OnSpellPrepare(Spell* spell, Unit* caster, SpellInfo const* spellInfo) override
     {
@@ -307,7 +308,7 @@ class EredarTwinsConflagrationSpellListenerScript : public AllSpellScript
 {
 public:
     EredarTwinsConflagrationSpellListenerScript()
-        : AllSpellScript("EredarTwinsConflagrationSpellListenerScript") {}
+        : AllSpellScript("EredarTwinsConflagrationSpellListenerScript", {ALLSPELLHOOK_ON_CAST}) {}
 
     void OnSpellCast(
         Spell* spell, Unit* caster, SpellInfo const* spellInfo, bool /*skipCheck*/) override
@@ -324,7 +325,7 @@ public:
 class MuruSpellFurySpellListenerScript : public AllSpellScript
 {
 public:
-    MuruSpellFurySpellListenerScript() : AllSpellScript("MuruSpellFurySpellListenerScript") {}
+    MuruSpellFurySpellListenerScript() : AllSpellScript("MuruSpellFurySpellListenerScript", {ALLSPELLHOOK_ON_CAST}) {}
 
     void OnSpellCast(
         Spell* /*spell*/, Unit* caster, SpellInfo const* spellInfo, bool /*skipCheck*/) override
@@ -359,7 +360,7 @@ class KiljaedenDarknessSpellListenerScript : public AllSpellScript
 {
 public:
     KiljaedenDarknessSpellListenerScript()
-        : AllSpellScript("KiljaedenDarknessSpellListenerScript") {}
+        : AllSpellScript("KiljaedenDarknessSpellListenerScript", {ALLSPELLHOOK_ON_CAST}) {}
 
     void OnSpellCast(
         Spell* /*spell*/, Unit* caster, SpellInfo const* spellInfo, bool /*skipCheck*/) override

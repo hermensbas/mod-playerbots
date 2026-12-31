@@ -18,7 +18,7 @@ class SupremusVolcanicEruptionSpellListenerScript : public AllSpellScript
 {
 public:
     SupremusVolcanicEruptionSpellListenerScript()
-        : AllSpellScript("SupremusVolcanicEruptionSpellListenerScript") {}
+        : AllSpellScript("SupremusVolcanicEruptionSpellListenerScript", {ALLSPELLHOOK_ON_CAST}) {}
 
     void OnSpellCast(
         Spell* spell, Unit* caster, SpellInfo const* spellInfo, bool /*skipCheck*/) override
@@ -61,7 +61,7 @@ class ReliquaryOfSoulsRuneShieldSpellListenerScript : public AllSpellScript
 {
 public:
     ReliquaryOfSoulsRuneShieldSpellListenerScript()
-        : AllSpellScript("ReliquaryOfSoulsRuneShieldSpellListenerScript") {}
+        : AllSpellScript("ReliquaryOfSoulsRuneShieldSpellListenerScript", {ALLSPELLHOOK_ON_CAST}) {}
 
     void OnSpellCast(
         Spell* /*spell*/, Unit* caster, SpellInfo const* spellInfo, bool /*skipCheck*/) override
@@ -108,7 +108,7 @@ class IllidariCouncilCircleOfHealingSpellListenerScript : public AllSpellScript
 {
 public:
     IllidariCouncilCircleOfHealingSpellListenerScript()
-        : AllSpellScript("IllidariCouncilCircleOfHealingSpellListenerScript") {}
+        : AllSpellScript("IllidariCouncilCircleOfHealingSpellListenerScript", {ALLSPELLHOOK_ON_PREPARE}) {}
 
     void OnSpellPrepare(Spell* spell, Unit* caster, SpellInfo const* spellInfo) override
     {
@@ -195,7 +195,7 @@ class IllidanStormrageDemonTransformSpellListenerScript : public AllSpellScript
 {
 public:
     IllidanStormrageDemonTransformSpellListenerScript()
-        : AllSpellScript("IllidanStormrageDemonTransformSpellListenerScript") {}
+        : AllSpellScript("IllidanStormrageDemonTransformSpellListenerScript", {ALLSPELLHOOK_ON_CAST}) {}
 
     void OnSpellCast(
         Spell* /*spell*/, Unit* caster, SpellInfo const* spellInfo, bool /*skipCheck*/) override

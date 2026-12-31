@@ -14,7 +14,7 @@ class LeotherasWhirlwindSpellListenerScript : public AllSpellScript
 {
 public:
     LeotherasWhirlwindSpellListenerScript()
-        : AllSpellScript("LeotherasWhirlwindSpellListenerScript") {}
+        : AllSpellScript("LeotherasWhirlwindSpellListenerScript", {ALLSPELLHOOK_ON_CAST}) {}
 
     void OnSpellCast(
         Spell* /*spell*/, Unit* caster, SpellInfo const* spellInfo, bool /*skipCheck*/) override
@@ -54,7 +54,7 @@ class LadyVashjToxicSporesSpellListenerScript : public AllSpellScript
 {
 public:
     LadyVashjToxicSporesSpellListenerScript()
-        : AllSpellScript("LadyVashjToxicSporesSpellListenerScript") {}
+        : AllSpellScript("LadyVashjToxicSporesSpellListenerScript", {ALLSPELLHOOK_ON_CAST}) {}
 
     void OnSpellCast(
         Spell* /*spell*/, Unit* caster, SpellInfo const* spellInfo, bool /*skipCheck*/) override

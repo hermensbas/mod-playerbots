@@ -50,7 +50,7 @@ class AnetheronInfernoSpellListenerScript : public AllSpellScript
 {
 public:
     AnetheronInfernoSpellListenerScript() :
-        AllSpellScript("AnetheronInfernoSpellListenerScript") {}
+        AllSpellScript("AnetheronInfernoSpellListenerScript", {ALLSPELLHOOK_ON_PREPARE}) {}
 
     void OnSpellPrepare(Spell* spell, Unit* /*caster*/, SpellInfo const* spellInfo) override
     {
@@ -74,7 +74,7 @@ class ArchimondeAirBurstSpellListenerScript : public AllSpellScript
 {
 public:
     ArchimondeAirBurstSpellListenerScript() :
-        AllSpellScript("ArchimondeAirBurstSpellListenerScript") {}
+        AllSpellScript("ArchimondeAirBurstSpellListenerScript", {ALLSPELLHOOK_ON_PREPARE}) {}
 
     void OnSpellPrepare(Spell* spell, Unit* caster, SpellInfo const* spellInfo) override
     {

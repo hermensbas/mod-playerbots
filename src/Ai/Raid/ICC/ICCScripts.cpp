@@ -52,7 +52,7 @@ namespace IcecrownHelpers
 class IccPutricideListenerScript : public AllSpellScript
 {
 public:
-    IccPutricideListenerScript() : AllSpellScript("IccPutricideListenerScript") { }
+    IccPutricideListenerScript() : AllSpellScript("IccPutricideListenerScript", {ALLSPELLHOOK_ON_CAST}) { }
 
     void OnSpellCast(Spell* spell, Unit* caster, SpellInfo const* spellInfo, bool /*skipCheck*/) override
     {
@@ -94,7 +94,7 @@ public:
 class IccRotfaceListenerScript : public AllSpellScript
 {
 public:
-    IccRotfaceListenerScript() : AllSpellScript("IccRotfaceListenerScript") { }
+    IccRotfaceListenerScript() : AllSpellScript("IccRotfaceListenerScript", {ALLSPELLHOOK_ON_CAST}) { }
 
     void OnSpellCast(Spell* spell, Unit* caster, SpellInfo const* spellInfo, bool /*skipCheck*/) override
     {
@@ -125,7 +125,7 @@ public:
 class IccLichKingListenerScript : public AllSpellScript
 {
 public:
-    IccLichKingListenerScript() : AllSpellScript("IccLichKingListenerScript") { }
+    IccLichKingListenerScript() : AllSpellScript("IccLichKingListenerScript", {ALLSPELLHOOK_ON_PREPARE}) { }
 
     // OnSpellPrepare fires at cast START (Spell::prepare). OnSpellCast fires
     // at cast END, which for Defile (2s cast time) is too late - the puddle
