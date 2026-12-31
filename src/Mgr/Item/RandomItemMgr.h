@@ -21,124 +21,8 @@ class ChatHandler;
 
 struct ItemTemplate;
 
-#define MAX_STAT_SCALES 32
-
-enum ItemSource
-{
-    ITEM_SOURCE_NONE,
-    ITEM_SOURCE_DROP,
-    ITEM_SOURCE_VENDOR,
-    ITEM_SOURCE_QUEST,
-    ITEM_SOURCE_CRAFT,
-    ITEM_SOURCE_PVP
-};
-
-struct WeightScaleInfo
-{
-    uint32 id;
-    std::string name;
-};
-
-struct WeightScaleStat
-{
-    std::string stat;
-    uint32 weight;
-};
-
-struct StatWeight
-{
-    uint32 id;
-    uint32 weight;
-};
-
-struct ItemInfoEntry
-{
-    ItemInfoEntry()
-        : minLevel(0), source(0), sourceId(0), team(0), repRank(0), repFaction(0), quality(0), slot(0), itemId(0)
-    {
-        for (uint8 i = 1; i <= MAX_STAT_SCALES; ++i)
-            weights[i] = 0;
-    }
-
-    std::map<uint32, uint32> weights;
-    uint32 minLevel;
-    uint32 source;
-    uint32 sourceId;
-    uint32 team;
-    uint32 repRank;
-    uint32 repFaction;
-    uint32 quality;
-    uint32 slot;
-    uint32 itemId;
-};
-
-typedef std::vector<WeightScaleStat> WeightScaleStats;
-// typedef std::map<WeightScaleInfo, WeightScaleStats> WeightScaleList;
-
-struct WeightScale
-{
-    WeightScaleInfo info;
-    WeightScaleStats stats;
-};
-
-// typedef map<uint32, WeightScale> WeightScales;
-
 typedef std::vector<uint32> RandomItemList;
 
-class BotEquipKey
-{
-public:
-    BotEquipKey() : level(0), clazz(0), slot(0), quality(0), m_key(GetKey()) {}
-    BotEquipKey(uint32 level, uint8 clazz, uint8 slot, uint32 quality)
-        : level(level), clazz(clazz), slot(slot), quality(quality), m_key(GetKey())
-    {
-    }
-
-    BotEquipKey(BotEquipKey const&) = default;
-    BotEquipKey& operator=(BotEquipKey const&) = default;
-
-    bool operator<(BotEquipKey const& other) const { return m_key < other.m_key; }
-    bool operator==(BotEquipKey const& other) const { return m_key == other.m_key; }
-
-    uint32 level;
-    uint8 clazz;
-    uint8 slot;
-    uint32 quality;
-
-private:
-    uint64 m_key;
-
-    uint64 GetKey() const
-    {
-        // bit layout - 8 bits per field, masked to prevent uint32 overflow bleed
-        return (static_cast<uint64>(level   & 0xFFu) << 24) |
-               (static_cast<uint64>(clazz   & 0xFFu) << 16) |
-               (static_cast<uint64>(slot    & 0xFFu) <<  8) |
-               (static_cast<uint64>(quality & 0xFFu));
-    }
-};
-
-namespace std
-{
-    template<>
-    struct hash<BotEquipKey>
-    {
-        public:
-            std::size_t operator()(BotEquipKey const& key) const
-            {
-                // identical bit layout to BotEquipKey::GetKey()
-                uint64 const packed =
-                    (static_cast<uint64>(key.level   & 0xFFu) << 24) |
-                    (static_cast<uint64>(key.clazz   & 0xFFu) << 16) |
-                    (static_cast<uint64>(key.slot    & 0xFFu) <<  8) |
-                    (static_cast<uint64>(key.quality & 0xFFu));
-
-                return std::hash<uint64>()(packed);
-            }
-    };
-}
-
-typedef std::unordered_map<BotEquipKey, RandomItemList> BotEquipCache;
 typedef std::unordered_map<InventoryType, RandomItemList> EquipByInventoryType;
 typedef std::unordered_map<uint32, EquipByInventoryType> BotEquipCacheNew;
 
@@ -159,36 +43,16 @@ public:
 
     [[nodiscard]] static bool HandleConsoleCommand(ChatHandler* handler, char const* args);
 
-    [[nodiscard]] uint32 GetUpgrade(Player* player, std::string spec, uint8 slot, uint32 quality, uint32 itemId);
-    [[nodiscard]] std::vector<uint32> GetUpgradeList(Player* player, std::string spec, uint8 slot, uint32 quality,
-                                                     uint32 itemId, uint32 amount = 1);
-
-    [[nodiscard]] bool HasStatWeight(uint32 itemId);
-    [[nodiscard]] uint32 CalculateStatWeight(ItemTemplate const* proto, uint8 playerclass, uint8 spec);
-    [[nodiscard]] uint32 CalculateSingleStatWeight(uint8 playerclass, uint8 spec, std::string stat, uint32 value);
-    [[nodiscard]] uint32 GetStatWeight(Player* player, uint32 itemId);
-    [[nodiscard]] uint32 GetLiveStatWeight(Player* player, uint32 itemId);
-
-    [[nodiscard]] uint32 GetMinLevelFromCache(uint32 itemId) const;
-
-    [[nodiscard]] RandomItemList const& GetEquipment(uint32 level, uint8 clazz, uint8 slot, uint32 quality) const;
     // False for a reward that only the other side gets. Items without a quest count for everybody.
     bool IsQuestRewardFor(uint32 itemId, uint32 raceMask) const;
     [[nodiscard]] RandomItemList const& GetEquipmentNew(uint32 level, InventoryType invType) const;
     [[nodiscard]] uint32 GetAmmo(uint32 level, uint32 subClass) const;
     [[nodiscard]] uint32 GetRandomPotion(uint32 level, uint32 effect) const;
-    [[nodiscard]] uint32 GetRandomFood(uint32 level, uint32 category) const;
-    [[nodiscard]] uint32 GetRandomTrade(uint32 level) const;
     [[nodiscard]] float GetItemRarity(uint32 itemId) const;
     [[nodiscard]] std::vector<uint32> const& GetEnchantmentPool(uint32 entry) const;
 
     [[nodiscard]] bool CanEquipArmor(ItemTemplate const* proto, uint8 clazz, uint32 level) const;
     [[nodiscard]] bool CanEquipWeapon(ItemTemplate const* proto, uint8 clazz) const;
-    [[nodiscard]] bool ShouldEquipArmorForSpec(ItemTemplate const* proto, uint8 clazz, uint8 spec) const;
-    [[nodiscard]] bool ShouldEquipWeaponForSpec(ItemTemplate const* proto, uint8 clazz, uint8 spec) const;
-
-    [[nodiscard]] uint32 GetQuestIdForItem(uint32 itemId) const;
-    [[nodiscard]] std::vector<uint32> GetQuestIdsForItem(uint32 itemId) const;
 
     [[nodiscard]] static bool IsInternalItem(ItemTemplate const* proto);
     [[nodiscard]] static bool IsValidItem(ItemTemplate const* proto);
@@ -197,19 +61,13 @@ public:
 private:
     void InitWeaponProficiency();
     void InitViableSlots();
-    void InitWeightLinks();
 
-    [[nodiscard]] bool LoadCacheEquip();
     [[nodiscard]] bool LoadCacheRarity();
     void LoadEnchantmentPool();
 
-    void BuildCacheEquip();
     void BuildCacheEquipNew();
-    void BuildCacheItemInfo();
     void BuildCacheAmmo();
-    void BuildCacheFood();
     void BuildCachePotion();
-    void BuildCacheTrade();
     void BuildCacheRarity();
 
     static void AddItemStats(uint32 mod, uint8& sp, uint8& ap, uint8& tank);
@@ -231,7 +89,6 @@ private:
     std::atomic<bool> m_initialized{false};
     std::array<uint32, MAX_CLASSES> m_weaponProficiency = {};
 
-    BotEquipCache equipCache;
     BotEquipCacheNew equipCacheNew;
     // The races that can do a quest with this reward.
     std::unordered_map<uint32, uint32> questItemRaces;
@@ -239,13 +96,7 @@ private:
     std::unordered_map<InventoryType, std::vector<EquipmentSlots>> viableSlots;
     std::unordered_map<uint32, std::unordered_map<uint32, RandomItemList>> ammoCache;
     std::unordered_map<uint32, std::unordered_map<uint32, RandomItemList>> potionCache;
-    std::unordered_map<uint32, std::unordered_map<uint32, RandomItemList>> foodCache;
-    std::unordered_map<uint32, RandomItemList> tradeCache;
     std::unordered_map<uint32, float> rarityCache;
-    std::unordered_map<uint8, WeightScale> m_weightScales[MAX_CLASSES];
-    std::unordered_map<std::string, uint32> weightStatLink;
-    std::unordered_map<std::string, uint32> weightRatingLink;
-    std::unordered_map<uint32, ItemInfoEntry> itemInfoCache;
 
     // enchPoolCache[item_enchantment_template.entry] -> list of enchantment ids
     std::unordered_map<uint32, std::vector<uint32>> enchPoolCache;

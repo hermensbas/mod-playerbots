@@ -15,6 +15,7 @@
 #include "Group.h"
 #include "GuildMgr.h"
 #include "ItemUsageValue.h"
+#include "LockpickTargetValue.h"
 #include "LootObjectStack.h"
 #include "LootStrategyValue.h"
 #include "PlayerbotAIConfig.h"
@@ -499,6 +500,10 @@ bool StoreLootAction::Execute(Event event)
 
     availableLoot->LootOpened(guid);
 
+    // Some chests close again after the loot. The rogue must not pick the lock again ("lockpick").
+    if (AI_VALUE(LockpickTarget, "lockpick target").object == guid)
+        SET_AI_VALUE(LockpickTarget, "lockpick target", LockpickTarget());
+
     if (!currentLoot)
         bot->SetLootGUID(guid);
 
@@ -594,9 +599,10 @@ bool StoreLootAction::Execute(Event event)
                 sRandomPlayerbotMgr.AddTradeDiscount(bot, master, price);
         }
 
-        // bags full + quest item: make room by dropping cheapest junk. Never with the character of a player that lives
-        // on its own.
-        if (!destroyedThisPacket && bot->HasQuestForItem(itemid) && !sRandomPlayerbotMgr.IsFreeAlt(bot))
+        // bags full + quest item: make room by dropping cheapest junk. What a player gave or took is for the player to
+        // throw away (SmartDestroyItemAction): there the quest item stays in the loot, as always in cmangos.
+        if (!destroyedThisPacket && bot->HasQuestForItem(itemid) && !botAI->HasGameClientMaster() &&
+            !botAI->IsInRealGuild() && !sRandomPlayerbotMgr.IsFreeAlt(bot))
         {
             ItemPosCountVec dest;
             InventoryResult can =
@@ -800,16 +806,4 @@ void StoreLootAction::HandOffKeyClaim(Creature* creature)
     creature->loot.roundRobinPlayer = newLooter->GetGUID();
     group->SendLooter(creature, newLooter);
     creature->ForceValuesUpdateAtIndex(UNIT_DYNAMIC_FLAGS);
-}
-
-bool ReleaseLootAction::Execute(Event /*event*/)
-{
-    ObjectGuid guid = bot->GetLootGUID();
-    if (!guid)
-        return false;
-
-    WorldPacket* packet = new WorldPacket(CMSG_LOOT_RELEASE, 8);
-    *packet << guid;
-    bot->GetSession()->QueuePacket(packet);
-    return true;
 }

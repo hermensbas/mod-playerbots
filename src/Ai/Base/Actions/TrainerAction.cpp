@@ -546,10 +546,11 @@ bool BisGearAction::Execute(Event event)
             }
         }
 
-        if (bot->CanUseItem(proto) != EQUIP_ERR_OK)
+        // The old item is only gone for one that fits there.
+        uint8 slot = kv.first;
+        if (bot->CanUseItem(proto) != EQUIP_ERR_OK || bot->FindEquipSlot(proto, slot, true) != slot)
             continue;
 
-        uint8 slot = kv.first;
         if (bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
             bot->DestroyItem(INVENTORY_SLOT_BAG_0, slot, true);
 

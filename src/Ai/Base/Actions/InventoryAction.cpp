@@ -283,23 +283,26 @@ std::vector<Item*> InventoryAction::parseItems(std::string const text, IterateIt
         return result;
     }
 
+    // A word or a name is for the bags, or for the bank ("bank -<name>").
+    IterateItemsMask const place = mask == ITERATE_ITEMS_IN_BANK ? ITERATE_ITEMS_IN_BANK : ITERATE_ITEMS_IN_BAGS;
+
     if (text == "food" || text == "conjured food")
     {
         FindFoodVisitor visitor(bot, 11, text == "conjured food");
-        IterateItems(&visitor, ITERATE_ITEMS_IN_BAGS);
+        IterateItems(&visitor, place);
         found.insert(visitor.GetResult().begin(), visitor.GetResult().end());
     }
 
     if (text == "drink" || text == "water" || text == "conjured drink" || text == "conjured water")
     {
         FindFoodVisitor visitor(bot, 59, text == "conjured drink" || text == "conjured water");
-        IterateItems(&visitor, ITERATE_ITEMS_IN_BAGS);
+        IterateItems(&visitor, place);
         found.insert(visitor.GetResult().begin(), visitor.GetResult().end());
 
         if (found.empty())
         {
             FindFoodVisitor visitor(bot, 11);
-            IterateItems(&visitor, ITERATE_ITEMS_IN_BAGS);
+            IterateItems(&visitor, place);
             found.insert(visitor.GetResult().begin(), visitor.GetResult().end());
         }
     }
@@ -307,28 +310,28 @@ std::vector<Item*> InventoryAction::parseItems(std::string const text, IterateIt
     if (text == "mana potion")
     {
         FindPotionVisitor visitor(bot, SPELL_EFFECT_ENERGIZE);
-        IterateItems(&visitor, ITERATE_ITEMS_IN_BAGS);
+        IterateItems(&visitor, place);
         found.insert(visitor.GetResult().begin(), visitor.GetResult().end());
     }
 
     if (text == "healing potion")
     {
         FindPotionVisitor visitor(bot, SPELL_EFFECT_HEAL);
-        IterateItems(&visitor, ITERATE_ITEMS_IN_BAGS);
+        IterateItems(&visitor, place);
         found.insert(visitor.GetResult().begin(), visitor.GetResult().end());
     }
 
     if (text == "mount")
     {
         FindMountVisitor visitor(bot);
-        IterateItems(&visitor, ITERATE_ITEMS_IN_BAGS);
+        IterateItems(&visitor, place);
         found.insert(visitor.GetResult().begin(), visitor.GetResult().end());
     }
 
     if (text == "pet")
     {
         FindPetVisitor visitor(bot);
-        IterateItems(&visitor, ITERATE_ITEMS_IN_BAGS);
+        IterateItems(&visitor, place);
         found.insert(visitor.GetResult().begin(), visitor.GetResult().end());
     }
 
@@ -337,7 +340,7 @@ std::vector<Item*> InventoryAction::parseItems(std::string const text, IterateIt
         if (Item* const pItem = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_RANGED))
         {
             FindAmmoVisitor visitor(bot, pItem->GetTemplate()->SubClass);
-            IterateItems(&visitor, ITERATE_ITEMS_IN_BAGS);
+            IterateItems(&visitor, place);
             found.insert(visitor.GetResult().begin(), visitor.GetResult().end());
         }
     }
@@ -345,7 +348,7 @@ std::vector<Item*> InventoryAction::parseItems(std::string const text, IterateIt
     if (text == "recipe")
     {
         FindRecipeVisitor visitor(bot);
-        IterateItems(&visitor, ITERATE_ITEMS_IN_BAGS);
+        IterateItems(&visitor, place);
         found.insert(visitor.GetResult().begin(), visitor.GetResult().end());
     }
 
@@ -354,14 +357,14 @@ std::vector<Item*> InventoryAction::parseItems(std::string const text, IterateIt
     if (text == "recipe all")
     {
         FindAnyRecipeVisitor visitor;
-        IterateItems(&visitor, ITERATE_ITEMS_IN_BAGS);
+        IterateItems(&visitor, place);
         found.insert(visitor.GetResult().begin(), visitor.GetResult().end());
     }
 
     if (text == "quest")
     {
         FindQuestItemVisitor visitor(bot);
-        IterateItems(&visitor, ITERATE_ITEMS_IN_BAGS);
+        IterateItems(&visitor, place);
         found.insert(visitor.GetResult().begin(), visitor.GetResult().end());
     }
 
@@ -370,7 +373,7 @@ std::vector<Item*> InventoryAction::parseItems(std::string const text, IterateIt
     if (text == "start quest")
     {
         FindStartQuestItemVisitor visitor(bot);
-        IterateItems(&visitor, ITERATE_ITEMS_IN_BAGS);
+        IterateItems(&visitor, place);
         found.insert(visitor.GetResult().begin(), visitor.GetResult().end());
     }
 
@@ -391,7 +394,7 @@ std::vector<Item*> InventoryAction::parseItems(std::string const text, IterateIt
         if (!usage.empty() && usage.size() <= 9 && usage.find_first_not_of("0123456789") == std::string::npos)
         {
             FindItemUsageVisitor visitor(bot, ItemUsage(stoi(usage)));
-            IterateItems(&visitor, ITERATE_ITEMS_IN_BAGS);
+            IterateItems(&visitor, place);
             found.insert(visitor.GetResult().begin(), visitor.GetResult().end());
         }
     }
@@ -399,7 +402,7 @@ std::vector<Item*> InventoryAction::parseItems(std::string const text, IterateIt
     if (!isReservedQualifier(text))
     {
         FindNamedItemVisitor visitor(bot, text);
-        IterateItems(&visitor, ITERATE_ITEMS_IN_BAGS);
+        IterateItems(&visitor, place);
         found.insert(visitor.GetResult().begin(), visitor.GetResult().end());
     }
 

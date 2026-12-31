@@ -12,10 +12,12 @@
 #include "Event.h"
 #include "GameTime.h"
 #include "Group.h"
+#include "ItemSourceMgr.h"
 #include "ItemUsageValue.h"
 #include "Playerbots.h"
 #include "StatsWeightCalculator.h"
 #include "ServerFacade.h"
+#include <algorithm>
 
 size_t FindLastSeparator(std::string const text, std::string const sep)
 {
@@ -304,123 +306,6 @@ std::string const CastCustomNcSpellAction::castString(WorldObject* target)
     return "castnc " + chat->FormatWorldobject(target);
 }
 
-bool CastRandomSpellAction::AcceptSpell(SpellInfo const* spellInfo)
-{
-    bool isTradeSkill = spellInfo->Effects[EFFECT_0].Effect == SPELL_EFFECT_CREATE_ITEM &&
-                        spellInfo->ReagentCount[EFFECT_0] > 0 && spellInfo->SchoolMask == 1;
-    return !isTradeSkill && spellInfo->GetRecoveryTime() < MINUTE * IN_MILLISECONDS;
-}
-
-bool CastRandomSpellAction::Execute(Event event)
-{
-    std::vector<std::pair<uint32, std::string>> spellMap = GetSpellList();
-    Player* master = GetMaster();
-
-    Unit* target = nullptr;
-    GameObject* got = nullptr;
-
-    std::string name = event.getParam();
-    if (name.empty())
-        name = getName();
-
-    GuidVector wos = chat->parseGameobjects(name);
-    for (auto wo : wos)
-    {
-        target = botAI->GetUnit(wo);
-        got = botAI->GetGameObject(wo);
-
-        if (got || target)
-            break;
-    }
-
-    if (!got && !target && bot->GetTarget())
-    {
-        target = botAI->GetUnit(bot->GetTarget());
-        got = botAI->GetGameObject(bot->GetTarget());
-    }
-
-    if (!got && !target)
-        if (master && master->GetTarget())
-            target = botAI->GetUnit(master->GetTarget());
-
-    if (!got && !target)
-        target = bot;
-
-    std::vector<std::pair<uint32, std::pair<uint32, WorldObject*>>> spellList;
-
-    for (auto& spell : spellMap)
-    {
-        uint32 spellId = spell.first;
-
-        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
-        if (!spellInfo)
-            continue;
-
-        if (!AcceptSpell(spellInfo))
-            continue;
-
-        if (bot->HasSpell(spellId))
-        {
-            uint32 spellPriority = GetSpellPriority(spellInfo);
-
-            if (target && botAI->CanCastSpell(spellId, target, true))
-                spellList.push_back(std::make_pair(spellId, std::make_pair(spellPriority, target)));
-            if (got &&
-                botAI->CanCastSpell(spellId, got->GetPositionX(), got->GetPositionY(), got->GetPositionZ(), true))
-                spellList.push_back(std::make_pair(spellId, std::make_pair(spellPriority, got)));
-            if (botAI->CanCastSpell(spellId, bot, true))
-                spellList.push_back(std::make_pair(spellId, std::make_pair(spellPriority, bot)));
-        }
-    }
-
-    if (spellList.empty())
-        return false;
-
-    // bool isCast = false; //not used, line marked for removal.
-
-    std::sort(spellList.begin(), spellList.end(),
-              [](std::pair<uint32, std::pair<uint32, WorldObject*>> i,
-                 std::pair<uint32, std::pair<uint32, WorldObject*>> j) { return i.first > j.first; });
-
-    uint32 rndBound = spellList.size() / 4;
-
-    rndBound = std::min(rndBound, (uint32)10);
-    rndBound = std::max(rndBound, (uint32)0);
-
-    for (uint32 i = 0; i < 5; i++)
-    {
-        uint32 rnd = urand(0, rndBound);
-
-        auto spell = spellList[rnd];
-
-        uint32 spellId = spell.first;
-        WorldObject* wo = spell.second.second;
-
-        bool isCast = castSpell(spellId, wo);
-
-        if (isCast)
-        {
-            if (MultiCast && ((wo && bot->HasInArc(CAST_ANGLE_IN_FRONT, wo))))
-            {
-                std::ostringstream cmd;
-                cmd << "castnc " << chat->FormatWorldobject(wo) + " " << spellId << " " << 19;
-                botAI->HandleCommand(CHAT_MSG_WHISPER, cmd.str(), bot);
-            }
-            return true;
-        }
-    }
-
-    return false;
-}
-
-bool CastRandomSpellAction::castSpell(uint32 spellId, WorldObject* wo)
-{
-    if (wo->GetGUID().IsUnit())
-        return botAI->CastSpell(spellId, (Unit*)(wo));
-    else
-        return botAI->CastSpell(spellId, wo->GetPositionX(), wo->GetPositionY(), wo->GetPositionZ());
-}
-
 bool DisEnchantRandomItemAction::Execute(Event /*event*/)
 {
     if (bot->IsMounted() || bot->isMoving())
@@ -451,7 +336,14 @@ bool DisEnchantRandomItemAction::isUseful()
            AI_VALUE2(uint32, "item count", "usage " + std::to_string(ITEM_USAGE_DISENCHANT)) > 0;
 }
 
-bool EnchantRandomItemAction::isUseful() { return botAI->HasSkill(SKILL_ENCHANTING) && !bot->IsInCombat(); }
+bool EnchantRandomItemAction::isUseful()
+{
+    // The others know a few enchantments that are only for their own gear.
+    constexpr SkillType SKILLS[] = {SKILL_ENCHANTING, SKILL_ENGINEERING, SKILL_INSCRIPTION, SKILL_LEATHERWORKING,
+                                    SKILL_TAILORING};
+    return !bot->IsInCombat() &&
+           std::ranges::any_of(SKILLS, [this](SkillType skill) { return botAI->HasSkill(skill); });
+}
 
 std::pair<SpellInfo const*, Item*> EnchantRandomItemAction::FindBest(PlayerbotAI* botAI, Player* owner)
 {
@@ -475,6 +367,10 @@ std::pair<SpellInfo const*, Item*> EnchantRandomItemAction::FindBest(PlayerbotAI
             !spellInfo->ReagentCount[EFFECT_0] || !bot->HasSpell(spellId) ||
             !SpellToCraftValue::HasTools(bot, spellInfo) ||
             (!isFree && !HasReagentsForValue::CountCasts(bot, spellInfo)))
+            continue;
+
+        // Such as the rings of an enchanter: it does nothing for somebody else.
+        if (owner != bot && spellInfo->HasAttribute(SPELL_ATTR2_ENCHANT_OWN_ITEM_ONLY))
             continue;
 
         for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)

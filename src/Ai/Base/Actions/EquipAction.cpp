@@ -10,7 +10,9 @@
 #include "ItemPackets.h"
 #include "ItemUsageValue.h"
 #include "ItemVisitors.h"
+#include "PlayerbotFactory.h"
 #include "Playerbots.h"
+#include "RandomPlayerbotMgr.h"
 #include "StatsWeightCalculator.h"
 #include <algorithm>
 #include <functional>
@@ -558,4 +560,24 @@ bool EquipUpgradeAction::Execute(Event /*event*/)
     ItemIds items = SelectInventoryItemsToEquip();
     EquipItems(items);
     return true;
+}
+
+// cmangos HunterEquipAmmoAction
+bool EquipAmmoAction::Execute(Event /*event*/)
+{
+    ItemTemplate const* best = nullptr;
+    for (Item const* item : parseItems("ammo", ITERATE_ITEMS_IN_BAGS))
+    {
+        ItemTemplate const* proto = item->GetTemplate();
+        if (bot->CanUseAmmo(proto->ItemId) == EQUIP_ERR_OK && (!best || proto->ItemLevel > best->ItemLevel))
+            best = proto;
+    }
+
+    if (best)
+        bot->SetAmmo(best->ItemId);
+    else if (bot->getClass() == CLASS_HUNTER && botAI->HasCheat(BotCheatMask::item))
+        // The bot of a player keeps what is in its bags.
+        PlayerbotFactory(bot, bot->GetLevel()).InitAmmo(/*destroysOld*/ sRandomPlayerbotMgr.IsRandomBot(bot));
+
+    return botAI->HasUsableAmmo();
 }

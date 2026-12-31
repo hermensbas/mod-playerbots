@@ -10,6 +10,7 @@
 #include "Playerbots.h"
 #include "SpellMgr.h"
 #include "World.h"
+#include <mutex>
 #include <sstream>
 #include <unordered_map>
 
@@ -19,12 +20,10 @@ namespace
     // Cache : GlyphID (MiscValue) -> ItemTemplate*
     // -----------------------------------------------------------------
     std::unordered_map<uint32, ItemTemplate const*> s_GlyphItemCache;
+    std::once_flag s_GlyphItemCacheFlag;
 
     void BuildGlyphItemCache()
     {
-        if (!s_GlyphItemCache.empty())
-            return;
-
         ItemTemplateContainer const* store = sObjectMgr->GetItemTemplateStore();
 
         for (auto const& kv : *store)                       // C++17 : range-for sur map
@@ -73,7 +72,7 @@ bool TellGlyphsAction::Execute(Event event)
     //-----------------------------------------------------------------
     // 2. Generate glyphId cache -> item
     //-----------------------------------------------------------------
-    BuildGlyphItemCache();
+    std::call_once(s_GlyphItemCacheFlag, BuildGlyphItemCache);
 
     //-----------------------------------------------------------------
     // 3. Look at the 6 glyphs sockets

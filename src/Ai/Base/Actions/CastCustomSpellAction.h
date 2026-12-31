@@ -45,24 +45,6 @@ public:
     std::string const castString(WorldObject* target) override;
 };
 
-class CastRandomSpellAction : public ListSpellsAction
-{
-public:
-    CastRandomSpellAction(PlayerbotAI* botAI, std::string const name = "cast random spell")
-        : ListSpellsAction(botAI, name)
-    {
-    }
-
-    bool isUseful() override { return false; }
-    virtual bool AcceptSpell(SpellInfo const* spellInfo);
-    virtual uint32 GetSpellPriority(SpellInfo const* /*spellInfo*/) { return 1; }
-    virtual bool castSpell(uint32 spellId, WorldObject* wo);
-    bool Execute(Event event) override;
-
-protected:
-    bool MultiCast = false;
-};
-
 class DisEnchantRandomItemAction : public CastCustomSpellAction
 {
 public:

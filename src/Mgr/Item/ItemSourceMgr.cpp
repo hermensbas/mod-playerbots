@@ -79,6 +79,12 @@ std::vector<DropSource> const& ItemSourceMgr::GetDrops(uint32 itemId) const { re
 
 std::vector<uint32> const& ItemSourceMgr::GetVendors(uint32 itemId) const { return FindOrEmpty(_vendors, itemId); }
 
+bool ItemSourceMgr::MakesItem(SpellEffectInfo const& effect)
+{
+    return effect.ItemType &&
+           (effect.Effect == SPELL_EFFECT_CREATE_ITEM || effect.Effect == SPELL_EFFECT_CREATE_ITEM_2);
+}
+
 ItemRecipe const* ItemSourceMgr::GetRecipe(uint32 itemId) const
 {
     auto const itr = _recipes.find(itemId);
@@ -146,8 +152,7 @@ void ItemSourceMgr::LoadRecipes()
             continue;
 
         for (SpellEffectInfo const& effect : spellInfo->GetEffects())
-            if ((effect.Effect == SPELL_EFFECT_CREATE_ITEM || effect.Effect == SPELL_EFFECT_CREATE_ITEM_2) &&
-                effect.ItemType)
+            if (MakesItem(effect))
             {
                 recipe.count = std::max(1, effect.CalcValue());
                 _recipes.try_emplace(effect.ItemType, recipe);

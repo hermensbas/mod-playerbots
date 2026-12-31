@@ -49,12 +49,4 @@ public:
     static void HandOffKeyClaim(Creature* creature);
 };
 
-class ReleaseLootAction : public InventoryAction
-{
-public:
-    ReleaseLootAction(PlayerbotAI* botAI) : InventoryAction(botAI, "release loot") {}
-
-    bool Execute(Event event) override;
-};
-
 #endif

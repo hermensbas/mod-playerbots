@@ -11,21 +11,20 @@
 #include "ObjectMgr.h"
 #include "Playerbots.h"
 #include "SpellMgr.h"
+#include <mutex>
 #include <sstream>
 #include <unordered_map>
 #include <unordered_set>
 
 namespace
 {
-    // itemId -> GlyphInfo
+    // itemId -> GlyphInfo. The first bot fills it, and the bots of other maps ask at the same time.
     std::unordered_map<uint32, EquipGlyphsAction::GlyphInfo> s_GlyphCache;
+    std::once_flag s_GlyphCacheFlag;
 }
 
 void EquipGlyphsAction::BuildGlyphCache()
 {
-    if (!s_GlyphCache.empty())
-        return;
-
     ItemTemplateContainer const* store = sObjectMgr->GetItemTemplateStore();
 
     for (auto const& kv : *store)
@@ -61,7 +60,7 @@ void EquipGlyphsAction::BuildGlyphCache()
 
 EquipGlyphsAction::GlyphInfo const* EquipGlyphsAction::GetGlyphInfo(uint32 itemId)
 {
-    BuildGlyphCache();
+    std::call_once(s_GlyphCacheFlag, BuildGlyphCache);
     auto it = s_GlyphCache.find(itemId);
     return (it == s_GlyphCache.end()) ? nullptr : &it->second;
 }

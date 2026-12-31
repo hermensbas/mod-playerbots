@@ -18,9 +18,6 @@ public:
 
     bool Execute(Event event) override;
     virtual std::vector<std::pair<uint32, std::string>> GetSpellList(std::string filter = "");
-
-    static void InitSpellCaches();
-
 };
 
 #endif

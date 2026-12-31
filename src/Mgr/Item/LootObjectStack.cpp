@@ -13,6 +13,7 @@
 #include "PositionValue.h"
 #include "Unit.h"
 #include <algorithm>
+#include <set>
 
 #define MAX_LOOT_OBJECT_COUNT 200
 
@@ -158,57 +159,21 @@ void LootObject::Refresh(Player* bot, ObjectGuid lootGUID)
         if (lootEntry == 0)
             return;
 
-        // Check the main loot template
-        if (LootTemplate const* lootTemplate = LootTemplates_Gameobject.GetLootFor(lootEntry))
-        {
-            Loot loot;
-            lootTemplate->Process(loot, LootTemplates_Gameobject, 1, bot);
-
-            for (LootItem const& item : loot.items)
-            {
-                uint32 itemId = item.itemid;
-                if (!itemId)
-                    continue;
-
-                ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
-                if (!proto)
-                    continue;
-
-                if (proto->Class != ITEM_CLASS_QUEST)
-                {
-                    onlyHasQuestItems = false;
-                    break;
-                }
-
-                // If this item references another loot table, process it
-                if (LootTemplate const* refLootTemplate = LootTemplates_Reference.GetLootFor(itemId))
-                {
-                    Loot refLoot;
-                    refLootTemplate->Process(refLoot, LootTemplates_Reference, 1, bot);
-
-                    for (LootItem const& refItem : refLoot.items)
-                    {
-                        uint32 refItemId = refItem.itemid;
-                        if (!refItemId)
-                            continue;
-
-                        ItemTemplate const* refProto = sObjectMgr->GetItemTemplate(refItemId);
-                        if (!refProto)
-                            continue;
-
-                        if (refProto->Class != ITEM_CLASS_QUEST)
-                        {
-                            onlyHasQuestItems = false;
-                            break;
-                        }
-                    }
-                }
-            }
-        }
-
-        // If gameobject has only quest items that bot doesn’t need, skip it.
+        // If gameobject has only quest items that bot doesn't need, skip it. All items of its loot table count, because
+        // one roll of it can miss the others.
         if (!neededQuestItem && hasAnyQuestItems && onlyHasQuestItems)
-            return;
+        {
+            std::set<uint32> itemIds;
+            if (LootTemplate const* lootTemplate = LootTemplates_Gameobject.GetLootFor(lootEntry))
+                lootTemplate->CollectItemIds(itemIds);
+
+            if (std::ranges::none_of(itemIds, [](uint32 itemId)
+                                     {
+                                         ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
+                                         return proto && proto->Class != ITEM_CLASS_QUEST;
+                                     }))
+                return;
+        }
 
         // Otherwise, loot it.
         guid = lootGUID;

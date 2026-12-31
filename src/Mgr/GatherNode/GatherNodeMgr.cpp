@@ -221,23 +221,6 @@ std::vector<GatherNodeSpawn> const* GatherNodeMgr::GetZoneNodes(uint32 mapId, ui
     return zoneItr != mapItr->second.end() ? &zoneItr->second : nullptr;
 }
 
-bool GatherNodeMgr::HasUsableNodes(Player* bot)
-{
-    std::vector<GatherNodeSpawn> const* nodes = GetZoneNodes(bot->GetMapId(), bot->GetZoneId());
-    if (!nodes)
-        return false;
-
-    PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
-    if (!botAI)
-        return false;
-
-    for (GatherNodeSpawn const& node : *nodes)
-        if (IsUsable(botAI, bot, node))
-            return true;
-
-    return false;
-}
-
 GatherNodeSpawn const* GatherNodeMgr::GetNextNode(Player* bot, std::unordered_set<ObjectGuid::LowType> const& visited,
                                                   std::unordered_set<uint32> const& entries)
 {

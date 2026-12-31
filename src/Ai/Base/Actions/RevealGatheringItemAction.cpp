@@ -50,7 +50,7 @@ bool RevealGatheringItemAction::Execute(Event /*event*/)
             }
         }
 
-        if (go->GetGoType() == GAMEOBJECT_TYPE_FISHINGNODE && botAI->HasSkill(SKILL_FISHING))
+        if (go->GetGoType() == GAMEOBJECT_TYPE_FISHINGHOLE && botAI->HasSkill(SKILL_FISHING))
             result.push_back(go);
     }
 
@@ -69,7 +69,7 @@ bool RevealGatheringItemAction::Execute(Event /*event*/)
         case GAMEOBJECT_TYPE_CHEST:
             msg << "Let's look at it.";
             break;
-        case GAMEOBJECT_TYPE_FISHINGNODE:
+        case GAMEOBJECT_TYPE_FISHINGHOLE:
             msg << "Let's fish a bit.";
             break;
         default:

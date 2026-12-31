@@ -56,4 +56,12 @@ public:
     bool Execute(Event event) override;
 };
 
+/// Takes the best ammunition of the bags that fits the weapon. With the cheat "item" a hunter gets some if it has none.
+class EquipAmmoAction : public InventoryAction
+{
+public:
+    explicit EquipAmmoAction(PlayerbotAI* botAI) : InventoryAction(botAI, "equip ammo") {}
+    bool Execute(Event event) override;
+};
+
 #endif

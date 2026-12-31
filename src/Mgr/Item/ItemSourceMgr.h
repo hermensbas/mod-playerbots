@@ -15,6 +15,7 @@
 #include "Define.h"
 
 class Player;
+class SpellEffectInfo;
 
 // What drops an item.
 struct DropSource
@@ -53,6 +54,8 @@ public:
     [[nodiscard]] std::vector<uint32> const& GetVendors(uint32 itemId) const;
     // Whether a vendor has a few of it, for gold.
     [[nodiscard]] bool IsInSmallStock(uint32 itemId) const { return _smallStocks.contains(itemId); }
+    // Two effects make an item. Most cut gems of Northrend and the tarot cards use the second one.
+    [[nodiscard]] static bool MakesItem(SpellEffectInfo const& effect);
     // nullptr when no profession makes it.
     [[nodiscard]] ItemRecipe const* GetRecipe(uint32 itemId) const;
     [[nodiscard]] bool IsMaterialOf(uint32 itemId, uint32 skillId) const;

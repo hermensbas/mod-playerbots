@@ -84,6 +84,8 @@ private:
     bool IsStartQuestItemUsefulFor(Player* player, ItemTemplate const* proto);
     bool IsItemNeededForSkill(ItemTemplate const* proto);
     bool IsItemUsefulForSkill(ItemTemplate const* proto);
+    /** True for herbs that the bot can mill, and for ore that it can prospect. */
+    bool IsToMillOrProspect(ItemTemplate const* proto) const;
     bool IsItemNeededForClassSpell(ItemTemplate const* proto);
     /** True for temporary weapon enhancements (stones, oils, poisons). */
     bool IsTemporaryWeaponEnchantment(ItemTemplate const* proto);

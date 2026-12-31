@@ -660,6 +660,10 @@ bool StatsCollector::ApplyScriptedProcValues(uint32 spellId)
 
 void StatsCollector::CollectStackTriggerProc(uint32 procSpellId, uint32 triggerSpellId)
 {
+    // Only a critical hit with a spell adds a stack (Reign of the Unliving).
+    if (!(type_ & CollectorType::SPELL_DMG))
+        return;
+
     SpellInfo const* procInfo = sSpellMgr->GetSpellInfo(procSpellId);
     if (!procInfo)
         return;
