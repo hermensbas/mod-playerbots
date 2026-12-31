@@ -93,8 +93,6 @@ reviews:
     - "!data/sql/playerbots/archive/**"
     - "!data/sql/characters/base/**"
     - "!data/sql/world/base/**"
-    - "!README_CN.md"
-    - "!README_ES.md"
     - "!**/*.png"
 
   path_instructions:

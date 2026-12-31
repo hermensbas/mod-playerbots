@@ -52,7 +52,7 @@ always, and everybody uses `PlayerbotAI`):
 | `config/` | Reads all settings, at the start and on a reload |
 | `common/` | Small helpers. `WorldThread` brings work to the world thread, `PerfMonitor` measures |
 
-The complete tree, with one sentence for each folder: [README](../../README.md#architecture-overview).
+You add, move or remove a folder? Change the tree in [overview.md](../../overview.md) too. The README links to it.
 
 **The machine: `src/bot/base/`**
 
