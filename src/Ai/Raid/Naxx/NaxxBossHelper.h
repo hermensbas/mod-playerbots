@@ -156,8 +156,6 @@ public:
     // Finds Heigan and refreshes the shared fight clock. False when the bot is not fighting Heigan.
     bool UpdateBossAI();
     Unit* GetBoss() const { return _unit; }
-    bool IsFastPhase() const { return _fastPhase; }
-    uint32 GetPhaseElapsedMs() const { return _phaseElapsedMs; }
     // Number of eruptions of the current phase that already happened (safety margin applied).
     uint32 GetEruptionIndex() const;
     // Waypoint (0..3) the bot has to stand at right now.

@@ -230,6 +230,10 @@ class ThorimGauntletPositioningTrigger : public Trigger
 public:
     ThorimGauntletPositioningTrigger(PlayerbotAI* botAI) : Trigger(botAI, "thorim gauntlet positioning trigger") {}
     bool IsActive() override;
+
+private:
+    // Thorim fights in the arena, and the bot still stands above it.
+    bool HasToJumpDown();
 };
 
 class ThorimArenaPositioningTrigger : public Trigger

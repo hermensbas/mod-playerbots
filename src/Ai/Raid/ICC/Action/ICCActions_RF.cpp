@@ -5,6 +5,7 @@
  */
 
 #include "GenericSpellActions.h"
+#include "Helpers.h"
 #include "ICCActions.h"
 #include "ICCScripts.h"
 #include "ICCTriggers.h"
@@ -18,6 +19,9 @@
 #include <array>
 #include <cmath>
 #include <map>
+
+// How long a bot stays away after the cast of the explosion
+constexpr uint32 ROTFACE_EXPLOSION_HOLD_MS = 2000;
 
 // Rotface
 bool IccRotfaceTankPositionAction::Execute(Event /*event*/)
@@ -180,51 +184,6 @@ bool IccRotfaceTankPositionAction::HandleAssistTankPositioning(Unit*)
         return false;
 
     return HandleBigOozeKiting(targetOoze);
-}
-
-Unit* IccRotfaceTankPositionAction::FindAssignedBigOoze(Unit* /*boss*/, std::vector<Unit*>& bigOozes)
-{
-    Group* group = bot->GetGroup();
-    if (!group)
-        return nullptr;
-
-    Unit* bestOoze = nullptr;
-    float minDistance = FLT_MAX;
-
-    for (Unit* ooze : bigOozes)
-    {
-        if (!ooze || !ooze->IsAlive() || !ooze->IsVisible())
-            continue;
-
-        ObjectGuid oozeGuid = ooze->GetGUID();
-
-        bool isAssignedToOther = false;
-        for (GroupReference* itr = group->GetFirstMember(); itr != nullptr; itr = itr->next())
-        {
-            Player* member = itr->GetSource();
-            if (!member || !member->IsInWorld() || member == bot)
-                continue;
-
-            Unit* memberTarget = botAI->GetUnit(member->GetTarget());
-            if (memberTarget && memberTarget->GetGUID() == oozeGuid)
-            {
-                isAssignedToOther = true;
-                break;
-            }
-        }
-
-        if (!isAssignedToOther)
-        {
-            float const dist = bot->GetExactDist2d(ooze);
-            if (dist < minDistance)
-            {
-                minDistance = dist;
-                bestOoze = ooze;
-            }
-        }
-    }
-
-    return bestOoze;
 }
 
 bool IccRotfaceTankPositionAction::HandleBigOozeKiting(Unit* bigOoze)
@@ -771,12 +730,11 @@ bool IccRotfaceMoveAwayFromExplosionAction::Execute(Event /*event*/)
                             bigOoze->FindCurrentSpellBySpellId(SPELL_UNSTABLE_OOZE_EXPLOSION);
 
     uint32 const now = getMSTime();
-    bool const stillHolding = _hasEscape && _holdUntil != 0 && now < _holdUntil;
+    bool const stillHolding = _hasEscape && getMSTimeDiff(_holdStart, now) < ROTFACE_EXPLOSION_HOLD_MS;
 
     if (!castingNow && !stillHolding)
     {
         _hasEscape = false;
-        _holdUntil = 0;
         return false;
     }
 
@@ -885,7 +843,7 @@ bool IccRotfaceMoveAwayFromExplosionAction::Execute(Event /*event*/)
 
     if (castingNow)
     {
-        _holdUntil = now + 2000;
+        _holdStart = now;
         if (bot->GetExactDist2d(_escapePosition) > 2.0f)
             return MoveTo(bot->GetMapId(), _escapePosition.GetPositionX(), _escapePosition.GetPositionY(),
                           _escapePosition.GetPositionZ(), false, false, false, false,
@@ -912,7 +870,7 @@ bool IccRotfaceAvoidVileGasAction::Execute(Event /*event*/)
 
     auto& waitMap = st.rotfaceVileGasWaitUntil;
     auto waitIt = waitMap.find(bot->GetGUID());
-    bool const inWait = waitIt != waitMap.end() && now < waitIt->second;
+    bool const inWait = waitIt != waitMap.end() && MsBefore(now, waitIt->second);
 
     if (!isVictim && !hasAura && !inWait)
     {

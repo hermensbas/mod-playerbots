@@ -8,56 +8,6 @@
 #include "ObjectGuid.h"
 #include "Playerbots.h"
 
-bool AnubrekhanChooseTargetAction::Execute(Event /*event*/)
-{
-    GuidVector attackers = context->GetValue<GuidVector>("attackers")->Get();
-    Unit* target = nullptr;
-    Unit* target_boss = nullptr;
-    std::vector<Unit*> target_guards;
-    for (ObjectGuid const guid : attackers)
-    {
-        Unit* unit = botAI->GetUnit(guid);
-        if (!unit)
-            continue;
-        if (botAI->EqualLowercaseName(unit->GetName(), "crypt guard"))
-            target_guards.push_back(unit);
-
-        if (botAI->EqualLowercaseName(unit->GetName(), "anub'rekhan"))
-            target_boss = unit;
-    }
-    if (PlayerbotAI::IsMainTank(bot))
-        target = target_boss;
-    else
-    {
-        if (target_guards.size() == 0)
-            target = target_boss;
-        else
-        {
-            if (PlayerbotAI::IsAssistTank(bot))
-            {
-                for (Unit* t : target_guards)
-                {
-                    if (target == nullptr || (target->GetVictim() && target->GetVictim()->ToPlayer() &&
-                                              PlayerbotAI::IsTank(target->GetVictim()->ToPlayer())))
-                        target = t;
-                }
-            }
-            else
-            {
-                for (Unit* t : target_guards)
-                {
-                    if (target == nullptr || target->GetHealthPct() > t->GetHealthPct())
-                        target = t;
-                }
-            }
-        }
-    }
-    if (context->GetValue<Unit*>("current target")->Get() == target)
-        return false;
-
-    return Attack(target);
-}
-
 bool AnubrekhanPositionAction::Execute(Event /*event*/)
 {
     Unit* boss = AI_VALUE2(Unit*, "find target", "anub'rekhan");

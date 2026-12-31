@@ -53,6 +53,7 @@ public:
         creators["thorim mark dps target action"] = &RaidUlduarActionContext::thorim_mark_dps_target_action;
         creators["thorim arena positioning action"] = &RaidUlduarActionContext::thorim_arena_positioning_action;
         creators["thorim gauntlet positioning action"] = &RaidUlduarActionContext::thorim_gauntlet_positioning_action;
+        creators["thorim fall from floor action"] = &RaidUlduarActionContext::thorim_fall_from_floor_action;
         creators["thorim phase 2 positioning action"] = &RaidUlduarActionContext::thorim_phase2_positioning_action;
         creators["mimiron fire resistance action"] = &RaidUlduarActionContext::mimiron_fire_resistance_action;
         creators["mimiron shock blast action"] = &RaidUlduarActionContext::mimiron_shock_blast_action;
@@ -123,6 +124,7 @@ private:
     static Action* thorim_mark_dps_target_action(PlayerbotAI* botAI) { return new ThorimMarkDpsTargetAction(botAI); }
     static Action* thorim_arena_positioning_action(PlayerbotAI* botAI) { return new ThorimArenaPositioningAction(botAI); }
     static Action* thorim_gauntlet_positioning_action(PlayerbotAI* botAI) { return new ThorimGauntletPositioningAction(botAI); }
+    static Action* thorim_fall_from_floor_action(PlayerbotAI* botAI) { return new ThorimFallFromFloorAction(botAI); }
     static Action* thorim_phase2_positioning_action(PlayerbotAI* botAI) { return new ThorimPhase2PositioningAction(botAI); }
     static Action* mimiron_fire_resistance_action(PlayerbotAI* botAI) { return new BossFireResistanceAction(botAI, "mimiron"); }
     static Action* mimiron_shock_blast_action(PlayerbotAI* botAI) { return new MimironShockBlastAction(botAI); }

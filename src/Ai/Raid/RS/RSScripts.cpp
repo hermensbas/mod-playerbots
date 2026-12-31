@@ -53,8 +53,19 @@ public:
 
     void OnAllCreatureUpdate(Creature* creature, uint32 ) override
     {
-        if (!creature || creature->GetMapId() != RS_MAP_RUBY_SANCTUM)
+        if (!creature || creature->GetMapId() != RS_MAP_RUBY_SANCTUM || !IsInHalionFight(creature->GetEntry()))
             return;
+
+        // Without a bot in the raid the fight stays as the core made it.
+        if (!HasBot(creature->GetMap()))
+        {
+            // The last bot has left.
+            if ((creature->GetEntry() == NPC_HALION || creature->GetEntry() == NPC_TWILIGHT_HALION) &&
+                creature->HasUnitState(UNIT_STATE_ROOT))
+                creature->SetControlled(false, UNIT_STATE_ROOT);
+
+            return;
+        }
 
         if (creature->GetEntry() == NPC_METEOR_STRIKE_MARK)
         {
@@ -78,6 +89,21 @@ public:
     }
 
 private:
+    static bool IsInHalionFight(uint32 entry)
+    {
+        return entry == NPC_HALION || entry == NPC_TWILIGHT_HALION || entry == NPC_METEOR_STRIKE_MARK ||
+               entry == NPC_ORB_CARRIER || entry == NPC_LIVING_INFERNO || entry == NPC_LIVING_EMBER;
+    }
+
+    static bool HasBot(Map* map)
+    {
+        for (auto const& ref : map->GetPlayers())
+            if (Player* player = ref.GetSource(); player && GET_PLAYERBOT_AI(player))
+                return true;
+
+        return false;
+    }
+
     void HandleCutterTiming(Creature* carrier)
     {
         uint32 const instanceId = carrier->GetMap()->GetInstanceId();

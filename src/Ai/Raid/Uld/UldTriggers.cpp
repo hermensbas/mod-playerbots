@@ -5,7 +5,6 @@
  */
 
 #include "UldTriggers.h"
-#include "FollowMasterStrategy.h"
 #include "GameObject.h"
 #include "MovementActions.h"
 #include "Object.h"
@@ -935,7 +934,11 @@ bool ThorimGauntletPositioningTrigger::IsActive()
             return false;
     }
 
-    Unit* master = botAI->GetMaster();
+    // The bots of the corridor walk with their player. Without that player they still jump down to Thorim.
+    Player* master = botAI->GetMaster();
+    if (!master || !bot->IsInMap(master))
+        return HasToJumpDown();
+
     if (master->GetDistance(ULDUAR_THORIM_NEAR_ENTRANCE_POSITION) < 10.0f && (bot->GetDistance2d(master) > 5.0f))
     {
         return true;
@@ -979,14 +982,14 @@ bool ThorimGauntletPositioningTrigger::IsActive()
         return true;
     }
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "thorim");
-    if (boss && boss->IsAlive() && bot->GetPositionZ() > ULDUAR_THORIM_AXIS_Z_FLOOR_THRESHOLD &&
-        boss->GetPositionZ() < ULDUAR_THORIM_AXIS_Z_FLOOR_THRESHOLD)
-    {
-        return true;
-    }
+    return HasToJumpDown();
+}
 
-    return false;
+bool ThorimGauntletPositioningTrigger::HasToJumpDown()
+{
+    Unit* boss = AI_VALUE2(Unit*, "find target", "thorim");
+    return boss && boss->IsAlive() && bot->GetPositionZ() > ULDUAR_THORIM_AXIS_Z_FLOOR_THRESHOLD &&
+           boss->GetPositionZ() < ULDUAR_THORIM_AXIS_Z_FLOOR_THRESHOLD;
 }
 
 bool ThorimArenaPositioningTrigger::IsActive()
@@ -1972,8 +1975,7 @@ bool YoggSaronBossRoomMovementCheatTrigger::IsActive()
     if (!IsYoggSaronFight() || !IsPhase2())
         return false;
 
-    FollowMasterStrategy followMasterStrategy(botAI);
-    if (botAI->HasStrategy(followMasterStrategy.getName(), BotState::BOT_STATE_NON_COMBAT))
+    if (AI_VALUE(uint32, "ulduar no follow") != ULDUAR_BOSS_YOGG_SARON)
         return true;
 
     if (!botAI->HasCheat(BotCheatMask::raid))

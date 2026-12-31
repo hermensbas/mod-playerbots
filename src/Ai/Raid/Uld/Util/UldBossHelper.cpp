@@ -52,6 +52,7 @@ const Position ULDUAR_YOGG_SARON_CHAMBER_OF_ASPECTS_ENTRANCE = Position(2048.63f
 const Position ULDUAR_YOGG_SARON_PHASE_3_MELEE_SPOT = Position(1998.5377f, -22.90317f, 324.8895f);
 const Position ULDUAR_YOGG_SARON_PHASE_3_RANGED_SPOT = Position(2018.7628f, -18.896868f, 327.07245f);
 
+std::mutex RazorscaleBossHelper::_cooldownMutex;
 // Prevent harpoon spam
 std::unordered_map<ObjectGuid, time_t> RazorscaleBossHelper::_harpoonCooldowns;
 // Prevent role assignment spam
@@ -86,11 +87,6 @@ bool RazorscaleBossHelper::IsGroundPhase() const
            !_boss->HasAura(SPELL_STUN_AURA);
 }
 
-bool RazorscaleBossHelper::IsFlyingPhase() const
-{
-    return _boss && (!IsGroundPhase() || _boss->GetPositionZ() >= RAZORSCALE_FLYING_Z_THRESHOLD);
-}
-
 bool RazorscaleBossHelper::IsHarpoonFired(uint32 chainSpellId) const
 {
     return _boss && _boss->HasAura(chainSpellId);
@@ -101,12 +97,10 @@ bool RazorscaleBossHelper::IsHarpoonReady(GameObject* harpoonGO)
     if (!harpoonGO)
         return false;
 
-    auto it = _harpoonCooldowns.find(harpoonGO->GetGUID());
-    if (it != _harpoonCooldowns.end())
     {
-        time_t currentTime = std::time(nullptr);
-        time_t elapsedTime = currentTime - it->second;
-        if (elapsedTime < HARPOON_COOLDOWN_DURATION)
+        std::lock_guard<std::mutex> lock(_cooldownMutex);
+        auto const it = _harpoonCooldowns.find(harpoonGO->GetGUID());
+        if (it != _harpoonCooldowns.end() && std::time(nullptr) - it->second < HARPOON_COOLDOWN_DURATION)
             return false;
     }
 
@@ -118,33 +112,8 @@ void RazorscaleBossHelper::SetHarpoonOnCooldown(GameObject* harpoonGO)
     if (!harpoonGO)
         return;
 
-    time_t currentTime = std::time(nullptr);
-    _harpoonCooldowns[harpoonGO->GetGUID()] = currentTime;
-}
-
-GameObject* RazorscaleBossHelper::FindNearestHarpoon(float x, float y, float z) const
-{
-    GameObject* nearestHarpoon = nullptr;
-    float minDistanceSq = std::numeric_limits<float>::max();
-
-    for (auto const& harpoon : GetHarpoonData())
-    {
-        if (GameObject* harpoonGO = bot->FindNearestGameObject(harpoon.gameObjectEntry, 200.0f))
-        {
-            float dx = harpoonGO->GetPositionX() - x;
-            float dy = harpoonGO->GetPositionY() - y;
-            float dz = harpoonGO->GetPositionZ() - z;
-            float distanceSq = dx * dx + dy * dy + dz * dz;
-
-            if (distanceSq < minDistanceSq)
-            {
-                minDistanceSq = distanceSq;
-                nearestHarpoon = harpoonGO;
-            }
-        }
-    }
-
-    return nearestHarpoon;
+    std::lock_guard<std::mutex> lock(_cooldownMutex);
+    _harpoonCooldowns[harpoonGO->GetGUID()] = std::time(nullptr);
 }
 
 std::vector<RazorscaleBossHelper::HarpoonData> const& RazorscaleBossHelper::GetHarpoonData()
@@ -186,19 +155,9 @@ bool RazorscaleBossHelper::CanSwapRoles() const
     if (!botGuid)
         return false;
 
-    // If no entry exists yet for this bot, initialize it to 0
-    auto it = _lastRoleSwapTime.find(botGuid);
-    if (it == _lastRoleSwapTime.end())
-    {
-        _lastRoleSwapTime[botGuid] = 0;
-        it = _lastRoleSwapTime.find(botGuid);
-    }
-
-    // Compare the current time against the stored time
-    std::time_t currentTime = std::time(nullptr);
-    std::time_t lastSwapTime = it->second;
-
-    return (currentTime - lastSwapTime) >= _roleSwapCooldown;
+    std::lock_guard<std::mutex> lock(_cooldownMutex);
+    auto const it = _lastRoleSwapTime.find(botGuid);
+    return it == _lastRoleSwapTime.end() || std::time(nullptr) - it->second >= _roleSwapCooldown;
 }
 
 void RazorscaleBossHelper::AssignRolesBasedOnHealth()
@@ -265,5 +224,6 @@ void RazorscaleBossHelper::AssignRolesBasedOnHealth()
         return;
 
     // Set current time in the cooldown map for this bot to start cooldown
+    std::lock_guard<std::mutex> lock(_cooldownMutex);
     _lastRoleSwapTime[botGuid] = std::time(nullptr);
 }

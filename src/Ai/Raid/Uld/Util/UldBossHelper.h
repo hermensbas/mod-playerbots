@@ -15,11 +15,17 @@
 #include "PlayerbotAI.h"
 #include "Playerbots.h"
 #include "ScriptedCreature.h"
+#include <mutex>
 #include <string>
 #include <unordered_map>
 #include <vector>
 
 constexpr uint32 ULDUAR_MAP_ID = 603;
+
+// The numbers of the core for GetBossState
+constexpr uint32 ULDUAR_BOSS_THORIM = 8;
+constexpr uint32 ULDUAR_BOSS_MIMIRON = 10;
+constexpr uint32 ULDUAR_BOSS_YOGG_SARON = 12;
 
 enum UlduarIDs
 {
@@ -255,12 +261,10 @@ public:
     Unit* GetBoss() const;
 
     bool IsGroundPhase() const;
-    bool IsFlyingPhase() const;
 
     bool IsHarpoonFired(uint32 chainSpellId) const;
     static bool IsHarpoonReady(GameObject* harpoonGO);
     static void SetHarpoonOnCooldown(GameObject* harpoonGO);
-    GameObject* FindNearestHarpoon(float x, float y, float z) const;
 
     static std::vector<HarpoonData> const& GetHarpoonData();
 
@@ -270,6 +274,9 @@ public:
 
 private:
     Unit* _boss;
+
+    // Two raids can fight Razorscale at the same time, each on its own thread. This guards both maps.
+    static std::mutex _cooldownMutex;
 
     // A map to track the last role swap *per bot* by their GUID
     static std::unordered_map<ObjectGuid, std::time_t> _lastRoleSwapTime;

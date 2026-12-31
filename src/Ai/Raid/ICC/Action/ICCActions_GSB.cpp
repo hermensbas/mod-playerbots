@@ -778,27 +778,6 @@ bool IccGunshipRocketJumpAction::Execute(Event /*event*/)
     return false;
 }
 
-bool IccGunshipRocketJumpAction::IsMainTankOnEnemyShip(GunshipSide side) const
-{
-    Group* group = bot->GetGroup();
-    if (!group)
-        return false;
-
-    uint32 const captainEntry = (side == GunshipSide::ALLY) ? NPC_HIGH_OVERLORD_SAURFANG : NPC_MURADIN_BRONZEBEARD;
-
-    for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
-    {
-        Player* member = ref->GetSource();
-        if (!member || !member->IsAlive())
-            continue;
-        if (!PlayerbotAI::IsMainTank(member))
-            continue;
-        Unit* captain = member->FindNearestCreature(captainEntry, 15.0f);
-        return captain != nullptr;
-    }
-    return false;
-}
-
 bool IccGunshipRocketJumpAction::AnyNonTankAwayFromFriendly(GunshipSide side) const
 {
     Group* group = bot->GetGroup();

@@ -7,6 +7,7 @@
 #include "ICCTriggers.h"
 #include "GenericTriggers.h"
 #include "GridNotifiers.h"
+#include "Helpers.h"
 #include "ICCActions.h"
 #include "ICCScripts.h"
 #include "NearestNpcsValue.h"
@@ -143,27 +144,6 @@ bool IccDbsTrigger::IsActive()
     return true;
 }
 
-bool IccDbsMainTankRuneOfBloodTrigger::IsActive()
-{
-    Unit* boss = AI_VALUE2(Unit*, "find target", "deathbringer saurfang");
-
-    if (!boss)
-        return false;
-
-    if (!PlayerbotAI::IsAssistTankOfIndex(bot, 0))
-        return false;
-
-    Unit* mt = AI_VALUE(Unit*, "main tank");
-    if (!mt)
-        return false;
-
-    Aura* aura = botAI->GetAura("rune of blood", mt);
-    if (!aura)
-        return false;
-
-    return true;
-}
-
 bool IccDogsTrigger::IsActive()
 {
     if (AI_VALUE2(Unit*, "find target", "stinky") || AI_VALUE2(Unit*, "find target", "precious"))
@@ -227,10 +207,10 @@ bool IccFestergutAvoidMalleableGooTrigger::IsActive()
         float dy = botY - impact.position.GetPositionY();
         if (dx * dx + dy * dy < gooDangerRadius * gooDangerRadius)
         {
-            uint32 waitUntil = impact.castTime + impactLifetimeMs;
-            auto& slot = st.festergutGooWaitUntil[botGuid];
-            if (waitUntil > slot)
-                slot = waitUntil;
+            uint32 const waitUntil = impact.castTime + impactLifetimeMs;
+            auto [slot, isNew] = st.festergutGooWaitUntil.emplace(botGuid, waitUntil);
+            if (!isNew && MsBefore(slot->second, waitUntil))
+                slot->second = waitUntil;
             return true;
         }
     }
@@ -238,7 +218,7 @@ bool IccFestergutAvoidMalleableGooTrigger::IsActive()
     auto it = st.festergutGooWaitUntil.find(botGuid);
     if (it != st.festergutGooWaitUntil.end())
     {
-        if (now < it->second)
+        if (MsBefore(now, it->second))
             return true;
         st.festergutGooWaitUntil.erase(it);
     }
@@ -316,7 +296,7 @@ bool IccRotfaceAvoidVileGasTrigger::IsActive()
 
     auto const& waitMap = st.rotfaceVileGasWaitUntil;
     auto it = waitMap.find(bot->GetGUID());
-    if (it != waitMap.end() && now < it->second)
+    if (it != waitMap.end() && MsBefore(now, it->second))
         return true;
 
     return false;

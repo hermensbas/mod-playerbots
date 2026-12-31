@@ -33,26 +33,3 @@ bool MalygosTrigger::IsActive()
 {
     return bool(AI_VALUE2(Unit*, "find target", "malygos"));
 }
-
-bool PowerSparkTrigger::IsActive()
-{
-    Unit* boss = AI_VALUE2(Unit*, "find target", "malygos");
-    if (!boss) { return false; }
-
-    if (bot->getClass() != CLASS_DEATH_KNIGHT)
-    {
-        return false;
-    }
-
-    GuidVector targets = AI_VALUE(GuidVector, "possible targets no los");
-    for (auto& target : targets)
-    {
-        Unit* unit = botAI->GetUnit(target);
-        if (unit && unit->GetEntry() == NPC_POWER_SPARK)
-        {
-            return true;
-        }
-    }
-
-    return false;
-}
