@@ -155,8 +155,9 @@ bool ToCLanceAction::Execute(Event /*event*/)
         if (oldWeapon)
             bot->SwapItem(oldWeapon->GetPos(), lanceItem->GetPos());
 
+        // Not EquipItem: that one leaves the lance in the bag too, and the logout deletes it twice.
         else
-            bot->EquipItem(EQUIPMENT_SLOT_MAINHAND, lanceItem, true);
+            bot->SwapItem(lanceItem->GetPos(), uint16(INVENTORY_SLOT_BAG_0) << 8 | EQUIPMENT_SLOT_MAINHAND);
 
         return true;
     }

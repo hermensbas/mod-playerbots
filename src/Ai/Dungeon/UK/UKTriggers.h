@@ -48,13 +48,6 @@ public:
     bool IsActive() override;
 };
 
-class IngvarDreadfulRoarTrigger : public Trigger
-{
-public:
-    IngvarDreadfulRoarTrigger(PlayerbotAI* botAI) : Trigger(botAI, "ingvar dreadful roar") {}
-    bool IsActive() override;
-};
-
 class IngvarSmashTankTrigger : public Trigger
 {
 public:

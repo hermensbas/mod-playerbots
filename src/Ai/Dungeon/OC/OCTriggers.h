@@ -101,13 +101,6 @@ public:
     bool IsActive() override;
 };
 
-class VarosCloudstriderTrigger : public Trigger
-{
-public:
-    VarosCloudstriderTrigger(PlayerbotAI* botAI) : Trigger(botAI, "varos cloudstrider") {}
-    bool IsActive() override;
-};
-
 class UromArcaneExplosionTrigger : public Trigger
 {
 public:

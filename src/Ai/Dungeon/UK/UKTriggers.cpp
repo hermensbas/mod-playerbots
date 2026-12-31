@@ -31,18 +31,6 @@ bool DalronnDpsTrigger::IsActive()
     return !PlayerbotAI::IsTank(bot);
 }
 
-bool IngvarDreadfulRoarTrigger::IsActive()
-{
-    Unit* boss = FindThreatTarget(bot, "ingvar the plunderer");
-    if (!boss) { return false; }
-
-    if (boss->FindCurrentSpellBySpellId(SPELL_DREADFUL_ROAR))
-    {
-        return true;
-    }
-    return false;
-}
-
 bool IngvarSmashTankTrigger::IsActive()
 {
     Unit* boss = FindThreatTarget(bot, "ingvar the plunderer");

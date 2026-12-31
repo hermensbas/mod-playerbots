@@ -56,11 +56,6 @@ bool DrakeCombatTrigger::IsActive()
     return !targets.empty();
 }
 
-bool VarosCloudstriderTrigger::IsActive()
-{
-    return FindThreatTarget(bot, "varos cloudstrider");
-}
-
 bool UromArcaneExplosionTrigger::IsActive()
 {
     Unit* boss = FindThreatTarget(bot, "mage-lord urom");

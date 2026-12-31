@@ -128,15 +128,6 @@ namespace MechanarFlames
         return !victimPlayer || !PlayerbotAI::IsTank(victimPlayer);
     }
 
-    bool IsFlame(Unit* unit)
-    {
-        if (!unit)
-            return false;
-        uint32 const entry = unit->GetEntry();
-        return entry == static_cast<uint32>(MechanarIDs::NPC_RAGING_FLAMES) ||
-               entry == static_cast<uint32>(MechanarIDs::NPC_RAGING_FLAMES_HEROIC);
-    }
-
     static void CollectFlames(Player* bot, float radius, std::list<Creature*>& out)
     {
         bot->GetCreatureListWithEntryInGrid(

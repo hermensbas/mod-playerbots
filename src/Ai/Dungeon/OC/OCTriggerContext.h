@@ -20,7 +20,6 @@ public:
         creators["drake dismount"] = &WotlkDungeonOccTriggerContext::drake_dismount;
         creators["group flying"] = &WotlkDungeonOccTriggerContext::group_flying;
         creators["drake combat"] = &WotlkDungeonOccTriggerContext::drake_combat;
-        creators["varos cloudstrider"] = &WotlkDungeonOccTriggerContext::varos_cloudstrider;
         creators["arcane explosion"] = &WotlkDungeonOccTriggerContext::arcane_explosion;
         creators["time bomb"] = &WotlkDungeonOccTriggerContext::time_bomb;
     }
@@ -30,7 +29,6 @@ private:
     static Trigger* drake_dismount(PlayerbotAI* botAI) { return new DrakeDismountTrigger(botAI); }
     static Trigger* group_flying(PlayerbotAI* botAI) { return new GroupFlyingTrigger(botAI); }
     static Trigger* drake_combat(PlayerbotAI* botAI) { return new DrakeCombatTrigger(botAI); }
-    static Trigger* varos_cloudstrider(PlayerbotAI* botAI) { return new VarosCloudstriderTrigger(botAI); }
     static Trigger* arcane_explosion(PlayerbotAI* botAI) { return new UromArcaneExplosionTrigger(botAI); }
     static Trigger* time_bomb(PlayerbotAI* botAI) { return new UromTimeBombTrigger(botAI); }
 };
