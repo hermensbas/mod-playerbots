@@ -268,7 +268,7 @@ Example: `/p range wandermax 20` keeps them closer to you.
 | `rebuff` | Gives all buffs again |
 | `buff` | Shows the food, elixirs and so on in its bags that give a buff |
 | `trainer` | What it can learn from the selected trainer. `trainer learn` learns it |
-| `runeforge` | Death knight: a rune on its weapon. With a link it takes that rune |
+| `runeforge` | Death knight, near a runeforge: a rune on its weapon. With a link it takes that rune, and keeps it |
 
 ## 7. Talents, glyphs and equipment
 
