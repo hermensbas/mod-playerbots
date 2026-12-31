@@ -43,7 +43,8 @@ bool UseCombatItemAction::isPossible()
     uint32 const itemId = GetItemId();
     SpellInfo const* spell = GetItemSpell();
     return spell && bot->CanUseItem(sObjectMgr->GetItemTemplate(itemId)) == EQUIP_ERR_OK &&
-           !bot->GetSpellHistory()->HasCooldown(spell->Id, itemId) && !bot->IsNonMeleeSpellCast(false);
+           !bot->GetSpellHistory()->HasCooldown(spell->Id, itemId) &&
+           !bot->IsNonMeleeSpellCast(false, false, true);
 }
 
 bool UseCombatItemAction::Execute(Event /*event*/)
@@ -55,7 +56,12 @@ bool UseCombatItemAction::Execute(Event /*event*/)
 
     Item* item = bot->GetItemByEntry(itemId);
     if (!item && bot->StoreNewItemInBestSlots(itemId, FREE_ITEMS))
+    {
         item = bot->GetItemByEntry(itemId);
+        // Nobody can trade and sell what is free.
+        if (item)
+            item->SetBinding(true);
+    }
 
     Unit* target = GetThrowTarget();
     if (!item || !botAI->CanCastSpell(spell->Id, target ? target : bot, false, nullptr, item))

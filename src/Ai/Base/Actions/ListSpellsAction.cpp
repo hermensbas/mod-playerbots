@@ -6,6 +6,7 @@
 
 #include "ListSpellsAction.h"
 #include "Event.h"
+#include "ItemSourceMgr.h"
 #include "PlayerbotSpellRepository.h"
 #include "Playerbots.h"
 
@@ -200,7 +201,7 @@ std::vector<std::pair<uint32, std::string>> ListSpellsAction::GetSpellList(std::
         {
             for (uint8 i = 0; i < 3; ++i)
             {
-                if (spellInfo->Effects[i].Effect == SPELL_EFFECT_CREATE_ITEM)
+                if (ItemSourceMgr::MakesItem(spellInfo->Effects[i]))
                 {
                     if (ItemTemplate const* proto = sObjectMgr->GetItemTemplate(spellInfo->Effects[i].ItemType))
                     {

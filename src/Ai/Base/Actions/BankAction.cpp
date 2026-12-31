@@ -49,7 +49,7 @@ bool BankAction::ExecuteBank(std::string const text, Unit* /*bank*/)
             itemIds.push_back(item->GetEntry());
 
         for (uint32 const itemId : itemIds)
-            result &= Withdraw(itemId);
+            result |= Withdraw(itemId);
     }
     else
     {
@@ -63,7 +63,7 @@ bool BankAction::ExecuteBank(std::string const text, Unit* /*bank*/)
             if (!item)
                 continue;
 
-            result &= Deposit(item);
+            result |= Deposit(item);
         }
     }
 

@@ -6,6 +6,7 @@
 
 #include "SpellIdValue.h"
 #include "ChatHelper.h"
+#include "ItemSourceMgr.h"
 #include "Playerbots.h"
 #include "Vehicle.h"
 
@@ -64,7 +65,7 @@ uint32 SpellIdValue::Calculate()
         bool useByItem = false;
         for (uint8 i = 0; i < 3; ++i)
         {
-            if (spellInfo->Effects[i].Effect == SPELL_EFFECT_CREATE_ITEM &&
+            if (ItemSourceMgr::MakesItem(spellInfo->Effects[i]) &&
                 itemIds.find(spellInfo->Effects[i].ItemType) != itemIds.end())
             {
                 useByItem = true;
@@ -149,7 +150,11 @@ uint32 VehicleSpellIdValue::Calculate()
 
     const int loc = LocaleConstant::LOCALE_enUS;
 
+    // A player can carry others on a mount.
     Creature* creature = vehicleBase->ToCreature();
+    if (!creature)
+        return 0;
+
     for (uint32 x = 0; x < MAX_CREATURE_SPELLS; ++x)
     {
         uint32 spellId = creature->m_spells[x];

@@ -97,7 +97,7 @@ bool UseItemAction::UseFreeItem(std::string const& name)
     item->SetBinding(true);
     // Not `item` after this: it is gone when the cast was good. It stays when the core refuses the cast.
     bool const isUsed = UseItemAuto(item);
-    if (bot->HasItemCount(proto->ItemId) && !bot->IsNonMeleeSpellCast(false))
+    if (bot->HasItemCount(proto->ItemId) && !bot->IsNonMeleeSpellCast(false, false, true))
         bot->DestroyItemCount(proto->ItemId, 1, true);
 
     return isUsed;
@@ -263,14 +263,23 @@ bool UseItemAction::UseItemAuto(Item* item) { return UseItem(item, ObjectGuid::E
 
 bool UseItemAction::UseItemOnGameObject(Item* item, ObjectGuid go) { return UseItem(item, go, nullptr); }
 
-bool UseItemAction::UseItemOnItem(Item* item, Item* itemTarget) { return UseItem(item, ObjectGuid::Empty, itemTarget); }
+// In cmangos the order "eat" holds back all other orders until the end of the meal, and the bot does not even fight
+// back. Here it waits as in a meal of its own, and an order to attack or an enemy ends that.
+void UseItemAction::WaitForMeal(uint32 mealTime)
+{
+    if (IsReaction())
+        botAI->SetNextCheckDelay(mealTime);
+    else
+        SetDuration(mealTime);
+}
 
 bool UseItemAction::UseItem(Item* item, ObjectGuid goGuid, Item* itemTarget, Unit* unitTarget)
 {
     if (bot->CanUseItem(item) != EQUIP_ERR_OK)
         return false;
 
-    if (bot->IsNonMeleeSpellCast(false))
+    // Auto Shot and the shot of a wand count as a cast all the time, unless they are left out.
+    if (bot->IsNonMeleeSpellCast(false, false, true))
         return false;
 
     uint8 bagIndex = item->GetBagSlot();
@@ -539,14 +548,10 @@ bool UseItemAction::UseItem(Item* item, ObjectGuid goGuid, Item* itemTarget, Uni
             TellConsumableUse(item, "Eating", p);
         }
 
-        if (!bot->IsInCombat() && !bot->InBattleground())
-            SetDuration((uint32)std::max(10.0f * IN_MILLISECONDS, 27.0f * IN_MILLISECONDS * (100 - p) / 100.0f));
+        constexpr float MIN_MEAL = 10.0f * IN_MILLISECONDS;
+        float const fullMeal = (bot->InBattleground() ? 20.0f : 27.0f) * IN_MILLISECONDS;
+        WaitForMeal(uint32(std::max(MIN_MEAL, fullMeal * (100 - p) / 100.0f)));
 
-        if (!bot->IsInCombat() && bot->InBattleground())
-            SetDuration((uint32)std::max(10.0f * IN_MILLISECONDS, 20.0f * IN_MILLISECONDS * (100 - p) / 100.0f));
-
-        // botAI->SetNextCheckDelay(27000.0f * (100 - p) / 100.0f);
-        //  botAI->SetNextCheckDelay(20000);
         bot->GetSession()->HandleUseItemOpcode(packet);
 
         return true;
@@ -663,7 +668,13 @@ bool UsePotionAction::Execute(Event event)
     // Only with the cheat "item", see isPossible.
     if (AI_VALUE2(std::vector<Item*>, "inventory items", itemName).empty())
     {
+        std::vector<Item*> const before = botAI->GetInventoryItems();
         PlayerbotFactory(bot, bot->GetLevel()).InitPotions();
+        // As in UseFreeItem: nobody can trade and sell what is free.
+        for (Item* item : botAI->GetInventoryItems())
+            if (std::ranges::find(before, item) == before.end())
+                item->SetBinding(true);
+
         if (AI_VALUE2(std::vector<Item*>, "inventory items", itemName).empty())
             return false;
     }
@@ -734,6 +745,8 @@ bool UseBandageAction::Execute(Event /*event*/)
             return false;
 
         bandage = FindUsableBandage();
+        if (bandage)
+            bandage->SetBinding(true);  // As in UseFreeItem
     }
 
     if (!bandage || bot->IsOnParabolicSpline())

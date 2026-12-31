@@ -37,11 +37,11 @@ public:
 protected:
     std::string itemName;
     bool UseItemAuto(Item* item);
-    bool UseItemOnItem(Item* item, Item* itemTarget);
     bool UseItem(Item* item, ObjectGuid go, Item* itemTarget, Unit* unitTarget = nullptr);
     bool UseGameObject(ObjectGuid guid);
     bool OpenLock(GameObject* go);
     void TellConsumableUse(Item* item, std::string const action, float percent);
+    void WaitForMeal(uint32 mealTime);
     bool SocketItem(Item* item, Item* gem, bool replace = false);
 
 private:

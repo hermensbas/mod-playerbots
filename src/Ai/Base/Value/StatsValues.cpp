@@ -103,7 +103,8 @@ uint8 ManaValue::Calculate()
     if (!target)
         return 100;
 
-    return (static_cast<float>(target->GetPower(POWER_MANA)) / target->GetMaxPower(POWER_MANA)) * 100;
+    uint32 const maxMana = target->GetMaxPower(POWER_MANA);
+    return maxMana ? (static_cast<float>(target->GetPower(POWER_MANA)) / maxMana) * 100 : 0;
 }
 
 Unit* HasManaValue::GetTarget()
@@ -252,8 +253,9 @@ uint8 DurabilityValue::Calculate()
         total += curDurability;
     }
 
-    if (total == 0)
-        return 0;
+    // Nothing that can break.
+    if (!totalMax)
+        return 100;
 
     return (static_cast<float>(total) / totalMax) * 100;
 }

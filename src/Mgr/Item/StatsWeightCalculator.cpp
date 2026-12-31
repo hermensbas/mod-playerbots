@@ -553,6 +553,8 @@ void StatsWeightCalculator::GenerateBasicWeights(Player* player)
         stats_weights_[STATS_TYPE_HIT] += 3.0f;
         stats_weights_[STATS_TYPE_CRIT] += 1.3f;
         stats_weights_[STATS_TYPE_HASTE] += 2.3f;
+        stats_weights_[STATS_TYPE_INTELLECT] -= 1.0f;
+        stats_weights_[STATS_TYPE_SPELL_POWER] -= 2.0f;
         stats_weights_[STATS_TYPE_EXPERTISE] += 3.7f;
         // Weapon DPS is taken into account as part of Attack Power for Bear Druids.
     }
@@ -739,12 +741,6 @@ bool StatsWeightCalculator::IsCasterWithShield() const
 
 void StatsWeightCalculator::CalculateItemTypePenalty(ItemTemplate const* proto)
 {
-    // // penalty for different type armor
-    // if (proto->Class == ITEM_CLASS_ARMOR && proto->SubClass >= ITEM_SUBCLASS_ARMOR_CLOTH &&
-    //     proto->SubClass <= ITEM_SUBCLASS_ARMOR_PLATE && NotBestArmorType(proto->SubClass))
-    // {
-    //     weight_ *= 1.0;
-    // }
     if (proto->Class == ITEM_CLASS_ARMOR && proto->SubClass == ITEM_SUBCLASS_ARMOR_SHIELD && IsCasterWithShield())
         weight_ *= 1.5;
 
@@ -837,23 +833,6 @@ void StatsWeightCalculator::CalculateItemTypePenalty(ItemTemplate const* proto)
     }
 }
 
-bool StatsWeightCalculator::NotBestArmorType(uint32 item_subclass_armor)
-{
-    if (player_->HasSkill(SKILL_PLATE_MAIL))
-    {
-        return item_subclass_armor != ITEM_SUBCLASS_ARMOR_PLATE;
-    }
-    if (player_->HasSkill(SKILL_MAIL))
-    {
-        return item_subclass_armor != ITEM_SUBCLASS_ARMOR_MAIL;
-    }
-    if (player_->HasSkill(SKILL_LEATHER))
-    {
-        return item_subclass_armor != ITEM_SUBCLASS_ARMOR_LEATHER;
-    }
-    return false;
-}
-
 void StatsWeightCalculator::ApplyOverflowPenalty(Player* player)
 {
     {
@@ -904,8 +883,8 @@ void StatsWeightCalculator::ApplyOverflowPenalty(Player* player)
         if (type_ & CollectorType::MELEE)
         {
             float expertise_current, expertise_overflow;
+            // With the expertise from the rating (Player::UpdateExpertise).
             expertise_current = player->GetUInt32Value(PLAYER_EXPERTISE);
-            expertise_current += player->GetRatingBonusValue(CR_EXPERTISE);
             expertise_overflow = EXPERTISE_OVERFLOW;
 
             float validPoints;

@@ -86,8 +86,9 @@ ItemUsage ItemUsageValue::Calculate()
             bool lowBagSpace = AI_VALUE(uint8, "bag space") > 50;
 
             if (proto->Class == ITEM_CLASS_TRADE_GOODS || proto->Class == ITEM_CLASS_MISC ||
-                proto->Class == ITEM_CLASS_REAGENT)
-                needItem = IsItemNeededForUsefullSpell(proto, lowBagSpace);
+                proto->Class == ITEM_CLASS_REAGENT || proto->Class == ITEM_CLASS_GEM)
+                needItem = IsItemNeededForUsefullSpell(proto, lowBagSpace) ||
+                           (!lowBagSpace && IsToMillOrProspect(proto));
             else if (proto->Class == ITEM_CLASS_RECIPE)
             {
                 if (bot->HasSpell(GetRecipeSpell(proto)))
@@ -115,7 +116,7 @@ ItemUsage ItemUsageValue::Calculate()
     if (proto->Class == ITEM_CLASS_CONSUMABLE &&
         (maxCount == 0 || bot->GetItemCount(itemId, false) < maxCount))
     {
-        std::string const foodType = GetConsumableType(proto, bot->GetPower(POWER_MANA));
+        std::string const foodType = GetConsumableType(proto, bot->GetMaxPower(POWER_MANA));
 
         // As in cmangos: a bot that eats for free keeps no food.
         bool const isFree = (foodType == "food" || foodType == "drink") && sRandomPlayerbotMgr.IsRandomBot(bot) &&
@@ -177,7 +178,8 @@ ItemUsage ItemUsageValue::Calculate()
 
     Player* master = botAI->GetMaster();
     bool botNeedsItemForQuest = IsItemUsefulForQuest(bot, proto);
-    bool masterNeedsItemForQuest = master && sPlayerbotAIConfig.SyncQuestWithPlayer && IsItemUsefulForQuest(master, proto);
+    bool masterNeedsItemForQuest = botAI->IsSafe(master) && sPlayerbotAIConfig.SyncQuestWithPlayer &&
+                                   IsItemUsefulForQuest(master, proto);
 
     // Identify the source of loot
     LootObject lootObject = AI_VALUE(LootObject, "loot target");
@@ -526,21 +528,8 @@ ItemUsage ItemUsageValue::QueryItemUsageForEquip(ItemTemplate const* itemProto, 
     bool needToCheckUnique = result == EQUIP_ERR_CANT_CARRY_MORE_OF_THIS ||
          itemProto->HasFlag(ITEM_FLAG_UNIQUE_EQUIPPABLE);
 
-    if (needToCheckUnique)
-    {
-        // Count the total number of the item (equipped + in bags)
-        uint32 totalItemCount = bot->GetItemCount(itemProto->ItemId, true);
-
-        // Count the number of the item in bags only
-        uint32 bagItemCount = bot->GetItemCount(itemProto->ItemId, false);
-
-        // Determine if the unique item is already equipped
-        bool isEquipped = (totalItemCount > bagItemCount);
-
-        if (isEquipped)
-            return ITEM_USAGE_NONE;  // Item is already equipped
-        // If not equipped, continue processing
-    }
+    if (needToCheckUnique && bot->HasItemOrGemWithIdEquipped(itemProto->ItemId, 1))
+        return ITEM_USAGE_NONE;  // Item is already equipped
 
     if (itemProto->Class == ITEM_CLASS_CONTAINER)
     {
@@ -676,9 +665,6 @@ ItemUsage ItemUsageValue::QueryItemUsageForEquip(ItemTemplate const* itemProto, 
         if (oldItemProto->Class == ITEM_CLASS_ARMOR &&
             !sRandomItemMgr.CanEquipArmor(oldItemProto, bot->getClass(), bot->GetLevel()))
             existingShouldEquip = false;
-
-        // uint32 oldItemPower = sRandomItemMgr.GetLiveStatWeight(bot, oldItemProto->ItemId);
-        // uint32 newItemPower = sRandomItemMgr.GetLiveStatWeight(bot, itemProto->ItemId);
 
         // Compare items based on item level, quality or itemId.
         bool isBetter = false;
@@ -887,10 +873,6 @@ uint32 ItemUsageValue::GetSmallestBagSize()
 
 bool ItemUsageValue::IsItemUsefulForQuest(Player* player, ItemTemplate const* proto)
 {
-    PlayerbotAI* botAI = GET_PLAYERBOT_AI(player);
-    if (!botAI)
-        return false;
-
     // Core loot gating predicate: also covers quest source items (ItemDrop,
     // e.g. quest keys). The local objective check below is kept because this
     // predicate skips non-raid quests for raid groups.
@@ -929,7 +911,7 @@ bool ItemUsageValue::IsItemUsefulForQuest(Player* player, ItemTemplate const* pr
 
             for (uint8 effectIndex = 0; effectIndex < MAX_SPELL_EFFECTS; effectIndex++)
             {
-                if (spellInfo->Effects[effectIndex].Effect == SPELL_EFFECT_CREATE_ITEM)
+                if (ItemSourceMgr::MakesItem(spellInfo->Effects[effectIndex]))
                 {
                     uint32 createdItemId = spellInfo->Effects[effectIndex].ItemType;
 
@@ -1033,6 +1015,14 @@ bool ItemUsageValue::IsItemNeededForSkill(ItemTemplate const* proto)
     return false;
 }
 
+bool ItemUsageValue::IsToMillOrProspect(ItemTemplate const* proto) const
+{
+    SkillType const skill = proto->HasFlag(ITEM_FLAG_IS_MILLABLE)       ? SKILL_INSCRIPTION
+                            : proto->HasFlag(ITEM_FLAG_IS_PROSPECTABLE) ? SKILL_JEWELCRAFTING
+                                                                        : SKILL_NONE;
+    return skill != SKILL_NONE && botAI->HasSkill(skill) && bot->GetSkillValue(skill) >= proto->RequiredSkillRank;
+}
+
 // From cmangos.
 uint32 ItemUsageValue::GetRecipeSpell(ItemTemplate const* proto)
 {
@@ -1081,8 +1071,9 @@ bool ItemUsageValue::IsItemUsefulForSkill(ItemTemplate const* proto)
                 return true;
             if (botAI->HasSkill(SKILL_JEWELCRAFTING) && RandomItemMgr::IsUsedBySkill(proto, SKILL_JEWELCRAFTING))
                 return true;
-            if (botAI->HasSkill(SKILL_INSCRIPTION) &&
-                (RandomItemMgr::IsUsedBySkill(proto, SKILL_INSCRIPTION) || proto->HasFlag(ITEM_FLAG_IS_MILLABLE)))
+            if (botAI->HasSkill(SKILL_INSCRIPTION) && RandomItemMgr::IsUsedBySkill(proto, SKILL_INSCRIPTION))
+                return true;
+            if (IsToMillOrProspect(proto))
                 return true;
             if (botAI->HasSkill(SKILL_MINING) && (RandomItemMgr::IsUsedBySkill(proto, SKILL_MINING) ||
                                                   RandomItemMgr::IsUsedBySkill(proto, SKILL_BLACKSMITHING) ||
@@ -1125,6 +1116,9 @@ bool ItemUsageValue::IsItemUsefulForSkill(ItemTemplate const* proto)
                     return botAI->HasSkill(SKILL_FISHING);
                 case ITEM_SUBCLASS_JEWELCRAFTING_RECIPE:
                     return botAI->HasSkill(SKILL_JEWELCRAFTING);
+                default:
+                    // The techniques of an inscriber have no kind of their own.
+                    return proto->RequiredSkill && botAI->HasSkill(SkillType(proto->RequiredSkill));
             }
         }
     }
@@ -1423,9 +1417,10 @@ std::vector<uint32> ItemUsageValue::SpellsUsingItem(uint32 itemId, Player* bot)
         if (bot->CanNoReagentCast(spellInfo))
             continue;
 
-        // Profession spells are generic-family; only their crafting spells (CREATE_ITEM) count.
+        // Profession spells are generic-family; only those that make or enchant an item count.
         // Class spells (poisons, oils, water walking, ...) consume reagents without creating items.
-        if (spellInfo->Effects[EFFECT_0].Effect != SPELL_EFFECT_CREATE_ITEM && !IsClassSpell(spellInfo))
+        SpellEffectInfo const& effect = spellInfo->Effects[EFFECT_0];
+        if (!ItemSourceMgr::MakesItem(effect) && effect.Effect != SPELL_EFFECT_ENCHANT_ITEM && !IsClassSpell(spellInfo))
             continue;
 
         retSpells.push_back(spellId);

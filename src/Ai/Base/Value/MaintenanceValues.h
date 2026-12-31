@@ -19,14 +19,6 @@ public:
     bool Calculate() override;
 };
 
-class ShouldHomeBindValue : public BoolCalculatedValue
-{
-public:
-    ShouldHomeBindValue(PlayerbotAI* botAI) : BoolCalculatedValue(botAI, "should home bind", 4 * IN_MILLISECONDS) {}
-
-    bool Calculate() override;
-};
-
 class ShouldRepairValue : public BoolCalculatedValue
 {
 public:

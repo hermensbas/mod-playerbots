@@ -8,6 +8,7 @@
 #include "ChatHelper.h"
 #include "CraftValue.h"
 #include "Event.h"
+#include "ItemSourceMgr.h"
 #include "PlayerbotTextMgr.h"
 #include "Playerbots.h"
 
@@ -99,8 +100,7 @@ bool SetCraftAction::Execute(Event event)
         {
             for (uint8 i = 0; i < 3; ++i)
             {
-                if (spellInfo->Effects[i].Effect == SPELL_EFFECT_CREATE_ITEM &&
-                    itemId == spellInfo->Effects[i].ItemType)
+                if (ItemSourceMgr::MakesItem(spellInfo->Effects[i]) && itemId == spellInfo->Effects[i].ItemType)
                 {
                     data.made = uint32(std::max(1, spellInfo->Effects[i].CalcValue(bot)));
                     for (uint32 x = 0; x < MAX_SPELL_REAGENTS; ++x)

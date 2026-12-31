@@ -67,10 +67,6 @@ public:
     // not much weaker.
     static bool IsGuarded(PlayerbotAI* botAI, GameObject* node);
 
-    // Cheap check for CheckRpgStatusAvailable: any node in the bot's current
-    // zone harvestable with its current skills?
-    bool HasUsableNodes(Player* bot);
-
     // Random pick among the 4 nearest unvisited usable nodes in the bot's
     // current zone (jitter keeps co-located bots from herding on one route).
     // `entries`: only these objects, or any when it is empty.
@@ -98,8 +94,7 @@ private:
 
     std::vector<GatherNodeSpawn> const* GetZoneNodes(uint32 mapId, uint32 zoneId) const;
 
-    // Bucketed per zone so the zone-scoped queries (HasUsableNodes,
-    // GetNextNode) touch only the bot's zone instead of the whole continent.
+    // Bucketed per zone, so GetNextNode touches only the bot's zone instead of the whole continent.
     std::unordered_map<uint32 /*mapId*/, std::unordered_map<uint32 /*zoneId*/, std::vector<GatherNodeSpawn>>> _nodes;
     std::unordered_map<uint32 /*skillId*/, std::vector<GatherSource>> _sources;
 };

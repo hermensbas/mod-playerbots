@@ -35,8 +35,6 @@ bool CanMoveAroundValue::Calculate()
     return true;
 }
 
-bool ShouldHomeBindValue::Calculate() { return AI_VALUE2(float, "distance", "home bind") > 1000.0f; }
-
 bool ShouldRepairValue::Calculate()
 {
     return AI_VALUE(uint8, "durability") < 30 || AI_VALUE(uint8, "lowest durability") < 10;
