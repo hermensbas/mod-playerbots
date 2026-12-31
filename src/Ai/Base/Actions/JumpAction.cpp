@@ -96,8 +96,9 @@ bool JumpAction::Execute(Event event)
         isInPlace = isInPlace && arc.IsEmpty();
     }
 
+    // It still goes a little forward, and could end on a platform next to the bot that no way leads down from.
     if (isInPlace)
-        arc = JumpArc::Jump(bot, WorldPosition(bot), angle, 0.0f, JUMP_DROP_MAX);
+        arc = GetArc(angle, 0.0f, false);
 
     if (arc.IsEmpty())
         return false;
