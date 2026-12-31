@@ -31,12 +31,18 @@
 #include "UpdateTime.h"
 #include "World.h"
 #include <algorithm>
+#include <cstdlib>
 #include <ctime>
+#include <functional>
 #include <limits>
+#include <string_view>
 #include <utility>
 
 namespace
 {
+// A value of a report stands behind these, a title does not.
+constexpr std::string_view VALUE_INDENT = "    ";
+
 /// Titles, and values behind four spaces.
 void PrintLines(ChatHandler* handler, std::vector<std::string> const& lines)
 {
@@ -54,7 +60,7 @@ void PrintLines(ChatHandler* handler, std::vector<std::string> const& lines)
     std::string part;
     for (std::string const& line : lines)
     {
-        bool const isValue = line.starts_with("    ");
+        bool const isValue = line.starts_with(VALUE_INDENT);
         if (!isValue && !part.empty())
         {
             handler->SendSysMessage(part);
@@ -64,6 +70,60 @@ void PrintLines(ChatHandler* handler, std::vector<std::string> const& lines)
         part += isValue ? (part.ends_with(":") ? " " : "; ") + line.substr(4) : line;
     }
     handler->SendSysMessage(part);
+}
+
+/// A part of a report in the chat: a golden title, and below it each value on a line of its own, the largest first.
+void PrintPart(ChatHandler* handler, std::string const& title, std::vector<std::pair<uint32, std::string>> values)
+{
+    std::ranges::stable_sort(values, std::ranges::greater(), &std::pair<uint32, std::string>::first);
+    handler->PSendSysMessage("|cffffd100{}|r", title);
+    for (auto const& [count, name] : values)
+    {
+        handler->PSendSysMessage("{} - {}", count, name);
+    }
+}
+
+/// The report about the travel nodes. In the chat it is a list with the number first, as the list of the zones. The
+/// console and the log keep the other form: the tool that draws the world map reads it there.
+void PrintNodeReport(ChatHandler* handler, std::vector<std::string> const& lines)
+{
+    if (!handler->GetSession())
+    {
+        PrintLines(handler, lines);
+        return;
+    }
+
+    std::string title;
+    std::vector<std::pair<uint32, std::string>> values;
+    for (std::string const& line : lines)
+    {
+        if (!line.starts_with(VALUE_INDENT))
+        {
+            if (!title.empty())
+            {
+                PrintPart(handler, title, std::exchange(values, {}));
+            }
+
+            title = line;
+            continue;
+        }
+
+        // "    Kalimdor: 1500 nodes, 9000 links" becomes "1500 - Kalimdor (9000 links)".
+        std::size_t const colon = line.find(": ");
+        std::string const name = line.substr(VALUE_INDENT.size(), colon - VALUE_INDENT.size());
+        std::string const value = line.substr(colon + 2);
+        if (name == "Total")
+        {
+            title += " " + value;
+            continue;
+        }
+
+        std::size_t const comma = value.find(", ");
+        std::string const more = comma == std::string::npos ? "" : " (" + value.substr(comma + 2) + ")";
+        values.emplace_back(uint32(std::strtoul(value.c_str(), nullptr, 10)), name + more);
+    }
+
+    PrintPart(handler, title, std::move(values));
 }
 }  // namespace
 
@@ -120,7 +180,7 @@ bool RandomPlayerbotMgr::HandlePlayerbotConsoleCommand(ChatHandler* handler, cha
 
     if (cmd == "nodes")
     {
-        PrintLines(handler, sTravelNodeMap.GetReport());
+        PrintNodeReport(handler, sTravelNodeMap.GetReport());
         return true;
     }
 
