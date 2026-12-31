@@ -21,6 +21,7 @@ public:
 
 private:
     SpellIds parseIds(std::string const text);
+    bool Change(std::string spell);
 };
 
 #endif
