@@ -66,6 +66,15 @@ bool NewRpgDoQuestAction::Execute(Event /*event*/)
     switch (questStatus)
     {
         case QUEST_STATUS_INCOMPLETE:
+            // As in cmangos (TravelTarget::CheckStatus) also on the way: a bot that dies there each time never arrives.
+            // Now it repairs its gear, and does something easier until it is healthy again.
+            if (NewRpgHelpers::IsTooWeakForQuest(botAI, data.GetQuest()))
+            {
+                LOG_DEBUG("playerbots", "[New RPG] {} (level {}) leaves quest {}: too weak now, gear {}%",
+                          bot->GetName(), bot->GetLevel(), questId, AI_VALUE(uint8, "durability"));
+                break;
+            }
+
             return DoIncompleteQuest(data);
         case QUEST_STATUS_COMPLETE:
             return DoCompletedQuest(data);

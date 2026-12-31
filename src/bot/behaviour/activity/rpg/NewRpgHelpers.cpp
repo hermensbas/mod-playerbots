@@ -691,6 +691,20 @@ bool IsQuestWorthDoing(Player* bot, Quest const* quest)
     return !IsQuestTooEasy(bot, quest);
 }
 
+// From cmangos (QuestObjectiveTravelDestination).
+bool IsTooWeakForQuest(PlayerbotAI* botAI, Quest const* quest)
+{
+    constexpr int32 EASY_QUEST_LEVELS = 5;
+    // The bot rides a dragon there, and that one fights.
+    constexpr uint32 QUEST_AN_END_TO_ALL_THINGS = 12779;
+    Player* bot = botAI->GetBot();
+    uint32 const questId = quest->GetQuestId();
+    return bot->GetQuestLevel(quest) + EASY_QUEST_LEVELS > int32(bot->GetLevel()) &&
+           questId != QUEST_AN_END_TO_ALL_THINGS && !botAI->rpgInfo.isOrder &&
+           !botAI->rpgInfo.onlyQuests.contains(questId) &&
+           !botAI->GetAiObjectContext()->GetValue<bool>("can fight equal")->Get();
+}
+
 bool IsQuestTooEasy(Player* bot, Quest const* quest)
 {
     return IsLowLevelQuest(bot, quest) && !quest->GetRequiredClasses() && !HasUsefulReward(bot, quest);

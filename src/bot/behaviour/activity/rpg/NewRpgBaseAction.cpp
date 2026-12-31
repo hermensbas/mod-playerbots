@@ -3680,11 +3680,7 @@ std::vector<QuestPlace> NewRpgBaseAction::GetQuestPlaces(uint32 questId, bool ot
         return places;
     }
 
-    // With broken gear, or sick after a resurrection, a bot only does easy quests (QuestObjectiveTravelDestination of
-    // cmangos).
-    constexpr int32 EASY_QUEST_LEVELS = 5;
-    if (bot->GetQuestLevel(quest) + EASY_QUEST_LEVELS > int32(bot->GetLevel()) &&
-        !botAI->rpgInfo.onlyQuests.contains(questId) && !AI_VALUE(bool, "can fight equal"))
+    if (NewRpgHelpers::IsTooWeakForQuest(botAI, quest))
     {
         return places;
     }
