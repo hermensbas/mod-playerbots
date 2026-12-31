@@ -173,9 +173,13 @@ bool CastCustomSpellAction::Execute(Event event)
             order += " on " + target->GetName();
 
         SetDuration(sPlayerbotAIConfig.ReactDelay);
-        OrderAgain(order, event.getOwner());
+        botAI->OrderAgain(order, event.getOwner());
         return true;
     }
+
+    // It does not wait for the end of a channel, such as fishing.
+    if (event.getOwner())
+        bot->InterruptSpell(CURRENT_CHANNELED_SPELL);
 
     if (target != bot && !bot->HasInArc(CAST_ANGLE_IN_FRONT, target))
     {
@@ -183,7 +187,7 @@ bool CastCustomSpellAction::Execute(Event event)
         botAI->SetNextCheckDelay(sPlayerbotAIConfig.ReactDelay);
 
         // With the number of casts.
-        OrderAgain("cast " + event.getParam(), master);
+        botAI->OrderAgain("cast " + event.getParam(), master);
         return true;
     }
 
@@ -241,7 +245,7 @@ bool CastCustomSpellAction::Execute(Event event)
             if (isTargetNamed)
                 cmd << " on " << target->GetName();
 
-            OrderAgain(cmd.str(), master);
+            botAI->OrderAgain(cmd.str(), master);
             msg << "|cffffff00(x" << (castCount - 1) << " left)|r";
         }
 
@@ -254,11 +258,6 @@ bool CastCustomSpellAction::Execute(Event event)
     }
 
     return result;
-}
-
-void CastCustomSpellAction::OrderAgain(std::string const& order, Player* player)
-{
-    botAI->HandleCommand(CHAT_MSG_WHISPER, sPlayerbotAIConfig.CommandPrefix + order, player);
 }
 
 // From cmangos: any warlock can do it, without the portal, the spell and a soul shard. Three members must be there.

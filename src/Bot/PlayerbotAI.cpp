@@ -1138,6 +1138,11 @@ bool PlayerbotAI::RunActionInWorldThread(std::string const& name, Event const& e
     return true;
 }
 
+void PlayerbotAI::OrderAgain(std::string const& order, Player* player)
+{
+    HandleCommand(CHAT_MSG_WHISPER, sPlayerbotAIConfig.CommandPrefix + order, player);
+}
+
 void PlayerbotAI::DoActionLater(std::string const& name)
 {
     WorldThread::Add(

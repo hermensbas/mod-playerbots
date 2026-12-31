@@ -465,6 +465,8 @@ public:
     bool RunActionInWorldThread(std::string const& name, Event const& event);
     // For an order in the chat. The chat code of the core still uses the bot and its group.
     void DoActionLater(std::string const& name);
+    // Puts an order at the end of the list, as if the player gave it again: for one that has to wait.
+    void OrderAgain(std::string const& order, Player* player);
 
     void HandleTeleportAck();
     void UpdateBattlegroundStrategies();
