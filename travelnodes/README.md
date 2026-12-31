@@ -3,6 +3,8 @@
 Each folder has the date and the time when it was made. The one that you see on GitHub belongs to the nodes that come
 with the module. In a folder are:
 
+`worldmap.svg` beside this page is a copy of the one in that folder, for the first page of the project.
+
 | Picture | What is in it |
 |---|---|
 | `worldmap.svg` | All four continents, the ships and portals between them, and all numbers |

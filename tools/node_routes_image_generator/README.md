@@ -48,7 +48,8 @@ these folders: delete them when you do not need them any more.
 a portal to see its name.
 
 One folder in `travelnodes/` belongs to the nodes that come with the module. **New nodes for the module?** Put the new
-folder in its place, and write the name of the new one in `travelnodes/.gitignore`.
+folder in its place, and write the name of the new one in `travelnodes/.gitignore`. Copy its `worldmap.svg` to
+`travelnodes/` too: the first page of the project shows that one.
 
 | Option | What it does |
 |---|---|

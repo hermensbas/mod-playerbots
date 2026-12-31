@@ -184,7 +184,7 @@ node that goes out in that file, or it comes back as a node of the owner.
 
 Then draw new pictures with `make node-images`. They come in a new folder in `travelnodes/`, with the date and the time.
 Git ignores those folders, except the one of the nodes of the module: put the new folder in its place, and its name in
-`travelnodes/.gitignore`.
+`travelnodes/.gitignore`. And copy its `worldmap.svg` to `travelnodes/`: the README shows that one.
 
 The numbers on the world map are those of `rndbot nodes` (`TravelNodeMap::GetReport`): `report.py` of the tool counts
 them again from the database. Change both together.

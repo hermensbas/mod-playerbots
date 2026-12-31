@@ -1,5 +1,7 @@
 <div align="center">
   <img src="banner.png" alt="Playerbots" width="700px">
+  <br>
+  <a href="travelnodes/worldmap.svg"><img src="travelnodes/worldmap.svg" alt="The world map with the ways that our bots know" width="700px"></a>
 </div>
 
 # Playerbots
