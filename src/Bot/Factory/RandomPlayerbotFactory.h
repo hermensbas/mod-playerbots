@@ -57,6 +57,8 @@ public:
                             std::unordered_map<NameRaceAndGender, std::vector<std::string>>& names,
                             uint8 wantedRace = 0);
     static void CreateRandomBots();
+    // All accounts that CreateRandomBots made: the name is the prefix and a number.
+    static std::vector<uint32> FindBotAccounts();
     static std::string const CreateRandomGuildName();
     static uint32 CalculateTotalAccountCount();
     static uint32 CalculateAvailableCharsPerAccount();

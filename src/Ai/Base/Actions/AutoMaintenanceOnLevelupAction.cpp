@@ -6,6 +6,7 @@
 
 #include "AutoMaintenanceOnLevelupAction.h"
 #include "BroadcastHelper.h"
+#include "PaladinHelper.h"
 #include "PlayerbotAIConfig.h"
 #include "PlayerbotFactory.h"
 #include "RandomPlayerbotMgr.h"
@@ -61,6 +62,7 @@ void AutoMaintenanceOnLevelupAction::AutoPickTalents()
             factory.InitGlyphs();
 
         botAI->ResetStrategies(false);
+        ai::paladin::DropRighteousFury(bot);
     }
     else if (isRandomBot && isFree)
         factory.InitGlyphs(/*increment*/ true);  // the slots that this level opens
@@ -107,6 +109,7 @@ void AutoMaintenanceOnLevelupAction::LearnSpells(std::ostringstream* out)
     if (sPlayerbotAIConfig.AutoLearnTrainerSpells)
         factory.InitAvailableSpells();
 
+    factory.InitSpecialSpells();
     factory.InitPet();
     if (sPlayerbotAIConfig.AutoLearnQuestSpells)
         LearnQuestSpells(out);
