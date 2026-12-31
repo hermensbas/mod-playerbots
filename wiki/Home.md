@@ -37,7 +37,7 @@ flowchart LR
 | [Raids and dungeons: what works](Playerbot-Raid-Completion-Status.md) | Before you begin |
 | [Raid guide](Playerbot-Raid-Strategy-Guide.md) | What bots do in each fight, and what you do |
 | [Macros](Playerbot-Macro-Collection.md) | Ready to copy |
-| [Addons and other modules](Playerbot-Addons-and-Sub‐Modules.md) | Buttons in place of commands |
+| [Addons](Playerbot-Addons.md) | Buttons in place of commands |
 
 ## I have a server
 
