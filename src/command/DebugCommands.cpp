@@ -32,6 +32,51 @@ constexpr uint32 SHOWPATH_PATH_EFFECT = 246;
 constexpr uint32 SHOWPATH_DESPAWN_MS = 60000;
 constexpr float SHOWPATH_PATH_STEP = 10.0f;
 
+/// Collects the lights that a player has on a map.
+struct LightCollector
+{
+    ObjectGuid const owner;
+    std::vector<Creature*> lights;
+
+    /// Looks at all creatures of the map.
+    void Visit(std::unordered_map<ObjectGuid, Creature*>& creatures)
+    {
+        for (auto const& [guid, creature] : creatures)
+        {
+            bool const isLight =
+                creature->GetEntry() == SHOWPATH_NODE_CREATURE || creature->GetEntry() == SHOWPATH_PATH_CREATURE;
+            if (isLight && creature->IsSummon() && creature->GetOwnerGUID() == owner)
+            {
+                lights.push_back(creature);
+            }
+        }
+    }
+
+    /// Everything else on the map.
+    template <class T>
+    void Visit(std::unordered_map<ObjectGuid, T*>& /*others*/)
+    {
+    }
+};
+
+/// A second command would put its lights on top of the ones that are still there.
+void RemoveLights(ChatHandler* handler)
+{
+    Player* player = handler->GetSession() ? handler->GetSession()->GetPlayer() : nullptr;
+    if (!player || !player->IsInWorld())
+    {
+        return;
+    }
+
+    LightCollector collector{player->GetGUID(), {}};
+    TypeContainerVisitor<LightCollector, MapStoredObjectTypesContainer> visitor(collector);
+    visitor.Visit(player->GetMap()->GetObjectsStore());
+    for (Creature* light : collector.lights)
+    {
+        light->ToTempSummon()->UnSummon();
+    }
+}
+
 /// Shows the help of `.playerbots debug`.
 bool HandleDebugHelpCommand(ChatHandler* handler, char const* /*args*/)
 {
@@ -42,6 +87,7 @@ bool HandleDebugHelpCommand(ChatHandler* handler, char const* /*args*/)
 /// `.playerbots debug bg`: shows the ways in a battleground.
 bool HandleDebugBGCommand(ChatHandler* handler, char const* args)
 {
+    RemoveLights(handler);
     return BGTactics::HandleConsoleCommand(handler, args);
 }
 
@@ -76,11 +122,9 @@ bool HandleDebugZoneCommand(ChatHandler* handler, char const* args)
     else if (cmd && strcmp(cmd, "showpath=node") == 0)
     {
         showNodes = true;
-        showLinks = false;
     }
     else if (cmd && strcmp(cmd, "showpath=link") == 0)
     {
-        showNodes = false;
         showLinks = true;
     }
     else
@@ -89,6 +133,7 @@ bool HandleDebugZoneCommand(ChatHandler* handler, char const* args)
         return false;
     }
 
+    RemoveLights(handler);
     uint32 zoneId = player->GetZoneId();
     std::shared_lock<std::shared_timed_mutex> lock(sTravelNodeMap.m_nMapMtx);
     std::vector<TravelNode*> const& nodes = sTravelNodeMap.GetNodesInZone(zoneId);
