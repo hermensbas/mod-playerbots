@@ -81,6 +81,13 @@ All names below begin with `Playerbots.`
 
 What a random bot does (chapter 7), and which way it takes on a long journey (chapter 8), is a draw. When it is done, it draws again. Only [active](install-mod-playerbots-performance-and-config.md#4-how-many-bots-think) bots do these things. A weight is the number of lots:
 
+```mermaid
+flowchart LR
+    done(["Done with something"]) --> errand{"An errand?"}
+    errand -- yes --> does["does it"] --> done
+    errand -- no --> draw["draws by the weights"] --> while["does that for a while"] --> done
+```
+
 | `RpgStatusProbWeight` | Lots | So |
 |---|---|---|
 | `DoQuest` | 100 | Most of the time a bot works on a quest |

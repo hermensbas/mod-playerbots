@@ -4,10 +4,11 @@
 
 # Playerbots
 
-> **Thank you.** Most of the effort behind these bots is not ours, and most of the gratitude should go to those who made
-> them: [ike3](https://github.com/ike3/mangosbot), who wrote the original playerbots, and the maintainers and developers
-> of [cmangos playerbots](https://github.com/cmangos/playerbots) and
-> [mod-playerbots](https://github.com/mod-playerbots/mod-playerbots). We build on their work.
+> **Thank you.** Most of the work behind these bots is not ours. It belongs above all to the people of
+> [cmangos playerbots](https://github.com/cmangos/playerbots), first of all
+> [mostlikely4r](https://github.com/mostlikely4r), and to those of
+> [mod-playerbots](https://github.com/mod-playerbots/mod-playerbots).
+> [ike3](https://github.com/ike3/mangosbot) began it all. [Who did what](#thanks).
 
 Bots that play World of Warcraft (3.3.5a, Wrath of the Lich King) with you, on your own server.
 
@@ -31,7 +32,7 @@ Good bots need good code. These rules hold for every change:
 - **Real players come first.** No change may slow down or harm a real player.
 - **Checked.** `make check` tests the rules that a computer can test. A push with a fault is refused.
 
-[The complete rules](.agents/docs/cpp-playerbots.md)
+[All rules, one by one](#the-code-standard-rule-by-rule)
 
 ## The idea behind the bots
 
@@ -474,10 +475,50 @@ More: [all debug commands](wiki/Playerbot-Commands.md#17-debug-what-does-this-bo
      with `make check`, or `python3 apps/codestyle/check.py`.
   3. Test it in the game, and write in the pull request how you did that.
 
+## The code standard, rule by rule
+
+For everybody who changes the code. Why we have it: see [our code standard](#our-code-standard).
+
+| | Rule | Who checks it |
+|---|---|---|
+| 1 | One layout for all files. `make format` makes it | `make check` |
+| 2 | Braces always, also around a single line | `make check` |
+| 3 | One plain sentence above every class, after `///`: what is it for | `make check` |
+| 4 | A function has 100 lines at most. An old one that is longer may not grow | `make check` |
+| 5 | No `NULL`, no `#define` for a number, no cast like `(Player*)` | `make check` |
+| 6 | No warnings of the compiler | `make check-warnings` |
+| 7 | Every pointer has a clear owner. A bot remembers a player or a creature by its GUID, never by its pointer | review |
+| 8 | A comment above a function only when its name is not enough. No switched-off code | review |
+| 9 | Real players notice nothing: not slower, not different | review and test |
+
+```mermaid
+flowchart LR
+    change([Your change]) --> format["make format"] --> check["make check"] --> build[Build]
+    build --> test["Test on a second server"] --> push([Push])
+    push -. "the same check: a fault? Refused" .-> check
+```
+
+- **Before a push** the check runs by itself. Switch that on once: `git config core.hooksPath .githooks`.
+- **The dungeons and raids** are left alone. They stay almost the same as in the original project, so its repairs still
+  fit.
+- **More:** [the rules with their reasons](.agents/docs/cpp-playerbots.md), [how we work](.agents/docs/workflow.md), and
+  [what a good bot is](.agents/docs/design.md).
+
 ## Thanks
 
-This module stands on the work of [IKE3](https://github.com/ike3/mangosbot),
-[celguar](https://github.com/celguar/mangosbot-bots) and the cmangos playerbots team,
-[ZhengPeiRu21](https://github.com/ZhengPeiRu21/mod-playerbots), and everybody who works on
-[mod-playerbots](https://github.com/mod-playerbots/mod-playerbots/graphs/contributors). The
-[readme of the original project](readme_old.md) is still here too.
+These bots are the work of many people, over many years. We only build on it.
+
+- **[cmangos playerbots](https://github.com/cmangos/playerbots) did most of the work.** How our bots move, travel, do
+  quests, fight, trade and live in the world comes from there.
+  - **[mostlikely4r](https://github.com/mostlikely4r)** made half of all changes in that project. Without this work our
+    bots would not be what they are. Thank you!
+  - **[celguar](https://github.com/celguar)** made nearly a quarter of them, and an addon for the bots.
+  - [Flekz](https://github.com/flekz-games), [Velite12](https://github.com/Velite12), apock69, Redbu11, ile, davidonete,
+    ConanHUN, cyberium and [everybody else](https://github.com/cmangos/playerbots/graphs/contributors).
+- **[mod-playerbots](https://github.com/mod-playerbots/mod-playerbots)** made the bots work with AzerothCore and Wrath of
+  the Lich King: the raids and dungeons, the talents, the gear, and bots that play well right after the install.
+  [ZhengPeiRu21](https://github.com/ZhengPeiRu21/mod-playerbots) began it, and
+  [many people](https://github.com/mod-playerbots/mod-playerbots/graphs/contributors) go on with it. The
+  [readme of that project](readme_old.md) is still here too.
+- **[ike3](https://github.com/ike3/mangosbot)** wrote the first playerbots. Everything began there.
+- **[AzerothCore](https://github.com/azerothcore/azerothcore-wotlk)** made the world that the bots live in.

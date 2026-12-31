@@ -6,8 +6,9 @@
 
 **The travel nodes help where that is not enough:** on a long journey, behind a mountain, in a cave, or on another continent. They are 4,532 places, such as inns, flight masters, docks and cave entrances, with 20,488 tested **links** between them.
 
-```
-bot ── walks its own way ──> node ── link ──> node ── ship ──> node ── walks its own way ──> goal
+```mermaid
+flowchart LR
+    bot([Bot]) -- "walks its own way" --> a((node)) -- link --> b((node)) -- ship --> c((node)) -- "walks its own way" --> goal([Goal])
 ```
 
 **[Pictures of all nodes](#pictures)** · [Commands](#commands) · [Which way a bot takes](#which-way-does-a-bot-take) · [Walking map and ships](#the-walking-map-navmesh) · [Bots cannot reach a place](#bots-cannot-reach-a-place) · [Tools](#tools)

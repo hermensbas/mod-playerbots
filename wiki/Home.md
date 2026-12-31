@@ -6,6 +6,20 @@ What are they, and what are they not? [The idea behind the bots](https://github.
 
 Where do they come from? How they move, fight, do quests and look after their things follows the cmangos playerbots. The scripted raids and dungeons, the balance of the levels and the weights of what they do follow the original mod-playerbots: bots that work right after the install. [The complete list](https://github.com/hermensbas/mod-playerbots#where-our-bots-come-from).
 
+```mermaid
+flowchart LR
+    you([You]) -- "whisper or party chat" --> mine["Your bot"] --> does["follows you, fights, heals, trades"]
+```
+
+```mermaid
+flowchart LR
+    world(["A bot of the world"]) --> need{"Does it need something?"}
+    need -- yes --> errand["sells, repairs, learns, takes its mail"]
+    need -- no --> draw["draws what to do: a quest, a city, a fight, herbs, fishing, a flight"]
+    errand --> need
+    draw --> need
+```
+
 **Choose what fits you:**
 
 | | |
@@ -70,4 +84,5 @@ You do not need these pages to play or to have a server.
 | [The travel nodes](playerbots-travelnode-system.md) | Game masters: how bots find their way on long journeys, and how to help them to a place that they cannot reach |
 | [Measure and find mistakes](advanced-measure-and-debug.md) | Everybody who wants to know what bots do, why the server is slow, or where it crashed |
 | [Queries for developers](advanced-queries.md) | What the bots do, and how to find things in the world |
-| [How the code works](../.agents/docs/architecture.md) | Developers and their AI agents: where everything is, and the [rules](../.agents/docs/design.md) |
+| [How the code works](../.agents/docs/architecture.md) | Developers and their AI agents: where everything is, and [what a good bot is](../.agents/docs/design.md) |
+| [Our code standard](https://github.com/hermensbas/mod-playerbots#the-code-standard-rule-by-rule) | Everybody who changes the code: nine rules, and `make check` tests most of them |
