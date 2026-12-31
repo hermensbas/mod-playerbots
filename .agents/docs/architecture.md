@@ -60,7 +60,7 @@ A name that is in no context compiles, and never runs. The checklist is in [ai-e
 
 | | |
 |---|---|
-| `Move/`, `Travel/` | Paths, flying, travel nodes, places of quests and cities. See [movement](systems/movement.md) and [travel nodes](systems/travel-nodes.md) |
+| `Navigation/` | Paths, flying, travel nodes, places of quests and cities. See [movement](systems/movement.md) and [travel nodes](systems/travel-nodes.md) |
 | `Item/` | What an item is worth for a bot, and where it comes from |
 | `GatherNode/` | Where herbs and ore are |
 | `Guild/` | Guilds of bots, and the orders of a leader |
