@@ -77,4 +77,4 @@ For game masters, in the game or in the console (there without the dot):
 | `.playerbots ah update` | Checks now, and does not wait 15 minutes |
 | `.playerbots ah clear` | Deletes the auctions of the bots. Those of players stay |
 
-**After a change:** type `.reload config`, then `.playerbots ah clear`. The auction house fills again with the new settings. Settings with "Restart the server" in their text need a restart.
+**After a change:** type `.playerbots rndbot reload`, then `.playerbots ah clear`. The auction house fills again with the new settings. Settings with "Restart the server" in their text need a restart.
