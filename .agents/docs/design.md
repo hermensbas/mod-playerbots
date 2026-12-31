@@ -19,20 +19,20 @@ that work out of the box, and how they connect to AzerothCore. The complete list
 
 | Part | Follow | Ours is in |
 |---|---|---|
-| The brain: engine, active and paused bots, the manager of the random bots | cmangos | `src/Bot/Brain/`, `src/Bot/Lifecycle/` |
-| Movement and basic behaviour, long journeys | cmangos | `src/Bot/Movement/` |
-| Fights: classes, class skills, targets, healing, pets, PvP | cmangos | `src/Class/`, `src/Bot/Combat/` |
-| Questing, from choosing a quest to its reward | cmangos | `src/Bot/Activity/Rpg/`, `src/Bot/Activity/Quest/` |
+| The brain: engine, active and paused bots, the manager of the random bots | cmangos | `src/bot/brain/`, `src/bot/lifecycle/` |
+| Movement and basic behaviour, long journeys | cmangos | `src/bot/movement/` |
+| Fights: classes, class skills, targets, healing, pets, PvP | cmangos | `src/class/`, `src/bot/combat/` |
+| Questing, from choosing a quest to its reward | cmangos | `src/bot/activity/rpg/`, `src/bot/activity/quest/` |
 | Errands: what a bot needs before anything else | cmangos | `NewRpgStatusUpdateAction::GoOnErrand` |
-| Items and money: bags, bank, loot, mail, auction house, vendors | cmangos | `src/Bot/Item/` |
-| Crafting, gathering, fishing | cmangos | `src/Bot/Activity/Profession/`, `src/Bot/Activity/Rpg/` |
-| Groups, guilds, chat, cheats | cmangos | `src/Bot/Social/` |
+| Items and money: bags, bank, loot, mail, auction house, vendors | cmangos | `src/bot/item/` |
+| Crafting, gathering, fishing | cmangos | `src/bot/activity/profession/`, `src/bot/activity/rpg/` |
+| Groups, guilds, chat, cheats | cmangos | `src/bot/social/` |
 | How often a bot chooses each activity, when it has no errand | mod-playerbots | `RpgStatusProbWeight`, `NewRpgBaseAction::RandomChangeStatus` |
 | Balance over the levels | mod-playerbots | `RandomBotLevelMgr` |
-| Scripted raids and dungeons | mod-playerbots | `src/Instance/` |
-| Talents and glyphs | mod-playerbots | `PlayerbotFactory`, `src/Bot/Combat/Spell/`, the premade specs in `conf/playerbots.conf.dist` |
-| Class skill optimization for Wrath: which spells, in which order, for each spec | mod-playerbots | `src/Class/` |
-| The connection to the core: hooks, sessions, packets, mmaps, database | mod-playerbots, AzerothCore | `src/Acore/`, `src/Repository/`, [core](systems/core.md) |
+| Scripted raids and dungeons | mod-playerbots | `src/instance/` |
+| Talents and glyphs | mod-playerbots | `PlayerbotFactory`, `src/bot/combat/spell/`, the premade specs in `conf/playerbots.conf.dist` |
+| Class skill optimization for Wrath: which spells, in which order, for each spec | mod-playerbots | `src/class/` |
+| The connection to the core: hooks, sessions, packets, mmaps, database | mod-playerbots, AzerothCore | `src/acore/`, `src/repository/`, [core](systems/core.md) |
 
 - **cmangos is optimized for Classic, mod-playerbots for Wrath.** Our bots play Wrath: take the behaviour from cmangos,
   and the spells, talents, ranks and numbers of Wrath. Does a rule only make sense in Classic? Do not port it. Is

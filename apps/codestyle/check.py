@@ -24,7 +24,7 @@ CLANG_FORMAT_VERSION = '23.1.1'
 MAX_FUNCTION_LINES = 100
 OLD_CODE = os.path.join('apps', 'codestyle', 'old_code.csv')
 # Dungeons and raids stay almost the same as in the original project, so that its repairs fit.
-NOT_OURS = ('src/Instance/Dungeon/', 'src/Instance/Raid/')
+NOT_OURS = ('src/instance/dungeon/', 'src/instance/raid/')
 
 POINTER_CAST = re.compile(r'(?<![\w>])\((?:const\s+)?(?:::)?[A-Za-z_][\w:]*(?:<[^<>()]*>)?(?:\s+const)?\s*\*+\s*\)\s*[\w(&*]')
 NUMBER_MACRO = re.compile(r'^\s*#\s*define\s+\w+\s+\(?-?\s*(?:0x)?\d')

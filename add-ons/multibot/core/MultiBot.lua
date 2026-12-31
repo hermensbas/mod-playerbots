@@ -22,11 +22,11 @@ end
 -- PICTURES --
 
 function MultiBot.icon(name)
-    return "Interface\\AddOns\\MultiBot\\Icons\\" .. name .. ".blp"
+    return "Interface\\AddOns\\MultiBot\\icons\\" .. name .. ".blp"
 end
 
 function MultiBot.texture(name)
-    return "Interface\\AddOns\\MultiBot\\Textures\\" .. name .. ".blp"
+    return "Interface\\AddOns\\MultiBot\\textures\\" .. name .. ".blp"
 end
 
 -- TEXTS --

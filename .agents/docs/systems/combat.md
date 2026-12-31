@@ -7,12 +7,12 @@ spell at once.
 
 | Part | Where |
 |---|---|
-| One class: spells, triggers, strategies for each spec | `src/Class/<Class>/` |
+| One class: spells, triggers, strategies for each spec | `src/class/<class>/` |
 | Which strategies a bot starts with, by its talents | `AiFactory::AddDefaultCombatStrategies`, `GetPlayerSpecTab` |
 | Talents and glyphs of a bot | `PlayerbotFactory`, and the premade specs in `conf/playerbots.conf.dist` |
 | Casting, range, coming closer | `PlayerbotAI::CanCastSpell`, `GetSpellReach`, `GenericSpellActions`, `ReachTargetActions` |
-| The target, threat, who heals whom | `src/Bot/Combat/Target/`, `src/Bot/Combat/Spell/PartyMemberToHeal` |
-| One dungeon or raid | `src/Instance/`. Do not change these without the word of the maintainer |
+| The target, threat, who heals whom | `src/bot/combat/target/`, `src/bot/combat/spell/PartyMemberToHeal` |
+| One dungeon or raid | `src/instance/`. Do not change these without the word of the maintainer |
 
 ## What hurts on the ground, and around an enemy
 
@@ -37,7 +37,7 @@ spell at once.
 - **A bot stops only on the walk that it made for a spell** (`LastMovement::castTarget`). A general stop lets it stand
   in a fire.
 - **The order comes from relevance** ([ai-engine](../ai-engine.md)), not from a list of ifs in one action.
-- **A rule for one class stays with that class.** `src/Bot/Combat/` changes all ten classes.
+- **A rule for one class stays with that class.** `src/bot/combat/` changes all ten classes.
 - **Damage, tank and healer each need their own look.** A change that is good for one can be wrong for the others.
 
 - **A healer heals first.** A trigger for something else that takes a turn (a totem, a dispel, a step back) asks

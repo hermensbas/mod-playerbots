@@ -28,7 +28,7 @@ then back at their first place.
 
 ## Add a language
 
-1. Copy `Locales/enUS.lua` to a file with the name of your language, such as `itIT.lua`.
+1. Copy `locales/enUS.lua` to a file with the name of your language, such as `itIT.lua`.
 2. Change `enUS` in the first line to that name, and translate the texts. Keep the words in capitals, such as `NAME`.
 3. Add the file to `MultiBot.toc`, next to the other languages.
 
