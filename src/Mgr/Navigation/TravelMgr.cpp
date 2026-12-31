@@ -1371,6 +1371,9 @@ bool TravelMgr::IsInNoFlyZone(WorldPosition const& pos) const
 
 bool TravelMgr::IsFlightMasterThere(Player const* bot, uint32 taxiNodeId) const
 {
+    if (enemyTaxiNodes[bot->GetTeamId()].contains(taxiNodeId))
+        return false;
+
     auto const itr = hiddenFlightMasters.find(taxiNodeId);
     return itr == hiddenFlightMasters.end() ||
            std::any_of(itr->second.begin(), itr->second.end(),
@@ -2084,6 +2087,26 @@ void TravelMgr::PrepareDestinationCache()
                 allianceAuctioneerCache[mapId][areaId].push_back(aLoc);
 
             auctioneerCount++;
+        }
+    }
+
+    // The client has a mount for both sides at Zabra'jin and Orebor Harborage, and a bot with the taxi cheat knows every
+    // flight point.
+    for (TeamId const team : {TEAM_ALLIANCE, TEAM_HORDE})
+    {
+        auto const& own = team == TEAM_ALLIANCE ? allianceFlightMasterCache : hordeFlightMasterCache;
+        auto const& other = team == TEAM_ALLIANCE ? hordeFlightMasterCache : allianceFlightMasterCache;
+        enemyTaxiNodes[team].clear();
+        for (auto const& [guid, info] : other)
+            if (!own.contains(guid))
+                enemyTaxiNodes[team].insert(info.taxiNodeId);
+
+        // One friendly flight master is enough. The other side can have another node for the same one.
+        for (auto const& [guid, info] : own)
+        {
+            enemyTaxiNodes[team].erase(info.taxiNodeId);
+            if (auto const itr = other.find(guid); itr != other.end())
+                enemyTaxiNodes[team].erase(itr->second.taxiNodeId);
         }
     }
 
