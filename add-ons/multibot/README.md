@@ -49,8 +49,4 @@ The code is explained in [MultiBot for developers](../../.agents/docs/systems/mu
 
 ## Thanks
 
-[Macx-Lio](https://github.com/Macx-Lio/MultiBot) made this add-on. [Wishmaster117](https://github.com/Wishmaster117) made it much
-larger, and zeb139, St0ny, dillyns, Trimitor, EddyMRA and Dustin Hendrickson helped. This is our version of it, for the
-commands of this module.
-
-The licence of this folder is the [GPL 3.0](LICENSE), as for the original.
+[Macx-Lio](https://github.com/Macx-Lio/MultiBot) made this add-on. [Wishmaster117](https://github.com/Wishmaster117) for maintaining the project.
