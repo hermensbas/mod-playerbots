@@ -12,6 +12,15 @@ local function copy(from, to)
     end
 end
 
-copy(MultiBot.languages.enUS, MultiBot.text)
-copy(MultiBot.languages[GetLocale()] or {}, MultiBot.text)
-MultiBot.languages = nil -- the client can forget the others
+MultiBot.languageNames = {} -- { deDE = "Deutsch", ... }
+
+-- The language that the player chose in the options, or the one of the client.
+function MultiBot.loadTexts()
+    for language, texts in pairs(MultiBot.languages) do
+        MultiBot.languageNames[language] = texts.name
+    end
+
+    copy(MultiBot.languages.enUS, MultiBot.text)
+    copy(MultiBot.languages[MultiBotGlobalSave.language or GetLocale()] or {}, MultiBot.text)
+    MultiBot.languages = nil -- the client can forget the others
+end

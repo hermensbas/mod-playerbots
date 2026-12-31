@@ -1,4 +1,6 @@
 -- SPELLBOOK: the spells of a bot. Without the check mark the bot does not use the spell.
+MultiBot.whenReady(function()
+
 local tips, info = MultiBot.text.tips, MultiBot.text.info
 local SPELLS_PER_PAGE = 16
 local MOST_MACROS = 18 -- that a character can have
@@ -19,6 +21,7 @@ local rows = {}
 
 function Spellbook:open(bot)
     self:setBot(bot)
+    bot:tell("ss ?")
     bot:tell("spells")
 end
 
@@ -155,3 +158,5 @@ function Spellbook:read(bot, text)
     refresh()
     return true
 end
+
+end)

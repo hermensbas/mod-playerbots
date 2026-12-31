@@ -1,4 +1,6 @@
 -- TALENTS: the talents and glyphs of a bot, to look at and to change.
+MultiBot.whenReady(function()
+
 local tips, info = MultiBot.text.tips, MultiBot.text.info
 local FIRST_LEVEL = 10
 
@@ -162,3 +164,5 @@ function Talents:read(bot, text)
     glyphs:load(bot.class, UnitLevel(bot:getUnit()), items)
     return true
 end
+
+end)

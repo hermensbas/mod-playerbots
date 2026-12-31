@@ -1,4 +1,6 @@
 -- BOT WINDOW: a window that shows one bot at a time, such as its inventory. It keeps its button in the bars of the bots lit.
+MultiBot.whenReady(function()
+
 local BotWindow = {}
 
 function MultiBot.newBotWindow(name, x, y, size, width, height)
@@ -24,3 +26,5 @@ function BotWindow:close()
     self:Hide()
     self:setBot(nil)
 end
+
+end)

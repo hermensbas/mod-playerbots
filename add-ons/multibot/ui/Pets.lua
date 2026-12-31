@@ -1,4 +1,6 @@
 -- PETS: gives a hunter another pet ("tame").
+MultiBot.whenReady(function()
+
 local info = MultiBot.text.info
 local Pets = {}
 MultiBot.Pets = Pets
@@ -100,3 +102,5 @@ end
 function Pets:rename(bot)
     MultiBot.askText(info.hunterpetnewname, function(name) bot:tell("tame rename " .. name) end)
 end
+
+end)

@@ -19,7 +19,7 @@ These texts stay English on the server, or the add-on must know every language o
 
 ## Keep it up to date
 
-**The add-on is in step with the module up to `14959dffa` (2026-12-31).** Look only at what came after it:
+**The add-on is in step with the module up to `cd754deb6` (2026-12-31).** Look only at what came after it:
 
 1. `python3 tools/multibot/compare.py`. Repair every error. It also lists the commands that have no button.
 2. Read what changed for players:
@@ -29,7 +29,7 @@ These texts stay English on the server, or the add-on must know every language o
    and the actions behind them. Compare each answer in the list above with the code that writes it.
 4. New and useful for a player? A line in the list where the player looks for it, and a text in `locales/enUS.lua`.
    Not every command needs a button: debug, the guild bank and commands with many words are better typed.
-5. New talents, glyphs, items or tameable creatures: `data/`. The talents must have the order of
+5. New talents, glyphs or tameable creatures: `data/`. The talents must have the order of
    `PlayerbotAIConfig::ParseTempTalentsOrder`: by row, then by column.
 6. Put the new commit at the top of this part, and a new number in `MultiBot.toc`: `## Version`.
 
@@ -46,13 +46,22 @@ bars of a few classes.
 |---|---|
 | `core/` | Frames, buttons, windows, timers, chat, the bots (`Bots.lua`), and who gets which message (`Events.lua`) |
 | `ui/` | One file for each window or part of the bar |
-| `data/` | Only tables: items, icons, talents, glyphs, graveyards, pets |
+| `data/` | Only tables: talents, glyphs, pets |
 | `locales/` | Only texts, one file for each language |
 
 ## Rules
 
+- **Only what gives a bot an instruction:** what to do, when, and how to behave. No tools for a game master, except in the menu
+  Developer (`ui/Developer.lua`), where the titles have the names of the module: *Debug: move*, *Force RPG: goFish*.
 - **KISS.** Every button is always there, at the same place. No button appears only under a condition.
 - **Show what the bot says, not what the player clicked.** A bot ignores a strategy that it does not know, and tells nobody.
+- **Right-Click opens every menu** (`Button:setMenu`), Left-Click gives the order of the button. Right-Click on something in
+  a menu puts it in the slot above the button (`Button:addSlot`, `Button:allowDefaults`). A slot is never empty: `ui/Bar.lua`
+  has the first choice of each menu. No slot: the raid icons, the list of bots and the gear.
+- **Lazy.** Ask a bot only for what the player sees now (`Bot:needStrategies`), or when a window opens. At a login, or when a
+  bot joins, only `bot list` to the server. What works without a click is off at first, and stands in the options.
+- **Each file in `ui/` is one function,** `MultiBot.whenReady(function() ... end)`: the client reads the saved settings only
+  after it has run all files.
 - **A new button is a line in a list.** Each class has its list in `ui/Strategies.lua`.
 - **A new text** goes in `locales/enUS.lua`, and in the other languages when you can. No text in the code.
 - **A window that reads answers** has `read(bot, text)`, and returns true when the text was for this window.

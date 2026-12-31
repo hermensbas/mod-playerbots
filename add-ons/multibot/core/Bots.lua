@@ -37,16 +37,13 @@ function Bot:toggleFavorite()
     MultiBotSave.favorites[self.name] = not self:isFavorite() or nil
 end
 
--- What the add-on wants to know about the bot. The answers come one by one.
-function Bot:ask()
-    self:askStrategies()
-    self:tell("ss ?")
-    self:tell("who")
-end
-
-function Bot:askStrategies()
-    self:tell("co ?")
-    self:tell("nc ?")
+-- What the bot has on. Only for something that the player sees now, and once: after a change the bot tells it again.
+function Bot:needStrategies()
+    if not self.isAsked then
+        self.isAsked = true
+        self:tell("co ?")
+        self:tell("nc ?")
+    end
 end
 
 -- BOTS --
@@ -144,15 +141,13 @@ function Bots:setSelf(isBot)
     self:refresh()
 end
 
--- Shows how it is now, and asks the bots that are new in the group.
+-- Shows how it is now. A bot that left can come back with other strategies.
 function Bots:refresh()
     for _, bot in pairs(self.all) do
-        if bot:isInGroup() and not bot.isAsked then
-            bot:ask()
-        end
-        bot.isAsked = bot:isInGroup()
+        bot.isAsked = bot.isAsked and bot:isInGroup()
     end
     MultiBot.Units:refresh()
+    MultiBot.refreshDeveloper()
 end
 
 -- LOG IN --

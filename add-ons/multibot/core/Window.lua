@@ -15,6 +15,65 @@ function MultiBot.newWindow(name, x, y, size, width, height)
     return window
 end
 
+-- The place on the screen. It stays the same when the window gets another size.
+function Window:setPlace(x, y)
+    self.x, self.y = x, y
+    self:ClearAllPoints()
+    self:SetPoint("BOTTOMRIGHT", x / self:GetScale(), y / self:GetScale())
+end
+
+-- Where it is now: the player can have moved it. Nothing while the client does not know it yet.
+function Window:getPlace()
+    local right, bottom, scale = self:GetRight(), self:GetBottom(), self:GetScale()
+    if right and bottom then
+        return math.floor(right * scale - UIParent:GetRight() + 0.5), math.floor(bottom * scale + 0.5)
+    end
+end
+
+-- Makes everything in the window smaller or larger, at the same place: 1 is the normal size.
+function Window:resize(scale)
+    local x, y = self:getPlace()
+    self:SetScale(scale)
+    self:setPlace(x or self.x, y or self.y)
+end
+
+-- MOVING: a window follows the mouse only while the right mouse button is down --
+
+local moving = nil -- the window that follows the mouse
+local mover = CreateFrame("Frame")
+mover:Hide()
+
+local function drop()
+    if moving then
+        moving:StopMovingOrSizing()
+        moving = nil
+        mover:Hide()
+    end
+end
+
+local function pickUp(window)
+    -- In a fight the client does not let a window with spells move.
+    if InCombatLockdown() and window:IsProtected() then
+        return
+    end
+
+    drop()
+    moving = window
+    window:StartMoving()
+    mover:Show()
+end
+
+-- It looks at the mouse itself, so a window can never stay at the mouse.
+mover:SetScript("OnUpdate", function()
+    if not IsMouseButtonDown("RightButton") then
+        drop()
+    end
+end)
+
+-- This comes just before the client locks the windows with spells.
+mover:RegisterEvent("PLAYER_REGEN_DISABLED")
+mover:SetScript("OnEvent", drop)
+
 -- A place where the player can drag the window with the right mouse button.
 function Window:addHandle(parent, x, y, size, tip)
     local handle = CreateFrame("Button", nil, parent)
@@ -31,8 +90,8 @@ end
 
 function Window:makeHandle(button)
     button:RegisterForDrag("RightButton")
-    button:SetScript("OnDragStart", function() MultiBot.afterFight(function() self:StartMoving() end) end)
-    button:SetScript("OnDragStop", function() self:StopMovingOrSizing() end)
+    button:SetScript("OnDragStart", function() pickUp(self) end)
+    button:SetScript("OnDragStop", drop)
 end
 
 -- Two pages of a book as the background. "half" is the width of the left part.
@@ -62,12 +121,9 @@ end
 
 function MultiBot.saveWindows()
     for name, window in pairs(windows) do
-        local right, bottom = window:GetRight(), window:GetBottom()
-        if right and bottom then
-            MultiBotSave.windows[name] = {
-                x = math.floor(right - UIParent:GetRight() + 0.5),
-                y = math.floor(bottom + 0.5)
-            }
+        local x, y = window:getPlace()
+        if x then
+            MultiBotSave.windows[name] = { x = x, y = y }
         end
     end
 end

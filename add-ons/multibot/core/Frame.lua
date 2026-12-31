@@ -54,6 +54,13 @@ function Frame:addText(key, text, anchor, x, y, size)
     return label
 end
 
+-- The button that the player chose last has a border.
+function Frame:choose(button)
+    for _, other in pairs(self.buttons) do
+        other:setChosen(other == button)
+    end
+end
+
 -- A square button with an icon. onLeft(button) and onRight(button) are for the two mouse buttons.
 function Frame:addButton(key, x, y, icon, tip, onLeft, onRight)
     local button = MultiBot.newButton(self, x, y, self.size, icon, tip)
@@ -80,10 +87,11 @@ function Frame:addTextButton(key, text, x, y, width, onLeft, onRight)
     return button
 end
 
--- A menu above a button, closed at first. Returns the menu and the button.
-function Frame:addMenu(key, x, icon, tip)
+-- A menu above a button, closed at first. Returns the menu and the button. onLeft, leftTip: see Button:setMenu.
+function Frame:addMenu(key, x, icon, tip, onLeft, leftTip)
     local menu = self:addFrame(key, x - 2, self.size + 2, self.size - 4)
     menu:Hide()
-    local button = self:addButton(key, x, 0, icon, tip, function() menu:toggle() end)
+    local button = self:addButton(key, x, 0, icon, tip)
+    button:setMenu(menu, onLeft, leftTip)
     return menu, button
 end

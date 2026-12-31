@@ -1,5 +1,5 @@
 ## Interface: 30300
-## Version: 3.0.0
+## Version: 3.1.0
 ## Title: MultiBot
 ## Notes: User Interface for Playerbot
 ## Author: Nico Löbbert
@@ -25,9 +25,6 @@ data\Creatures3.lua
 data\Creatures4.lua
 data\PetFamilies.lua
 data\Glyphs.lua
-data\Graveyards.lua
-data\Icons.lua
-data\Items.lua
 data\Talents.lua
 
 core\Settings.lua
@@ -57,9 +54,8 @@ ui\Rewards.lua
 ui\Pets.lua
 ui\RaidPlanner.lua
 ui\Rtsc.lua
-ui\GameMaster.lua
-ui\Catalog.lua
-ui\Graveyards.lua
+ui\Icons.lua
+ui\Developer.lua
 ui\Options.lua
 ui\Minimap.lua
 ui\Bar.lua

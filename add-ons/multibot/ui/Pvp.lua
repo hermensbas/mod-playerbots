@@ -1,4 +1,6 @@
 -- PVP: honor and arena teams, as the bots told them.
+MultiBot.whenReady(function()
+
 local texts = MultiBot.text.tips.every
 local MODES = { "2v2", "3v3", "5v5" }
 
@@ -40,3 +42,5 @@ function Pvp:read(bot, text)
     refresh()
     return true
 end
+
+end)

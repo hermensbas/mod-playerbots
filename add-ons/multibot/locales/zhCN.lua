@@ -1,4 +1,5 @@
 MultiBot.languages.zhCN = {
+    name = "Chinese", -- in Latin letters: not every client can show the others
     info = {
         builds = "NAME 的天赋模板",
         buttonoptions = "|cffff0000右键：选项|r",
@@ -6,7 +7,7 @@ MultiBot.languages.zhCN = {
         buttonoptionshidetooltip = "隐藏或显示 MultiBot 的小地图按钮。\n（左键：切换界面，右键：打开选项）",
         buttontoggle = "|cff00ff00左键：切换界面|r",
         classes = "职业不匹配。",
-        group = "我既不在团队中，也不在小队中。",
+        group = "你不在队伍中，机器人听不到你。",
         hunterpetcreaturelist = "按名称列出宠物",
         hunterpetid = "宠物ID",
         hunterpetnewname = "新的宠物名称",
@@ -17,13 +18,11 @@ MultiBot.languages.zhCN = {
         itemsellalert = "我无法出售该物品。",
         keydestroyalert = "我不会出售钥匙。",
         levels = "等级不匹配。",
-        location = "没有存储位置信息。",
         macro = "我已经有了最大数量的私人宏。",
         nothing = "Nothing is saved in this Slot.",
         reward = "选择奖励。",
         spellbook = "NAME 的魔法书。",
-        target = "我没有目标。",
-        teleport = "将把你传送到'MAP - ZONE'。",
+        target = "你没有目标。",
         wait = "我正在邀请成员，请等待我完成。",
         glyphs = {
             Major = "大型雕文",
@@ -94,6 +93,18 @@ MultiBot.languages.zhCN = {
         }
     },
     tips = {
+        menu = "|cffff0000右键点击：菜单|r",
+        default = "|cffff0000右键点击：始终显示|r",
+        left = {
+            default = "|cffff0000左键点击：NAME|r",
+            attack = "|cffff0000左键点击：所有机器人攻击你的目标|r",
+            flee = "|cffff0000左键点击：所有机器人撤退|r",
+            orders = "|cffff0000左键点击：机器人跟随你|r",
+            formation = "|cffff0000左键点击：机器人说出它们的阵型|r",
+            units = "|cffff0000左键点击：重新询问所有机器人|r",
+            filter = "|cffff0000左键点击：所有职业|r",
+            roster = "|cffff0000左键点击：你队伍中的机器人|r"
+        },
         follow =
             "跟随\n" ..
             "|cffffffff使用此按钮，你可以立即发出跟随命令。\n" ..
@@ -156,76 +167,33 @@ MultiBot.languages.zhCN = {
                 "|cffffffff使用此命令，DPS将开始攻击你的目标。|r\n" ..
                 "\n" ..
                 "|cffff0000左键点击执行DPS攻击|r\n" ..
-                "|cff999999(执行命令: 团队, 小队)|r\n" ..
-                "\n" ..
-                "|cffff0000右键点击设为默认动作|r\n" ..
-                "|cff999999(执行命令: 系统)|r",
+                "|cff999999(执行命令: 团队, 小队)|r",
             healer =
                 "治疗攻击\n" ..
                 "|cffffffff使用此命令，治疗者将开始攻击你的目标。|r\n" ..
                 "\n" ..
                 "|cffff0000左键点击执行治疗攻击|r\n" ..
-                "|cff999999(执行命令: 团队, 小队)|r\n" ..
-                "\n" ..
-                "|cffff0000右键点击设为默认动作|r\n" ..
-                "|cff999999(执行命令: 系统)|r",
-            icon = "攻击标记目标\n|cffffffff队伍攻击带有团队标记的敌人。|r",
-            master =
-                "攻击控制\n" ..
-                "|cffffffff使用此控制，您可以发出攻击命令。\n" ..
-                "右键点击选项来定义新的默认动作。\n" ..
-                "执行命令时显示命令的接收者。|r\n" ..
-                "\n" ..
-                "|cffff0000左键点击执行默认动作|r\n" ..
-                "|cff999999(执行命令: 团队, 队伍)|r\n" ..
-                "\n" ..
-                "|cffff0000右键点击显示或隐藏选项|r\n" ..
-                "|cff999999(执行命令: 系统)|r",
+                "|cff999999(执行命令: 团队, 小队)|r",
+            master = "攻击控制\n|cffffffff所有机器人，或只有一个职责。|r",
             melee =
                 "近战攻击\n" ..
                 "|cffffffff使用此命令，近战攻击者将开始攻击你的目标。|r\n" ..
                 "\n" ..
                 "|cffff0000左键点击执行近战攻击|r\n" ..
-                "|cff999999(执行命令: 团队, 小队)|r\n" ..
-                "\n" ..
-                "|cffff0000右键点击设为默认动作|r\n" ..
-                "|cff999999(执行命令: 系统)|r",
+                "|cff999999(执行命令: 团队, 小队)|r",
             pull = "拉怪\n|cffffffff坦克拉你的目标。|r",
             ranged =
                 "远程攻击\n" ..
                 "|cffffffff使用此命令，远程攻击者将开始攻击你的目标。|r\n" ..
                 "\n" ..
                 "|cffff0000左键点击执行远程攻击|r\n" ..
-                "|cff999999(执行命令: 团队, 小队)|r\n" ..
-                "\n" ..
-                "|cffff0000右键点击设为默认动作|r\n" ..
-                "|cff999999(执行命令: 系统)|r",
+                "|cff999999(执行命令: 团队, 小队)|r",
             tank =
                 "坦克攻击\n" ..
                 "|cffffffff使用此命令，坦克将开始攻击你的目标。|r\n" ..
                 "\n" ..
                 "|cffff0000左键点击执行坦克攻击|r\n" ..
-                "|cff999999(执行命令: 团队, 小队)|r\n" ..
-                "\n" ..
-                "|cffff0000右键点击设为默认动作|r\n" ..
-                "|cff999999(执行命令: 系统)|r"
-        },
-        beast = {
-            call = "召唤野兽\n|cffffffff此命令将召唤野兽。|r\n\n|cffff0000左键点击召唤野兽|r\n|cff999999(执行命令: 目标, 团队, 小队)|r",
-            feed = "喂养野兽\n|cffffffff此命令将喂养野兽。|r\n\n|cffff0000左键点击喂养野兽|r\n|cff999999(执行命令: 目标, 团队, 小队)|r",
-            heal = "治疗野兽\n|cffffffff此命令将治疗野兽。|r\n\n|cffff0000左键点击治疗野兽|r\n|cff999999(执行命令: 目标, 团队, 小队)|r",
-            master =
-                "兽王控制\n" ..
-                "|cffffffff此控制用于 Azerothcore 的 Mod-兽王。\n" ..
-                "Mod-兽王允许每个角色像猎人一样拥有宠物。\n" ..
-                "你的角色可以从白牙那里学习必要的法术。\n" ..
-                "白牙必须由游戏管理员放置在世界中。\n" ..
-                "执行命令时显示命令的接收者。|r\n" ..
-                "\n" ..
-                "|cffff0000左键点击显示或隐藏选项|r\n" ..
-                "|cff999999(执行命令: 系统)|r",
-            release = "释放野兽\n|cffffffff此命令将释放野兽。|r\n\n|cffff0000左键点击释放野兽|r\n|cff999999(执行命令: 目标, 团队, 小队)|r",
-            revive = "复活野兽\n|cffffffff此命令将复活野兽。|r\n\n|cffff0000左键点击复活野兽|r\n|cff999999(执行命令: 目标, 团队, 小队)|r"
+                "|cff999999(执行命令: 团队, 小队)|r"
         },
         creator = {
             deathknight = "创建-死亡骑士\n|cffffffff这个按钮会创建一个死亡骑士机器人。|r\n\n|cffff0000左键：创建随机性别的角色|r",
@@ -241,10 +209,17 @@ MultiBot.languages.zhCN = {
                 "- 它不适用于公会名单中的任何人。|r\n" ..
                 "\n" ..
                 "|cffff0000左键点击自动初始化|r\n" ..
-                "|cff999999(执行命令：目标)|r\n" ..
+                "|cff999999(执行命令：目标)|r",
+            initgroup =
+                "自动初始化你的队伍\n" ..
+                "|cffffffff使用此按钮自动初始化你的目标、团队或小队。\n" ..
+                "由于装备将被覆盖，因此有两个限制：\n" ..
+                "- 它不适用于玩家机器人名单中的任何人。\n" ..
+                "- 它不适用于公会名单中的任何人。|r\n" ..
                 "\n" ..
-                "|cffff0000右键点击自动初始化你的队伍|r\n" ..
+                "|cffff0000左键点击自动初始化你的队伍|r\n" ..
                 "|cff999999(执行命令：团队、小队)|r",
+            initquestion = "要给你队伍中的机器人换上新装备吗？",
             inspect = "检查目标\n|cffffffff此按钮将打开目标的检查窗口。|r\n\n|cffff0000左键点击打开检查窗口|r\n|cff999999(执行命令：目标)|r",
             mage = "创建-法师\n|cffffffff这个按钮会创建一个法师机器人。|r\n\n|cffff0000左键：创建随机性别的角色|r",
             master =
@@ -253,10 +228,7 @@ MultiBot.languages.zhCN = {
                 "每个账号默认最多可创建40个机器人。\n" ..
                 "创建后无法通过指令删除。\n" ..
                 "建议将它们添加为好友以便重复使用。\n" ..
-                "执行顺序将显示命令的接收者。|r\n" ..
-                "\n" ..
-                "|cffff0000左键点击以展开或收起选项|r\n" ..
-                "|cff999999（执行顺序：系统）|r",
+                "执行顺序将显示命令的接收者。|r",
             paladin = "创建-圣骑士\n|cffffffff这个按钮会创建一个圣骑士机器人。|r\n\n|cffff0000左键：创建随机性别的角色|r",
             priest = "创建-牧师\n|cffffffff这个按钮会创建一个牧师机器人。|r\n\n|cffff0000左键：创建随机性别的角色|r",
             rogue = "创建-潜行者\n|cffffffff这个按钮会创建一个潜行者机器人。|r\n\n|cffff0000左键：创建随机性别的角色|r",
@@ -299,8 +271,7 @@ MultiBot.languages.zhCN = {
                     "\n" ..
                     "|cffff0000左键点击以启用或禁用冰霜-AOE|r\n" ..
                     "|cf9999999(执行顺序：Bot)|r",
-                master =
-                    "DPS控制|cffffffff\n使用此控制单元可以设置通用的DPS策略。|r\n\n|cffff0000左键点击显示或隐藏DPS控制|r\n|cf9999999(执行命令: 机器人)|r",
+                master = "DPS控制|cffffffff\n使用此控制单元可以设置通用的DPS策略。|r",
                 unholyAoe =
                     "邪恶-AOE|cffffffff\n" ..
                     "启用邪恶AOE策略。\n" ..
@@ -313,15 +284,7 @@ MultiBot.languages.zhCN = {
             presence = {
                 blood = "鲜血状态|cffffffff\n它启用了鲜血状态。|r\n\n|cffff0000左键单击以启用鲜血状态|r\n|cff999999(执行命令: 机器人)|r",
                 frost = "冰霜状态|cffffffff\n它启用了冰霜状态。|r\n\n|cffff0000左键单击以启用冰霜状态|r\n|cff999999(执行命令: 机器人)|r",
-                master =
-                    "状态控制|cffffffff\n" ..
-                    "此控制允许您选择、启用或禁用默认状态。|r\n" ..
-                    "\n" ..
-                    "|cffff0000左键单击以显示或隐藏选项|r\n" ..
-                    "|cff999999(执行命令: 系统)|r\n" ..
-                    "\n" ..
-                    "|cffff0000右键单击以启用或禁用默认状态。|r\n" ..
-                    "|cff999999(执行命令: 机器人)|r",
+                master = "状态控制|cffffffff\n此控制允许您选择、启用或禁用默认状态。|r",
                 unholy = "邪恶状态|cffffffff\n它启用了邪恶状态。|r\n\n|cffff0000左键单击以启用邪恶状态|r\n|cff999999(执行命令: 机器人)|r"
             }
         },
@@ -383,8 +346,7 @@ MultiBot.languages.zhCN = {
                     "\n" ..
                     "|cffff0000左键点击启用/禁用治疗-输出|r\n" ..
                     "|cff999999(执行顺序：机器人)|r",
-                master =
-                    "DPS控制|cffffffff\n使用此控制单元可以设置通用的DPS策略。|r\n\n|cffff0000左键点击显示或隐藏DPS控制|r\n|cf9999999(执行命令: 机器人)|r",
+                master = "DPS控制|cffffffff\n使用此控制单元可以设置通用的DPS策略。|r",
                 offheal =
                     "辅助治疗|cffffffff\n" ..
                     "禁用输出模式并启用辅助治疗模式，\n" ..
@@ -419,7 +381,7 @@ MultiBot.languages.zhCN = {
                     "\n" ..
                     "|cffff0000左键单击以启用或禁用猫|r\n" ..
                     "|cf9999999(执行命令: 机器人)|r",
-                master = "策略手册|cffffffff\n在策略手册中你会找到该职业典型的策略。|r\n\n|cffff0000左键点击显示或隐藏策略手册|r\n|cf9999999(执行命令: 系统)|r"
+                master = "策略手册|cffffffff\n在策略手册中你会找到该职业典型的策略。|r"
             }
         },
         every = {
@@ -446,7 +408,10 @@ MultiBot.languages.zhCN = {
                 "\n" ..
                 "|cffff0000左键点击开始维护|r\n" ..
                 "|cff999999（执行顺序：Bot）|r",
-            misc = "杂项|cffffffff\n打开杂项操作菜单。\n包括：Wipe、Autogear 等。|r\n\n|cffff0000左键单击切换此菜单|r\n|cff999999(执行顺序：系统)|r",
+            misc =
+                "杂项|cffffffff\n" ..
+                "打开杂项操作菜单。\n" ..
+                "包括：Wipe、Autogear 等。|r",
             pvparenapoints = "Arena Points",
             pvptitle = "MultiBot PvP Panel",
             save = "保存行为\n|cffffffff以名称保存所有策略。|r",
@@ -502,66 +467,38 @@ MultiBot.languages.zhCN = {
                 "|cffffffff使用此命令，DPS将开始逃跑。|r\n" ..
                 "\n" ..
                 "|cffff0000左键点击执行DPS逃跑|r\n" ..
-                "|cff999999(执行命令: 团队, 小队)|r\n" ..
-                "\n" ..
-                "|cffff0000右键点击设为默认动作|r\n" ..
-                "|cff999999(执行命令: 系统)|r",
+                "|cff999999(执行命令: 团队, 小队)|r",
             healer =
                 "治疗逃跑\n" ..
                 "|cffffffff使用此命令，治疗者将开始逃跑。|r\n" ..
                 "\n" ..
                 "|cffff0000左键点击执行治疗逃跑|r\n" ..
-                "|cff999999(执行命令: 团队, 小队)|r\n" ..
-                "\n" ..
-                "|cffff0000右键点击设为默认动作|r\n" ..
-                "|cff999999(执行命令: 系统)|r",
-            master =
-                "逃跑控制\n" ..
-                "|cffffffff使用此控制，你可以发出逃跑命令。\n" ..
-                "右键点击选项以定义新的默认动作。\n" ..
-                "执行命令时显示命令的接收者。|r\n" ..
-                "\n" ..
-                "|cffff0000左键点击执行默认动作|r\n" ..
-                "|cff999999(执行命令: '目标', 团队, 小队)|r\n" ..
-                "\n" ..
-                "|cffff0000右键点击显示或隐藏选项|r\n" ..
-                "|cff999999(执行命令: 系统)|r",
+                "|cff999999(执行命令: 团队, 小队)|r",
+            master = "逃跑控制\n|cffffffff使用此控制，你可以发出逃跑命令。|r",
             melee =
                 "近战逃跑\n" ..
                 "|cffffffff使用此命令，近战战斗者将开始逃跑。|r\n" ..
                 "\n" ..
                 "|cffff0000左键点击执行近战逃跑|r\n" ..
-                "|cff999999(执行命令: 团队, 小队)|r\n" ..
-                "\n" ..
-                "|cffff0000右键点击设为默认动作|r\n" ..
-                "|cff999999(执行命令: 系统)|r",
+                "|cff999999(执行命令: 团队, 小队)|r",
             ranged =
                 "远程逃跑\n" ..
                 "|cffffffff使用此命令，远程战斗者将开始逃跑。|r\n" ..
                 "\n" ..
                 "|cffff0000左键点击执行远程逃跑|r\n" ..
-                "|cff999999(执行命令: 团队, 小队)|r\n" ..
-                "\n" ..
-                "|cffff0000右键点击设为默认动作|r\n" ..
-                "|cff999999(执行命令: 系统)|r",
+                "|cff999999(执行命令: 团队, 小队)|r",
             tank =
                 "坦克逃跑\n" ..
                 "|cffffffff使用此命令，坦克将开始逃跑。|r\n" ..
                 "\n" ..
                 "|cffff0000左键点击执行坦克逃跑|r\n" ..
-                "|cff999999(执行命令: 团队, 小队)|r\n" ..
-                "\n" ..
-                "|cffff0000右键点击设为默认动作|r\n" ..
-                "|cff999999(执行命令: 系统)|r",
+                "|cff999999(执行命令: 团队, 小队)|r",
             target =
                 "目标逃跑\n" ..
                 "|cffffffff使用此命令，目标将开始逃跑。|r\n" ..
                 "\n" ..
                 "|cffff0000左键点击执行目标逃跑|r\n" ..
-                "|cff999999(执行命令: 目标)|r\n" ..
-                "\n" ..
-                "|cffff0000右键点击设为默认动作|r\n" ..
-                "|cff999999(执行命令: 系统)|r"
+                "|cff999999(执行命令: 目标)|r"
         },
         format = {
             arrow =
@@ -592,16 +529,7 @@ MultiBot.languages.zhCN = {
                 "\n" ..
                 "|cffff0000左键点击选择直线阵型|r\n" ..
                 "|cff999999(执行命令: 团队, 小队)|r",
-            master =
-                "阵型控制\n" ..
-                "|cffffffff此控制允许你改变机器人阵型。\n" ..
-                "执行命令时显示命令的接收者。|r\n" ..
-                "\n" ..
-                "|cffff0000左键点击显示或隐藏选项|r\n" ..
-                "|cff999999(执行命令: 系统)|r\n" ..
-                "\n" ..
-                "|cffff0000右键点击询问当前阵型|r\n" ..
-                "|cff999999(执行命令: 团队, 小队)|r",
+            master = "阵型控制\n|cffffffff此控制允许你改变机器人阵型。|r",
             melee =
                 "近战阵型\n|cffffffff机器人为近战战斗排列。\n机器人的视线方向朝向你。|r\n\n|cffff0000左键点击选择近战阵型|r\n|cff999999(执行命令: 团队, 小队)|r",
             near =
@@ -618,65 +546,6 @@ MultiBot.languages.zhCN = {
             spread = "分散\n|cffffffff机器人彼此保持8码距离。|r",
             together = "集合\n|cffffffff机器人不再保持距离。|r"
         },
-        game = {
-            appear =
-                "传送\n|cffffffff你将出现在你的目标位置。\n您需要游戏管理员权限才能使用此按钮。|r\n\n|cffff0000左键单击传送到你的目标|r\n|cff999999(执行命令: 目标)|r",
-            delsv =
-                "删除保存变量\n" ..
-                "|cffffffff此按钮将永久删除 MultiBot 的保存变量文件（MultiBot.lua）中的所有数据。\n" ..
-                "此操作无法撤销，请谨慎操作！|r\n" ..
-                "\n" ..
-                "|cffff0000左键点击以删除|r\n" ..
-                "|cff999999（系统级执行）|r",
-            delsvwarning = "|cffff4444警告|r：您即将删除所有 MultiBot 的保存变量。\n此操作不可逆。\n\n您确定要继续吗？",
-            iconos =
-                "图标生成器\n" ..
-                "|cffffffff此工具中包含所有图标及其路径。\n" ..
-                "执行命令时显示命令的接收者。|r\n" ..
-                "\n" ..
-                "|cffff0000左键单击打开或关闭图标生成器|r\n" ..
-                "|cff999999(执行命令: 系统)|r",
-            itemus =
-                "物品生成器\n" ..
-                "|cffffffff游戏管理员工具箱中包含所有物品。\n" ..
-                "只需选择玩家或机器人，然后左键单击物品，愿望即可成真。\n" ..
-                "重要提示，并非所有物品都可以生成，因此您需要尝试找出可生成的物品。\n" ..
-                "执行命令显示了指令的接收者。|r\n" ..
-                "\n" ..
-                "|cffff0000左键单击打开或关闭物品生成器|r\n" ..
-                "|cff999999(执行命令: 系统)|r",
-            master =
-                "游戏管理员控制面板\n" ..
-                "|cffffffff此控制面板包含一些实用的游戏管理员命令。\n" ..
-                "执行命令时显示命令的接收者。|r\n" ..
-                "\n" ..
-                "|cffff0000左键单击显示或隐藏选项|r\n" ..
-                "|cff999999(执行命令: 系统)|r\n" ..
-                "\n" ..
-                "|cffff0000右键单击关闭 MultiBot|r\n" ..
-                "|cff999999(执行命令: 系统)|r",
-            memory =
-                "记忆宝石\n" ..
-                "|cffffffffThis Memory-Gem ABOUT.\n" ..
-                "您需要游戏管理员权限才能使用此按钮。|r\n" ..
-                "\n" ..
-                "|cffff0000左键单击存储或传送到该位置|r\n" ..
-                "|cff999999(执行命令: 目标)|r\n" ..
-                "\n" ..
-                "|cffff0000右键单击忘记该位置|r\n" ..
-                "|cff999999(执行命令: 目标)|r",
-            necronet =
-                "亡灵帝国\n" ..
-                "|cffffffff此按钮启用或禁用亡灵帝国。\n" ..
-                "如果亡灵帝国络处于激活状态，你将在世界地图上找到墓地按钮。\n" ..
-                "每个墓地按钮都可以让你传送至对应的墓地。\n" ..
-                "您需要游戏管理员权限才能使用这些按钮。|r\n" ..
-                "\n" ..
-                "|cffff0000左键单击启用或禁用亡灵帝国|r\n" ..
-                "|cff999999(执行命令: 系统)|r",
-            summon =
-                "召唤\n|cffffffff将你的目标召唤到你的位置。\n您需要游戏管理员权限才能使用此按钮。|r\n\n|cffff0000左键单击召唤你的目标|r\n|cff999999(执行命令: 目标)|r"
-        },
         gear = {
             autogear = "自动装备（全部）\n|cffffffff每个机器人获得更好的装备。|r",
             learn = "学习\n|cffffffff机器人向你选中的训练师学习。|r",
@@ -686,14 +555,17 @@ MultiBot.languages.zhCN = {
         },
         group = {
             enter = "进入载具\n|cffffffff机器人进入附近的载具。|r",
-            group = "队伍动作选择器\n|cffffffff打开包含以下队伍动作的子菜单：\n喝水、释放灵魂、复活。|r\n\n|cffff0000左键点击以展开。|r",
+            group =
+                "队伍动作选择器\n" ..
+                "|cffffffff打开包含以下队伍动作的子菜单：\n" ..
+                "喝水、释放灵魂、复活。|r",
             leave = "离开载具\n|cffffffff机器人离开载具。|r",
             rebuff = "增益\n|cffffffff机器人重新施放所有增益。|r"
         },
         healFirst = {
-            add = "优先治疗我的目标\n|cffffffff将你的目标加入列表。|r",
+            add = "只治疗我的目标\n|cffffffff将你的目标加入列表。机器人不治疗其他人。|r",
             clear = "治疗所有人\n|cffffffff清空列表。|r",
-            master = "优先治疗\n|cffffffff此机器人优先治疗谁。|r"
+            master = "只治疗\n|cffffffff此机器人只治疗这些人。|r"
         },
         hunter = {
             tankAssist =
@@ -714,15 +586,7 @@ MultiBot.languages.zhCN = {
             caspect = {
                 bdps = "DPS增益|cffffffff\n此控制允许您在战斗中激活DPS增益。|r\n\n|cffff0000左键单击以启用DPS增益|r\n|cff999999(执行命令: 机器人)|r",
                 bspeed = "速度增益|cffffffff\n此控制允许您在战斗中激活速度增益。|r\n\n|cffff0000左键点击以激活速度增益 |r\n|cff999999(执行命令: 机器人)|r",
-                master =
-                    "战斗增益|cffffffff\n" ..
-                    "此控制允许您选择、启用或禁用默认的战斗增益。|r\n" ..
-                    "\n" ..
-                    "|cffff0000左键单击以显示或隐藏选项|r\n" ..
-                    "|cff999999(执行命令: 系统)|r\n" ..
-                    "\n" ..
-                    "|cffff0000右键单击以启用或禁用默认增益。|r\n" ..
-                    "|cff999999(行命令: 机器人)|r",
+                master = "战斗增益|cffffffff\n此控制允许您选择、启用或禁用默认的战斗增益。|r",
                 rnature = "自然抗性增益|cffffffff\n启用自然抗性增益作为战斗增益。|r\n\n|cffff0000左键单击以启用自然抗性增益|r\n|cff999999(执行命令: 机器人)|r"
             },
             dps = {
@@ -742,21 +606,12 @@ MultiBot.languages.zhCN = {
                     "\n" ..
                     "|cffff0000左键点击启用或禁用DPS辅助|r\n" ..
                     "|cf9999999(执行命令: 机器人)|r",
-                master =
-                    "DPS控制|cffffffff\n使用此控制单元可以设置通用的DPS策略。|r\n\n|cffff0000左键点击显示或隐藏DPS控制|r\n|cf9999999(执行命令: 机器人)|r"
+                master = "DPS控制|cffffffff\n使用此控制单元可以设置通用的DPS策略。|r"
             },
             naspect = {
                 bdps = "DPS增益|cffffffff\n启用DPS增益作为非战斗增益。|r\n\n|cffff0000左键单击以启用DPS增益|r\n|cff999999(执行命令: 机器人)|r",
                 bspeed = "速度增益|cffffffff\n此控制允许您在战斗外激活速度增益。|r\n\n|cffff0000左键点击以激活速度增益 |r\n|cff999999(执行命令: 机器人)|r",
-                master =
-                    "非战斗增益|cffffffff\n" ..
-                    "此控制允许您选择、启用或禁用默认的非战斗增益。|r\n" ..
-                    "\n" ..
-                    "|cffff0000左键单击以显示或隐藏选项|r\n" ..
-                    "|cff999999(执行命令: 系统)|r\n" ..
-                    "\n" ..
-                    "|cffff0000右键单击以启用或禁用默认增益。|r\n" ..
-                    "|cff999999(执行命令: 机器人)|r",
+                master = "非战斗增益|cffffffff\n此控制允许您选择、启用或禁用默认的非战斗增益。|r",
                 rnature = "自然抗性增益|cffffffff\n启用自然抗性增益作为非战斗增益。|r\n\n|cffff0000左键单击以启用自然抗性增益|r\n|cff999999(执行命令: 机器人)|r"
             },
             pet = {
@@ -778,7 +633,7 @@ MultiBot.languages.zhCN = {
                     "\n" ..
                     "|cffff0000左键点击输入ID|r\n" ..
                     "|cff999999（执行顺序：Bot）|r",
-                master = "宠物指令|cffffffff\n打开一个包含多个召唤宠物选项的工具栏。|r\n\n|cffff0000左键点击显示选项|r\n|cff999999（执行顺序：系统）|r",
+                master = "宠物指令|cffffffff\n打开一个包含多个召唤宠物选项的工具栏。|r",
                 name =
                     "通过 |cff00ff00名字|r 召唤宠物\n" ..
                     "|cffffffff打开可用宠物列表，点击名字进行召唤。|r\n" ..
@@ -787,13 +642,15 @@ MultiBot.languages.zhCN = {
                     "|cff999999（执行顺序：Bot）|r",
                 passive = "被动",
                 rename = "重命名当前宠物\n|cffffffff打开输入框为当前宠物设置新名字。|r\n\n|cffff0000左键点击重命名|r\n|cff999999（执行顺序：Bot）|r",
-                stances = "宠物姿态\n|cffffffff打开宠物姿态菜单。|r\n\n|cffff0000左键点击：打开/关闭|r\n|cff999999(执行顺序: 系统)|r",
+                stances = "宠物姿态\n|cffffffff打开宠物姿态菜单。|r",
                 stay = "停留"
             }
         },
         icons = {
-            icon = "此标记\n|cffffffff左键：优先攻击。右键：控制住。对目标机器人或整个队伍生效。|r",
-            master = "团队标记\n|cffffffff机器人优先攻击的敌人，以及要控制的敌人。|r"
+            change = "|cffff0000右键点击：写你自己的文字|r",
+            master = "团队标记\n|cffffffff每个标记都有一段发给队伍的文字，例如给机器人的命令。|r",
+            question = "ICON 要告诉队伍什么？",
+            use = "|cffff0000左键点击：标记你的目标，并告诉队伍：|r"
         },
         inventory = {
             bank = "银行\n|cffffffff把物品存入银行，附近需有银行。|r",
@@ -850,147 +707,6 @@ MultiBot.languages.zhCN = {
                 "|cff999999(执行命令: 机器人)|r",
             use = "使用物品 |cffffffff\n此功能启用背包的使用模式。|r\n\n|cffff0000左键单击使用物品|r\n|cff999999(执行命令: 机器人)|r"
         },
-        itemus = {
-            type =
-                "类型过滤器 |cffffffff\n" ..
-                "使用此过滤器可以在玩家角色物品和非玩家角色物品之间切换。\n" ..
-                "此过滤器可以叠加在等级、品质和槽位过滤器之上。|r\n" ..
-                "\n" ..
-                "|cffff0000左键单击启用或禁用NPC物品|r\n" ..
-                "|cff999999(执行命令: 系统)|r",
-            level = {
-                L10 =
-                    "0 级到 10 级 |cffffffff\n显示需要等级介于 0 到 10 之间的物品。|r\n\n|cffff0000左键单击设置过滤器|r\n|cff999999(执行命令: 系统)|r",
-                L20 =
-                    "11 级到 20 级 |cffffffff\n" ..
-                    "显示需要等级介于 11 到 20 之间的物品。|r\n" ..
-                    "\n" ..
-                    "|cffff0000左键单击设置过滤器|r\n" ..
-                    "|cff999999(执行命令: 系统)|r",
-                L30 =
-                    "21 级到 30 级 |cffffffff\n" ..
-                    "显示需要等级介于 21 到 30 之间的物品。|r\n" ..
-                    "\n" ..
-                    "|cffff0000左键单击设置过滤器|r\n" ..
-                    "|cff999999(执行命令: 系统)|r",
-                L40 =
-                    "31 级到 40 级 |cffffffff\n" ..
-                    "显示需要等级介于 31 到 40 之间的物品。|r\n" ..
-                    "\n" ..
-                    "|cffff0000左键单击设置过滤器|r\n" ..
-                    "|cff999999(执行命令: 系统)|r",
-                L50 =
-                    "41 级到 50 级 |cffffffff\n" ..
-                    "显示需要等级介于 41 到 50 之间的物品。|r\n" ..
-                    "\n" ..
-                    "|cffff0000左键单击设置过滤器|r\n" ..
-                    "|cff999999(执行命令: 系统)|r",
-                L60 =
-                    "51 级到 60 级 |cffffffff\n" ..
-                    "显示需要等级介于 51 到 60 之间的物品。|r\n" ..
-                    "\n" ..
-                    "|cffff0000左键单击设置过滤器|r\n" ..
-                    "|cff999999(执行命令: 系统)|r",
-                L70 =
-                    "61 级到 70 级 |cffffffff\n" ..
-                    "显示需要等级介于 61 到 70 之间的物品。|r\n" ..
-                    "\n" ..
-                    "|cffff0000左键单击设置过滤器|r\n" ..
-                    "|cff999999(执行命令: 系统)|r",
-                L80 =
-                    "71 级到 80 级 |cffffffff\n" ..
-                    "显示需要等级介于 71 到 80 之间的物品。|r\n" ..
-                    "\n" ..
-                    "|cffff0000左键单击设置过滤器|r\n" ..
-                    "|cff999999(执行命令: 系统)|r",
-                master = "等级过滤器 |cffffffff\n以 10 级为间隔过滤物品。|r\n\n|cffff0000左键单击显示或隐藏选项|r\n|cff999999(执行命令: 系统)|r"
-            },
-            rare = {
-                R00 = "普通品质 |cffffffff\n显示普通品质的物品。|r\n\n|cffff0000左键单击设置过滤器|r\n|cff999999(执行命令: 系统)|r",
-                R01 = "一般品质 |cffffffff\n显示一般品质的物品。|r\n\n|cffff0000左键单击设置过滤器|r\n|cff999999(执行命令: 系统)|r",
-                R02 = "非一般品质 |cffffffff\n显示非一般品质的物品。|r\n\n|cffff0000左键单击设置过滤器|r\n|cff999999(执行命令: 系统)|r",
-                R03 = "稀有品质 |cffffffff\n显示稀有品质的物品。|r\n\n|cffff0000左键单击设置过滤器|r\n|cff999999(执行命令: 系统)|r",
-                R04 = "史诗品质 |cffffffff\n显示史诗品质的物品。|r\n\n|cffff0000左键单击设置过滤器|r\n|cff999999(执行命令: 系统)|r",
-                R05 = "传说品质 |cffffffff\n显示传说品质的物品。|r\n\n|cffff0000左键单击设置过滤器|r\n|cff999999(Execution-Order: System)|r",
-                R06 = "神器品质 |cffffffff\n显示神器品质的物品。|r\n\n|cffff0000左键单击设置过滤器|r\n|cff999999(执行命令: 系统)|r",
-                R07 = "传家宝品质 |cffffffff\n显示传家宝品质的物品。|r\n\n|cffff0000左键单击设置过滤器|r\n|cff999999(执行命令: 系统)|r",
-                master =
-                    "品质过滤器 |cffffffff\n" ..
-                    "根据物品品质进行过滤。\n" ..
-                    "此过滤器可以叠加在等级过滤器之上。|r\n" ..
-                    "\n" ..
-                    "|cffff0000左键单击显示或隐藏选项|r\n" ..
-                    "|cff999999(执行命令: 系统)|r"
-            },
-            slot = {
-                S00 = "不可装备 |cffffffff\n显示不可装备的物品。|r\n\n|cffff0000左键单击设置过滤器|r\n|cff999999(执行命令: 系统)|r",
-                S01 = "头部 |cffffffff\n显示头部装备的物品。|r\n\n|cffff0000左键单击设置过滤器|r\n|cff999999(执行命令: 系统)|r",
-                S02 = "颈部 |cffffffff\n显示颈部装备的物品。|r\n\n|cffff0000左键单击设置过滤器|r\n|cff999999(执行命令: 系统)|r",
-                S03 = "肩部 |cffffffff\n显示肩部装备的物品。|r\n\n|cffff0000左键单击设置过滤器|r\n|cff999999(执行命令: 系统)|r",
-                S04 = "衬衫槽位 |cffffffff\n显示衬衫槽位的物品。|r\n\n|cffff0000左键单击设置过滤器|r\n|cff999999(执行命令: 系统)|r",
-                S05 = "胸部 |cffffffff\n显示胸部装备的物品。|r\n\n|cffff0000左键单击设置过滤器|r\n|cff999999(执行命令: 系统)|r",
-                S06 = "腰部 |cffffffff\n显示腰部装备的物品。|r\n\n|cffff0000左键单击设置过滤器|r\n|cff999999(执行命令: 系统)|r",
-                S07 = "腿部 |cffffffff\n显示腿部装备的物品。|r\n\n|cffff0000左键单击设置过滤器|r\n|cff999999(执行命令: 系统)|r",
-                S08 = "脚部 |cffffffff\n显示脚部装备的物品。|r\n\n|cffff0000左键单击设置过滤器|r\n|cff999999(执行命令: 系统)|r",
-                S09 = "手腕槽位 |cffffffff\n显示手腕装备的物品。|r\n\n|cffff0000左键单击设置过滤器|r\n|cff999999(执行命令: 系统)|r",
-                S10 = "手部 |cffffffff\n显示手部装备的物品。|r\n\n|cffff0000左键单击设置过滤器|r\n|cff999999(执行命令: 系统)|r",
-                S11 = "手指 |cffffffff\n显示手指装备的物品。|r\n\n|cffff0000左键单击设置过滤器|r\n|cff999999(执行命令: 系统)|r",
-                S12 = "饰品槽位 |cffffffff\n显示饰品槽位的物品。|r\n\n|cffff0000左键单击设置过滤器|r\n|cff999999(执行命令: 系统)|r",
-                S13 =
-                    "单手武器槽位 |cffffffff\n" ..
-                    "显示单手武器槽位的物品。\n" ..
-                    "注意：此物品可以作为主手或副手武器使用。|r\n" ..
-                    "\n" ..
-                    "|cffff0000左键单击设置过滤器|r\n" ..
-                    "|cff999999(执行命令: 系统)|r",
-                S14 =
-                    "盾牌槽位 |cffffffff\n" ..
-                    "显示盾牌槽位的物品。|r\n" ..
-                    "注意：此槽位与副手武器槽位相同。|r\n" ..
-                    "\n" ..
-                    "|cffff0000左键单击设置过滤器|r\n" ..
-                    "|cff999999(执行命令: 系统)|r",
-                S15 = "远程武器槽位 |cffffffff\n显示远程武器槽位的物品。|r\n\n|cffff0000左键单击设置过滤器|r\n|cff999999(执行命令: 系统)|r",
-                S16 = "背部槽位 |cffffffff\n显示背部装备的物品。|r\n\n|cffff0000左键单击设置过滤器|r\n|cff999999(执行命令: 系统)|r",
-                S17 =
-                    "双手武器槽位 |cffffffff\n" ..
-                    "显示双手武器槽位的物品。|r\n" ..
-                    "注意：此槽位与主手武器槽位相同。|r\n" ..
-                    "\n" ..
-                    "|cffff0000左键单击设置过滤器|r\n" ..
-                    "|cff999999(执行命令: 系统)|r",
-                S18 = "背包槽位 |cffffffff\n显示背包槽位的物品。|r\n\n|cffff0000左键单击设置过滤器|r\n|cff999999(执行命令: 系统)|r",
-                S19 = "披风槽位 |cffffffff\n显示披风槽位的物品。|r\n\n|cffff0000左键单击设置过滤器|r\n|cff999999(执行命令: 系统)|r",
-                S20 = "长袍槽位 |cffffffff\n显示长袍槽位的物品。|r\n注意：此槽位与胸部相同。|r\n\n|cffff0000左键单击设置过滤器|r\n|cff999999(执行命令: 系统)|r",
-                S21 = "主手武器槽位 |cffffffff\n显示主手武器槽位的物品。|r\n\n|cffff0000左键单击设置过滤器|r\n|cff999999(执行命令: 系统)|r",
-                S22 = "副手武器槽位 |cffffffff\n显示副手武器槽位的物品。|r\n\n|cffff0000左键单击设置过滤器|r\n|cff999999(执行命令: 系统)|r",
-                S23 = "副手物品槽位 |cffffffff\n显示副手物品槽位的物品。|r\n|cffff0000左键单击设置过滤器|r\n|cff999999(执行命令: 系统)|r",
-                S24 =
-                    "弹药槽位 |cffffffff\n" ..
-                    "显示弹药槽位的物品。|r\n" ..
-                    "注意：此槽位与远程-右手相同。|r\n" ..
-                    "\n" ..
-                    "|cffff0000左键单击设置过滤器|r\n" ..
-                    "|cff999999(执行命令: 系统)|r",
-                S25 =
-                    "投掷物槽位 |cffffffff\n" ..
-                    "显示投掷物槽位的物品。|r\n" ..
-                    "注意：此槽位与远程相同。|r\n" ..
-                    "\n" ..
-                    "|cffff0000左键单击设置过滤器|r\n" ..
-                    "|cff999999(Execution-Order: System)|r",
-                S26 = "远程-右手槽位 |cffffffff\n显示远程-右手槽位的物品。|r\n\n|cffff0000左键单击设置过滤器|r\n|cff999999(执行命令: 系统)|r",
-                S27 = "箭筒槽位 |cffffffff\n显示箭筒槽位的物品。|r\n\n|cffff0000左键单击设置过滤器|r\n|cff999999(执行命令: 系统)|r",
-                S28 = "圣物槽位 |cffffffff\n显示圣物槽位的物品。|r\n\n|cffff0000左键单击设置过滤器|r\n|cff999999(执行命令: 系统)|r",
-                master =
-                    "槽位过滤器 |cffffffff\n" ..
-                    "根据物品槽位进行过滤。\n" ..
-                    "此过滤器可以叠加在等级和品质过滤器之上。|r\n" ..
-                    "\n" ..
-                    "|cffff0000左键单击显示或隐藏选项|r\n" ..
-                    "|cff999999(执行命令: 系统)|r"
-            }
-        },
         loot = {
             all = "全部拾取\n|cffffffff拾取所有物品。|r",
             auto = "自行决定\n|cffffffff每个机器人自行选择。|r",
@@ -1016,15 +732,7 @@ MultiBot.languages.zhCN = {
             buff = {
                 bdps = "DPS增益|cffffffff\n启用DPS增益。|r\n\n|cffff0000左键单击以启用DPS增益|r\n|cff999999(执行命令: 机器人)|r",
                 bmana = "法力增益|cffffffff\n启用法力增益。|r\n\n|cffff0000左键点击以启用法力增益|r\n|cff999999(执行命令: 机器人)|r",
-                master =
-                    "增益控制|cffffffff\n" ..
-                    "此控制允许你选择、启用或禁用默认增益。|r\n" ..
-                    "\n" ..
-                    "|cffff0000左键点击以显示或隐藏选项|r\n" ..
-                    "|cff999999(执行命令: 系统)|r\n" ..
-                    "\n" ..
-                    "|cffff0000右键点击启用或禁用默认增益。|r\n" ..
-                    "|cff999999(执行命令: 机器人)|r"
+                master = "增益控制|cffffffff\n此控制允许你选择、启用或禁用默认增益。|r"
             },
             dps = {
                 dpsAoe =
@@ -1043,8 +751,7 @@ MultiBot.languages.zhCN = {
                     "\n" ..
                     "|cffff0000左键点击启用或禁用DPS辅助|r\n" ..
                     "|cf9999999(执行命令: 机器人)|r",
-                master =
-                    "DPS控制|cffffffff\n使用此控制单元可以设置通用的DPS策略。|r\n\n|cffff0000左键点击显示或隐藏DPS控制|r\n|cf9999999(执行命令: 机器人)|r"
+                master = "DPS控制|cffffffff\n使用此控制单元可以设置通用的DPS策略。|r"
             },
             playbook = {
                 arcane =
@@ -1086,7 +793,7 @@ MultiBot.languages.zhCN = {
                     "\n" ..
                     "|cffff0000左键点击以启用/停用 Frostfire|r\n" ..
                     "|cf9999999（执行顺序：Bot）|r",
-                master = "策略手册|cffffffff\n在策略手册中你会找到该职业典型的策略。|r\n\n|cffff0000左键点击显示或隐藏策略手册|r\n|cf9999999(执行命令: 系统)|r"
+                master = "策略手册|cffffffff\n在策略手册中你会找到该职业典型的策略。|r"
             }
         },
         main = {
@@ -1100,19 +807,11 @@ MultiBot.languages.zhCN = {
                 "|cff999999(执行命令: 系统)|r",
             master =
                 "主控制面板\n" ..
-                "|cffffffff此控制面板包含自动切换、特殊策略和重置命令。\n" ..
-                "执行命令时会显示命令的接收者。|r\n" ..
-                "\n" ..
-                "|cffff0000左键单击显示或隐藏选项|r\n" ..
-                "|cff999999(执行命令: 系统)|r\n" ..
-                "\n" ..
-                "|cffff0000右键单击拖动和移动 MultiBot|r\n" ..
-                "|cff999999(执行命令: 系统)|r",
+                "|cffffffff此控制面板包含自动切换、特殊策略和重置命令。|r\n" ..
+                "|cffff0000按住右键拖动：移动工具条|r",
             options =
-                "选项切换\n" ..
-                "|cffffffff打开 MultiBot 设置面板，带有用于操作间隔的滑块。\n" ..
-                "(统计 / 天赋 / 邀请 / 排序) 以及聊天限速（每秒消息数 / 突发数）。\n" ..
-                "设置按角色单独保存。|r\n" ..
+                "选项\n" ..
+                "|cffffffff语言、工具条大小、插件自动执行的操作，以及发送速度。|r\n" ..
                 "\n" ..
                 "|cffff0000左键单击以打开或关闭选项面板|r\n" ..
                 "|cff999999（执行顺序：界面）|r",
@@ -1137,13 +836,10 @@ MultiBot.languages.zhCN = {
                 "所以在你的角色获得奖励后，不要取消奖励选择器。\n" ..
                 "\n" ..
                 "|cffffffff玩家机器人配置：\n" ..
-                "- (必须) AiPlayerbot.AutoPickReward = no\n" ..
-                "- (推荐) AiPlayerbot.SyncQuestWithPlayer = 1|r\n" ..
+                "- (必须) Playerbots.AutoPickReward = no\n" ..
+                "- (推荐) Playerbots.SyncQuest.WithPlayer = 1|r\n" ..
                 "\n" ..
                 "|cffff0000左键点击以启用或禁用奖励选择器|r\n" ..
-                "|cff999999(执行命令: 系统)|r\n" ..
-                "\n" ..
-                "|cffff0000右键点击可打开奖励选择器|r\n" ..
                 "|cff999999(执行命令: 系统)|r",
             rtsc =
                 "RTSC 开关\n|cffffffff此开关用于启用或禁用 RTSC 控制。|r\n\n|cffff0000左键单击以启用或禁用 RTSC 控制|r\n|cff999999(执行命令: 系统)|r",
@@ -1165,7 +861,7 @@ MultiBot.languages.zhCN = {
                 "|cffff0000左键点击选择并激活打怪模式|r\n" ..
                 "|cff999999(执行命令: 团队, 小队)|r",
             guard = "守卫\n|cffffffff机器人守卫此处，战斗后返回。|r",
-            master = "模式控制\n|cffffffff此控制允许你开启或关闭战斗模式。\n左键点击选项可选择另一种战斗模式。\n执行命令时显示命令的接收者。|r\n\n|cffff0000左键：显示或隐藏选项|r",
+            master = "命令\n|cffffffff机器人在下一个命令之前做什么。菜单中最后的命令带有边框。|r",
             passive =
                 "被动模式\n" ..
                 "|cffffffff在被动模式下，你的机器人不会攻击任何对手。\n" ..
@@ -1179,9 +875,7 @@ MultiBot.languages.zhCN = {
         },
         move = {
             builds = "右键拖动以移动天赋模板",
-            iconos = "右键点击并按住以移动图标",
             inventory = "右键点击并按住以移动物品栏",
-            itemus = "右键点击并按住以移动物品统计",
             raidus = "右键单击以拖动并移动团队编排器",
             reward = "右键点击并按住以移动奖励选择器",
             rtsc = "右键拖动以移动位置栏",
@@ -1219,15 +913,7 @@ MultiBot.languages.zhCN = {
                 barmor = "护甲光环|cffffffff\n将护甲光环作为战斗光环启用。|r\n\n|cffff0000左键点击启用护甲光环|r\n|cff999999(执行命令: 机器人)|r",
                 bcast = "专注光环|cffffffff\n该功能将专注光环设置为战斗状态光环。|r\n\n|cffff0000左键单击以启用专注光环|r\n|cff999999(执行命令: 机器人)|r",
                 bspeed = "速度光环|cffffffff\n将速度光环作为战斗光环启用。|r\n\n|cffff0000左键点击启用速度光环|r\n|cff999999(执行命令: 机器人)|r",
-                master =
-                    "战斗光环|cffffffff\n" ..
-                    "此控制允许你选择、启用或禁用默认战斗光环。|r\n" ..
-                    "\n" ..
-                    "|cffff0000左键点击显示或隐藏选项|r\n" ..
-                    "|cff999999(执行命令: 系统)|r\n" ..
-                    "\n" ..
-                    "|cffff0000右键点击启用或禁用默认光环。|r\n" ..
-                    "|cff999999(执行命令: 机器人)|r",
+                master = "战斗光环|cffffffff\n此控制允许你选择、启用或禁用默认战斗光环。|r",
                 rfire = "火焰抗性光环|cffffffff\n将火焰抗性光环作为战斗光环启用。|r\n\n|cffff0000左键点击启用火焰抗性光环|r\n|cff999999(执行命令: 机器人)|r",
                 rfrost = "冰霜抗性光环|cffffffff\n将冰霜抗性光环作为战斗光环启用。|r\n\n|cffff0000左键点击启用冰霜抗性光环|r\n|cff999999(执行命令: 机器人)|r",
                 rshadow = "暗影抗性光环|cffffffff\n将暗影抗性光环作为战斗光环启用。|r\n\n|cffff0000左键点击启用暗影抗性光环|r\n|cff999999(执行命令: 机器人)|r"
@@ -1265,8 +951,7 @@ MultiBot.languages.zhCN = {
                     "\n" ..
                     "|cffff0000Left-Click to enable or disable HealerDps|r\n" ..
                     "|cf9999999(Execution-Order: Bot)|r",
-                master =
-                    "DPS控制|cffffffff\n使用此控制单元可以设置通用的DPS策略。|r\n\n|cffff0000左键点击显示或隐藏DPS控制|r\n|cf9999999(执行命令: 机器人)|r",
+                master = "DPS控制|cffffffff\n使用此控制单元可以设置通用的DPS策略。|r",
                 offheal =
                     "辅助治疗|cffffffff\n" ..
                     "禁用输出模式并启用辅助治疗模式，\n" ..
@@ -1281,15 +966,7 @@ MultiBot.languages.zhCN = {
                 barmor = "护甲光环 |cffffffff\n将护甲光环作为非战斗光环启用。|r\n\n|cffff0000左键点击启用护甲光环|r\n|cff999999(执行命令: 机器人)|r",
                 bcast = "专注光环|cffffffff\n该功能将专注光环设置为非战斗状态常驻光环。|r\n\n|cffff0000左键点击启用护甲光环|r\n|cff999999(执行命令: 机器人)|r",
                 bspeed = "速度光环|cffffffff\n将速度光环作为非战斗光环启用。|r\n\n|cffff0000左键点击启用速度光环|r\n|cff999999(执行命令: 机器人)|r",
-                master =
-                    "非战斗光环|cffffffff\n" ..
-                    "此控制允许你选择、启用或禁用默认非战斗光环|r\n" ..
-                    "\n" ..
-                    "|cffff0000左键点击显示或隐藏选项|r\n" ..
-                    "|cff999999(执行命令: 系统)|r\n" ..
-                    "\n" ..
-                    "|cffff0000右键点击启用或禁用默认光环。|r\n" ..
-                    "|cff999999(执行命令: 机器人)|r",
+                master = "非战斗光环|cffffffff\n此控制允许你选择、启用或禁用默认非战斗光环|r",
                 rfire = "火焰抗性光环|cffffffff\n将火焰抗性光环作为非战斗光环启用。|r\n\n|cffff0000左键点击启用火焰抗性光环|r\n|cff999999(执行命令: 机器人)|r",
                 rfrost =
                     "冰霜抗性光环 |cffffffff\n将冰霜抗性光环作为非战斗光环启用。|r\n\n|cffff0000左键点击启用冰霜抗性光环 |r\n|cff999999(执行命令: 机器人)|r",
@@ -1300,15 +977,7 @@ MultiBot.languages.zhCN = {
                 bhealth = "生命圣印|cffffffff\n“启用生命圣印。|r\n\n|cffff0000左键点击启用生命圣印|r\n|cff999999(执行命令: 机器人)|r",
                 bmana = "法力圣印|cffffffff\n启用法力圣印。|r\n\n|cffff0000左键点击启用法力圣印 |r\n|cff999999(执行命令: 机器人)|r",
                 bstats = "属性圣印|cffffffff\n启用属性圣印。|r\n\n|cffff0000左键点击启用属性圣印|r\n|cff999999(执行命令: 机器人)|r",
-                master =
-                    "圣印控制|cffffffff\n" ..
-                    "此控制允许你选择、启用或禁用默认圣印。|r\n" ..
-                    "\n" ..
-                    "|cffff0000左键点击显示或隐藏选项|r\n" ..
-                    "|cff999999(执行命令: 系统)|r\n" ..
-                    "\n" ..
-                    "|cffff0000右键点击启用或禁用默认圣印。|r\n" ..
-                    "|cff999999(执行命令: 机器人)|r"
+                master = "圣印控制|cffffffff\n此控制允许你选择、启用或禁用默认圣印。|r"
             }
         },
         priest = {
@@ -1346,8 +1015,7 @@ MultiBot.languages.zhCN = {
                     "\n" ..
                     "|cffff0000左键点击启用或禁用DPS辅助|r\n" ..
                     "|cf9999999(执行命令: 机器人)|r",
-                master =
-                    "DPS控制|cffffffff\n使用此控制单元可以设置通用的DPS策略。|r\n\n|cffff0000左键点击显示或隐藏DPS控制|r\n|cf9999999(执行命令: 机器人)|r"
+                master = "DPS控制|cffffffff\n使用此控制单元可以设置通用的DPS策略。|r"
             },
             playbook = {
                 holydps =
@@ -1366,7 +1034,7 @@ MultiBot.languages.zhCN = {
                     "\n" ..
                     "|cffff0000左键点击以启用/禁用 神圣-治疗|r\n" ..
                     "|cf9999999（执行顺序：Bot）|r",
-                master = "策略手册|cffffffff\n在策略手册中你会找到该职业典型的策略。|r\n\n|cffff0000左键点击显示或隐藏策略手册|r\n|cf9999999(执行命令: 系统)|r",
+                master = "策略手册|cffffffff\n在策略手册中你会找到该职业典型的策略。|r",
                 rshadow =
                     "暗影抗性|cffffffff\n" ..
                     "启用暗影抗性策略。\n" ..
@@ -1404,7 +1072,7 @@ MultiBot.languages.zhCN = {
             incompheader = "** 未完成任务 **",
             incompleted = "未完成任务\n|cffffffff此按钮可让你向单个或所有机器人请求未完成任务列表。\n\n|cffff0000左键：询问目标机器人或整个队伍|r",
             incomplist = "当前机器人任务列表",
-            main = "打开任务菜单\n|cffffffff该按钮打开任务菜单。\n\n|cffff0000左键点击打开|r\n|cff999999（执行顺序：系统）|r",
+            main = "打开任务菜单\n|cffffffff该按钮打开任务菜单。|r",
             master =
                 "任务控制\n" ..
                 "|cffffffff此控件显示当前任务列表。\n" ..
@@ -1483,12 +1151,7 @@ MultiBot.languages.zhCN = {
                     "\n" ..
                     "|cffff0000左键单击以启用或禁用DPS辅助|r\n" ..
                     "|cf9999999(执行命令: 机器人)|r",
-                master =
-                    "DPS控制|cffffffff\n" ..
-                    "在DPS控制中，您可以找到通用的DPS策略。|r\n" ..
-                    "\n" ..
-                    "|cffff0000左键单击以显示或隐藏DPS控制|r\n" ..
-                    "|cf9999999(执行命令: 机器人)|r",
+                master = "DPS控制|cffffffff\n在DPS控制中，您可以找到通用的DPS策略。|r",
                 stealth =
                     "潜行|cffffffff\n" ..
                     "尽可能保持潜行，并优先使用潜行起手。\n" ..
@@ -1696,8 +1359,7 @@ MultiBot.languages.zhCN = {
                     "\n" ..
                     "|cffff0000左键点击以启用或禁用治疗者-DPS|r\n" ..
                     "|cf9999999(执行顺序: Bot)|r",
-                master =
-                    "DPS控制|cffffffff\n使用此控制单元可以设置通用的DPS策略。|r\n\n|cffff0000左键点击显示或隐藏DPS控制|r\n|cf9999999(执行命令: 机器人)|r"
+                master = "DPS控制|cffffffff\n使用此控制单元可以设置通用的DPS策略。|r"
             },
             playbook = {
                 caster =
@@ -1715,7 +1377,7 @@ MultiBot.languages.zhCN = {
                     "\n" ..
                     "|cffff0000左键点击以启用或禁用净化|r\n" ..
                     "|cf9999999(执行顺序: Bot)|r",
-                master = "策略手册|cffffffff\n在策略手册中你会找到该职业典型的策略。|r\n\n|cffff0000左键点击显示或隐藏策略手册|r\n|cf9999999(执行命令: 系统)|r",
+                master = "策略手册|cffffffff\n在策略手册中你会找到该职业典型的策略。|r",
                 melee =
                     "近战|cffffffff\n" ..
                     "允许萨满在战斗中使用近战攻击。\n" ..
@@ -1727,6 +1389,10 @@ MultiBot.languages.zhCN = {
             }
         },
         sliders = {
+            automatic = "自动",
+            language = "语言",
+            reload = "为此游戏需要重新加载界面。现在吗？",
+            size = "工具条大小 (%)",
             burst = "最大突发数",
             frametitle = "MultiBot — 选项",
             invite = "邀请循环间隔",
@@ -1743,15 +1409,6 @@ MultiBot.languages.zhCN = {
                 "\n" ..
                 "|cffff0000左键单击执行团队召唤|r\n" ..
                 "|cff999999(执行命令: 团队, 队伍)|r"
-        },
-        tanker = {
-            master =
-                "坦克攻击\n" ..
-                "|cffffffff按此按钮坦克开始攻击你的目标。\n" ..
-                "执行命令时显示命令的接收者。|r\n" ..
-                "\n" ..
-                "|cffff0000左键点击执行 坦克攻击|r\n" ..
-                "|cff999999(执行命令: 团队, 小队)|r"
         },
         unit = {
             button =
@@ -1770,43 +1427,21 @@ MultiBot.languages.zhCN = {
         },
         units = {
             actives = "团队筛选器\n|cffffffff显示活动团队。|r\n\n|cffff0000左键单击选择活动团队|r\n|cff999999(执行命令: 系统)|r",
-            alliance =
-                "登录/登出所有 PlayerBot\n" ..
-                "|cffffffff登录或登出你有权限访问的所有 PlayerBot。\n" ..
-                "根据 PlayerBot 的总数量，此功能可能需要一些时间来填充每个 PlayerBot 的按钮栏。\n" ..
-                "\n" ..
-                "|cffff0000左键点击：登录所有 PlayerBot|r\n" ..
-                "|cff999999（执行者：系统）|r\n" ..
-                "\n" ..
-                "|cffff0000右键点击：登出所有 PlayerBot|r\n" ..
-                "|cff999999（执行者：系统）|r",
+            loginall =
+                "登录所有机器人\n|cffffffff你账号中的所有角色。需要一点时间。|r",
+            logoutall =
+                "登出所有机器人\n|cffffffff你的所有机器人都会离开游戏。|r",
             deathknight = "职业筛选器\n|cffffffff将单位筛选为死亡骑士。|r\n\n|cffff0000左键单击筛选死亡骑士|r\n|cff999999(执行命令: 系统)|r",
             druid = "职业筛选器\n|cffffffff将单位筛选为德鲁伊。|r\n\n|cffff0000左键单击筛选德鲁伊|r\n|cff999999(执行命令: 系统)|r",
             favorites = "名册筛选\n|cffffffff仅显示你标记为收藏的机器人。|r\n\n|cffff0000左键点击以激活|r\n|cff999999(执行者: 系统)|r",
-            filter =
-                "职业筛选器\n" ..
-                "|cffffffff通过职业筛选器你可以根据职业来过滤单位。|r\n" ..
-                "\n" ..
-                "|cffff0000左键单击显示或隐藏选项|r\n" ..
-                "|cff999999(执行命令: 系统)|r\n" ..
-                "\n" ..
-                "|cffff0000右键单击重置筛选器|r\n" ..
-                "|cff999999(执行命令: 系统)|r",
+            filter = "职业筛选器\n|cffffffff通过职业筛选器你可以根据职业来过滤单位。|r",
             friends =
                 "团队筛选器\n|cffffffff显示好友团队。\n好友团队不会显示你的角色或公会成员。|r\n\n|cffff0000左键单击选择好友团队|r\n|cff999999(执行命令: 系统)|r",
             hunter = "职业筛选器\n|cffffffff将单位筛选为猎人。|r\n\n|cffff0000左键单击筛选猎人|r\n|cff999999(执行命令: 系统)|r",
             invite =
                 "邀请控制\n" ..
                 "|cffffffff使用此控制可以自动填充你的队伍。\n" ..
-                "左侧按钮用于 '组队邀请'，右侧按钮用于 '团队邀请'。\n" ..
-                "此外，右键点击此按钮将一次性移除所有机器人。\n" ..
-                "意思是，如果你不在队伍中，所有机器人将会被添加，否则它们将被移除。|r\n" ..
-                "\n" ..
-                "|cffff0000左键单击显示或隐藏控制|r\n" ..
-                "|cff999999(执行命令: 系统)|r\n" ..
-                "\n" ..
-                "|cffff0000右键点击移除所有机器人|r\n" ..
-                "|cff999999(执行命令: 系统)|r",
+                "左侧按钮用于 '组队邀请'，右侧按钮用于 '团队邀请'。|r",
             inviteParty5 =
                 "五人组\n" ..
                 "|cffffffff使用此按钮可以填充你的队伍。\n" ..
@@ -1843,14 +1478,7 @@ MultiBot.languages.zhCN = {
             master =
                 "单位控制\n" ..
                 "|cffffffff在这个控制中，你会找到你的玩家机器人。\n" ..
-                "每个按钮代表你的一个角色、公会成员或好友。\n" ..
-                "执行命令时显示命令的接收者。|r\n" ..
-                "\n" ..
-                "|cffff0000左键单击显示或隐藏单位|r\n" ..
-                "|cff999999(执行命令: 系统)|r\n" ..
-                "\n" ..
-                "|cffff0000右击刷新名单|r\n" ..
-                "|cff999999(执行命令: 系统)|r",
+                "每个按钮代表你的一个角色、公会成员或好友。|r",
             members = "团队筛选器\n|cffffffff显示公会团队。\n公会团队不会显示你的角色。|r\n\n|cffff0000左键单击选择公会团队|r\n|cff999999(执行命令: 系统)|r",
             none = "职业筛选器\n|cffffffff移除单位的职业筛选器。|r\n\n|cffff0000左键单击移除筛选器|r\n|cff999999(执行命令: 系统)|r",
             paladin = "职业筛选器\n|cffffffff将单位筛选为圣骑士。|r\n\n|cffff0000左键单击筛选圣骑士|r\n|cff999999(执行命令: 系统)|r",
@@ -1864,13 +1492,7 @@ MultiBot.languages.zhCN = {
             priest = "职业筛选器\n|cffffffff将单位筛选为牧师。|r\n\n|cffff0000左键单击筛选牧师|r\n|cff999999(执行命令: 系统)|r",
             pvpstatsmaster = "PvP统计\n|cffffffff发送PvP统计指令到…|r\n\n|cffff0000左键：询问目标机器人或整个队伍|r",
             rogue = "职业筛选器\n|cffffffff将单位筛选为潜行者。|r\n\n|cffff0000左键单击筛选潜行者|r\n|cff999999(执行命令: 系统)|r",
-            roster =
-                "团队筛选器\n" ..
-                "|cffffffff通过团队筛选器，你可以切换不同的团队。|r\n" ..
-                "\n" ..
-                "|cffff0000左键单击显示或隐藏选项|r\n" ..
-                "|cffff0000右键单击切换到活动名册|r\n" ..
-                "|cff999999(执行命令: 系统)|r",
+            roster = "团队筛选器\n|cffffffff通过团队筛选器，你可以切换不同的团队。|r",
             shaman = "职业筛选器\n|cffffffff将单位筛选为萨满祭司。|r\n\n|cffff0000左键单击筛选萨满祭司|r\n|cff999999(执行命令: 系统)|r",
             warlock = "职业筛选器\n|cffffffff将单位筛选为术士。|r\n\n|cffff0000左键单击筛选术士|r\n|cff999999(执行命令: 系统)|r",
             warrior = "职业筛选器\n|cffffffff将单位筛选为战士。|r\n\n|cffff0000左键单击筛选战士|r\n|cff999999(执行命令: 系统)|r"
@@ -1898,14 +1520,7 @@ MultiBot.languages.zhCN = {
                 doom = "末日诅咒|cffffffff|r\n\n|cffff0000左键点击施放此诅咒。|r\n|cff999999(执行顺序：机器人)|r",
                 elements = "元素诅咒|cffffffff|r\n\n|cffff0000左键点击施放此诅咒。|r\n|cff999999(执行顺序：机器人)|r",
                 exhaustion = "疲劳诅咒|cffffffff|r\n\n|cffff0000左键点击施放此诅咒。|r\n|cff999999(执行顺序：机器人)|r",
-                master =
-                    "诅咒选择|cffffffff\n" ..
-                    "此控件用于选择要施放的诅咒。|r\n" ..
-                    "\n" ..
-                    "|cffff0000左键点击打开诅咒菜单\n" ..
-                    "并选择机器人将施放的诅咒。\n" ..
-                    "当前激活的诅咒以灰色显示。|r\n" ..
-                    "|cff999999(执行顺序：机器人)|r",
+                master = "诅咒选择|cffffffff\n此控件用于选择要施放的诅咒。|r",
                 tongues = "语言诅咒|cffffffff|r\n\n|cffff0000左键点击施放此诅咒。|r\n|cff999999(执行顺序：机器人)|r",
                 weakness = "虚弱诅咒|cffffffff|r\n\n|cffff0000左键点击施放此诅咒。|r\n|cff999999(执行顺序：机器人)|r"
             },
@@ -1926,8 +1541,7 @@ MultiBot.languages.zhCN = {
                     "\n" ..
                     "|cffff0000左键点击启用或禁用DPS辅助|r\n" ..
                     "|cf9999999(执行命令: 机器人)|r",
-                master =
-                    "DPS控制|cffffffff\n使用此控制单元可以设置通用的DPS策略。|r\n\n|cffff0000左键点击显示或隐藏DPS控制|r\n|cf9999999(执行命令: 机器人)|r",
+                master = "DPS控制|cffffffff\n使用此控制单元可以设置通用的DPS策略。|r",
                 metamelee =
                     "近战形态|cffffffff\n" ..
                     "启用术士的“近战形态”战斗策略。\n" ..
@@ -1943,8 +1557,7 @@ MultiBot.languages.zhCN = {
                 felguard = "地狱守卫|cffffffff\n召唤地狱守卫|r\n\n|cffff0000左键点击召唤|r\n|cff999999(执行顺序：机器人)|r",
                 felhunter = "地狱猎犬|cffffffff\n召唤地狱猎犬|r\n\n|cffff0000左键点击召唤|r\n|cff999999(执行顺序：机器人)|r",
                 imp = "小鬼|cffffffff\n召唤小鬼|r\n\n|cffff0000左键点击召唤|r\n|cff999999(执行顺序：机器人)|r",
-                master =
-                    "宠物选择|cffffffff\n选择机器人应召唤的恶魔。|r\n\n|cffff0000左键点击应用|r\n|cffff0000右键点击移除|r\n|cff999999(执行顺序：机器人)|r",
+                master = "宠物选择|cffffffff\n选择机器人应召唤的恶魔。|r",
                 succubus = "魅魔|cffffffff\n召唤魅魔|r\n\n|cffff0000左键点击召唤|r\n|cff999999(执行顺序：机器人)|r",
                 voidwalker = "虚空行者|cffffffff\n召唤虚空行者|r\n\n|cffff0000左键点击召唤|r\n|cff999999(执行顺序：机器人)|r"
             },
@@ -1963,7 +1576,7 @@ MultiBot.languages.zhCN = {
                     "|cffff0000左键点击启用|r\n" ..
                     "|cffff0000再次点击关闭|r\n" ..
                     "|cff999999（执行顺序：机器人）|r",
-                masterbutton = "灵魂石菜单（NC）|cffffffff\n选择哪个机器人施放灵魂石。|r\n\n|cffff0000左键点击打开菜单|r\n|cff999999（执行顺序：机器人）|r",
+                masterbutton = "灵魂石菜单（NC）|cffffffff\n选择哪个机器人施放灵魂石。|r",
                 self =
                     "自身|cffffffff\n" ..
                     "机器人将在自己身上施放灵魂石（非战斗策略）|r\n" ..
@@ -1987,7 +1600,7 @@ MultiBot.languages.zhCN = {
                     "|cffff0000左键点击以应用|r\n" ..
                     "|cffff0000再次左键点击以移除|r\n" ..
                     "|cff999999（执行顺序：机器人）|r",
-                master = "武器魔石选择|cffffffff\n选择机器人将使用哪种武器魔石。|r\n\n|cffff0000左键点击打开菜单|r\n|cff999999（执行顺序：机器人）|r",
+                master = "武器魔石选择|cffffffff\n选择机器人将使用哪种武器魔石。|r",
                 spellstone =
                     "法术石|cffffffff\n" ..
                     "应用法术石（非战斗策略）|r\n" ..
@@ -2024,8 +1637,7 @@ MultiBot.languages.zhCN = {
                     "\n" ..
                     "|cffff0000左键点击启用或禁用DPS辅助|r\n" ..
                     "|cf9999999(执行命令: 机器人)|r",
-                master =
-                    "DPS控制|cffffffff\n使用此控制单元可以设置通用的DPS策略。|r\n\n|cffff0000左键点击显示或隐藏DPS控制|r\n|cf9999999(执行命令: 机器人)|r"
+                master = "DPS控制|cffffffff\n使用此控制单元可以设置通用的DPS策略。|r"
             }
         }
     }

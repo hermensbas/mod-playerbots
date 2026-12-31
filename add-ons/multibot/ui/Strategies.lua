@@ -1,4 +1,6 @@
 -- What the bar of a bot has for each class, from right to left.
+MultiBot.whenReady(function()
+
 local tips = MultiBot.text.tips
 local Controls = MultiBot.Controls
 local toggle, choice, order, menu = Controls.toggle, Controls.choice, Controls.order, Controls.menu
@@ -273,3 +275,5 @@ MultiBot.commonStrategies = {
         order("inv_misc_coin_17", ask.auction, "auction"),
         order("inv_letter_15", ask.mail, "mail ?"))
 }
+
+end)

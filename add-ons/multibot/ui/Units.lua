@@ -1,4 +1,6 @@
 -- UNITS: the list of bots above the bar, with a page of ten rows. A bot in the group is lit and has its own bar.
+MultiBot.whenReady(function()
+
 local tips = MultiBot.text.tips
 local ROWS = 10
 
@@ -36,6 +38,14 @@ local function getTip(bot)
     return title .. MultiBot.fill(tips.unit.button, "NAME", bot.name)
 end
 
+-- The own character has a robot: with a click the server plays it. A bot has the icon of its class.
+local function getIcon(bot)
+    if bot.name == UnitName("player") then
+        return "inv_misc_head_clockworkgnome_01"
+    end
+    return MultiBot.icon("class_" .. string.lower(bot.class))
+end
+
 local function showRow(i, bot)
     local row = frame.buttons[i]
     row:setShown(bot ~= nil)
@@ -45,14 +55,14 @@ local function showRow(i, bot)
 
     row.bot = bot
     row.tip = getTip(bot)
-    row:setIcon(MultiBot.icon("class_" .. string.lower(bot.class)))
+    row:setIcon(getIcon(bot))
     row:setLit(bot:isInGroup())
 
     if bot:isInGroup() and not closed[bot.name] then
         bars[bot.name] = bars[bot.name] or MultiBot.newBotBar(frame, bot)
         bars[bot.name]:setPlace(-34, 34 * (i - 1) + 2)
-        bars[bot.name]:refresh()
         bars[bot.name]:Show()
+        Units:refreshBar(bot)
     end
 end
 
@@ -72,8 +82,9 @@ function Units:refresh()
 end
 
 function Units:refreshBar(bot)
-    if bars[bot.name] then
-        bars[bot.name]:refresh()
+    local bar = bars[bot.name]
+    if bar and bar:IsVisible() then
+        bar:refresh()
     end
 end
 
@@ -117,14 +128,14 @@ local function readAgain()
     MultiBot.after(1.5, readGuildAndFriends)
     MultiBot.Bots.askRoster()
     for _, bot in ipairs(MultiBot.Bots:getRoster("actives")) do
-        bot:ask()
+        bot.isAsked = false
     end
 end
 
 -- BUTTONS ABOVE THE LIST --
 
--- A button with a row of choices to its left: { icon, tip, onClick }.
-local function addChoices(key, y, icon, tip, choices)
+-- A button with a row of choices to its left: { icon, tip, onClick }. onLeft, leftTip: see Button:setMenu.
+local function addChoices(key, y, icon, tip, choices, onLeft, leftTip)
     local row = control:addFrame(key, -30, y + 2, 24)
     row:Hide()
     for i, choice in ipairs(choices) do
@@ -133,7 +144,7 @@ local function addChoices(key, y, icon, tip, choices)
             choice[3](choice[1])
         end)
     end
-    return control:addButton(key, 0, y, icon, tip, function() row:toggle() end)
+    control:addButton(key, 0, y, icon, tip):setMenu(row, onLeft, leftTip)
 end
 
 local function setClass(name, icon)
@@ -160,7 +171,7 @@ local function addFilter()
         local icon = MultiBot.icon("filter_" .. string.lower(name))
         table.insert(choices, { icon, tips.units[string.lower(name)], function() setClass(name, icon) end })
     end
-    addChoices("Filter", 0, all, tips.units.filter, choices).onRight = function() setClass(nil, all) end
+    addChoices("Filter", 0, all, tips.units.filter, choices, choices[1][3], tips.left.filter)
 end
 
 local function addRosters()
@@ -172,7 +183,7 @@ local function addRosters()
         end
         table.insert(choices, { icon, tips.units[name], function() setRoster(name, icon) end })
     end
-    addChoices("Roster", 30, choices[1][1], tips.units.roster, choices).onRight = choices[2][3]
+    addChoices("Roster", 30, choices[1][1], tips.units.roster, choices, choices[2][3], tips.left.roster)
 end
 
 -- Logs in bots of the list until the group has this size.
@@ -189,23 +200,25 @@ local function addInvite()
             function() fillGroup(size) end
         })
     end
-    addChoices("Invite", 60, MultiBot.icon("invite"), tips.units.invite, choices).onRight = function()
-        MultiBot.command(".playerbot bot " .. (MultiBot.Bots:getGroupSize() == 1 and "add" or "remove") .. " *")
-    end
+    addChoices("Invite", 60, MultiBot.icon("invite"), tips.units.invite, choices)
 end
 
--- All characters of the account: log in or log out.
+-- All characters of the account: log in or log out. They stand between the scroll and the first bot. The list begins above
+-- the slots of the other buttons, because the bar of a bot would cover those.
 local function addAll()
     local banner = UnitFactionGroup("player") == "Horde" and "orc" or "human"
-    control:addButton("All", 0, 90, "inv_misc_tournaments_banner_" .. banner, tips.units.alliance,
-        function() MultiBot.command(".playerbot bot add *") end,
+    local all = frame:addFrame("All", -2, -30, 28)
+    all:addButton("LogIn", 0, 0, "inv_misc_tournaments_banner_" .. banner, tips.units.loginall,
+        function() MultiBot.command(".playerbot bot add *") end)
+    all:addButton("LogOut", -34, 0, "Interface\\Buttons\\UI-GroupLoot-Pass-Up", tips.units.logoutall,
         function() MultiBot.command(".playerbot bot remove *") end)
 end
 
 -- Adds the list to the bar of the add-on.
 function Units:addTo(bar)
-    frame = bar:addFrame("Units", -40, 72, 32)
+    frame = bar:addFrame("Units", 0, 64, 32)
     frame:Hide()
+    frame:SetScript("OnShow", function() Units:refresh() end)
     for i = 1, ROWS do
         frame:addButton(i, 0, 34 * (i - 1), nil, nil, onLeft, onRight)
     end
@@ -216,8 +229,10 @@ function Units:addTo(bar)
     addInvite()
     addAll()
 
-    local place = control:addFrame("Pages", 0, 122, 28, 80, 20)
+    local place = control:addFrame("Pages", 0, 92, 28, 80, 20)
     pages = MultiBot.newPages(place, -60, 0, 0, 4, 0, ROWS, showRows)
 
-    bar:addButton("Units", -38, 0, "inv_scroll_04", tips.units.master, function() frame:toggle() end, readAgain)
+    bar:addButton("Units", 0, 0, "inv_scroll_04", tips.units.master):setMenu(frame, readAgain, tips.left.units)
 end
+
+end)

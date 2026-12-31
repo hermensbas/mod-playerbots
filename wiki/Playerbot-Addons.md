@@ -8,7 +8,39 @@ It comes with the bots, in the folder [`add-ons/multibot`](../add-ons/multibot/R
 
 1. Copy that folder to `Interface\AddOns` in the folder of your game, and name it `MultiBot`.
 2. Start the game. At the character screen, *AddOns* shows MultiBot.
-3. In the game: click on the scroll in the bar for your bots. Hold the mouse on a button to read what it does.
+3. In the game: hold the mouse on a button to read what it does.
+
+**How the clicks work**
+
+```
+ the menu is open                the menu is closed
+
+    [ Guard  ]
+    [ Stay   ] <- Right-Click
+    [ Follow ]
+    [ Stay   ]                      [ Stay   ] <- Left-Click: they stay
+    [ Orders ]                      [ Orders ]
+```
+
+- **Right-Click on a button** opens its menu. **Left-Click in the menu** does something.
+- **Right-Click in the menu** keeps that thing above the button. From then on one Left-Click is enough.
+
+**What you can do with it**
+
+| Button | What |
+|---|---|
+| Raid icons | Puts a skull, a moon and so on on your target, and tells the group what to do with it. Right-Click on an icon: write your own order |
+| Attack, flee, orders, formation, summon | For everybody, or only for tanks, healers ... |
+| Scroll | Your bots. Left-Click on a bot: logs it in, or opens its own buttons. Right-Click: logs it out |
+| Group, equipment, loot, quests | Drink, repair, who takes what, take and share quests |
+| New bots | Makes a bot of a class |
+| Question mark | For a game master: shows what the server and the bots do, and why |
+| Gear | Raid planner, stats, options. Drag it with the right mouse button to move the bar |
+
+The language, the size and more: in the options of the game, *Interface*, *AddOns*, *MultiBot*. Everything else is in
+[its own page](../add-ons/multibot/README.md).
+
+**A newer version?** Close the game, delete the old folder, and copy the new one. Do it each time you update the server.
 
 **You had another MultiBot?** Delete its folder first. The original is by [Macx-Lio](https://github.com/Macx-Lio/MultiBot). Ours is made
 from it, for the commands of our bots.

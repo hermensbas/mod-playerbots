@@ -1,4 +1,6 @@
 -- RAID PLANNER: puts known characters in the eight groups of a raid, and makes that raid.
+MultiBot.whenReady(function()
+
 local tips, info = MultiBot.text.tips, MultiBot.text.info
 local GROUPS, GROUP_SIZE = 8, 5
 local CARDS_PER_PAGE = 11
@@ -391,7 +393,13 @@ function Planner:refresh()
     end
 end
 
-Planner:SetScript("OnShow", function() Planner:refresh() end)
+-- The bots tell who they are when the window opens.
+Planner:SetScript("OnShow", function()
+    Planner:refresh()
+    for _, bot in ipairs(MultiBot.Bots:getRoster("actives")) do
+        bot:tell("who")
+    end
+end)
 
 -- BUTTONS --
 
@@ -429,3 +437,5 @@ for i, by in ipairs({ "score", "level", "class" }) do
     end)
     addTip(button, tips.raidus[by])
 end
+
+end)

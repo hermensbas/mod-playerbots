@@ -1,4 +1,6 @@
 -- STATS: money, bags, repair and experience of the bots in the party.
+MultiBot.whenReady(function()
+
 local tips, info = MultiBot.text.tips, MultiBot.text.info
 local TOP_LEVEL = 80
 
@@ -89,3 +91,5 @@ function Stats:read(bot, text)
     end
     return true
 end
+
+end)

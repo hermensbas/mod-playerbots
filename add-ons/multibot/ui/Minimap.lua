@@ -1,4 +1,6 @@
 -- MINIMAP BUTTON: Left-Click shows or hides the add-on, Right-Click opens the options.
+MultiBot.whenReady(function()
+
 local info = MultiBot.text.info
 local RADIUS = 80
 
@@ -62,3 +64,5 @@ function MultiBot.showMinimapButton()
         button:Show()
     end
 end
+
+end)

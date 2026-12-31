@@ -1,5 +1,7 @@
 -- The settings of the panel in the interface options, in this order. Saved for each character.
 local Settings = {
+    { name = "size", min = 50, max = 150, default = 85, -- of the bar, in percent
+        apply = function() MultiBot.applySize() end },
     { name = "stats", min = 5, max = 300, default = 45 }, -- seconds between two questions for the stats
     { name = "invite", min = 1, max = 60, default = 5 },  -- seconds between two bots that log in
     { name = "rate", min = 1, max = 20, default = 5 },    -- messages per second

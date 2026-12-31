@@ -1,4 +1,5 @@
 MultiBot.languages.enUS = {
+    name = "English", -- in Latin letters: not every client can show the others
     info = {
         builds = "Talent builds of NAME",
         buttonoptions = "|cffff0000Right-click: options|r",
@@ -7,7 +8,7 @@ MultiBot.languages.enUS = {
             "Hide or show the MultiBot minimap button.\n(Left-click: toggle UI, Right-click: open options)",
         buttontoggle = "|cff00ff00Left-click: toggle UI|r",
         classes = "Classes don't match.",
-        group = "I neither am in a Raid nor in a Party.",
+        group = "You are not in a group, so no bot hears you.",
         hunterpetcreaturelist = "Pets List by Name",
         hunterpetid = "Pet ID",
         hunterpetnewname = "New pet name",
@@ -18,13 +19,11 @@ MultiBot.languages.enUS = {
         itemsellalert = "I cant sell this Item.",
         keydestroyalert = "I will not sell Keys.",
         levels = "Levels don't match.",
-        location = "has no Location stored within.",
         macro = "I already have the maximum number of private macros.",
         nothing = "Nothing is saved in this Slot.",
         reward = "Select Rewards",
         spellbook = "NAME's Spellbook",
-        target = "I don't have a target.",
-        teleport = "will teleport you to 'MAP - ZONE'",
+        target = "You have no target.",
         wait = "Bot invitation is in progress. Please wait.",
         glyphs = {
             Major = "Major glyph",
@@ -95,6 +94,18 @@ MultiBot.languages.enUS = {
         }
     },
     tips = {
+        menu = "|cffff0000Right-click: menu|r",
+        default = "|cffff0000Right-click: always show it|r",
+        left = {
+            default = "|cffff0000Left-click: NAME|r",
+            attack = "|cffff0000Left-click: everybody attacks your target|r",
+            flee = "|cffff0000Left-click: everybody flees|r",
+            orders = "|cffff0000Left-click: the bots follow you|r",
+            formation = "|cffff0000Left-click: the bots tell their formation|r",
+            units = "|cffff0000Left-click: asks all bots again|r",
+            filter = "|cffff0000Left-click: all classes|r",
+            roster = "|cffff0000Left-click: the bots of your group|r"
+        },
         follow =
             "Follow\n" ..
             "|cffffffffBots follow the player.\n" ..
@@ -153,87 +164,33 @@ MultiBot.languages.enUS = {
                 "|cffffffffAll DPS attack your Target.|r\n" ..
                 "\n" ..
                 "|cffff0000Left-click to activate|r\n" ..
-                "|cff999999(Executed by: Raid, Party)|r\n" ..
-                "\n" ..
-                "|cffff0000Right-click to set as default action|r\n" ..
-                "|cff999999(Executed by: System)|r",
+                "|cff999999(Executed by: Raid, Party)|r",
             healer =
                 "Healer Attack\n" ..
                 "|cffffffffAll Healers attack your Target.|r\n" ..
                 "\n" ..
                 "|cffff0000Left-click to activate|r\n" ..
-                "|cff999999(Executed by: Raid, Party)|r\n" ..
-                "\n" ..
-                "|cffff0000Right-click to set as default action|r\n" ..
-                "|cff999999(Executed by: System)|r",
-            icon = "Attack the icon\n|cffffffffThe group attacks the enemy with the raid icon.|r",
-            master =
-                "Attack Main Menu\n" ..
-                "|cffffffffVarious attack commands\n" ..
-                "Right-click the Options to set a new default action.\n" ..
-                "|cffff0000Left-click to activate the default action|r\n" ..
-                "|cff999999(Executed by: Raid, Party)|r\n" ..
-                "\n" ..
-                "|cffff0000Right-click to show or hide the Options|r\n" ..
-                "|cff999999(Executed by: System)|r",
+                "|cff999999(Executed by: Raid, Party)|r",
+            master = "Attack Main Menu\n|cffffffffEverybody, or only one role.|r",
             melee =
                 "Melee Attack\n" ..
                 "|cffffffffAll melee attackers attack your Target.|r\n" ..
                 "\n" ..
                 "|cffff0000Left-click to activate|r\n" ..
-                "|cff999999(Executed by: Raid, Party)|r\n" ..
-                "\n" ..
-                "|cffff0000Right-click to set as default action|r\n" ..
-                "|cff999999(Executed by: System)|r",
+                "|cff999999(Executed by: Raid, Party)|r",
             pull = "Pull\n|cffffffffA tank pulls your target.|r",
             ranged =
                 "Ranged Attack\n" ..
                 "|cffffffffAll ranged attackers attack your Target.|r\n" ..
                 "\n" ..
                 "|cffff0000Left-click to activate|r\n" ..
-                "|cff999999(Executed by: Raid, Party)|r\n" ..
-                "\n" ..
-                "|cffff0000Right-click to set as default action|r\n" ..
-                "|cff999999(Executed by: System)|r",
+                "|cff999999(Executed by: Raid, Party)|r",
             tank =
                 "Tank Attack\n" ..
                 "|cffffffffControls how Tanks attack.|r\n" ..
                 "\n" ..
                 "|cffff0000Left-click to activate|r\n" ..
-                "|cff999999(Executed by: Raid, Party)|r\n" ..
-                "\n" ..
-                "|cffff0000Right-click to set as default action|r\n" ..
-                "|cff999999(Executed by: System)|r"
-        },
-        beast = {
-            call =
-                "Summon Hunter Pet\n" ..
-                "|cffffffff|cffff0000Left-click to activate|r\n" ..
-                "|cff999999(Executed by: Target, Raid, Party)|r",
-            feed =
-                "Feed Hunter Pet\n" ..
-                "|cffffffff|cffff0000Left-click to activate|r\n" ..
-                "|cff999999(Executed by: Target, Raid, Party)|r",
-            heal =
-                "Heal Hunter Pet\n" ..
-                "|cffffffff|cffff0000Left-click to activate|r\n" ..
-                "|cff999999(Executed by: Target, Raid, Party)|r",
-            master =
-                "NPC-Beastmaster Main Menu\n" ..
-                "|cffffffffControls for the NPC-Beastmaster module for Azerothcore\n" ..
-                "The NPC-Beastmaster module allows any Character and Class to have Hunter Pets and Pet Commands.\n" ..
-                "Learn all necessary spells and commands from the White Fang NPC.\n" ..
-                "White Fang is placed into the World by the GameMaster.\n" ..
-                "|cffff0000Left-click to show or hide the Options|r\n" ..
-                "|cff999999(Executed by: System)|r",
-            release =
-                "Dismiss Hunter Pet\n" ..
-                "|cffffffff|cffff0000Left-click to activate|r\n" ..
-                "|cff999999(Executed by: Target, Raid, Party)|r",
-            revive =
-                "Revive Hunter Pet\n" ..
-                "|cffffffff|cffff0000Left-click to activate|r\n" ..
-                "|cff999999(Executed by: Target, Raid, Party)|r"
+                "|cff999999(Executed by: Raid, Party)|r"
         },
         creator = {
             deathknight =
@@ -262,24 +219,27 @@ MultiBot.languages.enUS = {
                 "This function will not work on any Bots on the Bot Roster or Guild Roster, because their Equipment will be overwritten.|r\n" ..
                 "\n" ..
                 "|cffff0000Left-click to Auto-Initialize your Target|r\n" ..
-                "|cff999999(Executed by: Target)|r\n" ..
+                "|cff999999(Executed by: Target)|r",
+            initgroup =
+                "Auto-Initialize your group\n" ..
+                "|cffffffffAuto-Initialize your Target, Raid, or Party.\n" ..
+                "This function will not work on any Bots on the Bot Roster or Guild Roster, because their Equipment will be overwritten.|r\n" ..
                 "\n" ..
-                "|cffff0000Right-click to Auto-Initialize your Group|r\n" ..
+                "|cffff0000Left-click to Auto-Initialize your Group|r\n" ..
                 "|cff999999(Executed by: Raid, Party)|r",
+            initquestion = "Give the bots of your group new equipment?",
             inspect =
                 "Inspect Target\n" ..
                 "|cffffffffOpens the Inspect window of your Target.|r\n" ..
                 "\n" ..
                 "|cffff0000Left-click to open Inspect window|r\n" ..
                 "|cff999999(Executed by: Target)|r",
-            mage = "Create Shaman RandomBot\n|cffffffff\n\n|cffff0000Left-Click to create one with a random gender|r",
+            mage = "Create Mage RandomBot\n|cffffffff\n\n|cffff0000Left-Click to create one with a random gender|r",
             master =
                 "Creator Main Menu\n" ..
                 "|cffffffffCreate RandomBots by Class. Default Limit is 40 Bots per account.\n" ..
                 "There is no command to delete them after use,\n" ..
-                "so invite them to your Friend List to use them again.\n" ..
-                "|cffff0000Left-click to show or hide the Options|r\n" ..
-                "|cff999999(Executed by: System)|r",
+                "so invite them to your Friend List to use them again.|r",
             paladin =
                 "Create Paladin RandomBot\n|cffffffff\n\n|cffff0000Left-Click to create one with a random gender|r",
             priest =
@@ -327,12 +287,7 @@ MultiBot.languages.enUS = {
                     "\n" ..
                     "|cffff0000Left-Click to enable or disable Frost-AOE|r\n" ..
                     "|cf9999999(Executed by: Bot)|r",
-                master =
-                    "DPS Control|cffffffff\n" ..
-                    "Controls Death Knight DPS strategy.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to show or hide|r\n" ..
-                    "|cf9999999(Executed by: Bot)|r",
+                master = "DPS Control|cffffffff\nControls Death Knight DPS strategy.|r",
                 unholyAoe =
                     "UNHOLY-AOE|cffffffff\n" ..
                     "Enables the Unholy AOE strategy.\n" ..
@@ -357,13 +312,7 @@ MultiBot.languages.enUS = {
                     "|cff999999(Executed by: Bot)|r",
                 master =
                     "Specialization Control|cffffffff\n" ..
-                    "Allows choosing, enabling, or disabling a Death Knight's specialization.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to show or hide Options|r\n" ..
-                    "|cff999999(Executed by: System)|r\n" ..
-                    "\n" ..
-                    "|cffff0000Right-click to toggle the default specialization.|r\n" ..
-                    "|cff999999(Executed by: Bot)|r",
+                    "Allows choosing, enabling, or disabling a Death Knight's specialization.|r",
                 unholy =
                     "Unholy|cffffffff\n" ..
                     "Activates Unholy Specialization.|r\n" ..
@@ -371,6 +320,41 @@ MultiBot.languages.enUS = {
                     "|cffff0000Left-click to activate|r\n" ..
                     "|cff999999(Executed by: Bot)|r"
             }
+        },
+        developer = {
+            auctions = "Show: ah\n|cffffffffThe auction house: what the bots sell and buy there.|r",
+            bot = "|cffffffffFor the targeted bot, or the whole group. It tells you in the chat.|r",
+            debug = "Debug: NAME",
+            distance = "Show: distance\n|cffffffffHow far your target is from you.|r",
+            everything = "Everything\n|cffffffffEach action, if it was possible, how important it is, and why. A lot of text.|r",
+            flight = "Flight\n|cffffffffIt takes a flight.|r",
+            force = "Force RPG: NAME",
+            gps = "Show: location\n|cffffffffWhere your target is, or you: map, zone and coordinates.|r",
+            info = "Show: server info\n|cffffffffPlayers, uptime, and how fast the server is.|r",
+            llm = "Language model\n|cffffffffThe whole answer of the AI chat.|r",
+            master = "Developer\n|cffffffffWhat you want to know. From left to right: the server, the travel nodes, what a bot tells, and what it does from now on.|r",
+            move = "Movement\n|cffffffffEach step on its way (straight, travel nodes, ship), and why it stops.|r",
+            nodes = "Travel: stats\n|cffffffffHow many there are, and their links.|r",
+            npc = "Visit\n|cffffffffIt walks from one NPC to the next.|r",
+            only =
+                "|cffffffffFrom now on ONLY this, until you click the lowest button. For the targeted bot, or the whole group.\n" ..
+                "It works on a bot that plays by itself, not on one that follows you.|r",
+            onlyOff = "Force RPG: off\n|cffffffffIt chooses for itself what it does.|r",
+            pvp = "Outdoor PvP\n|cffffffffIt fights for places in the open world.|r",
+            quests = "Quests\n|cffffffffWhen it takes, drops or finishes one, and what it has collected.|r",
+            questsShort = "Quests, short\n|cffffffffThe short one for quests: only when it takes, drops or finishes one.|r",
+            rpg = "RPG status\n|cffffffffWhat it does now, and where it goes.|r",
+            server = "|cffffffffOnly for a game master.|r",
+            showAll =
+                "Travel: show all\n" ..
+                "|cffffffffThe nodes and links of this zone, for a minute. In a battleground the ways of the bots.|r",
+            showLinks = "Travel: show links\n|cffffffffOnly the links of this zone, for a minute.|r",
+            showNodes = "Travel: show nodes\n|cffffffffOnly the nodes of this zone, for a minute.|r",
+            silent = "Debug: off\n|cffffffffIt stops telling you all this.|r",
+            spells = "Spells\n|cffffffffEach spell, and why it failed.|r",
+            stats = "Show: random bots\n|cffffffffHow many there are, what they do, and who has a problem.|r",
+            switch = "|cffff0000Left-click: on, and again: off|r",
+            zones = "Show: zones\n|cffffffffHow many bots there are in each zone.|r"
         },
         drink = {
             group =
@@ -436,12 +420,7 @@ MultiBot.languages.enUS = {
                     "\n" ..
                     "|cffff0000Left-Click to enable or disable Healer-DPS|r\n" ..
                     "|cff999999(Executed by: Bot)|r",
-                master =
-                    "Druid DPS Control|cffffffff\n" ..
-                    "Druid DPS strategies|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to show or hide DPS-Control|r\n" ..
-                    "|cf9999999(Executed by: Bot)|r",
+                master = "Druid DPS Control|cffffffff\nDruid DPS strategies|r",
                 offheal =
                     "Off-Heal|cffffffff\n" ..
                     "Switches from DPS to Off-Heal.\n" ..
@@ -477,12 +456,7 @@ MultiBot.languages.enUS = {
                     "\n" ..
                     "|cffff0000Left-click to toggle|r\n" ..
                     "|cf9999999(Executed by: Bot)|r",
-                master =
-                    "Druid Class Roles|cffffffff\n" ..
-                    "Contains typical Druid class roles.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to show or hide Class Roles|r\n" ..
-                    "|cf9999999(Executed by: System)|r"
+                master = "Druid Class Roles|cffffffff\nContains typical Druid class roles.|r"
             }
         },
         every = {
@@ -537,10 +511,7 @@ MultiBot.languages.enUS = {
             misc =
                 "Miscellaneous|cffffffff\n" ..
                 "Opens the menu of miscellaneous actions.\n" ..
-                "Includes: Wipe, Autogear, etc.|r\n" ..
-                "\n" ..
-                "|cffff0000Left-click to toggle this menu|r\n" ..
-                "|cff999999(Execution order: System)|r",
+                "Includes: Wipe, Autogear, etc.|r",
             pvparenapoints = "Arena Points",
             pvptitle = "MultiBot PvP Panel",
             save = "Save behaviour\n|cffffffffRemembers all its strategies under a name.|r",
@@ -606,64 +577,40 @@ MultiBot.languages.enUS = {
                 "|cffffffffAll DPS flee.|r\n" ..
                 "\n" ..
                 "|cffff0000Left-click to activate|r\n" ..
-                "|cff999999(Executed by: Raid, Party)|r\n" ..
-                "\n" ..
-                "|cffff0000Right-click to set as default action|r\n" ..
-                "|cff999999(Executed by: System)|r",
+                "|cff999999(Executed by: Raid, Party)|r",
             healer =
                 "Healer Flee\n" ..
                 "|cffffffffAll Healers flee.|r\n" ..
                 "\n" ..
                 "|cffff0000Left-click to activate|r\n" ..
-                "|cff999999(Executed by: Raid, Party)|r\n" ..
-                "\n" ..
-                "|cffff0000Right-click to set as default action|r\n" ..
-                "|cff999999(Executed by: System)|r",
+                "|cff999999(Executed by: Raid, Party)|r",
             master =
                 "Flee Main Menu\n" ..
-                "|cffffffffFlee commands (Bots run to the player while ignoring everything else)\n" ..
-                "Right-click the Options to set a new default action.\n" ..
-                "|cffff0000Left-click to activate the default action|r\n" ..
-                "|cff999999(Executed by: 'Target', Raid, Party)|r\n" ..
-                "\n" ..
-                "|cffff0000Right-click to show or hide the Options|r\n" ..
-                "|cff999999(Executed by: System)|r",
+                "|cffffffffFlee commands (Bots run to the player while ignoring everything else)|r",
             melee =
                 "Melee Flee\n" ..
                 "|cffffffffAll Melee attackers flee.|r\n" ..
                 "\n" ..
                 "|cffff0000Left-click to activate|r\n" ..
-                "|cff999999(Executed by: Raid, Party)|r\n" ..
-                "\n" ..
-                "|cffff0000Right-click to set as default action|r\n" ..
-                "|cff999999(Executed by: System)|r",
+                "|cff999999(Executed by: Raid, Party)|r",
             ranged =
                 "Ranged Flee\n" ..
                 "|cffffffffAll ranged attackers flee.|r\n" ..
                 "\n" ..
                 "|cffff0000Left-click to activate|r\n" ..
-                "|cff999999(Executed by: Raid, Party)|r\n" ..
-                "\n" ..
-                "|cffff0000Right-click to set as default action|r\n" ..
-                "|cff999999(Executed by: System)|r",
+                "|cff999999(Executed by: Raid, Party)|r",
             tank =
                 "Tank Flee\n" ..
                 "|cffffffffAll Tanks flee.|r\n" ..
                 "\n" ..
                 "|cffff0000Left-click to activate|r\n" ..
-                "|cff999999(Executed by: Raid, Party)|r\n" ..
-                "\n" ..
-                "|cffff0000Right-click to set as default action|r\n" ..
-                "|cff999999(Executed by: System)|r",
+                "|cff999999(Executed by: Raid, Party)|r",
             target =
                 "Target Flee\n" ..
                 "|cffffffffThe Target flees.|r\n" ..
                 "\n" ..
                 "|cffff0000Left-click to activate|r\n" ..
-                "|cff999999(Executed by: Target)|r\n" ..
-                "\n" ..
-                "|cffff0000Right-click to set as default action|r\n" ..
-                "|cff999999(Executed by: System)|r"
+                "|cff999999(Executed by: Target)|r"
         },
         format = {
             arrow =
@@ -697,14 +644,7 @@ MultiBot.languages.enUS = {
                 "\n" ..
                 "|cffff0000Left-click to select|r\n" ..
                 "|cff999999(Executed by: Raid, Party)|r",
-            master =
-                "Formation Main Menu\n" ..
-                "|cffffffffChange Bot formation.\n" ..
-                "|cffff0000Left-click to show or hide the Options|r\n" ..
-                "|cff999999(Executed by: System)|r\n" ..
-                "\n" ..
-                "|cffff0000Right-click to activate currently selected Formation|r\n" ..
-                "|cff999999(Executed by: Raid, Party)|r",
+            master = "Formation Main Menu\n|cffffffffChange Bot formation.|r",
             melee =
                 "Melee Formation\n" ..
                 "|cffffffffBots line up for melee fights, facing and aligned in your direction.|r\n" ..
@@ -732,75 +672,6 @@ MultiBot.languages.enUS = {
             spread = "Spread out\n|cffffffffThe bots keep 8 yards between each other.|r",
             together = "Together\n|cffffffffThe bots no longer keep a distance.|r"
         },
-        game = {
-            appear =
-                "Teleport to Player\n" ..
-                "|cffffffffTeleports you the position of the targeted Player or Bot.\n" ..
-                "Requires GameMaster rights.|r\n" ..
-                "\n" ..
-                "|cffff0000Left-click to activate|r\n" ..
-                "|cff999999(Executed by: Target)|r",
-            delsv =
-                "Delete Saved Variables\n" ..
-                "|cffffffffThis action will permanently erase all data from the MultiBot SavedVariables file (MultiBot.lua).\n" ..
-                "This action cannot be undone. Are you sure?|r\n" ..
-                "\n" ..
-                "|cffff0000Left-click to confirm|r\n" ..
-                "|cff999999(Executed at system level)|r",
-            delsvwarning =
-                "|cffff4444WARNING|r : you are about to delete ALL MultiBot saved data.\n" ..
-                "This action cannot be undone.\n" ..
-                "\n" ..
-                "Are you sure?",
-            iconos =
-                "Iconos\n" ..
-                "|cffffffffShows every Icon and its file Path.\n" ..
-                "|cffff0000Left-click to open or close the Iconos|r\n" ..
-                "|cff999999(Executed by: System)|r",
-            itemus =
-                "Itemus\n" ..
-                "|cffffffffContains every item in the game to give to anyone.\n" ..
-                "Target the Player or Bot, left-click the Item and it is generated for them.\n" ..
-                "Caution: not every Item can be generated; requires experimentation.\n" ..
-                "|cffff0000Left-click to open or close the Itemus|r\n" ..
-                "|cff999999(Executed by: System)|r",
-            master =
-                "GameMaster Main Menu\n" ..
-                "|cffffffffUseful GameMaster functions and utilities.\n" ..
-                "|cffff00ffRequires GameMaster rights.|r\n" ..
-                "\n" ..
-                "|cffff0000Left-click to show or hide the Options|r\n" ..
-                "|cff999999(Executed by: System)|r\n" ..
-                "\n" ..
-                "|cffff0000Right-click to close MultiBot|r\n" ..
-                "|cff999999(Executed by: System)|r",
-            memory =
-                "Memory-Gem\n" ..
-                "|cffffffffThis Memory-Gem ABOUT.\n" ..
-                "You need GameMaster-Rights to use this Button.|r\n" ..
-                "\n" ..
-                "|cffff0000Left-click to store or teleport to the Location|r\n" ..
-                "|cff999999(Executed by: Yourself)|r\n" ..
-                "\n" ..
-                "|cffff0000Right-click to forget the Location|r\n" ..
-                "|cff999999(Executed by: Yourself)|r",
-            necronet =
-                "Necro-Network\n" ..
-                "|cffffffffEnables or disables Necro-Network.\n" ..
-                "If Necro-Network is active you will find Graveyard buttons on the World Map.\n" ..
-                "With each Graveyard button you could teleport yourself to the corresponding Graveyard.\n" ..
-                "Requires GameMaster rights.|r\n" ..
-                "\n" ..
-                "|cffff0000Left-click to toggle|r\n" ..
-                "|cff999999(Executed by: System)|r",
-            summon =
-                "Summon\n" ..
-                "|cffffffffSummons a targeted Player or Bot to your position.\n" ..
-                "Requires GameMaster rights.|r\n" ..
-                "\n" ..
-                "|cffff0000Left-click to activate|r\n" ..
-                "|cff999999(Executed by: Target)|r"
-        },
         gear = {
             autogear = "Autogear (all bots)\n|cffffffffEvery bot gets better equipment.|r",
             learn = "Learn\n|cffffffffThe bots learn from the trainer that you target.|r",
@@ -813,16 +684,14 @@ MultiBot.languages.enUS = {
             group =
                 "Group Actions Selector\n" ..
                 "|cffffffffThis opens a submenu with the following group actions:\n" ..
-                "Drink, Release, Revive.|r\n" ..
-                "\n" ..
-                "|cffff0000Left-click to expand.|r",
+                "Drink, Release, Revive.|r",
             leave = "Leave vehicle\n|cffffffffThe bots get out.|r",
             rebuff = "Buffs\n|cffffffffThe bots give all buffs again.|r"
         },
         healFirst = {
-            add = "Heal my target first\n|cffffffffAdds your target to the list.|r",
+            add = "Heal only my target\n|cffffffffAdds your target to the list. The bot heals nobody else.|r",
             clear = "Heal everybody\n|cffffffffEmpties the list.|r",
-            master = "Heal first\n|cffffffffWho this bot heals before the others.|r"
+            master = "Heal only\n|cffffffffThe only ones that this bot heals.|r"
         },
         hunter = {
             tankAssist =
@@ -853,15 +722,7 @@ MultiBot.languages.enUS = {
                     "\n" ..
                     "|cffff0000Left-click to activate|r\n" ..
                     "|cff999999(Executed by: Bot)|r",
-                master =
-                    "Combat Buffs|cffffffff\n" ..
-                    "Allows selecting, enabling, or disabling the default Combat Buff.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to show or hide Options|r\n" ..
-                    "|cff999999(Executed by: System)|r\n" ..
-                    "\n" ..
-                    "|cffff0000Right-click to toggle the default Buff.|r\n" ..
-                    "|cff999999(Executed by: Bot)|r",
+                master = "Combat Buffs|cffffffff\nAllows selecting, enabling, or disabling the default Combat Buff.|r",
                 rnature =
                     "Resist Nature (Combat) Buff|cffffffff\n" ..
                     "Activates the Resist Nature buff.|r\n" ..
@@ -886,12 +747,7 @@ MultiBot.languages.enUS = {
                     "\n" ..
                     "|cffff0000Left-click to toggle|r\n" ..
                     "|cf9999999(Executed by: Bot)|r",
-                master =
-                    "Hunter DPS Control|cffffffff\n" ..
-                    "General Hunter DPS Strategies.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to show or hide DPS-Control|r\n" ..
-                    "|cf9999999(Executed by: Bot)|r"
+                master = "Hunter DPS Control|cffffffff\nGeneral Hunter DPS Strategies.|r"
             },
             naspect = {
                 bdps =
@@ -908,13 +764,7 @@ MultiBot.languages.enUS = {
                     "|cff999999(Executed by: Bot)|r",
                 master =
                     "Non-Combat Buff|cffffffff\n" ..
-                    "Allows selecting, enabling or disabling the default Non-Combat Buff.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to show or hide Options|r\n" ..
-                    "|cff999999(Executed by: System)|r\n" ..
-                    "\n" ..
-                    "|cffff0000Right-click to toggle the default Buff.|r\n" ..
-                    "|cff999999(Executed by: Bot)|r",
+                    "Allows selecting, enabling or disabling the default Non-Combat Buff.|r",
                 rnature =
                     "Resist Nature (Non-Combat) Buff|cffffffff\n" ..
                     "Activates the Resist Nature buff|r\n" ..
@@ -946,12 +796,7 @@ MultiBot.languages.enUS = {
                     "\n" ..
                     "|cffff0000Left-click to enter an ID|r\n" ..
                     "|cff999999(Executed by: Bot)|r",
-                master =
-                    "Pet Commands|cffffffff\n" ..
-                    "Opens a bar with multiple pet summoning options.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to show options|r\n" ..
-                    "|cff999999(Executed by: System)|r",
+                master = "Pet Commands|cffffffff\nOpens a bar with multiple pet summoning options.|r",
                 name =
                     "Summon a pet by |cff00ff00its name|r\n" ..
                     "|cffffffffOpen a list of available pets and click a name to summon.|r\n" ..
@@ -965,21 +810,15 @@ MultiBot.languages.enUS = {
                     "\n" ..
                     "|cffff0000Left-click to rename|r\n" ..
                     "|cff999999(Executed by: Bot)|r",
-                stances =
-                    "Pets Stances\n" ..
-                    "|cffffffffOpen pets stances menu.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-Click to open/close|r\n" ..
-                    "|cff999999(Execution Order: System)|r",
+                stances = "Pets Stances\n|cffffffffOpen pets stances menu.|r",
                 stay = "Stay"
             }
         },
         icons = {
-            icon =
-                "This icon\n" ..
-                "|cffffffffLeft-Click: attack it first. Right-Click: keep it out of the fight. For the targeted bot, or the whole group.|r",
-            master =
-                "Raid icons\n|cffffffffWhich enemy the bots attack first, and which one they keep out of the fight.|r"
+            change = "|cffff0000Right-click: write your own text|r",
+            master = "Raid icons\n|cffffffffEach icon has a text for your group, such as an order for the bots.|r",
+            question = "What does ICON tell the group?",
+            use = "|cffff0000Left-click: put it on your target, and tell the group:|r"
         },
         inventory = {
             bank = "Bank\n|cffffffffPuts the item in its bank. A bank must be near.|r",
@@ -1044,317 +883,6 @@ MultiBot.languages.enUS = {
                 "|cffff0000Left-click an item for the Bot to use|r\n" ..
                 "|cff999999(Executed by: Bot)|r"
         },
-        itemus = {
-            type =
-                "Type Filter|cffffffff\n" ..
-                "Switches between Player and NPC items.Combines with iLevel, Rarity, and Slot filters.|r\n" ..
-                "\n" ..
-                "|cffff0000Left-click to toggle NPC item filtering|r\n" ..
-                "|cff999999(Executed by: System)|r",
-            level = {
-                L10 =
-                    "iLevel 1-10|cffffffff\n" ..
-                    "Shows 1-10 iLevel items|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                L20 =
-                    "iLevel 11-20|cffffffff\n" ..
-                    "Shows 11-20 iLevel items|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                L30 =
-                    "iLevel 21-30|cffffffff\n" ..
-                    "Shows 21-30 iLevel items|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                L40 =
-                    "iLevel 31-40|cffffffff\n" ..
-                    "Shows 31-40 iLevel items|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                L50 =
-                    "iLevel 41-50|cffffffff\n" ..
-                    "Shows 41-50 iLevel items|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                L60 =
-                    "iLevel 51-60|cffffffff\n" ..
-                    "Shows 51-60 iLevel items|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                L70 =
-                    "iLevel 61-70|cffffffff\n" ..
-                    "Shows 61-70 iLevel items|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                L80 =
-                    "iLevel 71-80|cffffffff\n" ..
-                    "Shows 71-80 iLevel items|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                master =
-                    "Level Filter|cffffffff\n" ..
-                    "Filters the Items by Level in intervals of 10.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to show or hide Options|r\n" ..
-                    "|cff999999(Executed by: System)|r"
-            },
-            rare = {
-                R00 =
-                    "Junk|cffffffff\n" ..
-                    "Shows|r |cff808080Junk|r |cffffffffRarity items.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                R01 =
-                    "Common|cffffffff\n" ..
-                    "Shows Common (White) Rarity items.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                R02 =
-                    "Uncommon|cffffffff\n" ..
-                    "Shows|r |cff1eff00Uncommon|r |cffffffffRarity items.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                R03 =
-                    "Rare|cffffffff\n" ..
-                    "Shows|r |cff0070ddRare|r |cffffffffRarity items.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                R04 =
-                    "Epic|cffffffff\n" ..
-                    "Shows|r |cffa335eeEpic|r |cffffffffRarity items.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                R05 =
-                    "Legendary|cffffffff\n" ..
-                    "Shows|r |cffff8000Legendary|r |cffffffffRarity items.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                R06 =
-                    "Artifact|cffffffff\n" ..
-                    "Shows|r |cffffd100Artifact|r |cffffffffitems.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                R07 =
-                    "Heirloom|cffffffff\n" ..
-                    "Shows|r |cff00ffffHeirloom|r |cffffffffitems.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                master =
-                    "Rarity Filter|cffffffff\n" ..
-                    "Filters items by Rarity.\n" ..
-                    "Combines with the iLevel filter.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to show or hide Options|r\n" ..
-                    "|cff999999(Executed by: System)|r"
-            },
-            slot = {
-                S00 =
-                    "Unequippable|cffffffff\n" ..
-                    "Shows uequippable items.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                S01 =
-                    "Head|cffffffff\n" ..
-                    "Shows Head Slot items.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                S02 =
-                    "Neck|cffffffff\n" ..
-                    "Shows Neck Slot items.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                S03 =
-                    "Shoulder|cffffffff\n" ..
-                    "Shows Shoulder Slot items.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                S04 =
-                    "Shirt|cffffffff\n" ..
-                    "Shows Shirt Slot items.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                S05 =
-                    "Chest|cffffffff\n" ..
-                    "Shows Chest Slot items.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                S06 =
-                    "Waist|cffffffff\n" ..
-                    "Shows Waist Slot items.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                S07 =
-                    "Legs|cffffffff\n" ..
-                    "Shows Leg Slot items.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                S08 =
-                    "Feet|cffffffff\n" ..
-                    "Shows Feet Slot items.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                S09 =
-                    "Wrist|cffffffff\n" ..
-                    "Shows Wrist Slot items.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                S10 =
-                    "Hands|cffffffff\n" ..
-                    "Shows Hand Slot items.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                S11 =
-                    "Fingers|cffffffff\n" ..
-                    "Shows Finger Slot items.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                S12 =
-                    "Trinkets|cffffffff\n" ..
-                    "Shows Trinket Slot items.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                S13 =
-                    "1H Weapons|cffffffff\n" ..
-                    "Shows 1H (One-Handed) Weapon Slot items.\n" ..
-                    "Can also be used as Main Hand and Off-Hand Weapons.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                S14 =
-                    "Shields|cffffffff\n" ..
-                    "Shows Shield Slot items.\n" ..
-                    "Same as the Off-Hand Weapon Slot.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                S15 =
-                    "Ranged Weapons|cffffffff\n" ..
-                    "Shows Ranged Weapon Slot items.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                S16 =
-                    "Back|cffffffff\n" ..
-                    "Shows Back Slot items.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                S17 =
-                    "2H Weapons|cffffffff\n" ..
-                    "Shows 2H (Two-Handed) Weapon Slot items.\n" ..
-                    "Same as Main-Hand Weapon Slot.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                S18 =
-                    "Bags|cffffffff\n" ..
-                    "Shows Bag Slot items.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                S19 =
-                    "Tabards|cffffffff\n" ..
-                    "Shows Tabard Slot items.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                S20 =
-                    "Robes|cffffffff\n" ..
-                    "Shows Robe items.\n" ..
-                    "Placed in the Chest Slot.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set Filter|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                S21 =
-                    "Main-Hand Weapons|cffffffff\n" ..
-                    "Shows Main-Hand Weapon Slot items.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                S22 =
-                    "Off-Hand|cffffffff\n" ..
-                    "Shows Off-Hand weapon items.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                S23 =
-                    "Off-Hand Frills|cffffffff\n" ..
-                    "Shows Off-Hand Frills items.\n" ..
-                    "Same as Off-Hand Weapons Slot.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                S24 =
-                    "Ammo|cffffffff\n" ..
-                    "Shows Ammunition Slot items.\n" ..
-                    "Same as Ranged Right Slot.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                S25 =
-                    "Thrown Weapons|cffffffff\n" ..
-                    "Shows Thrown Weapons.\n" ..
-                    "Same as Ranged Weapon Slot.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                S26 =
-                    "Ranged Right|cffffffff\n" ..
-                    "Shows Ranged Right Slot weapon items.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                S27 =
-                    "Quiver|cffffffff\n" ..
-                    "Shows Quiver Slot items.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                S28 =
-                    "Relics|cffffffff\n" ..
-                    "Shows Relics.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to set|r\n" ..
-                    "|cff999999(Executed by: System)|r",
-                master =
-                    "Slot Filter|cffffffff\n" ..
-                    "Filters items by Slot.\n" ..
-                    "Combines with the iLevel and Rarity filters.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to show or hide Options|r\n" ..
-                    "|cff999999(Executed by: System)|r"
-            }
-        },
         loot = {
             all = "All loot\n|cffffffffTake everything.|r",
             auto = "Roll as they like\n|cffffffffEach bot chooses for the open rolls.|r",
@@ -1391,15 +919,7 @@ MultiBot.languages.enUS = {
                     "\n" ..
                     "|cffff0000Left-click to activate|r\n" ..
                     "|cff999999(Executed by: Bot)|r",
-                master =
-                    "Buff Main Menu|cffffffff\n" ..
-                    "Allows you to select, toggle the default Mage Buff.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to show or hide Options|r\n" ..
-                    "|cff999999(Executed by: System)|r\n" ..
-                    "\n" ..
-                    "|cffff0000Right-click to toggle the default Buff.|r\n" ..
-                    "|cff999999(Executed by: Bot)|r"
+                master = "Buff Main Menu|cffffffff\nAllows you to select, toggle the default Mage Buff.|r"
             },
             dps = {
                 dpsAoe =
@@ -1418,12 +938,7 @@ MultiBot.languages.enUS = {
                     "\n" ..
                     "|cffff0000Left-click to toggle|r\n" ..
                     "|cf9999999(Executed by: Bot)|r",
-                master =
-                    "Main Mage DPS|cffffffff\n" ..
-                    "General Mage DPS strategies|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to show or hide|r\n" ..
-                    "|cf9999999(Executed by: Bot)|r"
+                master = "Main Mage DPS|cffffffff\nGeneral Mage DPS strategies|r"
             },
             playbook = {
                 arcane =
@@ -1466,12 +981,7 @@ MultiBot.languages.enUS = {
                     "\n" ..
                     "|cffff0000Left-Click to enable or disable Frostfire|r\n" ..
                     "|cf9999999(Executed by: Bot)|r",
-                master =
-                    "Mage Class Roles|cffffffff\n" ..
-                    "Typical Mage class roles|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to show or hide Class Roles|r\n" ..
-                    "|cf9999999(Executed by: System)|r"
+                master = "Mage Class Roles|cffffffff\nTypical Mage class roles|r"
             }
         },
         main = {
@@ -1490,17 +1000,11 @@ MultiBot.languages.enUS = {
                 "|cff999999(Executed by: System)|r",
             master =
                 "AddOn Configuration Menu\n" ..
-                "|cffffffffConfigures AddOn appearance and button layout.\n" ..
-                "|cffff0000Left-click to show or hide the Options|r\n" ..
-                "|cff999999(Executed by: System)|r\n" ..
-                "\n" ..
-                "|cffff0000Right-click to drag and move MultiBot windows|r\n" ..
-                "|cff999999(Executed by: System)|r",
+                "|cffffffffConfigures AddOn appearance and button layout.|r\n" ..
+                "|cffff0000Drag with the right mouse button: moves the bar|r",
             options =
-                "Options Panel\n" ..
-                "|cffffffffOpens the MultiBot settings panel with sliders for action intervals.\n" ..
-                "(Stats / Talents / Invite / Sort) and chat throttling (Messages per second / Burst).\n" ..
-                "Settings are saved per character.|r\n" ..
+                "Options\n" ..
+                "|cffffffffThe language, the size of the bar, what the add-on does by itself, and how fast it sends.|r\n" ..
                 "\n" ..
                 "|cffff0000Left-Click to open or close the options panel|r\n" ..
                 "|cff999999(Executed by: Interface)|r",
@@ -1530,13 +1034,10 @@ MultiBot.languages.enUS = {
                 "Do not close the Reward Selection window after your character receives their quest reward.|r\n" ..
                 "\n" ..
                 "|cffffffffConfiguration for 'playerbots.conf':\n" ..
-                "- (required) AiPlayerbot.AutoPickReward = no\n" ..
-                "- (recommended) AiPlayerbot.SyncQuestWithPlayer = 1|r\n" ..
+                "- (required) Playerbots.AutoPickReward = no\n" ..
+                "- (recommended) Playerbots.SyncQuest.WithPlayer = 1|r\n" ..
                 "\n" ..
                 "|cffff0000Left-click to toggle|r\n" ..
-                "|cff999999(Executed by: System)|r\n" ..
-                "\n" ..
-                "|cffff0000Right-click to open|r\n" ..
                 "|cff999999(Executed by: System)|r",
             rtsc =
                 "RTSC Toggle\n" ..
@@ -1562,11 +1063,8 @@ MultiBot.languages.enUS = {
                 "|cff999999(Executed by: Raid, Party)|r",
             guard = "Guard\n|cffffffffThe bots guard this place, and come back after a fight.|r",
             master =
-                "Combat Modes\n" ..
-                "|cffffffffToggle a Combat Mode on or off.\n" ..
-                "Left-click the Options to select another Combat Mode.\n" ..
-                "\n" ..
-                "|cffff0000Left-Click to show or hide the options|r",
+                "Orders\n" ..
+                "|cffffffffWhat the bots do until the next order. In the menu, the last one has a border.|r",
             passive =
                 "Passive Mode\n" ..
                 "|cffffffffBots will not attack anything.\n" ..
@@ -1579,9 +1077,7 @@ MultiBot.languages.enUS = {
         },
         move = {
             builds = "Right-Click to drag and move the talent builds",
-            iconos = "Right-click to drag and move the Iconos window",
             inventory = "Right-click to drag and move the Inventory",
-            itemus = "Right-click to drag and move the Itemus window",
             raidus = "Right-click to drag and move the Raidus window",
             reward = "Right-click to drag and move the Reward Selection window",
             rtsc = "Right-Click to drag and move the places",
@@ -1644,14 +1140,7 @@ MultiBot.languages.enUS = {
                     "\n" ..
                     "|cffff0000Left-click to toggle as Combat Aura|r\n" ..
                     "|cff999999(Executed by: Bot)|r",
-                master =
-                    "Combat Auras Main Menu\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to show or hide Options|r\n" ..
-                    "|cff999999(Executed by: System)|r\n" ..
-                    "\n" ..
-                    "|cffff0000Right-click to toggle the default Aura.|r\n" ..
-                    "|cff999999(Executed by: Bot)|r",
+                master = "Combat Auras Main Menu",
                 rfire =
                     "Fire Resistance Aura\n" ..
                     "\n" ..
@@ -1706,12 +1195,7 @@ MultiBot.languages.enUS = {
                     "\n" ..
                     "|cffff0000Left-Click to enable or disable HealerDps|r\n" ..
                     "|cf9999999(Executed by: Bot)|r",
-                master =
-                    "Paladin DPS Main Menu|cffffffff\n" ..
-                    "General Paladin DPS roles.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to show or hide DPS-Control|r\n" ..
-                    "|cf9999999(Executed by: Bot)|r",
+                master = "Paladin DPS Main Menu|cffffffff\nGeneral Paladin DPS roles.|r",
                 offheal =
                     "Off-Heal|cffffffff\n" ..
                     "Disables DPS mode and enables Off-Heal. \n" ..
@@ -1751,14 +1235,7 @@ MultiBot.languages.enUS = {
                     "\n" ..
                     "|cffff0000Left-click to toggle as Non-Combat Aura|r\n" ..
                     "|cff999999(Executed by: Bot)|r",
-                master =
-                    "Non-Combat Auras Main Menu\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to show or hide Options|r\n" ..
-                    "|cff999999(Executed by: System)|r\n" ..
-                    "\n" ..
-                    "|cffff0000Right-click to toggle the default Aura.|r\n" ..
-                    "|cff999999(Executed by: Bot)|r",
+                master = "Non-Combat Auras Main Menu",
                 rfire =
                     "Fire Resistance Aura\n" ..
                     "\n" ..
@@ -1788,15 +1265,7 @@ MultiBot.languages.enUS = {
                 bhealth = "Health Blessing\n\n|cffff0000Left-click to activate|r\n|cff999999(Executed by: Bot)|r",
                 bmana = "Mana Blessing\n\n|cffff0000Left-click to activate|r\n|cff999999(Executed by: Bot)|r",
                 bstats = "Stats Blessing\n\n|cffff0000Left-click to activate|r\n|cff999999(Executed by: Bot)|r",
-                master =
-                    "Blessing Main Menu|cffffffff\n" ..
-                    "Contains Paladin Blessings|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to show or hide Options|r\n" ..
-                    "|cff999999(Executed by: System)|r\n" ..
-                    "\n" ..
-                    "|cffff0000Right-click to toggle the default Blessing.|r\n" ..
-                    "|cff999999(Executed by: Bot)|r"
+                master = "Blessing Main Menu|cffffffff\nContains Paladin Blessings|r"
             }
         },
         priest = {
@@ -1837,12 +1306,7 @@ MultiBot.languages.enUS = {
                     "\n" ..
                     "|cffff0000Left-click to toggle|r\n" ..
                     "|cf9999999(Executed by: Bot)|r",
-                master =
-                    "Priest DPS Main Menu|cffffffff\n" ..
-                    "General Priest DPS roles|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to show or hide the menu|r\n" ..
-                    "|cf9999999(Executed by: Bot)|r"
+                master = "Priest DPS Main Menu|cffffffff\nGeneral Priest DPS roles|r"
             },
             playbook = {
                 holydps =
@@ -1861,12 +1325,7 @@ MultiBot.languages.enUS = {
                     "\n" ..
                     "|cffff0000Left-Click to enable or disable Holy Heal|r\n" ..
                     "|cf9999999(Executed by: Bot)|r",
-                master =
-                    "Priest Class Roles|cffffffff\n" ..
-                    "Contains typical Priest Class roles.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to show or hide Class Roles|r\n" ..
-                    "|cf9999999(Executed by: System)|r",
+                master = "Priest Class Roles|cffffffff\nContains typical Priest Class roles.|r",
                 rshadow =
                     "Shadow Resistance|cffffffff\n" ..
                     "Turns on the Shadow-Resistance strategy.\n" ..
@@ -1930,7 +1389,7 @@ MultiBot.languages.enUS = {
                 "\n" ..
                 "|cffff0000Left-Click to ask the targeted bot, or the whole group|r",
             incomplist = "Current Quests from Bot(s)",
-            main = "Open Quests Menu\n|cffffffff|cffff0000Left-click to open|r\n|cff999999(Executed by: System)|r",
+            main = "Open Quests Menu",
             master =
                 "Quest Log\n" ..
                 "|cffffffffShows the current Quest Log.\n" ..
@@ -2005,12 +1464,7 @@ MultiBot.languages.enUS = {
                     "\n" ..
                     "|cffff0000Left-click to toggle DPS-Assist|r\n" ..
                     "|cf9999999(Executed by: Bot)|r",
-                master =
-                    "Rogue DPS Main Menu|cffffffff\n" ..
-                    "General Rogue DPS roles|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to show or hide DPS-Control|r\n" ..
-                    "|cf9999999(Executed by: Bot)|r",
+                master = "Rogue DPS Main Menu|cffffffff\nGeneral Rogue DPS roles|r",
                 stealth =
                     "Stealth|cffffffff\n" ..
                     "Keeps the Rogue stealthed whenever possible and favors stealth openers.\n" ..
@@ -2218,12 +1672,7 @@ MultiBot.languages.enUS = {
                     "\n" ..
                     "|cffff0000Left-Click to enable or disable Healer-DPS|r\n" ..
                     "|cf9999999(Executed by: Bot)|r",
-                master =
-                    "Shamam DPS Main Menu|cffffffff\n" ..
-                    "General Shaman DPS roles|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to show or hide the menu|r\n" ..
-                    "|cf9999999(Executed by: Bot)|r"
+                master = "Shamam DPS Main Menu|cffffffff\nGeneral Shaman DPS roles|r"
             },
             playbook = {
                 caster =
@@ -2241,12 +1690,7 @@ MultiBot.languages.enUS = {
                     "\n" ..
                     "|cffff0000Left-Click to enable or disable Cure|r\n" ..
                     "|cf9999999(Executed by: Bot)|r",
-                master =
-                    "Shaman Class Roles|cffffffff\n" ..
-                    "Typical Shaman Class roles|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to show or hide|r\n" ..
-                    "|cf9999999(Executed by: System)|r",
+                master = "Shaman Class Roles|cffffffff\nTypical Shaman Class roles|r",
                 melee =
                     "Melee|cffffffff\n" ..
                     "Uses Melee attacks during combat.\n" ..
@@ -2258,6 +1702,10 @@ MultiBot.languages.enUS = {
             }
         },
         sliders = {
+            automatic = "Automatic",
+            language = "Language",
+            reload = "The game has to load its windows again for this. Now?",
+            size = "Size of the bar (%)",
             burst = "Maximum burst",
             frametitle = "MultiBot — Options",
             invite = "Invitation loop interval",
@@ -2271,13 +1719,6 @@ MultiBot.languages.enUS = {
                 "Group Summon\n" ..
                 "|cffffffffSummons entire Party or Raid to your location.\n" ..
                 "|cffff0000Left-click to activate|r\n" ..
-                "|cff999999(Executed by: Raid, Party)|r"
-        },
-        tanker = {
-            master =
-                "Tank Main Menu\n" ..
-                "|cffffffffControl how Tanks attack.\n" ..
-                "|cffff0000Left-click to activate Tank Attack|r\n" ..
                 "|cff999999(Executed by: Raid, Party)|r"
         },
         unit = {
@@ -2307,16 +1748,10 @@ MultiBot.languages.enUS = {
                 "\n" ..
                 "|cffff0000Left-click to activate.|r\n" ..
                 "|cff999999(Executed by: System)|r",
-            alliance =
-                "Log In/Out All PlayerBots\n" ..
-                "|cffffffffLog in/Out all PlayerBots you have access to.\n" ..
-                "This function will take time to populate the ButtonBars for each PlayerBot, depending on the number of PlayerBots total.\n" ..
-                "\n" ..
-                "|cffff0000Left-click to log in all PlayerBots|r\n" ..
-                "|cff999999(Executed by: System)|r\n" ..
-                "\n" ..
-                "|cffff0000Right-click to log out all PlayerBots|r\n" ..
-                "|cff999999(Executed by: System)|r",
+            loginall =
+                "Log in all bots\n|cffffffffAll characters of your account. It takes a moment.|r",
+            logoutall =
+                "Log out all bots\n|cffffffffAll your bots leave the game.|r",
             deathknight =
                 "Filter |cffffffffDeath Knight|r PlayerBots\n" ..
                 "\n" ..
@@ -2333,15 +1768,7 @@ MultiBot.languages.enUS = {
                 "\n" ..
                 "|cffff0000Left-click to activate|r\n" ..
                 "|cff999999(Executed by: System)|r",
-            filter =
-                "Class Filters\n" ..
-                "|cffffffffFilter PlayerBots by Class.|r\n" ..
-                "\n" ..
-                "|cffff0000Left-click to show or hide the Options|r\n" ..
-                "|cff999999(Executed by: System)|r\n" ..
-                "\n" ..
-                "|cffff0000Right-click to reset the filters|r\n" ..
-                "|cff999999(Executed by: System)|r",
+            filter = "Class Filters\n|cffffffffFilter PlayerBots by Class.|r",
             friends =
                 "Filter |cffffffffFriends Listk|r PlayerBots\n" ..
                 "|cffffffffShows the Friend Roster.\n" ..
@@ -2357,15 +1784,7 @@ MultiBot.languages.enUS = {
             invite =
                 "Invite Main Menu\n" ..
                 "|cffffffffAutomatically fills your Group with PlayerBots.\n" ..
-                "Left side button is 'Party Invite'. Right side buttons are 'Raid Invite'.\n" ..
-                "Right-clicking this button will remove all PlayerBots at once.\n" ..
-                "This means that if you are not in any Group, this function will add or remove PlayerBots as necessary.|r\n" ..
-                "\n" ..
-                "|cffff0000Left-click to show or hide the menu|r\n" ..
-                "|cff999999(Executed by: System)|r\n" ..
-                "\n" ..
-                "|cffff0000Right-click to add or remove all Bots|r\n" ..
-                "|cff999999(Executed by: System)|r",
+                "Left side button is 'Party Invite'. Right side buttons are 'Raid Invite'.|r",
             inviteParty5 =
                 "5-Man Party\n" ..
                 "|cffffffffFills your Party with up to 5 PlayerBots.\n" ..
@@ -2402,12 +1821,7 @@ MultiBot.languages.enUS = {
             master =
                 "PlayerBot Main Menu\n" ..
                 "|cffffffffContains a master list of PlayerBot controls.\n" ..
-                "Each button represents one of your Characters, Guild Members, or Friends.\n" ..
-                "|cffff0000Left-click to show or hide the PlayerBot buttons|r\n" ..
-                "|cff999999(Executed by: System)|r\n" ..
-                "\n" ..
-                "|cffff0000Right-click to refresh the Roster|r\n" ..
-                "|cff999999(Executed by: System)|r",
+                "Each button represents one of your Characters, Guild Members, or Friends.|r",
             members =
                 "Filter |cffffffffGuild|r PlayerBots\n" ..
                 "|cffffffffShows the Guild Roster.\n" ..
@@ -2444,13 +1858,7 @@ MultiBot.languages.enUS = {
                 "\n" ..
                 "|cffff0000Left-click to activate.|r\n" ..
                 "|cff999999(Executed by: System)|r",
-            roster =
-                "Roster Filters\n" ..
-                "|cffffffffFilter PlayerBots by roster type.|r\n" ..
-                "\n" ..
-                "|cffff0000Left-click to show or hide the Options|r\n" ..
-                "|cffff0000Right-Click to switch to Active Roster|r\n" ..
-                "|cff999999(Executed by: System)|r",
+            roster = "Roster Filters\n|cffffffffFilter PlayerBots by roster type.|r",
             shaman =
                 "Filter |cffffffffShaman|r PlayerBots\n" ..
                 "\n" ..
@@ -2504,14 +1912,7 @@ MultiBot.languages.enUS = {
                     "\n" ..
                     "|cffff0000Left-click to apply this curse.|r\n" ..
                     "|cff999999(Executed by: Bot)|r",
-                master =
-                    "Curse Select|cffffffff\n" ..
-                    "Allows you to select a curse to apply.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to open the curse menu\n" ..
-                    "and choose which curse the Bot will apply.\n" ..
-                    "The currently active curse is shown greyed-out.|r\n" ..
-                    "|cff999999(Executed by: Bot)|r",
+                master = "Curse Select|cffffffff\nAllows you to select a curse to apply.|r",
                 tongues =
                     "Curse of Tongues|cffffffff|r\n" ..
                     "\n" ..
@@ -2538,12 +1939,7 @@ MultiBot.languages.enUS = {
                     "\n" ..
                     "|cffff0000Left-click to toggle|r\n" ..
                     "|cf9999999(Executed by: Bot)|r",
-                master =
-                    "Warlock DPS Main Menu|cffffffff\n" ..
-                    "General Warlock DPS roles|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to show or hide the menu|r\n" ..
-                    "|cf9999999(Executed by: Bot)|r",
+                master = "Warlock DPS Main Menu|cffffffff\nGeneral Warlock DPS roles|r",
                 metamelee =
                     "Meta Melee|cffffffff\n" ..
                     "Enables the Warlock 'meta melee' combat strategy.\n" ..
@@ -2570,12 +1966,7 @@ MultiBot.languages.enUS = {
                     "|cff999999(Executed by: Bot)|r",
                 imp =
                     "Imp|cffffffff\nSummon Imp|r\n\n|cffff0000Left-click to Summon|r\n|cff999999(Executed by: Bot)|r",
-                master =
-                    "Pet Select|cffffffff\n" ..
-                    "Choose which demon the Bot should summon.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to Apply|r\n" ..
-                    "|cff999999(Executed by: Bot)|r",
+                master = "Pet Select|cffffffff\nChoose which demon the Bot should summon.|r",
                 succubus =
                     "Succubus|cffffffff\n" ..
                     "Summon Succubus|r\n" ..
@@ -2604,12 +1995,7 @@ MultiBot.languages.enUS = {
                     "|cffff0000Left-click to Activate|r\n" ..
                     "|cffff0000Left-click again to Deactivate|r\n" ..
                     "|cff999999(Executed by: Bot)|r",
-                masterbutton =
-                    "NC SoulStone Menu|cffffffff\n" ..
-                    "Specify which Bot should receive the SoulStone.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to open menu|r\n" ..
-                    "|cff999999(Executed by: Bot)|r",
+                masterbutton = "NC SoulStone Menu|cffffffff\nSpecify which Bot should receive the SoulStone.|r",
                 self =
                     "Self|cffffffff\n" ..
                     "The Bot will apply the SoulStone to itself (non-combat strategy)|r\n" ..
@@ -2633,12 +2019,7 @@ MultiBot.languages.enUS = {
                     "|cffff0000Left-click to Apply|r\n" ..
                     "|cffff0000Left-click again to Remove|r\n" ..
                     "|cff999999(Executed by: Bot)|r",
-                master =
-                    "Weapon Stone Select|cffffffff\n" ..
-                    "Choose which weapon stone the Bot will apply.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to open menu|r\n" ..
-                    "|cff999999(Executed by: Bot)|r",
+                master = "Weapon Stone Select|cffffffff\nChoose which weapon stone the Bot will apply.|r",
                 spellstone =
                     "Spellstone|cffffffff\n" ..
                     "Apply Spellstone (non-combat strategy)|r\n" ..
@@ -2677,12 +2058,7 @@ MultiBot.languages.enUS = {
                     "\n" ..
                     "|cffff0000Left-click to toggle|r\n" ..
                     "|cf9999999(Executed by: Bot)|r",
-                master =
-                    "Warrior DPS Main Menu|cffffffff\n" ..
-                    "General Warrior DPS roles|r\n" ..
-                    "\n" ..
-                    "|cffff0000Left-click to show or hide the menu|r\n" ..
-                    "|cf9999999(Executed by: Bot)|r"
+                master = "Warrior DPS Main Menu|cffffffff\nGeneral Warrior DPS roles|r"
             }
         }
     }

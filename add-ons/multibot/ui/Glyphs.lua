@@ -1,5 +1,7 @@
 -- GLYPHS: the six sockets of a bot. The player drags a glyph from the own bags on a socket. Right-Click: back to the glyph
 -- that the bot has.
+MultiBot.whenReady(function()
+
 local info = MultiBot.text.info
 local SOCKETS = {
     { kind = "Major", level = 15, x = -176, y = 310, size = 102 },
@@ -45,7 +47,7 @@ function Glyphs:showSocket(socket)
     local isLocked = self.level < socket.level
     local icon = isLocked and MultiBot.texture("UI-GlyphFrame-Locked") or "Interface\\Icons\\INV_Misc_QuestionMark"
     socket.button:setIcon(socket.item and GetItemIcon(socket.item) or icon)
-    socket.button.picture:SetDesaturated(not socket.item)
+    socket.button:setGray(not socket.item)
     socket.button.tip = socket.item and "item:" .. socket.item or info.glyphs[socket.kind] .. " (" .. socket.level .. ")"
 end
 
@@ -101,3 +103,5 @@ function Glyphs:getCode()
     end
     return table.concat(items, " ")
 end
+
+end)

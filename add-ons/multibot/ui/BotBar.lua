@@ -1,4 +1,6 @@
 -- BOT BAR: the buttons of one bot. To the left the strategies of its class, to the right what each bot has.
+MultiBot.whenReady(function()
+
 local tips = MultiBot.text.tips.every
 local BotBar = {}
 
@@ -24,8 +26,9 @@ function BotBar:addControls(controls, x, step)
     end
 end
 
--- Lights up what the bot has.
+-- Lights up what the bot has. The bot tells it when the player sees the bar for the first time.
 function BotBar:refresh()
+    self.bot:needStrategies()
     for _, show in ipairs(self.shows) do
         show(self.bot.strategies)
     end
@@ -34,7 +37,7 @@ end
 
 function BotBar:addMisc()
     local bot = self.bot
-    local menu = self:addMenu("Misc", 64, "inv_misc_enggizmos_swissarmy", tips.misc)
+    local menu, main = self:addMenu("Misc", 64, "inv_misc_enggizmos_swissarmy", tips.misc)
 
     menu:addButton("Wipe", 0, 0, "Achievement_Halloween_Ghost_01", tips.wipe, function() bot:tell("wipe") end)
     menu:addButton("Autogear", 0, 28, "inv_misc_enggizmos_30", tips.autogear, function()
@@ -57,6 +60,7 @@ function BotBar:addMisc()
             bot:toggleFavorite()
             MultiBot.Units:refresh()
         end)
+    main:allowDefaults(bot.name .. " Misc")
 end
 
 -- A button for a window that shows one bot at a time. It is lit while the window shows this bot.
@@ -77,3 +81,5 @@ function BotBar:addWindows()
         end):setLit(false)
     end
 end
+
+end)

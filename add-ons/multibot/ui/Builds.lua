@@ -1,4 +1,6 @@
 -- BUILDS: the talent builds of the server. Left-Click: for the first talents of the bot, Right-Click: for the second ones.
+MultiBot.whenReady(function()
+
 local info = MultiBot.text.info
 
 local Builds = MultiBot.newBotWindow("Builds", -400, 300, 32, 260, 320)
@@ -67,3 +69,5 @@ function Builds:read(bot, text)
     end
     return string.find(text, "^Total %d+ specs found") ~= nil
 end
+
+end)

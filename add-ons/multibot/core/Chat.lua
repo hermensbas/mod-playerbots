@@ -34,7 +34,7 @@ function MultiBot.toGroup(text)
     elseif GetNumPartyMembers() > 0 then
         send(text, "PARTY")
     else
-        MultiBot.print(MultiBot.text.info.group)
+        MultiBot.complain(MultiBot.text.info.group)
         return false
     end
     return true
@@ -47,7 +47,7 @@ function MultiBot.getTarget()
     if UnitExists("target") then
         return UnitName("target")
     end
-    MultiBot.print(MultiBot.text.info.target)
+    MultiBot.complain(MultiBot.text.info.target)
 end
 
 -- The same, but only for a player or a bot.
@@ -55,7 +55,7 @@ function MultiBot.getTargetedPlayer()
     if UnitIsPlayer("target") then
         return UnitName("target")
     end
-    MultiBot.print(MultiBot.text.info.target)
+    MultiBot.complain(MultiBot.text.info.target)
 end
 
 function MultiBot.toTargetOrGroup(text)

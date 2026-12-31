@@ -3,6 +3,8 @@
 --
 -- The strategies are those of mod-playerbots. A bot ignores a name that it does not know, and tells nobody. It answers each
 -- change with the complete list, because of the "?" at the end.
+MultiBot.whenReady(function()
+
 local Controls = {}
 MultiBot.Controls = Controls
 
@@ -53,7 +55,8 @@ end
 function Choice:addTo(bar, frame, key, x, y)
     local menu = frame:addFrame(key, x - 2, y + 30, 24)
     menu:Hide()
-    local main = frame:addButton(key, x, y, self.icon, self.tip, function() menu:toggle() end)
+    local main = frame:addButton(key, x, y, self.icon, self.tip)
+    main:setMenu(menu)
 
     for i, choice in ipairs(self.choices) do
         menu:addButton(choice[1], 0, 26 * (i - 1), choice[2], choice[3], function(button)
@@ -61,6 +64,7 @@ function Choice:addTo(bar, frame, key, x, y)
             change(bar.bot, self.list, button.isLit and "-" or "+", choice[1])
         end)
     end
+    main:allowDefaults(bar.bot.name .. " " .. self.list .. " " .. self.icon)
 
     return function(strategies)
         main:setIcon(self.icon)
@@ -110,12 +114,15 @@ end
 function Menu:addTo(bar, frame, key, x, y)
     local menu = frame:addFrame(key, x - 2, y + 30, 24)
     menu:Hide()
-    frame:addButton(key, x, y, self.icon, self.tip, function() menu:toggle() end)
+    local main = frame:addButton(key, x, y, self.icon, self.tip)
+    main:setMenu(menu)
 
+    -- The icon is the name, because the place of an item can change with a new version.
     local shows = {}
     for i, item in ipairs(self.items) do
-        shows[i] = item:addTo(bar, menu, i, 0, 26 * (i - 1))
+        shows[i] = item:addTo(bar, menu, item.icon, 0, 26 * (i - 1))
     end
+    main:allowDefaults(bar.bot.name .. " " .. self.icon)
 
     return function(strategies)
         for _, show in ipairs(shows) do
@@ -123,3 +130,5 @@ function Menu:addTo(bar, frame, key, x, y)
         end
     end
 end
+
+end)

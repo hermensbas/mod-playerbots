@@ -1,4 +1,5 @@
 MultiBot.languages.deDE = {
+    name = "Deutsch", -- in Latin letters: not every client can show the others
     info = {
         builds = "Talentvorlagen von NAME",
         buttonoptions = "|cffff0000Rechtsklick: Optionen|r",
@@ -8,7 +9,7 @@ MultiBot.languages.deDE = {
             "(Linksklick: UI umschalten, Rechtsklick: Optionen öffnen)",
         buttontoggle = "|cff00ff00Linksklick: UI umschalten|r",
         classes = "Die Klassen stimmen nicht überein.",
-        group = "Ich bin weder in einem Raid noch in einer Party.",
+        group = "Du bist in keiner Gruppe, also hört dich kein Bot.",
         hunterpetcreaturelist = "Haustierliste nach Name",
         hunterpetid = "Haustier-ID",
         hunterpetnewname = "Neuer Haustiername",
@@ -19,13 +20,11 @@ MultiBot.languages.deDE = {
         itemsellalert = "Ich kann diesen Gegenstand nicht verkaufen.",
         keydestroyalert = "Ich verkaufe keine Schlüssel.",
         levels = "Die Level stimmen nicht überein.",
-        location = "hat keine Position in sich gespeichert.",
         macro = "Ich habe bereits das Maximum an privaten Makros.",
         nothing = "Nothing is saved in this Slot.",
         reward = "Wähle die Belohnungen",
         spellbook = "Zauberbuch von NAME",
-        target = "Ich habe kein Ziel.",
-        teleport = "wird dich zu 'MAP - ZONE' teleportieren",
+        target = "Du hast kein Ziel.",
         wait = "Ich lade bereits Mitglieder ein, bitte warte bis ich fertig bin.",
         glyphs = {
             Major = "Erhebliche Glyphe",
@@ -96,6 +95,18 @@ MultiBot.languages.deDE = {
         }
     },
     tips = {
+        menu = "|cffff0000Rechtsklick: Menü|r",
+        default = "|cffff0000Rechtsklick: immer anzeigen|r",
+        left = {
+            default = "|cffff0000Linksklick: NAME|r",
+            attack = "|cffff0000Linksklick: Alle greifen dein Ziel an|r",
+            flee = "|cffff0000Linksklick: Alle fliehen|r",
+            orders = "|cffff0000Linksklick: Die Bots folgen dir|r",
+            formation = "|cffff0000Linksklick: Die Bots nennen ihre Formation|r",
+            units = "|cffff0000Linksklick: Fragt alle Bots noch einmal|r",
+            filter = "|cffff0000Linksklick: Alle Klassen|r",
+            roster = "|cffff0000Linksklick: Die Bots deiner Gruppe|r"
+        },
         follow =
             "Follow\n" ..
             "|cffffffffMit dieser Schaltfläche gibt man den Befehl zum Folgen.\n" ..
@@ -158,101 +169,33 @@ MultiBot.languages.deDE = {
                 "|cffffffffMit diesem Kommando befiehlt man der DPS anzugreifen.|r\n" ..
                 "\n" ..
                 "|cffff0000Linksklicken um DPS-Attack auszuführen|r\n" ..
-                "|cff999999(Ausführreihenfolge: Raid, Party)|r\n" ..
-                "\n" ..
-                "|cffff0000Rechtsklicken zum Festlegen als Standardaktion|r\n" ..
-                "|cff999999(Ausführreihenfolge: System)|r",
+                "|cff999999(Ausführreihenfolge: Raid, Party)|r",
             healer =
                 "Healer-Attack\n" ..
                 "|cffffffffMit diesem Kommando befiehlt man den Heilern anzugreifen.|r\n" ..
                 "\n" ..
                 "|cffff0000Linksklicken um Healer-Attack auszuführen|r\n" ..
-                "|cff999999(Ausführreihenfolge: Raid, Party)|r\n" ..
-                "\n" ..
-                "|cffff0000Rechtsklicken zum Festlegen als Standardaktion|r\n" ..
-                "|cff999999(Ausführreihenfolge: System)|r",
-            icon = "Symbol angreifen\n|cffffffffDie Gruppe greift den Gegner mit dem Schlachtzugssymbol an.|r",
-            master =
-                "Attack-Control\n" ..
-                "|cffffffffMit dieser Steuereinheit befiehlt man den Angriff.\n" ..
-                "Die Option rechtsklicken um eine neue Standardaktion festzulegen.\n" ..
-                "Die Ausführreihenfolge zeigt die Empfänger des Befehls.|r\n" ..
-                "\n" ..
-                "|cffff0000Linksklicken um die Standardaktion auszuführen|r\n" ..
-                "|cff999999(Ausführreihenfolge: Raid, Party)|r\n" ..
-                "\n" ..
-                "|cffff0000Rechtsklicken um die Optionen ein- und auszublenden|r\n" ..
-                "|cff999999(Ausführreihenfolge: System)|r",
+                "|cff999999(Ausführreihenfolge: Raid, Party)|r",
+            master = "Attack-Control\n|cffffffffAlle, oder nur eine Rolle.|r",
             melee =
                 "Melee-Attack\n" ..
                 "|cffffffffMit diesem Kommando befiehlt man den Nahkämpfern anzugreifen.|r\n" ..
                 "\n" ..
                 "|cffff0000Linksklicken um Melee-Attack auszuführen|r\n" ..
-                "|cff999999(Ausführreihenfolge: Raid, Party)|r\n" ..
-                "\n" ..
-                "|cffff0000Rechtsklicken zum Festlegen als Standardaktion|r\n" ..
-                "|cff999999(Ausführreihenfolge: System)|r",
+                "|cff999999(Ausführreihenfolge: Raid, Party)|r",
             pull = "Pullen\n|cffffffffEin Tank zieht dein Ziel.|r",
             ranged =
                 "Ranged-Attack\n" ..
                 "|cffffffffMit diesem Kommando befiehlt man den Fernkämpfern anzugreifen.|r\n" ..
                 "\n" ..
                 "|cffff0000Linksklicken um Ranged-Attack auszuführen|r\n" ..
-                "|cff999999(Ausführreihenfolge: Raid, Party)|r\n" ..
-                "\n" ..
-                "|cffff0000Rechtsklicken zum Festlegen als Standardaktion|r\n" ..
-                "|cff999999(Ausführreihenfolge: System)|r",
+                "|cff999999(Ausführreihenfolge: Raid, Party)|r",
             tank =
                 "Tank-Attack\n" ..
                 "|cffffffffMit diesem Kommando befiehlt man dem Tank anzugreifen.|r\n" ..
                 "\n" ..
                 "|cffff0000Linksklicken um Tank-Attack auszuführen|r\n" ..
-                "|cff999999(Ausführreihenfolge: Raid, Party)|r\n" ..
-                "\n" ..
-                "|cffff0000Rechtsklicken zum Festlegen als Standardaktion|r\n" ..
-                "|cff999999(Ausführreihenfolge: System)|r"
-        },
-        beast = {
-            call =
-                "Bestie herbeirufen\n" ..
-                "|cffffffffMit diesem Kommando kann man die Bestie herbeirufen.|r\n" ..
-                "\n" ..
-                "|cffff0000Linksklicken um die Bestie herbeizurufen|r\n" ..
-                "|cff999999(Ausführreihenfolge: Ziel, Raid, Party)|r",
-            feed =
-                "Bestie füttern\n" ..
-                "|cffffffffMit diesem Kommando kann man die Bestie füttern.|r\n" ..
-                "\n" ..
-                "|cffff0000Linksklicken um die Bestie zu füttern|r\n" ..
-                "|cff999999(Ausführreihenfolge: Ziel, Raid, Party)|r",
-            heal =
-                "Bestie heilen\n" ..
-                "|cffffffffMit diesem Kommando kann man die Bestie heilen.|r\n" ..
-                "\n" ..
-                "|cffff0000Linksklicken um die Bestie zu heilen|r\n" ..
-                "|cff999999(Ausführreihenfolge: Ziel, Raid, Party)|r",
-            master =
-                "Beastmaster-Control\n" ..
-                "|cffffffffDiese Steuereinheit ist für Mod-NPC-Beastmaster des Azerothcore.\n" ..
-                "Mod-NPC-Beastmaster erlaubt es jedem Character eine Bestie wie Jäger zu haben.\n" ..
-                "Dein Character kann die notwendigen Zauber bei 'White Fang' erlernen.\n" ..
-                "Der GameMaster muss 'White Fang' in der Spielwelt platzieren.\n" ..
-                "Die Ausführreihenfolge zeigt die Empfänger des Befehls.|r\n" ..
-                "\n" ..
-                "|cffff0000Linksklicken um die Optionen ein- und auszublenden|r\n" ..
-                "|cff999999(Ausführreihenfolge: System)|r",
-            release =
-                "Bestie freilassen\n" ..
-                "|cffffffffMit diesem Kommando kann man die Bestie freilassen.|r\n" ..
-                "\n" ..
-                "|cffff0000Linksklicken um die Bestie freizulassen|r\n" ..
-                "|cff999999(Ausführreihenfolge: Ziel, Raid, Party)|r",
-            revive =
-                "Bestie wiederbeleben\n" ..
-                "|cffffffffMit diesem Kommando kann man die Bestie wiederbeleben.|r\n" ..
-                "\n" ..
-                "|cffff0000Linksklicken um die Bestie wiederzubeleben|r\n" ..
-                "|cff999999(Ausführreihenfolge: Ziel, Raid, Party)|r"
+                "|cff999999(Ausführreihenfolge: Raid, Party)|r"
         },
         creator = {
             deathknight =
@@ -290,10 +233,17 @@ MultiBot.languages.deDE = {
                 "- es funktioniert nicht mit Bots auf dem Gilden-Roster.|r\n" ..
                 "\n" ..
                 "|cffff0000Linksklicken um ein Ziel zu initialisieren|r\n" ..
-                "|cff999999(Ausführreihenfolge: Ziel)|r\n" ..
+                "|cff999999(Ausführreihenfolge: Ziel)|r",
+            initgroup =
+                "Auto-Initialisieren: Gruppe\n" ..
+                "|cffffffffDiese Schaltfläche initialisiert ein(e) Ziel, Raid oder Party automatisch.\n" ..
+                "Es gibt 2 Limitationen, damit keine Ausrüstung überschrieben wird:\n" ..
+                "- es funktioniert nicht mit Bots auf dem Playerbot-Roster.\n" ..
+                "- es funktioniert nicht mit Bots auf dem Gilden-Roster.|r\n" ..
                 "\n" ..
-                "|cffff0000Rechtsklicken um eine Gruppe zu initialisieren|r\n" ..
+                "|cffff0000Linksklicken um eine Gruppe zu initialisieren|r\n" ..
                 "|cff999999(Ausführreihenfolge: Raid, Party)|r",
+            initquestion = "Den Bots deiner Gruppe neue Ausrüstung geben?",
             inspect =
                 "Ziel betrachten\n" ..
                 "|cffffffffDiese Schaltfläche öffnet ein Dialog-Fenster in dem man sein Ziel betrachten kann.|r\n" ..
@@ -310,11 +260,7 @@ MultiBot.languages.deDE = {
                 "|cffffffffMit dieser Kontrolle kannst du Bots nach Klasse erstellen.\n" ..
                 "Die Standardgrenze beträgt 40 Bots pro Account.\n" ..
                 "Es gibt keinen Befehl, um sie nach der Erstellung zu löschen.\n" ..
-                "Füge sie deshalb deiner Freundesliste hinzu, um sie wiederverwenden zu können.\n" ..
-                "Die Ausführungsreihenfolge zeigt, wer die Befehle erhält.|r\n" ..
-                "\n" ..
-                "|cffff0000Linksklick zum Ein-/Ausblenden der Optionen|r\n" ..
-                "|cff999999(Ausführungsreihenfolge: System)|r",
+                "Füge sie deshalb deiner Freundesliste hinzu, um sie wiederverwenden zu können.|r",
             paladin =
                 "Paladin-Erstellen\n" ..
                 "|cffffffffDieser Button erstellt einen Paladin-Bot.|r\n" ..
@@ -381,12 +327,7 @@ MultiBot.languages.deDE = {
                     "\n" ..
                     "|cffff0000Linksklick zum Aktivieren/Deaktivieren von Frost-AOE|r\n" ..
                     "|cf9999999(Ausführungsreihenfolge: Bot)|r",
-                master =
-                    "DPS-Control|cffffffff\n" ..
-                    "Mit dieser Steuereinheit legt man die generelle DPS-Strategie fest.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um die Steuereinheit ein- oder auszublenden|r\n" ..
-                    "|cf9999999(Ausführreihenfolge: Bot)|r",
+                master = "DPS-Control|cffffffff\nMit dieser Steuereinheit legt man die generelle DPS-Strategie fest.|r",
                 unholyAoe =
                     "UNHEILIG-AOE|cffffffff\n" ..
                     "Aktiviert die Unheilig-AOE-Strategie.\n" ..
@@ -411,13 +352,7 @@ MultiBot.languages.deDE = {
                     "|cff999999(Ausführreihenfolge: Bot)|r",
                 master =
                     "Präsenz-Control|cffffffff\n" ..
-                    "Diese Steuereinheit erlaubt es die Präsenz auszuwählen, zu aktivieren oder deaktivieren.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um die Optionen ein- oder auszublenden|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r\n" ..
-                    "\n" ..
-                    "|cffff0000Rechtsklicken um die Präsenz ein- oder auszuschalten.|r\n" ..
-                    "|cff999999(Ausführreihenfolge: Bot)|r",
+                    "Diese Steuereinheit erlaubt es die Präsenz auszuwählen, zu aktivieren oder deaktivieren.|r",
                 unholy =
                     "Unheilige-Präsenz|cffffffff\n" ..
                     "Diese Option aktiviert die Unheilige-Präsenz.|r\n" ..
@@ -494,12 +429,7 @@ MultiBot.languages.deDE = {
                     "\n" ..
                     "|cffff0000Linksklick, um Heiler-DPS ein/auszuschalten|r\n" ..
                     "|cff999999(Ausführungsreihenfolge: Bot)|r",
-                master =
-                    "DPS-Control|cffffffff\n" ..
-                    "Mit dieser Steuereinheit legt man die generelle DPS-Strategie fest.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um die Steuereinheit ein- oder auszublenden|r\n" ..
-                    "|cf9999999(Ausführreihenfolge: Bot)|r",
+                master = "DPS-Control|cffffffff\nMit dieser Steuereinheit legt man die generelle DPS-Strategie fest.|r",
                 offheal =
                     "OffHeal|cffffffff\n" ..
                     "Deaktiviert den DPS-Modus und aktiviert OffHeal,\n" ..
@@ -534,12 +464,7 @@ MultiBot.languages.deDE = {
                     "\n" ..
                     "|cffff0000Linksklicken um Cat ein- oder auszuschalten|r\n" ..
                     "|cf9999999(Ausführreihenfolge: Bot)|r",
-                master =
-                    "Playbook|cffffffff\n" ..
-                    "Im Playbook findet man die Klassen-typischen Strategien.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um das Playbook ein- oder auszublenden|r\n" ..
-                    "|cf9999999(Ausführreihenfolge: System)|r"
+                master = "Playbook|cffffffff\nIm Playbook findet man die Klassen-typischen Strategien.|r"
             }
         },
         every = {
@@ -594,10 +519,7 @@ MultiBot.languages.deDE = {
             misc =
                 "Sonstiges|cffffffff\n" ..
                 "Öffnet das Menü für verschiedene Aktionen.\n" ..
-                "Enthält: Wipe, Autogear usw.|r\n" ..
-                "\n" ..
-                "|cffff0000Linksklick zum Ein-/Ausblenden dieses Menüs|r\n" ..
-                "|cff999999(Ausführungsreihenfolge: System)|r",
+                "Enthält: Wipe, Autogear usw.|r",
             pvparenapoints = "Arena Points",
             pvptitle = "MultiBot PvP Panel",
             save = "Verhalten speichern\n|cffffffffMerkt sich alle Strategien unter einem Namen.|r",
@@ -663,66 +585,38 @@ MultiBot.languages.deDE = {
                 "|cffffffffMit diesem Kommando befiehlt man der DPS zu flüchten.|r\n" ..
                 "\n" ..
                 "|cffff0000Linksklicken um DPS-Flee auszuführen|r\n" ..
-                "|cff999999(Ausführreihenfolge: Raid, Party)|r\n" ..
-                "\n" ..
-                "|cffff0000Rechtsklicken zum Festlegen als Standardaktion|r\n" ..
-                "|cff999999(Ausführreihenfolge: System)|r",
+                "|cff999999(Ausführreihenfolge: Raid, Party)|r",
             healer =
                 "Healer-Flee\n" ..
                 "|cffffffffMit diesem Kommando befiehlt man den Heilern zu flüchten.|r\n" ..
                 "\n" ..
                 "|cffff0000Linksklicken um Healer-Flee auszuführen|r\n" ..
-                "|cff999999(Ausführreihenfolge: Raid, Party)|r\n" ..
-                "\n" ..
-                "|cffff0000Rechtsklicken zum Festlegen als Standardaktion|r\n" ..
-                "|cff999999(Ausführreihenfolge: System)|r",
-            master =
-                "Flee-Control\n" ..
-                "|cffffffffMit dieser Steuereinheit befiehlt man die Flucht.\n" ..
-                "Die Option rechtsklicken um eine neue Standardaktion festzulegen.\n" ..
-                "Die Ausführreihenfolge zeigt die Empfänger des Befehls.|r\n" ..
-                "\n" ..
-                "|cffff0000Linksklicken um die Standardaktion auszuführen|r\n" ..
-                "|cff999999(Ausführreihenfolge: Raid, Party)|r\n" ..
-                "\n" ..
-                "|cffff0000Rechtsklicken um die Optionen ein- und auszublenden|r\n" ..
-                "|cff999999(Ausführreihenfolge: System)|r",
+                "|cff999999(Ausführreihenfolge: Raid, Party)|r",
+            master = "Flee-Control\n|cffffffffMit dieser Steuereinheit befiehlt man die Flucht.|r",
             melee =
                 "Melee-Flee\n" ..
                 "|cffffffffMit diesem Kommando befiehlt man den Nahkämpfern zu flüchten.|r\n" ..
                 "\n" ..
                 "|cffff0000Linksklicken um Melee-Flee auszuführen|r\n" ..
-                "|cff999999(Ausführreihenfolge: Raid, Party)|r\n" ..
-                "\n" ..
-                "|cffff0000Rechtsklicken zum Festlegen als Standardaktion|r\n" ..
-                "|cff999999(Ausführreihenfolge: System)|r",
+                "|cff999999(Ausführreihenfolge: Raid, Party)|r",
             ranged =
                 "Ranged-Flee\n" ..
                 "|cffffffffMit diesem Kommando befiehlt man den Fernkämpfern zu flüchten.|r\n" ..
                 "\n" ..
                 "|cffff0000Linksklicken um Ranged-Flee auszuführen|r\n" ..
-                "|cff999999(Ausführreihenfolge: Raid, Party)|r\n" ..
-                "\n" ..
-                "|cffff0000Rechtsklicken zum Festlegen als Standardaktion|r\n" ..
-                "|cff999999(Ausführreihenfolge: System)|r",
+                "|cff999999(Ausführreihenfolge: Raid, Party)|r",
             tank =
                 "Tank-Flee\n" ..
                 "|cffffffffMit diesem Kommando befiehlt man den Tank zu flüchten.|r\n" ..
                 "\n" ..
                 "|cffff0000Linksklicken um Tank-Flee auszuführen|r\n" ..
-                "|cff999999(Ausführreihenfolge: Raid, Party)|r\n" ..
-                "\n" ..
-                "|cffff0000Rechtsklicken zum Festlegen als Standardaktion|r\n" ..
-                "|cff999999(Ausführreihenfolge: System)|r",
+                "|cff999999(Ausführreihenfolge: Raid, Party)|r",
             target =
                 "Target-Flee\n" ..
                 "|cffffffffMit diesem Kommando befiehlt man dem Ziel zu flüchten.|r\n" ..
                 "\n" ..
                 "|cffff0000Linksklicken um Target-Flee auszuführen|r\n" ..
-                "|cff999999(Ausführreihenfolge: Raid, Party)|r\n" ..
-                "\n" ..
-                "|cffff0000Rechtsklicken zum Festlegen als Standardaktion|r\n" ..
-                "|cff999999(Ausführreihenfolge: System)|r"
+                "|cff999999(Ausführreihenfolge: Raid, Party)|r"
         },
         format = {
             arrow =
@@ -761,14 +655,7 @@ MultiBot.languages.deDE = {
                 "|cff999999(Ausführreihenfolge: Raid, Party)|r",
             master =
                 "Formation-Control\n" ..
-                "|cffffffffMit dieser Steuereinheit kann man die Formation der Bots zu ändern.\n" ..
-                "Die Ausführreihenfolge zeigt die Empfänger des Befehls.|r\n" ..
-                "\n" ..
-                "|cffff0000Linksklicken um die Optionen ein- und auszublenden|r\n" ..
-                "|cff999999(Ausführreihenfolge: System)|r\n" ..
-                "\n" ..
-                "|cffff0000Rechtsklicken um die aktuellen Formation abzurufen|r\n" ..
-                "|cff999999(Ausführreihenfolge: Raid, Party)|r",
+                "|cffffffffMit dieser Steuereinheit kann man die Formation der Bots zu ändern.|r",
             melee =
                 "Melee-Formation\n" ..
                 "|cffffffffDie Bots stellen sich für den Nahkampf auf.\n" ..
@@ -800,79 +687,6 @@ MultiBot.languages.deDE = {
             spread = "Verteilen\n|cffffffffDie Bots halten 8 Meter Abstand zueinander.|r",
             together = "Zusammen\n|cffffffffDie Bots halten keinen Abstand mehr.|r"
         },
-        game = {
-            appear =
-                "Appear\n" ..
-                "|cffffffffDu erscheinst an der Position des anvisierten Spielers oder Bots.\n" ..
-                "Man benötigt GameMaster-Rechte um diese Schaltflächen zu benutzen.|r\n" ..
-                "\n" ..
-                "|cffff0000Linksklicken um beim Ziel zu erscheinen|r\n" ..
-                "|cff999999(Ausführreihenfolge: Ziel)|r",
-            delsv =
-                "Gespeicherte Variablen löschen\n" ..
-                "|cffffffffMit diesem Button werden alle Daten in der Datei MultiBot SavedVariables (MultiBot.lua) dauerhaft gelöscht.\n" ..
-                "Diese Aktion kann nicht rückgängig gemacht werden. Bitte vorsichtig verwenden!|r\n" ..
-                "\n" ..
-                "|cffff0000Linksklick zum Löschen|r\n" ..
-                "|cff999999(Auf Systemebene ausgeführt)|r",
-            delsvwarning =
-                "|cffff4444WARNUNG|r: Sie sind dabei, ALLE gespeicherten Variablen von MultiBot zu löschen.\n" ..
-                "Diese Aktion ist unwiderruflich.\n" ..
-                "\n" ..
-                "Möchten Sie fortfahren?",
-            iconos =
-                "Iconos\n" ..
-                "|cffffffffMan findet jedes Icon inklusive Pfadangabe in diesem Werkzeug.\n" ..
-                "Die Ausführreihenfolge zeigt die Empfänger des Befehls.|r\n" ..
-                "\n" ..
-                "|cffff0000Linksklicken um Iconos zu öffnen oder schließen|r\n" ..
-                "|cff999999(Ausführreihenfolge: System)|r",
-            itemus =
-                "Itemus\n" ..
-                "|cffffffffMan findet jedes Item in der Kiste des GameMasters.\n" ..
-                "Ziehlt auf einen Spieler oder Bot, mit einem Linksklick auf das Item werden Träume war.\n" ..
-                "Wichtig, nicht jedes Item kann man generieren, daher muss man es schon ausprobieren.\n" ..
-                "Die Ausführreihenfolge zeigt die Empfänger des Befehls.|r\n" ..
-                "\n" ..
-                "|cffff0000Linksklicken um Itemus zu öffnen oder schließen|r\n" ..
-                "|cff999999(Ausführreihenfolge: System)|r",
-            master =
-                "GameMaster-Control\n" ..
-                "|cffffffffIn dieser Steuereinheit findet man nützliche GameMaster-Kommandos und -Werkzeuge.\n" ..
-                "Die Ausführreihenfolge zeigt die Empfänger des Befehls.|r\n" ..
-                "\n" ..
-                "|cffff0000Linksklicken um die Optionen ein- oder auszublenden|r\n" ..
-                "|cff999999(Ausführreihenfolge: System)|r\n" ..
-                "\n" ..
-                "|cffff0000Rechtsklicken um MultiBot zu schließen|r\n" ..
-                "|cff999999(Ausführreihenfolge: System)|r",
-            memory =
-                "Memory-Gem\n" ..
-                "|cffffffffDieser Memory-Stein ABOUT.\n" ..
-                "Man benötigt GameMaster-Rechte um diese Schaltflächen zu benutzen.|r\n" ..
-                "\n" ..
-                "|cffff0000Linksklicken um eine Position zu speichern oder abzurufen|r\n" ..
-                "|cff999999(Ausführreihenfolge: Selbst)|r\n" ..
-                "\n" ..
-                "|cffff0000Rechtsklicken um eine Position zu vergessen|r\n" ..
-                "|cff999999(Ausführreihenfolge: Selbst)|r",
-            necronet =
-                "Necro-Network\n" ..
-                "|cffffffffDiese Schaltfläche aktiviert oder deaktiviert das Necro-Network.\n" ..
-                "Wenn das Necro-Network aktiviert ist, findet man Grabstein-Schaltflächen auf der Weltkarte.\n" ..
-                "Mit jeder Grabstein-Schaltfläche kann man sich zum entsprehenden Friedhof teleportieren.\n" ..
-                "Man benötigt GameMaster-Rechte um diese Schaltflächen zu benutzen.|r\n" ..
-                "\n" ..
-                "|cffff0000Linksklicken um Necro-Network ein- oder auszuschalten|r\n" ..
-                "|cff999999(Ausführreihenfolge: System)|r",
-            summon =
-                "Summon\n" ..
-                "|cffffffffBeschwört einen anvisierten Spieler oder Bot an deine Position.\n" ..
-                "Man benötigt GameMaster-Rechte um diese Schaltflächen zu benutzen.|r\n" ..
-                "\n" ..
-                "|cffff0000Linskklicken um das Ziel zu beschwören|r\n" ..
-                "|cff999999(Ausführreihenfolge: Ziel)|r"
-        },
         gear = {
             autogear = "Autogear (alle Bots)\n|cffffffffJeder Bot bekommt bessere Ausrüstung.|r",
             learn = "Lernen\n|cffffffffDie Bots lernen bei dem Lehrer, den du anvisierst.|r",
@@ -885,16 +699,14 @@ MultiBot.languages.deDE = {
             group =
                 "Gruppenaktionen-Auswahl\n" ..
                 "|cffffffffÖffnet ein Untermenü mit den folgenden Gruppenaktionen:\n" ..
-                "Trinken, Freilassen, Wiederbeleben.|r\n" ..
-                "\n" ..
-                "|cffff0000Linksklick zum Erweitern.|r",
+                "Trinken, Freilassen, Wiederbeleben.|r",
             leave = "Aussteigen\n|cffffffffDie Bots steigen aus.|r",
             rebuff = "Stärkungszauber\n|cffffffffDie Bots erneuern alle Stärkungszauber.|r"
         },
         healFirst = {
-            add = "Mein Ziel zuerst heilen\n|cffffffffSetzt dein Ziel auf die Liste.|r",
+            add = "Nur mein Ziel heilen\n|cffffffffSetzt dein Ziel auf die Liste. Der Bot heilt niemand anderen.|r",
             clear = "Alle heilen\n|cffffffffLeert die Liste.|r",
-            master = "Zuerst heilen\n|cffffffffWen dieser Bot vor den anderen heilt.|r"
+            master = "Nur heilen\n|cffffffffDie Einzigen, die dieser Bot heilt.|r"
         },
         hunter = {
             tankAssist =
@@ -927,13 +739,7 @@ MultiBot.languages.deDE = {
                     "|cff999999(Ausführreihenfolge: Bot)|r",
                 master =
                     "Combat-Buff|cffffffff\n" ..
-                    "Diese Steuereinheit erlaubt es die Combat-Buffs auszuwählen, zu aktivieren oder deaktivieren.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um die Optionen ein- oder auszublenden|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r\n" ..
-                    "\n" ..
-                    "|cffff0000Rechtsklicken um den Buff ein- oder auszuschalten.|r\n" ..
-                    "|cff999999(Ausführreihenfolge: Bot)|r",
+                    "Diese Steuereinheit erlaubt es die Combat-Buffs auszuwählen, zu aktivieren oder deaktivieren.|r",
                 rnature =
                     "Resist-Nature-Buff|cffffffff\n" ..
                     "Diese Schaltfläche aktiviert die Resist-Nature-Buffs während des Kampfes.|r\n" ..
@@ -958,12 +764,7 @@ MultiBot.languages.deDE = {
                     "\n" ..
                     "|cffff0000Linksklicken um DPS-Assist ein- oder auszuschalten|r\n" ..
                     "|cf9999999(Ausführreihenfolge: Bot)|r",
-                master =
-                    "DPS-Control|cffffffff\n" ..
-                    "Mit dieser Steuereinheit legt man die generelle DPS-Strategie fest.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um die Steuereinheit ein- oder auszublenden|r\n" ..
-                    "|cf9999999(Ausführreihenfolge: Bot)|r"
+                master = "DPS-Control|cffffffff\nMit dieser Steuereinheit legt man die generelle DPS-Strategie fest.|r"
             },
             naspect = {
                 bdps =
@@ -980,13 +781,7 @@ MultiBot.languages.deDE = {
                     "|cff999999(Ausführreihenfolge: Bot)|r",
                 master =
                     "Non-Combat-Buff|cffffffff\n" ..
-                    "Diese Steuereinheit erlaubt es die Non-Combat-Buffs auszuwählen, zu aktivieren oder deaktivieren.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um die Optionen ein- oder auszublenden|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r\n" ..
-                    "\n" ..
-                    "|cffff0000Rechtsklicken um den Buff ein- oder auszuschalten.|r\n" ..
-                    "|cff999999(Ausführreihenfolge: Bot)|r",
+                    "Diese Steuereinheit erlaubt es die Non-Combat-Buffs auszuwählen, zu aktivieren oder deaktivieren.|r",
                 rnature =
                     "Resist-Nature-Buff|cffffffff\n" ..
                     "Diese Schaltfläche aktiviert die Resist-Nature-Buffs außerhalb des Kampfes.|r\n" ..
@@ -1020,10 +815,7 @@ MultiBot.languages.deDE = {
                     "|cff999999(Ausführungsreihenfolge: Bot)|r",
                 master =
                     "Tierbefehle|cffffffff\n" ..
-                    "Öffnet eine Leiste mit mehreren Optionen zum Herbeirufen von Begleitern.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklick, um Optionen anzuzeigen|r\n" ..
-                    "|cff999999(Ausführungsreihenfolge: System)|r",
+                    "Öffnet eine Leiste mit mehreren Optionen zum Herbeirufen von Begleitern.|r",
                 name =
                     "Rufe ein Tier nach |cff00ff00seinem Namen|r\n" ..
                     "|cffffffffÖffnet eine Liste verfügbarer Begleiter – klicke auf einen Namen, um ihn zu rufen.|r\n" ..
@@ -1037,22 +829,17 @@ MultiBot.languages.deDE = {
                     "\n" ..
                     "|cffff0000Linksklick, um umzubenennen|r\n" ..
                     "|cff999999(Ausführungsreihenfolge: Bot)|r",
-                stances =
-                    "Haltungsbefehle\n" ..
-                    "|cffffffffÖffnet das Haltungsmenü des Begleiters.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklick zum Öffnen/Schließen|r\n" ..
-                    "|cff999999(Ausführungsreihenfolge: System)|r",
+                stances = "Haltungsbefehle\n|cffffffffÖffnet das Haltungsmenü des Begleiters.|r",
                 stay = "Bleiben"
             }
         },
         icons = {
-            icon =
-                "Dieses Symbol\n" ..
-                "|cffffffffLinksklick: zuerst angreifen. Rechtsklick: aus dem Kampf halten. Für den anvisierten Bot oder die ganze Gruppe.|r",
+            change = "|cffff0000Rechtsklick: Eigenen Text schreiben|r",
             master =
                 "Schlachtzugssymbole\n" ..
-                "|cffffffffWelchen Gegner die Bots zuerst angreifen, und welchen sie aus dem Kampf halten.|r"
+                "|cffffffffJedes Symbol hat einen Text für deine Gruppe, etwa einen Befehl für die Bots.|r",
+            question = "Was sagt ICON der Gruppe?",
+            use = "|cffff0000Linksklick: Setzt es auf dein Ziel und sagt der Gruppe:|r"
         },
         inventory = {
             bank = "Bank\n|cffffffffLegt den Gegenstand in seine Bank. Eine Bank muss in der Nähe sein.|r",
@@ -1119,317 +906,6 @@ MultiBot.languages.deDE = {
                 "|cffff0000Linksklicken um Benutzen zu aktivieren|r\n" ..
                 "|cff999999(Ausführreihenfolge: Bot)|r"
         },
-        itemus = {
-            type =
-                "Type-Filter|cffffffff\n" ..
-                "Mit diesem Filter kann man zwischen Player-Character und Non-Player-Character Items wechseln.\n" ..
-                "Dieser Filter ist additiv zum Level-, Qualitäts- und Slot-Filter.|r\n" ..
-                "\n" ..
-                "|cffff0000Linksklicken zwischen PC- und NPC-Ausrüstung umzuschalten|r\n" ..
-                "|cff999999(Ausführreihenfolge: System)|r",
-            level = {
-                L10 =
-                    "Level 0 bis 10|cffffffff\n" ..
-                    "Zeigt alle Items mit einer Level-Vorraussetzung von 0 bis 10 an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                L20 =
-                    "Level 11 bis 20|cffffffff\n" ..
-                    "Zeigt alle Items mit einer Level-Vorraussetzung von 11 bis 20 an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                L30 =
-                    "Level 21 bis 30|cffffffff\n" ..
-                    "Zeigt alle Items mit einer Level-Vorraussetzung von 21 bis 30 an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                L40 =
-                    "Level 31 bis 40|cffffffff\n" ..
-                    "Zeigt alle Items mit einer Level-Vorraussetzung von 31 bis 40 an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                L50 =
-                    "Level 41 bis 50|cffffffff\n" ..
-                    "Zeigt alle Items mit einer Level-Vorraussetzung von 41 bis 50 an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                L60 =
-                    "Level 51 bis 60|cffffffff\n" ..
-                    "Zeigt alle Items mit einer Level-Vorraussetzung von 51 bis 60 an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                L70 =
-                    "Level 61 bis 70|cffffffff\n" ..
-                    "Zeigt alle Items mit einer Level-Vorraussetzung von 61 bis 70 an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                L80 =
-                    "Level 71 bis 80|cffffffff\n" ..
-                    "Zeigt alle Items mit einer Level-Vorraussetzung von 71 bis 80 an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                master =
-                    "Level-Filter|cffffffff\n" ..
-                    "Filtert die Items nach Level in 10er Schritten.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um die Optionen ein- oder auszublenden|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r"
-            },
-            rare = {
-                R00 =
-                    "Poor-Quality|cffffffff\n" ..
-                    "Zeigt alle Items von schlechter Qualität an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                R01 =
-                    "Common-Quality|cffffffff\n" ..
-                    "Zeigt alle Items von einfacher Qualität an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                R02 =
-                    "Non-Common-Quality|cffffffff\n" ..
-                    "Zeigt alle Items von unüblicher Qualität an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                R03 =
-                    "Rare-Quality|cffffffff\n" ..
-                    "Zeigt alle Items von seltener Qualität an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                R04 =
-                    "Epic-Quality|cffffffff\n" ..
-                    "Zeigt alle Items von epischer Qualität an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                R05 =
-                    "Legendary-Quality|cffffffff\n" ..
-                    "Zeigt alle Items von legendärer Qualität an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                R06 =
-                    "Artifact-Quality|cffffffff\n" ..
-                    "Zeigt alle Items der Artefakt-Qualität an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                R07 =
-                    "Heirlooms-Quality|cffffffff\n" ..
-                    "Zeigt alle Items der Erbstück-Qualität an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                master =
-                    "Quality-Filter|cffffffff\n" ..
-                    "Filtert die Items nach Qualität.\n" ..
-                    "Dieser Filter ist additiv zum Level-Filter.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um die Optionen ein- und auszublenden|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r"
-            },
-            slot = {
-                S00 =
-                    "Non-Equipable|cffffffff\n" ..
-                    "Zeigt alle nicht ausrüstbaren Items an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                S01 =
-                    "Head-Slot|cffffffff\n" ..
-                    "Zeigt alle Items die man am Kopf ausrüsten kann an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                S02 =
-                    "Neck-Slot|cffffffff\n" ..
-                    "Zeigt alle Items die man am Hals ausrüsten kann an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                S03 =
-                    "Shoulder-Slot|cffffffff\n" ..
-                    "Zeigt alle Items die man an den Schultern ausrüsten kann an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                S04 =
-                    "Shirt-Slot|cffffffff\n" ..
-                    "Zeigt alle Items die man als Hemd ausrüsten kann an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                S05 =
-                    "Chest-Slot|cffffffff\n" ..
-                    "Zeigt alle Items die man an der Brust ausrüsten kann an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                S06 =
-                    "Waist-Slot|cffffffff\n" ..
-                    "Zeit alle Items die man an der Taille ausrüsten kann an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                S07 =
-                    "Legs-Slot|cffffffff\n" ..
-                    "Zeigt alle Items die man an den Beinen ausrüsten kann an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                S08 =
-                    "Feets-Slot|cffffffff\n" ..
-                    "Zeigt alle Items die man an den Füßen ausrüsten kann an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                S09 =
-                    "Wrists-Slot|cffffffff\n" ..
-                    "Zeigt alle Items die man am Handgelenken ausrüsten kann an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                S10 =
-                    "Hands-Slot|cffffffff\n" ..
-                    "Zeigt alle Items die man an den Händen ausrüsten kann an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                S11 =
-                    "Finger-Slot|cffffffff\n" ..
-                    "Zeigt alle Items die man an dem Fingern ausrüsten kann an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                S12 =
-                    "Trinket-Slot|cffffffff\n" ..
-                    "Zeigt alle Items die man an den Ohren ausrüsten kann an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                S13 =
-                    "One-Hand-Weapon-Slot|cffffffff\n" ..
-                    "Zeigt alle Items die man als Einhandwaffe ausrüsten kann an.\n" ..
-                    "Diese Waffen können in der Haupt- und Nebenhand geführt werden.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                S14 =
-                    "Shield-Slot|cffffffff\n" ..
-                    "Zeigt alle Items die man als Schild ausrüsten kann an.\n" ..
-                    "Schilde werden immer in der Nebenhand geführt.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                S15 =
-                    "Ranged-Slot|cffffffff\n" ..
-                    "Zeigt alle Items die man als Fernkampfwaffe ausrüsten kann an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                S16 =
-                    "Back-Slot|cffffffff\n" ..
-                    "Zeigt alle Items die man am Rücken ausrüsten kann an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                S17 =
-                    "Two-Hand-Weapon-Slot|cffffffff\n" ..
-                    "Zeigt alle Items die man als Zweihandwaffe ausrüsten kann an.\n" ..
-                    "Diese Waffen werden in der Haupthand geführt und blockieren die Nebenhand.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                S18 =
-                    "Bag-Slot|cffffffff\n" ..
-                    "Zeigt alle Items die man als Tasche ausrüsten kann an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                S19 =
-                    "Tabard-Slot|cffffffff\n" ..
-                    "Zeigt alle Items die als Wappenrock ausrüsten kann an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                S20 =
-                    "Robe-Slot|cffffffff\n" ..
-                    "Zeigt alle Items die man als Robe ausrüsten kann an.\n" ..
-                    "Roben werden an der Burst ausgerüstet.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                S21 =
-                    "Main-Hand-Weapons-Slot|cffffffff\n" ..
-                    "Zeigt alle Waffen die man in der Haupthand ausrüsten kann an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                S22 =
-                    "Off-Hand-Weapons-Slot|cffffffff\n" ..
-                    "Zeigt alle Waffen die man in der Nebenhand ausrüsten kann an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                S23 =
-                    "Off-Hand-Items-Slot|cffffffff\n" ..
-                    "Zeigt alle Items die man in der Nebenhand ausrüsten kann an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                S24 =
-                    "Ammo-Slot|cffffffff\n" ..
-                    "Zeigt alle Items die man als Munition ausrüsten kann an.\n" ..
-                    "Dieser Rüstplatz ist der gleiche wie 'Ranged-Right'|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                S25 =
-                    "Throw-Slot|cffffffff\n" ..
-                    "Zeigt alle Items die man als Wurfwaffen ausrüsten kann an.\n" ..
-                    "Dieser Rüstplatz ist der gleiche wie 'Ranged'|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                S26 =
-                    "Ranged-Right-Slot|cffffffff\n" ..
-                    "Zeigt alle Items die man als Munition ausrüsten kann an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                S27 =
-                    "Quiver-Slot|cffffffff\n" ..
-                    "Zeigt alle Items die man als Köcher ausrüsten kann an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                S28 =
-                    "Relic-Slot|cffffffff\n" ..
-                    "Zeigt alle Items die man als Relikt ausrüsten kann an.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um diesen Filter zu aktivieren|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r",
-                master =
-                    "Slot-Filter|cffffffff\n" ..
-                    "Filtert die Items nach Ausrüstungsplätzen.\n" ..
-                    "Dieser Filter ist additiv zum Level- und Qualitäts-Filter.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um die Optionen ein- oder auszublenden|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r"
-            }
-        },
         loot = {
             all = "Alle Beute\n|cffffffffAlles nehmen.|r",
             auto = "Frei würfeln\n|cffffffffJeder Bot entscheidet bei den offenen Würfen selbst.|r",
@@ -1469,13 +945,7 @@ MultiBot.languages.deDE = {
                     "|cff999999(Ausführreihenfolge: Bot)|r",
                 master =
                     "Buff-Control|cffffffff\n" ..
-                    "Diese Steuereinheit erlaubt es die Buffs auszuwählen, zu aktivieren oder deaktivieren.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um die Optionen ein- oder auszublenden|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r\n" ..
-                    "\n" ..
-                    "|cffff0000Rechtsklicken um den Buff ein- oder auszuschalten.|r\n" ..
-                    "|cff999999(Ausführreihenfolge: Bot)|r"
+                    "Diese Steuereinheit erlaubt es die Buffs auszuwählen, zu aktivieren oder deaktivieren.|r"
             },
             dps = {
                 dpsAoe =
@@ -1494,12 +964,7 @@ MultiBot.languages.deDE = {
                     "\n" ..
                     "|cffff0000Linksklicken um DPS-Assist ein- oder auszuschalten|r\n" ..
                     "|cf9999999(Ausführreihenfolge: Bot)|r",
-                master =
-                    "DPS-Control|cffffffff\n" ..
-                    "Mit dieser Steuereinheit legt man die generelle DPS-Strategie fest.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um die Steuereinheit ein- oder auszublenden|r\n" ..
-                    "|cf9999999(Ausführreihenfolge: Bot)|r"
+                master = "DPS-Control|cffffffff\nMit dieser Steuereinheit legt man die generelle DPS-Strategie fest.|r"
             },
             playbook = {
                 arcane =
@@ -1541,12 +1006,7 @@ MultiBot.languages.deDE = {
                     "\n" ..
                     "|cffff0000Linksklick zum Aktivieren/Deaktivieren von Frostfire|r\n" ..
                     "|cf9999999(Ausführungsreihenfolge: Bot)|r",
-                master =
-                    "Playbook|cffffffff\n" ..
-                    "Im Playbook findet man die Klassen-typischen Strategien.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um das Playbook ein- oder auszublenden|r\n" ..
-                    "|cf9999999(Ausführreihenfolge: System)|r"
+                master = "Playbook|cffffffff\nIm Playbook findet man die Klassen-typischen Strategien.|r"
             }
         },
         main = {
@@ -1565,19 +1025,11 @@ MultiBot.languages.deDE = {
                 "|cff999999(Ausführreihenfolge: System)|r",
             master =
                 "Main-Control\n" ..
-                "|cffffffffIn dieser Steuereinheit findet man die Auto-Schalter und Reset-Kommandos.\n" ..
-                "Die Ausführreihenfolge zeigt die Empfänger des Befehls.|r\n" ..
-                "\n" ..
-                "|cffff0000Linksklicken um die Optionen ein- oder auszublenden|r\n" ..
-                "|cff999999(Ausführreihenfolge: System)|r\n" ..
-                "\n" ..
-                "|cffff0000Rechtsklicken und halten um MultiBar zu verschieben|r\n" ..
-                "|cff999999(Ausführreihenfolge: System)|r",
+                "|cffffffffIn dieser Steuereinheit findet man die Auto-Schalter und Reset-Kommandos.|r\n" ..
+                "|cffff0000Mit der rechten Maustaste ziehen: Verschiebt die Leiste|r",
             options =
-                "Optionen-Schalter\n" ..
-                "|cffffffffÖffnet das MultiBot-Einstellungsfenster mit Schiebereglern für Aktionsintervalle.\n" ..
-                "(Statistiken / Talente / Einladung / Sortieren) und Chat-Drosselung (Nachrichten pro Sekunde / Burst).\n" ..
-                "Einstellungen werden pro Charakter gespeichert.|r\n" ..
+                "Optionen\n" ..
+                "|cffffffffDie Sprache, die Größe der Leiste, was das Add-on von selbst tut, und wie schnell es sendet.|r\n" ..
                 "\n" ..
                 "|cffff0000Linksklick zum Öffnen oder Schließen des Optionsfensters|r\n" ..
                 "|cff999999(Ausführungsreihenfolge: Interface)|r",
@@ -1612,13 +1064,10 @@ MultiBot.languages.deDE = {
                 "Also brecht nicht den Reward-Selector ab sobald der eigene Character seine Belohnung hat.\n" ..
                 "\n" ..
                 "|cffffffffMod-Playerbot-Konfiguration:\n" ..
-                "- (muss) AiPlayerbot.AutoPickReward = no\n" ..
-                "- (sollte) AiPlayerbot.SyncQuestWithPlayer = 1|r\n" ..
+                "- (muss) Playerbots.AutoPickReward = no\n" ..
+                "- (sollte) Playerbots.SyncQuest.WithPlayer = 1|r\n" ..
                 "\n" ..
                 "|cffff0000Linksklicken um Reward-Selector ein- oder auszuschalten|r\n" ..
-                "|cff999999(Ausführreihenfolge: System)|r\n" ..
-                "\n" ..
-                "|cffff0000Rechtsklicken um Reward-Selector zu öffnen|r\n" ..
                 "|cff999999(Ausführreihenfolge: System)|r",
             rtsc =
                 "RTSC-Switch\n" ..
@@ -1645,12 +1094,8 @@ MultiBot.languages.deDE = {
                 "|cff999999(Ausführreihenfolge: Raid, Party)|r",
             guard = "Bewachen\n|cffffffffDie Bots bewachen diesen Ort und kommen nach einem Kampf zurück.|r",
             master =
-                "Modus-Control\n" ..
-                "|cffffffffMit dieser Steuereinheit kann man Kampfmodi ein- und ausschalten.\n" ..
-                "Die Option Linksklicken um einen neuen Kampfmodus auszuwählen.\n" ..
-                "Die Ausführreihenfolge zeigt die Empfänger des Befehls.|r\n" ..
-                "\n" ..
-                "|cffff0000Linksklick, um die Optionen ein- oder auszublenden|r",
+                "Befehle\n" ..
+                "|cffffffffWas die Bots bis zum nächsten Befehl tun. Im Menü hat der letzte einen Rahmen.|r",
             passive =
                 "Passiv-Modus\n" ..
                 "|cffffffffIm Passiv-Modus greifen Einheiten keinen Gegner an.\n" ..
@@ -1664,9 +1109,7 @@ MultiBot.languages.deDE = {
         },
         move = {
             builds = "Rechtsklick, um die Talentvorlagen zu verschieben",
-            iconos = "Rechtsklicken und halten um Iconos zu bewegen",
             inventory = "Rechtskicken und halten um das Inventar zu bewegen",
-            itemus = "Rechtsklicken und halten um Itemus zu bewegen",
             raidus = "Rechtsklicken und halten um das Raidus zu bewegen",
             reward = "Rechtsklicken und halten um den Reward-Selector zu bewegen",
             rtsc = "Rechtsklick, um die Orte zu verschieben",
@@ -1726,13 +1169,7 @@ MultiBot.languages.deDE = {
                     "|cff999999(Ausführreihenfolge: Bot)|r",
                 master =
                     "Combat-Aura|cffffffff\n" ..
-                    "Diese Steuereinheit erlaubt es die Combat-Aura auszuwählen, zu aktivieren oder deaktivieren.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um die Optionen ein- oder auszublenden|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r\n" ..
-                    "\n" ..
-                    "|cffff0000Rechtsklicken um den Aura ein- oder auszuschalten.|r\n" ..
-                    "|cff999999(Ausführreihenfolge: Bot)|r",
+                    "Diese Steuereinheit erlaubt es die Combat-Aura auszuwählen, zu aktivieren oder deaktivieren.|r",
                 rfire =
                     "Fire-Resist-Aura|cffffffff\n" ..
                     "Diese Schaltfläche aktiviert den Fire-Resist-Aura während des Kampfes.|r\n" ..
@@ -1785,12 +1222,7 @@ MultiBot.languages.deDE = {
                     "\n" ..
                     "|cffff0000Left-Click to enable or disable HealerDps|r\n" ..
                     "|cf9999999(Execution-Order: Bot)|r",
-                master =
-                    "DPS-Control|cffffffff\n" ..
-                    "Mit dieser Steuereinheit legt man die generelle DPS-Strategie fest.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um die Steuereinheit ein- oder auszublenden|r\n" ..
-                    "|cf9999999(Ausführreihenfolge: Bot)|r",
+                master = "DPS-Control|cffffffff\nMit dieser Steuereinheit legt man die generelle DPS-Strategie fest.|r",
                 offheal =
                     "OffHeal|cffffffff\n" ..
                     "Deaktiviert den DPS-Modus und aktiviert OffHeal,\n" ..
@@ -1827,13 +1259,7 @@ MultiBot.languages.deDE = {
                     "|cff999999(Ausführreihenfolge: Bot)|r",
                 master =
                     "Non-Combat-Aura|cffffffff\n" ..
-                    "Diese Steuereinheit erlaubt es die Non-Combat-Aura auszuwählen, zu aktivieren oder deaktivieren.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um die Optionen ein- oder auszublenden|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r\n" ..
-                    "\n" ..
-                    "|cffff0000Rechtsklicken um den Aura ein- oder auszuschalten.|r\n" ..
-                    "|cff999999(Ausführreihenfolge: Bot)|r",
+                    "Diese Steuereinheit erlaubt es die Non-Combat-Aura auszuwählen, zu aktivieren oder deaktivieren.|r",
                 rfire =
                     "Fire-Resist-Aura|cffffffff\n" ..
                     "Diese Schaltfläche aktiviert den Fire-Resist-Aura außerhalb des Kampfes.|r\n" ..
@@ -1880,13 +1306,7 @@ MultiBot.languages.deDE = {
                     "|cff999999(Ausführreihenfolge: Bot)|r",
                 master =
                     "Segen-Control|cffffffff\n" ..
-                    "Diese Steuereinheit erlaubt es die Segen auszuwählen, zu aktivieren oder deaktivieren.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um die Optionen ein- oder auszublenden|r\n" ..
-                    "|cff999999(Ausführreihenfolge: System)|r\n" ..
-                    "\n" ..
-                    "|cffff0000Rechtsklicken um den Segen ein- oder auszuschalten.|r\n" ..
-                    "|cff999999(Ausführreihenfolge: Bot)|r"
+                    "Diese Steuereinheit erlaubt es die Segen auszuwählen, zu aktivieren oder deaktivieren.|r"
             }
         },
         priest = {
@@ -1929,12 +1349,7 @@ MultiBot.languages.deDE = {
                     "\n" ..
                     "|cffff0000Linksklicken um DPS-Assist ein- oder auszuschalten|r\n" ..
                     "|cf9999999(Ausführreihenfolge: Bot)|r",
-                master =
-                    "DPS-Control|cffffffff\n" ..
-                    "Mit dieser Steuereinheit legt man die generelle DPS-Strategie fest.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um die Steuereinheit ein- oder auszublenden|r\n" ..
-                    "|cf9999999(Ausführreihenfolge: Bot)|r"
+                master = "DPS-Control|cffffffff\nMit dieser Steuereinheit legt man die generelle DPS-Strategie fest.|r"
             },
             playbook = {
                 holydps =
@@ -1953,12 +1368,7 @@ MultiBot.languages.deDE = {
                     "\n" ..
                     "|cffff0000Linksklick, um Heilig–Heilung zu aktivieren/deaktivieren|r\n" ..
                     "|cf9999999(Ausführungsreihenfolge: Bot)|r",
-                master =
-                    "Playbook|cffffffff\n" ..
-                    "Im Playbook findet man die Klassen-typischen Strategien.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um das Playbook ein- oder auszublenden|r\n" ..
-                    "|cf9999999(Ausführreihenfolge: System)|r",
+                master = "Playbook|cffffffff\nIm Playbook findet man die Klassen-typischen Strategien.|r",
                 rshadow =
                     "Schattenwiderstand|cffffffff\n" ..
                     "Aktiviert die Strategie „Schattenwiderstand“.\n" ..
@@ -2022,12 +1432,7 @@ MultiBot.languages.deDE = {
                 "\n" ..
                 "|cffff0000Linksklick, um den anvisierten Bot oder die ganze Gruppe zu fragen|r",
             incomplist = "Aktuelle Quests vom Bot(s)",
-            main =
-                "Questmenü öffnen\n" ..
-                "|cffffffffDieser Button öffnet das Questmenü.\n" ..
-                "\n" ..
-                "|cffff0000Linksklick zum Öffnen|r\n" ..
-                "|cff999999(Ausführungsreihenfolge: System)|r",
+            main = "Questmenü öffnen\n|cffffffffDieser Button öffnet das Questmenü.|r",
             master =
                 "Quest-Steuerung\n" ..
                 "|cffffffffDiese Steuerung zeigt die aktuelle Liste der Quests an.\n" ..
@@ -2111,12 +1516,7 @@ MultiBot.languages.deDE = {
                     "\n" ..
                     "|cffff0000Linksklicken um DPS-Assist ein- oder auszuschalten|r\n" ..
                     "|cf9999999(Ausführreihenfolge: Bot)|r",
-                master =
-                    "DPS-Control|cffffffff\n" ..
-                    "Mit dieser Steuereinheit legt man die generelle DPS-Strategie fest.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um die Steuereinheit ein- oder auszublenden|r\n" ..
-                    "|cf9999999(Ausführreihenfolge: Bot)|r",
+                master = "DPS-Control|cffffffff\nMit dieser Steuereinheit legt man die generelle DPS-Strategie fest.|r",
                 stealth =
                     "Verstohlenheit|cffffffff\n" ..
                     "Hält den Schurken möglichst oft verstohlen und bevorzugt verstohlene Eröffnungen.\n" ..
@@ -2359,12 +1759,7 @@ MultiBot.languages.deDE = {
                     "\n" ..
                     "|cffff0000Linksklick, um Heiler-DPS zu aktivieren oder zu deaktivieren|r\n" ..
                     "|cf9999999(Ausführungsreihenfolge: Bot)|r",
-                master =
-                    "DPS-Control|cffffffff\n" ..
-                    "Mit dieser Steuereinheit legt man die generelle DPS-Strategie fest.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um die Steuereinheit ein- oder auszublenden|r\n" ..
-                    "|cf9999999(Ausführreihenfolge: Bot)|r"
+                master = "DPS-Control|cffffffff\nMit dieser Steuereinheit legt man die generelle DPS-Strategie fest.|r"
             },
             playbook = {
                 caster =
@@ -2382,12 +1777,7 @@ MultiBot.languages.deDE = {
                     "\n" ..
                     "|cffff0000Linksklick, um Heilen zu aktivieren oder zu deaktivieren|r\n" ..
                     "|cf9999999(Ausführungsreihenfolge: Bot)|r",
-                master =
-                    "Playbook|cffffffff\n" ..
-                    "Im Playbook findet man die Klassen-typischen Strategien.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um das Playbook ein- oder auszublenden|r\n" ..
-                    "|cf9999999(Ausführreihenfolge: System)|r",
+                master = "Playbook|cffffffff\nIm Playbook findet man die Klassen-typischen Strategien.|r",
                 melee =
                     "Melee|cffffffff\n" ..
                     "Diese Strategie macht den Shamanen zum Nahkämpfer.\n" ..
@@ -2399,6 +1789,10 @@ MultiBot.languages.deDE = {
             }
         },
         sliders = {
+            automatic = "Automatisch",
+            language = "Sprache",
+            reload = "Dafür muss das Spiel seine Fenster neu laden. Jetzt?",
+            size = "Größe der Leiste (%)",
             burst = "Maximale Burst",
             frametitle = "MultiBot — Optionen",
             invite = "Einladungs-Schleifenintervall",
@@ -2414,15 +1808,6 @@ MultiBot.languages.deDE = {
                 "Die Ausführreihenfolge zeigt die Empfänger des Befehls.|r\n" ..
                 "\n" ..
                 "|cffff0000Linksklicken um Group-Summon auszuführen|r\n" ..
-                "|cff999999(Ausführreihenfolge: Raid, Party)|r"
-        },
-        tanker = {
-            master =
-                "Tank-Attack\n" ..
-                "|cffffffffMit diesem Kommando befiehlt man den gepanzerten Einheiten anzugreifen.\n" ..
-                "Die Ausführreihenfolge zeigt die Empfänger des Befehls.|r\n" ..
-                "\n" ..
-                "|cffff0000Linksklicken um Tank-Attack auszuführen|r\n" ..
                 "|cff999999(Ausführreihenfolge: Raid, Party)|r"
         },
         unit = {
@@ -2452,17 +1837,10 @@ MultiBot.languages.deDE = {
                 "\n" ..
                 "|cffff0000Linksklicken um den Aktiv-Roster auszuwählen|r\n" ..
                 "|cff999999(Ausführreihenfolge: System)|r",
-            alliance =
-                "Alle PlayerBots ein-/ausloggen\n" ..
-                "|cffffffffLoggt alle PlayerBots ein oder aus, auf die du Zugriff hast.\n" ..
-                "Diese Funktion kann je nach Gesamtanzahl der PlayerBots einige Zeit benötigen,\n" ..
-                "um die Buttonleisten für jeden PlayerBot zu laden.\n" ..
-                "\n" ..
-                "|cffff0000Linksklick, um alle PlayerBots einzuloggen|r\n" ..
-                "|cff999999(Ausgeführt von: System)|r\n" ..
-                "\n" ..
-                "|cffff0000Rechtsklick, um alle PlayerBots auszuloggen|r\n" ..
-                "|cff999999(Ausgeführt von: System)|r",
+            loginall =
+                "Alle Bots einloggen\n|cffffffffAlle Charaktere deines Accounts. Das dauert einen Moment.|r",
+            logoutall =
+                "Alle Bots ausloggen\n|cffffffffAlle deine Bots verlassen das Spiel.|r",
             deathknight =
                 "Klassen-Filter\n" ..
                 "|cffffffffFiltert die Einheiten nach Todesrittern.|r\n" ..
@@ -2483,13 +1861,7 @@ MultiBot.languages.deDE = {
                 "|cff999999(Ausgeführt von: System)|r",
             filter =
                 "Klassen-Filter\n" ..
-                "|cffffffffMit dem Klassen-Filter kann man die Einheiten nach ihrer Klasse filtern.|r\n" ..
-                "\n" ..
-                "|cffff0000Linksklicken um die Optionen ein- und auszublenden|r\n" ..
-                "|cff999999(Ausführreihenfolge: System)|r\n" ..
-                "\n" ..
-                "|cffff0000Rechtsklicken um den Filter zu entfernen|r\n" ..
-                "|cff999999(Ausführreihenfolge: System)|r",
+                "|cffffffffMit dem Klassen-Filter kann man die Einheiten nach ihrer Klasse filtern.|r",
             friends =
                 "Roster-Filter\n" ..
                 "|cffffffffZeigt den Freunde-Roster.\n" ..
@@ -2506,15 +1878,7 @@ MultiBot.languages.deDE = {
             invite =
                 "Invite-Control\n" ..
                 "|cffffffffMit dieser Steuereinheit kann man die Gruppe automatisch auffüllen.\n" ..
-                "Die linke Schaltfläche ist für 'Party-Invite', die rechten Schaltflächen sind für 'Raid-Invite'.\n" ..
-                "Ein Rechtsklick auf diese Schaltfläche addiert oder entfernt alle Bots auf einmal.\n" ..
-                "Seid ihr in keiner Gruppe, werden alle Bots hinzugefügt, andernfalls entfernt.|r\n" ..
-                "\n" ..
-                "|cffff0000Linksklicken um die Steuereinheit ein- oder auszublenden|r\n" ..
-                "|cff999999(Ausführreihenfolge: System)|r\n" ..
-                "\n" ..
-                "|cffff0000Rechtsklicken um alle Bots hinzuzufügen oder zu entfernen|r\n" ..
-                "|cff999999(Ausführreihenfolge: System)|r",
+                "Die linke Schaltfläche ist für 'Party-Invite', die rechten Schaltflächen sind für 'Raid-Invite'.|r",
             inviteParty5 =
                 "5er Party\n" ..
                 "|cffffffffMit dieser Schaltfläche füllt man seine Party auf.\n" ..
@@ -2556,14 +1920,7 @@ MultiBot.languages.deDE = {
             master =
                 "Unit-Control\n" ..
                 "|cffffffffIn dieser Steuereinheit findet man die Playerbots.\n" ..
-                "Jede Schaltfläche steht für einen Character, Gilden-Mitglied oder Freund.\n" ..
-                "Die Ausführreihenfolge zeigt die Empfänger des Befehls.|r\n" ..
-                "\n" ..
-                "|cffff0000Linksklicken um die Einheiten ein- und auszublenden|r\n" ..
-                "|cff999999(Ausführreihenfolge: System)|r\n" ..
-                "\n" ..
-                "|cffff0000Rechtsklicken um die Roster zu aktualisieren|r\n" ..
-                "|cff999999(Ausführreihenfolge: System)|r",
+                "Jede Schaltfläche steht für einen Character, Gilden-Mitglied oder Freund.|r",
             members =
                 "Roster-Filter\n" ..
                 "|cffffffffZeigt den Gilden-Roster.\n" ..
@@ -2609,11 +1966,7 @@ MultiBot.languages.deDE = {
                 "|cff999999(Ausführreihenfolge: System)|r",
             roster =
                 "Roster-Filter\n" ..
-                "|cffffffffMit dem Roster-Filter kann man zwischen den verschienden Rostern wechseln.|r\n" ..
-                "\n" ..
-                "|cffff0000Linksklicken um die Optionen ein- und auszublenden|r\n" ..
-                "|cffff0000Rechtsklick, um zum aktiven Dienstplan zu wechseln|r\n" ..
-                "|cff999999(Ausführreihenfolge: System)|r",
+                "|cffffffffMit dem Roster-Filter kann man zwischen den verschienden Rostern wechseln.|r",
             shaman =
                 "Klassen-Filter\n" ..
                 "|cffffffffFiltert die Einheiten nach Schamanen.|r\n" ..
@@ -2672,14 +2025,7 @@ MultiBot.languages.deDE = {
                     "\n" ..
                     "|cffff0000Linksklick zum Anwenden dieses Fluchs.|r\n" ..
                     "|cff999999(Ausführungsreihenfolge: Bot)|r",
-                master =
-                    "Fluchauswahl|cffffffff\n" ..
-                    "Mit diesem Menü wählst du den anzuwendenden Fluch aus.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklick zum Öffnen des Fluchmenüs\n" ..
-                    "und Auswahl durch den Bot.\n" ..
-                    "Der aktuell aktive Fluch ist ausgegraut.|r\n" ..
-                    "|cff999999(Ausführungsreihenfolge: Bot)|r",
+                master = "Fluchauswahl|cffffffff\nMit diesem Menü wählst du den anzuwendenden Fluch aus.|r",
                 tongues =
                     "Fluch der Sprachen|cffffffff|r\n" ..
                     "\n" ..
@@ -2708,12 +2054,7 @@ MultiBot.languages.deDE = {
                     "\n" ..
                     "|cffff0000Linksklicken um DPS-Assist ein- oder auszuschalten|r\n" ..
                     "|cf9999999(Ausführreihenfolge: Bot)|r",
-                master =
-                    "DPS-Control|cffffffff\n" ..
-                    "Mit dieser Steuereinheit legt man die generelle DPS-Strategie fest.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um die Steuereinheit ein- oder auszublenden|r\n" ..
-                    "|cf9999999(Ausführreihenfolge: Bot)|r",
+                master = "DPS-Control|cffffffff\nMit dieser Steuereinheit legt man die generelle DPS-Strategie fest.|r",
                 metamelee =
                     "Meta Nahkampf|cffffffff\n" ..
                     "Aktiviert die „Meta Nahkampf“-Kampfstrategie des Hexenmeisters.\n" ..
@@ -2744,12 +2085,7 @@ MultiBot.languages.deDE = {
                     "\n" ..
                     "|cffff0000Linksklick zum Beschwören|r\n" ..
                     "|cff999999(Ausführungsreihenfolge: Bot)|r",
-                master =
-                    "Begleiterauswahl|cffffffff\n" ..
-                    "Wähle, welchen Dämon der Bot beschwören soll.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklick zum Auswählen|r\n" ..
-                    "|cff999999(Ausführungsreihenfolge: Bot)|r",
+                master = "Begleiterauswahl|cffffffff\nWähle, welchen Dämon der Bot beschwören soll.|r",
                 succubus =
                     "Sukkubus|cffffffff\n" ..
                     "Beschwört einen Sukkubus.|r\n" ..
@@ -2780,10 +2116,7 @@ MultiBot.languages.deDE = {
                     "|cff999999(Ausführungsreihenfolge: Bot)|r",
                 masterbutton =
                     "NC Seelenstein-Menü|cffffffff\n" ..
-                    "Wähle den Bot, auf den der Seelenstein angewendet werden soll.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklick, um das Menü zu öffnen|r\n" ..
-                    "|cff999999(Ausführungsreihenfolge: Bot)|r",
+                    "Wähle den Bot, auf den der Seelenstein angewendet werden soll.|r",
                 self =
                     "Selbst|cffffffff\n" ..
                     "Der Bot wird den Seelenstein auf sich selbst anwenden (Nicht-Kampf-Strategie)|r\n" ..
@@ -2807,12 +2140,7 @@ MultiBot.languages.deDE = {
                     "|cffff0000Linksklick zum Anwenden|r\n" ..
                     "|cffff0000Erneut Linksklick zum Entfernen|r\n" ..
                     "|cff999999(Ausführungsreihenfolge: Bot)|r",
-                master =
-                    "Waffenstein-Auswahl|cffffffff\n" ..
-                    "Wähle, welchen Waffenstein der Bot anwenden soll.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklick, um das Menü zu öffnen|r\n" ..
-                    "|cff999999(Ausführungsreihenfolge: Bot)|r",
+                master = "Waffenstein-Auswahl|cffffffff\nWähle, welchen Waffenstein der Bot anwenden soll.|r",
                 spellstone =
                     "Zauberstein|cffffffff\n" ..
                     "Zauberstein anwenden (Strategie außerhalb des Kampfes)|r\n" ..
@@ -2854,12 +2182,7 @@ MultiBot.languages.deDE = {
                     "\n" ..
                     "|cffff0000Linksklicken um DPS-Assist ein- oder auszuschalten|r\n" ..
                     "|cf9999999(Ausführreihenfolge: Bot)|r",
-                master =
-                    "DPS-Control|cffffffff\n" ..
-                    "Mit dieser Steuereinheit legt man die generelle DPS-Strategie fest.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Linksklicken um die Steuereinheit ein- oder auszublenden|r\n" ..
-                    "|cf9999999(Ausführreihenfolge: Bot)|r"
+                master = "DPS-Control|cffffffff\nMit dieser Steuereinheit legt man die generelle DPS-Strategie fest.|r"
             }
         }
     }

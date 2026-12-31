@@ -1,4 +1,6 @@
 -- RTSC: sends bots to places. The player points at a place with a spell that the server teaches ("rtsc").
+MultiBot.whenReady(function()
+
 local tips = MultiBot.text.tips.rtsc
 local LEFT, RIGHT = 1, 2
 local SPELL = "aedm"
@@ -86,4 +88,6 @@ end)
 Rtsc:addButton("Guard", -30, 30, "ability_warrior_defensivestance", tips.guard, function()
     MultiBot.toGroup("co +rtsc,+guard,?")
     MultiBot.toGroup("nc +rtsc,+guard,?")
+end)
+
 end)

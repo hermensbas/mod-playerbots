@@ -14,9 +14,32 @@ MultiBot.root = CreateFrame("Frame", nil, UIParent)
 MultiBot.root:SetPoint("BOTTOMRIGHT")
 MultiBot.root:SetSize(1, 1)
 
+-- WINDOWS --
+
+-- The client reads the saved settings only after it has run all files, and the windows need them, such as the language.
+-- So each file in the folder ui is one function, which waits here.
+local waiting = {}
+
+function MultiBot.whenReady(build)
+    table.insert(waiting, build)
+end
+
+-- A mistake in one file does not stop the others.
+function MultiBot.buildWindows()
+    for _, build in ipairs(waiting) do
+        xpcall(build, geterrorhandler())
+    end
+    waiting = {}
+end
+
 -- A message for the player only.
 function MultiBot.print(text)
     DEFAULT_CHAT_FRAME:AddMessage("|cffff7f00[MultiBot]|r " .. text)
+end
+
+-- Why a click did nothing: in red in the middle of the screen, where the game does it too.
+function MultiBot.complain(text)
+    UIErrorsFrame:AddMessage(text, 1, 0.1, 0.1, 1)
 end
 
 -- PICTURES --

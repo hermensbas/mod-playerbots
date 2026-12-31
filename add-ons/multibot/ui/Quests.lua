@@ -1,4 +1,6 @@
 -- QUESTS: the quests of the player and of the bots.
+MultiBot.whenReady(function()
+
 local tips = MultiBot.text.tips.quests
 
 local function showQuestTip(link)
@@ -210,3 +212,5 @@ function MultiBot.addQuestMenu(menu)
         menu:addButton(item[1], 0, 30 * (i - 1), item[2], item[3], item[4])
     end
 end
+
+end)

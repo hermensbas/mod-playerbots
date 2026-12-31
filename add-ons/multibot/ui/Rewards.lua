@@ -1,4 +1,6 @@
 -- REWARDS: the bots choose the same rewards of a quest as the player sees, one row for each bot.
+MultiBot.whenReady(function()
+
 local tips, info = MultiBot.text.tips, MultiBot.text.info
 local BOTS_PER_PAGE = 12
 local MOST_CHOICES = 6
@@ -89,3 +91,5 @@ function Rewards:open()
         self:Show()
     end
 end
+
+end)

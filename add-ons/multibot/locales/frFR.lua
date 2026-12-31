@@ -1,4 +1,5 @@
 MultiBot.languages.frFR = {
+    name = "Français", -- in Latin letters: not every client can show the others
     info = {
         builds = "Modèles de talents de NAME",
         buttonoptions = "|cffff0000Clic droit : options|r",
@@ -8,7 +9,7 @@ MultiBot.languages.frFR = {
             "(Clic gauche : afficher/masquer l’interface, Clic droit : ouvrir les options)",
         buttontoggle = "|cff00ff00Clic gauche : afficher/masquer l’interface|r",
         classes = "Les Classes ne correspondent pas.",
-        group = "Je ne suis ni en raid ni en groupe.",
+        group = "Vous n'êtes pas dans un groupe, aucun bot ne vous entend.",
         hunterpetcreaturelist = "Liste des familiers par nom",
         hunterpetid = "ID du familier",
         hunterpetnewname = "Nouveau nom du familier",
@@ -19,13 +20,11 @@ MultiBot.languages.frFR = {
         itemsellalert = "Je ne peux pas vendre cet item.",
         keydestroyalert = "Je ne peux pas vendre des clés.",
         levels = "Les Niveaux ne correspondent pas.",
-        location = "n'a pas d'emplacement enregistré.",
         macro = "J'ai déjà le nombre maximum de macros privées.",
         nothing = "Nothing is saved in this Slot.",
         reward = "Sélectionner les récompenses",
         spellbook = "Livre de sorts de NAME",
-        target = "Je n'ai pas de cible.",
-        teleport = "vous téléportera vers 'MAP - ZONE'",
+        target = "Vous n'avez pas de cible.",
         wait = "Je suis déjà en train d'inviter des membres, veuillez patienter.",
         glyphs = {
             Major = "Glyphe majeur",
@@ -96,6 +95,18 @@ MultiBot.languages.frFR = {
         }
     },
     tips = {
+        menu = "|cffff0000Clic droit : menu|r",
+        default = "|cffff0000Clic droit : toujours l'afficher|r",
+        left = {
+            default = "|cffff0000Clic gauche : NAME|r",
+            attack = "|cffff0000Clic gauche : tous attaquent votre cible|r",
+            flee = "|cffff0000Clic gauche : tous fuient|r",
+            orders = "|cffff0000Clic gauche : les bots vous suivent|r",
+            formation = "|cffff0000Clic gauche : les bots disent leur formation|r",
+            units = "|cffff0000Clic gauche : interroge à nouveau tous les bots|r",
+            filter = "|cffff0000Clic gauche : toutes les classes|r",
+            roster = "|cffff0000Clic gauche : les bots de votre groupe|r"
+        },
         follow =
             "Suivre\n" ..
             "|cffffffffAvec ce bouton, vous pouvez ordonner aux bots de vous Suivre.\n" ..
@@ -158,101 +169,33 @@ MultiBot.languages.frFR = {
                 "|cffffffffAvec cette commande, les DPS commencent à attaquer votre cible.|r\n" ..
                 "\n" ..
                 "|cffff0000Clic gauche pour exécuter l'attaque des DPS|r\n" ..
-                "|cff999999(Ordre d'exécution : Raid, Groupe)|r\n" ..
-                "\n" ..
-                "|cffff0000Clic droit pour définir comme action par défaut|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r",
+                "|cff999999(Ordre d'exécution : Raid, Groupe)|r",
             healer =
                 "Attaque des soigneurs\n" ..
                 "|cffffffffAvec cette commande, les soigneurs commencent à attaquer votre cible.|r\n" ..
                 "\n" ..
                 "|cffff0000Clic gauche pour exécuter l'attaque des soigneurs|r\n" ..
-                "|cff999999(Ordre d'exécution : Raid, Groupe)|r\n" ..
-                "\n" ..
-                "|cffff0000Clic droit pour définir comme action par défaut|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r",
-            icon = "Attaquer l'icône\n|cffffffffLe groupe attaque l'ennemi avec l'icône de raid.|r",
-            master =
-                "Contrôle d'attaque\n" ..
-                "|cffffffffAvec ce contrôle, vous pouvez donner l'ordre d'attaquer.\n" ..
-                "Clic droit sur les options pour définir une nouvelle action par défaut.\n" ..
-                "L'ordre d'exécution montre les destinataires des commandes.|r\n" ..
-                "\n" ..
-                "|cffff0000Clic gauche pour exécuter l'action par défaut|r\n" ..
-                "|cff999999(Ordre d'exécution : Raid, Groupe)|r\n" ..
-                "\n" ..
-                "|cffff0000Clic droit pour afficher ou masquer les options|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r",
+                "|cff999999(Ordre d'exécution : Raid, Groupe)|r",
+            master = "Contrôle d'attaque\n|cffffffffTous, ou un seul rôle.|r",
             melee =
                 "Attaque en mêlée\n" ..
                 "|cffffffffAvec cette commande, les combattants en mêlée commencent à attaquer votre cible.|r\n" ..
                 "\n" ..
                 "|cffff0000Clic gauche pour exécuter l'attaque en mêlée|r\n" ..
-                "|cff999999(Ordre d'exécution : Raid, Groupe)|r\n" ..
-                "\n" ..
-                "|cffff0000Clic droit pour définir comme action par défaut|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r",
+                "|cff999999(Ordre d'exécution : Raid, Groupe)|r",
             pull = "Engager\n|cffffffffUn tank attire votre cible.|r",
             ranged =
                 "Attaque à distance\n" ..
                 "|cffffffffAvec cette commande, les combattants à distance commencent à attaquer votre cible.|r\n" ..
                 "\n" ..
                 "|cffff0000Clic gauche pour exécuter l'attaque à distance|r\n" ..
-                "|cff999999(Ordre d'exécution : Raid, Groupe)|r\n" ..
-                "\n" ..
-                "|cffff0000Clic droit pour définir comme action par défaut|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r",
+                "|cff999999(Ordre d'exécution : Raid, Groupe)|r",
             tank =
                 "Attaque de tank\n" ..
                 "|cffffffffAvec cette commande, les tanks commencent à attaquer votre cible.|r\n" ..
                 "\n" ..
                 "|cffff0000Clic gauche pour exécuter l'attaque de tank|r\n" ..
-                "|cff999999(Ordre d'exécution : Raid, Groupe)|r\n" ..
-                "\n" ..
-                "|cffff0000Clic droit pour définir comme action par défaut|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r"
-        },
-        beast = {
-            call =
-                "Appeler la Bête\n" ..
-                "|cffffffffCette commande appellera la bête.|r\n" ..
-                "\n" ..
-                "|cffff0000Clic gauche pour appeler la bête|r\n" ..
-                "|cff999999(Ordre d'exécution : Cible, Raid, Groupe)|r",
-            feed =
-                "Donner à manger à la Bête\n" ..
-                "|cffffffffCette commande nourrira la bête.|r\n" ..
-                "\n" ..
-                "|cffff0000Clic gauche pour nourrir la bête|r\n" ..
-                "|cff999999(Ordre d'exécution : Cible, Raid, Groupe)|r",
-            heal =
-                "Soigner la Bête\n" ..
-                "|cffffffffCette commande soignera la bête.|r\n" ..
-                "\n" ..
-                "|cffff0000Clic gauche pour soigner la bête|r\n" ..
-                "|cff999999(Ordre d'exécution : Cible, Raid, Groupe)|r",
-            master =
-                "Contrôle de BEAST MASTER\n" ..
-                "|cffffffffCe contrôle est destiné au Module BEAST MASTER de Azerothcore.\n" ..
-                "Le BEAST MASTER permet à chaque personnage d'avoir un animal de compagnie comme les chasseurs.\n" ..
-                "Vos personnages peuvent apprendre les sorts nécessaires auprès de White Fang.\n" ..
-                "White Fang doit être placé dans le World par le GameMaster.\n" ..
-                "L'ordre d'exécution montre le récepteur des commandes.|r\n" ..
-                "\n" ..
-                "|cffff0000Clic gauche pour afficher ou masquer les options|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r",
-            release =
-                "Libérer la Bête\n" ..
-                "|cffffffffCette commande libérera la bête.|r\n" ..
-                "\n" ..
-                "|cffff0000Clic gauche pour libérer la bête|r\n" ..
-                "|cff999999(Ordre d'exécution : Cible, Raid, Groupe)|r",
-            revive =
-                "Réanimer la Bête\n" ..
-                "|cffffffffCette commande réanimera la bête.|r\n" ..
-                "\n" ..
-                "|cffff0000Clic gauche pour réanimer la bête|r\n" ..
-                "|cff999999(Ordre d'exécution : Cible, Raid, Groupe)|r"
+                "|cff999999(Ordre d'exécution : Raid, Groupe)|r"
         },
         creator = {
             deathknight =
@@ -290,10 +233,17 @@ MultiBot.languages.frFR = {
                 "- cela ne fonctionne pas les bots dans le roster de Guilde.|r\n" ..
                 "\n" ..
                 "|cffff0000Clic gauche pour initialiser automatiquement votre cible|r\n" ..
-                "|cff999999(Ordre d'exécution : Cible)|r\n" ..
+                "|cff999999(Ordre d'exécution : Cible)|r",
+            initgroup =
+                "Initialisation automatique du groupe\n" ..
+                "|cffffffffUtilisez ce bouton pour initialiser automatiquement votre cible, votre raid ou votre groupe.\n" ..
+                "Il y a deux limitations, car l'équipement sera écrasé :\n" ..
+                "- cela ne fonctionne pas les bots dans le roster de Playerbot.\n" ..
+                "- cela ne fonctionne pas les bots dans le roster de Guilde.|r\n" ..
                 "\n" ..
-                "|cffff0000Clic droit pour initialiser automatiquement votre groupe|r\n" ..
+                "|cffff0000Clic gauche pour initialiser automatiquement votre groupe|r\n" ..
                 "|cff999999(Ordre d'exécution : Raid, Groupe)|r",
+            initquestion = "Donner un nouvel équipement aux bots de votre groupe ?",
             inspect =
                 "Inspecter la cible\n" ..
                 "|cffffffffCe bouton ouvrira la fenêtre d'inspection de votre cible.|r\n" ..
@@ -310,11 +260,7 @@ MultiBot.languages.frFR = {
                 "|cffffffffCe contrôle vous permet de créer des Bots par classe.\n" ..
                 "La limite par défaut est de 40 Bots par compte.\n" ..
                 "Il n'existe pas de commande pour les supprimer après utilisation.\n" ..
-                "Invitez-les donc dans votre liste d'amis pour les réutiliser.\n" ..
-                "L'ordre d'exécution montre les destinataires des commandes.|r\n" ..
-                "\n" ..
-                "|cffff0000Clic gauche pour afficher ou masquer les options|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r",
+                "Invitez-les donc dans votre liste d'amis pour les réutiliser.|r",
             paladin =
                 "Créer-Paladin\n" ..
                 "|cffffffffCe bouton créera un bot Paladin.|r\n" ..
@@ -381,12 +327,7 @@ MultiBot.languages.frFR = {
                     "\n" ..
                     "|cffff0000Clic gauche pour activer ou désactiver AOE-Givre|r\n" ..
                     "|cf9999999(Ordre d’exécution : Bot)|r",
-                master =
-                    "Contrôle DPS|cffffffff\n" ..
-                    "Dans le contrôle DPS, vous trouverez les stratégies DPS générales.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour afficher ou masquer le contrôle DPS|r\n" ..
-                    "|cff999999(Ordre d'exécution : Bot)|r",
+                master = "Contrôle DPS|cffffffff\nDans le contrôle DPS, vous trouverez les stratégies DPS générales.|r",
                 unholyAoe =
                     "AOE-IMPIE|cffffffff\n" ..
                     "Active la stratégie AOE Impie.\n" ..
@@ -411,13 +352,7 @@ MultiBot.languages.frFR = {
                     "|cff999999(Ordre d'exécution : Bot)|r",
                 master =
                     "Contrôle de Spécialisation|cffffffff\n" ..
-                    "Ce contrôle vous permet de sélectionner, d'activer ou de désactiver la Spécialisation par défaut.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour afficher ou masquer les options|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic droit pour activer ou désactiver la Spécialisation par défaut.|r\n" ..
-                    "|cff999999(Ordre d'exécution : Bot)|r",
+                    "Ce contrôle vous permet de sélectionner, d'activer ou de désactiver la Spécialisation par défaut.|r",
                 unholy =
                     "Spécialisation Impie|cffffffff\n" ..
                     "Elle active la Spécialisation Impie.|r\n" ..
@@ -494,12 +429,7 @@ MultiBot.languages.frFR = {
                     "\n" ..
                     "|cffff0000Clic gauche pour activer/désactiver Soigneur-DPS|r\n" ..
                     "|cff999999(Ordre d’exécution : Bot)|r",
-                master =
-                    "Contrôle DPS|cffffffff\n" ..
-                    "Dans le contrôle DPS, vous trouverez les stratégies DPS générales.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour afficher ou masquer le contrôle DPS|r\n" ..
-                    "|cff9999999(Ordre d'exécution : Bot)|r",
+                master = "Contrôle DPS|cffffffff\nDans le contrôle DPS, vous trouverez les stratégies DPS générales.|r",
                 offheal =
                     "OffHeal|cffffffff\n" ..
                     "Désactive le mode DPS et active le mode OffHeal,\n" ..
@@ -536,10 +466,7 @@ MultiBot.languages.frFR = {
                     "|cff9999999(Ordre d'exécution : Bot)|r",
                 master =
                     "Feuille de route|cffffffff\n" ..
-                    "Dans la feuille de route, vous trouverez les stratégies typiques de la classe.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour afficher ou masquer la feuille de route|r\n" ..
-                    "|cff9999999(Ordre d'exécution : Système)|r"
+                    "Dans la feuille de route, vous trouverez les stratégies typiques de la classe.|r"
             }
         },
         every = {
@@ -594,10 +521,7 @@ MultiBot.languages.frFR = {
             misc =
                 "Divers|cffffffff\n" ..
                 "Ouvre le menu des actions diverses.\n" ..
-                "Comprend : Wipe, Autogear, etc.|r\n" ..
-                "\n" ..
-                "|cffff0000Clic gauche pour afficher/masquer ce menu|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r",
+                "Comprend : Wipe, Autogear, etc.|r",
             pvparenapoints = "Points d'Arène",
             pvptitle = "MultiBot Panel PvP",
             save = "Enregistrer\n|cffffffffMémorise toutes ses stratégies sous un nom.|r",
@@ -663,66 +587,38 @@ MultiBot.languages.frFR = {
                 "|cffffffffAvec cette commande, les DPS commencent à fuir.|r\n" ..
                 "\n" ..
                 "|cffff0000Clic gauche pour exécuter la fuite des DPS|r\n" ..
-                "|cff999999(Ordre d'exécution : Raid, Groupe)|r\n" ..
-                "\n" ..
-                "|cffff0000Clic droit pour définir comme action par défaut|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r",
+                "|cff999999(Ordre d'exécution : Raid, Groupe)|r",
             healer =
                 "Fuite des soigneurs\n" ..
                 "|cffffffffAvec cette commande, les soigneurs commencent à fuir.|r\n" ..
                 "\n" ..
                 "|cffff0000Clic gauche pour exécuter la fuite des soigneurs|r\n" ..
-                "|cff999999(Ordre d'exécution : Raid, Groupe)|r\n" ..
-                "\n" ..
-                "|cffff0000Clic droit pour définir comme action par défaut|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r",
-            master =
-                "Contrôle de la fuite\n" ..
-                "|cffffffffAvec ce contrôle, vous pouvez ordonner aux bots de fuir.\n" ..
-                "Clic droit sur les options pour définir une nouvelle action par défaut.\n" ..
-                "L'ordre d'exécution montre les destinataires des commandes.|r\n" ..
-                "\n" ..
-                "|cffff0000Clic gauche pour exécuter l'action par défaut|r\n" ..
-                "|cff999999(Ordre d'exécution : 'Cible', Raid, Groupe)|r\n" ..
-                "\n" ..
-                "|cffff0000Clic droit pour afficher ou masquer les options|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r",
+                "|cff999999(Ordre d'exécution : Raid, Groupe)|r",
+            master = "Contrôle de la fuite\n|cffffffffAvec ce contrôle, vous pouvez ordonner aux bots de fuir.|r",
             melee =
                 "Fuite au corps à corps\n" ..
                 "|cffffffffAvec cette commande, les combattants au corps à corps commencent à fuir.|r\n" ..
                 "\n" ..
                 "|cffff0000Clic gauche pour exécuter la fuite au corps à corps|r\n" ..
-                "|cff999999(Ordre d'exécution : Raid, Groupe)|r\n" ..
-                "\n" ..
-                "|cffff0000Clic droit pour définir comme action par défaut|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r",
+                "|cff999999(Ordre d'exécution : Raid, Groupe)|r",
             ranged =
                 "Fuite à distance\n" ..
                 "|cffffffffAvec cette commande, les combattants à distance commencent à fuir.|r\n" ..
                 "\n" ..
                 "|cffff0000Clic gauche pour exécuter la fuite à distance|r\n" ..
-                "|cff999999(Ordre d'exécution : Raid, Groupe)|r\n" ..
-                "\n" ..
-                "|cffff0000Clic droit pour définir comme action par défaut|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r",
+                "|cff999999(Ordre d'exécution : Raid, Groupe)|r",
             tank =
                 "Fuite des tanks\n" ..
                 "|cffffffffAvec cette commande, les tanks commencent à fuir.|r\n" ..
                 "\n" ..
                 "|cffff0000Clic gauche pour exécuter la fuite des tanks|r\n" ..
-                "|cff999999(Ordre d'exécution : Raid, Groupe)|r\n" ..
-                "\n" ..
-                "|cffff0000Clic droit pour définir comme action par défaut|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r",
+                "|cff999999(Ordre d'exécution : Raid, Groupe)|r",
             target =
                 "Fuite de la cible\n" ..
                 "|cffffffffAvec cette commande, la cible commence à fuir.|r\n" ..
                 "\n" ..
                 "|cffff0000Clic gauche pour exécuter la fuite de la cible|r\n" ..
-                "|cff999999(Ordre d'exécution : Cible)|r\n" ..
-                "\n" ..
-                "|cffff0000Clic droit pour définir comme action par défaut|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r"
+                "|cff999999(Ordre d'exécution : Cible)|r"
         },
         format = {
             arrow =
@@ -759,16 +655,7 @@ MultiBot.languages.frFR = {
                 "\n" ..
                 "|cffff0000Clic gauche pour sélectionner la formation en ligne|r\n" ..
                 "|cff999999(Ordre d'exécution : Raid, Groupe)|r",
-            master =
-                "Contrôle de formation\n" ..
-                "|cffffffffCe contrôle vous permet de changer la formation de vos Bots.\n" ..
-                "L'ordre d'exécution montre les destinataires des commandes.|r\n" ..
-                "\n" ..
-                "|cffff0000Clic gauche pour afficher ou masquer les options|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r\n" ..
-                "\n" ..
-                "|cffff0000Clic droit pour demander la formation actuelle|r\n" ..
-                "|cff999999(Ordre d'exécution : Raid, Groupe)|r",
+            master = "Contrôle de formation\n|cffffffffCe contrôle vous permet de changer la formation de vos Bots.|r",
             melee =
                 "Formation de mêlée\n" ..
                 "|cffffffffLes Bots se rangent pour les combats au corps à corps.\n" ..
@@ -800,79 +687,6 @@ MultiBot.languages.frFR = {
             spread = "Se disperser\n|cffffffffLes bots gardent 8 mètres entre eux.|r",
             together = "Ensemble\n|cffffffffLes bots ne gardent plus de distance.|r"
         },
-        game = {
-            appear =
-                "Apparition\n" ..
-                "|cffffffffVous apparaîtrez à la position du joueur ou du bot ciblé.\n" ..
-                "Vous avez besoin de droits de Maître de Jeu pour utiliser ce bouton.|r\n" ..
-                "\n" ..
-                "|cffff0000Clic gauche pour apparaître à votre cible|r\n" ..
-                "|cff999999(Ordre d'exécution : Cible)|r",
-            delsv =
-                "Supprimer les variables sauvegardées\n" ..
-                "|cffffffffCe bouton effacera définitivement toutes les données du fichier MultiBot SavedVariables (MultiBot.lua).\n" ..
-                "Cette action est irréversible. Utilisez avec précaution !|r\n" ..
-                "\n" ..
-                "|cffff0000Clic gauche pour supprimer|r\n" ..
-                "|cff999999(Exécuté au niveau système)|r",
-            delsvwarning =
-                "|cffff4444ATTENTION|r : vous allez effacer TOUTES les saved variables de MultiBot.\n" ..
-                "Cette action est irréversible.\n" ..
-                "\n" ..
-                "Souhaitez-vous continuer ?",
-            iconos =
-                "Iconos\n" ..
-                "|cffffffffVous trouverez chaque icône et son chemin dans cet outil.\n" ..
-                "L'Ordre d'exécution montre le destinataire des commandes.|r\n" ..
-                "\n" ..
-                "|cffff0000Clic gauche pour ouvrir ou fermer l'Iconos|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r",
-            itemus =
-                "Itemus\n" ..
-                "|cffffffffVous trouverez chaque objet dans la boîte du Maître de Jeu.\n" ..
-                "Il vous suffit de cibler le joueur ou le bot, de cliquer à gauche sur l'objet et le souhait se réalise.\n" ..
-                "Important, tous les objets ne peuvent pas être générés, vous devrez donc essayer de découvrir.\n" ..
-                "L'Ordre d'exécution montre le destinataire des commandes.|r\n" ..
-                "\n" ..
-                "|cffff0000Clic gauche pour ouvrir ou fermer l'Itemus|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r",
-            master =
-                "Contrôle du Maître de Jeu\n" ..
-                "|cffffffffDans ce contrôle, vous trouverez des commandes utiles pour le Maître de Jeu.\n" ..
-                "L'Ordre d'exécution montre le destinataire des commandes.|r\n" ..
-                "\n" ..
-                "|cffff0000Clic gauche pour afficher ou masquer les options|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r\n" ..
-                "\n" ..
-                "|cffff0000Clic droit pour fermer MultiBot|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r",
-            memory =
-                "Gemme de Mémoire\n" ..
-                "|cffffffffCette Gemme de Mémoire ABOUT.\n" ..
-                "Vous avez besoin de droits de Maître de Jeu pour utiliser ce bouton.|r\n" ..
-                "\n" ..
-                "|cffff0000Clic gauche pour stocker ou téléporter à l'emplacement|r\n" ..
-                "|cff999999(Ordre d'exécution : Vous-même)|r\n" ..
-                "\n" ..
-                "|cffff0000Clic droit pour oublier l'emplacement|r\n" ..
-                "|cff999999(Ordre d'exécution : Vous-même)|r",
-            necronet =
-                "Réseau-Nécro\n" ..
-                "|cffffffffCe bouton active ou désactive le Réseau-Nécro.\n" ..
-                "Si le Réseau-Nécro est actif, vous trouverez des boutons de Cimetière sur la Carte du Monde.\n" ..
-                "Chaque bouton de Cimetière vous permet de vous téléporter au Cimetière correspondant.\n" ..
-                "Vous avez besoin de droits de Maître de Jeu pour utiliser ces boutons.|r\n" ..
-                "\n" ..
-                "|cffff0000Clic gauche pour activer ou désactiver le Réseau-Nécro|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r",
-            summon =
-                "Invocation\n" ..
-                "|cffffffffInvitez un joueur ou un bot ciblé à votre position.\n" ..
-                "Vous avez besoin de droits de Maître de Jeu pour utiliser ce bouton.|r\n" ..
-                "\n" ..
-                "|cffff0000Clic gauche pour invoquer votre cible|r\n" ..
-                "|cff999999(Ordre d'exécution : Cible)|r"
-        },
         gear = {
             autogear = "Autogear (tous les bots)\n|cffffffffChaque bot reçoit un meilleur équipement.|r",
             learn = "Apprendre\n|cffffffffLes bots apprennent auprès du maître que vous ciblez.|r",
@@ -885,16 +699,14 @@ MultiBot.languages.frFR = {
             group =
                 "Sélecteur d’actions de groupe\n" ..
                 "|cffffffffOuvre un sous-menu avec les actions de groupe suivantes :\n" ..
-                "Boire, Libérer, Ranimer.|r\n" ..
-                "\n" ..
-                "|cffff0000Clic gauche pour développer.|r",
+                "Boire, Libérer, Ranimer.|r",
             leave = "Descendre\n|cffffffffLes bots descendent.|r",
             rebuff = "Améliorations\n|cffffffffLes bots relancent toutes les améliorations.|r"
         },
         healFirst = {
-            add = "Soigner ma cible d'abord\n|cffffffffAjoute votre cible à la liste.|r",
+            add = "Soigner seulement ma cible\n|cffffffffAjoute votre cible à la liste. Le bot ne soigne personne d'autre.|r",
             clear = "Soigner tout le monde\n|cffffffffVide la liste.|r",
-            master = "Soigner en premier\n|cffffffffQui ce bot soigne avant les autres.|r"
+            master = "Soigner seulement\n|cffffffffLes seuls que ce bot soigne.|r"
         },
         hunter = {
             tankAssist =
@@ -927,13 +739,7 @@ MultiBot.languages.frFR = {
                     "|cff999999(Ordre d'exécution : Bot)|r",
                 master =
                     "Buff de Combat|cffffffff\n" ..
-                    "Ce contrôle vous permet de sélectionner, activer ou désactiver le buff de combat par défaut.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour afficher ou masquer les options|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic droit pour activer ou désactiver le buff par défaut.|r\n" ..
-                    "|cff999999(Ordre d'exécution : Bot)|r",
+                    "Ce contrôle vous permet de sélectionner, activer ou désactiver le buff de combat par défaut.|r",
                 rnature =
                     "Buff de Résistance à la Nature|cffffffff\n" ..
                     "Ceci active le buff de résistance à la nature en tant que buff de combat.|r\n" ..
@@ -958,12 +764,7 @@ MultiBot.languages.frFR = {
                     "\n" ..
                     "|cffff0000Clic gauche pour activer ou désactiver l'Assistance DPS|r\n" ..
                     "|cff999999(Ordre d'exécution : Bot)|r",
-                master =
-                    "Contrôle DPS|cffffffff\n" ..
-                    "Dans le contrôle DPS, vous trouverez les stratégies DPS générales.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour afficher ou masquer le contrôle DPS|r\n" ..
-                    "|cff999999(Ordre d'exécution : Bot)|r"
+                master = "Contrôle DPS|cffffffff\nDans le contrôle DPS, vous trouverez les stratégies DPS générales.|r"
             },
             naspect = {
                 bdps =
@@ -980,13 +781,7 @@ MultiBot.languages.frFR = {
                     "|cff999999(Ordre d'exécution : Bot)|r",
                 master =
                     "Buff Non-Combat|cffffffff\n" ..
-                    "Ce contrôle vous permet de sélectionner, activer ou désactiver le buff non-combat par défaut.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour afficher ou masquer les options|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic droit pour activer ou désactiver le buff par défaut.|r\n" ..
-                    "|cff999999(Ordre d'exécution : Bot)|r",
+                    "Ce contrôle vous permet de sélectionner, activer ou désactiver le buff non-combat par défaut.|r",
                 rnature =
                     "Buff de Résistance à la Nature|cffffffff\n" ..
                     "Ceci active le buff de résistance à la nature en tant que buff non-combat.|r\n" ..
@@ -1020,10 +815,7 @@ MultiBot.languages.frFR = {
                     "|cff999999(Ordre d’exécution : Bot)|r",
                 master =
                     "Commandes du familier|cffffffff\n" ..
-                    "Ouvre une barre avec plusieurs options d’invocation de familiers.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour afficher les options|r\n" ..
-                    "|cff999999(Ordre d’exécution : Système)|r",
+                    "Ouvre une barre avec plusieurs options d’invocation de familiers.|r",
                 name =
                     "Invoquer un familier par |cff00ff00son nom|r\n" ..
                     "|cffffffffOuvre une liste des familiers disponibles, cliquez sur un nom pour l’invoquer.|r\n" ..
@@ -1037,22 +829,17 @@ MultiBot.languages.frFR = {
                     "\n" ..
                     "|cffff0000Clic gauche pour renommer|r\n" ..
                     "|cff999999(Ordre d’exécution : Bot)|r",
-                stances =
-                    "Comportements du familier\n" ..
-                    "|cffffffffOuvre le menu des comportements du familier.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour ouvrir/fermer|r\n" ..
-                    "|cff999999(Ordre d’exécution : Système)|r",
+                stances = "Comportements du familier\n|cffffffffOuvre le menu des comportements du familier.|r",
                 stay = "Reste"
             }
         },
         icons = {
-            icon =
-                "Cette icône\n" ..
-                "|cffffffffClic gauche : l'attaquer d'abord. Clic droit : la tenir hors du combat. Pour le bot ciblé ou tout le groupe.|r",
+            change = "|cffff0000Clic droit : écrire votre propre texte|r",
             master =
                 "Icônes de raid\n" ..
-                "|cffffffffQuel ennemi les bots attaquent d'abord, et lequel ils tiennent hors du combat.|r"
+                "|cffffffffChaque icône a un texte pour votre groupe, comme un ordre pour les bots.|r",
+            question = "Que dit ICON au groupe ?",
+            use = "|cffff0000Clic gauche : la mettre sur votre cible et dire au groupe :|r"
         },
         inventory = {
             bank = "Banque\n|cffffffffMet l'objet dans sa banque. Une banque doit être proche.|r",
@@ -1119,318 +906,6 @@ MultiBot.languages.frFR = {
                 "|cffff0000Clic gauche pour utiliser un objet|r\n" ..
                 "|cff999999(Ordre d'exécution : Bot)|r"
         },
-        itemus = {
-            type =
-                "Filtre de Type|cffffffff\n" ..
-                "Avec ce filtre, vous pouvez basculer entre les objets du personnage joueur et les objets des personnages non-joueurs.\n" ..
-                "Ce filtre est additionnel aux filtres de niveau, de qualité et d'emplacement.|r\n" ..
-                "\n" ..
-                "|cffff0000Clic gauche pour activer ou désactiver les objets NPC|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r",
-            level = {
-                L10 =
-                    "Niveau 0 à 10|cffffffff\n" ..
-                    "Affiche les objets avec un niveau requis entre 0 et 10.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                L20 =
-                    "Niveau 11 à 20|cffffffff\n" ..
-                    "Affiche les objets avec un niveau requis entre 11 et 20.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                L30 =
-                    "Niveau 21 à 30|cffffffff\n" ..
-                    "Affiche les objets avec un niveau requis entre 21 et 30.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                L40 =
-                    "Niveau 31 à 40|cffffffff\n" ..
-                    "Affiche les objets avec un niveau requis entre 31 et 40.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                L50 =
-                    "Niveau 41 à 50|cffffffff\n" ..
-                    "Affiche les objets avec un niveau requis entre 41 et 50.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                L60 =
-                    "Niveau 51 à 60|cffffffff\n" ..
-                    "Affiche les objets avec un niveau requis entre 51 et 60.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                L70 =
-                    "Niveau 61 à 70|cffffffff\n" ..
-                    "Affiche les objets avec un niveau requis entre 61 et 70.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                L80 =
-                    "Niveau 71 à 80|cffffffff\n" ..
-                    "Affiche les objets avec un niveau requis entre 71 et 80.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                master =
-                    "Filtre de Niveau|cffffffff\n" ..
-                    "Filtre les objets par niveau dans une plage de 10.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour afficher ou masquer les options|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r"
-            },
-            rare = {
-                R00 =
-                    "Qualité Mauvaise|cffffffff\n" ..
-                    "Affiche les objets de qualité mauvaise.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                R01 =
-                    "Qualité Commune|cffffffff\n" ..
-                    "Affiche les objets de qualité commune.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                R02 =
-                    "Qualité Non-Commune|cffffffff\n" ..
-                    "Affiche les objets de qualité non-commune.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                R03 =
-                    "Qualité Rare|cffffffff\n" ..
-                    "Affiche les objets de qualité rare.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                R04 =
-                    "Qualité Épique|cffffffff\n" ..
-                    "Affiche les objets de qualité épique.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                R05 =
-                    "Qualité Légendaire|cffffffff\n" ..
-                    "Affiche les objets de qualité légendaire.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                R06 =
-                    "Qualité Artefact|cffffffff\n" ..
-                    "Affiche les objets de qualité artefact.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                R07 =
-                    "Qualité Héritage|cffffffff\n" ..
-                    "Affiche les objets de qualité héritage.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                master =
-                    "Filtre de Qualité|cffffffff\n" ..
-                    "Filtre les objets par qualité.\n" ..
-                    "Ce filtre est additionnel au filtre de niveau.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour afficher ou masquer les options|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r"
-            },
-            slot = {
-                S00 =
-                    "Non-Equipable|cffffffff\n" ..
-                    "Affiche les objets qui ne sont pas équipables.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                S01 =
-                    "Emplacement de Tête|cffffffff\n" ..
-                    "Affiche les objets pour l'emplacement de tête.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                S02 =
-                    "Emplacement de Cou|cffffffff\n" ..
-                    "Affiche les objets pour l'emplacement de cou.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                S03 =
-                    "Emplacement d'Épaule|cffffffff\n" ..
-                    "Affiche les objets pour l'emplacement d'épaule.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                S04 =
-                    "Emplacement de Chemise|cffffffff\n" ..
-                    "Affiche les objets pour l'emplacement de chemise.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                S05 =
-                    "Emplacement de Torse|cffffffff\n" ..
-                    "Affiche les objets pour l'emplacement de torse.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                S06 =
-                    "Emplacement de Taille|cffffffff\n" ..
-                    "Affiche les objets pour l'emplacement de taille.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                S07 =
-                    "Emplacement de Jambes|cffffffff\n" ..
-                    "Affiche les objets pour l'emplacement de jambes.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                S08 =
-                    "Emplacement de Pieds|cffffffff\n" ..
-                    "Affiche les objets pour l'emplacement de pieds.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                S09 =
-                    "Emplacement de Poignets|cffffffff\n" ..
-                    "Affiche les objets pour l'emplacement de poignets.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                S10 =
-                    "Emplacement de Mains|cffffffff\n" ..
-                    "Affiche les objets pour l'emplacement de mains.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                S11 =
-                    "Emplacement de Doigt|cffffffff\n" ..
-                    "Affiche les objets pour l'emplacement de doigt.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                S12 =
-                    "Emplacement de Bijou|cffffffff\n" ..
-                    "Affiche les objets pour l'emplacement de bijou.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                S13 =
-                    "Emplacement d'Arme à une Main|cffffffff\n" ..
-                    "Affiche les objets pour l'emplacement d'arme à une main.\n" ..
-                    "Remarque : cet objet peut être utilisé comme armes principales et secondaires.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                S14 =
-                    "Emplacement de Bouclier|cffffffff\n" ..
-                    "Affiche les objets pour l'emplacement de bouclier.\n" ..
-                    "Remarque : cet emplacement est le même que pour les armes secondaires.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                S15 =
-                    "Emplacement à Distance|cffffffff\n" ..
-                    "Affiche les objets pour l'emplacement à distance.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                S16 =
-                    "Emplacement de Dos|cffffffff\n" ..
-                    "Affiche les objets pour l'emplacement de dos.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                S17 =
-                    "Emplacement d'Arme à Deux Mains|cffffffff\n" ..
-                    "Affiche les objets pour l'emplacement d'arme à deux mains.\n" ..
-                    "Remarque : cet emplacement est le même que pour les armes principales.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                S18 =
-                    "Emplacement de Sac|cffffffff\n" ..
-                    "Affiche les objets pour l'emplacement de sac.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                S19 =
-                    "Emplacement de Tabard|cffffffff\n" ..
-                    "Affiche les objets pour l'emplacement de tabard.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                S20 =
-                    "Emplacement de Robe|cffffffff\n" ..
-                    "Affiche les objets pour l'emplacement de robe.\n" ..
-                    "Remarque : cet emplacement est le même que pour les torses.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                S21 =
-                    "Emplacement d'Armes de Main Principale|cffffffff\n" ..
-                    "Affiche les objets pour l'emplacement d'armes de main principale.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                S22 =
-                    "Emplacement d'Armes de Main Secondaire|cffffffff\n" ..
-                    "Affiche les objets pour l'emplacement d'armes de main secondaire.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                S23 =
-                    "Emplacement d'Objets de Main Secondaire|cffffffff\n" ..
-                    "Affiche les objets pour l'emplacement d'objets de main secondaire.\n" ..
-                    "Remarque : cet emplacement est le même que pour les armes secondaires.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                S24 =
-                    "Emplacement de Munition|cffffffff\n" ..
-                    "Affiche les objets pour l'emplacement de munition.\n" ..
-                    "Remarque : cet emplacement est le même que pour les objets à distance.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                S25 =
-                    "Emplacement de Lancer|cffffffff\n" ..
-                    "Affiche les objets pour l'emplacement de lancer.\n" ..
-                    "Remarque : cet emplacement est le même que pour les objets à distance.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                S26 =
-                    "Emplacement à Distance Droite|cffffffff\n" ..
-                    "Affiche les objets pour l'emplacement à distance droite.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                S27 =
-                    "Emplacement de Carquois|cffffffff\n" ..
-                    "Affiche les objets pour l'emplacement de carquois.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                S28 =
-                    "Emplacement de Relique|cffffffff\n" ..
-                    "Affiche les objets pour l'emplacement de relique.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour définir le filtre|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
-                master =
-                    "Filtre d'Emplacement|cffffffff\n" ..
-                    "Filtre les objets par emplacement.\n" ..
-                    "Ce filtre est additionnel aux filtres de niveau et de qualité.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour afficher ou masquer les options|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r"
-            }
-        },
         loot = {
             all = "Tout le butin\n|cffffffffTout prendre.|r",
             auto = "Au choix\n|cffffffffChaque bot choisit pour les jets en cours.|r",
@@ -1470,13 +945,7 @@ MultiBot.languages.frFR = {
                     "|cff999999(Ordre d'exécution : Bot)|r",
                 master =
                     "Contrôle des Buffs|cffffffff\n" ..
-                    "Ce contrôle vous permet de sélectionner, activer ou désactiver le buff par défaut.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour afficher ou masquer les options|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic droit pour activer ou désactiver le buff par défaut.|r\n" ..
-                    "|cff999999(Ordre d'exécution : Bot)|r"
+                    "Ce contrôle vous permet de sélectionner, activer ou désactiver le buff par défaut.|r"
             },
             dps = {
                 dpsAoe =
@@ -1495,12 +964,7 @@ MultiBot.languages.frFR = {
                     "\n" ..
                     "|cffff0000Clic gauche pour activer ou désactiver l'Assistance DPS|r\n" ..
                     "|cff999999(Ordre d'exécution : Bot)|r",
-                master =
-                    "Contrôle DPS|cffffffff\n" ..
-                    "Dans le contrôle DPS, vous trouverez les stratégies DPS générales.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour afficher ou masquer le contrôle DPS|r\n" ..
-                    "|cff999999(Ordre d'exécution : Bot)|r"
+                master = "Contrôle DPS|cffffffff\nDans le contrôle DPS, vous trouverez les stratégies DPS générales.|r"
             },
             playbook = {
                 arcane =
@@ -1542,12 +1006,7 @@ MultiBot.languages.frFR = {
                     "\n" ..
                     "|cffff0000Clic-Gauche pour activer ou désactiver Frostfire|r\n" ..
                     "|cf9999999(Ordre d’exécution : Bot)|r",
-                master =
-                    "Playbook|cffffffff\n" ..
-                    "Dans le Playbook, vous trouverez les stratégies typiques de la classe.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour afficher ou masquer le Playbook|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r"
+                master = "Playbook|cffffffff\nDans le Playbook, vous trouverez les stratégies typiques de la classe.|r"
             }
         },
         main = {
@@ -1566,19 +1025,11 @@ MultiBot.languages.frFR = {
                 "|cff999999(Ordre d'exécution : Système)|r",
             master =
                 "Contrôle Principal\n" ..
-                "|cffffffffDans ce contrôle, vous trouverez les Auto-Commuts et les Commandes de Réinitialisation.\n" ..
-                "L'Ordre d'exécution montre le destinataire des commandes.|r\n" ..
-                "\n" ..
-                "|cffff0000Clic gauche pour afficher ou masquer les options|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r\n" ..
-                "\n" ..
-                "|cffff0000Clic droit pour faire glisser et déplacer MultiBot|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r",
+                "|cffffffffDans ce contrôle, vous trouverez les Auto-Commuts et les Commandes de Réinitialisation.|r\n" ..
+                "|cffff0000Glisser avec le bouton droit : déplace la barre|r",
             options =
-                "Options-Switch\n" ..
-                "|cffffffffOuvre le panneau des paramètres MultiBot avec des curseurs pour les intervalles d’actions.\n" ..
-                "(Stats / Talents / Invitation / Tri) et la limitation du chat (Messages par seconde / Rafale).\n" ..
-                "Les paramètres sont enregistrés par personnage.|r\n" ..
+                "Options\n" ..
+                "|cffffffffLa langue, la taille de la barre, ce que l'add-on fait tout seul, et la vitesse d'envoi.|r\n" ..
                 "\n" ..
                 "|cffff0000Clic gauche pour ouvrir ou fermer le panneau d’options|r\n" ..
                 "|cff999999(Ordre d’exécution : Interface)|r",
@@ -1613,13 +1064,10 @@ MultiBot.languages.frFR = {
                 "Donc ne fermez pas le Sélecteur de Récompense après que votre personnage ait reçu sa récompense.\n" ..
                 "\n" ..
                 "|cffffffffConfiguration Mod-Playerbot :\n" ..
-                "- (doit) AiPlayerbot.AutoPickReward = no\n" ..
-                "- (recommandé) AiPlayerbot.SyncQuestWithPlayer = 1|r\n" ..
+                "- (doit) Playerbots.AutoPickReward = no\n" ..
+                "- (recommandé) Playerbots.SyncQuest.WithPlayer = 1|r\n" ..
                 "\n" ..
                 "|cffff0000Clic gauche pour activer ou désactiver le Sélecteur de Récompense|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r\n" ..
-                "\n" ..
-                "|cffff0000Clic droit pour ouvrir le Sélecteur de Récompense|r\n" ..
                 "|cff999999(Ordre d'exécution : Système)|r",
             rtsc =
                 "Interrupteur RTSC\n" ..
@@ -1646,12 +1094,8 @@ MultiBot.languages.frFR = {
                 "|cff999999(Ordre d'exécution : Raid, Groupe)|r",
             guard = "Garder\n|cffffffffLes bots gardent ce lieu et reviennent après un combat.|r",
             master =
-                "Contrôle du mode\n" ..
-                "|cffffffffCe contrôle vous permet d'activer ou de désactiver un mode de combat.\n" ..
-                "Clic gauche sur les options pour sélectionner un autre mode de combat.\n" ..
-                "L'ordre d'exécution montre les destinataires des commandes.|r\n" ..
-                "\n" ..
-                "|cffff0000Clic gauche pour afficher ou masquer les options|r",
+                "Ordres\n" ..
+                "|cffffffffCe que font les bots jusqu'au prochain ordre. Dans le menu, le dernier a un cadre.|r",
             passive =
                 "Mode passif\n" ..
                 "|cffffffffEn mode passif, vos bots n'attaqueront aucun adversaire.\n" ..
@@ -1665,9 +1109,7 @@ MultiBot.languages.frFR = {
         },
         move = {
             builds = "Clic droit pour déplacer les modèles de talents",
-            iconos = "Clic droit pour déplacer Iconos",
             inventory = "Clic droit pour déplacer l'inventaire",
-            itemus = "Clic droit pour déplacer Itemus",
             raidus = "Right-Click to drag and move the Raidus",
             reward = "Clic droit pour déplacer le sélecteur de récompenses",
             rtsc = "Clic droit pour déplacer les lieux",
@@ -1727,13 +1169,7 @@ MultiBot.languages.frFR = {
                     "|cff999999(Ordre d'exécution : Bot)|r",
                 master =
                     "Aura de Combat|cffffffff\n" ..
-                    "Ce contrôle vous permet de sélectionner, activer ou désactiver l'aura de combat par défaut.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour afficher ou masquer les options|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic droit pour activer ou désactiver l'aura par défaut.|r\n" ..
-                    "|cff999999(Ordre d'exécution : Bot)|r",
+                    "Ce contrôle vous permet de sélectionner, activer ou désactiver l'aura de combat par défaut.|r",
                 rfire =
                     "Aura de Résistance au Feu|cffffffff\n" ..
                     "Active l'aura de résistance au feu en tant qu'aura de combat.|r\n" ..
@@ -1786,12 +1222,7 @@ MultiBot.languages.frFR = {
                     "\n" ..
                     "|cffff0000Left-Click to enable or disable HealerDps|r\n" ..
                     "|cf9999999(Execution-Order: Bot)|r",
-                master =
-                    "Contrôle DPS|cffffffff\n" ..
-                    "Dans le contrôle DPS, vous trouverez les stratégies DPS générales.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour afficher ou masquer le contrôle DPS|r\n" ..
-                    "|cff999999(Ordre d'exécution : Bot)|r",
+                master = "Contrôle DPS|cffffffff\nDans le contrôle DPS, vous trouverez les stratégies DPS générales.|r",
                 offheal =
                     "OffHeal|cffffffff\n" ..
                     "Désactive le mode DPS et active le mode OffHeal,\n" ..
@@ -1828,13 +1259,7 @@ MultiBot.languages.frFR = {
                     "|cff999999(Ordre d'exécution : Bot)|r",
                 master =
                     "Aura Non-Combat|cffffffff\n" ..
-                    "Ce contrôle vous permet de sélectionner, activer ou désactiver l'aura non-combat par défaut.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour afficher ou masquer les options|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic droit pour activer ou désactiver l'aura par défaut.|r\n" ..
-                    "|cff999999(Ordre d'exécution : Bot)|r",
+                    "Ce contrôle vous permet de sélectionner, activer ou désactiver l'aura non-combat par défaut.|r",
                 rfire =
                     "Aura de Résistance au Feu|cffffffff\n" ..
                     "Active l'aura de résistance au feu en tant qu'aura non-combat.|r\n" ..
@@ -1881,13 +1306,7 @@ MultiBot.languages.frFR = {
                     "|cff999999(Ordre d'exécution : Bot)|r",
                 master =
                     "Contrôle de Bénédiction|cffffffff\n" ..
-                    "Ce contrôle vous permet de sélectionner, activer ou désactiver la bénédiction par défaut.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour afficher ou masquer les options|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic droit pour activer ou désactiver la bénédiction par défaut.|r\n" ..
-                    "|cff999999(Ordre d'exécution : Bot)|r"
+                    "Ce contrôle vous permet de sélectionner, activer ou désactiver la bénédiction par défaut.|r"
             }
         },
         priest = {
@@ -1932,10 +1351,7 @@ MultiBot.languages.frFR = {
                     "|cff999999(Ordre d'exécution : Bot)|r",
                 master =
                     "Contrôle DPS|cffffffff\n" ..
-                    "Dans le Contrôle DPS, vous trouverez les stratégies générales de DPS.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour afficher ou masquer le Contrôle DPS|r\n" ..
-                    "|cff999999(Ordre d'exécution : Bot)|r"
+                    "Dans le Contrôle DPS, vous trouverez les stratégies générales de DPS.|r"
             },
             playbook = {
                 holydps =
@@ -1956,10 +1372,7 @@ MultiBot.languages.frFR = {
                     "|cf9999999(Ordre d’exécution : Bot)|r",
                 master =
                     "Manuel de Stratégies|cffffffff\n" ..
-                    "Dans le Manuel de Stratégies, vous trouverez les stratégies typiques pour la classe.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour afficher ou masquer le Manuel de Stratégies|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
+                    "Dans le Manuel de Stratégies, vous trouverez les stratégies typiques pour la classe.|r",
                 rshadow =
                     "Résistance à l’Ombre|cffffffff\n" ..
                     "Active la stratégie de résistance à l’Ombre.\n" ..
@@ -2023,12 +1436,7 @@ MultiBot.languages.frFR = {
                 "\n" ..
                 "|cffff0000Clic gauche pour demander au bot ciblé, ou à tout le groupe|r",
             incomplist = "Quêtes en cours du/des bot(s)",
-            main =
-                "Ouvrir le Menu Quêtes\n" ..
-                "|cffffffffCe bouton ouvre le menu des quêtes.\n" ..
-                "\n" ..
-                "|cffff0000Clic-Gauche pour ouvrir|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r",
+            main = "Ouvrir le Menu Quêtes\n|cffffffffCe bouton ouvre le menu des quêtes.|r",
             master =
                 "Contrôle des Quêtes\n" ..
                 "|cffffffffCe contrôle affiche la liste actuelle des quêtes.\n" ..
@@ -2114,10 +1522,7 @@ MultiBot.languages.frFR = {
                     "|cff9999999(Ordre d'exécution : Bot)|r",
                 master =
                     "Contrôle DPS|cffffffff\n" ..
-                    "Dans le Contrôle DPS, vous trouverez les stratégies générales de DPS.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour afficher ou masquer le Contrôle DPS|r\n" ..
-                    "|cff9999999(Ordre d'exécution : Bot)|r",
+                    "Dans le Contrôle DPS, vous trouverez les stratégies générales de DPS.|r",
                 stealth =
                     "Camouflage|cffffffff\n" ..
                     "Le Voleur camouflé dès que possible et privilégie les ouvertures en furtif.\n" ..
@@ -2337,10 +1742,7 @@ MultiBot.languages.frFR = {
                     "|cf9999999(Ordre d’exécution : Bot)|r",
                 master =
                     "Contrôle DPS|cffffffff\n" ..
-                    "Dans le Contrôle DPS, vous trouverez les stratégies générales de DPS.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour afficher ou masquer le Contrôle DPS|r\n" ..
-                    "|cff999999(Ordre d'exécution : Bot)|r"
+                    "Dans le Contrôle DPS, vous trouverez les stratégies générales de DPS.|r"
             },
             playbook = {
                 caster =
@@ -2358,12 +1760,7 @@ MultiBot.languages.frFR = {
                     "\n" ..
                     "|cffff0000Clic gauche pour activer ou désactiver le soin|r\n" ..
                     "|cf9999999(Ordre d’exécution : Bot)|r",
-                master =
-                    "Manuel|cffffffff\n" ..
-                    "Dans le Manuel, vous trouverez les stratégies typiques pour la classe.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour afficher ou masquer le Manuel|r\n" ..
-                    "|cff999999(Ordre d'exécution : Système)|r",
+                master = "Manuel|cffffffff\nDans le Manuel, vous trouverez les stratégies typiques pour la classe.|r",
                 melee =
                     "Corps à Corps|cffffffff\n" ..
                     "Permet au Chaman d'utiliser des attaques de Corps à Corps pendant le Combat.\n" ..
@@ -2375,6 +1772,10 @@ MultiBot.languages.frFR = {
             }
         },
         sliders = {
+            automatic = "Automatique",
+            language = "Langue",
+            reload = "Pour cela, le jeu doit recharger son interface. Maintenant ?",
+            size = "Taille de la barre (%)",
             burst = "Rafale maximale",
             frametitle = "MultiBot — Options",
             invite = "Intervalle de la boucle d’invitations",
@@ -2390,15 +1791,6 @@ MultiBot.languages.frFR = {
                 "L'Ordre d'exécution montre le destinataire des commandes.|r\n" ..
                 "\n" ..
                 "|cffff0000Clic gauche pour exécuter Invocation de Groupe|r\n" ..
-                "|cff999999(Ordre d'exécution : Raid, Groupe)|r"
-        },
-        tanker = {
-            master =
-                "Attaque de tank\n" ..
-                "|cffffffffAvec ce bouton, les tanks commencent à attaquer votre cible.\n" ..
-                "L'ordre d'exécution montre les destinataires des commandes.|r\n" ..
-                "\n" ..
-                "|cffff0000Clic gauche pour exécuter l'attaque de tank|r\n" ..
                 "|cff999999(Ordre d'exécution : Raid, Groupe)|r"
         },
         unit = {
@@ -2428,17 +1820,10 @@ MultiBot.languages.frFR = {
                 "\n" ..
                 "|cffff0000Clic gauche pour sélectionner le rôle Actif|r\n" ..
                 "|cff999999(Ordre d'exécution : Système)|r",
-            alliance =
-                "Connexion/Déconnexion de tous les PlayerBots\n" ..
-                "|cffffffffConnecte ou déconnecte tous les PlayerBots auxquels vous avez accès.\n" ..
-                "Cette fonction peut prendre du temps pour remplir les barres de boutons de chaque PlayerBot,\n" ..
-                "en fonction du nombre total de PlayerBots.\n" ..
-                "\n" ..
-                "|cffff0000Clic gauche pour connecter tous les PlayerBots|r\n" ..
-                "|cff999999(Exécuté par : Système)|r\n" ..
-                "\n" ..
-                "|cffff0000Clic droit pour déconnecter tous les PlayerBots|r\n" ..
-                "|cff999999(Exécuté par : Système)|r",
+            loginall =
+                "Connecter tous les bots\n|cffffffffTous les personnages de votre compte. Cela prend un moment.|r",
+            logoutall =
+                "Déconnecter tous les bots\n|cffffffffTous vos bots quittent le jeu.|r",
             deathknight =
                 "Filtre de classe\n" ..
                 "|cffffffffFiltre les chevaliers de la mort.|r\n" ..
@@ -2459,13 +1844,7 @@ MultiBot.languages.frFR = {
                 "|cff999999(Exécuté par : Système)|r",
             filter =
                 "Filtre de classe\n" ..
-                "|cffffffffAvec le filtre de classe, vous pouvez filtrer les unités par classe.|r\n" ..
-                "\n" ..
-                "|cffff0000Clic gauche pour afficher ou masquer les options|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r\n" ..
-                "\n" ..
-                "|cffff0000Clic droit pour réinitialiser le filtre|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r",
+                "|cffffffffAvec le filtre de classe, vous pouvez filtrer les unités par classe.|r",
             friends =
                 "Filtre de Rôle\n" ..
                 "|cffffffffAffiche le rôle des Amis.\n" ..
@@ -2482,15 +1861,7 @@ MultiBot.languages.frFR = {
             invite =
                 "Contrôle d'Invitation\n" ..
                 "|cffffffffAvec ce Contrôle, vous pouvez remplir automatiquement votre groupe.\n" ..
-                "Le bouton de gauche est pour 'Invitation au Groupe', les boutons de droite sont pour 'Invitation au Raid'.\n" ..
-                "De plus, un clic droit sur ce bouton ajoutera ou supprimera tous les Bots à la fois.\n" ..
-                "Cela signifie que, si vous n'êtes pas dans un groupe, tous les Bots seront ajoutés, sinon ils seront supprimés.|r\n" ..
-                "\n" ..
-                "|cffff0000Clic gauche pour afficher ou masquer le Contrôle|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r\n" ..
-                "\n" ..
-                "|cffff0000Clic droit pour ajouter ou supprimer tous les Bots|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r",
+                "Le bouton de gauche est pour 'Invitation au Groupe', les boutons de droite sont pour 'Invitation au Raid'.|r",
             inviteParty5 =
                 "Partie de Cinq\n" ..
                 "|cffffffffAvec ce bouton, vous pouvez remplir votre Partie.\n" ..
@@ -2532,14 +1903,7 @@ MultiBot.languages.frFR = {
             master =
                 "Contrôle des unités\n" ..
                 "|cffffffffDans ce contrôle, vous trouverez les Playerbots.\n" ..
-                "Chaque bouton représente un de vos personnages, membres de guilde ou amis.\n" ..
-                "L'ordre d'exécution montre les destinataires des commandes.|r\n" ..
-                "\n" ..
-                "|cffff0000Clic gauche pour afficher ou masquer les unités|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r\n" ..
-                "\n" ..
-                "|cffff0000Clic droit pour actualiser la liste|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r",
+                "Chaque bouton représente un de vos personnages, membres de guilde ou amis.|r",
             members =
                 "Filtre de Rôle\n" ..
                 "|cffffffffAffiche le rôle de la Guilde.\n" ..
@@ -2583,13 +1947,7 @@ MultiBot.languages.frFR = {
                 "\n" ..
                 "|cffff0000Clic gauche pour filtrer les voleurs|r\n" ..
                 "|cff999999(Ordre d'exécution : Système)|r",
-            roster =
-                "Filtre de Rôle\n" ..
-                "|cffffffffAvec le Filtre de Rôle, vous pouvez basculer entre différents rôles.|r\n" ..
-                "\n" ..
-                "|cffff0000Clic gauche pour afficher ou masquer les options|r\n" ..
-                "|cffff0000Clic droit bascule vers de Roster Actifs|r\n" ..
-                "|cff999999(Ordre d'exécution : Système)|r",
+            roster = "Filtre de Rôle\n|cffffffffAvec le Filtre de Rôle, vous pouvez basculer entre différents rôles.|r",
             shaman =
                 "Filtre de classe\n" ..
                 "|cffffffffFiltre les chamans.|r\n" ..
@@ -2650,12 +2008,7 @@ MultiBot.languages.frFR = {
                     "|cff999999(Ordre d'exécution : Bot)|r",
                 master =
                     "Sélection de malédiction|cffffffff\n" ..
-                    "Ce contrôle permet de sélectionner la malédiction à appliquer.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour ouvrir le menu des malédictions\n" ..
-                    "et choisir celle que le bot appliquera.\n" ..
-                    "La malédiction active est affichée en gris.|r\n" ..
-                    "|cff999999(Ordre d'exécution : Bot)|r",
+                    "Ce contrôle permet de sélectionner la malédiction à appliquer.|r",
                 tongues =
                     "Malédiction des Langues|cffffffff|r\n" ..
                     "\n" ..
@@ -2686,10 +2039,7 @@ MultiBot.languages.frFR = {
                     "|cff999999(Ordre d'exécution : Bot)|r",
                 master =
                     "Contrôle DPS|cffffffff\n" ..
-                    "Dans le Contrôle DPS, vous trouverez les stratégies générales de DPS.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour afficher ou masquer le Contrôle DPS|r\n" ..
-                    "|cff999999(Ordre d'exécution : Bot)|r",
+                    "Dans le Contrôle DPS, vous trouverez les stratégies générales de DPS.|r",
                 metamelee =
                     "Méta mêlée|cffffffff\n" ..
                     "Active la stratégie de combat « méta mêlée » du Démoniste.\n" ..
@@ -2720,12 +2070,7 @@ MultiBot.languages.frFR = {
                     "\n" ..
                     "|cffff0000Clic gauche pour invoquer|r\n" ..
                     "|cff999999(Ordre d'exécution : Bot)|r",
-                master =
-                    "Sélection de familier|cffffffff\n" ..
-                    "Choisissez quel démon le bot doit invoquer.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour appliquer|r\n" ..
-                    "|cff999999(Ordre d'exécution : Bot)|r",
+                master = "Sélection de familier|cffffffff\nChoisissez quel démon le bot doit invoquer.|r",
                 succubus =
                     "Séductrice|cffffffff\n" ..
                     "Invoquer Séductrice|r\n" ..
@@ -2754,12 +2099,7 @@ MultiBot.languages.frFR = {
                     "|cffff0000Clic gauche pour activer|r\n" ..
                     "|cffff0000Clic gauche à nouveau pour désactiver|r\n" ..
                     "|cff999999(Ordre d'exécution : Bot)|r",
-                masterbutton =
-                    "Menu Pierre d’âme NC|cffffffff\n" ..
-                    "Désigner le bot sur lequel poser la Pierre d’âme.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour ouvrir le menu|r\n" ..
-                    "|cff999999(Ordre d'exécution : Bot)|r",
+                masterbutton = "Menu Pierre d’âme NC|cffffffff\nDésigner le bot sur lequel poser la Pierre d’âme.|r",
                 self =
                     "Soi-même|cffffffff\n" ..
                     "Le bot appliquera la Pierre d’âme sur lui-même (stratégie hors-combat)|r\n" ..
@@ -2783,12 +2123,7 @@ MultiBot.languages.frFR = {
                     "|cffff0000Clic gauche pour appliquer|r\n" ..
                     "|cffff0000Clic gauche à nouveau pour retirer|r\n" ..
                     "|cff999999(Ordre d'exécution : Bot)|r",
-                master =
-                    "Sélection de pierre d'arme|cffffffff\n" ..
-                    "Choisissez quelle pierre d'arme le bot appliquera.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour ouvir le menu|r\n" ..
-                    "|cff999999(Ordre d'exécution : Bot)|r",
+                master = "Sélection de pierre d'arme|cffffffff\nChoisissez quelle pierre d'arme le bot appliquera.|r",
                 spellstone =
                     "Pierre de sort|cffffffff\n" ..
                     "Applique Pierre de sort (stratégie hors-combat)|r\n" ..
@@ -2832,10 +2167,7 @@ MultiBot.languages.frFR = {
                     "|cff999999(Ordre d'exécution : Bot)|r",
                 master =
                     "Contrôle DPS|cffffffff\n" ..
-                    "Dans le Contrôle DPS, vous trouverez les stratégies générales de DPS.|r\n" ..
-                    "\n" ..
-                    "|cffff0000Clic gauche pour afficher ou masquer le Contrôle DPS|r\n" ..
-                    "|cff999999(Ordre d'exécution : Bot)|r"
+                    "Dans le Contrôle DPS, vous trouverez les stratégies générales de DPS.|r"
             }
         }
     }

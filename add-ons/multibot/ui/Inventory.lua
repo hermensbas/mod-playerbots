@@ -1,4 +1,6 @@
 -- INVENTORY: what a bot has in its bags. A click on an item does what is chosen at the side.
+MultiBot.whenReady(function()
+
 local tips, info = MultiBot.text.tips, MultiBot.text.info
 local HEARTHSTONE = 6948
 local EPIC = 4
@@ -152,3 +154,5 @@ function Inventory:read(bot, text)
     addItem(tonumber(id), name, link, amount)
     return true
 end
+
+end)

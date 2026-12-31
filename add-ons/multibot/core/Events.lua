@@ -36,8 +36,6 @@ local function onSystem(text)
     if dead and dead:isInGroup() and MultiBot.isSwitchedOn("Release") then
         dead:tell("release")
     end
-
-    MultiBot.GameMaster:readPosition(text)
 end
 
 -- WHISPERS OF BOTS --
@@ -57,6 +55,7 @@ local function readStrategies(bot, text)
     local isNormal = strategies["nc"] or not strategies["formation"]
     bot.strategies[isNormal and "nc" or "co"] = strategies
     MultiBot.Units:refreshBar(bot)
+    MultiBot.refreshDeveloper()
     return true
 end
 
@@ -69,7 +68,9 @@ local NEW_STRATEGIES = {
 local function readNewStrategies(bot, text)
     for _, pattern in ipairs(NEW_STRATEGIES) do
         if string.find(text, pattern) then
-            bot:askStrategies()
+            bot.isAsked = false
+            MultiBot.Units:refreshBar(bot)
+            MultiBot.refreshDeveloper()
             return true
         end
     end
@@ -144,6 +145,8 @@ end
 local handlers = {
     ADDON_LOADED = function(name)
         if string.lower(name) == "multibot" then
+            MultiBot.loadTexts()
+            MultiBot.buildWindows()
             MultiBot.restoreWindows()
             MultiBot.restoreBar()
             MultiBot.showMinimapButton()
@@ -166,6 +169,7 @@ local handlers = {
     CHAT_MSG_WHISPER = onWhisper,
     PARTY_MEMBERS_CHANGED = checkGroup,
     RAID_ROSTER_UPDATE = checkGroup,
+    PLAYER_TARGET_CHANGED = function() MultiBot.refreshDeveloper() end,
     QUEST_LOG_UPDATE = function() MultiBot.OwnQuests:refresh() end,
     QUEST_COMPLETE = function()
         if MultiBot.isSwitchedOn("Reward") then
@@ -173,8 +177,7 @@ local handlers = {
         end
     end,
     TRADE_CLOSED = function() MultiBot.Inventory:refresh() end,
-    INSPECT_TALENT_READY = function() MultiBot.Talents:onInspect() end,
-    WORLD_MAP_UPDATE = function() MultiBot.Graveyards:refresh() end
+    INSPECT_TALENT_READY = function() MultiBot.Talents:onInspect() end
 }
 
 local listener = CreateFrame("Frame")

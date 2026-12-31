@@ -1,4 +1,6 @@
 -- DIALOG: a window with a title in the middle of the screen --
+MultiBot.whenReady(function()
+
 
 function MultiBot.newDialog(title, width, height)
     local dialog = CreateFrame("Frame", nil, MultiBot.root)
@@ -116,13 +118,13 @@ function MultiBot.addInput(parent, width, y)
 end
 
 local function newPrompt()
-    prompt = MultiBot.newDialog("", 260, 90)
-    prompt.input = MultiBot.addInput(prompt, 200, -34)
+    prompt = MultiBot.newDialog("", 380, 90)
+    prompt.input = MultiBot.addInput(prompt, 330, -34)
 
     local function accept()
         local text = strtrim(prompt.input:GetText())
         prompt:Hide()
-        if text ~= "" then
+        if text ~= "" or prompt.isForChange then
             prompt.onAccept(text)
         end
     end
@@ -135,14 +137,15 @@ local function newPrompt()
     prompt.input:SetScript("OnEnterPressed", accept)
 end
 
--- onAccept(text) is not called for an empty text.
-function MultiBot.askText(title, onAccept)
+-- With a text to change, the player can also make it empty. Without one, an empty answer does not call onAccept(text).
+function MultiBot.askText(title, onAccept, text)
     if not prompt then
         newPrompt()
     end
     prompt.title:SetText(title)
     prompt.onAccept = onAccept
-    prompt.input:SetText("")
+    prompt.isForChange = text ~= nil
+    prompt.input:SetText(text or "")
     prompt:Show()
     prompt.input:SetFocus()
 end
@@ -165,3 +168,5 @@ function MultiBot.askYesNo(question, onYes)
         popup.data = onYes
     end
 end
+
+end)

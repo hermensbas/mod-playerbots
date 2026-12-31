@@ -1,4 +1,6 @@
 -- TALENT TREE: one of the three trees of a class. Left-Click adds a point, Right-Click takes one away.
+MultiBot.whenReady(function()
+
 local info = MultiBot.text.info
 local ROW_POINTS = 5 -- in the rows above for each row
 local GOLD, GREEN, WHITE = "|cffffcc00", "|cff4db24d", "|cffffffff"
@@ -148,7 +150,7 @@ function Tree:refresh()
         local button = self.buttons[i]
         local color = talent.rank == talent.max and GOLD or talent.rank > 0 and GREEN or WHITE
         local isUsable = talent.rank > 0 or (self.canAdd() and self:isOpen(talent))
-        button.picture:SetDesaturated(not isUsable)
+        button:setGray(not isUsable)
         button.label:SetText(isUsable and color .. talent.rank .. "/" .. talent.max .. "|r" or "")
         button.tip = talent.id and "talent:" .. talent.id .. ":" .. talent.rank - 1
     end
@@ -159,3 +161,5 @@ function Tree:refresh()
         self.arrows[i]:setPicture(MultiBot.texture("Talent_" .. color .. "_" .. data[4]))
     end
 end
+
+end)
