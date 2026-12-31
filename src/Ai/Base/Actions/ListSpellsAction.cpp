@@ -153,7 +153,7 @@ std::vector<std::pair<uint32, std::string>> ListSpellsAction::GetSpellList(std::
         std::ostringstream materials;
         for (uint32 x = 0; x < MAX_SPELL_REAGENTS; ++x)
         {
-            if (spellInfo->Reagent[x] <= 0)
+            if (spellInfo->Reagent[x] <= 0 || !spellInfo->ReagentCount[x])
             {
                 continue;
             }

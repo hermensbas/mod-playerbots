@@ -2569,8 +2569,9 @@ CachedEvent* RandomPlayerbotMgr::FindEvent(uint32 bot, std::string const& event)
 bool RandomPlayerbotMgr::IsSpecPvp(uint32 bot, uint8 cls)
 {
     uint32 stored = GetValue(bot, "specNo");
-    if (!stored)
+    if (!stored || stored > MAX_SPECNO)
         return false;
+
     uint32 specIndex = stored - 1;
     std::string const& name = sPlayerbotAIConfig.PremadeSpecName[cls][specIndex];
     return !name.empty() && name.find("pvp") != std::string::npos;

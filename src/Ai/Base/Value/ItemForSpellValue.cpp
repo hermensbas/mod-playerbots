@@ -37,7 +37,7 @@ Item* ItemForSpellValue::Calculate()
     }
 
     Player* master = botAI->GetMaster();
-    if (master)
+    if (botAI->IsSafe(master))
     {
         trader = master->GetTrader();
         if (trader)

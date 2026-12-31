@@ -5,11 +5,7 @@
  */
 
 #include "UseMeetingStoneAction.h"
-#include "CellImpl.h"
 #include "Event.h"
-#include "GridNotifiers.h"
-#include "GridNotifiersImpl.h"
-#include "NearestGameObjects.h"
 #include "PlayerbotAIConfig.h"
 #include "PlayerbotTextMgr.h"
 #include "Playerbots.h"
@@ -74,99 +70,9 @@ bool SummonAction::Execute(Event event)
     if (bot->GetPet())
         botAI->PetFollow();
 
-    if (master->GetSession()->GetSecurity() >= SEC_PLAYER)
-    {
-        // botAI->GetAiObjectContext()->GetValue<GuidVector>("prioritized targets")->Set({});
-        AI_VALUE(std::list<FleeInfo>&, "recently flee info").clear();
-        return Teleport(master, bot, true);
-    }
-
-    if (SummonUsingGos(master, bot, true) || SummonUsingNpcs(master, bot, true))
-    {
-        botAI->TellMasterNoFacing(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "hello", "Hello!", {}));
-        return true;
-    }
-
-    if (SummonUsingGos(bot, master, true) || SummonUsingNpcs(bot, master, true))
-    {
-        botAI->TellMasterNoFacing(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "meeting_stone_welcome", "Welcome!", {}));
-        return true;
-    }
-
-    return false;
-}
-
-bool SummonAction::SummonUsingGos(Player* summoner, Player* player, bool preserveAuras)
-{
-    std::list<GameObject*> targets;
-    AnyGameObjectInObjectRangeCheck u_check(summoner, sPlayerbotAIConfig.SightDistance);
-    Acore::GameObjectListSearcher<AnyGameObjectInObjectRangeCheck> searcher(summoner, targets, u_check);
-    Cell::VisitObjects(summoner, searcher, sPlayerbotAIConfig.SightDistance);
-
-    for (GameObject* go : targets)
-    {
-        if (go->isSpawned() && go->GetGoType() == GAMEOBJECT_TYPE_MEETINGSTONE)
-            return Teleport(summoner, player, preserveAuras);
-    }
-
-    botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        summoner == bot ? "meeting_stone_none_nearby" : "meeting_stone_none_near_you",
-        summoner == bot ? "There is no meeting stone nearby" : "There is no meeting stone near you",
-        {}));
-    return false;
-}
-
-bool SummonAction::SummonUsingNpcs(Player* summoner, Player* player, bool preserveAuras)
-{
-    if (!sPlayerbotAIConfig.SummonAtInnkeepersEnabled)
-        return false;
-
-    std::list<Unit*> targets;
-    Acore::AnyUnitInObjectRangeCheck u_check(summoner, sPlayerbotAIConfig.SightDistance);
-    Acore::UnitListSearcher<Acore::AnyUnitInObjectRangeCheck> searcher(summoner, targets, u_check);
-    Cell::VisitObjects(summoner, searcher, sPlayerbotAIConfig.SightDistance);
-
-    for (Unit* unit : targets)
-    {
-        if (unit && unit->HasNpcFlag(UNIT_NPC_FLAG_INNKEEPER))
-        {
-            if (!player->HasItemCount(6948, 1, false))
-            {
-                botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                    player == bot ? "meeting_stone_no_hearthstone_self" : "meeting_stone_no_hearthstone_you",
-                    player == bot ? "I have no hearthstone" : "You have no hearthstone",
-                    {}));
-                return false;
-            }
-
-            if (player->GetSpellHistory()->HasCooldown(8690))
-            {
-                botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                    player == bot ? "meeting_stone_hearthstone_not_ready_self" : "meeting_stone_hearthstone_not_ready_you",
-                    player == bot ? "My hearthstone is not ready" : "Your hearthstone is not ready",
-                    {}));
-                return false;
-            }
-
-            // Trigger cooldown
-            SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(8690);
-            if (!spellInfo)
-                return false;
-
-            Spell spell(player, spellInfo, TRIGGERED_NONE);
-            spell.SendSpellCooldown();
-
-            return Teleport(summoner, player, preserveAuras);
-        }
-    }
-
-    botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        summoner == bot ? "meeting_stone_no_innkeepers_nearby" : "meeting_stone_no_innkeepers_near_you",
-        summoner == bot ? "There are no innkeepers nearby" : "There are no innkeepers near you",
-        {}));
-    return false;
+    // For everybody, everywhere: as cmangos with its setting nonGmFreeSummon.
+    AI_VALUE(std::list<FleeInfo>&, "recently flee info").clear();
+    return Teleport(master, bot, true);
 }
 
 bool SummonAction::Teleport(Player* summoner, Player* player, bool preserveAuras)

@@ -3797,7 +3797,8 @@ static std::vector<AuraEffect const*> GetAuraEffects(Unit* unit, std::string con
 bool PlayerbotAI::HasAura(std::string const name, Unit* unit, bool maxStack, bool checkIsOwner, int maxAuraAmount,
                           bool checkDuration)
 {
-    if (!IsValidUnit(unit))
+    // The thread of another map can change its auras at this moment.
+    if (!IsValidUnit(unit) || unit->FindMap() != bot->FindMap())
         return false;
 
     int auraAmount = 0;
@@ -3853,7 +3854,8 @@ bool PlayerbotAI::HasSpell(std::string const spellName) const
 
 Aura* PlayerbotAI::GetAura(std::string const name, Unit* unit, bool checkIsOwner, bool checkDuration, int checkStack)
 {
-    if (!IsValidUnit(unit))
+    // As in HasAura.
+    if (!IsValidUnit(unit) || unit->FindMap() != bot->FindMap())
         return nullptr;
 
     for (AuraEffect const* aurEff : GetAuraEffects(unit, name))
