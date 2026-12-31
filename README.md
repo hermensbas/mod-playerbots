@@ -4,6 +4,11 @@
 
 # Playerbots
 
+> **Thank you.** Most of the effort behind these bots is not ours, and most of the gratitude should go to those who made
+> them: [ike3](https://github.com/ike3/mangosbot), who wrote the original playerbots, and the maintainers and developers
+> of [cmangos playerbots](https://github.com/cmangos/playerbots) and
+> [mod-playerbots](https://github.com/mod-playerbots/mod-playerbots). We build on their work.
+
 Bots that play World of Warcraft (3.3.5a, Wrath of the Lich King) with you, on your own server.
 
 - They fill the world: they quest, travel, trade, gather, fish, chat, and join guilds.
