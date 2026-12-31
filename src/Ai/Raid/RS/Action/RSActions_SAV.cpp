@@ -20,8 +20,6 @@ namespace
     constexpr float RS_SAVIANA_BEACON_RING = 18.0f;
     constexpr float RS_SAVIANA_BEACON_REACH = 3.0f;
 
-    std::map<std::pair<uint32, ObjectGuid>, int> g_savianaBeaconSlot;
-
     Position RsSavianaBeaconSlotPos(int slot)
     {
         float const angle = slot * (2.0f * static_cast<float>(M_PI) / RS_SAVIANA_BEACON_SLOTS);
@@ -38,8 +36,6 @@ namespace
     constexpr float RS_SAVIANA_MELEE_REACH = 3.0f;
 
     constexpr float RS_SAVIANA_BEACON_DANGER = 12.0f;
-
-    std::map<std::pair<uint32, ObjectGuid>, int> g_savianaMeleeSlot;
 
     constexpr float RS_SAVIANA_FRONT_RANGE = 30.0f;
 
@@ -61,12 +57,11 @@ namespace
 
 bool RsSavianaConflagrationAction::Execute(Event )
 {
-    uint32 const instanceId = bot->GetInstanceId();
-    auto const myKey = std::make_pair(instanceId, bot->GetGUID());
+    std::map<ObjectGuid, int>& slots = RubySanctumHelpers::RsFirstBosses(bot->GetInstanceId()).beaconSlots;
 
     if (!bot->HasAura(SPELL_FLAME_BEACON))
     {
-        g_savianaBeaconSlot.erase(myKey);
+        slots.erase(bot->GetGUID());
         return false;
     }
 
@@ -76,21 +71,21 @@ bool RsSavianaConflagrationAction::Execute(Event )
         for (GroupReference* itr = group->GetFirstMember(); itr != nullptr; itr = itr->next())
         {
             Player* member = itr->GetSource();
-            if (!member || member == bot || !member->IsAlive())
+            if (!member || member == bot || !bot->IsInMap(member) || !member->IsAlive())
                 continue;
             if (!member->HasAura(SPELL_FLAME_BEACON))
                 continue;
 
-            auto it = g_savianaBeaconSlot.find(std::make_pair(instanceId, member->GetGUID()));
-            if (it != g_savianaBeaconSlot.end())
+            auto it = slots.find(member->GetGUID());
+            if (it != slots.end())
                 reserved.insert(it->second);
         }
     }
 
     int mySlot = -1;
 
-    auto mem = g_savianaBeaconSlot.find(myKey);
-    if (mem != g_savianaBeaconSlot.end() && !reserved.count(mem->second))
+    auto mem = slots.find(bot->GetGUID());
+    if (mem != slots.end() && !reserved.count(mem->second))
         mySlot = mem->second;
 
     if (mySlot < 0)
@@ -113,7 +108,7 @@ bool RsSavianaConflagrationAction::Execute(Event )
     if (mySlot < 0)
         return false;
 
-    g_savianaBeaconSlot[myKey] = mySlot;
+    slots[bot->GetGUID()] = mySlot;
 
     Position const target = RsSavianaBeaconSlotPos(mySlot);
     if (bot->GetExactDist2d(target.GetPositionX(), target.GetPositionY()) <= RS_SAVIANA_BEACON_REACH)
@@ -230,13 +225,12 @@ bool RsSavianaAvoidFrontAction::Execute(Event )
 
 bool RsSavianaMeleeSpreadAction::Execute(Event )
 {
-    uint32 const instanceId = bot->GetInstanceId();
-    auto const myKey = std::make_pair(instanceId, bot->GetGUID());
+    std::map<ObjectGuid, int>& slots = RubySanctumHelpers::RsFirstBosses(bot->GetInstanceId()).meleeSlots;
 
     Unit* boss = AI_VALUE2(Unit*, "find target", "saviana ragefire");
     if (!boss || !boss->IsLevitating())
     {
-        g_savianaMeleeSlot.erase(myKey);
+        slots.erase(bot->GetGUID());
         return false;
     }
 
@@ -256,7 +250,7 @@ bool RsSavianaMeleeSpreadAction::Execute(Event )
         for (GroupReference* itr = group->GetFirstMember(); itr != nullptr; itr = itr->next())
         {
             Player* member = itr->GetSource();
-            if (!member || member == bot || !member->IsAlive())
+            if (!member || member == bot || !bot->IsInMap(member) || !member->IsAlive())
                 continue;
 
             if (member->HasAura(SPELL_FLAME_BEACON))
@@ -265,8 +259,8 @@ bool RsSavianaMeleeSpreadAction::Execute(Event )
                 continue;
             }
 
-            auto it = g_savianaMeleeSlot.find(std::make_pair(instanceId, member->GetGUID()));
-            if (it != g_savianaMeleeSlot.end())
+            auto it = slots.find(member->GetGUID());
+            if (it != slots.end())
                 reserved.insert(it->second);
         }
     }
@@ -284,8 +278,8 @@ bool RsSavianaMeleeSpreadAction::Execute(Event )
 
     int mySlot = -1;
 
-    auto mem = g_savianaMeleeSlot.find(myKey);
-    if (mem != g_savianaMeleeSlot.end() && slotSafe(mem->second))
+    auto mem = slots.find(bot->GetGUID());
+    if (mem != slots.end() && slotSafe(mem->second))
         mySlot = mem->second;
 
     if (mySlot < 0)
@@ -307,7 +301,7 @@ bool RsSavianaMeleeSpreadAction::Execute(Event )
 
     if (mySlot < 0)
     {
-        g_savianaMeleeSlot.erase(myKey);
+        slots.erase(bot->GetGUID());
 
         Position const* nearest = nullptr;
         float nearestDist = std::numeric_limits<float>::max();
@@ -343,7 +337,7 @@ bool RsSavianaMeleeSpreadAction::Execute(Event )
                            bot->GetPositionZ());
     }
 
-    g_savianaMeleeSlot[myKey] = mySlot;
+    slots[bot->GetGUID()] = mySlot;
 
     Position const target = RsSavianaMeleeSlotPos(mySlot);
     if (bot->GetExactDist2d(target.GetPositionX(), target.GetPositionY()) <= RS_SAVIANA_MELEE_REACH)

@@ -5,6 +5,8 @@
  */
 
 #include "RSScripts.h"
+#include "AllMapScript.h"
+#include "Map.h"
 #include "Player.h"
 #include "RSActions.h"
 #include "RSTriggers.h"
@@ -21,6 +23,7 @@ namespace RubySanctumHelpers
 {
     static std::mutex stateMutex;
     static std::unordered_map<uint32, RsInstanceState> instanceStates;
+    static std::unordered_map<uint32, RsFirstBossesState> firstBossesStates;
 
     RsInstanceState& RsState(uint32 instanceId)
     {
@@ -32,6 +35,19 @@ namespace RubySanctumHelpers
     {
         std::lock_guard<std::mutex> lock(stateMutex);
         instanceStates.erase(instanceId);
+    }
+
+    RsFirstBossesState& RsFirstBosses(uint32 instanceId)
+    {
+        std::lock_guard<std::mutex> lock(stateMutex);
+        return firstBossesStates[instanceId];
+    }
+
+    void ForgetInstance(uint32 instanceId)
+    {
+        ResetInstance(instanceId);
+        std::lock_guard<std::mutex> lock(stateMutex);
+        firstBossesStates.erase(instanceId);
     }
 }
 
@@ -560,7 +576,20 @@ private:
     }
 };
 
+class RsMapCleanupScript : public AllMapScript
+{
+public:
+    RsMapCleanupScript() : AllMapScript("RsMapCleanupScript", {ALLMAPHOOK_ON_DESTROY_MAP}) { }
+
+    void OnDestroyMap(Map* map) override
+    {
+        if (map->GetId() == RS_MAP_RUBY_SANCTUM)
+            RubySanctumHelpers::ForgetInstance(map->GetInstanceId());
+    }
+};
+
 void AddSC_RubySanctumBotScripts()
 {
     new RsHalionRootScript();
+    new RsMapCleanupScript();
 }

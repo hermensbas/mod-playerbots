@@ -40,26 +40,12 @@ namespace
         return false;
     }
 
-    struct MarkInfo
-    {
-        float x = 0.0f;
-        float y = 0.0f;
-        float z = 0.0f;
-        bool hasDest = false;
-        bool reached = false;
-    };
+    using RubySanctumHelpers::BrandMark;
 
-    std::map<std::pair<uint32, ObjectGuid>, MarkInfo> gMarkedAnchors;
-
-    MarkInfo* GetMarkInfo(uint32 instanceId, ObjectGuid guid)
+    BrandMark* GetMark(std::map<ObjectGuid, BrandMark>& marks, ObjectGuid guid)
     {
-        auto it = gMarkedAnchors.find(std::make_pair(instanceId, guid));
-        return it != gMarkedAnchors.end() ? &it->second : nullptr;
-    }
-
-    void EnsureMarkedAnchor(uint32 instanceId, ObjectGuid guid)
-    {
-        gMarkedAnchors.emplace(std::make_pair(instanceId, guid), MarkInfo{});
+        auto it = marks.find(guid);
+        return it != marks.end() ? &it->second : nullptr;
     }
 }
 
@@ -68,24 +54,15 @@ bool RsBaltharusBrandAction::Execute(Event )
     if (PlayerbotAI::IsTank(bot))
         return false;
 
-    uint32 const instanceId = bot->GetInstanceId();
-
-    for (auto it = gMarkedAnchors.begin(); it != gMarkedAnchors.end();)
+    std::map<ObjectGuid, BrandMark>& marks = RubySanctumHelpers::RsFirstBosses(bot->GetInstanceId()).brandMarks;
+    std::erase_if(marks, [this](auto const& mark)
     {
-        if (it->first.first == instanceId)
-        {
-            Player* owner = ObjectAccessor::FindPlayer(it->first.second);
-            if (!owner || !owner->HasAura(SPELL_ENERVATING_BRAND))
-            {
-                it = gMarkedAnchors.erase(it);
-                continue;
-            }
-        }
-        ++it;
-    }
+        Player* owner = ObjectAccessor::FindPlayer(mark.first);
+        return !owner || !bot->IsInMap(owner) || !owner->HasAura(SPELL_ENERVATING_BRAND);
+    });
 
     if (bot->HasAura(SPELL_ENERVATING_BRAND))
-        EnsureMarkedAnchor(instanceId, bot->GetGUID());
+        marks.try_emplace(bot->GetGUID());
 
     Group* const group = bot->GetGroup();
     if (!group)
@@ -95,14 +72,14 @@ bool RsBaltharusBrandAction::Execute(Event )
     for (GroupReference* gref = group->GetFirstMember(); gref; gref = gref->next())
     {
         Player* member = gref->GetSource();
-        if (member && member != bot && member->IsAlive())
+        if (member && member != bot && bot->IsInMap(member) && member->IsAlive())
             others.push_back(member);
     }
 
     if (others.empty())
         return false;
 
-    MarkInfo* myMark = GetMarkInfo(instanceId, bot->GetGUID());
+    BrandMark* myMark = GetMark(marks, bot->GetGUID());
 
     if (myMark && myMark->hasDest)
     {
@@ -129,7 +106,7 @@ bool RsBaltharusBrandAction::Execute(Event )
         float best = std::numeric_limits<float>::max();
         for (Player* member : others)
         {
-            MarkInfo* memberMark = GetMarkInfo(instanceId, member->GetGUID());
+            BrandMark* memberMark = GetMark(marks, member->GetGUID());
 
             if (myMark)
             {
@@ -201,13 +178,9 @@ bool RsBaltharusBrandAction::Execute(Event )
             if (myMark)
             {
                 bool tooCloseToOtherMarked = false;
-                for (auto const& entry : gMarkedAnchors)
+                for (auto const& [guid, other] : marks)
                 {
-
-                    if (entry.first.first != instanceId || entry.first.second == bot->GetGUID())
-                        continue;
-                    MarkInfo const& other = entry.second;
-                    if (!other.hasDest)
+                    if (guid == bot->GetGUID() || !other.hasDest)
                         continue;
                     float const dx = moveX - other.x;
                     float const dy = moveY - other.y;

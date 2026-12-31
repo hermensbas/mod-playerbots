@@ -605,7 +605,8 @@ inline bool RsHalionCombustionNotClear(Player* bot)
     for (GroupReference* itr = group->GetFirstMember(); itr; itr = itr->next())
     {
         Player* member = itr->GetSource();
-        if (member && member->IsAlive() && RsHalionHasCombustion(member) && !RsHalionCombustionAtSpot(member))
+        if (member && bot->IsInMap(member) && member->IsAlive() && RsHalionHasCombustion(member) &&
+            !RsHalionCombustionAtSpot(member))
             return true;
     }
     return false;
@@ -682,14 +683,15 @@ inline bool RsHalionConsumptionAtSpot(PlayerbotAI* botAI, Player* member)
 
 inline bool RsHalionConsumptionNotClear(PlayerbotAI* botAI)
 {
-    Group* group = botAI->GetBot()->GetGroup();
+    Player* bot = botAI->GetBot();
+    Group* group = bot->GetGroup();
     if (!group)
         return false;
 
     for (GroupReference* itr = group->GetFirstMember(); itr; itr = itr->next())
     {
         Player* member = itr->GetSource();
-        if (member && member->IsAlive() && RsHalionHasConsumption(member) &&
+        if (member && bot->IsInMap(member) && member->IsAlive() && RsHalionHasConsumption(member) &&
             !RsHalionConsumptionAtSpot(botAI, member))
             return true;
     }
@@ -710,7 +712,7 @@ inline Player* RsHalionConsumptionHealTarget(PlayerbotAI* botAI)
     for (GroupReference* itr = group->GetFirstMember(); itr; itr = itr->next())
     {
         Player* member = itr->GetSource();
-        if (!member || !member->IsAlive() || !RsHalionHasConsumption(member))
+        if (!member || !bot->IsInMap(member) || !member->IsAlive() || !RsHalionHasConsumption(member))
             continue;
         if (RsHalionInTwilight(member) != RsHalionInTwilight(bot))
             continue;

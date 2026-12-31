@@ -102,6 +102,31 @@ namespace RubySanctumHelpers
     // drop the whole state for an instance (encounter reset / kill / idle), freeing all of it
     void ResetInstance(uint32 instanceId);
 
+    // Where a bot with Enervating Brand (Baltharus) goes to.
+    struct BrandMark
+    {
+        float x = 0.0f;
+        float y = 0.0f;
+        float z = 0.0f;
+        bool hasDest = false;
+        bool reached = false;
+    };
+
+    // Baltharus and Saviana. Not in RsInstanceState: that one is dropped all the time while Halion waits.
+    struct RsFirstBossesState
+    {
+        std::map<ObjectGuid, BrandMark> brandMarks;
+        // Saviana: the place of each bot in the circle
+        std::map<ObjectGuid, int> beaconSlots;
+        std::map<ObjectGuid, int> meleeSlots;
+    };
+
+    // The same rules as RsState.
+    RsFirstBossesState& RsFirstBosses(uint32 instanceId);
+
+    // The copy of the raid is gone.
+    void ForgetInstance(uint32 instanceId);
+
     inline constexpr uint32 HALION_CORPOREALITY_AURAS[11] =
     {
         74836, 74835, 74834, 74833, 74832, 74826, 74827, 74828, 74829, 74830, 74831
