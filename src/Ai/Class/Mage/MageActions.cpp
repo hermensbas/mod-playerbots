@@ -7,6 +7,7 @@
 #include "MageActions.h"
 #include "PlayerbotAIConfig.h"
 #include "Playerbots.h"
+#include "PvpTriggers.h"
 #include "ServerFacade.h"
 #include "SharedDefines.h"
 #include "UseItemAction.h"
@@ -160,6 +161,11 @@ Unit* CastFocusMagicOnPartyAction::GetTarget()
 
     return target;
 }
+
+// It is against the threat of creatures. Players have none, and the flag of a battleground would be lost.
+bool CastInvisibilityAction::isUseful() { return !bot->InBattleground() && CastBuffSpellAction::isUseful(); }
+
+bool CastIceBlockAction::isUseful() { return !PlayerHasFlag::CarriesFlag(bot) && CastBuffSpellAction::isUseful(); }
 
 // Away from the enemy. A stunned mage cannot turn, so it blinks where it looks.
 bool CastBlinkAction::Execute(Event event)
