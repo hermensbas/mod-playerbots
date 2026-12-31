@@ -13,7 +13,6 @@ class GenericDKStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 public:
     GenericDKStrategyActionNodeFactory()
     {
-        creators["killing machine"] = &killing_machine;
         creators["anti-magic zone"] = &anti_magic_zone;
         creators["death grip"] = &death_grip;
     }
@@ -24,14 +23,6 @@ private:
         return new ActionNode("death grip",
                               /*P*/ {},
                               /*A*/ { NextAction("icy touch") },
-                              /*C*/ {});
-    }
-
-    static ActionNode* killing_machine([[maybe_unused]] PlayerbotAI* botAI)
-    {
-        return new ActionNode("killing machine",
-                              /*P*/ {},
-                              /*A*/ { NextAction("improved icy talons") },
                               /*C*/ {});
     }
 

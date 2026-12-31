@@ -11,9 +11,13 @@
 
 class PlayerbotAI;
 
-BUFF_TRIGGER(HornOfWinterTrigger, "horn of winter");
+class HornOfWinterTrigger : public HighestBuffTrigger
+{
+public:
+    HornOfWinterTrigger(PlayerbotAI* botAI) : HighestBuffTrigger(botAI, "horn of winter") {}
+};
+
 BUFF_TRIGGER(BoneShieldTrigger, "bone shield");
-BUFF_TRIGGER(ImprovedIcyTalonsTrigger, "improved icy talons");
 // DEBUFF_CHECKISOWNER_TRIGGER(PlagueStrikeDebuffTrigger, "blood plague");
 class PlagueStrikeDebuffTrigger : public DebuffTrigger
 {
@@ -42,22 +46,6 @@ public:
 
 BUFF_TRIGGER(UnbreakableArmorTrigger, "unbreakable armor");
 BUFF_TRIGGER(DeathchillTrigger, "deathchill");
-class PlagueStrikeDebuffOnAttackerTrigger : public DebuffOnMeleeAttackerTrigger
-{
-public:
-    PlagueStrikeDebuffOnAttackerTrigger(PlayerbotAI* botAI)
-        : DebuffOnMeleeAttackerTrigger(botAI, "blood plague", true, .0f)
-    {
-    }
-};
-
-class IcyTouchDebuffOnAttackerTrigger : public DebuffOnMeleeAttackerTrigger
-{
-public:
-    IcyTouchDebuffOnAttackerTrigger(PlayerbotAI* botAI) : DebuffOnMeleeAttackerTrigger(botAI, "frost fever", true, .0f)
-    {
-    }
-};
 
 class DKPresenceTrigger : public BuffTrigger
 {
@@ -73,10 +61,13 @@ public:
     BloodTapTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "blood tap") {}
 };
 
-class RaiseDeadTrigger : public BuffTrigger
+// Outside of a fight, only for a ghoul that stays (Master of Ghouls). The other one is gone after a minute.
+class RaiseDeadTrigger : public NoPetTrigger
 {
 public:
-    RaiseDeadTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "raise dead") {}
+    RaiseDeadTrigger(PlayerbotAI* botAI) : NoPetTrigger(botAI) {}
+
+    bool IsActive() override;
 };
 
 class RuneStrikeTrigger : public SpellCanBeCastTrigger
@@ -96,12 +87,6 @@ class PestilenceGlyphTrigger : public SpellTrigger
 public:
     PestilenceGlyphTrigger(PlayerbotAI* botAI) : SpellTrigger(botAI, "pestilence") {}
     virtual bool IsActive() override;
-};
-
-class BloodStrikeTrigger : public DebuffTrigger
-{
-public:
-    BloodStrikeTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "blood strike", 1, true) {}
 };
 
 class HowlingBlastTrigger : public DebuffTrigger
@@ -224,10 +209,12 @@ public:
     bool IsActive() override;
 };
 
-class HysteriaNoCooldownTrigger : public SpellNoCooldownTrigger
+class HysteriaTrigger : public SpellTrigger
 {
 public:
-    HysteriaNoCooldownTrigger(PlayerbotAI* botAI) : SpellNoCooldownTrigger(botAI, "hysteria") {}
+    HysteriaTrigger(PlayerbotAI* botAI) : SpellTrigger(botAI, "hysteria", 2) {}
+
+    bool IsActive() override;
 };
 
 // Takes the enemies out of the fight that the death knight cannot hold.

@@ -21,6 +21,11 @@ void GenericDKNonCombatStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
     triggers.push_back(new TriggerNode("can runeforge", { NextAction("runeforge", 6.0f) }));
     triggers.push_back(
         new TriggerNode("horn of winter", { NextAction("horn of winter", 21.0f) }));
+    // From cmangos
+    triggers.push_back(new TriggerNode("raise dead", { NextAction("raise dead", ACTION_NORMAL + 1) }));
+    // The core makes a new ghoul aggressive.
+    triggers.push_back(new TriggerNode("new pet", { NextAction("set pet stance", 60.0f),
+                                                    NextAction("toggle pet spell", 60.0f) }));
     triggers.push_back(
         new TriggerNode("bone shield", { NextAction("bone shield", 21.0f) }));
 }

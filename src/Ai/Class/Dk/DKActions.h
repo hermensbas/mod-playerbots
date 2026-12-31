@@ -34,8 +34,6 @@ class CastDeathchillAction : public CastBuffSpellAction
 {
 public:
     CastDeathchillAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "deathchill") {}
-
-    std::vector<NextAction> getPrerequisites() override;
 };
 
 class CastDarkCommandAction : public CastSpellAction
@@ -100,30 +98,12 @@ public:
     CastIcyTouchAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "icy touch") {}
 };
 
-class CastIcyTouchOnAttackerAction : public CastDebuffSpellOnAttackerAction
-{
-public:
-    CastIcyTouchOnAttackerAction(PlayerbotAI* botAI)
-        : CastDebuffSpellOnAttackerAction(botAI, "icy touch", true, .0f)
-    {
-    }
-};
-
 // debuff ps
 
 class CastPlagueStrikeAction : public CastSpellAction
 {
 public:
     CastPlagueStrikeAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "plague strike") {}
-};
-
-class CastPlagueStrikeOnAttackerAction : public CastDebuffSpellOnMeleeAttackerAction
-{
-public:
-    CastPlagueStrikeOnAttackerAction(PlayerbotAI* botAI)
-        : CastDebuffSpellOnMeleeAttackerAction(botAI, "plague strike", true, .0f)
-    {
-    }
 };
 
 // debuff
@@ -136,12 +116,6 @@ public:
     CastMarkOfBloodOnAttackerAction(PlayerbotAI* botAI) : CastDebuffSpellOnAttackerAction(botAI, "mark of blood", true)
     {
     }
-};
-
-class CastUnholyBlightAction : public CastBuffSpellAction
-{
-public:
-    CastUnholyBlightAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "unholy blight") {}
 };
 
 class CastSummonGargoyleAction : public CastSpellAction
@@ -157,8 +131,12 @@ public:
     std::string const GetTargetName() override { return "pet target"; }
 };
 
-BEGIN_MELEE_SPELL_ACTION(CastCorpseExplosionAction, "corpse explosion")
-END_SPELL_ACTION()
+class CastCorpseExplosionAction : public CastMeleeSpellAction
+{
+public:
+    CastCorpseExplosionAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "corpse explosion") {}
+    bool isUseful() override;
+};
 
 class CastAntiMagicShellAction : public CastBuffSpellAction
 {
@@ -242,7 +220,8 @@ class CastDeathAndDecayAction : public CastSpellAction
 public:
     CastDeathAndDecayAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "death and decay") {}
     bool isUseful() override;
-    // It costs three runes. Alone against one enemy they are for the diseases and the strikes.
+    // It costs three runes. Alone against one enemy they are for the diseases and the strikes. Not next to an enemy
+    // that somebody put to sleep.
     static bool IsWorthTheRunes(PlayerbotAI* botAI);
     // ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
 };
@@ -251,12 +230,6 @@ class CastHornOfWinterAction : public CastSpellAction
 {
 public:
     CastHornOfWinterAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "horn of winter") {}
-};
-
-class CastImprovedIcyTalonsAction : public CastBuffSpellAction
-{
-public:
-    CastImprovedIcyTalonsAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "improved icy talons") {}
 };
 
 class CastBoneShieldAction : public CastBuffSpellAction
@@ -269,12 +242,6 @@ class CastDeathPactAction : public CastBuffSpellAction
 {
 public:
     CastDeathPactAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "death pact") {}
-};
-
-class CastDeathRuneMasteryAction : public CastBuffSpellAction
-{
-public:
-    CastDeathRuneMasteryAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "death rune mastery") {}
 };
 
 class CastDancingRuneWeaponAction : public CastSpellAction
@@ -299,13 +266,7 @@ class CastRaiseDeadAction : public CastBuffSpellAction
 {
 public:
     CastRaiseDeadAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "raise dead") {}
-    virtual bool Execute(Event event) override;
-};
-
-class CastKillingMachineAction : public CastBuffSpellAction
-{
-public:
-    CastKillingMachineAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "killing machine") {}
+    bool isUseful() override;
 };
 
 class CastIceboundFortitudeAction : public CastBuffSpellAction
@@ -380,7 +341,10 @@ class CastHysteriaAction : public CastSpellAction
 {
 public:
     CastHysteriaAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "hysteria") {}
-    Unit* GetTarget() override;
+
+    Unit* GetTarget() override { return FindTarget(botAI); }
+
+    static Unit* FindTarget(PlayerbotAI* botAI);
 };
 
 #endif

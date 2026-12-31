@@ -5,24 +5,25 @@
  */
 
 #include "DKActions.h"
-#include "Duration.h"
 #include "GenericSpellActions.h"
+#include "Group.h"
 #include "Playerbots.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include "TargetValue.h"
+#include <algorithm>
+#include <utility>
 
 namespace
 {
+constexpr uint32 SPELL_HYSTERIA = 49016;
+constexpr uint32 SPELL_DEATH_WISH = 12292;
+constexpr uint32 SPELL_AVENGING_WRATH = 31884;
+constexpr uint32 SPELL_THE_BEAST_WITHIN = 34471;
 constexpr uint32 GLYPH_OF_DISEASE = 63334;
 constexpr float PESTILENCE_RADIUS = 10.0f;
 constexpr int32 PESTILENCE_REFRESH_TIME = 3 * IN_MILLISECONDS;
 }  // namespace
-
-std::vector<NextAction> CastDeathchillAction::getPrerequisites()
-{
-    return NextAction::merge({ NextAction("frost presence") },
-                             CastSpellAction::getPrerequisites());
-}
 
 std::vector<NextAction> CastUnholyMeleeSpellAction::getPrerequisites()
 {
@@ -42,70 +43,70 @@ std::vector<NextAction> CastBloodMeleeSpellAction::getPrerequisites()
                              CastMeleeSpellAction::getPrerequisites());
 }
 
-bool CastRaiseDeadAction::Execute(Event event)
-{
-    const bool result = CastBuffSpellAction::Execute(event);
+bool CastRaiseDeadAction::isUseful() { return !bot->GetGuardianPet() && CastBuffSpellAction::isUseful(); }
 
-    if (!result)
+// The core takes the turn also when there is no corpse to explode. The same rules as CorpseExplosionCheck there.
+bool CastCorpseExplosionAction::isUseful()
+{
+    Unit* target = GetTarget();
+    if (!target || !CastMeleeSpellAction::isUseful())
         return false;
 
-    const uint32_t spellId = AI_VALUE2(uint32_t, "spell id", spell);
-
-    bot->GetSpellHistory()->AddCooldown(spellId, 0, Milliseconds(3 * MINUTE * IN_MILLISECONDS));
-
-    return true;
+    constexpr float BLAST_RANGE = 10.0f;
+    return std::ranges::any_of(AI_VALUE(GuidVector, "nearest corpses"), [&](ObjectGuid const& guid)
+    {
+        Unit* corpse = botAI->GetUnit(guid);
+        return corpse && corpse->isDead() && corpse->IsWithinDistInMap(target, BLAST_RANGE) &&
+               !(corpse->GetCreatureTypeMask() & CREATURE_TYPEMASK_MECHANICAL_OR_ELEMENTAL) &&
+               corpse->GetDisplayId() == corpse->GetNativeDisplayId();
+    });
 }
 
-Unit* CastHysteriaAction::GetTarget()
+// From the original mod-playerbots: the best of those whose damage is physical. Without a group the bot itself.
+Unit* CastHysteriaAction::FindTarget(PlayerbotAI* botAI)
 {
+    Player* bot = botAI->GetBot();
+    // It takes 30% of the health, and the core ends one of them when a target gets two (spell_group 1107).
+    auto const canTakeIt = [](Player* player)
+    {
+        constexpr float MIN_HEALTH = 50.0f;
+        return player->IsAlive() && player->GetHealthPct() >= MIN_HEALTH && !player->HasAura(SPELL_HYSTERIA) &&
+               !player->HasAura(SPELL_DEATH_WISH) && !player->HasAura(SPELL_AVENGING_WRATH) &&
+               !player->HasAura(SPELL_THE_BEAST_WITHIN);
+    };
+
     Group* group = bot->GetGroup();
     if (!group)
+        return canTakeIt(bot) ? bot : nullptr;
+
+    // Nearly all damage of these classes is physical. A death knight, paladin or shaman comes after them.
+    auto const isPhysicalClass = [](Player* player)
     {
-        if (!bot->HasAura(49016))
-            return bot;
-        return nullptr;
-    }
+        return player->IsClass(CLASS_WARRIOR) || player->IsClass(CLASS_ROGUE) || player->IsClass(CLASS_DRUID) ||
+               player->IsClass(CLASS_HUNTER);
+    };
 
-    Unit* rangedDps = nullptr;
-    Unit* tank = nullptr;
-
+    Player* best = nullptr;
+    std::pair<bool, float> bestScore;
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
-        if (!member || !member->IsAlive())
+        if (!botAI->IsSafe(member) || member == bot || !canTakeIt(member) ||
+            bot->GetDistance(member) > sPlayerbotAIConfig.SpellDistance || !PlayerbotAI::IsDps(member) ||
+            PlayerbotAI::IsTank(member) || PlayerbotAI::IsCaster(member) || !bot->IsWithinLOSInMap(member))
             continue;
 
-        if (member->GetMap() != bot->GetMap() || bot->GetDistance(member) > sPlayerbotAIConfig.SpellDistance)
-            continue;
-
-        // Skip if already has hysteria
-        if (member->HasAura(49016))
-            continue;
-
-        // Priority 1: Melee DPS
-        if (PlayerbotAI::IsMelee(member) && PlayerbotAI::IsDps(member))
-            return member;
-
-        // Priority 2: Ranged DPS (physical, not casters)
-        if (!rangedDps && PlayerbotAI::IsRanged(member) && PlayerbotAI::IsDps(member) && !PlayerbotAI::IsCaster(member))
-            rangedDps = member;
-
-        // Priority 3: Tank
-        if (!tank && PlayerbotAI::IsTank(member))
-            tank = member;
+        std::pair<bool, float> const score = {
+            isPhysicalClass(member),
+            member->GetTotalAttackPowerValue(member->IsClass(CLASS_HUNTER) ? RANGED_ATTACK : BASE_ATTACK)};
+        if (!best || score > bestScore)
+        {
+            best = member;
+            bestScore = score;
+        }
     }
 
-    if (rangedDps)
-        return rangedDps;
-
-    if (tank)
-        return tank;
-
-    // Fallback to self if no hysteria
-    if (!bot->HasAura(49016))
-        return bot;
-
-    return nullptr;
+    return best;
 }
 
 bool CastChainsOfIceAction::isUseful()
@@ -179,9 +180,12 @@ bool CastRaiseAllyAction::Execute(Event /*event*/)
 
 bool CastDeathAndDecayAction::IsWorthTheRunes(PlayerbotAI* botAI)
 {
+    constexpr float RANGE = 10.0f;
     Player* bot = botAI->GetBot();
-    return (bot->GetGroup() && !bot->InBattleground()) ||
-           botAI->GetAiObjectContext()->GetValue<uint8>("attacker count")->Get() >= 2;
+    AiObjectContext* context = botAI->GetAiObjectContext();
+    Unit* target = AI_VALUE(Unit*, "current target");
+    return target && !IsSleeperNear(botAI, target->GetPosition(), RANGE) &&
+           ((bot->GetGroup() && !bot->InBattleground()) || AI_VALUE(uint8, "attacker count") >= 2);
 }
 
 bool CastDeathAndDecayAction::isUseful() { return CastSpellAction::isUseful() && IsWorthTheRunes(botAI); }
