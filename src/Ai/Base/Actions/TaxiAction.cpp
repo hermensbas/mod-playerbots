@@ -11,6 +11,7 @@
 #include "PlayerbotAIConfig.h"
 #include "PlayerbotTextMgr.h"
 #include "Playerbots.h"
+#include "TravelMgr.h"
 
 bool TaxiAction::Execute(Event event)
 {
@@ -50,13 +51,16 @@ bool TaxiAction::Execute(Event event)
         std::vector<uint32> nodes;
         for (uint32 i = 0; i < sTaxiPathStore.GetNumRows(); ++i)
         {
-            if (TaxiPathEntry const* entry = sTaxiPathStore.LookupEntry(i))
-                if (entry->from == curloc)
-                {
-                    uint8 field = uint8((i - 1) / 32);
-                    if (field < TaxiMaskSize)
-                        nodes.push_back(i);
-                }
+            TaxiPathEntry const* entry = sTaxiPathStore.LookupEntry(i);
+            if (!entry || entry->from != curloc)
+                continue;
+
+            // Without a mount for its side it is a ship, or a flight of a quest.
+            TaxiNodesEntry const* dest = sTaxiNodesStore.LookupEntry(entry->to);
+            if (dest && dest->MountCreatureID[bot->GetTeamId() == TEAM_ALLIANCE ? 1 : 0] &&
+                (bot->isTaxiCheater() || bot->m_taxi.IsTaximaskNodeKnown(entry->to)) &&
+                sTravelMgr.IsFlightMasterThere(bot, entry->to))
+                nodes.push_back(i);
         }
 
         if (param == "?")

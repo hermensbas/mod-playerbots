@@ -1371,6 +1371,9 @@ bool TravelMgr::IsInNoFlyZone(WorldPosition const& pos) const
 
 bool TravelMgr::IsFlightMasterThere(Player const* bot, uint32 taxiNodeId) const
 {
+    if (enemyTaxiNodes[bot->GetTeamId()].contains(taxiNodeId))
+        return false;
+
     auto const itr = hiddenFlightMasters.find(taxiNodeId);
     return itr == hiddenFlightMasters.end() ||
            std::any_of(itr->second.begin(), itr->second.end(),
@@ -1885,6 +1888,23 @@ static bool IsBoss(CreatureTemplate const* creature)
             creature->rank == CREATURE_ELITE_WORLDBOSS || creature->rank == CREATURE_ELITE_RARE);
 }
 
+// Where a bot arrives at an innkeeper or a flight master. In the inn of Valgarde the floor in front of the innkeeper is
+// a hall below it, and the walking map has no way out of there: then it is the place of the innkeeper itself.
+static WorldPosition GetPlaceInFront(Map const* map, CreatureData const& npc)
+{
+    constexpr float DISTANCE = 5.0f;
+    constexpr float FLOOR_DIFFERENCE_MAX = 2.0f;
+    float const x = npc.posX + std::cos(npc.orientation) * DISTANCE;
+    float const y = npc.posY + std::sin(npc.orientation) * DISTANCE;
+    float const z = npc.posZ + 0.5f;
+    float const floor = map->GetHeight(npc.phaseMask, x, y, z + 0.5f);
+    float const orientation = npc.orientation + float(M_PI);
+    if (floor > INVALID_HEIGHT && std::fabs(floor - npc.posZ) > FLOOR_DIFFERENCE_MAX)
+        return WorldPosition(npc.mapid, npc.posX, npc.posY, z, orientation);
+
+    return WorldPosition(npc.mapid, x, y, z, orientation);
+}
+
 void TravelMgr::PrepareDestinationCache()
 {
     uint32 maxLevel = sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL);
@@ -2008,7 +2028,7 @@ void TravelMgr::PrepareDestinationCache()
                 if (zonesWithoutInnkeeper.count(areaId))
                 {
                     LevelBracket bracket = zone2LevelBracket[areaId];
-                    WorldPosition loc(mapId, x + cos(orient) * 5.0f, y + sin(orient) * 5.0f, z + 0.5f, orient + M_PI);
+                    WorldPosition const loc = GetPlaceInFront(map, creatureData);
                     for (uint32 i = bracket.low; i <= bracket.high; i++)
                     {
                         if (forHorde)
@@ -2020,7 +2040,7 @@ void TravelMgr::PrepareDestinationCache()
             }
             else if (creatureTemplate->npcflag & UNIT_NPC_FLAG_INNKEEPER)
             {
-                WorldPosition loc(mapId, x + cos(orient) * 5.0f, y + sin(orient) * 5.0f, z + 0.5f, orient + M_PI);
+                WorldPosition const loc = GetPlaceInFront(map, creatureData);
 
                 // A city has no level bracket, but a bot can have its home there.
                 if (forHorde)
@@ -2067,6 +2087,26 @@ void TravelMgr::PrepareDestinationCache()
                 allianceAuctioneerCache[mapId][areaId].push_back(aLoc);
 
             auctioneerCount++;
+        }
+    }
+
+    // The client has a mount for both sides at Zabra'jin and Orebor Harborage, and a bot with the taxi cheat knows every
+    // flight point.
+    for (TeamId const team : {TEAM_ALLIANCE, TEAM_HORDE})
+    {
+        auto const& own = team == TEAM_ALLIANCE ? allianceFlightMasterCache : hordeFlightMasterCache;
+        auto const& other = team == TEAM_ALLIANCE ? hordeFlightMasterCache : allianceFlightMasterCache;
+        enemyTaxiNodes[team].clear();
+        for (auto const& [guid, info] : other)
+            if (!own.contains(guid))
+                enemyTaxiNodes[team].insert(info.taxiNodeId);
+
+        // One friendly flight master is enough. The other side can have another node for the same one.
+        for (auto const& [guid, info] : own)
+        {
+            enemyTaxiNodes[team].erase(info.taxiNodeId);
+            if (auto const itr = other.find(guid); itr != other.end())
+                enemyTaxiNodes[team].erase(itr->second.taxiNodeId);
         }
     }
 

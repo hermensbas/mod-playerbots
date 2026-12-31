@@ -12,6 +12,7 @@
 #include "GameObject.h"
 #include "GridDefines.h"
 #include "PlayerbotAIConfig.h"
+#include <array>
 #include <boost/functional/hash.hpp>
 #include <cmath>
 #include <map>
@@ -687,6 +688,8 @@ private:
     std::vector<NoFlyZone> noFlyZones;
     // By taxi node: all its flight masters, when a quest can hide one of them
     std::unordered_map<uint32, std::vector<NpcPhase>> hiddenFlightMasters;
+    // By TeamId: the taxi nodes with only flight masters of the other side.
+    std::array<std::unordered_set<uint32>, 2> enemyTaxiNodes;
     std::map<uint8, std::vector<InnInfo>> allianceHubsPerLevelCache;
     std::map<uint8, std::vector<InnInfo>> hordeHubsPerLevelCache;
     std::vector<InnInfo> allianceInnCache;
