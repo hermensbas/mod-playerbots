@@ -8,8 +8,14 @@
 #include "Event.h"
 #include "Playerbots.h"
 
-bool RandomBotUpdateAction::Execute(Event /*event*/)
+bool RandomBotUpdateAction::Execute(Event event)
 {
+    // ProcessBot belongs to the manager, and that one works in the world thread.
+    if (botAI->RunActionInWorldThread(getName(), event))
+    {
+        return true;
+    }
+
     if (!sRandomPlayerbotMgr.IsRandomBot(bot))
     {
         return false;

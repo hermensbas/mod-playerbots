@@ -793,6 +793,12 @@ bool RemoveGlyphAction::Execute(Event /*event*/)
 {
     for (uint32 slotIndex = 0; slotIndex < MAX_GLYPH_SLOT_INDEX; ++slotIndex)
     {
+        // Or its effect stays until the next login.
+        if (GlyphPropertiesEntry const* glyph = sGlyphPropertiesStore.LookupEntry(bot->GetGlyph(slotIndex)))
+        {
+            bot->RemoveAurasDueToSpell(glyph->SpellId);
+        }
+
         bot->SetGlyph(slotIndex, 0, true);
     }
     bot->SendTalentsInfoData(false);
