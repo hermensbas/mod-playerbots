@@ -8,6 +8,7 @@
 #include "DBCStores.h"
 #include "EstimatedLifetimeValue.h"
 #include "GenericTriggers.h"
+#include "LockpickTargetValue.h"
 #include "Playerbots.h"
 #include "RogueActions.h"
 #include "RogueComboActions.h"
@@ -275,3 +276,5 @@ bool GougeOnAttackerTrigger::IsActive()
     return bot->GetHealthPct() < sPlayerbotAIConfig.MediumHealth && AI_VALUE(uint8, "my attacker count") > 1 &&
            CastGougeOnAttackerAction::FindTarget(botAI);
 }
+
+bool LockpickTargetTrigger::IsActive() { return !AI_VALUE(LockpickTarget, "lockpick target").object.IsEmpty(); }

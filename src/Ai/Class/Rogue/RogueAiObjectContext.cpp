@@ -10,6 +10,7 @@
 #include "CombatRogueStrategy.h"
 #include "GenericRogueNonCombatStrategy.h"
 #include "GenericRogueStrategy.h"
+#include "LockpickAction.h"
 #include "NamedObjectContext.h"
 #include "Playerbots.h"
 #include "PullStrategy.h"
@@ -69,7 +70,6 @@ public:
         creators["cloak of shadows"] = &RogueTriggerFactoryInternal::cloak_of_shadows;
         creators["dismantle"] = &RogueTriggerFactoryInternal::dismantle;
         creators["riposte"] = &RogueTriggerFactoryInternal::riposte;
-        creators["rupture"] = &RogueTriggerFactoryInternal::rupture;
         creators["slice and dice"] = &RogueTriggerFactoryInternal::slice_and_dice;
         creators["hunger for blood"] = &RogueTriggerFactoryInternal::hunger_for_blood;
         creators["rupture for hunger"] = &RogueTriggerFactoryInternal::rupture_for_hunger;
@@ -80,7 +80,6 @@ public:
         creators["gouge on attacker"] = &RogueTriggerFactoryInternal::gouge_on_attacker;
         creators["deadly throw"] = &RogueTriggerFactoryInternal::deadly_throw;
         creators["shiv"] = &RogueTriggerFactoryInternal::shiv;
-        creators["in stealth"] = &RogueTriggerFactoryInternal::in_stealth;
         creators["no stealth"] = &RogueTriggerFactoryInternal::no_stealth;
         creators["stealth"] = &RogueTriggerFactoryInternal::stealth;
         creators["sprint"] = &RogueTriggerFactoryInternal::sprint;
@@ -88,10 +87,9 @@ public:
             &RogueTriggerFactoryInternal::main_hand_weapon_no_enchant;
         creators["off hand weapon no enchant"] =
             &RogueTriggerFactoryInternal::off_hand_weapon_no_enchant;
-        creators["tricks of the trade on main tank"] =
-            &RogueTriggerFactoryInternal::tricks_of_the_trade_on_main_tank;
         creators["adrenaline rush"] = &RogueTriggerFactoryInternal::adrenaline_rush;
         creators["blade flurry"] = &RogueTriggerFactoryInternal::blade_flurry;
+        creators["lockpick target"] = &RogueTriggerFactoryInternal::lockpick_target;
         creators["shadow dance"] = &RogueTriggerFactoryInternal::shadow_dance;
         creators["premeditation"] = &RogueTriggerFactoryInternal::premeditation;
         creators["preparation"] = &RogueTriggerFactoryInternal::preparation;
@@ -104,7 +102,6 @@ private:
     static Trigger* cloak_of_shadows(PlayerbotAI* botAI) { return new CloakOfShadowsTrigger(botAI); }
     static Trigger* dismantle(PlayerbotAI* botAI) { return new DismantleTrigger(botAI); }
     static Trigger* riposte(PlayerbotAI* botAI) { return new RiposteAvailableTrigger(botAI); }
-    static Trigger* rupture(PlayerbotAI* botAI) { return new RuptureTrigger(botAI); }
     static Trigger* slice_and_dice(PlayerbotAI* botAI) { return new SliceAndDiceTrigger(botAI); }
     static Trigger* hunger_for_blood(PlayerbotAI* botAI) { return new HungerForBloodTrigger(botAI); }
     static Trigger* rupture_for_hunger(PlayerbotAI* botAI)
@@ -121,7 +118,6 @@ private:
     static Trigger* gouge_on_attacker(PlayerbotAI* botAI) { return new GougeOnAttackerTrigger(botAI); }
     static Trigger* deadly_throw(PlayerbotAI* botAI) { return new DeadlyThrowTrigger(botAI); }
     static Trigger* shiv(PlayerbotAI* botAI) { return new ShivTrigger(botAI); }
-    static Trigger* in_stealth(PlayerbotAI* botAI) { return new InStealthTrigger(botAI); }
     static Trigger* no_stealth(PlayerbotAI* botAI) { return new NoStealthTrigger(botAI); }
     static Trigger* stealth(PlayerbotAI* botAI) { return new StealthTrigger(botAI); }
     static Trigger* sprint(PlayerbotAI* botAI) { return new SprintTrigger(botAI); }
@@ -133,12 +129,9 @@ private:
     {
         return new OffHandWeaponNoEnchantTrigger(botAI);
     }
-    static Trigger* tricks_of_the_trade_on_main_tank(PlayerbotAI* botAI)
-    {
-        return new TricksOfTheTradeOnMainTankTrigger(botAI);
-    }
     static Trigger* adrenaline_rush(PlayerbotAI* botAI) { return new AdrenalineRushTrigger(botAI); }
     static Trigger* blade_flurry(PlayerbotAI* botAI) { return new BladeFlurryTrigger(botAI); }
+    static Trigger* lockpick_target(PlayerbotAI* botAI) { return new LockpickTargetTrigger(botAI); }
     static Trigger* shadow_dance(PlayerbotAI* botAI) { return new ShadowDanceTrigger(botAI); }
     static Trigger* premeditation(PlayerbotAI* botAI) { return new PremeditationTrigger(botAI); }
     static Trigger* preparation(PlayerbotAI* botAI) { return new PreparationTrigger(botAI); }
@@ -193,6 +186,7 @@ public:
         creators["fan of knives"] = &RogueAiObjectContextInternal::fan_of_knives;
         creators["killing spree"] = &RogueAiObjectContextInternal::killing_spree;
         creators["cold blood"] = &RogueAiObjectContextInternal::cold_blood;
+        creators["pick lock target"] = &RogueAiObjectContextInternal::pick_lock_target;
         creators["hemorrhage"] = &RogueAiObjectContextInternal::hemorrhage;
         creators["ghostly strike"] = &RogueAiObjectContextInternal::ghostly_strike;
         creators["shadowstep"] = &RogueAiObjectContextInternal::shadowstep;
@@ -265,6 +259,7 @@ private:
     static Action* fan_of_knives(PlayerbotAI* botAI) { return new FanOfKnivesAction(botAI); }
     static Action* killing_spree(PlayerbotAI* botAI) { return new CastKillingSpreeAction(botAI); }
     static Action* cold_blood(PlayerbotAI* botAI) { return new CastColdBloodAction(botAI); }
+    static Action* pick_lock_target(PlayerbotAI* botAI) { return new PickLockTargetAction(botAI); }
     static Action* hemorrhage(PlayerbotAI* botAI) { return new CastHemorrhageAction(botAI); }
     static Action* ghostly_strike(PlayerbotAI* botAI) { return new CastGhostlyStrikeAction(botAI); }
     static Action* shadowstep(PlayerbotAI* botAI) { return new CastShadowstepAction(botAI); }

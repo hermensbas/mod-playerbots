@@ -118,12 +118,6 @@ public:
     RiposteAvailableTrigger(PlayerbotAI* botAI) : SpellCanBeCastTrigger(botAI, "riposte") {}
 };
 
-class RuptureTrigger : public DebuffTrigger
-{
-public:
-    RuptureTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "rupture", 1, true) {}
-};
-
 class ExposeArmorTrigger : public DebuffTrigger
 {
 public:
@@ -135,12 +129,6 @@ class KickInterruptEnemyHealerSpellTrigger : public InterruptEnemyHealerTrigger
 {
 public:
     KickInterruptEnemyHealerSpellTrigger(PlayerbotAI* botAI) : InterruptEnemyHealerTrigger(botAI, "kick") {}
-};
-
-class InStealthTrigger : public HasAuraTrigger
-{
-public:
-    InStealthTrigger(PlayerbotAI* botAI) : HasAuraTrigger(botAI, "stealth") {}
 };
 
 class NoStealthTrigger : public HasNoAuraTrigger
@@ -224,10 +212,13 @@ public:
     virtual bool IsActive();
 };
 
-class TricksOfTheTradeOnMainTankTrigger : public BuffOnMainTankTrigger
+/// After the command "lockpick", until the lock is open.
+class LockpickTargetTrigger : public Trigger
 {
 public:
-    TricksOfTheTradeOnMainTankTrigger(PlayerbotAI* botAI) : BuffOnMainTankTrigger(botAI, "tricks of the trade", true) {}
+    LockpickTargetTrigger(PlayerbotAI* botAI) : Trigger(botAI, "lockpick target") {}
+
+    bool IsActive() override;
 };
 
 #endif

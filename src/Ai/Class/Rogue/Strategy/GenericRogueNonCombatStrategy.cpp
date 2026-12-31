@@ -30,4 +30,9 @@ void GenericRogueNonCombatStrategy::InitTriggers(std::vector<TriggerNode*>& trig
 
     // cmangos: when it walks on. A rogue that rests after Vanish stays hidden.
     triggers.push_back(new TriggerNode("unstealth", { NextAction("unstealth", 30.0f) }));
+
+    // Before "return to stay position", which would take the bot away from the lock.
+    triggers.push_back(new TriggerNode("lockpick target", { NextAction("pick lock target", ACTION_MOVE + 1) }));
+
+    triggers.push_back(new TriggerNode("weapon without ammo", { NextAction("equip ammo", ACTION_HIGH + 1) }));
 }
