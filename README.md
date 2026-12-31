@@ -1,7 +1,5 @@
 <div align="center">
   <img src="banner.png" alt="Playerbots" width="700px">
-  <br>
-  <a href="travelnodes/worldmap.svg"><img src="travelnodes/worldmap.svg" alt="The world map with the ways that our bots know" width="700px"></a>
 </div>
 
 > **Thank you.** Most of the work behind these bots is not ours. It belongs above all to
@@ -21,6 +19,10 @@ This is a module for [AzerothCore](https://www.azerothcore.org). It needs **our 
 download in step 3. The normal AzerothCore does not work.
 
 **Read more:** [All commands](wiki/Playerbot-Commands.md) · [Buttons for them](add-ons/multibot/README.md) · [Wiki](wiki/Home.md)
+
+<div align="center">
+  <a href="travelnodes/worldmap.svg"><img src="travelnodes/worldmap.svg" alt="The world map with the ways that our bots know" width="700px"></a>
+</div>
 
 ## Our code standard
 
