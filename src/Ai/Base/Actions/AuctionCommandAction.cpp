@@ -63,7 +63,7 @@ void AuctionCommandAction::ListAuctions()
 {
     constexpr uint32 MAX_LINES = 15;
     uint32 count = 0;
-    for (AuctionHouseId const house : {AuctionHouseId::Alliance, AuctionHouseId::Horde, AuctionHouseId::Neutral})
+    for (AuctionHouseId const house : AhBot::GetHouses())
         for (auto const& [id, auction] : sAuctionMgr->GetAuctionsMapByHouseId(house)->GetAuctions())
         {
             ItemTemplate const* proto =
@@ -152,7 +152,14 @@ void AuctionCommandAction::Remove(Creature* auctioneer, std::string const& text)
 void AuctionCommandAction::Bid(Creature* auctioneer, std::string const& text)
 {
     ItemIds const itemIds = chat->parseItems(text);
-    uint32 const limit = std::min(bot->GetMoney(), ParsePrice(text));
+    uint32 const price = ParsePrice(text);
+    if (!price)
+    {
+        botAI->TellError("Say how much I may pay: auction bid [item] 5g");
+        return;
+    }
+
+    uint32 const limit = std::min(bot->GetMoney(), price);
     AuctionHouseObject* house = sAuctionMgr->GetAuctionsMap(auctioneer->GetFaction());
 
     // The cheapest piece. Bought at once when the money is enough for that.
@@ -165,12 +172,12 @@ void AuctionCommandAction::Bid(Creature* auctioneer, std::string const& text)
             continue;
 
         uint32 const nextBid = auction->bid ? auction->bid + auction->GetAuctionOutBid() : auction->startbid;
-        uint32 const price = auction->buyout && auction->buyout <= limit ? auction->buyout : nextBid;
-        if (price && price <= limit &&
-            (!best || uint64(price) * best->itemCount < uint64(bestPrice) * auction->itemCount))
+        uint32 const cost = auction->buyout && auction->buyout <= limit ? auction->buyout : nextBid;
+        if (cost && cost <= limit &&
+            (!best || uint64(cost) * best->itemCount < uint64(bestPrice) * auction->itemCount))
         {
             best = auction;
-            bestPrice = price;
+            bestPrice = cost;
         }
     }
 
@@ -182,6 +189,14 @@ void AuctionCommandAction::Bid(Creature* auctioneer, std::string const& text)
 
     bool const isBuyout = best->buyout == bestPrice;
     std::string const link = chat->FormatItem(sObjectMgr->GetItemTemplate(best->item_template), best->itemCount);
+    uint32 const auctionId = best->Id;
     PlaceBid(auctioneer, best, bestPrice);
+    // The core takes no bid on the auction of another character of the same account. After a buyout it is gone.
+    if (AuctionEntry const* auction = house->GetAuction(auctionId); auction && auction->bidder != bot->GetGUID())
+    {
+        botAI->TellError("The auctioneer does not take my bid on " + link);
+        return;
+    }
+
     botAI->TellMaster((isBuyout ? "I buy " : "I bid on ") + link + ", " + chat->formatMoney(bestPrice));
 }

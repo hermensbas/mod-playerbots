@@ -291,6 +291,7 @@ void AhBot::Update(uint32 diff)
     _catalog.UpdateDemand();
     std::erase_if(_auctionBuyTimes, [now](auto const& entry) { return entry.second + 2 * DAY < now; });
     std::erase_if(_nextLetters, [now](auto const& entry) { return entry.second < now; });
+    std::erase_if(_letters, [now](auto const& entry) { return entry.second < now; });
     for (AuctionHouseId house : GetHouses())
     {
         BuyFromPlayers(house);
@@ -474,17 +475,17 @@ void AhBot::BuyFromPlayers(AuctionHouseId house)
 
         if (cheapestBid && cheapestBid < minBid)
         {
-            if (!auction->bid)
-                AskForLowerPrice(auction, bot, cheapestBid);
-
+            AskForLowerPrice(auction, bot, cheapestBid);
             continue;
         }
 
         if (minBid > money || now < GetBuyTime(auction, category, minBid / limit))
             continue;
 
-        uint32 const bid = minBid + urand(0, uint32(worth / 10));
-        bool const isBuyoutFair = auction->buyout && auction->buyout <= bid + worth / 4 && auction->buyout <= money &&
+        // Never above the limit: GetLowestPrice counts on that.
+        uint32 const bid = std::min(minBid + urand(0, uint32(worth / 10)), uint32(limit));
+        bool const isBuyoutFair = auction->buyout && auction->buyout <= std::min(bid + worth / 4, limit) &&
+                                  auction->buyout <= money &&
                                   !(cheapestBuyout && cheapestBuyout < auction->buyout);
         if (!isBuyoutFair && auction->buyout && bid >= auction->buyout)
             continue;
@@ -505,8 +506,8 @@ time_t AhBot::GetBuyTime(AuctionEntry const* auction, AhCategory const* category
         return itr->second;
 
     time_t const now = GameTime::GetGameTime().count();
-    time_t& categoryTime = _categoryBuyTimes[category->name];
-    time_t& itemTime = _itemBuyTimes[auction->item_template];
+    time_t& categoryTime = _categoryBuyTimes[{auction->GetHouseId(), category->name}];
+    time_t& itemTime = _itemBuyTimes[{auction->GetHouseId(), auction->item_template}];
     categoryTime = std::max(categoryTime, now) + time_t(urand(_buyMinInterval, _buyMaxInterval) * priceLevel);
     itemTime = std::max(itemTime, now) + time_t(urand(_buyMinInterval, _buyMaxInterval) * priceLevel /
                                                 _catalog.GetRarityMultiplier(auction->item_template));
@@ -568,7 +569,9 @@ void AhBot::BuyOut(AuctionHouseObject* auctionHouse, AuctionEntry* auction, Obje
 
 void AhBot::AskForLowerPrice(AuctionEntry const* auction, ObjectGuid bot, double price)
 {
-    if (!_askForLowerPrice)
+    // Nobody can lower the price after a bid, and the bots cannot pay more than their money.
+    std::pair<ObjectGuid, uint32> const letter = {auction->owner, auction->item_template};
+    if (!_askForLowerPrice || auction->bid || price > _money || _letters.contains(letter))
         return;
 
     // Not a full mailbox for somebody with many auctions.
@@ -583,6 +586,7 @@ void AhBot::AskForLowerPrice(AuctionEntry const* auction, ObjectGuid bot, double
         return;
 
     nextLetter->second = now + _buyMaxInterval;
+    _letters[letter] = auction->expire_time;
 
     std::ostringstream body;
     body << "Hello,\n\nI see you posted " << proto->Name1;
@@ -611,7 +615,7 @@ uint32 AhBot::EndAuctions()
 {
     uint32 ended = 0;
     _offers.clear();
-    for (AuctionHouseId house : {AuctionHouseId::Alliance, AuctionHouseId::Horde, AuctionHouseId::Neutral})
+    for (AuctionHouseId house : GetHouses())
         for (auto const& [auctionId, auction] : sAuctionMgr->GetAuctionsMapByHouseId(house)->GetAuctions())
             if (!auction->bidder && IsMadeUp(auction))
             {

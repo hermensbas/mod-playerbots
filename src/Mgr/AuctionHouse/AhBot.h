@@ -13,6 +13,7 @@
 #include <mutex>
 #include <string>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include "AhCatalog.h"
@@ -76,6 +77,8 @@ public:
 
     // For how long a bot offers its own things, in seconds.
     static constexpr uint32 OFFER_TIME = 12 * HOUR;
+    // Only the neutral one when both factions share their auctions (AllowTwoSide.Interaction.Auction).
+    [[nodiscard]] static std::vector<AuctionHouseId> GetHouses();
     [[nodiscard]] static AuctionHouseId GetHouseOf(Player const* bot);
     // For an offer in that house. 0 when the server asks no deposits (Rate.Auction.Deposit).
     [[nodiscard]] static uint32 GetDeposit(Player const* bot, ItemTemplate const* proto, uint32 count);
@@ -96,7 +99,6 @@ private:
 
     AhBot() = default;
 
-    [[nodiscard]] static std::vector<AuctionHouseId> GetHouses();
     [[nodiscard]] static char const* GetHouseName(AuctionHouseId house);
     // 0 for what the bots do not trade in.
     [[nodiscard]] double GetCatalogPrice(ItemTemplate const* proto) const;
@@ -140,9 +142,11 @@ private:
     std::vector<Offer> _offers;  // still to put up
 
     std::unordered_map<uint32, time_t> _auctionBuyTimes;
-    std::unordered_map<uint32, time_t> _itemBuyTimes;
-    std::map<std::string, time_t> _categoryBuyTimes;
+    std::map<std::pair<AuctionHouseId, uint32>, time_t> _itemBuyTimes;
+    std::map<std::pair<AuctionHouseId, std::string>, time_t> _categoryBuyTimes;
     std::unordered_map<ObjectGuid, time_t> _nextLetters;
+    // The player and the item of a letter, until that auction ends.
+    std::map<std::pair<ObjectGuid, uint32>, time_t> _letters;
 };
 
 #define sAhBot AhBot::instance()

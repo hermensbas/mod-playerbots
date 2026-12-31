@@ -16,6 +16,7 @@
 #include "DBCStores.h"
 #include "DatabaseEnv.h"
 #include "GameTime.h"
+#include "ItemSourceMgr.h"
 #include "ItemTemplate.h"
 #include "ObjectMgr.h"
 #include "QuestDef.h"
@@ -89,7 +90,9 @@ void AhCatalog::LoadCategoryConfig(AhCategory& category) const
     category.maxAuctions = uint32(std::lround(std::max(0, maxAuctions) * std::max(0.0f, _amountMultiplier)));
     category.maxPerItem = std::max(1, GetCategoryOption<int32>("MaxItemTypeCount", category.name, 1));
     category.sellMultiplier = GetCategoryOption<float>("PriceMultiplier.Sell", category.name, 1.0f);
-    category.buyMultiplier = GetCategoryOption<float>("PriceMultiplier.Buy", category.name, 1.0f);
+    // Not more than what the bots ask, or players sell them their own things again.
+    category.buyMultiplier =
+        std::min(GetCategoryOption<float>("PriceMultiplier.Buy", category.name, 1.0f), category.sellMultiplier);
     category.buyOnlyRare = GetCategoryOption<int32>("BuyOnlyRare", category.name, 0) != 0;
 }
 
@@ -185,12 +188,12 @@ void AhCatalog::AddTradeSpell(TradeSkill& tradeSkill, SpellInfo const* spellInfo
 
     // An enchant names the scroll that it makes.
     for (SpellEffectInfo const& effect : spellInfo->Effects)
-        if (effect.ItemType &&
-            (effect.Effect == SPELL_EFFECT_CREATE_ITEM || effect.Effect == SPELL_EFFECT_ENCHANT_ITEM))
+        if (bool const isMade = ItemSourceMgr::MakesItem(effect);
+            isMade || (effect.ItemType && effect.Effect == SPELL_EFFECT_ENCHANT_ITEM))
         {
             tradeSkill.products.insert(effect.ItemType);
             _obtainable.insert(effect.ItemType);
-            recipe.count = effect.Effect == SPELL_EFFECT_CREATE_ITEM ? std::max(1, effect.CalcValue()) : 1;
+            recipe.count = isMade ? std::max(1, effect.CalcValue()) : 1;
             if (!recipe.reagents.empty())
                 _recipes[effect.ItemType].push_back(recipe);
         }
