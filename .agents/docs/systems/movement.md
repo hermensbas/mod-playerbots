@@ -9,9 +9,9 @@ This part must be perfect, and it may be complex ([design.md](../design.md)). A 
 | **Moves** | `MovementActions.cpp`: `MoveTo`, `Move`, `ReachCombatTo`, `Flee` | One walk on this map |
 | Following | `MovementActions.cpp`: `Follow`, `FollowActions.cpp` | Stay with the player |
 | **Journeys** | `MovementActionsTravel.cpp`: `JourneyTo` | The long way, over zones and continents, step by step |
-| Search | `src/bot/movement/path/BotPathGenerator` | A path on the walking maps |
-| Travel nodes | `src/bot/movement/travel/TravelNode` | The long way: links between fixed points, also ships, portals and flights |
-| Flying | `MovementActionsTravel.cpp`: `FlyDirect`, `src/bot/movement/path/FlightPath` | On an own flying mount |
+| Search | `src/core/bot/movement/path/BotPathGenerator` | A path on the walking maps |
+| Travel nodes | `src/core/bot/movement/travel/TravelNode` | The long way: links between fixed points, also ships, portals and flights |
+| Flying | `MovementActionsTravel.cpp`: `FlyDirect`, `src/core/bot/movement/path/FlightPath` | On an own flying mount |
 | Flight master, ships, lifts | `UseTaxi`, `HandleSpecialMovement`, `LeaveTransport` | Transports |
 | Mount up | `CheckMountStateAction.cpp` | On and off the mount |
 | Stuck | `UnstuckAction.cpp`, the triggers "move stuck", "move long stuck", "movement loop stuck" | The last help |

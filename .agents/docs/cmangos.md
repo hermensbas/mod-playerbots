@@ -13,24 +13,24 @@ first. This table is for the others. It gives a direction, it is not a fact: che
 
 | Part | Theirs, in `playerbot/` | Ours, in `src/` |
 |---|---|---|
-| Engine | `strategy/Engine`, `Trigger`, `Value` ... | `bot/brain/engine/` |
-| Actions, values | `strategy/actions/`, `strategy/values/` | In `bot/`, in the folder of their topic |
+| Engine | `strategy/Engine`, `Trigger`, `Value` ... | `core/bot/brain/engine/` |
+| Actions, values | `strategy/actions/`, `strategy/values/` | In `core/bot/`, in the folder of their topic |
 | Triggers, strategies | `strategy/triggers/`, `strategy/generic/` | The same |
-| One class | `strategy/mage/` ... | `class/mage/` ... |
-| Active or paused | `PlayerbotAI::AllowActivity`, `GetPriorityType`, `RandomPlayerbotMgr::ScaleBotActivity` | `bot/brain/BotActivity` |
+| One class | `strategy/mage/` ... | `core/class/mage/` ... |
+| Active or paused | `PlayerbotAI::AllowActivity`, `GetPriorityType`, `RandomPlayerbotMgr::ScaleBotActivity` | `core/bot/brain/BotActivity` |
 | **A journey** | `MovementAction::MoveTo2` | `MovementAction::JourneyTo`, in `MovementActionsTravel.cpp` |
 | One walk | `MovementAction::MoveTo` | The same, in `MovementActions.cpp` |
 | Ships | `MoveOnTransport`, `RideUpdate`, `UseTransport` | `HandleSpecialMovement`, `LeaveTransport` |
-| Flying | `MovementAction::FlyDirect` | The same, and `bot/movement/path/FlightPath` |
-| The path itself | The core: `PathFinder` | `bot/movement/path/BotPathGenerator` |
-| Positions | `WorldPosition`, `GuidPosition` | Both in `bot/movement/travel/TravelMgr.h` |
-| Travel nodes | `TravelNode` | `bot/movement/travel/TravelNode` |
-| **What a bot does all day** | `ChooseTravelTargetAction`, `TravelStrategy`, `TravelMgr` with its targets | `bot/activity/rpg/`: `NewRpgBaseAction::RandomChangeStatus` and an action for each activity |
+| Flying | `MovementAction::FlyDirect` | The same, and `core/bot/movement/path/FlightPath` |
+| The path itself | The core: `PathFinder` | `core/bot/movement/path/BotPathGenerator` |
+| Positions | `WorldPosition`, `GuidPosition` | Both in `core/bot/movement/travel/TravelMgr.h` |
+| Travel nodes | `TravelNode` | `core/bot/movement/travel/TravelNode` |
+| **What a bot does all day** | `ChooseTravelTargetAction`, `TravelStrategy`, `TravelMgr` with its targets | `core/bot/activity/rpg/`: `NewRpgBaseAction::RandomChangeStatus` and an action for each activity |
 | At an NPC | `RpgAction`, `RpgSubActions`, `RpgTriggers` | `NewRpgDoWanderNpc`, `NewRpgGoCity`, `NewRpgGoInnOrVillage` |
 | Fishing, gathering | `FishAction`, travel targets | `NewRpgGoFish`, `NewRpgDoGather` with `GatherNodeMgr` |
-| Guild orders | `GuildValues`, `Guild...Action` | `bot/social/guild/GuildOrderMgr`, `NewRpgGuild` |
-| Auction house | `ahbot/`, `AhAction` | `bot/item/trade/`: `AhBot`, `AuctionBuyAction` |
-| Language model | `PlayerbotLLMInterface` | `bot/social/chat/LlmClient` |
+| Guild orders | `GuildValues`, `Guild...Action` | `core/bot/social/guild/GuildOrderMgr`, `NewRpgGuild` |
+| Auction house | `ahbot/`, `AhAction` | `core/bot/item/trade/`: `AhBot`, `AuctionBuyAction` |
+| Language model | `PlayerbotLLMInterface` | `core/bot/social/chat/LlmClient` |
 | Settings | `AiPlayerbot.<Name>`, `sPlayerbotAIConfig.<name>` | `Playerbots.<Name>`, `sPlayerbotAIConfig.<Name>` |
 | Database | `PlayerbotDbStore` | `repository/PlayerbotRepository` |
 

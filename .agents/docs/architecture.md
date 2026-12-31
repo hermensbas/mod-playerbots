@@ -6,7 +6,7 @@ and [what we want to build](design.md).
 ## From the world to a spell
 
 ```
-AzerothCore ── hooks (src/acore) ──> PlayerbotAI, one for each bot (src/bot)
+AzerothCore ── hooks (src/hook) ──> PlayerbotAI, one for each bot (src/core/bot)
                                           │  one turn
                                           v
                                        Engine: which triggers are active, and which action goes first
@@ -39,15 +39,16 @@ in its folder, the details in the subfolders. New code uses only what is below i
 
 | `src/` | |
 |---|---|
-| `acore/` | AzerothCore calls us: `hook/`, and `command/` with the `.playerbots` commands (their texts are in `PlayerbotCommandHelp.h`) |
-| `instance/` | What a dungeon, a raid or a battleground adds. Do not change the dungeons and raids without the word of the maintainer |
-| `class/<class>/` | The fights of one class, with a strategy for each spec |
-| `bot/` | Everything about a bot: the foundation, see below |
+| `hook/` | Here AzerothCore calls us |
+| `command/` | The `.playerbots` commands. Their texts are in `PlayerbotCommandHelp.h` |
+| `core/instance/` | What a dungeon, a raid or a battleground adds. Do not change the dungeons and raids without the word of the maintainer |
+| `core/class/<class>/` | The fights of one class, with a strategy for each spec |
+| `core/bot/` | Everything that all bots share: the foundation, see below |
 | `repository/` | The database of the module. New SQL belongs here; some managers still have their own |
 | `config/` | Reads all settings, once |
 | `common/` | Small helpers. `WorldThread` brings work to the world thread, `PerfMonitor` measures |
 
-**The bot: `src/bot/`**
+**The bot: `src/core/bot/`**
 
 | | |
 |---|---|
@@ -81,10 +82,10 @@ their class (`DKActions.cpp`).
 
 | You want | Put it in |
 |---|---|
-| A better rotation, one spell | `src/class/<class>/`. Never in `src/bot/` |
-| Something that every class needs | The folder of its topic in `src/bot/`, as an action, a trigger or a value |
-| Another thing that bots do in the world | An activity or a stop with a weight in `src/bot/activity/rpg/` |
-| A better way to get somewhere | `src/bot/movement/`. Never in the RPG or in a class |
+| A better rotation, one spell | `src/core/class/<class>/`, never in the folders that all classes share |
+| Something that every class needs | The folder of its topic in `src/core/bot/`, such as `combat/`, as an action, a trigger or a value |
+| Another thing that bots do in the world | An activity or a stop with a weight in `src/core/bot/activity/rpg/` |
+| A better way to get somewhere | `src/core/bot/movement/`. Never in the RPG or in a class |
 | An answer that several parts need | A value. When it is the same for all bots: a manager |
 | Work with groups, guilds, mail or the auction house | An action that runs in the world thread, see [core](systems/core.md) |
 | A new setting | `conf/playerbots.conf.dist` and `PlayerbotAIConfig`, only when an owner of a server really wants to change it |

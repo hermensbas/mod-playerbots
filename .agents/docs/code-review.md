@@ -25,7 +25,7 @@ Any new feature needs maintainer approval and a clear understanding of runtime c
   names in the same area, then grep for their consumers; zero consumers is an orphan the PR must
   wire up, remove, or explain. Check the base classes the new code inherits, too.
 - Built at the right layer: a per-class rotation fix belongs in that class's directory, an
-  encounter fix in `src/instance/`, shared behaviour in the folder of its topic in `src/bot/`.
+  encounter fix in `src/core/instance/`, shared behaviour in the folder of its topic, such as `src/core/bot/combat/`.
 - It does not defeat an exclusive mechanism (sibling strategy groups, `ApplyInstanceStrategies`).
 - One PR, one feature.
 

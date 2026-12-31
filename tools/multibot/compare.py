@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 ADDON = ROOT / "add-ons" / "multibot"
-REGISTRY = ROOT / "src" / "bot" / "brain" / "registry"
+REGISTRY = ROOT / "src" / "core" / "bot" / "brain" / "registry"
 
 # PlayerbotAI understands these words itself, they are in no registry.
 BUILT_IN = {"reset"}
@@ -92,7 +92,7 @@ def is_known(command, triggers, actions):
 
 def main():
     """Prints the differences. The exit code is 1 when there is an error."""
-    classes = {folder.name: list(folder.glob("*AiObjectContext.cpp")) for folder in (ROOT / "src" / "class").iterdir()}
+    classes = {folder.name: list(folder.glob("*AiObjectContext.cpp")) for folder in (ROOT / "src" / "core" / "class").iterdir()}
     triggers = read_registry([REGISTRY / "ChatTriggerContext.h"])
     actions = read_registry([*REGISTRY.glob("*ActionContext.h"), *sum(classes.values(), [])])
     common = read_registry([REGISTRY / "StrategyContext.h"])
