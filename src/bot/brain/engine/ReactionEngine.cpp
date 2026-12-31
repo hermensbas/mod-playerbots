@@ -37,23 +37,10 @@ ReactionEngine::ReactionEngine(PlayerbotAI* botAI, AiObjectContext* factory)
 {
 }
 
-void ReactionEngine::Init()
+void ReactionEngine::InitLists(Strategy* strategy)
 {
-    Reset();
-
-    hasTargetExclusions = false;
-    for (auto& pair : strategies)
-    {
-        Strategy* strategy = pair.second;
-        strategyTypeMask |= strategy->GetType();
-        hasTargetExclusions |= strategy->HasTargetExclusions();
-        strategy->InitReactionMultipliers(multipliers);
-        strategy->InitReactionTriggers(triggers);
-        for (auto& iter : strategy->actionNodeFactories.creators)
-        {
-            actionNodeFactories.creators[iter.first] = iter.second;
-        }
-    }
+    strategy->InitReactionMultipliers(multipliers);
+    strategy->InitReactionTriggers(triggers);
 }
 
 bool ReactionEngine::FindReaction(bool minimal, bool canControlSelf)

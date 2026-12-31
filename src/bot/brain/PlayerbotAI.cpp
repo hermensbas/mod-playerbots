@@ -1350,7 +1350,7 @@ void PlayerbotAI::HandleTeleportAck()
         // status. A teleport that must end the status (random teleport) resets in TeleportTo.
         NewRpgInfo const keptRpgInfo = rpgInfo;
         aiObjectContext->GetValue<LastMovement&>("last movement")->Get().KeepTrip(WorldPosition(bot));
-        Reset(true);
+        Reset(true, true);
         rpgInfo = keptRpgInfo;
 
         // clear movement only AFTER teleport is finalized and bot is in world. Skip during a taxi map-transfer
@@ -1409,7 +1409,7 @@ void PlayerbotAI::HandleTeleportAck()
     }
 }
 
-void PlayerbotAI::Reset(bool full)
+void PlayerbotAI::Reset(bool full, bool keepsOrders)
 {
     if (bot->HasUnitState(UNIT_STATE_IN_FLIGHT))
     {
@@ -1490,6 +1490,11 @@ void PlayerbotAI::Reset(bool full)
     {
         for (uint8 i = 0; i < BOT_STATE_MAX; i++)
         {
+            if (!keepsOrders)
+            {
+                engines[i]->Reset();
+            }
+
             engines[i]->Init();
         }
     }

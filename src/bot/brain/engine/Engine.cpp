@@ -122,6 +122,12 @@ void Engine::Reset()
     actionNodeFactories.creators.clear();
 }
 
+void Engine::InitLists(Strategy* strategy)
+{
+    strategy->InitMultipliers(multipliers);
+    strategy->InitTriggers(triggers);
+}
+
 void Engine::Init()
 {
     // Not in cmangos: "co +aoe", "stay" and "nc +debug" in one message. "nc" starts the engine again, and "stay" that
@@ -136,8 +142,7 @@ void Engine::Init()
         Strategy* strategy = i->second;
         strategyTypeMask |= strategy->GetType();
         hasTargetExclusions |= strategy->HasTargetExclusions();
-        strategy->InitMultipliers(multipliers);
-        strategy->InitTriggers(triggers);
+        InitLists(strategy);
         for (auto& iter : strategy->actionNodeFactories.creators)
         {
             actionNodeFactories.creators[iter.first] = iter.second;

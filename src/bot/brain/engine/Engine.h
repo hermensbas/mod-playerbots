@@ -68,7 +68,10 @@ class Engine : public PlayerbotAIAware
 public:
     Engine(PlayerbotAI* botAI, AiObjectContext* factory);
 
-    virtual void Init();
+    /// Starts again with the strategies that it has now. The orders of players that still wait stay.
+    void Init();
+    /// Empties everything, also the orders that still wait. It needs Init afterwards.
+    void Reset();
     void addStrategy(std::string const name, bool init = true);
     void addStrategies(std::string first, ...);
     void addStrategiesNoInit(std::string first, ...);
@@ -131,7 +134,8 @@ protected:
     void LogAction(char const* format, ...);
     bool MultiplyAndPush(std::vector<NextAction> const& actions, float forceRelevance, bool skipPrerequisites,
                          Event const& event, char const* pushType);
-    void Reset();
+    /// Adds what a strategy brings: its triggers and multipliers
+    virtual void InitLists(Strategy* strategy);
     void ProcessTriggers(bool minimal);
     void PushAgain(ActionNode* actionNode, float relevance, Event event);
     virtual Action* InitializeAction(ActionNode* actionNode);

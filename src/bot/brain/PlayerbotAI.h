@@ -501,7 +501,8 @@ public:
     // `load`: put the changes of its player on top again.
     void ResetStrategies(bool load = false);
     void ReInitCurrentEngine();
-    void Reset(bool full = false);
+    // `keepsOrders`: what a player said a moment ago still counts, such as "summon" and then "stay".
+    void Reset(bool full = false, bool keepsOrders = false);
     void LeaveOrDisbandGroup();
     static bool IsTank(Player* player, bool bySpec = false);
     // Of a dungeon, a raid or the world.
