@@ -225,7 +225,7 @@ Example: `/p range wandermax 20` keeps them closer to you.
 
 | Command | What it does |
 |---|---|
-| `rti <icon>` | The bots attack the target with this icon first: `skull cross circle star square triangle diamond moon` |
+| `rti <icon>` | The bots attack the target with this icon first, also before the one of `attack`: `skull cross circle star square triangle diamond moon` |
 | `rti cc <icon>` | They keep the target with this icon out of the fight, for example with Polymorph. Default: `moon` |
 | `do attack rti target` | Attack the icon now |
 
@@ -465,7 +465,7 @@ Bots in your guild craft only with real materials. For the share list they pay a
 | `dps` | How much damage the group does, about |
 | `calc [item]` | What an item is worth to it |
 | `pvp stats` | Honor, arena points, teams |
-| `rep` or `reputation` | Its reputation |
+| `rep all` | Its reputation with everybody. `rep` = only with the side of your target |
 | `emblems` | Its emblems |
 | `los` | What it can see: creatures, NPCs, objects, items |
 | `target me` | It selects you |
