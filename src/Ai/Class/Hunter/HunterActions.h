@@ -10,19 +10,10 @@
 #include "AiObject.h"
 #include "Event.h"
 #include "GenericSpellActions.h"
-#include "InventoryAction.h"
 #include "Unit.h"
 
 class PlayerbotAI;
 class Unit;
-
-/// Takes the best ammunition of the bags that fits the weapon. With the cheat "item" the bot gets some if it has none.
-class EquipAmmoAction : public InventoryAction
-{
-public:
-    explicit EquipAmmoAction(PlayerbotAI* botAI) : InventoryAction(botAI, "equip ammo") {}
-    bool Execute(Event event) override;
-};
 
 // Buff and Out of Combat Spells
 
@@ -135,13 +126,6 @@ public:
 
 // CC Spells
 
-class CastScareBeastAction : public CastSpellAction
-{
-public:
-    CastScareBeastAction(PlayerbotAI* botAI) :
-        CastSpellAction(botAI, "scare beast") {}
-};
-
 class CastScareBeastCcAction : public CastSpellAction
 {
 public:
@@ -175,13 +159,6 @@ public:
     CastFreezingTrapInPlaceAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "freezing trap") {}
     std::string const getName() override { return "freezing trap in place"; }
     std::string const GetTargetName() override { return "self target"; }
-};
-
-class CastWyvernStingAction : public CastDebuffSpellAction
-{
-public:
-    CastWyvernStingAction(PlayerbotAI* botAI) :
-        CastDebuffSpellAction(botAI, "wyvern sting", true) {}
 };
 
 class CastSilencingShotAction : public CastSpellAction
@@ -284,13 +261,6 @@ public:
 };
 
 // Threat Spells
-
-class CastDistractingShotAction : public CastSpellAction
-{
-public:
-    CastDistractingShotAction(PlayerbotAI* botAI) :
-        CastSpellAction(botAI, "distracting shot") {}
-};
 
 class CastMisdirectionOnMainTankAction : public BuffOnMainTankAction
 {
@@ -442,23 +412,7 @@ class CastSerpentStingAction : public CastDebuffSpellAction
 public:
     CastSerpentStingAction(PlayerbotAI* botAI) :
         CastDebuffSpellAction(botAI, "serpent sting", true) {}
-    bool isUseful() override
-    {
-        // Bypass TTL check
-        return CastAuraSpellAction::isUseful();
-    }
-};
-
-class CastScorpidStingAction : public CastDebuffSpellAction
-{
-public:
-    CastScorpidStingAction(PlayerbotAI* botAI) :
-        CastDebuffSpellAction(botAI, "scorpid sting", true) {}
-    bool isUseful() override
-    {
-        // Bypass TTL check
-        return CastAuraSpellAction::isUseful();
-    }
+    bool isUseful() override;
 };
 
 class CastSerpentStingOnAttackerAction : public CastDebuffSpellOnAttackerAction

@@ -71,14 +71,6 @@ public:
     HunterNoAmmoTrigger(PlayerbotAI* botAI) : AmmoCountTrigger(botAI, "ammo", 1, 10) {}
 };
 
-class HunterHasAmmoTrigger : public AmmoCountTrigger
-{
-public:
-    HunterHasAmmoTrigger(PlayerbotAI* botAI) : AmmoCountTrigger(botAI, "ammo", 1, 10) {}
-
-    bool IsActive() override;
-};
-
 // Cooldown Triggers
 
 class RapidFireTrigger : public BoostTrigger
@@ -262,12 +254,6 @@ class AutoShotTrigger : public Trigger
 {
 public:
     AutoShotTrigger(PlayerbotAI* botAI) : Trigger(botAI, "auto shot") {}
-};
-
-class MisdirectionOnMainTankTrigger : public BuffOnMainTankTrigger
-{
-public:
-    MisdirectionOnMainTankTrigger(PlayerbotAI* botAI) : BuffOnMainTankTrigger(botAI, "misdirection", true) {}
 };
 
 class TargetRemoveEnrageTrigger : public TargetAuraDispelTrigger

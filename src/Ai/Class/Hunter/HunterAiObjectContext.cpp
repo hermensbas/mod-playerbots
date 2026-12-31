@@ -90,8 +90,6 @@ public:
         creators["scare beast"] = &HunterTriggerFactoryInternal::scare_beast;
         creators["low ammo"] = &HunterTriggerFactoryInternal::low_ammo;
         creators["no ammo"] = &HunterTriggerFactoryInternal::no_ammo;
-        creators["has ammo"] = &HunterTriggerFactoryInternal::has_ammo;
-        creators["misdirection on main tank"] = &HunterTriggerFactoryInternal::misdirection_on_main_tank;
         creators["tranquilizing shot enrage"] = &HunterTriggerFactoryInternal::remove_enrage;
         creators["tranquilizing shot magic"] = &HunterTriggerFactoryInternal::remove_magic;
         creators["immolation trap no cd"] = &HunterTriggerFactoryInternal::immolation_trap_no_cd;
@@ -137,8 +135,6 @@ private:
     static Trigger* aspect_of_the_wild(PlayerbotAI* botAI) { return new HunterAspectOfTheWildTrigger(botAI); }
     static Trigger* low_ammo(PlayerbotAI* botAI) { return new HunterLowAmmoTrigger(botAI); }
     static Trigger* no_ammo(PlayerbotAI* botAI) { return new HunterNoAmmoTrigger(botAI); }
-    static Trigger* has_ammo(PlayerbotAI* botAI) { return new HunterHasAmmoTrigger(botAI); }
-    static Trigger* misdirection_on_main_tank(PlayerbotAI* botAI) { return new MisdirectionOnMainTankTrigger(botAI); }
     static Trigger* remove_enrage(PlayerbotAI* botAI) { return new TargetRemoveEnrageTrigger(botAI); }
     static Trigger* remove_magic(PlayerbotAI* botAI) { return new TargetRemoveMagicTrigger(botAI); }
     static Trigger* immolation_trap_no_cd(PlayerbotAI* botAI) { return new ImmolationTrapNoCdTrigger(botAI); }
@@ -173,15 +169,12 @@ public:
         creators["arcane shot"] = &HunterAiObjectContextInternal::arcane_shot;
         creators["concussive shot"] = &HunterAiObjectContextInternal::concussive_shot;
         creators["concussive shot on enemy"] = &HunterAiObjectContextInternal::concussive_shot_on_enemy;
-        creators["distracting shot"] = &HunterAiObjectContextInternal::distracting_shot;
         creators["multi-shot"] = &HunterAiObjectContextInternal::multi_shot;
         creators["volley"] = &HunterAiObjectContextInternal::volley;
         creators["serpent sting"] = &HunterAiObjectContextInternal::serpent_sting;
         creators["serpent sting on attacker"] = &HunterAiObjectContextInternal::serpent_sting_on_attacker;
-        creators["wyvern sting"] = &HunterAiObjectContextInternal::wyvern_sting;
         creators["wyvern sting on cc"] = &HunterAiObjectContextInternal::wyvern_sting_on_cc;
         creators["viper sting"] = &HunterAiObjectContextInternal::viper_sting;
-        creators["scorpid sting"] = &HunterAiObjectContextInternal::scorpid_sting;
         creators["hunter's mark"] = &HunterAiObjectContextInternal::hunters_mark;
         creators["mend pet"] = &HunterAiObjectContextInternal::mend_pet;
         creators["kill command"] = &HunterAiObjectContextInternal::kill_command;
@@ -192,7 +185,6 @@ public:
         creators["freezing trap in place"] = &HunterAiObjectContextInternal::freezing_trap_in_place;
         creators["frost trap"] = &HunterAiObjectContextInternal::frost_trap;
         creators["rapid fire"] = &HunterAiObjectContextInternal::rapid_fire;
-        creators["boost"] = &HunterAiObjectContextInternal::rapid_fire;
         creators["deterrence"] = &HunterAiObjectContextInternal::deterrence;
         creators["readiness"] = &HunterAiObjectContextInternal::readiness;
         creators["aspect of the hawk"] = &HunterAiObjectContextInternal::aspect_of_the_hawk;
@@ -214,8 +206,6 @@ public:
         creators["mongoose bite"] = &HunterAiObjectContextInternal::mongoose_bite;
         creators["feed pet"] = &HunterAiObjectContextInternal::feed_pet;
         creators["bestial wrath"] = &HunterAiObjectContextInternal::bestial_wrath;
-        creators["scare beast"] = &HunterAiObjectContextInternal::scare_beast;
-        creators["equip ammo"] = &HunterAiObjectContextInternal::equip_ammo;
         creators["scare beast on cc"] = &HunterAiObjectContextInternal::scare_beast_on_cc;
         creators["tranquilizing shot"] = &HunterAiObjectContextInternal::tranquilizing_shot;
         creators["steady shot"] = &HunterAiObjectContextInternal::steady_shot;
@@ -241,8 +231,6 @@ public:
     }
 
 private:
-    static Action* scare_beast(PlayerbotAI* botAI) { return new CastScareBeastAction(botAI); }
-    static Action* equip_ammo(PlayerbotAI* botAI) { return new EquipAmmoAction(botAI); }
     static Action* scare_beast_on_cc(PlayerbotAI* botAI) { return new CastScareBeastCcAction(botAI); }
     static Action* bestial_wrath(PlayerbotAI* botAI) { return new CastBestialWrathAction(botAI); }
     static Action* feed_pet(PlayerbotAI* botAI) { return new FeedPetAction(botAI); }
@@ -257,15 +245,12 @@ private:
     static Action* arcane_shot(PlayerbotAI* botAI) { return new CastArcaneShotAction(botAI); }
     static Action* concussive_shot(PlayerbotAI* botAI) { return new CastConcussiveShotAction(botAI); }
     static Action* concussive_shot_on_enemy(PlayerbotAI* botAI) { return new CastConcussiveShotOnEnemyAction(botAI); }
-    static Action* distracting_shot(PlayerbotAI* botAI) { return new CastDistractingShotAction(botAI); }
     static Action* multi_shot(PlayerbotAI* botAI) { return new CastMultiShotAction(botAI); }
     static Action* volley(PlayerbotAI* botAI) { return new CastVolleyAction(botAI); }
     static Action* serpent_sting(PlayerbotAI* botAI) { return new CastSerpentStingAction(botAI); }
     static Action* serpent_sting_on_attacker(PlayerbotAI* botAI) { return new CastSerpentStingOnAttackerAction(botAI); }
-    static Action* wyvern_sting(PlayerbotAI* botAI) { return new CastWyvernStingAction(botAI); }
     static Action* wyvern_sting_on_cc(PlayerbotAI* botAI) { return new CastWyvernStingCcAction(botAI); }
     static Action* viper_sting(PlayerbotAI* botAI) { return new CastViperStingAction(botAI); }
-    static Action* scorpid_sting(PlayerbotAI* botAI) { return new CastScorpidStingAction(botAI); }
     static Action* hunters_mark(PlayerbotAI* botAI) { return new CastHuntersMarkAction(botAI); }
     static Action* mend_pet(PlayerbotAI* botAI) { return new CastMendPetAction(botAI); }
     static Action* kill_command(PlayerbotAI* botAI) { return new CastKillCommandAction(botAI); }
