@@ -1,10 +1,7 @@
+# Off. Our checks run with `make check`. Start this one by hand, or put a trigger back to use it.
 name: Codestyle
 
-on:
-  push:
-    branches: [ "master", "test-staging" ]
-  pull_request:
-    branches: [ "master", "test-staging" ]
+on: workflow_dispatch
 
 concurrency:
   group: "codestyle-${{ github.event.pull_request.number }}"
@@ -12,23 +9,12 @@ concurrency:
 
 jobs:
   lint:
-    name: "clang-format-always-success"
+    name: "Code standard"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Playerbot Module
         uses: actions/checkout@v4
       - name: Install clang-format
-        run: sudo apt-get install clang-format -y
-
-      - name: Run clang-format
-        run: |
-          # Find all C/C++ source files
-          FILES=$(find . -name "*.h" -o -name "*.cpp" -o -name "*.c" -o -name "*.hpp")
-          
-          # Run clang-format in dry-run mode to check for formatting issues
-          clang-format -i $FILES
-          
-          # Check if there are any formatting changes
-          git diff --exit-code
-        shell: bash
-        continue-on-error: true
+        run: python3 -m pip install --break-system-packages clang-format==23.1.1
+      - name: Check
+        run: python3 apps/codestyle/check.py

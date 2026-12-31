@@ -1,8 +1,7 @@
+# Off. Our checks run with `make check`. Start this one by hand, or put a trigger back to use it.
 name: Label translation PRs
 
-on:
-  pull_request_target:
-    types: [opened, synchronize, reopened]
+on: workflow_dispatch
 
 permissions:
   contents: read
@@ -12,6 +11,12 @@ jobs:
   label-translation:
     runs-on: ubuntu-latest
     steps:
+      - name: Is there a pull request?
+        if: ${{ !github.event.pull_request }}
+        run: |
+          echo "There is no pull request: this one needs the trigger pull_request_target, not a start by hand."
+          exit 1
+
       - name: Checkout base branch
         uses: actions/checkout@v4
         with:

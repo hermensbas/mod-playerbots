@@ -105,7 +105,7 @@ reviews:
         flag violations:
         - C++20. 4-space indent, tabs forbidden. UTF-8, LF, max 120 columns, trailing newline,
           no trailing whitespace. Formatting is defined by .clang-format (Google base, Allman).
-        - Allman braces. No braces around single-line statements. `if (x)`, never `if(x)` or
+        - Allman braces. Braces always, also around a single line. `if (x)`, never `if(x)` or
           `if ( x )`. `switch` always has a `default` case; use `[[fallthrough]]`.
         - Naming: methods and public/protected members UpperCamelCase; private members
           `_lowerCamelCase`; locals and parameters lowerCamelCase. No Hungarian notation.
@@ -135,7 +135,8 @@ reviews:
         history or conversations with the author. Flag any new or changed comment in violation of
         these standards. Further, comments of more than two lines should be used only in exceptional
         cases, and therefore flag any new or changed non-exceptional comment longer than two lines.
-        The GPLv2 file header is exempt.
+        The GPLv2 file header is exempt, and so is the one sentence above every class that says
+        what the class is for: that one is required.
 
         mod-playerbots architecture rules. The project's stated philosophy is
         "stability, performance, and predictability over behavioral realism"; every action,

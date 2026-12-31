@@ -1,10 +1,34 @@
 # C++ in mod-playerbots
 
-Module specialization of `cpp-guidelines.md`, which applies in full. Read both for any C++ change.
-How good and how simple the code must be is in [design.md](design.md): movement and fights perfect, the rest simple.
+Module specialization of `cpp-guidelines.md`, which applies in full, with one exception: braces, see rule 3. Read both
+for any C++ change. How good and how simple the code must be is in [design.md](design.md): movement and fights perfect,
+the rest simple.
 
-The linter runs from the module root: `python apps/codestyle/codestyle-cpp.py`. Format touched files
-with `clang-format` (`.clang-format` in the module root); `code_format.sh` runs it over the tree.
+## The code standard
+
+| # | Rule | Who checks it |
+|---|---|---|
+| 1 | clang-format decides the layout | `make check` |
+| 2 | A function on one line only inside a class | `make check` |
+| 3 | **Braces always, also around a single line.** The core does not want them there. We do: without braces it is too easy to make a mistake | `make check` |
+| 4 | One plain sentence above every class: what is it for | `make check` |
+| 5 | A comment above a function only when its name is not enough: the thread, can it be null, who owns it, the unit | review |
+| 6 | No switched-off code | review |
+| 7 | A function has 100 lines at most. Rows of a table do not count | `make check` |
+| 8 | Every pointer has a clear owner. Never keep the pointer of a player or a creature after the tick, keep the GUID | review |
+| 9 | No `NULL`, no `#define` for a number, no cast like `(Player*)` | `make check` |
+| 10 | No warnings of the compiler | `make check-warnings` |
+
+- **`make check` starts `apps/codestyle/check.py`.** Without `make`: `python apps/codestyle/check.py`. The layout:
+  `make format`, or `check.py --format`. It needs `clang-format` 23.1.1, another version gives another layout:
+  `python -m pip install clang-format==23.1.1`.
+- **A push with a fault is refused.** Switch that on once: `git config core.hooksPath .githooks`.
+- **Old code that breaks rule 4, 7 or 9 is in `apps/codestyle/old_code.csv`.** That list may only become shorter. You
+  repaired something in it? `check.py --shorten` takes it out.
+- **The dungeons and raids** (`src/Instance/Dungeon/`, `src/Instance/Raid/`) are left alone: they are almost the same as in
+  the original project, and so its repairs still fit.
+- **Who really wrote this line?** The layout and the braces changed nearly every file at once. Git looks through that:
+  `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
 
 ## Naming and layout
 

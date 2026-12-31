@@ -30,8 +30,8 @@ SHELL := /bin/bash
 .NOTPARALLEL:
 .DEFAULT_GOAL := help
 .PHONY: help download deps install database build build-debug download-map playerbot-map client-map node-images \
-        config start start-debug console stop backup restore check-folder check-core check-programs check-built \
-        check-client check-stopped
+        config start start-debug console stop backup restore check format check-warnings check-folder check-core \
+        check-programs check-built check-client check-stopped
 
 # What `make backup` copies: the accounts, the characters, and what the bots remember.
 BACKUP_DATABASES := acore_auth acore_characters acore_playerbots
@@ -66,6 +66,11 @@ define HELP
   FIND A CRASH
     make build-debug              compile a slow server that shows everything to the debugger
     make start-debug              start the server in the debugger (GDB)
+
+  CHANGE THE CODE
+    make check                    check the code standard. The rules: .agents/docs/cpp-playerbots.md
+    make format                   repair the layout of the code
+    make check-warnings           compile only the bots, with all warnings on. It installs nothing
 
 endef
 
@@ -193,6 +198,23 @@ build-debug: check-core check-programs
 	    -DCMAKE_CXX_FLAGS_RELWITHDEBINFO="-O0 -g -DNDEBUG"
 	printf '\nThe debug server is compiled. It is slow, so use fewer bots. Next: make start-debug\n'
 	printf 'Back to the fast server: make build\n'
+
+# The same script runs before each push (.githooks/pre-push).
+check: check-folder
+	@cd "$(MODULE)" && python3 apps/codestyle/check.py
+
+format: check-folder
+	@cd "$(MODULE)" && python3 apps/codestyle/check.py --format
+
+# In a folder of its own and without an install: the server stays as it is.
+check-warnings: check-core check-programs
+	@$(FUNCTIONS)
+	cmake -S "$(CORE)" -B "$(BUILD)/warnings" -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DSCRIPTS=none \
+	    -DMODULES=static -DAPPS_BUILD=all -DTOOLS_BUILD=none -DCMAKE_BUILD_TYPE=Release -DWITH_WARNINGS=1 \
+	    -DCMAKE_CXX_FLAGS="-Wall -Wextra -Werror" || die "CMake gave an error, see above."
+	cmake --build "$(BUILD)/warnings" -j "$(CPU_CORE_COUNT)" --target modules \
+	    || die "there are warnings, see the first one above."
+	printf '\nNo warnings.\n'
 
 download-map: check-core check-stopped
 	@$(FUNCTIONS)

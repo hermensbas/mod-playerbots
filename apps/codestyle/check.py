@@ -1,0 +1,157 @@
+"""Checks the code standard of the module (.agents/docs/cpp-playerbots.md).
+
+`make check` starts it, and .githooks/pre-push before each push. In the folder of the module:
+
+  python apps/codestyle/check.py             checks everything
+  python apps/codestyle/check.py --format    repairs the layout and the braces, and checks nothing
+  python apps/codestyle/check.py --shorten   takes repaired old code out of old_code.csv
+
+old_code.csv lists the old code that breaks a rule. It may only become shorter: new code has to follow every rule.
+"""
+import csv
+import os
+import re
+import shutil
+import subprocess
+import sys
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+
+sys.dont_write_bytecode = True
+from cpp_reader import blank_comments_and_texts, read_scopes  # noqa: E402
+
+CLANG_FORMAT_VERSION = '23.1.1'
+MAX_FUNCTION_LINES = 100
+OLD_CODE = os.path.join('apps', 'codestyle', 'old_code.csv')
+# Dungeons and raids stay almost the same as in the original project, so that its repairs fit.
+NOT_OURS = ('src/Instance/Dungeon/', 'src/Instance/Raid/')
+
+POINTER_CAST = re.compile(r'(?<![\w>])\((?:const\s+)?(?:::)?[A-Za-z_][\w:]*(?:<[^<>()]*>)?(?:\s+const)?\s*\*+\s*\)\s*[\w(&*]')
+NUMBER_MACRO = re.compile(r'^\s*#\s*define\s+\w+\s+\(?-?\s*(?:0x)?\d')
+OLD_NULL = re.compile(r'\bNULL\b')
+
+
+def own_files():
+    """All files of ours, with the paths as git writes them."""
+    files = []
+    for folder, _, names in os.walk('src'):
+        for name in names:
+            path = os.path.join(folder, name).replace(os.sep, '/')
+            if name.endswith(('.cpp', '.h')) and not path.startswith(NOT_OURS):
+                files.append(path)
+    return sorted(files)
+
+
+def find_clang_format():
+    """The program with exactly our version: another one gives another layout."""
+    candidates = [shutil.which(name) for name in ('clang-format', 'clang-format-23')]
+    try:
+        import clang_format
+        candidates.insert(0, clang_format.get_executable('clang-format'))
+    except (ImportError, AttributeError):
+        pass
+    for program in filter(None, candidates):
+        answer = subprocess.run([program, '--version'], capture_output=True, text=True).stdout
+        if f'version {CLANG_FORMAT_VERSION}' in answer:
+            return program
+    sys.exit(f'clang-format {CLANG_FORMAT_VERSION} is missing (another version gives another layout).\n'
+             f'Install it: "{sys.executable}" -m pip install clang-format=={CLANG_FORMAT_VERSION}')
+
+
+def run_clang_format(files, *arguments):
+    """Runs it on all files, some at the same time. Returns what it says."""
+    program = find_clang_format()
+    parts = [files[i:i + 40] for i in range(0, len(files), 40)]
+    with ThreadPoolExecutor(8) as pool:
+        answers = pool.map(lambda part: subprocess.run([program, *arguments, *part], capture_output=True, text=True), parts)
+    return ''.join(answer.stderr for answer in answers)
+
+
+def format_files(files):
+    """Until nothing changes: braces can need a second run."""
+    for _ in range(5):
+        before = [open(path, 'rb').read() for path in files]
+        run_clang_format(files, '-i')
+        if before == [open(path, 'rb').read() for path in files]:
+            return
+    sys.exit('clang-format does not come to an end.')
+
+
+def find_old_code(files):
+    """Counts everything that breaks a rule that clang-format cannot check: (rule, file, name) -> number."""
+    found = Counter()
+    for path in files:
+        with open(path, encoding='utf-8') as file:
+            text = file.read()
+        name = os.path.basename(path)
+        code = blank_comments_and_texts(text)
+        found['NULL', name, ''] += len(OLD_NULL.findall(code))
+        found['pointer cast', name, ''] += len(POINTER_CAST.findall(code))
+        found['#define', name, ''] += sum(bool(NUMBER_MACRO.match(line)) for line in code.split('\n'))
+        for scope in read_scopes(text, code):
+            if scope.kind == 'class' and not scope.has_comment:
+                found['comment', name, scope.name] += 1
+            elif scope.kind == 'function' and scope.lines > MAX_FUNCTION_LINES:
+                found['long', name, scope.name] = max(found['long', name, scope.name], scope.lines)
+    return Counter({key: number for key, number in found.items() if number})
+
+
+FAULTS = {
+    'NULL': 'use nullptr in place of NULL ({new} here, {old} allowed)',
+    'pointer cast': 'use static_cast, dynamic_cast or ToPlayer() in place of a cast like (Player*) ({new} here, {old} allowed)',
+    '#define': 'use constexpr or enum for a number, not #define ({new} here, {old} allowed)',
+    'comment': 'class {name}: one sentence above it says what it is for',
+    'long': '{name} has {new} lines, {limit} are allowed: split it',
+}
+
+
+def read_old_code():
+    if not os.path.isfile(OLD_CODE):
+        return {}
+    with open(OLD_CODE, encoding='utf-8', newline='') as file:
+        return {(row['rule'], row['file'], row['name']): int(row['number']) for row in csv.DictReader(file)}
+
+
+def write_old_code(old):
+    with open(OLD_CODE, 'w', encoding='utf-8', newline='') as file:
+        writer = csv.writer(file, lineterminator='\n')
+        writer.writerow(('rule', 'file', 'name', 'number'))
+        writer.writerows((*key, number) for key, number in sorted(old.items()))
+
+
+def check_old_code(files):
+    """New code follows every rule, and old code does not become worse."""
+    old, faults = read_old_code(), []
+    for (rule, file, name), number in sorted(find_old_code(files).items()):
+        allowed = old.get((rule, file, name), 0)
+        if number > allowed:
+            faults.append(f'{file}: ' + FAULTS[rule].format(name=name, new=number, old=allowed,
+                                                            limit=max(allowed, MAX_FUNCTION_LINES)))
+    return faults
+
+
+def shorten_old_code(files):
+    old, now = read_old_code(), find_old_code(files)
+    write_old_code({key: min(number, now[key]) for key, number in old.items() if now[key]})
+
+
+def main():
+    files = own_files()
+    if '--format' in sys.argv:
+        format_files(files)
+        return
+    if '--shorten' in sys.argv:
+        shorten_old_code(files)
+        return
+
+    layout = sorted(set(re.findall(r'^(.*?\.(?:cpp|h)):\d+:\d+: error', run_clang_format(files, '--dry-run', '-Werror'), re.M)))
+    faults = [f'{path}: the layout is not right, repair it with --format' for path in layout] + check_old_code(files)
+    print('\n'.join(faults))
+    linter = subprocess.run([sys.executable, os.path.join('apps', 'codestyle', 'codestyle-cpp.py')])
+    if faults or linter.returncode:
+        sys.exit(f'\nThe code standard: {len(faults)} faults, and see the list above. The rules: .agents/docs/cpp-playerbots.md')
+    print('The code standard: no faults.')
+
+
+if __name__ == '__main__':
+    main()
