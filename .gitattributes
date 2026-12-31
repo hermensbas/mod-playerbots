@@ -70,6 +70,7 @@ TODO         text
 
 ## GRAPHICS
 *.ai   binary
+*.blp  binary
 *.bmp  binary
 *.eps  binary
 *.gif  binary

@@ -20,6 +20,7 @@ Read them **before** you begin.
 | Long journeys, ships, flights, "no path" | [travel-nodes](systems/travel-nodes.md) |
 | Spells, classes, targets, healing | [combat](systems/combat.md) |
 | Timers, active and paused bots, speed | [timing](systems/timing.md) |
+| The add-on, the name of a chat command, or the text of an answer | [multibot](systems/multibot.md) |
 | SQL, texts for the chat | [sql-guidelines](sql-guidelines.md) |
 | A review, your own too | [code-review](code-review.md), [self-review-rules](self-review-rules.md) |
 | A commit or a pull request | [pull-requests](pull-requests.md) |
@@ -46,7 +47,7 @@ the wiki, or a commit.
   strategy, action, trigger, value, or multiplier work.
 - `systems/` — one doc for each subsystem, plain kebab-case names: `rpg.md` (what bots do all day), `movement.md` (how
   they get there), `travel-nodes.md` (long journeys), `combat.md` (fights, classes, specs), `core.md` (packets,
-  threads, memory), `timing.md` (all timers). Guild, dungeon finder and battlegrounds have none yet.
+  threads, memory), `timing.md` (all timers), `multibot.md` (the add-on for the game client). Guild, dungeon finder and battlegrounds have none yet.
 
 ## Two readers, two places
 

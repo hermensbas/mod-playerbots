@@ -7,6 +7,8 @@ There are two kinds:
 | **Chat commands** | Whisper them to a bot, or write them in the group (`/p`) or raid (`/r`) for all bots | `/p follow` |
 | **Dot commands** | Type them in the chat, with a dot. In the console of the server without the dot | `.playerbots bot add Bob` |
 
+**Rather buttons?** Take the addon [MultiBot](Playerbot-Addons.md).
+
 Whisper `help` to a bot, and it tells you all chat commands that it knows. For the dot commands, type `.playerbots`, or a part such as `.playerbots bot`: it shows each word with an explanation.
 
 **On this page**
