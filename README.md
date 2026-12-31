@@ -4,13 +4,13 @@
   <a href="travelnodes/worldmap.svg"><img src="travelnodes/worldmap.svg" alt="The world map with the ways that our bots know" width="700px"></a>
 </div>
 
-# Playerbots
-
 > **Thank you.** Most of the work behind these bots is not ours. It belongs above all to the people of
 > [cmangos playerbots](https://github.com/cmangos/playerbots), first of all
 > [mostlikely4r](https://github.com/mostlikely4r), and to those of
 > [mod-playerbots](https://github.com/mod-playerbots/mod-playerbots).
 > [ike3](https://github.com/ike3/mangosbot) began it all. [Who did what](#thanks).
+
+# Playerbots
 
 Bots that play World of Warcraft (3.3.5a, Wrath of the Lich King) with you, on your own server.
 
