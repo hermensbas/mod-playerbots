@@ -382,40 +382,6 @@ bool QuestUpdateAddKillAction::Execute(Event event)
     return false;
 }
 
-bool QuestUpdateAddItemAction::Execute(Event event)
-{
-    WorldPacket p(event.getPacket());
-    p.rpos(0);
-
-    uint32 itemId, count;
-    p >> itemId >> count;
-
-    auto const* itemPrototype = sObjectMgr->GetItemTemplate(itemId);
-    if (itemPrototype)
-    {
-        std::map<std::string, std::string> placeholders;
-        placeholders["%item_link"] = botAI->GetChatHelper()->FormatItem(itemPrototype);
-        uint32 availableItemsCount = botAI->GetInventoryItemsCountWithId(itemId);
-        placeholders["%quest_obj_available"] = std::to_string(availableItemsCount);
-
-        for (auto const& pair : botAI->GetCurrentQuestsRequiringItemId(itemId))
-        {
-            placeholders["%quest_link"] = chat->FormatQuest(pair.first);
-            uint32 requiredItemsCount = pair.second;
-            placeholders["%quest_obj_required"] = std::to_string(requiredItemsCount);
-            if (botAI->HasStrategy("debug quest", BotState::BOT_STATE_COMBAT) || botAI->HasStrategy("debug quest", BotState::BOT_STATE_NON_COMBAT))
-            {
-                const auto text = PlayerbotTextMgr::instance().GetBotText("%quest_link - %item_link %quest_obj_available/%quest_obj_required", placeholders);
-                botAI->Say(text);
-                LOG_INFO("playerbots", "{} => {}", bot->GetName(), text);
-            }
-
-            BroadcastHelper::BroadcastQuestUpdateAddItem(botAI, bot, pair.first, availableItemsCount, requiredItemsCount, itemPrototype);
-        }
-    }
-    return false;
-}
-
 bool QuestItemPushResultAction::Execute(Event event)
 {
     WorldPacket packet = event.getPacket();
@@ -453,12 +419,14 @@ bool QuestItemPushResultAction::Execute(Event event)
             int32 previousCount = itemCount - count;
             if (itemId == itemEntry && uint32(previousCount) < quest->RequiredItemCount[i])
             {
+                uint32 const required = quest->RequiredItemCount[i];
+                uint32 const available = std::min(itemCount, required);
+                // cmangos does this with SMSG_QUESTUPDATE_ADD_ITEM. This core sends that one without the item.
+                BroadcastHelper::BroadcastQuestUpdateAddItem(botAI, bot, quest, available, required, proto);
                 if (botAI->GetMaster())
                 {
                     std::string itemLink = ChatHelper::FormatItem(proto);
                     std::ostringstream out;
-                    int32 required = quest->RequiredItemCount[i];
-                    int32 available = std::min((int32)itemCount, required);
                     out << itemLink << " " << available << "/" << required << " " << ChatHelper::FormatQuest(quest);
                     botAI->TellMasterNoFacing(out.str());
                 }

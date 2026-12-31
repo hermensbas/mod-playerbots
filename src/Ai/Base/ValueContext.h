@@ -59,6 +59,7 @@
 #include "LeastHpTargetValue.h"
 #include "LfgValues.h"
 #include "LineTargetValue.h"
+#include "LockpickTargetValue.h"
 #include "LogLevelValue.h"
 #include "LootStrategyValue.h"
 #include "MaintenanceValues.h"
@@ -135,7 +136,6 @@ public:
         creators["closest game objects"] = &ValueContext::closest_game_objects;
         creators["nearest npcs"] = &ValueContext::nearest_npcs;
         creators["nearest hostile npcs"] = &ValueContext::nearest_hostile_npcs;
-        creators["nearest totems"] = &ValueContext::nearest_totems;
         creators["nearest vehicles"] = &ValueContext::nearest_vehicles;
         creators["nearest vehicles far"] = &ValueContext::nearest_vehicles_far;
         creators["nearest friendly players"] = &ValueContext::nearest_friendly_players;
@@ -183,6 +183,7 @@ public:
         creators["duel target"] = &ValueContext::duel_target;
         creators["party member to dispel"] = &ValueContext::party_member_to_dispel;
         creators["party member to protect"] = &ValueContext::party_member_to_protect;
+        creators["party member or tank to protect"] = &ValueContext::party_member_or_tank_to_protect;
         creators["party member snared target"] = &ValueContext::party_member_snared_target;
         creators["health"] = &ValueContext::health;
         creators["rage"] = &ValueContext::rage;
@@ -209,6 +210,7 @@ public:
         creators["skip loot list"] = &ValueContext::skip_loot_list;
         creators["skip object list"] = &ValueContext::skip_object_list;
         creators["fetch order"] = &ValueContext::fetch_order;
+        creators["lockpick target"] = &ValueContext::lockpick_target;
         creators["combat order"] = &ValueContext::combat_order;
         creators["quest reward"] = &ValueContext::quest_reward;
         creators["pet autocast"] = &ValueContext::pet_autocast;
@@ -287,7 +289,6 @@ public:
         creators["focus heal targets"] = &ValueContext::focus_heal_targets;
         creators["group"] = &ValueContext::group;
         creators["range"] = &ValueContext::range;
-        creators["inside target"] = &ValueContext::inside_target;
         creators["party member without item"] = &ValueContext::party_member_without_item;
         creators["party member without food"] = &ValueContext::party_member_without_food;
         creators["party member without water"] = &ValueContext::party_member_without_water;
@@ -303,7 +304,6 @@ public:
         creators["wsg follow carrier"] = &ValueContext::wsg_follow_carrier;
         creators["wsg route"] = &ValueContext::wsg_route;
         creators["ab objective"] = &ValueContext::ab_objective;
-        creators["bg master"] = &ValueContext::bg_master;
         creators["enemy flag carrier"] = &ValueContext::enemy_fc;
         creators["team flag carrier"] = &ValueContext::team_fc;
 
@@ -318,7 +318,6 @@ public:
         creators["should get money"] = &ValueContext::should_get_money;
 
         creators["can move around"] = &ValueContext::can_move_around;
-        creators["should home bind"] = &ValueContext::should_home_bind;
         creators["should repair"] = &ValueContext::should_repair;
         creators["can repair"] = &ValueContext::can_repair;
         creators["should sell"] = &ValueContext::should_sell;
@@ -338,10 +337,8 @@ public:
 
         creators["group members"] = &ValueContext::group_members;
         creators["following party"] = &ValueContext::following_party;
-        creators["near leader"] = &ValueContext::near_leader;
 
         creators["and"] = &ValueContext::and_value;
-        creators["group count"] = &ValueContext::group_count;
         creators["group and"] = &ValueContext::group_and;
         creators["group or"] = &ValueContext::group_or;
         creators["group ready"] = &ValueContext::group_ready;
@@ -363,7 +360,6 @@ public:
         creators["boss target"] = &ValueContext::boss_target;
         creators["nearest triggers"] = &ValueContext::nearest_triggers;
         creators["neglect threat"] = &ValueContext::neglect_threat;
-        creators["estimated lifetime"] = &ValueContext::expected_lifetime;
         creators["estimated group dps"] = &ValueContext::expected_group_dps;
         creators["area debuff"] = &ValueContext::area_debuff;
         creators["hazards"] = &ValueContext::hazards;
@@ -397,7 +393,6 @@ private:
     {
         return new PartyMemberWithoutItemValue(botAI);
     }
-    static UntypedValue* inside_target(PlayerbotAI* botAI) { return new InsideTargetValue(botAI); }
     static UntypedValue* range(PlayerbotAI* botAI) { return new RangeValue(botAI); }
     static UntypedValue* active_spell(PlayerbotAI* botAI) { return new ActiveSpellValue(botAI); }
     static UntypedValue* group(PlayerbotAI* botAI) { return new IsInGroupValue(botAI); }
@@ -461,6 +456,7 @@ private:
     static UntypedValue* skip_loot_list(PlayerbotAI* botAI) { return new SkipLootListValue(botAI); }
     static UntypedValue* skip_object_list(PlayerbotAI* botAI) { return new SkipObjectListValue(botAI); }
     static UntypedValue* fetch_order(PlayerbotAI* botAI) { return new FetchOrderValue(botAI); }
+    static UntypedValue* lockpick_target(PlayerbotAI* botAI) { return new LockpickTargetValue(botAI); }
     static UntypedValue* combat_order(PlayerbotAI* botAI) { return new CombatOrderValue(botAI); }
     static UntypedValue* quest_reward(PlayerbotAI* botAI) { return new QuestRewardValue(botAI); }
     static UntypedValue* pet_autocast(PlayerbotAI* botAI) { return new PetAutocastValue(botAI); }
@@ -496,7 +492,6 @@ private:
     static UntypedValue* log_level(PlayerbotAI* botAI) { return new LogLevelValue(botAI); }
     static UntypedValue* nearest_npcs(PlayerbotAI* botAI) { return new NearestNpcsValue(botAI); }
     static UntypedValue* nearest_hostile_npcs(PlayerbotAI* botAI) { return new NearestHostileNpcsValue(botAI); }
-    static UntypedValue* nearest_totems(PlayerbotAI* botAI) { return new NearestTotemsValue(botAI); }
     static UntypedValue* nearest_vehicles(PlayerbotAI* botAI) { return new NearestVehiclesValue(botAI); }
     static UntypedValue* nearest_vehicles_far(PlayerbotAI* botAI) { return new NearestVehiclesValue(botAI, 200.0f); }
     static UntypedValue* nearest_friendly_players(PlayerbotAI* botAI) { return new NearestFriendlyPlayersValue(botAI); }
@@ -540,6 +535,10 @@ private:
     static UntypedValue* party_member_to_resurrect(PlayerbotAI* botAI) { return new PartyMemberToResurrect(botAI); }
     static UntypedValue* party_member_to_dispel(PlayerbotAI* botAI) { return new PartyMemberToDispel(botAI); }
     static UntypedValue* party_member_to_protect(PlayerbotAI* botAI) { return new PartyMemberToProtect(botAI); }
+    static UntypedValue* party_member_or_tank_to_protect(PlayerbotAI* botAI)
+    {
+        return new PartyMemberOrTankToProtect(botAI);
+    }
     static UntypedValue* party_member_snared_target(PlayerbotAI* botAI) { return new PartyMemberSnaredTargetValue(botAI); }
     static UntypedValue* current_target(PlayerbotAI* botAI) { return new CurrentTargetValue(botAI); }
     static UntypedValue* old_target(PlayerbotAI* botAI) { return new CurrentTargetValue(botAI); }
@@ -587,7 +586,6 @@ private:
     static UntypedValue* pull_strategy_target(PlayerbotAI* botAI) { return new PullStrategyTargetValue(botAI); }
     static UntypedValue* focus_heal_targets(PlayerbotAI* botAI) { return new FocusHealTargetValue(botAI); }
 
-    static UntypedValue* bg_master(PlayerbotAI* botAI) { return new BgMasterValue(botAI); }
     static UntypedValue* bg_role(PlayerbotAI* botAI) { return new BgRoleValue(botAI); }
     static UntypedValue* wsg_route(PlayerbotAI* botAI) { return new WsgRouteStateValue(botAI); }
     static UntypedValue* ab_objective(PlayerbotAI* botAI) { return new AbObjectiveValue(botAI); }
@@ -613,7 +611,6 @@ private:
     static UntypedValue* should_get_money(PlayerbotAI* botAI) { return new ShouldGetMoneyValue(botAI); }
 
     static UntypedValue* can_move_around(PlayerbotAI* botAI) { return new CanMoveAroundValue(botAI); }
-    static UntypedValue* should_home_bind(PlayerbotAI* botAI) { return new ShouldHomeBindValue(botAI); }
     static UntypedValue* should_repair(PlayerbotAI* botAI) { return new ShouldRepairValue(botAI); }
     static UntypedValue* can_repair(PlayerbotAI* botAI) { return new CanRepairValue(botAI); }
     static UntypedValue* should_sell(PlayerbotAI* botAI) { return new ShouldSellValue(botAI); }
@@ -637,9 +634,7 @@ private:
 
     static UntypedValue* group_members(PlayerbotAI* botAI) { return new GroupMembersValue(botAI); }
     static UntypedValue* following_party(PlayerbotAI* botAI) { return new IsFollowingPartyValue(botAI); }
-    static UntypedValue* near_leader(PlayerbotAI* botAI) { return new IsNearLeaderValue(botAI); }
     static UntypedValue* and_value(PlayerbotAI* botAI) { return new BoolANDValue(botAI); }
-    static UntypedValue* group_count(PlayerbotAI* botAI) { return new GroupBoolCountValue(botAI); }
     static UntypedValue* group_and(PlayerbotAI* botAI) { return new GroupBoolANDValue(botAI); }
     static UntypedValue* group_or(PlayerbotAI* botAI) { return new GroupBoolORValue(botAI); }
     static UntypedValue* group_ready(PlayerbotAI* botAI) { return new GroupReadyValue(botAI); }
@@ -661,7 +656,6 @@ private:
     static UntypedValue* boss_target(PlayerbotAI* botAI) { return new BossTargetValue(botAI); }
     static UntypedValue* nearest_triggers(PlayerbotAI* botAI) { return new NearestTriggersValue(botAI); }
     static UntypedValue* neglect_threat(PlayerbotAI* botAI) { return new NeglectThreatResetValue(botAI); }
-    static UntypedValue* expected_lifetime(PlayerbotAI* botAI) { return new EstimatedLifetimeValue(botAI); }
     static UntypedValue* expected_group_dps(PlayerbotAI* botAI) { return new EstimatedGroupDpsValue(botAI); }
     static UntypedValue* area_debuff(PlayerbotAI* botAI) { return new AreaDebuffValue(botAI); }
     static UntypedValue* ring_cast(PlayerbotAI* botAI) { return new RingCastValue(botAI); }

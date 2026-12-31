@@ -461,9 +461,6 @@ public:
     bool isUseful() override;
     bool isPossible() override;
     ActionThreatType getThreatType() override { return ActionThreatType::None; }
-
-protected:
-    WorldObject* spellTarget;
 };
 
 class CastHurlBoulderAction : public CastVehicleSpellAction
@@ -518,12 +515,6 @@ class CastGlaiveThrowAction : public CastVehicleSpellAction
 {
 public:
     CastGlaiveThrowAction(PlayerbotAI* botAI) : CastVehicleSpellAction(botAI, "glaive throw") {}
-};
-
-class CastBladeSalvoAction : public CastVehicleSpellAction
-{
-public:
-    CastBladeSalvoAction(PlayerbotAI* botAI) : CastVehicleSpellAction(botAI, "blade salvo") {}
 };
 
 class MainTankActionNameSupport

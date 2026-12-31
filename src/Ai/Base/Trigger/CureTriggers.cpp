@@ -8,14 +8,10 @@
 #include "Playerbots.h"
 #include "WorldBuffAction.h"
 
-bool NeedCureTrigger::MustHealFirst(uint32 health)
-{
-    return PlayerbotAI::IsHeal(bot) && AI_VALUE2(uint8, "health", "party member to heal") < health;
-}
-
 bool NeedCureTrigger::IsActive()
 {
-    if (MustHealFirst(sPlayerbotAIConfig.CriticalHealth))
+    // A healer first saves the one who is almost dead.
+    if (MustHealFirst(botAI, sPlayerbotAIConfig.CriticalHealth))
         return false;
 
     Unit* target = GetTarget();
@@ -25,7 +21,7 @@ bool NeedCureTrigger::IsActive()
 // It takes a turn. On a player only for what helps him now, such as a shield or haste, not for a buff of half an hour.
 bool TargetAuraDispelTrigger::IsActive()
 {
-    if (MustHealFirst(sPlayerbotAIConfig.LowHealth))
+    if (MustHealFirst(botAI, sPlayerbotAIConfig.LowHealth))
         return false;
 
     constexpr int32 MAX_DURATION = 2 * MINUTE * IN_MILLISECONDS;
@@ -41,7 +37,7 @@ Value<Unit*>* PartyMemberNeedCureTrigger::GetTargetValue()
 
 bool PartyMemberNeedCureTrigger::IsActive()
 {
-    if (MustHealFirst(sPlayerbotAIConfig.CriticalHealth))
+    if (MustHealFirst(botAI, sPlayerbotAIConfig.CriticalHealth))
         return false;
 
     Unit* target = GetTarget();

@@ -26,26 +26,10 @@ public:
     bool IsActive() override;
 };
 
-class EnemyTooCloseForShootTrigger : public Trigger
-{
-public:
-    EnemyTooCloseForShootTrigger(PlayerbotAI* botAI) : Trigger(botAI, "enemy too close for shoot") {}
-
-    bool IsActive() override;
-};
-
 class EnemyTooCloseForAutoShotTrigger : public Trigger
 {
 public:
     EnemyTooCloseForAutoShotTrigger(PlayerbotAI* botAI) : Trigger(botAI, "enemy too close for auto shot") {}
-
-    bool IsActive() override;
-};
-
-class EnemyTooCloseForMeleeTrigger : public Trigger
-{
-public:
-    EnemyTooCloseForMeleeTrigger(PlayerbotAI* botAI) : Trigger(botAI, "enemy too close for melee", 5) {}
 
     bool IsActive() override;
 };
@@ -163,27 +147,6 @@ public:
     WanderNearTrigger(PlayerbotAI* botAI) : Trigger(botAI, "wander near") {}
 
     bool IsActive() override;
-};
-
-class FarFromMasterTrigger : public Trigger
-{
-public:
-    FarFromMasterTrigger(PlayerbotAI* botAI, std::string const name = "far from master", float distance = 12.0f,
-                         int32 checkInterval = 50)
-        : Trigger(botAI, name, checkInterval), distance(distance)
-    {
-    }
-
-    bool IsActive() override;
-
-private:
-    float distance;
-};
-
-class OutOfReactRangeTrigger : public FarFromMasterTrigger
-{
-public:
-    OutOfReactRangeTrigger(PlayerbotAI* botAI) : FarFromMasterTrigger(botAI, "out of react range", 50.0f, 5) {}
 };
 
 class TooCloseToCreatureTrigger : public Trigger

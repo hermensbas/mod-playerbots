@@ -43,20 +43,17 @@ void WorldPacketHandlerStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
     triggers.push_back(new TriggerNode("item push result", { NextAction("quest item push result", relevance) }));
     triggers.push_back(new TriggerNode("loot roll won", { NextAction("equip upgrades packet action", relevance) }));
     triggers.push_back(new TriggerNode("ready check finished", { NextAction("ready check finished", relevance) }));
-    // cmangos also has "security check" here.
+    // cmangos also has "security check" here: a bot refuses a player with master looter who is not in its guild.
     triggers.push_back(new TriggerNode("often", { NextAction("check mail", relevance) }));
     triggers.push_back(new TriggerNode("guild invite", { NextAction("guild accept", relevance) }));
     triggers.push_back(new TriggerNode("petition offer", { NextAction("petition sign", relevance) }));
     triggers.push_back(new TriggerNode("lfg proposal", { NextAction("lfg accept", relevance) }));
     triggers.push_back(new TriggerNode("lfg proposal active", { NextAction("lfg accept", relevance) }));
     triggers.push_back(new TriggerNode("arena team invite", { NextAction("arena team accept", relevance) }));
-    //triggers.push_back(new TriggerNode("no non bot players around", { NextAction("delay", relevance) }));
     triggers.push_back(new TriggerNode("bg status", { NextAction("bg status", relevance) }));
     triggers.push_back(new TriggerNode("xpgain", { NextAction("xp gain", relevance) }));
     triggers.push_back(
         new TriggerNode("levelup", { NextAction("auto maintenance on levelup", relevance + 3) }));
-    // triggers.push_back(new TriggerNode("group destroyed", { NextAction("reset botAI",
-    // relevance) }));
     triggers.push_back(new TriggerNode("group list", { NextAction("reset ai soft", relevance) }));
     triggers.push_back(new TriggerNode("see spell", { NextAction("see spell", relevance) }));
     triggers.push_back(new TriggerNode("release spirit", { NextAction("release", relevance) }));
@@ -86,7 +83,6 @@ WorldPacketHandlerStrategy::WorldPacketHandlerStrategy(PlayerbotAI* botAI) : Pas
 
     // quests
     supported.push_back("quest update add kill");
-    // supported.push_back("quest update add item");
     supported.push_back("quest update failed");
     supported.push_back("quest update failed timer");
     supported.push_back("quest update complete");

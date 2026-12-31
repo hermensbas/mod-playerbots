@@ -19,6 +19,9 @@ enum class TargetValueExclusionType : uint8;
 
 GuidSet GatherStrategyTargetExclusions(PlayerbotAI* botAI, TargetValueExclusionType type);
 bool HasEnoughAoeTargets(PlayerbotAI* botAI, Position const& center, float range, uint32 minCount);
+// Whether damage to all enemies there would wake up one that somebody put to sleep. Never in raids: they have their own
+// scripts.
+bool IsSleeperNear(PlayerbotAI* botAI, Position const& center, float range);
 
 class FindTargetStrategy
 {
@@ -27,14 +30,11 @@ public:
 
     Unit* GetResult();
     virtual void CheckAttacker(Unit* attacker, ThreatManager* threatMgr) = 0;
-    void GetPlayerCount(Unit* creature, uint32* tankCount, uint32* dpsCount);
     bool IsHighPriority(Unit* attacker);
 
 protected:
     Unit* result;
     PlayerbotAI* botAI;
-    std::map<Unit*, uint32> tankCountCache;
-    std::map<Unit*, uint32> dpsCountCache;
     bool foundHighPriority = false;
 };
 

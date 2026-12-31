@@ -58,6 +58,21 @@ bool HasEnoughAoeTargets(PlayerbotAI* botAI, Position const& center, float range
     return count >= minCount;
 }
 
+bool IsSleeperNear(PlayerbotAI* botAI, Position const& center, float range)
+{
+    if (botAI->GetBot()->GetMap()->IsRaid())
+        return false;
+
+    for (ObjectGuid const& guid : botAI->GetAiObjectContext()->GetValue<GuidVector>("possible targets")->Get())
+    {
+        Unit* unit = botAI->GetUnit(guid);
+        if (unit && unit->GetDistance(center) <= range && unit->HasBreakableByDamageCrowdControlAura())
+            return true;
+    }
+
+    return false;
+}
+
 Unit* FindTargetStrategy::GetResult() { return result; }
 
 Unit* TargetValue::FindTarget(FindTargetStrategy* strategy, GuidSet const& exclusions)
@@ -110,39 +125,6 @@ bool FindNonCcTargetStrategy::IsCcTarget(Unit* attacker)
     }
 
     return false;
-}
-
-void FindTargetStrategy::GetPlayerCount(Unit* creature, uint32* tankCount, uint32* dpsCount)
-{
-    Player* bot = botAI->GetBot();
-    if (tankCountCache.find(creature) != tankCountCache.end())
-    {
-        *tankCount = tankCountCache[creature];
-        *dpsCount = dpsCountCache[creature];
-        return;
-    }
-
-    *tankCount = 0;
-    *dpsCount = 0;
-
-    Unit::AttackerSet attackers(creature->getAttackers());
-    for (Unit* attacker : attackers)
-    {
-        if (!attacker || !attacker->IsAlive() || attacker == bot)
-            continue;
-
-        Player* player = attacker->ToPlayer();
-        if (!player)
-            continue;
-
-        if (PlayerbotAI::IsTank(player))
-            ++(*tankCount);
-        else
-            ++(*dpsCount);
-    }
-
-    tankCountCache[creature] = *tankCount;
-    dpsCountCache[creature] = *dpsCount;
 }
 
 bool FindTargetStrategy::IsHighPriority(Unit* attacker)

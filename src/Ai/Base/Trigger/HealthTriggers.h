@@ -13,6 +13,9 @@
 
 class PlayerbotAI;
 
+/// Whether the bot is a healer, and somebody has less health than this. Then other things have to wait.
+bool MustHealFirst(PlayerbotAI* botAI, uint32 health);
+
 class ValueInRangeTrigger : public Trigger
 {
 public:

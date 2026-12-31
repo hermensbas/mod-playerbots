@@ -13,6 +13,7 @@
 class Group;
 class Player;
 class PlayerbotAI;
+class SpellInfo;
 class Unit;
 
 class AttackersValue : public ObjectGuidListCalculatedValue
@@ -28,6 +29,8 @@ public:
     static bool IsOutOfSight(Unit* target, Player* bot);
     static bool IsCrowdControlled(Unit const* unit);
     static bool IsOwnFight(PlayerbotAI* botAI);
+    // Tame Beast, and the rods for the quests of a hunter.
+    static bool IsTamingSpell(SpellInfo const* spellInfo);
 
 private:
     void AddAttackersOf(Group* group, std::unordered_set<Unit*>& targets);

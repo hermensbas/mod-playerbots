@@ -42,14 +42,6 @@ public:
     bool IsActive() override;
 };
 
-class AlmostFullManaTrigger : public Trigger
-{
-public:
-    AlmostFullManaTrigger(PlayerbotAI* botAI) : Trigger(botAI, "almost full mana") {}
-
-    bool IsActive() override;
-};
-
 class RageAvailable : public StatAvailable
 {
 public:
@@ -82,12 +74,6 @@ public:
     EnergyAvailable(PlayerbotAI* botAI, int32 amount) : StatAvailable(botAI, amount, "energy available") {}
 
     bool IsActive() override;
-};
-
-class LightEnergyAvailableTrigger : public EnergyAvailable
-{
-public:
-    LightEnergyAvailableTrigger(PlayerbotAI* botAI) : EnergyAvailable(botAI, 20) {}
 };
 
 class MediumEnergyAvailableTrigger : public EnergyAvailable
@@ -233,12 +219,6 @@ protected:
     float distance;
 };
 
-class HasAttackersTrigger : public AttackerCountTrigger
-{
-public:
-    HasAttackersTrigger(PlayerbotAI* botAI) : AttackerCountTrigger(botAI, 1) {}
-};
-
 class MyAttackerCountTrigger : public AttackerCountTrigger
 {
 public:
@@ -272,14 +252,16 @@ public:
 class AoeTrigger : public AttackerCountTrigger
 {
 public:
-    AoeTrigger(PlayerbotAI* botAI, int32 amount = 3, float range = 15.0f)
-        : AttackerCountTrigger(botAI, amount), range(range) {}
+    // `hurts`: the attack does damage, so it is not for a place next to an enemy that somebody put to sleep.
+    AoeTrigger(PlayerbotAI* botAI, int32 amount = 3, float range = 15.0f, bool hurts = true)
+        : AttackerCountTrigger(botAI, amount), range(range), _hurts(hurts) {}
 
     bool IsActive() override;
     std::string const getName() override { return "aoe"; }
 
 private:
     float range;
+    bool _hurts;
 };
 
 class NoFoodTrigger : public Trigger
@@ -310,10 +292,11 @@ public:
     MediumAoeTrigger(PlayerbotAI* botAI) : AoeTrigger(botAI, 3, 8.0f) {}
 };
 
+// Only for the roar or shout of a tank, which hurts nobody.
 class HighAoeTrigger : public AoeTrigger
 {
 public:
-    HighAoeTrigger(PlayerbotAI* botAI) : AoeTrigger(botAI, 4, 8.0f) {}
+    HighAoeTrigger(PlayerbotAI* botAI) : AoeTrigger(botAI, 4, 8.0f, /*hurts*/ false) {}
 };
 
 // Enemies around the bot, and not around its target.
@@ -346,6 +329,14 @@ protected:
     bool checkIsOwner;
     bool checkDuration;
     uint32 beforeDuration;
+};
+
+/// A buff of the bot for its whole group. Not under a stronger one of the same kind, for example of a totem.
+class HighestBuffTrigger : public BuffTrigger
+{
+public:
+    HighestBuffTrigger(PlayerbotAI* botAI, std::string const& spell) : BuffTrigger(botAI, spell) {}
+    bool IsActive() override;
 };
 
 class BuffOnPartyTrigger : public BuffTrigger
@@ -388,14 +379,6 @@ class InvalidTargetTrigger : public Trigger
 {
 public:
     InvalidTargetTrigger(PlayerbotAI* botAI) : Trigger(botAI, "invalid target") {}
-
-    bool IsActive() override;
-};
-
-class TargetInSightTrigger : public Trigger
-{
-public:
-    TargetInSightTrigger(PlayerbotAI* botAI) : Trigger(botAI, "target in sight") {}
 
     bool IsActive() override;
 };
@@ -636,6 +619,14 @@ public:
     bool IsActive() override;
 };
 
+/// A bow, crossbow or gun, and the ammunition in use does not fit or is gone. For the classes that shoot only to pull.
+class WeaponWithoutAmmoTrigger : public Trigger
+{
+public:
+    WeaponWithoutAmmoTrigger(PlayerbotAI* botAI) : Trigger(botAI, "weapon without ammo", 10 * IN_MILLISECONDS) {}
+    bool IsActive() override;
+};
+
 class HasAuraTrigger : public Trigger
 {
 public:
@@ -851,14 +842,6 @@ public:
     bool IsActive() override;
 };
 
-class IsSwimmingTrigger : public Trigger
-{
-public:
-    IsSwimmingTrigger(PlayerbotAI* botAI) : Trigger(botAI, "swimming") {}
-
-    bool IsActive() override;
-};
-
 class HasItemForSpellTrigger : public Trigger
 {
 public:
@@ -888,15 +871,6 @@ class RandomBotUpdateTrigger : public RandomTrigger
 {
 public:
     RandomBotUpdateTrigger(PlayerbotAI* botAI) : RandomTrigger(botAI, "random bot update", 30 * 1000) {}
-
-    bool IsActive() override;
-};
-
-class NoNonBotPlayersAroundTrigger : public Trigger
-{
-public:
-    NoNonBotPlayersAroundTrigger(PlayerbotAI* botAI)
-        : Trigger(botAI, "no non bot players around", 10 * IN_MILLISECONDS) {}
 
     bool IsActive() override;
 };
@@ -1001,14 +975,6 @@ public:
     bool IsActive() override;
 };
 
-class IsFallingTrigger : public Trigger
-{
-public:
-    IsFallingTrigger(PlayerbotAI* botAI) : Trigger(botAI, "falling", 10 * IN_MILLISECONDS) {}
-
-    bool IsActive() override;
-};
-
 class IsFallingFarTrigger : public Trigger
 {
 public:
@@ -1030,14 +996,6 @@ class CriticalHealthDuringCastTrigger : public Trigger
 {
 public:
     CriticalHealthDuringCastTrigger(PlayerbotAI* botAI) : Trigger(botAI, "critical health during cast") {}
-    bool IsActive() override;
-};
-
-class HasAreaDebuffTrigger : public Trigger
-{
-public:
-    HasAreaDebuffTrigger(PlayerbotAI* botAI) : Trigger(botAI, "have area debuff") {}
-
     bool IsActive() override;
 };
 

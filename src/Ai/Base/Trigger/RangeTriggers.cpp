@@ -6,6 +6,7 @@
 
 #include "RangeTriggers.h"
 #include "AttackersValue.h"
+#include "HealthTriggers.h"
 #include "MoveSplineInit.h"
 #include "Pet.h"
 #include "PlayerbotAIConfig.h"
@@ -86,7 +87,9 @@ static bool CanWinDistance(Unit* target, Player* bot)
 bool EnemyTooCloseForSpellTrigger::IsActive()
 {
     Unit* target = AI_VALUE(Unit*, "current target");
-    return target && target->GetObjectSize() <= 10.0f && IsTooClose(botAI, target, bot) && CanWinDistance(target, bot);
+    // As in cmangos a heal comes first: while the bot walks, it can cast only the instant ones.
+    return target && target->GetObjectSize() <= 10.0f && IsTooClose(botAI, target, bot) &&
+           CanWinDistance(target, bot) && !MustHealFirst(botAI, sPlayerbotAIConfig.LowHealth);
 }
 
 bool EnemyTooCloseForAutoShotTrigger::IsActive()
@@ -108,54 +111,6 @@ bool EnemyTooCloseForAutoShotTrigger::IsActive()
     // a third fewer quests.
     return bot->IsWithinMeleeRange(target) &&
            (target->GetVictim() != bot || CannotFollow(target) || CanHunterWinDistance(target, bot));
-}
-
-bool EnemyTooCloseForShootTrigger::IsActive()
-{
-    Unit* target = AI_VALUE(Unit*, "current target");
-    // target->IsWithinCombatRange()
-
-    return target && (target->GetVictim() != bot || target->isFrozen() || target->HasRootAura()) &&
-           target->IsWithinCombatRange(bot, MIN_MELEE_REACH);
-
-    //     Unit* target = AI_VALUE(Unit*, "current target");
-    //     if (!target)
-    //         return false;
-
-    //     if (target->GetTarget() == bot->GetGUID() && !bot->GetGroup() && !target->HasUnitState(UNIT_STATE_ROOT) &&
-    //     GetSpeedInMotion(target) > GetSpeedInMotion(bot) * 0.65f)
-    //         return false;
-
-    //     bool isBoss = false;
-    //     bool isRaid = false;
-    //     float combatReach = bot->GetCombatReach() + target->GetCombatReach();
-    //     float targetDistance = ServerFacade::instance().GetDistance2d(bot, target) + combatReach;
-    //     if (target->IsCreature())
-    //     {
-    //         Creature* creature = botAI->GetCreature(target->GetGUID());
-    //         if (creature)
-    //         {
-    //             isBoss = creature->isWorldBoss();
-    //         }
-    //     }
-
-    //     if (bot->GetMap() && bot->GetMap()->IsRaid())
-    //         isRaid = true;
-
-    // //    if (isBoss || isRaid)
-    // //        return ServerFacade::instance().IsDistanceLessThan(targetDistance, botAI->GetRange("shoot") + combatReach);
-
-    //     return ServerFacade::instance().IsDistanceLessOrEqualThan(targetDistance, (botAI->GetRange("shoot") + combatReach /
-    //     2));
-}
-
-bool EnemyTooCloseForMeleeTrigger::IsActive()
-{
-    Unit* target = AI_VALUE(Unit*, "current target");
-    if (target && target->IsPlayer())
-        return false;
-
-    return target && AI_VALUE2(bool, "inside target", "current target");
 }
 
 bool EnemyIsCloseTrigger::IsActive()
@@ -243,11 +198,6 @@ bool WanderMediumTrigger::IsActive()
 }
 
 bool WanderNearTrigger::IsActive() { return AI_VALUE(float, "follow distance") <= botAI->GetRange("wandermin"); }
-
-bool FarFromMasterTrigger::IsActive()
-{
-    return ServerFacade::instance().IsDistanceGreaterThan(AI_VALUE2(float, "distance", "group leader"), distance);
-}
 
 bool TooCloseToCreatureTrigger::TooCloseToCreature(uint32 creatureId, float range, bool alive)
 {

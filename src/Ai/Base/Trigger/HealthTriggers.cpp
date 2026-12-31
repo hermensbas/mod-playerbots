@@ -9,6 +9,12 @@
 #include "Group.h"
 #include "Playerbots.h"
 
+bool MustHealFirst(PlayerbotAI* botAI, uint32 health)
+{
+    AiObjectContext* context = botAI->GetAiObjectContext();
+    return PlayerbotAI::IsHeal(botAI->GetBot()) && AI_VALUE2(uint8, "health", "party member to heal") < health;
+}
+
 bool HealthInRangeTrigger::IsActive()
 {
     // As a Spirit of Redemption a priest is dead already, and heals the others for some seconds.

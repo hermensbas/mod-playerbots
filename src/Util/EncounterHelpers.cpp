@@ -436,31 +436,6 @@ bool MarkTargetWithSkull(Player* bot, Unit* target)
     return MarkTargetWithIcon(bot, target, RtiTargetValue::skullIndex);
 }
 
-bool MarkTargetWithSquare(Player* bot, Unit* target)
-{
-    return MarkTargetWithIcon(bot, target, RtiTargetValue::squareIndex);
-}
-
-bool MarkTargetWithStar(Player* bot, Unit* target)
-{
-    return MarkTargetWithIcon(bot, target, RtiTargetValue::starIndex);
-}
-
-bool MarkTargetWithCircle(Player* bot, Unit* target)
-{
-    return MarkTargetWithIcon(bot, target, RtiTargetValue::circleIndex);
-}
-
-bool MarkTargetWithDiamond(Player* bot, Unit* target)
-{
-    return MarkTargetWithIcon(bot, target, RtiTargetValue::diamondIndex);
-}
-
-bool MarkTargetWithTriangle(Player* bot, Unit* target)
-{
-    return MarkTargetWithIcon(bot, target, RtiTargetValue::triangleIndex);
-}
-
 bool MarkTargetWithCross(Player* bot, Unit* target)
 {
     return MarkTargetWithIcon(bot, target, RtiTargetValue::crossIndex);

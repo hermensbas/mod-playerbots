@@ -39,61 +39,6 @@ bool XpGainAction::Execute(Event event)
         BroadcastHelper::BroadcastCreatureKill(botAI, bot, creature);
     }
 
-    // randomBotXPRate is now implemented in OnPlayerGiveXP script
-    // if (!sRandomPlayerbotMgr.IsRandomBot(bot) || sPlayerbotAIConfig.RandomBotXPRate == 1)
-    //     return true;
-
-    // Unit* victim = nullptr;
-    // if (guid)
-    //     victim = botAI->GetUnit(guid);
-
-    // xpgain = xpgain * (sPlayerbotAIConfig.RandomBotXPRate - 1);
-    // GiveXP(xpgain, victim);
-
+    // The rate of the experience is in the script (OnPlayerGiveXP).
     return true;
-}
-
-void XpGainAction::GiveXP(uint32 xp, Unit* victim)
-{
-    if (xp < 1)
-    {
-        return;
-    }
-
-    if (!bot->IsAlive())
-    {
-        return;
-    }
-
-    uint32 level = bot->GetLevel();
-
-    // XP to money conversion processed in Player::RewardQuest
-    if (level >= sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL))
-    {
-        return;
-    }
-
-    // XP resting bonus for kill
-    uint32 rested_bonus_xp = victim ? bot->GetXPRestBonus(xp) : 0;
-
-    // SendLogXPGain(xp, victim, rested_bonus_xp);
-
-    uint32 curXP = bot->GetUInt32Value(PLAYER_XP);
-    uint32 nextLvlXP = bot->GetUInt32Value(PLAYER_NEXT_LEVEL_XP);
-    uint32 newXP = curXP + xp + rested_bonus_xp;
-
-    while (newXP >= nextLvlXP && level < sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL))
-    {
-        newXP -= nextLvlXP;
-
-        if (level < sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL))
-        {
-            bot->GiveLevel(level + 1);
-        }
-
-        level = bot->GetLevel();
-        nextLvlXP = bot->GetUInt32Value(PLAYER_NEXT_LEVEL_XP);
-    }
-
-    bot->SetUInt32Value(PLAYER_XP, newXP);
 }

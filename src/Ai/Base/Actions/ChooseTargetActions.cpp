@@ -19,6 +19,7 @@
 #include "PvpValues.h"
 #include "RtiTargetValue.h"
 #include "ServerFacade.h"
+#include <algorithm>
 
 bool AttackEnemyPlayerAction::isUseful()
 {
@@ -68,13 +69,14 @@ bool DropTargetAction::Execute(Event /*event*/)
             context->GetValue<LootObjectStack*>("available loot")->Get()->Add(guid);
     }
 
-    // ObjectGuid pullTarget = context->GetValue<ObjectGuid>("pull target")->Get();
-    // GuidVector possible = botAI->GetAiObjectContext()->GetValue<GuidVector>("possible targets no los")->Get();
-
-    // if (pullTarget && find(possible.begin(), possible.end(), pullTarget) == possible.end())
-    // {
-    //     context->GetValue<ObjectGuid>("pull target")->Set(ObjectGuid::Empty);
-    // }
+    // As in cmangos ("attack target"): the order of the player to attack ends when that enemy is out of sight.
+    GuidVector const ordered = AI_VALUE(GuidVector, "prioritized targets");
+    if (!ordered.empty())
+    {
+        GuidVector const possible = AI_VALUE(GuidVector, "possible targets no los");
+        if (std::ranges::find_first_of(ordered, possible) == ordered.end())
+            context->GetValue<GuidVector>("prioritized targets")->Reset();
+    }
 
     context->GetValue<Unit*>("current target")->Set(nullptr);
 

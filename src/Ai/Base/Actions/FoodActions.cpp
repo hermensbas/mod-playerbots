@@ -133,7 +133,7 @@ bool DrinkAction::Execute(Event event)
     bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
     if (botAI->HasCheat(BotCheatMask::food))
     {
-        SetDuration(StartFoodCheatRecovery(botAI, bot));
+        WaitForMeal(StartFoodCheatRecovery(botAI, bot));
         return true;
     }
 
@@ -173,7 +173,7 @@ bool EatAction::Execute(Event event)
     bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
     if (botAI->HasCheat(BotCheatMask::food))
     {
-        SetDuration(StartFoodCheatRecovery(botAI, bot));
+        WaitForMeal(StartFoodCheatRecovery(botAI, bot));
         return true;
     }
 

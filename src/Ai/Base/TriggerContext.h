@@ -67,7 +67,6 @@ public:
         creators["medium mana"] = &TriggerContext::MediumMana;
         creators["low energy"] = &TriggerContext::LowEnergy;
         creators["high mana"] = &TriggerContext::HighMana;
-        creators["almost full mana"] = &TriggerContext::AlmostFullMana;
         creators["enough mana"] = &TriggerContext::EnoughMana;
         creators["panic"] = &TriggerContext::panic;
         creators["outnumbered"] = &TriggerContext::outnumbered;
@@ -94,7 +93,6 @@ public:
         creators["medium rage available"] = &TriggerContext::MediumRageAvailable;
         creators["high rage available"] = &TriggerContext::HighRageAvailable;
 
-        creators["light energy available"] = &TriggerContext::LightEnergyAvailable;
         creators["medium energy available"] = &TriggerContext::MediumEnergyAvailable;
         creators["high energy available"] = &TriggerContext::HighEnergyAvailable;
         creators["almost full energy available"] = &TriggerContext::AlmostFullEnergyAvailable;
@@ -102,7 +100,6 @@ public:
         creators["loot available"] = &TriggerContext::LootAvailable;
         creators["no attackers"] = &TriggerContext::NoAttackers;
         creators["no target"] = &TriggerContext::NoTarget;
-        creators["target in sight"] = &TriggerContext::TargetInSight;
         creators["not dps target active"] = &TriggerContext::not_dps_target_active;
         creators["not dps aoe target active"] = &TriggerContext::not_dps_aoe_target_active;
         creators["enemy player near"] = &TriggerContext::enemy_player_near;
@@ -119,7 +116,6 @@ public:
         creators["healer should attack"] = &TriggerContext::healer_should_attack;
         creators["medium aoe and healer should attack"] = &TriggerContext::medium_aoe_and_healer_should_attack;
 
-        creators["has area debuff"] = &TriggerContext::HasAreaDebuff;
         creators["area debuff during cast"] = &TriggerContext::area_debuff_during_cast;
         creators["critical health during cast"] = &TriggerContext::critical_health_during_cast;
 
@@ -128,9 +124,7 @@ public:
         creators["enemy out of melee"] = &TriggerContext::EnemyOutOfMelee;
         creators["enemy out of spell"] = &TriggerContext::EnemyOutOfSpell;
         creators["enemy too close for spell"] = &TriggerContext::enemy_too_close_for_spell;
-        creators["enemy too close for shoot"] = &TriggerContext::enemy_too_close_for_shoot;
         creators["enemy too close for auto shot"] = &TriggerContext::enemy_too_close_for_auto_shot;
-        creators["enemy too close for melee"] = &TriggerContext::enemy_too_close_for_melee;
         creators["enemy is close"] = &TriggerContext::enemy_is_close;
         creators["enemy within melee"] = &TriggerContext::enemy_within_melee;
         creators["enemy fifteen yards"] = &TriggerContext::enemy_fifteen_yards;
@@ -141,7 +135,6 @@ public:
 
         creators["combo points 5 available"] = &TriggerContext::ComboPoints5Available;
         creators["combo points 4 available"] = &TriggerContext::ComboPoints4Available;
-        creators["combo points 3 available"] = &TriggerContext::ComboPoints3Available;
         creators["target with combo points almost dead"] = &TriggerContext::target_with_combo_points_almost_dead;
         creators["combo points not full"] = &TriggerContext::ComboPointsNotFull;
         creators["combo points not full and high energy"] = &TriggerContext::ComboPointsNotFullAndHighEnergy;
@@ -159,7 +152,6 @@ public:
         creators["has pet"] = &TriggerContext::has_pet;
         creators["pet attack"] = &TriggerContext::pet_attack;
 
-        creators["has attackers"] = &TriggerContext::has_attackers;
         creators["no possible targets"] = &TriggerContext::no_possible_targets;
         creators["possible adds"] = &TriggerContext::possible_adds;
         creators["pull start"] = &TriggerContext::pull_start;
@@ -168,23 +160,20 @@ public:
 
         creators["no drink"] = &TriggerContext::no_drink;
         creators["no food"] = &TriggerContext::no_food;
+        creators["weapon without ammo"] = &TriggerContext::weapon_without_ammo;
 
         creators["behind target"] = &TriggerContext::behind_target;
         creators["not behind target"] = &TriggerContext::not_behind_target;
         creators["not facing target"] = &TriggerContext::not_facing_target;
-        creators["far from master"] = &TriggerContext::far_from_master;
         creators["wander far"] = &TriggerContext::wander_far;
         creators["wander medium"] = &TriggerContext::wander_medium;
         creators["wander near"] = &TriggerContext::wander_near;
         creators["far from loot target"] = &TriggerContext::far_from_loot_target;
         creators["can loot"] = &TriggerContext::can_loot;
-        creators["swimming"] = &TriggerContext::swimming;
         creators["target changed"] = &TriggerContext::target_changed;
 
         creators["critical aoe heal"] = &TriggerContext::critical_aoe_heal;
-        creators["low aoe heal"] = &TriggerContext::low_aoe_heal;
         creators["medium aoe heal"] = &TriggerContext::medium_aoe_heal;
-        creators["almost full aoe heal"] = &TriggerContext::almost_full_aoe_heal;
 
         creators["group heal setting"] = &TriggerContext::group_heal_occasion;
         creators["medium group heal setting"] = &TriggerContext::medium_group_heal_occasion;
@@ -194,7 +183,6 @@ public:
         creators["unknown dungeon"] = &TriggerContext::unknown_dungeon;
 
         creators["random bot update"] = &TriggerContext::random_bot_update_trigger;
-        creators["no non bot players around"] = &TriggerContext::no_non_bot_players_around;
         creators["new player nearby"] = &TriggerContext::new_player_nearby;
         creators["no rti target"] = &TriggerContext::no_rti;
 
@@ -204,27 +192,18 @@ public:
         creators["bg waiting"] = &TriggerContext::bg_waiting;
         creators["bg active"] = &TriggerContext::bg_active;
         creators["bg invite active"] = &TriggerContext::bg_invite_active;
-        creators["inside bg"] = &TriggerContext::inside_bg;
-        creators["player has no flag"] = &TriggerContext::player_has_no_flag;
         creators["fast form without flag"] = &TriggerContext::fast_form_without_flag;
         creators["player has flag"] = &TriggerContext::player_has_flag;
-        creators["team has flag"] = &TriggerContext::team_has_flag;
-        creators["enemy team has flag"] = &TriggerContext::enemy_team_has_flag;
         creators["enemy flagcarrier near"] = &TriggerContext::enemy_flagcarrier_near;
         creators["wsg flag state changed"] = &TriggerContext::wsg_flag_state_changed;
         creators["wsg support threat"] = &TriggerContext::wsg_support_threat;
         creators["wsg escort separated"] = &TriggerContext::wsg_escort_separated;
-        creators["in Battleground"] = &TriggerContext::player_is_in_BATTLEGROUND;
-        creators["in Battleground without flag"] = &TriggerContext::player_is_in_BATTLEGROUND_no_flag;
-        creators["wants in bg"] = &TriggerContext::player_wants_in_bg;
 
         creators["mounted"] = &TriggerContext::mounted;
 
-        creators["vehicle near"] = &TriggerContext::vehicle_near;
         creators["in vehicle"] = &TriggerContext::in_vehicle;
 
         creators["need world buff"] = &TriggerContext::need_world_buff;
-        creators["falling"] = &TriggerContext::falling;
         creators["falling far"] = &TriggerContext::falling_far;
         creators["move stuck"] = &TriggerContext::move_stuck;
         creators["move long stuck"] = &TriggerContext::move_long_stuck;
@@ -282,12 +261,7 @@ private:
     {
         return new AoeHealTrigger(botAI, "critical aoe heal", "critical", 2);
     }
-    static Trigger* low_aoe_heal(PlayerbotAI* botAI) { return new AoeHealTrigger(botAI, "low aoe heal", "low", 2); }
     static Trigger* medium_aoe_heal(PlayerbotAI* botAI) { return new MediumAoeHealTrigger(botAI); }
-    static Trigger* almost_full_aoe_heal(PlayerbotAI* botAI)
-    {
-        return new AoeHealTrigger(botAI, "almost full aoe heal", "almost full", 2);
-    }
     static Trigger* group_heal_occasion(PlayerbotAI* botAI)
     {
         return new AoeInGroupTrigger(botAI, "group heal setting", "almost full");
@@ -297,7 +271,6 @@ private:
         return new AoeInGroupTrigger(botAI, "medium group heal setting", "medium");
     }
     static Trigger* target_changed(PlayerbotAI* botAI) { return new TargetChangedTrigger(botAI); }
-    static Trigger* swimming(PlayerbotAI* botAI) { return new IsSwimmingTrigger(botAI); }
     static Trigger* no_possible_targets(PlayerbotAI* botAI) { return new NoPossibleTargetsTrigger(botAI); }
     static Trigger* possible_adds(PlayerbotAI* botAI) { return new PossibleAddsTrigger(botAI); }
     static Trigger* pull_start(PlayerbotAI* botAI) { return new PullStartTrigger(botAI); }
@@ -305,7 +278,6 @@ private:
     static Trigger* return_to_pull_position(PlayerbotAI* botAI) { return new ReturnToPullPositionTrigger(botAI); }
     static Trigger* can_loot(PlayerbotAI* botAI) { return new CanLootTrigger(botAI); }
     static Trigger* far_from_loot_target(PlayerbotAI* botAI) { return new FarFromCurrentLootTrigger(botAI); }
-    static Trigger* far_from_master(PlayerbotAI* botAI) { return new FarFromMasterTrigger(botAI); }
     static Trigger* wander_far(PlayerbotAI* botAI) { return new WanderFarTrigger(botAI); }
     static Trigger* wander_medium(PlayerbotAI* botAI) { return new WanderMediumTrigger(botAI); }
     static Trigger* wander_near(PlayerbotAI* botAI) { return new WanderNearTrigger(botAI); }
@@ -314,13 +286,13 @@ private:
     static Trigger* not_facing_target(PlayerbotAI* botAI) { return new IsNotFacingTargetTrigger(botAI); }
     static Trigger* no_drink(PlayerbotAI* botAI) { return new NoDrinkTrigger(botAI); }
     static Trigger* no_food(PlayerbotAI* botAI) { return new NoFoodTrigger(botAI); }
+    static Trigger* weapon_without_ammo(PlayerbotAI* botAI) { return new WeaponWithoutAmmoTrigger(botAI); }
     static Trigger* LightAoe(PlayerbotAI* botAI) { return new LightAoeTrigger(botAI); }
     static Trigger* MediumAoe(PlayerbotAI* botAI) { return new MediumAoeTrigger(botAI); }
     static Trigger* melee_medium_aoe(PlayerbotAI* botAI) { return new MeleeMediumAoeTrigger(botAI); }
     static Trigger* HighAoe(PlayerbotAI* botAI) { return new HighAoeTrigger(botAI); }
     static Trigger* healer_should_attack(PlayerbotAI* botAI) { return new HealerShouldAttackTrigger(botAI); }
     static Trigger* medium_aoe_and_healer_should_attack(PlayerbotAI* botAI) { return new TwoTriggers(botAI, "medium aoe", "healer should attack"); }
-    static Trigger* HasAreaDebuff(PlayerbotAI* botAI) { return new HasAreaDebuffTrigger(botAI); }
     static Trigger* area_debuff_during_cast(PlayerbotAI* botAI) { return new AreaDebuffDuringCastTrigger(botAI); }
     static Trigger* critical_health_during_cast(PlayerbotAI* botAI)
     {
@@ -346,12 +318,10 @@ private:
     static Trigger* MediumMana(PlayerbotAI* botAI) { return new MediumManaTrigger(botAI); }
     static Trigger* LowEnergy(PlayerbotAI* botAI) { return new LowEnergyTrigger(botAI); }
     static Trigger* HighMana(PlayerbotAI* botAI) { return new HighManaTrigger(botAI); }
-    static Trigger* AlmostFullMana(PlayerbotAI* botAI) { return new AlmostFullManaTrigger(botAI); }
     static Trigger* EnoughMana(PlayerbotAI* botAI) { return new EnoughManaTrigger(botAI); }
     static Trigger* LightRageAvailable(PlayerbotAI* botAI) { return new LightRageAvailableTrigger(botAI); }
     static Trigger* MediumRageAvailable(PlayerbotAI* botAI) { return new MediumRageAvailableTrigger(botAI); }
     static Trigger* HighRageAvailable(PlayerbotAI* botAI) { return new HighRageAvailableTrigger(botAI); }
-    static Trigger* LightEnergyAvailable(PlayerbotAI* botAI) { return new LightEnergyAvailableTrigger(botAI); }
     static Trigger* MediumEnergyAvailable(PlayerbotAI* botAI) { return new MediumEnergyAvailableTrigger(botAI); }
     static Trigger* HighEnergyAvailable(PlayerbotAI* botAI) { return new HighEnergyAvailableTrigger(botAI); }
     static Trigger* AlmostFullEnergyAvailable(PlayerbotAI* botAI) { return new EnergyAvailable(botAI, 90); }
@@ -363,7 +333,6 @@ private:
     static Trigger* TimerBG(PlayerbotAI* botAI) { return new TimerBGTrigger(botAI); }
     static Trigger* force_rebuff_pending(PlayerbotAI* botAI) { return new ForceRebuffPendingTrigger(botAI); }
     static Trigger* NoTarget(PlayerbotAI* botAI) { return new NoTargetTrigger(botAI); }
-    static Trigger* TargetInSight(PlayerbotAI* botAI) { return new TargetInSightTrigger(botAI); }
     static Trigger* not_dps_target_active(PlayerbotAI* botAI) { return new NotDpsTargetActiveTrigger(botAI); }
     static Trigger* not_dps_aoe_target_active(PlayerbotAI* botAI) { return new NotDpsAoeTargetActiveTrigger(botAI); }
     static Trigger* enemy_player_near(PlayerbotAI* botAI) { return new EnemyPlayerNear(botAI); }
@@ -381,8 +350,6 @@ private:
     {
         return new EnemyTooCloseForAutoShotTrigger(botAI);
     }
-    static Trigger* enemy_too_close_for_shoot(PlayerbotAI* botAI) { return new EnemyTooCloseForShootTrigger(botAI); }
-    static Trigger* enemy_too_close_for_melee(PlayerbotAI* botAI) { return new EnemyTooCloseForMeleeTrigger(botAI); }
     static Trigger* enemy_is_close(PlayerbotAI* botAI) { return new EnemyIsCloseTrigger(botAI); }
     static Trigger* enemy_within_melee(PlayerbotAI* botAI) { return new EnemyWithinMeleeTrigger(botAI); }
     static Trigger* enemy_fifteen_yards(PlayerbotAI* botAI)
@@ -407,7 +374,6 @@ private:
     }
     static Trigger* ComboPoints5Available(PlayerbotAI* botAI) { return new ComboPointsAvailableTrigger(botAI, 5); }
     static Trigger* ComboPoints4Available(PlayerbotAI* botAI) { return new ComboPointsAvailableTrigger(botAI, 4); }
-    static Trigger* ComboPoints3Available(PlayerbotAI* botAI) { return new ComboPointsAvailableTrigger(botAI, 3); }
     static Trigger* target_with_combo_points_almost_dead(PlayerbotAI* botAI)
     {
         // No time for two more strikes.
@@ -448,28 +414,18 @@ private:
     static Trigger* no_pet(PlayerbotAI* botAI) { return new NoPetTrigger(botAI); }
     static Trigger* has_pet(PlayerbotAI* botAI) { return new HasPetTrigger(botAI); }
     static Trigger* pet_attack(PlayerbotAI* botAI) { return new PetAttackTrigger(botAI); }
-    static Trigger* has_attackers(PlayerbotAI* botAI) { return new HasAttackersTrigger(botAI); }
     static Trigger* random_bot_update_trigger(PlayerbotAI* botAI) { return new RandomBotUpdateTrigger(botAI); }
-    static Trigger* no_non_bot_players_around(PlayerbotAI* botAI) { return new NoNonBotPlayersAroundTrigger(botAI); }
     static Trigger* new_player_nearby(PlayerbotAI* botAI) { return new NewPlayerNearbyTrigger(botAI); }
     static Trigger* bg_waiting(PlayerbotAI* botAI) { return new BgWaitingTrigger(botAI); }
     static Trigger* bg_active(PlayerbotAI* botAI) { return new BgActiveTrigger(botAI); }
     static Trigger* bg_invite_active(PlayerbotAI* botAI) { return new BgInviteActiveTrigger(botAI); }
-    static Trigger* inside_bg(PlayerbotAI* botAI) { return new InsideBGTrigger(botAI); }
-    static Trigger* player_has_no_flag(PlayerbotAI* botAI) { return new PlayerHasNoFlag(botAI); }
     static Trigger* fast_form_without_flag(PlayerbotAI* botAI) { return new FastFormWithoutFlag(botAI); }
     static Trigger* player_has_flag(PlayerbotAI* botAI) { return new PlayerHasFlag(botAI); }
-    static Trigger* team_has_flag(PlayerbotAI* botAI) { return new TeamHasFlag(botAI); }
-    static Trigger* enemy_team_has_flag(PlayerbotAI* botAI) { return new EnemyTeamHasFlag(botAI); }
     static Trigger* enemy_flagcarrier_near(PlayerbotAI* botAI) { return new EnemyFlagCarrierNear(botAI); }
     static Trigger* wsg_flag_state_changed(PlayerbotAI* botAI) { return new WsgFlagStateChanged(botAI); }
-    static Trigger* player_is_in_BATTLEGROUND(PlayerbotAI* botAI) { return new PlayerIsInBattleground(botAI); }
-    static Trigger* player_is_in_BATTLEGROUND_no_flag(PlayerbotAI* botAI) { return new PlayerIsInBattlegroundWithoutFlag(botAI); }
     static Trigger* mounted(PlayerbotAI* botAI) { return new IsMountedTrigger(botAI); }
     static Trigger* in_vehicle(PlayerbotAI* botAI) { return new InVehicleTrigger(botAI); }
-    static Trigger* vehicle_near(PlayerbotAI* botAI) { return new VehicleNearTrigger(botAI); }
     static Trigger* need_world_buff(PlayerbotAI* botAI) { return new NeedWorldBuffTrigger(botAI); }
-    static Trigger* falling(PlayerbotAI* botAI) { return new IsFallingTrigger(botAI); }
     static Trigger* falling_far(PlayerbotAI* botAI) { return new IsFallingFarTrigger(botAI); }
     static Trigger* move_stuck(PlayerbotAI* botAI) { return new MoveStuckTrigger(botAI); }
     static Trigger* move_long_stuck(PlayerbotAI* botAI) { return new MoveLongStuckTrigger(botAI); }
@@ -478,7 +434,6 @@ private:
     static Trigger* combat_standoff(PlayerbotAI* botAI) { return new CombatStandoffTrigger(botAI); }
     static Trigger* movement_loop_stuck(PlayerbotAI* botAI) { return new MovementLoopStuckTrigger(botAI); }
     static Trigger* combat_long_stuck(PlayerbotAI* botAI) { return new CombatLongStuckTrigger(botAI); }
-    static Trigger* player_wants_in_bg(PlayerbotAI* botAI) { return new PlayerWantsInBattlegroundTrigger(botAI); }
     static Trigger* petition_signed(PlayerbotAI* botAI) { return new PetitionTurnInTrigger(botAI); }
     static Trigger* buy_tabard(PlayerbotAI* botAI) { return new BuyTabardTrigger(botAI); }
     static Trigger* leave_large_guild(PlayerbotAI* botAI) { return new LeaveLargeGuildTrigger(botAI); }

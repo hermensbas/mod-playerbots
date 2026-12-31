@@ -46,9 +46,9 @@ public:
 
 private:
     bool IsLootTargetInRange();
-    Player* master;
-    ShapeshiftForm masterInShapeshiftForm;
-    ShapeshiftForm botInShapeshiftForm;
+    Player* master = nullptr;
+    ShapeshiftForm masterInShapeshiftForm = FORM_NONE;
+    ShapeshiftForm botInShapeshiftForm = FORM_NONE;
     static std::unordered_map<uint32, PreferredMountCache> mountCache;
     float CalculateDismountDistance() const;
     float CalculateMountDistance() const;

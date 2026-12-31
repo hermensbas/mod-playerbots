@@ -29,28 +29,12 @@ public:
     bool Calculate() override;
 };
 
-class IsNearLeaderValue : public BoolCalculatedValue
-{
-public:
-    IsNearLeaderValue(PlayerbotAI* botAI) : BoolCalculatedValue(botAI, "near leader") {}
-
-    bool Calculate() override;
-};
-
 class BoolANDValue : public BoolCalculatedValue, public Qualified
 {
 public:
     BoolANDValue(PlayerbotAI* botAI) : BoolCalculatedValue(botAI, "bool and") {}
 
     bool Calculate() override;
-};
-
-class GroupBoolCountValue : public Uint32CalculatedValue, public Qualified
-{
-public:
-    GroupBoolCountValue(PlayerbotAI* botAI) : Uint32CalculatedValue(botAI, "group count") {}
-
-    uint32 Calculate() override;
 };
 
 class GroupBoolANDValue : public BoolCalculatedValue, public Qualified
