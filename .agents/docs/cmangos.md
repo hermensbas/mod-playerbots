@@ -9,30 +9,30 @@ weights of the activities and the connection to AzerothCore follow mod-playerbot
 [design](design.md#two-references).
 
 Most classes have the same name on both sides, such as `CheckMountStateAction` or `ItemUsageValue`. Search for the name
-first. This table is for the others.
+first. This table is for the others. It gives a direction, it is not a fact: check it in the code of both sides.
 
 | Part | Theirs, in `playerbot/` | Ours, in `src/` |
 |---|---|---|
-| Engine | `strategy/Engine`, `Trigger`, `Value` ... | `Bot/Engine/` |
-| Actions, values | `strategy/actions/`, `strategy/values/` | `Ai/Base/Actions/`, `Ai/Base/Value/` |
-| Triggers, strategies | `strategy/triggers/`, `strategy/generic/` | `Ai/Base/Trigger/`, `Ai/Base/Strategy/` |
-| One class | `strategy/mage/` ... | `Ai/Class/Mage/` ... |
-| Active or paused | `PlayerbotAI::AllowActivity`, `GetPriorityType`, `RandomPlayerbotMgr::ScaleBotActivity` | `Bot/BotActivity` |
+| Engine | `strategy/Engine`, `Trigger`, `Value` ... | `Bot/Brain/Engine/` |
+| Actions, values | `strategy/actions/`, `strategy/values/` | In `Bot/`, in the folder of their topic |
+| Triggers, strategies | `strategy/triggers/`, `strategy/generic/` | The same |
+| One class | `strategy/mage/` ... | `Class/Mage/` ... |
+| Active or paused | `PlayerbotAI::AllowActivity`, `GetPriorityType`, `RandomPlayerbotMgr::ScaleBotActivity` | `Bot/Brain/BotActivity` |
 | **A journey** | `MovementAction::MoveTo2` | `MovementAction::JourneyTo`, in `MovementActionsTravel.cpp` |
 | One walk | `MovementAction::MoveTo` | The same, in `MovementActions.cpp` |
 | Ships | `MoveOnTransport`, `RideUpdate`, `UseTransport` | `HandleSpecialMovement`, `LeaveTransport` |
-| Flying | `MovementAction::FlyDirect` | The same, and `Mgr/Navigation/FlightPath` |
-| The path itself | The core: `PathFinder` | `Mgr/Navigation/BotPathGenerator` |
-| Positions | `WorldPosition`, `GuidPosition` | Both in `Mgr/Navigation/TravelMgr.h` |
-| Travel nodes | `TravelNode` | `Mgr/Navigation/TravelNode` |
-| **What a bot does all day** | `ChooseTravelTargetAction`, `TravelStrategy`, `TravelMgr` with its targets | `Ai/World/Rpg/`: `NewRpgBaseAction::RandomChangeStatus` and an action for each activity |
+| Flying | `MovementAction::FlyDirect` | The same, and `Bot/Movement/Path/FlightPath` |
+| The path itself | The core: `PathFinder` | `Bot/Movement/Path/BotPathGenerator` |
+| Positions | `WorldPosition`, `GuidPosition` | Both in `Bot/Movement/Travel/TravelMgr.h` |
+| Travel nodes | `TravelNode` | `Bot/Movement/Travel/TravelNode` |
+| **What a bot does all day** | `ChooseTravelTargetAction`, `TravelStrategy`, `TravelMgr` with its targets | `Bot/Activity/Rpg/`: `NewRpgBaseAction::RandomChangeStatus` and an action for each activity |
 | At an NPC | `RpgAction`, `RpgSubActions`, `RpgTriggers` | `NewRpgDoWanderNpc`, `NewRpgGoCity`, `NewRpgGoInnOrVillage` |
-| Fishing, gathering | `FishAction`, travel targets | `NewRpgGoFish`, `NewRpgDoGather` with `Mgr/GatherNode/` |
-| Guild orders | `GuildValues`, `Guild...Action` | `Mgr/Guild/GuildOrderMgr`, `NewRpgGuild` |
-| Auction house | `ahbot/`, `AhAction` | `Mgr/AuctionHouse/AhBot`, `Ai/Base/Actions/AuctionBuyAction` |
-| Language model | `PlayerbotLLMInterface` | `Mgr/AiChat/` |
+| Fishing, gathering | `FishAction`, travel targets | `NewRpgGoFish`, `NewRpgDoGather` with `GatherNodeMgr` |
+| Guild orders | `GuildValues`, `Guild...Action` | `Bot/Social/Guild/GuildOrderMgr`, `NewRpgGuild` |
+| Auction house | `ahbot/`, `AhAction` | `Bot/Item/Trade/`: `AhBot`, `AuctionBuyAction` |
+| Language model | `PlayerbotLLMInterface` | `Bot/Social/Chat/LlmClient` |
 | Settings | `AiPlayerbot.<Name>`, `sPlayerbotAIConfig.<name>` | `Playerbots.<Name>`, `sPlayerbotAIConfig.<Name>` |
-| Database | `PlayerbotDbStore` | `Db/PlayerbotRepository` |
+| Database | `PlayerbotDbStore` | `Repository/PlayerbotRepository` |
 
 ## How far the comparison is
 

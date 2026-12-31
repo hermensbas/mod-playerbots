@@ -1,6 +1,6 @@
 # The RPG: what a bot of the world does all day
 
-Code: `src/Ai/World/Rpg/`. Read [design.md](../design.md) first.
+Code: `src/Bot/Activity/Rpg/`. Read [design.md](../design.md) first.
 
 **Two references:** what a bot needs (the errands) and how it does its quests follow cmangos. How often it chooses each
 activity follows the weights of mod-playerbots. One errand is our own: a journey to a city only to buy a thing for a

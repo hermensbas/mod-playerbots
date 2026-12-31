@@ -76,7 +76,7 @@ Take the first one that fits.
 
 With way 3 and 4 the work is not done yet when the function returns. Do not read the result in the same turn.
 
-### The world thread: `src/Script/WorldThr/WorldThread`
+### The world thread: `src/Common/WorldThread`
 
 `WorldThread::Add` puts a function in a list with a lock. `WorldThread::Update` runs the list, once in each update of
 the world. An action begins with one line:

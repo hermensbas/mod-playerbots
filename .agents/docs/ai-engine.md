@@ -1,6 +1,6 @@
 # AI engine
 
-The Strategy-Trigger-Action engine under `src/Bot/Engine/`, used by everything in `src/Ai/`.
+The Strategy-Trigger-Action engine under `src/Bot/Brain/Engine/`, used by everything that a bot does.
 Read this before touching a strategy, action, trigger, value, multiplier, or `AiFactory.cpp`.
 
 ## How a bot ticks
@@ -16,7 +16,7 @@ Read this before touching a strategy, action, trigger, value, multiplier, or `Ai
 
 ## Relevance bands
 
-Declared in `src/Bot/Engine/Strategy/Strategy.h`:
+Declared in `src/Bot/Brain/Engine/Strategy.h`:
 
 | Band | Value | Use |
 |---|---|---|
@@ -66,16 +66,16 @@ by racing existing actions, and nothing at or above the pull sequence.
 Unregistered names compile but never run. Before finishing any strategy, action, or trigger
 change, confirm:
 
-- New action names are registered in `src/Ai/Base/ActionContext.h` (`creators["name"]`) or the
-  class's `src/Ai/Class/<Class>/<Class>AiObjectContext.cpp`.
-- New trigger names are registered in `src/Ai/Base/TriggerContext.h` or the class context; new
-  strategy names in `src/Ai/Base/StrategyContext.h` or the class context. `getName()` is unique.
+- New action names are registered in `src/Bot/Brain/Registry/ActionContext.h` (`creators["name"]`) or the
+  class's `src/Class/<Class>/<Class>AiObjectContext.cpp`.
+- New trigger names are registered in `TriggerContext.h` in the same folder or the class context; new
+  strategy names in `StrategyContext.h` or the class context. `getName()` is unique.
 - `AI_VALUE(type, "name")` has exactly the type of the value class, `uint8` is not `uint32`. With
   another type or an unknown name `GetValue` gives `nullptr`, and the server crashes. It compiles.
-- Chat-driven features are registered in `src/Ai/Base/ChatActionContext.h` and
+- Chat-driven features are registered in `src/Bot/Brain/Registry/ChatActionContext.h` and
   `ChatTriggerContext.h` and handled in `ChatCommandHandlerStrategy.cpp`.
 - Every `NextAction("...")`, `TriggerNode("...")`, and `engine->addStrategy("...")` matches a
-  registered creator exactly. Default strategy sets live in `src/Bot/Factory/AiFactory.cpp`;
+  registered creator exactly. Default strategy sets live in `src/Bot/Brain/AiFactory.cpp`;
   instance strategies are added and removed in balance by `ApplyInstanceStrategies()`.
 - A strategy that overrides `InitTriggers()` chains the parent's, or intentionally replaces it and
   says so.
