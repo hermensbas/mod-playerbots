@@ -39,7 +39,8 @@ bool DropQuestAction::Execute(Event event)
     PlayerbotChatHandler handler(master);
     uint32 entry = handler.extractQuestId(link);
 
-    // remove all quest entries for 'entry' from quest log
+    // Only a quest of the log, as in cmangos: a finished quest must not become open again.
+    bool dropped = false;
     for (uint8 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
     {
         uint32 logQuest = bot->GetQuestSlotQuestId(slot);
@@ -55,11 +56,12 @@ bool DropQuestAction::Execute(Event event)
             // we ignore unequippable quest items in this case, its' still be equipped
             bot->TakeQuestSourceItem(logQuest, false);
             entry = logQuest;
+            dropped = true;
             break;
         }
     }
 
-    if (!entry)
+    if (!dropped)
         return false;
 
     bot->RemoveRewardedQuest(entry);

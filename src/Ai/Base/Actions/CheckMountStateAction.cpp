@@ -309,11 +309,8 @@ bool CheckMountStateAction::isUseful()
     master = !isFarFromPlayer && botAI->IsSafe(player) ? player : nullptr;
 
     // Get shapeshift states, only applicable when there's a master
-    if (player)
-    {
-        botInShapeshiftForm = bot->GetShapeshiftForm();
-        masterInShapeshiftForm = master ? master->GetShapeshiftForm() : FORM_NONE;
-    }
+    botInShapeshiftForm = player ? bot->GetShapeshiftForm() : FORM_NONE;
+    masterInShapeshiftForm = master ? master->GetShapeshiftForm() : FORM_NONE;
 
     // Not useful when in combat and not currently mounted / travel formed
     if ((bot->IsInCombat() || botAI->GetState() == BOT_STATE_COMBAT) &&

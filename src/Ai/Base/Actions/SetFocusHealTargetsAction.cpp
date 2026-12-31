@@ -8,6 +8,7 @@
 #include "ObjectAccessor.h"
 #include "PlayerbotTextMgr.h"
 #include "Playerbots.h"
+#include "StringFormat.h"
 #include <algorithm>
 #include <cctype>
 
@@ -126,7 +127,7 @@ bool SetFocusHealTargetsAction::Execute(Event event)
         std::string targetName;
         std::stringstream ss(param);
         while (std::getline(ss, targetName, ','))
-            targetNames.push_back(targetName);
+            targetNames.push_back(Acore::String::Trim(targetName));
     }
     else
         targetNames.push_back(param);

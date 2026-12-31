@@ -45,18 +45,20 @@ bool CannotDie(Creature* creature)
                                 script.action.invincHP.minHP == 1; });
 }
 
-// By Tame Beast (cmangos), and here also by the rods for the quests of a hunter.
+// cmangos: nobody attacks a beast that a hunter tames.
 bool IsBeingTamed(Creature const* creature)
 {
     auto const& effects = creature->GetAuraEffectsByType(SPELL_AURA_DUMMY);
-    return std::any_of(effects.begin(), effects.end(),
-                       [](AuraEffect const* effect)
-                       {
-                           std::string_view const name = effect->GetSpellInfo()->SpellName[LOCALE_enUS];
-                           return name.starts_with("Tame ");
-                       });
+    return std::any_of(effects.begin(), effects.end(), [](AuraEffect const* effect)
+                       { return AttackersValue::IsTamingSpell(effect->GetSpellInfo()); });
 }
 }  // namespace
+
+bool AttackersValue::IsTamingSpell(SpellInfo const* spellInfo)
+{
+    std::string_view const name = spellInfo->SpellName[LOCALE_enUS];
+    return name.starts_with("Tame ");
+}
 
 GuidVector AttackersValue::Calculate()
 {

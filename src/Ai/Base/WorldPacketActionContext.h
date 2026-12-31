@@ -37,10 +37,8 @@
 #include "RememberTaxiAction.h"
 #include "ReviveFromCorpseAction.h"
 #include "RewardAction.h"
-#include "SecurityCheckAction.h"
 #include "SeeSpellAction.h"
 #include "TalkToQuestGiverAction.h"
-#include "TellCastFailedAction.h"
 #include "TellMasterAction.h"
 #include "TradeStatusAction.h"
 #include "TradeStatusExtendedAction.h"
@@ -55,7 +53,6 @@ public:
     {
         creators["accept invitation"] = &WorldPacketActionContext::accept_invitation;
         creators["give leader in dungeon"] = &WorldPacketActionContext::give_leader_in_dungeon;
-        creators["leader"] = &WorldPacketActionContext::pass_leadership_to_master;
         creators["buy failed"] = &WorldPacketActionContext::buy_failed;
         creators["accept summon"] = &WorldPacketActionContext::accept_summon;
         creators["tell cannot equip"] = &WorldPacketActionContext::tell_cannot_equip;
@@ -84,7 +81,6 @@ public:
         creators["accept quest share"] = &WorldPacketActionContext::accept_quest_share;
         creators["quest details"] = &WorldPacketActionContext::quest_details;
         creators["quest update add kill"] = &WorldPacketActionContext::quest_update_add_kill;
-        creators["quest update add item"] = &WorldPacketActionContext::quest_update_add_item;
         creators["quest update failed"] = &WorldPacketActionContext::quest_update_failed;
         creators["quest update failed timer"] = &WorldPacketActionContext::quest_update_failed_timer;
         creators["quest update complete"] = &WorldPacketActionContext::quest_update_complete;
@@ -92,14 +88,12 @@ public:
         creators["quest item push result"] = &WorldPacketActionContext::quest_item_push_result;
 
         creators["party command"] = &WorldPacketActionContext::party_command;
-        creators["tell cast failed"] = &WorldPacketActionContext::tell_cast_failed;
         creators["accept duel"] = &WorldPacketActionContext::accept_duel;
         creators["ready check"] = &WorldPacketActionContext::ready_check;
         creators["ready check finished"] = &WorldPacketActionContext::ready_check_finished;
         creators["force rebuff"] = &WorldPacketActionContext::force_rebuff;
         creators["ready reply"] = &WorldPacketActionContext::ready_reply;
         creators["uninvite"] = &WorldPacketActionContext::uninvite;
-        creators["security check"] = &WorldPacketActionContext::security_check;
         creators["guild accept"] = &WorldPacketActionContext::guild_accept;
         creators["inventory change failure"] = &WorldPacketActionContext::inventory_change_failure;
         creators["bg status check"] = &WorldPacketActionContext::bg_status_check;
@@ -122,12 +116,10 @@ public:
 private:
     static Action* inventory_change_failure(PlayerbotAI* botAI) { return new InventoryChangeFailureAction(botAI); }
     static Action* guild_accept(PlayerbotAI* botAI) { return new GuildAcceptAction(botAI); }
-    static Action* security_check(PlayerbotAI* botAI) { return new SecurityCheckAction(botAI); }
     static Action* uninvite(PlayerbotAI* botAI) { return new UninviteAction(botAI); }
     static Action* ready_check_finished(PlayerbotAI* botAI) { return new FinishReadyCheckAction(botAI); }
     static Action* ready_check(PlayerbotAI* botAI) { return new ReadyCheckAction(botAI); }
     static Action* accept_duel(PlayerbotAI* botAI) { return new AcceptDuelAction(botAI); }
-    static Action* tell_cast_failed(PlayerbotAI* botAI) { return new TellCastFailedAction(botAI); }
     static Action* force_rebuff(PlayerbotAI* botAI) { return new ForceRebuffAction(botAI); }
     static Action* ready_reply(PlayerbotAI* botAI) { return new ReadyReplyAction(botAI); }
     static Action* party_command(PlayerbotAI* botAI) { return new PartyCommandAction(botAI); }
@@ -145,7 +137,6 @@ private:
     static Action* revive_from_corpse(PlayerbotAI* botAI) { return new ReviveFromCorpseAction(botAI); }
     static Action* accept_invitation(PlayerbotAI* botAI) { return new AcceptInvitationAction(botAI); }
     static Action* give_leader_in_dungeon(PlayerbotAI* botAI) { return new GiveLeaderAction(botAI, "I don't know this dungeon, lead the way!"); }
-    static Action* pass_leadership_to_master(PlayerbotAI* botAI) { return new PassLeadershipToMasterAction(botAI); }
     static Action* buy_failed(PlayerbotAI* botAI) { return new BuyFailedAction(botAI); }
     static Action* accept_summon(PlayerbotAI* botAI) { return new AcceptSummonAction(botAI); }
     static Action* tell_cannot_equip(PlayerbotAI* botAI) { return new InventoryChangeFailureAction(botAI); }
@@ -155,7 +146,6 @@ private:
 
     // quest
     static Action* quest_update_add_kill(PlayerbotAI* botAI) { return new QuestUpdateAddKillAction(botAI); }
-    static Action* quest_update_add_item(PlayerbotAI* botAI) { return new QuestUpdateAddItemAction(botAI); }
     static Action* quest_update_failed(PlayerbotAI* botAI) { return new QuestUpdateFailedAction(botAI); }
     static Action* quest_update_failed_timer(PlayerbotAI* botAI) { return new QuestUpdateFailedTimerAction(botAI); }
     static Action* quest_update_complete(PlayerbotAI* botAI) { return new QuestUpdateCompleteAction(botAI); }

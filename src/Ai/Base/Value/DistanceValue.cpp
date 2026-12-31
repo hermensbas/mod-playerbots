@@ -104,13 +104,3 @@ float FollowDistanceValue::Calculate()
     WorldLocation const place = AI_VALUE(Formation*, "formation")->GetLocation();
     return Formation::IsNullLocation(place) ? bot->GetExactDist(leader) : bot->GetExactDist(&place);
 }
-
-bool InsideTargetValue::Calculate()
-{
-    Unit* target = AI_VALUE(Unit*, qualifier);
-    if (!target || !target->IsInWorld() || target == botAI->GetBot())
-        return false;
-
-    float dist = ServerFacade::instance().GetDistance2d(botAI->GetBot(), target->GetPositionX(), target->GetPositionY());
-    return ServerFacade::instance().IsDistanceLessThan(dist, target->GetCombatReach());
-}

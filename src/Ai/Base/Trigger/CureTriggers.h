@@ -24,9 +24,6 @@ public:
     bool IsActive() override;
 
 protected:
-    // A healer first saves the one who is almost dead.
-    bool MustHealFirst(uint32 health);
-
     uint32 dispelType;
 };
 

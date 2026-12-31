@@ -37,19 +37,6 @@ bool IsFollowingPartyValue::Calculate()
     return false;
 };
 
-bool IsNearLeaderValue::Calculate()
-{
-    Player* groupLeader = botAI->GetGroupLeader();
-
-    if (!groupLeader)
-        return false;
-
-    if (groupLeader == bot)
-        return true;
-
-    return ServerFacade::instance().GetDistance2d(bot, botAI->GetGroupLeader()) < sPlayerbotAIConfig.SightDistance;
-}
-
 bool BoolANDValue::Calculate()
 {
     std::vector<std::string> values = split(getQualifier(), ',');
@@ -62,24 +49,6 @@ bool BoolANDValue::Calculate()
 
     return true;
 }
-
-uint32 GroupBoolCountValue::Calculate()
-{
-    uint32 count = 0;
-
-    for (ObjectGuid guid : AI_VALUE(GuidVector, "group members"))
-    {
-        Player* player = ObjectAccessor::FindPlayer(guid);
-
-        if (!botAI->IsSafe(player) || !GET_PLAYERBOT_AI(player))
-            continue;
-
-        if (PAI_VALUE2(bool, "and", getQualifier()))
-            ++count;
-    }
-
-    return count;
-};
 
 bool GroupBoolANDValue::Calculate()
 {

@@ -33,7 +33,6 @@ public:
         creators["trade status"] = &WorldPacketTriggerContext::trade_status;
         creators["trade status extended"] = &WorldPacketTriggerContext::trade_status_extended;
         creators["loot response"] = &WorldPacketTriggerContext::loot_response;
-        creators["out of react range"] = &WorldPacketTriggerContext::out_of_react_range;
 
         // quest
         creators["complete quest"] = &WorldPacketTriggerContext::complete_quest;
@@ -42,7 +41,6 @@ public:
         creators["quest share"] = &WorldPacketTriggerContext::quest_share;
         creators["quest details"] = &WorldPacketTriggerContext::quest_details;
         creators["quest update add kill"] = &WorldPacketTriggerContext::quest_update_add_kill;
-        creators["quest update add item"] = &WorldPacketTriggerContext::quest_update_add_item;
         creators["quest update failed"] = &WorldPacketTriggerContext::quest_update_failed;
         creators["quest update failed timer"] = &WorldPacketTriggerContext::quest_update_failed_timer;
         creators["quest update complete"] = &WorldPacketTriggerContext::quest_update_complete;
@@ -52,16 +50,13 @@ public:
         creators["loot roll won"] = &WorldPacketTriggerContext::loot_roll_won;
         creators["party command"] = &WorldPacketTriggerContext::party_command;
         creators["taxi done"] = &WorldPacketTriggerContext::taxi_done;
-        creators["cast failed"] = &WorldPacketTriggerContext::cast_failed;
         creators["duel requested"] = &WorldPacketTriggerContext::duel_requested;
         creators["ready check"] = &WorldPacketTriggerContext::ready_check;
         creators["ready check finished"] = &WorldPacketTriggerContext::ready_check_finished;
         creators["uninvite"] = &WorldPacketTriggerContext::uninvite;
         creators["uninvite guid"] = &WorldPacketTriggerContext::uninvite_guid;
-        creators["lfg join"] = &WorldPacketTriggerContext::lfg_update;
         creators["lfg proposal"] = &WorldPacketTriggerContext::lfg_proposal;
         creators["lfg role check"] = &WorldPacketTriggerContext::lfg_role_check;
-        creators["lfg leave"] = &WorldPacketTriggerContext::lfg_leave;
         creators["guild invite"] = &WorldPacketTriggerContext::guild_invite;
         creators["petition offer"] = &WorldPacketTriggerContext::petition_offer;
         creators["lfg teleport"] = &WorldPacketTriggerContext::lfg_teleport;
@@ -76,7 +71,6 @@ public:
         creators["receive emote"] = &WorldPacketTriggerContext::receive_emote;
         creators["receive text emote"] = &WorldPacketTriggerContext::receive_text_emote;
         creators["arena team invite"] = &WorldPacketTriggerContext::arena_team_invite;
-        creators["group destroyed"] = &WorldPacketTriggerContext::group_destroyed;
         creators["group list"] = &WorldPacketTriggerContext::group_list;
     }
 
@@ -85,16 +79,13 @@ private:
     static Trigger* guild_invite(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "guild invite"); }
     static Trigger* lfg_teleport(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "lfg teleport"); }
     static Trigger* lfg_boot_vote(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "lfg boot vote"); }
-    static Trigger* lfg_leave(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "lfg leave"); }
     static Trigger* lfg_proposal(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "lfg proposal"); }
     static Trigger* lfg_role_check(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "lfg role check"); }
-    static Trigger* lfg_update(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "lfg join"); }
     static Trigger* uninvite(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "uninvite"); }
     static Trigger* uninvite_guid(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "uninvite guid"); }
     static Trigger* ready_check_finished(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "ready check finished"); }
     static Trigger* ready_check(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "ready check"); }
     static Trigger* duel_requested(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "duel requested"); }
-    static Trigger* cast_failed(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "cast failed"); }
     static Trigger* taxi_done(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "taxi done"); }
     static Trigger* party_command(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "party command"); }
     static Trigger* item_push_result(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "item push result"); }
@@ -102,7 +93,6 @@ private:
 
     // quest
     static Trigger* quest_update_add_kill(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "quest update add kill"); }
-    static Trigger* quest_update_add_item(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "quest update add item"); }
     static Trigger* quest_update_failed(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "quest update failed"); }
     static Trigger* quest_update_failed_timer(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "quest update failed timer"); }
     static Trigger* quest_update_complete(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "quest update complete"); }
@@ -113,7 +103,6 @@ private:
     static Trigger* quest_details(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "quest details"); }
     static Trigger* questgiver_quest_details(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "questgiver quest details"); }
 
-    static Trigger* out_of_react_range(PlayerbotAI* botAI) { return new OutOfReactRangeTrigger(botAI); }
     static Trigger* loot_response(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "loot response"); }
     static Trigger* trade_status(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "trade status"); }
     static Trigger* trade_status_extended(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "trade status extended"); }
@@ -140,7 +129,6 @@ private:
     static Trigger* receive_emote(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "receive emote"); }
     static Trigger* receive_text_emote(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "receive text emote"); }
     static Trigger* arena_team_invite(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "arena team invite"); }
-    static Trigger* group_destroyed(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "group destroyed"); }
     static Trigger* group_list(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "group list"); }
 };
 

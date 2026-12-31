@@ -5,6 +5,7 @@
  */
 
 #include "RtiTriggers.h"
+#include "AttackersValue.h"
 #include "Playerbots.h"
 
 bool NoRtiTrigger::IsActive()
@@ -30,6 +31,10 @@ bool RtiCcTrigger::IsActive()
 
     Unit* rtiCcTarget = AI_VALUE(Unit*, "rti cc target");
     if (!rtiCcTarget)
+        return false;
+
+    // Not again while the spell works, and not on the sheep of a mage.
+    if (AttackersValue::IsCrowdControlled(rtiCcTarget) || botAI->HasAura(getName(), rtiCcTarget))
         return false;
 
     Unit* ccTarget = AI_VALUE2(Unit*, "cc target", getName());

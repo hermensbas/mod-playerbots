@@ -48,13 +48,26 @@ protected:
 class PartyMemberToProtect : public PartyMemberValue
 {
 public:
-    PartyMemberToProtect(PlayerbotAI* botAI, std::string const name = "party member to protect")
-        : PartyMemberValue(botAI, name)
+    PartyMemberToProtect(PlayerbotAI* botAI, std::string const name = "party member to protect", bool withTank = false)
+        : PartyMemberValue(botAI, name), withTank(withTank)
     {
     }
 
 protected:
     Unit* Calculate() override;
+
+private:
+    bool withTank;
+};
+
+/// For a spell that does not take the enemies away from a tank.
+class PartyMemberOrTankToProtect : public PartyMemberToProtect
+{
+public:
+    PartyMemberOrTankToProtect(PlayerbotAI* botAI)
+        : PartyMemberToProtect(botAI, "party member or tank to protect", true)
+    {
+    }
 };
 
 class HealerLowMana : public PartyMemberValue

@@ -33,14 +33,4 @@ private:
     static constexpr int32 CHECK_INTERVAL = 500;
 };
 
-class InsideTargetValue : public BoolCalculatedValue, public Qualified
-{
-public:
-    InsideTargetValue(PlayerbotAI* botAI, std::string const name = "inside target") : BoolCalculatedValue(botAI, name)
-    {
-    }
-
-    bool Calculate() override;
-};
-
 #endif

@@ -46,6 +46,22 @@ namespace ai::buff
         return false;
     }
 
+    bool IsOutranked(Unit* caster, Unit* target, SpellInfo const* spell)
+    {
+        uint8 auraMask = 0;
+        for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+            if (spell->Effects[i].IsAura())
+                auraMask |= 1 << i;
+
+        for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+            if ((auraMask & (1 << i)) &&
+                !target->IsHighestExclusiveAuraEffect(spell, spell->Effects[i].ApplyAuraName,
+                                                      spell->Effects[i].CalcValue(caster), auraMask))
+                return true;
+
+        return false;
+    }
+
     bool BuffBelowRefreshTarget(PlayerbotAI* botAI, Aura* aura, uint32 baseBeforeDuration)
     {
         if (!aura)

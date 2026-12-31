@@ -178,12 +178,6 @@ bool HighManaTrigger::IsActive()
            AI_VALUE2(uint8, "mana", "self target") < sPlayerbotAIConfig.HighMana;
 }
 
-bool AlmostFullManaTrigger::IsActive()
-{
-    return AI_VALUE2(bool, "has mana", "self target") &&
-           AI_VALUE2(uint8, "mana", "self target") > 85;
-}
-
 bool EnoughManaTrigger::IsActive()
 {
     return AI_VALUE2(bool, "has mana", "self target") &&
@@ -226,6 +220,15 @@ bool BuffTrigger::IsActive()
 
     Aura* aura = botAI->GetAura(spell, target, checkIsOwner, checkDuration);
     return ai::buff::BuffBelowRefreshTarget(botAI, aura, beforeDuration);
+}
+
+bool HighestBuffTrigger::IsActive()
+{
+    if (!BuffTrigger::IsActive())
+        return false;
+
+    SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(AI_VALUE2(uint32, "spell id", spell));
+    return spellInfo && !ai::buff::IsOutranked(bot, bot, spellInfo);
 }
 
 Value<Unit*>* BuffOnPartyTrigger::GetTargetValue()
@@ -364,14 +367,20 @@ bool AoeTrigger::IsActive()
     if (!current_target)
         return false;
 
-    return HasEnoughAoeTargets(botAI, current_target->GetPosition(), range, static_cast<uint32>(amount));
+    if (!HasEnoughAoeTargets(botAI, current_target->GetPosition(), range, static_cast<uint32>(amount)))
+        return false;
+
+    // Some of the attacks hit around the target, and some around the bot.
+    return !_hurts || (!IsSleeperNear(botAI, current_target->GetPosition(), range) &&
+                       (!bot->IsWithinMeleeRange(current_target) || !IsSleeperNear(botAI, bot->GetPosition(), range)));
 }
 
 bool MeleeMediumAoeTrigger::IsActive()
 {
     constexpr float RANGE = 10.0f;
     constexpr uint32 MIN_ENEMIES = 3;
-    return HasEnoughAoeTargets(botAI, bot->GetPosition(), RANGE, MIN_ENEMIES);
+    return HasEnoughAoeTargets(botAI, bot->GetPosition(), RANGE, MIN_ENEMIES) &&
+           !IsSleeperNear(botAI, bot->GetPosition(), RANGE);
 }
 
 bool NoFoodTrigger::IsActive()
@@ -391,8 +400,6 @@ bool NoDrinkTrigger::IsActive()
 
     return AI_VALUE2(std::vector<Item*>, "inventory items", "conjured water").empty();
 }
-
-bool TargetInSightTrigger::IsActive() { return AI_VALUE(Unit*, "grind target"); }
 
 // A player is held also when he is nearly dead: then he runs away.
 bool SnareTargetTrigger::IsActive()
@@ -836,8 +843,6 @@ bool NotDpsAoeTargetActiveTrigger::IsActive()
     return dps && target != dps;
 }
 
-bool IsSwimmingTrigger::IsActive() { return AI_VALUE2(bool, "swimming", "self target"); }
-
 bool HasItemForSpellTrigger::IsActive()
 {
     std::string const spell = getName();
@@ -860,16 +865,6 @@ Value<Unit*>* InterruptEnemyHealerTrigger::GetTargetValue()
 bool RandomBotUpdateTrigger::IsActive()
 {
     return RandomTrigger::IsActive() && AI_VALUE(bool, "random bot update");
-}
-
-bool NoNonBotPlayersAroundTrigger::IsActive()
-{
-    return !botAI->HasPlayerNearby();
-    /*if (!bot->InBattleground())
-        return AI_VALUE(GuidVector, "nearest non bot players").empty();
-
-    return false;
-    */
 }
 
 bool NewPlayerNearbyTrigger::IsActive() { return AI_VALUE(ObjectGuid, "new player nearby"); }
@@ -921,8 +916,6 @@ bool CorpseNearTrigger::IsActive()
     return bot->GetCorpse() && bot->GetCorpse()->IsWithinDistInMap(bot, CORPSE_RECLAIM_RADIUS, true);
 }
 
-bool IsFallingTrigger::IsActive() { return bot->HasUnitMovementFlag(MOVEMENTFLAG_FALLING); }
-
 bool IsFallingFarTrigger::IsActive() { return bot->HasUnitMovementFlag(MOVEMENTFLAG_FALLING_FAR); }
 
 bool AreaDebuffDuringCastTrigger::IsActive()
@@ -940,13 +933,16 @@ bool CriticalHealthDuringCastTrigger::IsActive()
             (!bot->GetLastPotionId() && UseItemAction::FindReadyItem(botAI, "healing potion")));
 }
 
-bool HasAreaDebuffTrigger::IsActive() { return AI_VALUE2(bool, "has area debuff", "self target"); }
-
 Value<Unit*>* BuffOnMainTankTrigger::GetTargetValue() { return context->GetValue<Unit*>("main tank", spell); }
 
 bool AmmoCountTrigger::IsActive()
 {
     return !botAI->HasUsableAmmo();
+}
+
+bool WeaponWithoutAmmoTrigger::IsActive()
+{
+    return bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_RANGED) && !botAI->HasUsableAmmo();
 }
 
 bool SpellForChosenMemberTrigger::IsActive() { return CastOnChosenMemberAction::FindSpell(botAI).target != nullptr; }

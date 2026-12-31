@@ -151,11 +151,6 @@ GuidVector FindGameObjectGuidsAround(
 // These marking functions do not allow the player to change the icon during the encounter.
 bool MarkTargetWithIcon(Player* bot, Unit* target, uint8 iconId);
 bool MarkTargetWithSkull(Player* bot, Unit* target);
-bool MarkTargetWithSquare(Player* bot, Unit* target);
-bool MarkTargetWithStar(Player* bot, Unit* target);
-bool MarkTargetWithCircle(Player* bot, Unit* target);
-bool MarkTargetWithDiamond(Player* bot, Unit* target);
-bool MarkTargetWithTriangle(Player* bot, Unit* target);
 bool MarkTargetWithCross(Player* bot, Unit* target);
 bool MarkTargetWithMoon(Player* bot, Unit* target);
 // For bots to set their RTI attack target to the specified icon.

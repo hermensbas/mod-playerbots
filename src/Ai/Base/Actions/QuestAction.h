@@ -57,13 +57,6 @@ public:
     bool Execute(Event event) override;
 };
 
-class QuestUpdateAddItemAction : public Action
-{
-public:
-    QuestUpdateAddItemAction(PlayerbotAI* botAI) : Action(botAI, "quest update add item") {}
-    bool Execute(Event event) override;
-};
-
 class QuestUpdateFailedAction : public Action
 {
 public:

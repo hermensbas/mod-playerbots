@@ -20,7 +20,6 @@ public:
     bool Execute(Event event) override;
 
 private:
-    void GiveXP(uint32 xp, Unit* victim);
 };
 
 #endif

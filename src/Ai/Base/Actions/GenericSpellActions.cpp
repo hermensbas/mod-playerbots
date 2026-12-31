@@ -202,15 +202,6 @@ bool CastSpellAction::isUseful()
     if (botAI->IsInVehicle() && !botAI->IsInVehicle(false, false, true))
         return false;
 
-    if (spell == "mount" && !bot->IsMounted() && !bot->IsInCombat())
-        return true;
-
-    if (spell == "mount" && bot->IsInCombat())
-    {
-        bot->Dismount();
-        return false;
-    }
-
     Unit* spellTarget = GetTarget();
     if (!spellTarget || !spellTarget->IsInWorld() || spellTarget->GetMapId() != bot->GetMapId())
         return false;
@@ -245,18 +236,6 @@ bool CastSpellAction::isPossible()
         return false;
     }
 
-    if (spell == "mount" && !bot->IsMounted() && !bot->IsInCombat())
-        return true;
-
-    if (spell == "mount" && bot->IsInCombat())
-    {
-        if (!sPlayerbotAIConfig.LogInGroupOnly || (bot->GetGroup() && botAI->HasGameClientMaster()))
-            LOG_DEBUG("playerbots", "Can cast spell failed. Mount. - bot name: {}", bot->GetName());
-
-        bot->Dismount();
-        return false;
-    }
-
     // Spell* currentSpell = bot->GetCurrentSpell(CURRENT_GENERIC_SPELL); //not used, line marked for removal.
     return botAI->CanCastSpell(spell, GetTarget());
 }
@@ -273,6 +252,10 @@ bool CastSpellAction::HasToComeCloser()
     if (!target || target == bot || (!isForMember && target != AI_VALUE(Unit*, "current target")))
         return false;
 
+    // A healer in a group stays where it is. In cmangos it judges only an enemy that is close already.
+    if (!isForMember && bot->GetGroup() && PlayerbotAI::IsHeal(bot))
+        return false;
+
     float const reach = botAI->GetSpellReach(spell, target);
     if (reach <= 0.0f || (bot->IsWithinCombatRange(target, reach) && !AttackersValue::IsOutOfSight(target, bot)))
         return false;
@@ -280,7 +263,7 @@ bool CastSpellAction::HasToComeCloser()
     // Not for a spell that it cannot cast there.
     uint32 const spellId = AI_VALUE2(uint32, "spell id", spell);
     SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
-    return !bot->IsNonMeleeSpellCast(false) && !bot->GetSpellHistory()->HasCooldown(spellId) &&
+    return !bot->IsNonMeleeSpellCast(false, false, true) && !bot->GetSpellHistory()->HasCooldown(spellId) &&
            (spellInfo->PowerType >= MAX_POWERS ||
             spellInfo->CalcPowerCost(bot, spellInfo->GetSchoolMask()) <= int32(bot->GetPower(Powers(spellInfo->PowerType))));
 }
@@ -638,7 +621,8 @@ bool TrinketAction::UseTrinket(Item* item)
     if (bot->HasStealthAura())
         return false;
 
-    if (bot->CanUseItem(item) != EQUIP_ERR_OK || bot->IsNonMeleeSpellCast(true))
+    // Auto Shot and the shot of a wand count as a cast all the time, unless they are left out.
+    if (bot->CanUseItem(item) != EQUIP_ERR_OK || bot->IsNonMeleeSpellCast(true, false, true))
         return false;
 
     uint8 bagIndex = item->GetBagSlot();

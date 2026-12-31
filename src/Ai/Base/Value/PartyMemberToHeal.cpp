@@ -260,6 +260,7 @@ Unit* PartyMemberToProtect::Calculate()
         return nullptr;
 
     constexpr float protectHealthPct = 30.0f;
+    constexpr float protectTankHealthPct = 25.0f;  // cmangos
     MinValueCalculator calc(protectHealthPct);
 
     for (GroupReference* gref = group->GetFirstMember(); gref; gref = gref->next())
@@ -275,7 +276,7 @@ Unit* PartyMemberToProtect::Calculate()
 
         float health = player->GetHealthPct();
         if (health < calc.minValue && player->IsInMap(bot) && !player->getAttackers().empty() &&
-            !PlayerbotAI::IsTank(player) && Check(player))
+            (!PlayerbotAI::IsTank(player) || (withTank && health <= protectTankHealthPct)) && Check(player))
             calc.probe(health, player);
     }
 

@@ -15,6 +15,7 @@ class Aura;
 class Group;
 class Player;
 class PlayerbotAI;
+class SpellInfo;
 class Unit;
 enum class AutoPartyBuffMode : uint8;
 
@@ -45,6 +46,10 @@ bool ShouldDeferPartyBuffEvaluationForRecentLogin(
     std::string const& spell);
 
 bool HasRequiredReagents(Player* bot, uint32 spellId);
+
+// Whether the target has a stronger buff of the same kind from another spell (Battle Shout and Blessing of Might). The
+// core refuses the new one then, but for an area spell it says so only after the cast.
+bool IsOutranked(Unit* caster, Unit* target, SpellInfo const* spell);
 
 void ClearMissingBuffReagentNotice(PlayerbotAI* botAI, std::string const& groupName);
 

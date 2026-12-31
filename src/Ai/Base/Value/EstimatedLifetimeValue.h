@@ -20,15 +20,6 @@ class Unit;
 // away and gets heals from others.
 bool LivesLongEnough(PlayerbotAI* botAI, Unit* target, float seconds);
 
-class EstimatedLifetimeValue : public FloatCalculatedValue, public Qualified
-{
-public:
-    EstimatedLifetimeValue(PlayerbotAI* botAI) : FloatCalculatedValue(botAI, "estimated lifetime") {}
-
-public:
-    float Calculate() override;
-};
-
 class EstimatedGroupDpsValue : public FloatCalculatedValue
 {
 public:
