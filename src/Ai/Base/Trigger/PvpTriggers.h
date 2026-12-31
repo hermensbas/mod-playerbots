@@ -27,14 +27,6 @@ public:
     bool IsActive() override;
 };
 
-class PlayerHasNoFlag : public Trigger
-{
-public:
-    PlayerHasNoFlag(PlayerbotAI* botAI) : Trigger(botAI, "player has no flag") {}
-
-    bool IsActive() override;
-};
-
 // The bot ran with the flag, and is still in the form for it. It cannot cast in there.
 class FastFormWithoutFlag : public Trigger
 {
@@ -53,6 +45,9 @@ public:
 
     bool IsActive() override;
     static bool IsCapturingFlag(Player* bot);
+    // Also next to the own flag stand, where IsCapturingFlag says no. The core takes the flag from a player that gets
+    // immune or invisible.
+    static bool CarriesFlag(Player* bot);
 };
 
 class EnemyFlagCarrierNear : public Trigger
@@ -106,30 +101,6 @@ private:
     bool _markerValid = false;
 };
 
-class TeamHasFlag : public Trigger
-{
-public:
-    TeamHasFlag(PlayerbotAI* botAI) : Trigger(botAI, "team has flag") {}
-
-    bool IsActive() override;
-};
-
-class EnemyTeamHasFlag : public Trigger
-{
-public:
-    EnemyTeamHasFlag(PlayerbotAI* botAI) : Trigger(botAI, "enemy team has flag") {}
-
-    bool IsActive() override;
-};
-
-class PlayerIsInBattleground : public Trigger
-{
-public:
-    PlayerIsInBattleground(PlayerbotAI* botAI) : Trigger(botAI, "in Battleground") {}
-
-    bool IsActive() override;
-};
-
 class BgWaitingTrigger : public Trigger
 {
 public:
@@ -150,37 +121,6 @@ class BgInviteActiveTrigger : public Trigger
 {
 public:
     BgInviteActiveTrigger(PlayerbotAI* botAI) : Trigger(botAI, "bg invite active", 10) {}
-
-    bool IsActive() override;
-};
-
-class InsideBGTrigger : public Trigger
-{
-public:
-    InsideBGTrigger(PlayerbotAI* botAI) : Trigger(botAI, "inside bg", 1) {}
-
-    bool IsActive() override;
-};
-class PlayerIsInBattlegroundWithoutFlag : public Trigger
-{
-public:
-    PlayerIsInBattlegroundWithoutFlag(PlayerbotAI* botAI) : Trigger(botAI, "in Battleground without flag") {}
-
-    bool IsActive() override;
-};
-
-class PlayerWantsInBattlegroundTrigger : public Trigger
-{
-public:
-    PlayerWantsInBattlegroundTrigger(PlayerbotAI* botAI) : Trigger(botAI, "wants in bg") {}
-
-    bool IsActive() override;
-};
-
-class VehicleNearTrigger : public Trigger
-{
-public:
-    VehicleNearTrigger(PlayerbotAI* botAI) : Trigger(botAI, "vehicle near", 10) {}
 
     bool IsActive() override;
 };

@@ -78,23 +78,6 @@ public:
     BgRoleValue(PlayerbotAI* botAI) : ManualSetValue<uint32>(botAI, 0, "bg role") {}
 };
 
-class BgMastersValue : public SingleCalculatedValue<std::vector<CreatureData const*>>, public Qualified
-{
-public:
-    BgMastersValue(PlayerbotAI* botAI) : SingleCalculatedValue<std::vector<CreatureData const*>>(botAI, "bg masters") {}
-
-    std::vector<CreatureData const*> Calculate() override;
-};
-
-class BgMasterValue : public CDPairCalculatedValue, public Qualified
-{
-public:
-    BgMasterValue(PlayerbotAI* botAI) : CDPairCalculatedValue(botAI, "bg master", 60) {}
-
-    CreatureData const* Calculate() override;
-    CreatureData const* NearestBm(bool allowDead = true);
-};
-
 class FlagCarrierValue : public UnitCalculatedValue
 {
 public:
