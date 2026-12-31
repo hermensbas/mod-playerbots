@@ -105,13 +105,13 @@ bool GroupReadyValue::Calculate()
                 return false;
         }
 
+        if (!botAI->IsSafe(member) || member->IsInCombat())
+            continue;
+
         // We only wait for members that are in range otherwise we might be waiting for bots stuck in dead loops
         // forever.
         if (botAI->GetGroupLeader() &&
             ServerFacade::instance().GetDistance2d(member, botAI->GetGroupLeader()) > sPlayerbotAIConfig.SightDistance)
-            continue;
-
-        if (!botAI->IsSafe(member) || member->IsInCombat())
             continue;
 
         if (member->GetHealthPct() < sPlayerbotAIConfig.AlmostFullHealth &&

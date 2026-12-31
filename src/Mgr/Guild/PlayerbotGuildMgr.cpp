@@ -47,6 +47,8 @@ bool PlayerbotGuildMgr::CreateGuild(Player* player, std::string guildName)
     entry.faction = player->GetTeamId();
 
     _guildCache[guild->GetId()] = entry;
+    // The name is used from now on. Else a bot of the other side can choose it, and gets into this guild.
+    OnGuildUpdate(guild);
     return true;
 }
 
@@ -214,6 +216,9 @@ void PlayerbotGuildMgr::ValidateGuildCache()
         cache.memberCount = guild->GetMemberCount();
         ObjectGuid leaderGuid = guild->GetLeaderGUID();
         CharacterCacheEntry const* leaderEntry = sCharacterCache->GetCharacterCacheByGuid(leaderGuid);
+        if (!leaderEntry)
+            continue;
+
         uint32 leaderAccount = leaderEntry->AccountId;
         cache.hasRealPlayer = !(sPlayerbotAIConfig.IsInRandomAccountList(leaderAccount));
         cache.faction = Player::TeamIdForRace(leaderEntry->Race);
