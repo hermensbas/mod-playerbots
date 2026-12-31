@@ -64,30 +64,46 @@ bool TeleportAction::Execute(Event /*event*/)
     }
     */
 
-    // If no portal was found, fallback to spellcaster-type game objects
-    GuidVector gos = *context->GetValue<GuidVector>("nearest game objects");
-    for (ObjectGuid const guid : gos)
+    // If no portal was found, fallback to the nearest game object with a teleport spell
+    GameObject* portal = nullptr;
+    SpellInfo const* portalSpell = nullptr;
+    for (ObjectGuid const guid : context->GetValue<GuidVector>("nearest game objects")->Get())
     {
         GameObject* go = botAI->GetGameObject(guid);
-        if (!go)
+        if (!go || (go->GetGoType() != GAMEOBJECT_TYPE_SPELLCASTER && go->GetGoType() != GAMEOBJECT_TYPE_GOOBER))
             continue;
 
+        // A goober needs a click.
+        bool const isGoober = go->GetGoType() == GAMEOBJECT_TYPE_GOOBER;
+        if (isGoober && (!bot->CanUseGameObjectNow() || !go->CanBeUsedDirectlyBy(bot) ||
+                         !go->IsWithinDistInMap(bot, go->GetInteractionDistance())))
+            continue;
+
+        // Each type has the spell in its own field.
         GameObjectTemplate const* goInfo = go->GetGOInfo();
-        if (goInfo->type != GAMEOBJECT_TYPE_SPELLCASTER && goInfo->type != GAMEOBJECT_TYPE_GOOBER)
+        SpellInfo const* spellInfo =
+            sSpellMgr->GetSpellInfo(isGoober ? goInfo->goober.spellId : goInfo->spellcaster.spellId);
+        if (!spellInfo || !spellInfo->HasEffect(SPELL_EFFECT_TELEPORT_UNITS) ||
+            (portal && bot->GetDistance(go) >= bot->GetDistance(portal)))
             continue;
 
-        uint32 spellId = goInfo->spellcaster.spellId;
-        SpellInfo const* spellInfo = SpellMgr::instance()->GetSpellInfo(spellId);
-        if (!spellInfo || !spellInfo->HasEffect(SPELL_EFFECT_TELEPORT_UNITS))
-            continue;
+        portal = go;
+        portalSpell = spellInfo;
+    }
 
-        std::ostringstream out;
-        out << "Teleporting using " << goInfo->name;
-        botAI->TellMasterNoFacing(out.str());
-
+    if (portal)
+    {
+        botAI->TellMasterNoFacing("Teleporting using " + portal->GetGOInfo()->name);
         botAI->ChangeStrategy("-follow,+stay", BOT_STATE_NON_COMBAT);
+        if (portal->GetGoType() == GAMEOBJECT_TYPE_GOOBER)
+        {
+            WorldPacket data(CMSG_GAMEOBJ_USE);
+            data << portal->GetGUID();
+            bot->GetSession()->HandleGameObjectUseOpcode(data);
+            return true;
+        }
 
-        Spell* spell = new Spell(bot, spellInfo, TRIGGERED_NONE);
+        Spell* spell = new Spell(bot, portalSpell, TRIGGERED_NONE);
         SpellCastTargets targets;
         targets.SetUnitTarget(bot);
         spell->prepare(&targets, nullptr);

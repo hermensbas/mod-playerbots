@@ -194,10 +194,7 @@ public:
 class AvoidAoeAction : public MovementAction
 {
 public:
-    AvoidAoeAction(PlayerbotAI* botAI, int moveInterval = 1000)
-        : MovementAction(botAI, "avoid aoe"), moveInterval(moveInterval)
-    {
-    }
+    AvoidAoeAction(PlayerbotAI* botAI) : MovementAction(botAI, "avoid aoe") {}
 
     // Whether this is a harmful area on the ground, not on the whitelist and not too large to leave it.
     static bool IsAvoidable(Player* bot, Aura* aura);
@@ -213,8 +210,6 @@ protected:
     bool AvoidUnitWithDamageAura();
     bool AvoidRing();
     time_t lastTellTimer = 0;
-    int lastMoveTimer = 0;
-    int moveInterval;
 };
 
 class CombatFormationMoveAction : public MovementAction
@@ -231,7 +226,10 @@ public:
 protected:
     Player* NearestGroupMember(float dis = sPlayerbotAIConfig.SightDistance);
     float AverageGroupAngle(Unit* from, bool ranged = false, bool self = false);
+    // `positions`: at least one.
     Position GetNearestPosition(std::vector<Position> const& positions);
+    float GetTurnDistance(Unit* target);
+    bool MoveRoundTarget(Unit* target, float angle1, float angle2);
     int lastMoveTimer = 0;
     int moveInterval;
 };
@@ -312,15 +310,6 @@ private:
     float lootWatchDistance = -1.0f;
     uint32 lootWatchMs = 0;
     uint32 lootWatchLastEvalMs = 0;
-};
-
-class MoveOutOfEnemyContactAction : public MovementAction
-{
-public:
-    MoveOutOfEnemyContactAction(PlayerbotAI* botAI) : MovementAction(botAI, "move out of enemy contact") {}
-
-    bool Execute(Event event) override;
-    bool isUseful() override;
 };
 
 class SetFacingTargetAction : public Action
@@ -415,8 +404,8 @@ public:
 class MoveAwayFromCreatureAction : public MovementAction
 {
 public:
-    MoveAwayFromCreatureAction(PlayerbotAI* botAI, std::string name, uint32 creatureId, float range, bool alive = true)
-        : MovementAction(botAI, name), creatureId(creatureId), range(range), alive(alive)
+    MoveAwayFromCreatureAction(PlayerbotAI* botAI, std::string name, uint32 creatureId, float range)
+        : MovementAction(botAI, name), creatureId(creatureId), range(range)
     {
     }
 
@@ -426,7 +415,6 @@ public:
 private:
     uint32 creatureId;
     float range;
-    bool alive;
 };
 
 class MoveAwayFromPlayerWithDebuffAction : public MovementAction

@@ -9,9 +9,9 @@ This part must be perfect, and it may be complex ([design.md](../design.md)). A 
 | **Moves** | `MovementActions.cpp`: `MoveTo`, `Move`, `ReachCombatTo`, `Flee` | One walk on this map |
 | Following | `MovementActions.cpp`: `Follow`, `FollowActions.cpp` | Stay with the player |
 | **Journeys** | `MovementActionsTravel.cpp`: `JourneyTo` | The long way, over zones and continents, step by step |
-| Search | `src/Mgr/Move/BotPathGenerator` | A path on the walking maps |
-| Travel nodes | `src/Mgr/Travel/TravelNode` | The long way: links between fixed points, also ships, portals and flights |
-| Flying | `MovementActionsTravel.cpp`: `FlyDirect`, `src/Mgr/Move/FlightPath` | On an own flying mount |
+| Search | `src/Mgr/Navigation/BotPathGenerator` | A path on the walking maps |
+| Travel nodes | `src/Mgr/Navigation/TravelNode` | The long way: links between fixed points, also ships, portals and flights |
+| Flying | `MovementActionsTravel.cpp`: `FlyDirect`, `src/Mgr/Navigation/FlightPath` | On an own flying mount |
 | Flight master, ships, lifts | `UseTaxi`, `HandleSpecialMovement`, `LeaveTransport` | Transports |
 | Mount up | `CheckMountStateAction.cpp` | On and off the mount |
 | Stuck | `UnstuckAction.cpp`, the triggers "move stuck", "move long stuck", "movement loop stuck" | The last help |

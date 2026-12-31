@@ -7,6 +7,7 @@
 #include "GoAction.h"
 #include "Event.h"
 #include "Formations.h"
+#include "GridDefines.h"
 #include "NewRpgHelpers.h"
 #include "PathGenerator.h"
 #include "Playerbots.h"
@@ -135,14 +136,18 @@ bool GoAction::Execute(Event event)
 
     if (param.find(";") != std::string::npos)
     {
-        std::vector<std::string> coords = split(param, ';');
-        float x = atof(coords[0].c_str());
-        float y = atof(coords[1].c_str());
-        float z;
-        if (coords.size() > 2)
-            z = atof(coords[2].c_str());
-        else
-            z = bot->GetPositionZ();
+        std::vector<std::string> const coords = split(param, ';');
+        if (coords.size() < 2)
+            return TellUsage();
+
+        float const x = atof(coords[0].c_str());
+        float const y = atof(coords[1].c_str());
+        float const z = coords.size() > 2 ? atof(coords[2].c_str()) : bot->GetPositionZ();
+        if (!Acore::IsValidMapCoord(x, y, z))
+        {
+            botAI->TellError("I can't go there");
+            return false;
+        }
 
         if (botAI->HasStrategy("debug move", BOT_STATE_NON_COMBAT))
         {
@@ -184,16 +189,22 @@ bool GoAction::Execute(Event event)
             return MoveNear(bot->GetMapId(), x, y, z, 0);
         else
             return MoveTo(bot->GetMapId(), x, y, z, false, false);
-
-        return true;
     }
 
     if (param.find(",") != std::string::npos)
     {
-        std::vector<std::string> coords = split(param, ',');
+        std::vector<std::string> const coords = split(param, ',');
+        if (coords.size() < 2)
+            return TellUsage();
+
         float x = atof(coords[0].c_str());
         float y = atof(coords[1].c_str());
         Zone2MapCoordinates(x, y, bot->GetZoneId());
+        if (!Acore::IsValidMapCoord(x, y))
+        {
+            botAI->TellError("I can't go there");
+            return false;
+        }
 
         Map* map = bot->GetMap();
         float z = bot->GetPositionZ();
@@ -245,6 +256,11 @@ bool GoAction::Execute(Event event)
         return MoveNear(bot->GetMapId(), pos.x, pos.y, pos.z + 0.5f, botAI->GetRange("follow"));
     }
 
+    return TellUsage();
+}
+
+bool GoAction::TellUsage()
+{
     botAI->TellMaster("Whisper 'go x,y', 'go [game object]', 'go unit' or 'go position' and I will go there. "
                       "For a long way: 'go to <area or creature>', 'go how <name>'");
     return false;

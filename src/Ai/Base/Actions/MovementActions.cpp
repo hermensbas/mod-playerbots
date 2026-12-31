@@ -41,6 +41,7 @@
 #include "Spell.h"
 #include "SpellAuraEffects.h"
 #include "SpellInfo.h"
+#include "StringFormat.h"
 #include "Timer.h"
 #include "Transport.h"
 #include "TravelNode.h"
@@ -50,11 +51,14 @@
 #include "G3D/Vector3.h"
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <ctime>
 #include <iomanip>
+#include <limits>
 #include <sstream>
 #include <string>
+#include <vector>
 
 namespace
 {
@@ -286,6 +290,10 @@ bool MovementAction::MoveNear(WorldObject* target, float distance, MovementPrior
     if (!target)
         return false;
 
+    // Still on its way: MoveTo would refuse each of the places below.
+    if (target->GetMapId() == bot->GetMapId() && IsWaitingForLastMove(priority))
+        return false;
+
     distance += target->GetCombatReach();
 
     float followAngle = GetFollowAngle();
@@ -500,10 +508,14 @@ bool MovementAction::ReachCombatTo(Unit* target, float distance)
     float combatDistance = bot->GetCombatReach() + target->GetCombatReach();
     distance += combatDistance;
 
-    // cmangos: a bot in range that does not see its target walks on until it does.
     bool const isInRange = bot->GetExactDist(tx, ty, tz) <= distance;
-    if (isInRange && (IsWaitingForLastMove(MovementPriority::MOVEMENT_COMBAT) ||
-                      !AttackersValue::IsOutOfSight(target, bot)))
+    // Still on its way: MoveTo would refuse the new move, after the search for a path. A caster asks this for each of
+    // its spells. The way to the edge of a jump goes on (JumpDown).
+    if (IsWaitingForLastMove(MovementPriority::MOVEMENT_COMBAT) && (isInRange || !IsJumpPlanned(target)))
+        return false;
+
+    // cmangos: a bot in range that does not see its target walks on until it does.
+    if (isInRange && !AttackersValue::IsOutOfSight(target, bot))
         return false;
 
     if (BotMovementFlags::IsFloating(bot))
@@ -593,7 +605,7 @@ bool MovementAction::IsDuplicateMove(float x, float y, float z)
     LastMovement& lastMove = *context->GetValue<LastMovement&>("last movement");
 
     // heuristic 5s
-    if (lastMove.msTime + sPlayerbotAIConfig.MaxWaitForMove < getMSTime() ||
+    if (GetMSTimeDiffToNow(lastMove.msTime) > sPlayerbotAIConfig.MaxWaitForMove ||
         lastMove.lastMoveShort.GetExactDist(x, y, z) > 0.01f)
         return false;
 
@@ -611,7 +623,7 @@ bool MovementAction::IsWaitingForLastMove(MovementPriority priority)
         return true;
 
     // heuristic 5s
-    if (lastMove.lastdelayTime + lastMove.msTime > getMSTime())
+    if (lastMove.lastdelayTime > GetMSTimeDiffToNow(lastMove.msTime))
         return true;
 
     return false;
@@ -694,7 +706,8 @@ bool MovementAction::Follow(Unit* target, float distance, float angle)
             }
             else
             {
-                if (pTarget->HasUnitState(UNIT_STATE_IN_FLIGHT))  // Move to where the player is flying to.
+                // Move to where the player is flying to.
+                if (pTarget->GetMotionMaster()->GetCurrentMovementGeneratorType() == FLIGHT_MOTION_TYPE)
                 {
                     TaxiPathNodeList const& tMap =
                         static_cast<FlightPathMovementGenerator*>(pTarget->GetMotionMaster()->top())->GetPath();
@@ -731,7 +744,7 @@ bool MovementAction::Follow(Unit* target, float distance, float angle)
     if (sPlayerbotAIConfig.JumpFollow && IsRealPlayer(target->ToPlayer()) && JumpDown(target))
         return true;
 
-    bot->HandleEmoteCommand(0);
+    bot->ClearEmoteState();
 
     if (bot->IsSitState())
         bot->SetStandState(UNIT_STAND_STATE_STAND);
@@ -808,9 +821,12 @@ void MovementAction::SetNextMovementDelay(float delayMillis)
 // cmangos MovementAction::Flee: to a member of the group who can help, or else away from the target.
 bool MovementAction::Flee(Unit* target)
 {
-    Player* master = GetMaster();
     if (!target)
-        target = master;
+        target = GetMaster();
+
+    // "runaway" is from the leader of the group. With one on another map the bot would travel there.
+    if (!botAI->IsSafe(target))
+        target = AI_VALUE(Unit*, "current target");
 
     if (!target)
         return false;
@@ -934,6 +950,10 @@ void MovementAction::ClearIdleState()
 
 bool MovementAction::RunFromEnemies(Unit* target, bool onlyQuiet)
 {
+    // Still on its way: MoveTo would refuse the new move, after a look at hundreds of places.
+    if (IsWaitingForLastMove(MovementPriority::MOVEMENT_COMBAT))
+        return false;
+
     float const distance = 2.0f * botAI->GetRange("flee");
     FleeManager manager(bot, distance, bot->GetAngle(target) + M_PI);
     if (!manager.isUseful())
@@ -953,10 +973,10 @@ bool MovementAction::RunFromEnemies(Unit* target, bool onlyQuiet)
 
 bool MovementAction::MoveAway(Unit* target, float distance, bool backwards)
 {
-    if (!target)
-    {
+    // Still on its way: MoveTo would refuse each of the places below.
+    if (!target || (target->GetMapId() == bot->GetMapId() && IsWaitingForLastMove(MovementPriority::MOVEMENT_COMBAT)))
         return false;
-    }
+
     float init_angle = target->GetAngle(bot);
     for (float delta = 0; delta <= M_PI / 2; delta += M_PI / 8)
     {
@@ -1014,7 +1034,6 @@ bool MovementAction::MoveFromGroup(float distance)
 {
     if (Group* group = bot->GetGroup())
     {
-        uint32 mapId = bot->GetMapId();
         float closestDist = FLT_MAX;
         float x = 0.0f;
         float y = 0.0f;
@@ -1023,7 +1042,8 @@ bool MovementAction::MoveFromGroup(float distance)
         for (GroupReference* gref = group->GetFirstMember(); gref; gref = gref->next())
         {
             Player* player = gref->GetSource();
-            if (!player || player == bot || !player->IsAlive() || player->GetMapId() != mapId)
+            // Not one in another copy of the same dungeon.
+            if (!botAI->IsSafe(player) || player == bot || !player->IsAlive())
                 continue;
             float dist = bot->GetDistance2d(player);
             if (closestDist > dist)
@@ -1274,9 +1294,6 @@ bool FleeWithPetAction::Execute(Event /*event*/)
 
 bool AvoidAoeAction::isUseful()
 {
-    if (getMSTime() - moveInterval < uint32(lastMoveTimer))
-        return false;
-
     GuidVector traps = AI_VALUE(GuidVector, "nearest trap with damage");
     GuidVector triggers = AI_VALUE(GuidVector, "possible triggers");
     return AI_VALUE(Aura*, "area debuff") || !traps.empty() || !triggers.empty() || IsInRing(botAI);
@@ -1309,7 +1326,7 @@ constexpr float AREA_EXIT_ANGLES[] = {0.0f,           float(M_PI) / 4,     -floa
 void PruneFleeInfo(std::list<FleeInfo>& infoList)
 {
     uint32 const curTS = getMSTime();
-    while (!infoList.empty() && (infoList.size() > 10 || infoList.front().timestamp + 5000 < curTS))
+    while (!infoList.empty() && (infoList.size() > 10 || getMSTimeDiff(infoList.front().timestamp, curTS) > 5000))
         infoList.pop_front();
 }
 }  // namespace
@@ -1386,7 +1403,6 @@ bool AvoidAoeAction::AvoidAuraWithDynamicObj()
         if (sPlayerbotAIConfig.TellWhenAvoidAoe && lastTellTimer < time(NULL) - 10)
         {
             lastTellTimer = time(NULL);
-            lastMoveTimer = getMSTime();
             std::ostringstream out;
             out << "I'm avoiding " << name.str() << " (" << spellInfo->Id << ")" << " Radius " << radius << " - [Aura]";
             bot->Say(out.str(), LANG_UNIVERSAL);
@@ -1454,7 +1470,6 @@ bool AvoidAoeAction::AvoidGameObjectWithDamage()
             if (sPlayerbotAIConfig.TellWhenAvoidAoe && lastTellTimer < time(NULL) - 10)
             {
                 lastTellTimer = time(NULL);
-                lastMoveTimer = getMSTime();
                 std::ostringstream out;
                 out << "I'm avoiding " << name.str() << " (" << spellInfo->Id << ")" << " Radius " << radius
                     << " - [Trap]";
@@ -1466,74 +1481,58 @@ bool AvoidAoeAction::AvoidGameObjectWithDamage()
     return false;
 }
 
+// What a trigger creature casts again and again.
+static std::vector<SpellInfo const*> GetPeriodicSpells(Unit const* unit)
+{
+    std::vector<SpellInfo const*> spells;
+    for (AuraType const type : {SPELL_AURA_PERIODIC_TRIGGER_SPELL, SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE})
+        for (AuraEffect const* effect : unit->GetAuraEffectsByType(type))
+            if (SpellInfo const* spell =
+                    sSpellMgr->GetSpellInfo(effect->GetSpellInfo()->Effects[effect->GetEffIndex()].TriggerSpell))
+                spells.push_back(spell);
+
+    return spells;
+}
+
 bool AvoidAoeAction::AvoidUnitWithDamageAura()
 {
-    GuidVector triggers = AI_VALUE(GuidVector, "possible triggers");
-    if (triggers.empty())
-    {
-        return false;
-    }
-    for (ObjectGuid& guid : triggers)
+    for (ObjectGuid const guid : AI_VALUE(GuidVector, "possible triggers"))
     {
         Unit* unit = botAI->GetUnit(guid);
-        if (!unit || !unit->IsInWorld())
-        {
+        if (!unit || !unit->IsInWorld() || !unit->HasUnitFlag(UNIT_FLAG_NOT_SELECTABLE))
             continue;
-        }
-        if (!unit->HasUnitFlag(UNIT_FLAG_NOT_SELECTABLE))
+
+        // The bot stays in an area of the whitelist, but the next one can hurt it.
+        std::vector<SpellInfo const*> const spells = GetPeriodicSpells(unit);
+        if (std::ranges::any_of(spells, [](SpellInfo const* spell)
+                                { return sPlayerbotAIConfig.AoeAvoidSpellWhitelist.contains(spell->Id); }))
+            continue;
+
+        for (SpellInfo const* spell : spells)
         {
-            return false;
-        }
-        Unit::AuraEffectList const& aurasPeriodicTriggerSpell =
-            unit->GetAuraEffectsByType(SPELL_AURA_PERIODIC_TRIGGER_SPELL);
-        Unit::AuraEffectList const& aurasPeriodicTriggerWithValueSpell =
-            unit->GetAuraEffectsByType(SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE);
-        for (Unit::AuraEffectList const& list : {aurasPeriodicTriggerSpell, aurasPeriodicTriggerWithValueSpell})
-        {
-            for (auto i = list.begin(); i != list.end(); ++i)
+            for (SpellEffectInfo const& effect : spell->Effects)
             {
-                AuraEffect* aurEff = *i;
-                SpellInfo const* spellInfo = aurEff->GetSpellInfo();
-                if (!spellInfo)
+                if (effect.Effect != SPELL_EFFECT_SCHOOL_DAMAGE)
                     continue;
-                SpellInfo const* triggerSpellInfo =
-                    sSpellMgr->GetSpellInfo(spellInfo->Effects[aurEff->GetEffIndex()].TriggerSpell);
-                if (!triggerSpellInfo)
+
+                float const radius = effect.CalcRadius();
+                if (!radius || radius > sPlayerbotAIConfig.MaxAoeAvoidRadius || bot->GetDistance(unit) > radius ||
+                    !FleePosition(unit->GetPosition(), radius))
                     continue;
-                if (sPlayerbotAIConfig.AoeAvoidSpellWhitelist.find(triggerSpellInfo->Id) !=
-                    sPlayerbotAIConfig.AoeAvoidSpellWhitelist.end())
-                    return false;
-                for (int j = 0; j < MAX_SPELL_EFFECTS; j++)
+
+                if (sPlayerbotAIConfig.TellWhenAvoidAoe && lastTellTimer < time(nullptr) - 10)
                 {
-                    if (triggerSpellInfo->Effects[j].Effect == SPELL_EFFECT_SCHOOL_DAMAGE)
-                    {
-                        float radius = triggerSpellInfo->Effects[j].CalcRadius();
-                        if (bot->GetDistance(unit) > radius)
-                        {
-                            break;
-                        }
-                        if (!radius || radius > sPlayerbotAIConfig.MaxAoeAvoidRadius)
-                            continue;
-                        std::ostringstream name;
-                        name << triggerSpellInfo->SpellName[LOCALE_enUS];  //<< "] (unit)";
-                        if (FleePosition(unit->GetPosition(), radius))
-                        {
-                            if (sPlayerbotAIConfig.TellWhenAvoidAoe && lastTellTimer < time(NULL) - 10)
-                            {
-                                lastTellTimer = time(NULL);
-                                lastMoveTimer = getMSTime();
-                                std::ostringstream out;
-                                out << "I'm avoiding " << name.str() << " (" << triggerSpellInfo->Id << ")"
-                                    << " Radius " << radius << " - [Unit Trigger]";
-                                bot->Say(out.str(), LANG_UNIVERSAL);
-                            }
-                            return true;
-                        }
-                    }
+                    lastTellTimer = time(nullptr);
+                    std::ostringstream out;
+                    out << "I'm avoiding " << spell->SpellName[LOCALE_enUS] << " (" << spell->Id << ") Radius "
+                        << radius << " - [Unit Trigger]";
+                    bot->Say(out.str(), LANG_UNIVERSAL);
                 }
+                return true;
             }
         }
     }
+
     return false;
 }
 
@@ -1676,7 +1675,7 @@ bool MovementAction::FleePosition(Position pos, float radius, uint32 minInterval
 {
     std::list<FleeInfo>& infoList = AI_VALUE(std::list<FleeInfo>&, "recently flee info");
 
-    if (!infoList.empty() && infoList.back().timestamp + minInterval > getMSTime())
+    if (!infoList.empty() && GetMSTimeDiffToNow(infoList.back().timestamp) < minInterval)
         return false;
 
     Position bestPos;
@@ -1707,7 +1706,7 @@ bool MovementAction::StepOutOfArea(Position const& centre, float radius, std::ve
     // FleePosition steps at most 5 yd from the bot and never checks the spot against the area, so from
     // near the centre it often ends inside.
     std::list<FleeInfo>& infoList = AI_VALUE(std::list<FleeInfo>&, "recently flee info");
-    if (!infoList.empty() && infoList.back().timestamp + minInterval > getMSTime())
+    if (!infoList.empty() && GetMSTimeDiffToNow(infoList.back().timestamp) < minInterval)
         return false;
 
     float const exitDistance = radius + AREA_EXIT_MARGIN;
@@ -1797,7 +1796,7 @@ bool MovementAction::CheckLastFlee(float curAngle, std::list<FleeInfo>& infoList
     for (FleeInfo& info : infoList)
     {
         // more than 5 sec
-        if (info.timestamp + 5000 < curTS)
+        if (getMSTimeDiff(info.timestamp, curTS) > 5000)
         {
             continue;
         }
@@ -1811,7 +1810,7 @@ bool MovementAction::CheckLastFlee(float curAngle, std::list<FleeInfo>& infoList
 
 bool CombatFormationMoveAction::isUseful()
 {
-    if (getMSTime() - moveInterval < uint32(lastMoveTimer))
+    if (lastMoveTimer && GetMSTimeDiffToNow(uint32(lastMoveTimer)) < uint32(moveInterval))
         return false;
 
     if (bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL) != nullptr)
@@ -1877,13 +1876,56 @@ float CombatFormationMoveAction::AverageGroupAngle(Unit* from, bool ranged, bool
 
 Position CombatFormationMoveAction::GetNearestPosition(std::vector<Position> const& positions)
 {
-    Position result;
-    for (Position const& pos : positions)
+    return *std::min_element(positions.begin(), positions.end(), [this](Position const& left, Position const& right)
+                             { return bot->GetExactDist(left) < bot->GetExactDist(right); });
+}
+
+// The distance for GetNearPoint, which adds the combat reach of the target.
+float CombatFormationMoveAction::GetTurnDistance(Unit* target)
+{
+    float const meleeRange = bot->GetMeleeRange(target);
+    float distance = bot->GetExactDist2d(target);
+
+    // The straight walk around the target comes closer to it. Keep the distance of the point where the walk ends.
+    if (bot->isMoving())
     {
-        if (bot->GetExactDist(pos) < bot->GetExactDist(result))
-            result = pos;
+        float const endDistance = target->GetExactDist2d(&AI_VALUE(LastMovement&, "last movement").lastMoveShort);
+        if (endDistance <= meleeRange)
+            distance = std::max(distance, endDistance);
     }
-    return result;
+
+    // At less than half the melee range, the target moves backward.
+    return std::max(distance, meleeRange / 2.0f) - target->GetCombatReach();
+}
+
+// Walks to the nearer of the two angles around the target, and keeps the distance.
+bool CombatFormationMoveAction::MoveRoundTarget(Unit* target, float angle1, float angle2)
+{
+    float const distance = GetTurnDistance(target);
+    std::list<FleeInfo>& infoList = AI_VALUE(std::list<FleeInfo>&, "recently flee info");
+    std::vector<Position> places;
+    for (float const angle : {angle1, angle2})
+    {
+        float x, y, z;
+        target->GetNearPoint(bot, x, y, z, 0.0f, distance, angle);
+        if (!bot->GetMap()->CheckCollisionAndGetValidCoords(bot, bot->GetPositionX(), bot->GetPositionY(),
+                                                            bot->GetPositionZ(), x, y, z))
+            continue;
+
+        Position const place(x, y, z);
+        if (CheckLastFlee(bot->GetAngle(&place), infoList))
+            places.push_back(place);
+    }
+
+    if (places.empty())
+        return false;
+
+    Position const nearest = GetNearestPosition(places);
+    // A duplicate means that the walk to this point goes on. Then "reach melee" must not replace it.
+    return MoveTo(bot->GetMapId(), nearest.GetPositionX(), nearest.GetPositionY(), nearest.GetPositionZ(), false, false,
+                  false, true, MovementPriority::MOVEMENT_COMBAT) ||
+           (bot->isMoving() &&
+            IsDuplicateMove(nearest.GetPositionX(), nearest.GetPositionY(), nearest.GetPositionZ()));
 }
 
 Player* CombatFormationMoveAction::NearestGroupMember(float dis)
@@ -1943,41 +1985,7 @@ bool TankFaceAction::Execute(Event /*event*/)
     float goodAngle1 = Position::NormalizeOrientation(averageAngle + M_PI * 3 / 5);
     float goodAngle2 = Position::NormalizeOrientation(averageAngle - M_PI * 3 / 5);
 
-    // if dist < bot->GetMeleeRange(target) / 2, target will move backward
-    float dist = std::max(bot->GetExactDist(target), bot->GetMeleeRange(target) / 2) - bot->GetCombatReach() -
-                 target->GetCombatReach();
-    std::vector<Position> availablePos;
-    float x, y, z;
-    target->GetNearPoint(bot, x, y, z, 0.0f, dist, goodAngle1);
-    if (bot->GetMap()->CheckCollisionAndGetValidCoords(bot, bot->GetPositionX(), bot->GetPositionY(),
-                                                       bot->GetPositionZ(), x, y, z))
-    {
-        /// @todo: movement control now is a mess, prepare to rewrite
-        std::list<FleeInfo>& infoList = AI_VALUE(std::list<FleeInfo>&, "recently flee info");
-        Position pos(x, y, z);
-        float angle = bot->GetAngle(&pos);
-        if (CheckLastFlee(angle, infoList))
-        {
-            availablePos.push_back(Position(x, y, z));
-        }
-    }
-    target->GetNearPoint(bot, x, y, z, 0.0f, dist, goodAngle2);
-    if (bot->GetMap()->CheckCollisionAndGetValidCoords(bot, bot->GetPositionX(), bot->GetPositionY(),
-                                                       bot->GetPositionZ(), x, y, z))
-    {
-        std::list<FleeInfo>& infoList = AI_VALUE(std::list<FleeInfo>&, "recently flee info");
-        Position pos(x, y, z);
-        float angle = bot->GetAngle(&pos);
-        if (CheckLastFlee(angle, infoList))
-        {
-            availablePos.push_back(Position(x, y, z));
-        }
-    }
-    if (availablePos.empty())
-        return false;
-    Position nearest = GetNearestPosition(availablePos);
-    return MoveTo(bot->GetMapId(), nearest.GetPositionX(), nearest.GetPositionY(), nearest.GetPositionZ(), false, false,
-                  false, true, MovementPriority::MOVEMENT_COMBAT);
+    return MoveRoundTarget(target, goodAngle1, goodAngle2);
 }
 
 bool RearFlankAction::isUseful()
@@ -2029,7 +2037,19 @@ Unit* BossRearFlankAction::GetTarget()
 
 bool DisperseSetAction::Execute(Event event)
 {
+    constexpr float MAX_DISTANCE = 100.0f;
+    constexpr float STEP = 1.0f;
+
     std::string const text = event.getParam();
+    float const old = AI_VALUE(float, "disperse distance");
+    auto const setDistance = [this](float distance, std::string const& answer)
+    {
+        SET_AI_VALUE(float, "disperse distance", distance);
+        PlayerbotRepository::instance().Save(botAI);
+        botAI->TellMasterNoFacing(Acore::StringFormat("{} {:g}", answer, distance));
+        return true;
+    };
+
     if (text == "disable")
     {
         RESET_AI_VALUE(float, "disperse distance");
@@ -2037,82 +2057,39 @@ bool DisperseSetAction::Execute(Event event)
         botAI->TellMasterNoFacing("Disable disperse");
         return true;
     }
+
     if (text == "enable" || text == "reset")
+        return setDistance(PlayerbotAI::IsMelee(bot) ? DEFAULT_DISPERSE_DISTANCE_MELEE
+                                                     : DEFAULT_DISPERSE_DISTANCE_RANGED,
+                           "Enable disperse distance");
+
+    if ((text == "increase" || text == "decrease") && old <= 0.0f)
     {
-        if (PlayerbotAI::IsMelee(bot))
-        {
-            SET_AI_VALUE(float, "disperse distance", DEFAULT_DISPERSE_DISTANCE_MELEE);
-        }
-        else
-        {
-            SET_AI_VALUE(float, "disperse distance", DEFAULT_DISPERSE_DISTANCE_RANGED);
-        }
-        PlayerbotRepository::instance().Save(botAI);
-        float dis = AI_VALUE(float, "disperse distance");
-        std::ostringstream out;
-        out << "Enable disperse distance " << std::setprecision(2) << dis;
-        botAI->TellMasterNoFacing(out.str());
+        botAI->TellMasterNoFacing("Enable disperse first");
         return true;
     }
+
     if (text == "increase")
-    {
-        float dis = AI_VALUE(float, "disperse distance");
-        std::ostringstream out;
-        if (dis <= 0.0f)
-        {
-            out << "Enable disperse first";
-            botAI->TellMasterNoFacing(out.str());
-            return true;
-        }
-        dis += 1.0f;
-        SET_AI_VALUE(float, "disperse distance", dis);
-        PlayerbotRepository::instance().Save(botAI);
-        out << "Increase disperse distance to " << std::setprecision(2) << dis;
-        botAI->TellMasterNoFacing(out.str());
-        return true;
-    }
+        return setDistance(std::min(old + STEP, MAX_DISTANCE), "Increase disperse distance to");
+
     if (text == "decrease")
-    {
-        float dis = AI_VALUE(float, "disperse distance");
-        dis -= 1.0f;
-        if (dis <= 0.0f)
-        {
-            dis += 1.0f;
-        }
-        SET_AI_VALUE(float, "disperse distance", dis);
-        PlayerbotRepository::instance().Save(botAI);
-        std::ostringstream out;
-        out << "Increase disperse distance to " << std::setprecision(2) << dis;
-        botAI->TellMasterNoFacing(out.str());
-        return true;
-    }
+        return setDistance(old > STEP ? old - STEP : old, "Decrease disperse distance to");
+
     if (text.starts_with("set"))
     {
-        float dis = -1.0f;
-        ;
-        sscanf(text.c_str(), "set %f", &dis);
-        std::ostringstream out;
-        if (dis < 0 || dis > 100.0f)
-        {
-            out << "Invalid disperse distance " << std::setprecision(2) << dis;
-        }
-        else
-        {
-            SET_AI_VALUE(float, "disperse distance", dis);
-            PlayerbotRepository::instance().Save(botAI);
-            out << "Set disperse distance to " << std::setprecision(2) << dis;
-        }
-        botAI->TellMasterNoFacing(out.str());
+        float distance = 0.0f;
+        if (sscanf(text.c_str(), "set %f", &distance) == 1 && distance >= 0.0f && distance <= MAX_DISTANCE)
+            return setDistance(distance, "Set disperse distance to");
+
+        botAI->TellMasterNoFacing(Acore::StringFormat("Use a disperse distance from 0 to {:g}", MAX_DISTANCE));
         return true;
     }
-    std::ostringstream out;
-    out << "Usage: disperse [enable | disable | increase | decrease | set {distance}]";
-    float dis = AI_VALUE(float, "disperse distance");
-    if (dis > 0.0f)
-    {
-        out << "(Current disperse distance: " << std::setprecision(2) << dis << ")";
-    }
-    botAI->TellMasterNoFacing(out.str());
+
+    std::string usage = "Usage: disperse [enable | disable | increase | decrease | set {distance}]";
+    if (old > 0.0f)
+        usage += Acore::StringFormat(" (Current disperse distance: {:g})", old);
+
+    botAI->TellMasterNoFacing(usage);
     return true;
 }
 
@@ -2178,17 +2155,6 @@ bool MoveToLootAction::Execute(Event /*event*/)
     return MoveNear(target, sPlayerbotAIConfig.ContactDistance);
 }
 
-bool MoveOutOfEnemyContactAction::Execute(Event /*event*/)
-{
-    Unit* target = AI_VALUE(Unit*, "current target");
-    if (!target)
-        return false;
-
-    return MoveTo(target, sPlayerbotAIConfig.ContactDistance);
-}
-
-bool MoveOutOfEnemyContactAction::isUseful() { return AI_VALUE2(bool, "inside target", "current target"); }
-
 bool SetFacingTargetAction::Execute(Event /*event*/)
 {
     Unit* target = AI_VALUE(Unit*, "current target");
@@ -2239,40 +2205,7 @@ bool SetBehindTargetAction::Execute(Event /*event*/)
     float goodAngle1 = Position::NormalizeOrientation(target->GetOrientation() + M_PI * 3 / 5);
     float goodAngle2 = Position::NormalizeOrientation(target->GetOrientation() - M_PI * 3 / 5);
 
-    float dist = std::max(bot->GetExactDist(target), bot->GetMeleeRange(target) / 2) - bot->GetCombatReach() -
-                 target->GetCombatReach();
-    std::vector<Position> availablePos;
-    float x, y, z;
-    target->GetNearPoint(bot, x, y, z, 0.0f, dist, goodAngle1);
-    if (bot->GetMap()->CheckCollisionAndGetValidCoords(bot, bot->GetPositionX(), bot->GetPositionY(),
-                                                       bot->GetPositionZ(), x, y, z))
-    {
-        /// @todo: movement control now is a mess, prepare to rewrite
-        std::list<FleeInfo>& infoList = AI_VALUE(std::list<FleeInfo>&, "recently flee info");
-        Position pos(x, y, z);
-        float angle = bot->GetAngle(&pos);
-        if (CheckLastFlee(angle, infoList))
-        {
-            availablePos.push_back(Position(x, y, z));
-        }
-    }
-    target->GetNearPoint(bot, x, y, z, 0.0f, dist, goodAngle2);
-    if (bot->GetMap()->CheckCollisionAndGetValidCoords(bot, bot->GetPositionX(), bot->GetPositionY(),
-                                                       bot->GetPositionZ(), x, y, z))
-    {
-        std::list<FleeInfo>& infoList = AI_VALUE(std::list<FleeInfo>&, "recently flee info");
-        Position pos(x, y, z);
-        float angle = bot->GetAngle(&pos);
-        if (CheckLastFlee(angle, infoList))
-        {
-            availablePos.push_back(Position(x, y, z));
-        }
-    }
-    if (availablePos.empty())
-        return false;
-    Position nearest = GetNearestPosition(availablePos);
-    return MoveTo(bot->GetMapId(), nearest.GetPositionX(), nearest.GetPositionY(), nearest.GetPositionZ(), false, false,
-                  false, true, MovementPriority::MOVEMENT_COMBAT);
+    return MoveRoundTarget(target, goodAngle1, goodAngle2);
 }
 
 bool MoveOutOfCollisionAction::Execute(Event /*event*/)
@@ -2364,7 +2297,7 @@ bool MoveAwayFromCreatureAction::Execute(Event /*event*/)
     for (auto const& guid : targets)
     {
         Unit* unit = botAI->GetUnit(guid);
-        if (unit && (alive && unit->IsAlive()) && unit->GetEntry() == creatureId)
+        if (unit && unit->IsAlive() && unit->GetEntry() == creatureId)
         {
             creatures.push_back(unit);
         }
@@ -2520,7 +2453,3 @@ bool MoveAwayFromPlayerWithDebuffAction::isPossible()
 {
     return bot->CanFreeMove();
 }
-
-// ============================================================================
-// A->B movement dispatch + cross-continent legs
-// ============================================================================
