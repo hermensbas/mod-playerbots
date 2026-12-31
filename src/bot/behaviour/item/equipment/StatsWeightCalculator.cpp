@@ -32,7 +32,7 @@ constexpr uint32 SPELL_MENTAL_DEXTERITY = 51885;
 constexpr uint32 SPELL_ROGUE_SWORD_SPECIALIZATION = 13964;
 constexpr uint32 SPELL_POLEAXE_SPECIALIZATION = 12785;
 constexpr uint32 SPELL_NERVES_OF_COLD_STEEL = 50138;
-constexpr uint32 SPELL_SHADOW_FOCUS = 15835;
+constexpr uint32 SPELL_SHADOW_FOCUS = 15328;
 constexpr uint32 SPELL_ARCANE_FOCUS = 12840;
 
 // Racial weapon specializations, expertise in points, ranged crit in percent
