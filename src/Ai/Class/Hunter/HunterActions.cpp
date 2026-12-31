@@ -10,10 +10,9 @@
 #include "JumpArc.h"
 #include "PlayerbotAI.h"
 #include "Pet.h"
-#include "PlayerbotFactory.h"
 #include "Playerbots.h"
-#include "RandomPlayerbotMgr.h"
 #include "RangeTriggers.h"
+#include "TargetValue.h"
 
 namespace
 {
@@ -21,30 +20,19 @@ namespace
 constexpr float DISENGAGE_MIN_WAY = 10.0f;
 }  // namespace
 
-// cmangos HunterEquipAmmoAction
-bool EquipAmmoAction::Execute(Event /*event*/)
-{
-    ItemTemplate const* best = nullptr;
-    for (Item const* item : parseItems("ammo", ITERATE_ITEMS_IN_BAGS))
-    {
-        ItemTemplate const* proto = item->GetTemplate();
-        if (bot->CanUseAmmo(proto->ItemId) == EQUIP_ERR_OK && (!best || proto->ItemLevel > best->ItemLevel))
-            best = proto;
-    }
-
-    if (best)
-        bot->SetAmmo(best->ItemId);
-    else if (botAI->HasCheat(BotCheatMask::item))
-        // The bot of a player keeps what is in its bags.
-        PlayerbotFactory(bot, bot->GetLevel()).InitAmmo(/*destroysOld*/ sRandomPlayerbotMgr.IsRandomBot(bot));
-
-    return botAI->HasUsableAmmo();
-}
-
 bool CastViperStingAction::isUseful()
 {
     return CastAuraSpellAction::isUseful() && AI_VALUE2(uint8, "mana", "self target") < 50 &&
            AI_VALUE2(uint8, "mana", "current target") >= 30;
+}
+
+// It is a default action too, so the rules of the trigger "no stings" are needed here as well: a new sting takes the
+// place of the other sting of the hunter, and Viper Sting is there to get mana back.
+bool CastSerpentStingAction::isUseful()
+{
+    Unit* target = GetTarget();
+    return target && CastDebuffSpellAction::isUseful() && !botAI->HasAura("viper sting", target, false, true) &&
+           !botAI->HasAura("scorpid sting", target, false, true);
 }
 
 bool CastFlareAction::Execute(Event /*event*/)
@@ -132,7 +120,9 @@ bool CastImmolationTrapAction::isUseful()
 bool CastExplosiveTrapAction::isUseful()
 {
     Unit* target = GetTarget();
-    return target && (!target->IsPlayer() || AI_VALUE(uint8, "my attacker count") >= 3) && CastSpellAction::isUseful();
+    constexpr float BLAST_RANGE = 10.0f;
+    return target && (!target->IsPlayer() || AI_VALUE(uint8, "my attacker count") >= 3) &&
+           CastSpellAction::isUseful() && !IsSleeperNear(botAI, bot->GetPosition(), BLAST_RANGE);
 }
 
 Value<Unit*>* CastConcussiveShotOnEnemyAction::GetTargetValue() { return context->GetValue<Unit*>("current target"); }
@@ -200,16 +190,8 @@ bool CastSnakeTrapAction::isUseful()
     if (!enemy || (!enemy->IsPlayer() && AI_VALUE(uint8, "my attacker count") < 2) || !CastSpellAction::isUseful())
         return false;
 
-    // A bite would wake up an enemy that somebody put to sleep.
     constexpr float SNAKE_RANGE = 15.0f;
-    for (ObjectGuid const& guid : AI_VALUE(GuidVector, "possible targets"))
-    {
-        Unit* unit = botAI->GetUnit(guid);
-        if (unit && bot->IsWithinDistInMap(unit, SNAKE_RANGE) && unit->HasBreakableByDamageCrowdControlAura())
-            return false;
-    }
-
-    return true;
+    return !IsSleeperNear(botAI, bot->GetPosition(), SNAKE_RANGE);
 }
 
 bool CastSnakeTrapAction::Execute(Event event)
