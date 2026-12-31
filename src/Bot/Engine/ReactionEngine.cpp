@@ -98,7 +98,7 @@ bool ReactionEngine::FindReaction(bool minimal, bool canControlSelf)
                                     break;
                             }
 
-                            if (reactionRelevance > 0.0f)
+                            if (reactionRelevance > 0.0f && !reactionEvent.IsOrder())
                                 reactionRelevance = ApplyMainEngineMultipliers(reaction, reactionRelevance);
 
                             if ((reactionRelevance > 0.0f) && IsPossible(reaction))

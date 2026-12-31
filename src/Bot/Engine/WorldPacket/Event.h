@@ -31,6 +31,8 @@ public:
     // Null when nobody caused the event, or when the player is not in the world any more.
     Player* getOwner() const;
     bool HasOwner() const { return !owner.IsEmpty(); }
+    // Something that a player said to the bot, and not a packet. It always counts: no multiplier can stop it.
+    bool IsOrder() const { return HasOwner() && packet.empty(); }
     bool operator!() const { return source.empty(); }
 
 protected:
