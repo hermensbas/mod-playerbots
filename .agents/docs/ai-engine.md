@@ -1,6 +1,6 @@
 # AI engine
 
-The Strategy-Trigger-Action engine under `src/core/bot/brain/engine/`, used by everything that a bot does.
+The Strategy-Trigger-Action engine under `src/bot/base/`, used by everything that a bot does.
 Read this before touching a strategy, action, trigger, value, multiplier, or `AiFactory.cpp`.
 
 ## How a bot ticks
@@ -16,7 +16,7 @@ Read this before touching a strategy, action, trigger, value, multiplier, or `Ai
 
 ## Relevance bands
 
-Declared in `src/core/bot/brain/engine/Strategy.h`:
+Declared in `src/bot/base/strategy/Strategy.h`:
 
 | Band | Value | Use |
 |---|---|---|
@@ -66,16 +66,16 @@ by racing existing actions, and nothing at or above the pull sequence.
 Unregistered names compile but never run. Before finishing any strategy, action, or trigger
 change, confirm:
 
-- New action names are registered in `src/core/bot/brain/registry/ActionContext.h` (`creators["name"]`) or the
-  class's `src/core/class/<class>/<Class>AiObjectContext.cpp`.
+- New action names are registered in `src/bot/base/context/ActionContext.h` (`creators["name"]`) or the
+  class's `src/bot/class/<class>/<Class>AiObjectContext.cpp`.
 - New trigger names are registered in `TriggerContext.h` in the same folder or the class context; new
   strategy names in `StrategyContext.h` or the class context. `getName()` is unique.
 - `AI_VALUE(type, "name")` has exactly the type of the value class, `uint8` is not `uint32`. With
   another type or an unknown name `GetValue` gives `nullptr`, and the server crashes. It compiles.
-- Chat-driven features are registered in `src/core/bot/brain/registry/ChatActionContext.h` and
+- Chat-driven features are registered in `src/bot/base/context/ChatActionContext.h` and
   `ChatTriggerContext.h` and handled in `ChatCommandHandlerStrategy.cpp`.
 - Every `NextAction("...")`, `TriggerNode("...")`, and `engine->addStrategy("...")` matches a
-  registered creator exactly. Default strategy sets live in `src/core/bot/brain/AiFactory.cpp`;
+  registered creator exactly. Default strategy sets live in `src/bootstrap/AiFactory.cpp`;
   instance strategies are added and removed in balance by `ApplyInstanceStrategies()`.
 - A strategy that overrides `InitTriggers()` chains the parent's, or intentionally replaces it and
   says so.

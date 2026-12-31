@@ -12,9 +12,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 ADDON = ROOT / "add-ons" / "multibot"
-REGISTRY = ROOT / "src" / "core" / "bot" / "brain" / "registry"
+CONTEXT = ROOT / "src" / "bot" / "base" / "context"
 
-# PlayerbotAI understands these words itself, they are in no registry.
+# PlayerbotAI understands these words itself, they are in no context.
 BUILT_IN = {"reset"}
 
 # creators["aoe"] = &WarriorStrategyFactoryInternal::aoe;
@@ -31,7 +31,7 @@ SENDERS = [
 ]
 
 
-def read_registry(files, kind=""):
+def read_context(files, kind=""):
     """The names that these files register, in the factories whose name contains "kind"."""
     names = set()
     for file in files:
@@ -92,10 +92,10 @@ def is_known(command, triggers, actions):
 
 def main():
     """Prints the differences. The exit code is 1 when there is an error."""
-    classes = {folder.name: list(folder.glob("*AiObjectContext.cpp")) for folder in (ROOT / "src" / "core" / "class").iterdir()}
-    triggers = read_registry([REGISTRY / "ChatTriggerContext.h"])
-    actions = read_registry([*REGISTRY.glob("*ActionContext.h"), *sum(classes.values(), [])])
-    common = read_registry([REGISTRY / "StrategyContext.h"])
+    classes = {folder.name: list(folder.glob("*AiObjectContext.cpp")) for folder in (ROOT / "src" / "bot" / "class").iterdir()}
+    triggers = read_context([CONTEXT / "ChatTriggerContext.h"])
+    actions = read_context([*CONTEXT.glob("*ActionContext.h"), *sum(classes.values(), [])])
+    common = read_context([CONTEXT / "StrategyContext.h"])
 
     commands = read_addon_commands()
     errors = [f"{file}: no such command: {command}" for command, file in commands.items()
@@ -103,7 +103,7 @@ def main():
 
     strategies = read_addon_strategies()
     for name, wanted in strategies.items():
-        known = common if name == "all" else common | read_registry(classes[name.lower()], "Strateg")
+        known = common if name == "all" else common | read_context(classes[name.lower()], "Strateg")
         errors += [f"Strategies.lua: {name} has no strategy: {strategy}" for strategy in sorted(wanted - known)]
 
     used = set().union(*(find_names(command, triggers) for command in commands))
