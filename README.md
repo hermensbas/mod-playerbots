@@ -6,8 +6,8 @@
 
 > **Thank you.** Most of the work behind these bots is not ours. It belongs above all to
 > [cmangos playerbots](https://github.com/cmangos/playerbots) and
-> [mod-playerbots](https://github.com/mod-playerbots/mod-playerbots). It all began with the
-> [playerbots of ike3](https://github.com/ike3/mangosbot). [Who did what](#thanks).
+> [mod-playerbots](https://github.com/mod-playerbots/mod-playerbots). It all began with
+> [mangosbot](https://github.com/ike3/mangosbot). [Who did what](#thanks).
 
 # Playerbots
 
@@ -561,20 +561,12 @@ flowchart LR
 These bots are the work of many people, over many years. We only build on it.
 
 - **[cmangos playerbots](https://github.com/cmangos/playerbots) did most of the work.** How our bots move, travel, do
-  quests, fight, trade and live in the world comes from there.
-  - **[mostlikely4r](https://github.com/mostlikely4r)** made half of all changes in that project. Without this work our
-    bots would not be what they are. Thank you!
-  - **[celguar](https://github.com/celguar)** made nearly a quarter of them, and an addon for the bots.
-  - [Flekz](https://github.com/flekz-games), [Velite12](https://github.com/Velite12), apock69, Redbu11, ile, davidonete,
-    ConanHUN, cyberium and [everybody else](https://github.com/cmangos/playerbots/graphs/contributors).
+  quests, fight, trade and live in the world comes from there. Without it our bots would not be what they are.
 - **[mod-playerbots](https://github.com/mod-playerbots/mod-playerbots)** made the bots work with AzerothCore and Wrath of
-  the Lich King: the raids and dungeons, the talents, the gear, and bots that play well right after the install.
-  [ZhengPeiRu21](https://github.com/ZhengPeiRu21/mod-playerbots) began it, and
-  [many people](https://github.com/mod-playerbots/mod-playerbots/graphs/contributors) go on with it. The
+  the Lich King: the raids and dungeons, the talents, the gear, and bots that play well right after the install. The
   [readme of that project](readme_old.md) is still here too.
-- **[ike3](https://github.com/ike3/mangosbot)** wrote the first playerbots. Everything began there.
-- **[Macx-Lio](https://github.com/Macx-Lio/MultiBot)** made the add-on MultiBot, and
-  [Wishmaster117](https://github.com/Wishmaster117) made it much larger.
+- **[mangosbot](https://github.com/ike3/mangosbot)** was the first project with playerbots. Everything began there.
+- **[MultiBot](https://github.com/Macx-Lio/MultiBot)** is the add-on that ours comes from.
 - **[AzerothCore](https://github.com/azerothcore/azerothcore-wotlk)** made the world that the bots live in.
 
 ## Architecture overview
