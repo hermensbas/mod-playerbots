@@ -324,7 +324,8 @@ every folder. An older server learns that word with `make menu`, once.
 | Type this | What it does |
 |---|---|
 | `make start` | Starts the server |
-| `make console` | Shows the server. Leave with `Ctrl+B` and then `D` |
+| `make console` | Shows the server. Leave with `Ctrl+B` and then `D`. Scroll with the mouse wheel. Hold `Shift` to select text |
+| `make console-auth` | The same for the login server |
 | `make stop` | Saves everything and stops the server |
 | `make backup` | Copies your accounts, characters and bots to `~/azerothcore/var/backup` |
 | `make restore` | Shows your backups, and how to put one back. What is there now is copied first |

@@ -35,8 +35,9 @@ SHELL := /bin/bash
 .NOTPARALLEL:
 .DEFAULT_GOAL := help
 .PHONY: help download deps install database mysql-config build build-debug download-map playerbot-map client-map \
-        node-images config menu start start-debug console stop backup restore delete-bots delete-auctions check format \
-        check-warnings check-folder check-core check-programs check-built check-client check-stopped
+        node-images config menu start start-debug console console-auth stop backup restore delete-bots \
+        delete-auctions check format check-warnings check-folder check-core check-programs check-built check-client \
+        check-stopped
 
 # What `make backup` copies: the accounts, the characters, and what the bots remember.
 BACKUP_DATABASES := acore_auth acore_characters acore_playerbots
@@ -58,7 +59,8 @@ define HELP
 
   EVERY DAY
     make start                    start the server
-    make console                  look at the server. Leave it with Ctrl+B and then D
+    make console                  look at the server. Leave it with Ctrl+B and then D. Hold Shift to select text
+    make console-auth             the same for the login server
     make stop                     save everything and stop the server
     make backup                   copy your accounts, characters and bots
     make restore                  show your backups, and put one back
@@ -147,6 +149,23 @@ compile() {
     cmake --install "$$folder" > "$$folder/install.log" || die "the install step gave an error, see above."
 }
 
+# open_console <session> <command>: with the mouse wheel, and 50,000 lines to look back. Only for this session. The limit
+# counts for a window that is made after it, so the first window is there for a moment only.
+open_console() {
+    local first
+    first="$$(tmux new-session -d -P -F '#{window_id}' -s "$$1" -c "$(BIN)" "sleep 60")"
+    tmux set-option -t "=$$1:" mouse on
+    tmux set-option -t "=$$1:" history-limit 50000
+    tmux new-window -t "=$$1:" -c "$(BIN)" "$$2"
+    tmux kill-window -t "$$first"
+}
+
+# look_at <session>
+look_at() {
+    tmux has-session -t "=$$1" 2> /dev/null || die "the server does not run. Type: make start"
+    TMUX= tmux attach -t "=$$1"
+}
+
 # start_servers <command of the worldserver>
 start_servers() {
     local name second
@@ -158,7 +177,7 @@ start_servers() {
     for name in auth world; do tmux kill-session -t "=bots-$$name" 2> /dev/null || true; done
 
     # The authserver goes first: at the first start it makes the database with the realm.
-    tmux new-session -d -s bots-auth -c "$(BIN)" "'$(CORE)/acore.sh' run-authserver; exec bash"
+    open_console bots-auth "'$(CORE)/acore.sh' run-authserver; exec bash"
     for second in {1..120}; do
         if ss -ltnp | grep "pid=$$(pids authserver)," > /dev/null; then break; fi
         [ "$$second" -lt 120 ] || die "the authserver does not start. Look why with: tmux attach -t bots-auth"
@@ -168,7 +187,7 @@ start_servers() {
         -e "UPDATE realmlist SET name = '$(SQL_NAME)', address = '$(REALM_IP)' WHERE id = 1" \
         || die "could not set the name and the address of the realm."
 
-    tmux new-session -d -s bots-world -c "$(BIN)" "$$1; exec bash"
+    open_console bots-world "$$1; exec bash"
     printf '\nThe server is starting. The first time takes several minutes.\n'
     printf 'Look at it with:                  make console\n'
     printf 'Line for realmlist.wtf:           set realmlist %s\n' "$(REALM_IP)"
@@ -363,8 +382,11 @@ start-debug: check-built check-stopped
 
 console:
 	@$(FUNCTIONS)
-	tmux has-session -t "=bots-world" 2> /dev/null || die "the server does not run. Type: make start"
-	TMUX= tmux attach -t "=bots-world"
+	look_at bots-world
+
+console-auth:
+	@$(FUNCTIONS)
+	look_at bots-auth
 
 stop:
 	@$(FUNCTIONS)
