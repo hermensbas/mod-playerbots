@@ -82,9 +82,9 @@ bool SkipSpellsListAction::Execute(Event event)
             return isChanged;
         }
 
-        bool remove = cmd.size() > 1 && cmd.substr(0, 1) == "-";
-        if (remove)
-            cmd = cmd.substr(1);
+        bool const remove = cmd.starts_with('-');
+        if (remove || cmd.starts_with('+'))
+            cmd = trim(cmd.erase(0, 1));
 
         uint32 spellId = chat->parseSpell(cmd);
         if (!spellId)
@@ -100,34 +100,17 @@ bool SkipSpellsListAction::Execute(Event event)
         if (!spellInfo)
             return false;
 
-        if (remove)
+        std::string const name = chat->FormatSpell(spellInfo);
+        bool const isChanged = remove ? skipSpells.erase(spellId) > 0 : skipSpells.insert(spellId).second;
+        if (!isChanged)
         {
-            std::set<uint32>::iterator j = skipSpells.find(spellId);
-            if (j != skipSpells.end())
-            {
-                skipSpells.erase(j);
-                PlayerbotRepository::instance().Save(botAI);
-
-                std::ostringstream out;
-                out << chat->FormatSpell(spellInfo) << " removed from ignored spells";
-                botAI->TellMaster(out);
-                return true;
-            }
+            botAI->TellMaster(name + (remove ? " is not in the ignored spells" : " is in the ignored spells already"));
+            return false;
         }
-        else
-        {
-            std::set<uint32>::iterator j = skipSpells.find(spellId);
-            if (j == skipSpells.end())
-            {
-                skipSpells.insert(spellId);
-                PlayerbotRepository::instance().Save(botAI);
 
-                std::ostringstream out;
-                out << chat->FormatSpell(spellInfo) << " added to ignored spells";
-                botAI->TellMaster(out);
-                return true;
-            }
-        }
+        PlayerbotRepository::instance().Save(botAI);
+        botAI->TellMaster(name + (remove ? " removed from ignored spells" : " added to ignored spells"));
+        return true;
     }
 
     return false;

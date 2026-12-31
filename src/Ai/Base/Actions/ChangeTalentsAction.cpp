@@ -45,23 +45,26 @@ bool ChangeTalentsAction::Execute(Event event)
         }
         else if (param.find("switch") != std::string::npos)
         {
-            if (param.find("switch 1") != std::string::npos)
+            // Without a number the other one.
+            uint8 const other = bot->GetActiveSpec() == 0 ? 1 : 0;
+            uint8 const spec = param.find("switch 1") != std::string::npos   ? 0
+                               : param.find("switch 2") != std::string::npos ? 1
+                                                                             : other;
+            if (spec == 1 && bot->GetSpecsCount() == 1 &&
+                bot->GetLevel() >= sWorld->getIntConfig(CONFIG_MIN_DUALSPEC_LEVEL))
             {
-                bot->ActivateSpec(0);
-                out << "Active first talent";
+                bot->CastSpell(bot, 63680, true, nullptr, nullptr, bot->GetGUID());
+                bot->CastSpell(bot, 63624, true, nullptr, nullptr, bot->GetGUID());
+            }
+
+            bot->ActivateSpec(spec);
+            if (bot->GetActiveSpec() == spec)
+            {
+                out << (spec == 0 ? "Active first talent" : "Active second talent");
                 ResetForNewBuild();
             }
-            else if (param.find("switch 2") != std::string::npos)
-            {
-                if (bot->GetSpecsCount() == 1 && bot->GetLevel() >= sWorld->getIntConfig(CONFIG_MIN_DUALSPEC_LEVEL))
-                {
-                    bot->CastSpell(bot, 63680, true, nullptr, nullptr, bot->GetGUID());
-                    bot->CastSpell(bot, 63624, true, nullptr, nullptr, bot->GetGUID());
-                }
-                bot->ActivateSpec(1);
-                out << "Active second talent";
-                ResetForNewBuild();
-            }
+            else
+                out << "I cannot switch my talents now";
         }
         else if (param.find("autopick") != std::string::npos)
         {

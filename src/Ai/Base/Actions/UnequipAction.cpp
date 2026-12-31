@@ -54,13 +54,13 @@ void UnequipAction::UnequipItem(FindItemVisitor* visitor)
                                      [](Item* item)
                                      {
                                          uint8 bag = item->GetBagSlot();
-                                         return bag == INVENTORY_SLOT_BAG_0 && item->GetSlot() < EQUIPMENT_SLOT_END;
+                                         return bag == INVENTORY_SLOT_BAG_0 && item->GetSlot() < INVENTORY_SLOT_BAG_END;
                                      });
 
         if (equipped != items.end())
             UnequipItem(*equipped);
         else
-            UnequipItem(*items.begin());
+            botAI->TellError("I do not wear " + chat->FormatItem(items.front()->GetTemplate()));
     }
 }
 
