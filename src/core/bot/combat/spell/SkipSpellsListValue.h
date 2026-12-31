@@ -16,12 +16,15 @@ class PlayerbotAI;
 class SkipSpellsListValue : public ManualSetValue<std::set<uint32>&>
 {
 public:
+    /// Its name is "skip spells list", unless a class that builds on it gives another one.
     SkipSpellsListValue(PlayerbotAI* botAI, std::string const name = "skip spells list")
         : ManualSetValue<std::set<uint32>&>(botAI, list, name)
     {
     }
 
+    /// The numbers with commas between them.
     std::string const Save() override;
+    /// Reads the numbers.
     bool Load(std::string const value) override;
 
 private:

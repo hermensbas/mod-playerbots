@@ -24,31 +24,36 @@ struct ChosenSpell
     uint8 playerClass;
     char const* targets;
     char const* name;
+    /// Does this member need the spell now?
     bool (*isNeeded)(Player* member);
 };
 
+/// Has this member little mana?
 bool HasLittleMana(Player* member)
 {
     return member->IsAlive() && member->GetMaxPower(POWER_MANA) &&
            member->GetPowerPct(POWER_MANA) < sPlayerbotAIConfig.LowMana;
 }
 
+/// Is this member dead, and does nobody bring it back yet?
 bool IsToRevive(Player* member)
 {
     return member->getDeathState() == DeathState::Corpse && !member->isResurrectRequested();
 }
 
+/// Is this member in a fight?
 bool IsFighting(Player* member)
 {
     return member->IsAlive() && member->IsInCombat();
 }
 
+/// Is this member alive?
 bool IsAlive(Player* member)
 {
     return member->IsAlive();
 }
 
-// The bot leaves its form for the spell, so everything else must be right before.
+/// The bot leaves its form for the spell, so everything else must be right before.
 bool HasPriceOf(Player* bot, SpellInfo const* spellInfo)
 {
     for (std::size_t i = 0; i < MAX_SPELL_REAGENTS; ++i)

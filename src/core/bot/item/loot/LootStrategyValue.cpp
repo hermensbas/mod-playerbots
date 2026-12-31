@@ -21,6 +21,7 @@
 class NormalLootStrategy : public LootStrategy
 {
 public:
+    /// Yes for everything with a use. All out of its own boxes.
     bool CanLoot(ItemTemplate const* proto, AiObjectContext* context) override
     {
         // Identify the source of loot, loot it if the source is an item in the bots inventory
@@ -38,6 +39,7 @@ public:
         return usage != ITEM_USAGE_NONE;
     }
 
+    /// Its name: "normal".
     std::string const GetName() override { return "normal"; }
 };
 
@@ -45,11 +47,13 @@ public:
 class GrayLootStrategy : public NormalLootStrategy
 {
 public:
+    /// Yes for everything with a use, and for gray items.
     bool CanLoot(ItemTemplate const* proto, AiObjectContext* context) override
     {
         return NormalLootStrategy::CanLoot(proto, context) || proto->Quality == ITEM_QUALITY_POOR;
     }
 
+    /// Its name: "gray".
     std::string const GetName() override { return "gray"; }
 };
 
@@ -57,6 +61,7 @@ public:
 class DisenchantLootStrategy : public NormalLootStrategy
 {
 public:
+    /// Yes for everything with a use, and for green or better gear.
     bool CanLoot(ItemTemplate const* proto, AiObjectContext* context) override
     {
         return NormalLootStrategy::CanLoot(proto, context) ||
@@ -64,6 +69,7 @@ public:
                 (proto->Class == ITEM_CLASS_ARMOR || proto->Class == ITEM_CLASS_WEAPON));
     }
 
+    /// Its name: "disenchant".
     std::string const GetName() override { return "disenchant"; }
 };
 
@@ -71,9 +77,10 @@ public:
 class CustomLootStrategy : public LootStrategy
 {
 public:
+    /// `kinds`: the kinds that the player chose.
     explicit CustomLootStrategy(std::set<std::string> kinds) : _kinds(std::move(kinds)) {}
 
-    // The kinds that this strategy takes.
+    /// The kinds that this strategy takes.
     static std::set<std::string> GetKinds(LootStrategy* strategy)
     {
         if (CustomLootStrategy* custom = dynamic_cast<CustomLootStrategy*>(strategy))
@@ -91,7 +98,7 @@ public:
         return kinds;
     }
 
-    // nullptr when a word is unknown. "+trash" and "-vendor" only change that kind of the strategy that the bot has.
+    /// nullptr when a word is unknown. "+trash" and "-vendor" only change that kind of the strategy that the bot has.
     static LootStrategy* Get(std::string const& text, LootStrategy* current = nullptr)
     {
         std::set<std::string> kinds;
@@ -143,6 +150,7 @@ public:
         return strategy.get();
     }
 
+    /// Yes for these kinds, and for what the player ordered. All out of its own boxes.
     bool CanLoot(ItemTemplate const* proto, AiObjectContext* context) override
     {
         if (AI_VALUE(LootObject, "loot target").guid.IsItem())
@@ -155,6 +163,7 @@ public:
                _kinds.contains(GetKind(usage));
     }
 
+    /// The kinds, with commas between them.
     std::string const GetName() override
     {
         std::string name;
@@ -169,6 +178,7 @@ public:
 private:
     static constexpr char const* KINDS[] = {"equip", "quest", "skill", "disenchant", "use", "vendor", "trash"};
 
+    /// The kind of an item, by what it is good for.
     static char const* GetKind(ItemUsage usage)
     {
         switch (usage)
@@ -204,8 +214,10 @@ private:
 class AllLootStrategy : public LootStrategy
 {
 public:
+    /// Yes.
     bool CanLoot(ItemTemplate const* /*proto*/, AiObjectContext* /*context*/) override { return true; }
 
+    /// Its name: "all".
     std::string const GetName() override { return "all"; }
 };
 

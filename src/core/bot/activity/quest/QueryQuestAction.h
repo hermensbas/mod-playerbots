@@ -15,12 +15,16 @@ class PlayerbotAI;
 class QueryQuestAction : public Action
 {
 public:
+    /// The action "query quest" of a bot.
     QueryQuestAction(PlayerbotAI* botAI) : Action(botAI, "query quest") {}
 
+    /// Tells whether the quest is done, and what is still missing.
     bool Execute(Event event) override;
 
 private:
+    /// Tells each part of the quest with its numbers.
     void TellObjectives(uint32 questId);
+    /// Tells one part of a quest: how many of how many.
     void TellObjective(std::string const name, uint32 available, uint32 required);
 };
 

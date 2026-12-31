@@ -11,6 +11,7 @@
 class ActionNodeFactoryInternal : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     ActionNodeFactoryInternal()
     {
         creators["melee"] = &melee;
@@ -26,6 +27,7 @@ public:
     }
 
 private:
+    /// How to do "melee": nothing before it, and nothing in its place.
     static ActionNode* melee([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("melee",
@@ -34,6 +36,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "healthstone": "healing potion" when it is not possible.
     static ActionNode* healthstone([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("healthstone",
@@ -42,6 +45,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "be near": "follow" when it is not possible.
     static ActionNode* follow_master_random([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("be near",
@@ -50,6 +54,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "attack anything": nothing before it, and nothing in its place.
     static ActionNode* attack_anything([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("attack anything",
@@ -58,6 +63,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "move random": nothing before it, and nothing in its place.
     static ActionNode* move_random([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("move random",
@@ -66,6 +72,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "move to loot": nothing before it, and nothing in its place.
     static ActionNode* move_to_loot([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("move to loot",
@@ -74,6 +81,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "eat": nothing before it, and nothing in its place.
     static ActionNode* eat([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("eat",
@@ -82,6 +90,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "drink": nothing before it, and nothing in its place.
     static ActionNode* drink([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("drink",
@@ -90,6 +99,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "mana potion": nothing before it, and nothing in its place.
     static ActionNode* mana_potion([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("mana potion",
@@ -98,6 +108,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "healing potion": "eat" when it is not possible.
     static ActionNode* healing_potion([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("healing potion",

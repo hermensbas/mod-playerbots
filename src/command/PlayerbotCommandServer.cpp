@@ -21,6 +21,7 @@
 using boost::asio::ip::tcp;
 typedef boost::shared_ptr<tcp::socket> socket_ptr;
 
+/// Reads one line from the connection. False when the other side is gone, or sends a line without end.
 bool ReadLine(socket_ptr sock, std::string* buffer, std::string* line)
 {
     // Do the real reading from fd until buffer has '\n'.
@@ -54,7 +55,7 @@ bool ReadLine(socket_ptr sock, std::string* buffer, std::string* line)
     return true;
 }
 
-// The maps and the logins change the bots all the time, so only the world thread can look for one.
+/// The maps and the logins change the bots all the time, so only the world thread can look for one.
 std::string Ask(std::string const& request)
 {
     auto const answer = std::make_shared<std::promise<std::string>>();
@@ -66,6 +67,7 @@ std::string Ask(std::string const& request)
     return result.wait_for(MAX_WAIT) == std::future_status::ready ? result.get() : "no answer";
 }
 
+/// Answers one connection: each line is a request, until the other side is gone.
 void session(socket_ptr sock)
 {
     try
@@ -84,6 +86,7 @@ void session(socket_ptr sock)
     }
 }
 
+/// Waits for connections from this computer, and gives each one its own thread.
 void server(Acore::Asio::IoContext& io_service, short port)
 {
     // There is no password, so only programs on this computer can connect.
@@ -96,6 +99,7 @@ void server(Acore::Asio::IoContext& io_service, short port)
     }
 }
 
+/// The thread of the command server. Without a port in the settings it ends at once.
 void Run()
 {
     if (!sPlayerbotAIConfig.CommandServerPort)

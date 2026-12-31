@@ -15,8 +15,10 @@ class PlayerbotAI;
 class BuyFailedAction : public Action
 {
 public:
+    /// The action "buy failed" of a bot.
     BuyFailedAction(PlayerbotAI* botAI) : Action(botAI, "buy failed") {}
 
+    /// Tells the reason from the packet.
     bool Execute(Event event) override;
 };
 

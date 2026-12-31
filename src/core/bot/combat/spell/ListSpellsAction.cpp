@@ -12,10 +12,10 @@
 
 using SpellListEntry = std::pair<uint32, std::string>;
 
-// CHANGE: Simplified and cheap comparator used in MapUpdater worker thread.
-// It now avoids scanning the entire SkillLineAbilityStore for each comparison
-// and only relies on spell school and spell name to keep sorting fast and bounded.
-// lhs = the left element, rhs = the right element.
+/// CHANGE: Simplified and cheap comparator used in MapUpdater worker thread.
+/// It now avoids scanning the entire SkillLineAbilityStore for each comparison
+/// and only relies on spell school and spell name to keep sorting fast and bounded.
+/// lhs = the left element, rhs = the right element.
 static bool CompareSpells(SpellListEntry const& lhSpell, SpellListEntry const& rhSpell)
 {
     SpellInfo const* lhSpellInfo = sSpellMgr->GetSpellInfo(lhSpell.first);

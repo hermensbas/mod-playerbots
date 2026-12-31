@@ -37,6 +37,7 @@ struct TradeSkillLinkData
 class PlayerbotSpellRepository
 {
 public:
+    /// The only one, for the whole server.
     static PlayerbotSpellRepository& Instance()
     {
         static PlayerbotSpellRepository instance;
@@ -44,24 +45,37 @@ public:
         return instance;
     }
 
+    /// Builds the lists. Once, at the start.
     void Initialize();
 
+    /// The skill to which this spell belongs, or nullptr.
     SkillLineAbilityEntry const* GetSkillLine(uint32_t spellId) const;
+    /// Does a vendor sell this item?
     bool IsItemBuyable(uint32_t itemId) const;
+    /// The spells that open this kind of lock.
     std::vector<uint32_t> const& GetOpeningSpells(uint32_t lockType) const;
+    /// The riding skill that this mount needs.
     uint32_t GetRequiredRidingSkill(SpellInfo const* mountSpell) const;
+    /// What is needed for the link of a profession, or nullptr.
     TradeSkillLinkData const* GetTradeSkillLinkData(uint32_t skillId) const;
 
 private:
+    /// Begins empty.
     PlayerbotSpellRepository() = default;
+    /// Nothing to clean up.
     ~PlayerbotSpellRepository() = default;
 
+    /// Prepares the links of the professions.
     void InitTradeSkillLinks(std::unordered_map<uint32_t, std::vector<SkillLineAbilityEntry const*>>& abilitiesBySkill);
 
+    /// It cannot be copied.
     PlayerbotSpellRepository(PlayerbotSpellRepository const&) = delete;
+    /// It cannot be assigned.
     PlayerbotSpellRepository& operator=(PlayerbotSpellRepository const&) = delete;
 
+    /// It cannot be moved.
     PlayerbotSpellRepository(PlayerbotSpellRepository&&) = delete;
+    /// It cannot be moved.
     PlayerbotSpellRepository& operator=(PlayerbotSpellRepository&&) = delete;
 
     std::map<uint32_t, SkillLineAbilityEntry const*> skillSpells;

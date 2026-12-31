@@ -326,8 +326,10 @@ bool PlayerbotGuildMgr::IsRealGuild(uint32 guildId)
 class BotGuildCacheWorldScript : public WorldScript
 {
 public:
+    /// The one "BotGuildCacheWorldScript" of a bot.
     BotGuildCacheWorldScript() : WorldScript("BotGuildCacheWorldScript", {WORLDHOOK_ON_UPDATE}), _validateTimer(0) {}
 
+    /// Counts the time. `diff`: milliseconds since the last update.
     void OnUpdate(uint32 diff) override
     {
         _validateTimer += diff;

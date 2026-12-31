@@ -16,9 +16,12 @@ class PlayerbotAI;
 class ItemOrdersValue : public ManualSetValue<ItemOrders&>
 {
 public:
+    /// The value "item orders" of a bot.
     ItemOrdersValue(PlayerbotAI* botAI) : ManualSetValue<ItemOrders&>(botAI, orders, "item orders") {}
 
+    /// As "item=order", with commas between them.
     std::string const Save() override;
+    /// Reads the orders.
     bool Load(std::string const text) override;
 
 private:

@@ -43,14 +43,14 @@ constexpr uint32 MOVEMENT_LOOP_TIME = 30;
 // The same trigger frees a bot only once in this time.
 constexpr time_t STUCK_REARM_TIME = 5 * MINUTE;
 
-// A player decides where the bot goes, so the bot does not free itself.
+/// A player decides where the bot goes, so the bot does not free itself.
 bool HasPlayerLeader(PlayerbotAI* botAI)
 {
     return botAI->HasGameClientMaster() || IsRealPlayer(botAI->GetGroupLeader());
 }
 
-// In a battleground a long fight is normal, and a player in a vehicle there stays in combat. A bot that has just
-// chosen a target has the combat state already, but is not in combat yet.
+/// In a battleground a long fight is normal, and a player in a vehicle there stays in combat. A bot that has just
+/// chosen a target has the combat state already, but is not in combat yet.
 bool CanBeCombatStuck(PlayerbotAI* botAI)
 {
     Player* bot = botAI->GetBot();
@@ -58,13 +58,14 @@ bool CanBeCombatStuck(PlayerbotAI* botAI)
            !HasPlayerLeader(botAI) && botAI->AllowActivity(ALL_ACTIVITY);
 }
 
+/// Has nobody lost health for a while, in a fight that lasts longer than this?
 bool IsCombatStuckFor(AiObjectContext* context, uint32 seconds)
 {
     return AI_VALUE(uint32, "combat health age") >= COMBAT_STUCK_HEALTH_AGE &&
            AI_VALUE2(uint32, "time since last change", "combat::self target") > seconds;
 }
 
-// Whether the bot is outside of the world, or at a place without a navmesh tile.
+/// Whether the bot is outside of the world, or at a place without a navmesh tile.
 bool IsOutsideNavMesh(Player* bot)
 {
     GridCoord const grid = WorldPosition(bot).getGridCoord();
@@ -86,7 +87,7 @@ bool IsOutsideNavMesh(Player* bot)
     return tileX < 0 || tileY < 0 || !navMesh->getTileAt(tileX, tileY, 0);
 }
 
-// A bot on a small island takes small steps, so its position changes. This finds it.
+/// A bot on a small island takes small steps, so its position changes. This finds it.
 bool MovedLessThanStuckDistance(AiObjectContext* context, uint32 seconds)
 {
     uint32 const distance = AI_VALUE2(uint32, "distance moved since", std::to_string(seconds));

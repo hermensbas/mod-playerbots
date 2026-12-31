@@ -17,14 +17,18 @@ class PlayerbotAI;
 class HelpAction : public Action
 {
 public:
+    /// The action "help" of a bot.
     HelpAction(PlayerbotAI* botAI) : Action(botAI, "help") {}
 
+    /// Shows them.
     bool Execute(Event event) override;
 
 private:
+    /// Shows all words that the bot listens to.
     void TellChatCommands();
+    /// Shows the strategies for its class.
     void TellStrategies();
-    // In several messages: the chat window cuts off a long one.
+    /// In several messages: the chat window cuts off a long one.
     void TellList(std::string const& title, std::set<std::string> const& words);
 };
 

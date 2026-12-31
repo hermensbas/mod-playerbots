@@ -15,8 +15,10 @@ class PlayerbotAI;
 class BuyBackAction : public Action
 {
 public:
+    /// The action "bb" of a bot.
     BuyBackAction(PlayerbotAI* botAI) : Action(botAI, "bb") {}
 
+    /// Buys it back.
     bool Execute(Event event) override;
 };
 

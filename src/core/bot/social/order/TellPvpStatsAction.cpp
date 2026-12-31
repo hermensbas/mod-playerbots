@@ -18,6 +18,7 @@
 
 namespace
 {
+/// The size of a team as text.
 inline char const* BracketName(uint8 slot)
 {
     switch (slot)

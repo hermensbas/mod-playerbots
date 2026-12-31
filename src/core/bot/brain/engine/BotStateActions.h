@@ -15,12 +15,16 @@ class PlayerbotAI;
 class WakeOnCombatStartAction : public Action
 {
 public:
+    /// The action "wake on combat start" of a bot.
     WakeOnCombatStartAction(PlayerbotAI* botAI) : Action(botAI, "wake on combat start") {}
 
+    /// Ends the waiting time, or the cast.
     bool Execute(Event event) override;
+    /// Yes when the bot waits or casts something, and does not fight yet.
     bool isUseful() override;
 
 private:
+    /// Does the bot cast something while somebody attacks it?
     bool IsCastInTheWay();
 };
 

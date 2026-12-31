@@ -10,7 +10,7 @@
 #include "Playerbots.h"
 #include "StringFormat.h"
 
-// Helper function for prefixes used by combat and non-combat strategy commands.
+/// Helper function for prefixes used by combat and non-combat strategy commands.
 static void HandleStrategyCommon(PlayerbotAI* botAI, std::string const& text, BotState state)
 {
     bool isChanged = false;

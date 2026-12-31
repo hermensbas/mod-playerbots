@@ -19,8 +19,10 @@
 class SellItemsVisitor : public IterateItemsVisitor
 {
 public:
+    /// `action`: sells for it.
     SellItemsVisitor(SellAction* action) : IterateItemsVisitor(), action(action) {}
 
+    /// Sells the item.
     bool Visit(Item* item) override
     {
         action->Sell(item);
@@ -35,11 +37,13 @@ protected:
 class SellQualityItemsVisitor : public SellItemsVisitor
 {
 public:
+    /// `maxQuality`: nothing better than this. `allClasses`: also what is no gear.
     SellQualityItemsVisitor(SellAction* action, uint32 maxQuality, bool allClasses)
         : SellItemsVisitor(action), maxQuality(maxQuality), allClasses(allClasses)
     {
     }
 
+    /// Sells the item when it is not too good and nobody wants to keep it.
     bool Visit(Item* item) override
     {
         ItemTemplate const* proto = item->GetTemplate();
@@ -62,11 +66,13 @@ public:
     }
 
 private:
+    /// Is it armor or a weapon?
     static bool IsEquipment(ItemTemplate const* proto)
     {
         return proto->Class == ITEM_CLASS_ARMOR || proto->Class == ITEM_CLASS_WEAPON;
     }
 
+    /// Is it a tool, such as a pick or a fishing pole?
     static bool IsProfessionTool(ItemTemplate const* proto)
     {
         if (proto->Class != ITEM_CLASS_WEAPON)
@@ -90,6 +96,7 @@ private:
 class SellVendorItemsVisitor : public SellItemsVisitor
 {
 public:
+    /// `isForAuctionToo`: also what the bot could sell in the auction house.
     SellVendorItemsVisitor(SellAction* action, AiObjectContext* con, bool isForAuctionToo)
         : SellItemsVisitor(action), context(con), isForAuctionToo(isForAuctionToo)
     {
@@ -98,6 +105,7 @@ public:
     AiObjectContext* context;
     bool isForAuctionToo;
 
+    /// Sells the item when the bot has no use for it.
     bool Visit(Item* item) override
     {
         ItemUsage usage = context->GetValue<ItemUsage>("item usage", item->GetEntry())->Get();

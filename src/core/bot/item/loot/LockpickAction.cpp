@@ -28,7 +28,7 @@ constexpr float SEARCH_RANGE = 30.0f;
 constexpr float GIVE_UP_RANGE = 35.0f;
 constexpr uint32 MAX_TIME = 60 * IN_MILLISECONDS;
 
-// The skill that a closed door or chest needs. Nothing when a rogue cannot open it that way.
+/// The skill that a closed door or chest needs. Nothing when a rogue cannot open it that way.
 std::optional<uint32> GetNeededSkill(GameObject const* object, Player* bot)
 {
     // As in LootAction: not an object of a script, and not one that belongs to an enemy.
@@ -58,7 +58,7 @@ std::optional<uint32> GetNeededSkill(GameObject const* object, Player* bot)
     return std::nullopt;
 }
 
-// A chest for a quest is for the players of the group (LootObject::Refresh).
+/// A chest for a quest is for the players of the group (LootObject::Refresh).
 bool IsForQuestOfPlayer(GameObject const* object, Player* bot, std::vector<Player*> const& players)
 {
     return !players.empty() &&

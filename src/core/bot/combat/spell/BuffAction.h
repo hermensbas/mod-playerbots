@@ -15,11 +15,14 @@ class PlayerbotAI;
 class BuffAction : public InventoryAction
 {
 public:
+    /// The action "buff" of a bot.
     BuffAction(PlayerbotAI* botAI) : InventoryAction(botAI, "buff") {}
 
+    /// Shows them, sorted by kind.
     bool Execute(Event event) override;
 
 private:
+    /// Tells the name of the kind.
     void TellHeader(uint32 subClass);
 };
 

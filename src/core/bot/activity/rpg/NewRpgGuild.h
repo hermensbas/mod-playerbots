@@ -13,8 +13,10 @@
 class NewRpgGuildMeetingAction : public NewRpgBaseAction
 {
 public:
+    /// The action "new rpg guild meeting" of a bot.
     NewRpgGuildMeetingAction(PlayerbotAI* botAI) : NewRpgBaseAction(botAI, "new rpg guild meeting") {}
 
+    /// Goes to the meeting place and walks around there.
     bool Execute(Event event) override;
 };
 
@@ -23,12 +25,14 @@ public:
 class NewRpgGuildOrderAction : public NewRpgBaseAction
 {
 public:
+    /// The action "new rpg guild order" of a bot.
     NewRpgGuildOrderAction(PlayerbotAI* botAI) : NewRpgBaseAction(botAI, "new rpg guild order") {}
 
+    /// Goes to the place of the order, and does there what the guild asks for.
     bool Execute(Event event) override;
 
 private:
-    // Walks to the one who gives the quest of the order. "guild accept quest order" takes it.
+    /// Walks to the one who gives the quest of the order. "guild accept quest order" takes it.
     bool GoToQuestGiver(uint32 questId);
 };
 

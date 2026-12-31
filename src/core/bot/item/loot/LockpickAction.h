@@ -15,8 +15,10 @@ class PlayerbotAI;
 class LockpickAction : public Action
 {
 public:
+    /// The action "lockpick" of a bot.
     LockpickAction(PlayerbotAI* botAI) : Action(botAI, "lockpick") {}
 
+    /// Remembers it as the target.
     bool Execute(Event event) override;
 };
 
@@ -24,12 +26,14 @@ public:
 class PickLockTargetAction : public MovementAction
 {
 public:
+    /// The action "pick lock target" of a bot.
     PickLockTargetAction(PlayerbotAI* botAI) : MovementAction(botAI, "pick lock target") {}
 
+    /// Goes one step on: walks there, opens it, or gives up.
     bool Execute(Event event) override;
 
 private:
-    // Tells the player. Always false, so that the caller can return it.
+    /// Tells the player. Always false, so that the caller can return it.
     bool GiveUp();
 };
 

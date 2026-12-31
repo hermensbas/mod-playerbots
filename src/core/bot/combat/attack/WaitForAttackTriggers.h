@@ -18,8 +18,10 @@ class PlayerbotAI;
 class WaitForAttackSafeDistanceTrigger : public Trigger
 {
 public:
+    /// The trigger "wait for attack safe distance" of a bot.
     WaitForAttackSafeDistanceTrigger(PlayerbotAI* botAI) : Trigger(botAI, "wait for attack safe distance") {}
 
+    /// Yes when it is too near or too far away.
     bool IsActive() override
     {
         if (!WaitForAttackStrategy::ShouldWait(botAI))

@@ -15,11 +15,14 @@ class PlayerbotAI;
 class UnlockItemAction : public Action
 {
 public:
+    /// The action "unlock item" of a bot.
     UnlockItemAction(PlayerbotAI* botAI) : Action(botAI, "unlock item") {}
 
+    /// Opens the first one.
     bool Execute(Event event) override;
 
 private:
+    /// Casts Pick Lock on the box, and tells it.
     void UnlockItem(Item* item);
 };
 

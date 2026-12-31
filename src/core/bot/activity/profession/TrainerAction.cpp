@@ -140,7 +140,7 @@ Creature* TrainerAction::GetCreatureTarget()
     return target ? target->ToCreature() : nullptr;
 }
 
-// Which part of its money a bot can spend at this trainer.
+/// Which part of its money a bot can spend at this trainer.
 static uint32 GetPurse(Trainer::Trainer const* trainer)
 {
     switch (trainer->GetTrainerType())
@@ -428,7 +428,7 @@ bool MaintenanceAction::Execute(Event /*event*/)
     return true;
 }
 
-// False: the old gear cannot go to the bags, so nothing has changed.
+/// False: the old gear cannot go to the bags, so nothing has changed.
 static bool RemoveGearOrTell(PlayerbotAI* botAI, PlayerbotFactory::OldGear& oldGear)
 {
     if (!PlayerbotFactory::RemoveGear(botAI->GetBot(), oldGear))
@@ -799,6 +799,7 @@ bool RemoveGlyphAction::Execute(Event /*event*/)
     return true;
 }
 
+/// The average item level of what this player wears.
 static uint32 GetWornItemLevelAverage(Player* player)
 {
     uint32 sumLevel = 0;

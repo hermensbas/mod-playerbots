@@ -16,6 +16,7 @@ class PlayerbotAI;
 class LogLevelValue : public ManualSetValue<LogLevel>
 {
 public:
+    /// Its name is "log level", unless a class that builds on it gives another one.
     LogLevelValue(PlayerbotAI* botAI, std::string const name = "log level")
         : ManualSetValue<LogLevel>(botAI, LOG_LEVEL_DEBUG, name)
     {

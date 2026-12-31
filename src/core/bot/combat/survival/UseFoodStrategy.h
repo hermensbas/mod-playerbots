@@ -15,9 +15,12 @@ class PlayerbotAI;
 class UseFoodStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     UseFoodStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "food".
     std::string const getName() override { return "food"; }
 };
 

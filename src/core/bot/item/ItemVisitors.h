@@ -15,6 +15,7 @@
 class AiObjectContext;
 class Player;
 
+/// Finds a text in another one, in any case. nullptr when it is not there.
 char* strstri(char const* str1, char const* str2);
 
 enum IterateItemsMask : uint32
@@ -29,8 +30,11 @@ enum IterateItemsMask : uint32
 class IterateItemsVisitor
 {
 public:
+    /// Nothing seen yet.
     IterateItemsVisitor() {}
 
+    /// Looks at one item.
+    /// @return false to stop
     virtual bool Visit(Item* item) = 0;
 };
 
@@ -38,8 +42,10 @@ public:
 class FindItemVisitor : public IterateItemsVisitor
 {
 public:
+    /// Nothing found yet.
     FindItemVisitor() : IterateItemsVisitor(), result() {}
 
+    /// Keeps the item when it fits.
     bool Visit(Item* item) override
     {
         if (!Accept(item->GetTemplate()))
@@ -51,9 +57,11 @@ public:
         return true;
     }
 
+    /// The items that it found.
     std::vector<Item*>& GetResult() { return result; }
 
 protected:
+    /// Does this item fit?
     virtual bool Accept(ItemTemplate const* proto) = 0;
 
 private:
@@ -64,8 +72,10 @@ private:
 class FindUsableItemVisitor : public FindItemVisitor
 {
 public:
+    /// `bot`: who should use the items.
     FindUsableItemVisitor(Player* bot) : FindItemVisitor(), bot(bot) {}
 
+    /// Keeps the item when it fits and the bot can use it.
     bool Visit(Item* item) override;
 
 private:
@@ -76,8 +86,10 @@ private:
 class HasRelicBySubclassVisitor : public IterateItemsVisitor
 {
 public:
+    /// `subClass`: the kind of relic.
     HasRelicBySubclassVisitor(uint32 subClass) : subClass(subClass) {}
 
+    /// Looks whether this is one.
     bool Visit(Item* item) override
     {
         ItemTemplate const* proto = item->GetTemplate();
@@ -100,8 +112,10 @@ private:
 class FindItemsByQualityVisitor : public IterateItemsVisitor
 {
 public:
+    /// `count`: not more than this many.
     FindItemsByQualityVisitor(uint32 quality, uint32 count) : IterateItemsVisitor(), quality(quality), count(count) {}
 
+    /// Keeps the item when it has this quality.
     bool Visit(Item* item) override
     {
         if (item->GetTemplate()->Quality != quality)
@@ -118,6 +132,7 @@ public:
         return true;
     }
 
+    /// The items that it found.
     std::vector<Item*>& GetResult() { return result; }
 
 private:
@@ -130,8 +145,10 @@ private:
 class FindItemsToTradeByQualityVisitor : public FindItemsByQualityVisitor
 {
 public:
+    /// `count`: not more than this many.
     FindItemsToTradeByQualityVisitor(uint32 quality, uint32 count) : FindItemsByQualityVisitor(quality, count) {}
 
+    /// Keeps the item when it has this quality and is not soulbound.
     bool Visit(Item* item) override
     {
         if (item->IsSoulBound())
@@ -147,11 +164,13 @@ public:
 class FindItemsToTradeByClassVisitor : public IterateItemsVisitor
 {
 public:
+    /// `count`: not more than this many.
     FindItemsToTradeByClassVisitor(uint32 itemClass, uint32 itemSubClass, uint32 count)
         : IterateItemsVisitor(), itemClass(itemClass), itemSubClass(itemSubClass), count(count)
     {
     }  // reorder args - whipowill
 
+    /// Keeps the item when it is of this kind and not soulbound.
     bool Visit(Item* item) override
     {
         if (item->IsSoulBound())
@@ -180,6 +199,7 @@ public:
         return true;
     }
 
+    /// The items that it found.
     std::vector<Item*>& GetResult() { return result; }
 
 private:
@@ -196,8 +216,10 @@ private:
 class FindTradeMaterialsVisitor : public IterateItemsVisitor
 {
 public:
+    /// `count`: not more than this many.
     FindTradeMaterialsVisitor(uint32 count) : IterateItemsVisitor(), count(count) {}
 
+    /// Keeps the item when it is a material and not soulbound.
     bool Visit(Item* item) override
     {
         if (item->IsSoulBound())
@@ -234,6 +256,7 @@ public:
         return true;
     }
 
+    /// The items that it found.
     std::vector<Item*>& GetResult() { return result; }
 
 private:
@@ -245,8 +268,10 @@ private:
 class QueryItemCountVisitor : public IterateItemsVisitor
 {
 public:
+    /// `itemId`: which item to count.
     QueryItemCountVisitor(uint32 itemId) : count(0), itemId(itemId) {}
 
+    /// Adds the stack when it is this item.
     bool Visit(Item* item) override
     {
         if (item->GetTemplate()->ItemId == itemId)
@@ -257,6 +282,7 @@ public:
         return true;
     }
 
+    /// How many there are.
     uint32 GetCount() { return count; }
 
 protected:
@@ -268,8 +294,10 @@ protected:
 class QueryNamedItemCountVisitor : public QueryItemCountVisitor
 {
 public:
+    /// The one with this name.
     QueryNamedItemCountVisitor(std::string const name) : QueryItemCountVisitor(0), name(name) {}
 
+    /// Adds the stack when the word is in its name.
     bool Visit(Item* item) override
     {
         ItemTemplate const* proto = item->GetTemplate();
@@ -289,8 +317,10 @@ private:
 class FindNamedItemVisitor : public FindItemVisitor
 {
 public:
+    /// `name`: the word to look for.
     FindNamedItemVisitor([[maybe_unused]] Player* bot, std::string const name) : FindItemVisitor(), name(name) {}
 
+    /// Is the word in its name?
     bool Accept(ItemTemplate const* proto) override
     {
         return proto && proto->Name1.c_str() && strstri(proto->Name1.c_str(), name.c_str());
@@ -304,8 +334,10 @@ private:
 class FindItemByIdVisitor : public FindItemVisitor
 {
 public:
+    /// `id`: the number of the item.
     FindItemByIdVisitor(uint32 id) : FindItemVisitor(), id(id) {}
 
+    /// Is it this item?
     bool Accept(ItemTemplate const* proto) override { return proto->ItemId == id; }
 
 private:
@@ -316,8 +348,10 @@ private:
 class FindItemByIdsVisitor : public FindItemVisitor
 {
 public:
+    /// `ids`: the numbers of the items.
     FindItemByIdsVisitor(ItemIds ids) : FindItemVisitor(), ids(ids) {}
 
+    /// Is it one of these?
     bool Accept(ItemTemplate const* proto) override { return ids.find(proto->ItemId) != ids.end(); }
 
 private:
@@ -328,10 +362,12 @@ private:
 class ListItemsVisitor : public IterateItemsVisitor
 {
 public:
+    /// Nothing counted yet.
     ListItemsVisitor() : IterateItemsVisitor() {}
 
     std::map<uint32, uint32> items;
 
+    /// Adds the stack.
     bool Visit(Item* item) override
     {
         uint32 id = item->GetTemplate()->ItemId;
@@ -350,10 +386,12 @@ public:
 class CollectItemsVisitor : public IterateItemsVisitor
 {
 public:
+    /// Nothing collected yet.
     CollectItemsVisitor() : IterateItemsVisitor() {}
 
     std::vector<Item*> items;
 
+    /// Keeps every item.
     bool Visit(Item* item) override
     {
         items.push_back(item);
@@ -365,6 +403,7 @@ public:
 class ItemCountByQuality : public IterateItemsVisitor
 {
 public:
+    /// Nothing counted yet.
     ItemCountByQuality() : IterateItemsVisitor()
     {
         for (uint32 i = 0; i < MAX_ITEM_QUALITY; ++i)
@@ -373,6 +412,7 @@ public:
         }
     }
 
+    /// Counts the item.
     bool Visit(Item* item) override
     {
         ++count[item->GetTemplate()->Quality];
@@ -387,8 +427,10 @@ public:
 class FindPotionVisitor : public FindUsableItemVisitor
 {
 public:
+    /// `effectId`: the effect of its spell, such as a heal.
     FindPotionVisitor(Player* bot, uint32 effectId) : FindUsableItemVisitor(bot), effectId(effectId) {}
 
+    /// Is it a potion or a flask with this effect?
     bool Accept(ItemTemplate const* proto) override;
 
 private:
@@ -399,11 +441,13 @@ private:
 class FindFoodVisitor : public FindUsableItemVisitor
 {
 public:
+    /// `spellCategory`: 11 = food, 59 = drinks. `conjured`: only what a mage made.
     FindFoodVisitor(Player* bot, uint32 spellCategory, bool conjured = false)
         : FindUsableItemVisitor(bot), spellCategory(spellCategory), conjured(conjured)
     {
     }
 
+    /// Is it food or a drink of this kind?
     bool Accept(ItemTemplate const* proto) override
     {
         return proto->Class == ITEM_CLASS_CONSUMABLE &&
@@ -420,8 +464,10 @@ private:
 class FindMountVisitor : public FindUsableItemVisitor
 {
 public:
+    /// `bot`: who should ride it.
     FindMountVisitor(Player* bot) : FindUsableItemVisitor(bot) {}
 
+    /// Does it give a mount?
     bool Accept(ItemTemplate const* proto) override;
 };
 
@@ -429,8 +475,10 @@ public:
 class FindPetVisitor : public FindUsableItemVisitor
 {
 public:
+    /// `bot`: who should use it.
     FindPetVisitor(Player* bot) : FindUsableItemVisitor(bot) {}
 
+    /// Does it call a small pet?
     bool Accept(ItemTemplate const* proto) override;
 };
 
@@ -438,8 +486,10 @@ public:
 class FindAmmoVisitor : public FindUsableItemVisitor
 {
 public:
+    /// `weaponType`: the kind of the weapon.
     FindAmmoVisitor(Player* bot, uint32 weaponType) : FindUsableItemVisitor(bot), weaponType(weaponType) {}
 
+    /// Is it an arrow for a bow or a crossbow, or a bullet for a gun?
     bool Accept(ItemTemplate const* proto) override
     {
         if (proto->Class == ITEM_CLASS_PROJECTILE)
@@ -478,8 +528,10 @@ private:
 class FindQuestItemVisitor : public FindUsableItemVisitor
 {
 public:
+    /// `bot`: who should use the items.
     FindQuestItemVisitor(Player* bot) : FindUsableItemVisitor(bot) {}
 
+    /// Is it for a quest?
     bool Accept(ItemTemplate const* proto) override
     {
         if (proto->Class == ITEM_CLASS_QUEST)
@@ -495,10 +547,12 @@ public:
 class FindStartQuestItemVisitor : public FindUsableItemVisitor
 {
 public:
+    /// `bot`: who should use the items.
     FindStartQuestItemVisitor(Player* bot) : FindUsableItemVisitor(bot) {}
 
-    // Runs on every item the bot receives: the cheap StartQuest check comes before CanUseItem.
+    /// Runs on every item the bot receives: the cheap StartQuest check comes before CanUseItem.
     bool Visit(Item* item) override;
+    /// Does it start a quest?
     bool Accept(ItemTemplate const* proto) override { return proto->StartQuest != 0; }
 };
 
@@ -506,8 +560,10 @@ public:
 class FindRecipeVisitor : public FindUsableItemVisitor
 {
 public:
+    /// `skill`: only for this profession, SKILL_NONE = for all.
     FindRecipeVisitor(Player* bot, SkillType skill = SKILL_NONE) : FindUsableItemVisitor(bot), skill(skill) {};
 
+    /// Is it a recipe for this profession?
     bool Accept(ItemTemplate const* proto) override
     {
         if (proto->Class == ITEM_CLASS_RECIPE)
@@ -554,8 +610,10 @@ private:
 class FindAnyRecipeVisitor : public FindItemVisitor
 {
 public:
+    /// Nothing found yet.
     FindAnyRecipeVisitor() : FindItemVisitor() {}
 
+    /// Is it a recipe?
     bool Accept(ItemTemplate const* proto) override { return proto->Class == ITEM_CLASS_RECIPE; }
 };
 
@@ -563,10 +621,12 @@ public:
 class FindItemUsageVisitor : public FindItemVisitor
 {
 public:
+    /// `usage`: what the item must be good for.
     FindItemUsageVisitor(Player* bot, ItemUsage usage = ITEM_USAGE_NONE);
 
-    // With the stats of its suffix, "of the Bear".
+    /// With the stats of its suffix, "of the Bear".
     bool Visit(Item* item) override;
+    /// Is it good for that?
     bool Accept(ItemTemplate const* proto) override;
 
 private:
@@ -578,8 +638,10 @@ private:
 class FindUsableNamedItemVisitor : public FindUsableItemVisitor
 {
 public:
+    /// `name`: the word to look for.
     FindUsableNamedItemVisitor(Player* bot, std::string name) : FindUsableItemVisitor(bot), name(name) {}
 
+    /// Is the word in its name?
     bool Accept(ItemTemplate const* proto) override;
 
 private:

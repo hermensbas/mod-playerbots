@@ -14,12 +14,14 @@ using namespace Acore::ChatCommands;
 
 namespace
 {
+/// Shows the help of `.playerbots ah`.
 bool HandleAuctionHouseHelpCommand(ChatHandler* handler, char const* /*args*/)
 {
     PlayerbotCommandHelp::Send(handler, "ah", "the auctions of the bots", PlayerbotCommandHelp::AUCTION_HOUSE);
     return true;
 }
 
+/// Is the auction house of the bots switched on? If not, it says how.
 bool IsAuctionHouseBotEnabled(ChatHandler* handler)
 {
     if (sAhBot.IsEnabled())
@@ -31,6 +33,7 @@ bool IsAuctionHouseBotEnabled(ChatHandler* handler)
     return false;
 }
 
+/// `.playerbots ah stats`: how many auctions there are, and what the bots do.
 bool HandleAuctionHouseStatsCommand(ChatHandler* handler)
 {
     if (!IsAuctionHouseBotEnabled(handler))
@@ -46,6 +49,7 @@ bool HandleAuctionHouseStatsCommand(ChatHandler* handler)
     return true;
 }
 
+/// `.playerbots ah price <item>`: what bots ask and pay for this item.
 bool HandleAuctionHousePriceCommand(ChatHandler* handler, ItemTemplate const* item)
 {
     if (!IsAuctionHouseBotEnabled(handler))
@@ -67,6 +71,7 @@ bool HandleAuctionHousePriceCommand(ChatHandler* handler, ItemTemplate const* it
     return true;
 }
 
+/// `.playerbots ah update`: the bots look at the auction houses now, and do not wait for their next turn.
 bool HandleAuctionHouseUpdateCommand(ChatHandler* handler)
 {
     if (!IsAuctionHouseBotEnabled(handler))
@@ -79,7 +84,7 @@ bool HandleAuctionHouseUpdateCommand(ChatHandler* handler)
     return true;
 }
 
-// For new prices and amounts after a change of the configuration.
+/// For new prices and amounts after a change of the configuration.
 bool HandleAuctionHouseClearCommand(ChatHandler* handler)
 {
     if (!IsAuctionHouseBotEnabled(handler))

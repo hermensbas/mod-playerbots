@@ -12,6 +12,7 @@
 class GenericDKStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     GenericDKStrategyActionNodeFactory()
     {
         creators["anti-magic zone"] = &anti_magic_zone;
@@ -19,6 +20,7 @@ public:
     }
 
 private:
+    /// How to do "death grip": "icy touch" when it is not possible.
     static ActionNode* death_grip([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("death grip",
@@ -27,6 +29,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "anti-magic zone": "anti-magic shell" when it is not possible.
     static ActionNode* anti_magic_zone([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("anti-magic zone",

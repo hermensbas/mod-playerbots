@@ -363,8 +363,8 @@ bool RandomItemMgr::IsValidItem(ItemTemplate const* proto)
     return true;
 }
 
-// cmangos ItemUsageValue::PopulateProfessionReagentIds: the materials of a profession, and here also what it makes. The
-// list is made at the first question and never changes after that: bots of all maps read it.
+/// cmangos ItemUsageValue::PopulateProfessionReagentIds: the materials of a profession, and here also what it makes.
+/// The list is made at the first question and never changes after that: bots of all maps read it.
 static std::unordered_map<uint32, std::unordered_set<uint32>> const& GetItemsOfProfessions()
 {
     static std::unordered_map<uint32, std::unordered_set<uint32>> const itemsOfProfessions = []
@@ -415,6 +415,7 @@ bool RandomItemMgr::IsUsedBySkill(ItemTemplate const* proto, uint32 skillId)
     return items != GetItemsOfProfessions().end() && items->second.contains(proto->ItemId);
 }
 
+/// The skill for this kind of weapon.
 static uint32 GetWeaponSkillId(uint32 subClass)
 {
     switch (subClass)

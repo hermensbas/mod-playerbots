@@ -13,6 +13,7 @@
 class GenericDruidStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     GenericDruidStrategyActionNodeFactory()
     {
         creators["entangling roots on cc"] = &entangling_roots_on_cc;
@@ -21,6 +22,7 @@ public:
     }
 
 private:
+    /// How to do "entangling roots on cc": first "caster form".
     static ActionNode* entangling_roots_on_cc([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("entangling roots on cc",
@@ -29,6 +31,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "cyclone on cc": first "caster form".
     static ActionNode* cyclone_on_cc([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("cyclone on cc",
@@ -37,6 +40,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "hibernate on cc": first "caster form".
     static ActionNode* hibernate_on_cc([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("hibernate on cc",

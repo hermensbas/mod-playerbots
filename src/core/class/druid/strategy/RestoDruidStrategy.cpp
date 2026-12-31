@@ -83,6 +83,7 @@ void DruidTranquilityStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 class DruidBlanketStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     DruidBlanketStrategyActionNodeFactory()
     {
         creators["wild growth blanket"] = &wild_growth_blanket;
@@ -90,6 +91,7 @@ public:
     }
 
 private:
+    /// How to do "wild growth blanket": first "tree form".
     static ActionNode* wild_growth_blanket([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("wild growth blanket",
@@ -98,6 +100,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "rejuvenation blanket": first "tree form".
     static ActionNode* rejuvenation_blanket([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("rejuvenation blanket",

@@ -15,8 +15,10 @@ class PlayerbotAI;
 class KeepItemAction : public InventoryAction
 {
 public:
+    /// The action "keep" of a bot.
     KeepItemAction(PlayerbotAI* botAI) : InventoryAction(botAI, "keep") {}
 
+    /// Reads the order: what the bot should do with this item from now on.
     bool Execute(Event event) override;
 };
 

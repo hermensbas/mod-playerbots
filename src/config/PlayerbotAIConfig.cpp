@@ -25,6 +25,7 @@
 #include <tuple>
 #include <utility>
 
+/// Reads a list of numbers with commas into a list.
 template <class T>
 void LoadList(std::string const value, T& list)
 {
@@ -39,6 +40,7 @@ void LoadList(std::string const value, T& list)
     }
 }
 
+/// Reads a list of numbers with commas into a set.
 template <class T>
 void LoadSet(std::string const value, T& set)
 {
@@ -53,6 +55,7 @@ void LoadSet(std::string const value, T& set)
     }
 }
 
+/// Reads a list of texts with commas. Empty ones are left out.
 template <class T>
 void LoadListString(std::string const value, T& list)
 {
@@ -86,7 +89,7 @@ constexpr uint32 CLASS_SPEC_PROBS[MAX_CLASSES][7] = {
     {17, 21, 30, 17, 4, 5, 6},  // Druid
 };
 
-// Parses a comma-separated, whitespace-tolerant bot name list (Playerbots.LevelBrackets.ExcludeNames) into out.
+/// Parses a comma-separated, whitespace-tolerant bot name list (Playerbots.LevelBrackets.ExcludeNames) into out.
 static void ParseLevelMgrExcludeNames(std::string const& csv, std::vector<std::string>& out)
 {
     out.clear();
@@ -102,7 +105,7 @@ static void ParseLevelMgrExcludeNames(std::string const& csv, std::vector<std::s
     }
 }
 
-// "id:yards,id:yards". Without yards: 80.
+/// "id:yards,id:yards". Without yards: 80.
 static void LoadNoFlyZones(std::string const& value, std::map<uint32, float>& zones)
 {
     constexpr float DEFAULT_RANGE = 80.0f;
@@ -117,7 +120,7 @@ static void LoadNoFlyZones(std::string const& value, std::map<uint32, float>& zo
     }
 }
 
-// urand stops the server when the minimum is above the maximum.
+/// urand stops the server when the minimum is above the maximum.
 static void OrderRange(uint32& min, uint32& max, char const* name)
 {
     if (min <= max)
@@ -1342,6 +1345,7 @@ void PlayerbotAIConfig::LoadWorldBuff()
     }
 }
 
+/// Cuts a text into parts at each `pattern`.
 static std::vector<std::string> Split(std::string const& str, std::string const& pattern)
 {
     std::vector<std::string> res;

@@ -16,9 +16,12 @@ class PlayerbotAI;
 class Multiplier : public AiNamedObject
 {
 public:
+    /// The multiplier with this name.
     Multiplier(PlayerbotAI* botAI, std::string const name) : AiNamedObject(botAI, name) {}
+    /// Nothing to clean up.
     virtual ~Multiplier() {}
 
+    /// 0 = never now, 1 = as important as before, more = more important.
     virtual float GetValue([[maybe_unused]] Action* action) { return 1.0f; }
 };
 

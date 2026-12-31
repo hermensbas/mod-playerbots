@@ -23,6 +23,7 @@ public:
     template <class T>
     static inline char TYPE = 0;
 
+    /// Adds a text to a hash.
     static uint64 Hash(uint64 hash, std::string_view text)
     {
         for (std::size_t i = 0; i < text.size(); i += sizeof(uint64))
@@ -35,12 +36,14 @@ public:
         return Hash(hash, uint64(text.size()));
     }
 
+    /// Adds a number to a hash.
     static uint64 Hash(uint64 hash, uint64 number)
     {
         hash = (hash ^ number) * 0x9E3779B97F4A7C15;
         return hash ^ (hash >> 32);
     }
 
+    /// The value with this hash, or nullptr.
     void* Find(uint64 key) const
     {
         if (_slots.empty())
@@ -60,6 +63,7 @@ public:
         return nullptr;
     }
 
+    /// Remembers a value. Makes the table larger when it gets full.
     void Add(uint64 key, void* value)
     {
         // At most half full, so a search ends soon.
@@ -80,6 +84,7 @@ public:
         ++_count;
     }
 
+    /// Forgets all values.
     void Clear()
     {
         _slots.clear();
@@ -92,6 +97,7 @@ private:
     // A power of 2, as every size of the table.
     static constexpr std::size_t MIN_SIZE = 256;
 
+    /// Puts a value on the first free place for its hash.
     void Insert(Slot const& slot)
     {
         std::size_t const last = _slots.size() - 1;

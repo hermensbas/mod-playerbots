@@ -16,6 +16,7 @@ class PlayerbotAI;
 class WarriorStanceRequirementActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     WarriorStanceRequirementActionNodeFactory()
     {
         // battle only
@@ -44,6 +45,7 @@ public:
     }
 
 private:
+    /// How to do "charge": first "battle stance".
     static ActionNode* charge([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("charge",
@@ -52,6 +54,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "mocking blow": first "battle stance".
     static ActionNode* mocking_blow([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("mocking blow",
@@ -60,6 +63,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "overpower": first "battle stance".
     static ActionNode* overpower([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("overpower",
@@ -68,6 +72,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "berserker rage": first "berserker stance".
     static ActionNode* berserker_rage([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("berserker rage",
@@ -76,6 +81,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "recklessness": first "berserker stance".
     static ActionNode* recklessness([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("recklessness",
@@ -84,6 +90,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "whirlwind": first "berserker stance".
     static ActionNode* whirlwind([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("whirlwind",
@@ -92,6 +99,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "pummel": first "berserker stance".
     static ActionNode* pummel([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("pummel",
@@ -100,6 +108,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "intercept": first "berserker stance".
     static ActionNode* intercept([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("intercept",
@@ -108,6 +117,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "taunt": first "defensive stance".
     static ActionNode* taunt([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("taunt",
@@ -116,6 +126,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "revenge": first "defensive stance".
     static ActionNode* revenge([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("revenge",
@@ -124,6 +135,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "shield block": first "defensive stance".
     static ActionNode* shield_block([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("shield block",
@@ -132,6 +144,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "disarm": first "defensive stance".
     static ActionNode* disarm([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("disarm",
@@ -140,6 +153,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "shield wall": first "defensive stance".
     static ActionNode* shield_wall([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("shield wall",
@@ -148,6 +162,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "mortal strike": first "battle stance".
     static ActionNode* mortal_strike([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("mortal strike",
@@ -156,6 +171,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "retaliation": first "battle stance".
     static ActionNode* retaliation([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("retaliation",
@@ -164,6 +180,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "shattering throw": first "battle stance".
     static ActionNode* shattering_throw([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("shattering throw",
@@ -177,9 +194,12 @@ private:
 class GenericWarriorStrategy : public CombatStrategy
 {
 public:
+    /// The strategy of a bot.
     GenericWarriorStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "warrior".
     std::string const getName() override { return "warrior"; }
 };
 
@@ -187,9 +207,12 @@ public:
 class WarriorAoeStrategy : public CombatStrategy
 {
 public:
+    /// The strategy of a bot.
     WarriorAoeStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "aoe".
     std::string const getName() override { return "aoe"; }
 };
 

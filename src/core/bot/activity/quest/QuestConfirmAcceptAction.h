@@ -21,7 +21,9 @@ class WorldObject;
 class QuestConfirmAcceptAction : public Action
 {
 public:
+    /// The action "quest confirm accept" of a bot.
     QuestConfirmAcceptAction(PlayerbotAI* botAI) : Action(botAI, "quest confirm accept") {}
+    /// Joins the quest, when it can take it.
     bool Execute(Event event) override;
 };
 

@@ -15,8 +15,10 @@ class PlayerbotAI;
 class HealerAutoSaveManaMultiplier : public Multiplier
 {
 public:
+    /// The multiplier "save mana" of a bot.
     HealerAutoSaveManaMultiplier(PlayerbotAI* botAI) : Multiplier(botAI, "save mana") {}
 
+    /// 0 for a heal that is too expensive now, else 1.
     float GetValue(Action* action) override;
 };
 
@@ -24,9 +26,12 @@ public:
 class HealerAutoSaveManaStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     HealerAutoSaveManaStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its multipliers.
     void InitMultipliers(std::vector<Multiplier*>& multipliers) override;
+    /// Its name: "save mana".
     std::string const getName() override { return "save mana"; }
 };
 

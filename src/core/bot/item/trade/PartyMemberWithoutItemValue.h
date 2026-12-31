@@ -17,13 +17,16 @@ class Unit;
 class PartyMemberWithoutItemValue : public PartyMemberValue, public Qualified
 {
 public:
+    /// Its name is "party member without item", unless a class that builds on it gives another one.
     PartyMemberWithoutItemValue(PlayerbotAI* botAI, std::string const name = "party member without item")
         : PartyMemberValue(botAI, name)
     {
     }
 
 protected:
+    /// nullptr when everybody has it.
     Unit* Calculate() override;
+    /// Which members count.
     virtual FindPlayerPredicate* CreatePredicate();
 };
 
@@ -31,12 +34,14 @@ protected:
 class PartyMemberWithoutFoodValue : public PartyMemberWithoutItemValue
 {
 public:
+    /// Its name is "party member without food", unless a class that builds on it gives another one.
     PartyMemberWithoutFoodValue(PlayerbotAI* botAI, std::string const name = "party member without food")
         : PartyMemberWithoutItemValue(botAI, name)
     {
     }
 
 protected:
+    /// Which members count.
     FindPlayerPredicate* CreatePredicate() override;
 };
 
@@ -44,12 +49,14 @@ protected:
 class PartyMemberWithoutWaterValue : public PartyMemberWithoutItemValue
 {
 public:
+    /// Its name is "party member without water", unless a class that builds on it gives another one.
     PartyMemberWithoutWaterValue(PlayerbotAI* botAI, std::string const name = "party member without water")
         : PartyMemberWithoutItemValue(botAI, name)
     {
     }
 
 protected:
+    /// Which members count.
     FindPlayerPredicate* CreatePredicate() override;
 };
 

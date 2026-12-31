@@ -15,9 +15,12 @@ class PlayerbotAI;
 class RunawayStrategy : public NonCombatStrategy
 {
 public:
+    /// The strategy of a bot.
     RunawayStrategy(PlayerbotAI* botAI) : NonCombatStrategy(botAI) {}
 
+    /// Its name: "runaway".
     std::string const getName() override { return "runaway"; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 

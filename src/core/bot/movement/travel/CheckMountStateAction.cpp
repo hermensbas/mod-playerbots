@@ -32,8 +32,8 @@ static constexpr float MAX_ROUNDING = 2.0f;
 // Preferred mounts per bot, loaded once at startup by LoadPreferredMounts()
 std::unordered_map<uint32, PreferredMountCache> CheckMountStateAction::mountCache;
 
-// A bot often stands a little below the ground, by rounding. Below the floor of a tunnel the core says that it is
-// outdoors (Warsong Gulch, Alterac Valley), so ask again for the floor itself. False in the water, as in cmangos.
+/// A bot often stands a little below the ground, by rounding. Below the floor of a tunnel the core says that it is
+/// outdoors (Warsong Gulch, Alterac Valley), so ask again for the floor itself. False in the water, as in cmangos.
 static bool IsOutdoorsAboveGround(Player const* bot)
 {
     float const x = bot->GetPositionX();
@@ -57,6 +57,7 @@ static bool IsOutdoorsAboveGround(Player const* bot)
     return floor.outdoors;
 }
 
+/// All mounts that the bot knows, sorted by ground and air and by speed.
 MountData CollectMountData(Player const* bot)
 {
     MountData data;
@@ -109,6 +110,7 @@ MountData CollectMountData(Player const* bot)
     return data;
 }
 
+/// Can the bot fly here: skill, level, zone and cold weather?
 static bool BotCanUseFlyingMount(Player const* bot)
 {
     if (bot->GetPureSkillValue(SKILL_RIDING) < 225)

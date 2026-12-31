@@ -13,8 +13,10 @@
 class NewRpgQuestGiverMultiplier : public Multiplier
 {
 public:
+    /// The multiplier "new rpg quest giver" of a bot.
     NewRpgQuestGiverMultiplier(PlayerbotAI* botAI) : Multiplier(botAI, "new rpg quest giver") {}
 
+    /// 0 for "attack anything" while there is a quest giver to visit, else 1.
     float GetValue(Action* action) override;
 };
 
@@ -24,8 +26,10 @@ public:
 class NewRpgRestMultiplier : public Multiplier
 {
 public:
+    /// The multiplier "new rpg rest" of a bot.
     NewRpgRestMultiplier(PlayerbotAI* botAI) : Multiplier(botAI, "new rpg rest") {}
 
+    /// 0 for what has to wait until the bot has eaten and drunk, else 1.
     float GetValue(Action* action) override;
 };
 

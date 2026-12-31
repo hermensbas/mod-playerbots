@@ -51,8 +51,10 @@ void AvoidAoeStrategy::InitTriggers(std::vector<TriggerNode*>& /*triggers*/) {}
 class AvoidAoeMultiplier : public Multiplier
 {
 public:
+    /// The multiplier "avoid aoe" of a bot.
     explicit AvoidAoeMultiplier(PlayerbotAI* botAI) : Multiplier(botAI, "avoid aoe") {}
 
+    /// 0 for a spell with a cast time while the bot stands in something bad.
     float GetValue(Action* action) override
     {
         if (!botAI->CanMove())

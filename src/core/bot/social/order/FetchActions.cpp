@@ -18,6 +18,7 @@
 
 namespace
 {
+/// The object in the link, or nullptr. Tells it when the bot does not see it.
 GameObject* FindObject(PlayerbotAI* botAI, std::string const& text)
 {
     // "get ready" is not for the bot.

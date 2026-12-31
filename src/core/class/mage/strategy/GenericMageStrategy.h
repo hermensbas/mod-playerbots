@@ -16,11 +16,16 @@ class PlayerbotAI;
 class GenericMageStrategy : public RangedCombatStrategy
 {
 public:
+    /// The strategy of a bot.
     GenericMageStrategy(PlayerbotAI* botAI);
 
+    /// Its name: "mage".
     std::string const getName() override { return "mage"; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Adds its multipliers.
     void InitMultipliers(std::vector<Multiplier*>& multipliers) override;
+    /// It fights from a distance and makes damage.
     uint32 GetType() const override
     {
         return RangedCombatStrategy::GetType() | STRATEGY_TYPE_RANGED | STRATEGY_TYPE_DPS;
@@ -31,9 +36,12 @@ public:
 class MageCureStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     MageCureStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "cure".
     std::string const getName() override { return "cure"; }
 };
 
@@ -41,9 +49,12 @@ public:
 class MageBoostStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     MageBoostStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "boost".
     std::string const getName() override { return "boost"; }
 };
 
@@ -51,9 +62,12 @@ public:
 class MageCcStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     MageCcStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "cc".
     std::string const getName() override { return "cc"; }
 };
 
@@ -61,9 +75,12 @@ public:
 class MageAoeStrategy : public CombatStrategy
 {
 public:
+    /// The strategy of a bot.
     MageAoeStrategy(PlayerbotAI* botAI) : CombatStrategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "aoe".
     std::string const getName() override { return "aoe"; }
 };
 

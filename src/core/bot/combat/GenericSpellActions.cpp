@@ -33,6 +33,7 @@ namespace
 {
 constexpr uint32 SPELL_PVP_TRINKET = 42292;
 
+/// The spells of trinkets that one trinket gives by using it and another one by wearing it.
 std::unordered_set<uint32> const& GetMixedTriggerTrinketSpellIds()
 {
     static std::unordered_set<uint32> const mixedTriggerSpellIds = []()
@@ -95,6 +96,7 @@ std::unordered_set<uint32> const& GetMixedTriggerTrinketSpellIds()
     return mixedTriggerSpellIds;
 }
 
+/// Does this effect give mana?
 bool IsManaRestoreEffect(SpellEffectInfo const& effectInfo)
 {
     return (effectInfo.Effect == SPELL_EFFECT_ENERGIZE && effectInfo.MiscValue == POWER_MANA) ||
@@ -102,6 +104,7 @@ bool IsManaRestoreEffect(SpellEffectInfo const& effectInfo)
             effectInfo.MiscValue == POWER_MANA);
 }
 
+/// Does this effect make mana come back faster, or spells cheaper?
 bool IsManaEfficiencyEffect(SpellEffectInfo const& effectInfo)
 {
     return effectInfo.Effect == SPELL_EFFECT_APPLY_AURA &&
@@ -113,6 +116,7 @@ bool IsManaEfficiencyEffect(SpellEffectInfo const& effectInfo)
             effectInfo.ApplyAuraName == SPELL_AURA_MOD_MANA_REGEN_INTERRUPT);
 }
 
+/// Does this effect help a tank to stay alive?
 bool IsDefensiveTankEffect(SpellEffectInfo const& effectInfo)
 {
     if (effectInfo.Effect != SPELL_EFFECT_APPLY_AURA)

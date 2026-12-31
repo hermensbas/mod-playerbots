@@ -15,9 +15,12 @@ class PlayerbotAI;
 class AutoSetGlyphAction : public Action
 {
 public:
+    /// The action "auto set glyph" of a bot.
     AutoSetGlyphAction(PlayerbotAI* botAI) : Action(botAI, "auto set glyph") {}
 
+    /// Yes outside of a fight, when it stands still and has no player.
     bool isUseful() override;
+    /// Puts in the first one that it has.
     bool Execute(Event event) override;
 };
 
@@ -25,11 +28,14 @@ public:
 class GlyphAction : public Action
 {
 public:
+    /// The action "glyph" of a bot.
     GlyphAction(PlayerbotAI* botAI) : Action(botAI, "glyph") {}
 
+    /// Reads the order: uses a glyph, takes one out, or tells what it wants.
     bool Execute(Event event) override;
 
 private:
+    /// Tells which glyphs the bot does not have yet.
     bool TellWanted();
 };
 

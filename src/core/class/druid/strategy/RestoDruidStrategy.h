@@ -16,10 +16,14 @@ class PlayerbotAI;
 class RestoDruidStrategy : public GenericDruidStrategy
 {
 public:
+    /// The strategy of a bot.
     RestoDruidStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "resto".
     std::string const getName() override { return "resto"; }
+    /// What it is for: ranged combat, healing.
     uint32 GetType() const override { return STRATEGY_TYPE_RANGED | STRATEGY_TYPE_HEAL; }
 };
 
@@ -27,9 +31,12 @@ public:
 class DruidBlanketStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     DruidBlanketStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "blanketing".
     std::string const getName() override { return "blanketing"; }
 };
 
@@ -37,9 +44,12 @@ public:
 class DruidTranquilityStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     DruidTranquilityStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "tranquility".
     std::string const getName() override { return "tranquility"; }
 };
 

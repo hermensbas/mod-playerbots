@@ -16,12 +16,15 @@ class Unit;
 class CurrentTargetValue : public UnitManualSetValue
 {
 public:
+    /// Its name is "current target", unless a class that builds on it gives another one.
     CurrentTargetValue(PlayerbotAI* botAI, std::string const name = "current target")
         : UnitManualSetValue(botAI, nullptr, name)
     {
     }
 
+    /// The enemy, or nullptr when it is gone.
     Unit* Get() override;
+    /// Remembers the enemy, or nullptr for none.
     void Set(Unit* unit) override;
 
 private:

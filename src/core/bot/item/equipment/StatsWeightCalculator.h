@@ -28,38 +28,61 @@ enum StatsOverflowThreshold
 class StatsWeightCalculator
 {
 public:
+    /// `player`: for whom the items are.
     StatsWeightCalculator(Player* player);
+    /// Forgets the last item.
     void Reset();
+    /// How good this item is. `slot`: where it would go, -1 = anywhere.
     float CalculateItem(uint32 itemId, int32 randomPropertyId = 0, int32 slot = -1);
+    /// How good this enchantment is.
     float CalculateEnchant(uint32 enchantId, uint32 weaponDelay = 0, bool isRanged = false);
+    /// The best "of the ..." that this item can have, or 0.
     int32 PickBestRandomPropertyId(uint32 itemId);
 
+    /// Should points above a limit, such as hit, count for nothing?
     void SetOverflowPenalty(bool apply) { enable_overflow_penalty_ = apply; }
+    /// Should the bonus of a set count?
     void SetItemSetBonus(bool apply) { enable_item_set_bonus_ = apply; }
+    /// Is it for fights against players?
     void SetPvpSpec(bool isPvp) { pvpSpec_ = isPvp; }
+    /// Should resilience count for nothing?
     void SetExcludeResilience(bool exclude) { exclude_resilience_ = exclude; }
 
-    // Read access for diagnostics (e.g. the `calc` chat command)
+    /// Read access for diagnostics (e.g. the `calc` chat command)
     StatsCollector const* GetCollector() const { return collector_.get(); }
+    /// How much each stat counts.
     float const* GetStatWeights() const { return stats_weights_; }
 
 private:
+    /// Finds out how much each stat counts for this player.
     void GenerateWeights(Player* player);
+    /// How much each stat counts for its class and talents.
     void GenerateBasicWeights(Player* player);
+    /// Changes for some talents and for fights against players.
     void GenerateAdditionalWeights(Player* player);
 
+    /// Adds the numbers of an "of the ...".
     void CalculateRandomProperty(int32 randomPropertyId, uint32 itemId);
+    /// Makes an item better that belongs to a set which the player has begun.
     void CalculateItemSetMod(Player* player, ItemTemplate const* proto);
+    /// Adds the bonus that the set gives with this item.
     void CollectItemSetBonus(Player* player, ItemTemplate const* proto, int32 slot,
                              std::array<float, STATS_TYPE_MAX>& setBonusStats);
+    /// Makes an item better for each socket.
     void CalculateSocketBonus(Player* player, ItemTemplate const* proto);
 
+    /// Makes an item better or worse by its kind: a shield, a weapon with two hands, a slow one.
     void CalculateItemTypePenalty(ItemTemplate const* proto);
+    /// Does this one cast spells and wear a shield?
     bool IsCasterWithShield() const;
+    /// How much better a weapon is with the best speed or kind for these talents.
     float ApplyPreferredSpecWeapons(ItemTemplate const* proto, int32 slot);
 
+    /// Takes away what goes above a limit, such as hit.
     void ApplyOverflowPenalty(Player* player);
+    /// Changes when the player has much of something already.
     void ApplyWeightFinetune(Player* player);
+    /// Adds the bonus of its race for this kind of weapon.
     void ApplyRacialWeaponBonus(ItemTemplate const* proto);
 
 private:

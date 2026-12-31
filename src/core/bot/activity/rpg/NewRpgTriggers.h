@@ -15,10 +15,12 @@
 class NewRpgStatusTrigger : public Trigger
 {
 public:
+    /// `status`: the kind of work for which it asks.
     NewRpgStatusTrigger(PlayerbotAI* botAI, NewRpgStatus status = RPG_IDLE)
         : Trigger(botAI, "new rpg status"), status(status)
     {
     }
+    /// Yes while the bot has this status.
     bool IsActive() override;
 
 protected:
@@ -30,8 +32,10 @@ protected:
 class FightsForItsWorkTrigger : public NoTargetTrigger
 {
 public:
+    /// For one bot.
     FightsForItsWorkTrigger(PlayerbotAI* botAI) : NoTargetTrigger(botAI) {}
 
+    /// Yes when its work needs creatures, and it does not look for them by itself.
     bool IsActive() override;
 };
 
@@ -39,8 +43,10 @@ public:
 class CanCraftTrigger : public Trigger
 {
 public:
+    /// The trigger "can craft" of a bot.
     CanCraftTrigger(PlayerbotAI* botAI) : Trigger(botAI, "can craft") {}
 
+    /// Yes when it is the time for it, and there is something to make.
     bool IsActive() override;
 };
 

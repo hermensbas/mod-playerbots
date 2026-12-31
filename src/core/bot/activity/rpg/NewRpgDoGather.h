@@ -13,19 +13,21 @@
 class NewRpgDoGatherAction : public NewRpgBaseAction
 {
 public:
+    /// The action "new rpg do gather" of a bot.
     NewRpgDoGatherAction(PlayerbotAI* botAI) : NewRpgBaseAction(botAI, "new rpg do gather") {}
+    /// Goes to the next node and takes it.
     bool Execute(Event event) override;
 
 protected:
-    // Release the loot pipeline's target if it points at the given spawn.
-    // Called whenever the gather action abandons a node, so a half-done
-    // harvest can't leave a stale loot target behind (which would gate off
-    // loot-target replacement and wedge all subsequent harvesting).
+    /// Release the loot pipeline's target if it points at the given spawn.
+    /// Called whenever the gather action abandons a node, so a half-done
+    /// harvest can't leave a stale loot target behind (which would gate off
+    /// loot-target replacement and wedge all subsequent harvesting).
     void ClearLootTargetForNode(ObjectGuid::LowType spawnId);
 
-    // Drop the current node target (releasing the loot target with it) and
-    // reset the per-node state; markVisited writes the spawn off for this
-    // gather session.
+    /// Drop the current node target (releasing the loot target with it) and
+    /// reset the per-node state; markVisited writes the spawn off for this
+    /// gather session.
     void AbandonNode(NewRpgInfo::DoGather& data, bool markVisited = false);
 
     // Max time waiting at a reached node for the loot pipeline to harvest

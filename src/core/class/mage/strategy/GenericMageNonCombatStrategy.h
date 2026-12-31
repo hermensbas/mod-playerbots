@@ -15,9 +15,12 @@ class PlayerbotAI;
 class GenericMageNonCombatStrategy : public NonCombatStrategy
 {
 public:
+    /// The strategy of a bot.
     GenericMageNonCombatStrategy(PlayerbotAI* botAI);
 
+    /// Its name: "nc".
     std::string const getName() override { return "nc"; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
@@ -25,9 +28,12 @@ public:
 class MageBuffManaStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     MageBuffManaStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "bmana".
     std::string const getName() override { return "bmana"; }
 };
 
@@ -35,9 +41,12 @@ public:
 class MageBuffDpsStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     MageBuffDpsStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "bdps".
     std::string const getName() override { return "bdps"; }
 };
 
@@ -45,9 +54,12 @@ public:
 class MageBuffStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     MageBuffStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "buff".
     std::string const getName() override { return "buff"; }
 };
 

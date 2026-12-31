@@ -16,8 +16,10 @@ class PlayerbotAI;
 class GenericPriestStrategy : public RangedCombatStrategy
 {
 public:
+    /// The strategy of a bot.
     GenericPriestStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
@@ -25,9 +27,12 @@ public:
 class PriestCureStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     PriestCureStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "cure".
     std::string const getName() override { return "cure"; }
 };
 
@@ -35,9 +40,12 @@ public:
 class PriestBoostStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     PriestBoostStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "boost".
     std::string const getName() override { return "boost"; }
 };
 
@@ -45,9 +53,12 @@ public:
 class PriestCcStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     PriestCcStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "cc".
     std::string const getName() override { return "cc"; }
 };
 
@@ -55,9 +66,12 @@ public:
 class PriestHealerDpsStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     PriestHealerDpsStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "healer dps".
     std::string const getName() override { return "healer dps"; }
 };
 

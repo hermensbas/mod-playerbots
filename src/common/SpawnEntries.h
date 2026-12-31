@@ -12,8 +12,8 @@
 
 struct CreatureData;
 
-// Every creature entry that a spawn point can hold: its own entry first, then the other entries of its
-// list (`spawn_entry`) and of its spawn group (`spawn_group_entry`), which the core rolls on respawn.
+/// Every creature entry that a spawn point can hold: its own entry first, then the other entries of its
+/// list (`spawn_entry`) and of its spawn group (`spawn_group_entry`), which the core rolls on respawn.
 std::vector<uint32> GetPossibleSpawnEntries(CreatureData const& data);
 
 #endif

@@ -17,8 +17,10 @@ class Unit;
 class NearestStealthedUnitValue : public UnitCalculatedValue
 {
 public:
+    /// The value "nearest stealthed unit" of a bot.
     NearestStealthedUnitValue(PlayerbotAI* botAI) : UnitCalculatedValue(botAI, "nearest stealthed unit") {}
 
+    /// The nearest one, or nullptr.
     Unit* Calculate() override;
 };
 

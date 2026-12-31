@@ -15,8 +15,10 @@ class PlayerbotAI;
 class TellItemCountAction : public InventoryAction
 {
 public:
+    /// The action "c" of a bot.
     TellItemCountAction(PlayerbotAI* botAI) : InventoryAction(botAI, "c") {}
 
+    /// Shows them.
     bool Execute(Event event) override;
 };
 

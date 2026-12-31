@@ -16,6 +16,7 @@ class PlayerbotAI;
 class LastSaidValue : public ManualSetValue<time_t>, public Qualified
 {
 public:
+    /// The value "last said" of a bot.
     LastSaidValue(PlayerbotAI* botAI) : ManualSetValue<time_t>(botAI, time(nullptr) - 120, "last said") {}
 };
 
@@ -23,6 +24,7 @@ public:
 class LastEmoteValue : public ManualSetValue<time_t>, public Qualified
 {
 public:
+    /// The value "last emote" of a bot.
     LastEmoteValue(PlayerbotAI* botAI) : ManualSetValue<time_t>(botAI, time(nullptr) - 120, "last emote") {}
 };
 

@@ -32,17 +32,21 @@ constexpr uint32 SHOWPATH_PATH_EFFECT = 246;
 constexpr uint32 SHOWPATH_DESPAWN_MS = 60000;
 constexpr float SHOWPATH_PATH_STEP = 10.0f;
 
+/// Shows the help of `.playerbots debug`.
 bool HandleDebugHelpCommand(ChatHandler* handler, char const* /*args*/)
 {
     PlayerbotCommandHelp::Send(handler, "debug", "see how bots go", PlayerbotCommandHelp::DEBUG);
     return true;
 }
 
+/// `.playerbots debug bg`: shows the ways in a battleground.
 bool HandleDebugBGCommand(ChatHandler* handler, char const* args)
 {
     return BGTactics::HandleConsoleCommand(handler, args);
 }
 
+/// `.playerbots debug zone showpath=all|node|link`: shows the travel nodes and their links around the player for 60
+/// seconds.
 bool HandleDebugZoneCommand(ChatHandler* handler, char const* args)
 {
     Player* player = handler->GetSession() ? handler->GetSession()->GetPlayer() : nullptr;

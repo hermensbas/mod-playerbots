@@ -11,11 +11,13 @@
 class ArcaneMageStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     ArcaneMageStrategyActionNodeFactory() { creators["arcane blast"] = &arcane_blast; }
 
 private:
-    // Arcane Barrage is the alternate for Arcane Blast (cast while moving, or
-    // when Arcane Blast is unavailable - e.g. not yet learned at low levels).
+    /// How to do "arcane blast": "arcane barrage" when it is not possible.
+    /// Arcane Barrage is the alternate for Arcane Blast (cast while moving, or
+    /// when Arcane Blast is unavailable - e.g. not yet learned at low levels).
     static ActionNode* arcane_blast([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("arcane blast",

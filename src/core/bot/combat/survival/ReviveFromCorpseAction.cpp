@@ -28,6 +28,8 @@ constexpr uint32 DEATHS_BEFORE_SPIRIT_HEALER = 3;
 // A ghost that is dead for longer than this, in seconds, teleports to the graveyard (cmangos).
 constexpr time_t MAX_GRAVEYARD_WALK_TIME = 10 * MINUTE;
 
+/// Sends a bot that died too often at one place to another one.
+/// @return true when it did
 static bool GoElsewhereAfterDeaths(PlayerbotAI* botAI)
 {
     // Not away from a player or a group.

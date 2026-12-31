@@ -23,7 +23,9 @@
 class Queue
 {
 public:
+    /// Begins empty.
     Queue() = default;
+    /// Nothing to clean up.
     ~Queue() = default;
 
     /**

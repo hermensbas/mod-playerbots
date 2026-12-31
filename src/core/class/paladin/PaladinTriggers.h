@@ -18,6 +18,7 @@ class PlayerbotAI;
 class HolyShieldTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "holy shield".
     HolyShieldTrigger(PlayerbotAI* botAI);
 };
 
@@ -27,8 +28,10 @@ BUFF_TRIGGER(RighteousFuryTrigger, "righteous fury");
 class OwnAuraTrigger : public BuffTrigger
 {
 public:
+    /// `aura`: the name of the aura.
     OwnAuraTrigger(PlayerbotAI* botAI, std::string const& aura) : BuffTrigger(botAI, aura) {}
 
+    /// Yes when nobody gives it.
     bool IsActive() override;
 };
 
@@ -36,6 +39,7 @@ public:
 class RetributionAuraTrigger : public OwnAuraTrigger
 {
 public:
+    /// The trigger for "retribution aura".
     RetributionAuraTrigger(PlayerbotAI* botAI) : OwnAuraTrigger(botAI, "retribution aura") {}
 };
 
@@ -43,8 +47,10 @@ public:
 class CrusaderAuraTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "crusader aura".
     CrusaderAuraTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "crusader aura") {}
 
+    /// Yes when it is so.
     bool IsActive() override;
 };
 
@@ -52,8 +58,10 @@ public:
 class SealTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "seal".
     SealTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "seal") {}
 
+    /// Yes when it has none. With enough mana the one of wisdom does not count.
     bool IsActive() override;
 };
 
@@ -66,6 +74,7 @@ INTERRUPT_TRIGGER(RepentanceInterruptTrigger, "repentance");
 class HammerOfJusticeInterruptSpellTrigger : public InterruptSpellTrigger
 {
 public:
+    /// The trigger for "hammer of justice".
     HammerOfJusticeInterruptSpellTrigger(PlayerbotAI* botAI) : InterruptSpellTrigger(botAI, "hammer of justice") {}
 };
 
@@ -73,6 +82,7 @@ public:
 class HammerOfJusticeSnareTrigger : public SnareTargetTrigger
 {
 public:
+    /// The trigger "hammer of justice" of a bot.
     HammerOfJusticeSnareTrigger(PlayerbotAI* botAI) : SnareTargetTrigger(botAI, "hammer of justice") {}
 };
 
@@ -80,6 +90,7 @@ public:
 class ArtOfWarTrigger : public HasAuraTrigger
 {
 public:
+    /// The trigger for "the art of war".
     ArtOfWarTrigger(PlayerbotAI* botAI) : HasAuraTrigger(botAI, "the art of war") {}
 };
 
@@ -87,6 +98,7 @@ public:
 class ShadowResistanceAuraTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "shadow resistance aura".
     ShadowResistanceAuraTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "shadow resistance aura") {}
 };
 
@@ -94,6 +106,7 @@ public:
 class FrostResistanceAuraTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "frost resistance aura".
     FrostResistanceAuraTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "frost resistance aura") {}
 };
 
@@ -101,6 +114,7 @@ public:
 class FireResistanceAuraTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "fire resistance aura".
     FireResistanceAuraTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "fire resistance aura") {}
 };
 
@@ -108,6 +122,7 @@ public:
 class DevotionAuraTrigger : public OwnAuraTrigger
 {
 public:
+    /// The trigger for "devotion aura".
     DevotionAuraTrigger(PlayerbotAI* botAI) : OwnAuraTrigger(botAI, "devotion aura") {}
 };
 
@@ -115,6 +130,7 @@ public:
 class ConcentrationAuraTrigger : public OwnAuraTrigger
 {
 public:
+    /// The trigger for "concentration aura".
     ConcentrationAuraTrigger(PlayerbotAI* botAI) : OwnAuraTrigger(botAI, "concentration aura") {}
 };
 
@@ -122,6 +138,7 @@ public:
 class CleanseCureDiseaseTrigger : public NeedCureTrigger
 {
 public:
+    /// The trigger "cleanse" of a bot.
     CleanseCureDiseaseTrigger(PlayerbotAI* botAI) : NeedCureTrigger(botAI, "cleanse", DISPEL_DISEASE) {}
 };
 
@@ -129,6 +146,7 @@ public:
 class CleanseCurePartyMemberDiseaseTrigger : public PartyMemberNeedCureTrigger
 {
 public:
+    /// The trigger "cleanse" of a bot.
     CleanseCurePartyMemberDiseaseTrigger(PlayerbotAI* botAI)
         : PartyMemberNeedCureTrigger(botAI, "cleanse", DISPEL_DISEASE)
     {
@@ -139,6 +157,7 @@ public:
 class CleanseCurePoisonTrigger : public NeedCureTrigger
 {
 public:
+    /// The trigger "cleanse" of a bot.
     CleanseCurePoisonTrigger(PlayerbotAI* botAI) : NeedCureTrigger(botAI, "cleanse", DISPEL_POISON) {}
 };
 
@@ -146,6 +165,7 @@ public:
 class CleanseCurePartyMemberPoisonTrigger : public PartyMemberNeedCureTrigger
 {
 public:
+    /// The trigger "cleanse" of a bot.
     CleanseCurePartyMemberPoisonTrigger(PlayerbotAI* botAI)
         : PartyMemberNeedCureTrigger(botAI, "cleanse", DISPEL_POISON)
     {
@@ -156,6 +176,7 @@ public:
 class CleanseCureMagicTrigger : public NeedCureTrigger
 {
 public:
+    /// The trigger "cleanse" of a bot.
     CleanseCureMagicTrigger(PlayerbotAI* botAI) : NeedCureTrigger(botAI, "cleanse", DISPEL_MAGIC) {}
 };
 
@@ -163,6 +184,7 @@ public:
 class CleanseCurePartyMemberMagicTrigger : public PartyMemberNeedCureTrigger
 {
 public:
+    /// The trigger "cleanse" of a bot.
     CleanseCurePartyMemberMagicTrigger(PlayerbotAI* botAI) : PartyMemberNeedCureTrigger(botAI, "cleanse", DISPEL_MAGIC)
     {
     }
@@ -172,6 +194,7 @@ public:
 class HammerOfJusticeEnemyHealerTrigger : public InterruptEnemyHealerTrigger
 {
 public:
+    /// The trigger for "hammer of justice".
     HammerOfJusticeEnemyHealerTrigger(PlayerbotAI* botAI) : InterruptEnemyHealerTrigger(botAI, "hammer of justice") {}
 };
 
@@ -179,8 +202,10 @@ public:
 class FreeAuraTrigger : public Trigger
 {
 public:
+    /// The trigger "free aura" of a bot.
     FreeAuraTrigger(PlayerbotAI* botAI) : Trigger(botAI, "free aura", 5) {}
 
+    /// Yes when there is one.
     bool IsActive() override;
 };
 
@@ -188,8 +213,10 @@ public:
 class DivineShieldLowHealthTrigger : public Trigger
 {
 public:
+    /// The trigger "divine shield low health" of a bot.
     DivineShieldLowHealthTrigger(PlayerbotAI* botAI) : Trigger(botAI, "divine shield low health") {}
 
+    /// Yes when it is so.
     bool IsActive() override;
 };
 
@@ -197,8 +224,10 @@ public:
 class NotSensingUndeadTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "not sensing undead".
     NotSensingUndeadTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "not sensing undead") {}
 
+    /// Yes when it is so.
     bool IsActive() override;
 };
 
@@ -206,6 +235,7 @@ public:
 class TurnEvilTrigger : public HasCcTargetTrigger
 {
 public:
+    /// The trigger "turn evil" of a bot.
     TurnEvilTrigger(PlayerbotAI* botAI) : HasCcTargetTrigger(botAI, "turn evil") {}
 };
 
@@ -213,6 +243,7 @@ public:
 class BeaconOfLightOnMainTankTrigger : public BuffOnMainTankTrigger
 {
 public:
+    /// The trigger for "beacon of light".
     BeaconOfLightOnMainTankTrigger(PlayerbotAI* botAI) : BuffOnMainTankTrigger(botAI, "beacon of light", true) {}
 };
 
@@ -220,6 +251,7 @@ public:
 class SacredShieldOnMainTankTrigger : public BuffOnMainTankTrigger
 {
 public:
+    /// The trigger for "sacred shield".
     SacredShieldOnMainTankTrigger(PlayerbotAI* botAI) : BuffOnMainTankTrigger(botAI, "sacred shield", false) {}
 };
 
@@ -227,10 +259,14 @@ public:
 class HandOfFreedomOnPartyTrigger : public Trigger
 {
 public:
+    /// The trigger "hand of freedom on party" of a bot.
     HandOfFreedomOnPartyTrigger(PlayerbotAI* botAI) : Trigger(botAI, "hand of freedom on party", 1) {}
 
+    /// The bot itself first, then a member.
     Unit* GetTarget() override;
+    /// Its target is the value "party member snared target".
     std::string const GetTargetName() override { return "party member snared target"; }
+    /// Yes when there is one, and the bot can cast it.
     bool IsActive() override;
 };
 
@@ -238,8 +274,10 @@ public:
 class HandOfSalvationOnPartyTrigger : public Trigger
 {
 public:
+    /// The trigger "hand of salvation on party" of a bot.
     HandOfSalvationOnPartyTrigger(PlayerbotAI* botAI) : Trigger(botAI, "hand of salvation on party", 3) {}
 
+    /// Yes when it is ready and somebody needs it.
     bool IsActive() override;
 };
 
@@ -247,9 +285,12 @@ public:
 class HandOfSacrificeTrigger : public Trigger
 {
 public:
+    /// The trigger "hand of sacrifice" of a bot.
     HandOfSacrificeTrigger(PlayerbotAI* botAI) : Trigger(botAI, "hand of sacrifice") {}
 
+    /// Its target is the value "party member to heal".
     std::string const GetTargetName() override { return "party member to heal"; }
+    /// Yes when both are so, and it has no other hand.
     bool IsActive() override;
 };
 
@@ -257,6 +298,7 @@ public:
 class AvengingWrathTrigger : public BoostTrigger
 {
 public:
+    /// The trigger "avenging wrath" of a bot.
     AvengingWrathTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "avenging wrath") {}
 };
 
@@ -264,9 +306,12 @@ public:
 class BlessingNeededTrigger : public Trigger
 {
 public:
+    /// The trigger "blessing needed" of a bot.
     BlessingNeededTrigger(PlayerbotAI* botAI) : Trigger(botAI, "blessing needed", 4) {}
 
+    /// Yes: new buffs by order start it too.
     bool IsBuffTrigger() override { return true; }
+    /// Always.
     bool IsActive() override { return true; }
 };
 

@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <cctype>
 
+/// The text in small letters.
 static std::string LowercaseString(std::string const& str)
 {
     std::string result = str;
@@ -19,6 +20,7 @@ static std::string LowercaseString(std::string const& str)
     return result;
 }
 
+/// The member with this name in small letters, or nullptr.
 static Player* FindGroupPlayerByName(Player* player, std::string const& playerName)
 {
     if (!player)

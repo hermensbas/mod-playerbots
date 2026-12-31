@@ -19,6 +19,7 @@
 
 namespace
 {
+/// Has the bot this profession, with at least this skill?
 bool HasSkillFor(PlayerbotAI* botAI, uint32 skillId, uint32 value)
 {
     return botAI->HasSkill(SkillType(skillId)) && botAI->GetBot()->GetSkillValue(skillId) >= value;

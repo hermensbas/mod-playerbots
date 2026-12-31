@@ -35,6 +35,7 @@ constexpr std::array<std::pair<uint32, char const*>, 4> QUALITIES = {{
     {ITEM_QUALITY_EPIC, "epic"},
 }};
 
+/// Reads a list of items from the settings.
 std::unordered_set<uint32> LoadItemList(std::string const& key)
 {
     std::istringstream list(sConfigMgr->GetOption<std::string>(CONFIG_PREFIX + key, ""));
@@ -48,7 +49,7 @@ std::unordered_set<uint32> LoadItemList(std::string const& key)
     return items;
 }
 
-// "trade.mining.white" takes the value of "trade.mining" or "trade" when it has none of its own.
+/// "trade.mining.white" takes the value of "trade.mining" or "trade" when it has none of its own.
 template <typename T>
 T GetCategoryOption(std::string const& option, std::string category, T defaultValue)
 {

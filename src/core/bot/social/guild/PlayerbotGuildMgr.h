@@ -15,6 +15,7 @@
 class PlayerbotGuildMgr
 {
 public:
+    /// The only one, for the whole server.
     static PlayerbotGuildMgr& instance()
     {
         static PlayerbotGuildMgr instance;
@@ -22,26 +23,44 @@ public:
         return instance;
     }
 
+    /// Reads names and guilds, or deletes the guilds when the settings say so.
     void Init();
+    /// The name of a guild for this bot: one with room, or a new one. Empty when there is none.
     std::string AssignToGuild(Player* player);
+    /// Reads the names for new guilds from the database.
     void LoadGuildNames();
+    /// Reads all guilds again, with their members and side.
     void ValidateGuildCache();
+    /// Forgets all guilds, and all names are free again.
     void ResetGuildCache();
+    /// Makes a guild with this bot as leader.
+    /// @return false when it did not work
     bool CreateGuild(Player* player, std::string guildName);
+    /// A guild has other members now.
     void OnGuildUpdate(Guild* guild);
+    /// Gives the guild a random emblem.
     bool SetGuildEmblem(uint32 guildId);
+    /// Deletes all guilds with a random bot as leader.
     void DeleteRandomBotGuilds();
+    /// Is there a real player in this guild?
     bool IsRealGuild(uint32 guildId);
+    /// Is there a real player in the guild of this bot?
     bool IsRealGuild(Player* bot);
 
 private:
+    /// Begins empty.
     PlayerbotGuildMgr() = default;
+    /// Nothing to clean up.
     ~PlayerbotGuildMgr() = default;
 
+    /// It cannot be copied.
     PlayerbotGuildMgr(PlayerbotGuildMgr const&) = delete;
+    /// It cannot be assigned.
     PlayerbotGuildMgr& operator=(PlayerbotGuildMgr const&) = delete;
 
+    /// It cannot be moved.
     PlayerbotGuildMgr(PlayerbotGuildMgr&&) = delete;
+    /// It cannot be moved.
     PlayerbotGuildMgr& operator=(PlayerbotGuildMgr&&) = delete;
 
     std::unordered_map<std::string, bool> _guildNames;
@@ -60,6 +79,7 @@ private:
     std::vector<std::string> _shuffled_guild_keys;
 };
 
+/// Starts the check every hour.
 void PlayerBotsGuildValidationScript();
 
 #endif

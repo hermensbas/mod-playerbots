@@ -15,9 +15,12 @@ class PlayerbotAI;
 class PassiveStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     PassiveStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its multipliers.
     void InitMultipliers(std::vector<Multiplier*>& multipliers) override;
+    /// Its name: "passive".
     std::string const getName() override { return "passive"; }
 };
 

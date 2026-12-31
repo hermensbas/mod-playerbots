@@ -18,8 +18,10 @@ using namespace Acore::ChatCommands;
 class playerbots_commandscript : public CommandScript
 {
 public:
+    /// The one "playerbots_commandscript" of a bot.
     playerbots_commandscript() : CommandScript("playerbots_commandscript") {}
 
+    /// All words behind `.playerbots` and `.pb`, who may use them, and whether the console may.
     ChatCommandTable GetCommands() const override
     {
         // The command without a word, or with an unknown one, shows its help.
@@ -43,13 +45,14 @@ public:
         return commandTable;
     }
 
+    /// Shows the main menu of `.playerbots`.
     static bool HandleHelpCommand(ChatHandler* handler, char const* /*args*/)
     {
         PlayerbotCommandHelp::Send(handler, "", "type one of these to see its commands", PlayerbotCommandHelp::MENU);
         return true;
     }
 
-    // Sends its own error so the core does not append its generic help text.
+    /// Sends its own error so the core does not append its generic help text.
     static PlayerbotAI* GetOnlineBotAI(ChatHandler* handler, PlayerIdentifier const& target)
     {
         Player* player = target.GetConnectedPlayer();
@@ -61,8 +64,8 @@ public:
         return botAI;
     }
 
-    // From the console or SOAP there is no player object to send the command, so the bot sends it to itself.
-    // The bot's security check always lets a bot command itself.
+    /// From the console or SOAP there is no player object to send the command, so the bot sends it to itself.
+    /// The bot's security check always lets a bot command itself.
     static bool HandleExecCommand(ChatHandler* handler, PlayerIdentifier target, Tail command)
     {
         PlayerbotAI* botAI = GetOnlineBotAI(handler, target);
@@ -85,6 +88,7 @@ public:
         return true;
     }
 
+    /// `.playerbots inspect <bot> <what>`: shows what a bot thinks or has.
     static bool HandleInspectCommand(ChatHandler* handler, PlayerIdentifier target, Tail command)
     {
         PlayerbotAI* botAI = GetOnlineBotAI(handler, target);

@@ -13,6 +13,7 @@ class PlayerbotAI;
 class PlayerbotAIAware
 {
 public:
+    /// For one bot.
     PlayerbotAIAware(PlayerbotAI* botAI) : botAI(botAI) {}
 
 protected:

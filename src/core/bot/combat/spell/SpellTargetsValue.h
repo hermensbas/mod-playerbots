@@ -22,10 +22,12 @@ class PlayerbotAI;
 class SpellTargetsValue : public ManualSetValue<GuidVector>
 {
 public:
+    /// `name`: the name of the list.
     SpellTargetsValue(PlayerbotAI* botAI, std::string const& name) : ManualSetValue<GuidVector>(botAI, {}, name) {}
 
+    /// Did the player choose somebody who is still in the group?
     static bool HasOrder(PlayerbotAI* botAI, std::string const& name);
-    // Those that a spell can reach.
+    /// Those that a spell can reach.
     static std::vector<Player*> GetNear(PlayerbotAI* botAI, std::string const& name);
 };
 

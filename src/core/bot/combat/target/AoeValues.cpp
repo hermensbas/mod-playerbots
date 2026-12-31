@@ -19,6 +19,7 @@
 #include <array>
 #include <list>
 
+/// The enemies that stand close together, where there are most of them.
 GuidVector FindMaxDensity(Player* bot)
 {
     PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
@@ -214,6 +215,7 @@ std::vector<Hazard> HazardsValue::Calculate()
 
 namespace
 {
+/// Does this effect hurt all enemies around the one who casts it?
 bool HitsAroundCaster(SpellEffectInfo const& effect)
 {
     uint32 const first = effect.TargetA.GetTarget();

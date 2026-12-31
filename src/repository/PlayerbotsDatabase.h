@@ -87,11 +87,14 @@ class PlayerbotsDatabaseConnection : public MySQLConnection
 public:
     typedef PlayerbotsDatabaseStatements Statements;
 
+    /// A connection for questions that wait for their answer.
     PlayerbotsDatabaseConnection(MySQLConnectionInfo& connInfo);
+    /// A connection for questions whose answer comes later.
     PlayerbotsDatabaseConnection(ProducerConsumerQueue<SQLOperation*>* queue, MySQLConnectionInfo& connInfo);
+    /// Nothing to clean up.
     ~PlayerbotsDatabaseConnection() override;
 
-    //! Loads database type specific prepared statements
+    /// Loads database type specific prepared statements
     void DoPrepareStatements() override;
 };
 
@@ -103,6 +106,7 @@ using PlayerbotsDatabaseTransaction = std::shared_ptr<Transaction<PlayerbotsData
 class PlayerbotsDatabasePool : public ModuleDatabasePool
 {
 public:
+    /// A new statement with this number.
     PlayerbotsDatabasePreparedStatement* GetPreparedStatement(PlayerbotsDatabaseStatements index)
     {
         return new PlayerbotsDatabasePreparedStatement(index, GetPreparedStatementParamCount(index));
@@ -112,27 +116,32 @@ public:
     using ModuleDatabasePool::Execute;
     using ModuleDatabasePool::Query;
 
+    /// Begins a list of changes that belong together.
     PlayerbotsDatabaseTransaction BeginTransaction()
     {
         return std::make_shared<Transaction<PlayerbotsDatabaseConnection>>();
     }
 
+    /// Saves the changes later, all or none.
     void CommitTransaction(PlayerbotsDatabaseTransaction transaction)
     {
         ModuleDatabasePool::CommitTransaction(transaction);
     }
 
+    /// Saves the changes now, all or none.
     void DirectCommitTransaction(PlayerbotsDatabaseTransaction transaction)
     {
         ModuleDatabasePool::DirectCommitTransaction(transaction);
     }
 
 protected:
+    /// Makes a connection for questions that wait for their answer.
     MySQLConnection* CreateConnection(MySQLConnectionInfo& connInfo) override
     {
         return new PlayerbotsDatabaseConnection(connInfo);
     }
 
+    /// Makes a connection for questions whose answer comes later.
     MySQLConnection* CreateAsyncConnection(ProducerConsumerQueue<SQLOperation*>* queue,
                                            MySQLConnectionInfo& connInfo) override
     {

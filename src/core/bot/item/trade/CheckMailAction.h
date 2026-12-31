@@ -17,14 +17,19 @@ struct Mail;
 class CheckMailAction : public Action
 {
 public:
+    /// The action "check mail" of a bot.
     CheckMailAction(PlayerbotAI* botAI) : Action(botAI, "check mail") {}
 
+    /// Sends the letters back.
     bool Execute(Event event) override;
+    /// Yes for a bot without a player that has such a letter.
     bool isUseful() override;
 
+    /// Is this a letter of a player with money or items in it?
     static bool MustReturn(Mail const* mail);
 
 private:
+    /// Sends the letter back, with all that is in it.
     void ReturnToSender(Mail* mail);
 };
 

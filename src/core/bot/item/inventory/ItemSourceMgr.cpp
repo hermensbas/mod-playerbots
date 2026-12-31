@@ -23,19 +23,21 @@
 
 namespace
 {
-// As in cmangos, nobody farms equipment for the guild.
+/// As in cmangos, nobody farms equipment for the guild.
 bool IsGood(ItemTemplate const* proto)
 {
     return proto && proto->Class != ITEM_CLASS_WEAPON && proto->Class != ITEM_CLASS_ARMOR &&
            proto->Class != ITEM_CLASS_RECIPE;
 }
 
+/// The text in small letters.
 std::string ToLower(std::string text)
 {
     std::transform(text.begin(), text.end(), text.begin(), [](unsigned char c) { return char(std::tolower(c)); });
     return text;
 }
 
+/// What the map has for this item, or something empty.
 template <typename Map>
 typename Map::mapped_type const& FindOrEmpty(Map const& map, uint32 itemId)
 {

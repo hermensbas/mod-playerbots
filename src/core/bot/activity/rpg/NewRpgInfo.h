@@ -47,7 +47,9 @@ constexpr uint32 QUEST_GIVER_BLOCK_VISITED = HOUR;
 /// What the bot does by itself now, and all it must remember for it.
 struct NewRpgInfo
 {
+    /// A bot that does nothing yet.
     NewRpgInfo() : data(Idle{}) {}
+    /// Nothing to clean up.
     ~NewRpgInfo() = default;
 
     /// RPG_GO_GRIND: goes to a place with creatures to fight.
@@ -109,7 +111,7 @@ struct NewRpgInfo
     struct DoQuest
     {
         uint32 questId{0};
-        // Not kept: `.reload quest_template` deletes all quests and makes new ones.
+        /// Not kept: `.reload quest_template` deletes all quests and makes new ones.
         [[nodiscard]] Quest const* GetQuest() const { return sObjectMgr->GetQuestTemplate(questId); }
         int32 objectiveIdx{0};
         WorldPosition pos{};
@@ -138,6 +140,7 @@ struct NewRpgInfo
     /// RPG_DO_REST: takes a break.
     struct DoRest
     {
+        /// Begins empty.
         DoRest() = default;
     };
     /// RPG_GO_OUTDOOR_PVP: takes and guards the towers of a zone.
@@ -237,7 +240,7 @@ struct NewRpgInfo
     std::set<uint32> onlyQuests;
     // The one of them that the bot goes to a quest giver for.
     uint32 questToFetch{0};
-    // The player calls the bot back.
+    /// The player calls the bot back.
     void EndOrder()
     {
         onlyQuests.clear();
@@ -257,6 +260,7 @@ struct NewRpgInfo
     uint32 activityTime{0};
     // The one that began last. It stays when the bot is done with it.
     NewRpgStatus lastActivity{RPG_STATUS_END};
+    /// Begins an activity that takes this time, in milliseconds.
     void StartActivity(NewRpgStatus status, uint32 time)
     {
         activity = status;
@@ -274,7 +278,7 @@ struct NewRpgInfo
     uint32 craftStart{0};
     static constexpr uint32 CRAFT_TIME = 45 * IN_MILLISECONDS;
     static constexpr uint32 MIN_CRAFT_PAUSE = 10 * MINUTE * IN_MILLISECONDS;
-    // Only after the pause: the last action of a session can come a moment after its end.
+    /// Only after the pause: the last action of a session can come a moment after its end.
     void StartCrafting()
     {
         if (!craftStart || GetMSTimeDiffToNow(craftStart) > MIN_CRAFT_PAUSE)
@@ -285,7 +289,7 @@ struct NewRpgInfo
     // When the bot last cleaned its quest log.
     uint32 questLogCheck{0};
 
-    // A new status starts without the move state of the previous one.
+    /// A new status starts without the move state of the previous one.
     void ClearTravel()
     {
         moveFarPos = WorldPosition();
@@ -310,12 +314,13 @@ struct NewRpgInfo
     // the bot can walk.
     WorldPosition routeTown;
     bool prefersFlight{false};
+    /// Forgets the town on its way.
     void ClearRoute()
     {
         routeTown = WorldPosition();
         prefersFlight = false;
     }
-    // What is left of the trip in yards, over the town of its way.
+    /// What is left of the trip in yards, over the town of its way.
     float GetTravelLeft(WorldPosition from);
     // The retry counter of the cmangos travel target: +2 for a move that found no path, -1 for a move
     // that started. Above MOVE_FAR_MAX_RETRY the status ends, so a destination the navmesh cannot
@@ -341,6 +346,7 @@ struct NewRpgInfo
     // The bot has used its largest search for the way to moveFarPos (NewRpgBaseAction::FindWayWithLastTry).
     bool hadLastTry{false};
     static constexpr uint32 MAX_TRAVEL_EXTENSIONS = 5;
+    /// Begins a journey. `limit`: the longest time that it may take, in milliseconds.
     void StartTravel(uint32 limit, float distance, bool isOnMap)
     {
         travelStart = getMSTime();
@@ -349,9 +355,9 @@ struct NewRpgInfo
         travelIsOnMap = isOnMap;
         travelFights = 0;
     }
-    // From now on the trip can take this long.
+    /// From now on the trip can take this long.
     void ExtendTravel(uint32 limit) { travelLimit = GetMSTimeDiffToNow(travelStart) + limit; }
-    // Returns the time of the trip in ms.
+    /// Returns the time of the trip in ms.
     uint32 EndTravel()
     {
         uint32 const travelTime = travelLimit ? GetMSTimeDiffToNow(travelStart) : 0;
@@ -359,14 +365,16 @@ struct NewRpgInfo
         activityStart += travelTime;
         return travelTime;
     }
-    // Moves the time limits of the status by the time that the bot was paused (BotActivity).
+    /// Moves the time limits of the status by the time that the bot was paused (BotActivity).
     void AddPause(uint32 time);
+    /// Is the bot on a journey?
     bool IsTraveling() const { return travelLimit != 0; }
-    // It stands there on purpose: with an NPC, at a stop in a city, or while it crafts or fishes.
+    /// It stands there on purpose: with an NPC, at a stop in a city, or while it crafts or fishes.
     bool IsAtPlace() const;
+    /// Does the journey take longer than it may?
     bool IsTravelExpired() const { return travelLimit && GetMSTimeDiffToNow(travelStart) > travelLimit; }
 
-    // The bot is much farther from its goal than when its time began: a hearthstone, or a graveyard after a death.
+    /// The bot is much farther from its goal than when its time began: a hearthstone, or a graveyard after a death.
     bool IsFarAway(float distance) const
     {
         constexpr float RATIO = 2.0f;
@@ -408,12 +416,13 @@ struct NewRpgInfo
     uint32 stopSince{0};
     uint32 stopSearch{0};
     std::unordered_set<ObjectGuid> metOnTheWay;
+    /// Begins a short visit on the way.
     void StartStop(ObjectGuid guid)
     {
         stop = guid;
         stopSince = getMSTime();
     }
-    // Whether the bot passes this one for the first time. It forgets all of them now and then.
+    /// Whether the bot passes this one for the first time. It forgets all of them now and then.
     bool MeetOnTheWay(ObjectGuid guid)
     {
         constexpr std::size_t MAX_MET = 100;
@@ -433,12 +442,14 @@ struct NewRpgInfo
     // The givers that the bot gave up, and when. A new status comes after each part of a quest, so they have a time.
     std::unordered_map<ObjectGuid, uint32> ignoredQuestGivers;
     static constexpr uint32 IGNORED_GIVER_TIME = 10 * MINUTE * IN_MILLISECONDS;
+    /// Leaves this quest giver alone for some time.
     void IgnoreQuestGiver(ObjectGuid guid)
     {
         std::erase_if(ignoredQuestGivers,
                       [](auto const& giver) { return GetMSTimeDiffToNow(giver.second) >= IGNORED_GIVER_TIME; });
         ignoredQuestGivers[guid] = getMSTime();
     }
+    /// Does the bot leave this quest giver alone now?
     bool IsQuestGiverIgnored(ObjectGuid guid) const
     {
         auto const itr = ignoredQuestGivers.find(guid);
@@ -458,12 +469,14 @@ struct NewRpgInfo
     // item used targets" of cmangos). So a use without effect does not repeat on every tick.
     std::unordered_map<ObjectGuid, std::pair<uint32, uint32>> usedQuestTargets;
     static constexpr uint32 USED_QUEST_TARGET_WAIT = 20 * IN_MILLISECONDS;
+    /// Leaves this one alone for some time, because the bot has used it for a quest.
     void SetQuestTargetUsed(ObjectGuid target, uint32 wait = USED_QUEST_TARGET_WAIT)
     {
         std::erase_if(usedQuestTargets,
                       [](auto const& used) { return GetMSTimeDiffToNow(used.second.first) >= used.second.second; });
         usedQuestTargets[target] = {getMSTime(), wait};
     }
+    /// Has the bot used this one for a quest a short while ago?
     bool IsQuestTargetUsed(ObjectGuid target) const
     {
         auto const used = usedQuestTargets.find(target);
@@ -475,6 +488,7 @@ struct NewRpgInfo
     static constexpr uint32 QUEST_TALK_TRIES = 3;
     static constexpr uint32 QUEST_TALK_TARGET_WAIT = 15 * IN_MILLISECONDS;
     static constexpr uint32 QUEST_TALK_USELESS_WAIT = 30 * MINUTE * IN_MILLISECONDS;
+    /// Counts a talk for a quest. After some of them without a result the bot leaves this one alone longer.
     void SetQuestTalkDone(ObjectGuid target)
     {
         SetQuestTargetUsed(target,
@@ -517,43 +531,65 @@ struct NewRpgInfo
                      GoOutdoorPvp, DoGather, GoCity, GoFish, GuildMeeting, DoGuildOrder, GoExplore>;
     RpgData data;
 
+    /// What the bot does now.
     NewRpgStatus GetStatus();
-    // In a town or at rest: time for others.
+    /// In a town or at rest: time for others.
     bool HasTime();
-    // What it does at the place in a city or at an inn where it is now.
+    /// What it does at the place in a city or at an inn where it is now.
     StopKind GetStopKind();
-    // Time for its professions.
+    /// Time for its professions.
     bool IsTimeToCraft();
-    // It just stands or sits there for a while.
+    /// It just stands or sits there for a while.
     bool IsHangingAround();
-    // It is at a place in a city, and its time there is not over.
+    /// It is at a place in a city, and its time there is not over.
     bool IsStayingInCity();
+    /// The status with this name, in any case. RPG_STATUS_END when there is none.
     static NewRpgStatus StatusFromString(std::string const& text);
-    // Whether the bot has nothing to do, as a cmangos bot without a travel target. Only then can the random
-    // teleport or the randomize take it away from its place.
+    /// Whether the bot has nothing to do, as a cmangos bot without a travel target. Only then can the random
+    /// teleport or the randomize take it away from its place.
     bool HasNothingToDo();
+    /// Is the bot busy with this for longer than that many milliseconds?
     bool HasStatusPersisted(uint32 maxDuration) { return GetMSTimeDiffToNow(startT) > maxDuration; }
+    /// Goes to a place with creatures to fight.
     void ChangeToGoGrind(WorldPosition pos);
+    /// Goes to an inn or a village, or for an errand to a quest giver or a vendor.
     void ChangeToGoInnOrVillage(WorldPosition pos, bool toQuestGiver = false, bool toVendor = false);
+    /// Visits only this one, and then it is free again.
     void ChangeToOneVisit(ObjectGuid guid);
+    /// Visits the people here. `afterTrip`: it came here for that. `giverPos`, `vendorPos`: whom it came for.
     void ChangeToDoWanderNpc(bool afterTrip = false, WorldPosition giverPos = WorldPosition(),
                              WorldPosition vendorPos = WorldPosition());
+    /// Fights around this place.
     void ChangeToDoGrindNear(WorldPosition pos);
+    /// Does this quest.
     void ChangeToDoQuest(uint32 questId);
+    /// Goes to this flight master and takes this flight.
     void ChangeToGoTravelFlight(uint32 flightMasterEntry, WorldPosition flightMasterPos, std::vector<uint32> path);
+    /// Goes to the towers of this zone, 0 = it chooses one itself.
     void ChangeToGoOutdoorPvp(ObjectGuid::LowType capturePointSpawnId = 0);
+    /// Gathers here. `entries`: only these, for its guild.
     void ChangeToDoGather(std::unordered_set<uint32> entries = {});
+    /// Goes to a place to gather.
     void ChangeToGatherTrip(DoGather trip);
+    /// Goes to an area that it does not know.
     void ChangeToGoExplore(GoExplore trip);
+    /// Goes to the meeting of its guild.
     void ChangeToGuildMeeting(WorldPosition pos);
+    /// Does something for its guild.
     void ChangeToGuildOrder(DoGuildOrder order);
+    /// Goes to a city, with these stops. `isErrand`: it has to do something there.
     void ChangeToGoCity(std::vector<CityStop> stops, bool isErrand = false);
-    // On its way for something that it needs.
+    /// On its way for something that it needs.
     [[nodiscard]] bool IsOnErrand() const;
+    /// Goes to a place to fish.
     void ChangeToGoFish(WorldPosition pos);
+    /// Takes a rest.
     void ChangeToDoRest();
+    /// Does nothing, until it chooses again.
     void ChangeToIdle();
+    /// Forgets what it does, and whose order it was.
     void Reset();
+    /// What the bot does as a text, for its player and the log.
     std::string ToString();
 };
 
@@ -574,6 +610,7 @@ enum class QuestAbandonReason : uint8
     Count
 };
 
+/// The name of this reason for the statistics.
 inline char const* QuestDropReasonName(QuestDropReason reason)
 {
     switch (reason)
@@ -593,6 +630,7 @@ inline char const* QuestDropReasonName(QuestDropReason reason)
     }
 }
 
+/// The name of this reason for the statistics.
 inline char const* QuestAbandonReasonName(QuestAbandonReason reason)
 {
     switch (reason)
@@ -627,6 +665,7 @@ struct NewRpgStatistic
     // Filled only while CollectDetailedQuestStats is enabled.
     std::unordered_map<uint32, QuestCounters> byQuest;
 
+    /// Adds the numbers of another bot.
     NewRpgStatistic& operator+=(NewRpgStatistic const& other)
     {
         questAccepted += other.questAccepted;

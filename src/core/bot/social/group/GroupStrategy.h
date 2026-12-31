@@ -15,10 +15,14 @@ class PlayerbotAI;
 class GroupStrategy : public NonCombatStrategy
 {
 public:
+    /// The strategy of a bot.
     GroupStrategy(PlayerbotAI* botAI) : NonCombatStrategy(botAI) {}
 
+    /// Its name: "group".
     std::string const getName() override { return "group"; }
+    /// What it is for: everything.
     uint32 GetType() const override { return STRATEGY_TYPE_GENERIC; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 

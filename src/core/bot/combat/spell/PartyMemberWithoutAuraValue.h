@@ -17,12 +17,14 @@ class Unit;
 class PartyMemberWithoutAuraValue : public PartyMemberValue, public Qualified
 {
 public:
+    /// Its name is "party member without aura", unless a class that builds on it gives another one.
     PartyMemberWithoutAuraValue(PlayerbotAI* botAI, std::string const name = "party member without aura")
         : PartyMemberValue(botAI, name)
     {
     }
 
 protected:
+    /// First somebody of the group, then in a town somebody near.
     Unit* Calculate() override;
 };
 

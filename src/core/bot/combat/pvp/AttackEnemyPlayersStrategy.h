@@ -13,9 +13,12 @@
 class AttackEnemyPlayersStrategy : public NonCombatStrategy
 {
 public:
+    /// The strategy of a bot.
     AttackEnemyPlayersStrategy(PlayerbotAI* botAI) : NonCombatStrategy(botAI) {}
 
+    /// Its name: "pvp".
     std::string const getName() override { return "pvp"; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 

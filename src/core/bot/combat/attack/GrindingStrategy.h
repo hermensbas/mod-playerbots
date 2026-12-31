@@ -15,10 +15,14 @@ class PlayerbotAI;
 class GrindingStrategy : public NonCombatStrategy
 {
 public:
+    /// The strategy of a bot.
     GrindingStrategy(PlayerbotAI* botAI) : NonCombatStrategy(botAI) {}
 
+    /// Its name: "grind".
     std::string const getName() override { return "grind"; }
+    /// What it is for: damage.
     uint32 GetType() const override { return STRATEGY_TYPE_DPS; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
@@ -26,8 +30,11 @@ public:
 class MoveRandomStrategy : public NonCombatStrategy
 {
 public:
+    /// The strategy of a bot.
     MoveRandomStrategy(PlayerbotAI* botAI) : NonCombatStrategy(botAI) {}
+    /// Its name: "move random".
     std::string const getName() override { return "move random"; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 #endif

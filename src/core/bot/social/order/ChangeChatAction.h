@@ -15,9 +15,12 @@ class PlayerbotAI;
 class ChangeChatAction : public Action
 {
 public:
+    /// The action "chat" of a bot.
     ChangeChatAction(PlayerbotAI* botAI) : Action(botAI, "chat") {}
 
+    /// Reads the order: shows or changes it.
     bool Execute(Event event) override;
+    /// Yes: an order counts always.
     bool isUsefulWithoutControl() override { return true; }
 };
 

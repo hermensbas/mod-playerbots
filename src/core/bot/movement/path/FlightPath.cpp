@@ -28,6 +28,7 @@ constexpr float TURN_MAX = 2.7f;
 constexpr float OPEN_SKY_HEIGHT = 500.0f;
 constexpr uint8 LANDING_SEARCH_STEPS = 3;
 
+/// May somebody fly here?
 bool IsFlyingAllowed(Player const* bot, float x, float y, float z)
 {
     AreaTableEntry const* area = sAreaTableStore.LookupEntry(bot->GetMap()->GetAreaId(bot->GetPhaseMask(), x, y, z));
@@ -35,6 +36,7 @@ bool IsFlyingAllowed(Player const* bot, float x, float y, float z)
            !sTravelMgr.IsInNoFlyZone(WorldPosition(bot->GetMapId(), x, y, z));
 }
 
+/// Can the bot land here: on the ground or in shallow water, and under the open sky?
 bool CanLandAt(Player const* bot, WorldPosition const& position)
 {
     if (position.GetMapId() != bot->GetMapId())

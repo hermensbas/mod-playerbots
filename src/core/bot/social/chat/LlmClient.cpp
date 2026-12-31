@@ -38,6 +38,7 @@ using Error = boost::system::error_code;
 class Request : public std::enable_shared_from_this<Request>
 {
 public:
+    /// `answer`: gets the answer. `running`: counts the questions that go on.
     Request(asio::io_context& context, asio::ssl::context& ssl, LlmSettings const& settings, LlmQuestion question,
             std::promise<LlmAnswer> answer, std::atomic<uint32>& running)
         : _endpoint(*settings.endpoint),
@@ -68,11 +69,15 @@ public:
         _request.prepare_payload();
     }
 
+    /// One question less goes on.
     ~Request() { --_running; }
 
+    /// It cannot be copied.
     Request(Request const&) = delete;
+    /// It cannot be assigned.
     Request& operator=(Request const&) = delete;
 
+    /// Looks up the address of the service.
     void Start()
     {
         _resolver.async_resolve(
@@ -89,6 +94,7 @@ public:
 private:
     static constexpr std::size_t MAX_ANSWER_SIZE = 256 * 1024;
 
+    /// Connects to the service.
     void Connect(asio::ip::tcp::resolver::results_type const& addresses)
     {
         // For everything that comes now.
@@ -113,6 +119,7 @@ private:
             });
     }
 
+    /// Begins a safe connection, for https.
     void Handshake()
     {
         // The server can have more than one name.
@@ -133,6 +140,7 @@ private:
                                 });
     }
 
+    /// Sends the question.
     template <class Stream>
     void Send(Stream& stream)
     {
@@ -146,6 +154,7 @@ private:
                           });
     }
 
+    /// Waits for the answer.
     template <class Stream>
     void Receive(Stream& stream)
     {
@@ -159,6 +168,7 @@ private:
                          });
     }
 
+    /// Reads the answer and gives it to the bot.
     void Finish()
     {
         LlmAnswer answer;
@@ -176,6 +186,8 @@ private:
         _answer.set_value(std::move(answer));
     }
 
+    /// Gives no answer when something went wrong.
+    /// @return true when it did
     bool HasFailed(Error error, char const* what)
     {
         if (!error)
@@ -204,6 +216,7 @@ private:
     http::response_parser<http::string_body> _parser;
 };
 
+/// An answer without a text.
 std::future<LlmAnswer> GiveNoAnswer(std::promise<LlmAnswer> answer, std::string const& reason)
 {
     answer.set_value(LlmAnswer{{}, reason});
@@ -215,8 +228,10 @@ std::future<LlmAnswer> GiveNoAnswer(std::promise<LlmAnswer> answer, std::string 
 class LlmClient::Worker
 {
 public:
+    /// Stops the thread.
     ~Worker() { Stop(); }
 
+    /// Sends a question. The answer comes later.
     std::future<LlmAnswer> Ask(LlmQuestion question)
     {
         LlmSettings const& settings = sPlayerbotAIConfig.Llm;
@@ -251,6 +266,7 @@ public:
         return answer;
     }
 
+    /// Stops the thread, and all questions with it.
     void Stop()
     {
         {
@@ -266,6 +282,7 @@ public:
     }
 
 private:
+    /// Works off the questions until somebody stops it.
     void Run()
     {
         while (!_context.stopped())
@@ -287,6 +304,7 @@ private:
     std::atomic<uint32> _running{0};  // the requests, also those that end with the context
     asio::ssl::context _ssl{asio::ssl::context::tls_client};
     asio::io_context _context{1};
+    /// Keeps the thread alive while there is no question.
     asio::executor_work_guard<asio::io_context::executor_type> _work{asio::make_work_guard(_context)};
     std::thread _thread;
 };

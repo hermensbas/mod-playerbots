@@ -15,6 +15,7 @@ class PlayerbotAI;
 class HornOfWinterTrigger : public HighestBuffTrigger
 {
 public:
+    /// The trigger for "horn of winter".
     HornOfWinterTrigger(PlayerbotAI* botAI) : HighestBuffTrigger(botAI, "horn of winter") {}
 };
 
@@ -23,6 +24,7 @@ BUFF_TRIGGER(BoneShieldTrigger, "bone shield");
 class PlagueStrikeDebuffTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "blood plague".
     PlagueStrikeDebuffTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "blood plague", 1, true, .0f) {}
 };
 
@@ -30,6 +32,7 @@ public:
 class PlagueStrike3sDebuffTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "blood plague".
     PlagueStrike3sDebuffTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "blood plague", 1, true, .0f, 3000) {}
 };
 
@@ -37,6 +40,7 @@ public:
 class IcyTouchDebuffTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "frost fever".
     IcyTouchDebuffTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "frost fever", 1, true, .0f) {}
 };
 
@@ -44,6 +48,7 @@ public:
 class IcyTouch3sDebuffTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "frost fever".
     IcyTouch3sDebuffTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "frost fever", 1, true, .0f, 3000) {}
 };
 
@@ -54,8 +59,10 @@ BUFF_TRIGGER(DeathchillTrigger, "deathchill");
 class DKPresenceTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "blood presence".
     DKPresenceTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "blood presence") {}
 
+    /// Yes when none of the three is there.
     bool IsActive() override;
 };
 
@@ -63,6 +70,7 @@ public:
 class BloodTapTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "blood tap".
     BloodTapTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "blood tap") {}
 };
 
@@ -70,8 +78,10 @@ public:
 class RaiseDeadTrigger : public NoPetTrigger
 {
 public:
+    /// For one bot.
     RaiseDeadTrigger(PlayerbotAI* botAI) : NoPetTrigger(botAI) {}
 
+    /// Yes without a pet, when the ghoul would stay.
     bool IsActive() override;
 };
 
@@ -79,6 +89,7 @@ public:
 class RuneStrikeTrigger : public SpellCanBeCastTrigger
 {
 public:
+    /// The trigger for "rune strike".
     RuneStrikeTrigger(PlayerbotAI* botAI) : SpellCanBeCastTrigger(botAI, "rune strike") {}
 };
 
@@ -86,6 +97,7 @@ public:
 class DeathCoilTrigger : public SpellCanBeCastTrigger
 {
 public:
+    /// The trigger for "death coil".
     DeathCoilTrigger(PlayerbotAI* botAI) : SpellCanBeCastTrigger(botAI, "death coil") {}
 };
 
@@ -93,7 +105,9 @@ public:
 class PestilenceGlyphTrigger : public SpellTrigger
 {
 public:
+    /// The trigger for "pestilence".
     PestilenceGlyphTrigger(PlayerbotAI* botAI) : SpellTrigger(botAI, "pestilence") {}
+    /// Yes with the glyph, when one of the diseases ends within 3 seconds.
     virtual bool IsActive() override;
 };
 
@@ -101,6 +115,7 @@ public:
 class HowlingBlastTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "howling blast".
     HowlingBlastTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "howling blast", 1, true) {}
 };
 
@@ -108,6 +123,7 @@ public:
 class AntiMagicShellTrigger : public DeflectSpellTrigger
 {
 public:
+    /// The trigger for "anti-magic shell".
     AntiMagicShellTrigger(PlayerbotAI* botAI) : DeflectSpellTrigger(botAI, "anti-magic shell") {}
 };
 
@@ -115,6 +131,7 @@ public:
 class MindFreezeInterruptSpellTrigger : public InterruptSpellTrigger
 {
 public:
+    /// The trigger for "mind freeze".
     MindFreezeInterruptSpellTrigger(PlayerbotAI* botAI) : InterruptSpellTrigger(botAI, "mind freeze") {}
 };
 
@@ -122,6 +139,7 @@ public:
 class StrangulateInterruptSpellTrigger : public InterruptSpellTrigger
 {
 public:
+    /// The trigger for "strangulate".
     StrangulateInterruptSpellTrigger(PlayerbotAI* botAI) : InterruptSpellTrigger(botAI, "strangulate") {}
 };
 
@@ -129,6 +147,7 @@ public:
 class KillingMachineTrigger : public BoostTrigger
 {
 public:
+    /// The trigger "killing machine" of a bot.
     KillingMachineTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "killing machine") {}
 };
 
@@ -136,6 +155,7 @@ public:
 class MindFreezeOnEnemyHealerTrigger : public InterruptEnemyHealerTrigger
 {
 public:
+    /// The trigger for "mind freeze".
     MindFreezeOnEnemyHealerTrigger(PlayerbotAI* botAI) : InterruptEnemyHealerTrigger(botAI, "mind freeze") {}
 };
 
@@ -144,7 +164,9 @@ public:
 class DeathGripTrigger : public SpellCanBeCastTrigger
 {
 public:
+    /// The trigger for "death grip".
     DeathGripTrigger(PlayerbotAI* botAI) : SpellCanBeCastTrigger(botAI, "death grip") {}
+    /// Yes when the enemy is too far away to strike, and the bot can cast it.
     bool IsActive() override;
 };
 
@@ -152,7 +174,9 @@ public:
 class ChainsOfIceTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "chains of ice".
     ChainsOfIceTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "chains of ice") {}
+    /// Yes when it runs away and is not slow yet.
     bool IsActive() override;
 };
 
@@ -160,6 +184,7 @@ public:
 class StrangulateOnEnemyHealerTrigger : public InterruptEnemyHealerTrigger
 {
 public:
+    /// The trigger for "strangulate".
     StrangulateOnEnemyHealerTrigger(PlayerbotAI* botAI) : InterruptEnemyHealerTrigger(botAI, "strangulate") {}
 };
 
@@ -167,7 +192,9 @@ public:
 class HighBloodRuneTrigger : public Trigger
 {
 public:
+    /// The trigger "high blood rune" of a bot.
     HighBloodRuneTrigger(PlayerbotAI* botAI) : Trigger(botAI, "high blood rune") {}
+    /// Yes when both are ready within 2 seconds.
     bool IsActive() override;
 };
 
@@ -175,7 +202,9 @@ public:
 class HighFrostRuneTrigger : public Trigger
 {
 public:
+    /// The trigger "high frost rune" of a bot.
     HighFrostRuneTrigger(PlayerbotAI* botAI) : Trigger(botAI, "high frost rune") {}
+    /// Yes when both are ready within 2 seconds.
     bool IsActive() override;
 };
 
@@ -183,7 +212,9 @@ public:
 class HighUnholyRuneTrigger : public Trigger
 {
 public:
+    /// The trigger "high unholy rune" of a bot.
     HighUnholyRuneTrigger(PlayerbotAI* botAI) : Trigger(botAI, "high unholy rune") {}
+    /// Yes when both are ready within 2 seconds.
     bool IsActive() override;
 };
 
@@ -191,7 +222,9 @@ public:
 class NoRuneTrigger : public Trigger
 {
 public:
+    /// The trigger "no rune" of a bot.
     NoRuneTrigger(PlayerbotAI* botAI) : Trigger(botAI, "no rune") {}
+    /// Yes when all of them are used up.
     bool IsActive() override;
 };
 
@@ -199,6 +232,7 @@ public:
 class FreezingFogTrigger : public HasAuraTrigger
 {
 public:
+    /// The trigger for "freezing fog".
     FreezingFogTrigger(PlayerbotAI* botAI) : HasAuraTrigger(botAI, "freezing fog") {}
 };
 
@@ -206,7 +240,9 @@ public:
 class DesolationTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "desolation".
     DesolationTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "desolation", 1, false, true, 10000) {}
+    /// Yes when the buff is gone or ends soon.
     bool IsActive() override;
 };
 
@@ -214,7 +250,9 @@ public:
 class DeathAndDecayCooldownTrigger : public SpellCooldownTrigger
 {
 public:
+    /// The trigger for "death and decay".
     DeathAndDecayCooldownTrigger(PlayerbotAI* botAI) : SpellCooldownTrigger(botAI, "death and decay") {}
+    /// Yes when it takes 2 seconds or longer, or too few enemies are there.
     bool IsActive() override;
 };
 
@@ -222,6 +260,7 @@ public:
 class ArmyOfTheDeadTrigger : public BoostTrigger
 {
 public:
+    /// The trigger "army of the dead" of a bot.
     ArmyOfTheDeadTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "army of the dead") {}
 };
 
@@ -229,7 +268,9 @@ public:
 class RaiseAllyTrigger : public SpellTrigger
 {
 public:
+    /// The trigger for "raise ally".
     RaiseAllyTrigger(PlayerbotAI* botAI) : SpellTrigger(botAI, "raise ally", 2) {}
+    /// Yes when both are so.
     bool IsActive() override;
 };
 
@@ -237,8 +278,10 @@ public:
 class HysteriaTrigger : public SpellTrigger
 {
 public:
+    /// The trigger for "hysteria".
     HysteriaTrigger(PlayerbotAI* botAI) : SpellTrigger(botAI, "hysteria", 2) {}
 
+    /// Yes when both are so.
     bool IsActive() override;
 };
 
@@ -246,7 +289,9 @@ public:
 class HungeringColdTrigger : public SpellCanBeCastTrigger
 {
 public:
+    /// The trigger for "hungering cold".
     HungeringColdTrigger(PlayerbotAI* botAI) : SpellCanBeCastTrigger(botAI, "hungering cold") {}
+    /// Yes with less than half of its health and two enemies on it.
     bool IsActive() override;
 };
 

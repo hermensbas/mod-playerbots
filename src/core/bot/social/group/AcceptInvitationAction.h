@@ -16,11 +16,14 @@ class PlayerbotAI;
 class AcceptInvitationAction : public SummonAction
 {
 public:
+    /// The action "accept invitation" of a bot.
     AcceptInvitationAction(PlayerbotAI* botAI) : SummonAction(botAI, "accept invitation") {}
 
+    /// Joins, when the player is allowed to invite it, and comes to them.
     bool Execute(Event event) override;
 
 private:
+    /// Says a word to the player.
     void SayYes(Player* inviter);
 };
 

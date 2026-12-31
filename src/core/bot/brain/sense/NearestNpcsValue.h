@@ -16,13 +16,16 @@ class PlayerbotAI;
 class NearestNpcsValue : public NearestUnitsValue
 {
 public:
+    /// `range`: how far around the bot. `ignoreLos`: also those behind a wall.
     NearestNpcsValue(PlayerbotAI* botAI, float range = sPlayerbotAIConfig.SightDistance, bool ignoreLos = false)
         : NearestUnitsValue(botAI, "nearest npcs", range, ignoreLos)
     {
     }
 
 protected:
+    /// Everybody within the range.
     void FindUnits(std::list<Unit*>& targets) override;
+    /// Everybody but players.
     bool AcceptUnit(Unit* unit) override;
 };
 
@@ -30,13 +33,16 @@ protected:
 class NearestHostileNpcsValue : public NearestUnitsValue
 {
 public:
+    /// `range`: how far around the bot.
     NearestHostileNpcsValue(PlayerbotAI* botAI, float range = sPlayerbotAIConfig.SightDistance)
         : NearestUnitsValue(botAI, "nearest hostile npcs", range)
     {
     }
 
 protected:
+    /// Everybody within the range.
     void FindUnits(std::list<Unit*>& targets) override;
+    /// Only creatures that are an enemy of the bot.
     bool AcceptUnit(Unit* unit) override;
 };
 
@@ -44,13 +50,16 @@ protected:
 class NearestVehiclesValue : public NearestUnitsValue
 {
 public:
+    /// `range`: how far around the bot.
     NearestVehiclesValue(PlayerbotAI* botAI, float range = sPlayerbotAIConfig.SightDistance)
         : NearestUnitsValue(botAI, "nearest vehicles", range)
     {
     }
 
 protected:
+    /// Everybody within the range.
     void FindUnits(std::list<Unit*>& targets) override;
+    /// Only vehicles with a free seat.
     bool AcceptUnit(Unit* unit) override;
 };
 
@@ -58,13 +67,16 @@ protected:
 class NearestTriggersValue : public NearestUnitsValue
 {
 public:
+    /// `range`: how far around the bot.
     NearestTriggersValue(PlayerbotAI* botAI, float range = sPlayerbotAIConfig.SightDistance)
         : NearestUnitsValue(botAI, "nearest triggers", range)
     {
     }
 
 protected:
+    /// All enemies within the range.
     void FindUnits(std::list<Unit*>& targets) override;
+    /// Everybody but players.
     bool AcceptUnit(Unit* unit) override;
 };
 

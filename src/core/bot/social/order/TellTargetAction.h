@@ -15,8 +15,10 @@ class PlayerbotAI;
 class TellTargetAction : public Action
 {
 public:
+    /// The action "tell target" of a bot.
     TellTargetAction(PlayerbotAI* botAI) : Action(botAI, "tell target") {}
 
+    /// Says it once for each new enemy.
     bool Execute(Event event) override;
 };
 
@@ -24,8 +26,10 @@ public:
 class TellAttackersAction : public Action
 {
 public:
+    /// The action "tell attackers" of a bot.
     TellAttackersAction(PlayerbotAI* botAI) : Action(botAI, "tell attackers") {}
 
+    /// Shows them, with their threat.
     bool Execute(Event event) override;
 };
 

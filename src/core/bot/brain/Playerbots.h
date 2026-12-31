@@ -18,9 +18,12 @@
 #include "SpellMgr.h"
 #include "TravelNode.h"
 
+/// Cuts a text into parts.
 std::vector<std::string> split(std::string const s, char delim);
+/// Cuts a text into parts at each of these letters.
 void split(std::vector<std::string>& dest, std::string const str, char const* delim);
 #ifndef WIN32
+/// Compares two texts in any case. 0 = the same.
 int strcmpi(char const* s1, char const* s2);
 #endif
 

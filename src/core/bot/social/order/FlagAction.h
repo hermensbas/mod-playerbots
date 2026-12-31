@@ -15,11 +15,14 @@ class PlayerbotAI;
 class FlagAction : public Action
 {
 public:
+    /// The action "flag" of a bot.
     FlagAction(PlayerbotAI* botAI) : Action(botAI, "flag") {}
 
+    /// Reads the order and does it.
     bool Execute(Event event) override;
 
 private:
+    /// Tells how to use the order.
     bool TellUsage();
 };
 

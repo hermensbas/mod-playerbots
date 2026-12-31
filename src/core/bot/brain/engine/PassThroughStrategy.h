@@ -15,8 +15,10 @@ class PlayerbotAI;
 class PassThroughStrategy : public Strategy
 {
 public:
+    /// `relevance`: how important these actions are.
     PassThroughStrategy(PlayerbotAI* botAI, float relevance = 100.0f) : Strategy(botAI), relevance(relevance) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 
 protected:

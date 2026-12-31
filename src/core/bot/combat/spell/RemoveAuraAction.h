@@ -15,8 +15,10 @@ class PlayerbotAI;
 class RemoveAuraAction : public Action
 {
 public:
+    /// The action "ra" of a bot.
     RemoveAuraAction(PlayerbotAI* botAI);
 
+    /// Takes it away.
     bool Execute(Event event) override;
 };
 

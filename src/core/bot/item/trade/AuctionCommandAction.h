@@ -14,15 +14,22 @@
 class AuctionCommandAction : public AuctioneerAction
 {
 public:
+    /// The action "auction" of a bot.
     AuctionCommandAction(PlayerbotAI* botAI) : AuctioneerAction(botAI, "auction") {}
 
+    /// Reads the order and does it.
     bool Execute(Event event) override;
 
 private:
+    /// Shows what the bot sells.
     void ListAuctions();
+    /// The price that stands behind the item, in copper.
     uint32 ParsePrice(std::string const& text);
+    /// Puts items up for this price.
     void Add(Creature* auctioneer, std::string const& text);
+    /// Takes an auction back.
     void Remove(Creature* auctioneer, std::string const& text);
+    /// Bids on the cheapest one, or buys it.
     void Bid(Creature* auctioneer, std::string const& text);
 };
 

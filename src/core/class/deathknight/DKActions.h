@@ -16,6 +16,7 @@ class PlayerbotAI;
 class CastBloodPresenceAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "blood presence".
     CastBloodPresenceAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "blood presence") {}
 };
 
@@ -23,6 +24,7 @@ public:
 class CastFrostPresenceAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "frost presence".
     CastFrostPresenceAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "frost presence") {}
 };
 
@@ -30,6 +32,7 @@ public:
 class CastUnholyPresenceAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "unholy presence".
     CastUnholyPresenceAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "unholy presence") {}
 };
 
@@ -37,6 +40,7 @@ public:
 class CastDeathchillAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "deathchill".
     CastDeathchillAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "deathchill") {}
 };
 
@@ -44,6 +48,7 @@ public:
 class CastDarkCommandAction : public CastSpellAction
 {
 public:
+    /// For the spell "dark command".
     CastDarkCommandAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "dark command") {}
 };
 
@@ -54,8 +59,10 @@ END_SPELL_ACTION()
 class CastUnholyMeleeSpellAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell with this name.
     CastUnholyMeleeSpellAction(PlayerbotAI* botAI, std::string const spell) : CastMeleeSpellAction(botAI, spell) {}
 
+    /// Before it: "unholy presence".
     std::vector<NextAction> getPrerequisites() override;
 };
 
@@ -63,8 +70,10 @@ public:
 class CastFrostMeleeSpellAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell with this name.
     CastFrostMeleeSpellAction(PlayerbotAI* botAI, std::string const spell) : CastMeleeSpellAction(botAI, spell) {}
 
+    /// Before it: "frost presence".
     std::vector<NextAction> getPrerequisites() override;
 };
 
@@ -72,8 +81,10 @@ public:
 class CastBloodMeleeSpellAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell with this name.
     CastBloodMeleeSpellAction(PlayerbotAI* botAI, std::string const spell) : CastMeleeSpellAction(botAI, spell) {}
 
+    /// Before it: "blood presence".
     std::vector<NextAction> getPrerequisites() override;
 };
 
@@ -81,6 +92,7 @@ public:
 class CastRuneStrikeAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "rune strike".
     CastRuneStrikeAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "rune strike") {}
 };
 
@@ -88,8 +100,11 @@ public:
 class CastPestilenceAction : public CastSpellAction
 {
 public:
+    /// For the spell "pestilence".
     CastPestilenceAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "pestilence") {}
+    /// Yes when another enemy near does not have the diseases, or they end soon.
     bool isUseful() override;
+    /// It makes no threat.
     ActionThreatType getThreatType() override { return ActionThreatType::None; }
 };
 
@@ -97,6 +112,7 @@ public:
 class CastHowlingBlastAction : public CastSpellAction
 {
 public:
+    /// For the spell "howling blast".
     CastHowlingBlastAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "howling blast") {}
 };
 
@@ -104,6 +120,7 @@ public:
 class CastIcyTouchAction : public CastSpellAction
 {
 public:
+    /// For the spell "icy touch".
     CastIcyTouchAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "icy touch") {}
 };
 
@@ -113,6 +130,7 @@ public:
 class CastPlagueStrikeAction : public CastSpellAction
 {
 public:
+    /// For the spell "plague strike".
     CastPlagueStrikeAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "plague strike") {}
 };
 
@@ -124,6 +142,7 @@ END_SPELL_ACTION()
 class CastMarkOfBloodOnAttackerAction : public CastDebuffSpellOnAttackerAction
 {
 public:
+    /// For the spell "mark of blood".
     CastMarkOfBloodOnAttackerAction(PlayerbotAI* botAI) : CastDebuffSpellOnAttackerAction(botAI, "mark of blood", true)
     {
     }
@@ -133,6 +152,7 @@ public:
 class CastSummonGargoyleAction : public CastSpellAction
 {
 public:
+    /// For the spell "summon gargoyle".
     CastSummonGargoyleAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "summon gargoyle") {}
 };
 
@@ -140,7 +160,9 @@ public:
 class CastGhoulFrenzyAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "ghoul frenzy".
     CastGhoulFrenzyAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "ghoul frenzy", false, 5000) {}
+    /// Its target is the value "pet target".
     std::string const GetTargetName() override { return "pet target"; }
 };
 
@@ -148,7 +170,9 @@ public:
 class CastCorpseExplosionAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "corpse explosion".
     CastCorpseExplosionAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "corpse explosion") {}
+    /// Yes when there is a body that can explode.
     bool isUseful() override;
 };
 
@@ -156,6 +180,7 @@ public:
 class CastAntiMagicShellAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "anti-magic shell".
     CastAntiMagicShellAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "anti-magic shell") {}
 };
 
@@ -166,7 +191,9 @@ END_SPELL_ACTION()
 class CastChainsOfIceAction : public CastSpellAction
 {
 public:
+    /// For the spell "chains of ice".
     CastChainsOfIceAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "chains of ice") {}
+    /// Yes within 20 yards.
     bool isUseful() override;
 };
 
@@ -174,6 +201,7 @@ public:
 class CastLichborneAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "lichborne".
     CastLichborneAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "lichborne") {}
 };
 
@@ -181,6 +209,7 @@ public:
 class CastHungeringColdAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "hungering cold".
     CastHungeringColdAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "hungering cold") {}
 };
 
@@ -188,6 +217,7 @@ public:
 class CastHeartStrikeAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "heart strike".
     CastHeartStrikeAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "heart strike") {}
 };
 
@@ -195,6 +225,7 @@ public:
 class CastBloodStrikeAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "blood strike".
     CastBloodStrikeAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "blood strike") {}
 };
 
@@ -202,6 +233,7 @@ public:
 class CastFrostStrikeAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "frost strike".
     CastFrostStrikeAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "frost strike") {}
 };
 
@@ -209,6 +241,7 @@ public:
 class CastObliterateAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "obliterate".
     CastObliterateAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "obliterate") {}
 };
 
@@ -216,6 +249,7 @@ public:
 class CastDeathStrikeAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "death strike".
     CastDeathStrikeAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "death strike") {}
 };
 
@@ -223,6 +257,7 @@ public:
 class CastScourgeStrikeAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "scourge strike".
     CastScourgeStrikeAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "scourge strike") {}
 };
 
@@ -230,6 +265,7 @@ public:
 class CastDeathCoilAction : public CastSpellAction
 {
 public:
+    /// For the spell "death coil".
     CastDeathCoilAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "death coil") {}
 };
 
@@ -237,6 +273,7 @@ public:
 class CastBloodBoilAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "blood boil".
     CastBloodBoilAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "blood boil") {}
 };
 
@@ -244,10 +281,12 @@ public:
 class CastDeathAndDecayAction : public CastSpellAction
 {
 public:
+    /// For the spell "death and decay".
     CastDeathAndDecayAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "death and decay") {}
+    /// Yes with enough enemies.
     bool isUseful() override;
-    // It costs three runes. Alone against one enemy they are for the diseases and the strikes. Not next to an enemy
-    // that somebody put to sleep.
+    /// It costs three runes. Alone against one enemy they are for the diseases and the strikes. Not next to an enemy
+    /// that somebody put to sleep.
     static bool IsWorthTheRunes(PlayerbotAI* botAI);
     // ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
 };
@@ -256,6 +295,7 @@ public:
 class CastHornOfWinterAction : public CastSpellAction
 {
 public:
+    /// For the spell "horn of winter".
     CastHornOfWinterAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "horn of winter") {}
 };
 
@@ -263,6 +303,7 @@ public:
 class CastBoneShieldAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "bone shield".
     CastBoneShieldAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "bone shield") {}
 };
 
@@ -270,6 +311,7 @@ public:
 class CastDeathPactAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "death pact".
     CastDeathPactAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "death pact") {}
 };
 
@@ -277,6 +319,7 @@ public:
 class CastDancingRuneWeaponAction : public CastSpellAction
 {
 public:
+    /// For the spell "dancing rune weapon".
     CastDancingRuneWeaponAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "dancing rune weapon") {}
 };
 
@@ -284,6 +327,7 @@ public:
 class CastEmpowerRuneWeaponAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "empower rune weapon".
     CastEmpowerRuneWeaponAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "empower rune weapon") {}
 };
 
@@ -291,6 +335,7 @@ public:
 class CastArmyOfTheDeadAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "army of the dead".
     CastArmyOfTheDeadAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "army of the dead") {}
 };
 
@@ -298,7 +343,9 @@ public:
 class CastRaiseDeadAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "raise dead".
     CastRaiseDeadAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "raise dead") {}
+    /// Yes without a pet.
     bool isUseful() override;
 };
 
@@ -306,6 +353,7 @@ public:
 class CastIceboundFortitudeAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "icebound fortitude".
     CastIceboundFortitudeAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "icebound fortitude") {}
 };
 
@@ -313,6 +361,7 @@ public:
 class CastUnbreakableArmorAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "unbreakable armor".
     CastUnbreakableArmorAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "unbreakable armor") {}
 };
 
@@ -320,6 +369,7 @@ public:
 class CastVampiricBloodAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "vampiric blood".
     CastVampiricBloodAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "vampiric blood") {}
 };
 
@@ -327,6 +377,7 @@ public:
 class CastMindFreezeAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "mind freeze".
     CastMindFreezeAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "mind freeze") {}
 };
 
@@ -334,6 +385,7 @@ public:
 class CastStrangulateAction : public CastSpellAction
 {
 public:
+    /// For the spell "strangulate".
     CastStrangulateAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "strangulate") {}
 };
 
@@ -341,6 +393,7 @@ public:
 class CastStrangulateOnEnemyHealerAction : public CastSpellOnEnemyHealerAction
 {
 public:
+    /// For the spell "strangulate".
     CastStrangulateOnEnemyHealerAction(PlayerbotAI* botAI) : CastSpellOnEnemyHealerAction(botAI, "strangulate") {}
 };
 
@@ -348,6 +401,7 @@ public:
 class CastMindFreezeOnEnemyHealerAction : public CastSpellOnEnemyHealerAction
 {
 public:
+    /// For the spell "mind freeze".
     CastMindFreezeOnEnemyHealerAction(PlayerbotAI* botAI) : CastSpellOnEnemyHealerAction(botAI, "mind freeze") {}
 };
 
@@ -355,6 +409,7 @@ public:
 class CastRuneTapAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "rune tap".
     CastRuneTapAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "rune tap") {}
 };
 
@@ -362,6 +417,7 @@ public:
 class CastBloodTapAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "blood tap".
     CastBloodTapAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "blood tap") {}
 };
 
@@ -370,12 +426,17 @@ public:
 class CastRaiseAllyAction : public CastSpellAction
 {
 public:
+    /// For the spell "raise ally".
     CastRaiseAllyAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "raise ally") {}
 
+    /// The dead player.
     Unit* GetTarget() override { return FindTarget(botAI); }
+    /// It makes no threat.
     ActionThreatType getThreatType() override { return ActionThreatType::None; }
+    /// Raises them.
     bool Execute(Event event) override;
 
+    /// A dead player near the bot, or nullptr. No bots, and nobody who is a ghoul already.
     static Unit* FindTarget(PlayerbotAI* botAI);
 };
 
@@ -383,10 +444,13 @@ public:
 class CastHysteriaAction : public CastSpellAction
 {
 public:
+    /// For the spell "hysteria".
     CastHysteriaAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "hysteria") {}
 
+    /// The member for it.
     Unit* GetTarget() override { return FindTarget(botAI); }
 
+    /// The damage dealer with the most use for it, or nullptr. Not one who has little health.
     static Unit* FindTarget(PlayerbotAI* botAI);
 };
 

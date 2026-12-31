@@ -37,7 +37,7 @@
 
 namespace
 {
-// Titles, and values behind four spaces.
+/// Titles, and values behind four spaces.
 void PrintLines(ChatHandler* handler, std::vector<std::string> const& lines)
 {
     if (!handler || !handler->GetSession())
@@ -238,7 +238,7 @@ enum class BotProblem : uint8
 
 using BotProblems = std::array<uint32, static_cast<std::size_t>(BotProblem::COUNT)>;
 
-// `isFull`: also the spells of the trainers and the tools, which takes long with thousands of bots.
+/// `isFull`: also the spells of the trainers and the tools, which takes long with thousands of bots.
 void CountProblems(Player* bot, PlayerbotAI* botAI, BotProblems& problems, bool isFull)
 {
     constexpr uint8 FULL = 95;
@@ -270,6 +270,7 @@ void CountProblems(Player* bot, PlayerbotAI* botAI, BotProblems& problems, bool 
     count(BotProblem::SPELLS_TO_LEARN, TrainCostValue::GetCost(bot, Trainer::Type::Class) > 0);
 }
 
+/// Adds the lines about bots with a problem: no weapon, broken gear, full bags and so on.
 void AddProblems(std::vector<std::string>& lines, BotProblems const& problems, bool isFull)
 {
     auto const get = [&problems](BotProblem problem) { return problems[static_cast<std::size_t>(problem)]; };

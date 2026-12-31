@@ -108,6 +108,7 @@ constexpr float MAX_CORNER_PATH_HEIGHT_STEP = 2.0f * SMOOTH_PATH_STEP_SIZE;
 /// Gives the memory of a search object back.
 struct NavMeshQueryDeleter
 {
+    /// Frees the object.
     void operator()(dtNavMeshQuery* query) const { dtFreeNavMeshQuery(query); }
 };
 
@@ -142,6 +143,7 @@ static const std::array<BladeEdgeArenaRope, 2> BladeEdgeArenaRopes = {
     {{{6243.1523f, 267.53094f, 10.929295f}, {6245.9717f, 271.29346f, 10.879172f}, 0.43f},
      {{6234.3213f, 256.29733f, 11.002348f}, {6231.3247f, 252.58781f, 10.976968f}, 0.46f}}};
 
+/// Is this point too far from the rope to the side?
 bool IsOutsideExpandedXYBounds(G3D::Vector3 const& point, BladeEdgeArenaRope const& rope)
 {
     float const minX = std::min(rope.Start.x, rope.End.x) - BLADE_EDGE_ROPE_SNAP_DIST;
@@ -152,6 +154,7 @@ bool IsOutsideExpandedXYBounds(G3D::Vector3 const& point, BladeEdgeArenaRope con
     return point.x < minX || point.x > maxX || point.y < minY || point.y > maxY;
 }
 
+/// The nearest point on a rope of the arena in the Blade's Edge Mountains.
 bool GetClosestPointOnBladeEdgeArenaRope(G3D::Vector3 const& point, BladeEdgeArenaRope const& rope,
                                          G3D::Vector3& closestPoint)
 {
@@ -187,6 +190,8 @@ bool GetClosestPointOnBladeEdgeArenaRope(G3D::Vector3 const& point, BladeEdgeAre
     return true;
 }
 
+/// Moves a point onto the nearest rope.
+/// @return true when there is one near enough
 bool TrySnapToBladeEdgeArenaRope(G3D::Vector3& point)
 {
     bool snapped = false;
@@ -226,8 +231,8 @@ bool TrySnapToBladeEdgeArenaRope(G3D::Vector3& point)
 
 namespace
 {
-// Whether a straight line through the water goes into the ground: under an island or the shore. A line that begins
-// under the ground is in a cave, or the bot is already where it should not be and has to get out.
+/// Whether a straight line through the water goes into the ground: under an island or the shore. A line that begins
+/// under the ground is in a cave, or the bot is already where it should not be and has to get out.
 bool GoesIntoGround(Map const* map, G3D::Vector3 const& start, G3D::Vector3 const& end)
 {
     auto const isUnderGround = [map](G3D::Vector3 const& point)
@@ -2147,36 +2152,12 @@ void BotPathGenerator::AddFarFromPolyFlags(bool startFarFromPoly, bool endFarFro
     }
 }
 
-/**
- * @brief predict if a certain segment is underwater and the unit can swim
- * Must only be used for very short segments since this check doesn't work on
- * long paths that alternate terrain and water.
- *
- * @param v1
- * @param v2
- * @return true
- * @return false
- */
 bool BotPathGenerator::IsSwimmableSegment(float const* v1, float const* v2, bool checkSwim) const
 {
     return IsSwimmableSegment(v1[2], v1[0], v1[1], v2[2], v2[0], v2[1], checkSwim);
 }
 
-/**
- * @brief predict if a certain segment is underwater and the unit can swim
- * Must only be used for very short segments since this check doesn't work on
- * long paths that alternate terrain and water.
- *
- * @param x
- * @param y
- * @param z
- * @param destX
- * @param destY
- * @param destZ
- * @param checkSwim also check if the unit can swim
- * @return true if there's water at the end AND at the start of the segment
- * @return false if there's no water at the end OR at the start of the segment
- */
+// Only for very short segments: it does not work on a long path that changes between land and water.
 bool BotPathGenerator::IsSwimmableSegment(float x, float y, float z, float destX, float destY, float destZ,
                                           bool checkSwim) const
 {

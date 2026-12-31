@@ -15,9 +15,12 @@ class PlayerbotAI;
 class LootNonCombatStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     LootNonCombatStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "loot".
     std::string const getName() override { return "loot"; }
 };
 
@@ -25,9 +28,12 @@ public:
 class GatherStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     GatherStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "gather".
     std::string const getName() override { return "gather"; }
 };
 
@@ -35,9 +41,12 @@ public:
 class FetchStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     FetchStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Its name: "fetch".
     std::string const getName() override { return "fetch"; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
@@ -45,9 +54,12 @@ public:
 class RevealStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     RevealStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "reveal".
     std::string const getName() override { return "reveal"; }
 };
 

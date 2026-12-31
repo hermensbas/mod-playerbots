@@ -14,12 +14,14 @@
 class PartyMemberSnaredTargetValue : public PartyMemberValue
 {
 public:
+    /// Its name is "party member snared target", unless a class that builds on it gives another one.
     PartyMemberSnaredTargetValue(PlayerbotAI* botAI, std::string const name = "party member snared target")
         : PartyMemberValue(botAI, name)
     {
     }
 
 protected:
+    /// The best one to help, or nullptr. Who carries a flag comes first.
     Unit* Calculate() override;
 };
 

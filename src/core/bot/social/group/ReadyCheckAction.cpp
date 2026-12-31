@@ -11,6 +11,7 @@
 #include <mutex>
 #include <vector>
 
+/// Answers the ready check with yes.
 static void SendReadyConfirm(Player* bot)
 {
     // Only the answer. The core reads the first byte, and with the GUID in front 1 of 256 bots was not ready.
@@ -19,6 +20,7 @@ static void SendReadyConfirm(Player* bot)
     bot->GetSession()->QueuePacket(packet);
 }
 
+/// A number with its name, in green, yellow or red.
 std::string const formatPercent(std::string const name, uint8 value, float percent)
 {
     std::ostringstream out;
@@ -45,9 +47,13 @@ std::string const formatPercent(std::string const name, uint8 value, float perce
 class ReadyChecker
 {
 public:
+    /// Nothing to clean up.
     virtual ~ReadyChecker() = default;
+    /// Is it so?
     virtual bool Check(PlayerbotAI* botAI, AiObjectContext* context) = 0;
+    /// The name for the player.
     virtual std::string const getName() = 0;
+    /// Does the bot also tell it when all is well?
     virtual bool PrintAlways() { return true; }
 
     static std::vector<std::unique_ptr<ReadyChecker>> checkers;
@@ -61,11 +67,13 @@ std::once_flag ReadyChecker::initFlag;
 class HealthChecker : public ReadyChecker
 {
 public:
+    /// Yes when it has nearly all of it.
     bool Check(PlayerbotAI* /*botAI*/, AiObjectContext* context) override
     {
         return AI_VALUE2(uint8, "health", "self target") > sPlayerbotAIConfig.AlmostFullHealth;
     }
 
+    /// Its name: "HP".
     std::string const getName() override { return "HP"; }
 };
 
@@ -73,12 +81,14 @@ public:
 class ManaChecker : public ReadyChecker
 {
 public:
+    /// Yes when it has much of it, or needs none.
     bool Check(PlayerbotAI* /*botAI*/, AiObjectContext* context) override
     {
         return !AI_VALUE2(bool, "has mana", "self target") ||
                AI_VALUE2(uint8, "mana", "self target") > sPlayerbotAIConfig.MediumHealth;
     }
 
+    /// Its name: "MP".
     std::string const getName() override { return "MP"; }
 };
 
@@ -86,6 +96,7 @@ public:
 class DistanceChecker : public ReadyChecker
 {
 public:
+    /// Yes when it is near, or has no player.
     bool Check(PlayerbotAI* botAI, AiObjectContext* /*context*/) override
     {
         Player* bot = botAI->GetBot();
@@ -101,7 +112,9 @@ public:
         return true;
     }
 
+    /// Only when it is not so.
     bool PrintAlways() override { return false; }
+    /// Its name: "Far away".
     std::string const getName() override { return "Far away"; }
 };
 
@@ -109,6 +122,7 @@ public:
 class HunterChecker : public ReadyChecker
 {
 public:
+    /// Tells what is missing.
     bool Check(PlayerbotAI* botAI, AiObjectContext* /*context*/) override
     {
         Player* bot = botAI->GetBot();
@@ -136,7 +150,9 @@ public:
         return true;
     }
 
+    /// Only when it is not so.
     bool PrintAlways() override { return false; }
+    /// Its name: "Far away".
     std::string const getName() override { return "Far away"; }
 };
 
@@ -144,13 +160,16 @@ public:
 class ItemCountChecker : public ReadyChecker
 {
 public:
+    /// `item`: which item, by its kind. `name`: the word for the player.
     ItemCountChecker(std::string const item, std::string const name) : item(item), name(name) {}
 
+    /// Yes when it has one.
     bool Check(PlayerbotAI* /*botAI*/, AiObjectContext* context) override
     {
         return AI_VALUE2(uint32, "item count", item) > 0;
     }
 
+    /// The word for the player.
     std::string const getName() override { return name; }
 
 private:
@@ -162,8 +181,10 @@ private:
 class ManaPotionChecker : public ItemCountChecker
 {
 public:
+    /// `item`: which item, by its kind. `name`: the word for the player.
     ManaPotionChecker(std::string const item, std::string const name) : ItemCountChecker(item, name) {}
 
+    /// Yes also for a bot without mana.
     bool Check(PlayerbotAI* botAI, AiObjectContext* context) override
     {
         return !AI_VALUE2(bool, "has mana", "self target") || ItemCountChecker::Check(botAI, context);

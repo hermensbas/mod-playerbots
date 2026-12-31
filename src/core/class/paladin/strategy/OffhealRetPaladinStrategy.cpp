@@ -12,6 +12,7 @@
 class OffhealRetPaladinStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     OffhealRetPaladinStrategyActionNodeFactory()
     {
         creators["retribution aura"] = &retribution_aura;
@@ -21,6 +22,7 @@ public:
     }
 
 private:
+    /// How to do "retribution aura": "devotion aura" when it is not possible.
     static ActionNode* retribution_aura([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("retribution aura",
@@ -29,6 +31,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "seal of corruption": "seal of vengeance" when it is not possible.
     static ActionNode* seal_of_corruption([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("seal of corruption",
@@ -37,6 +40,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "seal of vengeance": "seal of command" when it is not possible.
     static ActionNode* seal_of_vengeance([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("seal of vengeance",
@@ -45,6 +49,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "seal of command": "seal of righteousness" when it is not possible.
     static ActionNode* seal_of_command([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("seal of command",

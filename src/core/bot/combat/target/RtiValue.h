@@ -15,9 +15,12 @@ class PlayerbotAI;
 class RtiValue : public ManualSetValue<std::string>
 {
 public:
+    /// The value "skull" of a bot.
     RtiValue(PlayerbotAI* botAI);
 
+    /// The name of the icon.
     std::string const Save() override;
+    /// Reads the name of the icon.
     bool Load(std::string const text) override;
 };
 
@@ -25,9 +28,12 @@ public:
 class RtiCcValue : public ManualSetValue<std::string>
 {
 public:
+    /// The value "moon" of a bot.
     RtiCcValue(PlayerbotAI* botAI);
 
+    /// The name of the icon.
     std::string const Save() override;
+    /// Reads the name of the icon.
     bool Load(std::string const text) override;
 };
 

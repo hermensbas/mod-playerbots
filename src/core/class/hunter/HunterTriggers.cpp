@@ -149,12 +149,14 @@ bool HunterNoStingsActiveTrigger::IsActive()
            !botAI->HasAura("scorpid sting", target, false, true) && !botAI->HasAura("viper sting", target, false, true);
 }
 
+/// Yes when it is dead, and its player did not send it away.
 bool HuntersPetDeadTrigger::IsActive()
 {
     // After "pet dismiss" it is only away.
     return AI_VALUE(bool, "pet dead") && !AI_VALUE2(bool, "mounted", "self target") && !AI_VALUE(bool, "pet dismissed");
 }
 
+/// Yes below 40% of its health.
 bool HuntersPetLowHealthTrigger::IsActive()
 {
     Unit* pet = AI_VALUE(Unit*, "pet target");
@@ -162,6 +164,7 @@ bool HuntersPetLowHealthTrigger::IsActive()
            !AI_VALUE2(bool, "mounted", "self target");
 }
 
+/// Yes below the value MediumHealth.
 bool HuntersPetMediumHealthTrigger::IsActive()
 {
     Unit* pet = AI_VALUE(Unit*, "pet target");
@@ -169,6 +172,7 @@ bool HuntersPetMediumHealthTrigger::IsActive()
            !AI_VALUE2(bool, "dead", "pet target") && !AI_VALUE2(bool, "mounted", "self target");
 }
 
+/// Yes when it is not happy.
 bool HunterPetNotHappy::IsActive()
 {
     return !AI_VALUE(bool, "pet happy") && !AI_VALUE2(bool, "mounted", "self target");

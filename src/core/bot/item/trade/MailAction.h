@@ -18,13 +18,19 @@ struct Mail;
 class MailProcessor
 {
 public:
+    /// Comes before the first letter.
     virtual bool Before([[maybe_unused]] PlayerbotAI* botAI) { return true; }
+    /// Does something with one letter.
+    /// @return false to stop
     virtual bool Process(uint32 index, Mail* mail, PlayerbotAI* botAI) = 0;
+    /// Comes after the last letter.
     virtual bool After([[maybe_unused]] PlayerbotAI* botAI) { return true; }
 
+    /// The nearest mailbox, or an empty GUID.
     static ObjectGuid FindMailbox(PlayerbotAI* botAI);
 
 protected:
+    /// Deletes a letter.
     void RemoveMail(Player* bot, uint32 id, ObjectGuid mailbox);
 };
 
@@ -32,8 +38,10 @@ protected:
 class MailAction : public InventoryAction
 {
 public:
+    /// The action "mail" of a bot.
     MailAction(PlayerbotAI* botAI) : InventoryAction(botAI, "mail") {}
 
+    /// Reads the order and does it.
     bool Execute(Event event) override;
 };
 

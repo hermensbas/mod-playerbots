@@ -16,8 +16,10 @@ class Unit;
 class GroupLeaderValue : public UnitCalculatedValue
 {
 public:
+    /// Its name is "group leader", unless a class that builds on it gives another one.
     GroupLeaderValue(PlayerbotAI* botAI, std::string const name = "group leader") : UnitCalculatedValue(botAI, name) {}
 
+    /// nullptr when it follows nobody.
     Unit* Calculate() override;
 };
 

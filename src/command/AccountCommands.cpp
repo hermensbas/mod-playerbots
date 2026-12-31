@@ -42,6 +42,7 @@ struct WrongKeys
 // By the account that tries.
 std::unordered_map<uint32, WrongKeys> wrongKeys;
 
+/// Did this account try too many wrong keys a short while ago? Then it has to wait.
 bool IsPausedForWrongKeys(uint32 accountId)
 {
     auto const itr = wrongKeys.find(accountId);
@@ -59,6 +60,7 @@ bool IsPausedForWrongKeys(uint32 accountId)
     return false;
 }
 
+/// Counts a wrong key of this account, and when it was.
 void CountWrongKey(uint32 accountId)
 {
     WrongKeys& wrong = wrongKeys[accountId];
@@ -66,12 +68,14 @@ void CountWrongKey(uint32 accountId)
     wrong.last = GameTime::GetGameTime();
 }
 
+/// Shows the help of `.playerbots account`.
 bool HandleAccountHelpCommand(ChatHandler* handler, char const* /*args*/)
 {
     PlayerbotCommandHelp::Send(handler, "account", "use another account of yours", PlayerbotCommandHelp::ACCOUNT);
     return true;
 }
 
+/// `.playerbots account setKey <key>`: the key with which another account can link to this one.
 bool HandleSetSecurityKeyCommand(ChatHandler* handler, char const* args)
 {
     if (!args || !*args)
@@ -96,6 +100,7 @@ bool HandleSetSecurityKeyCommand(ChatHandler* handler, char const* args)
     }
 }
 
+/// `.playerbots account link <account> <key>`: the characters of that account become possible bots of the player.
 bool HandleLinkAccountCommand(ChatHandler* handler, char const* args)
 {
     if (!args || !*args)
@@ -127,6 +132,7 @@ bool HandleLinkAccountCommand(ChatHandler* handler, char const* args)
     }
 }
 
+/// `.playerbots account linkedAccounts`: shows which accounts are linked to that of the player.
 bool HandleViewLinkedAccountsCommand(ChatHandler* handler, char const* /*args*/)
 {
     Player* player = handler->GetSession()->GetPlayer();
@@ -144,6 +150,7 @@ bool HandleViewLinkedAccountsCommand(ChatHandler* handler, char const* /*args*/)
     }
 }
 
+/// `.playerbots account unlink <account>`: ends the link with that account.
 bool HandleUnlinkAccountCommand(ChatHandler* handler, char const* args)
 {
     if (!args || !*args)

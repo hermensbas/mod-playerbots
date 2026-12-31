@@ -50,6 +50,7 @@ constexpr float CASTER_RESISTANCE_WEIGHT = 0.5f;
 constexpr float TANK_THREAT_REDUCTION_WEIGHT = -4.0f;
 }
 
+/// Knows this player one of these spells?
 template <size_t Size>
 bool HasAnySpell(Player* player, uint32 const (&spellIds)[Size])
 {

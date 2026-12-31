@@ -63,11 +63,13 @@ private:
     uint32 masterAccountId;
 
 public:
+    /// `masterAccount`: the account of the player who wants the bot, 0 = nobody.
     PlayerbotLoginQueryHolder(uint32 masterAccount, uint32 accountId, ObjectGuid guid)
         : LoginQueryHolder(accountId, guid), masterAccountId(masterAccount)
     {
     }
 
+    /// The account of the player who wants the bot, 0 = nobody.
     uint32 GetMasterAccountId() const { return masterAccountId; }
 };
 
@@ -948,6 +950,7 @@ void PlayerbotMgr::SyncLevels()
     }
 }
 
+/// Does this player tank now, by its form, stance or aura?
 static bool IsTankingNow(Player const* player)
 {
     constexpr uint32 SPELL_RIGHTEOUS_FURY = 25780;

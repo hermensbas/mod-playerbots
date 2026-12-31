@@ -18,8 +18,10 @@ class PlayerbotAI;
 class ActionUsefulValue : public BoolCalculatedValue, public Qualified
 {
 public:
+    /// The value "action useful" of a bot.
     ActionUsefulValue(PlayerbotAI* botAI) : BoolCalculatedValue(botAI, "action useful") {}
 
+    /// Yes when there is such an action, and it is useful.
     bool Calculate() override;
 };
 

@@ -32,9 +32,12 @@ BOOST_TRIGGER(PowerInfusionTrigger, "power infusion");
 class PainSuppressionOnPartyTrigger : public Trigger
 {
 public:
+    /// The trigger "pain suppression on party" of a bot.
     PainSuppressionOnPartyTrigger(PlayerbotAI* botAI) : Trigger(botAI, "pain suppression on party") {}
 
+    /// Its target is the value "party member or tank to protect".
     std::string const GetTargetName() override { return "party member or tank to protect"; }
+    /// Yes when there is one.
     bool IsActive() override { return GetTarget(); }
 };
 
@@ -42,8 +45,10 @@ public:
 class ShackleUndeadTrigger : public HasCcTargetTrigger
 {
 public:
+    /// The trigger "shackle undead" of a bot.
     ShackleUndeadTrigger(PlayerbotAI* botAI) : HasCcTargetTrigger(botAI, "shackle undead") {}
 
+    /// Yes when there is one.
     bool IsActive() override;
 };
 INTERRUPT_TRIGGER(SilenceTrigger, "silence");
@@ -55,8 +60,10 @@ BOOST_TRIGGER_A(ShadowfiendTrigger, "shadowfiend");
 class ShadowProtectionTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "shadow protection".
     ShadowProtectionTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "shadow protection", 8 * IN_MILLISECONDS) {}
 
+    /// Yes when both are gone.
     bool IsActive() override;
 };
 
@@ -64,6 +71,7 @@ public:
 class ShadowProtectionOnPartyTrigger : public BuffOnPartyTrigger
 {
 public:
+    /// The trigger for "shadow protection".
     ShadowProtectionOnPartyTrigger(PlayerbotAI* botAI)
         : BuffOnPartyTrigger(botAI, "shadow protection", 8 * IN_MILLISECONDS)
     {
@@ -74,6 +82,7 @@ public:
 class PowerWordFortitudeOnPartyTrigger : public BuffOnPartyTrigger
 {
 public:
+    /// The trigger for "power word: fortitude".
     PowerWordFortitudeOnPartyTrigger(PlayerbotAI* botAI)
         : BuffOnPartyTrigger(botAI, "power word: fortitude", 8 * IN_MILLISECONDS)
     {
@@ -84,6 +93,7 @@ public:
 class DivineSpiritOnPartyTrigger : public BuffOnPartyTrigger
 {
 public:
+    /// The trigger for "divine spirit".
     DivineSpiritOnPartyTrigger(PlayerbotAI* botAI) : BuffOnPartyTrigger(botAI, "divine spirit", 8 * IN_MILLISECONDS) {}
 };
 
@@ -91,8 +101,10 @@ public:
 class FearWardTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "fear ward".
     FearWardTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "fear ward", 2 * IN_MILLISECONDS) {}
 
+    /// Yes in a battleground or without a group, when it is ready.
     bool IsActive() override;
 };
 
@@ -100,11 +112,13 @@ public:
 class FearWardOnMainTankTrigger : public BuffOnMainTankTrigger
 {
 public:
+    /// The trigger for "fear ward".
     FearWardOnMainTankTrigger(PlayerbotAI* botAI)
         : BuffOnMainTankTrigger(botAI, "fear ward", false, 2 * IN_MILLISECONDS)
     {
     }
 
+    /// Yes when both are so.
     bool IsActive() override;
 };
 
@@ -112,8 +126,10 @@ public:
 class BindingHealTrigger : public PartyMemberLowHealthTrigger
 {
 public:
+    /// The trigger for "binding heal".
     BindingHealTrigger(PlayerbotAI* botAI);
 
+    /// Yes when both are so.
     bool IsActive() override;
 };
 
@@ -121,8 +137,10 @@ public:
 class LightwellTrigger : public Trigger
 {
 public:
+    /// The trigger "lightwell" of a bot.
     LightwellTrigger(PlayerbotAI* botAI) : Trigger(botAI, "lightwell", 2) {}
 
+    /// Yes when it is ready and a boss fights.
     bool IsActive() override;
 };
 
@@ -130,8 +148,10 @@ public:
 class MassDispelTrigger : public NeedCureTrigger
 {
 public:
+    /// The trigger "mass dispel" of a bot.
     MassDispelTrigger(PlayerbotAI* botAI) : NeedCureTrigger(botAI, "mass dispel", DISPEL_MAGIC) {}
 
+    /// Yes when both are so.
     bool IsActive() override;
 };
 
@@ -139,11 +159,13 @@ public:
 class MindSearChannelCheckTrigger : public Trigger
 {
 public:
+    /// `minEnemies`: from how many on it is worth it.
     MindSearChannelCheckTrigger(PlayerbotAI* botAI, uint32 minEnemies = 2)
         : Trigger(botAI, "mind sear channel check"), minEnemies(minEnemies)
     {
     }
 
+    /// Yes when there are fewer.
     bool IsActive() override;
 
 protected:

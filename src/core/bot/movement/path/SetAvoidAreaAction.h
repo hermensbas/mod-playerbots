@@ -16,9 +16,12 @@ class PlayerbotAI;
 class SetAvoidAreaAction : public Action
 {
 public:
+    /// The action "set avoid area" of a bot.
     SetAvoidAreaAction(PlayerbotAI* botAI) : Action(botAI, "set avoid area") {}
 
+    /// Marks the places around all enemies near the bot.
     bool Execute(Event event) override;
+    /// Yes in the open world, when the bot has moved far enough since the last time.
     bool isUseful() override;
 };
 

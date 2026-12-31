@@ -17,6 +17,7 @@ constexpr uint32 SPELL_ECLIPSE_LUNAR = 48518;
 
 namespace
 {
+/// Takes an old Thorns of the bot away, so that the new one lasts its full time.
 bool PrepareThornsTarget(PlayerbotAI* botAI, Unit* target)
 {
     if (!target)

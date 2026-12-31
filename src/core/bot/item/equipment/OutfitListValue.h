@@ -17,12 +17,15 @@ typedef std::vector<std::string> Outfit;
 class OutfitListValue : public ManualSetValue<Outfit&>
 {
 public:
+    /// Its name is "outfit list", unless a class that builds on it gives another one.
     OutfitListValue(PlayerbotAI* botAI, std::string const name = "outfit list")
         : ManualSetValue<Outfit&>(botAI, list, name)
     {
     }
 
+    /// All sets as one text.
     std::string const Save() override;
+    /// Reads the sets.
     bool Load(std::string const value) override;
 
 private:

@@ -19,7 +19,7 @@ static constexpr std::array<uint32, 10> CRAFTING_SKILLS = {
     SKILL_FIRST_AID, SKILL_INSCRIPTION,   SKILL_JEWELCRAFTING, SKILL_LEATHERWORKING, SKILL_TAILORING,
 };
 
-// Tells the bot's master through the usual channel, anyone else by whisper.
+/// Tells the bot's master through the usual channel, anyone else by whisper.
 static void Tell(PlayerbotAI* botAI, Player* player, std::string const& text)
 {
     if (player == botAI->GetMaster())

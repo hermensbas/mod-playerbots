@@ -39,6 +39,7 @@ constexpr uint32 STEP_INTERVAL = IN_MILLISECONDS;
 constexpr uint32 AUCTIONS_PER_STEP = 50;
 constexpr uint32 LETTER_LIFETIME = 2;  // days
 
+/// A price as text, such as "2 gold 5 silver".
 std::string FormatPrice(uint32 copper)
 {
     std::ostringstream out;

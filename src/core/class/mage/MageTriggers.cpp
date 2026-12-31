@@ -16,7 +16,7 @@
 #include "TargetValue.h"
 #include "Value.h"
 
-// Firestarter walks a mage to melee for Blast Wave and gives up Frost Nova and Blink Back for it.
+/// Firestarter walks a mage to melee for Blast Wave and gives up Frost Nova and Blink Back for it.
 static bool CanFirestarterUseBlastWave(PlayerbotAI* botAI)
 {
     AiObjectContext* context = botAI->GetAiObjectContext();

@@ -15,8 +15,10 @@ class PlayerbotAI;
 class GreetAction : public Action
 {
 public:
+    /// The action "greet" of a bot.
     GreetAction(PlayerbotAI* botAI);
 
+    /// Turns to the player and greets them, and remembers that.
     bool Execute(Event event) override;
 };
 

@@ -16,6 +16,7 @@ class PlayerbotAI;
 class CastEvasionAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "evasion".
     CastEvasionAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "evasion") {}
 };
 
@@ -23,6 +24,7 @@ public:
 class CastCloakOfShadowsAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "cloak of shadows".
     CastCloakOfShadowsAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "cloak of shadows") {}
 };
 
@@ -30,8 +32,10 @@ public:
 class CastHungerForBloodAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "hunger for blood".
     CastHungerForBloodAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "hunger for blood") {}
 
+    /// Its target is the value "current target".
     std::string const GetTargetName() override { return "current target"; }
 };
 
@@ -39,8 +43,10 @@ public:
 class CastSprintAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "sprint".
     CastSprintAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "sprint") {}
 
+    /// Its target is the value "self target".
     std::string const GetTargetName() override { return "self target"; }
 };
 
@@ -48,10 +54,14 @@ public:
 class CastStealthAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "stealth".
     CastStealthAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "stealth") {}
 
+    /// Not when its enemy is too far away.
     bool isUseful() override;
+    /// Yes outside of a fight and without a flag.
     bool isPossible() override;
+    /// Its target is the value "self target".
     std::string const GetTargetName() override { return "self target"; }
 };
 
@@ -59,8 +69,10 @@ public:
 class UnstealthAction : public Action
 {
 public:
+    /// The action "unstealth" of a bot.
     UnstealthAction(PlayerbotAI* botAI) : Action(botAI, "unstealth") {}
 
+    /// Ends it.
     bool Execute(Event event) override;
 };
 
@@ -68,9 +80,12 @@ public:
 class CheckStealthAction : public Action
 {
 public:
+    /// The action "check stealth" of a bot.
     CheckStealthAction(PlayerbotAI* botAI) : Action(botAI, "check stealth") {}
 
+    /// Switches the strategies.
     bool Execute(Event event) override;
+    /// Always.
     bool isPossible() override { return true; }
 };
 
@@ -78,6 +93,7 @@ public:
 class CastKickAction : public CastSpellAction
 {
 public:
+    /// For the spell "kick".
     CastKickAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "kick") {}
 };
 
@@ -85,7 +101,9 @@ public:
 class CastFeintAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "feint".
     CastFeintAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "feint") {}
+    /// Yes in a group, when the enemy is no player.
     bool isUseful() override;
 };
 
@@ -93,6 +111,7 @@ public:
 class CastColdBloodAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "cold blood".
     CastColdBloodAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "cold blood") {}
 };
 
@@ -100,6 +119,7 @@ public:
 class CastDismantleAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "dismantle".
     CastDismantleAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "dismantle") {}
 };
 
@@ -107,6 +127,7 @@ public:
 class CastDistractAction : public CastSpellAction
 {
 public:
+    /// For the spell "distract".
     CastDistractAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "distract") {}
 };
 
@@ -114,9 +135,12 @@ public:
 class CastVanishAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "vanish".
     CastVanishAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "vanish") {}
 
+    /// Vanishes, and forgets the enemy when it fights alone.
     bool Execute(Event event) override;
+    /// Yes without a flag.
     bool isUseful() override;
 };
 
@@ -124,6 +148,7 @@ public:
 class CastBlindAction : public CastDebuffSpellAction
 {
 public:
+    /// For the spell "blind".
     CastBlindAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "blind") {}
 };
 
@@ -131,6 +156,7 @@ public:
 class CastBladeFlurryAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "blade flurry".
     CastBladeFlurryAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "blade flurry") {}
 };
 
@@ -138,6 +164,7 @@ public:
 class CastAdrenalineRushAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "adrenaline rush".
     CastAdrenalineRushAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "adrenaline rush") {}
 };
 
@@ -145,6 +172,7 @@ public:
 class CastShadowDanceAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "shadow dance".
     CastShadowDanceAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "shadow dance") {}
 };
 
@@ -152,6 +180,7 @@ public:
 class CastPreparationAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "preparation".
     CastPreparationAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "preparation") {}
 };
 
@@ -159,6 +188,7 @@ public:
 class CastShadowstepAction : public CastSpellAction
 {
 public:
+    /// For the spell "shadowstep".
     CastShadowstepAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "shadowstep") {}
 };
 
@@ -166,6 +196,7 @@ public:
 class CastPremeditationAction : public CastSpellAction
 {
 public:
+    /// For the spell "premeditation".
     CastPremeditationAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "premeditation") {}
 };
 
@@ -173,6 +204,7 @@ public:
 class CastKillingSpreeAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "killing spree".
     CastKillingSpreeAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "killing spree") {}
 };
 
@@ -180,6 +212,7 @@ public:
 class CastKickOnEnemyHealerAction : public CastSpellOnEnemyHealerAction
 {
 public:
+    /// For the spell "kick".
     CastKickOnEnemyHealerAction(PlayerbotAI* botAI) : CastSpellOnEnemyHealerAction(botAI, "kick") {}
 };
 
@@ -187,9 +220,12 @@ public:
 class CastEnvenomAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "envenom".
     CastEnvenomAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "envenom") {}
 
+    /// Yes from 35 energy on.
     bool isUseful() override;
+    /// Yes with the talent.
     bool isPossible() override;
 };
 
@@ -197,10 +233,12 @@ public:
 class CastTricksOfTheTradeOnMainTankAction : public BuffOnMainTankAction
 {
 public:
+    /// For the spell "tricks of the trade".
     CastTricksOfTheTradeOnMainTankAction(PlayerbotAI* botAI) : BuffOnMainTankAction(botAI, "tricks of the trade", true)
     {
     }
 
+    /// Yes when the tank is within 20 yards.
     bool isUseful() override;
 };
 
@@ -208,9 +246,12 @@ public:
 class UseBestMainHandPoisonAction : public UseItemAction
 {
 public:
+    /// The action "best main hand poison" of a bot.
     UseBestMainHandPoisonAction(PlayerbotAI* botAI) : UseItemAction(botAI, "best main hand poison") {}
 
+    /// Deadly Poison on the faster weapon, Instant Poison on the slower one.
     bool Execute(Event event) override;
+    /// Always.
     bool isPossible() override { return true; }
 };
 
@@ -218,11 +259,16 @@ public:
 class UseBestOffHandPoisonAction : public UseItemAction
 {
 public:
+    /// The action "best off hand poison" of a bot.
     UseBestOffHandPoisonAction(PlayerbotAI* botAI) : UseItemAction(botAI, "best off hand poison") {}
 
+    /// Should this rogue slow its enemies down: in a battleground, when it has the poison?
     static bool WantsCrippling(PlayerbotAI* botAI);
+    /// The enchantment that Crippling Poison puts on a weapon.
     static uint32 GetCripplingEnchant();
+    /// Crippling Poison in a battleground, else the one that fits to the weapon.
     bool Execute(Event event) override;
+    /// Always.
     bool isPossible() override { return true; }
 };
 
@@ -230,8 +276,10 @@ public:
 class FanOfKnivesAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "fan of knives".
     FanOfKnivesAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "fan of knives") {}
 
+    /// It makes threat for several enemies.
     ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
 };
 

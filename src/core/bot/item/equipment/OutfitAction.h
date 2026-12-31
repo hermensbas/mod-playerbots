@@ -16,13 +16,18 @@ class PlayerbotAI;
 class OutfitAction : public EquipAction
 {
 public:
+    /// The action "outfit" of a bot.
     OutfitAction(PlayerbotAI* botAI) : EquipAction(botAI, "outfit") {}
 
+    /// Reads the order: shows, saves, puts on or forgets a set.
     bool Execute(Event event) override;
 
 private:
+    /// Shows all sets.
     void List();
+    /// Saves these items as a set with this name.
     void Save(std::string const name, ItemIds outfit);
+    /// Saves what the bot wears now as a set with this name.
     void Update(std::string const name);
 };
 

@@ -15,11 +15,16 @@ class PlayerbotAI;
 class BloodDKStrategy : public GenericDKStrategy
 {
 public:
+    /// The strategy of a bot.
     BloodDKStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "blood".
     std::string const getName() override { return "blood"; }
+    /// What it does when nothing else is needed.
     std::vector<NextAction> getDefaultActions() override;
+    /// What it is for: tanks, melee combat.
     uint32 GetType() const override { return STRATEGY_TYPE_TANK | STRATEGY_TYPE_MELEE; }
 };
 

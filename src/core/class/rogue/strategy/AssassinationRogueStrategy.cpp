@@ -11,6 +11,7 @@
 class AssassinationRogueStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     AssassinationRogueStrategyActionNodeFactory()
     {
         creators["mutilate"] = &mutilate;
@@ -19,6 +20,7 @@ public:
     }
 
 private:
+    /// How to do "mutilate": "backstab" when it is not possible.
     static ActionNode* mutilate([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("mutilate",
@@ -26,6 +28,7 @@ private:
                               /*A*/ {NextAction("backstab")},
                               /*C*/ {});
     }
+    /// How to do "envenom": "eviscerate" when it is not possible.
     static ActionNode* envenom([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("envenom",
@@ -33,6 +36,7 @@ private:
                               /*A*/ {NextAction("eviscerate")},
                               /*C*/ {});
     }
+    /// How to do "backstab": "sinister strike" when it is not possible.
     static ActionNode* backstab([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("backstab",

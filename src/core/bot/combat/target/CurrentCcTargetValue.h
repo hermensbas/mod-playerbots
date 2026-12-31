@@ -17,8 +17,10 @@ class Unit;
 class CurrentCcTargetValue : public TargetValue, public Qualified
 {
 public:
+    /// Its name is "current cc target", unless a class that builds on it gives another one.
     CurrentCcTargetValue(PlayerbotAI* botAI, std::string const name = "current cc target") : TargetValue(botAI, name) {}
 
+    /// One that the bot or its group holds with this spell, or nullptr.
     Unit* Calculate() override;
 };
 

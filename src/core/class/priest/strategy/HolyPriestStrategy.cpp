@@ -11,9 +11,11 @@
 class HolyDpsPriestStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     HolyDpsPriestStrategyActionNodeFactory() { creators["smite"] = &smite; }
 
 private:
+    /// How to do "smite": "shoot" when it is not possible.
     static ActionNode* smite([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("smite",

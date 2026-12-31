@@ -27,9 +27,10 @@ public:
     std::vector<LootGroupAccess*> Groups;  // the items of a group, from which one drops. An unused number is nullptr
 };
 
+/// The table with what this one can drop, or nullptr.
 LootTemplateAccess const* GetLootTemplate(ObjectGuid guid, LootType type = LOOT_CORPSE);
 
-// Calls `add` for each item of a loot list, with its chance.
+/// Calls `add` for each item of a loot list, with its chance.
 template <typename Add>
 void ForEachLoot(ObjectGuid guid, LootType type, Add const& add)
 {

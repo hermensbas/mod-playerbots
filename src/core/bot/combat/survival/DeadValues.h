@@ -18,8 +18,10 @@ class PlayerbotAI;
 class BoolManualSetValue : public ManualSetValue<bool>, public Qualified
 {
 public:
+    /// The value "manual bool" of a bot.
     BoolManualSetValue(PlayerbotAI* botAI) : ManualSetValue<bool>(botAI, false, "manual bool") {}
 
+    /// "true" or "false".
     std::string const Format() override { return value ? "true" : "false"; }
 };
 
@@ -27,8 +29,10 @@ public:
 class ShouldSpiritHealerValue : public BoolCalculatedValue
 {
 public:
+    /// The value "should spirit healer" of a bot.
     ShouldSpiritHealerValue(PlayerbotAI* botAI) : BoolCalculatedValue(botAI, "should spirit healer") {}
 
+    /// Yes after too many deaths, or when enemies stand around its body.
     bool Calculate() override;
 };
 

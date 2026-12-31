@@ -11,6 +11,7 @@
 class TankPaladinStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     TankPaladinStrategyActionNodeFactory()
     {
         creators["seal of corruption"] = &seal_of_corruption;
@@ -21,6 +22,7 @@ public:
     }
 
 private:
+    /// How to do "seal of command": "seal of corruption" when it is not possible.
     static ActionNode* seal_of_command([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("seal of command",
@@ -28,6 +30,7 @@ private:
                               /*A*/ {NextAction("seal of corruption")},
                               /*C*/ {});
     }
+    /// How to do "seal of corruption": "seal of vengeance" when it is not possible.
     static ActionNode* seal_of_corruption([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("seal of corruption",
@@ -36,6 +39,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "seal of vengeance": "seal of righteousness" when it is not possible.
     static ActionNode* seal_of_vengeance([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("seal of vengeance",
@@ -44,6 +48,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "hand of reckoning": "righteous defense" when it is not possible.
     static ActionNode* hand_of_reckoning([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("hand of reckoning",

@@ -16,8 +16,10 @@ class PlayerbotAI;
 class PassiveMultiplier : public Multiplier
 {
 public:
+    /// The multiplier "passive" of a bot.
     PassiveMultiplier(PlayerbotAI* botAI);
 
+    /// 1 for what is allowed, and for spells without a cast time that are no attack, else 0.
     float GetValue(Action* action) override;
 };
 

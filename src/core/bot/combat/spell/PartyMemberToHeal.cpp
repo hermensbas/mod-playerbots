@@ -13,6 +13,7 @@
 
 namespace
 {
+/// Does something on this unit stop all heals?
 bool CannotBeHealed(Unit* unit)
 {
     return unit && unit->GetMaxNegativeAuraModifier(SPELL_AURA_MOD_HEALING_PCT) <= -100;
@@ -23,6 +24,7 @@ bool CannotBeHealed(Unit* unit)
 class IsTargetOfHealingSpell : public SpellEntryPredicate
 {
 public:
+    /// Yes when it heals.
     bool Check(SpellInfo const* spellInfo) override
     {
         for (uint8 i = 0; i < 3; ++i)

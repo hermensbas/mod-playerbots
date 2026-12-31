@@ -15,8 +15,10 @@ class PlayerbotAI;
 class ArenaTeamAcceptAction : public Action
 {
 public:
+    /// The action "arena team accept" of a bot.
     ArenaTeamAcceptAction(PlayerbotAI* botAI) : Action(botAI, "arena team accept") {}
 
+    /// Accepts, when the bot is in no team of this size.
     bool Execute(Event event) override;
 };
 

@@ -23,9 +23,13 @@ struct ItemTemplate;
 class LootStrategy
 {
 public:
+    /// Nothing to set.
     LootStrategy() {}
+    /// Nothing to clean up.
     virtual ~LootStrategy() {};
+    /// Should the bot take this item?
     virtual bool CanLoot(ItemTemplate const* proto, AiObjectContext* context) = 0;
+    /// The name for the order "ll".
     virtual std::string const GetName() = 0;
 };
 
@@ -44,19 +48,29 @@ struct LootLockRequirement
 class LootObject
 {
 public:
+    /// Nothing to loot.
     LootObject() : skillId(0), reqSkillValue(0), reqItem(0) {}
+    /// `guid`: what to loot. Finds out what the bot needs to open it.
     LootObject(Player* bot, ObjectGuid guid);
+    /// Begins empty.
     LootObject(LootObject const& other) = default;
+    /// A copy.
     LootObject& operator=(LootObject const& other) = default;
 
+    /// Is there nothing to loot?
     bool IsEmpty() { return !guid; }
+    /// Can the bot open it: skill, key, and not of somebody else? `isByOrder`: a player said so.
     bool IsLootPossible(Player* bot, bool isByOrder = false);
-    // True when the bot is within the server's interaction range for this target: the core
-    // creature range for corpses, or the gameobject's own type/display/spell based range.
+    /// True when the bot is within the server's interaction range for this target: the core
+    /// creature range for corpses, or the gameobject's own type/display/spell based range.
     bool IsAtInteractDistance(Player* bot);
+    /// Finds out again what the bot needs to open it.
     void Refresh(Player* bot, ObjectGuid guid);
+    /// The body or object, or nullptr when it is gone.
     WorldObject* GetWorldObject(Player* bot);
+    /// The players in the group who need the same quest items. `corpse`: only those near enough to loot.
     static std::vector<Player*> GetQuestLootReceivers(Player* bot, bool corpse = false);
+    /// The kind of its lock.
     uint32 GetLockType() const { return _lockType; }
     ObjectGuid guid;
 
@@ -65,12 +79,14 @@ public:
     uint32 reqItem;
 
 private:
+    /// Notes one more way to open the lock.
     void AddLockRequirement(LootLockRequirement const& requirement);
 
     std::array<LootLockRequirement, MAX_LOOT_LOCK_REQUIREMENTS> _lockRequirements;
     uint8 _lockRequirementCount = 0;
     uint32 _lockType = 0;
     bool _hasUnsupportedLockRequirement = false;
+    /// Does the bot need this item for a quest?
     static bool IsNeededForQuest(Player* bot, uint32 itemId);
 };
 
@@ -78,14 +94,21 @@ private:
 class LootTarget
 {
 public:
+    /// Seen now.
     LootTarget(ObjectGuid guid);
+    /// `asOfTime`: when the bot saw it.
     LootTarget(ObjectGuid guid, time_t asOfTime);
+    /// Begins empty.
     LootTarget(LootTarget const& other) = default;
 
 public:
+    /// A copy.
     LootTarget& operator=(LootTarget const& other) = default;
+    /// The order in the list.
     bool operator<(LootTarget const& other) const;
+    /// May the bot try it again now?
     bool IsReady() const;
+    /// Waits before the next try, longer each time.
     void Defer();
 
 public:
@@ -101,6 +124,7 @@ private:
 class LootTargetList : public std::set<LootTarget>
 {
 public:
+    /// Forgets all that is older than this time.
     void shrink(time_t fromTime);
 };
 
@@ -108,29 +132,44 @@ public:
 class LootObjectStack
 {
 public:
+    /// `bot`: who loots.
     LootObjectStack(Player* bot) : bot(bot) {}
 
+    /// Adds one.
+    /// @return false when it is there already or was looted a short while ago
     bool Add(ObjectGuid guid);
-    // Also when the bot opened it a short time ago: a quest object can be back after a minute.
+    /// Also when the bot opened it a short time ago: a quest object can be back after a minute.
     void AddAgain(ObjectGuid guid);
-    // It holds something new, such as the skin of a looted corpse.
+    /// It holds something new, such as the skin of a looted corpse.
     void Reopen(ObjectGuid guid);
+    /// Forgets this one.
     void Remove(ObjectGuid guid);
+    /// Remembers that this one is done, so that it does not come back.
     void MarkCompleted(ObjectGuid guid);
-    // From cmangos ("free move range"): a bot that stays takes only what lies at its place.
+    /// From cmangos ("free move range"): a bot that stays takes only what lies at its place.
     static bool IsInRange(PlayerbotAI* botAI, ObjectGuid guid);
+    /// Forgets all.
     void Clear();
+    /// The nearest one that the bot can loot. `maxDistance`: 0 = any distance.
     LootObject GetLoot(float maxDistance = 0);
 
+    /// Does the bot wait for a loot window, or for its end?
     bool IsLootPending();
+    /// The bot opens this one, and waits for its window.
     void BeginLoot(ObjectGuid guid);
+    /// The window of this one is open.
     void LootOpened(ObjectGuid guid);
+    /// The bot does not wait for this one any more.
     void CancelLoot(ObjectGuid guid);
+    /// It did not work: tries this one again later.
     void RetryLoot(ObjectGuid guid);
+    /// Leaves this one alone for some time.
     void DeferLoot(ObjectGuid guid);
+    /// May the bot try this one now?
     bool CanAttemptLoot(ObjectGuid guid) const;
 
 private:
+    /// The nearest one that the bot can loot. `maxDistance`: 0 = any distance.
     LootObject GetNearest(float maxDistance = 0);
 
     Player* bot;

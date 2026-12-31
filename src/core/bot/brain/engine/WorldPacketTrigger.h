@@ -18,14 +18,19 @@ class WorldPacket;
 class WorldPacketTrigger : public Trigger
 {
 public:
+    /// `command`: the name of the packet.
     WorldPacketTrigger(PlayerbotAI* botAI, std::string const command) : Trigger(botAI, command), triggered(false) {}
 
     using Trigger::ExternalEvent;  // keep the std::string overload visible
+    /// A packet came: keeps it for the next turn.
     void ExternalEvent(WorldPacket& packet, Player* owner = nullptr) override;
+    /// Yes: the packets switch it on.
     bool IsExternal() const override { return true; }
+    /// The packet, or an empty event.
     Event Check() override;
-    // A bot has more than a hundred of these triggers, and almost never one with an event.
+    /// A bot has more than a hundred of these triggers, and almost never one with an event.
     bool needCheck(uint32 /*now*/) override { return triggered; }
+    /// Forgets the packet.
     void Reset() override;
 
 private:

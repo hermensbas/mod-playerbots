@@ -37,8 +37,8 @@ namespace
 constexpr uint32 UNREACHED_TARGET_TIME = MINUTE;
 constexpr uint32 UNREACHED_TARGET_WAIT = 5 * MINUTE * IN_MILLISECONDS;
 
-// The strength of an enemy against a bot of botLevel, from cmangos OutNumberedTrigger: 100 for an enemy at full
-// health that is at most 3 levels higher, and 100 more for each level above that.
+/// The strength of an enemy against a bot of botLevel, from cmangos OutNumberedTrigger: 100 for an enemy at full
+/// health that is at most 3 levels higher, and 100 more for each level above that.
 uint32 GetFoePower(Creature* creature, int32 botLevel)
 {
     int32 const levelDiff = int32(creature->GetLevel()) - botLevel;

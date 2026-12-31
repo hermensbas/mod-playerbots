@@ -22,6 +22,7 @@ namespace
 constexpr uint8 CLASSIC_MAX_LEVEL = 60;
 constexpr uint8 TBC_MAX_LEVEL = 70;
 
+/// Is the level too high for the expansion of this dungeon?
 bool IsExpansionOutleveled(LFGDungeonEntry const* dungeon, uint8 level)
 {
     // Seasonal bosses keep their original expansion but are level 78-82.

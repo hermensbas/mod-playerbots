@@ -80,9 +80,9 @@ EquipGlyphsAction::GlyphInfo const* EquipGlyphsAction::GetGlyphInfo(uint32 itemI
     return (it == s_GlyphCache.end()) ? nullptr : &it->second;
 }
 
-/// -----------------------------------------------------------------
-///  Validation and collect
-/// -----------------------------------------------------------------
+// -----------------------------------------------------------------
+//  Validation and collect
+// -----------------------------------------------------------------
 bool EquipGlyphsAction::CollectGlyphs(std::vector<uint32> const& itemIds, std::vector<GlyphInfo const*>& out) const
 {
     std::unordered_set<uint32> seen;
@@ -111,9 +111,9 @@ bool EquipGlyphsAction::CollectGlyphs(std::vector<uint32> const& itemIds, std::v
     return out.size() <= 6 && !out.empty();
 }
 
-/// -----------------------------------------------------------------
-///  Action
-/// -----------------------------------------------------------------
+// -----------------------------------------------------------------
+//  Action
+// -----------------------------------------------------------------
 bool EquipGlyphsAction::Execute(Event event)
 {
     // 1) parse IDs

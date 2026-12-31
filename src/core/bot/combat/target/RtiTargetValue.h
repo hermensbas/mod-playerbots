@@ -16,14 +16,17 @@ class Unit;
 class RtiTargetValue : public TargetValue
 {
 public:
+    /// `type`: which icon counts: "rti" or "rti cc".
     RtiTargetValue(PlayerbotAI* botAI, std::string const type = "rti", std::string const name = "rti target")
         : TargetValue(botAI, name), type(type)
     {
     }
 
+    /// The number of the icon with this name, or -1.
     static int32 GetRtiIndex(std::string const rti);
-    // The enemy with the icon of `rti cc`, moon by default: only for crowd control.
+    /// The enemy with the icon of `rti cc`, moon by default: only for crowd control.
     static ObjectGuid GetCcIcon(PlayerbotAI* botAI);
+    /// nullptr when nobody has the icon, or the bot cannot fight it.
     Unit* Calculate() override;
     static const int8 starIndex = 0;
     static const int8 circleIndex = 1;
@@ -42,6 +45,7 @@ private:
 class RtiCcTargetValue : public RtiTargetValue
 {
 public:
+    /// Its name is "rti cc target", unless a class that builds on it gives another one.
     RtiCcTargetValue(PlayerbotAI* botAI, std::string const name = "rti cc target")
         : RtiTargetValue(botAI, "rti cc", name)
     {

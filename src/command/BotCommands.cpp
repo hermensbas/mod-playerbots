@@ -37,6 +37,7 @@
 class BotInitGuard
 {
 public:
+    /// Claims the bot, unless somebody else is already giving it new gear.
     BotInitGuard(ObjectGuid guid) : guid(guid), active(false)
     {
         if (!botsBeingInitialized.contains(guid))
@@ -46,6 +47,7 @@ public:
         }
     }
 
+    /// Lets go of the bot, when this guard had claimed it.
     ~BotInitGuard()
     {
         if (active)
@@ -54,6 +56,7 @@ public:
         }
     }
 
+    /// Is somebody else busy with this bot?
     bool IsLocked() const { return !active; }
 
 private:
@@ -312,7 +315,7 @@ std::string const PlayerbotHolder::ProcessBotCommand(std::string const cmd, Obje
     return "unknown command";
 }
 
-// Added for gender choice : Returns the gender of an offline character: 0 = male, 1 = female.
+/// Added for gender choice : Returns the gender of an offline character: 0 = male, 1 = female.
 static uint8 GetOfflinePlayerGender(ObjectGuid guid)
 {
     QueryResult result = CharacterDatabase.Query("SELECT gender FROM characters WHERE guid = {}", guid.GetCounter());

@@ -1119,7 +1119,7 @@ namespace
 {
 constexpr time_t FREE_STONE_COOLDOWN = 2 * MINUTE;
 
-// The best healthstone for this level.
+/// The best healthstone for this level.
 uint32 GetFreeHealthstone(uint32 level)
 {
     constexpr std::pair<uint32, uint32> STONES[] = {{68, 36892}, {60, 22103}, {48, 9421}, {36, 5510},

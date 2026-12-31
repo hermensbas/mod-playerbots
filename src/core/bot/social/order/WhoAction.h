@@ -15,13 +15,18 @@ class PlayerbotAI;
 class WhoAction : public InventoryAction
 {
 public:
+    /// The action "who" of a bot.
     WhoAction(PlayerbotAI* botAI) : InventoryAction(botAI, "who") {}
 
+    /// Whispers to the one who asks, when it fits.
     bool Execute(Event event) override;
 
 private:
+    /// The items that fit, or an empty text.
     std::string const QueryTrade(std::string const text);
+    /// The skill with its number, or an empty text.
     std::string const QuerySkill(std::string const text);
+    /// Race, class, talents and level as text.
     std::string const QuerySpec(std::string const text);
 };
 

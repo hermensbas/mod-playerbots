@@ -14,15 +14,22 @@
 // The texts of the menu are in PlayerbotCommandHelp.h.
 namespace PlayerbotCommands
 {
+/// The commands behind `.playerbots travel`.
 Acore::ChatCommands::ChatCommandTable const& GetTravelTable();
+/// The commands behind `.playerbots ah`.
 Acore::ChatCommands::ChatCommandTable const& GetAuctionHouseTable();
+/// The commands behind `.playerbots debug`.
 Acore::ChatCommands::ChatCommandTable const& GetDebugTable();
+/// The commands behind `.playerbots account`.
 Acore::ChatCommands::ChatCommandTable const& GetAccountTable();
+/// `.playerbots bot ...`: get bots, and let the own character play by itself.
 bool HandleBot(ChatHandler* handler, char const* args);
+/// `.playerbots rndbot ...`: how the random bots do, and commands for all of them.
 bool HandleRandomBots(ChatHandler* handler, char const* args);
+/// `.playerbots pmon ...`: measures what costs time.
 bool HandlePerfMon(ChatHandler* handler, char const* args);
 
-// Long tables and measurements only fit in the console.
+/// Long tables and measurements only fit in the console.
 inline void SendLookInConsole(ChatHandler* handler)
 {
     if (handler->GetSession())
@@ -32,6 +39,7 @@ inline void SendLookInConsole(ChatHandler* handler)
 }
 }  // namespace PlayerbotCommands
 
+/// Registers the `.playerbots` commands with AzerothCore.
 void AddPlayerbotsCommandscripts();
 
 #endif

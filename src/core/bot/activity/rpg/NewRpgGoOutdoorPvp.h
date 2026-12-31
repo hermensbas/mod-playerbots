@@ -14,12 +14,16 @@
 class NewRpgGoOutdoorPvpAction : public NewRpgBaseAction
 {
 public:
+    /// The action "new rpg go outdoor pvp" of a bot.
     NewRpgGoOutdoorPvpAction(PlayerbotAI* botAI) : NewRpgBaseAction(botAI, "new rpg go outdoor pvp") {}
 
+    /// Goes to a tower that is not its own yet, and walks around there.
     virtual bool Execute(Event event) override;
+    /// Chooses a tower: one of the enemy or without an owner first. nullptr when there is none.
     OPvPCapturePoint* SelectNewObjective(OutdoorPvP::OPvPCapturePointMap const& capturePointMap);
 
 private:
+    /// Walks around the tower, so that it counts for its side.
     bool PatrolCapturePoint(GameObject* objectiveGO, float radius);
 };
 

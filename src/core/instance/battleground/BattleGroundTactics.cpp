@@ -4745,20 +4745,6 @@ bool BGTactics::MoveToWsgWaypoint()
     return moved;
 }
 
-/**
- * @brief Handles flag/base capturing gameplay in battlegrounds
- *
- * This function manages the logic for capturing flags and bases in various battlegrounds.
- * It handles:
- * - Enemy detection and combat near objectives
- * - Coordination with friendly players who are capturing
- * - Different capture mechanics for each battleground type
- * - Proper positioning and movement
- *
- * @param vPaths Vector of possible paths the bot can take
- * @param vFlagIds Vector of flag/base GameObjects that can be captured
- * @return true if handling a flag/base action, false otherwise
- */
 bool BGTactics::atFlag(std::vector<BattleBotPath*> const& vPaths, std::vector<uint32> const& vFlagIds)
 {
     // Basic sanity checks

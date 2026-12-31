@@ -16,6 +16,7 @@ class PlayerbotAI;
 class PossibleTargetsValue : public NearestUnitsValue
 {
 public:
+    /// `range`: how far around the bot. `ignoreLos`: also those behind a wall.
     PossibleTargetsValue(PlayerbotAI* botAI, std::string const name = "possible targets",
                          float range = sPlayerbotAIConfig.SightDistance, bool ignoreLos = false)
         : NearestUnitsValue(botAI, name, range, ignoreLos)
@@ -23,7 +24,9 @@ public:
     }
 
 protected:
+    /// All enemies within the range.
     void FindUnits(std::list<Unit*>& targets) override;
+    /// Only those that the bot may fight. A player of the other side only sometimes, by the levels.
     bool AcceptUnit(Unit* unit) override;
 };
 
@@ -31,6 +34,7 @@ protected:
 class AllTargetsValue : public PossibleTargetsValue
 {
 public:
+    /// `range`: how far around the bot.
     AllTargetsValue(PlayerbotAI* botAI, float range = sPlayerbotAIConfig.SightDistance)
         : PossibleTargetsValue(botAI, "all targets", range, true)
     {
@@ -41,6 +45,7 @@ public:
 class PossibleTriggersValue : public NearestUnitsValue
 {
 public:
+    /// `range`: how far around the bot. `ignoreLos`: also those behind a wall.
     PossibleTriggersValue(PlayerbotAI* botAI, std::string const name = "possible triggers", float range = 15.0f,
                           bool ignoreLos = true)
         : NearestUnitsValue(botAI, name, range, ignoreLos, 1 * IN_MILLISECONDS)
@@ -48,7 +53,9 @@ public:
     }
 
 protected:
+    /// All enemies within the range.
     void FindUnits(std::list<Unit*>& targets) override;
+    /// Only helpers that nobody can select, with a spell that makes damage again and again.
     bool AcceptUnit(Unit* unit) override;
 };
 #endif

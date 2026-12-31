@@ -19,18 +19,26 @@ struct QuestStatusData;
 class QueryItemUsageAction : public InventoryAction
 {
 public:
+    /// Its name is "query item usage", unless a class that builds on it gives another one.
     QueryItemUsageAction(PlayerbotAI* botAI, std::string const name = "query item usage") : InventoryAction(botAI, name)
     {
     }
 
+    /// Tells what it is good for.
     bool Execute(Event event) override;
 
 protected:
+    /// How many of it the bot has.
     uint32 GetCount(ItemTemplate const* item);
+    /// All about this item as one text.
     std::string const QueryItem(ItemTemplate const* item, uint32 count, uint32 total);
+    /// What it is good for, as text.
     std::string const QueryItemUsage(ItemTemplate const* item);
+    /// For how much a bot of the world sells or buys it. Empty for others.
     std::string const QueryItemPrice(ItemTemplate const* item);
+    /// How many of it this quest still needs.
     std::string const QueryQuestItem(uint32 itemId, Quest const* questTemplate, QuestStatusData const* questStatus);
+    /// The quests of the bot that need it.
     std::string const QueryQuestItem(uint32 itemId);
 
 private:

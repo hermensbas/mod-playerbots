@@ -15,8 +15,10 @@ class PlayerbotAI;
 class SetSpellTargetsAction : public Action
 {
 public:
+    /// `name`: the name of the list, and of the order.
     SetSpellTargetsAction(PlayerbotAI* botAI, std::string const& name) : Action(botAI, name) {}
 
+    /// Reads the order and changes the list.
     bool Execute(Event event) override;
 };
 
@@ -25,9 +27,12 @@ public:
 class CastOnChosenMemberAction : public Action
 {
 public:
+    /// The action "cast on chosen member" of a bot.
     CastOnChosenMemberAction(PlayerbotAI* botAI) : Action(botAI, "cast on chosen member") {}
 
+    /// Yes when there is a member and a spell for it.
     bool isUseful() override { return bool(FindSpell(botAI).target); }
+    /// Casts it.
     bool Execute(Event event) override;
 
     /// The spell to cast now, and on whom.
@@ -36,7 +41,7 @@ public:
         uint32 spellId{0};
         Player* target{nullptr};
     };
-    // A spell that is ready, for a member that needs it now.
+    /// A spell that is ready, for a member that needs it now.
     static Choice FindSpell(PlayerbotAI* botAI);
 };
 

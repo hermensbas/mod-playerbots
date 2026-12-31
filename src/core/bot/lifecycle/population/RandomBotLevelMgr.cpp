@@ -27,7 +27,7 @@
 #include <string>
 #include <vector>
 
-// True if bot's name is present in excludeList.
+/// True if bot's name is present in excludeList.
 static bool IsNameInExcludeList(Player* bot, std::vector<std::string> const& excludeList)
 {
     if (!bot)
@@ -38,7 +38,7 @@ static bool IsNameInExcludeList(Player* bot, std::vector<std::string> const& exc
     return std::find(excludeList.begin(), excludeList.end(), bot->GetName()) != excludeList.end();
 }
 
-// Checks if the given bot is present in any real player's friends list.
+/// Checks if the given bot is present in any real player's friends list.
 static bool BotInFriendList(Player* bot, std::vector<uint32> const& socialFriendsList)
 {
     if (!bot || !bot->IsInWorld() || !bot->GetSession() || bot->GetSession()->IsLoggingOut() ||
@@ -51,12 +51,13 @@ static bool BotInFriendList(Player* bot, std::vector<uint32> const& socialFriend
            socialFriendsList.end();
 }
 
+/// Do the settings say that nobody should be in this bracket?
 static bool IsDisabledBracket(std::vector<LevelBracketConfig> const& configured, uint8 index)
 {
     return index < configured.size() && configured[index].Pct == 0;
 }
 
-// Checks if the given bot is a member of any arena team.
+/// Checks if the given bot is a member of any arena team.
 static bool BotInArenaTeam(Player* bot)
 {
     if (!bot)
@@ -73,7 +74,7 @@ static bool BotInArenaTeam(Player* bot)
     return false;
 }
 
-// Its old zone does not fit any more. With AutoTeleportForLevel a bot does this at every new level.
+/// Its old zone does not fit any more. With AutoTeleportForLevel a bot does this at every new level.
 static void TeleportToNewLevel(Player* bot)
 {
     if (!sPlayerbotAIConfig.AutoTeleportForLevel)
@@ -82,8 +83,8 @@ static void TeleportToNewLevel(Player* bot)
     }
 }
 
-// Checks if a bot is currently in a safe state to perform a level reset (alive, not in combat, not
-// in a battleground/arena/dungeon queue or flight, and grouped only with other bots).
+/// Checks if a bot is currently in a safe state to perform a level reset (alive, not in combat, not
+/// in a battleground/arena/dungeon queue or flight, and grouped only with other bots).
 static bool IsBotSafeForLevelReset(Player* bot)
 {
     if (!bot || !bot->GetSession() || bot->GetSession()->IsLoggingOut() || bot->IsDuringRemoveFromWorld())
@@ -1026,22 +1027,24 @@ void RandomBotLevelMgr::OnPlayerLogout(Player* player)
 class RandomBotLevelWorldScript : public WorldScript
 {
 public:
+    /// The one "RandomBotLevelWorldScript" of a bot.
     RandomBotLevelWorldScript()
         : WorldScript("RandomBotLevelWorldScript",
                       {WORLDHOOK_ON_STARTUP, WORLDHOOK_ON_UPDATE, WORLDHOOK_ON_AFTER_CONFIG_LOAD})
     {
     }
 
+    /// Reads the settings.
     void OnStartup() override
     {
         RandomBotLevelMgr::instance().LoadConfig();
         RandomBotLevelMgr::instance().LogStartupSummary();
     }
 
-    // Picks up ".reload config": the core reloads all config files (including playerbots.conf)
-    // into sConfigMgr before firing this hook. The initial (reload == false) call happens before
-    // PlayerbotAIConfig::Initialize() has run, so only act on actual reloads - OnStartup covers
-    // the initial load.
+    /// Picks up ".reload config": the core reloads all config files (including playerbots.conf)
+    /// into sConfigMgr before firing this hook. The initial (reload == false) call happens before
+    /// PlayerbotAIConfig::Initialize() has run, so only act on actual reloads - OnStartup covers
+    /// the initial load.
     void OnAfterConfigLoad(bool reload) override
     {
         if (!reload)
@@ -1054,6 +1057,7 @@ public:
         LOG_INFO("playerbots", "[RandomBotLevelMgr] Level management config reloaded.");
     }
 
+    /// Lets the brackets work.
     void OnUpdate(uint32 diff) override { RandomBotLevelMgr::instance().Update(diff); }
 };
 
@@ -1065,8 +1069,10 @@ public:
 class RandomBotLevelPlayerScript : public PlayerScript
 {
 public:
+    /// The one "RandomBotLevelPlayerScript" of a bot.
     RandomBotLevelPlayerScript() : PlayerScript("RandomBotLevelPlayerScript", {PLAYERHOOK_ON_LOGOUT}) {}
 
+    /// Forgets the bot.
     void OnPlayerLogout(Player* player) override { RandomBotLevelMgr::instance().OnPlayerLogout(player); }
 };
 

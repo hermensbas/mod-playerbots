@@ -21,6 +21,7 @@ class Unit;
 class CastTrueshotAuraAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "trueshot aura".
     CastTrueshotAuraAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "trueshot aura") {}
 };
 
@@ -28,6 +29,7 @@ public:
 class CastAspectOfTheDragonhawkAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "aspect of the dragonhawk".
     CastAspectOfTheDragonhawkAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "aspect of the dragonhawk") {}
 };
 
@@ -35,7 +37,9 @@ public:
 class CastAspectOfTheHawkAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "aspect of the hawk".
     CastAspectOfTheHawkAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "aspect of the hawk") {}
+    /// Yes when it does not know the better one.
     bool isUseful() override;
 };
 
@@ -43,6 +47,7 @@ public:
 class CastAspectOfTheMonkeyAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "aspect of the monkey".
     CastAspectOfTheMonkeyAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "aspect of the monkey") {}
 };
 
@@ -50,6 +55,7 @@ public:
 class CastAspectOfTheWildAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "aspect of the wild".
     CastAspectOfTheWildAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "aspect of the wild") {}
 };
 
@@ -57,8 +63,10 @@ public:
 class CastAspectOfTheCheetahAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "aspect of the cheetah".
     CastAspectOfTheCheetahAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "aspect of the cheetah") {}
 
+    /// Yes when it is so.
     bool isUseful() override;
 };
 
@@ -66,8 +74,10 @@ public:
 class CastAspectOfThePackAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "aspect of the pack".
     CastAspectOfThePackAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "aspect of the pack") {}
 
+    /// Yes when it is so.
     bool isUseful() override;
 };
 
@@ -75,6 +85,7 @@ public:
 class CastAspectOfTheViperAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "aspect of the viper".
     CastAspectOfTheViperAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "aspect of the viper") {}
 };
 
@@ -84,6 +95,7 @@ public:
 class CastRapidFireAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "rapid fire".
     CastRapidFireAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "rapid fire") {}
 };
 
@@ -91,6 +103,7 @@ public:
 class CastDeterrenceAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "deterrence".
     CastDeterrenceAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "deterrence") {}
 };
 
@@ -98,6 +111,7 @@ public:
 class CastReadinessAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "readiness".
     CastReadinessAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "readiness") {}
 };
 
@@ -105,7 +119,9 @@ public:
 class CastScatterShotAction : public CastSpellAction
 {
 public:
+    /// For the spell "scatter shot".
     CastScatterShotAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "scatter shot") {}
+    /// Yes when the enemy attacks the hunter, and nothing would wake it up.
     bool isUseful() override;
 };
 
@@ -113,6 +129,7 @@ public:
 class CastCounterattackAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "counterattack".
     CastCounterattackAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "counterattack") {}
 };
 
@@ -120,8 +137,11 @@ public:
 class CastDisengageAction : public CastSpellAction
 {
 public:
+    /// For the spell "disengage".
     CastDisengageAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "disengage") {}
+    /// Turns to the enemy first: the jump goes backwards.
     bool Execute(Event event) override;
+    /// Yes when the hunter lands somewhere safe, and far enough away.
     bool isUseful() override;
 };
 
@@ -131,8 +151,11 @@ public:
 class CastScareBeastCcAction : public CastSpellAction
 {
 public:
+    /// For the spell "scare beast".
     CastScareBeastCcAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "scare beast") {}
+    /// Its target is the value "cc target".
     Value<Unit*>* GetTargetValue() override;
+    /// Casts it.
     bool Execute(Event event) override;
 };
 
@@ -140,6 +163,7 @@ public:
 class CastWyvernStingCcAction : public CastCrowdControlSpellAction
 {
 public:
+    /// For the spell "wyvern sting".
     CastWyvernStingCcAction(PlayerbotAI* botAI) : CastCrowdControlSpellAction(botAI, "wyvern sting") {}
 };
 
@@ -147,9 +171,11 @@ public:
 class CastFreezingTrap : public CastDebuffSpellAction
 {
 public:
+    /// For the spell "freezing trap".
     CastFreezingTrap(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "freezing trap") {}
+    /// Its target is the value "cc target".
     Value<Unit*>* GetTargetValue() override;
-    // With Freezing Arrow the trap lies under the enemy, and not under the hunter.
+    /// With Freezing Arrow the trap lies under the enemy, and not under the hunter.
     bool Execute(Event event) override;
 };
 
@@ -157,8 +183,11 @@ public:
 class CastFreezingTrapInPlaceAction : public CastSpellAction
 {
 public:
+    /// For the spell "freezing trap".
     CastFreezingTrapInPlaceAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "freezing trap") {}
+    /// Its name: "freezing trap in place".
     std::string const getName() override { return "freezing trap in place"; }
+    /// Its target is the value "self target".
     std::string const GetTargetName() override { return "self target"; }
 };
 
@@ -166,6 +195,7 @@ public:
 class CastSilencingShotAction : public CastSpellAction
 {
 public:
+    /// For the spell "silencing shot".
     CastSilencingShotAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "silencing shot") {}
 };
 
@@ -175,9 +205,12 @@ ENEMY_HEALER_ACTION(CastSilencingShotOnEnemyHealerAction, "silencing shot");
 class CastFlareAction : public CastSpellAction
 {
 public:
+    /// For the spell "flare".
     CastFlareAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "flare") {}
 
+    /// Its target is the value "nearest stealthed unit".
     std::string const GetTargetName() override { return "nearest stealthed unit"; }
+    /// Casts it below the enemy.
     bool Execute(Event event) override;
 };
 
@@ -185,8 +218,10 @@ public:
 class SwitchToMeleeAction : public Action
 {
 public:
+    /// The action "switch to melee" of a bot.
     SwitchToMeleeAction(PlayerbotAI* botAI) : Action(botAI, "switch to melee") {}
 
+    /// Strikes with its weapon.
     bool Execute(Event event) override;
 };
 
@@ -194,8 +229,10 @@ public:
 class SwitchToRangedAction : public Action
 {
 public:
+    /// The action "switch to ranged" of a bot.
     SwitchToRangedAction(PlayerbotAI* botAI) : Action(botAI, "switch to ranged") {}
 
+    /// Shoots again.
     bool Execute(Event event) override;
 };
 
@@ -203,8 +240,10 @@ public:
 class RemoveAspectOfTheCheetahAction : public Action
 {
 public:
+    /// The action "remove aspect of the cheetah" of a bot.
     RemoveAspectOfTheCheetahAction(PlayerbotAI* botAI) : Action(botAI, "remove aspect of the cheetah") {}
 
+    /// Ends it.
     bool Execute(Event event) override;
 };
 
@@ -212,6 +251,7 @@ public:
 class CastTameBeastAction : public CastSpellAction
 {
 public:
+    /// For the spell "tame beast".
     CastTameBeastAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "tame beast") {}
 };
 
@@ -219,8 +259,10 @@ public:
 class EndFeignDeathAction : public Action
 {
 public:
+    /// The action "end feign death" of a bot.
     EndFeignDeathAction(PlayerbotAI* botAI) : Action(botAI, "end feign death") {}
 
+    /// Ends it.
     bool Execute(Event event) override;
 };
 
@@ -228,12 +270,17 @@ public:
 class CastMastersCallAction : public CastSpellAction
 {
 public:
+    /// For the spell "master's call".
     CastMastersCallAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "master's call") {}
 
+    /// Who needs it.
     Unit* GetTarget() override { return FindTarget(botAI); }
+    /// It makes no threat.
     ActionThreatType getThreatType() override { return ActionThreatType::None; }
+    /// Casts it.
     bool Execute(Event event) override;
 
+    /// The bot itself or a member, within the range of the pet. nullptr when nobody needs it.
     static Unit* FindTarget(PlayerbotAI* botAI);
 };
 
@@ -241,6 +288,7 @@ public:
 class CastConcussiveShotAction : public CastSnareSpellAction
 {
 public:
+    /// For the spell "concussive shot".
     CastConcussiveShotAction(PlayerbotAI* botAI) : CastSnareSpellAction(botAI, "concussive shot") {}
 };
 
@@ -248,9 +296,13 @@ public:
 class CastConcussiveShotOnEnemyAction : public CastSnareSpellAction
 {
 public:
+    /// For the spell "concussive shot".
     CastConcussiveShotOnEnemyAction(PlayerbotAI* botAI) : CastSnareSpellAction(botAI, "concussive shot") {}
+    /// Its target is the value "current target".
     Value<Unit*>* GetTargetValue() override;
+    /// Its name: "concussive shot on enemy".
     std::string const getName() override { return "concussive shot on enemy"; }
+    /// Yes when the enemy can still run.
     bool isUseful() override;
 };
 
@@ -258,7 +310,9 @@ public:
 class CastIntimidationAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "intimidation".
     CastIntimidationAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "intimidation", false, 5000) {}
+    /// Its target is the value "pet target".
     std::string const GetTargetName() override { return "pet target"; }
 };
 
@@ -268,6 +322,7 @@ public:
 class CastMisdirectionOnMainTankAction : public BuffOnMainTankAction
 {
 public:
+    /// For the spell "misdirection".
     CastMisdirectionOnMainTankAction(PlayerbotAI* botAI) : BuffOnMainTankAction(botAI, "misdirection", true) {}
 };
 
@@ -275,6 +330,7 @@ public:
 class CastFeignDeathAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "feign death".
     CastFeignDeathAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "feign death") {}
 };
 
@@ -284,7 +340,9 @@ public:
 class FeedPetAction : public Action
 {
 public:
+    /// The action "feed pet" of a bot.
     FeedPetAction(PlayerbotAI* botAI) : Action(botAI, "feed pet") {}
+    /// Sets its happiness to the highest.
     bool Execute(Event event) override;
 };
 
@@ -292,7 +350,9 @@ public:
 class CastCallPetAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "call pet".
     CastCallPetAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "call pet") {}
+    /// Yes when there is one in the stable to call.
     bool isUseful() override;
 };
 
@@ -300,7 +360,9 @@ public:
 class CastMendPetAction : public CastAuraSpellAction
 {
 public:
+    /// For the spell "mend pet".
     CastMendPetAction(PlayerbotAI* botAI) : CastAuraSpellAction(botAI, "mend pet") {}
+    /// Its target is the value "pet target".
     std::string const GetTargetName() override { return "pet target"; }
 };
 
@@ -308,6 +370,7 @@ public:
 class CastRevivePetAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "revive pet".
     CastRevivePetAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "revive pet") {}
 };
 
@@ -315,7 +378,9 @@ public:
 class CastKillCommandAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "kill command".
     CastKillCommandAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "kill command", false, 5000) {}
+    /// Its target is the value "pet target".
     std::string const GetTargetName() override { return "pet target"; }
 };
 
@@ -323,7 +388,9 @@ public:
 class CastBestialWrathAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "bestial wrath".
     CastBestialWrathAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "bestial wrath", false, 5000) {}
+    /// Its target is the value "pet target".
     std::string const GetTargetName() override { return "pet target"; }
 };
 
@@ -333,9 +400,13 @@ public:
 class CastAutoShotAction : public CastSpellAction
 {
 public:
+    /// For the spell "auto shot".
     CastAutoShotAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "auto shot") {}
+    /// It makes no threat.
     ActionThreatType getThreatType() override { return ActionThreatType::None; }
+    /// Takes the bow or gun in its hands first.
     bool Execute(Event event) override;
+    /// Yes when it does not shoot at this enemy yet, or stands too far away.
     bool isUseful() override;
 };
 
@@ -343,7 +414,9 @@ public:
 class CastArcaneShotAction : public CastSpellAction
 {
 public:
+    /// For the spell "arcane shot".
     CastArcaneShotAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "arcane shot") {}
+    /// Yes without Explosive Shot, and without too much armor penetration.
     bool isUseful() override;
 };
 
@@ -351,6 +424,7 @@ public:
 class CastAimedShotAction : public CastSpellAction
 {
 public:
+    /// For the spell "aimed shot".
     CastAimedShotAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "aimed shot") {}
 };
 
@@ -358,6 +432,7 @@ public:
 class CastChimeraShotAction : public CastSpellAction
 {
 public:
+    /// For the spell "chimera shot".
     CastChimeraShotAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "chimera shot") {}
 };
 
@@ -365,6 +440,7 @@ public:
 class CastSteadyShotAction : public CastSpellAction
 {
 public:
+    /// For the spell "steady shot".
     CastSteadyShotAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "steady shot") {}
 };
 
@@ -372,6 +448,7 @@ public:
 class CastKillShotAction : public CastSpellAction
 {
 public:
+    /// For the spell "kill shot".
     CastKillShotAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "kill shot") {}
 };
 
@@ -381,7 +458,9 @@ public:
 class CastHuntersMarkAction : public CastDebuffSpellAction
 {
 public:
+    /// For the spell "hunter's mark".
     CastHuntersMarkAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "hunter's mark") {}
+    /// Yes when the enemy does not have it.
     bool isUseful() override
     {
         // Bypass TTL check
@@ -393,6 +472,7 @@ public:
 class CastTranquilizingShotAction : public CastSpellAction
 {
 public:
+    /// For the spell "tranquilizing shot".
     CastTranquilizingShotAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "tranquilizing shot") {}
 };
 
@@ -400,7 +480,9 @@ public:
 class CastViperStingAction : public CastDebuffSpellAction
 {
 public:
+    /// For the spell "viper sting".
     CastViperStingAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "viper sting", true) {}
+    /// Yes with less than half of its mana, when the enemy has some.
     bool isUseful() override;
 };
 
@@ -408,7 +490,9 @@ public:
 class CastSerpentStingAction : public CastDebuffSpellAction
 {
 public:
+    /// For the spell "serpent sting".
     CastSerpentStingAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "serpent sting", true) {}
+    /// Yes when it has none and lives long enough.
     bool isUseful() override;
 };
 
@@ -416,9 +500,11 @@ public:
 class CastSerpentStingOnAttackerAction : public CastDebuffSpellOnAttackerAction
 {
 public:
+    /// For the spell "serpent sting".
     CastSerpentStingOnAttackerAction(PlayerbotAI* botAI) : CastDebuffSpellOnAttackerAction(botAI, "serpent sting", true)
     {
     }
+    /// Yes when the attacker does not have it, also when it dies soon.
     bool isUseful() override
     {
         // Bypass TTL check
@@ -430,7 +516,9 @@ public:
 class CastImmolationTrapAction : public CastSpellAction
 {
 public:
+    /// For the spell "immolation trap".
     CastImmolationTrapAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "immolation trap") {}
+    /// Yes when it does not know the better one.
     bool isUseful() override;
 };
 
@@ -438,7 +526,9 @@ public:
 class CastFrostTrapAction : public CastSpellAction
 {
 public:
+    /// For the spell "frost trap".
     CastFrostTrapAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "frost trap") {}
+    /// Yes when there are two.
     bool isUseful() override;
 };
 
@@ -446,7 +536,9 @@ public:
 class CastExplosiveTrapAction : public CastSpellAction
 {
 public:
+    /// For the spell "explosive trap".
     CastExplosiveTrapAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "explosive trap") {}
+    /// Yes against creatures, and against players when three of them attack.
     bool isUseful() override;
 };
 
@@ -454,10 +546,14 @@ public:
 class CastSnakeTrapAction : public CastSpellAction
 {
 public:
+    /// For the spell "snake trap".
     CastSnakeTrapAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "snake trap") {}
 
+    /// Its target is the value "self target".
     std::string const GetTargetName() override { return "self target"; }
+    /// Yes against a player, or when two enemies attack the bot.
     bool isUseful() override;
+    /// Puts it down.
     bool Execute(Event event) override;
 };
 
@@ -465,7 +561,9 @@ public:
 class CastBlackArrowAction : public CastDebuffSpellAction
 {
 public:
+    /// For the spell "black arrow".
     CastBlackArrowAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "black arrow", true) {}
+    /// Yes when the enemy does not have it, also when it dies soon.
     bool isUseful() override
     {
         if (botAI->HasStrategy("trap weave", BOT_STATE_COMBAT))
@@ -481,6 +579,7 @@ public:
 class CastExplosiveShotBaseAction : public CastDebuffSpellAction
 {
 public:
+    /// For the spell "explosive shot".
     CastExplosiveShotBaseAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "explosive shot", true, 0.0f) {}
 };
 
@@ -488,8 +587,11 @@ public:
 class CastExplosiveShotRank4Action : public CastExplosiveShotBaseAction
 {
 public:
+    /// For one bot.
     CastExplosiveShotRank4Action(PlayerbotAI* botAI) : CastExplosiveShotBaseAction(botAI) {}
+    /// Casts it.
     bool Execute(Event /*event*/) override { return botAI->CastSpell(60053, GetTarget()); }
+    /// Yes when the enemy does not have it.
     bool isUseful() override
     {
         Unit* target = GetTarget();
@@ -506,8 +608,11 @@ public:
 class CastExplosiveShotRank3Action : public CastExplosiveShotBaseAction
 {
 public:
+    /// For one bot.
     CastExplosiveShotRank3Action(PlayerbotAI* botAI) : CastExplosiveShotBaseAction(botAI) {}
+    /// Casts it.
     bool Execute(Event /*event*/) override { return botAI->CastSpell(60052, GetTarget()); }
+    /// Yes when the enemy does not have it.
     bool isUseful() override
     {
         Unit* target = GetTarget();
@@ -524,8 +629,11 @@ public:
 class CastExplosiveShotRank2Action : public CastExplosiveShotBaseAction
 {
 public:
+    /// For one bot.
     CastExplosiveShotRank2Action(PlayerbotAI* botAI) : CastExplosiveShotBaseAction(botAI) {}
+    /// Casts it.
     bool Execute(Event /*event*/) override { return botAI->CastSpell(60051, GetTarget()); }
+    /// Yes when the enemy does not have it.
     bool isUseful() override
     {
         Unit* target = GetTarget();
@@ -542,8 +650,11 @@ public:
 class CastExplosiveShotRank1Action : public CastExplosiveShotBaseAction
 {
 public:
+    /// For one bot.
     CastExplosiveShotRank1Action(PlayerbotAI* botAI) : CastExplosiveShotBaseAction(botAI) {}
+    /// Casts it.
     bool Execute(Event /*event*/) override { return botAI->CastSpell(53301, GetTarget()); }
+    /// Yes when the enemy does not have it.
     bool isUseful() override
     {
         Unit* target = GetTarget();
@@ -562,8 +673,11 @@ public:
 class CastWingClipAction : public CastSpellAction
 {
 public:
+    /// For the spell "wing clip".
     CastWingClipAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "wing clip") {}
+    /// Yes when the enemy does not have it.
     bool isUseful() override;
+    /// Nothing: the bot does not walk to its enemy for it.
     std::vector<NextAction> getPrerequisites() override;
 };
 
@@ -571,6 +685,7 @@ public:
 class CastRaptorStrikeAction : public CastSpellAction
 {
 public:
+    /// For the spell "raptor strike".
     CastRaptorStrikeAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "raptor strike") {}
 };
 
@@ -578,6 +693,7 @@ public:
 class CastMongooseBiteAction : public CastSpellAction
 {
 public:
+    /// For the spell "mongoose bite".
     CastMongooseBiteAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "mongoose bite") {}
 };
 
@@ -587,6 +703,7 @@ public:
 class CastMultiShotAction : public CastSpellAction
 {
 public:
+    /// For the spell "multi-shot".
     CastMultiShotAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "multi-shot") {}
 };
 
@@ -594,7 +711,9 @@ public:
 class CastVolleyAction : public CastSpellAction
 {
 public:
+    /// For the spell "volley".
     CastVolleyAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "volley") {}
+    /// It makes threat for several enemies.
     ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
 };
 

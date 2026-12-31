@@ -30,6 +30,7 @@ struct BlessingSpellInfo
 
 static constexpr std::size_t BLESSING_CHAIN_SLOTS = BLESSING_CATEGORY_SLOTS * 2;
 
+/// The place of a kind of blessing in the list.
 inline std::size_t BlessingChainIndex(BaseBlessingCategory category, bool greater)
 {
     return static_cast<std::size_t>(category) * 2 + (greater ? 1 : 0);
@@ -43,6 +44,7 @@ struct BlessingRegistry
     std::array<std::vector<uint32>, BLESSING_CHAIN_SLOTS> chains;
 };
 
+/// All ranks of all blessings. Made at the first question.
 inline BlessingRegistry const& Blessings()
 {
     static BlessingRegistry const reg = []
@@ -70,7 +72,7 @@ inline BlessingRegistry const& Blessings()
     return reg;
 }
 
-// Category of any blessing spell rank, or BASE_NONE for an unrecognised spell.
+/// Category of any blessing spell rank, or BASE_NONE for an unrecognised spell.
 inline BaseBlessingCategory CategoryOfSpell(uint32 spellId)
 {
     auto const& byId = Blessings().byId;
@@ -78,7 +80,7 @@ inline BaseBlessingCategory CategoryOfSpell(uint32 spellId)
     return it == byId.end() ? BASE_NONE : it->second.category;
 }
 
-// True if the spell id is a GREATER (class-wide) blessing variant.
+/// True if the spell id is a GREATER (class-wide) blessing variant.
 inline bool IsGreaterBlessingSpell(uint32 spellId)
 {
     auto const& byId = Blessings().byId;
@@ -86,9 +88,9 @@ inline bool IsGreaterBlessingSpell(uint32 spellId)
     return it != byId.end() && it->second.isGreater;
 }
 
-// The bot's HIGHEST known rank id of (category, greater?), or nullopt if it knows none.
-// Resolves the castable id straight from the known rank chain -- no name lookup / full
-// spell-map scan (SpellIdValue), and no mana-save downgrade (we always want the strongest).
+/// The bot's HIGHEST known rank id of (category, greater?), or nullopt if it knows none.
+/// Resolves the castable id straight from the known rank chain -- no name lookup / full
+/// spell-map scan (SpellIdValue), and no mana-save downgrade (we always want the strongest).
 inline std::optional<uint32> HighestKnownBlessingRank(Player* bot, BaseBlessingCategory category, bool greater)
 {
     if (!bot || category == BASE_NONE)

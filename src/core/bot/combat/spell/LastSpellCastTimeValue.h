@@ -16,6 +16,7 @@ class PlayerbotAI;
 class LastSpellCastTimeValue : public ManualSetValue<time_t>, public Qualified
 {
 public:
+    /// The value of a bot.
     LastSpellCastTimeValue(PlayerbotAI* botAI) : ManualSetValue<time_t>(botAI, 0), Qualified() {}
 };
 

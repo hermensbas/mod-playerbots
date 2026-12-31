@@ -15,8 +15,10 @@ class PlayerbotAI;
 class PetitionSignsValue : public SingleCalculatedValue<uint8>
 {
 public:
+    /// The value "petition signs" of a bot.
     PetitionSignsValue(PlayerbotAI* botAI) : SingleCalculatedValue<uint8>(botAI, "petition signs") {}
 
+    /// 0 without a charter.
     uint8 Calculate();
 };
 

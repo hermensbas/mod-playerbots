@@ -18,8 +18,10 @@ class PlayerbotAI;
 class UnstuckAction : public Action
 {
 public:
+    /// The action "unstuck" of a bot.
     UnstuckAction(PlayerbotAI* botAI) : Action(botAI, "unstuck") {}
 
+    /// Does it, and remembers when.
     bool Execute(Event event) override;
 };
 
@@ -27,8 +29,10 @@ public:
 class DropStandoffAction : public Action
 {
 public:
+    /// The action "drop standoff" of a bot.
     DropStandoffAction(PlayerbotAI* botAI) : Action(botAI, "drop standoff") {}
 
+    /// Leaves this enemy alone for some time, and ends the fight.
     bool Execute(Event event) override;
 };
 
@@ -36,8 +40,10 @@ public:
 class ReleaseStuckMovementAction : public MovementAction
 {
 public:
+    /// The action "release stuck movement" of a bot.
     ReleaseStuckMovementAction(PlayerbotAI* botAI) : MovementAction(botAI, "release stuck movement") {}
 
+    /// Does it.
     bool Execute(Event event) override;
 };
 

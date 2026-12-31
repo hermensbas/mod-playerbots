@@ -24,6 +24,7 @@ struct GlyphSlot
 };
 constexpr std::array<GlyphSlot, MAX_GLYPH_SLOT_INDEX> SLOTS = {{{0, 15}, {1, 15}, {3, 30}, {2, 50}, {4, 70}, {5, 80}}};
 
+/// Is this glyph of the right size for this slot?
 bool FitsIn(Player* bot, uint32 glyph, uint8 slot)
 {
     GlyphSlotEntry const* slotEntry = sGlyphSlotStore.LookupEntry(bot->GetGlyphSlot(slot));

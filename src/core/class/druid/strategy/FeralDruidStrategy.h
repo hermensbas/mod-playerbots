@@ -19,6 +19,7 @@ class PlayerbotAI;
 class ShapeshiftDruidStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     ShapeshiftDruidStrategyActionNodeFactory()
     {
         creators["regrowth"] = &regrowth;
@@ -29,6 +30,7 @@ public:
     }
 
 private:
+    /// How to do "regrowth": first "caster form", "healing touch" when it is not possible, "melee" after it.
     static ActionNode* regrowth([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("regrowth",
@@ -37,6 +39,7 @@ private:
                               /*C*/ {NextAction("melee", 10.0f)});
     }
 
+    /// How to do "healing touch": first "caster form".
     static ActionNode* healing_touch([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("healing touch",
@@ -45,6 +48,8 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "regrowth on party": first "caster form", "healing touch on party" when it is not possible, "melee"
+    /// after it.
     static ActionNode* regrowth_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("regrowth on party",
@@ -53,6 +58,7 @@ private:
                               /*C*/ {NextAction("melee", 10.0f)});
     }
 
+    /// How to do "rejuvenation on party": first "caster form".
     static ActionNode* rejuvenation_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("rejuvenation on party",
@@ -61,6 +67,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "healing touch on party": first "caster form".
     static ActionNode* healing_touch_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("healing touch on party",
@@ -74,10 +81,13 @@ private:
 class FeralDruidStrategy : public GenericDruidStrategy
 {
 protected:
+    /// The strategy of a bot.
     FeralDruidStrategy(PlayerbotAI* botAI);
 
 public:
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// What it is for: melee combat.
     uint32 GetType() const override { return STRATEGY_TYPE_MELEE; }
 };
 
@@ -89,9 +99,12 @@ public:
 class FeralChargeDruidStrategy : public CombatStrategy
 {
 public:
+    /// The strategy of a bot.
     FeralChargeDruidStrategy(PlayerbotAI* botAI) : CombatStrategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "feral charge".
     std::string const getName() override { return "feral charge"; }
 };
 

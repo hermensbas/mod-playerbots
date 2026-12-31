@@ -17,12 +17,14 @@ class Unit;
 class AttackerWithoutAuraTargetValue : public UnitCalculatedValue, public Qualified
 {
 public:
+    /// Its name is "spell", unless a class that builds on it gives another one.
     AttackerWithoutAuraTargetValue(PlayerbotAI* botAI, std::string range = "spell")
         : UnitCalculatedValue(botAI, "attacker without aura"), range(range)
     {
     }
 
 protected:
+    /// The one with the most health, or nullptr.
     Unit* Calculate() override;
     std::string range;
 };
@@ -31,10 +33,12 @@ protected:
 class MeleeAttackerWithoutAuraTargetValue : public AttackerWithoutAuraTargetValue
 {
 public:
+    /// `checkArc`: only those in front of the bot.
     MeleeAttackerWithoutAuraTargetValue(PlayerbotAI* botAI, bool checkArc = true)
         : AttackerWithoutAuraTargetValue(botAI, "melee"), checkArc(checkArc)
     {
     }
+    /// The one with the most health, or nullptr.
     Unit* Calculate() override;
     bool checkArc;
 };

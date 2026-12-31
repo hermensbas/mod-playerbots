@@ -15,8 +15,10 @@ class PlayerbotAI;
 class AcceptDuelAction : public Action
 {
 public:
+    /// The action "accept duel" of a bot.
     AcceptDuelAction(PlayerbotAI* botAI) : Action(botAI, "accept duel") {}
 
+    /// Accepts, when the other one is not much stronger and the bot is healthy.
     bool Execute(Event event) override;
 };
 

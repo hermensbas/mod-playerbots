@@ -104,13 +104,20 @@ extern std::vector<BattleBotPath*> const vPaths_IC;
 class BGTactics : public MovementAction
 {
 public:
+    /// `.playerbots debug bg`: shows places and paths in a battleground.
     static bool HandleConsoleCommand(ChatHandler* handler, char const* args);
+    /// The tactics of this side in this battleground.
     uint8 static GetBotStrategyForTeam(Battleground* bg, TeamId teamId);
+    /// Sets the tactics of both sides.
     static void SetBotStrategies(uint32 instanceId, BGStrategyData const& data);
+    /// Forgets the tactics when the battleground is over.
     static void ClearBotStrategies(uint32 instanceId);
+    /// How many bots defend in Warsong Gulch, by the tactics of both sides.
     static uint8 GetWsgDefenderCount(Battleground* bg, TeamId teamId);
+    /// Should the bot do something else now than walk on: a heal, or the enemy next to it?
     static bool ShouldYieldWsgTactics(PlayerbotAI* botAI);
 
+    /// Its name is "bg tactics", unless a class that builds on it gives another one.
     BGTactics(PlayerbotAI* botAI, std::string const name = "bg tactics")
         : MovementAction(botAI, name),
           _wsgState(context->GetValue<WsgRouteState>("wsg route")->RefGet()),
@@ -140,16 +147,26 @@ public:
     {
     }
 
+    /// Does the part that belongs to the name of the action.
     bool Execute(Event event) override;
+    /// Yes, but Warsong Gulch has its own actions for the way.
     bool isUseful() override;
 
 protected:
+    /// Goes on along the way through Warsong Gulch, with its jumps.
     bool ExecuteWsgRoute();
+    /// May the bot take another way, because it has none now?
     bool CanStartWsgRouteFallback();
+    /// Finds out again what this bot should do in Warsong Gulch.
     bool RefreshWsgObjective();
+    /// Follows the carrier of the own flag and protects them.
     bool protectFC();
+    /// Ends following somebody who has no flag any more.
+    /// @return true when there was somebody
     bool ClearObsoleteWsgFollow();
+    /// Forgets how far the bot got: it did something else.
     void SuspendWsgRouteProgress();
+    /// Forgets the way.
     void ClearWsgRoute();
 
 private:
@@ -160,32 +177,55 @@ private:
         Moved
     };
 
+    /// Shows places and paths of the battleground to a game master.
     static std::string const HandleConsoleCommandPrivate(WorldSession* session, char const* args);
+    /// Goes to the place where the bot waits for the start. `force`: also after the start.
     bool moveToStart(bool force = false);
+    /// Chooses what the bot does next: a base, a flag, an enemy, a tower. `reset`: something new.
     bool selectObjective(bool reset = false);
 
 protected:
+    /// Goes to its goal. `ignoreDist`: also when it is far.
     bool moveToObjective(bool ignoreDist);
+    /// Goes along the fixed path that brings the bot nearest to its goal.
     bool selectObjectiveWp(std::vector<BattleBotPath*> const& vPaths);
 
 private:
+    /// Goes to the next point of a fixed path. `reverse`: backwards.
     bool moveToObjectiveWp(BattleBotPath* const& currentPath, uint32 currentPoint, bool reverse = false);
+    /// Goes to the next point of the way in Warsong Gulch.
     bool MoveToWsgWaypoint();
+    /// Forgets the way when the goal, the flag or the round is another one.
     void ValidateWsgRoute();
+    /// Sends each bot along one of three lanes in the middle, so that not all walk together.
     void UpdateWsgRouteLane();
+    /// Where the bot goes first: its lane in the middle, or the goal itself.
     PositionInfo GetWsgRoutingGoal(PositionInfo goal) const;
+    /// Forgets the lane.
     void ClearWsgLane();
+    /// Chooses another way when the bot got no further for some time.
     void CheckWsgRouteProgress();
+    /// Forgets the jump from the graveyard.
     void ClearWsgJump();
+    /// Is this place on a cliff above the bot, with no way up?
     bool IsUnsafeWsgCliffApproach(float x, float y, float z) const;
+    /// Chooses a new goal, and now and then a new role.
     bool resetObjective();
+    /// Jumps down from the graveyard when the goal is below.
     WsgJumpResult WsJumpDown();
+    /// Jumps down at the start of Eye of the Storm.
     bool eyJumpDown();
+    /// Takes a flag or a base that is near, or brings the flag home.
     bool atFlag(std::vector<BattleBotPath*> const& vPaths, std::vector<uint32> const& vFlagIds);
+    /// Has somebody of its side the flag of the enemy?
     bool flagTaken();
+    /// Has an enemy the flag of its side?
     bool teamFlagTaken();
+    /// Runs to a buff near it, such as speed or health.
     bool useBuff();
+    /// How many of this side are around a place. `combat`: also those who fight.
     uint32 getPlayersInArea(TeamId teamId, Position point, float range, bool combat = true);
+    /// Isle of Conquest: finds the portal out of its closed keep.
     bool IsLockedInsideKeep();
 
 protected:
@@ -219,8 +259,11 @@ protected:
 class WsgObjectiveRefreshAction : public BGTactics
 {
 public:
+    /// The action "refresh wsg objective" of a bot.
     WsgObjectiveRefreshAction(PlayerbotAI* botAI) : BGTactics(botAI, "refresh wsg objective") {}
+    /// Yes while the battleground runs and the bot is alive.
     bool isUseful() override;
+    /// Finds it out again.
     bool Execute(Event event) override;
 };
 
@@ -228,8 +271,11 @@ public:
 class WsgEscortFollowAction : public BGTactics
 {
 public:
+    /// The action "protect fc" of a bot.
     WsgEscortFollowAction(PlayerbotAI* botAI) : BGTactics(botAI, "protect fc") {}
+    /// Yes when the carrier is near and this bot should go with them.
     bool isUseful() override;
+    /// Follows, or takes another place next to the carrier when that has changed.
     bool Execute(Event event) override;
 
 private:
@@ -241,8 +287,11 @@ private:
 class WsgObjectiveRouteAction : public BGTactics
 {
 public:
+    /// Its name is "bg wsg route", unless a class that builds on it gives another one.
     WsgObjectiveRouteAction(PlayerbotAI* botAI, std::string const name = "bg wsg route") : BGTactics(botAI, name) {}
+    /// Yes when it can walk, and no fight or heal is more important.
     bool isUseful() override;
+    /// Goes on.
     bool Execute(Event event) override;
 };
 
@@ -250,8 +299,11 @@ public:
 class WsgObjectiveApproachAction : public WsgObjectiveRouteAction
 {
 public:
+    /// The action "bg wsg approach" of a bot.
     WsgObjectiveApproachAction(PlayerbotAI* botAI) : WsgObjectiveRouteAction(botAI, "bg wsg approach") {}
+    /// Yes when it has no way.
     bool isUseful() override;
+    /// Goes nearer.
     bool Execute(Event event) override;
 };
 
@@ -259,8 +311,11 @@ public:
 class WsgObjectiveCorridorAction : public WsgObjectiveRouteAction
 {
 public:
+    /// The action "bg wsg corridor" of a bot.
     WsgObjectiveCorridorAction(PlayerbotAI* botAI) : WsgObjectiveRouteAction(botAI, "bg wsg corridor") {}
+    /// Yes when it has no way.
     bool isUseful() override;
+    /// Takes the path.
     bool Execute(Event event) override;
 };
 
@@ -268,8 +323,11 @@ public:
 class WsgObjectiveDirectAction : public WsgObjectiveRouteAction
 {
 public:
+    /// The action "bg wsg direct" of a bot.
     WsgObjectiveDirectAction(PlayerbotAI* botAI) : WsgObjectiveRouteAction(botAI, "bg wsg direct") {}
+    /// Yes when it has no way.
     bool isUseful() override;
+    /// Goes there.
     bool Execute(Event event) override;
 };
 
@@ -277,8 +335,11 @@ public:
 class WsgSupportAttackAction : public AttackAction
 {
 public:
+    /// The action "attack wsg support" of a bot.
     WsgSupportAttackAction(PlayerbotAI* botAI) : AttackAction(botAI, "attack wsg support") {}
+    /// The enemy, or nullptr.
     Unit* GetTarget() override;
+    /// Yes when there is another one than it fights now. Not with the flag.
     bool isUseful() override;
 };
 
@@ -286,8 +347,11 @@ public:
 class WsgRegroupAction : public DropTargetAction
 {
 public:
+    /// For one bot.
     WsgRegroupAction(PlayerbotAI* botAI) : DropTargetAction(botAI) {}
+    /// Its name: "wsg regroup".
     std::string const getName() override { return "wsg regroup"; }
+    /// Yes when the carrier is too far away.
     bool isUseful() override;
 };
 
@@ -295,11 +359,14 @@ public:
 class ArenaTactics : public MovementAction
 {
 public:
+    /// Its name is "arena tactics", unless a class that builds on it gives another one.
     ArenaTactics(PlayerbotAI* botAI, std::string const name = "arena tactics") : MovementAction(botAI, name) {}
 
+    /// Goes to the middle, until there is somebody to fight.
     bool Execute(Event event) override;
 
 private:
+    /// Goes to a place in the middle of this arena.
     bool moveToCenter(Battleground* bg);
 };
 

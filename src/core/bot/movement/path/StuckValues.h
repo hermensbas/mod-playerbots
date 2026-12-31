@@ -20,8 +20,10 @@ class PlayerbotAI;
 class TimeSinceLastChangeValue : public Uint32CalculatedValue, public Qualified
 {
 public:
+    /// The value "time since last change" of a bot.
     TimeSinceLastChangeValue(PlayerbotAI* botAI) : Uint32CalculatedValue(botAI, "time since last change") {}
 
+    /// Asks the value.
     uint32 Calculate() override;
 };
 
@@ -30,8 +32,10 @@ public:
 class DistanceMovedSinceValue : public Uint32CalculatedValue, public Qualified
 {
 public:
+    /// The value "distance moved since" of a bot.
     DistanceMovedSinceValue(PlayerbotAI* botAI) : Uint32CalculatedValue(botAI, "distance moved since") {}
 
+    /// Looks at the places of the last minutes.
     uint32 Calculate() override;
 };
 
@@ -39,8 +43,10 @@ public:
 class CombatHealthAgeValue : public Uint32CalculatedValue
 {
 public:
+    /// The value "combat health age" of a bot, looked up again after 2 seconds.
     CombatHealthAgeValue(PlayerbotAI* botAI) : Uint32CalculatedValue(botAI, "combat health age", 2) {}
 
+    /// Looks at the bot and at some of its attackers.
     uint32 Calculate() override;
 
 private:
@@ -52,6 +58,7 @@ private:
 class MovementLoopAgeValue : public ManualSetValue<uint32>
 {
 public:
+    /// The value "movement loop age" of a bot.
     MovementLoopAgeValue(PlayerbotAI* botAI) : ManualSetValue<uint32>(botAI, 0, "movement loop age") {}
 };
 

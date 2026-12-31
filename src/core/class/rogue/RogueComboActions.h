@@ -15,8 +15,10 @@ class PlayerbotAI;
 class CastComboAction : public CastMeleeSpellAction
 {
 public:
+    /// The action with this name.
     CastComboAction(PlayerbotAI* botAI, std::string const name) : CastMeleeSpellAction(botAI, name) {}
 
+    /// Yes with fewer than five.
     bool isUseful() override;
 };
 
@@ -24,6 +26,7 @@ public:
 class CastSinisterStrikeAction : public CastComboAction
 {
 public:
+    /// For the spell "sinister strike".
     CastSinisterStrikeAction(PlayerbotAI* botAI) : CastComboAction(botAI, "sinister strike") {}
 };
 
@@ -31,6 +34,7 @@ public:
 class CastMutilateAction : public CastComboAction
 {
 public:
+    /// For the spell "mutilate".
     CastMutilateAction(PlayerbotAI* botAI) : CastComboAction(botAI, "mutilate") {}
 };
 
@@ -38,6 +42,7 @@ public:
 class CastRiposteAction : public CastComboAction
 {
 public:
+    /// For the spell "riposte".
     CastRiposteAction(PlayerbotAI* botAI) : CastComboAction(botAI, "riposte") {}
 };
 
@@ -45,6 +50,7 @@ public:
 class CastGougeAction : public CastComboAction
 {
 public:
+    /// For the spell "gouge".
     CastGougeAction(PlayerbotAI* botAI) : CastComboAction(botAI, "gouge") {}
 };
 
@@ -52,7 +58,9 @@ public:
 class CastShivAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "shiv".
     CastShivAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "shiv") {}
+    /// Casts it.
     bool Execute(Event event) override;
 };
 
@@ -60,12 +68,17 @@ public:
 class CastGougeOnAttackerAction : public CastSpellAction
 {
 public:
+    /// For the spell "gouge".
     CastGougeOnAttackerAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "gouge") {}
 
+    /// Its name: "gouge on attacker".
     std::string const getName() override { return "gouge on attacker"; }
+    /// The other enemy.
     Unit* GetTarget() override { return FindTarget(botAI); }
+    /// Casts it.
     bool Execute(Event event) override;
 
+    /// Another attacker in front of the bot that is no boss, or nullptr.
     static Unit* FindTarget(PlayerbotAI* botAI);
 };
 
@@ -73,6 +86,7 @@ public:
 class CastBackstabAction : public CastComboAction
 {
 public:
+    /// For the spell "backstab".
     CastBackstabAction(PlayerbotAI* botAI) : CastComboAction(botAI, "backstab") {}
 };
 
@@ -80,6 +94,7 @@ public:
 class CastHemorrhageAction : public CastComboAction
 {
 public:
+    /// For the spell "hemorrhage".
     CastHemorrhageAction(PlayerbotAI* botAI) : CastComboAction(botAI, "hemorrhage") {}
 };
 
@@ -87,6 +102,7 @@ public:
 class CastGhostlyStrikeAction : public CastComboAction
 {
 public:
+    /// For the spell "ghostly strike".
     CastGhostlyStrikeAction(PlayerbotAI* botAI) : CastComboAction(botAI, "ghostly strike") {}
 };
 

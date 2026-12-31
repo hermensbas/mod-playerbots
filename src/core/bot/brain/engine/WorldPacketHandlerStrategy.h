@@ -15,9 +15,12 @@ class PlayerbotAI;
 class WorldPacketHandlerStrategy : public PassThroughStrategy
 {
 public:
+    /// The strategy of a bot.
     WorldPacketHandlerStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "default".
     std::string const getName() override { return "default"; }
 };
 
@@ -25,9 +28,12 @@ public:
 class ReadyCheckStrategy : public PassThroughStrategy
 {
 public:
+    /// The strategy of a bot.
     ReadyCheckStrategy(PlayerbotAI* botAI) : PassThroughStrategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "ready check".
     std::string const getName() override { return "ready check"; }
 };
 

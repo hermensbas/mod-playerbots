@@ -16,8 +16,10 @@ class PlayerbotAI;
 class TradeStatusExtendedAction : public QueryItemUsageAction
 {
 public:
+    /// The action "trade status extended" of a bot.
     TradeStatusExtendedAction(PlayerbotAI* botAI) : QueryItemUsageAction(botAI, "trade status extended") {}
 
+    /// Opens a locked box, or refuses what the bot cannot take.
     bool Execute(Event event) override;
 };
 

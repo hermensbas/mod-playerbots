@@ -17,9 +17,11 @@ class Unit;
 class SnareTargetValue : public UnitCalculatedValue, public Qualified
 {
 public:
+    /// The value "snare target" of a bot.
     SnareTargetValue(PlayerbotAI* botAI) : UnitCalculatedValue(botAI, "snare target", 1) {}
 
 protected:
+    /// First an enemy player, then an attacker that runs away or runs to somebody. nullptr when there is none.
     Unit* Calculate() override;
 };
 

@@ -96,6 +96,7 @@ static_assert(std::size(BASE_BLESSING_PRIORITIES) == ROLE_PROFILE_COUNT,
               "exactly one BASE_BLESSING_PRIORITIES row per RoleProfile");
 
 // Blessing vocabulary shared by the planner and helpers.
+/// The kind of a blessing, the same for one player and for a whole class.
 inline constexpr BaseBlessingCategory BaseBlessingOf(BlessingType type)
 {
     switch (type)
@@ -117,6 +118,7 @@ inline constexpr BaseBlessingCategory BaseBlessingOf(BlessingType type)
     }
 }
 
+/// The blessing of this kind for one player.
 inline constexpr BlessingType ToSingleVariant(BaseBlessingCategory category)
 {
     switch (category)
@@ -134,11 +136,13 @@ inline constexpr BlessingType ToSingleVariant(BaseBlessingCategory category)
     }
 }
 
+/// The same blessing for one player.
 inline constexpr BlessingType ToSingleVariant(BlessingType type)
 {
     return ToSingleVariant(BaseBlessingOf(type));
 }
 
+/// The blessing of this kind for a whole class.
 inline constexpr BlessingType ToGreaterVariant(BaseBlessingCategory category)
 {
     switch (category)
@@ -156,11 +160,13 @@ inline constexpr BlessingType ToGreaterVariant(BaseBlessingCategory category)
     }
 }
 
+/// The same blessing for a whole class.
 inline constexpr BlessingType ToGreaterVariant(BlessingType type)
 {
     return ToGreaterVariant(BaseBlessingOf(type));
 }
 
+/// The name of the spell.
 inline std::string BlessingSpellName(BlessingType type)
 {
     switch (type)
@@ -186,7 +192,9 @@ inline std::string BlessingSpellName(BlessingType type)
     }
 }
 
+/// Which blessings are best for this player: as a tank, with weapons, or with spells.
 RoleProfile ResolveRoleProfile(Player* player);
+/// Do the settings allow blessings for whole classes in this group?
 bool IsEligibleGroupForAutoBlessings(Group const* group);
 }
 

@@ -24,6 +24,7 @@ bool MassDispelTrigger::IsActive()
            CastMassDispelAction::FindTarget(botAI);
 }
 
+/// Yes when it is gone.
 bool InnerFireTrigger::IsActive()
 {
     Unit* target = GetTarget();
@@ -52,11 +53,13 @@ bool FearWardOnMainTankTrigger::IsActive()
     return BuffOnMainTankTrigger::IsActive();
 }
 
+/// Yes when it is in no shadow form.
 bool ShadowformTrigger::IsActive()
 {
     return !botAI->HasAura("shadowform", bot);
 }
 
+/// Yes in a hard fight, when it is ready.
 bool ShadowfiendTrigger::IsActive()
 {
     return BoostTrigger::IsActive() && !bot->GetSpellHistory()->HasCooldown(34433);

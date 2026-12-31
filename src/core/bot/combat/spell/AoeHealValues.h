@@ -16,11 +16,13 @@ class PlayerbotAI;
 class AoeHealValue : public Uint8CalculatedValue, public Qualified
 {
 public:
+    /// Its name is "aoe heal", unless a class that builds on it gives another one.
     AoeHealValue(PlayerbotAI* botAI, std::string const name = "aoe heal") : Uint8CalculatedValue(botAI, name) {}
 
+    /// "low", "medium", "critical" or "almost full": below which health a member counts.
     uint8 Calculate() override;
 
-    // The members of the group within this range that have at most this much health, in percent.
+    /// The members of the group within this range that have at most this much health, in percent.
     static uint8 CountHurt(PlayerbotAI* botAI, float maxHealth, float range, bool isOwnSubgroupOnly = false);
 };
 

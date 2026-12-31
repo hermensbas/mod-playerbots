@@ -21,8 +21,10 @@ namespace
 class WarsongTacticsMultiplier : public Multiplier
 {
 public:
+    /// The multiplier "warsong tactics" of a bot.
     WarsongTacticsMultiplier(PlayerbotAI* botAI) : Multiplier(botAI, "warsong tactics") {}
 
+    /// 0 for an attack or a walk that would take the bot away from its carrier.
     float GetValue(Action* action) override
     {
         Battleground* bg = bot->GetBattleground();

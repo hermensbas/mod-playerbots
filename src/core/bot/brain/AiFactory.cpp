@@ -39,13 +39,13 @@ constexpr uint32 SPELL_HEMORRHAGE = 16511;
 constexpr uint32 SPELL_DRUID_THICK_HIDE = 16931;
 constexpr uint32 SPELL_SUMMON_FELGUARD = 30146;
 
-// Nobody heals this bot, and nobody keeps the enemies away from it.
+/// Nobody heals this bot, and nobody keeps the enemies away from it.
 bool IsAlone(Player* player)
 {
     return !player->GetGroup() && !player->InBattleground() && !player->InArena();
 }
 
-// As in cmangos, not next to a player and not in a battleground, unless the configuration allows it.
+/// As in cmangos, not next to a player and not in a battleground, unless the configuration allows it.
 bool CanJumpRandomly(Player* player, PlayerbotAI* facade)
 {
     if (player->InBattleground())
@@ -56,7 +56,7 @@ bool CanJumpRandomly(Player* player, PlayerbotAI* facade)
     return !facade->HasGameClientMaster() || sPlayerbotAIConfig.JumpWithPlayer;
 }
 
-// The core ignores every request while its dungeon finder is off.
+/// The core ignores every request while its dungeon finder is off.
 bool CanUseDungeonFinder()
 {
     return sPlayerbotAIConfig.RandomBotJoinLfg &&

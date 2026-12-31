@@ -65,13 +65,13 @@ constexpr uint8 ETERNAL_BELT_BUCKLE_LEVEL = 70;     // required level of the buc
 constexpr uint32 GUILD_TABARD = 5976;
 }
 
-// A non-zero prismatic enchantment is the socket marker, so the belt already has its extra socket.
+/// A non-zero prismatic enchantment is the socket marker, so the belt already has its extra socket.
 static bool HasBeltBuckleSocket(Item* waist)
 {
     return waist && waist->GetEnchantmentId(PRISMATIC_ENCHANTMENT_SLOT) != 0;
 }
 
-// Add the prismatic socket to a belt, granted free like the enchants and gems around it.
+/// Add the prismatic socket to a belt, granted free like the enchants and gems around it.
 static bool TryApplyBeltBuckle(Player* bot, Item* waist)
 {
     if (!bot || !waist)
@@ -176,9 +176,9 @@ constexpr uint32 SPELL_NEMESIS = 63123;
 constexpr uint32 SPELL_INTENSITY = 18136;
 constexpr uint32 SPELL_NETHER_PROTECTION = 30302;
 
-// Some creature_template rows are Blizzard developer leftovers or placeholders that carry the tameable
-// flag but have no spawn in the world - e.g. 5596 "Twain Test Prop", a wolf family beast wearing a
-// dragon whelp model. No player can ever tame those, so bots should not end up with them either.
+/// Some creature_template rows are Blizzard developer leftovers or placeholders that carry the tameable
+/// flag but have no spawn in the world - e.g. 5596 "Twain Test Prop", a wolf family beast wearing a
+/// dragon whelp model. No player can ever tame those, so bots should not end up with them either.
 bool HasCreatureSpawnRow(uint32 entry)
 {
     static std::unordered_set<uint32> const spawnedEntries = []  // built once, at first use
@@ -2050,7 +2050,7 @@ uint32 PlayerbotFactory::InitTalentsTree(bool increment /*false*/, bool use_temp
     return specIndex;
 }
 
-// The tab with most of the talents of a build.
+/// The tab with most of the talents of a build.
 static uint8 GetTabOfSpec(uint8 cls, uint32 specIndex)
 {
     std::array<uint32, 3> points{};
@@ -2065,6 +2065,7 @@ static uint8 GetTabOfSpec(uint8 cls, uint32 specIndex)
     return std::distance(points.begin(), std::max_element(points.begin(), points.end()));
 }
 
+/// Is this build one of a healer?
 static bool IsHealerSpec(uint8 cls, uint32 specIndex)
 {
     switch (cls)
@@ -2163,8 +2164,8 @@ std::optional<uint32> PlayerbotFactory::GetPvpSpecOfTab(uint8 tab) const
     return std::nullopt;
 }
 
-// LimitTalentsExpansion: up to level 60 rows 0-5 and the middle talent of row 6, up to 70 rows 0-7 and the
-// middle talent of row 8, as in InitTalentsByTemplate().
+/// LimitTalentsExpansion: up to level 60 rows 0-5 and the middle talent of row 6, up to 70 rows 0-7 and the
+/// middle talent of row 8, as in InitTalentsByTemplate().
 static bool IsAboveTalentExpansionLimit(Player* bot, uint32 row, uint32 col)
 {
     if (!sPlayerbotAIConfig.LimitTalentsExpansion)
@@ -2354,7 +2355,7 @@ void PlayerbotFactory::InitTalentsByParsedSpecLink(Player* bot, std::vector<std:
     bot->SendTalentsInfoData(false);
 }
 
-// The items that the quests in the log ask for, or that the quest giver gave.
+/// The items that the quests in the log ask for, or that the quest giver gave.
 static std::unordered_set<uint32> GetItemsOfQuestLog(Player* bot)
 {
     std::unordered_set<uint32> items;
@@ -2378,10 +2379,13 @@ static std::unordered_set<uint32> GetItemsOfQuestLog(Player* bot)
 class DestroyItemsVisitor : public IterateItemsVisitor
 {
 public:
+    /// `bot`: whose items.
     DestroyItemsVisitor(Player* bot) : IterateItemsVisitor(), bot(bot) {}
 
+    /// Keeps the items for its quests.
     void KeepQuestItems() { questItems = GetItemsOfQuestLog(bot); }
 
+    /// Destroys the item, unless the bot must keep it.
     bool Visit(Item* item) override
     {
         uint32 id = item->GetTemplate()->ItemId;
@@ -2401,6 +2405,7 @@ public:
     }
 
 private:
+    /// May the bot keep this item?
     bool CanKeep(uint32 id)
     {
         if (keep.find(id) != keep.end())
@@ -3121,6 +3126,7 @@ void PlayerbotFactory::InitEquipment(bool incremental, bool second_chance)
     }
 }
 
+/// Puts new items in the bags. nullptr when there is no room.
 inline Item* StoreNewItemInInventorySlot(Player* player, uint32 newItemId, uint32 count)
 {
     ItemPosCountVec vDest;
@@ -3992,7 +3998,7 @@ void PlayerbotFactory::InitClassSpells()
     }
 }
 
-// The item with the lowest level, and then the lowest skill, that teaches a spell. Null when no item does.
+/// The item with the lowest level, and then the lowest skill, that teaches a spell. Null when no item does.
 static ItemTemplate const* GetItemTeachingSpell(uint32 spellId)
 {
     static std::unordered_map<uint32, ItemTemplate const*> const TEACHERS = []
@@ -4350,7 +4356,7 @@ void PlayerbotFactory::ClearAllItems()
     IterateItems(&visitor, ITERATE_ALL_ITEMS);
 }
 
-// All arrows and bullets in the bags.
+/// All arrows and bullets in the bags.
 static std::vector<Item*> GetAmmoInBags(Player* bot)
 {
     std::vector<Item*> ammo;
@@ -4387,6 +4393,7 @@ static std::vector<Item*> GetAmmoInBags(Player* bot)
     return ammo;
 }
 
+/// Destroys worse ammunition than this.
 static void DestroyObsoleteAmmo(Player* bot, ItemTemplate const* ammo)
 {
     for (Item* item : GetAmmoInBags(bot))
@@ -4408,7 +4415,7 @@ static void DestroyObsoleteAmmo(Player* bot, ItemTemplate const* ammo)
     }
 }
 
-// The bot shoots with the best that it has, so also with what a player gave it.
+/// The bot shoots with the best that it has, so also with what a player gave it.
 static void UseBestAmmo(Player* bot, uint32 subClass)
 {
     auto const damage = [](ItemTemplate const* proto)

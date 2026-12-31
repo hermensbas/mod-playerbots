@@ -16,8 +16,10 @@ class PlayerbotAI;
 class InventoryChangeFailureAction : public Action
 {
 public:
+    /// The action "inventory change failure" of a bot.
     InventoryChangeFailureAction(PlayerbotAI* botAI) : Action(botAI, "inventory change failure") {}
 
+    /// Tells the reason from the packet.
     bool Execute(Event event) override;
 
 private:

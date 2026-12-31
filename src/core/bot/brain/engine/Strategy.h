@@ -73,25 +73,38 @@ static constexpr float ACTION_PASSTHROUGH = 100.0f;
 class Strategy : public PlayerbotAIAware
 {
 public:
+    /// The strategy of a bot.
     Strategy(PlayerbotAI* botAI);
+    /// Nothing to clean up.
     virtual ~Strategy() {}
 
+    /// What it does when nothing else is needed.
     virtual std::vector<NextAction> getDefaultActions() { return {}; }
+    /// Adds its triggers, each with the actions that it asks for.
     virtual void InitTriggers([[maybe_unused]] std::vector<TriggerNode*>& triggers) {}
+    /// Adds its multipliers.
     virtual void InitMultipliers([[maybe_unused]] std::vector<Multiplier*>& multipliers) {}
+    /// Adds its triggers for the engine that reacts at once.
     virtual void InitReactionTriggers([[maybe_unused]] std::vector<TriggerNode*>& triggers) {}
+    /// Adds the multipliers for urgent things.
     virtual void InitReactionMultipliers([[maybe_unused]] std::vector<Multiplier*>& multipliers) {}
-    // Ignoring type results in all four types of exclusions being applied. However, exclusions can
-    // also be filtered by adding checks where they are used in the strategies (role, class, etc.).
+    /// Ignoring type results in all four types of exclusions being applied. However, exclusions can
+    /// also be filtered by adding checks where they are used in the strategies (role, class, etc.).
     virtual void AppendTargetExclusions([[maybe_unused]] GuidSet& exclusions,
                                         [[maybe_unused]] TargetValueExclusionType type)
     {
     }
+    /// Does this strategy keep targets that the bot must leave alone?
     virtual bool HasTargetExclusions() const { return false; }
+    /// The name for the orders "co" and "nc".
     virtual std::string const getName() = 0;
+    /// What it is for: everything.
     virtual uint32 GetType() const { return STRATEGY_TYPE_GENERIC; }
+    /// How to do this action, or nullptr when the strategy does not say it.
     virtual ActionNode* GetAction(std::string const name);
+    /// Nothing to do. Only for classes that build on it.
     void Update() {}
+    /// Nothing to do. Only for classes that build on it.
     void Reset() {}
 
 public:

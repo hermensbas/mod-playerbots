@@ -15,8 +15,10 @@ class PlayerbotAI;
 class RevealGatheringItemAction : public Action
 {
 public:
+    /// The action "reveal gathering item" of a bot.
     RevealGatheringItemAction(PlayerbotAI* botAI) : Action(botAI, "reveal gathering item") {}
 
+    /// Says and pings one herb, vein or chest near the group.
     bool Execute(Event event) override;
 };
 

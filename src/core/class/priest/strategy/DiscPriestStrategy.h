@@ -15,11 +15,16 @@ class PlayerbotAI;
 class DiscPriestStrategy : public GenericPriestStrategy
 {
 public:
+    /// The strategy of a bot.
     DiscPriestStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// What it does when nothing else is needed: "shoot".
     std::vector<NextAction> getDefaultActions() override;
+    /// Its name: "disc".
     std::string const getName() override { return "disc"; }
+    /// What it is for: healing, ranged combat.
     uint32 GetType() const override { return STRATEGY_TYPE_HEAL | STRATEGY_TYPE_RANGED; }
 };
 

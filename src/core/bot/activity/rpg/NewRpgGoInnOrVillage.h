@@ -13,7 +13,9 @@
 class NewRpgGoInnOrVillageAction : public NewRpgBaseAction
 {
 public:
+    /// The action "new rpg go inn or village" of a bot.
     NewRpgGoInnOrVillageAction(PlayerbotAI* botAI) : NewRpgBaseAction(botAI, "new rpg go inn or village") {}
+    /// Goes there, and looks for quests on arrival.
     bool Execute(Event event) override;
 };
 

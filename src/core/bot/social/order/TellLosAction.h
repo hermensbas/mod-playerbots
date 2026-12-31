@@ -15,12 +15,16 @@ class PlayerbotAI;
 class TellLosAction : public Action
 {
 public:
+    /// The action "los" of a bot.
     TellLosAction(PlayerbotAI* botAI) : Action(botAI, "los") {}
 
+    /// Shows all, or one kind such as "targets" or "npcs".
     bool Execute(Event event) override;
 
 private:
+    /// Shows the names of these units.
     void ListUnits(std::string const title, GuidVector units);
+    /// Shows the links of these objects.
     void ListGameObjects(std::string const title, GuidVector gos);
 };
 
@@ -28,8 +32,10 @@ private:
 class TellAuraAction : public Action
 {
 public:
+    /// The action "aura" of a bot.
     TellAuraAction(PlayerbotAI* botAI) : Action(botAI, "aura") {}
 
+    /// Shows the auras, and writes them to the log.
     virtual bool Execute(Event event);
 };
 
@@ -37,8 +43,10 @@ public:
 class TellEstimatedDpsAction : public Action
 {
 public:
+    /// The action "tell estimated dps" of a bot.
     TellEstimatedDpsAction(PlayerbotAI* botAI) : Action(botAI, "tell estimated dps") {}
 
+    /// Shows it.
     virtual bool Execute(Event event);
 };
 
@@ -46,8 +54,10 @@ public:
 class TellCalculateItemAction : public Action
 {
 public:
+    /// The action "calculate item" of a bot.
     TellCalculateItemAction(PlayerbotAI* botAI) : Action(botAI, "calculate item") {}
 
+    /// Shows the number for the item in the link, and of what it consists.
     virtual bool Execute(Event event);
 };
 

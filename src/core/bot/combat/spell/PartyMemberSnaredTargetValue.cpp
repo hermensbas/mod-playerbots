@@ -13,8 +13,10 @@
 class PartyMemberSnaredTargetPredicate : public FindPlayerPredicate, public PlayerbotAIAware
 {
 public:
+    /// For one bot.
     PartyMemberSnaredTargetPredicate(PlayerbotAI* botAI) : PlayerbotAIAware(botAI) {}
 
+    /// Is it one, and not only slow because it hides?
     bool Check(Unit* unit) override
     {
         if (!unit || !unit->IsAlive() || !unit->IsInWorld() || unit == botAI->GetBot())

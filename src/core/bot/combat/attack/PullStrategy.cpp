@@ -26,9 +26,11 @@
 class PullStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     PullStrategyActionNodeFactory() { creators["pull start"] = &pull_start; }
 
 private:
+    /// How to do "pull start": "pull action" after it.
     static ActionNode* pull_start(PlayerbotAI* /*botAI*/)
     {
         return new ActionNode("pull start", {}, {}, {NextAction("pull action", ACTION_NORMAL)});
@@ -220,8 +222,10 @@ float PullMultiplier::GetValue(Action* action)
 class MagePullMultiplier : public PassiveMultiplier
 {
 public:
+    /// `action`: the name of its pull spell.
     MagePullMultiplier(PlayerbotAI* botAI, std::string const action) : PassiveMultiplier(botAI), actionName(action) {}
 
+    /// 1 for the pull spell, and as for a passive bot for all others.
     float GetValue(Action* action) override;
 
 private:

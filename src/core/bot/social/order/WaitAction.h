@@ -15,8 +15,10 @@ class PlayerbotAI;
 class WaitAction : public Action
 {
 public:
+    /// The action "wait" of a bot.
     WaitAction(PlayerbotAI* botAI) : Action(botAI, "wait") {}
 
+    /// Waits.
     bool Execute(Event event) override;
 };
 

@@ -11,8 +11,8 @@
 #include <string>
 #include <vector>
 
-// Is the time a before b? For two times of getMSTime(), which starts at 0 again after 49.7 days. They may not be more
-// than 24 days apart.
+/// Is the time a before b? For two times of getMSTime(), which starts at 0 again after 49.7 days. They may not be more
+/// than 24 days apart.
 inline bool MsBefore(uint32 a, uint32 b)
 {
     return static_cast<int32>(a - b) < 0;

@@ -15,8 +15,10 @@ class PlayerbotAI;
 class TankTargetValue : public RtiTargetValue
 {
 public:
+    /// Its name is "tank target", unless a class that builds on it gives another one.
     TankTargetValue(PlayerbotAI* botAI, std::string const name = "tank target") : RtiTargetValue(botAI, "rti", name) {}
 
+    /// What the player ordered, then the icon, then the one that needs a tank most.
     Unit* Calculate() override;
 };
 

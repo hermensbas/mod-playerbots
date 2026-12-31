@@ -16,12 +16,15 @@ class Unit;
 class NeedCureTrigger : public SpellTrigger
 {
 public:
+    /// `dispelType`: magic, a curse, a poison or a disease.
     NeedCureTrigger(PlayerbotAI* botAI, std::string const spell, uint32 dispelType)
         : SpellTrigger(botAI, spell, 1 * IN_MILLISECONDS), dispelType(dispelType)
     {
     }
 
+    /// Its target is the value "self target".
     std::string const GetTargetName() override { return "self target"; }
+    /// Yes when it has something of this kind. Somebody who is almost dead comes first.
     bool IsActive() override;
 
 protected:
@@ -32,12 +35,15 @@ protected:
 class TargetAuraDispelTrigger : public NeedCureTrigger
 {
 public:
+    /// `dispelType`: magic, or the anger of a creature.
     TargetAuraDispelTrigger(PlayerbotAI* botAI, std::string const spell, uint32 dispelType)
         : NeedCureTrigger(botAI, spell, dispelType)
     {
     }
 
+    /// Its target is the value "current target".
     std::string const GetTargetName() override { return "current target"; }
+    /// Yes when the enemy has such a buff. Of a player no buff that stays for long.
     bool IsActive() override;
 };
 
@@ -45,12 +51,15 @@ public:
 class PartyMemberNeedCureTrigger : public NeedCureTrigger
 {
 public:
+    /// `dispelType`: magic, a curse, a poison or a disease.
     PartyMemberNeedCureTrigger(PlayerbotAI* botAI, std::string const spell, uint32 dispelType)
         : NeedCureTrigger(botAI, spell, dispelType)
     {
     }
 
+    /// Its target is the value "party member to dispel".
     Value<Unit*>* GetTargetValue() override;
+    /// Yes when there is such a member. Somebody who is almost dead comes first.
     bool IsActive() override;
 };
 
@@ -58,8 +67,10 @@ public:
 class NeedWorldBuffTrigger : public Trigger
 {
 public:
+    /// For one bot.
     NeedWorldBuffTrigger(PlayerbotAI* botAI) : Trigger(botAI) {}
 
+    /// Yes when one of them is not there.
     bool IsActive() override;
 };
 

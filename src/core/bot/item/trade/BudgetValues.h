@@ -35,8 +35,10 @@ enum class NeedMoneyFor : uint32
 class MaxGearRepairCostValue : public Uint32CalculatedValue
 {
 public:
+    /// The value "max repair cost" of a bot, looked up again after 60 seconds.
     MaxGearRepairCostValue(PlayerbotAI* botAI) : Uint32CalculatedValue(botAI, "max repair cost", 60) {}
 
+    /// In copper.
     uint32 Calculate() override;
 };
 
@@ -44,10 +46,12 @@ public:
 class RepairCostValue : public Uint32CalculatedValue
 {
 public:
+    /// The value "repair cost" of a bot, looked up again after 60 seconds.
     RepairCostValue(PlayerbotAI* botAI) : Uint32CalculatedValue(botAI, "repair cost", 60) {}
 
-    // `isFullCost`: as if the item was broken.
+    /// `isFullCost`: as if the item was broken.
     static uint32 GetRepairCost(Item const* item, bool isFullCost = false);
+    /// In copper.
     uint32 Calculate() override;
 };
 
@@ -55,8 +59,10 @@ public:
 class MinRepairCostValue : public Uint32CalculatedValue
 {
 public:
+    /// The value "min repair cost" of a bot, looked up again after 60 seconds.
     MinRepairCostValue(PlayerbotAI* botAI) : Uint32CalculatedValue(botAI, "min repair cost", 60) {}
 
+    /// In copper.
     uint32 Calculate() override;
 };
 
@@ -64,9 +70,12 @@ public:
 class TrainCostValue : public Uint32CalculatedValue, public Qualified
 {
 public:
+    /// The value "train cost" of a bot, looked up again after 60 seconds.
     TrainCostValue(PlayerbotAI* botAI) : Uint32CalculatedValue(botAI, "train cost", 60) {}
 
+    /// In copper. The parameter is the kind of trainer.
     uint32 Calculate() override;
+    /// What it costs this bot to learn all that these trainers can teach it now.
     static uint32 GetCost(Player* bot, Trainer::Type type);
 };
 
@@ -74,8 +83,10 @@ public:
 class MoneyNeededForValue : public Uint32CalculatedValue, public Qualified
 {
 public:
+    /// The value "money needed for" of a bot, looked up again after 60 seconds.
     MoneyNeededForValue(PlayerbotAI* botAI) : Uint32CalculatedValue(botAI, "money needed for", 60) {}
 
+    /// In copper.
     uint32 Calculate() override;
 };
 
@@ -83,8 +94,10 @@ public:
 class TotalMoneyNeededForValue : public Uint32CalculatedValue, public Qualified
 {
 public:
+    /// The value "total money needed for" of a bot, looked up again after 60 seconds.
     TotalMoneyNeededForValue(PlayerbotAI* botAI) : Uint32CalculatedValue(botAI, "total money needed for", 60) {}
 
+    /// In copper.
     uint32 Calculate() override;
 
 private:
@@ -96,8 +109,10 @@ private:
 class FreeMoneyForValue : public Uint32CalculatedValue, public Qualified
 {
 public:
+    /// The value "free money for" of a bot.
     FreeMoneyForValue(PlayerbotAI* botAI) : Uint32CalculatedValue(botAI, "free money for") {}
 
+    /// In copper. With the cheat "gold" always enough.
     uint32 Calculate() override;
 };
 
@@ -105,8 +120,10 @@ public:
 class HasAllMoneyForValue : public BoolCalculatedValue, public Qualified
 {
 public:
+    /// The value "has all money for" of a bot.
     HasAllMoneyForValue(PlayerbotAI* botAI) : BoolCalculatedValue(botAI, "has all money for") {}
 
+    /// Yes also with the cheat "gold".
     bool Calculate() override;
 };
 
@@ -114,8 +131,10 @@ public:
 class ShouldGetMoneyValue : public BoolCalculatedValue
 {
 public:
+    /// The value "should get money" of a bot, looked up again after 2 seconds.
     ShouldGetMoneyValue(PlayerbotAI* botAI) : BoolCalculatedValue(botAI, "should get money", 2) {}
 
+    /// Yes when it cannot even pay for its ammunition.
     bool Calculate() override;
 };
 

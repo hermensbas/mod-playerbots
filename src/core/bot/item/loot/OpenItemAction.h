@@ -17,14 +17,16 @@ class Event;
 class OpenItemAction : public UseItemAction
 {
 public:
+    /// Its name is "open item", unless a class that builds on it gives another one.
     OpenItemAction(PlayerbotAI* botAI, std::string const name = "open item") : UseItemAction(botAI, name, true) {}
 
-    // The main function that is executed when the action is triggered
+    /// The main function that is executed when the action is triggered
     bool Execute(Event event) override;
+    /// Always: `Execute` looks for something to open.
     bool isPossible() override { return true; }
 
 private:
-    // Performs the action of opening the item
+    /// Performs the action of opening the item
     void OpenItem(Item* item, uint8 bag, uint8 slot);
 };
 
@@ -32,8 +34,10 @@ private:
 class OpenRandomItemAction : public OpenItemAction
 {
 public:
+    /// The action "open random item" of a bot.
     OpenRandomItemAction(PlayerbotAI* botAI) : OpenItemAction(botAI, "open random item") {}
 
+    /// Yes when the bot stands still, has no player and loots nothing else.
     bool isUseful() override;
 };
 

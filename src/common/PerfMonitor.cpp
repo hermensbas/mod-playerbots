@@ -31,6 +31,7 @@ constexpr double MICROSECONDS_PER_SECOND = 1000000.0;
 // What this thread measures now.
 thread_local PerformanceNode* current = nullptr;
 
+/// The time now, in microseconds.
 uint64 Now()
 {
     return std::chrono::time_point_cast<std::chrono::microseconds>(std::chrono::steady_clock::now())
@@ -38,11 +39,13 @@ uint64 Now()
         .count();
 }
 
+/// A part of a total. 0 when there is no total.
 double GetRatio(double value, double total)
 {
     return total > 0.0 ? value / total : 0.0;
 }
 
+/// The name of this kind of measurement, as "pmon" shows it.
 std::string GetMetricName(PerformanceMetric metric)
 {
     switch (metric)
@@ -66,12 +69,14 @@ std::string GetMetricName(PerformanceMetric metric)
     }
 }
 
-// Without what asked for the action.
+/// Without what asked for the action.
 std::string GetShortName(PerformanceNode const& node)
 {
     return node.metric == PERF_MON_ACTION ? node.name.substr(0, node.name.find(" <")) : node.name;
 }
 
+/// The name of a row in the table: with everything that called it, or only its own name, and with its map when that is
+/// asked.
 std::string GetLabel(PerformanceNode const& node, PerfMonitorView const& view)
 {
     bool const hasMap = node.tree->mapId != PerfMonitor::NO_MAP;
@@ -114,7 +119,7 @@ std::string GetLabel(PerformanceNode const& node, PerfMonitorView const& view)
     return label;
 }
 
-// Whether its time is already in the time of another one of the same kind that called it.
+/// Whether its time is already in the time of another one of the same kind that called it.
 bool IsPartOfSameKind(PerformanceNode const& node, bool withSameName)
 {
     for (PerformanceNode const* caller = node.parent; caller && caller->parent; caller = caller->parent)
@@ -128,6 +133,7 @@ bool IsPartOfSameKind(PerformanceNode const& node, bool withSameName)
     return false;
 }
 
+/// Adds the times of this node and of everything below it to the table.
 void AddToTable(PerformanceNode const& node, PerfMonitorView const& view, PerformanceTable& table)
 {
     if (node.data.count)
@@ -152,6 +158,7 @@ void AddToTable(PerformanceNode const& node, PerfMonitorView const& view, Perfor
     }
 }
 
+/// Sets the times of this node and of everything below it to 0.
 void ResetNode(PerformanceNode& node)
 {
     node.data = PerformanceData();
@@ -166,7 +173,7 @@ void ResetNode(PerformanceNode& node)
 
 using PerformanceRow = std::pair<std::string, PerformanceData>;
 
-// The most expensive one comes first.
+/// The most expensive one comes first.
 std::vector<PerformanceRow> GetSorted(std::map<std::string, PerformanceData> const& rows)
 {
     std::vector<PerformanceRow> sorted(rows.begin(), rows.end());
@@ -175,7 +182,7 @@ std::vector<PerformanceRow> GetSorted(std::map<std::string, PerformanceData> con
     return sorted;
 }
 
-// `ticks`: the updates of the server, for a line that shows one update.
+/// `ticks`: the updates of the server, for a line that shows one update.
 std::string FormatRow(PerformanceMetric metric, std::string name, PerformanceData const& data, double wholeTime,
                       PerformanceData const* ticks)
 {
@@ -195,8 +202,8 @@ std::string FormatRow(PerformanceMetric metric, std::string name, PerformanceDat
         GetRatio(data.totalTime / MICROSECONDS_PER_MILLISECOND, data.count), count, GetMetricName(metric), name);
 }
 
-// Hundreds of lines cost nearly nothing. Those are left out. With its callers one thing has many lines, and the server
-// waits until all of them are written. So there, only the share of the time counts, as in cmangos.
+/// Hundreds of lines cost nearly nothing. Those are left out. With its callers one thing has many lines, and the server
+/// waits until all of them are written. So there, only the share of the time counts, as in cmangos.
 bool IsWorthShowing(PerformanceMetric metric, PerformanceData const& data, double wholeTime, bool fullStack)
 {
     constexpr double MIN_PERCENT = 0.1;
@@ -214,8 +221,8 @@ bool IsWorthShowing(PerformanceMetric metric, PerformanceData const& data, doubl
            (metric == PERF_MON_MULTIPLIER && percent >= MIN_PERCENT_MULTIPLIER);
 }
 
-// `rows`: those of PERF_MON_TOTAL. Their average is low, because a bot only waits in most updates. So this shows what
-// it costs when a bot thinks.
+/// `rows`: those of PERF_MON_TOTAL. Their average is low, because a bot only waits in most updates. So this shows what
+/// it costs when a bot thinks.
 std::string DescribeTurn(std::map<std::string, PerformanceData> const& rows)
 {
     constexpr std::string_view THINKS = "PlayerbotAI::UpdateAIInternal ";
@@ -233,8 +240,8 @@ std::string DescribeTurn(std::map<std::string, PerformanceData> const& rows)
                                GetRatio(turns.totalTime / MICROSECONDS_PER_MILLISECOND, turns.count), turns.count);
 }
 
-// From cmangos: the maps are updated at the same time, so the server waits for the busiest one. All copies of a dungeon
-// or a battleground count as one map. `rows`: those of PERF_MON_TOTAL.
+/// From cmangos: the maps are updated at the same time, so the server waits for the busiest one. All copies of a
+/// dungeon or a battleground count as one map. `rows`: those of PERF_MON_TOTAL.
 std::string DescribeBusiestMap(std::map<std::string, PerformanceData> const& rows, PerformanceData const& ticks)
 {
     constexpr std::string_view TURN = "PlayerbotAI::UpdateAI ";

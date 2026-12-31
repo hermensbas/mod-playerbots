@@ -13,9 +13,12 @@
 class PaladinPullStrategy : public PullStrategy
 {
 public:
+    /// The strategy "judgement of light" of a bot.
     PaladinPullStrategy(PlayerbotAI* botAI) : PullStrategy(botAI, "judgement of light", "seal of righteousness") {}
 
+    /// With a taunt when it is a tank and the spell is ready.
     std::string GetPullActionName() const override;
+    /// A tank does nothing before it.
     std::string GetPreActionName() const override;
 };
 

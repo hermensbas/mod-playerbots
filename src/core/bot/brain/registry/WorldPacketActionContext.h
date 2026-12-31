@@ -50,6 +50,7 @@ class PlayerbotAI;
 class WorldPacketActionContext : public NamedObjectContext<Action>
 {
 public:
+    /// Fills the list of names.
     WorldPacketActionContext()
     {
         creators["accept invitation"] = &WorldPacketActionContext::accept_invitation;
@@ -115,70 +116,127 @@ public:
     }
 
 private:
+    /// Makes the action "inventory change failure".
     static Action* inventory_change_failure(PlayerbotAI* botAI) { return new InventoryChangeFailureAction(botAI); }
+    /// Makes the action "guild accept".
     static Action* guild_accept(PlayerbotAI* botAI) { return new GuildAcceptAction(botAI); }
+    /// Makes the action "uninvite".
     static Action* uninvite(PlayerbotAI* botAI) { return new UninviteAction(botAI); }
+    /// Makes the action "ready check finished".
     static Action* ready_check_finished(PlayerbotAI* botAI) { return new FinishReadyCheckAction(botAI); }
+    /// Makes the action "ready check".
     static Action* ready_check(PlayerbotAI* botAI) { return new ReadyCheckAction(botAI); }
+    /// Makes the action "accept duel".
     static Action* accept_duel(PlayerbotAI* botAI) { return new AcceptDuelAction(botAI); }
+    /// Makes the action "force rebuff".
     static Action* force_rebuff(PlayerbotAI* botAI) { return new ForceRebuffAction(botAI); }
+    /// Makes the action "ready reply".
     static Action* ready_reply(PlayerbotAI* botAI) { return new ReadyReplyAction(botAI); }
+    /// Makes the action "party command".
     static Action* party_command(PlayerbotAI* botAI) { return new PartyCommandAction(botAI); }
+    /// Makes the action "store loot".
     static Action* store_loot(PlayerbotAI* botAI) { return new StoreLootAction(botAI); }
+    /// Makes the action "accept trade".
     static Action* accept_trade(PlayerbotAI* botAI) { return new TradeStatusAction(botAI); }
+    /// Makes the action "trade status extended".
     static Action* trade_status_extended(PlayerbotAI* botAI) { return new TradeStatusExtendedAction(botAI); }
+    /// Makes the action "remember taxi".
     static Action* remember_taxi(PlayerbotAI* botAI) { return new RememberTaxiAction(botAI); }
+    /// Makes the action "check mount state".
     static Action* check_mount_state(PlayerbotAI* botAI) { return new CheckMountStateAction(botAI); }
+    /// Makes the action "area trigger".
     static Action* area_trigger(PlayerbotAI* botAI) { return new AreaTriggerAction(botAI); }
+    /// Makes the action "reach area trigger".
     static Action* reach_area_trigger(PlayerbotAI* botAI) { return new ReachAreaTriggerAction(botAI); }
+    /// Makes the action "use meeting stone".
     static Action* use_meeting_stone(PlayerbotAI* botAI) { return new UseMeetingStoneAction(botAI); }
+    /// Makes the action "accept resurrect".
     static Action* accept_resurrect(PlayerbotAI* botAI) { return new AcceptResurrectAction(botAI); }
+    /// Makes the action "find corpse".
     static Action* find_corpse(PlayerbotAI* botAI) { return new FindCorpseAction(botAI); }
+    /// Makes the action "auto release".
     static Action* auto_release(PlayerbotAI* botAI) { return new AutoReleaseSpiritAction(botAI); }
+    /// Makes the action "revive from corpse".
     static Action* revive_from_corpse(PlayerbotAI* botAI) { return new ReviveFromCorpseAction(botAI); }
+    /// Makes the action "accept invitation".
     static Action* accept_invitation(PlayerbotAI* botAI) { return new AcceptInvitationAction(botAI); }
+    /// Makes the action "give leader in dungeon".
     static Action* give_leader_in_dungeon(PlayerbotAI* botAI)
     {
         return new GiveLeaderAction(botAI, "I don't know this dungeon, lead the way!");
     }
+    /// Makes the action "buy failed".
     static Action* buy_failed(PlayerbotAI* botAI) { return new BuyFailedAction(botAI); }
+    /// Makes the action "accept summon".
     static Action* accept_summon(PlayerbotAI* botAI) { return new AcceptSummonAction(botAI); }
+    /// Makes the action "tell cannot equip".
     static Action* tell_cannot_equip(PlayerbotAI* botAI) { return new InventoryChangeFailureAction(botAI); }
+    /// Makes the action "self resurrect".
     static Action* self_resurrect(PlayerbotAI* botAI) { return new SelfResurrectAction(botAI); }
+    /// Makes the action "pet".
     static Action* pet(PlayerbotAI* botAI) { return new PetsAction(botAI); }
+    /// Makes the action "equip upgrades packet action".
     static Action* equip_upgrades_packet_action(PlayerbotAI* botAI) { return new EquipUpgradesPacketAction(botAI); }
 
     // quest
+    /// Makes the action "quest update add kill".
     static Action* quest_update_add_kill(PlayerbotAI* botAI) { return new QuestUpdateAddKillAction(botAI); }
+    /// Makes the action "quest update failed".
     static Action* quest_update_failed(PlayerbotAI* botAI) { return new QuestUpdateFailedAction(botAI); }
+    /// Makes the action "quest update failed timer".
     static Action* quest_update_failed_timer(PlayerbotAI* botAI) { return new QuestUpdateFailedTimerAction(botAI); }
+    /// Makes the action "quest update complete".
     static Action* quest_update_complete(PlayerbotAI* botAI) { return new QuestUpdateCompleteAction(botAI); }
+    /// Makes the action "quest item push result".
     static Action* quest_item_push_result(PlayerbotAI* botAI) { return new QuestItemPushResultAction(botAI); }
 
+    /// Makes the action "talk to quest giver".
     static Action* turn_in_quest(PlayerbotAI* botAI) { return new TalkToQuestGiverAction(botAI); }
+    /// Makes the action "accept quest".
     static Action* accept_quest(PlayerbotAI* botAI) { return new AcceptQuestAction(botAI); }
+    /// Makes the action "confirm quest".
     static Action* confirm_quest(PlayerbotAI* botAI) { return new ConfirmQuestAction(botAI); }
+    /// Makes the action "accept all quests".
     static Action* accept_all_quests(PlayerbotAI* botAI) { return new AcceptAllQuestsAction(botAI); }
+    /// Makes the action "accept quest share".
     static Action* accept_quest_share(PlayerbotAI* botAI) { return new AcceptQuestShareAction(botAI); }
+    /// Makes the action "quest details".
     static Action* quest_details(PlayerbotAI* botAI) { return new QuestDetailsAction(botAI); }
+    /// Makes the action "turn in query quest".
     static Action* turn_in_query_quest(PlayerbotAI* botAI) { return new TurnInQueryQuestAction(botAI); }
     // static Action* quest_confirm_accept(PlayerbotAI* botAI) { return new QuestConfirmAcceptAction(botAI); }
 
+    /// Makes the action "loot roll".
     static Action* loot_roll(PlayerbotAI* botAI) { return new LootRollAction(botAI); }
+    /// Makes the action "bg join".
     static Action* bg_join(PlayerbotAI* botAI) { return new BGJoinAction(botAI); }
+    /// Makes the action "bg leave".
     static Action* bg_leave(PlayerbotAI* botAI) { return new BGLeaveAction(botAI); }
+    /// Makes the action "bg status".
     static Action* bg_status(PlayerbotAI* botAI) { return new BGStatusAction(botAI); }
+    /// Makes the action "bg status check".
     static Action* bg_status_check(PlayerbotAI* botAI) { return new BGStatusCheckAction(botAI); }
+    /// Makes the action "bg strategy check".
     static Action* bg_strategy_check(PlayerbotAI* botAI) { return new BGStrategyCheckAction(botAI); }
+    /// Makes the action "arena tactics".
     static Action* arena_tactics(PlayerbotAI* botAI) { return new ArenaTactics(botAI); }
+    /// Makes the action "petition sign".
     static Action* petition_sign(PlayerbotAI* botAI) { return new PetitionSignAction(botAI); }
+    /// Makes the action "lfg teleport".
     static Action* lfg_teleport(PlayerbotAI* botAI) { return new LfgTeleportAction(botAI); }
+    /// Makes the action "lfg boot vote".
     static Action* lfg_boot_vote(PlayerbotAI* botAI) { return new LfgBootVoteAction(botAI); }
+    /// Makes the action "lfg leave".
     static Action* lfg_leave(PlayerbotAI* botAI) { return new LfgLeaveAction(botAI); }
+    /// Makes the action "lfg accept".
     static Action* lfg_accept(PlayerbotAI* botAI) { return new LfgAcceptAction(botAI); }
+    /// Makes the action "lfg role check".
     static Action* lfg_role_check(PlayerbotAI* botAI) { return new LfgRoleCheckAction(botAI); }
+    /// Makes the action "lfg join".
     static Action* lfg_join(PlayerbotAI* botAI) { return new LfgJoinAction(botAI); }
+    /// Makes the action "see spell".
     static Action* see_spell(PlayerbotAI* botAI) { return new SeeSpellAction(botAI); }
+    /// Makes the action "arena team accept".
     static Action* arena_team_accept(PlayerbotAI* botAI) { return new ArenaTeamAcceptAction(botAI); }
 };
 

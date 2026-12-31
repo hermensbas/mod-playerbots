@@ -52,6 +52,7 @@ static const std::vector<Capital> capitals = {
     {AREA_THUNDER_BLUFF, TEAM_HORDE, "Thunder Bluff"}, {AREA_SILVERMOON_CITY, TEAM_HORDE, "Silvermoon"},
     {AREA_SHATTRATH_CITY, TEAM_NEUTRAL, "Shattrath"},  {AREA_DALARAN, TEAM_NEUTRAL, "Dalaran"}};
 
+/// The capital in this zone, or nullptr.
 static Capital const* FindCapitalByZone(uint32 zoneId)
 {
     for (Capital const& capital : capitals)
@@ -229,6 +230,7 @@ WorldPosition::operator bool() const
     return GetPositionX() != 0 || GetPositionY() != 0 || GetPositionZ() != 0;
 }
 
+/// Are the two places the same?
 bool operator==(WorldPosition const& p1, WorldPosition const& p2)
 {
     return p1.GetMapId() == p2.GetMapId() && p2.GetPositionX() == p1.GetPositionX() &&
@@ -236,6 +238,7 @@ bool operator==(WorldPosition const& p1, WorldPosition const& p2)
            p2.GetOrientation() == p1.GetOrientation();
 }
 
+/// Are the two places different?
 bool operator!=(WorldPosition const& p1, WorldPosition const& p2)
 {
     return !(p1 == p2);
@@ -703,9 +706,9 @@ std::vector<WorldPosition> WorldPosition::fromPointsArray(std::vector<G3D::Vecto
 // A single pathfinding attempt from one position to another. Returns pathfinding status and path.
 namespace
 {
-// A path that is planned without a bot needs a source object for PathGenerator. Keep one creature for
-// each map and thread: every Creature::Create takes a GUID from the map, and the map has a fixed number.
-// The creature is never added to the map. It is not deleted, so it cannot outlive a pointer to it.
+/// A path that is planned without a bot needs a source object for PathGenerator. Keep one creature for
+/// each map and thread: every Creature::Create takes a GUID from the map, and the map has a fixed number.
+/// The creature is never added to the map. It is not deleted, so it cannot outlive a pointer to it.
 Creature* GetPathSource(Map* map, WorldPosition const& position)
 {
     thread_local std::unordered_map<Map*, Creature*> sources;
@@ -728,16 +731,16 @@ Creature* GetPathSource(Map* map, WorldPosition const& position)
     return source;
 }
 
-// Route planning uses the path rules of a bot for every source, so a planned route agrees with the path
-// that the bot gets when it moves. Water costs 10 in route planning, as in cmangos
-// (WorldPosition::getPathStepFrom), which also built the imported node graph.
+/// Route planning uses the path rules of a bot for every source, so a planned route agrees with the path
+/// that the bot gets when it moves. Water costs 10 in route planning, as in cmangos
+/// (WorldPosition::getPathStepFrom), which also built the imported node graph.
 void SetRoutePlanningFilter(BotPathGenerator& path)
 {
     path.SetNavTerrainCost(NAV_WATER, 10.0f);
 }
 
-// The links are made one time and then followed by all bots, so their search may take long. With the normal size a link
-// through a mine or over a mountain is missing.
+/// The links are made one time and then followed by all bots, so their search may take long. With the normal size a
+/// link through a mine or over a mountain is missing.
 void UseLargeSearchToGenerate(BotPathGenerator& path)
 {
     if (sTravelNodeMap.IsGenerating())
@@ -746,7 +749,7 @@ void UseLargeSearchToGenerate(BotPathGenerator& path)
     }
 }
 
-// Whether `place` is one of these: the same search from there would follow again.
+/// Whether `place` is one of these: the same search from there would follow again.
 bool IsSamePlace(std::vector<WorldPosition> const& places, WorldPosition const& place)
 {
     constexpr float SAME_PLACE = 1.0f;
@@ -1547,7 +1550,7 @@ void TravelMgr::Init()
 
 namespace
 {
-// The phases that a spell gives in the area where it works, or 0.
+/// The phases that a spell gives in the area where it works, or 0.
 uint32 GetPhaseOf(SpellArea const& spellArea)
 {
     SpellInfo const* spellInfo = spellArea.autocast ? sSpellMgr->GetSpellInfo(spellArea.spellId) : nullptr;
@@ -1568,6 +1571,7 @@ uint32 GetPhaseOf(SpellArea const& spellArea)
     return phaseMask;
 }
 
+/// Has this area more than one phase?
 bool HasPhases(uint32 areaId)
 {
     SpellAreaForAreaMapBounds const bounds = sSpellMgr->GetSpellAreaForAreaMapBounds(areaId);
@@ -2231,7 +2235,7 @@ WorldPosition TravelMgr::GetRandomCreaturePlace(uint32 areaId) const
     return spawn ? WorldPosition(spawn->mapid, spawn->posX, spawn->posY, spawn->posZ) : WorldPosition();
 }
 
-// From cmangos (TravelDestinationPurpose::Boss), without those that belong to the Alliance or the Horde.
+/// From cmangos (TravelDestinationPurpose::Boss), without those that belong to the Alliance or the Horde.
 static bool IsBoss(CreatureTemplate const* creature)
 {
     FactionTemplateEntry const* faction = sFactionTemplateStore.LookupEntry(creature->faction);
@@ -2241,8 +2245,8 @@ static bool IsBoss(CreatureTemplate const* creature)
             creature->rank == CREATURE_ELITE_WORLDBOSS || creature->rank == CREATURE_ELITE_RARE);
 }
 
-// Where a bot arrives at an innkeeper or a flight master. In the inn of Valgarde the floor in front of the innkeeper is
-// a hall below it, and the walking map has no way out of there: then it is the place of the innkeeper itself.
+/// Where a bot arrives at an innkeeper or a flight master. In the inn of Valgarde the floor in front of the innkeeper
+/// is a hall below it, and the walking map has no way out of there: then it is the place of the innkeeper itself.
 static WorldPosition GetPlaceInFront(Map const* map, CreatureData const& npc)
 {
     constexpr float DISTANCE = 5.0f;
@@ -2847,7 +2851,7 @@ void TravelMgr::PrepareVendorPlaces()
 
 namespace
 {
-// Spawns tagged for a positive game event sit in the upper half of these lists.
+/// Spawns tagged for a positive game event sit in the upper half of these lists.
 std::unordered_set<ObjectGuid::LowType> GetEventSpawns(auto const& eventGuids)
 {
     std::unordered_set<ObjectGuid::LowType> eventSpawns;

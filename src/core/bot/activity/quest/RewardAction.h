@@ -16,11 +16,14 @@ class Object;
 class RewardAction : public InventoryAction
 {
 public:
+    /// The action "reward" of a bot.
     RewardAction(PlayerbotAI* botAI) : InventoryAction(botAI, "reward") {}
 
+    /// Takes the item in the link as reward, from the quest giver near the bot or its player.
     bool Execute(Event event) override;
 
 private:
+    /// Hands in the quest that has this item as reward. False when this creature has none.
     bool Reward(uint32 itemId, Object* pNpc);
 };
 

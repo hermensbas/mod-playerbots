@@ -15,8 +15,10 @@ class PlayerbotAI;
 class PetitionSignAction : public Action
 {
 public:
+    /// The action "petition sign" of a bot.
     PetitionSignAction(PlayerbotAI* botAI) : Action(botAI, "petition sign") {}
 
+    /// Signs it, when it has no guild or team yet and likes the size.
     bool Execute(Event event) override;
 };
 

@@ -18,11 +18,15 @@ class WorldPosition;
 class SeeSpellAction : public MovementAction
 {
 public:
+    /// Its name is "see spell", unless a class that builds on it gives another one.
     SeeSpellAction(PlayerbotAI* botAI, std::string const name = "see spell") : MovementAction(botAI, name) {}
 
+    /// Reads the packet: where the spell was cast, and what it means now.
     bool Execute(Event event) override;
 
+    /// Goes there. `inFormation`: each bot to its own place in the formation.
     virtual bool MoveToSpell(WorldPosition& spellPosition, bool inFormation = true);
+    /// Moves the place to where this bot stands in the formation.
     void SetFormationOffset(WorldPosition& spellPosition);
 
 private:

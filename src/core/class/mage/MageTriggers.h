@@ -20,6 +20,7 @@
 class ArcaneIntellectOnPartyTrigger : public BuffOnPartyTrigger
 {
 public:
+    /// The trigger for "arcane intellect".
     ArcaneIntellectOnPartyTrigger(PlayerbotAI* botAI)
         : BuffOnPartyTrigger(botAI, "arcane intellect", 8 * IN_MILLISECONDS)
     {
@@ -30,7 +31,9 @@ public:
 class ArcaneIntellectTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "arcane intellect".
     ArcaneIntellectTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "arcane intellect", 8 * IN_MILLISECONDS) {}
+    /// Yes when both are gone.
     bool IsActive() override;
 };
 
@@ -38,7 +41,9 @@ public:
 class MageArmorTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "mage armor".
     MageArmorTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "mage armor", 10 * IN_MILLISECONDS) {}
+    /// Yes when it has none.
     bool IsActive() override;
 };
 
@@ -46,7 +51,9 @@ public:
 class MoltenArmorTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "molten armor".
     MoltenArmorTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "molten armor", 10 * IN_MILLISECONDS) {}
+    /// Yes when it has none.
     bool IsActive() override;
 };
 
@@ -54,7 +61,9 @@ public:
 class NoFocusMagicTrigger : public Trigger
 {
 public:
+    /// The trigger "no focus magic" of a bot.
     NoFocusMagicTrigger(PlayerbotAI* botAI) : Trigger(botAI, "no focus magic") {}
+    /// Yes in a group, when nobody has it from this mage.
     bool IsActive() override;
 };
 
@@ -62,7 +71,9 @@ public:
 class NoManaGemTrigger : public Trigger
 {
 public:
+    /// The trigger "no mana gem" of a bot.
     NoManaGemTrigger(PlayerbotAI* botAI) : Trigger(botAI, "no mana gem") {}
+    /// Yes when there is none in its bags.
     bool IsActive() override;
 };
 
@@ -70,7 +81,9 @@ public:
 class BlinkTrigger : public Trigger
 {
 public:
+    /// The trigger "blink" of a bot.
     BlinkTrigger(PlayerbotAI* botAI) : Trigger(botAI, "blink", 2) {}
+    /// Yes for both.
     bool IsActive() override { return bot->HasRootAura() || bot->HasStunAura(); }
 };
 
@@ -78,6 +91,7 @@ public:
 class FireWardTrigger : public DeflectSpellTrigger
 {
 public:
+    /// The trigger for "fire ward".
     FireWardTrigger(PlayerbotAI* botAI) : DeflectSpellTrigger(botAI, "fire ward") {}
 };
 
@@ -85,6 +99,7 @@ public:
 class FrostWardTrigger : public DeflectSpellTrigger
 {
 public:
+    /// The trigger for "frost ward".
     FrostWardTrigger(PlayerbotAI* botAI) : DeflectSpellTrigger(botAI, "frost ward") {}
 };
 
@@ -94,6 +109,7 @@ public:
 class HotStreakTrigger : public HasAuraTrigger
 {
 public:
+    /// The trigger for "hot streak".
     HotStreakTrigger(PlayerbotAI* botAI) : HasAuraTrigger(botAI, "hot streak") {}
 };
 
@@ -101,6 +117,7 @@ public:
 class FirestarterTrigger : public HasAuraTrigger
 {
 public:
+    /// The trigger for "firestarter".
     FirestarterTrigger(PlayerbotAI* botAI) : HasAuraTrigger(botAI, "firestarter") {}
 };
 
@@ -108,6 +125,7 @@ public:
 class MissileBarrageTrigger : public HasAuraTrigger
 {
 public:
+    /// The trigger for "missile barrage".
     MissileBarrageTrigger(PlayerbotAI* botAI) : HasAuraTrigger(botAI, "missile barrage") {}
 };
 
@@ -115,6 +133,7 @@ public:
 class ArcaneBlastStackTrigger : public HasAuraStackTrigger
 {
 public:
+    /// The trigger for "arcane blast".
     ArcaneBlastStackTrigger(PlayerbotAI* botAI) : HasAuraStackTrigger(botAI, "arcane blast", 4, 1) {}
 };
 
@@ -122,6 +141,7 @@ public:
 class ArcaneBlast4StacksAndMissileBarrageTrigger : public TwoTriggers
 {
 public:
+    /// The trigger "arcane blast stack" of a bot.
     ArcaneBlast4StacksAndMissileBarrageTrigger(PlayerbotAI* botAI)
         : TwoTriggers(botAI, "arcane blast stack", "missile barrage")
     {
@@ -132,6 +152,7 @@ public:
 class CombustionTrigger : public BoostTrigger
 {
 public:
+    /// The trigger "combustion" of a bot.
     CombustionTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "combustion") {}
 };
 
@@ -139,6 +160,7 @@ public:
 class IcyVeinsCooldownTrigger : public SpellCooldownTrigger
 {
 public:
+    /// The trigger for "icy veins".
     IcyVeinsCooldownTrigger(PlayerbotAI* botAI) : SpellCooldownTrigger(botAI, "icy veins") {}
 };
 
@@ -146,8 +168,10 @@ public:
 class DeepFreezeCooldownTrigger : public SpellCooldownTrigger
 {
 public:
+    /// The trigger for "deep freeze".
     DeepFreezeCooldownTrigger(PlayerbotAI* botAI) : SpellCooldownTrigger(botAI, "deep freeze") {}
 
+    /// Yes for both.
     bool IsActive() override;
 };
 
@@ -155,6 +179,7 @@ public:
 class ColdSnapTrigger : public TwoTriggers
 {
 public:
+    /// The trigger "icy veins on cd" of a bot.
     ColdSnapTrigger(PlayerbotAI* botAI) : TwoTriggers(botAI, "icy veins on cd", "deep freeze on cd") {}
 };
 
@@ -162,6 +187,7 @@ public:
 class MirrorImageTrigger : public BoostTrigger
 {
 public:
+    /// The trigger "mirror image" of a bot.
     MirrorImageTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "mirror image") {}
 };
 
@@ -169,6 +195,7 @@ public:
 class IcyVeinsTrigger : public BoostTrigger
 {
 public:
+    /// The trigger "icy veins" of a bot.
     IcyVeinsTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "icy veins") {}
 };
 
@@ -176,12 +203,14 @@ public:
 class ArcanePowerTrigger : public BoostTrigger
 {
 public:
+    /// The trigger "arcane power" of a bot.
     ArcanePowerTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "arcane power") {}
 };
 /// The fight is hard enough for Presence of Mind.
 class PresenceOfMindTrigger : public BoostTrigger
 {
 public:
+    /// The trigger "presence of mind" of a bot.
     PresenceOfMindTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "presence of mind") {}
 };
 
@@ -191,6 +220,7 @@ public:
 class PolymorphTrigger : public HasCcTargetTrigger
 {
 public:
+    /// The trigger "polymorph" of a bot.
     PolymorphTrigger(PlayerbotAI* botAI) : HasCcTargetTrigger(botAI, "polymorph") {}
 };
 
@@ -198,6 +228,7 @@ public:
 class RemoveCurseTrigger : public NeedCureTrigger
 {
 public:
+    /// The trigger "remove curse" of a bot.
     RemoveCurseTrigger(PlayerbotAI* botAI) : NeedCureTrigger(botAI, "remove curse", DISPEL_CURSE) {}
 };
 
@@ -205,6 +236,7 @@ public:
 class PartyMemberRemoveCurseTrigger : public PartyMemberNeedCureTrigger
 {
 public:
+    /// The trigger "remove curse" of a bot.
     PartyMemberRemoveCurseTrigger(PlayerbotAI* botAI) : PartyMemberNeedCureTrigger(botAI, "remove curse", DISPEL_CURSE)
     {
     }
@@ -214,6 +246,7 @@ public:
 class SpellstealTrigger : public TargetAuraDispelTrigger
 {
 public:
+    /// The trigger for "spellsteal".
     SpellstealTrigger(PlayerbotAI* botAI) : TargetAuraDispelTrigger(botAI, "spellsteal", DISPEL_MAGIC) {}
 };
 
@@ -221,6 +254,7 @@ public:
 class CounterspellEnemyHealerTrigger : public InterruptEnemyHealerTrigger
 {
 public:
+    /// The trigger for "counterspell".
     CounterspellEnemyHealerTrigger(PlayerbotAI* botAI) : InterruptEnemyHealerTrigger(botAI, "counterspell") {}
 };
 
@@ -228,6 +262,7 @@ public:
 class CounterspellInterruptSpellTrigger : public InterruptSpellTrigger
 {
 public:
+    /// The trigger for "counterspell".
     CounterspellInterruptSpellTrigger(PlayerbotAI* botAI) : InterruptSpellTrigger(botAI, "counterspell") {}
 };
 
@@ -237,7 +272,9 @@ public:
 class LivingBombTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "living bomb".
     LivingBombTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "living bomb", 1, true) {}
+    /// Yes when it is gone, also when the enemy dies soon.
     bool IsActive() override { return BuffTrigger::IsActive(); }
 };
 
@@ -245,7 +282,9 @@ public:
 class LivingBombOnAttackersTrigger : public DebuffOnAttackerTrigger
 {
 public:
+    /// The trigger for "living bomb".
     LivingBombOnAttackersTrigger(PlayerbotAI* botAI) : DebuffOnAttackerTrigger(botAI, "living bomb", true) {}
+    /// Yes when it is gone, also when the attacker dies soon.
     bool IsActive() override { return BuffTrigger::IsActive(); }
 };
 
@@ -253,7 +292,9 @@ public:
 class ImprovedScorchTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "improved scorch".
     ImprovedScorchTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "improved scorch", 1, true, 0.5f) {}
+    /// Yes when neither this debuff nor something like it is there.
     bool IsActive() override;
 };
 
@@ -261,6 +302,7 @@ public:
 class FingersOfFrostTrigger : public HasAuraTrigger
 {
 public:
+    /// The trigger for "fingers of frost".
     FingersOfFrostTrigger(PlayerbotAI* botAI) : HasAuraTrigger(botAI, "fingers of frost") {}
 };
 
@@ -268,6 +310,7 @@ public:
 class BrainFreezeTrigger : public HasAuraTrigger
 {
 public:
+    /// The trigger for "fireball!".
     BrainFreezeTrigger(PlayerbotAI* botAI) : HasAuraTrigger(botAI, "fireball!") {}
 };
 
@@ -275,7 +318,9 @@ public:
 class FrostNovaOnTargetTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "frost nova".
     FrostNovaOnTargetTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "frost nova", 1, false) {}
+    /// Yes when it is so.
     bool IsActive() override;
 };
 
@@ -283,7 +328,9 @@ public:
 class FrostbiteOnTargetTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "frostbite".
     FrostbiteOnTargetTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "frostbite", 1, false) {}
+    /// Yes when it is so.
     bool IsActive() override;
 };
 
@@ -291,10 +338,12 @@ public:
 class FlamestrikeNearbyTrigger : public Trigger
 {
 public:
+    /// `radius`: how near.
     FlamestrikeNearbyTrigger(PlayerbotAI* botAI, float radius = 30.0f)
         : Trigger(botAI, "flamestrike nearby"), radius(radius)
     {
     }
+    /// Yes when one burns there.
     bool IsActive() override;
 
 protected:
@@ -306,6 +355,7 @@ protected:
 class FlamestrikeBlizzardTrigger : public TwoTriggers
 {
 public:
+    /// The trigger "flamestrike nearby" of a bot.
     FlamestrikeBlizzardTrigger(PlayerbotAI* botAI) : TwoTriggers(botAI, "flamestrike nearby", "medium aoe") {}
 };
 
@@ -313,11 +363,13 @@ public:
 class BlizzardChannelCheckTrigger : public Trigger
 {
 public:
+    /// `minEnemies`: from how many on it is worth it.
     BlizzardChannelCheckTrigger(PlayerbotAI* botAI, uint32 minEnemies = 2)
         : Trigger(botAI, "blizzard channel check"), minEnemies(minEnemies)
     {
     }
 
+    /// Yes when there are fewer.
     bool IsActive() override;
 
 protected:
@@ -329,7 +381,9 @@ protected:
 class BlastWaveOffCdTrigger : public SpellNoCooldownTrigger
 {
 public:
+    /// The trigger for "blast wave".
     BlastWaveOffCdTrigger(PlayerbotAI* botAI) : SpellNoCooldownTrigger(botAI, "blast wave") {}
+    /// Yes when both are so.
     bool IsActive() override;
 };
 
@@ -337,6 +391,7 @@ public:
 class BlastWaveOffCdTriggerAndMediumAoeTrigger : public TwoTriggers
 {
 public:
+    /// The trigger "blast wave off cd" of a bot.
     BlastWaveOffCdTriggerAndMediumAoeTrigger(PlayerbotAI* botAI) : TwoTriggers(botAI, "blast wave off cd", "medium aoe")
     {
     }
@@ -346,8 +401,10 @@ public:
 class NoFirestarterStrategyTrigger : public Trigger
 {
 public:
+    /// The trigger "no firestarter strategy" of a bot.
     NoFirestarterStrategyTrigger(PlayerbotAI* botAI) : Trigger(botAI, "no firestarter strategy") {}
 
+    /// Yes when the strategy is off or cannot work.
     bool IsActive() override;
 };
 
@@ -355,6 +412,7 @@ public:
 class EnemyIsCloseAndNoFirestarterStrategyTrigger : public TwoTriggers
 {
 public:
+    /// The trigger "enemy is close" of a bot.
     EnemyIsCloseAndNoFirestarterStrategyTrigger(PlayerbotAI* botAI)
         : TwoTriggers(botAI, "enemy is close", "no firestarter strategy")
     {
@@ -365,6 +423,7 @@ public:
 class EnemyTooCloseForSpellAndNoFirestarterStrategyTrigger : public TwoTriggers
 {
 public:
+    /// The trigger "enemy too close for spell" of a bot.
     EnemyTooCloseForSpellAndNoFirestarterStrategyTrigger(PlayerbotAI* botAI)
         : TwoTriggers(botAI, "enemy too close for spell", "no firestarter strategy")
     {

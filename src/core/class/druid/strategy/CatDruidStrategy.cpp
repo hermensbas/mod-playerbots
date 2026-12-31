@@ -11,6 +11,7 @@
 class CatDruidStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     CatDruidStrategyActionNodeFactory()
     {
         creators["feral charge - cat"] = &feral_charge_cat;
@@ -22,6 +23,7 @@ public:
     }
 
 private:
+    /// How to do "feral charge - cat": "reach melee" when it is not possible.
     static ActionNode* feral_charge_cat([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("feral charge - cat",
@@ -30,6 +32,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "cat form": first "caster form", "bear form" when it is not possible.
     static ActionNode* cat_form([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("cat form",
@@ -38,6 +41,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "claw": "melee" when it is not possible.
     static ActionNode* claw([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("claw",
@@ -46,6 +50,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "ravage": "pounce" when it is not possible.
     static ActionNode* ravage([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("ravage",
@@ -54,6 +59,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "pounce": "shred" when it is not possible.
     static ActionNode* pounce([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("pounce",
@@ -62,6 +68,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "prowl": first "cat form".
     static ActionNode* prowl([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("prowl",
@@ -132,6 +139,7 @@ void CatDruidStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 class CatOffhealStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     CatOffhealStrategyActionNodeFactory()
     {
         creators["healing touch on party"] = &healing_touch_on_party;
@@ -140,7 +148,8 @@ public:
     }
 
 private:
-    // P: shift to caster form before casting   C: shift back to cat form afterwards
+    /// How to do "healing touch on party": first "caster form", "cat form" after it.
+    /// P: shift to caster form before casting   C: shift back to cat form afterwards
     static ActionNode* healing_touch_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("healing touch on party",
@@ -149,6 +158,7 @@ private:
                               /*C*/ {NextAction("cat form")});
     }
 
+    /// How to do "regrowth on party": first "caster form", "cat form" after it.
     static ActionNode* regrowth_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("regrowth on party",
@@ -157,6 +167,7 @@ private:
                               /*C*/ {NextAction("cat form")});
     }
 
+    /// How to do "rejuvenation on party": first "caster form", "cat form" after it.
     static ActionNode* rejuvenation_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("rejuvenation on party",

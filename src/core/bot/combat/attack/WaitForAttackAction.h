@@ -24,11 +24,13 @@ class PlayerbotAI;
 class WaitForAttackKeepSafeDistanceAction : public MovementAction
 {
 public:
+    /// The action "wait for attack keep safe distance" of a bot.
     WaitForAttackKeepSafeDistanceAction(PlayerbotAI* botAI)
         : MovementAction(botAI, "wait for attack keep safe distance")
     {
     }
 
+    /// Walks to a place that is far enough away, but not too far.
     bool Execute(Event event) override;
 };
 
@@ -36,8 +38,10 @@ public:
 class SetWaitForAttackTimeAction : public Action
 {
 public:
+    /// The action "wait for attack time" of a bot.
     SetWaitForAttackTimeAction(PlayerbotAI* botAI) : Action(botAI, "wait for attack time") {}
 
+    /// Remembers the time, and tells it.
     bool Execute(Event event) override;
 };
 

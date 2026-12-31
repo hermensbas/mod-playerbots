@@ -13,8 +13,10 @@
 class FindBuffVisitor : public IterateItemsVisitor
 {
 public:
+    /// `bot`: who should use the items.
     FindBuffVisitor(Player* bot) : IterateItemsVisitor(), bot(bot) {}
 
+    /// Keeps the item when it gives a buff.
     bool Visit(Item* item) override
     {
         if (bot->CanUseItem(item->GetTemplate()) != EQUIP_ERR_OK)

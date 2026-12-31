@@ -16,10 +16,14 @@ class PlayerbotAI;
 class AfflictionWarlockStrategy : public GenericWarlockStrategy
 {
 public:
+    /// The strategy of a bot.
     AfflictionWarlockStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "affli".
     std::string const getName() override { return "affli"; }
+    /// What it does when nothing else is needed.
     std::vector<NextAction> getDefaultActions() override;
 };
 

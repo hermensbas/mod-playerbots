@@ -15,8 +15,10 @@ class PlayerbotAI;
 class TellMasterAction : public Action
 {
 public:
+    /// `text`: what the bot says.
     TellMasterAction(PlayerbotAI* botAI, std::string const text) : Action(botAI, "tell master"), text(text) {}
 
+    /// Says it.
     bool Execute(Event event) override;
 
 private:
@@ -27,9 +29,12 @@ private:
 class OutOfReactRangeAction : public MovementAction
 {
 public:
+    /// The action "tell out of react range" of a bot.
     OutOfReactRangeAction(PlayerbotAI* botAI) : MovementAction(botAI, "tell out of react range") {}
 
+    /// Says it.
     bool Execute(Event event) override;
+    /// Yes when it could follow, and its player is far away.
     bool isUseful() override;
 };
 

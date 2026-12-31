@@ -22,8 +22,10 @@
 class PullStartTrigger : public Trigger
 {
 public:
+    /// Its name is "pull start", unless a class that builds on it gives another one.
     PullStartTrigger(PlayerbotAI* botAI, std::string const name = "pull start") : Trigger(botAI, name) {}
 
+    /// Yes when an order for a pull waits.
     bool IsActive() override;
 };
 
@@ -31,8 +33,10 @@ public:
 class PullEndTrigger : public Trigger
 {
 public:
+    /// Its name is "pull end", unless a class that builds on it gives another one.
     PullEndTrigger(PlayerbotAI* botAI, std::string const name = "pull end") : Trigger(botAI, name) {}
 
+    /// Yes when the enemy is gone or here, or it takes too long.
     bool IsActive() override;
 };
 
@@ -40,8 +44,10 @@ public:
 class ReturnToPullPositionTrigger : public Trigger
 {
 public:
+    /// The trigger "return to pull position" of a bot.
     ReturnToPullPositionTrigger(PlayerbotAI* botAI) : Trigger(botAI, "return to pull position") {}
 
+    /// Yes with "pull back", when the enemy fights and the bot is away from its place.
     bool IsActive() override;
 };
 

@@ -21,6 +21,7 @@ struct AbObjective
 class AbObjectiveValue : public ManualSetValue<AbObjective>
 {
 public:
+    /// The value of a bot.
     AbObjectiveValue(PlayerbotAI* botAI) : ManualSetValue<AbObjective>(botAI, {}, "ab objective") {}
 };
 

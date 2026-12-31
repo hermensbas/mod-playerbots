@@ -33,6 +33,7 @@ std::map<uint8, std::string> ChatHelper::classes;
 std::map<uint8, std::string> ChatHelper::races;
 std::map<uint8, std::map<uint8, std::string> > ChatHelper::specs;
 
+/// Does one of the words in the map stand in the text?
 template <class T>
 static bool substrContainsInMap(std::string const searchTerm, std::map<std::string, T> searchIn)
 {
@@ -474,6 +475,7 @@ std::string ChatHelper::EncodeRecipeBits(std::vector<bool> const& known)
     return out;
 }
 
+/// The link that shows the recipes of a profession.
 static std::string FormatTradeSkillLink(SpellInfo const* tradeSpell, uint16 skillValue, uint16 maxSkillValue,
                                         ObjectGuid owner, std::string const& recipes)
 {
@@ -917,6 +919,7 @@ void ChatHelper::eraseAllSubStr(std::string& mainStr, std::string const toErase)
     }
 }
 
+/// All numbers that stand behind this prefix in the links of a text.
 std::set<uint32> extractGeneric(std::string_view text, std::string_view prefix)
 {
     std::set<uint32_t> ids;

@@ -16,6 +16,7 @@ class PlayerbotAI;
 class KickInterruptSpellTrigger : public InterruptSpellTrigger
 {
 public:
+    /// The trigger for "kick".
     KickInterruptSpellTrigger(PlayerbotAI* botAI) : InterruptSpellTrigger(botAI, "kick") {}
 };
 
@@ -23,7 +24,9 @@ public:
 class DismantleTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "dismantle".
     DismantleTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "dismantle") {}
+    /// Yes when the enemy has a weapon and the rogue is hurt.
     bool IsActive() override;
 };
 
@@ -31,6 +34,7 @@ public:
 class CloakOfShadowsTrigger : public NeedCureTrigger
 {
 public:
+    /// The trigger "cloak of shadows" of a bot.
     CloakOfShadowsTrigger(PlayerbotAI* botAI) : NeedCureTrigger(botAI, "cloak of shadows", DISPEL_MAGIC) {}
 };
 
@@ -38,8 +42,10 @@ public:
 class SliceAndDiceTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "slice and dice".
     SliceAndDiceTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "slice and dice") {}
 
+    /// Yes when both are so.
     bool IsActive() override;
 };
 
@@ -49,6 +55,7 @@ constexpr int32 HFB_REFRESH_EARLY_MS = 5 * IN_MILLISECONDS;
 class HungerForBloodTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "hunger for blood".
     HungerForBloodTrigger(PlayerbotAI* botAI)
         : BuffTrigger(botAI, "hunger for blood", 1, false, true, HFB_REFRESH_EARLY_MS)
     {
@@ -59,7 +66,9 @@ public:
 class RuptureForHungerTrigger : public Trigger
 {
 public:
+    /// The trigger "rupture for hunger" of a bot.
     RuptureForHungerTrigger(PlayerbotAI* botAI) : Trigger(botAI, "rupture for hunger", 1) {}
+    /// Yes with the talent and a few combo points.
     bool IsActive() override;
 };
 
@@ -67,6 +76,7 @@ public:
 class AdrenalineRushTrigger : public BoostTrigger
 {
 public:
+    /// The trigger "adrenaline rush" of a bot.
     AdrenalineRushTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "adrenaline rush") {}
 
     // bool isPossible();
@@ -76,6 +86,7 @@ public:
 class BladeFlurryTrigger : public BoostTrigger
 {
 public:
+    /// The trigger "blade flurry" of a bot.
     BladeFlurryTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "blade flurry") {}
 };
 
@@ -83,7 +94,9 @@ public:
 class ShadowDanceTrigger : public BoostTrigger
 {
 public:
+    /// The trigger "shadow dance" of a bot.
     ShadowDanceTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "shadow dance") {}
+    /// Yes when both are there.
     bool IsActive() override;
 };
 
@@ -91,7 +104,9 @@ public:
 class PremeditationTrigger : public SpellCanBeCastTrigger
 {
 public:
+    /// The trigger for "premeditation".
     PremeditationTrigger(PlayerbotAI* botAI) : SpellCanBeCastTrigger(botAI, "premeditation") {}
+    /// Yes when the enemy is near and there are few points.
     bool IsActive() override;
 };
 
@@ -99,7 +114,9 @@ public:
 class PreparationTrigger : public Trigger
 {
 public:
+    /// The trigger "preparation" of a bot.
     PreparationTrigger(PlayerbotAI* botAI) : Trigger(botAI, "preparation") {}
+    /// Yes when the rogue is nearly dead and Evasion is not ready.
     bool IsActive() override;
 };
 
@@ -107,11 +124,13 @@ public:
 class StunPlayerTrigger : public SpellCanBeCastTrigger
 {
 public:
+    /// `comboPoints`: how many it needs for the spell.
     StunPlayerTrigger(PlayerbotAI* botAI, std::string const spell, uint8 comboPoints)
         : SpellCanBeCastTrigger(botAI, spell), _comboPoints(comboPoints)
     {
     }
 
+    /// Yes against such a player, with enough points.
     bool IsActive() override;
 
 private:
@@ -122,6 +141,7 @@ private:
 class RiposteAvailableTrigger : public SpellCanBeCastTrigger
 {
 public:
+    /// The trigger for "riposte".
     RiposteAvailableTrigger(PlayerbotAI* botAI) : SpellCanBeCastTrigger(botAI, "riposte") {}
 };
 
@@ -129,7 +149,9 @@ public:
 class ExposeArmorTrigger : public DebuffTrigger
 {
 public:
+    /// The trigger for "expose armor".
     ExposeArmorTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "expose armor") {}
+    /// Yes when none of them is there.
     virtual bool IsActive() override;
 };
 
@@ -137,6 +159,7 @@ public:
 class KickInterruptEnemyHealerSpellTrigger : public InterruptEnemyHealerTrigger
 {
 public:
+    /// The trigger for "kick".
     KickInterruptEnemyHealerSpellTrigger(PlayerbotAI* botAI) : InterruptEnemyHealerTrigger(botAI, "kick") {}
 };
 
@@ -144,6 +167,7 @@ public:
 class NoStealthTrigger : public HasNoAuraTrigger
 {
 public:
+    /// The trigger for "stealth".
     NoStealthTrigger(PlayerbotAI* botAI) : HasNoAuraTrigger(botAI, "stealth") {}
 };
 
@@ -151,8 +175,10 @@ public:
 class UnstealthTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "stealth".
     UnstealthTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "stealth", 3) {}
 
+    /// Yes when nothing attacks and its player walks on.
     bool IsActive() override;
 };
 
@@ -160,8 +186,10 @@ public:
 class StealthTrigger : public Trigger
 {
 public:
+    /// The trigger "stealth" of a bot.
     StealthTrigger(PlayerbotAI* botAI) : Trigger(botAI, "stealth") {}
 
+    /// Yes when it is ready and an enemy is near enough.
     bool IsActive() override;
 };
 
@@ -169,8 +197,10 @@ public:
 class DeadlyThrowTrigger : public SpellCanBeCastTrigger
 {
 public:
+    /// The trigger for "deadly throw".
     DeadlyThrowTrigger(PlayerbotAI* botAI) : SpellCanBeCastTrigger(botAI, "deadly throw") {}
 
+    /// Yes when it runs and is not slow yet.
     bool IsActive() override;
 };
 
@@ -179,8 +209,10 @@ public:
 class ShivTrigger : public SpellCanBeCastTrigger
 {
 public:
+    /// The trigger for "shiv".
     ShivTrigger(PlayerbotAI* botAI) : SpellCanBeCastTrigger(botAI, "shiv") {}
 
+    /// Yes when it is time for the poison.
     bool IsActive() override;
 };
 
@@ -188,8 +220,10 @@ public:
 class GougeOnAttackerTrigger : public Trigger
 {
 public:
+    /// The trigger "gouge on attacker" of a bot.
     GougeOnAttackerTrigger(PlayerbotAI* botAI) : Trigger(botAI, "gouge on attacker") {}
 
+    /// Yes when both are so.
     bool IsActive() override;
 };
 
@@ -197,8 +231,10 @@ public:
 class SapTrigger : public HasCcTargetTrigger
 {
 public:
+    /// The trigger "sap" of a bot.
     SapTrigger(PlayerbotAI* botAI) : HasCcTargetTrigger(botAI, "sap") {}
 
+    /// Yes when it knows the spell and does not fight.
     bool IsPossible();
 };
 
@@ -206,9 +242,12 @@ public:
 class SprintTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "sprint".
     SprintTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "sprint", 3) {}
 
+    /// Yes when it knows the spell.
     bool IsPossible();
+    /// Yes when it is ready and the enemy is far enough away.
     bool IsActive() override;
 };
 
@@ -216,7 +255,9 @@ public:
 class MainHandWeaponNoEnchantTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "main hand".
     MainHandWeaponNoEnchantTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "main hand", 1) {}
+    /// Yes when there is none.
     virtual bool IsActive();
 };
 
@@ -224,7 +265,9 @@ public:
 class OffHandWeaponNoEnchantTrigger : public BuffTrigger
 {
 public:
+    /// The trigger for "off hand".
     OffHandWeaponNoEnchantTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "off hand", 1) {}
+    /// Yes when it is so.
     virtual bool IsActive();
 };
 
@@ -232,8 +275,10 @@ public:
 class LockpickTargetTrigger : public Trigger
 {
 public:
+    /// The trigger "lockpick target" of a bot.
     LockpickTargetTrigger(PlayerbotAI* botAI) : Trigger(botAI, "lockpick target") {}
 
+    /// Yes while there is such a lock.
     bool IsActive() override;
 };
 

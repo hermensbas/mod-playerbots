@@ -19,6 +19,7 @@
 #include "ServerFacade.h"
 #include <algorithm>
 
+/// The last `sep` in the text that is not inside of a link.
 size_t FindLastSeparator(std::string const text, std::string const sep)
 {
     size_t pos = text.rfind(sep);
@@ -37,6 +38,7 @@ size_t FindLastSeparator(std::string const text, std::string const sep)
     return pos;
 }
 
+/// Takes the spaces at the beginning away.
 static inline void ltrim(std::string& s)
 {
     s.erase(s.begin(), std::find_if(s.begin(), s.end(), [](unsigned char ch) { return !std::isspace(ch); }));

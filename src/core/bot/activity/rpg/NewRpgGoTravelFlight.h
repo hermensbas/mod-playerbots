@@ -13,7 +13,9 @@
 class NewRpgGoTravelFlightAction : public NewRpgBaseAction
 {
 public:
+    /// The action "new rpg go travel flight" of a bot.
     NewRpgGoTravelFlightAction(PlayerbotAI* botAI) : NewRpgBaseAction(botAI, "new rpg go travel flight") {}
+    /// Goes to the flight master, and waits until the flight is over.
     bool Execute(Event event) override;
 
 protected:

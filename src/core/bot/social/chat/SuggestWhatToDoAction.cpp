@@ -99,6 +99,7 @@ LevelsByName const INSTANCES = {
     {"Halls of Reflection", 80},
 };
 
+/// The names that fit to this level.
 std::vector<std::string> GetNamesForLevel(LevelsByName const& levels, uint8 level)
 {
     std::vector<std::string> names;
@@ -113,7 +114,7 @@ std::vector<std::string> GetNamesForLevel(LevelsByName const& levels, uint8 leve
     return names;
 }
 
-// What the recipes of all professions need. What more recipes need is more often in it.
+/// What the recipes of all professions need. What more recipes need is more often in it.
 std::vector<uint32> const& GetCraftingReagents()
 {
     static std::vector<uint32> const reagents = []
@@ -265,8 +266,10 @@ void SuggestWhatToDoAction::thunderfury()
 class FindTradeItemsVisitor : public IterateItemsVisitor
 {
 public:
+    /// `quality`: only of this quality.
     FindTradeItemsVisitor(uint32 quality) : IterateItemsVisitor(), quality(quality) {}
 
+    /// Counts the item when it fits.
     bool Visit(Item* item) override
     {
         ItemTemplate const* proto = item->GetTemplate();

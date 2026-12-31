@@ -22,6 +22,7 @@ static constexpr uint32 SPELL_RIGHTEOUS_FURY = 25780;
 
 static constexpr uint32 HOLY_SHIELD_REFRESH_MS = 2000;
 
+/// Has the target one of these spells from this paladin?
 inline bool HasHandFromCaster(Unit* target, Unit* caster, std::initializer_list<uint32> spellIds)
 {
     if (!target || !caster)
@@ -40,6 +41,7 @@ inline bool HasHandFromCaster(Unit* target, Unit* caster, std::initializer_list<
     return false;
 }
 
+/// Has the target any hand from this paladin? Only one at a time works.
 inline bool HasAnyPaladinHandFromCaster(Unit* target, Unit* caster)
 {
     return HasHandFromCaster(

@@ -15,10 +15,14 @@ class PlayerbotAI;
 class ShamanNonCombatStrategy : public NonCombatStrategy
 {
 public:
+    /// The strategy of a bot.
     ShamanNonCombatStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Adds its multipliers.
     void InitMultipliers(std::vector<Multiplier*>& multipliers) override;
+    /// Its name: "nc".
     std::string const getName() override { return "nc"; }
 };
 

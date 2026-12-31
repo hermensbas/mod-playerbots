@@ -13,11 +13,15 @@
 class AssassinationRogueStrategy : public GenericRogueStrategy
 {
 public:
+    /// The strategy of a bot.
     AssassinationRogueStrategy(PlayerbotAI* botAI);
 
 public:
+    /// Adds its triggers, each with the actions that it asks for.
     virtual void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "assassin".
     virtual std::string const getName() override { return "assassin"; }
+    /// What it does when nothing else is needed: "melee".
     virtual std::vector<NextAction> getDefaultActions() override;
 };
 

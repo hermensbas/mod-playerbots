@@ -50,6 +50,7 @@ constexpr int32 TRAVEL_EXTENSION_CHANCE = 90;
 // How far a bot with a quest to do goes for an errand that can wait, in yards.
 constexpr float RANGE_WITH_QUEST = 1000.0f;
 
+/// The name of an errand for the log.
 char const* GetErrandName(NewRpgInfo::Errand errand)
 {
     using Errand = NewRpgInfo::Errand;

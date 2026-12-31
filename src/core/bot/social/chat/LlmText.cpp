@@ -43,6 +43,7 @@ std::string EscapeForJson(std::string const& text)
     return escaped;
 }
 
+/// The text, so that each letter in a pattern means only itself.
 std::string EscapeForRegex(std::string const& text)
 {
     std::string escaped;
@@ -59,6 +60,7 @@ std::string EscapeForRegex(std::string const& text)
     return escaped;
 }
 
+/// Adds one letter by its number.
 void AppendUtf8(std::string& text, uint32_t codePoint)
 {
     if (codePoint < 0x80)
@@ -78,7 +80,7 @@ void AppendUtf8(std::string& text, uint32_t codePoint)
     }
 }
 
-// The number in "\u2019", when the text has one at this place.
+/// The number in "\u2019", when the text has one at this place.
 std::optional<uint32_t> GetUnicodeEscape(std::string const& text, std::size_t start)
 {
     constexpr std::size_t LENGTH = 6;
@@ -93,8 +95,8 @@ std::optional<uint32_t> GetUnicodeEscape(std::string const& text, std::size_t st
     return error == std::errc() && last == end ? std::optional(codePoint) : std::nullopt;
 }
 
-// Many servers send each letter that is not English like this, and an apostrophe is often one of them. The client has
-// no letters for the numbers in two parts, such as faces.
+/// Many servers send each letter that is not English like this, and an apostrophe is often one of them. The client has
+/// no letters for the numbers in two parts, such as faces.
 std::string DecodeUnicode(std::string const& text)
 {
     std::string decoded;
@@ -119,7 +121,7 @@ std::string DecodeUnicode(std::string const& text)
     return decoded;
 }
 
-// A "|" starts a link or a color, and the client does not show the other ones.
+/// A "|" starts a link or a color, and the client does not show the other ones.
 std::string Clean(std::string text)
 {
     std::erase_if(text, [](unsigned char c) { return c < 0x20 || c == 0x7F || c == '|'; });

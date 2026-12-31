@@ -15,9 +15,12 @@ class PlayerbotAI;
 class UsePotionsStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     UsePotionsStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "potions".
     std::string const getName() override { return "potions"; }
 };
 
@@ -25,10 +28,14 @@ public:
 class ExplosivesStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     ExplosivesStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// What it is for: fights.
     uint32 GetType() const override { return STRATEGY_TYPE_COMBAT; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "explosives".
     std::string const getName() override { return "explosives"; }
 };
 

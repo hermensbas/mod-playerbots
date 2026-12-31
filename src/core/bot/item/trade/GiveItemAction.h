@@ -15,13 +15,17 @@ class PlayerbotAI;
 class GiveItemAction : public InventoryAction
 {
 public:
+    /// `item`: which item, by its name or kind.
     GiveItemAction(PlayerbotAI* botAI, std::string const name, std::string const item)
         : InventoryAction(botAI, name), item(item)
     {
     }
 
+    /// Puts it in the bags of the member, and tells it.
     bool Execute(Event event) override;
+    /// Yes when somebody needs it, and the bot has mana to make more.
     bool isUseful() override;
+    /// Who needs it.
     Unit* GetTarget() override;
 
 protected:
@@ -32,9 +36,12 @@ protected:
 class GiveFoodAction : public GiveItemAction
 {
 public:
+    /// The action "give food" of a bot.
     GiveFoodAction(PlayerbotAI* botAI) : GiveItemAction(botAI, "give food", "conjured food") {}
 
+    /// Yes when somebody needs it. Not for a bot that needs no food.
     bool isUseful() override;
+    /// Who needs it.
     Unit* GetTarget() override;
 };
 
@@ -42,9 +49,12 @@ public:
 class GiveWaterAction : public GiveItemAction
 {
 public:
+    /// The action "give water" of a bot.
     GiveWaterAction(PlayerbotAI* botAI) : GiveItemAction(botAI, "give water", "conjured water") {}
 
+    /// Yes when somebody needs it. Not for a bot that needs no water.
     bool isUseful() override;
+    /// Who needs it.
     Unit* GetTarget() override;
 };
 

@@ -21,6 +21,7 @@ class PlayerbotAI;
 class CastPowerWordFortitudeOnPartyAction : public GroupBuffOnPartyAction
 {
 public:
+    /// For the spell "power word: fortitude".
     CastPowerWordFortitudeOnPartyAction(PlayerbotAI* botAI) : GroupBuffOnPartyAction(botAI, "power word: fortitude") {}
 };
 BUFF_ACTION(CastPowerWordShieldAction, "power word: shield");
@@ -36,6 +37,7 @@ SPELL_ACTION_U(CastManaBurnAction, "mana burn",
 class CastDivineSpiritOnPartyAction : public GroupBuffOnPartyAction
 {
 public:
+    /// For the spell "divine spirit".
     CastDivineSpiritOnPartyAction(PlayerbotAI* botAI) : GroupBuffOnPartyAction(botAI, "divine spirit") {}
 };
 /// disc 2.4.3
@@ -43,12 +45,17 @@ public:
 class CastMassDispelAction : public CastSpellAction
 {
 public:
+    /// For the spell "mass dispel".
     CastMassDispelAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "mass dispel") {}
 
+    /// The member in the middle.
     Unit* GetTarget() override { return FindTarget(botAI); }
+    /// It makes no threat.
     ActionThreatType getThreatType() override { return ActionThreatType::None; }
+    /// Casts it on their place.
     bool Execute(Event event) override;
 
+    /// A member with enough others around it who need it, or nullptr. Not when it would bring more enemies.
     static Unit* FindTarget(PlayerbotAI* botAI);
 };
 
@@ -62,12 +69,15 @@ BUFF_ACTION(CastPainSuppressionAction, "pain suppression");
 class CastPainSuppressionOnPartyAction : public CastProtectSpellAction, public PartyMemberActionNameSupport
 {
 public:
+    /// For the spell "pain suppression".
     CastPainSuppressionOnPartyAction(PlayerbotAI* botAI)
         : CastProtectSpellAction(botAI, "pain suppression"), PartyMemberActionNameSupport("pain suppression")
     {
     }
 
+    /// The name of the spell and " on party".
     std::string const getName() override { return PartyMemberActionNameSupport::getName(); }
+    /// Its target is the value "party member or tank to protect".
     std::string const GetTargetName() override { return "party member or tank to protect"; }
 };
 
@@ -86,6 +96,7 @@ HEAL_PARTY_ACTION(CastRenewOnPartyAction, "renew", 15.0f, HealingManaEfficiency:
 class CastPrayerOfMendingAction : public HealPartyMemberAction
 {
 public:
+    /// For the spell "prayer of mending".
     CastPrayerOfMendingAction(PlayerbotAI* botAI)
         : HealPartyMemberAction(botAI, "prayer of mending", 10.0f, HealingManaEfficiency::HIGH, false)
     {
@@ -98,6 +109,7 @@ HEAL_PARTY_ACTION(CastPrayerOfHealingAction, "prayer of healing", 15.0f, Healing
 class CastCircleOfHealingAction : public HealPartyMemberAction
 {
 public:
+    /// For the spell "circle of healing".
     CastCircleOfHealingAction(PlayerbotAI* botAI)
         : HealPartyMemberAction(botAI, "circle of healing", 15.0f, HealingManaEfficiency::HIGH)
     {
@@ -107,9 +119,12 @@ public:
 class CastLightwellAction : public CastSpellAction
 {
 public:
+    /// For the spell "lightwell".
     CastLightwellAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "lightwell") {}
 
+    /// Its target is the value "self target".
     std::string const GetTargetName() override { return "self target"; }
+    /// Looks for a place, and sets it there.
     bool Execute(Event event) override;
 };
 
@@ -119,9 +134,12 @@ SPELL_ACTION(CastSmiteAction, "smite");
 class CastHolyNovaAction : public CastSpellAction
 {
 public:
+    /// For the spell "holy nova".
     CastHolyNovaAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "holy nova") {}
 
+    /// Its target is the value "self target".
     std::string const GetTargetName() override { return "self target"; }
+    /// Yes with three enemies around it.
     bool isUseful() override;
 };
 
@@ -136,6 +154,7 @@ CURE_PARTY_ACTION(CastAbolishDiseaseOnPartyAction, "abolish disease", DISPEL_DIS
 class CastHolyFireAction : public CastDebuffSpellAction
 {
 public:
+    /// For the spell "holy fire".
     CastHolyFireAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "holy fire", true, 0.0f) {}
 };
 
@@ -154,13 +173,16 @@ SPELL_ACTION_U(CastPsychicScreamAction, "psychic scream", IsEnemyWithin(botAI, 8
 class CastFadeAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "fade".
     CastFadeAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "fade") {}
+    /// Yes in a group, when the enemy is no player.
     bool isUseful() override;
 };
 /// The bot casts Shadow Protection on itself, or the version for the whole group.
 class CastShadowProtectionAction : public GroupBuffSpellAction
 {
 public:
+    /// For the spell "shadow protection".
     CastShadowProtectionAction(PlayerbotAI* botAI) : GroupBuffSpellAction(botAI, "shadow protection") {}
 };
 
@@ -168,6 +190,7 @@ public:
 class CastShadowProtectionOnPartyAction : public GroupBuffOnPartyAction
 {
 public:
+    /// For the spell "shadow protection".
     CastShadowProtectionOnPartyAction(PlayerbotAI* botAI) : GroupBuffOnPartyAction(botAI, "shadow protection") {}
 };
 
@@ -194,9 +217,12 @@ SNARE_ACTION(CastPsychicHorrorAction, "psychic horror");
 class CastRemoveShadowformAction : public Action
 {
 public:
+    /// The action "remove shadowform" of a bot.
     CastRemoveShadowformAction(PlayerbotAI* botAI) : Action(botAI, "remove shadowform") {}
 
+    /// Ends it.
     bool Execute(Event event) override;
+    /// Yes in this form.
     bool isUseful() override;
 };
 
@@ -204,8 +230,10 @@ public:
 class CastDispersionAction : public CastSpellAction
 {
 public:
+    /// For the spell "dispersion".
     CastDispersionAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "dispersion") {}
 
+    /// Its target is the value "self target".
     virtual std::string const GetTargetName() { return "self target"; }
 };
 
@@ -213,6 +241,7 @@ public:
 class CastPenanceOnPartyAction : public HealPartyMemberAction
 {
 public:
+    /// For the spell "penance".
     CastPenanceOnPartyAction(PlayerbotAI* botAI)
         : HealPartyMemberAction(botAI, "penance", 25.0f, HealingManaEfficiency::HIGH)
     {
@@ -223,8 +252,10 @@ public:
 class CastHymnOfHopeAction : public CastSpellAction
 {
 public:
+    /// For the spell "hymn of hope".
     CastHymnOfHopeAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "hymn of hope") {}
 
+    /// Its target is the value "self target".
     virtual std::string const GetTargetName() { return "self target"; }
 };
 
@@ -232,8 +263,10 @@ public:
 class CastDivineHymnAction : public CastSpellAction
 {
 public:
+    /// For the spell "divine hymn".
     CastDivineHymnAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "divine hymn") {}
 
+    /// Its target is the value "self target".
     virtual std::string const GetTargetName() { return "self target"; }
 };
 
@@ -241,8 +274,10 @@ public:
 class CastShadowfiendAction : public CastSpellAction
 {
 public:
+    /// For the spell "shadowfiend".
     CastShadowfiendAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "shadowfiend") {}
 
+    /// Its target is the value "current target".
     virtual std::string const GetTargetName() { return "current target"; }
 };
 
@@ -250,11 +285,13 @@ public:
 class CastPowerWordShieldOnPartyAction : public HealPartyMemberAction
 {
 public:
+    /// For the spell "power word: shield".
     CastPowerWordShieldOnPartyAction(PlayerbotAI* botAI)
         : HealPartyMemberAction(botAI, "power word: shield", 15.0f, HealingManaEfficiency::VERY_HIGH)
     {
     }
 
+    /// Its target is the value "party member to shield".
     std::string const GetTargetName() override { return "party member to shield"; }
 };
 
@@ -262,12 +299,15 @@ public:
 class CastPowerWordShieldOnNotFullAction : public HealPartyMemberAction
 {
 public:
+    /// For the spell "power word: shield".
     CastPowerWordShieldOnNotFullAction(PlayerbotAI* botAI)
         : HealPartyMemberAction(botAI, "power word: shield", 5.0f, HealingManaEfficiency::HIGH)
     {
     }
 
+    /// Yes when there is such a member.
     bool isUseful() override;
+    /// nullptr when nobody can get one.
     Unit* GetTarget() override;
 };
 
@@ -275,8 +315,10 @@ public:
 class CastFearWardOnMainTankAction : public BuffOnMainTankAction
 {
 public:
+    /// For the spell "fear ward".
     CastFearWardOnMainTankAction(PlayerbotAI* botAI) : BuffOnMainTankAction(botAI, "fear ward") {}
 
+    /// Not when the player chose somebody.
     bool isUseful() override
     {
         return BuffOnMainTankAction::isUseful() && !SpellTargetsValue::HasOrder(botAI, "buff target");
@@ -287,8 +329,10 @@ public:
 class CastMindSearAction : public CastSpellAction
 {
 public:
+    /// For the spell "mind sear".
     CastMindSearAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "mind sear") {}
 
+    /// It makes threat for several enemies.
     ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
 };
 
@@ -296,6 +340,7 @@ public:
 class CastGuardianSpiritOnPartyAction : public HealPartyMemberAction
 {
 public:
+    /// For the spell "guardian spirit".
     CastGuardianSpiritOnPartyAction(PlayerbotAI* botAI)
         : HealPartyMemberAction(botAI, "guardian spirit", 40.0f, HealingManaEfficiency::MEDIUM)
     {

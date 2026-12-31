@@ -15,8 +15,10 @@ class PlayerbotAI;
 class SaveAiAction : public Action
 {
 public:
+    /// `name`: one of the three orders.
     SaveAiAction(PlayerbotAI* botAI, std::string const& name) : Action(botAI, name) {}
 
+    /// Saves, loads or shows them.
     bool Execute(Event event) override;
 };
 

@@ -157,7 +157,7 @@ constexpr float JUMP_EDGE_RANGE = 30.0f;
 // cmangos IsJumpFasterThanWalking: the walk is longer than this, and two times as long as the way after the jump.
 constexpr float JUMP_MIN_WALK = 20.0f;
 
-// The damage of a fall in % of the full health (Player::HandleFall).
+/// The damage of a fall in % of the full health (Player::HandleFall).
 float GetFallDamagePct(JumpArc const& arc)
 {
     if (arc.IsInLiquid())
@@ -522,7 +522,7 @@ bool MovementAction::FloatTo(Unit* target, float distance, MovementPriority prio
     return MoveTo(target->GetMapId(), place.x, place.y, place.z, false, false, false, false, priority);
 }
 
-// The first place on a path where a bot is in range of its target and sees it. The end of the path when there is none.
+/// The first place on a path where a bot is in range of its target and sees it. The end of the path when there is none.
 static G3D::Vector3 GetPlaceInSight(Movement::PointsArray const& path, Player* bot, Unit* target, float distance)
 {
     constexpr float STEP = 2.0f;
@@ -1571,6 +1571,7 @@ constexpr float AREA_EXIT_ANGLES[] = {0.0f,
                                       -float(M_PI) * 3 / 4,
                                       float(M_PI)};
 
+/// Forgets the oldest ones, and those older than 5 seconds.
 void PruneFleeInfo(std::list<FleeInfo>& infoList)
 {
     uint32 const curTS = getMSTime();
@@ -1748,7 +1749,7 @@ bool AvoidAoeAction::AvoidGameObjectWithDamage()
     return false;
 }
 
-// What a trigger creature casts again and again.
+/// What a trigger creature casts again and again.
 static std::vector<SpellInfo const*> GetPeriodicSpells(Unit const* unit)
 {
     std::vector<SpellInfo const*> spells;

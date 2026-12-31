@@ -15,9 +15,12 @@ class PlayerbotAI;
 class GenericPaladinStrategy : public CombatStrategy
 {
 public:
+    /// The strategy of a bot.
     GenericPaladinStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "paladin".
     std::string const getName() override { return "paladin"; }
 };
 
@@ -25,9 +28,12 @@ public:
 class PaladinCureStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     PaladinCureStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "cure".
     std::string const getName() override { return "cure"; }
 };
 
@@ -35,9 +41,12 @@ public:
 class PaladinBoostStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     PaladinBoostStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "boost".
     std::string const getName() override { return "boost"; }
 };
 
@@ -45,9 +54,12 @@ public:
 class PaladinCcStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     PaladinCcStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "cc".
     std::string const getName() override { return "cc"; }
 };
 
@@ -55,9 +67,12 @@ public:
 class PaladinHealerDpsStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     PaladinHealerDpsStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "healer dps".
     std::string const getName() override { return "healer dps"; }
 };
 

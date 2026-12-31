@@ -20,12 +20,15 @@ bool MustHealFirst(PlayerbotAI* botAI, uint32 health);
 class ValueInRangeTrigger : public Trigger
 {
 public:
+    /// `maxValue`: the number must be below it. `minValue`: and at least this much.
     ValueInRangeTrigger(PlayerbotAI* botAI, std::string const name, float maxValue, float minValue)
         : Trigger(botAI, name), maxValue(maxValue), minValue(minValue)
     {
     }
 
+    /// The number.
     virtual float GetValue() = 0;
+    /// Yes when the number is between the limits.
     bool IsActive() override
     {
         float value = GetValue();
@@ -40,12 +43,15 @@ protected:
 class HealthInRangeTrigger : public ValueInRangeTrigger
 {
 public:
+    /// `maxValue`: the health in % must be below it. `minValue`: and at least this much.
     HealthInRangeTrigger(PlayerbotAI* botAI, std::string const name, float maxValue, float minValue = 0)
         : ValueInRangeTrigger(botAI, name, maxValue, minValue)
     {
     }
 
+    /// Yes when it is alive and the health is between the limits.
     bool IsActive() override;
+    /// The health in %.
     float GetValue() override;
 };
 
@@ -53,12 +59,14 @@ public:
 class LowHealthTrigger : public HealthInRangeTrigger
 {
 public:
+    /// `value`: the health in % must be below it. `minValue`: and at least this much.
     LowHealthTrigger(PlayerbotAI* botAI, std::string const name = "low health",
                      float value = sPlayerbotAIConfig.LowHealth, float minValue = 0)
         : HealthInRangeTrigger(botAI, name, value, minValue)
     {
     }
 
+    /// Its target is the value "self target".
     std::string const GetTargetName() override { return "self target"; }
 };
 
@@ -66,8 +74,10 @@ public:
 class LowHealthWithoutHealerTrigger : public LowHealthTrigger
 {
 public:
+    /// The trigger for "low health without healer".
     LowHealthWithoutHealerTrigger(PlayerbotAI* botAI) : LowHealthTrigger(botAI, "low health without healer") {}
 
+    /// Yes when its health is low and no healer is near.
     bool IsActive() override;
 };
 
@@ -75,6 +85,7 @@ public:
 class CriticalHealthTrigger : public LowHealthTrigger
 {
 public:
+    /// The trigger for "critical health".
     CriticalHealthTrigger(PlayerbotAI* botAI)
         : LowHealthTrigger(botAI, "critical health", sPlayerbotAIConfig.CriticalHealth, 0)
     {
@@ -85,6 +96,7 @@ public:
 class MediumHealthTrigger : public LowHealthTrigger
 {
 public:
+    /// The trigger for "medium health".
     MediumHealthTrigger(PlayerbotAI* botAI)
         : LowHealthTrigger(botAI, "medium health", sPlayerbotAIConfig.MediumHealth, 0)
     {
@@ -95,6 +107,7 @@ public:
 class AlmostFullHealthTrigger : public LowHealthTrigger
 {
 public:
+    /// The trigger for "almost full health".
     AlmostFullHealthTrigger(PlayerbotAI* botAI)
         : LowHealthTrigger(botAI, "almost full health", sPlayerbotAIConfig.AlmostFullHealth,
                            sPlayerbotAIConfig.MediumHealth)
@@ -106,12 +119,14 @@ public:
 class PartyMemberLowHealthTrigger : public HealthInRangeTrigger
 {
 public:
+    /// `value`: the health in % must be below it. `minValue`: and at least this much.
     PartyMemberLowHealthTrigger(PlayerbotAI* botAI, std::string const name = "party member low health",
                                 float value = sPlayerbotAIConfig.LowHealth, float minValue = 0)
         : HealthInRangeTrigger(botAI, name, value, minValue)
     {
     }
 
+    /// Its target is the value "party member to heal".
     std::string const GetTargetName() override { return "party member to heal"; }
 };
 
@@ -119,6 +134,7 @@ public:
 class PartyMemberCriticalHealthTrigger : public PartyMemberLowHealthTrigger
 {
 public:
+    /// The trigger for "party member critical health".
     PartyMemberCriticalHealthTrigger(PlayerbotAI* botAI)
         : PartyMemberLowHealthTrigger(botAI, "party member critical health", sPlayerbotAIConfig.CriticalHealth, 0)
     {
@@ -129,6 +145,7 @@ public:
 class PartyMemberMediumHealthTrigger : public PartyMemberLowHealthTrigger
 {
 public:
+    /// The trigger for "party member medium health".
     PartyMemberMediumHealthTrigger(PlayerbotAI* botAI)
         : PartyMemberLowHealthTrigger(botAI, "party member medium health", sPlayerbotAIConfig.MediumHealth, 0)
     {
@@ -139,6 +156,7 @@ public:
 class PartyMemberAlmostFullHealthTrigger : public PartyMemberLowHealthTrigger
 {
 public:
+    /// The trigger for "party member almost full health".
     PartyMemberAlmostFullHealthTrigger(PlayerbotAI* botAI)
         : PartyMemberLowHealthTrigger(botAI, "party member almost full health", sPlayerbotAIConfig.AlmostFullHealth, 0)
     {
@@ -149,11 +167,13 @@ public:
 class TargetLowHealthTrigger : public HealthInRangeTrigger
 {
 public:
+    /// `value`: the health in % must be below it. `minValue`: and at least this much.
     TargetLowHealthTrigger(PlayerbotAI* botAI, float value, float minValue = 0)
         : HealthInRangeTrigger(botAI, "target low health", value, minValue)
     {
     }
 
+    /// Its target is the value "current target".
     std::string const GetTargetName() override { return "current target"; }
 };
 
@@ -161,6 +181,7 @@ public:
 class TargetCriticalHealthTrigger : public TargetLowHealthTrigger
 {
 public:
+    /// For one bot.
     TargetCriticalHealthTrigger(PlayerbotAI* botAI) : TargetLowHealthTrigger(botAI, 20) {}
 };
 
@@ -168,9 +189,12 @@ public:
 class HealerLowManaTrigger : public Trigger
 {
 public:
+    /// The trigger "healer low mana" of a bot.
     HealerLowManaTrigger(PlayerbotAI* botAI) : Trigger(botAI, "healer low mana") {}
 
+    /// Its target is the value "healer low mana".
     std::string const GetTargetName() override { return "healer low mana"; }
+    /// Yes when there is one.
     bool IsActive() override;
 };
 
@@ -178,9 +202,12 @@ public:
 class PartyMemberDeadTrigger : public Trigger
 {
 public:
+    /// The trigger "resurrect" of a bot.
     PartyMemberDeadTrigger(PlayerbotAI* botAI) : Trigger(botAI, "resurrect", 1 * IN_MILLISECONDS) {}
 
+    /// Its target is the value "party member to resurrect".
     std::string const GetTargetName() override { return "party member to resurrect"; }
+    /// Yes when there is one.
     bool IsActive() override;
 };
 
@@ -188,8 +215,11 @@ public:
 class CombatPartyMemberDeadTrigger : public Trigger
 {
 public:
+    /// The trigger "combat party member to resurrect" of a bot.
     CombatPartyMemberDeadTrigger(PlayerbotAI* botAI) : Trigger(botAI, "combat party member to resurrect", 1) {}
+    /// Its target is the value "party member to resurrect".
     std::string const GetTargetName() override { return "party member to resurrect"; }
+    /// Yes when there is one.
     bool IsActive() override;
 };
 
@@ -197,9 +227,12 @@ public:
 class DeadTrigger : public Trigger
 {
 public:
+    /// The trigger "dead" of a bot.
     DeadTrigger(PlayerbotAI* botAI) : Trigger(botAI, "dead") {}
 
+    /// Its target is the value "self target".
     std::string const GetTargetName() override { return "self target"; }
+    /// Yes when it is dead.
     bool IsActive() override;
 };
 
@@ -207,10 +240,12 @@ public:
 class AoeHealTrigger : public Trigger
 {
 public:
+    /// `type`: how much they are hurt, such as "medium". `count`: how many.
     AoeHealTrigger(PlayerbotAI* botAI, std::string const name, std::string const type, int32 count)
         : Trigger(botAI, name), count(count), type(type)
     {
     }  // reorder args - whipowill
+    /// Yes when there are that many.
     bool IsActive() override;
 
 protected:
@@ -222,8 +257,10 @@ protected:
 class MediumAoeHealTrigger : public Trigger
 {
 public:
+    /// The trigger "medium aoe heal" of a bot.
     MediumAoeHealTrigger(PlayerbotAI* botAI) : Trigger(botAI, "medium aoe heal") {}
 
+    /// Yes when two of them are near enough.
     bool IsActive() override;
 };
 
@@ -231,7 +268,9 @@ public:
 class AoeInGroupTrigger : public Trigger
 {
 public:
+    /// `type`: how much they are hurt, such as "medium".
     AoeInGroupTrigger(PlayerbotAI* botAI, std::string name, std::string type) : Trigger(botAI, name), type(type) {}
+    /// Yes when at least five are near, and about half of them are hurt.
     bool IsActive() override;
 
 protected:

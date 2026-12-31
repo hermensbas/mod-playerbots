@@ -15,8 +15,10 @@ class PlayerbotAI;
 class QuestStrategy : public PassThroughStrategy
 {
 public:
+    /// The strategy of a bot.
     QuestStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
@@ -24,9 +26,12 @@ public:
 class DefaultQuestStrategy : public QuestStrategy
 {
 public:
+    /// The strategy of a bot.
     DefaultQuestStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "quest".
     std::string const getName() override { return "quest"; }
 };
 
@@ -34,9 +39,12 @@ public:
 class AcceptAllQuestsStrategy : public QuestStrategy
 {
 public:
+    /// The strategy of a bot.
     AcceptAllQuestsStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "accept all quests".
     std::string const getName() override { return "accept all quests"; }
 };
 

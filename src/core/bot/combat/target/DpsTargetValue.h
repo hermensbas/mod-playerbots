@@ -15,11 +15,13 @@ class PlayerbotAI;
 class DpsTargetValue : public RtiTargetValue
 {
 public:
+    /// `type`: which icon counts: "rti" or "rti cc".
     DpsTargetValue(PlayerbotAI* botAI, std::string const type = "rti", std::string const name = "dps target")
         : RtiTargetValue(botAI, type, name)
     {
     }
 
+    /// What the player ordered, then the icon, then the best one for its class.
     Unit* Calculate() override;
 };
 
@@ -27,11 +29,13 @@ public:
 class DpsAoeTargetValue : public RtiTargetValue
 {
 public:
+    /// `type`: which icon counts: "rti" or "rti cc".
     DpsAoeTargetValue(PlayerbotAI* botAI, std::string const type = "rti", std::string const name = "dps aoe target")
         : RtiTargetValue(botAI, type, name)
     {
     }
 
+    /// The icon, then the enemy with the most health.
     Unit* Calculate() override;
 };
 

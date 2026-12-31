@@ -204,19 +204,21 @@ constexpr auto COMMAND_STARTS = std::to_array<std::string_view>({"@",
 
 constexpr uint32 ITEM_THUNDERFURY = 19019;
 
+/// Is this an order to a bot, and nothing to answer?
 bool IsCommand(std::string const& msg)
 {
     return COMMANDS.contains(msg) || std::any_of(COMMAND_STARTS.begin(), COMMAND_STARTS.end(),
                                                  [&msg](std::string_view start) { return msg.starts_with(start); });
 }
 
+/// The name of an area, or a word for an unknown one.
 std::string GetAreaName(AreaTableEntry const* area)
 {
     return area ? PlayerbotAI::GetLocalizedAreaName(area)
                 : PlayerbotTextMgr::instance().GetBotText("string_unknown_area");
 }
 
-// What a text can tell about the bot.
+/// What a text can tell about the bot.
 std::map<std::string, std::string> DescribeBot(PlayerbotAI* botAI)
 {
     Player* bot = botAI->GetBot();
@@ -230,7 +232,7 @@ std::map<std::string, std::string> DescribeBot(PlayerbotAI* botAI)
     };
 }
 
-// In the place where the bot heard the question.
+/// In the place where the bot heard the question.
 bool AnswerThere(PlayerbotAI* botAI, ChatChannelSource source, std::string const& text)
 {
     switch (source)
@@ -256,6 +258,7 @@ bool AnswerThere(PlayerbotAI* botAI, ChatChannelSource source, std::string const
     }
 }
 
+/// The bot says nothing for some seconds.
 void Pause(PlayerbotAI* botAI, uint32 maxSeconds)
 {
     botAI->GetAiObjectContext()->GetValue<time_t>("last said", "chat")->Set(time(nullptr) + urand(5, maxSeconds));

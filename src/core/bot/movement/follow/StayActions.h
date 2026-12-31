@@ -15,9 +15,11 @@ class PlayerbotAI;
 class StayActionBase : public MovementAction
 {
 public:
+    /// The action with this name.
     StayActionBase(PlayerbotAI* botAI, std::string const name) : MovementAction(botAI, name) {}
 
 protected:
+    /// Stops, and remembers since when it stands.
     bool Stay();
 };
 
@@ -25,9 +27,12 @@ protected:
 class StayAction : public StayActionBase
 {
 public:
+    /// The action "stay" of a bot.
     StayAction(PlayerbotAI* botAI) : StayActionBase(botAI, "stay") {}
 
+    /// Stops.
     bool Execute(Event event) override;
+    /// Yes while it moves and is not where it should stay.
     bool isUseful() override;
 };
 
@@ -35,9 +40,12 @@ public:
 class SitAction : public StayActionBase
 {
 public:
+    /// The action "sit" of a bot.
     SitAction(PlayerbotAI* botAI) : StayActionBase(botAI, "sit") {}
 
+    /// Sits down.
     bool Execute(Event event) override;
+    /// Yes when it stands still.
     bool isUseful() override;
 };
 

@@ -12,6 +12,7 @@
 class IsTargetOfResurrectSpell : public SpellEntryPredicate
 {
 public:
+    /// Yes when it does.
     bool Check(SpellInfo const* spellInfo) override
     {
         for (uint8 i = 0; i < 3; ++i)
@@ -32,8 +33,10 @@ public:
 class FindDeadPlayer : public FindPlayerPredicate
 {
 public:
+    /// `value`: knows what the others cast.
     FindDeadPlayer(PartyMemberValue* value) : value(value) {}
 
+    /// Is it one?
     bool Check(Unit* unit) override
     {
         Player* player = unit->ToPlayer();

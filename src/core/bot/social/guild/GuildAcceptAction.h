@@ -15,8 +15,10 @@ class PlayerbotAI;
 class GuildAcceptAction : public Action
 {
 public:
+    /// The action "guild accept" of a bot.
     GuildAcceptAction(PlayerbotAI* botAI) : Action(botAI, "guild accept") {}
 
+    /// Joins, when it may and wants to.
     bool Execute(Event event) override;
 };
 

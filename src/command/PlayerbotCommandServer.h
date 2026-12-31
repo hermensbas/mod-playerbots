@@ -11,6 +11,7 @@
 class PlayerbotCommandServer
 {
 public:
+    /// The only one, for the whole server.
     static PlayerbotCommandServer& instance()
     {
         static PlayerbotCommandServer instance;
@@ -18,16 +19,23 @@ public:
         return instance;
     }
 
+    /// Starts the command server in its own thread.
     void Start();
 
 private:
+    /// Begins empty.
     PlayerbotCommandServer() = default;
+    /// Nothing to clean up.
     ~PlayerbotCommandServer() = default;
 
+    /// It cannot be copied.
     PlayerbotCommandServer(PlayerbotCommandServer const&) = delete;
+    /// It cannot be assigned.
     PlayerbotCommandServer& operator=(PlayerbotCommandServer const&) = delete;
 
+    /// It cannot be moved.
     PlayerbotCommandServer(PlayerbotCommandServer&&) = delete;
+    /// It cannot be moved.
     PlayerbotCommandServer& operator=(PlayerbotCommandServer&&) = delete;
 };
 

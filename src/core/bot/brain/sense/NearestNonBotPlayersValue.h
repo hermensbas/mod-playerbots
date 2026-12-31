@@ -16,13 +16,16 @@ class PlayerbotAI;
 class NearestNonBotPlayersValue : public NearestUnitsValue
 {
 public:
+    /// `range`: how far around the bot.
     NearestNonBotPlayersValue(PlayerbotAI* botAI, float range = sPlayerbotAIConfig.SightDistance)
         : NearestUnitsValue(botAI, "nearest non bot players", range, true)
     {
     }
 
 protected:
+    /// Everybody within the range.
     void FindUnits(std::list<Unit*>& targets) override;
+    /// Only real players, and no hidden game master.
     bool AcceptUnit(Unit* unit) override;
 };
 

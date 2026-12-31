@@ -24,6 +24,7 @@ struct LlmEndpoint
     std::string port;
     std::string path;
 
+    /// Reads an address such as "http://127.0.0.1:5001/api". Nothing when it is wrong.
     static std::optional<LlmEndpoint> Parse(std::string_view url);
 };
 
@@ -60,9 +61,11 @@ struct LlmSettings
     // What the file with the characters says about a bot, by its name.
     std::unordered_map<std::string, std::string> characters;
 
+    /// Reads the settings.
     void Load();
 
 private:
+    /// Reads the file with the characters of the bots, one name in each line.
     void LoadCharacters(std::string const& fileName);
 };
 

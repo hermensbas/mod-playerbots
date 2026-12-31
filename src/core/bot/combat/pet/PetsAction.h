@@ -17,16 +17,21 @@ class SpellInfo;
 class PetsAction : public Action
 {
 public:
+    /// Its name is "", unless a class that builds on it gives another one.
     PetsAction(PlayerbotAI* botAI, std::string const& defaultCmd = "") : Action(botAI, "pet"), defaultCmd(defaultCmd) {}
 
+    /// Reads the order and does it.
     bool Execute(Event event) override;
 
-    // The other way around, and it stays so.
+    /// The other way around, and it stays so.
     static void ChangeAutocast(PlayerbotAI* botAI, SpellInfo const* spellInfo);
 
 private:
+    /// Calls the pet back that was sent away.
     bool Call();
+    /// Sends the pet away, until the order "call".
     bool Dismiss();
+    /// Switches this spell of the pet on or off, and remembers it as an order.
     bool ChangeAutocastOf(std::string const& spell);
 
     std::string defaultCmd;
@@ -36,7 +41,9 @@ private:
 class TogglePetSpellAutoCastAction : public Action
 {
 public:
+    /// The action "toggle pet spell" of a bot.
     TogglePetSpellAutoCastAction(PlayerbotAI* botAI) : Action(botAI, "toggle pet spell") {}
+    /// Sets the spells of all pets and helpers.
     virtual bool Execute(Event event) override;
 };
 
@@ -44,7 +51,9 @@ public:
 class PetAttackAction : public Action
 {
 public:
+    /// The action "pet attack" of a bot.
     PetAttackAction(PlayerbotAI* botAI) : Action(botAI, "pet attack") {}
+    /// Sends the pet, unless it is passive.
     virtual bool Execute(Event event) override;
 };
 
@@ -52,8 +61,10 @@ public:
 class SetPetStanceAction : public Action
 {
 public:
+    /// The action "set pet stance" of a bot.
     SetPetStanceAction(PlayerbotAI* botAI) : Action(botAI, "set pet stance") {}
 
+    /// Sets the stance of the pet and of all helpers.
     bool Execute(Event event) override;
 };
 

@@ -17,12 +17,15 @@ class PlayerbotAI;
 class UseLightwellAction : public MovementAction
 {
 public:
+    /// The action "use lightwell" of a bot.
     UseLightwellAction(PlayerbotAI* botAI) : MovementAction(botAI, "use lightwell") {}
 
+    /// Goes there and clicks it.
     bool Execute(Event event) override;
+    /// Yes when it is hurt, nothing attacks it, and there is one.
     bool isUseful() override;
 
-    // The one of a member of its group, the nearest first.
+    /// The one of a member of its group, the nearest first.
     static Creature* Find(Player* bot, float range);
 };
 

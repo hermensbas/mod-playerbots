@@ -22,7 +22,9 @@ class WorldPacket;
 class ServerFacade
 {
 public:
+    /// Nothing to prepare.
     ServerFacade() {}
+    /// Nothing to clean up.
     virtual ~ServerFacade() {}
 
     /**

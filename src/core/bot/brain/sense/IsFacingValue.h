@@ -16,8 +16,10 @@ class PlayerbotAI;
 class IsFacingValue : public BoolCalculatedValue, public Qualified
 {
 public:
+    /// Its name is "is facing", unless a class that builds on it gives another one.
     IsFacingValue(PlayerbotAI* botAI, std::string const name = "is facing") : BoolCalculatedValue(botAI, name) {}
 
+    /// Yes when it is in the quarter in front of the bot.
     bool Calculate() override;
 };
 

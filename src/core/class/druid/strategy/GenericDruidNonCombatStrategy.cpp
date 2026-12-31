@@ -12,6 +12,7 @@
 class GenericDruidNonCombatStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     GenericDruidNonCombatStrategyActionNodeFactory()
     {
         creators["thorns"] = &thorns;
@@ -26,6 +27,7 @@ public:
     }
 
 private:
+    /// How to do "thorns": first "caster form".
     static ActionNode* thorns([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("thorns",
@@ -34,6 +36,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "mark of the wild": first "caster form".
     static ActionNode* mark_of_the_wild([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("mark of the wild",
@@ -42,6 +45,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "mark of the wild on party": first "caster form".
     static ActionNode* mark_of_the_wild_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("mark of the wild on party",
@@ -49,6 +53,7 @@ private:
                               /*A*/ {},
                               /*C*/ {});
     }
+    /// How to do "regrowth on party": first "caster form".
     static ActionNode* regrowth_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("regrowth on party",
@@ -56,6 +61,7 @@ private:
                               /*A*/ {},
                               /*C*/ {});
     }
+    /// How to do "rejuvenation on party": first "caster form".
     static ActionNode* rejuvenation_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("rejuvenation on party",
@@ -63,6 +69,7 @@ private:
                               /*A*/ {},
                               /*C*/ {});
     }
+    /// How to do "remove curse on party": first "caster form".
     static ActionNode* remove_curse_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("remove curse on party",
@@ -70,6 +77,7 @@ private:
                               /*A*/ {},
                               /*C*/ {});
     }
+    /// How to do "abolish poison on party": first "caster form".
     static ActionNode* abolish_poison_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("abolish poison on party",
@@ -77,6 +85,7 @@ private:
                               /*A*/ {},
                               /*C*/ {});
     }
+    /// How to do "revive": first "caster form".
     static ActionNode* revive([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("revive",
@@ -85,6 +94,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "aquatic form": first "caster form".
     static ActionNode* aquatic_form([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("aquatic form",

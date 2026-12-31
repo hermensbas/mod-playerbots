@@ -11,6 +11,7 @@
 class BuffHunterStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     BuffHunterStrategyActionNodeFactory()
     {
         creators["aspect of the dragonhawk"] = &aspect_of_the_dragonhawk;
@@ -19,6 +20,7 @@ public:
     }
 
 private:
+    /// How to do "aspect of the dragonhawk": "aspect of the hawk" when it is not possible.
     static ActionNode* aspect_of_the_dragonhawk([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("aspect of the dragonhawk",
@@ -26,6 +28,7 @@ private:
                               /*A*/ {NextAction("aspect of the hawk")},
                               /*C*/ {});
     }
+    /// How to do "aspect of the hawk": "aspect of the monkey" when it is not possible.
     static ActionNode* aspect_of_the_hawk([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("aspect of the hawk",
@@ -33,6 +36,7 @@ private:
                               /*A*/ {NextAction("aspect of the monkey")},
                               /*C*/ {});
     }
+    /// How to do "aspect of the pack": "aspect of the cheetah" when it is not possible.
     static ActionNode* aspect_of_the_pack([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("aspect of the pack",

@@ -16,8 +16,10 @@ class Unit;
 class DuelTargetValue : public TargetValue
 {
 public:
+    /// Its name is "duel target", unless a class that builds on it gives another one.
     DuelTargetValue(PlayerbotAI* botAI, std::string const name = "duel target") : TargetValue(botAI, name) {}
 
+    /// nullptr outside of a duel.
     Unit* Calculate() override;
 };
 

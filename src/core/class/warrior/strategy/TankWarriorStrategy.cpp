@@ -10,6 +10,7 @@
 class TankWarriorStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     TankWarriorStrategyActionNodeFactory()
     {
         creators["charge"] = &charge;
@@ -25,6 +26,7 @@ public:
     }
 
 private:
+    /// How to do "heroic throw": "shield slam" when it is not possible.
     static ActionNode* heroic_throw_taunt(PlayerbotAI* /*botAI*/)
     {
         return new ActionNode("heroic throw",
@@ -33,6 +35,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "heroic throw on snare target": "taunt on snare target" when it is not possible.
     static ActionNode* heroic_throw_on_snare_target(PlayerbotAI* /*botAI*/)
     {
         return new ActionNode("heroic throw on snare target",
@@ -41,6 +44,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "last stand": "intimidating shout" when it is not possible.
     static ActionNode* last_stand(PlayerbotAI* /*botAI*/)
     {
         return new ActionNode("last stand",
@@ -49,6 +53,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "devastate": "sunder armor" when it is not possible.
     static ActionNode* devastate(PlayerbotAI* /*botAI*/)
     {
         return new ActionNode("devastate",
@@ -57,6 +62,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "sunder armor": "melee" when it is not possible.
     static ActionNode* sunder_armor(PlayerbotAI* /*botAI*/)
     {
         return new ActionNode("sunder armor",
@@ -65,6 +71,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "charge": "intercept" or "reach melee" when it is not possible.
     static ActionNode* charge(PlayerbotAI* /*botAI*/)
     {
         return new ActionNode("charge",
@@ -73,7 +80,9 @@ private:
                               /*C*/ {});
     }
 
-    // From cmangos, but only with Warbringer: then it works in Defensive Stance. The tank never leaves that one for it.
+    /// How to do "intercept": nothing before it, and nothing in its place.
+    /// From cmangos, but only with Warbringer: then it works in Defensive Stance. The tank never leaves that one for
+    /// it.
     static ActionNode* intercept(PlayerbotAI* /*botAI*/)
     {
         return new ActionNode("intercept",
@@ -82,6 +91,7 @@ private:
                               /*C*/ {});
     }
 
+    /// How to do "taunt": "mocking blow" or "heroic throw taunt" when it is not possible.
     static ActionNode* taunt(PlayerbotAI* /*botAI*/)
     {
         return new ActionNode("taunt",
@@ -90,7 +100,8 @@ private:
                               /*C*/ {});
     }
 
-    // In Wrath of the Lich King it works in Defensive Stance too.
+    /// How to do "mocking blow": nothing before it, and nothing in its place.
+    /// In Wrath of the Lich King it works in Defensive Stance too.
     static ActionNode* mocking_blow(PlayerbotAI* /*botAI*/)
     {
         return new ActionNode("mocking blow",

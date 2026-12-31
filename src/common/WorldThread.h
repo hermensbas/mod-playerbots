@@ -21,14 +21,14 @@
  */
 namespace WorldThread
 {
-// Whether the caller runs in the world thread.
+/// Whether the caller runs in the world thread.
 bool IsCurrent();
 
-// From any thread. The work runs at the end of this update of the world, or in the next one. It must find players again
-// by their GUID.
+/// From any thread. The work runs at the end of this update of the world, or in the next one. It must find players
+/// again by their GUID.
 void Add(std::function<void()> work);
 
-// Only for the update of the world: marks its thread, and does the work.
+/// Only for the update of the world: marks its thread, and does the work.
 void Update();
 }  // namespace WorldThread
 

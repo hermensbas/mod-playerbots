@@ -15,7 +15,9 @@ class PlayerbotAI;
 class FocusHealTargetsStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     FocusHealTargetsStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
+    /// Its name: "focus heal targets".
     std::string const getName() override { return "focus heal targets"; }
 };
 

@@ -15,11 +15,16 @@ class PlayerbotAI;
 class DpsPaladinStrategy : public GenericPaladinStrategy
 {
 public:
+    /// The strategy of a bot.
     DpsPaladinStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "ret".
     std::string const getName() override { return "ret"; }
+    /// What it does when nothing else is needed.
     std::vector<NextAction> getDefaultActions() override;
+    /// What it is for: damage, melee combat.
     uint32 GetType() const override { return STRATEGY_TYPE_DPS | STRATEGY_TYPE_MELEE; }
 };
 

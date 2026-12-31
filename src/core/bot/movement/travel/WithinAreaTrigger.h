@@ -17,11 +17,13 @@ struct AreaTrigger;
 class WithinAreaTrigger : public Trigger
 {
 public:
+    /// The trigger "within area trigger" of a bot.
     WithinAreaTrigger(PlayerbotAI* botAI) : Trigger(botAI, "within area trigger") {}
 
+    /// Yes when it stands there.
     bool IsActive() override;
 
-    // Also used by the travel path, to know when the bot is in the trigger.
+    /// Also used by the travel path, to know when the bot is in the trigger.
     static bool IsPointInAreaTriggerZone(AreaTrigger const* atEntry, uint32 mapid, float x, float y, float z,
                                          float delta);
 };

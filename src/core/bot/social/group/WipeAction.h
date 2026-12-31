@@ -15,8 +15,10 @@ class PlayerbotAI;
 class WipeAction : public Action
 {
 public:
+    /// The action "wipe" of a bot.
     WipeAction(PlayerbotAI* botAI) : Action(botAI, "wipe") {}
 
+    /// Dies. Only when its own player says so.
     bool Execute(Event event) override;
 };
 

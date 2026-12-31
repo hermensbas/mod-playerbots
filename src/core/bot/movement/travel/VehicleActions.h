@@ -16,11 +16,14 @@ class PlayerbotAI;
 class EnterVehicleAction : public MovementAction
 {
 public:
+    /// Its name is "enter vehicle", unless a class that builds on it gives another one.
     EnterVehicleAction(PlayerbotAI* botAI, std::string const& name = "enter vehicle") : MovementAction(botAI, name) {}
 
+    /// Gets into the vehicle of its target, or the nearest one with a free seat.
     bool Execute(Event event) override;
 
 protected:
+    /// Gets into this one. `moveIfFar`: goes there first.
     bool EnterVehicle(Unit* vehicleBase, bool moveIfFar);
 };
 
@@ -28,8 +31,10 @@ protected:
 class LeaveVehicleAction : public MovementAction
 {
 public:
+    /// Its name is "leave vehicle", unless a class that builds on it gives another one.
     LeaveVehicleAction(PlayerbotAI* botAI, std::string const& name = "leave vehicle") : MovementAction(botAI, name) {}
 
+    /// Gets out.
     bool Execute(Event event) override;
 };
 

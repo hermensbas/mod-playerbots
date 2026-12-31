@@ -13,7 +13,9 @@
 class NewRpgDoGrindNearAction : public NewRpgBaseAction
 {
 public:
+    /// The action "new rpg do grind near" of a bot.
     NewRpgDoGrindNearAction(PlayerbotAI* botAI) : NewRpgBaseAction(botAI, "new rpg do grind near") {}
+    /// Walks around, and lets the strategy "grind" find the enemies.
     bool Execute(Event event) override;
 };
 

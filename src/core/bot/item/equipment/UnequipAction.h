@@ -17,12 +17,16 @@ class PlayerbotAI;
 class UnequipAction : public InventoryAction
 {
 public:
+    /// The action "unequip" of a bot.
     UnequipAction(PlayerbotAI* botAI) : InventoryAction(botAI, "unequip") {}
 
+    /// Reads the order and does it.
     bool Execute(Event event) override;
 
 private:
+    /// Takes this item off.
     void UnequipItem(Item* item);
+    /// Takes the items off that the visitor finds.
     void UnequipItem(FindItemVisitor* visitor);
 };
 

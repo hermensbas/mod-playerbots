@@ -15,10 +15,14 @@ class PlayerbotAI;
 class MoveFromGroupStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     MoveFromGroupStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Its name: "move from group".
     std::string const getName() override { return "move from group"; }
+    /// What it does when nothing else is needed: "move from group".
     std::vector<NextAction> getDefaultActions() override;
+    /// Adds its multipliers.
     void InitMultipliers(std::vector<Multiplier*>& multipliers) override;
 };
 

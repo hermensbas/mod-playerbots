@@ -172,6 +172,7 @@ bool PartyMemberValue::IsTargetOfSpellCast(Player* target, SpellEntryPredicate& 
 class FindMainTankPlayer : public FindPlayerPredicate
 {
 public:
+    /// Is it?
     virtual bool Check(Unit* unit)
     {
         Player* player = unit->ToPlayer();

@@ -16,15 +16,18 @@ class Item;
 class AuctionSellAction : public AuctioneerAction
 {
 public:
+    /// The action "auction sell" of a bot.
     AuctionSellAction(PlayerbotAI* botAI) : AuctioneerAction(botAI, "auction sell") {}
 
+    /// Yes next to an auctioneer, when it has something to sell there.
     bool isUseful() override;
+    /// Puts it up.
     bool Execute(Event event) override;
 
 private:
-    // World thread only: the auctions are shared with players on other maps.
+    /// World thread only: the auctions are shared with players on other maps.
     void Sell();
-    // False when the bot cannot pay the deposit.
+    /// False when the bot cannot pay the deposit.
     bool PutUp(Creature* auctioneer, Item* item, uint32 price);
 };
 

@@ -13,6 +13,7 @@
 class GenericShamanStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     GenericShamanStrategyActionNodeFactory()
     {
         creators["totem of wrath"] = &totem_of_wrath;
@@ -29,7 +30,8 @@ public:
     }
 
 private:
-    // Water Shield comes at level 20.
+    /// How to do "water shield": "lightning shield" when it is not possible.
+    /// Water Shield comes at level 20.
     static ActionNode* water_shield([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("water shield",
@@ -44,6 +46,7 @@ private:
     // Cleansing Totem -> Mana Spring Totem
     // Wrath of Air Totem -> Windfury Totem -> Grounding Totem
 
+    /// How to do "totem of wrath": "flametongue totem" when it is not possible.
     static ActionNode* totem_of_wrath([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("totem of wrath",
@@ -51,6 +54,7 @@ private:
                               /*A*/ {NextAction("flametongue totem")},
                               /*C*/ {});
     }
+    /// How to do "flametongue totem": "searing totem" when it is not possible.
     static ActionNode* flametongue_totem([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("flametongue totem",
@@ -58,6 +62,7 @@ private:
                               /*A*/ {NextAction("searing totem")},
                               /*C*/ {});
     }
+    /// How to do "magma totem": "searing totem" when it is not possible.
     static ActionNode* magma_totem([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("magma totem",
@@ -65,6 +70,7 @@ private:
                               /*A*/ {NextAction("searing totem")},
                               /*C*/ {});
     }
+    /// How to do "strength of earth totem": "stoneskin totem" when it is not possible.
     static ActionNode* strength_of_earth_totem([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("strength of earth totem",
@@ -72,6 +78,7 @@ private:
                               /*A*/ {NextAction("stoneskin totem")},
                               /*C*/ {});
     }
+    /// How to do "cleansing totem": "mana spring totem" when it is not possible.
     static ActionNode* cleansing_totem([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("cleansing totem",
@@ -79,6 +86,7 @@ private:
                               /*A*/ {NextAction("mana spring totem")},
                               /*C*/ {});
     }
+    /// How to do "wrath of air totem": "windfury totem" when it is not possible.
     static ActionNode* wrath_of_air_totem([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("wrath of air totem",
@@ -86,6 +94,7 @@ private:
                               /*A*/ {NextAction("windfury totem")},
                               /*C*/ {});
     }
+    /// How to do "windfury totem": "grounding totem" when it is not possible.
     static ActionNode* windfury_totem([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("windfury totem",
@@ -93,6 +102,7 @@ private:
                               /*A*/ {NextAction("grounding totem")},
                               /*C*/ {});
     }
+    /// How to do "cleanse spirit": "cure toxins" when it is not possible.
     static ActionNode* cleanse_spirit([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("cleanse spirit",
@@ -100,6 +110,7 @@ private:
                               /*A*/ {NextAction("cure toxins")},
                               /*C*/ {});
     }
+    /// How to do "cleanse spirit poison on party": "cure toxins poison on party" when it is not possible.
     static ActionNode* cleanse_spirit_poison_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("cleanse spirit poison on party",
@@ -107,6 +118,7 @@ private:
                               /*A*/ {NextAction("cure toxins poison on party")},
                               /*C*/ {});
     }
+    /// How to do "cleanse spirit disease on party": "cure toxins disease on party" when it is not possible.
     static ActionNode* cleanse_spirit_disease_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("cleanse spirit disease on party",

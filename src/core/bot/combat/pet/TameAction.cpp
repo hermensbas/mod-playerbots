@@ -20,12 +20,14 @@
 #include <set>
 #include <sstream>
 
+/// Is this an exotic animal, only for hunters with Beast Mastery?
 bool IsExoticPet(CreatureTemplate const* creature)
 {
     // Use the IsExotic() method from CreatureTemplate
     return creature && creature->IsExotic();
 }
 
+/// Has this hunter the talent Beast Mastery?
 bool HasBeastMastery(Player* bot)
 {
     // Beast Mastery talent aura ID for WotLK is 53270

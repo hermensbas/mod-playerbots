@@ -17,8 +17,11 @@ class PlayerbotAI;
 class AnyGameObjectInObjectRangeCheck
 {
 public:
+    /// `obj`: around whom. `range`: how far.
     AnyGameObjectInObjectRangeCheck(WorldObject const* obj, float range) : i_obj(obj), i_range(range) {}
+    /// Around whom it looks.
     WorldObject const& GetFocusObject() const { return *i_obj; }
+    /// Is this object there, and near enough?
     bool operator()(GameObject* u)
     {
         if (u && i_obj->IsWithinDistInMap(u, i_range) && u->isSpawned() && u->GetGOInfo())
@@ -38,6 +41,7 @@ private:
 class NearestGameObjects : public ObjectGuidListCalculatedValue
 {
 public:
+    /// `range`: how far around the bot.
     NearestGameObjects(PlayerbotAI* botAI, float range = sPlayerbotAIConfig.SightDistance, bool /*ignoreLos*/ = false,
                        std::string const name = "nearest game objects")
         : ObjectGuidListCalculatedValue(botAI, name, 1 * IN_MILLISECONDS), range(range)
@@ -45,6 +49,7 @@ public:
     }
 
 protected:
+    /// All objects that the bot could see.
     GuidVector Calculate() override;
 
 private:
@@ -55,12 +60,14 @@ private:
 class NearestTrapWithDamageValue : public ObjectGuidListCalculatedValue
 {
 public:
+    /// `range`: how far around the bot.
     NearestTrapWithDamageValue(PlayerbotAI* botAI, float range = 15.0f)
         : ObjectGuidListCalculatedValue(botAI, "nearest trap with damage", 1 * IN_MILLISECONDS), range(range)
     {
     }
 
 protected:
+    /// All traps with a spell that makes damage.
     GuidVector Calculate() override;
 
 private:

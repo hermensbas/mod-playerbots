@@ -15,15 +15,19 @@
 class NewRpgDoQuestAction : public NewRpgBaseAction
 {
 public:
+    /// The action "new rpg do quest" of a bot.
     NewRpgDoQuestAction(PlayerbotAI* botAI) : NewRpgBaseAction(botAI, "new rpg do quest") {}
+    /// Does the next step of the quest: to do it, or to hand it in.
     bool Execute(Event event) override;
 
 protected:
+    /// Goes to a place of the quest, and does there what it asks for.
     bool DoIncompleteQuest(NewRpgInfo::DoQuest& data);
-    // Straight up to the surface of the water (NewRpgHelpers::IsWeakDiver).
+    /// Straight up to the surface of the water (NewRpgHelpers::IsWeakDiver).
     void ComeUp();
-    // Whether the bot is this near to its place, or to any other spawn of the same creature or object.
+    /// Whether the bot is this near to its place, or to any other spawn of the same creature or object.
     bool HasArrived(NewRpgInfo::DoQuest const& data, float distance);
+    /// Goes to the one who takes the quest.
     bool DoCompletedQuest(NewRpgInfo::DoQuest& data);
 
     const uint32 poiStayTime = 5 * MINUTE * IN_MILLISECONDS;

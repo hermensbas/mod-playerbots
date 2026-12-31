@@ -18,6 +18,7 @@ namespace
 // Percent of bag slots used at or above which smart destroy keeps going.
 constexpr uint8 BAG_SPACE_DESTROY_THRESHOLD = 90;
 
+/// The number of each item in the list, once.
 std::vector<uint32> DistinctItemIds(std::vector<Item*> const& items)
 {
     std::vector<uint32> itemIds;

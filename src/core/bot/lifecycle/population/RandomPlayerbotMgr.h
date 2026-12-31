@@ -59,6 +59,7 @@ struct BattlegroundInfo
     std::map<uint32, std::array<uint32, 2>> bgInstanceBots;
     uint32 bgAutoJoinTarget = 0;
 
+    /// How many bots each side still needs, for the battlegrounds that run and those that should start.
     uint32 DemandedBgSlotsPerTeam(uint32 queueTeamSize, TeamId team) const
     {
         uint32 slots = activeBgQueue * queueTeamSize;
@@ -95,6 +96,7 @@ struct CachedEvent
     uint32 validIn = 0;
     std::string data;
 
+    /// Is there no value?
     bool IsEmpty() const { return !lastChangeTime; }
 };
 
@@ -109,6 +111,7 @@ struct BotEventCache
 class RandomPlayerbotMgr : public PlayerbotHolder
 {
 public:
+    /// The only one, for the whole server.
     static RandomPlayerbotMgr& instance()
     {
         static RandomPlayerbotMgr instance;
@@ -116,105 +119,163 @@ public:
         return instance;
     }
 
+    /// Writes the places of all bots to a file, for a map.
     void LogPlayerLocation();
+    /// Logs bots in and out, looks at queues and players, from time to time.
     void UpdateAIInternal(uint32 elapsed, bool minimal = false) override;
+    /// Looks at a few of the bots in each update, so that all have their turn.
     void UpdateBots();
-    // The next bot for an order to many of them, "rndbot init".
+    /// The next bot for an order to many of them, "rndbot init".
     void UpdateOrders();
+    /// Logs a few of the bots in that should be online.
     void LoginBots();
-    // The character of a player that lives on its own as a bot while the player is away (AlwaysOnlineAlts). Not the
-    // same character as an altbot: then it is in the list of its player.
+    /// The character of a player that lives on its own as a bot while the player is away (AlwaysOnlineAlts). Not the
+    /// same character as an altbot: then it is in the list of its player.
     bool IsFreeAlt(Player* bot) const;
-    // World thread.
+    /// World thread.
     void LoginFreeAlts();
-    // ".playerbots bot always": makes a character of a player a free one, or ends that. Returns whether it is one now.
+    /// ".playerbots bot always": makes a character of a player a free one, or ends that. Returns whether it is one now.
     bool ChangeFreeAlt(ObjectGuid guid);
-    // All that is stored for this character. The next one can get the same number.
+    /// All that is stored for this character. The next one can get the same number.
     void DeleteStoredEvents(ObjectGuid::LowType character);
 
     uint32 activeBots = 0;
+    /// `.playerbots rndbot …`: the command for the bots of the world.
     static bool HandlePlayerbotConsoleCommand(ChatHandler* handler, char const* args);
+    /// Is this a bot of the world?
     bool IsRandomBot(Player* bot);
-    // The bot was made a short time ago, and waits for its first level and items.
+    /// The bot was made a short time ago, and waits for its first level and items.
     static bool IsNewBot(Player* bot);
+    /// Does the manager do something now that takes much time?
     bool IsHeavyUpdate() const { return _isHeavyUpdate; }
-    // Asks the character database a small question each second, and measures the time until the answer.
+    /// Asks the character database a small question each second, and measures the time until the answer.
     void UpdateDatabaseDelay();
-    // All saves, and the logins of the players too, wait in the same queue. Then no bot logs in or gets a new level
-    // or a teleport. cmangos waits with the logins from 10 seconds on, and does not save a changed bot then.
+    /// All saves, and the logins of the players too, wait in the same queue. Then no bot logs in or gets a new level
+    /// or a teleport. cmangos waits with the logins from 10 seconds on, and does not save a changed bot then.
     bool IsDatabaseBusy() const { return _databaseDelay >= 2 * IN_MILLISECONDS; }
+    /// Is this a bot of the world?
     bool IsRandomBot(ObjectGuid::LowType bot);
+    /// Is this a bot of the command `addclass`?
     bool IsAddclassBot(Player* bot);
+    /// Is this a bot of the command `addclass`?
     bool IsAddclassBot(ObjectGuid::LowType bot);
+    /// Gives the bot new things for its level, or a level when it has none yet.
     void Randomize(Player* bot);
+    /// Takes everything away from the bot.
     void Clear(Player* bot);
+    /// Gives a new bot its first level, gear and place.
     void RandomizeFirst(Player* bot);
+    /// Gives the bot one level more, and things for it.
     void IncreaseLevel(Player* bot);
+    /// The bot goes to another place after this many seconds. 0 = as in the settings.
     void ScheduleTeleport(uint32 bot, uint32 time = 0);
+    /// Gives a message in the chat to all random bots that can hear it.
     void HandleCommand(uint32 type, std::string const text, Player* fromPlayer, std::string channelName = "");
-    // Whether what the player says in this chat reaches the bot: its guild, or somebody nearby.
+    /// Whether what the player says in this chat reaches the bot: its guild, or somebody nearby.
     static bool CanHear(Player* bot, uint32 type, Player* player);
+    /// Reads "guid,question" from another program, and answers.
     std::string const HandleRemoteCommand(std::string const request);
+    /// A player leaves: its bots have no master any more.
     void OnPlayerLogout(Player* player);
-    // Takes the player or bot out of the lists. World thread.
+    /// Takes the player or bot out of the lists. World thread.
     void ForgetPlayer(Player* player);
+    /// A player comes: the bots in its group follow it again.
     void OnPlayerLogin(Player* player);
+    /// Takes another character for one that cannot log in.
     void OnPlayerLoginError(uint32 bot);
-    // It only changes in the world thread, while no map updates.
+    /// It only changes in the world thread, while no map updates.
     std::vector<Player*> const& GetPlayers() const { return players; }
+    /// All random bots that are online.
     PlayerBotMap GetAllBots() { return playerBots; };
+    /// Reads the arena teams, or deletes them when the settings say so.
     void InitArenaTeams();
-    // In the chat of who asks, otherwise in the console and the log.
+    /// In the chat of who asks, otherwise in the console and the log.
     void PrintStats(ChatHandler* handler = nullptr);
-    // For `rndbot zones`: all zones with random bots, the busiest first.
+    /// For `rndbot zones`: all zones with random bots, the busiest first.
     void PrintZones(ChatHandler* handler);
+    /// Adds the lines about quests to an answer.
     static void AddQuestTotals(std::vector<std::string>& lines, NewRpgStatistic const& stats);
+    /// The numbers about quests of all bots together.
     NewRpgStatistic CollectQuestStats();
+    /// Writes the report about quests to the log.
     void PrintQuestStats();
+    /// Writes the report about quests to a file.
     void ExportQuestStatsToJson();
+    /// How much this bot pays for something, as a part of the price. Stays the same for a day or longer.
     double GetBuyMultiplier(Player* bot);
+    /// For how much this bot sells something, as a part of the price. Stays the same for a day or longer.
     double GetSellMultiplier(Player* bot);
+    /// Adds to the discount that this player has with the bot.
     void AddTradeDiscount(Player* bot, Player* master, int32 value);
+    /// Sets the discount that this player has with the bot. It ends after a day.
     void SetTradeDiscount(Player* bot, Player* master, uint32 value);
+    /// The discount that this player has with the bot, in copper.
     uint32 GetTradeDiscount(Player* bot, Player* master);
+    /// Makes the bot like new: alive, healthy, repaired, with food, and without a group.
     void Refresh(Player* bot);
+    /// Sends the bot to an inn or a town for its level.
     void RandomTeleportForLevel(Player* bot);
+    /// Sends the bot to creatures of its level.
     void RandomTeleportGrindForLevel(Player* bot);
+    /// How many bots should be online now.
     uint32 GetMaxAllowedBotCount();
+    /// Looks whether the bot should get new gear or go to another place.
+    /// @return true when something happened
     bool ProcessBot(Player* player);
+    /// Brings a dead bot to life, at another place.
     void Revive(Player* player);
+    /// A value that the manager remembers about the bot, 0 = none.
     uint32 GetValue(Player* bot, std::string const& type);
+    /// A value that the manager remembers about the bot, 0 = none.
     uint32 GetValue(uint32 bot, std::string const& type);
+    /// Remembers a value about the bot.
     void SetValue(uint32 bot, std::string const& type, uint32 value, std::string const& data = "");
+    /// Remembers a value about the bot.
     void SetValue(Player* bot, std::string const& type, uint32 value, std::string const& data = "");
+    /// Has this bot a build for fights against players?
     bool IsSpecPvp(uint32 bot, uint8 cls);
+    /// Has this druid a build for the cat?
     bool IsSpecCat(uint32 bot);
+    /// A battlemaster of its side that is there now, or an empty GUID.
     ObjectGuid GetBattleMasterGUID(Player* bot, BattlegroundTypeId bgTypeId);
+    /// The first place of this creature, or nullptr.
     CreatureData const* GetCreatureDataByEntry(uint32 entry);
+    /// Finds the battlemasters of each battleground. Once, at the start.
     void LoadBattleMastersCache();
     std::map<uint32, std::map<uint32, BattlegroundInfo>> BattlegroundData;
     std::map<uint32, std::map<uint32, std::map<TeamId, uint32>>> VisualBots;
     std::map<uint32, std::map<uint32, std::map<uint32, uint32>>> Supporters;
     std::map<TeamId, std::vector<uint32>> LfgDungeons;
+    /// Counts who waits and plays in the battlegrounds, from time to time.
     void CheckBgQueue();
+    /// Finds out which dungeons the players wait for, every 30 seconds.
     void CheckLfgQueue();
+    /// Finds out the highest level of the players, every minute.
     void CheckPlayers();
+    /// Writes the numbers about battlegrounds to the log.
     void LogBattlegroundInfo();
 
+    /// One number for side and class.
     static uint8 GetTeamClassIdx(bool isAlliance, uint8 claz) { return isAlliance * 20 + claz; }
 
+    /// Finds the characters for the command `addclass`.
     void PrepareAddclassCache();
+    /// Reads all that the manager needs. Once, at the start and after a reload.
     void Init();
     std::map<uint8, std::unordered_set<ObjectGuid>> addclassCache;
 
     // Account type management
+    /// Finds out which accounts are for the bots of the world, and which for the command `addclass`.
     void AssignAccountTypes();
+    /// Is this an account for the command `addclass`?
     bool IsAddClassAccount(uint32 accountId) const;
 
 protected:
+    /// Counts the bot, and sets whether it gets experience.
     void OnBotLoginInternal(Player* const bot) override;
 
 private:
+    /// Starts the server for other programs, and sets all numbers to 0.
     RandomPlayerbotMgr() : PlayerbotHolder()
     {
         if (sPlayerbotAIConfig.Enabled || sPlayerbotAIConfig.RandomBotAutologin)
@@ -243,12 +304,17 @@ private:
         this->PlayersCheckTimer = 0;
     }
 
+    /// Nothing to clean up.
     ~RandomPlayerbotMgr() = default;
 
+    /// It cannot be copied.
     RandomPlayerbotMgr(RandomPlayerbotMgr const&) = delete;
+    /// It cannot be assigned.
     RandomPlayerbotMgr& operator=(RandomPlayerbotMgr const&) = delete;
 
+    /// It cannot be moved.
     RandomPlayerbotMgr(RandomPlayerbotMgr&&) = delete;
+    /// It cannot be moved.
     RandomPlayerbotMgr& operator=(RandomPlayerbotMgr&&) = delete;
 
     bool _isBotInitializing = true;
@@ -269,16 +335,23 @@ private:
     time_t _nextScheduledCountUpdate = 0;
     uint32 _rolledCountMode = 0;
     NewRpgStatistic rpgStasticTotal;
+    /// Is this character online, or does it log in now?
     bool IsLoggingIn(uint32 bot) const;
+    /// Reads the characters of the random bots.
     void LoadCharacters();
+    /// Reads all remembered values from the database.
     void LoadEvents();
+    /// Finds the characters of players that should play by themselves while their player is away.
     void LoadFreeAlts();
     bool _areEventsLoaded = false;
-    // Only with the lock of the cache.
+    /// Only with the lock of the cache.
     CachedEvent* FindEvent(uint32 bot, std::string const& event);
+    /// A remembered value, 0 when there is none or it is too old.
     uint32 GetEventValue(uint32 bot, std::string const& event);
+    /// Remembers a value for this many seconds, also in the database.
     uint32 SetEventValue(uint32 bot, std::string const& event, uint32 value, uint32 validIn,
                          std::string const& data = "");
+    /// The bots that were online before the last stop of the server.
     void GetBots();
     time_t BgCheckTimer;
     time_t LfgCheckTimer;
@@ -286,16 +359,26 @@ private:
     time_t RealPlayerLastTimeSeen = 0;
     time_t DelayLoginBotsTimer;
     time_t printStatsTimer;
+    /// Chooses more bots until there are enough.
+    /// @return how many there are
     uint32 AddRandomBots();
+    /// Logs some bots out when there are too many.
+    /// @return how many
     uint32 RemoveRandomBots(uint32 maxAllowedBotCount);
-    // How many bots have to make room for bots in the group or guild of a player.
+    /// How many bots have to make room for bots in the group or guild of a player.
     uint32 CountMissingBotsOfPlayers();
-    // The places that are left for each class and race, by ClassRaceProb.
+    /// The places that are left for each class and race, by ClassRaceProb.
     std::map<std::pair<uint8, uint8>, int32> GetClassRacePlaces();
+    /// How many bots should be online at this hour, by the settings.
     uint32 GetScheduledBotCount();
+    /// May this bot log out now: not in a fight, a battleground or with a player?
     bool IsRemovableBot(Player* bot);
+    /// Logs the bot in or out, or does what is due for it.
+    /// @return true when something happened
     bool ProcessBot(uint32 bot);
+    /// Sends the bot to a place near by, or to creatures of its level.
     void RandomTeleport(Player* bot);
+    /// Sends the bot to one of these places. `hearth`: it also becomes its home.
     void RandomTeleport(Player* bot, std::vector<WorldLocation>& locs, bool hearth = false);
     typedef void (RandomPlayerbotMgr::*ConsoleCommandHandler)(Player*);
     /// "rndbot init" and so on, for one bot.
@@ -321,7 +404,7 @@ private:
         uint8 rRace;
     };
     std::vector<CharacterInfo> _characters;  // that can be a random bot
-    // Whether the manager can choose it for one more place.
+    /// Whether the manager can choose it for one more place.
     bool IsFree(CharacterInfo const& character);
     // The highest level that a bot can have with Init.SyncLevelWithPlayers, or 0: nobody has looked yet (CheckPlayers).
     uint32 playersLevel{0};
@@ -331,6 +414,7 @@ private:
     std::vector<uint32> addClassTypeAccounts;  // Accounts marked as AddClass (type 2)
 
     // void ScaleBotActivity();      // Deprecated function
+    /// The time of the server, in seconds.
     static inline uint32 NowSeconds() { return static_cast<uint32>(GameTime::GetGameTime().count()); }
 };
 

@@ -25,6 +25,7 @@ namespace
 {
 constexpr float PULL_RANGE_MARGIN = 3.0f;
 
+/// How near the bot has to walk to the enemy, measured between both bodies.
 float GetPullReachDistance(Player* bot, Unit* target, PullStrategy const* strategy)
 {
     if (!bot || !target || !strategy)
@@ -36,6 +37,7 @@ float GetPullReachDistance(Player* bot, Unit* target, PullStrategy const* strate
     return std::max(0.0f, strategy->GetRange() - combatDistance - PULL_RANGE_MARGIN);
 }
 
+/// Is the enemy near enough for the pull?
 bool IsWithinPullRange(Player* bot, Unit* target, PullStrategy const* strategy)
 {
     return bot && target && strategy && bot->GetExactDist(target) <= strategy->GetRange();

@@ -231,7 +231,7 @@ bool IsInCombatValue::EqualToLast(bool value)
     return value == lastValue;
 }
 
-// In percent, of the slots of the backpack or the bank and its bags. Bags for one kind of item do not count.
+/// In percent, of the slots of the backpack or the bank and its bags. Bags for one kind of item do not count.
 static uint8 GetUsedSpace(Player* bot, uint8 slotStart, uint8 slotEnd, uint8 bagStart, uint8 bagEnd)
 {
     uint32 used = 0;

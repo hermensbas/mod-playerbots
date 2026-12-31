@@ -16,10 +16,14 @@ class PlayerbotAI;
 class BeastMasteryHunterStrategy : public GenericHunterStrategy
 {
 public:
+    /// The strategy of a bot.
     BeastMasteryHunterStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "bm".
     std::string const getName() override { return "bm"; }
+    /// What it does when nothing else is needed.
     std::vector<NextAction> getDefaultActions() override;
 };
 

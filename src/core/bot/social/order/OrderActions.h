@@ -16,9 +16,10 @@ class PlayerbotAI;
 class OrderAction : public Action
 {
 protected:
+    /// `name`: the name of the action.
     OrderAction(PlayerbotAI* botAI, std::string const& name) : Action(botAI, name) {}
 
-    // Not the bot itself. Tells the player when there is nobody with this name.
+    /// Not the bot itself. Tells the player when there is nobody with this name.
     Player* FindMember(std::string name);
 };
 
@@ -26,8 +27,10 @@ protected:
 class FollowTargetAction : public OrderAction
 {
 public:
+    /// The action "follow target" of a bot.
     FollowTargetAction(PlayerbotAI* botAI) : OrderAction(botAI, "follow target") {}
 
+    /// Reads the name.
     bool Execute(Event event) override;
 };
 
@@ -35,8 +38,10 @@ public:
 class CombatOrderAction : public OrderAction
 {
 public:
+    /// The action "order" of a bot.
     CombatOrderAction(PlayerbotAI* botAI) : OrderAction(botAI, "order") {}
 
+    /// Reads the order and does it.
     bool Execute(Event event) override;
 };
 

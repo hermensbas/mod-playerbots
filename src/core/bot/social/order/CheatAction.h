@@ -17,13 +17,18 @@ enum class BotCheatMask : uint32;
 class CheatAction : public Action
 {
 public:
+    /// The action "cheat" of a bot.
     CheatAction(PlayerbotAI* botAI) : Action(botAI, "cheat") {}
 
+    /// Reads the order: shows them, or switches them on and off.
     bool Execute(Event event) override;
 
 private:
+    /// The help with this name, or none.
     static BotCheatMask GetCheatMask(std::string const cheat);
+    /// The name of this help.
     static std::string const GetCheatName(BotCheatMask cheatMask);
+    /// Shows what the bot gets.
     void ListCheats();
 };
 

@@ -15,8 +15,10 @@ class PlayerbotAI;
 class SkillAction : public Action
 {
 public:
+    /// The action "skill" of a bot.
     SkillAction(PlayerbotAI* botAI) : Action(botAI, "skill") {}
 
+    /// Tells its skills, or unlearns one.
     bool Execute(Event event) override;
 };
 

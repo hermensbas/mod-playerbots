@@ -15,11 +15,16 @@ class PlayerbotAI;
 class MaintenanceStrategy : public NonCombatStrategy
 {
 public:
+    /// The strategy of a bot.
     MaintenanceStrategy(PlayerbotAI* botAI) : NonCombatStrategy(botAI) {}
 
+    /// Its name: "maintenance".
     std::string const getName() override { return "maintenance"; }
+    /// What it is for: outside of fights.
     uint32 GetType() const override { return STRATEGY_TYPE_NONCOMBAT; }
+    /// What it does when nothing else is needed.
     std::vector<NextAction> getDefaultActions() override;
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 

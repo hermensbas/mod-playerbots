@@ -15,8 +15,10 @@ class PlayerbotAI;
 class WtsAction : public InventoryAction
 {
 public:
+    /// The action "wts" of a bot.
     WtsAction(PlayerbotAI* botAI) : InventoryAction(botAI, "wts") {}
 
+    /// Whispers how much it would pay.
     bool Execute(Event event) override;
 };
 

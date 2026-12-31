@@ -20,7 +20,7 @@
 
 namespace
 {
-// With Water Walking a bot cannot follow its player under water, or reach a place there.
+/// With Water Walking a bot cannot follow its player under water, or reach a place there.
 bool WantsToDive(PlayerbotAI* botAI)
 {
     if (BotMovementFlags::IsMasterDiving(botAI->GetBot(), botAI->GetMaster()))
@@ -304,7 +304,7 @@ bool TotemicRecallTrigger::IsActive()
            !bot->m_SummonSlot[SUMMON_SLOT_TOTEM_WATER].IsEmpty() || !bot->m_SummonSlot[SUMMON_SLOT_TOTEM_AIR].IsEmpty();
 }
 
-// Find the active totem strategy for this slot, and return the highest-rank spellId the bot knows for it
+/// Find the active totem strategy for this slot, and return the highest-rank spellId the bot knows for it
 static uint32 GetRequiredTotemSpellId(PlayerbotAI* botAI, char const* strategies[], uint32 const* spellList[],
                                       const size_t spellCounts[], size_t numStrategies)
 {

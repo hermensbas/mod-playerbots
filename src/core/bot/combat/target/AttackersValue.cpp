@@ -31,8 +31,8 @@ constexpr float GHOST_SIGHT_RANGE = 45.0f;
 // A bot on a long trip does not stop for a creature that is more than this many levels higher (cmangos).
 constexpr uint32 LEVELS_TOO_STRONG = 5;
 
-// A script keeps some creatures alive at 1 health, like the servants in the Blasted Lands. That fight has no end. Ask
-// for the script: every other creature can have 1 health for a moment too, most of all at a low level.
+/// A script keeps some creatures alive at 1 health, like the servants in the Blasted Lands. That fight has no end. Ask
+/// for the script: every other creature can have 1 health for a moment too, most of all at a low level.
 bool CannotDie(Creature* creature)
 {
     if (!creature || creature->GetHealth() > 1 || creature->GetCreatureTemplate()->AIName != "SmartAI")
@@ -50,7 +50,7 @@ bool CannotDie(Creature* creature)
                        });
 }
 
-// cmangos: nobody attacks a beast that a hunter tames.
+/// cmangos: nobody attacks a beast that a hunter tames.
 bool IsBeingTamed(Creature const* creature)
 {
     auto const& effects = creature->GetAuraEffectsByType(SPELL_AURA_DUMMY);
@@ -207,8 +207,10 @@ void AttackersValue::AddAttackersOf(Group* group, std::unordered_set<Unit*>& tar
 /// Collects the guardians of somebody.
 struct AddGuardiansHelper
 {
+    /// `units`: the list that gets them.
     explicit AddGuardiansHelper(std::vector<Unit*>& units) : units(units) {}
 
+    /// Adds this one.
     void operator()(Unit* target) const { units.push_back(target); }
 
     std::vector<Unit*>& units;

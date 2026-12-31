@@ -11,9 +11,11 @@
 class EnhancementShamanStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     EnhancementShamanStrategyActionNodeFactory() { creators["lava lash"] = &lava_lash; }
 
 private:
+    /// How to do "lava lash": "melee" when it is not possible.
     static ActionNode* lava_lash([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("lava lash",

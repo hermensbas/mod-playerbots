@@ -21,16 +21,22 @@ class Unit;
 class EmoteActionBase : public Action
 {
 public:
+    /// The action with this name.
     EmoteActionBase(PlayerbotAI* botAI, std::string const name);
 
+    /// How many different sounds or texts this emote has for a race.
     static uint32 GetNumberOfEmoteVariants(TextEmotes emote, uint8 race, uint8 gender);
-    // The voice of a text emote: 0 is the first one.
+    /// The voice of a text emote: 0 is the first one.
     static uint32 GetRandomEmoteVariant(TextEmotes emote, Player* player);
 
 protected:
+    /// Does an emote, turned to this one. `textEmote`: with a line in the chat.
     bool Emote(Unit* target, uint32 type, bool textEmote = false);
+    /// Answers the emote of a player.
     bool ReceiveEmote(Player* source, uint32 emote, bool verbal = false);
+    /// A friendly player near it, or nullptr.
     Unit* GetTarget();
+    /// Notes the names of all emotes.
     void InitEmotes();
     static std::map<std::string, uint32> emotes;
     static std::map<std::string, uint32> textEmotes;
@@ -40,9 +46,12 @@ protected:
 class EmoteAction : public EmoteActionBase, public Qualified
 {
 public:
+    /// The action "emote" of a bot.
     EmoteAction(PlayerbotAI* botAI);
 
+    /// Reads the order, or the packet with the emote of somebody, and does one.
     bool Execute(Event event) override;
+    /// Not too often.
     bool isUseful() override;
 };
 
@@ -50,9 +59,12 @@ public:
 class TalkAction : public EmoteActionBase
 {
 public:
+    /// The action "talk" of a bot.
     TalkAction(PlayerbotAI* botAI) : EmoteActionBase(botAI, "talk") {}
 
+    /// Turns to somebody and does an emote.
     bool Execute(Event event) override;
+    /// A random emote that fits: a guard gets a salute, for example.
     static uint32 GetRandomEmote(Unit* unit, bool textEmote = false);
 };
 
@@ -60,9 +72,12 @@ public:
 class RpgMountAnimAction : public Action
 {
 public:
+    /// The action "rpg mount anim" of a bot.
     RpgMountAnimAction(PlayerbotAI* botAI) : Action(botAI, "rpg mount anim") {}
 
+    /// Shows it.
     bool Execute(Event event) override;
+    /// Yes when it sits on a mount and stands still.
     bool isUseful() override;
 };
 

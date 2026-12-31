@@ -16,11 +16,14 @@ class PlayerbotAI;
 class BossFireResistanceAction : public Action
 {
 public:
+    /// `bossName`: only for this one.
     BossFireResistanceAction(PlayerbotAI* botAI, std::string const bossName)
         : Action(botAI, bossName + " fire resistance action"), bossName(bossName)
     {
     }
+    /// Switches the strategy on, and casts it.
     bool Execute(Event event) override;
+    /// Yes when its trigger says so.
     bool isUseful() override;
 
 private:
@@ -31,11 +34,14 @@ private:
 class BossFrostResistanceAction : public Action
 {
 public:
+    /// `bossName`: only for this one.
     BossFrostResistanceAction(PlayerbotAI* botAI, std::string const bossName)
         : Action(botAI, bossName + " frost resistance action"), bossName(bossName)
     {
     }
+    /// Switches the strategy on, and casts it.
     bool Execute(Event event) override;
+    /// Yes when its trigger says so.
     bool isUseful() override;
 
 private:
@@ -46,11 +52,14 @@ private:
 class BossNatureResistanceAction : public Action
 {
 public:
+    /// `bossName`: only for this one.
     BossNatureResistanceAction(PlayerbotAI* botAI, std::string const bossName)
         : Action(botAI, bossName + " nature resistance action"), bossName(bossName)
     {
     }
+    /// Switches the strategy on, and casts it.
     bool Execute(Event event) override;
+    /// Yes when its trigger says so.
     bool isUseful() override;
 
 private:
@@ -61,11 +70,14 @@ private:
 class BossShadowResistanceAction : public Action
 {
 public:
+    /// `bossName`: only for this one.
     BossShadowResistanceAction(PlayerbotAI* botAI, std::string const bossName)
         : Action(botAI, bossName + " shadow resistance action"), bossName(bossName)
     {
     }
+    /// Switches the strategy on, and casts it.
     bool Execute(Event event) override;
+    /// Yes when its trigger says so.
     bool isUseful() override;
 
 private:

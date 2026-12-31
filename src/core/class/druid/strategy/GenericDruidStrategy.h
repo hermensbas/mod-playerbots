@@ -15,9 +15,11 @@ class PlayerbotAI;
 class GenericDruidStrategy : public CombatStrategy
 {
 protected:
+    /// The strategy of a bot.
     GenericDruidStrategy(PlayerbotAI* botAI);
 
 public:
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
@@ -25,9 +27,12 @@ public:
 class DruidCureStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     DruidCureStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "cure".
     std::string const getName() override { return "cure"; }
 };
 
@@ -35,9 +40,12 @@ public:
 class DruidBoostStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     DruidBoostStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "boost".
     std::string const getName() override { return "boost"; }
 };
 
@@ -45,9 +53,12 @@ public:
 class DruidCcStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     DruidCcStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "cc".
     std::string const getName() override { return "cc"; }
 };
 
@@ -55,9 +66,12 @@ public:
 class DruidHealerDpsStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     DruidHealerDpsStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "healer dps".
     std::string const getName() override { return "healer dps"; }
 };
 
@@ -65,9 +79,12 @@ public:
 class DruidAoeStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     DruidAoeStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "aoe".
     std::string const getName() override { return "aoe"; }
 };
 

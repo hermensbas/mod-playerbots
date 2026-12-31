@@ -15,9 +15,12 @@ class PlayerbotAI;
 class DuelStrategy : public PassThroughStrategy
 {
 public:
+    /// The strategy of a bot.
     DuelStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "duel".
     std::string const getName() override { return "duel"; }
 };
 
@@ -25,9 +28,12 @@ public:
 class StartDuelStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     StartDuelStrategy(PlayerbotAI* botAI);
 
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// Its name: "start duel".
     std::string const getName() override { return "start duel"; }
 };
 

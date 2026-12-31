@@ -16,13 +16,16 @@ class PlayerbotAI;
 class NearestCorpsesValue : public NearestUnitsValue
 {
 public:
+    /// `range`: how far around the bot.
     NearestCorpsesValue(PlayerbotAI* botAI, float range = sPlayerbotAIConfig.SightDistance)
         : NearestUnitsValue(botAI, "nearest corpses", range, true)
     {
     }
 
 protected:
+    /// All dead creatures within the range.
     void FindUnits(std::list<Unit*>& targets) override;
+    /// All of them.
     bool AcceptUnit(Unit* unit) override;
 };
 

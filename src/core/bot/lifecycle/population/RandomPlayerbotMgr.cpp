@@ -74,7 +74,7 @@ struct GuidClassRaceInfo
 
 namespace
 {
-// The bot has the level that it was created with.
+/// The bot has the level that it was created with.
 bool HasStartLevel(Player const* bot)
 {
     return bot->GetLevel() < 3 || (bot->GetLevel() < 56 && bot->getClass() == CLASS_DEATH_KNIGHT);
@@ -85,6 +85,7 @@ bool HasStartLevel(Player const* bot)
 class PlayerCircles
 {
 public:
+    /// `players`: those who are online.
     explicit PlayerCircles(std::vector<Player*> const& players)
     {
         for (Player* player : players)
@@ -108,8 +109,11 @@ public:
         }
     }
 
+    /// Is there nobody?
     bool IsEmpty() const { return _guilds.empty() && _groupMembers.empty(); }
+    /// Is this bot in the group of a player?
     bool IsInGroup(uint32 bot) const { return _groupMembers.contains(bot); }
+    /// Is this bot in the group or guild of a player?
     bool HasMember(uint32 bot) const
     {
         return IsInGroup(bot) || (!_guilds.empty() && _guilds.contains(sCharacterCache->GetCharacterGuildIdByGuid(
@@ -1499,6 +1503,7 @@ void RandomPlayerbotMgr::LoadBattleMastersCache()
     LOG_INFO("playerbots", ">> Loaded {} battlemaster entries", count);
 }
 
+/// Reads numbers with commas between them.
 std::vector<uint32> parseBrackets(std::string const& str)
 {
     std::vector<uint32> brackets;
@@ -2288,8 +2293,8 @@ void RandomPlayerbotMgr::Revive(Player* player)
     RandomTeleportGrindForLevel(player);
 }
 
-// From cmangos: twice as far is half the chance, also over ships and portals. So a bot mostly stays in its part of the
-// world, where its quests are.
+/// From cmangos: twice as far is half the chance, also over ships and portals. So a bot mostly stays in its part of the
+/// world, where its quests are.
 static void SortByChance(std::vector<WorldPosition>& places, WorldPosition from)
 {
     constexpr float NEAR = 1000.0f;

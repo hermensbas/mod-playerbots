@@ -11,9 +11,11 @@
 class GenericWarriorNonCombatStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
+    /// Fills the list of names.
     GenericWarriorNonCombatStrategyActionNodeFactory() { creators["berserker rage"] = &berserker_rage; }
 
 private:
+    /// How to do "berserker rage": nothing before it, and nothing in its place.
     static ActionNode* berserker_rage([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("berserker rage",

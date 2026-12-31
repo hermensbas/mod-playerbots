@@ -29,6 +29,7 @@ constexpr uint32 NO_WAY_RETRY_MS = 5 * IN_MILLISECONDS;
 constexpr uint32 MOUNT_CAST_WAIT_MS = 3 * IN_MILLISECONDS;
 constexpr uint32 MOUNT_RETRY_MS = 15 * IN_MILLISECONDS;
 
+/// Is this a lift, and not a ship?
 bool IsLift(Transport const* transport)
 {
     return transport && transport->IsStaticTransport();

@@ -21,6 +21,7 @@
 #include <unordered_map>
 #include <utility>
 
+/// The text in small letters.
 static std::string ToLower(std::string const& str)
 {
     std::string out = str;
@@ -42,8 +43,10 @@ std::string const ChatFilter::Filter(std::string& message)
 class StrategyChatFilter : public ChatFilter
 {
 public:
+    /// For one bot.
     StrategyChatFilter(PlayerbotAI* botAI) : ChatFilter(botAI) {}
 
+    /// Empty when the bot has another role.
     std::string const Filter(std::string& message) override
     {
         Player* bot = botAI->GetBot();
@@ -104,8 +107,10 @@ public:
 class GuildChatFilter : public ChatFilter
 {
 public:
+    /// For one bot.
     GuildChatFilter(PlayerbotAI* botAI) : ChatFilter(botAI) {}
 
+    /// Empty when it is not for the guild or the rank of the bot.
     std::string const Filter(std::string& message) override
     {
         std::string const word = ToLower(message.substr(0, message.find(' ')));
@@ -140,7 +145,7 @@ public:
     }
 
 private:
-    // A command ends its filter at the first space: "@rank=guildmaster".
+    /// A command ends its filter at the first space: "@rank=guildmaster".
     static std::string GetAsWord(std::string const& name)
     {
         std::string word = ToLower(name);
@@ -153,8 +158,10 @@ private:
 class LevelChatFilter : public ChatFilter
 {
 public:
+    /// For one bot.
     LevelChatFilter(PlayerbotAI* botAI) : ChatFilter(botAI) {}
 
+    /// Empty when the bot has another level.
     std::string const Filter(std::string& message) override
     {
         Player* bot = botAI->GetBot();
@@ -181,6 +188,7 @@ public:
 class RtiChatFilter : public ChatFilter
 {
 public:
+    /// For one bot.
     RtiChatFilter(PlayerbotAI* botAI) : ChatFilter(botAI)
     {
         rtis.push_back("@star");
@@ -193,6 +201,7 @@ public:
         rtis.push_back("@skull");
     }
 
+    /// Empty when neither the bot nor its enemy has this icon.
     std::string const Filter(std::string& message) override
     {
         Player* bot = botAI->GetBot();
@@ -255,6 +264,7 @@ private:
 class ClassChatFilter : public ChatFilter
 {
 public:
+    /// For one bot.
     ClassChatFilter(PlayerbotAI* botAI) : ChatFilter(botAI)
     {
         classNames["@dk"] = CLASS_DEATH_KNIGHT;
@@ -270,6 +280,7 @@ public:
         classNames["@warrior"] = CLASS_WARRIOR;
     }
 
+    /// Empty when the bot has another class.
     std::string const Filter(std::string& message) override
     {
         Player* bot = botAI->GetBot();
@@ -307,8 +318,10 @@ private:
 class SubGroupChatFilter : public ChatFilter
 {
 public:
+    /// For one bot.
     SubGroupChatFilter(PlayerbotAI* botAI) : ChatFilter(botAI) {}
 
+    /// Empty when the bot is in another group.
     std::string const Filter(std::string& message) override
     {
         Player* bot = botAI->GetBot();
@@ -371,6 +384,7 @@ std::vector<std::pair<std::pair<uint8, int>, std::string>> const FULL_NAMES = {
 class SpecChatFilter : public ChatFilter
 {
 public:
+    /// For one bot.
     SpecChatFilter(PlayerbotAI* botAI) : ChatFilter(botAI)
     {
         // Map (class, specTab) to spec+class string
@@ -406,6 +420,7 @@ public:
         specTabNames[{CLASS_DEATH_KNIGHT, 2}] = "udk";
     }
 
+    /// Empty when the bot has another build.
     std::string const Filter(std::string& message) override
     {
         std::string msgLower = ToLower(message);
@@ -428,6 +443,8 @@ public:
 private:
     std::map<std::pair<uint8, int>, std::string> specTabNames;
 
+    /// Takes the word for the build out of the message.
+    /// @return false when there is none
     bool ParseSpecPrefix(std::string const& message, std::string& specPrefix, std::string& rest)
     {
         std::string const msgLower = ToLower(message);
@@ -452,6 +469,7 @@ private:
         return true;
     }
 
+    /// Has the bot this build? Short words such as "hpal" and full names count.
     bool MatchesSpec(Player* bot, std::string const& specPrefix)
     {
         uint8 cls = bot->getClass();
@@ -489,8 +507,10 @@ private:
 class AuraChatFilter : public ChatFilter
 {
 public:
+    /// For one bot.
     AuraChatFilter(PlayerbotAI* botAI) : ChatFilter(botAI) {}
 
+    /// Empty when the bot has it, or does not have it.
     std::string const Filter(std::string& message) override
     {
         Player* bot = botAI->GetBot();
@@ -551,8 +571,10 @@ public:
 class AggroByChatFilter : public ChatFilter
 {
 public:
+    /// For one bot.
     AggroByChatFilter(PlayerbotAI* botAI) : ChatFilter(botAI) {}
 
+    /// Empty when no such enemy attacks the bot.
     std::string const Filter(std::string& message) override
     {
         Player* bot = botAI->GetBot();
@@ -662,8 +684,10 @@ public:
 class StateChatFilter : public ChatFilter
 {
 public:
+    /// For one bot.
     StateChatFilter(PlayerbotAI* botAI) : ChatFilter(botAI) {}
 
+    /// Empty when it is not for this bot. A word that nobody knows stays in the message.
     std::string const Filter(std::string& message) override
     {
         std::string const lower = ToLower(message);
@@ -688,6 +712,7 @@ public:
     }
 
 private:
+    /// Where the first word ends. A link with spaces in it counts as one word.
     static std::size_t GetEndOfWord(std::string const& message)
     {
         std::size_t const space = message.find(' ');
@@ -697,6 +722,7 @@ private:
         return std::min(end != std::string::npos ? end + 2 : space, message.size());
     }
 
+    /// The names of the zone, the area and the map where the bot is.
     std::vector<std::string> GetPlaces()
     {
         Player* bot = botAI->GetBot();
@@ -715,6 +741,7 @@ private:
         return places;
     }
 
+    /// Is a message with this word for the bot?
     bool IsFor(std::string const& word)
     {
         Player* bot = botAI->GetBot();
@@ -802,7 +829,7 @@ private:
 
     static constexpr std::string_view TIER = "tier";
 
-    // "7" or "7-8" (from cmangos): the average item level of its equipment is that of this raid equipment.
+    /// "7" or "7-8" (from cmangos): the average item level of its equipment is that of this raid equipment.
     bool IsForTier(std::string const& tiers)
     {
         if (!std::isdigit(static_cast<unsigned char>(tiers[0])))
@@ -829,6 +856,7 @@ private:
         return false;
     }
 
+    /// Is a message with "name=value" for the bot?
     bool IsForParameter(std::string const& name, std::string const& value)
     {
         AiObjectContext* context = botAI->GetAiObjectContext();

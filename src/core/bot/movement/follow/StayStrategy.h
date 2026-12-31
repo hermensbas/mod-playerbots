@@ -15,10 +15,14 @@ class PlayerbotAI;
 class StayStrategy : public Strategy
 {
 public:
+    /// The strategy of a bot.
     StayStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 
+    /// Its name: "stay".
     std::string const getName() override { return "stay"; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    /// What it does when nothing else is needed: "stay".
     std::vector<NextAction> getDefaultActions() override;
 };
 
@@ -26,9 +30,12 @@ public:
 class SitStrategy : public NonCombatStrategy
 {
 public:
+    /// The strategy of a bot.
     SitStrategy(PlayerbotAI* botAI) : NonCombatStrategy(botAI) {}
 
+    /// Its name: "sit".
     std::string const getName() override { return "sit"; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 

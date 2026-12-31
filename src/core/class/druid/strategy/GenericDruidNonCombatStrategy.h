@@ -15,9 +15,12 @@ class PlayerbotAI;
 class GenericDruidNonCombatStrategy : public NonCombatStrategy
 {
 public:
+    /// The strategy of a bot.
     GenericDruidNonCombatStrategy(PlayerbotAI* botAI);
 
+    /// Its name: "nc".
     std::string const getName() override { return "nc"; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
@@ -25,9 +28,12 @@ public:
 class GenericDruidBuffStrategy : public NonCombatStrategy
 {
 public:
+    /// The strategy of a bot.
     GenericDruidBuffStrategy(PlayerbotAI* botAI);
 
+    /// Its name: "buff".
     std::string const getName() override { return "buff"; }
+    /// Adds its triggers, each with the actions that it asks for.
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 

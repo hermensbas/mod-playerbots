@@ -16,8 +16,10 @@ class Unit;
 class SelfTargetValue : public UnitCalculatedValue
 {
 public:
+    /// Its name is "self target", unless a class that builds on it gives another one.
     SelfTargetValue(PlayerbotAI* botAI, std::string const name = "self target") : UnitCalculatedValue(botAI, name) {}
 
+    /// Always the bot.
     Unit* Calculate() override;
 };
 

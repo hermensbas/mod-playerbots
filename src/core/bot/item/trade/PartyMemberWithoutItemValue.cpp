@@ -11,11 +11,13 @@
 class PlayerWithoutItemPredicate : public FindPlayerPredicate, public PlayerbotAIAware
 {
 public:
+    /// `item`: which item, by its name or kind.
     PlayerWithoutItemPredicate(PlayerbotAI* botAI, std::string const item)
         : FindPlayerPredicate(), PlayerbotAIAware(botAI), item(item)
     {
     }
 
+    /// Is it one? Only bots.
     bool Check(Unit* unit) override
     {
         if (!unit->IsAlive())
@@ -64,8 +66,10 @@ FindPlayerPredicate* PartyMemberWithoutItemValue::CreatePredicate()
 class PlayerWithoutFoodPredicate : public PlayerWithoutItemPredicate
 {
 public:
+    /// The one "conjured food" of a bot.
     PlayerWithoutFoodPredicate(PlayerbotAI* botAI) : PlayerWithoutItemPredicate(botAI, "conjured food") {}
 
+    /// Is it one? A mage makes its own food.
     bool Check(Unit* unit) override
     {
         if (!PlayerWithoutItemPredicate::Check(unit))
@@ -87,8 +91,10 @@ public:
 class PlayerWithoutWaterPredicate : public PlayerWithoutItemPredicate
 {
 public:
+    /// The one "conjured water" of a bot.
     PlayerWithoutWaterPredicate(PlayerbotAI* botAI) : PlayerWithoutItemPredicate(botAI, "conjured water") {}
 
+    /// Is it one? Only classes with mana, and no mage.
     bool Check(Unit* unit) override
     {
         if (!PlayerWithoutItemPredicate::Check(unit))

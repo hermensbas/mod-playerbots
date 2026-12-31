@@ -16,12 +16,14 @@ class Unit;
 class PartyMemberToResurrect : public PartyMemberValue
 {
 public:
+    /// Its name is "party member to resurrect", unless a class that builds on it gives another one.
     PartyMemberToResurrect(PlayerbotAI* botAI, std::string const name = "party member to resurrect")
         : PartyMemberValue(botAI, name)
     {
     }
 
 protected:
+    /// nullptr in a battleground, where the spirit healers do it.
     Unit* Calculate() override;
 };
 

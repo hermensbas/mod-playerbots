@@ -29,7 +29,7 @@
 
 namespace
 {
-// Blood of Innocents is a quest item, so the item class is ignored. Troll Sweat (gray) is listed for a lock.
+/// Blood of Innocents is a quest item, so the item class is ignored. Troll Sweat (gray) is listed for a lock.
 std::unordered_set<uint32> const& GetLockKeyItems()
 {
     static std::unordered_set<uint32> const items = []
@@ -58,20 +58,20 @@ std::unordered_set<uint32> const& GetLockKeyItems()
     return items;
 }
 
-// A SelfBot is its own master and loots keys for itself.
+/// A SelfBot is its own master and loots keys for itself.
 bool HasOtherGameClientMaster(PlayerbotAI* botAI)
 {
     return botAI->HasGameClientMaster() && botAI->GetMaster() != botAI->GetBot();
 }
 
-// Unique keys cannot be taken by someone who already holds one.
+/// Unique keys cannot be taken by someone who already holds one.
 bool CanTakeKey(Player* player, uint32 itemId)
 {
     ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
     return proto && (!proto->MaxCount || !player->HasItemCount(itemId, proto->MaxCount, true));
 }
 
-// A dungeon key that a player with a game client in the bot's group can still take.
+/// A dungeon key that a player with a game client in the bot's group can still take.
 bool IsKeyForHuman(uint32 itemId, PlayerbotAI* botAI)
 {
     Player* bot = botAI->GetBot();
@@ -508,7 +508,7 @@ proto->Name1.c_str(), 1, bidPrice, buyoutPrice);
 }
 */
 
-// Only what the receiver can still take: an item left for nobody keeps the corpse lootable.
+/// Only what the receiver can still take: an item left for nobody keeps the corpse lootable.
 static bool ShouldLeaveForReceiver(ItemTemplate const* proto, Player* receiver)
 {
     // Every group member gets its own copy of a multi-drop item.
@@ -540,6 +540,7 @@ static bool ShouldLeaveForReceiver(ItemTemplate const* proto, Player* receiver)
            (!prevQuestId || receiver->GetQuestRewardStatus(prevQuestId));
 }
 
+/// Does one of these players need the item for a quest?
 static bool ShouldLeaveForReceivers(ItemTemplate const* proto, std::vector<Player*> const& receivers)
 {
     return std::any_of(receivers.begin(), receivers.end(),

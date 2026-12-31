@@ -39,12 +39,14 @@ BUFF_ACTION(CastSanctityAuraAction, "sanctity aura");
 class CastFreeAuraAction : public Action
 {
 public:
+    /// The action "free aura" of a bot.
     CastFreeAuraAction(PlayerbotAI* botAI) : Action(botAI, "free aura") {}
 
+    /// Casts it.
     bool Execute(Event event) override;
-    // Whether another paladin of the group nearby has cast this one.
+    /// Whether another paladin of the group nearby has cast this one.
     static bool IsGivenByOther(Player* bot, std::string const& name);
-    // The aura, or nothing when this bot has its own one or all are there.
+    /// The aura, or nothing when this bot has its own one or all are there.
     static std::string FindAura(PlayerbotAI* botAI);
 };
 
@@ -74,6 +76,7 @@ BUFF_ACTION(CastRighteousFuryAction, "righteous fury");
 class CastDivineStormAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "divine storm".
     CastDivineStormAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "divine storm") {}
 };
 
@@ -81,6 +84,7 @@ public:
 class CastCrusaderStrikeAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "crusader strike".
     CastCrusaderStrikeAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "crusader strike") {}
 };
 
@@ -88,8 +92,10 @@ public:
 class CastSealSpellAction : public CastBuffSpellAction
 {
 public:
+    /// The action with this name.
     CastSealSpellAction(PlayerbotAI* botAI, std::string const name) : CastBuffSpellAction(botAI, name) {}
 
+    /// Yes in a fight.
     bool isUseful() override;
 };
 
@@ -97,6 +103,7 @@ public:
 class CastHolyLightAction : public CastHealingSpellAction
 {
 public:
+    /// For the spell "holy light".
     CastHolyLightAction(PlayerbotAI* botAI) : CastHealingSpellAction(botAI, "holy light") {}
 };
 
@@ -104,6 +111,7 @@ public:
 class CastHolyShockOnPartyAction : public HealPartyMemberAction
 {
 public:
+    /// For the spell "holy shock".
     CastHolyShockOnPartyAction(PlayerbotAI* botAI)
         : HealPartyMemberAction(botAI, "holy shock", 25.0f, HealingManaEfficiency::LOW)
     {
@@ -114,6 +122,7 @@ public:
 class CastHolyLightOnPartyAction : public HealPartyMemberAction
 {
 public:
+    /// For the spell "holy light".
     CastHolyLightOnPartyAction(PlayerbotAI* botAI)
         : HealPartyMemberAction(botAI, "holy light", 50.0f, HealingManaEfficiency::MEDIUM)
     {
@@ -124,6 +133,7 @@ public:
 class CastFlashOfLightAction : public CastHealingSpellAction
 {
 public:
+    /// For the spell "flash of light".
     CastFlashOfLightAction(PlayerbotAI* botAI) : CastHealingSpellAction(botAI, "flash of light") {}
 };
 
@@ -131,6 +141,7 @@ public:
 class CastFlashOfLightOnPartyAction : public HealPartyMemberAction
 {
 public:
+    /// For the spell "flash of light".
     CastFlashOfLightOnPartyAction(PlayerbotAI* botAI)
         : HealPartyMemberAction(botAI, "flash of light", 15.0f, HealingManaEfficiency::HIGH)
     {
@@ -141,6 +152,7 @@ public:
 class CastLayOnHandsAction : public CastHealingSpellAction
 {
 public:
+    /// For the spell "lay on hands".
     CastLayOnHandsAction(PlayerbotAI* botAI) : CastHealingSpellAction(botAI, "lay on hands") {}
 };
 
@@ -148,6 +160,7 @@ public:
 class CastLayOnHandsOnPartyAction : public HealPartyMemberAction
 {
 public:
+    /// For the spell "lay on hands".
     CastLayOnHandsOnPartyAction(PlayerbotAI* botAI) : HealPartyMemberAction(botAI, "lay on hands") {}
 };
 
@@ -155,6 +168,7 @@ public:
 class CastDivineProtectionAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "divine protection".
     CastDivineProtectionAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "divine protection") {}
 };
 
@@ -162,8 +176,10 @@ public:
 class CastDivineShieldAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "divine shield".
     CastDivineShieldAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "divine shield") {}
 
+    /// Yes when nothing forbids it.
     bool isUseful() override;
 };
 
@@ -171,10 +187,12 @@ public:
 class CastHolyWrathAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "holy wrath".
     CastHolyWrathAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "holy wrath") {}
 
-    // It hits only undead and demons.
+    /// It hits only undead and demons.
     bool isUseful() override;
+    /// It makes threat for several enemies.
     ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
 };
 
@@ -182,8 +200,10 @@ public:
 class CastHandOfSacrificeAction : public CastSpellAction
 {
 public:
+    /// For the spell "hand of sacrifice".
     CastHandOfSacrificeAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "hand of sacrifice") {}
 
+    /// Its target is the value "party member to heal".
     std::string const GetTargetName() override { return "party member to heal"; }
 };
 
@@ -191,6 +211,7 @@ public:
 class CastHammerOfJusticeAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "hammer of justice".
     CastHammerOfJusticeAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "hammer of justice") {}
 };
 
@@ -198,6 +219,7 @@ public:
 class CastHammerOfTheRighteousAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "hammer of the righteous".
     CastHammerOfTheRighteousAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "hammer of the righteous") {}
 };
 
@@ -205,6 +227,7 @@ public:
 class CastPurifyPoisonAction : public CastCureSpellAction
 {
 public:
+    /// For the spell "purify".
     CastPurifyPoisonAction(PlayerbotAI* botAI) : CastCureSpellAction(botAI, "purify") {}
 };
 
@@ -212,6 +235,7 @@ public:
 class CastPurifyDiseaseAction : public CastCureSpellAction
 {
 public:
+    /// For the spell "purify".
     CastPurifyDiseaseAction(PlayerbotAI* botAI) : CastCureSpellAction(botAI, "purify") {}
 };
 
@@ -219,8 +243,10 @@ public:
 class CastPurifyPoisonOnPartyAction : public CurePartyMemberAction
 {
 public:
+    /// The action "purify" of a bot.
     CastPurifyPoisonOnPartyAction(PlayerbotAI* botAI) : CurePartyMemberAction(botAI, "purify", DISPEL_POISON) {}
 
+    /// Its name: "purify poison on party".
     std::string const getName() override { return "purify poison on party"; }
 };
 
@@ -228,8 +254,10 @@ public:
 class CastPurifyDiseaseOnPartyAction : public CurePartyMemberAction
 {
 public:
+    /// The action "purify" of a bot.
     CastPurifyDiseaseOnPartyAction(PlayerbotAI* botAI) : CurePartyMemberAction(botAI, "purify", DISPEL_DISEASE) {}
 
+    /// Its name: "purify disease on party".
     std::string const getName() override { return "purify disease on party"; }
 };
 
@@ -237,6 +265,7 @@ public:
 class CastHandOfReckoningAction : public CastSpellAction
 {
 public:
+    /// For the spell "hand of reckoning".
     CastHandOfReckoningAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "hand of reckoning") {}
 };
 
@@ -244,7 +273,9 @@ public:
 class CastRighteousDefenseAction : public CastSpellAction
 {
 public:
+    /// For the spell "righteous defense".
     CastRighteousDefenseAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "righteous defense") {}
+    /// The one whom its enemy attacks.
     virtual Unit* GetTarget() override;
 };
 
@@ -252,6 +283,7 @@ public:
 class CastCleansePoisonAction : public CastCureSpellAction
 {
 public:
+    /// For the spell "cleanse".
     CastCleansePoisonAction(PlayerbotAI* botAI) : CastCureSpellAction(botAI, "cleanse") {}
 };
 
@@ -259,6 +291,7 @@ public:
 class CastCleanseDiseaseAction : public CastCureSpellAction
 {
 public:
+    /// For the spell "cleanse".
     CastCleanseDiseaseAction(PlayerbotAI* botAI) : CastCureSpellAction(botAI, "cleanse") {}
 };
 
@@ -266,6 +299,7 @@ public:
 class CastCleanseMagicAction : public CastCureSpellAction
 {
 public:
+    /// For the spell "cleanse".
     CastCleanseMagicAction(PlayerbotAI* botAI) : CastCureSpellAction(botAI, "cleanse") {}
 };
 
@@ -273,8 +307,10 @@ public:
 class CastCleansePoisonOnPartyAction : public CurePartyMemberAction
 {
 public:
+    /// The action "cleanse" of a bot.
     CastCleansePoisonOnPartyAction(PlayerbotAI* botAI) : CurePartyMemberAction(botAI, "cleanse", DISPEL_POISON) {}
 
+    /// Its name: "cleanse poison on party".
     std::string const getName() override { return "cleanse poison on party"; }
 };
 
@@ -282,8 +318,10 @@ public:
 class CastCleanseDiseaseOnPartyAction : public CurePartyMemberAction
 {
 public:
+    /// The action "cleanse" of a bot.
     CastCleanseDiseaseOnPartyAction(PlayerbotAI* botAI) : CurePartyMemberAction(botAI, "cleanse", DISPEL_DISEASE) {}
 
+    /// Its name: "cleanse disease on party".
     std::string const getName() override { return "cleanse disease on party"; }
 };
 
@@ -291,8 +329,10 @@ public:
 class CastCleanseMagicOnPartyAction : public CurePartyMemberAction
 {
 public:
+    /// The action "cleanse" of a bot.
     CastCleanseMagicOnPartyAction(PlayerbotAI* botAI) : CurePartyMemberAction(botAI, "cleanse", DISPEL_MAGIC) {}
 
+    /// Its name: "cleanse magic on party".
     std::string const getName() override { return "cleanse magic on party"; }
 };
 
@@ -306,6 +346,7 @@ END_SPELL_ACTION()
 class CastHolyShieldAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "holy shield".
     CastHolyShieldAction(PlayerbotAI* botAI);
 };
 
@@ -313,6 +354,7 @@ public:
 class CastRedemptionAction : public ResurrectPartyMemberAction
 {
 public:
+    /// The action "redemption" of a bot.
     CastRedemptionAction(PlayerbotAI* botAI) : ResurrectPartyMemberAction(botAI, "redemption") {}
 };
 
@@ -320,6 +362,7 @@ public:
 class CastHammerOfJusticeOnEnemyHealerAction : public CastSpellOnEnemyHealerAction
 {
 public:
+    /// For the spell "hammer of justice".
     CastHammerOfJusticeOnEnemyHealerAction(PlayerbotAI* botAI)
         : CastSpellOnEnemyHealerAction(botAI, "hammer of justice")
     {
@@ -330,6 +373,7 @@ public:
 class CastHammerOfJusticeSnareAction : public CastSnareSpellAction
 {
 public:
+    /// For the spell "hammer of justice".
     CastHammerOfJusticeSnareAction(PlayerbotAI* botAI) : CastSnareSpellAction(botAI, "hammer of justice") {}
 };
 
@@ -337,6 +381,7 @@ public:
 class CastSenseUndeadAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "sense undead".
     CastSenseUndeadAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "sense undead") {}
 };
 
@@ -344,8 +389,10 @@ public:
 class CastTurnEvilAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "turn evil".
     CastTurnEvilAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "turn evil") {}
 
+    /// Its target is the value "cc target".
     Value<Unit*>* GetTargetValue() override;
 };
 
@@ -353,15 +400,21 @@ public:
 class CastHandOfFreedomOnPartyAction : public CastBuffSpellAction, public PartyMemberActionNameSupport
 {
 public:
+    /// For the spell "hand of freedom".
     CastHandOfFreedomOnPartyAction(PlayerbotAI* botAI)
         : CastBuffSpellAction(botAI, "hand of freedom"), PartyMemberActionNameSupport("hand of freedom")
     {
     }
 
+    /// The bot itself first, then a member.
     Unit* GetTarget() override;
+    /// Its target is the value "party member snared target".
     Value<Unit*>* GetTargetValue() override;
+    /// Its target is the value "party member snared target".
     std::string const GetTargetName() override { return "party member snared target"; }
+    /// The name of the spell and " on party".
     std::string const getName() override { return PartyMemberActionNameSupport::getName(); }
+    /// Yes when the target has no other hand of this paladin.
     bool isUseful() override;
 };
 
@@ -369,16 +422,22 @@ public:
 class CastHandOfSalvationOnPartyAction : public CastSpellAction, public PartyMemberActionNameSupport
 {
 public:
+    /// For the spell "hand of salvation".
     CastHandOfSalvationOnPartyAction(PlayerbotAI* botAI)
         : CastSpellAction(botAI, "hand of salvation"), PartyMemberActionNameSupport("hand of salvation")
     {
     }
 
+    /// The member for it.
     Unit* GetTarget() override { return FindTarget(botAI); }
+    /// It makes no threat.
     ActionThreatType getThreatType() override { return ActionThreatType::None; }
+    /// The name of the spell and " on party".
     std::string const getName() override { return PartyMemberActionNameSupport::getName(); }
+    /// Casts it.
     bool Execute(Event event) override;
 
+    /// The one with the most threat next to the tank, or nullptr when nobody has too much.
     static Unit* FindTarget(PlayerbotAI* botAI);
 };
 
@@ -386,11 +445,13 @@ public:
 class CastHandOfProtectionOnPartyAction : public CastProtectSpellAction, public PartyMemberActionNameSupport
 {
 public:
+    /// For the spell "hand of protection".
     CastHandOfProtectionOnPartyAction(PlayerbotAI* botAI)
         : CastProtectSpellAction(botAI, "hand of protection"), PartyMemberActionNameSupport("hand of protection")
     {
     }
 
+    /// The name of the spell and " on party".
     std::string const getName() override { return PartyMemberActionNameSupport::getName(); }
 };
 
@@ -398,6 +459,7 @@ public:
 class CastDivinePleaAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "divine plea".
     CastDivinePleaAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "divine plea") {}
 };
 
@@ -405,6 +467,7 @@ public:
 class ShieldOfRighteousnessAction : public CastMeleeSpellAction
 {
 public:
+    /// For the spell "shield of righteousness".
     ShieldOfRighteousnessAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "shield of righteousness") {}
 };
 
@@ -412,6 +475,7 @@ public:
 class CastBeaconOfLightOnMainTankAction : public BuffOnMainTankAction
 {
 public:
+    /// For the spell "beacon of light".
     CastBeaconOfLightOnMainTankAction(PlayerbotAI* botAI) : BuffOnMainTankAction(botAI, "beacon of light", true) {}
 };
 
@@ -419,6 +483,7 @@ public:
 class CastSacredShieldOnMainTankAction : public BuffOnMainTankAction
 {
 public:
+    /// For the spell "sacred shield".
     CastSacredShieldOnMainTankAction(PlayerbotAI* botAI) : BuffOnMainTankAction(botAI, "sacred shield", false) {}
 };
 
@@ -426,8 +491,10 @@ public:
 class CastAvengingWrathAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "avenging wrath".
     CastAvengingWrathAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "avenging wrath") {}
 
+    /// Yes without Hysteria.
     bool isUseful() override;
 };
 
@@ -435,6 +502,7 @@ public:
 class CastDivineIlluminationAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "divine illumination".
     CastDivineIlluminationAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "divine illumination") {}
 };
 
@@ -442,7 +510,9 @@ public:
 class CastDivineSacrificeAction : public CastBuffSpellAction
 {
 public:
+    /// For the spell "divine sacrifice".
     CastDivineSacrificeAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "divine sacrifice") {}
+    /// Yes when the shield is not there yet.
     bool isUseful() override;
 };
 
@@ -450,8 +520,11 @@ public:
 class CastCancelDivineSacrificeAction : public Action
 {
 public:
+    /// The action "cancel divine sacrifice" of a bot.
     CastCancelDivineSacrificeAction(PlayerbotAI* botAI) : Action(botAI, "cancel divine sacrifice") {}
+    /// Ends it.
     bool Execute(Event event) override;
+    /// Yes while it goes on.
     bool isUseful() override;
 };
 

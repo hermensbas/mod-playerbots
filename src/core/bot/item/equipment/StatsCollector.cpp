@@ -33,8 +33,8 @@ struct RelicModAbility
     uint32 requiredLevel = 0;
 };
 
-// Flat modifiers that target SPELLMOD_EFFECT1/2/3 can modify resources, shields or other
-// non-damage effects. Only value the ones that land on a damage or heal effect.
+/// Flat modifiers that target SPELLMOD_EFFECT1/2/3 can modify resources, shields or other
+/// non-damage effects. Only value the ones that land on a damage or heal effect.
 bool IsDamageOrHealEffect(SpellEffectInfo const& effect)
 {
     switch (effect.Effect)
@@ -55,6 +55,7 @@ bool IsDamageOrHealEffect(SpellEffectInfo const& effect)
     }
 }
 
+/// Does this effect make damage at once?
 bool IsDirectDamageEffect(SpellEffectInfo const& effect)
 {
     switch (effect.Effect)
@@ -70,6 +71,7 @@ bool IsDirectDamageEffect(SpellEffectInfo const& effect)
     }
 }
 
+/// Does this spell hurt or heal for some time?
 bool HasPeriodicDamageOrHeal(SpellInfo const* spell)
 {
     for (uint8 e = 0; e < MAX_SPELL_EFFECTS; ++e)
@@ -84,8 +86,8 @@ bool HasPeriodicDamageOrHeal(SpellInfo const* spell)
     return false;
 }
 
-// A flat modifier only applies to the kind of ability its SpellModOp names. Without this
-// filter the highest-level spell sharing a mask bit can win (e.g. a seal over Judgement).
+/// A flat modifier only applies to the kind of ability its SpellModOp names. Without this
+/// filter the highest-level spell sharing a mask bit can win (e.g. a seal over Judgement).
 bool AbilityMatchesModifier(SpellInfo const* ability, uint32 op, uint32 effectIndex)
 {
     switch (op)
@@ -112,9 +114,9 @@ bool AbilityMatchesModifier(SpellInfo const* ability, uint32 op, uint32 effectIn
     }
 }
 
-// How often the ability can actually be used. A hard cooldown wins; otherwise resource
-// regeneration (or the GCD/cast time for free abilities) sets the floor. Without the
-// resource floor a no-cooldown instant is valued as if cast every 1.5 s.
+/// How often the ability can actually be used. A hard cooldown wins; otherwise resource
+/// regeneration (or the GCD/cast time for free abilities) sets the floor. Without the
+/// resource floor a no-cooldown instant is valued as if cast every 1.5 s.
 uint32 RelicCycleMs(RelicModAbility const& ability)
 {
     uint32 cycle = std::max(std::max(ability.cooldown, ability.duration), ability.castTime + 1500);
@@ -139,6 +141,7 @@ uint32 RelicCycleMs(RelicModAbility const& ability)
     return cycle ? cycle : 1500;
 }
 
+/// The number of the effect that this kind of change is for.
 uint32 RelicModEffectIndex(uint32 op)
 {
     switch (op)
@@ -163,6 +166,7 @@ uint32 RelicModEffectIndex(uint32 op)
 std::mutex RelicAbilityCacheMutex;
 std::map<std::pair<uint32, flag96>, std::vector<RelicModAbility>> RelicAbilityCache;
 
+/// The spells of the class that a relic makes better, and which numbers of them.
 std::vector<RelicModAbility> ResolveRelicAbilities(SpellInfo const* relicSpell, flag96 mask)
 {
     auto const key = std::make_pair(relicSpell->Id, mask);
@@ -216,7 +220,7 @@ std::vector<RelicModAbility> ResolveRelicAbilities(SpellInfo const* relicSpell, 
     return result.first->second;
 }
 
-// Highest-rank ability matching the relic's modifier and op that the bot can cast (<= its level).
+/// Highest-rank ability matching the relic's modifier and op that the bot can cast (<= its level).
 RelicModAbility ResolveRelicAbility(SpellInfo const* relicSpell, flag96 mask, int32 lvl, uint32 op)
 {
     uint32 const effectIndex = RelicModEffectIndex(op);
@@ -692,12 +696,13 @@ void StatsCollector::CollectEnchantStats(SpellItemEnchantmentEntry const* enchan
     }
 }
 
-// This function uses the class to select the buff. The core script compares STR with AGI.
+/// This function uses the class to select the buff. The core script compares STR with AGI.
 static bool UsesStrengthProcBuff(uint32 cls)
 {
     return cls == CLASS_WARRIOR || cls == CLASS_PALADIN || cls == CLASS_DEATH_KNIGHT;
 }
 
+/// The bit of this class.
 constexpr uint32 ScriptedProcClassMask(uint32 cls)
 {
     return cls >= 1 && cls <= 32 ? (1u << (cls - 1)) : 0;
@@ -792,7 +797,7 @@ void StatsCollector::CollectStackTriggerProc(uint32 procSpellId, uint32 triggerS
     CollectSpellStats(triggerSpellId, 1.0f, cycle);
 }
 
-/// @todo Special case for some spell that hard to calculate, like trinket, relic, etc.
+// @todo Special case for some spell that hard to calculate, like trinket, relic, etc.
 bool StatsCollector::SpecialSpellFilter(uint32 spellId)
 {
     if (ApplyScriptedProcValues(spellId))

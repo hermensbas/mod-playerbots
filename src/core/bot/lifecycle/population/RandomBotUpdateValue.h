@@ -15,6 +15,7 @@ class PlayerbotAI;
 class RandomBotUpdateValue : public ManualSetValue<bool>
 {
 public:
+    /// Its name is "random bot update", unless a class that builds on it gives another one.
     RandomBotUpdateValue(PlayerbotAI* botAI, std::string const name = "random bot update")
         : ManualSetValue<bool>(botAI, false, name)
     {
