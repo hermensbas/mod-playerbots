@@ -31,6 +31,8 @@ protected:
 private:
     // "cast summon <name>" of a warlock, or only "cast summon" with the member as the target of the player.
     bool SummonMember(std::string name);
+    // Puts an order at the end of the list, as if the player gave it again.
+    void OrderAgain(std::string const& order, Player* player);
 };
 
 class CastCustomNcSpellAction : public CastCustomSpellAction

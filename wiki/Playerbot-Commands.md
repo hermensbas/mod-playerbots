@@ -257,7 +257,7 @@ Example: `/p range wandermax 20` keeps them closer to you.
 |---|---|
 | `spells` | Shows its spells. `spell <name>` shows one |
 | `aura` | Shows all effects on it, with the time that is left |
-| `cast <spell>` | Casts it. `cast <spell> on <name>` = on somebody. The bot stops, gets off its mount and leaves its form for it |
+| `cast <spell>` | Casts it. `cast <spell> on <name>` = on somebody, `cast <spell> 3` = three times. The bot ends its running cast first. It stops, stands up, gets off its mount and leaves its form for it |
 | `cast summon <name>` | Warlock: summons this member of the group. It needs three members at the place, the warlock too, but no spell and no soul shard |
 | `castnc <spell>` | The same, outside of a fight |
 | `cancel cat form` | Druid: ends the form. Also `bear`, `travel`, `tree`, `moonkin` and `aquatic` |
