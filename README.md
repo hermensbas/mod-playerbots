@@ -5,7 +5,7 @@
 > **Thank you.** Most of the work behind these bots is not ours. It belongs above all to
 > [cmangos playerbots](https://github.com/cmangos/playerbots) and
 > [mod-playerbots](https://github.com/mod-playerbots/mod-playerbots). It all began with
-> [mangosbot](https://github.com/ike3/mangosbot)
+> [ike3 bots](https://github.com/ike3/mangosbot)
 
 # Playerbots
 
