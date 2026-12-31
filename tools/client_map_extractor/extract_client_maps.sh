@@ -167,8 +167,15 @@ if [ "$EXTRACT_MMAPS" = true ]; then
     # Wipe any existing tiles before regenerating. Mixed tiles from
     # previous runs (different cellSize / verticesPerTileEdge / etc.)
     # would otherwise be silently kept and mixed with new ones,
-    # producing a corrupt navmesh. Clean slate every mmap run.
-    safe_rm mmaps
+    # producing a corrupt navmesh. Clean slate every mmap run, or for the one map that was asked for.
+    if [ -n "$MMAP_SINGLE_MAP" ]; then
+        MAP_FILES="$(printf '%03d' "$((10#$MMAP_SINGLE_MAP))")"
+        for file in "mmaps/$MAP_FILES.mmap" "mmaps/$MAP_FILES"????.mmtile; do
+            safe_rm "$file"
+        done
+    else
+        safe_rm mmaps
+    fi
     mkdir -p mmaps
 
     CMD=("$TOOLS_DIR/mmaps_generator" --config "$MMAPS_CONFIG" --threads "$MMAP_THREADS")

@@ -331,7 +331,7 @@ at `Mean` in `.server info`. It should stay below 100 ms.
 more often, `0` = never. In the file it looks like this:
 
 ```
-Playerbots.RpgStatusProbWeight.DoQuest = 95
+Playerbots.RpgStatusProbWeight.DoQuest = 100
 Playerbots.RpgStatusProbWeight.GoCity = 30
 ```
 
