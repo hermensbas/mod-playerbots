@@ -26,6 +26,8 @@ Acore::ChatCommands::ChatCommandTable const& GetAccountTable();
 bool HandleBot(ChatHandler* handler, char const* args);
 /// `.playerbots rndbot ...`: how the random bots do, and commands for all of them.
 bool HandleRandomBots(ChatHandler* handler, char const* args);
+/// `.playerbots travel show [node|link]`: the travel nodes around the player as lights, or the ways of a battleground.
+bool HandleShowTravelNodes(ChatHandler* handler, char const* args);
 /// `.playerbots pmon ...`: measures what costs time.
 bool HandlePerfMon(ChatHandler* handler, char const* args);
 

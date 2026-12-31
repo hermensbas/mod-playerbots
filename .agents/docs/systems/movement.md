@@ -69,7 +69,7 @@ Compiling says nothing here. Look at it, and count it:
 
 | | |
 |---|---|
-| One bot | `nc +debug move`, and `.playerbots debug zone showpath=all` for the nodes |
+| One bot | `nc +debug move`, and `.playerbots travel show` for the nodes |
 | All bots | `.playerbots rndbot stats`: journeys that take too long, journeys without a way, bots that stand still |
 | The log | "no path to its destination", "the journey takes too long", with the last step of the bot. "It changes its mind" is no mistake: 1 of 10 does so when the time is over, as in cmangos |
 | Missing nodes | `tools/missing_node_finder` reads the log |

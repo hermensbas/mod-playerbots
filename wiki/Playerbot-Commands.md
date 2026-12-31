@@ -7,6 +7,8 @@ There are two kinds:
 | **Chat commands** | Whisper them to a bot, or write them in the group (`/p`) or raid (`/r`) for all bots | `/p follow` |
 | **Dot commands** | Type them in the chat, with a dot. In the console of the server without the dot | `.playerbots bot add Bob` |
 
+**`.pb` is short for `.playerbots`:** `.pb bot addclass priest`. In the console: `pb rndbot stats`.
+
 **Rather buttons?** Take the addon [MultiBot](Playerbot-Addons.md).
 
 Whisper `help` to a bot, and it tells you all chat commands that it knows. For the dot commands, type `.playerbots`, or a part such as `.playerbots bot`: it shows each word with an explanation.
@@ -190,7 +192,7 @@ A random bot that is not in your group listens only to `who`, `where`, `join`, `
 | `wandermin` `wandermax` | With `wander`: when it comes after you, and how far it may go from you | 5 and 50 |
 | `loot` | How far it goes for loot, 50 at most | 25 alone, 15 in a group, 10 in your group |
 | `guard` | With `guard`: how far from its place an enemy may be | 75 |
-| `spell` `shoot` `heal` `flee` | In a fight | 28.5, 26, 38.5 and 8 |
+| `spell` `shoot` `heal` `flee` | In a fight | 28.5, 30, 38.5 and 8 |
 
 Example: `/p range wandermax 20` keeps them closer to you.
 
@@ -561,7 +563,6 @@ They pay with their own money, and go to the place for it:
 |---|---|
 | `playerbots rndbot zones` | How many bots there are in each zone, of which side and level. The busiest zone is first |
 | `playerbots rndbot stats` | How many there are, what they do, which bots have a problem (no weapon, broken gear, full bags), how fast the server is, and what happened in the last 10 minutes. In the game the answer comes in your chat |
-| `playerbots rndbot nodes` | The [travel nodes](playerbots-travelnode-system.md) and their links as they are now: manual and generated, of each kind, and on each continent. Also how many places there are in the game, how many have a node, and how many a bot can get to. `nodes missing` lists the others, in the console |
 | `playerbots rndbot queststats` | Which quests the bots finish or give up. Needs `Playerbots.CollectDetailedQuestStats = 1`. `questdump` writes it to `playerbots_quest_stats.json` |
 | `playerbots rndbot reload` | Reads the settings again |
 | `playerbots rndbot update` | The manager looks at the bots now, not at its next turn |
@@ -570,7 +571,7 @@ They pay with their own money, and go to the place for it:
 | `playerbots rndbot teleport` | All to a place of their level |
 | `playerbots rndbot grind` | All to a place with enemies of their level |
 | `playerbots rndbot revive` | All dead bots come back |
-| `playerbots rndbot level` | One level more for all |
+| `playerbots rndbot levelup [name]` | One level more for all, or for one bot |
 | `playerbots rndbot clear` | **All** back to the first level |
 | `playerbots rndbot reset` | Forgets what the server remembers about the bots. Restart after it |
 
@@ -579,7 +580,9 @@ They pay with their own money, and go to the place for it:
 | Command | What it does |
 |---|---|
 | `.playerbots ah stats` | How many auctions there are. Also `ah price [item]`, `ah update` and `ah clear`, see [the auction house](playerbots-ah-config.md#commands) |
-| `.playerbots travel addnode <name>` | A new travel node. Also `remnode`, `savenode` and `generatenode`, see [the travel nodes](playerbots-travelnode-system.md#commands) |
+| `.playerbots travel show` | Shows the [travel nodes](playerbots-travelnode-system.md#commands) and links of this zone as lights, for a minute. In a battleground: the ways of the bots. Also `show node` and `show link` |
+| `playerbots travel stats` | How many travel nodes and links there are now, how many places there are in the game, and how many of those a bot can get to. `travel missing` lists the others, in the console |
+| `.playerbots travel addnode <name>` | A new travel node. Also `remnode`, `savenode` and `generatenode` |
 | `playerbots pmon toggle` | Measures what costs time, see [measuring](advanced-measure-and-debug.md#what-costs-time) |
 
 ## 17. Debug: what does this bot do, and why?
@@ -614,8 +617,8 @@ Several at once: `nc +debug move,+debug spell`. All off: `nc -debug,-debug move,
 
 | Command | What it does |
 |---|---|
-| `.playerbots debug zone showpath=all` | Shows the travel nodes and links of this zone for a minute. Also `=node` and `=link` |
-| `.playerbots debug bg showpath=all` | In a battleground: shows the ways of the bots. Also `showpath=<number>`, `showcreature=<id>` and `showobject=<id>` |
+| `.playerbots travel show` | Shows the travel nodes and links of this zone for a minute, or in a battleground the ways of the bots |
+| `.playerbots debug bg showpath=<number>` | In a battleground: only this way. Also `showcreature=<id>` and `showobject=<id>` |
 
 **Only for game masters who work on the code:** `cdebug spell <id>`, `cdebug sound <id>` and `cdebug llm <text>` try a spell effect, a sound, or a question to the language model.
 

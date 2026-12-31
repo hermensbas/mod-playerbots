@@ -74,8 +74,7 @@ inline constexpr Line RANDOM_BOTS[] = {
     {"", "", "Look"},
     {"stats", "", "How many there are, what they do, which have a problem, and what happened"},
     {"zones", "", "How many there are in each zone, the busiest first"},
-    {"nodes", "", "The travel nodes and their links, and how many places of the game have one"},
-    {"nodes missing", "", "The places without a node, or that no bot can get to. In the console"},
+    {"nodes", "", "The travel nodes. The same as travel stats, and nodes missing is travel missing"},
     {"queststats", "", "Which quests they finish or give up. In the console"},
     {"questdump", "", "The same in a file"},
     {"", "", "Change. Without a name: all of them"},
@@ -121,6 +120,11 @@ inline constexpr Line AUCTION_HOUSE[] = {
 };
 
 inline constexpr Line TRAVEL[] = {
+    {"", "", "Look"},
+    {"show", "[node | link]",
+     "Shows the nodes and links of this zone as lights, for a minute. In a battleground: the ways of the bots"},
+    {"stats", "", "How many nodes and links there are, and how many places of the game have one"},
+    {"missing", "", "The places without a node, or that no bot can get to. In the console"},
     {"", "", "Change the nodes, first in memory"},
     {"addnode", "[name]", "A new node where you stand. Bots use it at once"},
     {"remnode", "", "Removes the nearest one, up to 50 yards away"},
@@ -130,7 +134,7 @@ inline constexpr Line TRAVEL[] = {
 };
 
 inline constexpr Line DEBUG[] = {
-    {"zone", "showpath=all", "Shows the travel nodes and links of this zone for a minute. Also =node and =link"},
+    {"zone", "showpath=all", "The same as travel show. Also showpath=node and showpath=link"},
     {"bg", "showpath=all",
      "The ways of the bots in this battleground. Also showpath=<number>, showcreature=<id>, "
      "showobject=<id>"},

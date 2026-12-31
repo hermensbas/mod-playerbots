@@ -42,7 +42,7 @@ In `playerbots.conf`, in the part **AUCTION HOUSE**. An older server has its own
 | No letters | `Playerbots.AH.SendMail = 0` | 1 |
 | More bargains | `Playerbots.AH.UnderPriceProbability`: 0.05 = 5% of the auctions | 0.05 |
 | Never sell these items | `Playerbots.AH.IgnoreItemIds`, with the numbers of the items | |
-| One auction house for both sides | `AllowTwoSide.Interaction.Auction = 1` in `worldserver.conf` | 0 |
+| One auction house for both sides | `AllowTwoSide.Interaction.Auction = 1` in `worldserver.conf` | 1 with `make config`, else 0 |
 | No items above level 60 | `Playerbots.AH.MaxRequiredLevel = 60` | 80 |
 
 ## For one kind of item
@@ -75,6 +75,6 @@ For game masters, in the game or in the console (there without the dot):
 | `.playerbots ah stats` | How many auctions there are, of bots and of players |
 | `.playerbots ah price <item>` | What bots ask and pay for an item |
 | `.playerbots ah update` | Checks now, and does not wait 15 minutes |
-| `.playerbots ah clear` | Deletes the auctions of the bots. Those of players stay |
+| `.playerbots ah clear` | Ends the auctions of the bots within a minute. Those with a bid stay, and those of players too |
 
 **After a change:** type `.playerbots rndbot reload`, then `.playerbots ah clear`. The auction house fills again with the new settings. Settings with "Restart the server" in their text need a restart.

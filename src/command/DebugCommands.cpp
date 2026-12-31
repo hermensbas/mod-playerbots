@@ -228,6 +228,35 @@ bool HandleDebugZoneCommand(ChatHandler* handler, char const* args)
 }
 }  // namespace
 
+bool PlayerbotCommands::HandleShowTravelNodes(ChatHandler* handler, char const* args)
+{
+    std::string_view const what = args ? args : "";
+    // Not constant: the commands below cut the text into words.
+    std::string showpath = "showpath=all";
+    if (what.starts_with("node"))
+    {
+        showpath = "showpath=node";
+    }
+    else if (what.starts_with("link"))
+    {
+        showpath = "showpath=link";
+    }
+    else if (!what.empty() && what != "all")
+    {
+        handler->SendSysMessage("usage: .playerbots travel show [node|link]");
+        return true;
+    }
+
+    // A battleground has ways, and no nodes.
+    if (handler->GetSession()->GetPlayer()->InBattleground())
+    {
+        showpath = "showpath=all";
+        return HandleDebugBGCommand(handler, showpath.c_str());
+    }
+
+    return HandleDebugZoneCommand(handler, showpath.c_str());
+}
+
 ChatCommandTable const& PlayerbotCommands::GetDebugTable()
 {
     static ChatCommandTable const table = {

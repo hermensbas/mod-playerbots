@@ -40,6 +40,7 @@ public:
 
         static ChatCommandTable commandTable = {
             {"playerbots", playerbotsCommandTable},
+            {"pb", playerbotsCommandTable},
         };
 
         return commandTable;
@@ -48,7 +49,8 @@ public:
     /// Shows the main menu of `.playerbots`.
     static bool HandleHelpCommand(ChatHandler* handler, char const* /*args*/)
     {
-        PlayerbotCommandHelp::Send(handler, "", "type one of these to see its commands", PlayerbotCommandHelp::MENU);
+        PlayerbotCommandHelp::Send(handler, "", "type one of these to see its commands. .pb is short for .playerbots",
+                                   PlayerbotCommandHelp::MENU);
         return true;
     }
 
