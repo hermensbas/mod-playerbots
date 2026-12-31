@@ -16,6 +16,7 @@
 #include "TotemsShamanStrategy.h"
 #include "Unit.h"
 #include <ctime>
+#include <utility>
 
 namespace
 {
@@ -52,13 +53,6 @@ bool OffHandWeaponNoImbueTrigger::IsActive()
         return false;
 
     return true;
-}
-
-bool ShockTrigger::IsActive()
-{
-    return SpellTrigger::IsActive() &&
-        !botAI->HasAura("flame shock", GetTarget(), false, true) &&
-        !botAI->HasAura("frost shock", GetTarget(), false, true);
 }
 
 // Checks if the target's health is above 25%/1500 hp. Returns false if either are true.
@@ -145,54 +139,46 @@ bool SpiritWalkTrigger::IsActive()
     return false;
 }
 
-// Checks if the bot knows Call of the Elements, and prevents the trigger firing if it doesn't.
-// Fires the trigger if at least 2 of the totem slots are empty or out of range.
+// Fires when Call of the Elements would fill at least 2 totem slots that are empty or out of range.
 bool CallOfTheElementsTrigger::IsActive()
 {
-    if (!botAI->CanCastSpell(SPELL_CALL_OF_THE_ELEMENTS, bot, true))
-    {
+    if (MustHealFirst(botAI, sPlayerbotAIConfig.LowHealth))
         return false;
-    }
 
-    int emptyCount = 0;
-    static const uint8 slots[] = {
-        SUMMON_SLOT_TOTEM_EARTH, SUMMON_SLOT_TOTEM_FIRE,
-        SUMMON_SLOT_TOTEM_WATER, SUMMON_SLOT_TOTEM_AIR
-    };
+    if (!botAI->CanCastSpell(SPELL_CALL_OF_THE_ELEMENTS, bot, true))
+        return false;
 
-    for (uint8 slot : slots)
+    // The call casts the bar in this order, and skips a totem when the mana that is left is not enough for it.
+    static constexpr std::pair<uint8, uint8> BAR[] = {{TOTEM_BAR_SLOT_FIRE, SUMMON_SLOT_TOTEM_FIRE},
+                                                      {TOTEM_BAR_SLOT_EARTH, SUMMON_SLOT_TOTEM_EARTH},
+                                                      {TOTEM_BAR_SLOT_WATER, SUMMON_SLOT_TOTEM_WATER},
+                                                      {TOTEM_BAR_SLOT_AIR, SUMMON_SLOT_TOTEM_AIR}};
+    constexpr float MAX_DISTANCE = 30.0f;
+    int32 mana = bot->GetPower(POWER_MANA);
+    uint32 emptySlots = 0;
+    for (auto const& [button, slot] : BAR)
     {
-        ObjectGuid guid = bot->m_SummonSlot[slot];
-        bool possibleEmpty = false;
-
-        if (guid.IsEmpty())
-        {
-            possibleEmpty = true;
-        }
-        else
-        {
-            Creature* totem = bot->GetMap()->GetCreature(guid);
-            if (!totem || totem->GetDistance(bot) > 30.0f)
-            {
-                possibleEmpty = true;
-            }
-        }
-
-        if (!possibleEmpty)
-        {
+        ActionButton const* action = bot->GetActionButton(button);
+        if (!action || action->GetType() != ACTION_BUTTON_SPELL)
             continue;
-        }
 
-        if ((slot == SUMMON_SLOT_TOTEM_EARTH && bot->HasSpell(SPELL_STONESKIN_TOTEM_RANK_1)) ||
-            (slot == SUMMON_SLOT_TOTEM_FIRE && bot->HasSpell(SPELL_SEARING_TOTEM_RANK_1)) ||
-            (slot == SUMMON_SLOT_TOTEM_WATER && bot->HasSpell(SPELL_HEALING_STREAM_TOTEM_RANK_1)) ||
-            (slot == SUMMON_SLOT_TOTEM_AIR && bot->HasSpell(SPELL_NATURE_RESISTANCE_TOTEM_RANK_1)))
-        {
-            emptyCount++;
-        }
+        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(action->GetAction());
+        if (!spellInfo || !bot->HasSpell(spellInfo->Id) || bot->GetSpellHistory()->HasCooldown(spellInfo->Id))
+            continue;
+
+        int32 const cost = spellInfo->CalcPowerCost(bot, spellInfo->GetSchoolMask());
+        if (mana < cost)
+            continue;
+
+        mana -= cost;
+
+        ObjectGuid const guid = bot->m_SummonSlot[slot];
+        Creature* totem = guid.IsEmpty() ? nullptr : bot->GetMap()->GetCreature(guid);
+        if (!totem || totem->GetDistance(bot) > MAX_DISTANCE)
+            ++emptySlots;
     }
 
-    return emptyCount >= 2;
+    return emptySlots >= 2;
 }
 
 // Totemic Recall - Prevents the trigger firing under the following circumstances:
@@ -304,7 +290,7 @@ static uint32 GetRequiredTotemSpellId(PlayerbotAI* botAI, char const* strategies
 bool NoEarthTotemTrigger::IsActive()
 {
     // Check if the bot has Stoneskin Totem (required level 4) and prevents the trigger firing if it doesn't
-    if (!bot->HasSpell(SPELL_STONESKIN_TOTEM_RANK_1))
+    if (!bot->HasSpell(SPELL_STONESKIN_TOTEM_RANK_1) || MustHealFirst(botAI, sPlayerbotAIConfig.LowHealth))
         return false;
 
     ObjectGuid guid = bot->m_SummonSlot[SUMMON_SLOT_TOTEM_EARTH];
@@ -345,7 +331,7 @@ bool NoEarthTotemTrigger::IsActive()
 bool NoFireTotemTrigger::IsActive()
 {
     // Check if the bot has Searing Totem (required level 10) and prevents the trigger firing if it doesn't
-    if (!bot->HasSpell(SPELL_SEARING_TOTEM_RANK_1))
+    if (!bot->HasSpell(SPELL_SEARING_TOTEM_RANK_1) || MustHealFirst(botAI, sPlayerbotAIConfig.LowHealth))
         return false;
 
     ObjectGuid guid = bot->m_SummonSlot[SUMMON_SLOT_TOTEM_FIRE];
@@ -387,7 +373,7 @@ bool NoFireTotemTrigger::IsActive()
 bool NoWaterTotemTrigger::IsActive()
 {
     // Check if the bot has Healing Stream Totem (required level 20) and prevents the trigger firing if it doesn't
-    if (!bot->HasSpell(SPELL_HEALING_STREAM_TOTEM_RANK_1))
+    if (!bot->HasSpell(SPELL_HEALING_STREAM_TOTEM_RANK_1) || MustHealFirst(botAI, sPlayerbotAIConfig.LowHealth))
         return false;
 
     ObjectGuid guid = bot->m_SummonSlot[SUMMON_SLOT_TOTEM_WATER];
@@ -430,7 +416,7 @@ bool NoWaterTotemTrigger::IsActive()
 bool NoAirTotemTrigger::IsActive()
 {
     // Check if the bot has Nature Resistance Totem (required level 30) and prevents the trigger firing if it doesn't
-    if (!bot->HasSpell(SPELL_NATURE_RESISTANCE_TOTEM_RANK_1))
+    if (!bot->HasSpell(SPELL_NATURE_RESISTANCE_TOTEM_RANK_1) || MustHealFirst(botAI, sPlayerbotAIConfig.LowHealth))
         return false;
 
     ObjectGuid guid = bot->m_SummonSlot[SUMMON_SLOT_TOTEM_AIR];

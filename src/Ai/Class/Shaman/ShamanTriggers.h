@@ -210,14 +210,6 @@ public:
 
 // Damage and Debuff Triggers
 
-class ShockTrigger : public DebuffTrigger
-{
-public:
-    ShockTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "earth shock", 1, true) {}
-
-    bool IsActive() override;
-};
-
 // It shares its cooldown with Flame Shock and Earth Shock, so it is only for players.
 class FrostShockSnareTrigger : public SnarePlayerTrigger
 {
