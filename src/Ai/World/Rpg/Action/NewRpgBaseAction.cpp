@@ -626,8 +626,10 @@ bool IsQuestEntryPossible(Player* bot, Quest const* quest, QuestEntry const& ent
 
     if (entry.isVendor)
     {
+        // The character of a player that lives on alone buys nothing (AlwaysOnlineAlts).
         int32 const item = entry.objectiveIdx - NewRpgHelpers::QUEST_MARKER_ITEM;
-        return CanBuyQuestItem(bot, entry.entry, quest->RequiredItemId[item], quest->RequiredItemCount[item]);
+        return !sRandomPlayerbotMgr.IsFreeAlt(bot) &&
+               CanBuyQuestItem(bot, entry.entry, quest->RequiredItemId[item], quest->RequiredItemCount[item]);
     }
 
     // Only for a creature that the bot fights: the bot can talk to one of any level.
@@ -1623,7 +1625,7 @@ bool NewRpgBaseAction::InteractWithNpcOrGameObjectForQuest(ObjectGuid guid)
         }
         // Not after an accept: a quest without objectives is complete at once, but its giver does not
         // have to be the one that takes it.
-        else if (NewRpgHelpers::CanHandOver(bot, object, quest) ||
+        else if (NewRpgHelpers::WantsToHandOver(bot, object, quest) ||
                  (bot->GetQuestStatus(item.QuestId) == QUEST_STATUS_COMPLETE && bot->CanRewardQuest(quest, 0, false)))
         {
             if (!TurnInQuest(quest, guid))
@@ -2418,7 +2420,8 @@ bool NewRpgBaseAction::TryExploreQuestPlace(Quest const* quest)
 bool NewRpgBaseAction::TryBuyQuestItem(float searchRange)
 {
     if (!bot->IsAlive() || bot->IsBeingTeleported() || bot->IsInFlight() || bot->GetVehicle() ||
-        bot->GetTransport() || botAI->IsAirborne() || IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL))
+        bot->GetTransport() || botAI->IsAirborne() || IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL) ||
+        sRandomPlayerbotMgr.IsFreeAlt(bot))
         return false;
 
     NewRpgInfo& info = botAI->rpgInfo;
@@ -2559,6 +2562,19 @@ bool NewRpgBaseAction::TryUseQuestGO(ObjectGuid& pursuedGO, float searchRange)
         bool const isCounted = neededGoEntries.contains(go->GetEntry());
         botAI->rpgInfo.SetQuestTargetUsed(go->GetGUID(), isCounted ? NewRpgInfo::USED_QUEST_TARGET_WAIT : USED_OBJECT_WAIT);
     };
+    // Without a way to it the bot leaves this one alone for a while. While it is busy a move fails too.
+    auto const goTo = [&](GameObject* go)
+    {
+        if (MoveWorldObjectTo(go->GetGUID(), INTERACTION_DISTANCE))
+            return true;
+
+        if (!IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL))
+        {
+            setUsed(go);
+            pursuedGO.Clear();
+        }
+        return false;
+    };
 
     // commitment first
     if (pursuedGO)
@@ -2568,7 +2584,7 @@ bool NewRpgBaseAction::TryUseQuestGO(ObjectGuid& pursuedGO, float searchRange)
             bot->GetDistance(existing) <= searchRange)
         {
             if (bot->GetDistance(existing) > INTERACTION_DISTANCE)
-                return MoveWorldObjectTo(existing->GetGUID(), INTERACTION_DISTANCE);
+                return goTo(existing);
             setUsed(existing);
             existing->Use(bot);
             ForceToWait(2000);
@@ -2605,7 +2621,7 @@ bool NewRpgBaseAction::TryUseQuestGO(ObjectGuid& pursuedGO, float searchRange)
     pursuedGO = best->GetGUID();
 
     if (bot->GetDistance(best) > INTERACTION_DISTANCE)
-        return MoveWorldObjectTo(best->GetGUID(), INTERACTION_DISTANCE);
+        return goTo(best);
 
     setUsed(best);
     best->Use(bot);

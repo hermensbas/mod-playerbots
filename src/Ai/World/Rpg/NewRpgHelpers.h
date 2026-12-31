@@ -57,6 +57,8 @@ bool IsRepeatQuest(Player* bot, Quest const* quest);
 bool IsHandOverQuest(Quest const* quest);
 // Whether the bot has what this NPC wants for such a quest.
 bool CanHandOver(Player* bot, Object const* object, Quest const* quest);
+// The same, when nobody asked the bot for it. It gives away nothing that belongs to a player.
+bool WantsToHandOver(Player* bot, Object const* object, Quest const* quest);
 bool IsQuestCapableDoing(Player* bot, Quest const* quest);
 // Bots do not take these. An escort ends with the event of a script, and nothing else tells what to do: no place to find,
 // nobody to talk to, no item to use. The flag alone is not enough, normal quests have it too.

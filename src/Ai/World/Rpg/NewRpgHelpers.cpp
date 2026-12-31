@@ -427,6 +427,17 @@ bool CanHandOver(Player* bot, Object const* object, Quest const* quest)
            bot->CanTakeQuest(quest, false) && bot->CanRewardQuest(quest, 0, false) && IsQuestWorthDoing(bot, quest);
 }
 
+bool WantsToHandOver(Player* bot, Object const* object, Quest const* quest)
+{
+    if (!CanHandOver(bot, object, quest))
+        return false;
+
+    bool const takesThings = quest->GetRewOrReqMoney() < 0 ||
+                             std::ranges::any_of(quest->RequiredItemId, [](uint32 item) { return item != 0; });
+    return !takesThings ||
+           (!GET_PLAYERBOT_AI(bot)->HasGameClientMaster() && !sRandomPlayerbotMgr.IsFreeAlt(bot));
+}
+
 bool HasQuestToAcceptOrReward(Player* bot, WorldObject* object)
 {
     ObjectGuid guid = object->GetGUID();
@@ -446,7 +457,7 @@ bool HasQuestToAcceptOrReward(Player* bot, WorldObject* object)
         {
             return true;
         }
-        if (CanHandOver(bot, object, quest))
+        if (WantsToHandOver(bot, object, quest))
             return true;
     }
     for (uint8 idx = 0; idx < menu.GetMenuItemCount(); idx++)
