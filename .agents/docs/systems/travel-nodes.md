@@ -7,7 +7,7 @@ nodes only help where that does not arrive, on long journeys, and to another map
 So never build a network of roads out of nodes. Then all bots walk the same trail, and that looks like a machine.
 
 For owners of a server, with the commands and pictures: [the wiki](../../../wiki/playerbots-travelnode-system.md). How
-a bot moves at all: [movement](movement.md). The code: `src/Mgr/Travel/TravelNode`.
+a bot moves at all: [movement](movement.md). The code: `src/Mgr/Navigation/TravelNode`.
 
 ## Why nodes are needed
 
@@ -76,6 +76,16 @@ Keep it like this. When you want bots to walk more nicely, look at the navmesh a
 
 Two within 5 yards become one. Creatures and portals of an event do not count: they are not always there.
 
+- **A node stands where a bot can stand.** `SnapToGround` puts it on the walking map, `SnapToWater` at the surface of a
+  lake. No ground near it? Then there is no node: nobody can go to a dragon in the air. Only the stops of ships and
+  lifts hang where the ride stops: their dock is on the ground.
+- **An entrance** is an area trigger, and its middle often hangs high in the air: at the raid entrance of Ulduar 75
+  yards. The bot must stand *inside* the trigger, so the node is on the ground in there (`FindGroundInTrigger`). A
+  trigger without ground has no node: it catches who falls down, or belongs to an arena. Only a dungeon always keeps its
+  way out.
+- **The middle of an area** is the place nearest to it from which a bot can walk away (`HasWayOut`), and not a room
+  without a door.
+- **A generated node without any link goes out** at the end (`RemoveNodesWithoutLinks`): no bot can use it.
 - **In a dungeon** the generator needs the height of the ground too, and no copy of the dungeon exists yet. So
   `WorldPosition::getMap` gives the base map while the nodes are made (`IsGenerating`).
 - **A lift** stops where it stands still. Some still move a few hundredths of a yard while they wait (Shattrath, the
@@ -91,10 +101,10 @@ the log and says where one is needed.
 - **`manual`:** from `addnode`, or from the set of cmangos when the generator cannot make it (teleports in instances,
   battlegrounds). Nothing ever moves or removes one, only `remnode`.
 - **`generated`:** `generatenode` moves it to its place in the game data (`RemoveDoubleNodes`), but never into the air,
-  and removes it when nothing is there any more (`RemoveStaleNodes`). The middle of an area does not move, and stays
-  unless another one is within 50 yards. An old node takes the place of one new node: a town can have two flight masters
-  with the same name. A part of the generator that looks up an existing node itself must put it in `foundNodes`, or the
-  node is removed.
+  and removes it when nothing is there any more (`RemoveStaleNodes`). The middle of an area only moves when no bot can
+  go there, and stays unless another one is within 50 yards. An old node takes the place of one new node: a town can
+  have two flight masters with the same name. A part of the generator that looks up an existing node itself must put it
+  in `foundNodes`, or the node is removed.
 - **Nobody loses nodes in a crash:** `saveNodeStore` writes all of them in one transaction. So the three tables must
   stay InnoDB.
 - **An update with a new set of nodes** may only delete the rows with `generated`. The manual ones get a new number
@@ -158,9 +168,23 @@ First look what it is: the walking map, a missing node, or a place without a way
 [the wiki](../../../wiki/playerbots-travelnode-system.md#bots-cannot-reach-a-place). `partial-fallback` in `debug move`
 means that it follows a way that does not arrive: look at the reason behind it.
 
-Before a push of new nodes: compare `.playerbots rndbot nodes` before and after, and draw new pictures with `make
-node-images`. They come in a new folder in `travelnodes/`, with the date and the time. Git ignores those folders, except
-the one of the nodes of the module: put the new folder in its place, and its name in `travelnodes/.gitignore`.
+**Before a push of new nodes, check each node.** The numbers of `rndbot nodes` do not show a wrong one. A node is wrong
+when:
+
+- it has no link, or no ground and no water within 2 yards,
+- there is less than 1.8 yards of room above it,
+- it is the entrance of an area trigger, and does not stand inside it.
+
+Only the stops of ships and lifts hang in the air. Then compare with the old set: each place that a bot could reach must
+still have a node that it can reach. And generate twice: the nodes must stay the same. About 3 of 100 links differ each
+time, because two ways are equally good.
+
+A wrong manual node is corrected in the update with the new set, a wrong generated one in the generator. Name a manual
+node that goes out in that file, or it comes back as a node of the owner.
+
+Then draw new pictures with `make node-images`. They come in a new folder in `travelnodes/`, with the date and the time.
+Git ignores those folders, except the one of the nodes of the module: put the new folder in its place, and its name in
+`travelnodes/.gitignore`.
 
 The numbers on the world map are those of `rndbot nodes` (`TravelNodeMap::GetReport`): `report.py` of the tool counts
 them again from the database. Change both together.
