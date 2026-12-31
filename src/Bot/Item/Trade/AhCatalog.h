@@ -57,7 +57,7 @@ public:
     static uint32 RoundPrice(double price);
 
 private:
-    // A profession: what it gathers, what it needs and what it makes.
+    /// A profession: what it gathers, what it needs and what it makes.
     struct TradeSkill
     {
         uint32 skill;
@@ -67,7 +67,7 @@ private:
         std::unordered_set<uint32> products;
     };
 
-    // What an item is made of.
+    /// What an item is made of.
     struct Recipe
     {
         std::vector<std::pair<uint32, uint32>> reagents;  // item and count

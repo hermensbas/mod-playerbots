@@ -12,7 +12,7 @@
 
 class PlayerbotAI;
 
-// The bot gets into a vehicle.
+/// The bot gets into a vehicle.
 class EnterVehicleAction : public MovementAction
 {
 public:
@@ -24,7 +24,7 @@ protected:
     bool EnterVehicle(Unit* vehicleBase, bool moveIfFar);
 };
 
-// The bot gets out of its vehicle.
+/// The bot gets out of its vehicle.
 class LeaveVehicleAction : public MovementAction
 {
 public:

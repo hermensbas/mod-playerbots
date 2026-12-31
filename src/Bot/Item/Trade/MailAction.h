@@ -14,7 +14,7 @@ class PlayerbotAI;
 
 struct Mail;
 
-// The base for what the bot does with each letter.
+/// The base for what the bot does with each letter.
 class MailProcessor
 {
 public:
@@ -28,7 +28,7 @@ protected:
     void RemoveMail(Player* bot, uint32 id, ObjectGuid mailbox);
 };
 
-// The order "mail": the bot reads, empties or deletes its letters.
+/// The order "mail": the bot reads, empties or deletes its letters.
 class MailAction : public InventoryAction
 {
 public:

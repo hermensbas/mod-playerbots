@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The player moves the bot with a spell on the ground. The action does the work.
+/// The player moves the bot with a spell on the ground. The action does the work.
 class RTSCStrategy : public Strategy
 {
 public:

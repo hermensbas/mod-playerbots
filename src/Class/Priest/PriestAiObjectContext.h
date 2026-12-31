@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// All strategies, triggers, actions and values that only a priest has.
+/// All strategies, triggers, actions and values that only a priest has.
 class PriestAiObjectContext : public AiObjectContext
 {
 public:

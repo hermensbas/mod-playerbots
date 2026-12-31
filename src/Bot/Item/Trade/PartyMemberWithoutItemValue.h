@@ -13,7 +13,7 @@
 class PlayerbotAI;
 class Unit;
 
-// A member of the group that does not have this item.
+/// A member of the group that does not have this item.
 class PartyMemberWithoutItemValue : public PartyMemberValue, public Qualified
 {
 public:
@@ -27,7 +27,7 @@ protected:
     virtual FindPlayerPredicate* CreatePredicate();
 };
 
-// A member of the group that needs food.
+/// A member of the group that needs food.
 class PartyMemberWithoutFoodValue : public PartyMemberWithoutItemValue
 {
 public:
@@ -40,7 +40,7 @@ protected:
     FindPlayerPredicate* CreatePredicate() override;
 };
 
-// A member of the group that needs water.
+/// A member of the group that needs water.
 class PartyMemberWithoutWaterValue : public PartyMemberWithoutItemValue
 {
 public:

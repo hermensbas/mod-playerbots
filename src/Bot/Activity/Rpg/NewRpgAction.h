@@ -26,7 +26,7 @@
 class Player;
 struct GuildOrder;
 
-// The order "rpg status": shows or changes what the bot does by itself.
+/// The order "rpg status": shows or changes what the bot does by itself.
 class TellRpgStatusAction : public NewRpgBaseAction
 {
 public:
@@ -41,7 +41,7 @@ private:
     void WhisperStatusChange(Player* owner, std::string const& statusName);
 };
 
-// `rpg only doQuest`: from now on the bot chooses nothing else. `rpg only off` ends it.
+/// `rpg only doQuest`: from now on the bot chooses nothing else. `rpg only off` ends it.
 class RpgOnlyAction : public Action
 {
 public:
@@ -50,7 +50,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// The order "rpg do quest": the bot does this quest by itself.
+/// The order "rpg do quest": the bot does this quest by itself.
 class StartRpgDoQuestAction : public Action
 {
 public:
@@ -59,8 +59,8 @@ public:
     bool Execute(Event event) override;
 };
 
-// `doquest [quest] [quest]`: only these quests, also those that the bot does not have yet. `doquest ?` names them, and
-// `doquest` ends it.
+/// `doquest [quest] [quest]`: only these quests, also those that the bot does not have yet. `doquest ?` names them, and
+/// `doquest` ends it.
 class OnlyQuestsAction : public Action
 {
 public:
@@ -72,7 +72,7 @@ private:
     void TellQuests(Player* owner, std::string const& text, std::set<uint32> const& quests);
 };
 
-// The bot chooses what it does next, and when it stops with it.
+/// The bot chooses what it does next, and when it stops with it.
 class NewRpgStatusUpdateAction : public NewRpgBaseAction
 {
 public:

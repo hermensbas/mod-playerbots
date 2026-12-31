@@ -12,7 +12,7 @@
 class Action;
 class PlayerbotAI;
 
-// Makes an action more or less important, or forbids it with 0.
+/// Makes an action more or less important, or forbids it with 0.
 class Multiplier : public AiNamedObject
 {
 public:

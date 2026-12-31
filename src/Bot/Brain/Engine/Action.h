@@ -15,7 +15,7 @@
 class PlayerbotAI;
 class Unit;
 
-// The name of an action, and how important it is now.
+/// The name of an action, and how important it is now.
 class NextAction
 {
 public:
@@ -47,7 +47,7 @@ private:
     std::string name;
 };
 
-// One thing that a bot can do.
+/// One thing that a bot can do.
 class Action : public AiNamedObject
 {
 public:
@@ -118,7 +118,7 @@ protected:
     uint32 duration = 0;
 };
 
-// An action with what must happen before it, in place of it and after it.
+/// An action with what must happen before it, in place of it and after it.
 class ActionNode
 {
 public:
@@ -156,7 +156,7 @@ private:
     std::vector<NextAction> prerequisites;
 };
 
-// An action that waits in the queue, with its importance and its cause.
+/// An action that waits in the queue, with its importance and its cause.
 class ActionBasket
 {
 public:

@@ -12,7 +12,7 @@
 
 class PlayerbotAI;
 
-// What a death knight does outside of a fight.
+/// What a death knight does outside of a fight.
 class GenericDKNonCombatStrategy : public NonCombatStrategy
 {
 public:

@@ -23,7 +23,7 @@
 #include <string>
 #include <unordered_set>
 
-// How many bots and players wait and play in one battleground or arena, by level.
+/// How many bots and players wait and play in one battleground or arena, by level.
 struct BattlegroundInfo
 {
     std::vector<uint32> bgInstances;
@@ -87,7 +87,7 @@ struct BattlegroundInfo
 class ChatHandler;
 class WorldLocation;
 
-// A value that the manager remembers about a bot for some time.
+/// A value that the manager remembers about a bot for some time.
 struct CachedEvent
 {
     uint32 value = 0;
@@ -98,14 +98,14 @@ struct CachedEvent
     bool IsEmpty() const { return !lastChangeTime; }
 };
 
-// All that the manager remembers about one bot.
+/// All that the manager remembers about one bot.
 struct BotEventCache
 {
     bool loaded = false;
     std::unordered_map<std::string, CachedEvent> events;
 };
 
-// The bots of the world: who is online, and when they get new gear, come back to life or go somewhere else.
+/// The bots of the world: who is online, and when they get new gear, come back to life or go somewhere else.
 class RandomPlayerbotMgr : public PlayerbotHolder
 {
 public:
@@ -298,7 +298,7 @@ private:
     void RandomTeleport(Player* bot);
     void RandomTeleport(Player* bot, std::vector<WorldLocation>& locs, bool hearth = false);
     typedef void (RandomPlayerbotMgr::*ConsoleCommandHandler)(Player*);
-    // "rndbot init" and so on, for one bot.
+    /// "rndbot init" and so on, for one bot.
     struct BotOrder
     {
         uint32 bot;
@@ -313,7 +313,7 @@ private:
     std::unordered_map<uint32, BotEventCache> eventCache;
     std::mutex _eventCacheLock;  // bots read their values on the map threads
     std::unordered_set<uint32> currentBots;
-    // A character that can be a random bot.
+    /// A character that can be a random bot.
     struct CharacterInfo
     {
         uint32 guid;

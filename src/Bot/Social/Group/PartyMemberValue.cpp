@@ -168,7 +168,7 @@ bool PartyMemberValue::IsTargetOfSpellCast(Player* target, SpellEntryPredicate& 
     return false;
 }
 
-// Is this the main tank?
+/// Is this the main tank?
 class FindMainTankPlayer : public FindPlayerPredicate
 {
 public:

@@ -14,7 +14,7 @@
 #include "Playerbots.h"
 #include "Strategy.h"
 
-// Finds the enemy on which the bot has the least threat.
+/// Finds the enemy on which the bot has the least threat.
 class FindTargetForTankStrategy : public FindNonCcTargetStrategy
 {
 public:
@@ -53,7 +53,7 @@ protected:
     float minThreat;
 };
 
-// Finds the enemy that needs a tank most: first those that attack others.
+/// Finds the enemy that needs a tank most: first those that attack others.
 class FindTankTargetSmartStrategy : public FindTargetStrategy
 {
 public:

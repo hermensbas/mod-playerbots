@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The order "repair": the bot has all its gear repaired.
+/// The order "repair": the bot has all its gear repaired.
 class RepairAllAction : public Action
 {
 public:

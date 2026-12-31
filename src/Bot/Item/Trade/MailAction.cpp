@@ -11,7 +11,7 @@
 #include "Mail.h"
 #include "Playerbots.h"
 
-// Shows the letters in the mailbox.
+/// Shows the letters in the mailbox.
 class TellMailProcessor : public MailProcessor
 {
 public:
@@ -83,7 +83,7 @@ private:
     std::list<std::string> tells;
 };
 
-// Takes the money and the items out of letters.
+/// Takes the money and the items out of letters.
 class TakeMailProcessor : public MailProcessor
 {
 public:
@@ -195,7 +195,7 @@ private:
     }
 };
 
-// Deletes letters.
+/// Deletes letters.
 class DeleteMailProcessor : public MailProcessor
 {
 public:
@@ -211,7 +211,7 @@ public:
     static DeleteMailProcessor instance;
 };
 
-// Shows the text of letters.
+/// Shows the text of letters.
 class ReadMailProcessor : public MailProcessor
 {
 public:

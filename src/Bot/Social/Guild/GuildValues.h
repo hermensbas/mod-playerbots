@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// How many names stand on the charter of the bot.
+/// How many names stand on the charter of the bot.
 class PetitionSignsValue : public SingleCalculatedValue<uint8>
 {
 public:

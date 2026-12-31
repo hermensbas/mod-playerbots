@@ -17,7 +17,7 @@
 class Player;
 class SpellEffectInfo;
 
-// What drops an item.
+/// What drops an item.
 struct DropSource
 {
     // A creature (entry) or a gameobject (-entry).
@@ -26,7 +26,7 @@ struct DropSource
     uint32 skillId;
 };
 
-// How a profession makes an item.
+/// How a profession makes an item.
 struct ItemRecipe
 {
     uint32 count{1};

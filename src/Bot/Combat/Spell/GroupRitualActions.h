@@ -33,7 +33,7 @@ private:
     uint32 _lastTime = 0;
 };
 
-// The base for walking to a portal or a table and using it.
+/// The base for walking to a portal or a table and using it.
 class GroupRitualObjectAction : public MovementAction
 {
 public:

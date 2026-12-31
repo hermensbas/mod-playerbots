@@ -9,7 +9,7 @@
 #include "Playerbots.h"
 #include <limits>
 
-// Is this a member that something slows or holds?
+/// Is this a member that something slows or holds?
 class PartyMemberSnaredTargetPredicate : public FindPlayerPredicate, public PlayerbotAIAware
 {
 public:

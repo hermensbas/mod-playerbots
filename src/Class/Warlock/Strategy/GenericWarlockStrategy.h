@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// What all warlocks do in a fight.
+/// What all warlocks do in a fight.
 class GenericWarlockStrategy : public CombatStrategy
 {
 public:
@@ -23,7 +23,7 @@ public:
     uint32 GetType() const override { return CombatStrategy::GetType() | STRATEGY_TYPE_RANGED | STRATEGY_TYPE_DPS; }
 };
 
-// A warlock against several enemies.
+/// A warlock against several enemies.
 class AoEWarlockStrategy : public CombatStrategy
 {
 public:
@@ -33,7 +33,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
-// A warlock calls an infernal in hard fights.
+/// A warlock calls an infernal in hard fights.
 class WarlockBoostStrategy : public Strategy
 {
 public:
@@ -43,7 +43,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
-// Empty: only its name is used.
+/// Empty: only its name is used.
 class WarlockPetStrategy : public Strategy
 {
 public:
@@ -53,7 +53,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
-// A warlock takes enemies out of the fight.
+/// A warlock takes enemies out of the fight.
 class WarlockCcStrategy : public Strategy
 {
 public:
@@ -63,7 +63,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
-// The warlock uses Curse of Agony.
+/// The warlock uses Curse of Agony.
 class WarlockCurseOfAgonyStrategy : public Strategy
 {
 public:
@@ -73,7 +73,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
-// The warlock uses Curse of the Elements.
+/// The warlock uses Curse of the Elements.
 class WarlockCurseOfTheElementsStrategy : public Strategy
 {
 public:
@@ -83,7 +83,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
-// The warlock uses Curse of Doom.
+/// The warlock uses Curse of Doom.
 class WarlockCurseOfDoomStrategy : public Strategy
 {
 public:
@@ -93,7 +93,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
-// The warlock uses Curse of Exhaustion.
+/// The warlock uses Curse of Exhaustion.
 class WarlockCurseOfExhaustionStrategy : public Strategy
 {
 public:
@@ -103,7 +103,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
-// The warlock uses Curse of Tongues.
+/// The warlock uses Curse of Tongues.
 class WarlockCurseOfTonguesStrategy : public Strategy
 {
 public:
@@ -113,7 +113,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
-// The warlock uses Curse of Weakness.
+/// The warlock uses Curse of Weakness.
 class WarlockCurseOfWeaknessStrategy : public Strategy
 {
 public:

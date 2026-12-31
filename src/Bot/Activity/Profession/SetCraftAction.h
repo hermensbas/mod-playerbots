@@ -13,7 +13,7 @@
 class Player;
 class PlayerbotAI;
 
-// The order "craft": what the bot should make for the player.
+/// The order "craft": what the bot should make for the player.
 class SetCraftAction : public Action
 {
 public:

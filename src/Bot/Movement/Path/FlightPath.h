@@ -13,9 +13,9 @@
 class Player;
 class TravelPath;
 
-// The way of a bot on its flying mount (cmangos: MovementAction::FlyDirect). cmangos sends the bot along a straight
-// line, and the line that makes it climb is commented out there. This way follows the ground: it has a point every STEP
-// yards, above the highest thing around it, and it goes around the places where nobody may fly.
+/// The way of a bot on its flying mount (cmangos: MovementAction::FlyDirect). cmangos sends the bot along a straight
+/// line, and the line that makes it climb is commented out there. This way follows the ground: it has a point every
+/// STEP yards, above the highest thing around it, and it goes around the places where nobody may fly.
 class FlightPath
 {
 public:

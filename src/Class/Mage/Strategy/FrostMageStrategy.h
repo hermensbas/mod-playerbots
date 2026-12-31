@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// A frost mage, with a water elemental.
+/// A frost mage, with a water elemental.
 class FrostMageStrategy : public GenericMageStrategy
 {
 public:

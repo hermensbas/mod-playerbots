@@ -36,14 +36,14 @@ private:
     uint32 const _itemFlag;
 };
 
-// A scribe mills herbs.
+/// A scribe mills herbs.
 class MillItemAction : public ProcessItemAction
 {
 public:
     MillItemAction(PlayerbotAI* botAI);
 };
 
-// A jewelcrafter looks for gems in ore.
+/// A jewelcrafter looks for gems in ore.
 class ProspectItemAction : public ProcessItemAction
 {
 public:

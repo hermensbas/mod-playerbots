@@ -17,7 +17,7 @@ class PlayerbotAI;
 class Unit;
 class WorldObject;
 
-// The base for casting a spell on the enemy.
+/// The base for casting a spell on the enemy.
 class CastSpellAction : public Action
 {
 public:
@@ -44,8 +44,8 @@ protected:
     float range;
 };
 
-// A knockback scatters what the tank is holding, so a bot in a dungeon or raid leaves it out of its rotation, unless
-// noKnockbackGlyph has taken the knockback off the spell. Encounter code that needs one casts the spell itself.
+/// A knockback scatters what the tank is holding, so a bot in a dungeon or raid leaves it out of its rotation, unless
+/// noKnockbackGlyph has taken the knockback off the spell. Encounter code that needs one casts the spell itself.
 class CastKnockbackSpellAction : public CastSpellAction
 {
 public:
@@ -61,7 +61,7 @@ private:
     uint32 _noKnockbackGlyph;
 };
 
-// A spell that gives an aura: not when the target has it already.
+/// A spell that gives an aura: not when the target has it already.
 class CastAuraSpellAction : public CastSpellAction
 {
 public:
@@ -82,7 +82,7 @@ protected:
     uint32 beforeDuration;
 };
 
-// A spell that only works near the enemy.
+/// A spell that only works near the enemy.
 class CastMeleeSpellAction : public CastSpellAction
 {
 public:
@@ -90,7 +90,7 @@ public:
     bool isUseful() override;
 };
 
-// A debuff on the enemy, when it lives long enough for it.
+/// A debuff on the enemy, when it lives long enough for it.
 class CastDebuffSpellAction : public CastAuraSpellAction
 {
 public:
@@ -104,7 +104,7 @@ private:
     float needLifeTime;
 };
 
-// A debuff that only works near the enemy.
+/// A debuff that only works near the enemy.
 class CastMeleeDebuffSpellAction : public CastDebuffSpellAction
 {
 public:
@@ -113,7 +113,7 @@ public:
     bool isUseful() override;
 };
 
-// A debuff on one of the attackers that does not have it.
+/// A debuff on one of the attackers that does not have it.
 class CastDebuffSpellOnAttackerAction : public CastDebuffSpellAction
 {
 public:
@@ -128,7 +128,7 @@ public:
     // ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
 };
 
-// A debuff on one of the attackers near the bot that does not have it.
+/// A debuff on one of the attackers near the bot that does not have it.
 class CastDebuffSpellOnMeleeAttackerAction : public CastDebuffSpellAction
 {
 public:
@@ -143,7 +143,7 @@ public:
     // ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
 };
 
-// A buff on the bot itself.
+/// A buff on the bot itself.
 class CastBuffSpellAction : public CastAuraSpellAction
 {
 public:
@@ -155,7 +155,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// A buff on the bot itself, or the version for the whole group when that is better.
+/// A buff on the bot itself, or the version for the whole group when that is better.
 class GroupBuffSpellAction : public CastBuffSpellAction
 {
 public:
@@ -169,7 +169,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// A spell on the weapon in the main hand.
+/// A spell on the weapon in the main hand.
 class CastEnchantItemMainHandAction : public CastSpellAction
 {
 public:
@@ -179,7 +179,7 @@ public:
     bool isPossible() override;
 };
 
-// A spell on the weapon in the off hand.
+/// A spell on the weapon in the off hand.
 class CastEnchantItemOffHandAction : public CastSpellAction
 {
 public:
@@ -189,7 +189,7 @@ public:
     bool isPossible() override;
 };
 
-// A heal on the bot itself.
+/// A heal on the bot itself.
 class CastHealingSpellAction : public CastAuraSpellAction
 {
 public:
@@ -204,7 +204,7 @@ public:
     uint8 estAmount;
 };
 
-// A heal for several members at once.
+/// A heal for several members at once.
 class CastAoeHealSpellAction : public CastHealingSpellAction
 {
 public:
@@ -218,7 +218,7 @@ public:
     bool isUseful() override;
 };
 
-// Takes something bad away from the bot itself.
+/// Takes something bad away from the bot itself.
 class CastCureSpellAction : public CastSpellAction
 {
 public:
@@ -227,7 +227,7 @@ public:
     std::string const GetTargetName() override { return "self target"; }
 };
 
-// Gives an action the name "<spell> on party".
+/// Gives an action the name "<spell> on party".
 class PartyMemberActionNameSupport
 {
 public:
@@ -239,7 +239,7 @@ private:
     std::string name;
 };
 
-// A heal on the member of the group that needs it most.
+/// A heal on the member of the group that needs it most.
 class HealPartyMemberAction : public CastHealingSpellAction, public PartyMemberActionNameSupport
 {
 public:
@@ -253,7 +253,7 @@ public:
     std::string const getName() override { return PartyMemberActionNameSupport::getName(); }
 };
 
-// Brings a dead member back to life.
+/// Brings a dead member back to life.
 class ResurrectPartyMemberAction : public CastSpellAction
 {
 public:
@@ -266,7 +266,7 @@ public:
     }
 };
 
-// Takes something bad away from a member of the group.
+/// Takes something bad away from a member of the group.
 class CurePartyMemberAction : public CastSpellAction, public PartyMemberActionNameSupport
 {
 public:
@@ -282,7 +282,7 @@ protected:
     uint32 dispelType;
 };
 
-// A buff on a member of the group that does not have it.
+/// A buff on a member of the group that does not have it.
 class BuffOnPartyAction : public CastBuffSpellAction, public PartyMemberActionNameSupport
 {
 public:
@@ -296,7 +296,7 @@ public:
     bool IsBuffForMember() override { return true; }
 };
 
-// A buff on a member that does not have it, or the version for the whole group when that is better.
+/// A buff on a member that does not have it, or the version for the whole group when that is better.
 class GroupBuffOnPartyAction : public GroupBuffSpellAction, public PartyMemberActionNameSupport
 {
 public:
@@ -309,7 +309,7 @@ public:
     std::string const getName() override { return PartyMemberActionNameSupport::getName(); }
 };
 
-// Shoots with a bow, a gun, a crossbow or a wand.
+/// Shoots with a bow, a gun, a crossbow or a wand.
 class CastShootAction : public CastSpellAction
 {
 public:
@@ -326,42 +326,42 @@ private:
     uint32 shootSpellId;
 };
 
-// The bot heals itself with Lifeblood.
+/// The bot heals itself with Lifeblood.
 class CastLifeBloodAction : public CastHealingSpellAction
 {
 public:
     CastLifeBloodAction(PlayerbotAI* botAI) : CastHealingSpellAction(botAI, "lifeblood") {}
 };
 
-// The bot heals itself with Gift of the Naaru.
+/// The bot heals itself with Gift of the Naaru.
 class CastGiftOfTheNaaruAction : public CastHealingSpellAction
 {
 public:
     CastGiftOfTheNaaruAction(PlayerbotAI* botAI) : CastHealingSpellAction(botAI, "gift of the naaru") {}
 };
 
-// An undead eats a dead body, to heal itself.
+/// An undead eats a dead body, to heal itself.
 class CastCannibalizeAction : public CastHealingSpellAction
 {
 public:
     CastCannibalizeAction(PlayerbotAI* botAI) : CastHealingSpellAction(botAI, "cannibalize") {}
 };
 
-// The bot casts Arcane Torrent on itself.
+/// The bot casts Arcane Torrent on itself.
 class CastArcaneTorrentAction : public CastBuffSpellAction
 {
 public:
     CastArcaneTorrentAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "arcane torrent") {}
 };
 
-// The bot uses War Stomp on the enemies around it.
+/// The bot uses War Stomp on the enemies around it.
 class CastWarStompAction : public CastMeleeSpellAction
 {
 public:
     CastWarStompAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "war stomp") {}
 };
 
-// Outside dungeons it ends the fight of a night elf. It holds until the bot moves or does something.
+/// Outside dungeons it ends the fight of a night elf. It holds until the bot moves or does something.
 class CastShadowmeldAction : public CastBuffSpellAction
 {
 public:
@@ -371,21 +371,21 @@ public:
     bool Execute(Event event) override;
 };
 
-// The bot casts Blood Fury on itself.
+/// The bot casts Blood Fury on itself.
 class CastBloodFuryAction : public CastBuffSpellAction
 {
 public:
     CastBloodFuryAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "blood fury") {}
 };
 
-// The bot casts Berserking on itself.
+/// The bot casts Berserking on itself.
 class CastBerserkingAction : public CastBuffSpellAction
 {
 public:
     CastBerserkingAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "berserking") {}
 };
 
-// A human ends a stun or a fear.
+/// A human ends a stun or a fear.
 class CastEveryManForHimselfAction : public CastSpellAction
 {
 public:
@@ -395,7 +395,7 @@ public:
     bool isPossible() override;
 };
 
-// An undead ends a fear, a charm or a sleep.
+/// An undead ends a fear, a charm or a sleep.
 class CastWillOfTheForsakenAction : public CastSpellAction
 {
 public:
@@ -405,7 +405,7 @@ public:
     bool isPossible() override;
 };
 
-// A dwarf turns to stone: no poison, disease or bleeding.
+/// A dwarf turns to stone: no poison, disease or bleeding.
 class CastStoneformAction : public CastSpellAction
 {
 public:
@@ -414,7 +414,7 @@ public:
     std::string const GetTargetName() override { return "self target"; }
 };
 
-// A gnome gets free when something holds it.
+/// A gnome gets free when something holds it.
 class CastEscapeArtistAction : public CastSpellAction
 {
 public:
@@ -423,7 +423,7 @@ public:
     std::string const GetTargetName() override { return "self target"; }
 };
 
-// The base for using a trinket.
+/// The base for using a trinket.
 class TrinketAction : public Action
 {
 public:
@@ -442,21 +442,21 @@ private:
     std::unordered_map<uint32, uint32> trinketCategoryCooldownExpiries;
 };
 
-// The bot uses its trinkets.
+/// The bot uses its trinkets.
 class UseTrinketAction : public TrinketAction
 {
 public:
     UseTrinketAction(PlayerbotAI* botAI) : TrinketAction(botAI, "use trinket", false) {}
 };
 
-// The trinket that ends a stun or a fear.
+/// The trinket that ends a stun or a fear.
 class UsePvpTrinketAction : public TrinketAction
 {
 public:
     UsePvpTrinketAction(PlayerbotAI* botAI) : TrinketAction(botAI, "use pvp trinket", true) {}
 };
 
-// A spell on a healer of the enemy.
+/// A spell on a healer of the enemy.
 class CastSpellOnEnemyHealerAction : public CastSpellAction
 {
 public:
@@ -466,7 +466,7 @@ public:
     std::string const getName() override { return spell + " on enemy healer"; }
 };
 
-// Slows down an enemy that should not get away.
+/// Slows down an enemy that should not get away.
 class CastSnareSpellAction : public CastDebuffSpellAction
 {
 public:
@@ -478,7 +478,7 @@ public:
     ActionThreatType getThreatType() override { return ActionThreatType::None; }
 };
 
-// Takes one enemy out of the fight for some time.
+/// Takes one enemy out of the fight for some time.
 class CastCrowdControlSpellAction : public CastBuffSpellAction
 {
 public:
@@ -491,7 +491,7 @@ public:
     ActionThreatType getThreatType() override { return ActionThreatType::None; }
 };
 
-// Protects a member of the group that is attacked.
+/// Protects a member of the group that is attacked.
 class CastProtectSpellAction : public CastSpellAction
 {
 public:
@@ -502,7 +502,7 @@ public:
     ActionThreatType getThreatType() override { return ActionThreatType::None; }
 };
 
-// A spell of the vehicle that the bot sits in.
+/// A spell of the vehicle that the bot sits in.
 class CastVehicleSpellAction : public CastSpellAction
 {
 public:
@@ -518,70 +518,70 @@ public:
     ActionThreatType getThreatType() override { return ActionThreatType::None; }
 };
 
-// The vehicle of the bot uses Hurl Boulder.
+/// The vehicle of the bot uses Hurl Boulder.
 class CastHurlBoulderAction : public CastVehicleSpellAction
 {
 public:
     CastHurlBoulderAction(PlayerbotAI* botAI) : CastVehicleSpellAction(botAI, "hurl boulder") {}
 };
 
-// The vehicle of the bot uses Steam Rush.
+/// The vehicle of the bot uses Steam Rush.
 class CastSteamRushAction : public CastVehicleSpellAction
 {
 public:
     CastSteamRushAction(PlayerbotAI* botAI) : CastVehicleSpellAction(botAI, "steam rush") {}
 };
 
-// The vehicle of the bot uses Ram.
+/// The vehicle of the bot uses Ram.
 class CastRamAction : public CastVehicleSpellAction
 {
 public:
     CastRamAction(PlayerbotAI* botAI) : CastVehicleSpellAction(botAI, "ram") {}
 };
 
-// The vehicle of the bot uses Napalm.
+/// The vehicle of the bot uses Napalm.
 class CastNapalmAction : public CastVehicleSpellAction
 {
 public:
     CastNapalmAction(PlayerbotAI* botAI) : CastVehicleSpellAction(botAI, "napalm") {}
 };
 
-// The vehicle of the bot uses Fire Cannon.
+/// The vehicle of the bot uses Fire Cannon.
 class CastFireCannonAction : public CastVehicleSpellAction
 {
 public:
     CastFireCannonAction(PlayerbotAI* botAI) : CastVehicleSpellAction(botAI, "fire cannon") {}
 };
 
-// The vehicle of the bot uses Steam Blast.
+/// The vehicle of the bot uses Steam Blast.
 class CastSteamBlastAction : public CastVehicleSpellAction
 {
 public:
     CastSteamBlastAction(PlayerbotAI* botAI) : CastVehicleSpellAction(botAI, "steam blast") {}
 };
 
-// The vehicle of the bot uses Incendiary Rocket.
+/// The vehicle of the bot uses Incendiary Rocket.
 class CastIncendiaryRocketAction : public CastVehicleSpellAction
 {
 public:
     CastIncendiaryRocketAction(PlayerbotAI* botAI) : CastVehicleSpellAction(botAI, "incendiary rocket") {}
 };
 
-// The vehicle of the bot uses Rocket Blast.
+/// The vehicle of the bot uses Rocket Blast.
 class CastRocketBlastAction : public CastVehicleSpellAction
 {
 public:
     CastRocketBlastAction(PlayerbotAI* botAI) : CastVehicleSpellAction(botAI, "rocket blast") {}
 };
 
-// The vehicle of the bot uses Glaive Throw.
+/// The vehicle of the bot uses Glaive Throw.
 class CastGlaiveThrowAction : public CastVehicleSpellAction
 {
 public:
     CastGlaiveThrowAction(PlayerbotAI* botAI) : CastVehicleSpellAction(botAI, "glaive throw") {}
 };
 
-// Gives an action the name "<spell> on main tank".
+/// Gives an action the name "<spell> on main tank".
 class MainTankActionNameSupport
 {
 public:
@@ -593,7 +593,7 @@ private:
     std::string name;
 };
 
-// A buff on the main tank.
+/// A buff on the main tank.
 class BuffOnMainTankAction : public CastBuffSpellAction, public MainTankActionNameSupport
 {
 public:

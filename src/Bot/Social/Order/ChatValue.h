@@ -13,7 +13,7 @@ class PlayerbotAI;
 
 #include "SharedDefines.h"
 
-// Where the bot answers: whisper, party, raid and so on.
+/// Where the bot answers: whisper, party, raid and so on.
 class ChatValue : public ManualSetValue<ChatMsg>
 {
 public:

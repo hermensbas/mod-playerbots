@@ -60,7 +60,7 @@
 #include "WanderStrategy.h"
 #include "WorldPacketHandlerStrategy.h"
 
-// The names of all strategies that every class has.
+/// The names of all strategies that every class has.
 class StrategyContext : public NamedObjectContext<Strategy>
 {
 public:
@@ -225,7 +225,7 @@ private:
     static Strategy* focus_heal_targets(PlayerbotAI* botAI) { return new FocusHealTargetsStrategy(botAI); }
 };
 
-// The strategies for where to go. A bot has only one of them.
+/// The strategies for where to go. A bot has only one of them.
 class MovementStrategyContext : public NamedObjectContext<Strategy>
 {
 public:
@@ -246,7 +246,7 @@ private:
     static Strategy* runaway(PlayerbotAI* botAI) { return new RunawayStrategy(botAI); }
 };
 
-// The strategies for whom to attack. A bot has only one of them.
+/// The strategies for whom to attack. A bot has only one of them.
 class AssistStrategyContext : public NamedObjectContext<Strategy>
 {
 public:
@@ -263,7 +263,7 @@ private:
     static Strategy* tank_assist(PlayerbotAI* botAI) { return new TankAssistStrategy(botAI); }
 };
 
-// The strategies for which quests to take. A bot has only one of them.
+/// The strategies for which quests to take. A bot has only one of them.
 class QuestStrategyContext : public NamedObjectContext<Strategy>
 {
 public:

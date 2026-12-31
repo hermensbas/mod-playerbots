@@ -16,6 +16,8 @@
 class PlayerbotAI;
 
 // disc
+
+/// The bot puts Power Word: Fortitude on a member that does not have it, or the version for the whole group.
 class CastPowerWordFortitudeOnPartyAction : public GroupBuffOnPartyAction
 {
 public:
@@ -30,14 +32,14 @@ CC_ACTION(CastShackleUndeadAction, "shackle undead");
 SPELL_ACTION_U(CastManaBurnAction, "mana burn",
                AI_VALUE2(uint8, "mana", "self target") < 50 && AI_VALUE2(uint8, "mana", "current target") >= 20);
 
-// The bot puts Divine Spirit on a member that does not have it, or the version for the whole group.
+/// The bot puts Divine Spirit on a member that does not have it, or the version for the whole group.
 class CastDivineSpiritOnPartyAction : public GroupBuffOnPartyAction
 {
 public:
     CastDivineSpiritOnPartyAction(PlayerbotAI* botAI) : GroupBuffOnPartyAction(botAI, "divine spirit") {}
 };
-// disc 2.4.3
-// Around a member of the group: harmful magic on at least three of them.
+/// disc 2.4.3
+/// Around a member of the group: harmful magic on at least three of them.
 class CastMassDispelAction : public CastSpellAction
 {
 public:
@@ -56,7 +58,7 @@ BUFF_ACTION_U(CastPowerInfusionAction, "power infusion",
 BUFF_ACTION(CastInnerFocusAction, "inner focus");
 // disc 2.4.3 talents
 BUFF_ACTION(CastPainSuppressionAction, "pain suppression");
-// Pain Suppression on a member or a tank in danger.
+/// Pain Suppression on a member or a tank in danger.
 class CastPainSuppressionOnPartyAction : public CastProtectSpellAction, public PartyMemberActionNameSupport
 {
 public:
@@ -80,7 +82,7 @@ HEAL_PARTY_ACTION(CastHealOnPartyAction, "heal", 50.0f, HealingManaEfficiency::M
 HEAL_PARTY_ACTION(CastGreaterHealOnPartyAction, "greater heal", 50.0f, HealingManaEfficiency::MEDIUM);
 HEAL_PARTY_ACTION(CastFlashHealOnPartyAction, "flash heal", 15.0f, HealingManaEfficiency::LOW);
 HEAL_PARTY_ACTION(CastRenewOnPartyAction, "renew", 15.0f, HealingManaEfficiency::VERY_HIGH);
-// HEAL_PARTY_ACTION(CastPrayerOfMendingAction, "prayer of mending", 10.0f, HealingManaEfficiency::HIGH);
+/// Prayer of Mending on the member that needs it most.
 class CastPrayerOfMendingAction : public HealPartyMemberAction
 {
 public:
@@ -92,7 +94,7 @@ public:
 
 HEAL_PARTY_ACTION(CastBindingHealAction, "binding heal", 15.0f, HealingManaEfficiency::MEDIUM);
 HEAL_PARTY_ACTION(CastPrayerOfHealingAction, "prayer of healing", 15.0f, HealingManaEfficiency::MEDIUM);
-// AOE_HEAL_ACTION(CastCircleOfHealingAction, "circle of healing", 15.0f, HealingManaEfficiency::HIGH);
+/// Circle of Healing on several hurt members.
 class CastCircleOfHealingAction : public HealPartyMemberAction
 {
 public:
@@ -101,7 +103,7 @@ public:
     {
     }
 };
-// Between the enemy and the bot, so that everybody can reach it (UseLightwellAction).
+/// Sets a Lightwell between the enemy and the bot, so that everybody can reach it (UseLightwellAction).
 class CastLightwellAction : public CastSpellAction
 {
 public:
@@ -113,7 +115,7 @@ public:
 
 SPELL_ACTION(CastSmiteAction, "smite");
 
-// It hurts the enemies around the bot and heals its group, and it makes no threat.
+/// It hurts the enemies around the bot and heals its group, and it makes no threat.
 class CastHolyNovaAction : public CastSpellAction
 {
 public:
@@ -130,7 +132,7 @@ CURE_PARTY_ACTION(CastCureDiseaseOnPartyAction, "cure disease", DISPEL_DISEASE);
 CURE_ACTION(CastAbolishDiseaseAction, "abolish disease");
 CURE_PARTY_ACTION(CastAbolishDiseaseOnPartyAction, "abolish disease", DISPEL_DISEASE);
 
-// DEBUFF_CHECKISOWNER_ACTION(CastHolyFireAction, "holy fire");
+/// The bot puts Holy Fire on its enemy.
 class CastHolyFireAction : public CastDebuffSpellAction
 {
 public:
@@ -148,21 +150,21 @@ DEBUFF_CHECKISOWNER_ACTION(CastShadowWordPainAction, "shadow word: pain");
 DEBUFF_ENEMY_ACTION(CastShadowWordPainOnAttackerAction, "shadow word: pain");
 SPELL_ACTION(CastMindBlastAction, "mind blast");
 SPELL_ACTION_U(CastPsychicScreamAction, "psychic scream", IsEnemyWithin(botAI, 8.0f));
-// Fade lowers the threat. Only in a group, and not against players.
+/// Fade lowers the threat. Only in a group, and not against players.
 class CastFadeAction : public CastBuffSpellAction
 {
 public:
     CastFadeAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "fade") {}
     bool isUseful() override;
 };
-// The bot casts Shadow Protection on itself, or the version for the whole group.
+/// The bot casts Shadow Protection on itself, or the version for the whole group.
 class CastShadowProtectionAction : public GroupBuffSpellAction
 {
 public:
     CastShadowProtectionAction(PlayerbotAI* botAI) : GroupBuffSpellAction(botAI, "shadow protection") {}
 };
 
-// The bot puts Shadow Protection on a member that does not have it, or the version for the whole group.
+/// The bot puts Shadow Protection on a member that does not have it, or the version for the whole group.
 class CastShadowProtectionOnPartyAction : public GroupBuffOnPartyAction
 {
 public:
@@ -188,7 +190,7 @@ SPELL_ACTION_U(CastStarshardsAction, "starshards",
                 AI_VALUE2(float, "distance", "current target") > 15.0f));
 SNARE_ACTION(CastPsychicHorrorAction, "psychic horror");
 
-// The priest leaves the shadow form, to heal.
+/// The priest leaves the shadow form, to heal.
 class CastRemoveShadowformAction : public Action
 {
 public:
@@ -198,7 +200,7 @@ public:
     bool isUseful() override;
 };
 
-// The bot casts Dispersion on itself.
+/// The bot casts Dispersion on itself.
 class CastDispersionAction : public CastSpellAction
 {
 public:
@@ -207,7 +209,7 @@ public:
     virtual std::string const GetTargetName() { return "self target"; }
 };
 
-// The bot heals the member that needs it most with Penance.
+/// The bot heals the member that needs it most with Penance.
 class CastPenanceOnPartyAction : public HealPartyMemberAction
 {
 public:
@@ -217,7 +219,7 @@ public:
     }
 };
 
-// The bot casts Hymn of Hope on itself.
+/// The bot casts Hymn of Hope on itself.
 class CastHymnOfHopeAction : public CastSpellAction
 {
 public:
@@ -226,7 +228,7 @@ public:
     virtual std::string const GetTargetName() { return "self target"; }
 };
 
-// The bot casts Divine Hymn on itself.
+/// The bot casts Divine Hymn on itself.
 class CastDivineHymnAction : public CastSpellAction
 {
 public:
@@ -235,7 +237,7 @@ public:
     virtual std::string const GetTargetName() { return "self target"; }
 };
 
-// The bot casts Shadowfiend on its enemy.
+/// The bot casts Shadowfiend on its enemy.
 class CastShadowfiendAction : public CastSpellAction
 {
 public:
@@ -244,7 +246,7 @@ public:
     virtual std::string const GetTargetName() { return "current target"; }
 };
 
-// Power Word: Shield on the member who needs it most.
+/// Power Word: Shield on the member who needs it most.
 class CastPowerWordShieldOnPartyAction : public HealPartyMemberAction
 {
 public:
@@ -256,7 +258,7 @@ public:
     std::string const GetTargetName() override { return "party member to shield"; }
 };
 
-// Power Word: Shield on the member with the least health.
+/// Power Word: Shield on the member with the least health.
 class CastPowerWordShieldOnNotFullAction : public HealPartyMemberAction
 {
 public:
@@ -269,7 +271,7 @@ public:
     Unit* GetTarget() override;
 };
 
-// Fear Ward on the main tank, when the player chose nobody.
+/// Fear Ward on the main tank, when the player chose nobody.
 class CastFearWardOnMainTankAction : public BuffOnMainTankAction
 {
 public:
@@ -281,7 +283,7 @@ public:
     }
 };
 
-// Mind Sear on several enemies.
+/// Mind Sear on several enemies.
 class CastMindSearAction : public CastSpellAction
 {
 public:
@@ -290,7 +292,7 @@ public:
     ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
 };
 
-// The bot heals the member that needs it most with Guardian Spirit.
+/// The bot heals the member that needs it most with Guardian Spirit.
 class CastGuardianSpiritOnPartyAction : public HealPartyMemberAction
 {
 public:

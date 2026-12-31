@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// Whether the manager of the random bots should look at this bot.
+/// Whether the manager of the random bots should look at this bot.
 class RandomBotUpdateValue : public ManualSetValue<bool>
 {
 public:

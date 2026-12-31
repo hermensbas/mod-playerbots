@@ -22,7 +22,7 @@
 #include <optional>
 #include <unordered_set>
 
-// A place where the bot works on a quest or hands it in.
+/// A place where the bot works on a quest or hands it in.
 struct QuestPlace
 {
     WorldPosition pos;

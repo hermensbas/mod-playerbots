@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// What a mage does outside of a fight.
+/// What a mage does outside of a fight.
 class GenericMageNonCombatStrategy : public NonCombatStrategy
 {
 public:
@@ -21,7 +21,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
-// The mage keeps Mage Armor on, for mana.
+/// The mage keeps Mage Armor on, for mana.
 class MageBuffManaStrategy : public Strategy
 {
 public:
@@ -31,7 +31,7 @@ public:
     std::string const getName() override { return "bmana"; }
 };
 
-// The mage keeps Molten Armor on, for damage.
+/// The mage keeps Molten Armor on, for damage.
 class MageBuffDpsStrategy : public Strategy
 {
 public:
@@ -41,7 +41,7 @@ public:
     std::string const getName() override { return "bdps"; }
 };
 
-// A mage gives the group its buff, food and water.
+/// A mage gives the group its buff, food and water.
 class MageBuffStrategy : public Strategy
 {
 public:

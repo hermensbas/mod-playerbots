@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The order "co": the strategies of the bot in a fight.
+/// The order "co": the strategies of the bot in a fight.
 class ChangeCombatStrategyAction : public Action
 {
 public:
@@ -20,7 +20,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// The order "nc": the strategies of the bot outside of a fight.
+/// The order "nc": the strategies of the bot outside of a fight.
 class ChangeNonCombatStrategyAction : public Action
 {
 public:
@@ -29,7 +29,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// The order "de": the strategies of a dead bot.
+/// The order "de": the strategies of a dead bot.
 class ChangeDeadStrategyAction : public Action
 {
 public:

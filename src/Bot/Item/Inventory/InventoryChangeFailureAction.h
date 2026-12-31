@@ -12,7 +12,7 @@
 
 class PlayerbotAI;
 
-// Tells the player why the bot could not use or move an item.
+/// Tells the player why the bot could not use or move an item.
 class InventoryChangeFailureAction : public Action
 {
 public:

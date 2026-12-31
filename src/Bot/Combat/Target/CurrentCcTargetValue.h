@@ -13,7 +13,7 @@
 class PlayerbotAI;
 class Unit;
 
-// The enemy that the bot has taken out of the fight with this spell.
+/// The enemy that the bot has taken out of the fight with this spell.
 class CurrentCcTargetValue : public TargetValue, public Qualified
 {
 public:

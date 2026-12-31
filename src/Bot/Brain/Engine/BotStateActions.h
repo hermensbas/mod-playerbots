@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// Stops a waiting time or a cast when a fight begins, so that the bot reacts at once.
+/// Stops a waiting time or a cast when a fight begins, so that the bot reacts at once.
 class WakeOnCombatStartAction : public Action
 {
 public:

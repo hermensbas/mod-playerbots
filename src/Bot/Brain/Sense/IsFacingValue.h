@@ -12,7 +12,7 @@
 
 class PlayerbotAI;
 
-// Whether the bot looks at somebody.
+/// Whether the bot looks at somebody.
 class IsFacingValue : public BoolCalculatedValue, public Qualified
 {
 public:

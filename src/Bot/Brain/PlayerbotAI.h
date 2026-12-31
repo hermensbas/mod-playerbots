@@ -96,7 +96,7 @@ bool IsRealPlayer(Player* player);
 bool IsSelfBot(Player* player);
 bool IsAlliance(uint8 race);
 
-// Reads links in the chat: a quest, a spell, an item.
+/// Reads links in the chat: a quest, a spell, an item.
 class PlayerbotChatHandler : protected ChatHandler
 {
 public:
@@ -107,7 +107,7 @@ public:
     uint32 extractSpellId(std::string const& str);
 };
 
-// Remembers which of many things has the lowest number.
+/// Remembers which of many things has the lowest number.
 class MinValueCalculator
 {
 public:
@@ -364,7 +364,7 @@ enum WARRIOR_TABS
     WARRIOR_TAB_PROTECTION,
 };
 
-// The name of the trigger for each opcode.
+/// The name of the trigger for each opcode.
 struct PacketHandler
 {
     PacketHandler(char const* trigger, bool canWait = false) : trigger(trigger), canWait(canWait) {}
@@ -376,7 +376,7 @@ struct PacketHandler
 
 using PacketHandlers = std::unordered_map<uint16, PacketHandler>;
 
-// Keeps the packets for a bot until its turn, and then gives them to the triggers.
+/// Keeps the packets for a bot until its turn, and then gives them to the triggers.
 class PacketHandlingHelper
 {
 public:
@@ -392,7 +392,7 @@ private:
     std::mutex queueLock;
 };
 
-// An order in the chat that waits for the turn of the bot.
+/// An order in the chat that waits for the turn of the bot.
 class ChatCommandHolder
 {
 public:
@@ -436,7 +436,7 @@ private:
     uint32 waitsSince{0};
 };
 
-// The AI of one bot: its turn, its state, casting spells, and talking with its player.
+/// The AI of one bot: its turn, its state, casting spells, and talking with its player.
 class PlayerbotAI : public PlayerbotAIBase
 {
     // Consumes queued chat commands from FindReaction(); needs HandleCommands().
@@ -745,7 +745,7 @@ public:
     static bool IsHealingSpell(uint32 spellFamilyName, flag96 spellFamilyFlags);
     static SpellFamilyNames Class2SpellFamilyName(uint8 cls);
     NewRpgInfo rpgInfo;
-    // How the last fight began, for the log line of a death.
+    /// How the last fight began, for the log line of a death.
     struct FightStart
     {
         uint32 health{0};  // percent

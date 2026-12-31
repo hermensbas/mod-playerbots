@@ -31,7 +31,7 @@ enum class NeedMoneyFor : uint32
     anything = 12
 };
 
-// What a repair costs when all gear is broken.
+/// What a repair costs when all gear is broken.
 class MaxGearRepairCostValue : public Uint32CalculatedValue
 {
 public:
@@ -40,7 +40,7 @@ public:
     uint32 Calculate() override;
 };
 
-// What the repair costs now.
+/// What the repair costs now.
 class RepairCostValue : public Uint32CalculatedValue
 {
 public:
@@ -51,7 +51,7 @@ public:
     uint32 Calculate() override;
 };
 
-// What the repair of the weapons costs, without which the bot cannot fight.
+/// What the repair of the weapons costs, without which the bot cannot fight.
 class MinRepairCostValue : public Uint32CalculatedValue
 {
 public:
@@ -60,7 +60,7 @@ public:
     uint32 Calculate() override;
 };
 
-// What all that the trainers of one kind (Trainer::Type) can teach the bot now costs.
+/// What all that the trainers of one kind (Trainer::Type) can teach the bot now costs.
 class TrainCostValue : public Uint32CalculatedValue, public Qualified
 {
 public:
@@ -70,7 +70,7 @@ public:
     static uint32 GetCost(Player* bot, Trainer::Type type);
 };
 
-// How much money the bot needs for one purpose.
+/// How much money the bot needs for one purpose.
 class MoneyNeededForValue : public Uint32CalculatedValue, public Qualified
 {
 public:
@@ -79,7 +79,7 @@ public:
     uint32 Calculate() override;
 };
 
-// How much money the bot needs for this purpose, and for all that are more important.
+/// How much money the bot needs for this purpose, and for all that are more important.
 class TotalMoneyNeededForValue : public Uint32CalculatedValue, public Qualified
 {
 public:
@@ -92,7 +92,7 @@ private:
                                               NeedMoneyFor::guild,  NeedMoneyFor::spells, NeedMoneyFor::travel};
 };
 
-// How much money the bot can spend on this purpose.
+/// How much money the bot can spend on this purpose.
 class FreeMoneyForValue : public Uint32CalculatedValue, public Qualified
 {
 public:
@@ -101,7 +101,7 @@ public:
     uint32 Calculate() override;
 };
 
-// Whether the bot has enough money for this purpose.
+/// Whether the bot has enough money for this purpose.
 class HasAllMoneyForValue : public BoolCalculatedValue, public Qualified
 {
 public:
@@ -110,7 +110,7 @@ public:
     bool Calculate() override;
 };
 
-// Whether the bot should earn money first.
+/// Whether the bot should earn money first.
 class ShouldGetMoneyValue : public BoolCalculatedValue
 {
 public:

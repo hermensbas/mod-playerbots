@@ -13,7 +13,7 @@
 struct FactionEntry;
 class PlayerbotAI;
 
-// The order "rep": shows the reputation of the bot.
+/// The order "rep": shows the reputation of the bot.
 class TellReputationAction : public Action
 {
 public:

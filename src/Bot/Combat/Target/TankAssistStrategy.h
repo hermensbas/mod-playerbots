@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The bot chooses its enemy as a tank.
+/// The bot chooses its enemy as a tank.
 class TankAssistStrategy : public Strategy
 {
 public:

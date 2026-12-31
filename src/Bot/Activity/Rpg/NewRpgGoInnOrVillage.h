@@ -9,7 +9,7 @@
 
 #include "NewRpgBaseAction.h"
 
-// The bot goes to an inn or a village.
+/// The bot goes to an inn or a village.
 class NewRpgGoInnOrVillageAction : public NewRpgBaseAction
 {
 public:

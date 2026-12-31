@@ -17,7 +17,7 @@ class PlayerbotAI;
 
 // Buff and Out of Combat Triggers
 
-// The hunter has no aspect for damage, and mana enough for it.
+/// The hunter has no aspect for damage, and mana enough for it.
 class HunterAspectOfTheDragonhawkTrigger : public BuffTrigger
 {
 public:
@@ -25,14 +25,14 @@ public:
     bool IsActive() override;
 };
 
-// The bot does not have Aspect of the Wild, or it ends soon.
+/// The bot does not have Aspect of the Wild, or it ends soon.
 class HunterAspectOfTheWildTrigger : public BuffTrigger
 {
 public:
     HunterAspectOfTheWildTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "aspect of the wild") {}
 };
 
-// The hunter has little mana, and should change to Aspect of the Viper.
+/// The hunter has little mana, and should change to Aspect of the Viper.
 class HunterAspectOfTheViperTrigger : public BuffTrigger
 {
 public:
@@ -40,7 +40,7 @@ public:
     bool IsActive() override;
 };
 
-// The hunter has neither Aspect of the Pack nor of the Cheetah.
+/// The hunter has neither Aspect of the Pack nor of the Cheetah.
 class HunterAspectOfThePackTrigger : public BuffTrigger
 {
 public:
@@ -48,14 +48,14 @@ public:
     bool IsActive() override;
 };
 
-// The bot does not have Trueshot Aura, or it ends soon.
+/// The bot does not have Trueshot Aura, or it ends soon.
 class TrueshotAuraTrigger : public BuffTrigger
 {
 public:
     TrueshotAuraTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "trueshot aura") {}
 };
 
-// The hunter tracks nothing.
+/// The hunter tracks nothing.
 class NoTrackTrigger : public BuffTrigger
 {
 public:
@@ -63,7 +63,7 @@ public:
     bool IsActive() override;
 };
 
-// In a group: the hunter has fewer than 100 arrows or bullets left.
+/// In a group: the hunter has fewer than 100 arrows or bullets left.
 class HunterLowAmmoTrigger : public AmmoCountTrigger
 {
 public:
@@ -72,7 +72,7 @@ public:
     bool IsActive() override;
 };
 
-// The hunter has no ammunition.
+/// The hunter has no ammunition.
 class HunterNoAmmoTrigger : public AmmoCountTrigger
 {
 public:
@@ -81,28 +81,28 @@ public:
 
 // Cooldown Triggers
 
-// The fight is hard enough for Rapid Fire.
+/// The fight is hard enough for Rapid Fire.
 class RapidFireTrigger : public BoostTrigger
 {
 public:
     RapidFireTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "rapid fire") {}
 };
 
-// The bot does not have Bestial Wrath, or it ends soon.
+/// The bot does not have Bestial Wrath, or it ends soon.
 class BestialWrathTrigger : public BuffTrigger
 {
 public:
     BestialWrathTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "bestial wrath") {}
 };
 
-// The bot does not have Intimidation, or it ends soon.
+/// The bot does not have Intimidation, or it ends soon.
 class IntimidationTrigger : public BuffTrigger
 {
 public:
     IntimidationTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "intimidation") {}
 };
 
-// Kill Command does not work on the pet now.
+/// Kill Command does not work on the pet now.
 class KillCommandTrigger : public BuffTrigger
 {
 public:
@@ -110,7 +110,7 @@ public:
     bool IsActive() override;
 };
 
-// Lock and Load: the next shots cost nothing.
+/// Lock and Load: the next shots cost nothing.
 class LockAndLoadTrigger : public BuffTrigger
 {
 public:
@@ -121,14 +121,14 @@ public:
 
 // CC Triggers
 
-// There is an enemy that Freezing Trap should take out of the fight.
+/// There is an enemy that Freezing Trap should take out of the fight.
 class FreezingTrapTrigger : public HasCcTargetTrigger
 {
 public:
     FreezingTrapTrigger(PlayerbotAI* botAI) : HasCcTargetTrigger(botAI, "freezing trap") {}
 };
 
-// Something holds a member, and the pet can set them free.
+/// Something holds a member, and the pet can set them free.
 class MastersCallTrigger : public SpellTrigger
 {
 public:
@@ -137,28 +137,28 @@ public:
     bool IsActive() override;
 };
 
-// An enemy should be slowed down with Concussive Shot.
+/// An enemy should be slowed down with Concussive Shot.
 class ConcussiveShotOnSnareTargetTrigger : public SnareTargetTrigger
 {
 public:
     ConcussiveShotOnSnareTargetTrigger(PlayerbotAI* botAI) : SnareTargetTrigger(botAI, "concussive shot") {}
 };
 
-// There is an enemy that Scare Beast should take out of the fight.
+/// There is an enemy that Scare Beast should take out of the fight.
 class ScareBeastTrigger : public HasCcTargetTrigger
 {
 public:
     ScareBeastTrigger(PlayerbotAI* botAI) : HasCcTargetTrigger(botAI, "scare beast") {}
 };
 
-// There is an enemy that Wyvern Sting should take out of the fight.
+/// There is an enemy that Wyvern Sting should take out of the fight.
 class WyvernStingTrigger : public HasCcTargetTrigger
 {
 public:
     WyvernStingTrigger(PlayerbotAI* botAI) : HasCcTargetTrigger(botAI, "wyvern sting") {}
 };
 
-// The enemy casts something that Silencing Shot can stop.
+/// The enemy casts something that Silencing Shot can stop.
 class SilencingShotTrigger : public InterruptSpellTrigger
 {
 public:
@@ -167,7 +167,7 @@ public:
 
 INTERRUPT_HEALER_TRIGGER(SilencingShotOnEnemyHealerTrigger, "silencing shot");
 
-// Somebody hides near the hunter, and it knows Flare.
+/// Somebody hides near the hunter, and it knows Flare.
 class StealthedNearbyTrigger : public Trigger
 {
 public:
@@ -176,7 +176,7 @@ public:
     bool IsActive() override;
 };
 
-// The enemy is so near that the hunter should use its weapon.
+/// The enemy is so near that the hunter should use its weapon.
 class SwitchToMeleeTrigger : public Trigger
 {
 public:
@@ -185,7 +185,7 @@ public:
     bool IsActive() override;
 };
 
-// The enemy is far enough away to shoot again.
+/// The enemy is far enough away to shoot again.
 class SwitchToRangedTrigger : public Trigger
 {
 public:
@@ -194,7 +194,7 @@ public:
     bool IsActive() override;
 };
 
-// With the flag, as long as nobody attacks the bot: a hit in this aspect dazes it.
+/// With the flag, as long as nobody attacks the bot: a hit in this aspect dazes it.
 class CheetahWithFlagTrigger : public Trigger
 {
 public:
@@ -204,7 +204,7 @@ public:
     static bool IsWanted(Player* bot);
 };
 
-// In a battleground: the hunter no longer needs Aspect of the Cheetah.
+/// In a battleground: the hunter no longer needs Aspect of the Cheetah.
 class CheetahWithoutFlagTrigger : public Trigger
 {
 public:
@@ -213,7 +213,7 @@ public:
     bool IsActive() override;
 };
 
-// From cmangos: a hunter that has no pet at all, also none to call or to revive, tames the beast that it fights.
+/// From cmangos: a hunter that has no pet at all, also none to call or to revive, tames the beast that it fights.
 class NoPetToCallTrigger : public Trigger
 {
 public:
@@ -222,7 +222,7 @@ public:
     bool IsActive() override;
 };
 
-// Two seconds on the ground are enough. While it lies there the core moves nobody.
+/// Two seconds on the ground are enough. While it lies there the core moves nobody.
 class FeignDeathOverTrigger : public Trigger
 {
 public:
@@ -233,7 +233,7 @@ public:
 
 // DoT/Debuff Triggers
 
-// The enemy does not have Hunter's Mark. In a battleground only for those who hide or carry a flag.
+/// The enemy does not have Hunter's Mark. In a battleground only for those who hide or carry a flag.
 class HuntersMarkTrigger : public DebuffTrigger
 {
 public:
@@ -241,7 +241,7 @@ public:
     bool IsActive() override;
 };
 
-// The enemy does not have Explosive Shot.
+/// The enemy does not have Explosive Shot.
 class ExplosiveShotTrigger : public DebuffTrigger
 {
 public:
@@ -249,7 +249,7 @@ public:
     bool IsActive() override { return BuffTrigger::IsActive(); }
 };
 
-// The enemy does not have Black Arrow, and the bot does not use "trap weave".
+/// The enemy does not have Black Arrow, and the bot does not use "trap weave".
 class BlackArrowTrigger : public DebuffTrigger
 {
 public:
@@ -257,7 +257,7 @@ public:
     bool IsActive() override;
 };
 
-// The enemy has no sting of the bot.
+/// The enemy has no sting of the bot.
 class HunterNoStingsActiveTrigger : public DebuffTrigger
 {
 public:
@@ -265,7 +265,7 @@ public:
     bool IsActive() override;
 };
 
-// An attacker has no sting of the bot.
+/// An attacker has no sting of the bot.
 class SerpentStingOnAttackerTrigger : public DebuffOnAttackerTrigger
 {
 public:
@@ -275,14 +275,14 @@ public:
 
 // Damage/Combat Triggers
 
-// Never active: there is no question behind it.
+/// Never active: there is no question behind it.
 class AutoShotTrigger : public Trigger
 {
 public:
     AutoShotTrigger(PlayerbotAI* botAI) : Trigger(botAI, "auto shot") {}
 };
 
-// The enemy has a buff that Tranquilizing Shot takes away.
+/// The enemy has a buff that Tranquilizing Shot takes away.
 class TargetRemoveEnrageTrigger : public TargetAuraDispelTrigger
 {
 public:
@@ -291,14 +291,14 @@ public:
     }
 };
 
-// The enemy has a buff that Tranquilizing Shot takes away.
+/// The enemy has a buff that Tranquilizing Shot takes away.
 class TargetRemoveMagicTrigger : public TargetAuraDispelTrigger
 {
 public:
     TargetRemoveMagicTrigger(PlayerbotAI* botAI) : TargetAuraDispelTrigger(botAI, "tranquilizing shot", DISPEL_MAGIC) {}
 };
 
-// Immolation Trap is ready.
+/// Immolation Trap is ready.
 class ImmolationTrapNoCdTrigger : public SpellNoCooldownTrigger
 {
 public:

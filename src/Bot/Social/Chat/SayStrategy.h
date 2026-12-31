@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The bot says when it is low on health, mana or ammunition, and more.
+/// The bot says when it is low on health, mana or ammunition, and more.
 class SayStrategy : public Strategy
 {
 public:

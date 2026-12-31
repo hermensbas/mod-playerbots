@@ -13,7 +13,7 @@
 #include "WorldPacket.h"
 #include "WorldSession.h"
 
-// Keeps a player that uses the bot AI in the game while the player is away.
+/// Keeps a player that uses the bot AI in the game while the player is away.
 class PlayerbotsSelfBotAfkServerScript : public ServerScript
 {
 public:

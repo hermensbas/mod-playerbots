@@ -14,7 +14,7 @@
 class PlayerbotAI;
 class Unit;
 
-// The players of the other side near the bot.
+/// The players of the other side near the bot.
 class NearestEnemyPlayersValue : public PossibleTargetsValue
 {
 public:
@@ -27,7 +27,7 @@ public:
     bool AcceptUnit(Unit* unit) override;
 };
 
-// The player of the other side that the bot should attack.
+/// The player of the other side that the bot should attack.
 class EnemyPlayerValue : public UnitCalculatedValue
 {
 public:

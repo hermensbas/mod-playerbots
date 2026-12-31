@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// An enhancement shaman: damage near the enemy.
+/// An enhancement shaman: damage near the enemy.
 class EnhancementShamanStrategy : public GenericShamanStrategy
 {
 public:

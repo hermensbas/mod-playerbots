@@ -14,7 +14,7 @@
 
 class PlayerbotAI;
 
-// The bot waits, and stands too near to the enemy.
+/// The bot waits, and stands too near to the enemy.
 class WaitForAttackSafeDistanceTrigger : public Trigger
 {
 public:

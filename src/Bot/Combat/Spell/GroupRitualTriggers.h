@@ -20,7 +20,7 @@ public:
     bool IsActive() override;
 };
 
-// Somebody needs help with a ritual near the bot.
+/// Somebody needs help with a ritual near the bot.
 class CanJoinGroupRitualTrigger : public Trigger
 {
 public:
@@ -29,7 +29,7 @@ public:
     bool IsActive() override;
 };
 
-// There is a table with something that the bot needs.
+/// There is a table with something that the bot needs.
 class CanUseGroupRitualTrigger : public Trigger
 {
 public:
@@ -38,7 +38,7 @@ public:
     bool IsActive() override;
 };
 
-// The bot takes part in a ritual.
+/// The bot takes part in a ritual.
 class InGroupRitualTrigger : public Trigger
 {
 public:

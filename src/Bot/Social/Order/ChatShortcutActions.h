@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The base for orders that change where the bot stays, guards or returns to.
+/// The base for orders that change where the bot stays, guards or returns to.
 class PositionsResetAction : public Action
 {
 public:
@@ -24,7 +24,7 @@ public:
     void SetGuardPosition(float x, float y, float z);
 };
 
-// The order "follow".
+/// The order "follow".
 class FollowChatShortcutAction : public MovementAction
 {
 public:
@@ -34,7 +34,7 @@ public:
     bool isUsefulWithoutControl() override { return true; }
 };
 
-// The order "stay".
+/// The order "stay".
 class StayChatShortcutAction : public PositionsResetAction
 {
 public:
@@ -44,7 +44,7 @@ public:
     bool isUsefulWithoutControl() override { return true; }
 };
 
-// Follows loosely (from cmangos).
+/// Follows loosely (from cmangos).
 class WanderChatShortcutAction : public PositionsResetAction
 {
 public:
@@ -64,7 +64,7 @@ public:
     bool isUsefulWithoutControl() override { return true; }
 };
 
-// Stays around this place and comes back to it after a fight (from cmangos).
+/// Stays around this place and comes back to it after a fight (from cmangos).
 class GuardChatShortcutAction : public PositionsResetAction
 {
 public:
@@ -74,7 +74,7 @@ public:
     bool isUsefulWithoutControl() override { return true; }
 };
 
-// The order "move from group": the bot keeps away from the others.
+/// The order "move from group": the bot keeps away from the others.
 class MoveFromGroupChatShortcutAction : public Action
 {
 public:
@@ -83,7 +83,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// The order "flee": the bot follows, and does not fight.
+/// The order "flee": the bot follows, and does not fight.
 class FleeChatShortcutAction : public PositionsResetAction
 {
 public:
@@ -93,7 +93,7 @@ public:
     bool isUsefulWithoutControl() override { return true; }
 };
 
-// The order "runaway": the bot runs away from its player.
+/// The order "runaway": the bot runs away from its player.
 class GoawayChatShortcutAction : public PositionsResetAction
 {
 public:
@@ -102,7 +102,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// The order "grind": the bot fights what is near it.
+/// The order "grind": the bot fights what is near it.
 class GrindChatShortcutAction : public PositionsResetAction
 {
 public:
@@ -112,7 +112,7 @@ public:
     bool isUsefulWithoutControl() override { return true; }
 };
 
-// The order "tank attack": only tanks attack.
+/// The order "tank attack": only tanks attack.
 class TankAttackChatShortcutAction : public PositionsResetAction
 {
 public:
@@ -121,7 +121,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// The order "max dps": the bot does all the damage it can.
+/// The order "max dps": the bot does all the damage it can.
 class MaxDpsChatShortcutAction : public Action
 {
 public:

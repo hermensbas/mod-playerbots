@@ -32,14 +32,14 @@ enum NavArea : uint8
     NAV_AREA_MOB_AGGRO = 13
 };
 
-// The path search for a unit that no client steers (a bot or a SelfBot): the search of the core's
-// PathGenerator with the rules of the cmangos PathFinder. Nobody steers such a unit, so its path must be
-// valid on its own: no straight line where the navmesh has no path, a partial path ends on the navmesh, a
-// larger search, and no steep ground, lava or slime.
-//
-// The core asks for the path of a bot through WorldObjectScript::CanCalculatePath (see CalculateFor), so
-// a PathGenerator with a bot as source gives the same path. Use this class directly to set its own
-// options, or to plan for a bot through another source.
+/// The path search for a unit that no client steers (a bot or a SelfBot): the search of the core's
+/// PathGenerator with the rules of the cmangos PathFinder. Nobody steers such a unit, so its path must be
+/// valid on its own: no straight line where the navmesh has no path, a partial path ends on the navmesh, a
+/// larger search, and no steep ground, lava or slime.
+///
+/// The core asks for the path of a bot through WorldObjectScript::CanCalculatePath (see CalculateFor), so
+/// a PathGenerator with a bot as source gives the same path. Use this class directly to set its own
+/// options, or to plan for a bot through another source.
 class BotPathGenerator
 {
 public:
@@ -203,7 +203,7 @@ private:
     bool FindPocket(G3D::Vector3 const& point, size_t maxPolys);
     bool FloodPocket(std::vector<dtPolyRef> open, size_t maxPolys);
 
-    // What a search found, to compare it with another one.
+    /// What a search found, to compare it with another one.
     struct Result
     {
         Movement::PointsArray points;

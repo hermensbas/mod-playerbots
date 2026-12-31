@@ -23,7 +23,7 @@ struct FetchOrder
     bool isOpened{false};
 };
 
-// The object that the bot should use, and where it comes back to.
+/// The object that the bot should use, and where it comes back to.
 class FetchOrderValue : public ManualSetValue<FetchOrder>
 {
 public:

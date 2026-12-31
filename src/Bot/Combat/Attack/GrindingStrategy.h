@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// Without an enemy the bot looks for one of its level.
+/// Without an enemy the bot looks for one of its level.
 class GrindingStrategy : public NonCombatStrategy
 {
 public:
@@ -22,7 +22,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
-// The bot walks around without a goal.
+/// The bot walks around without a goal.
 class MoveRandomStrategy : public NonCombatStrategy
 {
 public:

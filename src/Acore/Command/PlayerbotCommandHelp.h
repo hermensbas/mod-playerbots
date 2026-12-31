@@ -16,7 +16,7 @@
 // The menu of `.playerbots`. A new command needs its line here too. A normal account only sees what it may use.
 namespace PlayerbotCommandHelp
 {
-// One line of the help: a command, its values and what it does.
+/// One line of the help: a command, its values and what it does.
 struct Line
 {
     // Without a word it is a heading.

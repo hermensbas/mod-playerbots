@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The order "cs": a player writes strategies of their own.
+/// The order "cs": a player writes strategies of their own.
 class CustomStrategyEditAction : public Action
 {
 public:

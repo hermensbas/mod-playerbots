@@ -12,7 +12,7 @@
 
 class PlayerbotAI;
 
-// Whether a totem of the bot of this kind stands near it.
+/// Whether a totem of the bot of this kind stands near it.
 class HasTotemValue : public BoolCalculatedValue, public Qualified
 {
 public:

@@ -15,7 +15,7 @@ class FindItemVisitor;
 class Item;
 class PlayerbotAI;
 
-// The order "e": the bot puts something on.
+/// The order "e": the bot puts something on.
 class EquipAction : public InventoryAction
 {
 public:
@@ -41,7 +41,7 @@ private:
     float GetWornScore(uint8 slot);
 };
 
-// The bot puts on what it has just got, when that is better.
+/// The bot puts on what it has just got, when that is better.
 class EquipUpgradesPacketAction : public EquipAction
 {
 public:
@@ -53,7 +53,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// The bot puts on everything in its bags that is better.
+/// The bot puts on everything in its bags that is better.
 class EquipUpgradeAction : public EquipAction
 {
 public:

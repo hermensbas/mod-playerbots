@@ -11,7 +11,7 @@
 
 #include "Engine.h"
 
-// An action that runs beside the normal turn, and for how long.
+/// An action that runs beside the normal turn, and for how long.
 struct Reaction
 {
     bool IsValid() const { return action != nullptr; }
@@ -40,7 +40,7 @@ private:
     uint32 duration = 0U;
 };
 
-// An engine for things that cannot wait for the next turn.
+/// An engine for things that cannot wait for the next turn.
 class ReactionEngine : public Engine
 {
 public:

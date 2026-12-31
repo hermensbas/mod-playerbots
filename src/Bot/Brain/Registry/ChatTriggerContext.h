@@ -12,7 +12,7 @@
 
 class PlayerbotAI;
 
-// The words of all orders in the chat.
+/// The words of all orders in the chat.
 class ChatTriggerContext : public NamedObjectContext<Trigger>
 {
 public:

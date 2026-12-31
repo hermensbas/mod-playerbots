@@ -17,7 +17,7 @@ struct ItemTemplate;
 
 enum RollVote : uint8;
 
-// The bot chooses need, greed or pass for an item.
+/// The bot chooses need, greed or pass for an item.
 class LootRollAction : public QueryItemUsageAction
 {
 public:
@@ -37,7 +37,7 @@ bool CanBotUseToken(ItemTemplate const* proto, Player* bot);
 bool RollUniqueCheck(ItemTemplate const* proto, Player* bot);
 bool CanBotDisenchant(ItemTemplate const* proto, Player* bot);
 
-// The order "roll": the bot throws the dice, or changes its choice for an item.
+/// The order "roll": the bot throws the dice, or changes its choice for an item.
 class RollAction : public Action
 {
 public:

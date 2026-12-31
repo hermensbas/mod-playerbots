@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The bot fights the best enemy for spells on an area.
+/// The bot fights the best enemy for spells on an area.
 class DpsAoeAction : public AttackAction
 {
 public:
@@ -20,7 +20,7 @@ public:
     std::string const GetTargetName() override { return "dps aoe target"; }
 };
 
-// A damage dealer fights the best enemy.
+/// A damage dealer fights the best enemy.
 class DpsAssistAction : public AttackAction
 {
 public:
@@ -30,7 +30,7 @@ public:
     bool isUseful() override;
 };
 
-// A tank fights the enemy that needs a tank most.
+/// A tank fights the enemy that needs a tank most.
 class TankAssistAction : public AttackAction
 {
 public:
@@ -39,7 +39,7 @@ public:
     std::string const GetTargetName() override { return "tank target"; }
 };
 
-// An aggressive bot fights an enemy near it.
+/// An aggressive bot fights an enemy near it.
 class AggressiveTargetAction : public AttackAction
 {
 public:
@@ -49,7 +49,7 @@ public:
     bool isUseful() override;
 };
 
-// The bot looks for a creature to fight, and attacks or pulls it.
+/// The bot looks for a creature to fight, and attacks or pulls it.
 class AttackAnythingAction : public AttackAction
 {
 public:
@@ -61,7 +61,7 @@ public:
     bool isPossible() override;
 };
 
-// The bot fights the enemy with the least health.
+/// The bot fights the enemy with the least health.
 class AttackLeastHpTargetAction : public AttackAction
 {
 public:
@@ -70,7 +70,7 @@ public:
     std::string const GetTargetName() override { return "least hp target"; }
 };
 
-// The bot fights a player of the other side.
+/// The bot fights a player of the other side.
 class AttackEnemyPlayerAction : public AttackAction
 {
 public:
@@ -80,7 +80,7 @@ public:
     bool isUseful() override;
 };
 
-// The bot fights the enemy with its icon.
+/// The bot fights the enemy with its icon.
 class AttackRtiTargetAction : public AttackAction
 {
 public:
@@ -91,7 +91,7 @@ public:
     bool isUseful() override;
 };
 
-// The bot fights the enemy with the flag.
+/// The bot fights the enemy with the flag.
 class AttackEnemyFlagCarrierAction : public AttackAction
 {
 public:
@@ -101,7 +101,7 @@ public:
     bool isUseful() override;
 };
 
-// The bot forgets its enemy, for example because it is dead.
+/// The bot forgets its enemy, for example because it is dead.
 class DropTargetAction : public Action
 {
 public:
@@ -110,7 +110,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// The order "target me": the bot selects the player who says it.
+/// The order "target me": the bot selects the player who says it.
 class TargetRequesterAction : public Action
 {
 public:

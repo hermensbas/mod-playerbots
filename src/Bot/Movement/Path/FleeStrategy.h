@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// A bot without a group runs away from a fight that it cannot win (cmangos FleeStrategy).
+/// A bot without a group runs away from a fight that it cannot win (cmangos FleeStrategy).
 class FleeStrategy : public Strategy
 {
 public:

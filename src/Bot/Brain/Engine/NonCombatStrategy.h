@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// What every bot does outside of a fight.
+/// What every bot does outside of a fight.
 class NonCombatStrategy : public Strategy
 {
 public:
@@ -21,7 +21,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
-// The bot steps aside when it stands inside somebody else.
+/// The bot steps aside when it stands inside somebody else.
 class CollisionStrategy : public Strategy
 {
 public:
@@ -32,7 +32,7 @@ public:
     std::string const getName() override { return "collision"; }
 };
 
-// The bot may ride.
+/// The bot may ride.
 class MountStrategy : public Strategy
 {
 public:
@@ -43,7 +43,7 @@ public:
     std::string const getName() override { return "mount"; }
 };
 
-// The bot also attacks creatures that already belong to somebody else.
+/// The bot also attacks creatures that already belong to somebody else.
 class AttackTaggedStrategy : public Strategy
 {
 public:
@@ -53,7 +53,7 @@ public:
     std::string const getName() override { return "attack tagged"; }
 };
 
-// The bot gets the world buffs from the settings.
+/// The bot gets the world buffs from the settings.
 class WorldBuffStrategy : public Strategy
 {
 public:
@@ -64,7 +64,7 @@ public:
     std::string const getName() override { return "worldbuff"; }
 };
 
-// The bot tells its player nothing and does not chat.
+/// The bot tells its player nothing and does not chat.
 class SilentStrategy : public Strategy
 {
 public:
@@ -74,7 +74,7 @@ public:
     std::string const getName() override { return "silent"; }
 };
 
-// A language model talks for the bot, see AiChat. Needs the settings Playerbots.LLM.
+/// A language model talks for the bot, see AiChat. Needs the settings Playerbots.LLM.
 class AiChatStrategy : public Strategy
 {
 public:
@@ -84,7 +84,7 @@ public:
     std::string const getName() override { return "ai chat"; }
 };
 
-// The bot fishes, alone or together with its player.
+/// The bot fishes, alone or together with its player.
 class FishStrategy : public Strategy
 {
 public:

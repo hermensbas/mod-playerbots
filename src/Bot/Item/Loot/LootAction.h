@@ -15,7 +15,7 @@ class LootObject;
 class PlayerbotAI;
 class SpellInfo;
 
-// The bot chooses the nearest thing to loot.
+/// The bot chooses the nearest thing to loot.
 class LootAction : public MovementAction
 {
 public:
@@ -25,7 +25,7 @@ public:
     bool isUseful() override;
 };
 
-// The bot opens what it wants to loot, or gathers it.
+/// The bot opens what it wants to loot, or gathers it.
 class OpenLootAction : public MovementAction
 {
 public:
@@ -41,7 +41,7 @@ private:
     bool CanOpenLock(uint32 skillId, uint32 reqSkillValue);
 };
 
-// The bot takes the items and the money out of an open loot window.
+/// The bot takes the items and the money out of an open loot window.
 class StoreLootAction : public InventoryAction
 {
 public:

@@ -12,7 +12,7 @@
 
 class PlayerbotAI;
 
-// How many members near the bot are hurt this much.
+/// How many members near the bot are hurt this much.
 class AoeHealValue : public Uint8CalculatedValue, public Qualified
 {
 public:

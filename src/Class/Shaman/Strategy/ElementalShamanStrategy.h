@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// An elemental shaman: spells from a distance.
+/// An elemental shaman: spells from a distance.
 class ElementalShamanStrategy : public GenericShamanStrategy
 {
 public:

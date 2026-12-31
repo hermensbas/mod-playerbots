@@ -13,7 +13,7 @@
 class PlayerbotAI;
 class Unit;
 
-// How much threat the bot has against the tank, in percent.
+/// How much threat the bot has against the tank, in percent.
 class ThreatValue : public Uint8CalculatedValue, public Qualified
 {
 public:
@@ -25,7 +25,7 @@ protected:
     uint8 Calculate(Unit* target);
 };
 
-// Whether threat does not matter now. True only for the next question.
+/// Whether threat does not matter now. True only for the next question.
 class NeglectThreatResetValue : public ManualSetValue<bool>
 {
 public:

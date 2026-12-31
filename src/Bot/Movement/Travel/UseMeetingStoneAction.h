@@ -12,7 +12,7 @@
 class Player;
 class PlayerbotAI;
 
-// The order "summon": the bot comes to its player at once.
+/// The order "summon": the bot comes to its player at once.
 class SummonAction : public MovementAction
 {
 public:
@@ -22,7 +22,7 @@ public:
     bool Teleport(Player* summoner, Player* player, bool preserveAuras);
 };
 
-// The player used a meeting stone: the bot comes to it.
+/// The player used a meeting stone: the bot comes to it.
 class UseMeetingStoneAction : public SummonAction
 {
 public:
@@ -31,7 +31,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// The bot says yes to a summon of a warlock or a meeting stone.
+/// The bot says yes to a summon of a warlock or a meeting stone.
 class AcceptSummonAction : public Action
 {
 public:

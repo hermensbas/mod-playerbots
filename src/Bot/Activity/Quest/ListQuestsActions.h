@@ -19,7 +19,7 @@ enum QuestListFilter
     QUEST_LIST_FILTER_ALL = QUEST_LIST_FILTER_COMPLETED | QUEST_LIST_FILTER_INCOMPLETED
 };
 
-// The order "quests": shows the quests of the bot.
+/// The order "quests": shows the quests of the bot.
 class ListQuestsAction : public Action
 {
 public:

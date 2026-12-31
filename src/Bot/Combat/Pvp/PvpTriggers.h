@@ -12,7 +12,7 @@
 
 class PlayerbotAI;
 
-// Warsong Gulch: somebody threatens the flag carrier that the bot helps.
+/// Warsong Gulch: somebody threatens the flag carrier that the bot helps.
 class WsgSupportThreat : public Trigger
 {
 public:
@@ -20,7 +20,7 @@ public:
     bool IsActive() override;
 };
 
-// A player of the other side is near, and the bot does not fight it yet.
+/// A player of the other side is near, and the bot does not fight it yet.
 class EnemyPlayerNear : public Trigger
 {
 public:
@@ -29,7 +29,7 @@ public:
     bool IsActive() override;
 };
 
-// The bot ran with the flag, and is still in the form for it. It cannot cast in there.
+/// The bot ran with the flag, and is still in the form for it. It cannot cast in there.
 class FastFormWithoutFlag : public Trigger
 {
 public:
@@ -38,8 +38,7 @@ public:
     bool IsActive() override;
 };
 
-// NOTE this trigger is only active when bot is actively returning flag
-// (not when hiding in base because enemy has flag too)
+/// The bot brings the flag home. Not while it hides in its base because the enemy has the other flag.
 class PlayerHasFlag : public Trigger
 {
 public:
@@ -52,7 +51,7 @@ public:
     static bool CarriesFlag(Player* bot);
 };
 
-// The enemy with the flag is near.
+/// The enemy with the flag is near.
 class EnemyFlagCarrierNear : public Trigger
 {
 public:
@@ -61,7 +60,7 @@ public:
     bool IsActive() override;
 };
 
-// Warsong Gulch: the bot has lost the flag carrier that it should go with.
+/// Warsong Gulch: the bot has lost the flag carrier that it should go with.
 class WsgEscortSeparated : public Trigger
 {
 public:
@@ -69,7 +68,7 @@ public:
     bool IsActive() override;
 };
 
-// Warsong Gulch: a flag was taken, dropped or brought back.
+/// Warsong Gulch: a flag was taken, dropped or brought back.
 class WsgFlagStateChanged : public Trigger
 {
 public:
@@ -106,7 +105,7 @@ private:
     bool _markerValid = false;
 };
 
-// The battleground has not started yet.
+/// The battleground has not started yet.
 class BgWaitingTrigger : public Trigger
 {
 public:
@@ -115,7 +114,7 @@ public:
     bool IsActive() override;
 };
 
-// The battleground runs.
+/// The battleground runs.
 class BgActiveTrigger : public Trigger
 {
 public:
@@ -124,7 +123,7 @@ public:
     bool IsActive() override;
 };
 
-// A battleground invites the bot.
+/// A battleground invites the bot.
 class BgInviteActiveTrigger : public Trigger
 {
 public:
@@ -133,7 +132,7 @@ public:
     bool IsActive() override;
 };
 
-// The bot sits in a vehicle.
+/// The bot sits in a vehicle.
 class InVehicleTrigger : public Trigger
 {
 public:

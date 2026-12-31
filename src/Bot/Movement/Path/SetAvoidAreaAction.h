@@ -11,8 +11,8 @@
 
 class PlayerbotAI;
 
-// Port of cmangos SetAvoidAreaAction. Marks the navmesh around hostile mobs near the bot as mob
-// proximity and mob aggro areas, so the bot pathfinder routes bots around them.
+/// Port of cmangos SetAvoidAreaAction. Marks the navmesh around hostile mobs near the bot as mob
+/// proximity and mob aggro areas, so the bot pathfinder routes bots around them.
 class SetAvoidAreaAction : public Action
 {
 public:

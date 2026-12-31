@@ -18,14 +18,14 @@
 
 class PlayerbotAI;
 
-// How many seconds the bot waits before it attacks, by order of a player.
+/// How many seconds the bot waits before it attacks, by order of a player.
 class WaitForAttackTimeValue : public ManualSetValue<uint8>
 {
 public:
     WaitForAttackTimeValue(PlayerbotAI* botAI) : ManualSetValue<uint8>(botAI, 10, "wait for attack time") {}
 };
 
-// When the fight began.
+/// When the fight began.
 class CombatStartTimeValue : public ManualSetValue<time_t>
 {
 public:

@@ -20,7 +20,7 @@ struct VendorItem;
 struct VendorItemData;
 class Creature;
 
-// The order "b": the bot buys from a vendor.
+/// The order "b": the bot buys from a vendor.
 class BuyAction : public InventoryAction
 {
 public:

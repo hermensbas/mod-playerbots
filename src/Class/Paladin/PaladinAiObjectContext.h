@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// All strategies, triggers, actions and values that only a paladin has.
+/// All strategies, triggers, actions and values that only a paladin has.
 class PaladinAiObjectContext : public AiObjectContext
 {
 public:

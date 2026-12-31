@@ -12,7 +12,7 @@
 
 class PlayerbotAI;
 
-// A strategy that an owner of a server wrote in the database.
+/// A strategy that an owner of a server wrote in the database.
 class CustomStrategy : public Strategy, public Qualified
 {
 public:

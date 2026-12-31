@@ -116,7 +116,7 @@ WorldLocation MoveAheadFormation::GetLocation()
     return GetPlace(bot, master, x, y, z);
 }
 
-// Each bot walks directly behind the leader.
+/// Each bot walks directly behind the leader.
 class MeleeFormation : public FollowFormation
 {
 public:
@@ -125,7 +125,7 @@ public:
     std::string const GetTargetName() override { return "group leader"; }
 };
 
-// Each bot walks behind the member before it, in a queue.
+/// Each bot walks behind the member before it, in a queue.
 class QueueFormation : public FollowFormation
 {
 public:
@@ -134,7 +134,7 @@ public:
     std::string const GetTargetName() override { return "line target"; }
 };
 
-// The bots walk around the leader, each at its own angle.
+/// The bots walk around the leader, each at its own angle.
 class NearFormation : public MoveAheadFormation
 {
 public:
@@ -168,7 +168,7 @@ public:
     float GetMaxDistance() override { return botAI->GetRange("follow"); }
 };
 
-// The bots walk near the leader, and change their place now and then.
+/// The bots walk near the leader, and change their place now and then.
 class ChaosFormation : public MoveAheadFormation
 {
 public:
@@ -223,7 +223,7 @@ private:
     float dr = 0.f;
 };
 
-// The bots stand in a circle around the enemy, or around the leader.
+/// The bots stand in a circle around the enemy, or around the leader.
 class CircleFormation : public MoveFormation
 {
 public:
@@ -287,7 +287,7 @@ public:
     }
 };
 
-// The bots walk beside each other in one line.
+/// The bots walk beside each other in one line.
 class LineFormation : public MoveAheadFormation
 {
 public:
@@ -333,7 +333,7 @@ public:
     }
 };
 
-// The tanks walk in front, the others behind them.
+/// The tanks walk in front, the others behind them.
 class ShieldFormation : public MoveFormation
 {
 public:
@@ -418,7 +418,7 @@ public:
     }
 };
 
-// The bots fall back step by step, until they walk right behind the leader.
+/// The bots fall back step by step, until they walk right behind the leader.
 class FarFormation : public FollowFormation
 {
 public:
@@ -457,7 +457,7 @@ public:
     }
 };
 
-// From cmangos: the bot keeps the place that it has now, seen from the player.
+/// From cmangos: the bot keeps the place that it has now, seen from the player.
 class CustomFormation : public MoveAheadFormation
 {
 public:

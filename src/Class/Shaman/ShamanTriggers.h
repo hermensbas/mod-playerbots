@@ -39,7 +39,7 @@ const uint32 SPELL_TOTEM_OF_WRATH_RANK_1 = 30706;
 const uint32 SPELL_TOTEMIC_RECALL = 36936;
 const uint32 SPELL_CALL_OF_THE_ELEMENTS = 66842;
 
-// There is no spell on the weapon in the main hand.
+/// There is no spell on the weapon in the main hand.
 class MainHandWeaponNoImbueTrigger : public BuffTrigger
 {
 public:
@@ -47,7 +47,7 @@ public:
     virtual bool IsActive();
 };
 
-// There is no spell on the weapon in the off hand.
+/// There is no spell on the weapon in the off hand.
 class OffHandWeaponNoImbueTrigger : public BuffTrigger
 {
 public:
@@ -55,7 +55,7 @@ public:
     virtual bool IsActive();
 };
 
-// In a fight it costs a turn, so only when the mana is needed.
+/// In a fight it costs a turn, so only when the mana is needed.
 class WaterShieldTrigger : public BuffTrigger
 {
 public:
@@ -63,14 +63,14 @@ public:
     bool IsActive() override;
 };
 
-// The bot does not have Lightning Shield, or it ends soon.
+/// The bot does not have Lightning Shield, or it ends soon.
 class LightningShieldTrigger : public BuffTrigger
 {
 public:
     LightningShieldTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "lightning shield") {}
 };
 
-// The bot swims on the water, and does not want to dive.
+/// The bot swims on the water, and does not want to dive.
 class WaterWalkingTrigger : public BuffTrigger
 {
 public:
@@ -79,7 +79,7 @@ public:
     bool IsActive() override;
 };
 
-// The bot swims without Water Breathing.
+/// The bot swims without Water Breathing.
 class WaterBreathingTrigger : public BuffTrigger
 {
 public:
@@ -88,7 +88,7 @@ public:
     bool IsActive() override;
 };
 
-// A member does not have Water Walking, and the bot does not want to dive.
+/// A member does not have Water Walking, and the bot does not want to dive.
 class WaterWalkingOnPartyTrigger : public BuffOnPartyTrigger
 {
 public:
@@ -97,7 +97,7 @@ public:
     bool IsActive() override;
 };
 
-// The group swims, and a member does not have Water Breathing.
+/// The group swims, and a member does not have Water Breathing.
 class WaterBreathingOnPartyTrigger : public BuffOnPartyTrigger
 {
 public:
@@ -110,21 +110,21 @@ public:
 
 // Boost Triggers
 
-// The fight is hard enough for Heroism.
+/// The fight is hard enough for Heroism.
 class HeroismTrigger : public BoostTrigger
 {
 public:
     HeroismTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "heroism") {}
 };
 
-// The fight is hard enough for Bloodlust.
+/// The fight is hard enough for Bloodlust.
 class BloodlustTrigger : public BoostTrigger
 {
 public:
     BloodlustTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "bloodlust") {}
 };
 
-// The bot does not have Elemental Mastery, or it ends soon.
+/// The bot does not have Elemental Mastery, or it ends soon.
 class ElementalMasteryTrigger : public BuffTrigger
 {
 public:
@@ -133,7 +133,7 @@ public:
     bool IsActive() override;
 };
 
-// The next spell of the shaman has no cast time.
+/// The next spell of the shaman has no cast time.
 class ShamanNaturesSwiftnessActiveTrigger : public Trigger
 {
 public:
@@ -141,7 +141,7 @@ public:
     bool IsActive() override { return botAI->HasAura("nature's swiftness", bot); }
 };
 
-// The spirit wolves can set the shaman free.
+/// The spirit wolves can set the shaman free.
 class SpiritWalkTrigger : public Trigger
 {
 public:
@@ -153,7 +153,7 @@ private:
     time_t lastSpiritWalkTime = 0;
 };
 
-// The fight is hard enough for Fire Elemental Totem.
+/// The fight is hard enough for Fire Elemental Totem.
 class FireElementalTotemTrigger : public BoostTrigger
 {
 public:
@@ -162,21 +162,21 @@ public:
 
 // CC, Interrupt, and Dispel Triggers
 
-// The enemy casts something that Wind Shear can stop.
+/// The enemy casts something that Wind Shear can stop.
 class WindShearInterruptSpellTrigger : public InterruptSpellTrigger
 {
 public:
     WindShearInterruptSpellTrigger(PlayerbotAI* botAI) : InterruptSpellTrigger(botAI, "wind shear") {}
 };
 
-// A healer of the enemy casts something that Wind Shear can stop.
+/// A healer of the enemy casts something that Wind Shear can stop.
 class WindShearInterruptEnemyHealerSpellTrigger : public InterruptEnemyHealerTrigger
 {
 public:
     WindShearInterruptEnemyHealerSpellTrigger(PlayerbotAI* botAI) : InterruptEnemyHealerTrigger(botAI, "wind shear") {}
 };
 
-// The enemy has a buff that Purge takes away.
+/// The enemy has a buff that Purge takes away.
 class PurgeTrigger : public TargetAuraDispelTrigger
 {
 public:
@@ -185,14 +185,14 @@ public:
 
 CC_TRIGGER(HexTrigger, "hex");
 
-// The bot has a poison that Cleanse Spirit takes away.
+/// The bot has a poison that Cleanse Spirit takes away.
 class CleanseSpiritPoisonTrigger : public NeedCureTrigger
 {
 public:
     CleanseSpiritPoisonTrigger(PlayerbotAI* botAI) : NeedCureTrigger(botAI, "cleanse spirit", DISPEL_POISON) {}
 };
 
-// A member has a poison that Cleanse Spirit takes away.
+/// A member has a poison that Cleanse Spirit takes away.
 class PartyMemberCleanseSpiritPoisonTrigger : public PartyMemberNeedCureTrigger
 {
 public:
@@ -202,14 +202,14 @@ public:
     }
 };
 
-// The bot has a curse that Cleanse Spirit takes away.
+/// The bot has a curse that Cleanse Spirit takes away.
 class CleanseSpiritCurseTrigger : public NeedCureTrigger
 {
 public:
     CleanseSpiritCurseTrigger(PlayerbotAI* botAI) : NeedCureTrigger(botAI, "cleanse spirit", DISPEL_CURSE) {}
 };
 
-// A member has a curse that Cleanse Spirit takes away.
+/// A member has a curse that Cleanse Spirit takes away.
 class PartyMemberCleanseSpiritCurseTrigger : public PartyMemberNeedCureTrigger
 {
 public:
@@ -219,14 +219,14 @@ public:
     }
 };
 
-// The bot has a disease that Cleanse Spirit takes away.
+/// The bot has a disease that Cleanse Spirit takes away.
 class CleanseSpiritDiseaseTrigger : public NeedCureTrigger
 {
 public:
     CleanseSpiritDiseaseTrigger(PlayerbotAI* botAI) : NeedCureTrigger(botAI, "cleanse spirit", DISPEL_DISEASE) {}
 };
 
-// A member has a disease that Cleanse Spirit takes away.
+/// A member has a disease that Cleanse Spirit takes away.
 class PartyMemberCleanseSpiritDiseaseTrigger : public PartyMemberNeedCureTrigger
 {
 public:
@@ -238,21 +238,21 @@ public:
 
 // Damage and Debuff Triggers
 
-// It shares its cooldown with Flame Shock and Earth Shock, so it is only for players.
+/// It shares its cooldown with Flame Shock and Earth Shock, so it is only for players.
 class FrostShockSnareTrigger : public SnarePlayerTrigger
 {
 public:
     FrostShockSnareTrigger(PlayerbotAI* botAI) : SnarePlayerTrigger(botAI, "frost shock") {}
 };
 
-// The shaman has this many stacks of Maelstrom Weapon.
+/// The shaman has this many stacks of Maelstrom Weapon.
 class MaelstromWeaponTrigger : public HasAuraStackTrigger
 {
 public:
     MaelstromWeaponTrigger(PlayerbotAI* botAI, int stack = 5) : HasAuraStackTrigger(botAI, "maelstrom weapon", stack) {}
 };
 
-// The enemy does not have Flame Shock.
+/// The enemy does not have Flame Shock.
 class FlameShockTrigger : public DebuffTrigger
 {
 public:
@@ -260,7 +260,7 @@ public:
     bool IsActive() override { return BuffTrigger::IsActive(); }
 };
 
-// The enemy has less than a quarter of its health left.
+/// The enemy has less than a quarter of its health left.
 class EarthShockExecuteTrigger : public Trigger
 {
 public:
@@ -269,21 +269,21 @@ public:
     bool IsActive() override;
 };
 
-// Both: "maelstrom weapon 5" and "medium aoe".
+/// Both: "maelstrom weapon 5" and "medium aoe".
 class MaelstromWeapon5AndMediumAoeTrigger : public TwoTriggers
 {
 public:
     MaelstromWeapon5AndMediumAoeTrigger(PlayerbotAI* botAI) : TwoTriggers(botAI, "maelstrom weapon 5", "medium aoe") {}
 };
 
-// Both: "maelstrom weapon 4" and "medium aoe".
+/// Both: "maelstrom weapon 4" and "medium aoe".
 class MaelstromWeapon4AndMediumAoeTrigger : public TwoTriggers
 {
 public:
     MaelstromWeapon4AndMediumAoeTrigger(PlayerbotAI* botAI) : TwoTriggers(botAI, "maelstrom weapon 4", "medium aoe") {}
 };
 
-// Chain Lightning is ready.
+/// Chain Lightning is ready.
 class ChainLightningNoCdTrigger : public SpellNoCooldownTrigger
 {
 public:
@@ -292,7 +292,7 @@ public:
 
 // Healing Triggers
 
-// The main tank does not have Earth Shield.
+/// The main tank does not have Earth Shield.
 class EarthShieldOnMainTankTrigger : public BuffOnMainTankTrigger
 {
 public:
@@ -301,7 +301,7 @@ public:
 
 // Totem Triggers
 
-// There are enough enemies for this totem, and it does not stand there.
+/// There are enough enemies for this totem, and it does not stand there.
 class TotemTrigger : public Trigger
 {
 public:
@@ -316,7 +316,7 @@ protected:
     uint32 attackerCount;
 };
 
-// Several totems are missing, and nobody needs a heal first.
+/// Several totems are missing, and nobody needs a heal first.
 class CallOfTheElementsTrigger : public Trigger
 {
 public:
@@ -324,7 +324,7 @@ public:
     bool IsActive() override;
 };
 
-// After a fight: the totems can go, which gives mana back.
+/// After a fight: the totems can go, which gives mana back.
 class TotemicRecallTrigger : public Trigger
 {
 public:
@@ -332,7 +332,7 @@ public:
     bool IsActive() override;
 };
 
-// The shaman has no earth totem near it.
+/// The shaman has no earth totem near it.
 class NoEarthTotemTrigger : public Trigger
 {
 public:
@@ -340,7 +340,7 @@ public:
     bool IsActive() override;
 };
 
-// The shaman has no fire totem near it.
+/// The shaman has no fire totem near it.
 class NoFireTotemTrigger : public Trigger
 {
 public:
@@ -348,7 +348,7 @@ public:
     bool IsActive() override;
 };
 
-// The shaman has no water totem near it.
+/// The shaman has no water totem near it.
 class NoWaterTotemTrigger : public Trigger
 {
 public:
@@ -356,7 +356,7 @@ public:
     bool IsActive() override;
 };
 
-// The shaman has no air totem near it.
+/// The shaman has no air totem near it.
 class NoAirTotemTrigger : public Trigger
 {
 public:
@@ -364,7 +364,7 @@ public:
     bool IsActive() override;
 };
 
-// Both: "call of the elements" and "enemy within melee".
+/// Both: "call of the elements" and "enemy within melee".
 class CallOfTheElementsAndEnemyWithinMeleeTrigger : public TwoTriggers
 {
 public:
@@ -376,7 +376,7 @@ public:
 
 // Set Strategy Assigned Totems
 
-// Another totem than this one is on the bar of Call of the Elements.
+/// Another totem than this one is on the bar of Call of the Elements.
 class SetTotemTrigger : public Trigger
 {
 public:
@@ -394,7 +394,7 @@ private:
     int actionButtonId;
 };
 
-// The best Strength of Earth Totem is not on the bar of Call of the Elements.
+/// The best Strength of Earth Totem is not on the bar of Call of the Elements.
 class SetStrengthOfEarthTotemTrigger : public SetTotemTrigger
 {
 public:
@@ -404,7 +404,7 @@ public:
     }
 };
 
-// The best Stoneskin Totem is not on the bar of Call of the Elements.
+/// The best Stoneskin Totem is not on the bar of Call of the Elements.
 class SetStoneskinTotemTrigger : public SetTotemTrigger
 {
 public:
@@ -414,7 +414,7 @@ public:
     }
 };
 
-// The best Tremor Totem is not on the bar of Call of the Elements.
+/// The best Tremor Totem is not on the bar of Call of the Elements.
 class SetTremorTotemTrigger : public SetTotemTrigger
 {
 public:
@@ -424,7 +424,7 @@ public:
     }
 };
 
-// The best Earthbind Totem is not on the bar of Call of the Elements.
+/// The best Earthbind Totem is not on the bar of Call of the Elements.
 class SetEarthbindTotemTrigger : public SetTotemTrigger
 {
 public:
@@ -434,7 +434,7 @@ public:
     }
 };
 
-// The best Searing Totem is not on the bar of Call of the Elements.
+/// The best Searing Totem is not on the bar of Call of the Elements.
 class SetSearingTotemTrigger : public SetTotemTrigger
 {
 public:
@@ -444,7 +444,7 @@ public:
     }
 };
 
-// The best Magma Totem is not on the bar of Call of the Elements.
+/// The best Magma Totem is not on the bar of Call of the Elements.
 class SetMagmaTotemTrigger : public SetTotemTrigger
 {
 public:
@@ -453,7 +453,7 @@ public:
     }
 };
 
-// The best Flametongue Totem is not on the bar of Call of the Elements.
+/// The best Flametongue Totem is not on the bar of Call of the Elements.
 class SetFlametongueTotemTrigger : public SetTotemTrigger
 {
 public:
@@ -463,7 +463,7 @@ public:
     }
 };
 
-// The best Totem of Wrath is not on the bar of Call of the Elements.
+/// The best Totem of Wrath is not on the bar of Call of the Elements.
 class SetTotemOfWrathTrigger : public SetTotemTrigger
 {
 public:
@@ -473,7 +473,7 @@ public:
     }
 };
 
-// The best Frost Resistance Totem is not on the bar of Call of the Elements.
+/// The best Frost Resistance Totem is not on the bar of Call of the Elements.
 class SetFrostResistanceTotemTrigger : public SetTotemTrigger
 {
 public:
@@ -483,7 +483,7 @@ public:
     }
 };
 
-// The best Healing Stream Totem is not on the bar of Call of the Elements.
+/// The best Healing Stream Totem is not on the bar of Call of the Elements.
 class SetHealingStreamTotemTrigger : public SetTotemTrigger
 {
 public:
@@ -493,7 +493,7 @@ public:
     }
 };
 
-// The best Mana Spring Totem is not on the bar of Call of the Elements.
+/// The best Mana Spring Totem is not on the bar of Call of the Elements.
 class SetManaSpringTotemTrigger : public SetTotemTrigger
 {
 public:
@@ -503,7 +503,7 @@ public:
     }
 };
 
-// The best Cleansing Totem is not on the bar of Call of the Elements.
+/// The best Cleansing Totem is not on the bar of Call of the Elements.
 class SetCleansingTotemTrigger : public SetTotemTrigger
 {
 public:
@@ -513,7 +513,7 @@ public:
     }
 };
 
-// The best Fire Resistance Totem is not on the bar of Call of the Elements.
+/// The best Fire Resistance Totem is not on the bar of Call of the Elements.
 class SetFireResistanceTotemTrigger : public SetTotemTrigger
 {
 public:
@@ -523,7 +523,7 @@ public:
     }
 };
 
-// The best Wrath of Air Totem is not on the bar of Call of the Elements.
+/// The best Wrath of Air Totem is not on the bar of Call of the Elements.
 class SetWrathOfAirTotemTrigger : public SetTotemTrigger
 {
 public:
@@ -533,7 +533,7 @@ public:
     }
 };
 
-// The best Windfury Totem is not on the bar of Call of the Elements.
+/// The best Windfury Totem is not on the bar of Call of the Elements.
 class SetWindfuryTotemTrigger : public SetTotemTrigger
 {
 public:
@@ -543,7 +543,7 @@ public:
     }
 };
 
-// The best Nature Resistance Totem is not on the bar of Call of the Elements.
+/// The best Nature Resistance Totem is not on the bar of Call of the Elements.
 class SetNatureResistanceTotemTrigger : public SetTotemTrigger
 {
 public:
@@ -553,7 +553,7 @@ public:
     }
 };
 
-// The best Grounding Totem is not on the bar of Call of the Elements.
+/// The best Grounding Totem is not on the bar of Call of the Elements.
 class SetGroundingTotemTrigger : public SetTotemTrigger
 {
 public:

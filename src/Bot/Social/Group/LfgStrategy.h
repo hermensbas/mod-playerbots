@@ -9,7 +9,7 @@
 
 #include "PassThroughStrategy.h"
 
-// The bot uses the dungeon finder.
+/// The bot uses the dungeon finder.
 class LfgStrategy : public PassThroughStrategy
 {
 public:

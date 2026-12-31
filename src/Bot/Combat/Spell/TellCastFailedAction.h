@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The order "spell": shows the link of a spell.
+/// The order "spell": shows the link of a spell.
 class TellSpellAction : public Action
 {
 public:

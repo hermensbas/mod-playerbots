@@ -12,7 +12,7 @@
 
 class PlayerbotAI;
 
-// A restoration shaman: the healer.
+/// A restoration shaman: the healer.
 class RestoShamanStrategy : public GenericShamanStrategy
 {
 public:
@@ -23,7 +23,7 @@ public:
     uint32 GetType() const override { return STRATEGY_TYPE_RANGED | STRATEGY_TYPE_HEAL; }
 };
 
-// A healing shaman also fights when nobody needs it.
+/// A healing shaman also fights when nobody needs it.
 class ShamanHealerDpsStrategy : public Strategy
 {
 public:

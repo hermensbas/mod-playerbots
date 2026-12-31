@@ -14,7 +14,7 @@ class Player;
 class PlayerbotAI;
 class WorldPacket;
 
-// A packet of this kind came in.
+/// A packet of this kind came in.
 class WorldPacketTrigger : public Trigger
 {
 public:

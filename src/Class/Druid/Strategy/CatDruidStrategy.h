@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// A cat: damage near the enemy.
+/// A cat: damage near the enemy.
 class CatDruidStrategy : public FeralDruidStrategy
 {
 public:
@@ -24,9 +24,9 @@ public:
     uint32 GetType() const override { return STRATEGY_TYPE_DPS | STRATEGY_TYPE_MELEE; }
 };
 
-// Optional additive strategy. Layers emergency heals on top of the "cat" strategy.
-// Enable : co +offheal
-// Disable: co -offheal
+/// Optional additive strategy. Layers emergency heals on top of the "cat" strategy.
+/// Enable : co +offheal
+/// Disable: co -offheal
 class CatOffhealStrategy : public CombatStrategy
 {
 public:

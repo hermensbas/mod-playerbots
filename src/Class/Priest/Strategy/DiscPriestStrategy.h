@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// A discipline priest: the healer with shields.
+/// A discipline priest: the healer with shields.
 class DiscPriestStrategy : public GenericPriestStrategy
 {
 public:

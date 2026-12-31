@@ -13,7 +13,7 @@ class PlayerbotAI;
 
 #define RTSC_MOVE_SPELL 30758  // Aedm (Awesome Energetic do move)
 
-// The order "rtsc": the player moves bots with a spell on the ground.
+/// The order "rtsc": the player moves bots with a spell on the ground.
 class RTSCAction : public SeeSpellAction
 {
 public:

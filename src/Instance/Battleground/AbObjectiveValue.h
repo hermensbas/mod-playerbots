@@ -17,7 +17,7 @@ struct AbObjective
     uint32 chosenAt = 0;
 };
 
-// Which base in Arathi Basin the bot goes to.
+/// Which base in Arathi Basin the bot goes to.
 class AbObjectiveValue : public ManualSetValue<AbObjective>
 {
 public:

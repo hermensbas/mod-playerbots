@@ -13,7 +13,7 @@
 #include "UseItemAction.h"
 #include <set>
 
-// For the actions of this strategy: what comes before them, and what takes their place.
+/// For the actions of this strategy: what comes before them, and what takes their place.
 class GenericRogueStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
@@ -29,7 +29,7 @@ private:
     }
 };
 
-// cmangos RogueStealthedStrategyMultiplier: in Stealth only what belongs to it. Everything else would end it.
+/// cmangos RogueStealthedStrategyMultiplier: in Stealth only what belongs to it. Everything else would end it.
 class HiddenRogueMultiplier : public Multiplier
 {
 public:
@@ -110,7 +110,7 @@ void GenericRogueStrategy::InitMultipliers(std::vector<Multiplier*>& multipliers
     multipliers.push_back(new HiddenRogueMultiplier(botAI));
 }
 
-// For the actions of this strategy: what comes before them, and what takes their place.
+/// For the actions of this strategy: what comes before them, and what takes their place.
 class StealthedRogueStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:

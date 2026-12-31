@@ -14,7 +14,7 @@
 
 using namespace Acore::ChatCommands;
 
-// Gives AzerothCore the list of all ".playerbots" commands.
+/// Gives AzerothCore the list of all ".playerbots" commands.
 class playerbots_commandscript : public CommandScript
 {
 public:

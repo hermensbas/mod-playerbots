@@ -9,7 +9,7 @@
 
 #include "NewRpgBaseAction.h"
 
-// The bot goes to a flight master, and flies to another zone.
+/// The bot goes to a flight master, and flies to another zone.
 class NewRpgGoTravelFlightAction : public NewRpgBaseAction
 {
 public:

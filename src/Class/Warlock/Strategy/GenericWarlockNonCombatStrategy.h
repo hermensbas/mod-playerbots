@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// What a warlock does outside of a fight.
+/// What a warlock does outside of a fight.
 class GenericWarlockNonCombatStrategy : public NonCombatStrategy
 {
 public:
@@ -21,7 +21,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
-// The warlock should have an imp.
+/// The warlock should have an imp.
 class SummonImpStrategy : public NonCombatStrategy
 {
 public:
@@ -32,7 +32,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
-// The warlock should have a voidwalker.
+/// The warlock should have a voidwalker.
 class SummonVoidwalkerStrategy : public NonCombatStrategy
 {
 public:
@@ -43,7 +43,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
-// The warlock should have a succubus.
+/// The warlock should have a succubus.
 class SummonSuccubusStrategy : public NonCombatStrategy
 {
 public:
@@ -54,7 +54,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
-// The warlock should have a felhunter.
+/// The warlock should have a felhunter.
 class SummonFelhunterStrategy : public NonCombatStrategy
 {
 public:
@@ -65,7 +65,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
-// The warlock should have a felguard.
+/// The warlock should have a felguard.
 class SummonFelguardStrategy : public NonCombatStrategy
 {
 public:
@@ -76,7 +76,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
-// The warlock keeps its soulstone for itself.
+/// The warlock keeps its soulstone for itself.
 class SoulstoneSelfStrategy : public NonCombatStrategy
 {
 public:
@@ -87,7 +87,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
-// The warlock gives its soulstone to its player.
+/// The warlock gives its soulstone to its player.
 class SoulstoneMasterStrategy : public NonCombatStrategy
 {
 public:
@@ -98,7 +98,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
-// The warlock gives its soulstone to a tank.
+/// The warlock gives its soulstone to a tank.
 class SoulstoneTankStrategy : public NonCombatStrategy
 {
 public:
@@ -109,7 +109,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
-// The warlock gives its soulstone to a healer, or else to a tank.
+/// The warlock gives its soulstone to a healer, or else to a tank.
 class SoulstoneHealerStrategy : public NonCombatStrategy
 {
 public:
@@ -120,7 +120,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
-// The warlock uses a spellstone on its weapon.
+/// The warlock uses a spellstone on its weapon.
 class UseSpellstoneStrategy : public NonCombatStrategy
 {
 public:
@@ -131,7 +131,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
-// The warlock uses a firestone on its weapon.
+/// The warlock uses a firestone on its weapon.
 class UseFirestoneStrategy : public NonCombatStrategy
 {
 public:

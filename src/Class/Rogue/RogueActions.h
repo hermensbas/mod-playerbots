@@ -12,21 +12,21 @@
 
 class PlayerbotAI;
 
-// The bot casts Evasion on itself.
+/// The bot casts Evasion on itself.
 class CastEvasionAction : public CastBuffSpellAction
 {
 public:
     CastEvasionAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "evasion") {}
 };
 
-// The bot casts Cloak of Shadows on itself.
+/// The bot casts Cloak of Shadows on itself.
 class CastCloakOfShadowsAction : public CastBuffSpellAction
 {
 public:
     CastCloakOfShadowsAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "cloak of shadows") {}
 };
 
-// The bot casts Hunger for Blood on its enemy.
+/// The bot casts Hunger for Blood on its enemy.
 class CastHungerForBloodAction : public CastBuffSpellAction
 {
 public:
@@ -35,7 +35,7 @@ public:
     std::string const GetTargetName() override { return "current target"; }
 };
 
-// The bot casts Sprint on itself.
+/// The bot casts Sprint on itself.
 class CastSprintAction : public CastBuffSpellAction
 {
 public:
@@ -44,7 +44,7 @@ public:
     std::string const GetTargetName() override { return "self target"; }
 };
 
-// The rogue hides. Not in a fight, and not with a flag.
+/// The rogue hides. Not in a fight, and not with a flag.
 class CastStealthAction : public CastBuffSpellAction
 {
 public:
@@ -55,7 +55,7 @@ public:
     std::string const GetTargetName() override { return "self target"; }
 };
 
-// The rogue stops hiding.
+/// The rogue stops hiding.
 class UnstealthAction : public Action
 {
 public:
@@ -64,7 +64,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// Changes between the strategies of a hidden rogue and one that everybody sees.
+/// Changes between the strategies of a hidden rogue and one that everybody sees.
 class CheckStealthAction : public Action
 {
 public:
@@ -74,14 +74,14 @@ public:
     bool isPossible() override { return true; }
 };
 
-// The bot casts Kick on its enemy.
+/// The bot casts Kick on its enemy.
 class CastKickAction : public CastSpellAction
 {
 public:
     CastKickAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "kick") {}
 };
 
-// Feint lowers the threat. Only in a group, and not against players.
+/// Feint lowers the threat. Only in a group, and not against players.
 class CastFeintAction : public CastMeleeSpellAction
 {
 public:
@@ -89,28 +89,28 @@ public:
     bool isUseful() override;
 };
 
-// The bot casts Cold Blood on itself.
+/// The bot casts Cold Blood on itself.
 class CastColdBloodAction : public CastBuffSpellAction
 {
 public:
     CastColdBloodAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "cold blood") {}
 };
 
-// The bot uses Dismantle against an enemy near it.
+/// The bot uses Dismantle against an enemy near it.
 class CastDismantleAction : public CastMeleeSpellAction
 {
 public:
     CastDismantleAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "dismantle") {}
 };
 
-// The bot uses Distract.
+/// The bot uses Distract.
 class CastDistractAction : public CastSpellAction
 {
 public:
     CastDistractAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "distract") {}
 };
 
-// The rogue vanishes, and alone it forgets its enemy. Not with a flag.
+/// The rogue vanishes, and alone it forgets its enemy. Not with a flag.
 class CastVanishAction : public CastBuffSpellAction
 {
 public:
@@ -120,70 +120,70 @@ public:
     bool isUseful() override;
 };
 
-// The bot puts Blind on its enemy.
+/// The bot puts Blind on its enemy.
 class CastBlindAction : public CastDebuffSpellAction
 {
 public:
     CastBlindAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "blind") {}
 };
 
-// The bot casts Blade Flurry on itself.
+/// The bot casts Blade Flurry on itself.
 class CastBladeFlurryAction : public CastBuffSpellAction
 {
 public:
     CastBladeFlurryAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "blade flurry") {}
 };
 
-// The bot casts Adrenaline Rush on itself.
+/// The bot casts Adrenaline Rush on itself.
 class CastAdrenalineRushAction : public CastBuffSpellAction
 {
 public:
     CastAdrenalineRushAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "adrenaline rush") {}
 };
 
-// The bot casts Shadow Dance on itself.
+/// The bot casts Shadow Dance on itself.
 class CastShadowDanceAction : public CastBuffSpellAction
 {
 public:
     CastShadowDanceAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "shadow dance") {}
 };
 
-// The bot casts Preparation on itself.
+/// The bot casts Preparation on itself.
 class CastPreparationAction : public CastBuffSpellAction
 {
 public:
     CastPreparationAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "preparation") {}
 };
 
-// The bot casts Shadowstep on its enemy.
+/// The bot casts Shadowstep on its enemy.
 class CastShadowstepAction : public CastSpellAction
 {
 public:
     CastShadowstepAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "shadowstep") {}
 };
 
-// The bot uses Premeditation.
+/// The bot uses Premeditation.
 class CastPremeditationAction : public CastSpellAction
 {
 public:
     CastPremeditationAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "premeditation") {}
 };
 
-// The bot uses Killing Spree against an enemy near it.
+/// The bot uses Killing Spree against an enemy near it.
 class CastKillingSpreeAction : public CastMeleeSpellAction
 {
 public:
     CastKillingSpreeAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "killing spree") {}
 };
 
-// The bot uses Kick on a healer of the enemy.
+/// The bot uses Kick on a healer of the enemy.
 class CastKickOnEnemyHealerAction : public CastSpellOnEnemyHealerAction
 {
 public:
     CastKickOnEnemyHealerAction(PlayerbotAI* botAI) : CastSpellOnEnemyHealerAction(botAI, "kick") {}
 };
 
-// Envenom, with the talent Master Poisoner.
+/// Envenom, with the talent Master Poisoner.
 class CastEnvenomAction : public CastMeleeSpellAction
 {
 public:
@@ -193,7 +193,7 @@ public:
     bool isPossible() override;
 };
 
-// Tricks of the Trade gives threat to the main tank.
+/// Tricks of the Trade gives threat to the main tank.
 class CastTricksOfTheTradeOnMainTankAction : public BuffOnMainTankAction
 {
 public:
@@ -204,7 +204,7 @@ public:
     bool isUseful() override;
 };
 
-// The rogue puts its best poison on the weapon in the main hand.
+/// The rogue puts its best poison on the weapon in the main hand.
 class UseBestMainHandPoisonAction : public UseItemAction
 {
 public:
@@ -214,7 +214,7 @@ public:
     bool isPossible() override { return true; }
 };
 
-// The rogue puts its best poison on the weapon in the off hand.
+/// The rogue puts its best poison on the weapon in the off hand.
 class UseBestOffHandPoisonAction : public UseItemAction
 {
 public:
@@ -226,7 +226,7 @@ public:
     bool isPossible() override { return true; }
 };
 
-// Fan of Knives on several enemies.
+/// Fan of Knives on several enemies.
 class FanOfKnivesAction : public CastMeleeSpellAction
 {
 public:

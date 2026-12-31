@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The bot says yes to a duel, or no when it is not a fair one.
+/// The bot says yes to a duel, or no when it is not a fair one.
 class AcceptDuelAction : public Action
 {
 public:

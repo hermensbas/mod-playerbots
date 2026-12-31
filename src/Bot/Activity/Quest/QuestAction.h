@@ -18,7 +18,7 @@ class PlayerbotAI;
 class WorldObject;
 class Object;
 
-// The base for actions with all quests of a creature or object.
+/// The base for actions with all quests of a creature or object.
 class QuestAction : public Action
 {
 public:
@@ -44,7 +44,7 @@ protected:
     bool ProcessQuests(WorldObject* questGiver);
 };
 
-// The bot tells that it has done all for a quest.
+/// The bot tells that it has done all for a quest.
 class QuestUpdateCompleteAction : public Action
 {
 public:
@@ -52,7 +52,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// The bot tells how many it has killed for a quest.
+/// The bot tells how many it has killed for a quest.
 class QuestUpdateAddKillAction : public Action
 {
 public:
@@ -60,7 +60,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// A quest failed. The bot does nothing.
+/// A quest failed. The bot does nothing.
 class QuestUpdateFailedAction : public Action
 {
 public:
@@ -68,7 +68,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// The bot tells that it had no more time for a quest.
+/// The bot tells that it had no more time for a quest.
 class QuestUpdateFailedTimerAction : public Action
 {
 public:
@@ -76,7 +76,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// The bot tells how many items it has got for a quest.
+/// The bot tells how many items it has got for a quest.
 class QuestItemPushResultAction : public Action
 {
 public:

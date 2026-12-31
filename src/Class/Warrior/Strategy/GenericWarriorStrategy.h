@@ -12,7 +12,7 @@
 
 class PlayerbotAI;
 
-// Stance requirements
+/// Which stance each ability of a warrior needs first.
 class WarriorStanceRequirementActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
@@ -173,7 +173,7 @@ private:
     }
 };
 
-// What all warriors do in a fight.
+/// What all warriors do in a fight.
 class GenericWarriorStrategy : public CombatStrategy
 {
 public:
@@ -183,7 +183,7 @@ public:
     std::string const getName() override { return "warrior"; }
 };
 
-// A warrior against several enemies.
+/// A warrior against several enemies.
 class WarriorAoeStrategy : public CombatStrategy
 {
 public:

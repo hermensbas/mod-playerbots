@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// Forbids a long cast on an enemy that dies soon.
+/// Forbids a long cast on an enemy that dies soon.
 class CastTimeMultiplier : public Multiplier
 {
 public:
@@ -20,7 +20,7 @@ public:
     float GetValue(Action* action) override;
 };
 
-// The bot starts no long cast on an enemy that dies soon.
+/// The bot starts no long cast on an enemy that dies soon.
 class CastTimeStrategy : public Strategy
 {
 public:

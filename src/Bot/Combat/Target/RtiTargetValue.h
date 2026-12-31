@@ -12,7 +12,7 @@
 class PlayerbotAI;
 class Unit;
 
-// The enemy with the icon of the bot.
+/// The enemy with the icon of the bot.
 class RtiTargetValue : public TargetValue
 {
 public:
@@ -38,7 +38,7 @@ private:
     std::string const type;
 };
 
-// The enemy with the icon for "take it out of the fight".
+/// The enemy with the icon for "take it out of the fight".
 class RtiCcTargetValue : public RtiTargetValue
 {
 public:

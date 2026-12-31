@@ -150,7 +150,7 @@ void ChooseRoute(PlayerbotAI* botAI, WorldPosition const& dest);
 // The town of the way until the bot is there, then `dest`.
 WorldPosition GetNextGoal(PlayerbotAI* botAI, WorldPosition const& dest);
 
-// The RPG status of a bot and its goal, for "debug move". The distance is -1 when the goal has no place.
+/// The RPG status of a bot and its goal, for "debug move". The distance is -1 when the goal has no place.
 struct GoalText
 {
     std::string status;

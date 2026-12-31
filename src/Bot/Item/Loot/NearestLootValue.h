@@ -12,7 +12,7 @@
 
 class PlayerbotAI;
 
-// The nearest thing to loot.
+/// The nearest thing to loot.
 class NearestLootValue : public CalculatedValue<LootObject>
 {
 public:

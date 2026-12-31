@@ -14,7 +14,7 @@
 
 class PlayerbotAI;
 
-// A flag that keeps its value until something sets it again. The qualifier is its name.
+/// A flag that keeps its value until something sets it again. The qualifier is its name.
 class BoolManualSetValue : public ManualSetValue<bool>, public Qualified
 {
 public:
@@ -23,7 +23,7 @@ public:
     std::string const Format() override { return value ? "true" : "false"; }
 };
 
-// Whether a ghost revives at the graveyard and not at its body.
+/// Whether a ghost revives at the graveyard and not at its body.
 class ShouldSpiritHealerValue : public BoolCalculatedValue
 {
 public:

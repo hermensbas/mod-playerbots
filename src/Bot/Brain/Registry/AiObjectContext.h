@@ -25,7 +25,7 @@ typedef Action* (*ActionCreator)(PlayerbotAI* botAI);
 typedef Trigger* (*TriggerCreator)(PlayerbotAI* botAI);
 typedef UntypedValue* (*ValueCreator)(PlayerbotAI* botAI);
 
-// Finds every action, trigger, value and strategy of a bot by its name.
+/// Finds every action, trigger, value and strategy of a bot by its name.
 class AiObjectContext : public PlayerbotAIAware
 {
 public:

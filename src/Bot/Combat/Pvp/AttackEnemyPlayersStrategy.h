@@ -9,7 +9,7 @@
 
 #include "NonCombatStrategy.h"
 
-// The bot attacks players of the other side.
+/// The bot attacks players of the other side.
 class AttackEnemyPlayersStrategy : public NonCombatStrategy
 {
 public:

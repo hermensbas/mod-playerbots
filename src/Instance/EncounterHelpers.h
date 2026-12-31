@@ -57,7 +57,7 @@ enum class ClassRoleChoiceReason : uint8
     PreferredSpecBot,
     Assistant,
 };
-// The bot that got a special job, and why.
+/// The bot that got a special job, and why.
 struct ClassRoleChoice
 {
     ObjectGuid guid;
@@ -65,13 +65,13 @@ struct ClassRoleChoice
 
     bool operator==(ClassRoleChoice const&) const = default;
 };
-// A line for the chat: its name in the database, and the text itself.
+/// A line for the chat: its name in the database, and the text itself.
 struct ClassRoleText
 {
     char const* name = nullptr;
     char const* defaultText = nullptr;
 };
-// A special job for one class, and which talents it needs.
+/// A special job for one class, and which talents it needs.
 struct ClassRole
 {
     uint8 playerClass;
@@ -81,14 +81,14 @@ struct ClassRole
     ClassRoleText candidate;
     ClassRoleText preferredCandidate = {};
 };
-// Not cleared by the raids' instance resets, since clearing announcedChoice would make the
-// mechanic tracker repeat the announcement every second.
+/// Not cleared by the raids' instance resets, since clearing announcedChoice would make the
+/// mechanic tracker repeat the announcement every second.
 struct ClassRoleAssignment
 {
     std::optional<ClassRoleChoice> choice;
     std::optional<ClassRoleChoice> announcedChoice;
 };
-// A special job, and who has it.
+/// A special job, and who has it.
 struct ClassRoleSlot
 {
     ClassRole const& role;
@@ -116,12 +116,12 @@ bool IsClassRolePlayer(Player* bot, ClassRoleAssignment const& assignment);
 
 // Instance Object Lists
 
-// A cached creature or GameObject search kept once in the raid's instance state, instead of once
-// per bot like a CalculatedValue, so one search serves every bot. Share a list only when its result
-// is the same whichever bot runs the search: a fixed center and no per-bot filter. A search
-// specific to a bot (e.g., nearby hazards) stays a CalculatedValue. Do not put a CalculatedValue on
-// top; that only adds a second delay. A raid's reset clears its lists but does not count them in
-// wasSet (see ResetInstanceObjectList).
+/// A cached creature or GameObject search kept once in the raid's instance state, instead of once
+/// per bot like a CalculatedValue, so one search serves every bot. Share a list only when its result
+/// is the same whichever bot runs the search: a fixed center and no per-bot filter. A search
+/// specific to a bot (e.g., nearby hazards) stays a CalculatedValue. Do not put a CalculatedValue on
+/// top; that only adds a second delay. A raid's reset clears its lists but does not count them in
+/// wasSet (see ResetInstanceObjectList).
 struct InstanceObjectList
 {
     std::optional<uint32> refreshedAt;
@@ -219,7 +219,7 @@ enum class SpellReachType : uint8
     Melee,   // melee range
     Target,  // cast on the target
 };
-// How far the spells of a bot reach.
+/// How far the spells of a bot reach.
 struct SpellReach
 {
     SpellReachType type = SpellReachType::None;
@@ -324,9 +324,9 @@ void CallBackPets(Player* bot);
 // charmed creature. A cast in progress is not stopped, but unlike for players, CastStop can be
 // called from an action to interrupt a pet's pending cast. Returns true if a command was issued.
 bool CommandPetAttack(Creature* pet, Unit* target);
-// A pet or guardian set passive by a hold, and the stance to give back. A pet comes back with a
-// new GUID after it dies or is dismissed, so it is found by its pet number; a guardian has none
-// (0) and is found by GUID.
+/// A pet or guardian set passive by a hold, and the stance to give back. A pet comes back with a
+/// new GUID after it dies or is dismissed, so it is found by its pet number; a guardian has none
+/// (0) and is found by GUID.
 struct SavedMinionStance
 {
     ObjectGuid guid;

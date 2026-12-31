@@ -9,7 +9,7 @@
 
 #include "NewRpgBaseAction.h"
 
-// Travels to a city, and walks there from one place to the next: a bank, a mailbox, an auctioneer, a trainer.
+/// Travels to a city, and walks there from one place to the next: a bank, a mailbox, an auctioneer, a trainer.
 class NewRpgGoCityAction : public NewRpgBaseAction
 {
 public:

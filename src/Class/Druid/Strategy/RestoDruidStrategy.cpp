@@ -79,7 +79,7 @@ void DruidTranquilityStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     triggers.push_back(new TriggerNode("medium aoe heal", {NextAction("tranquility", 22.0f)}));
 }
 
-// For the actions of this strategy: what comes before them, and what takes their place.
+/// For the actions of this strategy: what comes before them, and what takes their place.
 class DruidBlanketStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:

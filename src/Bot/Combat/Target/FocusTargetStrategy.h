@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The bot heals only the members that a player chose.
+/// The bot heals only the members that a player chose.
 class FocusHealTargetsStrategy : public Strategy
 {
 public:

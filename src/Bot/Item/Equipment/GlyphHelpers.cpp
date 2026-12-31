@@ -16,7 +16,7 @@
 
 namespace
 {
-// Major, minor, major, minor and so on, with the level that opens it (Spell::EffectApplyGlyph).
+/// Major, minor, major, minor and so on, with the level that opens it (Spell::EffectApplyGlyph).
 struct GlyphSlot
 {
     uint8 index;

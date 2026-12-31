@@ -12,7 +12,7 @@
 
 class PlayerbotAI;
 
-// The spells that the bot may not use.
+/// The spells that the bot may not use.
 class SkipSpellsListValue : public ManualSetValue<std::set<uint32>&>
 {
 public:

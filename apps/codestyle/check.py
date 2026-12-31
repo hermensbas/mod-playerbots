@@ -100,7 +100,7 @@ FAULTS = {
     'NULL': 'use nullptr in place of NULL ({new} here, {old} allowed)',
     'pointer cast': 'use static_cast, dynamic_cast or ToPlayer() in place of a cast like (Player*) ({new} here, {old} allowed)',
     '#define': 'use constexpr or enum for a number, not #define ({new} here, {old} allowed)',
-    'comment': 'class {name}: one sentence above it says what it is for',
+    'comment': 'class {name}: one sentence above it says what it is for, after ///',
     'long': '{name} has {new} lines, {limit} are allowed: split it',
 }
 

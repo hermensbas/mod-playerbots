@@ -13,7 +13,7 @@ class FindItemVisitor;
 class Item;
 class PlayerbotAI;
 
-// The order "s": the bot sells to a vendor.
+/// The order "s": the bot sells to a vendor.
 class SellAction : public InventoryAction
 {
 public:

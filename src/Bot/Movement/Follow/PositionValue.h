@@ -13,7 +13,7 @@
 
 class PlayerbotAI;
 
-// A place with a name, on one map.
+/// A place with a name, on one map.
 class PositionInfo
 {
 public:
@@ -45,7 +45,7 @@ public:
 
 typedef std::map<std::string, PositionInfo> PositionMap;
 
-// All places with a name that the bot remembers.
+/// All places with a name that the bot remembers.
 class PositionValue : public ManualSetValue<PositionMap&>
 {
 public:
@@ -58,7 +58,7 @@ private:
     PositionMap positions;
 };
 
-// Where the bot is, and how long it has been there.
+/// Where the bot is, and how long it has been there.
 class CurrentPositionValue : public LogCalculatedValue<WorldPosition>
 {
 public:
@@ -77,7 +77,7 @@ public:
     WorldPosition Calculate() override;
 };
 
-// One place with a name.
+/// One place with a name.
 class SinglePositionValue : public CalculatedValue<PositionInfo>, public Qualified
 {
 public:

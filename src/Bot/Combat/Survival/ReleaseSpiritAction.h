@@ -12,7 +12,7 @@
 
 class PlayerbotAI;
 
-// The order "release": a dead bot becomes a ghost.
+/// The order "release": a dead bot becomes a ghost.
 class ReleaseSpiritAction : public Action
 {
 public:
@@ -23,7 +23,7 @@ public:
     void LogRelease(std::string const& releaseType) const;
 };
 
-// A dead bot becomes a ghost by itself, also in a battleground.
+/// A dead bot becomes a ghost by itself, also in a battleground.
 class AutoReleaseSpiritAction : public ReleaseSpiritAction
 {
 public:
@@ -43,8 +43,8 @@ private:
     time_t m_bgGossipTime = 0;
 };
 
-// Gives up on the place where the bot is: it revives and starts again at the start position of its race
-// and class, as in cmangos. A graveyard can be on the same plateau or island as the bot.
+/// Gives up on the place where the bot is: it revives and starts again at the start position of its race
+/// and class, as in cmangos. A graveyard can be on the same plateau or island as the bot.
 class RepopAction : public Action
 {
 public:
@@ -56,7 +56,7 @@ public:
 
 // SelfResurrectAction action registration
 
-// A dead bot uses its soulstone or Reincarnation.
+/// A dead bot uses its soulstone or Reincarnation.
 class SelfResurrectAction : public Action
 {
 public:

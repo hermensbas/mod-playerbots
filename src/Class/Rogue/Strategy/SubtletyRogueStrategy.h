@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// A subtlety rogue.
+/// A subtlety rogue.
 class SubtletyRogueStrategy : public GenericRogueStrategy
 {
 public:

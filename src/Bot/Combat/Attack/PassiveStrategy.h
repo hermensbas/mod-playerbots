@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The bot does not fight.
+/// The bot does not fight.
 class PassiveStrategy : public Strategy
 {
 public:

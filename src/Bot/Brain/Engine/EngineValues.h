@@ -14,7 +14,7 @@
 
 class PlayerbotAI;
 
-// Whether the action that the qualifier names is useful now.
+/// Whether the action that the qualifier names is useful now.
 class ActionUsefulValue : public BoolCalculatedValue, public Qualified
 {
 public:

@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The order "stats": shows money, bags, repair costs and experience.
+/// The order "stats": shows money, bags, repair costs and experience.
 class StatsAction : public Action
 {
 public:

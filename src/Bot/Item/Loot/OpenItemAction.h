@@ -13,7 +13,7 @@ class Player;
 class Item;
 class Event;
 
-// Containers open via CMSG_OPEN_ITEM; clam-style junk opens by using the item.
+/// Containers open via CMSG_OPEN_ITEM; clam-style junk opens by using the item.
 class OpenItemAction : public UseItemAction
 {
 public:
@@ -28,7 +28,7 @@ private:
     void OpenItem(Item* item, uint8 bag, uint8 slot);
 };
 
-// From cmangos: a bot that no player leads opens the clams and boxes in its bags by itself.
+/// From cmangos: a bot that no player leads opens the clams and boxes in its bags by itself.
 class OpenRandomItemAction : public OpenItemAction
 {
 public:

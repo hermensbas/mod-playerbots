@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// A mage who fights with Frostfire Bolt.
+/// A mage who fights with Frostfire Bolt.
 class FrostFireMageStrategy : public GenericMageStrategy
 {
 public:

@@ -12,7 +12,7 @@
 
 class Item;
 
-// Fishing, from cmangos (FishAction.cpp). The place is the value "fish spot".
+/// The bot goes to the water to fish (cmangos: FishAction.cpp). The place is the value "fish spot".
 class MoveToFishAction : public MovementAction
 {
 public:
@@ -28,7 +28,7 @@ private:
     uint32 _lastMove{0};
 };
 
-// The bot takes its fishing pole and casts the line.
+/// The bot takes its fishing pole and casts the line.
 class FishAction : public Action
 {
 public:
@@ -46,7 +46,7 @@ private:
     uint32 _failedCasts{0};
 };
 
-// The bot pulls the fish out when the bobber moves.
+/// The bot pulls the fish out when the bobber moves.
 class UseFishingBobberAction : public Action
 {
 public:
@@ -55,7 +55,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// The weapons that the bot had before it fished, in its hands again.
+/// The weapons that the bot had before it fished, in its hands again.
 class PutAwayFishingPoleAction : public Action
 {
 public:
@@ -64,7 +64,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// The player, or the leader of the group, has its line in the water: find a place next to it.
+/// The player, or the leader of the group, has its line in the water: find a place next to it.
 class JoinFishingAction : public Action
 {
 public:

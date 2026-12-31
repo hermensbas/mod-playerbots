@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// A rogue opens a locked box in the window of a trade.
+/// A rogue opens a locked box in the window of a trade.
 class UnlockTradedItemAction : public Action
 {
 public:

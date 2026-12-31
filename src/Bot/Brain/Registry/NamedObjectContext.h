@@ -17,7 +17,7 @@
 
 class PlayerbotAI;
 
-// Something with a word behind its name, such as "health::self target".
+/// Something with a word behind its name, such as "health::self target".
 class Qualified
 {
 public:
@@ -35,7 +35,7 @@ protected:
     std::string qualifier;
 };
 
-// A list of names, and how to make the object of each name.
+/// A list of names, and how to make the object of each name.
 template <class T>
 class NamedObjectFactory
 {
@@ -139,7 +139,7 @@ protected:
     bool supportsSiblings;
 };
 
-// The lists of names that all bots of a class share.
+/// The lists of names that all bots of a class share.
 template <class T>
 class SharedNamedObjectContextList
 {
@@ -167,7 +167,7 @@ public:
     }
 };
 
-// The objects of one bot, made at the first time that somebody asks for their name.
+/// The objects of one bot, made at the first time that somebody asks for their name.
 template <class T>
 class NamedObjectContextList
 {
@@ -292,7 +292,7 @@ public:
     }
 };
 
-// Several lists of names as one.
+/// Several lists of names as one.
 template <class T>
 class NamedObjectFactoryList
 {

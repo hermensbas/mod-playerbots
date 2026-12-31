@@ -19,7 +19,7 @@ class PlayerbotAI;
 
 // Buff and Out of Combat Triggers
 
-// The warlock has no armor spell on.
+/// The warlock has no armor spell on.
 class DemonArmorTrigger : public BuffTrigger
 {
 public:
@@ -28,7 +28,7 @@ public:
     bool IsActive() override;
 };
 
-// The demon is not linked to the warlock.
+/// The demon is not linked to the warlock.
 class SoulLinkTrigger : public BuffTrigger
 {
 public:
@@ -36,7 +36,7 @@ public:
     bool IsActive() override;
 };
 
-// The bot swims without Unending Breath.
+/// The bot swims without Unending Breath.
 class UnendingBreathTrigger : public BuffTrigger
 {
 public:
@@ -44,7 +44,7 @@ public:
     bool IsActive() override;
 };
 
-// The group swims, and a member does not have Unending Breath.
+/// The group swims, and a member does not have Unending Breath.
 class UnendingBreathOnPartyTrigger : public BuffOnPartyTrigger
 {
 public:
@@ -54,7 +54,7 @@ public:
     bool IsActive() override;
 };
 
-// The warlock has no soul shard.
+/// The warlock has no soul shard.
 class OutOfSoulShardsTrigger : public Trigger
 {
 public:
@@ -62,7 +62,7 @@ public:
     bool IsActive() override;
 };
 
-// A world bot has more than 25 soul shards.
+/// A world bot has more than 25 soul shards.
 class TooManySoulShardsTrigger : public Trigger
 {
 public:
@@ -70,7 +70,7 @@ public:
     bool IsActive() override;
 };
 
-// The warlock has a firestone, and nothing on its weapon.
+/// The warlock has a firestone, and nothing on its weapon.
 class FirestoneTrigger : public BuffTrigger
 {
 public:
@@ -78,7 +78,7 @@ public:
     bool IsActive() override;
 };
 
-// The warlock has a spellstone, and nothing on its weapon.
+/// The warlock has a spellstone, and nothing on its weapon.
 class SpellstoneTrigger : public BuffTrigger
 {
 public:
@@ -86,7 +86,7 @@ public:
     bool IsActive() override;
 };
 
-// The warlock has no soulstone, and a soul shard to make one.
+/// The warlock has no soulstone, and a soul shard to make one.
 class OutOfSoulstoneTrigger : public Trigger
 {
 public:
@@ -94,7 +94,7 @@ public:
     bool IsActive() override;
 };
 
-// The warlock has a soulstone that is ready.
+/// The warlock has a soulstone that is ready.
 class SoulstoneTrigger : public Trigger
 {
 public:
@@ -103,7 +103,7 @@ public:
     bool IsActive() override;
 };
 
-// The warlock does not have this item, and a soul shard to make one.
+/// The warlock does not have this item, and a soul shard to make one.
 class WarlockConjuredItemTrigger : public ItemCountTrigger
 {
 public:
@@ -111,7 +111,7 @@ public:
     bool IsActive() override;
 };
 
-// The warlock can make a spellstone.
+/// The warlock can make a spellstone.
 class HasSpellstoneTrigger : public WarlockConjuredItemTrigger
 {
 public:
@@ -119,7 +119,7 @@ public:
     bool IsActive() override;
 };
 
-// The warlock can make a firestone.
+/// The warlock can make a firestone.
 class HasFirestoneTrigger : public WarlockConjuredItemTrigger
 {
 public:
@@ -127,14 +127,14 @@ public:
     bool IsActive() override;
 };
 
-// The warlock has no healthstone, and a soul shard to make one.
+/// The warlock has no healthstone, and a soul shard to make one.
 class HasHealthstoneTrigger : public WarlockConjuredItemTrigger
 {
 public:
     HasHealthstoneTrigger(PlayerbotAI* botAI) : WarlockConjuredItemTrigger(botAI, "healthstone") {}
 };
 
-// The warlock has another demon than it should.
+/// The warlock has another demon than it should.
 class WrongPetTrigger : public Trigger
 {
 public:
@@ -144,21 +144,21 @@ public:
 
 // CC and Pet Triggers
 
-// An enemy with the icon for it should be taken out of the fight with Banish.
+/// An enemy with the icon for it should be taken out of the fight with Banish.
 class BanishTrigger : public RtiCcTrigger
 {
 public:
     BanishTrigger(PlayerbotAI* botAI) : RtiCcTrigger(botAI, "banish") {}
 };
 
-// An enemy with the icon for it should be taken out of the fight with Fear.
+/// An enemy with the icon for it should be taken out of the fight with Fear.
 class FearTrigger : public RtiCcTrigger
 {
 public:
     FearTrigger(PlayerbotAI* botAI) : RtiCcTrigger(botAI, "fear") {}
 };
 
-// Low health, and the enemy player that attacks the warlock is close.
+/// Low health, and the enemy player that attacks the warlock is close.
 class FearPvpTrigger : public Trigger
 {
 public:
@@ -177,28 +177,28 @@ public:
 INTERRUPT_HEALER_TRIGGER(DeathCoilOnHealerTrigger, "death coil");
 INTERRUPT_HEALER_TRIGGER(SpellLockOnHealerTrigger, "spell lock");
 
-// The enemy casts something that Spell Lock can stop.
+/// The enemy casts something that Spell Lock can stop.
 class SpellLockInterruptSpellTrigger : public InterruptSpellTrigger
 {
 public:
     SpellLockInterruptSpellTrigger(PlayerbotAI* botAI) : InterruptSpellTrigger(botAI, "spell lock") {}
 };
 
-// An enemy casts a spell at the bot that Shadow Ward can stop.
+/// An enemy casts a spell at the bot that Shadow Ward can stop.
 class ShadowWardTrigger : public DeflectSpellTrigger
 {
 public:
     ShadowWardTrigger(PlayerbotAI* botAI) : DeflectSpellTrigger(botAI, "shadow ward") {}
 };
 
-// The enemy has a buff that Devour Magic takes away.
+/// The enemy has a buff that Devour Magic takes away.
 class DevourMagicPurgeTrigger : public TargetAuraDispelTrigger
 {
 public:
     DevourMagicPurgeTrigger(PlayerbotAI* botAI) : TargetAuraDispelTrigger(botAI, "devour magic", DISPEL_MAGIC) {}
 };
 
-// A member has bad magic that Devour Magic takes away.
+/// A member has bad magic that Devour Magic takes away.
 class DevourMagicCleanseTrigger : public PartyMemberNeedCureTrigger
 {
 public:
@@ -207,7 +207,7 @@ public:
 
 // DoT/Curse Triggers
 
-// The enemy has neither Corruption nor Seed of Corruption.
+/// The enemy has neither Corruption nor Seed of Corruption.
 class CorruptionTrigger : public DebuffTrigger
 {
 public:
@@ -218,7 +218,7 @@ public:
     }
 };
 
-// An attacker has neither Corruption nor Seed of Corruption.
+/// An attacker has neither Corruption nor Seed of Corruption.
 class CorruptionOnAttackerTrigger : public DebuffOnAttackerTrigger
 {
 public:
@@ -229,7 +229,7 @@ public:
     }
 };
 
-// The enemy does not have Immolate.
+/// The enemy does not have Immolate.
 class ImmolateTrigger : public DebuffTrigger
 {
 public:
@@ -237,7 +237,7 @@ public:
     bool IsActive() override { return BuffTrigger::IsActive(); }
 };
 
-// An attacker does not have Immolate.
+/// An attacker does not have Immolate.
 class ImmolateOnAttackerTrigger : public DebuffOnAttackerTrigger
 {
 public:
@@ -245,7 +245,7 @@ public:
     bool IsActive() override { return BuffTrigger::IsActive(); }
 };
 
-// The enemy does not have Unstable Affliction.
+/// The enemy does not have Unstable Affliction.
 class UnstableAfflictionTrigger : public DebuffTrigger
 {
 public:
@@ -253,7 +253,7 @@ public:
     bool IsActive() override { return BuffTrigger::IsActive(); }
 };
 
-// An attacker does not have Unstable Affliction.
+/// An attacker does not have Unstable Affliction.
 class UnstableAfflictionOnAttackerTrigger : public DebuffOnAttackerTrigger
 {
 public:
@@ -264,14 +264,14 @@ public:
     bool IsActive() override { return BuffTrigger::IsActive(); }
 };
 
-// The enemy does not have Haunt.
+/// The enemy does not have Haunt.
 class HauntTrigger : public DebuffTrigger
 {
 public:
     HauntTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "haunt", 1, true, 0) {}
 };
 
-// The enemy does not have Curse of Agony.
+/// The enemy does not have Curse of Agony.
 class CurseOfAgonyTrigger : public DebuffTrigger
 {
 public:
@@ -279,7 +279,7 @@ public:
     bool IsActive() override { return BuffTrigger::IsActive(); }
 };
 
-// From cmangos: the last hits on an enemy, when the bot has only a few shards.
+/// From cmangos: the last hits on an enemy, when the bot has only a few shards.
 class DrainSoulForShardTrigger : public Trigger
 {
 public:
@@ -287,7 +287,7 @@ public:
     bool IsActive() override;
 };
 
-// From cmangos: somebody else gives Curse of the Elements, or the same effect, already. Then the bot takes this one.
+/// From cmangos: somebody else gives Curse of the Elements, or the same effect, already. Then the bot takes this one.
 class OtherCurseTrigger : public CurseOfAgonyTrigger
 {
 public:
@@ -295,7 +295,7 @@ public:
     bool IsActive() override;
 };
 
-// An attacker does not have Curse of Agony.
+/// An attacker does not have Curse of Agony.
 class CurseOfAgonyOnAttackerTrigger : public DebuffOnAttackerTrigger
 {
 public:
@@ -303,7 +303,7 @@ public:
     bool IsActive() override { return BuffTrigger::IsActive(); }
 };
 
-// The enemy has no debuff for more magic damage, and lives long enough for it.
+/// The enemy has no debuff for more magic damage, and lives long enough for it.
 class CurseOfTheElementsTrigger : public DebuffTrigger
 {
 public:
@@ -311,7 +311,7 @@ public:
     bool IsActive() override;
 };
 
-// The enemy does not have Curse of Doom.
+/// The enemy does not have Curse of Doom.
 class CurseOfDoomTrigger : public DebuffTrigger
 {
 public:
@@ -319,7 +319,7 @@ public:
     bool IsActive() override { return BuffTrigger::IsActive(); }
 };
 
-// The enemy does not have Curse of Exhaustion.
+/// The enemy does not have Curse of Exhaustion.
 class CurseOfExhaustionTrigger : public DebuffTrigger
 {
 public:
@@ -327,7 +327,7 @@ public:
     bool IsActive() override { return BuffTrigger::IsActive(); }
 };
 
-// The enemy does not have Curse of Tongues.
+/// The enemy does not have Curse of Tongues.
 class CurseOfTonguesTrigger : public DebuffTrigger
 {
 public:
@@ -335,7 +335,7 @@ public:
     bool IsActive() override { return BuffTrigger::IsActive(); }
 };
 
-// The enemy has neither Curse of Weakness nor something like it.
+/// The enemy has neither Curse of Weakness nor something like it.
 class CurseOfWeaknessTrigger : public DebuffTrigger
 {
 public:
@@ -345,7 +345,7 @@ public:
 
 // Proc/Cooldown Triggers
 
-// The warlock can take mana from its demon.
+/// The warlock can take mana from its demon.
 class DarkPactTrigger : public Trigger
 {
 public:
@@ -354,7 +354,7 @@ public:
     bool IsActive() override;
 };
 
-// Many enemies, or the end of a fight with a boss.
+/// Many enemies, or the end of a fight with a boss.
 class InfernoTrigger : public Trigger
 {
 public:
@@ -363,7 +363,7 @@ public:
     bool IsActive() override;
 };
 
-// The warlock can use the mana of Life Tap, and has health enough for it.
+/// The warlock can use the mana of Life Tap, and has health enough for it.
 class LifeTapTrigger : public Trigger
 {
 public:
@@ -371,7 +371,7 @@ public:
     bool IsActive() override;
 };
 
-// The warlock has the glyph of Life Tap, and its buff ends soon.
+/// The warlock has the glyph of Life Tap, and its buff ends soon.
 class LifeTapGlyphBuffTrigger : public BuffTrigger
 {
 public:
@@ -379,14 +379,14 @@ public:
     bool IsActive() override;
 };
 
-// The fight is hard enough for Metamorphosis.
+/// The fight is hard enough for Metamorphosis.
 class MetamorphosisTrigger : public BoostTrigger
 {
 public:
     MetamorphosisTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "metamorphosis") {}
 };
 
-// The demon does not have Demonic Empowerment.
+/// The demon does not have Demonic Empowerment.
 class DemonicEmpowermentTrigger : public BuffTrigger
 {
 public:
@@ -394,28 +394,28 @@ public:
     bool IsActive() override;
 };
 
-// The bot has Immolation Aura.
+/// The bot has Immolation Aura.
 class ImmolationAuraActiveTrigger : public HasAuraTrigger
 {
 public:
     ImmolationAuraActiveTrigger(PlayerbotAI* botAI) : HasAuraTrigger(botAI, "immolation aura") {}
 };
 
-// The bot has Shadow Trance.
+/// The bot has Shadow Trance.
 class ShadowTranceTrigger : public HasAuraTrigger
 {
 public:
     ShadowTranceTrigger(PlayerbotAI* botAI) : HasAuraTrigger(botAI, "shadow trance") {}
 };
 
-// The bot has Backlash.
+/// The bot has Backlash.
 class BacklashTrigger : public HasAuraTrigger
 {
 public:
     BacklashTrigger(PlayerbotAI* botAI) : HasAuraTrigger(botAI, "backlash") {}
 };
 
-// Decimation is on for long enough: Soul Fire is quick now.
+/// Decimation is on for long enough: Soul Fire is quick now.
 class DecimationTrigger : public HasAuraTrigger
 {
 public:
@@ -423,21 +423,21 @@ public:
     bool IsActive() override;
 };
 
-// The bot has Molten Core.
+/// The bot has Molten Core.
 class MoltenCoreTrigger : public HasAuraTrigger
 {
 public:
     MoltenCoreTrigger(PlayerbotAI* botAI) : HasAuraTrigger(botAI, "molten core") {}
 };
 
-// The bot does not have Metamorphosis.
+/// The bot does not have Metamorphosis.
 class MetamorphosisNotActiveTrigger : public HasNoAuraTrigger
 {
 public:
     MetamorphosisNotActiveTrigger(PlayerbotAI* botAI) : HasNoAuraTrigger(botAI, "metamorphosis") {}
 };
 
-// Both: "enemy too close for spell" and "metamorphosis not active".
+/// Both: "enemy too close for spell" and "metamorphosis not active".
 class MetaMeleeEnemyTooCloseForSpellTrigger : public TwoTriggers
 {
 public:
@@ -447,7 +447,7 @@ public:
     }
 };
 
-// The demon holds the enemies of a warlock that is alone, and is almost dead.
+/// The demon holds the enemies of a warlock that is alone, and is almost dead.
 class HealthFunnelTrigger : public Trigger
 {
 public:
@@ -455,7 +455,7 @@ public:
     bool IsActive() override;
 };
 
-// The warlock casts Rain of Fire, but too few enemies stand in it.
+/// The warlock casts Rain of Fire, but too few enemies stand in it.
 class RainOfFireChannelCheckTrigger : public Trigger
 {
 public:

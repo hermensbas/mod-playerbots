@@ -12,7 +12,7 @@
 
 class PlayerbotAI;
 
-// At the start of a fight the bot waits some seconds, so that the tank gets the enemy.
+/// At the start of a fight the bot waits some seconds, so that the tank gets the enemy.
 class WaitForAttackStrategy : public Strategy
 {
 public:
@@ -30,7 +30,7 @@ private:
     void InitMultipliers(std::vector<Multiplier*>& multipliers) override;
 };
 
-// Forbids attacks while the bot waits. Potions, heals and crowd control stay.
+/// Forbids attacks while the bot waits. Potions, heals and crowd control stay.
 class WaitForAttackMultiplier : public Multiplier
 {
 public:

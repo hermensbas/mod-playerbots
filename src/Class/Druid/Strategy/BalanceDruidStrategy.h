@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// A balance druid: spells from a distance.
+/// A balance druid: spells from a distance.
 class BalanceDruidStrategy : public GenericDruidStrategy
 {
 public:

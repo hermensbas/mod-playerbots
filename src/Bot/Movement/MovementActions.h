@@ -29,7 +29,7 @@ struct Position;
 constexpr uint32 DEFAULT_PATH_ACCEPT_MASK = PATHFIND_NORMAL | PATHFIND_INCOMPLETE;
 constexpr uint32 RELAXED_PATH_ACCEPT_MASK = PATHFIND_NORMAL | PATHFIND_INCOMPLETE | PATHFIND_FARFROMPOLY;
 
-// A path that was found, and whether it reaches the goal.
+/// A path that was found, and whether it reaches the goal.
 struct PathResult
 {
     Movement::PointsArray points;
@@ -39,7 +39,7 @@ struct PathResult
     bool reachable;
 };
 
-// The base of all movement: walking, long journeys, jumps, ships and running away.
+/// The base of all movement: walking, long journeys, jumps, ships and running away.
 class MovementAction : public Action
 {
 public:
@@ -157,7 +157,7 @@ protected:
     static bool UseTaxi(PlayerbotAI* botAI, uint32 entry, bool needNpc);
 
 protected:
-    // A direction to try when the bot runs away.
+    /// A direction to try when the bot runs away.
     struct CheckAngle
     {
         float angle;
@@ -168,7 +168,7 @@ private:
     void DoMovePoint(Unit* unit, float x, float y, float z, bool generatePath, bool backwards);
 };
 
-// The bot runs away from its enemy.
+/// The bot runs away from its enemy.
 class FleeAction : public MovementAction
 {
 public:
@@ -178,8 +178,8 @@ public:
     bool isUseful() override;
 };
 
-// Runs away from the enemies around the bot, step by step, until they give up. FleeAction is only a step back from the
-// target.
+/// Runs away from the enemies around the bot, step by step, until they give up. FleeAction is only a step back from the
+/// target.
 class FleeFromEnemiesAction : public MovementAction
 {
 public:
@@ -191,7 +191,7 @@ private:
     bool IsNextToTank() const;
 };
 
-// The bot runs away and calls its pet back.
+/// The bot runs away and calls its pet back.
 class FleeWithPetAction : public MovementAction
 {
 public:
@@ -200,7 +200,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// The bot leaves fire, traps and other harmful places on the ground.
+/// The bot leaves fire, traps and other harmful places on the ground.
 class AvoidAoeAction : public MovementAction
 {
 public:
@@ -225,7 +225,7 @@ protected:
     time_t lastTellTimer = 0;
 };
 
-// In a fight the bots keep some distance from each other.
+/// In a fight the bots keep some distance from each other.
 class CombatFormationMoveAction : public MovementAction
 {
 public:
@@ -248,7 +248,7 @@ protected:
     int moveInterval;
 };
 
-// A tank turns its enemy away from the group.
+/// A tank turns its enemy away from the group.
 class TankFaceAction : public CombatFormationMoveAction
 {
 public:
@@ -257,7 +257,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// The bot goes to the side of a large enemy, away from its mouth and its tail.
+/// The bot goes to the side of a large enemy, away from its mouth and its tail.
 class RearFlankAction : public MovementAction
 {
     // 90 degree minimum angle prevents any frontal cleaves/breaths and avoids parry-hasting the current target.
@@ -281,7 +281,7 @@ protected:
     float distance, minAngle, maxAngle;
 };
 
-// The same at one boss with this name.
+/// The same at one boss with this name.
 class BossRearFlankAction : public RearFlankAction
 {
 public:
@@ -297,7 +297,7 @@ protected:
     const std::string bossName;
 };
 
-// The order "disperse": how far apart the bots stand in a fight.
+/// The order "disperse": how far apart the bots stand in a fight.
 class DisperseSetAction : public Action
 {
 public:
@@ -308,7 +308,7 @@ public:
     float DEFAULT_DISPERSE_DISTANCE_MELEE = 2.0f;
 };
 
-// The bot runs away from its leader.
+/// The bot runs away from its leader.
 class RunAwayAction : public MovementAction
 {
 public:
@@ -317,7 +317,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// The bot walks to something that it can loot.
+/// The bot walks to something that it can loot.
 class MoveToLootAction : public MovementAction
 {
 public:
@@ -333,7 +333,7 @@ private:
     uint32 lootWatchLastEvalMs = 0;
 };
 
-// The bot turns to its enemy.
+/// The bot turns to its enemy.
 class SetFacingTargetAction : public Action
 {
 public:
@@ -344,7 +344,7 @@ public:
     bool isPossible() override;
 };
 
-// The bot goes behind its enemy.
+/// The bot goes behind its enemy.
 class SetBehindTargetAction : public CombatFormationMoveAction
 {
 public:
@@ -353,7 +353,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// The bot steps aside when it stands inside somebody else.
+/// The bot steps aside when it stands inside somebody else.
 class MoveOutOfCollisionAction : public MovementAction
 {
 public:
@@ -363,7 +363,7 @@ public:
     bool isUseful() override;
 };
 
-// The bot walks to a random point near it.
+/// The bot walks to a random point near it.
 class MoveRandomAction : public MovementAction
 {
 public:
@@ -372,7 +372,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// The bot walks into a circle around a point.
+/// The bot walks into a circle around a point.
 class MoveInsideAction : public MovementAction
 {
 public:
@@ -388,7 +388,7 @@ protected:
     float x, y, distance;
 };
 
-// The bot walks around a point in a circle.
+/// The bot walks around a point in a circle.
 class RotateAroundTheCenterPointAction : public MovementAction
 {
 public:
@@ -420,7 +420,7 @@ protected:
     std::vector<std::pair<float, float>> waypoints;
 };
 
-// The bot walks away from its group.
+/// The bot walks away from its group.
 class MoveFromGroupAction : public MovementAction
 {
 public:
@@ -429,7 +429,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// The bot walks away from a kind of creature.
+/// The bot walks away from a kind of creature.
 class MoveAwayFromCreatureAction : public MovementAction
 {
 public:
@@ -446,7 +446,7 @@ private:
     float range;
 };
 
-// The bot walks away from members of the group with a certain debuff.
+/// The bot walks away from members of the group with a certain debuff.
 class MoveAwayFromPlayerWithDebuffAction : public MovementAction
 {
 public:

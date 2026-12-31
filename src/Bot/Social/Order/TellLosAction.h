@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The order "los": shows what the bot sees.
+/// The order "los": shows what the bot sees.
 class TellLosAction : public Action
 {
 public:
@@ -24,7 +24,7 @@ private:
     void ListGameObjects(std::string const title, GuidVector gos);
 };
 
-// The order "aura": shows what is on the bot.
+/// The order "aura": shows what is on the bot.
 class TellAuraAction : public Action
 {
 public:
@@ -33,7 +33,7 @@ public:
     virtual bool Execute(Event event);
 };
 
-// Shows how much damage the group should do.
+/// Shows how much damage the group should do.
 class TellEstimatedDpsAction : public Action
 {
 public:
@@ -42,7 +42,7 @@ public:
     virtual bool Execute(Event event);
 };
 
-// Shows how good an item is for the bot, as a number.
+/// Shows how good an item is for the bot, as a number.
 class TellCalculateItemAction : public Action
 {
 public:

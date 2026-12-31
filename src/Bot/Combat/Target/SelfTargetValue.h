@@ -12,7 +12,7 @@
 class PlayerbotAI;
 class Unit;
 
-// The bot itself.
+/// The bot itself.
 class SelfTargetValue : public UnitCalculatedValue
 {
 public:

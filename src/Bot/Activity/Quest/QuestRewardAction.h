@@ -21,7 +21,7 @@ public:
     static std::string GetChoice(PlayerbotAI* botAI);
 };
 
-/// "quest reward auto|list|ask|reset|?" (from cmangos)
+/// The order "quest reward auto|list|ask|reset|?": who chooses the rewards (from cmangos).
 class QuestRewardAction : public Action
 {
 public:

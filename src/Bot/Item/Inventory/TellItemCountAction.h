@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The order "c": shows how many of an item the bot has.
+/// The order "c": shows how many of an item the bot has.
 class TellItemCountAction : public InventoryAction
 {
 public:

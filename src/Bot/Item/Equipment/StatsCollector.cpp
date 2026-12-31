@@ -21,7 +21,7 @@
 
 namespace
 {
-// A spell that a relic makes better, and how often a bot can cast it.
+/// A spell that a relic makes better, and how often a bot can cast it.
 struct RelicModAbility
 {
     uint32 spellId = 0;
@@ -703,8 +703,8 @@ constexpr uint32 ScriptedProcClassMask(uint32 cls)
     return cls >= 1 && cls <= 32 ? (1u << (cls - 1)) : 0;
 }
 
-// Proc buffs that a core script casts (the DBC TriggerSpell is 0). The scripts that select the buff
-// from the current stats stay in SpecialSpellFilter.
+/// Proc buffs that a core script casts (the DBC TriggerSpell is 0). The scripts that select the buff
+/// from the current stats stay in SpecialSpellFilter.
 struct ScriptedProcValue
 {
     uint32 procSpellId;

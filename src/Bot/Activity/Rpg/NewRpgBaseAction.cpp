@@ -459,7 +459,7 @@ bool CanBuyQuestItem(Player* bot, uint32 vendor, uint32 itemId, uint32 count)
     return uint64(proto->BuyPrice) * ((count + perPurchase - 1) / perPurchase) <= bot->GetMoney();
 }
 
-// A place where a creature or object for a quest stands.
+/// A place where a creature or object for a quest stands.
 struct QuestSpawn
 {
     WorldPosition pos;
@@ -525,7 +525,7 @@ std::vector<QuestSpawn> const& GetSpawns(int32 entry)
     return itr != spawns.end() ? itr->second : none;
 }
 
-// What a quest needs: a creature (entry) or a gameobject (-entry) for one of its objectives.
+/// What a quest needs: a creature (entry) or a gameobject (-entry) for one of its objectives.
 struct QuestEntry
 {
     int32 objectiveIdx;
@@ -832,7 +832,7 @@ int32 GetNeededLevel(Player* bot, uint32 questId, std::vector<QuestPlace> const&
     return needed;
 }
 
-// A quest in the log that a bot can go for now.
+/// A quest in the log that a bot can go for now.
 struct QuestChoice
 {
     enum Fit
@@ -987,7 +987,7 @@ constexpr int32 NPC_MANA_WYRM = 15274;
 constexpr uint32 SPELL_AWAKEN_PEON = 19938;
 constexpr uint32 SPELL_PEON_SLEEP = 17743;
 
-// What a quest item is still needed for.
+/// What a quest item is still needed for.
 struct QuestItemNeeds
 {
     // What the quests of the item still need: creature entries, and object entries as negative numbers.

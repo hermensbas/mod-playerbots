@@ -7,7 +7,7 @@
 #include "Strategy.h"
 #include "Playerbots.h"
 
-// What to do in place of a common action that is not possible.
+/// What to do in place of a common action that is not possible.
 class ActionNodeFactoryInternal : public NamedObjectFactory<ActionNode>
 {
 public:

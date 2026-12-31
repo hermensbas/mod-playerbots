@@ -12,7 +12,7 @@
 
 class PlayerbotAI;
 
-// Now and then the bot jumps for fun.
+/// Now and then the bot jumps for fun.
 class RandomJumpTrigger : public Trigger
 {
 public:

@@ -9,7 +9,7 @@
 
 #include "NewRpgBaseAction.h"
 
-// The bot goes to a place with creatures to fight.
+/// The bot goes to a place with creatures to fight.
 class NewRpgGoGrindAction : public NewRpgBaseAction
 {
 public:

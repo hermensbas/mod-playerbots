@@ -12,7 +12,7 @@
 
 class PlayerbotAI;
 
-// The creatures near the bot.
+/// The creatures near the bot.
 class NearestNpcsValue : public NearestUnitsValue
 {
 public:
@@ -26,7 +26,7 @@ protected:
     bool AcceptUnit(Unit* unit) override;
 };
 
-// The hostile creatures near the bot.
+/// The hostile creatures near the bot.
 class NearestHostileNpcsValue : public NearestUnitsValue
 {
 public:
@@ -40,7 +40,7 @@ protected:
     bool AcceptUnit(Unit* unit) override;
 };
 
-// The vehicles near the bot with a free seat.
+/// The vehicles near the bot with a free seat.
 class NearestVehiclesValue : public NearestUnitsValue
 {
 public:
@@ -54,7 +54,7 @@ protected:
     bool AcceptUnit(Unit* unit) override;
 };
 
-// The enemies near the bot, also the invisible helpers of traps and spells.
+/// The enemies near the bot, also the invisible helpers of traps and spells.
 class NearestTriggersValue : public NearestUnitsValue
 {
 public:

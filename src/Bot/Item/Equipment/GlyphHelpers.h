@@ -19,7 +19,7 @@ struct ItemTemplate;
 /// Glyphs as real items (GlyphValues and AutoSetGlyphAction of cmangos).
 namespace GlyphHelpers
 {
-// A glyph, and the place for it.
+/// A glyph, and the place for it.
 struct WantedGlyph
 {
     uint32 itemId;

@@ -93,7 +93,7 @@ enum NewRpgStatus : int
 
 #define MAX_SPECNO 20
 
-// One level range/bucket used by the random bot level brackets sub-feature (see RandomBotLevelMgr).
+/// One level range/bucket used by the random bot level brackets sub-feature (see RandomBotLevelMgr).
 struct LevelBracketConfig
 {
     uint8 Lower = 1;
@@ -101,7 +101,7 @@ struct LevelBracketConfig
     uint8 Pct = 0;
 };
 
-// All settings of playerbots.conf, read once.
+/// All settings of playerbots.conf, read once.
 class PlayerbotAIConfig
 {
 public:
@@ -370,7 +370,7 @@ public:
     // The cheats that are on for all bots (Playerbots.Cheat), see the enum BotCheatMask.
     uint32 BotCheatMask = 0;
 
-    // A buff from the settings, and the bots that get it.
+    /// A buff from the settings, and the bots that get it.
     struct WorldBuff
     {
         uint32 SpellId;

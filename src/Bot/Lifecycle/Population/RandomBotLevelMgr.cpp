@@ -1021,6 +1021,8 @@ void RandomBotLevelMgr::OnPlayerLogout(Player* player)
 // =============================================================================
 // WORLD SCRIPT
 // =============================================================================
+
+/// Starts the level brackets together with the server, and lets them work.
 class RandomBotLevelWorldScript : public WorldScript
 {
 public:
@@ -1058,6 +1060,8 @@ public:
 // =============================================================================
 // PLAYER SCRIPT
 // =============================================================================
+
+/// Tells the level brackets when a player logs out.
 class RandomBotLevelPlayerScript : public PlayerScript
 {
 public:

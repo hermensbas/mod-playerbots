@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// A shadow priest: spells from a distance.
+/// A shadow priest: spells from a distance.
 class ShadowPriestStrategy : public GenericPriestStrategy
 {
 public:
@@ -23,7 +23,7 @@ public:
     uint32 GetType() const override { return STRATEGY_TYPE_DPS | STRATEGY_TYPE_RANGED; }
 };
 
-// A shadow priest against several enemies.
+/// A shadow priest against several enemies.
 class ShadowPriestAoeStrategy : public CombatStrategy
 {
 public:
@@ -33,7 +33,7 @@ public:
     std::string const getName() override { return "shadow aoe"; }
 };
 
-// A shadow priest keeps its debuffs on the enemy.
+/// A shadow priest keeps its debuffs on the enemy.
 class ShadowPriestDebuffStrategy : public CombatStrategy
 {
 public:

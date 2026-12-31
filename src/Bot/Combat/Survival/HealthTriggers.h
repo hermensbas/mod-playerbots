@@ -16,7 +16,7 @@ class PlayerbotAI;
 /// Whether the bot is a healer, and somebody has less health than this. Then other things have to wait.
 bool MustHealFirst(PlayerbotAI* botAI, uint32 health);
 
-// The base for triggers about a number between two limits.
+/// The base for triggers about a number between two limits.
 class ValueInRangeTrigger : public Trigger
 {
 public:
@@ -36,7 +36,7 @@ protected:
     float maxValue, minValue;
 };
 
-// The health of somebody is between these limits.
+/// The health of somebody is between these limits.
 class HealthInRangeTrigger : public ValueInRangeTrigger
 {
 public:
@@ -49,7 +49,7 @@ public:
     float GetValue() override;
 };
 
-// The bot has less health than this.
+/// The bot has less health than this.
 class LowHealthTrigger : public HealthInRangeTrigger
 {
 public:
@@ -62,7 +62,7 @@ public:
     std::string const GetTargetName() override { return "self target"; }
 };
 
-// In a group, and none of its healers is near. Not in raids.
+/// In a group, and none of its healers is near. Not in raids.
 class LowHealthWithoutHealerTrigger : public LowHealthTrigger
 {
 public:
@@ -71,7 +71,7 @@ public:
     bool IsActive() override;
 };
 
-// The health of the bot is below the value CriticalHealth.
+/// The health of the bot is below the value CriticalHealth.
 class CriticalHealthTrigger : public LowHealthTrigger
 {
 public:
@@ -81,7 +81,7 @@ public:
     }
 };
 
-// The health of the bot is below the value MediumHealth.
+/// The health of the bot is below the value MediumHealth.
 class MediumHealthTrigger : public LowHealthTrigger
 {
 public:
@@ -91,7 +91,7 @@ public:
     }
 };
 
-// The health of the bot is between the values MediumHealth and AlmostFullHealth.
+/// The health of the bot is between the values MediumHealth and AlmostFullHealth.
 class AlmostFullHealthTrigger : public LowHealthTrigger
 {
 public:
@@ -102,7 +102,7 @@ public:
     }
 };
 
-// The most hurt member of the group has less health than this.
+/// The most hurt member of the group has less health than this.
 class PartyMemberLowHealthTrigger : public HealthInRangeTrigger
 {
 public:
@@ -115,7 +115,7 @@ public:
     std::string const GetTargetName() override { return "party member to heal"; }
 };
 
-// The health of a member is below the value CriticalHealth.
+/// The health of a member is below the value CriticalHealth.
 class PartyMemberCriticalHealthTrigger : public PartyMemberLowHealthTrigger
 {
 public:
@@ -125,7 +125,7 @@ public:
     }
 };
 
-// The health of a member is below the value MediumHealth.
+/// The health of a member is below the value MediumHealth.
 class PartyMemberMediumHealthTrigger : public PartyMemberLowHealthTrigger
 {
 public:
@@ -135,7 +135,7 @@ public:
     }
 };
 
-// The health of a member is below the value AlmostFullHealth.
+/// The health of a member is below the value AlmostFullHealth.
 class PartyMemberAlmostFullHealthTrigger : public PartyMemberLowHealthTrigger
 {
 public:
@@ -145,7 +145,7 @@ public:
     }
 };
 
-// The enemy has less health than this.
+/// The enemy has less health than this.
 class TargetLowHealthTrigger : public HealthInRangeTrigger
 {
 public:
@@ -157,14 +157,14 @@ public:
     std::string const GetTargetName() override { return "current target"; }
 };
 
-// The enemy has less than 20% health.
+/// The enemy has less than 20% health.
 class TargetCriticalHealthTrigger : public TargetLowHealthTrigger
 {
 public:
     TargetCriticalHealthTrigger(PlayerbotAI* botAI) : TargetLowHealthTrigger(botAI, 20) {}
 };
 
-// A healer of the group has little mana.
+/// A healer of the group has little mana.
 class HealerLowManaTrigger : public Trigger
 {
 public:
@@ -174,7 +174,7 @@ public:
     bool IsActive() override;
 };
 
-// A member of the group is dead, and the bot can help.
+/// A member of the group is dead, and the bot can help.
 class PartyMemberDeadTrigger : public Trigger
 {
 public:
@@ -184,7 +184,7 @@ public:
     bool IsActive() override;
 };
 
-// The same in a fight.
+/// The same in a fight.
 class CombatPartyMemberDeadTrigger : public Trigger
 {
 public:
@@ -193,7 +193,7 @@ public:
     bool IsActive() override;
 };
 
-// The bot is dead.
+/// The bot is dead.
 class DeadTrigger : public Trigger
 {
 public:
@@ -203,7 +203,7 @@ public:
     bool IsActive() override;
 };
 
-// At least this many members are hurt.
+/// At least this many members are hurt.
 class AoeHealTrigger : public Trigger
 {
 public:
@@ -218,7 +218,7 @@ protected:
     std::string const type;
 };
 
-// From cmangos: two hurt members are enough, in a group of any size. AoeInGroupTrigger is for many hurt members.
+/// From cmangos: two hurt members are enough, in a group of any size. AoeInGroupTrigger is for many hurt members.
 class MediumAoeHealTrigger : public Trigger
 {
 public:
@@ -227,7 +227,7 @@ public:
     bool IsActive() override;
 };
 
-// A large part of the group is hurt.
+/// A large part of the group is hurt.
 class AoeInGroupTrigger : public Trigger
 {
 public:

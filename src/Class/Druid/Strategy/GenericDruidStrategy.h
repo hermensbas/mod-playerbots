@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// What all druids do in a fight.
+/// What all druids do in a fight.
 class GenericDruidStrategy : public CombatStrategy
 {
 protected:
@@ -21,7 +21,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
-// A druid takes poison and curses away.
+/// A druid takes poison and curses away.
 class DruidCureStrategy : public Strategy
 {
 public:
@@ -31,7 +31,7 @@ public:
     std::string const getName() override { return "cure"; }
 };
 
-// A druid uses its strong spells in hard fights.
+/// A druid uses its strong spells in hard fights.
 class DruidBoostStrategy : public Strategy
 {
 public:
@@ -41,7 +41,7 @@ public:
     std::string const getName() override { return "boost"; }
 };
 
-// A druid takes enemies out of the fight.
+/// A druid takes enemies out of the fight.
 class DruidCcStrategy : public Strategy
 {
 public:
@@ -51,7 +51,7 @@ public:
     std::string const getName() override { return "cc"; }
 };
 
-// A healing druid also fights when nobody needs it.
+/// A healing druid also fights when nobody needs it.
 class DruidHealerDpsStrategy : public Strategy
 {
 public:
@@ -61,7 +61,7 @@ public:
     std::string const getName() override { return "healer dps"; }
 };
 
-// A druid against several enemies.
+/// A druid against several enemies.
 class DruidAoeStrategy : public Strategy
 {
 public:

@@ -13,7 +13,7 @@
 class PlayerbotAI;
 class Unit;
 
-// A member of the group that does not have this buff.
+/// A member of the group that does not have this buff.
 class PartyMemberWithoutAuraValue : public PartyMemberValue, public Qualified
 {
 public:

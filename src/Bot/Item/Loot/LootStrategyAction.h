@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The order "ll": what the bot loots, and what it leaves.
+/// The order "ll": what the bot loots, and what it leaves.
 class LootStrategyAction : public Action
 {
 public:

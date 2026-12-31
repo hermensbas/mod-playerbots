@@ -18,7 +18,7 @@
 #include "Playerbots.h"
 #include "TankPaladinStrategy.h"
 
-// The strategies of a paladin, by name.
+/// The strategies of a paladin, by name.
 class PaladinStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
@@ -43,7 +43,7 @@ private:
     static Strategy* healer_dps(PlayerbotAI* botAI) { return new PaladinHealerDpsStrategy(botAI); }
 };
 
-// Strategies of a paladin: only one of these at a time.
+/// Strategies of a paladin: only one of these at a time.
 class PaladinResistanceStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
@@ -68,7 +68,7 @@ private:
     static Strategy* bspeed(PlayerbotAI* botAI) { return new PaladinBuffSpeedStrategy(botAI); }
 };
 
-// Strategies of a paladin: only one of these at a time.
+/// Strategies of a paladin: only one of these at a time.
 class PaladinBuffStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
@@ -87,7 +87,7 @@ private:
     static Strategy* bkings(PlayerbotAI* botAI) { return new PaladinBuffStatsStrategy(botAI); }
 };
 
-// Strategies of a paladin: only one of these at a time.
+/// Strategies of a paladin: only one of these at a time.
 class PaladinCombatStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
@@ -109,7 +109,7 @@ private:
     static Strategy* offheal(PlayerbotAI* botAI) { return new OffhealRetPaladinStrategy(botAI); }
 };
 
-// The triggers of a paladin, by name.
+/// The triggers of a paladin, by name.
 class PaladinTriggerFactoryInternal : public NamedObjectContext<Trigger>
 {
 public:
@@ -213,7 +213,7 @@ private:
     static Trigger* blessing_needed(PlayerbotAI* botAI) { return new BlessingNeededTrigger(botAI); }
 };
 
-// The actions of a paladin, by name.
+/// The actions of a paladin, by name.
 class PaladinAiObjectContextInternal : public NamedObjectContext<Action>
 {
 public:

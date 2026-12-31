@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The bot signs a charter for a guild or an arena team.
+/// The bot signs a charter for a guild or an arena team.
 class PetitionSignAction : public Action
 {
 public:

@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The icon that the bot fights.
+/// The icon that the bot fights.
 class RtiValue : public ManualSetValue<std::string>
 {
 public:
@@ -21,7 +21,7 @@ public:
     bool Load(std::string const text) override;
 };
 
-// The icon that the bot takes out of the fight.
+/// The icon that the bot takes out of the fight.
 class RtiCcValue : public ManualSetValue<std::string>
 {
 public:

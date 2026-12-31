@@ -14,14 +14,14 @@
 
 #include "LlmText.h"
 
-// What goes to the server for AI chat, and how to read its answer.
+/// What goes to the server for AI chat, and how to read its answer.
 struct LlmQuestion
 {
     std::string json;
     LlmPatterns patterns;
 };
 
-// What came back from the server for AI chat.
+/// What came back from the server for AI chat.
 struct LlmAnswer
 {
     std::vector<std::string> messages;

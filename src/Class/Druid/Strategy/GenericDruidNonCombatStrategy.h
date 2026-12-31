@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// What a druid does outside of a fight.
+/// What a druid does outside of a fight.
 class GenericDruidNonCombatStrategy : public NonCombatStrategy
 {
 public:
@@ -21,7 +21,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
-// A druid gives its buffs to the group.
+/// A druid gives its buffs to the group.
 class GenericDruidBuffStrategy : public NonCombatStrategy
 {
 public:

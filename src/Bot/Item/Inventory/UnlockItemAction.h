@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// A rogue opens the locked boxes in its bags.
+/// A rogue opens the locked boxes in its bags.
 class UnlockItemAction : public Action
 {
 public:

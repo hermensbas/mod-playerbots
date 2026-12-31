@@ -12,14 +12,14 @@
 
 class PlayerbotAI;
 
-// The enemy casts something that Kick can stop.
+/// The enemy casts something that Kick can stop.
 class KickInterruptSpellTrigger : public InterruptSpellTrigger
 {
 public:
     KickInterruptSpellTrigger(PlayerbotAI* botAI) : InterruptSpellTrigger(botAI, "kick") {}
 };
 
-// Take the weapon of the enemy that hits the rogue.
+/// Take the weapon of the enemy that hits the rogue.
 class DismantleTrigger : public DebuffTrigger
 {
 public:
@@ -27,14 +27,14 @@ public:
     bool IsActive() override;
 };
 
-// From cmangos: harmful magic on the rogue.
+/// From cmangos: harmful magic on the rogue.
 class CloakOfShadowsTrigger : public NeedCureTrigger
 {
 public:
     CloakOfShadowsTrigger(PlayerbotAI* botAI) : NeedCureTrigger(botAI, "cloak of shadows", DISPEL_MAGIC) {}
 };
 
-// Slice and Dice ends soon, and the enemy lives long enough for it.
+/// Slice and Dice ends soon, and the enemy lives long enough for it.
 class SliceAndDiceTrigger : public BuffTrigger
 {
 public:
@@ -45,7 +45,7 @@ public:
 
 constexpr int32 HFB_REFRESH_EARLY_MS = 5 * IN_MILLISECONDS;
 
-// The bot does not have Hunger for Blood, or it ends soon.
+/// The bot does not have Hunger for Blood, or it ends soon.
 class HungerForBloodTrigger : public BuffTrigger
 {
 public:
@@ -55,7 +55,7 @@ public:
     }
 };
 
-// Hunger for Blood ends soon, and needs a bleeding enemy.
+/// Hunger for Blood ends soon, and needs a bleeding enemy.
 class RuptureForHungerTrigger : public Trigger
 {
 public:
@@ -63,7 +63,7 @@ public:
     bool IsActive() override;
 };
 
-// The fight is hard enough for Adrenaline Rush.
+/// The fight is hard enough for Adrenaline Rush.
 class AdrenalineRushTrigger : public BoostTrigger
 {
 public:
@@ -72,14 +72,14 @@ public:
     // bool isPossible();
 };
 
-// The fight is hard enough for Blade Flurry.
+/// The fight is hard enough for Blade Flurry.
 class BladeFlurryTrigger : public BoostTrigger
 {
 public:
     BladeFlurryTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "blade flurry") {}
 };
 
-// Not before there is energy for Ambush, and an enemy to use it on.
+/// Not before there is energy for Ambush, and an enemy to use it on.
 class ShadowDanceTrigger : public BoostTrigger
 {
 public:
@@ -87,7 +87,7 @@ public:
     bool IsActive() override;
 };
 
-// Its combo points are lost after 20 seconds, so only close to the enemy.
+/// Its combo points are lost after 20 seconds, so only close to the enemy.
 class PremeditationTrigger : public SpellCanBeCastTrigger
 {
 public:
@@ -95,7 +95,7 @@ public:
     bool IsActive() override;
 };
 
-// Makes Evasion and Vanish ready again.
+/// Makes Evasion and Vanish ready again.
 class PreparationTrigger : public Trigger
 {
 public:
@@ -103,7 +103,7 @@ public:
     bool IsActive() override;
 };
 
-// Stuns for an enemy player that can still act.
+/// Stuns for an enemy player that can still act.
 class StunPlayerTrigger : public SpellCanBeCastTrigger
 {
 public:
@@ -118,14 +118,14 @@ private:
     uint8 _comboPoints;
 };
 
-// The bot can use Riposte now.
+/// The bot can use Riposte now.
 class RiposteAvailableTrigger : public SpellCanBeCastTrigger
 {
 public:
     RiposteAvailableTrigger(PlayerbotAI* botAI) : SpellCanBeCastTrigger(botAI, "riposte") {}
 };
 
-// In a group: the enemy has neither Expose Armor nor Sunder Armor.
+/// In a group: the enemy has neither Expose Armor nor Sunder Armor.
 class ExposeArmorTrigger : public DebuffTrigger
 {
 public:
@@ -133,21 +133,21 @@ public:
     virtual bool IsActive() override;
 };
 
-// A healer of the enemy casts something that Kick can stop.
+/// A healer of the enemy casts something that Kick can stop.
 class KickInterruptEnemyHealerSpellTrigger : public InterruptEnemyHealerTrigger
 {
 public:
     KickInterruptEnemyHealerSpellTrigger(PlayerbotAI* botAI) : InterruptEnemyHealerTrigger(botAI, "kick") {}
 };
 
-// The bot does not have Stealth.
+/// The bot does not have Stealth.
 class NoStealthTrigger : public HasNoAuraTrigger
 {
 public:
     NoStealthTrigger(PlayerbotAI* botAI) : HasNoAuraTrigger(botAI, "stealth") {}
 };
 
-// The rogue hides for nothing, and should stop with it.
+/// The rogue hides for nothing, and should stop with it.
 class UnstealthTrigger : public BuffTrigger
 {
 public:
@@ -156,7 +156,7 @@ public:
     bool IsActive() override;
 };
 
-// An enemy is near, and the rogue can hide.
+/// An enemy is near, and the rogue can hide.
 class StealthTrigger : public Trigger
 {
 public:
@@ -165,7 +165,7 @@ public:
     bool IsActive() override;
 };
 
-// An enemy that the rogue cannot reach: a player, or a creature that flees.
+/// An enemy that the rogue cannot reach: a player, or a creature that flees.
 class DeadlyThrowTrigger : public SpellCanBeCastTrigger
 {
 public:
@@ -174,8 +174,8 @@ public:
     bool IsActive() override;
 };
 
-// What it is good for depends on the poison of the off hand. Anesthetic Poison ends a rage. Any other one that lasts is
-// renewed before it runs out, and an enemy player gets it at once.
+/// What it is good for depends on the poison of the off hand. Anesthetic Poison ends a rage. Any other one that lasts
+/// is renewed before it runs out, and an enemy player gets it at once.
 class ShivTrigger : public SpellCanBeCastTrigger
 {
 public:
@@ -184,7 +184,7 @@ public:
     bool IsActive() override;
 };
 
-// Hurt, and with two enemies at the bot.
+/// Hurt, and with two enemies at the bot.
 class GougeOnAttackerTrigger : public Trigger
 {
 public:
@@ -193,7 +193,7 @@ public:
     bool IsActive() override;
 };
 
-// There is an enemy for Sap.
+/// There is an enemy for Sap.
 class SapTrigger : public HasCcTargetTrigger
 {
 public:
@@ -202,7 +202,7 @@ public:
     bool IsPossible();
 };
 
-// The enemy is far away, and the rogue runs to it.
+/// The enemy is far away, and the rogue runs to it.
 class SprintTrigger : public BuffTrigger
 {
 public:
@@ -212,7 +212,7 @@ public:
     bool IsActive() override;
 };
 
-// There is no poison on the weapon in the main hand.
+/// There is no poison on the weapon in the main hand.
 class MainHandWeaponNoEnchantTrigger : public BuffTrigger
 {
 public:
@@ -220,7 +220,7 @@ public:
     virtual bool IsActive();
 };
 
-// There is no poison on the weapon in the off hand, or the wrong one.
+/// There is no poison on the weapon in the off hand, or the wrong one.
 class OffHandWeaponNoEnchantTrigger : public BuffTrigger
 {
 public:

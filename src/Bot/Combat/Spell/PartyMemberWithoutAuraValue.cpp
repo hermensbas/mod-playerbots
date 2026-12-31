@@ -11,7 +11,7 @@
 
 extern std::vector<std::string> split(std::string const s, char delim);
 
-// Is this a member that does not have the buff, and can get it?
+/// Is this a member that does not have the buff, and can get it?
 class PlayerWithoutAuraPredicate : public FindPlayerPredicate, public PlayerbotAIAware
 {
 public:

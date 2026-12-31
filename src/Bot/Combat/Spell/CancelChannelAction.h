@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// Ends a spell that goes on for some time.
+/// Ends a spell that goes on for some time.
 class CancelChannelAction : public Action
 {
 public:

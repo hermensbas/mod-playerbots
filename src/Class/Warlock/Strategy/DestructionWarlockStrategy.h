@@ -12,7 +12,7 @@
 
 class PlayerbotAI;
 
-// A destruction warlock: fire.
+/// A destruction warlock: fire.
 class DestructionWarlockStrategy : public GenericWarlockStrategy
 {
 public:

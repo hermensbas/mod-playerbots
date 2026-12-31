@@ -64,7 +64,7 @@
 #include <set>
 #include <utility>
 
-// A character with its class and race.
+/// A character with its class and race.
 struct GuidClassRaceInfo
 {
     ObjectGuid::LowType guid;
@@ -80,8 +80,8 @@ bool HasStartLevel(Player const* bot)
     return bot->GetLevel() < 3 || (bot->GetLevel() < 56 && bot->getClass() == CLASS_DEATH_KNIGHT);
 }
 
-// The groups and guilds of the players who are online. From cmangos (the login criteria "group" and "guild"): their
-// bots come in first.
+/// The groups and guilds of the players who are online. From cmangos (the login criteria "group" and "guild"): their
+/// bots come in first.
 class PlayerCircles
 {
 public:

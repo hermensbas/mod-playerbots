@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The bot tells its player a fixed text.
+/// The bot tells its player a fixed text.
 class TellMasterAction : public Action
 {
 public:
@@ -23,7 +23,7 @@ private:
     std::string const text;
 };
 
-// The bot asks its player to wait.
+/// The bot asks its player to wait.
 class OutOfReactRangeAction : public MovementAction
 {
 public:

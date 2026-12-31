@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// A world bot says in a channel what it would like to do.
+/// A world bot says in a channel what it would like to do.
 class SuggestWhatToDoAction : public InventoryAction
 {
 public:
@@ -34,7 +34,7 @@ protected:
     std::vector<uint32> GetIncompletedQuests();
 };
 
-// A world bot offers goods in a channel.
+/// A world bot offers goods in a channel.
 class SuggestTradeAction : public SuggestWhatToDoAction
 {
 public:
@@ -43,7 +43,7 @@ public:
     bool isUseful() override;
 };
 
-// A world bot looks for a group for a dungeon of its level.
+/// A world bot looks for a group for a dungeon of its level.
 class SuggestDungeonAction : public SuggestWhatToDoAction
 {
 public:

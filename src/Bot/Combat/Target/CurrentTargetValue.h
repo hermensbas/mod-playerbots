@@ -12,7 +12,7 @@
 class PlayerbotAI;
 class Unit;
 
-// The enemy that the bot fights now.
+/// The enemy that the bot fights now.
 class CurrentTargetValue : public UnitManualSetValue
 {
 public:

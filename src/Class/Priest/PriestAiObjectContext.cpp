@@ -16,7 +16,7 @@
 #include "PullStrategy.h"
 #include "ShadowPriestStrategy.h"
 
-// The strategies of a priest, by name.
+/// The strategies of a priest, by name.
 class PriestStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
@@ -49,7 +49,7 @@ private:
     static Strategy* healer_dps(PlayerbotAI* botAI) { return new PriestHealerDpsStrategy(botAI); }
 };
 
-// Strategies of a priest: only one of these at a time.
+/// Strategies of a priest: only one of these at a time.
 class PriestCombatStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
@@ -71,7 +71,7 @@ private:
     static Strategy* holy_heal(PlayerbotAI* botAI) { return new HolyHealPriestStrategy(botAI); }
 };
 
-// The triggers of a priest, by name.
+/// The triggers of a priest, by name.
 class PriestTriggerFactoryInternal : public NamedObjectContext<Trigger>
 {
 public:
@@ -151,7 +151,7 @@ private:
     static Trigger* mind_sear_channel_check(PlayerbotAI* botAI) { return new MindSearChannelCheckTrigger(botAI); }
 };
 
-// The actions of a priest, by name.
+/// The actions of a priest, by name.
 class PriestAiObjectContextInternal : public NamedObjectContext<Action>
 {
 public:

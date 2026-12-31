@@ -12,7 +12,7 @@
 
 class PlayerbotAI;
 
-// The number of a spell that the bot knows, by its name or link: the best rank.
+/// The number of a spell that the bot knows, by its name or link: the best rank.
 class SpellIdValue : public CalculatedValue<uint32>, public Qualified
 {
 public:
@@ -21,7 +21,7 @@ public:
     uint32 Calculate() override;
 };
 
-// The number of a spell of the vehicle, by its name.
+/// The number of a spell of the vehicle, by its name.
 class VehicleSpellIdValue : public CalculatedValue<uint32>, public Qualified
 {
 public:

@@ -9,7 +9,7 @@
 
 #include "GenericTriggers.h"
 
-// The search for a place next to the player costs some time, so not on every tick.
+/// The search for a place next to the player costs some time, so not on every tick.
 class CanJoinFishingTrigger : public Trigger
 {
 public:
@@ -17,7 +17,7 @@ public:
     bool IsActive() override;
 };
 
-// The bot can fish at this place.
+/// The bot can fish at this place.
 class CanFishTrigger : public Trigger
 {
 public:
@@ -25,7 +25,7 @@ public:
     bool IsActive() override;
 };
 
-// The line of the bot is in the water.
+/// The line of the bot is in the water.
 class CanOpenFishingBobberTrigger : public Trigger
 {
 public:
@@ -33,7 +33,7 @@ public:
     bool IsActive() override;
 };
 
-// The bot has finished, and still holds its fishing pole.
+/// The bot has finished, and still holds its fishing pole.
 class DoneFishingTrigger : public Trigger
 {
 public:

@@ -12,7 +12,7 @@
 
 class PlayerbotAI;
 
-// What all hunters do in a fight.
+/// What all hunters do in a fight.
 class GenericHunterStrategy : public CombatStrategy
 {
 public:
@@ -23,7 +23,7 @@ public:
     uint32 GetType() const override { return CombatStrategy::GetType() | STRATEGY_TYPE_RANGED | STRATEGY_TYPE_DPS; }
 };
 
-// A hunter against several enemies.
+/// A hunter against several enemies.
 class AoEHunterStrategy : public CombatStrategy
 {
 public:
@@ -33,7 +33,7 @@ public:
     std::string const getName() override { return "aoe"; }
 };
 
-// A hunter takes enemies out of the fight.
+/// A hunter takes enemies out of the fight.
 class HunterCcStrategy : public Strategy
 {
 public:
@@ -43,7 +43,7 @@ public:
     std::string const getName() override { return "cc"; }
 };
 
-// A hunter runs to its enemy to put a trap under it.
+/// A hunter runs to its enemy to put a trap under it.
 class HunterTrapWeaveStrategy : public Strategy
 {
 public:

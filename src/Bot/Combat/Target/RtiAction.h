@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The order "rti": which icon the bot fights, or takes out of the fight.
+/// The order "rti": which icon the bot fights, or takes out of the fight.
 class RtiAction : public Action
 {
 public:
@@ -23,7 +23,7 @@ private:
     void AppendRti(std::ostringstream& out, std::string const type);
 };
 
-// Puts an icon on the enemy with the least health.
+/// Puts an icon on the enemy with the least health.
 class MarkRtiAction : public Action
 {
 public:

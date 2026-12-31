@@ -11,8 +11,8 @@
 
 class PlayerbotAI;
 
-// The default strategies. "reset botAI" (full) also deletes all that the player told the bot. "reset ai soft" puts it
-// on top again, for a bot with a player.
+/// The default strategies. "reset botAI" (full) also deletes all that the player told the bot. "reset ai soft" puts it
+/// on top again, for a bot with a player.
 class ResetAiAction : public Action
 {
 public:
@@ -29,7 +29,7 @@ private:
     bool const _isFull;
 };
 
-// Drops what the bot does now, so it chooses again. Its strategies and settings stay (cmangos ResetAction).
+/// Drops what the bot does now, so it chooses again. Its strategies and settings stay (cmangos ResetAction).
 class ResetAction : public Action
 {
 public:

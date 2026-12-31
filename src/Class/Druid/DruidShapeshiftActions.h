@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The bot becomes a bear, when it does not know Dire Bear Form.
+/// The bot becomes a bear, when it does not know Dire Bear Form.
 class CastBearFormAction : public CastBuffSpellAction
 {
 public:
@@ -21,7 +21,7 @@ public:
     bool isPossible() override;
 };
 
-// The bot becomes a dire bear, or else a bear.
+/// The bot becomes a dire bear, or else a bear.
 class CastDireBearFormAction : public CastBuffSpellAction
 {
 public:
@@ -30,14 +30,14 @@ public:
     std::vector<NextAction> getAlternatives() override;
 };
 
-// The bot casts Cat Form on itself.
+/// The bot casts Cat Form on itself.
 class CastCatFormAction : public CastBuffSpellAction
 {
 public:
     CastCatFormAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "cat form") {}
 };
 
-// The bot becomes a tree.
+/// The bot becomes a tree.
 class CastTreeFormAction : public CastBuffSpellAction
 {
 public:
@@ -46,21 +46,21 @@ public:
     bool isUseful() override;
 };
 
-// The bot casts Moonkin Form on itself.
+/// The bot casts Moonkin Form on itself.
 class CastMoonkinFormAction : public CastBuffSpellAction
 {
 public:
     CastMoonkinFormAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "moonkin form") {}
 };
 
-// The bot casts Aquatic Form on itself.
+/// The bot casts Aquatic Form on itself.
 class CastAquaticFormAction : public CastBuffSpellAction
 {
 public:
     CastAquaticFormAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "aquatic form") {}
 };
 
-// The bot becomes a cheetah: before it can ride, or with a flag.
+/// The bot becomes a cheetah: before it can ride, or with a flag.
 class CastTravelFormAction : public CastBuffSpellAction
 {
 public:
@@ -69,7 +69,7 @@ public:
     bool isUseful() override;
 };
 
-// The bot goes back to its own body, to cast spells.
+/// The bot goes back to its own body, to cast spells.
 class CastCasterFormAction : public CastBuffSpellAction
 {
 public:
@@ -80,7 +80,7 @@ public:
     bool isPossible() override { return true; }
 };
 
-// The base for leaving one form.
+/// The base for leaving one form.
 class CastCancelDruidAction : public CastBuffSpellAction
 {
 public:
@@ -98,7 +98,7 @@ private:
     uint32 auraId;
 };
 
-// The bot leaves this form: tree of life.
+/// The bot leaves this form: tree of life.
 class CastCancelTreeFormAction : public CastCancelDruidAction
 {
 public:
@@ -108,7 +108,7 @@ public:
     }
 };
 
-// The bot leaves this form: travel form.
+/// The bot leaves this form: travel form.
 class CastCancelTravelFormAction : public CastCancelDruidAction
 {
 public:
@@ -118,7 +118,7 @@ public:
     }
 };
 
-// The bot leaves this form: bear form.
+/// The bot leaves this form: bear form.
 class CastCancelBearFormAction : public CastCancelDruidAction
 {
 public:
@@ -127,7 +127,7 @@ public:
     }
 };
 
-// The bot leaves this form: dire bear form.
+/// The bot leaves this form: dire bear form.
 class CastCancelDireBearFormAction : public CastCancelDruidAction
 {
 public:
@@ -137,14 +137,14 @@ public:
     }
 };
 
-// The bot leaves this form: cat form.
+/// The bot leaves this form: cat form.
 class CastCancelCatFormAction : public CastCancelDruidAction
 {
 public:
     CastCancelCatFormAction(PlayerbotAI* botAI) : CastCancelDruidAction(botAI, "cancel cat form", "cat form", 768) {}
 };
 
-// The bot leaves this form: moonkin form.
+/// The bot leaves this form: moonkin form.
 class CastCancelMoonkinFormAction : public CastCancelDruidAction
 {
 public:
@@ -154,7 +154,7 @@ public:
     }
 };
 
-// The bot leaves this form: aquatic form.
+/// The bot leaves this form: aquatic form.
 class CastCancelAquaticFormAction : public CastCancelDruidAction
 {
 public:

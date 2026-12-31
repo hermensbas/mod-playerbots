@@ -13,7 +13,7 @@ class FindItemVisitor;
 class PlayerbotAI;
 struct ItemTemplate;
 
-// The order "destroy": the bot destroys items.
+/// The order "destroy": the bot destroys items.
 class DestroyItemAction : public InventoryAction
 {
 public:
@@ -26,7 +26,7 @@ protected:
     void DestroyItem(FindItemVisitor* visitor);
 };
 
-// With full bags the bot destroys what it needs least.
+/// With full bags the bot destroys what it needs least.
 class SmartDestroyItemAction : public DestroyItemAction
 {
 public:

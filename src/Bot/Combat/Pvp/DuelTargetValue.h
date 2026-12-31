@@ -12,7 +12,7 @@
 class PlayerbotAI;
 class Unit;
 
-// The opponent of the bot in a duel.
+/// The opponent of the bot in a duel.
 class DuelTargetValue : public TargetValue
 {
 public:

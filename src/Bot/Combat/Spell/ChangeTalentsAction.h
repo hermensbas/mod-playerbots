@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The order "talents": shows, chooses and switches the talents.
+/// The order "talents": shows, chooses and switches the talents.
 class ChangeTalentsAction : public Action
 {
 public:

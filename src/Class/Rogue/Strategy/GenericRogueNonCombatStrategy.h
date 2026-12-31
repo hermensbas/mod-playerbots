@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// What a rogue does outside of a fight.
+/// What a rogue does outside of a fight.
 class GenericRogueNonCombatStrategy : public NonCombatStrategy
 {
 public:

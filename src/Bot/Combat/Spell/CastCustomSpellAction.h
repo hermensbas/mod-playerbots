@@ -13,7 +13,7 @@ class PlayerbotAI;
 class SpellInfo;
 class WorldObject;
 
-// Also in an own strategy: "cast::fireball" (cmangos).
+/// Also in an own strategy: "cast::fireball" (cmangos).
 class CastCustomSpellAction : public InventoryAction, public Qualified
 {
 public:
@@ -33,7 +33,7 @@ private:
     bool SummonMember(std::string name);
 };
 
-// The order "castnc": casts a spell, only outside of a fight.
+/// The order "castnc": casts a spell, only outside of a fight.
 class CastCustomNcSpellAction : public CastCustomSpellAction
 {
 public:
@@ -46,7 +46,7 @@ public:
     std::string const castString(WorldObject* target) override;
 };
 
-// Disenchants an item that the bot does not need.
+/// Disenchants an item that the bot does not need.
 class DisEnchantRandomItemAction : public CastCustomSpellAction
 {
 public:
@@ -56,7 +56,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// Puts a better enchantment on something that the bot wears (from cmangos).
+/// Puts a better enchantment on something that the bot wears (from cmangos).
 class EnchantRandomItemAction : public Action
 {
 public:

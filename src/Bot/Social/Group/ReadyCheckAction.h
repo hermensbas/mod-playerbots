@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The bot answers a ready check, and says what it lacks.
+/// The bot answers a ready check, and says what it lacks.
 class ReadyCheckAction : public InventoryAction
 {
 public:
@@ -24,7 +24,7 @@ protected:
     void ReportReadinessToMaster();
 };
 
-// At the end of a ready check the bot says what it lacks.
+/// At the end of a ready check the bot says what it lacks.
 class FinishReadyCheckAction : public ReadyCheckAction
 {
 public:
@@ -33,7 +33,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// The bot renews all its buffs.
+/// The bot renews all its buffs.
 class ForceRebuffAction : public Action
 {
 public:
@@ -42,7 +42,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// The bot says that it is ready, after it has renewed its buffs.
+/// The bot says that it is ready, after it has renewed its buffs.
 class ReadyReplyAction : public Action
 {
 public:

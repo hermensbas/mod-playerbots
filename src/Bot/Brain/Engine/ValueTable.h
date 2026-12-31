@@ -14,8 +14,8 @@
 #include <utility>
 #include <vector>
 
-// Finds a value of a bot by a hash of its name, its parameter and its type. A bot does this hundreds of times each time
-// that it thinks. The name itself is only needed the first time.
+/// Finds a value of a bot by a hash of its name, its parameter and its type. A bot does this hundreds of times each
+/// time that it thinks. The name itself is only needed the first time.
 class ValueTable
 {
 public:

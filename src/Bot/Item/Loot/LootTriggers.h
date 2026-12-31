@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// There is something to loot near the bot.
+/// There is something to loot near the bot.
 class LootAvailableTrigger : public Trigger
 {
 public:
@@ -20,7 +20,7 @@ public:
     bool IsActive() override;
 };
 
-// The bot is too far away from what it wants to loot.
+/// The bot is too far away from what it wants to loot.
 class FarFromCurrentLootTrigger : public Trigger
 {
 public:
@@ -29,7 +29,7 @@ public:
     bool IsActive() override;
 };
 
-// The bot stands near enough to loot.
+/// The bot stands near enough to loot.
 class CanLootTrigger : public Trigger
 {
 public:

@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The base for starting a fight with somebody.
+/// The base for starting a fight with somebody.
 class AttackAction : public MovementAction
 {
 public:
@@ -28,7 +28,7 @@ protected:
     bool Attack(Unit* target, bool with_pet = true);
 };
 
-// The order "attack": the bot fights the target of the player.
+/// The order "attack": the bot fights the target of the player.
 class AttackMyTargetAction : public AttackAction
 {
 public:
@@ -40,7 +40,7 @@ public:
     bool ShouldReactionInterruptCast() const override;
 };
 
-// The bot fights its opponent in a duel.
+/// The bot fights its opponent in a duel.
 class AttackDuelOpponentAction : public AttackAction
 {
 public:
@@ -54,7 +54,7 @@ public:
     bool isUseful() override;
 };
 
-// The bot strikes its enemy with its weapon.
+/// The bot strikes its enemy with its weapon.
 class MeleeAction : public AttackAction
 {
 public:

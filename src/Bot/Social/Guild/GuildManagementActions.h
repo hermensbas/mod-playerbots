@@ -17,7 +17,7 @@ class Player;
 class PlayerbotAI;
 class WorldPacket;
 
-// The base for what a bot with the right to it does with members of its guild.
+/// The base for what a bot with the right to it does with members of its guild.
 class GuidManageAction : public Action
 {
 public:
@@ -41,7 +41,7 @@ protected:
     uint16 opcode;
 };
 
-// The bot invites a player into its guild.
+/// The bot invites a player into its guild.
 class GuildInviteAction : public GuidManageAction
 {
 public:
@@ -57,7 +57,7 @@ protected:
     bool MayAsk(Player* player) override;
 };
 
-// The bot gives a member a higher rank.
+/// The bot gives a member a higher rank.
 class GuildPromoteAction : public GuidManageAction
 {
 public:
@@ -72,7 +72,7 @@ protected:
     bool PlayerIsValid(Player* member) override;
 };
 
-// The bot gives a member a lower rank.
+/// The bot gives a member a lower rank.
 class GuildDemoteAction : public GuidManageAction
 {
 public:
@@ -87,7 +87,7 @@ protected:
     bool PlayerIsValid(Player* member) override;
 };
 
-// The bot throws a member out of its guild.
+/// The bot throws a member out of its guild.
 class GuildRemoveAction : public GuidManageAction
 {
 public:
@@ -102,7 +102,7 @@ protected:
     bool PlayerIsValid(Player* member) override;
 };
 
-// The player who gives the order invites the bot to the own guild.
+/// The player who gives the order invites the bot to the own guild.
 class GuildJoinAction : public GuidManageAction
 {
 public:
@@ -112,7 +112,7 @@ public:
     bool isUseful() override;
 };
 
-// Hands the lead of the guild over.
+/// Hands the lead of the guild over.
 class GuildLeaderAction : public GuidManageAction
 {
 public:
@@ -124,7 +124,7 @@ protected:
     bool PlayerIsValid(Player* member) override;
 };
 
-// The bot invites players near it, and changes the ranks of members.
+/// The bot invites players near it, and changes the ranks of members.
 class GuildManageNearbyAction : public Action
 {
 public:
@@ -141,7 +141,7 @@ private:
     std::deque<std::string> _lines;
 };
 
-// The bot leaves its guild.
+/// The bot leaves its guild.
 class GuildLeaveAction : public Action
 {
 public:

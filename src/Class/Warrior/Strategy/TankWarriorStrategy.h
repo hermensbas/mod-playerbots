@@ -12,7 +12,7 @@
 
 class PlayerbotAI;
 
-// A protection warrior: the tank.
+/// A protection warrior: the tank.
 class TankWarriorStrategy : public GenericWarriorStrategy
 {
 public:

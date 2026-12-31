@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The bot says whom it attacks.
+/// The bot says whom it attacks.
 class TellTargetAction : public Action
 {
 public:
@@ -20,7 +20,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// Shows who attacks the bot and its group.
+/// Shows who attacks the bot and its group.
 class TellAttackersAction : public Action
 {
 public:

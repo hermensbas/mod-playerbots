@@ -16,7 +16,7 @@
 
 class PlayerbotAI;
 
-// The middle of the place where most enemies stand together.
+/// The middle of the place where most enemies stand together.
 class AoePositionValue : public CalculatedValue<WorldLocation>
 {
 public:
@@ -25,7 +25,7 @@ public:
     WorldLocation Calculate() override;
 };
 
-// How many enemies stand together.
+/// How many enemies stand together.
 class AoeCountValue : public CalculatedValue<uint8>
 {
 public:
@@ -34,7 +34,7 @@ public:
     uint8 Calculate() override;
 };
 
-// Whether the bot stands in a harmful spell on the ground.
+/// Whether the bot stands in a harmful spell on the ground.
 class HasAreaDebuffValue : public BoolCalculatedValue, public Qualified
 {
 public:
@@ -49,7 +49,7 @@ public:
     virtual bool Calculate();
 };
 
-// The harmful spell on the ground in which the bot stands.
+/// The harmful spell on the ground in which the bot stands.
 class AreaDebuffValue : public CalculatedValue<Aura*>
 {
 public:
@@ -58,14 +58,14 @@ public:
     Aura* Calculate() override;
 };
 
-// A place that hurts the bot when it stands nearer to the middle than `range`.
+/// A place that hurts the bot when it stands nearer to the middle than `range`.
 struct Hazard
 {
     Position middle;
     float range;
 };
 
-// The hostile area spells around the bot. The name is from cmangos. There the scripts of two raids fill the list.
+/// The hostile area spells around the bot. The name is from cmangos. There the scripts of two raids fill the list.
 class HazardsValue : public CalculatedValue<std::vector<Hazard>>
 {
 public:
@@ -74,7 +74,7 @@ public:
     std::vector<Hazard> Calculate() override;
 };
 
-// A spell of an enemy that hits everybody around it when its cast ends.
+/// A spell of an enemy that hits everybody around it when its cast ends.
 struct RingCast
 {
     ObjectGuid caster;
@@ -83,9 +83,9 @@ struct RingCast
     float range{0.0f};
 };
 
-// The one that the bot stands in, or just beside. From cmangos, which has this rule for two bosses (Shade of Aran,
-// Baron Geddon). Here for all enemies in a dungeon or raid, for healers and bots that fight from afar. Where we have a
-// script, it knows better what to do at a boss: some hide behind a pillar, or go at another moment.
+/// The one that the bot stands in, or just beside. From cmangos, which has this rule for two bosses (Shade of Aran,
+/// Baron Geddon). Here for all enemies in a dungeon or raid, for healers and bots that fight from afar. Where we have a
+/// script, it knows better what to do at a boss: some hide behind a pillar, or go at another moment.
 class RingCastValue : public CalculatedValue<RingCast>
 {
 public:

@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The bot tells its group about things to gather near it.
+/// The bot tells its group about things to gather near it.
 class RevealGatheringItemAction : public Action
 {
 public:

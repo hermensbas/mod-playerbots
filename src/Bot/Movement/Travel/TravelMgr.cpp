@@ -37,7 +37,7 @@
 
 // Navigation data
 
-// A capital city and its side.
+/// A capital city and its side.
 struct Capital
 {
     uint32 zoneId;

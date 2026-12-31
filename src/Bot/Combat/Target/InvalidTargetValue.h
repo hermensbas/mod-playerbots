@@ -13,7 +13,7 @@
 class PlayerbotAI;
 class Unit;
 
-// Whether the bot should not fight this enemy any more.
+/// Whether the bot should not fight this enemy any more.
 class InvalidTargetValue : public BoolCalculatedValue, public Qualified
 {
 public:

@@ -12,7 +12,7 @@
 
 class Player;
 
-// Why an action runs: a trigger, an order with its text and player, or a packet.
+/// Why an action runs: a trigger, an order with its text and player, or a packet.
 class Event
 {
 public:

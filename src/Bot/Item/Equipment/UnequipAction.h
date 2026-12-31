@@ -13,7 +13,7 @@ class FindItemVisitor;
 class Item;
 class PlayerbotAI;
 
-// The order "ue": the bot takes something off.
+/// The order "ue": the bot takes something off.
 class UnequipAction : public InventoryAction
 {
 public:

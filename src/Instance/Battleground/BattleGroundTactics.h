@@ -61,14 +61,14 @@ enum EYBotStrategy : uint8
     EY_STRATEGY_MAX = 4
 };
 
-// The plan of each side in one battleground.
+/// The plan of each side in one battleground.
 struct BGStrategyData
 {
     uint8 allianceStrategy = 0;
     uint8 hordeStrategy = 0;
 };
 
-// A place in Alterac Valley, and how far around it the bots stand.
+/// A place in Alterac Valley, and how far around it the bots stand.
 struct AVNodePositionData
 {
     Position pos;
@@ -100,7 +100,7 @@ extern std::vector<BattleBotPath*> const vPaths_AV;
 extern std::vector<BattleBotPath*> const vPaths_EY;
 extern std::vector<BattleBotPath*> const vPaths_IC;
 
-// What bots do in battlegrounds: where to go, whom to help, what to take.
+/// What bots do in battlegrounds: where to go, whom to help, what to take.
 class BGTactics : public MovementAction
 {
 public:
@@ -215,7 +215,7 @@ protected:
     bool& _wsgCarrying;
 };
 
-// Warsong Gulch: the bot looks again what it should do.
+/// Warsong Gulch: the bot looks again what it should do.
 class WsgObjectiveRefreshAction : public BGTactics
 {
 public:
@@ -224,7 +224,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// Warsong Gulch: the bot stays with the carrier of its own flag.
+/// Warsong Gulch: the bot stays with the carrier of its own flag.
 class WsgEscortFollowAction : public BGTactics
 {
 public:
@@ -237,7 +237,7 @@ private:
     bool _hasEscortIndex = false;
 };
 
-// Warsong Gulch: the bot goes on along its way.
+/// Warsong Gulch: the bot goes on along its way.
 class WsgObjectiveRouteAction : public BGTactics
 {
 public:
@@ -246,7 +246,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// Warsong Gulch, when there is no way: the bot goes nearer to its goal.
+/// Warsong Gulch, when there is no way: the bot goes nearer to its goal.
 class WsgObjectiveApproachAction : public WsgObjectiveRouteAction
 {
 public:
@@ -255,7 +255,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// Warsong Gulch, when there is no way: the bot takes one of the fixed paths.
+/// Warsong Gulch, when there is no way: the bot takes one of the fixed paths.
 class WsgObjectiveCorridorAction : public WsgObjectiveRouteAction
 {
 public:
@@ -264,7 +264,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// Warsong Gulch, when there is no way: the bot goes straight to its goal.
+/// Warsong Gulch, when there is no way: the bot goes straight to its goal.
 class WsgObjectiveDirectAction : public WsgObjectiveRouteAction
 {
 public:
@@ -273,7 +273,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// Warsong Gulch: the bot helps against the enemy that its team fights.
+/// Warsong Gulch: the bot helps against the enemy that its team fights.
 class WsgSupportAttackAction : public AttackAction
 {
 public:
@@ -282,7 +282,7 @@ public:
     bool isUseful() override;
 };
 
-// Warsong Gulch: the bot leaves its enemy, and goes back to the carrier.
+/// Warsong Gulch: the bot leaves its enemy, and goes back to the carrier.
 class WsgRegroupAction : public DropTargetAction
 {
 public:
@@ -291,7 +291,7 @@ public:
     bool isUseful() override;
 };
 
-// What bots do in an arena.
+/// What bots do in an arena.
 class ArenaTactics : public MovementAction
 {
 public:

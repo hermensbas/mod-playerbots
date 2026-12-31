@@ -18,7 +18,7 @@ bool CannotFollow(Unit* target);
 // The target of the bot or one of its attackers.
 bool IsEnemyWithin(PlayerbotAI* botAI, float distance);
 
-// The enemy is too near for a spell, and the bot can win some distance.
+/// The enemy is too near for a spell, and the bot can win some distance.
 class EnemyTooCloseForSpellTrigger : public Trigger
 {
 public:
@@ -27,7 +27,7 @@ public:
     bool IsActive() override;
 };
 
-// The enemy is too near for a bow or a gun.
+/// The enemy is too near for a bow or a gun.
 class EnemyTooCloseForAutoShotTrigger : public Trigger
 {
 public:
@@ -36,7 +36,7 @@ public:
     bool IsActive() override;
 };
 
-// The enemy is very near.
+/// The enemy is very near.
 class EnemyIsCloseTrigger : public Trigger
 {
 public:
@@ -45,7 +45,7 @@ public:
     bool IsActive() override;
 };
 
-// The enemy is not farther away than this.
+/// The enemy is not farther away than this.
 class EnemyInRangeTrigger : public Trigger
 {
 public:
@@ -60,7 +60,7 @@ private:
     float distance;
 };
 
-// An enemy player that can still move is this close: one that attacks the bot, or also the one that the bot fights.
+/// An enemy player that can still move is this close: one that attacks the bot, or also the one that the bot fights.
 class CloseEnemyPlayerTrigger : public Trigger
 {
 public:
@@ -76,7 +76,7 @@ private:
     bool onlyAttackers;
 };
 
-// The enemy is near enough to strike it.
+/// The enemy is near enough to strike it.
 class EnemyWithinMeleeTrigger : public Trigger
 {
 public:
@@ -85,7 +85,7 @@ public:
     bool IsActive() override;
 };
 
-// Somebody is farther away than this, or the bot cannot see it.
+/// Somebody is farther away than this, or the bot cannot see it.
 class OutOfRangeTrigger : public Trigger
 {
 public:
@@ -101,7 +101,7 @@ protected:
     float distance;
 };
 
-// The enemy is too far away to strike it.
+/// The enemy is too far away to strike it.
 class EnemyOutOfMeleeTrigger : public OutOfRangeTrigger
 {
 public:
@@ -113,7 +113,7 @@ public:
     bool IsActive() override;
 };
 
-// In a raid: the enemy is too far away for a spell.
+/// In a raid: the enemy is too far away for a spell.
 class EnemyOutOfSpellRangeTrigger : public OutOfRangeTrigger
 {
 public:
@@ -123,7 +123,7 @@ public:
     bool IsActive() override;
 };
 
-// In a raid: the member that needs a heal is too far away.
+/// In a raid: the member that needs a heal is too far away.
 class PartyMemberToHealOutOfSpellRangeTrigger : public OutOfRangeTrigger
 {
 public:
@@ -133,7 +133,7 @@ public:
     std::string const GetTargetName() override { return "party member to heal"; }
 };
 
-// From cmangos: how far the bot is from its place next to the one that it follows ("wander").
+/// From cmangos: how far the bot is from its place next to the one that it follows ("wander").
 class WanderFarTrigger : public Trigger
 {
 public:
@@ -142,7 +142,7 @@ public:
     bool IsActive() override;
 };
 
-// The bot is a little too far from its leader.
+/// The bot is a little too far from its leader.
 class WanderMediumTrigger : public Trigger
 {
 public:
@@ -151,7 +151,7 @@ public:
     bool IsActive() override;
 };
 
-// The bot is near enough to its leader.
+/// The bot is near enough to its leader.
 class WanderNearTrigger : public Trigger
 {
 public:
@@ -160,7 +160,7 @@ public:
     bool IsActive() override;
 };
 
-// The bot is too near to a kind of creature.
+/// The bot is too near to a kind of creature.
 class TooCloseToCreatureTrigger : public Trigger
 {
 public:
@@ -169,7 +169,7 @@ public:
     bool TooCloseToCreature(uint32 creatureId, float range, bool alive = true);
 };
 
-// The bot is too near to a member with a certain debuff.
+/// The bot is too near to a member with a certain debuff.
 class TooCloseToPlayerWithDebuffTrigger : public Trigger
 {
 public:
@@ -180,7 +180,7 @@ public:
     bool TooCloseToPlayerWithDebuff(uint32 spellId, float range);
 };
 
-// The bot is too far from a member with a certain aura.
+/// The bot is too far from a member with a certain aura.
 class TooFarFromPlayerWithAuraTrigger : public Trigger
 {
 public:

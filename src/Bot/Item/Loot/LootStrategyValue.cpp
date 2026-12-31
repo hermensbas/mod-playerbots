@@ -17,7 +17,7 @@
 #include "Playerbots.h"
 #include <typeinfo>
 
-// Takes what the bot can use, needs or can sell.
+/// Takes what the bot can use, needs or can sell.
 class NormalLootStrategy : public LootStrategy
 {
 public:
@@ -41,7 +41,7 @@ public:
     std::string const GetName() override { return "normal"; }
 };
 
-// Takes the same as "normal", and gray items.
+/// Takes the same as "normal", and gray items.
 class GrayLootStrategy : public NormalLootStrategy
 {
 public:
@@ -53,7 +53,7 @@ public:
     std::string const GetName() override { return "gray"; }
 };
 
-// Takes the same as "normal", and what can be disenchanted.
+/// Takes the same as "normal", and what can be disenchanted.
 class DisenchantLootStrategy : public NormalLootStrategy
 {
 public:
@@ -67,7 +67,7 @@ public:
     std::string const GetName() override { return "disenchant"; }
 };
 
-// From cmangos: "ll equip,quest,skill,disenchant,use,vendor,trash", in any mix.
+/// From cmangos: "ll equip,quest,skill,disenchant,use,vendor,trash", in any mix.
 class CustomLootStrategy : public LootStrategy
 {
 public:
@@ -200,7 +200,7 @@ private:
     std::set<std::string> _kinds;
 };
 
-// Takes everything.
+/// Takes everything.
 class AllLootStrategy : public LootStrategy
 {
 public:

@@ -11,8 +11,8 @@
 
 class PlayerbotAI;
 
-// From cmangos: follows loosely. The bot only comes after its player when it is some yards away and has nothing else to
-// do, and is free to do things near the player.
+/// From cmangos: follows loosely. The bot only comes after its player when it is some yards away and has nothing else
+/// to do, and is free to do things near the player.
 class WanderStrategy : public NonCombatStrategy
 {
 public:

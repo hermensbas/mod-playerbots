@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// All strategies, triggers, actions and values that only a mage has.
+/// All strategies, triggers, actions and values that only a mage has.
 class MageAiObjectContext : public AiObjectContext
 {
 public:

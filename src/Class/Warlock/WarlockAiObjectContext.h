@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// All strategies, triggers, actions and values that only a warlock has.
+/// All strategies, triggers, actions and values that only a warlock has.
 class WarlockAiObjectContext : public AiObjectContext
 {
 public:

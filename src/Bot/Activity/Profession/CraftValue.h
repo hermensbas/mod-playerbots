@@ -20,7 +20,7 @@ class Player;
 class PlayerbotAI;
 class SpellInfo;
 
-// What a player ordered the bot to make, what it needs for it, and what it has got.
+/// What a player ordered the bot to make, what it needs for it, and what it has got.
 class CraftData
 {
 public:
@@ -65,7 +65,7 @@ public:
     }
 };
 
-// What the bot makes for a player.
+/// What the bot makes for a player.
 class CraftValue : public ManualSetValue<CraftData&>
 {
 public:
@@ -75,7 +75,7 @@ private:
     CraftData data;
 };
 
-// How often the bot can cast the spell in the qualifier with the reagents that it has.
+/// How often the bot can cast the spell in the qualifier with the reagents that it has.
 class HasReagentsForValue : public Uint32CalculatedValue, public Qualified
 {
 public:
@@ -86,7 +86,7 @@ public:
     static uint32 CountCasts(Player* bot, SpellInfo const* spellInfo);
 };
 
-// The spells of its professions that make an item from materials.
+/// The spells of its professions that make an item from materials.
 class CraftSpellsValue : public CalculatedValue<std::vector<uint32>>
 {
 public:
@@ -95,7 +95,7 @@ public:
     std::vector<uint32> Calculate() override;
 };
 
-// Whether the bot has a use for what the spell in the qualifier makes, or learns from it.
+/// Whether the bot has a use for what the spell in the qualifier makes, or learns from it.
 class ShouldCraftSpellValue : public BoolCalculatedValue, public Qualified
 {
 public:
@@ -104,7 +104,7 @@ public:
     bool Calculate() override;
 };
 
-// A random spell that the bot can and should craft at this place, or 0.
+/// A random spell that the bot can and should craft at this place, or 0.
 class SpellToCraftValue : public Uint32CalculatedValue
 {
 public:

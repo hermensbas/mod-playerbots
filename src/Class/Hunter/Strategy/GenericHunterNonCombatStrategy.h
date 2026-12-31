@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// What a hunter does outside of a fight.
+/// What a hunter does outside of a fight.
 class GenericHunterNonCombatStrategy : public NonCombatStrategy
 {
 public:
@@ -21,7 +21,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
-// A hunter calls, feeds and heals its pet.
+/// A hunter calls, feeds and heals its pet.
 class HunterPetStrategy : public Strategy
 {
 public:

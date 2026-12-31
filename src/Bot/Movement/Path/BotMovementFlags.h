@@ -12,8 +12,8 @@
 class Player;
 class Unit;
 
-// Swimming, walking on water and flying. The client of a player sets these flags and reports them. A bot has no client,
-// so this does it, as Creature::UpdateMovementFlags of the core does for a creature.
+/// Swimming, walking on water and flying. The client of a player sets these flags and reports them. A bot has no
+/// client, so this does it, as Creature::UpdateMovementFlags of the core does for a creature.
 class BotMovementFlags
 {
 public:

@@ -17,7 +17,7 @@
 #include "PullStrategy.h"
 #include "SurvivalHunterStrategy.h"
 
-// The strategies of a hunter, by name.
+/// The strategies of a hunter, by name.
 class HunterStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
@@ -50,7 +50,7 @@ private:
     static Strategy* aoe(PlayerbotAI* botAI) { return new AoEHunterStrategy(botAI); }
 };
 
-// Strategies of a hunter: only one of these at a time.
+/// Strategies of a hunter: only one of these at a time.
 class HunterBuffStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
@@ -67,7 +67,7 @@ private:
     static Strategy* rnature(PlayerbotAI* botAI) { return new HunterNatureResistanceStrategy(botAI); }
 };
 
-// The triggers of a hunter, by name.
+/// The triggers of a hunter, by name.
 class HunterTriggerFactoryInternal : public NamedObjectContext<Trigger>
 {
 public:
@@ -166,7 +166,7 @@ private:
     static Trigger* volley_channel_check(PlayerbotAI* botAI) { return new VolleyChannelCheckTrigger(botAI); }
 };
 
-// The actions of a hunter, by name.
+/// The actions of a hunter, by name.
 class HunterAiObjectContextInternal : public NamedObjectContext<Action>
 {
 public:

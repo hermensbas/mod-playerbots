@@ -12,7 +12,7 @@
 #include "Player.h"
 #include "PlayerbotAIConfig.h"
 
-// Decides when it is time for the next turn.
+/// Decides when it is time for the next turn.
 class PlayerbotAIBase : public DataMap::Base
 {
 public:

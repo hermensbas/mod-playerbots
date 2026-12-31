@@ -10,7 +10,7 @@
 #include "NamedObjectContext.h"
 #include "PartyMemberValue.h"
 
-// A member of the group that something slows or holds.
+/// A member of the group that something slows or holds.
 class PartyMemberSnaredTargetValue : public PartyMemberValue
 {
 public:

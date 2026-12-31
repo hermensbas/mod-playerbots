@@ -12,7 +12,7 @@
 
 class PlayerbotAI;
 
-// An affliction warlock: curses and other debuffs.
+/// An affliction warlock: curses and other debuffs.
 class AfflictionWarlockStrategy : public GenericWarlockStrategy
 {
 public:

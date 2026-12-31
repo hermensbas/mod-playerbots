@@ -10,7 +10,7 @@
 #include "GenericTriggers.h"
 #include "PlayerbotAI.h"
 
-// The warrior has neither Battle Shout nor its own Commanding Shout.
+/// The warrior has neither Battle Shout nor its own Commanding Shout.
 class BattleShoutTrigger : public HighestBuffTrigger
 {
 public:
@@ -18,7 +18,7 @@ public:
     bool IsActive() override;
 };
 
-// The bot does not have Commanding Shout, or only a weaker one.
+/// The bot does not have Commanding Shout, or only a weaker one.
 class CommandingShoutTrigger : public HighestBuffTrigger
 {
 public:
@@ -32,14 +32,14 @@ BUFF_TRIGGER(ShieldBlockTrigger, "shield block");
 DEBUFF_TRIGGER(DisarmDebuffTrigger, "disarm");
 DEBUFF_TRIGGER(SunderArmorDebuffTrigger, "sunder armor");
 
-// The main attack of Arms, not only for its debuff.
+/// The main attack of Arms, not only for its debuff.
 class MortalStrikeTrigger : public SpellNoCooldownTrigger
 {
 public:
     MortalStrikeTrigger(PlayerbotAI* botAI) : SpellNoCooldownTrigger(botAI, "mortal strike") {}
 };
 
-// From cmangos: the main strike of a warrior without Mortal Strike and Bloodthirst, else only for rage to spare.
+/// From cmangos: the main strike of a warrior without Mortal Strike and Bloodthirst, else only for rage to spare.
 class HeroicStrikeTrigger : public Trigger
 {
 public:
@@ -50,7 +50,7 @@ public:
 
 // DEBUFF_ENEMY_TRIGGER(RendDebuffOnAttackerTrigger, "rend");
 
-// An attacker near the bot does not have Rend.
+/// An attacker near the bot does not have Rend.
 class RendDebuffOnAttackerTrigger : public DebuffOnMeleeAttackerTrigger
 {
 public:
@@ -81,14 +81,14 @@ HAS_AURA_TRIGGER(SuddenDeathTrigger, "sudden death");
 HAS_AURA_TRIGGER(SlamInstantTrigger, "slam!");
 HAS_AURA_TRIGGER(TasteForBloodTrigger, "taste for blood");
 
-// The enemy does not have Rend.
+/// The enemy does not have Rend.
 class RendDebuffTrigger : public DebuffTrigger
 {
 public:
     RendDebuffTrigger(PlayerbotAI* botAI) : DebuffTrigger(botAI, "rend", 1, true) {}
 };
 
-// A member should get Vigilance, or a better one than the one who has it.
+/// A member should get Vigilance, or a better one than the one who has it.
 class VigilanceTrigger : public BuffTrigger
 {
 public:
@@ -97,7 +97,7 @@ public:
     bool IsActive() override;
 };
 
-// Shattering Throw is ready, and there is an enemy for it.
+/// Shattering Throw is ready, and there is an enemy for it.
 class ShatteringThrowTrigger : public Trigger
 {
 public:
@@ -107,7 +107,7 @@ public:
     bool IsActive() override;
 };
 
-// Heroic Fury ends a root. Not when the warrior reaches its target anyway.
+/// Heroic Fury ends a root. Not when the warrior reaches its target anyway.
 class HeroicFuryTrigger : public Trigger
 {
 public:

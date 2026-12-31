@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The order "sendmail": the bot sends an item or money by mail.
+/// The order "sendmail": the bot sends an item or money by mail.
 class SendMailAction : public InventoryAction
 {
 public:

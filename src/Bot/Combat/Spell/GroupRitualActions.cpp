@@ -16,7 +16,7 @@
 
 namespace
 {
-// A spell for several players that leaves a table with items.
+/// A spell for several players that leaves a table with items.
 struct GroupRitual
 {
     uint32 SpellId;

@@ -18,7 +18,7 @@
 #include "Playerbots.h"
 #include "PullStrategy.h"
 
-// The strategies of a mage, by name.
+/// The strategies of a mage, by name.
 class MageStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
@@ -45,7 +45,7 @@ private:
     static Strategy* firestarter(PlayerbotAI* botAI) { return new FirestarterStrategy(botAI); }
 };
 
-// Strategies of a mage: only one of these at a time.
+/// Strategies of a mage: only one of these at a time.
 class MageCombatStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
@@ -64,7 +64,7 @@ private:
     static Strategy* arcane(PlayerbotAI* botAI) { return new ArcaneMageStrategy(botAI); }
 };
 
-// Strategies of a mage: only one of these at a time.
+/// Strategies of a mage: only one of these at a time.
 class MageBuffStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
@@ -79,7 +79,7 @@ private:
     static Strategy* bdps(PlayerbotAI* botAI) { return new MageBuffDpsStrategy(botAI); }
 };
 
-// The triggers of a mage, by name.
+/// The triggers of a mage, by name.
 class MageTriggerFactoryInternal : public NamedObjectContext<Trigger>
 {
 public:
@@ -198,7 +198,7 @@ private:
     }
 };
 
-// The actions of a mage, by name.
+/// The actions of a mage, by name.
 class MageAiObjectContextInternal : public NamedObjectContext<Action>
 {
 public:

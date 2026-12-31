@@ -24,7 +24,7 @@ class Unit;
 
 class PlayerbotAI;
 
-// The bot brings one enemy to the group: it remembers whom, and how far the pull is.
+/// The bot brings one enemy to the group: it remembers whom, and how far the pull is.
 class PullStrategy : public Strategy
 {
 public:
@@ -72,7 +72,7 @@ private:
     ReactStates petReactState = REACT_DEFENSIVE;
 };
 
-// While the bot pulls, only the pull is important.
+/// While the bot pulls, only the pull is important.
 class PullMultiplier : public Multiplier
 {
 public:
@@ -81,7 +81,7 @@ public:
     float GetValue(Action* action) override;
 };
 
-// The bot steps back when more enemies could join the fight.
+/// The bot steps back when more enemies could join the fight.
 class PossibleAddsStrategy : public Strategy
 {
 public:
@@ -91,7 +91,7 @@ public:
     std::string const getName() override { return "adds"; }
 };
 
-// After a pull the bot goes back to where it stood.
+/// After a pull the bot goes back to where it stood.
 class PullBackStrategy : public Strategy
 {
 public:

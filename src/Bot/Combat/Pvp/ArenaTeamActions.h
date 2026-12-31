@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The bot joins an arena team that invites it.
+/// The bot joins an arena team that invites it.
 class ArenaTeamAcceptAction : public Action
 {
 public:

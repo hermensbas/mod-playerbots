@@ -12,7 +12,7 @@
 
 class PlayerbotAI;
 
-// The order "log": shows or changes the log level of the bot.
+/// The order "log": shows or changes the log level of the bot.
 class LogLevelAction : public Action
 {
 public:

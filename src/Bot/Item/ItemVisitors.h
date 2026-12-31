@@ -25,7 +25,7 @@ enum IterateItemsMask : uint32
     ITERATE_ALL_ITEMS = 255
 };
 
-// The base for looking at each item of a bot, one after the other.
+/// The base for looking at each item of a bot, one after the other.
 class IterateItemsVisitor
 {
 public:
@@ -34,7 +34,7 @@ public:
     virtual bool Visit(Item* item) = 0;
 };
 
-// Collects the items that fit.
+/// Collects the items that fit.
 class FindItemVisitor : public IterateItemsVisitor
 {
 public:
@@ -60,7 +60,7 @@ private:
     std::vector<Item*> result;
 };
 
-// Collects the items that fit, and that the bot can use.
+/// Collects the items that fit, and that the bot can use.
 class FindUsableItemVisitor : public FindItemVisitor
 {
 public:
@@ -72,7 +72,7 @@ private:
     Player* bot;
 };
 
-// Is there a relic of this kind?
+/// Is there a relic of this kind?
 class HasRelicBySubclassVisitor : public IterateItemsVisitor
 {
 public:
@@ -96,7 +96,7 @@ private:
     uint32 subClass;
 };
 
-// Collects items of this quality.
+/// Collects items of this quality.
 class FindItemsByQualityVisitor : public IterateItemsVisitor
 {
 public:
@@ -126,7 +126,7 @@ private:
     std::vector<Item*> result;
 };
 
-// Collects items of this quality that the bot can give away.
+/// Collects items of this quality that the bot can give away.
 class FindItemsToTradeByQualityVisitor : public FindItemsByQualityVisitor
 {
 public:
@@ -143,7 +143,7 @@ public:
     }
 };
 
-// Collects items of this kind that the bot can give away.
+/// Collects items of this kind that the bot can give away.
 class FindItemsToTradeByClassVisitor : public IterateItemsVisitor
 {
 public:
@@ -189,10 +189,10 @@ private:
     std::vector<Item*> result;
 };
 
-// "materials" aggregates the gatherable/craftable trade-goods subclasses that have dedicated
-// keywords (cloth, leather, metal/stone, meat, herb, elemental, enchanting). It deliberately
-// excludes parts/explosives/devices/jewelcrafting and enchant vellums, and skips gray junk,
-// so it maps to what a player means by "crafting materials".
+/// "materials" aggregates the gatherable/craftable trade-goods subclasses that have dedicated
+/// keywords (cloth, leather, metal/stone, meat, herb, elemental, enchanting). It deliberately
+/// excludes parts/explosives/devices/jewelcrafting and enchant vellums, and skips gray junk,
+/// so it maps to what a player means by "crafting materials".
 class FindTradeMaterialsVisitor : public IterateItemsVisitor
 {
 public:
@@ -241,7 +241,7 @@ private:
     std::vector<Item*> result;
 };
 
-// Counts one item.
+/// Counts one item.
 class QueryItemCountVisitor : public IterateItemsVisitor
 {
 public:
@@ -264,7 +264,7 @@ protected:
     uint32 itemId;
 };
 
-// Counts the items with this word in their name.
+/// Counts the items with this word in their name.
 class QueryNamedItemCountVisitor : public QueryItemCountVisitor
 {
 public:
@@ -285,7 +285,7 @@ private:
     std::string const name;
 };
 
-// Collects the items with this word in their name.
+/// Collects the items with this word in their name.
 class FindNamedItemVisitor : public FindItemVisitor
 {
 public:
@@ -300,7 +300,7 @@ private:
     std::string const name;
 };
 
-// Collects one item.
+/// Collects one item.
 class FindItemByIdVisitor : public FindItemVisitor
 {
 public:
@@ -312,7 +312,7 @@ private:
     uint32 id;
 };
 
-// Collects these items.
+/// Collects these items.
 class FindItemByIdsVisitor : public FindItemVisitor
 {
 public:
@@ -324,7 +324,7 @@ private:
     ItemIds ids;
 };
 
-// Counts how many there are of each item.
+/// Counts how many there are of each item.
 class ListItemsVisitor : public IterateItemsVisitor
 {
 public:
@@ -346,7 +346,7 @@ public:
     }
 };
 
-// Collects all items.
+/// Collects all items.
 class CollectItemsVisitor : public IterateItemsVisitor
 {
 public:
@@ -361,7 +361,7 @@ public:
     }
 };
 
-// Counts the items of each quality.
+/// Counts the items of each quality.
 class ItemCountByQuality : public IterateItemsVisitor
 {
 public:
@@ -383,7 +383,7 @@ public:
     std::map<uint32, uint32> count;
 };
 
-// Collects potions with this effect.
+/// Collects potions with this effect.
 class FindPotionVisitor : public FindUsableItemVisitor
 {
 public:
@@ -395,7 +395,7 @@ private:
     uint32 effectId;
 };
 
-// Collects food or drinks.
+/// Collects food or drinks.
 class FindFoodVisitor : public FindUsableItemVisitor
 {
 public:
@@ -416,7 +416,7 @@ private:
     bool conjured;
 };
 
-// Collects mounts.
+/// Collects mounts.
 class FindMountVisitor : public FindUsableItemVisitor
 {
 public:
@@ -425,7 +425,7 @@ public:
     bool Accept(ItemTemplate const* proto) override;
 };
 
-// Collects small pets.
+/// Collects small pets.
 class FindPetVisitor : public FindUsableItemVisitor
 {
 public:
@@ -434,7 +434,7 @@ public:
     bool Accept(ItemTemplate const* proto) override;
 };
 
-// Collects ammunition for this weapon.
+/// Collects ammunition for this weapon.
 class FindAmmoVisitor : public FindUsableItemVisitor
 {
 public:
@@ -474,7 +474,7 @@ private:
     uint32 weaponType;
 };
 
-// Collects items of quests.
+/// Collects items of quests.
 class FindQuestItemVisitor : public FindUsableItemVisitor
 {
 public:
@@ -490,8 +490,8 @@ public:
     }
 };
 
-// Quest-starting items are not always ITEM_CLASS_QUEST (misc, consumable, armor, ... items
-// carry StartQuest too), so match on the field itself instead of on the class.
+/// Quest-starting items are not always ITEM_CLASS_QUEST (misc, consumable, armor, ... items
+/// carry StartQuest too), so match on the field itself instead of on the class.
 class FindStartQuestItemVisitor : public FindUsableItemVisitor
 {
 public:
@@ -502,7 +502,7 @@ public:
     bool Accept(ItemTemplate const* proto) override { return proto->StartQuest != 0; }
 };
 
-// Collects recipes for this profession.
+/// Collects recipes for this profession.
 class FindRecipeVisitor : public FindUsableItemVisitor
 {
 public:
@@ -547,10 +547,10 @@ private:
     SkillType skill;
 };
 
-// Matches any recipe in the bags regardless of whether the bot can learn it.
-// FindRecipeVisitor filters through CanUseItem (FindUsableItemVisitor), so it only
-// returns recipes for the bot's own professions/skill level. This variant matches
-// every recipe, which is what "recipe" trades/deposits are expected to move.
+/// Matches any recipe in the bags regardless of whether the bot can learn it.
+/// FindRecipeVisitor filters through CanUseItem (FindUsableItemVisitor), so it only
+/// returns recipes for the bot's own professions/skill level. This variant matches
+/// every recipe, which is what "recipe" trades/deposits are expected to move.
 class FindAnyRecipeVisitor : public FindItemVisitor
 {
 public:
@@ -559,7 +559,7 @@ public:
     bool Accept(ItemTemplate const* proto) override { return proto->Class == ITEM_CLASS_RECIPE; }
 };
 
-// Also what the bot cannot use itself: it sells that, or keeps it in its bank.
+/// Also what the bot cannot use itself: it sells that, or keeps it in its bank.
 class FindItemUsageVisitor : public FindItemVisitor
 {
 public:
@@ -574,7 +574,7 @@ private:
     ItemUsage usage;
 };
 
-// Collects the items with this word in their name that the bot can use.
+/// Collects the items with this word in their name that the bot can use.
 class FindUsableNamedItemVisitor : public FindUsableItemVisitor
 {
 public:

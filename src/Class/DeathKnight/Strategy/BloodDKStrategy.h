@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// A blood death knight: the tank.
+/// A blood death knight: the tank.
 class BloodDKStrategy : public GenericDKStrategy
 {
 public:

@@ -20,35 +20,35 @@ public:
     bool isUseful() override;
 };
 
-// The bot makes combo points with Sinister Strike.
+/// The bot makes combo points with Sinister Strike.
 class CastSinisterStrikeAction : public CastComboAction
 {
 public:
     CastSinisterStrikeAction(PlayerbotAI* botAI) : CastComboAction(botAI, "sinister strike") {}
 };
 
-// The bot makes combo points with Mutilate.
+/// The bot makes combo points with Mutilate.
 class CastMutilateAction : public CastComboAction
 {
 public:
     CastMutilateAction(PlayerbotAI* botAI) : CastComboAction(botAI, "mutilate") {}
 };
 
-// The bot makes combo points with Riposte.
+/// The bot makes combo points with Riposte.
 class CastRiposteAction : public CastComboAction
 {
 public:
     CastRiposteAction(PlayerbotAI* botAI) : CastComboAction(botAI, "riposte") {}
 };
 
-// The bot makes combo points with Gouge.
+/// The bot makes combo points with Gouge.
 class CastGougeAction : public CastComboAction
 {
 public:
     CastGougeAction(PlayerbotAI* botAI) : CastComboAction(botAI, "gouge") {}
 };
 
-// Puts the poison of the off hand on the enemy for sure.
+/// Puts the poison of the off hand on the enemy for sure.
 class CastShivAction : public CastMeleeSpellAction
 {
 public:
@@ -56,7 +56,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// On another enemy than the target, so that the bot has one attacker less for some seconds.
+/// On another enemy than the target, so that the bot has one attacker less for some seconds.
 class CastGougeOnAttackerAction : public CastSpellAction
 {
 public:
@@ -69,21 +69,21 @@ public:
     static Unit* FindTarget(PlayerbotAI* botAI);
 };
 
-// The bot makes combo points with Backstab.
+/// The bot makes combo points with Backstab.
 class CastBackstabAction : public CastComboAction
 {
 public:
     CastBackstabAction(PlayerbotAI* botAI) : CastComboAction(botAI, "backstab") {}
 };
 
-// The bot makes combo points with Hemorrhage.
+/// The bot makes combo points with Hemorrhage.
 class CastHemorrhageAction : public CastComboAction
 {
 public:
     CastHemorrhageAction(PlayerbotAI* botAI) : CastComboAction(botAI, "hemorrhage") {}
 };
 
-// The bot makes combo points with Ghostly Strike.
+/// The bot makes combo points with Ghostly Strike.
 class CastGhostlyStrikeAction : public CastComboAction
 {
 public:

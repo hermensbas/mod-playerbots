@@ -9,7 +9,7 @@
 
 #include "Strategy.h"
 
-// The base for strategies of the reaction engine.
+/// The base for strategies of the reaction engine.
 class ReactionStrategy : public Strategy
 {
 public:

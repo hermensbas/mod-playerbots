@@ -12,7 +12,7 @@
 
 class PlayerbotAI;
 
-// Whether it makes sense to cast this spell now.
+/// Whether it makes sense to cast this spell now.
 class SpellCastUsefulValue : public BoolCalculatedValue, public Qualified
 {
 public:

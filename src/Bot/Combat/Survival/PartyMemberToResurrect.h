@@ -12,7 +12,7 @@
 class PlayerbotAI;
 class Unit;
 
-// A dead member of the group that nobody helps yet.
+/// A dead member of the group that nobody helps yet.
 class PartyMemberToResurrect : public PartyMemberValue
 {
 public:

@@ -39,7 +39,7 @@ enum DenyReason
     PLAYERBOT_DENY_LFG
 };
 
-// Says what a player may order this bot to do.
+/// Says what a player may order this bot to do.
 class PlayerbotSecurity
 {
 public:

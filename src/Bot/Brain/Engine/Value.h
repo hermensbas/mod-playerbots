@@ -22,7 +22,7 @@ class Unit;
 // asked. With 1 each question is a new search, and a number below 100 counts as seconds.
 constexpr int32 ONCE_PER_TURN = 100;
 
-// From where and in which direction the bot ran away, and when.
+/// From where and in which direction the bot ran away, and when.
 class FleeInfo
 {
 public:
@@ -34,7 +34,7 @@ public:
 
 struct CreatureData;
 
-// The base of all values, for lists and for saving.
+/// The base of all values, for lists and for saving.
 class UntypedValue : public AiNamedObject
 {
 public:
@@ -53,7 +53,7 @@ public:
     virtual bool IsExpired() { return false; }
 };
 
-// The answer to one question.
+/// The answer to one question.
 template <class T>
 class Value
 {
@@ -274,7 +274,7 @@ protected:
     uint8 logLength = 10;
 };
 
-// A calculated number up to 255.
+/// A calculated number up to 255.
 class Uint8CalculatedValue : public CalculatedValue<uint8>
 {
 public:
@@ -286,7 +286,7 @@ public:
     std::string const Format() override;
 };
 
-// A calculated number.
+/// A calculated number.
 class Uint32CalculatedValue : public CalculatedValue<uint32>
 {
 public:
@@ -298,7 +298,7 @@ public:
     std::string const Format() override;
 };
 
-// A calculated number with decimals.
+/// A calculated number with decimals.
 class FloatCalculatedValue : public CalculatedValue<float>
 {
 public:
@@ -310,7 +310,7 @@ public:
     std::string const Format() override;
 };
 
-// A calculated yes or no.
+/// A calculated yes or no.
 class BoolCalculatedValue : public CalculatedValue<bool>
 {
 public:
@@ -322,7 +322,7 @@ public:
     std::string const Format() override { return Calculate() ? "true" : "false"; }
 };
 
-// A calculated player or creature. It keeps the GUID, because the unit can be gone.
+/// A calculated player or creature. It keeps the GUID, because the unit can be gone.
 class UnitCalculatedValue : public CalculatedValue<Unit*>
 {
 public:
@@ -337,7 +337,7 @@ private:
     ObjectGuid unitGuid;
 };
 
-// A calculated list of creatures from the database.
+/// A calculated list of creatures from the database.
 class CDPairListCalculatedValue : public CalculatedValue<std::vector<CreatureData const*>>
 {
 public:
@@ -346,7 +346,7 @@ public:
     std::string const Format() override;
 };
 
-// A calculated GUID.
+/// A calculated GUID.
 class ObjectGuidCalculatedValue : public CalculatedValue<ObjectGuid>
 {
 public:
@@ -355,7 +355,7 @@ public:
     std::string const Format() override;
 };
 
-// A calculated list of GUIDs.
+/// A calculated list of GUIDs.
 class ObjectGuidListCalculatedValue : public CalculatedValue<GuidVector>
 {
 public:
@@ -387,7 +387,7 @@ protected:
     T defaultValue;
 };
 
-// A player or creature that somebody sets.
+/// A player or creature that somebody sets.
 class UnitManualSetValue : public ManualSetValue<Unit*>
 {
 public:
@@ -403,7 +403,7 @@ public:
     void Reset() override { Set(nullptr); }
 };
 
-// How far apart the bots stand on the order "disperse".
+/// How far apart the bots stand on the order "disperse".
 class DisperseDistanceValue : public ManualSetValue<float>
 {
 public:
@@ -416,7 +416,7 @@ public:
     bool Load(std::string const text) override;
 };
 
-// Where the bot ran away from in the last seconds.
+/// Where the bot ran away from in the last seconds.
 class RecentlyFleeInfo : public ManualSetValue<std::list<FleeInfo>&>
 {
 public:
@@ -429,7 +429,7 @@ private:
     std::list<FleeInfo> data = {};
 };
 
-// When the bot said last that it has no reagent for a buff.
+/// When the bot said last that it has no reagent for a buff.
 class MissingBuffReagentNoticeValue : public ManualSetValue<std::unordered_map<std::string, uint32>&>
 {
 public:

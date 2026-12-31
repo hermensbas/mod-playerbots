@@ -13,7 +13,7 @@
 
 class PlayerbotAI;
 
-// Where the player cast the spell for "rtsc".
+/// Where the player cast the spell for "rtsc".
 class SeeSpellLocationValue : public LogCalculatedValue<WorldPosition>
 {
 public:
@@ -24,7 +24,7 @@ public:
     WorldPosition Calculate() override;
 };
 
-// Whether the player has chosen this bot for "rtsc".
+/// Whether the player has chosen this bot for "rtsc".
 class RTSCSelectedValue : public ManualSetValue<bool>
 {
 public:
@@ -32,7 +32,7 @@ public:
         : ManualSetValue(botAI, defaultvalue, name) {};
 };
 
-// What the next spell for "rtsc" does.
+/// What the next spell for "rtsc" does.
 class RTSCNextSpellActionValue : public ManualSetValue<std::string>
 {
 public:
@@ -41,7 +41,7 @@ public:
         : ManualSetValue(botAI, defaultvalue, name) {};
 };
 
-// A place that the player saved with "rtsc".
+/// A place that the player saved with "rtsc".
 class RTSCSavedLocationValue : public ManualSetValue<WorldPosition>, public Qualified
 {
 public:

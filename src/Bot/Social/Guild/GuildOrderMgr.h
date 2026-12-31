@@ -37,7 +37,7 @@ enum class GuildOrderType : uint8
     QuestReward
 };
 
-// What a bot does for its guild.
+/// What a bot does for its guild.
 struct GuildOrder
 {
     GuildOrderType type{GuildOrderType::None};
@@ -66,7 +66,7 @@ enum class GuildShareFilter : uint8
     Heal
 };
 
-// "Each member that the filter is for should have this many of the item."
+/// What each member should have: how many of which item.
 struct GuildShareEntry
 {
     GuildShareFilter filter{GuildShareFilter::All};
@@ -77,7 +77,7 @@ struct GuildShareEntry
     bool IsFor(Player* player) const;
 };
 
-// What the leader of a guild wrote for its bots. It never changes: each update makes a new one.
+/// What the leader of a guild wrote for its bots. It never changes: each update makes a new one.
 struct GuildPlan
 {
     // Between half an hour before its start and its end.
@@ -134,7 +134,7 @@ public:
     void OnBankItemMove(uint32 guildId);
 
 private:
-    // A meeting of a guild, out of the message of the day.
+    /// A meeting of a guild, out of the message of the day.
     struct Meeting
     {
         std::string text;
@@ -143,7 +143,7 @@ private:
         uint32 start{0};
         uint32 end{0};
     };
-    // What the members share, out of the text of a guild.
+    /// What the members share, out of the text of a guild.
     struct ShareList
     {
         std::string text;
@@ -152,14 +152,14 @@ private:
         std::unordered_map<uint32, uint32> deficits;
         uint32 countTime{0};
     };
-    // The note of a member, and the order in it.
+    /// The note of a member, and the order in it.
     struct Note
     {
         std::string text;
         GuildOrderPtr order;
         bool isOrder{false};
     };
-    // One place in the bank of a guild.
+    /// One place in the bank of a guild.
     struct BankItem
     {
         uint8 tabId;

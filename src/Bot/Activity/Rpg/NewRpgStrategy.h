@@ -13,7 +13,7 @@
 
 class PlayerbotAI;
 
-// A bot with a quest starts fewer other fights on its way.
+/// A bot with a quest starts fewer other fights on its way.
 class NewRpgDoQuestMultiplier : public Multiplier
 {
 public:
@@ -21,7 +21,7 @@ public:
     float GetValue(Action* action) override;
 };
 
-// What a bot does by itself: quests, fights, towns, flights and more.
+/// What a bot does by itself: quests, fights, towns, flights and more.
 class NewRpgStrategy : public Strategy
 {
 public:

@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The bot follows its leader.
+/// The bot follows its leader.
 class FollowMasterStrategy : public NonCombatStrategy
 {
 public:

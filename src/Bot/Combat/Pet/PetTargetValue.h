@@ -12,7 +12,7 @@
 class PlayerbotAI;
 class Unit;
 
-// The pet of the bot.
+/// The pet of the bot.
 class PetTargetValue : public UnitCalculatedValue
 {
 public:

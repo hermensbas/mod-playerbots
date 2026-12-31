@@ -49,11 +49,11 @@ def kind_of(header, outer):
 
 
 def has_comment_above(lines, line):
-    """Is the line above (or above a template or a macro) a comment?"""
+    """Is the line above (or above a template or a macro) a comment for Doxygen: `///`, or the end of a block?"""
     above = line - 1
     while above >= 0 and re.match(r'\s*(?:template\s*<|\[\[)', lines[above]):
         above -= 1
-    return above >= 0 and bool(re.match(r'\s*(?://|\*|/\*)|.*\*/\s*$', lines[above]))
+    return above >= 0 and bool(re.match(r'\s*///|.*\*/\s*$', lines[above]))
 
 
 def read_scopes(text, code):

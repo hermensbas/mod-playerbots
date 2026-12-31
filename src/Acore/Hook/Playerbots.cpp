@@ -47,7 +47,7 @@
 #include <exception>
 #include <utility>
 
-// Opens, updates and closes the database of the module together with those of the core.
+/// Opens, updates and closes the database of the module together with those of the core.
 class PlayerbotsDatabaseScript : public DatabaseScript
 {
 public:
@@ -218,7 +218,7 @@ void LogBotDeath(Player* bot, Unit* killer)
 }
 }  // namespace
 
-// What happens to a player or a bot: login, logout, chat, death, money, and the turn of a bot.
+/// What happens to a player or a bot: login, logout, chat, death, money, and the turn of a bot.
 class PlayerbotsPlayerScript : public PlayerScript
 {
 public:
@@ -668,7 +668,7 @@ private:
     static bool IsSaidByBot(Player* player) { return GET_PLAYERBOT_AI(player) && !IsSelfBot(player); }
 };
 
-// Cleans up when the core takes a player out of the memory.
+/// Cleans up when the core takes a player out of the memory.
 class PlayerbotsMiscScript : public MiscScript
 {
 public:
@@ -677,7 +677,7 @@ public:
     void OnDestructPlayer(Player* player) override { PlayerbotsMgr::instance().OnDestructPlayer(player); }
 };
 
-// Shows a bot the packets that the server sends to it, and to its player.
+/// Shows a bot the packets that the server sends to it, and to its player.
 class PlayerbotsServerScript : public ServerScript
 {
 public:
@@ -722,7 +722,7 @@ public:
     }
 };
 
-// Handles the waiting packets of the bots of a real player.
+/// Handles the waiting packets of the bots of a real player.
 class PlayerbotsSessionScript : public SessionScript
 {
 public:
@@ -741,7 +741,7 @@ public:
     }
 };
 
-// Forgets the paths of a map that is gone, and sends no updates of objects to a bot without a client.
+/// Forgets the paths of a map that is gone, and sends no updates of objects to a bot without a client.
 class PlayerbotsAllMapScript : public AllMapScript
 {
 public:
@@ -767,7 +767,7 @@ public:
     }
 };
 
-// Gives a bot its own search for a path.
+/// Gives a bot its own search for a path.
 class PlayerbotsWorldObjectScript : public WorldObjectScript
 {
 public:
@@ -783,7 +783,7 @@ public:
     }
 };
 
-// Keeps the dungeon finder from making a group of only bots.
+/// Keeps the dungeon finder from making a group of only bots.
 class PlayerbotsGlobalScript : public GlobalScript
 {
 public:
@@ -806,7 +806,7 @@ public:
     }
 };
 
-// Starts the bots with the server, updates their managers, and stops them with the server.
+/// Starts the bots with the server, updates their managers, and stops them with the server.
 class PlayerbotsWorldScript : public WorldScript
 {
 public:
@@ -889,7 +889,7 @@ public:
     }
 };
 
-// Tells the guild orders that something changed in the bank of a guild.
+/// Tells the guild orders that something changed in the bank of a guild.
 class PlayerbotsGuildScript : public GuildScript
 {
 public:
@@ -902,7 +902,7 @@ public:
     }
 };
 
-// The offers of AhBot: the bots in whose names it makes them know nothing about them.
+/// The offers of AhBot: the bots in whose names it makes them know nothing about them.
 class PlayerbotsAuctionHouseScript : public AuctionHouseScript
 {
 public:
@@ -945,7 +945,7 @@ public:
     }
 };
 
-// Chooses the tactics for both sides when a battleground starts, and forgets them at its end.
+/// Chooses the tactics for both sides when a battleground starts, and forgets them at its end.
 class PlayerBotsBGScript : public BGScript
 {
 public:

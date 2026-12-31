@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The enemy that needs a tank most. An icon comes first.
+/// The enemy that needs a tank most. An icon comes first.
 class TankTargetValue : public RtiTargetValue
 {
 public:

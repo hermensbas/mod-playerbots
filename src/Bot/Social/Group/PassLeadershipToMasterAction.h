@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// A bot that leads the group makes its player the leader.
+/// A bot that leads the group makes its player the leader.
 class PassLeadershipToMasterAction : public Action
 {
 public:
@@ -28,7 +28,7 @@ protected:
     std::string const message;
 };
 
-// The order "give leader": the same, when a player asks.
+/// The order "give leader": the same, when a player asks.
 class GiveLeaderAction : public PassLeadershipToMasterAction
 {
 public:

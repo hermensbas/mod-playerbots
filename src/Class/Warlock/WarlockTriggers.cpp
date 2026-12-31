@@ -301,7 +301,7 @@ bool CurseOfWeaknessTrigger::IsActive()
     return BuffTrigger::IsActive();
 }
 
-// A demon: its strategy, its spell and its creature.
+/// A demon: its strategy, its spell and its creature.
 struct WarlockPetDef
 {
     char const* strategy;  // The strategy string as recognized by the AI (e.g., "imp", "voidwalker", etc.)

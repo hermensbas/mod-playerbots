@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The bot greets a player whom it sees for the first time.
+/// The bot greets a player whom it sees for the first time.
 class GreetAction : public Action
 {
 public:

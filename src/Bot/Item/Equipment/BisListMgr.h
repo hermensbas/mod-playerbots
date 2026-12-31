@@ -10,7 +10,7 @@
 #include "Define.h"
 #include <map>
 
-// The lists with the best gear of each raid, for "autogear bis".
+/// The lists with the best gear of each raid, for "autogear bis".
 class BisListMgr
 {
 public:

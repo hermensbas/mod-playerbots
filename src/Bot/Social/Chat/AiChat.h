@@ -56,7 +56,7 @@ public:
     void Test(std::string const& prompt);
 
 private:
-    // A line that waits for its answer.
+    /// A line that waits for its answer.
     struct Question
     {
         ChatMsg type;
@@ -66,7 +66,7 @@ private:
         std::future<LlmAnswer> answer;
     };
 
-    // A line that the bot says a little later, as if it had to type it.
+    /// A line that the bot says a little later, as if it had to type it.
     struct Message
     {
         ChatMsg type;
@@ -75,7 +75,7 @@ private:
         uint32 waitUntil;
     };
 
-    // A talk with a creature. The bot speaks for both.
+    /// A talk with a creature. The bot speaks for both.
     struct Talk
     {
         ObjectGuid creature;

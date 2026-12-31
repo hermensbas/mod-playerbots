@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The bot always comes back to one place.
+/// The bot always comes back to one place.
 class ReturnStrategy : public NonCombatStrategy
 {
 public:

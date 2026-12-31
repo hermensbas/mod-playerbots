@@ -13,7 +13,7 @@
 class PlayerbotAI;
 class Unit;
 
-// An attacker that does not have this debuff.
+/// An attacker that does not have this debuff.
 class AttackerWithoutAuraTargetValue : public UnitCalculatedValue, public Qualified
 {
 public:
@@ -27,7 +27,7 @@ protected:
     std::string range;
 };
 
-// An attacker near the bot that does not have this debuff.
+/// An attacker near the bot that does not have this debuff.
 class MeleeAttackerWithoutAuraTargetValue : public AttackerWithoutAuraTargetValue
 {
 public:

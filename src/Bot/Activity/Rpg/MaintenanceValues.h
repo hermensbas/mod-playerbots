@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// Whether the bot is free to go somewhere.
+/// Whether the bot is free to go somewhere.
 class CanMoveAroundValue : public BoolCalculatedValue
 {
 public:
@@ -20,7 +20,7 @@ public:
     bool Calculate() override;
 };
 
-// Whether the gear of the bot is almost broken.
+/// Whether the gear of the bot is almost broken.
 class ShouldRepairValue : public BoolCalculatedValue
 {
 public:
@@ -29,7 +29,7 @@ public:
     bool Calculate() override;
 };
 
-// Whether there is something to repair, and the bot has the money.
+/// Whether there is something to repair, and the bot has the money.
 class CanRepairValue : public BoolCalculatedValue
 {
 public:
@@ -38,7 +38,7 @@ public:
     bool Calculate() override;
 };
 
-// Whether the bags of the bot are nearly full.
+/// Whether the bags of the bot are nearly full.
 class ShouldSellValue : public BoolCalculatedValue
 {
 public:
@@ -47,7 +47,7 @@ public:
     bool Calculate() override;
 };
 
-// Whether the bot has something for a vendor.
+/// Whether the bot has something for a vendor.
 class CanSellValue : public BoolCalculatedValue
 {
 public:
@@ -56,7 +56,7 @@ public:
     bool Calculate() override;
 };
 
-// Whether a visit to the auction house is worth it.
+/// Whether a visit to the auction house is worth it.
 class ShouldAHSellValue : public BoolCalculatedValue
 {
 public:
@@ -65,7 +65,7 @@ public:
     bool Calculate() override;
 };
 
-// Whether the bot has something for the auction house, and the money for it.
+/// Whether the bot has something for the auction house, and the money for it.
 class CanAHSellValue : public BoolCalculatedValue
 {
 public:
@@ -74,7 +74,7 @@ public:
     bool Calculate() override;
 };
 
-// Whether the bot has something to put into its bank.
+/// Whether the bot has something to put into its bank.
 class ShouldBankDepositValue : public BoolCalculatedValue
 {
 public:
@@ -85,7 +85,7 @@ public:
     bool Calculate() override;
 };
 
-// Whether the bank of the bot is nearly full.
+/// Whether the bank of the bot is nearly full.
 class BankFullValue : public BoolCalculatedValue
 {
 public:
@@ -94,7 +94,7 @@ public:
     bool Calculate() override;
 };
 
-// Whether the bot needs something out of its bank.
+/// Whether the bot needs something out of its bank.
 class ShouldBankWithdrawValue : public BoolCalculatedValue
 {
 public:
@@ -106,7 +106,7 @@ public:
     bool Calculate() override;
 };
 
-// Whether there is a letter that the bot can empty.
+/// Whether there is a letter that the bot can empty.
 class CanGetMailValue : public BoolCalculatedValue
 {
 public:
@@ -115,7 +115,7 @@ public:
     bool Calculate() override;
 };
 
-// Whether the bot should go to a mailbox.
+/// Whether the bot should go to a mailbox.
 class ShouldGetMailValue : public BoolCalculatedValue
 {
 public:
@@ -124,7 +124,7 @@ public:
     bool Calculate() override;
 };
 
-// Whether the bot has money for a trainer.
+/// Whether the bot has money for a trainer.
 class CanTrainValue : public BoolCalculatedValue
 {
 public:
@@ -133,7 +133,7 @@ public:
     bool Calculate() override;
 };
 
-// Whether the bot is well enough to fight enemies of its level.
+/// Whether the bot is well enough to fight enemies of its level.
 class CanFightEqualValue : public BoolCalculatedValue
 {
 public:
@@ -142,7 +142,7 @@ public:
     bool Calculate() override;
 };
 
-// Whether the group is ready for an elite.
+/// Whether the group is ready for an elite.
 class CanFightEliteValue : public BoolCalculatedValue
 {
 public:
@@ -151,7 +151,7 @@ public:
     bool Calculate() override;
 };
 
-// Whether the group is ready for a boss.
+/// Whether the group is ready for a boss.
 class CanFightBossValue : public BoolCalculatedValue
 {
 public:

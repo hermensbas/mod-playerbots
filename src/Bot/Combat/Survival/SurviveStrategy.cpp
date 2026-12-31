@@ -14,7 +14,7 @@ constexpr float ACTION_ESCAPE = ACTION_EMERGENCY - 0.5f;
 // Above the damage, the totems and the interrupts, below running away.
 constexpr float ACTION_SELF_HEAL = ACTION_EMERGENCY - 5.0f;
 
-// What to do first, or in place of it, when a heal is not possible.
+/// What to do first, or in place of it, when a heal is not possible.
 class SurviveStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:

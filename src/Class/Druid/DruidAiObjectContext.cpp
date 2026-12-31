@@ -19,7 +19,7 @@
 #include "Playerbots.h"
 #include "RestoDruidStrategy.h"
 
-// The strategies of a druid, by name.
+/// The strategies of a druid, by name.
 class DruidStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
@@ -54,7 +54,7 @@ private:
     static Strategy* feral_charge(PlayerbotAI* botAI) { return new FeralChargeDruidStrategy(botAI); }
 };
 
-// Strategies of a druid: only one of these at a time.
+/// Strategies of a druid: only one of these at a time.
 class DruidDruidStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
@@ -76,7 +76,7 @@ private:
     static Strategy* resto(PlayerbotAI* botAI) { return new RestoDruidStrategy(botAI); }
 };
 
-// The triggers of a druid, by name.
+/// The triggers of a druid, by name.
 class DruidTriggerFactoryInternal : public NamedObjectContext<Trigger>
 {
 public:
@@ -224,7 +224,7 @@ private:
     static Trigger* snared_in_form(PlayerbotAI* botAI) { return new SnaredInFormTrigger(botAI); }
 };
 
-// The actions of a druid, by name.
+/// The actions of a druid, by name.
 class DruidAiObjectContextInternal : public NamedObjectContext<Action>
 {
 public:
@@ -450,7 +450,7 @@ void DruidAiObjectContext::BuildSharedTriggerContexts(SharedNamedObjectContextLi
     triggerContexts.Add(new DruidTriggerFactoryInternal());
 }
 
-// The values of a druid, by name.
+/// The values of a druid, by name.
 class DruidValueContextInternal : public NamedObjectContext<UntypedValue>
 {
 public:

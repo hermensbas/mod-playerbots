@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// From cmangos: ends following when the bot is near enough ("wander").
+/// From cmangos: ends following when the bot is near enough ("wander").
 class StopFollowAction : public MovementAction
 {
 public:
@@ -21,7 +21,7 @@ public:
     bool isUseful() override;
 };
 
-// The bot goes after its leader, in the formation that was chosen.
+/// The bot goes after its leader, in the formation that was chosen.
 class FollowAction : public MovementAction
 {
 public:

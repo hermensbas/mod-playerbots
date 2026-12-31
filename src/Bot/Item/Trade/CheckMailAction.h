@@ -13,7 +13,7 @@ class PlayerbotAI;
 
 struct Mail;
 
-// A bot that has no player sends back what a player mails to it.
+/// A bot that has no player sends back what a player mails to it.
 class CheckMailAction : public Action
 {
 public:

@@ -7,7 +7,7 @@
 #include "SurvivalHunterStrategy.h"
 #include "Playerbots.h"
 
-// ===== Action Node Factory =====
+/// For the actions of this strategy: what comes before them, and what takes their place.
 class SurvivalHunterStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:

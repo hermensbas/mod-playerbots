@@ -11,7 +11,7 @@
 #include "RtiTargetValue.h"
 #include "Strategy.h"
 
-// Finds the enemy where the tank has the most threat, so the bot does not take it over.
+/// Finds the enemy where the tank has the most threat, so the bot does not take it over.
 class FindMaxThreatGapTargetStrategy : public FindTargetStrategy
 {
 public:
@@ -50,7 +50,7 @@ protected:
     float minThreat;
 };
 
-// caster
+/// Finds the best enemy for a bot that casts spells.
 class CasterFindTargetSmartStrategy : public FindTargetStrategy
 {
 public:
@@ -151,7 +151,7 @@ protected:
     float targetExpectedLifeTime;
 };
 
-// General
+/// Finds the best enemy for a bot without combo points.
 class GeneralFindTargetSmartStrategy : public FindTargetStrategy
 {
 public:
@@ -229,7 +229,7 @@ protected:
     float targetExpectedLifeTime;
 };
 
-// combo
+/// Finds the best enemy for a bot with combo points.
 class ComboFindTargetSmartStrategy : public FindTargetStrategy
 {
 public:
@@ -351,7 +351,7 @@ Unit* DpsTargetValue::Calculate()
     return TargetValue::FindTarget(&strategy, exclusions);
 }
 
-// Finds the enemy with the most health.
+/// Finds the enemy with the most health.
 class FindMaxHpTargetStrategy : public FindTargetStrategy
 {
 public:

@@ -12,7 +12,7 @@
 
 class PlayerbotAI;
 
-// All strategies, triggers, actions and values that only a rogue has.
+/// All strategies, triggers, actions and values that only a rogue has.
 class RogueAiObjectContext : public AiObjectContext
 {
 public:

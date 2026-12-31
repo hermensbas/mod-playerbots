@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// What all paladins do in a fight.
+/// What all paladins do in a fight.
 class GenericPaladinStrategy : public CombatStrategy
 {
 public:
@@ -21,7 +21,7 @@ public:
     std::string const getName() override { return "paladin"; }
 };
 
-// A paladin takes poison, diseases and magic away.
+/// A paladin takes poison, diseases and magic away.
 class PaladinCureStrategy : public Strategy
 {
 public:
@@ -31,7 +31,7 @@ public:
     std::string const getName() override { return "cure"; }
 };
 
-// Empty: a paladin has no strong spells here.
+/// Empty: a paladin has no strong spells here.
 class PaladinBoostStrategy : public Strategy
 {
 public:
@@ -41,7 +41,7 @@ public:
     std::string const getName() override { return "boost"; }
 };
 
-// A paladin scares undead and demons away.
+/// A paladin scares undead and demons away.
 class PaladinCcStrategy : public Strategy
 {
 public:
@@ -51,7 +51,7 @@ public:
     std::string const getName() override { return "cc"; }
 };
 
-// A healing paladin also fights when nobody needs it.
+/// A healing paladin also fights when nobody needs it.
 class PaladinHealerDpsStrategy : public Strategy
 {
 public:

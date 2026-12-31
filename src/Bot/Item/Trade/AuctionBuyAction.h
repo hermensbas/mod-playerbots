@@ -45,7 +45,7 @@ public:
     static bool IsSomethingForQuest(PlayerbotAI* botAI, std::unordered_map<uint32, uint32> const& items);
 
 private:
-    // An auction that the bot could buy, and how much it wants it.
+    /// An auction that the bot could buy, and how much it wants it.
     struct Pick
     {
         uint32 auctionId;

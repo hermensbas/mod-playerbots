@@ -12,7 +12,7 @@
 
 class PlayerbotAI;
 
-// A distance that a player chose with "range". 0 = the value from the settings.
+/// A distance that a player chose with "range". 0 = the value from the settings.
 class RangeValue : public ManualSetValue<float>, public Qualified
 {
 public:

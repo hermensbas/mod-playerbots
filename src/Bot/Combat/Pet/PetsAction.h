@@ -13,7 +13,7 @@
 class PlayerbotAI;
 class SpellInfo;
 
-// The order "pet": attack, follow, stay, stances, call, dismiss and its spells.
+/// The order "pet": attack, follow, stay, stances, call, dismiss and its spells.
 class PetsAction : public Action
 {
 public:
@@ -32,7 +32,7 @@ private:
     std::string defaultCmd;
 };
 
-// Switches on the spells that a pet should use by itself, and the others off.
+/// Switches on the spells that a pet should use by itself, and the others off.
 class TogglePetSpellAutoCastAction : public Action
 {
 public:
@@ -40,7 +40,7 @@ public:
     virtual bool Execute(Event event) override;
 };
 
-// Sends the pet to the enemy of the bot.
+/// Sends the pet to the enemy of the bot.
 class PetAttackAction : public Action
 {
 public:
@@ -48,7 +48,7 @@ public:
     virtual bool Execute(Event event) override;
 };
 
-// Gives the pet its stance.
+/// Gives the pet its stance.
 class SetPetStanceAction : public Action
 {
 public:

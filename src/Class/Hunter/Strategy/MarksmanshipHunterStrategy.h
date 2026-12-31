@@ -12,7 +12,7 @@
 
 class PlayerbotAI;
 
-// A marksmanship hunter: damage with aimed shots.
+/// A marksmanship hunter: damage with aimed shots.
 class MarksmanshipHunterStrategy : public GenericHunterStrategy
 {
 public:

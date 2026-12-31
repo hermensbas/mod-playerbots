@@ -38,7 +38,7 @@ std::string const ChatFilter::Filter(std::string& message)
     return message.substr(message.find(" ") + 1);
 }
 
-// An order for a role: "@tank", "@heal", "@dps", "@ranged", "@melee".
+/// An order for a role: "@tank", "@heal", "@dps", "@ranged", "@melee".
 class StrategyChatFilter : public ChatFilter
 {
 public:
@@ -100,7 +100,7 @@ public:
     }
 };
 
-// "@guild", "@guild=Name", "@noguild" and "@gleader" (from cmangos).
+/// "@guild", "@guild=Name", "@noguild" and "@gleader" (from cmangos).
 class GuildChatFilter : public ChatFilter
 {
 public:
@@ -149,7 +149,7 @@ private:
     }
 };
 
-// An order for levels: "@60" or "@10-20".
+/// An order for levels: "@60" or "@10-20".
 class LevelChatFilter : public ChatFilter
 {
 public:
@@ -177,7 +177,7 @@ public:
     }
 };
 
-// An order for bots with an icon, or whose enemy has it: "@skull".
+/// An order for bots with an icon, or whose enemy has it: "@skull".
 class RtiChatFilter : public ChatFilter
 {
 public:
@@ -251,7 +251,7 @@ private:
     std::vector<std::string> rtis;
 };
 
-// An order for a class: "@mage".
+/// An order for a class: "@mage".
 class ClassChatFilter : public ChatFilter
 {
 public:
@@ -303,7 +303,7 @@ private:
     std::map<std::string, uint8> classNames;
 };
 
-// An order for a group of the raid: "@group2".
+/// An order for a group of the raid: "@group2".
 class SubGroupChatFilter : public ChatFilter
 {
 public:
@@ -367,7 +367,7 @@ std::vector<std::pair<std::pair<uint8, int>, std::string>> const FULL_NAMES = {
     {{CLASS_ROGUE, 0}, "assassination"}, {{CLASS_ROGUE, 1}, "combat"},        {{CLASS_ROGUE, 2}, "subtlety"},
     {{CLASS_DEATH_KNIGHT, 0}, "blood"},  {{CLASS_DEATH_KNIGHT, 1}, "frost"},  {{CLASS_DEATH_KNIGHT, 2}, "unholy"}};
 
-// An order for a talent build: "@hpal".
+/// An order for a talent build: "@hpal".
 class SpecChatFilter : public ChatFilter
 {
 public:
@@ -485,7 +485,7 @@ private:
     }
 };
 
-// An order for bots with a buff or debuff, or without it: "@aura", "@noaura".
+/// An order for bots with a buff or debuff, or without it: "@aura", "@noaura".
 class AuraChatFilter : public ChatFilter
 {
 public:
@@ -547,7 +547,7 @@ public:
     }
 };
 
-// An order for bots that a certain enemy attacks: "@aggroby".
+/// An order for bots that a certain enemy attacks: "@aggroby".
 class AggroByChatFilter : public ChatFilter
 {
 public:
@@ -658,7 +658,7 @@ public:
     }
 };
 
-// Words that ask one thing about the bot (from cmangos).
+/// Words that ask one thing about the bot (from cmangos).
 class StateChatFilter : public ChatFilter
 {
 public:

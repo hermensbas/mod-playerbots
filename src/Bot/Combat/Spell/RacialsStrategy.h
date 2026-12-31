@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The bot uses the abilities of its race, and its trinkets.
+/// The bot uses the abilities of its race, and its trinkets.
 class RacialsStrategy : public Strategy
 {
 public:

@@ -18,7 +18,7 @@ class ReactionEngine;
 
 enum BotRoles : uint8;
 
-// Makes the engines of a bot, with the strategies that fit its class and talents.
+/// Makes the engines of a bot, with the strategies that fit its class and talents.
 class AiFactory
 {
 public:

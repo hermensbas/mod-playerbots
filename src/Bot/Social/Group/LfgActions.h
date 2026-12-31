@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The bot signs up for the dungeon finder.
+/// The bot signs up for the dungeon finder.
 class LfgJoinAction : public InventoryAction
 {
 public:
@@ -25,7 +25,7 @@ protected:
     uint32 GetRoles();
 };
 
-// The bot accepts a group of the dungeon finder.
+/// The bot accepts a group of the dungeon finder.
 class LfgAcceptAction : public LfgJoinAction
 {
 public:
@@ -35,7 +35,7 @@ public:
     bool isUseful() override { return true; }
 };
 
-// The bot tells the dungeon finder its role.
+/// The bot tells the dungeon finder its role.
 class LfgRoleCheckAction : public LfgJoinAction
 {
 public:
@@ -45,7 +45,7 @@ public:
     bool isUseful() override { return true; }
 };
 
-// Somebody wants to kick a member out of a group of the dungeon finder.
+/// Somebody wants to kick a member out of a group of the dungeon finder.
 class LfgBootVoteAction : public Action
 {
 public:
@@ -54,7 +54,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// The bot stops waiting for the dungeon finder.
+/// The bot stops waiting for the dungeon finder.
 class LfgLeaveAction : public Action
 {
 public:
@@ -64,7 +64,7 @@ public:
     bool isUseful() override;
 };
 
-// The bot goes into the dungeon of the dungeon finder, or out of it.
+/// The bot goes into the dungeon of the dungeon finder, or out of it.
 class LfgTeleportAction : public Action
 {
 public:

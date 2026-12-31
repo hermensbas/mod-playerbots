@@ -12,7 +12,7 @@
 class PlayerbotAI;
 class Unit;
 
-// The enemy with the least health.
+/// The enemy with the least health.
 class LeastHpTargetValue : public TargetValue
 {
 public:

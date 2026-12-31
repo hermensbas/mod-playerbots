@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The order "emblems": shows how many emblems the bot has.
+/// The order "emblems": shows how many emblems the bot has.
 class TellEmblemsAction : public InventoryAction
 {
 public:

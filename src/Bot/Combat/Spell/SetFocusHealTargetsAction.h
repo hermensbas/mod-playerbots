@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The order "focus heal": the bot heals only these members.
+/// The order "focus heal": the bot heals only these members.
 class SetFocusHealTargetsAction : public Action
 {
 public:

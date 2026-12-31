@@ -12,7 +12,7 @@
 
 class PlayerbotAI;
 
-// A demonology warlock: it fights together with its demon.
+/// A demonology warlock: it fights together with its demon.
 class DemonologyWarlockStrategy : public GenericWarlockStrategy
 {
 public:
@@ -23,7 +23,7 @@ public:
     std::vector<NextAction> getDefaultActions() override;
 };
 
-// As a demon the warlock runs to its enemies for Immolation Aura.
+/// As a demon the warlock runs to its enemies for Immolation Aura.
 class MetaMeleeAoeStrategy : public CombatStrategy
 {
 public:

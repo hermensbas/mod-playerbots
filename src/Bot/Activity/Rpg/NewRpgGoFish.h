@@ -9,7 +9,7 @@
 
 #include "NewRpgBaseAction.h"
 
-// Travels to a place at the water. The strategy "fish" does the fishing there.
+/// Travels to a place at the water. The strategy "fish" does the fishing there.
 class NewRpgGoFishAction : public NewRpgBaseAction
 {
 public:

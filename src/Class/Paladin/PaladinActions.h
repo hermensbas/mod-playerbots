@@ -35,7 +35,7 @@ BUFF_ACTION(CastFireResistanceAuraAction, "fire resistance aura");
 BUFF_ACTION(CastCrusaderAuraAction, "crusader aura");
 BUFF_ACTION(CastSanctityAuraAction, "sanctity aura");
 
-// From cmangos: when another paladin gives the aura of this bot already, it takes the next one that nobody gives.
+/// From cmangos: when another paladin gives the aura of this bot already, it takes the next one that nobody gives.
 class CastFreeAuraAction : public Action
 {
 public:
@@ -70,21 +70,21 @@ BUFF_ACTION(CastAuraMasteryAction, "aura mastery");
 // fury
 BUFF_ACTION(CastRighteousFuryAction, "righteous fury");
 
-// The bot uses Divine Storm on the enemies around it.
+/// The bot uses Divine Storm on the enemies around it.
 class CastDivineStormAction : public CastMeleeSpellAction
 {
 public:
     CastDivineStormAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "divine storm") {}
 };
 
-// The bot uses Crusader Strike against an enemy near it.
+/// The bot uses Crusader Strike against an enemy near it.
 class CastCrusaderStrikeAction : public CastMeleeSpellAction
 {
 public:
     CastCrusaderStrikeAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "crusader strike") {}
 };
 
-// The base for seals. Only in a fight.
+/// The base for seals. Only in a fight.
 class CastSealSpellAction : public CastBuffSpellAction
 {
 public:
@@ -93,14 +93,14 @@ public:
     bool isUseful() override;
 };
 
-// The bot heals itself with Holy Light.
+/// The bot heals itself with Holy Light.
 class CastHolyLightAction : public CastHealingSpellAction
 {
 public:
     CastHolyLightAction(PlayerbotAI* botAI) : CastHealingSpellAction(botAI, "holy light") {}
 };
 
-// The bot heals the member that needs it most with Holy Shock.
+/// The bot heals the member that needs it most with Holy Shock.
 class CastHolyShockOnPartyAction : public HealPartyMemberAction
 {
 public:
@@ -110,7 +110,7 @@ public:
     }
 };
 
-// The bot heals the member that needs it most with Holy Light.
+/// The bot heals the member that needs it most with Holy Light.
 class CastHolyLightOnPartyAction : public HealPartyMemberAction
 {
 public:
@@ -120,14 +120,14 @@ public:
     }
 };
 
-// The bot heals itself with Flash of Light.
+/// The bot heals itself with Flash of Light.
 class CastFlashOfLightAction : public CastHealingSpellAction
 {
 public:
     CastFlashOfLightAction(PlayerbotAI* botAI) : CastHealingSpellAction(botAI, "flash of light") {}
 };
 
-// The bot heals the member that needs it most with Flash of Light.
+/// The bot heals the member that needs it most with Flash of Light.
 class CastFlashOfLightOnPartyAction : public HealPartyMemberAction
 {
 public:
@@ -137,28 +137,28 @@ public:
     }
 };
 
-// The bot heals itself with Lay on Hands.
+/// The bot heals itself with Lay on Hands.
 class CastLayOnHandsAction : public CastHealingSpellAction
 {
 public:
     CastLayOnHandsAction(PlayerbotAI* botAI) : CastHealingSpellAction(botAI, "lay on hands") {}
 };
 
-// The bot heals the member that needs it most with Lay on Hands.
+/// The bot heals the member that needs it most with Lay on Hands.
 class CastLayOnHandsOnPartyAction : public HealPartyMemberAction
 {
 public:
     CastLayOnHandsOnPartyAction(PlayerbotAI* botAI) : HealPartyMemberAction(botAI, "lay on hands") {}
 };
 
-// The bot casts Divine Protection on itself.
+/// The bot casts Divine Protection on itself.
 class CastDivineProtectionAction : public CastBuffSpellAction
 {
 public:
     CastDivineProtectionAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "divine protection") {}
 };
 
-// Divine Shield. Not with a flag, and not for the tank of a group.
+/// Divine Shield. Not with a flag, and not for the tank of a group.
 class CastDivineShieldAction : public CastBuffSpellAction
 {
 public:
@@ -167,7 +167,7 @@ public:
     bool isUseful() override;
 };
 
-// Holy Wrath, only against undead and demons.
+/// Holy Wrath, only against undead and demons.
 class CastHolyWrathAction : public CastMeleeSpellAction
 {
 public:
@@ -178,7 +178,7 @@ public:
     ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
 };
 
-// Takes 30% of the damage of the tank for 12 seconds.
+/// Takes 30% of the damage of the tank for 12 seconds.
 class CastHandOfSacrificeAction : public CastSpellAction
 {
 public:
@@ -187,35 +187,35 @@ public:
     std::string const GetTargetName() override { return "party member to heal"; }
 };
 
-// The bot uses Hammer of Justice against an enemy near it.
+/// The bot uses Hammer of Justice against an enemy near it.
 class CastHammerOfJusticeAction : public CastMeleeSpellAction
 {
 public:
     CastHammerOfJusticeAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "hammer of justice") {}
 };
 
-// The bot uses Hammer of the Righteous against an enemy near it.
+/// The bot uses Hammer of the Righteous against an enemy near it.
 class CastHammerOfTheRighteousAction : public CastMeleeSpellAction
 {
 public:
     CastHammerOfTheRighteousAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "hammer of the righteous") {}
 };
 
-// Purify takes a poison away from the bot itself.
+/// Purify takes a poison away from the bot itself.
 class CastPurifyPoisonAction : public CastCureSpellAction
 {
 public:
     CastPurifyPoisonAction(PlayerbotAI* botAI) : CastCureSpellAction(botAI, "purify") {}
 };
 
-// Purify takes a disease away from the bot itself.
+/// Purify takes a disease away from the bot itself.
 class CastPurifyDiseaseAction : public CastCureSpellAction
 {
 public:
     CastPurifyDiseaseAction(PlayerbotAI* botAI) : CastCureSpellAction(botAI, "purify") {}
 };
 
-// Purify takes a poison away from a member.
+/// Purify takes a poison away from a member.
 class CastPurifyPoisonOnPartyAction : public CurePartyMemberAction
 {
 public:
@@ -224,7 +224,7 @@ public:
     std::string const getName() override { return "purify poison on party"; }
 };
 
-// Purify takes a disease away from a member.
+/// Purify takes a disease away from a member.
 class CastPurifyDiseaseOnPartyAction : public CurePartyMemberAction
 {
 public:
@@ -233,14 +233,14 @@ public:
     std::string const getName() override { return "purify disease on party"; }
 };
 
-// The bot casts Hand of Reckoning on its enemy.
+/// The bot casts Hand of Reckoning on its enemy.
 class CastHandOfReckoningAction : public CastSpellAction
 {
 public:
     CastHandOfReckoningAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "hand of reckoning") {}
 };
 
-// Righteous Defense takes enemies over from a member.
+/// Righteous Defense takes enemies over from a member.
 class CastRighteousDefenseAction : public CastSpellAction
 {
 public:
@@ -248,28 +248,28 @@ public:
     virtual Unit* GetTarget() override;
 };
 
-// Cleanse takes a poison away from the bot itself.
+/// Cleanse takes a poison away from the bot itself.
 class CastCleansePoisonAction : public CastCureSpellAction
 {
 public:
     CastCleansePoisonAction(PlayerbotAI* botAI) : CastCureSpellAction(botAI, "cleanse") {}
 };
 
-// Cleanse takes a disease away from the bot itself.
+/// Cleanse takes a disease away from the bot itself.
 class CastCleanseDiseaseAction : public CastCureSpellAction
 {
 public:
     CastCleanseDiseaseAction(PlayerbotAI* botAI) : CastCureSpellAction(botAI, "cleanse") {}
 };
 
-// Cleanse takes bad magic away from the bot itself.
+/// Cleanse takes bad magic away from the bot itself.
 class CastCleanseMagicAction : public CastCureSpellAction
 {
 public:
     CastCleanseMagicAction(PlayerbotAI* botAI) : CastCureSpellAction(botAI, "cleanse") {}
 };
 
-// Cleanse takes a poison away from a member.
+/// Cleanse takes a poison away from a member.
 class CastCleansePoisonOnPartyAction : public CurePartyMemberAction
 {
 public:
@@ -278,7 +278,7 @@ public:
     std::string const getName() override { return "cleanse poison on party"; }
 };
 
-// Cleanse takes a disease away from a member.
+/// Cleanse takes a disease away from a member.
 class CastCleanseDiseaseOnPartyAction : public CurePartyMemberAction
 {
 public:
@@ -287,7 +287,7 @@ public:
     std::string const getName() override { return "cleanse disease on party"; }
 };
 
-// Cleanse takes bad magic away from a member.
+/// Cleanse takes bad magic away from a member.
 class CastCleanseMagicOnPartyAction : public CurePartyMemberAction
 {
 public:
@@ -308,14 +308,14 @@ public:
     CastHolyShieldAction(PlayerbotAI* botAI);
 };
 
-// Redemption brings a dead member back to life.
+/// Redemption brings a dead member back to life.
 class CastRedemptionAction : public ResurrectPartyMemberAction
 {
 public:
     CastRedemptionAction(PlayerbotAI* botAI) : ResurrectPartyMemberAction(botAI, "redemption") {}
 };
 
-// The bot uses Hammer of Justice on a healer of the enemy.
+/// The bot uses Hammer of Justice on a healer of the enemy.
 class CastHammerOfJusticeOnEnemyHealerAction : public CastSpellOnEnemyHealerAction
 {
 public:
@@ -325,21 +325,21 @@ public:
     }
 };
 
-// The bot slows an enemy down with Hammer of Justice.
+/// The bot slows an enemy down with Hammer of Justice.
 class CastHammerOfJusticeSnareAction : public CastSnareSpellAction
 {
 public:
     CastHammerOfJusticeSnareAction(PlayerbotAI* botAI) : CastSnareSpellAction(botAI, "hammer of justice") {}
 };
 
-// The bot casts Sense Undead on itself.
+/// The bot casts Sense Undead on itself.
 class CastSenseUndeadAction : public CastBuffSpellAction
 {
 public:
     CastSenseUndeadAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "sense undead") {}
 };
 
-// Turn Evil scares an undead or a demon away.
+/// Turn Evil scares an undead or a demon away.
 class CastTurnEvilAction : public CastBuffSpellAction
 {
 public:
@@ -348,7 +348,7 @@ public:
     Value<Unit*>* GetTargetValue() override;
 };
 
-// Hand of Freedom sets a member free whom something holds.
+/// Hand of Freedom sets a member free whom something holds.
 class CastHandOfFreedomOnPartyAction : public CastBuffSpellAction, public PartyMemberActionNameSupport
 {
 public:
@@ -364,7 +364,7 @@ public:
     bool isUseful() override;
 };
 
-// For the member who is about to take the enemy from the tank. It takes a fifth of the threat in 10 seconds.
+/// For the member who is about to take the enemy from the tank. It takes a fifth of the threat in 10 seconds.
 class CastHandOfSalvationOnPartyAction : public CastSpellAction, public PartyMemberActionNameSupport
 {
 public:
@@ -381,7 +381,7 @@ public:
     static Unit* FindTarget(PlayerbotAI* botAI);
 };
 
-// The bot protects a member with Hand of Protection.
+/// The bot protects a member with Hand of Protection.
 class CastHandOfProtectionOnPartyAction : public CastProtectSpellAction, public PartyMemberActionNameSupport
 {
 public:
@@ -393,35 +393,35 @@ public:
     std::string const getName() override { return PartyMemberActionNameSupport::getName(); }
 };
 
-// The bot casts Divine Plea on itself.
+/// The bot casts Divine Plea on itself.
 class CastDivinePleaAction : public CastBuffSpellAction
 {
 public:
     CastDivinePleaAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "divine plea") {}
 };
 
-// The bot uses Shield of Righteousness against an enemy near it.
+/// The bot uses Shield of Righteousness against an enemy near it.
 class ShieldOfRighteousnessAction : public CastMeleeSpellAction
 {
 public:
     ShieldOfRighteousnessAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "shield of righteousness") {}
 };
 
-// The bot puts Beacon of Light on the main tank.
+/// The bot puts Beacon of Light on the main tank.
 class CastBeaconOfLightOnMainTankAction : public BuffOnMainTankAction
 {
 public:
     CastBeaconOfLightOnMainTankAction(PlayerbotAI* botAI) : BuffOnMainTankAction(botAI, "beacon of light", true) {}
 };
 
-// The bot puts Sacred Shield on the main tank.
+/// The bot puts Sacred Shield on the main tank.
 class CastSacredShieldOnMainTankAction : public BuffOnMainTankAction
 {
 public:
     CastSacredShieldOnMainTankAction(PlayerbotAI* botAI) : BuffOnMainTankAction(botAI, "sacred shield", false) {}
 };
 
-// Avenging Wrath, but not together with Hysteria.
+/// Avenging Wrath, but not together with Hysteria.
 class CastAvengingWrathAction : public CastBuffSpellAction
 {
 public:
@@ -430,14 +430,14 @@ public:
     bool isUseful() override;
 };
 
-// The bot casts Divine Illumination on itself.
+/// The bot casts Divine Illumination on itself.
 class CastDivineIlluminationAction : public CastBuffSpellAction
 {
 public:
     CastDivineIlluminationAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "divine illumination") {}
 };
 
-// Divine Sacrifice, for the shield on the group that comes with it.
+/// Divine Sacrifice, for the shield on the group that comes with it.
 class CastDivineSacrificeAction : public CastBuffSpellAction
 {
 public:
@@ -445,7 +445,7 @@ public:
     bool isUseful() override;
 };
 
-// Ends Divine Sacrifice early: the shield on the group stays.
+/// Ends Divine Sacrifice early: the shield on the group stays.
 class CastCancelDivineSacrificeAction : public Action
 {
 public:

@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// The bot talks to a creature, and chooses from its menu.
+/// The bot talks to a creature, and chooses from its menu.
 class GossipHelloAction : public Action
 {
 public:

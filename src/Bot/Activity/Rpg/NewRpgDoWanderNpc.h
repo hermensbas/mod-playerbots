@@ -10,7 +10,7 @@
 #include "Duration.h"
 #include "NewRpgBaseAction.h"
 
-// The bot visits the people in a town: vendors, trainers and others.
+/// The bot visits the people in a town: vendors, trainers and others.
 class NewRpgDoWanderNpcAction : public NewRpgBaseAction
 {
 public:

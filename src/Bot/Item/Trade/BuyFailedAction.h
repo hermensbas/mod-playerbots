@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// Tells the player why a vendor did not sell something (cmangos).
+/// Tells the player why a vendor did not sell something (cmangos).
 class BuyFailedAction : public Action
 {
 public:

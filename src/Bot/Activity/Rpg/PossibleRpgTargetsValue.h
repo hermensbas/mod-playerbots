@@ -14,7 +14,7 @@
 
 class PlayerbotAI;
 
-// The people near the bot whom it could visit.
+/// The people near the bot whom it could visit.
 class PossibleNewRpgTargetsValue : public NearestUnitsValue
 {
 public:
@@ -31,7 +31,7 @@ protected:
     bool AcceptUnit(Unit* unit) override;
 };
 
-// The objects near the bot that it could visit, such as a chest or one with a quest.
+/// The objects near the bot that it could visit, such as a chest or one with a quest.
 class PossibleNewRpgGameObjectsValue : public ObjectGuidListCalculatedValue
 {
 public:

@@ -17,21 +17,21 @@ class Unit;
 
 // Buff and Out of Combat Spells
 
-// The bot casts Trueshot Aura on itself.
+/// The bot casts Trueshot Aura on itself.
 class CastTrueshotAuraAction : public CastBuffSpellAction
 {
 public:
     CastTrueshotAuraAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "trueshot aura") {}
 };
 
-// The bot casts Aspect of the Dragonhawk on itself.
+/// The bot casts Aspect of the Dragonhawk on itself.
 class CastAspectOfTheDragonhawkAction : public CastBuffSpellAction
 {
 public:
     CastAspectOfTheDragonhawkAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "aspect of the dragonhawk") {}
 };
 
-// Aspect of the Hawk, when the bot does not know the one of the dragonhawk.
+/// Aspect of the Hawk, when the bot does not know the one of the dragonhawk.
 class CastAspectOfTheHawkAction : public CastBuffSpellAction
 {
 public:
@@ -39,21 +39,21 @@ public:
     bool isUseful() override;
 };
 
-// The bot casts Aspect of the Monkey on itself.
+/// The bot casts Aspect of the Monkey on itself.
 class CastAspectOfTheMonkeyAction : public CastBuffSpellAction
 {
 public:
     CastAspectOfTheMonkeyAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "aspect of the monkey") {}
 };
 
-// The bot casts Aspect of the Wild on itself.
+/// The bot casts Aspect of the Wild on itself.
 class CastAspectOfTheWildAction : public CastBuffSpellAction
 {
 public:
     CastAspectOfTheWildAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "aspect of the wild") {}
 };
 
-// Aspect of the Cheetah, when nobody attacks the bot.
+/// Aspect of the Cheetah, when nobody attacks the bot.
 class CastAspectOfTheCheetahAction : public CastBuffSpellAction
 {
 public:
@@ -62,7 +62,7 @@ public:
     bool isUseful() override;
 };
 
-// Aspect of the Pack, when nobody attacks the group.
+/// Aspect of the Pack, when nobody attacks the group.
 class CastAspectOfThePackAction : public CastBuffSpellAction
 {
 public:
@@ -71,7 +71,7 @@ public:
     bool isUseful() override;
 };
 
-// The bot casts Aspect of the Viper on itself.
+/// The bot casts Aspect of the Viper on itself.
 class CastAspectOfTheViperAction : public CastBuffSpellAction
 {
 public:
@@ -80,28 +80,28 @@ public:
 
 // Cooldown Spells
 
-// The bot casts Rapid Fire on itself.
+/// The bot casts Rapid Fire on itself.
 class CastRapidFireAction : public CastBuffSpellAction
 {
 public:
     CastRapidFireAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "rapid fire") {}
 };
 
-// The bot casts Deterrence on itself.
+/// The bot casts Deterrence on itself.
 class CastDeterrenceAction : public CastBuffSpellAction
 {
 public:
     CastDeterrenceAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "deterrence") {}
 };
 
-// The bot casts Readiness on itself.
+/// The bot casts Readiness on itself.
 class CastReadinessAction : public CastBuffSpellAction
 {
 public:
     CastReadinessAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "readiness") {}
 };
 
-// The enemy next to the hunter stands still for 4 seconds (cmangos): time to get away.
+/// The enemy next to the hunter stands still for 4 seconds (cmangos): time to get away.
 class CastScatterShotAction : public CastSpellAction
 {
 public:
@@ -109,14 +109,14 @@ public:
     bool isUseful() override;
 };
 
-// Works after a parry, and holds the enemy for 5 seconds (cmangos).
+/// Works after a parry, and holds the enemy for 5 seconds (cmangos).
 class CastCounterattackAction : public CastMeleeSpellAction
 {
 public:
     CastCounterattackAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "counterattack") {}
 };
 
-// The hunter jumps back from an enemy that is close.
+/// The hunter jumps back from an enemy that is close.
 class CastDisengageAction : public CastSpellAction
 {
 public:
@@ -127,7 +127,7 @@ public:
 
 // CC Spells
 
-// Scare Beast on the beast that should be out of the fight.
+/// Scare Beast on the beast that should be out of the fight.
 class CastScareBeastCcAction : public CastSpellAction
 {
 public:
@@ -136,14 +136,14 @@ public:
     bool Execute(Event event) override;
 };
 
-// Survival: a second enemy sleeps.
+/// Wyvern Sting: a second enemy sleeps.
 class CastWyvernStingCcAction : public CastCrowdControlSpellAction
 {
 public:
     CastWyvernStingCcAction(PlayerbotAI* botAI) : CastCrowdControlSpellAction(botAI, "wyvern sting") {}
 };
 
-// A freezing trap under the bot, or with an arrow under the enemy.
+/// A freezing trap under the bot, or with an arrow under the enemy.
 class CastFreezingTrap : public CastDebuffSpellAction
 {
 public:
@@ -153,7 +153,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// At the feet of the hunter, for the enemy that stands there.
+/// At the feet of the hunter, for the enemy that stands there.
 class CastFreezingTrapInPlaceAction : public CastSpellAction
 {
 public:
@@ -162,7 +162,7 @@ public:
     std::string const GetTargetName() override { return "self target"; }
 };
 
-// The bot casts Silencing Shot on its enemy.
+/// The bot casts Silencing Shot on its enemy.
 class CastSilencingShotAction : public CastSpellAction
 {
 public:
@@ -171,7 +171,7 @@ public:
 
 ENEMY_HEALER_ACTION(CastSilencingShotOnEnemyHealerAction, "silencing shot");
 
-// Within its light nobody can go into stealth again.
+/// Within its light nobody can go into stealth again.
 class CastFlareAction : public CastSpellAction
 {
 public:
@@ -181,7 +181,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// Swings its weapon while the enemy is too close for the bow (from cmangos).
+/// Swings its weapon while the enemy is too close for the bow (from cmangos).
 class SwitchToMeleeAction : public Action
 {
 public:
@@ -190,7 +190,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// The hunter goes back from its weapon to its bow or gun.
+/// The hunter goes back from its weapon to its bow or gun.
 class SwitchToRangedAction : public Action
 {
 public:
@@ -199,7 +199,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// Ends Aspect of the Cheetah.
+/// Ends Aspect of the Cheetah.
 class RemoveAspectOfTheCheetahAction : public Action
 {
 public:
@@ -208,14 +208,14 @@ public:
     bool Execute(Event event) override;
 };
 
-// The bot uses Tame Beast.
+/// The bot uses Tame Beast.
 class CastTameBeastAction : public CastSpellAction
 {
 public:
     CastTameBeastAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "tame beast") {}
 };
 
-// The hunter stands up again.
+/// The hunter stands up again.
 class EndFeignDeathAction : public Action
 {
 public:
@@ -224,7 +224,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// The pet frees the hunter or a member of its group from roots and slows.
+/// The pet frees the hunter or a member of its group from roots and slows.
 class CastMastersCallAction : public CastSpellAction
 {
 public:
@@ -237,14 +237,14 @@ public:
     static Unit* FindTarget(PlayerbotAI* botAI);
 };
 
-// The bot slows an enemy down with Concussive Shot.
+/// The bot slows an enemy down with Concussive Shot.
 class CastConcussiveShotAction : public CastSnareSpellAction
 {
 public:
     CastConcussiveShotAction(PlayerbotAI* botAI) : CastSnareSpellAction(botAI, "concussive shot") {}
 };
 
-// From cmangos: for the enemy that the hunter fights, when it comes close.
+/// From cmangos: for the enemy that the hunter fights, when it comes close.
 class CastConcussiveShotOnEnemyAction : public CastSnareSpellAction
 {
 public:
@@ -254,7 +254,7 @@ public:
     bool isUseful() override;
 };
 
-// Intimidation: the next attack of the pet stuns.
+/// Intimidation: the next attack of the pet stuns.
 class CastIntimidationAction : public CastBuffSpellAction
 {
 public:
@@ -264,14 +264,14 @@ public:
 
 // Threat Spells
 
-// The bot puts Misdirection on the main tank.
+/// The bot puts Misdirection on the main tank.
 class CastMisdirectionOnMainTankAction : public BuffOnMainTankAction
 {
 public:
     CastMisdirectionOnMainTankAction(PlayerbotAI* botAI) : BuffOnMainTankAction(botAI, "misdirection", true) {}
 };
 
-// The hunter lies down as if it is dead.
+/// The hunter lies down as if it is dead.
 class CastFeignDeathAction : public CastBuffSpellAction
 {
 public:
@@ -280,7 +280,7 @@ public:
 
 // Pet Spells
 
-// Makes the pet happy, without food.
+/// Makes the pet happy, without food.
 class FeedPetAction : public Action
 {
 public:
@@ -288,7 +288,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// Calls the pet, when the bot has one that is not here.
+/// Calls the pet, when the bot has one that is not here.
 class CastCallPetAction : public CastBuffSpellAction
 {
 public:
@@ -296,7 +296,7 @@ public:
     bool isUseful() override;
 };
 
-// Mend Pet heals the pet.
+/// Mend Pet heals the pet.
 class CastMendPetAction : public CastAuraSpellAction
 {
 public:
@@ -304,14 +304,14 @@ public:
     std::string const GetTargetName() override { return "pet target"; }
 };
 
-// The hunter brings its pet back to life.
+/// The hunter brings its pet back to life.
 class CastRevivePetAction : public CastBuffSpellAction
 {
 public:
     CastRevivePetAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "revive pet") {}
 };
 
-// Kill Command for the pet.
+/// Kill Command for the pet.
 class CastKillCommandAction : public CastBuffSpellAction
 {
 public:
@@ -319,7 +319,7 @@ public:
     std::string const GetTargetName() override { return "pet target"; }
 };
 
-// Bestial Wrath for the pet.
+/// Bestial Wrath for the pet.
 class CastBestialWrathAction : public CastBuffSpellAction
 {
 public:
@@ -329,7 +329,7 @@ public:
 
 // Direct Damage Spells
 
-// Auto Shot, when the bot does not shoot yet.
+/// Auto Shot, when the bot does not shoot yet.
 class CastAutoShotAction : public CastSpellAction
 {
 public:
@@ -339,7 +339,7 @@ public:
     bool isUseful() override;
 };
 
-// Arcane Shot, when the bot has no better shot.
+/// Arcane Shot, when the bot has no better shot.
 class CastArcaneShotAction : public CastSpellAction
 {
 public:
@@ -347,28 +347,28 @@ public:
     bool isUseful() override;
 };
 
-// The bot casts Aimed Shot on its enemy.
+/// The bot casts Aimed Shot on its enemy.
 class CastAimedShotAction : public CastSpellAction
 {
 public:
     CastAimedShotAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "aimed shot") {}
 };
 
-// The bot casts Chimera Shot on its enemy.
+/// The bot casts Chimera Shot on its enemy.
 class CastChimeraShotAction : public CastSpellAction
 {
 public:
     CastChimeraShotAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "chimera shot") {}
 };
 
-// The bot casts Steady Shot on its enemy.
+/// The bot casts Steady Shot on its enemy.
 class CastSteadyShotAction : public CastSpellAction
 {
 public:
     CastSteadyShotAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "steady shot") {}
 };
 
-// The bot casts Kill Shot on its enemy.
+/// The bot casts Kill Shot on its enemy.
 class CastKillShotAction : public CastSpellAction
 {
 public:
@@ -377,7 +377,7 @@ public:
 
 // DoT/Debuff Spells
 
-// Hunter's Mark, also when the enemy dies soon.
+/// Hunter's Mark, also when the enemy dies soon.
 class CastHuntersMarkAction : public CastDebuffSpellAction
 {
 public:
@@ -389,14 +389,14 @@ public:
     }
 };
 
-// The bot casts Tranquilizing Shot on its enemy.
+/// The bot casts Tranquilizing Shot on its enemy.
 class CastTranquilizingShotAction : public CastSpellAction
 {
 public:
     CastTranquilizingShotAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "tranquilizing shot") {}
 };
 
-// Viper Sting, when the bot needs mana and the enemy has it.
+/// Viper Sting, when the bot needs mana and the enemy has it.
 class CastViperStingAction : public CastDebuffSpellAction
 {
 public:
@@ -404,7 +404,7 @@ public:
     bool isUseful() override;
 };
 
-// Serpent Sting, when the enemy has no other sting of the bot.
+/// Serpent Sting, when the enemy has no other sting of the bot.
 class CastSerpentStingAction : public CastDebuffSpellAction
 {
 public:
@@ -412,7 +412,7 @@ public:
     bool isUseful() override;
 };
 
-// The bot puts Serpent Sting on an attacker that does not have it.
+/// The bot puts Serpent Sting on an attacker that does not have it.
 class CastSerpentStingOnAttackerAction : public CastDebuffSpellOnAttackerAction
 {
 public:
@@ -426,7 +426,7 @@ public:
     }
 };
 
-// Immolation Trap, until the bot knows Explosive Trap. Not against players.
+/// Immolation Trap, until the bot knows Explosive Trap. Not against players.
 class CastImmolationTrapAction : public CastSpellAction
 {
 public:
@@ -434,7 +434,7 @@ public:
     bool isUseful() override;
 };
 
-// Frost Trap, when at least two enemies attack the bot.
+/// Frost Trap, when at least two enemies attack the bot.
 class CastFrostTrapAction : public CastSpellAction
 {
 public:
@@ -442,7 +442,7 @@ public:
     bool isUseful() override;
 };
 
-// Explosive Trap, but not when it would wake up somebody who sleeps.
+/// Explosive Trap, but not when it would wake up somebody who sleeps.
 class CastExplosiveTrapAction : public CastSpellAction
 {
 public:
@@ -450,7 +450,7 @@ public:
     bool isUseful() override;
 };
 
-// It has a cooldown of its own. The snakes slow and poison the enemies next to the hunter.
+/// It has a cooldown of its own. The snakes slow and poison the enemies next to the hunter.
 class CastSnakeTrapAction : public CastSpellAction
 {
 public:
@@ -461,7 +461,7 @@ public:
     bool Execute(Event event) override;
 };
 
-// Black Arrow. Not with "trap weave", which needs the same cooldown.
+/// Black Arrow. Not with "trap weave", which needs the same cooldown.
 class CastBlackArrowAction : public CastDebuffSpellAction
 {
 public:
@@ -477,14 +477,14 @@ public:
     }
 };
 
-// The bot puts Explosive Shot on its enemy.
+/// The bot puts Explosive Shot on its enemy.
 class CastExplosiveShotBaseAction : public CastDebuffSpellAction
 {
 public:
     CastExplosiveShotBaseAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "explosive shot", true, 0.0f) {}
 };
 
-// Rank 4
+/// Rank 4 of Explosive Shot.
 class CastExplosiveShotRank4Action : public CastExplosiveShotBaseAction
 {
 public:
@@ -502,7 +502,7 @@ public:
     }
 };
 
-// Rank 3
+/// Rank 3 of Explosive Shot.
 class CastExplosiveShotRank3Action : public CastExplosiveShotBaseAction
 {
 public:
@@ -520,7 +520,7 @@ public:
     }
 };
 
-// Rank 2
+/// Rank 2 of Explosive Shot.
 class CastExplosiveShotRank2Action : public CastExplosiveShotBaseAction
 {
 public:
@@ -538,7 +538,7 @@ public:
     }
 };
 
-// Rank 1
+/// Rank 1 of Explosive Shot.
 class CastExplosiveShotRank1Action : public CastExplosiveShotBaseAction
 {
 public:
@@ -558,7 +558,7 @@ public:
 
 // Melee Spells
 
-// Wing Clip slows down an enemy that is close.
+/// Wing Clip slows down an enemy that is close.
 class CastWingClipAction : public CastSpellAction
 {
 public:
@@ -567,14 +567,14 @@ public:
     std::vector<NextAction> getPrerequisites() override;
 };
 
-// The bot casts Raptor Strike on its enemy.
+/// The bot casts Raptor Strike on its enemy.
 class CastRaptorStrikeAction : public CastSpellAction
 {
 public:
     CastRaptorStrikeAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "raptor strike") {}
 };
 
-// The bot casts Mongoose Bite on its enemy.
+/// The bot casts Mongoose Bite on its enemy.
 class CastMongooseBiteAction : public CastSpellAction
 {
 public:
@@ -583,14 +583,14 @@ public:
 
 // AoE Spells
 
-// The bot casts Multi-shot on its enemy.
+/// The bot casts Multi-shot on its enemy.
 class CastMultiShotAction : public CastSpellAction
 {
 public:
     CastMultiShotAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "multi-shot") {}
 };
 
-// Volley on several enemies.
+/// Volley on several enemies.
 class CastVolleyAction : public CastSpellAction
 {
 public:

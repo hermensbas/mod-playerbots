@@ -15,7 +15,7 @@
 #include "ItemVisitors.h"
 #include "Playerbots.h"
 
-// Sells each item.
+/// Sells each item.
 class SellItemsVisitor : public IterateItemsVisitor
 {
 public:
@@ -31,7 +31,7 @@ protected:
     SellAction* action;
 };
 
-// Sells items up to this quality.
+/// Sells items up to this quality.
 class SellQualityItemsVisitor : public SellItemsVisitor
 {
 public:
@@ -86,7 +86,7 @@ private:
     bool allClasses;
 };
 
-// Sells what the bot has no use for.
+/// Sells what the bot has no use for.
 class SellVendorItemsVisitor : public SellItemsVisitor
 {
 public:

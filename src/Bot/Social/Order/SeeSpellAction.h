@@ -14,7 +14,7 @@ class Player;
 class PlayerbotAI;
 class WorldPosition;
 
-// The player cast the spell for "rtsc": the bot goes there, or is chosen.
+/// The player cast the spell for "rtsc": the bot goes there, or is chosen.
 class SeeSpellAction : public MovementAction
 {
 public:

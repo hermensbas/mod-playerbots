@@ -261,7 +261,7 @@ void SuggestWhatToDoAction::thunderfury()
     BroadcastHelper::BroadcastSuggestThunderfury(botAI, bot);
 }
 
-// Finds trade goods of one quality that the bot could sell.
+/// Finds trade goods of one quality that the bot could sell.
 class FindTradeItemsVisitor : public IterateItemsVisitor
 {
 public:

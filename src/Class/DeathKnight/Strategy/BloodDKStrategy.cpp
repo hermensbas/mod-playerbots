@@ -7,7 +7,7 @@
 #include "BloodDKStrategy.h"
 #include "Playerbots.h"
 
-// For the actions of this strategy: what comes before them, and what takes their place.
+/// For the actions of this strategy: what comes before them, and what takes their place.
 class BloodDKStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
