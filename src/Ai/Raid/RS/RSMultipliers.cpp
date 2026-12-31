@@ -196,8 +196,8 @@ float RsHalionMeleeFlankMultiplier::GetValue(Action* action)
     if (!RsHalionEngaged(botAI))
         return 1.0f;
 
-    if (dynamic_cast<CastChargeAction*>(action) || dynamic_cast<CastFeralChargeBearAction*>(action) ||
-        dynamic_cast<CastFeralChargeCatAction*>(action))
+    if (dynamic_cast<CastChargeAction*>(action) || dynamic_cast<CastInterceptAction*>(action) ||
+        dynamic_cast<CastFeralChargeBearAction*>(action) || dynamic_cast<CastFeralChargeCatAction*>(action))
         return 0.0f;
 
     if (dynamic_cast<AvoidAoeAction*>(action) &&
@@ -313,8 +313,8 @@ float RsHalionP2Multiplier::GetValue(Action* action)
     if (!RsHalionInTwilight(bot))
         return 1.0f;
 
-    if (dynamic_cast<CastChargeAction*>(action) || dynamic_cast<CastFeralChargeBearAction*>(action) ||
-        dynamic_cast<CastFeralChargeCatAction*>(action))
+    if (dynamic_cast<CastChargeAction*>(action) || dynamic_cast<CastInterceptAction*>(action) ||
+        dynamic_cast<CastFeralChargeBearAction*>(action) || dynamic_cast<CastFeralChargeCatAction*>(action))
         return 0.0f;
 
     if (dynamic_cast<CastCreateSoulstoneAction*>(action) || dynamic_cast<UseSoulstoneHealerAction*>(action)
