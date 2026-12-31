@@ -711,9 +711,6 @@ Playerbots.ReviveBotWhenSummoned = 1
 # 1 = a bot that you summon gets its equipment repaired
 Playerbots.BotRepairWhenSummon = 1
 
-# 1 = bots can also be summoned near an innkeeper
-Playerbots.SummonAtInnkeepersEnabled = 1
-
 # 1 = an altbot that logs in stays in a group of only altbots. 0 = it leaves such a group
 Playerbots.KeepAltsInGroup = 0
 

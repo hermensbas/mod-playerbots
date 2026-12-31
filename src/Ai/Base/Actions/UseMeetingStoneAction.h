@@ -19,10 +19,6 @@ public:
 
     bool Execute(Event event) override;
     bool Teleport(Player* summoner, Player* player, bool preserveAuras);
-
-protected:
-    bool SummonUsingGos(Player* summoner, Player* player, bool preserveAuras);
-    bool SummonUsingNpcs(Player* summoner, Player* player, bool preserveAuras);
 };
 
 class UseMeetingStoneAction : public SummonAction
