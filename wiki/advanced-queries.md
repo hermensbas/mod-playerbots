@@ -1,6 +1,6 @@
 # Queries for developers
 
-> **Advanced.** 76 queries, to see what the bots do and to find things in the world. For everything that a server owner needs: [Useful queries](Playerbot-Queries.md).
+> **Advanced.** 89 queries, to see what the bots do and to find things in the world. For everything that a server owner needs: [Useful queries](Playerbot-Queries.md).
 
 The position, the quests and the items of a bot are saved every few minutes, so they are not of this second. What happens now: `rndbot zones` and `rndbot stats`, see [Measure](advanced-measure-and-debug.md). Put your own name or number in the last lines, for example in place of `BotName`.
 
@@ -54,6 +54,13 @@ SELECT r.event, r.value, r.data, FROM_UNIXTIME(r.time) AS since, FROM_UNIXTIME(r
 FROM acore_playerbots.playerbots_random_bots r
 JOIN acore_characters.characters c ON c.guid = r.bot
 WHERE c.name = 'BotName' ORDER BY r.event;
+```
+
+**What the server remembers about all bots together**, and how much of it is over
+
+```sql
+SELECT event, COUNT(*) AS bots, SUM(time + validIn < UNIX_TIMESTAMP()) AS is_over
+FROM acore_playerbots.playerbots_random_bots GROUP BY event ORDER BY bots DESC;
 ```
 
 **What players told their bots:** strategies, ranges and more
@@ -114,6 +121,16 @@ SELECT c.name, c.level, c.class FROM acore_characters.characters c
 JOIN acore_auth.account a ON a.id = c.account
 LEFT JOIN acore_characters.character_inventory i ON i.guid = c.guid AND i.bag = 0 AND i.slot = 15
 WHERE a.username LIKE 'RNDBOT%' AND c.online = 1 AND i.item IS NULL ORDER BY c.level DESC LIMIT 20;
+```
+
+**Broken gear that bots still wear.** They have no money for the repair, or do not find a vendor
+
+```sql
+SELECT t.entry, t.name, COUNT(*) AS bots, ROUND(AVG(c.level)) AS level
+FROM acore_characters.character_inventory v JOIN acore_characters.characters c ON c.guid = v.guid
+JOIN acore_characters.item_instance i ON i.guid = v.item JOIN acore_world.item_template t ON t.entry = i.itemEntry
+WHERE v.bag = 0 AND v.slot < 19 AND t.MaxDurability > 0 AND i.durability = 0
+GROUP BY t.entry, t.name ORDER BY bots DESC LIMIT 20;
 ```
 
 **Which bots get a new place soon**. The random teleport
@@ -181,6 +198,14 @@ WHERE open.bots >= 10 ORDER BY finished / open.bots, open.bots DESC LIMIT 30;
 SELECT quests, COUNT(*) AS bots
 FROM (SELECT COUNT(*) AS quests FROM acore_characters.character_queststatus WHERE status <> 0 GROUP BY guid) q
 GROUP BY quests ORDER BY quests DESC;
+```
+
+**Quests that are done, but not handed in**. A long row for one quest: bots do not find the way to who takes it
+
+```sql
+SELECT q.ID, q.LogTitle, q.QuestLevel, COUNT(*) AS bots
+FROM acore_characters.character_queststatus s JOIN acore_world.quest_template q ON q.ID = s.quest
+WHERE s.status = 1 GROUP BY q.ID, q.LogTitle, q.QuestLevel ORDER BY bots DESC LIMIT 20;
 ```
 
 **Quests that bots finish most**
@@ -269,6 +294,47 @@ JOIN acore_characters.item_instance i ON i.guid = h.itemguid JOIN acore_world.it
 GROUP BY t.entry ORDER BY auctions DESC LIMIT 20;
 ```
 
+**Auctions below the price of a vendor**. A player could buy them and sell them to a vendor. There should be none
+
+```sql
+SELECT t.entry, t.name, COUNT(*) AS auctions, ROUND(MIN(h.buyoutprice / i.count) / 10000, 2) AS gold_each,
+       ROUND(t.SellPrice / 10000, 2) AS vendor_pays
+FROM acore_characters.auctionhouse h
+JOIN acore_characters.item_instance i ON i.guid = h.itemguid JOIN acore_world.item_template t ON t.entry = i.itemEntry
+WHERE h.buyoutprice > 0 AND h.buyoutprice < t.SellPrice * i.count
+GROUP BY t.entry, t.name, t.SellPrice ORDER BY auctions DESC LIMIT 20;
+```
+
+**All gold: bots and players**
+
+```sql
+SELECT IF(a.username LIKE 'RNDBOT%', 'bots', 'players') AS who, COUNT(*) AS characters,
+       FLOOR(SUM(c.money) / 10000) AS gold, FLOOR(MAX(c.money) / 10000) AS richest
+FROM acore_characters.characters c JOIN acore_auth.account a ON a.id = c.account GROUP BY who;
+```
+
+**How many things bots carry**. The backpack alone has 16 places
+
+```sql
+SELECT things AS from_, things + 19 AS to_, COUNT(*) AS characters
+FROM (SELECT FLOOR(COUNT(*) / 20) * 20 AS things FROM acore_characters.character_inventory
+      WHERE bag > 0 OR slot BETWEEN 23 AND 38 GROUP BY guid) b
+GROUP BY things ORDER BY things;
+```
+
+**Items that are nowhere**: in no bag, mail, auction or guild bank. When this number grows, something loses items
+
+```sql
+SELECT t.entry, t.name, COUNT(*) AS items, MAX(i.guid) AS newest
+FROM acore_characters.item_instance i JOIN acore_world.item_template t ON t.entry = i.itemEntry
+LEFT JOIN acore_characters.character_inventory v ON v.item = i.guid
+LEFT JOIN acore_characters.mail_items m ON m.item_guid = i.guid
+LEFT JOIN acore_characters.auctionhouse h ON h.itemguid = i.guid
+LEFT JOIN acore_characters.guild_bank_item g ON g.item_guid = i.guid
+WHERE v.item IS NULL AND m.item_guid IS NULL AND h.id IS NULL AND g.item_guid IS NULL
+GROUP BY t.entry, t.name ORDER BY items DESC LIMIT 20;
+```
+
 **What a bot wears**
 
 ```sql
@@ -311,6 +377,15 @@ GROUP BY members ORDER BY members;
 SELECT g.name, COUNT(*) AS members, FLOOR(g.BankMoney / 10000) AS gold, g.motd
 FROM acore_characters.guild g JOIN acore_characters.guild_member m ON m.guildid = g.guildid
 GROUP BY g.guildid ORDER BY members DESC LIMIT 20;
+```
+
+**Guilds with players and bots together**
+
+```sql
+SELECT g.name, COUNT(*) AS members, SUM(a.username LIKE 'RNDBOT%') AS bots, SUM(a.username NOT LIKE 'RNDBOT%') AS players
+FROM acore_characters.guild g JOIN acore_characters.guild_member m ON m.guildid = g.guildid
+JOIN acore_characters.characters c ON c.guid = m.guid JOIN acore_auth.account a ON a.id = c.account
+GROUP BY g.guildid, g.name HAVING players > 0 ORDER BY members DESC;
 ```
 
 **Groups of players, with their bots**
@@ -616,6 +691,24 @@ WHERE a.name LIKE '%Goldshire%' ORDER BY yards;
 ```
 
 ## MySQL and speed
+
+**Does MySQL have our settings?** What they do: [the database](installation-database-and-config.md#step-3-make-mysql-fast-enough-for-bots). Good is `off`, `once a second`, and 1 or more for both numbers
+
+```sql
+SELECT VERSION() AS version, IF(@@log_bin, 'ON', 'off') AS second_copy,
+       IF(@@innodb_flush_log_at_trx_commit = 1, 'AFTER EVERY SAVE', 'once a second') AS writes_to_disk,
+       ROUND(@@innodb_buffer_pool_size / 1073741824, 1) AS memory_gb, ROUND(@@innodb_redo_log_capacity / 1073741824, 1) AS log_gb;
+```
+
+**How long MySQL waited for the disk**, since it started. This is how we measured the settings
+
+```sql
+SELECT CASE WHEN EVENT_NAME LIKE '%binlog%' THEN 'second copy' WHEN EVENT_NAME LIKE '%innodb_log%' THEN 'log'
+            WHEN EVENT_NAME LIKE '%innodb_data%' THEN 'data' ELSE 'other' END AS what,
+       ROUND(SUM(SUM_TIMER_WAIT) / 1e12) AS seconds, ROUND(SUM(SUM_TIMER_WAIT) / 1e12 /
+       (SELECT VARIABLE_VALUE / 3600 FROM performance_schema.global_status WHERE VARIABLE_NAME = 'Uptime'), 1) AS each_hour
+FROM performance_schema.file_summary_by_event_name GROUP BY what ORDER BY seconds DESC;
+```
 
 **Dungeons and raids that are open now.** The server keeps an empty one for 30 minutes. Many of them cost memory
 

@@ -20,6 +20,11 @@ ifeq ($(strip $(CPU_CORE_COUNT)),)
     CPU_CORE_COUNT := $(shell awk -v cores="$$(nproc)" '/^MemTotal/ { use = int($$2 / 1000000); \
                 if (use > cores) use = cores; print (use < 1) ? 1 : use }' /proc/meminfo)
 endif
+# An eighth of the memory, from 1 to 5 GB: 5 is enough for 3,000 bots.
+ifeq ($(strip $(MYSQL_MEMORY_GB)),)
+    MYSQL_MEMORY_GB := $(shell awk '/^MemTotal/ { gb = int($$2 / 8000000 + 0.5); \
+                print (gb < 1) ? 1 : (gb > 5) ? 5 : gb }' /proc/meminfo)
+endif
 # The name as a text in SQL: Bob's server
 QUOTE    := '
 SQL_NAME := $(subst $(QUOTE),$(QUOTE)$(QUOTE),$(subst ",,$(REALM_NAME)))
@@ -29,9 +34,10 @@ SHELL := /bin/bash
 .ONESHELL:
 .NOTPARALLEL:
 .DEFAULT_GOAL := help
-.PHONY: help download deps install database build build-debug download-map playerbot-map client-map node-images \
-        config start start-debug console stop backup restore check format check-warnings check-folder check-core \
-        check-programs check-built check-client check-stopped
+.PHONY: help download deps install database mysql-config build build-debug download-map playerbot-map client-map \
+        node-images config menu start start-debug console console-auth stop backup restore delete-bots \
+        delete-auctions check format check-warnings check-folder check-core check-programs check-built check-client \
+        check-stopped
 
 # What `make backup` copies: the accounts, the characters, and what the bots remember.
 BACKUP_DATABASES := acore_auth acore_characters acore_playerbots
@@ -41,17 +47,20 @@ define HELP
   INSTALL a new server, in this order. Your settings are in Makefile.env
     1. make download              download the core, and the newest version of the bots
     2. make deps                  install the programs that are needed (Ubuntu)
-    3. make install               these four steps in one go:
+    3. make install               these six steps in one go:
          - make database          make the database user and the databases
+         - make mysql-config      make MySQL fast enough for bots
          - make build             compile the core and the bots
          - make download-map      download the maps
          - make config            make the settings files
+         - make menu              after it, "menu" does the same as "make" and works in every folder
     4. make playerbot-map         make better walking maps for the bots, without a game client
     5. make start                 start the server
 
   EVERY DAY
     make start                    start the server
-    make console                  look at the server. Leave it with Ctrl+B and then D
+    make console                  look at the server. Leave it with Ctrl+B and then D. Hold Shift to select text
+    make console-auth             the same for the login server
     make stop                     save everything and stop the server
     make backup                   copy your accounts, characters and bots
     make restore                  show your backups, and put one back
@@ -62,6 +71,10 @@ define HELP
   OPTIONAL
     make client-map               make all maps from your own game client (CLIENT_DATA in Makefile.env)
     make node-images              draw the travel nodes of the bots on a map of the world and of each dungeon
+
+  BEGIN AGAIN, with the server stopped. Without SURE=yes these two only show what would go
+    make delete-bots SURE=yes     delete all random bots. The next start makes new ones
+    make delete-auctions SURE=yes delete all auctions of the bots. Those of players stay
 
   FIND A CRASH
     make build-debug              compile a slow server that shows everything to the debugger
@@ -84,6 +97,16 @@ pids() {
     for pid in $$(pgrep -x "$$1"); do
         if [[ "$$(readlink "/proc/$$pid/exe")" == "$(BIN)/$$1"* ]]; then echo "$$pid"; fi
     done
+}
+
+sql() { MYSQL_PWD=acore mysql -h 127.0.0.1 -u acore -N "$$@"; }
+
+# The condition in SQL for an account of the bots, the same as in the server: the prefix of playerbots.conf and a number.
+bot_account() {
+    local prefix
+    prefix="$$(sed -n 's/^Playerbots\.RandomBotAccount\.Prefix *= *"\([^"]*\)".*/\1/p' "$(ETC)/modules/playerbots.conf")"
+    [[ "$${prefix:=rndbot}" =~ ^[A-Za-z0-9]+$$ ]] || die "RandomBotAccount.Prefix may only have letters and numbers."
+    printf "a.username REGEXP '^%s[0-9]+$$'" "$$prefix"
 }
 
 # download <folder> <repository> <branch>: a new copy, or the newest version of the copy that is there.
@@ -126,6 +149,23 @@ compile() {
     cmake --install "$$folder" > "$$folder/install.log" || die "the install step gave an error, see above."
 }
 
+# open_console <session> <command>: with the mouse wheel, and 50,000 lines to look back. Only for this session. The limit
+# counts for a window that is made after it, so the first window is there for a moment only.
+open_console() {
+    local first
+    first="$$(tmux new-session -d -P -F '#{window_id}' -s "$$1" -c "$(BIN)" "sleep 60")"
+    tmux set-option -t "=$$1:" mouse on
+    tmux set-option -t "=$$1:" history-limit 50000
+    tmux new-window -t "=$$1:" -c "$(BIN)" "$$2"
+    tmux kill-window -t "$$first"
+}
+
+# look_at <session>
+look_at() {
+    tmux has-session -t "=$$1" 2> /dev/null || die "the server does not run. Type: make start"
+    TMUX= tmux attach -t "=$$1"
+}
+
 # start_servers <command of the worldserver>
 start_servers() {
     local name second
@@ -137,7 +177,7 @@ start_servers() {
     for name in auth world; do tmux kill-session -t "=bots-$$name" 2> /dev/null || true; done
 
     # The authserver goes first: at the first start it makes the database with the realm.
-    tmux new-session -d -s bots-auth -c "$(BIN)" "'$(CORE)/acore.sh' run-authserver; exec bash"
+    open_console bots-auth "'$(CORE)/acore.sh' run-authserver; exec bash"
     for second in {1..120}; do
         if ss -ltnp | grep "pid=$$(pids authserver)," > /dev/null; then break; fi
         [ "$$second" -lt 120 ] || die "the authserver does not start. Look why with: tmux attach -t bots-auth"
@@ -147,7 +187,7 @@ start_servers() {
         -e "UPDATE realmlist SET name = '$(SQL_NAME)', address = '$(REALM_IP)' WHERE id = 1" \
         || die "could not set the name and the address of the realm."
 
-    tmux new-session -d -s bots-world -c "$(BIN)" "$$1; exec bash"
+    open_console bots-world "$$1; exec bash"
     printf '\nThe server is starting. The first time takes several minutes.\n'
     printf 'Look at it with:                  make console\n'
     printf 'Line for realmlist.wtf:           set realmlist %s\n' "$(REALM_IP)"
@@ -169,8 +209,19 @@ deps: check-core
 	sudo service mysql start
 	printf '\nThe programs are installed. Next: make install\n'
 
-install: database build download-map config
+install: database mysql-config build download-map config menu
 	@printf '\nEverything is installed. Next: make start\n'
+
+# One line in ~/.bashrc, so that these commands work in every folder: menu, menu start, menu stop. The mark at its end
+# finds it again: a second time this replaces the line.
+menu: check-folder
+	@file="$$HOME/.bashrc"
+	mark='# menu of mod-playerbots'
+	touch "$$file"
+	sed -i --follow-symlinks "/$$mark$$/d" "$$file"
+	if [ -n "$$(tail -c 1 "$$file")" ]; then echo >> "$$file"; fi
+	printf 'alias menu=%q  %s\n' "make --no-print-directory -C $$(printf '%q' "$(MODULE)")" "$$mark" >> "$$file"
+	printf '\nOpen a new terminal. Then "menu" works in every folder: menu, menu start, menu stop.\n'
 
 database: check-programs
 	@$(FUNCTIONS)
@@ -185,6 +236,43 @@ database: check-programs
 	CREATE DATABASE IF NOT EXISTS acore_playerbots DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 	SQL
 	printf '\nThe databases are made. The server fills them at the first start.\n'
+
+# Our settings are in a file of their own. The README explains each line. Does MySQL not start with them? Then the old
+# content of that file comes back.
+mysql-config: check-programs check-stopped
+	@$(FUNCTIONS)
+	file=/etc/mysql/mysql.conf.d/zz-acore.cnf
+	if [ "$(MYSQL_MEMORY_GB)" = 0 ]; then
+	    echo "MYSQL_MEMORY_GB is 0 in Makefile.env, so MySQL stays as it is."
+	    exit 0
+	fi
+	[[ "$(MYSQL_MEMORY_GB)" =~ ^[1-9][0-9]*$$ ]] || die "MYSQL_MEMORY_GB in Makefile.env has to be a whole number."
+	version="$$(sudo mysql -N -e 'SELECT VERSION()')" || die "MySQL does not run. Type: sudo service mysql start"
+	[[ "$$version" != *MariaDB* ]] || die "this is MariaDB. These settings are for MySQL."
+	[ "$$(printf '8.0.30\n%s\n' "$${version%%-*}" | sort -V | head -n 1)" = 8.0.30 ] \
+	    || die "MySQL $$version is too old for these settings. They need 8.0.30 or later."
+	[ -z "$$(sudo mysql -N -e 'SHOW REPLICAS')" ] || die "another server copies this MySQL, and needs its list of changes."
+	new="$$(cat <<-CNF
+	# Made by make mysql-config of mod-playerbots, which writes this file again. Put your own settings in another file.
+	# Why each line: see the README. To go back: delete this file, and restart MySQL.
+	[mysqld]
+	disable_log_bin
+	innodb_flush_log_at_trx_commit = 2
+	innodb_buffer_pool_size = $(MYSQL_MEMORY_GB)G
+	innodb_redo_log_capacity = 2G
+	CNF
+	)"
+	old="$$(cat "$$file" 2> /dev/null || true)"
+	if [ "$$new" != "$$old" ]; then
+	    echo "$$new" | sudo tee "$$file" > /dev/null
+	    if ! sudo service mysql restart; then
+	        echo "$$old" | sudo tee "$$file" > /dev/null
+	        sudo service mysql restart || true
+	        die "MySQL does not start with these settings, so the old ones are back. Look at /var/log/mysql/error.log"
+	    fi
+	fi
+	printf '\nMySQL %s now has %s GB of memory for its data.\n' "$$version" \
+	    "$$(sudo mysql -N -e 'SELECT ROUND(@@innodb_buffer_pool_size / 1073741824)')"
 
 build: check-core check-programs
 	@$(FUNCTIONS)
@@ -294,8 +382,11 @@ start-debug: check-built check-stopped
 
 console:
 	@$(FUNCTIONS)
-	tmux has-session -t "=bots-world" 2> /dev/null || die "the server does not run. Type: make start"
-	TMUX= tmux attach -t "=bots-world"
+	look_at bots-world
+
+console-auth:
+	@$(FUNCTIONS)
+	look_at bots-auth
 
 stop:
 	@$(FUNCTIONS)
@@ -360,6 +451,45 @@ restore:
 	        || die "$$name is not complete. Put the backup of a moment ago back, its name is above."
 	done
 	printf '\nThe backup of %s is back. Type: make start\n' "$(BACKUP)"
+
+# The server does this itself (Playerbots.DeleteRandomBotAccounts): it deletes its bots at the start, and stops.
+delete-bots: check-built check-stopped
+	@$(FUNCTIONS)
+	bot="$$(bot_account)"
+	accounts="$$(sql -e "SELECT COUNT(*) FROM acore_auth.account a WHERE $$bot")" || die "MySQL gave an error, see above."
+	bots="$$(sql -e "SELECT COUNT(*) FROM acore_characters.characters c JOIN acore_auth.account a ON a.id = c.account
+	    WHERE $$bot")" || die "MySQL gave an error, see above."
+	printf '%s bots on %s accounts. Players and their own characters stay.\n' "$$bots" "$$accounts"
+	if [ "$(SURE)" != yes ]; then printf '\nDelete these bots:  make delete-bots SURE=yes\n'; exit 0; fi
+	$(MAKE) --no-print-directory backup
+	printf '\nThe server starts, deletes its bots and stops. That takes some minutes.\n\n'
+	cd "$(BIN)"
+	AC_PLAYERBOTS_DELETE_RANDOM_BOT_ACCOUNTS=1 ./worldserver || true
+	[ "$$(sql -e "SELECT COUNT(*) FROM acore_auth.account a WHERE $$bot")" = 0 ] || die "some bots are still there, see above."
+	printf '\nAll bots are gone. The next start makes new ones: make start\n'
+
+# Also those of characters that no longer exist. The item in an auction goes too, it belongs to nobody any more. Players
+# get back the gold that they bid on it.
+delete-auctions: check-built check-stopped
+	@$(FUNCTIONS)
+	bot="$$(bot_account)"
+	from="FROM acore_characters.auctionhouse h LEFT JOIN acore_characters.characters c ON c.guid = h.itemowner
+	    LEFT JOIN acore_auth.account a ON a.id = c.account WHERE a.id IS NULL OR $$bot"
+	bots="$$(sql -e "SELECT COUNT(*) $$from")" || die "MySQL gave an error, see above."
+	all="$$(sql -e 'SELECT COUNT(*) FROM acore_characters.auctionhouse')"
+	printf '%s auctions of bots. Those of players stay: %s.\n' "$$bots" "$$(( all - bots ))"
+	if [ "$(SURE)" != yes ]; then printf '\nDelete those of the bots:  make delete-auctions SURE=yes\n'; exit 0; fi
+	$(MAKE) --no-print-directory backup
+	sql acore_characters <<-SQL || die "MySQL gave an error, see above. The auctions are still there."
+	CREATE TEMPORARY TABLE bot_auctions (PRIMARY KEY (id)) SELECT h.id, h.itemguid, h.buyguid, h.lastbid $$from;
+	START TRANSACTION;
+	UPDATE characters c JOIN (SELECT buyguid, SUM(lastbid) AS bids FROM bot_auctions GROUP BY buyguid) b
+	    ON b.buyguid = c.guid SET c.money = LEAST(c.money + b.bids, 2147483646);
+	DELETE i FROM bot_auctions b STRAIGHT_JOIN item_instance i ON i.guid = b.itemguid;
+	DELETE h FROM bot_auctions b STRAIGHT_JOIN auctionhouse h ON h.id = b.id;
+	COMMIT;
+	SQL
+	printf '\nAll auctions of the bots are gone. While the server runs, they put up new ones.\n'
 
 check-folder:
 	@$(FUNCTIONS)
