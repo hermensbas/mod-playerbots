@@ -45,6 +45,10 @@ public:
 
     bool IsMovement() const override { return true; }
 
+    // From cmangos: an order of the player to move or to attack breaks off what the bot does.
+    bool ShouldReactionInterruptCast() const override { return true; }
+    bool ShouldReactionInterruptMovement() const override { return true; }
+
     // A paused bot (see BotActivity) goes on along its way, with a step from time to time. False without a way to go.
     static bool MinimalMove(PlayerbotAI* botAI);
 
@@ -203,6 +207,9 @@ public:
 
     bool isUseful() override;
     bool Execute(Event event) override;
+    // It does that itself, and only when it has found a place to go to.
+    bool ShouldReactionInterruptCast() const override { return false; }
+    bool ShouldReactionInterruptMovement() const override { return false; }
 
 protected:
     bool AvoidAuraWithDynamicObj();
