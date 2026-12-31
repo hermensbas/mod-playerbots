@@ -599,34 +599,25 @@ bool BGLeaveAction::Execute(Event /*event*/)
     if (BGStatusAction::LeaveBG(botAI))
         return true;
 
-    // leave queue if not in BG
-    BattlegroundQueueTypeId queueTypeId = bot->GetBattlegroundQueueTypeId(0);
-    BattlegroundTypeId _bgTypeId = BattlegroundMgr::BGTemplateId(queueTypeId);
-    uint8 type = false;
-    uint16 unk = 0x1F90;
-    uint8 unk2 = 0x0;
-    bool isArena = false;
-    bool IsRandomBot = sRandomPlayerbotMgr.IsRandomBot(bot);
-
-    ArenaType arenaType = ArenaType(BattlegroundMgr::BGArenaType(queueTypeId));
-    if (arenaType)
+    // Out of every queue. By order of the player (cmangos), so also when the bot does not remember a choice of its own.
+    for (uint8 i = 0; i < PLAYER_MAX_BATTLEGROUND_QUEUES; ++i)
     {
-        isArena = true;
-        type = arenaType;
+        BattlegroundQueueTypeId const queueTypeId = bot->GetBattlegroundQueueTypeId(i);
+        if (queueTypeId == BATTLEGROUND_QUEUE_NONE)
+            continue;
+
+        uint8 const arenaType = BattlegroundMgr::BGArenaType(queueTypeId);
+        LOG_INFO("playerbots", "Bot {} {}:{} <{}> leaves {} queue", bot->GetGUID().ToString(),
+                 bot->GetTeamId() == TEAM_ALLIANCE ? "A" : "H", bot->GetLevel(), bot->GetName(),
+                 arenaType ? "Arena" : "BG");
+
+        WorldPacket* packet = new WorldPacket(CMSG_BATTLEFIELD_PORT, 20);
+        *packet << arenaType << uint8(0) << uint32(BattlegroundMgr::BGTemplateId(queueTypeId)) << uint16(0x1F90)
+                << uint8(0);
+        bot->GetSession()->QueuePacket(packet);
     }
 
-    uint32 queueType = AI_VALUE(uint32, "bg type");
-    if (!queueType)
-        return false;
-
-    LOG_INFO("playerbots", "Bot {} {}:{} <{}> leaves {} queue", bot->GetGUID().ToString().c_str(),
-             bot->GetTeamId() == TEAM_ALLIANCE ? "A" : "H", bot->GetLevel(), bot->GetName().c_str(),
-             isArena ? "Arena" : "BG");
-
-    WorldPacket packet(CMSG_BATTLEFIELD_PORT, 20);
-    packet << type << unk2 << (uint32)_bgTypeId << unk << uint8(0);
-    bot->GetSession()->QueuePacket(new WorldPacket(packet));
-
+    bool const IsRandomBot = sRandomPlayerbotMgr.IsRandomBot(bot);
     if (IsRandomBot)
         botAI->SetMaster(nullptr);
 
