@@ -24,6 +24,9 @@ to a goal and is made of many moves. We say journey, not trip.
 - **cmangos leads.** Compare the complete function before you change one, and say in a comment what is different and
   why.
 - **The walking maps decide where a bot can walk.** No tricks around them. A missing way gets one travel node.
+- **One search for both.** `BotPathGenerator` finds the way of a bot, and it makes the links between the travel nodes
+  (`TravelNode::BuildPath`, `getPathFromPath`). Only the settings differ: `PathSearch.Bot` and `PathSearch.TravelNode`.
+  A change of its rules needs new links. The drawing: [wiki](../../../wiki/playerbots-travelnode-system.md#how-a-way-from-a-to-b-is-found).
 - **The navmesh leads, the travel nodes assist.** The direct way goes first, so that each bot finds its own way. See
   [travel nodes](travel-nodes.md).
 - **A goal can hang in the air.** A path ends on the ground, and 1 of 60 creatures stands 2 to 5 yards above or below

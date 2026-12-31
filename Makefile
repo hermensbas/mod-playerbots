@@ -74,7 +74,9 @@ define HELP
 
   BEGIN AGAIN, with the server stopped. Without SURE=yes these two only show what would go
     make delete-bots SURE=yes     delete all random bots. The next start makes new ones
-    make delete-auctions SURE=yes delete all auctions of the bots. Those of players stay
+    make delete-auctions SURE=yes delete all auctions of the bots, a player gets the gold of a bid back.
+                                  With the server running: .playerbots ah clear in the game, but that keeps those
+                                  with a bid
 
   FIND A CRASH
     make build-debug              compile a slow server that shows everything to the debugger

@@ -11,7 +11,7 @@ flowchart LR
     bot([Bot]) -- "walks its own way" --> a((node)) -- link --> b((node)) -- ship --> c((node)) -- "walks its own way" --> goal([Goal])
 ```
 
-**[Pictures of all nodes](#pictures)** · [Commands](#commands) · [Which way a bot takes](#which-way-does-a-bot-take) · [Walking map and ships](#the-walking-map-navmesh) · [Bots cannot reach a place](#bots-cannot-reach-a-place) · [Tools](#tools)
+**[Pictures of all nodes](#pictures)** · [Commands](#commands) · [Which way a bot takes](#which-way-does-a-bot-take) · [How a way from A to B is found](#how-a-way-from-a-to-b-is-found) · [Walking map and ships](#the-walking-map-navmesh) · [Bots cannot reach a place](#bots-cannot-reach-a-place) · [Tools](#tools)
 
 ## Commands
 
@@ -53,8 +53,54 @@ Whisper `nc +debug move` to a bot, and it tells you for each step how it goes.
 | `generated` | The server finds them itself in the data of the game: innkeepers, flight masters, spirit healers, bosses, entrances, portals, docks, and the middle of each area | Moves them to the right place on the ground, adds new ones, and removes what is not in the game any more, or where no bot can stand |
 | `manual` | Yours, made with `addnode`, and about 360 special ones that came with the module | Nothing. They only get new links |
 
-- **Where links come from:** the server walks each one first, with the same search that a bot uses. Too steep, or through a wall? Then there is no link. Flights, ships and portals come from the game.
+- **Where links come from:** the server searches each one first, [with the same search that a bot uses](#how-a-way-from-a-to-b-is-found). Too steep, or through a wall? Then there is no link. Flights, ships and portals come from the game.
 - **When do you need `generatenode`?** After new walking maps, or when NPCs or entrances of the world database have moved. A normal restart changes nothing. Only a node without links, such as your own new one, gets them.
+
+## How a way from A to B is found
+
+**One search does everything: the `BotPathGenerator`.** The server uses it one time, to connect the nodes. A bot uses it on each journey. Both search on the same [walking map](#the-walking-map-navmesh) with the same rules: what is too steep for the one is too steep for the other.
+
+**One time: the server connects the nodes**
+
+```text
+node 1 ──► node 2          two nodes, at most 2,000 yards apart
+        │
+        ▼
+BotPathGenerator           searches a way on the walking map
+        │
+        ├─ it arrives ───► a link, and all points of the way are saved in the database
+        └─ it does not ──► no link
+```
+
+A long link that is no better than the way over other nodes goes out again.
+
+**Each journey: a bot goes from A to B**
+
+```text
+1. BotPathGenerator:  A ──────────────────────► B       It arrives? Then the bot walks, and needs no node
+
+2. It does not arrive, or B is on another continent:
+
+   A ─────────► node 1 ═══► node 2 ═══► node 3 ─────────► B
+     its own             saved points             its own
+     search              no search                search
+```
+
+So a bot can trust a saved way: the same search has found it. And a long journey costs the server little: between the nodes nothing is searched.
+
+| | The links between the nodes | A bot on its way |
+|---|---|---|
+| **When** | At a start of the server, after `generatenode` | All the time |
+| **From where to where** | From node to node | To its goal, or to the first node and from the last one |
+| **Its settings** | `Playerbots.PathSearch.TravelNode.` ... | `Playerbots.PathSearch.Bot.` ... |
+| **One search** | 1024 pieces of the map, 592 yards | The same |
+| **Searches in a row** | 40, so a link can be much longer than 592 yards | 40 |
+| **It does not arrive** | No link | One large search. Then the bot chooses something else |
+| **The result** | Saved: `playerbots_travelnode_link` and `playerbots_travelnode_path` | Forgotten after the journey |
+
+What each setting does: [how far one search reaches](#how-far-one-search-reaches). They are in chapter 32 of `playerbots.conf`.
+
+> **Your own walking maps?** The links that come with the module were made on the ready-made maps (`make download-map`). Did you make your own with `make playerbot-map`? Then type `.playerbots travel generatenode` once, and restart. Without it, one in five links leads over a place that your maps do not connect.
 
 ## The walking map (navmesh)
 

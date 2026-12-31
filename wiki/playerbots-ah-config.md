@@ -75,6 +75,6 @@ For game masters, in the game or in the console (there without the dot):
 | `.playerbots ah stats` | How many auctions there are, of bots and of players |
 | `.playerbots ah price <item>` | What bots ask and pay for an item |
 | `.playerbots ah update` | Checks now, and does not wait 15 minutes |
-| `.playerbots ah clear` | Ends the auctions of the bots within a minute. Those with a bid stay, and those of players too |
+| `.playerbots ah clear` | The soft reset: ends the auctions of the bots within a minute. Those with a bid stay, and those of players too. The hard reset is `make delete-auctions SURE=yes` with the server stopped: also those with a bid, and a player gets the gold back |
 
 **After a change:** type `.playerbots rndbot reload`, then `.playerbots ah clear`. The auction house fills again with the new settings. Settings with "Restart the server" in their text need a restart.
