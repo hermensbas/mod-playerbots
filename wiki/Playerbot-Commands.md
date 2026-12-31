@@ -245,8 +245,8 @@ Example: `/p range wandermax 20` keeps them closer to you.
 
 | Command | What it does |
 |---|---|
-| `focus heal +<name>` | Heals this player first. `-<name>` takes one off the list |
-| `focus heal ?` | Shows the list. `focus heal clear` empties it |
+| `focus heal +<name>` | Heals only this player, and nobody else in the group. More names: more players. `-<name>` takes one off the list |
+| `focus heal ?` | Shows the list. `focus heal clear` empties it: the bot heals everybody again |
 | `boost target +<name>` | Innervate and Power Infusion are for this player |
 | `revive target +<name>` | Rebirth and the soulstone are for this player |
 | `buff target +<name>` | Fear Ward is for this player |
