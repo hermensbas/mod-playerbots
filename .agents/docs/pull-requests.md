@@ -15,7 +15,7 @@ PRs target `master` of `hermensbas/mod-playerbots`. Never open one in the origin
 - Blank line, then the why (what was wrong, what changes), wrapped at 72 columns.
 - Links to issues, upstream commits, or references last.
 - Subject and body follow ASD-STE100 Simplified Technical English, per the rules in the
-  "Comments" section of `cpp-playerbots.md`.
+  "Comments" section of `code-standard.md`.
 
 ## Upstream credit
 

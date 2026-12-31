@@ -3,8 +3,8 @@
 The core's `../../.agents/docs/code-review.md` applies as written: findings only, verify every
 claim, walk every discussion item, review codestyle on every changed line. What `make check` finds is no work for a
 reviewer: look at the rules that only a person can check (5, 6 and 8 of the
-[code standard](cpp-playerbots.md#the-code-standard)). Braces always: there we differ from the core. The module docs
-(`cpp-guidelines.md`, `cpp-playerbots.md`, `ai-engine.md`, `sql-guidelines.md`,
+[code standard](code-standard.md)). Braces always: there we differ from the core. The module docs
+(`cpp-guidelines.md`, `code-standard.md`, `cpp-playerbots.md`, `ai-engine.md`, `sql-guidelines.md`,
 `pull-requests.md`) apply as a checklist to every changed line. The sections below are what the
 module adds.
 

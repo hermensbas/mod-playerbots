@@ -12,7 +12,7 @@ review what is there ──> plan, and a yes ──> code ──> review twice �
 |---|---|---|
 | **1. Review what is there** | Read our code from the trigger to the action, then the same in [cmangos](cmangos.md), then what the core does with it. Look at the [known traps](traps.md) | You can show the cause, not only name it |
 | **2. Tell the plan** | In simple words: what a player notices, what you change, what you do not, how you test it. Then wait for a yes. It is also the yes to build and test | The maintainer agrees. Does the cause turn out to be another one? Then tell it again |
-| **3. Code** | The smallest change that solves it, by the rules of [design](design.md) and the [code standard](cpp-playerbots.md#the-code-standard) | It compiles, and `make check` has no faults |
+| **3. Code** | The smallest change that solves it, by the rules of [design](design.md) and the [code standard](code-standard.md) | It compiles, and `make check` has no faults |
 | **4. Review it twice** | First against cmangos and the core: is it complete and the same? Then for mistakes: other callers, a paused bot, a bot with a player, another map, an empty list, a real player | Both times you read the whole change again |
 | **5. Build** | All of it, not only your files | No errors, no new warnings |
 | **6. Test on the test server** | A **second** server with its own databases and ports. Never the one where people play | You counted that the new code runs, and that the rest still works |

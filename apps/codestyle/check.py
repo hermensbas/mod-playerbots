@@ -1,4 +1,4 @@
-"""Checks the code standard of the module (.agents/docs/cpp-playerbots.md).
+"""Checks the code standard of the module (.agents/docs/code-standard.md).
 
 `make check` starts it, and .githooks/pre-push before each push. In the folder of the module:
 
@@ -181,7 +181,7 @@ def main():
     print('\n'.join(faults), flush=True)
     linter = subprocess.run([sys.executable, os.path.join('apps', 'codestyle', 'codestyle-cpp.py')])
     if faults or linter.returncode:
-        sys.exit(f'\nThe code standard: {len(faults)} faults, and see the list above. The rules: .agents/docs/cpp-playerbots.md')
+        sys.exit(f'\nThe code standard: {len(faults)} faults, and see the list above. The rules: wiki/Code-Standard.md')
     print('The code standard: no faults.')
 
 

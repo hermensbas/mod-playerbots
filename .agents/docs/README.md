@@ -13,7 +13,7 @@ Read them **before** you begin.
 | The start of a day of work: is there news in cmangos or mod-playerbots? | [workflow](workflow.md#news-in-the-two-projects-that-we-follow) |
 | New or changed behaviour of bots | [design](design.md), [traps](traps.md), [cmangos](cmangos.md) |
 | A bot does something wrong, a slow server, a crash, a freeze | [debugging](debugging.md) first |
-| C++ | [core](systems/core.md), [the rules of the core](cpp-guidelines.md), [our rules and the code standard](cpp-playerbots.md) |
+| C++ | [core](systems/core.md), [the rules of the core](cpp-guidelines.md), [the code standard](code-standard.md), [our other rules](cpp-playerbots.md) |
 | You look for something, or add a file | [architecture](architecture.md) |
 | A strategy, action, trigger, value or multiplier, `AiFactory.cpp` | [ai-engine](ai-engine.md) |
 | What bots do all day: quests, cities, gathering | [rpg](systems/rpg.md) |
@@ -43,6 +43,7 @@ the wiki, or a commit.
 - `traps.md` — things that look right and are wrong. Before you write code, and before you search a mistake.
 - `cmangos.md` — which part of the cmangos playerbots is which part of ours.
 - `debugging.md` — how to find out what a bot did, what costs time, and why the server crashed. For everyone.
+- `code-standard.md` — the rules for all C++ code, and what checks them. `wiki/Code-Standard.md` is its short version.
 - `<lang>-<topic>.md` — language-scoped specializations: `cpp-playerbots.md` holds the module's
   C++ conventions on top of `cpp-guidelines.md`.
 - `ai-engine.md` — the Strategy-Trigger-Action engine: architecture and wiring, routed from any
@@ -60,6 +61,8 @@ the wiki, or a commit.
 | Never | Names of functions, tables of the database | Steps for owners, lists of commands or settings |
 | A small drawing | Mermaid, GitHub draws it | Text with arrows, so that everybody can read the raw file |
 
+- **The README and the wiki are for normal people. They only say which commands there are, what they do, and how to set
+  them.** The one page about code is `wiki/Code-Standard.md`. The README has no code standard.
 - Each fact stands in one of them, and the other one links to it.
 - Behaviour or a setting changed? Look at both, in the same change.
 

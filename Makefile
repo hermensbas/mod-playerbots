@@ -83,7 +83,7 @@ define HELP
     make start-debug              start the server in the debugger (GDB)
 
   CHANGE THE CODE
-    make check                    check the code standard. The rules: .agents/docs/cpp-playerbots.md
+    make check                    check the code standard. The rules: wiki/Code-Standard.md
     make format                   repair the layout of the code
     make check-warnings           compile only the bots, with all warnings on. It installs nothing
 
