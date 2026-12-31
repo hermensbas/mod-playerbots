@@ -129,6 +129,8 @@ std::string const WhoAction::QuerySpec(std::string const /*text*/)
 
     if (visitor.count[ITEM_QUALITY_EPIC])
     {
+        if (needSlash)
+            out << "/";
         out << "|h|cffff00ff" << visitor.count[ITEM_QUALITY_EPIC] << "|h|cffffffff";
         needSlash = true;
     }

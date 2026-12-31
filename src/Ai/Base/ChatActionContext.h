@@ -43,6 +43,7 @@
 #include "LeaveGroupAction.h"
 #include "ListQuestsActions.h"
 #include "ListSpellsAction.h"
+#include "LockpickAction.h"
 #include "LogLevelAction.h"
 #include "LootRollAction.h"
 #include "LootStrategyAction.h"
@@ -130,6 +131,7 @@ public:
         creators["keep"] = &ChatActionContext::keep_command;
         creators["open items"] = &ChatActionContext::open_items;
         creators["unlock items"] = &ChatActionContext::unlock_items;
+        creators["lockpick"] = &ChatActionContext::lockpick;
         creators["unlock traded item"] = &ChatActionContext::unlock_traded_item;
         creators["range"] = &ChatActionContext::range;
         creators["stats"] = &ChatActionContext::stats;
@@ -213,7 +215,6 @@ public:
         creators["who"] = &ChatActionContext::who;
         creators["max dps chat shortcut"] = &ChatActionContext::max_dps_chat_shortcut;
         creators["tell attackers"] = &ChatActionContext::tell_attackers;
-        creators["tell target"] = &ChatActionContext::tell_target;
         creators["formation"] = &ChatActionContext::formation;
         creators["sendmail"] = &ChatActionContext::sendmail;
         creators["mail"] = &ChatActionContext::mail;
@@ -235,8 +236,6 @@ public:
         creators["guild join"] = &ChatActionContext::guild_join;
         creators["guild leader"] = &ChatActionContext::guild_leader;
         creators["rtsc"] = &ChatActionContext::rtsc;
-        creators["bwl chat shortcut"] = &ChatActionContext::bwl_chat_shortcut;
-        creators["naxx chat shortcut"] = &ChatActionContext::naxx_chat_shortcut;
         creators["tell estimated dps"] = &ChatActionContext::tell_estimated_dps;
         creators["join"] = &ChatActionContext::join;
         creators["lfg"] = &ChatActionContext::lfg;
@@ -256,6 +255,7 @@ public:
 private:
     static Action* open_items(PlayerbotAI* botAI) { return new OpenItemAction(botAI); }
     static Action* unlock_items(PlayerbotAI* botAI) { return new UnlockItemAction(botAI); }
+    static Action* lockpick(PlayerbotAI* botAI) { return new LockpickAction(botAI); }
     static Action* unlock_traded_item(PlayerbotAI* botAI) { return new UnlockTradedItemAction(botAI); }
     static Action* range(PlayerbotAI* botAI) { return new RangeAction(botAI); }
     static Action* flag(PlayerbotAI* botAI) { return new FlagAction(botAI); }
@@ -362,8 +362,6 @@ private:
     static Action* guild_join(PlayerbotAI* botAI) { return new GuildJoinAction(botAI); }
     static Action* guild_leader(PlayerbotAI* botAI) { return new GuildLeaderAction(botAI); }
     static Action* rtsc(PlayerbotAI* botAI) { return new RTSCAction(botAI); }
-    static Action* naxx_chat_shortcut(PlayerbotAI* botAI) { return new NaxxChatShortcutAction(botAI); }
-    static Action* bwl_chat_shortcut(PlayerbotAI* botAI) { return new BwlChatShortcutAction(botAI); }
     static Action* tell_estimated_dps(PlayerbotAI* botAI) { return new TellEstimatedDpsAction(botAI); }
     static Action* join(PlayerbotAI* botAI) { return new JoinGroupAction(botAI); }
     static Action* calc(PlayerbotAI* botAI) { return new TellCalculateItemAction(botAI); }

@@ -29,7 +29,7 @@ std::unordered_set<std::string> const COMMANDS = {
     "quests co", "quests in", "quests all", "react ?", "release", "repair", "reset", "reset ai", "reset botAI",
     "reset strats", "revive", "roll feedback", "rtsc", "rtsc cancel", "rtsc select", "skill", "spells", "stats",
     "stay", "summon", "talents", "talk", "trainer", "trainer learn", "u go", "wander", "who", "where", "auction", "bb",
-    "keep ?", "list ai", "load ai", "save ai", "survey"};
+    "keep ?", "list ai", "load ai", "lockpick", "save ai", "survey"};
 
 constexpr auto COMMAND_STARTS = std::to_array<std::string_view>({
     "@", "accept [", "accept |", "all +", "all -", "avoid creature ", "flag ", "formation ", "rpg ", "b [", "b |", "bank -", "bank [", "bank |",

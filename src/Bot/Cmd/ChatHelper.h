@@ -52,7 +52,6 @@ public:
     static std::string const FormatProfessionLink(Player* player, uint32 skill);
     static std::string const FormatGameobject(GameObject* go);
     static std::string const FormatWorldobject(WorldObject* wo);
-    static std::string const FormatWorldEntry(int32 entry);
     static std::string const FormatQuestObjective(std::string const name, uint32 available, uint32 required);
     static GuidVector parseGameobjects(std::string const text);
 

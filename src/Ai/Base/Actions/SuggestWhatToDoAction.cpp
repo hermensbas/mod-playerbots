@@ -219,8 +219,6 @@ SuggestDungeonAction::SuggestDungeonAction(PlayerbotAI* botAI) : SuggestWhatToDo
 
 bool SuggestDungeonAction::Execute(Event /*event*/)
 {
-    // TODO: use PlayerbotDungeonRepository::instance()
-
     if (!sPlayerbotAIConfig.RandomBotSuggestDungeons || bot->GetGroup())
         return false;
 
