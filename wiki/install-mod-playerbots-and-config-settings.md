@@ -1,6 +1,6 @@
 # 3. Playerbots and the settings
 
-At the end of this page your settings are the same as those of the [azerothcore_installer](https://github.com/hermensbas/azerothcore_installer).
+At the end of this page your server has all settings that bots need. With our Makefile, `make config` did steps 2 and 4 for you.
 
 **Do these pages in this order:**
 
@@ -55,7 +55,7 @@ All settings of the bots are in this one file, also those of the auction house. 
 | 6 cores, 32 GB | 1500 |
 | 8 fast cores or more, 32 GB or more | 3000 |
 
-**These five lines** are the only difference between the defaults and our installer:
+**A livelier world?** These five lines are not on by default. We use them on our own server:
 
 ```ini
 Playerbots.NonCombatStrategies = "+rpg,+grind,+loot"
@@ -88,7 +88,7 @@ for f in worldserver.conf modules/playerbots.conf; do
 done
 ```
 
-For `playerbots.conf` you see the five lines, and the number of bots if you changed it. For `worldserver.conf` you see the lines of step 4.
+For `playerbots.conf` you see what you changed: the number of bots, and the five lines if you took them. For `worldserver.conf` you see the lines of step 4.
 
 ## Step 6: first start
 

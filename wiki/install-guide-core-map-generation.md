@@ -12,7 +12,7 @@ This page takes you from an empty computer to a compiled server with maps.
 | 4. Speed | [install-mod-playerbots-performance-and-config](install-mod-playerbots-performance-and-config.md) |
 | 5. Auction house | [playerbots-ah-config](playerbots-ah-config.md) |
 
-**No time for this?** The [azerothcore_installer](https://github.com/hermensbas/azerothcore_installer) does all steps for you on Ubuntu 24.04. At the end you have the same server.
+**No time for this?** On Ubuntu 24.04 our Makefile does all steps for you: [the install in the README](https://github.com/hermensbas/mod-playerbots#install). At the end you have the same server.
 
 ## What you need
 

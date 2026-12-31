@@ -207,7 +207,8 @@ make install
 This makes the database, compiles the server, downloads the maps and makes the settings files. The compile takes the
 most time.
 
-Do you want to see the menu with all commands? Type only `make`.
+Do you want to see the menu with all commands? Type only `make`. Or open a new terminal and type `menu`: that works in
+every folder, and `menu start` does the same as `make start`.
 
 ### 5. The database: read this once
 
@@ -221,8 +222,8 @@ Do you want to see the menu with all commands? Type only `make`.
 | **Our settings** | In a file of their own: `/etc/mysql/mysql.conf.d/zz-acore.cnf` |
 
 **Why other settings?** MySQL waits for the disk after every save. Thousands of bots save all day long, and players wait
-with them, for example when they log in. On our server with 3,000 bots MySQL waited 352 seconds in each hour, and only 38
-with these settings:
+with them, for example when they log in. On our server with 3,000 bots MySQL waited 352 seconds in each hour. With these
+settings it was only 38:
 
 | Setting | What it does | What you give up |
 |---|---|---|
@@ -314,7 +315,8 @@ Leave the console with `Ctrl+B` and then `D`: the server goes on. `Ctrl+C` stops
 
 ## Every day
 
-First go to the folder: `cd ~/azerothcore/modules/mod-playerbots`
+First go to the folder: `cd ~/azerothcore/modules/mod-playerbots`. Or write `menu` in place of `make`: that works in
+every folder. An older server learns that word with `make menu`, once.
 
 | Type this | What it does |
 |---|---|

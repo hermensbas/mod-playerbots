@@ -35,7 +35,7 @@ SHELL := /bin/bash
 .NOTPARALLEL:
 .DEFAULT_GOAL := help
 .PHONY: help download deps install database mysql-config build build-debug download-map playerbot-map client-map \
-        node-images config start start-debug console stop backup restore delete-bots delete-auctions check format \
+        node-images config menu start start-debug console stop backup restore delete-bots delete-auctions check format \
         check-warnings check-folder check-core check-programs check-built check-client check-stopped
 
 # What `make backup` copies: the accounts, the characters, and what the bots remember.
@@ -46,12 +46,13 @@ define HELP
   INSTALL a new server, in this order. Your settings are in Makefile.env
     1. make download              download the core, and the newest version of the bots
     2. make deps                  install the programs that are needed (Ubuntu)
-    3. make install               these five steps in one go:
+    3. make install               these six steps in one go:
          - make database          make the database user and the databases
          - make mysql-config      make MySQL fast enough for bots
          - make build             compile the core and the bots
          - make download-map      download the maps
          - make config            make the settings files
+         - make menu              after it, "menu" does the same as "make" and works in every folder
     4. make playerbot-map         make better walking maps for the bots, without a game client
     5. make start                 start the server
 
@@ -189,8 +190,19 @@ deps: check-core
 	sudo service mysql start
 	printf '\nThe programs are installed. Next: make install\n'
 
-install: database mysql-config build download-map config
+install: database mysql-config build download-map config menu
 	@printf '\nEverything is installed. Next: make start\n'
+
+# One line in ~/.bashrc, so that these commands work in every folder: menu, menu start, menu stop. The mark at its end
+# finds it again: a second time this replaces the line.
+menu: check-folder
+	@file="$$HOME/.bashrc"
+	mark='# menu of mod-playerbots'
+	touch "$$file"
+	sed -i --follow-symlinks "/$$mark$$/d" "$$file"
+	if [ -n "$$(tail -c 1 "$$file")" ]; then echo >> "$$file"; fi
+	printf 'alias menu=%q  %s\n' "make --no-print-directory -C $$(printf '%q' "$(MODULE)")" "$$mark" >> "$$file"
+	printf '\nOpen a new terminal. Then "menu" works in every folder: menu, menu start, menu stop.\n'
 
 database: check-programs
 	@$(FUNCTIONS)
