@@ -62,7 +62,7 @@ public:
         }
 
         uint8 const workerThreads = sConfigMgr->GetOption<uint8>("PlayerbotsDatabase.WorkerThreads", 1);
-        uint8 const synchThreads = sConfigMgr->GetOption<uint8>("PlayerbotsDatabase.SynchThreads", 2);
+        uint8 const synchThreads = sConfigMgr->GetOption<uint8>("PlayerbotsDatabase.SynchThreads", 1);
         PlayerbotsDatabase.SetConnectionInfo(dbString, workerThreads, synchThreads);
 
         bool const updatesEnabled = sConfigMgr->GetOption<bool>("Playerbots.Updates.EnableDatabases", true);
@@ -248,11 +248,13 @@ public:
     void OnPlayerCreate(Player* player) override
     {
         PlayerbotRepository::instance().Delete(player->GetGUID().GetCounter());
+        sRandomPlayerbotMgr.DeleteStoredEvents(player->GetGUID().GetCounter());
     }
 
     void OnPlayerDeleteFromDB(CharacterDatabaseTransaction /*trans*/, uint32 guid) override
     {
         PlayerbotRepository::instance().Delete(guid);
+        sRandomPlayerbotMgr.DeleteStoredEvents(guid);
     }
 
     void OnPlayerLogin(Player* player) override
@@ -270,7 +272,7 @@ public:
             {
                 ChatHandler(player->GetSession()).SendSysMessage(
                     "|cff00ff00This server runs with |cff00ccffmod-playerbots|r "
-                    "|cffcccccchttps://github.com/mod-playerbots/mod-playerbots|r");
+                    "|cffcccccchttps://github.com/hermensbas/mod-playerbots|r");
             }
 
             if (sPlayerbotAIConfig.Enabled || sPlayerbotAIConfig.RandomBotAutologin)
@@ -715,7 +717,7 @@ public:
         LOG_INFO("server.loading", "║     mod-playerbots is a community-driven open-source     ║");
         LOG_INFO("server.loading", "║  project based on AzerothCore, licensed under GNU GPLv2  ║");
         LOG_INFO("server.loading", "╟──────────────────────────────────────────────────────────╢");
-        LOG_INFO("server.loading", "║     https://github.com/mod-playerbots/mod-playerbots     ║");
+        LOG_INFO("server.loading", "║       https://github.com/hermensbas/mod-playerbots       ║");
         LOG_INFO("server.loading", "╚══════════════════════════════════════════════════════════╝");
 
         uint32 oldMSTime = getMSTime();

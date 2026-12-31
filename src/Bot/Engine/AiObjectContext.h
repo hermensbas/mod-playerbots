@@ -89,7 +89,6 @@ public:
 
     std::set<std::string> GetValues();
     std::set<std::string> GetSupportedStrategies();
-    std::set<std::string> GetSupportedActions();
     std::string const FormatValues();
 
     std::vector<std::string> Save();

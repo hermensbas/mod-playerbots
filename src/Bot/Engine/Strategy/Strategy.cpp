@@ -70,7 +70,7 @@ private:
         return new ActionNode(
             "move random",
             /*P*/ {},
-            /*A*/ { NextAction("stay line") },
+            /*A*/ {},
             /*C*/ {}
         );
     }

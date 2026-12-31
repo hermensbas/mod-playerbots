@@ -150,8 +150,6 @@ std::set<std::string> AiObjectContext::GetValues() { return valueContexts.GetCre
 
 std::set<std::string> AiObjectContext::GetSupportedStrategies() { return strategyContexts.supports(); }
 
-std::set<std::string> AiObjectContext::GetSupportedActions() { return actionContexts.supports(); }
-
 std::string const AiObjectContext::FormatValues()
 {
     std::ostringstream out;

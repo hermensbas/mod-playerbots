@@ -12,6 +12,7 @@
 #include "Playerbots.h"
 #include "Queue.h"
 #include "Strategy.h"
+#include "StringFormat.h"
 #include "Timer.h"
 #include <algorithm>
 #include <exception>
@@ -729,6 +730,10 @@ bool Engine::ListenAndExecute(Action* action, Event event)
         return actionExecuted;
     }
 
+    // The player who gave the order has logged out. Without this it counts as an event that nobody caused.
+    if (event.HasOwner() && !event.getOwner())
+        return false;
+
     PerfMonitorOperation pmo(*action, event);
     if (actionExecutionListeners.Before(action, event))
     {
@@ -824,7 +829,8 @@ void Engine::ChangeStrategy(std::string const names)
     std::vector<std::string> splitted = split(names, ',');
     for (std::vector<std::string>::iterator i = splitted.begin(); i != splitted.end(); i++)
     {
-        char const* name = i->c_str();
+        std::string const text = Acore::String::Trim(*i);
+        char const* name = text.c_str();
         switch (name[0])
         {
             case '+':
