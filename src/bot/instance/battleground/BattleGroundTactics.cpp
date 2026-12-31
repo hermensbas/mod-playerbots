@@ -1267,6 +1267,20 @@ bool BGTactics::HandleConsoleCommand(ChatHandler* handler, char const* args)
     return true;
 }
 
+namespace
+{
+/// Puts a light at this place for a game master, for 15 seconds.
+void ShowLight(Player* player, float x, float y, float z)
+{
+    constexpr uint32 LIGHT_CREATURE = 15631;
+    constexpr uint32 LIGHT_TIME = 15 * IN_MILLISECONDS;
+    if (Creature* light = player->SummonCreature(LIGHT_CREATURE, x, y, z, 0, TEMPSUMMON_TIMED_DESPAWN, LIGHT_TIME))
+    {
+        light->SetOwnerGUID(player->GetGUID());
+    }
+}
+}  // namespace
+
 // has different name to above as some compilers get confused
 std::string const BGTactics::HandleConsoleCommandPrivate(WorldSession* session, char const* args)
 {
@@ -1372,9 +1386,7 @@ std::string const BGTactics::HandleConsoleCommandPrivate(WorldSession* session, 
             for (uint32 i = 0; i < path->size(); i++)
             {
                 BattleBotWaypoint& waypoint = ((*path)[i]);
-                Creature* wpCreature = player->SummonCreature(15631, waypoint.x, waypoint.y, waypoint.z, 0,
-                                                              TEMPSUMMON_TIMED_DESPAWN, 15000u);
-                wpCreature->SetOwnerGUID(player->GetGUID());
+                ShowLight(player, waypoint.x, waypoint.y, waypoint.z);
             }
         }
         if (num >= 0)
@@ -1400,9 +1412,7 @@ std::string const BGTactics::HandleConsoleCommandPrivate(WorldSession* session, 
         {
             return "Creature not found";
         }
-        Creature* wpCreature = player->SummonCreature(15631, c->GetPositionX(), c->GetPositionY(), c->GetPositionZ(), 0,
-                                                      TEMPSUMMON_TIMED_DESPAWN, 15000u);
-        wpCreature->SetOwnerGUID(player->GetGUID());
+        ShowLight(player, c->GetPositionX(), c->GetPositionY(), c->GetPositionZ());
         float distance = player->GetDistance(c);
         float exactDistance = player->GetExactDist(c);
         return fmt::format("Showing Creature {} location={:.3f},{:.3f},{:.3f} distance={} exactDistance={}", num,
@@ -1425,9 +1435,7 @@ std::string const BGTactics::HandleConsoleCommandPrivate(WorldSession* session, 
         {
             return "GameObject not found";
         }
-        Creature* wpCreature = player->SummonCreature(15631, o->GetPositionX(), o->GetPositionY(), o->GetPositionZ(), 0,
-                                                      TEMPSUMMON_TIMED_DESPAWN, 15000u);
-        wpCreature->SetOwnerGUID(player->GetGUID());
+        ShowLight(player, o->GetPositionX(), o->GetPositionY(), o->GetPositionZ());
         float distance = player->GetDistance(o);
         float exactDistance = player->GetExactDist(o);
         return fmt::format("Showing GameObject {} location={:.3f},{:.3f},{:.3f} distance={} exactDistance={}", num,
