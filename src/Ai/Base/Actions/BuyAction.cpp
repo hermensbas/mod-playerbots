@@ -13,6 +13,7 @@
 #include "ItemVisitors.h"
 #include "Playerbots.h"
 #include "StatsWeightCalculator.h"
+#include <algorithm>
 
 bool BuyAction::Execute(Event event)
 {
@@ -25,11 +26,14 @@ bool BuyAction::Execute(Event event)
     else
     {
         itemIds = chat->parseItems(link);
+        if (itemIds.empty())
+            return false;
     }
 
     GuidVector vendors = botAI->GetAiObjectContext()->GetValue<GuidVector>("nearest npcs")->Get();
 
     bool vendored = false;
+    ItemIds refused;  // a vendor has it, but the bot cannot buy it
     for (GuidVector::iterator i = vendors.begin(); i != vendors.end(); ++i)
     {
         ObjectGuid vendorguid = *i;
@@ -201,39 +205,42 @@ bool BuyAction::Execute(Event event)
         }
         else
         {
-            if (itemIds.empty())
-                return false;
-
-            for (ItemIds::iterator i = itemIds.begin(); i != itemIds.end(); i++)
+            // Each item only once, also when two vendors have it.
+            VendorItemData const* goods = pCreature->GetVendorItems();
+            for (auto itr = itemIds.begin(); itr != itemIds.end();)
             {
-                uint32 itemId = *i;
-                ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
-                if (!proto)
-                    continue;
-
-                bool const hasBought = BuyItem(pCreature->GetVendorItems(), vendorguid, proto);
-                VendorItemData const* goods = pCreature->GetVendorItems();
-                bool const isSold = goods && goods->FindItemCostPair(itemId, 0);
-                if (!hasBought && !isSold)
+                uint32 const itemId = *itr;
+                if (!BuyItem(goods, vendorguid, sObjectMgr->GetItemTemplate(itemId)))
                 {
-                    std::ostringstream out;
-                    out << "Nobody sells " << ChatHelper::FormatItem(proto) << " nearby";
-                    botAI->TellMaster(out.str());
+                    if (goods && std::ranges::find(goods->m_items, itemId, &VendorItem::item) != goods->m_items.end())
+                        refused.insert(itemId);
+
+                    ++itr;
                     continue;
                 }
 
-                ItemUsage usage = AI_VALUE2(ItemUsage, "item usage", itemId);
-                if (usage == ITEM_USAGE_REPLACE || usage == ITEM_USAGE_EQUIP ||
-                    usage == ITEM_USAGE_BAD_EQUIP || usage == ITEM_USAGE_BROKEN_EQUIP)
-                {
+                itr = itemIds.erase(itr);
+                ItemUsage const usage = AI_VALUE2(ItemUsage, "item usage", itemId);
+                if (usage == ITEM_USAGE_REPLACE || usage == ITEM_USAGE_EQUIP || usage == ITEM_USAGE_BAD_EQUIP ||
+                    usage == ITEM_USAGE_BROKEN_EQUIP)
                     botAI->DoSpecificAction("equip upgrades packet action", Event(), true);
-                    break;
-                }
             }
         }
     }
 
-    return vendored;
+    // As in cmangos.
+    if (!vendored)
+    {
+        botAI->TellError("There are no vendors nearby");
+        return false;
+    }
+
+    // Why a vendor refuses is told by the actions for the answers of the core ("not enough money").
+    for (uint32 const itemId : itemIds)
+        if (ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId); proto && !refused.contains(itemId))
+            botAI->TellMaster("Nobody sells " + ChatHelper::FormatItem(proto) + " nearby");
+
+    return true;
 }
 
 // The materials for what the bot can make for its guild, up to one stack of each (from cmangos).
