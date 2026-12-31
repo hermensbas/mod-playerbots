@@ -213,15 +213,15 @@ void EquipAction::EquipItem(Item* item, ItemIds const* ordered)
         // Attempt to equip as a bag
         uint8 newBagSlot = GetSmallestBagSlot();
 
-        // The core does not swap a bag with the one that it lies in, so first to the backpack (cmangos).
+        // The core does not swap a bag with the one that it lies in, so first to the backpack (cmangos). Always to its
+        // first place, also a full backpack works then: what lies there takes the place of the new bag.
         if (newBagSlot > 0 && bagIndex == newBagSlot)
         {
-            ItemPosCountVec dest;
-            if (bot->CanStoreItem(INVENTORY_SLOT_BAG_0, NULL_SLOT, dest, item) != EQUIP_ERR_OK || dest.empty())
+            bot->SwapItem(item->GetPos(), (INVENTORY_SLOT_BAG_0 << 8) | INVENTORY_SLOT_ITEM_START);
+            bagIndex = item->GetBagSlot();
+            if (bagIndex == newBagSlot)
                 return;
 
-            bot->SwapItem(item->GetPos(), dest.front().pos);
-            bagIndex = item->GetBagSlot();
             slot = item->GetSlot();
         }
 

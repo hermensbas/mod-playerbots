@@ -105,6 +105,13 @@ bool SellAction::IsKept(uint32 itemId)
 
 bool SellAction::Execute(Event event)
 {
+    if (std::ranges::none_of(AI_VALUE(GuidVector, "nearest npcs"), [this](ObjectGuid guid)
+                             { return bot->GetNPCIfCanInteractWith(guid, UNIT_NPC_FLAG_VENDOR); }))
+    {
+        botAI->TellError("There are no vendors nearby");
+        return false;
+    }
+
     std::string const text = event.getParam();
     if (text.empty() || text == "gray" || text == "*")
     {
@@ -144,17 +151,17 @@ bool SellAction::Execute(Event event)
         return true;
     }
 
-    if (text != "")
+    std::vector<Item*> const items = parseItems(text, ITERATE_ITEMS_IN_BAGS);
+    if (items.empty())
     {
-        std::vector<Item*> items = parseItems(text, ITERATE_ITEMS_IN_BAGS);
-        for (Item* item : items)
-            Sell(item, true);
-
-        return true;
+        botAI->TellError("I have no such item. Usage: s gray/*/vendor/<quality> [all]/[item link]");
+        return false;
     }
 
-    botAI->TellError("Usage: s gray/*/vendor/<quality> [all]/[item link]");
-    return false;
+    for (Item* item : items)
+        Sell(item, true);
+
+    return true;
 }
 
 void SellAction::Sell(FindItemVisitor* visitor)

@@ -3932,6 +3932,71 @@ void PlayerbotFactory::DestroyEquippedGear(Player* bot)
     }
 }
 
+bool PlayerbotFactory::RemoveGear(Player* bot, OldGear& oldGear)
+{
+    if (sPlayerbotAIConfig.IsInRandomAccountList(bot->GetSession()->GetAccountId()))
+    {
+        DestroyEquippedGear(bot);
+        return true;
+    }
+
+    std::vector<Item*> items;
+    for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)
+    {
+        if (slot == EQUIPMENT_SLOT_TABARD || slot == EQUIPMENT_SLOT_BODY)
+            continue;
+
+        Item* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
+        if (!item)
+            continue;
+
+        if (bot->CanUnequipItem(item->GetPos(), false) != EQUIP_ERR_OK)
+            return false;
+
+        items.push_back(item);
+    }
+
+    if (bot->CanStoreItems(items.data(), items.size(), nullptr) != EQUIP_ERR_OK)
+        return false;
+
+    for (Item* item : items)
+    {
+        ItemPosCountVec place;
+        if (bot->CanStoreItem(NULL_BAG, NULL_SLOT, place, item, false) != EQUIP_ERR_OK)
+        {
+            PutBackGear(bot, oldGear);
+            oldGear.clear();
+            return false;
+        }
+
+        uint8 const slot = item->GetSlot();
+        bot->RemoveItem(INVENTORY_SLOT_BAG_0, slot, true);
+        bot->StoreItem(place, item, true);
+        oldGear.emplace_back(slot, item->GetGUID());
+    }
+
+    bot->UpdateTitansGrip();
+    return true;
+}
+
+void PlayerbotFactory::PutBackGear(Player* bot, OldGear const& oldGear)
+{
+    for (auto const& [slot, guid] : oldGear)
+    {
+        Item* item = bot->GetItemByGuid(guid);
+        if (!item || item->IsEquipped() || bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+            continue;
+
+        uint16 place = 0;
+        if (bot->CanEquipItem(slot, place, item, false) != EQUIP_ERR_OK)
+            continue;
+
+        bot->RemoveItem(item->GetBagSlot(), item->GetSlot(), true);
+        bot->EquipItem(place, item, true);
+        bot->AutoUnequipOffhandIfNeed();
+    }
+}
+
 void PlayerbotFactory::AutoGear(Player* bot, uint32 itemQuality, uint32 ilvl, bool incremental, bool secondChance,
                                 bool applyFinishers)
 {

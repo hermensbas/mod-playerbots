@@ -91,6 +91,13 @@ public:
     void InitAmmo(bool destroysOld = true);
     static uint32 CalcMixedGearScore(uint32 gs, uint32 quality);
     static void DestroyEquippedGear(Player* bot);
+    // The place on the body, and the item that was there.
+    using OldGear = std::vector<std::pair<uint8, ObjectGuid>>;
+    // Before new gear for every place. The old gear of a player's own character goes to its bags and into `oldGear`,
+    // that of all others is destroyed. False: it cannot take everything off, so nothing has changed.
+    static bool RemoveGear(Player* bot, OldGear& oldGear);
+    // The places without new gear get their old item back.
+    static void PutBackGear(Player* bot, OldGear const& oldGear);
     static void AutoGear(Player* bot, uint32 itemQuality, uint32 ilvl, bool incremental, bool secondChance = false,
                         bool applyFinishers = true);
     void InitPetTalents();

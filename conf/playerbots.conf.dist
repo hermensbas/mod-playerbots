@@ -822,7 +822,8 @@ Playerbots.AltMaintenance.SpecialSpells = 1
 #   autogear green - not better than this quality: white, green, blue, purple, orange
 #   autogear 200   - up to this item level
 #   autogear match - up to the average item level of your own equipment
-#   autogear reset - take everything off first. Also "autogear reset green" and so on
+#   autogear reset - take everything off first. Also "autogear reset green" and so on. The old equipment of your own
+#                    character goes to its bags, or nothing happens when it does not fit. That of other bots is gone
 Playerbots.AutoGear.Command = 1
 # 1 = also for the characters of your account
 Playerbots.AutoGear.CommandAltBots = 1
