@@ -108,9 +108,11 @@ bool PlayerbotRepository::IsPresetName(std::string const& name)
 void PlayerbotRepository::SavePreset(PlayerbotAI* botAI, std::string const& name)
 {
     PlayerbotsDatabaseTransaction trans = PlayerbotsDatabase.BeginTransaction();
-    trans->Append("DELETE FROM `playerbots_db_store` WHERE `guid` = {} AND `key` LIKE '{}:%'",
-                  botAI->GetBot()->GetGUID().GetCounter(), name);
-    SaveRows(trans, botAI, name + ":");
+    // As in Save: not the strategies of a battleground.
+    bool const hasOwnStrategies = !botAI->GetBot()->InBattleground();
+    trans->Append("DELETE FROM `playerbots_db_store` WHERE `guid` = {} AND `key` LIKE '{}:{}'",
+                  botAI->GetBot()->GetGUID().GetCounter(), name, hasOwnStrategies ? "%" : "value");
+    SaveRows(trans, botAI, name + ":", hasOwnStrategies);
     PlayerbotsDatabase.DirectCommitTransaction(trans);
 }
 
@@ -165,6 +167,9 @@ void PlayerbotRepository::DeleteOrders(PlayerbotAI* botAI)
 void PlayerbotRepository::Delete(ObjectGuid::LowType guid)
 {
     PlayerbotsDatabase.Execute("DELETE FROM playerbots_db_store WHERE guid = {}", guid);
+    // 0 is no character: these are for everybody.
+    if (guid)
+        PlayerbotsDatabase.Execute("DELETE FROM playerbots_custom_strategy WHERE owner = {}", guid);
 }
 
 void PlayerbotRepository::Reset(PlayerbotAI* botAI)

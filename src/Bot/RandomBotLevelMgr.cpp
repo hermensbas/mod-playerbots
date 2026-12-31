@@ -103,15 +103,9 @@ static bool IsBotSafeForLevelReset(Player* bot)
     if (bot->IsInFlight())
         return false;
 
-    if (Group* group = bot->GetGroup())
-    {
-        for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
-        {
-            Player* member = ref->GetSource();
-            if (member && member->IsInWorld() && !GET_PLAYERBOT_AI(member))
-                return false;
-        }
-    }
+    // Also when the player is offline: the bot waits in the group.
+    if (PlayerbotAI::HasPlayer(bot->GetGroup()))
+        return false;
 
     // A player must not see how it gets another level.
     PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
@@ -164,63 +158,56 @@ void RandomBotLevelMgr::LogStartupSummary() const
 // percentages (per faction) back to summing to 100, if they don't already.
 void RandomBotLevelMgr::ClampAndBalanceBrackets()
 {
-    for (uint8 i = 0; i < _numRanges; ++i)
+    for (TeamId const team : {TEAM_ALLIANCE, TEAM_HORDE})
     {
-        if (_allianceRanges[i].Lower < _randomBotMinLevel)
-            _allianceRanges[i].Lower = _randomBotMinLevel;
-        if (_allianceRanges[i].Upper > _randomBotMaxLevel)
-            _allianceRanges[i].Upper = _randomBotMaxLevel;
-        if (_allianceRanges[i].Lower > _allianceRanges[i].Upper)
-            _allianceRanges[i].Pct = 0;
-    }
-    for (uint8 i = 0; i < _numRanges; ++i)
-    {
-        if (_hordeRanges[i].Lower < _randomBotMinLevel)
-            _hordeRanges[i].Lower = _randomBotMinLevel;
-        if (_hordeRanges[i].Upper > _randomBotMaxLevel)
-            _hordeRanges[i].Upper = _randomBotMaxLevel;
-        if (_hordeRanges[i].Lower > _hordeRanges[i].Upper)
-            _hordeRanges[i].Pct = 0;
-    }
-
-    uint32 totalAlliance = 0;
-    uint32 totalHorde = 0;
-    for (uint8 i = 0; i < _numRanges; ++i)
-    {
-        totalAlliance += _allianceRanges[i].Pct;
-        totalHorde += _hordeRanges[i].Pct;
-    }
-
-    if (totalAlliance != 100 && totalAlliance > 0)
-    {
-        LOG_TRACE("playerbots",
-            "[RandomBotLevelMgr] Alliance: Sum of percentages is {} (expected 100). Auto adjusting.", totalAlliance);
-        int missing = 100 - totalAlliance;
-        while (missing > 0)
+        std::vector<LevelBracketConfig>& ranges = GetFactionRanges(team);
+        auto const sum = [&ranges]()
         {
-            for (uint8 i = 0; i < _numRanges && missing > 0; ++i)
-            {
-                if (_allianceRanges[i].Lower <= _allianceRanges[i].Upper && _allianceRanges[i].Pct > 0)
-                {
-                    _allianceRanges[i].Pct++;
-                    missing--;
-                }
-            }
+            int total = 0;
+            for (LevelBracketConfig const& range : ranges)
+                total += range.Pct;
+
+            return total;
+        };
+
+        for (LevelBracketConfig& range : ranges)
+        {
+            if (range.Lower < _randomBotMinLevel)
+                range.Lower = _randomBotMinLevel;
+            if (range.Upper > _randomBotMaxLevel)
+                range.Upper = _randomBotMaxLevel;
+            if (range.Lower > range.Upper)
+                range.Pct = 0;
         }
-    }
-    if (totalHorde != 100 && totalHorde > 0)
-    {
-        LOG_TRACE("playerbots", "[RandomBotLevelMgr] Horde: Sum of percentages is {} (expected 100). Auto adjusting.",
-            totalHorde);
-        int missing = 100 - totalHorde;
-        while (missing > 0)
+
+        int total = sum();
+        if (!total || total == 100)
+            continue;
+
+        LOG_TRACE("playerbots", "[RandomBotLevelMgr] {}: Sum of percentages is {} (expected 100). Auto adjusting.",
+            team == TEAM_ALLIANCE ? "Alliance" : "Horde", total);
+
+        // Too much: each range keeps its share.
+        if (total > 100)
         {
-            for (uint8 i = 0; i < _numRanges && missing > 0; ++i)
+            for (LevelBracketConfig& range : ranges)
+                if (range.Pct)
+                    range.Pct = uint8(std::max(1, range.Pct * 100 / total));
+
+            total = sum();
+        }
+
+        while (total < 100)
+        {
+            for (LevelBracketConfig& range : ranges)
             {
-                if (_hordeRanges[i].Lower <= _hordeRanges[i].Upper && _hordeRanges[i].Pct > 0)
+                if (total >= 100)
+                    break;
+
+                if (range.Pct)
                 {
-                    _hordeRanges[i].Pct++;
-                    missing--;
+                    ++range.Pct;
+                    ++total;
                 }
             }
         }
@@ -341,12 +328,16 @@ void RandomBotLevelMgr::AdjustBotToRange(Player* bot, int targetRangeIndex, Team
         tempFactory.InitTalentsTree(false, true, true);
     }
 
+    // The other bots of its group have another level, and only the leader of a group can go to a new place.
+    PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
+    if (botAI && bot->GetGroup())
+        botAI->LeaveOrDisbandGroup();
+
     TeleportToNewLevel(bot);
 
     // Otherwise a bot that comes to level 1 or 2 looks like a new one, and gets another level again.
     sRandomPlayerbotMgr.SetValue(bot, "level", newLevel);
 
-    PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
     LOG_TRACE("playerbots",
         "[RandomBotLevelMgr] AdjustBotToRange: {} Bot '{}' - {} ({}) adjusted to level {} (target range {}-{}).",
         (team == TEAM_ALLIANCE) ? "Alliance" : "Horde", bot->GetName(),
@@ -392,18 +383,8 @@ int RandomBotLevelMgr::GetOrFlagPlayerBracket(Player* player)
         return -1;
 
     // Exclude bots grouped with a real player from bracket processing.
-    if (isRandomBot)
-    {
-        if (Group* group = player->GetGroup())
-        {
-            for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
-            {
-                Player* member = ref->GetSource();
-                if (member && member->IsInWorld() && !GET_PLAYERBOT_AI(member))
-                    return -1;
-            }
-        }
-    }
+    if (isRandomBot && PlayerbotAI::HasPlayer(player->GetGroup()))
+        return -1;
 
     TeamId team = player->GetTeamId();
     int rangeIndex = GetLevelRangeIndex(player->GetLevel(), team);
@@ -471,6 +452,7 @@ int RandomBotLevelMgr::GetOrFlagPlayerBracket(Player* player)
 void RandomBotLevelMgr::RedistributeSurplusBots(std::vector<Player*>& sourceBots, int fromRange, TeamId team,
     std::vector<int>& actualCounts, std::vector<int> const& desiredCounts, std::vector<int> const& targetRanges)
 {
+    uint32 const dkMinLevel = sWorld->getIntConfig(CONFIG_START_HEROIC_PLAYER_LEVEL);
     size_t targetIdx = 0;
     while (actualCounts[fromRange] > desiredCounts[fromRange] && !sourceBots.empty() && targetIdx < targetRanges.size())
     {
@@ -483,6 +465,10 @@ void RandomBotLevelMgr::RedistributeSurplusBots(std::vector<Player*>& sourceBots
             ++targetIdx;
             continue;
         }
+
+        // There is no death knight below its first level.
+        if (bot->getClass() == CLASS_DEATH_KNIGHT && GetFactionRanges(team)[targetRange].Upper < dkMinLevel)
+            continue;
 
         ObjectGuid botGuid = bot->GetGUID();
         bool alreadyFlagged = false;
@@ -814,23 +800,10 @@ bool RandomBotLevelMgr::ProcessPendingLevelReset()
         }
 
         // Check if the bot is now grouped with a real player.
-        if (Group* group = bot->GetGroup())
+        if (PlayerbotAI::HasPlayer(bot->GetGroup()))
         {
-            bool hasRealPlayer = false;
-            for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
-            {
-                Player* member = ref->GetSource();
-                if (member && member->IsInWorld() && !GET_PLAYERBOT_AI(member))
-                {
-                    hasRealPlayer = true;
-                    break;
-                }
-            }
-            if (hasRealPlayer)
-            {
-                it = _pendingLevelResets.erase(it);
-                continue;
-            }
+            it = _pendingLevelResets.erase(it);
+            continue;
         }
 
         if (IsBotSafeForLevelReset(bot))
