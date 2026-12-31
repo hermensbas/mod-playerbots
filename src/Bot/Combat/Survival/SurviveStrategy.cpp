@@ -62,13 +62,19 @@ void SurviveStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     // The racial abilities that give time or health.
     if (botAI->HasSpell("war stomp"))
+    {
         add("low health", {NextAction("war stomp", ACTION_SELF_HEAL + 2.0f)});
+    }
     if (botAI->HasSpell("gift of the naaru"))
+    {
         add("low health", {NextAction("gift of the naaru", ACTION_SELF_HEAL + 0.5f)});
+    }
 
     // It ends the fight, so before a fear, and after the better ones of the classes, such as Vanish.
     if (botAI->HasSpell("shadowmeld"))
+    {
         add("critical health", {NextAction("shadowmeld", ACTION_EMERGENCY + 0.2f)});
+    }
 
     switch (botAI->GetBot()->getClass())
     {

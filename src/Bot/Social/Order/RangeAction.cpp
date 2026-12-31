@@ -30,7 +30,9 @@ bool RangeAction::Execute(Event event)
 
     size_t pos = param.find(" ");
     if (pos == std::string::npos)
+    {
         return false;
+    }
 
     std::string const qualifier = param.substr(0, pos);
     std::string const value = param.substr(pos + 1);
@@ -43,7 +45,9 @@ bool RangeAction::Execute(Event event)
 
     float newVal = (float)atof(value.c_str());
     if (qualifier == "loot")
+    {
         newVal = std::clamp(newVal, 0.0f, sPlayerbotAIConfig.LootDistanceMax);
+    }
 
     context->GetValue<float>("range", qualifier)->Set(newVal);
     PlayerbotRepository::instance().Save(botAI);
@@ -62,9 +66,13 @@ void RangeAction::PrintRange(std::string const type)
     out << type << " range: ";
 
     if (abs(curVal) >= 0.1f)
+    {
         out << curVal;
+    }
     else
+    {
         out << botAI->GetRange(type) << " (default)";
+    }
 
     botAI->TellMaster(out.str());
 }

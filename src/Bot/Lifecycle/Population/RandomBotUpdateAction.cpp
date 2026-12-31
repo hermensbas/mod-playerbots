@@ -11,17 +11,23 @@
 bool RandomBotUpdateAction::Execute(Event /*event*/)
 {
     if (!sRandomPlayerbotMgr.IsRandomBot(bot))
+    {
         return false;
+    }
 
     if (bot->GetGroup() && botAI->GetGroupLeader())
     {
         PlayerbotAI* groupLeaderBotAI = GET_PLAYERBOT_AI(botAI->GetGroupLeader());
         if (!groupLeaderBotAI || IsSelfBot(botAI->GetGroupLeader()))
+        {
             return true;
+        }
     }
 
     if (botAI->HasPlayerNearby())
+    {
         return true;
+    }
 
     return sRandomPlayerbotMgr.ProcessBot(bot);
 }

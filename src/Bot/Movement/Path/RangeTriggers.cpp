@@ -38,11 +38,17 @@ bool IsEnemyWithin(PlayerbotAI* botAI, float distance)
     AiObjectContext* context = botAI->GetAiObjectContext();
     Unit* target = AI_VALUE(Unit*, "current target");
     if (target && target->IsWithinCombatRange(bot, distance))
+    {
         return true;
+    }
 
     for (ObjectGuid const guid : AI_VALUE(GuidVector, "attackers"))
+    {
         if (Unit* attacker = botAI->GetUnit(guid); attacker && attacker->IsWithinCombatRange(bot, distance))
+        {
             return true;
+        }
+    }
 
     return false;
 }
@@ -53,15 +59,21 @@ static bool IsTooClose(PlayerbotAI* botAI, Unit* target, Player* bot)
 {
     if (botAI->HasStrategy("stay", BOT_STATE_COMBAT) || botAI->HasStrategy("guard", BOT_STATE_COMBAT) ||
         botAI->HasStrategy("follow", BOT_STATE_COMBAT))
+    {
         return false;
+    }
 
     // As in cmangos: "range flee 5" or less, and the bot stands and shoots.
     constexpr float NO_FLEE_RANGE = 5.0f;
     if (botAI->GetRange("flee") <= NO_FLEE_RANGE)
+    {
         return false;
+    }
 
     if (bot->GetMap()->IsDungeon())
+    {
         return target->IsWithinCombatRange(bot, MIN_MELEE_REACH);
+    }
 
     return target->IsWithinCombatRange(bot, botAI->GetRange("spell") * (target->GetVictim() == bot ? 0.6f : 0.4f));
 }
@@ -96,16 +108,22 @@ bool EnemyTooCloseForAutoShotTrigger::IsActive()
 {
     Unit* target = AI_VALUE(Unit*, "current target");
     if (!target)
+    {
         return false;
+    }
 
     // A player: the distance of the other ranged bots.
     if (target->IsPlayer())
+    {
         return IsTooClose(botAI, target, bot) && CanWinDistance(target, bot);
+    }
 
     // hunter move away after casting immolation/explosive trap
     uint32 const spellId = AI_VALUE2(uint32, "spell id", "immolation trap");
     if (spellId && bot->getClass() == CLASS_HUNTER && !bot->GetSpellHistory()->HasCooldown(spellId))
+    {
         return false;
+    }
 
     // A creature mostly fights the pet. A hunter that kept more distance from it walked instead of shooting, and handed
     // in a third fewer quests.
@@ -135,11 +153,17 @@ bool CloseEnemyPlayerTrigger::IsActive()
     };
 
     if (!onlyAttackers && isClose(AI_VALUE(Unit*, "current target")))
+    {
         return true;
+    }
 
     for (ObjectGuid const guid : AI_VALUE(GuidVector, "attackers"))
+    {
         if (Unit* attacker = botAI->GetUnit(guid); isClose(attacker) && IsAttacking(attacker, bot))
+        {
             return true;
+        }
+    }
 
     return false;
 }
@@ -161,7 +185,9 @@ bool OutOfRangeTrigger::IsActive()
 {
     Unit* target = AI_VALUE(Unit*, GetTargetName());
     if (!target)
+    {
         return false;
+    }
 
     // increase contact distance to prevent calculation error
     return !bot->IsWithinCombatRange(target, distance + CONTACT_DISTANCE) || AttackersValue::IsOutOfSight(target, bot);
@@ -181,7 +207,9 @@ bool PartyMemberToHealOutOfSpellRangeTrigger::IsActive()
 {
     Unit* target = bot->GetMap()->IsRaid() ? AI_VALUE(Unit*, GetTargetName()) : nullptr;
     if (!target)
+    {
         return false;
+    }
 
     return target &&
            (ServerFacade::instance().GetDistance2d(bot, target) > (distance + sPlayerbotAIConfig.ContactDistance) ||

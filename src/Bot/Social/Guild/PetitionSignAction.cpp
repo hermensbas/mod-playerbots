@@ -14,7 +14,9 @@ bool PetitionSignAction::Execute(Event event)
 {
     // The petitions are shared with players on other maps.
     if (botAI->RunActionInWorldThread(getName(), event))
+    {
         return true;
+    }
 
     WorldPacket p(event.getPacket());
     p.rpos(0);
@@ -26,7 +28,9 @@ bool PetitionSignAction::Execute(Event event)
 
     Petition const* petition = sPetitionMgr->GetPetition(petitionGuid);
     if (!petition)
+    {
         return false;
+    }
 
     uint32 const type = petition->petitionType;
     bool accept = true;
@@ -68,10 +72,14 @@ bool PetitionSignAction::Execute(Event event)
 
     Player* _inviter = ObjectAccessor::FindPlayer(inviter);
     if (!_inviter)
+    {
         return false;
+    }
 
     if (_inviter == bot)
+    {
         return false;
+    }
 
     if (!accept || !botAI->GetSecurity()->CheckLevelFor(PLAYERBOT_SECURITY_INVITE, false, _inviter, true))
     {

@@ -20,7 +20,9 @@ bool CraftRandomItemAction::Execute(Event /*event*/)
     uint32 const spellId = AI_VALUE(uint32, "spell to craft");
     SpellInfo const* spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId) : nullptr;
     if (!spellInfo)
+    {
         return false;
+    }
 
     // The need changes with each item that it makes. Without a need it only wants to look busy. What it makes from
     // nothing and does not use itself is gone at once (PlayerbotsPlayerScript::OnPlayerCreateItem), or it would be
@@ -31,7 +33,9 @@ bool CraftRandomItemAction::Execute(Event /*event*/)
         !HasReagentsForValue::CountCasts(bot, spellInfo) && !SpellToCraftValue::IsForItself(botAI, itemId);
     botAI->rpgInfo.itemForShow = isForShow ? itemId : 0;
     if ((!isNeeded && !SpellToCraftValue::IsFreeCrafter(botAI)) || !Craft(spellId, /*canBeFree*/ true))
+    {
         return false;
+    }
 
     // It is still on its way to the forge when it moves.
     if (!bot->isMoving())
@@ -46,27 +50,37 @@ bool CraftRandomItemAction::Execute(Event /*event*/)
 bool CraftRandomItemAction::Craft(uint32 spellId, bool canBeFree)
 {
     if (!canBeFree)
+    {
         botAI->rpgInfo.itemForShow = 0;
+    }
 
     SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
     if (!spellInfo ||
         !SpellToCraftValue::IsPossible(botAI, spellId, canBeFree && SpellToCraftValue::IsFreeCrafter(botAI)))
+    {
         return false;
+    }
 
     if (spellInfo->RequiresSpellFocus)
     {
         GameObject* focus = SpellToCraftValue::FindFocus(botAI, spellInfo->RequiresSpellFocus);
         if (!focus)
+        {
             return false;
+        }
 
         // The core counts half of the range of the object (GameObjectFocusCheck).
         float const range = std::max(focus->GetGOInfo()->spellFocus.dist * 0.4f, 2.0f);
         if (!bot->IsWithinDistInMap(focus, range))
+        {
             return MoveNear(focus, range * 0.8f);
+        }
     }
 
     if (bot->IsMounted())
+    {
         bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
+    }
 
     if (bot->isMoving())
     {

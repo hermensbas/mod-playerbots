@@ -67,7 +67,9 @@ BotEventCounter& BotEventCounter::instance()
 void BotEventCounter::Add(Player* bot, BotEvent event)
 {
     if (sRandomPlayerbotMgr.IsRandomBot(bot))
+    {
         _events[static_cast<std::size_t>(event)].fetch_add(1, std::memory_order_relaxed);
+    }
 }
 
 void BotEventCounter::Update(PlayerBotMap const& bots)
@@ -82,7 +84,9 @@ void BotEventCounter::Update(PlayerBotMap const& bots)
 
     uint32 const passed = getMSTimeDiff(_lastUpdate, now);
     if (passed < MINUTE * IN_MILLISECONDS)
+    {
         return;
+    }
 
     _lastUpdate = now;
     _botHours += double(bots.size()) * passed / (HOUR * IN_MILLISECONDS);
@@ -90,7 +94,9 @@ void BotEventCounter::Update(PlayerBotMap const& bots)
 
     _history.push_back(GetTotals());
     if (_history.size() > WINDOW + 1)
+    {
         _history.erase(_history.begin());
+    }
 }
 
 void BotEventCounter::CountStandingBots(PlayerBotMap const& bots)
@@ -101,18 +107,26 @@ void BotEventCounter::CountStandingBots(PlayerBotMap const& bots)
     {
         PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
         if (!botAI || !bot->IsInWorld() || botAI->HasReasonToStandStill())
+        {
             continue;
+        }
 
         StandingBot standing{bot->GetPosition(), 0};
         if (auto const last = _standingBots.find(guid);
             last != _standingBots.end() && last->second.position.GetExactDist(bot) < SAME_PLACE_RANGE)
+        {
             standing = {last->second.position, last->second.minutes + 1};
+        }
 
         if (standing.minutes == STOOD_STILL_MINUTES)
+        {
             Add(bot, BotEvent::STOOD_STILL);
+        }
 
         if (standing.minutes >= STOOD_STILL_MINUTES)
+        {
             ++_stuckBots;
+        }
 
         standingBots.emplace(guid, standing);
     }
@@ -124,7 +138,9 @@ BotEventCounter::Totals BotEventCounter::GetTotals() const
 {
     Totals totals;
     for (std::size_t i = 0; i < EVENT_COUNT; ++i)
+    {
         totals.events[i] = _events[i].load(std::memory_order_relaxed);
+    }
 
     totals.botHours = _botHours;
     return totals;
@@ -141,13 +157,19 @@ std::vector<std::string> BotEventCounter::GetTable(bool isForChat) const
 {
     std::vector<std::string> lines;
     if (isForChat)
+    {
         lines.push_back("What happened, for 1,000 bots and one hour, in the last 10 minutes (and since the start):");
+    }
     else
+    {
         lines = {"What happened, for 1,000 bots and one hour:",
                  Acore::StringFormat("    {:<46}{:>16}{:>16}", "", "last 10 minutes", "since the start")};
+    }
 
     if (_history.empty())
+    {
         return lines;
+    }
 
     // Whole minutes, so that the events and the time of the bots belong together.
     Totals const& now = _history.back();
@@ -160,9 +182,13 @@ std::vector<std::string> BotEventCounter::GetTable(bool isForChat) const
         std::string const sinceStart =
             isRate ? FormatRate(i, Totals(), now) : Acore::StringFormat("{} bots", now.events[i]);
         if (!isForChat)
+        {
             lines.push_back(Acore::StringFormat("    {:<46}{:>16}{:>16}", EVENT_NAMES[i], lately, sinceStart));
+        }
         else if (now.events[i])
+        {
             lines.push_back(Acore::StringFormat("  {}: {} ({})", EVENT_NAMES[i], lately, sinceStart));
+        }
     }
 
     return lines;

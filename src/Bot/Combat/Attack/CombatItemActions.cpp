@@ -31,8 +31,12 @@ bool UseCombatItemAction::CanDrinkPotion() const
 uint32 UseCombatItemAction::Choose(std::span<Choice const> choices, uint32 skillOrLevel) const
 {
     for (Choice const& choice : choices)
+    {
         if (skillOrLevel >= choice.requirement && (CanGetForFree() || bot->HasItemCount(choice.itemId)))
+        {
             return choice.itemId;
+        }
+    }
 
     return 0;
 }
@@ -57,7 +61,9 @@ bool UseCombatItemAction::Execute(Event /*event*/)
     uint32 const itemId = GetItemId();
     SpellInfo const* spell = GetItemSpell();
     if (!spell)
+    {
         return false;
+    }
 
     Item* item = bot->GetItemByEntry(itemId);
     if (!item && bot->StoreNewItemInBestSlots(itemId, FREE_ITEMS))
@@ -65,12 +71,16 @@ bool UseCombatItemAction::Execute(Event /*event*/)
         item = bot->GetItemByEntry(itemId);
         // Nobody can trade and sell what is free.
         if (item)
+        {
             item->SetBinding(true);
+        }
     }
 
     Unit* target = GetThrowTarget();
     if (!item || !botAI->CanCastSpell(spell->Id, target ? target : bot, false, nullptr, item))
+    {
         return false;
+    }
 
     if (spell->CalcCastTime() && bot->isMoving())
     {
@@ -82,10 +92,14 @@ bool UseCombatItemAction::Execute(Event /*event*/)
     packet << item->GetBagSlot() << item->GetSlot() << uint8(1) << spell->Id << item->GetGUID() << uint32(0)
            << uint8(0);
     if (target)
+    {
         packet << uint32(TARGET_FLAG_DEST_LOCATION) << ObjectGuid::Empty.WriteAsPacked() << target->GetPositionX()
                << target->GetPositionY() << target->GetPositionZ();
+    }
     else
+    {
         packet << uint32(TARGET_FLAG_NONE);
+    }
 
     LOG_DEBUG("playerbots", "[CombatItem] {} (level {}) \"{}\": {}{}{}", bot->GetName(), bot->GetLevel(), getName(),
               item->GetTemplate()->Name1, target ? " at " : "", target ? target->GetName() : "");
@@ -105,7 +119,9 @@ bool UseExplosiveAction::IsSafeBlast(Unit* center, float radius)
         Unit* unit = botAI->GetUnit(guid);
         if (unit && unit->IsAlive() && center->GetDistance(unit) <= radius &&
             (!unit->IsInCombat() || unit->HasBreakableByDamageCrowdControlAura()))
+        {
             return false;
+        }
     }
 
     return true;
@@ -129,11 +145,15 @@ bool ThrowBombAction::isUseful()
 {
     Unit* target = GetThrowTarget();
     if (!target || !UseExplosiveAction::isUseful())
+    {
         return false;
+    }
 
     SpellInfo const* spell = GetItemSpell();
     if (!spell)
+    {
         return false;
+    }
 
     // Many of them reach only 3 yards.
     float const radius = spell->Effects[EFFECT_0].CalcRadius(bot);
@@ -159,7 +179,9 @@ bool ThrowGrenadeAction::isUseful()
 {
     Unit* target = GetThrowTarget();
     if (!target || !UseExplosiveAction::isUseful())
+    {
         return false;
+    }
 
     SpellInfo const* spell = GetItemSpell();
     return spell && botAI->IsInterruptableSpellCasting(target, spell->Id) &&
@@ -176,11 +198,15 @@ uint32 UseSapperChargeAction::GetItemId() const
 bool UseSapperChargeAction::isUseful()
 {
     if (!UseExplosiveAction::isUseful())
+    {
         return false;
+    }
 
     SpellInfo const* spell = GetItemSpell();
     if (!spell)
+    {
         return false;
+    }
 
     // cmangos: ten enemies, and more than 1,000 health. A pull in a dungeon has five, and the bot must still be healthy
     // after the blast.

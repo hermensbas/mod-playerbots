@@ -19,7 +19,9 @@ bool FlagAction::Execute(Event event)
     std::string const cmd = event.getParam();
     std::vector<std::string> ss = split(cmd, ' ');
     if (ss.size() != 2)
+    {
         return TellUsage();
+    }
 
     bool setFlag = (ss[1] == "set" || ss[1] == "on");
     bool clearFlag = (ss[1] == "clear" || ss[1] == "off");
@@ -27,11 +29,17 @@ bool FlagAction::Execute(Event event)
     if (ss[0] == "pvp")
     {
         if (setFlag)
+        {
             bot->SetPvP(true);
+        }
         else if (clearFlag)
+        {
             bot->SetPvP(false);
+        }
         else if (toggleFlag)
+        {
             bot->SetPvP(!bot->IsPvP());
+        }
 
         std::ostringstream out;
         out << ss[0] << " flag is " << chat->FormatBoolean(bot->IsPvP());
@@ -43,29 +51,47 @@ bool FlagAction::Execute(Event event)
     {
         bool const isUnarmed = bot->GetSheath() == SHEATH_STATE_UNARMED;
         if (setFlag || (toggleFlag && isUnarmed))
+        {
             bot->SetSheath(bot->getClass() == CLASS_HUNTER ? SHEATH_STATE_RANGED : SHEATH_STATE_MELEE);
+        }
         else if (clearFlag || toggleFlag)
+        {
             bot->SetSheath(SHEATH_STATE_UNARMED);
+        }
 
         return true;
     }
 
     uint32 playerFlags = 0;
     if (ss[0] == "cloak")
+    {
         playerFlags = PLAYER_FLAGS_HIDE_CLOAK;
+    }
     else if (ss[0] == "helm")
+    {
         playerFlags = PLAYER_FLAGS_HIDE_HELM;
+    }
     else
+    {
         return TellUsage();
+    }
 
     if (clearFlag)
+    {
         bot->SetFlag(PLAYER_FLAGS, playerFlags);
+    }
     else if (setFlag)
+    {
         bot->RemoveFlag(PLAYER_FLAGS, playerFlags);
+    }
     else if (toggleFlag && bot->HasFlag(PLAYER_FLAGS, playerFlags))
+    {
         bot->RemoveFlag(PLAYER_FLAGS, playerFlags);
+    }
     else if (toggleFlag && !bot->HasFlag(PLAYER_FLAGS, playerFlags))
+    {
         bot->SetFlag(PLAYER_FLAGS, playerFlags);
+    }
 
     std::ostringstream out;
     out << ss[0] << " flag is " << chat->FormatBoolean(!bot->HasFlag(PLAYER_FLAGS, playerFlags));

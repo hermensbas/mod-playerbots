@@ -23,21 +23,29 @@ Unit* SnareTargetValue::Calculate()
     Unit* enemy = AI_VALUE(Unit*, "enemy player target");
     if (enemy && enemy->IsPlayer() && !IsHeld(enemy) && botAI->IsInSpellReach(spell, enemy) &&
         (enemy->isMoving() || enemy->IsNonMeleeSpellCast(false) || enemy->GetVictim() == bot))
+    {
         return enemy;
+    }
 
     GuidVector attackers = botAI->GetAiObjectContext()->GetValue<GuidVector>("attackers")->Get();
     for (ObjectGuid const guid : attackers)
     {
         Unit* unit = botAI->GetUnit(guid);
         if (!unit)
+        {
             continue;
+        }
 
         if (!botAI->IsInSpellReach(spell, unit))
+        {
             continue;
+        }
 
         // cmangos: another player that fights somebody.
         if (unit->IsPlayer() && unit->GetVictim() && !IsHeld(unit))
+        {
             return unit;
+        }
 
         Unit* chaseTarget;
         switch (unit->GetMotionMaster()->GetCurrentMovementGeneratorType())
@@ -48,20 +56,28 @@ Unit* SnareTargetValue::Calculate()
             {
                 chaseTarget = ServerFacade::instance().GetChaseTarget(unit);
                 if (!chaseTarget)
+                {
                     continue;
+                }
                 Player* chaseTargetPlayer = ObjectAccessor::FindPlayer(chaseTarget->GetGUID());
                 // check if need to snare
                 bool shouldSnare = true;
 
                 // do not slow down if bot is melee and mob/bot attack each other
                 if (chaseTargetPlayer && !PlayerbotAI::IsRanged(bot) && chaseTargetPlayer == bot)
+                {
                     shouldSnare = false;
+                }
 
                 if (!unit->isMoving())
+                {
                     shouldSnare = false;
+                }
 
                 if (unit->HasAuraType(SPELL_AURA_MOD_ROOT))
+                {
                     shouldSnare = false;
+                }
 
                 if (chaseTargetPlayer && shouldSnare && !PlayerbotAI::IsTank(chaseTargetPlayer))
                 {

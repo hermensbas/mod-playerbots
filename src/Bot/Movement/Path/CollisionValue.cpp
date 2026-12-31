@@ -14,7 +14,9 @@ bool CollisionValue::Calculate()
 {
     Unit* target = AI_VALUE(Unit*, qualifier);
     if (!target)
+    {
         return false;
+    }
 
     std::list<Unit*> targets;
     float range = sPlayerbotAIConfig.ContactDistance;
@@ -25,11 +27,15 @@ bool CollisionValue::Calculate()
     for (Unit* target : targets)
     {
         if (bot == target || !bot->CanSeeOrDetect(target))
+        {
             continue;
+        }
 
         // As in cmangos: the bodies touch. The combat reach is much wider.
         if (bot->GetExactDist2d(target) < bot->GetBoundaryRadius() + target->GetBoundaryRadius())
+        {
             return true;
+        }
     }
 
     return false;

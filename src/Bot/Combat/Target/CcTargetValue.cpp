@@ -39,19 +39,29 @@ public:
         if (*context->GetValue<Unit*>("current target") == creature ||
             *context->GetValue<Unit*>("rti target") == creature ||
             creature->GetHealthPct() < sPlayerbotAIConfig.MediumHealth)
+        {
             return;
+        }
 
         // The next damage would break the spell.
         if (creature->HasAuraType(SPELL_AURA_PERIODIC_DAMAGE) && spell != "fear" && spell != "banish")
+        {
             return;
+        }
 
         if (!botAI->CanCastSpell(spell, creature))
+        {
             return;
+        }
 
         if (botAI->GetBot()->GetGroup())
+        {
             CheckAttackerOfGroup(creature);
+        }
         else
+        {
             CheckAttackerAlone(creature);
+        }
     }
 
 private:
@@ -61,14 +71,18 @@ private:
     {
         // Nobody can hurt the target of Cyclone: only for a player.
         if (spell == "cyclone" && !creature->IsPlayer())
+        {
             return;
+        }
 
         AiObjectContext* context = botAI->GetAiObjectContext();
         if (*context->GetValue<uint8>("aoe count") > 2)
         {
             WorldLocation aoe = *context->GetValue<WorldLocation>("aoe position");
             if (creature->GetDistance2d(aoe.GetPositionX(), aoe.GetPositionY()) <= sPlayerbotAIConfig.AoeRadius)
+            {
                 return;
+            }
         }
 
         Player* bot = botAI->GetBot();
@@ -77,13 +91,19 @@ private:
         {
             Player* member = ref->GetSource();
             if (member == bot || !botAI->IsSafe(member) || !member->IsAlive())
+            {
                 continue;
+            }
 
             if (member->GetTarget() == creature->GetGUID())
+            {
                 return;
+            }
 
             if (PlayerbotAI::IsTank(member))
+            {
                 distance = std::min(distance, member->GetDistance2d(creature));
+            }
         }
 
         if (!result || distance > maxDistance)
@@ -99,13 +119,19 @@ private:
     {
         if (spell != "polymorph" && spell != "shackle undead" && spell != "hibernate" && spell != "banish" &&
             spell != "wyvern sting" && spell != "hex")
+        {
             return;
+        }
 
         if (!*botAI->GetAiObjectContext()->GetValue<Unit*>("current target"))
+        {
             return;
+        }
 
         if (!result || creature->GetHealth() > result->GetHealth())
+        {
             result = creature;
+        }
     }
 
     std::string const spell;
@@ -116,8 +142,12 @@ Unit* CcTargetValue::Calculate()
 {
     // Most of these spells work on one enemy at a time: a second cast would free the first one.
     for (ObjectGuid const guid : AI_VALUE(GuidVector, "possible targets no los"))
+    {
         if (botAI->HasAura(qualifier, botAI->GetUnit(guid), false, true))
+        {
             return nullptr;
+        }
+    }
 
     FindTargetForCcStrategy strategy(botAI, qualifier);
     return FindTarget(&strategy);

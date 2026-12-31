@@ -109,11 +109,15 @@ void Engine::Reset()
     hasCheckedAll = false;
     auto const oldTriggers = std::exchange(triggers, {});
     for (TriggerNode* trigger : oldTriggers)
+    {
         delete trigger;
+    }
 
     auto const oldMultipliers = std::exchange(multipliers, {});
     for (Multiplier* multiplier : oldMultipliers)
+    {
         delete multiplier;
+    }
 
     actionNodeFactories.creators.clear();
 }
@@ -151,14 +155,18 @@ bool Engine::DoNextAction(Unit* /*unit*/, uint32 /*depth*/, bool minimal)
     LogAction("--- AI Tick ---");
 
     if (sPlayerbotAIConfig.LogValuesPerTick)
+    {
         LogValues();
+    }
 
     bool actionExecuted = false;
     ActionBasket* basket = nullptr;
     time_t currentTime = time(nullptr);
 
     if (!minimal)
+    {
         botAI->forceRebuff.RollBuffPendingCycle();
+    }
 
     RenewMovementLoop();
 
@@ -175,14 +183,18 @@ bool Engine::DoNextAction(Unit* /*unit*/, uint32 /*depth*/, bool minimal)
     {
         basket = queue.Peek();
         if (!basket)
+        {
             break;
+        }
 
         float relevance = basket->getRelevance();  // for reference
         bool skipPrerequisites = basket->isSkipPrerequisites();
 
         // The basket has the highest relevance, so there is nothing else to do.
         if (minimal && relevance < 100)
+        {
             break;
+        }
 
         Event event = basket->getEvent();
         ActionNode* actionNode = queue.Pop();  // NOTE: Pop() deletes basket
@@ -202,7 +214,9 @@ bool Engine::DoNextAction(Unit* /*unit*/, uint32 /*depth*/, bool minimal)
             for (Multiplier* multiplier : multipliers)
             {
                 if (isFinal)
+                {
                     break;
+                }
 
                 relevance *= GetMultiplier(multiplier, action);
                 action->setRelevance(relevance);
@@ -281,7 +295,9 @@ bool Engine::DoNextAction(Unit* /*unit*/, uint32 /*depth*/, bool minimal)
     }
 
     if (!actionExecuted)
+    {
         LogAction("no actions executed");
+    }
 
     queue.RemoveExpired();
 
@@ -312,7 +328,9 @@ void Engine::RenewMovementLoop()
     if (botAI->IsActivityAllowedCached() && movementLoop.position.GetMapId() == bot->GetMapId() &&
         movementLoop.position.GetExactDist(bot) <= LOOP_DISTANCE &&
         !AI_VALUE(LastMovement&, "last movement").IsWaitingForTransport())
+    {
         return;
+    }
 
     StartMovementLoop();
 }
@@ -325,7 +343,9 @@ void Engine::TrackMovementLoop(Action* action)
 
     // A jump for the look of it says nothing about whether the bot gets on.
     if (action->getName() == "jump")
+    {
         return;
+    }
 
     Player* bot = botAI->GetBot();
     AiObjectContext* context = aiObjectContext;
@@ -354,7 +374,9 @@ ActionNode* Engine::CreateActionNode(std::string const& name)
 {
     ActionNode* node = actionNodeFactories.GetContextObject(name, botAI);
     if (node)
+    {
         return node;
+    }
 
     return new ActionNode(name,
                           /*P*/ {},
@@ -401,7 +423,9 @@ ActionResult Engine::ExecuteAction(std::string const name, Event event, std::str
 
     ActionNode* actionNode = CreateActionNode(name);
     if (!actionNode)
+    {
         return ACTION_RESULT_UNKNOWN;
+    }
 
     Action* action = InitializeAction(actionNode);
     if (!action)
@@ -413,7 +437,9 @@ ActionResult Engine::ExecuteAction(std::string const name, Event event, std::str
     if (!qualifier.empty())
     {
         if (Qualified* q = dynamic_cast<Qualified*>(action))
+        {
             q->Qualify(qualifier);
+        }
     }
 
     if (!IsUseful(action))
@@ -447,13 +473,17 @@ void Engine::addStrategy(std::string const name, bool init)
     {
         std::set<std::string> siblings = aiObjectContext->GetSiblingStrategy(name);
         for (std::set<std::string>::iterator i = siblings.begin(); i != siblings.end(); i++)
+        {
             removeStrategy(*i, init);
+        }
 
         LogAction("S:+%s", strategy->getName().c_str());
         strategies[strategy->getName()] = strategy;
     }
     if (init)
+    {
         Init();
+    }
 }
 
 void Engine::addStrategies(std::string first, ...)
@@ -468,7 +498,9 @@ void Engine::addStrategies(std::string first, ...)
     {
         cur = va_arg(vl, char const*);
         if (cur)
+        {
             addStrategy(cur, false);
+        }
     } while (cur);
 
     Init();
@@ -488,7 +520,9 @@ void Engine::addStrategiesNoInit(std::string first, ...)
     {
         cur = va_arg(vl, char const*);
         if (cur)
+        {
             addStrategy(cur, false);
+        }
     } while (cur);
 
     va_end(vl);
@@ -498,7 +532,9 @@ bool Engine::removeStrategy(std::string const name, bool init)
 {
     std::map<std::string, Strategy*>::iterator i = strategies.find(name);
     if (i == strategies.end())
+    {
         return false;
+    }
 
     LogAction("S:-%s", name.c_str());
     strategies.erase(i);
@@ -513,7 +549,9 @@ bool Engine::removeStrategy(std::string const name, bool init)
     }
 
     if (init)
+    {
         Init();
+    }
 
     return true;
 }
@@ -561,7 +599,9 @@ void Engine::ProcessTriggers(bool minimal)
     for (TriggerNode* node : nodes)
     {
         if (!node)
+        {
             continue;
+        }
 
         Trigger* trigger = node->getTrigger();
         if (!trigger)
@@ -571,28 +611,40 @@ void Engine::ProcessTriggers(bool minimal)
         }
 
         if (checksAll && trigger && !trigger->IsExternal())
+        {
             ownTriggers.push_back(node);
+        }
 
         if (!trigger || (minimal && node->getFirstRelevance() < 100))
+        {
             continue;
+        }
 
         // Several nodes can have the same trigger. Once is enough, also when the answer is no.
         if (trigger->lastPass == pass)
+        {
             continue;
+        }
 
         trigger->lastPass = pass;
         if (!testMode && !trigger->needCheck(now))
+        {
             continue;
+        }
 
         PerfMonitorOperation pmo(PERF_MON_TRIGGER, *trigger);
         Event event = trigger->Check();
         pmo.Finish();
 
         if (!event)
+        {
             continue;
+        }
 
         if (trigger->IsBuffTrigger() && !trigger->IsDebuffTrigger())
+        {
             botAI->forceRebuff.NoteBuffProposed();
+        }
 
         fires.emplace_back(trigger, event);
         LogAction("T:%s", trigger->getName().c_str());
@@ -601,23 +653,35 @@ void Engine::ProcessTriggers(bool minimal)
     for (TriggerNode* node : nodes)
     {
         if (fires.empty())
+        {
             break;
+        }
 
         if (!node)
+        {
             continue;
+        }
 
         auto const fire = findFire(node->getTrigger());
         if (fire != fires.end())
+        {
             MultiplyAndPush(node->getHandlers(), 0.0f, false, fire->second, "trigger");
+        }
     }
 
     // Only the triggers for commands and packets keep something to reset.
     if (!checksAll)
+    {
         return;
+    }
 
     for (TriggerNode* node : triggers)
+    {
         if (Trigger* trigger = node ? node->getTrigger() : nullptr)
+        {
             trigger->Reset();
+        }
+    }
 }
 
 void Engine::PushDefaultActions()
@@ -635,7 +699,9 @@ std::string const Engine::ListStrategies()
     std::string s = "Strategies: ";
 
     if (strategies.empty())
+    {
         return s;
+    }
 
     for (std::map<std::string, Strategy*>::iterator i = strategies.begin(); i != strategies.end(); i++)
     {
@@ -671,7 +737,9 @@ bool Engine::ContainsStrategy(StrategyType type)
     for (std::map<std::string, Strategy*>::iterator i = strategies.begin(); i != strategies.end(); i++)
     {
         if (i->second->GetType() & type)
+        {
             return true;
+        }
     }
     return false;
 }
@@ -712,7 +780,9 @@ float Engine::GetMultiplier(Multiplier* multiplier, Action* action)
     PerfMonitorOperation pmo(PERF_MON_MULTIPLIER, *multiplier);
     float const value = multiplier->GetValue(action);
     if (value <= 0.0f)
+    {
         pmo.CountBlock();
+    }
 
     return value;
 }
@@ -730,7 +800,9 @@ bool Engine::ListenAndExecute(Action* action, Event event)
 
     // The player who gave the order has logged out. Without this it counts as an event that nobody caused.
     if (event.HasOwner() && !event.getOwner())
+    {
         return false;
+    }
 
     PerfMonitorOperation pmo(*action, event);
     if (actionExecutionListeners.Before(action, event))
@@ -755,14 +827,20 @@ bool Engine::ListenAndExecute(Action* action, Event event)
         out << action->getName();
 
         if (actionExecuted)
+        {
             out << " 1 (";
+        }
         else
+        {
             out << " 0 (";
+        }
 
         out << action->getRelevance() << ")";
 
         if (!event.GetSource().empty())
+        {
             out << " [" << event.GetSource() << "]";
+        }
 
         botAI->TellMasterNoFacing(out);
     }
@@ -771,7 +849,9 @@ bool Engine::ListenAndExecute(Action* action, Event event)
     actionExecutionListeners.After(action, actionExecuted, event);
 
     if (actionExecuted && action->GetDuration() > 0)
+    {
         botAI->SetActionDuration(action);
+    }
 
     return actionExecuted;
 }
@@ -780,7 +860,9 @@ void Engine::LogAction(char const* format, ...)
 {
     Player* bot = botAI->GetBot();
     if (sPlayerbotAIConfig.LogInGroupOnly && (!bot->GetGroup() || !botAI->HasGameClientMaster()) && !testMode)
+    {
         return;
+    }
 
     char buf[1024];
 
@@ -816,7 +898,9 @@ void Engine::LogAction(char const* format, ...)
 std::string const Engine::ResolveStrategyName(std::string const name)
 {
     if (HasStrategy(name))
+    {
         return name;
+    }
 
     Strategy* strategy = aiObjectContext->GetStrategy(name);
     return strategy ? strategy->getName() : name;
@@ -843,7 +927,9 @@ void Engine::ChangeStrategy(std::string const names)
                 isChanged |= removeStrategy(strategy, false);
                 // Macros and addons know only "follow". They mean: do not come with me any more.
                 if (strategy == "follow")
+                {
                     isChanged |= removeStrategy("wander", false);
+                }
 
                 break;
             }
@@ -851,7 +937,9 @@ void Engine::ChangeStrategy(std::string const names)
             {
                 std::string const strategy = ResolveStrategyName(name + 1);
                 if (!removeStrategy(strategy, false))
+                {
                     addStrategy(strategy, false);
+                }
 
                 isChanged = true;
                 break;
@@ -863,17 +951,23 @@ void Engine::ChangeStrategy(std::string const names)
     }
 
     if (isChanged)
+    {
         Init();
+    }
 }
 
 void Engine::LogValues()
 {
     if (testMode)
+    {
         return;
+    }
 
     Player* bot = botAI->GetBot();
     if (sPlayerbotAIConfig.LogInGroupOnly && (!bot->GetGroup() || !botAI->HasGameClientMaster()))
+    {
         return;
+    }
 
     std::string const text = botAI->GetAiObjectContext()->FormatValues();
     LOG_DEBUG("playerbots", "Values for {}: {}", bot->GetName().c_str(), text.c_str());

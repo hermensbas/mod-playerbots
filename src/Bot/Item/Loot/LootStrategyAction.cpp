@@ -17,15 +17,25 @@ void LootStrategyAction::TellSkipped()
 {
     std::string text;
     for (uint32 const itemId : AI_VALUE(std::set<uint32>&, "skip loot list"))
+    {
         if (ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId))
+        {
             text += chat->FormatItem(proto);
+        }
+    }
 
     for (uint32 const entry : AI_VALUE(std::set<uint32>&, "skip object list"))
+    {
         if (GameObjectTemplate const* object = sObjectMgr->GetGameObjectTemplate(entry))
+        {
             text += (text.empty() ? "" : ", ") + object->name;
+        }
+    }
 
     if (!text.empty())
+    {
         botAI->TellMaster("I never take: " + text);
+    }
 }
 
 // "!" adds to the lists, "-!" takes away.
@@ -35,20 +45,30 @@ void LootStrategyAction::Skip(std::string const& text)
     auto const change = [isToAdd](std::set<uint32>& list, uint32 id)
     {
         if (isToAdd)
+        {
             list.insert(id);
+        }
         else
+        {
             list.erase(id);
+        }
     };
     for (uint32 const itemId : chat->parseItems(text))
     {
         change(AI_VALUE(std::set<uint32>&, "skip loot list"), itemId);
         if (isToAdd)
+        {
             AI_VALUE(std::set<uint32>&, "always loot list").erase(itemId);
+        }
     }
 
     for (ObjectGuid const& guid : chat->parseGameobjects(text))
+    {
         if (GameObject const* object = botAI->GetGameObject(guid))
+        {
             change(AI_VALUE(std::set<uint32>&, "skip object list"), object->GetEntry());
+        }
+    }
 
     AI_VALUE(LootObjectStack*, "available loot")->Clear();
     PlayerbotRepository::instance().Save(botAI);
@@ -79,7 +99,9 @@ bool LootStrategyAction::Execute(Event event)
             {
                 ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
                 if (!proto)
+                {
                     continue;
+                }
 
                 out << chat->FormatItem(proto);
             }
@@ -98,7 +120,9 @@ bool LootStrategyAction::Execute(Event event)
         botAI->TellMaster("My loot lists are empty");
     }
     else if (strategy.starts_with('!') || strategy.starts_with("-!"))
+    {
         Skip(strategy);
+    }
     else
     {
         ItemIds items = chat->parseItems(strategy);
@@ -134,7 +158,9 @@ bool LootStrategyAction::Execute(Event event)
             {
                 std::set<uint32>::iterator j = alwaysLootItems.find(itemid);
                 if (j != alwaysLootItems.end())
+                {
                     alwaysLootItems.erase(j);
+                }
 
                 AI_VALUE(std::set<uint32>&, "skip loot list").erase(itemid);
                 botAI->TellMaster("Item(s) removed from always loot list");
@@ -149,7 +175,9 @@ bool LootStrategyAction::Execute(Event event)
         }
 
         if (!query)
+        {
             PlayerbotRepository::instance().Save(botAI);
+        }
     }
 
     return true;

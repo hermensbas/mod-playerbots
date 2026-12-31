@@ -90,11 +90,17 @@ inline bool IsGreaterBlessingSpell(uint32 spellId)
 inline std::optional<uint32> HighestKnownBlessingRank(Player* bot, BaseBlessingCategory category, bool greater)
 {
     if (!bot || category == BASE_NONE)
+    {
         return std::nullopt;
+    }
     std::optional<uint32> best;
     for (uint32 id : Blessings().chains[BlessingChainIndex(category, greater)])  // ascending
+    {
         if (bot->HasSpell(id))
+        {
             best = id;
+        }
+    }
     return best;
 }
 }

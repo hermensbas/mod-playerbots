@@ -12,7 +12,9 @@ bool IsFacingValue::Calculate()
 {
     Unit* target = AI_VALUE(Unit*, qualifier);
     if (!target)
+    {
         return false;
+    }
 
     return bot->HasInArc(M_PI_2, target);
 }

@@ -65,7 +65,9 @@ struct BattlegroundInfo
         for (auto const& [instanceId, capacity] : bgInstanceCapacity)
         {
             if (std::find(bgPlayerInstances.begin(), bgPlayerInstances.end(), instanceId) != bgPlayerInstances.end())
+            {
                 slots += capacity;
+            }
             else if (botOnlyCounted < bgAutoJoinTarget)
             {
                 slots += capacity;
@@ -73,7 +75,9 @@ struct BattlegroundInfo
             }
             // a bot-only instance past the auto-join target only counts the bots it already has
             else if (auto bots = bgInstanceBots.find(instanceId); bots != bgInstanceBots.end())
+            {
                 slots += bots->second[team];
+            }
         }
         return slots;
     }

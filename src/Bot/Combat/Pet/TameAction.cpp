@@ -60,20 +60,30 @@ bool TameAction::Execute(Event event)
         {
             CreatureTemplate const& creature = itr->second;
             if (!creature.IsTameable(true))
+            {
                 continue;
+            }
 
             CreatureFamilyEntry const* familyEntry = sCreatureFamilyStore.LookupEntry(creature.family);
             if (!familyEntry)
+            {
                 continue;
+            }
 
             std::string familyName = familyEntry->Name[0];
             if (familyName.empty())
+            {
                 continue;
+            }
 
             if (creature.IsExotic())
+            {
                 exoticFamilies.insert(familyName);
+            }
             else
+            {
                 normalFamilies.insert(familyName);
+            }
         }
 
         // Build the output message for the user
@@ -83,19 +93,25 @@ bool TameAction::Execute(Event event)
         for (auto const& name : normalFamilies)
         {
             if (count++ != 0)
+            {
                 oss << ", ";
+            }
             oss << name;
         }
         if (!exoticFamilies.empty())
         {
             if (!normalFamilies.empty())
+            {
                 oss << " | ";
+            }
             oss << "Exotic: ";
             count = 0;
             for (auto const& name : exoticFamilies)
             {
                 if (count++ != 0)
+                {
                     oss << ", ";
+                }
                 oss << name;
             }
         }
@@ -149,7 +165,9 @@ bool TameAction::Execute(Event event)
 
     // If the requested tame/rename failed, return failure
     if (!found)
+    {
         return false;
+    }
 
     // For all non-rename commands, initialize the new pet and talents, then notify the master
     if (mode != "rename")
@@ -199,7 +217,9 @@ bool TameAction::SetPetByName(std::string const& name)
         {
             // Skip if the creature isn't tameable at all
             if (!creature.IsTameable(true))
+            {
                 continue;
+            }
 
             // If the creature is exotic and the bot doesn't have Beast Mastery, show error and fail
             if (IsExoticPet(&creature) && !HasBeastMastery(bot))
@@ -212,7 +232,9 @@ bool TameAction::SetPetByName(std::string const& name)
 
             // Skip if the creature isn't tameable by this bot (respecting exotic pet rules)
             if (!creature.IsTameable(bot->CanTameExoticPets()))
+            {
                 continue;
+            }
 
             // Store the found pet's name and entry ID for later use/feedback
             lastPetName = creature.Name;
@@ -297,31 +319,41 @@ bool TameAction::SetPetByFamily(std::string const& family)
 
         // Skip if this creature is never tameable
         if (!creature.IsTameable(true))
+        {
             continue;
+        }
 
         // Look up the family entry for this creature
         CreatureFamilyEntry const* familyEntry = sCreatureFamilyStore.LookupEntry(creature.family);
         if (!familyEntry)
+        {
             continue;
+        }
 
         // Compare the family name in a case-insensitive way
         std::string familyName = familyEntry->Name[0];
         std::transform(familyName.begin(), familyName.end(), familyName.begin(), ::tolower);
 
         if (familyName != lowerFamily)
+        {
             continue;
+        }
 
         // If the creature is exotic, check Beast Mastery talent requirements
         if (IsExoticPet(&creature))
         {
             foundExotic = true;
             if (!HasBeastMastery(bot))
+            {
                 continue;
+            }
         }
 
         // Only add as candidate if this bot is allowed to tame it (including exotic rules)
         if (!creature.IsTameable(bot->CanTameExoticPets()))
+        {
             continue;
+        }
 
         candidates.push_back(&creature);
     }
@@ -330,12 +362,16 @@ bool TameAction::SetPetByFamily(std::string const& family)
     if (candidates.empty())
     {
         if (foundExotic && !HasBeastMastery(bot))
+        {
             botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
                 "tame_exotic_requires_beast_mastery",
                 "I cannot use exotic pets unless I have the Beast Mastery talent.", {}));
+        }
         else
+        {
             botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
                 "tame_no_pet_by_family", "No tameable pet found with family: %family", {{"%family", family}}));
+        }
         return false;
     }
 
@@ -388,7 +424,9 @@ bool TameAction::RenamePet(std::string const& newName)
     std::string normalized = newName;
     normalized[0] = std::toupper(normalized[0]);
     for (size_t i = 1; i < normalized.size(); ++i)
+    {
         normalized[i] = std::tolower(normalized[i]);
+    }
 
     // Check if the new name is reserved or forbidden
     if (sObjectMgr->IsReservedName(normalized))
@@ -413,7 +451,9 @@ bool TameAction::RenamePet(std::string const& newName)
     bot->RemovePet(nullptr, PET_SAVE_AS_CURRENT, true);
     constexpr uint32 SPELL_CALL_PET = 883;
     if (bot->getClass() == CLASS_HUNTER && bot->HasSpell(SPELL_CALL_PET))
+    {
         bot->CastSpell(bot, SPELL_CALL_PET, true);
+    }
 
     return true;
 }
@@ -494,14 +534,20 @@ bool TameAction::CreateAndSetPet(uint32 creatureEntry)
     for (PetSpellMap::const_iterator itr = pet->m_spells.begin(); itr != pet->m_spells.end(); ++itr)
     {
         if (itr->second.state == PETSPELL_REMOVED)
+        {
             continue;
+        }
 
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(itr->first);
         if (!spellInfo)
+        {
             continue;
+        }
 
         if (spellInfo->IsPassive())
+        {
             continue;
+        }
 
         pet->ToggleAutocast(spellInfo, true);
     }

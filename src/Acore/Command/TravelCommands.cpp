@@ -25,7 +25,9 @@ bool HandleTravelHelpCommand(ChatHandler* handler, char const* /*args*/)
 bool CanLinkTravelNodes(ChatHandler* handler, Player* player)
 {
     if (!player->CanFly() && !player->IsInFlight() && !player->GetTransport())
+    {
         return true;
+    }
 
     handler->PSendSysMessage("Stand on the ground with flying off (.gm fly off), not on a transport.");
     return false;
@@ -36,7 +38,9 @@ bool HandleAddTravelNodeCommand(ChatHandler* handler, char const* args)
 {
     Player* player = handler->GetSession()->GetPlayer();
     if (!CanLinkTravelNodes(handler, player))
+    {
         return true;
+    }
 
     WorldPosition pos(player);
     uint32 const startTime = getMSTime();
@@ -61,7 +65,9 @@ bool HandleAddTravelNodeCommand(ChatHandler* handler, char const* args)
         "keeps it after a restart.",
         newNode->getName(), links);
     if (!links)
+    {
         handler->PSendSysMessage("There is no way on foot from here to another node: bots cannot use this node.");
+    }
 
     return true;
 }
@@ -71,7 +77,9 @@ bool HandleRemoveTravelNodeCommand(ChatHandler* handler, char const* /*args*/)
 {
     Player* player = handler->GetSession()->GetPlayer();
     if (!CanLinkTravelNodes(handler, player))
+    {
         return true;
+    }
 
     uint32 const startTime = getMSTime();
     std::lock_guard<std::shared_timed_mutex> lock(sTravelNodeMap.m_nMapMtx);
@@ -107,9 +115,13 @@ bool HandleSaveTravelNodesCommand(ChatHandler* handler, char const* /*args*/)
 {
     std::lock_guard<std::shared_timed_mutex> lock(sTravelNodeMap.m_nMapMtx);
     if (sTravelNodeMap.SaveNodeChanges())
+    {
         handler->PSendSysMessage("Travel node changes saved. The next server start makes the final links.");
+    }
     else
+    {
         handler->PSendSysMessage("There are no travel node changes to save.");
+    }
 
     return true;
 }

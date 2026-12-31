@@ -11,11 +11,15 @@ Unit* LineTargetValue::Calculate()
 {
     Player* master = GetMaster();
     if (!master)
+    {
         return nullptr;
+    }
 
     Group* group = master->GetGroup();
     if (!group)
+    {
         return nullptr;
+    }
 
     Player* prev = master;
     Group::MemberSlotList const& groupSlot = group->GetMemberSlots();
@@ -23,10 +27,14 @@ Unit* LineTargetValue::Calculate()
     {
         Player* player = ObjectAccessor::FindPlayer(itr->guid);
         if (!botAI->IsSafe(player) || !player->IsAlive() || player == master)
+        {
             continue;
+        }
 
         if (player == bot)
+        {
             return prev;
+        }
 
         prev = player;
     }

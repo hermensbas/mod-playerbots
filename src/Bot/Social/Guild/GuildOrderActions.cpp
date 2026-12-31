@@ -29,7 +29,9 @@ bool GuildCraftOrderAction::isUseful()
 {
     if (!bot->GetGuildId() || bot->IsInCombat() || bot->IsMounted() || bot->isMoving() || bot->IsInFlight() ||
         bot->IsNonMeleeSpellCast(false))
+    {
         return false;
+    }
 
     GuildOrderPtr const order = AI_VALUE(GuildOrderPtr, "guild order");
     return order && order->type == GuildOrderType::Craft && !GuildOrderHelpers::IsDone(bot, *order);
@@ -53,7 +55,9 @@ bool GuildShareItemAction::Give(Player* giver, Player* receiver, Item* item, uin
     if (count == item->GetCount())
     {
         if (receiver->CanStoreItem(NULL_BAG, NULL_SLOT, dest, item) != EQUIP_ERR_OK)
+        {
             return false;
+        }
 
         giver->MoveItemFromInventory(item->GetBagSlot(), item->GetSlot(), true);
         receiver->MoveItemToInventory(dest, item, true, true);
@@ -62,7 +66,9 @@ bool GuildShareItemAction::Give(Player* giver, Player* receiver, Item* item, uin
     {
         uint32 const itemId = item->GetEntry();
         if (receiver->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, itemId, count) != EQUIP_ERR_OK)
+        {
             return false;
+        }
 
         uint32 left = count;
         giver->DestroyItemCount(item, left, true);
@@ -83,17 +89,23 @@ bool GuildShareItemAction::Execute(Event /*event*/)
     RESET_AI_VALUE(GuildShareTarget, "guild share target");
     Player* receiver = ObjectAccessor::GetPlayer(*bot, target.receiver);
     if (!receiver || !GET_PLAYERBOT_AI(receiver) || bot->GetTradeData() || receiver->GetTradeData())
+    {
         return false;
+    }
 
     for (Item* item : botAI->GetInventoryItems())
     {
         if (item->GetEntry() != target.itemId || !item->CanBeTraded())
+        {
             continue;
+        }
 
         uint32 const count = std::min(target.amount, item->GetCount());
         std::string const link = ChatHelper::FormatItem(item->GetTemplate(), count);
         if (!Give(bot, receiver, item, count))
+        {
             return false;
+        }
 
         LOG_DEBUG("playerbots", "[Guild] {} gives {} of item {} to {}", bot->GetName(), count, target.itemId,
                   receiver->GetName());
@@ -107,7 +119,9 @@ bool GuildShareItemAction::Execute(Event /*event*/)
 bool GuildAcceptQuestOrderAction::isUseful()
 {
     if (!bot->GetGuildId() || bot->IsInCombat())
+    {
         return false;
+    }
 
     GuildOrderPtr const order = AI_VALUE(GuildOrderPtr, "guild order");
     return order && order->questId && !GuildOrderHelpers::IsDone(bot, *order) &&
@@ -119,7 +133,9 @@ bool GuildAcceptQuestOrderAction::Execute(Event /*event*/)
     GuildOrderPtr const order = AI_VALUE(GuildOrderPtr, "guild order");
     Quest const* quest = order ? sObjectMgr->GetQuestTemplate(order->questId) : nullptr;
     if (!quest || !bot->CanTakeQuest(quest, false))
+    {
         return false;
+    }
 
     GuidVector givers = AI_VALUE(GuidVector, "nearest npcs");
     GuidVector const objects = AI_VALUE(GuidVector, "nearest game objects");
@@ -128,13 +144,19 @@ bool GuildAcceptQuestOrderAction::Execute(Event /*event*/)
     {
         WorldObject* giver = ObjectAccessor::GetWorldObject(*bot, guid);
         if (!giver || !giver->hasQuest(order->questId) || !bot->CanInteractWithQuestGiver(giver))
+        {
             continue;
+        }
 
         if (!bot->SatisfyQuestLog(false))
+        {
             NewRpgHelpers::CleanQuestLog(botAI);
+        }
 
         if (!bot->CanAddQuest(quest, false))
+        {
             return false;
+        }
 
         TurnToObject(giver);
         bool const isAccepted = AcceptQuest(quest, guid);
@@ -159,7 +181,9 @@ bool GuildAuctionBuyAction::isUseful()
     constexpr uint8 FULL_BAGS = 90;
     if (!bot->GetGuildId() || bot->IsInCombat() || bot->GetMoney() < 1 * SILVER ||
         (_lastSearch && GetMSTimeDiffToNow(_lastSearch) < SEARCH_INTERVAL))
+    {
         return false;
+    }
 
     GuildPlanPtr const plan = sGuildOrderMgr.GetWorkPlan(bot);
     return plan && !plan->shareList.empty() && AI_VALUE(uint8, "bag space") <= FULL_BAGS && FindAuctioneer() &&
@@ -170,11 +194,21 @@ uint32 GuildAuctionBuyAction::CountInMail(uint32 itemId)
 {
     uint32 count = 0;
     for (Mail const* mail : bot->GetMails())
+    {
         if (mail->state != MAIL_STATE_DELETED)
+        {
             for (MailItemInfo const& info : mail->items)
+            {
                 if (info.item_template == itemId)
+                {
                     if (Item* item = bot->GetMItem(info.item_guid))
+                    {
                         count += item->GetCount();
+                    }
+                }
+            }
+        }
+    }
 
     return count;
 }
@@ -187,7 +221,9 @@ std::unordered_map<uint32, uint32> GuildAuctionBuyAction::GetNeededItems(GuildPl
     {
         uint32 const count = bot->GetItemCount(itemId) + CountInMail(itemId);
         if (count < amount)
+        {
             needed[itemId] += amount - count;
+        }
     };
 
     for (auto const& [itemId, deficit] : plan.deficits)
@@ -196,12 +232,18 @@ std::unordered_map<uint32, uint32> GuildAuctionBuyAction::GetNeededItems(GuildPl
 
         ItemRecipe const* recipe = sItemSourceMgr.GetRecipe(itemId);
         if (!recipe || !GuildOrderHelpers::FindCraftSpell(botAI, itemId))
+        {
             continue;
+        }
 
         uint32 const casts = (deficit + recipe->count - 1) / recipe->count;
         for (auto const& [material, count] : recipe->materials)
+        {
             if (sItemSourceMgr.GetVendors(material).empty())
+            {
                 add(material, count * casts);
+            }
+        }
     }
 
     return needed;
@@ -221,11 +263,15 @@ void GuildAuctionBuyAction::Buy()
     Creature* auctioneer = FindAuctioneer();
     AuctionHouseObject* house = plan && auctioneer ? sAuctionMgr->GetAuctionsMap(auctioneer->GetFaction()) : nullptr;
     if (!house)
+    {
         return;
+    }
 
     std::unordered_map<uint32, uint32> const needed = GetNeededItems(*plan);
     if (needed.empty())
+    {
         return;
+    }
 
     // The cheapest piece, and first of what is ready.
     uint32 const money = std::min(bot->GetMoney(), AI_VALUE2(uint32, "free money for", uint32(NeedMoneyFor::guild)));
@@ -236,12 +282,16 @@ void GuildAuctionBuyAction::Buy()
         auto const need = needed.find(auction->item_template);
         if (need == needed.end() || !auction->buyout || auction->buyout > money || !auction->itemCount ||
             auction->itemCount > need->second || auction->owner == bot->GetGUID())
+        {
             continue;
+        }
 
         // Not in cmangos: with no limit a player could sell one piece of ore for all the money of the bots.
         ItemTemplate const* proto = sObjectMgr->GetItemTemplate(auction->item_template);
         if (!proto || auction->buyout > sAhBot.GetHighestPrice(proto) * auction->itemCount)
+        {
             continue;
+        }
 
         bool const isReady = plan->deficits.contains(auction->item_template);
         bool const isCheaper =
@@ -255,7 +305,9 @@ void GuildAuctionBuyAction::Buy()
 
     ItemPosCountVec dest;
     if (!best || bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, best->item_template, best->itemCount) != EQUIP_ERR_OK)
+    {
         return;
+    }
 
     LOG_DEBUG("playerbots", "[Guild] {} buys {} of item {} for {} copper for the guild", bot->GetName(),
               best->itemCount, best->item_template, best->buyout);
@@ -265,7 +317,9 @@ void GuildAuctionBuyAction::Buy()
 bool BuyGuildBankTabAction::isUseful()
 {
     if (!bot->GetGuildId() || bot->GetMoney() < GuildOrderMgr::BANK_TAB_PRICE)
+    {
         return false;
+    }
 
     Guild const* guild = sGuildMgr->GetGuildById(bot->GetGuildId());
     return guild && guild->GetLeaderGUID() == bot->GetGUID() && GuildOrderMgr::MayUseBank(guild->GetId()) &&

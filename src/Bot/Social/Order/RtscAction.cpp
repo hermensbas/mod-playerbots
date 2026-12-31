@@ -16,7 +16,9 @@ bool RTSCAction::Execute(Event event)
     Player* master = botAI->GetMaster();
 
     if (!botAI->IsSafe(master))
+    {
         return false;
+    }
 
     if (command != "reset" && !master->HasSpell(RTSC_MOVE_SPELL))
     {
@@ -36,8 +38,12 @@ bool RTSCAction::Execute(Event event)
         RESET_AI_VALUE(std::string, "RTSC next spell action");
 
         for (auto value : botAI->GetAiObjectContext()->GetValues())
+        {
             if (value.find("RTSC saved location::") != std::string::npos)
+            {
                 RESET_AI_VALUE(WorldPosition, value.c_str());
+            }
+        }
 
         PlayerbotRepository::instance().Save(botAI);
 
@@ -57,7 +63,9 @@ bool RTSCAction::Execute(Event event)
         RESET_AI_VALUE(bool, "RTSC selected");
         RESET_AI_VALUE(std::string, "RTSC next spell action");
         if (selected)
+        {
             bot->SendPlaySpellVisual(6372);
+        }
         return true;
     }
     else if (command == "toggle")
@@ -87,7 +95,9 @@ bool RTSCAction::Execute(Event event)
                                                    spellPosition.GetPositionZ(), spellPosition.GetOrientation(),
                                                    TEMPSUMMON_TIMED_DESPAWN, 2000.0f);
         if (wpCreature)
+        {
             wpCreature->SetObjectScale(0.5f);
+        }
 
         return true;
     }
@@ -119,7 +129,9 @@ bool RTSCAction::Execute(Event event)
                 15631, spellPosition.GetPositionX(), spellPosition.GetPositionY(), spellPosition.GetPositionZ(),
                 spellPosition.GetOrientation(), TEMPSUMMON_TIMED_DESPAWN, 2000.0f);
             if (wpCreature)
+            {
                 wpCreature->SetObjectScale(0.5f);
+            }
         }
 
         return true;
@@ -131,9 +143,15 @@ bool RTSCAction::Execute(Event event)
         out << "saved: ";
 
         for (auto value : botAI->GetAiObjectContext()->GetValues())
+        {
             if (value.find("RTSC saved location::") != std::string::npos)
+            {
                 if (AI_VALUE2(WorldPosition, "RTSC saved location", value.substr(21).c_str()))
+                {
                     out << value.substr(21).c_str() << ",";
+                }
+            }
+        }
 
         out.seekp(-1, out.cur);
         out << ".";
@@ -147,7 +165,9 @@ bool RTSCAction::Execute(Event event)
         WorldPosition spellPosition = AI_VALUE2(WorldPosition, "RTSC saved location", locationName);
 
         if (spellPosition)
+        {
             return MoveToSpell(spellPosition, false);
+        }
 
         return true;
     }
@@ -155,7 +175,9 @@ bool RTSCAction::Execute(Event event)
     {
         WorldPosition spellPosition = AI_VALUE(WorldPosition, "see spell location");
         if (spellPosition)
+        {
             return MoveToSpell(spellPosition);
+        }
     }
 
     return false;

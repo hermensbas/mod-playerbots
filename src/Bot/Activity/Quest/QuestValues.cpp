@@ -17,11 +17,15 @@ uint8 FreeQuestLogSlotValue::Calculate()
         uint32 questId = bot->GetQuestSlotQuestId(slot);
 
         if (!questId)
+        {
             continue;
+        }
 
         Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
         if (!quest)
+        {
             continue;
+        }
 
         numQuest++;
     }

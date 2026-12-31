@@ -36,7 +36,9 @@ void GenericWarriorNonCombatStrategy::InitTriggers(std::vector<TriggerNode*>& tr
     triggers.push_back(new TriggerNode("vigilance", {NextAction("vigilance", 10.0f)}));
     // As in cmangos: Charge is only possible in this stance. A tank stays in Defensive Stance.
     if (!PlayerbotAI::IsTank(botAI->GetBot()))
+    {
         triggers.push_back(new TriggerNode("battle stance", {NextAction("battle stance", ACTION_NORMAL)}));
+    }
 
     triggers.push_back(new TriggerNode("fear sleep sap", {NextAction("berserker rage", ACTION_EMERGENCY + 1)}));
 }

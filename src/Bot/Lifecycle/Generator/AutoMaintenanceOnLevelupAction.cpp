@@ -26,14 +26,20 @@ bool AutoMaintenanceOnLevelupAction::Execute(Event /*event*/)
 void AutoMaintenanceOnLevelupAction::AutoTeleportForLevel()
 {
     if (!sPlayerbotAIConfig.AutoTeleportForLevel || !sRandomPlayerbotMgr.IsRandomBot(bot))
+    {
         return;
+    }
 
     if (botAI->HasGameClientMaster())
+    {
         return;
+    }
 
     // Not from a ship or a zeppelin that a player put the bot on.
     if (bot->GetTransport())
+    {
         return;
+    }
 
     sRandomPlayerbotMgr.RandomTeleportForLevel(bot);
     return;
@@ -43,10 +49,14 @@ void AutoMaintenanceOnLevelupAction::AutoPickTalents()
 {
     bool const isRandomBot = sRandomPlayerbotMgr.IsRandomBot(bot);
     if (!(isRandomBot ? sPlayerbotAIConfig.AutoPickTalents : sPlayerbotAIConfig.AutoPickTalentsForPlayerControlledBots))
+    {
         return;
+    }
 
     if (bot->GetFreeTalentPoints() <= 0)
+    {
         return;
+    }
 
     PlayerbotFactory factory(bot, bot->GetLevel());
     // Not the healer of a player's group.
@@ -58,13 +68,17 @@ void AutoMaintenanceOnLevelupAction::AutoPickTalents()
     if (choosesNewBuild)
     {
         if (isFree)
+        {
             factory.InitGlyphs();
+        }
 
         botAI->ResetStrategies(false);
         ai::paladin::DropRighteousFury(bot);
     }
     else if (isRandomBot && isFree)
+    {
         factory.InitGlyphs(/*increment*/ true);  // the slots that this level opens
+    }
 }
 
 void AutoMaintenanceOnLevelupAction::AutoLearnSpell()
@@ -89,13 +103,17 @@ void AutoMaintenanceOnLevelupAction::LearnSpells(std::ostringstream* out)
 {
     BroadcastHelper::BroadcastLevelup(botAI, bot);
     if (!sRandomPlayerbotMgr.IsRandomBot(bot))
+    {
         return;
+    }
 
     PlayerbotFactory factory(bot, bot->GetLevel());
     // Not in cmangos: the skill of the professions grows with the level. Else a bot cannot take the herbs, the ore, the
     // skins and the fish of the place where it is.
     if (sPlayerbotAIConfig.AutoLearnTrainerSpells)
+    {
         factory.InitSkills();
+    }
     else
     {
         factory.InitTradeSkills();
@@ -106,12 +124,16 @@ void AutoMaintenanceOnLevelupAction::LearnSpells(std::ostringstream* out)
     // What a new character has, or what a class gets from a quest: no trainer has it.
     factory.InitClassSpells();
     if (sPlayerbotAIConfig.AutoLearnTrainerSpells)
+    {
         factory.InitAvailableSpells();
+    }
 
     factory.InitSpecialSpells();
     factory.InitPet();
     if (sPlayerbotAIConfig.AutoLearnQuestSpells)
+    {
         LearnQuestSpells(out);
+    }
 }
 
 void AutoMaintenanceOnLevelupAction::LearnQuestSpells(std::ostringstream* out)
@@ -135,11 +157,15 @@ void AutoMaintenanceOnLevelupAction::LearnQuestSpells(std::ostringstream* out)
 
         int32 spellId = quest->GetRewSpellCast();
         if (!spellId)
+        {
             continue;
+        }
 
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
         if (!spellInfo)
+        {
             continue;
+        }
 
         bool found = false;
         for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
@@ -148,8 +174,12 @@ void AutoMaintenanceOnLevelupAction::LearnQuestSpells(std::ostringstream* out)
                 !bot->HasSpell(spellInfo->Effects[i].TriggerSpell))
             {
                 if (SpellInfo const* triggeredInfo = sSpellMgr->GetSpellInfo(spellInfo->Effects[i].TriggerSpell))
+                {
                     if (triggeredInfo->Effects[0].Effect == SPELL_EFFECT_TRADE_SKILL)
+                    {
                         break;
+                    }
+                }
 
                 found = true;
                 break;
@@ -157,7 +187,9 @@ void AutoMaintenanceOnLevelupAction::LearnQuestSpells(std::ostringstream* out)
         }
 
         if (!found)
+        {
             continue;
+        }
 
         bot->CastSpell(bot, spellId, true);
 
@@ -181,9 +213,13 @@ std::string const AutoMaintenanceOnLevelupAction::FormatSpell(SpellInfo const* s
     std::string const rank = sInfo->Rank[0];
 
     if (rank.empty())
+    {
         out << "|cffffffff|Hspell:" << sInfo->Id << "|h[" << sInfo->SpellName[LOCALE_enUS] << "]|h|r";
+    }
     else
+    {
         out << "|cffffffff|Hspell:" << sInfo->Id << "|h[" << sInfo->SpellName[LOCALE_enUS] << " " << rank << "]|h|r";
+    }
 
     return out.str();
 }
@@ -191,7 +227,9 @@ std::string const AutoMaintenanceOnLevelupAction::FormatSpell(SpellInfo const* s
 void AutoMaintenanceOnLevelupAction::AutoUpgradeEquip()
 {
     if (!sRandomPlayerbotMgr.IsRandomBot(bot))
+    {
         return;
+    }
 
     PlayerbotFactory factory(bot, bot->GetLevel());
 
@@ -204,5 +242,7 @@ void AutoMaintenanceOnLevelupAction::AutoUpgradeEquip()
     factory.InitPotions();
 
     if (sPlayerbotAIConfig.AutoUpgradeEquip)
+    {
         factory.InitEquipment(true);
+    }
 }

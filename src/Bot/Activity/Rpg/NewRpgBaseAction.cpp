@@ -158,7 +158,9 @@ constexpr float NO_WAY_DISTANCE = 200000.0f;
 float GetDistanceToPlace(Player* bot, uint32 mapId, float x, float y)
 {
     if (mapId == bot->GetMapId())
+    {
         return bot->GetExactDist2d(x, y);
+    }
 
     return WorldPosition(bot).fDist(WorldPosition(mapId, x, y, 0.0f));
 }
@@ -170,12 +172,18 @@ int32 GetAreaLevelMax(Player* bot)
     AiObjectContext* context = GET_PLAYERBOT_AI(bot)->GetAiObjectContext();
     int32 level = bot->GetLevel();
     if (!context->GetValue<bool>("can fight equal")->Get())
+    {
         level -= 2 + int32(context->GetValue<uint32>("death count")->Get());
+    }
     // As in cmangos: a healthy group goes to harder ones.
     else if (context->GetValue<bool>("can fight boss")->Get())
+    {
         level += 5;
+    }
     else if (context->GetValue<bool>("can fight elite")->Get())
+    {
         level += 2;
+    }
 
     return std::max(level, AREA_LEVEL_MIN);
 }
@@ -187,13 +195,17 @@ bool IsPlaceForBot(Player* bot, uint32 mapId, float x, float y, float range = 0.
     bool const isOtherMap = mapId != bot->GetMapId();
     float const distance = GetDistanceToPlace(bot, mapId, x, y);
     if (distance > (range ? range : GetQuestRange(bot)))
+    {
         return false;
+    }
 
     if (isOtherMap)
     {
         MapEntry const* map = sMapStore.LookupEntry(mapId);
         if (!map || !map->IsContinent() || distance >= NO_WAY_DISTANCE)
+        {
             return false;
+        }
     }
 
     // On another map only from the terrain: the objects there can change while the bot looks.
@@ -205,9 +217,13 @@ bool IsPlaceForBot(Player* bot, uint32 mapId, float x, float y, float range = 0.
 
     uint32 zoneId = 0;
     if (AreaTableEntry const* area = areaId ? sAreaTableStore.LookupEntry(areaId) : nullptr)
+    {
         zoneId = area->zone ? area->zone : area->ID;
+    }
     else if (!isOtherMap)
+    {
         bot->GetMap()->GetZoneAndAreaId(bot->GetPhaseMask(), zoneId, areaId, x, y, MAX_HEIGHT);
+    }
 
     if (isOtherMap)
     {
@@ -215,7 +231,9 @@ bool IsPlaceForBot(Player* bot, uint32 mapId, float x, float y, float range = 0.
         uint32 const continent = GetVirtualMapForMapAndZone(mapId, zoneId);
         if ((continent == MAP_OUTLAND && bot->GetLevel() < OUTLAND_LEVEL_MIN) ||
             (continent == MAP_NORTHREND && bot->GetLevel() < NORTHREND_LEVEL_MIN))
+        {
             return false;
+        }
     }
 
     // cmangos refuses an area without a level. Then nobody could hand in a quest there.
@@ -233,17 +251,23 @@ size_t PickByDistance(std::vector<float> const& distances, bool isNearestOnly = 
 {
     std::vector<size_t> bands[std::size(TRAVEL_BANDS) + 1];
     for (size_t i = 0; i < distances.size(); ++i)
+    {
         bands[GetTravelBand(distances[i])].push_back(i);
+    }
 
     std::vector<size_t> const* picked = nullptr;
     for (std::vector<size_t> const& band : bands)
     {
         if (band.empty())
+        {
             continue;
+        }
 
         picked = &band;
         if (isNearestOnly || urand(0, TRAVEL_LONGER_BAND_ROLL))
+        {
             break;
+        }
     }
 
     return (*picked)[urand(0, picked->size() - 1)];
@@ -257,13 +281,21 @@ size_t PickByCost(std::vector<float> const& costs, std::vector<float> const& dis
     float const maxCost = *std::min_element(costs.begin(), costs.end()) + SAME;
     float nearest = std::numeric_limits<float>::max();
     for (size_t i = 0; i < costs.size(); ++i)
+    {
         if (costs[i] <= maxCost)
+        {
             nearest = std::min(nearest, distances[i]);
+        }
+    }
 
     std::vector<size_t> picks;
     for (size_t i = 0; i < costs.size(); ++i)
+    {
         if (costs[i] <= maxCost && distances[i] <= nearest + SAME)
+        {
             picks.push_back(i);
+        }
+    }
 
     return picks[urand(0, picks.size() - 1)];
 }
@@ -310,13 +342,19 @@ std::unordered_multimap<uint32, int32> BuildQuestItemSources()
 
     std::unordered_multimap<uint32, uint32> insideOf;
     for (auto const& [itemId, proto] : *sObjectMgr->GetItemTemplateStore())
+    {
         if (proto.HasFlag(ITEM_FLAG_HAS_LOOT))
+        {
             ForEachLoot(ObjectGuid::Create<HighGuid::Item>(itemId), LOOT_CORPSE,
                         [&, container = itemId](uint32 inner, float)
                         {
                             if (isQuestItem(inner))
+                            {
                                 insideOf.emplace(container, inner);
+                            }
                         });
+        }
+    }
 
     std::unordered_multimap<uint32, int32> sources;
     auto const addSource = [&](ObjectGuid guid, int32 entry)
@@ -325,19 +363,27 @@ std::unordered_multimap<uint32, int32> BuildQuestItemSources()
                     [&](uint32 itemId, float chance)
                     {
                         if (isQuestItem(itemId) || (chance > MIN_CHANCE && GetQuestItems().contains(itemId)))
+                        {
                             sources.emplace(itemId, entry);
+                        }
 
                         auto const inner = insideOf.equal_range(itemId);
                         for (auto itr = inner.first; itr != inner.second; ++itr)
+                        {
                             sources.emplace(itr->second, entry);
+                        }
                     });
     };
 
     for (auto const& [entry, creature] : *sObjectMgr->GetCreatureTemplates())
+    {
         addSource(ObjectGuid::Create<HighGuid::Unit>(entry, uint32(1)), int32(entry));
+    }
 
     for (auto const& [entry, object] : *sObjectMgr->GetGameObjectTemplates())
+    {
         addSource(ObjectGuid::Create<HighGuid::GameObject>(entry, uint32(1)), -int32(entry));
+    }
 
     return sources;
 }
@@ -359,11 +405,17 @@ std::unordered_multimap<uint32, uint32> const& QuestItemVendors()
         {
             VendorItemData const* sold = sObjectMgr->GetNpcVendorItemList(entry);
             if (!sold)
+            {
                 continue;
+            }
 
             for (VendorItem const* item : sold->m_items)
+            {
                 if (!item->maxcount && !item->ExtendedCost && GetQuestItems().contains(item->item))
+                {
                     found.emplace(item->item, entry);
+                }
+            }
         }
         return found;
     }();
@@ -382,7 +434,9 @@ bool IsHostileEntry(Player* bot, uint32 entry)
 bool RefusesBusiness(Player* bot, uint32 entry)
 {
     if (IsHostileEntry(bot, entry))
+    {
         return true;
+    }
 
     CreatureTemplate const* creature = sObjectMgr->GetCreatureTemplate(entry);
     FactionTemplateEntry const* faction = creature ? sFactionTemplateStore.LookupEntry(creature->faction) : nullptr;
@@ -396,7 +450,9 @@ bool CanBuyQuestItem(Player* bot, uint32 vendor, uint32 itemId, uint32 count)
 {
     ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
     if (!proto || RefusesBusiness(bot, vendor))
+    {
         return false;
+    }
 
     // A vendor sells whole stacks.
     uint32 const perPurchase = std::max<uint32>(1, proto->BuyCount);
@@ -417,8 +473,12 @@ std::unordered_set<ObjectGuid::LowType> GetEventUnspawned(GuidLists const& lists
     std::unordered_set<ObjectGuid::LowType> unspawned;
     size_t const events = sGameEventMgr->GetEventMap().size();
     for (size_t eventId = 1; eventId < events && events + eventId - 1 < lists.size(); ++eventId)
+    {
         if (!sGameEventMgr->IsActiveEvent(uint16(eventId)))
+        {
             unspawned.insert(lists[events + eventId - 1].begin(), lists[events + eventId - 1].end());
+        }
+    }
 
     return unspawned;
 }
@@ -440,14 +500,22 @@ std::vector<QuestSpawn> const& GetSpawns(int32 entry)
         std::unordered_set<ObjectGuid::LowType> const noCreatures =
             GetEventUnspawned(sGameEventMgr->GameEventCreatureGuids);
         for (auto const& [spawnId, data] : sObjectMgr->GetAllCreatureData())
+        {
             if (!noCreatures.contains(spawnId))
+            {
                 add(int32(data.id), data, spawnId);
+            }
+        }
 
         std::unordered_set<ObjectGuid::LowType> const noObjects =
             GetEventUnspawned(sGameEventMgr->GameEventGameobjectGuids);
         for (auto const& [spawnId, data] : sObjectMgr->GetAllGOData())
+        {
             if (!noObjects.contains(spawnId))
+            {
                 add(-int32(data.id), data, spawnId);
+            }
+        }
 
         return found;
     }();
@@ -471,18 +539,32 @@ std::unordered_map<uint32, std::vector<QuestEntry>> BuildQuestEntries()
 {
     std::unordered_multimap<uint32, int32> sources = QuestItemSources();
     for (auto const& [entry, items] : *sObjectMgr->GetCreatureQuestItemMap())
+    {
         for (uint32 const item : items)
+        {
             sources.emplace(item, int32(entry));
+        }
+    }
 
     for (auto const& [entry, items] : *sObjectMgr->GetGameObjectQuestItemMap())
+    {
         for (uint32 const item : items)
+        {
             sources.emplace(item, -int32(entry));
+        }
+    }
 
     std::unordered_multimap<uint32, uint32> sameCredit;
     for (auto const& [entry, creature] : *sObjectMgr->GetCreatureTemplates())
+    {
         for (uint32 const other : creature.KillCredit)
+        {
             if (other)
+            {
                 sameCredit.emplace(other, entry);
+            }
+        }
+    }
 
     std::unordered_map<uint32, std::vector<QuestEntry>> quests;
     for (auto const& [questId, quest] : sObjectMgr->GetQuestTemplates())
@@ -493,13 +575,17 @@ std::unordered_map<uint32, std::vector<QuestEntry>> BuildQuestEntries()
             bool const isKnown = std::any_of(entries.begin(), entries.end(), [&](QuestEntry const& other)
                                              { return other.objectiveIdx == objectiveIdx && other.entry == entry; });
             if (!isKnown && !GetSpawns(entry).empty())
+            {
                 entries.push_back({objectiveIdx, entry, isVendor, isExtra});
+            }
         };
         auto const addDrops = [&](int32 objectiveIdx, uint32 item, bool isExtra)
         {
             auto const drops = sources.equal_range(item);
             for (auto itr = drops.first; item && itr != drops.second; ++itr)
+            {
                 add(objectiveIdx, itr->second, isExtra);
+            }
         };
 
         std::vector<int32> objectives;
@@ -507,19 +593,25 @@ std::unordered_map<uint32, std::vector<QuestEntry>> BuildQuestEntries()
         {
             int32 const entry = quest->RequiredNpcOrGo[idx];
             if (!entry)
+            {
                 continue;
+            }
 
             objectives.push_back(idx);
             add(idx, entry, /*isExtra*/ false);
             if (entry > 0)
             {
                 for (uint32 const creature : NewRpgHelpers::GetTalkCreaturesForCredit(entry))
+                {
                     add(idx, int32(creature), /*isExtra*/ true);
+                }
 
                 // Player::KilledMonster of the core also counts these.
                 auto const credits = sameCredit.equal_range(uint32(entry));
                 for (auto itr = credits.first; itr != credits.second; ++itr)
+                {
                     add(idx, int32(itr->second), /*isExtra*/ false);
+                }
             }
         }
 
@@ -527,50 +619,70 @@ std::unordered_map<uint32, std::vector<QuestEntry>> BuildQuestEntries()
         {
             uint32 const item = quest->RequiredItemId[i];
             if (!item)
+            {
                 continue;
+            }
 
             int32 const idx = NewRpgHelpers::QUEST_MARKER_ITEM + i;
             objectives.push_back(idx);
             addDrops(idx, item, /*isExtra*/ false);
             auto const vendors = QuestItemVendors().equal_range(item);
             for (auto itr = vendors.first; itr != vendors.second; ++itr)
+            {
                 add(idx, int32(itr->second), /*isExtra*/ false, /*isVendor*/ true);
+            }
         }
 
         for (int32 i = 0; i < QUEST_SOURCE_ITEM_IDS_COUNT; ++i)
+        {
             addDrops(NewRpgHelpers::QUEST_MARKER_MATERIAL + i, quest->ItemDrop[i], /*isExtra*/ true);
+        }
 
         if (quest->HasSpecialFlag(QUEST_SPECIAL_FLAGS_EXPLORATION_OR_EVENT))
         {
             objectives.push_back(NewRpgHelpers::QUEST_MARKER_EXPLORE);
             for (uint32 const creature : NewRpgHelpers::GetTalkCreaturesForQuest(questId))
+            {
                 add(NewRpgHelpers::QUEST_MARKER_EXPLORE, int32(creature), /*isExtra*/ true);
+            }
         }
 
         for (int32 const idx : objectives)
         {
             for (uint32 const creature : NewRpgHelpers::GetClickCreaturesForQuest(questId))
+            {
                 add(idx, int32(creature), /*isExtra*/ true);
+            }
 
             // A creature that only comes when the bot uses an object, such as an altar, or an item at a summoning
             // circle. Or one that counts after the bot used the item of the quest on another creature.
             bool const hasOwn = std::any_of(entries.begin(), entries.end(),
                                             [idx](QuestEntry const& other) { return other.objectiveIdx == idx; });
             if (hasOwn)
+            {
                 continue;
+            }
 
             for (int32 const target : NewRpgHelpers::GetItemTargetsForQuest(questId))
+            {
                 add(idx, target, /*isExtra*/ false);
+            }
 
             for (uint32 const object : NewRpgHelpers::GetUsedObjectsForQuest(questId))
+            {
                 add(idx, -int32(object), /*isExtra*/ true);
+            }
 
             for (int32 const place : NewRpgHelpers::GetItemPlacesForQuest(questId))
+            {
                 add(idx, place, /*isExtra*/ true);
+            }
         }
 
         if (!entries.empty())
+        {
             quests.emplace(questId, std::move(entries));
+        }
     }
     return quests;
 }
@@ -589,7 +701,9 @@ bool CanOpenLock(Player* bot, GameObjectTemplate const* object, bool canFindKey)
 {
     LockEntry const* lock = sLockStore.LookupEntry(object->GetLockId());
     if (!lock)
+    {
         return true;
+    }
 
     bool isLocked = false;
     for (uint8 i = 0; i < MAX_LOCK_CASE; ++i)
@@ -598,14 +712,18 @@ bool CanOpenLock(Player* bot, GameObjectTemplate const* object, bool canFindKey)
         {
             isLocked = true;
             if (canFindKey || !lock->Index[i] || bot->HasItemCount(lock->Index[i]))
+            {
                 return true;
+            }
         }
         else if (lock->Type[i] == LOCK_KEY_SKILL)
         {
             isLocked = true;
             uint32 const skill = SkillByLockType(LockType(lock->Index[i]));
             if (skill == SKILL_NONE || (bot->HasSkill(skill) && bot->GetSkillValue(skill) >= lock->Skill[i]))
+            {
                 return true;
+            }
         }
     }
     return !isLocked;
@@ -624,7 +742,9 @@ bool IsQuestEntryPossible(Player* bot, Quest const* quest, QuestEntry const& ent
 
     CreatureTemplate const* creature = sObjectMgr->GetCreatureTemplate(entry.entry);
     if (!creature)
+    {
         return false;
+    }
 
     if (entry.isVendor)
     {
@@ -636,7 +756,9 @@ bool IsQuestEntryPossible(Player* bot, Quest const* quest, QuestEntry const& ent
 
     // Only for a creature that the bot fights: the bot can talk to one of any level.
     if (!IsHostileEntry(bot, entry.entry) && entry.isExtra)
+    {
         return true;
+    }
 
     return creature->maxlevel <= bot->GetLevel() + MAX_LEVELS_ABOVE &&
            (creature->rank <= CREATURE_ELITE_NORMAL || canFightElite);
@@ -647,18 +769,26 @@ bool IsQuestEntryPossible(Player* bot, Quest const* quest, QuestEntry const& ent
 bool HasWayToQuestItem(Player* bot, uint32 itemId)
 {
     for (uint8 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
+    {
         if (Quest const* quest = sObjectMgr->GetQuestTemplate(bot->GetQuestSlotQuestId(slot)))
+        {
             for (QuestEntry const& entry : GetQuestEntries(quest->GetQuestId()))
             {
                 if (NewRpgHelpers::GetQuestMarkerItem(quest, entry.objectiveIdx) != itemId)
+                {
                     continue;
+                }
 
                 GameObjectTemplate const* object =
                     entry.entry < 0 ? sObjectMgr->GetGameObjectTemplate(uint32(-entry.entry)) : nullptr;
                 if (object ? CanOpenLock(bot, object, /*canFindKey*/ true)
                            : !entry.isVendor || !RefusesBusiness(bot, entry.entry))
+                {
                     return true;
+                }
             }
+        }
+    }
 
     return false;
 }
@@ -667,7 +797,9 @@ bool HasWayToQuestItem(Player* bot, uint32 itemId)
 bool IsPrey(Player* bot, QuestEntry const& entry)
 {
     if (entry.entry < 0 || entry.isVendor || entry.isExtra)
+    {
         return false;
+    }
 
     // Nobody can attack these.
     constexpr uint32 NO_TARGET = UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_NOT_SELECTABLE | UNIT_FLAG_IMMUNE_TO_PC;
@@ -692,7 +824,9 @@ int32 GetNeededLevel(Player* bot, uint32 questId, std::vector<QuestPlace> const&
 
     int32 needed = bot->GetQuestLevel(sObjectMgr->GetQuestTemplate(questId));
     for (auto const& [objectiveIdx, level] : preyLevels)
+    {
         needed = std::max(needed, level);
+    }
 
     return needed;
 }
@@ -728,8 +862,10 @@ QuestChoice GetQuestChoice(Player* bot, uint32 questId, std::vector<QuestPlace> 
 
     uint32 areaId = nearest.areaId;
     if (!areaId && nearest.pos.GetMapId() == bot->GetMapId())
+    {
         areaId = bot->GetMap()->GetAreaId(bot->GetPhaseMask(), nearest.pos.GetPositionX(), nearest.pos.GetPositionY(),
                                           nearest.pos.GetPositionZ());
+    }
 
     // Without a level of the area the quest tells it.
     int32 const areaLevel = sTravelMgr.GetAreaLevel(areaId);
@@ -752,8 +888,12 @@ std::vector<float> PreferEasyQuests(std::vector<QuestChoice>& choices)
     {
         int32 found = std::numeric_limits<int32>::max();
         for (QuestChoice const& choice : choices)
+        {
             if (!choice.isFinished)
+            {
                 found = std::min(found, int32(get(choice)));
+            }
+        }
 
         return found;
     };
@@ -780,10 +920,14 @@ QuestNpcs MakeQuestNpcs(QuestRelations const& creatures, QuestRelations const& o
 {
     QuestNpcs found;
     for (auto const& [entry, quest] : creatures)
+    {
         found[quest].push_back(int32(entry));
+    }
 
     for (auto const& [entry, quest] : objects)
+    {
         found[quest].push_back(-int32(entry));
+    }
 
     return found;
 }
@@ -878,11 +1022,15 @@ std::map<uint32, QuestItemNeeds> GetUsableQuestItems(Player* bot)
     {
         uint32 const questId = bot->GetQuestSlotQuestId(slot);
         if (!questId || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+        {
             continue;
+        }
 
         Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
         if (!quest)
+        {
             continue;
+        }
 
         QuestStatusData const& status = bot->getQuestStatusMap().at(questId);
         std::unordered_set<int32> entries;
@@ -890,22 +1038,30 @@ std::map<uint32, QuestItemNeeds> GetUsableQuestItems(Player* bot)
         for (int i = 0; i < QUEST_OBJECTIVES_COUNT; ++i)
         {
             if (!quest->RequiredNpcOrGo[i] || !quest->RequiredNpcOrGoCount[i])
+            {
                 continue;
+            }
 
             onlyItems = false;
             if (status.CreatureOrGOCount[i] < quest->RequiredNpcOrGoCount[i])
+            {
                 entries.insert(quest->RequiredNpcOrGo[i]);
+            }
         }
 
         auto const add = [&](uint32 itemEntry, bool isSourceItem)
         {
             if (!itemEntry || !bot->HasItemCount(itemEntry))
+            {
                 return;
+            }
 
             QuestItemNeeds& needs = items[itemEntry];
             needs.entries.insert(entries.begin(), entries.end());
             if (!entries.empty())
+            {
                 AddSpecialItemTargets(itemEntry, needs.entries);
+            }
             needs.onlyItems |= onlyItems;
             needs.isSourceItem |= isSourceItem;
         };
@@ -913,7 +1069,9 @@ std::map<uint32, QuestItemNeeds> GetUsableQuestItems(Player* bot)
         add(quest->GetSrcItemId(), true);
         // handed out by the quest (brands, flares, nets, standards)
         for (int i = 0; i < QUEST_SOURCE_ITEM_IDS_COUNT; ++i)
+        {
             add(quest->ItemDrop[i], false);
+        }
     }
     return items;
 }
@@ -926,9 +1084,13 @@ float GetQuestItemRadius(Player* bot, SpellInfo const* spellInfo)
     SpellEffectInfo const& effect = spellInfo->Effects[EFFECT_0];
     float radius = effect.HasRadius() ? effect.CalcRadius(bot) : castRange;
     if (radius >= UNLIMITED)
+    {
         radius = 200.0f;
+    }
     else if (radius <= 0.0f)
+    {
         radius = bot->GetVisibilityRange();
+    }
 
     return castRange > 0.0f ? std::min(radius, castRange) : radius;
 }
@@ -977,11 +1139,17 @@ bool IsOpenedByItem(GameObject* go, uint32 itemEntry)
 {
     LockEntry const* lock = sLockStore.LookupEntry(go->GetGOInfo()->GetLockId());
     if (!lock)
+    {
         return false;
+    }
 
     for (uint8 i = 0; i < MAX_LOCK_CASE; ++i)
+    {
         if (lock->Type[i] == LOCK_KEY_ITEM && (!itemEntry || lock->Index[i] == itemEntry))
+        {
             return true;
+        }
+    }
 
     return false;
 }
@@ -1018,10 +1186,16 @@ std::vector<uint32> GetQuestSpellsFor(Creature* creature)
 
     std::vector<uint32> spells;
     if (creature->GetCreatureTemplate()->AIName == "SmartAI")
+    {
         for (SmartScriptHolder const& holder :
              sSmartScriptMgr->GetScript(int32(creature->GetEntry()), SMART_SCRIPT_TYPE_CREATURE))
+        {
             if (holder.event.type == SMART_EVENT_SPELLHIT && holder.event.spellHit.spell)
+            {
                 spells.push_back(holder.event.spellHit.spell);
+            }
+        }
+    }
 
     return spells;
 }
@@ -1051,8 +1225,12 @@ Creature* FindNearestCreature(Player* bot, float range, Accept const& accept, bo
 
     Creature* best = nullptr;
     for (Creature* creature : creatures)
+    {
         if (accept(creature) && (!best || bot->GetDistance(creature) < bot->GetDistance(best)))
+        {
             best = creature;
+        }
+    }
 
     return best;
 }
@@ -1067,8 +1245,12 @@ GameObject* FindNearestObject(Player* bot, float range, Accept const& accept)
 
     GameObject* best = nullptr;
     for (GameObject* go : objects)
+    {
         if (accept(go) && (!best || bot->GetDistance(go) < bot->GetDistance(best)))
+        {
             best = go;
+        }
+    }
 
     return best;
 }
@@ -1080,27 +1262,39 @@ GameObject* FindNearestObject(Player* bot, float range, Accept const& accept)
 void NewRpgBaseAction::ContinueTaxi()
 {
     if (bot->IsBeingTeleported())
+    {
         return;
+    }
 
     if (!bot->movespline->Finalized())
+    {
         return;
+    }
 
     MotionMaster* mm = bot->GetMotionMaster();
     if (!mm || mm->GetCurrentMovementGeneratorType() != FLIGHT_MOTION_TYPE)
+    {
         return;
+    }
 
     // Check if we are at our destination.
     uint32 nextDest = bot->m_taxi.GetTaxiDestination();
     if (!nextDest)
+    {
         return;
+    }
 
     TaxiNodesEntry const* nextNode = sTaxiNodesStore.LookupEntry(nextDest);
     if (!nextNode)
+    {
         return;
+    }
 
     FlightPathMovementGenerator* flight = dynamic_cast<FlightPathMovementGenerator*>(mm->top());
     if (!flight || flight->HasArrived())
+    {
         return;
+    }
 
     // The bot stands still in the air: fly on from the last point of the flight that it passed.
     if (nextNode->map_id == bot->GetMapId())
@@ -1117,7 +1311,9 @@ void NewRpgBaseAction::ContinueTaxi()
     flight->SetCurrentNodeAfterTeleport();
 
     if (flight->HasArrived())
+    {
         return;
+    }
 
     TaxiPathNodeEntry const* node = flight->GetPath()[flight->GetCurrentNode()];
     flight->SkipCurrentNode();
@@ -1132,7 +1328,9 @@ bool NewRpgBaseAction::MoveFarTo(WorldPosition dest, bool countRetry, bool isBes
     // moves, travel-node graph for cross-map / long moves) and
     // dispatches the next leg.
     if (dest == WorldPosition())
+    {
         return false;
+    }
 
     // A ground move would fight the flight spline. Consume the tick; a false result would send the
     // caller to MoveRandomNear, which is also a ground move.
@@ -1150,7 +1348,9 @@ bool NewRpgBaseAction::MoveFarTo(WorldPosition dest, bool countRetry, bool isBes
         vehicle && !bot->InBattleground() && info.GetStatus() != RPG_GO_OUTDOOR_PVP)
     {
         if (vehicle->isMoving())
+        {
             return true;
+        }
 
         LOG_DEBUG("playerbots", "[New RPG] {} gets off {}", bot->GetName(), vehicle->GetName());
         bot->ExitVehicle();
@@ -1169,13 +1369,17 @@ bool NewRpgBaseAction::MoveFarTo(WorldPosition dest, bool countRetry, bool isBes
             // The next spawn of the same creature is a part of the same trip, as in cmangos
             // (RefreshTravelTargetAction).
             if (!std::exchange(info.isNextSpawn, false))
+            {
                 info.travelExtensions = 0;
+            }
 
             info.hadLastTry = false;
             info.moveFarSpot = WorldPosition();
             info.ClearRoute();
             if (!bot->GetGroup() && sRandomPlayerbotMgr.IsRandomBot(bot))
+            {
                 NewRpgHelpers::ChooseRoute(botAI, dest);
+            }
 
             StartTripTimer();
         }
@@ -1183,7 +1387,9 @@ bool NewRpgBaseAction::MoveFarTo(WorldPosition dest, bool countRetry, bool isBes
 
     // Another move still has its commitment window (a loot approach, ForceToWait). Do not replace it.
     if (IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL))
+    {
         return false;
+    }
 
     // As in cmangos (MoveToTravelTargetAction): near the goal the bot goes to a random spot beside it, so that bots do
     // not stand in each other. After a failed move it takes another one.
@@ -1202,16 +1408,22 @@ bool NewRpgBaseAction::MoveFarTo(WorldPosition dest, bool countRetry, bool isBes
     {
         G3D::Vector3 const end = bot->movespline->FinalDestination();
         if (botAI->GetMoveTimeLeft() > PlayerbotAI::NEXT_PART_TIME || spot.GetExactDist(end.x, end.y, end.z) < 1.0f)
+        {
             return true;
+        }
     }
 
     if (countRetry && WaitForGroup(dest))
+    {
         return true;
+    }
 
     // These are not path failures, so they do not count for the retry limit.
     float const distance = WorldPosition(bot).distance(spot);
     if (!botAI->CanMove() || BotMovementFlags::IsFloating(bot) || distance < 1.0f)
+    {
         return false;
+    }
 
     // The mount action has a low relevance and the statuses take every tick, so a bot never mounted
     // for a trip. As in cmangos, it mounts at the start of a long trip, and again on the way: after a fight, or when it
@@ -1221,12 +1433,16 @@ bool NewRpgBaseAction::MoveFarTo(WorldPosition dest, bool countRetry, bool isBes
     {
         info.mountTry = getMSTime();
         if (botAI->DoSpecificAction("check mount state", Event(), true))
+        {
             return true;
+        }
     }
 
     // Do not interrupt the mount cast with the move.
     if (bot->HasUnitState(UNIT_STATE_CASTING) && GetMSTimeDiffToNow(info.mountTry) < MOUNT_CAST_WAIT_MS)
+    {
         return true;
+    }
 
     EmitDebugMove("MoveFar", "travel", dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ());
     WorldPosition const goal = countRetry ? NewRpgHelpers::GetNextGoal(botAI, dest) : dest;
@@ -1241,22 +1457,30 @@ bool NewRpgBaseAction::MoveFarTo(WorldPosition dest, bool countRetry, bool isBes
     if (hasMoved)
     {
         if (!countRetry)
+        {
             return true;
+        }
 
         // TravelTarget::DecRetry of cmangos.
         if (!info.moveFarRetry && info.travelExtensions)
+        {
             --info.travelExtensions;
+        }
         else if (info.moveFarRetry &&
                  (distance < info.moveFarFailDistance ||
                   info.moveFarFailPos.distance(WorldPosition(bot)) > sPlayerbotAIConfig.ReactDistance))
+        {
             --info.moveFarRetry;
+        }
 
         return true;
     }
 
     // On a roof or a tent beside its goal, where it landed with its mount, no walk leads down.
     if (countRetry && !bot->InBattleground() && JumpDown(spot))
+    {
         return true;
+    }
 
     // No path. The status update ends the status when this passes MOVE_FAR_MAX_RETRY.
     if (countRetry)
@@ -1278,11 +1502,15 @@ bool NewRpgBaseAction::FindWayWithLastTry()
     NewRpgInfo& info = botAI->rpgInfo;
     if (info.hadLastTry || info.moveFarPos.GetMapId() != bot->GetMapId() || bot->InBattleground() ||
         !botAI->CanMove() || BotMovementFlags::IsFloating(bot))
+    {
         return false;
+    }
 
     info.hadLastTry = true;
     if (!sPlayerbotAIConfig.PathSearchLastTryMaxNodes)
+    {
         return false;
+    }
 
     WorldPosition const start(bot);
     WorldPosition goal = info.moveFarPos.GetSpotToUse(start, bot);
@@ -1299,14 +1527,18 @@ bool NewRpgBaseAction::FindWayWithLastTry()
               goal.GetPositionY(), goal.GetPositionZ(), bot->GetMapId(), goal.distance(start), milliseconds,
               way.empty() ? "no way" : "found");
     if (way.empty())
+    {
         return false;
+    }
 
     // The next move follows it. The time limit of the trip is for the straight line, and this way can be much longer.
     AI_VALUE(LastMovement&, "last movement").setPath(TravelPath(way), /*isWhole*/ true);
     info.moveFarRetry = 0;
     info.ClearRoute();
     if (info.IsTraveling())
+    {
         info.ExtendTravel(GetTripTime(goal.getPathLength(way)));
+    }
 
     return true;
 }
@@ -1331,11 +1563,15 @@ bool NewRpgBaseAction::MoveWorldObjectTo(ObjectGuid guid, float distance, bool c
 {
     WorldObject* object = botAI->GetWorldObject(guid);
     if (!object)
+    {
         return false;
+    }
 
     Map* map = bot->GetMap();
     if (!map)
+    {
         return false;
+    }
 
     // 8-angle deterministic iteration around the target. For each angle,
     // validate the candidate against the navmesh and snap it to walkable
@@ -1382,7 +1618,9 @@ bool NewRpgBaseAction::MoveWorldObjectTo(ObjectGuid guid, float distance, bool c
 
             // LOS check at eye height (preference passes only).
             if (requireLos && !bot->IsWithinLOS(x, y, z + bot->GetCollisionHeight()))
+            {
                 continue;
+            }
 
             // Navmesh-snap validation (cmangos ClosestCorrectPoint port).
             if (navMeshQuery)
@@ -1398,11 +1636,15 @@ bool NewRpgBaseAction::MoveWorldObjectTo(ObjectGuid guid, float distance, bool c
 
                 if (!dtStatusSucceed(navMeshQuery->findNearestPoly(point, extents, &filter, &polyRef, closest)) ||
                     polyRef == INVALID_POLYREF)
+                {
                     continue;
+                }
 
                 float const snappedZ = closest[1];
                 if (std::fabs(snappedZ - z) > 10.0f)
+                {
                     continue;
+                }
 
                 x = closest[2];
                 y = closest[0];
@@ -1411,7 +1653,9 @@ bool NewRpgBaseAction::MoveWorldObjectTo(ObjectGuid guid, float distance, bool c
                 // The snap can move the point away from the object. Use the next angle when the point
                 // is out of the requested range.
                 if (object->GetExactDist2d(x, y) > distance + bot->GetObjectSize())
+                {
                     continue;
+                }
             }
 
             // Near the object, check that the bot can walk to the point: a point on a roof, a branch or
@@ -1427,7 +1671,9 @@ bool NewRpgBaseAction::MoveWorldObjectTo(ObjectGuid guid, float distance, bool c
                 float const endGap = std::fabs(end.x - x) + std::fabs(end.y - y) + std::fabs(end.z - z);
                 if ((type & (PATHFIND_NOPATH | PATHFIND_SHORT)) || type == PATHFIND_BLANK ||
                     endGap > APPROACH_REACH_TOLERANCE)
+                {
                     continue;
+                }
             }
 
             return MoveFarTo(WorldPosition(object->GetMapId(), x, y, z), countRetry);
@@ -1438,7 +1684,9 @@ bool NewRpgBaseAction::MoveWorldObjectTo(ObjectGuid guid, float distance, bool c
     G3D::Vector3 const inWater = BotPathGenerator::RaiseToSeaFloor(
         bot, G3D::Vector3(object->GetPositionX(), object->GetPositionY(), object->GetPositionZ()));
     if (map->IsInWater(bot->GetPhaseMask(), inWater.x, inWater.y, inWater.z, bot->GetCollisionHeight()))
+    {
         return MoveFarTo(WorldPosition(object->GetMapId(), inWater.x, inWater.y, inWater.z), countRetry);
+    }
 
     return false;
 }
@@ -1451,17 +1699,23 @@ bool NewRpgBaseAction::MoveRandomNear(float moveStep, MovementPriority priority,
 bool NewRpgBaseAction::RoamNear(WorldPosition const& place, float range, float moveStep)
 {
     if (IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL))
+    {
         return false;
+    }
 
     // Without the pause at the end of a walk it runs in a zigzag. The pause is a part of what the bot does here: an
     // action of a lower relevance has to wait.
     NewRpgInfo& info = botAI->rpgInfo;
     if (botAI->GetMoveTimeLeft() || GetMSTimeDiffToNow(info.roamStart) < info.roamTime)
+    {
         return true;
+    }
 
     // As in cmangos it gets off at its goal ("travel target working"). The mount action never gets a turn here.
     if (bot->IsMounted() && botAI->DoSpecificAction("check mount state", Event(), true))
+    {
         return true;
+    }
 
     // Not straight back to where it came from, and not far away from the place.
     constexpr float MAX_TURN = 2.0f * float(M_PI) / 3.0f;
@@ -1471,7 +1725,9 @@ bool NewRpgBaseAction::RoamNear(WorldPosition const& place, float range, float m
     bool const goesBack = distance > range && distance < MAX_WAY_BACK;
     if (!WalkAtRandom(moveStep, goesBack ? bot->GetAngle(&place) : bot->GetOrientation(),
                       goesBack ? MAX_TURN_TO_PLACE : MAX_TURN))
+    {
         return false;
+    }
 
     info.roamStart = getMSTime();
     info.roamTime = botAI->GetMoveTimeLeft() + urand(1, 3) * IN_MILLISECONDS;
@@ -1482,7 +1738,9 @@ bool NewRpgBaseAction::WalkAtRandom(float moveStep, float direction, float maxTu
 {
     // No ground move while the bot is on a taxi.
     if (bot->IsInFlight())
+    {
         return false;
+    }
 
     Map* map = bot->GetMap();
     const float x = bot->GetPositionX();
@@ -1506,7 +1764,9 @@ bool NewRpgBaseAction::WalkAtRandom(float moveStep, float direction, float maxTu
         PathResult path = GeneratePath(dx, dy, dz, acceptMask, /*forceDestination=*/false);
 
         if (!path.reachable)
+        {
             continue;
+        }
 
         // A bot that stands in an object, such as a cage or an effigy, collides with it in every direction. Then the
         // way on the navmesh is enough.
@@ -1518,20 +1778,26 @@ bool NewRpgBaseAction::WalkAtRandom(float moveStep, float direction, float maxTu
             dz = path.actualEnd.z;
         }
         else if (!map->CanReachPositionAndGetValidCoords(bot, dx, dy, dz))
+        {
             continue;
+        }
 
         // A bot in the water looks around in the water, as in cmangos. On land it stays out of it. The deep sea is
         // never a goal: a swimmer gets tired there and dies.
         LiquidData const liquid = map->GetLiquidData(bot->GetPhaseMask(), dx, dy, dz, bot->GetCollisionHeight(), {});
         if ((liquid.Status & MAP_LIQUID_STATUS_SWIMMING) && (!isInWater || (liquid.Flags & MAP_LIQUID_TYPE_DARK_WATER)))
+        {
             continue;
+        }
 
         // Reject samples whose straight-line passes through visual
         // obstacles (trees, models) that aren't in the navmesh. The
         // smooth-path step can otherwise interpolate a waypoint inside
         // a tree, making the bot visibly walk through it.
         if (!isLastAttempt && !bot->IsWithinLOS(dx, dy, dz))
+        {
             continue;
+        }
 
         // Hand the validated nearby destination to the shared
         // orchestrator, which resolves the short move via navmesh.
@@ -1558,7 +1824,9 @@ bool NewRpgBaseAction::ForceToWait(uint32 duration, MovementPriority priority)
 bool NewRpgBaseAction::TakeFlight(std::vector<uint32> const& taxiNodes, Creature* flightMaster)
 {
     if (taxiNodes.size() < 2 || !flightMaster || !flightMaster->IsAlive())
+    {
         return false;
+    }
 
     botAI->RemoveShapeshift();
     // Unit::Dismount clears only the mount display; the mount aura must go too.
@@ -1586,10 +1854,14 @@ bool NewRpgBaseAction::TakeFlight(std::vector<uint32> const& taxiNodes, Creature
 void NewRpgBaseAction::TurnToObject(WorldObject* object)
 {
     if (bot->isMoving())
+    {
         bot->StopMoving();
+    }
 
     if (!bot->HasInArc(CAST_ANGLE_IN_FRONT, object))
+    {
         bot->SetFacingToObject(object);
+    }
 
     bot->SetSelection(object->GetGUID());
 }
@@ -1600,30 +1872,40 @@ bool NewRpgBaseAction::InteractWithNpcOrGameObjectForQuest(ObjectGuid guid)
 {
     WorldObject* object = ObjectAccessor::GetWorldObject(*bot, guid);
     if (!object || !bot->CanInteractWithQuestGiver(object))
+    {
         return false;
+    }
 
     TurnToObject(object);
 
     bot->PrepareQuestMenu(guid);
     QuestMenu const& menu = bot->PlayerTalkClass->GetQuestMenu();
     if (menu.Empty())
+    {
         return true;
+    }
 
     for (uint8 idx = 0; idx < menu.GetMenuItemCount(); idx++)
     {
         QuestMenuItem const& item = menu.GetItem(idx);
         Quest const* quest = sObjectMgr->GetQuestTemplate(item.QuestId);
         if (!quest)
+        {
             continue;
+        }
 
         if (NewRpgHelpers::WantsQuest(bot, quest))
         {
             if (!AcceptQuest(quest, guid))
+            {
                 continue;
+            }
 
             if (botAI->GetMaster())
+            {
                 botAI->TellMasterNoFacing(PlayerbotTextMgr::instance().GetBotTextOrDefault(
                     "new_rpg_quest_accepted", "Quest accepted %quest", {{"%quest", ChatHelper::FormatQuest(quest)}}));
+            }
             BroadcastHelper::BroadcastQuestAccepted(botAI, bot, quest);
             botAI->RecordQuestAccepted(quest->GetQuestId());
             LOG_DEBUG("playerbots", "[New RPG] {} accept quest {}", bot->GetName(), quest->GetQuestId());
@@ -1634,21 +1916,29 @@ bool NewRpgBaseAction::InteractWithNpcOrGameObjectForQuest(ObjectGuid guid)
                  (bot->GetQuestStatus(item.QuestId) == QUEST_STATUS_COMPLETE && bot->CanRewardQuest(quest, 0, false)))
         {
             if (!TurnInQuest(quest, guid))
+            {
                 continue;
+            }
 
             if (botAI->GetMaster())
+            {
                 botAI->TellMasterNoFacing(PlayerbotTextMgr::instance().GetBotTextOrDefault(
                     "new_rpg_quest_rewarded", "Quest rewarded %quest", {{"%quest", ChatHelper::FormatQuest(quest)}}));
+            }
             BroadcastHelper::BroadcastQuestTurnedIn(botAI, bot, quest);
             botAI->RecordQuestRewarded(quest->GetQuestId());
             // The last one of its list: it takes no other quest here.
             if (NewRpgHelpers::EndListedQuest(botAI, quest->GetQuestId()))
+            {
                 break;
+            }
 
             // Not the same again at once: the bot would stay here as long as it has something to give.
             constexpr uint32 REPEAT_BLOCK_TIME = 10 * MINUTE;
             if (quest->IsRepeatable())
+            {
                 botAI->BlockQuest(quest->GetQuestId(), REPEAT_BLOCK_TIME);
+            }
 
             LOG_DEBUG("playerbots", "[New RPG] {} turned in quest {}", bot->GetName(), quest->GetQuestId());
         }
@@ -1667,15 +1957,21 @@ bool NewRpgBaseAction::IsWithinInteractionDist(Object* questGiver)
             ObjectGuid guid = questGiver->GetGUID();
             // unit checks
             if (!guid)
+            {
                 return false;
+            }
 
             // exist (we need look pets also for some interaction (quest/etc)
             Creature* creature = ObjectAccessor::GetCreatureOrPetOrVehicle(*bot, guid);
             if (!creature)
+            {
                 return false;
+            }
 
             if (!creature->IsWithinDistInMap(bot, INTERACTION_DISTANCE))
+            {
                 return false;
+            }
 
             return true;
         }
@@ -1751,23 +2047,35 @@ uint32 NewRpgBaseAction::BestRewardIndex(Quest const* quest)
     ItemIds returnIds;
     ItemUsage bestUsage = ITEM_USAGE_NONE;
     if (quest->GetRewChoiceItemsCount() <= 1)
+    {
         return 0;
+    }
     else
     {
         // From cmangos: first what the leader of the guild wants the bot to have.
         for (uint8 i = 0; i < quest->GetRewChoiceItemsCount(); ++i)
+        {
             if (GuildOrderHelpers::NeedsForItself(bot, quest->RewardChoiceItemId[i]))
+            {
                 return i;
+            }
+        }
 
         for (uint8 i = 0; i < quest->GetRewChoiceItemsCount(); ++i)
         {
             ItemUsage usage = AI_VALUE2(ItemUsage, "item usage", quest->RewardChoiceItemId[i]);
             if (usage == ITEM_USAGE_EQUIP || usage == ITEM_USAGE_REPLACE)
+            {
                 bestUsage = ITEM_USAGE_EQUIP;
+            }
             else if (usage == ITEM_USAGE_BAD_EQUIP && bestUsage != ITEM_USAGE_EQUIP)
+            {
                 bestUsage = usage;
+            }
             else if (usage != ITEM_USAGE_NONE && bestUsage == ITEM_USAGE_NONE)
+            {
                 bestUsage = usage;
+            }
         }
         StatsWeightCalculator calc(bot);
         uint32 best = 0;
@@ -1781,7 +2089,9 @@ uint32 NewRpgBaseAction::BestRewardIndex(Quest const* quest)
                 ItemTemplate const* rewardProto = sObjectMgr->GetItemTemplate(itemId);
                 uint8 rewardSlot = NULL_SLOT;
                 if (rewardProto)
+                {
                     rewardSlot = botAI->FindEquipSlot(rewardProto, NULL_SLOT, true);
+                }
                 float score = calc.CalculateItem(itemId, 0, rewardSlot);
                 if (score > bestScore)
                 {
@@ -1806,7 +2116,9 @@ void NewRpgBaseAction::OrganizeQuestLog()
     constexpr uint32 CHECK_INTERVAL = 10 * IN_MILLISECONDS;
     // The bots of a player: CleanQuestLogAction.
     if (botAI->HasGameClientMaster() || GetMSTimeDiffToNow(botAI->rpgInfo.questLogCheck) < CHECK_INTERVAL)
+    {
         return;
+    }
 
     botAI->rpgInfo.questLogCheck = getMSTime();
     NewRpgHelpers::CleanQuestLog(botAI);
@@ -1816,7 +2128,9 @@ bool NewRpgBaseAction::SearchQuestGiverAndAcceptOrReward()
 {
     OrganizeQuestLog();
     if (StopOnTheWay())
+    {
         return true;
+    }
 
     ObjectGuid npcOrGo = AI_VALUE(ObjectGuid, "new rpg quest giver");
     if (!npcOrGo)
@@ -1828,7 +2142,9 @@ bool NewRpgBaseAction::SearchQuestGiverAndAcceptOrReward()
     // A lift can take the bot away from it.
     WorldObject* object = ObjectAccessor::GetWorldObject(*bot, npcOrGo);
     if (!object || bot->GetDistance(object) > NewRpgHelpers::QUEST_GIVER_SEARCH_DISTANCE)
+    {
         return false;
+    }
 
     NewRpgInfo& info = botAI->rpgInfo;
     if (info.questGiver != npcOrGo || GetMSTimeDiffToNow(info.questGiverLastTry) > questGiverRetryGap)
@@ -1878,17 +2194,25 @@ void NewRpgBaseAction::ChooseVendorForJunk()
     if (botAI->HasGameClientMaster() || sRandomPlayerbotMgr.IsFreeAlt(bot) ||
         AI_VALUE(uint8, "bag space") <= MIN_BAGS ||
         AI_VALUE2(uint32, "item count", "usage " + std::to_string(ITEM_USAGE_VENDOR)) <= 1)
+    {
         return;
+    }
 
     Creature* nearest = nullptr;
     for (ObjectGuid const& guid : AI_VALUE(GuidVector, "nearest npcs"))
+    {
         if (Creature* creature = botAI->GetCreature(guid);
             creature && creature->HasNpcFlag(UNIT_NPC_FLAG_VENDOR) && CanStopAt(creature) &&
             (!nearest || bot->GetDistance(creature) < bot->GetDistance(nearest)))
+        {
             nearest = creature;
+        }
+    }
 
     if (nearest)
+    {
         botAI->rpgInfo.StartStop(nearest->GetGUID());
+    }
 }
 
 void NewRpgBaseAction::ChooseStopOnTheWay()
@@ -1897,38 +2221,50 @@ void NewRpgBaseAction::ChooseStopOnTheWay()
     NewRpgInfo& info = botAI->rpgInfo;
     if (info.stop || NewRpgHelpers::HasOrder(botAI) || !bot->isMoving() ||
         GetMSTimeDiffToNow(info.stopSearch) < SEARCH_INTERVAL)
+    {
         return;
+    }
 
     info.stopSearch = getMSTime();
     if (botAI->HasGameClientMaster() || sRandomPlayerbotMgr.IsFreeAlt(bot) || bot->GetTransport() ||
         bot->IsInFlight() || botAI->IsAirborne())
+    {
         return;
+    }
 
     auto const getChance = [](WorldObject const* object) -> uint32
     {
         if (GameObject const* go = object->ToGameObject())
+        {
             return go->GetGoType() == GAMEOBJECT_TYPE_MAILBOX ? sPlayerbotAIConfig.RpgPassByChanceMailbox : 0;
+        }
 
         Creature const* creature = object->ToCreature();
         if (creature && creature->HasNpcFlag(UNIT_NPC_FLAG_VENDOR))
+        {
             return sPlayerbotAIConfig.RpgPassByChanceVendor;
+        }
 
         return creature && creature->HasNpcFlag(UNIT_NPC_FLAG_TRAINER) ? sPlayerbotAIConfig.RpgPassByChanceTrainer : 0;
     };
 
     for (char const* const list : {"nearest npcs", "nearest game objects no los"})
+    {
         for (ObjectGuid const& guid : AI_VALUE(GuidVector, list))
         {
             WorldObject const* object = botAI->GetWorldObject(guid);
             uint32 const chance = object ? getChance(object) : 0;
             // One draw for each of them.
             if (!chance || !CanStopAt(object) || !info.MeetOnTheWay(guid) || !roll_chance_i(int32(chance)))
+            {
                 continue;
+            }
 
             LOG_DEBUG("playerbots", "[New RPG] {} stops at {} on its way", bot->GetName(), object->GetName());
             info.StartStop(guid);
             return;
         }
+    }
 }
 
 bool NewRpgBaseAction::StopOnTheWay()
@@ -1939,7 +2275,9 @@ bool NewRpgBaseAction::StopOnTheWay()
 
     NewRpgInfo& info = botAI->rpgInfo;
     if (!info.stop)
+    {
         return false;
+    }
 
     WorldObject* object = botAI->GetWorldObject(info.stop);
     Creature* creature = object ? object->ToCreature() : nullptr;
@@ -1955,19 +2293,27 @@ bool NewRpgBaseAction::StopOnTheWay()
         TurnToObject(object);
         bot->HandleEmoteCommand(creature ? EMOTE_ONESHOT_TALK : EMOTE_ONESHOT_USE_STANDING);
         if (creature && roll_chance_i(50))
+        {
             creature->HandleEmoteCommand(EMOTE_ONESHOT_TALK);
+        }
 
         if (!creature)
+        {
             TakeMail();
+        }
         else
+        {
             DoBusinessWith(creature);
+        }
 
         ForceToWait(urand(STAY_MIN, STAY_MAX));
         return true;
     }
 
     if (MoveWorldObjectTo(info.stop, INTERACTION_DISTANCE))
+    {
         return true;
+    }
 
     // After the talk with the quest giver the bot waits for some seconds. That says nothing about the way.
     if (!IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL) && botAI->CanMove())
@@ -1986,28 +2332,44 @@ void NewRpgBaseAction::DoBusinessWith(Creature* creature)
     if (creature->HasNpcFlag(UNIT_NPC_FLAG_VENDOR))
     {
         if (AI_VALUE(bool, "can sell"))
+        {
             SellTo(creature, isOfPlayer ? "gray" : "vendor only");
+        }
 
         // Buying sorts the whole list of the vendor: not without money.
         if (!isOfPlayer && bot->GetMoney() >= 1 * SILVER)
+        {
             botAI->DoSpecificAction("buy", Event("buy", "vendor"), true);
+        }
     }
 
     if (creature->HasNpcFlag(UNIT_NPC_FLAG_REPAIR) && AI_VALUE(bool, "can repair"))
+    {
         botAI->DoSpecificAction("repair", Event("repair"), true);
+    }
 
     if (isOfPlayer)
+    {
         return;
+    }
 
     if (creature->HasNpcFlag(UNIT_NPC_FLAG_BANKER))
+    {
         BankAction(botAI).Visit();
+    }
 
     if (creature->HasNpcFlag(UNIT_NPC_FLAG_TRAINER))
+    {
         TrainerAction(botAI).LearnFrom(creature);
+    }
 
     if (creature->HasNpcFlag(UNIT_NPC_FLAG_AUCTIONEER))
+    {
         for (char const* action : {"auction sell", "auction buy"})
+        {
             botAI->DoSpecificAction(action, Event(), true);
+        }
+    }
 }
 
 void NewRpgBaseAction::SellTo(Creature* vendor, std::string const& what)
@@ -2029,17 +2391,27 @@ bool NewRpgBaseAction::IsLootObject(int32 entry)
 bool NewRpgBaseAction::HasQuestLoot(GameObject* go)
 {
     if (!go || !go->IsInWorld() || !go->isSpawned() || !(go->GetPhaseMask() & bot->GetPhaseMask()))
+    {
         return false;
+    }
 
     // The loot strategy does not open an object of the other faction (LootObject::Refresh).
     if (go->HasGameObjectFlag(GO_FLAG_NOT_SELECTABLE) || go->IsHostileTo(bot))
+    {
         return false;
+    }
 
     // per-player quest drops via gameobject_questitem (Webwood Eggs…)
     if (GameObjectQuestItemList const* items = sObjectMgr->GetGameObjectQuestItemList(go->GetEntry()))
+    {
         for (uint32 const itemId : *items)
+        {
             if (itemId && bot->HasQuestForItem(itemId))
+            {
                 return true;
+            }
+        }
+    }
 
     // standard loot template (chests, fishing holes)
     GameObjectTemplate const* info = go->GetGOInfo();
@@ -2057,7 +2429,9 @@ GameObject* NewRpgBaseAction::FindQuestObjectToLoot(uint32 entry)
 {
     uint32& lastSearch = botAI->rpgInfo.questLootSearch;
     if (lastSearch && GetMSTimeDiffToNow(lastSearch) < QUEST_OBJECT_SEARCH_INTERVAL)
+    {
         return nullptr;
+    }
 
     GameObject* best = nullptr;
     float bestDistance = PossibleNewRpgTargetsValue::GetSearchRange(bot);
@@ -2066,7 +2440,9 @@ GameObject* NewRpgBaseAction::FindQuestObjectToLoot(uint32 entry)
     {
         GameObject* go = botAI->GetGameObject(guid);
         if ((entry && guid.GetEntry() != entry) || !HasQuestLoot(go))
+        {
             continue;
+        }
 
         if (!CanLootQuestObject(go))
         {
@@ -2085,8 +2461,10 @@ GameObject* NewRpgBaseAction::FindQuestObjectToLoot(uint32 entry)
 
     lastSearch = best ? 0 : getMSTime();
     if (!best && leftAlone)
+    {
         LOG_DEBUG("playerbots", "[New RPG] {} takes nothing for a quest: it leaves {} objects in view alone",
                   bot->GetName(), leftAlone);
+    }
 
     return best;
 }
@@ -2094,7 +2472,9 @@ GameObject* NewRpgBaseAction::FindQuestObjectToLoot(uint32 entry)
 bool NewRpgBaseAction::TryLootQuestGO(ObjectGuid& pursuedGO)
 {
     if (!bot->IsAlive() || bot->IsBeingTeleported() || bot->IsInFlight() || bot->GetVehicle() || bot->GetTransport())
+    {
         return false;
+    }
 
     // The bot stands at the object. Returns false when the loot strategy does not open it.
     auto waitForLoot = [&]() -> bool
@@ -2112,7 +2492,9 @@ bool NewRpgBaseAction::TryLootQuestGO(ObjectGuid& pursuedGO)
         info.questLootLast = getMSTime();
 
         if (GetMSTimeDiffToNow(info.questLootSince) < QUEST_LOOT_WAIT)
+        {
             return true;
+        }
 
         WorldObject* object = botAI->GetWorldObject(pursuedGO);
         float const distance = object ? bot->GetDistance(object) : -1.0f;
@@ -2134,7 +2516,9 @@ bool NewRpgBaseAction::TryLootQuestGO(ObjectGuid& pursuedGO)
     // causes zig-zag walks in dense spawn clusters
     GameObject* go = pursuedGO ? botAI->GetGameObject(pursuedGO) : nullptr;
     if (!CanLootQuestObject(go))
+    {
         go = FindQuestObjectToLoot();
+    }
 
     if (!go)
     {
@@ -2154,11 +2538,15 @@ bool NewRpgBaseAction::TryLootQuestGO(ObjectGuid& pursuedGO)
     constexpr float LOOT_RANGE = 2.5f;
     // in range — loot strategy opens it
     if (bot->GetDistance(go) <= LOOT_RANGE)
+    {
         return waitForLoot();
+    }
 
     bool const isTooLong = GetMSTimeDiffToNow(info.questLootGoalSince) > QUEST_OBJECT_WAY_TIME;
     if (!isTooLong && MoveWorldObjectTo(pursuedGO, LOOT_RANGE))
+    {
         return true;
+    }
 
     // A bot that cannot move now says nothing about the way. Otherwise it takes another one.
     if (isTooLong || (!IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL) && botAI->CanMove() &&
@@ -2178,28 +2566,42 @@ bool NewRpgBaseAction::TryCastQuestSpell(float searchRange)
 {
     if (!bot->IsAlive() || bot->IsBeingTeleported() || bot->IsInFlight() || bot->GetVehicle() || bot->GetTransport() ||
         botAI->IsAirborne() || IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL))
+    {
         return false;
+    }
 
     NewRpgInfo& info = botAI->rpgInfo;
     if (info.questSpellSearch && GetMSTimeDiffToNow(info.questSpellSearch) < QUEST_SPELL_SEARCH_INTERVAL)
+    {
         return false;
+    }
 
     std::unordered_set<int32> entries;
     for (Quest const* quest : botAI->GetCurrentIncompleteQuests())
     {
         for (int32 marker = 0; marker < QUEST_OBJECTIVES_COUNT; ++marker)
+        {
             if (quest->RequiredNpcOrGo[marker] > 0 && NewRpgHelpers::IsQuestMarkerOpen(bot, quest, marker))
+            {
                 entries.insert(quest->RequiredNpcOrGo[marker]);
+            }
+        }
     }
     // Thirst Unending counts an invisible helper. Arcane Torrent has to hit a Mana Wyrm.
     if (entries.contains(NPC_MANA_TAP_COUNTER))
+    {
         entries.insert(NPC_MANA_WYRM);
+    }
 
     auto const getSpell = [this](Creature* c) -> uint32
     {
         for (uint32 spellId : GetQuestSpellsFor(c))
+        {
             if (bot->HasSpell(spellId) && !bot->GetSpellHistory()->HasCooldown(spellId))
+            {
                 return spellId;
+            }
+        }
 
         return 0;
     };
@@ -2220,14 +2622,18 @@ bool NewRpgBaseAction::TryCastQuestSpell(float searchRange)
     uint32 const spellId = getSpell(target);
     SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
     if (!spellInfo)
+    {
         return false;
+    }
 
     float const reach = bot->GetSpellMaxRangeForTarget(target, spellInfo);
     float const useRange = std::max(INTERACTION_DISTANCE, std::min(reach - 2.0f, QUEST_ITEM_MAX_USE_RANGE));
     if (bot->GetDistance(target) > useRange || !bot->IsWithinLOSInMap(target))
     {
         if (MoveWorldObjectTo(target->GetGUID(), INTERACTION_DISTANCE))
+        {
             return true;
+        }
 
         info.SetQuestTargetUsed(target->GetGUID());
         return false;
@@ -2235,13 +2641,19 @@ bool NewRpgBaseAction::TryCastQuestSpell(float searchRange)
 
     info.SetQuestTargetUsed(target->GetGUID(), QUEST_SPELL_TARGET_WAIT);
     if (bot->isMoving())
+    {
         bot->StopMoving();
+    }
 
     if (bot->IsMounted())
+    {
         bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
+    }
 
     if (!botAI->CastSpell(spellId, target))
+    {
         return false;
+    }
 
     LOG_DEBUG("playerbots", "[New RPG] {} casts {} on {} for a quest", bot->GetName(), spellId, target->GetName());
     ForceToWait(2000);
@@ -2257,7 +2669,9 @@ std::unordered_set<int32> NewRpgBaseAction::GetQuestTalkEntries()
         for (int32 marker = 0; marker < QUEST_OBJECTIVES_COUNT; ++marker)
         {
             if (quest->RequiredNpcOrGo[marker] <= 0 || !NewRpgHelpers::IsQuestMarkerOpen(bot, quest, marker))
+            {
                 continue;
+            }
 
             entries.insert(quest->RequiredNpcOrGo[marker]);
             auto const& creatures = NewRpgHelpers::GetTalkCreaturesForCredit(quest->RequiredNpcOrGo[marker]);
@@ -2270,17 +2684,25 @@ std::unordered_set<int32> NewRpgBaseAction::GetQuestTalkEntries()
              marker < NewRpgHelpers::QUEST_MARKER_ITEM + QUEST_ITEM_OBJECTIVES_COUNT; ++marker)
         {
             if (!NewRpgHelpers::IsQuestMarkerOpen(bot, quest, marker))
+            {
                 continue;
+            }
 
             uint32 const itemId = NewRpgHelpers::GetQuestMarkerItem(quest, marker);
             ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
             if (!proto || proto->Class != ITEM_CLASS_QUEST)
+            {
                 continue;
+            }
 
             auto const sources = QuestItemSources().equal_range(itemId);
             for (auto itr = sources.first; itr != sources.second; ++itr)
+            {
                 if (itr->second > 0)
+                {
                     entries.insert(itr->second);
+                }
+            }
         }
 
         if (NewRpgHelpers::IsQuestMarkerOpen(bot, quest, NewRpgHelpers::QUEST_MARKER_EXPLORE))
@@ -2298,11 +2720,15 @@ bool NewRpgBaseAction::TryTalkToQuestCreature(float searchRange)
 {
     if (!bot->IsAlive() || bot->IsBeingTeleported() || bot->IsInFlight() || bot->GetVehicle() || bot->GetTransport() ||
         botAI->IsAirborne() || IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL))
+    {
         return false;
+    }
 
     NewRpgInfo& info = botAI->rpgInfo;
     if (info.questTalkSearch && GetMSTimeDiffToNow(info.questTalkSearch) < QUEST_TALK_SEARCH_INTERVAL)
+    {
         return false;
+    }
 
     std::unordered_set<int32> const entries = GetQuestTalkEntries();
     Creature* target = entries.empty() ? nullptr
@@ -2324,7 +2750,9 @@ bool NewRpgBaseAction::TryTalkToQuestCreature(float searchRange)
     if (!bot->GetNPCIfCanInteractWith(guid, UNIT_NPC_FLAG_GOSSIP))
     {
         if (bot->GetDistance(target) > INTERACTION_DISTANCE && MoveWorldObjectTo(guid, INTERACTION_DISTANCE))
+        {
             return true;
+        }
 
         info.SetQuestTargetUsed(guid);
         return false;
@@ -2343,11 +2771,17 @@ bool NewRpgBaseAction::TryTalkToQuestCreature(float searchRange)
         GossipMenu const& menu = bot->PlayerTalkClass->GetGossipMenu();
         std::vector<uint32> options;
         for (auto const& [id, item] : menu.GetMenuItems())
+        {
             if (item.OptionType == GOSSIP_OPTION_GOSSIP && !item.BoxMoney && !item.IsCoded)
+            {
                 options.push_back(id);
+            }
+        }
 
         if (options.empty() || menu.GetSenderGUID() != guid || !seenMenus.insert(menu.GetMenuId()).second)
+        {
             break;
+        }
 
         WorldPacket select(CMSG_GOSSIP_SELECT_OPTION);
         select << guid << menu.GetMenuId() << options[urand(0, options.size() - 1)];
@@ -2363,11 +2797,15 @@ bool NewRpgBaseAction::TryClickQuestCreature(float searchRange)
 {
     if (!bot->IsAlive() || bot->IsBeingTeleported() || bot->IsInFlight() || bot->GetVehicle() || bot->GetTransport() ||
         botAI->IsAirborne() || IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL))
+    {
         return false;
+    }
 
     NewRpgInfo& info = botAI->rpgInfo;
     if (info.questClickSearch && GetMSTimeDiffToNow(info.questClickSearch) < QUEST_TALK_SEARCH_INTERVAL)
+    {
         return false;
+    }
 
     std::unordered_set<int32> entries;
     for (Quest const* quest : botAI->GetCurrentIncompleteQuests())
@@ -2394,7 +2832,9 @@ bool NewRpgBaseAction::TryClickQuestCreature(float searchRange)
     if (bot->GetDistance(target) > INTERACTION_DISTANCE)
     {
         if (MoveWorldObjectTo(guid, INTERACTION_DISTANCE))
+        {
             return true;
+        }
 
         info.SetQuestTargetUsed(guid);
         return false;
@@ -2402,7 +2842,9 @@ bool NewRpgBaseAction::TryClickQuestCreature(float searchRange)
 
     info.SetQuestTalkDone(guid);
     if (bot->IsMounted())
+    {
         bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
+    }
 
     bool const clicked = target->HandleSpellClick(bot);
     LOG_DEBUG("playerbots", "[New RPG] {} clicks {} for a quest: {}", bot->GetName(), target->GetName(),
@@ -2415,12 +2857,16 @@ bool NewRpgBaseAction::TryClickQuestCreature(float searchRange)
 bool NewRpgBaseAction::TryExploreQuestPlace(Quest const* quest)
 {
     if (!NewRpgHelpers::IsQuestMarkerOpen(bot, quest, NewRpgHelpers::QUEST_MARKER_EXPLORE))
+    {
         return false;
+    }
 
     for (AreaTrigger const* place : NewRpgHelpers::GetExplorePlaces(quest->GetQuestId()))
     {
         if (!bot->IsInAreaTriggerRadius(place))
+        {
             continue;
+        }
 
         WorldPacket packet(CMSG_AREATRIGGER);
         packet << place->entry;
@@ -2437,11 +2883,15 @@ bool NewRpgBaseAction::TryBuyQuestItem(float searchRange)
     if (!bot->IsAlive() || bot->IsBeingTeleported() || bot->IsInFlight() || bot->GetVehicle() || bot->GetTransport() ||
         botAI->IsAirborne() || IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL) ||
         sRandomPlayerbotMgr.IsFreeAlt(bot))
+    {
         return false;
+    }
 
     NewRpgInfo& info = botAI->rpgInfo;
     if (info.questVendorSearch && GetMSTimeDiffToNow(info.questVendorSearch) < QUEST_VENDOR_SEARCH_INTERVAL)
+    {
         return false;
+    }
 
     std::unordered_map<uint32, uint32> missing = NewRpgHelpers::GetMissingQuestItems(bot);
     if (missing.empty())
@@ -2456,7 +2906,9 @@ bool NewRpgBaseAction::TryBuyQuestItem(float searchRange)
         auto const need = missing.find(sold->item);
         ItemTemplate const* proto = need == missing.end() ? nullptr : sObjectMgr->GetItemTemplate(sold->item);
         if (!proto || sold->ExtendedCost)
+        {
             return 0;
+        }
 
         uint32 const perPurchase = std::max<uint32>(1, proto->BuyCount);
         uint32 const purchases = (need->second + perPurchase - 1) / perPurchase;
@@ -2466,15 +2918,23 @@ bool NewRpgBaseAction::TryBuyQuestItem(float searchRange)
     {
         if (!c->IsInWorld() || !c->IsAlive() || !c->IsVendor() || c->IsHostileTo(bot) ||
             !(c->GetPhaseMask() & bot->GetPhaseMask()) || info.IsQuestTargetUsed(c->GetGUID()))
+        {
             return false;
+        }
 
         VendorItemData const* items = c->GetVendorItems();
         if (!items)
+        {
             return false;
+        }
 
         for (uint32 slot = 0; slot < items->GetItemCount(); ++slot)
+        {
             if (VendorItem const* sold = items->GetItem(slot); sold && getPurchases(sold))
+            {
                 return true;
+            }
+        }
 
         return false;
     };
@@ -2489,7 +2949,9 @@ bool NewRpgBaseAction::TryBuyQuestItem(float searchRange)
     if (bot->GetDistance(vendor) > INTERACTION_DISTANCE)
     {
         if (MoveWorldObjectTo(vendor->GetGUID(), INTERACTION_DISTANCE))
+        {
             return true;
+        }
 
         info.SetQuestTargetUsed(vendor->GetGUID());
         return false;
@@ -2503,11 +2965,15 @@ bool NewRpgBaseAction::TryBuyQuestItem(float searchRange)
         VendorItem const* sold = items->GetItem(slot);
         uint32 const purchases = sold ? getPurchases(sold) : 0;
         if (!purchases)
+        {
             continue;
+        }
 
         uint32 const before = bot->GetItemCount(sold->item);
         for (uint32 i = 0; i < purchases; ++i)
+        {
             bot->BuyItemFromVendorSlot(vendor->GetGUID(), slot, sold->item, 1, NULL_BAG, NULL_SLOT);
+        }
 
         uint32 const count = bot->GetItemCount(sold->item) - before;
         if (count)
@@ -2520,7 +2986,9 @@ bool NewRpgBaseAction::TryBuyQuestItem(float searchRange)
     }
 
     if (bought)
+    {
         ForceToWait(1000);
+    }
 
     return bought;
 }
@@ -2528,7 +2996,9 @@ bool NewRpgBaseAction::TryBuyQuestItem(float searchRange)
 bool NewRpgBaseAction::TryUseQuestGO(ObjectGuid& pursuedGO, float searchRange)
 {
     if (!bot->IsAlive() || bot->IsBeingTeleported() || bot->IsInFlight() || bot->GetVehicle() || bot->GetTransport())
+    {
         return false;
+    }
 
     std::unordered_set<uint32> neededGoEntries;
     std::unordered_set<uint32> usedEntries;
@@ -2536,36 +3006,54 @@ bool NewRpgBaseAction::TryUseQuestGO(ObjectGuid& pursuedGO, float searchRange)
     {
         uint32 questId = bot->GetQuestSlotQuestId(slot);
         if (!questId)
+        {
             continue;
+        }
         if (bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+        {
             continue;
+        }
         Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
         if (!quest)
+        {
             continue;
+        }
         QuestStatusData const& qs = bot->getQuestStatusMap().at(questId);
         for (int i = 0; i < QUEST_OBJECTIVES_COUNT; ++i)
         {
             int32 entry = quest->RequiredNpcOrGo[i];
             if (entry >= 0)
+            {
                 continue;
+            }
             if (qs.CreatureOrGOCount[i] >= quest->RequiredNpcOrGoCount[i])
+            {
                 continue;
+            }
             neededGoEntries.insert(uint32(-entry));
         }
         std::vector<uint32> const& objects = NewRpgHelpers::GetUsedObjectsForQuest(questId);
         usedEntries.insert(objects.begin(), objects.end());
     }
     if (neededGoEntries.empty() && usedEntries.empty())
+    {
         return false;
+    }
 
     auto isValidTarget = [&](GameObject* go) -> bool
     {
         if (!go || !go->IsInWorld() || !go->isSpawned() || botAI->rpgInfo.IsQuestTargetUsed(go->GetGUID()))
+        {
             return false;
+        }
         if (!(go->GetPhaseMask() & bot->GetPhaseMask()))
+        {
             return false;
+        }
         if (go->HasGameObjectFlag(GO_FLAG_NOT_SELECTABLE))
+        {
             return false;
+        }
         // TryUseQuestItem opens an object that needs a key.
         return neededGoEntries.contains(go->GetEntry()) ||
                (usedEntries.contains(go->GetEntry()) && !IsOpenedByItem(go, 0));
@@ -2581,7 +3069,9 @@ bool NewRpgBaseAction::TryUseQuestGO(ObjectGuid& pursuedGO, float searchRange)
     auto const goTo = [&](GameObject* go)
     {
         if (MoveWorldObjectTo(go->GetGUID(), INTERACTION_DISTANCE))
+        {
             return true;
+        }
 
         if (!IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL))
         {
@@ -2598,7 +3088,9 @@ bool NewRpgBaseAction::TryUseQuestGO(ObjectGuid& pursuedGO, float searchRange)
         if (existing && isValidTarget(existing) && bot->GetDistance(existing) <= searchRange)
         {
             if (bot->GetDistance(existing) > INTERACTION_DISTANCE)
+            {
                 return goTo(existing);
+            }
             setUsed(existing);
             existing->Use(bot);
             ForceToWait(2000);
@@ -2610,7 +3102,9 @@ bool NewRpgBaseAction::TryUseQuestGO(ObjectGuid& pursuedGO, float searchRange)
 
     uint32& lastSearch = botAI->rpgInfo.questUseSearch;
     if (lastSearch && GetMSTimeDiffToNow(lastSearch) < QUEST_OBJECT_SEARCH_INTERVAL)
+    {
         return false;
+    }
 
     GuidVector possibleGameObjects = AI_VALUE(GuidVector, "possible new rpg game objects");
     GameObject* best = nullptr;
@@ -2619,10 +3113,14 @@ bool NewRpgBaseAction::TryUseQuestGO(ObjectGuid& pursuedGO, float searchRange)
     {
         GameObject* go = botAI->GetGameObject(guid);
         if (!isValidTarget(go))
+        {
             continue;
+        }
         float d = bot->GetDistance(go);
         if (d >= bestDist)
+        {
             continue;
+        }
         best = go;
         bestDist = d;
     }
@@ -2635,7 +3133,9 @@ bool NewRpgBaseAction::TryUseQuestGO(ObjectGuid& pursuedGO, float searchRange)
     pursuedGO = best->GetGUID();
 
     if (bot->GetDistance(best) > INTERACTION_DISTANCE)
+    {
         return goTo(best);
+    }
 
     setUsed(best);
     best->Use(bot);
@@ -2648,16 +3148,22 @@ bool NewRpgBaseAction::TryUseQuestItem(ObjectGuid& pursuedGO, ObjectGuid& pursue
 {
     if (!bot->IsAlive() || bot->IsBeingTeleported() || bot->IsInFlight() || bot->GetVehicle() || bot->GetTransport() ||
         botAI->IsAirborne())
+    {
         return false;
+    }
 
     // A move fails while the bot is busy with the last one. That says nothing about the target.
     if (IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL))
+    {
         return false;
+    }
 
     NewRpgInfo& info = botAI->rpgInfo;
     bool const pursues = !pursuedGO.IsEmpty() || !pursuedTarget.IsEmpty();
     if (!pursues && info.questItemSearch && GetMSTimeDiffToNow(info.questItemSearch) < QUEST_ITEM_SEARCH_INTERVAL)
+    {
         return false;
+    }
 
     std::map<uint32, QuestItemNeeds> const candidates = GetUsableQuestItems(bot);
     if (candidates.empty())
@@ -2673,10 +3179,14 @@ bool NewRpgBaseAction::TryUseQuestItem(ObjectGuid& pursuedGO, ObjectGuid& pursue
     auto const prepare = [this]()
     {
         if (bot->isMoving())
+        {
             bot->StopMoving();
+        }
 
         if (bot->IsMounted())
+        {
             bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
+        }
     };
     // The target counts as used even when the cast fails, so the bot does not repeat it on every tick.
     auto const useItem = [&](Item* item, SpellCastTargets const& targets, ObjectGuid target)
@@ -2692,15 +3202,21 @@ bool NewRpgBaseAction::TryUseQuestItem(ObjectGuid& pursuedGO, ObjectGuid& pursue
     {
         Item* item = bot->GetItemByEntry(itemEntry);
         if (!item || bot->CanUseItem(item) != EQUIP_ERR_OK)
+        {
             continue;
+        }
 
         SpellInfo const* spellInfo = NewRpgHelpers::GetItemUseSpell(item->GetTemplate());
         if (!spellInfo || bot->GetSpellHistory()->HasCooldown(spellInfo->Id, itemEntry))
+        {
             continue;
+        }
 
         // The quest has creatures or objects to do, and the bot has done them.
         if (needs.entries.empty() && !needs.onlyItems)
+        {
             continue;
+        }
 
         // A: spell needs a focus GO (moonwell / lectern / anvil)
         if (uint32 focusId = spellInfo->RequiresSpellFocus)
@@ -2713,11 +3229,17 @@ bool NewRpgBaseAction::TryUseQuestItem(ObjectGuid& pursuedGO, ObjectGuid& pursue
             auto isValidFocus = [&](GameObject* go) -> bool
             {
                 if (!go || !go->IsInWorld() || !go->isSpawned() || info.IsQuestTargetUsed(go->GetGUID()))
+                {
                     return false;
+                }
                 if (!(go->GetPhaseMask() & bot->GetPhaseMask()))
+                {
                     return false;
+                }
                 if (go->HasGameObjectFlag(GO_FLAG_NOT_SELECTABLE))
+                {
                     return false;
+                }
                 GameObjectTemplate const* proto = go->GetGOInfo();
                 return proto && proto->type == GAMEOBJECT_TYPE_SPELL_FOCUS && proto->spellFocus.focusId == focusId;
             };
@@ -2733,23 +3255,31 @@ bool NewRpgBaseAction::TryUseQuestItem(ObjectGuid& pursuedGO, ObjectGuid& pursue
                 {
                     GameObject* go = botAI->GetGameObject(guid);
                     if (!isValidFocus(go))
+                    {
                         continue;
+                    }
                     float d = bot->GetDistance(go);
                     if (d >= bestDist)
+                    {
                         continue;
+                    }
                     best = go;
                     bestDist = d;
                 }
             }
             if (!best)
+            {
                 continue;
+            }
 
             float const radius = focusRadius(best);
             if (bot->GetDistance(best) > radius)
             {
                 pursuedGO = best->GetGUID();
                 if (MoveWorldObjectTo(best->GetGUID(), radius))
+                {
                     return true;
+                }
 
                 info.SetQuestTargetUsed(best->GetGUID());
                 pursuedGO.Clear();
@@ -2776,10 +3306,14 @@ bool NewRpgBaseAction::TryUseQuestItem(ObjectGuid& pursuedGO, ObjectGuid& pursue
             auto isSpellTarget = [&](Creature* c) -> bool
             {
                 if (!picksUnit && conditions)
+                {
                     return sConditionMgr->IsObjectMeetToConditions(c, bot, *conditions);
+                }
 
                 if (spellInfo->Id == SPELL_AWAKEN_PEON && !c->HasAura(SPELL_PEON_SLEEP))
+                {
                     return false;
+                }
 
                 uint32 const entry = c->GetEntry();
                 return needs.entries.contains(int32(entry)) || HasSpellHitScript(entry, spellInfo->Id) ||
@@ -2802,7 +3336,9 @@ bool NewRpgBaseAction::TryUseQuestItem(ObjectGuid& pursuedGO, ObjectGuid& pursue
                 best = FindNearestCreature(bot, searchRange, isValidCreature, /*alsoDead*/ true);
             }
             if (!best)
+            {
                 continue;
+            }
 
             // From a distance when the item allows it, so that a hostile creature does not attack first.
             float const reach = picksUnit ? bot->GetSpellMaxRangeForTarget(best, spellInfo) : radius;
@@ -2811,7 +3347,9 @@ bool NewRpgBaseAction::TryUseQuestItem(ObjectGuid& pursuedGO, ObjectGuid& pursue
             {
                 pursuedTarget = best->GetGUID();
                 if (MoveWorldObjectTo(best->GetGUID(), INTERACTION_DISTANCE))
+                {
                     return true;
+                }
 
                 info.SetQuestTargetUsed(best->GetGUID());
                 pursuedTarget.Clear();
@@ -2824,7 +3362,9 @@ bool NewRpgBaseAction::TryUseQuestItem(ObjectGuid& pursuedGO, ObjectGuid& pursue
             {
                 prepare();
                 if (!bot->HasInArc(CAST_ANGLE_IN_FRONT, best))
+                {
                     ServerFacade::instance().SetFacingTo(bot, best);
+                }
 
                 if (!botAI->CanCastSpell(spellInfo->Id, best, false, nullptr, item))
                 {
@@ -2845,7 +3385,9 @@ bool NewRpgBaseAction::TryUseQuestItem(ObjectGuid& pursuedGO, ObjectGuid& pursue
                 if (!go || !go->IsInWorld() || !go->isSpawned() || !(go->GetPhaseMask() & bot->GetPhaseMask()) ||
                     info.IsQuestTargetUsed(go->GetGUID()) ||
                     (picksObject && go->HasGameObjectFlag(GO_FLAG_NOT_SELECTABLE)))
+                {
                     return false;
+                }
 
                 // Often a creature counts that comes out of the object, such as a prisoner in a cage.
                 return needs.entries.contains(-int32(go->GetEntry())) || IsOpenedByItem(go, itemEntry);
@@ -2859,13 +3401,17 @@ bool NewRpgBaseAction::TryUseQuestItem(ObjectGuid& pursuedGO, ObjectGuid& pursue
                 best = FindNearestObject(bot, searchRange, isValidObject);
             }
             if (!best)
+            {
                 continue;
+            }
 
             if (bot->GetDistance(best) > INTERACTION_DISTANCE)
             {
                 pursuedGO = best->GetGUID();
                 if (MoveWorldObjectTo(best->GetGUID(), INTERACTION_DISTANCE))
+                {
                     return true;
+                }
 
                 info.SetQuestTargetUsed(best->GetGUID());
                 pursuedGO.Clear();
@@ -2875,7 +3421,9 @@ bool NewRpgBaseAction::TryUseQuestItem(ObjectGuid& pursuedGO, ObjectGuid& pursue
             pursuedGO.Clear();
             SpellCastTargets targets;
             if (picksObject)
+            {
                 targets.SetGOTarget(best);
+            }
             return useItem(item, targets, best->GetGUID());
         }
 
@@ -2884,19 +3432,27 @@ bool NewRpgBaseAction::TryUseQuestItem(ObjectGuid& pursuedGO, ObjectGuid& pursue
         // entries can be kill-credit sentinels or scripted items that should never be auto-used on self.
         if (!needs.isSourceItem || info.IsQuestTargetUsed(bot->GetGUID()) ||
             (!IsHereUseTarget(targetA) && !(spellInfo->Targets & TARGET_FLAG_DEST_LOCATION)))
+        {
             continue;
+        }
 
         float const hereRadius = std::min(radius, QUEST_ITEM_HERE_RADIUS);
         auto const needsCreature = [&](Creature* c) { return IsNeededCreature(bot, c, needs.entries); };
         auto const needsObject = [&](GameObject* go) { return IsNeededObject(bot, go, needs.entries); };
         if (!FindNearestCreature(bot, hereRadius, needsCreature) && !FindNearestObject(bot, hereRadius, needsObject))
+        {
             continue;
+        }
 
         SpellCastTargets targets;
         if (spellInfo->IsTargetingArea())
+        {
             targets.SetDst(*bot);
+        }
         else
+        {
             targets.SetUnitTarget(bot);
+        }
         return useItem(item, targets, bot->GetGUID());
     }
 
@@ -2913,7 +3469,9 @@ bool NewRpgBaseAction::HasNearbyQuestMob(float range)
     // Nor does it attack without the strategy, or when the player told it to stay.
     if (botAI->IsAirborne() || bot->IsInCombat() || !botAI->HasStrategy("grind", BOT_STATE_NON_COMBAT) ||
         botAI->HasStrategy("stay", BOT_STATE_NON_COMBAT) || !AI_VALUE(Unit*, "grind target"))
+    {
         return false;
+    }
 
     return NearestQuestMob(range) != nullptr;
 }
@@ -2936,38 +3494,60 @@ Creature* NewRpgBaseAction::NearestQuestMob(float range)
     {
         uint32 questId = bot->GetQuestSlotQuestId(slot);
         if (!questId)
+        {
             continue;
+        }
         if (bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+        {
             continue;
+        }
         Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
         if (!quest)
+        {
             continue;
+        }
         QuestStatusData const& qs = bot->getQuestStatusMap().at(questId);
         for (int i = 0; i < QUEST_OBJECTIVES_COUNT; ++i)
         {
             int32 entry = quest->RequiredNpcOrGo[i];
             if (entry <= 0)
+            {
                 continue;
+            }
             if (qs.CreatureOrGOCount[i] >= quest->RequiredNpcOrGoCount[i])
+            {
                 continue;
+            }
             neededCreatureEntries.insert(uint32(entry));
         }
         for (int i = 0; i < QUEST_ITEM_OBJECTIVES_COUNT; ++i)
         {
             if (!quest->RequiredItemCount[i])
+            {
                 continue;
+            }
             if (qs.ItemCount[i] >= quest->RequiredItemCount[i])
+            {
                 continue;
+            }
             if (quest->RequiredItemId[i])
+            {
                 neededItemIds.insert(quest->RequiredItemId[i]);
+            }
         }
         for (uint32 const material : quest->ItemDrop)
+        {
             if (material && bot->HasQuestForItem(material))
+            {
                 neededItemIds.insert(material);
+            }
+        }
         NewRpgHelpers::AddCorpseCreatures(bot, questId, neededCreatureEntries);
     }
     if (neededCreatureEntries.empty() && neededItemIds.empty())
+    {
         return nullptr;
+    }
 
     GuidVector possibleTargets = AI_VALUE(GuidVector, "possible targets");
     Creature* nearest = nullptr;
@@ -2976,19 +3556,27 @@ Creature* NewRpgBaseAction::NearestQuestMob(float range)
     {
         Creature* c = botAI->GetCreature(guid);
         if (!c || !c->IsInWorld() || !c->IsAlive() || botAI->rpgInfo.IsQuestTargetUsed(guid))
+        {
             continue;
+        }
         if (!(c->GetPhaseMask() & bot->GetPhaseMask()))
+        {
             continue;
+        }
         float const dist = bot->GetDistance(c);
         if (dist > range)
+        {
             continue;
+        }
 
         bool relevant = false;
 
         // direct kill objective, or a corpse for the item of a quest
         if (std::any_of(neededCreatureEntries.begin(), neededCreatureEntries.end(),
                         [&](uint32 needed) { return NewRpgHelpers::CountsAs(c->GetEntry(), needed); }))
+        {
             relevant = true;
+        }
 
         // drops a required quest item — HaveQuestLootForPlayer
         // already filters by what this player still needs
@@ -3002,7 +3590,9 @@ Creature* NewRpgBaseAction::NearestQuestMob(float range)
         }
 
         if (!relevant)
+        {
             continue;
+        }
 
         if (!nearest || dist < nearestDist)
         {
@@ -3022,43 +3612,65 @@ std::vector<QuestPlace> NewRpgBaseAction::GetQuestPlaces(uint32 questId, bool ot
     {
         // Some quests cost money, or the bot has no room for the reward.
         if (!bot->CanRewardQuest(quest, 0, false))
+        {
             return places;
+        }
 
         for (int32 const entry : GetQuestEnders(questId))
+        {
             if (entry < 0 || !RefusesBusiness(bot, entry))
+            {
                 AddQuestPlace(places, entry, -1, /*isPrey*/ false, otherMaps);
+            }
+        }
 
         return places;
     }
 
     if (status != QUEST_STATUS_INCOMPLETE)
+    {
         return places;
+    }
 
     // With broken gear, or sick after a resurrection, a bot only does easy quests (QuestObjectiveTravelDestination of
     // cmangos).
     constexpr int32 EASY_QUEST_LEVELS = 5;
     if (bot->GetQuestLevel(quest) + EASY_QUEST_LEVELS > int32(bot->GetLevel()) &&
         !botAI->rpgInfo.onlyQuests.contains(questId) && !AI_VALUE(bool, "can fight equal"))
+    {
         return places;
+    }
 
     bool const canFightElite = AI_VALUE(bool, "can fight elite");
     for (QuestEntry const& entry : GetQuestEntries(questId))
+    {
         if (NewRpgHelpers::IsQuestMarkerOpen(bot, quest, entry.objectiveIdx) &&
             IsQuestEntryPossible(bot, quest, entry, canFightElite))
+        {
             AddQuestPlace(places, entry.entry, entry.objectiveIdx, IsPrey(bot, entry), otherMaps);
+        }
+    }
 
     if (NewRpgHelpers::IsQuestMarkerOpen(bot, quest, NewRpgHelpers::QUEST_MARKER_EXPLORE))
+    {
         for (AreaTrigger const* place : NewRpgHelpers::GetExplorePlaces(questId))
+        {
             if ((otherMaps || place->map == bot->GetMapId()) && IsPlaceForBot(bot, place->map, place->x, place->y) &&
                 NewRpgHelpers::IsInReachOfPlayer(botAI, WorldPosition(place->map, place->x, place->y, place->z)))
+            {
                 places.push_back({WorldPosition(place->map, place->x, place->y, place->z),
                                   NewRpgHelpers::QUEST_MARKER_EXPLORE,
                                   GetDistanceToPlace(bot, place->map, place->x, place->y), 0, false, 0});
+            }
+        }
+    }
 
     // First the materials: with them the bot makes or uses the rest.
     auto const isMaterial = [](QuestPlace const& place) { return NewRpgHelpers::IsMaterialMarker(place.objectiveIdx); };
     if (std::any_of(places.begin(), places.end(), isMaterial))
+    {
         std::erase_if(places, [&](QuestPlace const& place) { return !isMaterial(place); });
+    }
 
     return places;
 }
@@ -3068,11 +3680,17 @@ std::vector<QuestPlace> NewRpgBaseAction::GetStarterPlaces(uint32 questId)
     std::vector<QuestPlace> places;
     Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
     if (!quest || !NewRpgHelpers::WantsQuest(bot, quest))
+    {
         return places;
+    }
 
     for (int32 const entry : GetQuestStarters(questId))
+    {
         if (entry < 0 || !RefusesBusiness(bot, entry))
+        {
             AddQuestPlace(places, entry, -1, /*isPrey*/ false, /*otherMaps*/ true);
+        }
+    }
 
     return places;
 }
@@ -3087,12 +3705,16 @@ bool NewRpgBaseAction::StartListedQuest()
     for (uint32 const questId : info.onlyQuests)
     {
         if (botAI->IsQuestBlocked(questId))
+        {
             continue;
+        }
 
         std::vector<QuestPlace> const places =
             bot->GetQuestStatus(questId) == QUEST_STATUS_NONE ? GetStarterPlaces(questId) : GetQuestPlaces(questId);
         if (places.empty())
+        {
             continue;
+        }
 
         quests.push_back(questId);
         nearest.push_back(PickQuestPlace(places));
@@ -3100,7 +3722,9 @@ bool NewRpgBaseAction::StartListedQuest()
     }
 
     if (quests.empty())
+    {
         return false;
+    }
 
     size_t const picked = PickByDistance(distances, /*isNearestOnly*/ true);
     uint32 const questId = quests[picked];
@@ -3110,9 +3734,13 @@ bool NewRpgBaseAction::StartListedQuest()
     info.activity = RPG_STATUS_END;
     info.questToFetch = hasQuest ? 0 : questId;
     if (hasQuest)
+    {
         info.ChangeToDoQuest(questId);
+    }
     else
+    {
         info.ChangeToGoInnOrVillage(nearest[picked].pos, /*toQuestGiver*/ true);
+    }
 
     return true;
 }
@@ -3128,29 +3756,39 @@ void NewRpgBaseAction::AddQuestPlace(std::vector<QuestPlace>& places, int32 entr
     for (bool const isOtherMap : {false, true})
     {
         if (isOtherMap && (!otherMaps || !nearest.empty()))
+        {
             break;
+        }
 
         for (QuestSpawn const& spawn : GetSpawns(entry))
         {
             if ((spawn.pos.GetMapId() != bot->GetMapId()) != isOtherMap ||
                 (!isOtherMap && !(spawn.phaseMask & bot->GetPhaseMask())) ||
                 !NewRpgHelpers::IsInReachOfPlayer(botAI, spawn.pos))
+            {
                 continue;
+            }
 
             float const distance =
                 GetDistanceToPlace(bot, spawn.pos.GetMapId(), spawn.pos.GetPositionX(), spawn.pos.GetPositionY());
             size_t const band = GetTravelBand(distance);
             if (band > nearestBand)
+            {
                 continue;
+            }
 
             // The bot sees that this camp is empty. In cmangos it stays around for a minute then.
             if (isPrey && !isOtherMap && distance < sPlayerbotAIConfig.SightDistance)
             {
                 if (!isAliveHere)
+                {
                     isAliveHere = HasLivingTarget(entry);
+                }
 
                 if (!*isAliveHere)
+                {
                     continue;
+                }
             }
 
             if (band < nearestBand)
@@ -3167,7 +3805,9 @@ void NewRpgBaseAction::AddQuestPlace(std::vector<QuestPlace>& places, int32 entr
     {
         if (!IsPlaceForBot(bot, place.pos.GetMapId(), place.pos.GetPositionX(), place.pos.GetPositionY(), 0.0f,
                            place.areaId))
+        {
             continue;
+        }
 
         places.push_back(place);
         break;
@@ -3193,7 +3833,9 @@ bool NewRpgBaseAction::HasLivingTarget(uint32 entry)
                        [&](ObjectGuid guid)
                        {
                            if (!guid.IsCreatureOrVehicle() || guid.GetEntry() != entry)
+                           {
                                return false;
+                           }
 
                            Creature const* creature = botAI->GetCreature(guid);
                            return creature && creature->IsAlive();
@@ -3210,7 +3852,9 @@ void NewRpgBaseAction::GoToPlace(NewRpgInfo::DoQuest& data, QuestPlace const& pl
             GetPlaceMap(place.pos.GetMapId())
                 ->GetHeight(place.pos.GetPositionX(), place.pos.GetPositionY(), place.pos.GetPositionZ() + 2.0f);
         if (ground > INVALID_HEIGHT)
+        {
             data.pos.setZ(ground);
+        }
     }
 
     if (place.pos.GetMapId() != bot->GetMapId())
@@ -3266,7 +3910,9 @@ bool NewRpgBaseAction::GoToNextSpawn(NewRpgInfo::DoQuest& data)
     NewRpgInfo& info = botAI->rpgInfo;
     if (!data.entry || data.pos.GetMapId() != bot->GetMapId() ||
         info.travelExtensions >= NewRpgInfo::MAX_TRAVEL_EXTENSIONS || !roll_chance_i(GO_ON_CHANCE))
+    {
         return false;
+    }
 
     GridCoord const grid = Acore::ComputeGridCoord(data.pos.GetPositionX(), data.pos.GetPositionY());
     // Others took all objects in view (FindQuestObjectToLoot).
@@ -3280,18 +3926,24 @@ bool NewRpgBaseAction::GoToNextSpawn(NewRpgInfo::DoQuest& data)
         if (spawn.pos.GetMapId() != bot->GetMapId() || !(spawn.phaseMask & bot->GetPhaseMask()) ||
             spawn.pos.GetExactDist(&data.pos) < 1.0f || !NewRpgHelpers::IsInReachOfPlayer(botAI, spawn.pos) ||
             (isEmptyHere && bot->GetExactDist2d(spawn.pos) < viewRange))
+        {
             continue;
+        }
 
         onMap.push_back(spawn);
         if (Acore::ComputeGridCoord(spawn.pos.GetPositionX(), spawn.pos.GetPositionY()) == grid)
+        {
             inGrid.push_back(spawn);
+        }
     }
 
     // The only one: the bot goes on here, but not with a trip that does not get there.
     if (onMap.empty())
     {
         if (!data.lastReachPOI || isEmptyHere)
+        {
             return false;
+        }
 
         onMap.push_back({data.pos, bot->GetPhaseMask(), bot->GetAreaId()});
     }
@@ -3314,11 +3966,15 @@ bool NewRpgBaseAction::GoToNextSpawn(NewRpgInfo::DoQuest& data)
     {
         auto next = spawns.begin() + urand(0, spawns.size() - 1);
         if (!isAnyOnMap && roll_chance_i(NEAREST_CHANCE))
+        {
             next = std::min_element(spawns.begin(), spawns.end(), isNearer);
+        }
 
         if (!IsPlaceForBot(bot, next->pos.GetMapId(), next->pos.GetPositionX(), next->pos.GetPositionY(), 0.0f,
                            next->areaId))
+        {
             continue;
+        }
 
         ++info.travelExtensions;
         info.isNextSpawn = true;
@@ -3337,7 +3993,9 @@ QuestPlace const& NewRpgBaseAction::PickQuestPlace(std::vector<QuestPlace> const
 {
     std::vector<float> distances;
     for (QuestPlace const& place : places)
+    {
         distances.push_back(place.distance);
+    }
 
     return places[PickByDistance(distances, /*isNearestOnly*/ true)];
 }
@@ -3363,7 +4021,9 @@ std::vector<WorldPosition> NewRpgBaseAction::GetQuestGivers(float maxDistance, b
     std::vector<WorldPosition> givers;
     // It takes a new quest only when it meets the giver.
     if (botAI->rpgInfo.staysNearPlayer)
+    {
         return givers;
+    }
 
     for (TravelMgr::QuestGiverPlace const& place : sTravelMgr.GetValidQuestGivers(bot))
     {
@@ -3372,7 +4032,9 @@ std::vector<WorldPosition> NewRpgBaseAction::GetQuestGivers(float maxDistance, b
             (maxDistance && bot->GetExactDist2d(giver) > maxDistance) || botAI->IsQuestGiverBlocked(giver) ||
             !IsPlaceForBot(bot, giver.GetMapId(), giver.GetPositionX(), giver.GetPositionY(), QUEST_GIVER_RANGE,
                            place.areaId))
+        {
             continue;
+        }
 
         givers.push_back(giver);
     }
@@ -3386,16 +4048,22 @@ void NewRpgBaseAction::EndQuestGiverVisit()
 {
     auto const* wander = std::get_if<NewRpgInfo::DoWanderNpc>(&botAI->rpgInfo.data);
     if (!wander || wander->giverPos == WorldPosition())
+    {
         return;
+    }
 
     // The giver of a quest that the player asked for is not here now.
     if (uint32 const questId = std::exchange(botAI->rpgInfo.questToFetch, 0);
         questId && bot->GetQuestStatus(questId) == QUEST_STATUS_NONE)
+    {
         botAI->BlockQuest(questId, QUEST_BLOCK_NO_PATH);
+    }
 
     std::vector<WorldPosition> const givers = GetQuestGivers();
     if (std::find(givers.begin(), givers.end(), wander->giverPos) != givers.end())
+    {
         botAI->BlockQuestGiver(wander->giverPos, QUEST_GIVER_BLOCK_VISITED);
+    }
 }
 
 // From cmangos (MoveToTravelTargetAction).
@@ -3405,23 +4073,33 @@ bool NewRpgBaseAction::WaitForGroup(WorldPosition const& dest)
     constexpr float FAR_RANGE = 3000.0f;
     Group* group = bot->GetGroup();
     if (!group || !group->IsLeader(bot->GetGUID()) || bot->IsInCombat() || !urand(0, 1))
+    {
         return false;
+    }
 
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
         if (member == bot || !botAI->IsSafe(member) || !member->IsAlive() || !member->isMoving())
+        {
             continue;
+        }
 
         if (PlayerbotAI* memberAI = GET_PLAYERBOT_AI(member); memberAI && !memberAI->HasFollowStrategy())
+        {
             continue;
+        }
 
         float distance = bot->GetExactDist(member);
         if (dest.GetMapId() == member->GetMapId())
+        {
             distance = std::min(distance, member->GetExactDist(dest));
+        }
 
         if (distance < NEAR_RANGE || distance > FAR_RANGE)
+        {
             continue;
+        }
 
         botAI->SetNextCheckDelay(sPlayerbotAIConfig.MaxWaitForMove * urand(80, 120) / 100);
         return true;
@@ -3440,7 +4118,9 @@ bool NewRpgBaseAction::HasUpgrade(uint32 entry)
                     ItemTemplate const* proto = hasUpgrade ? nullptr : sObjectMgr->GetItemTemplate(itemId);
                     if (!proto || (proto->Class != ITEM_CLASS_WEAPON && proto->Class != ITEM_CLASS_ARMOR) ||
                         proto->RequiredLevel > bot->GetLevel())
+                    {
                         return;
+                    }
 
                     ItemUsage const usage = AI_VALUE2(ItemUsage, "item upgrade", std::to_string(itemId));
                     hasUpgrade = usage == ITEM_USAGE_EQUIP || usage == ITEM_USAGE_REPLACE;
@@ -3457,7 +4137,9 @@ WorldPosition NewRpgBaseAction::SelectBossPos()
     // A look at all that a creature drops takes time.
     constexpr std::size_t TRIES = 3;
     if (!AI_VALUE(bool, "can fight boss") || !roll_chance_i(CHANCE))
+    {
         return WorldPosition();
+    }
 
     std::vector<TravelMgr::BossPlace> bosses;
     for (TravelMgr::BossPlace const& boss : sTravelMgr.GetBosses())
@@ -3467,14 +4149,18 @@ WorldPosition NewRpgBaseAction::SelectBossPos()
             sObjectMgr->GetCreatureTemplate(boss.entry)->maxlevel <= bot->GetLevel() + MAX_LEVELS_ABOVE &&
             CanHunt(boss.entry) &&
             IsPlaceForBot(bot, pos.GetMapId(), pos.GetPositionX(), pos.GetPositionY(), RANGE, boss.areaId))
+        {
             bosses.push_back(boss);
+        }
     }
 
     Acore::Containers::RandomShuffle(bosses);
     for (std::size_t i = 0; i < std::min(bosses.size(), TRIES); ++i)
     {
         if (!HasUpgrade(bosses[i].entry))
+        {
             continue;
+        }
 
         WorldPosition const pos(bosses[i].loc);
         LOG_DEBUG("playerbots", "[New RPG] {} goes to the boss {} with {} members, {:.0f} yards away", bot->GetName(),
@@ -3508,20 +4194,28 @@ WorldPosition NewRpgBaseAction::SelectRandomGrindPos(Player* bot)
     if (AreaTableEntry const* zone = sAreaTableStore.LookupEntry(bot->GetZoneId()))
     {
         if (zone->flags & AREA_FLAG_CAPITAL)
+        {
             inCity = true;
+        }
     }
 
     for (auto& loc : locs)
     {
         if (bot->GetMapId() != loc.GetMapId())
+        {
             continue;
+        }
 
         if (bot->GetExactDist(loc) > 2500.0f)
+        {
             continue;
+        }
 
         if (!inCity && bot->GetMap()->GetZoneId(bot->GetPhaseMask(), loc.GetPositionX(), loc.GetPositionY(),
                                                 loc.GetPositionZ()) != bot->GetZoneId())
+        {
             continue;
+        }
 
         if (bot->GetExactDist(loc) < hiRange)
         {
@@ -3546,7 +4240,9 @@ WorldPosition NewRpgBaseAction::SelectRandomGrindPos(Player* bot)
     }
 
     if (!dest.IsValid())
+    {
         return dest;
+    }
 
     LOG_DEBUG("playerbots", "[New RPG] Bot {} select random grind pos Map:{} X:{} Y:{} Z:{} ({}+{} available in {})",
               bot->GetName(), dest.GetMapId(), dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(),
@@ -3563,25 +4259,35 @@ WorldPosition NewRpgBaseAction::SelectRandomCampPos(Player* bot)
     if (AreaTableEntry const* zone = sAreaTableStore.LookupEntry(bot->GetZoneId()))
     {
         if (zone->flags & AREA_FLAG_CAPITAL)
+        {
             inCity = true;
+        }
     }
 
     std::vector<WorldLocation> prepared_locs;
     for (auto& loc : locs)
     {
         if (bot->GetMapId() != loc.GetMapId())
+        {
             continue;
+        }
 
         float range = bot->GetLevel() <= 5 ? 500.0f : 2500.0f;
         if (bot->GetExactDist(loc) > range)
+        {
             continue;
+        }
 
         if (bot->GetExactDist(loc) < 50.0f)
+        {
             continue;
+        }
 
         if (!inCity && bot->GetMap()->GetZoneId(bot->GetPhaseMask(), loc.GetPositionX(), loc.GetPositionY(),
                                                 loc.GetPositionZ()) != bot->GetZoneId())
+        {
             continue;
+        }
 
         prepared_locs.push_back(loc);
     }
@@ -3593,7 +4299,9 @@ WorldPosition NewRpgBaseAction::SelectRandomCampPos(Player* bot)
     }
 
     if (!dest.IsValid())
+    {
         return dest;
+    }
 
     LOG_DEBUG("playerbots", "[New RPG] Bot {} select random inn keeper pos Map:{} X:{} Y:{} Z:{} ({} available in {})",
               bot->GetName(), dest.GetMapId(), dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(),
@@ -3608,14 +4316,18 @@ void NewRpgBaseAction::PlayEmoteWhileIdle()
                                  EMOTE_ONESHOT_DANCE, EMOTE_ONESHOT_TALK,  EMOTE_ONESHOT_FLEX};
     // Not every time: mostly it just stands there. Nor while it sits.
     if (bot->IsStandState() && roll_chance_i(50))
+    {
         bot->HandleEmoteCommand(emotes[urand(0, std::size(emotes) - 1)]);
+    }
 }
 
 // From cmangos (RpgSpellAction), here only what is good for the bot itself.
 bool NewRpgBaseAction::CastForFun()
 {
     if (bot->getPowerType() != POWER_MANA || bot->GetPowerPct(POWER_MANA) < sPlayerbotAIConfig.MediumMana)
+    {
         return false;
+    }
 
     auto const isForFun = [this](SpellInfo const* spellInfo)
     {
@@ -3624,7 +4336,9 @@ bool NewRpgBaseAction::CastForFun()
             spellInfo->CalcPowerCost(bot, spellInfo->GetSchoolMask()) <= 0 || spellInfo->Reagent[0] > 0 ||
             spellInfo->GetRecoveryTime() > MAX_COOLDOWN || spellInfo->HasAura(SPELL_AURA_MOD_SHAPESHIFT) ||
             spellInfo->HasAura(SPELL_AURA_MOUNTED) || spellInfo->HasAura(SPELL_AURA_MOD_STEALTH))
+        {
             return false;
+        }
 
         return std::ranges::all_of(spellInfo->Effects,
                                    [](SpellEffectInfo const& effect)
@@ -3635,8 +4349,12 @@ bool NewRpgBaseAction::CastForFun()
     };
     std::vector<uint32> spells;
     for (auto const& [spellId, spell] : bot->GetSpellMap())
+    {
         if (spell->State != PLAYERSPELL_REMOVED && spell->Active && isForFun(sSpellMgr->GetSpellInfo(spellId)))
+        {
             spells.push_back(spellId);
+        }
+    }
 
     uint32 const chosen = spells.empty() ? 0 : spells[urand(0, spells.size() - 1)];
     return chosen && botAI->CanCastSpell(chosen, bot) && botAI->CastSpell(chosen, bot);
@@ -3649,7 +4367,9 @@ void NewRpgBaseAction::PlayEmoteAt(Creature* npc)
     constexpr int32 ANSWER_CHANCE = 50;
     constexpr int32 SPELL_CHANCE = 10;
     if (roll_chance_i(SPELL_CHANCE) && CastForFun())
+    {
         return;
+    }
 
     if (!npc || roll_chance_i(WORK_CHANCE))
     {
@@ -3659,25 +4379,33 @@ void NewRpgBaseAction::PlayEmoteAt(Creature* npc)
 
     bot->HandleEmoteCommand(TalkAction::GetRandomEmote(npc));
     if (roll_chance_i(ANSWER_CHANCE))
+    {
         npc->HandleEmoteCommand(EMOTE_ONESHOT_TALK);
+    }
 }
 
 void NewRpgBaseAction::SitDownAtTimes()
 {
     constexpr int32 CHANCE = 40;
     if (!roll_chance_i(CHANCE))
+    {
         return;
+    }
 
     // From cmangos (RpgUseAction): on a chair, when there is a free one.
     for (ObjectGuid const& guid : AI_VALUE(GuidVector, "nearest game objects"))
+    {
         if (GameObject* object = botAI->GetGameObject(guid); object && object->isSpawned() &&
                                                              object->GetGoType() == GAMEOBJECT_TYPE_CHAIR &&
                                                              bot->IsWithinDistInMap(object, INTERACTION_DISTANCE))
         {
             object->Use(bot);
             if (bot->IsSitState())
+            {
                 return;
+            }
         }
+    }
 
     bot->SetStandState(UNIT_STAND_STATE_SIT);
 }
@@ -3686,21 +4414,27 @@ void NewRpgBaseAction::EndHangingAround()
 {
     LOG_DEBUG("playerbots", "[New RPG] {} hung around, {}", bot->GetName(), bot->IsSitState() ? "sitting" : "standing");
     if (bot->IsSitState())
+    {
         bot->SetStandState(UNIT_STAND_STATE_STAND);
+    }
 }
 
 // From cmangos RpgGetMailAction.
 void NewRpgBaseAction::TakeMail()
 {
     if (!bot->GetMailSize())
+    {
         return;
+    }
 
     botAI->RunInWorldThread(
         [](Player* bot)
         {
             PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
             if (botAI->DoSpecificAction("mail", Event("rpg action", "take"), true))
+            {
                 botAI->DoSpecificAction("equip upgrades packet action", Event(), true);
+            }
         });
 }
 
@@ -3724,7 +4458,9 @@ std::vector<NewRpgInfo::CityStop> NewRpgBaseAction::SelectCityStops(
         if (weight == sPlayerbotAIConfig.RpgCityWeights.end() || !weight->second ||
             !IsPlaceForBot(bot, pos.GetMapId(), pos.GetPositionX(), pos.GetPositionY(), range) ||
             std::ranges::any_of(errands, isMissing))
+        {
             continue;
+        }
 
         float const distance = GetDistanceToPlace(bot, pos.GetMapId(), pos.GetPositionX(), pos.GetPositionY());
         cities.push_back(&places);
@@ -3732,15 +4468,23 @@ std::vector<NewRpgInfo::CityStop> NewRpgBaseAction::SelectCityStops(
     }
 
     if (cities.empty())
+    {
         return {};
+    }
 
     size_t picked = 0;
     if (!errands.empty())
+    {
         picked = std::ranges::max_element(lots) - lots.begin();
+    }
     else
+    {
         for (float lot = frand(0.0f, std::accumulate(lots.begin(), lots.end(), 0.0f));
              picked + 1 < lots.size() && lot > lots[picked]; ++picked)
+        {
             lot -= lots[picked];
+        }
+    }
 
     // Each stop is one of the three nearest to the one before it, so the bot does not run through the whole city.
     constexpr size_t NEAREST = 3;
@@ -3748,7 +4492,9 @@ std::vector<NewRpgInfo::CityStop> NewRpgBaseAction::SelectCityStops(
     WorldPosition last(places[urand(0, places.size() - 1)].pos);
     std::vector<std::pair<Kind, Type>> plan;
     for (Type const errand : errands)
+    {
         plan.push_back({Kind::Visit, errand});
+    }
 
     if (errands.empty())
     {
@@ -3770,14 +4516,18 @@ std::vector<NewRpgInfo::CityStop> NewRpgBaseAction::SelectCityStops(
         uint32 const sum = std::accumulate(std::begin(kinds), std::end(kinds), 0u,
                                            [](uint32 total, Lot const& lot) { return total + lot.weight; });
         if (!sum)
+        {
             return {};
+        }
 
         for (size_t i = 0; i < STOPS; ++i)
         {
             uint32 left = urand(1, sum);
             Lot const* lot = std::begin(kinds);
             for (; left > lot->weight; ++lot)
+            {
                 left -= lot->weight;
+            }
 
             plan.push_back({lot->kind, lot->type});
         }
@@ -3786,7 +4536,9 @@ std::vector<NewRpgInfo::CityStop> NewRpgBaseAction::SelectCityStops(
         constexpr uint32 EARLY = 5;
         auto const addErrand = [&plan](Type type) { plan.insert(plan.begin() + urand(0, EARLY), {Kind::Visit, type}); };
         if (GuildOrderMgr::MayUseBank(bot->GetGuildId()) && sGuildOrderMgr.HasBankTab(bot->GetGuildId()))
+        {
             addErrand(Type::GuildVault);
+        }
 
         // As in cmangos ("should travel named" petition and tabard), but only with a visit to a city.
         constexpr uint32 GUILD_CHARTER = 5863;
@@ -3794,7 +4546,9 @@ std::vector<NewRpgInfo::CityStop> NewRpgBaseAction::SelectCityStops(
         if (botAI->HasStrategy("guild", BOT_STATE_NON_COMBAT) &&
             (bot->GetGuildId() ? !bot->HasItemCount(GUILD_TABARD)
                                : bot->HasItemCount(GUILD_CHARTER) || BuyPetitionAction::canBuyPetition(bot)))
+        {
             addErrand(bot->GetGuildId() ? Type::TabardVendor : Type::GuildMaster);
+        }
     }
 
     // A bot buys nothing while it has mail ("auction buy"), and what it buys comes by mail.
@@ -3802,10 +4556,14 @@ std::vector<NewRpgInfo::CityStop> NewRpgBaseAction::SelectCityStops(
     std::pair const mailbox(Kind::Visit, Type::Mailbox);
     auto itr = std::ranges::find(plan, auctioneer);
     if (itr != plan.end() && AI_VALUE(bool, "can get mail"))
+    {
         itr = plan.insert(itr, mailbox) + 1;
+    }
 
     for (; itr != plan.end(); itr = std::find(itr, plan.end(), auctioneer))
+    {
         itr = plan.insert(itr + 1, mailbox) + 1;
+    }
 
     std::vector<NewRpgInfo::CityStop> stops;
     // In front of the place, or beside the last one, and not on the same spot as the other bots.
@@ -3836,14 +4594,20 @@ std::vector<NewRpgInfo::CityStop> NewRpgBaseAction::SelectCityStops(
 
         std::vector<Place const*> closest;
         for (Place const& place : places)
+        {
             if (place.type == type && last.GetExactDistSq(&place.pos) > 1.0f &&
                 (type != Type::Workplace || focuses.contains(place.focusId)))
+            {
                 closest.push_back(&place);
+            }
+        }
 
         if (closest.empty())
         {
             if (kind == Kind::Craft)
+            {
                 addStop(kind, plannedType);
+            }
 
             continue;
         }
@@ -3865,7 +4629,9 @@ WorldPosition NewRpgBaseAction::SelectVendor(bool isToRepair, float range)
     TravelMgr::VendorPlaces const& maps = sTravelMgr.GetVendorPlaces(bot->GetTeamId());
     auto const places = maps.find(bot->GetMapId());
     if (places == maps.end())
+    {
         return {};
+    }
 
     std::vector<WorldPosition const*> vendors;
     std::vector<float> distances;
@@ -3874,7 +4640,9 @@ WorldPosition NewRpgBaseAction::SelectVendor(bool isToRepair, float range)
         WorldPosition const& pos = place.pos;
         if (!(isToRepair ? place.repairs : place.sells) ||
             !IsPlaceForBot(bot, pos.GetMapId(), pos.GetPositionX(), pos.GetPositionY(), range, place.areaId))
+        {
             continue;
+        }
 
         vendors.push_back(&pos);
         distances.push_back(bot->GetExactDist2d(pos));
@@ -3893,11 +4661,17 @@ WorldPosition NewRpgBaseAction::SelectTrainer(Trainer::Type type, float range)
         { return PlayerbotFactory::CanLearnFrom(bot, trainer, spell); };
         if (!trainer || trainer->GetTrainerType() != type || !trainer->IsTrainerValidForPlayer(bot) ||
             std::ranges::none_of(trainer->GetSpells(), canLearn))
+        {
             continue;
+        }
 
         for (uint32 const entry : entries)
+        {
             if (!RefusesBusiness(bot, entry))
+            {
                 AddQuestPlace(places, int32(entry), 0, /*isPrey*/ false, /*otherMaps*/ !range);
+            }
+        }
     }
 
     return PickPlaceWithin(places, range);
@@ -3915,8 +4689,12 @@ WorldPosition NewRpgBaseAction::SelectMailbox(float range)
     {
         std::vector<int32> entries;
         for (auto const& [entry, object] : *sObjectMgr->GetGameObjectTemplates())
+        {
             if (object.type == GAMEOBJECT_TYPE_MAILBOX)
+            {
                 entries.push_back(-int32(entry));
+            }
+        }
 
         return entries;
     }();
@@ -3928,7 +4706,9 @@ WorldPosition NewRpgBaseAction::SelectMailbox(float range)
         GameObjectTemplateAddon const* addon = sObjectMgr->GetGameObjectTemplateAddon(-entry);
         FactionTemplateEntry const* faction = addon ? sFactionTemplateStore.LookupEntry(addon->faction) : nullptr;
         if (faction && faction->IsHostileTo(*bot->GetFactionTemplateEntry()))
+        {
             continue;
+        }
 
         AddQuestPlace(places, entry, 0, /*isPrey*/ false, /*otherMaps*/ false);
     }
@@ -3942,16 +4722,24 @@ WorldPosition NewRpgBaseAction::SelectBanker(float range)
     {
         std::vector<uint32> entries;
         for (auto const& [entry, creature] : *sObjectMgr->GetCreatureTemplates())
+        {
             if (creature.npcflag & UNIT_NPC_FLAG_BANKER)
+            {
                 entries.push_back(entry);
+            }
+        }
 
         return entries;
     }();
 
     std::vector<QuestPlace> places;
     for (uint32 const entry : bankers)
+    {
         if (!RefusesBusiness(bot, entry))
+        {
             AddQuestPlace(places, int32(entry), 0, /*isPrey*/ false, /*otherMaps*/ false);
+        }
+    }
 
     return PickPlaceWithin(places, range);
 }
@@ -3960,9 +4748,15 @@ WorldPosition NewRpgBaseAction::SelectVendorOf(std::vector<uint32> const& items,
 {
     std::vector<QuestPlace> places;
     for (uint32 const itemId : items)
+    {
         for (uint32 const vendor : sItemSourceMgr.GetVendors(itemId))
+        {
             if (!RefusesBusiness(bot, vendor))
+            {
                 AddQuestPlace(places, int32(vendor), 0, /*isPrey*/ false, /*otherMaps*/ false);
+            }
+        }
+    }
 
     return PickPlaceWithin(places, range);
 }
@@ -3978,8 +4772,12 @@ bool NewRpgBaseAction::StartGatherTrip()
 {
     std::vector<uint32> skills;
     for (uint32 const skillId : GatherNodeMgr::SKILLS)
+    {
         if (botAI->HasSkill(SkillType(skillId)))
+        {
             skills.push_back(skillId);
+        }
+    }
 
     Acore::Containers::RandomShuffle(skills);
     for (uint32 const skillId : skills)
@@ -3989,24 +4787,32 @@ bool NewRpgBaseAction::StartGatherTrip()
         for (bool const otherMaps : {false, true})
         {
             if (!places.empty())
+            {
                 break;
+            }
 
             for (GatherSource const& source : sGatherNodeMgr.GetSources(skillId))
             {
                 bool const isCreature = source.entry > 0;
                 if (!GatherNodeMgr::IsOfLevel(bot->GetSkillValue(skillId), source.reqSkillValue) ||
                     (isCreature && !CanHunt(source.entry)))
+                {
                     continue;
+                }
 
                 if (isCreature)
+                {
                     trip.prey.insert(source.entry);
+                }
 
                 AddQuestPlace(places, source.entry, 0, isCreature, otherMaps);
             }
         }
 
         if (places.empty())
+        {
             continue;
+        }
 
         QuestPlace const& picked = PickQuestPlace(places);
         trip.place = picked.pos;
@@ -4015,9 +4821,15 @@ bool NewRpgBaseAction::StartGatherTrip()
             // Once there it takes everything of its level, herbs and ore.
             trip.prey.clear();
             for (uint32 const other : skills)
+            {
                 for (GatherSource const& source : sGatherNodeMgr.GetSources(other))
+                {
                     if (source.entry < 0 && GatherNodeMgr::IsOfLevel(bot->GetSkillValue(other), source.reqSkillValue))
+                    {
                         trip.entries.insert(-source.entry);
+                    }
+                }
+            }
         }
 
         LOG_DEBUG("playerbots", "[New RPG] {} (level {}) goes {:.0f} yards to gather with skill {}: {} {}",
@@ -4035,7 +4847,9 @@ bool NewRpgBaseAction::CanExplore(uint32 areaId)
     AreaTableEntry const* area = sAreaTableStore.LookupEntry(areaId);
     int32 const level = sTravelMgr.GetAreaLevel(areaId);
     if (!area || level <= 0 || level > int32(bot->GetLevel()) || NewRpgHelpers::IsAreaExplored(bot, areaId))
+    {
         return false;
+    }
 
     // The towns of the other side. Not in cmangos.
     AreaTableEntry const* zone = area->zone ? sAreaTableStore.LookupEntry(area->zone) : area;
@@ -4046,14 +4860,20 @@ bool NewRpgBaseAction::CanExplore(uint32 areaId)
 std::optional<WorldPosition> NewRpgBaseAction::GetExplorePlace(uint32 areaId, WorldPosition const& start, float range)
 {
     if (!CanExplore(areaId))
+    {
         return std::nullopt;
+    }
 
     WorldPosition const pos = sTravelMgr.GetRandomCreaturePlace(areaId);
     if (range && (pos.GetMapId() != start.GetMapId() || pos.GetExactDist2d(start) > range))
+    {
         return std::nullopt;
+    }
 
     if (!IsPlaceForBot(bot, pos.GetMapId(), pos.GetPositionX(), pos.GetPositionY(), 0.0f, areaId))
+    {
         return std::nullopt;
+    }
 
     return pos;
 }
@@ -4069,18 +4889,24 @@ bool NewRpgBaseAction::StartExploring(WorldPosition const& start, float range, u
     {
         std::optional<WorldPosition> const pos = GetExplorePlace(areaId, start, range);
         if (!pos)
+        {
             continue;
+        }
 
         float const distance = GetDistanceToPlace(bot, pos->GetMapId(), pos->GetPositionX(), pos->GetPositionY());
         if (found && (pos->GetMapId() != bot->GetMapId() || distance > NEXT_AREA_RANGE))
+        {
             continue;
+        }
 
         trips.push_back({*pos, areaId, found, start, range});
         distances.push_back(distance);
     }
 
     if (trips.empty())
+    {
         return false;
+    }
 
     std::size_t const picked = PickByDistance(distances);
     NewRpgInfo::GoExplore const& trip = trips[picked];
@@ -4094,8 +4920,12 @@ std::vector<QuestPlace> NewRpgBaseAction::GetPlacesForBot(std::vector<WorldPosit
 {
     std::vector<QuestPlace> places;
     for (WorldPosition const& pos : positions)
+    {
         if (IsPlaceForBot(bot, pos.GetMapId(), pos.GetPositionX(), pos.GetPositionY()))
+        {
             places.push_back({pos, 0, GetDistanceToPlace(bot, pos.GetMapId(), pos.GetPositionX(), pos.GetPositionY())});
+        }
+    }
 
     return places;
 }
@@ -4103,12 +4933,16 @@ std::vector<QuestPlace> NewRpgBaseAction::GetPlacesForBot(std::vector<WorldPosit
 WorldPosition NewRpgBaseAction::SelectFishSpot()
 {
     if (bot->GetMap()->Instanceable() || !bot->GetSkillValue(SKILL_FISHING) || AI_VALUE(uint8, "bag space") > 80)
+    {
         return {};
+    }
 
     // A random bot gets a pole when it starts.
     if (!FishingHelpers::FindFishingPole(bot) &&
         (!sRandomPlayerbotMgr.IsRandomBot(bot) || !bot->GetFreeInventorySpace()))
+    {
         return {};
+    }
 
     // As for the grind places: in the area, or at least not far from it.
     constexpr float NEAR_RANGE = 1000.0f;
@@ -4122,11 +4956,15 @@ bool NewRpgBaseAction::SelectRandomFlightTaxiNode(uint32& flightMasterEntry, Wor
 {
     TravelMgr::FlightMasterInfo const* info = sTravelMgr.GetNearestFlightMasterInfo(bot);
     if (!info)
+    {
         return false;
+    }
 
     std::vector<std::vector<uint32>> availablePaths = sTravelMgr.GetOptimalFlightDestinations(bot);
     if (availablePaths.empty())
+    {
         return false;
+    }
 
     flightMasterEntry = info->templateEntry;
     flightMasterPos = info->pos;
@@ -4148,7 +4986,9 @@ bool NewRpgBaseAction::RandomChangeStatus(std::vector<NewRpgStatus> candidateSta
     for (NewRpgStatus status : candidateStatus)
     {
         if (!getWeight(status))
+        {
             continue;
+        }
 
         if (CheckRpgStatusAvailable(status))
         {
@@ -4164,7 +5004,9 @@ bool NewRpgBaseAction::RandomChangeStatus(std::vector<NewRpgStatus> candidateSta
         std::erase_if(availableStatus, std::not_fn(isForMoney));
         probSum = 0;
         for (NewRpgStatus status : availableStatus)
+        {
             probSum += getWeight(status);
+        }
     }
 
     // As a player: quest after quest, but nothing else twice in a row when there is a choice.
@@ -4176,7 +5018,9 @@ bool NewRpgBaseAction::RandomChangeStatus(std::vector<NewRpgStatus> candidateSta
         std::erase_if(availableStatus, isRepeat);
         probSum = 0;
         for (NewRpgStatus status : availableStatus)
+        {
             probSum += getWeight(status);
+        }
     }
 
     if (availableStatus.empty() || probSum == 0)
@@ -4228,7 +5072,9 @@ bool NewRpgBaseAction::StartStatus(NewRpgStatus status)
         {
             WorldPosition pos = SelectBossPos();
             if (pos == WorldPosition())
+            {
                 pos = SelectRandomGrindPos(bot);
+            }
 
             if (pos != WorldPosition())
             {
@@ -4261,11 +5107,15 @@ bool NewRpgBaseAction::StartStatus(NewRpgStatus status)
                 }
 
                 if (botAI->IsQuestBlocked(questId) || NewRpgHelpers::IsQuestTooHardForNow(bot, questId))
+                {
                     continue;
+                }
 
                 std::vector<QuestPlace> const places = GetQuestPlaces(questId);
                 if (!places.empty())
+                {
                     choices.push_back(GetQuestChoice(bot, questId, places));
+                }
             }
 
             // Now and then only a class quest, when the bot has one, as in cmangos.
@@ -4280,7 +5130,9 @@ bool NewRpgBaseAction::StartStatus(NewRpgStatus status)
             std::vector<float> costs = PreferEasyQuests(choices);
             std::vector<float> distances;
             for (QuestChoice const& choice : choices)
+            {
                 distances.push_back(choice.distance);
+            }
 
             // Without any choice, the quest givers at any distance.
             std::vector<WorldPosition> givers;
@@ -4291,7 +5143,9 @@ bool NewRpgBaseAction::StartStatus(NewRpgStatus status)
                 givers = GetQuestGivers();
                 // As in cmangos also over the sea, when there is none on this continent.
                 if (givers.empty())
+                {
                     givers = GetQuestGivers(0.0f, /*isOtherMap*/ true);
+                }
             }
 
             for (WorldPosition const& giver : givers)
@@ -4302,7 +5156,9 @@ bool NewRpgBaseAction::StartStatus(NewRpgStatus status)
             }
 
             if (distances.empty())
+            {
                 return false;
+            }
 
             size_t const picked = PickByCost(costs, distances);
             if (picked >= choices.size())
@@ -4341,7 +5197,9 @@ bool NewRpgBaseAction::StartStatus(NewRpgStatus status)
         {
             std::vector<NewRpgInfo::CityStop> stops = SelectCityStops();
             if (stops.empty())
+            {
                 return false;
+            }
 
             WorldPosition const& first = stops.back().pos;
             LOG_DEBUG("playerbots",
@@ -4357,7 +5215,9 @@ bool NewRpgBaseAction::StartStatus(NewRpgStatus status)
         {
             WorldPosition const spot = SelectFishSpot();
             if (spot == WorldPosition() || !FishingHelpers::GetFishingPole(bot))
+            {
                 return false;
+            }
 
             LOG_DEBUG("playerbots",
                       "[New RPG] {} (level {}) goes to fish on map {} at ({:.0f},{:.0f},{:.0f}), {:.0f} "
@@ -4400,7 +5260,9 @@ bool NewRpgBaseAction::CheckRpgStatusAvailable(NewRpgStatus status)
     // In a city a bot trades and uses the guild bank. Not with the things of a player.
     if ((status == RPG_GO_CITY || status == RPG_GO_OUTDOOR_PVP) && !sRandomPlayerbotMgr.IsRandomBot(bot) &&
         botAI->rpgInfo.only != status)
+    {
         return false;
+    }
 
     switch (status)
     {
@@ -4435,10 +5297,14 @@ bool NewRpgBaseAction::CheckRpgStatusAvailable(NewRpgStatus status)
             {
                 uint32 const questId = bot->GetQuestSlotQuestId(slot);
                 if (!questId)
+                {
                     ++freeSlots;
+                }
                 else if (!botAI->IsQuestBlocked(questId) && !NewRpgHelpers::IsQuestTooHardForNow(bot, questId) &&
                          !GetQuestPlaces(questId).empty())
+                {
                     return true;
+                }
             }
 
             return AI_VALUE(bool, "can fight equal") && freeSlots >= GetNeededQuestSlots(/*isHealthy*/ true) &&
@@ -4462,7 +5328,9 @@ bool NewRpgBaseAction::CheckRpgStatusAvailable(NewRpgStatus status)
             // enemies.
             constexpr uint32 EXPLORE_LEVEL_MIN = 7;
             if (bot->GetLevel() < EXPLORE_LEVEL_MIN || bot->GetMap()->Instanceable())
+            {
                 return false;
+            }
 
             std::vector<uint32> const& areas = sTravelMgr.GetExploreAreas();
             return std::any_of(
@@ -4490,10 +5358,14 @@ bool NewRpgBaseAction::CheckRpgStatusAvailable(NewRpgStatus status)
         case RPG_GO_OUTDOOR_PVP:
         {
             if (!bot->IsPvP())
+            {
                 return false;
+            }
             uint32 zoneId = bot->GetZoneId();
             if (zoneId == AREA_NAGRAND)
+            {
                 return false;
+            }
 
             OutdoorPvP* outdoorPvP = sOutdoorPvPMgr->GetOutdoorPvPToZoneId(zoneId);
             return outdoorPvP != nullptr;

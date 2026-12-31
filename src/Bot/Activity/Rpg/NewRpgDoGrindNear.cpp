@@ -12,11 +12,15 @@
 bool NewRpgDoGrindNearAction::Execute(Event /*event*/)
 {
     if (SearchQuestGiverAndAcceptOrReward())
+    {
         return true;
+    }
 
     auto* data = std::get_if<NewRpgInfo::DoGrindNear>(&botAI->rpgInfo.data);
     if (!data)
+    {
         return false;
+    }
 
     constexpr float WANDER_RANGE = 100.0f;
     constexpr float WANDER_STEP = 50.0f;

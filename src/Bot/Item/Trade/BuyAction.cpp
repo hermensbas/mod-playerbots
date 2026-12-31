@@ -22,12 +22,16 @@ bool BuyAction::Execute(Event event)
     std::string const link = event.getParam();
 
     if (link == "vendor")
+    {
         buyUseful = true;
+    }
     else
     {
         itemIds = chat->parseItems(link);
         if (itemIds.empty())
+        {
             return false;
+        }
     }
 
     GuidVector vendors = botAI->GetAiObjectContext()->GetValue<GuidVector>("nearest npcs")->Get();
@@ -39,7 +43,9 @@ bool BuyAction::Execute(Event event)
         ObjectGuid vendorguid = *i;
         Creature* pCreature = bot->GetNPCIfCanInteractWith(vendorguid, UNIT_NPC_FLAG_VENDOR);
         if (!pCreature)
+        {
             continue;
+        }
 
         vendored = true;
 
@@ -51,7 +57,9 @@ bool BuyAction::Execute(Event event)
 
             VendorItemData const* tItems = pCreature->GetVendorItems();
             if (!tItems)
+            {
                 continue;
+            }
 
             VendorItemList m_items_sorted = tItems->m_items;
 
@@ -64,7 +72,9 @@ bool BuyAction::Execute(Event event)
                                  m_items_sorted.end());
 
             if (m_items_sorted.empty())
+            {
                 continue;
+            }
 
             StatsWeightCalculator calculator(bot);
             calculator.SetItemSetBonus(false);
@@ -86,7 +96,9 @@ bool BuyAction::Execute(Event event)
                           auto const& score1 = itemScores.at(i->item);
                           auto const& score2 = itemScores.at(j->item);
                           if (score1.first != score2.first)
+                          {
                               return score1.first > score2.first;
+                          }
                           return score1.second > score2.second;
                       });
 
@@ -97,27 +109,37 @@ bool BuyAction::Execute(Event event)
                 uint32 maxPurchases = 1;  // Default to buying once
                 ItemTemplate const* proto = sObjectMgr->GetItemTemplate(tItem->item);
                 if (!proto)
+                {
                     continue;
+                }
 
                 // Materials too: until the bot has a stack ("item usage").
                 if (proto->Class == ITEM_CLASS_CONSUMABLE || proto->Class == ITEM_CLASS_PROJECTILE ||
                     proto->Class == ITEM_CLASS_TRADE_GOODS || proto->Class == ITEM_CLASS_REAGENT)
+                {
                     maxPurchases = 10;
+                }
 
                 for (uint32 i = 0; i < maxPurchases; i++)
                 {
                     // Stock and currency costs change between purchases; recheck each time.
                     if (!CanAfford(tItem, proto, pCreature))
+                    {
                         break;
+                    }
 
                     ItemUsage usage = AI_VALUE2(ItemUsage, "item usage", tItem->item);
                     if (ItemUsageValue::IsFreeSupply(botAI, proto, usage))
+                    {
                         break;
+                    }
 
                     // The vendor has only some of these. Players want them too.
                     if (tItem->maxcount && usage != ITEM_USAGE_QUEST && sRandomPlayerbotMgr.IsRandomBot(bot) &&
                         !botAI->HasGameClientMaster())
+                    {
                         break;
+                    }
 
                     uint32 invType = proto->InventoryType;
 
@@ -141,12 +163,16 @@ bool BuyAction::Execute(Event event)
                     {
                         ItemTemplate const* oldItemProto = oldItem->GetTemplate();
                         if (oldItemProto)
+                        {
                             oldScore = calculator.CalculateItem(oldItemProto->ItemId);
+                        }
                     }
 
                     // Skip if the bot already has a better or equal item equipped
                     if (oldScore > newScore)
+                    {
                         break;
+                    }
 
                     uint32 price = proto->BuyPrice;
                     price = uint32(floor(price * bot->GetReputationPriceDiscount(pCreature)));
@@ -167,7 +193,9 @@ bool BuyAction::Execute(Event event)
                         case ITEM_USAGE_FORCE_GREED:
                             // "keep need": one stack is enough.
                             if (bot->GetItemCount(proto->ItemId) >= proto->GetMaxStackSize())
+                            {
                                 break;
+                            }
 
                             [[fallthrough]];
                         case ITEM_USAGE_QUEST:
@@ -184,13 +212,19 @@ bool BuyAction::Execute(Event event)
                     }
 
                     if (needMoneyFor == NeedMoneyFor::none)
+                    {
                         break;
+                    }
 
                     if (AI_VALUE2(uint32, "free money for", uint32(needMoneyFor)) < price)
+                    {
                         break;
+                    }
 
                     if (!BuyItem(tItems, vendorguid, proto))
+                    {
                         break;
+                    }
 
                     // Store the best item score per InventoryType
                     bestPurchasedItemScore[invType] = newScore;
@@ -214,7 +248,9 @@ bool BuyAction::Execute(Event event)
                 if (!BuyItem(goods, vendorguid, sObjectMgr->GetItemTemplate(itemId)))
                 {
                     if (goods && std::ranges::find(goods->m_items, itemId, &VendorItem::item) != goods->m_items.end())
+                    {
                         refused.insert(itemId);
+                    }
 
                     ++itr;
                     continue;
@@ -224,7 +260,9 @@ bool BuyAction::Execute(Event event)
                 ItemUsage const usage = AI_VALUE2(ItemUsage, "item usage", itemId);
                 if (usage == ITEM_USAGE_REPLACE || usage == ITEM_USAGE_EQUIP || usage == ITEM_USAGE_BAD_EQUIP ||
                     usage == ITEM_USAGE_BROKEN_EQUIP)
+                {
                     botAI->DoSpecificAction("equip upgrades packet action", Event(), true);
+                }
             }
         }
     }
@@ -238,8 +276,12 @@ bool BuyAction::Execute(Event event)
 
     // Why a vendor refuses is told by the actions for the answers of the core ("not enough money").
     for (uint32 const itemId : itemIds)
+    {
         if (ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId); proto && !refused.contains(itemId))
+        {
             botAI->TellMaster("Nobody sells " + ChatHelper::FormatItem(proto) + " nearby");
+        }
+    }
 
     return true;
 }
@@ -252,43 +294,63 @@ void BuyAction::BuyForGuild(Creature* vendor)
     {
         ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
         if (!proto)
+        {
             continue;
+        }
 
         uint32 const price = uint32(floor(proto->BuyPrice * bot->GetReputationPriceDiscount(vendor)));
         while (bot->GetItemCount(itemId) < proto->GetMaxStackSize() &&
                AI_VALUE2(uint32, "free money for", uint32(NeedMoneyFor::tradeskill)) >= price &&
                BuyItem(vendor->GetVendorItems(), vendor->GetGUID(), proto))
+        {
             RESET_AI_VALUE2(uint32, "free money for", uint32(NeedMoneyFor::tradeskill));
+        }
     }
 
     if (!missing.empty())
+    {
         RESET_AI_VALUE(std::vector<uint32>, "missing reagents");
+    }
 }
 
 bool BuyAction::CanAfford(VendorItem const* tItem, ItemTemplate const* proto, Creature* vendor) const
 {
     // Limited stock: skip if the vendor has fewer than one purchase remaining.
     if (tItem->maxcount != 0 && vendor->GetVendorItemCurrentCount(tItem) < proto->BuyCount)
+    {
         return false;
+    }
 
     // Non-gold costs (honor / arena points, token items, personal arena rating).
     if (tItem->ExtendedCost)
     {
         ItemExtendedCostEntry const* iece = sItemExtendedCostStore.LookupEntry(tItem->ExtendedCost);
         if (!iece)
+        {
             return false;
+        }
 
         if (bot->GetHonorPoints() < iece->reqhonorpoints)
+        {
             return false;
+        }
         if (bot->GetArenaPoints() < iece->reqarenapoints)
+        {
             return false;
+        }
 
         for (uint8 i = 0; i < MAX_ITEM_EXTENDED_COST_REQUIREMENTS; ++i)
+        {
             if (iece->reqitem[i] && !bot->HasItemCount(iece->reqitem[i], iece->reqitemcount[i]))
+            {
                 return false;
+            }
+        }
 
         if (bot->GetMaxPersonalArenaRatingRequirement(iece->reqarenaslot) < iece->reqpersonalarenarating)
+        {
             return false;
+        }
     }
 
     return true;
@@ -297,7 +359,9 @@ bool BuyAction::CanAfford(VendorItem const* tItem, ItemTemplate const* proto, Cr
 bool BuyAction::BuyItem(VendorItemData const* tItems, ObjectGuid vendorguid, ItemTemplate const* proto)
 {
     if (!tItems || !proto)
+    {
         return false;
+    }
 
     uint32 itemId = proto->ItemId;
     uint32 oldCount = bot->GetItemCount(itemId, false);
@@ -305,16 +369,22 @@ bool BuyAction::BuyItem(VendorItemData const* tItems, ObjectGuid vendorguid, Ite
     for (uint32 slot = 0; slot < tItems->GetItemCount(); ++slot)
     {
         if (tItems->GetItem(slot)->item != itemId)
+        {
             continue;
+        }
 
         uint32 botMoney = bot->GetMoney();
         if (botAI->HasCheat(BotCheatMask::gold))
+        {
             bot->SetMoney(10000000);
+        }
 
         bot->BuyItemFromVendorSlot(vendorguid, slot, itemId, 1, NULL_BAG, NULL_SLOT);
 
         if (botAI->HasCheat(BotCheatMask::gold))
+        {
             bot->SetMoney(botMoney);
+        }
 
         uint32 newCount = bot->GetItemCount(itemId, false);
         if (newCount > oldCount)

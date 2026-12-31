@@ -34,28 +34,40 @@ void ForEachLoot(ObjectGuid guid, LootType type, Add const& add)
 {
     LootTemplateAccess const* loot = GetLootTemplate(guid, type);
     if (!loot)
+    {
         return;
+    }
 
     // The id of a reference row is a loot reference and not an item.
     auto const addItem = [&add](LootStoreItem const* item, float chance)
     {
         if (!item->reference)
+        {
             add(item->itemid, chance);
+        }
     };
 
     for (LootStoreItem const* item : loot->Entries)
+    {
         addItem(item, item->chance);
+    }
 
     for (LootGroupAccess const* group : loot->Groups)
     {
         if (!group)
+        {
             continue;
+        }
 
         for (LootStoreItem const* item : group->ExplicitlyChanced)
+        {
             addItem(item, item->chance);
+        }
 
         for (LootStoreItem const* item : group->EqualChanced)
+        {
             addItem(item, 100.0f / float(group->EqualChanced.size()));
+        }
     }
 }
 

@@ -37,13 +37,17 @@ bool KeepItemAction::Execute(Event event)
         {
             auto const word = std::ranges::find(WORDS, order, &Word::order);
             if (ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId))
+            {
                 botAI->TellMaster(chat->FormatItem(proto) + ": " + word->answer);
+            }
         }
 
         if (orders.empty())
+        {
             botAI->TellMaster(
                 "There is nothing that I must keep. Say: keep [item], or keep need, greed, equip, bag or "
                 "none with an [item]");
+        }
 
         return true;
     }
@@ -58,8 +62,12 @@ bool KeepItemAction::Execute(Event event)
 
     ItemIds itemIds = chat->parseItems(text);
     if (itemIds.empty())
+    {
         for (Item const* item : parseItems(text, IterateItemsMask(ITERATE_ITEMS_IN_BAGS | ITERATE_ITEMS_IN_EQUIP)))
+        {
             itemIds.insert(item->GetEntry());
+        }
+    }
 
     if (itemIds.empty())
     {
@@ -70,17 +78,25 @@ bool KeepItemAction::Execute(Event event)
     for (uint32 const itemId : itemIds)
     {
         if (word->order == ItemOrder::None)
+        {
             orders.erase(itemId);
+        }
         else
+        {
             orders[itemId] = word->order;
+        }
 
         if (ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId))
+        {
             botAI->TellMaster(chat->FormatItem(proto) + ": " + word->answer);
+        }
     }
 
     PlayerbotRepository::instance().Save(botAI);
     if (word->order == ItemOrder::Equip)
+    {
         botAI->DoSpecificAction("equip upgrades packet action", Event(), true);
+    }
 
     return true;
 }

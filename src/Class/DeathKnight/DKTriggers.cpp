@@ -58,7 +58,9 @@ bool NoRuneTrigger::IsActive()
     for (uint32 i = 0; i < MAX_RUNES; ++i)
     {
         if (!bot->GetRuneCooldown(i))
+        {
             return false;
+        }
     }
     return true;
 }
@@ -72,7 +74,9 @@ bool DeathAndDecayCooldownTrigger::IsActive()
 {
     uint32 spellId = AI_VALUE2(uint32, "spell id", name);
     if (!spellId || !CastDeathAndDecayAction::IsWorthTheRunes(botAI))
+    {
         return true;
+    }
 
     return bot->GetSpellHistory()->GetRemainingCooldown(spellId) >= 2000;
 }
@@ -82,11 +86,15 @@ bool ChainsOfIceTrigger::IsActive()
     Unit* target = GetTarget();
     if (!target || !target->IsAlive() || !target->isMoving() || bot->IsWithinMeleeRange(target) ||
         target->HasRootAura() || target->HasUnitState(UNIT_STATE_STUNNED))
+    {
         return false;
+    }
 
     // A melee player that attacks the bot comes by itself.
     if (target->IsPlayer() && target->GetVictim() == bot && PlayerbotAI::IsMelee(target->ToPlayer(), true))
+    {
         return false;
+    }
 
     // Three kinds of movement of a creature that runs away or to its friends.
     MovementGeneratorType const movement = target->GetMotionMaster()->GetCurrentMovementGeneratorType();

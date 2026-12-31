@@ -31,27 +31,39 @@ bool PullEndTrigger::IsActive()
     PullStrategy const* strategy = PullStrategy::Get(botAI);
 
     if (!strategy || !strategy->HasPullStarted())
+    {
         return false;
+    }
 
     Unit* target = strategy->GetTarget();
     if (!target || !target->IsInWorld() || !target->IsAlive())
+    {
         return true;
+    }
 
     time_t const secondsSincePullStarted = time(nullptr) - strategy->GetPullStartTime();
     if (secondsSincePullStarted >= PullStrategy::GetMaxPullTime())
+    {
         return true;
+    }
 
     float distanceToPullTarget = bot->GetDistance(target);
     if (distanceToPullTarget > ATTACK_DISTANCE && !target->IsNonMeleeSpellCast(false, false, true) &&
         (!PlayerbotAI::IsRanged(bot) || distanceToPullTarget > botAI->GetRange("spell")))
+    {
         return false;
+    }
 
     if (!botAI->HasStrategy("pull back", BOT_STATE_COMBAT))
+    {
         return true;
+    }
 
     PositionInfo pullPosition = AI_VALUE(PositionMap&, "position")["pull"];
     if (!pullPosition.isSet() || pullPosition.mapId != bot->GetMapId())
+    {
         return true;
+    }
 
     return bot->GetDistance(pullPosition.x, pullPosition.y, pullPosition.z) <= botAI->GetRange("follow");
 }
@@ -63,7 +75,9 @@ bool ReturnToPullPositionTrigger::IsActive()
     Unit* target = strategy ? strategy->GetTarget() : nullptr;
     if (!strategy || !strategy->HasPullStarted() || !target || !target->IsInCombat() ||
         !botAI->HasStrategy("pull back", BOT_STATE_COMBAT))
+    {
         return false;
+    }
 
     PositionInfo pullPosition = AI_VALUE(PositionMap&, "position")["pull"];
     return pullPosition.isSet() && pullPosition.mapId == bot->GetMapId() &&

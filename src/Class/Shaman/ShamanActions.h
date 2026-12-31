@@ -529,7 +529,9 @@ public:
     {
         Unit* target = AI_VALUE(Unit*, "current target");
         if (!target || !bot->IsWithinMeleeRange(target))
+        {
             return false;
+        }
         return CastTotemAction::isUseful();
     }
 };

@@ -104,7 +104,9 @@ void EmoteActionBase::InitEmotes()
 bool EmoteActionBase::Emote(Unit* target, uint32 type, bool textEmote)
 {
     if (target && !bot->HasInArc(static_cast<float>(M_PI), target))
+    {
         bot->SetFacingToObject(target);
+    }
 
     ObjectGuid oldSelection = bot->GetTarget();
     if (target)
@@ -131,11 +133,15 @@ bool EmoteActionBase::Emote(Unit* target, uint32 type, bool textEmote)
         bot->GetSession()->HandleTextEmoteOpcode(data);
     }
     else
+    {
         bot->HandleEmoteCommand(type);
+    }
 
     // For a player SetTarget does nothing.
     if (oldSelection)
+    {
         bot->SetSelection(oldSelection);
+    }
 
     return true;
 }
@@ -150,11 +156,15 @@ Unit* EmoteActionBase::GetTarget()
     {
         Unit* unit = botAI->GetUnit(*i);
         if (unit && ServerFacade::instance().GetDistance2d(bot, unit) < sPlayerbotAIConfig.TooCloseDistance)
+        {
             targets.push_back(unit);
+        }
     }
 
     if (!targets.empty())
+    {
         target = targets[urand(0, targets.size() - 1)];
+    }
 
     return target;
 }
@@ -635,15 +645,21 @@ bool EmoteActionBase::ReceiveEmote(Player* source, uint32 emote, bool verbal)
     }
 
     if (source && !bot->isMoving() && !bot->HasInArc(static_cast<float>(M_PI), source))
+    {
         ServerFacade::instance().SetFacingTo(bot, source);
+    }
 
     if (verbal)
     {
         if (emoteText.size())
+        {
             bot->Say(emoteText, (bot->GetTeamId() == TEAM_ALLIANCE ? LANG_COMMON : LANG_ORCISH));
+        }
 
         if (emoteYell.size())
+        {
             bot->Yell(emoteYell, (bot->GetTeamId() == TEAM_ALLIANCE ? LANG_COMMON : LANG_ORCISH));
+        }
     }
 
     if (textEmote)
@@ -657,7 +673,9 @@ bool EmoteActionBase::ReceiveEmote(Player* source, uint32 emote, bool verbal)
     else
     {
         if (emoteId)
+        {
             bot->HandleEmoteCommand(emoteId);
+        }
     }
 
     return true;
@@ -682,7 +700,9 @@ bool EmoteAction::Execute(Event event)
         p.rpos(0);
         p >> source >> text_emote >> emote_num >> namlen;
         if (namlen > 1)
+        {
             p >> nam;
+        }
 
         isTarget = nam.find(bot->GetName()) != std::string::npos;
 
@@ -726,16 +746,24 @@ bool EmoteAction::Execute(Event event)
                 {
                     EmotesTextEntry const* em = sEmotesTextStore.LookupEntry(uint32(i));
                     if (!em)
+                    {
                         continue;
+                    }
 
                     if (em->textid == EMOTE_ONESHOT_TALK)
+                    {
                         continue;
+                    }
 
                     if (em->textid == EMOTE_ONESHOT_QUESTION)
+                    {
                         continue;
+                    }
 
                     if (em->textid == EMOTE_ONESHOT_EXCLAMATION)
+                    {
                         continue;
+                    }
 
                     if (em->textid == emoteId)
                     {
@@ -744,28 +772,38 @@ bool EmoteAction::Execute(Event event)
                 }
 
                 if (types.size())
+                {
                     emote = types[urand(0, types.size() - 1)];
+                }
             }
         }
     }
 
     if (isReact && !emote)
+    {
         return false;
+    }
 
     // From cmangos: a bot nearly always answers a player, and seldom another bot. Otherwise one emote in a busy place
     // starts dozens of others, and each of them the next ones.
     if (isReact)
     {
         if (botAI->HasGameClientMaster())
+        {
             return false;
+        }
 
         if (sPlayerbotAIConfig.IsInRandomAccountList(pSource->GetSession()->GetAccountId()))
         {
             if (time(nullptr) < AI_VALUE2(time_t, "last emote", qualifier) || urand(0, 20) || urand(0, 30))
+            {
                 return false;
+            }
         }
         else if (!isTarget && urand(0, 4))
+        {
             return false;
+        }
     }
 
     std::string param = event.getParam();
@@ -776,7 +814,9 @@ bool EmoteAction::Execute(Event event)
     }
 
     if (emote)
+    {
         return ReceiveEmote(pSource, emote, bot->InBattleground() ? false : urand(0, 1));
+    }
 
     if (param.find("sound") == 0)
     {
@@ -797,7 +837,9 @@ bool EmoteAction::Execute(Event event)
     {
         uint32 index = rand() % emotes.size();
         for (std::map<std::string, uint32>::iterator i = emotes.begin(); i != emotes.end() && index; ++i, --index)
+        {
             emote = i->second;
+        }
     }
     else
     {
@@ -815,7 +857,9 @@ bool EmoteAction::Execute(Event event)
 bool EmoteAction::isUseful()
 {
     if (!botAI->AllowActivity())
+    {
         return false;
+    }
 
     time_t lastEmote = AI_VALUE2(time_t, "last emote", qualifier);
     return time(nullptr) >= lastEmote;
@@ -825,7 +869,9 @@ bool TalkAction::Execute(Event /*event*/)
 {
     Unit* target = botAI->GetUnit(AI_VALUE(ObjectGuid, "talk target"));
     if (!target)
+    {
         target = GetTarget();
+    }
 
     if (!urand(0, 100))
     {
@@ -837,8 +883,12 @@ bool TalkAction::Execute(Event /*event*/)
     if (target)
     {
         if (Player* player = dynamic_cast<Player*>(target))
+        {
             if (PlayerbotAI* playerBotAI = GET_PLAYERBOT_AI(player))
+            {
                 playerBotAI->GetAiObjectContext()->GetValue<ObjectGuid>("talk target")->Set(bot->GetGUID());
+            }
+        }
 
         context->GetValue<ObjectGuid>("talk target")->Set(target->GetGUID());
         return Emote(target, GetRandomEmote(target, true), true);
@@ -924,28 +974,36 @@ uint32 EmoteActionBase::GetNumberOfEmoteVariants(TextEmotes emote, uint8 Race, u
             case RACE_TROLL:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 2;
+                }
 
                 return 2;
             }
             case RACE_GNOME:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 1;
+                }
 
                 return 1;
             }
             case RACE_ORC:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 3;
+                }
 
                 return 2;
             }
             case RACE_TAUREN:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 2;
+                }
 
                 return 3;
             }
@@ -961,14 +1019,18 @@ uint32 EmoteActionBase::GetNumberOfEmoteVariants(TextEmotes emote, uint8 Race, u
             case RACE_TROLL:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 2;
+                }
 
                 return 2;
             }
             case RACE_NIGHTELF:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 2;
+                }
 
                 return 3;
             }
@@ -976,14 +1038,18 @@ uint32 EmoteActionBase::GetNumberOfEmoteVariants(TextEmotes emote, uint8 Race, u
             case RACE_TAUREN:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 3;
+                }
 
                 return 2;
             }
             case RACE_ORC:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 3;
+                }
 
                 return 3;
             }
@@ -1001,21 +1067,27 @@ uint32 EmoteActionBase::GetNumberOfEmoteVariants(TextEmotes emote, uint8 Race, u
             case RACE_TROLL:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 2;
+                }
 
                 return 2;
             }
             case RACE_DWARF:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 3;
+                }
 
                 return 2;
             }
             case RACE_GNOME:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 3;
+                }
 
                 return 3;
             }
@@ -1030,14 +1102,18 @@ uint32 EmoteActionBase::GetNumberOfEmoteVariants(TextEmotes emote, uint8 Race, u
             case RACE_GNOME:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 4;
+                }
 
                 return 3;
             }
             case RACE_NIGHTELF:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 3;
+                }
 
                 return 4;
             }
@@ -1047,7 +1123,9 @@ uint32 EmoteActionBase::GetNumberOfEmoteVariants(TextEmotes emote, uint8 Race, u
             case RACE_TROLL:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 3;
+                }
 
                 return 3;
             }
@@ -1069,21 +1147,27 @@ uint32 EmoteActionBase::GetNumberOfEmoteVariants(TextEmotes emote, uint8 Race, u
             case RACE_TROLL:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 2;
+                }
 
                 return 2;
             }
             case RACE_DWARF:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 3;
+                }
 
                 return 2;
             }
             case RACE_GNOME:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 2;
+                }
 
                 return 1;
             }
@@ -1097,7 +1181,9 @@ uint32 EmoteActionBase::GetNumberOfEmoteVariants(TextEmotes emote, uint8 Race, u
             case RACE_TROLL:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 3;
+                }
 
                 return 3;
             }
@@ -1105,7 +1191,9 @@ uint32 EmoteActionBase::GetNumberOfEmoteVariants(TextEmotes emote, uint8 Race, u
             case RACE_TAUREN:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 3;
+                }
 
                 return 2;
             }
@@ -1115,7 +1203,9 @@ uint32 EmoteActionBase::GetNumberOfEmoteVariants(TextEmotes emote, uint8 Race, u
             case RACE_UNDEAD_PLAYER:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 2;
+                }
 
                 return 2;
             }
@@ -1133,7 +1223,9 @@ uint32 EmoteActionBase::GetNumberOfEmoteVariants(TextEmotes emote, uint8 Race, u
             case RACE_TAUREN:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 2;
+                }
 
                 return 2;
             }
@@ -1141,7 +1233,9 @@ uint32 EmoteActionBase::GetNumberOfEmoteVariants(TextEmotes emote, uint8 Race, u
             case RACE_TROLL:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 3;
+                }
 
                 return 3;
             }
@@ -1159,7 +1253,9 @@ uint32 EmoteActionBase::GetNumberOfEmoteVariants(TextEmotes emote, uint8 Race, u
             case RACE_TAUREN:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 2;
+                }
 
                 return 2;
             }
@@ -1167,7 +1263,9 @@ uint32 EmoteActionBase::GetNumberOfEmoteVariants(TextEmotes emote, uint8 Race, u
             case RACE_TROLL:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 3;
+                }
 
                 return 2;
             }
@@ -1190,7 +1288,9 @@ uint32 EmoteActionBase::GetNumberOfEmoteVariants(TextEmotes emote, uint8 Race, u
             case RACE_ORC:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 2;
+                }
 
                 return 3;
             }
@@ -1209,14 +1309,18 @@ uint32 EmoteActionBase::GetNumberOfEmoteVariants(TextEmotes emote, uint8 Race, u
             case RACE_TROLL:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 3;
+                }
 
                 return 3;
             }
             case RACE_GNOME:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 4;
+                }
 
                 return 4;
             }
@@ -1233,7 +1337,9 @@ uint32 EmoteActionBase::GetNumberOfEmoteVariants(TextEmotes emote, uint8 Race, u
             case RACE_TAUREN:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 3;
+                }
 
                 return 3;
             }
@@ -1241,14 +1347,18 @@ uint32 EmoteActionBase::GetNumberOfEmoteVariants(TextEmotes emote, uint8 Race, u
             case RACE_TROLL:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 4;
+                }
 
                 return 3;
             }
             case RACE_ORC:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 4;
+                }
 
                 return 4;
             }
@@ -1263,7 +1373,9 @@ uint32 EmoteActionBase::GetNumberOfEmoteVariants(TextEmotes emote, uint8 Race, u
             case RACE_TROLL:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 4;
+                }
 
                 return 3;
             }
@@ -1274,7 +1386,9 @@ uint32 EmoteActionBase::GetNumberOfEmoteVariants(TextEmotes emote, uint8 Race, u
             case RACE_TAUREN:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 3;
+                }
 
                 return 3;
             }
@@ -1292,21 +1406,27 @@ uint32 EmoteActionBase::GetNumberOfEmoteVariants(TextEmotes emote, uint8 Race, u
             case RACE_TROLL:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 3;
+                }
 
                 return 3;
             }
             case RACE_DWARF:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 4;
+                }
 
                 return 4;
             }
             case RACE_TAUREN:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 4;
+                }
 
                 return 3;
             }
@@ -1325,13 +1445,17 @@ uint32 EmoteActionBase::GetNumberOfEmoteVariants(TextEmotes emote, uint8 Race, u
             case RACE_TROLL:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 3;
+                }
                 return 3;
             }
             case RACE_UNDEAD_PLAYER:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 2;
+                }
                 return 3;
             }
         }
@@ -1347,14 +1471,18 @@ uint32 EmoteActionBase::GetNumberOfEmoteVariants(TextEmotes emote, uint8 Race, u
             case RACE_TROLL:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 3;
+                }
 
                 return 3;
             }
             case RACE_DWARF:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 5;
+                }
 
                 return 4;
             }
@@ -1362,7 +1490,9 @@ uint32 EmoteActionBase::GetNumberOfEmoteVariants(TextEmotes emote, uint8 Race, u
             case RACE_UNDEAD_PLAYER:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 3;
+                }
 
                 return 4;
             }
@@ -1375,21 +1505,27 @@ uint32 EmoteActionBase::GetNumberOfEmoteVariants(TextEmotes emote, uint8 Race, u
             case RACE_HUMAN:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 6;
+                }
                 return 3;
             }
             case RACE_DWARF:
             case RACE_TAUREN:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 6;
+                }
 
                 return 5;
             }
             case RACE_NIGHTELF:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 5;
+                }
 
                 return 4;
             }
@@ -1397,7 +1533,9 @@ uint32 EmoteActionBase::GetNumberOfEmoteVariants(TextEmotes emote, uint8 Race, u
             case RACE_TROLL:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 4;
+                }
 
                 return 5;
             }
@@ -1405,7 +1543,9 @@ uint32 EmoteActionBase::GetNumberOfEmoteVariants(TextEmotes emote, uint8 Race, u
             case RACE_UNDEAD_PLAYER:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 6;
+                }
 
                 return 6;
             }
@@ -1418,56 +1558,72 @@ uint32 EmoteActionBase::GetNumberOfEmoteVariants(TextEmotes emote, uint8 Race, u
             case RACE_HUMAN:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 5;
+                }
 
                 return 6;
             }
             case RACE_DWARF:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 6;
+                }
 
                 return 5;
             }
             case RACE_NIGHTELF:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 7;
+                }
 
                 return 4;
             }
             case RACE_GNOME:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 5;
+                }
 
                 return 3;
             }
             case RACE_ORC:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 5;
+                }
 
                 return 5;
             }
             case RACE_TAUREN:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 4;
+                }
 
                 return 3;
             }
             case RACE_TROLL:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 5;
+                }
 
                 return 4;
             }
             case RACE_UNDEAD_PLAYER:
             {
                 if (Gender == GENDER_MALE)
+                {
                     return 4;
+                }
 
                 return 7;
             }

@@ -25,7 +25,9 @@ Unit* CastGougeOnAttackerAction::FindTarget(PlayerbotAI* botAI)
         if (unit && unit != current && unit->GetVictim() == bot && bot->IsWithinMeleeRange(unit) &&
             unit->HasInArc(static_cast<float>(M_PI), bot) && !unit->HasAuraType(SPELL_AURA_PERIODIC_DAMAGE) &&
             !unit->HasUnitState(UNIT_STATE_CONTROLLED) && !PlayerbotAI::IsBoss(unit))
+        {
             return unit;
+        }
     }
 
     return nullptr;
@@ -35,7 +37,9 @@ bool CastShivAction::Execute(Event event)
 {
     Unit* target = GetTarget();
     if (!target || !CastMeleeSpellAction::Execute(event))
+    {
         return false;
+    }
 
     LOG_DEBUG("playerbots", "[ClassSpell] {} (level {}) uses shiv on {}", bot->GetName(), bot->GetLevel(),
               target->GetName());
@@ -46,7 +50,9 @@ bool CastDeadlyThrowAction::Execute(Event event)
 {
     Unit* target = GetTarget();
     if (!target || !CastSpellAction::Execute(event))
+    {
         return false;
+    }
 
     LOG_DEBUG("playerbots", "[ClassSpell] {} (level {}) uses deadly throw on {}", bot->GetName(), bot->GetLevel(),
               target->GetName());
@@ -57,7 +63,9 @@ bool CastGougeOnAttackerAction::Execute(Event event)
 {
     Unit* target = GetTarget();
     if (!target || !CastSpellAction::Execute(event))
+    {
         return false;
+    }
 
     LOG_DEBUG("playerbots", "[ClassSpell] {} (level {}) gouges {}", bot->GetName(), bot->GetLevel(), target->GetName());
     return true;

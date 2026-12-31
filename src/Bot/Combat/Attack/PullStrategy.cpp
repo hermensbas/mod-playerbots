@@ -43,12 +43,16 @@ PullStrategy::PullStrategy(PlayerbotAI* botAI, std::string const action, std::st
 PullStrategy* PullStrategy::Get(PlayerbotAI* botAI)
 {
     if (!botAI)
+    {
         return nullptr;
+    }
 
     if (PullStrategy* strategy = dynamic_cast<PullStrategy*>(botAI->GetStrategy("pull", BOT_STATE_NON_COMBAT)))
     {
         if (strategy->IsPullPendingToStart() || strategy->HasPullStarted() || strategy->HasTarget())
+        {
             return strategy;
+        }
     }
 
     return dynamic_cast<PullStrategy*>(botAI->GetStrategy("pull", BOT_STATE_COMBAT));
@@ -58,12 +62,16 @@ Unit* PullStrategy::GetTarget() const
 {
     ObjectGuid const guid = botAI->GetAiObjectContext()->GetValue<ObjectGuid>("pull strategy target")->Get();
     if (guid.IsEmpty())
+    {
         return nullptr;
+    }
 
     Unit* target = botAI->GetUnit(guid);
     Player* bot = botAI->GetBot();
     if (!bot || !target || !target->IsAlive() || !target->IsInWorld() || target->GetMapId() != bot->GetMapId())
+    {
         return nullptr;
+    }
 
     return target;
 }
@@ -101,11 +109,15 @@ std::string PullStrategy::GetSpellName() const
     Player* bot = botAI->GetBot();
     std::string spellName = GetPullActionName();
     if (!bot || spellName != "shoot")
+    {
         return spellName;
+    }
 
     Item* equippedWeapon = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_RANGED);
     if (equippedWeapon && equippedWeapon->GetTemplate()->SubClass == ITEM_SUBCLASS_WEAPON_THROWN)
+    {
         return "throw";
+    }
 
     return spellName;
 }
@@ -118,7 +130,9 @@ float PullStrategy::GetRange() const
     {
         uint32 const spellId = botAI->GetAiObjectContext()->GetValue<uint32>("spell id", spellName)->Get();
         if (SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId))
+        {
             return bot->GetSpellMaxRangeForTarget(GetTarget(), spellInfo) - CONTACT_DISTANCE;
+        }
     }
 
     return (action == "shoot" ? botAI->GetRange("shoot") : botAI->GetRange("spell")) - CONTACT_DISTANCE;
@@ -133,10 +147,14 @@ bool PullStrategy::CanDoPullAction(Unit* target)
 {
     Player* bot = botAI->GetBot();
     if (!bot || !target)
+    {
         return false;
+    }
 
     if (!target->IsInWorld() || target->GetMapId() != bot->GetMapId())
+    {
         return false;
+    }
 
     return GetPullActionNameFor(target) != "shoot" || botAI->HasUsableAmmo();
 }
@@ -146,7 +164,9 @@ void PullStrategy::RequestPull(Unit* target, bool resetTime)
     SetTarget(target);
     pendingToStart = true;
     if (resetTime)
+    {
         pullStartTime = time(nullptr);
+    }
 }
 
 void PullStrategy::OnPullStarted()
@@ -172,16 +192,22 @@ float PullMultiplier::GetValue(Action* action)
 {
     PullStrategy const* strategy = PullStrategy::Get(botAI);
     if (!strategy || !strategy->HasTarget() || !action)
+    {
         return 1.0f;
+    }
 
     if (!strategy->IsPullPendingToStart() && !strategy->HasPullStarted())
+    {
         return 1.0f;
+    }
 
     std::string const actionName = action->getName();
     if (actionName == "pull my target" || actionName == "pull rti target" || actionName == "reach pull" ||
         actionName == "pull start" || actionName == "pull action" || actionName == "return to pull position" ||
         actionName == "pull end" || actionName == "follow" || actionName == "set facing")
+    {
         return 1.0f;
+    }
 
     // What saves the life of the bot, and the orders of the player. cmangos gives 0.01 here: then they wait for the
     // pull, and are lost when it still has something to do.
@@ -203,17 +229,23 @@ private:
 float MagePullMultiplier::GetValue(Action* action)
 {
     if (!action)
+    {
         return 1.0f;
+    }
 
     PullStrategy const* strategy = PullStrategy::Get(botAI);
     if (!strategy || !strategy->HasTarget())
+    {
         return 1.0f;
+    }
 
     std::string const name = action->getName();
     if (actionName == name || name == "pull action" || name == "pull start" || name == "pull end" ||
         name == "pull my target" || name == "pull rti target" || name == "reach spell" || name == "reach pull" ||
         name == "return to pull position" || name == "follow" || name == "set facing" || name == "change strategy")
+    {
         return 1.0f;
+    }
 
     return PassiveMultiplier::GetValue(action);
 }

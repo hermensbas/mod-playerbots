@@ -118,7 +118,9 @@ public:
           pathObject(pathObject)  // reorder args - whipowill
     {
         if (pathType != (uint8)TravelNodePathType::walk)
+        {
             complete = true;
+        }
     }
 
     TravelNodePath(TravelNodePath* basePath)
@@ -243,8 +245,12 @@ public:
     bool isTransport()
     {
         for (auto const& link : *getLinks())
+        {
             if (link.second->getPathType() == TravelNodePathType::transport)
+            {
                 return true;
+            }
+        }
 
         return false;
     }
@@ -252,8 +258,12 @@ public:
     uint32 getTransportId()
     {
         for (auto const& link : *getLinks())
+        {
             if (link.second->getPathType() == TravelNodePathType::transport)
+            {
                 return link.second->getPathObject();
+            }
+        }
 
         return false;
     }
@@ -262,9 +272,13 @@ public:
     bool IsStopOf(uint32 transportEntry)
     {
         for (auto const& link : *getLinks())
+        {
             if (link.second->getPathType() == TravelNodePathType::transport &&
                 link.second->getPathObject() == transportEntry)
+            {
                 return true;
+            }
+        }
 
         return false;
     }
@@ -278,9 +292,13 @@ public:
     bool isPortal()
     {
         for (auto const& link : *getLinks())
+        {
             if (link.second->getPathType() == TravelNodePathType::portal ||
                 link.second->getPathType() == TravelNodePathType::staticPortal)
+            {
                 return true;
+            }
+        }
 
         return false;
     }
@@ -302,7 +320,9 @@ public:
         {
             paths[node] = path;
             if (isLink)
+            {
                 links[node] = &paths[node];
+            }
 
             return &paths[node];
         }
@@ -320,9 +340,13 @@ public:
         if (this != node)
         {
             if (!hasPathTo(node))
+            {
                 setPathTo(node, TravelNodePath(distance));
+            }
             else
+            {
                 links[node] = &paths[node];
+            }
         }
     }
 
@@ -344,11 +368,17 @@ public:
     bool hasRouteTo(TravelNode* node, bool mapOnly = false)
     {
         if (!mapOnly && routeGroup && node->routeGroup)
+        {
             return routeGroup == node->routeGroup;
+        }
 
         if (routes.empty())
+        {
             for (auto mNode : getNodeMap(false, {}, mapOnly))
+            {
                 routes[mNode] = true;
+            }
+        }
 
         return routes.find(node) != routes.end();
     }
@@ -483,7 +513,9 @@ public:
     void addPath(std::vector<WorldPosition> path, PathNodeType type = PathNodeType::NODE_PATH, uint32 entry = 0)
     {
         for (auto& p : path)
+        {
             fullPath.push_back(PathNodePoint{p, type, entry});
+        }
     }
     void addPath(std::vector<PathNodePoint> newPath)
     {
@@ -517,7 +549,9 @@ public:
     {
         std::vector<WorldPosition> retVec;
         for (auto const& p : fullPath)
+        {
             retVec.push_back(p.point);
+        }
         return retVec;
     }
 
@@ -658,7 +692,9 @@ public:
         for (auto& node : nodes)
         {
             if (node->getName() == sameNode->getName() && node->getPosition() == sameNode->getPosition())
+            {
                 return node;
+            }
         }
 
         return nullptr;

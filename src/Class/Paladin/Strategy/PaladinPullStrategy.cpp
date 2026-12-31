@@ -17,10 +17,14 @@ std::string PaladinPullStrategy::GetPullActionName() const
     }
 
     if (botAI->CanCastSpell("avenger's shield", target))
+    {
         return "avenger's shield";
+    }
 
     if (botAI->CanCastSpell("hand of reckoning", target))
+    {
         return "hand of reckoning";
+    }
 
     return PullStrategy::GetPullActionName();
 }
@@ -28,7 +32,9 @@ std::string PaladinPullStrategy::GetPullActionName() const
 std::string PaladinPullStrategy::GetPreActionName() const
 {
     if (botAI->HasStrategy("prot", BOT_STATE_COMBAT) || botAI->HasStrategy("prot", BOT_STATE_NON_COMBAT))
+    {
         return "";
+    }
 
     return PullStrategy::GetPreActionName();
 }

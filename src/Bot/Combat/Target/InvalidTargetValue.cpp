@@ -16,7 +16,9 @@
 bool InvalidTargetValue::IsLostFromSight(Unit* target)
 {
     if (bot->GetMap()->IsRaid())
+    {
         return !bot->IsWithinLOSInMap(target);
+    }
 
     return !bot->IsWithinDistInMap(target, sPlayerbotAIConfig.SightDistance) &&
            AttackersValue::IsOutOfSight(target, bot);
@@ -26,11 +28,15 @@ bool InvalidTargetValue::Calculate()
 {
     Unit* target = AI_VALUE(Unit*, qualifier);
     if (IsUnavailableCombatTarget(bot, target))
+    {
         return true;
+    }
 
     Unit* enemy = AI_VALUE(Unit*, "enemy player target");
     if (target && enemy && target == enemy && target->IsAlive())
+    {
         return false;
+    }
 
     if (target && qualifier == "current target")
     {

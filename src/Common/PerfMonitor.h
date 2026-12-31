@@ -159,28 +159,36 @@ public:
     PerfMonitorOperation(PerformanceMetric metric, std::string_view name)
     {
         if (PerfMonitor::IsEnabled())
+        {
             Start(metric, name, PerfMonitor::NO_MAP);
+        }
     }
 
     // It only asks for the name when the measurement is on: that makes a copy.
     PerfMonitorOperation(PerformanceMetric metric, AiNamedObject& object, std::string_view detail = {})
     {
         if (PerfMonitor::IsEnabled())
+        {
             StartObject(metric, object, detail);
+        }
     }
 
     // An action, with what asked for it.
     PerfMonitorOperation(AiNamedObject& action, Event& event)
     {
         if (PerfMonitor::IsEnabled())
+        {
             StartAction(action, event);
+        }
     }
 
     // The turn of a bot on this map, or a part of it.
     PerfMonitorOperation(std::string_view name, uint32 mapId)
     {
         if (PerfMonitor::IsEnabled())
+        {
             Start(PERF_MON_TOTAL, name, mapId);
+        }
     }
 
     ~PerfMonitorOperation() { Finish(); }
@@ -192,7 +200,9 @@ public:
     void Finish()
     {
         if (_node)
+        {
             Record();
+        }
     }
 
     void CountBlock();

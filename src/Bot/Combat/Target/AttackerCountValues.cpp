@@ -44,11 +44,15 @@ uint8 AttackerCountValue::Calculate()
     {
         Unit* unit = botAI->GetUnit(guid);
         if (!unit || !unit->IsAlive())
+        {
             continue;
+        }
 
         float distance = bot->GetDistance(unit);
         if (distance <= range)
+        {
             ++count;
+        }
     }
 
     return count;
@@ -66,27 +70,37 @@ uint8 BalancePercentValue::Calculate()
             Player* player = ObjectAccessor::FindPlayer(itr->guid);
             // Who is on another map does not help in this fight.
             if (!botAI->IsSafe(player) || !player->IsAlive())
+            {
                 continue;
+            }
 
             playerLevel += player->GetLevel();
         }
         uint32 memberCount = group->GetMembersCount();
         playerLevel /= memberCount;
         if (memberCount <= 10)
+        {
             playerLevel *= memberCount;
+        }
         else
+        {
             playerLevel *= 10;
+        }
     }
     // As in cmangos: alone too. Else a bot uses its long cooldowns on every single enemy.
     else
+    {
         playerLevel = bot->GetLevel();
+    }
 
     GuidVector v = context->GetValue<GuidVector>("attackers")->Get();
     for (ObjectGuid const guid : v)
     {
         Creature* creature = botAI->GetCreature((guid));
         if (!creature || !creature->IsAlive())
+        {
             continue;
+        }
 
         uint32 level = creature->GetLevel();
 
@@ -110,7 +124,9 @@ uint8 BalancePercentValue::Calculate()
     }
 
     if (!attackerLevel)
+    {
         return 100;
+    }
 
     float percent = playerLevel * 100 / attackerLevel;
     return percent <= 200 ? (uint8)percent : 200;

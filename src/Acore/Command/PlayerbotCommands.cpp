@@ -54,7 +54,9 @@ public:
         Player* player = target.GetConnectedPlayer();
         PlayerbotAI* botAI = player ? PlayerbotsMgr::instance().GetPlayerbotAI(player) : nullptr;
         if (!botAI)
+        {
             handler->SendErrorMessage("{} is not an online bot", target.GetName());
+        }
         return botAI;
     }
 
@@ -64,7 +66,9 @@ public:
     {
         PlayerbotAI* botAI = GetOnlineBotAI(handler, target);
         if (!botAI)
+        {
             return false;
+        }
 
         if (command.empty())
         {
@@ -84,7 +88,9 @@ public:
     {
         PlayerbotAI* botAI = GetOnlineBotAI(handler, target);
         if (!botAI)
+        {
             return false;
+        }
 
         if (command.empty())
         {

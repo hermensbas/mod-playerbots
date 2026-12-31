@@ -28,7 +28,9 @@ bool StartDuelAction::CanChallenge(PlayerbotAI* botAI)
     constexpr uint8 MIN_HEALTH = 90;
     // Not while it does something for its player.
     if (botAI->HasGameClientMaster() && !botAI->GetMaster()->isAFK())
+    {
         return false;
+    }
 
     return bot->GetLevel() >= MIN_LEVEL && bot->IsAlive() && !bot->IsInCombat() && !bot->duel && !bot->IsInFlight() &&
            !bot->InBattleground() && IsDuelArea(bot) &&
@@ -70,12 +72,18 @@ GuidVector StartDuelAction::FindOpponents(PlayerbotAI* botAI, GuidSet const& vis
     AiObjectContext* context = botAI->GetAiObjectContext();
     GuidVector opponents;
     if (!botAI->HasStrategy("start duel", BOT_STATE_NON_COMBAT) || !CanChallenge(botAI))
+    {
         return opponents;
+    }
 
     for (ObjectGuid const& guid : AI_VALUE(GuidVector, "nearest friendly players"))
+    {
         if (Player* player = ObjectAccessor::GetPlayer(*botAI->GetBot(), guid);
             player && !visited.contains(guid) && !player->isMoving() && IsOpponent(botAI, player))
+        {
             opponents.push_back(guid);
+        }
+    }
 
     return opponents;
 }
@@ -93,11 +101,17 @@ bool StartDuelAction::Execute(Event event)
     ObjectGuid const visited = event.getObject();
     std::vector<Player*> opponents;
     for (ObjectGuid const& guid : visited ? GuidVector{visited} : AI_VALUE(GuidVector, "nearest friendly players"))
+    {
         if (Player* player = ObjectAccessor::GetPlayer(*bot, guid); IsOpponentNear(player))
+        {
             opponents.push_back(player);
+        }
+    }
 
     if (opponents.empty())
+    {
         return false;
+    }
 
     Player* opponent = Acore::Containers::SelectRandomContainerElement(opponents);
     LOG_DEBUG("playerbots", "[Duel] {} (level {}) challenges {} (level {})", bot->GetName(), bot->GetLevel(),

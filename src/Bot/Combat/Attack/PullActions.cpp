@@ -28,7 +28,9 @@ constexpr float PULL_RANGE_MARGIN = 3.0f;
 float GetPullReachDistance(Player* bot, Unit* target, PullStrategy const* strategy)
 {
     if (!bot || !target || !strategy)
+    {
         return 0.0f;
+    }
 
     float const combatDistance = bot->GetCombatReach() + target->GetCombatReach();
     return std::max(0.0f, strategy->GetRange() - combatDistance - PULL_RANGE_MARGIN);
@@ -44,7 +46,9 @@ bool PullRequestAction::Execute(Event event)
 {
     PullStrategy* strategy = PullStrategy::Get(botAI);
     if (!strategy)
+    {
         return false;
+    }
 
     // Only tanks have the strategy "pull" by themselves. Others pull after "co +pull".
     Unit* target = GetPullTarget(event);
@@ -99,7 +103,9 @@ Unit* PullMyTargetAction::GetPullTarget(Event event)
 {
     Player* requester = event.getOwner() ? event.getOwner() : GetMaster();
     if (event.GetSource() == "attack anything")
+    {
         return botAI->GetCreature(event.getObject());
+    }
 
     return botAI->IsSafe(requester) ? requester->GetSelectedUnit() : nullptr;
 }
@@ -108,16 +114,22 @@ Unit* PullRtiTargetAction::GetPullTarget(Event /*event*/)
 {
     Unit* rtiTarget = AI_VALUE(Unit*, "rti target");
     if (rtiTarget)
+    {
         return rtiTarget;
+    }
 
     Group* group = bot->GetGroup();
     if (!group)
+    {
         return nullptr;
+    }
 
     std::string const rti = AI_VALUE(std::string, "rti");
     int32 const index = RtiTargetValue::GetRtiIndex(rti);
     if (index < 0)
+    {
         return nullptr;
+    }
 
     ObjectGuid const guid = group->GetTargetIcon(index);
     return guid.IsEmpty() ? nullptr : botAI->GetUnit(guid);
@@ -127,11 +139,15 @@ bool PullStartAction::Execute(Event event)
 {
     PullStrategy* strategy = PullStrategy::Get(botAI);
     if (!strategy)
+    {
         return false;
+    }
 
     Unit* target = strategy->GetTarget();
     if (!target)
+    {
         return false;
+    }
 
     // The pull starts even when the preparation fails (cmangos): a pull that never starts also never ends.
     bool prepared = true;
@@ -139,7 +155,9 @@ bool PullStartAction::Execute(Event event)
     if (!preActionName.empty())
     {
         if (bot->IsMounted())
+        {
             bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
+        }
 
         prepared = botAI->DoSpecificAction(preActionName, event, true);
     }
@@ -167,7 +185,9 @@ Unit* PullAction::GetTarget()
 {
     PullStrategy* strategy = PullStrategy::Get(botAI);
     if (!strategy)
+    {
         return nullptr;
+    }
 
     return strategy->GetTarget();
 }
@@ -177,7 +197,9 @@ std::vector<NextAction> PullAction::getPrerequisites()
     PullStrategy* strategy = PullStrategy::Get(botAI);
     Unit* target = strategy ? strategy->GetTarget() : nullptr;
     if (!strategy || !target)
+    {
         return {};
+    }
 
     return IsWithinPullRange(bot, target, strategy) ? std::vector<NextAction>{}
                                                     : std::vector<NextAction>{NextAction("reach pull", ACTION_MOVE)};
@@ -189,14 +211,20 @@ bool PullAction::Execute(Event event)
 
     PullStrategy* strategy = PullStrategy::Get(botAI);
     if (!strategy)
+    {
         return false;
+    }
 
     Unit* target = strategy->GetTarget();
     if (!target || !target->IsInWorld())
+    {
         return false;
+    }
 
     if (target->IsInCombat())
+    {
         return false;
+    }
 
     if (!IsWithinPullRange(bot, target, strategy))
     {
@@ -206,7 +234,9 @@ bool PullAction::Execute(Event event)
 
     // No spell works on a mount, and the pull blocks the action that gets off it.
     if (bot->IsMounted())
+    {
         bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
+    }
 
     if (bot->isMoving())
     {
@@ -217,7 +247,9 @@ bool PullAction::Execute(Event event)
 
     context->GetValue<Unit*>("current target")->Set(target);
     if (!botAI->DoSpecificAction(strategy->GetPullActionName(), event, true))
+    {
         return false;
+    }
 
     // As in cmangos: the time starts again for the way back.
     strategy->OnPullShot();
@@ -230,12 +262,16 @@ bool PullAction::isPossible()
 
     PullStrategy* strategy = PullStrategy::Get(botAI);
     if (!strategy)
+    {
         return false;
+    }
 
     Unit* target = strategy->GetTarget();
     std::string const spellName = strategy->GetSpellName();
     if (!target || !target->IsInWorld() || target->GetMapId() != bot->GetMapId() || spellName.empty())
+    {
         return false;
+    }
 
     return true;
 }
@@ -244,11 +280,15 @@ void PullAction::InitPullAction()
 {
     PullStrategy* strategy = PullStrategy::Get(botAI);
     if (!strategy)
+    {
         return;
+    }
 
     std::string const spellName = strategy->GetSpellName();
     if (spellName.empty())
+    {
         return;
+    }
 
     spell = spellName;
 
@@ -260,29 +300,39 @@ bool PullEndAction::Execute(Event /*event*/)
 {
     PullStrategy* strategy = PullStrategy::Get(botAI);
     if (!strategy)
+    {
         return false;
+    }
 
     Unit* pullTarget = strategy->GetTarget();
 
     if (!strategy->HasPullStarted() && !strategy->IsPullPendingToStart() && !strategy->HasTarget())
+    {
         return false;
+    }
 
     if (Pet* pet = bot->GetPet())
     {
         Creature* creature = pet->ToCreature();
         if (creature)
+        {
             creature->SetReactState(strategy->GetPetReactState());
+        }
     }
 
     PositionMap& posMap = AI_VALUE(PositionMap&, "position");
     PositionInfo pullPosition = posMap["pull"];
     if (pullPosition.isSet())
+    {
         posMap.erase("pull");
+    }
 
     // A bot alone keeps its target, as in cmangos: when the pull did not hit, it walks to the enemy and fights it.
     // Without a target it would choose the same enemy and start the same pull again.
     if (bot->GetGroup() && pullTarget && context->GetValue<Unit*>("current target")->Get() == pullTarget)
+    {
         context->GetValue<Unit*>("current target")->Set(nullptr);
+    }
 
     strategy->OnPullEnded();
     return true;
@@ -292,7 +342,9 @@ bool ReturnToPullPositionAction::Execute(Event /*event*/)
 {
     PositionInfo pullPosition = AI_VALUE(PositionMap&, "position")["pull"];
     if (!pullPosition.isSet() || pullPosition.mapId != bot->GetMapId())
+    {
         return false;
+    }
 
     return MoveTo(pullPosition.mapId, pullPosition.x, pullPosition.y, pullPosition.z, false, false, false, false,
                   MovementPriority::MOVEMENT_COMBAT, true);
@@ -303,7 +355,9 @@ bool ReturnToPullPositionAction::isUseful()
     PullStrategy* strategy = PullStrategy::Get(botAI);
     Unit* target = strategy ? strategy->GetTarget() : nullptr;
     if (!strategy || !target || !target->IsInCombat())
+    {
         return false;
+    }
 
     PositionInfo pullPosition = AI_VALUE(PositionMap&, "position")["pull"];
     return pullPosition.isSet() && pullPosition.mapId == bot->GetMapId() &&
@@ -315,7 +369,9 @@ bool ReachPullAction::Execute(Event /*event*/)
     Unit* target = GetTarget();
     PullStrategy* strategy = PullStrategy::Get(botAI);
     if (!target || !strategy)
+    {
         return false;
+    }
 
     float const reachDistance = GetPullReachDistance(bot, target, strategy);
     return ReachCombatTo(target, reachDistance);
@@ -324,10 +380,14 @@ bool ReachPullAction::Execute(Event /*event*/)
 bool ReachPullAction::isUseful()
 {
     if (botAI->HasStrategy("stay", botAI->GetState()))
+    {
         return false;
+    }
 
     if (bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL) != nullptr)
+    {
         return false;
+    }
 
     PullStrategy* strategy = PullStrategy::Get(botAI);
     Unit* target = strategy ? strategy->GetTarget() : nullptr;
@@ -338,7 +398,9 @@ Unit* ReachPullAction::GetTarget()
 {
     PullStrategy* strategy = PullStrategy::Get(botAI);
     if (!strategy)
+    {
         return nullptr;
+    }
 
     return strategy->GetTarget();
 }

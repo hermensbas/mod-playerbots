@@ -26,7 +26,9 @@ bool HeroicStrikeTrigger::IsActive()
 {
     uint8 const rage = AI_VALUE2(uint8, "rage", "self target");
     if (AI_VALUE2(uint32, "spell id", "mortal strike") || AI_VALUE2(uint32, "spell id", "bloodthirst"))
+    {
         return rage >= 60;
+    }
 
     // At the end of a fight the rage is for Execute.
     bool const canExecuteSoon = AI_VALUE2(uint32, "spell id", "execute") &&
@@ -37,22 +39,30 @@ bool HeroicStrikeTrigger::IsActive()
 bool VigilanceTrigger::IsActive()
 {
     if (!bot->HasSpell(SPELL_VIGILANCE))
+    {
         return false;
+    }
 
     Group* group = bot->GetGroup();
     if (!group)
+    {
         return false;
+    }
 
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
         if (!botAI->IsSafe(member) || member == bot || !member->IsAlive())
+        {
             continue;
+        }
 
         // The action casts Vigilance on dps, but the trigger fails if any party member has
         // Vigilance from the bot (so the player can have a bot cast Vigilance on any group member).
         if (member->HasAura(SPELL_VIGILANCE, bot->GetGUID()))
+        {
             return false;
+        }
     }
 
     return true;
@@ -61,7 +71,9 @@ bool VigilanceTrigger::IsActive()
 bool ShatteringThrowTrigger::IsActive()
 {
     if (!bot->HasSpell(SPELL_SHATTERING_THROW) || bot->GetSpellHistory()->HasCooldown(SPELL_SHATTERING_THROW))
+    {
         return false;
+    }
 
     GuidVector enemies = AI_VALUE(GuidVector, "possible targets");
 
@@ -69,7 +81,9 @@ bool ShatteringThrowTrigger::IsActive()
     {
         Unit* enemy = botAI->GetUnit(guid);
         if (!enemy || !enemy->IsAlive() || enemy->IsFriendlyTo(bot))
+        {
             continue;
+        }
 
         if (bot->IsWithinDistInMap(enemy, 25.0f) &&
             (enemy->HasAura(SPELL_DIVINE_SHIELD) || enemy->HasAura(SPELL_ICE_BLOCK) || HasHandOfProtection(enemy)))

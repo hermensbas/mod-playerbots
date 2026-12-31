@@ -17,13 +17,19 @@ public:
     bool Check(Unit* unit) override
     {
         if (!unit || !unit->IsAlive() || !unit->IsInWorld() || unit == botAI->GetBot())
+        {
             return false;
+        }
 
         if (unit->GetMapId() != botAI->GetBot()->GetMapId())
+        {
             return false;
+        }
 
         if (!botAI->GetBot()->IsWithinLOSInMap(unit))
+        {
             return false;
+        }
 
         return botAI->IsMovementImpaired(unit) && !botAI->HasAnyAuraOf(unit, "stealth", "prowl", nullptr);
     }
@@ -33,7 +39,9 @@ Unit* PartyMemberSnaredTargetValue::Calculate()
 {
     Group* group = bot->GetGroup();
     if (!group)
+    {
         return nullptr;
+    }
 
     PartyMemberSnaredTargetPredicate predicate(botAI);
     Player* bestTarget = nullptr;
@@ -43,10 +51,14 @@ Unit* PartyMemberSnaredTargetValue::Calculate()
     {
         Player* member = gref->GetSource();
         if (!member)
+        {
             continue;
+        }
 
         if (!predicate.Check(member))
+        {
             continue;
+        }
 
         float const distanceSq = bot->GetExactDist2dSq(member->GetPositionX(), member->GetPositionY());
         if (distanceSq < closestDistanceSq)

@@ -16,10 +16,14 @@ bool RepairAllAction::Execute(Event /*event*/)
     {
         Creature* unit = bot->GetNPCIfCanInteractWith(guid, UNIT_NPC_FLAG_REPAIR);
         if (!unit)
+        {
             continue;
+        }
 
         if (bot->HasUnitState(UNIT_STATE_DIED))
+        {
             bot->RemoveAurasByType(SPELL_AURA_FEIGN_DEATH);
+        }
 
         bot->SetFacingToObject(unit);
         float discountMod = bot->GetReputationPriceDiscount(unit);
@@ -33,7 +37,9 @@ bool RepairAllAction::Execute(Event /*event*/)
         // The weapons first, in case the money is not enough for everything.
         uint32 totalCost = 0;
         for (uint8 const slot : {EQUIPMENT_SLOT_MAINHAND, EQUIPMENT_SLOT_RANGED, EQUIPMENT_SLOT_OFFHAND})
+        {
             totalCost += bot->DurabilityRepair((INVENTORY_SLOT_BAG_0 << 8) | slot, true, discountMod, false);
+        }
 
         totalCost += bot->DurabilityRepairAll(true, discountMod, false);
 

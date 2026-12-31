@@ -97,11 +97,15 @@ public:
     {
         constexpr uint32 SPELL_INVISIBILITY_FADING = 66;
         if (!bot->HasAura(SPELL_INVISIBILITY_FADING))
+        {
             return 1.0f;
+        }
 
         if (dynamic_cast<UseItemAction*>(action) || dynamic_cast<UseTrinketAction*>(action) ||
             dynamic_cast<UseCombatItemAction*>(action))
+        {
             return 0.0f;
+        }
 
         CastSpellAction* cast = dynamic_cast<CastSpellAction*>(action);
         return !cast || cast->getSpell() == "ice block" ? 1.0f : 0.0f;
@@ -137,17 +141,29 @@ void GenericMageStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     // Mana Threshold Triggers
     Player* bot = botAI->GetBot();
     if (bot->HasSpell(SPELL_CONJURE_MANA_SAPPHIRE))
+    {
         triggers.push_back(new TriggerNode("high mana", {NextAction("use mana sapphire", 90.0f)}));
+    }
     else if (bot->HasSpell(SPELL_CONJURE_MANA_EMERALD))
+    {
         triggers.push_back(new TriggerNode("high mana", {NextAction("use mana emerald", 90.0f)}));
+    }
     else if (bot->HasSpell(SPELL_CONJURE_MANA_RUBY))
+    {
         triggers.push_back(new TriggerNode("high mana", {NextAction("use mana ruby", 90.0f)}));
+    }
     else if (bot->HasSpell(SPELL_CONJURE_MANA_CITRINE))
+    {
         triggers.push_back(new TriggerNode("high mana", {NextAction("use mana citrine", 90.0f)}));
+    }
     else if (bot->HasSpell(SPELL_CONJURE_MANA_JADE))
+    {
         triggers.push_back(new TriggerNode("high mana", {NextAction("use mana jade", 90.0f)}));
+    }
     else if (bot->HasSpell(SPELL_CONJURE_MANA_AGATE))
+    {
         triggers.push_back(new TriggerNode("high mana", {NextAction("use mana agate", 90.0f)}));
+    }
 
     triggers.push_back(new TriggerNode("low mana", {NextAction("evocation", 90.0f)}));
 

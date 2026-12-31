@@ -84,10 +84,13 @@ void UnholyDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     // Scourge Strike needs a frost and an unholy rune. Without it the other strikes use them up.
     if (botAI->HasSpell("scourge strike"))
+    {
         triggers.push_back(new TriggerNode(
             "death and decay cooldown",
             {NextAction("scourge strike", ACTION_NORMAL + 4), NextAction("blood strike", ACTION_DEFAULT + 0.6f)}));
+    }
     else
+    {
         triggers.push_back(
             new TriggerNode("death and decay cooldown", {
                                                             NextAction("ghoul frenzy", ACTION_DEFAULT + 0.9f),
@@ -95,6 +98,7 @@ void UnholyDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
                                                             NextAction("blood strike", ACTION_DEFAULT + 0.6f),
                                                             NextAction("plague strike", ACTION_DEFAULT + 0.5f),
                                                         }));
+    }
 
     triggers.push_back(
         new TriggerNode("dd cd and no desolation", {NextAction("blood strike", ACTION_DEFAULT + 0.75f)}));

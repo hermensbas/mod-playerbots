@@ -15,14 +15,18 @@ bool CustomStrategyEditAction::Execute(Event event)
     std::string text = event.getParam();
     size_t pos = text.find(" ");
     if (pos == std::string::npos)
+    {
         return PrintHelp();
+    }
 
     std::string const name = text.substr(0, pos);
     text = text.substr(pos + 1);
 
     pos = text.find(" ");
     if (pos == std::string::npos)
+    {
         pos = text.size();
+    }
 
     std::string const idx = text.substr(0, pos);
     text = pos >= text.size() ? "" : text.substr(pos + 1);

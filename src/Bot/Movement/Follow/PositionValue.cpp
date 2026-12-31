@@ -23,9 +23,13 @@ std::string const PositionValue::Save()
         if (pos.isSet())
         {
             if (!first)
+            {
                 out << "^";
+            }
             else
+            {
                 first = false;
+            }
 
             out << name << "=" << pos.x << "," << pos.y << "," << pos.z << "," << pos.mapId;
         }
@@ -43,13 +47,17 @@ bool PositionValue::Load(std::string const text)
     {
         std::vector<std::string> s1 = split(*i, '=');
         if (s1.size() != 2)
+        {
             continue;
+        }
 
         std::string const name = s1[0];
 
         std::vector<std::string> s2 = split(s1[1], ',');
         if (s2.size() != 4)
+        {
             continue;
+        }
 
         double x = atof(s2[0].c_str());
         double y = atof(s2[1].c_str());

@@ -41,7 +41,9 @@ public:
     bool Visit(Item* item) override
     {
         if (!Accept(item->GetTemplate()))
+        {
             return true;
+        }
 
         result.push_back(item);
         return true;
@@ -98,10 +100,14 @@ public:
     bool Visit(Item* item) override
     {
         if (item->GetTemplate()->Quality != quality)
+        {
             return true;
+        }
 
         if (result.size() >= (size_t)count)
+        {
             return false;
+        }
 
         result.push_back(item);
         return true;
@@ -123,7 +129,9 @@ public:
     bool Visit(Item* item) override
     {
         if (item->IsSoulBound())
+        {
             return true;
+        }
 
         return FindItemsByQualityVisitor::Visit(item);
     }
@@ -140,18 +148,26 @@ public:
     bool Visit(Item* item) override
     {
         if (item->IsSoulBound())
+        {
             return true;
+        }
 
         // Some gray junk (e.g. "NPC Equip", deprecated items) is flagged as trade goods in
         // Blizzard data; a category match should not pick it up. Use "gray" for those instead.
         if (item->GetTemplate()->Quality == ITEM_QUALITY_POOR)
+        {
             return true;
+        }
 
         if (item->GetTemplate()->Class != itemClass || item->GetTemplate()->SubClass != itemSubClass)
+        {
             return true;
+        }
 
         if (result.size() >= (size_t)count)
+        {
             return false;
+        }
 
         result.push_back(item);
         return true;
@@ -178,11 +194,15 @@ public:
     bool Visit(Item* item) override
     {
         if (item->IsSoulBound())
+        {
             return true;
+        }
 
         ItemTemplate const* proto = item->GetTemplate();
         if (proto->Class != ITEM_CLASS_TRADE_GOODS || proto->Quality == ITEM_QUALITY_POOR)
+        {
             return true;
+        }
 
         switch (proto->SubClass)
         {
@@ -199,7 +219,9 @@ public:
         }
 
         if (result.size() >= (size_t)count)
+        {
             return false;
+        }
 
         result.push_back(item);
         return true;
@@ -220,7 +242,9 @@ public:
     bool Visit(Item* item) override
     {
         if (item->GetTemplate()->ItemId == itemId)
+        {
             count += item->GetCount();
+        }
 
         return true;
     }
@@ -241,7 +265,9 @@ public:
     {
         ItemTemplate const* proto = item->GetTemplate();
         if (proto && proto->Name1.c_str() && strstri(proto->Name1.c_str(), name.c_str()))
+        {
             count += item->GetCount();
+        }
 
         return true;
     }
@@ -298,7 +324,9 @@ public:
         uint32 id = item->GetTemplate()->ItemId;
 
         if (items.find(id) == items.end())
+        {
             items[id] = 0;
+        }
 
         items[id] += item->GetCount();
         return true;
@@ -325,7 +353,9 @@ public:
     ItemCountByQuality() : IterateItemsVisitor()
     {
         for (uint32 i = 0; i < MAX_ITEM_QUALITY; ++i)
+        {
             count[i] = 0;
+        }
     }
 
     bool Visit(Item* item) override
@@ -407,10 +437,14 @@ public:
             }
 
             if (!subClass)
+            {
                 return false;
+            }
 
             if (proto->SubClass == subClass)
+            {
                 return true;
+            }
         }
 
         return false;
@@ -457,7 +491,9 @@ public:
         if (proto->Class == ITEM_CLASS_RECIPE)
         {
             if (skill == SKILL_NONE)
+            {
                 return true;
+            }
 
             switch (proto->SubClass)
             {

@@ -42,13 +42,19 @@ public:
     {
         ItemTemplate const* proto = item->GetTemplate();
         if (proto->Quality > maxQuality || action->IsKept(proto->ItemId))
+        {
             return true;
+        }
 
         if (IsProfessionTool(proto))
+        {
             return true;
+        }
 
         if (!allClasses && proto->Quality > ITEM_QUALITY_POOR && !IsEquipment(proto))
+        {
             return true;
+        }
 
         return SellItemsVisitor::Visit(item);
     }
@@ -62,10 +68,14 @@ private:
     static bool IsProfessionTool(ItemTemplate const* proto)
     {
         if (proto->Class != ITEM_CLASS_WEAPON)
+        {
             return false;
+        }
 
         if (proto->SubClass == ITEM_SUBCLASS_WEAPON_MISC || proto->SubClass == ITEM_SUBCLASS_WEAPON_FISHING_POLE)
+        {
             return true;
+        }
 
         return proto->TotemCategory != 0;
     }
@@ -90,7 +100,9 @@ public:
         ItemUsage usage = context->GetValue<ItemUsage>("item usage", item->GetEntry())->Get();
         if (usage != ITEM_USAGE_VENDOR && (usage != ITEM_USAGE_AH || !isForAuctionToo) &&
             (usage != ITEM_USAGE_BANK || !context->GetValue<bool>("bank full")->Get()))
+        {
             return true;
+        }
 
         return SellItemsVisitor::Visit(item);
     }
@@ -159,7 +171,9 @@ bool SellAction::Execute(Event event)
     }
 
     for (Item* item : items)
+    {
         Sell(item, true);
+    }
 
     return true;
 }
@@ -182,12 +196,16 @@ uint32 SellAction::GetQuestItemRequirement(uint32 itemId)
     {
         Quest const* quest = questPair.first;
         if (!quest)
+        {
             continue;
+        }
 
         for (uint8 i = 0; i < QUEST_ITEM_OBJECTIVES_COUNT; i++)
         {
             if (quest->RequiredItemId[i] == itemId)
+            {
                 maxRequirement = std::max(maxRequirement, quest->RequiredItemCount[i]);
+            }
         }
     }
 
@@ -197,7 +215,9 @@ uint32 SellAction::GetQuestItemRequirement(uint32 itemId)
 void SellAction::Sell(Item* item, bool force)
 {
     if (!item)
+    {
         return;
+    }
 
     std::ostringstream out;
     uint32 itemId = item->GetEntry();
@@ -212,7 +232,9 @@ void SellAction::Sell(Item* item, bool force)
         // stacks, so the sell stop point is consistent regardless of bag stack order.
         bool lowBagSpace = context->GetValue<uint8>("bag space")->Get() > 50;
         if (ItemUsageValue(botAI).IsItemNeededForUsefullSpell(proto, lowBagSpace))
+        {
             keepRequirement = std::max(keepRequirement, 2u * proto->GetMaxStackSize());
+        }
     }
 
     uint32 countToSell = item->GetCount();
@@ -224,12 +246,16 @@ void SellAction::Sell(Item* item, bool force)
         uint32 totalCount = countVisitor.GetCount();
 
         if (totalCount <= keepRequirement)
+        {
             return;
+        }
 
         // Sell only the excess, keeping the required amount in the stack.
         uint32 excessCount = totalCount - keepRequirement;
         if (item->GetCount() > excessCount)
+        {
             countToSell = excessCount;
+        }
     }
 
     GuidVector vendors = botAI->GetAiObjectContext()->GetValue<GuidVector>("nearest npcs")->Get();
@@ -238,7 +264,9 @@ void SellAction::Sell(Item* item, bool force)
     {
         Creature* pCreature = bot->GetNPCIfCanInteractWith(vendorguid, UNIT_NPC_FLAG_VENDOR);
         if (!pCreature)
+        {
             continue;
+        }
 
         ObjectGuid itemguid = item->GetGUID();
 
@@ -258,7 +286,9 @@ void SellAction::Sell(Item* item, bool force)
 
         out << "Selling " << chat->FormatItem(proto);
         if (keepRequirement > 0)
+        {
             out << " (keeping " << keepRequirement << ")";
+        }
         botAI->TellMaster(out);
 
         bot->PlayDistanceSound(120);

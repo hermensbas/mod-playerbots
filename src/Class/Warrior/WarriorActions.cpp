@@ -27,17 +27,25 @@ bool CastDeathWishAction::isUseful()
 bool CastBerserkerRageAction::isPossible()
 {
     if (botAI->IsInVehicle() && !botAI->IsInVehicle(false, false, true))
+    {
         return false;
+    }
 
     uint32 spellId = AI_VALUE2(uint32, "spell id", spell);
     if (!spellId)
+    {
         return false;
+    }
 
     if (!bot->HasSpell(spellId))
+    {
         return false;
+    }
 
     if (bot->GetSpellHistory()->HasCooldown(spellId))
+    {
         return false;
+    }
 
     return true;
 }
@@ -65,12 +73,16 @@ bool CastSunderArmorAction::isUseful()
 {
     // cmangos: a player does not live long enough for five of them. A tank uses one, the others none.
     if (Unit* target = GetTarget(); target && target->IsPlayer())
+    {
         return PlayerbotAI::IsTank(bot, false) && !botAI->HasAura("sunder armor", target) &&
                !botAI->HasAura("expose armor", target);
+    }
 
     Group* group = bot->GetGroup();
     if (!group)
+    {
         return false;
+    }
 
     if (!PlayerbotAI::IsTank(bot, false))
     {
@@ -83,7 +95,9 @@ bool CastSunderArmorAction::isUseful()
             }
 
             if (member->getClass() == CLASS_WARRIOR && PlayerbotAI::IsTank(member, false))
+            {
                 return false;
+            }
         }
     }
 
@@ -95,7 +109,9 @@ Unit* CastVigilanceAction::GetTarget()
 {
     Group* group = bot->GetGroup();
     if (!group)
+    {
         return nullptr;
+    }
 
     Player* vigilanceTarget = nullptr;
     uint32 highestGearScore = 0;
@@ -104,15 +120,21 @@ Unit* CastVigilanceAction::GetTarget()
     {
         Player* member = ref->GetSource();
         if (!botAI->IsSafe(member) || member == bot || !member->IsAlive())
+        {
             continue;
+        }
 
         // Same as trigger: early return if the bot's own Vigilance is already applied to a member.
         if (member->HasAura(SPELL_VIGILANCE, bot->GetGUID()))
+        {
             return nullptr;
+        }
 
         // A valid target must not have Vigilance from any source, not just the bot...
         if (member->HasAura(SPELL_VIGILANCE))
+        {
             continue;
+        }
 
         // And it must be in range and be a dps.
         if (!PlayerbotAI::IsDps(member) || bot->GetDistance(member) > sPlayerbotAIConfig.SpellDistance)
@@ -146,7 +168,9 @@ bool CastRetaliationAction::isUseful()
     {
         Unit* attacker = botAI->GetUnit(guid);
         if (!attacker || !attacker->IsAlive() || attacker->GetVictim() != bot)
+        {
             continue;
+        }
 
         // Check if the attacker is melee-based using unit_class
         if (attacker->IsCreature())
@@ -169,7 +193,9 @@ bool CastRetaliationAction::isUseful()
 
         // Early exit if we already have enough melee attackers
         if (meleeAttackers >= 2)
+        {
             break;
+        }
     }
 
     // Only cast Retaliation if there are at least 2 melee attackers
@@ -184,7 +210,9 @@ Unit* CastShatteringThrowAction::GetTarget()
     {
         Unit* enemy = botAI->GetUnit(guid);
         if (!enemy || !enemy->IsAlive() || enemy->IsFriendlyTo(bot))
+        {
             continue;
+        }
 
         if (bot->IsWithinDistInMap(enemy, 25.0f) &&
             (enemy->HasAura(SPELL_DIVINE_SHIELD) || enemy->HasAura(SPELL_ICE_BLOCK) || HasHandOfProtection(enemy)))
@@ -200,7 +228,9 @@ bool CastShatteringThrowAction::Execute(Event /*event*/)
 {
     Unit* target = GetTarget();
     if (!target)
+    {
         return false;
+    }
 
     return botAI->CastSpell("shattering throw", target);
 }
@@ -208,7 +238,9 @@ bool CastShatteringThrowAction::Execute(Event /*event*/)
 bool CastShatteringThrowAction::isUseful()
 {
     if (!bot->HasSpell(SPELL_SHATTERING_THROW) || bot->GetSpellHistory()->HasCooldown(SPELL_SHATTERING_THROW))
+    {
         return false;
+    }
 
     GuidVector enemies = AI_VALUE(GuidVector, "possible targets");
 
@@ -216,7 +248,9 @@ bool CastShatteringThrowAction::isUseful()
     {
         Unit* enemy = botAI->GetUnit(guid);
         if (!enemy || !enemy->IsAlive() || enemy->IsFriendlyTo(bot))
+        {
             continue;
+        }
 
         if (bot->IsWithinDistInMap(enemy, 25.0f) &&
             (enemy->HasAura(SPELL_DIVINE_SHIELD) || enemy->HasAura(SPELL_ICE_BLOCK) || HasHandOfProtection(enemy)))
@@ -232,15 +266,21 @@ bool CastShatteringThrowAction::isPossible()
 {
     Unit* target = GetTarget();
     if (!target)
+    {
         return false;
+    }
 
     // Range check: Shattering Throw is 30 yards
     if (!bot->IsWithinDistInMap(target, 30.0f))
+    {
         return false;
+    }
 
     // Check line of sight
     if (!bot->IsWithinLOSInMap(target))
+    {
         return false;
+    }
 
     // If the minimal checks above pass, simply return true.
     return true;

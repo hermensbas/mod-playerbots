@@ -12,13 +12,21 @@ uint8 AoeHealValue::Calculate()
 {
     float maxHealth = 0;
     if (qualifier == "low")
+    {
         maxHealth = sPlayerbotAIConfig.LowHealth;
+    }
     else if (qualifier == "medium")
+    {
         maxHealth = sPlayerbotAIConfig.MediumHealth;
+    }
     else if (qualifier == "critical")
+    {
         maxHealth = sPlayerbotAIConfig.CriticalHealth;
+    }
     else if (qualifier == "almost full")
+    {
         maxHealth = sPlayerbotAIConfig.AlmostFullHealth;
+    }
 
     return CountHurt(botAI, maxHealth, sPlayerbotAIConfig.SightDistance);
 }
@@ -28,7 +36,9 @@ uint8 AoeHealValue::CountHurt(PlayerbotAI* botAI, float maxHealth, float range, 
     Player* bot = botAI->GetBot();
     Group* group = bot->GetGroup();
     if (!group)
+    {
         return 0;
+    }
 
     uint8 count = 0;
     Group::MemberSlotList const& groupSlot = group->GetMemberSlots();
@@ -36,14 +46,20 @@ uint8 AoeHealValue::CountHurt(PlayerbotAI* botAI, float maxHealth, float range, 
     {
         Player* player = ObjectAccessor::FindPlayer(itr->guid);
         if (!botAI->IsSafe(player) || !player->IsAlive())
+        {
             continue;
+        }
 
         if (player->GetDistance(bot) >= range || (isOwnSubgroupOnly && !bot->IsInSameGroupWith(player)))
+        {
             continue;
+        }
 
         float percent = (static_cast<float>(player->GetHealth()) / player->GetMaxHealth()) * 100;
         if (percent <= maxHealth)
+        {
             ++count;
+        }
     }
 
     return count;

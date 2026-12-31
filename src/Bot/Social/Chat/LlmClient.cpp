@@ -60,7 +60,9 @@ public:
         _request.set(http::field::accept, "application/json");
         _request.set(http::field::connection, "close");
         if (!settings.apiKey.empty())
+        {
             _request.set(http::field::authorization, "Bearer " + settings.apiKey);
+        }
 
         _request.body() = std::move(question.json);
         _request.prepare_payload();
@@ -78,7 +80,9 @@ public:
             [self = shared_from_this()](Error error, asio::ip::tcp::resolver::results_type const& addresses)
             {
                 if (!self->HasFailed(error, "no address"))
+                {
                     self->Connect(addresses);
+                }
             });
     }
 
@@ -94,12 +98,18 @@ private:
             [self = shared_from_this()](Error error, asio::ip::tcp::endpoint const& /*address*/)
             {
                 if (self->HasFailed(error, "no connection"))
+                {
                     return;
+                }
 
                 if (self->_endpoint.isHttps)
+                {
                     self->Handshake();
+                }
                 else
+                {
                     self->Send(self->_stream.next_layer());
+                }
             });
     }
 
@@ -109,13 +119,17 @@ private:
         SSL_set_tlsext_host_name(_stream.native_handle(), _endpoint.host.c_str());
         _stream.set_verify_mode(_verifyCertificate ? asio::ssl::verify_peer : asio::ssl::verify_none);
         if (_verifyCertificate)
+        {
             _stream.set_verify_callback(asio::ssl::host_name_verification(_endpoint.host));
+        }
 
         _stream.async_handshake(asio::ssl::stream_base::client,
                                 [self = shared_from_this()](Error error)
                                 {
                                     if (!self->HasFailed(error, "no safe connection"))
+                                    {
                                         self->Send(self->_stream);
+                                    }
                                 });
     }
 
@@ -126,7 +140,9 @@ private:
                           [self = shared_from_this(), &stream](Error error, std::size_t /*size*/)
                           {
                               if (!self->HasFailed(error, "the question was not sent"))
+                              {
                                   self->Receive(stream);
+                              }
                           });
     }
 
@@ -137,7 +153,9 @@ private:
                          [self = shared_from_this()](Error error, std::size_t /*size*/)
                          {
                              if (!self->HasFailed(error, "no answer"))
+                             {
                                  self->Finish();
+                             }
                          });
     }
 
@@ -151,7 +169,9 @@ private:
             LOG_ERROR("playerbots", "Playerbots.LLM: the server refuses the question: {}", answer.raw.substr(0, 500));
         }
         else
+        {
             answer.messages = LlmText::GetMessages(answer.raw, _patterns);
+        }
 
         _answer.set_value(std::move(answer));
     }
@@ -159,7 +179,9 @@ private:
     bool HasFailed(Error error, char const* what)
     {
         if (!error)
+        {
             return false;
+        }
 
         LlmAnswer answer;
         answer.raw = std::string(what) + ": " + error.message();
@@ -199,14 +221,20 @@ public:
         LlmSettings const& settings = sPlayerbotAIConfig.Llm;
         std::promise<LlmAnswer> promise;
         if (!settings.endpoint)
+        {
             return GiveNoAnswer(std::move(promise), "Playerbots.LLM.ApiEndpoint is wrong");
+        }
 
         std::lock_guard<std::mutex> const guard(_lock);
         if (_isStopped)
+        {
             return GiveNoAnswer(std::move(promise), "the server stops");
+        }
 
         if (_running >= settings.maxRequests)
+        {
             return GiveNoAnswer(std::move(promise), "too many questions at the same time");
+        }
 
         if (!_thread.joinable())
         {
@@ -231,7 +259,9 @@ public:
 
         _context.stop();
         if (_thread.joinable())
+        {
             _thread.join();
+        }
     }
 
 private:

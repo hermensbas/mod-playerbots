@@ -15,11 +15,15 @@ bool TradeStatusExtendedAction::Execute(Event event)
 {
     Player* trader = bot->GetTrader();
     if (!botAI->IsSafe(trader))
+    {
         return false;
+    }
 
     TradeData* tradeData = trader->GetTradeData();
     if (!tradeData)
+    {
         return false;
+    }
 
     WorldPacket p(event.getPacket());
     p.rpos(0);
@@ -39,7 +43,9 @@ bool TradeStatusExtendedAction::Execute(Event event)
         p >> tradeSlot;
 
         if (tradeSlot >= TRADE_SLOT_COUNT)
+        {
             break;  // End of packet
+        }
 
         uint32 itemId, displayId, count, wrapped, lockId;
         uint64 giftCreator, creator;

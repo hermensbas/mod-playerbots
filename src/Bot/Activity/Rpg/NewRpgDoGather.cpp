@@ -34,14 +34,18 @@ void NewRpgDoGatherAction::ClearLootTargetForNode(ObjectGuid::LowType spawnId)
 {
     LootObject lootTarget = AI_VALUE(LootObject, "loot target");
     if (!lootTarget.guid.IsGameObject())
+    {
         return;
+    }
 
     // GO instance guids are map-generated and do NOT equal spawn ids -
     // resolve the object and compare its spawn id. An unresolvable target
     // (despawned) is dead weight either way: release it too.
     GameObject* go = botAI->GetGameObject(lootTarget.guid);
     if (go && go->GetSpawnId() != spawnId)
+    {
         return;
+    }
 
     context->GetValue<LootObject>("loot target")->Set(LootObject());
 }
@@ -50,7 +54,9 @@ void NewRpgDoGatherAction::AbandonNode(NewRpgInfo::DoGather& data, bool markVisi
 {
     ClearLootTargetForNode(data.nodeSpawnId);
     if (markVisited)
+    {
         data.visited.insert(data.nodeSpawnId);
+    }
     data.nodeSpawnId = 0;
     data.lastReach = 0;
 }
@@ -60,14 +66,18 @@ bool NewRpgDoGatherAction::Execute(Event /*event*/)
     NewRpgInfo& info = botAI->rpgInfo;
     auto* dataPtr = std::get_if<NewRpgInfo::DoGather>(&info.data);
     if (!dataPtr)
+    {
         return false;
+    }
     auto& data = *dataPtr;
 
     // A dead bot can't interact with nodes: standing on them just burns the
     // timeout and wrongly writes live nodes into `visited`. Leave the state
     // untouched and resume after revive.
     if (!bot->IsAlive())
+    {
         return false;
+    }
 
     // (Nearly) full bags: the loot pipeline refuses to store new items
     // above this fill level (see StoreLootAction), so every harvest would
@@ -83,7 +93,9 @@ bool NewRpgDoGatherAction::Execute(Event /*event*/)
     {
         constexpr float ARRIVAL_RANGE = 10.0f;
         if (bot->GetMapId() != data.place.GetMapId() || bot->GetExactDist2d(data.place) > ARRIVAL_RANGE)
+        {
             return MoveFarTo(data.place);
+        }
 
         data.isThere = true;
         // The time on the way does not count for the work.
@@ -101,12 +113,14 @@ bool NewRpgDoGatherAction::Execute(Event /*event*/)
 
     // Enough for the guild.
     if (data.isForGuild)
+    {
         if (GuildOrderPtr const order = AI_VALUE(GuildOrderPtr, "guild order");
             !order || GuildOrderHelpers::IsDone(bot, *order))
         {
             info.ChangeToIdle();
             return true;
         }
+    }
 
     // Teleported/summoned away mid-route: drop the target and reselect.
     // Checked before anything that uses data.nodePos, which holds
@@ -119,7 +133,9 @@ bool NewRpgDoGatherAction::Execute(Event /*event*/)
 
     bool runPeriodicChecks = !data.lastPassiveCheck || GetMSTimeDiffToNow(data.lastPassiveCheck) > passiveCheckInterval;
     if (runPeriodicChecks)
+    {
         data.lastPassiveCheck = getMSTime();
+    }
 
     // Periodically drop a target that is verifiably empty (grid loaded, no
     // live object) instead of walking all the way to it. Deliberately NOT
@@ -188,7 +204,9 @@ bool NewRpgDoGatherAction::Execute(Event /*event*/)
         GatherNodeSpawn const* node =
             sGatherNodeMgr.GetNearestLiveNode(bot, data.visited, nodeSwitchDistance, data.entries);
         if (!node)
+        {
             node = sGatherNodeMgr.GetNextNode(bot, data.visited, data.entries);
+        }
         if (!node || !NewRpgHelpers::IsInReachOfPlayer(botAI, node->pos))
         {
             // nothing (left) to gather in this zone, or near the player that the bot follows
@@ -204,7 +222,9 @@ bool NewRpgDoGatherAction::Execute(Event /*event*/)
     // 10yd keeps the bot inside lootDistance (default 15) so the loot
     // pipeline's "loot available" trigger can fire on the node.
     if (bot->GetExactDist(data.nodePos) > 10.0f)
+    {
         return MoveFarTo(data.nodePos);
+    }
 
     if (!data.lastReach)
     {
@@ -226,7 +246,9 @@ bool NewRpgDoGatherAction::Execute(Event /*event*/)
     // A harvest cast is already underway - do nothing that could clobber
     // it (movement cancels the cast).
     if (bot->GetCurrentSpell(CURRENT_GENERIC_SPELL) || bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL))
+    {
         return false;
+    }
 
     // Write-off cases that do go into `visited` (this bot can't harvest
     // the node, now or later this session):
@@ -255,7 +277,9 @@ bool NewRpgDoGatherAction::Execute(Event /*event*/)
     bool keepCurrent = !currentTarget.IsEmpty() && currentTarget.IsLootPossible(bot) &&
                        AI_VALUE2(float, "distance", "loot target") <= botAI->GetRange("loot");
     if (currentTarget.guid != go->GetGUID() && !keepCurrent)
+    {
         context->GetValue<LootObject>("loot target")->Set(LootObject(bot, go->GetGUID()));
+    }
 
     // Drive the close approach ourselves when out of interaction range. The
     // loot pipeline's own move-to-loot can't: it is gated on IsLootPossible
@@ -269,7 +293,9 @@ bool NewRpgDoGatherAction::Execute(Event /*event*/)
     if (!lootObj.IsLootPossible(bot) || bot->GetDistance(go) > INTERACTION_DISTANCE - 2.0f)
     {
         if (bot->isMoving())
+        {
             return false;
+        }
         return MoveTo(bot->GetMapId(), data.nodePos.GetPositionX(), data.nodePos.GetPositionY(),
                       data.nodePos.GetPositionZ(), false, false, false, false);
     }

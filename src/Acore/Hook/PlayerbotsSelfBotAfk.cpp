@@ -24,11 +24,15 @@ public:
     bool CanPacketReceive(WorldSession* session, WorldPacket const& packet) override
     {
         if (packet.GetOpcode() != CMSG_LOGOUT_REQUEST)
+        {
             return true;
+        }
 
         Player* player = session ? session->GetPlayer() : nullptr;
         if (!player || !IsSelfBot(player) || !player->isAFK())
+        {
             return true;
+        }
 
         LOG_DEBUG("playerbots", "SelfBot {} stays in world: refused the AFK logout", player->GetName());
 

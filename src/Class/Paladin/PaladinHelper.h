@@ -25,12 +25,16 @@ static constexpr uint32 HOLY_SHIELD_REFRESH_MS = 2000;
 inline bool HasHandFromCaster(Unit* target, Unit* caster, std::initializer_list<uint32> spellIds)
 {
     if (!target || !caster)
+    {
         return false;
+    }
 
     for (uint32 spellId : spellIds)
     {
         if (target->HasAura(spellId, caster->GetGUID()))
+        {
             return true;
+        }
     }
 
     return false;
@@ -47,7 +51,9 @@ inline bool HasAnyPaladinHandFromCaster(Unit* target, Unit* caster)
 inline void DropRighteousFury(Player* bot)
 {
     if (!PlayerbotAI::IsTank(bot, true))
+    {
         bot->RemoveAurasDueToSpell(SPELL_RIGHTEOUS_FURY);
+    }
 }
 }
 

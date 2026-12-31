@@ -28,7 +28,9 @@ PassiveMultiplier::PassiveMultiplier(PlayerbotAI* botAI) : Multiplier(botAI, "pa
 float PassiveMultiplier::GetValue(Action* action)
 {
     if (!action)
+    {
         return 1.0f;
+    }
 
     std::string const name = action->getName();
 
@@ -36,7 +38,9 @@ float PassiveMultiplier::GetValue(Action* action)
                            std::ranges::any_of(ALLOWED_PARTS, [&name](std::string_view part)
                                                { return name.find(part) != std::string::npos; });
     if (isAllowed)
+    {
         return 1.0f;
+    }
 
     // From cmangos: what takes no time goes on the run too.
     CastSpellAction* cast = dynamic_cast<CastSpellAction*>(action);

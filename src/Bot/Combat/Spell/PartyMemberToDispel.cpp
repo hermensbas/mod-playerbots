@@ -32,21 +32,29 @@ public:
     bool Check(Unit* unit) override
     {
         if (!unit->IsAlive())
+        {
             return false;
+        }
 
         // From cmangos: not for a demon, a ghoul or an elemental.
         if (unit->IsPet() && unit->ToPet()->getPetType() == SUMMON_PET)
+        {
             return false;
+        }
 
         if (_isOnlyForHeld && !unit->HasUnitState(UNIT_STATE_CONTROLLED) && !unit->HasRootAura())
+        {
             return false;
+        }
 
         if (_range)
         {
             Player* bot = botAI->GetBot();
             float const maxRange = bot->IsHostileTo(unit) ? _range->Hostile : _range->Friendly;
             if (!bot->IsWithinCombatRange(unit, maxRange))
+            {
                 return false;
+            }
         }
 
         return botAI->HasAuraToDispel(unit, _dispelType);
@@ -70,8 +78,10 @@ Unit* PartyMemberToDispel::Calculate()
     {
         uint32 const spellId = AI_VALUE2(uint32, "spell id", qualifier.substr(spellStart + 1));
         if (SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId))
+        {
             range = PartyMemberToDispelPredicate::Range{spellInfo->GetMaxRange(true, bot),
                                                         spellInfo->GetMaxRange(false, bot)};
+        }
     }
 
     PartyMemberToDispelPredicate predicate(botAI, dispelType, range);

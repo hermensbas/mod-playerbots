@@ -36,7 +36,9 @@ bool NewRpgStatusUpdateAction::GoToGuildMeeting()
         info.GetStatus() == RPG_GUILD_MEETING || !bot->IsAlive() || bot->IsInCombat() || bot->GetTransport() ||
         bot->GetMap()->Instanceable() ||
         (info.lastMeetingTrip && GetMSTimeDiffToNow(info.lastMeetingTrip) < RETRY_TIME))
+    {
         return false;
+    }
 
     LOG_DEBUG("playerbots", "[Guild] {} goes to the meeting", bot->GetName());
     info.ChangeToGuildMeeting(plan->meetingPlace);
@@ -57,12 +59,16 @@ bool NewRpgStatusUpdateAction::PutGuildFirst()
     if (info.worksForGuild || info.GetStatus() == RPG_GUILD_MEETING || NewRpgHelpers::HasOrder(botAI) ||
         info.only != RPG_STATUS_END || !bot->IsAlive() || bot->IsInCombat() || bot->GetTransport() ||
         bot->GetMap()->Instanceable() || !AI_VALUE(bool, "can fight equal"))
+    {
         return false;
+    }
 
     GuildOrderPtr const order = AI_VALUE(GuildOrderPtr, "guild order");
     NewRpgStatus const before = info.GetStatus();
     if (!order || !GoForGuildOrder(*order))
+    {
         return false;
+    }
 
     info.worksForGuild = true;
     info.staysNearPlayer = false;
@@ -77,14 +83,20 @@ bool NewRpgStatusUpdateAction::GoForGuildOrder(GuildOrder const& order)
     constexpr uint8 FULL_BAGS = 80;
     NewRpgInfo& info = botAI->rpgInfo;
     if (info.lastGuildOrder && GetMSTimeDiffToNow(info.lastGuildOrder) < PAUSE)
+    {
         return false;
+    }
 
     info.lastGuildOrder = getMSTime();
     if (GoToReagentVendor())
+    {
         return true;
+    }
 
     if (GuildOrderHelpers::IsDone(bot, order) || AI_VALUE(uint8, "bag space") > FULL_BAGS)
+    {
         return false;
+    }
 
     switch (order.type)
     {
@@ -103,15 +115,23 @@ bool NewRpgStatusUpdateAction::GoForGuildOrder(GuildOrder const& order)
                     if (GatherNodeMgr::GetGatherSkill(sObjectMgr->GetGameObjectTemplate(-source.entry), skillId,
                                                       value) &&
                         HasSkillFor(botAI, skillId, value))
+                    {
                         nodes.push_back(-source.entry);
+                    }
                 }
                 else if (!CanHunt(source.entry))
+                {
                     continue;
+                }
                 else if (!source.skillId)
+                {
                     prey.push_back(source.entry);
+                }
                 else if (HasSkillFor(botAI, source.skillId,
                                      GatherNodeMgr::GetNeededLootSkill(sObjectMgr->GetCreatureTemplate(source.entry))))
+                {
                     corpses.push_back(source.entry);
+                }
             }
 
             return GoToGuildPlace(nodes, /*isCreature*/ false, /*isPrey*/ false) ||
@@ -122,8 +142,12 @@ bool NewRpgStatusUpdateAction::GoForGuildOrder(GuildOrder const& order)
         {
             std::vector<uint32> prey;
             for (uint32 const entry : order.creatures)
+            {
                 if (CanHunt(entry))
+                {
                     prey.push_back(entry);
+                }
+            }
 
             return GoToGuildPlace(prey, /*isCreature*/ true, /*isPrey*/ true);
         }
@@ -131,12 +155,16 @@ bool NewRpgStatusUpdateAction::GoForGuildOrder(GuildOrder const& order)
         {
             std::vector<QuestPlace> const places = GetPlacesForBot(order.places);
             if (places.empty())
+            {
                 return false;
+            }
 
             NewRpgInfo::DoGuildOrder data;
             data.order = AI_VALUE(GuildOrderPtr, "guild order");
             if (!data.order)  // The leader took it away just now.
+            {
                 return false;
+            }
 
             data.pos = PickQuestPlace(places).pos;
             info.ChangeToGuildOrder(std::move(data));
@@ -146,7 +174,9 @@ bool NewRpgStatusUpdateAction::GoForGuildOrder(GuildOrder const& order)
         {
             std::vector<NewRpgInfo::CityStop> stops = SelectCityStops({TravelMgr::CityPlaceType::Auctioneer});
             if (stops.empty())
+            {
                 return false;
+            }
 
             info.ChangeToGoCity(std::move(stops));
             return true;
@@ -155,12 +185,16 @@ bool NewRpgStatusUpdateAction::GoForGuildOrder(GuildOrder const& order)
         {
             Quest const* quest = sObjectMgr->GetQuestTemplate(order.questId);
             if (!quest)
+            {
                 return false;
+            }
 
             if (bot->GetQuestStatus(order.questId) != QUEST_STATUS_NONE)
             {
                 if (GetQuestPlaces(order.questId).empty())
+                {
                     return false;
+                }
 
                 info.ChangeToDoQuest(order.questId);
                 return true;
@@ -168,13 +202,21 @@ bool NewRpgStatusUpdateAction::GoForGuildOrder(GuildOrder const& order)
 
             std::vector<uint32> creatures;
             for (auto const& [entry, questId] : *sObjectMgr->GetCreatureQuestRelationMap())
+            {
                 if (questId == order.questId)
+                {
                     creatures.push_back(entry);
+                }
+            }
 
             std::vector<uint32> objects;
             for (auto const& [entry, questId] : *sObjectMgr->GetGOQuestRelationMap())
+            {
                 if (questId == order.questId)
+                {
                     objects.push_back(entry);
+                }
+            }
 
             return GoToGuildPlace(creatures, /*isCreature*/ true, /*isPrey*/ false) ||
                    GoToGuildPlace(objects, /*isCreature*/ false, /*isPrey*/ false);
@@ -188,23 +230,37 @@ bool NewRpgStatusUpdateAction::GoToGuildPlace(std::vector<uint32> const& entries
 {
     std::vector<QuestPlace> places;
     for (bool const otherMaps : {false, true})
+    {
         if (places.empty())
+        {
             for (uint32 const entry : entries)
+            {
                 AddQuestPlace(places, isCreature ? int32(entry) : -int32(entry), 0, isPrey, otherMaps);
+            }
+        }
+    }
 
     if (places.empty())
+    {
         return false;
+    }
 
     NewRpgInfo::DoGuildOrder data;
     data.order = AI_VALUE(GuildOrderPtr, "guild order");
     if (!data.order)
+    {
         return false;
+    }
 
     data.pos = PickQuestPlace(places).pos;
     if (isPrey)
+    {
         data.prey.insert(entries.begin(), entries.end());
+    }
     else if (!data.order->questId)
+    {
         data.nodes.insert(entries.begin(), entries.end());
+    }
 
     LOG_DEBUG("playerbots",
               "[Guild] {} (level {}) goes {:.0f} yards for the guild: order type {}, item {}, quest {}, "
@@ -223,12 +279,16 @@ bool NewRpgStatusUpdateAction::GoToReagentVendor()
     constexpr uint32 MIN_MONEY = 10 * SILVER;
     NewRpgInfo& info = botAI->rpgInfo;
     if (bot->GetMoney() < MIN_MONEY || (info.lastReagentTrip && GetMSTimeDiffToNow(info.lastReagentTrip) < PAUSE))
+    {
         return false;
+    }
 
     std::vector<uint32> const missing = AI_VALUE(std::vector<uint32>, "missing reagents");
     WorldPosition const vendor = missing.empty() ? WorldPosition() : SelectVendorOf(missing);
     if (vendor == WorldPosition())
+    {
         return false;
+    }
 
     info.lastReagentTrip = getMSTime();
     info.ChangeToGoInnOrVillage(vendor, /*toQuestGiver*/ false, /*toVendor*/ true);
@@ -243,10 +303,14 @@ bool NewRpgGuildMeetingAction::Execute(Event /*event*/)
     NewRpgInfo& info = botAI->rpgInfo;
     auto const* data = std::get_if<NewRpgInfo::GuildMeeting>(&info.data);
     if (!data)
+    {
         return false;
+    }
 
     if (bot->GetMapId() != data->pos.GetMapId() || bot->GetExactDist2d(data->pos) > ARRIVAL_RANGE)
+    {
         return MoveFarTo(data->pos, /*countRetry*/ true, /*isBeside*/ true);
+    }
 
     info.EndTravel();
     return RoamNear(data->pos, WALK_RANGE, WALK_STEP);
@@ -260,12 +324,16 @@ bool NewRpgGuildOrderAction::Execute(Event /*event*/)
     NewRpgInfo& info = botAI->rpgInfo;
     auto* data = std::get_if<NewRpgInfo::DoGuildOrder>(&info.data);
     if (!data)
+    {
         return false;
+    }
 
     if (!data->lastReach)
     {
         if (bot->GetMapId() != data->pos.GetMapId() || bot->GetExactDist2d(data->pos) > ARRIVAL_RANGE)
+        {
             return MoveFarTo(data->pos);
+        }
 
         data->lastReach = getMSTime();
         // The time on the way does not count for the work.
@@ -286,7 +354,9 @@ bool NewRpgGuildOrderAction::Execute(Event /*event*/)
     }
 
     if (data->order->questId)
+    {
         return GoToQuestGiver(data->order->questId);
+    }
 
     return RoamNear(data->pos, WALK_RANGE, WALK_STEP);
 }
@@ -300,7 +370,9 @@ bool NewRpgGuildOrderAction::GoToQuestGiver(uint32 questId)
     {
         WorldObject* giver = ObjectAccessor::GetWorldObject(*bot, guid);
         if (giver && giver->hasQuest(questId))
+        {
             return !bot->CanInteractWithQuestGiver(giver) && MoveWorldObjectTo(guid);
+        }
     }
 
     // It is dead or walks around: something else first.

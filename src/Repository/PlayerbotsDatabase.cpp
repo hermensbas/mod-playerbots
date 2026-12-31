@@ -13,7 +13,9 @@ PlayerbotsDatabasePool PlayerbotsDatabase;
 void PlayerbotsDatabaseConnection::DoPrepareStatements()
 {
     if (!m_reconnecting)
+    {
         m_stmts.resize(MAX_PLAYERBOTS_STATEMENTS);
+    }
 
     PrepareStatement(PLAYERBOTS_SEL_CUSTOM_STRATEGY_BY_OWNER,
                      "SELECT DISTINCT name FROM playerbots_custom_strategy WHERE owner = ?", CONNECTION_SYNCH);

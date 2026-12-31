@@ -22,11 +22,15 @@ static std::string LowercaseString(std::string const& str)
 static Player* FindGroupPlayerByName(Player* player, std::string const& playerName)
 {
     if (!player)
+    {
         return nullptr;
+    }
 
     Group* group = player->GetGroup();
     if (!group)
+    {
         return nullptr;
+    }
 
     for (GroupReference* gref = group->GetFirstMember(); gref; gref = gref->next())
     {
@@ -35,7 +39,9 @@ static Player* FindGroupPlayerByName(Player* player, std::string const& playerNa
         {
             std::string memberName = member->GetName();
             if (LowercaseString(memberName) == playerName)
+            {
                 return member;
+            }
         }
     }
 
@@ -81,7 +87,9 @@ bool SetFocusHealTargetsAction::Execute(Event event)
                 if (target)
                 {
                     if (it != focusHealTargets.begin())
+                    {
                         targetNames << ", ";
+                    }
                     targetNames << target->GetName();
                 }
             }
@@ -115,10 +123,14 @@ bool SetFocusHealTargetsAction::Execute(Event event)
         std::string targetName;
         std::stringstream ss(param);
         while (std::getline(ss, targetName, ','))
+        {
             targetNames.push_back(Acore::String::Trim(targetName));
+        }
     }
     else
+    {
         targetNames.push_back(param);
+    }
 
     if (targetNames.empty())
     {
@@ -164,7 +176,9 @@ bool SetFocusHealTargetsAction::Execute(Event event)
         if (add)
         {
             if (std::find(focusHealTargets.begin(), focusHealTargets.end(), targetGuid) == focusHealTargets.end())
+            {
                 focusHealTargets.push_back(targetGuid);
+            }
 
             std::map<std::string, std::string> placeholders;
             placeholders["%player_name"] = playerName;
@@ -186,9 +200,13 @@ bool SetFocusHealTargetsAction::Execute(Event event)
     SET_AI_VALUE(std::list<ObjectGuid>, "focus heal targets", focusHealTargets);
 
     if (focusHealTargets.empty())
+    {
         botAI->ChangeStrategy("-focus heal targets", BOT_STATE_COMBAT);
+    }
     else
+    {
         botAI->ChangeStrategy("+focus heal targets", BOT_STATE_COMBAT);
+    }
 
     return true;
 }

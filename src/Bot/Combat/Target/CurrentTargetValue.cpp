@@ -10,7 +10,9 @@
 Unit* CurrentTargetValue::Get()
 {
     if (selection.IsEmpty())
+    {
         return nullptr;
+    }
 
     Unit* unit = ObjectAccessor::GetUnit(*bot, selection);
     // if (unit && !bot->IsWithinLOSInMap(unit))

@@ -25,7 +25,9 @@ void EmoteStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     }
 
     if (sPlayerbotAIConfig.EnableGreet)
+    {
         triggers.push_back(new TriggerNode("new player nearby", {NextAction("greet", ACTION_BESIDE_RPG)}));
+    }
 
     triggers.push_back(new TriggerNode("random", {NextAction("rpg mount anim", ACTION_BESIDE_RPG)}));
 }

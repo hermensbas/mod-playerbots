@@ -17,21 +17,31 @@ Unit* EnemyHealerTargetValue::Calculate()
     {
         Unit* unit = botAI->GetUnit(guid);
         if (!unit || unit == target)
+        {
             continue;
+        }
 
         if (!botAI->IsInSpellReach(spell, unit))
+        {
             continue;
+        }
 
         if (!botAI->IsInterruptableSpellCasting(unit, spell))
+        {
             continue;
+        }
 
         Spell* spell = unit->GetCurrentSpell(CURRENT_GENERIC_SPELL);
         if (spell && spell->m_spellInfo->IsPositive())
+        {
             return unit;
+        }
 
         spell = unit->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
         if (spell && spell->m_spellInfo->IsPositive())
+        {
             return unit;
+        }
     }
 
     return nullptr;

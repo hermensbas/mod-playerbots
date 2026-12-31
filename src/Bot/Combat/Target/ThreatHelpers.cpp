@@ -20,12 +20,16 @@ char LowerAscii(char c)
 bool EqualsIgnoringAsciiCase(std::string_view a, std::string_view b)
 {
     if (a.size() != b.size())
+    {
         return false;
+    }
 
     for (size_t i = 0; i < a.size(); ++i)
     {
         if (LowerAscii(a[i]) != LowerAscii(b[i]))
+        {
             return false;
+        }
     }
 
     return true;
@@ -36,13 +40,17 @@ bool EqualsIgnoringAsciiCase(std::string_view a, std::string_view b)
 Unit* FindThreatTarget(Player* bot, std::string_view name)
 {
     if (name.empty() || !bot->GetGroup())
+    {
         return nullptr;
+    }
 
     for (auto const& [guid, ref] : bot->GetThreatMgr().GetThreatenedByMeList())
     {
         Unit* unit = ref->GetOwner();
         if (unit && EqualsIgnoringAsciiCase(unit->GetName(), name))
+        {
             return unit->IsInWorld() ? unit : nullptr;
+        }
     }
 
     return nullptr;

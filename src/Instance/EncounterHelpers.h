@@ -363,7 +363,9 @@ template <typename T, typename U>
 bool EmplaceIfUnset(std::optional<T>& field, U&& value)
 {
     if (field)
+    {
         return false;
+    }
 
     field.emplace(std::forward<U>(value));
     return true;

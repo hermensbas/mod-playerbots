@@ -36,7 +36,9 @@ constexpr uint32 LEVELS_TOO_STRONG = 5;
 bool CannotDie(Creature* creature)
 {
     if (!creature || creature->GetHealth() > 1 || creature->GetCreatureTemplate()->AIName != "SmartAI")
+    {
         return false;
+    }
 
     SmartAIEventList const scripts =
         sSmartScriptMgr->GetScript(int32(creature->GetEntry()), SMART_SCRIPT_TYPE_CREATURE);
@@ -69,18 +71,24 @@ GuidVector AttackersValue::Calculate()
 
     GuidVector result;
     if (!botAI->AllowActivity(ALL_ACTIVITY))
+    {
         return result;
+    }
 
     AddAttackersOf(bot, targets);
 
     if (Group* group = bot->GetGroup())
+    {
         AddAttackersOf(group, targets);
+    }
 
     // As in cmangos: also those of its player when the two are not in one group.
     if (Player* master = botAI->GetMaster(); master && master != bot && !bot->IsInSameGroupWith(master) &&
                                              botAI->IsSafe(master) && master->IsAlive() &&
                                              bot->IsWithinDistInMap(master, sPlayerbotAIConfig.SightDistance))
+    {
         AddAttackersOf(master, targets);
+    }
 
     // cmangos PossibleAttackTargetsValue::RemoveNonThreating, here not for a bot with a player as its master: an enemy
     // that is out of the fight for a while waits until the others are dead. The damage of the bot ends most crowd
@@ -89,9 +97,15 @@ GuidVector AttackersValue::Calculate()
     std::unordered_set<Unit*> crowdControlled;
     bool const isOwnFight = IsOwnFight(botAI);
     if (isOwnFight)
+    {
         for (Unit* unit : targets)
+        {
             if (unit->IsAlive() && IsCrowdControlled(unit) && IsValidTarget(unit, bot))
+            {
                 crowdControlled.insert(unit);
+            }
+        }
+    }
 
     RemoveNonThreating(targets);
 
@@ -100,15 +114,23 @@ GuidVector AttackersValue::Calculate()
         // As in cmangos also those that cannot move, if the bot does not fight them already.
         Unit const* current = AI_VALUE(Unit*, "current target");
         for (Unit* unit : targets)
+        {
             if (unit->HasFearAura() ||
                 (unit != current && !unit->IsPlayer() && unit->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_ROOT)))
+            {
                 feared.insert(unit);
+            }
+        }
 
         for (Unit* unit : feared)
+        {
             targets.erase(unit);
+        }
 
         if (targets.empty())
+        {
             targets = feared.empty() ? crowdControlled : feared;
+        }
     }
 
     // prioritized target
@@ -117,21 +139,29 @@ GuidVector AttackersValue::Calculate()
     {
         Unit* unit = botAI->GetUnit(target);
         if (unit && IsValidTarget(unit, bot))
+        {
             targets.insert(unit);
+        }
     }
     if (Group* group = bot->GetGroup())
     {
         ObjectGuid skullGuid = group->GetTargetIcon(7);
         Unit* skullTarget = botAI->GetUnit(skullGuid);
         if (skullTarget && IsValidTarget(skullTarget, bot))
+        {
             targets.insert(skullTarget);
+        }
     }
 
     for (Unit* unit : targets)
+    {
         result.push_back(unit->GetGUID());
+    }
 
     if (bot->duel && bot->duel->Opponent)
+    {
         result.push_back(bot->duel->Opponent->GetGUID());
+    }
 
     // players are never on threat lists: add valid enemy players in arenas, and within 40 yd in battlegrounds (the
     // distance an idle bot picks enemy players from)
@@ -144,11 +174,15 @@ GuidVector AttackersValue::Calculate()
             Unit* unit = botAI->GetUnit(guid);
             if (unit && unit->IsPlayer() && IsValidTarget(unit, bot) &&
                 (bot->InArena() || bot->IsWithinDist(unit, 40.0f)) && EnemyPlayerValue::IsReachable(bot, unit))
+            {
                 (IsCrowdControlled(unit) ? controlledPlayers : result).push_back(unit->GetGUID());
+            }
         }
 
         if (result.empty())
+        {
             result = controlledPlayers;
+        }
     }
 
     return result;
@@ -162,7 +196,9 @@ void AttackersValue::AddAttackersOf(Group* group, std::unordered_set<Unit*>& tar
         Player* member = ObjectAccessor::FindPlayer(itr->guid);
         if (!botAI->IsSafe(member) || !member->IsAlive() || member == bot ||
             ServerFacade::instance().GetDistance2d(bot, member) > sPlayerbotAIConfig.SightDistance)
+        {
             continue;
+        }
 
         AddAttackersOf(member, targets);
     }
@@ -180,22 +216,30 @@ struct AddGuardiansHelper
 void AttackersValue::AddAttackersOf(Player* player, std::unordered_set<Unit*>& targets)
 {
     if (!player || !player->IsInWorld() || player->IsBeingTeleported())
+    {
         return;
+    }
 
     for (auto const& [guid, ref] : player->GetThreatMgr().GetThreatenedByMeList())
     {
         Unit* attacker = ref->GetOwner();
         if (!attacker)
+        {
             continue;
+        }
 
         if (player->IsValidAttackTarget(attacker) && player->GetDistance2d(attacker) < sPlayerbotAIConfig.SightDistance)
+        {
             targets.insert(attacker);
+        }
     }
 
     // An enemy player and its pet have no threat list. In a battleground Calculate adds the enemy players nearby, and
     // it always adds the opponent of a duel.
     if (bot->InBattleground())
+    {
         return;
+    }
 
     for (auto const& [guid, ref] : player->GetCombatManager().GetPvPCombatRefs())
     {
@@ -204,7 +248,9 @@ void AttackersValue::AddAttackersOf(Player* player, std::unordered_set<Unit*>& t
         if (!isDuel && !ref->IsSuppressedFor(player) && player->IsValidAttackTarget(attacker) &&
             player->GetDistance2d(attacker) < sPlayerbotAIConfig.SightDistance &&
             EnemyPlayerValue::IsReachable(bot, attacker))
+        {
             targets.insert(attacker);
+        }
     }
 }
 
@@ -220,7 +266,9 @@ void AttackersValue::RemoveNonThreating(std::unordered_set<Unit*>& targets)
             targets.erase(tIter2);
         }
         else
+        {
             ++tIter;
+        }
     }
 }
 
@@ -229,11 +277,15 @@ void AttackersValue::RemoveNonThreating(std::unordered_set<Unit*>& targets)
 bool AttackersValue::RunsPast(Unit* attacker)
 {
     if (attacker->GetLevel() <= bot->GetLevel() + LEVELS_TOO_STRONG || botAI->GetState() != BOT_STATE_NON_COMBAT)
+    {
         return false;
+    }
 
     // On the way to a far player.
     if (botAI->HasFollowStrategy() && botAI->IsFarFromPlayer(sPlayerbotAIConfig.ReactDistance))
+    {
         return true;
+    }
 
     NewRpgInfo const& info = botAI->rpgInfo;
     return info.IsTraveling() && WorldPosition(bot).distance(info.moveFarPos) > sPlayerbotAIConfig.ReactDistance;
@@ -265,43 +317,63 @@ bool AttackersValue::IsPossibleTarget(Unit* attacker, Player* bot, float /*range
 {
     PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
     if (!botAI)
+    {
         return false;
+    }
 
     // Basic check
     if (!attacker)
+    {
         return false;
+    }
 
     // bool inCannon = botAI->IsInVehicle(false, true);
     // bool enemy = botAI->GetAiObjectContext()->GetValue<Unit*>("enemy player target")->Get();
 
     // Validity checks
     if (!attacker->IsVisible() || !attacker->IsInWorld() || attacker->GetMapId() != bot->GetMapId())
+    {
         return false;
+    }
 
     if (attacker->isDead() || attacker->HasSpiritOfRedemptionAura())
+    {
         return false;
+    }
 
     // Flag checks
     if (attacker->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_NON_ATTACKABLE_2))
+    {
         return false;
+    }
 
     if (attacker->HasUnitFlag(UNIT_FLAG_IMMUNE_TO_PC) || attacker->HasUnitFlag(UNIT_FLAG_NOT_SELECTABLE))
+    {
         return false;
+    }
 
     // Skip targets that are immune to all damage (e.g., Ice Block, Divine Shield)
     if (attacker->IsImmunedToDamage(SPELL_SCHOOL_MASK_NORMAL) && attacker->IsImmunedToDamage(SPELL_SCHOOL_MASK_MAGIC))
+    {
         return false;
+    }
 
     if (CannotDie(attacker->ToCreature()))
+    {
         return false;
+    }
 
     // Relationship checks
     if (attacker->IsFriendlyTo(bot))
+    {
         return false;
+    }
 
     // Critter exception
     if (attacker->GetCreatureType() == CREATURE_TYPE_CRITTER && !attacker->IsInCombat())
+    {
         return false;
+    }
 
     // Visibility check. A ghost sees the living only near its own body. Without that a bot saw no enemies there, and
     // revived next to them.
@@ -310,10 +382,14 @@ bool AttackersValue::IsPossibleTarget(Unit* attacker, Player* bot, float /*range
         Corpse const* corpse = bot->GetCorpse();
         if (!corpse || !corpse->IsWithinDistInMap(attacker, GHOST_SIGHT_RANGE * sWorld->getRate(RATE_CREATURE_AGGRO)) ||
             !bot->CanSeeOrDetect(attacker, false, true))
+        {
             return false;
+        }
     }
     else if (!bot->CanSeeOrDetect(attacker))
+    {
         return false;
+    }
 
     // PvP prohibition checks (skip for duels)
     if ((attacker->GetGUID().IsPlayer() || attacker->GetGUID().IsPet()) &&
@@ -332,7 +408,9 @@ bool AttackersValue::IsPossibleTarget(Unit* attacker, Player* bot, float /*range
             {
                 creature->AttackStop();
                 if (CharmInfo* charmInfo = creature->GetCharmInfo())
+                {
                     charmInfo->SetIsCommandAttack(false);
+                }
             }
         }
 
@@ -342,18 +420,24 @@ bool AttackersValue::IsPossibleTarget(Unit* attacker, Player* bot, float /*range
     // Unflagged player check
     if (attacker->IsPlayer() && !attacker->IsPvP() && !attacker->IsFFAPvP() &&
         (!bot->duel || bot->duel->Opponent != attacker))
+    {
         return false;
+    }
 
     // Creature-specific checks
     Creature* c = attacker->ToCreature();
     if (c)
     {
         if (c->IsInEvadeMode() || IsBeingTamed(c))
+        {
             return false;
+        }
 
         bool leaderHasThreat = false;
         if (bot->GetGroup() && botAI->GetMaster())
+        {
             leaderHasThreat = attacker->GetThreatMgr().GetThreat(botAI->GetMaster());
+        }
 
         // A player claims a creature by damaging it or landing a hostile spell on it, which is what
         // sets its loot recipient. The below code covers anti-kill-stealing mechanics.
@@ -362,7 +446,9 @@ bool AttackersValue::IsPossibleTarget(Unit* attacker, Player* bot, float /*range
         //     holding nonzero threat on the creature, (b) has, or has a raid/group member that has,
         //     already tapped it, or (c) is already in combat with the creature.
         if (leaderHasThreat || c->isTappedBy(bot) || c->IsInCombatWith(bot))
+        {
             return true;
+        }
 
         // (2) Nobody has claimed the creature, so ask who it is attacking. If it is not attacking
         //     anything, or if it is attacking (a) something with no player behind it (e.g., a
@@ -375,7 +461,9 @@ bool AttackersValue::IsPossibleTarget(Unit* attacker, Player* bot, float /*range
             Player* victimOwner = victim ? victim->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
             if (!victim || !victimOwner || victimOwner == bot || victimOwner == botAI->GetMaster() ||
                 (bot->GetGroup() && bot->GetGroup() == victimOwner->GetGroup()))
+            {
                 return true;
+            }
         }
 
         // (3) Last because it is applied automatically only in battlegrounds and arenas: the
@@ -404,10 +492,14 @@ bool PossibleAddsValue::Calculate()
     for (ObjectGuid const guid : possible)
     {
         if (find(attackers.begin(), attackers.end(), guid) != attackers.end())
+        {
             continue;
+        }
         Unit* add = botAI->GetUnit(guid);
         if (!add || !add->IsInWorld() || add->IsDuringRemoveFromWorld())
+        {
             continue;
+        }
 
         if (!add->GetTarget() && !add->GetThreatMgr().GetLastVictim() && add->IsHostileTo(bot))
         {
@@ -415,14 +507,20 @@ bool PossibleAddsValue::Calculate()
             {
                 Unit* attacker = botAI->GetUnit(attackerGUID);
                 if (!attacker)
+                {
                     continue;
+                }
 
                 float dist = ServerFacade::instance().GetDistance2d(attacker, add);
                 if (ServerFacade::instance().IsDistanceLessOrEqualThan(dist, sPlayerbotAIConfig.AoeRadius * 1.5f))
+                {
                     continue;
+                }
 
                 if (ServerFacade::instance().IsDistanceLessOrEqualThan(dist, sPlayerbotAIConfig.AggroDistance))
+                {
                     return true;
+                }
             }
         }
     }

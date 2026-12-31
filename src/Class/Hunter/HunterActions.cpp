@@ -39,7 +39,9 @@ bool CastFlareAction::Execute(Event /*event*/)
 {
     Unit* target = GetTarget();
     if (!target)
+    {
         return false;
+    }
 
     bool const isCast = botAI->CastSpell(AI_VALUE2(uint32, "spell id", spell), target->GetPositionX(),
                                          target->GetPositionY(), target->GetPositionZ());
@@ -52,7 +54,9 @@ bool SwitchToMeleeAction::Execute(Event /*event*/)
 {
     Unit* target = AI_VALUE(Unit*, "current target");
     if (!target)
+    {
         return false;
+    }
 
     // The server does not shoot at an enemy next to the bot. But the auto shot goes on, so the bot stood there with its
     // bow up while it hit with its other weapon.
@@ -103,7 +107,9 @@ bool CastArcaneShotAction::isUseful()
     Unit* target = GetTarget();
     // It shares its cooldown with Explosive Shot.
     if (!target || botAI->HasSpell("explosive shot"))
+    {
         return false;
+    }
 
     // Armor Penetration rating check - will not cast Arcane Shot above 435 ArP
     return bot->GetUInt32Value(uint16(PLAYER_FIELD_COMBAT_RATING_1) + uint16(CR_ARMOR_PENETRATION)) <= 435;
@@ -171,7 +177,9 @@ Unit* CastMastersCallAction::FindTarget(PlayerbotAI* botAI)
     constexpr float RANGE = 25.0f;
     Unit* target = botAI->IsMovementImpaired(bot) ? bot : AI_VALUE(Unit*, "party member snared target");
     if (!target || !bot->IsWithinDistInMap(target, RANGE) || botAI->HasAura("hand of freedom", target))
+    {
         return nullptr;
+    }
 
     return target;
 }
@@ -180,7 +188,9 @@ bool CastMastersCallAction::Execute(Event /*event*/)
 {
     Unit* target = GetTarget();
     if (!target || !botAI->CastSpell(spell, target))
+    {
         return false;
+    }
 
     LOG_DEBUG("playerbots", "[ClassSpell] {} (level {}) casts master's call on {}", bot->GetName(), bot->GetLevel(),
               target->GetName());
@@ -191,7 +201,9 @@ bool CastSnakeTrapAction::isUseful()
 {
     Unit* enemy = AI_VALUE(Unit*, "current target");
     if (!enemy || (!enemy->IsPlayer() && AI_VALUE(uint8, "my attacker count") < 2) || !CastSpellAction::isUseful())
+    {
         return false;
+    }
 
     constexpr float SNAKE_RANGE = 15.0f;
     return !IsSleeperNear(botAI, bot->GetPosition(), SNAKE_RANGE);
@@ -200,7 +212,9 @@ bool CastSnakeTrapAction::isUseful()
 bool CastSnakeTrapAction::Execute(Event event)
 {
     if (!CastSpellAction::Execute(event))
+    {
         return false;
+    }
 
     LOG_DEBUG("playerbots", "[ClassSpell] {} (level {}) puts down a snake trap", bot->GetName(), bot->GetLevel());
     return true;
@@ -219,7 +233,9 @@ bool FeedPetAction::Execute(Event /*event*/)
 bool CastAutoShotAction::Execute(Event event)
 {
     if (bot->GetSheath() != SHEATH_STATE_RANGED)
+    {
         bot->SetSheath(SHEATH_STATE_RANGED);
+    }
 
     return CastSpellAction::Execute(event);
 }
@@ -227,7 +243,9 @@ bool CastAutoShotAction::Execute(Event event)
 bool CastAutoShotAction::isUseful()
 {
     if (botAI->IsInVehicle() && !botAI->IsInVehicle(false, false, true))
+    {
         return false;
+    }
 
     if (AI_VALUE(Unit*, "current target") && bot->GetCurrentSpell(CURRENT_AUTOREPEAT_SPELL) &&
         bot->GetCurrentSpell(CURRENT_AUTOREPEAT_SPELL)->m_targets.GetUnitTargetGUID() ==
@@ -243,7 +261,9 @@ bool CastDisengageAction::Execute(Event event)
 {
     Unit* target = AI_VALUE(Unit*, "current target");
     if (!target)
+    {
         return false;
+    }
 
     // can cast spell check passed in isUseful()
     bot->SetOrientation(bot->GetAngle(target));
@@ -254,16 +274,22 @@ bool CastDisengageAction::isUseful()
 {
     Unit* target = AI_VALUE(Unit*, "current target");
     if (!target || !bot->IsWithinMeleeRange(target) || botAI->HasStrategy("trap weave", BOT_STATE_COMBAT))
+    {
         return false;
+    }
 
     uint32 const spellId = AI_VALUE2(uint32, "spell id", "disengage");
     SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
     if (!spellInfo || bot->GetSpellHistory()->HasCooldown(spellId))
+    {
         return false;
+    }
 
     // The core knows nothing of the deck of a ship.
     if (bot->GetTransport())
+    {
         return true;
+    }
 
     // As a player does, look back first: not over a cliff, and not against a wall. The speeds are those of the core
     // (Spell::EffectLeapBack).
@@ -304,7 +330,9 @@ bool CastScatterShotAction::isUseful()
 {
     Unit* target = GetTarget();
     if (!target || target->GetVictim() != bot || target->HasStunAura() || target->HasRootAura())
+    {
         return false;
+    }
 
     // Any damage ends it, also a bite of the own pet.
     Pet* pet = bot->GetPet();

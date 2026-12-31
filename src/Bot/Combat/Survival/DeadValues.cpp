@@ -27,31 +27,45 @@ bool ShouldSpiritHealerValue::Calculate()
 {
     // With a player the bot goes to the spirit healer on command.
     if (botAI->HasGameClientMaster() || bot->InBattleground())
+    {
         return false;
+    }
 
     Corpse* corpse = bot->GetCorpse();
     if (!corpse || !bot->HasPlayerFlag(PLAYER_FLAGS_GHOST))
+    {
         return false;
+    }
 
     // Nothing to lose
     constexpr uint32 SPELL_RESURRECTION_SICKNESS = 15007;
     constexpr uint8 BROKEN = 10;
     if (bot->HasAura(SPELL_RESURRECTION_SICKNESS) || AI_VALUE(uint8, "durability") < BROKEN)
+    {
         return true;
+    }
 
     time_t const deadTime = time(nullptr) - corpse->GetGhostTime();
     if (deadTime > DEAD_TIME_MAX || (deadTime > DEAD_TIME_AFTER_DEATHS && AI_VALUE(uint32, "death count") > 1))
+    {
         return true;
+    }
 
     // What the ghost saw first counts until it revives.
     if (AI_VALUE2(bool, "manual bool", "enemies near graveyard"))
+    {
         return false;
+    }
 
     if (AI_VALUE2(bool, "manual bool", "enemies near corpse"))
+    {
         return true;
+    }
 
     if (AI_VALUE(GuidVector, "possible targets").empty())
+    {
         return false;
+    }
 
     GraveyardStruct const* graveyard = sGraveyard->GetClosestGraveyard(bot, bot->GetTeamId());
     if (graveyard && graveyard->Map == bot->GetMapId() &&

@@ -12,7 +12,9 @@
 WorldLocation ArrowFormation::GetLocationInternal()
 {
     if (!bot->GetGroup())
+    {
         return Formation::NullLocation;
+    }
 
     Build();
 
@@ -25,7 +27,9 @@ WorldLocation ArrowFormation::GetLocationInternal()
 
     Player* master = botAI->GetFollowTarget();
     if (!botAI->IsSafe(master))
+    {
         return Formation::NullLocation;
+    }
 
     float orientation = master->GetOrientation();
     float const range = botAI->GetRange("follow");
@@ -47,7 +51,9 @@ WorldLocation ArrowFormation::GetLocationInternal()
     healers.Move(-cos(orientation) * offset, -sin(orientation) * offset);
 
     if (!masterUnit || !botUnit)
+    {
         return Formation::NullLocation;
+    }
 
     float x = master->GetPositionX() - masterUnit->GetX() + botUnit->GetX();
     float y = master->GetPositionY() - masterUnit->GetY() + botUnit->GetY();
@@ -67,7 +73,9 @@ WorldLocation ArrowFormation::GetLocationInternal()
 void ArrowFormation::Build()
 {
     for (FormationSlot* slot : {&tanks, &melee, &ranged, &healers})
+    {
         slot->Clear();
+    }
 
     masterUnit = nullptr;
     botUnit = nullptr;
@@ -78,13 +86,21 @@ void ArrowFormation::Build()
 FormationSlot* ArrowFormation::FindSlot(Player* member)
 {
     if (PlayerbotAI::IsTank(member))
+    {
         return &tanks;
+    }
     else if (PlayerbotAI::IsHeal(member))
+    {
         return &healers;
+    }
     else if (PlayerbotAI::IsRanged(member))
+    {
         return &ranged;
+    }
     else
+    {
         return &melee;
+    }
 }
 
 void ArrowFormation::FillSlotsExceptMaster()
@@ -98,9 +114,13 @@ void ArrowFormation::FillSlotsExceptMaster()
         if (botAI->IsSafe(member))
         {
             if (member == bot)
+            {
                 FindSlot(member)->AddLast(botUnit = new FormationUnit(index, false));
+            }
             else if (member != botAI->GetFollowTarget())
+            {
                 FindSlot(member)->AddLast(new FormationUnit(index, false));
+            }
             ++index;
         }
         gref = gref->next();
@@ -142,7 +162,9 @@ UnitPosition MultiLineUnitPlacer::Place(FormationUnit* unit, uint32 index, uint3
 {
     SingleLineUnitPlacer placer(orientation, range);
     if (count <= 6)
+    {
         return placer.Place(unit, index, count);
+    }
 
     uint32 lineNo = index / 6;
     uint32 indexInLine = index % 6;
@@ -164,7 +186,9 @@ UnitPosition SingleLineUnitPlacer::Place(FormationUnit* /*unit*/, uint32 index, 
 void FormationSlot::Move(float dx, float dy)
 {
     for (FormationUnit* unit : units)
+    {
         unit->SetLocation(unit->GetX() + dx, unit->GetY() + dy);
+    }
 }
 
 FormationSlot::~FormationSlot()
@@ -175,7 +199,9 @@ FormationSlot::~FormationSlot()
 void FormationSlot::Clear()
 {
     for (FormationUnit* unit : units)
+    {
         delete unit;
+    }
 
     units.clear();
 }

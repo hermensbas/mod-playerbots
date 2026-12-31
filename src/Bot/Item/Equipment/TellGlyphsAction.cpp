@@ -31,26 +31,36 @@ void BuildGlyphItemCache()
         ItemTemplate const* proto = &kv.second;
 
         if (!proto || proto->Class != ITEM_CLASS_GLYPH)
+        {
             continue;
+        }
 
         for (uint32 i = 0; i < MAX_ITEM_PROTO_SPELLS; ++i)
         {
             uint32 spellId = proto->Spells[i].SpellId;
             if (!spellId)
+            {
                 continue;
+            }
 
             SpellInfo const* spell = sSpellMgr->GetSpellInfo(spellId);
             if (!spell)
+            {
                 continue;
+            }
 
             for (uint32 eff = 0; eff <= EFFECT_2; ++eff)
             {
                 if (spell->Effects[eff].Effect != SPELL_EFFECT_APPLY_GLYPH)
+                {
                     continue;
+                }
 
                 uint32 glyphId = spell->Effects[eff].MiscValue;
                 if (glyphId)
+                {
                     s_GlyphItemCache[glyphId] = proto;
+                }
             }
         }
     }
@@ -67,7 +77,9 @@ bool TellGlyphsAction::Execute(Event event)
     //-----------------------------------------------------------------
     Player* sender = event.getOwner();  // API Event
     if (!sender)
+    {
         return false;
+    }
 
     //-----------------------------------------------------------------
     // 2. Generate glyphId cache -> item
@@ -84,14 +96,20 @@ bool TellGlyphsAction::Execute(Event event)
     {
         uint32 glyphId = bot->GetGlyph(slot);
         if (!glyphId)
+        {
             continue;
+        }
 
         auto it = s_GlyphItemCache.find(glyphId);
         if (it == s_GlyphItemCache.end())
+        {
             continue;  // No glyph found (rare)
+        }
 
         if (!first)
+        {
             list << ", ";
+        }
 
         // chat->FormatItem
         list << chat->FormatItem(it->second);
@@ -102,9 +120,13 @@ bool TellGlyphsAction::Execute(Event event)
     // 4. Send chat messages
     //-----------------------------------------------------------------
     if (first)  // no glyphs
+    {
         botAI->TellMaster("No glyphs equipped");
+    }
     else
+    {
         botAI->TellMaster(std::string("Glyphs: ") + list.str());
+    }
 
     return true;
 }

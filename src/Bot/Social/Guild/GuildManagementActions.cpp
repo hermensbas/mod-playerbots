@@ -22,7 +22,9 @@ Player* GuidManageAction::GetPlayer(Event event)
         player = ObjectAccessor::FindPlayer(guid);
 
         if (player)
+        {
             return player;
+        }
     }
 
     std::string text = event.getParam();
@@ -34,7 +36,9 @@ Player* GuidManageAction::GetPlayer(Event event)
             player = ObjectAccessor::FindPlayerByName(text.c_str());
 
             if (player)
+            {
                 return player;
+            }
         }
 
         return nullptr;
@@ -43,17 +47,23 @@ Player* GuidManageAction::GetPlayer(Event event)
     // Only the target of the one who asks counts, as in cmangos.
     Player* master = GetMaster();
     if (master && (!event.getOwner() || event.getOwner() == master))
+    {
         guid = master->GetTarget();
+    }
 
     player = ObjectAccessor::FindPlayer(guid);
 
     if (player)
+    {
         return player;
+    }
 
     player = event.getOwner();
 
     if (player)
+    {
         return player;
+    }
 
     return nullptr;
 }
@@ -71,7 +81,9 @@ bool GuidManageAction::Execute(Event event)
     Player* player = GetPlayer(event);
 
     if (!player || !PlayerIsValid(player) || player == bot || !MayAsk(event.getOwner()))
+    {
         return false;
+    }
 
     WorldPacket data(opcode);
     data << player->GetName();
@@ -89,7 +101,9 @@ bool GuidManageAction::PlayerIsValid(Player* member)
 bool GuidManageAction::MayAsk(Player* player)
 {
     if (botAI->GivesThingsTo(player ? player : GetMaster()))
+    {
         return true;
+    }
 
     botAI->TellError("Only an admin can ask me that");
     return false;
@@ -159,14 +173,18 @@ bool GuildRemoveAction::PlayerIsValid(Player* member)
 bool GuildJoinAction::Execute(Event event)
 {
     if (botAI->RunActionInWorldThread(getName(), event))
+    {
         return true;
+    }
 
     // Only the guild of the one who asks, also when it has somebody else selected. The bot answers in
     // GuildAcceptAction.
     Player* player = event.getOwner() ? event.getOwner() : GetMaster();
     Guild* guild = player ? sGuildMgr->GetGuildById(player->GetGuildId()) : nullptr;
     if (!guild || !guild->HasRankRight(player, GR_RIGHT_INVITE))
+    {
         return false;
+    }
 
     guild->HandleInviteMember(player->GetSession(), bot->GetName());
     return true;
@@ -202,7 +220,9 @@ bool GuildManageNearbyAction::Execute(Event /*event*/)
     Guild* guild = sGuildMgr->GetGuildById(bot->GetGuildId());
     Guild::Member const* own = guild ? guild->GetMember(bot->GetGUID()) : nullptr;
     if (!own)
+    {
         return false;
+    }
 
     bool const canPromote = guild->HasRankRight(bot, GR_RIGHT_PROMOTE);
     bool const canDemote = guild->HasRankRight(bot, GR_RIGHT_DEMOTE);
@@ -213,7 +233,9 @@ bool GuildManageNearbyAction::Execute(Event /*event*/)
     {
         Player* player = ObjectAccessor::FindPlayer(guid);
         if (!player || bot == player || player->isDND())
+        {
             continue;
+        }
 
         bool const isPlayer = IsRealPlayer(player) || IsSelfBot(player);
         if (player->GetGuildId())
@@ -221,7 +243,9 @@ bool GuildManageNearbyAction::Execute(Event /*event*/)
             // In cmangos bots change the rank of players too. Here only that of other bots.
             Guild::Member const* member = isPlayer ? nullptr : guild->GetMember(guid);
             if (!member)
+            {
                 continue;
+            }
 
             if (canPromote && deaths < 2 && own->GetRankId() + 1 < member->GetRankId() && !urand(0, RANK_CHANGE_ROLL))
             {
@@ -241,7 +265,9 @@ bool GuildManageNearbyAction::Execute(Event /*event*/)
         uint32 const size = guild->GetMemberSize();
         if (!canInvite || size >= MAX_MEMBERS || size >= botAI->GetMaxPreferredGuildSize() ||
             player->GetGuildIdInvited() || (isPlayer && !sPlayerbotAIConfig.RandomBotInvitePlayer))
+        {
             continue;
+        }
 
         if (PlayerbotAI* memberAI = isPlayer ? nullptr : GET_PLAYERBOT_AI(player))
         {
@@ -249,20 +275,28 @@ bool GuildManageNearbyAction::Execute(Event /*event*/)
             uint32 const preferred = memberAI->GetMaxPreferredGuildSize();
             if ((IsRealPlayer(memberAI->GetMaster()) && !sRandomPlayerbotMgr.IsRandomBot(player)) ||
                 memberAI->GetGuilderType() == GuilderType::SOLO || size >= preferred || size < preferred / 4)
+            {
                 continue;
+            }
         }
 
         bool const isInGroup = bot->GetGroup() && bot->GetGroup()->IsMember(guid);
         if (!isInGroup && ServerFacade::instance().GetDistance2d(bot, player) > sPlayerbotAIConfig.SpellDistance)
+        {
             continue;
+        }
 
         if (sPlayerbotAIConfig.InviteChat)
+        {
             TalkAbout(player, guild, isInGroup);
+        }
 
         if (botAI->DoSpecificAction("ginvite", Event("guild management", guid), true))
         {
             if (sPlayerbotAIConfig.InviteChat)
+            {
                 return true;
+            }
 
             ++found;
         }
@@ -297,12 +331,14 @@ void GuildManageNearbyAction::TalkAbout(Player* player, Guild const* guild, bool
     AreaTableEntry const* zone = botAI->GetCurrentZone();
     _lines.clear();
     for (char const* text : texts[urand(0, last) * urand(0, last) / last])
+    {
         _lines.push_back(PlayerbotTextMgr::instance().GetBotTextOrDefault(
             text, text,
             {{"%name", player->GetName()},
              {"%guildname", guild->GetName()},
              {"%members", std::to_string(guild->GetMemberSize())},
              {"%zone_name", zone ? PlayerbotAI::GetLocalizedAreaName(zone) : guild->GetName()}}));
+    }
 
     Say(_lines.front(), isInGroup);
     _lines.pop_front();
@@ -311,9 +347,13 @@ void GuildManageNearbyAction::TalkAbout(Player* player, Guild const* guild, bool
 void GuildManageNearbyAction::Say(std::string const& line, bool isInGroup)
 {
     if (isInGroup)
+    {
         botAI->SayToParty(line);
+    }
     else
+    {
         bot->Say(line, bot->GetTeamId() == TEAM_ALLIANCE ? LANG_COMMON : LANG_ORCISH);
+    }
 }
 
 bool GuildManageNearbyAction::isUseful()
@@ -327,7 +367,9 @@ bool GuildLeaveAction::Execute(Event event)
 {
     // cmangos: the guilds are shared with players on other maps.
     if (botAI->RunActionInWorldThread(getName(), event))
+    {
         return true;
+    }
 
     Player* owner = event.getOwner();
     if (owner && !botAI->GetSecurity()->CheckLevelFor(PLAYERBOT_SECURITY_INVITE, false, owner, true))

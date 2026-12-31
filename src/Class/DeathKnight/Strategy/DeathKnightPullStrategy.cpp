@@ -19,7 +19,9 @@ std::string DeathKnightPullStrategy::GetPullActionName() const
     }
 
     if (botAI->CanCastSpell("death grip", target))
+    {
         return "death grip";
+    }
 
     if (!botAI->CanCastSpell("icy touch", target) && botAI->CanCastSpell("dark command", target))
     {

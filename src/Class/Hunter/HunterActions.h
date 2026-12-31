@@ -425,7 +425,9 @@ public:
     bool isUseful() override
     {
         if (botAI->HasStrategy("trap weave", BOT_STATE_COMBAT))
+        {
             return false;
+        }
         // Bypass TTL check
         return CastAuraSpellAction::isUseful();
     }
@@ -447,7 +449,9 @@ public:
     {
         Unit* target = GetTarget();
         if (!target)
+        {
             return false;
+        }
 
         return !target->HasAura(60053);
     }
@@ -463,7 +467,9 @@ public:
     {
         Unit* target = GetTarget();
         if (!target)
+        {
             return false;
+        }
 
         return !target->HasAura(60052);
     }
@@ -479,7 +485,9 @@ public:
     {
         Unit* target = GetTarget();
         if (!target)
+        {
             return false;
+        }
 
         return !target->HasAura(60051);
     }
@@ -495,7 +503,9 @@ public:
     {
         Unit* target = GetTarget();
         if (!target)
+        {
             return false;
+        }
 
         return !target->HasAura(53301);
     }

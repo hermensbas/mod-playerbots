@@ -47,17 +47,23 @@ bool IsGroupedWithPlayer(Player const* bot)
 {
     Group const* group = bot->GetGroup();
     if (!group)
+    {
         return false;
+    }
 
     for (GroupReference const* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
         if (!member || member == bot || !member->IsInWorld())
+        {
             continue;
+        }
 
         PlayerbotAI* memberAI = GET_PLAYERBOT_AI(member);
         if (!memberAI || memberAI->HasGameClientMaster())
+        {
             return true;
+        }
     }
 
     return false;
@@ -114,10 +120,14 @@ BotActivity::Priority BotActivity::GetPriority(ActivityType type) const
     Player* bot = _botAI->GetBot();
 
     if (_botAI->HasGameClientMaster() || IsGroupedWithPlayer(bot))
+    {
         return Priority::WITH_PLAYER;
+    }
 
     if (bot->InBattleground())
+    {
         return Priority::BATTLEGROUND;
+    }
 
     // The places of the players that the bot can meet. A hidden game master does not count.
     bool isNear = false, isAround = false, isInZone = false, isOnMap = false, isFriend = false, hasPlayers = false;
@@ -126,15 +136,21 @@ BotActivity::Priority BotActivity::GetPriority(ActivityType type) const
     for (Player* player : sRandomPlayerbotMgr.GetPlayers())
     {
         if (!player || !player->IsInWorld() || (player->IsGameMaster() && !player->isGMVisible()))
+        {
             continue;
+        }
 
         hasPlayers = true;
         if (sPlayerbotAIConfig.BotActiveAloneForceWhenIsFriend && player->GetSocial() &&
             player->GetSocial()->HasFriend(bot->GetGUID()))
+        {
             isFriend = true;
+        }
 
         if (player->FindMap() != bot->FindMap())
+        {
             continue;
+        }
 
         isOnMap = true;
         isInZone = isInZone || player->GetZoneId() == bot->GetZoneId();
@@ -142,54 +158,80 @@ BotActivity::Priority BotActivity::GetPriority(ActivityType type) const
         // A player can also look through the eyes of something else.
         float distance = bot->GetExactDist(player);
         if (WorldObject const* view = player->GetViewpoint())
+        {
             distance = std::min(distance, bot->GetExactDist(view));
+        }
 
         isNear = isNear || distance < radius;
         isAround = isAround || distance < farRadius;
     }
 
     if (isNear)
+    {
         return Priority::NEAR_PLAYER;
+    }
 
     if (bot->GetMap()->IsDungeon())
+    {
         return Priority::INSTANCE;
+    }
 
     // Also on the way to its target.
     if (bot->IsInCombat() || bot->GetVictim())
+    {
         return Priority::COMBAT;
+    }
 
     if (bot->InBattlegroundQueue())
+    {
         return Priority::BATTLEGROUND_QUEUE;
+    }
 
     if (sPlayerbotAIConfig.RandomBotJoinLfg && IsInLfgQueue(bot))
+    {
         return Priority::LFG_QUEUE;
+    }
 
     if (isAround || (isInZone && sPlayerbotAIConfig.BotActiveAloneForceWhenInZone))
+    {
         return Priority::AROUND_PLAYER;
+    }
 
     if (isFriend || (isOnMap && sPlayerbotAIConfig.BotActiveAloneForceWhenInMap) ||
         (sPlayerbotAIConfig.BotActiveAloneForceWhenInGuild && _botAI->IsInRealGuild()) ||
         (sPlayerbotAIConfig.BotActiveAloneForceWhenGuildOrder && HasGuildWork()))
+    {
         return Priority::FORCED;
+    }
 
     if (_botAI->IsAirborne())
+    {
         return Priority::FLYING;
+    }
 
     if (_wakeUpTime && GetMSTimeDiffToNow(_wakeUpTime) < WAKE_UP_TIME)
+    {
         return Priority::WOKEN_UP;
+    }
 
     // Not for a bot that is active already, or it could pause in the middle of its turn. MinimalMove does not move the
     // members of a group.
     if (sPlayerbotAIConfig.EnableMinimalMove && !_answers[type].isAllowed && !urand(0, NO_PATH_CHANCE - 1) &&
         (bot->GetGroup() ||
          _botAI->GetAiObjectContext()->GetValue<LastMovement&>("last movement")->Get().lastPath.empty()))
+    {
         return Priority::NO_PATH;
+    }
 
     if (!hasPlayers)
+    {
         return Priority::EMPTY_SERVER;
+    }
 
     if (!isOnMap)
+    {
         return Priority::OTHER_MAP;
+    }
 
     return isInZone ? Priority::PLAYER_ZONE : Priority::PLAYER_MAP;
 }
@@ -207,13 +249,17 @@ float BotActivity::GetServerActivity(Player const* bot)
     if (!sPlayerbotAIConfig.BotActiveAloneSmartScale ||
         bot->GetLevel() < sPlayerbotAIConfig.BotActiveAloneSmartScaleWhenMinLevel ||
         bot->GetLevel() > sPlayerbotAIConfig.BotActiveAloneSmartScaleWhenMaxLevel)
+    {
         return 100.0f;
+    }
 
     float const updateTime = float(sWorldUpdateTime.GetAverageUpdateTime());
     float const floor = float(sPlayerbotAIConfig.BotActiveAloneSmartScaleDiffLimitFloor);
     float const ceiling = float(sPlayerbotAIConfig.BotActiveAloneSmartScaleDiffLimitCeiling);
     if (updateTime <= floor)
+    {
         return 100.0f;
+    }
 
     return updateTime < ceiling ? 100.0f * (ceiling - updateTime) / (ceiling - floor) : 0.0f;
 }
@@ -250,33 +296,47 @@ bool BotActivity::HasRested() const
 bool BotActivity::Calculate(ActivityType type)
 {
     if (sPlayerbotAIConfig.BotActiveAlone >= 100 && !sPlayerbotAIConfig.BotActiveAloneSmartScale)
+    {
         return true;
+    }
 
     // A new bot is paused.
     if (!_pauseStart)
+    {
         _pauseStart = getMSTime();
+    }
 
     Priority const priority = GetPriority(type);
 
     // Where a player can see it, or when it counts, a bot really walks and has all its reactions.
     if (type == DETAILED_MOVE_ACTIVITY &&
         (priority == Priority::INSTANCE || priority == Priority::COMBAT || priority == Priority::AROUND_PLAYER))
+    {
         return true;
+    }
 
     if (type == REACT_ACTIVITY && priority == Priority::INSTANCE)
+    {
         return true;
+    }
 
     Bracket const bracket = GetBracket(priority);
     float const serverActivity = GetServerActivity(_botAI->GetBot());
     float activePercent = 0.0f;
     if (serverActivity >= bracket.all)
+    {
         activePercent = 100.0f;
+    }
     else if (serverActivity > bracket.first)
+    {
         activePercent = 100.0f * (serverActivity - bracket.first) / (bracket.all - bracket.first);
+    }
 
     // No reason of its own: the bots take turns.
     if (bracket.all >= 100.0f)
+    {
         activePercent *= float(std::min<uint32>(100, sPlayerbotAIConfig.BotActiveAlone)) / 100.0f;
+    }
 
     return GetTurn() < activePercent;
 }
@@ -285,15 +345,21 @@ bool BotActivity::IsAllowed(ActivityType type, bool checkNow)
 {
     // Packets are always handled, for example an invitation to a group.
     if (type == PACKET_ACTIVITY)
+    {
         return true;
+    }
 
     if (type != DETAILED_MOVE_ACTIVITY && type != REACT_ACTIVITY && type != GRIND_ACTIVITY)
+    {
         type = ALL_ACTIVITY;
+    }
 
     Answer& answer = _answers[type];
     Player const* bot = _botAI->GetBot();
     if (!IsReady(bot))
+    {
         return answer.isAllowed;
+    }
 
     uint32 const answerTime = ANSWER_TIME + bot->GetGUID().GetCounter() % ANSWER_TIME_SPREAD;
     if (checkNow || !answer.time || GetMSTimeDiffToNow(answer.time) >= answerTime)
@@ -304,9 +370,13 @@ bool BotActivity::IsAllowed(ActivityType type, bool checkNow)
 
         // The time limits of a trip or a quest place stand still while the bot is paused.
         if (type == ALL_ACTIVITY && wasAllowed && !answer.isAllowed)
+        {
             _pauseStart = answer.time;
+        }
         else if (type == ALL_ACTIVITY && !wasAllowed && answer.isAllowed && _pauseStart)
+        {
             _botAI->rpgInfo.AddPause(GetMSTimeDiffToNow(_pauseStart));
+        }
     }
 
     return answer.isAllowed;

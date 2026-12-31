@@ -45,7 +45,9 @@ bool OutfitAction::Execute(Event event)
 
         int32 space = param.find(" ");
         if (space == -1)
+        {
             return false;
+        }
 
         name = param.substr(0, space);
 
@@ -68,7 +70,9 @@ bool OutfitAction::Execute(Event event)
             {
                 Item const* pItem = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
                 if (!pItem)
+                {
                     continue;
+                }
 
                 uint8 bagIndex = pItem->GetBagSlot();
                 uint8 dstBag = NULL_BAG;
@@ -111,7 +115,9 @@ bool OutfitAction::Execute(Event event)
             {
                 std::set<uint32>::iterator j = outfit.find(itemid);
                 if (j != outfit.end())
+                {
                     outfit.erase(j);
+                }
 
                 botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
                     "outfit_item_removed_from", "%item removed from %name",
@@ -147,7 +153,9 @@ void OutfitAction::Save(std::string const name, ItemIds items)
     }
 
     if (items.empty())
+    {
         return;
+    }
 
     std::ostringstream out;
     out << name << "=";
@@ -156,9 +164,13 @@ void OutfitAction::Save(std::string const name, ItemIds items)
     for (ItemIds::iterator i = items.begin(); i != items.end(); i++)
     {
         if (first)
+        {
             first = false;
+        }
         else
+        {
             out << ",";
+        }
 
         out << *i;
     }
@@ -179,8 +191,12 @@ void OutfitAction::List()
         out << name << ": ";
 
         for (uint32 itemId : items)
+        {
             if (ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId))
+            {
                 out << chat->FormatItem(proto) << " ";
+            }
+        }
 
         botAI->TellMaster(out);
     }
@@ -193,7 +209,9 @@ void OutfitAction::Update(std::string const name)
 
     ItemIds items;
     for (std::map<uint32, uint32>::iterator i = visitor.items.begin(); i != visitor.items.end(); ++i)
+    {
         items.insert(i->first);
+    }
 
     Save(name, items);
 }

@@ -79,7 +79,9 @@ std::vector<NextAction> CatDruidStrategy::getDefaultActions()
 {
     // Before Cat Form it fights in Bear Form.
     if (!botAI->GetBot()->HasSpell(SPELL_CAT_FORM))
+    {
         return {NextAction("maul", ACTION_DEFAULT + 0.1f), NextAction("melee", ACTION_DEFAULT)};
+    }
 
     return {NextAction("melee", ACTION_DEFAULT)};
 }

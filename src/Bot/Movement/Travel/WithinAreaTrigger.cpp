@@ -12,14 +12,20 @@ bool WithinAreaTrigger::IsActive()
 {
     LastMovement& movement = context->GetValue<LastMovement&>("last area trigger")->Get();
     if (!movement.lastAreaTrigger)
+    {
         return false;
+    }
 
     AreaTrigger const* at = sObjectMgr->GetAreaTrigger(movement.lastAreaTrigger);
     if (!at)
+    {
         return false;
+    }
 
     if (!sObjectMgr->GetAreaTriggerTeleport(movement.lastAreaTrigger))
+    {
         return false;
+    }
 
     return IsPointInAreaTriggerZone(at, bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
                                     0.5f);
@@ -29,7 +35,9 @@ bool WithinAreaTrigger::IsPointInAreaTriggerZone(AreaTrigger const* atEntry, uin
                                                  float delta)
 {
     if (mapid != atEntry->map)
+    {
         return false;
+    }
 
     if (atEntry->radius > 0)
     {
@@ -37,7 +45,9 @@ bool WithinAreaTrigger::IsPointInAreaTriggerZone(AreaTrigger const* atEntry, uin
         float dist2 = (x - atEntry->x) * (x - atEntry->x) + (y - atEntry->y) * (y - atEntry->y) +
                       (z - atEntry->z) * (z - atEntry->z);
         if (dist2 > (atEntry->radius + delta) * (atEntry->radius + delta))
+        {
             return false;
+        }
     }
     else
     {

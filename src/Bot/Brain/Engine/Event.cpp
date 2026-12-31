@@ -31,7 +31,9 @@ Player* Event::getOwner() const
 ObjectGuid Event::getObject()
 {
     if (packet.empty())
+    {
         return ObjectGuid::Empty;
+    }
 
     WorldPacket p(packet);
     p.rpos(0);

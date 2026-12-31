@@ -77,7 +77,9 @@ std::string GetLabel(PerformanceNode const& node, PerfMonitorView const& view)
     bool const hasMap = node.tree->mapId != PerfMonitor::NO_MAP;
     std::string const mapId = std::to_string(node.tree->mapId);
     if (node.metric == PERF_MON_TOTAL)
+    {
         return hasMap ? node.name + " " + mapId : node.name;
+    }
 
     std::string label = view.fullStack ? node.name : GetShortName(node);
     if (view.fullStack)
@@ -86,20 +88,28 @@ std::string GetLabel(PerformanceNode const& node, PerfMonitorView const& view)
         for (PerformanceNode const* caller = node.parent; caller && caller->parent; caller = caller->parent)
         {
             if (caller->metric == PERF_MON_TOTAL)
+            {
                 continue;
+            }
 
             if (!callers.empty())
+            {
                 callers += "|";
+            }
 
             callers += caller->name;
         }
 
         if (!callers.empty())
+        {
             label += " [" + callers + "]";
+        }
     }
 
     if (view.showMap && hasMap)
+    {
         label += " (map " + mapId + ")";
+    }
 
     return label;
 }
@@ -108,8 +118,12 @@ std::string GetLabel(PerformanceNode const& node, PerfMonitorView const& view)
 bool IsPartOfSameKind(PerformanceNode const& node, bool withSameName)
 {
     for (PerformanceNode const* caller = node.parent; caller && caller->parent; caller = caller->parent)
+    {
         if (caller->metric == node.metric && (!withSameName || GetShortName(*caller) == GetShortName(node)))
+        {
             return true;
+        }
+    }
 
     return false;
 }
@@ -119,23 +133,35 @@ void AddToTable(PerformanceNode const& node, PerfMonitorView const& view, Perfor
     if (node.data.count)
     {
         if (view.fullStack || !IsPartOfSameKind(node, true))
+        {
             table.rows[node.metric][GetLabel(node, view)].Add(node.data);
+        }
 
         if (!IsPartOfSameKind(node, false))
+        {
             table.totals[node.metric].Add(node.data);
+        }
     }
 
     for (auto const& [metric, nodes] : node.children)
+    {
         for (auto const& [name, child] : nodes)
+        {
             AddToTable(*child, view, table);
+        }
+    }
 }
 
 void ResetNode(PerformanceNode& node)
 {
     node.data = PerformanceData();
     for (auto& [metric, nodes] : node.children)
+    {
         for (auto& [name, child] : nodes)
+        {
             ResetNode(*child);
+        }
+    }
 }
 
 using PerformanceRow = std::pair<std::string, PerformanceData>;
@@ -154,7 +180,9 @@ std::string FormatRow(PerformanceMetric metric, std::string name, PerformanceDat
                       PerformanceData const* ticks)
 {
     if (data.blocks)
+    {
         name += " [blocked " + std::to_string(data.blocks) + "]";
+    }
 
     std::string const time =
         ticks ? Acore::StringFormat("{:9.3f}ms", GetRatio(data.totalTime / MICROSECONDS_PER_MILLISECOND, ticks->count))
@@ -178,7 +206,9 @@ bool IsWorthShowing(PerformanceMetric metric, PerformanceData const& data, doubl
 
     double const percent = 100.0 * GetRatio(data.totalTime, wholeTime);
     if (percent >= MIN_PERCENT || fullStack)
+    {
         return percent >= MIN_PERCENT;
+    }
 
     return GetRatio(data.totalTime, data.count) >= MIN_AVERAGE_TIME || data.maxTime > MIN_LONGEST_TIME || data.blocks ||
            (metric == PERF_MON_MULTIPLIER && percent >= MIN_PERCENT_MULTIPLIER);
@@ -192,8 +222,12 @@ std::string DescribeTurn(std::map<std::string, PerformanceData> const& rows)
 
     PerformanceData turns;
     for (auto const& [name, data] : rows)
+    {
         if (name.starts_with(THINKS))
+        {
             turns.Add(data);
+        }
+    }
 
     return Acore::StringFormat("One turn in which a bot thinks takes {:.3f} ms on average, of {} turns.",
                                GetRatio(turns.totalTime / MICROSECONDS_PER_MILLISECOND, turns.count), turns.count);
@@ -208,16 +242,20 @@ std::string DescribeBusiestMap(std::map<std::string, PerformanceData> const& row
     std::string map;
     uint64 longest = 0;
     for (auto const& [name, data] : rows)
+    {
         if (name.starts_with(TURN) && data.totalTime > longest)
         {
             map = name.substr(TURN.size());
             longest = data.totalTime;
         }
+    }
 
     std::string const text = Acore::StringFormat("One update of the server every {:.1f} ms on average.",
                                                  GetRatio(ticks.totalTime / MICROSECONDS_PER_MILLISECOND, ticks.count));
     if (map.empty())
+    {
         return text;
+    }
 
     return text + Acore::StringFormat(" The bots of the busiest map ({}) take {:.1f}% of that time.", map,
                                       100.0 * GetRatio(longest, ticks.totalTime));
@@ -239,7 +277,9 @@ void PerformanceData::Add(uint64 elapsed)
 void PerformanceData::Add(PerformanceData const& other)
 {
     if (other.minTime)
+    {
         minTime = minTime ? std::min(minTime, other.minTime) : other.minTime;
+    }
 
     maxTime = std::max(maxTime, other.maxTime);
     totalTime += other.totalTime;
@@ -256,7 +296,9 @@ PerformanceTree& PerfMonitor::GetTree(uint32 mapId)
 void PerfMonitor::CountTick(uint32 diff)
 {
     if (IsEnabled())
+    {
         _ticks.Add(uint64(diff) * 1000);
+    }
 }
 
 PerformanceTable PerfMonitor::Collect(PerfMonitorView const& view)
@@ -293,18 +335,26 @@ std::vector<std::string> PerfMonitor::GetMostCostly(PerfMonitorView const& view)
 
     std::map<std::string, PerformanceData> costs;
     for (auto const& [metric, rows] : table.rows)
+    {
         if (metric != PERF_MON_TOTAL)
+        {
             for (auto const& [name, data] : rows)
+            {
                 costs[GetMetricName(metric) + " " + name] = data;
+            }
+        }
+    }
 
     auto const describe = [this, &view, wholeTime](PerformanceData const& data)
     {
         double const percent = 100.0 * GetRatio(data.totalTime, wholeTime);
         double const average = GetRatio(data.totalTime / MICROSECONDS_PER_MILLISECOND, data.count);
         if (view.perTick)
+        {
             return Acore::StringFormat("{:.1f}%, {:.2f} ms, {:.1f} x {:.3f} ms", percent,
                                        GetRatio(data.totalTime / MICROSECONDS_PER_MILLISECOND, _ticks.count),
                                        GetRatio(data.count, _ticks.count), average);
+        }
 
         return Acore::StringFormat("{:.1f}%, {:.1f} s, {} x {:.3f} ms", percent,
                                    data.totalTime / MICROSECONDS_PER_SECOND, data.count, average);
@@ -313,7 +363,9 @@ std::vector<std::string> PerfMonitor::GetMostCostly(PerfMonitorView const& view)
     std::vector<std::string> lines = {"All bots together, also while they wait: " + describe(turns)};
     std::vector<PerformanceRow> const sorted = GetSorted(costs);
     for (std::size_t i = 0; i < std::min(sorted.size(), SHOWN); ++i)
+    {
         lines.push_back("  " + sorted[i].first + ": " + describe(sorted[i].second));
+    }
 
     lines.push_back(DescribeTurn(table.rows[PERF_MON_TOTAL]));
     lines.push_back(DescribeBusiestMap(table.rows[PERF_MON_TOTAL], _ticks));
@@ -334,8 +386,12 @@ void PerfMonitor::PrintStats(PerfMonitorView const& view)
     {
         std::vector<PerformanceRow> const sorted = GetSorted(rows);
         for (auto row = sorted.rbegin(); row != sorted.rend(); ++row)
+        {
             if (IsWorthShowing(metric, row->second, wholeTime, view.fullStack))
+            {
                 LOG_INFO("playerbots", "{}", FormatRow(metric, row->first, row->second, wholeTime, ticks));
+            }
+        }
 
         LOG_INFO("playerbots", "{}", FormatRow(metric, "Total", table.totals[metric], wholeTime, ticks));
         LOG_INFO("playerbots", " ");
@@ -354,7 +410,9 @@ void PerfMonitor::DumpJson(bool perTick)
     char stamp[32] = "";
     std::time_t const now = std::time(nullptr);
     if (std::tm const* utc = std::gmtime(&now))
+    {
         std::strftime(stamp, sizeof(stamp), "%Y-%m-%dT%H:%M:%SZ", utc);
+    }
 
     std::ostringstream out;
     out << "{\n";
@@ -419,7 +477,9 @@ void PerfMonitorOperation::Start(PerformanceMetric metric, std::string_view name
     // Only the turn of a bot knows its map. What it calls belongs to the same one.
     PerformanceTree* tree = current ? current->tree : nullptr;
     if (!tree || (mapId != PerfMonitor::NO_MAP && mapId != tree->mapId))
+    {
         tree = &sPerfMonitor.GetTree(mapId);
+    }
 
     PerformanceNode* const parent = current && current->tree == tree ? current : &tree->root;
     {
@@ -444,7 +504,9 @@ void PerfMonitorOperation::StartObject(PerformanceMetric metric, AiNamedObject& 
 {
     std::string name = object.getName();
     if (!detail.empty())
+    {
         name.append(" ").append(detail);
+    }
 
     Start(metric, name, PerfMonitor::NO_MAP);
 }
@@ -470,7 +532,9 @@ void PerfMonitorOperation::Record()
 void PerfMonitorOperation::CountBlock()
 {
     if (!_node)
+    {
         return;
+    }
 
     std::lock_guard<std::mutex> const guard(_node->tree->lock);
     ++_node->data.blocks;

@@ -36,12 +36,16 @@ void ListQuestsAction::ListQuests(QuestListFilter filter)
     bool showCompleted = filter & QUEST_LIST_FILTER_COMPLETED;
 
     if (showIncompleted)
+    {
         botAI->TellMaster("--- Incompleted quests ---");
+    }
 
     uint32 incompleteCount = ListQuests(false, !showIncompleted);
 
     if (showCompleted)
+    {
         botAI->TellMaster("--- Completed quests ---");
+    }
 
     uint32 completeCount = ListQuests(true, !showCompleted);
 
@@ -60,17 +64,23 @@ uint32 ListQuestsAction::ListQuests(bool completed, bool silent)
     {
         uint32 questId = bot->GetQuestSlotQuestId(slot);
         if (!questId)
+        {
             continue;
+        }
 
         Quest const* pQuest = sObjectMgr->GetQuestTemplate(questId);
         bool isCompletedQuest = bot->GetQuestStatus(questId) == QUEST_STATUS_COMPLETE;
         if (completed != isCompletedQuest)
+        {
             continue;
+        }
 
         ++count;
 
         if (silent)
+        {
             continue;
+        }
 
         botAI->TellMaster(chat->FormatQuest(pQuest));
     }

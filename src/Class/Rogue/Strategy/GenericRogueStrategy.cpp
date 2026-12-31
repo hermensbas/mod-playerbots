@@ -37,11 +37,15 @@ public:
     float GetValue(Action* action) override
     {
         if (!AttackAction::IsHidden(botAI))
+        {
             return 1.0f;
+        }
 
         if (dynamic_cast<UseItemAction*>(action) || dynamic_cast<UseTrinketAction*>(action) ||
             dynamic_cast<UseCombatItemAction*>(action))
+        {
             return 0.0f;
+        }
 
         static std::set<std::string> const allowed = {
             "stealth",     "sprint",   "shadowstep", "premeditation",  "cold blood",

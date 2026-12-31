@@ -76,7 +76,9 @@ bool HasPeriodicDamageOrHeal(SpellInfo const* spell)
         SpellEffectInfo const& effect = spell->Effects[e];
         if (effect.Effect == SPELL_EFFECT_APPLY_AURA &&
             (effect.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE || effect.ApplyAuraName == SPELL_AURA_PERIODIC_HEAL))
+        {
             return true;
+        }
     }
     return false;
 }
@@ -89,8 +91,12 @@ bool AbilityMatchesModifier(SpellInfo const* ability, uint32 op, uint32 effectIn
     {
         case SPELLMOD_DAMAGE:
             for (uint8 e = 0; e < MAX_SPELL_EFFECTS; ++e)
+            {
                 if (IsDirectDamageEffect(ability->Effects[e]) || ability->Effects[e].Effect == SPELL_EFFECT_HEAL)
+                {
                     return true;
+                }
+            }
             return false;
         case SPELLMOD_DOT:
             return HasPeriodicDamageOrHeal(ability);
@@ -163,7 +169,9 @@ std::vector<RelicModAbility> ResolveRelicAbilities(SpellInfo const* relicSpell, 
         std::lock_guard<std::mutex> lock(RelicAbilityCacheMutex);
         auto it = RelicAbilityCache.find(key);
         if (it != RelicAbilityCache.end())
+        {
             return it->second;
+        }
     }
 
     std::vector<RelicModAbility> abilities;
@@ -171,7 +179,9 @@ std::vector<RelicModAbility> ResolveRelicAbilities(SpellInfo const* relicSpell, 
     {
         SpellInfo const* si = sSpellMgr->GetSpellInfo(id);
         if (!si || si->SpellFamilyName != relicSpell->SpellFamilyName)
+        {
             continue;
+        }
         // A relic may target several abilities (e.g. a feral relic buffing Lacerate, Swipe,
         // Mangle and Shred); match any ability sharing a bit with the mask, not just a spell
         // carrying every mask bit.
@@ -213,15 +223,21 @@ RelicModAbility ResolveRelicAbility(SpellInfo const* relicSpell, flag96 mask, in
     for (RelicModAbility const& ability : ResolveRelicAbilities(relicSpell, mask))
     {
         if (lvl > 0 && int32(ability.requiredLevel) > lvl)
+        {
             continue;
+        }
 
         SpellInfo const* abilityInfo = sSpellMgr->GetSpellInfo(ability.spellId);
         if (!abilityInfo || !AbilityMatchesModifier(abilityInfo, op, effectIndex))
+        {
             continue;
+        }
 
         if (!best.spellId || ability.requiredLevel > best.requiredLevel ||
             (ability.requiredLevel == best.requiredLevel && ability.spellId > best.spellId))
+        {
             best = ability;
+        }
     }
     return best;
 }
@@ -257,7 +273,9 @@ void StatsCollector::CollectItemStats(ItemTemplate const* proto)
 
     uint32 ssdLevel = lvl_ > 0 ? uint32(lvl_) : 0;
     if (ssd && ssdLevel > ssd->MaxLevel)
+    {
         ssdLevel = ssd->MaxLevel;
+    }
 
     // Without a wearer level (lvl_ -1) a scaling item keeps its template values.
     ScalingStatValuesEntry const* ssv =
@@ -269,7 +287,9 @@ void StatsCollector::CollectItemStats(ItemTemplate const* proto)
     if (ssv)
     {
         if (uint32 spellBonus = ssv->getSpellBonus(proto->ScalingStatValue))
+        {
             CollectByItemStatType(ITEM_MOD_SPELL_POWER, spellBonus);
+        }
     }
 
     uint32 armor = proto->Armor;
@@ -277,7 +297,9 @@ void StatsCollector::CollectItemStats(ItemTemplate const* proto)
     {
         // An ssv entry exists only for scaling items, so the scaled armor always replaces the template value.
         if (uint32 ssvArmor = ssv->getArmorMod(proto->ScalingStatValue))
+        {
             armor = ssvArmor;
+        }
     }
 
     stats[STATS_TYPE_ARMOR] += armor;
@@ -297,18 +319,24 @@ void StatsCollector::CollectItemStats(ItemTemplate const* proto)
                 // The core fires weapon procs only for the active weapon slot: ranged procs for
                 // RANGED_ATTACK, melee procs otherwise.
                 if (type_ == CollectorType::RANGED && proto->Class == ITEM_CLASS_WEAPON && !proto->IsRangedWeapon())
+                {
                     break;
+                }
 
                 // Weapon on-hit procs trigger on melee/ranged attacks, not spell casts, so only
                 // value them for the collectors that can actually trigger them.
                 if (type_ & (CollectorType::MELEE | CollectorType::RANGED))
                 {
                     if (proto->Spells[j].SpellPPMRate > 0.01f)
+                    {
                         CollectSpellStats(proto->Spells[j].SpellId, 1.0f,
                                           Milliseconds(static_cast<int>(60000 / proto->Spells[j].SpellPPMRate)));
+                    }
                     else
+                    {
                         CollectSpellStats(proto->Spells[j].SpellId, 1.0f,
                                           Milliseconds(static_cast<int>(60000 / 1.8f)));  // Default PPM = 1.8
+                    }
                 }
                 break;
             }
@@ -320,14 +348,18 @@ void StatsCollector::CollectItemStats(ItemTemplate const* proto)
     if (proto->socketBonus)
     {
         if (SpellItemEnchantmentEntry const* enchant = sSpellItemEnchantmentStore.LookupEntry(proto->socketBonus))
+        {
             CollectEnchantStats(enchant, 0, proto->Delay, proto->IsRangedWeapon());
+        }
     }
 }
 
 void StatsCollector::CollectWeaponDamageStats(ItemTemplate const* proto, ScalingStatValuesEntry const* ssv)
 {
     if (!proto->IsWeapon() || proto->Delay == 0)
+    {
         return;
+    }
 
     int32 extraDps = ssv ? ssv->getDPSMod(proto->ScalingStatValue) : 0;
     float dps = 0.0f;
@@ -359,7 +391,9 @@ void StatsCollector::CollectWeaponDamageStats(ItemTemplate const* proto, Scaling
     stats[STATS_TYPE_MELEE_DPS] += dps;
     // Feral forms convert weapon DPS into attack power, so treat it as attack power for Feral Druids.
     if (cls_ == CLASS_DRUID && (type_ & CollectorType::MELEE))
+    {
         stats[STATS_TYPE_ATTACK_POWER] += proto->getFeralBonus(extraDps);
+    }
 }
 
 void StatsCollector::CollectItemStatValues(ItemTemplate const* proto, ScalingStatDistributionEntry const* ssd,
@@ -369,13 +403,17 @@ void StatsCollector::CollectItemStatValues(ItemTemplate const* proto, ScalingSta
     {
         // A scaling item draws its stats from the distribution entry alone; its template stats are ignored, as in core.
         if (!ssd)
+        {
             return;
+        }
 
         uint32 multiplier = ssv->getssdMultiplier(proto->ScalingStatValue);
         for (uint8 i = 0; i < MAX_ITEM_PROTO_STATS; ++i)
         {
             if (ssd->StatMod[i] < 0)
+            {
                 continue;
+            }
 
             CollectByItemStatType(ssd->StatMod[i], int32(multiplier * ssd->Modifier[i] / 10000));
         }
@@ -394,14 +432,20 @@ void StatsCollector::CollectSpellStats(uint32 spellId, float multiplier, Millise
     SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
 
     if (!spellInfo)
+    {
         return;
+    }
 
     if (SpecialSpellFilter(spellId))
+    {
         return;
+    }
 
     // Form-restricted item auras (e.g., feral attack power, idol boosts) should be considered by Druids only.
     if (spellInfo->Stances && cls_ != CLASS_DRUID)
+    {
         return;
+    }
 
     SpellProcEntry const* eventEntry = sSpellMgr->GetSpellProcEntry(spellInfo->Id);
 
@@ -412,40 +456,62 @@ void StatsCollector::CollectSpellStats(uint32 spellId, float multiplier, Millise
     uint32 procFlags;
     uint32 procChance;
     if (eventEntry && eventEntry->ProcFlags)
+    {
         procFlags = eventEntry->ProcFlags;
+    }
     else
+    {
         procFlags = spellInfo->ProcFlags;
+    }
 
     if (eventEntry && eventEntry->Chance)
+    {
         procChance = eventEntry->Chance;
+    }
     else
+    {
         procChance = spellInfo->ProcChance;
+    }
     bool lowChance = procChance <= 5;
 
     bool const procFlagsMatch = !procFlags || CanBeTriggeredByType(spellInfo, procFlags);
     if (lowChance || !procFlagsMatch)
+    {
         canNextTrigger = false;
+    }
 
     if (spellInfo->StackAmount)
     {
         // Heuristic multiplier for spell with stackAmount since high stackAmount may not be available
         if (spellInfo->StackAmount <= 1)
+        {
             multiplier *= spellInfo->StackAmount * 1;
+        }
         else if (spellInfo->StackAmount <= 5)
+        {
             multiplier *= 1 + (spellInfo->StackAmount - 1) * 0.75;
+        }
         else if (spellInfo->StackAmount <= 10)
+        {
             multiplier *= 4 + (spellInfo->StackAmount - 5) * 0.6;
+        }
         else if (spellInfo->StackAmount <= 20)
+        {
             multiplier *= 7 + (spellInfo->StackAmount - 10) * 0.4;
+        }
         else
+        {
             multiplier *= 11;
+        }
     }
 
     for (int i = 0; i < MAX_SPELL_EFFECTS; i++)
     {
         SpellEffectInfo const& effectInfo = spellInfo->Effects[i];
         if (!effectInfo.Effect)
+        {
             continue;
+        }
         switch (effectInfo.Effect)
         {
             case SPELL_EFFECT_APPLY_AURA:
@@ -454,7 +520,9 @@ void StatsCollector::CollectSpellStats(uint32 spellId, float multiplier, Millise
                     effectInfo.ApplyAuraName != SPELL_AURA_PROC_TRIGGER_SPELL)
                 {
                     if (!CheckSpellValidation(spellInfo->SpellFamilyName, effectInfo.SpellClassMask))
+                    {
                         return;
+                    }
 
                     // Some dummy effects cannot be recognized, make some bonus to identify
                     stats[STATS_TYPE_BONUS] += 1;
@@ -463,14 +531,20 @@ void StatsCollector::CollectSpellStats(uint32 spellId, float multiplier, Millise
                 // Skip harmful self-auras, but value offensive periodic damage (enemy DoTs),
                 // which is stored as a negative spell.
                 if (!spellInfo->IsPositive() && effectInfo.ApplyAuraName != SPELL_AURA_PERIODIC_DAMAGE)
+                {
                     break;
+                }
 
                 float coverage;
                 if (spellCooldown.count() <= 2000 || spellInfo->GetDuration() == -1)
+                {
                     coverage = 1.0f;
+                }
                 else
+                {
                     coverage = std::min(
                         1.0f, (float)spellInfo->GetDuration() / (spellInfo->GetDuration() + spellCooldown.count()));
+                }
 
                 // Do not store coverage in multiplier. Each aura effect must get the coverage one time only.
                 HandleApplyAura(effectInfo, spellInfo, multiplier * coverage, canNextTrigger, triggerCooldown,
@@ -490,7 +564,9 @@ void StatsCollector::CollectSpellStats(uint32 spellId, float multiplier, Millise
             case SPELL_EFFECT_ENERGIZE:
             {
                 if (effectInfo.MiscValue != POWER_MANA)
+                {
                     break;
+                }
                 // No known cycle (no-ICD proc / on-equip): fall back to a default 1.8 PPM interval.
                 float normalizedCd = spellCooldown.count() == 0 ? 60000.0f / 1.8f / 1000
                                                                 : std::max((float)spellCooldown.count() / 1000, 5.0f);
@@ -534,30 +610,40 @@ void StatsCollector::CollectEnchantStats(SpellItemEnchantmentEntry const* enchan
         uint32 enchant_spell_id = enchant->spellid[s];
 
         if (SpecialEnchantFilter(enchant_spell_id))
+        {
             continue;
+        }
 
         switch (enchant_display_type)
         {
             case ITEM_ENCHANTMENT_TYPE_COMBAT_SPELL:
             {
                 if (type_ & CollectorType::MELEE)
+                {
                     CollectSpellStats(enchant_spell_id, 0.25f);
+                }
                 break;
             }
             case ITEM_ENCHANTMENT_TYPE_DAMAGE:
             {
                 // Flat weapon-damage enchant is per swing; convert to DPS using the weapon delay.
                 if (!weaponDelay)
+                {
                     break;
+                }
 
                 float const dps = enchant_amount * 1000.0f / weaponDelay;
                 if (isRanged)
                 {
                     if (type_ & CollectorType::RANGED)
+                    {
                         stats[STATS_TYPE_RANGED_DPS] += dps;
+                    }
                 }
                 else if (type_ & CollectorType::MELEE)
+                {
                     stats[STATS_TYPE_MELEE_DPS] += dps;
+                }
                 break;
             }
             case ITEM_ENCHANTMENT_TYPE_EQUIP_SPELL:
@@ -569,7 +655,9 @@ void StatsCollector::CollectEnchantStats(SpellItemEnchantmentEntry const* enchan
             {
                 // for item random suffix
                 if (!enchant_amount)
+                {
                     enchant_amount = default_enchant_amount;
+                }
 
                 if (!enchant_amount)
                 {
@@ -582,13 +670,19 @@ void StatsCollector::CollectEnchantStats(SpellItemEnchantmentEntry const* enchan
             {
                 // for item random suffix
                 if (!enchant_amount)
+                {
                     enchant_amount = default_enchant_amount;
+                }
 
                 // spellid holds the school; school 0 is armor (e.g. Enchant Cloak - Superior Defense)
                 if (enchant_spell_id == SPELL_SCHOOL_NORMAL)
+                {
                     stats[STATS_TYPE_ARMOR] += enchant_amount;
+                }
                 else if (enchant_spell_id < MAX_SPELL_SCHOOL)
+                {
                     CollectMagicResistance(1 << enchant_spell_id, enchant_amount);
+                }
                 break;
             }
             default:
@@ -636,7 +730,9 @@ void StatsCollector::CollectScriptedProcBuff(uint32 procSpellId, uint32 buffSpel
 {
     Milliseconds icd = 0ms;
     if (SpellProcEntry const* entry = sSpellMgr->GetSpellProcEntry(procSpellId))
+    {
         icd = entry->Cooldown;
+    }
     CollectSpellStats(buffSpellId, multiplier, icd);
 }
 
@@ -647,12 +743,18 @@ bool StatsCollector::ApplyScriptedProcValues(uint32 spellId)
     {
         if (entry.procSpellId != spellId || (entry.classMask && !(entry.classMask & ScriptedProcClassMask(cls_))) ||
             (entry.role && !(type_ & entry.role)))
+        {
             continue;
+        }
 
         if (entry.buffSpellId)
+        {
             CollectScriptedProcBuff(entry.procSpellId, entry.buffSpellId, entry.multiplier);
+        }
         else
+        {
             stats[entry.directStat] += entry.directValue * entry.multiplier;
+        }
         applied = true;
     }
     return applied;
@@ -662,21 +764,29 @@ void StatsCollector::CollectStackTriggerProc(uint32 procSpellId, uint32 triggerS
 {
     // Only a critical hit with a spell adds a stack (Reign of the Unliving).
     if (!(type_ & CollectorType::SPELL_DMG))
+    {
         return;
+    }
 
     SpellInfo const* procInfo = sSpellMgr->GetSpellInfo(procSpellId);
     if (!procInfo)
+    {
         return;
+    }
 
     Milliseconds icd = 0ms;
     if (SpellProcEntry const* entry = sSpellMgr->GetSpellProcEntry(procSpellId))
+    {
         icd = entry->Cooldown;
+    }
 
     // The amount of the proc aura is the number of stacks that the trigger spell needs.
     uint32 stacks = uint32(std::max(AverageValue(procInfo->Effects[0], procInfo), 1.0f));
     Milliseconds cycle = icd * stacks;
     if (cycle <= 0ms)
+    {
         cycle = Milliseconds(DEFAULT_STACK_TRIGGER_CYCLE_MS);
+    }
 
     CollectSpellStats(triggerSpellId, 1.0f, cycle);
 }
@@ -685,14 +795,18 @@ void StatsCollector::CollectStackTriggerProc(uint32 procSpellId, uint32 triggerS
 bool StatsCollector::SpecialSpellFilter(uint32 spellId)
 {
     if (ApplyScriptedProcValues(spellId))
+    {
         return true;
+    }
 
     // trinket
     switch (spellId)
     {
         case 60764:  // Totem of Splintering: enhancement shaman relic (dummy aura). It has no value for casters.
             if (type_ & (CollectorType::SPELL))
+            {
                 return true;
+            }
             break;
         case 27521:  // Insightful Earthstorm Diamond: 5% mana proc. The collector ignores a proc with this low chance.
             stats[STATS_TYPE_MANA_REGENERATION] += 20;
@@ -702,11 +816,15 @@ bool StatsCollector::SpecialSpellFilter(uint32 spellId)
             return true;
         case 39442:  // Darkmoon Card: Wrath
             if (!(type_ & CollectorType::SPELL_HEAL))
+            {
                 stats[STATS_TYPE_CRIT] += 50;
+            }
             return true;
         case 59620:  // Berserking weapon enchant
             if (type_ & CollectorType::MELEE)
+            {
                 stats[STATS_TYPE_ATTACK_POWER] += 120;
+            }
             return true;
         case 67702:  // Death's Verdict (normal): +450 STR or AGI (67708/67703)
             CollectScriptedProcBuff(67702, UsesStrengthProcBuff(cls_) ? 67708 : 67703);
@@ -716,15 +834,23 @@ bool StatsCollector::SpecialSpellFilter(uint32 spellId)
             return true;
         case 71406:  // Tiny Abomination in a Jar: the mote attack has no DBC value. This case uses an approximate AP.
             if (cls_ == CLASS_PALADIN)
+            {
                 stats[STATS_TYPE_ATTACK_POWER] += 700;
+            }
             else
+            {
                 stats[STATS_TYPE_ATTACK_POWER] += 500;
+            }
             return true;
         case 71545:  // Tiny Abomination in a Jar (heroic)
             if (cls_ == CLASS_PALADIN)
+            {
                 stats[STATS_TYPE_ATTACK_POWER] += 800;
+            }
             else
+            {
                 stats[STATS_TYPE_ATTACK_POWER] += 600;
+            }
             return true;
         case 67712:  // Reign of the Dead (normal): the motes cast Pillar of Flame
             CollectStackTriggerProc(67712, 67714);
@@ -750,13 +876,17 @@ bool StatsCollector::SpecialSpellFilter(uint32 spellId)
                     buff = 60234;
                 }
                 if (player_->GetStat(STAT_SPIRIT) > best)
+                {
                     buff = 60235;
+                }
             }
             else
             {
                 buff = UsesStrengthProcBuff(cls_) ? 60229 : 60233;
                 if (type_ & CollectorType::SPELL)
+                {
                     buff = 60234;
+                }
             }
             CollectScriptedProcBuff(57345, buff);
             return true;
@@ -794,7 +924,9 @@ bool StatsCollector::SpecialSpellFilter(uint32 spellId)
                 case CLASS_DRUID:
                     // The proc occurs only on physical attacks. Balance and restoration druids cannot cause it.
                     if (type_ & CollectorType::MELEE)
+                    {
                         addPool(str, agi, speed);
+                    }
                     break;
                 default:
                     break;  // priest/mage/warlock: the script does not cast a buff
@@ -805,7 +937,9 @@ bool StatsCollector::SpecialSpellFilter(uint32 spellId)
             /// @todo The item can be triggered by heal spell, which mismatch with it's description
             /// Noticing that heroic item can not be triggered, probably a bug to report to AC
             if (type_ & CollectorType::SPELL_HEAL)
+            {
                 return true;
+            }
             break;
         default:
             break;
@@ -867,7 +1001,9 @@ bool StatsCollector::CanBeTriggeredByType(SpellInfo const* spellInfo, uint32 pro
         if (spellFamilyName != 0)
         {
             if (!CheckSpellValidation(spellFamilyName, spellFamilyMask, strict))
+            {
                 return false;
+            }
         }
     }
 
@@ -880,7 +1016,9 @@ bool StatsCollector::CanBeTriggeredByType(SpellInfo const* spellInfo, uint32 pro
             triggerMask |= SPELL_PROC_FLAG_MASK;
             triggerMask |= PROC_FLAG_DONE_PERIODIC;
             if (procFlags & triggerMask)
+            {
                 return true;
+            }
             break;
         }
         case CollectorType::MELEE_TANK:
@@ -889,7 +1027,9 @@ bool StatsCollector::CanBeTriggeredByType(SpellInfo const* spellInfo, uint32 pro
             triggerMask |= SPELL_PROC_FLAG_MASK;
             triggerMask |= PERIODIC_PROC_FLAG_MASK;
             if (procFlags & triggerMask)
+            {
                 return true;
+            }
             break;
         }
         case CollectorType::RANGED:
@@ -898,7 +1038,9 @@ bool StatsCollector::CanBeTriggeredByType(SpellInfo const* spellInfo, uint32 pro
             triggerMask |= SPELL_PROC_FLAG_MASK;
             triggerMask |= PROC_FLAG_DONE_PERIODIC;
             if (procFlags & triggerMask)
+            {
                 return true;
+            }
             break;
         }
         case CollectorType::SPELL_DMG:
@@ -909,7 +1051,9 @@ bool StatsCollector::CanBeTriggeredByType(SpellInfo const* spellInfo, uint32 pro
             triggerMask &= ~PROC_FLAG_DONE_SPELL_NONE_DMG_CLASS_POS;
             triggerMask &= ~PROC_FLAG_DONE_SPELL_MAGIC_DMG_CLASS_POS;
             if (procFlags & triggerMask)
+            {
                 return true;
+            }
             break;
         }
         case CollectorType::SPELL_HEAL:
@@ -920,10 +1064,14 @@ bool StatsCollector::CanBeTriggeredByType(SpellInfo const* spellInfo, uint32 pro
             triggerMask &= ~PROC_FLAG_DONE_SPELL_NONE_DMG_CLASS_NEG;
             triggerMask &= ~PROC_FLAG_DONE_SPELL_MAGIC_DMG_CLASS_NEG;
             if (!spellFamilyName)
+            {
                 triggerMask &=
                     ~PROC_FLAG_DONE_PERIODIC;  // spellFamilyName = 0 and PROC_FLAG_DONE_PERIODIC -> it is a dmg spell
+            }
             if (procFlags & triggerMask)
+            {
                 return true;
+            }
             break;
         }
         default:
@@ -971,39 +1119,57 @@ void StatsCollector::CollectByItemStatType(uint32 itemStatType, int32 val)
             break;
         case ITEM_MOD_HIT_MELEE_RATING:
             if (type_ & CollectorType::MELEE)
+            {
                 stats[STATS_TYPE_HIT] += val;
+            }
             break;
         case ITEM_MOD_HIT_RANGED_RATING:
             if (type_ & CollectorType::RANGED)
+            {
                 stats[STATS_TYPE_HIT] += val;
+            }
             break;
         case ITEM_MOD_HIT_SPELL_RATING:
             if (type_ & CollectorType::SPELL)
+            {
                 stats[STATS_TYPE_HIT] += val;
+            }
             break;
         case ITEM_MOD_CRIT_MELEE_RATING:
             if (type_ & CollectorType::MELEE)
+            {
                 stats[STATS_TYPE_CRIT] += val;
+            }
             break;
         case ITEM_MOD_CRIT_RANGED_RATING:
             if (type_ & CollectorType::RANGED)
+            {
                 stats[STATS_TYPE_CRIT] += val;
+            }
             break;
         case ITEM_MOD_CRIT_SPELL_RATING:
             if (type_ & CollectorType::SPELL)
+            {
                 stats[STATS_TYPE_CRIT] += val;
+            }
             break;
         case ITEM_MOD_HASTE_MELEE_RATING:
             if (type_ & CollectorType::MELEE)
+            {
                 stats[STATS_TYPE_HASTE] += val;
+            }
             break;
         case ITEM_MOD_HASTE_RANGED_RATING:
             if (type_ & CollectorType::RANGED)
+            {
                 stats[STATS_TYPE_HASTE] += val;
+            }
             break;
         case ITEM_MOD_HASTE_SPELL_RATING:
             if (type_ & CollectorType::SPELL)
+            {
                 stats[STATS_TYPE_HASTE] += val;
+            }
             break;
         case ITEM_MOD_HIT_RATING:
             stats[STATS_TYPE_HIT] += val;
@@ -1025,7 +1191,9 @@ void StatsCollector::CollectByItemStatType(uint32 itemStatType, int32 val)
             break;
         case ITEM_MOD_RANGED_ATTACK_POWER:
             if (type_ == CollectorType::RANGED)
+            {
                 stats[STATS_TYPE_ATTACK_POWER] += val;
+            }
             break;
         case ITEM_MOD_MANA_REGENERATION:
             stats[STATS_TYPE_MANA_REGENERATION] += val;
@@ -1061,7 +1229,9 @@ void StatsCollector::CollectMagicResistance(uint32 schoolMask, float val)
     for (uint32 school = SPELL_SCHOOL_FIRE; school < MAX_SPELL_SCHOOL; ++school)
     {
         if (schoolMask & (1 << school))
+        {
             ++schools;
+        }
     }
 
     stats[STATS_TYPE_RESISTANCE] += val * schools / MAGIC_RESISTANCE_SCHOOLS;
@@ -1071,7 +1241,9 @@ void StatsCollector::HandleApplyAura(SpellEffectInfo const& effectInfo, SpellInf
                                      bool canNextTrigger, Milliseconds triggerCooldown, bool permanent)
 {
     if (effectInfo.Effect != SPELL_EFFECT_APPLY_AURA)
+    {
         return;
+    }
 
     int32 val = AverageValue(effectInfo, spellInfo);
 
@@ -1081,9 +1253,13 @@ void StatsCollector::HandleApplyAura(SpellEffectInfo const& effectInfo, SpellInf
         {
             int32 schoolType = effectInfo.MiscValue;
             if (schoolType & SPELL_SCHOOL_MASK_NORMAL)
+            {
                 stats[STATS_TYPE_ATTACK_POWER] += val * multiplier;
+            }
             if ((schoolType & SPELL_SCHOOL_MASK_MAGIC) == SPELL_SCHOOL_MASK_MAGIC)
+            {
                 stats[STATS_TYPE_SPELL_POWER] += val * multiplier;
+            }
             break;
         }
         case SPELL_AURA_ADD_FLAT_MODIFIER:
@@ -1093,14 +1269,20 @@ void StatsCollector::HandleApplyAura(SpellEffectInfo const& effectInfo, SpellInf
             uint32 op = effectInfo.MiscValue;
             if (op != SPELLMOD_DAMAGE && op != SPELLMOD_EFFECT1 && op != SPELLMOD_EFFECT2 && op != SPELLMOD_EFFECT3 &&
                 op != SPELLMOD_DOT && op != SPELLMOD_COST)
+            {
                 break;
+            }
 
             if (!spellInfo)
+            {
                 break;
+            }
 
             RelicModAbility ability = ResolveRelicAbility(spellInfo, effectInfo.SpellClassMask, lvl_, op);
             if (!ability.spellId)
+            {
                 break;
+            }
 
             uint32 const cycle = RelicCycleMs(ability);
 
@@ -1108,16 +1290,26 @@ void StatsCollector::HandleApplyAura(SpellEffectInfo const& effectInfo, SpellInf
 
             // SPELLMOD_DOT adds the flat value to every tick, not once per application.
             if (op == SPELLMOD_DOT && ability.tickInterval && ability.duration)
+            {
                 perSecond *= float(ability.duration) / float(ability.tickInterval);
+            }
 
             if (op == SPELLMOD_COST)
+            {
                 stats[STATS_TYPE_MANA_REGENERATION] += perSecond;
+            }
             else if (type_ & CollectorType::SPELL_HEAL)
+            {
                 stats[STATS_TYPE_HEAL_POWER] += perSecond;
+            }
             else if (type_ & CollectorType::SPELL_DMG)
+            {
                 stats[STATS_TYPE_SPELL_POWER] += perSecond;
+            }
             else
+            {
                 stats[STATS_TYPE_ATTACK_POWER] += perSecond * 14.0f;  // 14 AP = 1 DPS
+            }
             break;
         }
         case SPELL_AURA_MOD_HEALING_DONE:
@@ -1127,21 +1319,29 @@ void StatsCollector::HandleApplyAura(SpellEffectInfo const& effectInfo, SpellInf
         {
             // Self-damage auras (e.g. Circle of Flame) must not score as attack/spell power.
             if (effectInfo.TargetA.GetTarget() == TARGET_UNIT_CASTER)
+            {
                 break;
+            }
 
             // Value is damage per tick; Amplitude is the tick interval in ms.
             float perSecond = effectInfo.Amplitude ? (val * 1000.0f / effectInfo.Amplitude) : val;
             if (type_ & (CollectorType::MELEE | CollectorType::RANGED))
+            {
                 stats[STATS_TYPE_ATTACK_POWER] += perSecond * multiplier * 14.0f;  // 14 AP = 1 DPS
+            }
             else if (type_ & CollectorType::SPELL_DMG)
+            {
                 stats[STATS_TYPE_SPELL_POWER] += perSecond * multiplier * 0.5f;
+            }
             break;
         }
         case SPELL_AURA_PERIODIC_HEAL:
         {
             // Self-heals are not healing power for the bot's role.
             if (effectInfo.TargetA.GetTarget() == TARGET_UNIT_CASTER)
+            {
                 break;
+            }
 
             float perSecond = effectInfo.Amplitude ? (val * 1000.0f / effectInfo.Amplitude) : val;
             stats[STATS_TYPE_HEAL_POWER] += perSecond * multiplier;
@@ -1154,16 +1354,22 @@ void StatsCollector::HandleApplyAura(SpellEffectInfo const& effectInfo, SpellInf
         {
             int32 schoolType = effectInfo.MiscValue;
             if (schoolType & SPELL_SCHOOL_MASK_NORMAL)
+            {
                 stats[STATS_TYPE_STAMINA] += val * multiplier / 15;
+            }
             break;
         }
         case SPELL_AURA_MOD_ATTACK_POWER:
             if (type_ & CollectorType::MELEE)
+            {
                 stats[STATS_TYPE_ATTACK_POWER] += val * multiplier;
+            }
             break;
         case SPELL_AURA_MOD_RANGED_ATTACK_POWER:
             if (type_ & CollectorType::RANGED)
+            {
                 stats[STATS_TYPE_ATTACK_POWER] += val * multiplier;
+            }
             break;
         case SPELL_AURA_MOD_SHIELD_BLOCKVALUE:
             stats[STATS_TYPE_BLOCK_VALUE] += val * multiplier;
@@ -1204,17 +1410,23 @@ void StatsCollector::HandleApplyAura(SpellEffectInfo const& effectInfo, SpellInf
         {
             int32 statType = effectInfo.MiscValue;
             if (statType & SPELL_SCHOOL_MASK_NORMAL)  // physical
+            {
                 stats[STATS_TYPE_ARMOR] += val * multiplier;
+            }
             // Threat and magic resistance are weighted for lasting effects, not for a burst on a cooldown
             if (permanent)
+            {
                 CollectMagicResistance(statType, val * multiplier);
+            }
             break;
         }
         case SPELL_AURA_MOD_THREAT:
         {
             // Percent change of the threat caused; only all-school auras, which is every one on items and enchants
             if (permanent && (effectInfo.MiscValue & SPELL_SCHOOL_MASK_ALL) == SPELL_SCHOOL_MASK_ALL)
+            {
                 stats[STATS_TYPE_THREAT_REDUCTION] -= val * multiplier;
+            }
             break;
         }
         case SPELL_AURA_MOD_RATING:
@@ -1239,39 +1451,57 @@ void StatsCollector::HandleApplyAura(SpellEffectInfo const& effectInfo, SpellInf
                             break;
                         case CR_HIT_MELEE:
                             if (type_ & CollectorType::MELEE)
+                            {
                                 stats[STATS_TYPE_HIT] += val * multiplier;
+                            }
                             break;
                         case CR_HIT_RANGED:
                             if (type_ & CollectorType::RANGED)
+                            {
                                 stats[STATS_TYPE_HIT] += val * multiplier;
+                            }
                             break;
                         case CR_HIT_SPELL:
                             if (type_ & CollectorType::SPELL)
+                            {
                                 stats[STATS_TYPE_HIT] += val * multiplier;
+                            }
                             break;
                         case CR_CRIT_MELEE:
                             if (type_ & CollectorType::MELEE)
+                            {
                                 stats[STATS_TYPE_CRIT] += val * multiplier;
+                            }
                             break;
                         case CR_CRIT_RANGED:
                             if (type_ & CollectorType::RANGED)
+                            {
                                 stats[STATS_TYPE_CRIT] += val * multiplier;
+                            }
                             break;
                         case CR_CRIT_SPELL:
                             if (type_ & CollectorType::SPELL)
+                            {
                                 stats[STATS_TYPE_CRIT] += val * multiplier;
+                            }
                             break;
                         case CR_HASTE_MELEE:
                             if (type_ & CollectorType::MELEE)
+                            {
                                 stats[STATS_TYPE_HASTE] += val * multiplier;
+                            }
                             break;
                         case CR_HASTE_RANGED:
                             if (type_ & CollectorType::RANGED)
+                            {
                                 stats[STATS_TYPE_HASTE] += val * multiplier;
+                            }
                             break;
                         case CR_HASTE_SPELL:
                             if (type_ & CollectorType::SPELL)
+                            {
                                 stats[STATS_TYPE_HASTE] += val * multiplier;
+                            }
                             break;
                         case CR_EXPERTISE:
                             stats[STATS_TYPE_EXPERTISE] += val * multiplier;
@@ -1306,7 +1536,9 @@ void StatsCollector::HandleApplyAura(SpellEffectInfo const& effectInfo, SpellInf
         case SPELL_AURA_MOD_POWER_COST_SCHOOL:
             // The DBC value is negative. Only all-magic masks count; one school needs spec-aware weights.
             if ((effectInfo.MiscValue & SPELL_SCHOOL_MASK_MAGIC) != SPELL_SCHOOL_MASK_MAGIC)
+            {
                 break;
+            }
             stats[STATS_TYPE_MANA_REGENERATION] += -val * multiplier;
             break;
         case SPELL_AURA_PROC_TRIGGER_SPELL:
@@ -1314,19 +1546,25 @@ void StatsCollector::HandleApplyAura(SpellEffectInfo const& effectInfo, SpellInf
             // Scripted procs (e.g. Idol of Mutilation) can store non-damage data in the
             // base points; only value procs with an explicit trigger spell.
             if (effectInfo.TriggerSpell && canNextTrigger)
+            {
                 CollectSpellStats(effectInfo.TriggerSpell, multiplier, triggerCooldown);
+            }
             break;
         }
         case SPELL_AURA_PERIODIC_TRIGGER_SPELL:
         {
             if (canNextTrigger)
+            {
                 CollectSpellStats(effectInfo.TriggerSpell, multiplier, triggerCooldown);
+            }
             break;
         }
         case SPELL_AURA_ADD_TARGET_TRIGGER:
         {
             if (canNextTrigger)
+            {
                 CollectSpellStats(effectInfo.TriggerSpell, multiplier, triggerCooldown);
+            }
             break;
         }
         case SPELL_AURA_MOD_CRIT_DAMAGE_BONUS:
@@ -1335,7 +1573,9 @@ void StatsCollector::HandleApplyAura(SpellEffectInfo const& effectInfo, SpellInf
             {
                 int32 statType = effectInfo.MiscValue;
                 if (statType & SPELL_SCHOOL_MASK_NORMAL)  // physical
+                {
                     stats[STATS_TYPE_CRIT] += 30 * val * multiplier;
+                }
             }
             break;
         }
@@ -1367,9 +1607,13 @@ float StatsCollector::AverageValue(SpellEffectInfo const& effectInfo, SpellInfo 
     {
         int32 level = lvl_;
         if (spellInfo->MaxLevel > 0 && level > int32(spellInfo->MaxLevel))
+        {
             level = int32(spellInfo->MaxLevel);
+        }
         else if (level < int32(spellInfo->BaseLevel))
+        {
             level = int32(spellInfo->BaseLevel);
+        }
         level -= int32(std::max(spellInfo->BaseLevel, spellInfo->SpellLevel));
         basePoints += level * effectInfo.RealPointsPerLevel;
     }
@@ -1380,7 +1624,9 @@ float StatsCollector::AverageValue(SpellEffectInfo const& effectInfo, SpellInfo 
 bool StatsCollector::CheckSpellValidation(uint32 spellFamilyName, flag96 spelFalimyFlags, bool strict)
 {
     if (PlayerbotAI::Class2SpellFamilyName(cls_) != spellFamilyName)
+    {
         return false;
+    }
 
     bool isHealingSpell = PlayerbotAI::IsHealingSpell(spellFamilyName, spelFalimyFlags);
     // strict to healer
@@ -1390,7 +1636,9 @@ bool StatsCollector::CheckSpellValidation(uint32 spellFamilyName, flag96 spelFal
     }
 
     if (!(type_ & CollectorType::SPELL_HEAL) && isHealingSpell)
+    {
         return false;
+    }
 
     // spells for caster/melee/tank are ambiguous
     if (cls_ == CLASS_DRUID && spellFamilyName == SPELLFAMILY_DRUID && (type_ & CollectorType::MELEE))
@@ -1400,7 +1648,9 @@ bool StatsCollector::CheckSpellValidation(uint32 spellFamilyName, flag96 spelFal
         uint32 castingFlagsC = 0x0;
         flag96 invalidFlags = {castingFlagsA, castingFlagsB, castingFlagsC};
         if (spelFalimyFlags & invalidFlags)
+        {
             return false;
+        }
     }
 
     if (cls_ == CLASS_PALADIN && spellFamilyName == SPELLFAMILY_PALADIN && (type_ & CollectorType::MELEE_TANK))
@@ -1410,7 +1660,9 @@ bool StatsCollector::CheckSpellValidation(uint32 spellFamilyName, flag96 spelFal
         uint32 retributionFlagsC = 0x0;
         flag96 invalidFlags = {retributionFlagsA, retributionFlagsB, retributionFlagsC};
         if (spelFalimyFlags & invalidFlags)
+        {
             return false;
+        }
     }
 
     if (cls_ == CLASS_PALADIN && spellFamilyName == SPELLFAMILY_PALADIN && (type_ & CollectorType::MELEE_DMG))
@@ -1420,7 +1672,9 @@ bool StatsCollector::CheckSpellValidation(uint32 spellFamilyName, flag96 spelFal
         uint32 retributionFlagsC = 0x0;
         flag96 invalidFlags = {retributionFlagsA, retributionFlagsB, retributionFlagsC};
         if (spelFalimyFlags & invalidFlags)
+        {
             return false;
+        }
     }
 
     if (cls_ == CLASS_SHAMAN && spellFamilyName == SPELLFAMILY_SHAMAN && (type_ & CollectorType::SPELL_DMG))
@@ -1430,7 +1684,9 @@ bool StatsCollector::CheckSpellValidation(uint32 spellFamilyName, flag96 spelFal
         uint32 meleeFlagsC = 0x4;        // lava lash
         flag96 invalidFlags = {meleeFlagsA, meleeFlagsB, meleeFlagsC};
         if (spelFalimyFlags & invalidFlags)
+        {
             return false;
+        }
     }
 
     if (cls_ == CLASS_SHAMAN && spellFamilyName == SPELLFAMILY_SHAMAN && (type_ & CollectorType::MELEE_DMG))
@@ -1440,7 +1696,9 @@ bool StatsCollector::CheckSpellValidation(uint32 spellFamilyName, flag96 spelFal
         uint32 casterFlagsC = 0x0;
         flag96 invalidFlags = {casterFlagsA, casterFlagsB, casterFlagsC};
         if (spelFalimyFlags & invalidFlags)
+        {
             return false;
+        }
     }
 
     return true;

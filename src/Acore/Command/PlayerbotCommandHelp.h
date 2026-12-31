@@ -162,7 +162,9 @@ void Send(ChatHandler* handler, std::string_view part, std::string_view title, L
     for (Line const& line : lines)
     {
         if (line.isForAdmin && !isAdmin)
+        {
             continue;
+        }
 
         if (line.word.empty())
         {
@@ -171,7 +173,9 @@ void Send(ChatHandler* handler, std::string_view part, std::string_view title, L
         }
 
         if (!heading.empty())
+        {
             handler->PSendSysMessage("{}{}{}", blue, heading, end);
+        }
 
         heading = {};
         handler->PSendSysMessage("  {}{}playerbots {}{}{}{}{}{} - {}", gold, dot, part, part.empty() ? "" : " ",

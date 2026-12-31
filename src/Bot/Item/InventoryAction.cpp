@@ -29,33 +29,61 @@ bool isReservedQualifier(std::string const& text)
 void InventoryAction::IterateItems(IterateItemsVisitor* visitor, IterateItemsMask mask)
 {
     if (mask & ITERATE_ITEMS_IN_BAGS)
+    {
         IterateItemsInBags(visitor);
+    }
 
     if (mask & ITERATE_ITEMS_IN_EQUIP)
+    {
         IterateItemsInEquip(visitor);
+    }
 
     if (mask == ITERATE_ITEMS_IN_BANK)
+    {
         IterateItemsInBank(visitor);
+    }
 }
 
 void InventoryAction::IterateItemsInBags(IterateItemsVisitor* visitor)
 {
     for (uint32 i = INVENTORY_SLOT_ITEM_START; i < INVENTORY_SLOT_ITEM_END; ++i)
+    {
         if (Item* pItem = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, i))
+        {
             if (!visitor->Visit(pItem))
+            {
                 return;
+            }
+        }
+    }
 
     for (uint32 i = KEYRING_SLOT_START; i < KEYRING_SLOT_END; ++i)
+    {
         if (Item* pItem = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, i))
+        {
             if (!visitor->Visit(pItem))
+            {
                 return;
+            }
+        }
+    }
 
     for (uint32 i = INVENTORY_SLOT_BAG_START; i < INVENTORY_SLOT_BAG_END; ++i)
+    {
         if (Bag* pBag = (Bag*)bot->GetItemByPos(INVENTORY_SLOT_BAG_0, i))
+        {
             for (uint32 j = 0; j < pBag->GetBagSize(); ++j)
+            {
                 if (Item* pItem = pBag->GetItemByPos(j))
+                {
                     if (!visitor->Visit(pItem))
+                    {
                         return;
+                    }
+                }
+            }
+        }
+    }
 }
 
 void InventoryAction::IterateItemsInEquip(IterateItemsVisitor* visitor)
@@ -64,10 +92,14 @@ void InventoryAction::IterateItemsInEquip(IterateItemsVisitor* visitor)
     {
         Item* const pItem = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
         if (!pItem)
+        {
             continue;
+        }
 
         if (!visitor->Visit(pItem))
+        {
             return;
+        }
     }
 }
 
@@ -77,10 +109,14 @@ void InventoryAction::IterateItemsInBank(IterateItemsVisitor* visitor)
     {
         Item* const pItem = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
         if (!pItem)
+        {
             continue;
+        }
 
         if (!visitor->Visit(pItem))
+        {
             return;
+        }
     }
 
     for (uint32 i = BANK_SLOT_BAG_START; i < BANK_SLOT_BAG_END; ++i)
@@ -94,10 +130,14 @@ void InventoryAction::IterateItemsInBank(IterateItemsVisitor* visitor)
                     if (Item* pItem = pBag->GetItemByPos(j))
                     {
                         if (!pItem)
+                        {
                             continue;
+                        }
 
                         if (!visitor->Visit(pItem))
+                        {
                             return;
+                        }
                     }
                 }
             }
@@ -108,16 +148,24 @@ void InventoryAction::IterateItemsInBank(IterateItemsVisitor* visitor)
 bool compare_items(ItemTemplate const* proto1, ItemTemplate const* proto2)
 {
     if (proto1->Class != proto2->Class)
+    {
         return proto1->Class > proto2->Class;
+    }
 
     if (proto1->SubClass != proto2->SubClass)
+    {
         return proto1->SubClass < proto2->SubClass;
+    }
 
     if (proto1->Quality != proto2->Quality)
+    {
         return proto1->Quality < proto2->Quality;
+    }
 
     if (proto1->ItemLevel != proto2->ItemLevel)
+    {
         return proto1->ItemLevel > proto2->ItemLevel;
+    }
 
     return false;
 }
@@ -162,7 +210,9 @@ void InventoryAction::TellItems(std::vector<Item*> const& items)
         key.suffixFactor = item->GetItemSuffixFactor();
         key.enchantId = item->GetEnchantmentId(PERM_ENCHANTMENT_SLOT);
         for (uint8 i = 0; i < MAX_ITEM_PROTO_SOCKETS; ++i)
+        {
             key.gems[i] = item->GetEnchantmentId(EnchantmentSlot(SOCK_ENCHANTMENT_SLOT + i));
+        }
 
         key.soulbound = item->IsSoulBound();
 
@@ -173,7 +223,9 @@ void InventoryAction::TellItems(std::vector<Item*> const& items)
 
     std::vector<ItemGroup> groups;
     for (auto const& entry : groupMap)
+    {
         groups.push_back(entry.second);
+    }
 
     std::stable_sort(groups.begin(), groups.end(), [](ItemGroup const& a, ItemGroup const& b)
                      { return compare_items(a.item->GetTemplate(), b.item->GetTemplate()); });
@@ -235,7 +287,9 @@ void InventoryAction::TellItem(Item const* item, uint32 count)
     std::ostringstream out;
     out << chat->FormatItem(item, count);
     if (item->IsSoulBound())
+    {
         out << " (soulbound)";
+    }
 
     botAI->TellMaster(out.str());
 }
@@ -247,9 +301,13 @@ std::vector<Item*> InventoryAction::parseItems(std::string const text, IterateIt
 
     int count = pos != std::string::npos ? atoi(text.substr(pos + 1).c_str()) : TRADE_SLOT_TRADED_COUNT;
     if (count < 1)
+    {
         count = 1;
+    }
     else if (count > TRADE_SLOT_TRADED_COUNT)
+    {
         count = TRADE_SLOT_TRADED_COUNT;
+    }
 
     ItemIds ids = chat->parseItems(text);
     if (!ids.empty())
@@ -263,7 +321,9 @@ std::vector<Item*> InventoryAction::parseItems(std::string const text, IterateIt
 
         std::vector<Item*> result;
         for (std::set<Item*>::iterator i = found.begin(); i != found.end(); ++i)
+        {
             result.push_back(*i);
+        }
 
         std::sort(result.begin(), result.end(), compare_items_by_level);
 
@@ -413,7 +473,9 @@ std::vector<Item*> InventoryAction::parseItems(std::string const text, IterateIt
     if (fromSlot != EQUIPMENT_SLOT_END)
     {
         if (Item* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, fromSlot))
+        {
             found.insert(item);
+        }
     }
 
     ItemIds outfit = FindOutfitItems(text);
@@ -434,7 +496,9 @@ std::vector<Item*> InventoryAction::parseItems(std::string const text, IterateIt
 
     std::vector<Item*> result;
     for (std::set<Item*>::iterator i = found.begin(); i != found.end(); ++i)
+    {
         result.push_back(*i);
+    }
 
     std::sort(result.begin(), result.end(), compare_items_by_level);
 
@@ -448,7 +512,9 @@ uint32 InventoryAction::GetItemCount(FindItemVisitor* visitor, IterateItemsMask 
 
     std::vector<Item*>& items = visitor->GetResult();
     for (Item* item : items)
+    {
         count += item->GetCount();
+    }
 
     return count;
 }
@@ -460,7 +526,9 @@ ItemIds InventoryAction::FindOutfitItems(std::string const name)
     {
         std::string const outfit = *i;
         if (name == parseOutfitName(outfit))
+        {
             return parseOutfitItems(outfit);
+        }
     }
 
     return std::set<uint32>();
@@ -470,7 +538,9 @@ std::string const InventoryAction::parseOutfitName(std::string const outfit)
 {
     uint32 pos = outfit.find("=");
     if (pos == uint32(-1))
+    {
         return "";
+    }
 
     return outfit.substr(0, pos);
 }
@@ -485,13 +555,17 @@ ItemIds InventoryAction::parseOutfitItems(std::string const text)
     {
         uint32 endPos = text.find(',', pos);
         if (endPos == uint32(-1))
+        {
             endPos = text.size();
+        }
 
         std::string const idC = text.substr(pos, endPos - pos);
         uint32 id = atol(idC.c_str());
         pos = endPos + 1;
         if (id)
+        {
             itemIds.insert(id);
+        }
     }
 
     return itemIds;

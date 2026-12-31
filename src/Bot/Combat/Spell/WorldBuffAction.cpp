@@ -27,7 +27,9 @@ std::vector<uint32> WorldBuffAction::NeedWorldBuffs(Unit* unit)
     std::vector<uint32> retVec;
 
     if (sPlayerbotAIConfig.WorldBuffs.empty())
+    {
         return retVec;
+    }
 
     FactionTemplateEntry const* humanFaction = sFactionTemplateStore.LookupEntry(1);
     uint32 factionId =
@@ -35,7 +37,9 @@ std::vector<uint32> WorldBuffAction::NeedWorldBuffs(Unit* unit)
 
     Player* bot = unit->ToPlayer();
     if (!bot)
+    {
         return retVec;
+    }
 
     uint8 botClass = bot->getClass();
     uint8 botLevel = bot->GetLevel();
@@ -75,25 +79,37 @@ std::vector<uint32> WorldBuffAction::NeedWorldBuffs(Unit* unit)
     {
         // Faction check
         if (wb.FactionId != 0 && wb.FactionId != factionId)
+        {
             continue;
+        }
 
         // Class check
         if (wb.ClassId != 0 && wb.ClassId != botClass)
+        {
             continue;
+        }
 
         // Level check
         if (wb.MinLevel != 0 && wb.MinLevel > botLevel)
+        {
             continue;
+        }
         if (wb.MaxLevel != 0 && wb.MaxLevel < botLevel)
+        {
             continue;
+        }
 
         // Already has aura?
         if (bot->HasAura(wb.SpellId))
+        {
             continue;
+        }
 
         // Final check: does the world-buff spec ID match our effective spec?
         if (wb.SpecId == effectiveSpec)
+        {
             retVec.push_back(wb.SpellId);
+        }
     }
 
     return retVec;

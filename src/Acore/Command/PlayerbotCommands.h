@@ -26,7 +26,9 @@ bool HandlePerfMon(ChatHandler* handler, char const* args);
 inline void SendLookInConsole(ChatHandler* handler)
 {
     if (handler->GetSession())
+    {
         handler->SendSysMessage("The complete answer is in the console of the server, and in Playerbots.log.");
+    }
 }
 }  // namespace PlayerbotCommands
 

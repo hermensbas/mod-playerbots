@@ -26,7 +26,9 @@ uint8 HealthValue::Calculate()
 {
     Unit* target = GetTarget();
     if (!target)
+    {
         return 100;
+    }
 
     return (static_cast<float>(target->GetHealth()) / target->GetMaxHealth()) * 100;
 }
@@ -41,7 +43,9 @@ bool IsDeadValue::Calculate()
 {
     Unit* target = GetTarget();
     if (!target)
+    {
         return false;
+    }
 
     return target->getDeathState() != DeathState::Alive;
 }
@@ -49,10 +53,14 @@ bool IsDeadValue::Calculate()
 bool PetIsDeadValue::Calculate()
 {
     if ((bot->GetLevel() < 10 && bot->getClass() == CLASS_HUNTER) || bot->IsMounted())
+    {
         return false;
+    }
 
     if (Pet* pet = bot->GetPet())
+    {
         return pet->getDeathState() != DeathState::Alive;
+    }
 
     // cmangos asks the database in every turn, and the whole map waits for it. The core has the pets in memory.
     PetStable const* stable = bot->GetPetStable();
@@ -74,7 +82,9 @@ uint8 RageValue::Calculate()
 {
     Unit* target = GetTarget();
     if (!target)
+    {
         return 0;
+    }
 
     return (target->GetPower(POWER_RAGE) / 10.0f);
 }
@@ -89,7 +99,9 @@ uint8 EnergyValue::Calculate()
 {
     Unit* target = GetTarget();
     if (!target)
+    {
         return 0;
+    }
 
     return (static_cast<float>(target->GetPower(POWER_ENERGY)));
 }
@@ -104,7 +116,9 @@ uint8 ManaValue::Calculate()
 {
     Unit* target = GetTarget();
     if (!target)
+    {
         return 100;
+    }
 
     uint32 const maxMana = target->GetMaxPower(POWER_MANA);
     return maxMana ? (static_cast<float>(target->GetPower(POWER_MANA)) / maxMana) * 100 : 0;
@@ -120,11 +134,15 @@ bool HasManaValue::Calculate()
 {
     Unit* target = GetTarget();
     if (!target)
+    {
         return false;
+    }
 
     constexpr uint32 PRIEST_SPIRIT_OF_REDEMPTION_SPELL_ID = 27827u;
     if (target->HasAura(PRIEST_SPIRIT_OF_REDEMPTION_SPELL_ID))
+    {
         return false;
+    }
 
     return target->GetPower(POWER_MANA);
 }
@@ -139,7 +157,9 @@ uint8 ComboPointsValue::Calculate()
 {
     Unit* target = GetTarget();
     if (!target || target->GetGUID() != bot->GetComboTargetGUID())
+    {
         return 0;
+    }
 
     return bot->GetComboPoints();
 }
@@ -154,7 +174,9 @@ bool IsMountedValue::Calculate()
 {
     Unit* target = GetTarget();
     if (!target)
+    {
         return false;
+    }
 
     return target->IsMounted();
 }
@@ -169,10 +191,14 @@ bool IsInCombatValue::Calculate()
 {
     Unit* target = GetTarget();
     if (!target)
+    {
         return false;
+    }
 
     if (target->IsInCombat())
+    {
         return true;
+    }
 
     if (target == bot)
     {
@@ -183,12 +209,16 @@ bool IsInCombatValue::Calculate()
             {
                 Player* member = ObjectAccessor::FindPlayer(itr->guid);
                 if (!botAI->IsSafe(member) || member == bot)
+                {
                     continue;
+                }
 
                 if (member->IsInCombat() && ServerFacade::instance().IsDistanceLessOrEqualThan(
                                                 ServerFacade::instance().GetDistance2d(member, bot),
                                                 PlayerbotAIConfig::Instance().ReactDistance))
+                {
                     return true;
+                }
             }
         }
     }
@@ -207,15 +237,21 @@ static uint8 GetUsedSpace(Player* bot, uint8 slotStart, uint8 slotEnd, uint8 bag
     uint32 used = 0;
     uint32 total = slotEnd - slotStart;
     for (uint8 slot = slotStart; slot < slotEnd; ++slot)
+    {
         if (bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+        {
             ++used;
+        }
+    }
 
     for (uint8 slot = bagStart; slot < bagEnd; ++slot)
     {
         Bag const* bag = bot->GetBagByPos(slot);
         if (!bag || bag->GetTemplate()->Class != ITEM_CLASS_CONTAINER ||
             bag->GetTemplate()->SubClass != ITEM_SUBCLASS_CONTAINER)
+        {
             continue;
+        }
 
         total += bag->GetBagSize();
         used += bag->GetBagSize() - bag->GetFreeSlots();
@@ -246,11 +282,15 @@ uint8 DurabilityValue::Calculate()
         Item* item = bot->GetItemByPos(pos);
 
         if (!item)
+        {
             continue;
+        }
 
         uint32 maxDurability = item->GetUInt32Value(ITEM_FIELD_MAXDURABILITY);
         if (!maxDurability)
+        {
             continue;
+        }
 
         totalMax += maxDurability;
 
@@ -261,7 +301,9 @@ uint8 DurabilityValue::Calculate()
 
     // Nothing that can break.
     if (!totalMax)
+    {
         return 100;
+    }
 
     return (static_cast<float>(total) / totalMax) * 100;
 }
@@ -275,7 +317,9 @@ uint8 LowestDurabilityValue::Calculate()
         Item const* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
         uint32 const maxDurability = item ? item->GetUInt32Value(ITEM_FIELD_MAXDURABILITY) : 0;
         if (maxDurability)
+        {
             lowest = std::min(lowest, item->GetUInt32Value(ITEM_FIELD_DURABILITY) * 100 / maxDurability);
+        }
     }
 
     return uint8(lowest);
@@ -291,7 +335,9 @@ uint8 SpeedValue::Calculate()
 {
     Unit* target = GetTarget();
     if (!target)
+    {
         return 100;
+    }
 
     return (uint8)(100.0f * target->GetSpeedRate(MOVE_RUN));
 }
@@ -321,21 +367,37 @@ ProgressValue::Snapshot ProgressValue::TakeSnapshot() const
     for (auto const& [questId, status] : bot->getQuestStatusMap())
     {
         for (uint16 const count : status.CreatureOrGOCount)
+        {
             snapshot.questObjectives += count;
+        }
 
         for (uint16 const count : status.ItemCount)
+        {
             snapshot.questObjectives += count;
+        }
     }
 
     for (uint8 slot = INVENTORY_SLOT_ITEM_START; slot < INVENTORY_SLOT_ITEM_END; ++slot)
+    {
         if (Item const* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+        {
             snapshot.items += item->GetCount();
+        }
+    }
 
     for (uint8 bagSlot = INVENTORY_SLOT_BAG_START; bagSlot < INVENTORY_SLOT_BAG_END; ++bagSlot)
+    {
         if (Bag const* bag = bot->GetBagByPos(bagSlot))
+        {
             for (uint8 slot = 0; slot < bag->GetBagSize(); ++slot)
+            {
                 if (Item const* item = bag->GetItemByPos(slot))
+                {
                     snapshot.items += item->GetCount();
+                }
+            }
+        }
+    }
 
     return snapshot;
 }

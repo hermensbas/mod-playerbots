@@ -42,7 +42,9 @@ constexpr uint32 INN_EMOTE_TIME_MAX = 15 * IN_MILLISECONDS;
 ObjectGuid NewRpgDoWanderNpcAction::FindVendor(WorldPosition const& place, uint32 services, GuidSet const* visited)
 {
     if (place == WorldPosition())
+    {
         return {};
+    }
 
     // The bot can stand in front of the house.
     constexpr float RANGE = 30.0f;
@@ -53,17 +55,25 @@ ObjectGuid NewRpgDoWanderNpcAction::FindVendor(WorldPosition const& place, uint3
     auto const consider = [&](WorldObject const* object)
     {
         if (object && (!found || object->GetExactDist(&place) < found->GetExactDist(&place)))
+        {
             found = object;
+        }
     };
 
     GuidVector const npcs = NearestNpcsValue(botAI, RANGE, /*ignoreLos*/ true);
     for (ObjectGuid const& guid : npcs)
+    {
         if (Creature const* creature = visited && visited->contains(guid) ? nullptr : botAI->GetCreature(guid);
             creature && creature->HasNpcFlag(wanted))
+        {
             consider(creature);
+        }
+    }
 
     if (!services)
+    {
         consider(botAI->GetGameObject(FindMailbox()));
+    }
 
     return found ? found->GetGUID() : ObjectGuid();
 }
@@ -76,7 +86,9 @@ void NewRpgDoWanderNpcAction::SetHome(Creature* innkeeper)
     constexpr float NEARBY = 500.0f;
     if (!sRandomPlayerbotMgr.IsRandomBot(bot) || botAI->HasGameClientMaster() ||
         AI_VALUE(WorldPosition, "home bind").fDist(WorldPosition(bot)) < NEARBY)
+    {
         return;
+    }
 
     // From cmangos: a member only takes one that is nearer to the home of its leader, so that one hearthstone does not
     // split the group.
@@ -85,7 +97,9 @@ void NewRpgDoWanderNpcAction::SetHome(Creature* innkeeper)
     {
         WorldPosition const home = leaderAI->GetAiObjectContext()->GetValue<WorldPosition>("home bind")->Get();
         if (WorldPosition(bot).fDist(home) >= AI_VALUE(WorldPosition, "home bind").fDist(home))
+        {
             return;
+        }
     }
 
     bot->GetSession()->SendBindPoint(innkeeper);
@@ -103,8 +117,12 @@ bool NewRpgDoWanderNpcAction::IsNearPlayer(ObjectGuid guid)
 ObjectGuid NewRpgDoWanderNpcAction::FindMailbox()
 {
     for (ObjectGuid const& guid : AI_VALUE(GuidVector, "nearest game objects no los"))
+    {
         if (GameObject* object = botAI->GetGameObject(guid); object && object->GetGoType() == GAMEOBJECT_TYPE_MAILBOX)
+        {
             return guid;
+        }
+    }
 
     return {};
 }
@@ -131,36 +149,54 @@ ObjectGuid NewRpgDoWanderNpcAction::ChooseUseful(GuidVector const& npcs, GuidSet
     auto const getWeight = [&](Creature const* creature) -> uint32
     {
         if (canSellAtAuction && creature->HasNpcFlag(UNIT_NPC_FLAG_AUCTIONEER))
+        {
             return AUCTION;
+        }
 
         if (canSell && creature->HasNpcFlag(UNIT_NPC_FLAG_VENDOR))
+        {
             return SELL;
+        }
 
         if (canRepair && creature->HasNpcFlag(UNIT_NPC_FLAG_REPAIR))
+        {
             return REPAIR;
+        }
 
         return canTrain && creature->HasNpcFlag(UNIT_NPC_FLAG_TRAINER) && teaches(creature) ? TRAIN : 0;
     };
 
     std::vector<std::pair<ObjectGuid, uint32>> useful;
     for (ObjectGuid const& guid : npcs)
+    {
         if (Creature const* creature = botAI->GetCreature(guid))
+        {
             if (uint32 const weight = getWeight(creature); weight && !IsCrowded(guid))
+            {
                 useful.emplace_back(guid, weight);
+            }
+        }
+    }
 
     if (ObjectGuid const mailbox = AI_VALUE(bool, "can get mail") ? FindMailbox() : ObjectGuid();
         mailbox && !visited.contains(mailbox))
+    {
         useful.emplace_back(mailbox, MAIL);
+    }
 
     uint32 sum = 0;
     for (auto const& [guid, weight] : useful)
+    {
         sum += weight;
+    }
 
     uint32 lot = sum ? urand(1, sum) : 0;
     for (auto const& [guid, weight] : useful)
     {
         if (lot <= weight)
+        {
             return guid;
+        }
 
         lot -= weight;
     }
@@ -176,14 +212,20 @@ ObjectGuid NewRpgDoWanderNpcAction::ChooseAtInn(NewRpgInfo::DoWanderNpc& data)
     uint32 const sum = idle + sPlayerbotAIConfig.RpgCampWeightCraft;
     uint32 const lot = sum ? urand(1, sum) : 0;
     if (lot <= npc)
+    {
         return {};
+    }
 
     if (lot <= mail)
+    {
         return FindMailbox();
+    }
 
     bool const isCraft = lot > idle;
     if (isCraft && !NewRpgHelpers::HasSomethingToMake(botAI))
+    {
         return {};
+    }
 
     data.kind = isCraft ? NewRpgInfo::StopKind::Craft : NewRpgInfo::StopKind::Idle;
     data.stay = isCraft ? NewRpgInfo::CRAFT_TIME + INN_STAY_MIN : urand(IDLE_TIME_MIN, IDLE_TIME_MAX);
@@ -191,9 +233,13 @@ ObjectGuid NewRpgDoWanderNpcAction::ChooseAtInn(NewRpgInfo::DoWanderNpc& data)
     data.nextEmote = 0;
     // "can craft" does the rest, without its pause of ten minutes or more.
     if (isCraft)
+    {
         botAI->rpgInfo.craftStart = 0;
+    }
     else
+    {
         SitDownAtTimes();
+    }
 
     return {};
 }
@@ -201,7 +247,9 @@ ObjectGuid NewRpgDoWanderNpcAction::ChooseAtInn(NewRpgInfo::DoWanderNpc& data)
 bool NewRpgDoWanderNpcAction::HangAround(NewRpgInfo::DoWanderNpc& data)
 {
     if (data.kind == NewRpgInfo::StopKind::Visit)
+    {
         return false;
+    }
 
     uint32 const time = GetMSTimeDiffToNow(data.lastReach);
     if (time < data.stay)
@@ -216,7 +264,9 @@ bool NewRpgDoWanderNpcAction::HangAround(NewRpgInfo::DoWanderNpc& data)
     }
 
     if (data.kind == NewRpgInfo::StopKind::Idle)
+    {
         EndHangingAround();
+    }
 
     data.kind = NewRpgInfo::StopKind::Visit;
     data.lastReach = 0;
@@ -234,7 +284,9 @@ bool NewRpgDoWanderNpcAction::IsCrowded(ObjectGuid guid)
         PlayerbotAI* playerAI = player ? GET_PLAYERBOT_AI(player) : nullptr;
         auto const* wander = playerAI ? std::get_if<NewRpgInfo::DoWanderNpc>(&playerAI->rpgInfo.data) : nullptr;
         if (wander && wander->npcOrGo == guid && ++count >= max)
+        {
             return true;
+        }
     }
 
     return false;
@@ -243,18 +295,24 @@ bool NewRpgDoWanderNpcAction::IsCrowded(ObjectGuid guid)
 bool NewRpgDoWanderNpcAction::Execute(Event /*event*/)
 {
     if (auto* wander = std::get_if<NewRpgInfo::DoWanderNpc>(&botAI->rpgInfo.data); wander && HangAround(*wander))
+    {
         return false;
+    }
 
     // The bot of a player only looks around: quests, sales and purchases are for the player to order.
     bool const isLed = NewRpgHelpers::IsLedByPlayer(botAI);
     auto const* before = std::get_if<NewRpgInfo::DoWanderNpc>(&botAI->rpgInfo.data);
     if (!isLed && !(before && (before->hasErrand || before->isOneVisit)) && SearchQuestGiverAndAcceptOrReward())
+    {
         return true;
+    }
 
     NewRpgInfo& info = botAI->rpgInfo;
     auto* dataPtr = std::get_if<NewRpgInfo::DoWanderNpc>(&info.data);
     if (!dataPtr)
+    {
         return false;
+    }
     auto& data = *dataPtr;
     // It came to an inn (GO_INN_OR_VILLAGE), and stays there until its time is over.
     bool const isAtInn = info.activity == RPG_GO_INN_OR_VILLAGE && !isLed;
@@ -275,22 +333,32 @@ bool NewRpgDoWanderNpcAction::Execute(Event /*event*/)
         {
             uint32 services = 0;
             if (AI_VALUE(bool, "should sell") && AI_VALUE(bool, "can sell"))
+            {
                 services |= UNIT_NPC_FLAG_VENDOR;
+            }
 
             if (AI_VALUE(bool, "should repair") && AI_VALUE(bool, "can repair"))
+            {
                 services |= UNIT_NPC_FLAG_REPAIR;
+            }
 
             if (services)
+            {
                 npcOrGo = FindVendor(WorldPosition(bot), services, &data.visited);
+            }
         }
 
         if (npcOrGo.IsEmpty() && !isLed)
+        {
             npcOrGo = NewRpgHelpers::FindQuestGiver(botAI);
+        }
         if (npcOrGo.IsEmpty() && isAtInn)
         {
             npcOrGo = ChooseAtInn(data);
             if (data.kind != NewRpgInfo::StopKind::Visit)
+            {
                 return true;
+            }
         }
         if (npcOrGo.IsEmpty())
         {
@@ -311,25 +379,39 @@ bool NewRpgDoWanderNpcAction::Execute(Event /*event*/)
             // From cmangos (ChooseRpgTargetAction): also some bots and players around it, for a greeting, a gift or an
             // enchantment ("give useful item", "enchant for others").
             if (!isLed)
+            {
                 for (ObjectGuid const& guid : AI_VALUE(GuidVector, "players to buff"))
+                {
                     if (!data.visited.contains(guid))
+                    {
                         possibleTargets.push_back(guid);
+                    }
+                }
+            }
 
             // From cmangos: such a bot first visits somebody to duel with, and an NPC without business after that.
             if (!NewRpgHelpers::IsLed(botAI))
+            {
                 if (GuidVector opponents = StartDuelAction::FindOpponents(botAI, data.visited); !opponents.empty())
+                {
                     possibleTargets = std::move(opponents);
+                }
+            }
 
             std::erase_if(possibleTargets, [this](ObjectGuid guid) { return IsCrowded(guid); });
             if (NewRpgHelpers::IsLed(botAI))
+            {
                 std::erase_if(possibleTargets, [this](ObjectGuid guid) { return !IsNearPlayer(guid); });
+            }
 
             if (!possibleTargets.empty())
             {
                 uint32 idx = urand(0, possibleTargets.size() - 1);
                 WorldObject* object = ObjectAccessor::GetWorldObject(*bot, possibleTargets[idx]);
                 if (object && object->IsInWorld())
+                {
                     npcOrGo = object->GetGUID();
+                }
             }
         }
         // At an inn it begins again, until its time is over.
@@ -384,7 +466,9 @@ bool NewRpgDoWanderNpcAction::Execute(Event /*event*/)
                 // From cmangos ("rpg duel"): one bot out of four has this strategy. A duel has weight 10 there, and the
                 // other things to do at a player about 5 together.
                 if (botAI->HasStrategy("start duel", BOT_STATE_NON_COMBAT) && urand(0, 2))
+                {
                     botAI->DoSpecificAction("start duel", Event("start duel", object->GetGUID()));
+                }
 
                 return true;
             }
@@ -393,25 +477,35 @@ bool NewRpgDoWanderNpcAction::Execute(Event /*event*/)
             {
                 bot->HandleEmoteCommand(EMOTE_ONESHOT_TALK);
                 if (Creature* creature = object->ToCreature(); creature && AiChat::IsUsedBy(botAI))
+                {
                     botAI->GetAiChat().StartTalk(creature);
+                }
 
                 return true;
             }
 
             if (bot->CanInteractWithQuestGiver(object))
+            {
                 InteractWithNpcOrGameObjectForQuest(data.npcOrGo);
+            }
 
             if (Creature* creature = object->ToCreature())
             {
                 DoBusinessWith(creature);
                 if (creature->HasNpcFlag(UNIT_NPC_FLAG_INNKEEPER))
+                {
                     SetHome(creature);
+                }
 
                 if (creature->HasNpcFlag(UNIT_NPC_FLAG_PETITIONER) && BuyPetitionAction::canBuyPetition(bot))
+                {
                     botAI->DoSpecificAction("buy petition", Event(), true);
+                }
 
                 if (AiChat::IsUsedBy(botAI))
+                {
                     botAI->GetAiChat().StartTalk(creature);
+                }
             }
 
             return true;
@@ -445,7 +539,9 @@ bool NewRpgDoWanderNpcAction::Execute(Event /*event*/)
         // After a talk the bot waits for some seconds. That says nothing about the way.
         if (IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL) || !botAI->CanMove() ||
             BotMovementFlags::IsFloating(bot))
+        {
             return false;
+        }
 
         // No navmesh point next to the NPC several times in a row: choose another target.
         if (++data.moveFails >= DO_WANDER_NPC_MAX_MOVE_FAILS)

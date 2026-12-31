@@ -251,13 +251,19 @@ public:
                   float const maxZDistance = 2.0f) const
     {
         if (path.empty())
+        {
             return false;
+        }
         WorldPosition const& back = path.back();
         if (back.GetMapId() != GetMapId())
+        {
             return false;
+        }
         float const realMax = maxDistance > 0.0f ? maxDistance : sPlayerbotAIConfig.TargetPosRecalcDistance;
         if (GetExactDist2dSq(&back) >= realMax * realMax)
+        {
             return false;
+        }
         return std::fabs(back.GetPositionZ() - GetPositionZ()) < maxZDistance;
     }
     bool cropPathTo(std::vector<WorldPosition>& path, float maxDistance = sPlayerbotAIConfig.TargetPosRecalcDistance);
@@ -278,9 +284,13 @@ public:
         for (auto& p : points)
         {
             if (&p == &points.front())
+            {
                 dist = 0.f;
+            }
             else
+            {
                 dist += std::prev(&p, 1)->distance(p);
+            }
         }
 
         return dist;
@@ -405,7 +415,9 @@ std::vector<std::pair<T, WorldPosition>> GetPosList(std::vector<T> oList)
 {
     std::vector<std::pair<T, WorldPosition>> retList;
     for (auto& obj : oList)
+    {
         retList.push_back(std::make_pair(obj, WorldPosition(obj)));
+    }
 
     return retList;
 };

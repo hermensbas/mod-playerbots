@@ -34,7 +34,9 @@ bool NearestEnemyPlayersValue::AcceptUnit(Unit* unit)
 {
     // Apply parent's filtering first (includes level difference checks)
     if (!PossibleTargetsValue::AcceptUnit(unit))
+    {
         return false;
+    }
 
     bool inCannon = botAI->IsInVehicle(false, true);
     Player* enemy = dynamic_cast<Player*>(unit);
@@ -49,7 +51,9 @@ bool NearestEnemyPlayersValue::AcceptUnit(Unit* unit)
         // If with master, only attack if master is PvP flagged
         Player* master = botAI->GetMaster();
         if (master && !master->IsPvP() && !master->IsFFAPvP())
+        {
             return false;
+        }
 
         return true;
     }
@@ -66,13 +70,21 @@ Unit* EnemyPlayerValue::Calculate()
     {
         VehicleSeatEntry const* seat = vehicle->GetSeatForPassenger(bot);
         if (!seat || (!seat->CanControl() && !(seat->m_flags & VEHICLE_SEAT_FLAG_CAN_ATTACK)))
+        {
             return nullptr;  // a passenger seat that can't attack
+        }
         if (!seat->CanControl())
+        {
             passenger = true;  // fights from its seat: it can't close in
+        }
         else if (botAI->IsInVehicle(false, false, false, false, true))
+        {
             controllingCannon = true;
+        }
         else
+        {
             controllingVehicle = true;
+        }
     }
 
     // 1. Check units we are currently in PvP combat with, also the one that the bot attacks (cmangos). Without that one
@@ -85,25 +97,35 @@ Unit* EnemyPlayerValue::Calculate()
     {
         Unit* pTarget = combatRef->GetOther(bot);
         if (IsUnavailableCombatTarget(bot, pTarget))
+        {
             continue;
+        }
         if (!pTarget->IsPlayer() || !CanFightNow(bot, pTarget) ||
             !(bot->InBattleground() ? bot->CanSeeOrDetect(pTarget) : pTarget->CanSeeOrDetect(bot)) ||
             !bot->IsWithinDist(pTarget, VISIBILITY_DISTANCE_NORMAL))
+        {
             continue;
+        }
 
         if (CarriesFlag(bot, pTarget) && IsReachable(bot, pTarget))
+        {
             return pTarget;
+        }
 
         // cmangos: the weakest enemy for a ranged bot, the nearest one for a melee bot. Unlike there, a ranged bot does
         // not run to a weak enemy that is out of its range, and a melee bot stays on the one that it can hit.
         constexpr float outOfRange = 1.0e7f;
         float score = bot->GetDistance(pTarget);
         if (isRanged)
+        {
             score = bot->IsWithinCombatRange(pTarget, botAI->GetRange("spell")) && bot->IsWithinLOSInMap(pTarget)
                         ? float(pTarget->GetHealth())
                         : outOfRange + score;
+        }
         else if (pTarget == pVictim && bot->IsWithinMeleeRange(pTarget))
+        {
             score = -1.0f;
+        }
 
         if (score < bestScore && IsReachable(bot, pTarget))
         {
@@ -113,7 +135,9 @@ Unit* EnemyPlayerValue::Calculate()
     }
 
     if (best)
+    {
         return best;
+    }
 
     // 2. Find enemy player in range.
 
@@ -126,21 +150,31 @@ Unit* EnemyPlayerValue::Calculate()
     {
         Unit* pUnit = botAI->GetUnit(gTarget);
         if (!pUnit || IsUnavailableCombatTarget(bot, pUnit))
+        {
             continue;
+        }
 
         Player* pTarget = dynamic_cast<Player*>(pUnit);
         if (!pTarget)
+        {
             continue;
+        }
 
         if (pTarget == pVictim)
+        {
             continue;
+        }
 
         if (CarriesFlag(bot, pTarget) && IsReachable(bot, pTarget))
+        {
             return pTarget;
+        }
 
         // The bot attacks an enemy player already, only the first hit is still on its way.
         if (isVictimNear)
+        {
             continue;
+        }
 
         // Aggro weak enemies from further away.
         // If controlling mobile vehicle only agro close enemies (otherwise will never reach objective)
@@ -149,16 +183,22 @@ Unit* EnemyPlayerValue::Calculate()
                                      : (controllingCannon || bot->GetHealth() > pTarget->GetHealth()) ? maxAggroDistance
                                                                                                       : 20.0f;
         if (!bot->IsWithinDist(pTarget, aggroDistance))
+        {
             continue;
+        }
 
         if (bot->IsWithinLOSInMap(pTarget) &&
             (controllingCannon || (fabs(bot->GetPositionZ() - pTarget->GetPositionZ()) < 30.0f)) &&
             IsReachable(bot, pTarget))
+        {
             return pTarget;
+        }
     }
 
     if (isVictimNear)
+    {
         return pVictim;
+    }
 
     // 3. Check party attackers.
 
@@ -170,17 +210,25 @@ Unit* EnemyPlayerValue::Calculate()
             if (botAI->IsSafe(pMember))
             {
                 if (pMember == bot)
+                {
                     continue;
+                }
 
                 if (ServerFacade::instance().GetDistance2d(bot, pMember) > 30.0f)
+                {
                     continue;
+                }
 
                 if (Unit* pAttacker = pMember->getAttackerForHelper())
+                {
                     if (!IsUnavailableCombatTarget(bot, pAttacker) && pAttacker->IsPlayer() &&
                         bot->IsWithinDist(pAttacker, maxAggroDistance * 2.0f) && bot->IsWithinLOSInMap(pAttacker) &&
                         pAttacker != pVictim &&
                         (bot->InBattleground() ? bot->CanSeeOrDetect(pAttacker) : pAttacker->CanSeeOrDetect(bot)))
+                    {
                         return pAttacker;
+                    }
+                }
             }
         }
     }
@@ -194,12 +242,16 @@ bool EnemyPlayerValue::IsReachable(Player* bot, Unit* enemy)
     constexpr float MAX_HEIGHT_WITHOUT_PATH = 10.0f;
 
     if (std::fabs(enemy->GetPositionZ() - bot->GetPositionZ()) <= MAX_HEIGHT_WITHOUT_PATH || bot->GetVehicle())
+    {
         return true;
+    }
 
     PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
     if (PlayerbotAI::IsRanged(bot) && botAI && bot->IsWithinCombatRange(enemy, botAI->GetRange("spell")) &&
         bot->IsWithinLOSInMap(enemy))
+    {
         return true;
+    }
 
     return WorldPosition(bot).canPathTo(WorldPosition(enemy), bot);
 }
@@ -207,26 +259,36 @@ bool EnemyPlayerValue::IsReachable(Player* bot, Unit* enemy)
 float EnemyPlayerValue::GetMaxAttackDistance()
 {
     if (!bot->GetBattleground())
+    {
         return 60.0f;
+    }
 
     Battleground* bg = bot->GetBattleground();
     if (!bg)
+    {
         return 40.0f;
+    }
 
     BattlegroundTypeId bgType = bg->GetBgTypeID();
     if (bgType == BATTLEGROUND_RB)
+    {
         bgType = bg->GetBgTypeID(true);
+    }
 
     if (bgType == BATTLEGROUND_IC)
     {
         if (botAI->IsInVehicle(false, true))
+        {
             return 120.0f;
+        }
     }
 
     // From cmangos: after a while everybody goes for the goals.
     constexpr uint32 LONG_BATTLE = 20 * MINUTE * IN_MILLISECONDS;
     if (bgType == BATTLEGROUND_AV && bg->GetStartTime() > LONG_BATTLE)
+    {
         return 10.0f;
+    }
 
     return 40.0f;
 }

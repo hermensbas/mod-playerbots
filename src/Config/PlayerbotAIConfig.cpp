@@ -62,7 +62,9 @@ void LoadListString(std::string const value, T& list)
     {
         std::string const string = *i;
         if (string.empty())
+        {
             continue;
+        }
 
         list.push_back(string);
     }
@@ -94,7 +96,9 @@ static void ParseLevelMgrExcludeNames(std::string const& csv, std::vector<std::s
     {
         s.erase(std::remove_if(s.begin(), s.end(), [](unsigned char c) { return std::isspace(c); }), s.end());
         if (!s.empty())
+        {
             out.push_back(s);
+        }
     }
 }
 
@@ -107,7 +111,9 @@ static void LoadNoFlyZones(std::string const& value, std::map<uint32, float>& zo
     {
         std::size_t const colon = zone.find(':');
         if (uint32 const id = atoi(zone.c_str()))
+        {
             zones[id] = colon == std::string::npos ? DEFAULT_RANGE : float(atof(zone.c_str() + colon + 1));
+        }
     }
 }
 
@@ -115,7 +121,9 @@ static void LoadNoFlyZones(std::string const& value, std::map<uint32, float>& zo
 static void OrderRange(uint32& min, uint32& max, char const* name)
 {
     if (min <= max)
+    {
         return;
+    }
 
     LOG_ERROR("server.loading", "Playerbots: the minimum of {} ({}) is higher than the maximum ({}). Swapping them.",
               name, min, max);
@@ -567,7 +575,9 @@ bool PlayerbotAIConfig::Initialize()
     {
         int32 const value = sConfigMgr->GetOption<int32>(name, defaultValue);
         if (value >= lowest && value <= highest)
+        {
             return value;
+        }
 
         LOG_ERROR("server.loading", "{} = {} is not between {} and {}, {} is used", name, value, lowest, highest,
                   defaultValue);
@@ -675,7 +685,9 @@ bool PlayerbotAIConfig::Initialize()
     auto const loadCheat = [this](std::string const& option, uint32 cheat, bool isOnByDefault)
     {
         if (sConfigMgr->GetOption<bool>(option, isOnByDefault))
+        {
             BotCheatMask |= cheat;
+        }
     };
     loadCheat("Playerbots.Cheat.Food", uint32(BotCheatMask::food), true);
     loadCheat("Playerbots.Cheat.Item", uint32(BotCheatMask::item), true);
@@ -894,8 +906,10 @@ bool PlayerbotAIConfig::Initialize()
                                                                         {AREA_SILVERMOON_CITY, "Silvermoon", 1},
                                                                         {AREA_SHATTRATH_CITY, "Shattrath", 1},
                                                                         {AREA_DALARAN, "Dalaran", 1}})
+    {
         RpgCityWeights[zoneId] =
             sConfigMgr->GetOption<uint32>("Playerbots.RpgStatusProbWeight.GoCity." + std::string(name), weight);
+    }
 
     RpgPassByChanceVendor = sConfigMgr->GetOption<uint32>("Playerbots.RpgChance.WhenPassBy.Vendor", 15);
     RpgPassByChanceMailbox = sConfigMgr->GetOption<uint32>("Playerbots.RpgChance.WhenPassBy.Mailbox", 10);
@@ -1017,36 +1031,46 @@ void PlayerbotAIConfig::LoadClassRaceProb()
     for (uint8 cls = CLASS_WARRIOR; cls < MAX_CLASSES; ++cls)
     {
         if (cls == CLASS_DEATH_KNIGHT && DisableDeathKnightLogin)
+        {
             continue;
+        }
 
         for (uint8 race = RACE_HUMAN; race < sRaceMgr->GetMaxRaces(); ++race)
         {
             if (!RandomPlayerbotFactory::IsValidRaceClassCombination(race, cls, sWorld->getIntConfig(CONFIG_EXPANSION)))
+            {
                 continue;
+            }
 
             std::string const ofClass = std::to_string(cls);
             std::string const ofRace = std::to_string(race);
             uint32 number = DEFAULT_NUMBER;
             for (std::string const& name : {ofClass + "." + ofRace, ofClass, "0." + ofRace})
+            {
                 if (int32 const found = getNumber(name); found >= 0)
                 {
                     number = found;
                     isSet = true;
                     break;
                 }
+            }
 
             ClassRaceProb[{cls, race}] = number;
         }
     }
 
     if (!isSet)
+    {
         ClassRaceProb.clear();
+    }
 }
 
 bool PlayerbotAIConfig::IsClassRaceAllowed(uint8 cls, uint8 race) const
 {
     if (ClassRaceProb.empty())
+    {
         return true;
+    }
 
     auto const itr = ClassRaceProb.find({cls, race});
     return itr != ClassRaceProb.end() && itr->second;
@@ -1188,7 +1212,9 @@ std::string const PlayerbotAIConfig::GetTimestampStr()
 bool PlayerbotAIConfig::OpenLog(std::string const fileName, char const* mode)
 {
     if (!HasLog(fileName))
+    {
         return false;
+    }
 
     auto logFileIt = LogFiles.find(fileName);
     if (logFileIt == LogFiles.end())
@@ -1201,13 +1227,17 @@ bool PlayerbotAIConfig::OpenLog(std::string const fileName, char const* mode)
     bool fileOpen = logFileIt->second.second;
 
     if (fileOpen)  // close log file
+    {
         fclose(file);
+    }
 
     std::string m_logsDir = sConfigMgr->GetOption<std::string>("LogsDir", "", false);
     if (!m_logsDir.empty())
     {
         if ((m_logsDir.at(m_logsDir.length() - 1) != '/') && (m_logsDir.at(m_logsDir.length() - 1) != '\\'))
+        {
             m_logsDir.append("/");
+        }
     }
 
     file = fopen((m_logsDir + fileName).c_str(), mode);
@@ -1222,12 +1252,16 @@ bool PlayerbotAIConfig::OpenLog(std::string const fileName, char const* mode)
 void PlayerbotAIConfig::Log(std::string const fileName, char const* str, ...)
 {
     if (!str)
+    {
         return;
+    }
 
     std::lock_guard<std::mutex> guard(LogMutex);
 
     if (!IsLogOpen(fileName) && !OpenLog(fileName, "a"))
+    {
         return;
+    }
 
     FILE* file = LogFiles.find(fileName)->second.first;
 
@@ -1245,7 +1279,9 @@ void PlayerbotAIConfig::LoadWorldBuff()
 {
     std::string matrix = sConfigMgr->GetOption<std::string>("Playerbots.WorldBuffMatrix", "", true);
     if (matrix.empty())
+    {
         return;
+    }
 
     std::istringstream entryStream(matrix);
     std::string entry;
@@ -1310,7 +1346,9 @@ static std::vector<std::string> Split(std::string const& str, std::string const&
 {
     std::vector<std::string> res;
     if (str == "")
+    {
         return res;
+    }
     // Also add separators to string connections to facilitate intercepting the last paragraph.
     std::string strs = str + pattern;
     size_t pos = strs.find(pattern);
@@ -1339,14 +1377,20 @@ std::vector<std::vector<uint32>> PlayerbotAIConfig::ParseTempTalentsOrder(uint32
     {
         TalentEntry const* talentInfo = sTalentStore.LookupEntry(i);
         if (!talentInfo)
+        {
             continue;
+        }
 
         TalentTabEntry const* talentTabInfo = sTalentTabStore.LookupEntry(talentInfo->TalentTab);
         if (!talentTabInfo)
+        {
             continue;
+        }
 
         if ((classMask & talentTabInfo->ClassMask) == 0)
+        {
             continue;
+        }
 
         spells[talentTabInfo->tabpage].push_back(talentInfo);
     }
@@ -1366,7 +1410,9 @@ std::vector<std::vector<uint32>> PlayerbotAIConfig::ParseTempTalentsOrder(uint32
             }
             int lvl = tab_links[tab][i] - '0';
             if (lvl == 0)
+            {
                 continue;
+            }
             orders[tab].push_back({(uint32)tab, spells[tab][i]->Row, spells[tab][i]->Col, (uint32)lvl});
         }
     }
@@ -1389,18 +1435,26 @@ std::vector<std::vector<uint32>> PlayerbotAIConfig::ParseTempPetTalentsOrder(uin
     {
         TalentEntry const* talentInfo = sTalentStore.LookupEntry(i);
         if (!talentInfo)
+        {
             continue;
+        }
 
         TalentTabEntry const* talentTabInfo = sTalentTabStore.LookupEntry(talentInfo->TalentTab);
         if (!talentTabInfo)
+        {
             continue;
+        }
 
         if (!((1 << spec) & talentTabInfo->petTalentMask))
+        {
             continue;
+        }
         // skip some duplicate spells like dash/dive
         if (talentInfo->TalentID == 2201 || talentInfo->TalentID == 2208 || talentInfo->TalentID == 2219 ||
             talentInfo->TalentID == 2203)
+        {
             continue;
+        }
 
         spells.push_back(talentInfo);
     }
@@ -1414,7 +1468,9 @@ std::vector<std::vector<uint32>> PlayerbotAIConfig::ParseTempPetTalentsOrder(uin
         }
         int lvl = tab_link[i] - '0';
         if (lvl == 0)
+        {
             continue;
+        }
         orders.push_back({spells[i]->Row, spells[i]->Col, (uint32)lvl});
     }
     // sort by talent tab size

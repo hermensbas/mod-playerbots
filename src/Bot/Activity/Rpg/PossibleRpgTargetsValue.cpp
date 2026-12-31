@@ -48,9 +48,13 @@ GuidVector PossibleNewRpgTargetsValue::Calculate()
 {
     float const searchRange = GetSearchRange(bot);
     if (rpgRangeOverrideAreaIds.count(bot->GetAreaId()) && searchRange < 200.0f)
+    {
         range = 200.0f;
+    }
     else
+    {
         range = searchRange;
+    }
 
     std::list<Unit*> targets;
     FindUnits(targets);
@@ -60,7 +64,9 @@ GuidVector PossibleNewRpgTargetsValue::Calculate()
     for (Unit* unit : targets)
     {
         if (AcceptUnit(unit) && (ignoreLos || bot->IsWithinLOSInMap(unit)))
+        {
             guidDistancePairs.push_back({unit->GetGUID(), bot->GetExactDist(unit)});
+        }
     }
     // Override to sort by distance
     std::sort(guidDistancePairs.begin(), guidDistancePairs.end(),
@@ -83,18 +89,26 @@ void PossibleNewRpgTargetsValue::FindUnits(std::list<Unit*>& targets)
 bool PossibleNewRpgTargetsValue::AcceptUnit(Unit* unit)
 {
     if (!unit || !unit->IsInWorld() || unit->IsDuringRemoveFromWorld())
+    {
         return false;
+    }
 
     if (unit->IsHostileTo(bot) || unit->IsPlayer())
+    {
         return false;
+    }
 
     if (unit->HasNpcFlag(UNIT_NPC_FLAG_SPIRITHEALER))
+    {
         return false;
+    }
 
     for (uint32 npcFlag : allowedNpcFlags)
     {
         if (unit->HasNpcFlag(static_cast<NPCFlags>(npcFlag)))
+        {
             return true;
+        }
     }
 
     // From cmangos: at times also a guard, a citizen or a child. Always the same ones for this bot.
@@ -134,10 +148,14 @@ GuidVector PossibleNewRpgGameObjectsValue::Calculate()
             }
         }
         if (!flagCheck)
+        {
             continue;
+        }
 
         if (!ignoreLos && !bot->IsWithinLOSInMap(go))
+        {
             continue;
+        }
 
         guidDistancePairs.push_back({go->GetGUID(), bot->GetExactDist(go)});
     }

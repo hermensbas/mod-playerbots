@@ -103,8 +103,12 @@ std::vector<std::string> GetNamesForLevel(LevelsByName const& levels, uint8 leve
 {
     std::vector<std::string> names;
     for (auto const& [name, minLevel] : levels)
+    {
         if (level >= minLevel)
+        {
             names.push_back(name);
+        }
+    }
 
     return names;
 }
@@ -120,15 +124,23 @@ std::vector<uint32> const& GetCraftingReagents()
             SkillLineEntry const* skill = sSkillLineStore.LookupEntry(ability->SkillLine);
             if (!skill ||
                 (skill->categoryId != SKILL_CATEGORY_PROFESSION && skill->categoryId != SKILL_CATEGORY_SECONDARY))
+            {
                 continue;
+            }
 
             SpellInfo const* spell = sSpellMgr->GetSpellInfo(ability->Spell);
             if (!spell)
+            {
                 continue;
+            }
 
             for (uint8 i = 0; i < MAX_SPELL_REAGENTS; ++i)
+            {
                 if (spell->Reagent[i] > 0 && spell->ReagentCount[i])
+                {
                     items.push_back(spell->Reagent[i]);
+                }
+            }
         }
 
         return items;
@@ -152,7 +164,9 @@ SuggestWhatToDoAction::SuggestWhatToDoAction(PlayerbotAI* botAI, std::string con
 bool SuggestWhatToDoAction::isUseful()
 {
     if (!sRandomPlayerbotMgr.IsRandomBot(bot) || bot->GetGroup() || bot->GetInstanceId() || bot->GetBattleground())
+    {
         return false;
+    }
 
     std::string qualifier = "suggest what to do";
     time_t lastSaid = AI_VALUE2(time_t, "last said", qualifier);
@@ -179,11 +193,15 @@ std::vector<uint32> SuggestWhatToDoAction::GetIncompletedQuests()
     {
         uint32 questId = bot->GetQuestSlotQuestId(slot);
         if (!questId)
+        {
             continue;
+        }
 
         QuestStatus status = bot->GetQuestStatus(questId);
         if ((status == QUEST_STATUS_INCOMPLETE || status == QUEST_STATUS_NONE) && sObjectMgr->GetQuestTemplate(questId))
+        {
             result.push_back(questId);
+        }
     }
 
     return result;
@@ -193,7 +211,9 @@ void SuggestWhatToDoAction::specificQuest()
 {
     std::vector<uint32> quests = GetIncompletedQuests();
     if (quests.empty())
+    {
         return;
+    }
 
     BroadcastHelper::BroadcastSuggestQuest(botAI, quests, bot);
 }
@@ -201,18 +221,24 @@ void SuggestWhatToDoAction::specificQuest()
 void SuggestWhatToDoAction::grindMaterials()
 {
     if (bot->GetLevel() <= 5 || GetCraftingReagents().empty())
+    {
         return;
+    }
 
     uint32 const itemId = Acore::Containers::SelectRandomContainerElement(GetCraftingReagents());
     if (ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId))
+    {
         BroadcastHelper::BroadcastSuggestGrindMaterials(botAI, ChatHelper::FormatItem(proto), bot);
+    }
 }
 
 void SuggestWhatToDoAction::grindReputation()
 {
     std::vector<std::string> const factions = GetNamesForLevel(FACTIONS, bot->GetLevel());
     if (!factions.empty())
+    {
         BroadcastHelper::BroadcastSuggestGrindReputation(botAI, {"honored", "revered", "exalted"}, factions, bot);
+    }
 }
 
 void SuggestWhatToDoAction::something()
@@ -244,13 +270,17 @@ public:
     {
         ItemTemplate const* proto = item->GetTemplate();
         if (proto->Quality != quality)
+        {
             return true;
+        }
 
         if (proto->Class == ITEM_CLASS_TRADE_GOODS && proto->Bonding == NO_BIND)
         {
             if (proto->Quality == ITEM_QUALITY_NORMAL && item->GetCount() > 1 &&
                 item->GetCount() == item->GetMaxStackCount())
+            {
                 stacks.push_back(proto->ItemId);
+            }
 
             items.push_back(proto->ItemId);
             count[proto->ItemId] += item->GetCount();
@@ -272,11 +302,15 @@ SuggestDungeonAction::SuggestDungeonAction(PlayerbotAI* botAI) : SuggestWhatToDo
 bool SuggestDungeonAction::Execute(Event /*event*/)
 {
     if (!sPlayerbotAIConfig.RandomBotSuggestDungeons || bot->GetGroup())
+    {
         return false;
+    }
 
     std::vector<std::string> allowedInstances = GetNamesForLevel(INSTANCES, bot->GetLevel());
     if (allowedInstances.empty())
+    {
         return false;
+    }
 
     BroadcastHelper::BroadcastSuggestInstance(botAI, allowedInstances, bot);
     return true;
@@ -293,15 +327,25 @@ bool SuggestTradeAction::Execute(Event /*event*/)
 {
     uint32 quality = urand(0, 100);
     if (quality > 95)
+    {
         quality = ITEM_QUALITY_LEGENDARY;
+    }
     else if (quality > 90)
+    {
         quality = ITEM_QUALITY_EPIC;
+    }
     else if (quality > 75)
+    {
         quality = ITEM_QUALITY_RARE;
+    }
     else if (quality > 50)
+    {
         quality = ITEM_QUALITY_UNCOMMON;
+    }
     else
+    {
         quality = ITEM_QUALITY_NORMAL;
+    }
 
     uint32 item = 0, count = 0;
     while (quality-- > ITEM_QUALITY_POOR)
@@ -331,15 +375,21 @@ bool SuggestTradeAction::Execute(Event /*event*/)
     }
 
     if (!item || !count)
+    {
         return false;
+    }
 
     ItemTemplate const* proto = sObjectMgr->GetItemTemplate(item);
     if (!proto)
+    {
         return false;
+    }
 
     uint32 price = proto->SellPrice ? ItemUsageValue::GetSellPrice(bot, proto) * count : 0;
     if (!price)
+    {
         return false;
+    }
 
     BroadcastHelper::BroadcastSuggestSell(botAI, proto, count, price, bot);
     return true;

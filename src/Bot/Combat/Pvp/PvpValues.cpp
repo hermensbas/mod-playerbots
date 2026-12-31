@@ -31,7 +31,9 @@ bool IsValidWsgCarrier(Player const* player, Unit const* carrier, bool friendly)
     Battleground const* bg = player ? player->GetBattleground() : nullptr;
     if (!bg || bg->GetBgTypeID(true) != BATTLEGROUND_WS || bg->GetStatus() != STATUS_IN_PROGRESS || !carrier ||
         !carrier->IsPlayer() || IsUnavailableCombatTarget(player, carrier))
+    {
         return false;
+    }
     TeamId flagTeam = friendly ? bg->GetOtherTeamId(player->GetTeamId()) : player->GetTeamId();
     BattlegroundWS const* warsong = static_cast<BattlegroundWS const*>(bg);
     return (carrier->ToPlayer()->GetTeamId() == player->GetTeamId()) == friendly &&
@@ -46,7 +48,9 @@ bool CanRespondToWsgCarrier(PlayerbotAI* botAI, Unit* carrier)
         !ServerFacade::instance().IsDistanceLessOrEqualThan(ServerFacade::instance().GetDistance2d(bot, carrier),
                                                             VISIBILITY_DISTANCE_NORMAL) ||
         BGTactics::ShouldYieldWsgTactics(botAI))
+    {
         return false;
+    }
     WsgTeamAssignment assignment =
         botAI->GetAiObjectContext()->GetValue<WsgTeamAssignment>("wsg team assignment")->Get();
     Battleground* bg = bot->GetBattleground();
@@ -59,14 +63,20 @@ bool IsWsgEscortTargetAllowed(PlayerbotAI* botAI, Unit const* target)
     Player* bot = botAI->GetBot();
     Battleground* bg = bot->GetBattleground();
     if (!bg || bg->GetBgTypeID(true) != BATTLEGROUND_WS)
+    {
         return true;
+    }
     WsgTeamAssignment assignment =
         botAI->GetAiObjectContext()->GetValue<WsgTeamAssignment>("wsg team assignment")->Get();
     Unit* carrier = botAI->GetAiObjectContext()->GetValue<Unit*>("team flag carrier")->Get();
     if (!assignment.Valid || !assignment.Escort || carrier == bot || !IsValidWsgCarrier(bot, carrier, true))
+    {
         return true;
+    }
     if (IsUnavailableCombatTarget(bot, target))
+    {
         return false;
+    }
     constexpr float carrierThreatRadius = 45.0f;
     constexpr float selfDefenseRadius = 15.0f;
     return target->IsWithinDistInMap(carrier, carrierThreatRadius) || target->GetVictim() == carrier ||
@@ -80,7 +90,9 @@ bool ShouldRegroupWsgEscort(PlayerbotAI* botAI)
     Battleground* bg = bot->GetBattleground();
     if (!bg || bg->GetBgTypeID(true) != BATTLEGROUND_WS || bg->GetStatus() != STATUS_IN_PROGRESS || !bot->IsAlive() ||
         !bot->IsInCombat() || BGTactics::ShouldYieldWsgTactics(botAI))
+    {
         return false;
+    }
     AiObjectContext* context = botAI->GetAiObjectContext();
     WsgTeamAssignment assignment = context->GetValue<WsgTeamAssignment>("wsg team assignment")->Get();
     Unit* carrier = context->GetValue<Unit*>("team flag carrier")->Get();
@@ -97,17 +109,23 @@ bool IsWsgSupportTarget(PlayerbotAI* botAI, Unit const* target)
     Battleground* bg = bot->GetBattleground();
     if (!bg || bg->GetBgTypeID(true) != BATTLEGROUND_WS || bg->GetStatus() != STATUS_IN_PROGRESS || !target ||
         !target->IsPlayer() || IsUnavailableCombatTarget(bot, target))
+    {
         return false;
+    }
     WsgTeamAssignment assignment =
         botAI->GetAiObjectContext()->GetValue<WsgTeamAssignment>("wsg team assignment")->Get();
     if (!assignment.Valid)
+    {
         return false;
+    }
     Unit* carrier = botAI->GetAiObjectContext()->GetValue<Unit*>("team flag carrier")->Get();
     constexpr float carrierThreatRadius = 30.0f;
     constexpr float baseThreatRadius = 45.0f;
     bool nearObjective = false;
     if (assignment.Escort && carrier != bot && IsValidWsgCarrier(bot, carrier, true))
+    {
         nearObjective = target->GetVictim() == carrier || target->IsWithinDistInMap(carrier, carrierThreatRadius);
+    }
     else if (assignment.Defender && !assignment.Escort)
     {
         GameObject* base =
@@ -123,7 +141,9 @@ WsgTeamAssignment WsgTeamAssignmentValue::Calculate()
     WsgTeamAssignment assignment;
     Battleground* bg = bot->GetBattleground();
     if (!bg || bg->GetBgTypeID(true) != BATTLEGROUND_WS || !bot->IsAlive() || !bot->IsInWorld())
+    {
         return assignment;
+    }
 
     if (bg->GetStatus() == STATUS_WAIT_JOIN)
     {
@@ -134,14 +154,20 @@ WsgTeamAssignment WsgTeamAssignmentValue::Calculate()
                 player->GetTeamId() != bot->GetTeamId() || !player->GetSession() ||
                 !player->GetSession()->IsHeadless() ||
                 AiFactory::FollowsMasterInBattleground(player, GET_PLAYERBOT_AI(player)))
+            {
                 continue;
+            }
             if (guid < bot->GetGUID())
+            {
                 ++assignment.Role;
+            }
         }
         return assignment;
     }
     if (bg->GetStatus() != STATUS_IN_PROGRESS)
+    {
         return assignment;
+    }
 
     BattlegroundWS* warsong = static_cast<BattlegroundWS*>(bg);
     ObjectGuid carrierGuid = warsong->GetFlagPickerGUID(bg->GetOtherTeamId(bot->GetTeamId()));
@@ -149,7 +175,9 @@ WsgTeamAssignment WsgTeamAssignmentValue::Calculate()
     Player* friendlyCarrier =
         friendlyCarrierGuid.IsEmpty() ? nullptr : ObjectAccessor::GetPlayer(bg->GetBgMap(), friendlyCarrierGuid);
     if (!IsValidWsgCarrier(bot, friendlyCarrier, true))
+    {
         friendlyCarrier = nullptr;
+    }
     std::vector<ObjectGuid> bots;
     std::vector<ObjectGuid> allBots;
     std::map<ObjectGuid, std::pair<uint8, float>> strength;
@@ -158,14 +186,20 @@ WsgTeamAssignment WsgTeamAssignmentValue::Calculate()
     {
         if (!player || !player->IsInWorld() || player->GetMap() != bot->GetMap() ||
             player->GetTeamId() != bot->GetTeamId())
+        {
             continue;
+        }
         // One that stays with its player takes no task from the others.
         if (!player->GetSession() || !player->GetSession()->IsHeadless() ||
             AiFactory::FollowsMasterInBattleground(player, GET_PLAYERBOT_AI(player)))
+        {
             continue;
+        }
         allBots.push_back(guid);
         if (guid == bot->GetGUID())
+        {
             foundSelf = true;
+        }
         if (player->IsAlive() && guid != carrierGuid)
         {
             bots.push_back(guid);
@@ -173,14 +207,18 @@ WsgTeamAssignment WsgTeamAssignmentValue::Calculate()
         }
     }
     if (!foundSelf)
+    {
         return assignment;
+    }
 
     std::sort(allBots.begin(), allBots.end());
     std::sort(bots.begin(), bots.end(),
               [&](ObjectGuid const& left, ObjectGuid const& right)
               {
                   if (strength.at(left) != strength.at(right))
+                  {
                       return strength.at(left) > strength.at(right);
+                  }
                   return left < right;
               });
     uint32 teamSize = bots.size();
@@ -195,44 +233,64 @@ WsgTeamAssignment WsgTeamAssignmentValue::Calculate()
     std::vector<ObjectGuid> attackers;
     bool strongestDefenders = strategy == WS_STRATEGY_OFFENSIVE;
     if (strongestDefenders)
+    {
         defenders.assign(bots.begin(), bots.begin() + defenderQuota);
+    }
     else
+    {
         attackers.assign(bots.begin(), bots.begin() + attackerQuota);
+    }
     for (ObjectGuid const& guid : bots)
     {
         if (strongestDefenders && attackers.size() < attackerQuota &&
             std::find(defenders.begin(), defenders.end(), guid) == defenders.end())
+        {
             attackers.push_back(guid);
+        }
         else if (!strongestDefenders && defenders.size() < defenderQuota &&
                  std::find(attackers.begin(), attackers.end(), guid) == attackers.end())
+        {
             defenders.push_back(guid);
+        }
     }
     ObjectGuid baseGuard = defenders.empty() ? ObjectGuid::Empty : defenders.front();
     _escortGuids.clear();
     if (friendlyCarrier)
+    {
         for (ObjectGuid const& guid : bots)
         {
             if (_escortGuids.size() >= 2)
+            {
                 break;
+            }
             if (std::find(defenders.begin(), defenders.end(), guid) == defenders.end() &&
                 std::find(attackers.begin(), attackers.end(), guid) == attackers.end())
+            {
                 _escortGuids.push_back(guid);
+            }
         }
+    }
     if (friendlyCarrier)
+    {
         for (ObjectGuid const& guid : attackers)
         {
             constexpr uint32 maxEscorts = 2;
             if (_escortGuids.size() >= maxEscorts)
+            {
                 break;
+            }
             _escortGuids.push_back(guid);
         }
+    }
     assignment.Role = static_cast<uint32>(std::find(allBots.begin(), allBots.end(), bot->GetGUID()) - allBots.begin());
     assignment.Defenders = static_cast<uint8>(defenderQuota);
     assignment.Escorts = static_cast<uint8>(_escortGuids.size());
     auto escort = std::find(_escortGuids.begin(), _escortGuids.end(), bot->GetGUID());
     assignment.Escort = escort != _escortGuids.end();
     if (assignment.Escort)
+    {
         assignment.EscortIndex = static_cast<uint8>(escort - _escortGuids.begin());
+    }
     assignment.BaseDefender = bot->GetGUID() == baseGuard;
     assignment.Defender = std::find(defenders.begin(), defenders.end(), bot->GetGUID()) != defenders.end();
     assignment.Attacker = std::find(attackers.begin(), attackers.end(), bot->GetGUID()) != attackers.end();
@@ -262,12 +320,18 @@ WsgTeamAssignment WsgTeamAssignmentValue::Calculate()
         for (ObjectGuid const& guid : bots)
         {
             if (std::find(_escortGuids.begin(), _escortGuids.end(), guid) != _escortGuids.end())
+            {
                 continue;
+            }
             Player* player = ObjectAccessor::GetPlayer(bot->GetMap(), guid);
             if (!player)
+            {
                 continue;
+            }
             if (enemyBaseReady && player->IsWithinDistInMap(enemyBase, flagRoomCommitRadius))
+            {
                 continue;
+            }
             // Coarse distance bands plus GUID ties avoid tiny-distance switches
             // without keeping incompatible per-bot responder histories.
             uint32 band = static_cast<uint32>(player->GetDistance2d(enemyCarrier) / returnDistanceBand);
@@ -276,15 +340,21 @@ WsgTeamAssignment WsgTeamAssignmentValue::Calculate()
         // If everyone eligible is at the enemy room, still keep one responder
         // rather than silently losing all return coverage on a zero-defense team.
         if (responders.empty())
+        {
             for (ObjectGuid const& guid : bots)
             {
                 if (std::find(_escortGuids.begin(), _escortGuids.end(), guid) != _escortGuids.end())
+                {
                     continue;
+                }
                 Player* player = ObjectAccessor::GetPlayer(bot->GetMap(), guid);
                 if (player)
+                {
                     responders.emplace_back(
                         static_cast<uint32>(player->GetDistance2d(enemyCarrier) / returnDistanceBand), guid);
+                }
             }
+        }
         std::sort(responders.begin(), responders.end());
         bool bothFlagsHeld = warsong->GetFlagState(bg->GetOtherTeamId(bot->GetTeamId())) == BG_WS_FLAG_STATE_ON_PLAYER;
         // In a standoff, every available non-carrier/non-escort bot helps return.
@@ -294,13 +364,19 @@ WsgTeamAssignment WsgTeamAssignmentValue::Calculate()
         for (uint32 i = 0; i < std::min<uint32>(returnQuota, responders.size()); ++i)
         {
             if (responders[i].second == bot->GetGUID())
+            {
                 assignment.Returner = true;
+            }
         }
     }
     if (assignment.Returner)
+    {
         assignment.CommittedAttack = false;
+    }
     if (assignment.CommittedAttack)
+    {
         assignment.Returner = false;
+    }
     assignment.Valid = true;
     return assignment;
 }
@@ -309,19 +385,27 @@ ObjectGuid WsgSupportTargetValue::Calculate()
 {
     Battleground* bg = bot->GetBattleground();
     if (!bg || bg->GetBgTypeID(true) != BATTLEGROUND_WS || bg->GetStatus() != STATUS_IN_PROGRESS || !bot->IsAlive())
+    {
         return ObjectGuid::Empty;
+    }
     if (static_cast<BattlegroundWS*>(bg)->GetFlagPickerGUID(bg->GetOtherTeamId(bot->GetTeamId())) == bot->GetGUID())
+    {
         return ObjectGuid::Empty;
+    }
     WsgTeamAssignment assignment = context->GetValue<WsgTeamAssignment>("wsg team assignment")->Get();
     if (!assignment.Valid || (!assignment.Defender && !assignment.Escort))
+    {
         return ObjectGuid::Empty;
+    }
     ObjectGuid result;
     float bestDistance = sPlayerbotAIConfig.SightDistance;
     for (ObjectGuid const& guid : AI_VALUE(GuidVector, "nearest enemy players"))
     {
         Player* enemy = ObjectAccessor::GetPlayer(bot->GetMap(), guid);
         if (!IsWsgSupportTarget(botAI, enemy))
+        {
             continue;
+        }
         float distance = bot->GetDistance(enemy);
         if (distance < bestDistance)
         {
@@ -339,7 +423,9 @@ BattlegroundTypeId RealBgType(Player* bot)
 {
     BattlegroundTypeId bgType = bot->GetBattlegroundTypeId();
     if (bgType == BATTLEGROUND_RB && bot->GetBattleground())
+    {
         bgType = bot->GetBattleground()->GetBgTypeID(true);
+    }
     return bgType;
 }
 }  // namespace
@@ -368,20 +454,30 @@ Unit* FlagCarrierValue::Calculate()
             BattlegroundEY* bg = (BattlegroundEY*)botAI->GetBot()->GetBattleground();
 
             if (!bg)
+            {
                 return nullptr;
+            }
 
             if (bg->GetFlagPickerGUID().IsEmpty())
+            {
                 return nullptr;
+            }
 
             Player* fc = ObjectAccessor::GetPlayer(bg->GetBgMap(), bg->GetFlagPickerGUID());
             if (!fc)
+            {
                 return nullptr;
+            }
 
             if (!sameTeam && (fc->GetTeamId() != bot->GetTeamId()))
+            {
                 carrier = fc;
+            }
 
             if (sameTeam && (fc->GetTeamId() == bot->GetTeamId()))
+            {
                 carrier = fc;
+            }
 
             if (carrier)
             {
@@ -390,7 +486,9 @@ Unit* FlagCarrierValue::Calculate()
                     return carrier;
                 }
                 else
+                {
                     return nullptr;
+                }
             }
         }
     }

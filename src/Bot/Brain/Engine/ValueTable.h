@@ -44,12 +44,18 @@ public:
     void* Find(uint64 key) const
     {
         if (_slots.empty())
+        {
             return nullptr;
+        }
 
         std::size_t const last = _slots.size() - 1;
         for (std::size_t i = key & last; _slots[i].second; i = (i + 1) & last)
+        {
             if (_slots[i].first == key)
+            {
                 return _slots[i].second;
+            }
+        }
 
         return nullptr;
     }
@@ -62,8 +68,12 @@ public:
             std::vector<Slot> old(std::max(MIN_SIZE, 2 * _slots.size()));
             std::swap(old, _slots);
             for (Slot const& slot : old)
+            {
                 if (slot.second)
+                {
                     Insert(slot);
+                }
+            }
         }
 
         Insert({key, value});
@@ -87,7 +97,9 @@ private:
         std::size_t const last = _slots.size() - 1;
         std::size_t i = slot.first & last;
         while (_slots[i].second)
+        {
             i = (i + 1) & last;
+        }
 
         _slots[i] = slot;
     }

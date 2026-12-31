@@ -21,7 +21,9 @@ bool ReleaseSpiritAction::Execute(Event event)
 {
     // The client of a player gives this order by itself when the player releases. The living go on.
     if (bot->IsAlive())
+    {
         return false;
+    }
 
     if (bot->GetCorpse() && bot->HasPlayerFlag(PLAYER_FLAGS_GHOST))
     {
@@ -52,7 +54,9 @@ bool ReleaseSpiritAction::Execute(Event event)
 void ReleaseSpiritAction::RepairForPlayer()
 {
     if (botAI->HasGameClientMaster())
+    {
         bot->DurabilityRepairAll(false, 1.0f, false);
+    }
 }
 
 void ReleaseSpiritAction::LogRelease(std::string const& releaseMsg) const
@@ -78,7 +82,9 @@ bool AutoReleaseSpiritAction::Execute(Event /*event*/)
     }
 
     if (bot->InBattleground())
+    {
         HandleBattlegroundSpiritHealer();
+    }
 
     botAI->SetNextCheckDelay(1000);
     return true;
@@ -87,13 +93,19 @@ bool AutoReleaseSpiritAction::Execute(Event /*event*/)
 bool AutoReleaseSpiritAction::isUseful()
 {
     if (!bot->isDead() || bot->InArena())
+    {
         return false;
+    }
 
     if (bot->InBattleground())
+    {
         return ShouldDelayBattlegroundRelease();
+    }
 
     if (bot->HasPlayerFlag(PLAYER_FLAGS_GHOST))
+    {
         return false;
+    }
 
     return ShouldAutoRelease();
 }
@@ -118,11 +130,15 @@ void AutoReleaseSpiritAction::HandleBattlegroundSpiritHealer()
         Unit* unit = botAI->GetUnit(guid);
         if (unit && unit->IsFriendlyTo(bot) && unit->IsSpiritService() &&
             (!spiritHealer || bot->GetDistance(unit) < bot->GetDistance(spiritHealer)))
+        {
             spiritHealer = unit;  // nearest: the list is not sorted
+        }
     }
 
     if (!spiritHealer)
+    {
         return;
+    }
 
     if (bot->GetDistance(spiritHealer) >= INTERACTION_DISTANCE)
     {
@@ -148,14 +164,20 @@ void AutoReleaseSpiritAction::HandleBattlegroundSpiritHealer()
 bool AutoReleaseSpiritAction::ShouldAutoRelease() const
 {
     if (!bot->GetGroup())
+    {
         return true;
+    }
 
     Player* groupLeader = botAI->GetGroupLeader();
     if (!groupLeader || (groupLeader == bot && !IsSelfBot(bot)))
+    {
         return true;
+    }
 
     if (!botAI->HasGameClientMaster())
+    {
         return true;
+    }
 
     if (groupLeader->GetMapId() == bot->GetMapId() && bot->GetMap() &&
         (bot->GetMap()->IsRaid() || bot->GetMap()->IsDungeon()))
@@ -184,10 +206,14 @@ bool AutoReleaseSpiritAction::ShouldDelayBattlegroundRelease() const
     constexpr time_t RELEASE_DELAY = 6;
 
     if (botAI->bgReleaseAttemptTime == 0)
+    {
         botAI->bgReleaseAttemptTime = now;
+    }
 
     if (now - botAI->bgReleaseAttemptTime < RELEASE_DELAY)
+    {
         return false;
+    }
 
     botAI->bgReleaseAttemptTime = 0;
     return true;
@@ -210,7 +236,9 @@ bool RepopAction::Execute(Event /*event*/)
 
     WorldLocation destination(bot->m_homebindMapId, bot->m_homebindX, bot->m_homebindY, bot->m_homebindZ, 0.0f);
     if (PlayerInfo const* info = sObjectMgr->GetPlayerInfo(bot->getRace(), bot->getClass()))
+    {
         destination = WorldLocation(info->mapId, info->positionX, info->positionY, info->positionZ, info->orientation);
+    }
 
     botAI->TeleportTo(destination, true);
     RESET_AI_VALUE(bool, "combat::self target");

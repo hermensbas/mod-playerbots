@@ -14,7 +14,9 @@ ObjectGuid NewPlayerNearbyValue::Calculate()
     for (ObjectGuid const guid : players)
     {
         if (alreadySeenPlayers.find(guid) == alreadySeenPlayers.end())
+        {
             return guid;
+        }
     }
 
     return ObjectGuid::Empty;

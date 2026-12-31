@@ -29,7 +29,9 @@ public:
             if (spellInfo->Effects[i].Effect == SPELL_EFFECT_HEAL ||
                 spellInfo->Effects[i].Effect == SPELL_EFFECT_HEAL_MAX_HEALTH ||
                 spellInfo->Effects[i].Effect == SPELL_EFFECT_HEAL_MECHANICAL)
+            {
                 return true;
+            }
         }
 
         return false;
@@ -45,9 +47,13 @@ Unit* PartyMemberToHeal::Calculate()
     bool isWarsong = bg && bg->GetBgTypeID(true) == BATTLEGROUND_WS;
     ObjectGuid carrierGuid;
     if (isWarsong && bg->GetStatus() == STATUS_IN_PROGRESS && PlayerbotAI::IsHeal(bot))
+    {
         carrierGuid = static_cast<BattlegroundWS*>(bg)->GetFlagPickerGUID(bg->GetOtherTeamId(bot->GetTeamId()));
+    }
     if (!group)
+    {
         return bot;
+    }
 
     bool isRaid = group->isRaidGroup();
     MinValueCalculator calc(100);
@@ -60,17 +66,25 @@ Unit* PartyMemberToHeal::Calculate()
     auto const probe = [&](float probeValue, Unit* unit)
     {
         if (place && unit->IsInMap(bot) && unit->GetHealthPct() < sPlayerbotAIConfig.AlmostFullHealth)
+        {
             wounded.emplace_back(probeValue, unit);
+        }
 
         if (probeValue >= calc.minValue || !unit->IsInMap(bot))
+        {
             return;
+        }
 
         bool const isLastResort = IsLastResort(unit);
         if (isLastResort && (calc.param || probeValue >= lastResort.minValue))
+        {
             return;
+        }
 
         if (Check(unit))
+        {
             (isLastResort ? lastResort : calc).probe(probeValue, unit);
+        }
     };
 
     // If focus heal targets strategy is active, only heal those targets
@@ -83,16 +97,22 @@ Unit* PartyMemberToHeal::Calculate()
             Player* player = ObjectAccessor::FindPlayer(focusHealTarget);
             // cmangos: not one on another map, whose thread changes it meanwhile.
             if (!botAI->IsSafe(player) || !player->IsInWorld() || !player->IsAlive() || !player->IsInSameGroupWith(bot))
+            {
                 continue;
+            }
 
             float health = player->GetHealthPct();
             if (isRaid || health < sPlayerbotAIConfig.MediumHealth || !IsTargetOfSpellCast(player, predicate))
             {
                 float probeValue = 100.0f;
                 if (player->GetDistance2d(bot) > sPlayerbotAIConfig.HealDistance)
+                {
                     probeValue = health + 30.0f;
+                }
                 else
+                {
                     probeValue = health + player->GetDistance2d(bot) / 10.0f;
+                }
 
                 probe(probeValue, player);
             }
@@ -105,11 +125,15 @@ Unit* PartyMemberToHeal::Calculate()
     {
         Player* player = gref->GetSource();
         if (!botAI->IsSafe(player) || player->IsGameMaster())
+        {
             continue;
+        }
 
         // The core refuses to heal somebody else in a duel (cmangos).
         if (player != bot && player->duel && player->duel->State == DUEL_STATE_IN_PROGRESS)
+        {
             continue;
+        }
 
         if (player->IsAlive() && !player->HasSpiritOfRedemptionAura())
         {
@@ -130,7 +154,9 @@ Unit* PartyMemberToHeal::Calculate()
                     player->GetHealthPct() < sPlayerbotAIConfig.MediumHealth &&
                     player->GetDistance2d(bot) <= sPlayerbotAIConfig.HealDistance && player->IsInWorld() &&
                     player->GetMap() == bot->GetMap())
+                {
                     probeValue -= carrierPriority;
+                }
                 probe(probeValue, player);
             }
         }
@@ -141,13 +167,17 @@ Unit* PartyMemberToHeal::Calculate()
             float health = ((Unit*)pet)->GetHealthPct();
             float probeValue = 100.0f;
             if (isRaid || health < sPlayerbotAIConfig.MediumHealth)
+            {
                 probeValue = health + 30.0f;
+            }
             probe(probeValue, pet);
         }
     }
 
     if (Unit* next = wounded.size() > 1 ? FindWounded(wounded, place) : nullptr)
+    {
         return next;
+    }
 
     return static_cast<Unit*>(calc.param ? calc.param : lastResort.param);
 }
@@ -157,7 +187,9 @@ Unit* PartyMemberToHeal::Calculate()
 uint32 PartyMemberToHeal::GetPlaceAmongHealers() const
 {
     if (!PlayerbotAI::IsHeal(bot))
+    {
         return 0;
+    }
 
     uint32 place = 0;
     for (GroupReference* ref = bot->GetGroup()->GetFirstMember(); ref; ref = ref->next())
@@ -167,7 +199,9 @@ uint32 PartyMemberToHeal::GetPlaceAmongHealers() const
             !IsSelfBot(member) && botAI->IsSafe(member) && member->IsAlive() && PlayerbotAI::IsHeal(member) &&
             member->GetPowerPct(POWER_MANA) > sPlayerbotAIConfig.LowMana &&
             bot->IsWithinDistInMap(member, sPlayerbotAIConfig.HealDistance))
+        {
             ++place;
+        }
     }
 
     return place;
@@ -181,11 +215,15 @@ Unit* PartyMemberToHeal::FindWounded(std::vector<std::pair<float, Unit*>>& wound
     for (auto const& [value, unit] : wounded)
     {
         if (IsLastResort(unit) || !Check(unit))
+        {
             continue;
+        }
 
         found.push_back(unit);
         if (found.size() <= place)
+        {
             continue;
+        }
 
         // Not when the first one is nearly dead and this one can wait.
         bool const isUrgent = found.front()->GetHealthPct() < sPlayerbotAIConfig.CriticalHealth &&
@@ -212,7 +250,9 @@ bool PartyMemberToHeal::Check(Unit* player)
 float PartyMemberToHeal::GetSearchDistance() const
 {
     if (bot->GetMap()->IsRaid())
+    {
         return sPlayerbotAIConfig.HealDistance * 2.0f;
+    }
 
     return bot->InBattleground() ? sPlayerbotAIConfig.HealSearchDistance * 0.5f : sPlayerbotAIConfig.HealSearchDistance;
 }
@@ -238,7 +278,9 @@ Unit* HealerLowMana::Calculate()
 {
     Group* group = bot->GetGroup();
     if (!group)
+    {
         return nullptr;
+    }
 
     MinValueCalculator calc(100);
 
@@ -246,15 +288,23 @@ Unit* HealerLowMana::Calculate()
     {
         Player* player = gref->GetSource();
         if (!botAI->IsSafe(player) || player == bot)
+        {
             continue;
+        }
         if (player->IsGameMaster() || !player->IsAlive())
+        {
             continue;
+        }
         if (!PlayerbotAI::IsHeal(player))
+        {
             continue;
+        }
 
         float mana = player->GetPowerPct(POWER_MANA);
         if (mana < calc.minValue)
+        {
             calc.probe(mana, player);
+        }
     }
 
     return (Unit*)calc.param;
@@ -264,7 +314,9 @@ Unit* PartyMemberToProtect::Calculate()
 {
     Group* group = bot->GetGroup();
     if (!group)
+    {
         return nullptr;
+    }
 
     constexpr float protectHealthPct = 30.0f;
     constexpr float protectTankHealthPct = 25.0f;  // cmangos
@@ -274,17 +326,25 @@ Unit* PartyMemberToProtect::Calculate()
     {
         Player* player = gref->GetSource();
         if (!botAI->IsSafe(player) || player == bot)
+        {
             continue;
+        }
         if (player->IsGameMaster() || !player->IsAlive())
+        {
             continue;
+        }
         if (player->HasAura(BG_WS_SPELL_WARSONG_FLAG) || player->HasAura(BG_WS_SPELL_SILVERWING_FLAG) ||
             player->HasAura(BG_EY_NETHERSTORM_FLAG_SPELL))
+        {
             continue;
+        }
 
         float health = player->GetHealthPct();
         if (health < calc.minValue && player->IsInMap(bot) && !player->getAttackers().empty() &&
             (!PlayerbotAI::IsTank(player) || (withTank && health <= protectTankHealthPct)) && Check(player))
+        {
             calc.probe(health, player);
+        }
     }
 
     return static_cast<Unit*>(calc.param);

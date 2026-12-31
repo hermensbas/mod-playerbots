@@ -55,7 +55,9 @@ std::string TellReputationAction::BuildReputationLine(FactionEntry const* entry)
 
     int32 base = ReputationMgr::Reputation_Cap + 1;
     for (int32 i = MAX_REPUTATION_RANK - 1; i >= rank; --i)
+    {
         base -= ReputationMgr::PointsInRank[i];
+    }
 
     out << " (" << (reputation - base) << "/" << ReputationMgr::PointsInRank[rank] << ")";
     return out.str();
@@ -76,15 +78,21 @@ bool TellReputationAction::Execute(Event event)
         {
             FactionState const& faction = itr.second;
             if (!(faction.Flags & FACTION_FLAG_VISIBLE))
+            {
                 continue;
+            }
 
             if (faction.Flags & (FACTION_FLAG_HIDDEN | FACTION_FLAG_INVISIBLE_FORCED) &&
                 !(faction.Flags & FACTION_FLAG_SPECIAL))
+            {
                 continue;
+            }
 
             FactionEntry const* entry = sFactionStore.LookupEntry(faction.ID);
             if (!entry)
+            {
                 continue;
+            }
 
             lines.push_back(BuildReputationLine(entry));
         }
@@ -93,28 +101,38 @@ bool TellReputationAction::Execute(Event event)
 
         botAI->TellMaster("=== Reputations ===");
         for (auto const& line : lines)
+        {
             botAI->TellMaster(line);
+        }
 
         return true;
     }
 
     Player* master = GetMaster();
     if (!botAI->IsSafe(master))
+    {
         return false;
+    }
 
     ObjectGuid selection = master->GetTarget();
     if (selection.IsEmpty())
+    {
         return false;
+    }
 
     Unit* unit = ObjectAccessor::GetUnit(*master, selection);
     if (!unit)
+    {
         return false;
+    }
 
     FactionTemplateEntry const* factionTemplate = unit->GetFactionTemplateEntry();
 
     FactionEntry const* entry = sFactionStore.LookupEntry(factionTemplate->faction);
     if (!entry)
+    {
         return false;
+    }
 
     botAI->TellMaster(BuildReputationLine(entry));
 

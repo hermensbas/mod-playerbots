@@ -18,7 +18,9 @@ Unit* CurrentCcTargetValue::Calculate()
         Aura const* aura = unit ? botAI->GetAura(qualifier, unit) : nullptr;
         if (aura && (aura->GetCasterGUID() == bot->GetGUID() ||
                      (bot->GetGroup() && bot->GetGroup()->IsMember(aura->GetCasterGUID()))))
+        {
             return unit;
+        }
     }
 
     return nullptr;

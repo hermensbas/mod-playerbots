@@ -12,12 +12,18 @@ PlayerbotAIBase::PlayerbotAIBase() : nextAICheckDelay(0) {}
 void PlayerbotAIBase::UpdateAI(uint32 elapsed, bool minimal)
 {
     if (nextAICheckDelay > elapsed)
+    {
         nextAICheckDelay -= elapsed;
+    }
     else
+    {
         nextAICheckDelay = 0;
+    }
 
     if (!CanUpdateAI())
+    {
         return;
+    }
 
     UpdateAIInternal(elapsed, minimal);
     YieldThread(nullptr);

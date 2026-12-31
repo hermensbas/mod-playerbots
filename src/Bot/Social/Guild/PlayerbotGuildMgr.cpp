@@ -18,7 +18,9 @@ void PlayerbotGuildMgr::Init()
 {
     _guildCache.clear();
     if (sPlayerbotAIConfig.DeleteRandomBotGuilds)
+    {
         DeleteRandomBotGuilds();
+    }
 
     LoadGuildNames();
     ValidateGuildCache();
@@ -55,7 +57,9 @@ bool PlayerbotGuildMgr::SetGuildEmblem(uint32 guildId)
 {
     Guild* guild = sGuildMgr->GetGuildById(guildId);
     if (!guild)
+    {
         return false;
+    }
 
     // create random emblem
     uint32 st, cl, br, bc, bg;
@@ -72,7 +76,9 @@ bool PlayerbotGuildMgr::SetGuildEmblem(uint32 guildId)
 std::string PlayerbotGuildMgr::AssignToGuild(Player* player)
 {
     if (!player)
+    {
         return "";
+    }
 
     uint8_t playerFaction = player->GetTeamId();
     std::vector<GuildCache*> partiallyfilledguilds;
@@ -83,7 +89,9 @@ std::string PlayerbotGuildMgr::AssignToGuild(Player* player)
         GuildCache& cached = keyValue.second;
         if (!cached.hasRealPlayer && cached.status == 1 && cached.faction == playerFaction &&
             !IsRealGuild(keyValue.first))
+        {
             partiallyfilledguilds.push_back(&cached);
+        }
     }
 
     if (!partiallyfilledguilds.empty())
@@ -115,14 +123,20 @@ void PlayerbotGuildMgr::OnGuildUpdate(Guild* guild)
 {
     auto it = _guildCache.find(guild->GetId());
     if (it == _guildCache.end())
+    {
         return;
+    }
 
     GuildCache& entry = it->second;
     entry.memberCount = guild->GetMemberCount();
     if (entry.memberCount < entry.maxMembers)
+    {
         entry.status = 1;
+    }
     else if (entry.memberCount >= entry.maxMembers)
+    {
         entry.status = 2;  // Full
+    }
     std::string guildName = guild->GetName();
     for (auto& it : _guildNames)
     {
@@ -139,7 +153,9 @@ void PlayerbotGuildMgr::ResetGuildCache()
     _guildCache.clear();
 
     for (auto& nameEntry : _guildNames)
+    {
         nameEntry.second = true;
+    }
 }
 
 void PlayerbotGuildMgr::LoadGuildNames()
@@ -164,11 +180,15 @@ void PlayerbotGuildMgr::LoadGuildNames()
 
         std::string name = fields[0].Get<std::string>();
         if (!name.empty())
+        {
             _guildNames[name] = true;
+        }
     } while (result->NextRow());
 
     for (auto& pair : _guildNames)
+    {
         _shuffled_guild_keys.push_back(pair.first);
+    }
 
     std::random_device rd;
     std::mt19937 g(rd());
@@ -205,23 +225,33 @@ void PlayerbotGuildMgr::ValidateGuildCache()
 
         Guild* guild = sGuildMgr->GetGuildById(guildId);
         if (!guild)
+        {
             continue;
+        }
 
         cache.memberCount = guild->GetMemberCount();
         ObjectGuid leaderGuid = guild->GetLeaderGUID();
         CharacterCacheEntry const* leaderEntry = sCharacterCache->GetCharacterCacheByGuid(leaderGuid);
         if (!leaderEntry)
+        {
             continue;
+        }
 
         uint32 leaderAccount = leaderEntry->AccountId;
         cache.hasRealPlayer = !(sPlayerbotAIConfig.IsInRandomAccountList(leaderAccount));
         cache.faction = Player::TeamIdForRace(leaderEntry->Race);
         if (cache.memberCount == 0)
+        {
             cache.status = 0;  // empty
+        }
         else if (cache.memberCount < cache.maxMembers)
+        {
             cache.status = 1;  // partially filled
+        }
         else
+        {
             cache.status = 2;  // full
+        }
 
         _guildCache.insert_or_assign(guildId, cache);
         for (auto& it : _guildNames)
@@ -251,14 +281,18 @@ void PlayerbotGuildMgr::DeleteRandomBotGuilds()
             // The leader's account is checked instead of the 'add' event or anything else that depends on the
             // bot being online.
             if (sPlayerbotAIConfig.IsInRandomAccountList(sCharacterCache->GetCharacterAccountIdByGuid(leader)))
+            {
                 guildsToDisband.push_back(guildId);
+            }
         } while (result->NextRow());
     }
 
     for (uint32 guildId : guildsToDisband)
     {
         if (Guild* guild = sGuildMgr->GetGuildById(guildId))
+        {
             guild->Disband();
+        }
     }
     LOG_INFO("playerbots", "Randombot guilds deleted");
 }
@@ -266,10 +300,14 @@ void PlayerbotGuildMgr::DeleteRandomBotGuilds()
 bool PlayerbotGuildMgr::IsRealGuild(Player* bot)
 {
     if (!bot)
+    {
         return false;
+    }
     uint32 guildId = bot->GetGuildId();
     if (!guildId)
+    {
         return false;
+    }
 
     return IsRealGuild(guildId);
 }

@@ -56,7 +56,9 @@ bool HasAnySpell(Player* player, uint32 const (&spellIds)[Size])
     for (uint32 const spellId : spellIds)
     {
         if (player->HasSpell(spellId))
+        {
             return true;
+        }
     }
 
     return false;
@@ -65,15 +67,25 @@ bool HasAnySpell(Player* player, uint32 const (&spellIds)[Size])
 StatsWeightCalculator::StatsWeightCalculator(Player* player) : player_(player)
 {
     if (PlayerbotAI::IsHeal(player))
+    {
         type_ = CollectorType::SPELL_HEAL;
+    }
     else if (PlayerbotAI::IsCaster(player))
+    {
         type_ = CollectorType::SPELL_DMG;
+    }
     else if (PlayerbotAI::IsTank(player))
+    {
         type_ = CollectorType::MELEE_TANK;
+    }
     else if (PlayerbotAI::IsMelee(player))
+    {
         type_ = CollectorType::MELEE_DMG;
+    }
     else
+    {
         type_ = CollectorType::RANGED;
+    }
     cls = player->getClass();
     lvl = player->GetLevel();
     tab = AiFactory::GetPlayerSpecTab(player);
@@ -83,13 +95,21 @@ StatsWeightCalculator::StatsWeightCalculator(Player* player) : player_(player)
     casterSpec_ = !healSpec_ && PlayerbotAI::IsCaster(player, true);
 
     if (cls == CLASS_DEATH_KNIGHT && tab == DEATH_KNIGHT_TAB_UNHOLY)
+    {
         hitOverflowType_ = CollectorType::SPELL;
+    }
     else if (cls == CLASS_SHAMAN && tab == SHAMAN_TAB_ENHANCEMENT)
+    {
         hitOverflowType_ = CollectorType::SPELL;
+    }
     else if (cls == CLASS_ROGUE)
+    {
         hitOverflowType_ = CollectorType::SPELL;
+    }
     else
+    {
         hitOverflowType_ = type_;
+    }
 
     enable_overflow_penalty_ = true;
     enable_item_set_bonus_ = true;
@@ -110,14 +130,18 @@ float StatsWeightCalculator::CalculateItem(uint32 itemId, int32 randomPropertyId
     ItemTemplate const* proto = &sObjectMgr->GetItemTemplateStore()->at(itemId);
 
     if (!proto)
+    {
         return 0.0f;
+    }
 
     Reset();
 
     collector_->CollectItemStats(proto);
 
     if (randomPropertyIds != 0)
+    {
         CalculateRandomProperty(randomPropertyIds, itemId);
+    }
 
     ApplyRacialWeaponBonus(proto);
 
@@ -128,17 +152,23 @@ float StatsWeightCalculator::CalculateItem(uint32 itemId, int32 randomPropertyId
     // Clamp the item's own stats first so the tier below is valued only on what the player can
     // still use (a tier's hit at the hit cap must not make the piece look valued).
     if (enable_overflow_penalty_)
+    {
         ApplyOverflowPenalty(player_);
+    }
 
     if (checkSetBonus)
     {
         for (uint32 i = 0; i < STATS_TYPE_MAX; ++i)
+        {
             setBonusBaseline[i] = collector_->stats[i];
+        }
         CollectItemSetBonus(player_, proto, slot, setBonusStats);
 
         // Clamp the combined stats: the tier's contribution is capped the same way.
         if (enable_overflow_penalty_)
+        {
             ApplyOverflowPenalty(player_);
+        }
     }
 
     GenerateWeights(player_);
@@ -156,19 +186,27 @@ float StatsWeightCalculator::CalculateItem(uint32 itemId, int32 randomPropertyId
     if (checkSetBonus)
     {
         for (uint32 i = 0; i < STATS_TYPE_MAX; ++i)
+        {
             if (i != STATS_TYPE_BONUS)
+            {
                 setBonusValue += stats_weights_[i] * (collector_->stats[i] - setBonusBaseline[i]);
+            }
+        }
     }
     bool const setBonusValued = setBonusValue > 0.0001f;
 
     if (enable_item_set_bonus_ && !setBonusValued)
+    {
         CalculateItemSetMod(player_, proto);
+    }
 
     CalculateSocketBonus(player_, proto);
 
     // Apply weapon speed governance if slot is provided and this is a weapon
     if (sPlayerbotAIConfig.PreferredSpecWeapons && slot >= 0 && proto->Class == ITEM_CLASS_WEAPON)
+    {
         weight_ *= ApplyPreferredSpecWeapons(proto, slot);
+    }
 
     return weight_;
 }
@@ -178,14 +216,18 @@ float StatsWeightCalculator::CalculateEnchant(uint32 enchantId, uint32 weaponDel
     SpellItemEnchantmentEntry const* enchant = sSpellItemEnchantmentStore.LookupEntry(enchantId);
 
     if (!enchant)
+    {
         return 0.0f;
+    }
 
     Reset();
 
     collector_->CollectEnchantStats(enchant, 0, weaponDelay, isRanged);
 
     if (enable_overflow_penalty_)
+    {
         ApplyOverflowPenalty(player_);
+    }
 
     GenerateWeights(player_);
     for (uint32 i = 0; i < STATS_TYPE_MAX; i++)
@@ -211,7 +253,9 @@ void StatsWeightCalculator::CalculateRandomProperty(int32 randomPropertyId, uint
             uint32 enchantId = item_rand->Enchantment[i - PROP_ENCHANTMENT_SLOT_0];
             SpellItemEnchantmentEntry const* enchant = sSpellItemEnchantmentStore.LookupEntry(enchantId);
             if (enchant)
+            {
                 collector_->CollectEnchantStats(enchant);
+            }
         }
     }
     else
@@ -238,7 +282,9 @@ void StatsWeightCalculator::CalculateRandomProperty(int32 randomPropertyId, uint
             }
 
             if (enchant)
+            {
                 collector_->CollectEnchantStats(enchant, enchant_amount);
+            }
         }
     }
 }
@@ -247,7 +293,9 @@ int32 StatsWeightCalculator::PickBestRandomPropertyId(uint32 itemId)
 {
     ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
     if (!proto)
+    {
         return 0;
+    }
 
     bool isSuffix = false;
     uint32 poolEntry = proto->RandomProperty;
@@ -257,11 +305,15 @@ int32 StatsWeightCalculator::PickBestRandomPropertyId(uint32 itemId)
         isSuffix = true;
     }
     if (!poolEntry)
+    {
         return 0;
+    }
 
     std::vector<uint32> const& pool = sRandomItemMgr.GetEnchantmentPool(poolEntry);
     if (pool.empty())
+    {
         return 0;
+    }
 
     Reset();
     GenerateWeights(player_);
@@ -277,7 +329,9 @@ int32 StatsWeightCalculator::PickBestRandomPropertyId(uint32 itemId)
 
         float score = 0.0f;
         for (uint32 i = 0; i < STATS_TYPE_MAX; ++i)
+        {
             score += stats_weights_[i] * collector_->stats[i];
+        }
 
         if (bestId == 0 || score > bestScore)
         {
@@ -564,34 +618,48 @@ void StatsWeightCalculator::GenerateAdditionalWeights(Player* player)
     if (cls == CLASS_HUNTER)
     {
         if (player->HasAura(SPELL_CAREFUL_AIM))
+        {
             stats_weights_[STATS_TYPE_INTELLECT] += 1.1f;
+        }
         if (player->HasAura(SPELL_HUNTER_VS_WILD))
+        {
             stats_weights_[STATS_TYPE_STAMINA] += 0.3f;
+        }
     }
     else if (cls == CLASS_WARRIOR)
     {
         if (player->HasAura(SPELL_ARMORED_TO_THE_TEETH))
+        {
             stats_weights_[STATS_TYPE_ARMOR] += 0.03f;
+        }
     }
     else if (cls == CLASS_SHAMAN)
     {
         if (player->HasAura(SPELL_MENTAL_DEXTERITY))
+        {
             stats_weights_[STATS_TYPE_INTELLECT] += 1.1f;
+        }
     }
     else if (cls == CLASS_MAGE)
     {
         if (!HasAnySpell(player, SPELL_MOLTEN_ARMOR_RANKS))
         {
             if (tab != MAGE_TAB_FIRE)
+            {
                 stats_weights_[STATS_TYPE_SPIRIT] -= 0.6f;
+            }
             else
+            {
                 stats_weights_[STATS_TYPE_SPIRIT] -= 0.7f;
+            }
         }
     }
     else if (cls == CLASS_WARLOCK)
     {
         if (!HasAnySpell(player, SPELL_FEL_ARMOR_RANKS))
+        {
             stats_weights_[STATS_TYPE_SPIRIT] -= 0.4f;
+        }
     }
 
     // Healers would rather survive the hits (Greater Resistance), casters shed threat (Enchant Cloak - Subtlety),
@@ -607,10 +675,14 @@ void StatsWeightCalculator::GenerateAdditionalWeights(Player* player)
         stats_weights_[STATS_TYPE_RESISTANCE] += CASTER_RESISTANCE_WEIGHT;
     }
     else if (type_ == CollectorType::MELEE_TANK)
+    {
         stats_weights_[STATS_TYPE_THREAT_REDUCTION] += TANK_THREAT_REDUCTION_WEIGHT;
+    }
 
     if (pvpSpec_ && !exclude_resilience_)
+    {
         stats_weights_[STATS_TYPE_RESILIENCE] += 7.0f;
+    }
 }
 
 void StatsWeightCalculator::CollectItemSetBonus(Player* player, ItemTemplate const* proto, int32 slot,
@@ -618,11 +690,15 @@ void StatsWeightCalculator::CollectItemSetBonus(Player* player, ItemTemplate con
 {
     uint32 itemSet = proto->ItemSet;
     if (!itemSet)
+    {
         return;
+    }
 
     ItemSetEntry const* setEntry = sItemSetStore.LookupEntry(itemSet);
     if (!setEntry)
+    {
         return;
+    }
 
     // Pieces worn while the candidate is evaluated: the item currently in the candidate's
     // slot (if it is from the same set) is replaced, so it must not count. The candidate
@@ -642,7 +718,9 @@ void StatsWeightCalculator::CollectItemSetBonus(Player* player, ItemTemplate con
         if (Item* oldItem = player->GetItemByPos(INVENTORY_SLOT_BAG_0, uint8(slot)))
         {
             if (oldItem->GetTemplate()->ItemSet == itemSet)
+            {
                 --worn;
+            }
         }
     }
 
@@ -654,16 +732,22 @@ void StatsWeightCalculator::CollectItemSetBonus(Player* player, ItemTemplate con
         uint32 threshold = setEntry->items_to_triggerspell[j];
         uint32 spellId = setEntry->spells[j];
         if (!threshold || !spellId || threshold != worn + 1)
+        {
             continue;
+        }
 
         std::array<float, STATS_TYPE_MAX> before{};
         for (uint32 i = 0; i < STATS_TYPE_MAX; ++i)
+        {
             before[i] = collector_->stats[i];
+        }
 
         collector_->CollectSpellStats(spellId, 1.0f, Milliseconds(0));
 
         for (uint32 i = 0; i < STATS_TYPE_MAX; ++i)
+        {
             setBonusStats[i] += collector_->stats[i] - before[i];
+        }
     }
 }
 
@@ -671,7 +755,9 @@ void StatsWeightCalculator::CalculateItemSetMod(Player* player, ItemTemplate con
 {
     uint32 itemSet = proto->ItemSet;
     if (!itemSet)
+    {
         return;
+    }
 
     float multiplier = 1.0f;
     size_t i = 0;
@@ -683,16 +769,22 @@ void StatsWeightCalculator::CalculateItemSetMod(Player* player, ItemTemplate con
 
             uint32 setId = eff->setid;
             if (itemSet != setId)
+            {
                 continue;
+            }
 
             ItemSetEntry const* setEntry = sItemSetStore.LookupEntry(setId);
             if (!setEntry)
+            {
                 continue;
+            }
 
             uint32 itemCount = eff->item_count;
             uint32 max_items = 0;
             for (size_t j = 0; j < MAX_ITEM_SET_SPELLS; j++)
+            {
                 max_items = std::max(max_items, setEntry->items_to_triggerspell[j]);
+            }
             if (itemCount < max_items)
             {
                 multiplier += 0.1f * itemCount;  // 10% bonus for each item already equipped
@@ -706,7 +798,9 @@ void StatsWeightCalculator::CalculateItemSetMod(Player* player, ItemTemplate con
     }
 
     if (i == player->ItemSetEff.size())
+    {
         multiplier = 1.05f;  // this is the first item in the item set
+    }
 
     weight_ *= multiplier;
 }
@@ -720,7 +814,9 @@ void StatsWeightCalculator::CalculateSocketBonus(Player* /*player*/, ItemTemplat
         uint8 socketColor = proto->Socket[enchant_slot - SOCK_ENCHANTMENT_SLOT].Color;
 
         if (!socketColor)  // no socket slot
+        {
             continue;
+        }
 
         socketNum++;
     }
@@ -738,7 +834,9 @@ bool StatsWeightCalculator::IsCasterWithShield() const
 void StatsWeightCalculator::CalculateItemTypePenalty(ItemTemplate const* proto)
 {
     if (proto->Class == ITEM_CLASS_ARMOR && proto->SubClass == ITEM_SUBCLASS_ARMOR_SHIELD && IsCasterWithShield())
+    {
         weight_ *= 1.5;
+    }
 
     if (proto->Class == ITEM_CLASS_WEAPON)
     {
@@ -825,7 +923,9 @@ void StatsWeightCalculator::CalculateItemTypePenalty(ItemTemplate const* proto)
         }
         bool slowDelay = proto->Delay > 2500;
         if (cls == CLASS_SHAMAN && tab == SHAMAN_TAB_ENHANCEMENT && slowDelay)
+        {
             weight_ *= 1.1;
+        }
     }
 }
 
@@ -842,15 +942,23 @@ void StatsWeightCalculator::ApplyOverflowPenalty(Player* player)
             hit_current += player->GetRatingBonusValue(CR_HIT_SPELL);
 
             if (cls == CLASS_PRIEST && tab == PRIEST_TAB_SHADOW && player->HasAura(SPELL_SHADOW_FOCUS))
+            {
                 hit_current += 3;
+            }
             if (cls == CLASS_MAGE && tab == MAGE_TAB_ARCANE && player->HasAura(SPELL_ARCANE_FOCUS))
+            {
                 hit_current += 3;
+            }
 
             hit_overflow = SPELL_HIT_OVERFLOW;
             if (hit_overflow > hit_current)
+            {
                 validPoints = (hit_overflow - hit_current) / player->GetRatingMultiplier(CR_HIT_SPELL);
+            }
             else
+            {
                 validPoints = 0;
+            }
         }
         else if (hitOverflowType_ & CollectorType::MELEE)
         {
@@ -858,9 +966,13 @@ void StatsWeightCalculator::ApplyOverflowPenalty(Player* player)
             hit_current += player->GetRatingBonusValue(CR_HIT_MELEE);
             hit_overflow = MELEE_HIT_OVERFLOW;
             if (hit_overflow > hit_current)
+            {
                 validPoints = (hit_overflow - hit_current) / player->GetRatingMultiplier(CR_HIT_MELEE);
+            }
             else
+            {
                 validPoints = 0;
+            }
         }
         else
         {
@@ -868,9 +980,13 @@ void StatsWeightCalculator::ApplyOverflowPenalty(Player* player)
             hit_current += player->GetRatingBonusValue(CR_HIT_RANGED);
             hit_overflow = RANGED_HIT_OVERFLOW;
             if (hit_overflow > hit_current)
+            {
                 validPoints = (hit_overflow - hit_current) / player->GetRatingMultiplier(CR_HIT_RANGED);
+            }
             else
+            {
                 validPoints = 0;
+            }
         }
         collector_->stats[STATS_TYPE_HIT] = std::min(collector_->stats[STATS_TYPE_HIT], validPoints);
     }
@@ -885,9 +1001,13 @@ void StatsWeightCalculator::ApplyOverflowPenalty(Player* player)
 
             float validPoints;
             if (expertise_overflow > expertise_current)
+            {
                 validPoints = (expertise_overflow - expertise_current) / player->GetRatingMultiplier(CR_EXPERTISE);
+            }
             else
+            {
                 validPoints = 0;
+            }
 
             collector_->stats[STATS_TYPE_EXPERTISE] = std::min(collector_->stats[STATS_TYPE_EXPERTISE], validPoints);
         }
@@ -902,9 +1022,13 @@ void StatsWeightCalculator::ApplyOverflowPenalty(Player* player)
 
             float validPoints;
             if (defense_overflow > defense_current)
+            {
                 validPoints = (defense_overflow - defense_current) / player->GetRatingMultiplier(CR_DEFENSE_SKILL);
+            }
             else
+            {
                 validPoints = 0;
+            }
 
             collector_->stats[STATS_TYPE_DEFENSE] = std::min(collector_->stats[STATS_TYPE_DEFENSE], validPoints);
         }
@@ -919,10 +1043,14 @@ void StatsWeightCalculator::ApplyOverflowPenalty(Player* player)
 
             float validPoints;
             if (armor_penetration_overflow > armor_penetration_current)
+            {
                 validPoints = (armor_penetration_overflow - armor_penetration_current) /
                               player->GetRatingMultiplier(CR_ARMOR_PENETRATION);
+            }
             else
+            {
                 validPoints = 0;
+            }
 
             collector_->stats[STATS_TYPE_ARMOR_PENETRATION] =
                 std::min(collector_->stats[STATS_TYPE_ARMOR_PENETRATION], validPoints);
@@ -938,7 +1066,9 @@ void StatsWeightCalculator::ApplyWeightFinetune(Player* player)
             float armor_penetration_current /*, armor_penetration_overflow*/;  // not used, line marked for removal.
             armor_penetration_current = player->GetRatingBonusValue(CR_ARMOR_PENETRATION);
             if (armor_penetration_current > 50)
+            {
                 stats_weights_[STATS_TYPE_ARMOR_PENETRATION] *= 1.2f;
+            }
         }
     }
 }
@@ -950,7 +1080,9 @@ float StatsWeightCalculator::ApplyPreferredSpecWeapons(ItemTemplate const* proto
 
     // Applies to mainhand, offhand, and ranged slots only.
     if (slot != EQUIPMENT_SLOT_MAINHAND && slot != EQUIPMENT_SLOT_OFFHAND && slot != EQUIPMENT_SLOT_RANGED)
+    {
         return 1.0f;
+    }
 
     uint32 delay = proto->Delay;  // milliseconds
     float boost = 1.0f + weight;  // applied on a match
@@ -961,13 +1093,17 @@ float StatsWeightCalculator::ApplyPreferredSpecWeapons(ItemTemplate const* proto
     if (cls == CLASS_HUNTER)
     {
         if (slot == EQUIPMENT_SLOT_RANGED && delay >= 2600)
+        {
             return boost;
+        }
         return 1.0f;
     }
 
     // Feral Druid: forms normalise attack speed; raw weapon Delay is irrelevant.
     if (cls == CLASS_DRUID && tab == DRUID_TAB_FERAL)
+    {
         return 1.0f;
+    }
 
     switch (cls)
     {
@@ -978,7 +1114,9 @@ float StatsWeightCalculator::ApplyPreferredSpecWeapons(ItemTemplate const* proto
                 bool isAxeOrPolearm =
                     (proto->SubClass == ITEM_SUBCLASS_WEAPON_AXE2 || proto->SubClass == ITEM_SUBCLASS_WEAPON_POLEARM);
                 if (slot == EQUIPMENT_SLOT_MAINHAND && delay >= 3400 && isAxeOrPolearm)
+                {
                     return boost;
+                }
             }
             else if (tab == WARRIOR_TAB_FURY)
             {
@@ -986,13 +1124,17 @@ float StatsWeightCalculator::ApplyPreferredSpecWeapons(ItemTemplate const* proto
                 {
                     // Pre-DW: treat like Arms — slow 2H in mainhand only.
                     if (slot == EQUIPMENT_SLOT_MAINHAND && delay >= 3400)
+                    {
                         return boost;
+                    }
                 }
                 else if (player_->CanTitanGrip())
                 {
                     // Titan's Grip: slow 2H (>=3400) in both hands.
                     if (delay >= 3400)
+                    {
                         return boost;
+                    }
                 }
                 else
                 {
@@ -1000,16 +1142,22 @@ float StatsWeightCalculator::ApplyPreferredSpecWeapons(ItemTemplate const* proto
                     // 2H must be excluded — delay >= 2600 would otherwise pass
                     // for a 2H heirloom (~3600ms) just as it did for Enhancement.
                     if (proto->InventoryType == INVTYPE_2HWEAPON)
+                    {
                         break;
+                    }
                     if (delay >= 2600)
+                    {
                         return boost;
+                    }
                 }
             }
             else if (tab == WARRIOR_TAB_PROTECTION)
             {
                 // Prot: slow 1H (>=2600) in mainhand. Shield in offhand, no speed bonus.
                 if (slot == EQUIPMENT_SLOT_MAINHAND && delay >= 2600)
+                {
                     return boost;
+                }
             }
             break;
 
@@ -1018,13 +1166,17 @@ float StatsWeightCalculator::ApplyPreferredSpecWeapons(ItemTemplate const* proto
             {
                 // Ret: slow 2H in mainhand only.
                 if (slot == EQUIPMENT_SLOT_MAINHAND && delay >= 3400)
+                {
                     return boost;
+                }
             }
             else if (tab == PALADIN_TAB_PROTECTION)
             {
                 // Prot: slow 1H (>=2600) in mainhand. Shield in offhand.
                 if (slot == EQUIPMENT_SLOT_MAINHAND && delay >= 2600)
+                {
                     return boost;
+                }
             }
             break;
 
@@ -1033,15 +1185,21 @@ float StatsWeightCalculator::ApplyPreferredSpecWeapons(ItemTemplate const* proto
             {
                 // Blood / Unholy: slow 2H in mainhand only.
                 if (slot == EQUIPMENT_SLOT_MAINHAND && delay >= 3400)
+                {
                     return boost;
+                }
             }
             else if (tab == DEATH_KNIGHT_TAB_FROST)
             {
                 // Frost DK has Dual Wield innately — always dual-wields 1H.
                 if (proto->InventoryType == INVTYPE_2HWEAPON)
+                {
                     break;
+                }
                 if (delay >= 2600)
+                {
                     return boost;
+                }
             }
             break;
 
@@ -1052,13 +1210,17 @@ float StatsWeightCalculator::ApplyPreferredSpecWeapons(ItemTemplate const* proto
                 {
                     // Pre-Dual Wield: Enhancement plays like a 2H spec.
                     if (slot == EQUIPMENT_SLOT_MAINHAND && delay >= 3400)
+                    {
                         return boost;
+                    }
                 }
                 else
                 {
                     // Post-Dual Wield: slow 1H (>=2600) in both hands.
                     if (proto->InventoryType == INVTYPE_2HWEAPON)
+                    {
                         break;
+                    }
 
                     if (delay >= 2600)
                     {
@@ -1067,7 +1229,9 @@ float StatsWeightCalculator::ApplyPreferredSpecWeapons(ItemTemplate const* proto
                         {
                             Item* mh = player_->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
                             if (mh && mh->GetTemplate() && mh->GetTemplate()->Delay == delay)
+                            {
                                 mult *= boost;  // synchronized: ×(1+weight)² total = ×9 for 2.0f weight
+                            }
                         }
                         return mult;
                     }
@@ -1080,17 +1244,25 @@ float StatsWeightCalculator::ApplyPreferredSpecWeapons(ItemTemplate const* proto
             {
                 // Combat: slow MH (>=2600), fast OH (<=1500).
                 if (slot == EQUIPMENT_SLOT_MAINHAND && delay >= 2600)
+                {
                     return boost;
+                }
                 if (slot == EQUIPMENT_SLOT_OFFHAND && delay <= 1500)
+                {
                     return boost;
+                }
             }
             else  // Assassination or Subtlety: slow dagger MH, fast dagger OH.
             {
                 bool isDagger = (proto->SubClass == ITEM_SUBCLASS_WEAPON_DAGGER);
                 if (slot == EQUIPMENT_SLOT_MAINHAND && isDagger && delay >= 1700)
+                {
                     return boost;
+                }
                 if (slot == EQUIPMENT_SLOT_OFFHAND && isDagger && delay <= 1500)
+                {
                     return boost;
+                }
             }
             break;
 
@@ -1104,7 +1276,9 @@ float StatsWeightCalculator::ApplyPreferredSpecWeapons(ItemTemplate const* proto
 void StatsWeightCalculator::ApplyRacialWeaponBonus(ItemTemplate const* proto)
 {
     if (proto->Class != ITEM_CLASS_WEAPON)
+    {
         return;
+    }
 
     uint32 const subClass = proto->SubClass;
     float expertisePoints = 0.0f;
@@ -1115,30 +1289,44 @@ void StatsWeightCalculator::ApplyRacialWeaponBonus(ItemTemplate const* proto)
         case RACE_ORC:  // Orc Axe Specialization
             if (subClass == ITEM_SUBCLASS_WEAPON_AXE || subClass == ITEM_SUBCLASS_WEAPON_AXE2 ||
                 subClass == ITEM_SUBCLASS_WEAPON_FIST)
+            {
                 expertisePoints = RACIAL_EXPERTISE_ORC_AXE_FIST;
+            }
             break;
         case RACE_HUMAN:  // Human Sword & Mace Specialization
             if (subClass == ITEM_SUBCLASS_WEAPON_SWORD || subClass == ITEM_SUBCLASS_WEAPON_SWORD2 ||
                 subClass == ITEM_SUBCLASS_WEAPON_MACE || subClass == ITEM_SUBCLASS_WEAPON_MACE2)
+            {
                 expertisePoints = RACIAL_EXPERTISE_HUMAN_SWORD_MACE;
+            }
             break;
         case RACE_DWARF:  // Dwarf Mace Specialization + Gun Specialization
             if (subClass == ITEM_SUBCLASS_WEAPON_MACE || subClass == ITEM_SUBCLASS_WEAPON_MACE2)
+            {
                 expertisePoints = RACIAL_EXPERTISE_DWARF_MACE;
+            }
             else if (subClass == ITEM_SUBCLASS_WEAPON_GUN)
+            {
                 critPct = RACIAL_CRIT_PCT_DWARF_GUN;
+            }
             break;
         case RACE_TROLL:  // Troll Bow Specialization
             if (subClass == ITEM_SUBCLASS_WEAPON_BOW)
+            {
                 critPct = RACIAL_CRIT_PCT_TROLL_BOW;
+            }
             break;
         default:
             return;
     }
 
     if (expertisePoints > 0.0f && (type_ & CollectorType::MELEE))
+    {
         collector_->stats[STATS_TYPE_EXPERTISE] += expertisePoints / player_->GetRatingMultiplier(CR_EXPERTISE);
+    }
 
     if (critPct > 0.0f && (type_ & CollectorType::RANGED))
+    {
         collector_->stats[STATS_TYPE_CRIT] += critPct / player_->GetRatingMultiplier(CR_CRIT_RANGED);
+    }
 }

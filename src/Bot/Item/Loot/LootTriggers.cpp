@@ -13,18 +13,26 @@
 bool LootAvailableTrigger::IsActive()
 {
     if (!AI_VALUE(bool, "has available loot"))
+    {
         return false;
+    }
 
     if (!LootObjectStack::IsInRange(botAI, AI_VALUE(LootObject, "nearest loot").guid))
+    {
         return false;
+    }
 
     LootObject lootTarget = AI_VALUE(LootObject, "loot target");
     if (lootTarget.IsEmpty())
+    {
         return true;
+    }
 
     // A different nearest entry may be worth switching to; LootAction::isUseful applies the margin.
     if (AI_VALUE(LootObject, "nearest loot").guid != lootTarget.guid)
+    {
         return true;
+    }
 
     bool const inRange = botAI->HasStrategy("stay", BOT_STATE_NON_COMBAT)
                              ? ServerFacade::instance().IsDistanceLessOrEqualThan(
@@ -32,7 +40,9 @@ bool LootAvailableTrigger::IsActive()
                              : AI_VALUE(bool, "can loot");
     if (inRange || !AI_VALUE(LootObjectStack*, "available loot")->CanAttemptLoot(lootTarget.guid) ||
         !lootTarget.IsLootPossible(bot))
+    {
         return true;
+    }
 
     // No hostile targets to deal with first. Last because "all targets" searches the map.
     return AI_VALUE(GuidVector, "all targets").empty();
@@ -44,7 +54,9 @@ bool FarFromCurrentLootTrigger::IsActive()
     if (loot.IsEmpty() || AI_VALUE(bool, "can loot") ||
         !AI_VALUE(LootObjectStack*, "available loot")->CanAttemptLoot(loot.guid) ||
         !LootObjectStack::IsInRange(botAI, loot.guid))
+    {
         return false;
+    }
 
     // As in cmangos: not back to it when the player has walked on.
     Player* master = botAI->GetMaster();
@@ -52,7 +64,9 @@ bool FarFromCurrentLootTrigger::IsActive()
     if (WorldObject const* object = botAI->GetWorldObject(loot.guid);
         object && master && botAI->IsSafe(master) && master->isMoving() && botAI->HasFollowStrategy() &&
         !NewRpgHelpers::HasOrder(botAI) && master->GetDistance2d(object) > sPlayerbotAIConfig.LootDistance + MARGIN)
+    {
         return false;
+    }
 
     return loot.IsLootPossible(bot);
 }

@@ -55,17 +55,23 @@ void RtiAction::AppendRti(std::ostringstream& out, std::string const type)
     n << type << " target";
 
     if (Unit* target = AI_VALUE(Unit*, n.str()))
+    {
         out << " (" << target->GetName() << ")";
+    }
 }
 
 bool MarkRtiAction::Execute(Event /*event*/)
 {
     Group* group = bot->GetGroup();
     if (!group)
+    {
         return false;
+    }
 
     if (bot->InBattleground())
+    {
         return false;
+    }
 
     Unit* target = nullptr;
     GuidVector attackers = botAI->GetAiObjectContext()->GetValue<GuidVector>("attackers")->Get();
@@ -73,15 +79,21 @@ bool MarkRtiAction::Execute(Event /*event*/)
     for (ObjectGuid const guid : attackers)
     {
         if (exclusions.find(guid) != exclusions.end())
+        {
             continue;
+        }
 
         Unit* unit = botAI->GetUnit(guid);
         if (!unit)
+        {
             continue;
+        }
 
         // do not mark players
         if (unit->IsPlayer())
+        {
             continue;
+        }
 
         bool marked = false;
         for (uint8 i = 0; i < 8; i++)
@@ -95,14 +107,20 @@ bool MarkRtiAction::Execute(Event /*event*/)
         }
 
         if (marked)
+        {
             continue;
+        }
 
         if (!target || target->GetHealth() > unit->GetHealth())
+        {
             target = unit;
+        }
     }
 
     if (!target)
+    {
         return false;
+    }
 
     std::string const rti = AI_VALUE(std::string, "rti");
     int32 const wanted = RtiTargetValue::GetRtiIndex(rti);
@@ -113,7 +131,9 @@ bool MarkRtiAction::Execute(Event /*event*/)
         [index, targetGuid = target->GetGUID()](Player* bot)
         {
             if (Group* group = bot->GetGroup())
+            {
                 group->SetTargetIcon(index, bot->GetGUID(), targetGuid);
+            }
         });
     return true;
 }

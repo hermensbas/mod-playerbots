@@ -25,7 +25,9 @@ bool AuctionCommandAction::Execute(Event event)
 
     // The auctions are shared with players on other maps.
     if (botAI->RunActionInWorldThread(getName(), event))
+    {
         return true;
+    }
 
     std::string const text = event.getParam();
     std::string const command = text.substr(0, text.find(' '));
@@ -50,11 +52,17 @@ bool AuctionCommandAction::Execute(Event event)
     }
 
     if (command == "add")
+    {
         Add(auctioneer, rest);
+    }
     else if (command == "remove")
+    {
         Remove(auctioneer, rest);
+    }
     else
+    {
         Bid(auctioneer, rest);
+    }
 
     return true;
 }
@@ -64,12 +72,15 @@ void AuctionCommandAction::ListAuctions()
     constexpr uint32 MAX_LINES = 15;
     uint32 count = 0;
     for (AuctionHouseId const house : AhBot::GetHouses())
+    {
         for (auto const& [id, auction] : sAuctionMgr->GetAuctionsMapByHouseId(house)->GetAuctions())
         {
             ItemTemplate const* proto =
                 auction->owner == bot->GetGUID() ? sObjectMgr->GetItemTemplate(auction->item_template) : nullptr;
             if (!proto || ++count > MAX_LINES)
+            {
                 continue;
+            }
 
             time_t const left = std::max<time_t>(0, auction->expire_time - GameTime::GetGameTime().count());
             botAI->TellMasterNoFacing(Acore::StringFormat(
@@ -77,12 +88,17 @@ void AuctionCommandAction::ListAuctions()
                 auction->bid ? "bid" : "starts at", chat->formatMoney(auction->bid ? auction->bid : auction->startbid),
                 chat->formatMoney(auction->buyout), secsToTimeString(left)));
         }
+    }
 
     if (count > MAX_LINES)
+    {
         botAI->TellMasterNoFacing(Acore::StringFormat("... and {} more", count - MAX_LINES));
+    }
 
     if (!count)
+    {
         botAI->TellMaster("I have no auctions");
+    }
 }
 
 // The money stands behind the link of the item: "[item] 5g".
@@ -109,15 +125,21 @@ void AuctionCommandAction::Add(Creature* auctioneer, std::string const& text)
     ItemTemplate const* proto = item->GetTemplate();
     uint32 const count = item->GetCount();
     if (!price)
+    {
         price = AhCatalog::RoundPrice(sAhBot.GetUsualPrice(proto) * count);
+    }
 
     ObjectGuid const guid = item->GetGUID();
     PostItem(auctioneer, item, price);
     if (bot->GetItemByGuid(guid))
+    {
         botAI->TellError("The auctioneer does not take " + chat->FormatItem(proto, count) +
                          ". Do I have the money for the deposit?");
+    }
     else
+    {
         botAI->TellMaster(chat->FormatItem(proto, count) + " is for sale, for " + chat->formatMoney(price));
+    }
 }
 
 void AuctionCommandAction::Remove(Creature* auctioneer, std::string const& text)
@@ -126,11 +148,17 @@ void AuctionCommandAction::Remove(Creature* auctioneer, std::string const& text)
     AuctionHouseObject* house = sAuctionMgr->GetAuctionsMap(auctioneer->GetFaction());
     std::vector<AuctionEntry const*> auctions;
     for (auto const& [id, auction] : house->GetAuctions())
+    {
         if (auction->owner == bot->GetGUID() && itemIds.contains(auction->item_template))
+        {
             auctions.push_back(auction);
+        }
+    }
 
     if (auctions.empty())
+    {
         botAI->TellError("I do not sell that here");
+    }
 
     for (AuctionEntry const* auction : auctions)
     {
@@ -169,7 +197,9 @@ void AuctionCommandAction::Bid(Creature* auctioneer, std::string const& text)
     {
         if (!itemIds.contains(auction->item_template) || !auction->itemCount || auction->owner == bot->GetGUID() ||
             auction->bidder == bot->GetGUID())
+        {
             continue;
+        }
 
         uint32 const nextBid = auction->bid ? auction->bid + auction->GetAuctionOutBid() : auction->startbid;
         uint32 const cost = auction->buyout && auction->buyout <= limit ? auction->buyout : nextBid;

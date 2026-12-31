@@ -19,10 +19,14 @@ std::string DruidPullStrategy::GetPullActionName() const
 
     Unit* target = GetTarget();
     if (!target)
+    {
         return actionName;
+    }
 
     if (!botAI->CanCastSpell(actionName, target) && botAI->CanCastSpell("growl", target))
+    {
         return "growl";
+    }
 
     return actionName;
 }
@@ -30,7 +34,9 @@ std::string DruidPullStrategy::GetPullActionName() const
 std::string DruidPullStrategy::GetPreActionName() const
 {
     if (GetPullActionName() == "faerie fire")
+    {
         return "";
+    }
 
     return PullStrategy::GetPreActionName();
 }

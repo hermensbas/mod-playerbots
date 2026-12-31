@@ -33,7 +33,9 @@ std::unordered_set<uint32> GetSharedItems(GuildPlan const& plan)
 {
     std::unordered_set<uint32> items;
     for (GuildShareEntry const& entry : plan.shareList)
+    {
         items.insert(entry.itemId);
+    }
 
     return items;
 }
@@ -59,10 +61,14 @@ bool GuildOrderHelpers::IsKept(PlayerbotAI* botAI, uint32 itemId)
 {
     GuildPlanPtr const plan = sGuildOrderMgr.GetWorkPlan(botAI->GetBot());
     if (!plan)
+    {
         return false;
+    }
 
     if (plan->sharedGoods.contains(itemId))
+    {
         return true;
+    }
 
     // cmangos keeps only what is on the share list, and sells what an officer note asks for.
     auto const order = plan->orders.find(botAI->GetBot()->GetGUID());
@@ -80,9 +86,13 @@ uint32 GuildOrderHelpers::FindCraftSpell(PlayerbotAI* botAI, uint32 itemId)
 {
     AiObjectContext* context = botAI->GetAiObjectContext();
     for (uint32 const spellId : AI_VALUE(std::vector<uint32>, "craft spells"))
+    {
         if (SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
             spellInfo && spellInfo->Effects[EFFECT_0].ItemType == itemId)
+        {
             return spellId;
+        }
+    }
 
     return 0;
 }
@@ -96,19 +106,29 @@ GuildOrderPtr GuildOrderValue::Calculate()
 {
     GuildPlanPtr const plan = sGuildOrderMgr.GetWorkPlan(bot);
     if (!plan)
+    {
         return nullptr;
+    }
 
     if (auto const order = plan->orders.find(bot->GetGUID()); order != plan->orders.end())
+    {
         return order->second;
+    }
 
     if (plan->shareList.empty())
+    {
         return nullptr;
+    }
 
     if (GuildOrderPtr order = FindCraftOrder(*plan))
+    {
         return order;
+    }
 
     if (GuildOrderPtr order = FindQuestOrder(*plan))
+    {
         return order;
+    }
 
     return FindFarmOrder(*plan);
 }
@@ -119,14 +139,20 @@ GuildOrderPtr GuildOrderValue::FindCraftOrder(GuildPlan const& plan)
 {
     std::vector<uint32> items;
     for (uint32 const itemId : GetSharedItems(plan))
+    {
         if (uint32 const spellId = GuildOrderHelpers::GetNeededFromBot(bot, plan, itemId)
                                        ? GuildOrderHelpers::FindCraftSpell(botAI, itemId)
                                        : 0;
             spellId && AI_VALUE2(uint32, "has reagents for", spellId))
+        {
             items.push_back(itemId);
+        }
+    }
 
     if (items.empty())
+    {
         return nullptr;
+    }
 
     std::shared_ptr<GuildOrder> order = std::make_shared<GuildOrder>();
     order->type = GuildOrderType::Craft;
@@ -142,13 +168,17 @@ GuildOrderPtr GuildOrderValue::FindQuestOrder(GuildPlan const& plan)
     {
         if (!entry.IsFor(bot) || bot->GetItemCount(entry.itemId) >= entry.amount ||
             !sItemSourceMgr.GetDrops(entry.itemId).empty() || GuildOrderHelpers::FindCraftSpell(botAI, entry.itemId))
+        {
             continue;
+        }
 
         for (uint32 const questId : sItemSourceMgr.GetRewardQuests(entry.itemId))
         {
             Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
             if (!quest || (bot->GetQuestStatus(questId) == QUEST_STATUS_NONE && !bot->CanTakeQuest(quest, false)))
+            {
                 continue;
+            }
 
             std::shared_ptr<GuildOrder> order = std::make_shared<GuildOrder>();
             order->type = GuildOrderType::QuestReward;
@@ -169,16 +199,22 @@ std::unordered_map<uint32, uint32> GuildOrderValue::GetNeededGoods(GuildPlan con
     {
         uint32 const amount = GuildOrderHelpers::GetNeededFromBot(bot, plan, itemId);
         if (!amount)
+        {
             continue;
+        }
 
         if (ItemRecipe const* recipe = sItemSourceMgr.GetRecipe(itemId))
         {
             uint32 const casts = (amount + recipe->count - 1) / recipe->count;
             for (auto const& [material, count] : recipe->materials)
+            {
                 needed[material] += count * casts;
+            }
         }
         else
+        {
             needed[itemId] += amount + bot->GetItemCount(itemId);
+        }
     }
 
     std::erase_if(needed, [this](auto const& good) { return bot->GetItemCount(good.first) >= good.second; });
@@ -192,16 +228,24 @@ uint32 GuildOrderValue::GetFarmPriority(uint32 itemId)
     for (DropSource const& source : sItemSourceMgr.GetDrops(itemId))
     {
         if (!source.skillId)
+        {
             isFromMob = true;
+        }
         else if (botAI->HasSkill(SkillType(source.skillId)))
+        {
             isFromNode = true;
+        }
     }
 
     if (isFromNode)
+    {
         return 0;
+    }
 
     if (!isFromMob)
+    {
         return MAX_PRIORITY;
+    }
 
     bool const isForOwnSkill =
         std::any_of(std::begin(CRAFT_SKILLS), std::end(CRAFT_SKILLS), [&](SkillType skill)
@@ -214,19 +258,27 @@ GuildOrderPtr GuildOrderValue::FindFarmOrder(GuildPlan const& plan)
     auto const hasSkill = [this](SkillType skill) { return botAI->HasSkill(skill); };
     if (std::none_of(std::begin(GATHER_SKILLS), std::end(GATHER_SKILLS), hasSkill) &&
         std::none_of(std::begin(CRAFT_SKILLS), std::end(CRAFT_SKILLS), hasSkill))
+    {
         return nullptr;
+    }
 
     std::unordered_map<uint32, uint32> const needed = GetNeededGoods(plan);
     if (needed.empty())
+    {
         return nullptr;
+    }
 
     constexpr int32 AUCTION_CHANCE = 20;
     constexpr uint32 AUCTION_MONEY = 1 * SILVER;
     std::shared_ptr<GuildOrder> order = std::make_shared<GuildOrder>();
     if (bot->GetMoney() >= AUCTION_MONEY && roll_chance_i(AUCTION_CHANCE) && GuildOrderHelpers::CanSpendMoney(bot))
+    {
         order->type = GuildOrderType::AuctionHouse;
+    }
     else
+    {
         order->type = GuildOrderType::Farm;
+    }
 
     std::vector<uint32> best;
     uint32 bestPriority = MAX_PRIORITY;
@@ -240,11 +292,15 @@ GuildOrderPtr GuildOrderValue::FindFarmOrder(GuildPlan const& plan)
         }
 
         if (priority == bestPriority && priority < MAX_PRIORITY)
+        {
             best.push_back(itemId);
+        }
     }
 
     if (best.empty())
+    {
         return nullptr;
+    }
 
     order->itemId = Acore::Containers::SelectRandomContainerElement(best);
     order->amount = needed.at(order->itemId);
@@ -256,7 +312,9 @@ std::vector<uint32> MissingReagentsValue::Calculate()
     GuildPlanPtr const plan = sGuildOrderMgr.GetWorkPlan(bot);
     GuildOrderPtr const order = plan && !plan->shareList.empty() ? AI_VALUE(GuildOrderPtr, "guild order") : nullptr;
     if (!order || !GuildOrderHelpers::CanSpendMoney(bot))
+    {
         return {};
+    }
 
     std::unordered_set<uint32> all;
     std::unordered_set<uint32> forOrder;
@@ -265,7 +323,9 @@ std::vector<uint32> MissingReagentsValue::Calculate()
         ItemRecipe const* recipe = sItemSourceMgr.GetRecipe(itemId);
         if (!recipe || !GuildOrderHelpers::GetNeededFromBot(bot, *plan, itemId) ||
             !GuildOrderHelpers::FindCraftSpell(botAI, itemId))
+        {
             continue;
+        }
 
         bool const isForOrder = itemId == order->itemId ||
                                 std::any_of(recipe->materials.begin(), recipe->materials.end(),
@@ -273,11 +333,15 @@ std::vector<uint32> MissingReagentsValue::Calculate()
         for (auto const& [material, count] : recipe->materials)
         {
             if (bot->HasItemCount(material) || sItemSourceMgr.GetVendors(material).empty())
+            {
                 continue;
+            }
 
             all.insert(material);
             if (isForOrder)
+            {
                 forOrder.insert(material);
+            }
         }
     }
 
@@ -290,7 +354,9 @@ GuildShareTarget GuildShareTargetValue::Calculate()
     GuildPlanPtr const plan = sGuildOrderMgr.GetWorkPlan(bot);
     if (!plan || std::none_of(plan->shareList.begin(), plan->shareList.end(),
                               [this](GuildShareEntry const& entry) { return bot->HasItemCount(entry.itemId); }))
+    {
         return {};
+    }
 
     for (ObjectGuid const& guid : AI_VALUE(GuidVector, "nearest friendly players"))
     {
@@ -298,21 +364,27 @@ GuildShareTarget GuildShareTargetValue::Calculate()
         Player* member = ObjectAccessor::GetPlayer(*bot, guid);
         if (!member || member == bot || member->GetGuildId() != bot->GetGuildId() || !GET_PLAYERBOT_AI(member) ||
             IsSelfBot(member) || !member->IsAlive() || bot->GetDistance2d(member) > INTERACTION_DISTANCE)
+        {
             continue;
+        }
 
         for (GuildShareEntry const& entry : plan->shareList)
         {
             uint32 const own = bot->GetItemCount(entry.itemId);
             uint32 const others = member->GetItemCount(entry.itemId);
             if (!own || others >= entry.amount || !entry.IsFor(member))
+            {
                 continue;
+            }
 
             uint32 amount = std::min(entry.amount - others, own);
             // When both need it, both get the same.
             if (entry.IsFor(bot))
             {
                 if (own <= others + 1)
+                {
                     continue;
+                }
 
                 amount = std::min(amount, own - (own + others) / 2);
             }

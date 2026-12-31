@@ -26,7 +26,9 @@ bool CastDeepFreezeAction::isPossible()
 std::vector<NextAction> CastMoltenArmorAction::getAlternatives()
 {
     if (!botAI->HasSpell("molten armor"))
+    {
         return NextAction::merge({NextAction("mage armor")}, CastBuffSpellAction::getAlternatives());
+    }
 
     return CastBuffSpellAction::getAlternatives();
 }
@@ -34,7 +36,9 @@ std::vector<NextAction> CastMoltenArmorAction::getAlternatives()
 std::vector<NextAction> CastMageArmorAction::getAlternatives()
 {
     if (!botAI->HasSpell("mage armor"))
+    {
         return NextAction::merge({NextAction("ice armor")}, CastBuffSpellAction::getAlternatives());
+    }
 
     return CastBuffSpellAction::getAlternatives();
 }
@@ -100,7 +104,9 @@ bool CastDragonsBreathAction::isUseful()
 {
     Unit* target = AI_VALUE(Unit*, "current target");
     if (!target)
+    {
         return false;
+    }
 
     bool facingTarget = AI_VALUE2(bool, "facing", "current target");
     bool targetClose = bot->IsWithinCombatRange(target, 10.0f);
@@ -110,11 +116,15 @@ bool CastDragonsBreathAction::isUseful()
 bool CastBlastWaveAction::isUseful()
 {
     if (!CastKnockbackSpellAction::isUseful())
+    {
         return false;
+    }
 
     Unit* target = AI_VALUE(Unit*, "current target");
     if (!target)
+    {
         return false;
+    }
 
     bool targetClose = bot->IsWithinCombatRange(target, 10.0f);
     return targetClose;
@@ -124,7 +134,9 @@ Unit* CastFocusMagicOnPartyAction::GetTarget()
 {
     Group* group = bot->GetGroup();
     if (!group)
+    {
         return nullptr;
+    }
 
     Unit* casterDps = nullptr;
     Unit* healer = nullptr;
@@ -139,23 +151,35 @@ Unit* CastFocusMagicOnPartyAction::GetTarget()
         }
 
         if (member->getClass() == CLASS_MAGE)
+        {
             return member;
+        }
 
         if (!casterDps && PlayerbotAI::IsCaster(member) && PlayerbotAI::IsDps(member))
+        {
             casterDps = member;
+        }
 
         if (!healer && PlayerbotAI::IsHeal(member))
+        {
             healer = member;
+        }
 
         if (!target)
+        {
             target = member;
+        }
     }
 
     if (casterDps)
+    {
         return casterDps;
+    }
 
     if (healer)
+    {
         return healer;
+    }
 
     return target;
 }
@@ -176,7 +200,9 @@ bool CastBlinkAction::Execute(Event event)
 {
     Unit* target = AI_VALUE(Unit*, "current target");
     if (target && !bot->HasUnitState(UNIT_STATE_CONTROLLED))
+    {
         bot->SetOrientation(target->GetAngle(bot));
+    }
 
     return CastBuffSpellAction::Execute(event);
 }
@@ -193,7 +219,9 @@ bool CastBlinkBackAction::Execute(Event event)
 {
     Unit* target = AI_VALUE(Unit*, "current target");
     if (!target)
+    {
         return false;
+    }
 
     bot->SetOrientation(bot->GetAngle(target) + M_PI);
     return CastSpellAction::Execute(event);
@@ -208,7 +236,9 @@ bool CastPolymorphAction::Execute(Event event)
     std::ranges::copy_if(OTHERS, std::back_inserter(known), [this](uint32 spellId) { return bot->HasSpell(spellId); });
     Unit* target = GetTarget();
     if (target && !known.empty() && roll_chance_i(50) && botAI->CastSpell(known[urand(0, known.size() - 1)], target))
+    {
         return true;
+    }
 
     return CastCrowdControlSpellAction::Execute(event);
 }

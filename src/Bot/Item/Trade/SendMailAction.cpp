@@ -19,7 +19,9 @@ bool SendMailAction::Execute(Event event)
     constexpr uint16 MAX_MAILS = 100;
     // The mail of a player on another map changes here.
     if (botAI->RunActionInWorldThread(getName(), event))
+    {
         return true;
+    }
 
     uint32 account = bot->GetSession()->GetAccountId();
     bool randomBot = sPlayerbotAIConfig.IsInRandomAccountList(account);
@@ -29,11 +31,13 @@ bool SendMailAction::Execute(Event event)
     for (ObjectGuid const guid : gos)
     {
         if (GameObject* go = botAI->GetGameObject(guid))
+        {
             if (go->GetGoType() == GAMEOBJECT_TYPE_MAILBOX)
             {
                 mailboxFound = true;
                 break;
             }
+        }
     }
 
     std::string const text = event.getParam();
@@ -43,30 +47,42 @@ bool SendMailAction::Execute(Event event)
 
     // Without its player the character of a player gives nothing away.
     if (!receiver && !randomBot)
+    {
         return false;
+    }
 
     if (!receiver)
+    {
         receiver = event.getOwner();
+    }
 
     if (!receiver || receiver == bot)
+    {
         return false;
+    }
 
     if (!tellTo)
+    {
         tellTo = receiver;
+    }
 
     // As in cmangos: "sendmail [item] <name>". Not only somebody online, and only for the player of the bot.
     ObjectGuid receiverGuid = receiver->GetGUID();
     std::string receiverName = text.substr(text.find_last_of(' ') + 1);
     if (!randomBot && event.getOwner() == GetMaster() && normalizePlayerName(receiverName))
+    {
         if (ObjectGuid const guid = sCharacterCache->GetCharacterGuidByName(receiverName);
             guid && guid != bot->GetGUID())
         {
             receiverGuid = guid;
             receiver = ObjectAccessor::FindConnectedPlayer(guid);
         }
+    }
 
     if (!sCharacterCache->GetCharacterNameByGuid(receiverGuid, receiverName))
+    {
         return false;
+    }
 
     // As in WorldSession::HandleSendMail: not to the other side, not to a full mailbox, and items take their time.
     CharacterCacheEntry const* receiverData = sCharacterCache->GetCharacterCacheByGuid(receiverGuid);
@@ -112,7 +128,9 @@ bool SendMailAction::Execute(Event event)
     {
         uint32 money = chat->parseMoney(text);
         if (!money)
+        {
             return false;
+        }
 
         if (randomBot)
         {
@@ -167,7 +185,9 @@ bool SendMailAction::Execute(Event event)
         IterateItems(&visitor, ITERATE_ITEMS_IN_BAGS);
         // Its bank is for its player too.
         if (!randomBot && visitor.GetResult().empty())
+        {
             IterateItems(&visitor, ITERATE_ITEMS_IN_BANK);
+        }
 
         std::vector<Item*> items = visitor.GetResult();
         for (Item* item : items)
@@ -184,7 +204,9 @@ bool SendMailAction::Execute(Event event)
 
             ItemTemplate const* proto = item->GetTemplate();
             if (!proto)
+            {
                 continue;
+            }
 
             if (randomBot)
             {

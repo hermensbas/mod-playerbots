@@ -13,10 +13,14 @@ bool WipeAction::Execute(Event event)
     Player* const master = this->botAI->GetMaster();
 
     if (owner != nullptr && master != nullptr && master->GetGUID() != owner->GetGUID())
+    {
         return false;
+    }
 
     if (!bot->IsAlive())
+    {
         return false;
+    }
 
     bot->Kill(bot, bot);
     return true;

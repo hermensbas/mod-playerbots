@@ -29,7 +29,9 @@ float ServerFacade::GetDistance2d(Unit* unit, float x, float y)
 float ServerFacade::GetAttackDistance(Unit const* attacker, Player const* target)
 {
     if (Creature const* creature = attacker->ToCreature())
+    {
         return creature->GetAttackDistance(target);
+    }
 
     constexpr float DETECTION_RANGE = 18.0f;
     constexpr float MIN_DISTANCE = 5.0f;
@@ -66,7 +68,9 @@ bool ServerFacade::IsDistanceLessOrEqualThan(float dist1, float dist2)
 void ServerFacade::SetFacingTo(Player* bot, WorldObject* wo, bool /*force*/)
 {
     if (!bot)
+    {
         return;
+    }
 
     float angle = bot->GetAngle(wo);
 
@@ -77,9 +81,11 @@ void ServerFacade::SetFacingTo(Player* bot, WorldObject* wo, bool /*force*/)
     bot->SetOrientation(angle);
 
     if (!bot->IsRooted())
+    {
         // enforce (bool self) true otherwhise when using real-client with SelfBot wont
         // recieve update; e.g. will not face the target when using (mostly ranged) attack
         bot->SendMovementFlagUpdate(true);
+    }
 }
 
 Unit* ServerFacade::GetChaseTarget(Unit* target)

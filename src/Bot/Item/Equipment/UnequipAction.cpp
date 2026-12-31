@@ -27,7 +27,9 @@ bool UnequipAction::Execute(Event event)
             if (slot != EQUIPMENT_SLOT_END)
             {
                 if (Item* const pItem = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+                {
                     UnequipItem(pItem);
+                }
             }
         }
     }
@@ -58,9 +60,13 @@ void UnequipAction::UnequipItem(FindItemVisitor* visitor)
                                      });
 
         if (equipped != items.end())
+        {
             UnequipItem(*equipped);
+        }
         else
+        {
             botAI->TellError("I do not wear " + chat->FormatItem(items.front()->GetTemplate()));
+        }
     }
 }
 

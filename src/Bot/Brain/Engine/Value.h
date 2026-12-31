@@ -102,7 +102,9 @@ public:
     T LazyGet() override
     {
         if (!lastCheckTime)
+        {
             return Get();
+        }
 
         return value;
     }
@@ -181,7 +183,9 @@ public:
     virtual bool UpdateChange()
     {
         if (CanCheckChange())
+        {
             return false;
+        }
 
         lastChangeTime = time(0);
         lastValue = this->value;
@@ -241,12 +245,16 @@ public:
         // cmangos has the opposite condition: it logs each look at a value that did not change, so its log holds
         // the last seconds and not the last changes.
         if (!MemoryCalculatedValue<T>::UpdateChange())
+        {
             return false;
+        }
 
         valueLog.push_back(std::make_pair(this->value, time(0)));
 
         if (valueLog.size() > logLength)
+        {
             valueLog.pop_front();
+        }
         return true;
     }
 

@@ -21,7 +21,9 @@ namespace ai::buff
 bool IsWithinPostLoginBuffGrace(Player* player)
 {
     if (!player)
+    {
         return false;
+    }
 
     constexpr uint32 POST_LOGIN_BUFF_GRACE_MS = 5 * IN_MILLISECONDS;
     return getMSTimeDiff(player->GetInGameTime(), GameTime::GetGameTimeMS().count()) < POST_LOGIN_BUFF_GRACE_MS;
@@ -30,7 +32,9 @@ bool IsWithinPostLoginBuffGrace(Player* player)
 bool IsGroupEligibleForBuffMode(Group const* group, AutoPartyBuffMode mode)
 {
     if (!group)
+    {
         return false;
+    }
 
     switch (mode)
     {
@@ -49,14 +53,22 @@ bool IsOutranked(Unit* caster, Unit* target, SpellInfo const* spell)
 {
     uint8 auraMask = 0;
     for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+    {
         if (spell->Effects[i].IsAura())
+        {
             auraMask |= 1 << i;
+        }
+    }
 
     for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+    {
         if ((auraMask & (1 << i)) &&
             !target->IsHighestExclusiveAuraEffect(spell, spell->Effects[i].ApplyAuraName,
                                                   spell->Effects[i].CalcValue(caster), auraMask))
+        {
             return true;
+        }
+    }
 
     return false;
 }
@@ -64,7 +76,9 @@ bool IsOutranked(Unit* caster, Unit* target, SpellInfo const* spell)
 bool BuffBelowRefreshTarget(PlayerbotAI* botAI, Aura* aura, uint32 baseBeforeDuration)
 {
     if (!aura)
+    {
         return true;
+    }
 
     return botAI->forceRebuff.BuffBelowRefreshTarget(aura->GetDuration(), aura->GetMaxDuration(), baseBeforeDuration);
 }
@@ -75,7 +89,9 @@ static bool HasEnoughSameMapMissingPlayersForGroupVariant(Player* bot, Playerbot
 {
     Group* group = bot->GetGroup();
     if (!group)
+    {
         return false;
+    }
 
     uint32 missingCount = 0;
     for (GroupReference* gref = group->GetFirstMember(); gref; gref = gref->next())
@@ -89,10 +105,14 @@ static bool HasEnoughSameMapMissingPlayersForGroupVariant(Player* bot, Playerbot
 
         if (!BuffBelowRefreshTarget(botAI, botAI->GetAura(baseName, member), 0) ||
             !BuffBelowRefreshTarget(botAI, botAI->GetAura(groupName, member), 0))
+        {
             continue;
+        }
 
         if (++missingCount >= requiredCount)
+        {
             return true;
+        }
     }
 
     return false;
@@ -106,7 +126,9 @@ static bool IsEligibleGroupForPartyBuffs(Group const* group)
 bool IsGroupVariantEnabled(Player* bot, std::string const& name)
 {
     if (!IsEligibleGroupForPartyBuffs(bot->GetGroup()))
+    {
         return false;
+    }
 
     return !GroupVariantFor(name).empty();
 }
@@ -115,26 +137,44 @@ std::string MakeAuraQualifierForBuff(std::string const& name)
 {
     // Paladin
     if (name == "blessing of kings")
+    {
         return "blessing of kings,greater blessing of kings";
+    }
     if (name == "blessing of might")
+    {
         return "blessing of might,greater blessing of might";
+    }
     if (name == "blessing of wisdom")
+    {
         return "blessing of wisdom,greater blessing of wisdom";
+    }
     if (name == "blessing of sanctuary")
+    {
         return "blessing of sanctuary,greater blessing of sanctuary";
+    }
     // Druid
     if (name == "mark of the wild")
+    {
         return "mark of the wild,gift of the wild";
+    }
     // Mage
     if (name == "arcane intellect")
+    {
         return "arcane intellect,arcane brilliance";
+    }
     // Priest
     if (name == "power word: fortitude")
+    {
         return "power word: fortitude,prayer of fortitude";
+    }
     if (name == "divine spirit")
+    {
         return "divine spirit,prayer of spirit";
+    }
     if (name == "shadow protection")
+    {
         return "shadow protection,prayer of shadow protection";
+    }
 
     return name;
 }
@@ -143,17 +183,27 @@ std::string GroupVariantFor(std::string const& name)
 {
     // Druid
     if (name == "mark of the wild")
+    {
         return "gift of the wild";
+    }
     // Mage
     if (name == "arcane intellect")
+    {
         return "arcane brilliance";
+    }
     // Priest
     if (name == "power word: fortitude")
+    {
         return "prayer of fortitude";
+    }
     if (name == "divine spirit")
+    {
         return "prayer of spirit";
+    }
     if (name == "shadow protection")
+    {
         return "prayer of shadow protection";
+    }
 
     // Paladin blessings are intentionally not included here because they are
     // coordinated by the auto greater blessing system instead.
@@ -170,7 +220,9 @@ bool NeedsPostLoginBuffGrace(std::string const& name)
     for (char const* trackedBuff : trackedBuffs)
     {
         if (name.find(trackedBuff) != std::string::npos)
+        {
             return true;
+        }
     }
 
     return false;
@@ -179,10 +231,14 @@ bool NeedsPostLoginBuffGrace(std::string const& name)
 bool ShouldDeferPartyBuffEvaluationForRecentLogin(Player* bot, Unit* target, std::string const& spell)
 {
     if (!NeedsPostLoginBuffGrace(spell))
+    {
         return false;
+    }
 
     if (IsWithinPostLoginBuffGrace(bot))
+    {
         return true;
+    }
 
     Player* playerTarget = target ? target->ToPlayer() : nullptr;
     return IsWithinPostLoginBuffGrace(playerTarget);
@@ -191,7 +247,9 @@ bool ShouldDeferPartyBuffEvaluationForRecentLogin(Player* bot, Unit* target, std
 bool HasRequiredReagents(Player* bot, uint32 spellId)
 {
     if (!spellId)
+    {
         return false;
+    }
 
     if (SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId))
     {
@@ -202,7 +260,9 @@ bool HasRequiredReagents(Player* bot, uint32 spellId)
                 uint32 const itemId = info->Reagent[i];
                 int32 const need = info->ReagentCount[i];
                 if ((int32)bot->GetItemCount(itemId, false) < need)
+                {
                     return false;
+                }
             }
         }
         return true;
@@ -213,7 +273,9 @@ bool HasRequiredReagents(Player* bot, uint32 spellId)
 void ClearMissingBuffReagentNotice(PlayerbotAI* botAI, std::string const& groupName)
 {
     if (!botAI || groupName.empty())
+    {
         return;
+    }
 
     botAI->GetAiObjectContext()
         ->GetValue<MissingBuffReagentNoticeMap&>("missing buff reagent notice")
@@ -224,11 +286,15 @@ void ClearMissingBuffReagentNotice(PlayerbotAI* botAI, std::string const& groupN
 bool TryAnnounceMissingBuffReagents(PlayerbotAI* botAI, std::string const& baseName, std::string const& groupName)
 {
     if (!sPlayerbotAIConfig.TellWhenMissingBuffReagents)
+    {
         return false;
+    }
 
     Player* bot = botAI->GetBot();
     if (bot->InBattleground())
+    {
         return false;
+    }
 
     auto const cooldownMs = sPlayerbotAIConfig.MissingBuffReagentMessageCooldown * IN_MILLISECONDS;
     auto const now = GameTime::GetGameTimeMS().count();
@@ -249,12 +315,16 @@ bool TryAnnounceMissingBuffReagents(PlayerbotAI* botAI, std::string const& baseN
 
     Group* group = bot->GetGroup();
     if (!group)
+    {
         return false;
+    }
 
     const bool announced = group->isRaidGroup() ? botAI->SayToRaid(message) : botAI->SayToParty(message);
 
     if (announced)
+    {
         noticeTimes[groupName] = now;
+    }
 
     return announced;
 }
@@ -263,24 +333,34 @@ std::string UpgradeToGroupIfAppropriate(Player* bot, PlayerbotAI* botAI, std::st
                                         std::string* outMissingReagentGroupName)
 {
     if (outMissingReagentGroupName)
+    {
         outMissingReagentGroupName->clear();
+    }
 
     if (!IsGroupVariantEnabled(bot, baseName))
+    {
         return baseName;
+    }
 
     std::string const groupName = GroupVariantFor(baseName);
     if (groupName.empty())
+    {
         return baseName;
+    }
 
     uint32 const groupSpellId = botAI->GetAiObjectContext()->GetValue<uint32>("spell id", groupName)->Get();
     SpellInfo const* groupSpellInfo = sSpellMgr->GetSpellInfo(groupSpellId);
     if (!groupSpellInfo)
+    {
         return baseName;
+    }
 
     // Prefer singles until at least three living, in-world group members on the bot's map
     // can receive the group buff and are missing both variants.
     if (!HasEnoughSameMapMissingPlayersForGroupVariant(bot, botAI, baseName, groupName, groupSpellInfo))
+    {
         return baseName;
+    }
 
     if (HasRequiredReagents(bot, groupSpellId))
     {
@@ -289,7 +369,9 @@ std::string UpgradeToGroupIfAppropriate(Player* bot, PlayerbotAI* botAI, std::st
     }
 
     if (outMissingReagentGroupName)
+    {
         *outMissingReagentGroupName = groupName;
+    }
 
     return baseName;
 }

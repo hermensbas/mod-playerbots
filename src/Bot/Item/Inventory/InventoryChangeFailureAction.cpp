@@ -14,7 +14,9 @@ std::map<InventoryResult, std::string> InventoryChangeFailureAction::messages;
 bool InventoryChangeFailureAction::Execute(Event event)
 {
     if (!botAI->GetMaster())
+    {
         return false;
+    }
 
     // Bots of several maps come here at the same time.
     static std::once_flag initialized;
@@ -94,7 +96,9 @@ bool InventoryChangeFailureAction::Execute(Event event)
     uint8 err;
     p >> err;
     if (err == EQUIP_ERR_OK)
+    {
         return false;
+    }
 
     auto const found = messages.find(InventoryResult(err));
     if (found != messages.end())

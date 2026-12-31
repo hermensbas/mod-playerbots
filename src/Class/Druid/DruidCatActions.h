@@ -23,7 +23,9 @@ public:
     bool isUseful() override
     {
         if (botAI->HasAura("prowl", bot))
+        {
             return false;
+        }
 
         return CastReachTargetSpellAction::isUseful();
     }
@@ -70,7 +72,9 @@ public:
     {
         // Block Claw once Pounce is learned; Claw remains available as the stealth opener before then.
         if (botAI->HasAura("prowl", bot) && bot->HasSpell(SPELL_POUNCE_RANK_1))
+        {
             return false;
+        }
 
         return CastMeleeSpellAction::isUseful();
     }
@@ -84,7 +88,9 @@ public:
     bool isUseful() override
     {
         if (botAI->HasAura("prowl", bot))
+        {
             return false;
+        }
 
         return CastMeleeSpellAction::isUseful();
     }
@@ -98,7 +104,9 @@ public:
     bool isUseful() override
     {
         if (botAI->HasAura("prowl", bot))
+        {
             return false;
+        }
 
         return CastMeleeSpellAction::isUseful();
     }
@@ -119,7 +127,9 @@ public:
     {
         Unit* target = GetTarget();
         if (!target || !target->ToPlayer())
+        {
             return false;
+        }
 
         return CastMeleeSpellAction::isUseful();
     }
@@ -139,7 +149,9 @@ public:
     bool isUseful() override
     {
         if (botAI->HasAura("prowl", bot) && bot->HasSpell(SPELL_RAVAGE_RANK_1))
+        {
             return false;
+        }
 
         return CastMeleeSpellAction::isUseful();
     }
@@ -176,7 +188,9 @@ public:
     bool isUseful() override
     {
         if (!botAI->HasAura("prowl", bot))
+        {
             return false;
+        }
 
         return CastMeleeSpellAction::isUseful();
     }
@@ -190,7 +204,9 @@ public:
     bool isUseful() override
     {
         if (!botAI->HasAura("prowl", bot))
+        {
             return false;
+        }
 
         return CastMeleeSpellAction::isUseful();
     }

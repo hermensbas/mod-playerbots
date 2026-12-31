@@ -31,7 +31,9 @@ static std::string ToLower(std::string const& str)
 std::string const ChatFilter::Filter(std::string& message)
 {
     if (message.find("@") == std::string::npos)
+    {
         return message;
+    }
 
     return message.substr(message.find(" ") + 1);
 }
@@ -48,34 +50,50 @@ public:
 
         bool tank = msgLower.find("@tank") == 0;
         if (tank && !PlayerbotAI::IsTank(bot))
+        {
             return "";
+        }
 
         bool dps = msgLower.find("@dps") == 0;
         if (dps && (PlayerbotAI::IsTank(bot) || PlayerbotAI::IsHeal(bot)))
+        {
             return "";
+        }
 
         bool heal = msgLower.find("@heal") == 0;
         if (heal && !PlayerbotAI::IsHeal(bot))
+        {
             return "";
+        }
 
         bool ranged = msgLower.find("@ranged") == 0;
         if (ranged && !PlayerbotAI::IsRanged(bot))
+        {
             return "";
+        }
 
         bool melee = msgLower.find("@melee") == 0;
         if (melee && PlayerbotAI::IsRanged(bot))
+        {
             return "";
+        }
 
         bool rangeddps = msgLower.find("@rangeddps") == 0;
         if (rangeddps && (!PlayerbotAI::IsRanged(bot) || PlayerbotAI::IsTank(bot) || PlayerbotAI::IsHeal(bot)))
+        {
             return "";
+        }
 
         bool meleedps = msgLower.find("@meleedps") == 0;
         if (meleedps && (!PlayerbotAI::IsMelee(bot) || PlayerbotAI::IsTank(bot) || PlayerbotAI::IsHeal(bot)))
+        {
             return "";
+        }
 
         if (tank || dps || heal || ranged || melee)
+        {
             return ChatFilter::Filter(message);
+        }
 
         return message;
     }
@@ -96,16 +114,26 @@ public:
         Guild const* guild = sGuildMgr->GetGuildById(bot->GetGuildId());
         bool isFor = false;
         if (word == "@guild")
+        {
             isFor = guild;
+        }
         else if (word == "@noguild")
+        {
             isFor = !guild;
+        }
         else if (word == "@gleader")
+        {
             isFor = guild && guild->GetLeaderGUID() == bot->GetGUID();
+        }
         else if (guild && word.starts_with(WITH_NAME))
+        {
             isFor = word.substr(WITH_NAME.size()) == GetAsWord(guild->GetName());
+        }
         else if (guild && word.starts_with(WITH_RANK))
+        {
             isFor =
                 word.substr(WITH_RANK.size()) == GetAsWord(sGuildOrderMgr.GetRankName(guild->GetId(), bot->GetRank()));
+        }
 
         return isFor ? ChatFilter::Filter(message) : message;
     }
@@ -130,14 +158,18 @@ public:
         Player* bot = botAI->GetBot();
         // "@60" or "@10-20". Not "@group1-4", and not the minus of a command: "@60 nc -loot".
         if (message.size() < 2 || message[0] != '@' || !std::isdigit(static_cast<unsigned char>(message[1])))
+        {
             return message;
+        }
 
         std::string const levels = message.substr(1, message.find(' ') - 1);
         size_t const dashPos = levels.find('-');
         uint32 const fromLevel = atoi(levels.c_str());
         uint32 const toLevel = dashPos == std::string::npos ? fromLevel : atoi(levels.substr(dashPos + 1).c_str());
         if (bot->GetLevel() >= fromLevel && bot->GetLevel() <= toLevel)
+        {
             return ChatFilter::Filter(message);
+        }
 
         return message;
     }
@@ -164,7 +196,9 @@ public:
         std::string msgLower = ToLower(message);
         Group* group = bot->GetGroup();
         if (!group)
+        {
             return message;
+        }
 
         bool found = false;
         for (std::vector<std::string>::iterator i = rtis.begin(); i != rtis.end(); i++)
@@ -174,26 +208,38 @@ public:
             // Not "@moonglade".
             bool isRti = msgLower.starts_with(rtiLower + " ");
             if (!isRti)
+            {
                 continue;
+            }
 
             ObjectGuid rtiTarget = group->GetTargetIcon(RtiTargetValue::GetRtiIndex(rti.substr(1)));
             if (bot->GetGUID() == rtiTarget)
+            {
                 return ChatFilter::Filter(message);
+            }
 
             Unit* target = *botAI->GetAiObjectContext()->GetValue<Unit*>("current target");
             if (!target)
+            {
                 return "";
+            }
 
             if (target->GetGUID() != rtiTarget)
+            {
                 return "";
+            }
 
             found |= isRti;
             if (found)
+            {
                 break;
+            }
         }
 
         if (found)
+        {
             return ChatFilter::Filter(message);
+        }
 
         return message;
     }
@@ -230,15 +276,21 @@ public:
         {
             bool isClass = msgLower.find(ToLower(i->first)) == 0;
             if (isClass && bot->getClass() != i->second)
+            {
                 return "";
+            }
 
             found |= isClass;
             if (found)
+            {
                 break;
+            }
         }
 
         if (found)
+        {
             return ChatFilter::Filter(message);
+        }
 
         return message;
     }
@@ -260,13 +312,17 @@ public:
         {
             size_t spacePos = message.find(" ");
             if (spacePos == std::string::npos)
+            {
                 return message;
+            }
 
             std::string pnum = message.substr(6, spacePos - 6);
             std::string actualMessage = message.substr(spacePos + 1);
 
             if (!bot->GetGroup())
+            {
                 return message;
+            }
 
             // As in cmangos: no list of all numbers between the two. Every player can write any number here.
             int32 const subGroup = bot->GetSubGroup() + 1;
@@ -278,10 +334,14 @@ public:
                 int32 from = atoi(token.c_str());
                 int32 to = dashPos == std::string::npos ? from : atoi(token.substr(dashPos + 1).c_str());
                 if (from > to)
+                {
                     std::swap(from, to);
+                }
 
                 if (subGroup >= from && subGroup <= to)
+                {
                     return actualMessage;
+                }
             }
         }
 
@@ -367,7 +427,9 @@ private:
         std::string const msgLower = ToLower(message);
         size_t const spacePos = msgLower.find(' ');
         if (spacePos == std::string::npos || !msgLower.starts_with('@'))
+        {
             return false;
+        }
 
         // The druids and the tanks among the death knights have no tab of their own.
         static std::set<std::string> const roles = {"bear", "cat", "bdkt", "bdkd"};
@@ -375,7 +437,9 @@ private:
         auto const isWord = [&word](auto const& entry) { return entry.second == word; };
         if (!roles.contains(word) && std::none_of(specTabNames.begin(), specTabNames.end(), isWord) &&
             std::none_of(FULL_NAMES.begin(), FULL_NAMES.end(), isWord))
+        {
             return false;
+        }
 
         specPrefix = word;
         rest = message.substr(spacePos + 1);
@@ -388,7 +452,9 @@ private:
         int specTab = AiFactory::GetPlayerSpecTab(bot);
         if (std::any_of(FULL_NAMES.begin(), FULL_NAMES.end(), [&](auto const& entry)
                         { return entry.first == std::pair<uint8, int>(cls, specTab) && entry.second == specPrefix; }))
+        {
             return true;
+        }
 
         std::string botSpecClass;
         // For druids, specTab==1 is always feral; distinguish bear/cat at runtime by role
@@ -405,7 +471,9 @@ private:
         {
             auto it = specTabNames.find({cls, specTab});
             if (it != specTabNames.end())
+            {
                 botSpecClass = it->second;
+            }
         }
         return ToLower(botSpecClass) == ToLower(specPrefix);
     }
@@ -462,7 +530,9 @@ public:
         }
 
         if (auraId == 0)
+        {
             return message;
+        }
 
         bool hasAura = bot->HasAura(auraId);
         bool match = isNoAura ? !hasAura : hasAura;
@@ -590,12 +660,18 @@ public:
     {
         std::string const lower = ToLower(message);
         if (!lower.starts_with('@'))
+        {
             return message;
+        }
 
         // The name of a zone can have a space.
         for (std::string const& place : GetPlaces())
+        {
             if (lower.starts_with("@" + place + " "))
+            {
                 return message.substr(place.size() + 2);
+            }
+        }
 
         // So can the link of an item or a quest.
         std::size_t const end = GetEndOfWord(message);
@@ -618,10 +694,14 @@ private:
         Player* bot = botAI->GetBot();
         std::vector<std::string> places;
         if (AreaTableEntry const* zone = sAreaTableStore.LookupEntry(bot->GetZoneId()))
+        {
             places.push_back(ToLower(zone->area_name[LOCALE_enUS]));
+        }
 
         if (MapEntry const* map = sMapStore.LookupEntry(bot->GetMapId()))
+        {
             places.push_back(ToLower(map->name[LOCALE_enUS]));
+        }
 
         std::erase_if(places, [](std::string const& place) { return place.empty(); });
         return places;
@@ -634,42 +714,74 @@ private:
         std::string const lower = ToLower(word);
         std::size_t const sign = lower.find('=');
         if (sign != std::string::npos)
+        {
             return IsForParameter(lower.substr(0, sign), word.substr(sign + 1));
+        }
 
         Group const* group = bot->GetGroup();
         bool const isLeader = group && group->GetLeaderGUID() == bot->GetGUID();
         bool const isTank = PlayerbotAI::IsTank(bot);
         bool const isHeal = PlayerbotAI::IsHeal(bot);
         if (lower == "notank")
+        {
             return !isTank;
+        }
         if (lower == "noheal")
+        {
             return !isHeal;
+        }
         if (lower == "nodps")
+        {
             return isTank || isHeal;
+        }
         if (lower == "nogroup")
+        {
             return !group;
+        }
         if (lower == "leader")
+        {
             return isLeader;
+        }
         if (lower == "raid")
+        {
             return group && group->isRaidGroup();
+        }
         if (lower == "noraid")
+        {
             return !group || !group->isRaidGroup();
+        }
         if (lower == "rleader")
+        {
             return isLeader && group->isRaidGroup();
+        }
         if (lower == "needrepair")
+        {
             return AI_VALUE(uint8, "durability") <= 20;
+        }
         if (lower == "bagfull")
+        {
             return AI_VALUE(uint8, "bag space") >= 100;
+        }
         if (lower == "bagalmostfull")
+        {
             return AI_VALUE(uint8, "bag space") >= 80;
+        }
         if (lower == "inside")
+        {
             return bot->GetMap()->Instanceable();
+        }
         if (lower == "outside")
+        {
             return !bot->GetMap()->Instanceable();
+        }
         if (lower == "random")
+        {
             return urand(0, 1);
+        }
         if (lower.starts_with(TIER) && lower.size() > TIER.size())
+        {
             return IsForTier(lower.substr(TIER.size()));
+        }
 
         static std::unordered_map<std::string, Races> const races = {
             {"human", RACE_HUMAN},       {"orc", RACE_ORC},       {"dwarf", RACE_DWARF},
@@ -686,7 +798,9 @@ private:
     bool IsForTier(std::string const& tiers)
     {
         if (!std::isdigit(static_cast<unsigned char>(tiers[0])))
+        {
             return false;
+        }
 
         // From tier 1. Equipment between two of them belongs to none.
         static constexpr std::pair<uint32, uint32> ITEM_LEVELS[] = {{61, 69},   {71, 76},   {77, 99},   {120, 132},
@@ -697,8 +811,12 @@ private:
         uint32 const from = atoi(tiers.c_str());
         uint32 const to = dash == std::string::npos ? from : atoi(tiers.substr(dash + 1).c_str());
         for (uint32 tier = std::max(from, 1u); tier <= std::min<uint32>(to, std::size(ITEM_LEVELS)); ++tier)
+        {
             if (itemLevel >= ITEM_LEVELS[tier - 1].first && itemLevel <= ITEM_LEVELS[tier - 1].second)
+            {
                 return true;
+            }
+        }
 
         return false;
     }
@@ -707,18 +825,30 @@ private:
     {
         AiObjectContext* context = botAI->GetAiObjectContext();
         if (name == "nc" || name == "nonc")
+        {
             return botAI->HasStrategy(ToLower(value), BOT_STATE_NON_COMBAT) == (name == "nc");
+        }
         if (name == "co" || name == "noco")
+        {
             return botAI->HasStrategy(ToLower(value), BOT_STATE_COMBAT) == (name == "co");
+        }
         if (name == "dead" || name == "nodead")
+        {
             return botAI->HasStrategy(ToLower(value), BOT_STATE_DEAD) == (name == "dead");
+        }
         if (name == "react" || name == "noreact")
+        {
             return botAI->HasStrategy(ToLower(value), BOT_STATE_REACTION) == (name == "react");
+        }
         // Always the same part of the bots.
         if (name == "fixedrandom")
+        {
             return botAI->GetBot()->GetGUID().GetCounter() % 100 < uint32(atoi(value.c_str()));
+        }
         if (name == "random")
+        {
             return urand(1, 100) <= uint32(atoi(value.c_str()));
+        }
         if (name == "quest")
         {
             // One of these quests in the log, also when it is ready to hand in.
@@ -726,29 +856,43 @@ private:
             { return questId && botAI->GetBot()->FindQuestSlot(questId) < MAX_QUEST_LOG_SIZE; };
             std::size_t pos = value.find("Hquest:");
             if (pos == std::string::npos)
+            {
                 return hasQuest(atoi(value.c_str()));
+            }
 
             for (; pos != std::string::npos; pos = value.find("Hquest:", pos + 1))
+            {
                 if (hasQuest(atoi(value.c_str() + pos + 7)))
+                {
                     return true;
+                }
+            }
 
             return false;
         }
 
         ItemIds const itemIds = ChatHelper::parseItems(value);
         if (itemIds.empty())
+        {
             return false;
+        }
 
         ItemUsage const usage = AI_VALUE2(ItemUsage, "item usage", *itemIds.begin());
         bool const isToSell = usage == ITEM_USAGE_VENDOR || usage == ITEM_USAGE_AH || usage == ITEM_USAGE_BROKEN_AH;
         bool const isNeeded = usage == ITEM_USAGE_EQUIP || usage == ITEM_USAGE_REPLACE ||
                               usage == ITEM_USAGE_BAD_EQUIP || usage == ITEM_USAGE_FORCE_NEED;
         if (name == "use")
+        {
             return usage != ITEM_USAGE_NONE && !isToSell;
+        }
         if (name == "sell")
+        {
             return isToSell;
+        }
         if (name == "need")
+        {
             return isNeeded;
+        }
 
         return name == "greed" && usage != ITEM_USAGE_NONE && !isNeeded;
     }
@@ -771,7 +915,9 @@ CompositeChatFilter::CompositeChatFilter(PlayerbotAI* botAI) : ChatFilter(botAI)
 CompositeChatFilter::~CompositeChatFilter()
 {
     for (std::vector<ChatFilter*>::iterator i = filters.begin(); i != filters.end(); i++)
+    {
         delete (*i);
+    }
 }
 
 std::string const CompositeChatFilter::Filter(std::string& message)
@@ -785,7 +931,9 @@ std::string const CompositeChatFilter::Filter(std::string& message)
         {
             message = filter->Filter(message);
             if (!message.starts_with('@'))
+            {
                 return message;
+            }
         }
     }
 

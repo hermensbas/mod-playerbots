@@ -30,7 +30,9 @@ bool IsFullMana(Player* bot)
 uint32 RecoveryTicks(uint32 current, uint32 max)
 {
     if (!max || current >= max)
+    {
         return 0;
+    }
 
     uint32 const missing = max - current;
     uint32 const ticksPerPool = RECOVERY_MAX_MS / REGEN_TICK_MS;
@@ -44,7 +46,9 @@ uint32 FoodCheatRecoveryDurationMs(Player* bot)
     uint32 ticks = RecoveryTicks(bot->GetHealth(), bot->GetMaxHealth());
 
     if (uint32 const maxMana = bot->GetMaxPower(POWER_MANA))
+    {
         ticks = std::max(ticks, RecoveryTicks(bot->GetPower(POWER_MANA), maxMana));
+    }
 
     return std::min((ticks + 1) * REGEN_TICK_MS, RECOVERY_MAX_MS);
 }
@@ -76,7 +80,9 @@ uint32 GetTimeToSit(PlayerbotAI* botAI, Player* bot, uint32 duration)
     constexpr uint32 BEHIND_DIVISOR = 4;
     Player* leader = GetFollowed(botAI, bot);
     if (!leader)
+    {
         return duration;
+    }
 
     float const range =
         botAI->GetRange("follow") + (leader->isMoving() ? 0.0f : sPlayerbotAIConfig.EatDrinkMinDistance);
@@ -90,7 +96,9 @@ uint32 StartFoodCheatRecovery(PlayerbotAI* botAI, Player* bot)
     bot->ClearUnitState(UNIT_STATE_FOLLOW);
 
     if (bot->isMoving())
+    {
         bot->StopMoving();
+    }
 
     bot->SetStandState(UNIT_STAND_STATE_SIT);
     bot->CastStop();
@@ -104,11 +112,15 @@ bool IsDisallowedFoodState(Player* bot)
 {
     // A player cannot sit down while swimming or in the air.
     if (bot->HasUnitState(UNIT_STATE_LOST_CONTROL) || bot->isSwimming() || bot->IsFlying())
+    {
         return true;
+    }
 
     // To sit down would end a bandage or Cannibalize.
     if (bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL))
+    {
         return true;
+    }
 
     if (bot->getClass() == CLASS_DRUID)
     {
@@ -130,7 +142,9 @@ bool CanGetOffMount(PlayerbotAI* botAI, Player* bot)
 bool DrinkAction::Execute(Event event)
 {
     if (IsDisallowedFoodState(bot))
+    {
         return false;
+    }
 
     bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
     if (botAI->HasCheat(BotCheatMask::food))
@@ -145,10 +159,14 @@ bool DrinkAction::Execute(Event event)
 bool DrinkAction::isUseful()
 {
     if (!bot->GetMaxPower(POWER_MANA))  // no mana pool to refill
+    {
         return false;
+    }
 
     if (IsLeftBehind(botAI, bot))
+    {
         return false;
+    }
 
     return !IsFullMana(bot) || (botAI->HasCheat(BotCheatMask::food) && !bot->IsFullHealth());
 }
@@ -156,7 +174,9 @@ bool DrinkAction::isUseful()
 bool DrinkAction::isPossible()
 {
     if (bot->IsInCombat() || !CanGetOffMount(botAI, bot) || IsDisallowedFoodState(bot))
+    {
         return false;
+    }
 
     if (bot->HasAura(BG_WS_SPELL_WARSONG_FLAG) || bot->HasAura(BG_WS_SPELL_SILVERWING_FLAG) ||
         bot->HasAura(BG_EY_NETHERSTORM_FLAG_SPELL))
@@ -170,7 +190,9 @@ bool DrinkAction::isPossible()
 bool EatAction::Execute(Event event)
 {
     if (IsDisallowedFoodState(bot))
+    {
         return false;
+    }
 
     bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
     if (botAI->HasCheat(BotCheatMask::food))
@@ -185,7 +207,9 @@ bool EatAction::Execute(Event event)
 bool EatAction::isUseful()
 {
     if (IsLeftBehind(botAI, bot))
+    {
         return false;
+    }
 
     return !bot->IsFullHealth() || (botAI->HasCheat(BotCheatMask::food) && !IsFullMana(bot));
 }
@@ -193,7 +217,9 @@ bool EatAction::isUseful()
 bool EatAction::isPossible()
 {
     if (bot->IsInCombat() || !CanGetOffMount(botAI, bot) || IsDisallowedFoodState(bot))
+    {
         return false;
+    }
 
     if (bot->HasAura(BG_WS_SPELL_WARSONG_FLAG) || bot->HasAura(BG_WS_SPELL_SILVERWING_FLAG) ||
         bot->HasAura(BG_EY_NETHERSTORM_FLAG_SPELL))

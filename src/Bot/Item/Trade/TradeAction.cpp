@@ -20,11 +20,15 @@ bool TradeAction::Execute(Event event)
     for (auto const& prefix : sPlayerbotAIConfig.TradeActionExcludedPrefixes)
     {
         if (text.find(prefix) == 0)
+        {
             return false;
+        }
     }
 
     if (bot->GetTrader() && !botAI->IsSafe(bot->GetTrader()))
+    {
         return false;
+    }
 
     if (!bot->GetTrader())
     {
@@ -32,14 +36,22 @@ bool TradeAction::Execute(Event event)
         Player* player = nullptr;
 
         for (auto& guid : guids)
+        {
             if (guid.IsPlayer())
+            {
                 player = ObjectAccessor::FindPlayer(guid);
+            }
+        }
 
         if (!player && botAI->GetMaster())
+        {
             player = botAI->GetMaster();
+        }
 
         if (!botAI->IsSafe(player))
+        {
             return false;
+        }
 
         if (!player->GetTrader())
         {
@@ -48,11 +60,15 @@ bool TradeAction::Execute(Event event)
             bot->GetSession()->HandleInitiateTradeOpcode(packet);
             // The core makes trade data only when the initiate is successful.
             if (bot->GetTradeData())
+            {
                 _pendingText = text;
+            }
             return true;
         }
         else if (player->GetTrader() != bot)
+        {
             return false;
+        }
     }
 
     uint32 copper = chat->parseMoney(text);
@@ -68,17 +84,23 @@ bool TradeAction::Execute(Event event)
 
     std::vector<Item*> found = parseItems(text);
     if (found.empty())
+    {
         return false;
+    }
 
     uint32 traded = 0;
     for (Item* item : found)
     {
         if (!bot->GetTrader() || item->IsInTrade())
+        {
             continue;
+        }
 
         int8 slot = item->CanBeTraded() ? -1 : TRADE_SLOT_NONTRADED;
         if (TradeItem(item, slot) && slot != TRADE_SLOT_NONTRADED && ++traded >= uint32(count))
+        {
             break;
+        }
     }
 
     return true;
@@ -87,7 +109,9 @@ bool TradeAction::Execute(Event event)
 bool TradeAction::PlacePendingItems()
 {
     if (_pendingText.empty())
+    {
         return false;
+    }
 
     std::string const text = _pendingText;
     _pendingText.clear();
@@ -96,7 +120,9 @@ bool TradeAction::PlacePendingItems()
     // Thus an old offer can stay here. Put it only into a trade that this bot started.
     TradeData const* tradeData = bot->GetTradeData();
     if (!tradeData || !tradeData->IsInitiator())
+    {
         return false;
+    }
 
     return Execute(Event("trade", text));
 }
@@ -108,10 +134,14 @@ bool TradeAction::TradeItem(Item const* item, int8 slot)
 
     TradeData* pTrade = bot->GetTradeData();
     if ((slot >= 0 && slot < TRADE_SLOT_COUNT) && pTrade->GetItem(TradeSlots(slot)) == nullptr)
+    {
         tradeSlot = slot;
+    }
 
     if (slot == TRADE_SLOT_NONTRADED)
+    {
         pTrade->SetItem(TRADE_SLOT_NONTRADED, itemPtr);
+    }
     else
     {
         for (uint8 i = 0; i < TRADE_SLOT_TRADED_COUNT && tradeSlot == -1; i++)
@@ -131,12 +161,16 @@ bool TradeAction::TradeItem(Item const* item, int8 slot)
         for (uint8 i = 0; i < TRADE_SLOT_TRADED_COUNT && tradeSlot == -1; i++)
         {
             if (pTrade->GetItem(TradeSlots(i)) == nullptr)
+            {
                 tradeSlot = i;
+            }
         }
     }
 
     if (tradeSlot == -1)
+    {
         return false;
+    }
 
     WorldPacket packet(CMSG_SET_TRADE_ITEM, 3);
     packet << (uint8)tradeSlot;

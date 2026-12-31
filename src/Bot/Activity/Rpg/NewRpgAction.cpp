@@ -74,7 +74,9 @@ char const* GetErrandName(NewRpgInfo::Errand errand)
 void TellRpgStatusAction::WhisperStatusChange(Player* owner, std::string const& statusName)
 {
     if (botAI->rpgInfo.GetStatus() != RPG_IDLE)
+    {
         NewRpgHelpers::StartOrder(botAI);
+    }
 
     std::string msg = PlayerbotTextMgr::instance().GetBotTextOrDefault(
         RPG_STATUS_CHANGED_KEY, RPG_STATUS_CHANGED_DEFAULT, {{"%status", statusName}});
@@ -85,7 +87,9 @@ bool TellRpgStatusAction::Execute(Event event)
 {
     Player* owner = event.getOwner();
     if (!owner)
+    {
         return false;
+    }
 
     std::string const text = event.getParam();
     if (text.empty())
@@ -265,7 +269,9 @@ bool TellRpgStatusAction::Execute(Event event)
             {
                 uint32 qid = bot->GetQuestSlotQuestId(slot);
                 if (!qid)
+                {
                     continue;
+                }
                 if (!GetQuestPlaces(qid, /*otherMaps*/ false).empty())
                 {
                     questId = qid;
@@ -308,7 +314,9 @@ bool RpgOnlyAction::Execute(Event event)
 {
     Player* owner = event.getOwner();
     if (!owner)
+    {
         return false;
+    }
 
     std::string const name = event.getParam();
     NewRpgInfo& info = botAI->rpgInfo;
@@ -338,7 +346,9 @@ bool StartRpgDoQuestAction::Execute(Event event)
 {
     Player* owner = event.getOwner();
     if (!owner)
+    {
         return false;
+    }
 
     std::string const text = event.getParam();
     PlayerbotChatHandler ch(owner);
@@ -361,7 +371,9 @@ bool OnlyQuestsAction::Execute(Event event)
 {
     Player* owner = event.getOwner();
     if (!owner)
+    {
         return false;
+    }
 
     std::string const text = event.getParam();
     NewRpgInfo& info = botAI->rpgInfo;
@@ -385,7 +397,9 @@ bool OnlyQuestsAction::Execute(Event event)
         std::ranges::replace(numbers, ',', ' ');
         std::istringstream stream(numbers);
         for (uint32 questId; stream >> questId;)
+        {
             quests.insert(questId);
+        }
     }
 
     std::set<uint32> refused;
@@ -396,17 +410,25 @@ bool OnlyQuestsAction::Execute(Event event)
         bool const hasQuest = status == QUEST_STATUS_INCOMPLETE || status == QUEST_STATUS_COMPLETE;
         if (!hasQuest && (!quest || NewRpgHelpers::IsHandOverQuest(quest) || !bot->CanTakeQuest(quest, false) ||
                           !bot->CanAddQuest(quest, false)))
+        {
             refused.insert(questId);
+        }
     }
 
     for (uint32 const questId : refused)
+    {
         quests.erase(questId);
+    }
 
     if (!refused.empty() || quests.empty())
+    {
         TellQuests(owner, refused.empty() ? "Which quests?" : "I cannot take these quests now:", refused);
+    }
 
     if (quests.empty())
+    {
         return false;
+    }
 
     info.EndOrder();
     info.onlyQuests = quests;
@@ -429,16 +451,26 @@ void NewRpgStatusUpdateAction::GoOnWithListedQuests()
 {
     std::set<uint32>& only = botAI->rpgInfo.onlyQuests;
     for (uint32 const questId : std::set<uint32>(only))
+    {
         if (bot->GetQuestRewardStatus(questId))
+        {
             NewRpgHelpers::EndListedQuest(botAI, questId);
+        }
+    }
 
     if (only.empty() || StartListedQuest())
+    {
         return;
+    }
 
     std::string quests;
     for (uint32 const questId : only)
+    {
         if (Quest const* quest = sObjectMgr->GetQuestTemplate(questId))
+        {
             quests += " " + ChatHelper::FormatQuest(quest);
+        }
+    }
 
     only.clear();
     botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
@@ -453,7 +485,9 @@ bool NewRpgStatusUpdateAction::WorkNearPlayer()
     constexpr uint32 LOOK_INTERVAL = 5 * IN_MILLISECONDS;
     if (!botAI->HasGameClientMaster() || !sRandomPlayerbotMgr.IsRandomBot(bot) ||
         GetMSTimeDiffToNow(_lastWorkLook) < LOOK_INTERVAL)
+    {
         return false;
+    }
 
     _lastWorkLook = getMSTime();
     NewRpgInfo& info = botAI->rpgInfo;
@@ -462,15 +496,19 @@ bool NewRpgStatusUpdateAction::WorkNearPlayer()
     auto const isAllowed = [&info](NewRpgStatus status)
     { return info.only == RPG_STATUS_END ? sPlayerbotAIConfig.RpgStatusProbWeight[status] > 0 : info.only == status; };
     if (isAllowed(RPG_DO_GATHER) && roll_chance_i(CHANCE_TO_GATHER) && CheckRpgStatusAvailable(RPG_DO_GATHER))
+    {
         if (GatherNodeSpawn const* node = sGatherNodeMgr.GetNearestLiveNode(bot, {}, botAI->GetRange("wandermax"));
             node && NewRpgHelpers::IsInReachOfPlayer(botAI, node->pos))
         {
             info.ChangeToDoGather();
             return true;
         }
+    }
 
     if (isAllowed(RPG_DO_QUEST) && roll_chance_i(CHANCE_OF_QUEST) && StartStatus(RPG_DO_QUEST))
+    {
         return true;
+    }
 
     // In a town it visits the NPCs, and next to a farm it does the one or the other.
     constexpr int32 CHANCE_TO_GRIND = 10;
@@ -495,16 +533,24 @@ void NewRpgStatusUpdateAction::BlockDestination()
 {
     NewRpgInfo& info = botAI->rpgInfo;
     if (uint32 const questId = std::exchange(info.questToFetch, 0); questId && info.GetStatus() != RPG_DO_QUEST)
+    {
         botAI->BlockQuest(questId, QUEST_BLOCK_NO_PATH);
+    }
 
     if (auto const* doQuest = std::get_if<NewRpgInfo::DoQuest>(&info.data); doQuest && doQuest->questId)
+    {
         botAI->BlockQuest(doQuest->questId, QUEST_BLOCK_NO_PATH);
+    }
     else if (auto const* village = std::get_if<NewRpgInfo::GoInnOrVillage>(&info.data);
              village && village->toQuestGiver)
+    {
         botAI->BlockQuestGiver(village->pos, QUEST_GIVER_BLOCK_NO_PATH);
+    }
     else
+    {
         // It would go for the same herb or fishing spot again: the lottery chooses something else.
         info.activity = RPG_STATUS_END;
+    }
 }
 
 bool NewRpgStatusUpdateAction::IsDoneAtQuestGiver()
@@ -527,31 +573,43 @@ bool NewRpgStatusUpdateAction::GoOnErrand()
     constexpr uint8 FULL_BAGS = 90;
     // The things and the money of the characters of a player are for the player.
     if (botAI->HasGameClientMaster() || sRandomPlayerbotMgr.IsFreeAlt(bot) || botAI->rpgInfo.only != RPG_STATUS_END)
+    {
         return GoToVendor();
+    }
 
     bool const isFull = AI_VALUE(uint8, "bag space") > FULL_BAGS;
     if (AI_VALUE(bool, "should ah sell") && AI_VALUE(bool, "can ah sell") &&
         IsTimeFor(Errand::Auction, CHANCE_TO_SELL) && GoToCity(Errand::Auction, Place::Auctioneer, isFull))
+    {
         return true;
+    }
 
     if (GoToVendor() || GoToTrainer(Errand::ClassTrainer, Trainer::Type::Class, NeedMoneyFor::spells) ||
         GoToTrainer(Errand::RidingTrainer, Trainer::Type::Mount, NeedMoneyFor::mount) || GoToMountVendor())
+    {
         return true;
+    }
 
     if (AI_VALUE(bool, "can get mail") && AI_VALUE(bool, "should get mail") &&
         IsTimeFor(Errand::Mail, AI_VALUE(bool, "should get money") ? 100 : CHANCE_OF_MAIL) && GoToMailbox())
+    {
         return true;
+    }
 
     if ((AI_VALUE(bool, "should bank deposit") || AI_VALUE(bool, "should bank withdraw")) && IsTimeFor(Errand::Bank) &&
         GoToBank())
+    {
         return true;
+    }
 
     // Not in cmangos: there a bot only finds such a thing by chance, when it is at an auctioneer for something else.
     // "auction buy" buys nothing with full bags or broken gear.
     if (!AI_VALUE(bool, "should sell") && !AI_VALUE(bool, "should repair") && IsTimeFor(Errand::QuestItem) &&
         AuctionBuyAction::IsSomethingForQuest(botAI, GetQuestItemsToBuy()) &&
         GoToCity(Errand::QuestItem, Place::Auctioneer, /*isUrgent*/ true))
+    {
         return true;
+    }
 
     return GoToTrainer(Errand::ProfessionTrainer, Trainer::Type::Tradeskill, NeedMoneyFor::skilltraining) ||
            GoToWorldPvp();
@@ -570,12 +628,16 @@ bool NewRpgStatusUpdateAction::GoToWorldPvp()
     time_t const now = GameTime::GetGameTime().count();
     if (!sWorld->IsPvPRealm() || bot->GetLevel() < MIN_LEVEL || bot->GetGUID().GetCounter() % ONE_OF ||
         now % HOUR > TIME_IN_HOUR || HasQuestToDo() || !IsTimeFor(NewRpgInfo::Errand::WorldPvp))
+    {
         return false;
+    }
 
     TaxiNodesEntry const* node =
         sTaxiNodesStore.LookupEntry(TAXI_NODES[std::size_t(now / TIME_AT_PLACE) % TAXI_NODES.size()]);
     if (!node || node->map_id != bot->GetMapId())
+    {
         return false;
+    }
 
     LOG_DEBUG("playerbots", "[Errand] {} (level {}) goes to {} to fight", bot->GetName(), bot->GetLevel(),
               node->name[LOCALE_enUS]);
@@ -588,7 +650,9 @@ bool NewRpgStatusUpdateAction::IsTimeFor(NewRpgInfo::Errand errand, int32 chance
     constexpr uint32 PAUSE = 10 * MINUTE * IN_MILLISECONDS;
     uint32& last = botAI->rpgInfo.lastErrands[size_t(errand)];
     if ((last && GetMSTimeDiffToNow(last) < PAUSE) || !roll_chance_i(chance))
+    {
         return false;
+    }
 
     last = getMSTime();
     return true;
@@ -599,7 +663,9 @@ bool NewRpgStatusUpdateAction::GoToCity(NewRpgInfo::Errand errand, TravelMgr::Ci
     std::vector<NewRpgInfo::CityStop> stops =
         SelectCityStops({type}, !isUrgent && HasQuestToDo() ? RANGE_WITH_QUEST : 0.0f);
     if (stops.empty())
+    {
         return false;
+    }
 
     LOG_DEBUG("playerbots", "[Errand] {} (level {}) goes to a city for {}, {}, bags {}%", bot->GetName(),
               bot->GetLevel(), GetErrandName(errand), DescribeDistance(stops.back().pos), AI_VALUE(uint8, "bag space"));
@@ -612,13 +678,17 @@ bool NewRpgStatusUpdateAction::GoToTrainer(NewRpgInfo::Errand errand, Trainer::T
     // Only when it can pay all that it wants to learn.
     uint32 const cost = AI_VALUE2(uint32, "train cost", uint32(type));
     if (!cost || !AI_VALUE2(bool, "has all money for", uint32(purse)) || !IsTimeFor(errand))
+    {
         return false;
+    }
 
     // For its class and for riding also far away: nearly every bot has a quest to do, and would not learn anything.
     bool const canWait = type == Trainer::Type::Tradeskill && HasQuestToDo();
     WorldPosition const trainer = SelectTrainer(type, canWait ? RANGE_WITH_QUEST : 0.0f);
     if (trainer == WorldPosition())
+    {
         return false;
+    }
 
     LOG_DEBUG("playerbots", "[Errand] {} (level {}) goes to a {}, {}, to learn for {} copper", bot->GetName(),
               bot->GetLevel(), GetErrandName(errand), DescribeDistance(trainer), cost);
@@ -630,7 +700,9 @@ bool NewRpgStatusUpdateAction::GoToMailbox()
 {
     WorldPosition const mailbox = SelectMailbox(HasQuestToDo() ? RANGE_WITH_QUEST : 0.0f);
     if (mailbox == WorldPosition())
+    {
         return false;
+    }
 
     LOG_DEBUG("playerbots", "[Errand] {} (level {}) goes to a mailbox, {}", bot->GetName(), bot->GetLevel(),
               DescribeDistance(mailbox));
@@ -646,7 +718,9 @@ bool NewRpgStatusUpdateAction::GoToBank()
     bool const canWait = AI_VALUE(uint8, "bag space") <= FULL_BAGS && HasQuestToDo();
     WorldPosition const banker = SelectBanker(canWait ? RANGE_WITH_QUEST : 0.0f);
     if (banker == WorldPosition())
+    {
         return false;
+    }
 
     LOG_DEBUG("playerbots", "[Errand] {} (level {}) goes to its bank, {}, bags {}%", bot->GetName(), bot->GetLevel(),
               DescribeDistance(banker), AI_VALUE(uint8, "bag space"));
@@ -659,14 +733,20 @@ bool NewRpgStatusUpdateAction::GoToMountVendor()
 {
     constexpr uint8 MIN_LEVEL = 20;
     if (bot->GetLevel() < MIN_LEVEL || !IsTimeFor(NewRpgInfo::Errand::Mount))
+    {
         return false;
+    }
 
     static std::vector<uint32> const mounts = []()
     {
         std::vector<uint32> found;
         for (auto const& [itemId, proto] : *sObjectMgr->GetItemTemplateStore())
+        {
             if (!sItemSourceMgr.GetVendors(itemId).empty() && ItemUsageValue::GetMountSpell(&proto))
+            {
                 found.push_back(itemId);
+            }
+        }
 
         return found;
     }();
@@ -674,14 +754,20 @@ bool NewRpgStatusUpdateAction::GoToMountVendor()
     uint32 const money = AI_VALUE2(uint32, "free money for", uint32(NeedMoneyFor::mount));
     std::vector<uint32> wanted;
     for (uint32 const itemId : mounts)
+    {
         if (uint32(sObjectMgr->GetItemTemplate(itemId)->BuyPrice) <= money &&
             AI_VALUE2(ItemUsage, "item usage", itemId) == ITEM_USAGE_EQUIP)
+        {
             wanted.push_back(itemId);
+        }
+    }
 
     WorldPosition const vendor =
         wanted.empty() ? WorldPosition() : SelectVendorOf(wanted, HasQuestToDo() ? RANGE_WITH_QUEST : 0.0f);
     if (vendor == WorldPosition())
+    {
         return false;
+    }
 
     LOG_DEBUG("playerbots", "[Errand] {} (level {}) goes to a vendor for a mount, {}", bot->GetName(), bot->GetLevel(),
               DescribeDistance(vendor));
@@ -706,15 +792,21 @@ bool NewRpgStatusUpdateAction::GoToVendor()
         (!(AI_VALUE(bool, "should sell") && AI_VALUE(bool, "can sell")) ||
          ((sRandomPlayerbotMgr.IsFreeAlt(bot) || botAI->HasGameClientMaster()) &&
           !AI_VALUE2(uint32, "item count", "gray"))))
+    {
         return false;
+    }
 
     if (!IsTimeFor(NewRpgInfo::Errand::Vendor, CHANCE))
+    {
         return false;
+    }
 
     bool const canWait = !isToRepair && AI_VALUE(uint8, "bag space") <= FULL_BAGS;
     WorldPosition const vendor = SelectVendor(isToRepair, canWait && HasQuestToDo() ? RANGE_WITH_QUEST : 0.0f);
     if (vendor == WorldPosition())
+    {
         return false;
+    }
 
     LOG_DEBUG("playerbots", "[Errand] {} (level {}) goes to a vendor to {}, {}, bags {}%, gear {}%", bot->GetName(),
               bot->GetLevel(), isToRepair ? "repair" : "sell", DescribeDistance(vendor), AI_VALUE(uint8, "bag space"),
@@ -727,13 +819,17 @@ bool NewRpgStatusUpdateAction::IsTimeOver(NewRpgStatus status)
 {
     NewRpgInfo& info = botAI->rpgInfo;
     if (info.only == status)
+    {
         return false;
+    }
 
     // GO_GRIND and GO_INN_OR_VILLAGE are one activity with what the bot does at the place.
     bool const isAtPlace = (info.activity == RPG_GO_GRIND && status == RPG_DO_GRIND_NEAR) ||
                            (info.activity == RPG_GO_INN_OR_VILLAGE && status == RPG_DO_WANDER_NPC);
     if (info.activity == status || isAtPlace)
+    {
         return GetMSTimeDiffToNow(info.activityStart) > info.activityTime;
+    }
 
     // It began in another way: an order, or the end of a trip.
     return info.HasStatusPersisted(uint32(sPlayerbotAIConfig.RpgStatusMaxMinutes[status] * MINUTE * IN_MILLISECONDS));
@@ -748,7 +844,9 @@ bool NewRpgStatusUpdateAction::HasNothingToGrind()
     NewRpgInfo& info = botAI->rpgInfo;
     auto* grind = std::get_if<NewRpgInfo::DoGrindNear>(&info.data);
     if (!grind || info.only == RPG_DO_GRIND_NEAR)
+    {
         return false;
+    }
 
     uint32 const step = grind->lastLook ? std::min(GetMSTimeDiffToNow(grind->lastLook), MAX_STEP) : 0;
     grind->lastLook = getMSTime();
@@ -762,10 +860,14 @@ bool NewRpgStatusUpdateAction::GoOnWithActivity()
     NewRpgStatus const activity = info.activity;
     // The others are done when they end.
     if (activity != RPG_DO_QUEST && activity != RPG_DO_GATHER && activity != RPG_GO_FISH)
+    {
         return false;
+    }
 
     if (!IsTimeOver(activity) && CheckRpgStatusAvailable(activity) && StartStatus(activity))
+    {
         return true;
+    }
 
     info.activity = RPG_STATUS_END;
     return false;
@@ -774,9 +876,13 @@ bool NewRpgStatusUpdateAction::GoOnWithActivity()
 bool NewRpgStatusUpdateAction::HasQuestToDo()
 {
     for (uint8 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
+    {
         if (uint32 const questId = bot->GetQuestSlotQuestId(slot);
             questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE && !botAI->IsQuestBlocked(questId))
+        {
             return true;
+        }
+    }
 
     return false;
 }
@@ -795,7 +901,9 @@ bool NewRpgStatusUpdateAction::GoForDuel()
     if ((status != RPG_DO_QUEST && status != RPG_DO_GATHER && status != RPG_DO_GRIND_NEAR && status != RPG_DO_REST) ||
         info.only != RPG_STATUS_END || info.IsTraveling() || bot->IsMounted() || bot->GetTradeData() ||
         NewRpgHelpers::HasOrder(botAI))
+    {
         return false;
+    }
 
     // Not all bots at once after the start.
     if (!_lastDuelLook)
@@ -805,13 +913,17 @@ bool NewRpgStatusUpdateAction::GoForDuel()
     }
 
     if (GetMSTimeDiffToNow(_lastDuelLook) < _duelPause)
+    {
         return false;
+    }
 
     _lastDuelLook = getMSTime();
     _duelPause = LOOK_INTERVAL;
     GuidVector const opponents = StartDuelAction::FindOpponents(botAI);
     if (opponents.empty())
+    {
         return false;
+    }
 
     _duelPause = urand(PAUSE_MIN, PAUSE_MAX);
     info.ChangeToOneVisit(Acore::Containers::SelectRandomContainerElement(opponents));
@@ -825,12 +937,16 @@ bool NewRpgStatusUpdateAction::CanHandInQuest()
 {
     NewRpgStatus const only = botAI->rpgInfo.only;
     if (only == RPG_STATUS_END ? !sPlayerbotAIConfig.RpgStatusProbWeight[RPG_DO_QUEST] : only != RPG_DO_QUEST)
+    {
         return false;
+    }
 
     // Not at the start of the status: the lottery has just chosen it.
     if (!botAI->rpgInfo.HasStatusPersisted(handInCheckInterval) ||
         GetMSTimeDiffToNow(_lastHandInCheck) < handInCheckInterval)
+    {
         return false;
+    }
 
     _lastHandInCheck = getMSTime();
 
@@ -838,10 +954,14 @@ bool NewRpgStatusUpdateAction::CanHandInQuest()
     {
         uint32 const questId = bot->GetQuestSlotQuestId(slot);
         if (!questId || bot->GetQuestStatus(questId) != QUEST_STATUS_COMPLETE || botAI->IsQuestBlocked(questId))
+        {
             continue;
+        }
 
         if (!GetQuestPlaces(questId, /*otherMaps*/ false).empty())
+        {
             return true;
+        }
     }
 
     return false;
@@ -870,11 +990,15 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
         Player const* player = botAI->GetMaster();
         bool const canVisit = NewRpgHelpers::CanVisitNearLeader(botAI) && !player->IsMounted();
         if (canVisit && status == RPG_DO_WANDER_NPC && !IsTimeOver(RPG_DO_WANDER_NPC))
+        {
             return false;
+        }
 
         bool const canStart = canVisit && status == RPG_IDLE && !player->isMoving() && !player->IsInCombat();
         if (canStart && WorkNearPlayer())
+        {
             return true;
+        }
 
         // Not in cmangos: only while the player stands on foot, with a pause in between, and not all bots at once.
         uint32 const pause = (visitPauseMin + bot->GetGUID().GetCounter() % visitPauseSpread) * IN_MILLISECONDS;
@@ -885,7 +1009,9 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
         }
 
         if (status == RPG_IDLE)
+        {
             return false;
+        }
 
         isBesidePlayer = canVisit && info.staysNearPlayer && status != RPG_DO_WANDER_NPC;
         if (!isBesidePlayer)
@@ -896,7 +1022,9 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
     }
 
     if (!isBesidePlayer && (GoToGuildMeeting() || PutGuildFirst()))
+    {
         return true;
+    }
 
     // cmangos goes all the way back. Here the bot chooses something near its new place.
     bool const isFarAway = info.IsTravelExpired() && info.IsFarAway(info.GetTravelLeft(WorldPosition(bot)));
@@ -934,7 +1062,9 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
             // The time of a trip does not count for the quest (NewRpgDoQuestAction).
             uint32 const travelTime = info.EndTravel();
             if (status == RPG_DO_QUEST)
+            {
                 info.startT += travelTime;
+            }
 
             ++info.travelExtensions;
             StartTripTimer();
@@ -949,7 +1079,9 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
 
         // This bot does not get there, for example under a tower: leave that destination alone for some time.
         if (!nearer && (!isOnTheWay || info.travelExtensions >= NewRpgInfo::MAX_TRAVEL_EXTENSIONS))
+        {
             BlockDestination();
+        }
 
         // Nothing is wrong with a bot that could go on: it only lost the draw.
         sBotEventCounter.Add(bot, canGoOn ? BotEvent::JOURNEY_GIVEN_UP : BotEvent::TRIP_TOO_LONG);
@@ -975,13 +1107,17 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
     if (info.moveFarRetry > NewRpgInfo::MOVE_FAR_MAX_RETRY)
     {
         if (status != RPG_IDLE && FindWayWithLastTry())
+        {
             return true;
+        }
 
         WorldPosition const destination = info.moveFarPos;
         info.moveFarRetry = 0;
         info.moveFarPos = WorldPosition();
         if (quest && GoToNextSpawn(*quest))
+        {
             return true;
+        }
 
         if (status != RPG_IDLE)
         {
@@ -1000,17 +1136,23 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
     }
 
     if (!isBesidePlayer && GoForDuel())
+    {
         return true;
+    }
 
     switch (status)
     {
         case RPG_IDLE:
             // Its time does not count for the next status. Only these three go on after an errand (GoOnWithActivity).
             if (info.activity != RPG_DO_QUEST && info.activity != RPG_DO_GATHER && info.activity != RPG_GO_FISH)
+            {
                 info.activity = RPG_STATUS_END;
+            }
 
             if (GoOnErrand())
+            {
                 return true;
+            }
 
             if (!info.onlyQuests.empty() && !bot->GetMap()->Instanceable())
             {
@@ -1019,7 +1161,9 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
             }
 
             if (GoOnWithActivity())
+            {
                 return true;
+            }
 
             return RandomChangeStatus({RPG_GO_INN_OR_VILLAGE, RPG_GO_GRIND, RPG_DO_GRIND_NEAR, RPG_DO_WANDER_NPC,
                                        RPG_DO_QUEST, RPG_GO_TRAVEL_FLIGHT, RPG_DO_REST, RPG_GO_OUTDOOR_PVP,

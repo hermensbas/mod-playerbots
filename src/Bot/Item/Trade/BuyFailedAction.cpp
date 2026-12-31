@@ -12,7 +12,9 @@
 bool BuyFailedAction::Execute(Event event)
 {
     if (!botAI->GetMaster())
+    {
         return false;
+    }
 
     // The core leaves out the number of items when it is 0.
     constexpr size_t SIZE_WITH_COUNT = 8 + 4 + 4 + 1;
@@ -24,7 +26,9 @@ bool BuyFailedAction::Execute(Event event)
     uint8 reason;
     packet >> vendor >> item;
     if (packet.size() >= SIZE_WITH_COUNT)
+    {
         packet.read_skip<uint32>();
+    }
     packet >> reason;
 
     char const* text = nullptr;

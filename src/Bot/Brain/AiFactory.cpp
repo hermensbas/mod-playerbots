@@ -49,7 +49,9 @@ bool IsAlone(Player* player)
 bool CanJumpRandomly(Player* player, PlayerbotAI* facade)
 {
     if (player->InBattleground())
+    {
         return sPlayerbotAIConfig.JumpInBg;
+    }
 
     return !facade->HasGameClientMaster() || sPlayerbotAIConfig.JumpWithPlayer;
 }
@@ -147,21 +149,31 @@ std::map<uint8, uint32> AiFactory::GetPlayerSpecTabs(Player* bot)
         }
         TalentSpellPos const* talentPos = GetTalentSpellPos(spellId);
         if (!talentPos)
+        {
             continue;
+        }
         TalentEntry const* talentInfo = sTalentStore.LookupEntry(talentPos->talent_id);
         if (!talentInfo)
+        {
             continue;
+        }
 
         uint32 const* talentTabIds = GetTalentTabPages(bot->getClass());
 
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
         int rank = spellInfo ? spellInfo->GetRank() : 1;
         if (talentInfo->TalentTab == talentTabIds[0])
+        {
             tabs[0] += rank;
+        }
         if (talentInfo->TalentTab == talentTabIds[1])
+        {
             tabs[1] += rank;
+        }
         if (talentInfo->TalentTab == talentTabIds[2])
+        {
             tabs[2] += rank;
+        }
     }
     return tabs;
 }
@@ -174,83 +186,143 @@ std::string AiFactory::GetPlayerSpecName(Player* player)
     {
         case CLASS_PRIEST:
             if (tab == PRIEST_TAB_SHADOW)
+            {
                 specName = "shadow";
+            }
             else if (tab == PRIEST_TAB_HOLY)
+            {
                 specName = "holy";
+            }
             else
+            {
                 specName = "disc";
+            }
             break;
         case CLASS_SHAMAN:
             if (tab == SHAMAN_TAB_RESTORATION)
+            {
                 specName = "resto";
+            }
             else if (tab == SHAMAN_TAB_ENHANCEMENT)
+            {
                 specName = "enhance";
+            }
             else
+            {
                 specName = "elem";
+            }
             break;
         case CLASS_WARRIOR:
             if (tab == WARRIOR_TAB_PROTECTION)
+            {
                 specName = "prot";
+            }
             else if (tab == WARRIOR_TAB_FURY)
+            {
                 specName = "fury";
+            }
             else
+            {
                 specName = "arms";
+            }
             break;
         case CLASS_PALADIN:
             if (tab == PALADIN_TAB_HOLY)
+            {
                 specName = "holy";
+            }
             else if (tab == PALADIN_TAB_PROTECTION)
+            {
                 specName = "prot";
+            }
             else if (tab == PALADIN_TAB_RETRIBUTION)
+            {
                 specName = "retrib";
+            }
             break;
         case CLASS_DRUID:
             if (tab == DRUID_TAB_BALANCE)
+            {
                 specName = "balance";
+            }
             else if (tab == DRUID_TAB_FERAL)
+            {
                 specName = "feraldps";
+            }
             else if (tab == DRUID_TAB_RESTORATION)
+            {
                 specName = "resto";
+            }
             break;
         case CLASS_ROGUE:
             if (tab == ROGUE_TAB_ASSASSINATION)
+            {
                 specName = "assas";
+            }
             else if (tab == ROGUE_TAB_COMBAT)
+            {
                 specName = "combat";
+            }
             else if (tab == ROGUE_TAB_SUBTLETY)
+            {
                 specName = "subtle";
+            }
             break;
         case CLASS_HUNTER:
             if (tab == HUNTER_TAB_BEAST_MASTERY)
+            {
                 specName = "beast";
+            }
             else if (tab == HUNTER_TAB_MARKSMANSHIP)
+            {
                 specName = "marks";
+            }
             else if (tab == HUNTER_TAB_SURVIVAL)
+            {
                 specName = "surv";
+            }
             break;
         case CLASS_DEATH_KNIGHT:
             if (tab == DEATH_KNIGHT_TAB_BLOOD)
+            {
                 specName = "blooddps";
+            }
             else if (tab == DEATH_KNIGHT_TAB_FROST)
+            {
                 specName = "frostdps";
+            }
             else if (tab == DEATH_KNIGHT_TAB_UNHOLY)
+            {
                 specName = "unholydps";
+            }
             break;
         case CLASS_MAGE:
             if (tab == MAGE_TAB_ARCANE)
+            {
                 specName = "arcane";
+            }
             else if (tab == MAGE_TAB_FIRE)
+            {
                 specName = "fire";
+            }
             else if (tab == MAGE_TAB_FROST)
+            {
                 specName = "frost";
+            }
             break;
         case CLASS_WARLOCK:
             if (tab == WARLOCK_TAB_AFFLICTION)
+            {
                 specName = "afflic";
+            }
             else if (tab == WARLOCK_TAB_DEMONOLOGY)
+            {
                 specName = "demo";
+            }
             else if (tab == WARLOCK_TAB_DESTRUCTION)
+            {
                 specName = "destro";
+            }
             break;
         default:
             break;
@@ -279,61 +351,91 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
     uint8 tab = GetPlayerSpecTab(player);
 
     if (!player->InBattleground())
+    {
         engine->addStrategiesNoInit("racials", "chat", "default", "cast time", "potions", "duel", "boost", "avoid mobs",
                                     nullptr);
+    }
 
     // As in cmangos also without a player, but not in a dungeon (PlayerbotAI::HandleTeleportAck).
     Map const* map = player->FindMap();
     if (sPlayerbotAIConfig.AutoAvoidAoe && (facade->HasGameClientMaster() || !map || !map->IsDungeon()))
+    {
         engine->addStrategy("avoid aoe", false);
+    }
 
     // As in cmangos: "pvp" also in a fight. The bot leaves a creature for the player that attacks it.
     engine->addStrategiesNoInit("formation", "fish", "pvp", nullptr);
     if (player->HasSkill(SKILL_ENGINEERING))
+    {
         engine->addStrategy("explosives", false);
+    }
 
     switch (player->getClass())
     {
         case CLASS_PRIEST:
             if (tab == PRIEST_TAB_SHADOW)
+            {
                 engine->addStrategiesNoInit("shadow", "shadow debuff", "shadow aoe", nullptr);
+            }
             else if (tab == PRIEST_TAB_DISCIPLINE)
+            {
                 engine->addStrategy("disc", false);
+            }
             else  // if (tab == PRIEST_TAB_HOLY)
+            {
                 engine->addStrategy("holy heal", false);
+            }
             engine->addStrategiesNoInit("dps assist", "cure", "cc", nullptr);
             break;
 
         case CLASS_MAGE:
             if (tab == MAGE_TAB_ARCANE)
+            {
                 engine->addStrategiesNoInit("arcane", "bdps", nullptr);
+            }
             else if (tab == MAGE_TAB_FIRE)
             {
                 if (player->HasSpell(SPELL_FROSTFIRE_BOLT) && player->HasAura(SPELL_ICE_SHARDS))
+                {
                     engine->addStrategiesNoInit("frostfire", "bdps", nullptr);
+                }
                 else
+                {
                     engine->addStrategiesNoInit("fire", "bdps", nullptr);
+                }
             }
             else  // if (tab == MAGE_TAB_FROST)
+            {
                 engine->addStrategiesNoInit("frost", "bmana", nullptr);
+            }
             engine->addStrategiesNoInit("dps assist", "cure", "cc", "aoe", nullptr);
             break;
 
         case CLASS_WARRIOR:
             if (tab == WARRIOR_TAB_PROTECTION)
+            {
                 engine->addStrategiesNoInit("prot", "tank assist", "pull", "pull back", "aoe", nullptr);
+            }
             else if (tab == WARRIOR_TAB_ARMS || !player->HasSpell(SPELL_WHIRLWIND))
+            {
                 engine->addStrategiesNoInit("arms", "aoe", "dps assist", nullptr);
+            }
             else  // if (tab == WARRIOR_TAB_FURY)
+            {
                 engine->addStrategiesNoInit("fury", "aoe", "dps assist", nullptr);
+            }
             break;
 
         case CLASS_SHAMAN:
             if (tab == SHAMAN_TAB_ELEMENTAL)
+            {
                 engine->addStrategiesNoInit("ele", "stoneskin", "wrath", "mana spring", "wrath of air", nullptr);
+            }
             else if (tab == SHAMAN_TAB_RESTORATION)
+            {
                 engine->addStrategiesNoInit("resto", "stoneskin", "flametongue", "mana spring", "wrath of air",
                                             nullptr);
+            }
             else  // if (tab == SHAMAN_TAB_ENHANCEMENT)
             {
                 // Magma Totem costs 27% of the base mana for 20 seconds, Searing Totem 7%. Alone the shaman needs that
@@ -344,17 +446,25 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
             engine->addStrategiesNoInit("dps assist", "cure", "aoe", nullptr);
             // Hex. The healer of a group has no time for it.
             if (tab != SHAMAN_TAB_RESTORATION)
+            {
                 engine->addStrategy("cc", false);
+            }
             break;
 
         case CLASS_PALADIN:
             if (tab == PALADIN_TAB_PROTECTION)
+            {
                 engine->addStrategiesNoInit("prot", "tank assist", "pull", "pull back", "bthreat", "barmor", "cure",
                                             nullptr);
+            }
             else if (tab == PALADIN_TAB_HOLY)
+            {
                 engine->addStrategiesNoInit("holy", "dps assist", "cure", "bcast", nullptr);
+            }
             else  // if (tab == PALADIN_TAB_RETRIBUTION)
+            {
                 engine->addStrategiesNoInit("ret", "dps assist", "cure", "baoe", nullptr);
+            }
             break;
 
         case CLASS_DRUID:
@@ -363,71 +473,109 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
                 engine->addStrategiesNoInit("balance", "cure", "aoe", "cc", "dps assist", nullptr);
             }
             else if (tab == DRUID_TAB_RESTORATION)
+            {
                 engine->addStrategiesNoInit("resto", "cure", "dps assist", "tranquility", nullptr);
+            }
             else
             {
                 if ((player->HasSpell(SPELL_CAT_FORM) && !player->HasAura(SPELL_DRUID_THICK_HIDE)) ||
                     IsCatWithoutCatForm(player))
+                {
                     engine->addStrategiesNoInit("cat", "aoe", "cc", "dps assist", "feral charge", nullptr);
+                }
                 else
+                {
                     engine->addStrategiesNoInit("bear", "tank assist", "pull", "pull back", "feral charge", nullptr);
+                }
             }
             break;
 
         case CLASS_HUNTER:
             if (tab == HUNTER_TAB_BEAST_MASTERY)
+            {
                 engine->addStrategy("bm", false);
+            }
             else if (tab == HUNTER_TAB_MARKSMANSHIP)
+            {
                 engine->addStrategy("mm", false);
+            }
             else  // if (tab == HUNTER_TAB_SURVIVAL)
+            {
                 engine->addStrategy("surv", false);
+            }
             engine->addStrategiesNoInit("cc", "dps assist", "aoe", "bdps", nullptr);
             break;
 
         case CLASS_ROGUE:
             if (tab == ROGUE_TAB_COMBAT)
+            {
                 engine->addStrategiesNoInit("combat", nullptr);
+            }
             else if (tab == ROGUE_TAB_SUBTLETY && player->HasSpell(SPELL_HEMORRHAGE))
+            {
                 engine->addStrategiesNoInit("subtlety", nullptr);
+            }
             else  // if (tab == ROGUE_TAB_ASSASSINATION)
+            {
                 engine->addStrategiesNoInit("assassin", nullptr);
+            }
             engine->addStrategiesNoInit("dps assist", "aoe", nullptr);
             break;
 
         case CLASS_WARLOCK:
             if (tab == WARLOCK_TAB_AFFLICTION)
+            {
                 engine->addStrategiesNoInit("affli", "curse of agony", nullptr);
+            }
             else if (tab == WARLOCK_TAB_DEMONOLOGY)
+            {
                 engine->addStrategiesNoInit("demo", "curse of agony", "meta melee", nullptr);
+            }
             else  // if (tab == WARLOCK_TAB_DESTRUCTION)
+            {
                 engine->addStrategiesNoInit(
                     "destro", player->GetGroup() && !player->InBattleground() ? "curse of elements" : "curse of agony",
                     nullptr);
+            }
             engine->addStrategiesNoInit("cc", "dps assist", "aoe", nullptr);
             break;
 
         case CLASS_DEATH_KNIGHT:
             if (tab == DEATH_KNIGHT_TAB_BLOOD)
+            {
                 engine->addStrategiesNoInit("blood", "tank assist", "pull", "pull back", nullptr);
+            }
             else if (tab == DEATH_KNIGHT_TAB_FROST)
+            {
                 engine->addStrategiesNoInit("frost", "frost aoe", "dps assist", nullptr);
+            }
             else  // if (tab == DEATH_KNIGHT_TAB_UNHOLY)
+            {
                 engine->addStrategiesNoInit("unholy", "unholy aoe", "dps assist", nullptr);
+            }
             break;
     }
 
     if (PlayerbotAI::IsTank(player, true))
+    {
         engine->addStrategy("tank face", false);
+    }
 
     if (PlayerbotAI::IsMelee(player, true) && PlayerbotAI::IsDps(player, true))
+    {
         engine->addStrategy("behind", false);
+    }
 
     if (PlayerbotAI::IsHeal(player, true))
     {
         if (sPlayerbotAIConfig.AutoSaveMana)
+        {
             engine->addStrategy("save mana", false);
+        }
         if (!sPlayerbotAIConfig.IsRestrictedHealerDPSMap(player->GetMapId()))
+        {
             engine->addStrategy("healer dps", false);
+        }
     }
 
     if (IsSelfBot(player) || sRandomPlayerbotMgr.IsRandomBot(player) || sRandomPlayerbotMgr.IsFreeAlt(player))
@@ -446,26 +594,34 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
                 case CLASS_PRIEST:
                 {
                     if (tab != PRIEST_TAB_SHADOW)
+                    {
                         engine->addStrategiesNoInit("holy dps", "shadow debuff", "shadow aoe", nullptr);
+                    }
                     break;
                 }
                 case CLASS_DRUID:
                 {
                     if (tab == DRUID_TAB_RESTORATION)
+                    {
                         engine->addStrategiesNoInit("aoe", "cc", nullptr);
+                    }
                     break;
                 }
                 case CLASS_SHAMAN:
                 {
                     if (tab == SHAMAN_TAB_RESTORATION)
+                    {
                         engine->addStrategiesNoInit("ele", "aoe", "cc", nullptr);
+                    }
                     break;
                 }
                 case CLASS_PALADIN:
                 {
                     // The aura stays the one of its spec. With another one it changed it before and after each fight.
                     if (tab == PALADIN_TAB_HOLY)
+                    {
                         engine->addStrategiesNoInit("ret", nullptr);
+                    }
                     break;
                 }
                 default:
@@ -474,19 +630,29 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
         }
     }
     if (player->GetGroup() && PlayerbotAI::IsDps(player, true))
+    {
         engine->addStrategy("self heal", false);
+    }
 
     if (sPlayerbotAIConfig.RandomBotTalk && sRandomPlayerbotMgr.IsRandomBot(player) && !player->InBattleground())
+    {
         engine->addStrategy("call for help", false);
+    }
 
     // From cmangos: a caster in a group runs to its tank (FindFleeTarget).
     if (player->GetGroup() && player->getClass() != CLASS_HUNTER && PlayerbotAI::IsRanged(player, true))
+    {
         engine->addStrategy("flee", false);
+    }
 
     if (sRandomPlayerbotMgr.IsRandomBot(player))
+    {
         engine->ChangeStrategy(sPlayerbotAIConfig.RandomBotCombatStrategies);
+    }
     else
+    {
         engine->ChangeStrategy(sPlayerbotAIConfig.CombatStrategies);
+    }
 
     // Battleground switch
     if (player->InBattleground() && player->GetBattleground())
@@ -495,22 +661,34 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
         {
             BattlegroundTypeId bgType = player->GetBattlegroundTypeId();
             if (bgType == BATTLEGROUND_RB)
+            {
                 bgType = player->GetBattleground()->GetBgTypeID(true);
+            }
 
             if (bgType == BATTLEGROUND_WS)
+            {
                 engine->addStrategy("warsong", false);
+            }
 
             if (bgType == BATTLEGROUND_AB)
+            {
                 engine->addStrategy("arathi", false);
+            }
 
             if (bgType == BATTLEGROUND_AV)
+            {
                 engine->addStrategy("alterac", false);
+            }
 
             if (bgType == BATTLEGROUND_EY)
+            {
                 engine->addStrategy("eye", false);
+            }
 
             if (bgType == BATTLEGROUND_IC)
+            {
                 engine->addStrategy("isle", false);
+            }
         }
 
         if (player->InArena())
@@ -520,8 +698,10 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
                                         nullptr);
         }
         else
+        {
             engine->addStrategiesNoInit("boost", "racials", "chat", "default", "aoe", "potions", "cast time",
                                         "dps assist", nullptr);
+        }
 
         engine->removeStrategy("custom::say", false);
         engine->removeStrategy("flee", false);
@@ -532,7 +712,9 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
 
     if (engine->HasStrategy("close") && CanJumpRandomly(player, facade) &&
         frand(0.0f, 1.0f) < sPlayerbotAIConfig.JumpMeleeInCombatChance)
+    {
         engine->addStrategy("rpg jump", false);
+    }
 }
 
 Engine* AiFactory::createCombatEngine(Player* player, PlayerbotAI* const facade, AiObjectContext* aiObjectContext)
@@ -554,11 +736,17 @@ void AiFactory::AddDefaultNonCombatStrategies(Player* player, PlayerbotAI* const
             break;
         case CLASS_PALADIN:
             if (tab == PALADIN_TAB_PROTECTION)
+            {
                 nonCombatEngine->addStrategiesNoInit("bthreat", "tank assist", "pull", "barmor", nullptr);
+            }
             else if (tab == PALADIN_TAB_HOLY)
+            {
                 nonCombatEngine->addStrategiesNoInit("dps assist", "bcast", nullptr);
+            }
             else
+            {
                 nonCombatEngine->addStrategiesNoInit("dps assist", "baoe", nullptr);
+            }
 
             nonCombatEngine->addStrategiesNoInit("cure", nullptr);
             break;
@@ -570,9 +758,13 @@ void AiFactory::AddDefaultNonCombatStrategies(Player* player, PlayerbotAI* const
             break;
         case CLASS_MAGE:
             if (tab == MAGE_TAB_ARCANE || tab == MAGE_TAB_FIRE)
+            {
                 nonCombatEngine->addStrategy("bdps", false);
+            }
             else
+            {
                 nonCombatEngine->addStrategy("bmana", false);
+            }
 
             nonCombatEngine->addStrategiesNoInit("dps assist", "cure", nullptr);
             break;
@@ -581,18 +773,28 @@ void AiFactory::AddDefaultNonCombatStrategies(Player* player, PlayerbotAI* const
             {
                 if ((player->GetLevel() >= 20 && !player->HasAura(SPELL_DRUID_THICK_HIDE)) ||
                     IsCatWithoutCatForm(player))
+                {
                     nonCombatEngine->addStrategy("dps assist", false);
+                }
                 else
+                {
                     nonCombatEngine->addStrategiesNoInit("tank assist", "pull", nullptr);
+                }
             }
             else
+            {
                 nonCombatEngine->addStrategiesNoInit("dps assist", "cure", nullptr);
+            }
             break;
         case CLASS_WARRIOR:
             if (tab == WARRIOR_TAB_PROTECTION)
+            {
                 nonCombatEngine->addStrategiesNoInit("tank assist", "pull", nullptr);
+            }
             else
+            {
                 nonCombatEngine->addStrategy("dps assist", false);
+            }
             break;
         case CLASS_WARLOCK:
         {
@@ -600,13 +802,19 @@ void AiFactory::AddDefaultNonCombatStrategies(Player* player, PlayerbotAI* const
             // felhunter are for a group.
             bool const isAlone = IsAlone(player);
             if (tab == WARLOCK_TAB_DEMONOLOGY)
+            {
                 nonCombatEngine->addStrategiesNoInit(
                     isAlone && !player->HasSpell(SPELL_SUMMON_FELGUARD) ? "voidwalker" : "felguard", "spellstone",
                     nullptr);
+            }
             else if (tab == WARLOCK_TAB_AFFLICTION)
+            {
                 nonCombatEngine->addStrategiesNoInit(isAlone ? "voidwalker" : "felhunter", "spellstone", nullptr);
+            }
             else if (tab == WARLOCK_TAB_DESTRUCTION)
+            {
                 nonCombatEngine->addStrategiesNoInit(isAlone ? "voidwalker" : "imp", "firestone", nullptr);
+            }
 
             // As in cmangos: in a group for a healer or a tank.
             nonCombatEngine->addStrategiesNoInit("dps assist", isAlone ? "ss self" : "ss healer", nullptr);
@@ -614,9 +822,13 @@ void AiFactory::AddDefaultNonCombatStrategies(Player* player, PlayerbotAI* const
         }
         case CLASS_DEATH_KNIGHT:
             if (tab == DEATH_KNIGHT_TAB_BLOOD)
+            {
                 nonCombatEngine->addStrategiesNoInit("tank assist", "pull", nullptr);
+            }
             else
+            {
                 nonCombatEngine->addStrategy("dps assist", false);
+            }
             break;
         default:
             nonCombatEngine->addStrategy("dps assist", false);
@@ -634,7 +846,9 @@ void AiFactory::AddDefaultNonCombatStrategies(Player* player, PlayerbotAI* const
     nonCombatEngine->addStrategy("fish", false);
 
     if (sPlayerbotAIConfig.AutoSaveMana && PlayerbotAI::IsHeal(player, true))
+    {
         nonCombatEngine->addStrategy("save mana", false);
+    }
 
     if ((sRandomPlayerbotMgr.IsRandomBot(player)) && !player->InBattleground())
     {
@@ -642,13 +856,17 @@ void AiFactory::AddDefaultNonCombatStrategies(Player* player, PlayerbotAI* const
 
         // let 25% of free bots start duels.
         if (!urand(0, 3))
+        {
             nonCombatEngine->addStrategy("start duel", false);
+        }
 
         // Steps aside when it stands in another bot and a player can see it (cmangos).
         nonCombatEngine->addStrategy("collision", false);
 
         if (CanUseDungeonFinder())
+        {
             nonCombatEngine->addStrategy("lfg", false);
+        }
 
         if (!player->GetGroup() || player->GetGroup()->GetLeaderGUID() == player->GetGUID())
         {
@@ -666,10 +884,14 @@ void AiFactory::AddDefaultNonCombatStrategies(Player* player, PlayerbotAI* const
             nonCombatEngine->addStrategy("rpg", false);
 
             if (sPlayerbotAIConfig.RandomBotJoinBG)
+            {
                 nonCombatEngine->addStrategy("bg", false);
+            }
 
             if (!master || GET_PLAYERBOT_AI(master))
+            {
                 nonCombatEngine->addStrategy("maintenance", false);
+            }
 
             nonCombatEngine->ChangeStrategy(sPlayerbotAIConfig.RandomBotNonCombatStrategies);
         }
@@ -687,7 +909,9 @@ void AiFactory::AddDefaultNonCombatStrategies(Player* player, PlayerbotAI* const
                         bool const isLedByBot = masterBotAI && !IsSelfBot(master);
                         nonCombatEngine->addStrategy("guild", false);
                         if (masterBotAI)
+                        {
                             nonCombatEngine->addStrategy("maintenance", false);
+                        }
 
                         if (isLedByBot)
                         {
@@ -698,7 +922,9 @@ void AiFactory::AddDefaultNonCombatStrategies(Player* player, PlayerbotAI* const
                         // It has no goals of its own then, and only visits the NPCs around the one that leads it
                         // (cmangos).
                         if ((!masterBotAI || isLedByBot) && sPlayerbotAIConfig.UseWanderAsDefaultFollowStrategy)
+                        {
                             nonCombatEngine->addStrategy("rpg", false);
+                        }
 
                         nonCombatEngine->ChangeStrategy(sPlayerbotAIConfig.RandomBotNonCombatStrategies);
                     }
@@ -737,31 +963,47 @@ void AiFactory::AddDefaultNonCombatStrategies(Player* player, PlayerbotAI* const
         nonCombatEngine->removeStrategy("loot", false);
 
         if (FollowsMasterInBattleground(player, facade))
+        {
             nonCombatEngine->addStrategy("follow", false);
+        }
         else
         {
             BattlegroundTypeId bgType = player->GetBattlegroundTypeId();
             if (bgType == BATTLEGROUND_RB)
+            {
                 bgType = player->GetBattleground()->GetBgTypeID(true);
+            }
 
             if ((bgType <= BATTLEGROUND_EY || bgType == BATTLEGROUND_IC) &&
                 !player->InArena())  // do not add for not supported bg or arena
+            {
                 nonCombatEngine->addStrategy("battleground", false);
+            }
 
             if (bgType == BATTLEGROUND_WS)
+            {
                 nonCombatEngine->addStrategy("warsong", false);
+            }
 
             if (bgType == BATTLEGROUND_AV)
+            {
                 nonCombatEngine->addStrategy("alterac", false);
+            }
 
             if (bgType == BATTLEGROUND_AB)
+            {
                 nonCombatEngine->addStrategy("arathi", false);
+            }
 
             if (bgType == BATTLEGROUND_EY)
+            {
                 nonCombatEngine->addStrategy("eye", false);
+            }
 
             if (bgType == BATTLEGROUND_IC)
+            {
                 nonCombatEngine->addStrategy("isle", false);
+            }
         }
 
         if (player->InArena())
@@ -772,10 +1014,14 @@ void AiFactory::AddDefaultNonCombatStrategies(Player* player, PlayerbotAI* const
     }
 
     if (CanJumpRandomly(player, facade) && frand(0.0f, 1.0f) < sPlayerbotAIConfig.JumpNoCombatChance)
+    {
         nonCombatEngine->addStrategy("rpg jump", false);
+    }
 
     if (sPlayerbotAIConfig.Llm.mode == LlmMode::STRATEGY_FOR_ALL)
+    {
         nonCombatEngine->addStrategy("ai chat", false);
+    }
 }
 
 Engine* AiFactory::createNonCombatEngine(Player* player, PlayerbotAI* const facade, AiObjectContext* aiObjectContext)
@@ -797,7 +1043,9 @@ void AiFactory::AddDefaultDeadStrategies(Player* player, PlayerbotAI* const faca
         // It leaves a bad group also when it is dead.
         deadEngine->addStrategy("group", false);
         if (!player->GetGroup())
+        {
             deadEngine->removeStrategy("follow", false);
+        }
     }
 }
 
@@ -815,9 +1063,13 @@ void AiFactory::AddDefaultReactionStrategies(Player* player, PlayerbotAI* const 
     reactionEngine->addStrategies("react", "chat", nullptr);
 
     if (sRandomPlayerbotMgr.IsRandomBot(player))
+    {
         reactionEngine->ChangeStrategy(sPlayerbotAIConfig.RandomBotReactStrategies);
+    }
     else
+    {
         reactionEngine->ChangeStrategy(sPlayerbotAIConfig.ReactStrategies);
+    }
 }
 
 ReactionEngine* AiFactory::createReactionEngine(Player* player, PlayerbotAI* const facade,

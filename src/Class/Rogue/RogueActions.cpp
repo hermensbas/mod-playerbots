@@ -26,7 +26,9 @@ bool CastStealthAction::isUseful()
 {
     Unit* target = AI_VALUE(Unit*, "current target");
     if (target && bot->GetDistance(target) >= sPlayerbotAIConfig.SpellDistance)
+    {
         return false;
+    }
     return true;
 }
 
@@ -62,12 +64,16 @@ bool CheckStealthAction::Execute(Event /*event*/)
 bool CastVanishAction::Execute(Event event)
 {
     if (!CastBuffSpellAction::Execute(event))
+    {
         return false;
+    }
 
     // Blind, a potion or a strike would end the stealth at once (cmangos: StealthedRogueStrategy). A bot without a
     // group leaves the fight.
     if (!bot->GetGroup())
+    {
         botAI->DoSpecificAction("drop target", Event(), true);
+    }
 
     return true;
 }
@@ -107,14 +113,18 @@ Item* FindPoison(PlayerbotAI* botAI, bool preferDeadly)
 {
     Item* const preferred = preferDeadly ? botAI->FindDeadlyPoison() : botAI->FindInstantPoison();
     if (preferred)
+    {
         return preferred;
+    }
     return preferDeadly ? botAI->FindInstantPoison() : botAI->FindDeadlyPoison();
 }
 
 uint32 GetWeaponDelay(Item const* item)
 {
     if (!item)
+    {
         return 0;
+    }
     ItemTemplate const* proto = item->GetTemplate();
     return proto ? proto->Delay : 0;
 }
@@ -124,14 +134,18 @@ bool UseBestMainHandPoisonAction::Execute(Event /*event*/)
 {
     Item* const mh = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
     if (!mh)
+    {
         return false;
+    }
 
     Item* const oh = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
     bool const useDeadly = !oh || GetWeaponDelay(mh) <= GetWeaponDelay(oh);
 
     Item* const poison = FindPoison(botAI, useDeadly);
     if (!poison)
+    {
         return false;
+    }
 
     return UseItem(poison, ObjectGuid::Empty, mh);
 }
@@ -157,14 +171,18 @@ bool UseBestOffHandPoisonAction::Execute(Event /*event*/)
 {
     Item* const oh = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
     if (!oh)
+    {
         return false;
+    }
 
     Item* const mh = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
     bool const useDeadly = mh && GetWeaponDelay(oh) < GetWeaponDelay(mh);
 
     Item* const poison = WantsCrippling(botAI) ? botAI->FindConsumable(CRIPPLING_POISON) : FindPoison(botAI, useDeadly);
     if (!poison)
+    {
         return false;
+    }
 
     return UseItem(poison, ObjectGuid::Empty, oh);
 }

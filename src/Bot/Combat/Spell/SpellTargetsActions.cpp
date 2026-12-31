@@ -51,8 +51,12 @@ bool IsAlive(Player* member)
 bool HasPriceOf(Player* bot, SpellInfo const* spellInfo)
 {
     for (std::size_t i = 0; i < MAX_SPELL_REAGENTS; ++i)
+    {
         if (spellInfo->Reagent[i] > 0 && !bot->HasItemCount(spellInfo->Reagent[i], spellInfo->ReagentCount[i]))
+        {
             return false;
+        }
+    }
 
     return bot->GetPower(Powers(spellInfo->PowerType)) >=
            uint32(std::max(0, spellInfo->CalcPowerCost(bot, spellInfo->GetSchoolMask())));
@@ -76,7 +80,9 @@ bool SetSpellTargetsAction::Execute(Event event)
     }
 
     if (text == "none" || text == "clear" || text == "unset")
+    {
         members.clear();
+    }
     else if (text != "?")
     {
         Group const* group = bot->GetGroup();
@@ -85,7 +91,9 @@ bool SetSpellTargetsAction::Execute(Event event)
             std::string name = Acore::String::Trim(std::string(word));
             bool const isToRemove = name.starts_with('-');
             if (isToRemove || name.starts_with('+'))
+            {
                 name.erase(0, 1);
+            }
 
             ObjectGuid const guid =
                 normalizePlayerName(name) ? sCharacterCache->GetCharacterGuidByName(name) : ObjectGuid();
@@ -97,15 +105,21 @@ bool SetSpellTargetsAction::Execute(Event event)
 
             std::erase(members, guid);
             if (!isToRemove)
+            {
                 members.push_back(guid);
+            }
         }
     }
 
     SET_AI_VALUE(GuidVector, getName(), members);
     std::string names;
     for (ObjectGuid const guid : members)
+    {
         if (std::string name; sCharacterCache->GetCharacterNameByGuid(guid, name))
+        {
             names += (names.empty() ? "" : ", ") + name;
+        }
+    }
 
     botAI->TellMaster(getName() + ": " + (names.empty() ? "nobody" : names));
     return true;
@@ -118,17 +132,25 @@ CastOnChosenMemberAction::Choice CastOnChosenMemberAction::FindSpell(PlayerbotAI
     for (ChosenSpell const& spell : SPELLS)
     {
         if (!bot->IsClass(Classes(spell.playerClass)))
+        {
             continue;
+        }
 
         std::vector<Player*> const members = SpellTargetsValue::GetNear(botAI, spell.targets);
         uint32 const spellId = members.empty() ? 0 : AI_VALUE2(uint32, "spell id", spell.name);
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
         if (!spellInfo || bot->GetSpellHistory()->HasCooldown(spellId) || !HasPriceOf(bot, spellInfo))
+        {
             continue;
+        }
 
         for (Player* member : members)
+        {
             if (spell.isNeeded(member) && !member->HasAura(spellId) && bot->IsWithinLOSInMap(member))
+            {
                 return {spellId, member};
+            }
+        }
     }
 
     return {};
@@ -138,11 +160,15 @@ bool CastOnChosenMemberAction::Execute(Event /*event*/)
 {
     auto const [spellId, target] = FindSpell(botAI);
     if (!target)
+    {
         return false;
+    }
 
     SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
     if (bot->isMoving() && spellInfo->CalcCastTime(bot))
+    {
         bot->StopMoving();
+    }
 
     botAI->LeaveFormFor(spellInfo);
     return botAI->CanCastSpell(spellId, target) && botAI->CastSpell(spellId, target);

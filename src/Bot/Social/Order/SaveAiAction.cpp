@@ -18,7 +18,9 @@ bool SaveAiAction::Execute(Event event)
     {
         std::string names;
         for (std::string const& name : repository.GetPresets(botAI))
+        {
             names += (names.empty() ? "" : ", ") + name;
+        }
 
         botAI->TellMaster(names.empty() ? "I have saved nothing under a name" : "I have saved: " + names);
         return true;
@@ -33,16 +35,22 @@ bool SaveAiAction::Execute(Event event)
     if (getName() == "save ai")
     {
         if (preset.empty())
+        {
             repository.Save(botAI);
+        }
         else
+        {
             repository.SavePreset(botAI, preset);
+        }
 
         botAI->TellMaster("My strategies are saved");
         return true;
     }
 
     if (preset.empty())
+    {
         repository.Load(botAI);
+    }
 
     if (preset.empty() ? !botAI->hasStoredSettings : !repository.LoadPreset(botAI, preset))
     {

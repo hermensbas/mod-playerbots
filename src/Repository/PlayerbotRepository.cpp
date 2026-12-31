@@ -17,7 +17,9 @@ bool PlayerbotRepository::LoadRows(PlayerbotAI* botAI, std::string const& prefix
     stmt->SetData(0, botAI->GetBot()->GetGUID().GetCounter());
     PreparedQueryResult result = PlayerbotsDatabase.Query(stmt);
     if (!result)
+    {
         return false;
+    }
 
     bool isFound = false;
     std::vector<std::string> values;
@@ -27,12 +29,16 @@ bool PlayerbotRepository::LoadRows(PlayerbotAI* botAI, std::string const& prefix
         std::string key = fields[0].Get<std::string>();
         std::string const value = fields[1].Get<std::string>();
         if (prefix.empty() ? key.find(':') != std::string::npos : !key.starts_with(prefix))
+        {
             continue;
+        }
 
         isFound = true;
         key.erase(0, prefix.size());
         if (key == "value")
+        {
             values.push_back(value);
+        }
         else if (key == "co")
         {
             botAI->ClearStrategies(BOT_STATE_COMBAT);
@@ -46,11 +52,15 @@ bool PlayerbotRepository::LoadRows(PlayerbotAI* botAI, std::string const& prefix
             botAI->ChangeStrategy(value, BOT_STATE_NON_COMBAT);
         }
         else if (key == "dead")
+        {
             botAI->ChangeStrategy(value, BOT_STATE_DEAD);
+        }
     } while (result->NextRow());
 
     if (!isFound)
+    {
         return false;
+    }
 
     botAI->GetAiObjectContext()->GetUntypedValue("outfit list");
     botAI->GetAiObjectContext()->Load(values);
@@ -62,10 +72,14 @@ void PlayerbotRepository::SaveRows(PlayerbotsDatabaseTransaction trans, Playerbo
 {
     ObjectGuid::LowType const guid = botAI->GetBot()->GetGUID().GetCounter();
     for (std::string const& value : botAI->GetAiObjectContext()->Save())
+    {
         SaveValue(trans, guid, prefix + "value", value);
+    }
 
     if (!withStrategies)
+    {
         return;
+    }
 
     SaveValue(trans, guid, prefix + "co", FormatStrategies("co", botAI->GetStrategies(BOT_STATE_COMBAT)));
     SaveValue(trans, guid, prefix + "nc", FormatStrategies("nc", botAI->GetStrategies(BOT_STATE_NON_COMBAT)));
@@ -92,8 +106,10 @@ void PlayerbotRepository::Save(PlayerbotAI* botAI)
         trans->Append(deleteStatement);
     }
     else
+    {
         trans->Append("DELETE FROM `playerbots_db_store` WHERE `guid` = {} AND `key` = 'value'",
                       botAI->GetBot()->GetGUID().GetCounter());
+    }
 
     SaveRows(trans, botAI, "", hasOwnStrategies);
     PlayerbotsDatabase.DirectCommitTransaction(trans);
@@ -131,9 +147,12 @@ std::vector<std::string> PlayerbotRepository::GetPresets(PlayerbotAI* botAI)
             "SELECT DISTINCT SUBSTRING_INDEX(`key`, ':', 1) FROM `playerbots_db_store` WHERE `guid` = {} "
             "AND `key` LIKE '%:%'",
             botAI->GetBot()->GetGUID().GetCounter()))
+    {
         do
+        {
             names.push_back(result->Fetch()->Get<std::string>());
-        while (result->NextRow());
+        } while (result->NextRow());
+    }
 
     return names;
 }
@@ -142,7 +161,9 @@ std::string const PlayerbotRepository::FormatStrategies(std::string const /*type
 {
     std::ostringstream out;
     for (std::vector<std::string>::iterator i = strategies.begin(); i != strategies.end(); ++i)
+    {
         out << "+" << (*i).c_str() << ",";
+    }
 
     std::string const res = out.str();
     return res.substr(0, res.size() - 1);
@@ -175,7 +196,9 @@ void PlayerbotRepository::Delete(ObjectGuid::LowType guid)
     PlayerbotsDatabase.Execute("DELETE FROM playerbots_db_store WHERE guid = {}", guid);
     // 0 is no character: these are for everybody.
     if (guid)
+    {
         PlayerbotsDatabase.Execute("DELETE FROM playerbots_custom_strategy WHERE owner = {}", guid);
+    }
 }
 
 void PlayerbotRepository::Reset(PlayerbotAI* botAI)
@@ -183,7 +206,9 @@ void PlayerbotRepository::Reset(PlayerbotAI* botAI)
     // The map waits for the write, and a new leader resets all bots of a group in the same moment. Most bots have
     // nothing stored.
     if (!botAI->hasStoredSettings)
+    {
         return;
+    }
 
     botAI->hasStoredSettings = false;
     ObjectGuid::LowType guid = botAI->GetBot()->GetGUID().GetCounter();

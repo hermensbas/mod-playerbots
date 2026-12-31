@@ -18,7 +18,9 @@ void UseFoodStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     Strategy::InitTriggers(triggers);
 
     if (botAI->GetBot()->HasSpell(SPELL_CANNIBALIZE))
+    {
         triggers.push_back(new TriggerNode("cannibalize", {NextAction("cannibalize", ACTION_BESIDE_RPG)}));
+    }
 
     if (botAI->HasCheat(BotCheatMask::food))
     {

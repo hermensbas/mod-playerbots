@@ -17,13 +17,16 @@ bool DropQuestAction::Execute(Event event)
 
     Player* master = GetMaster();
     if (!master)
+    {
         return false;
+    }
 
     // From cmangos.
     if (link == "all")
     {
         uint32 dropped = 0;
         for (uint8 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
+        {
             if (uint32 const questId = bot->GetQuestSlotQuestId(slot))
             {
                 bot->SetQuestSlot(slot, 0);
@@ -31,6 +34,7 @@ bool DropQuestAction::Execute(Event event)
                 bot->RemoveActiveQuest(questId, false);
                 ++dropped;
             }
+        }
 
         botAI->TellMaster("I dropped " + std::to_string(dropped) + " quests");
         return dropped > 0;
@@ -47,7 +51,9 @@ bool DropQuestAction::Execute(Event event)
 
         Quest const* quest = sObjectMgr->GetQuestTemplate(logQuest);
         if (!quest)
+        {
             continue;
+        }
 
         if (logQuest == entry || link.find(quest->GetTitle()) != std::string::npos)
         {
@@ -62,7 +68,9 @@ bool DropQuestAction::Execute(Event event)
     }
 
     if (!dropped)
+    {
         return false;
+    }
 
     bot->RemoveRewardedQuest(entry);
     bot->RemoveActiveQuest(entry, false);
@@ -88,7 +96,9 @@ bool CleanQuestLogAction::Execute(Event /*event*/)
 {
     // Never for the character that the player plays.
     if (GetMaster() == bot || (botAI->HasGameClientMaster() && !sPlayerbotAIConfig.DropObsoleteQuests))
+    {
         return false;
+    }
 
     NewRpgHelpers::CleanQuestLog(botAI);
     return true;

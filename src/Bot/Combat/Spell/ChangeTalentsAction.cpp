@@ -64,7 +64,9 @@ bool ChangeTalentsAction::Execute(Event event)
                 ResetForNewBuild();
             }
             else
+            {
                 out << "I cannot switch my talents now";
+            }
         }
         else if (param.find("autopick") != std::string::npos)
         {
@@ -193,7 +195,9 @@ std::string ChangeTalentsAction::SpecApply(std::string param)
     PlayerbotFactory::InitTalentsByParsedSpecLink(bot, parsedSpecLink, true);
     // The link replaces the build, so the druid is no cat by that one any more.
     if (AiFactory::IsCatWithoutCatForm(bot))
+    {
         sRandomPlayerbotMgr.SetValue(bot, "specNo", 0);
+    }
 
     ResetForNewBuild();
     out << "Applying " << param;

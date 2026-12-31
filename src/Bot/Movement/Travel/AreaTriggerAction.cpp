@@ -14,7 +14,9 @@
 bool ReachAreaTriggerAction::Execute(Event event)
 {
     if (IsSelfBot(bot))  // SelfBots reach their own area triggers through the client.
+    {
         return false;
+    }
 
     uint32 triggerId;
     WorldPacket p(event.getPacket());
@@ -23,7 +25,9 @@ bool ReachAreaTriggerAction::Execute(Event event)
 
     AreaTrigger const* at = sObjectMgr->GetAreaTrigger(triggerId);
     if (!at)
+    {
         return false;
+    }
 
     if (!sObjectMgr->GetAreaTriggerTeleport(triggerId))
     {
@@ -69,11 +73,15 @@ bool AreaTriggerAction::Execute(Event /*event*/)
     movement.lastAreaTrigger = 0;
 
     if (!sObjectMgr->GetAreaTrigger(triggerId))
+    {
         return false;
+    }
 
     AreaTriggerTeleport const* teleport = sObjectMgr->GetAreaTriggerTeleport(triggerId);
     if (!teleport)
+    {
         return true;
+    }
 
     LOG_DEBUG("playerbots", "[Travel] {} takes area trigger \"{}\": map {} to {}", bot->GetName(), triggerId,
               bot->GetMapId(), teleport->target_mapId);

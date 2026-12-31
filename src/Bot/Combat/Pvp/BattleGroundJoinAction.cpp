@@ -27,13 +27,17 @@ bool BGJoinAction::Execute(Event event)
 {
     // cmangos: the groups, the arena teams and the members on other maps change here.
     if (botAI->RunActionInWorldThread(getName(), event))
+    {
         return true;
+    }
 
     uint32 queueType = AI_VALUE(uint32, "bg type");
     if (!queueType)  // force join to fill bg
     {
         if (bgList.empty())
+        {
             return false;
+        }
 
         BattlegroundQueueTypeId queueTypeId = (BattlegroundQueueTypeId)bgList[urand(0, bgList.size() - 1)];
         BattlegroundTypeId bgTypeId = BattlegroundMgr::BGTemplateId(queueTypeId);
@@ -41,23 +45,31 @@ bool BGJoinAction::Execute(Event event)
 
         Battleground* bg = sBattlegroundMgr->GetBattlegroundTemplate(bgTypeId);
         if (!bg)
+        {
             return false;
+        }
 
         uint32 mapId = bg->GetMapId();
         PvPDifficultyEntry const* pvpDiff = GetBattlegroundBracketByLevel(mapId, bot->GetLevel());
         if (!pvpDiff)
+        {
             return false;
+        }
 
         if (ArenaType type = ArenaType(BattlegroundMgr::BGArenaType(queueTypeId)))
         {
             std::vector<uint32>::iterator i = find(ratedList.begin(), ratedList.end(), queueTypeId);
             if (i != ratedList.end())
+            {
                 isRated = true;
+            }
 
             if (isRated)
             {
                 if (!gatherArenaTeam(type))
+                {
                     return false;
+                }
 
                 // Until the manager counts the queue again.
                 sRandomPlayerbotMgr.BattlegroundData[queueTypeId][pvpDiff->GetBracketId()].ratedArenaBotCount += type;
@@ -78,10 +90,14 @@ bool BGJoinAction::gatherArenaTeam(ArenaType type)
     ArenaTeam* arenateam = sArenaTeamMgr->GetArenaTeamByCaptain(bot->GetGUID(), type);
 
     if (!arenateam)
+    {
         return false;
+    }
 
     if (arenateam->GetMembersSize() < ((uint32)arenateam->GetType()))
+    {
         return false;
+    }
 
     GuidVector members;
     std::vector<Player*> wrongBracket;
@@ -102,31 +118,47 @@ bool BGJoinAction::gatherArenaTeam(ArenaType type)
         // The character of a player can be in the team too, and is never a bot.
         if (offline &&
             sPlayerbotAIConfig.IsInRandomAccountList(sCharacterCache->GetCharacterAccountIdByGuid(itr->Guid)))
+        {
             sRandomPlayerbotMgr.AddPlayerBot(itr->Guid, 0);
+        }
 
         if (member)
         {
             PlayerbotAI* memberBotAI = GET_PLAYERBOT_AI(member);
             if (!memberBotAI)
+            {
                 continue;
+            }
 
             if (member->GetGroup() && memberBotAI->HasGameClientMaster())
+            {
                 continue;
+            }
 
             if (!sPlayerbotAIConfig.IsInRandomAccountList(member->GetSession()->GetAccountId()))
+            {
                 continue;
+            }
 
             if (member->IsInCombat())
+            {
                 continue;
+            }
 
             if (member->GetGUID() == bot->GetGUID())
+            {
                 continue;
+            }
 
             if (member->InBattleground())
+            {
                 continue;
+            }
 
             if (member->InBattlegroundQueue())
+            {
                 continue;
+            }
 
             // a member outside the captain's bracket keeps the team from queuing: it leaves the team
             if (!RandomPlayerbotFactory::SameArenaBracket(member->GetLevel(), bot->GetLevel()))
@@ -136,11 +168,15 @@ bool BGJoinAction::gatherArenaTeam(ArenaType type)
             }
 
             if (member->GetGroup())
+            {
                 member->GetGroup()->RemoveMember(member->GetGUID());
+            }
         }
 
         if (member)
+        {
             members.push_back(member->GetGUID());
+        }
     }
 
     for (Player* member : wrongBracket)
@@ -160,7 +196,9 @@ bool BGJoinAction::gatherArenaTeam(ArenaType type)
 
     // disband leaders group
     if (bot->GetGroup())
+    {
         bot->GetGroup()->Disband(true);
+    }
 
     if (!group->Create(bot))
     {
@@ -169,7 +207,9 @@ bool BGJoinAction::gatherArenaTeam(ArenaType type)
         return false;
     }
     else
+    {
         sGroupMgr->AddGroup(group);
+    }
 
     LOG_INFO("playerbots", "Bot {} <{}>: Leader of <{}>", bot->GetGUID().ToString().c_str(), bot->GetName(),
              arenateam->GetName());
@@ -177,20 +217,28 @@ bool BGJoinAction::gatherArenaTeam(ArenaType type)
     for (auto i = begin(members); i != end(members); ++i)
     {
         if (*i == bot->GetGUID())
+        {
             continue;
+        }
 
         // if (count >= (int)arenateam->GetType())
         // break;
 
         if (group->GetMembersCount() >= (uint32)arenateam->GetType())
+        {
             break;
+        }
 
         Player* member = ObjectAccessor::FindConnectedPlayer(*i);
         if (!member)
+        {
             continue;
+        }
 
         if (!group->AddMember(member))
+        {
             continue;
+        }
 
         // The member is not teleported or reset here: it can be on another map, which another thread updates. It can
         // queue from every place, and goes into the arena when the match starts.
@@ -221,23 +269,31 @@ bool BGJoinAction::canJoinBg(BattlegroundQueueTypeId queueTypeId, BattlegroundBr
 
     // check if already in queue
     if (bot->InBattlegroundQueueForBattlegroundQueueType(queueTypeId))
+    {
         return false;
+    }
 
     // check too low/high level
     if (!bot->GetBGAccessByLevel(bgTypeId))
+    {
         return false;
+    }
 
     // check if the bracket exists for the bot's level for the specific Battleground/Arena type
     Battleground* bg = sBattlegroundMgr->GetBattlegroundTemplate(bgTypeId);
     uint32 mapId = bg->GetMapId();
     PvPDifficultyEntry const* pvpDiff = GetBattlegroundBracketByLevel(mapId, bot->GetLevel());
     if (!pvpDiff)
+    {
         return false;
+    }
 
     BattlegroundBracketId bracket_temp = pvpDiff->GetBracketId();
 
     if (bracket_temp != bracketId)
+    {
         return false;
+    }
 
     // From cmangos: the core refuses the whole group when one member cannot enter.
     Group* group = bot->GetGroup();
@@ -245,12 +301,16 @@ bool BGJoinAction::canJoinBg(BattlegroundQueueTypeId queueTypeId, BattlegroundBr
     {
         Player* member = ref->GetSource();
         if (!member || member == bot)
+        {
             continue;
+        }
 
         PvPDifficultyEntry const* memberDiff = GetBattlegroundBracketByLevel(mapId, member->GetLevel());
         if (!memberDiff || memberDiff->GetBracketId() != bracketId || !member->GetBGAccessByLevel(bgTypeId) ||
             member->IsDeserter() || member->InBattlegroundQueue())
+        {
             return false;
+        }
     }
 
     return true;
@@ -261,7 +321,9 @@ bool BGJoinAction::shouldJoinBg(BattlegroundQueueTypeId queueTypeId, Battlegroun
     BattlegroundTypeId bgTypeId = BattlegroundMgr::BGTemplateId(queueTypeId);
     Battleground* bg = sBattlegroundMgr->GetBattlegroundTemplate(bgTypeId);
     if (!bg)
+    {
         return false;
+    }
 
     TeamId teamId = bot->GetTeamId();
     uint32 BracketSize = bg->GetMaxPlayersPerTeam() * 2;
@@ -269,7 +331,9 @@ bool BGJoinAction::shouldJoinBg(BattlegroundQueueTypeId queueTypeId, Battlegroun
 
     // If the bot is in a group, only the leader can queue
     if (bot->GetGroup() && !bot->GetGroup()->IsLeader(bot->GetGUID()))
+    {
         return false;
+    }
 
     // Check if bots should join Arena
     ArenaType type = ArenaType(BattlegroundMgr::BGArenaType(queueTypeId));
@@ -311,7 +375,9 @@ bool BGJoinAction::shouldJoinBg(BattlegroundQueueTypeId queueTypeId, Battlegroun
             sRandomPlayerbotMgr.BattlegroundData[queueTypeId][bracketId].activeSkirmishArenaQueue;
         uint32 maxRequiredSkirmishBots = BracketSize * (activeSkirmishArenaQueue + skirmishArenaInstanceCount);
         if (maxRequiredSkirmishBots != 0)
+        {
             maxRequiredSkirmishBots = maxRequiredSkirmishBots + TeamSize;
+        }
 
         if ((skirmishArenaBotCount + skirmishArenaPlayerCount) < maxRequiredSkirmishBots)
         {
@@ -332,12 +398,16 @@ bool BGJoinAction::shouldJoinBg(BattlegroundQueueTypeId queueTypeId, Battlegroun
     if (teamId == TEAM_ALLIANCE)
     {
         if ((bgAllianceBotCount + bgAlliancePlayerCount) < demandedSlots)
+        {
             return true;
+        }
     }
     else
     {
         if ((bgHordeBotCount + bgHordePlayerCount) < demandedSlots)
+        {
             return true;
+        }
     }
 
     return false;
@@ -347,44 +417,64 @@ bool BGJoinAction::isUseful()
 {
     // do not try if BG bots disabled
     if (!sPlayerbotAIConfig.RandomBotJoinBG)
+    {
         return false;
+    }
 
     // can't queue while in BG/Arena
     if (bot->InBattleground())
+    {
         return false;
+    }
 
     // can't queue while in BG/Arena queue
     if (bot->InBattlegroundQueue())
+    {
         return false;
+    }
 
     // do not try right after login
     if (getMSTimeDiff(bot->GetInGameTime(), GameTime::GetGameTimeMS().count()) < BG_JOIN_LOGIN_DELAY_MS)
+    {
         return false;
+    }
 
     // check level
     if (bot->GetLevel() < 10)
+    {
         return false;
+    }
 
     // do not try if with player master
     if (IsRealPlayer(GET_PLAYERBOT_AI(bot)->GetMaster()))
+    {
         return false;
+    }
 
     // do not try if in group, if in group only leader can queue
     if (bot->GetGroup() && !bot->GetGroup()->IsLeader(bot->GetGUID()))
+    {
         return false;
+    }
 
     // do not try if in combat
     if (bot->IsInCombat())
+    {
         return false;
+    }
 
     // check Deserter debuff
     if (bot->IsDeserter())
+    {
         return false;
+    }
 
     // check if has free queue slots (pointless as already making sure not in queue)
     // keeping just in case.
     if (!bot->HasFreeBattlegroundQueueId())
+    {
         return false;
+    }
 
     // do not try if in dungeon
     // Map* map = bot->GetMap();
@@ -395,7 +485,9 @@ bool BGJoinAction::isUseful()
     // world thread (see Execute): only one roll.
     if (!WorldThread::IsCurrent() && !sRandomPlayerbotMgr.IsSpecPvp(bot->GetGUID().GetCounter(), bot->getClass()) &&
         urand(0, 2))
+    {
         return false;
+    }
 
     bgList.clear();
     ratedList.clear();
@@ -408,15 +500,21 @@ bool BGJoinAction::isUseful()
             BattlegroundBracketId bracketId = BattlegroundBracketId(bracket);
 
             if (!canJoinBg(queueTypeId, bracketId))
+            {
                 continue;
+            }
 
             if (shouldJoinBg(queueTypeId, bracketId))
+            {
                 bgList.push_back(queueTypeId);
+            }
         }
     }
 
     if (!bgList.empty())
+    {
         return true;
+    }
 
     return false;
 }
@@ -425,7 +523,9 @@ bool BGJoinAction::JoinQueue(uint32 type)
 {
     // ignore if player is already in BG, is logging out, or already being teleport
     if (!bot || (!bot->IsInWorld() && !bot->IsBeingTeleported()) || bot->InBattleground())
+    {
         return false;
+    }
 
     // get BG TypeId
     BattlegroundQueueTypeId queueTypeId = BattlegroundQueueTypeId(type);
@@ -434,12 +534,16 @@ bool BGJoinAction::JoinQueue(uint32 type)
 
     Battleground* bg = sBattlegroundMgr->GetBattlegroundTemplate(bgTypeId);
     if (!bg)
+    {
         return false;
+    }
 
     uint32 mapId = bg->GetMapId();
     PvPDifficultyEntry const* pvpDiff = GetBattlegroundBracketByLevel(mapId, bot->GetLevel());
     if (!pvpDiff)
+    {
         return false;
+    }
 
     bracketId = pvpDiff->GetBracketId();
 
@@ -447,11 +551,15 @@ bool BGJoinAction::JoinQueue(uint32 type)
 
     // check if already in queue
     if (bot->InBattlegroundQueueForBattlegroundQueueType(queueTypeId))
+    {
         return false;
+    }
 
     // check bg req level
     if (!bot->GetBGAccessByLevel(bgTypeId))
+    {
         return false;
+    }
 
     // get BG MapId
     uint32 bgTypeId_ = bgTypeId;
@@ -468,7 +576,9 @@ bool BGJoinAction::JoinQueue(uint32 type)
     // check if arena
     ArenaType arenaType = ArenaType(BattlegroundMgr::BGArenaType(queueTypeId));
     if (arenaType != ARENA_TYPE_NONE)
+    {
         isArena = true;
+    }
 
     // get battlemaster
     Unit* unit = botAI->GetUnit(sRandomPlayerbotMgr.GetBattleMasterGUID(bot, bgTypeId));
@@ -521,7 +631,9 @@ bool BGJoinAction::JoinQueue(uint32 type)
         isRated = botAI->GetAiObjectContext()->GetValue<uint32>("arena type")->Get();
 
         if (joinAsGroup)
+        {
             asGroup = true;
+        }
 
         switch (arenaType)
         {
@@ -558,18 +670,26 @@ bool BGJoinAction::JoinQueue(uint32 type)
     else if (!joinAsGroup)
     {
         if (teamId == TEAM_ALLIANCE)
+        {
             sRandomPlayerbotMgr.BattlegroundData[queueTypeId][bracketId].bgAllianceBotCount++;
+        }
         else
+        {
             sRandomPlayerbotMgr.BattlegroundData[queueTypeId][bracketId].bgHordeBotCount++;
+        }
     }
     else
     {
         if (teamId == TEAM_ALLIANCE)
+        {
             sRandomPlayerbotMgr.BattlegroundData[queueTypeId][bracketId].bgAllianceBotCount +=
                 bot->GetGroup()->GetMembersCount();
+        }
         else
+        {
             sRandomPlayerbotMgr.BattlegroundData[queueTypeId][bracketId].bgHordeBotCount +=
                 bot->GetGroup()->GetMembersCount();
+        }
     }
 
     botAI->GetAiObjectContext()->GetValue<uint32>("bg type")->Set(0);
@@ -592,19 +712,25 @@ bool BGJoinAction::JoinQueue(uint32 type)
 bool BGLeaveAction::Execute(Event /*event*/)
 {
     if (!(bot->InBattlegroundQueue() || bot->InBattleground()))
+    {
         return false;
+    }
 
     // botAI->ChangeStrategy("-bg", BOT_STATE_NON_COMBAT);
 
     if (BGStatusAction::LeaveBG(botAI))
+    {
         return true;
+    }
 
     // Out of every queue. By order of the player (cmangos), so also when the bot does not remember a choice of its own.
     for (uint8 i = 0; i < PLAYER_MAX_BATTLEGROUND_QUEUES; ++i)
     {
         BattlegroundQueueTypeId const queueTypeId = bot->GetBattlegroundQueueTypeId(i);
         if (queueTypeId == BATTLEGROUND_QUEUE_NONE)
+        {
             continue;
+        }
 
         uint8 const arenaType = BattlegroundMgr::BGArenaType(queueTypeId);
         LOG_INFO("playerbots", "Bot {} {}:{} <{}> leaves {} queue", bot->GetGUID().ToString(),
@@ -619,7 +745,9 @@ bool BGLeaveAction::Execute(Event /*event*/)
 
     bool const IsRandomBot = sRandomPlayerbotMgr.IsRandomBot(bot);
     if (IsRandomBot)
+    {
         botAI->SetMaster(nullptr);
+    }
 
     botAI->ResetStrategies(!IsRandomBot);
     botAI->GetAiObjectContext()->GetValue<uint32>("bg type")->Set(0);
@@ -632,7 +760,9 @@ bool BGLeaveAction::Execute(Event /*event*/)
 bool BGStatusAction::LeaveBG(PlayerbotAI* botAI)
 {
     if (!botAI->GetBot()->GetBattleground())
+    {
         return false;
+    }
 
     // The bot goes back to its old group, and another bot can come in from the queue.
     botAI->RunInWorldThread([](Player* bot) { LeaveBG(bot); });
@@ -644,13 +774,17 @@ void BGStatusAction::LeaveBG(Player* bot)
     PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
     Battleground* bg = bot->GetBattleground();
     if (!bg)
+    {
         return;
+    }
 
     bool isArena = bg->isArena();
     bool isRandomBot = sRandomPlayerbotMgr.IsRandomBot(bot);
 
     if (isRandomBot)
+    {
         botAI->SetMaster(nullptr);
+    }
 
     botAI->ChangeStrategy("-warsong", BOT_STATE_COMBAT);
     botAI->ChangeStrategy("-warsong", BOT_STATE_NON_COMBAT);
@@ -713,7 +847,9 @@ bool BGStatusAction::Execute(Event event)
     p >> QueueSlot;  // queue id (0...2) - player can be in 3 queues in time
     p >> arenaByte;
     if (arenaByte == 0)
+    {
         return false;
+    }
     p >> minlevel;
     p >> maxlevel;
     p >> instanceId;
@@ -748,13 +884,17 @@ bool BGStatusAction::Execute(Event event)
     BattlegroundQueueTypeId queueTypeId = bot->GetBattlegroundQueueTypeId(QueueSlot);
     BattlegroundTypeId _bgTypeId = BattlegroundMgr::BGTemplateId(queueTypeId);
     if (!queueTypeId)
+    {
         return false;
+    }
 
     Battleground* bg = sBattlegroundMgr->GetBattlegroundTemplate(_bgTypeId);
     mapId = bg->GetMapId();
     PvPDifficultyEntry const* pvpDiff = GetBattlegroundBracketByLevel(mapId, bot->GetLevel());
     if (!pvpDiff)
+    {
         return false;
+    }
 
     BattlegroundBracketId bracketId = pvpDiff->GetBracketId();
 
@@ -822,7 +962,9 @@ bool BGStatusAction::Execute(Event event)
                  bot->GetTeamId() == TEAM_ALLIANCE ? "A" : "H", isArena ? "Arena" : "BG", _bgType);
 
         if (LeaveBG(botAI))
+        {
             return true;
+        }
     }
 
     if (statusid == STATUS_WAIT_QUEUE)  // bot is in queue
@@ -880,17 +1022,25 @@ bool BGStatusAction::Execute(Event event)
 
         Battleground* bg = sBattlegroundMgr->GetBattlegroundTemplate(_bgTypeId);
         if (!bg)
+        {
             return false;
+        }
 
         bool leaveQ = false;
         uint32 timer;
         if (isArena)
+        {
             timer = TIME_TO_AUTOREMOVE;
+        }
         else
+        {
             timer = TIME_TO_AUTOREMOVE + IN_MILLISECONDS * (bg->GetMaxPlayersPerTeam() * 8);
+        }
 
         if (Time2 > timer && isArena)  // disabled for BG
+        {
             leaveQ = true;
+        }
 
         if (leaveQ && ((bot->GetGroup() && bot->GetGroup()->IsLeader(bot->GetGUID())) ||
                        !(bot->GetGroup() || botAI->GetMaster())))
@@ -898,12 +1048,18 @@ bool BGStatusAction::Execute(Event event)
             // TeamId teamId = bot->GetTeamId(); //not used, line marked for removal.
             bool realPlayers = false;
             if (isRated)
+            {
                 realPlayers = sRandomPlayerbotMgr.BattlegroundData[queueTypeId][bracketId].ratedArenaPlayerCount > 0;
+            }
             else
+            {
                 realPlayers = sRandomPlayerbotMgr.BattlegroundData[queueTypeId][bracketId].skirmishArenaPlayerCount > 0;
+            }
 
             if (realPlayers)
+            {
                 return false;
+            }
 
             LOG_INFO("playerbots", "Bot {} {}:{} <{}> waited too long and leaves queue ({} {}).",
                      bot->GetGUID().ToString().c_str(), bot->GetTeamId() == TEAM_ALLIANCE ? "A" : "H", bot->GetLevel(),
@@ -1006,7 +1162,9 @@ bool BGStatusAction::Execute(Event event)
 bool BGStatusCheckAction::Execute(Event /*event*/)
 {
     if (bot->IsBeingTeleported())
+    {
         return false;
+    }
 
     bot->GetSession()->QueuePacket(new WorldPacket(CMSG_BATTLEFIELD_STATUS));
 

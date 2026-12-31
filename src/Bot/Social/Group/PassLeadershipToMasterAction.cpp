@@ -12,6 +12,7 @@
 bool PassLeadershipToMasterAction::Execute(Event /*event*/)
 {
     if (Player* master = GetMaster())
+    {
         if (master && master != bot && bot->GetGroup() && bot->GetGroup()->IsMember(master->GetGUID()))
         {
             // cmangos: the group is shared with players on other maps.
@@ -20,14 +21,18 @@ bool PassLeadershipToMasterAction::Execute(Event /*event*/)
                 {
                     Group* group = bot->GetGroup();
                     if (!group || !group->IsMember(leaderGuid) || !ObjectAccessor::FindPlayer(leaderGuid))
+                    {
                         return;
+                    }
 
                     group->ChangeLeader(leaderGuid);
                     group->SendUpdate();
                 });
 
             if (!message.empty())
+            {
                 botAI->TellMasterNoFacing(message);
+            }
 
             if (sRandomPlayerbotMgr.IsRandomBot(bot))
             {
@@ -37,6 +42,7 @@ bool PassLeadershipToMasterAction::Execute(Event /*event*/)
 
             return true;
         }
+    }
 
     return false;
 }

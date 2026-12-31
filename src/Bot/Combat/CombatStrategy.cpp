@@ -56,17 +56,23 @@ public:
     float GetValue(Action* action) override
     {
         if (!botAI->CanMove())
+        {
             return 1.0f;
+        }
 
         // It does not walk into the ring again before the cast ends.
         if (dynamic_cast<ReachTargetAction*>(action) && AI_VALUE(RingCast, "ring cast").caster)
+        {
             return 0.0f;
+        }
 
         bool const isInArea =
             !bot->GetMap()->IsRaid() && AvoidAoeAction::IsAvoidable(bot, AI_VALUE(Aura*, "area debuff"));
         // On its way out of a ring no spell stops it. One that finds no way out goes on with its work.
         if (!isInArea && !(bot->isMoving() && AvoidAoeAction::IsInRing(botAI)))
+        {
             return 1.0f;
+        }
 
         CastSpellAction* cast = dynamic_cast<CastSpellAction*>(action);
         SpellInfo const* spell =

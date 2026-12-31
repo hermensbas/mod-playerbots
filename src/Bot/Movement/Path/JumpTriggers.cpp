@@ -17,7 +17,9 @@ bool RandomJumpTrigger::IsActive()
     WorldPosition const last = _lastPosition;
     _lastPosition = WorldPosition(bot);
     if (!bot->isMoving() && bot->GetExactDist2d(&last) > MAX_WAY_STANDING)
+    {
         return false;
+    }
 
     // Its relevance is 100, so a paused bot comes here too. cmangos asks for a player near the bot instead: then the
     // load depends on where the players are.

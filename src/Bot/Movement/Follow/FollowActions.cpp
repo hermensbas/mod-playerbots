@@ -40,7 +40,9 @@ bool FollowAction::IsOnOtherTransport(Player* master)
 {
     if (!botAI->IsSafe(master) || !master->IsInWorld() || bot->GetVehicle() ||
         bot->GetTransport() == master->GetTransport())
+    {
         return false;
+    }
 
     return ServerFacade::instance().IsDistanceLessOrEqualThan(ServerFacade::instance().GetDistance2d(bot, master),
                                                               sPlayerbotAIConfig.SightDistance);
@@ -98,19 +100,25 @@ Position FollowAction::GetPlaceOnTransport(Player* master, Transport* transport)
 bool FollowAction::FollowOnTransport(Player* master)
 {
     if (!IsOnOtherTransport(master) && !IsBehindOnLift(master))
+    {
         return false;
+    }
 
     bot->GetMotionMaster()->Clear();
     bot->StopMoving();
 
     if (Transport* transport = bot->GetTransport())
+    {
         transport->RemovePassenger(bot, true);
+    }
 
     Transport* transport = master->GetTransport();
     bot->UpdatePosition(transport ? GetPlaceOnTransport(master, transport) : master->GetPosition(), true);
 
     if (transport)
+    {
         transport->AddPassenger(bot, true);
+    }
 
     bot->SendMovementFlagUpdate();
     return true;
@@ -123,7 +131,9 @@ bool FollowAction::IsFarFromPlayer()
     bool const isFar =
         botAI->IsFarFromPlayer(isTravelling ? sPlayerbotAIConfig.FarDistance : sPlayerbotAIConfig.SightDistance);
     if (!isFar)
+    {
         isTravelling = false;
+    }
 
     return isFar;
 }
@@ -134,7 +144,9 @@ bool FollowAction::JourneyToPlayer(Player* master)
 {
     // A ship takes the player on. The bot goes when the player is off.
     if (master->GetTransport() || (noWayTime && GetMSTimeDiffToNow(noWayTime) < NO_WAY_RETRY_MS))
+    {
         return false;
+    }
 
     // No path ends in the air: a bot that cannot fly goes to the ground below its player, and waits there.
     WorldPosition destination(master);
@@ -142,21 +154,29 @@ bool FollowAction::JourneyToPlayer(Player* master)
     {
         float z = destination.GetPositionZ();
         if (!BotMovementFlags::PutBelow(bot, destination.GetPositionX(), destination.GetPositionY(), z))
+        {
             return false;
+        }
 
         destination.setZ(z);
         if (bot->GetExactDist(&destination) < sPlayerbotAIConfig.TooCloseDistance)
+        {
             return false;
+        }
     }
 
     // Let the bot finish its leg, as on its own trips. A new command while it moves takes another shortcut each time,
     // and on a winding way the bot goes back and forth.
     if (isTravelling && bot->isMoving())
+    {
         return true;
+    }
 
     // The move interrupts the cast of the mount.
     if (bot->HasUnitState(UNIT_STATE_CASTING) && GetMSTimeDiffToNow(mountTime) < MOUNT_CAST_WAIT_MS)
+    {
         return true;
+    }
 
     // For a long way the bot mounts first, and again after a fight.
     if (!bot->IsMounted() && !bot->IsInCombat() && botAI->IsFarFromPlayer(sPlayerbotAIConfig.SightDistance) &&
@@ -164,17 +184,23 @@ bool FollowAction::JourneyToPlayer(Player* master)
     {
         mountTime = getMSTime();
         if (botAI->DoSpecificAction("check mount state", Event(), true))
+        {
             return true;
+        }
     }
 
     // Far from the player each bot chooses its own way, as for its own trips. It does not go past the player to a town.
     NewRpgInfo& info = botAI->rpgInfo;
     info.moveFarPos = destination;
     if (!isTravelling)
+    {
         NewRpgHelpers::ChooseRoute(botAI, destination);
+    }
 
     if (bot->GetExactDist2d(&destination) < bot->GetExactDist2d(&info.routeTown))
+    {
         info.routeTown = WorldPosition();
+    }
 
     WorldPosition const goal = NewRpgHelpers::GetNextGoal(botAI, destination);
     isTravelling = JourneyTo(goal);
@@ -198,18 +224,26 @@ bool FollowAction::Execute(Event /*event*/)
     // another map, outside of a dungeon.
     if (Player const* leader = botAI->GetFollowTarget();
         leader && bot->IsAlive() && !leader->IsAlive() && leader->HasCorpse())
+    {
         if (WorldLocation const corpse = leader->GetCorpseLocation(); corpse.GetMapId() == bot->GetMapId())
+        {
             return bot->GetExactDist(&corpse) > sPlayerbotAIConfig.SpellDistance &&
                    MoveTo(corpse.GetMapId(), corpse.GetPositionX(), corpse.GetPositionY(), corpse.GetPositionZ());
+        }
+    }
 
     // "follow target": the ships and journeys of its own player do not count then.
     Player* master = botAI->GetMaster();
     bool const isWithPlayer = botAI->GetFollowTarget() == master;
     if (isWithPlayer && FollowOnTransport(master))
+    {
         return true;
+    }
 
     if (isWithPlayer && IsFarFromPlayer())
+    {
         return JourneyToPlayer(master);
+    }
 
     bool moved = false;
     if (!target.empty())
@@ -220,7 +254,9 @@ bool FollowAction::Execute(Event /*event*/)
     {
         WorldLocation loc = formation->GetLocation();
         if (Formation::IsNullLocation(loc) || loc.GetMapId() == MAPID_INVALID)
+        {
             return false;
+        }
 
         // In a straight line when there is no path, for example up to a player on a roof. Not down from an island of
         // Outland, to the ground far below a player who flies.
@@ -248,58 +284,86 @@ bool FollowAction::isUseful()
 {
     // Otherwise a bot that is knocked back ends its flight in the air (cmangos).
     if (!botAI->CanMove())
+    {
         return false;
+    }
 
     // move from group takes priority over follow as it's added and removed automatically
     // (without removing/adding follow)
     if (botAI->HasStrategy("move from group", BOT_STATE_COMBAT) ||
         botAI->HasStrategy("move from group", BOT_STATE_NON_COMBAT))
+    {
         return false;
+    }
 
     if (bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL) != nullptr || bot->IsInFlight() || IsHealingFromHere())
+    {
         return false;
+    }
 
     // From cmangos: it is on its way to an NPC near its player, stands there, or does its own work there.
     if (botAI->rpgInfo.GetStatus() != RPG_IDLE && NewRpgHelpers::CanVisitNearLeader(botAI))
+    {
         return false;
+    }
 
     Formation* formation = AI_VALUE(Formation*, "formation");
     if (!formation)
+    {
         return false;
+    }
 
     std::string const target = formation->GetTargetName();
 
     Unit* fTarget = nullptr;
     if (!target.empty())
+    {
         fTarget = AI_VALUE(Unit*, target);
+    }
     else if (botAI->GetMaster())
+    {
         fTarget = botAI->GetFollowTarget();
+    }
     else
+    {
         fTarget = AI_VALUE(Unit*, "group leader");
+    }
 
     if (fTarget)
     {
         if (fTarget->HasUnitState(UNIT_STATE_IN_FLIGHT))
+        {
             return false;
+        }
 
         if (!CanDeadFollow(fTarget))
+        {
             return false;
+        }
 
         if (fTarget->GetGUID() == bot->GetGUID())
+        {
             return false;
+        }
     }
 
     Player* master = botAI->GetMaster();
     if (master && IsLift(bot->GetTransport()) && bot->GetTransport() == master->GetTransport())
+    {
         return IsBehindOnLift(master);
+    }
 
     // The distance below does not count the height, so a bot under the platform of its player would stay there.
     if (botAI->GetFollowTarget() == master && (IsOnOtherTransport(master) || IsFarFromPlayer()))
+    {
         return true;
+    }
 
     // The bot fishes next to its player, not at its place in the formation.
     if (AI_VALUE(WorldPosition, "fish spot"))
+    {
         return false;
+    }
 
     float distance = 0.f;
     if (!target.empty())
@@ -310,7 +374,9 @@ bool FollowAction::isUseful()
     {
         WorldLocation loc = formation->GetLocation();
         if (Formation::IsNullLocation(loc) || bot->GetMapId() != loc.GetMapId())
+        {
             return false;
+        }
 
         distance = bot->GetDistance(loc.GetPositionX(), loc.GetPositionY(), loc.GetPositionZ());
     }
@@ -334,11 +400,15 @@ bool FollowAction::CanDeadFollow(Unit* target)
 {
     // In battleground, wait for spirit healer
     if (bot->InBattleground() && !bot->IsAlive())
+    {
         return false;
+    }
 
     // Move to corpse when dead and player is alive or not a ghost.
     if (!bot->IsAlive() && (target->IsAlive() || !target->HasFlag(PLAYER_FLAGS, PLAYER_FLAGS_GHOST)))
+    {
         return false;
+    }
 
     return true;
 }

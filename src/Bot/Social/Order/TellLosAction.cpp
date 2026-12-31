@@ -74,7 +74,9 @@ void TellLosAction::ListGameObjects(std::string const title, GuidVector gos)
     for (ObjectGuid const guid : gos)
     {
         if (GameObject* go = botAI->GetGameObject(guid))
+        {
             botAI->TellMaster(chat->FormatGameobject(go));
+        }
     }
 }
 
@@ -87,7 +89,9 @@ bool TellAuraAction::Execute(Event /*event*/)
     {
         Aura* aura = i->second->GetBase();
         if (!aura)
+        {
             continue;
+        }
         const std::string auraName = aura->GetSpellInfo()->SpellName[0];
         sLog->outMessage("playerbot", LOG_LEVEL_DEBUG, "Info of Aura - name: " + auraName);
         AuraObjectType type = aura->GetType();
@@ -146,19 +150,27 @@ bool TellCalculateItemAction::Execute(Event event)
         // Accept only a complete bare item id; atol() would accept a numeric prefix.
         char const* begin = text.c_str();
         while (*begin == ' ' || *begin == '\t')
+        {
             ++begin;
+        }
 
         char const* digitsEnd = begin;
         while (*digitsEnd >= '0' && *digitsEnd <= '9')
+        {
             ++digitsEnd;
+        }
         char const* tail = digitsEnd;
         while (*tail == ' ' || *tail == '\t')
+        {
             ++tail;
+        }
 
         uint32 parsedId = 0;
         auto const [ptr, ec] = std::from_chars(begin, digitsEnd, parsedId);
         if (begin == digitsEnd || *tail != '\0' || ec != std::errc() || ptr != digitsEnd || parsedId == 0)
+        {
             return false;
+        }
 
         item.itemId = parsedId;
     }
@@ -166,11 +178,15 @@ bool TellCalculateItemAction::Execute(Event event)
     StatsWeightCalculator calculator(bot);
 
     if (!item.itemId)
+    {
         return false;
+    }
 
     ItemTemplate const* proto = sObjectMgr->GetItemTemplate(item.itemId);
     if (!proto)
+    {
         return false;
+    }
 
     float score = calculator.CalculateItem(item.itemId, item.randomPropertyId);
 
@@ -200,7 +216,9 @@ bool TellCalculateItemAction::Execute(Event event)
     for (uint32 i = 0; i < STATS_TYPE_MAX; ++i)
     {
         if (collector->stats[i] == 0.0f)
+        {
             continue;
+        }
 
         float const contribution = collector->stats[i] * weights[i];
         sum += contribution;
@@ -217,12 +235,16 @@ bool TellCalculateItemAction::Execute(Event event)
         }
 
         if (!line.empty())
+        {
             line += ", ";
+        }
         line += term.str();
     }
 
     if (line.empty())
+    {
         return true;
+    }
 
     lines.push_back(line);
 
@@ -238,7 +260,9 @@ bool TellCalculateItemAction::Execute(Event event)
         "calc_item_breakdown", "Breakdown: weighted sum %sum, multipliers x%mult", placeholders));
 
     for (std::string const& chunk : lines)
+    {
         botAI->TellMasterNoFacing(chunk);
+    }
 
     return true;
 }

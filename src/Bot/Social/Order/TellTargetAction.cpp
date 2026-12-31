@@ -36,7 +36,9 @@ bool TellAttackersAction::Execute(Event /*event*/)
     {
         Unit* unit = botAI->GetUnit(guid);
         if (!unit || !unit->IsAlive())
+        {
             continue;
+        }
 
         botAI->TellMaster(std::to_string(++count) + std::string(".") + unit->GetName());
     }
@@ -45,13 +47,17 @@ bool TellAttackersAction::Execute(Event /*event*/)
 
     auto const& threatenedByMe = bot->GetThreatMgr().GetThreatenedByMeList();
     if (threatenedByMe.empty())
+    {
         return true;
+    }
 
     for (auto const& [guid, ref] : threatenedByMe)
     {
         Unit* unit = ref->GetOwner();
         if (!unit)
+        {
             continue;
+        }
 
         float threat = ref->GetThreat();
 

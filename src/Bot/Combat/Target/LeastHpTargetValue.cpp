@@ -16,10 +16,14 @@ public:
     void CheckAttacker(Unit* attacker, ThreatManager* /*threatMgr*/) override
     {
         if (IsCcTarget(attacker))
+        {
             return;
+        }
 
         if (!result || result->GetHealth() > attacker->GetHealth())
+        {
             result = attacker;
+        }
     }
 
 protected:

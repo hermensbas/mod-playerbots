@@ -25,7 +25,9 @@ bool NewRpgGoFishAction::Execute(Event /*event*/)
     NewRpgInfo& info = botAI->rpgInfo;
     auto* data = std::get_if<NewRpgInfo::GoFish>(&info.data);
     if (!data)
+    {
         return false;
+    }
 
     if (bot->GetMapId() != data->pos.GetMapId() || AI_VALUE(uint8, "bag space") > 80 ||
         !FishingHelpers::FindFishingPole(bot))
@@ -39,20 +41,28 @@ bool NewRpgGoFishAction::Execute(Event /*event*/)
     {
         // This action has its turn only when the strategy "fish" has nothing to do.
         if (GetMSTimeDiffToNow(data->lastCast) < FISH_IDLE_TIME)
+        {
             return false;
+        }
 
         if (!NewRpgHelpers::ChooseOtherFishSpot(botAI))
+        {
             info.ChangeToIdle();
+        }
 
         return true;
     }
 
     data->lastReach = 0;
     if (distance > FISH_ARRIVE_RANGE)
+    {
         return MoveFarTo(data->pos);
+    }
 
     if (IsSpotTaken(data->pos) && NewRpgHelpers::ChooseOtherFishSpot(botAI))
+    {
         return true;
+    }
 
     data->lastReach = getMSTime();
     data->lastCast = data->lastReach;
@@ -64,9 +74,13 @@ bool NewRpgGoFishAction::Execute(Event /*event*/)
 bool NewRpgGoFishAction::IsSpotTaken(WorldPosition const& spot)
 {
     for (ObjectGuid const& guid : AI_VALUE(GuidVector, "nearest friendly players"))
+    {
         if (Player const* player = ObjectAccessor::FindPlayer(guid);
             player && player != bot && player->GetExactDist2d(&spot) < FISH_SPOT_TAKEN_RANGE)
+        {
             return true;
+        }
+    }
 
     return false;
 }

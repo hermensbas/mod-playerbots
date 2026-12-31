@@ -51,7 +51,9 @@ bool IsNearFlyingMaster(Player const* bot, Player const* master)
 void UpdateFlying(Player* bot, Player const* master)
 {
     if (!bot->IsFreeFlying())
+    {
         return;
+    }
 
     // In a dungeon only a spell lets it fly. A bot without a player does not wait for one.
     if (IsNearFlyingMaster(bot, master) || (bot->GetMap()->IsDungeon() && (!master || master == bot)))
@@ -62,15 +64,21 @@ void UpdateFlying(Player* bot, Player const* master)
 
     // On its own trip (MovementAction::FlyDirect) the bot starts near the ground.
     if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType() == ESCORT_MOTION_TYPE || bot->GetMap()->IsDungeon())
+    {
         return;
+    }
 
     // After a login or a teleport the bot can be in the air without the flags.
     float const ground = bot->GetMapWaterOrGroundLevel(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
     if (bot->GetPositionZ() < ground + LANDING_HEIGHT)
+    {
         BotMovementFlags::Land(bot);
+    }
     else if (ground > INVALID_HEIGHT && bot->GetPositionZ() > ground + BotMovementFlags::LANDED_HEIGHT &&
              !bot->isMoving())
+    {
         BotMovementFlags::TakeOff(bot);
+    }
 }
 
 // A move goes along the surface or in the water, and nothing pulls a bot up or down after it. Without a move, a bot
@@ -80,14 +88,18 @@ void SettleInWater(Player* bot, bool walksOnWater)
     LiquidData const& liquid = bot->GetLiquidData();
     if (liquid.Status == LIQUID_MAP_NO_WATER || bot->HasUnitMovementFlag(FLYING_FLAGS) || bot->GetTransport() ||
         !bot->movespline->Finalized() || bot->HasUnitState(UNIT_STATE_NOT_MOVE) || bot->IsMovementPreventedByCasting())
+    {
         return;
+    }
 
     float const z = bot->GetPositionZ();
     float height = liquid.Level;
     if (walksOnWater)
     {
         if (z > height - MIN_SETTLE_HEIGHT)
+        {
             return;
+        }
     }
     else
     {
@@ -96,7 +108,9 @@ void SettleInWater(Player* bot, bool walksOnWater)
         if (!(liquid.Flags & (MAP_LIQUID_TYPE_WATER | MAP_LIQUID_TYPE_OCEAN)) || z < height + MIN_SETTLE_HEIGHT ||
             z > liquid.Level + MAX_SINK_HEIGHT || height < liquid.DepthLevel ||
             height < bot->GetMapHeight(bot->GetPositionX(), bot->GetPositionY(), z))
+        {
             return;
+        }
     }
 
     Movement::MoveSplineInit init(bot);
@@ -113,7 +127,9 @@ void RenewWay(Player* bot)
     if (motionMaster->GetCurrentMovementGeneratorType() != POINT_MOTION_TYPE || bot->movespline->Finalized() ||
         bot->HasUnitState(UNIT_STATE_CHARGING) || bot->HasUnitMovementFlag(FLYING_FLAGS) || bot->GetTransport() ||
         bot->GetMap()->IsDungeon())
+    {
         return;
+    }
 
     G3D::Vector3 const end = bot->movespline->FinalDestination();
     BotPathGenerator path(bot);
@@ -121,7 +137,9 @@ void RenewWay(Player* bot)
     // Without a whole way to that place the old one is better.
     constexpr uint32 NO_WAY = PATHFIND_NOPATH | PATHFIND_NOT_USING_PATH | PATHFIND_SHORT | PATHFIND_INCOMPLETE;
     if (path.GetPath().size() < 2 || path.GetPathType() & NO_WAY)
+    {
         return;
+    }
 
     // Its last point has the new height.
     G3D::Vector3 const goal = path.GetPath().back();
@@ -138,23 +156,31 @@ void UpdateHover(Player* bot)
     if (hovers != bot->IsHovering())
     {
         if (hovers)
+        {
             bot->AddUnitMovementFlag(MOVEMENTFLAG_HOVER);
+        }
         else
+        {
             bot->RemoveUnitMovementFlag(MOVEMENTFLAG_HOVER);
+        }
 
         Send(bot, hovers ? SMSG_SPLINE_MOVE_SET_HOVER : SMSG_SPLINE_MOVE_UNSET_HOVER);
     }
 
     if (!hovers || !bot->IsStandState() || bot->HasUnitMovementFlag(FLYING_FLAGS) || bot->GetTransport() ||
         !bot->movespline->Finalized() || bot->HasUnitState(UNIT_STATE_NOT_MOVE) || bot->IsMovementPreventedByCasting())
+    {
         return;
+    }
 
     float const x = bot->GetPositionX();
     float const y = bot->GetPositionY();
     float const ground = bot->GetMapWaterOrGroundLevel(x, y, bot->GetPositionZ());
     float const height = ground + bot->GetHoverHeight();
     if (ground <= INVALID_HEIGHT || bot->GetPositionZ() > height - MIN_SETTLE_HEIGHT)
+    {
         return;
+    }
 
     Movement::MoveSplineInit init(bot);
     init.MoveTo(x, y, height);
@@ -179,7 +205,9 @@ void UpdateSwimming(Player* bot, bool walksOnWater)
 
     // A teleport takes the movement flag away, and only that.
     if (!swims)
+    {
         bot->RemoveUnitFlag(UNIT_FLAG_SWIMMING);
+    }
 
     // As the core does when a client reports it (WorldSession::ProcessMovementInfo).
     bot->SetInWater(swims);
@@ -203,20 +231,26 @@ void BotMovementFlags::PutOnGround(Player* bot)
     // The core can send a bot away at the login, from a dungeon that it may not enter. This teleport would take the
     // place of that one.
     if (!bot->IsInWorld() || bot->IsBeingTeleported() || bot->IsInFlight() || bot->GetTransport())
+    {
         return;
+    }
 
     Position const& position = bot->GetPosition();
     float const ground = GetSurfaceBelow(bot);
     if (ground <= INVALID_HEIGHT || position.GetPositionZ() < ground + STANDING_HEIGHT)
+    {
         return;
+    }
 
     // On a peak or a steep slope the bot could not walk away: then to the nearest place where it can.
     WorldPosition landing(bot->GetMapId(), position.GetPositionX(), position.GetPositionY(), ground);
     G3D::Vector3 const below(position.GetPositionX(), position.GetPositionY(), ground);
     if (BotPathGenerator::IsOnNavMesh(bot->GetMap(), below, NAVMESH_RANGE) ||
         (!bot->GetMap()->IsDungeon() && landing.ClosestCorrectPoint(WALKABLE_RANGE, WALKABLE_RANGE)))
+    {
         bot->NearTeleportTo(landing.GetPositionX(), landing.GetPositionY(), landing.GetPositionZ(),
                             position.GetOrientation());
+    }
 }
 
 bool BotMovementFlags::WalksOnWater(Unit const* unit)
@@ -233,11 +267,15 @@ void BotMovementFlags::EndWaterWalking(Player* bot)
         bool const isShared = bot->GetGroup() && effect->GetCasterGUID() == bot->GetGUID() &&
                               effect->GetSpellInfo()->Effects[effect->GetEffIndex()].IsAreaAuraEffect();
         if (!isShared)
+        {
             ending.push_back({effect->GetId(), effect->GetCasterGUID()});
+        }
     }
 
     for (auto const& [spellId, caster] : ending)
+    {
         bot->RemoveAurasDueToSpell(spellId, caster);
+    }
 }
 
 float BotMovementFlags::GetSwimDepth(Unit const* unit)
@@ -249,7 +287,9 @@ void BotMovementFlags::TakeOff(Player* bot)
 {
     // The core takes the flags of a move away before it roots a unit.
     if (bot->HasUnitMovementFlag(MOVEMENTFLAG_FLYING) || bot->IsRooted())
+    {
         return;
+    }
 
     bot->AddUnitMovementFlag(FLYING_FLAGS);
     Send(bot, SMSG_SPLINE_MOVE_SET_FLYING);
@@ -258,7 +298,9 @@ void BotMovementFlags::TakeOff(Player* bot)
 void BotMovementFlags::Land(Player* bot)
 {
     if (!bot->HasUnitMovementFlag(FLYING_FLAGS))
+    {
         return;
+    }
 
     bot->RemoveUnitMovementFlag(FLYING_FLAGS);
     Send(bot, SMSG_SPLINE_MOVE_UNSET_FLYING);
@@ -308,28 +350,40 @@ bool BotMovementFlags::IsMasterDiving(Player const* bot, Player const* master)
 void BotMovementFlags::Update(Player* bot, Player const* master)
 {
     if (bot->IsInFlight() || bot->GetVehicle())
+    {
         return;
+    }
 
     if (!bot->IsFreeFlying() && bot->HasUnitMovementFlag(FLYING_FLAGS))
+    {
         EndFlight(bot);
+    }
 
     if (!bot->IsAlive() && !bot->HasPlayerFlag(PLAYER_FLAGS_GHOST))
+    {
         return;
+    }
 
     UpdateFlying(bot, master);
 
     // A player who wants to dive ends the effect.
     if (bot->HasWaterWalkAura() && IsMasterDiving(bot, master))
+    {
         EndWaterWalking(bot);
+    }
 
     // It lifts nobody up from the depth.
     bool const walksOnWater = WalksOnWater(bot) && !bot->IsUnderWater();
     if (walksOnWater != bot->HasUnitMovementFlag(MOVEMENTFLAG_WATERWALKING))
     {
         if (walksOnWater)
+        {
             bot->AddUnitMovementFlag(MOVEMENTFLAG_WATERWALKING);
+        }
         else
+        {
             bot->RemoveUnitMovementFlag(MOVEMENTFLAG_WATERWALKING);
+        }
 
         Send(bot, walksOnWater ? SMSG_SPLINE_MOVE_WATER_WALK : SMSG_SPLINE_MOVE_LAND_WALK);
         RenewWay(bot);

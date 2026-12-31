@@ -41,7 +41,9 @@ void ChatCommandHandlerStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
     triggers.push_back(new TriggerNode("wander", {NextAction("wander chat shortcut", relevance)}));
     triggers.push_back(new TriggerNode("free", {NextAction("free chat shortcut", relevance)}));
     if (botAI->GetBot()->IsClass(CLASS_SHAMAN))
+    {
         triggers.push_back(new TriggerNode("place totems", {NextAction("place totems", relevance)}));
+    }
 
     triggers.push_back(new TriggerNode("bg free", {NextAction("bg leave", relevance)}));
     triggers.push_back(new TriggerNode("move from group", {NextAction("move from group chat shortcut", relevance)}));

@@ -26,29 +26,39 @@ public:
     {
         Battleground* bg = bot->GetBattleground();
         if (!bg || bg->GetBgTypeID(true) != BATTLEGROUND_WS)
+        {
             return 1.0f;
+        }
         if (auto* attack = dynamic_cast<AttackAction*>(action))
         {
             if (BGTactics::ShouldYieldWsgTactics(botAI) || !IsWsgEscortTargetAllowed(botAI, attack->GetTarget()))
+            {
                 return 0.0f;
+            }
             if (dynamic_cast<AttackEnemyPlayerAction*>(action))
             {
                 ObjectGuid guid = context->GetValue<ObjectGuid>("wsg support target")->Get();
                 Unit* support = guid.IsEmpty() ? nullptr : botAI->GetUnit(guid);
                 if (IsWsgSupportTarget(botAI, support))
+                {
                     return 0.0f;
+                }
             }
         }
         // Class-specific reach actions can outrank regroup; don't chase a target that left the carrier behind.
         if (auto* reach = dynamic_cast<ReachTargetAction*>(action))
         {
             if (reach->GetTargetName() == "current target" && ShouldRegroupWsgEscort(botAI))
+            {
                 return 0.0f;
+            }
         }
         if (action->GetTargetName() == "current target" && !IsWsgEscortTargetAllowed(botAI, action->GetTarget()) &&
             dynamic_cast<CastSpellAction*>(action) && !dynamic_cast<CastHealingSpellAction*>(action) &&
             ShouldRegroupWsgEscort(botAI))
+        {
             return 0.0f;
+        }
         return 1.0f;
     }
 };

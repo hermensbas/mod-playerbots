@@ -28,7 +28,9 @@ bool DebugAction::Execute(Event event)
 {
     Player* master = GetMaster();
     if (!master)
+    {
         return false;
+    }
 
     std::string const text = event.getParam();
 
@@ -46,7 +48,9 @@ bool DebugAction::Execute(Event event)
         return true;
     }
     else if (text.starts_with("monstertalk "))
+    {
         return botAI->GetAiChat().StartTalk(botAI->GetCreature(requester->GetTarget()), text.substr(12));
+    }
     else if (text == "scan")
     {
         sPlayerbotAIConfig.OpenLog("scan.csv", "w");
@@ -198,9 +202,13 @@ bool DebugAction::Execute(Event event)
         WorldPosition botPos(bot);
 
         if (urand(0, 1))
+        {
             FakeSpell(spellEffect, bot, bot, ObjectGuid::Empty, units, {}, botPos, botPos);
+        }
         else
+        {
             FakeSpell(spellEffect, bot, bot, units.front(), units, {}, botPos, botPos);
+        }
 
         return true;
     }
@@ -502,6 +510,7 @@ bool DebugAction::Execute(Event event)
         std::this_thread::sleep_for(std::chrono::milliseconds(500));
 
         for (uint32 i = 0; i < 2; i++)
+        {
             for (int32 dx = 0; dx < 10; dx++)
             {
                 for (int32 dy = 0; dy < 10; dy++)
@@ -514,6 +523,7 @@ bool DebugAction::Execute(Event event)
 
                     SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(effect);
                     if (spellInfo && spellInfo->Speed > 0)
+                    {
                         for (auto tar : all_targets)
                         {
                             // hits.push_back(tar);
@@ -531,6 +541,7 @@ bool DebugAction::Execute(Event event)
                                     break;
                             }
                         }
+                    }
 
                     Unit* realCaster = botAI->GetUnit(
                         all_targets[i]);  // botAI->GetUnit(all_targets[urand(0, all_targets.size() - 1)]);
@@ -539,13 +550,19 @@ bool DebugAction::Execute(Event event)
                     Unit* target = botAI->GetUnit(all_targets[i + 1]);
 
                     if (!realCaster)
+                    {
                         realCaster = bot;
+                    }
 
                     if (!caster)
+                    {
                         caster = bot;
+                    }
 
                     if (!target)
+                    {
                         target = master;
+                    }
 
                     FakeSpell(effect, realCaster, caster, target->GetGUID(), hits, miss, WorldPosition(caster),
                               WorldPosition(target));
@@ -553,6 +570,7 @@ bool DebugAction::Execute(Event event)
                     std::this_thread::sleep_for(std::chrono::milliseconds(20));
                 }
             }
+        }
         return true;
     }
     else if (text.find("mspellmap") != std::string::npos)
@@ -583,6 +601,7 @@ bool DebugAction::Execute(Event event)
         std::this_thread::sleep_for(std::chrono::milliseconds(500));
 
         for (uint32 i = 0; i < 2; i++)
+        {
             for (int32 dx = 0; dx < 10; dx++)
             {
                 for (int32 dy = 0; dy < 10; dy++)
@@ -619,13 +638,19 @@ bool DebugAction::Execute(Event event)
                     Unit* target = botAI->GetUnit(all_targets[i + 1]);
 
                     if (!realCaster)
+                    {
                         realCaster = bot;
+                    }
 
                     if (!caster)
+                    {
                         caster = bot;
+                    }
 
                     if (!target)
+                    {
                         target = master;
+                    }
 
                     caster->SendPlaySpellVisual(5036);
                     FakeSpell(effect, realCaster, caster, target->GetGUID(), hits, miss, WorldPosition(caster),
@@ -634,6 +659,7 @@ bool DebugAction::Execute(Event event)
                     std::this_thread::sleep_for(std::chrono::milliseconds(20));
                 }
             }
+        }
 
         return true;
     }
@@ -700,23 +726,31 @@ void DebugAction::FakeSpell(uint32 spellId, Unit* truecaster, Unit* caster, Obje
 {
     SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
     if (!spellInfo)
+    {
         return;
+    }
 
     {
         uint32 castFlags = CAST_FLAG_HAS_TRAJECTORY;
 
         if (spellInfo->HasAttribute(SPELL_ATTR0_USES_RANGED_SLOT) ||
             spellInfo->HasAttribute(SPELL_ATTR0_CU_NEEDS_AMMO_DATA))
+        {
             castFlags |= CAST_FLAG_PROJECTILE;
+        }
 
         WorldPacket data(SMSG_SPELL_START, (8 + 8 + 4 + 2 + 4));
 
         data << truecaster->GetPackGUID();  // truecaster
 
         if (caster)
+        {
             data << caster->GetPackGUID();  // m_caster->GetPackGUID();
+        }
         else
+        {
             data << ObjectGuid::Empty;
+        }
 
         data << uint32(spellId);    // spellId
         data << uint16(castFlags);  // cast flags
@@ -734,48 +768,72 @@ void DebugAction::FakeSpell(uint32 spellId, Unit* truecaster, Unit* caster, Obje
         }
 
         if (caster)
+        {
             caster->SendMessageToSet(&data, true);
+        }
         else
+        {
             truecaster->SendMessageToSet(&data, true);
+        }
     }
 
     {
         SpellCastTargets m_targets;
 
         if ((spellInfo && spellInfo->Targets & TARGET_FLAG_DEST_LOCATION) || forceDest)
+        {
             m_targets.SetDst(dest);
+        }
 
         if ((spellInfo && spellInfo->Targets & TARGET_FLAG_SOURCE_LOCATION) || forceDest)
+        {
             m_targets.SetSrc(source.GetPositionX(), source.GetPositionY(), source.GetPositionZ());
+        }
 
         if (!forceDest && target)
+        {
             if (!spellInfo ||
                 !(spellInfo->Targets & TARGET_FLAG_DEST_LOCATION && spellInfo->Targets & TARGET_FLAG_SOURCE_LOCATION))
+            {
                 m_targets.SetUnitTarget(botAI->GetUnit(target));
+            }
+        }
 
         uint32 castFlags = CAST_FLAG_UNKNOWN_9;
 
         if (spellInfo->HasAttribute(SPELL_ATTR0_USES_RANGED_SLOT) ||
             spellInfo->HasAttribute(SPELL_ATTR0_CU_NEEDS_AMMO_DATA))
+        {
             castFlags |= CAST_FLAG_PROJECTILE;  // arrows/bullets visual
+        }
 
         if (spellInfo->HasEffect(SPELL_EFFECT_ACTIVATE_RUNE))
+        {
             castFlags |= CAST_FLAG_RUNE_LIST;  // rune cooldowns list
+        }
 
         if (m_targets.HasTraj())
+        {
             castFlags |= CAST_FLAG_ADJUST_MISSILE;
+        }
 
         if (!spellInfo->StartRecoveryTime)
+        {
             castFlags |= CAST_FLAG_NO_GCD;
+        }
 
         WorldPacket data(SMSG_SPELL_GO, 53);  // guess size
 
         data << truecaster->GetPackGUID();  // truecaster
 
         if (caster)
+        {
             data << caster->GetPackGUID();  // m_caster->GetPackGUID();
+        }
         else
+        {
             data << ObjectGuid::Empty;
+        }
 
         data << uint32(spellId);    // spellId
         data << uint16(castFlags);  // cast flags
@@ -786,11 +844,15 @@ void DebugAction::FakeSpell(uint32 spellId, Unit* truecaster, Unit* caster, Obje
         data << uint8(hits);  // Hits
 
         if (target)
+        {
             data << target;
+        }
 
         // Hit targets here.
         for (auto otherTarget : otherTargets)
+        {
             data << otherTarget;
+        }
 
         data << (uint8)missTargets.size();  // miss
 
@@ -812,24 +874,34 @@ void DebugAction::FakeSpell(uint32 spellId, Unit* truecaster, Unit* caster, Obje
         }
 
         if (caster)
+        {
             caster->SendMessageToSet(&data, true);
+        }
         else
+        {
             truecaster->SendMessageToSet(&data, true);
+        }
     }
 }
 
 void DebugAction::addAura(uint32 spellId, Unit* target)
 {
     if (!target)
+    {
         return;
+    }
 
     SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
     if (!spellInfo)
+    {
         return;
+    }
 
     if (!target->IsAlive() && !spellInfo->HasAttribute(SPELL_ATTR0_PASSIVE) &&
         !spellInfo->HasAttribute(SPELL_ATTR2_ALLOW_DEAD_TARGET))
+    {
         return;
+    }
 
     target->AddAura(spellInfo, MAX_EFFECT_MASK, target);
 }

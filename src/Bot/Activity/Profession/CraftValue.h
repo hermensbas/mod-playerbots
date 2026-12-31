@@ -58,7 +58,9 @@ public:
     {
         uint32 const casts = (count + made - 1) / made;
         for (auto const& [item, needed] : required)
+        {
             obtained[item] -= std::min(obtained[item], needed * casts);
+        }
     }
 };
 

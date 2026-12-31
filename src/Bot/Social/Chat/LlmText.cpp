@@ -49,7 +49,9 @@ std::string EscapeForRegex(std::string const& text)
     for (char const c : text)
     {
         if (std::string_view(R"(\^$.|?*+()[]{})").find(c) != std::string_view::npos)
+        {
             escaped += '\\';
+        }
 
         escaped += c;
     }
@@ -60,7 +62,9 @@ std::string EscapeForRegex(std::string const& text)
 void AppendUtf8(std::string& text, uint32_t codePoint)
 {
     if (codePoint < 0x80)
+    {
         text += char(codePoint);
+    }
     else if (codePoint < 0x800)
     {
         text += char(0xC0 | (codePoint >> 6));
@@ -79,7 +83,9 @@ std::optional<uint32_t> GetUnicodeEscape(std::string const& text, std::size_t st
 {
     constexpr std::size_t LENGTH = 6;
     if (start + LENGTH > text.size() || text[start] != '\\' || text[start + 1] != 'u')
+    {
         return std::nullopt;
+    }
 
     uint32_t codePoint = 0;
     char const* const end = text.data() + start + LENGTH;
@@ -103,7 +109,9 @@ std::string DecodeUnicode(std::string const& text)
 
         bool const isPart = *codePoint >= 0xD800 && *codePoint <= 0xDFFF;
         if (!isPart && *codePoint >= 0x20)
+        {
             AppendUtf8(decoded, *codePoint);
+        }
 
         i += 5;
     }
@@ -117,7 +125,9 @@ std::string Clean(std::string text)
     std::erase_if(text, [](unsigned char c) { return c < 0x20 || c == 0x7F || c == '|'; });
     std::size_t const start = text.find_first_not_of(' ');
     if (start == std::string::npos)
+    {
         return "";
+    }
 
     return text.substr(start, text.find_last_not_of(' ') - start + 1);
 }
@@ -126,7 +136,9 @@ std::string Clean(std::string text)
 std::string LlmText::Fill(std::string text, Placeholders const& placeholders)
 {
     for (auto const& [name, value] : placeholders)
+    {
         PlayerbotTextMgr::replaceAll(text, name, value);
+    }
 
     return text;
 }
@@ -134,7 +146,9 @@ std::string LlmText::Fill(std::string text, Placeholders const& placeholders)
 LlmText::Placeholders LlmText::EscapeForJson(Placeholders placeholders)
 {
     for (auto& [name, value] : placeholders)
+    {
         value = ::EscapeForJson(value);
+    }
 
     return placeholders;
 }
@@ -142,7 +156,9 @@ LlmText::Placeholders LlmText::EscapeForJson(Placeholders placeholders)
 LlmPatterns LlmText::Fill(LlmPatterns patterns, Placeholders placeholders)
 {
     for (auto& [name, value] : placeholders)
+    {
         value = EscapeForRegex(value);
+    }
 
     return {Fill(patterns.start, placeholders), Fill(patterns.end, placeholders), Fill(patterns.remove, placeholders),
             Fill(patterns.split, placeholders)};
@@ -151,7 +167,9 @@ LlmPatterns LlmText::Fill(LlmPatterns patterns, Placeholders placeholders)
 void LlmText::LimitContext(std::string& context, std::size_t length, std::size_t maxLength)
 {
     if (length <= maxLength)
+    {
         return;
+    }
 
     std::size_t const cut = length - maxLength;
     std::size_t const end = cut < context.size() ? context.find_first_of(" .", cut) : std::string::npos;
@@ -168,7 +186,9 @@ std::vector<std::string> LlmText::GetMessages(std::string const& answer, LlmPatt
     if (!patterns.start.empty())
     {
         if (!std::regex_search(answer, match, std::regex(patterns.start)))
+        {
             return {};
+        }
 
         text = match.suffix().str();
     }
@@ -178,21 +198,29 @@ std::vector<std::string> LlmText::GetMessages(std::string const& answer, LlmPatt
     text = DecodeUnicode(text);
 
     if (!patterns.end.empty() && std::regex_search(text, match, std::regex(patterns.end)))
+    {
         text = match.prefix().str();
+    }
 
     if (!patterns.remove.empty())
+    {
         text = std::regex_replace(text, std::regex(patterns.remove), "");
+    }
 
     std::vector<std::string> messages;
     if (!patterns.split.empty())
     {
         std::regex const split(patterns.split);
         for (std::sregex_iterator part(text.begin(), text.end(), split); part != std::sregex_iterator(); ++part)
+        {
             messages.push_back(Clean(part->str()));
+        }
     }
 
     if (messages.empty())
+    {
         messages.push_back(Clean(text));
+    }
 
     std::erase(messages, "");
     return messages;
@@ -210,7 +238,9 @@ std::vector<std::string> LlmText::SplitLongMessage(std::string const& message, s
             // Not in the middle of a letter of several bytes.
             end = maxLength;
             while (end > 1 && (static_cast<unsigned char>(rest[end]) & 0xC0) == 0x80)
+            {
                 --end;
+            }
         }
 
         parts.emplace_back(rest.substr(0, end));
@@ -219,7 +249,9 @@ std::vector<std::string> LlmText::SplitLongMessage(std::string const& message, s
     }
 
     if (!rest.empty())
+    {
         parts.emplace_back(rest);
+    }
 
     return parts;
 }

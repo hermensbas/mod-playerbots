@@ -28,7 +28,9 @@ bool KillCommandTrigger::IsActive()
 bool BlackArrowTrigger::IsActive()
 {
     if (botAI->HasStrategy("trap weave", BOT_STATE_COMBAT))
+    {
         return false;
+    }
 
     return DebuffTrigger::IsActive();
 }
@@ -84,11 +86,15 @@ bool NoPetToCallTrigger::IsActive()
     constexpr float MIN_HEALTH = 40.0f;
     if (bot->GetPet() || !bot->GetMinionGUID().IsEmpty() || bot->IsMounted() || bot->InBattleground() ||
         bot->GetMap()->Instanceable())
+    {
         return false;
+    }
 
     PetStable const* stable = bot->GetPetStable();
     if (stable && (stable->CurrentPet || stable->GetUnslottedHunterPet()))
+    {
         return false;
+    }
 
     Unit* target = AI_VALUE(Unit*, "current target");
     Creature const* beast = target ? target->ToCreature() : nullptr;
@@ -102,7 +108,9 @@ bool FeignDeathOverTrigger::IsActive()
     constexpr int32 MIN_TIME = 2 * IN_MILLISECONDS;
     Unit::AuraEffectList const& effects = bot->GetAuraEffectsByType(SPELL_AURA_FEIGN_DEATH);
     if (effects.empty())
+    {
         return false;
+    }
 
     Aura const* aura = effects.front()->GetBase();
     return aura->GetMaxDuration() - aura->GetDuration() >= MIN_TIME;
@@ -112,16 +120,24 @@ bool HunterAspectOfTheDragonhawkTrigger::IsActive()
 {
     Unit* target = GetTarget();
     if (!target || CheetahWithFlagTrigger::IsWanted(bot))
+    {
         return false;
+    }
 
     if (!SpellTrigger::IsActive())
+    {
         return false;
+    }
 
     if (botAI->HasAura("aspect of the hawk", target) || botAI->HasAura("aspect of the dragonhawk", target))
+    {
         return false;
+    }
 
     if (botAI->HasAura("aspect of the viper", target))
+    {
         return AI_VALUE2(uint8, "mana", "self target") >= 60;
+    }
 
     return true;
 }
@@ -164,7 +180,9 @@ bool HunterAspectOfTheViperTrigger::IsActive()
         botAI->HasStrategy("rnature", BotState::BOT_STATE_NON_COMBAT) ||
         botAI->HasStrategy("bspeed", BotState::BOT_STATE_COMBAT) ||
         botAI->HasStrategy("bspeed", BotState::BOT_STATE_NON_COMBAT))
+    {
         return false;
+    }
 
     return BuffTrigger::IsActive() && AI_VALUE2(uint8, "mana", "self target") < (sPlayerbotAIConfig.LowMana / 2);
 }
@@ -197,7 +215,9 @@ bool NoTrackTrigger::IsActive()
     for (auto& track : track_list)
     {
         if (botAI->HasAura(track, bot))
+        {
             return false;
+        }
     }
 
     return true;
@@ -206,11 +226,15 @@ bool NoTrackTrigger::IsActive()
 bool SerpentStingOnAttackerTrigger::IsActive()
 {
     if (!DebuffOnAttackerTrigger::IsActive())
+    {
         return false;
+    }
 
     Unit* target = GetTarget();
     if (!target)
+    {
         return false;
+    }
 
     return !botAI->HasAura("scorpid sting", target, false, true) && !botAI->HasAura("viper sting", target, false, true);
 }
@@ -242,7 +266,9 @@ bool HuntersMarkTrigger::IsActive()
     if (target && target->IsPlayer() && bot->InBattleground() && target->getClass() != CLASS_ROGUE &&
         target->getClass() != CLASS_DRUID && !target->HasAura(BG_WS_SPELL_WARSONG_FLAG) &&
         !target->HasAura(BG_WS_SPELL_SILVERWING_FLAG) && !target->HasAura(BG_EY_NETHERSTORM_FLAG_SPELL))
+    {
         return false;
+    }
 
     return BuffTrigger::IsActive();
 }

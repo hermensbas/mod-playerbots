@@ -54,14 +54,18 @@ WorldPosition GetBestPoint(AiObjectContext* context, Player* bot, Unit* target, 
 
             float groundZ = bot->GetMapHeight(x, y, z);
             if (groundZ == INVALID_HEIGHT || groundZ == VMAP_INVALID_HEIGHT_VALUE)
+            {
                 continue;
+            }
 
             point.setZ(groundZ);
 
             // Check line of sight to target
             if (!target->IsWithinLOS(point.GetPositionX(), point.GetPositionY(),
                                      point.GetPositionZ() + bot->GetCollisionHeight()))
+            {
                 continue;
+            }
 
             // Check if enemies are close to this point
             bool enemyClose = false;
@@ -81,11 +85,15 @@ WorldPosition GetBestPoint(AiObjectContext* context, Player* bot, Unit* target, 
             }
 
             if (enemyClose)
+            {
                 continue;
+            }
 
             // Check if bot can path to this point
             if (!botPosition.canPathTo(point, bot))
+            {
                 continue;
+            }
 
             return point;
         }
@@ -101,7 +109,9 @@ bool WaitForAttackKeepSafeDistanceAction::Execute(Event /*event*/)
     Unit* target = AI_VALUE(Unit*, "current target");
 
     if (!target)
+    {
         return false;
+    }
 
     // If our target is moving towards a stationary unit, use that unit as anchor
     if (!target->IsStopped())
@@ -111,7 +121,9 @@ bool WaitForAttackKeepSafeDistanceAction::Execute(Event /*event*/)
         {
             Unit* targetsTarget = ObjectAccessor::GetUnit(*target, targetGuid);
             if (targetsTarget && targetsTarget->IsStopped())
+            {
                 target = targetsTarget;
+            }
         }
     }
 
@@ -125,8 +137,10 @@ bool WaitForAttackKeepSafeDistanceAction::Execute(Event /*event*/)
             GetBestPoint(context, bot, target, safeDistance - safeDistanceThreshold, safeDistance);
 
         if (bestPoint)
+        {
             return MoveTo(bestPoint.GetMapId(), bestPoint.GetPositionX(), bestPoint.GetPositionY(),
                           bestPoint.GetPositionZ());
+        }
     }
 
     return false;

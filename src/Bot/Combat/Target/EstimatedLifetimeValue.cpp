@@ -15,10 +15,14 @@
 bool LivesLongEnough(PlayerbotAI* botAI, Unit* target, float seconds)
 {
     if (seconds <= 0.0f)
+    {
         return true;
+    }
 
     if (target->IsPlayer())
+    {
         return target->HealthAbovePct(sPlayerbotAIConfig.CriticalHealth);
+    }
 
     AiObjectContext* context = botAI->GetAiObjectContext();
     return target->GetHealth() / AI_VALUE(float, "estimated group dps") >= seconds;
@@ -37,18 +41,26 @@ float EstimatedGroupDpsValue::Calculate()
         {
             Player* member = gref->GetSource();
             if (member == bot)  // calculated
+            {
                 continue;
+            }
 
             // Ignore real players and SelfBots as they may not help with damage.
             if (!GET_PLAYERBOT_AI(member) || IsSelfBot(member))
+            {
                 continue;
+            }
 
             // Below it looks into the bags of the member. In another copy of the raid another thread changes them.
             if (!botAI->IsSafe(member) || !member->IsInWorld() || !member->IsAlive())
+            {
                 continue;
+            }
 
             if (member->GetExactDist(bot) > sPlayerbotAIConfig.SightDistance)
+            {
                 continue;
+            }
 
             groupPlayer.push_back(member);
         }
@@ -57,11 +69,17 @@ float EstimatedGroupDpsValue::Calculate()
     {
         float roleMultiplier;
         if (PlayerbotAI::IsTank(player))
+        {
             roleMultiplier = 0.3f;
+        }
         else if (PlayerbotAI::IsHeal(player))
+        {
             roleMultiplier = 0.1f;
+        }
         else
+        {
             roleMultiplier = 1.0f;
+        }
         float basicDps = GetBasicDps(player->GetLevel());
         float basicGs = GetBasicGs(player->GetLevel());
         uint32 mixedGearScore = PlayerbotAI::GetMixedGearScore(player, true, false, 12);
@@ -72,18 +90,28 @@ float EstimatedGroupDpsValue::Calculate()
             gs_modifier *= 1 + (mixedGearScore - 300) * 0.01;
         }
         if (gs_modifier < 0.75)
+        {
             gs_modifier = 0.75;
+        }
         if (gs_modifier > 4)
+        {
             gs_modifier = 4;
+        }
         totalDps += basicDps * roleMultiplier * gs_modifier;
     }
     // Group buff bonus
     if (groupPlayer.size() >= 25)
+    {
         totalDps *= 1.2;
+    }
     else if (groupPlayer.size() >= 10)
+    {
         totalDps *= 1.1;
+    }
     else if (groupPlayer.size() >= 5)
+    {
         totalDps *= 1.05;
+    }
     return totalDps;
 }
 

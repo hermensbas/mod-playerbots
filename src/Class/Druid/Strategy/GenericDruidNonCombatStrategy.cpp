@@ -148,11 +148,17 @@ void GenericDruidNonCombatStrategy::InitTriggers(std::vector<TriggerNode*>& trig
 
     int specTab = AiFactory::GetPlayerSpecTab(botAI->GetBot());
     if (specTab == DRUID_TAB_BALANCE || specTab == DRUID_TAB_RESTORATION)
+    {
         triggers.push_back(new TriggerNode("often", {NextAction("apply oil", ACTION_NORMAL)}));
+    }
     if (specTab == DRUID_TAB_RESTORATION)
+    {
         triggers.push_back(new TriggerNode("medium aoe heal", {NextAction("tranquility", ACTION_MEDIUM_HEAL + 5.5f)}));
+    }
     if (specTab == DRUID_TAB_FERAL)
+    {
         triggers.push_back(new TriggerNode("often", {NextAction("apply stone", ACTION_NORMAL)}));
+    }
 }
 
 GenericDruidBuffStrategy::GenericDruidBuffStrategy(PlayerbotAI* botAI) : NonCombatStrategy(botAI)

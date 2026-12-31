@@ -275,7 +275,9 @@ struct NewRpgInfo
     void StartCrafting()
     {
         if (!craftStart || GetMSTimeDiffToNow(craftStart) > MIN_CRAFT_PAUSE)
+        {
             craftStart = getMSTime();
+        }
     }
     // When the bot last cleaned its quest log.
     uint32 questLogCheck{0};
@@ -413,7 +415,9 @@ struct NewRpgInfo
     {
         constexpr std::size_t MAX_MET = 100;
         if (metOnTheWay.size() >= MAX_MET)
+        {
             metOnTheWay.clear();
+        }
 
         return metOnTheWay.insert(guid).second;
     }
@@ -633,9 +637,13 @@ struct NewRpgStatistic
             target.completed += counters.completed;
             target.rewarded += counters.rewarded;
             for (size_t i = 0; i < target.dropped.size(); ++i)
+            {
                 target.dropped[i] += counters.dropped[i];
+            }
             for (size_t i = 0; i < target.abandoned.size(); ++i)
+            {
                 target.abandoned[i] += counters.abandoned[i];
+            }
         }
         return *this;
     }

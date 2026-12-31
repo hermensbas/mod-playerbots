@@ -73,11 +73,15 @@ std::vector<std::string> AiObjectContext::Save()
     {
         UntypedValue* value = GetUntypedValue(*i);
         if (!value)
+        {
             continue;
+        }
 
         std::string const data = value->Save();
         if (data == "?")
+        {
             continue;
+        }
 
         std::string const name = *i;
         std::ostringstream out;
@@ -97,14 +101,18 @@ void AiObjectContext::Load(std::vector<std::string> data)
         std::string const row = *i;
         std::vector<std::string> parts = split(row, '>');
         if (parts.size() != 2)
+        {
             continue;
+        }
 
         std::string const name = parts[0];
         std::string const text = parts[1];
 
         UntypedValue* value = GetUntypedValue(name);
         if (!value)
+        {
             continue;
+        }
 
         value->Load(text);
     }
@@ -142,7 +150,9 @@ void AiObjectContext::ClearExpiredValues()
                   {
                       auto const& [name, value] = entry;
                       if (name.find("::") == std::string::npos || (value && !value->IsExpired()))
+                      {
                           return false;
+                      }
 
                       delete value;
                       return true;
@@ -169,11 +179,15 @@ std::string const AiObjectContext::FormatValues()
     {
         UntypedValue* value = GetUntypedValue(*i);
         if (!value)
+        {
             continue;
+        }
 
         std::string const text = value->Format();
         if (text == "?")
+        {
             continue;
+        }
 
         out << "{" << *i << "=" << text << "}";
     }

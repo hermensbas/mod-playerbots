@@ -50,7 +50,9 @@ bool CastCorpseExplosionAction::isUseful()
 {
     Unit* target = GetTarget();
     if (!target || !CastMeleeSpellAction::isUseful())
+    {
         return false;
+    }
 
     constexpr float BLAST_RANGE = 10.0f;
     return std::ranges::any_of(
@@ -79,7 +81,9 @@ Unit* CastHysteriaAction::FindTarget(PlayerbotAI* botAI)
 
     Group* group = bot->GetGroup();
     if (!group)
+    {
         return canTakeIt(bot) ? bot : nullptr;
+    }
 
     // Nearly all damage of these classes is physical. A death knight, paladin or shaman comes after them.
     auto const isPhysicalClass = [](Player* player)
@@ -96,7 +100,9 @@ Unit* CastHysteriaAction::FindTarget(PlayerbotAI* botAI)
         if (!botAI->IsSafe(member) || member == bot || !canTakeIt(member) ||
             bot->GetDistance(member) > sPlayerbotAIConfig.SpellDistance || !PlayerbotAI::IsDps(member) ||
             PlayerbotAI::IsTank(member) || PlayerbotAI::IsCaster(member) || !bot->IsWithinLOSInMap(member))
+        {
             continue;
+        }
 
         std::pair<bool, float> const score = {
             isPhysicalClass(member),
@@ -122,16 +128,22 @@ bool CastPestilenceAction::isUseful()
 {
     Unit* target = GetTarget();
     if (!target || !CastSpellAction::isUseful())
+    {
         return false;
+    }
 
     Aura* const fever = botAI->GetAura("frost fever", target, true, true);
     Aura* const plague = botAI->GetAura("blood plague", target, true, true);
     if (!fever && !plague)
+    {
         return false;
+    }
 
     if (bot->HasAura(GLYPH_OF_DISEASE) && ((fever && fever->GetDuration() <= PESTILENCE_REFRESH_TIME) ||
                                            (plague && plague->GetDuration() <= PESTILENCE_REFRESH_TIME)))
+    {
         return true;
+    }
 
     for (ObjectGuid const& guid : AI_VALUE(GuidVector, "attackers"))
     {
@@ -139,7 +151,9 @@ bool CastPestilenceAction::isUseful()
         if (unit && unit != target && unit->IsAlive() && target->IsWithinDistInMap(unit, PESTILENCE_RADIUS) &&
             ((fever && !botAI->HasAura("frost fever", unit, false, true)) ||
              (plague && !botAI->HasAura("blood plague", unit, false, true))))
+        {
             return true;
+        }
     }
 
     return false;
@@ -153,7 +167,9 @@ Unit* CastRaiseAllyAction::FindTarget(PlayerbotAI* botAI)
     Player* bot = botAI->GetBot();
     Group* group = bot->GetGroup();
     if (!group || bot->InBattleground())
+    {
         return nullptr;
+    }
 
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
@@ -163,7 +179,9 @@ Unit* CastRaiseAllyAction::FindTarget(PlayerbotAI* botAI)
             !member->HasPlayerFlag(PLAYER_FLAGS_GHOST) && !member->HasAura(SPELL_RAISE_ALLY_GHOUL) &&
             !member->isResurrectRequested() && !member->GetUInt32Value(PLAYER_SELF_RES_SPELL) &&
             bot->IsWithinDistInMap(member, RANGE) && bot->IsWithinLOSInMap(member))
+        {
             return member;
+        }
     }
 
     return nullptr;
@@ -173,7 +191,9 @@ bool CastRaiseAllyAction::Execute(Event /*event*/)
 {
     Unit* target = GetTarget();
     if (!target || !botAI->CastSpell(spell, target))
+    {
         return false;
+    }
 
     LOG_DEBUG("playerbots", "[ClassSpell] {} (level {}) raises {} as a ghoul", bot->GetName(), bot->GetLevel(),
               target->GetName());

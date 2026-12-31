@@ -17,20 +17,28 @@ static bool IsGatherObjectiveForDoQuest(NewRpgInfo::DoQuest const* data)
 {
     Quest const* q = data ? data->GetQuest() : nullptr;
     if (!q)
+    {
         return false;
+    }
     int32 obj = data->objectiveIdx;
     // objectiveIdx is -1 while heading to turn-in (DoCompletedQuest) and can
     // still be -1 here when the quest leaves COMPLETE again (failed timer,
     // required item destroyed) before the RPG action resets state.
     if (obj < 0)
+    {
         return false;
+    }
     if (obj < QUEST_OBJECTIVES_COUNT)
     {
         int32 entry = q->RequiredNpcOrGo[obj];
         if (entry < 0)  // GO objective
+        {
             return true;
+        }
         if (entry == 0 && obj < QUEST_ITEM_OBJECTIVES_COUNT && q->RequiredItemId[obj])
+        {
             return true;
+        }
     }
     else if (NewRpgHelpers::GetQuestMarkerItem(q, obj))
     {
@@ -38,31 +46,43 @@ static bool IsGatherObjectiveForDoQuest(NewRpgInfo::DoQuest const* data)
     }
     // source-item quest: need to find the right target to use it on
     if (q->GetSrcItemId())
+    {
         return true;
+    }
     return false;
 }
 
 float NewRpgDoQuestMultiplier::GetValue(Action* action)
 {
     if (!action || action->getName() != "attack anything")
+    {
         return 1.0f;
+    }
 
     NewRpgInfo& info = botAI->rpgInfo;
     if (info.GetStatus() != RPG_DO_QUEST)
+    {
         return 1.0f;
+    }
 
     auto* data = std::get_if<NewRpgInfo::DoQuest>(&info.data);
     if (!data)
+    {
         return 1.0f;
+    }
 
     // heading back to turn in, don't get sidetracked
     if (data->questId && bot->GetQuestStatus(data->questId) == QUEST_STATUS_COMPLETE)
+    {
         return 0.15f;
+    }
 
     // at POI: gather stays low so mobs don't pull us off the cluster;
     // kill runs full so attack-anything drives behavior
     if (data->lastReachPOI)
+    {
         return IsGatherObjectiveForDoQuest(data) ? 0.30f : 1.0f;
+    }
 
     // traveling
     return 0.20f;

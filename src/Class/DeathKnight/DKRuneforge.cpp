@@ -47,9 +47,13 @@ uint32 Runeforge::FindBestRune(Player* bot, Item const* weapon)
     constexpr uint32 ONE_OF = 5;
     std::vector<uint32> runes;
     if (sRandomPlayerbotMgr.IsRandomBot(bot) && bot->GetGUID().GetCounter() % ONE_OF == 0)
+    {
         runes = {RUNE_SWORDSHATTERING, RUNE_SWORDBREAKING};
+    }
     else if (PlayerbotAI::IsTank(bot))
+    {
         runes = {RUNE_STONESKIN_GARGOYLE, RUNE_NERUBIAN_CARAPACE};
+    }
 
     bool const isForQuest = bot->GetQuestStatus(QUEST_RUNEFORGING) == QUEST_STATUS_INCOMPLETE;
     runes.insert(runes.end(), {RUNE_FALLEN_CRUSADER, RUNE_RAZORICE, RUNE_CINDERGLACIER, RUNE_LICHBANE});
@@ -77,7 +81,9 @@ Item* Runeforge::FindWeaponToForge(Player* bot)
         Item* weapon = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
         uint32 const spellId = weapon ? FindBestRune(bot, weapon) : 0;
         if (spellId && weapon->GetEnchantmentId(PERM_ENCHANTMENT_SLOT) != GetEnchantment(spellId))
+        {
             return weapon;
+        }
     }
 
     return nullptr;
@@ -87,12 +93,16 @@ bool CanRuneforgeTrigger::IsActive()
 {
     Item const* weapon = bot->IsInCombat() ? nullptr : Runeforge::FindWeaponToForge(bot);
     if (!weapon)
+    {
         return false;
+    }
 
     // The player may have ordered another rune than the best one.
     if (botAI->HasGameClientMaster() && HasRune(weapon) &&
         bot->GetQuestStatus(QUEST_RUNEFORGING) != QUEST_STATUS_INCOMPLETE)
+    {
         return false;
+    }
 
     return SpellToCraftValue::FindFocus(botAI, SPELL_FOCUS_RUNEFORGE);
 }
@@ -106,7 +116,9 @@ bool RuneforgeAction::Execute(Event event)
     if (!weapon || !forge)
     {
         if (event.IsOrder())
+        {
             botAI->TellError(forge ? "My weapon needs no rune" : "I see no runeforge here");
+        }
 
         return false;
     }
@@ -126,7 +138,9 @@ bool RuneforgeAction::Execute(Event event)
     }
 
     if (bot->IsMounted())
+    {
         bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
+    }
 
     if (bot->isMoving())
     {

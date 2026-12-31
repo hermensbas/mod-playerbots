@@ -63,15 +63,23 @@ uint32 ItemSourceMgr::FindItem(std::string const& name) const
 {
     std::string const lowerName = ToLower(name);
     if (lowerName.empty())
+    {
         return 0;
+    }
 
     if (auto const itr = _items.find(lowerName); itr != _items.end())
+    {
         return itr->second;
+    }
 
     uint32 found = 0;
     for (auto const& [other, itemId] : _items)
+    {
         if ((!found || itemId < found) && other.find(lowerName) != std::string::npos)
+        {
             found = itemId;
+        }
+    }
 
     return found;
 }
@@ -126,12 +134,16 @@ void ItemSourceMgr::LoadNames()
     for (auto const& [itemId, proto] : *sObjectMgr->GetItemTemplateStore())
     {
         if (!IsGood(&proto) || proto.Name1.empty())
+        {
             continue;
+        }
 
         // Several items can have the same name: the first one, as in cmangos.
         uint32& found = _items[ToLower(proto.Name1)];
         if (!found || itemId < found)
+        {
             found = itemId;
+        }
     }
 }
 
@@ -144,26 +156,34 @@ void ItemSourceMgr::LoadRecipes()
     {
         SpellInfo const* spellInfo = ability ? sSpellMgr->GetSpellInfo(ability->Spell) : nullptr;
         if (!spellInfo || !IsProfessionSkill(ability->SkillLine))
+        {
             continue;
+        }
 
         ItemRecipe recipe;
         for (uint8 i = 0; i < MAX_SPELL_REAGENTS; ++i)
+        {
             if (spellInfo->Reagent[i] > 0 && spellInfo->ReagentCount[i] &&
                 sObjectMgr->GetItemTemplate(spellInfo->Reagent[i]))
             {
                 recipe.materials.push_back({uint32(spellInfo->Reagent[i]), spellInfo->ReagentCount[i]});
                 _materialsOfSkill[ability->SkillLine].insert(spellInfo->Reagent[i]);
             }
+        }
 
         if (recipe.materials.empty())
+        {
             continue;
+        }
 
         for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+        {
             if (MakesItem(effect))
             {
                 recipe.count = std::max(1, effect.CalcValue());
                 _recipes.try_emplace(effect.ItemType, recipe);
             }
+        }
     }
 }
 
@@ -175,17 +195,25 @@ void ItemSourceMgr::LoadVendors()
     {
         VendorItemData const* sold = sObjectMgr->GetNpcVendorItemList(entry);
         if (!sold)
+        {
             continue;
+        }
 
         for (VendorItem const* item : sold->m_items)
         {
             if (item->ExtendedCost || !sObjectMgr->GetItemTemplate(item->item))
+            {
                 continue;
+            }
 
             if (item->maxcount)
+            {
                 _smallStocks.insert(item->item);
+            }
             else
+            {
                 _vendors[item->item].push_back(entry);
+            }
         }
     }
 }
@@ -203,13 +231,21 @@ void ItemSourceMgr::LoadDrops()
     };
     std::unordered_set<uint32> creatures;
     for (auto const& [spawnId, spawn] : sObjectMgr->GetAllCreatureData())
+    {
         if (isOutside(spawn))
+        {
             creatures.insert(spawn.id);
+        }
+    }
 
     std::unordered_set<uint32> objects;
     for (auto const& [spawnId, spawn] : sObjectMgr->GetAllGOData())
+    {
         if (isOutside(spawn))
+        {
             objects.insert(spawn.id);
+        }
+    }
 
     auto const add = [this](ObjectGuid guid, int32 entry, LootType type, uint32 skillId)
     {
@@ -219,7 +255,9 @@ void ItemSourceMgr::LoadDrops()
                         ItemTemplate const* proto = chance > MIN_CHANCE ? sObjectMgr->GetItemTemplate(itemId) : nullptr;
                         // An item of a quest only drops for who has the quest.
                         if (IsGood(proto) && proto->Class != ITEM_CLASS_QUEST)
+                        {
                             _drops[itemId].push_back({entry, skillId});
+                        }
                     });
     };
 
@@ -227,12 +265,16 @@ void ItemSourceMgr::LoadDrops()
     {
         CreatureTemplate const* creature = sObjectMgr->GetCreatureTemplate(entry);
         if (!creature)
+        {
             continue;
+        }
 
         ObjectGuid const guid = ObjectGuid::Create<HighGuid::Unit>(entry, uint32(1));
         add(guid, int32(entry), LOOT_CORPSE, 0);
         if (creature->SkinLootId)
+        {
             add(guid, int32(entry), LOOT_SKINNING, creature->GetRequiredLootSkill());
+        }
     }
 
     for (uint32 const entry : objects)
@@ -250,17 +292,27 @@ void ItemSourceMgr::LoadQuests()
     for (auto const& [questId, quest] : sObjectMgr->GetQuestTemplates())
     {
         if (!quest->IsRepeatable())
+        {
             continue;
+        }
 
         std::unordered_set<uint32> rewards;
         for (uint32 i = 0; i < quest->GetRewChoiceItemsCount(); ++i)
+        {
             rewards.insert(quest->RewardChoiceItemId[i]);
+        }
 
         for (uint32 i = 0; i < quest->GetRewItemsCount(); ++i)
+        {
             rewards.insert(quest->RewardItemId[i]);
+        }
 
         for (uint32 const itemId : rewards)
+        {
             if (IsGood(sObjectMgr->GetItemTemplate(itemId)))
+            {
                 _rewardQuests[itemId].push_back(questId);
+            }
+        }
     }
 }

@@ -68,14 +68,18 @@ bool SayTo(PlayerbotAI* botAI, BroadcastHelper::ToChannel channel, std::string c
             return botAI->SayToChannel(message, ChatChannelId::GUILD_RECRUITMENT);
         case TO_SAY_CITY:
             if (!botAI->GetBot()->HasPlayerFlag(PLAYER_FLAGS_RESTING))
+            {
                 return false;
+            }
 
             [[fallthrough]];
         case TO_SAY:
             return botAI->HasPlayerNearby(sWorld->getFloatConfig(CONFIG_LISTEN_RANGE_SAY)) && botAI->Say(message);
         case TO_YELL_CITY:
             if (!botAI->GetBot()->HasPlayerFlag(PLAYER_FLAGS_RESTING))
+            {
                 return false;
+            }
 
             [[fallthrough]];
         case TO_YELL:
@@ -93,7 +97,9 @@ uint8 BroadcastHelper::GetLocale()
     uint8 locale = sWorld->GetDefaultDbcLocale();
     // -- In case we're using auto detect on config file^M
     if (locale >= TOTAL_LOCALES)
+    {
         locale = LocaleConstant::LOCALE_enUS;
+    }
     return locale;
 }
 
@@ -107,7 +113,9 @@ bool BroadcastHelper::BroadcastToChannelWithGlobalChance(PlayerbotAI* botAI, std
                                                          std::list<std::pair<ToChannel, uint32>> toChannels)
 {
     if (!sPlayerbotAIConfig.EnableBroadcasts)
+    {
         return false;
+    }
     if (message.empty())
     {
         return false;
@@ -116,19 +124,29 @@ bool BroadcastHelper::BroadcastToChannelWithGlobalChance(PlayerbotAI* botAI, std
     // The channels that win their roll. The first one of them that the bot can use gets the message.
     std::vector<ToChannel> channels;
     for (auto const& [channel, chance] : toChannels)
+    {
         if (urand(1, 100) <= chance && urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= GetGlobalChance(channel))
+        {
             channels.push_back(channel);
+        }
+    }
 
     if (channels.empty())
+    {
         return false;
+    }
 
     // Only there the bot knows at once whether a channel exists, see PlayerbotAI::SayToChannel.
     botAI->RunInWorldThread(
         [message, channels](Player* bot)
         {
             for (ToChannel channel : channels)
+            {
                 if (SayTo(GET_PLAYERBOT_AI(bot), channel, message))
+                {
                     return;
+                }
+            }
         });
     return true;
 }
@@ -136,7 +154,9 @@ bool BroadcastHelper::BroadcastToChannelWithGlobalChance(PlayerbotAI* botAI, std
 bool BroadcastHelper::BroadcastLootingItem(PlayerbotAI* botAI, Player* bot, ItemTemplate const* proto)
 {
     if (!sPlayerbotAIConfig.EnableBroadcasts)
+    {
         return false;
+    }
     std::map<std::string, std::string> placeholders;
     // With the name of its suffix, "of the Bear".
     Item const* item = proto->RandomProperty || proto->RandomSuffix ? bot->GetItemByEntry(proto->ItemId) : nullptr;
@@ -227,7 +247,9 @@ bool BroadcastHelper::BroadcastLootingItem(PlayerbotAI* botAI, Player* bot, Item
 bool BroadcastHelper::BroadcastQuestAccepted(PlayerbotAI* botAI, Player* bot, Quest const* quest)
 {
     if (!sPlayerbotAIConfig.EnableBroadcasts)
+    {
         return false;
+    }
     if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceQuestAccepted)
     {
         std::map<std::string, std::string> placeholders;
@@ -254,7 +276,9 @@ bool BroadcastHelper::BroadcastQuestUpdateAddKill(PlayerbotAI* botAI, Player* bo
                                                   uint32 availableCount, uint32 requiredCount, std::string obectiveName)
 {
     if (!sPlayerbotAIConfig.EnableBroadcasts)
+    {
         return false;
+    }
     std::map<std::string, std::string> placeholders;
     AreaTableEntry const* current_area = botAI->GetCurrentArea();
     AreaTableEntry const* current_zone = botAI->GetCurrentZone();
@@ -299,7 +323,9 @@ bool BroadcastHelper::BroadcastQuestUpdateAddItem(PlayerbotAI* botAI, Player* bo
                                                   ItemTemplate const* proto)
 {
     if (!sPlayerbotAIConfig.EnableBroadcasts)
+    {
         return false;
+    }
     std::map<std::string, std::string> placeholders;
     AreaTableEntry const* current_area = botAI->GetCurrentArea();
     AreaTableEntry const* current_zone = botAI->GetCurrentZone();
@@ -343,7 +369,9 @@ bool BroadcastHelper::BroadcastQuestUpdateAddItem(PlayerbotAI* botAI, Player* bo
 bool BroadcastHelper::BroadcastQuestUpdateFailedTimer(PlayerbotAI* botAI, Player* bot, Quest const* quest)
 {
     if (!sPlayerbotAIConfig.EnableBroadcasts)
+    {
         return false;
+    }
     if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <=
         sPlayerbotAIConfig.BroadcastChanceQuestUpdateFailedTimer)
     {
@@ -370,7 +398,9 @@ bool BroadcastHelper::BroadcastQuestUpdateFailedTimer(PlayerbotAI* botAI, Player
 bool BroadcastHelper::BroadcastQuestUpdateComplete(PlayerbotAI* botAI, Player* bot, Quest const* quest)
 {
     if (!sPlayerbotAIConfig.EnableBroadcasts)
+    {
         return false;
+    }
     if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceQuestUpdateComplete)
     {
         std::map<std::string, std::string> placeholders;
@@ -396,7 +426,9 @@ bool BroadcastHelper::BroadcastQuestUpdateComplete(PlayerbotAI* botAI, Player* b
 bool BroadcastHelper::BroadcastQuestTurnedIn(PlayerbotAI* botAI, Player* bot, Quest const* quest)
 {
     if (!sPlayerbotAIConfig.EnableBroadcasts)
+    {
         return false;
+    }
     if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceQuestTurnedIn)
     {
         std::map<std::string, std::string> placeholders;
@@ -422,7 +454,9 @@ bool BroadcastHelper::BroadcastQuestTurnedIn(PlayerbotAI* botAI, Player* bot, Qu
 bool BroadcastHelper::BroadcastCreatureKill(PlayerbotAI* botAI, Player* bot, Creature* creature)
 {
     if (!sPlayerbotAIConfig.EnableBroadcasts)
+    {
         return false;
+    }
     std::map<std::string, std::string> placeholders;
     placeholders["%victim_name"] = creature->GetName();
     AreaTableEntry const* current_area = botAI->GetCurrentArea();
@@ -517,10 +551,14 @@ bool BroadcastHelper::BroadcastCreatureKill(PlayerbotAI* botAI, Player* bot, Cre
 bool BroadcastHelper::BroadcastPlayerKill(PlayerbotAI* botAI, Player* bot, Player* victim)
 {
     if (!sPlayerbotAIConfig.EnableBroadcasts)
+    {
         return false;
+    }
 
     if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) > sPlayerbotAIConfig.BroadcastChanceKillPlayer)
+    {
         return false;
+    }
 
     PlayerbotTextMgr& texts = PlayerbotTextMgr::instance();
     AreaTableEntry const* area = botAI->GetCurrentArea();
@@ -544,7 +582,9 @@ bool BroadcastHelper::BroadcastPlayerKill(PlayerbotAI* botAI, Player* bot, Playe
 bool BroadcastHelper::BroadcastLevelup(PlayerbotAI* botAI, Player* bot)
 {
     if (!sPlayerbotAIConfig.EnableBroadcasts)
+    {
         return false;
+    }
     uint32 level = bot->GetLevel();
 
     std::map<std::string, std::string> placeholders;
@@ -586,7 +626,9 @@ bool BroadcastHelper::BroadcastLevelup(PlayerbotAI* botAI, Player* bot)
 bool BroadcastHelper::BroadcastGuildMemberPromotion(PlayerbotAI* botAI, Player* /* bot */, Player* player)
 {
     if (!sPlayerbotAIConfig.EnableBroadcasts)
+    {
         return false;
+    }
     if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceGuildManagement)
     {
         std::map<std::string, std::string> placeholders;
@@ -604,7 +646,9 @@ bool BroadcastHelper::BroadcastGuildMemberPromotion(PlayerbotAI* botAI, Player* 
 bool BroadcastHelper::BroadcastGuildMemberDemotion(PlayerbotAI* botAI, Player* /* bot */, Player* player)
 {
     if (!sPlayerbotAIConfig.EnableBroadcasts)
+    {
         return false;
+    }
     if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceGuildManagement)
     {
         std::map<std::string, std::string> placeholders;
@@ -623,7 +667,9 @@ bool BroadcastHelper::BroadcastGuildGroupOrRaidInvite(PlayerbotAI* botAI, Player
                                                       Group* group)
 {
     if (!sPlayerbotAIConfig.EnableBroadcasts)
+    {
         return false;
+    }
     std::map<std::string, std::string> placeholders;
     placeholders["%name"] = player->GetName();
     AreaTableEntry const* current_area = botAI->GetCurrentArea();
@@ -671,7 +717,9 @@ bool BroadcastHelper::BroadcastSuggestInstance(PlayerbotAI* botAI, std::vector<s
                                                Player* bot)
 {
     if (!sPlayerbotAIConfig.EnableBroadcasts)
+    {
         return false;
+    }
     if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceSuggestInstance)
     {
         std::map<std::string, std::string> placeholders;
@@ -702,7 +750,9 @@ bool BroadcastHelper::BroadcastSuggestInstance(PlayerbotAI* botAI, std::vector<s
 bool BroadcastHelper::BroadcastSuggestQuest(PlayerbotAI* botAI, std::vector<uint32>& quests, Player* bot)
 {
     if (!sPlayerbotAIConfig.EnableBroadcasts)
+    {
         return false;
+    }
     if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceSuggestQuest)
     {
         int index = rand() % quests.size();
@@ -733,7 +783,9 @@ bool BroadcastHelper::BroadcastSuggestQuest(PlayerbotAI* botAI, std::vector<uint
 bool BroadcastHelper::BroadcastSuggestGrindMaterials(PlayerbotAI* botAI, std::string item, Player* bot)
 {
     if (!sPlayerbotAIConfig.EnableBroadcasts)
+    {
         return false;
+    }
     if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceSuggestGrindMaterials)
     {
         std::map<std::string, std::string> placeholders;
@@ -762,7 +814,9 @@ bool BroadcastHelper::BroadcastSuggestGrindReputation(PlayerbotAI* botAI, std::v
                                                       std::vector<std::string> allowedFactions, Player* bot)
 {
     if (!sPlayerbotAIConfig.EnableBroadcasts)
+    {
         return false;
+    }
     if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <=
         sPlayerbotAIConfig.BroadcastChanceSuggestGrindReputation)
     {
@@ -799,7 +853,9 @@ bool BroadcastHelper::BroadcastSuggestSell(PlayerbotAI* botAI, ItemTemplate cons
                                            Player* bot)
 {
     if (!sPlayerbotAIConfig.EnableBroadcasts)
+    {
         return false;
+    }
     if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceSuggestSell)
     {
         std::map<std::string, std::string> placeholders;
@@ -823,7 +879,9 @@ bool BroadcastHelper::BroadcastSuggestSell(PlayerbotAI* botAI, ItemTemplate cons
 bool BroadcastHelper::BroadcastSuggestSomething(PlayerbotAI* botAI, Player* bot)
 {
     if (!sPlayerbotAIConfig.EnableBroadcasts)
+    {
         return false;
+    }
     if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceSuggestSomething)
     {
         std::map<std::string, std::string> placeholders;
@@ -850,7 +908,9 @@ bool BroadcastHelper::BroadcastSuggestSomething(PlayerbotAI* botAI, Player* bot)
 bool BroadcastHelper::BroadcastSuggestSomethingToxic(PlayerbotAI* botAI, Player* bot)
 {
     if (!sPlayerbotAIConfig.EnableBroadcasts)
+    {
         return false;
+    }
     if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceSuggestSomethingToxic)
     {
         // items
@@ -884,7 +944,9 @@ bool BroadcastHelper::BroadcastSuggestSomethingToxic(PlayerbotAI* botAI, Player*
 bool BroadcastHelper::BroadcastSuggestToxicLinks(PlayerbotAI* botAI, Player* bot)
 {
     if (!sPlayerbotAIConfig.EnableBroadcasts)
+    {
         return false;
+    }
     if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceSuggestToxicLinks)
     {
         // quests
@@ -893,11 +955,15 @@ bool BroadcastHelper::BroadcastSuggestToxicLinks(PlayerbotAI* botAI, Player* bot
         {
             uint32 questId = bot->GetQuestSlotQuestId(slot);
             if (!questId)
+            {
                 continue;
+            }
 
             QuestStatus status = bot->GetQuestStatus(questId);
             if (status == QUEST_STATUS_INCOMPLETE || status == QUEST_STATUS_NONE)
+            {
                 incompleteQuests.push_back(questId);
+            }
         }
 
         // items
@@ -945,7 +1011,9 @@ bool BroadcastHelper::BroadcastSuggestToxicLinks(PlayerbotAI* botAI, Player* bot
 bool BroadcastHelper::BroadcastSuggestThunderfury(PlayerbotAI* botAI, Player* bot)
 {
     if (!sPlayerbotAIConfig.EnableBroadcasts)
+    {
         return false;
+    }
     if (urand(1, sPlayerbotAIConfig.BroadcastChanceMaxValue) <= sPlayerbotAIConfig.BroadcastChanceSuggestThunderfury)
     {
         std::map<std::string, std::string> placeholders;

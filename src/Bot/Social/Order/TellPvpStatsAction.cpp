@@ -35,21 +35,29 @@ inline char const* BracketName(uint8 slot)
 bool TellPvpStatsAction::Execute(Event event)
 {
     if (!bot)
+    {
         return false;
+    }
 
     // Prefer the actual chat sender (whisper / say / etc.) if available.
     Player* requester = nullptr;
 
     if (Unit* owner = event.getOwner())
+    {
         requester = owner->ToPlayer();
+    }
 
     // Fallback to master if event owner is not available.
     if (!requester)
+    {
         requester = GetMaster();
+    }
 
     // If we still do not have a valid player to answer to, bail out.
     if (!requester)
+    {
         return false;
+    }
 
     // PVP currencies
     std::map<std::string, std::string> currencyPlaceholders;
@@ -67,7 +75,9 @@ bool TellPvpStatsAction::Execute(Event event)
     {
         uint32 const teamId = bot->GetArenaTeamId(slot);
         if (!teamId)
+        {
             continue;
+        }
 
         if (ArenaTeam* team = sArenaTeamMgr->GetArenaTeamById(teamId))
         {

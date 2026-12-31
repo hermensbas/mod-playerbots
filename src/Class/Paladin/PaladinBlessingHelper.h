@@ -52,14 +52,18 @@ inline AuraType statAuraTypeFor(BaseBlessingCategory cat)
 inline int32 GetAuraStrength(Aura const* aura, AuraType auraType)
 {
     if (!aura)
+    {
         return 0;
+    }
 
     int32 amount = 0;
     for (uint8 effect = 0; effect < MAX_SPELL_EFFECTS; ++effect)
     {
         AuraEffect* auraEffect = aura->GetEffect(effect);
         if (!auraEffect || auraEffect->GetAuraType() != auraType)
+        {
             continue;
+        }
 
         amount = std::max(amount, auraEffect->GetAmount());
     }
@@ -70,42 +74,60 @@ inline int32 GetAuraStrength(Aura const* aura, AuraType auraType)
 inline int32 GetBlessingCastStrength(Player* caster, BlessingType type, uint32 spellId)
 {
     if (!caster || !spellId)
+    {
         return 0;
+    }
 
     BaseBlessingCategory category = BaseBlessingOf(type);
     if (category != BASE_MIGHT && category != BASE_WISDOM)
+    {
         return 0;
+    }
 
     SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
     if (!spellInfo)
+    {
         return 0;
+    }
 
     AuraType auraType = category == BASE_MIGHT ? SPELL_AURA_MOD_ATTACK_POWER : SPELL_AURA_MOD_POWER_REGEN;
     int32 amount = 0;
     for (uint8 effect = 0; effect < MAX_SPELL_EFFECTS; ++effect)
     {
         if (spellInfo->Effects[effect].ApplyAuraName != auraType)
+        {
             continue;
+        }
 
         amount = std::max(amount, spellInfo->Effects[effect].BasePoints + 1);
     }
 
     if (amount <= 0)
+    {
         return 0;
+    }
 
     switch (category)
     {
         case BASE_MIGHT:
             if (caster->HasAura(SPELL_IMPROVED_MIGHT_R2))
+            {
                 return amount * 125 / 100;
+            }
             if (caster->HasAura(SPELL_IMPROVED_MIGHT_R1))
+            {
                 return amount * 112 / 100;
+            }
             break;
         case BASE_WISDOM:
             if (caster->HasAura(SPELL_IMPROVED_WISDOM_R2))
+            {
                 return amount * 120 / 100;
+            }
             if (caster->HasAura(SPELL_IMPROVED_WISDOM_R1))
+            {
                 return amount * 110 / 100;
+            }
             break;
         default:
             break;
@@ -121,10 +143,14 @@ inline int32 GetBlessingCastStrength(Player* caster, BlessingType type, uint32 s
 inline int32 HighestKnownBlessingStrength(Player* paladin, BaseBlessingCategory category)
 {
     if (category != BASE_MIGHT && category != BASE_WISDOM)
+    {
         return 0;
+    }
     std::optional<uint32> const id = HighestKnownBlessingRank(paladin, category, false);
     if (!id)
+    {
         return 0;
+    }
     BlessingType const type = category == BASE_MIGHT ? BLESSING_MIGHT_SINGLE : BLESSING_WISDOM_SINGLE;
     return GetBlessingCastStrength(paladin, type, *id);
 }
@@ -151,21 +177,29 @@ inline std::vector<MemberBlessing> scanBlessingAuras(Unit* member, std::unordere
 {
     std::vector<MemberBlessing> result;
     if (!member)
+    {
         return result;
+    }
 
     for (auto const& pair : member->GetAppliedAuras())
     {
         AuraApplication const* app = pair.second;
         if (!app)
+        {
             continue;
+        }
 
         Aura* aura = app->GetBase();
         if (!aura)
+        {
             continue;
+        }
 
         BaseBlessingCategory cat = CategoryOfSpell(aura->GetId());
         if (cat == BASE_NONE)
+        {
             continue;
+        }
 
         int32 const strength =
             (cat == BASE_MIGHT || cat == BASE_WISDOM) ? GetAuraStrength(aura, statAuraTypeFor(cat)) : 0;
@@ -194,14 +228,20 @@ inline bool IsCoveredByMe(PlayerbotAI* botAI, Unit* member, BaseBlessingCategory
 {
     auto it = coverage.find(member->GetGUID());
     if (it == coverage.end())
+    {
         return false;
+    }
 
     ObjectGuid const botGuid = botAI->GetBot()->GetGUID();
     uint32 const refreshMs = sPlayerbotAIConfig.BlessingRefreshThresholdSeconds * IN_MILLISECONDS;
     for (auto const& blessing : it->second)
+    {
         if (blessing.category == cat && blessing.caster == botGuid)
+        {
             return blessing.duration < 0 ||
                    !botAI->forceRebuff.BuffBelowRefreshTarget(blessing.duration, blessing.maxDuration, refreshMs);
+        }
+    }
 
     return false;
 }
@@ -211,11 +251,17 @@ inline bool HasHumanBlessing(Unit* member, BaseBlessingCategory cat, CoverageMap
 {
     auto it = coverage.find(member->GetGUID());
     if (it == coverage.end())
+    {
         return false;
+    }
 
     for (auto const& blessing : it->second)
+    {
         if (blessing.category == cat && blessing.isHumanPaladinCaster)
+        {
             return true;
+        }
+    }
 
     return false;
 }
@@ -224,11 +270,17 @@ inline bool HasStrongerBlessing(Unit* member, BaseBlessingCategory cat, int32 my
 {
     auto it = coverage.find(member->GetGUID());
     if (it == coverage.end())
+    {
         return false;
+    }
 
     for (auto const& blessing : it->second)
+    {
         if (blessing.category == cat && blessing.strength > myStrength)
+        {
             return true;
+        }
+    }
 
     return false;
 }

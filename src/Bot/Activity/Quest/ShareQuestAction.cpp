@@ -13,16 +13,22 @@ bool ShareQuestAction::Execute(Event event)
 {
     std::string const link = event.getParam();
     if (!GetMaster())
+    {
         return false;
+    }
 
     PlayerbotChatHandler handler(GetMaster());
     uint32 entry = handler.extractQuestId(link);
     if (!entry)
+    {
         return false;
+    }
 
     Quest const* quest = sObjectMgr->GetQuestTemplate(entry);
     if (!quest)
+    {
         return false;
+    }
 
     // remove all quest entries for 'entry' from quest log
     for (uint8 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
@@ -52,7 +58,9 @@ bool AutoShareQuestAction::Execute(Event /*event*/)
         Quest const* quest = sObjectMgr->GetQuestTemplate(logQuest);
 
         if (!quest)
+        {
             continue;
+        }
 
         bool partyNeedsQuest = false;
 
@@ -61,33 +69,51 @@ bool AutoShareQuestAction::Execute(Event /*event*/)
             Player* player = itr->GetSource();
 
             if (!player || player == bot || !player->IsInWorld() || !botAI->IsSafe(player))  // skip self
+            {
                 continue;
+            }
 
             if (bot->GetDistance(player) > 10)
+            {
                 continue;
+            }
 
             if (!player->SatisfyQuestStatus(quest, false))
+            {
                 continue;
+            }
 
             if (player->GetQuestStatus(logQuest) == QUEST_STATUS_COMPLETE)
+            {
                 continue;
+            }
 
             if (!player->CanTakeQuest(quest, false))
+            {
                 continue;
+            }
 
             if (!player->SatisfyQuestLog(false))
+            {
                 continue;
+            }
 
             if (player->GetDivider())
+            {
                 continue;
+            }
 
             // A bot accepts it like a player does ("quest details").
             if (!GET_PLAYERBOT_AI(player) || PAI_VALUE(uint8, "free quest log slots") < 15 || !urand(0, 5))
+            {
                 partyNeedsQuest = true;
+            }
         }
 
         if (!partyNeedsQuest)
+        {
             continue;
+        }
 
         // Members of the group can be on other maps.
         WorldPacket* pushQuest = new WorldPacket(CMSG_PUSHQUESTTOPARTY, 4);

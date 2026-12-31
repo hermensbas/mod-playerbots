@@ -45,26 +45,36 @@ std::map<uint8, uint32> BisListMgr::GetBisFor(uint16 autoGearScoreLimit, uint8 c
 {
     auto ilvlIt = _bis.find(autoGearScoreLimit);
     if (ilvlIt == _bis.end())
+    {
         return {};
+    }
 
     auto comboIt = ilvlIt->second.find(MakeKey(cls, tab));
     if (comboIt == ilvlIt->second.end())
+    {
         return {};
+    }
 
     std::map<uint8, uint32> result;
 
     // Base: faction=0 (Both).
     auto bothIt = comboIt->second.find(0);
     if (bothIt != comboIt->second.end())
+    {
         result = bothIt->second;
+    }
 
     // Faction-specific overrides Both.
     if (faction == 1 || faction == 2)
     {
         auto facIt = comboIt->second.find(faction);
         if (facIt != comboIt->second.end())
+        {
             for (auto const& kv : facIt->second)
+            {
                 result[kv.first] = kv.second;
+            }
+        }
     }
 
     return result;
@@ -80,13 +90,19 @@ std::map<uint8, uint32> BisListMgr::GetBisForNearest(uint16 requestedIlvl, uint1
         if (!result.empty())
         {
             if (outResolved)
+            {
                 *outResolved = try_ilvl;
+            }
             return result;
         }
         if (try_ilvl == 0)
+        {
             break;
+        }
     }
     if (outResolved)
+    {
         *outResolved = 0;
+    }
     return {};
 }

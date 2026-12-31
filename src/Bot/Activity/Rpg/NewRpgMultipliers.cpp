@@ -16,12 +16,16 @@ bool NeedsRest(PlayerbotAI* botAI, Player* bot)
 {
     // Under water the bot must be able to come up for air, and in the air to land.
     if (bot->IsInCombat() || bot->IsInFlight() || bot->isSwimming() || bot->IsUnderWater() || botAI->IsAirborne())
+    {
         return false;
+    }
 
     uint32 const minMana =
         botAI->HasCheat(BotCheatMask::food) ? sPlayerbotAIConfig.HighMana : sPlayerbotAIConfig.MediumMana;
     if (NewRpgHelpers::IsWeak(bot, minMana))
+    {
         return true;
+    }
 
     // From cmangos ("can move around"): it also waits for the members of its group.
     AiObjectContext* context = botAI->GetAiObjectContext();
@@ -32,15 +36,21 @@ bool NeedsRest(PlayerbotAI* botAI, Player* bot)
 float NewRpgRestMultiplier::GetValue(Action* action)
 {
     if (!action)
+    {
         return 1.0f;
+    }
 
     if (!bot->IsInCombat() && (NewRpgHelpers::IsWeakSwimmer(bot) || NewRpgHelpers::IsWeakDiver(botAI)))
+    {
         return action->getName() == "attack anything" ? 0.0f : 1.0f;
+    }
 
     // From cmangos ("can move around"): no walk while a trade is open. The bot of a player keeps up with the player: it
     // mounts with a small wound too.
     if (!bot->GetTradeData() && (NewRpgHelpers::IsLedByPlayer(botAI) || !NeedsRest(botAI, bot)))
+    {
         return 1.0f;
+    }
 
     // The status update does not move the bot, and it ends a status that takes too long.
     std::string const name = action->getName();
@@ -53,7 +63,9 @@ float NewRpgRestMultiplier::GetValue(Action* action)
 float NewRpgQuestGiverMultiplier::GetValue(Action* action)
 {
     if (!action || action->getName() != "attack anything")
+    {
         return 1.0f;
+    }
 
     switch (botAI->rpgInfo.GetStatus())
     {

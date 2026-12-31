@@ -72,7 +72,9 @@ public:
     float getFirstRelevance()
     {
         if (this->handlers.size() > 0)
+        {
             return this->handlers[0].getRelevance();
+        }
 
         return -1;
     }

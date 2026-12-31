@@ -19,7 +19,9 @@ bool CanUseStoneOrOil(Player const* bot)
 {
     if (bot->IsInCombat() || bot->IsMounted() || bot->GetVehicle() || bot->InArena() ||
         bot->HasUnitState(UNIT_STATE_CASTING))
+    {
         return false;
+    }
 
     // As CanUseItemInShapeshiftForm in the core: not as a cat or a bear, but a stance is fine.
     SpellShapeshiftFormEntry const* form = sSpellShapeshiftFormStore.LookupEntry(bot->GetShapeshiftForm());
@@ -38,11 +40,15 @@ bool IsAllowedOnWeapon(Item const* item, Item const* weapon)
 {
     SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(item->GetTemplate()->Spells[0].SpellId);
     if (!spellInfo)
+    {
         return false;
+    }
 
     ItemTemplate const* proto = weapon->GetTemplate();
     if (spellInfo->MaxLevel && proto->ItemLevel > spellInfo->MaxLevel)
+    {
         return false;
+    }
 
     uint32 const level = proto->RequiredLevel ? proto->RequiredLevel : proto->ItemLevel;
     return level >= spellInfo->BaseLevel || spellInfo->HasAttribute(SPELL_ATTR2_ALLOW_LOW_LEVEL_BUFF);
@@ -52,10 +58,14 @@ void UseOnWeapon(PlayerbotAI* botAI, Item* item, uint8 slot)
 {
     Player* bot = botAI->GetBot();
     if (bot->HasStealthAura())
+    {
         bot->RemoveAurasByType(SPELL_AURA_MOD_STEALTH);
+    }
 
     if (bot->getStandState() != UNIT_STAND_STATE_STAND)
+    {
         bot->SetStandState(UNIT_STAND_STATE_STAND);
+    }
 
     // As in cmangos: moving breaks the cast.
     bot->StopMoving();
@@ -72,7 +82,9 @@ ImbueWithStoneAction::ImbueWithStoneAction(PlayerbotAI* botAI) : Action(botAI, "
 bool ImbueWithStoneAction::Execute(Event /*event*/)
 {
     if (!CanUseStoneOrOil(bot))
+    {
         return false;
+    }
 
     // One weapon for each turn, as in cmangos: the core refuses a second cast during the first one.
     for (uint8 slot : {EQUIPMENT_SLOT_MAINHAND, EQUIPMENT_SLOT_OFFHAND})
@@ -95,12 +107,16 @@ ImbueWithOilAction::ImbueWithOilAction(PlayerbotAI* botAI) : Action(botAI, "appl
 bool ImbueWithOilAction::Execute(Event /*event*/)
 {
     if (!CanUseStoneOrOil(bot))
+    {
         return false;
+    }
 
     Item* weapon = GetWeaponWithoutImbue(bot, EQUIPMENT_SLOT_MAINHAND);
     Item* oil = botAI->FindOilFor(weapon);
     if (!oil || !IsAllowedOnWeapon(oil, weapon))
+    {
         return false;
+    }
 
     UseOnWeapon(botAI, oil, EQUIPMENT_SLOT_MAINHAND);
     return true;

@@ -36,7 +36,9 @@ uint32 GetSoulstoneCount(Player* bot)
 {
     uint32 count = 0;
     for (uint32 id : soulstoneItemIds)
+    {
         count += bot->GetItemCount(id, false);  // false = only bags
+    }
     return count;
 }
 
@@ -97,7 +99,9 @@ bool SoulstoneTrigger::IsActive()
     {
         uint32 const spellId = stone->GetTemplate()->Spells[0].SpellId;
         if (spellId && !bot->GetSpellHistory()->HasCooldown(spellId, stone->GetEntry()))
+        {
             return true;
+        }
     }
 
     return false;
@@ -140,7 +144,9 @@ bool DemonicEmpowermentTrigger::IsActive()
 {
     Pet* pet = bot->GetPet();
     if (!pet)
+    {
         return false;
+    }
     return !botAI->HasAura("demonic empowerment", pet);
 }
 
@@ -166,13 +172,17 @@ bool InfernoTrigger::IsActive()
     constexpr uint32 NPC_FELGUARD = 17252;
     if (!bot->HasSpell(SPELL_INFERNO) || bot->GetSpellHistory()->HasCooldown(SPELL_INFERNO) ||
         !bot->HasItemCount(ITEM_INFERNAL_STONE))
+    {
         return false;
+    }
 
     // The Felguard is the better demon.
     Pet* pet = bot->GetPet();
     Unit* target = AI_VALUE(Unit*, "current target");
     if (!target || (pet && pet->GetEntry() == NPC_FELGUARD))
+    {
         return false;
+    }
 
     constexpr float RANGE = 10.0f;
     constexpr uint32 MIN_ENEMIES = 4;
@@ -188,15 +198,23 @@ bool LifeTapTrigger::IsActive()
     // a fight, as in cmangos.
     if ((!bot->GetGroup() || bot->InBattleground()) &&
         (!bot->IsInCombat() || AI_VALUE2(uint8, "mana", "self target") > sPlayerbotAIConfig.LowMana))
+    {
         return false;
+    }
 
     if (AI_VALUE2(uint8, "health", "self target") <= sPlayerbotAIConfig.LowHealth)
+    {
         return false;
+    }
 
     if (!AI_VALUE2(bool, "has mana", "self target"))
+    {
         return false;
+    }
     if (AI_VALUE2(uint8, "mana", "self target") >= 85)
+    {
         return false;
+    }
 
     return true;
 }
@@ -207,7 +225,9 @@ bool LifeTapGlyphBuffTrigger::IsActive()
     // The buff is not worth the health of a bot without a healer.
     if ((!bot->GetGroup() || bot->InBattleground()) &&
         AI_VALUE2(uint8, "health", "self target") < sPlayerbotAIConfig.AlmostFullHealth)
+    {
         return false;
+    }
 
     constexpr uint32 SPELL_LIFE_TAP_GLYPH = 63320;
     return bot->HasAura(SPELL_LIFE_TAP_GLYPH) && BuffTrigger::IsActive();
@@ -243,7 +263,9 @@ bool CurseOfTheElementsTrigger::IsActive()
 {
     Unit* target = GetTarget();
     if (!target || !target->IsAlive() || !target->IsInWorld() || HasMoreMagicDamage(target))
+    {
         return false;
+    }
 
     // It costs a turn, so not on an enemy that dies soon.
     return BuffTrigger::IsActive() && LivesLongEnough(botAI, target, 15.0f);
@@ -254,7 +276,9 @@ bool CurseOfWeaknessTrigger::IsActive()
 {
     Unit* target = GetTarget();
     if (!target || !target->IsAlive() || !target->IsInWorld())
+    {
         return false;
+    }
     // List of all spell IDs for Curse of Weakness, Demoralizing Roar, Demoralizing Shout, and Vindication
     static const uint32 CurseOfWeaknessExclusiveDebuffs[] = {// Curse of Weakness
                                                              702, 1108, 6205, 7646, 11707, 11708, 27224, 30909, 50511,
@@ -269,7 +293,9 @@ bool CurseOfWeaknessTrigger::IsActive()
     for (uint32 spellId : CurseOfWeaknessExclusiveDebuffs)
     {
         if (target->HasAura(spellId))
+        {
             return false;
+        }
     }
     // Use default BuffTrigger logic for the rest (only trigger if debuff is missing or expiring)
     return BuffTrigger::IsActive();
@@ -312,11 +338,15 @@ bool WrongPetTrigger::IsActive()
     // Step 2: If not exactly one pet strategy is enabled, we should not trigger.
     //         This prevents ambiguous or conflicting situations.
     if (enabledCount != 1)
+    {
         return false;
+    }
 
     // Step 3: If there is no pet, do not trigger.
     if (!pet)
+    {
         return false;
+    }
 
     // Step 4: At this point, we know only one pet strategy is enabled.
     //         We check if the currently summoned pet matches the enabled strategy.
@@ -326,17 +356,23 @@ bool WrongPetTrigger::IsActive()
         CreatureTemplate const* ct = pet->GetCreatureTemplate();
         // Check if the pet's NPC entry matches the expected one for the enabled strategy
         if (ct && ct->Entry == enabledPet->npcEntry)
+        {
             correctPet = true;
+        }
     }
 
     // Step 5: If the correct pet is already summoned, the trigger should not activate.
     if (correctPet)
+    {
         return false;
+    }
 
     // Step 6: Finally, check if the bot actually knows the spell to summon the desired pet.
     //         If so, the trigger is active (bot should summon the correct pet).
     if (bot->HasSpell(enabledPet->spellId))
+    {
         return true;
+    }
 
     // Step 7: If we get here, the bot doesn't know the spell required to support the active pet strategy
     return false;
@@ -361,7 +397,9 @@ bool RainOfFireChannelCheckTrigger::IsActive()
     {
         // Only trigger if the spell being channeled is Rain of Fire
         if (RAIN_OF_FIRE_SPELL_IDS.count(spell->m_spellInfo->Id))
+        {
             return !HasEnoughAoeTargets(botAI, bot->GetPosition(), sPlayerbotAIConfig.SightDistance, minEnemies);
+        }
     }
 
     // Not channeling Rain of Fire
@@ -374,16 +412,24 @@ bool FearPvpTrigger::IsActive()
     Unit* target = AI_VALUE(Unit*, "current target");
     if (!target || !target->IsPlayer() || target->GetTarget() != bot->GetGUID() ||
         !target->IsWithinCombatRange(bot, 10.0f) || target->GetDiminishing(DIMINISHING_FEAR) >= DIMINISHING_LEVEL_3)
+    {
         return false;
+    }
 
     if (AI_VALUE2(uint8, "health", "self target") > sPlayerbotAIConfig.LowHealth &&
         PlayerbotAI::IsRanged(target->ToPlayer()))
+    {
         return false;
+    }
 
     // The warlock can hold only one enemy in fear.
     for (ObjectGuid const guid : AI_VALUE(GuidVector, "attackers"))
+    {
         if (Unit* attacker = botAI->GetUnit(guid); attacker && botAI->HasAura("fear", attacker, false, true))
+        {
             return false;
+        }
+    }
 
     return true;
 }

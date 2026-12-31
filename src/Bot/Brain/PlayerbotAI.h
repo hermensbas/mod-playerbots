@@ -416,7 +416,9 @@ public:
     bool CanStillWait(uint32 maxTime)
     {
         if (!waitsSince)
+        {
             waitsSince = getMSTime();
+        }
 
         return GetMSTimeDiffToNow(waitsSince) < maxTime;
     }

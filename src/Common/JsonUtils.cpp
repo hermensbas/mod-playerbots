@@ -45,9 +45,13 @@ std::string JsonEscape(std::string const& value)
                 break;
             default:
                 if (static_cast<unsigned char>(c) < 0x20)
+                {
                     out << "\\u" << std::hex << std::setw(4) << std::setfill('0') << static_cast<uint32>(c) << std::dec;
+                }
                 else
+                {
                     out << c;
+                }
                 break;
         }
     }
@@ -58,7 +62,9 @@ std::string JsonEscape(std::string const& value)
 std::string JsonNumber(double value)
 {
     if (!std::isfinite(value))
+    {
         value = 0.0;
+    }
 
     std::ostringstream out;
     out << std::fixed << std::setprecision(3) << value;
@@ -75,7 +81,9 @@ std::string LogsJsonPath(std::string const& filename)
 {
     std::string dir = sConfigMgr->GetOption<std::string>("LogsDir", "", false);
     if (!dir.empty() && dir.back() != '/' && dir.back() != '\\')
+    {
         dir.push_back('/');
+    }
 
     return dir + filename;
 }

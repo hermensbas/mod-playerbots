@@ -16,7 +16,9 @@ bool WakeOnCombatStartAction::Execute(Event /*event*/)
     // Clearing the main AI delay lets the non-combat engine run now; its "dps assist" /
     // "tank assist" / "attack" actions select a target and switch engines the normal way.
     if (IsCastInTheWay())
+    {
         bot->CastStop();
+    }
 
     botAI->ResetActionDuration();
     return true;

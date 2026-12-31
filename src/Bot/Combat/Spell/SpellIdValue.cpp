@@ -16,7 +16,9 @@ namespace
 bool IsBetterRank(SpellInfo const* candidate, SpellInfo const* best)
 {
     if (candidate->IsRanked() != best->IsRanked())
+    {
         return candidate->IsRanked();
+    }
 
     return candidate->GetRank() > best->GetRank();
 }
@@ -34,12 +36,18 @@ uint32 SpellIdValue::Calculate()
     PlayerbotChatHandler handler(bot);
     uint32 extractedSpellId = handler.extractSpellId(namepart);
     if (extractedSpellId)
+    {
         if (SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(extractedSpellId))
+        {
             namepart = spellInfo->SpellName[0];
+        }
+    }
 
     std::wstring wnamepart;
     if (!Utf8toWStr(namepart, wnamepart))
+    {
         return 0;
+    }
 
     wstrToLower(wnamepart);
     char firstSymbol = tolower(namepart[0]);
@@ -53,14 +61,20 @@ uint32 SpellIdValue::Calculate()
         uint32 spellId = itr->first;
 
         if (itr->second->State == PLAYERSPELL_REMOVED || !itr->second->Active)
+        {
             continue;
+        }
 
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
         if (!spellInfo || spellInfo->IsPassive())
+        {
             continue;
+        }
 
         if (spellInfo->Effects[0].Effect == SPELL_EFFECT_LEARN_SPELL)
+        {
             continue;
+        }
 
         bool useByItem = false;
         for (uint8 i = 0; i < 3; ++i)
@@ -76,7 +90,9 @@ uint32 SpellIdValue::Calculate()
         char const* spellName = spellInfo->SpellName[loc];
         if (!useByItem && (tolower(spellName[0]) != firstSymbol || strlen(spellName) != spellLength ||
                            !Utf8FitTo(spellName, wnamepart)))
+        {
             continue;
+        }
 
         spellIds.insert(spellId);
     }
@@ -87,20 +103,28 @@ uint32 SpellIdValue::Calculate()
         for (PetSpellMap::const_iterator itr = pet->m_spells.begin(); itr != pet->m_spells.end(); ++itr)
         {
             if (itr->second.state == PETSPELL_REMOVED)
+            {
                 continue;
+            }
 
             uint32 spellId = itr->first;
             SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
             if (!spellInfo)
+            {
                 continue;
+            }
 
             if (spellInfo->Effects[0].Effect == SPELL_EFFECT_LEARN_SPELL)
+            {
                 continue;
+            }
 
             char const* spellName = spellInfo->SpellName[loc];
             if (tolower(spellName[0]) != firstSymbol || strlen(spellName) != spellLength ||
                 !Utf8FitTo(spellName, wnamepart))
+            {
                 continue;
+            }
 
             spellIds.insert(spellId);
         }
@@ -111,7 +135,9 @@ uint32 SpellIdValue::Calculate()
     {
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
         if (spellInfo && (!best || IsBetterRank(spellInfo, best)))
+        {
             best = spellInfo;
+        }
     }
 
     return best ? best->Id : 0;
@@ -121,28 +147,40 @@ uint32 VehicleSpellIdValue::Calculate()
 {
     Vehicle* vehicle = bot->GetVehicle();
     if (!vehicle)
+    {
         return 0;
+    }
 
     // do not allow if no spells
     VehicleSeatEntry const* seat = vehicle->GetSeatForPassenger(bot);
     if (!seat || !(seat->m_flags & VEHICLE_SEAT_FLAG_CAN_CAST))
+    {
         return 0;
+    }
 
     Unit* vehicleBase = vehicle->GetBase();
     if (!vehicleBase->IsAlive())
+    {
         return 0;
+    }
 
     std::string namepart = qualifier;
 
     PlayerbotChatHandler handler(bot);
     uint32 extractedSpellId = handler.extractSpellId(namepart);
     if (extractedSpellId)
+    {
         if (SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(extractedSpellId))
+        {
             namepart = spellInfo->SpellName[0];
+        }
+    }
 
     std::wstring wnamepart;
     if (!Utf8toWStr(namepart, wnamepart))
+    {
         return 0;
+    }
 
     wstrToLower(wnamepart);
     char firstSymbol = tolower(namepart[0]);
@@ -153,22 +191,30 @@ uint32 VehicleSpellIdValue::Calculate()
     // A player can carry others on a mount.
     Creature* creature = vehicleBase->ToCreature();
     if (!creature)
+    {
         return 0;
+    }
 
     for (uint32 x = 0; x < MAX_CREATURE_SPELLS; ++x)
     {
         uint32 spellId = creature->m_spells[x];
         if (spellId == 2)
+        {
             continue;
+        }
 
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
         if (!spellInfo || spellInfo->IsPassive())
+        {
             continue;
+        }
 
         char const* spellName = spellInfo->SpellName[loc];
         if (tolower(spellName[0]) != firstSymbol || strlen(spellName) != spellLength ||
             !Utf8FitTo(spellName, wnamepart))
+        {
             continue;
+        }
 
         return spellId;
     }

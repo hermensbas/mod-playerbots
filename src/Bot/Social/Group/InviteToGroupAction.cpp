@@ -26,13 +26,19 @@
 bool InviteToGroupAction::Invite(Player* inviter, Player* player)
 {
     if (!player)
+    {
         return false;
+    }
 
     if (inviter == player)
+    {
         return false;
+    }
 
     if (!GET_PLAYERBOT_AI(player) && !botAI->GetSecurity()->CheckLevelFor(PLAYERBOT_SECURITY_INVITE, true, player))
+    {
         return false;
+    }
 
     // cmangos: the group is shared with players on other maps, and the inviter can be on another map too.
     botAI->RunInWorldThread(
@@ -41,12 +47,16 @@ bool InviteToGroupAction::Invite(Player* inviter, Player* player)
             Player* inviter = ObjectAccessor::FindPlayer(inviterGuid);
             Player* player = ObjectAccessor::FindPlayer(playerGuid);
             if (!inviter || !player)
+            {
                 return;
+            }
 
             Group* group = inviter->GetGroup();
             if (group && GET_PLAYERBOT_AI(player) && !IsSelfBot(player) && !group->isRaidGroup() &&
                 group->GetMembersCount() > 4)
+            {
                 group->ConvertToRaid();
+            }
 
             WorldPacket p;
             uint32 roles_mask = 0;
@@ -65,7 +75,9 @@ void InviteToGroupAction::ConvertToRaid()
         {
             Group* group = bot->GetGroup();
             if (group && !group->isRaidGroup())
+            {
                 group->ConvertToRaid();
+            }
         });
 }
 
@@ -85,48 +97,72 @@ bool InviteNearbyToGroupAction::Execute(Event /*event*/)
     {
         Player* player = ObjectAccessor::FindPlayer(i);
         if (!player)
+        {
             continue;
+        }
 
         if (player == bot)
+        {
             continue;
+        }
 
         if (player->GetMapId() != bot->GetMapId() || !player->InSamePhase(bot))
+        {
             continue;
+        }
 
         if (player->GetGroup())
+        {
             continue;
+        }
 
         if (!PlayerbotAIConfig::Instance().RandomBotInvitePlayer && (IsRealPlayer(player) || IsSelfBot(player)))
+        {
             continue;
+        }
 
         Group* group = bot->GetGroup();
 
         if (player->isDND())
+        {
             continue;
+        }
 
         if (player->IsBeingTeleported())
+        {
             continue;
+        }
 
         if (PlayerbotAI* playerAI = GET_PLAYERBOT_AI(player))
         {
             // It wants to be alone, and would leave again.
             if (playerAI->GetGrouperType() == GrouperType::SOLO && !playerAI->HasGameClientMaster())
+            {
                 continue;
+            }
 
             if (IsRealPlayer(playerAI->GetMaster()))  // The bot of a player.
+            {
                 continue;
+            }
         }
 
         if (abs(int32(player->GetLevel() - bot->GetLevel())) > 2)
+        {
             continue;
+        }
 
         if (ServerFacade::instance().GetDistance2d(bot, player) > PlayerbotAIConfig::Instance().SpellDistance)
+        {
             continue;
+        }
 
         // When inviting the 5th member of the group convert to raid for future invites.
         if (group && botAI->GetGrouperType() > GrouperType::LEADER_5 && !group->isRaidGroup() &&
             bot->GetGroup()->GetMembersCount() > 3)
+        {
             ConvertToRaid();
+        }
 
         if (PlayerbotAIConfig::Instance().InviteChat && RandomPlayerbotMgr::instance().IsRandomBot(bot))
         {
@@ -134,13 +170,19 @@ bool InviteNearbyToGroupAction::Execute(Event /*event*/)
             placeholders["%player"] = player->GetName();
 
             if (bot->GetGuildId() && bot->GetGuildId() == player->GetGuildId())
+            {
                 BroadcastHelper::BroadcastGuildGroupOrRaidInvite(botAI, bot, player, group);
+            }
             else if (group && group->isRaidGroup())
+            {
                 bot->Say(PlayerbotTextMgr::instance().GetBotText("join_raid", placeholders),
                          (bot->GetTeamId() == TEAM_ALLIANCE ? LANG_COMMON : LANG_ORCISH));
+            }
             else
+            {
                 bot->Say(PlayerbotTextMgr::instance().GetBotText("join_group", placeholders),
                          (bot->GetTeamId() == TEAM_ALLIANCE ? LANG_COMMON : LANG_ORCISH));
+            }
         }
 
         return Invite(bot, player);
@@ -152,37 +194,53 @@ bool InviteNearbyToGroupAction::Execute(Event /*event*/)
 bool InviteNearbyToGroupAction::isUseful()
 {
     if (!PlayerbotAIConfig::Instance().RandomBotGroupNearby)
+    {
         return false;
+    }
 
     if (bot->InBattleground())
+    {
         return false;
+    }
 
     if (bot->InBattlegroundQueue())
+    {
         return false;
+    }
 
     GrouperType grouperType = botAI->GetGrouperType();
 
     if (grouperType == GrouperType::SOLO || grouperType == GrouperType::MEMBER)
+    {
         return false;
+    }
 
     Group* group = bot->GetGroup();
 
     if (group)
     {
         if (group->isRaidGroup() && group->IsFull())
+        {
             return false;
+        }
 
         if (botAI->GetGroupLeader() != bot)
+        {
             return false;
+        }
 
         uint32 memberCount = group->GetMembersCount();
 
         if (memberCount >= uint8(grouperType))
+        {
             return false;
+        }
     }
 
     if (IsRealPlayer(botAI->GetMaster()))  // An active player's altbot does not auto-invite.
+    {
         return false;
+    }
 
     return true;
 }
@@ -201,35 +259,53 @@ bool InviteGuildToGroupAction::Execute(Event event)
 {
     // The members of the guild can be on other maps.
     if (botAI->RunActionInWorldThread(getName(), event))
+    {
         return true;
+    }
 
     for (auto& member : getGuildMembers())
     {
         Player* player = member;
 
         if (!player)
+        {
             continue;
+        }
 
         if (player == bot)
+        {
             continue;
+        }
 
         if (player->GetGroup())
+        {
             continue;
+        }
 
         if (player->isDND())
+        {
             continue;
+        }
 
         if (!PlayerbotAIConfig::Instance().RandomBotInvitePlayer && (IsRealPlayer(player) || IsSelfBot(player)))
+        {
             continue;
+        }
 
         if (player->IsBeingTeleported())
+        {
             continue;
+        }
 
         if (player->GetMapId() != bot->GetMapId() && player->GetLevel() < 30)
+        {
             continue;
+        }
 
         if (WorldPosition(player).distance(bot) > 1000 && player->GetLevel() < 15)
+        {
             continue;
+        }
 
         PlayerbotAI* playerAi = GET_PLAYERBOT_AI(player);
 
@@ -237,32 +313,44 @@ bool InviteGuildToGroupAction::Execute(Event event)
         {
             // Do not invite solo players.
             if (playerAi->GetGrouperType() == GrouperType::SOLO && !playerAi->HasGameClientMaster())
+            {
                 continue;
+            }
 
             if (IsRealPlayer(playerAi->GetMaster()))  // Do not invite bots that belong to an active player.
+            {
                 continue;
+            }
 
             if (player->GetLevel() >
                 bot->GetLevel() + 5)  // Invite higher levels that need money so they can grind money and help out.
             {
                 if (!PAI_VALUE(bool, "should get money"))
+                {
                     continue;
+                }
             }
         }
 
         if (bot->GetLevel() >
             player->GetLevel() + 5)  // Do not invite members that too low level or risk dragging them to deadly places.
+        {
             continue;
+        }
 
         if (!playerAi &&
             ServerFacade::instance().GetDistance2d(bot, player) > PlayerbotAIConfig::Instance().SightDistance)
+        {
             continue;
+        }
 
         Group* group = bot->GetGroup();
         // When inviting the 5th member of the group convert to raid for future invites.
         if (group && botAI->GetGrouperType() > GrouperType::LEADER_5 && !group->isRaidGroup() &&
             bot->GetGroup()->GetMembersCount() > 3)
+        {
             ConvertToRaid();
+        }
 
         if (PlayerbotAIConfig::Instance().InviteChat &&
             (RandomPlayerbotMgr::instance().IsRandomBot(bot) || !IsRealPlayer(botAI->GetMaster())))
@@ -280,41 +368,61 @@ bool JoinGroupAction::Execute(Event event)
 {
     // cmangos: the bot leaves a group and gets an invitation, one after the other.
     if (botAI->RunActionInWorldThread(getName(), event))
+    {
         return true;
+    }
 
     // All random bots hear the channels: a sentence that only starts with "join" is not for them.
     if (!event.getParam().empty())
+    {
         return false;
+    }
 
     if (bot->InBattleground())
+    {
         return false;
+    }
 
     if (bot->InBattlegroundQueue())
+    {
         return false;
+    }
 
     Player* requester = event.getOwner();
     if (!requester)
+    {
         return false;
+    }
 
     Group* group = requester->GetGroup();
     if (group && (group->IsFull() || bot->GetGroup() == group))
+    {
         return false;
+    }
 
     if (bot->GetGroup())
     {
         if (botAI->HasGameClientMaster() && requester != botAI->GetMaster())
+        {
             return false;
+        }
 
         if (!botAI->DoSpecificAction("leave", Event("leave", "", bot), true))
+        {
             return false;
+        }
     }
 
     // An invitation of somebody else would block the new one.
     if (bot->GetGroupInvite())
+    {
         bot->UninviteFromGroup();
+    }
 
     if (!Invite(requester, bot))
+    {
         return false;
+    }
 
     // At once, as "lfg" does: with "@60 join" in a channel many bots come, and the next one must see a full group.
     return botAI->DoSpecificAction("accept invitation", event, true);
@@ -324,29 +432,43 @@ bool LfgAction::Execute(Event event)
 {
     // cmangos: the bot leaves a group, gets an invitation and accepts it, one after the other.
     if (botAI->RunActionInWorldThread(getName(), event))
+    {
         return true;
+    }
 
     Player* requester = event.getOwner() ? event.getOwner() : GetMaster();
 
     if (bot->InBattleground())
+    {
         return false;
+    }
 
     if (bot->InBattlegroundQueue())
+    {
         return false;
+    }
 
     if (!botAI->IsSafe(requester))
+    {
         return false;
+    }
 
     if (requester->GetLevel() == DEFAULT_MAX_LEVEL && bot->GetLevel() != DEFAULT_MAX_LEVEL)
+    {
         return false;
+    }
 
     if (requester->GetLevel() > bot->GetLevel() + 4 || bot->GetLevel() > requester->GetLevel() + 4)
+    {
         return false;
+    }
 
     std::string param = event.getParam();
 
     if (!param.empty() && param != "40" && param != "25" && param != "20" && param != "10" && param != "5")
+    {
         return false;
+    }
 
     Group* group = requester->GetGroup();
 
@@ -365,8 +487,10 @@ bool LfgAction::Execute(Event event)
     if (group)
     {
         if (param.empty() && group->isRaidGroup())
+        {
             // Default to WotLK Raiding. Max size 25
             param = "25";
+        }
         // Select optimal group layout.
         if (param == "40")
         {
@@ -415,9 +539,13 @@ bool LfgAction::Execute(Event event)
         if (group->IsFull())
         {
             if (param.empty() || param == "5" || group->isRaidGroup())
+            {
                 return false;  // Group or raid is full so stop trying.
+            }
             else
+            {
                 group->ConvertToRaid();
+            }
         }
 
         Group::MemberSlotList const& groupSlot = group->GetMemberSlots();
@@ -428,7 +556,9 @@ bool LfgAction::Execute(Event event)
 
             // As in cmangos: who is offline or on another map does not count, and does not keep all others away.
             if (!botAI->IsSafe(player))
+            {
                 continue;
+            }
 
             role = PlayerbotAI::IsTank(player, true)
                        ? BOT_ROLE_TANK
@@ -436,19 +566,27 @@ bool LfgAction::Execute(Event event)
             cls = (Classes)player->getClass();
 
             if (allowedRoles[role] > 0)
+            {
                 allowedRoles[role]--;
+            }
 
             if (allowedClassNr[cls].find(role) != allowedClassNr[cls].end() && allowedClassNr[cls][role] > 0)
+            {
                 allowedClassNr[cls][role]--;
+            }
         }
     }
     else
     {
         if (allowedRoles[role] > 0)
+        {
             allowedRoles[role]--;
+        }
 
         if (allowedClassNr[cls].find(role) != allowedClassNr[cls].end() && allowedClassNr[cls][role] > 0)
+        {
             allowedClassNr[cls][role]--;
+        }
     }
 
     role = PlayerbotAI::IsTank(bot, true) ? BOT_ROLE_TANK
@@ -456,18 +594,26 @@ bool LfgAction::Execute(Event event)
     cls = (Classes)bot->getClass();
 
     if (allowedRoles[role] == 0)
+    {
         return false;
+    }
 
     if (allowedClassNr[cls].find(role) != allowedClassNr[cls].end() && allowedClassNr[cls][role] == 0)
+    {
         return false;
+    }
 
     if (bot->GetGroup())
     {
         if (botAI->HasGameClientMaster())
+        {
             return false;
+        }
 
         if (!botAI->DoSpecificAction("leave", Event("leave", "", bot), true))
+        {
             return false;
+        }
     }
 
     bool invite = Invite(requester, bot);
@@ -476,7 +622,9 @@ bool LfgAction::Execute(Event event)
     {
         Event acceptEvent("accept invitation", requester ? requester->GetGUID() : ObjectGuid::Empty);
         if (!botAI->DoSpecificAction("accept invitation", acceptEvent, true))
+        {
             return false;
+        }
 
         std::map<std::string, std::string> placeholders;
         placeholders["%role"] = (role & BOT_ROLE_TANK ? "tank" : (role & BOT_ROLE_HEALER ? "healer" : "dps"));

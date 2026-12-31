@@ -36,7 +36,9 @@ static bool CompareSpells(SpellListEntry const& lhSpell, SpellListEntry const& r
         // Defensive check: if DBC data is broken and spell names are nullptr,
         // fall back to id ordering instead of risking a crash in std::strcmp.
         if (!lhSpellInfo->SpellName[0] || !rhSpellInfo->SpellName[0])
+        {
             return lhSpell.first < rhSpell.first;
+        }
 
         return std::strcmp(lhSpellInfo->SpellName[0], rhSpellInfo->SpellName[0]) > 0;
     }
@@ -79,7 +81,9 @@ std::vector<std::pair<uint32, std::string>> ListSpellsAction::GetSpellList(std::
             minLevel = std::atoi(ff[0].c_str());
             maxLevel = std::atoi(ff[1].c_str());
             if (minLevel > maxLevel)
+            {
                 std::swap(minLevel, maxLevel);
+            }
         }
         filter.clear();
     }
@@ -119,34 +123,50 @@ std::vector<std::pair<uint32, std::string>> ListSpellsAction::GetSpellList(std::
 
     uint32 slot = chat->parseSlot(filter);
     if (slot != EQUIPMENT_SLOT_END)
+    {
         filter.clear();
+    }
 
     std::vector<SpellListEntry> spells;
     for (PlayerSpellMap::iterator itr = bot->GetSpellMap().begin(); itr != bot->GetSpellMap().end(); ++itr)
     {
         if (itr->second->State == PLAYERSPELL_REMOVED || !itr->second->Active)
+        {
             continue;
+        }
 
         if (!(itr->second->specMask & bot->GetActiveSpecMask()))
+        {
             continue;
+        }
 
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(itr->first);
         if (!spellInfo)
+        {
             continue;
+        }
 
         if (spellInfo->IsPassive())
+        {
             continue;
+        }
 
         SkillLineAbilityEntry const* skillLine = PlayerbotSpellRepository::Instance().GetSkillLine(itr->first);
         if (skill != SKILL_NONE && (!skillLine || skillLine->SkillLine != skill))
+        {
             continue;
+        }
 
         std::string const comp = spellInfo->SpellName[0];
         if (!(ignoreList.find(comp) == std::string::npos && alreadySeenList.find(comp) == std::string::npos))
+        {
             continue;
+        }
 
         if (!filter.empty() && !strstri(spellInfo->SpellName[0], filter.c_str()))
+        {
             continue;
+        }
 
         bool first = true;
         int32 craftsPossible = -1;
@@ -170,7 +190,9 @@ std::vector<std::pair<uint32, std::string>> ListSpellsAction::GetSpellList(std::
                         first = false;
                     }
                     else
+                    {
                         materials << ", ";
+                    }
 
                     materials << chat->FormatItem(proto, reagentsRequired);
 
@@ -181,19 +203,27 @@ std::vector<std::pair<uint32, std::string>> ListSpellsAction::GetSpellList(std::
                     {
                         uint32 craftable = reagentsInInventory / reagentsRequired;
                         if (craftsPossible < 0 || craftsPossible > static_cast<int32>(craftable))
+                        {
                             craftsPossible = static_cast<int32>(craftable);
+                        }
                     }
 
                     if (reagentsInInventory)
+                    {
                         materials << "|cffffff00(x" << reagentsInInventory << ")|r ";
+                    }
                     else if (buyable)
+                    {
                         materials << "|cffffff00(buy)|r ";
+                    }
                 }
             }
         }
 
         if (craftsPossible < 0)
+        {
             craftsPossible = 0;
+        }
 
         std::ostringstream out;
         bool filtered = false;
@@ -206,7 +236,9 @@ std::vector<std::pair<uint32, std::string>> ListSpellsAction::GetSpellList(std::
                     if (ItemTemplate const* proto = sObjectMgr->GetItemTemplate(spellInfo->Effects[i].ItemType))
                     {
                         if (craftsPossible)
+                        {
                             out << "|cffffff00(x" << craftsPossible << ")|r ";
+                        }
 
                         out << chat->FormatItem(proto);
 
@@ -228,13 +260,19 @@ std::vector<std::pair<uint32, std::string>> ListSpellsAction::GetSpellList(std::
         }
 
         if (out.str().empty())
+        {
             out << chat->FormatSpell(spellInfo);
+        }
 
         if (filtered)
+        {
             continue;
+        }
 
         if (canCraftNow && !craftsPossible)
+        {
             continue;
+        }
 
         out << materials.str();
 
@@ -247,22 +285,34 @@ std::vector<std::pair<uint32, std::string>> ListSpellsAction::GetSpellList(std::
 
             out << " - ";
             if (SkillValue >= GrayLevel)
+            {
                 out << " |cff808080gray";
+            }
             else if (SkillValue >= GreenLevel)
+            {
                 out << " |cff80be80green";
+            }
             else if (SkillValue >= YellowLevel)
+            {
                 out << " |cffffff00yellow";
+            }
             else
+            {
                 out << " |cffff8040orange";
+            }
 
             out << "|r";
         }
 
         if (out.str().empty())
+        {
             continue;
+        }
 
         if (itr->first == 0)
+        {
             LOG_ERROR("playerbots", "?! {}", itr->first);
+        }
 
         spells.emplace_back(itr->first, out.str());
         alreadySeenList += spellInfo->SpellName[0];
@@ -276,7 +326,9 @@ bool ListSpellsAction::Execute(Event event)
 {
     Player* master = GetMaster();
     if (!master)
+    {
         return false;
+    }
 
     std::string const filter = event.getParam();
 
@@ -301,7 +353,9 @@ bool ListSpellsAction::Execute(Event event)
     // cheap comparator above, sending all lines here is safe and keeps
     // behaviour compatible with existing addons.
     for (std::vector<SpellListEntry>::const_iterator i = spells.begin(); i != spells.end(); ++i)
+    {
         botAI->TellMasterNoFacing(i->second);
+    }
 
     return true;
 }

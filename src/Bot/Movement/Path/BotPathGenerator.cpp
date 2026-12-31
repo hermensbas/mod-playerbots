@@ -156,7 +156,9 @@ bool GetClosestPointOnBladeEdgeArenaRope(G3D::Vector3 const& point, BladeEdgeAre
 
     float const ropeLength2XY = ropeVector.x * ropeVector.x + ropeVector.y * ropeVector.y;
     if (ropeLength2XY < 0.00001f)
+    {
         return false;
+    }
 
     G3D::Vector3 const pointVector = point - rope.Start;
 
@@ -171,7 +173,9 @@ bool GetClosestPointOnBladeEdgeArenaRope(G3D::Vector3 const& point, BladeEdgeAre
 
     // If the point is already too far in XY, it cannot be within the 3D snap radius.
     if (dx * dx + dy * dy >= BLADE_EDGE_ROPE_SNAP_DIST2)
+    {
         return false;
+    }
 
     float const linearZ = rope.Start.z + (rope.End.z - rope.Start.z) * t;
     float const sagZ = rope.Sag * std::sin(M_PI * t);
@@ -189,11 +193,15 @@ bool TrySnapToBladeEdgeArenaRope(G3D::Vector3& point)
     for (BladeEdgeArenaRope const& rope : BladeEdgeArenaRopes)
     {
         if (IsOutsideExpandedXYBounds(point, rope))
+        {
             continue;
+        }
 
         G3D::Vector3 closestPoint;
         if (!GetClosestPointOnBladeEdgeArenaRope(point, rope, closestPoint))
+        {
             continue;
+        }
 
         float const dist2 = (point - closestPoint).squaredLength();
         if (dist2 < bestDist2)
@@ -205,7 +213,9 @@ bool TrySnapToBladeEdgeArenaRope(G3D::Vector3& point)
     }
 
     if (snapped)
+    {
         point = bestPoint;
+    }
 
     return snapped;
 }
@@ -221,12 +231,18 @@ bool GoesIntoGround(Map const* map, G3D::Vector3 const& start, G3D::Vector3 cons
     { return point.z < map->GetGridHeight(point.x, point.y) - SWIM_GROUND_TOLERANCE; };
 
     if (isUnderGround(start))
+    {
         return false;
+    }
 
     int const steps = int(std::ceil((end - start).length() / SWIM_CHECK_STEP));
     for (int i = 1; i <= steps; ++i)
+    {
         if (isUnderGround(start + (end - start) * (float(i) / float(steps))))
+        {
             return true;
+        }
+    }
 
     return false;
 }
@@ -244,7 +260,9 @@ G3D::Vector3 BotPathGenerator::RaiseToSeaFloor(WorldObject const* source, G3D::V
     Map const* map = source->GetMap();
     float const ground = map->GetGridHeight(point.x, point.y);
     if (point.z >= ground || point.z < ground - maxDepth)
+    {
         return point;
+    }
 
     G3D::Vector3 const raised(point.x, point.y, ground + ABOVE_SEA_FLOOR);
     bool const isInWater =
@@ -255,7 +273,9 @@ G3D::Vector3 BotPathGenerator::RaiseToSeaFloor(WorldObject const* source, G3D::V
 dtNavMeshQuery const* BotPathGenerator::GetNavMeshQuery(Map const* map, dtNavMesh const* navMesh, SearchKind kind)
 {
     if (!navMesh)
+    {
         return nullptr;
+    }
 
     std::lock_guard<std::mutex> guard(navMeshQueriesLock);
 
@@ -292,18 +312,24 @@ void BotPathGenerator::EndTravelNodeGeneration()
 {
     std::lock_guard<std::mutex> guard(navMeshQueriesLock);
     for (auto& [map, queries] : navMeshQueries)
+    {
         queries.travelNodeGeneration.reset();
+    }
 }
 
 bool BotPathGenerator::CalculateFor(WorldObject const* source, PathGenerator& path, bool forceDest)
 {
     Player const* player = source->ToPlayer();
     if (!player || !player->GetSession())
+    {
         return false;
+    }
 
     // A SelfBot has a client, but the client does not steer it.
     if (!player->GetSession()->IsHeadless() && !IsSelfBot(const_cast<Player*>(player)))
+    {
         return false;
+    }
 
     BotPathGenerator botPath(source);
     botPath.SetSlopeCheck(path.HasSlopeCheck());
@@ -312,12 +338,16 @@ bool BotPathGenerator::CalculateFor(WorldObject const* source, PathGenerator& pa
 
     // The limit of the core is its own maximum unless a caller made it shorter.
     if (path.GetPointPathLimit() < MAX_POINT_PATH_LENGTH)
+    {
         botPath.SetPointPathLimit(path.GetPointPathLimit());
+    }
 
     G3D::Vector3 const& start = path.GetStartPosition();
     G3D::Vector3 const& end = path.GetEndPosition();
     if (!botPath.CalculatePath(start.x, start.y, start.z, end.x, end.y, end.z, forceDest))
+    {
         return false;
+    }
 
     G3D::Vector3 const actualEnd = botPath.GetActualEndPosition();
     PathType const type = botPath.GetPathType();
@@ -346,7 +376,9 @@ BotPathGenerator::BotPathGenerator(WorldObject const* owner)
     _navMesh = mmapData.GetNavMesh();
     _navMeshQuery = GetNavMeshQuery(map, _navMesh, SearchKind::Normal);
     if (!_navMeshQuery)
+    {
         _navMeshQuery = mmapData.GetNavMeshQuery();
+    }
 
     CreateFilter();
 }
@@ -368,7 +400,9 @@ void BotPathGenerator::UseLargeSearch(SearchKind kind)
 {
     dtNavMeshQuery const* query = GetNavMeshQuery(_source->GetMap(), _navMesh, kind);
     if (!query)
+    {
         return;
+    }
 
     _navMeshQuery = query;
     _isLastTry = true;
@@ -385,7 +419,9 @@ bool BotPathGenerator::CalculatePath(float destX, float destY, float destZ, bool
 bool BotPathGenerator::CalculatePath(float x, float y, float z, float destX, float destY, float destZ, bool forceDest)
 {
     if (!Acore::IsValidMapCoord(destX, destY, destZ) || !Acore::IsValidMapCoord(x, y, z))
+    {
         return false;
+    }
 
     METRIC_DETAILED_EVENT("mmap_events", "CalculatePath", "");
 
@@ -425,13 +461,19 @@ bool BotPathGenerator::CalculatePath(float x, float y, float z, float destX, flo
     BuildPolyPath(start, dest);
 
     if (_type & (PATHFIND_INCOMPLETE | PATHFIND_NOPATH))
+    {
         BuildPathFromWaterSurface(start, dest);
+    }
 
     if (_type & (PATHFIND_INCOMPLETE | PATHFIND_NOPATH))
+    {
         BuildPathWithDive(start, dest);
+    }
 
     if (_type & PATHFIND_NOPATH)
+    {
         BuildPathFromOpenSea(start, dest);
+    }
 
     return true;
 }
@@ -458,13 +500,17 @@ void BotPathGenerator::BuildPathFromWaterSurface(G3D::Vector3 const& startPos, G
 {
     Unit const* sourceUnit = _source->ToUnit();
     if (!sourceUnit || !sourceUnit->CanSwim() || _useRaycast)
+    {
         return;
+    }
 
     LiquidData const liquid = _source->GetMap()->GetLiquidData(_source->GetPhaseMask(), startPos.x, startPos.y,
                                                                startPos.z, _source->GetCollisionHeight(), {});
     if (liquid.Status == LIQUID_MAP_NO_WATER || !(liquid.Flags & (MAP_LIQUID_TYPE_WATER | MAP_LIQUID_TYPE_OCEAN)) ||
         liquid.Level - startPos.z < MIN_DEPTH_FOR_SURFACE_START)
+    {
         return;
+    }
 
     Result floor = TakeResult();
     SetActualEndPosition(endPos);
@@ -489,7 +535,9 @@ void BotPathGenerator::BuildPathWithDive(G3D::Vector3 const& startPos, G3D::Vect
 {
     Unit const* sourceUnit = _source->ToUnit();
     if (!sourceUnit || !sourceUnit->CanSwim() || _useRaycast)
+    {
         return;
+    }
 
     Map* map = _source->GetMap();
     uint32 const phaseMask = _source->GetPhaseMask();
@@ -497,7 +545,9 @@ void BotPathGenerator::BuildPathWithDive(G3D::Vector3 const& startPos, G3D::Vect
     LiquidData const liquid = map->GetLiquidData(phaseMask, endPos.x, endPos.y, endPos.z, collisionHeight, {});
     if (liquid.Status == LIQUID_MAP_NO_WATER || !(liquid.Flags & (MAP_LIQUID_TYPE_WATER | MAP_LIQUID_TYPE_OCEAN)) ||
         liquid.Level - endPos.z < MIN_DEPTH_FOR_DIVE)
+    {
         return;
+    }
 
     // Not through the ground, and not through a wall. Straight down also through the deck of a sunken ship: the navmesh
     // has no way into it, and cmangos moves each bot in the water in a straight line without a check.
@@ -521,7 +571,9 @@ void BotPathGenerator::BuildPathWithDive(G3D::Vector3 const& startPos, G3D::Vect
 
     G3D::Vector3 const surface(endPos.x, endPos.y, liquid.Level);
     if (!isFree(surface))
+    {
         return;
+    }
 
     Result old = TakeResult();
     SetActualEndPosition(surface);
@@ -535,7 +587,9 @@ void BotPathGenerator::BuildPathWithDive(G3D::Vector3 const& startPos, G3D::Vect
     // found the whole way, for example through a tunnel.
     if (isPath && isPart && !old.isWayFound && isNearerThan(startPos) &&
         ((old.type & PATHFIND_NOPATH) || isNearerThan(old.end)))
+    {
         return;
+    }
 
     if (!isPath || isPart)
     {
@@ -554,14 +608,18 @@ void BotPathGenerator::BuildPathFromOpenSea(G3D::Vector3 const& startPos, G3D::V
     if (!sourceUnit || !sourceUnit->CanSwim() || _useRaycast ||
         (endPos - startPos).length() > sPlayerbotAIConfig.SightDistance * 3.0f ||
         GetPolyByLocation(startPos) != INVALID_POLYREF)
+    {
         return;
+    }
 
     LiquidData const liquid = _source->GetMap()->GetLiquidData(_source->GetPhaseMask(), startPos.x, startPos.y,
                                                                startPos.z, _source->GetCollisionHeight(), {});
     if (!(liquid.Status & MAP_LIQUID_STATUS_IN_CONTACT) ||
         !(liquid.Flags & (MAP_LIQUID_TYPE_WATER | MAP_LIQUID_TYPE_OCEAN)) ||
         GetPolyByLocation(G3D::Vector3(startPos.x, startPos.y, liquid.Level)) != INVALID_POLYREF)
+    {
         return;
+    }
 
     Clear();
     _pathPoints = {startPos};
@@ -576,7 +634,9 @@ void BotPathGenerator::AppendSwimPath(G3D::Vector3 const& endPos)
     G3D::Vector3 const from = _pathPoints.back();
     int const steps = std::max(1, int(std::ceil((endPos - from).length() / SWIM_CHECK_STEP)));
     for (int i = 1; i <= steps; ++i)
+    {
         _pathPoints.push_back(from + (endPos - from) * (float(i) / float(steps)));
+    }
 
     SetActualEndPosition(endPos);
 }
@@ -585,7 +645,9 @@ dtPolyRef BotPathGenerator::GetPathPolyByPosition(dtPolyRef const* polyPath, uin
                                                   float* distance) const
 {
     if (!polyPath || !polyPathSize)
+    {
         return INVALID_POLYREF;
+    }
 
     dtPolyRef nearestPoly = INVALID_POLYREF;
     float minDist = FLT_MAX;
@@ -594,7 +656,9 @@ dtPolyRef BotPathGenerator::GetPathPolyByPosition(dtPolyRef const* polyPath, uin
     {
         float closestPoint[VERTEX_SIZE];
         if (dtStatusFailed(_navMeshQuery->closestPointOnPoly(polyPath[i], point, closestPoint, nullptr)))
+        {
             continue;
+        }
 
         float d = dtVdistSqr(point, closestPoint);
         if (d < minDist)
@@ -624,7 +688,9 @@ dtPolyRef BotPathGenerator::GetPolyByLocation(float const* point, float* distanc
     // we need to use the expensive navMesh.findNearestPoly
     dtPolyRef polyRef = GetPathPolyByPosition(_pathPolyRefs.data(), _polyLength, point, distance);
     if (polyRef != INVALID_POLYREF)
+    {
         return polyRef;
+    }
 
     // we don't have it in our old path
     // try to get it by findNearestPoly()
@@ -669,14 +735,18 @@ dtPolyRef BotPathGenerator::GetPolyByLocation(G3D::Vector3 const& point) const
 bool BotPathGenerator::SnapToNavMesh(G3D::Vector3& point) const
 {
     if (!_navMesh || !_navMeshQuery || !HaveTile(point))
+    {
         return false;
+    }
 
     float const position[VERTEX_SIZE] = {point.y, point.z, point.x};
     float closestPoint[VERTEX_SIZE];
     dtPolyRef const poly = GetPolyByLocation(point);
     if (poly == INVALID_POLYREF ||
         dtStatusFailed(_navMeshQuery->closestPointOnPoly(poly, position, closestPoint, nullptr)))
+    {
         return false;
+    }
 
     point = G3D::Vector3(closestPoint[2], closestPoint[0], closestPoint[1]);
     return true;
@@ -691,18 +761,26 @@ bool BotPathGenerator::FindPocket(G3D::Vector3 const& point, size_t maxPolys)
 {
     _pocket.clear();
     if (!_navMesh || !_navMeshQuery || !HaveTile(point))
+    {
         return false;
+    }
 
     std::vector<dtPolyRef> polys;
     if (dtPolyRef const poly = GetPolyByLocation(point); poly != INVALID_POLYREF)
+    {
         polys.push_back(poly);
+    }
 
     LiquidData const liquid = _source->GetMap()->GetLiquidData(_source->GetPhaseMask(), point.x, point.y, point.z,
                                                                _source->GetCollisionHeight(), {});
     if (liquid.Status & MAP_LIQUID_STATUS_IN_CONTACT)
+    {
         if (dtPolyRef const poly = GetPolyByLocation(G3D::Vector3(point.x, point.y, liquid.Level));
             poly != INVALID_POLYREF)
+        {
             polys.push_back(poly);
+        }
+    }
 
     return !polys.empty() && FloodPocket(std::move(polys), maxPolys);
 }
@@ -722,13 +800,17 @@ bool BotPathGenerator::FloodPocket(std::vector<dtPolyRef> open, size_t maxPolys)
         {
             dtPolyRef const next = tile->links[link].ref;
             if (next == INVALID_POLYREF)
+            {
                 continue;
+            }
 
             dtMeshTile const* nextTile = nullptr;
             dtPoly const* nextPoly = nullptr;
             _navMesh->getTileAndPolyByRefUnsafe(next, &nextTile, &nextPoly);
             if (!_filter.passFilter(next, nextTile, nextPoly) || !_pocket.insert(next).second)
+            {
                 continue;
+            }
 
             if (_pocket.size() > maxPolys)
             {
@@ -751,14 +833,18 @@ bool BotPathGenerator::IsInPocket(G3D::Vector3 const& point) const
 bool BotPathGenerator::FindSpotBeside(G3D::Vector3 const& start, G3D::Vector3& goal)
 {
     if (!FindPocket(goal, MAX_THING_POLYS) || IsInPocket(start))
+    {
         return false;
+    }
 
     float const center[VERTEX_SIZE] = {goal.y, goal.z, goal.x};
     float const extents[VERTEX_SIZE] = {INTERACTION_DISTANCE, INTERACTION_DISTANCE, INTERACTION_DISTANCE};
     std::array<dtPolyRef, MAX_POLYS_BESIDE> polys;
     int count = 0;
     if (dtStatusFailed(_navMeshQuery->queryPolygons(center, extents, &_filter, polys.data(), &count, polys.size())))
+    {
         return false;
+    }
 
     struct Spot
     {
@@ -772,11 +858,15 @@ bool BotPathGenerator::FindSpotBeside(G3D::Vector3 const& start, G3D::Vector3& g
         float closestPoint[VERTEX_SIZE];
         if (_pocket.contains(polys[i]) ||
             dtStatusFailed(_navMeshQuery->closestPointOnPoly(polys[i], center, closestPoint, nullptr)))
+        {
             continue;
+        }
 
         float const distance = dtVdist(center, closestPoint);
         if (distance <= INTERACTION_DISTANCE)
+        {
             spots.push_back({distance, polys[i], {closestPoint[2], closestPoint[0], closestPoint[1]}});
+        }
     }
 
     std::sort(spots.begin(), spots.end(),
@@ -791,7 +881,9 @@ bool BotPathGenerator::FindSpotBeside(G3D::Vector3 const& start, G3D::Vector3& g
             !_source->GetMap()->isInLineOfSight(spot.point.x, spot.point.y, spot.point.z + EYE_HEIGHT, goal.x, goal.y,
                                                 goal.z + EYE_HEIGHT, _source->GetPhaseMask(), LINEOFSIGHT_CHECK_VMAP,
                                                 VMAP::ModelIgnoreFlags::M2))
+        {
             continue;
+        }
 
         goal = spot.point;
         return true;
@@ -832,7 +924,9 @@ void BotPathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 
         if (sourceUnit && sourceUnit->IsPlayer())
         {
             if (sourceUnit->CanFly())
+            {
                 shortcut = true;
+            }
             else if (sourceUnit->CanSwim())
             {
                 Map const* map = _source->GetMap();
@@ -879,15 +973,21 @@ void BotPathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 
             G3D::Vector3 const& farPoint = startFarFromPoly ? startPos : endPos;
             if (_source->GetMap()->IsUnderWater(_source->GetPhaseMask(), farPoint.x, farPoint.y, farPoint.z,
                                                 _source->GetCollisionHeight()))
+            {
                 buildShortcut = _sourceUnit->CanSwim() && !GoesIntoGround(_source->GetMap(), startPos, endPos) &&
                                 ((endPos - startPos).length() < MAX_SWIM_LINE_FROM_LAND ||
                                  _source->GetMap()->IsInWater(_source->GetPhaseMask(), startPos.x, startPos.y,
                                                               startPos.z, _source->GetCollisionHeight()));
+            }
             else
+            {
                 buildShortcut = _sourceUnit->CanFly();
+            }
 
             if (endPos.z > startPos.z)
+            {
                 buildShortcut = false;
+            }
         }
 
         if (buildShortcut)
@@ -933,7 +1033,9 @@ void BotPathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 
             AddFarFromPolyFlags(startFarFromPoly, endFarFromPoly);
         }
         else
+        {
             _type = PATHFIND_NORMAL;
+        }
 
         BuildPointPath(startPoint, endPoint);
         return;
@@ -1024,7 +1126,9 @@ void BotPathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 
 
                 // if it fails again, clamp to poly boundary
                 if (dtStatusFailed(_navMeshQuery->getPolyHeight(_pathPolyRefs[_polyLength - 1], hitPos, &hitPos[1])))
+                {
                     _navMeshQuery->closestPointOnPolyBoundary(_pathPolyRefs[_polyLength - 1], hitPos, hitPos);
+                }
 
                 _pathPoints.resize(2);
                 _pathPoints[0] = GetStartPosition();
@@ -1040,7 +1144,9 @@ void BotPathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 
                 // clamp to poly boundary if we fail to get the height
                 if (dtStatusFailed(
                         _navMeshQuery->getPolyHeight(_pathPolyRefs[_polyLength - 1], endPoint, &endPoint[1])))
+                {
                     _navMeshQuery->closestPointOnPolyBoundary(_pathPolyRefs[_polyLength - 1], endPoint, endPoint);
+                }
 
                 _pathPoints.resize(2);
                 _pathPoints[0] = GetStartPosition();
@@ -1054,7 +1160,9 @@ void BotPathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 
                     AddFarFromPolyFlags(startFarFromPoly, endFarFromPoly);
                 }
                 else
+                {
                     _type = PATHFIND_NORMAL;
+                }
                 return;
             }
         }
@@ -1080,7 +1188,9 @@ void BotPathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 
 
                 _isWayFound = !dtStatusDetail(dtResult, DT_PARTIAL_RESULT);
                 if (_isWayFound || !canLowerCost || !dtStatusDetail(dtResult, DT_OUT_OF_NODES))
+                {
                     break;
+                }
             }
             _filter.setAreaCost(NAV_AREA_MOB_PROXIMITY, MOB_AREA_COSTS[0].first);
             _filter.setAreaCost(NAV_AREA_MOB_AGGRO, MOB_AREA_COSTS[0].second);
@@ -1127,7 +1237,9 @@ void BotPathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 
     {
         float closestPoint[VERTEX_SIZE];
         if (dtStatusSucceed(_navMeshQuery->closestPointOnPoly(lastPoly, endPoint, closestPoint, nullptr)))
+        {
             dtVcopy(endPoint, closestPoint);
+        }
     }
 
     // generate the point-path out of our up-to-date poly-path
@@ -1214,8 +1326,10 @@ void BotPathGenerator::BuildPointPath(float const* startPoint, float const* endP
         {
             _pathPoints.resize(pointCount);
             for (uint32 i = 0; i < pointCount; ++i)
+            {
                 _pathPoints[i] = G3D::Vector3(pathPoints[i * VERTEX_SIZE + 2], pathPoints[i * VERTEX_SIZE],
                                               pathPoints[i * VERTEX_SIZE + 1]);
+            }
 
             NormalizePath();
 
@@ -1236,8 +1350,10 @@ void BotPathGenerator::BuildPointPath(float const* startPoint, float const* endP
 
     _pathPoints.resize(pointCount);
     for (uint32 i = 0; i < pointCount; ++i)
+    {
         _pathPoints[i] =
             G3D::Vector3(pathPoints[i * VERTEX_SIZE + 2], pathPoints[i * VERTEX_SIZE], pathPoints[i * VERTEX_SIZE + 1]);
+    }
 
     RemoveStraightLinePoints();
 
@@ -1270,7 +1386,9 @@ void BotPathGenerator::BuildPointPath(float const* startPoint, float const* endP
 void BotPathGenerator::NormalizePath()
 {
     if (_ignoreNormalization)
+    {
         return;
+    }
 
     // A shortcut has no polygons.
     auto const polys = _pathPolyRefs.begin();
@@ -1281,12 +1399,16 @@ void BotPathGenerator::NormalizePath()
     for (G3D::Vector3& point : _pathPoints)
     {
         if (snapBladeEdgeArenaRopes && TrySnapToBladeEdgeArenaRope(point))
+        {
             continue;
+        }
 
         float ground = INVALID_HEIGHT;
         _source->UpdateAllowedPositionZ(point.x, point.y, point.z, &ground);
         if (crossesWater)
+        {
             SetWaterHeight(point, ground);
+        }
     }
 }
 
@@ -1304,13 +1426,17 @@ void BotPathGenerator::RaiseOutOfGround(dtPolyRef poly, float* point) const
     float closestPoint[VERTEX_SIZE];
     if (IsWater(poly) || dtStatusFailed(_navMeshQuery->closestPointOnPoly(poly, point, closestPoint, nullptr)) ||
         point[1] >= closestPoint[1] - MAX_DEPTH_BELOW_POLY)
+    {
         return;
+    }
 
     // Not inside a hill but on a floor below the poly, for example in a cellar.
     float const floor = _source->GetMapHeight(point[2], point[0], point[1]);
     if (floor > INVALID_HEIGHT &&
         std::fabs(floor - point[1]) <= std::max(_source->GetCollisionHeight(), Z_OFFSET_FIND_HEIGHT))
+    {
         return;
+    }
 
     dtVcopy(point, closestPoint);
 }
@@ -1324,17 +1450,25 @@ void BotPathGenerator::SetWaterHeight(G3D::Vector3& point, float ground) const
         unit->GetMap()->GetLiquidData(unit->GetPhaseMask(), point.x, point.y, point.z, unit->GetCollisionHeight(), {});
     if (!(liquid.Status & MAP_LIQUID_STATUS_IN_CONTACT) ||
         !(liquid.Flags & (MAP_LIQUID_TYPE_WATER | MAP_LIQUID_TYPE_OCEAN)))
+    {
         return;
+    }
 
     // The ground can be a dock or stairs in the water: the liquid data only knows the terrain.
     float const swimDepth = BotMovementFlags::GetSwimDepth(unit);
     float const bed = std::max(liquid.DepthLevel, ground);
     if (BotMovementFlags::WalksOnWater(unit))
+    {
         point.z = liquid.Level;
+    }
     else if (liquid.Level - bed < swimDepth)
+    {
         point.z = bed;
+    }
     else
+    {
         point.z = std::min(point.z, liquid.Level - swimDepth);
+    }
 }
 
 void BotPathGenerator::BuildShortcut()
@@ -1379,15 +1513,23 @@ void BotPathGenerator::ApplyPathScale(G3D::Vector3 const& startPos, G3D::Vector3
         float const distance = (endPos - startPos).length();
 
         if (distance > DUNGEON_PATH_DISTANCE_X4)
+        {
             _pathScale = 4;
+        }
         else if (distance > DUNGEON_PATH_DISTANCE_X3)
+        {
             _pathScale = 3;
+        }
         else if (distance > DUNGEON_PATH_DISTANCE_X2)
+        {
             _pathScale = 2;
+        }
     }
 
     if (_pathPolyRefs.size() < _maxPoints * _pathScale)
+    {
         _pathPolyRefs.resize(_maxPoints * _pathScale, INVALID_POLYREF);
+    }
 }
 
 void BotPathGenerator::RemoveStraightLinePoints()
@@ -1397,7 +1539,9 @@ void BotPathGenerator::RemoveStraightLinePoints()
     // a removed point reads as zero when it is the previous neighbour of the next point, so the next
     // point is almost always kept: about every second point of a straight run goes.
     if (_pathPoints.size() <= 2)
+    {
         return;
+    }
 
     G3D::Vector3 const removed = G3D::Vector3::zero();
     uint32 removedInRow = 0;
@@ -1417,7 +1561,9 @@ void BotPathGenerator::RemoveStraightLinePoints()
             ++removedInRow;
         }
         else
+        {
             removedInRow = 0;
+        }
     }
 
     _pathPoints.erase(std::remove(_pathPoints.begin(), _pathPoints.end(), removed), _pathPoints.end());
@@ -1426,13 +1572,17 @@ void BotPathGenerator::RemoveStraightLinePoints()
 void BotPathGenerator::MarkNavArea(Map* map, float x, float y, float z, NavArea area, float range)
 {
     if (!map)
+    {
         return;
+    }
 
     MMapData& mmapData = map->GetMapCollisionData().GetMMapData();
     dtNavMesh* navMesh = const_cast<dtNavMesh*>(mmapData.GetNavMesh());
     dtNavMeshQuery const* navMeshQuery = mmapData.GetNavMeshQuery();
     if (!navMesh || !navMeshQuery)
+    {
         return;
+    }
 
     dtQueryFilter filter;
     filter.setIncludeFlags(NAV_GROUND | NAV_WATER);
@@ -1445,7 +1595,9 @@ void BotPathGenerator::MarkNavArea(Map* map, float x, float y, float z, NavArea 
     dtPolyRef startRef = INVALID_POLYREF;
     if (dtStatusFailed(navMeshQuery->findNearestPoly(point, extents, &filter, &startRef, closestPoint)) ||
         startRef == INVALID_POLYREF)
+    {
         return;
+    }
 
     static int const MAX_MARK_POLYS = 2560;
     dtPolyRef polys[MAX_MARK_POLYS];
@@ -1460,7 +1612,9 @@ void BotPathGenerator::MarkNavArea(Map* map, float x, float y, float z, NavArea 
         uint8 currentArea = 0;
         if (dtStatusSucceed(navMesh->getPolyArea(polys[i], &currentArea)) && currentArea != NAV_MAGMA &&
             currentArea != NAV_SLIME && currentArea < area)
+        {
             navMesh->setPolyArea(polys[i], area);
+        }
     }
 }
 
@@ -1468,22 +1622,30 @@ void BotPathGenerator::RaiseToHill(WorldObject const* source, float x, float y, 
 {
     Unit const* unit = source->ToUnit();
     if (source->GetTransport() || (unit && unit->CanFly()))
+    {
         return;
+    }
 
     float const hill = source->GetMap()->GetGridHeight(x, y);
     if (hill <= z + std::max(source->GetCollisionHeight(), Z_OFFSET_FIND_HEIGHT))
+    {
         return;
+    }
 
     float const floor = source->GetMapHeight(x, y, z);
     if (floor <= INVALID_HEIGHT || hill - z < std::fabs(floor - z))
+    {
         z = hill;
+    }
 }
 
 bool BotPathGenerator::IsOnNavMesh(Map* map, G3D::Vector3 const& point, float range)
 {
     dtNavMeshQuery const* navMeshQuery = map->GetMapCollisionData().GetMMapData().GetNavMeshQuery();
     if (!navMeshQuery)
+    {
         return false;
+    }
 
     dtQueryFilter filter;
     filter.setIncludeFlags(NAV_GROUND | NAV_WATER);
@@ -1522,7 +1684,9 @@ NavTerrain BotPathGenerator::GetNavTerrain(float x, float y, float z) const
     LiquidData const& liquidData =
         _source->GetMap()->GetLiquidData(_source->GetPhaseMask(), x, y, z, _source->GetCollisionHeight(), {});
     if (liquidData.Status == LIQUID_MAP_NO_WATER)
+    {
         return NAV_GROUND;
+    }
 
     switch (liquidData.Flags)
     {
@@ -1548,7 +1712,9 @@ bool BotPathGenerator::HaveTile(G3D::Vector3 const& p) const
     /// For some reason, often the tx and ty variables wont get a valid value
     /// Use this check to prevent getting negative tile coords and crashing on getTileAt
     if (tx < 0 || ty < 0)
+    {
         return false;
+    }
 
     return (_navMesh->getTileAt(tx, ty, 0) != nullptr);
 }
@@ -1580,12 +1746,16 @@ uint32 BotPathGenerator::FixupCorridor(dtPolyRef* path, uint32 npath, uint32 max
             }
         }
         if (found)
+        {
             break;
+        }
     }
 
     // If no intersection found just return current path.
     if (furthestPath == -1 || furthestVisited == -1)
+    {
         return npath;
+    }
 
     // Concatenate paths.
 
@@ -1594,14 +1764,20 @@ uint32 BotPathGenerator::FixupCorridor(dtPolyRef* path, uint32 npath, uint32 max
     uint32 orig = uint32(furthestPath + 1) < npath ? furthestPath + 1 : npath;
     uint32 size = npath > orig ? npath - orig : 0;
     if (req + size > maxPath)
+    {
         size = maxPath - req;
+    }
 
     if (size)
+    {
         memmove(path + req, path + orig, size * sizeof(dtPolyRef));
+    }
 
     // Store visited
     for (uint32 i = 0; i < req; ++i)
+    {
         path[i] = visited[(nvisited - 1) - i];
+    }
 
     return req + size;
 }
@@ -1619,7 +1795,9 @@ bool BotPathGenerator::GetSteerTarget(float const* startPos, float const* endPos
     dtStatus dtResult = _navMeshQuery->findStraightPath(startPos, endPos, path, pathSize, steerPath, steerPathFlags,
                                                         steerPathPolys, (int*)&nsteerPath, MAX_STEER_POINTS);
     if (!nsteerPath || dtStatusFailed(dtResult))
+    {
         return false;
+    }
 
     // Find vertex far enough to steer to.
     uint32 ns = 0;
@@ -1628,13 +1806,17 @@ bool BotPathGenerator::GetSteerTarget(float const* startPos, float const* endPos
         // Stop at Off-Mesh link or when point is further than slop away.
         if ((steerPathFlags[ns] & DT_STRAIGHTPATH_OFFMESH_CONNECTION) ||
             !InRangeYZX(&steerPath[ns * VERTEX_SIZE], startPos, minTargetDist, 1000.0f))
+        {
             break;
+        }
 
         ns++;
     }
     // Failed to find good point to steer to.
     if (ns >= nsteerPath)
+    {
         return false;
+    }
 
     dtVcopy(steerPos, &steerPath[ns * VERTEX_SIZE]);
     steerPos[1] = startPos[1];  // keep Z value
@@ -1673,7 +1855,9 @@ uint32 BotPathGenerator::AppendCornerPath(float const* startPos, float const* en
     int cornerCount = 0;
     if (dtStatusFailed(_navMeshQuery->findStraightPath(startPos, endPos, polys, polyCount, corners.data(), nullptr,
                                                        nullptr, &cornerCount, maxPathSize)))
+    {
         return pathSize;
+    }
 
     float from[VERTEX_SIZE];
     dtVcopy(from, startPos);
@@ -1688,13 +1872,17 @@ uint32 BotPathGenerator::AppendCornerPath(float const* startPos, float const* en
         float const* to = &corners[corner * VERTEX_SIZE];
         float const distance = dtVdist2D(from, to);
         if (distance < SMOOTH_PATH_SLOP)
+        {
             continue;
+        }
 
         uint32 const steps = uint32(std::ceil(distance / SMOOTH_PATH_STEP_SIZE));
         for (uint32 step = 1; step <= steps; ++step)
         {
             if (pathSize >= maxPathSize)
+            {
                 return pathSize;
+            }
 
             float* point = &smoothPath[pathSize * VERTEX_SIZE];
             dtVlerp(point, from, to, float(step) / float(steps));
@@ -1784,8 +1972,10 @@ dtStatus BotPathGenerator::FindSmoothPath(float const* startPos, float const* en
             // It looks at the next corners only. At the border of a tile, small polys can put all of them next to the
             // point, and the path would end there. Go on along the exact corners.
             if (!_slopeCheck)
+            {
                 nsmoothPath =
                     AppendCornerPath(iterPos, targetPos, polys, npolys, smoothPath, nsmoothPath, maxSmoothPathSize);
+            }
             break;
         }
 
@@ -1798,9 +1988,13 @@ dtStatus BotPathGenerator::FindSmoothPath(float const* startPos, float const* en
         float len = dtMathSqrtf(dtVdot(delta, delta));
         // If the steer target is end of path or off-mesh link, do not move past the location.
         if ((endOfPath || offMeshConnection) && len < SMOOTH_PATH_STEP_SIZE)
+        {
             len = 1.0f;
+        }
         else
+        {
             len = SMOOTH_PATH_STEP_SIZE / len;
+        }
 
         float moveTgt[VERTEX_SIZE];
         dtVmad(moveTgt, iterPos, delta, len);
@@ -1819,9 +2013,11 @@ dtStatus BotPathGenerator::FindSmoothPath(float const* startPos, float const* en
         npolys = FixupCorridor(polys, npolys, maxPolys, visited, nvisited);
 
         if (dtStatusFailed(_navMeshQuery->getPolyHeight(polys[0], result, &result[1])))
+        {
             LOG_DEBUG("maps",
                       "BotPathGenerator::FindSmoothPath: Cannot find height at position X: {} Y: {} Z: {} for {}",
                       result[2], result[0], result[1], _source->GetGUID().ToString());
+        }
         result[1] += 0.5f;
         dtVcopy(iterPos, result);
 
@@ -1860,7 +2056,9 @@ dtStatus BotPathGenerator::FindSmoothPath(float const* startPos, float const* en
             }
 
             for (uint32 i = npos; i < npolys; ++i)
+            {
                 polys[i - npos] = polys[i];
+            }
 
             npolys -= npos;
 
@@ -1877,7 +2075,9 @@ dtStatus BotPathGenerator::FindSmoothPath(float const* startPos, float const* en
                 // Move position at the other side of the off-mesh link.
                 dtVcopy(iterPos, connectionEndPos);
                 if (dtStatusFailed(_navMeshQuery->getPolyHeight(polys[0], iterPos, &iterPos[1])))
+                {
                     return DT_FAILURE;
+                }
                 iterPos[1] += 0.5f;
             }
         }

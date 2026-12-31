@@ -48,7 +48,9 @@ void RacialsStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     // cmangos InterruptSpell: also to stop a spell.
     if (bot->HasSpell(SPELL_ARCANE_TORRENT_MANA) || bot->HasSpell(SPELL_ARCANE_TORRENT_ENERGY) ||
         bot->HasSpell(SPELL_ARCANE_TORRENT_RUNIC_POWER))
+    {
         triggers.push_back(new TriggerNode("arcane torrent", {NextAction("arcane torrent", ACTION_INTERRUPT - 1.0f)}));
+    }
 
     if (bot->HasSpell(SPELL_WAR_STOMP))
     {

@@ -15,7 +15,9 @@ bool RewardAction::Execute(Event event)
 
     ItemIds itemIds = chat->parseItems(link);
     if (itemIds.empty())
+    {
         return false;
+    }
 
     uint32 itemId = *itemIds.begin();
 
@@ -23,21 +25,31 @@ bool RewardAction::Execute(Event event)
     for (ObjectGuid const guid : npcs)
     {
         if (Unit* npc = botAI->GetUnit(guid))
+        {
             if (Reward(itemId, npc))
+            {
                 return true;
+            }
+        }
     }
 
     GuidVector gos = AI_VALUE(GuidVector, "nearest game objects");
     for (ObjectGuid const guid : gos)
     {
         if (GameObject* go = botAI->GetGameObject(guid))
+        {
             if (Reward(itemId, go))
+            {
                 return true;
+            }
+        }
     }
 
     Unit* groupLeaderUnit = AI_VALUE(Unit*, "group leader");
     if (groupLeaderUnit && Reward(itemId, groupLeaderUnit))
+    {
         return true;
+    }
 
     botAI->TellError("Cannot talk to quest giver");
     return false;

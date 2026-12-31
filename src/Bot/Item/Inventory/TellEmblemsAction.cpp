@@ -26,7 +26,9 @@ bool TellEmblemsAction::Execute(Event /*event*/)
     {
         ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
         if (!proto)
+        {
             continue;
+        }
 
         uint32 count = bot->GetItemCount(itemId, false);
         std::ostringstream out;

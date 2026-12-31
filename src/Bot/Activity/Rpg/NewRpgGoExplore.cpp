@@ -23,7 +23,9 @@ bool NewRpgGoExploreAction::Execute(Event /*event*/)
     NewRpgInfo& info = botAI->rpgInfo;
     auto* data = std::get_if<NewRpgInfo::GoExplore>(&info.data);
     if (!data)
+    {
         return false;
+    }
 
     // It can be in the area before it is at the place.
     if (NewRpgHelpers::IsAreaExplored(bot, data->areaId))
@@ -31,7 +33,9 @@ bool NewRpgGoExploreAction::Execute(Event /*event*/)
         sBotEventCounter.Add(bot, BotEvent::AREA_DISCOVERED);
         uint32 const found = data->found + 1;
         if (found >= AREAS_PER_TRIP || !StartExploring(WorldPosition(data->start), data->range, found))
+        {
             info.ChangeToIdle();
+        }
 
         return true;
     }
@@ -49,7 +53,9 @@ bool NewRpgGoExploreAction::Execute(Event /*event*/)
     }
 
     if (GetMSTimeDiffToNow(data->lastReach) < DISCOVER_TIME)
+    {
         return false;
+    }
 
     // The place is in another area after all.
     info.ChangeToIdle();

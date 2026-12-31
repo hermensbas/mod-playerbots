@@ -104,11 +104,15 @@ std::string const ObjectGuidListCalculatedValue::Format()
 Unit* UnitCalculatedValue::Get()
 {
     if (!IsExpired())
+    {
         value = botAI->GetUnit(unitGuid);
+    }
     else
     {
         if (checkInterval >= 2)
+        {
             lastCheckTime = getMSTime();
+        }
         PerfMonitorOperation pmo(PERF_MON_VALUE, *this);
         Set(Calculate());
     }

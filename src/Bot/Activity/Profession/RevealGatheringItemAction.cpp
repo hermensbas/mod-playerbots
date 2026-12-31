@@ -17,7 +17,9 @@
 bool RevealGatheringItemAction::Execute(Event /*event*/)
 {
     if (!bot->GetGroup())
+    {
         return false;
+    }
 
     std::list<GameObject*> targets;
     AnyGameObjectInObjectRangeCheck u_check(bot, sPlayerbotAIConfig.SightDistance);
@@ -30,7 +32,9 @@ bool RevealGatheringItemAction::Execute(Event /*event*/)
         if (!go || !go->isSpawned() ||
             ServerFacade::instance().IsDistanceLessOrEqualThan(ServerFacade::instance().GetDistance2d(bot, go),
                                                                sPlayerbotAIConfig.GatheringDistance))
+        {
             continue;
+        }
 
         if (LockEntry const* lockInfo = sLockStore.LookupEntry(go->GetGOInfo()->GetLockId()))
         {
@@ -51,15 +55,21 @@ bool RevealGatheringItemAction::Execute(Event /*event*/)
         }
 
         if (go->GetGoType() == GAMEOBJECT_TYPE_FISHINGHOLE && botAI->HasSkill(SKILL_FISHING))
+        {
             result.push_back(go);
+        }
     }
 
     if (result.empty())
+    {
         return false;
+    }
 
     GameObject* go = result[urand(0, result.size() - 1)];
     if (!go)
+    {
         return false;
+    }
 
     std::ostringstream msg;
     msg << "I see a " << ChatHelper::FormatGameobject(go) << ". ";

@@ -40,7 +40,9 @@ std::optional<Position> GetTurningPoint(Position const& middle, float radius, Po
     float const touchEnd = std::acos(std::min(1.0f, radius / middle.GetExactDist2d(&end)));
     float const turn = between - touchStart - touchEnd;
     if (turn <= 0.0f || turn > HAZARD_MAX_TURN)
+    {
         return std::nullopt;
+    }
 
     float const angle = fromStart + side * (touchStart + turn / 2.0f);
     float const range = radius / std::cos(turn / 2.0f);
@@ -70,21 +72,31 @@ void ReachTargetAction::DropUnreachable(Unit* target)
     constexpr uint32 WAIT = 5 * MINUTE * IN_MILLISECONDS;
     if (!target || bot->isMoving() || !botAI->CanMove() || bot->IsNonMeleeSpellCast(false) ||
         target != AI_VALUE(Unit*, "current target") || bot->InBattleground() || bot->GetMap()->IsDungeon())
+    {
         return;
+    }
 
     if (++fails < MAX_FAILS || AI_VALUE2(uint32, "time since last change", "current position") < MIN_TIME)
+    {
         return;
+    }
 
     fails = 0;
     LOG_DEBUG("playerbots", "[Target] {} cannot reach {} and gives it up", bot->GetName(), target->GetName());
     if (botAI->HasGameClientMaster())
+    {
         botAI->TellError("I cannot reach " + target->GetName());
+    }
     else
+    {
         botAI->rpgInfo.SetQuestTargetUsed(target->GetGUID(), WAIT);
+    }
 
     GuidVector prioritized = AI_VALUE(GuidVector, "prioritized targets");
     if (std::erase(prioritized, target->GetGUID()))
+    {
         SET_AI_VALUE(GuidVector, "prioritized targets", prioritized);
+    }
 
     botAI->DoSpecificAction("drop target", Event(), true);
 }
@@ -93,7 +105,9 @@ bool ReachTargetAction::Execute(Event /*event*/)
 {
     Unit* target = AI_VALUE(Unit*, GetTargetName());
     if (RunPastHazard(target))
+    {
         return true;
+    }
 
     if (!ReachCombatTo(target, GetDistance()))
     {
@@ -103,7 +117,9 @@ bool ReachTargetAction::Execute(Event /*event*/)
 
     fails = 0;
     if (!GetSpell().empty())
+    {
         AI_VALUE(LastMovement&, "last movement").castTarget = target->GetGUID();
+    }
 
     return true;
 }
@@ -112,17 +128,23 @@ bool ReachTargetAction::RunPastHazard(Unit* target)
 {
     if (bot->GetMap()->IsRaid() || !botAI->HasStrategy("avoid aoe", BOT_STATE_COMBAT) || !IsMovingAllowed(target) ||
         IsWaitingForLastMove(MovementPriority::MOVEMENT_COMBAT))
+    {
         return false;
+    }
 
     std::vector<Hazard> const hazards = AI_VALUE(std::vector<Hazard>, "hazards");
     if (hazards.empty())
+    {
         return false;
+    }
 
     // The place where the bot stops: in range of its target.
     Position const start = bot->GetPosition();
     float const run = start.GetExactDist2d(target) - GetDistance() - bot->GetCombatReach() - target->GetCombatReach();
     if (run <= 0.0f)
+    {
         return false;
+    }
 
     float const direction = start.GetAngle(target);
     Position const end(start.GetPositionX() + std::cos(direction) * run,
@@ -138,11 +160,17 @@ bool ReachTargetAction::RunPastHazard(Unit* target)
     };
     Hazard const* hazard = nullptr;
     for (Hazard const& other : hazards)
+    {
         if (isInWay(other) && (!hazard || other.middle.GetExactDist2d(&start) < hazard->middle.GetExactDist2d(&start)))
+        {
             hazard = &other;
+        }
+    }
 
     if (!hazard)
+    {
         return false;
+    }
 
     // A wall cuts a line short. And the same limit for a slope as in StepOutOfArea.
     auto const canRun = [&](Position const& from, Position& to)
@@ -153,7 +181,9 @@ bool ReachTargetAction::RunPastHazard(Unit* target)
         if (!bot->GetMap()->CheckCollisionAndGetValidCoords(bot, from.GetPositionX(), from.GetPositionY(),
                                                             from.GetPositionZ(), x, y, z) ||
             to.GetExactDist2d(x, y) > HAZARD_MARGIN || std::fabs(z - from.GetPositionZ()) > from.GetExactDist2d(x, y))
+        {
             return false;
+        }
 
         to.Relocate(x, y, z);
         return true;
@@ -166,7 +196,9 @@ bool ReachTargetAction::RunPastHazard(Unit* target)
     {
         std::optional<Position> turn = GetTurningPoint(hazard->middle, hazard->range + HAZARD_MARGIN, start, end, side);
         if (!turn || start.GetExactDist2d(&*turn) + turn->GetExactDist2d(&end) >= bestLength)
+        {
             continue;
+        }
 
         // The way to the target can lead somewhere else, for example through a door. Then the bot would turn around
         // again and again, so the line behind the turning point must be free too.
@@ -174,7 +206,9 @@ bool ReachTargetAction::RunPastHazard(Unit* target)
         if (!canRun(start, *turn) || !canRun(*turn, arrival) ||
             std::any_of(hazards.begin(), hazards.end(), [&](Hazard const& other)
                         { return GetDistanceToLine(other.middle, start, *turn) < other.range; }))
+        {
             continue;
+        }
 
         best = *turn;
         bestLength = start.GetExactDist2d(&best) + best.GetExactDist2d(&end);
@@ -182,7 +216,9 @@ bool ReachTargetAction::RunPastHazard(Unit* target)
     }
 
     if (!found)
+    {
         return false;
+    }
 
     // In parts, so that the bot sees what happens around it.
     if (float const way = start.GetExactDist2d(&best); way > HAZARD_MAX_STEP)
@@ -192,7 +228,9 @@ bool ReachTargetAction::RunPastHazard(Unit* target)
                       start.GetPositionY() + part * (best.GetPositionY() - start.GetPositionY()),
                       start.GetPositionZ() + part * (best.GetPositionZ() - start.GetPositionZ()));
         if (!canRun(start, best))
+        {
             return false;
+        }
     }
 
     return MoveTo(bot->GetMapId(), best.GetPositionX(), best.GetPositionY(), best.GetPositionZ(), false, false, false,

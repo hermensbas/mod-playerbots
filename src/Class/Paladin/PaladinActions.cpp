@@ -57,13 +57,17 @@ Unit* CastHandOfFreedomOnPartyAction::GetTarget()
     if (!bot->GetGroup())
     {
         if (selfImpaired && !hasSelfHand)
+        {
             return bot;
+        }
 
         return nullptr;
     }
 
     if (selfImpaired && !hasSelfHand)
+    {
         return bot;
+    }
 
     return CastBuffSpellAction::GetTarget();
 }
@@ -77,7 +81,9 @@ bool CastHandOfFreedomOnPartyAction::isUseful()
 {
     Unit* target = GetTarget();
     if (!target)
+    {
         return false;
+    }
 
     return CastBuffSpellAction::isUseful() && !ai::paladin::HasAnyPaladinHandFromCaster(target, bot);
 }
@@ -93,7 +99,9 @@ Unit* CastHandOfSalvationOnPartyAction::FindTarget(PlayerbotAI* botAI)
     AiObjectContext* context = botAI->GetAiObjectContext();
     Group* group = bot->GetGroup();
     if (!group || bot->InBattleground())
+    {
         return nullptr;
+    }
 
     std::vector<Player*> tanks;
     std::vector<Player*> others;
@@ -101,17 +109,25 @@ Unit* CastHandOfSalvationOnPartyAction::FindTarget(PlayerbotAI* botAI)
     {
         Player* member = ref->GetSource();
         if (!botAI->IsSafe(member) || !member->IsAlive())
+        {
             continue;
+        }
 
         if (PlayerbotAI::IsTank(member))
+        {
             tanks.push_back(member);
+        }
         else if (bot->IsWithinDistInMap(member, RANGE) && !member->HasAura(ai::paladin::SPELL_HAND_OF_SALVATION) &&
                  !ai::paladin::HasAnyPaladinHandFromCaster(member, bot))
+        {
             others.push_back(member);
+        }
     }
 
     if (tanks.empty() || others.empty())
+    {
         return nullptr;
+    }
 
     Unit* target = nullptr;
     float highestPart = DANGEROUS_PART;
@@ -120,14 +136,20 @@ Unit* CastHandOfSalvationOnPartyAction::FindTarget(PlayerbotAI* botAI)
         Unit* unit = botAI->GetUnit(guid);
         Creature* enemy = unit ? unit->ToCreature() : nullptr;
         if (!enemy || !enemy->IsAlive() || !enemy->isElite() || !LivesLongEnough(botAI, enemy, DURATION))
+        {
             continue;
+        }
 
         float tankThreat = 0.0f;
         for (Player* tank : tanks)
+        {
             tankThreat = std::max(tankThreat, enemy->GetThreatMgr().GetThreat(tank));
+        }
 
         if (tankThreat <= 0.0f)
+        {
             continue;
+        }
 
         for (Player* member : others)
         {
@@ -147,7 +169,9 @@ bool CastHandOfSalvationOnPartyAction::Execute(Event /*event*/)
 {
     Unit* target = GetTarget();
     if (!target || !botAI->CastSpell(spell, target))
+    {
         return false;
+    }
 
     LOG_DEBUG("playerbots", "[ClassSpell] {} (level {}) casts hand of salvation on {}", bot->GetName(), bot->GetLevel(),
               target->GetName());
@@ -158,7 +182,9 @@ Unit* CastRighteousDefenseAction::GetTarget()
 {
     Unit* current_target = AI_VALUE(Unit*, "current target");
     if (!current_target)
+    {
         return nullptr;
+    }
 
     return current_target->GetVictim();
 }
@@ -196,11 +222,15 @@ static bool IsGivenTwice(Player* bot, std::string const& name)
         ObjectGuid const caster = aura->GetCasterGUID();
         if (caster == bot->GetGUID() || !caster.IsPlayer() ||
             !StringEqualI(aura->GetSpellInfo()->SpellName[LOCALE_enUS], name))
+        {
             continue;
+        }
 
         Player* paladin = ObjectAccessor::GetPlayer(*bot, caster);
         if (paladin && (IsRealPlayer(paladin) || caster < bot->GetGUID()))
+        {
             return true;
+        }
     }
 
     return false;
@@ -216,13 +246,19 @@ bool CastFreeAuraAction::IsGivenByOther(Player* bot, std::string const& name)
         Player* paladin = ref->GetSource();
         if (!paladin || paladin == bot || !paladin->IsClass(CLASS_PALADIN) || !paladin->IsInMap(bot) ||
             bot->GetExactDist(paladin) > RANGE)
+        {
             continue;
+        }
 
         for (auto const& [spellId, application] : paladin->GetAppliedAuras())
+        {
             if (Aura const* aura = application->GetBase();
                 aura->GetCasterGUID() == paladin->GetGUID() &&
                 StringEqualI(aura->GetSpellInfo()->SpellName[LOCALE_enUS], name))
+            {
                 return true;
+            }
+        }
     }
 
     return false;
@@ -236,16 +272,22 @@ std::string CastFreeAuraAction::FindAura(PlayerbotAI* botAI)
     Player* bot = botAI->GetBot();
     // Crusader Aura ("bspeed") is only for the ride.
     if (!bot->GetGroup() || (bot->IsMounted() && botAI->HasAura("crusader aura", bot, false, true)))
+    {
         return "";
+    }
 
     std::string free;
     for (std::string const& aura : auras)
     {
         if (botAI->HasAura(aura, bot, false, /*checkIsOwner*/ true) && !IsGivenTwice(bot, aura))
+        {
             return "";
+        }
 
         if (free.empty() && botAI->HasSpell(aura) && !botAI->HasAura(aura, bot))
+        {
             free = aura;
+        }
     }
 
     return free;

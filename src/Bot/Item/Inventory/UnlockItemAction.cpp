@@ -37,5 +37,7 @@ void UnlockItemAction::UnlockItem(Item* item)
         botAI->TellMaster(out.str());
     }
     else
+    {
         botAI->TellError("Failed to cast Pick Lock.");
+    }
 }

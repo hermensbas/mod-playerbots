@@ -29,7 +29,9 @@ bool QueryQuestAction::Execute(Event event)
 
             Quest const* quest = sObjectMgr->GetQuestTemplate(logQuest);
             if (!quest)
+            {
                 continue;
+            }
 
             if (text.find(quest->GetTitle()) != std::string::npos)
             {
@@ -41,12 +43,16 @@ bool QueryQuestAction::Execute(Event event)
 
     // An empty place in the log has the number 0 too.
     if (!questId)
+    {
         return false;
+    }
 
     for (uint16 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
     {
         if (questId != bot->GetQuestSlotQuestId(slot))
+        {
             continue;
+        }
 
         std::ostringstream out;
         out << "--- " << chat->FormatQuest(sObjectMgr->GetQuestTemplate(questId)) << " ";
@@ -86,7 +92,9 @@ void QueryQuestAction::TellObjectives(uint32 questId)
     {
         // Checks for objective text
         if (!questTemplate->ObjectiveText[i].empty())
+        {
             botAI->TellMaster(questTemplate->ObjectiveText[i]);
+        }
 
         // Checks for required items
         if (questTemplate->RequiredItemId[i])
@@ -95,7 +103,9 @@ void QueryQuestAction::TellObjectives(uint32 questId)
             uint32 available = questStatus.ItemCount[i];
             ItemTemplate const* proto = sObjectMgr->GetItemTemplate(questTemplate->RequiredItemId[i]);
             if (proto)
+            {
                 TellObjective(chat->FormatItem(proto), available, required);
+            }
         }
 
         // Checks for required NPCs or GOs
@@ -108,12 +118,16 @@ void QueryQuestAction::TellObjectives(uint32 questId)
             {
                 if (GameObjectTemplate const* info =
                         sObjectMgr->GetGameObjectTemplate(-questTemplate->RequiredNpcOrGo[i]))
+                {
                     TellObjective(info->name, available, required);
+                }
             }
             else
             {
                 if (CreatureTemplate const* info = sObjectMgr->GetCreatureTemplate(questTemplate->RequiredNpcOrGo[i]))
+                {
                     TellObjective(info->Name, available, required);
+                }
             }
         }
     }

@@ -21,11 +21,15 @@ Item* ItemForSpellValue::Calculate()
 {
     uint32 spellid = atoi(qualifier.c_str());
     if (!spellid)
+    {
         return nullptr;
+    }
 
     SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellid);
     if (!spellInfo)
+    {
         return nullptr;
+    }
 
     Item* itemForSpell = nullptr;
     Player* trader = bot->GetTrader();
@@ -33,7 +37,9 @@ Item* ItemForSpellValue::Calculate()
     {
         itemForSpell = trader->GetTradeData()->GetItem(TRADE_SLOT_NONTRADED);
         if (itemForSpell && itemForSpell->IsFitToSpellRequirements(spellInfo))
+        {
             return itemForSpell;
+        }
     }
 
     Player* master = botAI->GetMaster();
@@ -44,24 +50,34 @@ Item* ItemForSpellValue::Calculate()
         {
             itemForSpell = trader->GetTradeData()->GetItem(TRADE_SLOT_NONTRADED);
             if (itemForSpell && itemForSpell->IsFitToSpellRequirements(spellInfo))
+            {
                 return itemForSpell;
+            }
         }
     }
 
     if (!(spellInfo->Targets & TARGET_FLAG_ITEM))
+    {
         return nullptr;
+    }
 
     if (!strcmpi(spellInfo->SpellName[0], "disenchant"))
+    {
         return nullptr;
+    }
 
     if (!strcmpi(spellInfo->SpellName[0], "pick lock"))
+    {
         return nullptr;
+    }
 
     for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; slot++)
     {
         itemForSpell = GetItemFitsToSpellRequirements(slot, spellInfo);
         if (itemForSpell)
+        {
             return itemForSpell;
+        }
     }
 
     return nullptr;
@@ -71,10 +87,14 @@ Item* ItemForSpellValue::GetItemFitsToSpellRequirements(uint8 slot, SpellInfo co
 {
     Item* const itemForSpell = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
     if (!itemForSpell || itemForSpell->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT))
+    {
         return nullptr;
+    }
 
     if (itemForSpell->IsFitToSpellRequirements(spellInfo))
+    {
         return itemForSpell;
+    }
 
     return nullptr;
 }
