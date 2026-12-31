@@ -10,6 +10,7 @@ Read them **before** you begin.
 | Your work | Read |
 |---|---|
 | Every change, also a small one | [workflow](workflow.md) |
+| The start of a day of work: is there news in cmangos or mod-playerbots? | [workflow](workflow.md#news-in-the-two-projects-that-we-follow) |
 | New or changed behaviour of bots | [design](design.md), [traps](traps.md), [cmangos](cmangos.md) |
 | A bot does something wrong, a slow server, a crash, a freeze | [debugging](debugging.md) first |
 | C++ | [core](systems/core.md), [the rules of the core](cpp-guidelines.md), [our rules and the code standard](cpp-playerbots.md) |

@@ -18,6 +18,36 @@ review what is there ──> plan, and a yes ──> code ──> review twice �
 | **6. Test on the test server** | A **second** server with its own databases and ports. Never the one where people play | You counted that the new code runs, and that the rest still works |
 | **7. Report** | What you saw, with numbers. Also what you did not test, and where you were wrong | |
 
+## News in the two projects that we follow
+
+[cmangos playerbots](https://github.com/cmangos/playerbots) and
+[mod-playerbots](https://github.com/mod-playerbots/mod-playerbots) get new commits nearly every day. **Agents: look once
+at the start of a day of work, and tell the developer what is worth a look.** Do not port anything by yourself.
+
+```
+look at the new commits ──> read them ──> tell the developer ──> their choice ──> port ──> new "read up to"
+```
+
+| Project | Read up to |
+|---|---|
+| cmangos playerbots, `master` | [`7886f3e8`](https://github.com/cmangos/playerbots/commit/7886f3e8) (2026-12-29) |
+| mod-playerbots, `master` | [`4937c20e`](https://github.com/mod-playerbots/mod-playerbots/commit/4937c20e) (2026-12-30) |
+
+```
+git fetch https://github.com/cmangos/playerbots master
+git log --no-merges --format='%h %cs %s' 7886f3e8..FETCH_HEAD
+git fetch https://github.com/mod-playerbots/mod-playerbots master
+git log --no-merges --format='%h %cs %s' 4937c20e..FETCH_HEAD
+```
+
+- **Read the change, not only its title,** and look whether ours has the same mistake. The folders differ, the names of
+  the files mostly do not.
+- **Tell it short:** the commit with its link, what a player notices, whether ours has it too, and your advice: take it,
+  or not and why. Nothing new? One sentence is enough.
+- **Which project leads** for that part is in [design](design.md#two-references). Raids and dungeons: only after a clear
+  yes. Open pull requests do not count, only what is merged.
+- **Afterwards** put the last commit that you read in the table above, also when nothing was taken over.
+
 ## Taking over a repair of mod-playerbots
 
 The names of the files are the same there, only the folders differ: search for the name of the file. Git follows the
