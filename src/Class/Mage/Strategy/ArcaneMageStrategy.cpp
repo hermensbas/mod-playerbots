@@ -7,7 +7,7 @@
 #include "ArcaneMageStrategy.h"
 #include "Playerbots.h"
 
-// ===== Action Node Factory =====
+/// For the actions of this strategy: what comes before them, and what takes their place.
 class ArcaneMageStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:

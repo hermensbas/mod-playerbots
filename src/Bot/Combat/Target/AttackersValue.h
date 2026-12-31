@@ -16,6 +16,7 @@ class PlayerbotAI;
 class SpellInfo;
 class Unit;
 
+/// All enemies that fight against the bot or its group.
 class AttackersValue : public ObjectGuidListCalculatedValue
 {
 public:
@@ -40,6 +41,7 @@ private:
     bool RunsPast(Unit* attacker);
 };
 
+/// Whether more enemies near the bot could join the fight.
 class PossibleAddsValue : public BoolCalculatedValue
 {
 public:
@@ -50,6 +52,7 @@ public:
     bool Calculate() override;
 };
 
+/// The enemies that the bot should kill first, for example by order of a player.
 class PrioritizedTargetsValue : public ManualSetValue<GuidVector>
 {
 public:

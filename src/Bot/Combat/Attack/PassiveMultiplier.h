@@ -12,6 +12,7 @@
 class Action;
 class PlayerbotAI;
 
+/// Allows a passive bot only what is not a fight.
 class PassiveMultiplier : public Multiplier
 {
 public:

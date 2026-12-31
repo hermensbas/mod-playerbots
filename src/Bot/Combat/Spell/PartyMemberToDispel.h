@@ -13,6 +13,7 @@
 class PlayerbotAI;
 class Unit;
 
+/// A member of the group with something bad that the bot can take away.
 class PartyMemberToDispel : public PartyMemberValue, public Qualified
 {
 public:

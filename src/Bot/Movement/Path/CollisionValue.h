@@ -12,6 +12,7 @@
 
 class PlayerbotAI;
 
+/// Whether somebody stands inside somebody else.
 class CollisionValue : public BoolCalculatedValue, public Qualified
 {
 public:

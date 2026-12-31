@@ -22,6 +22,7 @@
 #include "Playerbots.h"
 #include "SpellMgr.h"
 
+/// What follows on the start of a pull.
 class PullStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
@@ -215,6 +216,7 @@ float PullMultiplier::GetValue(Action* action)
     return action->getRelevance() >= MOST_IMPORTANT ? 1.0f : 0.0f;
 }
 
+/// While a mage pulls, it does nothing but its pull spell.
 class MagePullMultiplier : public PassiveMultiplier
 {
 public:

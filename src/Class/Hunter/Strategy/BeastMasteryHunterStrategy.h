@@ -12,6 +12,7 @@
 
 class PlayerbotAI;
 
+/// A beast mastery hunter: damage together with its pet.
 class BeastMasteryHunterStrategy : public GenericHunterStrategy
 {
 public:

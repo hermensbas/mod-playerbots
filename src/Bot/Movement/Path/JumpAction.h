@@ -11,8 +11,8 @@
 #include "MovementActions.h"
 #include "NamedObjectContext.h"
 
-// A jump for the look of it, from cmangos: in place, "forward", "back" or "random". The jumps down after a player or an
-// enemy are in MovementAction::JumpDown.
+/// A jump for the look of it, from cmangos: in place, "forward", "back" or "random". The jumps down after a player or
+/// an enemy are in MovementAction::JumpDown.
 class JumpAction : public MovementAction, public Qualified
 {
 public:

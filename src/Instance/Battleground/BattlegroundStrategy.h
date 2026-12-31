@@ -9,6 +9,7 @@
 
 #include "PassThroughStrategy.h"
 
+/// The bot joins battlegrounds, and leaves them.
 class BGStrategy : public PassThroughStrategy
 {
 public:
@@ -19,6 +20,7 @@ public:
     std::string const getName() override { return "bg"; }
 };
 
+/// What a bot does in every battleground.
 class BattlegroundStrategy : public Strategy
 {
 public:
@@ -29,6 +31,7 @@ public:
     std::string const getName() override { return "battleground"; }
 };
 
+/// What a bot does in Warsong Gulch.
 class WarsongStrategy : public Strategy
 {
 public:
@@ -40,6 +43,7 @@ public:
     std::string const getName() override { return "warsong"; }
 };
 
+/// What a bot does in Alterac Valley.
 class AlteracStrategy : public Strategy
 {
 public:
@@ -50,6 +54,7 @@ public:
     std::string const getName() override { return "alterac"; }
 };
 
+/// What a bot does in Arathi Basin.
 class ArathiStrategy : public Strategy
 {
 public:
@@ -60,6 +65,7 @@ public:
     std::string const getName() override { return "arathi"; }
 };
 
+/// What a bot does in Eye of the Storm.
 class EyeStrategy : public Strategy
 {
 public:
@@ -70,6 +76,7 @@ public:
     std::string const getName() override { return "eye"; }
 };
 
+/// What a bot does in Isle of Conquest.
 class IsleStrategy : public Strategy
 {
 public:
@@ -80,6 +87,7 @@ public:
     std::string const getName() override { return "isle"; }
 };
 
+/// What a bot does in an arena.
 class ArenaStrategy : public Strategy
 {
 public:

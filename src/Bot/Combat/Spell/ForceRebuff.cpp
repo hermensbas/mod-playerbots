@@ -70,9 +70,9 @@ bool ForceRebuffState::BuffBelowRefreshTarget(int32 remaining, int32 maxDuration
     return baseBeforeDuration && uint32(remaining) < baseBeforeDuration;
 }
 
-// During a force-rebuff, healing yields to buffing: heals are suppressed while
-// buff work is proposed or the last cast's GCD runs, so the pass is not stretched
-// by interleaved heals.
+/// During a force-rebuff, healing yields to buffing: heals are suppressed while
+/// buff work is proposed or the last cast's GCD runs, so the pass is not stretched
+/// by interleaved heals.
 class ForceRebuffBuffFirstMultiplier : public Multiplier
 {
 public:

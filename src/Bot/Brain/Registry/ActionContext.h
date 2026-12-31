@@ -92,6 +92,7 @@
 
 class PlayerbotAI;
 
+/// The names of all actions that every class has.
 class ActionContext : public NamedObjectContext<Action>
 {
 public:

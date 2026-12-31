@@ -13,6 +13,7 @@
 
 class PlayerbotAI;
 
+/// The order "help": shows all orders and strategies.
 class HelpAction : public Action
 {
 public:

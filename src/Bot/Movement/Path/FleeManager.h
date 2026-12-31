@@ -14,6 +14,7 @@
 class Player;
 class PlayerbotAI;
 
+/// A point where the bot could run to, and how far the enemies are from it.
 class FleePoint
 {
 public:
@@ -29,6 +30,7 @@ public:
     bool isNearOthers{false};
 };
 
+/// Searches a good point to run to, away from all enemies.
 class FleeManager
 {
 public:
@@ -40,6 +42,7 @@ public:
     bool isUseful();
 
 private:
+    /// An enemy to run away from.
     struct Enemy
     {
         Unit* unit;

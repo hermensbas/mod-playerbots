@@ -13,6 +13,7 @@
 
 class PlayerbotAI;
 
+/// The base for lists of players and creatures near the bot.
 class NearestUnitsValue : public ObjectGuidListCalculatedValue
 {
 public:

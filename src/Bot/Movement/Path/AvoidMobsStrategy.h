@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// Port of cmangos AvoidMobsStrategy: marks the navmesh around hostile mobs so bots route around them.
+/// Port of cmangos AvoidMobsStrategy: marks the navmesh around hostile mobs so bots route around them.
 class AvoidMobsStrategy : public Strategy
 {
 public:

@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// The order "flag": shows or hides the cloak and helmet, and switches PvP.
 class FlagAction : public Action
 {
 public:

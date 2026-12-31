@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// The order "pvp stats": shows honor, arena points and teams.
 class TellPvpStatsAction : public Action
 {
 public:

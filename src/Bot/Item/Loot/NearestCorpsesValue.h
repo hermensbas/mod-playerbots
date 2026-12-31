@@ -12,6 +12,7 @@
 
 class PlayerbotAI;
 
+/// The dead creatures near the bot.
 class NearestCorpsesValue : public NearestUnitsValue
 {
 public:

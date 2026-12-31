@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// What every bot does in a fight.
 class CombatStrategy : public Strategy
 {
 public:
@@ -20,6 +21,7 @@ public:
     uint32 GetType() const override { return STRATEGY_TYPE_COMBAT; }
 };
 
+/// The bot leaves fire and other harmful places on the ground.
 class AvoidAoeStrategy : public Strategy
 {
 public:
@@ -30,6 +32,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
+/// A tank turns its enemy away from the group.
 class TankFaceStrategy : public Strategy
 {
 public:
@@ -39,6 +42,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
+/// In a fight the bots keep some distance from each other.
 class CombatFormationStrategy : public Strategy
 {
 public:

@@ -13,6 +13,7 @@
 class PlayerbotAI;
 class Unit;
 
+/// An enemy that casts a heal which the bot can interrupt.
 class EnemyHealerTargetValue : public UnitCalculatedValue, public Qualified
 {
 public:

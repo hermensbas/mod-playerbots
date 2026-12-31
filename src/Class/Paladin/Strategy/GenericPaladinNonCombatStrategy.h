@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// What a paladin does outside of a fight.
 class GenericPaladinNonCombatStrategy : public NonCombatStrategy
 {
 public:

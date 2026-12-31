@@ -12,6 +12,7 @@
 class PlayerbotAI;
 class Unit;
 
+/// The nearest enemy for an aggressive bot.
 class AggressiveTargetValue : public TargetValue
 {
 public:

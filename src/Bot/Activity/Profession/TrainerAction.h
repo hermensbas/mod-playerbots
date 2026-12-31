@@ -20,6 +20,7 @@ namespace Trainer
 class Trainer;
 }
 
+/// The order "trainer": the bot shows or learns what a trainer teaches.
 class TrainerAction : public Action
 {
 public:
@@ -42,6 +43,7 @@ private:
     void TellFooter(uint32 totalCost);
 };
 
+/// The order "maintenance": the bot gets what it needs for its level.
 class MaintenanceAction : public Action
 {
 public:
@@ -49,6 +51,7 @@ public:
     bool Execute(Event event) override;
 };
 
+/// The bot takes all its glyphs out.
 class RemoveGlyphAction : public Action
 {
 public:
@@ -56,6 +59,7 @@ public:
     bool Execute(Event event) override;
 };
 
+/// The order "autogear": the bot gets new gear for its level.
 class AutoGearAction : public Action
 {
 public:
@@ -63,6 +67,7 @@ public:
     bool Execute(Event event) override;
 };
 
+/// The order "autogear bis": the bot gets the best gear of a raid.
 class BisGearAction : public Action
 {
 public:

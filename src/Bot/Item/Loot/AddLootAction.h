@@ -12,6 +12,7 @@
 class ObjectGuid;
 class PlayerbotAI;
 
+/// The bot remembers one thing to loot.
 class AddLootAction : public Action
 {
 public:
@@ -20,6 +21,7 @@ public:
     bool isUseful() override;
 };
 
+/// The bot remembers everything near it that it can loot.
 class AddAllLootAction : public Action
 {
 public:
@@ -39,6 +41,7 @@ private:
     bool IsNextToEnemies(ObjectGuid guid);
 };
 
+/// The bot remembers herbs, ore and skins near it.
 class AddGatheringLootAction : public AddAllLootAction
 {
 public:

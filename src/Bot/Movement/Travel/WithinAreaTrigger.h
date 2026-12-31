@@ -13,6 +13,7 @@ class PlayerbotAI;
 
 struct AreaTrigger;
 
+/// The bot stands in the entrance that it walked to.
 class WithinAreaTrigger : public Trigger
 {
 public:

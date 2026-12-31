@@ -81,6 +81,7 @@ enum PlayerbotsDatabaseStatements : uint32
     MAX_PLAYERBOTS_STATEMENTS
 };
 
+/// A connection to the database of the module, with its prepared statements.
 class PlayerbotsDatabaseConnection : public MySQLConnection
 {
 public:
@@ -97,8 +98,8 @@ public:
 using PlayerbotsDatabasePreparedStatement = PreparedStatement<PlayerbotsDatabaseConnection>;
 using PlayerbotsDatabaseTransaction = std::shared_ptr<Transaction<PlayerbotsDatabaseConnection>>;
 
-// Module-owned pool (see core ModuleDatabasePool): typed sugar so call sites read
-// exactly like the core DatabaseWorkerPool API.
+/// Module-owned pool (see core ModuleDatabasePool): typed sugar so call sites read
+/// exactly like the core DatabaseWorkerPool API.
 class PlayerbotsDatabasePool : public ModuleDatabasePool
 {
 public:

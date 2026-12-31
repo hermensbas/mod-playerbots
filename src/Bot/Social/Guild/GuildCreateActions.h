@@ -12,6 +12,7 @@
 
 class PlayerbotAI;
 
+/// The bot buys a charter for a new guild.
 class BuyPetitionAction : public InventoryAction
 {
 public:
@@ -23,6 +24,7 @@ public:
     static bool canBuyPetition(Player* bot);
 };
 
+/// The bot asks a player to sign its charter.
 class PetitionOfferAction : public Action
 {
 public:
@@ -32,6 +34,7 @@ public:
     bool isUseful() override;
 };
 
+/// The bot asks players near it to sign its charter.
 class PetitionOfferNearbyAction : public PetitionOfferAction
 {
 public:
@@ -41,6 +44,7 @@ public:
     bool isUseful() override;
 };
 
+/// The bot hands in its charter, and the guild is there.
 class PetitionTurnInAction : public MovementAction
 {
 public:
@@ -53,6 +57,7 @@ private:
     static void CreateGuild(Player* bot, ObjectGuid petitionGuid);
 };
 
+/// The bot buys a tabard of its guild.
 class BuyTabardAction : public MovementAction
 {
 public:

@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// The bot guards one place: it fights near it and comes back.
 class GuardStrategy : public NonCombatStrategy
 {
 public:

@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// A fury warrior: damage with two weapons.
 class FuryWarriorStrategy : public GenericWarriorStrategy
 {
 public:

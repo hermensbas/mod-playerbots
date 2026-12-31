@@ -46,8 +46,8 @@ std::vector<NextAction> AvoidAoeStrategy::getDefaultActions()
 
 void AvoidAoeStrategy::InitTriggers(std::vector<TriggerNode*>& /*triggers*/) {}
 
-// cmangos AvoidAoeStrategyMultiplier: in a fire the bot starts no spell that takes time. Not in raids, which have their
-// own scripts for this.
+/// cmangos AvoidAoeStrategyMultiplier: in a fire the bot starts no spell that takes time. Not in raids, which have
+/// their own scripts for this.
 class AvoidAoeMultiplier : public Multiplier
 {
 public:

@@ -12,30 +12,35 @@
 
 class PlayerbotAI;
 
+/// The bot casts Blood Presence on itself.
 class CastBloodPresenceAction : public CastBuffSpellAction
 {
 public:
     CastBloodPresenceAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "blood presence") {}
 };
 
+/// The bot casts Frost Presence on itself.
 class CastFrostPresenceAction : public CastBuffSpellAction
 {
 public:
     CastFrostPresenceAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "frost presence") {}
 };
 
+/// The bot casts Unholy Presence on itself.
 class CastUnholyPresenceAction : public CastBuffSpellAction
 {
 public:
     CastUnholyPresenceAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "unholy presence") {}
 };
 
+/// The bot casts Deathchill on itself.
 class CastDeathchillAction : public CastBuffSpellAction
 {
 public:
     CastDeathchillAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "deathchill") {}
 };
 
+/// The bot casts Dark Command on its enemy.
 class CastDarkCommandAction : public CastSpellAction
 {
 public:
@@ -54,7 +59,7 @@ public:
     std::vector<NextAction> getPrerequisites() override;
 };
 
-// Frost presence
+/// The base for strikes that need Frost Presence first.
 class CastFrostMeleeSpellAction : public CastMeleeSpellAction
 {
 public:
@@ -63,7 +68,7 @@ public:
     std::vector<NextAction> getPrerequisites() override;
 };
 
-// Blood presence
+/// The base for strikes that need Blood Presence first.
 class CastBloodMeleeSpellAction : public CastMeleeSpellAction
 {
 public:
@@ -72,12 +77,14 @@ public:
     std::vector<NextAction> getPrerequisites() override;
 };
 
+/// The bot uses Rune Strike against an enemy near it.
 class CastRuneStrikeAction : public CastMeleeSpellAction
 {
 public:
     CastRuneStrikeAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "rune strike") {}
 };
 
+/// Pestilence spreads the diseases on the enemy to others near it, or renews them.
 class CastPestilenceAction : public CastSpellAction
 {
 public:
@@ -86,12 +93,14 @@ public:
     ActionThreatType getThreatType() override { return ActionThreatType::None; }
 };
 
+/// The bot casts Howling Blast on its enemy.
 class CastHowlingBlastAction : public CastSpellAction
 {
 public:
     CastHowlingBlastAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "howling blast") {}
 };
 
+/// The bot casts Icy Touch on its enemy.
 class CastIcyTouchAction : public CastSpellAction
 {
 public:
@@ -100,6 +109,7 @@ public:
 
 // debuff ps
 
+/// The bot casts Plague Strike on its enemy.
 class CastPlagueStrikeAction : public CastSpellAction
 {
 public:
@@ -118,12 +128,14 @@ public:
     }
 };
 
+/// The bot calls its gargoyle.
 class CastSummonGargoyleAction : public CastSpellAction
 {
 public:
     CastSummonGargoyleAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "summon gargoyle") {}
 };
 
+/// Ghoul Frenzy on the pet.
 class CastGhoulFrenzyAction : public CastBuffSpellAction
 {
 public:
@@ -131,6 +143,7 @@ public:
     std::string const GetTargetName() override { return "pet target"; }
 };
 
+/// Corpse Explosion, when a dead body lies near the enemy.
 class CastCorpseExplosionAction : public CastMeleeSpellAction
 {
 public:
@@ -138,6 +151,7 @@ public:
     bool isUseful() override;
 };
 
+/// The bot casts Anti-magic Shell on itself.
 class CastAntiMagicShellAction : public CastBuffSpellAction
 {
 public:
@@ -155,66 +169,77 @@ public:
     bool isUseful() override;
 };
 
+/// The bot casts Lichborne on itself.
 class CastLichborneAction : public CastBuffSpellAction
 {
 public:
     CastLichborneAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "lichborne") {}
 };
 
+/// The bot uses Hungering Cold on the enemies around it.
 class CastHungeringColdAction : public CastMeleeSpellAction
 {
 public:
     CastHungeringColdAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "hungering cold") {}
 };
 
+/// The bot uses Heart Strike against an enemy near it.
 class CastHeartStrikeAction : public CastMeleeSpellAction
 {
 public:
     CastHeartStrikeAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "heart strike") {}
 };
 
+/// The bot uses Blood Strike against an enemy near it.
 class CastBloodStrikeAction : public CastMeleeSpellAction
 {
 public:
     CastBloodStrikeAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "blood strike") {}
 };
 
+/// The bot uses Frost Strike against an enemy near it.
 class CastFrostStrikeAction : public CastMeleeSpellAction
 {
 public:
     CastFrostStrikeAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "frost strike") {}
 };
 
+/// The bot uses Obliterate against an enemy near it.
 class CastObliterateAction : public CastMeleeSpellAction
 {
 public:
     CastObliterateAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "obliterate") {}
 };
 
+/// The bot uses Death Strike against an enemy near it.
 class CastDeathStrikeAction : public CastMeleeSpellAction
 {
 public:
     CastDeathStrikeAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "death strike") {}
 };
 
+/// The bot uses Scourge Strike against an enemy near it.
 class CastScourgeStrikeAction : public CastMeleeSpellAction
 {
 public:
     CastScourgeStrikeAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "scourge strike") {}
 };
 
+/// The bot casts Death Coil on its enemy.
 class CastDeathCoilAction : public CastSpellAction
 {
 public:
     CastDeathCoilAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "death coil") {}
 };
 
+/// The bot uses Blood Boil on the enemies around it.
 class CastBloodBoilAction : public CastMeleeSpellAction
 {
 public:
     CastBloodBoilAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "blood boil") {}
 };
 
+/// Death and Decay under the enemies, when it is worth three runes.
 class CastDeathAndDecayAction : public CastSpellAction
 {
 public:
@@ -226,42 +251,49 @@ public:
     // ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
 };
 
+/// The bot uses Horn of Winter.
 class CastHornOfWinterAction : public CastSpellAction
 {
 public:
     CastHornOfWinterAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "horn of winter") {}
 };
 
+/// The bot casts Bone Shield on itself.
 class CastBoneShieldAction : public CastBuffSpellAction
 {
 public:
     CastBoneShieldAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "bone shield") {}
 };
 
+/// The bot casts Death Pact on itself.
 class CastDeathPactAction : public CastBuffSpellAction
 {
 public:
     CastDeathPactAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "death pact") {}
 };
 
+/// The bot uses Dancing Rune Weapon.
 class CastDancingRuneWeaponAction : public CastSpellAction
 {
 public:
     CastDancingRuneWeaponAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "dancing rune weapon") {}
 };
 
+/// The bot casts Empower Rune Weapon on itself.
 class CastEmpowerRuneWeaponAction : public CastBuffSpellAction
 {
 public:
     CastEmpowerRuneWeaponAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "empower rune weapon") {}
 };
 
+/// The bot casts Army of the Dead on itself.
 class CastArmyOfTheDeadAction : public CastBuffSpellAction
 {
 public:
     CastArmyOfTheDeadAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "army of the dead") {}
 };
 
+/// Calls a ghoul, when the bot has no pet.
 class CastRaiseDeadAction : public CastBuffSpellAction
 {
 public:
@@ -269,62 +301,71 @@ public:
     bool isUseful() override;
 };
 
+/// The bot casts Icebound Fortitude on itself.
 class CastIceboundFortitudeAction : public CastBuffSpellAction
 {
 public:
     CastIceboundFortitudeAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "icebound fortitude") {}
 };
 
+/// The bot casts Unbreakable Armor on itself.
 class CastUnbreakableArmorAction : public CastBuffSpellAction
 {
 public:
     CastUnbreakableArmorAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "unbreakable armor") {}
 };
 
+/// The bot casts Vampiric Blood on itself.
 class CastVampiricBloodAction : public CastBuffSpellAction
 {
 public:
     CastVampiricBloodAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "vampiric blood") {}
 };
 
+/// The bot uses Mind Freeze against an enemy near it.
 class CastMindFreezeAction : public CastMeleeSpellAction
 {
 public:
     CastMindFreezeAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "mind freeze") {}
 };
 
+/// The bot casts Strangulate on its enemy.
 class CastStrangulateAction : public CastSpellAction
 {
 public:
     CastStrangulateAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "strangulate") {}
 };
 
+/// The bot uses Strangulate on a healer of the enemy.
 class CastStrangulateOnEnemyHealerAction : public CastSpellOnEnemyHealerAction
 {
 public:
     CastStrangulateOnEnemyHealerAction(PlayerbotAI* botAI) : CastSpellOnEnemyHealerAction(botAI, "strangulate") {}
 };
 
+/// The bot uses Mind Freeze on a healer of the enemy.
 class CastMindFreezeOnEnemyHealerAction : public CastSpellOnEnemyHealerAction
 {
 public:
     CastMindFreezeOnEnemyHealerAction(PlayerbotAI* botAI) : CastSpellOnEnemyHealerAction(botAI, "mind freeze") {}
 };
 
+/// The bot uses Rune Tap.
 class CastRuneTapAction : public CastMeleeSpellAction
 {
 public:
     CastRuneTapAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "rune tap") {}
 };
 
+/// The bot uses Blood Tap.
 class CastBloodTapAction : public CastMeleeSpellAction
 {
 public:
     CastBloodTapAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "blood tap") {}
 };
 
-// A player of its group who died in this fight goes on as a ghoul for 5 minutes. The dead player steers the ghoul, so
-// it is not for a bot.
+/// A player of its group who died in this fight goes on as a ghoul for 5 minutes. The dead player steers the ghoul, so
+/// it is not for a bot.
 class CastRaiseAllyAction : public CastSpellAction
 {
 public:
@@ -337,6 +378,7 @@ public:
     static Unit* FindTarget(PlayerbotAI* botAI);
 };
 
+/// Hysteria on the member for whom it is worth most.
 class CastHysteriaAction : public CastSpellAction
 {
 public:

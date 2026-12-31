@@ -12,6 +12,7 @@
 
 class PlayerbotAI;
 
+/// A paladin puts Fire Resistance Aura on for this boss.
 class BossFireResistanceAction : public Action
 {
 public:
@@ -26,6 +27,7 @@ private:
     std::string bossName;
 };
 
+/// A paladin puts Frost Resistance Aura on for this boss.
 class BossFrostResistanceAction : public Action
 {
 public:
@@ -40,6 +42,7 @@ private:
     std::string bossName;
 };
 
+/// A hunter puts Aspect of the Wild on for this boss.
 class BossNatureResistanceAction : public Action
 {
 public:
@@ -54,6 +57,7 @@ private:
     std::string bossName;
 };
 
+/// A paladin puts Shadow Resistance Aura on for this boss.
 class BossShadowResistanceAction : public Action
 {
 public:

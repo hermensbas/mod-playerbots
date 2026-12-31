@@ -14,6 +14,7 @@ class PlayerbotAI;
 
 struct ItemTemplate;
 
+/// The base for actions that search the bags.
 class InventoryAction : public Action
 {
 public:

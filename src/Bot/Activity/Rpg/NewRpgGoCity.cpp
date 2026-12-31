@@ -27,8 +27,8 @@ constexpr uint32 CITY_STOP_MOVE_FAILS = 3;
 constexpr float CITY_STOP_LEFT_RANGE = 15.0f;
 constexpr float CITY_NPC_RANGE = 6.0f;
 
-// So that not all bots do the same in a town: one walks around nearly all the time, others change their place often,
-// and a few stand at one for a long time. The bot takes one of these for the whole visit.
+/// So that not all bots do the same in a town: one walks around nearly all the time, others change their place often,
+/// and a few stand at one for a long time. The bot takes one of these for the whole visit.
 struct CityPace
 {
     // In percent
@@ -40,7 +40,7 @@ struct CityPace
 constexpr CityPace CITY_PACES[] = {
     {10, 3, 15}, {30, 15, MINUTE}, {30, 15, 3 * MINUTE}, {20, 30, 8 * MINUTE}, {10, MINUTE, 20 * MINUTE}};
 
-// The sounds that the client plays for a player who does it (SoundEntries.dbc).
+/// The sounds that the client plays for a player who does it (SoundEntries.dbc).
 struct CityStopSounds
 {
     uint32 open{0};

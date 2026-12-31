@@ -12,6 +12,7 @@
 class PlayerbotAI;
 class WorldPosition;
 
+/// The order "go": the bot goes to a place.
 class GoAction : public MovementAction
 {
 public:

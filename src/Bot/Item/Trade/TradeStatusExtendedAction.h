@@ -12,6 +12,7 @@
 class Player;
 class PlayerbotAI;
 
+/// The bot looks at what the player puts in the trade, for example a locked box.
 class TradeStatusExtendedAction : public QueryItemUsageAction
 {
 public:

@@ -20,6 +20,7 @@ class Unit;
 // runs away and gets heals from others.
 bool LivesLongEnough(PlayerbotAI* botAI, Unit* target, float seconds);
 
+/// How much damage the group does in a second, by its levels and gear.
 class EstimatedGroupDpsValue : public FloatCalculatedValue
 {
 public:

@@ -38,7 +38,7 @@ bool IsAtSpot(Player const* bot, WorldPosition const& spot);
 bool HasWaterInFront(Player const* bot, WorldPosition const& spot);
 }  // namespace FishingHelpers
 
-// Where the bot fishes now: the place of its RPG status, or the one next to the player. Empty when it does not fish.
+/// Where the bot fishes now: the place of its RPG status, or the one next to the player. Empty when it does not fish.
 class FishSpotValue : public CalculatedValue<WorldPosition>
 {
 public:
@@ -46,7 +46,7 @@ public:
     WorldPosition Calculate() override;
 };
 
-// The place next to the player, or the leader of the group, that the bot fishes with (JoinFishingAction).
+/// The place next to the player, or the leader of the group, that the bot fishes with (JoinFishingAction).
 class FishSpotWithPlayerValue : public ManualSetValue<WorldPosition>
 {
 public:
@@ -56,14 +56,14 @@ public:
     }
 };
 
-// The last time that the bot could not fish next to the player. It does not try again at once.
+/// The last time that the bot could not fish next to the player. It does not try again at once.
 class FishSpotFailedValue : public ManualSetValue<uint32>
 {
 public:
     FishSpotFailedValue(PlayerbotAI* botAI) : ManualSetValue<uint32>(botAI, 0, "fish spot failed") {}
 };
 
-// The weapons that the bot takes in its hands again after it has fished.
+/// The weapons that the bot takes in its hands again after it has fished.
 struct FishingWeapons
 {
     ObjectGuid mainHand;
@@ -74,6 +74,7 @@ struct FishingWeapons
     uint32 lastTry{0};
 };
 
+/// The weapons that the bot puts back on after fishing.
 class FishingWeaponsValue : public ManualSetValue<FishingWeapons&>
 {
 public:
@@ -83,7 +84,7 @@ private:
     FishingWeapons _weapons;
 };
 
-// The player that the bot follows has its line in the water, and the bot does not fish yet.
+/// The player that the bot follows has its line in the water, and the bot does not fish yet.
 class CanJoinFishingValue : public BoolCalculatedValue
 {
 public:
@@ -91,6 +92,7 @@ public:
     bool Calculate() override;
 };
 
+/// Whether the bot can fish at this place now.
 class CanFishValue : public BoolCalculatedValue
 {
 public:
@@ -98,6 +100,7 @@ public:
     bool Calculate() override;
 };
 
+/// Whether the line of the bot is in the water.
 class CanOpenFishingBobberValue : public BoolCalculatedValue
 {
 public:
@@ -105,6 +108,7 @@ public:
     bool Calculate() override;
 };
 
+/// Whether the bot should put its weapons back on.
 class DoneFishingValue : public BoolCalculatedValue
 {
 public:

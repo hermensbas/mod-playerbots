@@ -7,6 +7,7 @@
 #include "CatDruidStrategy.h"
 #include "Playerbots.h"
 
+/// For the actions of this strategy: what comes before them, and what takes their place.
 class CatDruidStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
@@ -127,6 +128,7 @@ void CatDruidStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 // but shifts out to heal when the party needs it.
 // ============================================================
 
+/// For the actions of this strategy: what comes before them, and what takes their place.
 class CatOffhealStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:

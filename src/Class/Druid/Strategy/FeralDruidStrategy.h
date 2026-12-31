@@ -15,6 +15,7 @@ constexpr uint32 AURA_THICK_HIDE = 16931;
 
 class PlayerbotAI;
 
+/// For a bear or a cat: which spells need its own body first.
 class ShapeshiftDruidStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
@@ -69,6 +70,7 @@ private:
     }
 };
 
+/// What a bear and a cat both do in a fight.
 class FeralDruidStrategy : public GenericDruidStrategy
 {
 protected:
@@ -79,11 +81,11 @@ public:
     uint32 GetType() const override { return STRATEGY_TYPE_MELEE; }
 };
 
-// Optional strategy — enabled by default for cat and bear.
-// Registers the "enemy out of melee" → Feral Charge trigger, spec-gated at
-// init time so cats get Feral Charge (Cat) and bears get Feral Charge (Bear).
-// Disable with: co -feral charge
-// Re-enable with: co +feral charge
+/// Optional strategy — enabled by default for cat and bear.
+/// Registers the "enemy out of melee" → Feral Charge trigger, spec-gated at
+/// init time so cats get Feral Charge (Cat) and bears get Feral Charge (Bear).
+/// Disable with: co -feral charge
+/// Re-enable with: co +feral charge
 class FeralChargeDruidStrategy : public CombatStrategy
 {
 public:

@@ -9,6 +9,7 @@
 
 #include "NewRpgBaseAction.h"
 
+/// The bot goes from herb to herb, or from ore to ore.
 class NewRpgDoGatherAction : public NewRpgBaseAction
 {
 public:

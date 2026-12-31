@@ -15,6 +15,7 @@
 class Player;
 class PlayerbotAI;
 
+/// How a group walks: gives each bot its place near the leader.
 class Formation : public AiNamedObject
 {
 public:
@@ -33,12 +34,14 @@ protected:
     float GetFollowAngle();
 };
 
+/// The base for places near the leader that move along.
 class FollowFormation : public Formation
 {
 public:
     FollowFormation(PlayerbotAI* botAI, std::string const name) : Formation(botAI, name) {}
 };
 
+/// The base for formations with rows.
 class MoveFormation : public Formation
 {
 public:
@@ -51,6 +54,7 @@ protected:
                                  float range);
 };
 
+/// The base for formations that look a little ahead of a leader who walks.
 class MoveAheadFormation : public MoveFormation
 {
 public:
@@ -60,6 +64,7 @@ public:
     virtual WorldLocation GetLocationInternal() { return NullLocation; }
 };
 
+/// The formation of the bot.
 class FormationValue : public ManualSetValue<Formation*>
 {
 public:
@@ -72,6 +77,7 @@ public:
     bool Load(std::string const value) override;
 };
 
+/// The order "formation": shows or changes how the bots walk.
 class SetFormationAction : public Action
 {
 public:

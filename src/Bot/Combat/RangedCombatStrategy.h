@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// The bot fights from a distance.
 class RangedCombatStrategy : public CombatStrategy
 {
 public:

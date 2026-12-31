@@ -28,12 +28,14 @@ BUFF_ACTION(CastBerserkerStanceAction, "berserker stance");
 BUFF_ACTION(CastBattleShoutAction, "battle shout");
 // DEBUFF_ACTION_R(CastDemoralizingShoutAction, "demoralizing shout", 8.0f);                 // low range debuff
 
+/// The bot puts Demoralizing Shout on an enemy near it.
 class CastDemoralizingShoutAction : public CastMeleeDebuffSpellAction
 {
 public:
     CastDemoralizingShoutAction(PlayerbotAI* botAI) : CastMeleeDebuffSpellAction(botAI, "demoralizing shout") {}
 };
 
+/// The bot puts Demoralizing Shout on an enemy near it.
 class CastDemoralizingShoutWithoutLifeTimeCheckAction : public CastMeleeDebuffSpellAction
 {
 public:
@@ -54,6 +56,7 @@ REACH_ACTION(CastChargeAction, "charge", 8.0f);
 DEBUFF_CHECKISOWNER_ACTION(CastRendAction, "rend");
 // DEBUFF_ENEMY_ACTION(CastRendOnAttackerAction, "rend");
 
+/// The bot puts Rend on an attacker near it that does not have it.
 class CastRendOnAttackerAction : public CastDebuffSpellOnMeleeAttackerAction
 {
 public:
@@ -63,7 +66,7 @@ public:
 MELEE_ACTION(CastThunderClapAction, "thunder clap");
 SNARE_ACTION(CastHamstringAction, "hamstring");
 MELEE_ACTION(CastOverpowerAction, "overpower");
-// It takes the next hit for a hurt group member. The tank of a boss stays where it is, or the boss would follow.
+/// It takes the next hit for a hurt group member. The tank of a boss stays where it is, or the boss would follow.
 class CastInterveneAction : public CastProtectSpellAction
 {
 public:
@@ -84,6 +87,8 @@ BUFF_ACTION(CastSweepingStrikesAction, "sweeping strikes");
 MELEE_ACTION(CastBladestormAction, "bladestorm");
 
 // fury
+
+/// The bot uses Cleave against several enemies near it.
 class CastCleaveAction : public CastMeleeSpellAction
 {
 public:
@@ -95,6 +100,7 @@ MELEE_ACTION(CastExecuteAction, "execute");
 REACH_ACTION(CastInterceptAction, "intercept", 8.0f);
 SNARE_ACTION(CastInterceptOnSnareTargetAction, "intercept");
 MELEE_ACTION(CastSlamAction, "slam");
+/// Berserker Rage, when the warrior is afraid, asleep or sapped.
 class CastBerserkerRageAction : public CastSpellAction
 {
 public:
@@ -114,6 +120,8 @@ BUFF_ACTION(CastEnragedRegenerationAction, "enraged regeneration");
 BUFF_ACTION(CastHeroicFuryAction, "heroic fury");
 
 // fury talents
+
+/// The bot casts Death Wish on itself.
 class CastDeathWishAction : public CastBuffSpellAction
 {
 public:
@@ -127,6 +135,8 @@ MELEE_ACTION(CastBloodthirstAction, "bloodthirst");
 DEBUFF_ACTION_R(CastPiercingHowlAction, "piercing howl", 8.0f);
 
 // protection
+
+/// Taunt, when the enemy attacks somebody else.
 class CastTauntAction : public CastMeleeSpellAction
 {
 public:
@@ -135,7 +145,7 @@ public:
     bool isUseful() override { return GetTarget() && GetTarget()->GetTarget() != bot->GetGUID(); }
 };
 
-// A taunt as well: a raid that stops Taunt, to change the tank, must stop this one too.
+/// A taunt as well: a raid that stops Taunt, to change the tank, must stop this one too.
 class CastMockingBlowAction : public CastTauntAction
 {
 public:
@@ -162,6 +172,8 @@ BUFF_ACTION(CastLastStandAction, "last stand");
 MELEE_ACTION(CastShieldSlamAction, "shield slam");
 MELEE_ACTION(CastConcussionBlowAction, "concussion blow");
 // protection talents 2.4.3
+
+/// The bot uses Devastate against an enemy near it.
 class CastDevastateAction : public CastMeleeSpellAction
 {
 public:
@@ -172,6 +184,7 @@ public:
 DEBUFF_ACTION_R(CastShockwaveAction, "shockwave", 8.0f);
 SNARE_ACTION(CastShockwaveSnareAction, "shockwave");
 
+/// Sunder Armor, up to five times. Only in a group, and a warrior who is the tank goes first.
 class CastSunderArmorAction : public CastDebuffSpellAction
 {
 public:
@@ -183,6 +196,7 @@ public:
     bool isUseful() override;
 };
 
+/// Vigilance on the member who fits best.
 class CastVigilanceAction : public CastBuffSpellAction
 {
 public:
@@ -191,6 +205,7 @@ public:
     Unit* GetTarget() override;
 };
 
+/// Retaliation, when several enemies near the warrior attack it.
 class CastRetaliationAction : public CastBuffSpellAction
 {
 public:
@@ -199,6 +214,7 @@ public:
     bool isUseful() override;
 };
 
+/// Shattering Throw against somebody who cannot be hurt otherwise.
 class CastShatteringThrowAction : public CastSpellAction
 {
 public:

@@ -15,6 +15,7 @@ constexpr uint32 SPELL_RAVAGE_RANK_1 = 6785;
 
 class PlayerbotAI;
 
+/// A cat jumps to its enemy, but not while it hides.
 class CastFeralChargeCatAction : public CastReachTargetSpellAction
 {
 public:
@@ -31,6 +32,7 @@ public:
     }
 };
 
+/// Cower lowers the threat. Not against players.
 class CastCowerAction : public CastBuffSpellAction
 {
 public:
@@ -38,18 +40,21 @@ public:
     bool isUseful() override;
 };
 
+/// The bot casts Berserk on itself.
 class CastBerserkAction : public CastBuffSpellAction
 {
 public:
     CastBerserkAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "berserk") {}
 };
 
+/// The bot casts Tiger's Fury on itself.
 class CastTigersFuryAction : public CastBuffSpellAction
 {
 public:
     CastTigersFuryAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "tiger's fury") {}
 };
 
+/// Savage Roar uses up the combo points on the enemy.
 class CastSavageRoarAction : public CastBuffSpellAction
 {
 public:
@@ -57,12 +62,14 @@ public:
     std::string const GetTargetName() override { return "current target"; }
 };
 
+/// The bot puts Rake on its enemy.
 class CastRakeAction : public CastDebuffSpellAction
 {
 public:
     CastRakeAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "rake", true, 6.0f) {}
 };
 
+/// Claw. A hidden cat only uses it before it knows Pounce.
 class CastClawAction : public CastMeleeSpellAction
 {
 public:
@@ -80,6 +87,7 @@ public:
     }
 };
 
+/// Mangle of a cat, but not while it hides.
 class CastMangleCatAction : public CastMeleeSpellAction
 {
 public:
@@ -96,6 +104,7 @@ public:
     }
 };
 
+/// Swipe of a cat, but not while it hides.
 class CastSwipeCatAction : public CastMeleeSpellAction
 {
 public:
@@ -112,12 +121,14 @@ public:
     }
 };
 
+/// The bot uses Ferocious Bite against an enemy near it.
 class CastFerociousBiteAction : public CastMeleeSpellAction
 {
 public:
     CastFerociousBiteAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "ferocious bite") {}
 };
 
+/// Maim, only against players.
 class CastMaimAction : public CastMeleeSpellAction
 {
 public:
@@ -135,12 +146,14 @@ public:
     }
 };
 
+/// The bot puts Rip on an enemy near it.
 class CastRipAction : public CastMeleeDebuffSpellAction
 {
 public:
     CastRipAction(PlayerbotAI* botAI) : CastMeleeDebuffSpellAction(botAI, "rip", true, 12.0f) {}
 };
 
+/// Shred. A hidden cat only uses it before it knows Ravage.
 class CastShredAction : public CastMeleeSpellAction
 {
 public:
@@ -157,6 +170,7 @@ public:
     }
 };
 
+/// The cat hides, but not while it carries a flag.
 class CastProwlAction : public CastBuffSpellAction
 {
 public:
@@ -166,6 +180,7 @@ public:
     bool isPossible() override;
 };
 
+/// The cat stops hiding.
 class DruidUnstealthAction : public Action
 {
 public:
@@ -174,12 +189,14 @@ public:
     bool Execute(Event event) override;
 };
 
+/// The bot casts Dash on itself.
 class CastDashAction : public CastBuffSpellAction
 {
 public:
     CastDashAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "dash") {}
 };
 
+/// Ravage, only while the cat hides.
 class CastRavageAction : public CastMeleeSpellAction
 {
 public:
@@ -196,6 +213,7 @@ public:
     }
 };
 
+/// Pounce, only while the cat hides.
 class CastPounceAction : public CastMeleeSpellAction
 {
 public:

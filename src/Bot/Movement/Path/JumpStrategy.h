@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// Jumps now and then, for the look of it (from cmangos).
+/// Jumps now and then, for the look of it (from cmangos).
 class RpgJumpStrategy : public Strategy
 {
 public:

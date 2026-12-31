@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// What every bot does with messages of the server: invites, trades, loot rolls, quests.
 class WorldPacketHandlerStrategy : public PassThroughStrategy
 {
 public:
@@ -20,6 +21,7 @@ public:
     std::string const getName() override { return "default"; }
 };
 
+/// The bot says by itself when it is ready.
 class ReadyCheckStrategy : public PassThroughStrategy
 {
 public:

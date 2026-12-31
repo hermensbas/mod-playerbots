@@ -12,6 +12,7 @@
 
 class PlayerbotAI;
 
+/// The order "outfit": sets of gear with a name.
 class OutfitAction : public EquipAction
 {
 public:

@@ -2374,6 +2374,7 @@ static std::unordered_set<uint32> GetItemsOfQuestLog(Player* bot)
     return items;
 }
 
+/// Destroys the items of a bot, except those that it must keep.
 class DestroyItemsVisitor : public IterateItemsVisitor
 {
 public:

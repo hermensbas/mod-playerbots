@@ -16,7 +16,7 @@
 
 class PlayerbotAI;
 
-// Seconds since the value that the qualifier names has changed, for a value that remembers its changes.
+/// Seconds since the value that the qualifier names has changed, for a value that remembers its changes.
 class TimeSinceLastChangeValue : public Uint32CalculatedValue, public Qualified
 {
 public:
@@ -25,8 +25,8 @@ public:
     uint32 Calculate() override;
 };
 
-// The distance in yards to the farthest logged position, or 0 when the log does not go back the number of
-// seconds in the qualifier.
+/// The distance in yards to the farthest logged position, or 0 when the log does not go back the number of
+/// seconds in the qualifier.
 class DistanceMovedSinceValue : public Uint32CalculatedValue, public Qualified
 {
 public:
@@ -35,7 +35,7 @@ public:
     uint32 Calculate() override;
 };
 
-// Seconds since the health of the bot or of one of its attackers changed. One hour when nobody attacks.
+/// Seconds since the health of the bot or of one of its attackers changed. One hour when nobody attacks.
 class CombatHealthAgeValue : public Uint32CalculatedValue
 {
 public:
@@ -48,7 +48,7 @@ private:
     time_t _lastChange = 0;
 };
 
-// How many seconds the bot already repeats one movement action without getting anywhere (Engine::TrackMovementLoop).
+/// How many seconds the bot already repeats one movement action without getting anywhere (Engine::TrackMovementLoop).
 class MovementLoopAgeValue : public ManualSetValue<uint32>
 {
 public:

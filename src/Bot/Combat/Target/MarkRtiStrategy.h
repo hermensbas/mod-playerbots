@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// The bot puts an icon on the enemy that the group should kill first.
 class MarkRtiStrategy : public Strategy
 {
 public:

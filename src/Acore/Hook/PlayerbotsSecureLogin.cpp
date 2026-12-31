@@ -12,8 +12,8 @@
 #include "WorldPacket.h"
 #include "WorldSession.h"
 
-// A player can log in with a character that is online as a bot. The core does not look for a bot, and would load the
-// character a second time. In cmangos the core gives the character of the bot to the player.
+/// A player can log in with a character that is online as a bot. The core does not look for a bot, and would load the
+/// character a second time. In cmangos the core gives the character of the bot to the player.
 class PlayerbotsSecureLoginServerScript : public ServerScript
 {
 public:

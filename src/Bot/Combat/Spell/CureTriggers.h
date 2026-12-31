@@ -12,6 +12,7 @@
 class PlayerbotAI;
 class Unit;
 
+/// The bot has something bad that this spell takes away.
 class NeedCureTrigger : public SpellTrigger
 {
 public:
@@ -27,6 +28,7 @@ protected:
     uint32 dispelType;
 };
 
+/// The enemy has a buff that this spell takes away.
 class TargetAuraDispelTrigger : public NeedCureTrigger
 {
 public:
@@ -39,6 +41,7 @@ public:
     bool IsActive() override;
 };
 
+/// A member of the group has something bad that this spell takes away.
 class PartyMemberNeedCureTrigger : public NeedCureTrigger
 {
 public:
@@ -51,6 +54,7 @@ public:
     bool IsActive() override;
 };
 
+/// The bot misses a world buff from the settings.
 class NeedWorldBuffTrigger : public Trigger
 {
 public:

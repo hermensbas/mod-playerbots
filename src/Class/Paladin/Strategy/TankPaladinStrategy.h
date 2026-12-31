@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// A protection paladin: the tank.
 class TankPaladinStrategy : public GenericPaladinStrategy
 {
 public:

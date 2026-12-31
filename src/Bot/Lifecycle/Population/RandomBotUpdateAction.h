@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// Lets the manager of the random bots look at this bot.
 class RandomBotUpdateAction : public Action
 {
 public:

@@ -204,6 +204,7 @@ void AttackersValue::AddAttackersOf(Group* group, std::unordered_set<Unit*>& tar
     }
 }
 
+/// Collects the guardians of somebody.
 struct AddGuardiansHelper
 {
     explicit AddGuardiansHelper(std::vector<Unit*>& units) : units(units) {}

@@ -369,6 +369,7 @@ void ResetInstanceObjectList(InstanceObjectList& list)
 namespace
 {
 
+/// Finds creatures of these kinds around a place.
 class CreatureEntriesAroundCheck
 {
 public:
@@ -391,6 +392,7 @@ private:
     bool const _includeDead;
 };
 
+/// Finds objects of these kinds around a place.
 class GameObjectEntriesAroundCheck
 {
 public:

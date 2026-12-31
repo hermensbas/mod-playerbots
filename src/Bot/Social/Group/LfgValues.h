@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// The number of the group that the dungeon finder offers. 0: none.
 class LfgProposalValue : public ManualSetValue<uint32>
 {
 public:

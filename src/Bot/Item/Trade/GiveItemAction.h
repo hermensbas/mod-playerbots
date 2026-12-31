@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// The bot gives an item to a member of its group that has none.
 class GiveItemAction : public InventoryAction
 {
 public:
@@ -27,6 +28,7 @@ protected:
     std::string const item;
 };
 
+/// A mage gives food.
 class GiveFoodAction : public GiveItemAction
 {
 public:
@@ -36,6 +38,7 @@ public:
     Unit* GetTarget() override;
 };
 
+/// A mage gives water.
 class GiveWaterAction : public GiveItemAction
 {
 public:

@@ -19,6 +19,7 @@ class PlayerbotAI;
 class SpellInfo;
 
 struct ItemTemplate;
+/// An item, and its suffix such as "of the Bear".
 struct ParsedItemUsage
 {
     uint32 itemId = 0;
@@ -63,6 +64,7 @@ enum class ItemOrder : uint32
 };
 using ItemOrders = std::map<uint32, ItemOrder>;
 
+/// What an item is good for: to wear, to use, for a quest, to sell.
 class ItemUsageValue : public CalculatedValue<ItemUsage>, public Qualified
 {
 public:
@@ -136,6 +138,7 @@ public:
     static std::string const GetConsumableType(ItemTemplate const* proto, bool hasMana);
 };
 
+/// Whether an item is better than what the bot wears.
 class ItemUpgradeValue : public ItemUsageValue
 {
 public:

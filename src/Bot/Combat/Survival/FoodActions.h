@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// The bot drinks to get mana.
 class DrinkAction : public UseItemAction
 {
 public:
@@ -21,6 +22,7 @@ public:
     bool isPossible() override;
 };
 
+/// The bot eats to get health.
 class EatAction : public UseItemAction
 {
 public:

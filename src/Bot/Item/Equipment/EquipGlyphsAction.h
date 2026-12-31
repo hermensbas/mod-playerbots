@@ -16,13 +16,14 @@ enum class GlyphKind : uint32
     MINOR = 2
 };
 
+/// The order "glyph equip": the bot gets these glyphs.
 class EquipGlyphsAction : public Action
 {
 public:
     EquipGlyphsAction(PlayerbotAI* botAI) : Action(botAI, "glyph equip") {}
     bool Execute(Event event) override;
 
-    /// ---- Rendu public pour être utilisable par le cache global ----
+    /// A glyph: its row in GlyphProperties.dbc, and its item.
     struct GlyphInfo
     {
         GlyphPropertiesEntry const* prop;  ///< entrée GlyphProperties.dbc

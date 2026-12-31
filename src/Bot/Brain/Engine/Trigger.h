@@ -12,6 +12,7 @@
 class PlayerbotAI;
 class Unit;
 
+/// Says when: yes or no.
 class Trigger : public AiNamedObject
 {
 public:
@@ -44,6 +45,7 @@ protected:
     uint32_t lastCheckTime;
 };
 
+/// A trigger with the actions that follow from it.
 class TriggerNode
 {
 public:

@@ -17,8 +17,8 @@
 
 class Player;
 
-// Periodic redistribution of random bots across per-faction level brackets. Config lives in PlayerbotAIConfig;
-// this class holds the runtime working state (working bracket copies, pending-reset queue, timers).
+/// Periodic redistribution of random bots across per-faction level brackets. Config lives in PlayerbotAIConfig;
+/// this class holds the runtime working state (working bracket copies, pending-reset queue, timers).
 class RandomBotLevelMgr
 {
 public:
@@ -45,8 +45,8 @@ private:
     RandomBotLevelMgr(RandomBotLevelMgr&&) = delete;
     RandomBotLevelMgr& operator=(RandomBotLevelMgr&&) = delete;
 
-    // Resolved back to the live _allianceRanges/_hordeRanges vector at process time, since those
-    // vectors can be resized on a config reload.
+    /// Resolved back to the live _allianceRanges/_hordeRanges vector at process time, since those
+    /// vectors can be resized on a config reload.
     struct PendingResetEntry
     {
         ObjectGuid botGuid;

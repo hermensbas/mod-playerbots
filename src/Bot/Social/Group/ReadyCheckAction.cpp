@@ -41,6 +41,7 @@ std::string const formatPercent(std::string const name, uint8 value, float perce
     return out.str();
 }
 
+/// The base for what a bot looks at in a ready check.
 class ReadyChecker
 {
 public:
@@ -56,6 +57,7 @@ public:
 std::vector<std::unique_ptr<ReadyChecker>> ReadyChecker::checkers;
 std::once_flag ReadyChecker::initFlag;
 
+/// Has the bot enough health?
 class HealthChecker : public ReadyChecker
 {
 public:
@@ -67,6 +69,7 @@ public:
     std::string const getName() override { return "HP"; }
 };
 
+/// Has the bot enough mana?
 class ManaChecker : public ReadyChecker
 {
 public:
@@ -79,6 +82,7 @@ public:
     std::string const getName() override { return "MP"; }
 };
 
+/// Is the bot near its player?
 class DistanceChecker : public ReadyChecker
 {
 public:
@@ -101,6 +105,7 @@ public:
     std::string const getName() override { return "Far away"; }
 };
 
+/// Has a hunter ammunition, and a pet that is well?
 class HunterChecker : public ReadyChecker
 {
 public:
@@ -135,6 +140,7 @@ public:
     std::string const getName() override { return "Far away"; }
 };
 
+/// Has the bot this item?
 class ItemCountChecker : public ReadyChecker
 {
 public:
@@ -152,6 +158,7 @@ private:
     std::string const name;
 };
 
+/// Has a bot with mana this item?
 class ManaPotionChecker : public ItemCountChecker
 {
 public:

@@ -24,6 +24,7 @@ enum StatsOverflowThreshold
     ARMOR_PENETRATION_OVERFLOW = 100
 };
 
+/// Says how good an item is for the class and talents of a bot.
 class StatsWeightCalculator
 {
 public:

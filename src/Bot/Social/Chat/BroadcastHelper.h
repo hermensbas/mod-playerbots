@@ -22,6 +22,7 @@ class Group;
 
 struct ItemTemplate;
 
+/// What bots say in the channels: what they loot, do, sell and look for.
 class BroadcastHelper
 {
 public:

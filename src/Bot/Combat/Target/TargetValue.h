@@ -23,6 +23,7 @@ bool HasEnoughAoeTargets(PlayerbotAI* botAI, Position const& center, float range
 // scripts.
 bool IsSleeperNear(PlayerbotAI* botAI, Position const& center, float range);
 
+/// The base for choosing one of the attackers.
 class FindTargetStrategy
 {
 public:
@@ -38,6 +39,7 @@ protected:
     bool foundHighPriority = false;
 };
 
+/// Chooses one of the attackers, but none that is taken out of the fight.
 class FindNonCcTargetStrategy : public FindTargetStrategy
 {
 public:
@@ -47,6 +49,7 @@ protected:
     virtual bool IsCcTarget(Unit* attacker);
 };
 
+/// The base for values that choose one of the attackers.
 class TargetValue : public UnitCalculatedValue
 {
 public:
@@ -59,6 +62,7 @@ protected:
     Unit* FindTarget(FindTargetStrategy* strategy, GuidSet const& exclusions = {});
 };
 
+/// Where the last long way of the bot ends.
 class LastLongMoveValue : public CalculatedValue<WorldPosition>
 {
 public:
@@ -70,6 +74,7 @@ public:
     WorldPosition Calculate() override;
 };
 
+/// The home of the bot.
 class HomeBindValue : public CalculatedValue<WorldPosition>
 {
 public:
@@ -78,6 +83,7 @@ public:
     WorldPosition Calculate() override;
 };
 
+/// With whom the bot stands and talks.
 class TalkTargetValue : public ManualSetValue<ObjectGuid>
 {
 public:
@@ -87,6 +93,7 @@ public:
     }
 };
 
+/// The enemy that the bot goes to, to begin a fight.
 class PullTargetValue : public ManualSetValue<ObjectGuid>
 {
 public:
@@ -96,6 +103,7 @@ public:
     }
 };
 
+/// The enemy that the bot brings to the group, with the strategy "pull".
 class PullStrategyTargetValue : public ManualSetValue<ObjectGuid>
 {
 public:
@@ -105,6 +113,7 @@ public:
     }
 };
 
+/// The enemy with this name that fights the bot.
 class FindTargetValue : public UnitCalculatedValue, public Qualified
 {
 public:
@@ -114,6 +123,7 @@ public:
     Unit* Calculate();
 };
 
+/// Finds a boss among the attackers.
 class FindBossTargetStrategy : public FindTargetStrategy
 {
 public:
@@ -121,6 +131,7 @@ public:
     virtual void CheckAttacker(Unit* attacker, ThreatManager* threatManager);
 };
 
+/// The boss that fights against the group.
 class BossTargetValue : public TargetValue, public Qualified
 {
 public:
@@ -130,6 +141,7 @@ public:
     Unit* Calculate();
 };
 
+/// The members that the bot heals, by order of a player.
 class FocusHealTargetValue : public ManualSetValue<std::list<ObjectGuid>>
 {
 public:

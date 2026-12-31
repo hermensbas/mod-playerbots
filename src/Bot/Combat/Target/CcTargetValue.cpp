@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <limits>
 
+/// Finds the best enemy to take out of the fight with this spell.
 class FindTargetForCcStrategy : public FindTargetStrategy
 {
 public:

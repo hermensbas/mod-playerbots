@@ -13,6 +13,7 @@
 
 class PlayerbotAI;
 
+/// The bot says a line that fits what happens, such as "low health".
 class SayAction : public Action, public Qualified
 {
 public:

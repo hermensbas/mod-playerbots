@@ -12,6 +12,7 @@
 
 class PlayerbotAI;
 
+/// What all priests do in a fight.
 class GenericPriestStrategy : public RangedCombatStrategy
 {
 public:
@@ -20,6 +21,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
+/// A priest takes diseases and magic away.
 class PriestCureStrategy : public Strategy
 {
 public:
@@ -29,6 +31,7 @@ public:
     std::string const getName() override { return "cure"; }
 };
 
+/// A priest uses its strong spells in hard fights.
 class PriestBoostStrategy : public Strategy
 {
 public:
@@ -38,6 +41,7 @@ public:
     std::string const getName() override { return "boost"; }
 };
 
+/// A priest takes undead out of the fight.
 class PriestCcStrategy : public Strategy
 {
 public:
@@ -47,6 +51,7 @@ public:
     std::string const getName() override { return "cc"; }
 };
 
+/// A healing priest also fights when nobody needs it.
 class PriestHealerDpsStrategy : public Strategy
 {
 public:

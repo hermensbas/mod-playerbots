@@ -9,6 +9,7 @@
 #include "Playerbots.h"
 #include "Strategy.h"
 
+/// For the actions of this strategy: what comes before them, and what takes their place.
 class GenericShamanStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:

@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// The bot runs when its enemy attacks it.
 class KiteStrategy : public Strategy
 {
 public:

@@ -12,6 +12,7 @@
 
 class PlayerbotAI;
 
+/// The friendly players near the bot.
 class NearestFriendlyPlayersValue : public NearestUnitsValue
 {
 public:

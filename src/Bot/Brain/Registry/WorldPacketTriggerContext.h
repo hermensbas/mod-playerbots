@@ -12,6 +12,7 @@
 #include "WithinAreaTrigger.h"
 #include "WorldPacketTrigger.h"
 
+/// The names of all messages of the server that a bot listens to.
 class WorldPacketTriggerContext : public NamedObjectContext<Trigger>
 {
 public:

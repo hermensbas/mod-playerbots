@@ -13,6 +13,7 @@
 
 class PlayerbotAI;
 
+/// The base for orders to some of the bots. An empty text means: not for this bot.
 class ChatFilter : public PlayerbotAIAware
 {
 public:
@@ -22,6 +23,7 @@ public:
     virtual std::string const Filter(std::string& message);
 };
 
+/// All kinds of "@" together.
 class CompositeChatFilter : public ChatFilter
 {
 public:

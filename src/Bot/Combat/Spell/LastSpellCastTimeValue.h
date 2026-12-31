@@ -12,6 +12,7 @@
 
 class PlayerbotAI;
 
+/// When the bot cast this spell for the last time.
 class LastSpellCastTimeValue : public ManualSetValue<time_t>, public Qualified
 {
 public:

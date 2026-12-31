@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// All strategies, triggers, actions and values that only a death knight has.
 class DKAiObjectContext : public AiObjectContext
 {
 public:

@@ -17,6 +17,7 @@
 
 namespace
 {
+/// Warsong Gulch: stops fights and walks that would be in the way of the flag.
 class WarsongTacticsMultiplier : public Multiplier
 {
 public:

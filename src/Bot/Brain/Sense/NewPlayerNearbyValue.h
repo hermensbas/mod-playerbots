@@ -12,6 +12,7 @@
 
 class PlayerbotAI;
 
+/// A player near the bot that it has not seen before.
 class NewPlayerNearbyValue : public CalculatedValue<ObjectGuid>
 {
 public:
@@ -20,6 +21,7 @@ public:
     ObjectGuid Calculate() override;
 };
 
+/// The players that the bot has seen before.
 class AlreadySeenPlayersValue : public ManualSetValue<GuidSet&>
 {
 public:

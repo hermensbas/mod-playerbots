@@ -17,7 +17,7 @@
 
 class SpellInfo;
 
-// One SkillLineAbility row of a profession, in the order of the bits in a profession link.
+/// One SkillLineAbility row of a profession, in the order of the bits in a profession link.
 struct TradeSkillLinkEntry
 {
     uint32_t spellId;
@@ -26,12 +26,14 @@ struct TradeSkillLinkEntry
     bool bindOnPickup;  // the recipe creates a bind-on-pickup item
 };
 
+/// A link to a profession, and the recipes that belong to it.
 struct TradeSkillLinkData
 {
     uint32_t tradeSpellId;  // profession spell the link opens
     std::vector<TradeSkillLinkEntry> entries;
 };
 
+/// Answers questions about spells and professions from lists that are made once at the start.
 class PlayerbotSpellRepository
 {
 public:

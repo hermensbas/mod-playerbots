@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// A retribution paladin: damage near the enemy.
 class DpsPaladinStrategy : public GenericPaladinStrategy
 {
 public:

@@ -29,6 +29,7 @@
 
 class PlayerbotAI;
 
+/// The names of all triggers that every class has.
 class TriggerContext : public NamedObjectContext<Trigger>
 {
 public:

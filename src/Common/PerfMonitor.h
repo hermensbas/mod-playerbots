@@ -43,7 +43,7 @@ enum PerformanceMetric
     PERF_MON_TOTAL
 };
 
-// All times are in microseconds.
+/// All times are in microseconds.
 struct PerformanceData
 {
     uint64 minTime = 0;
@@ -59,7 +59,7 @@ struct PerformanceData
 
 struct PerformanceTree;
 
-// One thing that was measured. Its parent is what called it.
+/// One thing that was measured. Its parent is what called it.
 struct PerformanceNode
 {
     PerformanceNode(PerformanceTree* tree, PerformanceNode* parent, PerformanceMetric metric, std::string name)
@@ -75,7 +75,7 @@ struct PerformanceNode
     std::map<PerformanceMetric, std::map<std::string, std::unique_ptr<PerformanceNode>, std::less<>>> children;
 };
 
-// Everything that was measured on one map. Each map has its own lock, so the maps do not wait for each other.
+/// Everything that was measured on one map. Each map has its own lock, so the maps do not wait for each other.
 struct PerformanceTree
 {
     explicit PerformanceTree(uint32 mapId) : mapId(mapId), root(this, nullptr, PERF_MON_TOTAL, "") {}
@@ -85,6 +85,7 @@ struct PerformanceTree
     PerformanceNode root;
 };
 
+/// The measured times of "pmon", ready to show.
 struct PerformanceTable
 {
     std::map<PerformanceMetric, std::map<std::string, PerformanceData>> rows;
@@ -92,6 +93,7 @@ struct PerformanceTable
     std::map<PerformanceMetric, PerformanceData> totals;
 };
 
+/// How "pmon" shows its table.
 struct PerfMonitorView
 {
     // For one update of the server, and not since the start.
@@ -102,6 +104,7 @@ struct PerfMonitorView
     bool showMap = false;
 };
 
+/// Measures what costs time: the parts of the bots, for "pmon" and "rndbot stats".
 class PerfMonitor
 {
 public:
@@ -152,7 +155,7 @@ private:
 
 #define sPerfMonitor PerfMonitor::instance()
 
-// Measures until the end of the block, also when an error ends it. What starts in the meantime was called by it.
+/// Measures until the end of the block, also when an error ends it. What starts in the meantime was called by it.
 class PerfMonitorOperation
 {
 public:

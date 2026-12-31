@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// A frost death knight: damage near the enemy.
 class FrostDKStrategy : public GenericDKStrategy
 {
 public:
@@ -22,6 +23,7 @@ public:
     uint32 GetType() const override { return STRATEGY_TYPE_DPS | STRATEGY_TYPE_MELEE; }
 };
 
+/// A frost death knight against several enemies.
 class FrostDKAoeStrategy : public CombatStrategy
 {
 public:

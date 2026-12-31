@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// An arms warrior: damage with a large weapon.
 class ArmsWarriorStrategy : public GenericWarriorStrategy
 {
 public:

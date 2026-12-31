@@ -51,8 +51,8 @@ namespace
 constexpr float AREA_TRIGGER_NODE_Z_OFFSET = 4.0f;
 constexpr float AREA_TRIGGER_NODE_TOLERANCE = 2.0f;
 
-// Search boxes for the walkable ground under or beside a node. The nearest ground in the first box
-// that has any is used, so a node stays on its own floor.
+/// Search boxes for the walkable ground under or beside a node. The nearest ground in the first box
+/// that has any is used, so a node stays on its own floor.
 struct GroundSearchBox
 {
     float range;
@@ -102,10 +102,10 @@ constexpr float TAXI_PATH_NODE_TOLERANCE = 0.1f;
 // the leg.
 constexpr float TRANSPORT_DOCK_RANGE = 10.0f;
 
-// A dock node is the navmesh point nearest to the transport stop. The first search box is the one
-// of cmangos; the next ones are wider, but not higher, so that the dock does not go down to the
-// ground under the water of a harbour. An existing node within DOCK_NODE_MERGE_RANGE is used
-// instead of a new one.
+/// A dock node is the navmesh point nearest to the transport stop. The first search box is the one
+/// of cmangos; the next ones are wider, but not higher, so that the dock does not go down to the
+/// ground under the water of a harbour. An existing node within DOCK_NODE_MERGE_RANGE is used
+/// instead of a new one.
 struct DockSearchBox
 {
     float range;

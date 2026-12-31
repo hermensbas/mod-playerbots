@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// The bot walks away when an enemy is too near for its spells.
 class RunawayStrategy : public NonCombatStrategy
 {
 public:

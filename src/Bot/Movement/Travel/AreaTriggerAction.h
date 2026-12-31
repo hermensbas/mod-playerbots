@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// The leader went through an entrance: the bot walks to it.
 class ReachAreaTriggerAction : public MovementAction
 {
 public:
@@ -19,6 +20,7 @@ public:
     bool Execute(Event event) override;
 };
 
+/// The bot goes through the entrance that it walked to.
 class AreaTriggerAction : public MovementAction
 {
 public:

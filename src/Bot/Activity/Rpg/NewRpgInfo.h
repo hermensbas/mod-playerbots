@@ -44,17 +44,18 @@ constexpr uint32 QUEST_BLOCK_NOTHING_DONE_MAX = 10 * MINUTE;
 constexpr uint32 QUEST_GIVER_BLOCK_NO_PATH = 10 * MINUTE;
 constexpr uint32 QUEST_GIVER_BLOCK_VISITED = HOUR;
 
+/// What the bot does by itself now, and all it must remember for it.
 struct NewRpgInfo
 {
     NewRpgInfo() : data(Idle{}) {}
     ~NewRpgInfo() = default;
 
-    // RPG_GO_GRIND
+    /// RPG_GO_GRIND: goes to a place with creatures to fight.
     struct GoGrind
     {
         WorldPosition pos{};
     };
-    // RPG_GO_INN_OR_VILLAGE
+    /// RPG_GO_INN_OR_VILLAGE: goes to an inn, a village, or somebody there.
     struct GoInnOrVillage
     {
         WorldPosition pos{};
@@ -71,7 +72,7 @@ struct NewRpgInfo
         // It makes something for its profession.
         Craft
     };
-    // RPG_DO_WANDER_NPC
+    /// RPG_DO_WANDER_NPC: visits the people in a town.
     struct DoWanderNpc
     {
         ObjectGuid npcOrGo{};
@@ -95,7 +96,7 @@ struct NewRpgInfo
         uint32 stay{0};
         uint32 nextEmote{0};
     };
-    // RPG_DO_GRIND_NEAR: also at the place of GO_GRIND, then `activity` is RPG_GO_GRIND.
+    /// RPG_DO_GRIND_NEAR: also at the place of GO_GRIND, then `activity` is RPG_GO_GRIND.
     struct DoGrindNear
     {
         // Where the bot began.
@@ -104,7 +105,7 @@ struct NewRpgInfo
         uint32 lastLook{0};
         uint32 lookTime{0};
     };
-    // RPG_DO_QUEST
+    /// RPG_DO_QUEST: does a quest, and hands it in.
     struct DoQuest
     {
         uint32 questId{0};
@@ -126,7 +127,7 @@ struct NewRpgInfo
         ObjectGuid pursuedUseGO{};      // GOs we click or focus on
         ObjectGuid pursuedUseTarget{};  // creature we apply an item to
     };
-    // RPG_GO_TRAVEL_FLIGHT
+    /// RPG_GO_TRAVEL_FLIGHT: flies to another zone.
     struct GoTravelFlight
     {
         uint32 flightMasterEntry{0};
@@ -134,17 +135,17 @@ struct NewRpgInfo
         std::vector<uint32> path;
         bool inFlight{false};
     };
-    // RPG_DO_REST
+    /// RPG_DO_REST: takes a break.
     struct DoRest
     {
         DoRest() = default;
     };
-    // RPG_GO_OUTDOOR_PVP
+    /// RPG_GO_OUTDOOR_PVP: takes and guards the towers of a zone.
     struct GoOutdoorPvp
     {
         ObjectGuid::LowType capturePointSpawnId{0};
     };
-    // RPG_DO_GATHER
+    /// RPG_DO_GATHER: goes from herb to herb, or from ore to ore.
     struct DoGather
     {
         ObjectGuid::LowType nodeSpawnId{0};
@@ -163,7 +164,7 @@ struct NewRpgInfo
         // Until the guild has enough.
         bool isForGuild{false};
     };
-    // RPG_GO_CITY
+    /// One place on a visit to a city, and what the bot does there.
     struct CityStop
     {
         // Where the bot stands, and the NPC or mailbox in front of it.
@@ -172,6 +173,7 @@ struct NewRpgInfo
         TravelMgr::CityPlaceType type{TravelMgr::CityPlaceType::Other};
         StopKind kind{StopKind::Visit};
     };
+    /// RPG_GO_CITY: a visit to a city, with the places on it, and how long the bot stays there.
     struct GoCity
     {
         // The next one is the last of the list.
@@ -187,7 +189,7 @@ struct NewRpgInfo
         // Something that the bot needs, not a visit for the time (NewRpgStatusUpdateAction::GoOnErrand).
         bool isErrand{false};
     };
-    // RPG_GO_FISH
+    /// RPG_GO_FISH: goes to the water, and fishes.
     struct GoFish
     {
         // At the water, with the face to it.
@@ -195,7 +197,7 @@ struct NewRpgInfo
         uint32 lastReach{0};
         uint32 lastCast{0};
     };
-    // RPG_GO_EXPLORE
+    /// RPG_GO_EXPLORE: finds areas that the bot has not seen yet.
     struct GoExplore
     {
         WorldPosition pos{};
@@ -207,12 +209,12 @@ struct NewRpgInfo
         float range{0.0f};
         uint32 lastReach{0};
     };
-    // RPG_GUILD_MEETING
+    /// RPG_GUILD_MEETING: goes to the meeting of its guild.
     struct GuildMeeting
     {
         WorldPosition pos{};
     };
-    // RPG_GUILD_ORDER
+    /// RPG_GUILD_ORDER: does what the leader of its guild ordered.
     struct DoGuildOrder
     {
         std::shared_ptr<GuildOrder const> order;
@@ -223,6 +225,7 @@ struct NewRpgInfo
         std::unordered_set<uint32> nodes;
         uint32 lastReach{0};
     };
+    /// The bot has nothing to do yet.
     struct Idle
     {
     };
@@ -603,6 +606,7 @@ inline char const* QuestAbandonReasonName(QuestAbandonReason reason)
     }
 }
 
+/// Counts for one quest: taken, done, handed in, dropped, given up.
 struct QuestCounters
 {
     uint32 accepted{0};
@@ -612,6 +616,7 @@ struct QuestCounters
     std::array<uint32, static_cast<size_t>(QuestAbandonReason::Count)> abandoned{};
 };
 
+/// Counts how the quests of a bot went.
 struct NewRpgStatistic
 {
     uint32 questAccepted{0};

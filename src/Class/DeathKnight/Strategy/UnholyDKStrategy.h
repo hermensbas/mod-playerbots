@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// An unholy death knight: damage near the enemy, with a ghoul.
 class UnholyDKStrategy : public GenericDKStrategy
 {
 public:
@@ -22,6 +23,7 @@ public:
     uint32 GetType() const override { return STRATEGY_TYPE_DPS | STRATEGY_TYPE_MELEE; }
 };
 
+/// An unholy death knight against several enemies.
 class UnholyDKAoeStrategy : public CombatStrategy
 {
 public:

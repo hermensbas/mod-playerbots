@@ -12,6 +12,7 @@
 
 class PlayerbotAI;
 
+/// The base for walking up to somebody, as near as needed.
 class ReachTargetAction : public MovementAction
 {
 public:
@@ -42,6 +43,7 @@ private:
     uint32 fails{0};
 };
 
+/// A spell that brings the bot to its enemy, such as Charge.
 class CastReachTargetSpellAction : public CastSpellAction
 {
 public:
@@ -56,8 +58,8 @@ protected:
     float distance;
 };
 
-// The core lets a unit hit up to the size of both and 1.33 yards, or 5 yards when that is more. The bot must stop
-// before that, or it stands out of reach of a large creature.
+/// The core lets a unit hit up to the size of both and 1.33 yards, or 5 yards when that is more. The bot must stop
+/// before that, or it stands out of reach of a large creature.
 class ReachMeleeAction : public ReachTargetAction
 {
 public:
@@ -68,7 +70,7 @@ public:
     }
 };
 
-// "reach spell::frostbolt": up to the range of that spell. Without a name up to SpellDistance.
+/// "reach spell::frostbolt": up to the range of that spell. Without a name up to SpellDistance.
 class ReachSpellAction : public ReachTargetAction, public Qualified
 {
 public:
@@ -78,7 +80,7 @@ protected:
     std::string const GetSpell() override { return qualifier; }
 };
 
-// "reach party member to heal::renew": up to the range of that heal. Without a name (raids) up to HealDistance.
+/// "reach party member to heal::renew": up to the range of that heal. Without a name (raids) up to HealDistance.
 class ReachPartyMemberToHealAction : public ReachTargetAction, public Qualified
 {
 public:
@@ -90,7 +92,7 @@ protected:
     std::string const GetSpell() override { return qualifier; }
 };
 
-// "reach party member to buff::power word: fortitude"
+/// The bot goes to the member that needs this buff: "reach party member to buff::power word: fortitude".
 class ReachPartyMemberToBuffAction : public ReachTargetAction, public Qualified
 {
 public:
@@ -102,7 +104,7 @@ protected:
     std::string const GetSpell() override { return qualifier; }
 };
 
-// Before a totem: closer to the group, when most of it would get nothing from it.
+/// Before a totem: closer to the group, when most of it would get nothing from it.
 class ReachPartyMemberForTotemAction : public ReachTargetAction
 {
 public:
@@ -111,6 +113,7 @@ public:
     std::string const GetTargetName() override { return "party member for totem"; }
 };
 
+/// The bot walks to the dead member that it wants to bring back to life.
 class ReachPartyMemberToResurrectAction : public ReachTargetAction
 {
 public:

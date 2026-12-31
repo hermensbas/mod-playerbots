@@ -12,6 +12,7 @@
 class PlayerbotAI;
 class Unit;
 
+/// Whom the bot follows: the one it was told to, else the leader of the group.
 class GroupLeaderValue : public UnitCalculatedValue
 {
 public:

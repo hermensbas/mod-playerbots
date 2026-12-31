@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// The bot puts a sharpening stone on its weapons.
 class ImbueWithStoneAction : public Action
 {
 public:
@@ -19,6 +20,7 @@ public:
     bool Execute(Event event) override;
 };
 
+/// The bot puts oil on its weapon.
 class ImbueWithOilAction : public Action
 {
 public:

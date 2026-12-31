@@ -26,6 +26,7 @@ public:
     bool isPossible() override;
 
 protected:
+    /// An item to use in a fight, and the skill or level that it needs.
     struct Choice
     {
         uint32 requirement;  // the skill or the level for it

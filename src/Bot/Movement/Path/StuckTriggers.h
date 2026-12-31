@@ -10,7 +10,7 @@
 #include "Trigger.h"
 #include <ctime>
 
-// A bot that was just freed gets some time to go on before the same trigger can free it again.
+/// A bot that was just freed gets some time to go on before the same trigger can free it again.
 class StuckRearmTrigger : public Trigger
 {
 public:
@@ -22,6 +22,7 @@ protected:
     virtual bool IsStuck() = 0;
 };
 
+/// A bot without a player makes no progress for some minutes.
 class MoveStuckTrigger : public StuckRearmTrigger
 {
 public:
@@ -31,6 +32,7 @@ protected:
     bool IsStuck() override;
 };
 
+/// A bot without a player makes no progress for a long time.
 class MoveLongStuckTrigger : public StuckRearmTrigger
 {
 public:
@@ -40,6 +42,7 @@ protected:
     bool IsStuck() override;
 };
 
+/// A fight takes too long.
 class CombatStuckTrigger : public StuckRearmTrigger
 {
 public:
@@ -49,6 +52,7 @@ protected:
     bool IsStuck() override;
 };
 
+/// A fight takes very long.
 class CombatLongStuckTrigger : public StuckRearmTrigger
 {
 public:
@@ -58,7 +62,7 @@ protected:
     bool IsStuck() override;
 };
 
-// The bot stands still in a fight and nobody loses health, for example with a creature that cannot reach it.
+/// The bot stands still in a fight and nobody loses health, for example with a creature that cannot reach it.
 class CombatStandoffTrigger : public Trigger
 {
 public:
@@ -70,7 +74,7 @@ private:
     time_t _standsSince = 0;
 };
 
-// Another bot leads the group, and it is paused.
+/// Another bot leads the group, and it is paused.
 class LeaderIsAfkTrigger : public Trigger
 {
 public:
@@ -79,7 +83,7 @@ public:
     bool IsActive() override;
 };
 
-// The bot repeats one movement action and does not get anywhere, for example at a cliff.
+/// The bot repeats one movement action and does not get anywhere, for example at a cliff.
 class MovementLoopStuckTrigger : public Trigger
 {
 public:

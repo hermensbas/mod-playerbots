@@ -13,6 +13,7 @@
 
 class PlayerbotAI;
 
+/// The order "tame": a hunter gets a pet by name, number or family, or gives it another name.
 class TameAction : public Action
 {
 public:

@@ -15,6 +15,7 @@ class PlayerbotAI;
 struct ItemTemplate;
 struct QuestStatusData;
 
+/// Tells the player what an item is good for, when somebody shows it.
 class QueryItemUsageAction : public InventoryAction
 {
 public:

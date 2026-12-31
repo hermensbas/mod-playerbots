@@ -39,6 +39,7 @@ public:
     bool Execute(Event event) override;
 };
 
+/// The bot goes to an object, uses it, and comes back.
 class FetchObjectAction : public Action
 {
 public:

@@ -16,24 +16,28 @@ class PlayerbotAI;
 
 // Buff and Out of Combat Actions
 
+/// The bot casts Water Shield on itself.
 class CastWaterShieldAction : public CastBuffSpellAction
 {
 public:
     CastWaterShieldAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "water shield") {}
 };
 
+/// The bot casts Lightning Shield on itself.
 class CastLightningShieldAction : public CastBuffSpellAction
 {
 public:
     CastLightningShieldAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "lightning shield") {}
 };
 
+/// The bot puts Rockbiter Weapon on the weapon in its main hand.
 class CastRockbiterWeaponMainHandAction : public CastEnchantItemMainHandAction
 {
 public:
     CastRockbiterWeaponMainHandAction(PlayerbotAI* botAI) : CastEnchantItemMainHandAction(botAI, "rockbiter weapon") {}
 };
 
+/// The bot puts Flametongue Weapon on the weapon in its main hand.
 class CastFlametongueWeaponMainHandAction : public CastEnchantItemMainHandAction
 {
 public:
@@ -42,6 +46,7 @@ public:
     }
 };
 
+/// The bot puts Flametongue Weapon on the weapon in its off hand.
 class CastFlametongueWeaponOffHandAction : public CastEnchantItemOffHandAction
 {
 public:
@@ -57,6 +62,7 @@ public:
         CastEnchantItemOffHandAction(botAI, "frostbrand weapon") {}
 }; */
 
+/// The bot puts Earthliving Weapon on the weapon in its main hand.
 class CastEarthlivingWeaponMainHandAction : public CastEnchantItemMainHandAction
 {
 public:
@@ -65,36 +71,42 @@ public:
     }
 };
 
+/// The bot puts Windfury Weapon on the weapon in its main hand.
 class CastWindfuryWeaponMainHandAction : public CastEnchantItemMainHandAction
 {
 public:
     CastWindfuryWeaponMainHandAction(PlayerbotAI* botAI) : CastEnchantItemMainHandAction(botAI, "windfury weapon") {}
 };
 
+/// Ancestral Spirit brings a dead member back to life.
 class CastAncestralSpiritAction : public ResurrectPartyMemberAction
 {
 public:
     CastAncestralSpiritAction(PlayerbotAI* botAI) : ResurrectPartyMemberAction(botAI, "ancestral spirit") {}
 };
 
+/// The bot casts Water Breathing on itself.
 class CastWaterBreathingAction : public CastBuffSpellAction
 {
 public:
     CastWaterBreathingAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "water breathing") {}
 };
 
+/// The bot casts Water Walking on itself.
 class CastWaterWalkingAction : public CastBuffSpellAction
 {
 public:
     CastWaterWalkingAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "water walking") {}
 };
 
+/// The bot puts Water Breathing on a member that does not have it.
 class CastWaterBreathingOnPartyAction : public BuffOnPartyAction
 {
 public:
     CastWaterBreathingOnPartyAction(PlayerbotAI* botAI) : BuffOnPartyAction(botAI, "water breathing") {}
 };
 
+/// The bot puts Water Walking on a member that does not have it.
 class CastWaterWalkingOnPartyAction : public BuffOnPartyAction
 {
 public:
@@ -103,48 +115,56 @@ public:
 
 // Boost Actions
 
+/// The bot casts Heroism on itself.
 class CastHeroismAction : public CastBuffSpellAction
 {
 public:
     CastHeroismAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "heroism") {}
 };
 
+/// The bot casts Bloodlust on itself.
 class CastBloodlustAction : public CastBuffSpellAction
 {
 public:
     CastBloodlustAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "bloodlust") {}
 };
 
+/// The bot casts Elemental Mastery on itself.
 class CastElementalMasteryAction : public CastBuffSpellAction
 {
 public:
     CastElementalMasteryAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "elemental mastery") {}
 };
 
+/// The bot casts Shamanistic Rage on itself.
 class CastShamanisticRageAction : public CastBuffSpellAction
 {
 public:
     CastShamanisticRageAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "shamanistic rage") {}
 };
 
+/// The bot uses Feral Spirit.
 class CastFeralSpiritAction : public CastSpellAction
 {
 public:
     CastFeralSpiritAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "feral spirit") {}
 };
 
+/// The bot casts Nature's Swiftness on itself.
 class CastShamanNaturesSwiftnessAction : public CastBuffSpellAction
 {
 public:
     CastShamanNaturesSwiftnessAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "nature's swiftness") {}
 };
 
+/// The bot casts Tidal Force on itself.
 class CastTidalForceAction : public CastBuffSpellAction
 {
 public:
     CastTidalForceAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "tidal force") {}
 };
 
+/// The spirit wolves of the shaman set it free.
 class CastSpiritWalkAction : public Action
 {
 public:
@@ -155,25 +175,28 @@ public:
 
 // CC, Interrupt, and Dispel Actions
 
+/// The bot casts Wind Shear on its enemy.
 class CastWindShearAction : public CastSpellAction
 {
 public:
     CastWindShearAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "wind shear") {}
 };
 
+/// The bot uses Wind Shear on a healer of the enemy.
 class CastWindShearOnEnemyHealerAction : public CastSpellOnEnemyHealerAction
 {
 public:
     CastWindShearOnEnemyHealerAction(PlayerbotAI* botAI) : CastSpellOnEnemyHealerAction(botAI, "wind shear") {}
 };
 
+/// The bot casts Purge on its enemy.
 class CastPurgeAction : public CastSpellAction
 {
 public:
     CastPurgeAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "purge") {}
 };
 
-// A second enemy, a humanoid or a beast, is a frog for some time.
+/// A second enemy, a humanoid or a beast, is a frog for some time.
 class CastHexAction : public CastCrowdControlSpellAction
 {
 public:
@@ -181,12 +204,14 @@ public:
     bool Execute(Event event) override;
 };
 
+/// Cleanse Spirit takes something bad away from the bot itself.
 class CastCleanseSpiritAction : public CastCureSpellAction
 {
 public:
     CastCleanseSpiritAction(PlayerbotAI* botAI) : CastCureSpellAction(botAI, "cleanse spirit") {}
 };
 
+/// Cleanse Spirit takes a poison away from a member.
 class CastCleanseSpiritPoisonOnPartyAction : public CurePartyMemberAction
 {
 public:
@@ -198,6 +223,7 @@ public:
     std::string const getName() override { return "cleanse spirit poison on party"; }
 };
 
+/// Cleanse Spirit takes a curse away from a member.
 class CastCleanseSpiritCurseOnPartyAction : public CurePartyMemberAction
 {
 public:
@@ -209,6 +235,7 @@ public:
     std::string const getName() override { return "cleanse spirit curse on party"; }
 };
 
+/// Cleanse Spirit takes a disease away from a member.
 class CastCleanseSpiritDiseaseOnPartyAction : public CurePartyMemberAction
 {
 public:
@@ -220,12 +247,14 @@ public:
     std::string const getName() override { return "cleanse spirit disease on party"; }
 };
 
+/// Cure Toxins takes something bad away from the bot itself.
 class CastCureToxinsActionSham : public CastCureSpellAction
 {
 public:
     CastCureToxinsActionSham(PlayerbotAI* botAI) : CastCureSpellAction(botAI, "cure toxins") {}
 };
 
+/// Cure Toxins takes a poison away from a member.
 class CastCureToxinsPoisonOnPartyActionSham : public CurePartyMemberAction
 {
 public:
@@ -237,6 +266,7 @@ public:
     std::string const getName() override { return "cure toxins poison on party"; }
 };
 
+/// Cure Toxins takes a disease away from a member.
 class CastCureToxinsDiseaseOnPartyActionSham : public CurePartyMemberAction
 {
 public:
@@ -250,6 +280,7 @@ public:
 
 // Damage and Debuff Actions
 
+/// Fire Nova, when a fire totem stands near the enemy.
 class CastFireNovaAction : public CastMeleeSpellAction
 {
 public:
@@ -258,18 +289,21 @@ public:
     bool isUseful() override;
 };
 
+/// The bot uses Stormstrike against an enemy near it.
 class CastStormstrikeAction : public CastMeleeSpellAction
 {
 public:
     CastStormstrikeAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "stormstrike") {}
 };
 
+/// The bot uses Lava Lash against an enemy near it.
 class CastLavaLashAction : public CastMeleeSpellAction
 {
 public:
     CastLavaLashAction(PlayerbotAI* botAI) : CastMeleeSpellAction(botAI, "lava lash") {}
 };
 
+/// Flame Shock, also when the enemy dies soon.
 class CastFlameShockAction : public CastDebuffSpellAction
 {
 public:
@@ -278,12 +312,14 @@ public:
     bool isUseful() override { return CastAuraSpellAction::isUseful(); }
 };
 
+/// The bot casts Earth Shock on its enemy.
 class CastEarthShockAction : public CastSpellAction
 {
 public:
     CastEarthShockAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "earth shock") {}
 };
 
+/// The shaman becomes a wolf. When this takes time, it stands still first.
 class CastGhostWolfAction : public CastBuffSpellAction
 {
 public:
@@ -296,6 +332,7 @@ private:
     bool HasCastTime();
 };
 
+/// The wolf becomes a shaman again.
 class CancelGhostWolfAction : public Action
 {
 public:
@@ -303,12 +340,14 @@ public:
     bool Execute(Event event) override;
 };
 
+/// The bot slows an enemy down with Frost Shock.
 class CastFrostShockAction : public CastSnareSpellAction
 {
 public:
     CastFrostShockAction(PlayerbotAI* botAI) : CastSnareSpellAction(botAI, "frost shock") {}
 };
 
+/// Chain Lightning on several enemies.
 class CastChainLightningAction : public CastSpellAction
 {
 public:
@@ -317,6 +356,7 @@ public:
     ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
 };
 
+/// The bot casts Lightning Bolt on its enemy.
 class CastLightningBoltAction : public CastSpellAction
 {
 public:
@@ -325,6 +365,7 @@ public:
 
 inline constexpr uint32 SPELL_GLYPH_OF_THUNDERSTORM = 62132;
 
+/// Thunderstorm, for mana. It may not throw enemies away in a dungeon.
 class CastThunderstormAction : public CastKnockbackSpellAction
 {
 public:
@@ -336,6 +377,7 @@ public:
     bool isUseful() override;
 };
 
+/// Lava Burst, when the enemy has a Flame Shock of the shaman.
 class CastLavaBurstAction : public CastSpellAction
 {
 public:
@@ -345,12 +387,14 @@ public:
 
 // Healing Actions
 
+/// The bot heals itself with Lesser Healing Wave.
 class CastLesserHealingWaveAction : public CastHealingSpellAction
 {
 public:
     CastLesserHealingWaveAction(PlayerbotAI* botAI) : CastHealingSpellAction(botAI, "lesser healing wave") {}
 };
 
+/// The bot heals the member that needs it most with Lesser Healing Wave.
 class CastLesserHealingWaveOnPartyAction : public HealPartyMemberAction
 {
 public:
@@ -360,12 +404,14 @@ public:
     }
 };
 
+/// The bot heals itself with Healing Wave.
 class CastHealingWaveAction : public CastHealingSpellAction
 {
 public:
     CastHealingWaveAction(PlayerbotAI* botAI) : CastHealingSpellAction(botAI, "healing wave") {}
 };
 
+/// The bot heals the member that needs it most with Healing Wave.
 class CastHealingWaveOnPartyAction : public HealPartyMemberAction
 {
 public:
@@ -375,6 +421,7 @@ public:
     }
 };
 
+/// The bot heals the member that needs it most with Chain Heal.
 class CastChainHealAction : public HealPartyMemberAction
 {
 public:
@@ -384,6 +431,7 @@ public:
     }
 };
 
+/// The bot heals the member that needs it most with Riptide.
 class CastRiptideOnPartyAction : public HealPartyMemberAction
 {
 public:
@@ -393,6 +441,7 @@ public:
     }
 };
 
+/// The bot puts Earth Shield on the main tank.
 class CastEarthShieldOnMainTankAction : public BuffOnMainTankAction
 {
 public:
@@ -401,6 +450,7 @@ public:
 
 // Totem Spells
 
+/// The base for totems: not when one like it stands there already.
 class CastTotemAction : public CastBuffSpellAction
 {
 public:
@@ -417,6 +467,7 @@ protected:
     std::string buff;
 };
 
+/// Call of the Elements sets four totems at once.
 class CastCallOfTheElementsAction : public CastSpellAction
 {
 public:
@@ -425,7 +476,7 @@ public:
     std::vector<NextAction> getPrerequisites() override { return {NextAction("reach party member for totem")}; }
 };
 
-// By order of the player: "place totems" (cmangos).
+/// By order of the player: "place totems" (cmangos).
 class PlaceTotemsAction : public Action
 {
 public:
@@ -434,12 +485,14 @@ public:
     bool Execute(Event event) override;
 };
 
+/// The bot uses Totemic Recall.
 class CastTotemicRecallAction : public CastSpellAction
 {
 public:
     CastTotemicRecallAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "totemic recall") {}
 };
 
+/// The shaman sets down a Strength of Earth Totem.
 class CastStrengthOfEarthTotemAction : public CastTotemAction
 {
 public:
@@ -449,24 +502,28 @@ public:
     }
 };
 
+/// The shaman sets down a Stoneskin Totem.
 class CastStoneskinTotemAction : public CastTotemAction
 {
 public:
     CastStoneskinTotemAction(PlayerbotAI* botAI) : CastTotemAction(botAI, "stoneskin totem", "stoneskin") {}
 };
 
+/// The shaman sets down a Tremor Totem.
 class CastTremorTotemAction : public CastTotemAction
 {
 public:
     CastTremorTotemAction(PlayerbotAI* botAI) : CastTotemAction(botAI, "tremor totem", "") {}
 };
 
+/// The shaman sets down a Earthbind Totem.
 class CastEarthbindTotemAction : public CastTotemAction
 {
 public:
     CastEarthbindTotemAction(PlayerbotAI* botAI) : CastTotemAction(botAI, "earthbind totem", "") {}
 };
 
+/// Stoneclaw Totem, only without a group.
 class CastStoneclawTotemAction : public CastTotemAction
 {
 public:
@@ -474,12 +531,14 @@ public:
     bool isUseful() override;
 };
 
+/// The shaman sets down a Searing Totem.
 class CastSearingTotemAction : public CastTotemAction
 {
 public:
     CastSearingTotemAction(PlayerbotAI* botAI) : CastTotemAction(botAI, "searing totem", "") {}
 };
 
+/// Magma Totem, when the enemy is close.
 class CastMagmaTotemAction : public CastTotemAction
 {
 public:
@@ -489,18 +548,21 @@ public:
     bool isUseful() override;
 };
 
+/// The shaman sets down a Flametongue Totem.
 class CastFlametongueTotemAction : public CastTotemAction
 {
 public:
     CastFlametongueTotemAction(PlayerbotAI* botAI) : CastTotemAction(botAI, "flametongue totem", "flametongue totem") {}
 };
 
+/// The shaman sets down a Totem of Wrath.
 class CastTotemOfWrathAction : public CastTotemAction
 {
 public:
     CastTotemOfWrathAction(PlayerbotAI* botAI) : CastTotemAction(botAI, "totem of wrath", "totem of wrath") {}
 };
 
+/// The shaman sets down a Frost Resistance Totem.
 class CastFrostResistanceTotemAction : public CastTotemAction
 {
 public:
@@ -510,6 +572,7 @@ public:
     }
 };
 
+/// The bot casts Fire Elemental Totem on itself.
 class CastFireElementalTotemAction : public CastTotemAction
 {
 public:
@@ -519,6 +582,7 @@ public:
     virtual bool isUseful() override { return CastTotemAction::isUseful(); }
 };
 
+/// Fire Elemental Totem, when the enemy is close.
 class CastFireElementalTotemMeleeAction : public CastTotemAction
 {
 public:
@@ -536,18 +600,21 @@ public:
     }
 };
 
+/// The shaman sets down a Healing Stream Totem.
 class CastHealingStreamTotemAction : public CastTotemAction
 {
 public:
     CastHealingStreamTotemAction(PlayerbotAI* botAI) : CastTotemAction(botAI, "healing stream totem", "") {}
 };
 
+/// The shaman sets down a Mana Spring Totem.
 class CastManaSpringTotemAction : public CastTotemAction
 {
 public:
     CastManaSpringTotemAction(PlayerbotAI* botAI) : CastTotemAction(botAI, "mana spring totem", "mana spring") {}
 };
 
+/// Cleansing Totem, but not in the place of Mana Tide Totem.
 class CastCleansingTotemAction : public CastTotemAction
 {
 public:
@@ -555,6 +622,7 @@ public:
     virtual bool isUseful();
 };
 
+/// The bot casts Mana Tide Totem on itself.
 class CastManaTideTotemAction : public CastTotemAction
 {
 public:
@@ -563,6 +631,7 @@ public:
     std::string const GetTargetName() override { return "self target"; }
 };
 
+/// The shaman sets down a Fire Resistance Totem.
 class CastFireResistanceTotemAction : public CastTotemAction
 {
 public:
@@ -572,12 +641,14 @@ public:
     }
 };
 
+/// The shaman sets down a Grounding Totem.
 class CastGroundingTotemAction : public CastTotemAction
 {
 public:
     CastGroundingTotemAction(PlayerbotAI* botAI) : CastTotemAction(botAI, "grounding totem", "") {}
 };
 
+/// The shaman sets down a Wrath of Air Totem.
 class CastWrathOfAirTotemAction : public CastTotemAction
 {
 public:
@@ -586,12 +657,14 @@ public:
     }
 };
 
+/// The shaman sets down a Windfury Totem.
 class CastWindfuryTotemAction : public CastTotemAction
 {
 public:
     CastWindfuryTotemAction(PlayerbotAI* botAI) : CastTotemAction(botAI, "windfury totem", "windfury totem") {}
 };
 
+/// The shaman sets down a Nature Resistance Totem.
 class CastNatureResistanceTotemAction : public CastTotemAction
 {
 public:
@@ -603,6 +676,7 @@ public:
 
 // Set Strategy Assigned Totems
 
+/// Puts the best totem of a kind on the bar of Call of the Elements.
 class SetTotemAction : public Action
 {
 public:
@@ -619,6 +693,7 @@ public:
     int actionButtonId;
 };
 
+/// Puts the best Strength of Earth Totem on the bar of Call of the Elements.
 class SetStrengthOfEarthTotemAction : public SetTotemAction
 {
 public:
@@ -628,6 +703,7 @@ public:
     }
 };
 
+/// Puts the best Stoneskin Totem on the bar of Call of the Elements.
 class SetStoneskinTotemAction : public SetTotemAction
 {
 public:
@@ -637,6 +713,7 @@ public:
     }
 };
 
+/// Puts the best Tremor Totem on the bar of Call of the Elements.
 class SetTremorTotemAction : public SetTotemAction
 {
 public:
@@ -645,6 +722,7 @@ public:
     }
 };
 
+/// Puts the best Earthbind Totem on the bar of Call of the Elements.
 class SetEarthbindTotemAction : public SetTotemAction
 {
 public:
@@ -654,6 +732,7 @@ public:
     }
 };
 
+/// Puts the best Searing Totem on the bar of Call of the Elements.
 class SetSearingTotemAction : public SetTotemAction
 {
 public:
@@ -663,12 +742,14 @@ public:
     }
 };
 
+/// Puts the best Magma Totem on the bar of Call of the Elements.
 class SetMagmaTotemAction : public SetTotemAction
 {
 public:
     SetMagmaTotemAction(PlayerbotAI* botAI) : SetTotemAction(botAI, "magma totem", MAGMA_TOTEM, TOTEM_BAR_SLOT_FIRE) {}
 };
 
+/// Puts the best Flametongue Totem on the bar of Call of the Elements.
 class SetFlametongueTotemAction : public SetTotemAction
 {
 public:
@@ -678,6 +759,7 @@ public:
     }
 };
 
+/// Puts the best Totem of Wrath on the bar of Call of the Elements.
 class SetTotemOfWrathAction : public SetTotemAction
 {
 public:
@@ -687,6 +769,7 @@ public:
     }
 };
 
+/// Puts the best Frost Resistance Totem on the bar of Call of the Elements.
 class SetFrostResistanceTotemAction : public SetTotemAction
 {
 public:
@@ -696,6 +779,7 @@ public:
     }
 };
 
+/// Puts the best Healing Stream Totem on the bar of Call of the Elements.
 class SetHealingStreamTotemAction : public SetTotemAction
 {
 public:
@@ -705,6 +789,7 @@ public:
     }
 };
 
+/// Puts the best Mana Spring Totem on the bar of Call of the Elements.
 class SetManaSpringTotemAction : public SetTotemAction
 {
 public:
@@ -714,6 +799,7 @@ public:
     }
 };
 
+/// Puts the best Cleansing Totem on the bar of Call of the Elements.
 class SetCleansingTotemAction : public SetTotemAction
 {
 public:
@@ -723,6 +809,7 @@ public:
     }
 };
 
+/// Puts the best Fire Resistance Totem on the bar of Call of the Elements.
 class SetFireResistanceTotemAction : public SetTotemAction
 {
 public:
@@ -732,6 +819,7 @@ public:
     }
 };
 
+/// Puts the best Wrath of Air Totem on the bar of Call of the Elements.
 class SetWrathOfAirTotemAction : public SetTotemAction
 {
 public:
@@ -741,6 +829,7 @@ public:
     }
 };
 
+/// Puts the best Windfury Totem on the bar of Call of the Elements.
 class SetWindfuryTotemAction : public SetTotemAction
 {
 public:
@@ -750,6 +839,7 @@ public:
     }
 };
 
+/// Puts the best Nature Resistance Totem on the bar of Call of the Elements.
 class SetNatureResistanceTotemAction : public SetTotemAction
 {
 public:
@@ -759,6 +849,7 @@ public:
     }
 };
 
+/// Puts the best Grounding Totem on the bar of Call of the Elements.
 class SetGroundingTotemAction : public SetTotemAction
 {
 public:

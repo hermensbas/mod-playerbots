@@ -19,6 +19,7 @@ bool CannotBeHealed(Unit* unit)
 }
 }  // namespace
 
+/// Is this spell a heal?
 class IsTargetOfHealingSpell : public SpellEntryPredicate
 {
 public:

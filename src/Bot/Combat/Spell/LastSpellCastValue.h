@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// The last spell of the bot: which one, on whom and when.
 class LastSpellCast
 {
 public:
@@ -24,6 +25,7 @@ public:
     time_t timer;
 };
 
+/// Remembers the last spell of the bot.
 class LastSpellCastValue : public ManualSetValue<LastSpellCast&>
 {
 public:

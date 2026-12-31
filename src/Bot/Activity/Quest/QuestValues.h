@@ -11,7 +11,7 @@
 
 class PlayerbotAI;
 
-// Free quest log slots
+/// How many more quests the bot can take.
 class FreeQuestLogSlotValue : public Uint8CalculatedValue
 {
 public:

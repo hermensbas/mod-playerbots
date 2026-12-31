@@ -14,6 +14,7 @@
 
 class PlayerbotAI;
 
+/// The paladin does not have Holy Shield, or it ends soon.
 class HolyShieldTrigger : public BuffTrigger
 {
 public:
@@ -31,12 +32,14 @@ public:
     bool IsActive() override;
 };
 
+/// The bot has Retribution Aura that it cast itself.
 class RetributionAuraTrigger : public OwnAuraTrigger
 {
 public:
     RetributionAuraTrigger(PlayerbotAI* botAI) : OwnAuraTrigger(botAI, "retribution aura") {}
 };
 
+/// The paladin rides without Crusader Aura.
 class CrusaderAuraTrigger : public BuffTrigger
 {
 public:
@@ -45,6 +48,7 @@ public:
     bool IsActive() override;
 };
 
+/// The paladin has no seal.
 class SealTrigger : public BuffTrigger
 {
 public:
@@ -58,60 +62,70 @@ INTERRUPT_HEALER_TRIGGER(RepentanceOnHealerTrigger, "repentance");
 SNARE_TRIGGER(RepentanceSnareTrigger, "repentance");
 INTERRUPT_TRIGGER(RepentanceInterruptTrigger, "repentance");
 
+/// The enemy casts something that Hammer of Justice can stop.
 class HammerOfJusticeInterruptSpellTrigger : public InterruptSpellTrigger
 {
 public:
     HammerOfJusticeInterruptSpellTrigger(PlayerbotAI* botAI) : InterruptSpellTrigger(botAI, "hammer of justice") {}
 };
 
+/// An enemy should be slowed down with Hammer of Justice.
 class HammerOfJusticeSnareTrigger : public SnareTargetTrigger
 {
 public:
     HammerOfJusticeSnareTrigger(PlayerbotAI* botAI) : SnareTargetTrigger(botAI, "hammer of justice") {}
 };
 
+/// The bot has The Art of War.
 class ArtOfWarTrigger : public HasAuraTrigger
 {
 public:
     ArtOfWarTrigger(PlayerbotAI* botAI) : HasAuraTrigger(botAI, "the art of war") {}
 };
 
+/// The bot does not have Shadow Resistance Aura, or it ends soon.
 class ShadowResistanceAuraTrigger : public BuffTrigger
 {
 public:
     ShadowResistanceAuraTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "shadow resistance aura") {}
 };
 
+/// The bot does not have Frost Resistance Aura, or it ends soon.
 class FrostResistanceAuraTrigger : public BuffTrigger
 {
 public:
     FrostResistanceAuraTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "frost resistance aura") {}
 };
 
+/// The bot does not have Fire Resistance Aura, or it ends soon.
 class FireResistanceAuraTrigger : public BuffTrigger
 {
 public:
     FireResistanceAuraTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "fire resistance aura") {}
 };
 
+/// The bot has Devotion Aura that it cast itself.
 class DevotionAuraTrigger : public OwnAuraTrigger
 {
 public:
     DevotionAuraTrigger(PlayerbotAI* botAI) : OwnAuraTrigger(botAI, "devotion aura") {}
 };
 
+/// The bot has Concentration Aura that it cast itself.
 class ConcentrationAuraTrigger : public OwnAuraTrigger
 {
 public:
     ConcentrationAuraTrigger(PlayerbotAI* botAI) : OwnAuraTrigger(botAI, "concentration aura") {}
 };
 
+/// The bot has a disease that Cleanse takes away.
 class CleanseCureDiseaseTrigger : public NeedCureTrigger
 {
 public:
     CleanseCureDiseaseTrigger(PlayerbotAI* botAI) : NeedCureTrigger(botAI, "cleanse", DISPEL_DISEASE) {}
 };
 
+/// A member has a disease that Cleanse takes away.
 class CleanseCurePartyMemberDiseaseTrigger : public PartyMemberNeedCureTrigger
 {
 public:
@@ -121,12 +135,14 @@ public:
     }
 };
 
+/// The bot has a poison that Cleanse takes away.
 class CleanseCurePoisonTrigger : public NeedCureTrigger
 {
 public:
     CleanseCurePoisonTrigger(PlayerbotAI* botAI) : NeedCureTrigger(botAI, "cleanse", DISPEL_POISON) {}
 };
 
+/// A member has a poison that Cleanse takes away.
 class CleanseCurePartyMemberPoisonTrigger : public PartyMemberNeedCureTrigger
 {
 public:
@@ -136,12 +152,14 @@ public:
     }
 };
 
+/// The bot has bad magic that Cleanse takes away.
 class CleanseCureMagicTrigger : public NeedCureTrigger
 {
 public:
     CleanseCureMagicTrigger(PlayerbotAI* botAI) : NeedCureTrigger(botAI, "cleanse", DISPEL_MAGIC) {}
 };
 
+/// A member has bad magic that Cleanse takes away.
 class CleanseCurePartyMemberMagicTrigger : public PartyMemberNeedCureTrigger
 {
 public:
@@ -150,12 +168,14 @@ public:
     }
 };
 
+/// A healer of the enemy casts something that Hammer of Justice can stop.
 class HammerOfJusticeEnemyHealerTrigger : public InterruptEnemyHealerTrigger
 {
 public:
     HammerOfJusticeEnemyHealerTrigger(PlayerbotAI* botAI) : InterruptEnemyHealerTrigger(botAI, "hammer of justice") {}
 };
 
+/// There is an aura that no other paladin of the group has on.
 class FreeAuraTrigger : public Trigger
 {
 public:
@@ -164,6 +184,7 @@ public:
     bool IsActive() override;
 };
 
+/// The paladin sits in Divine Shield, and has less than 80% health.
 class DivineShieldLowHealthTrigger : public Trigger
 {
 public:
@@ -172,6 +193,7 @@ public:
     bool IsActive() override;
 };
 
+/// The paladin does not sense undead.
 class NotSensingUndeadTrigger : public BuffTrigger
 {
 public:
@@ -180,24 +202,28 @@ public:
     bool IsActive() override;
 };
 
+/// There is an enemy that Turn Evil should take out of the fight.
 class TurnEvilTrigger : public HasCcTargetTrigger
 {
 public:
     TurnEvilTrigger(PlayerbotAI* botAI) : HasCcTargetTrigger(botAI, "turn evil") {}
 };
 
+/// The main tank does not have Beacon of Light.
 class BeaconOfLightOnMainTankTrigger : public BuffOnMainTankTrigger
 {
 public:
     BeaconOfLightOnMainTankTrigger(PlayerbotAI* botAI) : BuffOnMainTankTrigger(botAI, "beacon of light", true) {}
 };
 
+/// The main tank does not have Sacred Shield.
 class SacredShieldOnMainTankTrigger : public BuffOnMainTankTrigger
 {
 public:
     SacredShieldOnMainTankTrigger(PlayerbotAI* botAI) : BuffOnMainTankTrigger(botAI, "sacred shield", false) {}
 };
 
+/// Something holds a member near the paladin.
 class HandOfFreedomOnPartyTrigger : public Trigger
 {
 public:
@@ -208,7 +234,7 @@ public:
     bool IsActive() override;
 };
 
-// It looks at the threat of all members, so not all the time.
+/// It looks at the threat of all members, so not all the time.
 class HandOfSalvationOnPartyTrigger : public Trigger
 {
 public:
@@ -217,7 +243,7 @@ public:
     bool IsActive() override;
 };
 
-// The tank is nearly dead, and the bot has health to give (from cmangos).
+/// The tank is nearly dead, and the bot has health to give (from cmangos).
 class HandOfSacrificeTrigger : public Trigger
 {
 public:
@@ -227,12 +253,14 @@ public:
     bool IsActive() override;
 };
 
+/// The fight is hard enough for Avenging Wrath.
 class AvengingWrathTrigger : public BoostTrigger
 {
 public:
     AvengingWrathTrigger(PlayerbotAI* botAI) : BoostTrigger(botAI, "avenging wrath") {}
 };
 
+/// Always true: the action looks who needs a blessing.
 class BlessingNeededTrigger : public Trigger
 {
 public:

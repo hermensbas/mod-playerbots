@@ -12,6 +12,7 @@
 
 class PlayerbotAI;
 
+/// How far something is away.
 class DistanceValue : public FloatCalculatedValue, public Qualified
 {
 public:
@@ -20,7 +21,7 @@ public:
     float Calculate() override;
 };
 
-// From the bot to its place next to the one that it follows. 0 when it follows nobody.
+/// From the bot to its place next to the one that it follows. 0 when it follows nobody.
 class FollowDistanceValue : public FloatCalculatedValue
 {
 public:

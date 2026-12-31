@@ -12,6 +12,7 @@
 
 class PlayerbotAI;
 
+/// For the actions of this strategy: what comes before them, and what takes their place.
 class ShadowPriestStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:

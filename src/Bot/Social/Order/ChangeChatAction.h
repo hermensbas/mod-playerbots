@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// The order "chat": where the bot answers.
 class ChangeChatAction : public Action
 {
 public:

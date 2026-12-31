@@ -12,6 +12,7 @@
 
 class PlayerbotAI;
 
+/// The enemies near the bot that it could fight.
 class PossibleTargetsValue : public NearestUnitsValue
 {
 public:
@@ -26,6 +27,7 @@ protected:
     bool AcceptUnit(Unit* unit) override;
 };
 
+/// The enemies near the bot, also those that it cannot see.
 class AllTargetsValue : public PossibleTargetsValue
 {
 public:
@@ -35,6 +37,7 @@ public:
     }
 };
 
+/// The invisible helpers near the bot whose spells hurt.
 class PossibleTriggersValue : public NearestUnitsValue
 {
 public:

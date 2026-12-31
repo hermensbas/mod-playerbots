@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// The bot shows emotes, talks and greets.
 class EmoteStrategy : public Strategy
 {
 public:
@@ -20,7 +21,7 @@ public:
     std::string const getName() override { return "emote"; }
 };
 
-// From cmangos ("custom::say"): a player beside them hears a fight. With RandomBotTalk, not in a battleground.
+/// From cmangos ("custom::say"): a player beside them hears a fight. With RandomBotTalk, not in a battleground.
 class CallForHelpStrategy : public Strategy
 {
 public:

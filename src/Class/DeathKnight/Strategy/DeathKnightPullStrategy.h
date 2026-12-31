@@ -9,6 +9,7 @@
 
 #include "PullStrategy.h"
 
+/// How a death knight pulls: with Icy Touch.
 class DeathKnightPullStrategy : public PullStrategy
 {
 public:

@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// All strategies, triggers, actions and values that only a warrior has.
 class WarriorAiObjectContext : public AiObjectContext
 {
 public:

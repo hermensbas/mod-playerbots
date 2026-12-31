@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// The bot uses potions and healthstones in need.
 class UsePotionsStrategy : public Strategy
 {
 public:
@@ -20,7 +21,7 @@ public:
     std::string const getName() override { return "potions"; }
 };
 
-// The bombs, grenades and sapper charges of an engineer. In cmangos they belong to the strategy "aoe" of each class.
+/// The bombs, grenades and sapper charges of an engineer. In cmangos they belong to the strategy "aoe" of each class.
 class ExplosivesStrategy : public Strategy
 {
 public:

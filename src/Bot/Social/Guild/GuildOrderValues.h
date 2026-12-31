@@ -12,8 +12,8 @@
 
 class PlayerbotAI;
 
-// What the bot does for its guild: the order in its officer note, or else something for the share list. nullptr:
-// nothing.
+/// What the bot does for its guild: the order in its officer note, or else something for the share list. nullptr:
+/// nothing.
 class GuildOrderValue : public CalculatedValue<GuildOrderPtr>
 {
 public:
@@ -31,7 +31,7 @@ private:
     uint32 GetFarmPriority(uint32 itemId);
 };
 
-// The materials from a vendor that the bot has none of, for what it can make for the share list.
+/// The materials from a vendor that the bot has none of, for what it can make for the share list.
 class MissingReagentsValue : public CalculatedValue<std::vector<uint32>>
 {
 public:
@@ -40,6 +40,7 @@ public:
     std::vector<uint32> Calculate() override;
 };
 
+/// A member who needs something that the bot can share.
 struct GuildShareTarget
 {
     ObjectGuid receiver;
@@ -47,7 +48,7 @@ struct GuildShareTarget
     uint32 amount{0};
 };
 
-// A bot of the guild next to this one that needs something from its bags.
+/// A bot of the guild next to this one that needs something from its bags.
 class GuildShareTargetValue : public CalculatedValue<GuildShareTarget>
 {
 public:

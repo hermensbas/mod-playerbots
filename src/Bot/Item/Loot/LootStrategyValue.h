@@ -12,6 +12,7 @@
 class LootStrategy;
 class PlayerbotAI;
 
+/// The rule which items the bot takes.
 class LootStrategyValue : public ManualSetValue<LootStrategy*>
 {
 public:

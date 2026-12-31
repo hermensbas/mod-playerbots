@@ -47,7 +47,7 @@ enum WorldPositionConst
 
 typedef std::pair<int32, int32> mGridCoord;
 
-// Extension of WorldLocation with distance functions.
+/// Extension of WorldLocation with distance functions.
 class WorldPosition : public WorldLocation
 {
 public:
@@ -339,7 +339,7 @@ inline ByteBuffer& operator>>(ByteBuffer& b, [[maybe_unused]] WorldPosition& g)
     return b;
 }
 
-// Generic creature finder
+/// Finds the creatures of one kind around a place, in the data of the core.
 class FindPointCreatureData
 {
 public:
@@ -361,7 +361,7 @@ private:
     std::vector<CreatureData const*> data;
 };
 
-// Generic gameObject finder
+/// Finds the objects of one kind around a place, in the data of the core.
 class FindPointGameObjectData
 {
 public:
@@ -383,6 +383,7 @@ private:
     std::vector<GameObjectData const*> data;
 };
 
+/// A creature or an object together with its place.
 class GuidPosition : public ObjectGuid, public WorldPosition
 {
 public:
@@ -422,6 +423,7 @@ std::vector<std::pair<T, WorldPosition>> GetPosList(std::vector<T> oList)
     return retList;
 };
 
+/// A way from one map to another, and how long it is.
 class mapTransfer
 {
 public:
@@ -460,18 +462,19 @@ private:
     float portalLength = 0.1f;
 };
 
-// A destination for a bot to travel to and do something.
-// General container for all travel destinations.
+/// A destination for a bot to travel to and do something.
+/// General container for all travel destinations.
 class TravelMgr
 {
 public:
+    /// An NPC and its place.
     struct NpcLocation
     {
         WorldLocation loc;
         uint32 entry;
     };
 
-    // A rare, a world boss, or an elite of which there is only one.
+    /// A rare, a world boss, or an elite of which there is only one.
     struct BossPlace
     {
         uint32 entry;
@@ -479,7 +482,7 @@ public:
         uint32 areaId;
     };
 
-    // An inn or a flight master can be hidden until the bot has done a quest, such as those of the Shadow Vault.
+    /// An inn or a flight master can be hidden until the bot has done a quest, such as those of the Shadow Vault.
     struct NpcPhase
     {
         uint32 zoneId = 0;
@@ -487,6 +490,7 @@ public:
         uint32 phaseMask = PHASEMASK_NORMAL;
     };
 
+    /// A flight master: its place, its flight point, and who can see it.
     struct FlightMasterInfo
     {
         WorldPosition pos;
@@ -534,6 +538,7 @@ public:
         // Trainers, battlemasters, innkeepers and stables
         Other
     };
+    /// A place in a city where bots like to be.
     struct CityPlace
     {
         CityPlaceType type;
@@ -543,7 +548,7 @@ public:
     using CityPlaces = std::unordered_map<uint32, std::vector<CityPlace>>;
     // By zone, for the cities that this side may enter.
     CityPlaces const& GetCityPlaces(TeamId team) const { return cityPlaces[team]; }
-    // An NPC to sell to or to repair at.
+    /// An NPC to sell to or to repair at.
     struct VendorPlace
     {
         WorldPosition pos;
@@ -557,7 +562,7 @@ public:
     // A random place at the water to fish, that is good for the level, the side and the skill of the bot. The
     // orientation is the direction of the water. `without`: not this place.
     WorldPosition GetFishingSpot(Player* bot, float range, WorldPosition const& without = WorldPosition()) const;
-    // An inn of the side of a bot, with the spot in front of the innkeeper.
+    /// An inn of the side of a bot, with the spot in front of the innkeeper.
     struct InnInfo
     {
         WorldLocation loc;
@@ -573,9 +578,9 @@ public:
 
     // The closest inn for the bot on the map of the position, or nullptr.
     InnInfo const* GetNearestInn(Player const* bot, WorldLocation const& pos) const;
-    // Returns the world locations of quest givers the bot can accept a quest from right now
-    // (level/faction valid, no unmet prereq, not in progress, quest-log + item room).
-    // Backed by a startup-built per-(level, team) index; empty when there is no valid giver.
+    /// Returns the world locations of quest givers the bot can accept a quest from right now
+    /// (level/faction valid, no unmet prereq, not in progress, quest-log + item room).
+    /// Backed by a startup-built per-(level, team) index; empty when there is no valid giver.
     struct QuestGiverPlace
     {
         WorldLocation loc;
@@ -643,7 +648,7 @@ private:
     void PrepareFishingSpots();
     void PrepareQuestGiverTeleportIndex();
 
-    // Internal types
+    /// A place where bots can fish.
     struct FishingSpot
     {
         WorldPosition pos;
@@ -654,14 +659,15 @@ private:
         uint32 team;
     };
 
+    /// The lowest and the highest level of a zone.
     struct LevelBracket
     {
         uint32 low;
         uint32 high;
     };
 
-    // One (quest, giver-spawn) pair a bot might accept. Static fields are pre-extracted so
-    // GetValidQuestGivers can early-exit on level/race/class without touching the Quest.
+    /// One (quest, giver-spawn) pair a bot might accept. Static fields are pre-extracted so
+    /// GetValidQuestGivers can early-exit on level/race/class without touching the Quest.
     struct QuestGiverTeleportCandidate
     {
         uint32 questId;
@@ -683,6 +689,7 @@ private:
     // Navigation caches
     std::map<uint32, FlightMasterInfo> allianceFlightMasterCache;
     std::map<uint32, FlightMasterInfo> hordeFlightMasterCache;
+    /// A place where bots do not fly, because a creature shoots them down.
     struct NoFlyZone
     {
         WorldPosition pos;

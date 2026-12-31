@@ -9,6 +9,7 @@
 
 class PlayerbotAI;
 
+/// The base of everything that knows its bot.
 class PlayerbotAIAware
 {
 public:

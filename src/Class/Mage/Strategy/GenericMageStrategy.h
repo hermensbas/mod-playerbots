@@ -12,6 +12,7 @@
 
 class PlayerbotAI;
 
+/// What all mages do in a fight.
 class GenericMageStrategy : public RangedCombatStrategy
 {
 public:
@@ -26,6 +27,7 @@ public:
     }
 };
 
+/// A mage takes curses away.
 class MageCureStrategy : public Strategy
 {
 public:
@@ -35,6 +37,7 @@ public:
     std::string const getName() override { return "cure"; }
 };
 
+/// A mage uses its strong spells in hard fights.
 class MageBoostStrategy : public Strategy
 {
 public:
@@ -44,6 +47,7 @@ public:
     std::string const getName() override { return "boost"; }
 };
 
+/// A mage takes enemies out of the fight.
 class MageCcStrategy : public Strategy
 {
 public:
@@ -53,6 +57,7 @@ public:
     std::string const getName() override { return "cc"; }
 };
 
+/// A mage against several enemies.
 class MageAoeStrategy : public CombatStrategy
 {
 public:

@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// The bot fights near its enemy.
 class MeleeCombatStrategy : public CombatStrategy
 {
 public:
@@ -21,6 +22,7 @@ public:
     std::string const getName() override { return "close"; }
 };
 
+/// The bot fights from behind its enemy.
 class SetBehindCombatStrategy : public CombatStrategy
 {
 public:

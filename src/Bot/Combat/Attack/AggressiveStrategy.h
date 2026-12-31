@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// The bot attacks every enemy near it.
 class AggressiveStrategy : public NonCombatStrategy
 {
 public:

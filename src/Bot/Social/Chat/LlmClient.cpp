@@ -34,7 +34,7 @@ namespace beast = boost::beast;
 namespace http = boost::beast::http;
 using Error = boost::system::error_code;
 
-// One question. It lives as long as something waits for it, and gives its answer or none.
+/// One question. It lives as long as something waits for it, and gives its answer or none.
 class Request : public std::enable_shared_from_this<Request>
 {
 public:
@@ -211,6 +211,7 @@ std::future<LlmAnswer> GiveNoAnswer(std::promise<LlmAnswer> answer, std::string 
 }
 }  // namespace
 
+/// One thread that sends the questions to the server for AI chat, and waits for the answers.
 class LlmClient::Worker
 {
 public:

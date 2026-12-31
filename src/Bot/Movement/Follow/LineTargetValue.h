@@ -12,6 +12,7 @@
 class PlayerbotAI;
 class Unit;
 
+/// The member that walks before the bot in a queue.
 class LineTargetValue : public UnitCalculatedValue
 {
 public:

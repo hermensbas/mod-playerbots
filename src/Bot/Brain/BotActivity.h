@@ -10,9 +10,9 @@
 #include "PlayerbotAI.h"
 #include <array>
 
-// Whether a bot is active or paused, as in cmangos (PlayerbotAI::GetPriorityType, GetPriorityBracket, AllowActive).
-// A paused bot only does the most important things, and thinks once per WhenBotInactive. The reason why a bot is active
-// gives its priority: when the server gets slow, the bots that no player sees pause first.
+/// Whether a bot is active or paused, as in cmangos (PlayerbotAI::GetPriorityType, GetPriorityBracket, AllowActive). A
+/// paused bot only does the most important things, and thinks once per WhenBotInactive. The reason why a bot is active
+/// gives its priority: when the server gets slow, the bots that no player sees pause first.
 class BotActivity
 {
 public:
@@ -51,14 +51,15 @@ private:
         OTHER_MAP
     };
 
-    // The server activity in percent (GetServerActivity) at which the first bots of a priority get active, and the one
-    // at which all are active. With 100 as the second value not all of them get active, but BotActiveAlone percent.
+    /// The server activity in percent (GetServerActivity) at which the first bots of a priority get active, and the one
+    /// at which all are active. With 100 as the second value not all of them get active, but BotActiveAlone percent.
     struct Bracket
     {
         float first;
         float all;
     };
 
+    /// Whether the bot was allowed to do something, and when somebody asked.
     struct Answer
     {
         bool isAllowed = false;

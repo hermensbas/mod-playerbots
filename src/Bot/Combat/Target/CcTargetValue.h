@@ -13,6 +13,7 @@
 class PlayerbotAI;
 class Unit;
 
+/// The enemy that this spell should take out of the fight.
 class CcTargetValue : public TargetValue, public Qualified
 {
 public:

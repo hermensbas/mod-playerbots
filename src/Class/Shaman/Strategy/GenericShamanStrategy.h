@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// What all shamans do in a fight.
 class GenericShamanStrategy : public CombatStrategy
 {
 public:
@@ -19,6 +20,7 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
+/// A shaman takes poison, diseases and curses away, and magic from enemies.
 class ShamanCureStrategy : public Strategy
 {
 public:
@@ -28,6 +30,7 @@ public:
     std::string const getName() override { return "cure"; }
 };
 
+/// A shaman takes an enemy out of the fight with Hex.
 class ShamanCcStrategy : public Strategy
 {
 public:
@@ -37,6 +40,7 @@ public:
     std::string const getName() override { return "cc"; }
 };
 
+/// A shaman uses its strong spells in hard fights.
 class ShamanBoostStrategy : public Strategy
 {
 public:
@@ -46,6 +50,7 @@ public:
     std::string const getName() override { return "boost"; }
 };
 
+/// A shaman against several enemies.
 class ShamanAoeStrategy : public CombatStrategy
 {
 public:

@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// The spell that the bot casts now.
 class ActiveSpellValue : public CalculatedValue<uint32>
 {
 public:

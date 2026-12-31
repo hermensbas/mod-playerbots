@@ -101,7 +101,7 @@ enum class TravelNodePathType : uint8
     staticPortal = 6
 };
 
-// A connection between two nodes.
+/// A connection between two nodes.
 class TravelNodePath
 {
 public:
@@ -203,8 +203,8 @@ private:
     */
 };
 
-// A waypoint to travel from or to.
-// Each node knows which other nodes can be reached without help.
+/// A waypoint to travel from or to.
+/// Each node knows which other nodes can be reached without help.
 class TravelNode
 {
 public:
@@ -438,8 +438,8 @@ protected:
     uint32 id = 0;
 };
 
-// A copy of a node with one link: a teleport spell of the bot to another node. It lives as long as the
-// route that uses it, and the shared graph does not know it.
+/// A copy of a node with one link: a teleport spell of the bot to another node. It lives as long as the
+/// route that uses it, and the shared graph does not know it.
 class PortalNode : public TravelNode
 {
 public:
@@ -449,7 +449,7 @@ public:
     }
 };
 
-// A teleport spell that the bot can cast now, for a route search.
+/// A teleport spell that the bot can cast now, for a route search.
 struct TeleportSpellTarget
 {
     TravelNode* node;  // the node at the destination
@@ -457,6 +457,7 @@ struct TeleportSpellTarget
     float cost;  // in seconds: walk when the bot gets there on foot in this time
 };
 
+/// What a search without a result has seen, so that the next one does not look there again.
 struct FailedNodeSearch
 {
     std::unordered_set<TravelNode*> reached;
@@ -477,6 +478,7 @@ enum class PathNodeType : uint8
     NODE_STATIC_PORTAL = 7
 };
 
+/// A point on the way between two travel nodes, and what happens there.
 struct PathNodePoint
 {
     WorldPosition point;
@@ -491,7 +493,7 @@ struct PathNodePoint
     bool isWalkable() const { return (uint8)type <= (uint8)PathNodeType::NODE_NODE; }
 };
 
-// A complete list of points the bots has to walk to or teleport to.
+/// A complete list of points the bots has to walk to or teleport to.
 class TravelPath
 {
 public:
@@ -593,7 +595,7 @@ private:
     std::vector<PathNodePoint> fullPath;
 };
 
-// An stored A* search that gives a complete route from one node to another.
+/// An stored A* search that gives a complete route from one node to another.
 class TravelNodeRoute
 {
 public:
@@ -631,7 +633,7 @@ private:
     std::vector<std::shared_ptr<TravelNode>> tempNodes;  // the PortalNodes that `nodes` can point to
 };
 
-// A node container to aid A* calculations with nodes.
+/// A node container to aid A* calculations with nodes.
 class TravelNodeStub
 {
 public:
@@ -647,7 +649,7 @@ public:
     uint32 currentGold = 0;
 };
 
-// The container of all nodes.
+/// The container of all nodes.
 class TravelNodeMap
 {
 public:
@@ -744,7 +746,7 @@ public:
         return !nodes.empty();
     }
 
-    // A place of the game data that should have a node.
+    /// A place of the game data that should have a node.
     struct Place
     {
         char const* kind;
@@ -758,6 +760,7 @@ public:
     // The creatures that get a node, for the generator and for the report.
     static std::vector<Place> GetNpcPlaces();
     static std::vector<Place> GetPlaces();
+    /// Whether a place has a travel node, and whether that one has a link.
     struct PlaceState
     {
         bool hasNode = false;
@@ -780,12 +783,14 @@ public:
     // The stops for which the log already says that there is no dock.
     std::unordered_set<TravelNode const*> stopsWithoutDock;
 
+    /// A link between two travel nodes, kept while the server makes new ones.
     struct OldLink
     {
         TravelNode* from;
         TravelNode* to;
         TravelNodePath path;
     };
+    /// The links from before, to use them again when nothing changed.
     struct OldLinks
     {
         std::vector<OldLink> walks;

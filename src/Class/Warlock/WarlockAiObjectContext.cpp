@@ -21,6 +21,7 @@
 #include "WarlockActions.h"
 #include "WarlockTriggers.h"
 
+/// The strategies of a warlock, by name.
 class WarlockStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
@@ -47,6 +48,7 @@ private:
     static Strategy* aoe(PlayerbotAI* botAI) { return new AoEWarlockStrategy(botAI); }
 };
 
+/// Strategies of a warlock: only one of these at a time.
 class WarlockCombatStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
@@ -63,6 +65,7 @@ private:
     static Strategy* destruction(PlayerbotAI* botAI) { return new DestructionWarlockStrategy(botAI); }
 };
 
+/// Strategies of a warlock: only one of these at a time.
 class WarlockPetStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
@@ -83,6 +86,7 @@ private:
     static Strategy* felguard(PlayerbotAI* botAI) { return new SummonFelguardStrategy(botAI); }
 };
 
+/// Strategies of a warlock: only one of these at a time.
 class WarlockSoulstoneStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
@@ -101,6 +105,7 @@ private:
     static Strategy* soulstone_healer(PlayerbotAI* botAI) { return new SoulstoneHealerStrategy(botAI); }
 };
 
+/// Strategies of a warlock: only one of these at a time.
 class WarlockCurseStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
@@ -123,6 +128,7 @@ private:
     static Strategy* curse_of_weakness(PlayerbotAI* botAI) { return new WarlockCurseOfWeaknessStrategy(botAI); }
 };
 
+/// Strategies of a warlock: only one of these at a time.
 class WarlockWeaponStoneStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
@@ -137,6 +143,7 @@ private:
     static Strategy* spellstone(PlayerbotAI* botAI) { return new UseSpellstoneStrategy(botAI); }
 };
 
+/// The triggers of a warlock, by name.
 class WarlockTriggerFactoryInternal : public NamedObjectContext<Trigger>
 {
 public:
@@ -277,6 +284,7 @@ private:
     static Trigger* rain_of_fire_channel_check(PlayerbotAI* botAI) { return new RainOfFireChannelCheckTrigger(botAI); }
 };
 
+/// The actions of a warlock, by name.
 class WarlockAiObjectContextInternal : public NamedObjectContext<Action>
 {
 public:

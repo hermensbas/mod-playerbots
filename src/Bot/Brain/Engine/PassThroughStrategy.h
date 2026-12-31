@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// Connects triggers to actions with the same name.
 class PassThroughStrategy : public Strategy
 {
 public:

@@ -11,10 +11,11 @@
 #include "SpellMgr.h"
 #include <optional>
 
+/// Is this a member with something bad of this kind, near enough for the spell?
 class PartyMemberToDispelPredicate : public FindPlayerPredicate, public PlayerbotAIAware
 {
 public:
-    // Dispel Magic reaches 40 yd on a friendly unit but only 30 yd on a hostile (charmed) one.
+    /// Dispel Magic reaches 40 yd on a friendly unit but only 30 yd on a hostile (charmed) one.
     struct Range
     {
         float Friendly;

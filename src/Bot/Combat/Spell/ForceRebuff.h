@@ -15,6 +15,7 @@ class Player;
 class PlayerbotAI;
 class SpellInfo;
 
+/// Remembers that a player asked for new buffs, until all are done.
 class ForceRebuffState
 {
 public:
@@ -53,6 +54,7 @@ private:
     uint32 beginMs = 0;
 };
 
+/// The bot renews its buffs on request, and says when it is ready.
 class ForceRebuffStrategy : public Strategy
 {
 public:

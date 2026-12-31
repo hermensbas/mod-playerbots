@@ -13,6 +13,7 @@ class GameObject;
 class Item;
 class PlayerbotAI;
 
+/// The order "gb": the bot puts items into the bank of its guild.
 class GuildBankAction : public InventoryAction
 {
 public:

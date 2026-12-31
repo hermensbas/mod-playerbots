@@ -22,6 +22,7 @@ class Map;
 class Player;
 class PlayerbotAI;
 
+/// A place with a herb or ore, and the skill it needs.
 struct GatherNodeSpawn
 {
     ObjectGuid::LowType spawnId{0};
@@ -31,7 +32,7 @@ struct GatherNodeSpawn
     uint32 reqSkillValue{0};
 };
 
-// A creature (entry) or an object (-entry) somewhere on a continent that gives herbs, ore or a skin.
+/// A creature (entry) or an object (-entry) somewhere on a continent that gives herbs, ore or a skin.
 struct GatherSource
 {
     int32 entry{0};

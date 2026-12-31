@@ -16,6 +16,7 @@
 #include "Playerbots.h"
 #include "UnholyDKStrategy.h"
 
+/// The strategies of a death knight, by name.
 class DeathKnightStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
@@ -34,6 +35,7 @@ private:
     static Strategy* unholy_aoe(PlayerbotAI* botAI) { return new UnholyDKAoeStrategy(botAI); }
 };
 
+/// Strategies of a death knight: only one of these at a time.
 class DeathKnightCombatStrategyFactoryInternal : public NamedObjectContext<Strategy>
 {
 public:
@@ -52,6 +54,7 @@ private:
     static Strategy* unholy_dps(PlayerbotAI* botAI) { return new UnholyDKStrategy(botAI); }
 };
 
+/// The triggers of a death knight, by name.
 class DeathKnightTriggerFactoryInternal : public NamedObjectContext<Trigger>
 {
 public:
@@ -147,6 +150,7 @@ private:
     static Trigger* hysteria(PlayerbotAI* botAI) { return new HysteriaTrigger(botAI); }
 };
 
+/// The actions of a death knight, by name.
 class DeathKnightAiObjectContextInternal : public NamedObjectContext<Action>
 {
 public:

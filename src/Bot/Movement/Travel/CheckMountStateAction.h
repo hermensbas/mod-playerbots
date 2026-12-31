@@ -15,6 +15,7 @@ const uint16 SPELL_TRAVEL_FORM = 783;
 const uint16 SPELL_FLIGHT_FORM = 33943;
 const uint16 SPELL_SWIFT_FLIGHT_FORM = 40120;
 
+/// The mounts that a bot knows, by speed, on the ground and in the air.
 struct MountData
 {
     bool swiftMount = false;
@@ -24,6 +25,7 @@ struct MountData
     int32 maxSpeed = 59;
 };
 
+/// The mounts that a player chose for a bot.
 struct PreferredMountCache
 {
     std::vector<uint32> groundMounts;
@@ -32,6 +34,7 @@ struct PreferredMountCache
 
 class PlayerbotAI;
 
+/// Decides whether the bot rides now, and with which mount.
 class CheckMountStateAction : public UseItemAction
 {
 public:

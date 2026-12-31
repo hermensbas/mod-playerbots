@@ -11,8 +11,8 @@
 
 class Player;
 
-// The flight of a bot that jumps or is knocked back (cmangos: JumpAction::CalculateJumpParameters). For a player the
-// client calculates it; a bot has none.
+/// The flight of a bot that jumps or is knocked back (cmangos: JumpAction::CalculateJumpParameters). For a player the
+/// client calculates it; a bot has none.
 class JumpArc
 {
 public:

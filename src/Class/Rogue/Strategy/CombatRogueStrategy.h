@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// A combat rogue.
 class CombatRogueStrategy : public GenericRogueStrategy
 {
 public:

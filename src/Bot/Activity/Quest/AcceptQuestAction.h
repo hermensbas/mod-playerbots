@@ -13,6 +13,7 @@ class Quest;
 class PlayerbotAI;
 class WorldObject;
 
+/// The bot takes every quest that it is offered.
 class AcceptAllQuestsAction : public QuestAction
 {
 public:
@@ -24,6 +25,7 @@ protected:
     bool ProcessQuest(Quest const* quest, Object* questGiver) override;
 };
 
+/// The order "accept": the bot takes one quest, or all.
 class AcceptQuestAction : public AcceptAllQuestsAction
 {
 public:
@@ -31,6 +33,7 @@ public:
     bool Execute(Event event) override;
 };
 
+/// The bot takes a quest that somebody shares.
 class AcceptQuestShareAction : public Action
 {
 public:
@@ -42,7 +45,8 @@ protected:
     bool AcceptSharedQuest(uint32 questId);
 };
 
-// A quest that anybody in the group shares (cmangos). "accept quest share" only sees what the player of the bot shares.
+/// A quest that anybody in the group shares (cmangos). "accept quest share" only sees what the player of the bot
+/// shares.
 class QuestDetailsAction : public AcceptQuestShareAction
 {
 public:
@@ -50,6 +54,7 @@ public:
     bool Execute(Event event) override;
 };
 
+/// The bot joins a quest that a member of its group has started.
 class ConfirmQuestAction : public Action
 {
 public:

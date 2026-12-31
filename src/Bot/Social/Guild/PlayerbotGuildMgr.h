@@ -11,6 +11,7 @@
 #include "Player.h"
 #include "PlayerbotAI.h"
 
+/// The guilds of the world bots: makes them, and gives bots a place in them.
 class PlayerbotGuildMgr
 {
 public:
@@ -45,6 +46,7 @@ private:
 
     std::unordered_map<std::string, bool> _guildNames;
 
+    /// What the bots know about a guild: how full it is, and whether a player is in it.
     struct GuildCache
     {
         std::string name;

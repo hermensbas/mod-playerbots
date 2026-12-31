@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// The bot answers an invitation for a guild.
 class GuildAcceptAction : public Action
 {
 public:

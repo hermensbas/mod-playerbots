@@ -13,6 +13,7 @@
 class Player;
 class PlayerbotAI;
 
+/// A place in the arrow, seen from its middle.
 class UnitPosition
 {
 public:
@@ -21,6 +22,7 @@ public:
     float x, y;
 };
 
+/// A member of the group and its place in the arrow.
 class FormationUnit
 {
 public:
@@ -46,6 +48,7 @@ private:
     UnitPosition position;
 };
 
+/// Gives each member of a row its place.
 class UnitPlacer
 {
 public:
@@ -54,6 +57,7 @@ public:
     virtual UnitPosition Place(FormationUnit* unit, uint32 index, uint32 count) = 0;
 };
 
+/// A part of the arrow: the tanks, the melee, the ranged or the healers.
 class FormationSlot
 {
 public:
@@ -72,6 +76,7 @@ private:
     std::vector<FormationUnit*> units;
 };
 
+/// Puts many members in several rows.
 class MultiLineUnitPlacer : public UnitPlacer
 {
 public:
@@ -84,6 +89,7 @@ private:
     float range;
 };
 
+/// Puts members in one row.
 class SingleLineUnitPlacer
 {
 public:
@@ -96,6 +102,7 @@ private:
     float range;
 };
 
+/// The group walks as an arrow, with the tanks in front.
 class ArrowFormation : public MoveAheadFormation
 {
 public:

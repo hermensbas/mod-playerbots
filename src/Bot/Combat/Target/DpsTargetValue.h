@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// The best enemy for a damage dealer. An icon comes first.
 class DpsTargetValue : public RtiTargetValue
 {
 public:
@@ -22,6 +23,7 @@ public:
     Unit* Calculate() override;
 };
 
+/// The best enemy for spells on an area. An icon comes first.
 class DpsAoeTargetValue : public RtiTargetValue
 {
 public:

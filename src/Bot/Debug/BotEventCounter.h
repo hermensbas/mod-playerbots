@@ -59,8 +59,8 @@ enum class BotEvent : uint8
     COUNT
 };
 
-// Counts what happens to the random bots, for the command `rndbot stats`: a change that breaks something shows there. A
-// way of travelling that nobody uses any more, or many bots that stand still, is a bug.
+/// Counts what happens to the random bots, for the command `rndbot stats`: a change that breaks something shows there.
+/// A way of travelling that nobody uses any more, or many bots that stand still, is a bug.
 class BotEventCounter
 {
 public:
@@ -80,6 +80,7 @@ private:
     // Minutes of the first column of the table.
     static constexpr std::size_t WINDOW = 10;
 
+    /// How often each event happened, and in how many hours of bots.
     struct Totals
     {
         std::array<uint32, EVENT_COUNT> events{};
@@ -87,7 +88,7 @@ private:
         double botHours = 0.0;
     };
 
-    // Where a bot stands since when.
+    /// Where a bot stands since when.
     struct StandingBot
     {
         Position position;

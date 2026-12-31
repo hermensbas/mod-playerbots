@@ -7,6 +7,7 @@
 #ifndef PLAYERBOTS_PLAYERBOTCOMMANDSERVER_H
 #define PLAYERBOTS_PLAYERBOTCOMMANDSERVER_H
 
+/// A port on the server through which another program can send commands to bots.
 class PlayerbotCommandServer
 {
 public:

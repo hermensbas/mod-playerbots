@@ -7,6 +7,7 @@
 #include "PartyMemberWithoutItemValue.h"
 #include "Playerbots.h"
 
+/// Is this a living member near the bot without the item?
 class PlayerWithoutItemPredicate : public FindPlayerPredicate, public PlayerbotAIAware
 {
 public:
@@ -59,6 +60,7 @@ FindPlayerPredicate* PartyMemberWithoutItemValue::CreatePredicate()
     return new PlayerWithoutItemPredicate(botAI, qualifier);
 }
 
+/// Is this a member without food? Not those who need none.
 class PlayerWithoutFoodPredicate : public PlayerWithoutItemPredicate
 {
 public:
@@ -81,6 +83,7 @@ public:
     }
 };
 
+/// Is this a member without water? Not those who use no mana.
 class PlayerWithoutWaterPredicate : public PlayerWithoutItemPredicate
 {
 public:

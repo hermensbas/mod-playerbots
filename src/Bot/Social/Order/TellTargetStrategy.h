@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// The bot says it each time when it attacks another enemy.
 class TellTargetStrategy : public Strategy
 {
 public:

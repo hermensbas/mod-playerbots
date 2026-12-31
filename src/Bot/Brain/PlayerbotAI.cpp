@@ -3663,6 +3663,7 @@ bool PlayerbotAI::IsAssistTankOfIndex(Player* player, uint8 index, bool indexLiv
 
 namespace acore
 {
+/// Finds one player or creature near the bot, by its GUID.
 class UnitByGuidInRangeCheck
 {
 public:
@@ -3679,6 +3680,7 @@ private:
     ObjectGuid i_guid;
 };
 
+/// Finds one object near the bot, by its GUID.
 class GameObjectByGuidInRangeCheck
 {
 public:

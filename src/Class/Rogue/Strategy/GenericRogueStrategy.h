@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// What all rogues do in a fight.
 class GenericRogueStrategy : public CombatStrategy
 {
 public:
@@ -22,6 +23,7 @@ public:
     uint32 GetType() const override { return CombatStrategy::GetType() | STRATEGY_TYPE_DPS | STRATEGY_TYPE_MELEE; }
 };
 
+/// How a hidden rogue begins a fight.
 class StealthedRogueStrategy : public Strategy
 {
 public:
@@ -32,6 +34,7 @@ public:
     std::vector<NextAction> getDefaultActions() override;
 };
 
+/// The rogue hides before a fight.
 class StealthStrategy : public Strategy
 {
 public:
@@ -41,6 +44,7 @@ public:
     std::string const getName() override { return "stealth"; }
 };
 
+/// A rogue against several enemies.
 class RogueAoeStrategy : public Strategy
 {
 public:
@@ -50,6 +54,7 @@ public:
     std::string const getName() override { return "aoe"; }
 };
 
+/// A rogue uses its strong spells in hard fights.
 class RogueBoostStrategy : public Strategy
 {
 public:
@@ -59,6 +64,7 @@ public:
     std::string const getName() override { return "boost"; }
 };
 
+/// A rogue takes an enemy out of the fight with Sap.
 class RogueCcStrategy : public Strategy
 {
 public:

@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// The order "share": the bot shares a quest with its group.
 class ShareQuestAction : public Action
 {
 public:
@@ -18,6 +19,7 @@ public:
     bool Execute(Event event) override;
 };
 
+/// The bot shares the quests that its group does not have yet.
 class AutoShareQuestAction : public ShareQuestAction
 {
 public:

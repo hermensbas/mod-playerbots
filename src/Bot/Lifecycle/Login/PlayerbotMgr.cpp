@@ -56,6 +56,7 @@ constexpr uint32 DEATH_KNIGHT_START_MAP = 609;
 std::unordered_map<ObjectGuid, PendingBotLogin> PlayerbotHolder::botLoading;
 
 PlayerbotHolder::PlayerbotHolder() {}
+/// The data of a character that logs in as a bot, and the account of its player.
 class PlayerbotLoginQueryHolder : public LoginQueryHolder
 {
 private:

@@ -22,6 +22,7 @@ struct LockpickTarget
     uint32 since{0};
 };
 
+/// The lock that the bot should pick.
 class LockpickTargetValue : public ManualSetValue<LockpickTarget>
 {
 public:

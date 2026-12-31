@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// The charter of the bot has enough names.
 class PetitionTurnInTrigger : public Trigger
 {
 public:
@@ -19,6 +20,7 @@ public:
     bool IsActive() override;
 };
 
+/// The bot is in a guild, and has no tabard.
 class BuyTabardTrigger : public Trigger
 {
 public:
@@ -27,6 +29,7 @@ public:
     bool IsActive() override;
 };
 
+/// The guild of the bot has too many members.
 class LeaveLargeGuildTrigger : public Trigger
 {
 public:

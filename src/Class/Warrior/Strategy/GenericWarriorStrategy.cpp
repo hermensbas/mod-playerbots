@@ -7,6 +7,7 @@
 #include "GenericWarriorStrategy.h"
 #include "Playerbots.h"
 
+/// For the actions of this strategy: what comes before them, and what takes their place.
 class GenericWarriorStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
@@ -34,6 +35,7 @@ void GenericWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     triggers.push_back(new TriggerNode("fear sleep sap", {NextAction("berserker rage", ACTION_EMERGENCY + 1)}));
 }
 
+/// For the actions of this strategy: what comes before them, and what takes their place.
 class WarriorAoeStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:

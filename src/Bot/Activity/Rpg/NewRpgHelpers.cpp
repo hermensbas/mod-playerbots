@@ -67,6 +67,7 @@ std::unordered_map<uint32, std::vector<AreaTrigger const*>> BuildExplorePlaces()
     return places;
 }
 
+/// The creatures that a quest wants the bot to talk to.
 struct TalkCreatures
 {
     std::unordered_map<uint32, std::vector<uint32>> byQuest;
@@ -234,6 +235,7 @@ std::unordered_set<uint32> BuildVehicleQuests()
     return quests;
 }
 
+/// A quest item for dead creatures, and which creatures.
 struct CorpseItem
 {
     uint32 item;

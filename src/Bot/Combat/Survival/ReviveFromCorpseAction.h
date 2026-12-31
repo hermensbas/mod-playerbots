@@ -13,6 +13,7 @@ class PlayerbotAI;
 
 struct GraveyardStruct;
 
+/// The ghost comes back to life at its body.
 class ReviveFromCorpseAction : public MovementAction
 {
 public:
@@ -21,6 +22,7 @@ public:
     bool Execute(Event event) override;
 };
 
+/// The ghost runs to its body.
 class FindCorpseAction : public MovementAction
 {
 public:
@@ -30,6 +32,7 @@ public:
     bool isUseful() override;
 };
 
+/// The ghost comes back to life at a spirit healer.
 class SpiritHealerAction : public MovementAction
 {
 public:

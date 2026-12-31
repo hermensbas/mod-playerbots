@@ -30,6 +30,7 @@ public:
     bool isUseful() override { return bool(FindSpell(botAI).target); }
     bool Execute(Event event) override;
 
+    /// The spell to cast now, and on whom.
     struct Choice
     {
         uint32 spellId{0};

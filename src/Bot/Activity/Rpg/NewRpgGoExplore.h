@@ -9,7 +9,7 @@
 
 #include "NewRpgBaseAction.h"
 
-// Travels to an area that the bot does not know, and from there on to others nearby. The core gives the experience.
+/// Travels to an area that the bot does not know, and from there on to others nearby. The core gives the experience.
 class NewRpgGoExploreAction : public NewRpgBaseAction
 {
 public:

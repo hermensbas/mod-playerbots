@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// A fire mage.
 class FireMageStrategy : public GenericMageStrategy
 {
 public:
@@ -21,6 +22,7 @@ public:
     std::vector<NextAction> getDefaultActions() override;
 };
 
+/// A fire mage runs into a group of enemies for Blast Wave, which makes Flamestrike free.
 class FirestarterStrategy : public CombatStrategy
 {
 public:

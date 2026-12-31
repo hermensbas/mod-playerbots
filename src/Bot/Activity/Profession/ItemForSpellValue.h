@@ -14,6 +14,7 @@ class Item;
 class PlayerbotAI;
 class SpellInfo;
 
+/// The item on which the bot casts this spell.
 class ItemForSpellValue : public CalculatedValue<Item*>, public Qualified
 {
 public:

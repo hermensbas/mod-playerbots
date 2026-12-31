@@ -12,6 +12,7 @@
 
 class PlayerbotAI;
 
+/// The order "ss": the list of spells that the bot may not use.
 class SkipSpellsListAction : public Action
 {
 public:

@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// An arcane mage.
 class ArcaneMageStrategy : public GenericMageStrategy
 {
 public:

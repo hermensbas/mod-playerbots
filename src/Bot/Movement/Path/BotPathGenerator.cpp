@@ -105,6 +105,7 @@ constexpr float SMOOTH_PATH_HEIGHT_OFFSET = 0.5f;
 // A larger height difference between two points of the corner path is another floor.
 constexpr float MAX_CORNER_PATH_HEIGHT_STEP = 2.0f * SMOOTH_PATH_STEP_SIZE;
 
+/// Gives the memory of a search object back.
 struct NavMeshQueryDeleter
 {
     void operator()(dtNavMeshQuery* query) const { dtFreeNavMeshQuery(query); }
@@ -113,6 +114,7 @@ struct NavMeshQueryDeleter
 // The queries of each map, like the query of the core: a query is not thread safe, and a map runs on
 // one thread at a time. ForgetMap removes the query of a map that is destroyed.
 std::mutex navMeshQueriesLock;
+/// The search objects of one map: for walking, for a last try and for travel nodes.
 struct NavMeshQueries
 {
     std::unique_ptr<dtNavMeshQuery, NavMeshQueryDeleter> normal;
@@ -128,6 +130,7 @@ namespace
 constexpr float BLADE_EDGE_ROPE_SNAP_DIST = 1.5f;
 constexpr float BLADE_EDGE_ROPE_SNAP_DIST2 = BLADE_EDGE_ROPE_SNAP_DIST * BLADE_EDGE_ROPE_SNAP_DIST;
 
+/// A rope of the bridge in the Blade's Edge arena.
 struct BladeEdgeArenaRope
 {
     G3D::Vector3 Start;

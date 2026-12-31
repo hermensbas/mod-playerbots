@@ -11,10 +11,10 @@ the rest simple.
 | 1 | clang-format decides the layout | `make check` |
 | 2 | A function on one line only inside a class | `make check` |
 | 3 | **Braces always, also around a single line.** The core does not want them there. We do: without braces it is too easy to make a mistake | `make check` |
-| 4 | One plain sentence above every class: what is it for | `make check` |
+| 4 | One plain sentence above every class, after `///`, so that Doxygen can read it: what is it for | `make check` |
 | 5 | A comment above a function only when its name is not enough: the thread, can it be null, who owns it, the unit | review |
 | 6 | No switched-off code | review |
-| 7 | A function has 100 lines at most. Rows of a table do not count | `make check` |
+| 7 | A function has 100 lines at most. Rows of a table do not count. An old one that is longer may not grow | `make check` |
 | 8 | Every pointer has a clear owner. Never keep the pointer of a player or a creature after the tick, keep the GUID | review |
 | 9 | No `NULL`, no `#define` for a number, no cast like `(Player*)` | `make check` |
 | 10 | No warnings of the compiler | `make check-warnings` |

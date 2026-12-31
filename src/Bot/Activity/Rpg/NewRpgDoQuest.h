@@ -11,6 +11,7 @@
 #include "NewRpgBaseAction.h"
 #include "NewRpgInfo.h"
 
+/// The bot does a quest, and hands it in.
 class NewRpgDoQuestAction : public NewRpgBaseAction
 {
 public:

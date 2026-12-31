@@ -33,6 +33,7 @@ struct AuctionOffer
     // A bot put it up itself.
     bool isFromBags;
 };
+/// All that is for sale in one auction house.
 struct AuctionOffers
 {
     std::vector<AuctionOffer> all;
@@ -90,6 +91,7 @@ public:
     [[nodiscard]] AuctionOffersPtr GetOffers(AuctionHouseId house);
 
 private:
+    /// Something that a bot could put into an auction house.
     struct Offer
     {
         AuctionHouseId house;

@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// What a dead bot does.
 class DeadStrategy : public PassThroughStrategy
 {
 public:

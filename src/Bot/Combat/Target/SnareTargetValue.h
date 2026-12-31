@@ -13,6 +13,7 @@
 class PlayerbotAI;
 class Unit;
 
+/// The enemy that the bot should slow down with this spell.
 class SnareTargetValue : public UnitCalculatedValue, public Qualified
 {
 public:

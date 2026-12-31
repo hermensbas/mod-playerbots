@@ -11,6 +11,7 @@
 
 class PlayerbotAI;
 
+/// The bot goes into the battleground that invites it.
 class AcceptBgInvitationAction : public Action
 {
 public:
