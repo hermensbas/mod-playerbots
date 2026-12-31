@@ -197,10 +197,11 @@ bool Engine::DoNextAction(Unit* /*unit*/, uint32 /*depth*/, bool minimal)
             // Apply multipliers early to avoid unnecessary iterations
             float const oldRelevance = relevance;
             action->setRelevance(relevance);
-            bool const isLowered = std::ranges::find(lowered, action) != lowered.end();
+            // After "flee" the bot is passive, and that multiplier stopped nearly all orders.
+            bool const isFinal = event.IsOrder() || std::ranges::find(lowered, action) != lowered.end();
             for (Multiplier* multiplier : multipliers)
             {
-                if (isLowered)
+                if (isFinal)
                     break;
 
                 relevance *= GetMultiplier(multiplier, action);

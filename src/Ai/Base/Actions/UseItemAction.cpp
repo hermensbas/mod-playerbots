@@ -48,20 +48,33 @@ bool UseItemAction::Execute(Event event)
     if (!event.getParam().empty() && bot->isMoving() && (items.empty() || !items.front()->IsPotion()))
         bot->StopMoving();
 
-    if (gos.empty())
+    if (event.getOwner())
     {
-        if (!items.empty())
+        // As for "cast": the bot ends its cast first. In cmangos the order gets lost.
+        if (bot->IsNonMeleeSpellCast(false, /*skipChanneled*/ true, /*skipAutorepeat*/ true))
         {
-            return UseItemAuto(*items.begin());
+            SetDuration(sPlayerbotAIConfig.ReactDelay);
+            botAI->OrderAgain("u " + event.getParam(), event.getOwner());
+            return true;
         }
+
+        bot->InterruptSpell(CURRENT_CHANNELED_SPELL);
     }
-    else
+
+    if (!items.empty())
     {
-        if (items.empty())
-            return UseGameObject(*gos.begin());
-        else
-            return UseItemOnGameObject(*items.begin(), *gos.begin());
+        Item* item = items.front();
+        std::string const link = chat->FormatItem(item->GetTemplate());
+        bool const isUsed = gos.empty() ? UseItemAuto(item) : UseItemOnGameObject(item, gos.front());
+        if (!isUsed && event.getOwner())
+            botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault("use_command_item_error",
+                                                                              "I can't use %item", {{"%item", link}}));
+
+        return isUsed;
     }
+
+    if (!gos.empty())
+        return UseGameObject(gos.front());
 
     if (UseFreeItem(name))
         return true;

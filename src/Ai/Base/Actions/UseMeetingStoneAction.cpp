@@ -254,7 +254,15 @@ bool SummonAction::Teleport(Player* summoner, Player* player, bool preserveAuras
                 if (!preserveAuras)
                     player->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_TELEPORTED |
                                                           AURA_INTERRUPT_FLAG_CHANGE_MAP);
-                player->TeleportTo(mapId, x, y, z, 0);
+                if (!player->TeleportTo(mapId, x, y, z, 0))
+                {
+                    if (player == bot)
+                        botAI->TellError("I may not enter there. It can be a quest, a key, my level, the size of the "
+                                         "group, or more than 5 dungeons in this hour");
+
+                    return false;
+                }
+
                 if (player->GetPet())
                     player->GetPet()->NearTeleportTo(x, y, z, player->GetOrientation());
                 if (player->GetGuardianPet())

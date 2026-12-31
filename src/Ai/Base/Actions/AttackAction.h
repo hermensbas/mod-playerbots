@@ -33,6 +33,9 @@ public:
     AttackMyTargetAction(PlayerbotAI* botAI, std::string const name = "attack my target") : AttackAction(botAI, name) {}
 
     bool Execute(Event event) override;
+    bool isUseful() override;
+    // Not when the bot fights this enemy already: the player says it to the whole group.
+    bool ShouldReactionInterruptCast() const override;
 };
 
 class AttackDuelOpponentAction : public AttackAction

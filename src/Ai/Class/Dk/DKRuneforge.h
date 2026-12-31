@@ -40,6 +40,8 @@ public:
     RuneforgeAction(PlayerbotAI* botAI) : MovementAction(botAI, "runeforge") {}
 
     bool Execute(Event event) override;
+    // It gives itself the order again on its way.
+    bool ShouldReactionInterruptMovement() const override { return false; }
 };
 
 #endif

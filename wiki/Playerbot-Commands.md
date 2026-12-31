@@ -142,7 +142,7 @@ A random bot that is not in your group listens only to `who`, `where`, `join`, `
 | `stay` | Stays here |
 | `free` | A bot of your group goes its own way, until you say something else |
 | `guard` | Guards this place: it fights around it and comes back after a fight. With `nc +grind` it also attacks what comes near by itself. `follow` ends it |
-| `flee` | Runs to you and ignores everything else |
+| `flee` | Runs to you and leaves every fight, until you say `follow`, `wander` or `attack` |
 | `runaway` | Runs from the enemy |
 | `summon` | Teleports to you |
 | `go <name>` or `go <x>,<y>` | Goes to an NPC, a player, an object, a `position` or a place near it. `go ?` shows where it is |
@@ -257,7 +257,7 @@ Example: `/p range wandermax 20` keeps them closer to you.
 |---|---|
 | `spells` | Shows its spells. `spell <name>` shows one |
 | `aura` | Shows all effects on it, with the time that is left |
-| `cast <spell>` | Casts it. `cast <spell> on <name>` = on somebody. The bot stops, gets off its mount and leaves its form for it |
+| `cast <spell>` | Casts it. `cast <spell> on <name>` = on somebody, `cast <spell> 3` = three times. The bot ends its running cast first. It stops, stands up, gets off its mount and leaves its form for it |
 | `cast summon <name>` | Warlock: summons this member of the group. It needs three members at the place, the warlock too, but no spell and no soul shard |
 | `castnc <spell>` | The same, outside of a fight |
 | `cancel cat form` | Druid: ends the form. Also `bear`, `travel`, `tree`, `moonkin` and `aquatic` |
@@ -268,7 +268,7 @@ Example: `/p range wandermax 20` keeps them closer to you.
 | `rebuff` | Gives all buffs again |
 | `buff` | Shows the food, elixirs and so on in its bags that give a buff |
 | `trainer` | What it can learn from the selected trainer. `trainer learn` learns it |
-| `runeforge` | Death knight: a rune on its weapon. With a link it takes that rune |
+| `runeforge` | Death knight, near a runeforge: a rune on its weapon. With a link it takes that rune, and keeps it |
 
 ## 7. Talents, glyphs and equipment
 
@@ -490,7 +490,7 @@ Bots choose the right ones by their talents, so most of the time you need none o
 
 | Write | It does |
 |---|---|
-| `co +passive` | Does nothing in a fight |
+| `co +passive` | Does nothing in a fight, until you say `attack` |
 | `co -cc` | No Polymorph and so on |
 | `co +focus` | Only one enemy, no spells that hit others |
 | `co +threat` | Takes care not to get the enemy |

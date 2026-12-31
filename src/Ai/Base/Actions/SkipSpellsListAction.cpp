@@ -70,67 +70,56 @@ bool SkipSpellsListAction::Execute(Event event)
     else
     {
         // From cmangos: several at once, "ss fireball, -frostbolt".
-        if (cmd.find(',') != std::string::npos)
+        bool isChanged = false;
+        for (std::string part : split(cmd, ','))
         {
-            bool isChanged = false;
-            for (std::string part : split(cmd, ','))
-            {
-                trim(part);
-                isChanged |= !part.empty() && Execute(Event("ss", part, event.getOwner()));
-            }
-
-            return isChanged;
+            trim(part);
+            isChanged |= !part.empty() && Change(part);
         }
 
-        bool remove = cmd.size() > 1 && cmd.substr(0, 1) == "-";
-        if (remove)
-            cmd = cmd.substr(1);
+        // Once for all parts: the map waits for the database.
+        if (isChanged)
+            PlayerbotRepository::instance().Save(botAI);
 
-        uint32 spellId = chat->parseSpell(cmd);
-        if (!spellId)
-            spellId = AI_VALUE2(uint32, "spell id", cmd);
-
-        if (!spellId)
-        {
-            botAI->TellError("Unknown spell");
-            return false;
-        }
-
-        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
-        if (!spellInfo)
-            return false;
-
-        if (remove)
-        {
-            std::set<uint32>::iterator j = skipSpells.find(spellId);
-            if (j != skipSpells.end())
-            {
-                skipSpells.erase(j);
-                PlayerbotRepository::instance().Save(botAI);
-
-                std::ostringstream out;
-                out << chat->FormatSpell(spellInfo) << " removed from ignored spells";
-                botAI->TellMaster(out);
-                return true;
-            }
-        }
-        else
-        {
-            std::set<uint32>::iterator j = skipSpells.find(spellId);
-            if (j == skipSpells.end())
-            {
-                skipSpells.insert(spellId);
-                PlayerbotRepository::instance().Save(botAI);
-
-                std::ostringstream out;
-                out << chat->FormatSpell(spellInfo) << " added to ignored spells";
-                botAI->TellMaster(out);
-                return true;
-            }
-        }
+        return isChanged;
     }
 
     return false;
+}
+
+// "+fireball" or "fireball" puts it on the list, "-fireball" takes it off.
+bool SkipSpellsListAction::Change(std::string spell)
+{
+    bool const remove = spell.starts_with('-');
+    if (remove || spell.starts_with('+'))
+        spell = trim(spell.erase(0, 1));
+
+    // A link, a name, or a number: "+2825".
+    uint32 spellId = chat->parseSpell(spell);
+    if (!spellId)
+        spellId = AI_VALUE2(uint32, "spell id", spell);
+
+    if (!spellId && spell.find_first_not_of("0123456789") == std::string::npos)
+        spellId = std::strtoul(spell.c_str(), nullptr, 10);
+
+    SpellInfo const* spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId) : nullptr;
+    if (!spellInfo)
+    {
+        botAI->TellError("Unknown spell");
+        return false;
+    }
+
+    std::set<uint32>& skipSpells = AI_VALUE(std::set<uint32>&, "skip spells list");
+    std::string const name = chat->FormatSpell(spellInfo);
+    bool const isChanged = remove ? skipSpells.erase(spellId) > 0 : skipSpells.insert(spellId).second;
+    if (!isChanged)
+    {
+        botAI->TellMaster(name + (remove ? " is not in the ignored spells" : " is in the ignored spells already"));
+        return false;
+    }
+
+    botAI->TellMaster(name + (remove ? " removed from ignored spells" : " added to ignored spells"));
+    return true;
 }
 
 SpellIds SkipSpellsListAction::parseIds(std::string const text)

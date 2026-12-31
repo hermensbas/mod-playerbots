@@ -195,6 +195,11 @@ void EquipAction::EquipItem(Item* item, ItemIds const* ordered)
     ItemTemplate const* itemProto = item->GetTemplate();
     uint32 itemId = itemProto->ItemId;
     uint8 invType = itemProto->InventoryType;
+    if (invType == INVTYPE_NON_EQUIP)
+    {
+        botAI->TellError("I cannot equip " + chat->FormatItem(itemProto));
+        return;
+    }
 
     // Handle ammunition separately
     if (invType == INVTYPE_AMMO)

@@ -76,6 +76,7 @@ bool CastCustomSpellAction::Execute(Event event)
     }
 
     uint32 spell = 0;
+    bool isTargetNamed = false;
     if (!target)
     {
         size_t onPos = FindLastSeparator(text, " on ");
@@ -89,6 +90,10 @@ bool CastCustomSpellAction::Execute(Event event)
                 std::string truncatedText = text.substr(0, onPos);
                 ltrim(truncatedText);
                 spell = AI_VALUE2(uint32, "spell id", truncatedText);
+                // "greater heal 3 on Bob": the number is no part of the name.
+                if (!spell)
+                    spell = AI_VALUE2(uint32, "spell id",
+                                      truncatedText.substr(0, truncatedText.find_last_not_of("0123456789 ") + 1));
 
                 if (spell)
                 {
@@ -102,6 +107,7 @@ bool CastCustomSpellAction::Execute(Event event)
                         }
 
                         target = targetPlayer;
+                        isTargetNamed = true;
                         text = truncatedText;
                     }
                 }
@@ -156,14 +162,32 @@ bool CastCustomSpellAction::Execute(Event event)
         return false;
     }
 
+    // Not in cmangos: there an order gets lost that comes during a cast or the global cooldown, also the second one of
+    // "cast fireball 3". The bot ends its cast first, and starts no other one meanwhile.
+    if (event.getOwner() && (bot->IsNonMeleeSpellCast(false, /*skipChanneled*/ true, /*skipAutorepeat*/ true) ||
+                             bot->GetSpellHistory()->HasGlobalCooldown(spellInfo)))
+    {
+        // The player can choose another target meanwhile.
+        std::string order = event.GetSource() + " " + event.getParam();
+        if (gos.empty() && !isTargetNamed && target->IsPlayer())
+            order += " on " + target->GetName();
+
+        SetDuration(sPlayerbotAIConfig.ReactDelay);
+        botAI->OrderAgain(order, event.getOwner());
+        return true;
+    }
+
+    // It does not wait for the end of a channel, such as fishing.
+    if (event.getOwner())
+        bot->InterruptSpell(CURRENT_CHANNELED_SPELL);
+
     if (target != bot && !bot->HasInArc(CAST_ANGLE_IN_FRONT, target))
     {
         ServerFacade::instance().SetFacingTo(bot, target);
         botAI->SetNextCheckDelay(sPlayerbotAIConfig.ReactDelay);
 
         // With the number of casts.
-        msg << "cast " << event.getParam();
-        botAI->HandleCommand(CHAT_MSG_WHISPER, msg.str(), master);
+        botAI->OrderAgain("cast " + event.getParam(), master);
         return true;
     }
 
@@ -180,6 +204,10 @@ bool CastCustomSpellAction::Execute(Event event)
 
     if (bot->IsMounted() && !spellInfo->HasAttribute(SPELL_ATTR0_ALLOW_WHILE_MOUNTED))
         bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
+
+    // It ends its meal too.
+    if (!bot->IsStandState())
+        bot->SetStandState(UNIT_STAND_STATE_STAND);
 
     botAI->LeaveFormFor(spellInfo);
 
@@ -213,8 +241,11 @@ bool CastCustomSpellAction::Execute(Event event)
         if (castCount > 1)
         {
             std::ostringstream cmd;
-            cmd << castString(target) << " " << text << " " << (castCount - 1);
-            botAI->HandleCommand(CHAT_MSG_WHISPER, cmd.str(), master);
+            cmd << (isTargetNamed ? "cast" : castString(target)) << " " << text << " " << (castCount - 1);
+            if (isTargetNamed)
+                cmd << " on " << target->GetName();
+
+            botAI->OrderAgain(cmd.str(), master);
             msg << "|cffffff00(x" << (castCount - 1) << " left)|r";
         }
 

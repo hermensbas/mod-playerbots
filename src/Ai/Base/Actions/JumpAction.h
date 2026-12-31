@@ -20,6 +20,8 @@ public:
 
     bool Execute(Event event) override;
     bool isUseful() override;
+    // The bot goes on with its way after the jump.
+    bool ShouldReactionInterruptMovement() const override { return false; }
 
 private:
     // `isOnItsWay`: the bot goes on with its way after the jump.

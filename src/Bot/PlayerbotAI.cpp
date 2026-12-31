@@ -652,7 +652,13 @@ bool PlayerbotAI::UpdateAIReaction(uint32 elapsed, bool minimal, bool canControl
                 bot->CastStop();
 
             if (reaction->ShouldInterruptMovement())
+            {
                 bot->StopMoving();
+                // There is no arrival to wait for now. With it the new move would be refused.
+                LastMovement& lastMove = aiObjectContext->GetValue<LastMovement&>("last movement")->Get();
+                lastMove.msTime = 0;
+                lastMove.lastdelayTime = 0.0f;
+            }
         }
     }
 
@@ -1130,6 +1136,11 @@ bool PlayerbotAI::RunActionInWorldThread(std::string const& name, Event const& e
                 GET_PLAYERBOT_AI(bot)->DoSpecificAction(name, event, true);
         });
     return true;
+}
+
+void PlayerbotAI::OrderAgain(std::string const& order, Player* player)
+{
+    HandleCommand(CHAT_MSG_WHISPER, sPlayerbotAIConfig.CommandPrefix + order, player);
 }
 
 void PlayerbotAI::DoActionLater(std::string const& name)

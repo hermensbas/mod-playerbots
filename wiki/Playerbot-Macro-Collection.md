@@ -16,13 +16,13 @@ To make bots engage target and let tank build aggro (requires Slashin or ElvUI (
 Stop bots using bloodlust/heroism
 
 ```
-/p @shaman ss +2825,32182
+/p @shaman ss +2825,+32182
 ```
 
 Start bots again using bloodlust/heroism
 
 ```
-/p @shaman ss -2825,32182
+/p @shaman ss -2825,-32182
 ```
 
 ## Moving in fight

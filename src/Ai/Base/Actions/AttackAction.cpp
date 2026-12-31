@@ -31,14 +31,23 @@ bool AttackAction::Execute(Event /*event*/)
     return Attack(target);
 }
 
+// As in cmangos: a healer without a damage strategy goes on with its heals.
+bool AttackMyTargetAction::isUseful()
+{
+    return !botAI->ContainsStrategy(STRATEGY_TYPE_HEAL) || botAI->HasStrategy("healer dps", BOT_STATE_COMBAT);
+}
+
+bool AttackMyTargetAction::ShouldReactionInterruptCast() const
+{
+    Player const* master = botAI->GetMaster();
+    Unit const* victim = bot->GetVictim();
+    return !master || !victim || master->GetTarget() != victim->GetGUID();
+}
+
 bool AttackMyTargetAction::Execute(Event /*event*/)
 {
     Player* master = GetMaster();
     if (!master)
-        return false;
-
-    // As in cmangos: a healer without a damage strategy goes on with its heals.
-    if (botAI->ContainsStrategy(STRATEGY_TYPE_HEAL) && !botAI->HasStrategy("healer dps", BOT_STATE_COMBAT))
         return false;
 
     ObjectGuid guid = master->GetTarget();
@@ -50,6 +59,11 @@ bool AttackMyTargetAction::Execute(Event /*event*/)
 
         return false;
     }
+
+    // As for "tank attack": after "flee" a bot is passive, and casts only what takes no time.
+    for (BotState const state : {BOT_STATE_NON_COMBAT, BOT_STATE_COMBAT})
+        if (botAI->HasStrategy("passive", state) || botAI->HasStrategy("move from group", state))
+            botAI->ChangeStrategy("-passive,-move from group", state);
 
     botAI->GetAiObjectContext()->GetValue<GuidVector>("prioritized targets")->Set({guid});
     bool result = Attack(botAI->GetUnit(guid));
