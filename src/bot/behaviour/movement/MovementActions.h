@@ -71,6 +71,8 @@ protected:
     bool JumpTo(uint32 mapId, float x, float y, float z, MovementPriority priority = MovementPriority::MOVEMENT_NORMAL);
     /// Jump down a ledge when that makes the way to `dest` much shorter, or first go to the edge.
     bool JumpDown(WorldPosition const& dest, MovementPriority priority = MovementPriority::MOVEMENT_NORMAL);
+    /// From a rock, a fence or another small thing that no walk leads off: jumps to the ground beside it.
+    bool JumpOffSmallPlace();
     /// Has the bot planned a jump that brings it nearer to this place?
     bool IsJumpPlanned(WorldPosition const& dest);
     /// Looks for a place from where a jump saves a long way.

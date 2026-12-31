@@ -251,6 +251,16 @@ bool MovementAction::JumpDown(WorldPosition const& dest, MovementPriority priori
     return true;
 }
 
+// A travel link can lead over such a place, and a fight or a restart stops the bot there. With other walking maps than
+// those of the link, a rock on its way can be an island.
+bool MovementAction::JumpOffSmallPlace()
+{
+    G3D::Vector3 const start(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+    G3D::Vector3 ground;
+    return BotPathGenerator(bot).FindGroundBelow(start, JUMP_MIN_DROP, sPlayerbotAIConfig.JumpHeightLimit, ground) &&
+           JumpDown(WorldPosition(bot->GetMapId(), ground.x, ground.y, ground.z));
+}
+
 bool MovementAction::IsJumpPlanned(WorldPosition const& dest)
 {
     LastMovement::JumpPlan const& jump = AI_VALUE(LastMovement&, "last movement").jump;

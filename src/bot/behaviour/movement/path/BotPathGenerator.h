@@ -104,6 +104,9 @@ public:
     /// For a goal on a thing (the lid of a cauldron, a grave stone): no walk goes up there, but a bot can use it
     /// from the ground. Moves `goal` to the nearest spot beside it. False when that is not needed, or without one.
     bool FindSpotBeside(G3D::Vector3 const& start, G3D::Vector3& goal);
+    /// For a bot that stands on such a thing (a rock, a fence, a tent): the nearest ground beside it that is between
+    /// `minDrop` and `maxDrop` yards lower. False when the bot is not on a thing, or without such ground.
+    bool FindGroundBelow(G3D::Vector3 const& start, float minDrop, float maxDrop, G3D::Vector3& ground);
     // From this near a swimmer goes to a place under water in a straight line.
     static constexpr float MAX_DIVE_DISTANCE = 100.0f;
 

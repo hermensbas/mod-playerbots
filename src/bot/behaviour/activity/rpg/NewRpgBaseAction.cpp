@@ -1489,8 +1489,8 @@ bool NewRpgBaseAction::MoveFarTo(WorldPosition dest, bool countRetry, bool isBes
         return true;
     }
 
-    // On a roof or a tent beside its goal, where it landed with its mount, no walk leads down.
-    if (countRetry && !bot->InBattleground() && JumpDown(spot))
+    // On a roof or a tent beside its goal, where it landed with its mount, no walk leads down. Nor from a rock.
+    if (countRetry && !bot->InBattleground() && (JumpDown(spot) || JumpOffSmallPlace()))
     {
         return true;
     }

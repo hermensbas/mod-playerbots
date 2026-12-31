@@ -900,6 +900,54 @@ bool BotPathGenerator::FindSpotBeside(G3D::Vector3 const& start, G3D::Vector3& g
     return false;
 }
 
+bool BotPathGenerator::FindGroundBelow(G3D::Vector3 const& start, float minDrop, float maxDrop, G3D::Vector3& ground)
+{
+    // As far as a jump goes.
+    constexpr float RANGE = 15.0f;
+    constexpr size_t MAX_POLYS_BELOW = 512;
+    if (!FindPocket(start, MAX_THING_POLYS))
+    {
+        return false;
+    }
+
+    float const point[VERTEX_SIZE] = {start.y, start.z, start.x};
+    float const center[VERTEX_SIZE] = {start.y, start.z - (minDrop + maxDrop) / 2.0f, start.x};
+    float const extents[VERTEX_SIZE] = {RANGE, (maxDrop - minDrop) / 2.0f, RANGE};
+    std::vector<dtPolyRef> polys(MAX_POLYS_BELOW);
+    int count = 0;
+    if (dtStatusFailed(_navMeshQuery->queryPolygons(center, extents, &_filter, polys.data(), &count, polys.size())))
+    {
+        return false;
+    }
+
+    std::vector<std::pair<float, dtPolyRef>> places;
+    for (int i = 0; i < count; ++i)
+    {
+        float place[VERTEX_SIZE];
+        if (!_pocket.contains(polys[i]) &&
+            dtStatusSucceed(_navMeshQuery->closestPointOnPoly(polys[i], point, place, nullptr)) &&
+            dtVdist2D(point, place) <= RANGE && point[1] - place[1] >= minDrop && point[1] - place[1] <= maxDrop)
+        {
+            places.emplace_back(dtVdist(point, place), polys[i]);
+        }
+    }
+
+    std::sort(places.begin(), places.end());
+    for (auto const& [distance, poly] : places)
+    {
+        // Not onto the next small thing.
+        float place[VERTEX_SIZE];
+        if (!FloodPocket({poly}, MAX_THING_POLYS) &&
+            dtStatusSucceed(_navMeshQuery->closestPointOnPoly(poly, point, place, nullptr)))
+        {
+            ground = G3D::Vector3(place[2], place[0], place[1]);
+            return true;
+        }
+    }
+
+    return false;
+}
+
 void BotPathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 const& endPos)
 {
     ApplyPathScale(startPos, endPos);
