@@ -25,14 +25,19 @@ bool SpellCastUsefulValue::Calculate()
     if ((spellInfo->Attributes & SPELL_ATTR0_ON_NEXT_SWING_NO_DAMAGE) != 0 ||
         (spellInfo->Attributes & SPELL_ATTR0_ON_NEXT_SWING) != 0)
     {
+        // It waits for the next swing. A bot that does not swing yet starts that first, with the action "melee". The
+        // cast works all the same, so without this check the bot orders it on every update for ever, for example when
+        // it was still on its mount at the start of the fight. cmangos gets off the mount before it attacks.
+        if (!bot->HasUnitState(UNIT_STATE_MELEE_ATTACKING))
+        {
+            return false;
+        }
+
         // Any ability that waits for the next swing, not only the same one: Cleave and Heroic Strike would replace each
         // other on every update and leave no turn for the rest.
-        if (Spell* spell = bot->GetCurrentSpell(CURRENT_MELEE_SPELL))
+        if (Spell* spell = bot->GetCurrentSpell(CURRENT_MELEE_SPELL); spell && spell->IsNextMeleeSwingSpell())
         {
-            if (spell->IsNextMeleeSwingSpell() && bot->HasUnitState(UNIT_STATE_MELEE_ATTACKING))
-            {
-                return false;
-            }
+            return false;
         }
     }
     else
