@@ -86,5 +86,6 @@ You do not need these pages to play or to have a server.
 | [The travel nodes](playerbots-travelnode-system.md) | Game masters: how bots find their way on long journeys, and how to help them to a place that they cannot reach |
 | [Measure and find mistakes](advanced-measure-and-debug.md) | Everybody who wants to know what bots do, why the server is slow, or where it crashed |
 | [Queries for developers](advanced-queries.md) | What the bots do, and how to find things in the world |
+| [Architecture overview](https://github.com/hermensbas/mod-playerbots#architecture-overview) | Everybody who is curious: how a bot is born, gets its turn and thinks, in one picture of the folders |
 | [How the code works](../.agents/docs/architecture.md) | Developers and their AI agents: where everything is, and [what a good bot is](../.agents/docs/design.md) |
 | [Our code standard](https://github.com/hermensbas/mod-playerbots#the-code-standard-rule-by-rule) | Everybody who changes the code: nine rules, and `make check` tests most of them |

@@ -25,7 +25,7 @@ These texts stay English on the server, or the add-on must know every language o
 2. Read what changed for players:
    `git log -p <commit above>..HEAD -- wiki/Playerbot-Commands.md wiki/Playerbot-Strategies.md`
 3. Read what changed in the commands and their answers:
-   `git log --oneline <commit above>..HEAD -- src/core/bot/social/order src/core/bot/brain/registry src/command`
+   `git log --oneline <commit above>..HEAD -- src/bot/behaviour/social/order src/bot/base/context src/command`
    and the actions behind them. Compare each answer in the list above with the code that writes it.
 4. New and useful for a player? A line in the list where the player looks for it, and a text in `locales/enUS.lua`.
    Not every command needs a button: debug, the guild bank and commands with many words are better typed.

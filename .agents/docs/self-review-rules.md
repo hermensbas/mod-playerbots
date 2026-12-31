@@ -11,9 +11,9 @@ The [code-review.md](code-review.md) rules apply on top, as do the core's
 Automated test coverage has not been implemented, and every bot runs an instance of the ai
 so one change reaches impacts every bot on the server.
 
-- `src/core/class/<class>/`, `src/core/instance/`: impact is mostly contained to the class or
+- `src/bot/class/<class>/`, `src/bot/instance/`: impact is mostly contained to the class or
   encounter touched.
-- The other folders of `src/core/bot/`, and shared values: one change alters every class and every
+- `src/bot/base/`, `src/bot/behaviour/`, `src/heartbeat/`, and shared values: one change alters every class and every
   strategy. Examine how the changed code is used elsewhere, not just the change itself.
 - SQL: watch for a `DELETE` or `UPDATE` whose `WHERE` catches rows it should not, and for a
   translation update that misses one of the nine locales.

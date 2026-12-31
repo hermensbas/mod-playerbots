@@ -6,7 +6,7 @@ and [what we want to build](design.md).
 ## From the world to a spell
 
 ```
-AzerothCore ── hooks (src/hook) ──> PlayerbotAI, one for each bot (src/core/bot)
+AzerothCore ── hooks (src/hook) ──> PlayerbotAI, one for each bot (src/heartbeat)
                                           │  one turn
                                           v
                                        Engine: which triggers are active, and which action goes first
@@ -35,30 +35,44 @@ A name that is in no context compiles, and never runs. The checklist is in [ai-e
 ## Where to find what
 
 Every file is in the folder of its owner: **which topic is responsible for it?** The foundation of a topic stands directly
-in its folder, the details in the subfolders. New code uses only what is below it in this table (old code does not always):
+in its folder, the details in the subfolders. New code uses only what is below it in this table (old code does not
+always, and everybody uses `PlayerbotAI`):
 
 | `src/` | |
 |---|---|
 | `hook/` | Here AzerothCore calls us |
 | `command/` | The `.playerbots` commands. Their texts are in `PlayerbotCommandHelp.h` |
-| `core/instance/` | What a dungeon, a raid or a battleground adds. Do not change the dungeons and raids without the word of the maintainer |
-| `core/class/<class>/` | The fights of one class, with a strategy for each spec |
-| `core/bot/` | Everything that all bots share: the foundation, see below |
+| `bootstrap/` | A bot is made and logs in. `AiFactory`: its engines, and which strategies it starts with. `generator/`: talents, gear, supplies. `login/`: `PlayerbotMgr`, each login and logout, and the bots of one player |
+| `heartbeat/` | What the server updates, again and again. `PlayerbotAI`: one bot, its turn, its state. `PlayerbotAIBase`: is it time for the next turn? `BotActivity`: which bots may think now. `population/`: the bots of the world and the level brackets |
+| `bot/instance/` | What a dungeon, a raid or a battleground adds. Do not change the dungeons and raids without the word of the maintainer |
+| `bot/class/<class>/` | The fights of one class, with a strategy for each spec |
+| `bot/behaviour/` | What every bot can do, see below |
+| `bot/base/` | The machine that chooses, see below. It knows nothing about the game |
 | `repository/` | The database of the module. New SQL belongs here; some managers still have their own |
-| `config/` | Reads all settings, once |
+| `config/` | Reads all settings, at the start and on a reload |
 | `common/` | Small helpers. `WorldThread` brings work to the world thread, `PerfMonitor` measures |
 
-**The bot: `src/core/bot/`**
+The complete tree, with one sentence for each folder: [README](../../README.md#architecture-overview).
+
+**The machine: `src/bot/base/`**
 
 | | |
 |---|---|
-| `brain/` | How a bot thinks. `PlayerbotAI`: one bot, its turn, its state. `engine/`: the machine that runs triggers and actions. `registry/`: the contexts with all names. `sense/`: what it sees. `AiFactory`: which strategies it starts with. `BotActivity`: which bots may think now |
+| `engine/` | `Engine` runs triggers and actions, `ReactionEngine` the urgent ones beside the normal turn |
+| `strategy/`, `trigger/`, `action/`, `value/` | The base classes of the building blocks above. `Multiplier` is in `action/` |
+| `context/` | The lists of all names |
+| `sense/` | What a bot sees: who is near, how far, its own health and mana |
+
+**What every bot can do: `src/bot/behaviour/`**
+
+| | |
+|---|---|
+| Directly in it | What belongs to no single topic: `GenericTriggers`, `NonCombatStrategy`, and what a bot does with the packets of the server |
 | `movement/` | How a bot gets somewhere, never why. `path/`: walking and flying, `travel/`: travel nodes and places, `follow/`. See [movement](systems/movement.md) and [travel nodes](systems/travel-nodes.md) |
 | `combat/` | Choosing an enemy and fighting it: `target/`, `attack/`, `spell/`, `survival/`, `pet/`, `pvp/`. See [combat](systems/combat.md) |
 | `item/` | `inventory/` with what an item is worth, `equipment/`, `loot/`, and `trade/` with the auction house (`AhBot`) |
 | `activity/` | What a bot does with its day: `rpg/`, `quest/`, `profession/`. See [rpg](systems/rpg.md) |
 | `social/` | Other people: `order/` (the commands of a player, and who may give them), `chat/`, `group/`, `guild/` |
-| `lifecycle/` | How a bot is made, logs in and leaves. `generator/`: talents, gear, supplies. `login/`: the bots of one player. `population/`: the bots of the world and the level brackets |
 | `debug/` | Tools to look into a bot |
 
 You know the name of a file? Its name is the same as before and there is only one: search for the name.
@@ -82,10 +96,10 @@ their class (`DKActions.cpp`).
 
 | You want | Put it in |
 |---|---|
-| A better rotation, one spell | `src/core/class/<class>/`, never in the folders that all classes share |
-| Something that every class needs | The folder of its topic in `src/core/bot/`, such as `combat/`, as an action, a trigger or a value |
-| Another thing that bots do in the world | An activity or a stop with a weight in `src/core/bot/activity/rpg/` |
-| A better way to get somewhere | `src/core/bot/movement/`. Never in the RPG or in a class |
+| A better rotation, one spell | `src/bot/class/<class>/`, never in the folders that all classes share |
+| Something that every class needs | The folder of its topic in `src/bot/behaviour/`, such as `combat/`, as an action, a trigger or a value |
+| Another thing that bots do in the world | An activity or a stop with a weight in `src/bot/behaviour/activity/rpg/` |
+| A better way to get somewhere | `src/bot/behaviour/movement/`. Never in the RPG or in a class |
 | An answer that several parts need | A value. When it is the same for all bots: a manager |
 | Work with groups, guilds, mail or the auction house | An action that runs in the world thread, see [core](systems/core.md) |
 | A new setting | `conf/playerbots.conf.dist` and `PlayerbotAIConfig`, only when an owner of a server really wants to change it |
