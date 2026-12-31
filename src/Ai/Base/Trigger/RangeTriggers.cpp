@@ -261,14 +261,7 @@ bool TooFarFromPlayerWithAuraTrigger::TooFarFromPlayerWithAura(uint32 spellId, f
         }
     }
 
-    return !debuffedPlayers.empty();
-
-    if (debuffedPlayers.empty())
-    {
-        return false;
-    }
-
-    for (Unit* debuffedPlayer : debuffedPlayers)
+    for (Player* debuffedPlayer : debuffedPlayers)
     {
         float dist = debuffedPlayer->GetExactDist2d(bot->GetPositionX(), bot->GetPositionY());
         if (dist > range)
