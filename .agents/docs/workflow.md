@@ -84,9 +84,11 @@ list of new commits ──> read each one ──> a verdict for each ──> rep
 1. Work in a separate copy of the core and the module, never in the one that runs.
 2. **Write one line for each commit:** does it touch us, and what do we do? "Only a creature script" is a verdict too.
 3. Our own commits go on top again. Did AzerothCore repair the same thing? Then ours can go.
-4. Repair what breaks in the module, not in the core. Raid and dungeon scripts: only what is needed to compile.
-5. Test everything again afterwards, as if all code is new: classes, movement, groups, battlegrounds, speed, memory.
-6. Do it often. A hundred commits are a day of work, five hundred are a risk.
+4. **The core has instructions for agents too** (its `AGENTS.md` and `.agents/docs/`), and ours build on them. Read what
+   changed there. Where ours says something else on purpose, ours counts.
+5. Repair what breaks in the module, not in the core. Raid and dungeon scripts: only what is needed to compile.
+6. Test everything again afterwards, as if all code is new: classes, movement, groups, battlegrounds, speed, memory.
+7. Do it often. A hundred commits are a day of work, five hundred are a risk.
 
 ## Verify every assumption
 
