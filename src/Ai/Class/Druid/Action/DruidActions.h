@@ -26,12 +26,6 @@ public:
     CastFaerieFireFeralAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "faerie fire (feral)") {}
 };
 
-class CastRejuvenationAction : public CastHealingSpellAction
-{
-public:
-    CastRejuvenationAction(PlayerbotAI* botAI) : CastHealingSpellAction(botAI, "rejuvenation") {}
-};
-
 class CastRegrowthAction : public CastHealingSpellAction
 {
 public:
@@ -120,14 +114,6 @@ public:
     bool Execute(Event event) override;
 };
 
-class CastThornsOnPartyAction : public BuffOnPartyAction
-{
-public:
-    CastThornsOnPartyAction(PlayerbotAI* botAI) : BuffOnPartyAction(botAI, "thorns") {}
-
-    bool Execute(Event event) override;
-};
-
 class CastThornsOnMainTankAction : public BuffOnMainTankAction
 {
 public:
@@ -208,12 +194,6 @@ public:
     Value<Unit*>* GetTargetValue() override;
 };
 
-class CastHibernateAction : public CastSpellAction
-{
-public:
-    CastHibernateAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "hibernate") {}
-};
-
 class CastHibernateCcAction : public CastCrowdControlSpellAction
 {
 public:
@@ -240,23 +220,10 @@ public:
     CastNaturesGraspAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "nature's grasp") {}
 };
 
-class CastCurePoisonAction : public CastCureSpellAction
-{
-public:
-    CastCurePoisonAction(PlayerbotAI* botAI) : CastCureSpellAction(botAI, "cure poison") {}
-};
-
 class CastCurePoisonOnPartyAction : public CurePartyMemberAction
 {
 public:
     CastCurePoisonOnPartyAction(PlayerbotAI* botAI) : CurePartyMemberAction(botAI, "cure poison", DISPEL_POISON) {}
-};
-
-class CastAbolishPoisonAction : public CastCureSpellAction
-{
-public:
-    CastAbolishPoisonAction(PlayerbotAI* botAI) : CastCureSpellAction(botAI, "abolish poison") {}
-    std::vector<NextAction> getAlternatives() override;
 };
 
 class CastAbolishPoisonOnPartyAction : public CurePartyMemberAction
@@ -357,17 +324,6 @@ class CastEnrageAction : public CastBuffSpellAction
 {
 public:
     CastEnrageAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "enrage") {}
-};
-
-class CastRejuvenationOnNotFullAction : public HealPartyMemberAction
-{
-public:
-    CastRejuvenationOnNotFullAction(PlayerbotAI* botAI)
-        : HealPartyMemberAction(botAI, "rejuvenation", 5.0f, HealingManaEfficiency::VERY_HIGH)
-    {
-    }
-    bool isUseful() override;
-    Unit* GetTarget() override;
 };
 
 class CastForceOfNatureAction : public CastSpellAction

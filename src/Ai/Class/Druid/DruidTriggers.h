@@ -37,14 +37,6 @@ public:
     bool IsActive() override;
 };
 
-class ThornsOnPartyTrigger : public BuffOnPartyTrigger
-{
-public:
-    ThornsOnPartyTrigger(PlayerbotAI* botAI) : BuffOnPartyTrigger(botAI, "thorns", 4 * IN_MILLISECONDS) {}
-
-    bool IsActive() override;
-};
-
 class ThornsOnMainTankTrigger : public BuffOnMainTankTrigger
 {
 public:
@@ -177,12 +169,6 @@ public:
     SavageRoarTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "savage roar") {}
 };
 
-class NaturesGraspTrigger : public BuffTrigger
-{
-public:
-    NaturesGraspTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "nature's grasp") {}
-};
-
 class EntanglingRootsTrigger : public RtiCcTrigger
 {
 public:
@@ -217,12 +203,6 @@ public:
     CycloneTrigger(PlayerbotAI* botAI) : RtiCcTrigger(botAI, "cyclone") {}
 };
 
-class CurePoisonTrigger : public NeedCureTrigger
-{
-public:
-    CurePoisonTrigger(PlayerbotAI* botAI) : NeedCureTrigger(botAI, "cure poison", DISPEL_POISON) {}
-};
-
 class PartyMemberCurePoisonTrigger : public PartyMemberNeedCureTrigger
 {
 public:
@@ -235,14 +215,6 @@ class BearFormTrigger : public BuffTrigger
 {
 public:
     BearFormTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "bear form") {}
-
-    bool IsActive() override;
-};
-
-class TreeFormTrigger : public BuffTrigger
-{
-public:
-    TreeFormTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "tree of life") {}
 
     bool IsActive() override;
 };
@@ -296,12 +268,6 @@ class BashInterruptEnemyHealerSpellTrigger : public InterruptEnemyHealerTrigger
 {
 public:
     BashInterruptEnemyHealerSpellTrigger(PlayerbotAI* botAI) : InterruptEnemyHealerTrigger(botAI, "bash") {}
-};
-
-class NaturesSwiftnessTrigger : public BuffTrigger
-{
-public:
-    NaturesSwiftnessTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "nature's swiftness") {}
 };
 
 class DruidPartyMemberRemoveCurseTrigger : public PartyMemberNeedCureTrigger

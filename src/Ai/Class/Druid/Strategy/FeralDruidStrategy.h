@@ -20,7 +20,6 @@ class ShapeshiftDruidStrategyActionNodeFactory : public NamedObjectFactory<Actio
 public:
     ShapeshiftDruidStrategyActionNodeFactory()
     {
-        creators["rejuvenation"] = &rejuvenation;
         creators["regrowth"] = &regrowth;
         creators["healing touch"] = &healing_touch;
         creators["rejuvenation on party"] = &rejuvenation_on_party;
@@ -35,14 +34,6 @@ private:
                               /*P*/ { NextAction("caster form") },
                               /*A*/ { NextAction("healing touch") },
                               /*C*/ { NextAction("melee", 10.0f) });
-    }
-
-    static ActionNode* rejuvenation([[maybe_unused]] PlayerbotAI* botAI)
-    {
-        return new ActionNode("rejuvenation",
-                              /*P*/ { NextAction("caster form") },
-                              /*A*/ {},
-                              /*C*/ {});
     }
 
     static ActionNode* healing_touch([[maybe_unused]] PlayerbotAI* botAI)

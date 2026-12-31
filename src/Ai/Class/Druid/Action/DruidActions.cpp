@@ -31,12 +31,6 @@ namespace
     }
 }
 
-std::vector<NextAction> CastAbolishPoisonAction::getAlternatives()
-{
-    return NextAction::merge({ NextAction("cure poison") },
-                             CastSpellAction::getPrerequisites());
-}
-
 std::vector<NextAction> CastAbolishPoisonOnPartyAction::getAlternatives()
 {
     return NextAction::merge({ NextAction("cure poison on party") },
@@ -56,11 +50,6 @@ bool CastLifebloomOnMainTankAction::isUseful()
 bool CastThornsAction::Execute(Event event)
 {
     return PrepareThornsTarget(botAI, GetTarget()) && CastBuffSpellAction::Execute(event);
-}
-
-bool CastThornsOnPartyAction::Execute(Event event)
-{
-    return PrepareThornsTarget(botAI, GetTarget()) && BuffOnPartyAction::Execute(event);
 }
 
 bool CastThornsOnMainTankAction::Execute(Event event)
@@ -237,37 +226,6 @@ bool CastInnervateOnHealerAction::isPossible()
 std::vector<NextAction> CastInnervateOnHealerAction::getPrerequisites()
 {
     return { NextAction("caster form") };
-}
-
-Unit* CastRejuvenationOnNotFullAction::GetTarget()
-{
-    Group* group = bot->GetGroup();
-    MinValueCalculator calc(100);
-    for (GroupReference* gref = group->GetFirstMember(); gref; gref = gref->next())
-    {
-        Player* player = gref->GetSource();
-        if (!botAI->IsSafe(player))
-            continue;
-        if (player->isDead() || player->IsFullHealth())
-        {
-            continue;
-        }
-        if (player->GetDistance2d(bot) > sPlayerbotAIConfig.SpellDistance)
-        {
-            continue;
-        }
-        if (botAI->HasAura("rejuvenation", player))
-        {
-            continue;
-        }
-        calc.probe(player->GetHealthPct(), player);
-    }
-    return (Unit*)calc.param;
-}
-
-bool CastRejuvenationOnNotFullAction::isUseful()
-{
-    return GetTarget();
 }
 
 // --- Blanket HoT actions ---

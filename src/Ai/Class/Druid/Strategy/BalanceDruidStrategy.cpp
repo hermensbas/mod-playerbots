@@ -13,7 +13,6 @@ public:
     BalanceDruidStrategyActionNodeFactory()
     {
         creators["faerie fire"] = &faerie_fire;
-        creators["hibernate"] = &hibernate;
         creators["entangling roots"] = &entangling_roots;
         creators["entangling roots on cc"] = &entangling_roots_on_cc;
         creators["hibernate on cc"] = &hibernate_on_cc;
@@ -36,16 +35,6 @@ private:
             "faerie fire",
             /*P*/ { NextAction("moonkin form") },
             /*A*/ {},
-            /*C*/ {}
-        );
-    }
-
-    static ActionNode* hibernate([[maybe_unused]] PlayerbotAI* botAI)
-    {
-        return new ActionNode(
-            "hibernate",
-            /*P*/ { NextAction("moonkin form") },
-            /*A*/ { NextAction("entangling roots") },
             /*C*/ {}
         );
     }
