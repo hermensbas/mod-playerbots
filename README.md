@@ -4,11 +4,10 @@
   <a href="travelnodes/worldmap.svg"><img src="travelnodes/worldmap.svg" alt="The world map with the ways that our bots know" width="700px"></a>
 </div>
 
-> **Thank you.** Most of the work behind these bots is not ours. It belongs above all to the people of
-> [cmangos playerbots](https://github.com/cmangos/playerbots), first of all
-> [mostlikely4r](https://github.com/mostlikely4r), and to those of
-> [mod-playerbots](https://github.com/mod-playerbots/mod-playerbots).
-> [ike3](https://github.com/ike3/mangosbot) began it all. [Who did what](#thanks).
+> **Thank you.** Most of the work behind these bots is not ours. It belongs above all to
+> [cmangos playerbots](https://github.com/cmangos/playerbots) and
+> [mod-playerbots](https://github.com/mod-playerbots/mod-playerbots). It all began with the
+> [playerbots of ike3](https://github.com/ike3/mangosbot). [Who did what](#thanks).
 
 # Playerbots
 
@@ -566,17 +565,39 @@ These bots are the work of many people, over many years. We only build on it.
   - **[mostlikely4r](https://github.com/mostlikely4r)** made half of all changes in that project. Without this work our
     bots would not be what they are. Thank you!
   - **[celguar](https://github.com/celguar)** made nearly a quarter of them, and an addon for the bots.
-  - [Flekz](https://github.com/flekz-games), [Velite12](https://github.com/Velite12), apock69, Redbu11, ile, davidonete,
-    ConanHUN, cyberium and [everybody else](https://github.com/cmangos/playerbots/graphs/contributors).
 - **[mod-playerbots](https://github.com/mod-playerbots/mod-playerbots)** made the bots work with AzerothCore and Wrath of
-  the Lich King: the raids and dungeons, the talents, the gear, and bots that play well right after the install.
-  [ZhengPeiRu21](https://github.com/ZhengPeiRu21/mod-playerbots) began it, and
-  [many people](https://github.com/mod-playerbots/mod-playerbots/graphs/contributors) go on with it. The
+  the Lich King: the raids and dungeons, the talents, the gear, and bots that play well right after the install. The
   [readme of that project](readme_old.md) is still here too.
+  - **[ZhengPeiRu21](https://github.com/ZhengPeiRu21/mod-playerbots)** began it.
+  - **[liyunfan1223](https://github.com/liyunfan1223)** made by far the most changes in that project. Thank you!
 - **[ike3](https://github.com/ike3/mangosbot)** wrote the first playerbots. Everything began there.
 - **[Macx-Lio](https://github.com/Macx-Lio/MultiBot)** made the add-on MultiBot, and
   [Wishmaster117](https://github.com/Wishmaster117) made it much larger.
 - **[AzerothCore](https://github.com/azerothcore/azerothcore-wotlk)** made the world that the bots live in.
+
+### The people who made them
+
+Those with the most commits first.
+
+**In [cmangos playerbots](https://github.com/cmangos/playerbots), with more than 20 commits:**
+[mostlikely4r](https://github.com/mostlikely4r), [celguar](https://github.com/celguar),
+[flekz-games](https://github.com/flekz-games), [ike3](https://github.com/ike3), ile,
+[Velite12](https://github.com/Velite12), ConanHUN, [apock69](https://github.com/apock69), davidonete,
+[Redbu11dev](https://github.com/Redbu11dev), [kadeshar](https://github.com/kadeshar),
+[cyberium](https://github.com/cyberium), [Exxenoz](https://github.com/Exxenoz),
+[icemansparks](https://github.com/icemansparks) and
+[many others](https://github.com/cmangos/playerbots/graphs/contributors).
+
+**In [mod-playerbots](https://github.com/mod-playerbots/mod-playerbots), with more than 20 commits:**
+[liyunfan1223](https://github.com/liyunfan1223), [kadeshar](https://github.com/kadeshar),
+[brighton-chi](https://github.com/brighton-chi), [avirar](https://github.com/avirar),
+[Celandriel](https://github.com/Celandriel), [ZhengPeiRu21](https://github.com/ZhengPeiRu21),
+[Bobblybook](https://github.com/Bobblybook), [noisiver](https://github.com/noisiver),
+[fuzzdeveloper](https://github.com/fuzzdeveloper), [Wishmaster117](https://github.com/Wishmaster117),
+[nl-saw](https://github.com/nl-saw), [atidot3](https://github.com/atidot3), [NoxMax](https://github.com/NoxMax),
+[EricksOliveira](https://github.com/EricksOliveira), [ThePenguinMan96](https://github.com/ThePenguinMan96),
+[Noscopezz](https://github.com/Noscopezz) and
+[many others](https://github.com/mod-playerbots/mod-playerbots/graphs/contributors).
 
 ## Architecture overview
 
