@@ -31,4 +31,4 @@ SQL update under `data/sql/playerbots/updates/` covering the nine AzerothCore lo
 Korean, French, German, Chinese, Taiwanese, Spanish, Spanish Mexico, and Russian.
 
 Example pair: `data/sql/playerbots/updates/2025_12_27_ai_playerbot_fishing_text.sql` and its
-consumer `src/Ai/Base/Actions/FishingAction.cpp`.
+consumer `src/Ai/Base/Actions/FishAction.cpp`.
