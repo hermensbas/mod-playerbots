@@ -255,12 +255,9 @@ def qualifier_alignment_check(file: io, file_path: str) -> None:
         error_handler = True
         results["Qualifier alignment check"] = "Failed"
 
-# A bot thinks in the thread of its map. These handlers belong in the world thread (src/Script/WorldThr/WorldThread.h)
+# A bot thinks in the thread of its map. These handlers belong in the world thread (src/Common/WorldThread.h)
 def world_thread_check(file: io, file_path: str) -> None:
     global error_handler, results
-    if f"{os.sep}Ai{os.sep}" not in file_path:
-        return
-
     file.seek(0)  # Reset file pointer to the beginning
     text = blank_non_code(file.read())
     if 'InWorldThread(' in text:
