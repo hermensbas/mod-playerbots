@@ -279,8 +279,8 @@ Example: `/p range wandermax 20` keeps them closer to you.
 | `autogear green` | Not better than this quality: `white green blue purple orange` |
 | `autogear 200` | Up to this item level |
 | `autogear match` | As good as yours |
-| `autogear reset` | Takes everything off first |
-| `autogear bis` | The best of a raid. Needs `AutoGear.BisCommand = 1` |
+| `autogear reset` | Takes everything off first. Your own character keeps the old equipment in its bags, for other bots it is gone |
+| `autogear bis` | The best of a raid. Needs `AutoGear.BisCommand = 1`. The old equipment as with `reset` |
 | `equip upgrade` | Puts on better items from its bags |
 | `talents` | Shows the build |
 | `talents spec list` | Shows all builds. `talents spec <name>` takes one |

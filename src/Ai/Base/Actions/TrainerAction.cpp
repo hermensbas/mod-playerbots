@@ -342,6 +342,26 @@ bool MaintenanceAction::Execute(Event /*event*/)
     return true;
 }
 
+// False: the old gear cannot go to the bags, so nothing has changed.
+static bool RemoveGearOrTell(PlayerbotAI* botAI, PlayerbotFactory::OldGear& oldGear)
+{
+    if (!PlayerbotFactory::RemoveGear(botAI->GetBot(), oldGear))
+    {
+        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
+            "autogear_old_gear_stays_error",
+            "My old gear must go to my bags first, and it cannot: there is no room, or I am in combat. "
+            "I changed nothing.",
+            {}));
+        return false;
+    }
+
+    if (!oldGear.empty())
+        botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("autogear_old_gear_in_bags_msg",
+                                                                           "My old gear is in my bags.", {}));
+
+    return true;
+}
+
 bool BisGearAction::RunAutogearFallback(uint16 effectiveIlvl)
 {
     if (!sPlayerbotAIConfig.AutoGearCommand)
@@ -356,12 +376,15 @@ bool BisGearAction::RunAutogearFallback(uint16 effectiveIlvl)
         "bis_no_rows_fallback",
         "No BiS for your tier/spec/level, check cfg, running autogear instead", {}));
 
-    // Wipe all equipped slots so autogear gears from scratch at the requested ilvl
+    // Everything off, so autogear gears from scratch at the requested ilvl
     // (avoids old high-tier items surviving the incremental 1.2x threshold).
-    PlayerbotFactory::DestroyEquippedGear(bot);
+    PlayerbotFactory::OldGear oldGear;
+    if (!RemoveGearOrTell(botAI, oldGear))
+        return false;
 
     PlayerbotFactory::AutoGear(bot, sPlayerbotAIConfig.AutoGearQualityLimit, effectiveIlvl, /*incremental*/ false,
                                sPlayerbotAIConfig.TwoRoundsGearInit);
+    PlayerbotFactory::PutBackGear(bot, oldGear);
     return true;
 }
 
@@ -474,12 +497,32 @@ bool BisGearAction::Execute(Event event)
             "No BiS at ilvl %requested, using closest match at ilvl %resolved", phs));
     }
 
+    // 1. Everything off, so autogear starts from a clean slate.
+    PlayerbotFactory::OldGear oldGear;
+    if (!RemoveGearOrTell(botAI, oldGear))
+        return false;
+
     botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
         "bis_applying_msg", "Applying BiS gear", {}));
 
-    // 1. Wipe everything currently equipped so autogear starts from a clean slate.
-    //    Old items linger in inventory otherwise and autogear leaves slots empty on bag conflicts.
-    PlayerbotFactory::DestroyEquippedGear(bot);
+    // A player's own character keeps all that it has. Its bags can hold an item of the list too.
+    bool const keepsItems = !sPlayerbotAIConfig.IsInRandomAccountList(bot->GetSession()->GetAccountId());
+    GuidSet ownItems;
+    auto const findOwnItem = [&](uint32 entry) -> Item*
+    {
+        if (keepsItems)
+            for (Item* item : botAI->GetInventoryItems())
+                if (item->GetEntry() == entry)
+                    return item;
+
+        return nullptr;
+    };
+    // Makes a place free, but never costs an own item.
+    auto const destroyWorn = [&](uint8 slot)
+    {
+        if (Item* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot); item && !ownItems.contains(item->GetGUID()))
+            bot->DestroyItem(INVENTORY_SLOT_BAG_0, slot, true);
+    };
 
     // Wipe equippable items from bags too. Autogear can shove old equipped items into bags
     // (HandleAutoStoreBagItemOpcode), and a unique-equipped duplicate stuck in a bag blocks
@@ -495,13 +538,16 @@ bool BisGearAction::Execute(Event event)
         if (tmpl->Class == ITEM_CLASS_WEAPON || tmpl->Class == ITEM_CLASS_ARMOR)
             bot->DestroyItem(bag, slot, true);
     };
-    for (uint8 slot = INVENTORY_SLOT_ITEM_START; slot < INVENTORY_SLOT_ITEM_END; ++slot)
-        destroyIfEquippable(INVENTORY_SLOT_BAG_0, slot);
-    for (uint8 bag = INVENTORY_SLOT_BAG_START; bag < INVENTORY_SLOT_BAG_END; ++bag)
+    if (!keepsItems)
     {
-        if (Bag* container = bot->GetBagByPos(bag))
-            for (uint32 slot = 0; slot < container->GetBagSize(); ++slot)
-                destroyIfEquippable(bag, slot);
+        for (uint8 slot = INVENTORY_SLOT_ITEM_START; slot < INVENTORY_SLOT_ITEM_END; ++slot)
+            destroyIfEquippable(INVENTORY_SLOT_BAG_0, slot);
+        for (uint8 bag = INVENTORY_SLOT_BAG_START; bag < INVENTORY_SLOT_BAG_END; ++bag)
+        {
+            if (Bag* container = bot->GetBagByPos(bag))
+                for (uint32 slot = 0; slot < container->GetBagSize(); ++slot)
+                    destroyIfEquippable(bag, slot);
+        }
     }
 
     // 2. Run full autogear on the empty bot so every slot gets a best-available pick.
@@ -551,11 +597,16 @@ bool BisGearAction::Execute(Event event)
         if (bot->CanUseItem(proto) != EQUIP_ERR_OK || bot->FindEquipSlot(proto, slot, true) != slot)
             continue;
 
-        if (bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
-            bot->DestroyItem(INVENTORY_SLOT_BAG_0, slot, true);
+        destroyWorn(slot);
 
         uint16 dest = 0;
-        InventoryResult eqResult = bot->CanEquipNewItem(slot, dest, kv.second, false);
+        Item* const ownItem = findOwnItem(kv.second);
+        auto const canEquip = [&]
+        {
+            return ownItem ? bot->CanEquipItem(slot, dest, ownItem, false)
+                           : bot->CanEquipNewItem(slot, dest, kv.second, false);
+        };
+        InventoryResult eqResult = canEquip();
 
         // Paired slots (finger 10<->11, trinket 12<->13): destroy paired slot and retry once
         // when unique-equipped or autogear residue blocks the first attempt.
@@ -569,18 +620,27 @@ bool BisGearAction::Execute(Event event)
 
             if (pairedSlot != 0xFF)
             {
-                if (bot->GetItemByPos(INVENTORY_SLOT_BAG_0, pairedSlot))
-                    bot->DestroyItem(INVENTORY_SLOT_BAG_0, pairedSlot, true);
-                eqResult = bot->CanEquipNewItem(slot, dest, kv.second, false);
+                destroyWorn(pairedSlot);
+                eqResult = canEquip();
             }
         }
 
         if (eqResult == EQUIP_ERR_OK)
         {
-            bot->EquipNewItem(dest, kv.second, true);
+            if (ownItem)
+            {
+                ownItems.insert(ownItem->GetGUID());
+                bot->RemoveItem(ownItem->GetBagSlot(), ownItem->GetSlot(), true);
+                bot->EquipItem(dest, ownItem, true);
+            }
+            else
+                bot->EquipNewItem(dest, kv.second, true);
+
             bot->AutoUnequipOffhandIfNeed();
         }
     }
+
+    PlayerbotFactory::PutBackGear(bot, oldGear);
 
     PlayerbotFactory factory(bot, bot->GetLevel(), ITEM_QUALITY_EPIC, 0);
     factory.InitAmmo();
@@ -756,10 +816,15 @@ bool AutoGearAction::Execute(Event event)
         }
     }
 
+    // First of all, for it can fail.
+    PlayerbotFactory::OldGear oldGear;
+    if (reset && !RemoveGearOrTell(botAI, oldGear))
+        return false;
+
     std::map<std::string, std::string> announcePhs;
     announcePhs["%quality"] = ChatHelper::FormatItemQuality(quality);
     announcePhs["%ilvl"] = std::to_string(ilvl);
-    if (reset)
+    if (reset && oldGear.empty())
         botAI->TellMaster(
             ilvl != 0
                 ? PlayerbotTextMgr::instance().GetBotTextOrDefault(
@@ -777,10 +842,10 @@ bool AutoGearAction::Execute(Event event)
 
     if (reset)
     {
-        // Wipe everything equipped first so old high-tier items can't survive; then gear every
-        // slot from scratch instead of only upgrading past the incremental threshold.
-        PlayerbotFactory::DestroyEquippedGear(bot);
+        // Everything is off, so old high-tier items can't survive: gear every slot from scratch
+        // instead of only upgrading past the incremental threshold.
         PlayerbotFactory::AutoGear(bot, quality, ilvl, /*incremental*/ false, sPlayerbotAIConfig.TwoRoundsGearInit);
+        PlayerbotFactory::PutBackGear(bot, oldGear);
     }
     else
         PlayerbotFactory::AutoGear(bot, quality, ilvl, /*incremental*/ true);
