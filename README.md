@@ -311,7 +311,7 @@ Leave the console with `Ctrl+B` and then `D`: the server goes on. `Ctrl+C` stops
 | `/p follow` | Your bots follow you |
 | `/p attack` | Your bots attack your target |
 
-[All commands](wiki/Playerbot-Commands.md)
+`.pb` is short for `.playerbots`. [All commands](wiki/Playerbot-Commands.md)
 
 **Rather buttons?** Copy the folder [`add-ons/multibot`](add-ons/multibot/README.md) to `Interface\AddOns` in the folder of your
 game, and name it `MultiBot`. It needs nothing else.

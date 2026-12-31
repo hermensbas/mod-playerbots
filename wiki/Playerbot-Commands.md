@@ -7,6 +7,8 @@ There are two kinds:
 | **Chat commands** | Whisper them to a bot, or write them in the group (`/p`) or raid (`/r`) for all bots | `/p follow` |
 | **Dot commands** | Type them in the chat, with a dot. In the console of the server without the dot | `.playerbots bot add Bob` |
 
+**`.pb` is short for `.playerbots`:** `.pb bot addclass priest`. In the console: `pb rndbot stats`.
+
 **Rather buttons?** Take the addon [MultiBot](Playerbot-Addons.md).
 
 Whisper `help` to a bot, and it tells you all chat commands that it knows. For the dot commands, type `.playerbots`, or a part such as `.playerbots bot`: it shows each word with an explanation.
@@ -190,7 +192,7 @@ A random bot that is not in your group listens only to `who`, `where`, `join`, `
 | `wandermin` `wandermax` | With `wander`: when it comes after you, and how far it may go from you | 5 and 50 |
 | `loot` | How far it goes for loot, 50 at most | 25 alone, 15 in a group, 10 in your group |
 | `guard` | With `guard`: how far from its place an enemy may be | 75 |
-| `spell` `shoot` `heal` `flee` | In a fight | 28.5, 26, 38.5 and 8 |
+| `spell` `shoot` `heal` `flee` | In a fight | 28.5, 30, 38.5 and 8 |
 
 Example: `/p range wandermax 20` keeps them closer to you.
 
@@ -570,7 +572,7 @@ They pay with their own money, and go to the place for it:
 | `playerbots rndbot teleport` | All to a place of their level |
 | `playerbots rndbot grind` | All to a place with enemies of their level |
 | `playerbots rndbot revive` | All dead bots come back |
-| `playerbots rndbot level` | One level more for all |
+| `playerbots rndbot levelup [name]` | One level more for all, or for one bot |
 | `playerbots rndbot clear` | **All** back to the first level |
 | `playerbots rndbot reset` | Forgets what the server remembers about the bots. Restart after it |
 
