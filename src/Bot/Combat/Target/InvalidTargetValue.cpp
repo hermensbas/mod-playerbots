@@ -16,7 +16,9 @@
 bool InvalidTargetValue::IsLostFromSight(Unit* target)
 {
     if (bot->GetMap()->IsRaid())
+    {
         return !bot->IsWithinLOSInMap(target);
+    }
 
     return !bot->IsWithinDistInMap(target, sPlayerbotAIConfig.SightDistance) &&
            AttackersValue::IsOutOfSight(target, bot);
@@ -26,16 +28,20 @@ bool InvalidTargetValue::Calculate()
 {
     Unit* target = AI_VALUE(Unit*, qualifier);
     if (IsUnavailableCombatTarget(bot, target))
+    {
         return true;
+    }
 
     Unit* enemy = AI_VALUE(Unit*, "enemy player target");
     if (target && enemy && target == enemy && target->IsAlive())
+    {
         return false;
+    }
 
     if (target && qualifier == "current target")
     {
-        // Not when it is the last creature of the fight or has the skull of the group, see AttackersValue. Otherwise the
-        // bot drops it and chooses it again until the fear ends, and has no time to heal itself.
+        // Not when it is the last creature of the fight or has the skull of the group, see AttackersValue. Otherwise
+        // the bot drops it and chooses it again until the fear ends, and has no time to heal itself.
         bool isOutOfFight =
             AttackersValue::IsCrowdControlled(target) || (target->HasFearAura() && AttackersValue::IsOwnFight(botAI));
         if (isOutOfFight)

@@ -12,3 +12,4 @@ DerivePointerAlignment: false
 PointerAlignment: Left
 SortIncludes: Never
 FixNamespaceComments: false
+InsertBraces: true

@@ -8,7 +8,7 @@
 #include "PlayerbotsDatabase.h"
 #include "DatabaseEnv.h"
 #include "LocaleColumns.h"
-#include "QueryResult.h"    // Required due to a poor implementation by AC
+#include "QueryResult.h"  // Required due to a poor implementation by AC
 #include "Random.h"
 #include "StringFormat.h"
 #include "WorldSessionMgr.h"
@@ -19,14 +19,18 @@ namespace
 void ApplyPlaceholders(std::string& text, std::map<std::string, std::string> const& placeholders)
 {
     for (auto it = placeholders.rbegin(); it != placeholders.rend(); ++it)
+    {
         PlayerbotTextMgr::replaceAll(text, it->first, it->second);
+    }
 }
 }
 
 void PlayerbotTextMgr::replaceAll(std::string& str, std::string const& from, std::string const& to)
 {
     if (from.empty())
+    {
         return;
+    }
     size_t start_pos = 0;
     while ((start_pos = str.find(from, start_pos)) != std::string::npos)
     {
@@ -43,13 +47,15 @@ void PlayerbotTextMgr::LoadBotTexts()
     botTexts.clear();
 
     // `text` holds enUS; fields[4 + k] holds localeColumns[k]
-    std::vector<LocaleColumn> const localeColumns = GetLocaleColumns(
-        PlayerbotsDatabase, "ai_playerbot_texts",
-        [](LocaleConstant locale) { return Acore::StringFormat("text_loc{}", static_cast<uint32>(locale)); });
+    std::vector<LocaleColumn> const localeColumns =
+        GetLocaleColumns(PlayerbotsDatabase, "ai_playerbot_texts", [](LocaleConstant locale)
+                         { return Acore::StringFormat("text_loc{}", static_cast<uint32>(locale)); });
 
     std::string sql = "SELECT `name`, `text`, `say_type`, `reply_type`";
     for (LocaleColumn const& localeColumn : localeColumns)
+    {
         sql += Acore::StringFormat(", `{}`", localeColumn.Column);
+    }
     sql += " FROM `ai_playerbot_texts`";
 
     uint32 count = 0;
@@ -64,7 +70,9 @@ void PlayerbotTextMgr::LoadBotTexts()
             uint8 sayType = fields[2].Get<uint8>();
             uint8 replyType = fields[3].Get<uint8>();
             for (std::size_t k = 0; k < localeColumns.size(); ++k)
+            {
                 text[localeColumns[k].Locale] = fields[4 + k].Get<std::string>();
+            }
 
             botTexts[name].push_back(BotTextEntry(name, text, sayType, replyType));
             ++count;
@@ -115,7 +123,9 @@ std::string PlayerbotTextMgr::GetBotText(std::string name)
     std::map<uint32, std::string> const& texts = list[urand(0, list.size() - 1)].m_text;
     auto text = texts.find(GetLocalePriority());
     if (text == texts.end() || text->second.empty())
+    {
         text = texts.find(0);
+    }
 
     return text != texts.end() ? text->second : "";
 }
@@ -124,7 +134,9 @@ std::string PlayerbotTextMgr::GetBotText(std::string name, std::map<std::string,
 {
     std::string botText = GetBotText(name);
     if (botText.empty())
+    {
         return "";
+    }
 
     ApplyPlaceholders(botText, placeholders);
 
@@ -132,12 +144,11 @@ std::string PlayerbotTextMgr::GetBotText(std::string name, std::map<std::string,
 }
 
 std::string PlayerbotTextMgr::GetBotTextOrDefault(std::string name, std::string defaultText,
-    std::map<std::string, std::string> placeholders)
+                                                  std::map<std::string, std::string> placeholders)
 {
     // Without a row in the table the text of the code is meant, so that is no error for the log.
     auto const found = botTexts.find(name);
-    std::string const botText =
-        found != botTexts.end() && !found->second.empty() ? GetBotText(name, placeholders) : "";
+    std::string const botText = found != botTexts.end() && !found->second.empty() ? GetBotText(name, placeholders) : "";
     if (botText.empty())
     {
         ApplyPlaceholders(defaultText, placeholders);
@@ -168,11 +179,15 @@ std::string PlayerbotTextMgr::GetBotText(ChatReplyType replyType, std::map<std::
     for (auto text : list)
     {
         if (text.m_replyType == replyType)
+        {
             proper_list.push_back(text);
+        }
     }
 
     if (proper_list.empty())
+    {
         return "";
+    }
 
     BotTextEntry textEntry = proper_list[urand(0, proper_list.size() - 1)];
     std::string botText =
@@ -196,7 +211,9 @@ bool PlayerbotTextMgr::rollTextChance(std::string name)
 {
     auto const found = botTextChance.find(name);
     if (found == botTextChance.end() || !found->second)
+    {
         return true;
+    }
 
     return urand(0, 100) < found->second;
 }
@@ -204,7 +221,9 @@ bool PlayerbotTextMgr::rollTextChance(std::string name)
 bool PlayerbotTextMgr::GetBotText(std::string name, std::string& text)
 {
     if (!rollTextChance(name))
+    {
         return false;
+    }
 
     text = GetBotText(name);
     return !text.empty();
@@ -213,7 +232,9 @@ bool PlayerbotTextMgr::GetBotText(std::string name, std::string& text)
 bool PlayerbotTextMgr::GetBotText(std::string name, std::string& text, std::map<std::string, std::string> placeholders)
 {
     if (!rollTextChance(name))
+    {
         return false;
+    }
 
     text = GetBotText(name, placeholders);
     return !text.empty();
@@ -223,7 +244,8 @@ void PlayerbotTextMgr::AddLocalePriority(uint32 locale)
 {
     if (locale >= TOTAL_LOCALES)
     {
-        LOG_WARN("playerbots", "Ignoring locale {} for bot texts because it exceeds TOTAL_LOCALES ({})", locale, TOTAL_LOCALES - 1);
+        LOG_WARN("playerbots", "Ignoring locale {} for bot texts because it exceeds TOTAL_LOCALES ({})", locale,
+                 TOTAL_LOCALES - 1);
         return;
     }
 
@@ -244,7 +266,9 @@ uint32 PlayerbotTextMgr::GetLocalePriority()
     for (uint8 i = 0; i < TOTAL_LOCALES; ++i)
     {
         if (botTextLocalePriority[i] > botTextLocalePriority[topLocale])
+        {
             topLocale = i;
+        }
     }
 
     return topLocale;

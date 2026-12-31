@@ -18,7 +18,9 @@ bool GossipHelloAction::Execute(Event event)
     {
         Player* master = GetMaster();
         if (master)
+        {
             guid = master->GetTarget();
+        }
     }
     else
     {
@@ -29,7 +31,9 @@ bool GossipHelloAction::Execute(Event event)
     std::string const text = event.getParam();
     int32 menuToSelect = -1;
     if (!text.empty())
+    {
         menuToSelect = atoi(text.c_str());
+    }
 
     return Execute(guid, menuToSelect, false);
 }
@@ -37,7 +41,9 @@ bool GossipHelloAction::Execute(Event event)
 void GossipHelloAction::TellGossipText(uint32 textId)
 {
     if (!textId)
+    {
         return;
+    }
 
     if (GossipText const* text = sObjectMgr->GetGossipText(textId))
     {
@@ -45,11 +51,15 @@ void GossipHelloAction::TellGossipText(uint32 textId)
         {
             std::string const text0 = text->Options[i].Text_0;
             if (!text0.empty())
+            {
                 botAI->TellMasterNoFacing(text0);
+            }
 
             std::string const text1 = text->Options[i].Text_1;
             if (!text1.empty())
+            {
                 botAI->TellMasterNoFacing(text1);
+            }
         }
     }
 }
@@ -57,7 +67,9 @@ void GossipHelloAction::TellGossipText(uint32 textId)
 void GossipHelloAction::TellGossipMenus()
 {
     if (!bot->PlayerTalkClass)
+    {
         return;
+    }
 
     Creature* pCreature = bot->GetNPCIfCanInteractWith(GetMaster()->GetTarget(), UNIT_NPC_FLAG_NONE);
     GossipMenu& menu = bot->PlayerTalkClass->GetGossipMenu();
@@ -83,7 +95,9 @@ bool GossipHelloAction::ProcessGossip(int32 menuToSelect, bool silent)
     if (menuToSelect != -1 && !menu.GetItem(menuToSelect))
     {
         if (!silent)
+        {
             botAI->TellError("Unknown gossip option");
+        }
         return false;
     }
 
@@ -95,7 +109,9 @@ bool GossipHelloAction::ProcessGossip(int32 menuToSelect, bool silent)
     bot->GetSession()->HandleGossipSelectOptionOpcode(p);
 
     if (!silent)
+    {
         TellGossipMenus();
+    }
 
     return true;
 }
@@ -103,7 +119,9 @@ bool GossipHelloAction::ProcessGossip(int32 menuToSelect, bool silent)
 bool GossipHelloAction::Execute(ObjectGuid guid, int32 menuToSelect, bool silent)
 {
     if (!guid)
+    {
         return false;
+    }
 
     Creature* pCreature = bot->GetNPCIfCanInteractWith(guid, UNIT_NPC_FLAG_NONE);
     if (!pCreature)
@@ -118,7 +136,9 @@ bool GossipHelloAction::Execute(ObjectGuid guid, int32 menuToSelect, bool silent
     GossipMenuItemsMapBounds pMenuItemBounds =
         sObjectMgr->GetGossipMenuItemsMapBounds(pCreature->GetCreatureTemplate()->GossipMenuId);
     if (pMenuItemBounds.first == pMenuItemBounds.second)
+    {
         return false;
+    }
 
     if (menuToSelect == -1)
     {
@@ -138,13 +158,17 @@ bool GossipHelloAction::Execute(ObjectGuid guid, int32 menuToSelect, bool silent
     else if (!bot->PlayerTalkClass)
     {
         if (!silent)
+        {
             botAI->TellError("I need to talk first");
+        }
         return false;
     }
     else
     {
         if (!ProcessGossip(menuToSelect, silent))
+        {
             return false;
+        }
     }
 
     bot->TalkedToCreature(pCreature->GetEntry(), pCreature->GetGUID());

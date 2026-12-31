@@ -70,8 +70,8 @@ class CalculatedValue : public UntypedValue, public Value<T>
 public:
     CalculatedValue(PlayerbotAI* botAI, std::string const name = "value", uint32 checkInterval = 1)
         : UntypedValue(botAI, name),
-          checkInterval(
-              checkInterval == 1 ? 1 : (checkInterval < 100 ? checkInterval * IN_MILLISECONDS : checkInterval)),
+          checkInterval(checkInterval == 1 ? 1
+                                           : (checkInterval < 100 ? checkInterval * IN_MILLISECONDS : checkInterval)),
           lastCheckTime(0)
     {
     }
@@ -102,7 +102,9 @@ public:
     T LazyGet() override
     {
         if (!lastCheckTime)
+        {
             return Get();
+        }
 
         return value;
     }
@@ -181,7 +183,9 @@ public:
     virtual bool UpdateChange()
     {
         if (CanCheckChange())
+        {
             return false;
+        }
 
         lastChangeTime = time(0);
         lastValue = this->value;
@@ -241,12 +245,16 @@ public:
         // cmangos has the opposite condition: it logs each look at a value that did not change, so its log holds
         // the last seconds and not the last changes.
         if (!MemoryCalculatedValue<T>::UpdateChange())
+        {
             return false;
+        }
 
         valueLog.push_back(std::make_pair(this->value, time(0)));
 
         if (valueLog.size() > logLength)
+        {
             valueLog.pop_front();
+        }
         return true;
     }
 
@@ -402,6 +410,7 @@ public:
         : ManualSetValue<std::list<FleeInfo>&>(botAI, data, name)
     {
     }
+
 private:
     std::list<FleeInfo> data = {};
 };
@@ -409,8 +418,7 @@ private:
 class MissingBuffReagentNoticeValue : public ManualSetValue<std::unordered_map<std::string, uint32>&>
 {
 public:
-    MissingBuffReagentNoticeValue(
-        PlayerbotAI* botAI, std::string const name = "missing buff reagent notice")
+    MissingBuffReagentNoticeValue(PlayerbotAI* botAI, std::string const name = "missing buff reagent notice")
         : ManualSetValue<std::unordered_map<std::string, uint32>&>(botAI, noticeTimes, name)
     {
     }

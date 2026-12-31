@@ -43,7 +43,9 @@ void PrintLines(ChatHandler* handler, std::vector<std::string> const& lines)
     if (!handler || !handler->GetSession())
     {
         for (std::string const& line : lines)
+        {
             LOG_INFO("playerbots", "{}", line);
+        }
 
         return;
     }
@@ -77,7 +79,9 @@ bool PlayerbotCommands::HandleRandomBots(ChatHandler* handler, char const* args)
     }
 
     if (text == "queststats" || text == "questdump")
+    {
         PlayerbotCommands::SendLookInConsole(handler);
+    }
 
     return RandomPlayerbotMgr::HandlePlayerbotConsoleCommand(handler, args);
 }
@@ -174,10 +178,13 @@ bool RandomPlayerbotMgr::HandlePlayerbotConsoleCommand(ChatHandler* handler, cha
         // As in cmangos: the bots that are online, and the beginning of the name is enough.
         std::vector<uint32> botIds;
         for (auto itr = sRandomPlayerbotMgr.GetPlayerBotsBegin(); itr != sRandomPlayerbotMgr.GetPlayerBotsEnd(); ++itr)
-            if (Player* bot = itr->second;
-                bot && bot->IsInWorld() && sRandomPlayerbotMgr.IsRandomBot(bot) &&
-                (name == "%" || StringStartsWithI(bot->GetName(), name)))
+        {
+            if (Player* bot = itr->second; bot && bot->IsInWorld() && sRandomPlayerbotMgr.IsRandomBot(bot) &&
+                                           (name == "%" || StringStartsWithI(bot->GetName(), name)))
+            {
                 botIds.push_back(bot->GetGUID().GetCounter());
+            }
+        }
 
         if (botIds.empty())
         {
@@ -187,7 +194,9 @@ bool RandomPlayerbotMgr::HandlePlayerbotConsoleCommand(ChatHandler* handler, cha
 
         // One bot in each update of the server: new equipment for thousands at once stops the world for minutes.
         for (uint32 const botId : botIds)
+        {
             sRandomPlayerbotMgr._orders.push_back({botId, word, j->second});
+        }
 
         handler->PSendSysMessage("{}: {} bots, one after the other", word, botIds.size());
         return true;
@@ -199,7 +208,9 @@ bool RandomPlayerbotMgr::HandlePlayerbotConsoleCommand(ChatHandler* handler, cha
 void RandomPlayerbotMgr::UpdateOrders()
 {
     if (_orders.empty())
+    {
         return;
+    }
 
     BotOrder const order = _orders.front();
     _orders.pop_front();
@@ -236,8 +247,12 @@ void CountProblems(Player* bot, PlayerbotAI* botAI, BotProblems& problems, bool 
 
     bool isBroken = false;
     for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)
+    {
         if (Item const* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+        {
             isBroken |= item->IsBroken();
+        }
+    }
 
     Item const* ranged = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_RANGED);
     bool const isHunter = bot->IsClass(CLASS_HUNTER, CLASS_CONTEXT_WEAPON_SWAP);
@@ -245,10 +260,11 @@ void CountProblems(Player* bot, PlayerbotAI* botAI, BotProblems& problems, bool 
     count(BotProblem::BROKEN_GEAR, isBroken);
     count(BotProblem::FREE_TALENT_POINTS, bot->GetFreeTalentPoints() > 0);
     count(BotProblem::FULL_BAGS, botAI->GetAiObjectContext()->GetValue<uint8>("bag space")->Get() >= FULL);
-    count(BotProblem::NO_AMMUNITION,
-          isHunter && ranged && !bot->HasItemCount(bot->GetUInt32Value(PLAYER_AMMO_ID)));
+    count(BotProblem::NO_AMMUNITION, isHunter && ranged && !bot->HasItemCount(bot->GetUInt32Value(PLAYER_AMMO_ID)));
     if (!isFull)
+    {
         return;
+    }
 
     count(BotProblem::NO_TOOLS, !PlayerbotFactory::GetProfessionTools(bot).empty());
     count(BotProblem::SPELLS_TO_LEARN, TrainCostValue::GetCost(bot, Trainer::Type::Class) > 0);
@@ -263,8 +279,10 @@ void AddProblems(std::vector<std::string>& lines, BotProblems const& problems, b
         get(BotProblem::NO_WEAPON), get(BotProblem::BROKEN_GEAR), get(BotProblem::FREE_TALENT_POINTS),
         get(BotProblem::FULL_BAGS), get(BotProblem::NO_AMMUNITION));
     if (isFull)
+    {
         text += Acore::StringFormat(", Without the tools of a profession: {}, With new spells at the trainer: {}",
                                     get(BotProblem::NO_TOOLS), get(BotProblem::SPELLS_TO_LEARN));
+    }
 
     lines.push_back(text);
 }
@@ -301,7 +319,9 @@ void RandomPlayerbotMgr::PrintZones(ChatHandler* handler)
 
     std::vector<ZoneBots> rows;
     for (auto const& [id, zone] : zones)
+    {
         rows.push_back(zone);
+    }
 
     std::stable_sort(rows.begin(), rows.end(),
                      [](ZoneBots const& a, ZoneBots const& b) { return a.Total() > b.Total(); });
@@ -351,8 +371,8 @@ void RandomPlayerbotMgr::PrintStats(ChatHandler* handler)
     uint32 heal = 0;
     uint32 tank = 0;
     uint32 active = 0;
-/*    uint32 update = 0;
-    uint32 teleport = 0;*/
+    /*    uint32 update = 0;
+        uint32 teleport = 0;*/
     uint32 dead = 0;
     uint32 combat = 0;
     // uint32 revive = 0; //not used, line marked for removal.
@@ -372,9 +392,13 @@ void RandomPlayerbotMgr::PrintStats(ChatHandler* handler)
     {
         Player* bot = i->second;
         if (IsAlliance(bot->getRace()))
+        {
             ++alliance[bot->GetLevel()];
+        }
         else
+        {
             ++horde[bot->GetLevel()];
+        }
         maxBotLevel = std::max(maxBotLevel, bot->GetLevel());
 
         ++perRace[bot->getRace()];
@@ -386,12 +410,15 @@ void RandomPlayerbotMgr::PrintStats(ChatHandler* handler)
         PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
         if (!botAI)
         {
-            LOG_ERROR("playerbots", "Player/Bot {} is registered in sRandomPlayerbotMgr playerBots and has no bot AI!", bot->GetName().c_str());
+            LOG_ERROR("playerbots", "Player/Bot {} is registered in sRandomPlayerbotMgr playerBots and has no bot AI!",
+                      bot->GetName().c_str());
             continue;
         }
 
         if (botAI->IsActivityAllowedCached())
+        {
             ++active;
+        }
         /* TODO: Review statistics on rpg merge
         if (botAI->GetAiObjectContext()->GetValue<bool>("random bot update")->Get())
             ++update;
@@ -407,40 +434,64 @@ void RandomPlayerbotMgr::PrintStats(ChatHandler* handler)
             //++revive;
         }
         if (bot->IsInCombat())
+        {
             ++combat;
+        }
 
         if (bot->isMoving())
+        {
             ++moving;
+        }
 
         if (bot->IsInFlight())
+        {
             ++inFlight;
+        }
 
         if (bot->IsMounted())
+        {
             ++mounted;
+        }
 
         if (bot->InBattleground() || bot->InArena())
+        {
             ++inBg;
+        }
 
         if (bot->HasFlag(PLAYER_FLAGS, PLAYER_FLAGS_RESTING))
+        {
             ++rest;
+        }
 
         if (botAI->GetState() == BOT_STATE_NON_COMBAT)
+        {
             ++engine_noncombat;
+        }
 
         else if (botAI->GetState() == BOT_STATE_COMBAT)
+        {
             ++engine_combat;
+        }
 
         else
+        {
             ++engine_dead;
+        }
 
         if (PlayerbotAI::IsHeal(bot, false))
+        {
             ++heal;
+        }
 
         else if (PlayerbotAI::IsTank(bot, false))
+        {
             ++tank;
+        }
 
         else
+        {
             ++dps;
+        }
 
         CountProblems(bot, botAI, problems, handler != nullptr);
 
@@ -466,8 +517,10 @@ void RandomPlayerbotMgr::PrintStats(ChatHandler* handler)
         if (((i + 1) % step == 0) || i == maxBotLevel)
         {
             if (currentAlliance || currentHorde)
-                lines.push_back(Acore::StringFormat("    {}..{}: {} alliance, {} horde", from, i, currentAlliance,
-                                                    currentHorde));
+            {
+                lines.push_back(
+                    Acore::StringFormat("    {}..{}: {} alliance, {} horde", from, i, currentAlliance, currentHorde));
+            }
             currentAlliance = 0;
             currentHorde = 0;
             from = i + 1;
@@ -518,29 +571,29 @@ void RandomPlayerbotMgr::PrintStats(ChatHandler* handler)
     lines.push_back(Acore::StringFormat("    Dead: {}", dead));
 
     lines.push_back("Bots rpg status:");
-    lines.push_back(
-        Acore::StringFormat("    Idle: {}, DoRest: {}, GoGrind: {}, "
-                            "GoInnOrVillage: {}, DoGrindNear: {}, DoWanderNpc: {}, DoQuest: {}, GoTravelFlight: {}, "
-                            "GoOutdoorPvp: {}, DoGather: {}, GoCity: {}, GoFish: {}, GuildMeeting: {}, "
-                            "GuildOrder: {}, GoExplore: {}", rpgStatusCount[RPG_IDLE],
-                            rpgStatusCount[RPG_DO_REST], rpgStatusCount[RPG_GO_GRIND],
-                            rpgStatusCount[RPG_GO_INN_OR_VILLAGE], rpgStatusCount[RPG_DO_GRIND_NEAR],
-                            rpgStatusCount[RPG_DO_WANDER_NPC], rpgStatusCount[RPG_DO_QUEST],
-                            rpgStatusCount[RPG_GO_TRAVEL_FLIGHT], rpgStatusCount[RPG_GO_OUTDOOR_PVP],
-                            rpgStatusCount[RPG_DO_GATHER], rpgStatusCount[RPG_GO_CITY],
-                            rpgStatusCount[RPG_GO_FISH], rpgStatusCount[RPG_GUILD_MEETING],
-                            rpgStatusCount[RPG_GUILD_ORDER], rpgStatusCount[RPG_GO_EXPLORE]));
+    lines.push_back(Acore::StringFormat(
+        "    Idle: {}, DoRest: {}, GoGrind: {}, "
+        "GoInnOrVillage: {}, DoGrindNear: {}, DoWanderNpc: {}, DoQuest: {}, GoTravelFlight: {}, "
+        "GoOutdoorPvp: {}, DoGather: {}, GoCity: {}, GoFish: {}, GuildMeeting: {}, "
+        "GuildOrder: {}, GoExplore: {}",
+        rpgStatusCount[RPG_IDLE], rpgStatusCount[RPG_DO_REST], rpgStatusCount[RPG_GO_GRIND],
+        rpgStatusCount[RPG_GO_INN_OR_VILLAGE], rpgStatusCount[RPG_DO_GRIND_NEAR], rpgStatusCount[RPG_DO_WANDER_NPC],
+        rpgStatusCount[RPG_DO_QUEST], rpgStatusCount[RPG_GO_TRAVEL_FLIGHT], rpgStatusCount[RPG_GO_OUTDOOR_PVP],
+        rpgStatusCount[RPG_DO_GATHER], rpgStatusCount[RPG_GO_CITY], rpgStatusCount[RPG_GO_FISH],
+        rpgStatusCount[RPG_GUILD_MEETING], rpgStatusCount[RPG_GUILD_ORDER], rpgStatusCount[RPG_GO_EXPLORE]));
 
     AddQuestTotals(lines, rpgStasticTotal);
 
     lines.push_back("Bots engine:");
-    lines.push_back(Acore::StringFormat("    Non-combat: {}, Combat: {}, Dead: {}", engine_noncombat, engine_combat,
-                                        engine_dead));
+    lines.push_back(
+        Acore::StringFormat("    Non-combat: {}, Combat: {}, Dead: {}", engine_noncombat, engine_combat, engine_dead));
 
     AddProblems(lines, problems, handler != nullptr);
     lines.push_back("Travel nodes:");
     for (std::string const& line : sTravelNodeMap.GetStats())
+    {
         lines.push_back("    " + line);
+    }
 
     lines.push_back("Update of the world:");
     lines.push_back(Acore::StringFormat("    {} ms on average, the slowest of the last {}: {} ms",
@@ -551,13 +604,17 @@ void RandomPlayerbotMgr::PrintStats(ChatHandler* handler)
     if (!handler || !handler->GetSession())
     {
         for (std::string const& line : sBotEventCounter.GetTable(/*isForChat*/ false))
+        {
             LOG_INFO("playerbots", "{}", line);
+        }
 
         return;
     }
 
     for (std::string const& line : sBotEventCounter.GetTable(/*isForChat*/ true))
+    {
         handler->SendSysMessage(line);
+    }
 }
 
 NewRpgStatistic RandomPlayerbotMgr::CollectQuestStats()
@@ -569,7 +626,9 @@ NewRpgStatistic RandomPlayerbotMgr::CollectQuestStats()
     {
         PlayerbotAI* botAI = GET_PLAYERBOT_AI(i->second);
         if (!botAI)
+        {
             continue;
+        }
 
         total += botAI->rpgStatistic;
     }
@@ -585,13 +644,11 @@ void RandomPlayerbotMgr::AddQuestTotals(std::vector<std::string>& lines, NewRpgS
 
     if (stats.questAccepted > 0)
     {
-        lines.push_back(
-            Acore::StringFormat("    Completed: {:.2f}%, Rewarded: "
-                                "{:.2f}%, Dropped: {:.2f}%, Abandoned: {:.2f}%",
-                                stats.questCompleted * 100.0f / stats.questAccepted,
-                                stats.questRewarded * 100.0f / stats.questAccepted,
-                                stats.questDropped * 100.0f / stats.questAccepted,
-                                stats.questAbandoned * 100.0f / stats.questAccepted));
+        lines.push_back(Acore::StringFormat(
+            "    Completed: {:.2f}%, Rewarded: "
+            "{:.2f}%, Dropped: {:.2f}%, Abandoned: {:.2f}%",
+            stats.questCompleted * 100.0f / stats.questAccepted, stats.questRewarded * 100.0f / stats.questAccepted,
+            stats.questDropped * 100.0f / stats.questAccepted, stats.questAbandoned * 100.0f / stats.questAccepted));
     }
 }
 
@@ -602,7 +659,9 @@ void RandomPlayerbotMgr::PrintQuestStats()
     std::vector<std::string> totals;
     AddQuestTotals(totals, total);
     for (std::string const& line : totals)
+    {
         LOG_INFO("playerbots", "{}", line);
+    }
 
     LOG_INFO("playerbots", "");
 
@@ -619,34 +678,50 @@ void RandomPlayerbotMgr::PrintQuestStats()
     for (auto const& [questId, counters] : total.byQuest)
     {
         for (size_t i = 0; i < dropReasonCount; ++i)
+        {
             dropTotals[i] += counters.dropped[i];
+        }
         for (size_t i = 0; i < abandonReasonCount; ++i)
+        {
             abandonTotals[i] += counters.abandoned[i];
+        }
     }
 
     uint32 dropTotal = 0;
     for (uint32 count : dropTotals)
+    {
         dropTotal += count;
+    }
     if (dropTotal)
     {
         LOG_INFO("playerbots", "Quest drop reasons:");
         for (size_t i = 0; i < dropReasonCount; ++i)
+        {
             if (dropTotals[i])
+            {
                 LOG_INFO("playerbots", "    {}: {}", QuestDropReasonName(static_cast<QuestDropReason>(i)),
                          dropTotals[i]);
+            }
+        }
         LOG_INFO("playerbots", "");
     }
 
     uint32 abandonTotal = 0;
     for (uint32 count : abandonTotals)
+    {
         abandonTotal += count;
+    }
     if (abandonTotal)
     {
         LOG_INFO("playerbots", "Quest abandon reasons:");
         for (size_t i = 0; i < abandonReasonCount; ++i)
+        {
             if (abandonTotals[i])
+            {
                 LOG_INFO("playerbots", "    {}: {}", QuestAbandonReasonName(static_cast<QuestAbandonReason>(i)),
                          abandonTotals[i]);
+            }
+        }
         LOG_INFO("playerbots", "");
     }
 
@@ -666,26 +741,36 @@ void RandomPlayerbotMgr::PrintQuestStats()
         for (size_t i = 0; i < dropReasonCount; ++i)
         {
             if (!counters.dropped[i])
+            {
                 continue;
+            }
             problemCount += counters.dropped[i];
             if (!reasons.empty())
+            {
                 reasons += ", ";
+            }
             reasons += std::string(QuestDropReasonName(static_cast<QuestDropReason>(i))) + " x" +
                        std::to_string(counters.dropped[i]);
         }
         for (size_t i = 0; i < abandonReasonCount; ++i)
         {
             if (!counters.abandoned[i])
+            {
                 continue;
+            }
             problemCount += counters.abandoned[i];
             if (!reasons.empty())
+            {
                 reasons += ", ";
+            }
             reasons += std::string(QuestAbandonReasonName(static_cast<QuestAbandonReason>(i))) + " x" +
                        std::to_string(counters.abandoned[i]);
         }
 
         if (problemCount)
+        {
             problems.push_back({questId, problemCount, std::move(reasons)});
+        }
     }
 
     if (!problems.empty())
@@ -726,9 +811,13 @@ void RandomPlayerbotMgr::ExportQuestStatsToJson()
         for (size_t i = 0; i < counts.size(); ++i)
         {
             if (!counts[i])
+            {
                 continue;
+            }
             if (!first)
+            {
                 out << ", ";
+            }
             out << "\"" << JsonEscape(nameFor(i)) << "\": " << counts[i];
             first = false;
         }
@@ -744,9 +833,13 @@ void RandomPlayerbotMgr::ExportQuestStatsToJson()
         {
             uint32 count = counters.accepted + counters.completed + counters.rewarded;
             for (uint32 value : counters.dropped)
+            {
                 count += value;
+            }
             for (uint32 value : counters.abandoned)
+            {
                 count += value;
+            }
             return count;
         }
     };
@@ -754,7 +847,9 @@ void RandomPlayerbotMgr::ExportQuestStatsToJson()
     std::vector<QuestRow> rows;
     rows.reserve(total.byQuest.size());
     for (auto const& [questId, counters] : total.byQuest)
+    {
         rows.push_back({questId, counters});
+    }
 
     std::sort(rows.begin(), rows.end(), [](QuestRow const& a, QuestRow const& b) { return a.Total() > b.Total(); });
 
@@ -765,15 +860,21 @@ void RandomPlayerbotMgr::ExportQuestStatsToJson()
     for (QuestRow const& row : rows)
     {
         for (size_t i = 0; i < dropReasonCount; ++i)
+        {
             dropTotals[i] += row.counters.dropped[i];
+        }
         for (size_t i = 0; i < abandonReasonCount; ++i)
+        {
             abandonTotals[i] += row.counters.abandoned[i];
+        }
     }
 
     char stamp[32] = "";
     std::time_t const now = std::time(nullptr);
     if (std::tm const* utc = std::gmtime(&now))
+    {
         std::strftime(stamp, sizeof(stamp), "%Y-%m-%dT%H:%M:%SZ", utc);
+    }
 
     std::ostringstream out;
     out << "{\n";
@@ -797,9 +898,13 @@ void RandomPlayerbotMgr::ExportQuestStatsToJson()
         uint32 dropped = 0;
         uint32 abandoned = 0;
         for (uint32 value : row.counters.dropped)
+        {
             dropped += value;
+        }
         for (uint32 value : row.counters.abandoned)
+        {
             abandoned += value;
+        }
 
         out << "    {\n";
         out << "      \"id\": " << row.questId << ",\n";

@@ -7,4 +7,7 @@
 #include "PetTargetValue.h"
 #include "Playerbots.h"
 
-Unit* PetTargetValue::Calculate() { return botAI->GetBot()->GetPet(); }
+Unit* PetTargetValue::Calculate()
+{
+    return botAI->GetBot()->GetPet();
+}

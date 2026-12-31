@@ -16,7 +16,9 @@ GuidVector NearestUnitsValue::Calculate()
     for (Unit* unit : targets)
     {
         if (AcceptUnit(unit) && (ignoreLos || bot->IsWithinLOSInMap(unit)))
+        {
             results.push_back(unit->GetGUID());
+        }
     }
 
     return results;

@@ -17,7 +17,9 @@ bool StayActionBase::Stay()
     // if (!urand(0, 10))
     // botAI->PlaySound(TEXT_EMOTE_YAWN);
     if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType() == FLIGHT_MOTION_TYPE)
+    {
         return false;
+    }
 
     uint32 sitDelay = sPlayerbotAIConfig.SitDelay / 1000;
     time_t stayTime = AI_VALUE(time_t, "stay time");
@@ -39,27 +41,36 @@ bool StayActionBase::Stay()
     return true;
 }
 
-bool StayAction::Execute(Event /*event*/) { return Stay(); }
+bool StayAction::Execute(Event /*event*/)
+{
+    return Stay();
+}
 
 bool StayAction::isUseful()
 {
     // Not in the air, and a bot that runs away in fear cannot stay.
     if (!botAI->CanMove())
+    {
         return false;
+    }
 
     // Check if the bots is in stay position
     PositionInfo stayPosition = AI_VALUE(PositionMap&, "position")["stay"];
     if (stayPosition.isSet())
     {
         if (sPlayerbotAIConfig.FollowDistance)
+        {
             return false;
+        }
     }
 
     // move from group takes priority over stay as it's added and removed automatically
     // (without removing/adding stay)
     if (botAI->HasStrategy("move from group", BOT_STATE_COMBAT) ||
         botAI->HasStrategy("move from group", BOT_STATE_NON_COMBAT))
+    {
         return false;
+    }
 
     // Only useful if the bot is currently moving
     return AI_VALUE2(bool, "moving", "self target");
@@ -68,10 +79,15 @@ bool StayAction::isUseful()
 bool SitAction::Execute(Event /*event*/)
 {
     if (bot->isMoving())
+    {
         return false;
+    }
 
     bot->SetStandState(UNIT_STAND_STATE_SIT);
     return true;
 }
 
-bool SitAction::isUseful() { return !AI_VALUE2(bool, "moving", "self target"); }
+bool SitAction::isUseful()
+{
+    return !AI_VALUE2(bool, "moving", "self target");
+}

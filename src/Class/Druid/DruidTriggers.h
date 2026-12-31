@@ -25,8 +25,9 @@ class PlayerbotAI;
 class MarkOfTheWildOnPartyTrigger : public BuffOnPartyTrigger
 {
 public:
-    MarkOfTheWildOnPartyTrigger(PlayerbotAI* botAI)
-        : BuffOnPartyTrigger(botAI, "mark of the wild", 8 * IN_MILLISECONDS) {}
+    MarkOfTheWildOnPartyTrigger(PlayerbotAI* botAI) : BuffOnPartyTrigger(botAI, "mark of the wild", 8 * IN_MILLISECONDS)
+    {
+    }
 };
 
 class MarkOfTheWildTrigger : public BuffTrigger
@@ -118,7 +119,9 @@ public:
     bool IsActive() override
     {
         if (!bot->IsInCombat())
+        {
             return false;
+        }
 
         // Bear: every cast generates immediate threat/damage for free — spam it
         if (botAI->HasAnyAuraOf(bot, "bear form", "dire bear form", nullptr))
@@ -128,10 +131,14 @@ public:
         }
 
         if (!botAI->HasAura("cat form", bot))
+        {
             return false;
+        }
 
         if (botAI->HasAura("prowl", bot))
+        {
             return false;
+        }
 
         // Cat with Omen of Clarity: spam to fish for Clearcasting procs
         if (bot->HasAura(AURA_OMEN_OF_CLARITY))
@@ -299,7 +306,9 @@ public:
     bool IsActive() override
     {
         if (!bot->IsInCombat() || !botAI->HasAnyAuraOf(bot, "bear form", "dire bear form", nullptr))
+        {
             return false;
+        }
         Unit* target = GetTarget();
         return target && target->IsAlive() && target->IsInWorld();
     }
@@ -313,18 +322,26 @@ public:
     bool IsActive() override
     {
         if (!bot->IsInCombat() || !botAI->HasAnyAuraOf(bot, "bear form", "dire bear form", nullptr))
+        {
             return false;
+        }
 
         Unit* target = GetTarget();
         if (!target || !target->IsAlive() || !target->IsInWorld())
+        {
             return false;
+        }
 
         Aura* lacerate = botAI->GetAura("lacerate", target, false, false);
         if (!lacerate)
+        {
             return true;
+        }
 
         if (lacerate->GetStackAmount() < 5)
+        {
             return true;
+        }
 
         return lacerate->GetDuration() <= 6000;
     }
@@ -337,10 +354,9 @@ public:
 
     bool IsActive() override
     {
-        return DebuffTrigger::IsActive()
-            && !botAI->HasAura("curse of weakness",  GetTarget(), false, false)
-            && !botAI->HasAura("demoralizing shout", GetTarget(), false, false)
-            && !botAI->HasAura("vindication",        GetTarget(), false, false);
+        return DebuffTrigger::IsActive() && !botAI->HasAura("curse of weakness", GetTarget(), false, false) &&
+               !botAI->HasAura("demoralizing shout", GetTarget(), false, false) &&
+               !botAI->HasAura("vindication", GetTarget(), false, false);
     }
 };
 
@@ -351,9 +367,11 @@ public:
     bool IsActive() override
     {
         if (botAI->HasAura("prowl", bot))
+        {
             return false;
-        return DebuffTrigger::IsActive() && !botAI->HasAura("mangle (bear)", GetTarget(), false, false, -1, true)
-            && !botAI->HasAura("trauma", GetTarget(), false, false, -1, true);
+        }
+        return DebuffTrigger::IsActive() && !botAI->HasAura("mangle (bear)", GetTarget(), false, false, -1, true) &&
+               !botAI->HasAura("trauma", GetTarget(), false, false, -1, true);
     }
 };
 
@@ -365,21 +383,29 @@ public:
     {
         Unit* target = AI_VALUE(Unit*, "current target");
         if (!target)
+        {
             return false;
+        }
 
         uint8 cp = AI_VALUE2(uint8, "combo", "current target");
         if (cp < 5)
+        {
             return false;
+        }
 
         Aura* roar = botAI->GetAura("savage roar", bot);
         bool roarCheck = !roar || roar->GetDuration() > 10000;
         if (!roarCheck)
+        {
             return false;
+        }
 
         Aura* rip = botAI->GetAura("rip", target, true);
         bool ripCheck = !rip || rip->GetDuration() > 10000;
         if (!ripCheck)
+        {
             return false;
+        }
 
         return true;
     }
@@ -393,19 +419,29 @@ public:
     {
         Unit* target = AI_VALUE(Unit*, "current target");
         if (!target || !target->IsAlive())
+        {
             return false;
+        }
 
         if (!botAI->HasSpell("ferocious bite"))
+        {
             return false;
+        }
 
         if (AI_VALUE2(uint8, "combo", "current target") < 1)
+        {
             return false;
+        }
 
         if (target->GetHealthPct() >= 25.0f)
+        {
             return false;
+        }
 
         if (target->GetHealth() >= 20000)
+        {
             return false;
+        }
 
         return true;
     }
@@ -431,10 +467,7 @@ class NoHealerDpsStrategyTrigger : public Trigger
 public:
     NoHealerDpsStrategyTrigger(PlayerbotAI* botAI) : Trigger(botAI, "no healer dps strategy") {}
 
-    bool IsActive() override
-    {
-        return !botAI->HasStrategy("healer dps", BOT_STATE_COMBAT);
-    }
+    bool IsActive() override { return !botAI->HasStrategy("healer dps", BOT_STATE_COMBAT); }
 };
 
 // Blanketing and healer dps compete for a druid in tree form, so healer dps does not take effect
@@ -452,7 +485,9 @@ class BlanketHotTrigger : public Trigger
 {
 public:
     BlanketHotTrigger(PlayerbotAI* botAI, std::string const& name, std::string const& spell)
-        : Trigger(botAI, name), _spell(spell) {}
+        : Trigger(botAI, name), _spell(spell)
+    {
+    }
 
     Unit* GetTarget() override;
     bool IsActive() override;

@@ -61,8 +61,7 @@ INTERRUPT_TRIGGER(RepentanceInterruptTrigger, "repentance");
 class HammerOfJusticeInterruptSpellTrigger : public InterruptSpellTrigger
 {
 public:
-    HammerOfJusticeInterruptSpellTrigger(PlayerbotAI* botAI)
-        : InterruptSpellTrigger(botAI, "hammer of justice") {}
+    HammerOfJusticeInterruptSpellTrigger(PlayerbotAI* botAI) : InterruptSpellTrigger(botAI, "hammer of justice") {}
 };
 
 class HammerOfJusticeSnareTrigger : public SnareTargetTrigger
@@ -117,7 +116,9 @@ class CleanseCurePartyMemberDiseaseTrigger : public PartyMemberNeedCureTrigger
 {
 public:
     CleanseCurePartyMemberDiseaseTrigger(PlayerbotAI* botAI)
-        : PartyMemberNeedCureTrigger(botAI, "cleanse", DISPEL_DISEASE) {}
+        : PartyMemberNeedCureTrigger(botAI, "cleanse", DISPEL_DISEASE)
+    {
+    }
 };
 
 class CleanseCurePoisonTrigger : public NeedCureTrigger
@@ -130,7 +131,9 @@ class CleanseCurePartyMemberPoisonTrigger : public PartyMemberNeedCureTrigger
 {
 public:
     CleanseCurePartyMemberPoisonTrigger(PlayerbotAI* botAI)
-        : PartyMemberNeedCureTrigger(botAI, "cleanse", DISPEL_POISON) {}
+        : PartyMemberNeedCureTrigger(botAI, "cleanse", DISPEL_POISON)
+    {
+    }
 };
 
 class CleanseCureMagicTrigger : public NeedCureTrigger
@@ -142,15 +145,15 @@ public:
 class CleanseCurePartyMemberMagicTrigger : public PartyMemberNeedCureTrigger
 {
 public:
-    CleanseCurePartyMemberMagicTrigger(PlayerbotAI* botAI)
-        : PartyMemberNeedCureTrigger(botAI, "cleanse", DISPEL_MAGIC) {}
+    CleanseCurePartyMemberMagicTrigger(PlayerbotAI* botAI) : PartyMemberNeedCureTrigger(botAI, "cleanse", DISPEL_MAGIC)
+    {
+    }
 };
 
 class HammerOfJusticeEnemyHealerTrigger : public InterruptEnemyHealerTrigger
 {
 public:
-    HammerOfJusticeEnemyHealerTrigger(PlayerbotAI* botAI)
-        : InterruptEnemyHealerTrigger(botAI, "hammer of justice") {}
+    HammerOfJusticeEnemyHealerTrigger(PlayerbotAI* botAI) : InterruptEnemyHealerTrigger(botAI, "hammer of justice") {}
 };
 
 class FreeAuraTrigger : public Trigger
@@ -186,15 +189,13 @@ public:
 class BeaconOfLightOnMainTankTrigger : public BuffOnMainTankTrigger
 {
 public:
-    BeaconOfLightOnMainTankTrigger(PlayerbotAI* botAI)
-        : BuffOnMainTankTrigger(botAI, "beacon of light", true) {}
+    BeaconOfLightOnMainTankTrigger(PlayerbotAI* botAI) : BuffOnMainTankTrigger(botAI, "beacon of light", true) {}
 };
 
 class SacredShieldOnMainTankTrigger : public BuffOnMainTankTrigger
 {
 public:
-    SacredShieldOnMainTankTrigger(PlayerbotAI* botAI)
-        : BuffOnMainTankTrigger(botAI, "sacred shield", false) {}
+    SacredShieldOnMainTankTrigger(PlayerbotAI* botAI) : BuffOnMainTankTrigger(botAI, "sacred shield", false) {}
 };
 
 class HandOfFreedomOnPartyTrigger : public Trigger
@@ -235,8 +236,7 @@ public:
 class BlessingNeededTrigger : public Trigger
 {
 public:
-    BlessingNeededTrigger(PlayerbotAI* botAI)
-        : Trigger(botAI, "blessing needed", 4) {}
+    BlessingNeededTrigger(PlayerbotAI* botAI) : Trigger(botAI, "blessing needed", 4) {}
 
     bool IsBuffTrigger() override { return true; }
     bool IsActive() override { return true; }

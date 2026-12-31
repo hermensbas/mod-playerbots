@@ -52,8 +52,7 @@ BOOST_TRIGGER_A(ShadowfiendTrigger, "shadowfiend");
 class ShadowProtectionTrigger : public BuffTrigger
 {
 public:
-    ShadowProtectionTrigger(PlayerbotAI* botAI)
-        : BuffTrigger(botAI, "shadow protection", 8 * IN_MILLISECONDS) {}
+    ShadowProtectionTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "shadow protection", 8 * IN_MILLISECONDS) {}
 
     bool IsActive() override;
 };
@@ -62,21 +61,24 @@ class ShadowProtectionOnPartyTrigger : public BuffOnPartyTrigger
 {
 public:
     ShadowProtectionOnPartyTrigger(PlayerbotAI* botAI)
-        : BuffOnPartyTrigger(botAI, "shadow protection", 8 * IN_MILLISECONDS) {}
+        : BuffOnPartyTrigger(botAI, "shadow protection", 8 * IN_MILLISECONDS)
+    {
+    }
 };
 
 class PowerWordFortitudeOnPartyTrigger : public BuffOnPartyTrigger
 {
 public:
     PowerWordFortitudeOnPartyTrigger(PlayerbotAI* botAI)
-        : BuffOnPartyTrigger(botAI, "power word: fortitude", 8 * IN_MILLISECONDS) {}
+        : BuffOnPartyTrigger(botAI, "power word: fortitude", 8 * IN_MILLISECONDS)
+    {
+    }
 };
 
 class DivineSpiritOnPartyTrigger : public BuffOnPartyTrigger
 {
 public:
-    DivineSpiritOnPartyTrigger(PlayerbotAI* botAI)
-        : BuffOnPartyTrigger(botAI, "divine spirit", 8 * IN_MILLISECONDS) {}
+    DivineSpiritOnPartyTrigger(PlayerbotAI* botAI) : BuffOnPartyTrigger(botAI, "divine spirit", 8 * IN_MILLISECONDS) {}
 };
 
 // From cmangos: on itself when there is no tank that needs it.
@@ -92,7 +94,9 @@ class FearWardOnMainTankTrigger : public BuffOnMainTankTrigger
 {
 public:
     FearWardOnMainTankTrigger(PlayerbotAI* botAI)
-        : BuffOnMainTankTrigger(botAI, "fear ward", false, 2 * IN_MILLISECONDS) {}
+        : BuffOnMainTankTrigger(botAI, "fear ward", false, 2 * IN_MILLISECONDS)
+    {
+    }
 
     bool IsActive() override;
 };
@@ -126,7 +130,9 @@ class MindSearChannelCheckTrigger : public Trigger
 {
 public:
     MindSearChannelCheckTrigger(PlayerbotAI* botAI, uint32 minEnemies = 2)
-        : Trigger(botAI, "mind sear channel check"), minEnemies(minEnemies) {}
+        : Trigger(botAI, "mind sear channel check"), minEnemies(minEnemies)
+    {
+    }
 
     bool IsActive() override;
 

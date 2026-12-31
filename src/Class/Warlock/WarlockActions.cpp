@@ -24,19 +24,31 @@
 const int ITEM_SOUL_SHARD = 6265;
 
 // Checks if the bot has less than 26 soul shards, and if so, allows casting Drain Soul
-bool CastDrainSoulAction::isUseful() { return AI_VALUE2(uint32, "item count", "soul shard") < 26; }
+bool CastDrainSoulAction::isUseful()
+{
+    return AI_VALUE2(uint32, "item count", "soul shard") < 26;
+}
 
 // Checks if the bot's health is above a certain threshold, and if so, allows casting Life Tap
-bool CastLifeTapAction::isUseful() { return AI_VALUE2(uint8, "health", "self target") > sPlayerbotAIConfig.LowHealth; }
+bool CastLifeTapAction::isUseful()
+{
+    return AI_VALUE2(uint8, "health", "self target") > sPlayerbotAIConfig.LowHealth;
+}
 
-bool CastHowlOfTerrorAction::isUseful() { return IsEnemyWithin(botAI, 10.0f); }
+bool CastHowlOfTerrorAction::isUseful()
+{
+    return IsEnemyWithin(botAI, 10.0f);
+}
 
 Value<Unit*>* CastBanishOnCcAction::GetTargetValue()
 {
     return bot->GetGroup() ? context->GetValue<Unit*>("rti cc target") : CastCrowdControlSpellAction::GetTargetValue();
 }
 
-Value<Unit*>* CastFearOnCcAction::GetTargetValue() { return context->GetValue<Unit*>("rti cc target"); }
+Value<Unit*>* CastFearOnCcAction::GetTargetValue()
+{
+    return context->GetValue<Unit*>("rti cc target");
+}
 
 bool CastSacrificeAction::Execute(Event /*event*/)
 {
@@ -51,19 +63,26 @@ bool CastSacrificeAction::isPossible()
     return spellId && pet && pet->IsAlive() && pet->HasSpell(spellId) && !pet->GetSpellHistory()->HasCooldown(spellId);
 }
 
-bool CastSacrificeAction::isUseful() { return !botAI->HasAura(spell, bot); }
+bool CastSacrificeAction::isUseful()
+{
+    return !botAI->HasAura(spell, bot);
+}
 
 // Checks if the target marked with the moon icon can be banished
 bool CastBanishOnCcAction::isPossible()
 {
     Unit* target = GetTarget();
     if (!target)
+    {
         return false;
+    }
 
     // Only possible on elementals or demons
     uint32 creatureType = target->GetCreatureType();
     if (creatureType != CREATURE_TYPE_DEMON && creatureType != CREATURE_TYPE_ELEMENTAL)
+    {
         return false;
+    }
 
     // Use base class to check spell available, range, etc
     return CastCrowdControlSpellAction::isPossible();
@@ -74,12 +93,16 @@ bool CastFearOnCcAction::isPossible()
 {
     Unit* target = GetTarget();
     if (!target)
+    {
         return false;
+    }
 
     // Fear cannot be cast on mechanical or undead creatures
     uint32 creatureType = target->GetCreatureType();
     if (creatureType == CREATURE_TYPE_MECHANICAL || creatureType == CREATURE_TYPE_UNDEAD)
+    {
         return false;
+    }
 
     // Use base class to check spell available, range, etc
     return CastCrowdControlSpellAction::isPossible();
@@ -90,7 +113,9 @@ bool CastShadowflameAction::isUseful()
 {
     Unit* target = AI_VALUE(Unit*, "current target");
     if (!target)
+    {
         return false;
+    }
     bool facingTarget = AI_VALUE2(bool, "facing", "current target");
     bool targetClose = bot->IsWithinCombatRange(target, 7.0f);  // 7 yard cone
     return facingTarget && targetClose;
@@ -107,14 +132,20 @@ bool CastRainOfFireAction::isUseful()
 bool CastImmolationAuraAction::isUseful()
 {
     if (botAI->HasStrategy("meta melee", BOT_STATE_COMBAT))
+    {
         return true;
+    }
 
     Unit* target = AI_VALUE(Unit*, "current target");
     if (!target)
+    {
         return false;
+    }
 
     if (!bot->HasAura(47241))  // 47241 is Metamorphosis spell ID (WotLK)
+    {
         return false;
+    }
 
     return bot->IsWithinCombatRange(target, 5.0f);  // 5 yard AoE radius
 }
@@ -123,7 +154,9 @@ bool CastImmolationAuraAction::isUseful()
 bool CastSoulshatterAction::isUseful()
 {
     if (botAI->HasStrategy("tank", BOT_STATE_COMBAT))
+    {
         return false;
+    }
     Unit* target = AI_VALUE(Unit*, "current target");
     return !(target && target->IsPlayer());  // players have no threat
 }
@@ -133,7 +166,9 @@ bool CreateSoulShardAction::Execute(Event /*event*/)
 {
     Player* bot = botAI->GetBot();
     if (!bot)
+    {
         return false;
+    }
 
     ItemPosCountVec dest;
     uint32 count = 1;
@@ -153,10 +188,12 @@ bool CreateSoulShardAction::isUseful()
 {
     Player* bot = botAI->GetBot();
     if (!bot)
+    {
         return false;
+    }
 
     uint32 currentShards = bot->GetItemCount(ITEM_SOUL_SHARD, false);  // false = only bags
-    const uint32 SHARD_CAP = 6;                                    // adjust as needed
+    const uint32 SHARD_CAP = 6;                                        // adjust as needed
 
     // Only allow if under cap AND there is space for a new shard
     ItemPosCountVec dest;
@@ -171,7 +208,9 @@ bool CastCreateSoulstoneAction::isUseful()
 {
     Player* bot = botAI->GetBot();
     if (!bot)
+    {
         return false;
+    }
 
     // List of all Soulstone item IDs
     static const std::vector<uint32> soulstoneIds = {
@@ -188,7 +227,9 @@ bool CastCreateSoulstoneAction::isUseful()
     for (uint32 id : soulstoneIds)
     {
         if (bot->GetItemCount(id, false) > 0)
-            return false;                      // Already has a soulstone
+        {
+            return false;  // Already has a soulstone
+        }
     }
 
     // Only need to check one soulstone type for bag space (usually the highest-tier)
@@ -242,8 +283,12 @@ static bool HasSoulstoneAura(Unit* unit)
 {
     static const std::vector<uint32> soulstoneAuraIds = {20707, 20762, 20763, 20764, 20765, 27239, 47883};
     for (uint32 spellId : soulstoneAuraIds)
+    {
         if (unit->HasAura(spellId))
+        {
             return true;
+        }
+    }
     return false;
 }
 
@@ -252,8 +297,12 @@ Item* UseWeaponStoneAction::FindStone(PlayerbotAI* botAI, std::string const& nam
     // Two old relics have the name of a stone, and nobody can use them.
     AiObjectContext* context = botAI->GetAiObjectContext();
     for (Item* item : AI_VALUE2(std::vector<Item*>, "inventory items", name))
+    {
         if (item->GetTemplate()->Class == ITEM_CLASS_CONSUMABLE)
+        {
             return item;
+        }
+    }
 
     return nullptr;
 }
@@ -273,8 +322,12 @@ bool UseSoulstoneAction::isUseful()
 Player* UseSoulstoneTargetAction::FindTarget()
 {
     for (Player* member : SpellTargetsValue::GetNear(botAI, "revive target"))
+    {
         if (member->IsAlive() && !HasSoulstoneAura(member) && bot->IsWithinLOSInMap(member))
+        {
             return member;
+        }
+    }
 
     return nullptr;
 }
@@ -284,20 +337,27 @@ bool UseSoulstoneTargetAction::Execute(Event /*event*/)
     std::vector<Item*> const stones = AI_VALUE2(std::vector<Item*>, "inventory items", "soulstone");
     Player* target = FindTarget();
     if (stones.empty() || !target)
+    {
         return false;
+    }
 
     bot->SetSelection(target->GetGUID());
     return UseItem(stones.front(), ObjectGuid::Empty, nullptr, target);
 }
 
 // Use the soulstone item on the bot itself with nc strategy "ss self"
-bool UseSoulstoneSelfAction::isUseful() { return !HasSoulstoneAura(bot) && UseSoulstoneAction::isUseful(); }
+bool UseSoulstoneSelfAction::isUseful()
+{
+    return !HasSoulstoneAura(bot) && UseSoulstoneAction::isUseful();
+}
 
 bool UseSoulstoneSelfAction::Execute(Event /*event*/)
 {
     std::vector<Item*> items = AI_VALUE2(std::vector<Item*>, "inventory items", "soulstone");
     if (items.empty())
+    {
         return false;
+    }
 
     bot->SetSelection(bot->GetGUID());
     return UseItem(items[0], ObjectGuid::Empty, nullptr, bot);
@@ -315,9 +375,13 @@ void CleanupSoulstoneReservations()
     for (auto it = soulstoneReservations.begin(); it != soulstoneReservations.end();)
     {
         if (it->second <= now)
+        {
             it = soulstoneReservations.erase(it);
+        }
         else
+        {
             ++it;
+        }
     }
 }
 
@@ -328,28 +392,38 @@ bool UseSoulstoneMasterAction::Execute(Event /*event*/)
 
     std::vector<Item*> items = AI_VALUE2(std::vector<Item*>, "inventory items", "soulstone");
     if (items.empty())
+    {
         return false;
+    }
 
     Player* master = botAI->GetMaster();
     if (!botAI->IsSafe(master) || HasSoulstoneAura(master))
+    {
         return false;
+    }
 
     uint32 now = getMSTime();
 
     {
         std::lock_guard<std::mutex> lock(soulstoneReservationsMutex);
         if (soulstoneReservations.count(master->GetGUID()) && soulstoneReservations[master->GetGUID()] > now)
+        {
             return false;  // Already being soulstoned
+        }
 
         soulstoneReservations[master->GetGUID()] = now + 2500;  // Reserve for 2.5 seconds
     }
 
     float distance = ServerFacade::instance().GetDistance2d(bot, master);
     if (distance >= 30.0f)
+    {
         return false;
+    }
 
     if (!bot->IsWithinLOSInMap(master))
+    {
         return false;
+    }
 
     bot->SetSelection(master->GetGUID());
     return UseItem(items[0], ObjectGuid::Empty, nullptr, master);
@@ -362,7 +436,9 @@ bool UseSoulstoneTankAction::Execute(Event /*event*/)
 
     std::vector<Item*> items = AI_VALUE2(std::vector<Item*>, "inventory items", "soulstone");
     if (items.empty())
+    {
         return false;
+    }
 
     Player* chosenTank = nullptr;
     Group* group = bot->GetGroup();
@@ -379,7 +455,9 @@ bool UseSoulstoneTankAction::Execute(Event /*event*/)
             {
                 std::lock_guard<std::mutex> lock(soulstoneReservationsMutex);
                 if (soulstoneReservations.count(member->GetGUID()) && soulstoneReservations[member->GetGUID()] > now)
+                {
                     continue;  // Already being soulstoned
+                }
 
                 float distance = ServerFacade::instance().GetDistance2d(bot, member);
                 if (distance < 30.0f && bot->IsWithinLOSInMap(member))
@@ -403,7 +481,9 @@ bool UseSoulstoneTankAction::Execute(Event /*event*/)
                     std::lock_guard<std::mutex> lock(soulstoneReservationsMutex);
                     if (soulstoneReservations.count(member->GetGUID()) &&
                         soulstoneReservations[member->GetGUID()] > now)
+                    {
                         continue;  // Already being soulstoned
+                    }
 
                     float distance = ServerFacade::instance().GetDistance2d(bot, member);
                     if (distance < 30.0f && bot->IsWithinLOSInMap(member))
@@ -418,7 +498,9 @@ bool UseSoulstoneTankAction::Execute(Event /*event*/)
     }
 
     if (!chosenTank)
+    {
         return false;
+    }
 
     bot->SetSelection(chosenTank->GetGUID());
     return UseItem(items[0], ObjectGuid::Empty, nullptr, chosenTank);
@@ -431,7 +513,9 @@ bool UseSoulstoneHealerAction::Execute(Event /*event*/)
 
     std::vector<Item*> items = AI_VALUE2(std::vector<Item*>, "inventory items", "soulstone");
     if (items.empty())
+    {
         return false;
+    }
 
     Player* healer = nullptr;
     Group* group = bot->GetGroup();
@@ -447,7 +531,9 @@ bool UseSoulstoneHealerAction::Execute(Event /*event*/)
                     std::lock_guard<std::mutex> lock(soulstoneReservationsMutex);
                     if (soulstoneReservations.count(member->GetGUID()) &&
                         soulstoneReservations[member->GetGUID()] > now)
+                    {
                         continue;  // Already being soulstoned
+                    }
 
                     float distance = ServerFacade::instance().GetDistance2d(bot, member);
                     if (distance < 30.0f && bot->IsWithinLOSInMap(member))
@@ -462,7 +548,9 @@ bool UseSoulstoneHealerAction::Execute(Event /*event*/)
     }
 
     if (!healer)
+    {
         return false;
+    }
 
     bot->SetSelection(healer->GetGUID());
     return UseItem(items[0], ObjectGuid::Empty, nullptr, healer);
@@ -488,7 +576,9 @@ bool CastCreateFirestoneAction::Execute(Event /*event*/)
     for (uint32 spellId : firestoneSpellIds)
     {
         if (bot->HasSpell(spellId))
+        {
             return botAI->CastSpell(spellId, bot);
+        }
     }
     return false;
 }
@@ -498,7 +588,9 @@ bool CastCreateFirestoneAction::isUseful()
     for (uint32 spellId : firestoneSpellIds)
     {
         if (bot->HasSpell(spellId))
+        {
             return true;
+        }
     }
     return false;
 }

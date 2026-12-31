@@ -15,12 +15,10 @@ public:
 private:
     static ActionNode* smite([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "smite",
-            /*P*/ {},
-            /*A*/ { NextAction("shoot") },
-            /*C*/ {}
-        );
+        return new ActionNode("smite",
+                              /*P*/ {},
+                              /*A*/ {NextAction("shoot")},
+                              /*C*/ {});
     }
 };
 
@@ -31,75 +29,26 @@ HolyDpsPriestStrategy::HolyDpsPriestStrategy(PlayerbotAI* botAI) : GenericPriest
 
 std::vector<NextAction> HolyDpsPriestStrategy::getDefaultActions()
 {
-    return {
-        NextAction("smite", ACTION_DEFAULT + 0.2f),
-        NextAction("mana burn", ACTION_DEFAULT + 0.1f),
-        NextAction("starshards", ACTION_DEFAULT)
-    };
+    return {NextAction("smite", ACTION_DEFAULT + 0.2f), NextAction("mana burn", ACTION_DEFAULT + 0.1f),
+            NextAction("starshards", ACTION_DEFAULT)};
 }
 
 void HolyDpsPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     GenericPriestStrategy::InitTriggers(triggers);
 
-    triggers.push_back(new TriggerNode("melee medium aoe", { NextAction("holy nova", ACTION_HIGH) }));
+    triggers.push_back(new TriggerNode("melee medium aoe", {NextAction("holy nova", ACTION_HIGH)}));
+    triggers.push_back(new TriggerNode("holy fire", {NextAction("holy fire", ACTION_NORMAL + 9)}));
+    triggers.push_back(new TriggerNode("shadowfiend", {NextAction("shadowfiend", ACTION_HIGH)}));
+    triggers.push_back(new TriggerNode("medium mana", {NextAction("shadowfiend", ACTION_HIGH)}));
+    triggers.push_back(new TriggerNode("low mana", {NextAction("mana burn", ACTION_HIGH)}));
     triggers.push_back(
-        new TriggerNode(
-            "holy fire",
-            {
-                NextAction("holy fire", ACTION_NORMAL + 9)
-            }
-        )
-    );
+        new TriggerNode("party member low health", {NextAction("power word: shield on party", ACTION_MEDIUM_HEAL + 3),
+                                                    NextAction("flash heal on party", ACTION_MEDIUM_HEAL + 2)}));
     triggers.push_back(
-        new TriggerNode(
-            "shadowfiend",
-            {
-                NextAction("shadowfiend", ACTION_HIGH)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "medium mana",
-            {
-                NextAction("shadowfiend", ACTION_HIGH)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "low mana",
-            {
-                NextAction("mana burn", ACTION_HIGH)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "party member low health",
-            {
-                NextAction("power word: shield on party", ACTION_MEDIUM_HEAL + 3),
-                NextAction("flash heal on party", ACTION_MEDIUM_HEAL + 2)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "party member medium health",
-            {
-                NextAction("renew on party", ACTION_LIGHT_HEAL + 2)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "party member to heal out of spell range",
-            {
-                NextAction("reach party member to heal", ACTION_MOVE + 9)
-            }
-        )
-    );
+        new TriggerNode("party member medium health", {NextAction("renew on party", ACTION_LIGHT_HEAL + 2)}));
+    triggers.push_back(new TriggerNode("party member to heal out of spell range",
+                                       {NextAction("reach party member to heal", ACTION_MOVE + 9)}));
 }
 
 HolyHealPriestStrategy::HolyHealPriestStrategy(PlayerbotAI* botAI) : GenericPriestStrategy(botAI)
@@ -109,7 +58,7 @@ HolyHealPriestStrategy::HolyHealPriestStrategy(PlayerbotAI* botAI) : GenericPrie
 
 std::vector<NextAction> HolyHealPriestStrategy::getDefaultActions()
 {
-    return { NextAction("shoot", ACTION_DEFAULT) };
+    return {NextAction("shoot", ACTION_DEFAULT)};
 }
 
 void HolyHealPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
@@ -117,102 +66,46 @@ void HolyHealPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     GenericPriestStrategy::InitTriggers(triggers);
 
     triggers.push_back(
-        new TriggerNode(
-            "group heal setting",
-            {
-                NextAction("prayer of mending on party", ACTION_MEDIUM_HEAL + 9),
-                NextAction("circle of healing on party", ACTION_MEDIUM_HEAL + 8)
-            }
-        )
-    );
+        new TriggerNode("group heal setting", {NextAction("prayer of mending on party", ACTION_MEDIUM_HEAL + 9),
+                                               NextAction("circle of healing on party", ACTION_MEDIUM_HEAL + 8)}));
     // From cmangos: after a member in danger, before one hurt member alone.
     triggers.push_back(
-        new TriggerNode(
-            "medium aoe heal",
-            {
-                NextAction("prayer of mending on party", ACTION_MEDIUM_HEAL + 5.6f),
-                NextAction("circle of healing on party", ACTION_MEDIUM_HEAL + 5.5f)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "medium group heal setting",
-            {
-                NextAction("divine hymn", ACTION_CRITICAL_HEAL + 7),
-                NextAction("prayer of mending on party", ACTION_CRITICAL_HEAL + 6),
-                NextAction("circle of healing on party", ACTION_CRITICAL_HEAL + 5),
-                NextAction("prayer of healing on party", ACTION_CRITICAL_HEAL + 4)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "party member critical health",
-            {
-                NextAction("guardian spirit on party", ACTION_CRITICAL_HEAL + 6),
-                NextAction("power word: shield on party", ACTION_CRITICAL_HEAL + 5),
-                NextAction("prayer of mending on party", ACTION_CRITICAL_HEAL + 3),
-                NextAction("greater heal on party", ACTION_MEDIUM_HEAL + 2),
-                NextAction("flash heal on party", ACTION_CRITICAL_HEAL + 1),
-            }
-        )
-    );
+        new TriggerNode("medium aoe heal", {NextAction("prayer of mending on party", ACTION_MEDIUM_HEAL + 5.6f),
+                                            NextAction("circle of healing on party", ACTION_MEDIUM_HEAL + 5.5f)}));
+    triggers.push_back(new TriggerNode("medium group heal setting",
+                                       {NextAction("divine hymn", ACTION_CRITICAL_HEAL + 7),
+                                        NextAction("prayer of mending on party", ACTION_CRITICAL_HEAL + 6),
+                                        NextAction("circle of healing on party", ACTION_CRITICAL_HEAL + 5),
+                                        NextAction("prayer of healing on party", ACTION_CRITICAL_HEAL + 4)}));
+    triggers.push_back(new TriggerNode("party member critical health",
+                                       {
+                                           NextAction("guardian spirit on party", ACTION_CRITICAL_HEAL + 6),
+                                           NextAction("power word: shield on party", ACTION_CRITICAL_HEAL + 5),
+                                           NextAction("prayer of mending on party", ACTION_CRITICAL_HEAL + 3),
+                                           NextAction("greater heal on party", ACTION_MEDIUM_HEAL + 2),
+                                           NextAction("flash heal on party", ACTION_CRITICAL_HEAL + 1),
+                                       }));
     // Early in the fight, when nobody is in danger yet.
-    triggers.push_back(
-        new TriggerNode(
-            "lightwell",
-            {
-                NextAction("lightwell", ACTION_LIGHT_HEAL + 3)
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode("lightwell", {NextAction("lightwell", ACTION_LIGHT_HEAL + 3)}));
     // It heals both, for a little more mana than Flash Heal.
+    triggers.push_back(new TriggerNode("binding heal", {NextAction("binding heal", ACTION_MEDIUM_HEAL + 2.5f)}));
     triggers.push_back(
-        new TriggerNode(
-            "binding heal",
-            {
-                NextAction("binding heal", ACTION_MEDIUM_HEAL + 2.5f)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "party member low health",
-            {
-                NextAction("circle of healing on party", ACTION_MEDIUM_HEAL + 4),
-                NextAction("prayer of mending on party", ACTION_MEDIUM_HEAL + 3),
-                NextAction("greater heal on party", ACTION_MEDIUM_HEAL + 2),
-                NextAction("flash heal on party", ACTION_MEDIUM_HEAL + 1)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "party member medium health",
-            {
-                NextAction("circle of healing on party", ACTION_LIGHT_HEAL + 7),
-                NextAction("prayer of mending on party", ACTION_LIGHT_HEAL + 6),
-                NextAction("greater heal on party", ACTION_LIGHT_HEAL + 5),
-                NextAction("flash heal on party", ACTION_LIGHT_HEAL + 4),
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "party member almost full health",
-            {
-                NextAction("renew on party", ACTION_LIGHT_HEAL + 2),
-                NextAction("prayer of mending on party", ACTION_LIGHT_HEAL + 1),
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "party member to heal out of spell range",
-            {
-                NextAction("reach party member to heal", ACTION_MOVE + 9)
-            }
-        )
-    );
+        new TriggerNode("party member low health", {NextAction("circle of healing on party", ACTION_MEDIUM_HEAL + 4),
+                                                    NextAction("prayer of mending on party", ACTION_MEDIUM_HEAL + 3),
+                                                    NextAction("greater heal on party", ACTION_MEDIUM_HEAL + 2),
+                                                    NextAction("flash heal on party", ACTION_MEDIUM_HEAL + 1)}));
+    triggers.push_back(new TriggerNode("party member medium health",
+                                       {
+                                           NextAction("circle of healing on party", ACTION_LIGHT_HEAL + 7),
+                                           NextAction("prayer of mending on party", ACTION_LIGHT_HEAL + 6),
+                                           NextAction("greater heal on party", ACTION_LIGHT_HEAL + 5),
+                                           NextAction("flash heal on party", ACTION_LIGHT_HEAL + 4),
+                                       }));
+    triggers.push_back(new TriggerNode("party member almost full health",
+                                       {
+                                           NextAction("renew on party", ACTION_LIGHT_HEAL + 2),
+                                           NextAction("prayer of mending on party", ACTION_LIGHT_HEAL + 1),
+                                       }));
+    triggers.push_back(new TriggerNode("party member to heal out of spell range",
+                                       {NextAction("reach party member to heal", ACTION_MOVE + 9)}));
 }

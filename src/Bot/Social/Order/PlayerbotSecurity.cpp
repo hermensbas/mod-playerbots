@@ -12,7 +12,9 @@
 PlayerbotSecurity::PlayerbotSecurity(Player* const bot) : bot(bot)
 {
     if (bot)
+    {
         account = sCharacterCache->GetCharacterAccountIdByGuid(bot->GetGUID());
+    }
 }
 
 PlayerbotSecurityLevel PlayerbotSecurity::LevelFor(Player* from, DenyReason* reason, bool ignoreGroup)
@@ -21,31 +23,38 @@ PlayerbotSecurityLevel PlayerbotSecurity::LevelFor(Player* from, DenyReason* rea
     if (!bot || !from || !from->GetSession())
     {
         if (reason)
+        {
             *reason = PLAYERBOT_DENY_NONE;
+        }
 
         return PLAYERBOT_SECURITY_DENY_ALL;
     }
 
     // GMs always have full access
     if (from->CanBeGameMaster())
+    {
         return PLAYERBOT_SECURITY_ALLOW_ALL;
+    }
 
     PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
     if (!botAI)
     {
         if (reason)
+        {
             *reason = PLAYERBOT_DENY_NONE;
+        }
 
         return PLAYERBOT_SECURITY_DENY_ALL;
     }
 
     // Not when the server allows groups of both sides.
-    bool const isOpposing =
-        botAI->IsOpposing(from) && !sWorld->getBoolConfig(CONFIG_ALLOW_TWO_SIDE_INTERACTION_GROUP);
+    bool const isOpposing = botAI->IsOpposing(from) && !sWorld->getBoolConfig(CONFIG_ALLOW_TWO_SIDE_INTERACTION_GROUP);
     if (isOpposing)
     {
         if (reason)
+        {
             *reason = PLAYERBOT_DENY_OPPOSING;
+        }
 
         return PLAYERBOT_SECURITY_DENY_ALL;
     }
@@ -54,10 +63,14 @@ PlayerbotSecurityLevel PlayerbotSecurity::LevelFor(Player* from, DenyReason* rea
     if (sRandomPlayerbotMgr.IsFreeAlt(bot))
     {
         if (from->GetSession()->GetAccountId() == account)
+        {
             return PLAYERBOT_SECURITY_ALLOW_ALL;
+        }
 
         if (reason)
+        {
             *reason = PLAYERBOT_DENY_NOT_YOURS;
+        }
 
         return PLAYERBOT_SECURITY_TALK;
     }
@@ -68,7 +81,9 @@ PlayerbotSecurityLevel PlayerbotSecurity::LevelFor(Player* from, DenyReason* rea
         if (isOpposing)
         {
             if (reason)
+            {
                 *reason = PLAYERBOT_DENY_OPPOSING;
+            }
 
             return PLAYERBOT_SECURITY_DENY_ALL;
         }
@@ -77,7 +92,9 @@ PlayerbotSecurityLevel PlayerbotSecurity::LevelFor(Player* from, DenyReason* rea
         if (sPlayerbotAIConfig.AllowBattlegroundCommands && !ignoreGroup && !botAI->HasGameClientMaster() &&
             bot->InBattleground() && bot->GetBattlegroundId() == from->GetBattlegroundId() &&
             bot->GetBgTeamId() == from->GetBgTeamId() && (IsRealPlayer(from) || IsSelfBot(from)))
+        {
             return PLAYERBOT_SECURITY_ALLOW_ALL;
+        }
 
         Group* fromGroup = from->GetGroup();
         Group* botGroup = bot->GetGroup();
@@ -85,10 +102,14 @@ PlayerbotSecurityLevel PlayerbotSecurity::LevelFor(Player* from, DenyReason* rea
         if (fromGroup && botGroup && fromGroup == botGroup && !ignoreGroup)
         {
             if (botAI->GetMaster() == from)
+            {
                 return PLAYERBOT_SECURITY_ALLOW_ALL;
+            }
 
             if (reason)
+            {
                 *reason = PLAYERBOT_DENY_NOT_YOURS;
+            }
 
             return PLAYERBOT_SECURITY_TALK;
         }
@@ -96,7 +117,9 @@ PlayerbotSecurityLevel PlayerbotSecurity::LevelFor(Player* from, DenyReason* rea
         if (sPlayerbotAIConfig.GroupInvitationPermission <= 0)
         {
             if (reason)
+            {
                 *reason = PLAYERBOT_DENY_NONE;
+            }
 
             return PLAYERBOT_SECURITY_TALK;
         }
@@ -109,7 +132,9 @@ PlayerbotSecurityLevel PlayerbotSecurity::LevelFor(Player* from, DenyReason* rea
                 if (!bot->GetGuildId() || bot->GetGuildId() != from->GetGuildId())
                 {
                     if (reason)
+                    {
                         *reason = PLAYERBOT_DENY_LOW_LEVEL;
+                    }
 
                     return PLAYERBOT_SECURITY_TALK;
                 }
@@ -129,7 +154,9 @@ PlayerbotSecurityLevel PlayerbotSecurity::LevelFor(Player* from, DenyReason* rea
             if (diffPct >= reqPct)
             {
                 if (reason)
+                {
                     *reason = PLAYERBOT_DENY_GEARSCORE;
+                }
 
                 return PLAYERBOT_SECURITY_TALK;
             }
@@ -140,7 +167,9 @@ PlayerbotSecurityLevel PlayerbotSecurity::LevelFor(Player* from, DenyReason* rea
             if (!bot->GetGuildId() || bot->GetGuildId() != from->GetGuildId())
             {
                 if (reason)
+                {
                     *reason = PLAYERBOT_DENY_BG;
+                }
 
                 return PLAYERBOT_SECURITY_TALK;
             }
@@ -151,7 +180,9 @@ PlayerbotSecurityLevel PlayerbotSecurity::LevelFor(Player* from, DenyReason* rea
         if (!botGroup)
         {
             if (reason)
+            {
                 *reason = PLAYERBOT_DENY_INVITE;
+            }
 
             return PLAYERBOT_SECURITY_INVITE;
         }
@@ -159,7 +190,9 @@ PlayerbotSecurityLevel PlayerbotSecurity::LevelFor(Player* from, DenyReason* rea
         if (!ignoreGroup && botGroup->IsFull())
         {
             if (reason)
+            {
                 *reason = PLAYERBOT_DENY_FULL_GROUP;
+            }
 
             return PLAYERBOT_SECURITY_TALK;
         }
@@ -167,24 +200,32 @@ PlayerbotSecurityLevel PlayerbotSecurity::LevelFor(Player* from, DenyReason* rea
         if (!ignoreGroup && botGroup->GetLeaderGUID() != bot->GetGUID())
         {
             if (reason)
+            {
                 *reason = PLAYERBOT_DENY_NOT_LEADER;
+            }
 
             return PLAYERBOT_SECURITY_TALK;
         }
 
         // The bot is the group leader, you can invite the initiator
         if (reason)
+        {
             *reason = PLAYERBOT_DENY_IS_LEADER;
+        }
 
         return PLAYERBOT_SECURITY_INVITE;
     }
 
     // Non-random bots: only their master has full access
     if (botAI->GetMaster() == from)
+    {
         return PLAYERBOT_SECURITY_ALLOW_ALL;
+    }
 
     if (reason)
+    {
         *reason = PLAYERBOT_DENY_NOT_YOURS;
+    }
 
     return PLAYERBOT_SECURITY_INVITE;
 }
@@ -193,26 +234,38 @@ bool PlayerbotSecurity::CheckLevelFor(PlayerbotSecurityLevel level, bool silent,
 {
     // If something is wrong with the pointers, we silently refuse
     if (!bot || !from || !from->GetSession())
+    {
         return false;
+    }
 
     DenyReason reason = PLAYERBOT_DENY_NONE;
     PlayerbotSecurityLevel realLevel = LevelFor(from, &reason, ignoreGroup);
 
     if (realLevel >= level || from == bot)
+    {
         return true;
+    }
 
     PlayerbotAI* fromBotAI = GET_PLAYERBOT_AI(from);
     if (silent || (fromBotAI && !IsSelfBot(from)))
+    {
         return false;
+    }
 
     PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
     if (!botAI)
+    {
         return false;
+    }
 
     Player* master = botAI->GetMaster();
     if (master && botAI->IsOpposing(master))
+    {
         if (master->GetSession() && !master->CanBeGameMaster())
+        {
             return false;
+        }
+    }
 
     std::ostringstream out;
 
@@ -261,7 +314,9 @@ bool PlayerbotSecurity::CheckLevelFor(PlayerbotSecurityLevel level, bool silent,
                 {
                     out << "You must be closer to invite me to your group. I am in ";
                     if (AreaTableEntry const* entry = sAreaTableStore.LookupEntry(bot->GetAreaId()))
+                    {
                         out << " |cffffffff(|cffff0000" << entry->area_name[0] << "|cffffffff)";
+                    }
                     break;
                 }
                 case PLAYERBOT_DENY_FULL_GROUP:
@@ -272,9 +327,13 @@ bool PlayerbotSecurity::CheckLevelFor(PlayerbotSecurityLevel level, bool silent,
                     break;
                 case PLAYERBOT_DENY_NOT_LEADER:
                     if (Player* leader = botAI->GetGroupLeader())
+                    {
                         out << "I am in a group with " << leader->GetName() << ". You can ask him for invite.";
+                    }
                     else
+                    {
                         out << "I am in a group with someone else. You can ask him for invite.";
+                    }
                     break;
                 case PLAYERBOT_DENY_BG:
                     out << "I am in a queue for BG. Will do it later";
@@ -305,7 +364,9 @@ bool PlayerbotSecurity::CheckLevelFor(PlayerbotSecurityLevel level, bool silent,
 
         // Additional protection against crashes during logout
         if (bot->IsInWorld() && from->IsInWorld())
+        {
             bot->Whisper(text, LANG_UNIVERSAL, from);
+        }
     }
 
     return false;

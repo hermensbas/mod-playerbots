@@ -63,8 +63,8 @@ public:
     // Everything that needs this skill.
     std::vector<GatherSource> const& GetSources(uint32 skillId) const;
 
-    // From cmangos: enemies stand around it. For a bot that follows somebody one is enough, for another one two that are
-    // not much weaker.
+    // From cmangos: enemies stand around it. For a bot that follows somebody one is enough, for another one two that
+    // are not much weaker.
     static bool IsGuarded(PlayerbotAI* botAI, GameObject* node);
 
     // Random pick among the 4 nearest unvisited usable nodes in the bot's

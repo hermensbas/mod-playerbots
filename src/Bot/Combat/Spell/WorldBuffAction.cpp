@@ -27,7 +27,9 @@ std::vector<uint32> WorldBuffAction::NeedWorldBuffs(Unit* unit)
     std::vector<uint32> retVec;
 
     if (sPlayerbotAIConfig.WorldBuffs.empty())
+    {
         return retVec;
+    }
 
     FactionTemplateEntry const* humanFaction = sFactionTemplateStore.LookupEntry(1);
     uint32 factionId =
@@ -35,7 +37,9 @@ std::vector<uint32> WorldBuffAction::NeedWorldBuffs(Unit* unit)
 
     Player* bot = unit->ToPlayer();
     if (!bot)
+    {
         return retVec;
+    }
 
     uint8 botClass = bot->getClass();
     uint8 botLevel = bot->GetLevel();
@@ -50,7 +54,7 @@ std::vector<uint32> WorldBuffAction::NeedWorldBuffs(Unit* unit)
     // If this is a druid in the Feral tab, decide Bear vs. Cat
     if (botClass == CLASS_DRUID && tab == 1)  // 1 = feral
     {
-        bool isBear = bot->HasTalent(16931, bot->GetActiveSpec()); // Thick Hide rank 3
+        bool isBear = bot->HasTalent(16931, bot->GetActiveSpec());  // Thick Hide rank 3
         if (!isBear)
         {
             // If not bear, then treat it as "cat" spec = 3
@@ -62,7 +66,7 @@ std::vector<uint32> WorldBuffAction::NeedWorldBuffs(Unit* unit)
     // If this is a Death Knight in the Blood tab, decide Tank vs. DPS
     if (botClass == CLASS_DEATH_KNIGHT && tab == 0)  // 0 = Blood
     {
-        bool isTank = bot->HasTalent(55226, bot->GetActiveSpec()); // Blade Barrier rank 5
+        bool isTank = bot->HasTalent(55226, bot->GetActiveSpec());  // Blade Barrier rank 5
         if (!isTank)
         {
             // If not tank, then treat it as DPS spec = 3
@@ -75,25 +79,37 @@ std::vector<uint32> WorldBuffAction::NeedWorldBuffs(Unit* unit)
     {
         // Faction check
         if (wb.FactionId != 0 && wb.FactionId != factionId)
+        {
             continue;
+        }
 
         // Class check
         if (wb.ClassId != 0 && wb.ClassId != botClass)
+        {
             continue;
+        }
 
         // Level check
         if (wb.MinLevel != 0 && wb.MinLevel > botLevel)
+        {
             continue;
+        }
         if (wb.MaxLevel != 0 && wb.MaxLevel < botLevel)
+        {
             continue;
+        }
 
         // Already has aura?
         if (bot->HasAura(wb.SpellId))
+        {
             continue;
+        }
 
         // Final check: does the world-buff spec ID match our effective spec?
         if (wb.SpecId == effectiveSpec)
+        {
             retVec.push_back(wb.SpellId);
+        }
     }
 
     return retVec;

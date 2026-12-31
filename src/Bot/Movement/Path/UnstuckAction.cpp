@@ -26,7 +26,9 @@ bool UnstuckAction::Execute(Event event)
 
     std::string method = "reset";
     if (longStuck)
+    {
         method = bot->IsAlive() && AI_VALUE2(bool, "action useful", "hearthstone") ? "hearthstone" : "repop";
+    }
 
     LOG_DEBUG("playerbots", "[Unstuck] {} ({}): {} at ({:.0f},{:.0f},{:.0f}) map {}", bot->GetName(), source, method,
               bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), bot->GetMapId());
@@ -42,7 +44,9 @@ bool DropStandoffAction::Execute(Event /*event*/)
     // Without this the bot chooses the same creature again, for example an eel in the water next to the shore.
     Unit* target = AI_VALUE(Unit*, "current target");
     if (target && target->IsCreature())
+    {
         botAI->rpgInfo.SetQuestTargetUsed(target->GetGUID(), UNREACHED_TARGET_WAIT);
+    }
 
     bot->AttackStop();
     bot->SetSelection(ObjectGuid::Empty);
@@ -60,7 +64,9 @@ bool ReleaseStuckMovementAction::Execute(Event /*event*/)
     {
         // On a short way, to an NPC in town, a quest spawn or a herb: the bot chooses something else (cmangos).
         if (info.GetStatus() == RPG_IDLE || info.GetStatus() == RPG_DO_REST)
+        {
             return false;
+        }
 
         SET_AI_VALUE(uint32, "movement loop age", 0);
         LOG_DEBUG("playerbots", "[Unstuck] {} (movement loop): ends status {}", bot->GetName(),
@@ -72,7 +78,9 @@ bool ReleaseStuckMovementAction::Execute(Event /*event*/)
 
     SET_AI_VALUE(uint32, "movement loop age", 0);
     if (!target && JumpDown(info.moveFarPos))
+    {
         return true;
+    }
 
     LOG_DEBUG("playerbots", "[Unstuck] {} (movement loop): {}{} at ({:.0f},{:.0f},{:.0f}) map {}, last step {} {}",
               bot->GetName(), target ? "drops its target " : "gives up its trip", target ? target->GetName() : "",

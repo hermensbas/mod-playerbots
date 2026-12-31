@@ -16,7 +16,9 @@ bool GuildAcceptAction::Execute(Event event)
 {
     // cmangos: the guilds are shared with players on other maps.
     if (botAI->RunActionInWorldThread(getName(), event))
+    {
         return true;
+    }
 
     WorldPacket p(event.getPacket());
     p.rpos(0);
@@ -25,33 +27,39 @@ bool GuildAcceptAction::Execute(Event event)
     p >> Invitedname;
 
     if (normalizePlayerName(Invitedname))
+    {
         inviter = ObjectAccessor::FindPlayerByName(Invitedname.c_str());
+    }
 
     if (!inviter)
+    {
         return false;
+    }
 
     // From cmangos: a bot that refuses another bot says why, so that players near them hear it too.
     auto const refuseAloud = [this, inviter](std::string const& text)
     {
         if (sPlayerbotAIConfig.InviteChat && GET_PLAYERBOT_AI(inviter) && inviter->IsInMap(bot) &&
             bot->GetExactDist2d(inviter) < sPlayerbotAIConfig.SpellDistance * 1.5f)
+        {
             bot->Say(PlayerbotTextMgr::instance().GetBotTextOrDefault(text, text, {{"%name", inviter->GetName()}}),
                      bot->GetTeamId() == TEAM_ALLIANCE ? LANG_COMMON : LANG_ORCISH);
+        }
     };
 
     bool accept = true;
     uint32 guildId = inviter->GetGuildId();
     if (!guildId)
     {
-        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "guild_accept_inviter_not_in_guild", "You are not in a guild!", {}));
+        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault("guild_accept_inviter_not_in_guild",
+                                                                          "You are not in a guild!", {}));
         refuseAloud("You are not in a guild %name!");
         accept = false;
     }
     else if (bot->GetGuildId())
     {
-        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "guild_accept_already_in_guild", "Sorry, I am in a guild already", {}));
+        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault("guild_accept_already_in_guild",
+                                                                          "Sorry, I am in a guild already", {}));
         refuseAloud("Sorry, I am in a guild already %name.");
         accept = false;
     }
@@ -75,8 +83,10 @@ bool GuildAcceptAction::Execute(Event event)
 
     if (accept && sPlayerbotAIConfig.InviteChat && !botAI->HasGameClientMaster() && GET_PLAYERBOT_AI(inviter) &&
         inviter->IsInMap(bot) && bot->GetExactDist2d(inviter) < sPlayerbotAIConfig.SpellDistance * 1.5f)
+    {
         bot->Say(urand(0, 3) ? "Sounds good " + inviter->GetName() + " sign me up!" : "I would love to join!",
                  bot->GetTeamId() == TEAM_ALLIANCE ? LANG_COMMON : LANG_ORCISH);
+    }
 
     if (accept)
     {

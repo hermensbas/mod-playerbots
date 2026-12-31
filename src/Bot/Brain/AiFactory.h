@@ -25,7 +25,8 @@ public:
     static Engine* createCombatEngine(Player* player, PlayerbotAI* const facade, AiObjectContext* aiObjectContext);
     static Engine* createNonCombatEngine(Player* player, PlayerbotAI* const facade, AiObjectContext* aiObjectContext);
     static Engine* createDeadEngine(Player* player, PlayerbotAI* const facade, AiObjectContext* aibjectContext);
-    static ReactionEngine* createReactionEngine(Player* player, PlayerbotAI* const facade, AiObjectContext* aiObjectContext);
+    static ReactionEngine* createReactionEngine(Player* player, PlayerbotAI* const facade,
+                                                AiObjectContext* aiObjectContext);
     static void AddDefaultNonCombatStrategies(Player* player, PlayerbotAI* const facade, Engine* nonCombatEngine);
     static void AddDefaultDeadStrategies(Player* player, PlayerbotAI* const facade, Engine* deadEngine);
     static void AddDefaultCombatStrategies(Player* player, PlayerbotAI* const facade, Engine* engine);

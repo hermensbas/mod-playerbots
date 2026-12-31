@@ -17,11 +17,17 @@ Unit* PartyMemberValue::FindPartyMember(std::vector<Player*>* party, FindPlayerP
     for (Player* player : *party)
     {
         if (predicate.Check(player) && Check(player))
+        {
             return player;
+        }
 
         if (Pet* pet = player->GetPet())
+        {
             if (predicate.Check(pet) && Check(pet))
+            {
                 return pet;
+            }
+        }
     }
 
     return nullptr;
@@ -51,7 +57,9 @@ Unit* PartyMemberValue::FindPartyMember(FindPlayerPredicate& predicate)
         vec.push_back(bot);
         Unit* target = FindPartyMember(&vec, predicate);
         if (target)
+        {
             return target;
+        }
         return NULL;
     }
 
@@ -60,20 +68,30 @@ Unit* PartyMemberValue::FindPartyMember(FindPlayerPredicate& predicate)
     std::vector<Player*> others;
     std::vector<Player*> masters;
     if (botAI->IsSafe(master))
+    {
         masters.push_back(master);
+    }
 
     for (ObjectGuid const guid : nearestGroupPlayers)
     {
         Player* player = botAI->GetPlayer(guid);
         if (!player)
+        {
             continue;
+        }
 
         if (PlayerbotAI::IsHeal(player))
+        {
             healers.push_back(player);
+        }
         else if (PlayerbotAI::IsTank(player))
+        {
             tanks.push_back(player);
+        }
         else if (player != master)
+        {
             others.push_back(player);
+        }
     }
 
     std::vector<std::vector<Player*>*> lists;
@@ -88,7 +106,9 @@ Unit* PartyMemberValue::FindPartyMember(FindPlayerPredicate& predicate)
 
         Unit* target = FindPartyMember(party, predicate);
         if (target)
+        {
             return target;
+        }
     }
 
     return nullptr;
@@ -119,7 +139,9 @@ bool PartyMemberValue::IsTargetOfSpellCast(Player* target, SpellEntryPredicate& 
     {
         Player* player = gref->GetSource();
         if (!botAI->IsSafe(player) || player == bot)
+        {
             continue;
+        }
 
         if (player->IsNonMeleeSpellCast(true))
         {
@@ -130,10 +152,14 @@ bool PartyMemberValue::IsTargetOfSpellCast(Player* target, SpellEntryPredicate& 
                 {
                     ObjectGuid unitTarget = spell->m_targets.GetUnitTargetGUID();
                     if (unitTarget && unitTarget == targetGuid)
+                    {
                         return true;
+                    }
                     ObjectGuid corpseTarget = spell->m_targets.GetCorpseTargetGUID();
                     if (corpseTarget && corpseTarget == corpseGuid)
+                    {
                         return true;
+                    }
                 }
             }
         }
@@ -167,7 +193,9 @@ Unit* PartyMemberForTotemValue::Calculate()
     constexpr float MAX_DISTANCE = 60.0f;
     Group* group = bot->GetGroup();
     if (!group || bot->InBattleground() || bot->GetMap()->IsRaid())
+    {
         return nullptr;
+    }
 
     uint32 near = 0;
     uint32 far = 0;
@@ -177,7 +205,9 @@ Unit* PartyMemberForTotemValue::Calculate()
         Player* member = ref->GetSource();
         if (!member || member == bot || !botAI->IsSafe(member) || !member->IsAlive() ||
             !bot->IsWithinDistInMap(member, MAX_DISTANCE))
+        {
             continue;
+        }
 
         if (bot->IsWithinCombatRange(member, RANGE))
         {
@@ -187,7 +217,9 @@ Unit* PartyMemberForTotemValue::Calculate()
 
         ++far;
         if (!nearest || bot->GetDistance(member) < bot->GetDistance(nearest))
+        {
             nearest = member;
+        }
     }
 
     return far > near ? nearest : nullptr;

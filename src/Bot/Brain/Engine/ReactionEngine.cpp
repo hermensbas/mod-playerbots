@@ -62,7 +62,9 @@ bool ReactionEngine::FindReaction(bool minimal, bool canControlSelf)
     {
         // Skip on a taxi: handling commands here would consume them, and most reactions can't run anyway.
         if (canControlSelf)
+        {
             botAI->HandleCommands();
+        }
 
         ProcessTriggers(minimal);
 
@@ -95,17 +97,21 @@ bool ReactionEngine::FindReaction(bool minimal, bool canControlSelf)
                                 reactionRelevance *= GetMultiplier(multiplier, reaction);
                                 reaction->setRelevance(reactionRelevance);
                                 if (reactionRelevance <= 0.0f)
+                                {
                                     break;
+                                }
                             }
 
                             if (reactionRelevance > 0.0f && !reactionEvent.IsOrder())
+                            {
                                 reactionRelevance = ApplyMainEngineMultipliers(reaction, reactionRelevance);
+                            }
 
                             if ((reactionRelevance > 0.0f) && IsPossible(reaction))
                             {
                                 if (!skipReactionPrerequisites &&
-                                    MultiplyAndPush(reactionNode->getPrerequisites(), reactionRelevance + 0.02f,
-                                                    false, reactionEvent, "prereq"))
+                                    MultiplyAndPush(reactionNode->getPrerequisites(), reactionRelevance + 0.02f, false,
+                                                    reactionEvent, "prereq"))
                                 {
                                     PushAgain(reactionNode, reactionRelevance + 0.01f, reactionEvent);
                                     continue;
@@ -118,8 +124,8 @@ bool ReactionEngine::FindReaction(bool minimal, bool canControlSelf)
                             }
                             else
                             {
-                                MultiplyAndPush(reactionNode->getAlternatives(), reactionRelevance + 0.03f,
-                                                false, reactionEvent, "alt");
+                                MultiplyAndPush(reactionNode->getAlternatives(), reactionRelevance + 0.03f, false,
+                                                reactionEvent, "alt");
                             }
                         }
                     }
@@ -141,7 +147,9 @@ float ReactionEngine::ApplyMainEngineMultipliers(Action* reaction, float relevan
 {
     Engine const* mainEngine = botAI->GetCurrentEngine();
     if (!mainEngine || mainEngine == this)
+    {
         return relevance;
+    }
 
     for (Multiplier* multiplier : mainEngine->GetMultipliers())
     {
@@ -177,7 +185,9 @@ bool ReactionEngine::StartReaction()
         }
 
         if (reactionExecuted)
+        {
             ongoingReaction = incomingReaction;
+        }
 
         incomingReaction.Reset();
     }
@@ -201,7 +211,9 @@ bool ReactionEngine::Update(uint32 elapsed, bool minimal, bool canControlSelf, b
     if (CanUpdateAIReaction())
     {
         if (!IsReacting())
+        {
             reactionFinished = true;
+        }
         else if (ongoingReaction.Update(elapsed))
         {
             StopReaction();
@@ -217,12 +229,16 @@ bool ReactionEngine::Update(uint32 elapsed, bool minimal, bool canControlSelf, b
             else
             {
                 if (FindReaction(minimal, canControlSelf))
+                {
                     reactionFound = true;
+                }
             }
         }
 
         if (!HasIncomingReaction() && !IsReacting() && aiReactionUpdateDelay < sPlayerbotAIConfig.ReactDelay)
+        {
             aiReactionUpdateDelay = minimal ? sPlayerbotAIConfig.ReactDelay * 10 : sPlayerbotAIConfig.ReactDelay;
+        }
     }
 
     return HasIncomingReaction() || IsReacting();
@@ -253,9 +269,13 @@ void ReactionEngine::SetReactionDuration(Action const* action)
     if (action && (IsReacting() || HasIncomingReaction()))
     {
         if (ongoingReaction.GetAction() == action)
+        {
             ongoingReaction.SetDuration(action->GetDuration());
+        }
         else if (incomingReaction.GetAction() == action)
+        {
             incomingReaction.SetDuration(action->GetDuration());
+        }
     }
 }
 
@@ -271,18 +291,20 @@ bool ReactionEngine::CanUpdateAIReaction() const
     // The delay is reset to reactDelay after every empty search; only search again once it
     // has fully elapsed, otherwise the trigger pass runs on every world tick.
     Player* bot = botAI->GetBot();
-    return (aiReactionUpdateDelay == 0U) &&
-           bot->IsInWorld() &&
-           !bot->IsBeingTeleported();
+    return (aiReactionUpdateDelay == 0U) && bot->IsInWorld() && !bot->IsBeingTeleported();
 }
 
 Reaction const* ReactionEngine::GetReaction() const
 {
     if (ongoingReaction.IsValid())
+    {
         return &ongoingReaction;
+    }
 
     if (incomingReaction.IsValid())
+    {
         return &incomingReaction;
+    }
 
     return nullptr;
 }

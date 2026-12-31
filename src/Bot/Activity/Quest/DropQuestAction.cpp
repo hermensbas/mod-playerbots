@@ -17,13 +17,16 @@ bool DropQuestAction::Execute(Event event)
 
     Player* master = GetMaster();
     if (!master)
+    {
         return false;
+    }
 
     // From cmangos.
     if (link == "all")
     {
         uint32 dropped = 0;
         for (uint8 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
+        {
             if (uint32 const questId = bot->GetQuestSlotQuestId(slot))
             {
                 bot->SetQuestSlot(slot, 0);
@@ -31,6 +34,7 @@ bool DropQuestAction::Execute(Event event)
                 bot->RemoveActiveQuest(questId, false);
                 ++dropped;
             }
+        }
 
         botAI->TellMaster("I dropped " + std::to_string(dropped) + " quests");
         return dropped > 0;
@@ -47,7 +51,9 @@ bool DropQuestAction::Execute(Event event)
 
         Quest const* quest = sObjectMgr->GetQuestTemplate(logQuest);
         if (!quest)
+        {
             continue;
+        }
 
         if (logQuest == entry || link.find(quest->GetTitle()) != std::string::npos)
         {
@@ -62,35 +68,37 @@ bool DropQuestAction::Execute(Event event)
     }
 
     if (!dropped)
+    {
         return false;
+    }
 
     bot->RemoveRewardedQuest(entry);
     bot->RemoveActiveQuest(entry, false);
 
-    if (botAI->HasStrategy("debug quest", BotState::BOT_STATE_NON_COMBAT) || botAI->HasStrategy("debug rpg", BotState::BOT_STATE_COMBAT))
+    if (botAI->HasStrategy("debug quest", BotState::BOT_STATE_NON_COMBAT) ||
+        botAI->HasStrategy("debug rpg", BotState::BOT_STATE_COMBAT))
     {
         Quest const* pQuest = sObjectMgr->GetQuestTemplate(entry);
         const std::string text_quest = ChatHelper::FormatQuest(pQuest);
         LOG_INFO("playerbots", "{} => Quest [ {} ] removed", bot->GetName(), pQuest->GetTitle());
         std::string text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "quest_removed_debug",
-            "Quest [%quest] removed",
-            {{"%quest", text_quest}});
+            "quest_removed_debug", "Quest [%quest] removed", {{"%quest", text_quest}});
         bot->Say(text, LANG_UNIVERSAL);
     }
 
-    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "quest_remove", "Quest removed", {}));
+    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("quest_remove", "Quest removed", {}));
     return true;
 }
 
-// For every bot, also for one that does no quests by itself. cmangos leaves the log of a player's bots alone, but with a
-// full log they take no new quests.
+// For every bot, also for one that does no quests by itself. cmangos leaves the log of a player's bots alone, but with
+// a full log they take no new quests.
 bool CleanQuestLogAction::Execute(Event /*event*/)
 {
     // Never for the character that the player plays.
     if (GetMaster() == bot || (botAI->HasGameClientMaster() && !sPlayerbotAIConfig.DropObsoleteQuests))
+    {
         return false;
+    }
 
     NewRpgHelpers::CleanQuestLog(botAI);
     return true;

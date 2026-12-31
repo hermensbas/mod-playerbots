@@ -17,34 +17,48 @@ public:
     bool Visit(Item* item) override
     {
         if (bot->CanUseItem(item->GetTemplate()) != EQUIP_ERR_OK)
+        {
             return true;
+        }
 
         ItemTemplate const* proto = item->GetTemplate();
 
         if (proto->Class != ITEM_CLASS_CONSUMABLE)
+        {
             return true;
+        }
 
         if (proto->SubClass != ITEM_SUBCLASS_ELIXIR && proto->SubClass != ITEM_SUBCLASS_FLASK &&
             proto->SubClass != ITEM_SUBCLASS_SCROLL && proto->SubClass != ITEM_SUBCLASS_FOOD &&
             proto->SubClass != ITEM_SUBCLASS_CONSUMABLE_OTHER && proto->SubClass != ITEM_SUBCLASS_ITEM_ENHANCEMENT)
+        {
             return true;
+        }
 
         for (uint8 i = 0; i < MAX_ITEM_PROTO_SPELLS; i++)
         {
             uint32 spellId = proto->Spells[i].SpellId;
             if (!spellId)
+            {
                 continue;
+            }
 
             if (bot->HasAura(spellId))
+            {
                 return true;
+            }
 
             Item* itemForSpell =
                 *GET_PLAYERBOT_AI(bot)->GetAiObjectContext()->GetValue<Item*>("item for spell", spellId);
             if (itemForSpell && itemForSpell->IsInWorld() && itemForSpell->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT))
+            {
                 return true;
+            }
 
             if (items.find(proto->SubClass) == items.end())
+            {
                 items[proto->SubClass] = std::vector<Item*>();
+            }
 
             items[proto->SubClass].push_back(item);
             break;
@@ -97,7 +111,9 @@ bool BuffAction::Execute(Event event)
         if (oldSubClass != subClass)
         {
             if (!items.empty())
+            {
                 TellHeader(subClass);
+            }
 
             oldSubClass = subClass;
         }

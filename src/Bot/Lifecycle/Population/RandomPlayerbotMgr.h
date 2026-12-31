@@ -65,7 +65,9 @@ struct BattlegroundInfo
         for (auto const& [instanceId, capacity] : bgInstanceCapacity)
         {
             if (std::find(bgPlayerInstances.begin(), bgPlayerInstances.end(), instanceId) != bgPlayerInstances.end())
+            {
                 slots += capacity;
+            }
             else if (botOnlyCounted < bgAutoJoinTarget)
             {
                 slots += capacity;
@@ -73,7 +75,9 @@ struct BattlegroundInfo
             }
             // a bot-only instance past the auto-join target only counts the bots it already has
             else if (auto bots = bgInstanceBots.find(instanceId); bots != bgInstanceBots.end())
+            {
                 slots += bots->second[team];
+            }
         }
         return slots;
     }
@@ -216,7 +220,8 @@ private:
 
         BattlegroundData.clear();  // Clear here and here only.
 
-        // Cleanup on server start: orphaned pet data that's often left behind by bot pets that no longer exist in the DB
+        // Cleanup on server start: orphaned pet data that's often left behind by bot pets that no longer exist in the
+        // DB
         CharacterDatabase.Execute("DELETE FROM pet_aura WHERE guid NOT IN (SELECT id FROM character_pet)");
         CharacterDatabase.Execute("DELETE FROM pet_spell WHERE guid NOT IN (SELECT id FROM character_pet)");
         CharacterDatabase.Execute("DELETE FROM pet_spell_cooldown WHERE guid NOT IN (SELECT id FROM character_pet)");
@@ -317,10 +322,10 @@ private:
     uint32 playersLevel{0};
 
     // Account lists
-    std::vector<uint32> rndBotTypeAccounts;             // Accounts marked as RNDbot (type 1)
-    std::vector<uint32> addClassTypeAccounts;           // Accounts marked as AddClass (type 2)
+    std::vector<uint32> rndBotTypeAccounts;    // Accounts marked as RNDbot (type 1)
+    std::vector<uint32> addClassTypeAccounts;  // Accounts marked as AddClass (type 2)
 
-    //void ScaleBotActivity();      // Deprecated function
+    // void ScaleBotActivity();      // Deprecated function
     static inline uint32 NowSeconds() { return static_cast<uint32>(GameTime::GetGameTime().count()); }
 };
 

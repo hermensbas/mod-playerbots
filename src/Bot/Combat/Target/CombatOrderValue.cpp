@@ -22,7 +22,9 @@ Unit* CombatOrderValue::FindTarget(PlayerbotAI* botAI, bool isTank)
     Group const* group = order.member ? bot->GetGroup() : nullptr;
     Player* member = group && group->IsMember(order.member) ? ObjectAccessor::GetPlayer(*bot, order.member) : nullptr;
     if (!member || member == bot || !member->IsAlive() || !member->IsInCombat())
+    {
         return nullptr;
+    }
 
     if (!order.isToProtect)
     {
@@ -41,7 +43,9 @@ Unit* CombatOrderValue::FindTarget(PlayerbotAI* botAI, bool isTank)
         Unit* attacker = botAI->GetUnit(guid);
         if (!attacker || !attacker->IsAlive() || attacker->GetVictim() != member ||
             AttackersValue::IsCrowdControlled(attacker))
+        {
             continue;
+        }
 
         float const score = isTank ? attacker->GetThreatMgr().GetThreat(bot) : float(attacker->GetHealth());
         if (!best || score < bestScore)

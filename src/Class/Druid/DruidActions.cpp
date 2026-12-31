@@ -17,31 +17,36 @@ constexpr uint32 SPELL_ECLIPSE_LUNAR = 48518;
 
 namespace
 {
-    bool PrepareThornsTarget(PlayerbotAI* botAI, Unit* target)
+bool PrepareThornsTarget(PlayerbotAI* botAI, Unit* target)
+{
+    if (!target)
     {
-        if (!target)
-            return false;
+        return false;
+    }
 
-        Aura* existingThorns = botAI->GetAura("thorns", target, true);
-        if (!existingThorns)
-            return true;
-
-        target->RemoveOwnedAura(existingThorns, AURA_REMOVE_BY_CANCEL);
+    Aura* existingThorns = botAI->GetAura("thorns", target, true);
+    if (!existingThorns)
+    {
         return true;
     }
+
+    target->RemoveOwnedAura(existingThorns, AURA_REMOVE_BY_CANCEL);
+    return true;
+}
 }
 
 std::vector<NextAction> CastAbolishPoisonOnPartyAction::getAlternatives()
 {
-    return NextAction::merge({ NextAction("cure poison on party") },
-                             CastSpellAction::getPrerequisites());
+    return NextAction::merge({NextAction("cure poison on party")}, CastSpellAction::getPrerequisites());
 }
 
 bool CastLifebloomOnMainTankAction::isUseful()
 {
     Unit* target = GetTarget();
     if (!target || !target->IsAlive() || !CastSpellAction::isUseful())
+    {
         return false;
+    }
 
     Aura* lifebloom = botAI->GetAura("lifebloom", target, true, true);
     return !lifebloom || lifebloom->GetStackAmount() < 3 || lifebloom->GetDuration() < 2000;
@@ -66,26 +71,40 @@ bool CastWrathAction::isUseful()
     // --- Update Solar Eclipse tracking ---
     // Wrath is selected during Solar Eclipse (eclipse trigger at 20.0f), so we reliably see it here.
     if (bot->HasAura(SPELL_ECLIPSE_SOLAR) && !solarTime)
+    {
         context->GetValue<time_t>("eclipse solar proc time")->Set(now);
+    }
     // Lunar procced — Solar fishing window is over, new cycle begins
     if (bot->HasAura(SPELL_ECLIPSE_LUNAR) && solarTime)
+    {
         context->GetValue<time_t>("eclipse solar proc time")->Set(0);
+    }
     // 30 s cooldown window expired
     if (solarTime && (now - solarTime) >= 30)
+    {
         context->GetValue<time_t>("eclipse solar proc time")->Set(0);
+    }
 
     // --- Update Lunar Eclipse tracking (belt-and-suspenders in case Starfire isn't evaluated) ---
     if (bot->HasAura(SPELL_ECLIPSE_LUNAR) && !lunarTime)
+    {
         context->GetValue<time_t>("eclipse lunar proc time")->Set(now);
+    }
     // Solar procced — Lunar fishing window is over
     if (bot->HasAura(SPELL_ECLIPSE_SOLAR) && lunarTime)
+    {
         context->GetValue<time_t>("eclipse lunar proc time")->Set(0);
+    }
     if (lunarTime && (now - lunarTime) >= 30)
+    {
         context->GetValue<time_t>("eclipse lunar proc time")->Set(0);
+    }
 
     // Block Wrath while in Lunar Eclipse / post-Lunar fishing window
     if (context->GetValue<time_t>("eclipse lunar proc time")->Get())
+    {
         return false;
+    }
 
     return CastSpellAction::isUseful();
 }
@@ -99,26 +118,40 @@ bool CastStarfireAction::isUseful()
     // --- Update Lunar Eclipse tracking ---
     // Starfire is selected during Lunar Eclipse (eclipse trigger at 20.0f), so we reliably see it here.
     if (bot->HasAura(SPELL_ECLIPSE_LUNAR) && !lunarTime)
+    {
         context->GetValue<time_t>("eclipse lunar proc time")->Set(now);
+    }
     // Solar procced — Lunar fishing window is over, new cycle begins
     if (bot->HasAura(SPELL_ECLIPSE_SOLAR) && lunarTime)
+    {
         context->GetValue<time_t>("eclipse lunar proc time")->Set(0);
+    }
     // 30 s cooldown window expired
     if (lunarTime && (now - lunarTime) >= 30)
+    {
         context->GetValue<time_t>("eclipse lunar proc time")->Set(0);
+    }
 
     // --- Update Solar Eclipse tracking (belt-and-suspenders in case Wrath isn't evaluated) ---
     if (bot->HasAura(SPELL_ECLIPSE_SOLAR) && !solarTime)
+    {
         context->GetValue<time_t>("eclipse solar proc time")->Set(now);
+    }
     // Lunar procced — Solar fishing window is over
     if (bot->HasAura(SPELL_ECLIPSE_LUNAR) && solarTime)
+    {
         context->GetValue<time_t>("eclipse solar proc time")->Set(0);
+    }
     if (solarTime && (now - solarTime) >= 30)
+    {
         context->GetValue<time_t>("eclipse solar proc time")->Set(0);
+    }
 
     // Block Starfire while in Solar Eclipse / post-Solar fishing window
     if (context->GetValue<time_t>("eclipse solar proc time")->Get())
+    {
         return false;
+    }
 
     return CastSpellAction::isUseful();
 }
@@ -133,23 +166,30 @@ Value<Unit*>* CastHibernateCcAction::GetTargetValue()
     return bot->GetGroup() ? context->GetValue<Unit*>("rti cc target") : CastCrowdControlSpellAction::GetTargetValue();
 }
 
-Value<Unit*>* CastCycloneCcAction::GetTargetValue() { return context->GetValue<Unit*>("rti cc target"); }
+Value<Unit*>* CastCycloneCcAction::GetTargetValue()
+{
+    return context->GetValue<Unit*>("rti cc target");
+}
 
 bool CastTyphoonAction::isUseful()
 {
     if (!CastKnockbackSpellAction::isUseful())
+    {
         return false;
+    }
 
     bool facingTarget = AI_VALUE2(bool, "facing", "current target");
-    bool targetClose  = ServerFacade::instance().IsDistanceLessOrEqualThan(
-        AI_VALUE2(float, "distance", GetTargetName()), 15.f);
+    bool targetClose =
+        ServerFacade::instance().IsDistanceLessOrEqualThan(AI_VALUE2(float, "distance", GetTargetName()), 15.f);
     return facingTarget && targetClose;
 }
 
 bool CastStarfallAction::isUseful()
 {
     if (!CastSpellAction::isUseful())
+    {
         return false;
+    }
 
     // Avoid breaking CC
     WorldLocation aoePos = *context->GetValue<WorldLocation>("aoe position");
@@ -158,7 +198,9 @@ bool CastStarfallAction::isUseful()
     {
         float dist2d = ServerFacade::instance().GetDistance2d(ccTarget, aoePos.GetPositionX(), aoePos.GetPositionY());
         if (ServerFacade::instance().IsDistanceLessOrEqualThan(dist2d, sPlayerbotAIConfig.AoeRadius * 2.0f))
+        {
             return false;
+        }
     }
 
     // Suppress if any unengaged hostile unit is within 40 yards — Starfall's 36-yard radius would pull them.
@@ -169,19 +211,29 @@ bool CastStarfallAction::isUseful()
         Unit* unit = botAI->GetUnit(guid);
         // Standard null/world-state guard before touching the unit.
         if (!unit || !unit->IsAlive() || !unit->IsInWorld())
+        {
             continue;
+        }
         // Already our target — its in-combat flag covers it.
         if (unit == currentTarget)
+        {
             continue;
+        }
         // Safety net for any hostile-faction trigger creature that carries NON_ATTACKABLE flags.
         if (!bot->IsValidAttackTarget(unit))
+        {
             continue;
+        }
         // Outside Starfall's actual radius; no pull risk.
         if (ServerFacade::instance().GetDistance2d(bot, unit) > 40.0f)
+        {
             continue;
+        }
         // Unengaged mob within range — casting would pull it.
         if (!unit->IsInCombat())
+        {
             return false;
+        }
     }
 
     return true;
@@ -189,14 +241,12 @@ bool CastStarfallAction::isUseful()
 
 std::vector<NextAction> CastReviveAction::getPrerequisites()
 {
-    return NextAction::merge({ NextAction("caster form") },
-                             ResurrectPartyMemberAction::getPrerequisites());
+    return NextAction::merge({NextAction("caster form")}, ResurrectPartyMemberAction::getPrerequisites());
 }
 
 std::vector<NextAction> CastRebirthAction::getPrerequisites()
 {
-    return NextAction::merge({ NextAction("caster form") },
-                             ResurrectPartyMemberAction::getPrerequisites());
+    return NextAction::merge({NextAction("caster form")}, ResurrectPartyMemberAction::getPrerequisites());
 }
 
 bool CastRebirthAction::isUseful()
@@ -214,10 +264,14 @@ bool CastInnervateOnHealerAction::isPossible()
 {
     Unit* target = GetTarget();
     if (!target || !target->IsInWorld() || SpellTargetsValue::HasOrder(botAI, "boost target"))
+    {
         return false;
+    }
 
     if (botAI->HasAura("innervate", target))
+    {
         return false;
+    }
 
     uint32 spellId = AI_VALUE2(uint32, "spell id", "innervate");
     return spellId && !bot->GetSpellHistory()->HasCooldown(spellId);
@@ -225,7 +279,7 @@ bool CastInnervateOnHealerAction::isPossible()
 
 std::vector<NextAction> CastInnervateOnHealerAction::getPrerequisites()
 {
-    return { NextAction("caster form") };
+    return {NextAction("caster form")};
 }
 
 // --- Blanket HoT actions ---
@@ -234,46 +288,66 @@ ObjectGuid BlanketHotTargetValue::Calculate()
 {
     Group* group = bot->GetGroup();
     if (!group)
+    {
         return ObjectGuid::Empty;
+    }
 
     auto eligible = [&](Player* member) -> bool
     {
-        return botAI->IsSafe(member) && member->IsAlive() &&
-               !member->IsGameMaster() &&
+        return botAI->IsSafe(member) && member->IsAlive() && !member->IsGameMaster() &&
                bot->GetDistance2d(member) <= sPlayerbotAIConfig.SpellDistance &&
-               !botAI->HasAura(qualifier, member, false, true) &&
-               bot->IsWithinLOSInMap(member);
+               !botAI->HasAura(qualifier, member, false, true) && bot->IsWithinLOSInMap(member);
     };
 
-    Player* firstMelee  = nullptr;
+    Player* firstMelee = nullptr;
     Player* firstRanged = nullptr;
 
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
         if (!eligible(member))
+        {
             continue;
+        }
 
         if (PlayerbotAI::IsTank(member))
+        {
             return member->GetGUID();
+        }
         else if (!firstMelee && PlayerbotAI::IsMelee(member) && !PlayerbotAI::IsTank(member))
+        {
             firstMelee = member;
+        }
         else if (!firstRanged && PlayerbotAI::IsRanged(member))
+        {
             firstRanged = member;
+        }
 
         if (firstMelee && firstRanged)
+        {
             break;
+        }
     }
 
     if (firstMelee)
+    {
         return firstMelee->GetGUID();
+    }
 
     if (firstRanged)
+    {
         return firstRanged->GetGUID();
+    }
 
     return ObjectGuid::Empty;
 }
 
-Unit* CastBlanketHotAction::GetTarget() { return botAI->GetUnit(AI_VALUE2(ObjectGuid, "blanket hot target", spell)); }
+Unit* CastBlanketHotAction::GetTarget()
+{
+    return botAI->GetUnit(AI_VALUE2(ObjectGuid, "blanket hot target", spell));
+}
 
-bool CastBlanketHotAction::isUseful() { return GetTarget() != nullptr; }
+bool CastBlanketHotAction::isUseful()
+{
+    return GetTarget() != nullptr;
+}

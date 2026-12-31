@@ -27,12 +27,18 @@ std::vector<Player*> SpellTargetsValue::GetNear(PlayerbotAI* botAI, std::string 
     Group const* group = members.empty() ? nullptr : bot->GetGroup();
     std::vector<Player*> found;
     if (!group)
+    {
         return found;
+    }
 
     for (ObjectGuid const guid : members)
+    {
         if (Player* member = group->IsMember(guid) ? ObjectAccessor::GetPlayer(*bot, guid) : nullptr;
             member && bot->IsWithinDistInMap(member, sPlayerbotAIConfig.SpellDistance))
+        {
             found.push_back(member);
+        }
+    }
 
     return found;
 }

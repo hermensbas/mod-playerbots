@@ -85,8 +85,8 @@ public:
     // Whether the auction house of the bot has not enough of this item yet, and nobody sells it for much less.
     // `justNow`: how many the bot put up since the list was made.
     [[nodiscard]] bool HasRoomFor(Player const* bot, ItemTemplate const* proto, uint32 justNow = 0);
-    // All auctions of a house, in any thread. Each question makes a new list when the last one is older than a minute, so
-    // the first bot after a quiet time gets an old one. Nothing before the first question.
+    // All auctions of a house, in any thread. Each question makes a new list when the last one is older than a minute,
+    // so the first bot after a quiet time gets an old one. Nothing before the first question.
     [[nodiscard]] AuctionOffersPtr GetOffers(AuctionHouseId house);
 
 private:

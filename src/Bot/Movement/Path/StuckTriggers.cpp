@@ -69,11 +69,15 @@ bool IsOutsideNavMesh(Player* bot)
 {
     GridCoord const grid = WorldPosition(bot).getGridCoord();
     if (grid.x_coord >= MAX_NUMBER_OF_GRIDS || grid.y_coord >= MAX_NUMBER_OF_GRIDS)
+    {
         return true;
+    }
 
     dtNavMesh const* navMesh = bot->GetMap()->GetMapCollisionData().GetMMapData().GetNavMesh();
     if (!navMesh)
+    {
         return false;
+    }
 
     float const point[VERTEX_SIZE] = {bot->GetPositionY(), bot->GetPositionZ(), bot->GetPositionX()};
     int tileX = -1;
@@ -90,19 +94,28 @@ bool MovedLessThanStuckDistance(AiObjectContext* context, uint32 seconds)
 }
 }  // namespace
 
-bool StuckRearmTrigger::IsActive() { return !botAI->WasFreedWithin(getName(), STUCK_REARM_TIME) && IsStuck(); }
+bool StuckRearmTrigger::IsActive()
+{
+    return !botAI->WasFreedWithin(getName(), STUCK_REARM_TIME) && IsStuck();
+}
 
 bool MoveStuckTrigger::IsStuck()
 {
     if (HasPlayerLeader(botAI) || !botAI->AllowActivity(ALL_ACTIVITY))
+    {
         return false;
+    }
 
     if (AI_VALUE2(uint32, "time since last change", "progress") < MOVE_STUCK_PROGRESS_TIME)
+    {
         return false;
+    }
 
     // The wait at a dock has its own time limit.
     if (AI_VALUE(LastMovement&, "last movement").IsWaitingForTransport())
+    {
         return false;
+    }
 
     return AI_VALUE2(uint32, "time since last change", "current position") > MOVE_STUCK_TIME ||
            MovedLessThanStuckDistance(context, MOVE_STUCK_DISTANCE_TIME);
@@ -111,24 +124,35 @@ bool MoveStuckTrigger::IsStuck()
 bool MoveLongStuckTrigger::IsStuck()
 {
     if (HasPlayerLeader(botAI) || !botAI->AllowActivity(ALL_ACTIVITY))
+    {
         return false;
+    }
 
     // A taxi flies over places without a navmesh.
     if (bot->IsInFlight())
+    {
         return false;
+    }
 
     // So does a bot on its own mount, for example over the void of Outland. In the air it can only be stuck by time.
     if (!botAI->IsAirborne() && IsOutsideNavMesh(bot))
+    {
         return true;
+    }
 
     if (AI_VALUE2(uint32, "time since last change", "progress") < MOVE_LONG_STUCK_PROGRESS_TIME)
+    {
         return false;
+    }
 
     return AI_VALUE2(uint32, "time since last change", "current position") > MOVE_LONG_STUCK_TIME ||
            MovedLessThanStuckDistance(context, MOVE_LONG_STUCK_DISTANCE_TIME);
 }
 
-bool CombatStuckTrigger::IsStuck() { return CanBeCombatStuck(botAI) && IsCombatStuckFor(context, COMBAT_STUCK_TIME); }
+bool CombatStuckTrigger::IsStuck()
+{
+    return CanBeCombatStuck(botAI) && IsCombatStuckFor(context, COMBAT_STUCK_TIME);
+}
 
 bool CombatLongStuckTrigger::IsStuck()
 {
@@ -146,7 +170,9 @@ bool CombatStandoffTrigger::IsActive()
 
     time_t const now = std::time(nullptr);
     if (!_standsSince)
+    {
         _standsSince = now;
+    }
 
     return now - _standsSince >= STANDOFF_TIME && AI_VALUE(uint32, "combat health age") >= STANDOFF_TIME;
 }
@@ -154,7 +180,9 @@ bool CombatStandoffTrigger::IsActive()
 bool LeaderIsAfkTrigger::IsActive()
 {
     if (!bot->GetGroup() || botAI->HasGameClientMaster())
+    {
         return false;
+    }
 
     Player* leader = botAI->GetGroupLeader();
     return leader && leader->isAFK();

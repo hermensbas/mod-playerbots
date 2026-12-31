@@ -27,39 +27,43 @@ constexpr int32 PESTILENCE_REFRESH_TIME = 3 * IN_MILLISECONDS;
 
 std::vector<NextAction> CastUnholyMeleeSpellAction::getPrerequisites()
 {
-    return NextAction::merge({ NextAction("unholy presence") },
-                             CastMeleeSpellAction::getPrerequisites());
+    return NextAction::merge({NextAction("unholy presence")}, CastMeleeSpellAction::getPrerequisites());
 }
 
 std::vector<NextAction> CastFrostMeleeSpellAction::getPrerequisites()
 {
-    return NextAction::merge({ NextAction("frost presence") },
-                             CastMeleeSpellAction::getPrerequisites());
+    return NextAction::merge({NextAction("frost presence")}, CastMeleeSpellAction::getPrerequisites());
 }
 
 std::vector<NextAction> CastBloodMeleeSpellAction::getPrerequisites()
 {
-    return NextAction::merge({ NextAction("blood presence") },
-                             CastMeleeSpellAction::getPrerequisites());
+    return NextAction::merge({NextAction("blood presence")}, CastMeleeSpellAction::getPrerequisites());
 }
 
-bool CastRaiseDeadAction::isUseful() { return !bot->GetGuardianPet() && CastBuffSpellAction::isUseful(); }
+bool CastRaiseDeadAction::isUseful()
+{
+    return !bot->GetGuardianPet() && CastBuffSpellAction::isUseful();
+}
 
 // The core takes the turn also when there is no corpse to explode. The same rules as CorpseExplosionCheck there.
 bool CastCorpseExplosionAction::isUseful()
 {
     Unit* target = GetTarget();
     if (!target || !CastMeleeSpellAction::isUseful())
+    {
         return false;
+    }
 
     constexpr float BLAST_RANGE = 10.0f;
-    return std::ranges::any_of(AI_VALUE(GuidVector, "nearest corpses"), [&](ObjectGuid const& guid)
-    {
-        Unit* corpse = botAI->GetUnit(guid);
-        return corpse && corpse->isDead() && corpse->IsWithinDistInMap(target, BLAST_RANGE) &&
-               !(corpse->GetCreatureTypeMask() & CREATURE_TYPEMASK_MECHANICAL_OR_ELEMENTAL) &&
-               corpse->GetDisplayId() == corpse->GetNativeDisplayId();
-    });
+    return std::ranges::any_of(
+        AI_VALUE(GuidVector, "nearest corpses"),
+        [&](ObjectGuid const& guid)
+        {
+            Unit* corpse = botAI->GetUnit(guid);
+            return corpse && corpse->isDead() && corpse->IsWithinDistInMap(target, BLAST_RANGE) &&
+                   !(corpse->GetCreatureTypeMask() & CREATURE_TYPEMASK_MECHANICAL_OR_ELEMENTAL) &&
+                   corpse->GetDisplayId() == corpse->GetNativeDisplayId();
+        });
 }
 
 // From the original mod-playerbots: the best of those whose damage is physical. Without a group the bot itself.
@@ -77,7 +81,9 @@ Unit* CastHysteriaAction::FindTarget(PlayerbotAI* botAI)
 
     Group* group = bot->GetGroup();
     if (!group)
+    {
         return canTakeIt(bot) ? bot : nullptr;
+    }
 
     // Nearly all damage of these classes is physical. A death knight, paladin or shaman comes after them.
     auto const isPhysicalClass = [](Player* player)
@@ -94,7 +100,9 @@ Unit* CastHysteriaAction::FindTarget(PlayerbotAI* botAI)
         if (!botAI->IsSafe(member) || member == bot || !canTakeIt(member) ||
             bot->GetDistance(member) > sPlayerbotAIConfig.SpellDistance || !PlayerbotAI::IsDps(member) ||
             PlayerbotAI::IsTank(member) || PlayerbotAI::IsCaster(member) || !bot->IsWithinLOSInMap(member))
+        {
             continue;
+        }
 
         std::pair<bool, float> const score = {
             isPhysicalClass(member),
@@ -120,16 +128,22 @@ bool CastPestilenceAction::isUseful()
 {
     Unit* target = GetTarget();
     if (!target || !CastSpellAction::isUseful())
+    {
         return false;
+    }
 
     Aura* const fever = botAI->GetAura("frost fever", target, true, true);
     Aura* const plague = botAI->GetAura("blood plague", target, true, true);
     if (!fever && !plague)
+    {
         return false;
+    }
 
     if (bot->HasAura(GLYPH_OF_DISEASE) && ((fever && fever->GetDuration() <= PESTILENCE_REFRESH_TIME) ||
                                            (plague && plague->GetDuration() <= PESTILENCE_REFRESH_TIME)))
+    {
         return true;
+    }
 
     for (ObjectGuid const& guid : AI_VALUE(GuidVector, "attackers"))
     {
@@ -137,7 +151,9 @@ bool CastPestilenceAction::isUseful()
         if (unit && unit != target && unit->IsAlive() && target->IsWithinDistInMap(unit, PESTILENCE_RADIUS) &&
             ((fever && !botAI->HasAura("frost fever", unit, false, true)) ||
              (plague && !botAI->HasAura("blood plague", unit, false, true))))
+        {
             return true;
+        }
     }
 
     return false;
@@ -151,7 +167,9 @@ Unit* CastRaiseAllyAction::FindTarget(PlayerbotAI* botAI)
     Player* bot = botAI->GetBot();
     Group* group = bot->GetGroup();
     if (!group || bot->InBattleground())
+    {
         return nullptr;
+    }
 
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
@@ -161,7 +179,9 @@ Unit* CastRaiseAllyAction::FindTarget(PlayerbotAI* botAI)
             !member->HasPlayerFlag(PLAYER_FLAGS_GHOST) && !member->HasAura(SPELL_RAISE_ALLY_GHOUL) &&
             !member->isResurrectRequested() && !member->GetUInt32Value(PLAYER_SELF_RES_SPELL) &&
             bot->IsWithinDistInMap(member, RANGE) && bot->IsWithinLOSInMap(member))
+        {
             return member;
+        }
     }
 
     return nullptr;
@@ -171,7 +191,9 @@ bool CastRaiseAllyAction::Execute(Event /*event*/)
 {
     Unit* target = GetTarget();
     if (!target || !botAI->CastSpell(spell, target))
+    {
         return false;
+    }
 
     LOG_DEBUG("playerbots", "[ClassSpell] {} (level {}) raises {} as a ghoul", bot->GetName(), bot->GetLevel(),
               target->GetName());
@@ -188,4 +210,7 @@ bool CastDeathAndDecayAction::IsWorthTheRunes(PlayerbotAI* botAI)
            ((bot->GetGroup() && !bot->InBattleground()) || AI_VALUE(uint8, "attacker count") >= 2);
 }
 
-bool CastDeathAndDecayAction::isUseful() { return CastSpellAction::isUseful() && IsWorthTheRunes(botAI); }
+bool CastDeathAndDecayAction::isUseful()
+{
+    return CastSpellAction::isUseful() && IsWorthTheRunes(botAI);
+}

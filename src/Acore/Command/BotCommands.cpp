@@ -48,7 +48,9 @@ public:
     ~BotInitGuard()
     {
         if (active)
+        {
             botsBeingInitialized.erase(guid);
+        }
     }
 
     bool IsLocked() const { return !active; }
@@ -76,21 +78,27 @@ std::string const PlayerbotHolder::ProcessBotCommand(std::string const cmd, Obje
                                                      bool admin, uint32 masterAccountId, uint32)
 {
     if (!sPlayerbotAIConfig.Enabled || guid.IsEmpty())
+    {
         return "bot system is disabled";
+    }
 
-    //bool isRandomBot = sRandomPlayerbotMgr.IsRandomBot(guid.GetCounter()); //not used, line marked for removal.
-    //bool isRandomAccount = sPlayerbotAIConfig.IsInRandomAccountList(botAccount); //not used, shadowed, line marked for removal.
-    //bool isMasterAccount = (masterAccountId == botAccount); //not used, line marked for removal.
+    // bool isRandomBot = sRandomPlayerbotMgr.IsRandomBot(guid.GetCounter()); //not used, line marked for removal.
+    // bool isRandomAccount = sPlayerbotAIConfig.IsInRandomAccountList(botAccount); //not used, shadowed, line marked
+    // for removal. bool isMasterAccount = (masterAccountId == botAccount); //not used, line marked for removal.
 
     if (cmd == "add" || cmd == "addaccount" || cmd == "login")
     {
         // A character that lives on its own comes to its player.
         if (sCharacterCache->GetCharacterAccountIdByGuid(guid) == masterAccountId &&
             sRandomPlayerbotMgr.IsFreeAlt(ObjectAccessor::FindConnectedPlayer(guid)))
+        {
             sRandomPlayerbotMgr.LogoutPlayerBot(guid);
+        }
 
         if (ObjectAccessor::FindConnectedPlayer(guid))
+        {
             return "player already logged in";
+        }
 
         // For addaccount command, verify it's an account name
         if (cmd == "addaccount")
@@ -115,14 +123,18 @@ std::string const PlayerbotHolder::ProcessBotCommand(std::string const cmd, Obje
     else if (cmd == "remove" || cmd == "logout" || cmd == "rm")
     {
         if (!ObjectAccessor::FindPlayer(guid))
+        {
             return "player is offline";
+        }
 
         // As in cmangos: an admin can send away every random bot, for example one that hangs.
         if (!GetPlayerBot(guid))
         {
             Player* bot = sRandomPlayerbotMgr.GetPlayerBot(guid);
             if (!bot || !admin)
+            {
                 return "not your bot";
+            }
 
             sRandomPlayerbotMgr.LogoutPlayerBot(guid);
             return "ok";
@@ -137,10 +149,14 @@ std::string const PlayerbotHolder::ProcessBotCommand(std::string const cmd, Obje
     {
         uint32 const accountId = sCharacterCache->GetCharacterAccountIdByGuid(guid);
         if (!sPlayerbotAIConfig.AlwaysOnlineAlts)
+        {
             return "this server does not allow it (Playerbots.AlwaysOnlineAlts)";
+        }
 
         if (sPlayerbotAIConfig.IsInRandomAccountList(accountId) || (!admin && accountId != masterAccountId))
+        {
             return "only for a character of your own account";
+        }
 
         return sRandomPlayerbotMgr.ChangeFreeAlt(guid) ? "lives on as a bot while you are away"
                                                        : "no longer lives on while you are away";
@@ -150,10 +166,14 @@ std::string const PlayerbotHolder::ProcessBotCommand(std::string const cmd, Obje
     // {
     Player* bot = GetPlayerBot(guid);
     if (!bot)
+    {
         bot = sRandomPlayerbotMgr.GetPlayerBot(guid);
+    }
 
     if (!bot)
+    {
         return "bot not found";
+    }
 
     bool addClassBot = sRandomPlayerbotMgr.IsAddclassBot(guid.GetCounter());
 
@@ -161,7 +181,9 @@ std::string const PlayerbotHolder::ProcessBotCommand(std::string const cmd, Obje
     {
         // Only for the own ones: the list of the random bots has those of other players too.
         if (!(cmd == "refresh=raid" && sPlayerbotAIConfig.ResetInstanceIdForAltBots && GetPlayerBot(guid)))
+        {
             return "ERROR: You can only use this command on addclass bots.";
+        }
     }
 
     if (!admin)
@@ -227,17 +249,23 @@ std::string const PlayerbotHolder::ProcessBotCommand(std::string const cmd, Obje
                                         sPlayerbotAIConfig.AutoInitEquipLevelLimitRatio;
                 // work around: distinguish from 0 if no gear
                 if (mixedGearScore == 0)
+                {
                     mixedGearScore = 1;
+                }
                 PlayerbotFactory factory(bot, master->GetLevel(), ITEM_QUALITY_LEGENDARY, mixedGearScore);
                 factory.Randomize(false);
-                return "ok, gear score limit: " + std::to_string(mixedGearScore / PlayerbotAI::GetItemScoreMultiplier(ItemQualities(ITEM_QUALITY_EPIC))) +
+                return "ok, gear score limit: " +
+                       std::to_string(mixedGearScore /
+                                      PlayerbotAI::GetItemScoreMultiplier(ItemQualities(ITEM_QUALITY_EPIC))) +
                        "(for epic)";
             }
             else if (cmd.starts_with(INIT))
             {
                 Optional<uint32> const gs = Acore::StringTo<uint32>(std::string_view(cmd).substr(INIT.size()));
                 if (!gs)
+                {
                     return "ERROR: use init=auto, white, green, blue, epic, legendary or a number";
+                }
 
                 PlayerbotFactory factory(bot, master->GetLevel(), ITEM_QUALITY_LEGENDARY, *gs);
                 factory.Randomize(false);
@@ -286,13 +314,14 @@ std::string const PlayerbotHolder::ProcessBotCommand(std::string const cmd, Obje
 // Added for gender choice : Returns the gender of an offline character: 0 = male, 1 = female.
 static uint8 GetOfflinePlayerGender(ObjectGuid guid)
 {
-    QueryResult result = CharacterDatabase.Query(
-        "SELECT gender FROM characters WHERE guid = {}", guid.GetCounter());
+    QueryResult result = CharacterDatabase.Query("SELECT gender FROM characters WHERE guid = {}", guid.GetCounter());
 
     if (result)
-        return (*result)[0].Get<uint8>();       // 0 = male, 1 = female
+    {
+        return (*result)[0].Get<uint8>();  // 0 = male, 1 = female
+    }
 
-    return GENDER_MALE;                         // fallback value
+    return GENDER_MALE;  // fallback value
 }
 
 bool PlayerbotMgr::HandlePlayerbotMgrCommand(ChatHandler* handler, char const* args)
@@ -320,7 +349,9 @@ bool PlayerbotMgr::HandlePlayerbotMgrCommand(ChatHandler* handler, char const* a
 
     std::vector<std::string> messages = mgr->HandlePlayerbotCommand(args, player);
     if (messages.empty())
+    {
         return true;
+    }
 
     for (std::vector<std::string>::iterator i = messages.begin(); i != messages.end(); ++i)
     {
@@ -343,7 +374,7 @@ std::vector<std::string> PlayerbotHolder::HandlePlayerbotCommand(char const* arg
 
     char* cmd = strtok((char*)args, " ");
     char* charname = strtok(nullptr, " ");
-    char* genderArg = strtok(nullptr, " ");    // Added for gender choice [male|female|0|1] optionnel
+    char* genderArg = strtok(nullptr, " ");  // Added for gender choice [male|female|0|1] optionnel
 
     if (!cmd)
     {
@@ -491,11 +522,15 @@ std::vector<std::string> PlayerbotHolder::HandlePlayerbotCommand(char const* arg
             PlayerbotsMgr::instance().RemovePlayerbotAI(master);
 
             if (master->isTaxiCheater())
+            {
                 master->SetTaxiCheater(false);
+            }
         }
         // The bot can give this character levels, spells and equipment for free ("maintenance", "autogear").
         else if (master->GetSession()->GetSecurity() < SEC_ADMINISTRATOR)
+        {
             messages.push_back("Only an admin account can use this command.");
+        }
         else
         {
             messages.push_back("SelfBot is now active.");
@@ -506,10 +541,14 @@ std::vector<std::string> PlayerbotHolder::HandlePlayerbotCommand(char const* arg
             PlayerbotRepository::instance().Load(botAI);
 
             if (sPlayerbotAIConfig.ApplyInstanceStrategies)
+            {
                 botAI->ApplyInstanceStrategies(master->GetMapId());
+            }
 
             if (sPlayerbotAIConfig.RestrictHealerDPS)
+            {
                 botAI->EvaluateHealerDpsStrategy();
+            }
         }
 
         return messages;
@@ -581,22 +620,26 @@ std::vector<std::string> PlayerbotHolder::HandlePlayerbotCommand(char const* arg
             return messages;
         }
         //  Added for gender choice : Parsing gender
-        int8 gender = -1; // -1 = gender will be random
+        int8 gender = -1;  // -1 = gender will be random
         if (genderArg)
         {
             std::string g = genderArg;
             std::transform(g.begin(), g.end(), g.begin(), ::tolower);
 
             if (g == "male" || g == "0")
-                gender = GENDER_MALE; // 0
+            {
+                gender = GENDER_MALE;  // 0
+            }
             else if (g == "female" || g == "1")
-                gender = GENDER_FEMALE; // 1
+            {
+                gender = GENDER_FEMALE;  // 1
+            }
             else
             {
                 messages.push_back("Unknown gender : " + g + " (male/female/0/1)");
                 return messages;
             }
-        } //end
+        }  // end
 
         if (claz == 6 && master->GetLevel() < sWorld->getIntConfig(CONFIG_START_HEROIC_PLAYER_LEVEL))
         {
@@ -604,21 +647,30 @@ std::vector<std::string> PlayerbotHolder::HandlePlayerbotCommand(char const* arg
             return messages;
         }
         uint8 teamId = master->GetTeamId(true);
-        std::unordered_set<ObjectGuid> const& guidCache = sRandomPlayerbotMgr.addclassCache[RandomPlayerbotMgr::GetTeamClassIdx(teamId == TEAM_ALLIANCE, claz)];
+        std::unordered_set<ObjectGuid> const& guidCache =
+            sRandomPlayerbotMgr.addclassCache[RandomPlayerbotMgr::GetTeamClassIdx(teamId == TEAM_ALLIANCE, claz)];
         auto const pickFirstEligible = [&](auto const& pool) -> ObjectGuid
         {
             for (ObjectGuid const& guid : pool)
             {
                 // If the user requested a specific gender, skip any character that doesn't match.
                 if (gender != -1 && GetOfflinePlayerGender(guid) != gender)
+                {
                     continue;
+                }
                 if (botLoading.find(guid) != botLoading.end())
+                {
                     continue;
+                }
                 if (ObjectAccessor::FindConnectedPlayer(guid))
+                {
                     continue;
+                }
                 uint32 guildId = sCharacterCache->GetCharacterGuildIdByGuid(guid);
                 if (guildId && PlayerbotGuildMgr::instance().IsRealGuild(guildId))
+                {
                     continue;
+                }
                 return guid;
             }
             return ObjectGuid::Empty;
@@ -635,7 +687,9 @@ std::vector<std::string> PlayerbotHolder::HandlePlayerbotCommand(char const* arg
             picked = pickFirstEligible(candidates);
         }
         else
+        {
             picked = pickFirstEligible(guidCache);
+        }
 
         if (picked.IsEmpty())
         {
@@ -688,11 +742,15 @@ std::vector<std::string> PlayerbotHolder::HandlePlayerbotCommand(char const* arg
             ObjectGuid member = i->guid;
 
             if (member == master->GetGUID())
+            {
                 continue;
+            }
 
             std::string bot;
             if (sCharacterCache->GetCharacterNameByGuid(member, bot))
+            {
                 bots.insert(bot);
+            }
         }
     }
     else if (charnameStr == "!" && master && master->GetSession()->GetSecurity() > SEC_GAMEMASTER)
@@ -700,8 +758,12 @@ std::vector<std::string> PlayerbotHolder::HandlePlayerbotCommand(char const* arg
         for (PlayerBotMap::const_iterator i = GetPlayerBotsBegin(); i != GetPlayerBotsEnd(); ++i)
         {
             if (Player* bot = i->second)
+            {
                 if (bot->IsInWorld())
+                {
                     bots.insert(bot->GetName());
+                }
+            }
         }
     }
     else
@@ -715,8 +777,10 @@ std::vector<std::string> PlayerbotHolder::HandlePlayerbotCommand(char const* arg
                 // The name of an account, or of one of its characters.
                 uint32 accountId = GetAccountId(name);
                 if (!accountId && normalizePlayerName(bot))
-                    accountId = sCharacterCache->GetCharacterAccountIdByGuid(
-                        sCharacterCache->GetCharacterGuidByName(bot));
+                {
+                    accountId =
+                        sCharacterCache->GetCharacterAccountIdByGuid(sCharacterCache->GetCharacterGuidByName(bot));
+                }
 
                 if (!accountId)
                 {
@@ -735,14 +799,21 @@ std::vector<std::string> PlayerbotHolder::HandlePlayerbotCommand(char const* arg
 
                 if (QueryResult result =
                         CharacterDatabase.Query("SELECT name FROM characters WHERE account = {}", accountId))
+                {
                     do
+                    {
                         bots.insert((*result)[0].Get<std::string>());
-                    while (result->NextRow());
+                    } while (result->NextRow());
+                }
             }
             else if (normalizePlayerName(bot) && sCharacterCache->GetCharacterGuidByName(bot))
+            {
                 bots.insert(bot);
+            }
             else
+            {
                 messages.push_back("Character '" + name + "' not found");
+            }
         }
     }
 
@@ -761,8 +832,7 @@ std::vector<std::string> PlayerbotHolder::HandlePlayerbotCommand(char const* arg
         // "always" is also for the character that the player plays now.
         else if (master && (member != master->GetGUID() || cmdStr == "always"))
         {
-            out << ProcessBotCommand(cmdStr, member, master->GetGUID(),
-                                     master->CanBeGameMaster(),
+            out << ProcessBotCommand(cmdStr, member, master->GetGUID(), master->CanBeGameMaster(),
                                      master->GetSession()->GetAccountId(), master->GetGuildId());
         }
         else if (!master)
@@ -854,9 +924,13 @@ std::string const PlayerbotHolder::ListBots(Player* master)
     for (std::vector<std::string>::iterator i = names.begin(); i != names.end(); ++i)
     {
         if (first)
+        {
             first = false;
+        }
         else
+        {
             out << ", ";
+        }
 
         std::string const name = *i;
         out << online[name] << name << " " << classes[name];

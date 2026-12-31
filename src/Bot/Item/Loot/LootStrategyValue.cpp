@@ -74,12 +74,16 @@ public:
     static std::set<std::string> GetKinds(LootStrategy* strategy)
     {
         if (CustomLootStrategy* custom = dynamic_cast<CustomLootStrategy*>(strategy))
+        {
             return custom->_kinds;
+        }
 
         std::set<std::string> kinds(std::begin(KINDS), std::end(KINDS));
         // "normal" is the first one, and the others take more than that.
         if (typeid(*strategy) == typeid(NormalLootStrategy))
+        {
             kinds.erase("trash");
+        }
 
         return kinds;
     }
@@ -90,26 +94,38 @@ public:
         std::set<std::string> kinds;
         bool const isChange = current && (text.starts_with('+') || text.starts_with('-'));
         if (isChange)
+        {
             kinds = GetKinds(current);
+        }
 
         for (std::string kind : split(text, ','))
         {
             std::erase(kind, ' ');
             bool const isRemoved = isChange && kind.starts_with('-');
             if (isChange && (isRemoved || kind.starts_with('+')))
+            {
                 kind.erase(0, 1);
+            }
 
             if (std::ranges::find(KINDS, kind) == std::end(KINDS))
+            {
                 return nullptr;
+            }
 
             if (isRemoved)
+            {
                 kinds.erase(kind);
+            }
             else
+            {
                 kinds.insert(kind);
+            }
         }
 
         if (kinds.empty())
+        {
             return nullptr;
+        }
 
         // Bots on several maps can ask at the same time. There are not many mixes, and they stay.
         static std::mutex lock;
@@ -117,7 +133,9 @@ public:
         std::lock_guard<std::mutex> guard(lock);
         std::unique_ptr<CustomLootStrategy>& strategy = strategies[kinds];
         if (!strategy)
+        {
             strategy = std::make_unique<CustomLootStrategy>(kinds);
+        }
 
         return strategy.get();
     }
@@ -125,7 +143,9 @@ public:
     bool CanLoot(ItemTemplate const* proto, AiObjectContext* context) override
     {
         if (AI_VALUE(LootObject, "loot target").guid.IsItem())
+        {
             return true;
+        }
 
         ItemUsage const usage = AI_VALUE2(ItemUsage, "item usage", std::to_string(proto->ItemId));
         return usage == ITEM_USAGE_AMMO || usage == ITEM_USAGE_FORCE_NEED || usage == ITEM_USAGE_FORCE_GREED ||
@@ -136,7 +156,9 @@ public:
     {
         std::string name;
         for (std::string const& kind : _kinds)
+        {
             name += (name.empty() ? "" : ",") + kind;
+        }
 
         return name;
     }
@@ -196,13 +218,19 @@ LootStrategy* LootStrategyValue::all = new AllLootStrategy();
 LootStrategy* LootStrategyValue::instance(std::string const strategy)
 {
     if (strategy == "*" || strategy == "all")
+    {
         return all;
+    }
 
     if (strategy == "g" || strategy == "gray")
+    {
         return gray;
+    }
 
     if (strategy == "d" || strategy == "e" || strategy == "disenchant" || strategy == "enchant")
+    {
         return disenchant;
+    }
 
     LootStrategy* custom = CustomLootStrategy::Get(strategy);
     return custom ? custom : normal;
@@ -213,7 +241,10 @@ LootStrategy* LootStrategyValue::Change(LootStrategy* current, std::string const
     return CustomLootStrategy::Get(text, current);
 }
 
-std::string const LootStrategyValue::Save() { return value ? value->GetName() : "?"; }
+std::string const LootStrategyValue::Save()
+{
+    return value ? value->GetName() : "?";
+}
 
 bool LootStrategyValue::Load(std::string const text)
 {

@@ -14,8 +14,12 @@ bool BuyBackAction::Execute(Event event)
 {
     Creature* vendor = nullptr;
     for (ObjectGuid const& guid : AI_VALUE(GuidVector, "nearest npcs"))
+    {
         if (!vendor)
+        {
             vendor = bot->GetNPCIfCanInteractWith(guid, UNIT_NPC_FLAG_VENDOR);
+        }
+    }
 
     if (!vendor)
     {
@@ -26,10 +30,13 @@ bool BuyBackAction::Execute(Event event)
     ItemIds const itemIds = chat->parseItems(event.getParam());
     std::vector<std::pair<uint32, uint32>> found;  // time and slot
     for (uint32 slot = BUYBACK_SLOT_START; slot < BUYBACK_SLOT_END; ++slot)
+    {
         if (Item const* item = bot->GetItemFromBuyBackSlot(slot);
             item && (itemIds.empty() || itemIds.contains(item->GetEntry())))
-            found.push_back(
-                {bot->GetUInt32Value(PLAYER_FIELD_BUYBACK_TIMESTAMP_1 + slot - BUYBACK_SLOT_START), slot});
+        {
+            found.push_back({bot->GetUInt32Value(PLAYER_FIELD_BUYBACK_TIMESTAMP_1 + slot - BUYBACK_SLOT_START), slot});
+        }
+    }
 
     if (found.empty())
     {
@@ -40,7 +47,9 @@ bool BuyBackAction::Execute(Event event)
     // Without a name only the last one.
     std::ranges::sort(found, std::greater{});
     if (itemIds.empty())
+    {
         found.resize(1);
+    }
 
     bool hasBought = false;
     for (auto const& [time, slot] : found)
@@ -54,9 +63,13 @@ bool BuyBackAction::Execute(Event event)
         bool const isBack = !bot->GetItemFromBuyBackSlot(slot);
         hasBought = hasBought || isBack;
         if (isBack)
+        {
             botAI->TellMaster("I bought back " + link);
+        }
         else
+        {
             botAI->TellError("I cannot buy back " + link + ": no money or no room");
+        }
     }
 
     return hasBought;

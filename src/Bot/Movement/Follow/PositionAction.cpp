@@ -23,7 +23,9 @@ void TellPosition(PlayerbotAI* botAI, std::string const name, PositionInfo pos)
         out << " is set to " << x << "," << y;
     }
     else
+    {
         out << " is not set";
+    }
 
     botAI->TellMaster(out);
 }
@@ -32,11 +34,15 @@ bool PositionAction::Execute(Event event)
 {
     std::string const param = event.getParam();
     if (param.empty())
+    {
         return false;
+    }
 
     Player* master = GetMaster();
     if (!master)
+    {
         return false;
+    }
 
     PositionMap& posMap = context->GetValue<PositionMap&>("position")->Get();
     if (param == "?")
@@ -44,7 +50,9 @@ bool PositionAction::Execute(Event event)
         for (PositionMap::iterator i = posMap.begin(); i != posMap.end(); ++i)
         {
             if (i->second.isSet())
+            {
                 TellPosition(botAI, i->first, i->second);
+            }
         }
 
         return true;
@@ -119,7 +127,9 @@ bool MoveToPositionAction::Execute(Event /*event*/)
 
     // A guard comes back from anywhere on its map (cmangos).
     if (bot->GetExactDist2d(pos.x, pos.y) >= sPlayerbotAIConfig.ReactDistance)
+    {
         return pos.mapId == bot->GetMapId() && JourneyTo(WorldPosition(pos.mapId, pos.x, pos.y, pos.z));
+    }
 
     return MoveTo(bot->GetMapId(), pos.x, pos.y, pos.z, idle);
 }
@@ -136,16 +146,19 @@ bool MoveToPositionAction::isUseful()
 bool GuardAction::isUseful()
 {
     if (!MoveToPositionAction::isUseful())
+    {
         return false;
+    }
 
     Unit* target = botAI->GetState() == BOT_STATE_COMBAT ? AI_VALUE(Unit*, "current target") : nullptr;
     // An enemy that attacks the bot comes along.
     if (!target || target->GetVictim() == bot)
+    {
         return true;
+    }
 
     PositionInfo const place = AI_VALUE(PositionMap&, "position")["guard"];
-    return PlayerbotAI::IsRanged(bot) &&
-           target->GetExactDist2d(place.x, place.y) <= botAI->GetRange("spell");
+    return PlayerbotAI::IsRanged(bot) && target->GetExactDist2d(place.x, place.y) <= botAI->GetRange("spell");
 }
 
 bool SetReturnPositionAction::Execute(Event /*event*/)
@@ -163,7 +176,9 @@ bool SetReturnPositionAction::Execute(Event /*event*/)
         bot->UpdateAllowedPositionZ(x, y, z);
 
         if (!bot->IsWithinLOS(x, y, z))
+        {
             return false;
+        }
 
         randomPos.Set(x, y, z, bot->GetMapId());
         posMap["random"] = randomPos;

@@ -14,11 +14,15 @@ bool TellSpellAction::Execute(Event event)
     std::string const spell = event.getParam();
     uint32 spellId = AI_VALUE2(uint32, "spell id", spell);
     if (!spellId)
+    {
         return false;
+    }
 
     SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
     if (!spellInfo)
+    {
         return false;
+    }
 
     std::ostringstream out;
     out << chat->FormatSpell(spellInfo);

@@ -54,7 +54,9 @@ public:
         Player* player = target.GetConnectedPlayer();
         PlayerbotAI* botAI = player ? PlayerbotsMgr::instance().GetPlayerbotAI(player) : nullptr;
         if (!botAI)
+        {
             handler->SendErrorMessage("{} is not an online bot", target.GetName());
+        }
         return botAI;
     }
 
@@ -64,12 +66,15 @@ public:
     {
         PlayerbotAI* botAI = GetOnlineBotAI(handler, target);
         if (!botAI)
+        {
             return false;
+        }
 
         if (command.empty())
         {
-            handler->SendErrorMessage("Usage: .playerbots exec <bot> <command> (state-changing commands; "
-                                      "query replies go to the bot's master - use inspect)");
+            handler->SendErrorMessage(
+                "Usage: .playerbots exec <bot> <command> (state-changing commands; "
+                "query replies go to the bot's master - use inspect)");
             return false;
         }
 
@@ -83,12 +88,15 @@ public:
     {
         PlayerbotAI* botAI = GetOnlineBotAI(handler, target);
         if (!botAI)
+        {
             return false;
+        }
 
         if (command.empty())
         {
-            handler->SendErrorMessage("Usage: .playerbots inspect <bot> <query> (state, position, tpos, "
-                                      "movement, target, hp, strategy, action, values, budget)");
+            handler->SendErrorMessage(
+                "Usage: .playerbots inspect <bot> <query> (state, position, tpos, "
+                "movement, target, hp, strategy, action, values, budget)");
             return false;
         }
 
@@ -98,4 +106,7 @@ public:
     }
 };
 
-void AddPlayerbotsCommandscripts() { new playerbots_commandscript(); }
+void AddPlayerbotsCommandscripts()
+{
+    new playerbots_commandscript();
+}

@@ -10,7 +10,9 @@
 bool FindUsableItemVisitor::Visit(Item* item)
 {
     if (bot->CanUseItem(item->GetTemplate()) == EQUIP_ERR_OK)
+    {
         return FindItemVisitor::Visit(item);
+    }
 
     return true;
 }
@@ -18,7 +20,9 @@ bool FindUsableItemVisitor::Visit(Item* item)
 bool FindStartQuestItemVisitor::Visit(Item* item)
 {
     if (!item->GetTemplate()->StartQuest)
+    {
         return true;
+    }
 
     return FindUsableItemVisitor::Visit(item);
 }
@@ -32,12 +36,16 @@ bool FindPotionVisitor::Accept(ItemTemplate const* proto)
         {
             SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(proto->Spells[j].SpellId);
             if (!spellInfo)
+            {
                 return false;
+            }
 
             for (uint8 i = 0; i < 3; i++)
             {
                 if (spellInfo->Effects[i].Effect == effectId)
+                {
                     return true;
+                }
             }
         }
     }
@@ -51,12 +59,16 @@ bool FindMountVisitor::Accept(ItemTemplate const* proto)
     {
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(proto->Spells[j].SpellId);
         if (!spellInfo)
+        {
             return false;
+        }
 
         for (uint8 i = 0; i < 3; i++)
         {
             if (spellInfo->Effects[i].ApplyAuraName == SPELL_AURA_MOUNTED)
+            {
                 return true;
+            }
         }
     }
 
@@ -71,12 +83,16 @@ bool FindPetVisitor::Accept(ItemTemplate const* proto)
         {
             SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(proto->Spells[j].SpellId);
             if (!spellInfo)
+            {
                 return false;
+            }
 
             for (uint8 i = 0; i < 3; i++)
             {
                 if (spellInfo->Effects[i].Effect == SPELL_EFFECT_SUMMON_PET)
+                {
                     return true;
+                }
             }
         }
     }
@@ -92,11 +108,15 @@ FindItemUsageVisitor::FindItemUsageVisitor(Player* bot, ItemUsage usage) : usage
 bool FindItemUsageVisitor::Visit(Item* item)
 {
     if (!item->GetItemRandomPropertyId())
+    {
         return FindItemVisitor::Visit(item);
+    }
 
     std::string const key = Acore::StringFormat("{},{}", item->GetEntry(), item->GetItemRandomPropertyId());
     if (AI_VALUE2(ItemUsage, "item usage", key) == usage)
+    {
         GetResult().push_back(item);
+    }
 
     return true;
 }
@@ -104,7 +124,9 @@ bool FindItemUsageVisitor::Visit(Item* item)
 bool FindItemUsageVisitor::Accept(ItemTemplate const* proto)
 {
     if (AI_VALUE2(ItemUsage, "item usage", proto->ItemId) == usage)
+    {
         return true;
+    }
 
     return false;
 }

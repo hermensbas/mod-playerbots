@@ -60,8 +60,12 @@ bool ResetAiAction::Execute(Event event)
         }
 
         if (!bot->InBattleground() && (!master || GET_PLAYERBOT_AI(master)))
+        {
             if (Player* newMaster = botAI->FindNewMaster())
+            {
                 botAI->SetMaster(newMaster);
+            }
+        }
     }
 
     // From cmangos: with another leader, or without the group, the bot of a player keeps what its player told it. A
@@ -100,10 +104,14 @@ void ResetAiAction::ResetValues()
     RESET_AI_VALUE(std::string, "rti");
     RESET_AI_VALUE(std::string, "rti cc");
     for (char const* list : {"always loot list", "skip loot list", "skip object list", "skip spells list"})
+    {
         AI_VALUE(std::set<uint32>&, list).clear();
+    }
 
     for (char const* range : {"spell", "heal", "shoot", "flee", "follow", "loot"})
+    {
         SET_AI_VALUE2(float, "range", range, 0.0f);
+    }
 
     AI_VALUE(ItemOrders&, "item orders").clear();
     AI_VALUE(PositionMap&, "position").clear();

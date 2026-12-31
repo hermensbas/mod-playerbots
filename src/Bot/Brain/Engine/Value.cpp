@@ -104,11 +104,15 @@ std::string const ObjectGuidListCalculatedValue::Format()
 Unit* UnitCalculatedValue::Get()
 {
     if (!IsExpired())
+    {
         value = botAI->GetUnit(unitGuid);
+    }
     else
     {
         if (checkInterval >= 2)
+        {
             lastCheckTime = getMSTime();
+        }
         PerfMonitorOperation pmo(PERF_MON_VALUE, *this);
         Set(Calculate());
     }
@@ -122,7 +126,10 @@ void UnitCalculatedValue::Set(Unit* unit)
     unitGuid = unit ? unit->GetGUID() : ObjectGuid::Empty;
 }
 
-std::string const DisperseDistanceValue::Save() { return std::to_string(value); }
+std::string const DisperseDistanceValue::Save()
+{
+    return std::to_string(value);
+}
 
 bool DisperseDistanceValue::Load(std::string const text)
 {

@@ -51,12 +51,14 @@ bool PlayerbotCommands::HandlePerfMon(ChatHandler* handler, char const* args)
     sPerfMonitor.PrintStats(view);
     sPerfMonitor.DumpJson(view.perTick);
     if (handler->GetSession())
+    {
         for (std::string line : sPerfMonitor.GetMostCostly(view))
         {
             // The game reads this sign as the begin of a color or a link.
             std::replace(line.begin(), line.end(), '|', '/');
             handler->SendSysMessage(line);
         }
+    }
 
     SendLookInConsole(handler);
     return true;

@@ -34,7 +34,7 @@ class PlayerbotHolder : public PlayerbotAIBase
 {
 public:
     PlayerbotHolder();
-    virtual ~PlayerbotHolder(){};
+    virtual ~PlayerbotHolder() {};
 
     void AddPlayerBot(ObjectGuid guid, uint32 masterAccountId);
     bool IsAccountLinked(uint32 accountId, uint32 masterAccountId);
@@ -49,7 +49,7 @@ public:
     PlayerBotMap::const_iterator GetPlayerBotsBegin() const { return playerBots.begin(); }
     PlayerBotMap::const_iterator GetPlayerBotsEnd() const { return playerBots.end(); }
 
-    void UpdateAIInternal([[maybe_unused]] uint32 elapsed, [[maybe_unused]] bool minimal = false) override{};
+    void UpdateAIInternal([[maybe_unused]] uint32 elapsed, [[maybe_unused]] bool minimal = false) override {};
     void UpdateSessions();
     void HandleBotPackets(WorldSession* session);
     static void UpdatePendingLogins();  // world thread, once per tick
@@ -134,8 +134,8 @@ public:
         return instance;
     }
 
-    // As in cmangos, the AI and the manager stand on the object of the player and end with it. A list of them by GUID can
-    // differ from the objects of the core: for a moment two of them can have the same GUID.
+    // As in cmangos, the AI and the manager stand on the object of the player and end with it. A list of them by GUID
+    // can differ from the objects of the core: for a moment two of them can have the same GUID.
     void AddPlayerbotData(Player* player, bool isBotAI);
     void RemovePlayerbotAI(Player* player);
     void OnDestructPlayer(Player* player);

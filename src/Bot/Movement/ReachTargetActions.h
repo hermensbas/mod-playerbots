@@ -56,8 +56,8 @@ protected:
     float distance;
 };
 
-// The core lets a unit hit up to the size of both and 1.33 yards, or 5 yards when that is more. The bot must stop before
-// that, or it stands out of reach of a large creature.
+// The core lets a unit hit up to the size of both and 1.33 yards, or 5 yards when that is more. The bot must stop
+// before that, or it stands out of reach of a large creature.
 class ReachMeleeAction : public ReachTargetAction
 {
 public:

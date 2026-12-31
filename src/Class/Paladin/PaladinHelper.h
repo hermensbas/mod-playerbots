@@ -25,12 +25,16 @@ static constexpr uint32 HOLY_SHIELD_REFRESH_MS = 2000;
 inline bool HasHandFromCaster(Unit* target, Unit* caster, std::initializer_list<uint32> spellIds)
 {
     if (!target || !caster)
+    {
         return false;
+    }
 
     for (uint32 spellId : spellIds)
     {
         if (target->HasAura(spellId, caster->GetGUID()))
+        {
             return true;
+        }
     }
 
     return false;
@@ -38,15 +42,18 @@ inline bool HasHandFromCaster(Unit* target, Unit* caster, std::initializer_list<
 
 inline bool HasAnyPaladinHandFromCaster(Unit* target, Unit* caster)
 {
-    return HasHandFromCaster(target, caster,
-        { SPELL_HAND_OF_PROTECTION, SPELL_HAND_OF_SALVATION, SPELL_HAND_OF_FREEDOM, SPELL_HAND_OF_SACRIFICE });
+    return HasHandFromCaster(
+        target, caster,
+        {SPELL_HAND_OF_PROTECTION, SPELL_HAND_OF_SALVATION, SPELL_HAND_OF_FREEDOM, SPELL_HAND_OF_SACRIFICE});
 }
 
 /// After a change of the talents. The core does it only when a player switches between the two builds.
 inline void DropRighteousFury(Player* bot)
 {
     if (!PlayerbotAI::IsTank(bot, true))
+    {
         bot->RemoveAurasDueToSpell(SPELL_RIGHTEOUS_FURY);
+    }
 }
 }
 

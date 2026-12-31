@@ -28,13 +28,17 @@ constexpr float JUMP_DETOUR_MAX = 2.0f;
 bool JumpAction::isUseful()
 {
     if (!bot->IsInWorld() || !bot->IsAlive() || !bot->IsStandState() || !botAI->CanMove())
+    {
         return false;
+    }
 
     // In the air the bot is already on a jump, or on its way down.
     if (bot->IsOnParabolicSpline() || bot->IsFlying() || bot->Unit::IsFalling() || bot->GetTransport() ||
         bot->GetVehicle() || botAI->TouchesWater() || bot->IsNonMeleeSpellCast(false) || bot->GetLootGUID() ||
         AI_VALUE(WorldPosition, "fish spot"))
+    {
         return false;
+    }
 
     // The client of a player who lets its own character play would not know about the jump.
     return !IsSelfBot(bot);
@@ -45,11 +49,15 @@ JumpArc JumpAction::GetArc(float angle, float speed, bool isOnItsWay) const
     WorldPosition const start(bot);
     JumpArc const arc = JumpArc::Jump(bot, start, angle, speed, JUMP_DROP_MAX);
     if (arc.GetTime() < JUMP_TIME_MIN || arc.IsInLiquid())
+    {
         return {};
+    }
 
     WorldPosition const& landing = arc.GetLanding();
     if (!isOnItsWay)
+    {
         return GetWalkLength(landing, start) <= JUMP_WAY_BACK_MAX ? arc : JumpArc();
+    }
 
     // The jump of a bot on its way must lead on along that way.
     G3D::Vector3 const end = bot->movespline->FinalDestination();
@@ -57,7 +65,9 @@ JumpArc JumpAction::GetArc(float angle, float speed, bool isOnItsWay) const
     float const wayLeft = GetWalkLength(landing, goal);
     if (wayLeft == std::numeric_limits<float>::max() ||
         start.GetExactDist(&landing) + wayLeft > GetWalkLength(start, goal) + JUMP_DETOUR_MAX)
+    {
         return {};
+    }
 
     return arc;
 }
@@ -72,10 +82,12 @@ bool JumpAction::Execute(Event event)
     MotionMaster* motionMaster = bot->GetMotionMaster();
     MovementGeneratorType const movement = motionMaster->GetCurrentMovementGeneratorType();
     bool const isMoving = !bot->movespline->Finalized();
-    bool const canGoOn = movement == POINT_MOTION_TYPE || movement == FOLLOW_MOTION_TYPE ||
-                         movement == CHASE_MOTION_TYPE;
+    bool const canGoOn =
+        movement == POINT_MOTION_TYPE || movement == FOLLOW_MOTION_TYPE || movement == CHASE_MOTION_TYPE;
     if (isMoving && (!canGoOn || bot->HasUnitMovementFlag(MOVEMENTFLAG_BACKWARD)))
+    {
         return false;
+    }
 
     if (isRandom)
     {
@@ -98,16 +110,23 @@ bool JumpAction::Execute(Event event)
 
     // It still goes a little forward, and could end on a platform next to the bot that no way leads down from.
     if (isInPlace)
+    {
         arc = GetArc(angle, 0.0f, false);
+    }
 
     if (arc.IsEmpty())
+    {
         return false;
+    }
 
     WorldPosition const& landing = arc.GetLanding();
     LOG_DEBUG("playerbots", "[Jump] {} jumps {}{} at ({:.0f},{:.0f},{:.0f}) map {}, {:.1f} yards, {:.1f} down",
-              bot->GetName(), isInPlace ? "in place" : isBackward ? "back" : "forward", isMoving ? " on its way" : "",
-              bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), bot->GetMapId(),
-              bot->GetExactDist2d(&landing), bot->GetPositionZ() - landing.GetPositionZ());
+              bot->GetName(),
+              isInPlace    ? "in place"
+              : isBackward ? "back"
+                           : "forward",
+              isMoving ? " on its way" : "", bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
+              bot->GetMapId(), bot->GetExactDist2d(&landing), bot->GetPositionZ() - landing.GetPositionZ());
 
     // In cmangos the bot sends the packets of a player that jumps. A client shows those later than the moves of the
     // core: the bot stood still first, and it was put back after the landing.
@@ -126,8 +145,10 @@ bool JumpAction::Execute(Event event)
     // again: it would end with the jump.
     arc.Fly(bot, isBackward ? JumpArc::Facing::BACK : JumpArc::Facing::AHEAD);
     if (isMoving && !isBackward && movement == POINT_MOTION_TYPE)
+    {
         motionMaster->MovePoint(0, goal.x, goal.y, goal.z, isWalking ? FORCED_MOVEMENT_WALK : FORCED_MOVEMENT_RUN, 0.0f,
                                 0.0f, true, false);
+    }
 
     return true;
 }

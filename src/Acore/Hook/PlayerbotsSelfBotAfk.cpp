@@ -17,16 +17,22 @@ class PlayerbotsSelfBotAfkServerScript : public ServerScript
 {
 public:
     PlayerbotsSelfBotAfkServerScript()
-        : ServerScript("PlayerbotsSelfBotAfkServerScript", { SERVERHOOK_CAN_PACKET_RECEIVE }) {}
+        : ServerScript("PlayerbotsSelfBotAfkServerScript", {SERVERHOOK_CAN_PACKET_RECEIVE})
+    {
+    }
 
     bool CanPacketReceive(WorldSession* session, WorldPacket const& packet) override
     {
         if (packet.GetOpcode() != CMSG_LOGOUT_REQUEST)
+        {
             return true;
+        }
 
         Player* player = session ? session->GetPlayer() : nullptr;
         if (!player || !IsSelfBot(player) || !player->isAFK())
+        {
             return true;
+        }
 
         LOG_DEBUG("playerbots", "SelfBot {} stays in world: refused the AFK logout", player->GetName());
 

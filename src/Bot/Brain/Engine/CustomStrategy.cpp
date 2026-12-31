@@ -15,10 +15,14 @@ Optional<NextAction> toNextAction(std::string const action)
     std::vector<std::string> tokens = split(action, '!');
 
     if (tokens.size() == 2 && !tokens[0].empty())
+    {
         return NextAction(tokens[0], atof(tokens[1].c_str()));
+    }
 
     if (tokens.size() == 1 && !tokens[0].empty())
+    {
         return NextAction(tokens[0], ACTION_NORMAL);
+    }
 
     LOG_ERROR("playerbots", "Invalid action '{}'", action);
     return std::nullopt;
@@ -30,8 +34,12 @@ std::vector<NextAction> toNextActionArray(const std::string actions)
     std::vector<NextAction> res = {};
 
     for (std::string const& token : tokens)
+    {
         if (Optional<NextAction> const action = toNextAction(token))
+        {
             res.push_back(*action);
+        }
+    }
 
     return res;
 }
@@ -40,7 +48,9 @@ TriggerNode* toTriggerNode(std::string const actionLine)
 {
     std::vector<std::string> tokens = split(actionLine, '>');
     if (tokens.size() == 2)
+    {
         return new TriggerNode(tokens[0], toNextActionArray(tokens[1]));
+    }
 
     LOG_ERROR("playerbots", "Invalid action line {}", actionLine.c_str());
     return nullptr;
@@ -54,13 +64,17 @@ void CustomStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     {
         LoadActionLines((uint32)botAI->GetBot()->GetGUID().GetCounter());
         if (actionLines.empty())
+        {
             LoadActionLines(0);
+        }
     }
 
     for (std::vector<std::string>::iterator i = actionLines.begin(); i != actionLines.end(); ++i)
     {
         if (TriggerNode* tn = toTriggerNode(*i))
+        {
             triggers.push_back(tn);
+        }
     }
 }
 

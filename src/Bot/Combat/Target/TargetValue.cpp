@@ -19,13 +19,17 @@ GuidSet GatherStrategyTargetExclusions(PlayerbotAI* botAI, TargetValueExclusionT
 {
     GuidSet exclusions;
     if (!botAI || !botAI->HasTargetExclusions())
+    {
         return exclusions;
+    }
 
     for (auto const& strategyName : botAI->GetStrategies(BOT_STATE_COMBAT))
     {
         Strategy* strategy = botAI->GetStrategy(strategyName, BOT_STATE_COMBAT);
         if (!strategy)
+        {
             continue;
+        }
 
         strategy->AppendTargetExclusions(exclusions, type);
     }
@@ -43,17 +47,23 @@ bool HasEnoughAoeTargets(PlayerbotAI* botAI, Position const& center, float range
     for (ObjectGuid const guid : attackers)
     {
         if (isInRange(botAI->GetUnit(guid)))
+        {
             ++count;
+        }
     }
 
     if (count < minCount || !botAI->HasTargetExclusions())
+    {
         return count >= minCount;
+    }
 
     GuidSet const exclusions = GatherStrategyTargetExclusions(botAI, TargetValueExclusionType::Aoe);
     for (ObjectGuid const guid : attackers)
     {
         if (exclusions.find(guid) != exclusions.end() && isInRange(botAI->GetUnit(guid)))
+        {
             --count;
+        }
     }
 
     return count >= minCount;
@@ -62,19 +72,26 @@ bool HasEnoughAoeTargets(PlayerbotAI* botAI, Position const& center, float range
 bool IsSleeperNear(PlayerbotAI* botAI, Position const& center, float range)
 {
     if (botAI->GetBot()->GetMap()->IsRaid())
+    {
         return false;
+    }
 
     for (ObjectGuid const& guid : botAI->GetAiObjectContext()->GetValue<GuidVector>("possible targets")->Get())
     {
         Unit* unit = botAI->GetUnit(guid);
         if (unit && unit->GetDistance(center) <= range && unit->HasBreakableByDamageCrowdControlAura())
+        {
             return true;
+        }
     }
 
     return false;
 }
 
-Unit* FindTargetStrategy::GetResult() { return result; }
+Unit* FindTargetStrategy::GetResult()
+{
+    return result;
+}
 
 Unit* TargetValue::FindTarget(FindTargetStrategy* strategy, GuidSet const& exclusions)
 {
@@ -83,7 +100,9 @@ Unit* TargetValue::FindTarget(FindTargetStrategy* strategy, GuidSet const& exclu
     {
         Unit* unit = botAI->GetUnit(guid);
         if (!unit || exclusions.find(guid) != exclusions.end())
+        {
             continue;
+        }
 
         ThreatManager& threatMgr = unit->GetThreatMgr();
         strategy->CheckAttacker(unit, &threatMgr);
@@ -102,27 +121,39 @@ bool FindNonCcTargetStrategy::IsCcTarget(Unit* attacker)
             Player* member = ObjectAccessor::FindPlayer(itr->guid);
             // The thread of another map uses the values of its bots at the same moment.
             if (!botAI->IsSafe(member) || !member->IsAlive())
+            {
                 continue;
+            }
 
             if (PlayerbotAI* botAI = GET_PLAYERBOT_AI(member))
             {
                 if (botAI->GetAiObjectContext()->GetValue<Unit*>("rti cc target")->Get() == attacker)
+                {
                     return true;
+                }
 
                 std::string const rti = botAI->GetAiObjectContext()->GetValue<std::string>("rti cc")->Get();
                 int32 index = RtiTargetValue::GetRtiIndex(rti);
                 if (index != -1)
                 {
                     if (ObjectGuid guid = group->GetTargetIcon(index))
+                    {
                         if (attacker->GetGUID() == guid)
+                        {
                             return true;
+                        }
+                    }
                 }
             }
         }
 
         if (ObjectGuid guid = group->GetTargetIcon(4))
+        {
             if (attacker->GetGUID() == guid)
+            {
                 return true;
+            }
+        }
     }
 
     return false;
@@ -153,7 +184,9 @@ WorldPosition LastLongMoveValue::Calculate()
 {
     LastMovement& lastMove = *context->GetValue<LastMovement&>("last movement");
     if (lastMove.lastPath.empty())
+    {
         return WorldPosition();
+    }
 
     return lastMove.lastPath.getBack();
 }
@@ -163,7 +196,10 @@ WorldPosition HomeBindValue::Calculate()
     return WorldPosition(bot->m_homebindMapId, bot->m_homebindX, bot->m_homebindY, bot->m_homebindZ, 0.f);
 }
 
-Unit* FindTargetValue::Calculate() { return FindThreatTarget(bot, qualifier); }
+Unit* FindTargetValue::Calculate()
+{
+    return FindThreatTarget(bot, qualifier);
+}
 
 void FindBossTargetStrategy::CheckAttacker(Unit* attacker, ThreatManager* /*threatManager*/)
 {

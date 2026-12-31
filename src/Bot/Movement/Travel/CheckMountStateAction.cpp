@@ -42,10 +42,14 @@ static bool IsOutdoorsAboveGround(Player const* bot)
     float ground = INVALID_HEIGHT;
     float const surface = bot->GetMapWaterOrGroundLevel(x, y, z, &ground);
     if (z >= surface)
+    {
         return true;
+    }
 
     if (surface > ground || surface > z + MAX_ROUNDING)
+    {
         return false;
+    }
 
     PositionFullTerrainStatus floor;
     bot->GetMap()->GetFullTerrainStatusForPosition(bot->GetPhaseMask(), x, y, surface, bot->GetCollisionHeight(),
@@ -62,14 +66,20 @@ MountData CollectMountData(Player const* bot)
         uint32 spellId = entry.first;
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
         if (!spellInfo || spellInfo->Effects[0].ApplyAuraName != SPELL_AURA_MOUNTED)
+        {
             continue;
+        }
 
         if (entry.second->State == PLAYERSPELL_REMOVED || !entry.second->Active || spellInfo->IsPassive())
+        {
             continue;
+        }
 
         // The core casts a known mount without checking Riding.
         if (PlayerbotSpellRepository::Instance().GetRequiredRidingSkill(spellInfo) > ridingSkill)
+        {
             continue;
+        }
 
         int32 effect1 = spellInfo->Effects[1].BasePoints;
         int32 effect2 = spellInfo->Effects[2].BasePoints;
@@ -78,7 +88,9 @@ MountData CollectMountData(Player const* bot)
 
         // Update max speed if appropriate.
         if (speed > data.maxSpeed)
+        {
             data.maxSpeed = speed;  // In BG, clamp max speed to 99 later; here we just store the maximum found.
+        }
 
         // Determine index: flight if either effect has flight aura or specific mount ID.
         uint32 index = (spellInfo->Effects[1].ApplyAuraName == SPELL_AURA_MOD_INCREASE_MOUNTED_FLIGHT_SPEED ||
@@ -89,7 +101,9 @@ MountData CollectMountData(Player const* bot)
                         // This incorrectly gets categorised as a ground mount, force this to flyer only.
                         // TODO: Add other scaling mounts here if they have the same issue, or adjust above
                         // checks so that they are all correctly detected.
-                        spellInfo->Id == 54729) ? 1 : 0;
+                        spellInfo->Id == 54729)
+                           ? 1
+                           : 0;
         data.allSpells[index][speed].push_back(spellId);
     }
     return data;
@@ -98,17 +112,25 @@ MountData CollectMountData(Player const* bot)
 static bool BotCanUseFlyingMount(Player const* bot)
 {
     if (bot->GetPureSkillValue(SKILL_RIDING) < 225)
+    {
         return false;
+    }
 
     AreaTableEntry const* area = sAreaTableStore.LookupEntry(bot->GetAreaId());
     if (!area || !area->IsFlyable())
+    {
         return false;
+    }
     if (area->flags & AREA_FLAG_NO_FLY_ZONE)
+    {
         return false;
+    }
 
     uint32 const vmap = GetVirtualMapForMapAndZone(bot->GetMapId(), bot->GetZoneId());
     if (vmap == MAP_NORTHREND && !bot->HasSpell(SPELL_COLD_WEATHER_FLYING))
+    {
         return false;
+    }
 
     return true;
 }
@@ -146,12 +168,16 @@ bool CheckMountStateAction::Execute(Event /*event*/)
     // If should dismount, or master (if any) is no longer in travel form, yet bot still is, remove the shapeshifts
     if (shouldDismount ||
         (masterInShapeshiftForm != FORM_TRAVEL && botInShapeshiftForm == FORM_TRAVEL && !CanRunInForm()) ||
-        (masterInShapeshiftForm != FORM_FLIGHT && botInShapeshiftForm == FORM_FLIGHT && master && !master->IsMounted()) ||
-        (masterInShapeshiftForm != FORM_FLIGHT_EPIC && botInShapeshiftForm == FORM_FLIGHT_EPIC && master && !master->IsMounted()))
+        (masterInShapeshiftForm != FORM_FLIGHT && botInShapeshiftForm == FORM_FLIGHT && master &&
+         !master->IsMounted()) ||
+        (masterInShapeshiftForm != FORM_FLIGHT_EPIC && botInShapeshiftForm == FORM_FLIGHT_EPIC && master &&
+         !master->IsMounted()))
     {
         // Without the form it would fall.
         if (botAI->IsAirborne())
+        {
             return botAI->LandMount();
+        }
 
         botAI->RemoveShapeshift();
     }
@@ -166,7 +192,9 @@ bool CheckMountStateAction::Execute(Event /*event*/)
     if (CanRunInForm() && bot->GetShapeshiftForm() == FORM_TRAVEL)
     {
         if (!currentTarget && !IsAtGoal())
+        {
             return false;
+        }
 
         botAI->RemoveShapeshift();
         return true;
@@ -175,11 +203,13 @@ bool CheckMountStateAction::Execute(Event /*event*/)
     // From cmangos: from the horse to a flying mount, when the player flies.
     if (master && master != bot && bot->IsMounted() && !bot->IsFlying() && master->IsMounted() &&
         GetMountType(master) == 1 && GetMountType(bot) == 0 && !bot->IsInCombat() && BotCanUseFlyingMount(bot))
+    {
         if (MountData const data = CollectMountData(bot); data.allSpells.contains(1) && !data.allSpells.at(1).empty())
         {
             Dismount();
             return true;
         }
+    }
 
     bool inBattleground = bot->InBattleground();
     bool const noRealMaster = (!master || master == bot);
@@ -190,7 +220,9 @@ bool CheckMountStateAction::Execute(Event /*event*/)
     // From cmangos: only a bot that follows mounts with its player. One that stays or guards gets off at its place, and
     // rides back when it is far away.
     if (!noRealMaster && !inBattleground && !botAI->HasFollowStrategy())
+    {
         for (char const* order : {"stay", "guard"})
+        {
             if (botAI->HasStrategy(order, BOT_STATE_NON_COMBAT))
             {
                 constexpr float RIDE_BACK_DISTANCE = 40.0f;
@@ -198,20 +230,28 @@ bool CheckMountStateAction::Execute(Event /*event*/)
                 bool const isFar = place.isSet() && place.mapId == bot->GetMapId() &&
                                    bot->GetExactDist2d(place.x, place.y) > RIDE_BACK_DISTANCE;
                 if (isFar)
+                {
                     return !bot->IsMounted() && noAttackers && !bot->IsInCombat() && !isBusyOnFoot && Mount();
+                }
 
                 if (!bot->IsMounted())
+                {
                     return false;
+                }
 
                 Dismount();
                 return true;
             }
+        }
+    }
 
     // If there is a master and bot not in BG, follow master's mount state regardless of group leader
     if (!noRealMaster && !inBattleground)
     {
         if (ShouldFollowMasterMountState(master, noAttackers, shouldMount) && !isBusyOnFoot)
+        {
             return Mount();
+        }
 
         else if (ShouldDismountForMaster(master) && bot->IsMounted())
         {
@@ -232,16 +272,19 @@ bool CheckMountStateAction::Execute(Event /*event*/)
         }
 
         if (!bot->IsMounted() && !IsOnTrip())
+        {
             return false;
+        }
     }
 
     // No real master (random bot or SelfBot) OR bot in BG
-    if ((noRealMaster || inBattleground) && !bot->IsMounted() &&
-        noAttackers && shouldMount && !bot->IsInCombat() && !isBusyOnFoot)
+    if ((noRealMaster || inBattleground) && !bot->IsMounted() && noAttackers && shouldMount && !bot->IsInCombat() &&
+        !isBusyOnFoot)
+    {
         return Mount();
+    }
 
-    if (!bot->IsFlying() && shouldDismount && bot->IsMounted() &&
-        (enemy || dps || (!noAttackers && bot->IsInCombat())))
+    if (!bot->IsFlying() && shouldDismount && bot->IsMounted() && (enemy || dps || (!noAttackers && bot->IsInCombat())))
     {
         Dismount();
         return true;
@@ -253,7 +296,9 @@ bool CheckMountStateAction::Execute(Event /*event*/)
 bool CheckMountStateAction::IsOnTrip() const
 {
     if (botAI->rpgInfo.IsTraveling() || botAI->IsFarFromPlayer(sPlayerbotAIConfig.SightDistance))
+    {
         return true;
+    }
 
     // To the next NPC in a town.
     auto const* wander = std::get_if<NewRpgInfo::DoWanderNpc>(&botAI->rpgInfo.data);
@@ -265,7 +310,9 @@ bool CheckMountStateAction::IsOnTrip() const
 bool CheckMountStateAction::IsAtGoal() const
 {
     if (IsOnTrip())
+    {
         return false;
+    }
 
     auto const& data = botAI->rpgInfo.data;
     if (auto const* wander = std::get_if<NewRpgInfo::DoWanderNpc>(&data))
@@ -275,22 +322,34 @@ bool CheckMountStateAction::IsAtGoal() const
     }
 
     if (auto const* quest = std::get_if<NewRpgInfo::DoQuest>(&data))
+    {
         return quest->lastReachPOI != 0;
+    }
 
     if (auto const* city = std::get_if<NewRpgInfo::GoCity>(&data))
+    {
         return city->lastReach != 0;
+    }
 
     if (auto const* fish = std::get_if<NewRpgInfo::GoFish>(&data))
+    {
         return fish->lastReach != 0;
+    }
 
     if (auto const* order = std::get_if<NewRpgInfo::DoGuildOrder>(&data))
+    {
         return order->lastReach != 0;
+    }
 
     if (auto const* gather = std::get_if<NewRpgInfo::DoGather>(&data))
+    {
         return gather->isThere && !gather->prey.empty();
+    }
 
     if (std::holds_alternative<NewRpgInfo::GuildMeeting>(data))
+    {
         return true;
+    }
 
     return std::holds_alternative<NewRpgInfo::DoGrindNear>(data) || std::holds_alternative<NewRpgInfo::DoRest>(data);
 }
@@ -298,9 +357,11 @@ bool CheckMountStateAction::IsAtGoal() const
 bool CheckMountStateAction::isUseful()
 {
     // Not useful when:
-    if (botAI->IsInVehicle() || bot->isDead() || bot->HasUnitState(UNIT_STATE_IN_FLIGHT) ||
-        !bot->IsOutdoors() || bot->InArena() || BotMovementFlags::IsFloating(bot))
+    if (botAI->IsInVehicle() || bot->isDead() || bot->HasUnitState(UNIT_STATE_IN_FLIGHT) || !bot->IsOutdoors() ||
+        bot->InArena() || BotMovementFlags::IsFloating(bot))
+    {
         return false;
+    }
 
     // From cmangos: far from its player the bot mounts to get there, also when the player has no mount.
     bool const isFarFromPlayer = botAI->IsFarFromPlayer(sPlayerbotAIConfig.SightDistance);
@@ -313,45 +374,67 @@ bool CheckMountStateAction::isUseful()
     masterInShapeshiftForm = master ? master->GetShapeshiftForm() : FORM_NONE;
 
     // Not useful when in combat and not currently mounted / travel formed
-    if ((bot->IsInCombat() || botAI->GetState() == BOT_STATE_COMBAT) &&
-        !bot->IsMounted() && botInShapeshiftForm != FORM_TRAVEL && botInShapeshiftForm != FORM_FLIGHT && botInShapeshiftForm != FORM_FLIGHT_EPIC)
+    if ((bot->IsInCombat() || botAI->GetState() == BOT_STATE_COMBAT) && !bot->IsMounted() &&
+        botInShapeshiftForm != FORM_TRAVEL && botInShapeshiftForm != FORM_FLIGHT &&
+        botInShapeshiftForm != FORM_FLIGHT_EPIC)
+    {
         return false;
+    }
 
     if (!bot->IsMounted() && !bot->HasWaterWalkAura() && !IsOutdoorsAboveGround(bot))
+    {
         return false;
+    }
 
     // Not useful when bot does not have mount strat and is not currently mounted
     if (!GET_PLAYERBOT_AI(bot)->HasStrategy("mount", BOT_STATE_NON_COMBAT) && !bot->IsMounted())
+    {
         return false;
+    }
 
     // Not useful when level lower than minimum required
     if (bot->GetLevel() < sPlayerbotAIConfig.UseGroundMountAtMinLevel && !CanRunInForm())
+    {
         return false;
+    }
 
     // Allow mounting while transformed only if the form allows it
     if (bot->HasAuraType(SPELL_AURA_TRANSFORM) && bot->IsInDisallowedMountForm())
+    {
         return false;
+    }
 
     // Mount attempts stop movement, including active jumps.
     if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType() == EFFECT_MOTION_TYPE && bot->movespline &&
         !bot->movespline->Finalized())
+    {
         return false;
+    }
 
     // BG Logic
     if (bot->InBattleground())
     {
         // Do not use when carrying BG Flags
-        if (bot->HasAura(BG_WS_SPELL_WARSONG_FLAG) || bot->HasAura(BG_WS_SPELL_SILVERWING_FLAG) || bot->HasAura(BG_EY_NETHERSTORM_FLAG_SPELL))
+        if (bot->HasAura(BG_WS_SPELL_WARSONG_FLAG) || bot->HasAura(BG_WS_SPELL_SILVERWING_FLAG) ||
+            bot->HasAura(BG_EY_NETHERSTORM_FLAG_SPELL))
+        {
             return false;
+        }
 
         // From cmangos: the mount would end these.
         if (!bot->IsMounted() && (bot->HasStealthAura() || botAI->HasAnyAuraOf(bot, "sprint", "dash", nullptr)))
+        {
             return false;
+        }
 
         // Only mount if BG starts in less than 30 sec
         if (Battleground* bg = bot->GetBattleground())
+        {
             if (bg->GetStatus() == STATUS_WAIT_JOIN && bg->GetStartDelayTime() > BG_START_DELAY_30S)
+            {
                 return false;
+            }
+        }
     }
 
     return true;
@@ -369,15 +452,18 @@ bool CheckMountStateAction::Mount()
 {
     if (CanRunInForm() && CollectMountData(bot).allSpells.empty() &&
         AI_VALUE2(std::vector<Item*>, "inventory items", "mount").empty())
+    {
         return botAI->CanCastSpell(SPELL_TRAVEL_FORM, bot, true) && botAI->CastSpell(SPELL_TRAVEL_FORM, bot);
+    }
 
     // One that it leads cannot ride: it stays with that one on foot, as in cmangos.
     if (bot->GetPureSkillValue(SKILL_RIDING) && !GetGroupRidingSkill())
+    {
         return false;
+    }
 
     // Remove current Shapeshift if need be
-    if (botInShapeshiftForm != FORM_TRAVEL &&
-        botInShapeshiftForm != FORM_FLIGHT &&
+    if (botInShapeshiftForm != FORM_TRAVEL && botInShapeshiftForm != FORM_FLIGHT &&
         botInShapeshiftForm != FORM_FLIGHT_EPIC)
     {
         botAI->RemoveShapeshift();
@@ -385,7 +471,9 @@ bool CheckMountStateAction::Mount()
     }
 
     if (TryPreferredMount(master))
+    {
         return true;
+    }
 
     // Get bot mount data
     MountData mountData = CollectMountData(bot);
@@ -394,7 +482,9 @@ bool CheckMountStateAction::Mount()
 
     // Try shapeshift
     if (TryForms(master, masterMountType, masterSpeed))
+    {
         return true;
+    }
 
     // Try random mount
     auto spellsIt = mountData.allSpells.find(masterMountType);
@@ -402,12 +492,16 @@ bool CheckMountStateAction::Mount()
     {
         auto& spells = spellsIt->second;
         if (TryRandomMountFiltered(spells, masterSpeed))
+        {
             return true;
+        }
     }
 
     std::vector<Item*> items = AI_VALUE2(std::vector<Item*>, "inventory items", "mount");
     if (!items.empty())
+    {
         return UseItemAuto(*items.begin());
+    }
 
     return false;
 }
@@ -422,7 +516,9 @@ void CheckMountStateAction::Dismount()
     }
 
     if (bot->isMoving())
+    {
         bot->StopMoving();
+    }
 
     WorldPacket emptyPacket;
     bot->GetSession()->HandleCancelMountAuraOpcode(emptyPacket);
@@ -431,18 +527,23 @@ void CheckMountStateAction::Dismount()
 bool CheckMountStateAction::TryForms(Player* master, int32 masterMountType, int32 masterSpeed) const
 {
     if (!master)
+    {
         return false;
+    }
 
     // If both master and bot are in matching forms or master is mounted with corresponding speed, nothing to do
-    else if
-        ((masterInShapeshiftForm == FORM_TRAVEL && botInShapeshiftForm == FORM_TRAVEL) ||
-        ((masterInShapeshiftForm == FORM_FLIGHT || (masterMountType == 1 && masterSpeed == 149)) && botInShapeshiftForm == FORM_FLIGHT) ||
-        ((masterInShapeshiftForm == FORM_FLIGHT_EPIC || (masterMountType == 1 && masterSpeed >= 279)) && botInShapeshiftForm == FORM_FLIGHT_EPIC))
+    else if ((masterInShapeshiftForm == FORM_TRAVEL && botInShapeshiftForm == FORM_TRAVEL) ||
+             ((masterInShapeshiftForm == FORM_FLIGHT || (masterMountType == 1 && masterSpeed == 149)) &&
+              botInShapeshiftForm == FORM_FLIGHT) ||
+             ((masterInShapeshiftForm == FORM_FLIGHT_EPIC || (masterMountType == 1 && masterSpeed >= 279)) &&
+              botInShapeshiftForm == FORM_FLIGHT_EPIC))
+    {
         return true;
+    }
 
     // Check if master is in Travel Form and bot can do the same
-    if (botAI->CanCastSpell(SPELL_TRAVEL_FORM, bot, true) &&
-        masterInShapeshiftForm == FORM_TRAVEL && botInShapeshiftForm != FORM_TRAVEL)
+    if (botAI->CanCastSpell(SPELL_TRAVEL_FORM, bot, true) && masterInShapeshiftForm == FORM_TRAVEL &&
+        botInShapeshiftForm != FORM_TRAVEL)
     {
         botAI->CastSpell(SPELL_TRAVEL_FORM, bot);
         return true;
@@ -451,7 +552,7 @@ bool CheckMountStateAction::TryForms(Player* master, int32 masterMountType, int3
     // Check if master is in Flight Form or has a flying mount and bot can flight form
     if (botAI->CanCastSpell(SPELL_FLIGHT_FORM, bot, true) &&
         ((masterInShapeshiftForm == FORM_FLIGHT && botInShapeshiftForm != FORM_FLIGHT) ||
-        (masterMountType == 1 && masterSpeed == 149)))
+         (masterMountType == 1 && masterSpeed == 149)))
     {
         botAI->CastSpell(SPELL_FLIGHT_FORM, bot);
         return true;
@@ -460,7 +561,7 @@ bool CheckMountStateAction::TryForms(Player* master, int32 masterMountType, int3
     // Check if master is in Swift Flight Form or has an epic flying mount and bot can swift flight form
     if (botAI->CanCastSpell(SPELL_SWIFT_FLIGHT_FORM, bot, true) &&
         ((masterInShapeshiftForm == FORM_FLIGHT_EPIC && botInShapeshiftForm != FORM_FLIGHT_EPIC) ||
-        (masterMountType == 1 && masterSpeed >= 279)))
+         (masterMountType == 1 && masterSpeed >= 279)))
     {
         botAI->CastSpell(SPELL_SWIFT_FLIGHT_FORM, bot);
         return true;
@@ -473,10 +574,13 @@ void CheckMountStateAction::LoadPreferredMounts()
 {
     mountCache.clear();
 
-    PlayerbotsDatabasePreparedStatement* stmt = PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_SEL_PREFERRED_MOUNTS);
+    PlayerbotsDatabasePreparedStatement* stmt =
+        PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_SEL_PREFERRED_MOUNTS);
     PreparedQueryResult result = PlayerbotsDatabase.Query(stmt);
     if (!result)
+    {
         return;
+    }
 
     uint32 totalResults = 0;
     do
@@ -487,9 +591,13 @@ void CheckMountStateAction::LoadPreferredMounts()
         uint8 mountType = fields[2].Get<uint8>();
 
         if (mountType == 0)
+        {
             mountCache[guid].groundMounts.push_back(spellId);
+        }
         else if (mountType == 1)
+        {
             mountCache[guid].flightMounts.push_back(spellId);
+        }
 
         totalResults++;
     } while (result->NextRow());
@@ -504,7 +612,9 @@ bool CheckMountStateAction::TryPreferredMount(Player* master) const
     // mountCache is filled once on the world thread at startup and only read afterwards
     auto itr = mountCache.find(botGUID);
     if (itr == mountCache.end())
+    {
         return false;
+    }
 
     PreferredMountCache const& preferred = itr->second;
 
@@ -525,7 +635,9 @@ bool CheckMountStateAction::TryPreferredMount(Player* master) const
 
     // No suitable preferred mount found
     if (chosenMountId == 0)
+    {
         return false;
+    }
 
     // Check if spell exists
     if (!sSpellMgr->GetSpellInfo(chosenMountId))
@@ -536,10 +648,12 @@ bool CheckMountStateAction::TryPreferredMount(Player* master) const
 
     // Required here as otherwise bots won't mount in BG's due to them constant moving
     if (bot->isMoving())
+    {
         bot->StopMoving();
+    }
 
     // Check if spell can be cast - for now allow all, even if the bot does not have the actual mount
-    //if (botAI->CanCastSpell(mountId, botAI->GetBot()))
+    // if (botAI->CanCastSpell(mountId, botAI->GetBot()))
     //{
     botAI->CastSpell(chosenMountId, botAI->GetBot());
     return true;
@@ -549,7 +663,8 @@ bool CheckMountStateAction::TryPreferredMount(Player* master) const
     return false;
 }
 
-bool CheckMountStateAction::TryRandomMountFiltered(std::map<int32, std::vector<uint32>> const& spells, int32 masterSpeed) const
+bool CheckMountStateAction::TryRandomMountFiltered(std::map<int32, std::vector<uint32>> const& spells,
+                                                   int32 masterSpeed) const
 {
     bool const isLeadingSlowerOnes = GetGroupRidingSkill() < bot->GetPureSkillValue(SKILL_RIDING);
     for (auto it = spells.rbegin(); it != spells.rend(); ++it)
@@ -558,7 +673,9 @@ bool CheckMountStateAction::TryRandomMountFiltered(std::map<int32, std::vector<u
 
         if ((masterSpeed > 59 && currentSpeed < 99) || (masterSpeed > 149 && currentSpeed < 279) ||
             (isLeadingSlowerOnes && currentSpeed > masterSpeed))
+        {
             continue;
+        }
 
         // Pick a random mount from the candidate group.
         auto const& ids = it->second;
@@ -566,7 +683,9 @@ bool CheckMountStateAction::TryRandomMountFiltered(std::map<int32, std::vector<u
         {
             // Required here as otherwise bots won't mount in BGs due to them constant moving
             if (bot->isMoving())
+            {
                 bot->StopMoving();
+            }
 
             uint32 index = urand(0, ids.size() - 1);
 
@@ -582,10 +701,12 @@ bool CheckMountStateAction::TryRandomMountFiltered(std::map<int32, std::vector<u
 
 float CheckMountStateAction::CalculateDismountDistance() const
 {
-    // From cmangos: far enough for Stealth, Prowl and the first spells. On a mount the core allows none. A warrior needs
-    // the distance for Charge.
+    // From cmangos: far enough for Stealth, Prowl and the first spells. On a mount the core allows none. A warrior
+    // needs the distance for Charge.
     if (!PlayerbotAI::IsMelee(bot))
+    {
         return LONGEST_SPELL_RANGE + 2.0f;
+    }
 
     switch (bot->getClass())
     {
@@ -621,15 +742,15 @@ bool CheckMountStateAction::ShouldFollowMasterMountState(Player* master, bool no
                             masterInShapeshiftForm == FORM_TRAVEL);
     bool isBotMountedOrForm = bot->IsMounted() || botInShapeshiftForm == FORM_FLIGHT ||
                               botInShapeshiftForm == FORM_FLIGHT_EPIC || botInShapeshiftForm == FORM_TRAVEL;
-    return isMasterMounted && !isBotMountedOrForm && noAttackers &&
-        shouldMount && !bot->IsInCombat() && botAI->GetState() != BOT_STATE_COMBAT;
+    return isMasterMounted && !isBotMountedOrForm && noAttackers && shouldMount && !bot->IsInCombat() &&
+           botAI->GetState() != BOT_STATE_COMBAT;
 }
 
 bool CheckMountStateAction::ShouldDismountForMaster(Player* master) const
 {
-    bool isMasterMounted = master->IsMounted() || (masterInShapeshiftForm == FORM_FLIGHT ||
-                                                   masterInShapeshiftForm == FORM_FLIGHT_EPIC ||
-                                                   masterInShapeshiftForm == FORM_TRAVEL);
+    bool isMasterMounted =
+        master->IsMounted() || (masterInShapeshiftForm == FORM_FLIGHT || masterInShapeshiftForm == FORM_FLIGHT_EPIC ||
+                                masterInShapeshiftForm == FORM_TRAVEL);
     return !isMasterMounted && bot->IsMounted();
 }
 
@@ -640,7 +761,9 @@ int32 CheckMountStateAction::GetGroupRidingSkill() const
     int32 skill = bot->GetPureSkillValue(SKILL_RIDING);
     Group* group = bot->GetGroup();
     if (!group || group->GetLeaderGUID() != bot->GetGUID() || bot->InBattleground())
+    {
         return skill;
+    }
 
     for (GroupReference* itr = group->GetFirstMember(); itr; itr = itr->next())
     {
@@ -648,7 +771,9 @@ int32 CheckMountStateAction::GetGroupRidingSkill() const
         PlayerbotAI* memberAI = member && member != bot ? GET_PLAYERBOT_AI(member) : nullptr;
         if (memberAI && botAI->IsSafe(member) && member->IsAlive() && memberAI->HasFollowStrategy() &&
             bot->IsWithinDistInMap(member, RANGE))
+        {
             skill = std::min<int32>(skill, member->GetPureSkillValue(SKILL_RIDING));
+        }
     }
 
     return skill;
@@ -661,7 +786,9 @@ int32 CheckMountStateAction::CalculateMasterMountSpeed(Player* master) const
     int32 botLevel = bot->GetLevel();
 
     if (ridingSkill <= 75 && botLevel < static_cast<int32>(sPlayerbotAIConfig.UseFastGroundMountAtMinLevel))
+    {
         return 59;
+    }
 
     // check if bot has master and if master is self
     bool const noRealMaster = (!master || master == bot);
@@ -677,19 +804,27 @@ int32 CheckMountStateAction::CalculateMasterMountSpeed(Player* master) const
             return std::max(effect1, effect2);
         }
         else if (masterInShapeshiftForm == FORM_FLIGHT_EPIC)
+        {
             return 279;
+        }
         else if (masterInShapeshiftForm == FORM_FLIGHT)
+        {
             return 149;
+        }
         return 59;  // walk pace
     }
 
     // No real master OR battleground: pick speed by skill tier.
     if (!bot->InBattleground() && ridingSkill >= 225 && BotCanUseFlyingMount(bot))
+    {
         return (ridingSkill >= 300) ? 279 : 149;
+    }
 
     int32 maxGround = (ridingSkill >= 150) ? 99 : 59;
     if (bot->InBattleground() && maxGround > 99)
+    {
         maxGround = 99;
+    }
     return maxGround;
 }
 
@@ -698,17 +833,23 @@ uint32 CheckMountStateAction::GetMountType(Player* master) const
     bool const noRealMaster = (!master || master == bot);
 
     if (noRealMaster)
+    {
         return !bot->InBattleground() && BotCanUseFlyingMount(bot) && GetGroupRidingSkill() >= 225;
+    }
 
     auto auraEffects = master->GetAuraEffectsByType(SPELL_AURA_MOUNTED);
     if (!auraEffects.empty())
     {
         SpellInfo const* masterSpell = auraEffects.front()->GetSpellInfo();
         return (masterSpell->Effects[1].ApplyAuraName == SPELL_AURA_MOD_INCREASE_MOUNTED_FLIGHT_SPEED ||
-                masterSpell->Effects[2].ApplyAuraName == SPELL_AURA_MOD_INCREASE_MOUNTED_FLIGHT_SPEED) ? 1 : 0;
+                masterSpell->Effects[2].ApplyAuraName == SPELL_AURA_MOD_INCREASE_MOUNTED_FLIGHT_SPEED)
+                   ? 1
+                   : 0;
     }
     else if (masterInShapeshiftForm == FORM_FLIGHT || masterInShapeshiftForm == FORM_FLIGHT_EPIC)
+    {
         return 1;
+    }
 
     return 0;
 }

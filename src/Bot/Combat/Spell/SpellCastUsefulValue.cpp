@@ -12,11 +12,15 @@ bool SpellCastUsefulValue::Calculate()
 {
     uint32 spellid = AI_VALUE2(uint32, "spell id", qualifier);
     if (!spellid)
+    {
         return true;  // there can be known alternatives
+    }
 
     SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellid);
     if (!spellInfo)
+    {
         return true;  // there can be known alternatives
+    }
 
     if ((spellInfo->Attributes & SPELL_ATTR0_ON_NEXT_SWING_NO_DAMAGE) != 0 ||
         (spellInfo->Attributes & SPELL_ATTR0_ON_NEXT_SWING) != 0)
@@ -24,8 +28,12 @@ bool SpellCastUsefulValue::Calculate()
         // Any ability that waits for the next swing, not only the same one: Cleave and Heroic Strike would replace each
         // other on every update and leave no turn for the rest.
         if (Spell* spell = bot->GetCurrentSpell(CURRENT_MELEE_SPELL))
+        {
             if (spell->IsNextMeleeSwingSpell() && bot->HasUnitState(UNIT_STATE_MELEE_ATTACKING))
+            {
                 return false;
+            }
+        }
     }
     else
     {
@@ -41,33 +49,42 @@ bool SpellCastUsefulValue::Calculate()
         return false;
     }
 
-    if (qualifier == "windfury weapon" || qualifier == "flametongue weapon" ||
-        qualifier == "frostbrand weapon" ||  qualifier == "rockbiter weapon" ||
-        qualifier == "earthliving weapon" || qualifier == "spellstone")
+    if (qualifier == "windfury weapon" || qualifier == "flametongue weapon" || qualifier == "frostbrand weapon" ||
+        qualifier == "rockbiter weapon" || qualifier == "earthliving weapon" || qualifier == "spellstone")
     {
         if (Item* item = AI_VALUE2(Item*, "item for spell", spellid);
             item && item->IsInWorld() && item->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT))
+        {
             return false;
+        }
     }
 
     std::set<uint32>& skipSpells = AI_VALUE(std::set<uint32>&, "skip spells list");
     if (skipSpells.find(spellid) != skipSpells.end())
+    {
         return false;
+    }
 
     std::string const spellName = spellInfo->SpellName[0];
     for (uint32 skipSpellId : skipSpells)
     {
         SpellInfo const* skipSpellInfo = sSpellMgr->GetSpellInfo(skipSpellId);
         if (!skipSpellInfo)
+        {
             continue;
+        }
 
         std::wstring wnamepart;
         if (!Utf8toWStr(skipSpellInfo->SpellName[0], wnamepart))
+        {
             continue;
+        }
 
         wstrToLower(wnamepart);
         if (!spellName.empty() && spellName.length() == wnamepart.length() && Utf8FitTo(spellName, wnamepart))
+        {
             return false;
+        }
     }
 
     return true;

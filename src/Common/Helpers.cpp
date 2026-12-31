@@ -69,7 +69,10 @@ std::string& rtrim(std::string& s)
 /**
  * Trim whitespace from both ends of a string (in place).
  */
-std::string& trim(std::string& s) { return ltrim(rtrim(s)); }
+std::string& trim(std::string& s)
+{
+    return ltrim(rtrim(s));
+}
 
 /**
  * Split a string using a C-string delimiter.

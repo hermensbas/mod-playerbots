@@ -23,7 +23,9 @@ bool IsUseless(PlayerbotAI* botAI, Item const* item)
 {
     std::string itemKey = std::to_string(item->GetEntry());
     if (int32 const randomProperty = item->GetItemRandomPropertyId())
+    {
         itemKey += "," + std::to_string(randomProperty);
+    }
 
     ItemUsage const usage = botAI->GetAiObjectContext()->GetValue<ItemUsage>("item usage", itemKey)->Get();
     return usage == ITEM_USAGE_NONE || usage == ITEM_USAGE_VENDOR || usage == ITEM_USAGE_AH ||
@@ -34,10 +36,14 @@ bool IsUseless(PlayerbotAI* botAI, Item const* item)
 bool HelpOthersAction::WantsToHelp(Player* player)
 {
     if (player->GetGuildId() && player->GetGuildId() == bot->GetGuildId())
+    {
         return true;
+    }
 
     if (bot->GetGroup() && bot->GetGroup() == player->GetGroup() && !urand(0, 5))
+    {
         return true;
+    }
 
     return !urand(0, 20);
 }
@@ -47,9 +53,11 @@ void HelpOthersAction::SayTo(Player* player, std::string const& textName, std::s
 {
     bot->SetFacingToObject(player);
     if (sPlayerbotAIConfig.RandomBotTalk)
+    {
         bot->Say(PlayerbotTextMgr::instance().GetBotTextOrDefault(textName, text,
                                                                   {{"%item", item}, {"%player", player->GetName()}}),
                  bot->GetTeamId() == TEAM_ALLIANCE ? LANG_COMMON : LANG_ORCISH);
+    }
 }
 
 bool HelpOthersAction::isUseful()
@@ -65,7 +73,9 @@ bool HelpOthersAction::Execute(Event /*event*/)
         Player* player = ObjectAccessor::GetPlayer(*bot, guid);
         if (player && GET_PLAYERBOT_AI(player) && !player->GetTradeData() &&
             bot->IsWithinDistInMap(player, INTERACTION_DISTANCE) && WantsToHelp(player) && Help(player))
+        {
             return true;
+        }
     }
 
     return false;
@@ -76,11 +86,15 @@ bool GiveUsefulItemAction::Help(Player* player)
     for (Item* item : botAI->GetInventoryItems())
     {
         if (!item->CanBeTraded() || !IsUseless(botAI, item) || IsUseless(GET_PLAYERBOT_AI(player), item))
+        {
             continue;
+        }
 
         std::string const link = ChatHelper::FormatItem(item->GetTemplate(), item->GetCount());
         if (!GuildShareItemAction::Give(bot, player, item, item->GetCount()))
+        {
             continue;
+        }
 
         SayTo(player, "give_useful_item", "You can use this %item better than me, %player.", link);
         return true;
@@ -99,16 +113,24 @@ bool EnchantForOthersAction::Help(Player* player)
 {
     auto const [spellInfo, item] = EnchantRandomItemAction::FindBest(botAI, player);
     if (!spellInfo)
+    {
         return false;
+    }
 
     if (HasReagentsForValue::CountCasts(bot, spellInfo))
     {
         for (uint8 i = 0; i < MAX_SPELL_REAGENTS; ++i)
+        {
             if (spellInfo->Reagent[i] > 0 && spellInfo->ReagentCount[i])
+            {
                 bot->DestroyItemCount(spellInfo->Reagent[i], spellInfo->ReagentCount[i], true);
+            }
+        }
     }
     else if (!SpellToCraftValue::IsFreeCrafter(botAI) || !SpellToCraftValue::IsSimple(spellInfo))
+    {
         return false;
+    }
 
     // As Spell::EffectEnchantItemPerm.
     bot->UpdateCraftSkill(spellInfo->Id);

@@ -40,10 +40,7 @@ bool NeedsPostLoginBuffGrace(std::string const& name);
 
 bool IsWithinPostLoginBuffGrace(Player* player);
 
-bool ShouldDeferPartyBuffEvaluationForRecentLogin(
-    Player* bot,
-    Unit* target,
-    std::string const& spell);
+bool ShouldDeferPartyBuffEvaluationForRecentLogin(Player* bot, Unit* target, std::string const& spell);
 
 bool HasRequiredReagents(Player* bot, uint32 spellId);
 
@@ -53,20 +50,16 @@ bool IsOutranked(Unit* caster, Unit* target, SpellInfo const* spell);
 
 void ClearMissingBuffReagentNotice(PlayerbotAI* botAI, std::string const& groupName);
 
-bool TryAnnounceMissingBuffReagents(
-    PlayerbotAI* botAI, std::string const& baseName, std::string const& groupName);
+bool TryAnnounceMissingBuffReagents(PlayerbotAI* botAI, std::string const& baseName, std::string const& groupName);
 
-std::string UpgradeToGroupIfAppropriate(
-    Player* bot,
-    PlayerbotAI* botAI,
-    std::string const& baseName,
-    std::string* outMissingReagentGroupName = nullptr);
+std::string UpgradeToGroupIfAppropriate(Player* bot, PlayerbotAI* botAI, std::string const& baseName,
+                                        std::string* outMissingReagentGroupName = nullptr);
 
 }
 
 namespace ai::spell
 {
-    bool HasSpellOrCategoryCooldown(Player* bot, uint32 spellId);
+bool HasSpellOrCategoryCooldown(Player* bot, uint32 spellId);
 }
 
 #endif

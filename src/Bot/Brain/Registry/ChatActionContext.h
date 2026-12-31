@@ -242,8 +242,8 @@ public:
         creators["calc"] = &ChatActionContext::calc;
         creators["wipe"] = &ChatActionContext::wipe;
         creators["tame"] = &ChatActionContext::tame;
-        creators["glyphs"] = &ChatActionContext::glyphs; // Added for custom Glyphs
-        creators["glyph equip"] = &ChatActionContext::glyph_equip; // Added for custom Glyphs
+        creators["glyphs"] = &ChatActionContext::glyphs;            // Added for custom Glyphs
+        creators["glyph equip"] = &ChatActionContext::glyph_equip;  // Added for custom Glyphs
         creators["pet"] = &ChatActionContext::pet;
         creators["pet attack"] = &ChatActionContext::pet_attack;
         creators["roll"] = &ChatActionContext::roll_action;
@@ -291,7 +291,10 @@ private:
     static Action* wander_chat_shortcut(PlayerbotAI* botAI) { return new WanderChatShortcutAction(botAI); }
     static Action* free_chat_shortcut(PlayerbotAI* botAI) { return new FreeChatShortcutAction(botAI); }
     static Action* follow_chat_shortcut(PlayerbotAI* botAI) { return new FollowChatShortcutAction(botAI); }
-    static Action* move_from_group_chat_shortcut(PlayerbotAI* botAI) { return new MoveFromGroupChatShortcutAction(botAI); }
+    static Action* move_from_group_chat_shortcut(PlayerbotAI* botAI)
+    {
+        return new MoveFromGroupChatShortcutAction(botAI);
+    }
     static Action* gb(PlayerbotAI* botAI) { return new GuildBankAction(botAI); }
     static Action* bank(PlayerbotAI* botAI) { return new BankAction(botAI); }
     static Action* help(PlayerbotAI* botAI) { return new HelpAction(botAI); }
@@ -367,8 +370,8 @@ private:
     static Action* calc(PlayerbotAI* botAI) { return new TellCalculateItemAction(botAI); }
     static Action* wipe(PlayerbotAI* botAI) { return new WipeAction(botAI); }
     static Action* tame(PlayerbotAI* botAI) { return new TameAction(botAI); }
-    static Action* glyphs(PlayerbotAI* botAI) { return new TellGlyphsAction(botAI); } // Added for custom Glyphs
-    static Action* glyph_equip(PlayerbotAI* botAI) { return new EquipGlyphsAction(botAI); } // Added for custom Glyphs
+    static Action* glyphs(PlayerbotAI* botAI) { return new TellGlyphsAction(botAI); }        // Added for custom Glyphs
+    static Action* glyph_equip(PlayerbotAI* botAI) { return new EquipGlyphsAction(botAI); }  // Added for custom Glyphs
     static Action* pet(PlayerbotAI* botAI) { return new PetsAction(botAI); }
     static Action* pet_attack(PlayerbotAI* botAI) { return new PetsAction(botAI, "attack"); }
     static Action* roll_action(PlayerbotAI* botAI) { return new RollAction(botAI); }

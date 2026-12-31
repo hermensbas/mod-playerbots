@@ -13,21 +13,37 @@ int32 RtiTargetValue::GetRtiIndex(std::string const rti)
 {
     int32 index = -1;
     if (rti == "star")
+    {
         index = 0;
+    }
     else if (rti == "circle")
+    {
         index = 1;
+    }
     else if (rti == "diamond")
+    {
         index = 2;
+    }
     else if (rti == "triangle")
+    {
         index = 3;
+    }
     else if (rti == "moon")
+    {
         index = 4;
+    }
     else if (rti == "square")
+    {
         index = 5;
+    }
     else if (rti == "cross")
+    {
         index = 6;
+    }
     else if (rti == "skull")
+    {
         index = 7;
+    }
 
     return index;
 }
@@ -36,17 +52,23 @@ Unit* RtiTargetValue::Calculate()
 {
     Group* group = bot->GetGroup();
     if (!group)
+    {
         return nullptr;
+    }
 
     std::string const rti = AI_VALUE(std::string, type);
     int32 index = GetRtiIndex(rti);
 
     if (index == -1)
+    {
         return nullptr;
+    }
 
     ObjectGuid guid = group->GetTargetIcon(index);
     if (!guid)
+    {
         return nullptr;
+    }
 
     //////////////////////////////////////////////////////begin: delete below check
     // Some units that need to be killed in battle are not on the list of attackers,
@@ -61,8 +83,10 @@ Unit* RtiTargetValue::Calculate()
     Unit* unit = botAI->GetUnit(guid);
     if (!unit || unit->isDead() || !bot->IsWithinLOSInMap(unit) || !AttackersValue::IsValidTarget(unit, bot) ||
         ServerFacade::instance().IsDistanceGreaterThan(ServerFacade::instance().GetDistance2d(bot, unit),
-                                             sPlayerbotAIConfig.SightDistance))
+                                                       sPlayerbotAIConfig.SightDistance))
+    {
         return nullptr;
+    }
 
     // Also prevent chasing raid icon targets that are too far away from the master,
     // even if they are technically visible to the bot.
@@ -70,8 +94,10 @@ Unit* RtiTargetValue::Calculate()
     {
         if (master->IsInWorld() && master->GetMapId() == unit->GetMapId() &&
             ServerFacade::instance().IsDistanceGreaterThan(ServerFacade::instance().GetDistance2d(master, unit),
-                sPlayerbotAIConfig.SightDistance))
+                                                           sPlayerbotAIConfig.SightDistance))
+        {
             return nullptr;
+        }
     }
 
     return unit;

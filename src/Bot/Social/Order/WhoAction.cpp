@@ -24,7 +24,9 @@ bool WhoAction::Execute(Event event)
 {
     Player* owner = event.getOwner();
     if (!owner)
+    {
         return false;
+    }
 
     std::ostringstream out;
 
@@ -34,7 +36,9 @@ bool WhoAction::Execute(Event event)
         out << QuerySkill(text);
 
         if (sRandomPlayerbotMgr.IsRandomBot(bot))
+        {
             out << QueryTrade(text);
+        }
     }
     else
     {
@@ -52,14 +56,18 @@ bool WhoAction::Execute(Event event)
     if (botAI->GetMaster())
     {
         if (!out.str().empty())
+        {
             out << ", ";
+        }
 
         out << "playing with " << botAI->GetMaster()->GetName();
     }
 
     std::string const tell = out.str();
     if (tell.empty() || botAI->HasStrategy("silent", BOT_STATE_NON_COMBAT))
+    {
         return false;
+    }
 
     // ignore random bot chat filter
     bot->Whisper(tell, LANG_UNIVERSAL, owner);
@@ -74,7 +82,9 @@ std::string const WhoAction::QueryTrade(std::string const text)
     for (Item* sell : items)
     {
         if (!sell->GetTemplate()->SellPrice)
+        {
             continue;
+        }
 
         int32 const sellPrice = ItemUsageValue::GetSellPrice(bot, sell->GetTemplate()) * sell->GetCount();
 
@@ -91,12 +101,16 @@ std::string const WhoAction::QuerySkill(std::string const text)
     std::ostringstream out;
     uint32 skill = chat->parseSkill(text);
     if (!skill || !botAI->HasSkill((SkillType)skill))
+    {
         return "";
+    }
 
     // Gathering skills have no recipe window to link, so they are named instead.
     std::string link = ChatHelper::FormatProfessionLink(bot, skill);
     if (link.empty())
+    {
         link = chat->FormatSkill(skill);
+    }
 
     uint16 value = bot->GetSkillValue(skill);
     uint16 maxSkill = bot->GetMaxSkillValue(skill);
@@ -115,7 +129,7 @@ std::string const WhoAction::QuerySpec(std::string const /*text*/)
     out << "|h|cffffffff" << chat->FormatRace(bot->getRace()) << " [" << (bot->getGender() == GENDER_MALE ? "M" : "F")
         << "] " << chat->FormatClass(bot, spec);
     out << " (|h|cff00ff00" << (uint32)bot->GetLevel() << "|h|cffffffff lvl), ";
-    out << "|h|cff00ff00" << botAI->GetEquipGearScore(bot/*, false, false*/) << "|h|cffffffff GS (";
+    out << "|h|cff00ff00" << botAI->GetEquipGearScore(bot /*, false, false*/) << "|h|cffffffff GS (";
 
     ItemCountByQuality visitor;
     IterateItems(&visitor, ITERATE_ITEMS_IN_EQUIP);
@@ -130,7 +144,9 @@ std::string const WhoAction::QuerySpec(std::string const /*text*/)
     if (visitor.count[ITEM_QUALITY_EPIC])
     {
         if (needSlash)
+        {
             out << "/";
+        }
         out << "|h|cffff00ff" << visitor.count[ITEM_QUALITY_EPIC] << "|h|cffffffff";
         needSlash = true;
     }
@@ -138,7 +154,9 @@ std::string const WhoAction::QuerySpec(std::string const /*text*/)
     if (visitor.count[ITEM_QUALITY_RARE])
     {
         if (needSlash)
+        {
             out << "/";
+        }
 
         out << "|h|cff8080ff" << visitor.count[ITEM_QUALITY_RARE] << "|h|cffffffff";
         needSlash = true;
@@ -147,7 +165,9 @@ std::string const WhoAction::QuerySpec(std::string const /*text*/)
     if (visitor.count[ITEM_QUALITY_UNCOMMON])
     {
         if (needSlash)
+        {
             out << "/";
+        }
 
         out << "|h|cff00ff00" << visitor.count[ITEM_QUALITY_UNCOMMON] << "|h|cffffffff";
         needSlash = true;

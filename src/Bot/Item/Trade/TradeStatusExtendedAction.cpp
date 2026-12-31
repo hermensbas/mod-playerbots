@@ -15,11 +15,15 @@ bool TradeStatusExtendedAction::Execute(Event event)
 {
     Player* trader = bot->GetTrader();
     if (!botAI->IsSafe(trader))
+    {
         return false;
+    }
 
     TradeData* tradeData = trader->GetTradeData();
     if (!tradeData)
+    {
         return false;
+    }
 
     WorldPacket p(event.getPacket());
     p.rpos(0);
@@ -39,7 +43,9 @@ bool TradeStatusExtendedAction::Execute(Event event)
         p >> tradeSlot;
 
         if (tradeSlot >= TRADE_SLOT_COUNT)
-            break; // End of packet
+        {
+            break;  // End of packet
+        }
 
         uint32 itemId, displayId, count, wrapped, lockId;
         uint64 giftCreator, creator;
@@ -78,7 +84,7 @@ bool TradeStatusExtendedAction::Execute(Event event)
             {
                 // botAI->CastSpell(SPELL_PICK_LOCK, bot, lockbox); // Attempt to cast Pick Lock on the lockbox
                 botAI->DoSpecificAction("unlock traded item");
-                botAI->SetNextCheckDelay(4000); // Delay before accepting trade
+                botAI->SetNextCheckDelay(4000);  // Delay before accepting trade
             }
             else
             {

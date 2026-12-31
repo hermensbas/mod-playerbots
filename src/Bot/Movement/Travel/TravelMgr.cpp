@@ -39,29 +39,27 @@
 
 struct Capital
 {
-    uint32              zoneId;
-    TeamId              team;
-    char const*         name;
+    uint32 zoneId;
+    TeamId team;
+    char const* name;
 };
 
 static const std::vector<Capital> capitals = {
-    { AREA_STORMWIND_CITY,  TEAM_ALLIANCE, "Stormwind" },
-    { AREA_IRONFORGE,       TEAM_ALLIANCE, "Ironforge" },
-    { AREA_DARNASSUS,       TEAM_ALLIANCE, "Darnassus" },
-    { AREA_THE_EXODAR,      TEAM_ALLIANCE, "Exodar" },
-    { AREA_ORGRIMMAR,       TEAM_HORDE,    "Orgrimmar" },
-    { AREA_UNDERCITY,       TEAM_HORDE,    "Undercity" },
-    { AREA_THUNDER_BLUFF,   TEAM_HORDE,    "Thunder Bluff" },
-    { AREA_SILVERMOON_CITY, TEAM_HORDE,    "Silvermoon" },
-    { AREA_SHATTRATH_CITY,  TEAM_NEUTRAL,  "Shattrath" },
-    { AREA_DALARAN,         TEAM_NEUTRAL,  "Dalaran" }
-};
+    {AREA_STORMWIND_CITY, TEAM_ALLIANCE, "Stormwind"}, {AREA_IRONFORGE, TEAM_ALLIANCE, "Ironforge"},
+    {AREA_DARNASSUS, TEAM_ALLIANCE, "Darnassus"},      {AREA_THE_EXODAR, TEAM_ALLIANCE, "Exodar"},
+    {AREA_ORGRIMMAR, TEAM_HORDE, "Orgrimmar"},         {AREA_UNDERCITY, TEAM_HORDE, "Undercity"},
+    {AREA_THUNDER_BLUFF, TEAM_HORDE, "Thunder Bluff"}, {AREA_SILVERMOON_CITY, TEAM_HORDE, "Silvermoon"},
+    {AREA_SHATTRATH_CITY, TEAM_NEUTRAL, "Shattrath"},  {AREA_DALARAN, TEAM_NEUTRAL, "Dalaran"}};
 
 static Capital const* FindCapitalByZone(uint32 zoneId)
 {
     for (Capital const& capital : capitals)
+    {
         if (capital.zoneId == zoneId)
+        {
             return &capital;
+        }
+    }
     return nullptr;
 }
 
@@ -107,12 +105,18 @@ WorldPosition::WorldPosition(std::vector<WorldPosition*> list, WorldPositionCons
 {
     uint32 size = list.size();
     if (!size)
+    {
         return;
+    }
 
     if (size == 1)
+    {
         set(*list.front());
+    }
     else if (conType == WP_RANDOM)
+    {
         set(*list[urand(0, size - 1)]);
+    }
     else if (conType == WP_CENTROID)
     {
         set(std::accumulate(list.begin(), list.end(), WorldLocation(list[0]->GetMapId(), 0, 0, 0, 0),
@@ -136,12 +140,18 @@ WorldPosition::WorldPosition(std::vector<WorldPosition> list, WorldPositionConst
 {
     uint32 size = list.size();
     if (!size)
+    {
         return;
+    }
 
     if (size == 1)
+    {
         set(list.front());
+    }
     else if (conType == WP_RANDOM)
+    {
         set(list[urand(0, size - 1)]);
+    }
     else if (conType == WP_CENTROID)
     {
         set(std::accumulate(list.begin(), list.end(), WorldLocation(list[0].GetMapId(), 0, 0, 0, 0),
@@ -179,7 +189,10 @@ WorldPosition::WorldPosition(uint32 mapid, mGridCoord grid)
 {
 }
 
-void WorldPosition::set(WorldLocation const& pos) { WorldRelocate(pos); }
+void WorldPosition::set(WorldLocation const& pos)
+{
+    WorldRelocate(pos);
+}
 
 void WorldPosition::set(WorldPosition const& pos)
 {
@@ -188,14 +201,24 @@ void WorldPosition::set(WorldPosition const& pos)
 
 void WorldPosition::set(WorldObject const* pos)
 {
-    WorldRelocate(pos->GetMapId(), pos->GetPositionX(), pos->GetPositionY(), pos->GetPositionZ(), pos->GetOrientation());
+    WorldRelocate(pos->GetMapId(), pos->GetPositionX(), pos->GetPositionY(), pos->GetPositionZ(),
+                  pos->GetOrientation());
 }
 
-void WorldPosition::setX(float x) { m_positionX = x; }
+void WorldPosition::setX(float x)
+{
+    m_positionX = x;
+}
 
-void WorldPosition::setY(float y) { m_positionY = y; }
+void WorldPosition::setY(float y)
+{
+    m_positionY = y;
+}
 
-void WorldPosition::setZ(float z) { m_positionZ = z; }
+void WorldPosition::setZ(float z)
+{
+    m_positionZ = z;
+}
 
 // As cmangos: a position is set when it has coordinates. The map id must not count. The default map id
 // of this core is MAPID_INVALID, not 0, so with the map id a default position was a set position, and a
@@ -212,7 +235,10 @@ bool operator==(WorldPosition const& p1, WorldPosition const& p2)
            p2.GetOrientation() == p1.GetOrientation();
 }
 
-bool operator!=(WorldPosition const& p1, WorldPosition const& p2) { return !(p1 == p2); }
+bool operator!=(WorldPosition const& p1, WorldPosition const& p2)
+{
+    return !(p1 == p2);
+}
 
 WorldPosition& WorldPosition::operator+=(WorldPosition const& p1)
 {
@@ -257,7 +283,9 @@ bool WorldPosition::IsSwimPlace()
 
     Map* map = getMap();
     if (!map)
+    {
         return false;
+    }
 
     LiquidData const liquid = map->GetLiquidData(PHASEMASK_NORMAL, GetPositionX(), GetPositionY(),
                                                  GetPositionZ() - ABOVE_SURFACE, DEFAULT_COLLISION_HEIGHT, {});
@@ -274,18 +302,24 @@ constexpr float WATER_SURFACE_OFFSET = 0.5f;
 bool WorldPosition::setAtWaterSurface()
 {
     if (!isInWater() && !isUnderWater())
+    {
         return false;
+    }
 
     Map* map = getMap();
     if (!map)
+    {
         return false;
+    }
 
     // Read the liquid at this height. The water level of the terrain alone does not know the liquid
     // of a building or a cave above or below it.
     LiquidData const liquid = map->GetLiquidData(PHASEMASK_NORMAL, GetPositionX(), GetPositionY(), GetPositionZ(),
                                                  DEFAULT_COLLISION_HEIGHT, {});
     if (liquid.Status == LIQUID_MAP_NO_WATER || liquid.Level <= INVALID_HEIGHT)
+    {
         return false;
+    }
 
     setZ(liquid.Level + WATER_SURFACE_OFFSET);
     return true;
@@ -300,29 +334,37 @@ bool WorldPosition::setAtWaterSurface()
 bool WorldPosition::ClosestCorrectPoint(float maxRange, float maxHeight, bool withWater)
 {
     if (!std::isfinite(GetPositionX()) || !std::isfinite(GetPositionY()) || !std::isfinite(GetPositionZ()))
+    {
         return false;
+    }
 
     Map* map = getMap();
     if (!map)
+    {
         return false;
+    }
 
     dtNavMeshQuery const* query = map->GetMapCollisionData().GetMMapData().GetNavMeshQuery();
     if (!query)
+    {
         return false;
+    }
 
     dtQueryFilter filter;
     filter.setIncludeFlags(withWater ? NAV_GROUND | NAV_WATER : NAV_GROUND);
     filter.setExcludeFlags(BOT_NAV_GROUND_STEEP | NAV_MAGMA | NAV_SLIME | (withWater ? 0 : NAV_WATER));
 
     // Detour stores coordinates as {Y, Z, X}.
-    float const point[VERTEX_SIZE]   = { GetPositionY(), GetPositionZ(), GetPositionX() };
-    float const extents[VERTEX_SIZE] = { maxRange, maxHeight, maxRange };
-    float closest[VERTEX_SIZE]       = { 0.0f, 0.0f, 0.0f };
+    float const point[VERTEX_SIZE] = {GetPositionY(), GetPositionZ(), GetPositionX()};
+    float const extents[VERTEX_SIZE] = {maxRange, maxHeight, maxRange};
+    float closest[VERTEX_SIZE] = {0.0f, 0.0f, 0.0f};
     dtPolyRef polyRef = INVALID_POLYREF;
 
     if (!dtStatusSucceed(query->findNearestPoly(point, extents, &filter, &polyRef, closest)) ||
         polyRef == INVALID_POLYREF)
+    {
         return false;
+    }
 
     setX(closest[2]);
     setY(closest[0]);
@@ -349,7 +391,9 @@ float WorldPosition::size()
 float WorldPosition::distance(WorldPosition* center)
 {
     if (GetMapId() == center->GetMapId())
+    {
         return GetExactDist(center->GetPositionX(), center->GetPositionY(), center->GetPositionZ());
+    }
 
     // this -> mapTransfer | mapTransfer -> center
     return TravelMgr::instance().mapTransDistance(*this, *center);
@@ -358,7 +402,9 @@ float WorldPosition::distance(WorldPosition* center)
 float WorldPosition::fDist(WorldPosition* center)
 {
     if (GetMapId() == center->GetMapId())
+    {
         return GetExactDist2d(center->GetPositionX(), center->GetPositionY());
+    }
 
     // this -> mapTransfer | mapTransfer -> center
     return TravelMgr::instance().fastMapTransDistance(*this, *center);
@@ -367,7 +413,9 @@ float WorldPosition::fDist(WorldPosition* center)
 float WorldPosition::projectOnSegment(WorldPosition p1, WorldPosition p2)
 {
     if (p1.GetMapId() != p2.GetMapId() || p1.GetMapId() != GetMapId())
+    {
         return 0.0f;
+    }
 
     float dx = p2.GetPositionX() - p1.GetPositionX();
     float dy = p2.GetPositionY() - p1.GetPositionY();
@@ -375,10 +423,13 @@ float WorldPosition::projectOnSegment(WorldPosition p1, WorldPosition p2)
 
     float lenSq = dx * dx + dy * dy + dz * dz;
     if (lenSq == 0.0f)
-        return 0.0f; // p1 and p2 are the same point
+    {
+        return 0.0f;  // p1 and p2 are the same point
+    }
 
     return ((GetPositionX() - p1.GetPositionX()) * dx + (GetPositionY() - p1.GetPositionY()) * dy +
-            (GetPositionZ() - p1.GetPositionZ()) * dz) / lenSq;
+            (GetPositionZ() - p1.GetPositionZ()) * dz) /
+           lenSq;
 }
 
 float mapTransfer::fDist(WorldPosition start, WorldPosition end)
@@ -390,7 +441,9 @@ float mapTransfer::fDist(WorldPosition start, WorldPosition end)
 bool WorldPosition::isInside(WorldPosition* p1, WorldPosition* p2, WorldPosition* p3)
 {
     if (GetMapId() != p1->GetMapId() || GetMapId() != p2->GetMapId() || GetMapId() != p3->GetMapId())
+    {
         return false;
+    }
 
     float d1, d2, d3;
     bool has_neg, has_pos;
@@ -405,12 +458,17 @@ bool WorldPosition::isInside(WorldPosition* p1, WorldPosition* p2, WorldPosition
     return !(has_neg && has_pos);
 }
 
-MapEntry const* WorldPosition::getMapEntry() { return sMapStore.LookupEntry(GetMapId()); };
+MapEntry const* WorldPosition::getMapEntry()
+{
+    return sMapStore.LookupEntry(GetMapId());
+};
 
 uint32 WorldPosition::getInstanceId()
 {
     if (Map* map = sMapMgr->FindBaseMap(GetMapId()))
+    {
         return map->GetInstanceId();
+    }
 
     return 0;
 }
@@ -419,11 +477,15 @@ Map* WorldPosition::getMap()
 {
     // No copy of a dungeon exists while the server makes the travel nodes. cmangos asks the terrain, without a map.
     if (sTravelNodeMap.IsGenerating())
+    {
         return sMapMgr->FindBaseMap(GetMapId());
+    }
 
     MapEntry const* mapEntry = getMapEntry();
     if (!mapEntry)
+    {
         return nullptr;
+    }
 
     return sMapMgr->FindMap(GetMapId(), mapEntry->Instanceable() ? getInstanceId() : 0);
 }
@@ -476,9 +538,13 @@ void WorldPosition::printWKT(std::vector<WorldPosition> points, std::ostringstre
     {
         case 0:
             if (points.size() == 1)
+            {
                 out << "\"POINT(";
+            }
             else
+            {
                 out << "\"MULTIPOINT(";
+            }
             break;
         case 1:
             out << "\"LINESTRING(";
@@ -488,10 +554,14 @@ void WorldPosition::printWKT(std::vector<WorldPosition> points, std::ostringstre
     }
 
     for (auto& p : points)
+    {
         out << p.getDisplayX() << " " << p.getDisplayY() << (!loop && &p == &points.back() ? "" : ",");
+    }
 
     if (loop)
+    {
         out << points.front().getDisplayX() << " " << points.front().getDisplayY();
+    }
 
     out << (dim == 2 ? "))\"," : ")\",");
 }
@@ -511,7 +581,9 @@ AreaTableEntry const* WorldPosition::getArea()
 {
     uint16 areaId = getAreaId();
     if (!areaId)
+    {
         return nullptr;
+    }
 
     return sAreaTableStore.LookupEntry(areaId);
 }
@@ -522,12 +594,16 @@ std::string const WorldPosition::getAreaName(bool fullName, bool zoneName)
     {
         MapEntry const* map = sMapStore.LookupEntry(GetMapId());
         if (map)
+        {
             return map->name[0];
+        }
     }
 
     AreaTableEntry const* area = getArea();
     if (!area)
+    {
         return "";
+    }
 
     std::string areaName = area->area_name[0];
 
@@ -539,14 +615,20 @@ std::string const WorldPosition::getAreaName(bool fullName, bool zoneName)
         {
             AreaTableEntry const* parentArea = sAreaTableStore.LookupEntry(zoneId);
             if (!parentArea)
+            {
                 break;
+            }
 
             std::string const subAreaName = parentArea->area_name[0];
 
             if (zoneName)
+            {
                 areaName = subAreaName;
+            }
             else
+            {
                 areaName = subAreaName + " " + areaName;
+            }
 
             zoneId = parentArea->zone;
         }
@@ -561,14 +643,20 @@ std::set<Transport*> WorldPosition::getTransports(uint32 entry)
 
     Map* map = getMap();
     if (!map)
+    {
         return transports;
+    }
 
     // AC keeps active transports per-map in _transports (the reference
     // used Map::m_transports). entry == 0 returns every transport on
     // this map.
     for (Transport* transport : map->GetAllTransports())
+    {
         if (!entry || transport->GetEntry() == entry)
+        {
             transports.insert(transport);
+        }
+    }
 
     return transports;
 }
@@ -604,7 +692,9 @@ std::vector<WorldPosition> WorldPosition::fromPointsArray(std::vector<G3D::Vecto
 {
     std::vector<WorldPosition> retVec;
     for (auto p : path)
+    {
         retVec.push_back(WorldPosition(GetMapId(), p.x, p.y, p.z, GetOrientation()));
+    }
 
     return retVec;
 }
@@ -650,7 +740,9 @@ void SetRoutePlanningFilter(BotPathGenerator& path)
 void UseLargeSearchToGenerate(BotPathGenerator& path)
 {
     if (sTravelNodeMap.IsGenerating())
+    {
         path.SetTravelNodeGeneration();
+    }
 }
 
 // Whether `place` is one of these: the same search from there would follow again.
@@ -671,15 +763,21 @@ std::vector<WorldPosition> WorldPosition::getPathStepFrom(WorldPosition startPos
     {
         // See TravelNodeMap::IsGenerating: without the bot only while generating.
         if (!sTravelNodeMap.IsGenerating())
+        {
             return {};
+        }
 
         Map* map = sMapMgr->FindBaseMap(startPos.GetMapId());
         if (!map)
+        {
             return {};
+        }
 
         pathUnit = GetPathSource(map, startPos);
         if (!pathUnit)
+        {
             return {};
+        }
 
         map->EnsureGridCreated(Acore::ComputeGridCoord(startPos.GetPositionX(), startPos.GetPositionY()));
         map->EnsureGridCreated(Acore::ComputeGridCoord(GetPositionX(), GetPositionY()));
@@ -702,21 +800,25 @@ std::vector<WorldPosition> WorldPosition::getPathStepFrom(WorldPosition startPos
 {
     // Explicit-start overload. Without this, the chain begins from the
     // unit's current position every step and never advances.
-    path.CalculatePath(startPos.GetPositionX(), startPos.GetPositionY(), startPos.GetPositionZ(),
-                       GetPositionX(), GetPositionY(), GetPositionZ(), false);
+    path.CalculatePath(startPos.GetPositionX(), startPos.GetPositionY(), startPos.GetPositionZ(), GetPositionX(),
+                       GetPositionY(), GetPositionZ(), false);
 
     Movement::PointsArray points = path.GetPath();
     PathType type = path.GetPathType();
 
     if (!(type & (PATHFIND_NORMAL | PATHFIND_INCOMPLETE)) || points.empty())
+    {
         return {};
+    }
 
     std::vector<WorldPosition> retvec = fromPointsArray(points);
 
     // Without a navmesh at one of the ends, the path is a straight line (PATHFIND_NOT_USING_PATH). That is only good
     // for a swimmer: down to an object under water, or up from it. On land it goes through walls and hills.
     if ((type & PATHFIND_NOT_USING_PATH) && !startPos.isInWater() && !retvec.back().isInWater())
+    {
         return {};
+    }
 
     // Underwater path-extension. When PATHFIND_INCOMPLETE ends within
     // 50y of dest and both endpoints are underwater with LOS, extend
@@ -731,24 +833,24 @@ std::vector<WorldPosition> WorldPosition::getPathStepFrom(WorldPosition startPos
         if (dist < 50.0f && lastPoint.isUnderWater() && end.isUnderWater())
         {
             Map* m = end.getMap();
-            bool inLos = m && m->isInLineOfSight(
-                lastPoint.GetPositionX(), lastPoint.GetPositionY(), lastPoint.GetPositionZ() + 1.0f,
-                end.GetPositionX(), end.GetPositionY(), end.GetPositionZ() + 1.0f,
-                PHASEMASK_NORMAL, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing);
+            bool inLos = m && m->isInLineOfSight(lastPoint.GetPositionX(), lastPoint.GetPositionY(),
+                                                 lastPoint.GetPositionZ() + 1.0f, end.GetPositionX(),
+                                                 end.GetPositionY(), end.GetPositionZ() + 1.0f, PHASEMASK_NORMAL,
+                                                 LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing);
             if (inLos)
             {
                 if (dist < 5.0f)
+                {
                     retvec.push_back(end);
+                }
                 else
                 {
                     float dx = end.GetPositionX() - lastPoint.GetPositionX();
                     float dy = end.GetPositionY() - lastPoint.GetPositionY();
                     float dz = end.GetPositionZ() - lastPoint.GetPositionZ();
                     float scale = 5.0f / dist;
-                    retvec.emplace_back(end.GetMapId(),
-                                        lastPoint.GetPositionX() + dx * scale,
-                                        lastPoint.GetPositionY() + dy * scale,
-                                        lastPoint.GetPositionZ() + dz * scale);
+                    retvec.emplace_back(end.GetMapId(), lastPoint.GetPositionX() + dx * scale,
+                                        lastPoint.GetPositionY() + dy * scale, lastPoint.GetPositionZ() + dz * scale);
                 }
             }
         }
@@ -760,16 +862,19 @@ std::vector<WorldPosition> WorldPosition::getPathStepFrom(WorldPosition startPos
 bool WorldPosition::cropPathTo(std::vector<WorldPosition>& path, float maxDistance)
 {
     if (path.empty())
+    {
         return false;
+    }
 
-    auto bestPos = std::min_element(path.begin(), path.end(),
-                                    [this](WorldPosition i, WorldPosition j)
+    auto bestPos = std::min_element(path.begin(), path.end(), [this](WorldPosition i, WorldPosition j)
                                     { return this->sqDistance(i) < this->sqDistance(j); });
 
     bool insRange = this->sqDistance(*bestPos) <= maxDistance * maxDistance;
 
     if (bestPos == path.end())
+    {
         return insRange;
+    }
 
     path.erase(std::next(bestPos), path.end());
 
@@ -782,15 +887,19 @@ std::vector<WorldPosition> WorldPosition::getPathFromPath(std::vector<WorldPosit
                                                           uint8 maxAttempt)
 {
     if (!maxAttempt)
+    {
         maxAttempt = sTravelNodeMap.IsGenerating() ? sPlayerbotAIConfig.PathSearchTravelNodeMaxSearches
                                                    : sPlayerbotAIConfig.PathSearchMaxSearches;
+    }
 
     // We start at the end of the last path.
     WorldPosition currentPos = startPath.back();
 
     // No pathfinding across maps.
     if (GetMapId() != currentPos.GetMapId())
+    {
         return {};
+    }
 
     // PathGenerator uses the navmesh of the map of its source. A bot on another map cannot be the source.
     Unit* pathUnit = (bot && bot->GetMapId() == GetMapId()) ? bot : nullptr;
@@ -798,15 +907,21 @@ std::vector<WorldPosition> WorldPosition::getPathFromPath(std::vector<WorldPosit
     {
         // See TravelNodeMap::IsGenerating: without the bot only while generating.
         if (!sTravelNodeMap.IsGenerating())
+        {
             return startPath;
+        }
 
         Map* map = sMapMgr->FindBaseMap(GetMapId());
         if (!map)
+        {
             return startPath;
+        }
 
         pathUnit = GetPathSource(map, currentPos);
         if (!pathUnit)
+        {
             return startPath;
+        }
 
         map->EnsureGridCreated(Acore::ComputeGridCoord(currentPos.GetPositionX(), currentPos.GetPositionY()));
         map->EnsureGridCreated(Acore::ComputeGridCoord(GetPositionX(), GetPositionY()));
@@ -824,11 +939,15 @@ std::vector<WorldPosition> WorldPosition::getPathFromPath(std::vector<WorldPosit
     {
         std::vector<WorldPosition> const step = getPathStepFrom(currentPos, path);
         if (step.empty() || currentPos.GetExactDist(&step.back()) < sPlayerbotAIConfig.TargetPosRecalcDistance)
+        {
             break;
+        }
 
         fullPath.insert(fullPath.end(), std::next(step.begin()), step.end());
         if (isPathTo(step))
+        {
             break;
+        }
 
         currentPos = step.back();
     }
@@ -839,10 +958,14 @@ std::vector<WorldPosition> WorldPosition::getPathFromPath(std::vector<WorldPosit
 bool WorldPosition::IsReachedBy(std::vector<WorldPosition> const& path, float maxDistance, Unit const* bot) const
 {
     if (isPathTo(path, maxDistance))
+    {
         return true;
+    }
 
     if (!bot || bot->GetMapId() != GetMapId() || path.empty())
+    {
         return false;
+    }
 
     // A chest on a table, or a plant on a rock: the bot can use it from the end of the way, but not through a wall or a
     // floor. The thing itself is in the way as well, so only buildings count (as in FindSpotBeside).
@@ -850,23 +973,31 @@ bool WorldPosition::IsReachedBy(std::vector<WorldPosition> const& path, float ma
     WorldPosition const& end = path.back();
     if (end.GetMapId() == GetMapId() && GetExactDist(&end) < INTERACTION_DISTANCE &&
         bot->GetMap()->isInLineOfSight(end.GetPositionX(), end.GetPositionY(), end.GetPositionZ() + EYE_HEIGHT,
-                                       GetPositionX(), GetPositionY(), GetPositionZ() + EYE_HEIGHT,
-                                       bot->GetPhaseMask(), LINEOFSIGHT_CHECK_VMAP, VMAP::ModelIgnoreFlags::M2))
+                                       GetPositionX(), GetPositionY(), GetPositionZ() + EYE_HEIGHT, bot->GetPhaseMask(),
+                                       LINEOFSIGHT_CHECK_VMAP, VMAP::ModelIgnoreFlags::M2))
+    {
         return true;
+    }
 
     if (!isPathTo(path, maxDistance, INTERACTION_DISTANCE))
+    {
         return false;
+    }
 
     // A bot swims below the surface, deeper on a mount (BotPathGenerator::SetWaterHeight).
     if (WorldPosition surface = path.back(); surface.setAtWaterSurface() && isPathTo({surface}, maxDistance))
+    {
         return true;
+    }
 
     // On another floor the navmesh has a place at the height of the goal, and the path does not end there.
     constexpr float MAX_BESIDE = 1.0f;
     G3D::Vector3 spot(GetPositionX(), GetPositionY(), GetPositionZ());
     if (!BotPathGenerator(bot).SnapToNavMesh(spot) || GetExactDist2d(spot.x, spot.y) > MAX_BESIDE ||
         GetExactDist(spot.x, spot.y, spot.z) > INTERACTION_DISTANCE)
+    {
         return false;
+    }
 
     return WorldPosition(GetMapId(), spot.x, spot.y, spot.z).isPathTo(path, maxDistance);
 }
@@ -874,12 +1005,16 @@ bool WorldPosition::IsReachedBy(std::vector<WorldPosition> const& path, float ma
 WorldPosition WorldPosition::GetSpotToUse(WorldPosition const& startPos, Unit const* bot) const
 {
     if (!bot || bot->GetMapId() != GetMapId() || startPos.GetMapId() != GetMapId())
+    {
         return *this;
+    }
 
     G3D::Vector3 const start(startPos.GetPositionX(), startPos.GetPositionY(), startPos.GetPositionZ());
     G3D::Vector3 spot(GetPositionX(), GetPositionY(), GetPositionZ());
     if (!BotPathGenerator(bot).FindSpotBeside(start, spot))
+    {
         return *this;
+    }
 
     return WorldPosition(GetMapId(), spot.x, spot.y, spot.z, GetOrientation());
 }
@@ -890,7 +1025,9 @@ std::vector<WorldPosition> WorldPosition::GetPathOfLastTry(WorldPosition startPo
     // As in getFullPath: a goal can be a few yards beside the navmesh.
     constexpr float ARRIVE_DISTANCE = 10.0f;
     if (!bot || bot->GetMapId() != GetMapId() || startPos.GetMapId() != GetMapId())
+    {
         return {};
+    }
 
     BotPathGenerator path(bot);
     path.SetLastTry();
@@ -899,7 +1036,9 @@ std::vector<WorldPosition> WorldPosition::GetPathOfLastTry(WorldPosition startPo
     // A roof or a closed room: no walk goes in. Under water the bot can dive there.
     if (!isInWater() && path.FindPocket(G3D::Vector3(GetPositionX(), GetPositionY(), GetPositionZ())) &&
         !path.IsInPocket(G3D::Vector3(startPos.GetPositionX(), startPos.GetPositionY(), startPos.GetPositionZ())))
+    {
         return {};
+    }
 
     std::vector<WorldPosition> fullPath = {startPos};
     std::vector<WorldPosition> searchedFrom;
@@ -908,20 +1047,26 @@ std::vector<WorldPosition> WorldPosition::GetPathOfLastTry(WorldPosition startPo
         searchedFrom.push_back(fullPath.back());
         std::vector<WorldPosition> const step = getPathStepFrom(fullPath.back(), path);
         if (step.size() < 2)
+        {
             return {};
+        }
 
         fullPath.insert(fullPath.end(), std::next(step.begin()), step.end());
         if (IsReachedBy(step, ARRIVE_DISTANCE, bot))
         {
             // The next moves know this way by its end (ResolveMovePath). Do not walk up to a goal in the air.
             if (isPathTo(step, ARRIVE_DISTANCE))
+            {
                 fullPath.push_back(*this);
+            }
 
             return fullPath;
         }
 
         if (IsSamePlace(searchedFrom, fullPath.back()))
+        {
             return {};
+        }
     }
 
     return {};
@@ -952,7 +1097,9 @@ uint32 WorldPosition::getUnitsAggro(GuidVector& units, Player* bot)
                                {
                                    Unit* unit = ObjectAccessor::GetUnit(*bot, guid);
                                    if (!unit)
+                                   {
                                        return true;
+                                   }
 
                                    float const range = ServerFacade::instance().GetAttackDistance(unit, bot);
                                    return sqDistance(WorldPosition(unit)) > range * range;
@@ -965,30 +1112,36 @@ uint32 WorldPosition::getUnitsAggro(GuidVector& units, Player* bot)
 void FindPointCreatureData::operator()(CreatureData const& creatureData)
 {
     if (!entry || creatureData.id == entry)
+    {
         if ((!point || creatureData.mapid == point.GetMapId()) &&
             (!radius || point.sqDistance(WorldPosition(creatureData.mapid, creatureData.posX, creatureData.posY,
                                                        creatureData.posZ)) < radius * radius))
         {
             data.push_back(&creatureData);
         }
+    }
 }
 
 void FindPointGameObjectData::operator()(GameObjectData const& gameobjectData)
 {
     if (!entry || gameobjectData.id == entry)
+    {
         if ((!point || gameobjectData.mapid == point.GetMapId()) &&
             (!radius || point.sqDistance(WorldPosition(gameobjectData.mapid, gameobjectData.posX, gameobjectData.posY,
                                                        gameobjectData.posZ)) < radius * radius))
         {
             data.push_back(&gameobjectData);
         }
+    }
 }
 
 std::vector<CreatureData const*> WorldPosition::getCreaturesNear(float radius, uint32 entry)
 {
     FindPointCreatureData worker(*this, radius, entry);
     for (auto const& itr : sObjectMgr->GetAllCreatureData())
+    {
         worker(itr.second);
+    }
 
     return worker.GetResult();
 }
@@ -997,7 +1150,9 @@ std::vector<GameObjectData const*> WorldPosition::getGameObjectsNear(float radiu
 {
     FindPointGameObjectData worker(*this, radius, entry);
     for (auto const& itr : sObjectMgr->GetAllGOData())
+    {
         worker(itr.second);
+    }
 
     return worker.GetResult();
 }
@@ -1015,7 +1170,9 @@ GameObjectTemplate const* GuidPosition::GetGameObjectTemplate()
 WorldObject* GuidPosition::GetWorldObject()
 {
     if (!*this)
+    {
         return nullptr;
+    }
 
     switch (GetHigh())
     {
@@ -1044,24 +1201,34 @@ WorldObject* GuidPosition::GetWorldObject()
 GameObject* GuidPosition::GetGameObject()
 {
     if (!*this)
+    {
         return nullptr;
+    }
 
     if (loadedFromDB)
+    {
         return ObjectAccessor::GetSpawnedGameObjectByDBGUID(GetMapId(), GetCounter());
+    }
 
-    return getMap()->GetGameObject(*this); // fallback
+    return getMap()->GetGameObject(*this);  // fallback
 }
 
 Unit* GuidPosition::GetUnit()
 {
     if (!*this)
+    {
         return nullptr;
+    }
 
     if (IsPlayer())
+    {
         return GetPlayer();
+    }
 
     if (IsPet())
+    {
         return getMap()->GetPet(*this);
+    }
 
     return GetCreature();
 }
@@ -1069,26 +1236,37 @@ Unit* GuidPosition::GetUnit()
 Creature* GuidPosition::GetCreature()
 {
     if (!*this)
+    {
         return nullptr;
+    }
 
     if (loadedFromDB)
+    {
         return ObjectAccessor::GetSpawnedCreatureByDBGUID(GetMapId(), GetCounter());
+    }
 
-    return getMap()->GetCreature(*this); // fallback
+    return getMap()->GetCreature(*this);  // fallback
 }
 
 Player* GuidPosition::GetPlayer()
 {
     if (!*this)
+    {
         return nullptr;
+    }
 
     if (IsPlayer())
+    {
         return ObjectAccessor::FindPlayer(*this);
+    }
 
     return nullptr;
 }
 
-bool GuidPosition::HasNpcFlag(NPCFlags flag) { return IsCreature() && GetCreatureTemplate()->npcflag & flag; }
+bool GuidPosition::HasNpcFlag(NPCFlags flag)
+{
+    return IsCreature() && GetCreatureTemplate()->npcflag & flag;
+}
 
 GuidPosition::GuidPosition(WorldObject* wo) : ObjectGuid(wo->GetGUID()), WorldPosition(wo), loadedFromDB(false) {}
 
@@ -1115,7 +1293,9 @@ std::vector<WorldPosition*> TravelMgr::getNextPoint(WorldPosition* center, std::
     if (points.size() < 2)
     {
         if (points.size() == 1)
+        {
             retVec.push_back(points[0]);
+        }
 
         return retVec;
     }
@@ -1129,8 +1309,7 @@ std::vector<WorldPosition*> TravelMgr::getNextPoint(WorldPosition* center, std::
     // 1 + 1000 * exp(-1 * pow(point.distance(center) / 400.0, 2)); });
 
     // List of weights based on distance (Twice the distance = half the weight). Caps out at 200.0000 range.
-    std::transform(retVec.begin(), retVec.end(), std::back_inserter(weights),
-                   [center](WorldPosition* point)
+    std::transform(retVec.begin(), retVec.end(), std::back_inserter(weights), [center](WorldPosition* point)
                    { return static_cast<uint32>(200000.f / (1.f + point->distance(center))); });
 
     Acore::Containers::RandomShuffle(retVec);
@@ -1156,8 +1335,7 @@ std::vector<WorldPosition> TravelMgr::getNextPoint(WorldPosition center, std::ve
     // List of weights based on distance (Gausian curve that starts at 100 and lower to 1 at 1000 distance)
     std::vector<uint32> weights;
 
-    std::transform(points.begin(), points.end(), std::back_inserter(weights),
-                   [center](WorldPosition point)
+    std::transform(points.begin(), points.end(), std::back_inserter(weights), [center](WorldPosition point)
                    { return 1 + 1000 * static_cast<uint32>(exp(-1.f * pow(point.distance(center) / 400.f, 2.f))); });
 
     // Total sum of all those weights.
@@ -1170,6 +1348,7 @@ std::vector<WorldPosition> TravelMgr::getNextPoint(WorldPosition center, std::ve
     for (uint32 nr = 0; nr < amount; nr++)
     {
         for (unsigned i = 0; i < points.size(); ++i)
+        {
             if (rnd < weights[i] &&
                 (retVec.empty() || std::find(retVec.begin(), retVec.end(), points[i]) == retVec.end()))
             {
@@ -1177,15 +1356,22 @@ std::vector<WorldPosition> TravelMgr::getNextPoint(WorldPosition center, std::ve
                 break;
             }
             else
+            {
                 rnd -= weights[i];
+            }
+        }
     }
 
     // Peiru: Crash failsafe - if the retVec is still empty but points exist, return first point
     if (retVec.empty() && points.size() > 0)
+    {
         retVec.push_back(points[0]);
+    }
 
     if (!retVec.empty())
+    {
         return retVec;
+    }
 
     assert(!"No valid point found.");
 
@@ -1198,7 +1384,9 @@ void TravelMgr::addMapTransfer(WorldPosition start, WorldPosition end, float por
     uint32 eMap = end.GetMapId();
 
     if (sMap == eMap)
+    {
         return;
+    }
 
     // Calculate shortcuts.
     if (makeShortcuts)
@@ -1216,30 +1404,42 @@ void TravelMgr::addMapTransfer(WorldPosition start, WorldPosition end, float por
                 {
                     float newDistToEnd = mapTransDistance(*mapTransfer.getPointFrom(), start) + portalDistance;
                     if (mapTransDistance(*mapTransfer.getPointFrom(), end) > newDistToEnd)
+                    {
                         shortcuts.emplace_back(*mapTransfer.getPointFrom(), end, newDistToEnd);
+                    }
                 }
 
                 if (sMapt == eMap && eMapt != sMap)  // S1 >THIS> [E1 -> S2 >MT> E2]
                 {
                     float newDistToEnd = portalDistance + mapTransDistance(end, *mapTransfer.getPointTo());
                     if (mapTransDistance(start, *mapTransfer.getPointTo()) > newDistToEnd)
+                    {
                         shortcuts.emplace_back(start, *mapTransfer.getPointTo(), newDistToEnd);
+                    }
                 }
             }
         }
 
         for (auto const& [from, to, distance] : shortcuts)
+        {
             if (mapTransDistance(from, to) > distance)
+            {
                 addMapTransfer(from, to, distance, false);
+            }
+        }
     }
 
     // Add actual transfer.
     auto mapTransfers = mapTransfersMap.find(std::make_pair(start.GetMapId(), end.GetMapId()));
 
     if (mapTransfers == mapTransfersMap.end())
+    {
         mapTransfersMap.insert({{sMap, eMap}, {mapTransfer(start, end, portalDistance)}});
+    }
     else
+    {
         mapTransfers->second.push_back(mapTransfer(start, end, portalDistance));
+    }
 };
 
 void TravelMgr::loadMapTransfers()
@@ -1260,20 +1460,26 @@ float TravelMgr::mapTransDistance(WorldPosition start, WorldPosition end)
     uint32 eMap = end.GetMapId();
 
     if (sMap == eMap)
+    {
         return start.distance(end);
+    }
 
     float minDist = 200000;
 
     auto mapTransfers = mapTransfersMap.find({sMap, eMap});
     if (mapTransfers == mapTransfersMap.end())
+    {
         return minDist;
+    }
 
     for (auto& mapTrans : mapTransfers->second)
     {
         float dist = mapTrans.distance(start, end);
 
         if (dist < minDist)
+        {
             minDist = dist;
+        }
     }
 
     return minDist;
@@ -1285,21 +1491,27 @@ float TravelMgr::fastMapTransDistance(WorldPosition start, WorldPosition end)
     uint32 eMap = end.GetMapId();
 
     if (sMap == eMap)
+    {
         return start.fDist(end);
+    }
 
     float minDist = 200000;
 
     auto mapTransfers = mapTransfersMap.find({sMap, eMap});
 
     if (mapTransfers == mapTransfersMap.end())
+    {
         return minDist;
+    }
 
     for (auto& mapTrans : mapTransfers->second)
     {
         float dist = mapTrans.fDist(start, end);
 
         if (dist < minDist)
+        {
             minDist = dist;
+        }
     }
 
     return minDist;
@@ -1309,10 +1521,14 @@ void TravelMgr::Init()
 {
     // The levels of the zones are settings. A reload of the settings must not load the rest a second time.
     if (sPlayerbotAIConfig.Enabled)
+    {
         PrepareZone2LevelBracket();
+    }
 
     if (std::exchange(_isLoaded, true))
+    {
         return;
+    }
 
     if (sPlayerbotAIConfig.Enabled)
     {
@@ -1335,12 +1551,18 @@ uint32 GetPhaseOf(SpellArea const& spellArea)
 {
     SpellInfo const* spellInfo = spellArea.autocast ? sSpellMgr->GetSpellInfo(spellArea.spellId) : nullptr;
     if (!spellInfo)
+    {
         return 0;
+    }
 
     uint32 phaseMask = 0;
     for (SpellEffectInfo const& effect : spellInfo->Effects)
+    {
         if (effect.ApplyAuraName == SPELL_AURA_PHASE)
+        {
             phaseMask |= effect.MiscValue;
+        }
+    }
 
     return phaseMask;
 }
@@ -1361,9 +1583,13 @@ bool TravelMgr::IsThere(Player const* bot, NpcPhase const& phase)
     {
         SpellAreaForAreaMapBounds const bounds = sSpellMgr->GetSpellAreaForAreaMapBounds(areaId);
         for (auto itr = bounds.first; itr != bounds.second; ++itr)
+        {
             if (uint32 const spellPhase = GetPhaseOf(*itr->second);
                 spellPhase && itr->second->IsFitToRequirements(bot, phase.zoneId, phase.areaId))
+            {
                 phaseMask |= spellPhase;
+            }
+        }
     }
 
     return (phaseMask ? phaseMask : uint32(PHASEMASK_NORMAL)) & phase.phaseMask;
@@ -1379,7 +1605,9 @@ bool TravelMgr::IsInNoFlyZone(WorldPosition const& pos) const
 bool TravelMgr::IsFlightMasterThere(Player const* bot, uint32 taxiNodeId) const
 {
     if (enemyTaxiNodes[bot->GetTeamId()].contains(taxiNodeId))
+    {
         return false;
+    }
 
     auto const itr = hiddenFlightMasters.find(taxiNodeId);
     return itr == hiddenFlightMasters.end() ||
@@ -1398,7 +1626,9 @@ TravelMgr::FlightMasterInfo const* TravelMgr::GetNearestFlightMasterInfo(Player*
     for (auto const& [dbGuid, info] : flightMasterCache)
     {
         if (info.pos.GetMapId() != bot->GetMapId())
+        {
             continue;
+        }
 
         float distance = bot->GetExactDist2dSq(info.pos);
         if (distance < nearestDistance && IsThere(bot, info.phase))
@@ -1413,17 +1643,20 @@ TravelMgr::FlightMasterInfo const* TravelMgr::GetNearestFlightMasterInfo(Player*
 
 std::vector<uint32> TravelMgr::GetFlightNodesInZone(Player const* bot, uint32 zoneId, uint32 excludeNode) const
 {
-    auto const& cache =
-        (bot->GetTeamId() == TEAM_ALLIANCE) ? allianceFlightMasterCache : hordeFlightMasterCache;
+    auto const& cache = (bot->GetTeamId() == TEAM_ALLIANCE) ? allianceFlightMasterCache : hordeFlightMasterCache;
     std::unordered_set<uint32> seen;
     std::vector<uint32> result;
     for (auto const& [entry, info] : cache)
     {
         if (info.zoneId != zoneId || info.taxiNodeId == 0 || info.taxiNodeId == excludeNode ||
             !IsThere(bot, info.phase))
+        {
             continue;
+        }
         if (seen.insert(info.taxiNodeId).second)
+        {
             result.push_back(info.taxiNodeId);
+        }
     }
     return result;
 }
@@ -1434,15 +1667,21 @@ std::vector<std::vector<uint32>> TravelMgr::GetOptimalFlightDestinations(Player*
 
     FlightMasterInfo const* nearestFlightMaster = GetNearestFlightMasterInfo(bot);
     if (!nearestFlightMaster)
+    {
         return validDestinations;
+    }
 
     uint32 fromNode = nearestFlightMaster->taxiNodeId;
     if (!fromNode)
+    {
         return validDestinations;
+    }
 
     TaxiNodesEntry const* startNode = sTaxiNodesStore.LookupEntry(fromNode);
     if (!startNode)
+    {
         return validDestinations;
+    }
 
     uint32 botLevel = bot->GetLevel();
 
@@ -1450,7 +1689,9 @@ std::vector<std::vector<uint32>> TravelMgr::GetOptimalFlightDestinations(Player*
     // flight destination — that just shuffles them between cities.
     bool botInCapital = false;
     if (AreaTableEntry const* area = sAreaTableStore.LookupEntry(bot->GetZoneId()))
+    {
         botInCapital = (area->flags & AREA_FLAG_CAPITAL) != 0;
+    }
 
     std::vector<uint32> candidateZones;
     constexpr uint32 CITY_LEVEL_MIN = 10;
@@ -1461,7 +1702,9 @@ std::vector<std::vector<uint32>> TravelMgr::GetOptimalFlightDestinations(Player*
         for (Capital const& capital : capitals)
         {
             if (capital.team != TEAM_NEUTRAL && capital.team != botTeam)
+            {
                 continue;
+            }
             candidateZones.push_back(capital.zoneId);
         }
     }
@@ -1470,15 +1713,21 @@ std::vector<std::vector<uint32>> TravelMgr::GetOptimalFlightDestinations(Player*
         for (auto const& [zoneId, bracket] : zone2LevelBracket)
         {
             if (botLevel < bracket.low || botLevel > bracket.high)
+            {
                 continue;
+            }
             if (GetFlightNodesInZone(bot, zoneId, fromNode).empty())
+            {
                 continue;
+            }
             candidateZones.push_back(zoneId);
         }
     }
 
     if (candidateZones.empty())
+    {
         return validDestinations;
+    }
 
     while (!candidateZones.empty())
     {
@@ -1517,9 +1766,15 @@ const std::vector<WorldLocation> TravelMgr::GetTeleportLocations(Player* bot, ui
     std::vector<WorldLocation> locs;
     // Called from map threads: find() must not insert.
     if (auto const itr = cache.find(static_cast<uint8>(level)); itr != cache.end())
+    {
         for (InnInfo const& hub : itr->second)
+        {
             if (IsThere(bot, hub.phase))
+            {
                 locs.push_back(hub.loc);
+            }
+        }
+    }
 
     return locs;
 }
@@ -1536,11 +1791,15 @@ TravelMgr::InnInfo const* TravelMgr::GetNearestInn(Player const* bot, WorldLocat
     for (InnInfo const& inn : GetInns(bot->GetTeamId()))
     {
         if (inn.loc.GetMapId() != pos.GetMapId())
+        {
             continue;
+        }
 
         float const distance = pos.GetExactDistSq(inn.loc);
         if ((nearest && distance >= minDistance) || !IsThere(bot, inn.phase))
+        {
             continue;
+        }
 
         minDistance = distance;
         nearest = &inn;
@@ -1556,11 +1815,15 @@ std::vector<TravelMgr::QuestGiverPlace> TravelMgr::GetValidQuestGivers(Player* b
     uint32 level = std::min<uint32>(bot->GetLevel(), sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL));
     auto levelIt = questGiverTeleportIndex.find(level);
     if (levelIt == questGiverTeleportIndex.end())
+    {
         return out;
+    }
 
     auto teamIt = levelIt->second.find(bot->GetTeamId());
     if (teamIt == levelIt->second.end())
+    {
         return out;
+    }
 
     int32 botLevel = (int32)bot->GetLevel();
     uint32 raceMask = bot->getRaceMask();
@@ -1571,32 +1834,54 @@ std::vector<TravelMgr::QuestGiverPlace> TravelMgr::GetValidQuestGivers(Player* b
     {
         int32 effQuestLevel = (cand.questLevel > 0) ? cand.questLevel : (int32)botLevel;
         if (botLevel + QUEST_MAX_LEVELS_ABOVE_BOT < effQuestLevel)
+        {
             continue;
+        }
         // A negative hide-diff disables the low-level filter (core convention).
         if (lowLevelDiff >= 0 && botLevel > effQuestLevel + lowLevelDiff && !cand.requiredClasses)
+        {
             continue;
+        }
         if (cand.allowableRaces && !(cand.allowableRaces & raceMask))
+        {
             continue;
+        }
         // As in cmangos, not one that the bot cannot see.
         if (cand.loc.GetMapId() == bot->GetMapId() && !(cand.phaseMask & bot->GetPhaseMask()))
+        {
             continue;
+        }
         if (cand.requiredClasses && !(cand.requiredClasses & classMask))
+        {
             continue;
+        }
 
         auto const* quest = sObjectMgr->GetQuestTemplate(cand.questId);
         if (!quest)
+        {
             continue;
+        }
         if (bot->GetQuestStatus(cand.questId) != QUEST_STATUS_NONE)
+        {
             continue;
+        }
         if (PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot); botAI && botAI->IsQuestBlocked(cand.questId))
+        {
             continue;
+        }
         if (!bot->CanTakeQuest(quest, false) || !bot->CanAddQuest(quest, false))
+        {
             continue;
+        }
         if (NewRpgHelpers::IsRepeatQuest(bot, quest))
+        {
             continue;
+        }
         // Also no escort and no vehicle, which the bot would not accept.
         if (!NewRpgHelpers::IsQuestCapableDoing(bot, quest))
+        {
             continue;
+        }
 
         // The team bucket only guarantees the right side: neutral and friendly spawns are both
         // valid, hostile ones are skipped.
@@ -1606,7 +1891,9 @@ std::vector<TravelMgr::QuestGiverPlace> TravelMgr::GetValidQuestGivers(Player* b
             FactionTemplateEntry const* factionEntry = sFactionTemplateStore.LookupEntry(creatureTemplate->faction);
             if (factionEntry &&
                 Unit::GetFactionReactionTo(bot->GetFactionTemplateEntry(), factionEntry) <= REP_UNFRIENDLY)
+            {
                 continue;
+            }
         }
 
         out.push_back({cand.loc, cand.areaId});
@@ -1618,81 +1905,83 @@ std::vector<TravelMgr::QuestGiverPlace> TravelMgr::GetValidQuestGivers(Player* b
 void TravelMgr::PrepareZone2LevelBracket()
 {
     // Classic WoW - starter zones
-    zone2LevelBracket[AREA_DUN_MOROGH]        = {5, 12};
-    zone2LevelBracket[AREA_ELWYNN_FOREST]     = {5, 12};
-    zone2LevelBracket[AREA_DUROTAR]           = {5, 12};
-    zone2LevelBracket[AREA_TIRISFAL_GLADES]   = {5, 12};
-    zone2LevelBracket[AREA_TELDRASSIL]        = {5, 12};
-    zone2LevelBracket[AREA_MULGORE]           = {5, 12};
-    zone2LevelBracket[AREA_EVERSONG_WOODS]    = {5, 12};
-    zone2LevelBracket[AREA_AZUREMYST_ISLE]    = {5, 12};
+    zone2LevelBracket[AREA_DUN_MOROGH] = {5, 12};
+    zone2LevelBracket[AREA_ELWYNN_FOREST] = {5, 12};
+    zone2LevelBracket[AREA_DUROTAR] = {5, 12};
+    zone2LevelBracket[AREA_TIRISFAL_GLADES] = {5, 12};
+    zone2LevelBracket[AREA_TELDRASSIL] = {5, 12};
+    zone2LevelBracket[AREA_MULGORE] = {5, 12};
+    zone2LevelBracket[AREA_EVERSONG_WOODS] = {5, 12};
+    zone2LevelBracket[AREA_AZUREMYST_ISLE] = {5, 12};
 
     // Classic WoW - low level zones
-    zone2LevelBracket[AREA_THE_BARRENS]       = {10, 25};
-    zone2LevelBracket[AREA_LOCH_MODAN]        = {10, 20};
-    zone2LevelBracket[AREA_WESTFALL]          = {10, 21};
+    zone2LevelBracket[AREA_THE_BARRENS] = {10, 25};
+    zone2LevelBracket[AREA_LOCH_MODAN] = {10, 20};
+    zone2LevelBracket[AREA_WESTFALL] = {10, 21};
     zone2LevelBracket[AREA_SILVERPINE_FOREST] = {10, 23};
-    zone2LevelBracket[AREA_DARKSHORE]         = {10, 21};
-    zone2LevelBracket[AREA_GHOSTLANDS]        = {10, 22};
-    zone2LevelBracket[AREA_BLOODMYST_ISLE]    = {10, 21};
+    zone2LevelBracket[AREA_DARKSHORE] = {10, 21};
+    zone2LevelBracket[AREA_GHOSTLANDS] = {10, 22};
+    zone2LevelBracket[AREA_BLOODMYST_ISLE] = {10, 21};
 
     // Classic WoW - mid-level zones
-    zone2LevelBracket[AREA_DUSKWOOD]             = {19, 33};
-    zone2LevelBracket[AREA_WETLANDS]             = {21, 30};
-    zone2LevelBracket[AREA_REDRIDGE_MOUNTAINS]   = {16, 28};
-    zone2LevelBracket[AREA_HILLSBRAD_FOOTHILLS]  = {20, 34};
-    zone2LevelBracket[AREA_ASHENVALE]            = {18, 33};
-    zone2LevelBracket[AREA_THOUSAND_NEEDLES]     = {24, 36};
+    zone2LevelBracket[AREA_DUSKWOOD] = {19, 33};
+    zone2LevelBracket[AREA_WETLANDS] = {21, 30};
+    zone2LevelBracket[AREA_REDRIDGE_MOUNTAINS] = {16, 28};
+    zone2LevelBracket[AREA_HILLSBRAD_FOOTHILLS] = {20, 34};
+    zone2LevelBracket[AREA_ASHENVALE] = {18, 33};
+    zone2LevelBracket[AREA_THOUSAND_NEEDLES] = {24, 36};
     zone2LevelBracket[AREA_STONETALON_MOUNTAINS] = {16, 29};
 
     // Classic WoW - 30-52 zones
-    zone2LevelBracket[AREA_BADLANDS]            = {36, 46};
-    zone2LevelBracket[AREA_SWAMP_OF_SORROWS]    = {36, 46};
-    zone2LevelBracket[AREA_DUSTWALLOW_MARSH]    = {35, 46};
-    zone2LevelBracket[AREA_AZSHARA]             = {45, 52};
-    zone2LevelBracket[AREA_STRANGLETHORN_VALE]  = {32, 47};
-    zone2LevelBracket[AREA_ARATHI_HIGHLANDS]    = {30, 42};
-    zone2LevelBracket[AREA_THE_HINTERLANDS]     = {42, 51};
-    zone2LevelBracket[AREA_SEARING_GORGE]       = {45, 51};
-    zone2LevelBracket[AREA_FERALAS]             = {40, 52};
-    zone2LevelBracket[AREA_DESOLACE]            = {30, 41};
-    zone2LevelBracket[AREA_TANARIS]             = {41, 52};
+    zone2LevelBracket[AREA_BADLANDS] = {36, 46};
+    zone2LevelBracket[AREA_SWAMP_OF_SORROWS] = {36, 46};
+    zone2LevelBracket[AREA_DUSTWALLOW_MARSH] = {35, 46};
+    zone2LevelBracket[AREA_AZSHARA] = {45, 52};
+    zone2LevelBracket[AREA_STRANGLETHORN_VALE] = {32, 47};
+    zone2LevelBracket[AREA_ARATHI_HIGHLANDS] = {30, 42};
+    zone2LevelBracket[AREA_THE_HINTERLANDS] = {42, 51};
+    zone2LevelBracket[AREA_SEARING_GORGE] = {45, 51};
+    zone2LevelBracket[AREA_FERALAS] = {40, 52};
+    zone2LevelBracket[AREA_DESOLACE] = {30, 41};
+    zone2LevelBracket[AREA_TANARIS] = {41, 52};
 
     // Classic WoW - top level zones
-    zone2LevelBracket[AREA_BLASTED_LANDS]        = {52, 57};
-    zone2LevelBracket[AREA_WESTERN_PLAGUELANDS]  = {50, 60};
-    zone2LevelBracket[AREA_BURNING_STEPPES]      = {51, 60};
-    zone2LevelBracket[AREA_EASTERN_PLAGUELANDS]  = {54, 62};
-    zone2LevelBracket[361]                       = {47, 57}; // Felwood (no AREA_ define)
-    zone2LevelBracket[490]                       = {49, 56}; // Un'Goro Crater (no AREA_ define)
-    zone2LevelBracket[AREA_WINTERSPRING]         = {54, 61};
-    zone2LevelBracket[AREA_SILITHUS]             = {54, 63};
+    zone2LevelBracket[AREA_BLASTED_LANDS] = {52, 57};
+    zone2LevelBracket[AREA_WESTERN_PLAGUELANDS] = {50, 60};
+    zone2LevelBracket[AREA_BURNING_STEPPES] = {51, 60};
+    zone2LevelBracket[AREA_EASTERN_PLAGUELANDS] = {54, 62};
+    zone2LevelBracket[361] = {47, 57};  // Felwood (no AREA_ define)
+    zone2LevelBracket[490] = {49, 56};  // Un'Goro Crater (no AREA_ define)
+    zone2LevelBracket[AREA_WINTERSPRING] = {54, 61};
+    zone2LevelBracket[AREA_SILITHUS] = {54, 63};
 
     // The Burning Crusade zones
-    zone2LevelBracket[AREA_HELLFIRE_PENINSULA]    = {58, 66};
-    zone2LevelBracket[AREA_NAGRAND]               = {64, 70};
-    zone2LevelBracket[AREA_TEROKKAR_FOREST]       = {62, 73};
-    zone2LevelBracket[AREA_SHADOWMOON_VALLEY]     = {66, 73};
-    zone2LevelBracket[AREA_ZANGARMARSH]           = {60, 67};
+    zone2LevelBracket[AREA_HELLFIRE_PENINSULA] = {58, 66};
+    zone2LevelBracket[AREA_NAGRAND] = {64, 70};
+    zone2LevelBracket[AREA_TEROKKAR_FOREST] = {62, 73};
+    zone2LevelBracket[AREA_SHADOWMOON_VALLEY] = {66, 73};
+    zone2LevelBracket[AREA_ZANGARMARSH] = {60, 67};
     zone2LevelBracket[AREA_BLADES_EDGE_MOUNTAINS] = {64, 73};
-    zone2LevelBracket[AREA_NETHERSTORM]           = {67, 73};
-    zone2LevelBracket[AREA_ISLE_OF_QUEL_DANAS]    = {68, 73};
+    zone2LevelBracket[AREA_NETHERSTORM] = {67, 73};
+    zone2LevelBracket[AREA_ISLE_OF_QUEL_DANAS] = {68, 73};
 
     // Wrath of the Lich King zones
-    zone2LevelBracket[AREA_DRAGONBLIGHT]        = {71, 77};
-    zone2LevelBracket[AREA_ZUL_DRAK]            = {74, 80};
-    zone2LevelBracket[AREA_THE_STORM_PEAKS]     = {77, 80};
-    zone2LevelBracket[210]                      = {77, 80}; // Icecrown Glacier (no AREA_ define)
-    zone2LevelBracket[AREA_GRIZZLY_HILLS]       = {72, 78};
-    zone2LevelBracket[AREA_HOWLING_FJORD]       = {68, 74};
-    zone2LevelBracket[AREA_CRYSTALSONG_FOREST]  = {77, 80};
-    zone2LevelBracket[AREA_BOREAN_TUNDRA]       = {68, 75};
-    zone2LevelBracket[AREA_SHOLAZAR_BASIN]      = {75, 80};
-    zone2LevelBracket[AREA_WINTERGRASP]         = {79, 80};
+    zone2LevelBracket[AREA_DRAGONBLIGHT] = {71, 77};
+    zone2LevelBracket[AREA_ZUL_DRAK] = {74, 80};
+    zone2LevelBracket[AREA_THE_STORM_PEAKS] = {77, 80};
+    zone2LevelBracket[210] = {77, 80};  // Icecrown Glacier (no AREA_ define)
+    zone2LevelBracket[AREA_GRIZZLY_HILLS] = {72, 78};
+    zone2LevelBracket[AREA_HOWLING_FJORD] = {68, 74};
+    zone2LevelBracket[AREA_CRYSTALSONG_FOREST] = {77, 80};
+    zone2LevelBracket[AREA_BOREAN_TUNDRA] = {68, 75};
+    zone2LevelBracket[AREA_SHOLAZAR_BASIN] = {75, 80};
+    zone2LevelBracket[AREA_WINTERGRASP] = {79, 80};
 
     // Override with values from config
     for (auto const& [zoneId, bracketPair] : sPlayerbotAIConfig.ZoneBrackets)
+    {
         zone2LevelBracket[zoneId] = {bracketPair.first, bracketPair.second};
+    }
 }
 
 void TravelMgr::PrepareAreas()
@@ -1719,73 +2008,103 @@ void TravelMgr::PrepareAreas()
         uint32 const areaId = getArea(spawn);
         CreatureTemplate const* creature = areaId ? sObjectMgr->GetCreatureTemplate(spawn.id) : nullptr;
         if (!creature)
+        {
             continue;
+        }
 
         creatureAreas[spawnId] = areaId;
         creaturesOfArea[areaId].push_back(spawnId);
         FactionTemplateEntry const* faction = sFactionTemplateStore.LookupEntry(creature->faction);
         if (isFriend(human, faction) || isFriend(orc, faction))
+        {
             continue;
+        }
 
         creatureLevels[areaId].first += creature->maxlevel;
         ++creatureLevels[areaId].second;
     }
 
     for (auto const& [spawnId, spawn] : sObjectMgr->GetAllGOData())
+    {
         if (uint32 const areaId = getArea(spawn))
+        {
             objectAreas[spawnId] = areaId;
+        }
+    }
 
     // TravelMgr::GetAreaLevel of cmangos: the own level, else the mean of its parts, else that of its creatures, else
     // that of its zone.
     std::unordered_map<uint32, std::vector<uint32>> parts;
     for (AreaTableEntry const* area : sAreaTableStore)
+    {
         if (area->zone)
+        {
             parts[area->zone].push_back(area->ID);
+        }
+    }
 
     std::unordered_map<uint32, int32> ownLevels;
     for (AreaTableEntry const* area : sAreaTableStore)
     {
         auto const creatures = creatureLevels.find(area->ID);
         if (area->area_level > 0)
+        {
             ownLevels[area->ID] = area->area_level;
+        }
         else if (area->zone && creatures != creatureLevels.end())
+        {
             ownLevels[area->ID] = std::max(1, creatures->second.first / creatures->second.second);
+        }
     }
 
     for (AreaTableEntry const* area : sAreaTableStore)
     {
         if (area->zone || ownLevels.contains(area->ID))
+        {
             continue;
+        }
 
         int32 sum = 0;
         int32 count = 0;
         for (uint32 const part : parts[area->ID])
+        {
             if (auto const level = ownLevels.find(part); level != ownLevels.end())
             {
                 sum += level->second;
                 ++count;
             }
+        }
 
         auto const creatures = creatureLevels.find(area->ID);
         if (count)
+        {
             areaLevels[area->ID] = std::max(1, sum / count);
+        }
         else if (creatures != creatureLevels.end())
+        {
             areaLevels[area->ID] = std::max(1, creatures->second.first / creatures->second.second);
+        }
     }
 
     exploreAreas.clear();
     for (auto const& [areaId, spawns] : creaturesOfArea)
+    {
         if (AreaTableEntry const* area = sAreaTableStore.LookupEntry(areaId); area && area->exploreFlag)
+        {
             exploreAreas.push_back(areaId);
+        }
+    }
 
     areaLevels.insert(ownLevels.begin(), ownLevels.end());
     for (AreaTableEntry const* area : sAreaTableStore)
+    {
         if (auto const zone = areaLevels.find(area->zone);
             area->zone && !areaLevels.contains(area->ID) && zone != areaLevels.end())
         {
             int32 const level = zone->second;
             areaLevels[area->ID] = level;
         }
+    }
 
     LOG_INFO("playerbots", ">> Prepared the areas of {} creatures and {} objects, and the levels of {} areas.",
              creatureAreas.size(), objectAreas.size(), areaLevels.size());
@@ -1811,18 +2130,26 @@ std::vector<uint32> TravelMgr::FindAreas(std::string const& name) const
     for (AreaTableEntry const* area : sAreaTableStore)
     {
         if (name.empty() || !creaturesOfArea.contains(area->ID))
+        {
             continue;
+        }
 
         // Only the language of the client files is there.
         for (char const* areaName : area->area_name)
         {
             if (!areaName || !*areaName)
+            {
                 continue;
+            }
 
             if (StringEqualI(areaName, name))
+            {
                 same.push_back(area->ID);
+            }
             else if (StringContainsStringI(areaName, name))
+            {
                 similar.push_back(area->ID);
+            }
 
             break;
         }
@@ -1838,9 +2165,13 @@ std::vector<uint32> TravelMgr::FindCreatures(std::string const& name)
     for (auto const& [entry, creature] : *sObjectMgr->GetCreatureTemplates())
     {
         if (StringEqualI(creature.Name, name))
+        {
             same.push_back(entry);
+        }
         else if (same.empty() && StringContainsStringI(creature.Name, name))
+        {
             similar.push_back(entry);
+        }
     }
 
     return same.empty() ? similar : same;
@@ -1850,13 +2181,19 @@ std::vector<WorldPosition> TravelMgr::GetPlacesOf(std::vector<uint32> const& cre
 {
     std::vector<WorldPosition> places;
     if (creatures.empty())
+    {
         return places;
+    }
 
     std::unordered_set<uint32> const entries(creatures.begin(), creatures.end());
     for (auto const& [spawnId, spawn] : sObjectMgr->GetAllCreatureData())
+    {
         if (MapEntry const* map = entries.contains(spawn.id) ? sMapStore.LookupEntry(spawn.mapid) : nullptr;
             map && map->IsContinent())
+        {
             places.emplace_back(spawn.mapid, spawn.posX, spawn.posY, spawn.posZ);
+        }
+    }
 
     return places;
 }
@@ -1866,11 +2203,17 @@ std::vector<WorldPosition> TravelMgr::GetCreaturePlaces(uint32 areaId) const
     std::vector<WorldPosition> places;
     auto const itr = creaturesOfArea.find(areaId);
     if (itr == creaturesOfArea.end())
+    {
         return places;
+    }
 
     for (ObjectGuid::LowType const spawnId : itr->second)
+    {
         if (CreatureData const* spawn = sObjectMgr->GetCreatureData(spawnId))
+        {
             places.emplace_back(spawn->mapid, spawn->posX, spawn->posY, spawn->posZ);
+        }
+    }
 
     return places;
 }
@@ -1879,7 +2222,9 @@ WorldPosition TravelMgr::GetRandomCreaturePlace(uint32 areaId) const
 {
     auto const itr = creaturesOfArea.find(areaId);
     if (itr == creaturesOfArea.end() || itr->second.empty())
+    {
         return WorldPosition();
+    }
 
     CreatureData const* spawn = sObjectMgr->GetCreatureData(itr->second[urand(0, itr->second.size() - 1)]);
     return spawn ? WorldPosition(spawn->mapid, spawn->posX, spawn->posY, spawn->posZ) : WorldPosition();
@@ -1907,7 +2252,9 @@ static WorldPosition GetPlaceInFront(Map const* map, CreatureData const& npc)
     float const floor = map->GetHeight(npc.phaseMask, x, y, z + 0.5f);
     float const orientation = npc.orientation + float(M_PI);
     if (floor > INVALID_HEIGHT && std::fabs(floor - npc.posZ) > FLOOR_DIFFERENCE_MAX)
+    {
         return WorldPosition(npc.mapid, npc.posX, npc.posY, z, orientation);
+    }
 
     return WorldPosition(npc.mapid, x, y, z, orientation);
 }
@@ -1928,11 +2275,15 @@ void TravelMgr::PrepareDestinationCache()
     {
         CreatureTemplate const* creatureTemplate = sObjectMgr->GetCreatureTemplate(creatureData.id);
         if (!creatureTemplate)
+        {
             continue;
+        }
 
         uint16 mapId = creatureData.mapid;
         if (!IsContinent(mapId))
+        {
             continue;
+        }
 
         float x = creatureData.posX;
         float y = creatureData.posY;
@@ -1942,34 +2293,37 @@ void TravelMgr::PrepareDestinationCache()
 
         if (auto const zone = sPlayerbotAIConfig.NoFlyZoneCreatures.find(templateEntry);
             zone != sPlayerbotAIConfig.NoFlyZoneCreatures.end())
+        {
             noFlyZones.push_back({WorldPosition(mapId, x, y, z), zone->second});
+        }
 
         Map* map = sMapMgr->FindMap(mapId, 0);
         if (!map)
+        {
             continue;
+        }
 
         AreaTableEntry const* area = sAreaTableStore.LookupEntry(GetSpawnArea(guid, /*isCreature*/ true));
         if (!area)
+        {
             continue;
+        }
 
         uint32 areaId = area->zone ? area->zone : area->ID;
 
         if (IsBoss(creatureTemplate))
+        {
             bossPlaces[templateEntry].push_back({templateEntry, WorldLocation(mapId, x, y, z), area->ID});
+        }
 
         // CREATURES
-        if (creatureTemplate->npcflag == 0 &&
-            creatureTemplate->lootid != 0 &&
-            creatureTemplate->maxlevel - creatureTemplate->minlevel < 3 &&
-            creatureTemplate->Entry != 32820 && creatureTemplate->Entry != 24196 &&
-            creatureTemplate->Entry != 30627 && creatureTemplate->Entry != 30617 &&
-            creatureData.spawntimesecs < 1000 &&
-            creatureTemplate->faction != 11 && creatureTemplate->faction != 71 &&
-            creatureTemplate->faction != 79 && creatureTemplate->faction != 85 &&
-            creatureTemplate->faction != 188 && creatureTemplate->faction != 1575 &&
-            (creatureTemplate->unit_flags & 256) == 0 &&
-            (creatureTemplate->unit_flags & 4096) == 0 &&
-            creatureTemplate->rank == 0)
+        if (creatureTemplate->npcflag == 0 && creatureTemplate->lootid != 0 &&
+            creatureTemplate->maxlevel - creatureTemplate->minlevel < 3 && creatureTemplate->Entry != 32820 &&
+            creatureTemplate->Entry != 24196 && creatureTemplate->Entry != 30627 && creatureTemplate->Entry != 30617 &&
+            creatureData.spawntimesecs < 1000 && creatureTemplate->faction != 11 && creatureTemplate->faction != 71 &&
+            creatureTemplate->faction != 79 && creatureTemplate->faction != 85 && creatureTemplate->faction != 188 &&
+            creatureTemplate->faction != 1575 && (creatureTemplate->unit_flags & 256) == 0 &&
+            (creatureTemplate->unit_flags & 4096) == 0 && creatureTemplate->rank == 0)
         {
             int32 const roundX = static_cast<int32>(std::round(x / 50.0f));
             int32 const roundY = static_cast<int32>(std::round(y / 50.0f));
@@ -1982,11 +2336,13 @@ void TravelMgr::PrepareDestinationCache()
         // isn't a real usable flight master; skip it.
         else if ((creatureTemplate->npcflag & UNIT_NPC_FLAG_FLIGHTMASTER ||
                   creatureTemplate->npcflag & UNIT_NPC_FLAG_INNKEEPER) &&
-                creatureTemplate->Entry != 29480)
+                 creatureTemplate->Entry != 29480)
         {
             FactionTemplateEntry const* factionEntry = sFactionTemplateStore.LookupEntry(creatureTemplate->faction);
             if (!factionEntry)
+            {
                 continue;
+            }
 
             bool forHorde = !(factionEntry->hostileMask & 4);
             bool forAlliance = !(factionEntry->hostileMask & 2);
@@ -2021,17 +2377,15 @@ void TravelMgr::PrepareDestinationCache()
                 flightMastersCount++;
 
                 // Zones that have flight masters but no innkeepers — use flight master as hub
-                static const std::set<uint32> zonesWithoutInnkeeper = {
-                    AREA_BLASTED_LANDS,
-                    AREA_AZSHARA,
-                    AREA_WESTERN_PLAGUELANDS,
-                    AREA_BURNING_STEPPES,
-                    AREA_SEARING_GORGE,
-                    361,  // Felwood (47-57)
-                    490,  // Un'Goro Crater (49-56)
-                    AREA_CRYSTALSONG_FOREST,
-                    AREA_WINTERGRASP
-                };
+                static const std::set<uint32> zonesWithoutInnkeeper = {AREA_BLASTED_LANDS,
+                                                                       AREA_AZSHARA,
+                                                                       AREA_WESTERN_PLAGUELANDS,
+                                                                       AREA_BURNING_STEPPES,
+                                                                       AREA_SEARING_GORGE,
+                                                                       361,  // Felwood (47-57)
+                                                                       490,  // Un'Goro Crater (49-56)
+                                                                       AREA_CRYSTALSONG_FOREST,
+                                                                       AREA_WINTERGRASP};
                 if (zonesWithoutInnkeeper.count(areaId))
                 {
                     LevelBracket bracket = zone2LevelBracket[areaId];
@@ -2039,9 +2393,13 @@ void TravelMgr::PrepareDestinationCache()
                     for (uint32 i = bracket.low; i <= bracket.high; i++)
                     {
                         if (forHorde)
+                        {
                             hordeHubsPerLevelCache[i].push_back({loc, areaId, phase});
+                        }
                         if (forAlliance)
+                        {
                             allianceHubsPerLevelCache[i].push_back({loc, areaId, phase});
+                        }
                     }
                 }
             }
@@ -2051,21 +2409,31 @@ void TravelMgr::PrepareDestinationCache()
 
                 // A city has no level bracket, but a bot can have its home there.
                 if (forHorde)
+                {
                     hordeInnCache.push_back({loc, areaId, phase});
+                }
                 if (forAlliance)
+                {
                     allianceInnCache.push_back({loc, areaId, phase});
+                }
 
                 if (zone2LevelBracket.find(areaId) == zone2LevelBracket.end())
+                {
                     continue;
+                }
 
                 LevelBracket bracket = zone2LevelBracket[areaId];
                 for (uint32 i = bracket.low; i <= bracket.high; i++)
                 {
                     if (forHorde)
+                    {
                         hordeHubsPerLevelCache[i].push_back({loc, areaId, phase});
+                    }
 
                     if (forAlliance)
+                    {
                         allianceHubsPerLevelCache[i].push_back({loc, areaId, phase});
+                    }
                     innkeepersCount++;
                 }
             }
@@ -2075,52 +2443,70 @@ void TravelMgr::PrepareDestinationCache()
         {
             FactionTemplateEntry const* factionEntry = sFactionTemplateStore.LookupEntry(creatureTemplate->faction);
             if (!factionEntry)
+            {
                 continue;
+            }
 
             bool forHorde = !(factionEntry->hostileMask & 4);
             bool forAlliance = !(factionEntry->hostileMask & 2);
 
             if (!forHorde && !forAlliance)
+            {
                 continue;
+            }
 
             NpcLocation aLoc;
             aLoc.loc = WorldLocation(mapId, x + cos(orient) * 3.0f, y + sin(orient) * 3.0f, z + 0.5f, orient + M_PI);
             aLoc.entry = templateEntry;
 
             if (forHorde)
+            {
                 hordeAuctioneerCache[mapId][areaId].push_back(aLoc);
+            }
 
             if (forAlliance)
+            {
                 allianceAuctioneerCache[mapId][areaId].push_back(aLoc);
+            }
 
             auctioneerCount++;
         }
     }
 
-    // The client has a mount for both sides at Zabra'jin and Orebor Harborage, and a bot with the taxi cheat knows every
-    // flight point.
+    // The client has a mount for both sides at Zabra'jin and Orebor Harborage, and a bot with the taxi cheat knows
+    // every flight point.
     for (TeamId const team : {TEAM_ALLIANCE, TEAM_HORDE})
     {
         auto const& own = team == TEAM_ALLIANCE ? allianceFlightMasterCache : hordeFlightMasterCache;
         auto const& other = team == TEAM_ALLIANCE ? hordeFlightMasterCache : allianceFlightMasterCache;
         enemyTaxiNodes[team].clear();
         for (auto const& [guid, info] : other)
+        {
             if (!own.contains(guid))
+            {
                 enemyTaxiNodes[team].insert(info.taxiNodeId);
+            }
+        }
 
         // One friendly flight master is enough. The other side can have another node for the same one.
         for (auto const& [guid, info] : own)
         {
             enemyTaxiNodes[team].erase(info.taxiNodeId);
             if (auto const itr = other.find(guid); itr != other.end())
+            {
                 enemyTaxiNodes[team].erase(itr->second.taxiNodeId);
+            }
         }
     }
 
     hiddenFlightMasters.clear();
     for (auto const* cache : {&allianceFlightMasterCache, &hordeFlightMasterCache})
+    {
         for (auto const& [guid, info] : *cache)
+        {
             hiddenFlightMasters[info.taxiNodeId].push_back(info.phase);
+        }
+    }
 
     // Only a few areas have phases, so the search for a route finds most taxi nodes not in here.
     auto const canHide = [](NpcPhase const& phase) { return HasPhases(phase.zoneId) || HasPhases(phase.areaId); };
@@ -2129,8 +2515,12 @@ void TravelMgr::PrepareDestinationCache()
 
     bosses.clear();
     for (auto const& [entry, places] : bossPlaces)
+    {
         if (places.size() == 1 || sObjectMgr->GetCreatureTemplate(entry)->rank != CREATURE_ELITE_ELITE)
+        {
             bosses.insert(bosses.end(), places.begin(), places.end());
+        }
+    }
 
     // Process temporary caches
     for (auto const& [gridTuple, creatureDataList] : tempLocsCache)
@@ -2143,7 +2533,9 @@ void TravelMgr::PrepareDestinationCache()
             std::vector<WorldPosition> spawns;
             spawns.reserve(creatureDataList.size());
             for (CreatureData const& creatureData : creatureDataList)
+            {
                 spawns.emplace_back(std::get<0>(gridTuple), creatureData.posX, creatureData.posY, creatureData.posZ);
+            }
 
             // A real spawn, not the grid key * 50, which can be up to 25 yd in the air or underground.
             WorldLocation const loc = WorldPosition(spawns, WP_MEAN_CENTROID);
@@ -2151,7 +2543,9 @@ void TravelMgr::PrepareDestinationCache()
                  l <= int32(level) + int32(sPlayerbotAIConfig.GrindMaxLevelsBelow); l++)
             {
                 if (l < 1 || l > int32(maxLevel))
+                {
                     continue;
+                }
 
                 locsPerLevelCache[(uint8)l].push_back(loc);
             }
@@ -2162,7 +2556,9 @@ void TravelMgr::PrepareDestinationCache()
         for (auto const& [area, locList] : areaMap)
         {
             if (locList.size() > 3)
+            {
                 continue;
+            }
 
             float totalX = 0, totalY = 0, totalZ = 0;
             for (auto const& loc : locList)
@@ -2185,16 +2581,22 @@ void TravelMgr::PrepareDestinationCache()
             PlayerInfo const* info = sObjectMgr->GetPlayerInfo(i, j);
 
             if (!info)
+            {
                 continue;
+            }
 
             WorldPosition pos(info->mapId, info->positionX, info->positionY, info->positionZ, info->orientation);
 
             for (int32 l = 1; l <= 5; l++)
             {
                 if ((1 << (i - 1)) & sRaceMgr->GetAllianceRaceMask())
+                {
                     allianceHubsPerLevelCache[(uint8)l].push_back({pos, 0, {}});
+                }
                 else
+                {
                     hordeHubsPerLevelCache[(uint8)l].push_back({pos, 0, {}});
+                }
             }
             break;
         }
@@ -2235,7 +2637,9 @@ void TravelMgr::PrepareFishingSpots()
         AreaTableEntry const* zone = sAreaTableStore.LookupEntry(zoneId);
         AreaTableEntry const* area = sAreaTableStore.LookupEntry(areaId);
         if (!zone || !area)
+        {
             continue;
+        }
 
         FishingSpot spot;
         spot.pos = WorldPosition(mapId, fields[3].Get<float>(), fields[4].Get<float>(), fields[5].Get<float>(),
@@ -2244,10 +2648,14 @@ void TravelMgr::PrepareFishingSpots()
         spot.level = bracket != zone2LevelBracket.end() ? bracket->second.low : std::max(area->area_level, 0);
         spot.skill = sObjectMgr->GetFishingBaseSkillLevel(areaId);
         if (!spot.skill)
+        {
             spot.skill = sObjectMgr->GetFishingBaseSkillLevel(zoneId);
+        }
         // There is no fish in this zone.
         if (!spot.skill)
+        {
             continue;
+        }
 
         spot.team = area->team ? area->team : zone->team;
         fishingSpots[mapId].push_back(spot);
@@ -2265,17 +2673,23 @@ WorldPosition TravelMgr::GetFishingSpot(Player* bot, float range, WorldPosition 
 
     auto const spots = fishingSpots.find(bot->GetMapId());
     if (spots == fishingSpots.end())
+    {
         return {};
+    }
 
     int32 const skill = bot->GetSkillValue(SKILL_FISHING);
     uint32 const enemy = bot->GetTeamId() == TEAM_ALLIANCE ? AREATEAM_HORDE : AREATEAM_ALLY;
     bool const hasWithout = without != WorldPosition();
     std::vector<WorldPosition const*> found;
     for (FishingSpot const& spot : spots->second)
+    {
         if (bot->GetExactDist2d(&spot.pos) <= range && spot.level <= bot->GetLevel() &&
             spot.skill <= skill + SKILL_BONUS && spot.team != enemy &&
             (!hasWithout || spot.pos.GetExactDist2d(&without) > SAME_SPOT_RANGE))
+        {
             found.push_back(&spot.pos);
+        }
+    }
 
     return found.empty() ? WorldPosition() : *found[urand(0, found.size() - 1)];
 }
@@ -2289,7 +2703,9 @@ void TravelMgr::PrepareCityPlaces()
     {
         Map* map = sMapMgr->FindMap(data.mapid, 0);
         if (!map)
+        {
             return;
+        }
 
         WorldPosition const pos(data.mapid, data.posX, data.posY, data.posZ, data.orientation);
         uint32 zoneId = 0;
@@ -2297,7 +2713,9 @@ void TravelMgr::PrepareCityPlaces()
         map->GetZoneAndAreaId(PHASEMASK_NORMAL, zoneId, areaId, data.posX, data.posY, data.posZ);
         Capital const* capital = FindCapitalByZone(zoneId);
         if (!capital)
+        {
             return;
+        }
 
         FactionTemplateEntry const* faction = sFactionTemplateStore.LookupEntry(factionTemplate);
         for (TeamId const team : {TEAM_ALLIANCE, TEAM_HORDE})
@@ -2306,7 +2724,9 @@ void TravelMgr::PrepareCityPlaces()
             uint32 const ownMask = team == TEAM_ALLIANCE ? FACTION_MASK_ALLIANCE : FACTION_MASK_HORDE;
             if ((capital->team == team || capital->team == TEAM_NEUTRAL) && areaId != enemyArea &&
                 (!faction || !(faction->hostileMask & ownMask)))
+            {
                 cityPlaces[team][capital->zoneId].push_back({type, pos, focusId});
+            }
         }
     };
 
@@ -2323,45 +2743,69 @@ void TravelMgr::PrepareCityPlaces()
     {
         CreatureTemplate const* creature = sObjectMgr->GetCreatureTemplate(data.id);
         if (!creature || !creature->npcflag || eventSpawns.contains(guid))
+        {
             continue;
+        }
 
-        constexpr uint32 OTHER = UNIT_NPC_FLAG_TRAINER | UNIT_NPC_FLAG_BATTLEMASTER | UNIT_NPC_FLAG_INNKEEPER |
-                                 UNIT_NPC_FLAG_STABLEMASTER;
+        constexpr uint32 OTHER =
+            UNIT_NPC_FLAG_TRAINER | UNIT_NPC_FLAG_BATTLEMASTER | UNIT_NPC_FLAG_INNKEEPER | UNIT_NPC_FLAG_STABLEMASTER;
         if (creature->npcflag & UNIT_NPC_FLAG_BANKER)
+        {
             add(data, CityPlaceType::Bank, creature->faction);
+        }
         else if (creature->npcflag & UNIT_NPC_FLAG_AUCTIONEER)
+        {
             add(data, CityPlaceType::Auctioneer, creature->faction);
+        }
         else if (creature->npcflag & UNIT_NPC_FLAG_TABARDDESIGNER)
+        {
             add(data, CityPlaceType::GuildMaster, creature->faction);
+        }
         else if (sellsTabards(data.id))
+        {
             add(data, CityPlaceType::TabardVendor, creature->faction);
+        }
         else if (creature->npcflag & OTHER)
+        {
             add(data, CityPlaceType::Other, creature->faction);
+        }
     }
 
     for (auto const& [guid, data] : sObjectMgr->GetAllGOData())
     {
         GameObjectTemplate const* object = sObjectMgr->GetGameObjectTemplate(data.id);
         if (!object)
+        {
             continue;
+        }
 
         if (object->type == GAMEOBJECT_TYPE_MAILBOX || object->type == GAMEOBJECT_TYPE_GUILD_BANK)
+        {
             add(data, object->type == GAMEOBJECT_TYPE_MAILBOX ? CityPlaceType::Mailbox : CityPlaceType::GuildVault, 0);
+        }
         else if (object->type == GAMEOBJECT_TYPE_SPELL_FOCUS)
+        {
             add(data, CityPlaceType::Workplace, 0, object->spellFocus.focusId);
+        }
     }
 
     for (TeamId const team : {TEAM_ALLIANCE, TEAM_HORDE})
+    {
         for (auto const& [zoneId, places] : cityPlaces[team])
         {
             std::array<uint32, 8> count{};
             for (CityPlace const& place : places)
+            {
                 ++count[size_t(place.type)];
+            }
 
-            LOG_DEBUG("playerbots", "City {} for team {}: {} bankers, {} mailboxes, {} auctioneers, {} guild vaults, {} "
-                      "guild masters, {} tabard vendors, {} places to work, {} others", zoneId, uint32(team), count[0],
-                      count[1], count[2], count[3], count[4], count[5], count[6], count[7]);
+            LOG_DEBUG("playerbots",
+                      "City {} for team {}: {} bankers, {} mailboxes, {} auctioneers, {} guild vaults, {} "
+                      "guild masters, {} tabard vendors, {} places to work, {} others",
+                      zoneId, uint32(team), count[0], count[1], count[2], count[3], count[4], count[5], count[6],
+                      count[7]);
         }
+    }
 }
 
 void TravelMgr::PrepareVendorPlaces()
@@ -2377,7 +2821,9 @@ void TravelMgr::PrepareVendorPlaces()
         if (!creature || !(creature->npcflag & (UNIT_NPC_FLAG_VENDOR | UNIT_NPC_FLAG_REPAIR)) || !areaId ||
             !(data.phaseMask & PHASEMASK_NORMAL) || data.movementType == WAYPOINT_MOTION_TYPE ||
             eventSpawns.contains(guid))
+        {
             continue;
+        }
 
         FactionTemplateEntry const* faction = sFactionTemplateStore.LookupEntry(creature->faction);
         for (TeamId const team : {TEAM_ALLIANCE, TEAM_HORDE})
@@ -2387,7 +2833,9 @@ void TravelMgr::PrepareVendorPlaces()
             uint32 const ownMask =
                 FACTION_MASK_PLAYER | (team == TEAM_ALLIANCE ? FACTION_MASK_ALLIANCE : FACTION_MASK_HORDE);
             if (areaId == enemyArea || !faction || (faction->hostileMask & ownMask))
+            {
                 continue;
+            }
 
             vendorPlaces[team][data.mapid].push_back(
                 {WorldPosition(data.mapid, data.posX, data.posY, data.posZ, data.orientation), areaId,
@@ -2403,7 +2851,9 @@ std::unordered_set<ObjectGuid::LowType> GetEventSpawns(auto const& eventGuids)
 {
     std::unordered_set<ObjectGuid::LowType> eventSpawns;
     for (size_t i = sGameEventMgr->GetEventMap().size(); i < eventGuids.size(); ++i)
+    {
         eventSpawns.insert(eventGuids[i].begin(), eventGuids[i].end());
+    }
 
     return eventSpawns;
 }
@@ -2431,14 +2881,16 @@ void TravelMgr::PrepareQuestGiverTeleportIndex()
     // event state, so without this they would be indexed all year.
     std::unordered_set<ObjectGuid::LowType> const eventSpawns = GetEventCreatureSpawns();
 
-    auto const addGiver = [&](SpawnData const& spawn, uint32 creatureEntry, Quest const* quest, bool forAlliance,
-                              bool forHorde)
+    auto const addGiver =
+        [&](SpawnData const& spawn, uint32 creatureEntry, Quest const* quest, bool forAlliance, bool forHorde)
     {
         // Static worth/capable parts are baked out; level and core checks run at call time.
         // The quests of an event are only for a bot that meets the NPC: this list is made once, at the start.
         if (!quest || NewRpgHelpers::IsHandOverQuest(quest) || quest->IsSeasonal() ||
             (quest->GetType() != 0 && !quest->IsPVPQuest()) || quest->GetSuggestedPlayers() >= 2)
+        {
             return;
+        }
 
         QuestGiverTeleportCandidate cand;
         cand.questId = quest->GetQuestId();
@@ -2448,10 +2900,7 @@ void TravelMgr::PrepareQuestGiverTeleportIndex()
 
         // ~5y in front of the spawn, facing it (same offset idiom as the other hubs).
         float o = spawn.orientation;
-        cand.loc = WorldLocation(spawn.mapid,
-                                 spawn.posX + cos(o) * 5.0f,
-                                 spawn.posY + sin(o) * 5.0f,
-                                 spawn.posZ + 0.5f,
+        cand.loc = WorldLocation(spawn.mapid, spawn.posX + cos(o) * 5.0f, spawn.posY + sin(o) * 5.0f, spawn.posZ + 0.5f,
                                  o + M_PI);
 
         int32 qLevel = quest->GetQuestLevel();
@@ -2481,40 +2930,56 @@ void TravelMgr::PrepareQuestGiverTeleportIndex()
     for (auto const& [guid, creData] : sObjectMgr->GetAllCreatureData())
     {
         if (eventSpawns.count(guid) || !IsContinent(creData.mapid))
+        {
             continue;
+        }
 
         CreatureTemplate const* creatureTemplate = sObjectMgr->GetCreatureTemplate(creData.id);
         if (!creatureTemplate)
+        {
             continue;
+        }
 
         auto const& relations = sObjectMgr->GetCreatureQuestRelationBounds(creData.id);
         if (relations.first == relations.second)
+        {
             continue;
+        }
 
         // Team filter from the giver's hostileMask (same idiom as PrepareDestinationCache).
         FactionTemplateEntry const* factionEntry = sFactionTemplateStore.LookupEntry(creatureTemplate->faction);
         if (!factionEntry)
+        {
             continue;  // invalid faction template - skip defensively
+        }
         bool forAlliance = !(factionEntry->hostileMask & 2);
         bool forHorde = !(factionEntry->hostileMask & 4);
         if (!forAlliance && !forHorde)
+        {
             continue;
+        }
 
         for (auto it = relations.first; it != relations.second; ++it)
+        {
             addGiver(creData, creData.id, sObjectMgr->GetQuestTemplate(it->second), forAlliance, forHorde);
+        }
     }
 
     // As in cmangos also objects, such as a poster.
     for (auto const& [guid, goData] : sObjectMgr->GetAllGOData())
     {
         if (!IsContinent(goData.mapid))
+        {
             continue;
+        }
 
         auto const& relations = sObjectMgr->GetGOQuestRelationBounds(goData.id);
         for (auto it = relations.first; it != relations.second; ++it)
+        {
             addGiver(goData, 0, sObjectMgr->GetQuestTemplate(it->second), true, true);
+        }
     }
 
-    LOG_INFO("playerbots", ">> Prepared quest-giver teleport index: {} candidates across {} levels.",
-             candidateCount, questGiverTeleportIndex.size());
+    LOG_INFO("playerbots", ">> Prepared quest-giver teleport index: {} candidates across {} levels.", candidateCount,
+             questGiverTeleportIndex.size());
 }

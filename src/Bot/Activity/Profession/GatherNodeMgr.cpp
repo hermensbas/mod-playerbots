@@ -34,20 +34,28 @@
 bool GatherNodeMgr::GetGatherSkill(GameObjectTemplate const* goInfo, uint32& skillId, uint32& reqSkillValue)
 {
     if (!goInfo || goInfo->type != GAMEOBJECT_TYPE_CHEST)
+    {
         return false;
+    }
 
     uint32 lockId = goInfo->GetLockId();
     if (!lockId)
+    {
         return false;
+    }
 
     LockEntry const* lockInfo = sLockStore.LookupEntry(lockId);
     if (!lockInfo)
+    {
         return false;
+    }
 
     for (uint8 j = 0; j < 8; ++j)
     {
         if (lockInfo->Type[j] != LOCK_KEY_SKILL)
+        {
             continue;
+        }
 
         uint32 skill = SkillByLockType(LockType(lockInfo->Index[j]));
         if (skill == SKILL_HERBALISM || skill == SKILL_MINING)
@@ -67,7 +75,9 @@ uint32 GatherNodeMgr::GetNeededLootSkill(CreatureTemplate const* creature)
     constexpr uint32 STEEP_LEVELS = 20;
     uint32 const level = creature->maxlevel;
     if (level < FREE_LEVELS)
+    {
         return 1;
+    }
 
     return level < STEEP_LEVELS ? (level - FREE_LEVELS) * 10 : level * 5;
 }
@@ -105,7 +115,9 @@ bool GatherNodeMgr::IsGuarded(PlayerbotAI* botAI, GameObject* node)
         Creature const* creature = unit->ToCreature();
         if (!creature || !creature->IsAlive() || creature->IsPet() || creature->IsTotem() || creature->IsCritter() ||
             !creature->IsHostileTo(bot))
+        {
             continue;
+        }
 
         if (isMember)
         {
@@ -115,7 +127,9 @@ bool GatherNodeMgr::IsGuarded(PlayerbotAI* botAI, GameObject* node)
         }
 
         if (bot->GetLevel() <= creature->GetLevel() + WEAKER_LEVELS && ++strong > 1)
+        {
             return true;
+        }
     }
 
     return false;
@@ -158,17 +172,23 @@ void GatherNodeMgr::Load()
         // Instances are excluded: the state targets outdoor zone roaming.
         MapEntry const* mapEntry = sMapStore.LookupEntry(goData.mapid);
         if (!mapEntry || !mapEntry->IsContinent())
+        {
             continue;
+        }
 
         GameObjectTemplate const* goInfo = sObjectMgr->GetGameObjectTemplate(goData.id);
 
         uint32 skillId = 0;
         uint32 reqSkillValue = 0;
         if (!GetGatherSkill(goInfo, skillId, reqSkillValue))
+        {
             continue;
+        }
 
         if (!openLootIds.contains(goInfo->GetLootId()))
+        {
             continue;
+        }
 
         GatherNodeSpawn node;
         node.spawnId = spawnId;
@@ -182,7 +202,9 @@ void GatherNodeMgr::Load()
                             : sMapMgr->GetZoneId(PHASEMASK_NORMAL, goData.mapid, goData.posX, goData.posY, goData.posZ);
         _nodes[goData.mapid][zoneId].push_back(std::move(node));
         if (entries.insert(-int32(goData.id)).second)
+        {
             _sources[skillId].push_back({-int32(goData.id), reqSkillValue});
+        }
 
         ++count;
     }
@@ -192,12 +214,16 @@ void GatherNodeMgr::Load()
         MapEntry const* mapEntry = sMapStore.LookupEntry(data.mapid);
         CreatureTemplate const* creature = sObjectMgr->GetCreatureTemplate(data.id);
         if (!mapEntry || !mapEntry->IsContinent() || !creature || !creature->SkinLootId)
+        {
             continue;
+        }
 
         uint32 const skillId = creature->GetRequiredLootSkill();
         if (std::find(std::begin(SKILLS), std::end(SKILLS), skillId) != std::end(SKILLS) &&
             entries.insert(int32(data.id)).second)
+        {
             _sources[skillId].push_back({int32(data.id), GetNeededLootSkill(creature)});
+        }
     }
 
     LOG_INFO("playerbots", ">> Loaded {} gather node spawns in {} ms", count, GetMSTimeDiffToNow(oldMSTime));
@@ -206,7 +232,9 @@ void GatherNodeMgr::Load()
 bool GatherNodeMgr::IsUsable(PlayerbotAI* botAI, Player* bot, GatherNodeSpawn const& node)
 {
     if (!botAI->HasSkill(SkillType(node.skillId)))
+    {
         return false;
+    }
 
     return bot->GetSkillValue(node.skillId) >= node.reqSkillValue;
 }
@@ -215,7 +243,9 @@ std::vector<GatherNodeSpawn> const* GatherNodeMgr::GetZoneNodes(uint32 mapId, ui
 {
     auto mapItr = _nodes.find(mapId);
     if (mapItr == _nodes.end())
+    {
         return nullptr;
+    }
 
     auto zoneItr = mapItr->second.find(zoneId);
     return zoneItr != mapItr->second.end() ? &zoneItr->second : nullptr;
@@ -226,11 +256,15 @@ GatherNodeSpawn const* GatherNodeMgr::GetNextNode(Player* bot, std::unordered_se
 {
     std::vector<GatherNodeSpawn> const* nodes = GetZoneNodes(bot->GetMapId(), bot->GetZoneId());
     if (!nodes)
+    {
         return nullptr;
+    }
 
     PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
     if (!botAI)
+    {
         return nullptr;
+    }
 
     Map* map = bot->GetMap();
     WorldPosition botPos(bot);
@@ -240,19 +274,25 @@ GatherNodeSpawn const* GatherNodeMgr::GetNextNode(Player* bot, std::unordered_se
     {
         if (visited.contains(node.spawnId) || (!entries.empty() && !entries.contains(node.entry)) ||
             !IsUsable(botAI, bot, node))
+        {
             continue;
+        }
 
         // Don't route to spawn points we can already see to be empty.
         // Evaluated fresh on every selection so respawns come back into
         // the pool naturally.
         if (IsVerifiablyDown(map, node.pos, node.spawnId))
+        {
             continue;
+        }
 
         candidates.push_back({botPos.sqDistance(node.pos), &node});
     }
 
     if (candidates.empty())
+    {
         return nullptr;
+    }
 
     uint32 nearestCount = std::min<uint32>(4, candidates.size());
     std::partial_sort(candidates.begin(), candidates.begin() + nearestCount, candidates.end(),
@@ -265,8 +305,12 @@ GameObject* GatherNodeMgr::FindLiveNode(Map* map, ObjectGuid::LowType spawnId)
 {
     auto bounds = map->GetGameObjectBySpawnIdStore().equal_range(spawnId);
     for (auto it = bounds.first; it != bounds.second; ++it)
+    {
         if (it->second->isSpawned() && it->second->GetGoState() == GO_STATE_READY)
+        {
             return it->second;
+        }
+    }
 
     return nullptr;
 }
@@ -275,7 +319,9 @@ bool GatherNodeMgr::IsVerifiablyDown(Map* map, WorldPosition const& pos, ObjectG
 {
     // An unloaded grid means "unknown", not "not up".
     if (!map->IsGridLoaded(pos.GetPositionX(), pos.GetPositionY()))
+    {
         return false;
+    }
 
     return !FindLiveNode(map, spawnId);
 }
@@ -286,11 +332,15 @@ GatherNodeSpawn const* GatherNodeMgr::GetNearestLiveNode(Player* bot,
 {
     auto mapItr = _nodes.find(bot->GetMapId());
     if (mapItr == _nodes.end())
+    {
         return nullptr;
+    }
 
     PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
     if (!botAI)
+    {
         return nullptr;
+    }
 
     Map* map = bot->GetMap();
     WorldPosition botPos(bot);
@@ -305,17 +355,25 @@ GatherNodeSpawn const* GatherNodeMgr::GetNearestLiveNode(Player* bot,
         {
             float distSq = botPos.sqDistance(node.pos);
             if (distSq > nearestDistSq)
+            {
                 continue;
+            }
 
             if (visited.contains(node.spawnId) || (!entries.empty() && !entries.contains(node.entry)) ||
                 !IsUsable(botAI, bot, node))
+            {
                 continue;
+            }
 
             if (!map->IsGridLoaded(node.pos.GetPositionX(), node.pos.GetPositionY()))
+            {
                 continue;
+            }
 
             if (!FindLiveNode(map, node.spawnId))
+            {
                 continue;
+            }
 
             nearest = &node;
             nearestDistSq = distSq;

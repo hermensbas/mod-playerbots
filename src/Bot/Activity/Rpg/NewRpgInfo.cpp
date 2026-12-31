@@ -57,7 +57,9 @@ void NewRpgInfo::ChangeToDoGrindNear(WorldPosition pos)
 bool NewRpgInfo::HasNothingToDo()
 {
     if (auto const* doWanderNpc = std::get_if<DoWanderNpc>(&data))
+    {
         return !doWanderNpc->afterTrip;
+    }
 
     // A grind target does not count in cmangos either. With GO_GRIND the bot went to a good place, and stays there.
     return std::holds_alternative<Idle>(data) || std::holds_alternative<DoRest>(data) ||
@@ -67,16 +69,22 @@ bool NewRpgInfo::HasNothingToDo()
 bool NewRpgInfo::IsAtPlace() const
 {
     if (IsTraveling())
+    {
         return false;
+    }
 
     auto const isThere = [](auto const& state)
     {
         using State = std::decay_t<decltype(state)>;
         if constexpr (std::is_same_v<State, DoWanderNpc> || std::is_same_v<State, GoCity> ||
                       std::is_same_v<State, GoFish> || std::is_same_v<State, DoGuildOrder>)
+        {
             return state.lastReach != 0;
+        }
         else
+        {
             return std::is_same_v<State, GuildMeeting> || std::is_same_v<State, DoRest>;
+        }
     };
     return std::visit(isThere, data);
 }
@@ -84,7 +92,9 @@ bool NewRpgInfo::IsAtPlace() const
 float NewRpgInfo::GetTravelLeft(WorldPosition from)
 {
     if (routeTown == WorldPosition())
+    {
         return from.distance(moveFarPos);
+    }
 
     return from.distance(routeTown) + routeTown.distance(moveFarPos);
 }
@@ -201,26 +211,29 @@ void NewRpgInfo::Reset()
 
 NewRpgStatus NewRpgInfo::StatusFromString(std::string const& text)
 {
-    static std::unordered_map<std::string, NewRpgStatus> const names = {
-        {"idle", RPG_IDLE},
-        {"dorest", RPG_DO_REST},
-        {"dogrindnear", RPG_DO_GRIND_NEAR},
-        {"dowandernpc", RPG_DO_WANDER_NPC},
-        {"gogrind", RPG_GO_GRIND},
-        {"goinnorvillage", RPG_GO_INN_OR_VILLAGE},
-        {"doquest", RPG_DO_QUEST},
-        {"gotravelflight", RPG_GO_TRAVEL_FLIGHT},
-        {"gooutdoorpvp", RPG_GO_OUTDOOR_PVP},
-        {"dogather", RPG_DO_GATHER},
-        {"gocity", RPG_GO_CITY},
-        {"gofish", RPG_GO_FISH},
-        {"goexplore", RPG_GO_EXPLORE}};
+    static std::unordered_map<std::string, NewRpgStatus> const names = {{"idle", RPG_IDLE},
+                                                                        {"dorest", RPG_DO_REST},
+                                                                        {"dogrindnear", RPG_DO_GRIND_NEAR},
+                                                                        {"dowandernpc", RPG_DO_WANDER_NPC},
+                                                                        {"gogrind", RPG_GO_GRIND},
+                                                                        {"goinnorvillage", RPG_GO_INN_OR_VILLAGE},
+                                                                        {"doquest", RPG_DO_QUEST},
+                                                                        {"gotravelflight", RPG_GO_TRAVEL_FLIGHT},
+                                                                        {"gooutdoorpvp", RPG_GO_OUTDOOR_PVP},
+                                                                        {"dogather", RPG_DO_GATHER},
+                                                                        {"gocity", RPG_GO_CITY},
+                                                                        {"gofish", RPG_GO_FISH},
+                                                                        {"goexplore", RPG_GO_EXPLORE}};
 
     // "do quest", and as in the settings "DoQuest".
     std::string name;
     for (char const letter : text)
+    {
         if (letter != ' ')
+        {
             name += char(std::tolower(static_cast<unsigned char>(letter)));
+        }
+    }
 
     auto const itr = names.find(name);
     return itr != names.end() ? itr->second : RPG_STATUS_END;
@@ -232,45 +245,101 @@ void NewRpgInfo::AddPause(uint32 time)
     {
         // A time in the pause itself, for example after a random teleport, would end up in the future.
         if (start)
+        {
             start += std::min(time, GetMSTimeDiffToNow(start));
+        }
     };
 
     for (uint32* start : {&startT, &activityStart, &travelStart, &questGiverSince, &questLootSince})
+    {
         add(*start);
+    }
 
     std::visit(
         [&add](auto& status)
         {
             if constexpr (requires { status.lastReach; })
+            {
                 add(status.lastReach);
+            }
 
             if constexpr (requires { status.lastReachPOI; })
+            {
                 add(status.lastReachPOI);
+            }
         },
         data);
 }
 
 NewRpgStatus NewRpgInfo::GetStatus()
 {
-    return std::visit([](auto&& arg) -> NewRpgStatus {
-        using T = std::decay_t<decltype(arg)>;
-        if constexpr (std::is_same_v<T, Idle>) return RPG_IDLE;
-        if constexpr (std::is_same_v<T, GoGrind>) return RPG_GO_GRIND;
-        if constexpr (std::is_same_v<T, GoInnOrVillage>) return RPG_GO_INN_OR_VILLAGE;
-        if constexpr (std::is_same_v<T, DoWanderNpc>) return RPG_DO_WANDER_NPC;
-        if constexpr (std::is_same_v<T, DoGrindNear>) return RPG_DO_GRIND_NEAR;
-        if constexpr (std::is_same_v<T, DoRest>) return RPG_DO_REST;
-        if constexpr (std::is_same_v<T, DoQuest>) return RPG_DO_QUEST;
-        if constexpr (std::is_same_v<T, GoTravelFlight>) return RPG_GO_TRAVEL_FLIGHT;
-        if constexpr (std::is_same_v<T, GoOutdoorPvp>) return RPG_GO_OUTDOOR_PVP;
-        if constexpr (std::is_same_v<T, DoGather>) return RPG_DO_GATHER;
-        if constexpr (std::is_same_v<T, GoCity>) return RPG_GO_CITY;
-        if constexpr (std::is_same_v<T, GoFish>) return RPG_GO_FISH;
-        if constexpr (std::is_same_v<T, GuildMeeting>) return RPG_GUILD_MEETING;
-        if constexpr (std::is_same_v<T, DoGuildOrder>) return RPG_GUILD_ORDER;
-        if constexpr (std::is_same_v<T, GoExplore>) return RPG_GO_EXPLORE;
-        return RPG_IDLE;
-    }, data);
+    return std::visit(
+        [](auto&& arg) -> NewRpgStatus
+        {
+            using T = std::decay_t<decltype(arg)>;
+            if constexpr (std::is_same_v<T, Idle>)
+            {
+                return RPG_IDLE;
+            }
+            if constexpr (std::is_same_v<T, GoGrind>)
+            {
+                return RPG_GO_GRIND;
+            }
+            if constexpr (std::is_same_v<T, GoInnOrVillage>)
+            {
+                return RPG_GO_INN_OR_VILLAGE;
+            }
+            if constexpr (std::is_same_v<T, DoWanderNpc>)
+            {
+                return RPG_DO_WANDER_NPC;
+            }
+            if constexpr (std::is_same_v<T, DoGrindNear>)
+            {
+                return RPG_DO_GRIND_NEAR;
+            }
+            if constexpr (std::is_same_v<T, DoRest>)
+            {
+                return RPG_DO_REST;
+            }
+            if constexpr (std::is_same_v<T, DoQuest>)
+            {
+                return RPG_DO_QUEST;
+            }
+            if constexpr (std::is_same_v<T, GoTravelFlight>)
+            {
+                return RPG_GO_TRAVEL_FLIGHT;
+            }
+            if constexpr (std::is_same_v<T, GoOutdoorPvp>)
+            {
+                return RPG_GO_OUTDOOR_PVP;
+            }
+            if constexpr (std::is_same_v<T, DoGather>)
+            {
+                return RPG_DO_GATHER;
+            }
+            if constexpr (std::is_same_v<T, GoCity>)
+            {
+                return RPG_GO_CITY;
+            }
+            if constexpr (std::is_same_v<T, GoFish>)
+            {
+                return RPG_GO_FISH;
+            }
+            if constexpr (std::is_same_v<T, GuildMeeting>)
+            {
+                return RPG_GUILD_MEETING;
+            }
+            if constexpr (std::is_same_v<T, DoGuildOrder>)
+            {
+                return RPG_GUILD_ORDER;
+            }
+            if constexpr (std::is_same_v<T, GoExplore>)
+            {
+                return RPG_GO_EXPLORE;
+            }
+            return RPG_IDLE;
+        },
+        data);
 }
 
 bool NewRpgInfo::HasTime()
@@ -290,7 +359,9 @@ bool NewRpgInfo::IsOnErrand() const
 NewRpgInfo::StopKind NewRpgInfo::GetStopKind()
 {
     if (auto const* wander = std::get_if<DoWanderNpc>(&data))
+    {
         return wander->kind;
+    }
 
     auto const* city = std::get_if<GoCity>(&data);
     return city && city->lastReach && !city->stops.empty() ? city->stops.back().kind : StopKind::Visit;
@@ -303,7 +374,10 @@ bool NewRpgInfo::IsTimeToCraft()
     return HasTime() && (!hasLottery || GetStopKind() == StopKind::Craft);
 }
 
-bool NewRpgInfo::IsHangingAround() { return GetStatus() == RPG_DO_REST || GetStopKind() == StopKind::Idle; }
+bool NewRpgInfo::IsHangingAround()
+{
+    return GetStatus() == RPG_DO_REST || GetStopKind() == StopKind::Idle;
+}
 
 bool NewRpgInfo::IsStayingInCity()
 {
@@ -315,122 +389,129 @@ std::string NewRpgInfo::ToString()
 {
     std::stringstream out;
     out << "Status: ";
-    std::visit([&out, this](auto&& arg)
-    {
-        using T = std::decay_t<decltype(arg)>;
-        if constexpr (std::is_same_v<T, GoGrind>)
+    std::visit(
+        [&out, this](auto&& arg)
         {
-            out << "GO_GRIND";
-            out << "\nGrindPos: " << arg.pos.GetMapId() << " " << arg.pos.GetPositionX() << " "
-                << arg.pos.GetPositionY() << " " << arg.pos.GetPositionZ();
-            out << "\nlastGoGrind: " << startT;
-        }
-        else if constexpr (std::is_same_v<T, GoInnOrVillage>)
-        {
-            out << "GO_INN_OR_VILLAGE";
-            out << "\nCampPos: " << arg.pos.GetMapId() << " " << arg.pos.GetPositionX() << " "
-                << arg.pos.GetPositionY() << " " << arg.pos.GetPositionZ();
-            out << "\nlastGoInnOrVillage: " << startT;
-        }
-        else if constexpr (std::is_same_v<T, DoWanderNpc>)
-        {
-            out << "DO_WANDER_NPC";
-            out << "\nnpcOrGo: entry " << arg.npcOrGo.GetEntry() << " (guid " << arg.npcOrGo.GetCounter()
-                << ")";
-            out << "\nlastDoWanderNpc: " << startT;
-            out << "\nlastReachNpcOrGo: " << arg.lastReach;
-        }
-        else if constexpr (std::is_same_v<T, DoGrindNear>)
-        {
-            out << "DO_GRIND_NEAR";
-            out << "\nlastDoGrindNear: " << startT;
-        }
-        else if constexpr (std::is_same_v<T, Idle>)
-        {
-            out << "IDLE";
-        }
-        else if constexpr (std::is_same_v<T, DoRest>)
-        {
-            out << "DO_REST";
-            out << "\nlastDoRest: " << startT;
-        }
-        else if constexpr (std::is_same_v<T, DoQuest>)
-        {
-            out << "DO_QUEST";
-            out << "\nquestId: " << arg.questId;
-            out << "\nobjectiveIdx: " << arg.objectiveIdx;
-            out << "\npoiPos: " << arg.pos.GetMapId() << " " << arg.pos.GetPositionX() << " "
-                << arg.pos.GetPositionY() << " " << arg.pos.GetPositionZ();
-            out << "\nlastReachPOI: " << (arg.lastReachPOI ? GetMSTimeDiffToNow(arg.lastReachPOI) : 0);
-        }
-        else if constexpr (std::is_same_v<T, GoTravelFlight>)
-        {
-            out << "GO_TRAVEL_FLIGHT";
-            out << "\nflightMasterEntry: " << arg.flightMasterEntry;
-            out << "\nfromNode: " << arg.path[0];
-            out << "\ntoNode: " << arg.path[arg.path.size() - 1];
-            out << "\ninFlight: " << arg.inFlight;
-        }
-        else if constexpr (std::is_same_v<T, GoOutdoorPvp>)
-        {
-            out << "GO_OUTDOOR_PVP";
-            if (!arg.capturePointSpawnId)
-                out << "\nNo capture point assigned.";
-            else
-                out << "\ncapturePointSpawnId: " << arg.capturePointSpawnId;
-        }
-        else if constexpr (std::is_same_v<T, DoGather>)
-        {
-            out << "DO_GATHER";
-            out << "\nnodeSpawnId: " << arg.nodeSpawnId;
-            out << "\nnodePos: " << arg.nodePos.GetMapId() << " " << arg.nodePos.GetPositionX() << " "
-                << arg.nodePos.GetPositionY() << " " << arg.nodePos.GetPositionZ();
-            out << "\nvisited: " << arg.visited.size();
-            out << "\nkinds of herbs and veins: " << arg.entries.size() << ", of creatures: " << arg.prey.size();
-            out << "\nlastReach: " << (arg.lastReach ? GetMSTimeDiffToNow(arg.lastReach) : 0);
-        }
-        else if constexpr (std::is_same_v<T, GoCity>)
-        {
-            out << "GO_CITY";
-            out << "\nstops left: " << arg.stops.size();
-            if (!arg.stops.empty())
+            using T = std::decay_t<decltype(arg)>;
+            if constexpr (std::is_same_v<T, GoGrind>)
             {
-                WorldPosition const& next = arg.stops.back().pos;
-                out << "\nnext: " << next.GetMapId() << " " << next.GetPositionX() << " " << next.GetPositionY() << " "
-                    << next.GetPositionZ();
+                out << "GO_GRIND";
+                out << "\nGrindPos: " << arg.pos.GetMapId() << " " << arg.pos.GetPositionX() << " "
+                    << arg.pos.GetPositionY() << " " << arg.pos.GetPositionZ();
+                out << "\nlastGoGrind: " << startT;
             }
-        }
-        else if constexpr (std::is_same_v<T, GoFish>)
-        {
-            out << "GO_FISH";
-            out << "\nFishPos: " << arg.pos.GetMapId() << " " << arg.pos.GetPositionX() << " "
-                << arg.pos.GetPositionY() << " " << arg.pos.GetPositionZ();
-            out << "\nlastReach: " << (arg.lastReach ? GetMSTimeDiffToNow(arg.lastReach) : 0);
-        }
-        else if constexpr (std::is_same_v<T, GoExplore>)
-        {
-            out << "GO_EXPLORE";
-            out << "\narea: " << arg.areaId << ", found on this trip: " << arg.found;
-            out << "\nplace: " << arg.pos.GetMapId() << " " << arg.pos.GetPositionX() << " "
-                << arg.pos.GetPositionY() << " " << arg.pos.GetPositionZ();
-        }
-        else if constexpr (std::is_same_v<T, GuildMeeting>)
-        {
-            out << "GUILD_MEETING";
-            out << "\nplace: " << arg.pos.GetMapId() << " " << arg.pos.GetPositionX() << " "
-                << arg.pos.GetPositionY() << " " << arg.pos.GetPositionZ();
-        }
-        else if constexpr (std::is_same_v<T, DoGuildOrder>)
-        {
-            out << "GUILD_ORDER";
-            out << "\nitem: " << arg.order->itemId << ", amount: " << arg.order->amount
-                << ", quest: " << arg.order->questId;
-            out << "\nplace: " << arg.pos.GetMapId() << " " << arg.pos.GetPositionX() << " "
-                << arg.pos.GetPositionY() << " " << arg.pos.GetPositionZ();
-            out << "\nlastReach: " << (arg.lastReach ? GetMSTimeDiffToNow(arg.lastReach) : 0);
-        }
-        else
-            out << "UNKNOWN";
-    }, data);
+            else if constexpr (std::is_same_v<T, GoInnOrVillage>)
+            {
+                out << "GO_INN_OR_VILLAGE";
+                out << "\nCampPos: " << arg.pos.GetMapId() << " " << arg.pos.GetPositionX() << " "
+                    << arg.pos.GetPositionY() << " " << arg.pos.GetPositionZ();
+                out << "\nlastGoInnOrVillage: " << startT;
+            }
+            else if constexpr (std::is_same_v<T, DoWanderNpc>)
+            {
+                out << "DO_WANDER_NPC";
+                out << "\nnpcOrGo: entry " << arg.npcOrGo.GetEntry() << " (guid " << arg.npcOrGo.GetCounter() << ")";
+                out << "\nlastDoWanderNpc: " << startT;
+                out << "\nlastReachNpcOrGo: " << arg.lastReach;
+            }
+            else if constexpr (std::is_same_v<T, DoGrindNear>)
+            {
+                out << "DO_GRIND_NEAR";
+                out << "\nlastDoGrindNear: " << startT;
+            }
+            else if constexpr (std::is_same_v<T, Idle>)
+            {
+                out << "IDLE";
+            }
+            else if constexpr (std::is_same_v<T, DoRest>)
+            {
+                out << "DO_REST";
+                out << "\nlastDoRest: " << startT;
+            }
+            else if constexpr (std::is_same_v<T, DoQuest>)
+            {
+                out << "DO_QUEST";
+                out << "\nquestId: " << arg.questId;
+                out << "\nobjectiveIdx: " << arg.objectiveIdx;
+                out << "\npoiPos: " << arg.pos.GetMapId() << " " << arg.pos.GetPositionX() << " "
+                    << arg.pos.GetPositionY() << " " << arg.pos.GetPositionZ();
+                out << "\nlastReachPOI: " << (arg.lastReachPOI ? GetMSTimeDiffToNow(arg.lastReachPOI) : 0);
+            }
+            else if constexpr (std::is_same_v<T, GoTravelFlight>)
+            {
+                out << "GO_TRAVEL_FLIGHT";
+                out << "\nflightMasterEntry: " << arg.flightMasterEntry;
+                out << "\nfromNode: " << arg.path[0];
+                out << "\ntoNode: " << arg.path[arg.path.size() - 1];
+                out << "\ninFlight: " << arg.inFlight;
+            }
+            else if constexpr (std::is_same_v<T, GoOutdoorPvp>)
+            {
+                out << "GO_OUTDOOR_PVP";
+                if (!arg.capturePointSpawnId)
+                {
+                    out << "\nNo capture point assigned.";
+                }
+                else
+                {
+                    out << "\ncapturePointSpawnId: " << arg.capturePointSpawnId;
+                }
+            }
+            else if constexpr (std::is_same_v<T, DoGather>)
+            {
+                out << "DO_GATHER";
+                out << "\nnodeSpawnId: " << arg.nodeSpawnId;
+                out << "\nnodePos: " << arg.nodePos.GetMapId() << " " << arg.nodePos.GetPositionX() << " "
+                    << arg.nodePos.GetPositionY() << " " << arg.nodePos.GetPositionZ();
+                out << "\nvisited: " << arg.visited.size();
+                out << "\nkinds of herbs and veins: " << arg.entries.size() << ", of creatures: " << arg.prey.size();
+                out << "\nlastReach: " << (arg.lastReach ? GetMSTimeDiffToNow(arg.lastReach) : 0);
+            }
+            else if constexpr (std::is_same_v<T, GoCity>)
+            {
+                out << "GO_CITY";
+                out << "\nstops left: " << arg.stops.size();
+                if (!arg.stops.empty())
+                {
+                    WorldPosition const& next = arg.stops.back().pos;
+                    out << "\nnext: " << next.GetMapId() << " " << next.GetPositionX() << " " << next.GetPositionY()
+                        << " " << next.GetPositionZ();
+                }
+            }
+            else if constexpr (std::is_same_v<T, GoFish>)
+            {
+                out << "GO_FISH";
+                out << "\nFishPos: " << arg.pos.GetMapId() << " " << arg.pos.GetPositionX() << " "
+                    << arg.pos.GetPositionY() << " " << arg.pos.GetPositionZ();
+                out << "\nlastReach: " << (arg.lastReach ? GetMSTimeDiffToNow(arg.lastReach) : 0);
+            }
+            else if constexpr (std::is_same_v<T, GoExplore>)
+            {
+                out << "GO_EXPLORE";
+                out << "\narea: " << arg.areaId << ", found on this trip: " << arg.found;
+                out << "\nplace: " << arg.pos.GetMapId() << " " << arg.pos.GetPositionX() << " "
+                    << arg.pos.GetPositionY() << " " << arg.pos.GetPositionZ();
+            }
+            else if constexpr (std::is_same_v<T, GuildMeeting>)
+            {
+                out << "GUILD_MEETING";
+                out << "\nplace: " << arg.pos.GetMapId() << " " << arg.pos.GetPositionX() << " "
+                    << arg.pos.GetPositionY() << " " << arg.pos.GetPositionZ();
+            }
+            else if constexpr (std::is_same_v<T, DoGuildOrder>)
+            {
+                out << "GUILD_ORDER";
+                out << "\nitem: " << arg.order->itemId << ", amount: " << arg.order->amount
+                    << ", quest: " << arg.order->questId;
+                out << "\nplace: " << arg.pos.GetMapId() << " " << arg.pos.GetPositionX() << " "
+                    << arg.pos.GetPositionY() << " " << arg.pos.GetPositionZ();
+                out << "\nlastReach: " << (arg.lastReach ? GetMSTimeDiffToNow(arg.lastReach) : 0);
+            }
+            else
+            {
+                out << "UNKNOWN";
+            }
+        },
+        data);
     return out.str();
 }

@@ -9,11 +9,9 @@
 
 void LfgStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(new TriggerNode("random", { NextAction("lfg join", relevance) }));
-    triggers.push_back(
-        new TriggerNode("seldom", { NextAction("lfg leave", relevance) }));
-    triggers.push_back(new TriggerNode(
-        "unknown dungeon", { NextAction("give leader in dungeon", relevance) }));
+    triggers.push_back(new TriggerNode("random", {NextAction("lfg join", relevance)}));
+    triggers.push_back(new TriggerNode("seldom", {NextAction("lfg leave", relevance)}));
+    triggers.push_back(new TriggerNode("unknown dungeon", {NextAction("give leader in dungeon", relevance)}));
 }
 
 LfgStrategy::LfgStrategy(PlayerbotAI* botAI) : PassThroughStrategy(botAI) {}

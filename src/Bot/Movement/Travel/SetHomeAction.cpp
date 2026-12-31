@@ -15,29 +15,33 @@ bool SetHomeAction::Execute(Event /*event*/)
 
     ObjectGuid const selection = master ? master->GetTarget() : ObjectGuid::Empty;
     if (Unit* unit = botAI->GetUnit(selection))
+    {
         if (unit->HasNpcFlag(UNIT_NPC_FLAG_INNKEEPER))
         {
             Creature* creature = botAI->GetCreature(selection);
             bot->GetSession()->SendBindPoint(creature);
-            botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "set_home_success", "This inn is my new home", {}));
+            botAI->TellMaster(
+                PlayerbotTextMgr::instance().GetBotTextOrDefault("set_home_success", "This inn is my new home", {}));
             return true;
         }
+    }
 
     GuidVector npcs = AI_VALUE(GuidVector, "nearest npcs");
     for (ObjectGuid const guid : npcs)
     {
         Creature* unit = bot->GetNPCIfCanInteractWith(guid, UNIT_NPC_FLAG_INNKEEPER);
         if (!unit)
+        {
             continue;
+        }
 
         bot->GetSession()->SendBindPoint(unit);
-        botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "set_home_success", "This inn is my new home", {}));
+        botAI->TellMaster(
+            PlayerbotTextMgr::instance().GetBotTextOrDefault("set_home_success", "This inn is my new home", {}));
         return true;
     }
 
-    botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "set_home_no_innkeeper_error", "Can't find any innkeeper around", {}));
+    botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault("set_home_no_innkeeper_error",
+                                                                      "Can't find any innkeeper around", {}));
     return false;
 }

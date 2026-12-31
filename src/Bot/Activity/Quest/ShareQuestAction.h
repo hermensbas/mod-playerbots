@@ -14,7 +14,7 @@ class PlayerbotAI;
 class ShareQuestAction : public Action
 {
 public:
-    ShareQuestAction(PlayerbotAI* botAI, std::string name = "share quest") : Action(botAI, name) { }
+    ShareQuestAction(PlayerbotAI* botAI, std::string name = "share quest") : Action(botAI, name) {}
     bool Execute(Event event) override;
 };
 

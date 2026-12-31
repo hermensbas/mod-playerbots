@@ -22,13 +22,15 @@ bool BankAction::Execute(Event event)
     {
         Unit* npc = botAI->GetUnit(*i);
         if (!npc || !npc->HasNpcFlag(UNIT_NPC_FLAG_BANKER))
+        {
             continue;
+        }
 
         return ExecuteBank(text, npc);
     }
 
-    botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "bank_no_banker_nearby_error", "Cannot find banker nearby", {}));
+    botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault("bank_no_banker_nearby_error",
+                                                                      "Cannot find banker nearby", {}));
     return false;
 }
 
@@ -46,22 +48,30 @@ bool BankAction::ExecuteBank(std::string const text, Unit* /*bank*/)
         // A withdrawal can free a later entry, so read every id first.
         std::vector<uint32> itemIds;
         for (Item* item : parseItems(text.substr(1), ITERATE_ITEMS_IN_BANK))
+        {
             itemIds.push_back(item->GetEntry());
+        }
 
         for (uint32 const itemId : itemIds)
+        {
             result |= Withdraw(itemId);
+        }
     }
     else
     {
         std::vector<Item*> found = parseItems(text, ITERATE_ITEMS_IN_BAGS);
         if (found.empty())
+        {
             return false;
+        }
 
         for (std::vector<Item*>::iterator i = found.begin(); i != found.end(); i++)
         {
             Item* item = *i;
             if (!item)
+            {
                 continue;
+            }
 
             result |= Deposit(item);
         }
@@ -74,7 +84,9 @@ bool BankAction::Withdraw(uint32 itemid)
 {
     Item* pItem = FindItemInBank(itemid);
     if (!pItem)
+    {
         return false;
+    }
 
     std::ostringstream out;
     out << "got " << chat->FormatItem(pItem, pItem->GetCount()) << " from bank";
@@ -108,7 +120,9 @@ InventoryResult BankAction::MoveToBank(Item* item)
 {
     ItemPosCountVec dest;
     if (InventoryResult const msg = bot->CanBankItem(NULL_BAG, NULL_SLOT, dest, item, false); msg != EQUIP_ERR_OK)
+    {
         return msg;
+    }
 
     bot->RemoveItem(item->GetBagSlot(), item->GetSlot(), true);
     bot->ItemRemovedQuestCheck(item->GetEntry(), item->GetCount());
@@ -121,11 +135,15 @@ InventoryResult BankAction::MoveToBags(Item* item)
 {
     ItemPosCountVec dest;
     if (InventoryResult const msg = bot->CanStoreItem(NULL_BAG, NULL_SLOT, dest, item, false); msg != EQUIP_ERR_OK)
+    {
         return msg;
+    }
 
     bot->RemoveItem(item->GetBagSlot(), item->GetSlot(), true);
     if (Item const* stored = bot->StoreItem(dest, item, true))
+    {
         bot->ItemAddedQuestCheck(stored->GetEntry(), stored->GetCount());
+    }
 
     return EQUIP_ERR_OK;
 }
@@ -133,10 +151,14 @@ InventoryResult BankAction::MoveToBags(Item* item)
 void BankAction::Visit()
 {
     if (AI_VALUE(bool, "should bank deposit"))
+    {
         AutoDeposit();
+    }
 
     if (AI_VALUE(bool, "should bank withdraw") && AutoWithdraw())
+    {
         botAI->DoSpecificAction("equip upgrades packet action", Event(), true);
+    }
 }
 
 ItemUsage BankAction::GetUsage(Item const* item)
@@ -162,7 +184,9 @@ void BankAction::AutoDeposit()
         ItemTemplate const* proto = item->GetTemplate();
         uint32 const count = item->GetCount();
         if (GetUsage(item) == ITEM_USAGE_BANK && MoveToBank(item) == EQUIP_ERR_OK)
+        {
             LOG_DEBUG("playerbots", "[Bank] {} puts away {} {}", bot->GetName(), count, proto->Name1);
+        }
     }
 }
 
@@ -178,7 +202,9 @@ bool BankAction::AutoWithdraw()
         uint32 const count = item->GetCount();
         ItemUsage const usage = GetUsage(item);
         if (usage == ITEM_USAGE_BANK || MoveToBags(item) != EQUIP_ERR_OK)
+        {
             continue;
+        }
 
         LOG_DEBUG("playerbots", "[Bank] {} takes back {} {}, usage {}", bot->GetName(), count, proto->Name1,
                   uint32(usage));
@@ -205,10 +231,14 @@ Item* BankAction::FindItemInBank(uint32 ItemId)
         {
             ItemTemplate const* const pItemProto = pItem->GetTemplate();
             if (!pItemProto)
+            {
                 continue;
+            }
 
             if (pItemProto->ItemId == ItemId)  // have required item
+            {
                 return pItem;
+            }
         }
     }
 
@@ -216,6 +246,7 @@ Item* BankAction::FindItemInBank(uint32 ItemId)
     {
         Bag const* const pBag = (Bag*)bot->GetItemByPos(INVENTORY_SLOT_BAG_0, bag);
         if (pBag)
+        {
             for (uint8 slot = 0; slot < pBag->GetBagSize(); ++slot)
             {
                 Item* const pItem = bot->GetItemByPos(bag, slot);
@@ -223,12 +254,17 @@ Item* BankAction::FindItemInBank(uint32 ItemId)
                 {
                     ItemTemplate const* const pItemProto = pItem->GetTemplate();
                     if (!pItemProto)
+                    {
                         continue;
+                    }
 
                     if (pItemProto->ItemId == ItemId)
+                    {
                         return pItem;
+                    }
                 }
             }
+        }
     }
 
     return nullptr;

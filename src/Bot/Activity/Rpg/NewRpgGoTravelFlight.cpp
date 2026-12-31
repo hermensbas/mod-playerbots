@@ -28,11 +28,15 @@ bool NewRpgGoTravelFlightAction::Execute(Event /*event*/)
     NewRpgInfo& info = botAI->rpgInfo;
     auto* dataPtr = std::get_if<NewRpgInfo::GoTravelFlight>(&info.data);
     if (!dataPtr)
+    {
         return false;
+    }
 
     auto& data = *dataPtr;
     if (!bot->IsInFlight() && SearchQuestGiverAndAcceptOrReward())
+    {
         return true;
+    }
 
     // Arrival: we had boarded a flight (data.inFlight) and we're no longer in
     // it → we just landed. Special-case Rut'theran: walk to the portal GO so
@@ -74,7 +78,9 @@ bool NewRpgGoTravelFlightAction::Execute(Event /*event*/)
     }
 
     if (bot->GetDistance(data.flightMasterPos) > INTERACTION_DISTANCE)
+    {
         return MoveFarTo(data.flightMasterPos);
+    }
 
     info.EndTravel();
 

@@ -31,7 +31,9 @@
 static bool IsNameInExcludeList(Player* bot, std::vector<std::string> const& excludeList)
 {
     if (!bot)
+    {
         return false;
+    }
 
     return std::find(excludeList.begin(), excludeList.end(), bot->GetName()) != excludeList.end();
 }
@@ -41,10 +43,12 @@ static bool BotInFriendList(Player* bot, std::vector<uint32> const& socialFriend
 {
     if (!bot || !bot->IsInWorld() || !bot->GetSession() || bot->GetSession()->IsLoggingOut() ||
         bot->IsDuringRemoveFromWorld())
+    {
         return false;
+    }
 
     return std::find(socialFriendsList.begin(), socialFriendsList.end(), bot->GetGUID().GetCounter()) !=
-        socialFriendsList.end();
+           socialFriendsList.end();
 }
 
 static bool IsDisabledBracket(std::vector<LevelBracketConfig> const& configured, uint8 index)
@@ -56,11 +60,15 @@ static bool IsDisabledBracket(std::vector<LevelBracketConfig> const& configured,
 static bool BotInArenaTeam(Player* bot)
 {
     if (!bot)
+    {
         return false;
+    }
     for (uint8 slot = ARENA_SLOT_2v2; slot <= ARENA_SLOT_5v5; ++slot)
     {
         if (sArenaTeamMgr->GetArenaTeamById(bot->GetArenaTeamId(slot)))
+        {
             return true;
+        }
     }
     return false;
 }
@@ -69,7 +77,9 @@ static bool BotInArenaTeam(Player* bot)
 static void TeleportToNewLevel(Player* bot)
 {
     if (!sPlayerbotAIConfig.AutoTeleportForLevel)
+    {
         sRandomPlayerbotMgr.RandomTeleportForLevel(bot);
+    }
 }
 
 // Checks if a bot is currently in a safe state to perform a level reset (alive, not in combat, not
@@ -77,35 +87,53 @@ static void TeleportToNewLevel(Player* bot)
 static bool IsBotSafeForLevelReset(Player* bot)
 {
     if (!bot || !bot->GetSession() || bot->GetSession()->IsLoggingOut() || bot->IsDuringRemoveFromWorld())
+    {
         return false;
+    }
 
     if (!bot->IsInWorld())
+    {
         return false;
+    }
 
     if (!bot->IsAlive())
+    {
         return false;
+    }
 
     if (bot->IsInCombat())
+    {
         return false;
+    }
 
     if (bot->InBattleground() || bot->InArena() || bot->inRandomLfgDungeon() || bot->InBattlegroundQueue())
+    {
         return false;
+    }
 
     if (sLFGMgr->GetState(bot->GetGUID()) != lfg::LFG_STATE_NONE)
+    {
         return false;
+    }
 
     if (Group* group = bot->GetGroup())
     {
         if (sLFGMgr->GetState(group->GetGUID()) != lfg::LFG_STATE_NONE)
+        {
             return false;
+        }
     }
 
     if (bot->IsInFlight())
+    {
         return false;
+    }
 
     // Also when the player is offline: the bot waits in the group.
     if (PlayerbotAI::HasPlayer(bot->GetGroup()))
+    {
         return false;
+    }
 
     // A player must not see how it gets another level.
     PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
@@ -138,19 +166,26 @@ void RandomBotLevelMgr::LoadConfig()
 void RandomBotLevelMgr::LogStartupSummary() const
 {
     if (!sPlayerbotAIConfig.LevelBracketsEnabled)
+    {
         LOG_INFO("playerbots", "[RandomBotLevelMgr] Level brackets sub-feature disabled via configuration.");
+    }
     else
     {
         LOG_DEBUG("playerbots",
-            "[RandomBotLevelMgr] Level brackets loaded. Check frequency: {} seconds, flagged check frequency: {} "
-            "seconds.",
-            sPlayerbotAIConfig.LevelBracketsCheckFrequency, sPlayerbotAIConfig.LevelBracketsFlaggedCheckFrequency);
+                  "[RandomBotLevelMgr] Level brackets loaded. Check frequency: {} seconds, flagged check frequency: {} "
+                  "seconds.",
+                  sPlayerbotAIConfig.LevelBracketsCheckFrequency,
+                  sPlayerbotAIConfig.LevelBracketsFlaggedCheckFrequency);
         for (uint8 i = 0; i < _numRanges; ++i)
+        {
             LOG_DEBUG("playerbots", "[RandomBotLevelMgr] Alliance Range {}: {}-{}, Desired Percentage: {}%", i + 1,
-                _allianceRanges[i].Lower, _allianceRanges[i].Upper, _allianceRanges[i].Pct);
+                      _allianceRanges[i].Lower, _allianceRanges[i].Upper, _allianceRanges[i].Pct);
+        }
         for (uint8 i = 0; i < _numRanges; ++i)
+        {
             LOG_DEBUG("playerbots", "[RandomBotLevelMgr] Horde Range {}: {}-{}, Desired Percentage: {}%", i + 1,
-                _hordeRanges[i].Lower, _hordeRanges[i].Upper, _hordeRanges[i].Pct);
+                      _hordeRanges[i].Lower, _hordeRanges[i].Upper, _hordeRanges[i].Pct);
+        }
     }
 }
 
@@ -165,7 +200,9 @@ void RandomBotLevelMgr::ClampAndBalanceBrackets()
         {
             int total = 0;
             for (LevelBracketConfig const& range : ranges)
+            {
                 total += range.Pct;
+            }
 
             return total;
         };
@@ -173,26 +210,38 @@ void RandomBotLevelMgr::ClampAndBalanceBrackets()
         for (LevelBracketConfig& range : ranges)
         {
             if (range.Lower < _randomBotMinLevel)
+            {
                 range.Lower = _randomBotMinLevel;
+            }
             if (range.Upper > _randomBotMaxLevel)
+            {
                 range.Upper = _randomBotMaxLevel;
+            }
             if (range.Lower > range.Upper)
+            {
                 range.Pct = 0;
+            }
         }
 
         int total = sum();
         if (!total || total == 100)
+        {
             continue;
+        }
 
         LOG_TRACE("playerbots", "[RandomBotLevelMgr] {}: Sum of percentages is {} (expected 100). Auto adjusting.",
-            team == TEAM_ALLIANCE ? "Alliance" : "Horde", total);
+                  team == TEAM_ALLIANCE ? "Alliance" : "Horde", total);
 
         // Too much: each range keeps its share.
         if (total > 100)
         {
             for (LevelBracketConfig& range : ranges)
+            {
                 if (range.Pct)
+                {
                     range.Pct = uint8(std::max(1, range.Pct * 100 / total));
+                }
+            }
 
             total = sum();
         }
@@ -202,7 +251,9 @@ void RandomBotLevelMgr::ClampAndBalanceBrackets()
             for (LevelBracketConfig& range : ranges)
             {
                 if (total >= 100)
+                {
                     break;
+                }
 
                 if (range.Pct)
                 {
@@ -220,7 +271,9 @@ void RandomBotLevelMgr::ApplyBracketWeights(std::vector<LevelBracketConfig>& ran
 {
     float total = 0.0f;
     for (uint8 i = 0; i < _numRanges; ++i)
+    {
         total += weights[i];
+    }
 
     int pctSum = 0;
     for (uint8 i = 0; i < _numRanges; ++i)
@@ -245,16 +298,22 @@ void RandomBotLevelMgr::ApplyBracketWeights(std::vector<LevelBracketConfig>& ran
 int RandomBotLevelMgr::GetLevelRangeIndex(uint8 level, TeamId team)
 {
     if (level < _randomBotMinLevel || level > _randomBotMaxLevel)
+    {
         return -1;
+    }
 
     if (team != TEAM_ALLIANCE && team != TEAM_HORDE)
+    {
         return -1;
+    }
 
     std::vector<LevelBracketConfig> const& ranges = GetFactionRanges(team);
     for (uint8 i = 0; i < _numRanges; ++i)
     {
         if (level >= ranges[i].Lower && level <= ranges[i].Upper)
+        {
             return i;
+        }
     }
 
     return -1;
@@ -268,17 +327,25 @@ void RandomBotLevelMgr::AdjustBotToRange(Player* bot, int targetRangeIndex, Team
 {
     if (!bot || !bot->IsInWorld() || !bot->GetSession() || bot->GetSession()->IsLoggingOut() ||
         bot->IsDuringRemoveFromWorld())
+    {
         return;
+    }
 
     if (targetRangeIndex < 0 || targetRangeIndex >= _numRanges)
+    {
         return;
+    }
 
     std::vector<LevelBracketConfig> const& factionRanges = GetFactionRanges(team);
     if (static_cast<size_t>(targetRangeIndex) >= factionRanges.size())
+    {
         return;
+    }
 
     if (bot->IsMounted())
+    {
         bot->Dismount();
+    }
 
     uint8 botOriginalLevel = bot->GetLevel();
     uint8 newLevel = 0;
@@ -292,16 +359,20 @@ void RandomBotLevelMgr::AdjustBotToRange(Player* bot, int targetRangeIndex, Team
         if (upperBound < dkMinLevel)
         {
             LOG_TRACE("playerbots",
-                "[RandomBotLevelMgr] AdjustBotToRange: Cannot assign {} Death Knight '{}' ({}) to range {}-{} "
-                "(below level {}).",
-                (team == TEAM_ALLIANCE) ? "Alliance" : "Horde", bot->GetName(), botOriginalLevel, lowerBound,
-                upperBound, dkMinLevel);
+                      "[RandomBotLevelMgr] AdjustBotToRange: Cannot assign {} Death Knight '{}' ({}) to range {}-{} "
+                      "(below level {}).",
+                      (team == TEAM_ALLIANCE) ? "Alliance" : "Horde", bot->GetName(), botOriginalLevel, lowerBound,
+                      upperBound, dkMinLevel);
             return;
         }
         if (lowerBound < dkMinLevel)
+        {
             lowerBound = dkMinLevel;
+        }
         if (lowerBound > upperBound)
+        {
             return;
+        }
         newLevel = urand(lowerBound, upperBound);
     }
     else
@@ -310,7 +381,7 @@ void RandomBotLevelMgr::AdjustBotToRange(Player* bot, int targetRangeIndex, Team
         if (range.Lower > range.Upper)
         {
             LOG_TRACE("playerbots", "[RandomBotLevelMgr] AdjustBotToRange: Invalid range {}-{} for {} bot '{}'.",
-                range.Lower, range.Upper, (team == TEAM_ALLIANCE) ? "Alliance" : "Horde", bot->GetName());
+                      range.Lower, range.Upper, (team == TEAM_ALLIANCE) ? "Alliance" : "Horde", bot->GetName());
             return;
         }
         newLevel = urand(range.Lower, range.Upper);
@@ -331,7 +402,9 @@ void RandomBotLevelMgr::AdjustBotToRange(Player* bot, int targetRangeIndex, Team
     // The other bots of its group have another level, and only the leader of a group can go to a new place.
     PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
     if (botAI && bot->GetGroup())
+    {
         botAI->LeaveOrDisbandGroup();
+    }
 
     TeleportToNewLevel(bot);
 
@@ -339,10 +412,10 @@ void RandomBotLevelMgr::AdjustBotToRange(Player* bot, int targetRangeIndex, Team
     sRandomPlayerbotMgr.SetValue(bot, "level", newLevel);
 
     LOG_TRACE("playerbots",
-        "[RandomBotLevelMgr] AdjustBotToRange: {} Bot '{}' - {} ({}) adjusted to level {} (target range {}-{}).",
-        (team == TEAM_ALLIANCE) ? "Alliance" : "Horde", bot->GetName(),
-        botAI ? botAI->GetChatHelper()->FormatClass(bot->getClass()) : "Unknown", botOriginalLevel, newLevel,
-        factionRanges[targetRangeIndex].Lower, factionRanges[targetRangeIndex].Upper);
+              "[RandomBotLevelMgr] AdjustBotToRange: {} Bot '{}' - {} ({}) adjusted to level {} (target range {}-{}).",
+              (team == TEAM_ALLIANCE) ? "Alliance" : "Horde", bot->GetName(),
+              botAI ? botAI->GetChatHelper()->FormatClass(bot->getClass()) : "Unknown", botOriginalLevel, newLevel,
+              factionRanges[targetRangeIndex].Lower, factionRanges[targetRangeIndex].Upper);
 }
 
 // Loads the list of social friend low GUIDs (character_social, the first flag) into _socialFriendsList.
@@ -352,7 +425,9 @@ void RandomBotLevelMgr::LoadSocialFriendList()
     QueryResult result = CharacterDatabase.Query("SELECT friend FROM character_social WHERE flags & 1");
 
     if (!result || result->GetRowCount() == 0)
+    {
         return;
+    }
 
     do
     {
@@ -373,31 +448,45 @@ int RandomBotLevelMgr::GetOrFlagPlayerBracket(Player* player)
     bool isRandomBot = sRandomPlayerbotMgr.IsRandomBot(player);
 
     if (isRandomBot && IsNameInExcludeList(player, sPlayerbotAIConfig.LevelBracketsExcludeNames))
+    {
         return -1;
+    }
 
     PlayerbotAI* botAI = GET_PLAYERBOT_AI(player);
     if (isRandomBot && sPlayerbotAIConfig.LevelBracketsIgnoreGuildWithRealPlayers && botAI && botAI->IsInRealGuild())
+    {
         return -1;
+    }
 
     if (isRandomBot && sPlayerbotAIConfig.LevelBracketsIgnoreArenaTeamBots && BotInArenaTeam(player))
+    {
         return -1;
+    }
 
     // Exclude bots grouped with a real player from bracket processing.
     if (isRandomBot && PlayerbotAI::HasPlayer(player->GetGroup()))
+    {
         return -1;
+    }
 
     TeamId team = player->GetTeamId();
     int rangeIndex = GetLevelRangeIndex(player->GetLevel(), team);
     if (rangeIndex >= 0)
+    {
         return rangeIndex;
+    }
 
     if (team != TEAM_ALLIANCE && team != TEAM_HORDE)
+    {
         return -1;
+    }
 
     // Only random bots may be queued for a level reset below. Real players (and non-random bots)
     // outside every bracket simply fall through and return -1.
     if (!isRandomBot)
+    {
         return -1;
+    }
 
     std::vector<LevelBracketConfig> const& factionRanges = GetFactionRanges(team);
 
@@ -407,20 +496,30 @@ int RandomBotLevelMgr::GetOrFlagPlayerBracket(Player* player)
     for (int i = 0; i < _numRanges; ++i)
     {
         if (factionRanges[i].Lower > factionRanges[i].Upper)
+        {
             continue;
+        }
 
         if (factionRanges[i].Pct == 0)
+        {
             continue;
+        }
 
         // Skip brackets that Death Knights cannot be assigned to.
         if (player->getClass() == CLASS_DEATH_KNIGHT && factionRanges[i].Upper < dkMinLevel)
+        {
             continue;
+        }
 
         int diff = 0;
         if (player->GetLevel() < factionRanges[i].Lower)
+        {
             diff = factionRanges[i].Lower - player->GetLevel();
+        }
         else if (player->GetLevel() > factionRanges[i].Upper)
+        {
             diff = player->GetLevel() - factionRanges[i].Upper;
+        }
         if (diff < smallestDiff)
         {
             smallestDiff = diff;
@@ -441,7 +540,9 @@ int RandomBotLevelMgr::GetOrFlagPlayerBracket(Player* player)
             }
         }
         if (!alreadyFlagged)
+        {
             _pendingLevelResets.push_back({guid, -1, targetRange, team});
+        }
     }
 
     return -1;
@@ -450,7 +551,8 @@ int RandomBotLevelMgr::GetOrFlagPlayerBracket(Player* player)
 // Moves bots from an over-populated range into ranges that still need bots. Called once for
 // safeBots and once for flaggedBots by ProcessFactionDistribution.
 void RandomBotLevelMgr::RedistributeSurplusBots(std::vector<Player*>& sourceBots, int fromRange, TeamId team,
-    std::vector<int>& actualCounts, std::vector<int> const& desiredCounts, std::vector<int> const& targetRanges)
+                                                std::vector<int>& actualCounts, std::vector<int> const& desiredCounts,
+                                                std::vector<int> const& targetRanges)
 {
     uint32 const dkMinLevel = sWorld->getIntConfig(CONFIG_START_HEROIC_PLAYER_LEVEL);
     size_t targetIdx = 0;
@@ -468,7 +570,9 @@ void RandomBotLevelMgr::RedistributeSurplusBots(std::vector<Player*>& sourceBots
 
         // There is no death knight below its first level.
         if (bot->getClass() == CLASS_DEATH_KNIGHT && GetFactionRanges(team)[targetRange].Upper < dkMinLevel)
+        {
             continue;
+        }
 
         ObjectGuid botGuid = bot->GetGUID();
         bool alreadyFlagged = false;
@@ -481,12 +585,16 @@ void RandomBotLevelMgr::RedistributeSurplusBots(std::vector<Player*>& sourceBots
             }
         }
         if (!alreadyFlagged)
+        {
             _pendingLevelResets.push_back({botGuid, fromRange, targetRange, team});
+        }
 
         actualCounts[fromRange]--;
         actualCounts[targetRange]++;
         if (actualCounts[targetRange] >= desiredCounts[targetRange])
+        {
             ++targetIdx;
+        }
     }
 }
 
@@ -494,10 +602,12 @@ void RandomBotLevelMgr::RedistributeSurplusBots(std::vector<Player*>& sourceBots
 // flagged ones) for a pending reset into under-populated ranges. Shared by both factions to avoid
 // duplicating the ~100-line Alliance/Horde block that used to exist here.
 void RandomBotLevelMgr::ProcessFactionDistribution(TeamId team, uint32 totalBots, std::vector<int>& actualCounts,
-    std::vector<std::vector<Player*>>& botsByRange)
+                                                   std::vector<std::vector<Player*>>& botsByRange)
 {
     if (totalBots == 0)
+    {
         return;
+    }
 
     std::vector<LevelBracketConfig> const& ranges = GetFactionRanges(team);
     char const* factionName = (team == TEAM_ALLIANCE) ? "Alliance" : "Horde";
@@ -506,8 +616,8 @@ void RandomBotLevelMgr::ProcessFactionDistribution(TeamId team, uint32 totalBots
     for (uint8 i = 0; i < _numRanges; ++i)
     {
         desiredCounts[i] = static_cast<int>(std::round((ranges[i].Pct / 100.0) * totalBots));
-        LOG_DEBUG("playerbots", "[RandomBotLevelMgr] {} Range {} ({}-{}): Desired = {}, Actual = {}.",
-            factionName, i + 1, ranges[i].Lower, ranges[i].Upper, desiredCounts[i], actualCounts[i]);
+        LOG_DEBUG("playerbots", "[RandomBotLevelMgr] {} Range {} ({}-{}): Desired = {}, Actual = {}.", factionName,
+                  i + 1, ranges[i].Lower, ranges[i].Upper, desiredCounts[i], actualCounts[i]);
     }
 
     for (uint8 i = 0; i < _numRanges; ++i)
@@ -517,16 +627,22 @@ void RandomBotLevelMgr::ProcessFactionDistribution(TeamId team, uint32 totalBots
         for (Player* bot : botsByRange[i])
         {
             if (IsBotSafeForLevelReset(bot))
+            {
                 safeBots.push_back(bot);
+            }
             else
+            {
                 flaggedBots.push_back(bot);
+            }
         }
 
         std::vector<int> targetRanges;
         for (uint8 j = 0; j < _numRanges; ++j)
         {
             if (actualCounts[j] < desiredCounts[j])
+            {
                 targetRanges.push_back(j);
+            }
         }
 
         RedistributeSurplusBots(safeBots, i, team, actualCounts, desiredCounts, targetRanges);
@@ -538,21 +654,31 @@ void RandomBotLevelMgr::ProcessFactionDistribution(TeamId team, uint32 totalBots
 bool RandomBotLevelMgr::CountsForBrackets(Player* player) const
 {
     if (!player || !player->IsInWorld() || !sRandomPlayerbotMgr.IsRandomBot(player))
+    {
         return false;
+    }
 
     // It gets another level soon. Counted here, it would get two.
     if (RandomPlayerbotMgr::IsNewBot(player))
+    {
         return false;
+    }
 
     if (IsNameInExcludeList(player, sPlayerbotAIConfig.LevelBracketsExcludeNames))
+    {
         return false;
+    }
 
     PlayerbotAI* botAI = GET_PLAYERBOT_AI(player);
     if (sPlayerbotAIConfig.LevelBracketsIgnoreGuildWithRealPlayers && botAI && botAI->IsInRealGuild())
+    {
         return false;
+    }
 
     if (sPlayerbotAIConfig.LevelBracketsIgnoreFriendListed && BotInFriendList(player, _socialFriendsList))
+    {
         return false;
+    }
 
     return !sPlayerbotAIConfig.LevelBracketsIgnoreArenaTeamBots || !BotInArenaTeam(player);
 }
@@ -563,7 +689,9 @@ uint8 RandomBotLevelMgr::GetLevelForNewBot(Player* bot)
 {
     TeamId const team = bot->GetTeamId();
     if (!sPlayerbotAIConfig.LevelBracketsEnabled || (team != TEAM_ALLIANCE && team != TEAM_HORDE))
+    {
         return 0;
+    }
 
     std::vector<int> counts(_numRanges, 0);
     int total = 1;  // the bot itself
@@ -571,12 +699,16 @@ uint8 RandomBotLevelMgr::GetLevelForNewBot(Player* bot)
     {
         Player* other = itr.second;
         if (other == bot || !CountsForBrackets(other) || other->GetTeamId() != team)
+        {
             continue;
+        }
 
         ++total;
         int const range = GetLevelRangeIndex(other->GetLevel(), team);
         if (range >= 0)
+        {
             ++counts[range];
+        }
     }
 
     uint8 const lowest = bot->getClass() == CLASS_DEATH_KNIGHT
@@ -589,7 +721,9 @@ uint8 RandomBotLevelMgr::GetLevelForNewBot(Player* bot)
     {
         LevelBracketConfig const& range = ranges[i];
         if (!range.Pct || range.Lower > range.Upper || range.Upper < lowest)
+        {
             continue;
+        }
 
         float const missing = range.Pct / 100.0f * total - counts[i];
         if (!best || missing > mostMissing)
@@ -623,12 +757,18 @@ void RandomBotLevelMgr::RunLevelBracketsDistribution()
         {
             Player* player = itr.second;
             if (!player || !player->IsInWorld())
+            {
                 continue;
+            }
             if (GET_PLAYERBOT_AI(player))
-                continue; // Only count real players.
+            {
+                continue;  // Only count real players.
+            }
             int rangeIndex = GetOrFlagPlayerBracket(player);
             if (rangeIndex < 0)
+            {
                 continue;
+            }
             if (player->GetTeamId() == TEAM_ALLIANCE)
             {
                 allianceRealCounts[rangeIndex]++;
@@ -653,7 +793,8 @@ void RandomBotLevelMgr::RunLevelBracketsDistribution()
             {
                 int combinedReal = allianceRealCounts[i] + hordeRealCounts[i];
                 float weight = baseline + sPlayerbotAIConfig.LevelBracketsRealPlayerWeight *
-                    (totalCombinedReal > 0 ? (1.0f / float(totalCombinedReal)) : 1.0f) * std::log(1 + combinedReal);
+                                              (totalCombinedReal > 0 ? (1.0f / float(totalCombinedReal)) : 1.0f) *
+                                              std::log(1 + combinedReal);
 
                 allianceWeights[i] = IsDisabledBracket(sPlayerbotAIConfig.LevelBracketsAlliance, i) ? 0.0f : weight;
                 hordeWeights[i] = IsDisabledBracket(sPlayerbotAIConfig.LevelBracketsHorde, i) ? 0.0f : weight;
@@ -666,18 +807,27 @@ void RandomBotLevelMgr::RunLevelBracketsDistribution()
             {
                 if (_allianceRanges[i].Lower > _allianceRanges[i].Upper ||
                     IsDisabledBracket(sPlayerbotAIConfig.LevelBracketsAlliance, i))
+                {
                     allianceWeights[i] = 0.0f;
+                }
                 else
+                {
                     allianceWeights[i] = baseline + sPlayerbotAIConfig.LevelBracketsRealPlayerWeight *
-                        (totalAllianceReal > 0 ? (1.0f / totalAllianceReal) : 1.0f) *
-                        std::log(1 + allianceRealCounts[i]);
+                                                        (totalAllianceReal > 0 ? (1.0f / totalAllianceReal) : 1.0f) *
+                                                        std::log(1 + allianceRealCounts[i]);
+                }
 
                 if (_hordeRanges[i].Lower > _hordeRanges[i].Upper ||
                     IsDisabledBracket(sPlayerbotAIConfig.LevelBracketsHorde, i))
+                {
                     hordeWeights[i] = 0.0f;
+                }
                 else
+                {
                     hordeWeights[i] = baseline + sPlayerbotAIConfig.LevelBracketsRealPlayerWeight *
-                        (totalHordeReal > 0 ? (1.0f / totalHordeReal) : 1.0f) * std::log(1 + hordeRealCounts[i]);
+                                                     (totalHordeReal > 0 ? (1.0f / totalHordeReal) : 1.0f) *
+                                                     std::log(1 + hordeRealCounts[i]);
+                }
             }
         }
 
@@ -688,9 +838,11 @@ void RandomBotLevelMgr::RunLevelBracketsDistribution()
         ClampAndBalanceBrackets();
 
         for (uint8 i = 0; i < _numRanges; ++i)
+        {
             LOG_DEBUG("playerbots",
-                "[RandomBotLevelMgr] Final Range {}: {}-{}, Alliance Desired: {}%, Horde Desired: {}%", i + 1,
-                _allianceRanges[i].Lower, _allianceRanges[i].Upper, _allianceRanges[i].Pct, _hordeRanges[i].Pct);
+                      "[RandomBotLevelMgr] Final Range {}: {}-{}, Alliance Desired: {}%, Horde Desired: {}%", i + 1,
+                      _allianceRanges[i].Lower, _allianceRanges[i].Upper, _allianceRanges[i].Pct, _hordeRanges[i].Pct);
+        }
     }
 
     uint32 totalAllianceBots = 0;
@@ -705,7 +857,9 @@ void RandomBotLevelMgr::RunLevelBracketsDistribution()
     {
         Player* player = itr.second;
         if (!CountsForBrackets(player))
+        {
             continue;
+        }
 
         if (player->GetTeamId() == TEAM_ALLIANCE)
         {
@@ -729,15 +883,14 @@ void RandomBotLevelMgr::RunLevelBracketsDistribution()
         }
     }
 
-    LOG_DEBUG("playerbots", "[RandomBotLevelMgr] Total Alliance Bots: {}. Total Horde Bots: {}.",
-        totalAllianceBots, totalHordeBots);
+    LOG_DEBUG("playerbots", "[RandomBotLevelMgr] Total Alliance Bots: {}. Total Horde Bots: {}.", totalAllianceBots,
+              totalHordeBots);
 
     ProcessFactionDistribution(TEAM_ALLIANCE, totalAllianceBots, allianceActualCounts, allianceBotsByRange);
     ProcessFactionDistribution(TEAM_HORDE, totalHordeBots, hordeActualCounts, hordeBotsByRange);
 
-    LOG_DEBUG("playerbots",
-        "[RandomBotLevelMgr] Distribution adjustment complete. Alliance bots: {}, Horde bots: {}.", totalAllianceBots,
-        totalHordeBots);
+    LOG_DEBUG("playerbots", "[RandomBotLevelMgr] Distribution adjustment complete. Alliance bots: {}, Horde bots: {}.",
+              totalAllianceBots, totalHordeBots);
 }
 
 // Gives the first safe bot of the pending level reset queue its new level. False when there is none. Bots are dropped
@@ -827,7 +980,9 @@ bool RandomBotLevelMgr::ProcessPendingLevelReset()
 void RandomBotLevelMgr::Update(uint32 diff)
 {
     if (!sPlayerbotAIConfig.LevelBracketsEnabled)
+    {
         return;
+    }
 
     _bracketsTimer += diff;
     _flaggedTimer += diff;
@@ -842,7 +997,9 @@ void RandomBotLevelMgr::Update(uint32 diff)
     // One bot for each update of the server. New spells, talents and equipment for a bot take about 50 ms, and all
     // maps wait for it.
     if (_resetsLeft && !sRandomPlayerbotMgr.IsHeavyUpdate() && !sRandomPlayerbotMgr.IsDatabaseBusy())
+    {
         _resetsLeft = ProcessPendingLevelReset() ? _resetsLeft - 1 : 0;
+    }
 
     if (_bracketsTimer >= sPlayerbotAIConfig.LevelBracketsCheckFrequency * IN_MILLISECONDS)
     {
@@ -856,10 +1013,9 @@ void RandomBotLevelMgr::OnPlayerLogout(Player* player)
     // Level brackets: drop the bot from the pending-reset queue. Safe to run even when the
     // brackets sub-feature is disabled, since the queue is then always empty.
     ObjectGuid guid = player->GetGUID();
-    _pendingLevelResets.erase(
-        std::remove_if(_pendingLevelResets.begin(), _pendingLevelResets.end(),
-            [guid](PendingResetEntry const& entry) { return entry.botGuid == guid; }),
-        _pendingLevelResets.end());
+    _pendingLevelResets.erase(std::remove_if(_pendingLevelResets.begin(), _pendingLevelResets.end(),
+                                             [guid](PendingResetEntry const& entry) { return entry.botGuid == guid; }),
+                              _pendingLevelResets.end());
 }
 
 // =============================================================================
@@ -870,7 +1026,7 @@ class RandomBotLevelWorldScript : public WorldScript
 public:
     RandomBotLevelWorldScript()
         : WorldScript("RandomBotLevelWorldScript",
-              { WORLDHOOK_ON_STARTUP, WORLDHOOK_ON_UPDATE, WORLDHOOK_ON_AFTER_CONFIG_LOAD })
+                      {WORLDHOOK_ON_STARTUP, WORLDHOOK_ON_UPDATE, WORLDHOOK_ON_AFTER_CONFIG_LOAD})
     {
     }
 
@@ -887,17 +1043,16 @@ public:
     void OnAfterConfigLoad(bool reload) override
     {
         if (!reload)
+        {
             return;
+        }
 
         sPlayerbotAIConfig.LoadRandomBotLevelConfig();
         RandomBotLevelMgr::instance().LoadConfig();
         LOG_INFO("playerbots", "[RandomBotLevelMgr] Level management config reloaded.");
     }
 
-    void OnUpdate(uint32 diff) override
-    {
-        RandomBotLevelMgr::instance().Update(diff);
-    }
+    void OnUpdate(uint32 diff) override { RandomBotLevelMgr::instance().Update(diff); }
 };
 
 // =============================================================================
@@ -906,16 +1061,9 @@ public:
 class RandomBotLevelPlayerScript : public PlayerScript
 {
 public:
-    RandomBotLevelPlayerScript()
-        : PlayerScript("RandomBotLevelPlayerScript",
-              { PLAYERHOOK_ON_LOGOUT })
-    {
-    }
+    RandomBotLevelPlayerScript() : PlayerScript("RandomBotLevelPlayerScript", {PLAYERHOOK_ON_LOGOUT}) {}
 
-    void OnPlayerLogout(Player* player) override
-    {
-        RandomBotLevelMgr::instance().OnPlayerLogout(player);
-    }
+    void OnPlayerLogout(Player* player) override { RandomBotLevelMgr::instance().OnPlayerLogout(player); }
 };
 
 // -----------------------------------------------------------------------------

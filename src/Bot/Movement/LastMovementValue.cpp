@@ -10,7 +10,10 @@
 #include "Unit.h"
 #include <utility>
 
-LastMovement::LastMovement() { clear(); }
+LastMovement::LastMovement()
+{
+    clear();
+}
 
 LastMovement::LastMovement(LastMovement& other)
     : taxiNodes(other.taxiNodes),
@@ -102,19 +105,25 @@ void LastMovement::KeepTrip(WorldPosition const& place)
 {
     constexpr float MIN_DISTANCE_LEFT = 50.0f;
     if (lastPath.empty() || !isLastPathWhole)
+    {
         return;
+    }
 
     // The end of a way into a mine can be right below the bot, with a long way left.
     WorldPosition const back = lastPath.getBack();
     if (back.GetMapId() != place.GetMapId() || back.GetExactDist(&place) > MIN_DISTANCE_LEFT ||
         lastPath.GetLengthLeft(place) > MIN_DISTANCE_LEFT)
+    {
         tripPath = TravelPath(lastPath);
+    }
 }
 
 bool LastMovement::IsTripTo(WorldPosition const& goal, float maxDistance)
 {
     if (tripPath.empty())
+    {
         return false;
+    }
 
     WorldPosition const back = tripPath.getBack();
     return back.GetMapId() == goal.GetMapId() && back.GetExactDist(&goal) < maxDistance;

@@ -31,142 +31,114 @@ public:
 private:
     static ActionNode* faerie_fire([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "faerie fire",
-            /*P*/ { NextAction("moonkin form") },
-            /*A*/ {},
-            /*C*/ {}
-        );
+        return new ActionNode("faerie fire",
+                              /*P*/ {NextAction("moonkin form")},
+                              /*A*/ {},
+                              /*C*/ {});
     }
 
     static ActionNode* entangling_roots([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "entangling roots",
-            /*P*/ { NextAction("moonkin form") },
-            /*A*/ {},
-            /*C*/ {}
-        );
+        return new ActionNode("entangling roots",
+                              /*P*/ {NextAction("moonkin form")},
+                              /*A*/ {},
+                              /*C*/ {});
     }
 
     static ActionNode* entangling_roots_on_cc([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "entangling roots on cc",
-            /*P*/ { NextAction("moonkin form") },
-            /*A*/ {},
-            /*C*/ {}
-        );
+        return new ActionNode("entangling roots on cc",
+                              /*P*/ {NextAction("moonkin form")},
+                              /*A*/ {},
+                              /*C*/ {});
     }
 
     static ActionNode* hibernate_on_cc([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "hibernate on cc",
-            /*P*/ { NextAction("moonkin form") },
-            /*A*/ {},
-            /*C*/ {}
-        );
+        return new ActionNode("hibernate on cc",
+                              /*P*/ {NextAction("moonkin form")},
+                              /*A*/ {},
+                              /*C*/ {});
     }
 
     static ActionNode* wrath([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "wrath",
-            /*P*/ { NextAction("moonkin form") },
-            /*A*/ {},
-            /*C*/ {}
-        );
+        return new ActionNode("wrath",
+                              /*P*/ {NextAction("moonkin form")},
+                              /*A*/ {},
+                              /*C*/ {});
     }
 
     static ActionNode* starfall([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "starfall",
-            /*P*/ { NextAction("moonkin form") },
-            /*A*/ {},
-            /*C*/ {}
-        );
+        return new ActionNode("starfall",
+                              /*P*/ {NextAction("moonkin form")},
+                              /*A*/ {},
+                              /*C*/ {});
     }
 
     static ActionNode* insect_swarm([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "insect swarm",
-            /*P*/ { NextAction("moonkin form") },
-            /*A*/ {},
-            /*C*/ {}
-        );
+        return new ActionNode("insect swarm",
+                              /*P*/ {NextAction("moonkin form")},
+                              /*A*/ {},
+                              /*C*/ {});
     }
 
     static ActionNode* moonfire([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "moonfire",
-            /*P*/ { NextAction("moonkin form") },
-            /*A*/ {},
-            /*C*/ {}
-        );
+        return new ActionNode("moonfire",
+                              /*P*/ {NextAction("moonkin form")},
+                              /*A*/ {},
+                              /*C*/ {});
     }
 
     static ActionNode* starfire([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "starfire",
-            /*P*/ { NextAction("moonkin form") },
-            /*A*/ {},
-            /*C*/ {}
-        );
+        return new ActionNode("starfire",
+                              /*P*/ {NextAction("moonkin form")},
+                              /*A*/ {},
+                              /*C*/ {});
     }
 
     static ActionNode* moonkin_form([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "moonkin form",
-            /*P*/ { NextAction("caster form") },
-            /*A*/ {},
-            /*C*/ {}
-        );
+        return new ActionNode("moonkin form",
+                              /*P*/ {NextAction("caster form")},
+                              /*A*/ {},
+                              /*C*/ {});
     }
 
     static ActionNode* typhoon([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "typhoon",
-            /*P*/ { NextAction("moonkin form") },
-            /*A*/ {},
-            /*C*/ {}
-        );
+        return new ActionNode("typhoon",
+                              /*P*/ {NextAction("moonkin form")},
+                              /*A*/ {},
+                              /*C*/ {});
     }
 
     static ActionNode* hurricane([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "hurricane",
-            /*P*/ { NextAction("moonkin form") },
-            /*A*/ {},
-            /*C*/ {}
-        );
+        return new ActionNode("hurricane",
+                              /*P*/ {NextAction("moonkin form")},
+                              /*A*/ {},
+                              /*C*/ {});
     }
 
     static ActionNode* force_of_nature([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "force of nature",
-            /*P*/ { NextAction("moonkin form") },
-            /*A*/ {},
-            /*C*/ {}
-        );
+        return new ActionNode("force of nature",
+                              /*P*/ {NextAction("moonkin form")},
+                              /*A*/ {},
+                              /*C*/ {});
     }
 
     static ActionNode* cyclone_on_cc([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "cyclone on cc",
-            /*P*/ { NextAction("moonkin form") },
-            /*A*/ {},
-            /*C*/ {}
-        );
+        return new ActionNode("cyclone on cc",
+                              /*P*/ {NextAction("moonkin form")},
+                              /*A*/ {},
+                              /*C*/ {});
     }
 };
 
@@ -189,18 +161,18 @@ void BalanceDruidStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     GenericDruidStrategy::InitTriggers(triggers);
 
     // Debuffs and DoTs
-    triggers.push_back(new TriggerNode("faerie fire", { NextAction("faerie fire", 29.5f) }));
-    triggers.push_back(new TriggerNode("insect swarm", { NextAction("insect swarm", 18.0f) }));
-    triggers.push_back(new TriggerNode("moonfire", { NextAction("moonfire", 17.5f) }));
+    triggers.push_back(new TriggerNode("faerie fire", {NextAction("faerie fire", 29.5f)}));
+    triggers.push_back(new TriggerNode("insect swarm", {NextAction("insect swarm", 18.0f)}));
+    triggers.push_back(new TriggerNode("moonfire", {NextAction("moonfire", 17.5f)}));
 
     // Eclipse procs
-    triggers.push_back(new TriggerNode("eclipse (solar)", { NextAction("wrath", 20.0f) }));
-    triggers.push_back(new TriggerNode("eclipse (lunar)", { NextAction("starfire", 20.0f) }));
+    triggers.push_back(new TriggerNode("eclipse (solar)", {NextAction("wrath", 20.0f)}));
+    triggers.push_back(new TriggerNode("eclipse (lunar)", {NextAction("starfire", 20.0f)}));
 
     // Utility/Defensive
-    triggers.push_back(new TriggerNode("medium mana", { NextAction("innervate", 29.0f) }));
-    triggers.push_back(new TriggerNode("enemy too close for spell", { NextAction("flee", 39.0f) }));
+    triggers.push_back(new TriggerNode("medium mana", {NextAction("innervate", 29.0f)}));
+    triggers.push_back(new TriggerNode("enemy too close for spell", {NextAction("flee", 39.0f)}));
     // cmangos BalanceDruidCcStrategy
-    triggers.push_back(new TriggerNode("entangling roots kite", { NextAction("entangling roots", ACTION_INTERRUPT) }));
-    triggers.push_back(new TriggerNode("cyclone on player", { NextAction("cyclone on player", ACTION_HIGH + 2) }));
+    triggers.push_back(new TriggerNode("entangling roots kite", {NextAction("entangling roots", ACTION_INTERRUPT)}));
+    triggers.push_back(new TriggerNode("cyclone on player", {NextAction("cyclone on player", ACTION_HIGH + 2)}));
 }

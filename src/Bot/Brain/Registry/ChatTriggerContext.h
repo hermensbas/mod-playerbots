@@ -179,8 +179,8 @@ public:
         creators["qi"] = &ChatTriggerContext::qi;
         creators["wipe"] = &ChatTriggerContext::wipe;
         creators["tame"] = &ChatTriggerContext::tame;
-        creators["glyphs"] = &ChatTriggerContext::glyphs; // Added for custom Glyphs
-        creators["glyph equip"] = &ChatTriggerContext::glyph_equip; // Added for custom Glyphs
+        creators["glyphs"] = &ChatTriggerContext::glyphs;            // Added for custom Glyphs
+        creators["glyph equip"] = &ChatTriggerContext::glyph_equip;  // Added for custom Glyphs
         creators["pet"] = &ChatTriggerContext::pet;
         creators["pet attack"] = &ChatTriggerContext::pet_attack;
         creators["roll"] = &ChatTriggerContext::roll_action;
@@ -195,7 +195,10 @@ private:
     static Trigger* prospect(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "prospect"); }
     static Trigger* unlock_items(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "unlock items"); }
     static Trigger* lockpick(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "lockpick"); }
-    static Trigger* unlock_traded_item(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "unlock traded item"); }
+    static Trigger* unlock_traded_item(PlayerbotAI* botAI)
+    {
+        return new ChatCommandTrigger(botAI, "unlock traded item");
+    }
     static Trigger* ra(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "ra"); }
     static Trigger* range(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "range"); }
     static Trigger* flag(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "flag"); }
@@ -211,12 +214,24 @@ private:
     static Trigger* sendmail(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "sendmail"); }
     static Trigger* formation(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "formation"); }
     static Trigger* cancel_tree_form(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "cancel tree form"); }
-    static Trigger* cancel_travel_form(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "cancel travel form"); }
+    static Trigger* cancel_travel_form(PlayerbotAI* botAI)
+    {
+        return new ChatCommandTrigger(botAI, "cancel travel form");
+    }
     static Trigger* cancel_bear_form(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "cancel bear form"); }
-    static Trigger* cancel_dire_bear_form(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "cancel dire bear form"); }
+    static Trigger* cancel_dire_bear_form(PlayerbotAI* botAI)
+    {
+        return new ChatCommandTrigger(botAI, "cancel dire bear form");
+    }
     static Trigger* cancel_cat_form(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "cancel cat form"); }
-    static Trigger* cancel_moonkin_form(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "cancel moonkin form"); }
-    static Trigger* cancel_aquatic_form(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "cancel aquatic form"); }
+    static Trigger* cancel_moonkin_form(PlayerbotAI* botAI)
+    {
+        return new ChatCommandTrigger(botAI, "cancel moonkin form");
+    }
+    static Trigger* cancel_aquatic_form(PlayerbotAI* botAI)
+    {
+        return new ChatCommandTrigger(botAI, "cancel aquatic form");
+    }
     static Trigger* attackers(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "attackers"); }
     static Trigger* target(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "target"); }
     static Trigger* target_me(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "target me"); }
@@ -328,12 +343,21 @@ private:
     static Trigger* qi(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "qi"); }
     static Trigger* wipe(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "wipe"); }
     static Trigger* tame(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "tame"); }
-    static Trigger* glyphs(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "glyphs"); } // Added for custom Glyphs
-    static Trigger* glyph_equip(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "glyph equip"); } // Added for custom Glyphs
+    static Trigger* glyphs(PlayerbotAI* botAI)
+    {
+        return new ChatCommandTrigger(botAI, "glyphs");
+    }  // Added for custom Glyphs
+    static Trigger* glyph_equip(PlayerbotAI* botAI)
+    {
+        return new ChatCommandTrigger(botAI, "glyph equip");
+    }  // Added for custom Glyphs
     static Trigger* pet(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "pet"); }
     static Trigger* pet_attack(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "pet attack"); }
     static Trigger* roll_action(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "roll"); }
-    static Trigger* wait_for_attack_time(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "wait for attack time"); }
+    static Trigger* wait_for_attack_time(PlayerbotAI* botAI)
+    {
+        return new ChatCommandTrigger(botAI, "wait for attack time");
+    }
     static Trigger* focus_heal(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "focus heal"); }
     static Trigger* speak(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "speak"); }
     static Trigger* keep_command(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "keep"); }

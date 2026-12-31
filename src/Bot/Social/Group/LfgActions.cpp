@@ -19,39 +19,50 @@ using namespace lfg;
 
 namespace
 {
-    constexpr uint8 CLASSIC_MAX_LEVEL = 60;
-    constexpr uint8 TBC_MAX_LEVEL = 70;
+constexpr uint8 CLASSIC_MAX_LEVEL = 60;
+constexpr uint8 TBC_MAX_LEVEL = 70;
 
-    bool IsExpansionOutleveled(LFGDungeonEntry const* dungeon, uint8 level)
+bool IsExpansionOutleveled(LFGDungeonEntry const* dungeon, uint8 level)
+{
+    // Seasonal bosses keep their original expansion but are level 78-82.
+    if (dungeon->Flags & LFG_FLAG_SEASONAL)
     {
-        // Seasonal bosses keep their original expansion but are level 78-82.
-        if (dungeon->Flags & LFG_FLAG_SEASONAL)
-            return false;
+        return false;
+    }
 
-        switch (dungeon->ExpansionLevel)
-        {
-            case EXPANSION_CLASSIC:
-                return level > CLASSIC_MAX_LEVEL;
-            case EXPANSION_THE_BURNING_CRUSADE:
-                return level > TBC_MAX_LEVEL;
-            default:
-                return false;
-        }
+    switch (dungeon->ExpansionLevel)
+    {
+        case EXPANSION_CLASSIC:
+            return level > CLASSIC_MAX_LEVEL;
+        case EXPANSION_THE_BURNING_CRUSADE:
+            return level > TBC_MAX_LEVEL;
+        default:
+            return false;
     }
 }
+}
 
-bool LfgJoinAction::Execute(Event /*event*/) { return JoinLFG(); }
+bool LfgJoinAction::Execute(Event /*event*/)
+{
+    return JoinLFG();
+}
 
 uint32 LfgJoinAction::GetRoles()
 {
     if (!RandomPlayerbotMgr::instance().IsRandomBot(bot))
     {
         if (PlayerbotAI::IsTank(bot))
+        {
             return PLAYER_ROLE_TANK;
+        }
         if (PlayerbotAI::IsHeal(bot))
+        {
             return PLAYER_ROLE_HEALER;
+        }
         else
+        {
             return PLAYER_ROLE_DAMAGE;
+        }
     }
 
     uint8 spec = AiFactory::GetPlayerSpecTab(bot);
@@ -59,43 +70,71 @@ uint32 LfgJoinAction::GetRoles()
     {
         case CLASS_DRUID:
             if (spec == 2)
+            {
                 return PLAYER_ROLE_HEALER;
+            }
             else if (spec == 1 && bot->HasAura(16931) /* thick hide */)
+            {
                 return PLAYER_ROLE_TANK;
+            }
             else
+            {
                 return PLAYER_ROLE_DAMAGE;
+            }
             break;
         case CLASS_PALADIN:
             if (spec == 1)
+            {
                 return PLAYER_ROLE_TANK;
+            }
             else if (!spec)
+            {
                 return PLAYER_ROLE_HEALER;
+            }
             else
+            {
                 return PLAYER_ROLE_DAMAGE;
+            }
             break;
         case CLASS_PRIEST:
             if (spec != 2)
+            {
                 return PLAYER_ROLE_HEALER;
+            }
             else
+            {
                 return PLAYER_ROLE_DAMAGE;
+            }
             break;
         case CLASS_SHAMAN:
             if (spec == 2)
+            {
                 return PLAYER_ROLE_HEALER;
+            }
             else
+            {
                 return PLAYER_ROLE_DAMAGE;
+            }
             break;
         case CLASS_WARRIOR:
             if (spec == 2)
+            {
                 return PLAYER_ROLE_TANK;
+            }
             else
+            {
                 return PLAYER_ROLE_DAMAGE;
+            }
             break;
         case CLASS_DEATH_KNIGHT:
             if (spec == 0)
+            {
                 return PLAYER_ROLE_TANK;
+            }
             else
+            {
                 return PLAYER_ROLE_DAMAGE;
+            }
             break;
 
         default:
@@ -111,7 +150,9 @@ bool LfgJoinAction::JoinLFG()
     // check if already in lfg
     LfgState state = sLFGMgr->GetState(bot->GetGUID());
     if (state != LFG_STATE_NONE)
+    {
         return false;
+    }
 
     /*ItemCountByQuality visitor;
     IterateItems(&visitor, ITERATE_ITEMS_IN_EQUIP);
@@ -127,35 +168,47 @@ bool LfgJoinAction::JoinLFG()
 
     std::vector<uint32> dungeons = RandomPlayerbotMgr::instance().LfgDungeons[bot->GetTeamId()];
     if (!dungeons.size())
+    {
         return false;
+    }
 
     for (std::vector<uint32>::iterator i = dungeons.begin(); i != dungeons.end(); ++i)
     {
         LFGDungeonEntry const* dungeon = sLFGDungeonStore.LookupEntry(*i);
         if (!dungeon || (dungeon->TypeID != LFG_TYPE_RANDOM && dungeon->TypeID != LFG_TYPE_DUNGEON &&
                          dungeon->TypeID != LFG_TYPE_HEROIC && dungeon->TypeID != LFG_TYPE_RAID))
+        {
             continue;
+        }
 
         auto const& botLevel = bot->GetLevel();
 
         /*LFG_TYPE_RANDOM on classic is 15-58 so bot over level 25 will never queue*/
         if ((dungeon->MinLevel && (botLevel < dungeon->MinLevel || botLevel > dungeon->MaxLevel)) ||
             (botLevel > dungeon->MinLevel + 10 && dungeon->TypeID == LFG_TYPE_DUNGEON))
+        {
             continue;
+        }
 
         // LFG level ranges run past the expansion cap: Stratholme is 55-65.
         if (!sPlayerbotAIConfig.RandomBotJoinLfgOutleveledExpansion && IsExpansionOutleveled(dungeon, botLevel))
+        {
             continue;
+        }
 
         selected.push_back(dungeon->ID);
         list.insert(dungeon->ID);
     }
 
     if (!selected.size())
+    {
         return false;
+    }
 
     if (list.empty())
+    {
         return false;
+    }
 
     bool many = list.size() > 1;
     LFGDungeonEntry const* dungeon = sLFGDungeonStore.LookupEntry(*list.begin());
@@ -164,20 +217,26 @@ bool LfgJoinAction::JoinLFG()
     std::string _roles = "multiple roles";
     uint32 roleMask = GetRoles();
     if (roleMask & PLAYER_ROLE_TANK)
+    {
         _roles = "TANK";
+    }
 
     if (roleMask & PLAYER_ROLE_HEALER)
+    {
         _roles = "HEAL";
+    }
 
     if (roleMask & PLAYER_ROLE_DAMAGE)
+    {
         _roles = "DPS";
+    }
 
     LOG_INFO("playerbots", "Bot {} {}:{} <{}>: queues LFG, Dungeon as {} ({})", bot->GetGUID().ToString().c_str(),
              bot->GetTeamId() == TEAM_ALLIANCE ? "A" : "H", bot->GetLevel(), bot->GetName().c_str(), _roles,
              many ? "several dungeons" : dungeon->Name[0]);
 
     // Set RbotAId Browser comment
-    std::string const _gs = std::to_string(botAI->GetEquipGearScore(bot/*, false, false*/));
+    std::string const _gs = std::to_string(botAI->GetEquipGearScore(bot /*, false, false*/));
 
     // JoinLfg is not threadsafe, so make packet and queue into session
     // sLFGMgr->JoinLfg(bot, roleMask, list, _gs);
@@ -189,7 +248,9 @@ bool LfgJoinAction::JoinLFG()
     // Slots
     *data << (uint8)(list.size());
     for (uint32 dungeon : list)
+    {
         *data << (uint32)dungeon;
+    }
     // Needs
     *data << (uint8)3 << (uint8)0 << (uint8)0 << (uint8)0;
     *data << _gs;
@@ -224,7 +285,9 @@ bool LfgRoleCheckAction::Execute(Event /*event*/)
 bool LfgBootVoteAction::Execute(Event event)
 {
     if (IsSelfBot(bot))
+    {
         return false;
+    }
 
     WorldPacket p(event.getPacket());
     p.rpos(0);
@@ -232,12 +295,16 @@ bool LfgBootVoteAction::Execute(Event event)
     ObjectGuid victimGuid;
     p >> inProgress >> hasVoted >> hasAgreed >> victimGuid;
     if (!inProgress || hasVoted)
+    {
         return false;
+    }
 
     // It takes 3 votes, so without the bots a player can kick nobody. But the bots do not help to kick a player.
     Player* victim = ObjectAccessor::FindConnectedPlayer(victimGuid);
     if (!victim || IsRealPlayer(victim) || IsSelfBot(victim))
+    {
         return false;
+    }
 
     WorldPacket* packet = new WorldPacket(CMSG_LFG_SET_BOOT_VOTE, 1);
     *packet << true;
@@ -324,7 +391,9 @@ bool LfgLeaveAction::Execute(Event /*event*/)
 
     // Don't leave if already invited / in dungeon
     if (sLFGMgr->GetState(bot->GetGUID()) > LFG_STATE_QUEUED)
+    {
         return false;
+    }
 
     // Don't drop a queue we deliberately joined. The "seldom" tick (RandomTrigger, ~300s)
     // otherwise pulls random bots straight back out, so LFGQueue::CheckCompatibility never
@@ -333,7 +402,9 @@ bool LfgLeaveAction::Execute(Event /*event*/)
     // Config bool is tested first so the O(currentBots) IsRandomBot() scan is skipped
     // whenever the feature is disabled.
     if (sPlayerbotAIConfig.RandomBotJoinLfg && RandomPlayerbotMgr::instance().IsRandomBot(bot))
+    {
         return false;
+    }
 
     WorldPacket* packet = new WorldPacket(CMSG_LFG_LEAVE);
     bot->GetSession()->QueuePacket(packet);
@@ -341,7 +412,10 @@ bool LfgLeaveAction::Execute(Event /*event*/)
     return true;
 }
 
-bool LfgLeaveAction::isUseful() { return true; }
+bool LfgLeaveAction::isUseful()
+{
+    return true;
+}
 
 bool LfgTeleportAction::Execute(Event event)
 {
@@ -373,11 +447,15 @@ bool LfgJoinAction::isUseful()
     }
 
     if (bot->GetLevel() < 15)
+    {
         return false;
+    }
 
     // Don't use for SelfBots (a real player is at the keyboard).
     if (IsSelfBot(bot))
+    {
         return false;
+    }
 
     if (bot->GetGroup() && bot->GetGroup()->GetLeaderGUID() != bot->GetGUID())
     {
@@ -386,27 +464,41 @@ bool LfgJoinAction::isUseful()
     }
 
     if (bot->IsBeingTeleported())
+    {
         return false;
+    }
 
     if (bot->InBattleground())
+    {
         return false;
+    }
 
     if (bot->InBattlegroundQueue())
+    {
         return false;
+    }
 
     if (bot->isDead())
+    {
         return false;
+    }
 
     if (!RandomPlayerbotMgr::instance().IsRandomBot(bot))
+    {
         return false;
+    }
 
     Map* map = bot->GetMap();
     if (map && map->Instanceable())
+    {
         return false;
+    }
 
     LfgState state = sLFGMgr->GetState(bot->GetGUID());
     if (state != LFG_STATE_NONE)
+    {
         return false;
+    }
 
     return true;
 }

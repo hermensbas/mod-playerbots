@@ -122,9 +122,9 @@ struct NewRpgInfo
         uint32 lastReachPOI{0};
         // committed target per objective type. stops zig-zagging in
         // dense spawn clusters when "nearest" would flip each tick.
-        ObjectGuid pursuedLootGO{};      // GOs we loot (lilies, eggs)
-        ObjectGuid pursuedUseGO{};       // GOs we click or focus on
-        ObjectGuid pursuedUseTarget{};   // creature we apply an item to
+        ObjectGuid pursuedLootGO{};     // GOs we loot (lilies, eggs)
+        ObjectGuid pursuedUseGO{};      // GOs we click or focus on
+        ObjectGuid pursuedUseTarget{};  // creature we apply an item to
     };
     // RPG_GO_TRAVEL_FLIGHT
     struct GoTravelFlight
@@ -275,7 +275,9 @@ struct NewRpgInfo
     void StartCrafting()
     {
         if (!craftStart || GetMSTimeDiffToNow(craftStart) > MIN_CRAFT_PAUSE)
+        {
             craftStart = getMSTime();
+        }
     }
     // When the bot last cleaned its quest log.
     uint32 questLogCheck{0};
@@ -413,7 +415,9 @@ struct NewRpgInfo
     {
         constexpr std::size_t MAX_MET = 100;
         if (metOnTheWay.size() >= MAX_MET)
+        {
             metOnTheWay.clear();
+        }
 
         return metOnTheWay.insert(guid).second;
     }
@@ -440,13 +444,13 @@ struct NewRpgInfo
     // END QUEST GIVER
 
     // QUEST ITEM
-    uint32 questItemSearch{0};  // the last time the bot looked for a target
+    uint32 questItemSearch{0};    // the last time the bot looked for a target
     uint32 questVendorSearch{0};  // and for a vendor of a quest item
-    uint32 questSpellSearch{0};  // and for a creature that needs a spell
-    uint32 questTalkSearch{0};  // and for a creature to talk to
-    uint32 questClickSearch{0};  // and for a creature to click
-    uint32 questLootSearch{0};  // and for an object to loot; 0 when it found one
-    uint32 questUseSearch{0};  // and for an object to use
+    uint32 questSpellSearch{0};   // and for a creature that needs a spell
+    uint32 questTalkSearch{0};    // and for a creature to talk to
+    uint32 questClickSearch{0};   // and for a creature to click
+    uint32 questLootSearch{0};    // and for an object to loot; 0 when it found one
+    uint32 questUseSearch{0};     // and for an object to use
     // Where the bot used a quest item or a quest object: the time, and how long it leaves the target alone (the "quest
     // item used targets" of cmangos). So a use without effect does not repeat on every tick.
     std::unordered_map<ObjectGuid, std::pair<uint32, uint32>> usedQuestTargets;
@@ -462,15 +466,16 @@ struct NewRpgInfo
         auto const used = usedQuestTargets.find(target);
         return used != usedQuestTargets.end() && GetMSTimeDiffToNow(used->second.first) < used->second.second;
     }
-    // How often the bot talked to or clicked on a creature. Some quests name a creature only as a counter, and a talk to it
-    // never counts: after a few tries the bot leaves it alone for longer.
+    // How often the bot talked to or clicked on a creature. Some quests name a creature only as a counter, and a talk
+    // to it never counts: after a few tries the bot leaves it alone for longer.
     std::unordered_map<ObjectGuid, uint32> questTalks;
     static constexpr uint32 QUEST_TALK_TRIES = 3;
     static constexpr uint32 QUEST_TALK_TARGET_WAIT = 15 * IN_MILLISECONDS;
     static constexpr uint32 QUEST_TALK_USELESS_WAIT = 30 * MINUTE * IN_MILLISECONDS;
     void SetQuestTalkDone(ObjectGuid target)
     {
-        SetQuestTargetUsed(target, ++questTalks[target] % QUEST_TALK_TRIES ? QUEST_TALK_TARGET_WAIT : QUEST_TALK_USELESS_WAIT);
+        SetQuestTargetUsed(target,
+                           ++questTalks[target] % QUEST_TALK_TRIES ? QUEST_TALK_TARGET_WAIT : QUEST_TALK_USELESS_WAIT);
     }
     // The quest object that the bot goes to, and since when.
     ObjectGuid questLootGoal;
@@ -504,23 +509,9 @@ struct NewRpgInfo
     char const* questStep{"none"};
     char const* attackFailure{"none"};
 
-    using RpgData = std::variant<
-        Idle,
-        GoGrind,
-        GoInnOrVillage,
-        DoWanderNpc,
-        DoGrindNear,
-        DoQuest,
-        DoRest,
-        GoTravelFlight,
-        GoOutdoorPvp,
-        DoGather,
-        GoCity,
-        GoFish,
-        GuildMeeting,
-        DoGuildOrder,
-        GoExplore
-    >;
+    using RpgData =
+        std::variant<Idle, GoGrind, GoInnOrVillage, DoWanderNpc, DoGrindNear, DoQuest, DoRest, GoTravelFlight,
+                     GoOutdoorPvp, DoGather, GoCity, GoFish, GuildMeeting, DoGuildOrder, GoExplore>;
     RpgData data;
 
     NewRpgStatus GetStatus();
@@ -543,7 +534,7 @@ struct NewRpgInfo
     void ChangeToGoInnOrVillage(WorldPosition pos, bool toQuestGiver = false, bool toVendor = false);
     void ChangeToOneVisit(ObjectGuid guid);
     void ChangeToDoWanderNpc(bool afterTrip = false, WorldPosition giverPos = WorldPosition(),
-                           WorldPosition vendorPos = WorldPosition());
+                             WorldPosition vendorPos = WorldPosition());
     void ChangeToDoGrindNear(WorldPosition pos);
     void ChangeToDoQuest(uint32 questId);
     void ChangeToGoTravelFlight(uint32 flightMasterEntry, WorldPosition flightMasterPos, std::vector<uint32> path);
@@ -646,9 +637,13 @@ struct NewRpgStatistic
             target.completed += counters.completed;
             target.rewarded += counters.rewarded;
             for (size_t i = 0; i < target.dropped.size(); ++i)
+            {
                 target.dropped[i] += counters.dropped[i];
+            }
             for (size_t i = 0; i < target.abandoned.size(); ++i)
+            {
                 target.abandoned[i] += counters.abandoned[i];
+            }
         }
         return *this;
     }

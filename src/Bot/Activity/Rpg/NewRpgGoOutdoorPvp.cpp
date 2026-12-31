@@ -16,7 +16,9 @@ bool NewRpgGoOutdoorPvpAction::Execute(Event)
         return false;
     }
     if (IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL) || !bot->IsOutdoorPvPActive())
+    {
         return false;
+    }
 
     uint32 zoneId = bot->GetZoneId();
     OutdoorPvP* outdoorPvP = sOutdoorPvPMgr->GetOutdoorPvPToZoneId(zoneId);
@@ -31,7 +33,9 @@ bool NewRpgGoOutdoorPvpAction::Execute(Event)
     NewRpgInfo& info = botAI->rpgInfo;
     auto* dataPtr = std::get_if<NewRpgInfo::GoOutdoorPvp>(&info.data);
     if (!dataPtr)
+    {
         return false;
+    }
     auto& data = *dataPtr;
     // Re-resolve stored spawn ID from the capture point map each tick (avoids dangling pointers)
     OPvPCapturePoint* objective = nullptr;
@@ -46,14 +50,21 @@ bool NewRpgGoOutdoorPvpAction::Execute(Event)
                 float threshold = capturePoint->GetMinValue();
                 float slider = capturePoint->GetSlider();
                 uint8 faction = bot->GetTeamId();
-                LOG_DEBUG("playerbots", "[NEW RPG] Bot {} with faction {} is evaluating existing RPG objective {} with threshold {} and slider value {}", bot->GetName(), faction, capturePoint->_capturePoint->GetName(), threshold, slider);
+                LOG_DEBUG("playerbots",
+                          "[NEW RPG] Bot {} with faction {} is evaluating existing RPG objective {} with threshold {} "
+                          "and slider value {}",
+                          bot->GetName(), faction, capturePoint->_capturePoint->GetName(), threshold, slider);
                 if ((faction == TEAM_HORDE && slider >= -threshold) ||
                     (faction == TEAM_ALLIANCE && slider <= threshold))
+                {
                     objective = capturePoint;
+                }
             }
         }
         if (!objective)
+        {
             data.capturePointSpawnId = 0;
+        }
     }
 
     if (!objective)
@@ -65,19 +76,26 @@ bool NewRpgGoOutdoorPvpAction::Execute(Event)
             return true;
         }
         data.capturePointSpawnId = objective->m_capturePointSpawnId;
-        LOG_DEBUG("playerbots","[NEW RPG] Bot {} selected OutDoorPvP target capturePointSpawnId {}", bot->GetName(), data.capturePointSpawnId);
+        LOG_DEBUG("playerbots", "[NEW RPG] Bot {} selected OutDoorPvP target capturePointSpawnId {}", bot->GetName(),
+                  data.capturePointSpawnId);
     }
 
     GameObject* objectiveGO = objective->_capturePoint;
     if (!objectiveGO)
+    {
         return false;
+    }
 
     if (objectiveGO->GetGoType() != GAMEOBJECT_TYPE_CAPTURE_POINT)
+    {
         return false;
+    }
 
     float radius = objectiveGO->GetGOInfo()->capturePoint.radius / 2.0f;
     if (!objectiveGO->IsWithinDistInMap(bot, radius))
+    {
         return MoveFarTo(WorldPosition(objectiveGO));
+    }
 
     botAI->rpgInfo.EndTravel();
     return PatrolCapturePoint(objectiveGO, radius);
@@ -98,14 +116,20 @@ OPvPCapturePoint* NewRpgGoOutdoorPvpAction::SelectNewObjective(OutdoorPvP::OPvPC
     {
         GameObject* capturePointObject = point->_capturePoint;
         if (!capturePointObject)
+        {
             continue;
+        }
 
         float threshold = point->GetMinValue();
         float slider = point->GetSlider();
         if (faction == TEAM_HORDE && slider > -threshold)
+        {
             candidateObjectives.push_back(point);
+        }
         else if (faction == TEAM_ALLIANCE && slider < threshold)
+        {
             candidateObjectives.push_back(point);
+        }
     }
     if (candidateObjectives.empty())
     {
@@ -121,11 +145,15 @@ OPvPCapturePoint* NewRpgGoOutdoorPvpAction::SelectNewObjective(OutdoorPvP::OPvPC
 bool NewRpgGoOutdoorPvpAction::PatrolCapturePoint(GameObject* objectiveGO, float radius)
 {
     if (IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL))
+    {
         return false;
+    }
 
     float patrolRadius = radius * 0.8f;
     if (RoamNear(WorldPosition(objectiveGO), patrolRadius, patrolRadius))
+    {
         return true;
+    }
 
     return ForceToWait(urand(3000, 6000));
 }

@@ -17,11 +17,12 @@ Player* OrderAction::FindMember(std::string name)
 {
     Group* group = bot->GetGroup();
     ObjectGuid const guid = normalizePlayerName(name) ? sCharacterCache->GetCharacterGuidByName(name) : ObjectGuid();
-    Player* player = guid && guid != bot->GetGUID() && group && group->IsMember(guid)
-                         ? ObjectAccessor::FindPlayer(guid)
-                         : nullptr;
+    Player* player =
+        guid && guid != bot->GetGUID() && group && group->IsMember(guid) ? ObjectAccessor::FindPlayer(guid) : nullptr;
     if (!player)
+    {
         botAI->TellError(name + " is not in my group");
+    }
 
     return player;
 }
@@ -38,11 +39,15 @@ bool FollowTargetAction::Execute(Event event)
 
     Player const* player = FindMember(name);
     if (!player)
+    {
         return false;
+    }
 
     SET_AI_VALUE(ObjectGuid, "follow target", player->GetGUID());
     if (!botAI->HasFollowStrategy())
+    {
         botAI->ChangeStrategy("+follow,-stay,-guard", BOT_STATE_NON_COMBAT);
+    }
 
     botAI->TellMaster("I follow " + player->GetName());
     return true;
@@ -67,14 +72,18 @@ bool CombatOrderAction::Execute(Event event)
 
     Player const* player = FindMember(text.substr(what.size() + 1));
     if (!player)
+    {
         return false;
+    }
 
     bool const isToProtect = what == "protect";
     SET_AI_VALUE(CombatOrder, "combat order", (CombatOrder{player->GetGUID(), isToProtect}));
     // Without one of these it would not look for a target.
     if (!botAI->HasStrategy("tank assist", BOT_STATE_COMBAT) && !botAI->HasStrategy("dps assist", BOT_STATE_COMBAT) &&
         !PlayerbotAI::IsHeal(bot))
+    {
         botAI->ChangeStrategy("+dps assist", BOT_STATE_COMBAT);
+    }
 
     botAI->TellMaster((isToProtect ? "I protect " : "I assist ") + player->GetName());
     return true;

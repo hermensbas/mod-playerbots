@@ -55,12 +55,18 @@ bool SkipSpellsListAction::Execute(Event event)
         {
             SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
             if (!spellInfo)
+            {
                 continue;
+            }
 
             if (first)
+            {
                 first = false;
+            }
             else
+            {
                 out << ", ";
+            }
 
             out << chat->FormatSpell(spellInfo);
         }
@@ -79,7 +85,9 @@ bool SkipSpellsListAction::Execute(Event event)
 
         // Once for all parts: the map waits for the database.
         if (isChanged)
+        {
             PlayerbotRepository::instance().Save(botAI);
+        }
 
         return isChanged;
     }
@@ -92,15 +100,21 @@ bool SkipSpellsListAction::Change(std::string spell)
 {
     bool const remove = spell.starts_with('-');
     if (remove || spell.starts_with('+'))
+    {
         spell = trim(spell.erase(0, 1));
+    }
 
     // A link, a name, or a number: "+2825".
     uint32 spellId = chat->parseSpell(spell);
     if (!spellId)
+    {
         spellId = AI_VALUE2(uint32, "spell id", spell);
+    }
 
     if (!spellId && spell.find_first_not_of("0123456789") == std::string::npos)
+    {
         spellId = std::strtoul(spell.c_str(), nullptr, 10);
+    }
 
     SpellInfo const* spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId) : nullptr;
     if (!spellInfo)
@@ -129,13 +143,19 @@ SpellIds SkipSpellsListAction::parseIds(std::string const text)
     {
         trim(idText);
         if (idText.empty())
+        {
             continue;
+        }
 
         if (idText.find_first_not_of("0123456789") != std::string::npos)
+        {
             return {};
+        }
 
         if (uint32 const id = std::strtoul(idText.c_str(), nullptr, 10))
+        {
             spellIds.insert(id);
+        }
     }
 
     return spellIds;

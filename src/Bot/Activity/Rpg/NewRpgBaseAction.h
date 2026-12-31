@@ -59,7 +59,8 @@ protected:
     uint32 GetTripTime(float distance) const;
     void ContinueTaxi();
     bool MoveWorldObjectTo(ObjectGuid guid, float distance = INTERACTION_DISTANCE, bool countRetry = false);
-    bool MoveRandomNear(float moveStep = 50.0f, MovementPriority priority = MovementPriority::MOVEMENT_NORMAL, WorldObject* center = nullptr);
+    bool MoveRandomNear(float moveStep = 50.0f, MovementPriority priority = MovementPriority::MOVEMENT_NORMAL,
+                        WorldObject* center = nullptr);
     // Walks around within `range` of a place. At the end of each walk the bot stands for a moment and looks around.
     bool RoamNear(WorldPosition const& place, float range, float moveStep);
     // Up to `maxTurn` to the left or the right of `direction`.
@@ -132,7 +133,6 @@ protected:
     Creature* NearestQuestMob(float range = 20.0f);
 
 protected:
-
     // Where the bot can work on a quest now, or hand it in: as in cmangos one place for each creature and object of it
     // (TravelMgr::GetPartitions), a random one of its nearest spawns.
     std::vector<QuestPlace> GetQuestPlaces(uint32 questId, bool otherMaps = true);
@@ -215,7 +215,8 @@ protected:
     std::optional<WorldPosition> GetExplorePlace(uint32 areaId, WorldPosition const& start, float range);
     // A place at the water in the area, or an empty position when the bot cannot fish.
     WorldPosition SelectFishSpot();
-    bool SelectRandomFlightTaxiNode(uint32& flightMasterEntry, WorldPosition& flightMasterPos, std::vector<uint32>& path);
+    bool SelectRandomFlightTaxiNode(uint32& flightMasterEntry, WorldPosition& flightMasterPos,
+                                    std::vector<uint32>& path);
     // The lottery (RpgStatusProbWeight), and how long the bot stays with it.
     bool RandomChangeStatus(std::vector<NewRpgStatus> candidateStatus);
     bool StartStatus(NewRpgStatus status);

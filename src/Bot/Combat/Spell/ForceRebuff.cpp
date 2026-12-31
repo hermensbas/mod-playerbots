@@ -35,7 +35,9 @@ bool ForceRebuffState::IsPending() const
 void ForceRebuffState::NoteBuffWork()
 {
     if (!bot || !IsPending() || bot->IsInCombat())
+    {
         return;
+    }
 
     buffPendingThisCycle = true;
 }
@@ -43,7 +45,9 @@ void ForceRebuffState::NoteBuffWork()
 void ForceRebuffState::NoteBuffProposed()
 {
     if (!bot || !IsPending() || bot->IsInCombat())
+    {
         return;
+    }
 
     buffProposedThisCycle = true;
 }
@@ -53,7 +57,9 @@ bool ForceRebuffState::BuffBelowRefreshTarget(int32 remaining, int32 maxDuration
     if (bot && IsPending() && !bot->IsInCombat())
     {
         if (remaining <= 0 || maxDuration <= 0)
+        {
             return false;
+        }
 
         // Anything refreshed after the rebuff began counts as topped off
         uint32 const marginMs = std::max(sPlayerbotAIConfig.ForceRebuffMarginSecs * IN_MILLISECONDS,
@@ -76,10 +82,14 @@ public:
     {
         ForceRebuffState const& rebuff = botAI->forceRebuff;
         if (!action || !rebuff.IsPending() || botAI->GetBot()->IsInCombat())
+        {
             return 1.0f;
+        }
 
         if (!dynamic_cast<CastHealingSpellAction*>(action))
+        {
             return 1.0f;
+        }
 
         return rebuff.IsBuffProposedThisCycle() || rebuff.IsOnGlobalCooldown() ? 0.0f : 1.0f;
     }
@@ -87,7 +97,7 @@ public:
 
 void ForceRebuffStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(new TriggerNode("force rebuff pending", { NextAction("ready reply", 6.0f) }));
+    triggers.push_back(new TriggerNode("force rebuff pending", {NextAction("ready reply", 6.0f)}));
 }
 
 void ForceRebuffStrategy::InitMultipliers(std::vector<Multiplier*>& multipliers)

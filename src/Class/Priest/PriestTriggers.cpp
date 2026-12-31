@@ -33,7 +33,9 @@ bool InnerFireTrigger::IsActive()
 bool FearWardTrigger::IsActive()
 {
     if (bot->GetGroup() && !bot->InBattleground())
+    {
         return false;
+    }
 
     uint32 const spellId = AI_VALUE2(uint32, "spell id", spell);
     return spellId && !bot->GetSpellHistory()->HasCooldown(spellId) && BuffTrigger::IsActive();
@@ -43,14 +45,22 @@ bool FearWardOnMainTankTrigger::IsActive()
 {
     uint32 const spellId = AI_VALUE2(uint32, "spell id", spell);
     if (!spellId || bot->GetSpellHistory()->HasCooldown(spellId))
+    {
         return false;
+    }
 
     return BuffOnMainTankTrigger::IsActive();
 }
 
-bool ShadowformTrigger::IsActive() { return !botAI->HasAura("shadowform", bot); }
+bool ShadowformTrigger::IsActive()
+{
+    return !botAI->HasAura("shadowform", bot);
+}
 
-bool ShadowfiendTrigger::IsActive() { return BoostTrigger::IsActive() && !bot->GetSpellHistory()->HasCooldown(34433); }
+bool ShadowfiendTrigger::IsActive()
+{
+    return BoostTrigger::IsActive() && !bot->GetSpellHistory()->HasCooldown(34433);
+}
 
 BindingHealTrigger::BindingHealTrigger(PlayerbotAI* botAI)
     : PartyMemberLowHealthTrigger(botAI, "binding heal", sPlayerbotAIConfig.LowHealth, 0)
@@ -67,11 +77,17 @@ bool LightwellTrigger::IsActive()
 {
     uint32 const spellId = AI_VALUE2(uint32, "spell id", "lightwell");
     if (!spellId || !bot->GetGroup() || bot->GetSpellHistory()->HasCooldown(spellId))
+    {
         return false;
+    }
 
     for (ObjectGuid const& guid : AI_VALUE(GuidVector, "attackers"))
+    {
         if (PlayerbotAI::IsBoss(botAI->GetUnit(guid)))
+        {
             return true;
+        }
+    }
 
     return false;
 }
@@ -90,7 +106,9 @@ bool MindSearChannelCheckTrigger::IsActive()
     {
         // Only trigger if the spell being channeled is Mind Sear
         if (MIND_SEAR_SPELL_IDS.count(spell->m_spellInfo->Id))
+        {
             return !HasEnoughAoeTargets(botAI, bot->GetPosition(), sPlayerbotAIConfig.SightDistance, minEnemies);
+        }
     }
 
     // Not channeling Mind Sear

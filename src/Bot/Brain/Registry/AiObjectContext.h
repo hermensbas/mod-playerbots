@@ -28,7 +28,7 @@ typedef UntypedValue* (*ValueCreator)(PlayerbotAI* botAI);
 class AiObjectContext : public PlayerbotAIAware
 {
 public:
-    static BoolCalculatedValue* custom_glyphs(PlayerbotAI* botAI); // Added for cutom glyphs
+    static BoolCalculatedValue* custom_glyphs(PlayerbotAI* botAI);  // Added for cutom glyphs
     AiObjectContext(PlayerbotAI* botAI,
                     SharedNamedObjectContextList<Strategy>& sharedStrategyContext = sharedStrategyContexts,
                     SharedNamedObjectContextList<Action>& sharedActionContext = sharedActionContexts,
@@ -124,11 +124,15 @@ private:
     Value<T>* GetValue(uint64 key, GetName const& getName)
     {
         if (void* found = _valueTable.Find(key))
+        {
             return static_cast<Value<T>*>(found);
+        }
 
         Value<T>* const value = GetValue<T>(getName());
         if (value)
+        {
             _valueTable.Add(key, value);
+        }
 
         return value;
     }

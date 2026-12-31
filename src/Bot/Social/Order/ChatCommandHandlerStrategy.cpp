@@ -13,68 +13,65 @@ void ChatCommandHandlerStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
     PassThroughStrategy::InitTriggers(triggers);
 
     // Keep single action triggers on one line, and multi-action triggers on multiple lines.
-    triggers.push_back(new TriggerNode("rep", { NextAction("reputation", relevance) }));
-    triggers.push_back(new TriggerNode("pvp stats", { NextAction("tell pvp stats", relevance) }));
-    triggers.push_back(new TriggerNode("q",
-        { NextAction("query quest", relevance),
-        NextAction("query item usage", relevance) }));
-    triggers.push_back(new TriggerNode("add all loot",
-        { NextAction("add all loot", relevance),
-        NextAction("loot", relevance) }));
-    triggers.push_back(new TriggerNode("loot",
-        { NextAction("add all loot", relevance),
-        NextAction("loot", relevance) }));
-    triggers.push_back(new TriggerNode("u", { NextAction("use", relevance) }));
-    triggers.push_back(new TriggerNode("c", { NextAction("item count", relevance) }));
-    triggers.push_back(new TriggerNode("items", { NextAction("item count", relevance) }));
-    triggers.push_back(new TriggerNode("inv", { NextAction("item count", relevance) }));
-    triggers.push_back(new TriggerNode("e", { NextAction("equip", relevance) }));
-    triggers.push_back(new TriggerNode("equip", { NextAction("equip", relevance) }));
-    triggers.push_back(new TriggerNode("ue", { NextAction("unequip", relevance) }));
-    triggers.push_back(new TriggerNode("t", { NextAction("trade", relevance) }));
-    triggers.push_back(new TriggerNode("nt", { NextAction("trade", relevance) }));
-    triggers.push_back(new TriggerNode("s", { NextAction("sell", relevance) }));
-    triggers.push_back(new TriggerNode("b", { NextAction("buy", relevance) }));
-    triggers.push_back(new TriggerNode("r", { NextAction("reward", relevance) }));
-    triggers.push_back(new TriggerNode("attack", { NextAction("attack my target", relevance) }));
-    triggers.push_back(new TriggerNode("attack rti", { NextAction("attack rti target", relevance) }));
-    triggers.push_back(new TriggerNode("accept", { NextAction("accept quest", relevance) }));
-    triggers.push_back(new TriggerNode("follow", { NextAction("follow chat shortcut", relevance) }));
-    triggers.push_back(new TriggerNode("stay", { NextAction("stay chat shortcut", relevance) }));
-    triggers.push_back(new TriggerNode("guard", { NextAction("guard chat shortcut", relevance) }));
-    triggers.push_back(new TriggerNode("wander", { NextAction("wander chat shortcut", relevance) }));
-    triggers.push_back(new TriggerNode("free", { NextAction("free chat shortcut", relevance) }));
+    triggers.push_back(new TriggerNode("rep", {NextAction("reputation", relevance)}));
+    triggers.push_back(new TriggerNode("pvp stats", {NextAction("tell pvp stats", relevance)}));
+    triggers.push_back(
+        new TriggerNode("q", {NextAction("query quest", relevance), NextAction("query item usage", relevance)}));
+    triggers.push_back(
+        new TriggerNode("add all loot", {NextAction("add all loot", relevance), NextAction("loot", relevance)}));
+    triggers.push_back(new TriggerNode("loot", {NextAction("add all loot", relevance), NextAction("loot", relevance)}));
+    triggers.push_back(new TriggerNode("u", {NextAction("use", relevance)}));
+    triggers.push_back(new TriggerNode("c", {NextAction("item count", relevance)}));
+    triggers.push_back(new TriggerNode("items", {NextAction("item count", relevance)}));
+    triggers.push_back(new TriggerNode("inv", {NextAction("item count", relevance)}));
+    triggers.push_back(new TriggerNode("e", {NextAction("equip", relevance)}));
+    triggers.push_back(new TriggerNode("equip", {NextAction("equip", relevance)}));
+    triggers.push_back(new TriggerNode("ue", {NextAction("unequip", relevance)}));
+    triggers.push_back(new TriggerNode("t", {NextAction("trade", relevance)}));
+    triggers.push_back(new TriggerNode("nt", {NextAction("trade", relevance)}));
+    triggers.push_back(new TriggerNode("s", {NextAction("sell", relevance)}));
+    triggers.push_back(new TriggerNode("b", {NextAction("buy", relevance)}));
+    triggers.push_back(new TriggerNode("r", {NextAction("reward", relevance)}));
+    triggers.push_back(new TriggerNode("attack", {NextAction("attack my target", relevance)}));
+    triggers.push_back(new TriggerNode("attack rti", {NextAction("attack rti target", relevance)}));
+    triggers.push_back(new TriggerNode("accept", {NextAction("accept quest", relevance)}));
+    triggers.push_back(new TriggerNode("follow", {NextAction("follow chat shortcut", relevance)}));
+    triggers.push_back(new TriggerNode("stay", {NextAction("stay chat shortcut", relevance)}));
+    triggers.push_back(new TriggerNode("guard", {NextAction("guard chat shortcut", relevance)}));
+    triggers.push_back(new TriggerNode("wander", {NextAction("wander chat shortcut", relevance)}));
+    triggers.push_back(new TriggerNode("free", {NextAction("free chat shortcut", relevance)}));
     if (botAI->GetBot()->IsClass(CLASS_SHAMAN))
-        triggers.push_back(new TriggerNode("place totems", { NextAction("place totems", relevance) }));
+    {
+        triggers.push_back(new TriggerNode("place totems", {NextAction("place totems", relevance)}));
+    }
 
-    triggers.push_back(new TriggerNode("bg free", { NextAction("bg leave", relevance) }));
-    triggers.push_back(new TriggerNode("move from group", { NextAction("move from group chat shortcut", relevance) }));
-    triggers.push_back(new TriggerNode("flee", { NextAction("flee chat shortcut", relevance) }));
-    triggers.push_back(new TriggerNode("tank attack", { NextAction("tank attack chat shortcut", relevance) }));
-    triggers.push_back(new TriggerNode("grind", { NextAction("grind chat shortcut", relevance) }));
-    triggers.push_back(new TriggerNode("talk",
-        { NextAction("gossip hello", relevance),
-        NextAction("talk to quest giver", relevance) }));
-    triggers.push_back(new TriggerNode("enter vehicle", { NextAction("enter vehicle", relevance) }));
-    triggers.push_back(new TriggerNode("leave vehicle", { NextAction("leave vehicle", relevance) }));
-    triggers.push_back(new TriggerNode("cast", { NextAction("cast custom spell", relevance) }));
-    triggers.push_back(new TriggerNode("castnc", { NextAction("cast custom nc spell", relevance) }));
-    triggers.push_back(new TriggerNode("revive", { NextAction("spirit healer", relevance) }));
-    triggers.push_back(new TriggerNode("runaway", { NextAction("runaway chat shortcut", relevance) }));
-    triggers.push_back(new TriggerNode("warning", { NextAction("runaway chat shortcut", relevance) }));
-    triggers.push_back(new TriggerNode("max dps", { NextAction("max dps chat shortcut", relevance) }));
-    triggers.push_back(new TriggerNode("attackers", { NextAction("tell attackers", relevance) }));
-    triggers.push_back(new TriggerNode("target", { NextAction("tell target", relevance) }));
-    triggers.push_back(new TriggerNode("target me", { NextAction("target me", relevance) }));
-    triggers.push_back(new TriggerNode("pull", { NextAction("pull my target", relevance) }));
-    triggers.push_back(new TriggerNode("pull back", { NextAction("pull my target", relevance) }));
-    triggers.push_back(new TriggerNode("pull rti", { NextAction("pull rti target", relevance) }));
-    triggers.push_back(new TriggerNode("ready", { NextAction("ready check", relevance) }));
-    triggers.push_back(new TriggerNode("rebuff", { NextAction("force rebuff", relevance) }));
-    triggers.push_back(new TriggerNode("dps", { NextAction("tell estimated dps", relevance) }));
-    triggers.push_back(new TriggerNode("disperse", { NextAction("disperse set", relevance) }));
-    triggers.push_back(new TriggerNode("qi", { NextAction("query item usage", relevance) }));
-    triggers.push_back(new TriggerNode("focus heal", { NextAction("focus heal targets", relevance) }));
+    triggers.push_back(new TriggerNode("bg free", {NextAction("bg leave", relevance)}));
+    triggers.push_back(new TriggerNode("move from group", {NextAction("move from group chat shortcut", relevance)}));
+    triggers.push_back(new TriggerNode("flee", {NextAction("flee chat shortcut", relevance)}));
+    triggers.push_back(new TriggerNode("tank attack", {NextAction("tank attack chat shortcut", relevance)}));
+    triggers.push_back(new TriggerNode("grind", {NextAction("grind chat shortcut", relevance)}));
+    triggers.push_back(
+        new TriggerNode("talk", {NextAction("gossip hello", relevance), NextAction("talk to quest giver", relevance)}));
+    triggers.push_back(new TriggerNode("enter vehicle", {NextAction("enter vehicle", relevance)}));
+    triggers.push_back(new TriggerNode("leave vehicle", {NextAction("leave vehicle", relevance)}));
+    triggers.push_back(new TriggerNode("cast", {NextAction("cast custom spell", relevance)}));
+    triggers.push_back(new TriggerNode("castnc", {NextAction("cast custom nc spell", relevance)}));
+    triggers.push_back(new TriggerNode("revive", {NextAction("spirit healer", relevance)}));
+    triggers.push_back(new TriggerNode("runaway", {NextAction("runaway chat shortcut", relevance)}));
+    triggers.push_back(new TriggerNode("warning", {NextAction("runaway chat shortcut", relevance)}));
+    triggers.push_back(new TriggerNode("max dps", {NextAction("max dps chat shortcut", relevance)}));
+    triggers.push_back(new TriggerNode("attackers", {NextAction("tell attackers", relevance)}));
+    triggers.push_back(new TriggerNode("target", {NextAction("tell target", relevance)}));
+    triggers.push_back(new TriggerNode("target me", {NextAction("target me", relevance)}));
+    triggers.push_back(new TriggerNode("pull", {NextAction("pull my target", relevance)}));
+    triggers.push_back(new TriggerNode("pull back", {NextAction("pull my target", relevance)}));
+    triggers.push_back(new TriggerNode("pull rti", {NextAction("pull rti target", relevance)}));
+    triggers.push_back(new TriggerNode("ready", {NextAction("ready check", relevance)}));
+    triggers.push_back(new TriggerNode("rebuff", {NextAction("force rebuff", relevance)}));
+    triggers.push_back(new TriggerNode("dps", {NextAction("tell estimated dps", relevance)}));
+    triggers.push_back(new TriggerNode("disperse", {NextAction("disperse set", relevance)}));
+    triggers.push_back(new TriggerNode("qi", {NextAction("query item usage", relevance)}));
+    triggers.push_back(new TriggerNode("focus heal", {NextAction("focus heal targets", relevance)}));
 }
 
 void ChatCommandHandlerStrategy::InitReactionTriggers(std::vector<TriggerNode*>& triggers)

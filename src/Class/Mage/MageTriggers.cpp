@@ -48,7 +48,9 @@ bool NoManaGemTrigger::IsActive()
     for (uint32 gemId : gemIds)
     {
         if (bot->GetItemCount(gemId, false) > 0)  // false = only in bags
+        {
             return false;
+        }
     }
     return true;
 }
@@ -62,23 +64,25 @@ bool MageArmorTrigger::IsActive()
 {
     // Also when the bot does not know it: the action then takes Ice Armor or Frost Armor.
     Unit* target = GetTarget();
-    return !botAI->HasAura("mage armor", target) && !botAI->HasAura("ice armor", target) && !botAI->HasAura("frost armor", target) &&
-           !botAI->HasAura("molten armor", target);
+    return !botAI->HasAura("mage armor", target) && !botAI->HasAura("ice armor", target) &&
+           !botAI->HasAura("frost armor", target) && !botAI->HasAura("molten armor", target);
 }
 
 bool MoltenArmorTrigger::IsActive()
 {
     // Also when the bot does not know it: the action then takes Mage Armor, Ice Armor or Frost Armor.
     Unit* target = GetTarget();
-    return !botAI->HasAura("molten armor", target) && !botAI->HasAura("ice armor", target) && !botAI->HasAura("frost armor", target) &&
-           !botAI->HasAura("mage armor", target);
+    return !botAI->HasAura("molten armor", target) && !botAI->HasAura("ice armor", target) &&
+           !botAI->HasAura("frost armor", target) && !botAI->HasAura("mage armor", target);
 }
 
 bool FrostNovaOnTargetTrigger::IsActive()
 {
     Unit* target = GetTarget();
     if (!target || !target->IsAlive() || !target->IsInWorld())
+    {
         return false;
+    }
 
     return botAI->HasAura(spell, target);
 }
@@ -87,7 +91,9 @@ bool FrostbiteOnTargetTrigger::IsActive()
 {
     Unit* target = GetTarget();
     if (!target || !target->IsAlive() || !target->IsInWorld())
+    {
         return false;
+    }
 
     return botAI->HasAura(spell, target);
 }
@@ -96,20 +102,28 @@ bool NoFocusMagicTrigger::IsActive()
 {
     constexpr uint32 SPELL_FOCUS_MAGIC = 54646;
     if (!bot->HasSpell(SPELL_FOCUS_MAGIC))
+    {
         return false;
+    }
 
     Group* group = bot->GetGroup();
     if (!group)
+    {
         return false;
+    }
 
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
         if (!botAI->IsSafe(member) || member == bot || !member->IsAlive())
+        {
             continue;
+        }
 
         if (member->HasAura(SPELL_FOCUS_MAGIC, bot->GetGUID()))
+        {
             return false;
+        }
     }
     return true;
 }
@@ -117,13 +131,11 @@ bool NoFocusMagicTrigger::IsActive()
 bool DeepFreezeCooldownTrigger::IsActive()
 {
     constexpr uint32 SPELL_DEEP_FREEZE = 44572;
-    return !bot->HasSpell(SPELL_DEEP_FREEZE) ||
-           SpellCooldownTrigger::IsActive();
+    return !bot->HasSpell(SPELL_DEEP_FREEZE) || SpellCooldownTrigger::IsActive();
 }
 
-const std::unordered_set<uint32> FlamestrikeNearbyTrigger::FLAMESTRIKE_SPELL_IDS = {
-    2120, 2121, 8422, 8423, 10215, 10216, 27086, 42925, 42926
-};
+const std::unordered_set<uint32> FlamestrikeNearbyTrigger::FLAMESTRIKE_SPELL_IDS = {2120,  2121,  8422,  8423, 10215,
+                                                                                    10216, 27086, 42925, 42926};
 
 bool FlamestrikeNearbyTrigger::IsActive()
 {
@@ -131,15 +143,21 @@ bool FlamestrikeNearbyTrigger::IsActive()
     {
         Aura* aura = bot->GetAura(spellId, bot->GetGUID());
         if (!aura)
+        {
             continue;
+        }
 
         DynamicObject* dynObj = aura->GetDynobjOwner();
         if (!dynObj)
+        {
             continue;
+        }
 
         float dist = bot->GetDistance2d(dynObj->GetPositionX(), dynObj->GetPositionY());
         if (dist <= radius)
+        {
             return true;
+        }
     }
     return false;
 }
@@ -150,11 +168,15 @@ bool ImprovedScorchTrigger::IsActive()
     constexpr uint32 IMPROVED_SCORCH_RANKS[] = {11095, 12872, 12873};
     if (std::none_of(std::begin(IMPROVED_SCORCH_RANKS), std::end(IMPROVED_SCORCH_RANKS),
                      [this](uint32 spellId) { return bot->HasAura(spellId); }))
+    {
         return false;
+    }
 
     Unit* target = GetTarget();
     if (!target || !target->IsAlive() || !target->IsInWorld())
+    {
         return false;
+    }
 
     static const uint32 ImprovedScorchExclusiveDebuffs[] = {// Shadow Mastery
                                                             17794, 17797, 17798, 17799, 17800,
@@ -166,7 +188,9 @@ bool ImprovedScorchTrigger::IsActive()
     for (uint32 spellId : ImprovedScorchExclusiveDebuffs)
     {
         if (target->HasAura(spellId))
+        {
             return false;
+        }
     }
 
     return DebuffTrigger::IsActive();

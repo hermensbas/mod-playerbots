@@ -23,52 +23,42 @@ public:
 private:
     static ActionNode* repentance([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "repentance",
-            /*P*/ {},
-            /*A*/ { NextAction("hammer of justice") },
-            /*C*/ {}
-        );
+        return new ActionNode("repentance",
+                              /*P*/ {},
+                              /*A*/ {NextAction("hammer of justice")},
+                              /*C*/ {});
     }
 
     static ActionNode* repentance_on_enemy_healer([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "repentance on enemy healer",
-            /*P*/ {},
-            /*A*/ { NextAction("hammer of justice on enemy healer") },
-            /*C*/ {}
-        );
+        return new ActionNode("repentance on enemy healer",
+                              /*P*/ {},
+                              /*A*/ {NextAction("hammer of justice on enemy healer")},
+                              /*C*/ {});
     }
 
     static ActionNode* repentance_on_snare_target([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "repentance on snare target",
-            /*P*/ {},
-            /*A*/ { NextAction("hammer of justice on snare target") },
-            /*C*/ {}
-        );
+        return new ActionNode("repentance on snare target",
+                              /*P*/ {},
+                              /*A*/ {NextAction("hammer of justice on snare target")},
+                              /*C*/ {});
     }
 
     static ActionNode* retribution_aura([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "retribution aura",
-            /*P*/ {},
-            /*A*/ { NextAction("devotion aura") },
-            /*C*/ {}
-        );
+        return new ActionNode("retribution aura",
+                              /*P*/ {},
+                              /*A*/ {NextAction("devotion aura")},
+                              /*C*/ {});
     }
 
     static ActionNode* repentance_or_shield([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "repentance",
-            /*P*/ {},
-            /*A*/ { NextAction("divine shield") },
-            /*C*/ {}
-        );
+        return new ActionNode("repentance",
+                              /*P*/ {},
+                              /*A*/ {NextAction("divine shield")},
+                              /*C*/ {});
     }
 };
 
@@ -79,15 +69,13 @@ DpsPaladinStrategy::DpsPaladinStrategy(PlayerbotAI* botAI) : GenericPaladinStrat
 
 std::vector<NextAction> DpsPaladinStrategy::getDefaultActions()
 {
-    return {
-        NextAction("hammer of wrath", ACTION_DEFAULT + 0.6f),
-        NextAction("judgement of wisdom", ACTION_DEFAULT + 0.5f),
-        NextAction("crusader strike", ACTION_DEFAULT + 0.4f),
-        NextAction("divine storm", ACTION_DEFAULT + 0.3f),
-        NextAction("holy wrath", ACTION_DEFAULT + 0.2f),
-        NextAction("consecration", ACTION_DEFAULT + 0.1f),
-        NextAction("melee", ACTION_DEFAULT)
-    };
+    return {NextAction("hammer of wrath", ACTION_DEFAULT + 0.6f),
+            NextAction("judgement of wisdom", ACTION_DEFAULT + 0.5f),
+            NextAction("crusader strike", ACTION_DEFAULT + 0.4f),
+            NextAction("divine storm", ACTION_DEFAULT + 0.3f),
+            NextAction("holy wrath", ACTION_DEFAULT + 0.2f),
+            NextAction("consecration", ACTION_DEFAULT + 0.1f),
+            NextAction("melee", ACTION_DEFAULT)};
 }
 
 void DpsPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
@@ -96,60 +84,18 @@ void DpsPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     // cmangos RetributionPaladinCcStrategy
     triggers.push_back(
-        new TriggerNode("repentance on enemy healer", { NextAction("repentance on enemy healer", ACTION_INTERRUPT) }));
+        new TriggerNode("repentance on enemy healer", {NextAction("repentance on enemy healer", ACTION_INTERRUPT)}));
     triggers.push_back(
-        new TriggerNode("repentance on snare target", { NextAction("repentance on snare target", ACTION_INTERRUPT) }));
-    triggers.push_back(new TriggerNode("repentance interrupt", { NextAction("repentance", ACTION_INTERRUPT) }));
+        new TriggerNode("repentance on snare target", {NextAction("repentance on snare target", ACTION_INTERRUPT)}));
+    triggers.push_back(new TriggerNode("repentance interrupt", {NextAction("repentance", ACTION_INTERRUPT)}));
 
-    triggers.push_back(
-        new TriggerNode(
-            "art of war",
-            {
-                NextAction("exorcism", ACTION_DEFAULT + 0.2f)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "seal",
-            {
-                NextAction("seal of corruption", ACTION_HIGH)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "low mana",
-            {
-                NextAction("seal of wisdom", ACTION_HIGH + 5)
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode("art of war", {NextAction("exorcism", ACTION_DEFAULT + 0.2f)}));
+    triggers.push_back(new TriggerNode("seal", {NextAction("seal of corruption", ACTION_HIGH)}));
+    triggers.push_back(new TriggerNode("low mana", {NextAction("seal of wisdom", ACTION_HIGH + 5)}));
 
-    triggers.push_back(
-        new TriggerNode(
-            "avenging wrath",
-            {
-                NextAction("avenging wrath", ACTION_HIGH + 2)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "medium aoe",
-            {
-                NextAction("divine storm", ACTION_HIGH + 4),
-                NextAction("consecration", ACTION_HIGH + 3),
-                NextAction("holy wrath", ACTION_HIGH + 2)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "enemy out of melee",
-            {
-                NextAction("reach melee", ACTION_HIGH + 1)
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode("avenging wrath", {NextAction("avenging wrath", ACTION_HIGH + 2)}));
+    triggers.push_back(new TriggerNode(
+        "medium aoe", {NextAction("divine storm", ACTION_HIGH + 4), NextAction("consecration", ACTION_HIGH + 3),
+                       NextAction("holy wrath", ACTION_HIGH + 2)}));
+    triggers.push_back(new TriggerNode("enemy out of melee", {NextAction("reach melee", ACTION_HIGH + 1)}));
 }

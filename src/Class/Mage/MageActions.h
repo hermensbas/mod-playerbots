@@ -63,8 +63,7 @@ public:
 class CastSummonWaterElementalAction : public CastBuffSpellAction
 {
 public:
-    CastSummonWaterElementalAction(PlayerbotAI* botAI)
-        : CastBuffSpellAction(botAI, "summon water elemental") {}
+    CastSummonWaterElementalAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "summon water elemental") {}
 };
 
 // Boost Actions
@@ -261,8 +260,7 @@ public:
 class CastCounterspellOnEnemyHealerAction : public CastSpellOnEnemyHealerAction
 {
 public:
-    CastCounterspellOnEnemyHealerAction(PlayerbotAI* botAI)
-        : CastSpellOnEnemyHealerAction(botAI, "counterspell") {}
+    CastCounterspellOnEnemyHealerAction(PlayerbotAI* botAI) : CastSpellOnEnemyHealerAction(botAI, "counterspell") {}
 };
 
 class CastFrostNovaAction : public CastSpellAction
@@ -301,7 +299,9 @@ class CastRemoveLesserCurseOnPartyAction : public CurePartyMemberAction
 {
 public:
     CastRemoveLesserCurseOnPartyAction(PlayerbotAI* botAI)
-        : CurePartyMemberAction(botAI, "remove lesser curse", DISPEL_CURSE) {}
+        : CurePartyMemberAction(botAI, "remove lesser curse", DISPEL_CURSE)
+    {
+    }
 };
 
 // Damage and Debuff Actions
@@ -352,20 +352,14 @@ class CastLivingBombAction : public CastDebuffSpellAction
 {
 public:
     CastLivingBombAction(PlayerbotAI* botAI) : CastDebuffSpellAction(botAI, "living bomb", true) {}
-    bool isUseful() override
-    {
-        return CastAuraSpellAction::isUseful();
-    }
+    bool isUseful() override { return CastAuraSpellAction::isUseful(); }
 };
 
 class CastLivingBombOnAttackersAction : public CastDebuffSpellOnAttackerAction
 {
 public:
     CastLivingBombOnAttackersAction(PlayerbotAI* botAI) : CastDebuffSpellOnAttackerAction(botAI, "living bomb", true) {}
-    bool isUseful() override
-    {
-        return CastAuraSpellAction::isUseful();
-    }
+    bool isUseful() override { return CastAuraSpellAction::isUseful(); }
 };
 
 class CastFrostboltAction : public CastSpellAction
@@ -430,8 +424,9 @@ inline constexpr uint32 SPELL_GLYPH_OF_BLAST_WAVE = 62126;
 class CastBlastWaveAction : public CastKnockbackSpellAction
 {
 public:
-    CastBlastWaveAction(PlayerbotAI* botAI) :
-        CastKnockbackSpellAction(botAI, "blast wave", SPELL_GLYPH_OF_BLAST_WAVE) {}
+    CastBlastWaveAction(PlayerbotAI* botAI) : CastKnockbackSpellAction(botAI, "blast wave", SPELL_GLYPH_OF_BLAST_WAVE)
+    {
+    }
     ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }
     bool isUseful() override;
 };

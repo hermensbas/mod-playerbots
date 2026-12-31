@@ -25,12 +25,16 @@ bool CheckMailAction::Execute(Event event)
 {
     // The mail of a player on another map changes here.
     if (botAI->RunActionInWorldThread(getName(), event))
+    {
         return true;
+    }
 
     std::vector<Mail*> letters;
     std::ranges::copy_if(bot->GetMails(), std::back_inserter(letters), MustReturn);
     for (Mail* letter : letters)
+    {
         ReturnToSender(letter);
+    }
 
     return !letters.empty();
 }
@@ -46,14 +50,20 @@ bool CheckMailAction::MustReturn(Mail const* mail)
 {
     // The sender of a letter from an auction house or a creature is not the guid of a character.
     if (mail->state == MAIL_STATE_DELETED || !mail->IsSentByPlayer() || (!mail->HasItems() && !mail->money))
+    {
         return false;
+    }
 
     // The bot sold something by mail and this is the payment, or its own letter came back.
     if (mail->IsCODPayment() || mail->IsReturnedMail())
+    {
         return false;
+    }
 
     if (mail->deliver_time > GameTime::GetGameTime().count())
+    {
         return false;
+    }
 
     uint32 const accountId =
         sCharacterCache->GetCharacterAccountIdByGuid(ObjectGuid::Create<HighGuid::Player>(mail->sender));
@@ -79,7 +89,9 @@ void CheckMailAction::ReturnToSender(Mail* mail)
     for (MailItemInfo const& info : mail->items)
     {
         if (Item* item = bot->GetMItem(info.item_guid))
+        {
             draft.AddItem(item);
+        }
 
         bot->RemoveMItem(info.item_guid);
     }

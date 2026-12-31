@@ -12,7 +12,9 @@ bool IsMovingValue::Calculate()
     Unit* target = AI_VALUE(Unit*, qualifier);
 
     if (!target)
+    {
         return false;
+    }
 
     return target->isMoving();
 }

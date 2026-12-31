@@ -16,12 +16,9 @@ FireMageStrategy::FireMageStrategy(PlayerbotAI* botAI) : GenericMageStrategy(bot
 // ===== Default Actions =====
 std::vector<NextAction> FireMageStrategy::getDefaultActions()
 {
-    return {
-        NextAction("fireball", 5.3f),
-        NextAction("frostbolt", 5.2f),   // fire immune target
-        NextAction("fire blast", 5.1f),  // cast during movement
-        NextAction("shoot", 5.0f)
-    };
+    return {NextAction("fireball", 5.3f), NextAction("frostbolt", 5.2f),  // fire immune target
+            NextAction("fire blast", 5.1f),                               // cast during movement
+            NextAction("shoot", 5.0f)};
 }
 
 // ===== Trigger Initialization =====
@@ -30,49 +27,15 @@ void FireMageStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     GenericMageStrategy::InitTriggers(triggers);
 
     // Debuff Triggers
-    triggers.push_back(
-        new TriggerNode(
-            "improved scorch",
-            {
-                NextAction("scorch", 19.0f)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "living bomb",
-            {
-                NextAction("living bomb", 18.5f)
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode("improved scorch", {NextAction("scorch", 19.0f)}));
+    triggers.push_back(new TriggerNode("living bomb", {NextAction("living bomb", 18.5f)}));
 
     // Proc Trigger
-    triggers.push_back(
-        new TriggerNode(
-            "hot streak",
-            {
-                NextAction("pyroblast", 25.0f)
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode("hot streak", {NextAction("pyroblast", 25.0f)}));
 
     triggers.push_back(
-        new TriggerNode(
-            "enemy too close for spell",
-            {
-                NextAction("dragon's breath", ACTION_INTERRUPT + 1)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "enemy is close",
-            {
-                NextAction("blast wave", ACTION_INTERRUPT)
-            }
-        )
-    );
+        new TriggerNode("enemy too close for spell", {NextAction("dragon's breath", ACTION_INTERRUPT + 1)}));
+    triggers.push_back(new TriggerNode("enemy is close", {NextAction("blast wave", ACTION_INTERRUPT)}));
 }
 
 // Combat strategy to run to melee for Dragon's Breath and Blast Wave
@@ -83,12 +46,5 @@ FirestarterStrategy::FirestarterStrategy(PlayerbotAI* botAI) : CombatStrategy(bo
 
 void FirestarterStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(
-        new TriggerNode(
-            "blast wave off cd and medium aoe",
-            {
-                NextAction("reach melee", 25.5f)
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode("blast wave off cd and medium aoe", {NextAction("reach melee", 25.5f)}));
 }

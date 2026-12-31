@@ -38,7 +38,9 @@ bool IsFlyingAllowed(Player const* bot, float x, float y, float z)
 bool CanLandAt(Player const* bot, WorldPosition const& position)
 {
     if (position.GetMapId() != bot->GetMapId())
+    {
         return false;
+    }
 
     float const x = position.GetPositionX();
     float const y = position.GetPositionY();
@@ -52,8 +54,7 @@ bool CanLandAt(Player const* bot, WorldPosition const& position)
     auto const isInWater = [&](float height)
     { return bot->GetMap()->IsInWater(bot->GetPhaseMask(), x, y, height, bot->GetCollisionHeight()); };
 
-    return IsFlyingAllowed(bot, x, y, z) &&
-           !isInWater(std::fabs(aboveGround - z) < 3.0f ? aboveGround : z) &&
+    return IsFlyingAllowed(bot, x, y, z) && !isInWater(std::fabs(aboveGround - z) < 3.0f ? aboveGround : z) &&
            (!isInWater(belowSurface) || bot->GetMapHeight(x, y, z) > belowSurface) &&
            FlightPath::IsUnderOpenSky(bot, position);
 }
@@ -68,7 +69,9 @@ bool FlightPath::IsUnderOpenSky(Player const* bot, WorldPosition const& position
 
     // The terrain is not part of the line of sight: in a cave it is above the position.
     if (map->GetGridHeight(x, y) > z + BotMovementFlags::LANDED_HEIGHT)
+    {
         return false;
+    }
 
     return map->isInLineOfSight(x, y, z + 2.0f, x, y, z + OPEN_SKY_HEIGHT, bot->GetPhaseMask(), LINEOFSIGHT_ALL_CHECKS,
                                 VMAP::ModelIgnoreFlags::Nothing);
@@ -92,7 +95,9 @@ bool FlightPath::FindLanding(Player* bot, WorldPosition start, WorldPosition goa
             // Not at a point of a ship or a flight, but the bot can go to a portal.
             if (!point->isWalkable() && point->type != PathNodeType::NODE_AREA_TRIGGER &&
                 point->type != PathNodeType::NODE_STATIC_PORTAL)
+            {
                 continue;
+            }
 
             if (CanLandAt(bot, point->point))
             {
@@ -106,7 +111,9 @@ bool FlightPath::FindLanding(Player* bot, WorldPosition start, WorldPosition goa
 
     // In the air a path is a straight line, and its other end is the place of the bot itself.
     if (start.GetMapId() != goal.GetMapId() || bot->CanFly())
+    {
         return false;
+    }
 
     for (WorldPosition const& point : start.getPathFromPath({goal}, bot, LANDING_SEARCH_STEPS))
     {
@@ -125,11 +132,15 @@ FlightPath::FlightPath(Player const* bot, WorldPosition const& start, WorldPosit
 {
     SetPoints(0.0f);
     if (!IsAllowed())
+    {
         TurnAround(side);
+    }
 
     ClimbOverObstacles();
     if (_isLanding)
+    {
         _points.emplace_back(landing.GetPositionX(), landing.GetPositionY(), landing.GetPositionZ());
+    }
 }
 
 bool FlightPath::IsAllowed() const
@@ -145,7 +156,9 @@ bool FlightPath::IsAllowed() const
         {
             G3D::Vector3 const point = from + way * (float(part) / float(parts));
             if (!IsFlyingAllowed(_bot, point.x, point.y, point.z))
+            {
                 return false;
+            }
         }
     }
 
@@ -156,7 +169,9 @@ float FlightPath::GetLength() const
 {
     float length = 0.0f;
     for (size_t i = 1; i < _points.size(); ++i)
+    {
         length += (_points[i] - _points[i - 1]).length();
+    }
 
     return length;
 }
@@ -177,7 +192,9 @@ float FlightPath::GetTop(float x, float y) const
 
     // Under Dalaran: over the city, the server takes the mount away.
     if (top > grid + 2.0f * MAX_FLY_HEIGHT && !IsFlyingAllowed(_bot, x, y, top + MIN_FLY_HEIGHT))
+    {
         top = std::max(grid, water);
+    }
 
     return std::max(top, lowest);
 }
@@ -195,18 +212,24 @@ void FlightPath::SetPoints(float turn)
     // One step more than the bot flies, to see what comes.
     std::vector<float> tops;
     for (uint32 i = 0; i <= steps + 1; ++i)
+    {
         tops.push_back(GetTop(getX(i), getY(i)));
+    }
 
     _points.clear();
     _points.emplace_back(_start.GetPositionX(), _start.GetPositionY(), _start.GetPositionZ());
     bool const isNear = _distance < STEP;
     float const climb = std::max(tops[0], tops[1]) + MIN_FLY_HEIGHT;
     if (climb > _start.GetPositionZ() + 1.0f && !isNear)
+    {
         _points.emplace_back(_start.GetPositionX(), _start.GetPositionY(), climb);
+    }
 
     _firstPoint = _points.size();
     if (isNear)
+    {
         return;
+    }
 
     float const height = std::clamp(_distance / 10.0f, MIN_FLY_HEIGHT, MAX_FLY_HEIGHT);
     for (uint32 i = 1; i <= steps; ++i)
@@ -222,10 +245,13 @@ void FlightPath::SetPoints(float turn)
 void FlightPath::TurnAround(float& side)
 {
     for (float turn = TURN_STEP; turn <= TURN_MAX; turn += TURN_STEP)
+    {
         for (float const newSide : {1.0f, -1.0f})
         {
             if (side && side != newSide)
+            {
                 continue;
+            }
 
             SetPoints(turn * newSide);
             if (IsAllowed())
@@ -234,6 +260,7 @@ void FlightPath::TurnAround(float& side)
                 return;
             }
         }
+    }
 
     side = 0.0f;
     SetPoints(0.0f);
@@ -251,15 +278,21 @@ void FlightPath::ClimbOverObstacles()
             G3D::Vector3& to = _points[i];
             if (_bot->GetMap()->isInLineOfSight(from.x, from.y, from.z, to.x, to.y, to.z, _bot->GetPhaseMask(),
                                                 LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
+            {
                 continue;
+            }
 
             isClear = false;
             to.z += STEP;
             if (i > 1)
+            {
                 from.z += STEP;
+            }
         }
 
         if (isClear)
+        {
             return;
+        }
     }
 }

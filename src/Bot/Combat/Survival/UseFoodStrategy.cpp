@@ -18,16 +18,18 @@ void UseFoodStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     Strategy::InitTriggers(triggers);
 
     if (botAI->GetBot()->HasSpell(SPELL_CANNIBALIZE))
-        triggers.push_back(new TriggerNode("cannibalize", { NextAction("cannibalize", ACTION_BESIDE_RPG) }));
+    {
+        triggers.push_back(new TriggerNode("cannibalize", {NextAction("cannibalize", ACTION_BESIDE_RPG)}));
+    }
 
     if (botAI->HasCheat(BotCheatMask::food))
     {
-        triggers.push_back(new TriggerNode("medium health", { NextAction("eat", 4.1f) }));
-        triggers.push_back(new TriggerNode("high mana", { NextAction("drink", 4.2f) }));
+        triggers.push_back(new TriggerNode("medium health", {NextAction("eat", 4.1f)}));
+        triggers.push_back(new TriggerNode("high mana", {NextAction("drink", 4.2f)}));
     }
     else
     {
-        triggers.push_back(new TriggerNode("low health", { NextAction("eat", 4.1f) }));
-        triggers.push_back(new TriggerNode("medium mana", { NextAction("drink", 4.2f) }));
+        triggers.push_back(new TriggerNode("low health", {NextAction("eat", 4.1f)}));
+        triggers.push_back(new TriggerNode("medium mana", {NextAction("drink", 4.2f)}));
     }
 }

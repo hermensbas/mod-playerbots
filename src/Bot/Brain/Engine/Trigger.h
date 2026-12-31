@@ -15,11 +15,7 @@ class Unit;
 class Trigger : public AiNamedObject
 {
 public:
-    Trigger(
-        PlayerbotAI* botAI,
-        const std::string name = "trigger",
-        int32_t checkInterval = 1
-    );
+    Trigger(PlayerbotAI* botAI, const std::string name = "trigger", int32_t checkInterval = 1);
 
     virtual ~Trigger() {}
 
@@ -51,14 +47,10 @@ protected:
 class TriggerNode
 {
 public:
-    TriggerNode(
-        std::string const& name,
-        std::vector<NextAction> handlers = {}
-    ) :
-    trigger(nullptr),
-    handlers(std::move(handlers)),
-    name(name)
-    {}
+    TriggerNode(std::string const& name, std::vector<NextAction> handlers = {})
+        : trigger(nullptr), handlers(std::move(handlers)), name(name)
+    {
+    }
 
     Trigger* getTrigger() { return trigger; }
     void setTrigger(Trigger* trigger) { this->trigger = trigger; }
@@ -80,7 +72,9 @@ public:
     float getFirstRelevance()
     {
         if (this->handlers.size() > 0)
+        {
             return this->handlers[0].getRelevance();
+        }
 
         return -1;
     }

@@ -24,14 +24,19 @@ bool LeaveLargeGuildTrigger::IsActive()
     constexpr uint32 MAX_MEMBERS = 1000;
     Guild const* guild = sGuildMgr->GetGuildById(bot->GetGuildId());
     if (!guild || IsSelfBot(bot) || botAI->HasGameClientMaster() || botAI->IsAltBot())
+    {
         return false;
+    }
 
     if (guild->GetMemberSize() >= MAX_MEMBERS)
+    {
         return true;
+    }
 
-    if (!sPlayerbotAIConfig.RandomBotGuildNearby || guild->GetLeaderGUID() == bot->GetGUID() ||
-        botAI->IsInRealGuild())
+    if (!sPlayerbotAIConfig.RandomBotGuildNearby || guild->GetLeaderGUID() == bot->GetGUID() || botAI->IsInRealGuild())
+    {
         return false;
+    }
 
     // Only when the leader is a bot.
     Player* leader = ObjectAccessor::FindPlayer(guild->GetLeaderGUID());

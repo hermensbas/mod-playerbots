@@ -30,8 +30,12 @@ uint32 HasReagentsForValue::CountCasts(Player* bot, SpellInfo const* spellInfo)
 {
     uint32 casts = std::numeric_limits<uint32>::max();
     for (uint8 i = 0; i < MAX_SPELL_REAGENTS; ++i)
+    {
         if (spellInfo->Reagent[i] > 0 && spellInfo->ReagentCount[i])
+        {
             casts = std::min(casts, bot->GetItemCount(spellInfo->Reagent[i]) / spellInfo->ReagentCount[i]);
+        }
+    }
 
     return casts;
 }
@@ -39,13 +43,16 @@ uint32 HasReagentsForValue::CountCasts(Player* bot, SpellInfo const* spellInfo)
 static bool IsCraftSpell(SpellInfo const* spellInfo)
 {
     SpellEffectInfo const& effect = spellInfo->Effects[EFFECT_0];
-    if (!(effect.Effect == SPELL_EFFECT_CREATE_ITEM && effect.ItemType) &&
-        effect.Effect != SPELL_EFFECT_CREATE_ITEM_2)
+    if (!(effect.Effect == SPELL_EFFECT_CREATE_ITEM && effect.ItemType) && effect.Effect != SPELL_EFFECT_CREATE_ITEM_2)
+    {
         return false;
+    }
 
     if (!std::any_of(spellInfo->ReagentCount.begin(), spellInfo->ReagentCount.end(),
                      [](uint32 count) { return count > 0; }))
+    {
         return false;
+    }
 
     // Not a Healthstone and so on.
     SkillLineAbilityMapBounds const bounds = sSpellMgr->GetSkillLineAbilityMapBounds(spellInfo->Id);
@@ -60,7 +67,9 @@ std::vector<uint32> CraftSpellsValue::Calculate()
     {
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
         if (spellInfo && IsCraftSpell(spellInfo) && bot->HasSpell(spellId))
+        {
             spells.push_back(spellId);
+        }
     }
 
     return spells;
@@ -71,24 +80,36 @@ bool ShouldCraftSpellValue::Calculate()
     uint32 const spellId = std::stoi(getQualifier());
     SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
     if (!spellInfo)
+    {
         return false;
+    }
 
     // Not from what it collects for a quest. A herb can be of use for the profession too, and then the usage is SKILL.
     for (uint8 i = 0; i < MAX_SPELL_REAGENTS; ++i)
+    {
         if (spellInfo->Reagent[i] > 0 && spellInfo->ReagentCount[i] &&
             (!botAI->GetCurrentQuestsRequiringItemId(spellInfo->Reagent[i]).empty() ||
              AI_VALUE2(ItemUsage, "item usage", spellInfo->Reagent[i]) == ITEM_USAGE_QUEST))
+        {
             return false;
+        }
+    }
 
     if (ItemUsageValue::SpellGivesSkillUp(spellId, bot))
+    {
         return true;
+    }
 
     uint32 const itemId = spellInfo->Effects[EFFECT_0].ItemType;
     if (!itemId)
+    {
         return true;  // the research of an inscriber, once a day
+    }
 
     if (SpellToCraftValue::IsForItself(botAI, itemId))
+    {
         return true;
+    }
 
     switch (AI_VALUE2(ItemUsage, "item usage", itemId))
     {
@@ -116,7 +137,9 @@ GameObject* SpellToCraftValue::FindFocus(PlayerbotAI* botAI, uint32 focusId)
         GameObject* object = botAI->GetGameObject(guid);
         GameObjectTemplate const* info = object && object->isSpawned() ? object->GetGOInfo() : nullptr;
         if (!info || info->type != GAMEOBJECT_TYPE_SPELL_FOCUS || info->spellFocus.focusId != focusId)
+        {
             continue;
+        }
 
         float const distance = bot->GetDistance(object);
         if (distance < minDistance)
@@ -135,9 +158,13 @@ std::unordered_set<uint32> SpellToCraftValue::GetWantedFocuses(PlayerbotAI* botA
     bool const isFree = IsFreeCrafter(botAI);
     std::unordered_set<uint32> focuses;
     for (uint32 const spellId : AI_VALUE(std::vector<uint32>, "craft spells"))
+    {
         if (uint32 const focusId = sSpellMgr->GetSpellInfo(spellId)->RequiresSpellFocus;
             focusId && !focuses.contains(focusId) && IsPossible(botAI, spellId, isFree, /*checkFocus*/ false))
+        {
             focuses.insert(focusId);
+        }
+    }
 
     return focuses;
 }
@@ -167,7 +194,9 @@ bool SpellToCraftValue::IsForItself(PlayerbotAI* botAI, uint32 itemId)
 bool SpellToCraftValue::IsSimple(SpellInfo const* spellInfo)
 {
     if (spellInfo->GetRecoveryTime())
+    {
         return false;
+    }
 
     ItemTemplate const* product = sObjectMgr->GetItemTemplate(spellInfo->Effects[EFFECT_0].ItemType);
     return !product || product->Quality <= ITEM_QUALITY_UNCOMMON;
@@ -185,19 +214,29 @@ bool SpellToCraftValue::Cast(PlayerbotAI* botAI, SpellInfo const* spellInfo, Ite
 {
     Player* bot = botAI->GetBot();
     if (HasReagentsForValue::CountCasts(bot, spellInfo))
+    {
         return botAI->CastSpell(spellInfo->Id, bot, itemTarget);
+    }
 
     if (!IsFreeCrafter(botAI) || !IsSimple(spellInfo))
+    {
         return false;
+    }
 
     if (!bot->IsStandState())
+    {
         bot->SetStandState(UNIT_STAND_STATE_STAND);
+    }
 
     SpellCastTargets targets;
     if (itemTarget)
+    {
         targets.SetItemTarget(itemTarget);
+    }
     else
+    {
         targets.SetUnitTarget(bot);
+    }
 
     Spell* spell = new Spell(bot, spellInfo, TRIGGERED_IGNORE_POWER_AND_REAGENT_COST);
     return spell->prepare(&targets) == SPELL_CAST_OK;
@@ -208,7 +247,9 @@ bool SpellToCraftValue::IsPossible(PlayerbotAI* botAI, uint32 spellId, bool canB
     Player* bot = botAI->GetBot();
     SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
     if (!spellInfo || (!(canBeFree && IsSimple(spellInfo)) && !HasReagentsForValue::CountCasts(bot, spellInfo)))
+    {
         return false;
+    }
 
     return HasTools(bot, spellInfo) && !bot->GetSpellHistory()->HasCooldown(spellId) &&
            (!checkFocus || !spellInfo->RequiresSpellFocus || FindFocus(botAI, spellInfo->RequiresSpellFocus));
@@ -222,7 +263,9 @@ uint32 SpellToCraftValue::PickForShow(std::vector<uint32> const& spells)
     {
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
         if (IsSimple(spellInfo))
+        {
             (spellInfo->RequiresSpellFocus ? atFocus : simple).push_back(spellId);
+        }
     }
 
     // Better at the forge or the fire than somewhere on the road.
@@ -236,21 +279,26 @@ uint32 SpellToCraftValue::Calculate()
     std::vector<uint32> spells = AI_VALUE(std::vector<uint32>, "craft spells");
     // Most recipes of a smith need the same anvil: look only once for each kind.
     std::unordered_map<uint32, bool> hasFocus;
-    std::erase_if(spells, [this, isFree, &hasFocus](uint32 spellId)
-    {
-        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
-        if (uint32 const focusId = spellInfo ? spellInfo->RequiresSpellFocus : 0)
-        {
-            auto const [focus, isNew] = hasFocus.try_emplace(focusId, false);
-            if (isNew)
-                focus->second = FindFocus(botAI, focusId) != nullptr;
+    std::erase_if(spells,
+                  [this, isFree, &hasFocus](uint32 spellId)
+                  {
+                      SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
+                      if (uint32 const focusId = spellInfo ? spellInfo->RequiresSpellFocus : 0)
+                      {
+                          auto const [focus, isNew] = hasFocus.try_emplace(focusId, false);
+                          if (isNew)
+                          {
+                              focus->second = FindFocus(botAI, focusId) != nullptr;
+                          }
 
-            if (!focus->second)
-                return true;
-        }
+                          if (!focus->second)
+                          {
+                              return true;
+                          }
+                      }
 
-        return !IsPossible(botAI, spellId, isFree, /*checkFocus*/ false);
-    });
+                      return !IsPossible(botAI, spellId, isFree, /*checkFocus*/ false);
+                  });
     Acore::Containers::RandomShuffle(spells);
     if (!isFree)
     {
@@ -265,8 +313,12 @@ uint32 SpellToCraftValue::Calculate()
     std::stable_partition(spells.begin(), spells.end(), [this](uint32 spellId)
                           { return HasReagentsForValue::CountCasts(bot, sSpellMgr->GetSpellInfo(spellId)) > 0; });
     for (std::size_t i = 0; i < std::min(spells.size(), MAX_QUESTIONS); ++i)
+    {
         if (AI_VALUE2(bool, "should craft spell", spells[i]))
+        {
             return spells[i];
+        }
+    }
 
     return PickForShow(spells);
 }

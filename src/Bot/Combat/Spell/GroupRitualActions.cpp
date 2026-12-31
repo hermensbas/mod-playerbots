@@ -52,11 +52,15 @@ GroupRitual const* FindRitual(uint32 spellId)
 bool Lacks(Player* player, GroupRitual const& ritual)
 {
     if (player->GetLevel() < ritual.RequiredLevel)
+    {
         return false;
+    }
 
     auto const hasItem = [player](uint32 itemId) { return player->HasItemCount(itemId); };
     if (!ritual.IsFood)
+    {
         return std::ranges::none_of(HEALTHSTONES, hasItem);
+    }
 
     // With this cheat a bot eats without food.
     PlayerbotAI* botAI = GET_PLAYERBOT_AI(player);
@@ -77,7 +81,9 @@ bool CastGroupRitualAction::IsWanted(PlayerbotAI* botAI, uint32 spellId)
     Group* group = bot->GetGroup();
     GroupRitual const* ritual = FindRitual(spellId);
     if (!group || !ritual || bot->IsInCombat() || bot->isMoving() || bot->GetSpellHistory()->HasCooldown(spellId))
+    {
         return false;
+    }
 
     if (bot->InBattleground())
     {
@@ -86,10 +92,14 @@ bool CastGroupRitualAction::IsWanted(PlayerbotAI* botAI, uint32 spellId)
         Battleground const* battleground = bot->GetBattleground();
         if (!battleground || battleground->GetStatus() != STATUS_WAIT_JOIN ||
             battleground->GetStartDelayTime() < MIN_TIME)
+        {
             return false;
+        }
     }
     else if (!bot->GetMap()->IsDungeon())
+    {
         return false;
+    }
 
     uint32 helpers = 0;
     uint32 botsInNeed = 0;
@@ -98,25 +108,39 @@ bool CastGroupRitualAction::IsWanted(PlayerbotAI* botAI, uint32 spellId)
     {
         Player* member = ref->GetSource();
         if (!botAI->IsSafe(member) || !member->IsAlive())
+        {
             continue;
+        }
 
         // The others would go on without the bot.
         if (member->IsInCombat() || (group->IsLeader(member->GetGUID()) && member->isMoving()))
+        {
             return false;
+        }
 
         if (!bot->IsWithinDistInMap(member, HELP_RANGE))
+        {
             continue;
+        }
 
         if (member != bot && CanHelp(member))
+        {
             ++helpers;
+        }
 
         if (!Lacks(member, *ritual))
+        {
             continue;
+        }
 
         if (IsRealPlayer(member) || IsSelfBot(member))
+        {
             isPlayerInNeed = true;
+        }
         else
+        {
             ++botsInNeed;
+        }
     }
 
     return helpers >= HELPERS && (isPlayerInNeed || botsInNeed >= MIN_BOTS_IN_NEED);
@@ -136,7 +160,9 @@ bool CastGroupRitualAction::isUseful()
 bool CastGroupRitualAction::Execute(Event event)
 {
     if (!CastSpellAction::Execute(event))
+    {
         return false;
+    }
 
     _lastTime = getMSTime();
     LOG_DEBUG("playerbots", "[ClassSpell] {} (level {}) begins {}", bot->GetName(), bot->GetLevel(), spell);
@@ -146,22 +172,29 @@ bool CastGroupRitualAction::Execute(Event event)
 bool GroupRitualObjectAction::GoAndClick(GameObject* object)
 {
     if (!object)
+    {
         return false;
+    }
 
     if (!object->IsWithinDistInMap(bot, object->GetInteractionDistance()))
+    {
         return MoveNear(object, INTERACTION_DISTANCE - 1.0f);
+    }
 
     // The bot channels a spell at the portal: not on its way, and not while it eats.
     if (bot->isMoving())
+    {
         bot->StopMoving();
+    }
     if (!bot->IsStandState())
+    {
         bot->SetStandState(UNIT_STAND_STATE_STAND);
+    }
 
     WorldPacket packet(CMSG_GAMEOBJ_USE, 8);
     packet << object->GetGUID();
     bot->GetSession()->HandleGameObjectUseOpcode(packet);
-    LOG_DEBUG("playerbots", "[ClassSpell] {} (level {}) clicks {}", bot->GetName(), bot->GetLevel(),
-              object->GetName());
+    LOG_DEBUG("playerbots", "[ClassSpell] {} (level {}) clicks {}", bot->GetName(), bot->GetLevel(), object->GetName());
     return true;
 }
 
@@ -170,25 +203,33 @@ GameObject* JoinGroupRitualAction::FindPortal(PlayerbotAI* botAI)
     Player* bot = botAI->GetBot();
     Group* group = bot->GetGroup();
     if (!group || !CanHelp(bot))
+    {
         return nullptr;
+    }
 
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
         if (member == bot || !botAI->IsSafe(member) || !CastGroupRitualAction::IsIn(member) ||
             !bot->IsWithinDistInMap(member, HELP_RANGE))
+        {
             continue;
+        }
 
         // The members who help channel the same spell, but the portal belongs to the one who began.
         GameObject* portal =
             member->GetGameObject(member->GetCurrentSpell(CURRENT_CHANNELED_SPELL)->GetSpellInfo()->Id);
         if (!portal || portal->GetGoType() != GAMEOBJECT_TYPE_SUMMONING_RITUAL || !portal->isSpawned())
+        {
             continue;
+        }
 
         uint32 const users = portal->GetUniqueUseCount();
         uint32 const wantedUsers = portal->GetGOInfo()->summoningRitual.reqParticipants;
         if (users >= wantedUsers)
+        {
             continue;
+        }
 
         uint32 nearerBots = 0;
         for (GroupReference* other = group->GetFirstMember(); other; other = other->next())
@@ -196,11 +237,15 @@ GameObject* JoinGroupRitualAction::FindPortal(PlayerbotAI* botAI)
             Player* helper = other->GetSource();
             if (helper != bot && botAI->IsSafe(helper) && CanHelp(helper) &&
                 helper->GetExactDist(portal) < bot->GetExactDist(portal))
+            {
                 ++nearerBots;
+            }
         }
 
         if (nearerBots < wantedUsers - users)
+        {
             return portal;
+        }
     }
 
     return nullptr;
@@ -212,24 +257,32 @@ GameObject* UseGroupRitualAction::FindTable(PlayerbotAI* botAI)
     Group* group = bot->GetGroup();
     // With full bags it would click again and again.
     if (!group || !CanHelp(bot) || !bot->GetFreeInventorySpace())
+    {
         return nullptr;
+    }
 
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
         if (!botAI->IsSafe(member) || (!member->IsClass(CLASS_MAGE) && !member->IsClass(CLASS_WARLOCK)))
+        {
             continue;
+        }
 
         for (GroupRitual const& ritual : RITUALS)
         {
             // Without the cooldown there was no ritual, so there is nothing to look for.
             if (!member->HasSpell(ritual.SpellId) || !member->GetSpellHistory()->HasCooldown(ritual.SpellId) ||
                 !Lacks(bot, ritual))
+            {
                 continue;
+            }
 
             GameObject* table = bot->FindNearestGameObject(ritual.Table, HELP_RANGE, true);
             if (table && table->GetOwnerGUID() == member->GetGUID())
+            {
                 return table;
+            }
         }
     }
 

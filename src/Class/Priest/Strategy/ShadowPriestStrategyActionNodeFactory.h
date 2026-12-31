@@ -27,7 +27,7 @@ private:
     {
         return new ActionNode("mind blast",
                               /*P*/ {},
-                              /*A*/ { NextAction("mind flay") },
+                              /*A*/ {NextAction("mind flay")},
                               /*C*/ {});
     }
 
@@ -35,7 +35,7 @@ private:
     {
         return new ActionNode("mind flay",
                               /*P*/ {},
-                              /*A*/ { NextAction("smite") },
+                              /*A*/ {NextAction("smite")},
                               /*C*/ {});
     }
 
@@ -43,10 +43,9 @@ private:
     {
         return new ActionNode("smite",
                               /*P*/ {},
-                              /*A*/ { NextAction("shoot") },
+                              /*A*/ {NextAction("shoot")},
                               /*C*/ {});
     }
-
 };
 
 #endif

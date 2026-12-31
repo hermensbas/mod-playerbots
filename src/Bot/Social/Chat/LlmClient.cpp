@@ -40,8 +40,13 @@ class Request : public std::enable_shared_from_this<Request>
 public:
     Request(asio::io_context& context, asio::ssl::context& ssl, LlmSettings const& settings, LlmQuestion question,
             std::promise<LlmAnswer> answer, std::atomic<uint32>& running)
-        : _endpoint(*settings.endpoint), _verifyCertificate(settings.verifyCertificate), _timeout(settings.timeout),
-          _patterns(std::move(question.patterns)), _answer(std::move(answer)), _running(running), _resolver(context),
+        : _endpoint(*settings.endpoint),
+          _verifyCertificate(settings.verifyCertificate),
+          _timeout(settings.timeout),
+          _patterns(std::move(question.patterns)),
+          _answer(std::move(answer)),
+          _running(running),
+          _resolver(context),
           _stream(context, ssl)
     {
         ++_running;
@@ -55,7 +60,9 @@ public:
         _request.set(http::field::accept, "application/json");
         _request.set(http::field::connection, "close");
         if (!settings.apiKey.empty())
+        {
             _request.set(http::field::authorization, "Bearer " + settings.apiKey);
+        }
 
         _request.body() = std::move(question.json);
         _request.prepare_payload();
@@ -68,11 +75,14 @@ public:
 
     void Start()
     {
-        _resolver.async_resolve(_endpoint.host, _endpoint.port,
+        _resolver.async_resolve(
+            _endpoint.host, _endpoint.port,
             [self = shared_from_this()](Error error, asio::ip::tcp::resolver::results_type const& addresses)
             {
                 if (!self->HasFailed(error, "no address"))
+                {
                     self->Connect(addresses);
+                }
             });
     }
 
@@ -83,16 +93,23 @@ private:
     {
         // For everything that comes now.
         _stream.next_layer().expires_after(std::chrono::seconds(_timeout));
-        _stream.next_layer().async_connect(addresses,
+        _stream.next_layer().async_connect(
+            addresses,
             [self = shared_from_this()](Error error, asio::ip::tcp::endpoint const& /*address*/)
             {
                 if (self->HasFailed(error, "no connection"))
+                {
                     return;
+                }
 
                 if (self->_endpoint.isHttps)
+                {
                     self->Handshake();
+                }
                 else
+                {
                     self->Send(self->_stream.next_layer());
+                }
             });
     }
 
@@ -102,36 +119,44 @@ private:
         SSL_set_tlsext_host_name(_stream.native_handle(), _endpoint.host.c_str());
         _stream.set_verify_mode(_verifyCertificate ? asio::ssl::verify_peer : asio::ssl::verify_none);
         if (_verifyCertificate)
+        {
             _stream.set_verify_callback(asio::ssl::host_name_verification(_endpoint.host));
+        }
 
         _stream.async_handshake(asio::ssl::stream_base::client,
-            [self = shared_from_this()](Error error)
-            {
-                if (!self->HasFailed(error, "no safe connection"))
-                    self->Send(self->_stream);
-            });
+                                [self = shared_from_this()](Error error)
+                                {
+                                    if (!self->HasFailed(error, "no safe connection"))
+                                    {
+                                        self->Send(self->_stream);
+                                    }
+                                });
     }
 
     template <class Stream>
     void Send(Stream& stream)
     {
         http::async_write(stream, _request,
-            [self = shared_from_this(), &stream](Error error, std::size_t /*size*/)
-            {
-                if (!self->HasFailed(error, "the question was not sent"))
-                    self->Receive(stream);
-            });
+                          [self = shared_from_this(), &stream](Error error, std::size_t /*size*/)
+                          {
+                              if (!self->HasFailed(error, "the question was not sent"))
+                              {
+                                  self->Receive(stream);
+                              }
+                          });
     }
 
     template <class Stream>
     void Receive(Stream& stream)
     {
         http::async_read(stream, _buffer, _parser,
-            [self = shared_from_this()](Error error, std::size_t /*size*/)
-            {
-                if (!self->HasFailed(error, "no answer"))
-                    self->Finish();
-            });
+                         [self = shared_from_this()](Error error, std::size_t /*size*/)
+                         {
+                             if (!self->HasFailed(error, "no answer"))
+                             {
+                                 self->Finish();
+                             }
+                         });
     }
 
     void Finish()
@@ -144,7 +169,9 @@ private:
             LOG_ERROR("playerbots", "Playerbots.LLM: the server refuses the question: {}", answer.raw.substr(0, 500));
         }
         else
+        {
             answer.messages = LlmText::GetMessages(answer.raw, _patterns);
+        }
 
         _answer.set_value(std::move(answer));
     }
@@ -152,7 +179,9 @@ private:
     bool HasFailed(Error error, char const* what)
     {
         if (!error)
+        {
             return false;
+        }
 
         LlmAnswer answer;
         answer.raw = std::string(what) + ": " + error.message();
@@ -192,14 +221,20 @@ public:
         LlmSettings const& settings = sPlayerbotAIConfig.Llm;
         std::promise<LlmAnswer> promise;
         if (!settings.endpoint)
+        {
             return GiveNoAnswer(std::move(promise), "Playerbots.LLM.ApiEndpoint is wrong");
+        }
 
         std::lock_guard<std::mutex> const guard(_lock);
         if (_isStopped)
+        {
             return GiveNoAnswer(std::move(promise), "the server stops");
+        }
 
         if (_running >= settings.maxRequests)
+        {
             return GiveNoAnswer(std::move(promise), "too many questions at the same time");
+        }
 
         if (!_thread.joinable())
         {
@@ -209,8 +244,8 @@ public:
         }
 
         std::future<LlmAnswer> answer = promise.get_future();
-        auto request = std::make_shared<Request>(_context, _ssl, settings, std::move(question), std::move(promise),
-                                                 _running);
+        auto request =
+            std::make_shared<Request>(_context, _ssl, settings, std::move(question), std::move(promise), _running);
         asio::post(_context, [request] { request->Start(); });
         return answer;
     }
@@ -224,7 +259,9 @@ public:
 
         _context.stop();
         if (_thread.joinable())
+        {
             _thread.join();
+        }
     }
 
 private:
@@ -263,6 +300,12 @@ LlmClient& LlmClient::instance()
     return instance;
 }
 
-std::future<LlmAnswer> LlmClient::Ask(LlmQuestion question) { return _worker->Ask(std::move(question)); }
+std::future<LlmAnswer> LlmClient::Ask(LlmQuestion question)
+{
+    return _worker->Ask(std::move(question));
+}
 
-void LlmClient::Stop() { _worker->Stop(); }
+void LlmClient::Stop()
+{
+    _worker->Stop();
+}

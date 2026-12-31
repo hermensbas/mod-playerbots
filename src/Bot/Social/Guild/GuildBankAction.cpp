@@ -13,11 +13,15 @@ bool GuildBankAction::Execute(Event event)
 {
     // The guild bank is shared with players on other maps.
     if (botAI->RunActionInWorldThread(getName(), event))
+    {
         return true;
+    }
 
     std::string const text = event.getParam();
     if (text.empty())
+    {
         return false;
+    }
 
     // Not in cmangos: there a player gets all that a random bot has, for nothing.
     if (!botAI->GivesThingsTo(event.getOwner() ? event.getOwner() : GetMaster()))
@@ -37,7 +41,9 @@ bool GuildBankAction::Execute(Event event)
     {
         GameObject* go = botAI->GetGameObject(*i);
         if (!go || !bot->GetGameObjectIfCanInteractWith(go->GetGUID(), GAMEOBJECT_TYPE_GUILD_BANK))
+        {
             continue;
+        }
 
         return Execute(text, go);
     }
@@ -52,13 +58,17 @@ bool GuildBankAction::Execute(std::string const text, GameObject* bank)
 
     std::vector<Item*> found = parseItems(text);
     if (found.empty())
+    {
         return false;
+    }
 
     for (std::vector<Item*>::iterator i = found.begin(); i != found.end(); i++)
     {
         Item* item = *i;
         if (item)
+        {
             result &= MoveFromCharToBank(item, bank);
+        }
     }
 
     return result;
@@ -76,8 +86,10 @@ bool GuildBankAction::MoveFromCharToBank(Item* item, GameObject* /*bank*/)
 
     // check source pos rights (item moved to bank)
     if (!guild->MemberHasTabRights(bot->GetGUID(), 0, GUILD_BANK_RIGHT_DEPOSIT_ITEM))
+    {
         out << "I can't put " << chat->FormatItem(item->GetTemplate())
             << " to guild bank. I have no rights to put items in the first guild bank tab";
+    }
     else
     {
         out << chat->FormatItem(item->GetTemplate()) << " put to guild bank";

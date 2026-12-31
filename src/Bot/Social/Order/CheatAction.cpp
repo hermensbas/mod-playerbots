@@ -47,31 +47,49 @@ bool CheatAction::Execute(Event event)
 BotCheatMask CheatAction::GetCheatMask(std::string const cheat)
 {
     if (cheat == "taxi")
+    {
         return BotCheatMask::taxi;
+    }
 
     if (cheat == "gold")
+    {
         return BotCheatMask::gold;
+    }
 
     if (cheat == "health")
+    {
         return BotCheatMask::health;
+    }
 
     if (cheat == "mana")
+    {
         return BotCheatMask::mana;
+    }
 
     if (cheat == "power")
+    {
         return BotCheatMask::power;
+    }
 
     if (cheat == "raid")
+    {
         return BotCheatMask::raid;
+    }
 
     if (cheat == "food")
+    {
         return BotCheatMask::food;
+    }
 
     if (cheat == "item")
+    {
         return BotCheatMask::item;
+    }
 
     if (cheat == "glyph")
+    {
         return BotCheatMask::glyph;
+    }
 
     return BotCheatMask::none;
 }
@@ -112,9 +130,13 @@ void CheatAction::ListCheats()
     {
         BotCheatMask cheatMask = BotCheatMask(1 << i);
         if ((uint32)cheatMask & (uint32)sPlayerbotAIConfig.BotCheatMask)
+        {
             out << "[conf:" << GetCheatName(BotCheatMask(cheatMask)) << "]";
+        }
         else if (botAI->HasCheat(cheatMask))
+        {
             out << "[" << GetCheatName(BotCheatMask(cheatMask)) << "]";
+        }
     }
 
     botAI->TellMasterNoFacing(out.str().empty() ? "I have no cheats" : out.str());

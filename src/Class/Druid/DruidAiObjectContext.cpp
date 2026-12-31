@@ -120,9 +120,12 @@ public:
         creators["cyclone on player"] = &DruidTriggerFactoryInternal::cyclone_on_player;
         creators["predator's swiftness"] = &DruidTriggerFactoryInternal::predators_swiftness;
         creators["predator's swiftness and cyclone"] = &DruidTriggerFactoryInternal::predators_swiftness_and_cyclone;
-        creators["predator's swiftness and hibernate"] = &DruidTriggerFactoryInternal::predators_swiftness_and_hibernate;
-        creators["predator's swiftness and entangling roots"] = &DruidTriggerFactoryInternal::predators_swiftness_and_entangling_roots;
-        creators["predator's swiftness and combat party member dead"] = &DruidTriggerFactoryInternal::predators_swiftness_and_combat_party_member_dead;
+        creators["predator's swiftness and hibernate"] =
+            &DruidTriggerFactoryInternal::predators_swiftness_and_hibernate;
+        creators["predator's swiftness and entangling roots"] =
+            &DruidTriggerFactoryInternal::predators_swiftness_and_entangling_roots;
+        creators["predator's swiftness and combat party member dead"] =
+            &DruidTriggerFactoryInternal::predators_swiftness_and_combat_party_member_dead;
         creators["clearcasting and medium aoe"] = &DruidTriggerFactoryInternal::clearcasting_and_medium_aoe;
         creators["prowl"] = &DruidTriggerFactoryInternal::prowl_trigger;
         creators["unstealth"] = &DruidTriggerFactoryInternal::unstealth;
@@ -162,7 +165,10 @@ private:
     static Trigger* bear_form(PlayerbotAI* botAI) { return new BearFormTrigger(botAI); }
     static Trigger* cat_form(PlayerbotAI* botAI) { return new CatFormTrigger(botAI); }
     static Trigger* bash_on_enemy_healer(PlayerbotAI* botAI) { return new BashInterruptEnemyHealerSpellTrigger(botAI); }
-    static Trigger* party_member_remove_curse(PlayerbotAI* botAI) { return new DruidPartyMemberRemoveCurseTrigger(botAI); }
+    static Trigger* party_member_remove_curse(PlayerbotAI* botAI)
+    {
+        return new DruidPartyMemberRemoveCurseTrigger(botAI);
+    }
     static Trigger* mangle_bear_trigger(PlayerbotAI* botAI) { return new MangleBearTrigger(botAI); }
     static Trigger* lacerate_trigger(PlayerbotAI* botAI) { return new LacerateTrigger(botAI); }
     static Trigger* demoralize_roar(PlayerbotAI* botAI) { return new DemoralizeRoarTrigger(botAI); }
@@ -176,11 +182,26 @@ private:
     static Trigger* cyclone(PlayerbotAI* botAI) { return new CycloneTrigger(botAI); }
     static Trigger* cyclone_on_player(PlayerbotAI* botAI) { return new CyclonePlayerTrigger(botAI); }
     static Trigger* predators_swiftness(PlayerbotAI* botAI) { return new PredatorsSwiftnessTrigger(botAI); }
-    static Trigger* predators_swiftness_and_cyclone(PlayerbotAI* botAI) { return new TwoTriggers(botAI, "predator's swiftness", "cyclone"); }
-    static Trigger* predators_swiftness_and_hibernate(PlayerbotAI* botAI) { return new TwoTriggers(botAI, "predator's swiftness", "hibernate"); }
-    static Trigger* predators_swiftness_and_entangling_roots(PlayerbotAI* botAI) { return new TwoTriggers(botAI, "predator's swiftness", "entangling roots"); }
-    static Trigger* predators_swiftness_and_combat_party_member_dead(PlayerbotAI* botAI) { return new TwoTriggers(botAI, "predator's swiftness", "combat party member dead"); }
-    static Trigger* clearcasting_and_medium_aoe(PlayerbotAI* botAI) { return new TwoTriggers(botAI, "clearcasting", "medium aoe"); }
+    static Trigger* predators_swiftness_and_cyclone(PlayerbotAI* botAI)
+    {
+        return new TwoTriggers(botAI, "predator's swiftness", "cyclone");
+    }
+    static Trigger* predators_swiftness_and_hibernate(PlayerbotAI* botAI)
+    {
+        return new TwoTriggers(botAI, "predator's swiftness", "hibernate");
+    }
+    static Trigger* predators_swiftness_and_entangling_roots(PlayerbotAI* botAI)
+    {
+        return new TwoTriggers(botAI, "predator's swiftness", "entangling roots");
+    }
+    static Trigger* predators_swiftness_and_combat_party_member_dead(PlayerbotAI* botAI)
+    {
+        return new TwoTriggers(botAI, "predator's swiftness", "combat party member dead");
+    }
+    static Trigger* clearcasting_and_medium_aoe(PlayerbotAI* botAI)
+    {
+        return new TwoTriggers(botAI, "clearcasting", "medium aoe");
+    }
     static Trigger* prowl_trigger(PlayerbotAI* botAI) { return new ProwlTrigger(botAI); }
     static Trigger* unstealth(PlayerbotAI* botAI) { return new DruidUnstealthTrigger(botAI); }
     static Trigger* rejuvenation_blanket(PlayerbotAI* botAI)

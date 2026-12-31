@@ -43,7 +43,7 @@ private:
     {
         return new ActionNode("retribution aura",
                               /*P*/ {},
-                              /*A*/ { NextAction("devotion aura") },
+                              /*A*/ {NextAction("devotion aura")},
                               /*C*/ {});
     }
     // Before level 22
@@ -51,84 +51,84 @@ private:
     {
         return new ActionNode("concentration aura",
                               /*P*/ {},
-                              /*A*/ { NextAction("devotion aura") },
+                              /*A*/ {NextAction("devotion aura")},
                               /*C*/ {});
     }
     static ActionNode* cleanse_poison(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("cleanse poison",
                               /*P*/ {},
-                              /*A*/ { NextAction("purify poison") },
+                              /*A*/ {NextAction("purify poison")},
                               /*C*/ {});
     }
     static ActionNode* cleanse_disease(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("cleanse disease",
                               /*P*/ {},
-                              /*A*/ { NextAction("purify disease") },
+                              /*A*/ {NextAction("purify disease")},
                               /*C*/ {});
     }
     static ActionNode* cleanse_poison_on_party(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("cleanse poison on party",
                               /*P*/ {},
-                              /*A*/ { NextAction("purify poison on party") },
+                              /*A*/ {NextAction("purify poison on party")},
                               /*C*/ {});
     }
     static ActionNode* cleanse_disease_on_party(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("cleanse disease on party",
                               /*P*/ {},
-                              /*A*/ { NextAction("purify disease on party") },
+                              /*A*/ {NextAction("purify disease on party")},
                               /*C*/ {});
     }
     static ActionNode* seal_of_corruption(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("seal of corruption",
                               /*P*/ {},
-                              /*A*/ { NextAction("seal of vengeance") },
+                              /*A*/ {NextAction("seal of vengeance")},
                               /*C*/ {});
     }
     static ActionNode* seal_of_vengeance(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("seal of vengeance",
                               /*P*/ {},
-                              /*A*/ { NextAction("seal of command") },
+                              /*A*/ {NextAction("seal of command")},
                               /*C*/ {});
     }
     static ActionNode* seal_of_command(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("seal of command",
                               /*P*/ {},
-                              /*A*/ { NextAction("seal of righteousness") },
+                              /*A*/ {NextAction("seal of righteousness")},
                               /*C*/ {});
     }
     static ActionNode* seal_of_wisdom(PlayerbotAI* /* botAI */)
     {
-        return new ActionNode ("seal of wisdom",
+        return new ActionNode("seal of wisdom",
                               /*P*/ {},
-                              /*A*/ { NextAction("seal of corruption") },
+                              /*A*/ {NextAction("seal of corruption")},
                               /*C*/ {});
     }
     static ActionNode* hand_of_reckoning(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("hand of reckoning",
                               /*P*/ {},
-                              /*A*/ { NextAction("righteous defense") },
+                              /*A*/ {NextAction("righteous defense")},
                               /*C*/ {});
     }
     static ActionNode* righteous_defense(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("righteous defense",
                               /*P*/ {},
-                              /*A*/ { NextAction("avenger's shield") },
+                              /*A*/ {NextAction("avenger's shield")},
                               /*C*/ {});
     }
     static ActionNode* avengers_shield(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("avenger's shield",
                               /*P*/ {},
-                              /*A*/ { NextAction("judgement of wisdom") },
+                              /*A*/ {NextAction("judgement of wisdom")},
                               /*C*/ {});
     }
     static ActionNode* divine_sacrifice(PlayerbotAI* /* botAI */)
@@ -136,34 +136,34 @@ private:
         return new ActionNode("divine sacrifice",
                               /*P*/ {},
                               /*A*/ {},
-                              /*C*/ { NextAction("cancel divine sacrifice") });
+                              /*C*/ {NextAction("cancel divine sacrifice")});
     }
     static ActionNode* judgement_of_wisdom(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("judgement of wisdom",
                               /*P*/ {},
-                              /*A*/ { NextAction("judgement of light") },
+                              /*A*/ {NextAction("judgement of light")},
                               /*C*/ {});
     }
     static ActionNode* divine_shield(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("divine shield",
                               /*P*/ {},
-                              /*A*/ { NextAction("divine protection") },
+                              /*A*/ {NextAction("divine protection")},
                               /*C*/ {});
     }
     static ActionNode* flash_of_light(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("flash of light",
                               /*P*/ {},
-                              /*A*/ { NextAction("holy light") },
+                              /*A*/ {NextAction("holy light")},
                               /*C*/ {});
     }
     static ActionNode* flash_of_light_on_party(PlayerbotAI* /* botAI */)
     {
         return new ActionNode("flash of light on party",
                               /*P*/ {},
-                              /*A*/ { NextAction("holy light on party") },
+                              /*A*/ {NextAction("holy light on party")},
                               /*C*/ {});
     }
 };

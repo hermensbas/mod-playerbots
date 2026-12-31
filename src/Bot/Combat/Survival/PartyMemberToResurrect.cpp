@@ -18,7 +18,9 @@ public:
             if (spellInfo->Effects[i].Effect == SPELL_EFFECT_RESURRECT ||
                 spellInfo->Effects[i].Effect == SPELL_EFFECT_RESURRECT_NEW ||
                 spellInfo->Effects[i].Effect == SPELL_EFFECT_SELF_RESURRECT)
+            {
                 return true;
+            }
         }
 
         return false;
@@ -46,7 +48,9 @@ Unit* PartyMemberToResurrect::Calculate()
 {
     Battleground* bg = bot->GetBattleground();
     if (bg && !bg->isArena())  // Spirit healers revive the dead in battlegrounds; arenas have none
+    {
         return nullptr;
+    }
 
     FindDeadPlayer finder(this);
     return FindPartyMember(finder);

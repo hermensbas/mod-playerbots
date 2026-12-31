@@ -11,10 +11,14 @@
 float CastTimeMultiplier::GetValue(Action* action)
 {
     if (action == nullptr)
+    {
         return 1.0f;
+    }
 
     if (!action->GetTarget() || action->GetTarget() != AI_VALUE(Unit*, "current target"))
+    {
         return 1.0f;
+    }
 
     if (/*targetHealth < sPlayerbotAIConfig.CriticalHealth && */ dynamic_cast<CastSpellAction*>(action))
     {
@@ -22,11 +26,15 @@ float CastTimeMultiplier::GetValue(Action* action)
         uint32 spellId = AI_VALUE2(uint32, "spell id", spellAction->getSpell());
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
         if (!spellInfo)
+        {
             return 1.0f;
+        }
 
         if ((spellInfo->Targets & TARGET_FLAG_DEST_LOCATION) != 0 ||
             (spellInfo->Targets & TARGET_FLAG_SOURCE_LOCATION) != 0)
+        {
             return 1.0f;
+        }
 
         uint32 castTime = spellInfo->CalcCastTime(bot);
 
@@ -36,7 +44,9 @@ float CastTimeMultiplier::GetValue(Action* action)
             // bot->ApplySpellMod(spellInfo->Id, SPELLMOD_DURATION, duration);
             duration = std::min(duration, 3000);
             if (duration > 0)
+            {
                 castTime += duration;
+            }
         }
 
         Unit* target = action->GetTarget();

@@ -32,7 +32,9 @@ Creature* UseLightwellAction::Find(Player* bot, float range)
     {
         Player* priest = ObjectAccessor::GetPlayer(*bot, lightwell->GetOwnerGUID());
         if (!lightwell->IsAlive() || !priest || (priest != bot && !priest->IsInSameRaidWith(bot)))
+        {
             continue;
+        }
 
         float const distance = bot->GetDistance(lightwell);
         if (distance < minDistance)
@@ -57,10 +59,14 @@ bool UseLightwellAction::Execute(Event /*event*/)
 {
     Creature* lightwell = Find(bot, MAX_WAY);
     if (!lightwell)
+    {
         return false;
+    }
 
     if (!bot->IsWithinDistInMap(lightwell, INTERACTION_DISTANCE))
+    {
         return MoveNear(lightwell, INTERACTION_DISTANCE - 1.0f, MovementPriority::MOVEMENT_COMBAT);
+    }
 
     bool const isClicked = lightwell->HandleSpellClick(bot);
     LOG_DEBUG("playerbots", "[Lightwell] {} (level {}, health {:.0f}%) clicks it: {}", bot->GetName(), bot->GetLevel(),

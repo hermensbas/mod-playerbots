@@ -26,44 +26,50 @@
 
 namespace
 {
-    std::string const CONFIG_PREFIX = "Playerbots.AH.";
+std::string const CONFIG_PREFIX = "Playerbots.AH.";
 
-    constexpr std::array<std::pair<uint32, char const*>, 4> QUALITIES = {{
-        {ITEM_QUALITY_NORMAL, "white"},
-        {ITEM_QUALITY_UNCOMMON, "green"},
-        {ITEM_QUALITY_RARE, "blue"},
-        {ITEM_QUALITY_EPIC, "epic"},
-    }};
+constexpr std::array<std::pair<uint32, char const*>, 4> QUALITIES = {{
+    {ITEM_QUALITY_NORMAL, "white"},
+    {ITEM_QUALITY_UNCOMMON, "green"},
+    {ITEM_QUALITY_RARE, "blue"},
+    {ITEM_QUALITY_EPIC, "epic"},
+}};
 
-    std::unordered_set<uint32> LoadItemList(std::string const& key)
+std::unordered_set<uint32> LoadItemList(std::string const& key)
+{
+    std::istringstream list(sConfigMgr->GetOption<std::string>(CONFIG_PREFIX + key, ""));
+    std::unordered_set<uint32> items;
+    uint32 item = 0;
+    for (char comma; list >> item; list >> comma)
     {
-        std::istringstream list(sConfigMgr->GetOption<std::string>(CONFIG_PREFIX + key, ""));
-        std::unordered_set<uint32> items;
-        uint32 item = 0;
-        for (char comma; list >> item; list >> comma)
-            items.insert(item);
-
-        return items;
+        items.insert(item);
     }
 
-    // "trade.mining.white" takes the value of "trade.mining" or "trade" when it has none of its own.
-    template <typename T>
-    T GetCategoryOption(std::string const& option, std::string category, T defaultValue)
+    return items;
+}
+
+// "trade.mining.white" takes the value of "trade.mining" or "trade" when it has none of its own.
+template <typename T>
+T GetCategoryOption(std::string const& option, std::string category, T defaultValue)
+{
+    T const unset = T(-1);
+    while (true)
     {
-        T const unset = T(-1);
-        while (true)
+        T const value = sConfigMgr->GetOption<T>(CONFIG_PREFIX + option + "." + category, unset, false);
+        if (value != unset)
         {
-            T const value = sConfigMgr->GetOption<T>(CONFIG_PREFIX + option + "." + category, unset, false);
-            if (value != unset)
-                return value;
-
-            std::size_t const dot = category.rfind('.');
-            if (dot == std::string::npos)
-                return defaultValue;
-
-            category.erase(dot);
+            return value;
         }
+
+        std::size_t const dot = category.rfind('.');
+        if (dot == std::string::npos)
+        {
+            return defaultValue;
+        }
+
+        category.erase(dot);
     }
+}
 }
 
 void AhCatalog::LoadConfig()
@@ -78,7 +84,9 @@ void AhCatalog::LoadConfig()
     _alsoSoldByBots = LoadItemList("IgnoreVendorItemIds");
 
     for (AhCategory& category : _categories)
+    {
         LoadCategoryConfig(category);
+    }
 
     _demandPeriod = 0;
     UpdateDemand();
@@ -99,7 +107,9 @@ void AhCatalog::LoadCategoryConfig(AhCategory& category) const
 void AhCatalog::Load()
 {
     if (!_categories.empty())
+    {
         return;
+    }
 
     LoadTradeSkills();
     LoadItemSources();
@@ -108,12 +118,16 @@ void AhCatalog::Load()
     for (auto const& [itemId, proto] : *sObjectMgr->GetItemTemplateStore())
     {
         if (!IsForSale(&proto))
+        {
             continue;
+        }
 
         auto const quality = std::find_if(QUALITIES.begin(), QUALITIES.end(),
                                           [&proto](auto const& entry) { return entry.first == proto.Quality; });
         if (quality == QUALITIES.end())
+        {
             continue;
+        }
 
         for (std::string const& kind : GetKinds(&proto))
         {
@@ -160,19 +174,28 @@ void AhCatalog::LoadTradeSkills()
 
     for (SkillLineAbilityEntry const* ability : sSkillLineAbilityStore)
     {
-        auto const tradeSkill = std::find_if(_tradeSkills.begin(), _tradeSkills.end(),
-            [ability](TradeSkill const& entry) { return entry.skill == ability->SkillLine; });
+        auto const tradeSkill =
+            std::find_if(_tradeSkills.begin(), _tradeSkills.end(),
+                         [ability](TradeSkill const& entry) { return entry.skill == ability->SkillLine; });
         if (tradeSkill == _tradeSkills.end())
+        {
             continue;
+        }
 
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(ability->Spell);
         if (!spellInfo)
+        {
             continue;
+        }
 
         AddTradeSpell(*tradeSkill, spellInfo);
         for (SpellEffectInfo const& effect : spellInfo->Effects)
+        {
             if (SpellInfo const* triggered = sSpellMgr->GetSpellInfo(effect.TriggerSpell))
+            {
                 AddTradeSpell(*tradeSkill, triggered);
+            }
+        }
     }
 }
 
@@ -180,14 +203,17 @@ void AhCatalog::AddTradeSpell(TradeSkill& tradeSkill, SpellInfo const* spellInfo
 {
     Recipe recipe{{}, 1};
     for (uint32 i = 0; i < MAX_SPELL_REAGENTS; ++i)
+    {
         if (spellInfo->Reagent[i] > 0)
         {
             tradeSkill.reagents.insert(uint32(spellInfo->Reagent[i]));
             recipe.reagents.emplace_back(uint32(spellInfo->Reagent[i]), spellInfo->ReagentCount[i]);
         }
+    }
 
     // An enchant names the scroll that it makes.
     for (SpellEffectInfo const& effect : spellInfo->Effects)
+    {
         if (bool const isMade = ItemSourceMgr::MakesItem(effect);
             isMade || (effect.ItemType && effect.Effect == SPELL_EFFECT_ENCHANT_ITEM))
         {
@@ -195,55 +221,74 @@ void AhCatalog::AddTradeSpell(TradeSkill& tradeSkill, SpellInfo const* spellInfo
             _obtainable.insert(effect.ItemType);
             recipe.count = isMade ? std::max(1, effect.CalcValue()) : 1;
             if (!recipe.reagents.empty())
+            {
                 _recipes[effect.ItemType].push_back(recipe);
+            }
         }
+    }
 }
 
 // An auction house has only what somebody could really have found, made or got as a reward.
 void AhCatalog::LoadItemSources()
 {
-    static std::array<char const*, 12> const lootTables = {
-        "creature", "gameobject", "reference", "item", "pickpocketing", "skinning",
-        "fishing", "disenchant", "milling", "prospecting", "mail", "spell"};
+    static std::array<char const*, 12> const lootTables = {"creature",      "gameobject",  "reference", "item",
+                                                           "pickpocketing", "skinning",    "fishing",   "disenchant",
+                                                           "milling",       "prospecting", "mail",      "spell"};
 
     std::string query;
     for (char const* table : lootTables)
     {
         if (!query.empty())
+        {
             query += " UNION ";
+        }
 
         query += std::string("SELECT Item FROM ") + table + "_loot_template WHERE Reference = 0";
     }
 
     if (QueryResult result = WorldDatabase.Query(query))
+    {
         do
         {
             _obtainable.insert(result->Fetch()[0].Get<uint32>());
         } while (result->NextRow());
+    }
 
     // A negative entry points to another list, and an item for tokens is still worth gold.
     if (QueryResult result = WorldDatabase.Query("SELECT item, maxcount, ExtendedCost FROM npc_vendor WHERE item > 0"))
+    {
         do
         {
             Field* fields = result->Fetch();
             uint32 const itemId = uint32(fields[0].Get<int32>());
             _obtainable.insert(itemId);
             if (!fields[1].Get<uint32>() && !fields[2].Get<uint32>())
+            {
                 _soldByVendor.insert(itemId);
+            }
         } while (result->NextRow());
+    }
 
     for (auto const& [questId, quest] : sObjectMgr->GetQuestTemplates())
     {
         for (uint32 itemId : quest->RewardItemId)
+        {
             _obtainable.insert(itemId);
+        }
 
         for (uint32 itemId : quest->RewardChoiceItemId)
+        {
             _obtainable.insert(itemId);
+        }
 
         uint32 const level = std::max<int32>({quest->GetQuestLevel(), int32(quest->GetMinLevel()), 1});
         for (uint32 itemId : quest->RequiredItemId)
+        {
             if (itemId)
+            {
                 _questItemLevels[itemId] = std::max(_questItemLevels[itemId], level);
+            }
+        }
     }
 }
 
@@ -252,14 +297,20 @@ bool AhCatalog::IsForSale(ItemTemplate const* proto) const
     if (proto->Bonding == BIND_WHEN_PICKED_UP || proto->Bonding == BIND_QUEST_ITEM ||
         proto->Bonding == BIND_QUEST_ITEM1 || proto->HasFlag(ITEM_FLAG_CONJURED) ||
         proto->HasFlag(ITEM_FLAG_IS_BOUND_TO_ACCOUNT))
+    {
         return false;
+    }
 
     if (proto->RequiredLevel > _maxRequiredLevel || proto->ItemLevel > _maxItemLevel ||
         _ignoredItems.contains(proto->ItemId) || !RandomItemMgr::IsValidItem(proto))
+    {
         return false;
+    }
 
     if (_soldByVendor.contains(proto->ItemId) && !_alsoSoldByBots.contains(proto->ItemId))
+    {
         return false;
+    }
 
     return _obtainable.contains(proto->ItemId);
 }
@@ -313,28 +364,40 @@ std::vector<std::string> AhCatalog::GetKinds(ItemTemplate const* proto) const
 
     std::vector<std::string> kinds;
     if (proto->Class == ITEM_CLASS_REAGENT)
+    {
         kinds.push_back("reagent");
+    }
 
     if (proto->Class == ITEM_CLASS_MISC && proto->SubClass == ITEM_SUBCLASS_JUNK_PET)
+    {
         kinds.push_back("misc.pet");
+    }
 
     // Not the boxes without a lock: a bag of gems is worth much more than its vendor price.
     if (proto->Class == ITEM_CLASS_MISC && proto->LockID && proto->HasFlag(ITEM_FLAG_HAS_LOOT))
+    {
         kinds.push_back("misc.lockbox");
+    }
 
     if (proto->Class == ITEM_CLASS_TRADE_GOODS &&
         (proto->SubClass == ITEM_SUBCLASS_PARTS || proto->SubClass == ITEM_SUBCLASS_DEVICES ||
          proto->SubClass == ITEM_SUBCLASS_EXPLOSIVES))
+    {
         kinds.push_back("devices");
+    }
 
     for (TradeSkill const& tradeSkill : _tradeSkills)
     {
         std::string const kind = std::string("trade.") + tradeSkill.name;
         if (tradeSkill.reagents.contains(proto->ItemId) ||
             (proto->Class == ITEM_CLASS_TRADE_GOODS && int32(proto->SubClass) == tradeSkill.gatheredSubClass))
+        {
             kinds.push_back(kind);
+        }
         else if (tradeSkill.products.contains(proto->ItemId))
+        {
             kinds.push_back(kind + ".craft");
+        }
     }
 
     return kinds;
@@ -352,19 +415,25 @@ double AhCatalog::GetBasePrice(ItemTemplate const* proto) const
     // Some pets have no vendor price at all. The usual one is 25 silver, and how rare it is makes the difference.
     constexpr double PET_PRICE = 5000;
     if (proto->Class == ITEM_CLASS_MISC && proto->SubClass == ITEM_SUBCLASS_JUNK_PET)
+    {
         return PET_PRICE;
+    }
 
     // A vendor asks the price for a whole pack, such as 200 arrows.
     double const vendorPrice = double(proto->BuyPrice) / std::max(1u, proto->BuyCount);
     if (double const price = std::max<double>(proto->SellPrice, vendorPrice / 4); price > 0)
+    {
         return price * 2;
+    }
 
     uint32 level = std::max(proto->ItemLevel, proto->RequiredLevel);
     if (proto->Class == ITEM_CLASS_QUEST)
     {
         auto const itr = _questItemLevels.find(proto->ItemId);
         if (itr != _questItemLevels.end())
+        {
             level = itr->second;
+        }
     }
 
     return std::max(1.0, double(_defaultMinPrice) * level * level / 40);
@@ -376,12 +445,16 @@ double AhCatalog::GetRawMaterialPrice(ItemTemplate const* proto) const
     constexpr uint32 BASE_PRICE = 850;
     constexpr std::array<double, 5> QUALITY_MULTIPLIERS = {0.8, 0.8, 2.16, 2.28, 1.89};
     if (proto->Class != ITEM_CLASS_TRADE_GOODS || proto->Quality >= QUALITY_MULTIPLIERS.size())
+    {
         return 0;
+    }
 
     // Not for a bar or a bolt of cloth: a vendor pays much more for it than for the ore or the cloth, so the curve
     // would make it several times as expensive as its materials. Alchemists change elementals into each other.
     if (proto->SubClass != ITEM_SUBCLASS_ELEMENTAL && _recipes.contains(proto->ItemId))
+    {
         return 0;
+    }
 
     auto const grow = [proto](double factor) { return std::log(1.0 + factor * proto->ItemLevel); };
     double curve = 0;
@@ -451,11 +524,15 @@ void AhCatalog::UpdateDemand()
     constexpr uint32 DEMAND_TIME = 5 * DAY;
     uint64 const period = GameTime::GetGameTime().count() / DEMAND_TIME;
     if (period == _demandPeriod)
+    {
         return;
+    }
 
     _demandPeriod = period;
     for (AhCategory& category : _categories)
+    {
         category.demand = GetDemand(category.name, period);
+    }
 
     CalculateMaterialCosts();
 }
@@ -482,38 +559,54 @@ double AhCatalog::GetCost(uint32 itemId, uint32 depth, bool withDemand) const
 
     ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
     if (!proto)
+    {
         return 0;
+    }
 
     if (_soldByVendor.contains(itemId))
+    {
         return double(proto->BuyPrice) / std::max(1u, proto->BuyCount);
+    }
 
     // The cheapest one, for an item of more than one kind.
     double price = 0;
     if (withDemand)
+    {
         for (AhCategory const* category : GetCategoriesOf(itemId))
         {
             double const categoryPrice = GetPriceWithDemand(proto, *category);
             if (!price || categoryPrice < price)
+            {
                 price = categoryPrice;
+            }
         }
+    }
 
     if (!price)
+    {
         price = GetPrice(proto, 1);
+    }
 
     auto const itr = _recipes.find(itemId);
     if (itr == _recipes.end() || depth >= MAX_DEPTH)
+    {
         return price;
+    }
 
     double cheapest = 0;
     for (Recipe const& recipe : itr->second)
     {
         double cost = 0;
         for (auto const& [reagent, count] : recipe.reagents)
+        {
             cost += GetCost(reagent, depth + 1, withDemand) * count;
+        }
 
         cost /= recipe.count;
         if (!cheapest || cost < cheapest)
+        {
             cheapest = cost;
+        }
     }
 
     return std::max(price, cheapest);
@@ -549,7 +642,9 @@ double AhCatalog::GetDemand(std::string const& category, uint64 period)
     uint32 const chance = seed % 100;
     double const demand = 1.0 + (seed / 100 % 101) / 100.0;  // 1 to 2
     if (chance < 50)
+    {
         return demand;
+    }
 
     return demand + (chance < 80 ? 1 : chance < 90 ? 2 : 3);
 }
@@ -557,10 +652,14 @@ double AhCatalog::GetDemand(std::string const& category, uint64 period)
 uint32 AhCatalog::GetMaxStack(ItemTemplate const* proto) const
 {
     if (proto->Quality > ITEM_QUALITY_UNCOMMON)
+    {
         return 1;
+    }
 
     if (proto->Class == ITEM_CLASS_PROJECTILE)
+    {
         return proto->GetMaxStackSize();
+    }
 
     return std::max<uint32>(1, uint32(proto->GetMaxStackSize() / GetRarityMultiplier(proto->ItemId)));
 }

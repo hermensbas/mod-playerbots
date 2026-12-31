@@ -15,8 +15,9 @@ class PlayerbotAI;
 class GroupMembersValue : public ObjectGuidListCalculatedValue
 {
 public:
-    GroupMembersValue(PlayerbotAI* botAI)
-        : ObjectGuidListCalculatedValue(botAI, "group members", 2 * IN_MILLISECONDS) {}
+    GroupMembersValue(PlayerbotAI* botAI) : ObjectGuidListCalculatedValue(botAI, "group members", 2 * IN_MILLISECONDS)
+    {
+    }
 
     GuidVector Calculate() override;
 };

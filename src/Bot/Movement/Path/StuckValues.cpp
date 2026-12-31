@@ -31,7 +31,9 @@ uint32 DistanceMovedSinceValue::Calculate()
 {
     auto* positions = dynamic_cast<LogCalculatedValue<WorldPosition>*>(context->GetUntypedValue("current position"));
     if (!positions)
+    {
         return 0;
+    }
 
     // From the newest entry back to the place where the bot was at the start of the time. What was before that
     // does not count: a bot that teleported to an island an hour ago is still on it.
@@ -42,11 +44,15 @@ uint32 DistanceMovedSinceValue::Calculate()
     {
         auto const& [position, time] = *itr;
         if (position.GetMapId() != bot->GetMapId())
+        {
             return MAX_MOVED_DISTANCE;
+        }
 
         maxDistance = std::max(maxDistance, bot->GetExactDist(position));
         if (time <= start)
+        {
             return std::max<uint32>(1, maxDistance);
+        }
     }
 
     return 0;
@@ -58,10 +64,14 @@ uint32 CombatHealthAgeValue::Calculate()
     for (ObjectGuid const& guid : AI_VALUE(GuidVector, "attackers"))
     {
         if (health.size() > MAX_COUNTED_ATTACKERS)
+        {
             break;
+        }
 
         if (Unit const* attacker = botAI->GetUnit(guid); attacker && attacker->IsAlive())
+        {
             health.push_back(attacker->GetHealth());
+        }
     }
 
     if (health.size() == 1)

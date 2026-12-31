@@ -15,25 +15,21 @@
 #include <array>
 
 static constexpr std::array<uint32, 10> CRAFTING_SKILLS = {
-    SKILL_ALCHEMY,
-    SKILL_BLACKSMITHING,
-    SKILL_COOKING,
-    SKILL_ENCHANTING,
-    SKILL_ENGINEERING,
-    SKILL_FIRST_AID,
-    SKILL_INSCRIPTION,
-    SKILL_JEWELCRAFTING,
-    SKILL_LEATHERWORKING,
-    SKILL_TAILORING,
+    SKILL_ALCHEMY,   SKILL_BLACKSMITHING, SKILL_COOKING,       SKILL_ENCHANTING,     SKILL_ENGINEERING,
+    SKILL_FIRST_AID, SKILL_INSCRIPTION,   SKILL_JEWELCRAFTING, SKILL_LEATHERWORKING, SKILL_TAILORING,
 };
 
 // Tells the bot's master through the usual channel, anyone else by whisper.
 static void Tell(PlayerbotAI* botAI, Player* player, std::string const& text)
 {
     if (player == botAI->GetMaster())
+    {
         botAI->TellMaster(text);
+    }
     else
+    {
         botAI->GetBot()->Whisper(text, LANG_UNIVERSAL, player);
+    }
 }
 
 bool SetCraftAction::Execute(Event event)
@@ -41,7 +37,9 @@ bool SetCraftAction::Execute(Event event)
     Player* master = GetMaster();
     Player* requester = event.getOwner() ? event.getOwner() : master;
     if (!requester)
+    {
         return false;
+    }
 
     std::string const link = event.getParam();
     if (link.empty())
@@ -51,14 +49,16 @@ bool SetCraftAction::Execute(Event event)
     }
 
     if (!master)
+    {
         return false;
+    }
 
     CraftData& data = AI_VALUE(CraftData&, "craft");
     if (link == "reset")
     {
         data.Reset();
-        botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "craft_reset", "I will not craft anything", {}));
+        botAI->TellMaster(
+            PlayerbotTextMgr::instance().GetBotTextOrDefault("craft_reset", "I will not craft anything", {}));
         return true;
     }
 
@@ -79,7 +79,9 @@ bool SetCraftAction::Execute(Event event)
     uint32 itemId = *itemIds.begin();
     ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
     if (!proto)
+    {
         return false;
+    }
 
     data.required.clear();
     data.obtained.clear();
@@ -89,11 +91,15 @@ bool SetCraftAction::Execute(Event event)
         uint32 spellId = itr->first;
 
         if (itr->second->State == PLAYERSPELL_REMOVED || !itr->second->Active)
+        {
             continue;
+        }
 
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
         if (!spellInfo)
+        {
             continue;
+        }
 
         SkillLineAbilityMapBounds const skills = sSpellMgr->GetSkillLineAbilityMapBounds(spellId);
         if (skills.first != skills.second)
@@ -106,7 +112,9 @@ bool SetCraftAction::Execute(Event event)
                     for (uint32 x = 0; x < MAX_SPELL_REAGENTS; ++x)
                     {
                         if (spellInfo->Reagent[x] <= 0)
+                        {
                             continue;
+                        }
 
                         uint32 itemid = spellInfo->Reagent[x];
                         uint32 reagentsRequired = spellInfo->ReagentCount[x];
@@ -123,8 +131,8 @@ bool SetCraftAction::Execute(Event event)
 
     if (data.required.empty())
     {
-        botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "craft_cannot_craft", "I cannot craft this", {}));
+        botAI->TellMaster(
+            PlayerbotTextMgr::instance().GetBotTextOrDefault("craft_cannot_craft", "I cannot craft this", {}));
         return false;
     }
 
@@ -141,7 +149,9 @@ void SetCraftAction::TellProfessions(Player* requester)
     {
         std::string const link = ChatHelper::FormatProfessionLink(bot, skill);
         if (link.empty())
+        {
             continue;
+        }
 
         std::ostringstream out;
         out << link << " " << bot->GetSkillValue(skill) << "/" << bot->GetMaxSkillValue(skill);
@@ -162,14 +172,16 @@ void SetCraftAction::TellCraft()
     CraftData& data = AI_VALUE(CraftData&, "craft");
     if (data.IsEmpty())
     {
-        botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "craft_reset", "I will not craft anything", {}));
+        botAI->TellMaster(
+            PlayerbotTextMgr::instance().GetBotTextOrDefault("craft_reset", "I will not craft anything", {}));
         return;
     }
 
     ItemTemplate const* proto = sObjectMgr->GetItemTemplate(data.itemId);
     if (!proto)
+    {
         return;
+    }
 
     std::ostringstream reagentsOut;
 
@@ -182,21 +194,26 @@ void SetCraftAction::TellCraft()
         if (ItemTemplate const* reagent = sObjectMgr->GetItemTemplate(item))
         {
             if (first)
+            {
                 first = false;
+            }
             else
+            {
                 reagentsOut << ", ";
+            }
 
             reagentsOut << chat->FormatItem(reagent, required);
 
             uint32 given = data.obtained[item];
             if (given)
+            {
                 reagentsOut << "|cffffff00(x" << given << " given)|r ";
+            }
         }
     }
 
     botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "craft_summary",
-        "I will craft %item using reagents: %reagents (craft fee: %money)",
+        "craft_summary", "I will craft %item using reagents: %reagents (craft fee: %money)",
         {{"%item", chat->FormatItem(proto)},
          {"%reagents", reagentsOut.str()},
          {"%money", chat->formatMoney(GetCraftFee(data))}}));
@@ -205,11 +222,15 @@ void SetCraftAction::TellCraft()
 uint32 SetCraftAction::GetCraftFee(CraftData& data)
 {
     if (data.IsEmpty())
+    {
         return 0;
+    }
 
     ItemTemplate const* proto = sObjectMgr->GetItemTemplate(data.itemId);
     if (!proto)
+    {
         return 0;
+    }
 
     uint32 level = std::max(proto->ItemLevel, proto->RequiredLevel);
     // As in cmangos

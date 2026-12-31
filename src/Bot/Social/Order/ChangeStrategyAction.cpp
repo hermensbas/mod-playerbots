@@ -18,14 +18,18 @@ static void HandleStrategyCommon(PlayerbotAI* botAI, std::string const& text, Bo
     {
         std::string const change = Acore::String::Trim(part);
         if (change.starts_with('!'))
+        {
             botAI->SelectiveResetStrategies(state);
+        }
 
         isChanged |= change.find_first_of("+-~!") == 0;
     }
 
     // Once for all parts: the map waits for the database.
     if (isChanged)
+    {
         PlayerbotRepository::instance().Save(botAI);
+    }
 }
 
 bool ChangeCombatStrategyAction::Execute(Event event)
@@ -33,7 +37,9 @@ bool ChangeCombatStrategyAction::Execute(Event event)
     std::string const text = event.getParam();
     botAI->ChangeStrategy(text.empty() ? getName() : text, BOT_STATE_COMBAT);
     if (event.GetSource() == "co")
+    {
         HandleStrategyCommon(botAI, text, BOT_STATE_COMBAT);
+    }
 
     return true;
 }
@@ -44,7 +50,9 @@ bool ChangeNonCombatStrategyAction::Execute(Event event)
 
     botAI->ChangeStrategy(text, BOT_STATE_NON_COMBAT);
     if (event.GetSource() == "nc")
+    {
         HandleStrategyCommon(botAI, text, BOT_STATE_NON_COMBAT);
+    }
 
     return true;
 }

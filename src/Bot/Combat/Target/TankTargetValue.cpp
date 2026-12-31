@@ -22,7 +22,9 @@ public:
     void CheckAttacker(Unit* creature, ThreatManager* threatMgr) override
     {
         if (!creature || !creature->IsAlive())
+        {
             return;
+        }
 
         Player* bot = botAI->GetBot();
         float threat = threatMgr->GetThreat(bot);
@@ -35,7 +37,9 @@ public:
         if (Unit* victim = threatMgr->CanHaveThreatList() ? threatMgr->GetCurrentVictim() : creature->GetVictim())
         {
             if (victim->ToPlayer() && PlayerbotAI::IsMainTank(victim->ToPlayer()))
+            {
                 return;
+            }
         }
         if (minThreat >= threat)
         {
@@ -59,14 +63,20 @@ public:
         {
             ObjectGuid guid = RtiTargetValue::GetCcIcon(botAI);
             if (guid && attacker->GetGUID() == guid)
+            {
                 return;
+            }
         }
 
         if (!attacker->IsAlive())
+        {
             return;
+        }
 
         if (!result || IsBetter(attacker, result))
+        {
             result = attacker;
+        }
     }
     bool IsBetter(Unit* new_unit, Unit* old_unit)
     {
@@ -76,10 +86,14 @@ public:
         if (currentTarget && PlayerbotAI::IsExplicitMainTank(bot) && PlayerbotAI::GetGroupTankNum(bot) > 1)
         {
             if (old_unit == currentTarget)
+            {
                 return false;
+            }
 
             if (new_unit == currentTarget)
+            {
                 return true;
+            }
         }
         float new_threat = new_unit->GetThreatMgr().GetThreat(bot);
         float old_threat = old_unit->GetThreatMgr().GetThreat(bot);
@@ -87,21 +101,29 @@ public:
         float old_dis = bot->GetDistance(old_unit);
         // hasAggro? -> withinMelee? -> threat
         if (GetIntervalLevel(new_unit) != GetIntervalLevel(old_unit))
+        {
             return GetIntervalLevel(new_unit) > GetIntervalLevel(old_unit);
+        }
 
         int32_t interval = GetIntervalLevel(new_unit);
         if (interval == 2)
+        {
             return new_dis < old_dis;
+        }
 
         return new_threat < old_threat;
     }
     int32_t GetIntervalLevel(Unit* unit)
     {
         if (!botAI->HasAggro(unit))
+        {
             return 2;
+        }
 
         if (botAI->GetBot()->IsWithinMeleeRange(unit))
+        {
             return 1;
+        }
 
         return 0;
     }
@@ -112,7 +134,9 @@ Unit* TankTargetValue::Calculate()
     GuidSet const exclusions = GatherStrategyTargetExclusions(botAI, TargetValueExclusionType::TankTarget);
     if (Unit* ordered = CombatOrderValue::FindTarget(botAI, /*isTank*/ true);
         ordered && !exclusions.contains(ordered->GetGUID()))
+    {
         return ordered;
+    }
 
     std::string const rti = botAI->GetAiObjectContext()->GetValue<std::string>("rti")->Get();
     Unit* rtiTarget = RtiTargetValue::Calculate();
@@ -126,11 +150,15 @@ Unit* TankTargetValue::Calculate()
             {
                 // rti target is attacking a non-tank player
                 if (!PlayerbotAI::IsTank(victimPlayer))
+                {
                     return rtiTarget;
+                }
                 // rti target is attacking a tank player, check if the tank is a bot and has the same rti setting
                 PlayerbotAI* victimBotAI = GET_PLAYERBOT_AI(victimPlayer);
                 if (!victimBotAI || victimBotAI->GetAiObjectContext()->GetValue<std::string>("rti")->Get() != rti)
+                {
                     return rtiTarget;
+                }
             }
         }
     }

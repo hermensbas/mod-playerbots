@@ -17,13 +17,17 @@ uint32 RepairCostValue::GetRepairCost(Item const* item, bool isFullCost)
     uint32 const lostDurability =
         isFullCost ? maxDurability : maxDurability - item->GetUInt32Value(ITEM_FIELD_DURABILITY);
     if (!lostDurability)
+    {
         return 0;
+    }
 
     ItemTemplate const* proto = item->GetTemplate();
     DurabilityCostsEntry const* costs = sDurabilityCostsStore.LookupEntry(proto->ItemLevel);
     DurabilityQualityEntry const* quality = sDurabilityQualityStore.LookupEntry((proto->Quality + 1) * 2);
     if (!costs || !quality)
+    {
         return 0;
+    }
 
     uint32 const multiplier = costs->multiplier[ItemSubClassToDurabilityMultiplierId(proto->Class, proto->SubClass)];
     return uint32(lostDurability * multiplier * double(quality->quality_mod));
@@ -33,8 +37,12 @@ uint32 RepairCostValue::Calculate()
 {
     uint32 totalCost = 0;
     for (uint8 slot = EQUIPMENT_SLOT_START; slot < INVENTORY_SLOT_ITEM_END; ++slot)
+    {
         if (Item const* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+        {
             totalCost += GetRepairCost(item);
+        }
+    }
 
     return totalCost;
 }
@@ -47,7 +55,9 @@ uint32 MaxGearRepairCostValue::Calculate()
         Item const* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
         // Only the items that it wears, or that are damaged already.
         if (item && (slot < EQUIPMENT_SLOT_END || RepairCostValue::GetRepairCost(item)))
+        {
             totalCost += RepairCostValue::GetRepairCost(item, true);
+        }
     }
 
     return totalCost;
@@ -60,13 +70,18 @@ uint32 MinRepairCostValue::Calculate()
     {
         Item const* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
         if (item && item->IsBroken())
+        {
             return RepairCostValue::GetRepairCost(item);
+        }
     }
 
     return AI_VALUE(uint32, "repair cost");
 }
 
-uint32 TrainCostValue::Calculate() { return GetCost(bot, Trainer::Type(stoi(getQualifier()))); }
+uint32 TrainCostValue::Calculate()
+{
+    return GetCost(bot, Trainer::Type(stoi(getQualifier())));
+}
 
 uint32 TrainCostValue::GetCost(Player* bot, Trainer::Type type)
 {
@@ -77,18 +92,26 @@ uint32 TrainCostValue::GetCost(Player* bot, Trainer::Type type)
     {
         Trainer::Trainer const* trainer = sObjectMgr->GetTrainer(entries.front());
         if (!trainer || trainer->GetTrainerType() != type)
+        {
             continue;
+        }
 
         for (Trainer::Spell const& spell : trainer->GetSpells())
+        {
             if (PlayerbotFactory::CanLearnFrom(bot, trainer, spell) && spells.insert(spell.SpellId).second)
             {
                 // Not in cmangos: for riding only the cheapest. Else the bot waits until it can also pay the 5,000 gold
                 // for fast flying.
                 if (type == Trainer::Type::Mount && totalCost)
+                {
                     totalCost = std::min(totalCost, spell.MoneyCost);
+                }
                 else
+                {
                     totalCost += spell.MoneyCost;
+                }
             }
+        }
     }
 
     return totalCost;
@@ -142,15 +165,21 @@ uint32 MoneyNeededForValue::Calculate()
             constexpr uint32 TABARD_LEVEL = 21;
             constexpr uint32 CHARTER_LEVEL = 11;
             if (!botAI->HasStrategy("guild", BOT_STATE_NON_COMBAT))
+            {
                 break;
+            }
 
             if (bot->GetGuildId())
             {
                 if (level >= TABARD_LEVEL && !AI_VALUE2(uint32, "item count", chat->FormatQItem(5976)))
+                {
                     moneyWanted = 1 * GOLD;
+                }
             }
             else if (level >= CHARTER_LEVEL && !AI_VALUE2(uint32, "item count", chat->FormatQItem(5863)))
+            {
                 moneyWanted = 10 * SILVER;
+            }
 
             break;
         }
@@ -162,16 +191,22 @@ uint32 MoneyNeededForValue::Calculate()
             // The next rank of riding, and the mount for it. cmangos also counts the mounts of all later ranks.
             constexpr uint32 PRICES[] = {1 * GOLD, 10 * GOLD, 50 * GOLD, 100 * GOLD};
             if (uint32 const training = AI_VALUE2(uint32, "train cost", uint32(Trainer::Type::Mount)))
+            {
                 moneyWanted = training + PRICES[std::min<uint32>(bot->GetPureSkillValue(SKILL_RIDING) / 75, 3)];
+            }
             break;
         }
         case NeedMoneyFor::ah:
             // The deposits for all that it wants to sell, and the repair that has to come first.
             for (ItemUsage const usage : {ITEM_USAGE_AH, ITEM_USAGE_BROKEN_AH})
+            {
                 for (Item const* item :
                      AI_VALUE2(std::vector<Item*>, "inventory items", "usage " + std::to_string(usage)))
+                {
                     moneyWanted += AhBot::GetDeposit(bot, item->GetTemplate(), item->GetCount()) +
                                    RepairCostValue::GetRepairCost(item);
+                }
+            }
             break;
         case NeedMoneyFor::tradeskill:
             moneyWanted = (level * level *
@@ -210,16 +245,22 @@ uint32 FreeMoneyForValue::Calculate()
     uint32 money = bot->GetMoney();
 
     if (botAI->HasCheat(BotCheatMask::gold))
+    {
         return 10000000;
+    }
 
     if (IsRealPlayer(botAI->GetMaster()))
+    {
         return money;
+    }
 
     uint32 savedMoney = AI_VALUE2(uint32, "total money needed for", getQualifier()) -
                         AI_VALUE2(uint32, "money needed for", getQualifier());
 
     if (savedMoney > money)
+    {
         return 0;
+    }
 
     return money - savedMoney;
 };
@@ -227,7 +268,9 @@ uint32 FreeMoneyForValue::Calculate()
 bool HasAllMoneyForValue::Calculate()
 {
     if (botAI->HasCheat(BotCheatMask::gold))
+    {
         return true;
+    }
 
     char const* const need = IsRealPlayer(botAI->GetMaster()) ? "money needed for" : "total money needed for";
     return AI_VALUE2(uint32, need, getQualifier()) <= bot->GetMoney();

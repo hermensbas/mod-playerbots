@@ -45,10 +45,14 @@ bool IsPausedForWrongKeys(uint32 accountId)
 {
     auto const itr = wrongKeys.find(accountId);
     if (itr == wrongKeys.end())
+    {
         return false;
+    }
 
     if (GameTime::GetGameTime() - itr->second.last < WRONG_KEYS_PAUSE)
+    {
         return itr->second.count >= MAX_WRONG_KEYS;
+    }
 
     wrongKeys.erase(itr);
     return false;
@@ -94,7 +98,9 @@ bool HandleSetSecurityKeyCommand(ChatHandler* handler, char const* args)
 bool HandleLinkAccountCommand(ChatHandler* handler, char const* args)
 {
     if (!args || !*args)
+    {
         return false;
+    }
 
     char* accountName = strtok((char*)args, " ");
     char* key = strtok(nullptr, " ");
@@ -140,7 +146,9 @@ bool HandleViewLinkedAccountsCommand(ChatHandler* handler, char const* /*args*/)
 bool HandleUnlinkAccountCommand(ChatHandler* handler, char const* args)
 {
     if (!args || !*args)
+    {
         return false;
+    }
 
     char* accountName = strtok((char*)args, " ");
     if (!accountName)
@@ -202,7 +210,9 @@ void PlayerbotMgr::HandleSetSecurityKeyCommand(Player* player, std::string const
     // Convert the hash to a hexadecimal string
     std::ostringstream hashedKey;
     for (int i = 0; i < SHA256_DIGEST_LENGTH; ++i)
+    {
         hashedKey << std::hex << std::setw(2) << std::setfill('0') << (int)hash[i];
+    }
 
     // Store the hashed key in the database
     PlayerbotsDatabasePreparedStatement* stmt = PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_REP_ACCOUNT_KEY);
@@ -218,8 +228,8 @@ void PlayerbotMgr::HandleLinkAccountCommand(Player* player, std::string const& a
     uint32 const accountId = player->GetSession()->GetAccountId();
     if (IsPausedForWrongKeys(accountId))
     {
-        ChatHandler(player->GetSession()).PSendSysMessage("Too many wrong keys. Try it again in {} minutes.",
-                                                          WRONG_KEYS_PAUSE.count());
+        ChatHandler(player->GetSession())
+            .PSendSysMessage("Too many wrong keys. Try it again in {} minutes.", WRONG_KEYS_PAUSE.count());
         return;
     }
 
@@ -247,7 +257,9 @@ void PlayerbotMgr::HandleLinkAccountCommand(Player* player, std::string const& a
     // Convert the hash to a hexadecimal string
     std::ostringstream hashedKey;
     for (int i = 0; i < SHA256_DIGEST_LENGTH; ++i)
+    {
         hashedKey << std::hex << std::setw(2) << std::setfill('0') << (int)hash[i];
+    }
 
     // Compare the hashed key with the stored hashed key
     std::string storedKey = keyResult->Fetch()->Get<std::string>();

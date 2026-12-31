@@ -15,7 +15,11 @@ struct Reaction
 {
     bool IsValid() const { return action != nullptr; }
     bool IsActive() const { return IsValid() ? duration > 100U : false; }
-    void Reset() { action = nullptr; duration = 0U; }
+    void Reset()
+    {
+        action = nullptr;
+        duration = 0U;
+    }
 
     bool Update(uint32 elapsed);
 

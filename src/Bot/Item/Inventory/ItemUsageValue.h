@@ -114,8 +114,8 @@ public:
     static bool IsClassSpell(SpellInfo const* spellInfo);
     static bool SpellGivesSkillUp(uint32 spellId, Player* bot);
     /**
-     * As in cmangos: with the cheat "item" a random bot does not buy potions, food, ammo, reagents and materials. It gets
-     * them at a refresh, or does not need them. Recipes it still buys.
+     * As in cmangos: with the cheat "item" a random bot does not buy potions, food, ammo, reagents and materials. It
+     * gets them at a refresh, or does not need them. Recipes it still buys.
      */
     static bool IsFreeSupply(PlayerbotAI* botAI, ItemTemplate const* proto, ItemUsage usage);
     // The spell that a recipe teaches, or 0.
@@ -139,9 +139,7 @@ public:
 class ItemUpgradeValue : public ItemUsageValue
 {
 public:
-    ItemUpgradeValue(PlayerbotAI* botAI, std::string const name = "item upgrade") : ItemUsageValue(botAI, name)
-    {
-    }
+    ItemUpgradeValue(PlayerbotAI* botAI, std::string const name = "item upgrade") : ItemUsageValue(botAI, name) {}
 
     ItemUsage Calculate() override;
 };

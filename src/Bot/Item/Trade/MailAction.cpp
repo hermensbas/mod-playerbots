@@ -30,13 +30,17 @@ public:
         std::ostringstream out;
         out << "#" << (index + 1) << " ";
         if (!mail->money && !mail->HasItems())
+        {
             out << "|cffffffff" << mail->subject;
+        }
 
         if (mail->money)
         {
             out << "|cffffff00" << ChatHelper::formatMoney(mail->money);
             if (!mail->subject.empty())
+            {
                 out << " |cffa0a0a0(" << mail->subject << ")";
+            }
         }
 
         if (mail->HasItems())
@@ -50,7 +54,9 @@ public:
                 {
                     out << ChatHelper::FormatItem(proto, count);
                     if (!mail->subject.empty())
+                    {
                         out << " |cffa0a0a0(" << mail->subject << ")";
+                    }
                 }
             }
         }
@@ -63,7 +69,9 @@ public:
     bool After(PlayerbotAI* botAI) override
     {
         for (std::list<std::string>::iterator i = tells.begin(); i != tells.end(); ++i)
+        {
             botAI->TellMaster(*i);
+        }
 
         return true;
     }
@@ -83,11 +91,15 @@ public:
         // A random bot never pays for a letter, also not when a player says so.
         if (mail->COD &&
             (!botAI->GetMaster() || sPlayerbotAIConfig.IsInRandomAccountList(bot->GetSession()->GetAccountId())))
+        {
             return true;
+        }
 
         // It goes back to the player that sent it.
         if (!botAI->HasGameClientMaster() && CheckMailAction::MustReturn(mail))
+        {
             return true;
+        }
 
         if (!CheckBagSpace(bot))
         {
@@ -113,8 +125,12 @@ public:
         {
             std::vector<uint32> guids;
             for (MailItemInfoVec::iterator i = mail->items.begin(); i != mail->items.end(); ++i)
+            {
                 if (sObjectMgr->GetItemTemplate(i->item_template))
+                {
                     guids.push_back(i->item_guid);
+                }
+            }
 
             for (std::vector<uint32>::iterator i = guids.begin(); i != guids.end(); ++i)
             {
@@ -125,7 +141,9 @@ public:
 
                 Item* item = bot->GetMItem(*i);
                 if (!item)
+                {
                     continue;
+                }
 
                 std::ostringstream out;
                 out << mail->subject << ", " << ChatHelper::FormatItem(item->GetTemplate()) << "|cff00ff00 processed";
@@ -137,7 +155,9 @@ public:
 
         // Without space in the bags, an item can still be in the letter.
         if (!isText && !mail->money && mail->items.empty())
+        {
             RemoveMail(bot, mail->messageID, mailbox);
+        }
 
         return true;
     }
@@ -149,8 +169,12 @@ private:
     {
         uint32 totalused = 0;
         for (uint8 slot = INVENTORY_SLOT_ITEM_START; slot < INVENTORY_SLOT_ITEM_END; slot++)
+        {
             if (bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+            {
                 ++totalused;
+            }
+        }
 
         uint32 totalfree = 16 - totalused;
         for (uint8 bag = INVENTORY_SLOT_BAG_START; bag < INVENTORY_SLOT_BAG_END; ++bag)
@@ -159,7 +183,9 @@ private:
             {
                 ItemTemplate const* pBagProto = pBag->GetTemplate();
                 if (pBagProto->Class == ITEM_CLASS_CONTAINER && pBagProto->SubClass == ITEM_SUBCLASS_CONTAINER)
+                {
                     totalfree += pBag->GetFreeSlots();
+                }
             }
         }
 
@@ -207,12 +233,16 @@ std::map<uint32, Mail*> filterList(std::vector<Mail*> src, std::string const fil
     std::map<uint32, Mail*> result;
 
     if (src.empty())
+    {
         return result;
+    }
     if (filter.empty() || filter == "*")
     {
         uint32 idx = 0;
         for (std::vector<Mail*>::iterator i = src.begin(); i != src.end(); ++i)
+        {
             result[idx++] = *i;
+        }
 
         return result;
     }
@@ -224,25 +254,39 @@ std::map<uint32, Mail*> filterList(std::vector<Mail*> src, std::string const fil
         int32 to = static_cast<int32>(src.size()) - 1;
 
         if (!ss[0].empty())
+        {
             from = atoi(ss[0].c_str()) - 1;
+        }
 
         if (ss.size() > 1 && !ss[1].empty())
+        {
             to = atoi(ss[1].c_str()) - 1;
+        }
 
         if (from < 0)
+        {
             from = 0;
+        }
 
         if (from > static_cast<int32>(src.size()) - 1)
+        {
             from = static_cast<int32>(src.size()) - 1;
+        }
 
         if (to < 0)
+        {
             to = 0;
+        }
 
         if (to > static_cast<int32>(src.size()) - 1)
+        {
             to = static_cast<int32>(src.size()) - 1;
+        }
 
         for (int32 i = from; i <= to; ++i)
+        {
             result[static_cast<uint32>(i)] = src[i];
+        }
 
         return result;
     }
@@ -253,10 +297,14 @@ std::map<uint32, Mail*> filterList(std::vector<Mail*> src, std::string const fil
         int32 idx = atoi(i->c_str()) - 1;
 
         if (idx < 0)
+        {
             idx = 0;
+        }
 
         if (idx > static_cast<int32>(src.size()) - 1)
+        {
             idx = static_cast<int32>(src.size()) - 1;
+        }
 
         result[static_cast<uint32>(idx)] = src[idx];
     }
@@ -268,11 +316,15 @@ bool MailAction::Execute(Event event)
 {
     // The mail of a player on another map changes here.
     if (botAI->RunActionInWorldThread(getName(), event))
+    {
         return true;
+    }
 
     // At a mailbox a bot also takes its letters without a player (cmangos "rpg get mail").
     if (!GetMaster() && event.GetSource() != "rpg action")
+    {
         return false;
+    }
 
     if (!MailProcessor::FindMailbox(botAI))
     {
@@ -311,14 +363,18 @@ bool MailAction::Execute(Event event)
 
     MailProcessor* processor = found->second;
     if (!processor->Before(botAI))
+    {
         return false;
+    }
 
     std::vector<Mail*> mailList;
     time_t cur_time = time(nullptr);
     for (PlayerMails::const_iterator itr = bot->GetMails().begin(); itr != bot->GetMails().end(); ++itr)
     {
         if ((*itr)->state == MAIL_STATE_DELETED || cur_time < (*itr)->deliver_time)
+        {
             continue;
+        }
 
         Mail* mail = *itr;
         mailList.push_back(mail);
@@ -328,7 +384,9 @@ bool MailAction::Execute(Event event)
     for (std::map<uint32, Mail*>::iterator i = filtered.begin(); i != filtered.end(); ++i)
     {
         if (!processor->Process(i->first, i->second, botAI))
+        {
             break;
+        }
     }
 
     return processor->After(botAI);
@@ -348,9 +406,15 @@ ObjectGuid MailProcessor::FindMailbox(PlayerbotAI* botAI)
     GuidVector gos = *botAI->GetAiObjectContext()->GetValue<GuidVector>("nearest game objects");
     GameObject* nearest = nullptr;
     for (ObjectGuid const guid : gos)
+    {
         if (GameObject* go = botAI->GetGameObject(guid); go && go->GetGoType() == GAMEOBJECT_TYPE_MAILBOX)
+        {
             if (!nearest || botAI->GetBot()->GetDistance(go) < botAI->GetBot()->GetDistance(nearest))
+            {
                 nearest = go;
+            }
+        }
+    }
 
     return nearest ? nearest->GetGUID() : ObjectGuid();
 }

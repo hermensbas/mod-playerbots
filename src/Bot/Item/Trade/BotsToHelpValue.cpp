@@ -33,7 +33,10 @@ bool BotsToHelpValue::CanBeHelped(Player* player)
            IsNearAndCalm(player);
 }
 
-bool PlayersToBuffValue::CanBeHelped(Player* player) { return IsNearAndCalm(player); }
+bool PlayersToBuffValue::CanBeHelped(Player* player)
+{
+    return IsNearAndCalm(player);
+}
 
 GuidVector BotsToHelpValue::Calculate()
 {
@@ -42,7 +45,9 @@ GuidVector BotsToHelpValue::Calculate()
 
     GuidVector result;
     if (!CanHelpOthers())
+    {
         return result;
+    }
 
     GuidVector players = AI_VALUE(GuidVector, "nearest friendly players");
     Acore::Containers::RandomShuffle(players);
@@ -50,11 +55,15 @@ GuidVector BotsToHelpValue::Calculate()
     {
         Player* player = ObjectAccessor::GetPlayer(*bot, guid);
         if (!player || !CanBeHelped(player))
+        {
             continue;
+        }
 
         result.push_back(guid);
         if (result.size() >= MAX_BOTS)
+        {
             break;
+        }
     }
 
     return result;

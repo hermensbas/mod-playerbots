@@ -30,18 +30,28 @@ bool EquipAction::Execute(Event event)
 
     uint8 slot = NULL_SLOT;
     if (text.starts_with("mh "))
+    {
         slot = EQUIPMENT_SLOT_MAINHAND;
+    }
     else if (text.starts_with("oh "))
+    {
         slot = EQUIPMENT_SLOT_OFFHAND;
+    }
 
     if (slot != NULL_SLOT)
+    {
         text.erase(0, 3);
+    }
 
     ItemIds const ids = chat->parseItems(text);
     if (ids.empty() || slot != NULL_SLOT)
+    {
         EquipByName(text, slot);
+    }
     else
+    {
         EquipItems(ids, /*isOrder*/ true);
+    }
 
     return true;
 }
@@ -50,6 +60,7 @@ void EquipAction::TellItems()
 {
     std::string text;
     for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)
+    {
         if (Item const* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
         {
             text += (text.empty() ? "" : " ") + chat->FormatItem(item->GetTemplate());
@@ -60,40 +71,54 @@ void EquipAction::TellItems()
                 text.clear();
             }
         }
+    }
 
     if (!text.empty())
+    {
         botAI->TellMasterNoFacing(text);
+    }
 }
 
 void EquipAction::EquipByName(std::string const& name, uint8 slot)
 {
     std::vector<Item*> items = parseItems(name, ITERATE_ITEMS_IN_BAGS);
-    std::ranges::stable_sort(items, std::greater(),
-                             [](Item const* item) { return item->GetTemplate()->ItemLevel; });
+    std::ranges::stable_sort(items, std::greater(), [](Item const* item) { return item->GetTemplate()->ItemLevel; });
     std::set<uint16> places;
     ItemIds ordered;
     for (Item* item : items)
     {
         uint16 place = 0;
         if (bot->CanEquipItem(slot, place, item, true) != EQUIP_ERR_OK)
+        {
             continue;
+        }
 
         // The second ring goes on the other finger.
         if (uint8 const chosen = slot == NULL_SLOT ? ChooseSlot(item, ordered) : slot; chosen != NULL_SLOT)
+        {
             place = chosen;
+        }
 
         if (!places.insert(place).second)
+        {
             continue;
+        }
 
         ordered.insert(item->GetEntry());
         if (slot == NULL_SLOT)
+        {
             EquipItem(item, &ordered);
+        }
         else
+        {
             EquipInSlot(item, slot);
+        }
     }
 
     if (places.empty())
+    {
         botAI->TellError("I have nothing in my bags to equip for this");
+    }
 }
 
 void EquipAction::EquipInSlot(Item* item, uint8 slot)
@@ -120,7 +145,9 @@ float EquipAction::GetWornScore(uint8 slot)
 {
     Item const* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
     if (!item || item->IsBroken())
+    {
         return 0.0f;
+    }
 
     StatsWeightCalculator calculator(bot);
     calculator.SetItemSetBonus(false);
@@ -137,19 +164,27 @@ uint8 EquipAction::ChooseSlot(Item* item, ItemIds const& ordered)
     uint8 const second = first + 1;
     uint16 place = 0;
     if (!isPair || bot->CanEquipItem(second, place, item, true) != EQUIP_ERR_OK)
+    {
         return first;
+    }
 
     if (bot->CanEquipItem(first, place, item, true) != EQUIP_ERR_OK)
+    {
         return second;
+    }
 
     Item const* const worn[] = {bot->GetItemByPos(INVENTORY_SLOT_BAG_0, first),
                                 bot->GetItemByPos(INVENTORY_SLOT_BAG_0, second)};
     if (!worn[0] || !worn[1])
+    {
         return worn[0] ? second : first;
+    }
 
     bool const isOrdered[] = {ordered.contains(worn[0]->GetEntry()), ordered.contains(worn[1]->GetEntry())};
     if (isOrdered[0] != isOrdered[1])
+    {
         return isOrdered[0] ? second : first;
+    }
 
     return GetWornScore(first) > GetWornScore(second) ? second : first;
 }
@@ -165,16 +200,22 @@ uint8 EquipAction::GetSmallestBagSlot()
         if (pBag)
         {
             if (pBag->GetTemplate()->Class == ITEM_CLASS_QUIVER)
+            {
                 continue;
+            }
 
             if (curBag > 0 && curSlots < pBag->GetBagSize())
+            {
                 continue;
+            }
 
             curBag = bag;
             curSlots = pBag->GetBagSize();
         }
         else
+        {
             return bag;
+        }
     }
 
     return curBag;
@@ -185,7 +226,9 @@ void EquipAction::EquipItem(FindItemVisitor* visitor, ItemIds const* ordered)
     IterateItems(visitor);
     std::vector<Item*> items = visitor->GetResult();
     if (!items.empty())
+    {
         EquipItem(*items.begin(), ordered);
+    }
 }
 
 void EquipAction::EquipItem(Item* item, ItemIds const* ordered)
@@ -225,7 +268,9 @@ void EquipAction::EquipItem(Item* item, ItemIds const* ordered)
             bot->SwapItem(item->GetPos(), (INVENTORY_SLOT_BAG_0 << 8) | INVENTORY_SLOT_ITEM_START);
             bagIndex = item->GetBagSlot();
             if (bagIndex == newBagSlot)
+            {
                 return;
+            }
 
             slot = item->GetSlot();
         }
@@ -265,15 +310,21 @@ void EquipAction::EquipItem(Item* item, ItemIds const* ordered)
         if (uint8 const slot = isOrder ? ChooseSlot(item, *ordered) : NULL_SLOT; slot != NULL_SLOT)
         {
             if (!item->IsEquipped())
+            {
                 EquipInSlot(item, slot);
+            }
 
             return;
         }
 
         uint8 dstSlot = botAI->FindEquipSlot(itemProto, NULL_SLOT, true);
         if (itemProto->Class == ITEM_CLASS_QUIVER)
+        {
             if (Bag* quiver = ItemUsageValue::GetEquippedQuiver(bot))
+            {
                 dstSlot = quiver->GetSlot();  // only one quiver can be equipped
+            }
+        }
 
         // Check if the item is a weapon and whether the bot can dual wield or use Titan Grip
         bool isWeapon = (itemProto->Class == ITEM_CLASS_WEAPON);
@@ -302,7 +353,7 @@ void EquipAction::EquipItem(Item* item, ItemIds const* ordered)
         {
             // Fetch current main hand and offhand items
             Item* mainHandItem = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
-            Item* offHandItem  = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
+            Item* offHandItem = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
 
             // Set up the stats calculator once and reuse results for performance
             StatsWeightCalculator calculator(bot);
@@ -315,17 +366,15 @@ void EquipAction::EquipItem(Item* item, ItemIds const* ordered)
             float const offHandScore = GetWornScore(EQUIPMENT_SLOT_OFFHAND);
 
             // Determine where this weapon can go
-            bool canGoMain = (invType == INVTYPE_WEAPON ||
-                              invType == INVTYPE_WEAPONMAINHAND ||
-                              isTwoHander);
+            bool canGoMain = (invType == INVTYPE_WEAPON || invType == INVTYPE_WEAPONMAINHAND || isTwoHander);
 
             bool canTGOff = false;
             if (canTitanGrip && isTwoHander && isValidTGWeapon)
+            {
                 canTGOff = true;
+            }
 
-            bool canGoOff = (invType == INVTYPE_WEAPON ||
-                             invType == INVTYPE_WEAPONOFFHAND ||
-                             canTGOff);
+            bool canGoOff = (invType == INVTYPE_WEAPON || invType == INVTYPE_WEAPONOFFHAND || canTGOff);
 
             // Check if the main hand item can go to offhand if needed
             bool mainHandCanGoOff = false;
@@ -340,18 +389,17 @@ void EquipAction::EquipItem(Item* item, ItemIds const* ordered)
                                    mhProto->SubClass == ITEM_SUBCLASS_WEAPON_SWORD2);
                 }
 
-                mainHandCanGoOff = (mhProto->InventoryType == INVTYPE_WEAPON ||
-                                    mhProto->InventoryType == INVTYPE_WEAPONOFFHAND ||
-                                    (mhProto->InventoryType == INVTYPE_2HWEAPON && mhIsValidTG));
+                mainHandCanGoOff =
+                    (mhProto->InventoryType == INVTYPE_WEAPON || mhProto->InventoryType == INVTYPE_WEAPONOFFHAND ||
+                     (mhProto->InventoryType == INVTYPE_2HWEAPON && mhIsValidTG));
             }
 
             // Priority 1: Replace main hand if the new weapon is strictly better
             // and if conditions allow (e.g. no conflicting 2H logic)
             bool betterThanMH = (newItemScore > mainHandScore);
             // If a one-handed weapon is better, we can still use it instead of a two-handed weapon
-            bool mhConditionOK = (invType != INVTYPE_2HWEAPON ||
-                      (isTwoHander && !canTitanGrip) ||
-                      (canTitanGrip && isValidTGWeapon));
+            bool mhConditionOK =
+                (invType != INVTYPE_2HWEAPON || (isTwoHander && !canTitanGrip) || (canTitanGrip && isValidTGWeapon));
 
             if (canGoMain && betterThanMH && mhConditionOK)
             {
@@ -412,16 +460,13 @@ void EquipAction::EquipItem(Item* item, ItemIds const* ordered)
         }
 
         // If not a special dual-wield/TG scenario or no improvement found, fall back to original logic
-        if (dstSlot == EQUIPMENT_SLOT_FINGER1 ||
-            dstSlot == EQUIPMENT_SLOT_TRINKET1 ||
+        if (dstSlot == EQUIPMENT_SLOT_FINGER1 || dstSlot == EQUIPMENT_SLOT_TRINKET1 ||
             (dstSlot == EQUIPMENT_SLOT_MAINHAND && canDualWield &&
-                ((invType != INVTYPE_2HWEAPON && !have2HWeaponEquipped) || (canTitanGrip && isValidTGWeapon))))
+             ((invType != INVTYPE_2HWEAPON && !have2HWeaponEquipped) || (canTitanGrip && isValidTGWeapon))))
         {
             // Handle ring/trinket dual-slot logic
-            Item* const equippedItems[2] = {
-                bot->GetItemByPos(INVENTORY_SLOT_BAG_0, dstSlot),
-                bot->GetItemByPos(INVENTORY_SLOT_BAG_0, dstSlot + 1)
-            };
+            Item* const equippedItems[2] = {bot->GetItemByPos(INVENTORY_SLOT_BAG_0, dstSlot),
+                                            bot->GetItemByPos(INVENTORY_SLOT_BAG_0, dstSlot + 1)};
 
             if (equippedItems[0])
             {
@@ -445,17 +490,23 @@ void EquipAction::EquipItem(Item* item, ItemIds const* ordered)
 
                     // Early return if new item is not better than either equipped item
                     if (!betterThanFirst && !betterThanSecond)
+                    {
                         return;
+                    }
 
                     if (betterThanFirst && betterThanSecond)
                     {
                         // New item is better than both - replace the worse of the two equipped items
                         if (firstItemScore > secondItemScore)
-                            dstSlot++; // Replace second slot (worse)
+                        {
+                            dstSlot++;  // Replace second slot (worse)
+                        }
                         // else: keep dstSlot as-is (replace first slot)
                     }
                     else if (betterThanSecond)
-                        dstSlot++; // Only better than second slot - replace it
+                    {
+                        dstSlot++;  // Only better than second slot - replace it
+                    }
                 }
                 else
                 {
@@ -491,28 +542,40 @@ ItemIds EquipAction::SelectInventoryItemsToEquip()
     {
         Item* item = *i;
         if (!item)
+        {
             continue;
+        }
 
         ItemTemplate const* itemTemplate = item->GetTemplate();
         if (!itemTemplate)
+        {
             continue;
+        }
 
-        //TODO Expand to Glyphs and Gems, that can be placed in equipment
-        //Pre-filter non-equipable items
+        // TODO Expand to Glyphs and Gems, that can be placed in equipment
+        // Pre-filter non-equipable items
         if (itemTemplate->InventoryType == INVTYPE_NON_EQUIP)
+        {
             continue;
+        }
 
         int32 randomProperty = item->GetItemRandomPropertyId();
         uint32 itemId = item->GetTemplate()->ItemId;
         std::string itemUsageParam;
         if (randomProperty != 0)
+        {
             itemUsageParam = std::to_string(itemId) + "," + std::to_string(randomProperty);
+        }
         else
+        {
             itemUsageParam = std::to_string(itemId);
+        }
 
         ItemUsage usage = AI_VALUE2(ItemUsage, "item upgrade", itemUsageParam);
         if (usage == ITEM_USAGE_EQUIP || usage == ITEM_USAGE_REPLACE || usage == ITEM_USAGE_BAD_EQUIP)
+        {
             items.insert(itemId);
+        }
     }
     return items;
 }
@@ -520,7 +583,9 @@ ItemIds EquipAction::SelectInventoryItemsToEquip()
 bool EquipUpgradesPacketAction::Execute(Event event)
 {
     if (!sPlayerbotAIConfig.AutoEquipUpgradeLoot && !sRandomPlayerbotMgr.IsRandomBot(bot))
+    {
         return false;
+    }
     std::string const source = event.GetSource();
     if (source == "trade status")
     {
@@ -530,7 +595,9 @@ bool EquipUpgradesPacketAction::Execute(Event event)
         p >> status;
 
         if (status != TRADE_STATUS_TRADE_ACCEPT)
+        {
             return false;
+        }
     }
 
     else if (source == "item push result")
@@ -551,7 +618,9 @@ bool EquipUpgradesPacketAction::Execute(Event event)
 
         ItemTemplate const* item = sObjectMgr->GetItemTemplate(itemId);
         if (item->InventoryType == INVTYPE_NON_EQUIP)
+        {
             return false;
+        }
     }
 
     // With nothing to put on, the bot does something else in this turn (cmangos).
@@ -575,14 +644,20 @@ bool EquipAmmoAction::Execute(Event /*event*/)
     {
         ItemTemplate const* proto = item->GetTemplate();
         if (bot->CanUseAmmo(proto->ItemId) == EQUIP_ERR_OK && (!best || proto->ItemLevel > best->ItemLevel))
+        {
             best = proto;
+        }
     }
 
     if (best)
+    {
         bot->SetAmmo(best->ItemId);
+    }
     else if (bot->getClass() == CLASS_HUNTER && botAI->HasCheat(BotCheatMask::item))
+    {
         // The bot of a player keeps what is in its bags.
         PlayerbotFactory(bot, bot->GetLevel()).InitAmmo(/*destroysOld*/ sRandomPlayerbotMgr.IsRandomBot(bot));
+    }
 
     return botAI->HasUsableAmmo();
 }

@@ -44,8 +44,9 @@ public:
 class UnendingBreathOnPartyTrigger : public BuffOnPartyTrigger
 {
 public:
-    UnendingBreathOnPartyTrigger(PlayerbotAI* botAI)
-        : BuffOnPartyTrigger(botAI, "unending breath", 4 * IN_MILLISECONDS) {}
+    UnendingBreathOnPartyTrigger(PlayerbotAI* botAI) : BuffOnPartyTrigger(botAI, "unending breath", 4 * IN_MILLISECONDS)
+    {
+    }
     bool IsActive() override;
 };
 
@@ -229,7 +230,10 @@ public:
 class UnstableAfflictionOnAttackerTrigger : public DebuffOnAttackerTrigger
 {
 public:
-    UnstableAfflictionOnAttackerTrigger(PlayerbotAI* botAI) : DebuffOnAttackerTrigger(botAI, "unstable affliction", true) {}
+    UnstableAfflictionOnAttackerTrigger(PlayerbotAI* botAI)
+        : DebuffOnAttackerTrigger(botAI, "unstable affliction", true)
+    {
+    }
     bool IsActive() override { return BuffTrigger::IsActive(); }
 };
 
@@ -391,7 +395,9 @@ class MetaMeleeEnemyTooCloseForSpellTrigger : public TwoTriggers
 {
 public:
     MetaMeleeEnemyTooCloseForSpellTrigger(PlayerbotAI* botAI)
-        : TwoTriggers(botAI, "enemy too close for spell", "metamorphosis not active") {}
+        : TwoTriggers(botAI, "enemy too close for spell", "metamorphosis not active")
+    {
+    }
 };
 
 // The demon holds the enemies of a warlock that is alone, and is almost dead.

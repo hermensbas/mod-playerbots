@@ -17,25 +17,32 @@ class PlayerbotAI;
 class WaitForAttackSafeDistanceTrigger : public Trigger
 {
 public:
-    WaitForAttackSafeDistanceTrigger(PlayerbotAI* botAI)
-        : Trigger(botAI, "wait for attack safe distance") {}
+    WaitForAttackSafeDistanceTrigger(PlayerbotAI* botAI) : Trigger(botAI, "wait for attack safe distance") {}
 
     bool IsActive() override
     {
         if (!WaitForAttackStrategy::ShouldWait(botAI))
+        {
             return false;
+        }
 
         // Do not move if stay strategy is set
         if (botAI->HasStrategy("stay", botAI->GetState()))
+        {
             return false;
+        }
 
         // Do not move if currently being targeted
         if (!bot->getAttackers().empty())
+        {
             return false;
+        }
 
         Unit* target = AI_VALUE(Unit*, "current target");
         if (!target)
+        {
             return false;
+        }
 
         float safeDistance = WaitForAttackStrategy::GetSafeDistance();
         float safeDistanceThreshold = WaitForAttackStrategy::GetSafeDistanceThreshold();

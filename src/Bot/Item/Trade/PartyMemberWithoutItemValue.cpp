@@ -18,18 +18,26 @@ public:
     bool Check(Unit* unit) override
     {
         if (!unit->IsAlive())
+        {
             return false;
+        }
 
         Player* member = unit->ToPlayer();
         if (!member)
+        {
             return false;
+        }
 
         if (!(member->IsInSameGroupWith(botAI->GetBot()) || member->IsInSameRaidWith(botAI->GetBot())))
+        {
             return false;
+        }
 
         PlayerbotAI* memberbotAI = GET_PLAYERBOT_AI(member);
         if (!memberbotAI)
+        {
             return false;
+        }
 
         return !memberbotAI->GetAiObjectContext()->GetValue<uint32>("item count", item)->Get();
     }
@@ -59,11 +67,15 @@ public:
     bool Check(Unit* unit) override
     {
         if (!PlayerWithoutItemPredicate::Check(unit))
+        {
             return false;
+        }
 
         Player* member = unit->ToPlayer();
         if (!member)
+        {
             return false;
+        }
 
         return member->getClass() != CLASS_MAGE;
     }
@@ -77,11 +89,15 @@ public:
     bool Check(Unit* unit) override
     {
         if (!PlayerWithoutItemPredicate::Check(unit))
+        {
             return false;
+        }
 
         Player* member = dynamic_cast<Player*>(unit);
         if (!member)
+        {
             return false;
+        }
 
         uint8 cls = member->getClass();
         return cls == CLASS_DRUID || cls == CLASS_HUNTER || cls == CLASS_PALADIN || cls == CLASS_PRIEST ||
@@ -89,6 +105,12 @@ public:
     }
 };
 
-FindPlayerPredicate* PartyMemberWithoutFoodValue::CreatePredicate() { return new PlayerWithoutFoodPredicate(botAI); }
+FindPlayerPredicate* PartyMemberWithoutFoodValue::CreatePredicate()
+{
+    return new PlayerWithoutFoodPredicate(botAI);
+}
 
-FindPlayerPredicate* PartyMemberWithoutWaterValue::CreatePredicate() { return new PlayerWithoutWaterPredicate(botAI); }
+FindPlayerPredicate* PartyMemberWithoutWaterValue::CreatePredicate()
+{
+    return new PlayerWithoutWaterPredicate(botAI);
+}

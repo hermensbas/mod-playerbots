@@ -12,18 +12,20 @@
 
 bool AcceptAllQuestsAction::ProcessQuest(Quest const* quest, Object* questGiver)
 {
-    if (!AcceptQuest(quest, questGiver->GetGUID())) return false;
+    if (!AcceptQuest(quest, questGiver->GetGUID()))
+    {
+        return false;
+    }
 
     auto text_quest = ChatHelper::FormatQuest(quest);
     bot->PlayDistanceSound(620);
 
-    if (botAI->HasStrategy("debug quest", BotState::BOT_STATE_NON_COMBAT) || botAI->HasStrategy("debug rpg", BotState::BOT_STATE_COMBAT))
+    if (botAI->HasStrategy("debug quest", BotState::BOT_STATE_NON_COMBAT) ||
+        botAI->HasStrategy("debug rpg", BotState::BOT_STATE_COMBAT))
     {
         LOG_INFO("playerbots", "{} => Quest [{}] accepted", bot->GetName(), quest->GetTitle());
         std::string text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "quest_accept_debug",
-            "Quest [%quest] accepted",
-            {{"%quest", text_quest}});
+            "quest_accept_debug", "Quest [%quest] accepted", {{"%quest", text_quest}});
         bot->Say(text, LANG_UNIVERSAL);
     }
 
@@ -34,7 +36,9 @@ bool AcceptQuestAction::Execute(Event event)
 {
     Player* requester = event.getOwner() ? event.getOwner() : GetMaster();
     if (!requester)
+    {
         return false;
+    }
 
     Player* bot = botAI->GetBot();
     uint64_t guid = 0;
@@ -58,7 +62,9 @@ bool AcceptQuestAction::Execute(Event event)
                 break;
             }
             if (unit && text == "*" && bot->GetDistance(unit) <= INTERACTION_DISTANCE)
+            {
                 hasAccept |= QuestAction::ProcessQuests(unit);
+            }
         }
         GuidVector gos = AI_VALUE(GuidVector, "nearest game objects no los");
         for (auto i = gos.begin(); i != gos.end(); i++)
@@ -70,7 +76,9 @@ bool AcceptQuestAction::Execute(Event event)
                 break;
             }
             if (go && text == "*" && bot->GetDistance(go) <= INTERACTION_DISTANCE)
+            {
                 hasAccept |= QuestAction::ProcessQuests(go);
+            }
         }
     }
     else
@@ -81,11 +89,15 @@ bool AcceptQuestAction::Execute(Event event)
     }
 
     if (!quest || !guid)
+    {
         return false;
+    }
 
     Quest const* qInfo = sObjectMgr->GetQuestTemplate(quest);
     if (!qInfo)
+    {
         return false;
+    }
 
     hasAccept |= AcceptQuest(qInfo, ObjectGuid(guid));
 
@@ -112,39 +124,49 @@ bool AcceptQuestShareAction::Execute(Event event)
 bool AcceptQuestShareAction::AcceptSharedQuest(uint32 questId)
 {
     if (!bot->GetDivider())
+    {
         return false;
+    }
 
     Player* sharer = ObjectAccessor::GetPlayer(*bot, bot->GetDivider());
     bot->SetDivider();
 
     Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
     if (!sharer || !quest)
+    {
         return false;
+    }
 
     if (bot->HasQuest(questId))
     {
-        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "quest_already_have_error", "I have this quest", {}));
+        botAI->TellError(
+            PlayerbotTextMgr::instance().GetBotTextOrDefault("quest_already_have_error", "I have this quest", {}));
         return false;
     }
 
     if (!bot->CanTakeQuest(quest, false))
     {
-        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "quest_cant_take_error", "I can't take this quest", {}));
+        botAI->TellError(
+            PlayerbotTextMgr::instance().GetBotTextOrDefault("quest_cant_take_error", "I can't take this quest", {}));
         return false;
     }
 
     sharer->SendPushToPartyResponse(bot, QUEST_PARTY_MSG_ACCEPT_QUEST);
     if (!bot->CanAddQuest(quest, false))
+    {
         return false;
+    }
 
     bot->AddQuest(quest, sharer);
     if (bot->CanCompleteQuest(questId))
+    {
         bot->CompleteQuest(questId);
+    }
 
     if (quest->GetSrcSpell() > 0)
+    {
         bot->CastSpell(bot, quest->GetSrcSpell(), true);
+    }
 
     botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("quest_accept", "Quest accepted", {}));
     return true;
@@ -155,7 +177,9 @@ bool QuestDetailsAction::Execute(Event event)
     // The bot gets the same packet when it talks to a quest giver. Then nobody shares it, and the RPG code decides. And
     // a player that uses the bot AI has the window of the quest on the screen.
     if (!bot->GetDivider() || IsSelfBot(bot))
+    {
         return false;
+    }
 
     WorldPacket& p = event.getPacket();
     p.rpos(0);
@@ -178,7 +202,9 @@ bool ConfirmQuestAction::Execute(Event event)
     Quest const* qInfo = sObjectMgr->GetQuestTemplate(quest);
 
     if (!qInfo)
+    {
         return false;
+    }
 
     quest = qInfo->GetQuestId();
     if (!bot->CanTakeQuest(qInfo, false))
@@ -193,7 +219,9 @@ bool ConfirmQuestAction::Execute(Event event)
         bot->AddQuest(qInfo, requester);
 
         if (bot->CanCompleteQuest(quest))
+        {
             bot->CompleteQuest(quest);
+        }
 
         if (qInfo->GetSrcSpell() > 0)
         {

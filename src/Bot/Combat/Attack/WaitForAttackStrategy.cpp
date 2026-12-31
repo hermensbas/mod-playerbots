@@ -14,12 +14,8 @@
 
 void WaitForAttackStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(new TriggerNode(
-        "wait for attack safe distance",
-        {
-            NextAction("wait for attack keep safe distance", ACTION_RAID)
-        }
-    ));
+    triggers.push_back(new TriggerNode("wait for attack safe distance",
+                                       {NextAction("wait for attack keep safe distance", ACTION_RAID)}));
 }
 
 void WaitForAttackStrategy::InitMultipliers(std::vector<Multiplier*>& multipliers)
@@ -37,7 +33,9 @@ bool WaitForAttackStrategy::ShouldWait(PlayerbotAI* botAI)
             // Don't wait if the current target is an enemy player
             Unit* target = botAI->GetAiObjectContext()->GetValue<Unit*>("current target")->Get();
             if (target && target->IsPlayer())
+            {
                 return false;
+            }
 
             AiObjectContext* context = botAI->GetAiObjectContext();
             time_t combatStartTime = context->GetValue<time_t>("combat start time")->Get();
@@ -75,17 +73,13 @@ float WaitForAttackMultiplier::GetValue(Action* action)
     // From cmangos: crowd control makes no threat, and a potion neither.
     if (dynamic_cast<CastCrowdControlSpellAction*>(action) || actionName == "healing potion" ||
         actionName == "mana potion" || actionName == "healthstone")
+    {
         return 1.0f;
+    }
 
-    if (actionName != "wait for attack keep safe distance" &&
-        actionName != "avoid aoe" &&
-        actionName != "dps assist" &&
-        actionName != "set facing" &&
-        actionName != "pull my target" &&
-        actionName != "pull rti target" &&
-        actionName != "reach pull" &&
-        actionName != "pull start" &&
-        actionName != "pull action" &&
+    if (actionName != "wait for attack keep safe distance" && actionName != "avoid aoe" && actionName != "dps assist" &&
+        actionName != "set facing" && actionName != "pull my target" && actionName != "pull rti target" &&
+        actionName != "reach pull" && actionName != "pull start" && actionName != "pull action" &&
         actionName != "pull end")
     {
         return WaitForAttackStrategy::ShouldWait(botAI) ? 0.0f : 1.0f;

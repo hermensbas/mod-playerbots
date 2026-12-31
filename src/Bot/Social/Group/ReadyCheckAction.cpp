@@ -25,11 +25,17 @@ std::string const formatPercent(std::string const name, uint8 value, float perce
 
     std::string color;
     if (percent > 75)
+    {
         color = "|cff00ff00";
+    }
     else if (percent > 50)
+    {
         color = "|cffffff00";
+    }
     else
+    {
         color = "|cffff0000";
+    }
 
     out << "|cffffffff[" << name << "]" << color << "x" << (int)value;
     return out.str();
@@ -166,7 +172,9 @@ bool ReadyCheckAction::Execute(Event event)
     {
         p >> player;
         if (player == bot->GetGUID())
+        {
             return false;
+        }
 
         // Defer the ready reply until buffs are topped off.
         if (sPlayerbotAIConfig.ForceRebuffOnReadyCheck && !bot->IsInCombat() &&
@@ -204,7 +212,9 @@ void ReadyCheckAction::ReportReadinessToMaster()
     for (auto const& checkerPtr : ReadyChecker::checkers)
     {
         if (!checkerPtr)
+        {
             continue;
+        }
 
         bool ok = checkerPtr->Check(botAI, context);
         result = result && ok;
@@ -246,13 +256,18 @@ bool ReadyCheckAction::ReadyCheck()
     return true;
 }
 
-bool FinishReadyCheckAction::Execute(Event /*event*/) { return ReadyCheck(); }
+bool FinishReadyCheckAction::Execute(Event /*event*/)
+{
+    return ReadyCheck();
+}
 
 // Manual "rebuff" command: opens a rebuff window with no ready check to answer.
 bool ForceRebuffAction::Execute(Event /*event*/)
 {
     if (bot->IsInCombat() || !botAI->HasStrategy("force rebuff", BOT_STATE_NON_COMBAT))
+    {
         return false;
+    }
 
     botAI->forceRebuff.Begin(false);
     return true;
@@ -261,15 +276,16 @@ bool ForceRebuffAction::Execute(Event /*event*/)
 bool ReadyReplyAction::isUseful()
 {
     ForceRebuffState const& rebuff = botAI->forceRebuff;
-    return rebuff.IsPending() && !rebuff.IsOnGlobalCooldown() &&
-           !bot->GetCurrentSpell(CURRENT_GENERIC_SPELL) && !bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL) &&
-           !rebuff.IsBuffPendingThisCycle();
+    return rebuff.IsPending() && !rebuff.IsOnGlobalCooldown() && !bot->GetCurrentSpell(CURRENT_GENERIC_SPELL) &&
+           !bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL) && !rebuff.IsBuffPendingThisCycle();
 }
 
 bool ReadyReplyAction::Execute(Event /*event*/)
 {
     if (botAI->forceRebuff.ShouldReplyToReadyCheck())
+    {
         SendReadyConfirm(bot);
+    }
 
     botAI->forceRebuff.End();
     return true;

@@ -40,7 +40,9 @@ static bool substrContainsInMap(std::string const searchTerm, std::map<std::stri
     {
         std::string const term = i->first;
         if (term.size() > 1 && searchTerm.find(term) != std::string::npos)
+        {
             return true;
+        }
     }
 
     return false;
@@ -221,7 +223,9 @@ std::string const ChatHelper::formatMoney(uint32 copper)
     if (silver > 0 && gold < 50)
     {
         if (space)
+        {
             out << " ";
+        }
 
         out << silver << "s";
         space = true;
@@ -230,7 +234,9 @@ std::string const ChatHelper::formatMoney(uint32 copper)
     if (copper > 0 && gold < 10)
     {
         if (space)
+        {
             out << " ";
+        }
 
         out << copper << "c";
     }
@@ -246,13 +252,17 @@ std::string ChatHelper::parseValue(std::string const& type, std::string const& t
 
     int pos = text.find(pattern, 0);
     if (pos == -1)
+    {
         return retString;
+    }
 
     pos += pattern.size();
 
     int endPos = text.find('|', pos);
     if (endPos == -1)
+    {
         return retString;
+    }
 
     retString = text.substr(pos, endPos - pos);
     return retString;
@@ -281,9 +291,13 @@ uint32 ChatHelper::parseMoney(std::string const text)
             acum = "";
         }
         else if (text[i] == ' ')
+        {
             break;
+        }
         else if (text[i] >= 48 && text[i] <= 57)
+        {
             acum += text[i];
+        }
         else
         {
             copper = 0;
@@ -302,19 +316,25 @@ ItemIds ChatHelper::parseItems(std::string const text)
     {
         auto i = text.find("Hitem:", pos);
         if (i == std::string::npos)
+        {
             break;
+        }
 
         pos = i + 6;
         auto endPos = text.find(':', pos);
         if (endPos == std::string::npos)
+        {
             break;
+        }
 
         std::string const idC = text.substr(pos, endPos - pos);
         uint32 const id = atol(idC.c_str());
         pos = endPos;
         // Somebody can write any number into a link.
         if (sObjectMgr->GetItemTemplate(id))
+        {
             itemIds.insert(id);
+        }
     }
 
     return itemIds;
@@ -326,15 +346,21 @@ ItemWithRandomProperty ChatHelper::parseItemWithRandomProperty(std::string const
 
     size_t itemStart = text.find("Hitem:");
     if (itemStart == std::string::npos)
+    {
         return res;
+    }
 
     itemStart += 6;
     if (itemStart >= text.length())
+    {
         return res;
+    }
 
     size_t colonPos = text.find(':', itemStart);
     if (colonPos == std::string::npos)
+    {
         return res;
+    }
 
     std::string itemIdStr = text.substr(itemStart, colonPos - itemStart);
     res.itemId = atoi(itemIdStr.c_str());
@@ -342,7 +368,8 @@ ItemWithRandomProperty ChatHelper::parseItemWithRandomProperty(std::string const
     std::vector<std::string> params;
     size_t currentPos = colonPos + 1;
 
-    while (currentPos < text.length()) {
+    while (currentPos < text.length())
+    {
         size_t nextColon = text.find(':', currentPos);
         if (nextColon == std::string::npos)
         {
@@ -378,12 +405,17 @@ std::string const ChatHelper::FormatQuest(Quest const* quest)
     std::string questTitle;
 
     if (locale && locale->Title.size() > sWorld->GetDefaultDbcLocale())
+    {
         questTitle = locale->Title[sWorld->GetDefaultDbcLocale()];
+    }
 
     if (questTitle.empty())
+    {
         questTitle = quest->GetTitle();
+    }
 
-    out << "|cFFFFFF00|Hquest:" << quest->GetQuestId() << ':' << quest->GetQuestLevel() << "|h[" << questTitle << "]|h|r";
+    out << "|cFFFFFF00|Hquest:" << quest->GetQuestId() << ':' << quest->GetQuestLevel() << "|h[" << questTitle
+        << "]|h|r";
     return out.str();
 }
 
@@ -409,8 +441,9 @@ std::string const ChatHelper::FormatWorldobject(WorldObject* wo)
 std::string const ChatHelper::FormatSpell(SpellInfo const* spellInfo)
 {
     std::ostringstream out;
-    std::string spellName = spellInfo->SpellName[sWorld->GetDefaultDbcLocale()] ?
-        spellInfo->SpellName[sWorld->GetDefaultDbcLocale()] : spellInfo->SpellName[LOCALE_enUS];
+    std::string spellName = spellInfo->SpellName[sWorld->GetDefaultDbcLocale()]
+                                ? spellInfo->SpellName[sWorld->GetDefaultDbcLocale()]
+                                : spellInfo->SpellName[LOCALE_enUS];
     out << "|cffffffff|Hspell:" << spellInfo->Id << "|h[" << spellName << "]|h|r";
     return out.str();
 }
@@ -426,13 +459,17 @@ std::string ChatHelper::EncodeRecipeBits(std::vector<bool> const& known)
     for (size_t i = 0; i < known.size(); ++i)
     {
         if (known[i])
+        {
             values[i / BITS_PER_CHAR] |= uint8(1 << (i % BITS_PER_CHAR));
+        }
     }
 
     std::string out;
     out.reserve(values.size());
     for (uint8 value : values)
+    {
         out += base64[value];
+    }
 
     return out;
 }
@@ -455,15 +492,21 @@ static std::string FormatTradeSkillLink(SpellInfo const* tradeSpell, uint16 skil
 std::string const ChatHelper::FormatProfessionLink(Player* player, uint32 skill)
 {
     if (!player->HasSkill(skill))
+    {
         return "";
+    }
 
     TradeSkillLinkData const* linkData = PlayerbotSpellRepository::Instance().GetTradeSkillLinkData(skill);
     if (!linkData)
+    {
         return "";
+    }
 
     SpellInfo const* tradeSpell = sSpellMgr->GetSpellInfo(linkData->tradeSpellId);
     if (!tradeSpell)
+    {
         return "";
+    }
 
     std::vector<bool> known;
     known.reserve(linkData->entries.size());
@@ -485,7 +528,9 @@ std::string const ChatHelper::GetItemName(ItemTemplate const* proto, int32 rando
     ItemLocale const* itemLocale = sObjectMgr->GetItemLocale(proto->ItemId);
 
     if (itemLocale && itemLocale->Name.size() > locale)
+    {
         itemName = itemLocale->Name[locale];
+    }
 
     if (itemName.empty())
     {
@@ -494,20 +539,28 @@ std::string const ChatHelper::GetItemName(ItemTemplate const* proto, int32 rando
     }
 
     if (!randomPropertyId)
+    {
         return itemName;
+    }
 
     // Negative ids are random suffixes ("of the Bear"), positive ids are random properties.
     std::array<char const*, 16> const* suffixNames = nullptr;
     if (randomPropertyId < 0)
     {
         if (ItemRandomSuffixEntry const* entry = sItemRandomSuffixStore.LookupEntry(-randomPropertyId))
+        {
             suffixNames = &entry->Name;
+        }
     }
     else if (ItemRandomPropertiesEntry const* entry = sItemRandomPropertiesStore.LookupEntry(randomPropertyId))
+    {
         suffixNames = &entry->Name;
+    }
 
     if (!suffixNames)
+    {
         return itemName;
+    }
 
     // The core's link validator only accepts a name and suffix from the same locale.
     char const* suffixName = (*suffixNames)[locale];
@@ -536,10 +589,14 @@ std::string const ChatHelper::FormatItem(ItemTemplate const* proto, uint32 count
         << "|h[" << GetItemName(proto) << "]|h|r";
 
     if (count > 1)
+    {
         out << "x" << count;
+    }
 
     if (total > 0)
+    {
         out << " (" << total << ")";
+    }
 
     return out.str();
 }
@@ -561,10 +618,14 @@ std::string const ChatHelper::FormatItem(Item const* item, uint32 count, uint32 
         << GetItemName(proto, item->GetItemRandomPropertyId()) << "]|h|r";
 
     if (count > 1)
+    {
         out << "x" << count;
+    }
 
     if (total > 0)
+    {
         out << " (" << total << ")";
+    }
 
     return out.str();
 }
@@ -585,7 +646,9 @@ std::string const ChatHelper::FormatQItem(uint32 itemId)
 ChatMsg ChatHelper::parseChat(std::string const text)
 {
     if (chats.find(text) != chats.end())
+    {
         return chats[text];
+    }
 
     return CHAT_MSG_SYSTEM;
 }
@@ -628,12 +691,16 @@ GuidVector ChatHelper::parseGameobjects(std::string const text)
         // extract GO guid
         auto i = text.find("Hfound:", pos);  // base H = 11
         if (i == std::string::npos)          // break if error
+        {
             break;
+        }
 
         pos = i + 7;                        // start of window in text 11 + 7 = 18
         auto endPos = text.find(':', pos);  // end of window in text 22
         if (endPos == std::string::npos)    // break if error
+        {
             break;
+        }
 
         std::istringstream stream(text.substr(pos, endPos - pos));
         uint64 guid;
@@ -643,15 +710,19 @@ GuidVector ChatHelper::parseGameobjects(std::string const text)
         pos = endPos + 1;
         endPos = text.find(':', pos);     // end of window in text
         if (endPos == std::string::npos)  // break if error
+        {
             break;
+        }
 
         std::string const entryC = text.substr(pos, endPos - pos);  // get std::string const within window i.e entry
-        //uint32 entry = atol(entryC.c_str());                        // convert ascii to float
+        // uint32 entry = atol(entryC.c_str());                        // convert ascii to float
 
         ObjectGuid lootCurrent = ObjectGuid(guid);
 
         if (guid)
+        {
             gos.push_back(lootCurrent);
+        }
     }
 
     return gos;
@@ -669,7 +740,9 @@ std::string const ChatHelper::FormatQuestObjective(std::string const name, uint3
 uint32 ChatHelper::parseItemQuality(std::string const text)
 {
     if (itemQualities.find(text) == itemQualities.end())
+    {
         return MAX_ITEM_QUALITY;
+    }
 
     return itemQualities[text];
 }
@@ -735,7 +808,9 @@ bool ChatHelper::parseItemClass(std::string const text, uint32* itemClass, uint3
 uint32 ChatHelper::parseSlot(std::string const text)
 {
     if (slots.find(text) != slots.end())
+    {
         return slots[text];
+    }
 
     return EQUIPMENT_SLOT_END;
 }
@@ -779,16 +854,22 @@ std::string const ChatHelper::FormatRace(uint8 race)
 {
     auto itr = races.find(race);
     if (itr != races.end())
+    {
         return itr->second;
+    }
 
     if (ChrRacesEntry const* entry = sChrRacesStore.LookupEntry(race))
     {
         // English like the races map; DBCs from another locale leave enUS empty.
         char const* name = entry->name[LOCALE_enUS];
         if (!name || !*name)
+        {
             name = entry->name[sWorld->GetDefaultDbcLocale()];
+        }
         if (name && *name)
+        {
             return name;
+        }
     }
 
     return "";
@@ -797,7 +878,9 @@ std::string const ChatHelper::FormatRace(uint8 race)
 uint32 ChatHelper::parseSkill(std::string const text)
 {
     if (skills.find(text) != skills.end())
+    {
         return skills[text];
+    }
 
     return SKILL_NONE;
 }
@@ -807,7 +890,9 @@ std::string const ChatHelper::FormatSkill(uint32 skill)
     for (std::map<std::string, uint32>::iterator i = skills.begin(); i != skills.end(); ++i)
     {
         if (i->second == skill)
+        {
             return i->first;
+        }
     }
 
     // Weapons, riding and so on
@@ -815,7 +900,10 @@ std::string const ChatHelper::FormatSkill(uint32 skill)
     return entry ? entry->name[LOCALE_enUS] : "";
 }
 
-std::string const ChatHelper::FormatBoolean(bool flag) { return flag ? "|cff00ff00ON|r" : "|cffffff00OFF|r"; }
+std::string const ChatHelper::FormatBoolean(bool flag)
+{
+    return flag ? "|cff00ff00ON|r" : "|cffffff00OFF|r";
+}
 
 void ChatHelper::eraseAllSubStr(std::string& mainStr, std::string const toErase)
 {

@@ -23,12 +23,17 @@ Event::Event(std::string const source, ObjectGuid object, Player* owner)
     packet << object;
 }
 
-Player* Event::getOwner() const { return owner.IsEmpty() ? nullptr : ObjectAccessor::FindPlayer(owner); }
+Player* Event::getOwner() const
+{
+    return owner.IsEmpty() ? nullptr : ObjectAccessor::FindPlayer(owner);
+}
 
 ObjectGuid Event::getObject()
 {
     if (packet.empty())
+    {
         return ObjectGuid::Empty;
+    }
 
     WorldPacket p(packet);
     p.rpos(0);

@@ -17,40 +17,50 @@
 
 bool CastTotemAction::isUseful()
 {
-    return CastBuffSpellAction::isUseful()
-        && !AI_VALUE2(bool, "has totem", name)
-        && !botAI->HasAura(buff, bot);
+    return CastBuffSpellAction::isUseful() && !AI_VALUE2(bool, "has totem", name) && !botAI->HasAura(buff, bot);
 }
 
 bool CastHexAction::Execute(Event event)
 {
     Unit* target = GetTarget();
     if (!target || !CastCrowdControlSpellAction::Execute(event))
+    {
         return false;
+    }
 
     LOG_DEBUG("playerbots", "[ClassSpell] {} (level {}) hexes {}", bot->GetName(), bot->GetLevel(), target->GetName());
     return true;
 }
 
-bool CastMagmaTotemAction::isUseful() {
+bool CastMagmaTotemAction::isUseful()
+{
     Unit* target = AI_VALUE(Unit*, "current target");
     if (!target || !bot->IsWithinMeleeRange(target))
+    {
         return false;
+    }
 
     return CastTotemAction::isUseful() && !AI_VALUE2(bool, "has totem", name);
 }
 
-bool CastFireNovaAction::isUseful() {
+bool CastFireNovaAction::isUseful()
+{
     Unit* target = AI_VALUE(Unit*, "current target");
     if (!target)
+    {
         return false;
+    }
 
     Creature* fireTotem = bot->GetMap()->GetCreature(bot->m_SummonSlot[1]);
     if (!fireTotem)
+    {
         return false;
+    }
 
     if (target->GetDistance(fireTotem) > 8.0f)
+    {
         return false;
+    }
 
     return CastMeleeSpellAction::isUseful();
 }
@@ -69,14 +79,20 @@ bool CastStoneclawTotemAction::isUseful()
 bool CastThunderstormAction::isUseful()
 {
     if (!CastSpellAction::isUseful())
+    {
         return false;
+    }
 
     if (!IsBlocked(bot, SPELL_GLYPH_OF_THUNDERSTORM))
+    {
         return true;
+    }
 
     uint32 const spellId = AI_VALUE2(uint32, "spell id", spell);
     if (!spellId || bot->GetSpellHistory()->HasCooldown(spellId))
+    {
         return false;
+    }
 
     // With nothing in the 10 yard blast there is nothing to knock away, and the spell still gives its mana back.
     constexpr float blastRadius = 10.0f;
@@ -87,7 +103,9 @@ bool CastThunderstormAction::isUseful()
     for (Unit* unit : units)
     {
         if (AttackersValue::IsPossibleTarget(unit, bot, blastRadius))
+        {
             return false;
+        }
     }
     return true;
 }
@@ -97,16 +115,19 @@ bool CastLavaBurstAction::isUseful()
 {
     Unit* target = GetTarget();
     if (!target)
+    {
         return false;
+    }
 
-    static const uint32 FLAME_SHOCK_SPELL_IDS[] =
-        {8050, 8052, 8053, 10447, 10448, 29228, 25457, 49232, 49233};
+    static const uint32 FLAME_SHOCK_SPELL_IDS[] = {8050, 8052, 8053, 10447, 10448, 29228, 25457, 49232, 49233};
 
     ObjectGuid botGuid = bot->GetGUID();
     for (uint32 spellId : FLAME_SHOCK_SPELL_IDS)
     {
         if (target->HasAura(spellId, botGuid))
+        {
             return true;
+        }
     }
 
     return false;
@@ -147,11 +168,12 @@ bool SetTotemAction::Execute(Event /*event*/)
     }
 
     if (!totemSpell)
+    {
         return false;
+    }
 
     if (ActionButton const* button = bot->GetActionButton(actionButtonId);
-        button && button->GetType() == ACTION_BUTTON_SPELL &&
-        button->GetAction() == totemSpell)
+        button && button->GetType() == ACTION_BUTTON_SPELL && button->GetAction() == totemSpell)
     {
         return false;
     }
@@ -182,7 +204,9 @@ bool CastGhostWolfAction::isPossible()
 bool CastGhostWolfAction::Execute(Event event)
 {
     if (!bot->isMoving() || !HasCastTime())
+    {
         return CastBuffSpellAction::Execute(event);
+    }
 
     bot->StopMoving();
     botAI->SetNextCheckDelay(sPlayerbotAIConfig.ReactDelay);
@@ -199,7 +223,9 @@ bool CancelGhostWolfAction::Execute(Event /*event*/)
 bool PlaceTotemsAction::Execute(Event /*event*/)
 {
     if (botAI->HasSpell("call of the elements"))
+    {
         return botAI->CastSpell("call of the elements", bot);
+    }
 
     for (char const* name : {"strength of earth", "stoneskin", "searing", "magma", "flametongue", "mana spring",
                              "healing stream", "windfury", "wrath of air"})
@@ -207,7 +233,9 @@ bool PlaceTotemsAction::Execute(Event /*event*/)
         std::string const totem = std::string(name) + " totem";
         if (botAI->HasStrategy(name, BOT_STATE_COMBAT) && !AI_VALUE2(bool, "has totem", totem) &&
             botAI->CastSpell(totem, bot))
+        {
             return true;
+        }
     }
 
     return false;

@@ -54,7 +54,9 @@ bool FollowChatShortcutAction::Execute(Event /*event*/)
 {
     Player* master = GetMaster();
     if (!master)
+    {
         return false;
+    }
 
     // It lets go of its enemy, its loot and its cast.
     botAI->Reset();
@@ -78,26 +80,32 @@ bool FollowChatShortcutAction::Execute(Event /*event*/)
         std::string const target = formation->GetTargetName();
         bool moved = false;
         if (!target.empty())
+        {
             moved = Follow(AI_VALUE(Unit*, target));
+        }
         else
         {
             WorldLocation loc = formation->GetLocation();
             if (Formation::IsNullLocation(loc) || loc.GetMapId() == MAPID_INVALID)
+            {
                 return false;
+            }
 
-            MovementPriority priority = botAI->GetState() == BOT_STATE_COMBAT ? MovementPriority::MOVEMENT_COMBAT : MovementPriority::MOVEMENT_NORMAL;
+            MovementPriority priority = botAI->GetState() == BOT_STATE_COMBAT ? MovementPriority::MOVEMENT_COMBAT
+                                                                              : MovementPriority::MOVEMENT_NORMAL;
             bool const isExact = !BotMovementFlags::StaysBelow(bot, master);  // as FollowAction
-            moved = MoveTo(loc.GetMapId(), loc.GetPositionX(), loc.GetPositionY(), loc.GetPositionZ(), false, false, false,
-                        isExact, priority);
+            moved = MoveTo(loc.GetMapId(), loc.GetPositionX(), loc.GetPositionY(), loc.GetPositionZ(), false, false,
+                           false, isExact, priority);
         }
 
         if (bot->GetPet())
+        {
             botAI->PetFollow();
+        }
 
         if (moved)
         {
-            botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "following", "Following", {}));
+            botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("following", "Following", {}));
             return true;
         }
     }
@@ -120,8 +128,7 @@ bool FollowChatShortcutAction::Execute(Event /*event*/)
     }
     */
 
-    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "following", "Following", {}));
+    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("following", "Following", {}));
     return true;
 }
 
@@ -129,7 +136,9 @@ bool StayChatShortcutAction::Execute(Event /*event*/)
 {
     Player* master = GetMaster();
     if (!master)
+    {
         return false;
+    }
 
     botAI->Reset();
     botAI->rpgInfo.EndOrder();
@@ -139,15 +148,16 @@ bool StayChatShortcutAction::Execute(Event /*event*/)
     SetReturnPosition(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
     SetStayPosition(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
 
-    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "staying", "Staying", {}));
+    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("staying", "Staying", {}));
     return true;
 }
 
 bool WanderChatShortcutAction::Execute(Event /*event*/)
 {
     if (!GetMaster())
+    {
         return false;
+    }
 
     botAI->Reset();
     botAI->rpgInfo.EndOrder();
@@ -164,7 +174,9 @@ bool WanderChatShortcutAction::Execute(Event /*event*/)
 bool FreeChatShortcutAction::Execute(Event /*event*/)
 {
     if (!GetMaster())
+    {
         return false;
+    }
 
     botAI->Reset();
     botAI->rpgInfo.EndOrder();
@@ -172,8 +184,12 @@ bool FreeChatShortcutAction::Execute(Event /*event*/)
     botAI->ChangeStrategy("-follow,-stay,-guard,-passive,-move from group", BOT_STATE_COMBAT);
     // An altbot does not have them.
     for (std::string const strategy : {"rpg", "grind"})
+    {
         if (!botAI->HasStrategy(strategy, BOT_STATE_NON_COMBAT))
+        {
             botAI->ChangeStrategy("+" + strategy, BOT_STATE_NON_COMBAT);
+        }
+    }
 
     ResetReturnPosition();
     ResetStayPosition();
@@ -185,7 +201,9 @@ bool FreeChatShortcutAction::Execute(Event /*event*/)
 bool GuardChatShortcutAction::Execute(Event /*event*/)
 {
     if (!GetMaster())
+    {
         return false;
+    }
 
     botAI->Reset();
     botAI->rpgInfo.EndOrder();
@@ -204,15 +222,17 @@ bool MoveFromGroupChatShortcutAction::Execute(Event /*event*/)
 {
     Player* master = GetMaster();
     if (!master)
+    {
         return false;
+    }
 
     // dont need to remove stay or follow, move from group takes priority over both
     // (see their isUseful() methods)
     botAI->ChangeStrategy("+move from group", BOT_STATE_NON_COMBAT);
     botAI->ChangeStrategy("+move from group", BOT_STATE_COMBAT);
 
-    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "move_from_group", "Moving away from group", {}));
+    botAI->TellMaster(
+        PlayerbotTextMgr::instance().GetBotTextOrDefault("move_from_group", "Moving away from group", {}));
     return true;
 }
 
@@ -220,7 +240,9 @@ bool FleeChatShortcutAction::Execute(Event /*event*/)
 {
     Player* master = GetMaster();
     if (!master)
+    {
         return false;
+    }
 
     botAI->Reset();
     botAI->ChangeStrategy("+follow,-stay,+passive", BOT_STATE_NON_COMBAT);
@@ -236,8 +258,7 @@ bool FleeChatShortcutAction::Execute(Event /*event*/)
         return true;
     }
 
-    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "fleeing", "Fleeing", {}));
+    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("fleeing", "Fleeing", {}));
     return true;
 }
 
@@ -245,7 +266,9 @@ bool GoawayChatShortcutAction::Execute(Event /*event*/)
 {
     Player* master = GetMaster();
     if (!master)
+    {
         return false;
+    }
 
     botAI->Reset();
     botAI->ChangeStrategy("+runaway,-stay", BOT_STATE_NON_COMBAT);
@@ -254,8 +277,7 @@ bool GoawayChatShortcutAction::Execute(Event /*event*/)
     ResetReturnPosition();
     ResetStayPosition();
 
-    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "running_away", "Running away", {}));
+    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("running_away", "Running away", {}));
     return true;
 }
 
@@ -263,7 +285,9 @@ bool GrindChatShortcutAction::Execute(Event /*event*/)
 {
     Player* master = GetMaster();
     if (!master)
+    {
         return false;
+    }
 
     botAI->Reset();
     botAI->ChangeStrategy("+grind,-passive,-stay", BOT_STATE_NON_COMBAT);
@@ -271,8 +295,7 @@ bool GrindChatShortcutAction::Execute(Event /*event*/)
     ResetReturnPosition();
     ResetStayPosition();
 
-    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "grinding", "Grinding", {}));
+    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("grinding", "Grinding", {}));
     return true;
 }
 
@@ -280,10 +303,14 @@ bool TankAttackChatShortcutAction::Execute(Event event)
 {
     Player* master = GetMaster();
     if (!master)
+    {
         return false;
+    }
 
     if (!PlayerbotAI::IsTank(bot))
+    {
         return false;
+    }
 
     botAI->Reset();
     botAI->ChangeStrategy("-passive", BOT_STATE_NON_COMBAT);
@@ -294,8 +321,9 @@ bool TankAttackChatShortcutAction::Execute(Event event)
 
     // Here, and not as an action that follows: the reaction engine gets the commands first, and runs no such actions.
     if (botAI->DoSpecificAction("attack my target", event, true))
-        botAI->TellMasterNoFacing(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "attacking", "Attacking", {}));
+    {
+        botAI->TellMasterNoFacing(PlayerbotTextMgr::instance().GetBotTextOrDefault("attacking", "Attacking", {}));
+    }
 
     return true;
 }
@@ -304,10 +332,14 @@ bool MaxDpsChatShortcutAction::Execute(Event /*event*/)
 {
     Player* master = GetMaster();
     if (!master)
+    {
         return false;
+    }
 
     if (!botAI->ContainsStrategy(STRATEGY_TYPE_DPS))
+    {
         return false;
+    }
 
     botAI->Reset();
 

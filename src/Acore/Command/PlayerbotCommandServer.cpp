@@ -29,15 +29,21 @@ bool ReadLine(socket_ptr sock, std::string* buffer, std::string* line)
     {
         constexpr size_t MAX_LINE = 4096;
         if (buffer->size() > MAX_LINE)
+        {
             return false;
+        }
 
         char buf[1025];
         boost::system::error_code error;
         size_t n = sock->read_some(boost::asio::buffer(buf, sizeof(buf) - 1), error);  // one byte for the end
         if (n == static_cast<size_t>(-1) || error == boost::asio::error::eof)
+        {
             return false;
+        }
         else if (error)
+        {
             throw boost::system::system_error(error);  // Some other error.
+        }
 
         buf[n] = 0;
         *buffer += buf;

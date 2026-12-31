@@ -19,21 +19,17 @@ public:
 private:
     static ActionNode* sinister_strike([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "sinister strike",
-            /*P*/ {},
-            /*A*/ { NextAction("melee") },
-            /*C*/ {}
-        );
+        return new ActionNode("sinister strike",
+                              /*P*/ {},
+                              /*A*/ {NextAction("melee")},
+                              /*C*/ {});
     }
     static ActionNode* rupture([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            "rupture",
-            /*P*/ {},
-            /*A*/ { NextAction("eviscerate") },
-            /*C*/ {}
-        );
+        return new ActionNode("rupture",
+                              /*P*/ {},
+                              /*A*/ {NextAction("eviscerate")},
+                              /*C*/ {});
     }
 };
 
@@ -44,79 +40,30 @@ CombatRogueStrategy::CombatRogueStrategy(PlayerbotAI* botAI) : GenericRogueStrat
 
 std::vector<NextAction> CombatRogueStrategy::getDefaultActions()
 {
-    return {
-        NextAction("killing spree", ACTION_DEFAULT + 0.1f),
-        NextAction("melee", ACTION_DEFAULT)
-    };
+    return {NextAction("killing spree", ACTION_DEFAULT + 0.1f), NextAction("melee", ACTION_DEFAULT)};
 }
 
 void CombatRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     GenericRogueStrategy::InitTriggers(triggers);
 
-    triggers.push_back(
-        new TriggerNode(
-            "high energy available",
-            {
-                NextAction("garrote", ACTION_HIGH + 7),
-                NextAction("ambush", ACTION_HIGH + 6),
-                NextAction("cheap shot", ACTION_HIGH + 5.9f)  // from the front
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode(
+        "high energy available", {
+                                     NextAction("garrote", ACTION_HIGH + 7), NextAction("ambush", ACTION_HIGH + 6),
+                                     NextAction("cheap shot", ACTION_HIGH + 5.9f)  // from the front
+                                 }));
+
+    triggers.push_back(new TriggerNode("high energy available", {NextAction("sinister strike", ACTION_NORMAL + 3)}));
+
+    triggers.push_back(new TriggerNode("slice and dice", {NextAction("slice and dice", ACTION_HIGH + 5)}));
+
+    triggers.push_back(new TriggerNode("riposte", {NextAction("riposte", ACTION_HIGH + 4)}));
+
+    triggers.push_back(new TriggerNode(
+        "combo points 5 available", {NextAction("rupture", ACTION_HIGH + 1), NextAction("eviscerate", ACTION_HIGH)}));
 
     triggers.push_back(
-        new TriggerNode(
-            "high energy available",
-            {
-                NextAction("sinister strike", ACTION_NORMAL + 3)
-            }
-        )
-    );
+        new TriggerNode("target with combo points almost dead", {NextAction("eviscerate", ACTION_HIGH + 2)}));
 
-    triggers.push_back(
-        new TriggerNode(
-            "slice and dice",
-            {
-                NextAction("slice and dice", ACTION_HIGH + 5)
-            }
-        )
-    );
-
-    triggers.push_back(
-        new TriggerNode(
-            "riposte",
-            {
-                NextAction("riposte", ACTION_HIGH + 4)
-            }
-        )
-    );
-
-    triggers.push_back(
-        new TriggerNode(
-            "combo points 5 available",
-            {
-                NextAction("rupture", ACTION_HIGH + 1),
-                NextAction("eviscerate", ACTION_HIGH)
-            }
-        )
-    );
-
-    triggers.push_back(
-        new TriggerNode(
-            "target with combo points almost dead",
-            {
-                NextAction("eviscerate", ACTION_HIGH + 2)
-            }
-        )
-    );
-
-    triggers.push_back(
-        new TriggerNode(
-            "expose armor",
-            {
-                NextAction("expose armor", ACTION_HIGH + 3)
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode("expose armor", {NextAction("expose armor", ACTION_HIGH + 3)}));
 }

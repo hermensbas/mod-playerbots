@@ -56,13 +56,17 @@ JumpArc JumpArc::Jump(Player const* bot, WorldPosition const& start, float angle
 JumpArc JumpArc::Knockback(Player* bot, float angle, float speed, float verticalSpeed)
 {
     if (bot->isSwimming() || IsSelfBot(bot) || bot->IsFlying() || bot->GetTransport())
+    {
         return {};
+    }
 
     bool const isDungeon = bot->GetMap()->IsDungeon();
     JumpArc const arc = Calculate(bot, WorldPosition(bot), angle, speed, verticalSpeed,
                                   isDungeon ? KNOCKBACK_MAX_DROP_DUNGEON : KNOCKBACK_MAX_DROP, true);
     if (arc.IsEmpty() || (isDungeon && arc._isInLiquid))
+    {
         return {};
+    }
 
     WorldPosition const& landing = arc._landing;
     G3D::Vector3 const point(landing.GetPositionX(), landing.GetPositionY(), landing.GetPositionZ());
@@ -77,8 +81,8 @@ JumpArc JumpArc::KnockbackToEdge(Player* bot, float angle, float speed, float ve
     bot->MovePositionToFirstCollision(landing, speed * 2.0f * verticalSpeed / gravity, angle - bot->GetOrientation());
 
     JumpArc arc;
-    arc._landing = WorldPosition(bot->GetMapId(), landing.GetPositionX(), landing.GetPositionY(),
-                                 landing.GetPositionZ());
+    arc._landing =
+        WorldPosition(bot->GetMapId(), landing.GetPositionX(), landing.GetPositionY(), landing.GetPositionZ());
     arc._isInLiquid = bot->GetMap()->IsInWater(bot->GetPhaseMask(), landing.GetPositionX(), landing.GetPositionY(),
                                                landing.GetPositionZ(), bot->GetCollisionHeight());
     arc._top = bot->GetPositionZ() + verticalSpeed * verticalSpeed / (2.0f * gravity);
@@ -87,8 +91,8 @@ JumpArc JumpArc::KnockbackToEdge(Player* bot, float angle, float speed, float ve
     return bot->GetExactDist(&landing) > MIN_JUMP_SPEED * arc._time ? arc : JumpArc();
 }
 
-JumpArc JumpArc::Calculate(Player const* bot, WorldPosition const& start, float angle, float speed,
-                           float verticalSpeed, float maxDrop, bool isKnocked)
+JumpArc JumpArc::Calculate(Player const* bot, WorldPosition const& start, float angle, float speed, float verticalSpeed,
+                           float maxDrop, bool isKnocked)
 {
     Map* map = bot->GetMap();
     uint32 const phaseMask = bot->GetPhaseMask();
@@ -100,17 +104,23 @@ JumpArc JumpArc::Calculate(Player const* bot, WorldPosition const& start, float 
     float const step = std::min(MAX_TIME_STEP, MAX_WAY_STEP / speed);
 
     // At the height of the knees and of the head. The line of sight does not see the terrain.
-    bool const isUnderTerrain = start.GetPositionZ() < map->GetGridHeight(start.GetPositionX(), start.GetPositionY()) -
-                                                           UNDER_TERRAIN_DEPTH;
+    bool const isUnderTerrain =
+        start.GetPositionZ() < map->GetGridHeight(start.GetPositionX(), start.GetPositionY()) - UNDER_TERRAIN_DEPTH;
     auto const isFree = [&](G3D::Vector3 const& from, G3D::Vector3 const& to)
     {
         if (!isUnderTerrain && map->GetGridHeight(to.x, to.y) > to.z + MAX_LEDGE)
+        {
             return false;
+        }
 
         for (float const up : {MAX_LEDGE, height})
+        {
             if (!map->isInLineOfSight(from.x, from.y, from.z + up, to.x, to.y, to.z + up, phaseMask,
                                       LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
+            {
                 return false;
+            }
+        }
 
         return true;
     };
@@ -126,17 +136,21 @@ JumpArc JumpArc::Calculate(Player const* bot, WorldPosition const& start, float 
     auto const getSurface = [&](float fromZ, G3D::Vector3 const& to)
     {
         Surface surface;
-        surface.z = map->GetHeight(phaseMask, to.x, to.y, std::max(fromZ, to.z) + height, true,
-                                   2.0f * maxDrop + height);
+        surface.z =
+            map->GetHeight(phaseMask, to.x, to.y, std::max(fromZ, to.z) + height, true, 2.0f * maxDrop + height);
         LiquidData const liquid = map->GetLiquidData(phaseMask, to.x, to.y, to.z, height, {});
         // A bot that stands in the water does not land on it when it jumps off.
         if (liquid.Status == LIQUID_MAP_NO_WATER || liquid.Level <= surface.z || fromZ < liquid.Level)
+        {
             return surface;
+        }
 
         surface.isLava = liquid.Flags & (MAP_LIQUID_TYPE_MAGMA | MAP_LIQUID_TYPE_SLIME);
         surface.isLiquid = surface.isLava || liquid.Level - surface.z >= swimDepth;
         if (surface.isLiquid)
+        {
             surface.z = liquid.Level;
+        }
 
         return surface;
     };
@@ -175,7 +189,9 @@ JumpArc JumpArc::Calculate(Player const* bot, WorldPosition const& start, float 
             if (ledge <= MAX_LEDGE && isFree(position, landing))
             {
                 if (surface.isLava && !isKnocked)
+                {
                     return {};
+                }
 
                 arc._landing = WorldPosition(start.GetMapId(), landing.x, landing.y, landing.z);
                 arc._time = time + after;
@@ -191,18 +207,24 @@ JumpArc JumpArc::Calculate(Player const* bot, WorldPosition const& start, float 
             time += step;
             arc._top = std::max(arc._top, position.z);
             if (start.GetPositionZ() - position.z > maxDrop)
+            {
                 return {};
+            }
 
             continue;
         }
 
         if (!isKnocked)
+        {
             return {};
+        }
 
         // Under a ceiling the bot flies on. At a wall it comes off it a little, and falls down.
         G3D::Vector3 const level(next.x, next.y, position.z);
         if (velocity.z > 0.0f && getSurface(position.z, level).z <= level.z && isFree(position, level))
+        {
             velocity.z = 0.0f;
+        }
         else if (!isAtWall)
         {
             isAtWall = true;
@@ -210,15 +232,22 @@ JumpArc JumpArc::Calculate(Player const* bot, WorldPosition const& start, float 
             velocity.y = -MIN_SPEED * std::sin(angle);
         }
         else if (velocity.z > 0.0f)
+        {
             velocity.z = 0.0f;
+        }
         else
+        {
             return {};
+        }
     }
 
     return {};
 }
 
-bool JumpArc::IsHarmless() const { return !_isInLava && (_isInLiquid || GetFallHeight() < SAFE_FALL_HEIGHT); }
+bool JumpArc::IsHarmless() const
+{
+    return !_isInLava && (_isInLiquid || GetFallHeight() < SAFE_FALL_HEIGHT);
+}
 
 void JumpArc::Fly(Player* bot, Facing facing, bool isKnocked) const
 {
@@ -238,9 +267,13 @@ void JumpArc::Fly(Player* bot, Facing facing, bool isKnocked) const
         init.SetParabolic(verticalSpeed * _time / 4.0f, 0.0f);
         init.SetVelocity(speed);
         if (facing == Facing::BACK)
+        {
             init.SetOrientationInversed();
+        }
         else
+        {
             init.SetOrientationFixed(true);
+        }
 
         init.Launch();
     }
@@ -248,79 +281,100 @@ void JumpArc::Fly(Player* bot, Facing facing, bool isKnocked) const
     uint32 const spline = bot->movespline->GetId();
     PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
     if (!botAI)
+    {
         return;
+    }
 
     LastMovement& lastMove = botAI->GetAiObjectContext()->GetValue<LastMovement&>("last movement")->Get();
     lastMove.jumpSpline = spline;
     lastMove.isKnocked = isKnocked;
 
     // A player who can fly does not come down: it floats at the highest point until the spell ends. The spell can come
-    // after the push. Not after a fall without a push (Drop): the mount is gone then, and its spell for a moment not yet.
+    // after the push. Not after a fall without a push (Drop): the mount is gone then, and its spell for a moment not
+    // yet.
     if (float const rise = _top - bot->GetPositionZ(); isKnocked && rise > 0.0f)
     {
         uint32 const riseTime = std::sqrt(2.0f * rise / float(Movement::gravity)) * IN_MILLISECONDS;
-        bot->m_Events.AddEventAtOffset([bot, spline]
-        {
-            if (!bot->IsInWorld() || bot->movespline->Finalized() || bot->movespline->GetId() != spline ||
-                !BotMovementFlags::IsLiftedBySpell(bot))
-                return;
+        bot->m_Events.AddEventAtOffset(
+            [bot, spline]
+            {
+                if (!bot->IsInWorld() || bot->movespline->Finalized() || bot->movespline->GetId() != spline ||
+                    !BotMovementFlags::IsLiftedBySpell(bot))
+                {
+                    return;
+                }
 
-            BotMovementFlags::TakeOff(bot);
-            bot->StopMoving();
-            bot->GetMotionMaster()->Clear();
-            LOG_DEBUG("playerbots", "[Knockback] {} floats at ({:.0f},{:.0f},{:.0f}) map {}", bot->GetName(),
-                      bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), bot->GetMapId());
-        }, Milliseconds(riseTime));
+                BotMovementFlags::TakeOff(bot);
+                bot->StopMoving();
+                bot->GetMotionMaster()->Clear();
+                LOG_DEBUG("playerbots", "[Knockback] {} floats at ({:.0f},{:.0f},{:.0f}) map {}", bot->GetName(),
+                          bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), bot->GetMapId());
+            },
+            Milliseconds(riseTime));
     }
 
     // The client of a player reports the landing.
-    bot->m_Events.AddEventAtOffset([bot, spline, arc = *this]
-    {
-        if (!bot->IsInWorld() || !bot->IsAlive() || bot->GetMapId() != arc._landing.GetMapId())
-            return;
-
-        // The core counts the time of the events before that of the splines, so the bot is still on its way here.
-        if (bot->movespline->Finalized())
+    bot->m_Events.AddEventAtOffset(
+        [bot, spline, arc = *this]
         {
-            Drop(bot);
-            return;
-        }
+            if (!bot->IsInWorld() || !bot->IsAlive() || bot->GetMapId() != arc._landing.GetMapId())
+            {
+                return;
+            }
 
-        if (bot->movespline->GetId() != spline)
-            return;
+            // The core counts the time of the events before that of the splines, so the bot is still on its way here.
+            if (bot->movespline->Finalized())
+            {
+                Drop(bot);
+                return;
+            }
 
-        if (!arc._isInLiquid && !bot->IsFlying() && arc.GetFallHeight() >= SAFE_FALL_HEIGHT)
-        {
-            MovementInfo landing = bot->m_movementInfo;
-            landing.pos.Relocate(arc._landing);
-            bot->SetFallInformation(0, arc._top);
-            bot->HandleFall(landing);
-            bot->SetFallInformation(0, arc._landing.GetPositionZ());
-        }
+            if (bot->movespline->GetId() != spline)
+            {
+                return;
+            }
 
-        bot->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_LANDING);
-    }, Milliseconds(bot->movespline->Duration()));
+            if (!arc._isInLiquid && !bot->IsFlying() && arc.GetFallHeight() >= SAFE_FALL_HEIGHT)
+            {
+                MovementInfo landing = bot->m_movementInfo;
+                landing.pos.Relocate(arc._landing);
+                bot->SetFallInformation(0, arc._top);
+                bot->HandleFall(landing);
+                bot->SetFallInformation(0, arc._landing.GetPositionZ());
+            }
+
+            bot->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_LANDING);
+        },
+        Milliseconds(bot->movespline->Duration()));
 }
 
 void JumpArc::Drop(Player* bot)
 {
     PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
     if (!botAI || IsSelfBot(bot) || bot->IsFlying() || bot->IsInFlight() || bot->GetTransport() || bot->GetVehicle())
+    {
         return;
+    }
 
     // A fall would end the move of a bot that runs away in fear.
     MovementGeneratorType const move = bot->GetMotionMaster()->GetMotionSlotType(MOTION_SLOT_CONTROLLED);
     if (move != NULL_MOTION_TYPE && move != EFFECT_MOTION_TYPE)
+    {
         return;
+    }
 
     // It falls already.
     if (botAI->GetAiObjectContext()->GetValue<LastMovement&>("last movement")->Get().IsJumping(bot))
+    {
         return;
+    }
 
     // On the ground, or in the water.
     float const surface = bot->GetMapWaterOrGroundLevel(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
     if (surface <= INVALID_HEIGHT || bot->GetPositionZ() < surface + MIN_FALL_HEIGHT)
+    {
         return;
+    }
 
     JumpArc const arc = Calculate(bot, WorldPosition(bot), bot->GetOrientation(), 0.0f, 0.0f, DROP_MAX_HEIGHT, true);
     if (!arc.IsEmpty())

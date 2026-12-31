@@ -26,8 +26,8 @@ bool TaxiAction::Execute(Event event)
     {
         movement.taxiNodes.clear();
         movement.Set(nullptr);
-        botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "taxi_ready_next_flight", "I am ready for the next flight", {}));
+        botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("taxi_ready_next_flight",
+                                                                           "I am ready for the next flight", {}));
         return true;
     }
 
@@ -36,13 +36,19 @@ bool TaxiAction::Execute(Event event)
     {
         Creature* npc = ObjectAccessor::GetCreature(*bot, guid);
         if (!npc || !npc->IsAlive())
+        {
             continue;
+        }
 
         if (!(npc->GetNpcFlags() & UNIT_NPC_FLAG_FLIGHTMASTER))
+        {
             continue;
+        }
 
         if (bot->GetDistance(npc) > sPlayerbotAIConfig.FarDistance)
+        {
             continue;
+        }
 
         bot->GetSession()->SendLearnNewTaxiNode(npc);
         uint32 curloc = sObjectMgr->GetNearestTaxiNode(npc->GetPositionX(), npc->GetPositionY(), npc->GetPositionZ(),
@@ -53,14 +59,18 @@ bool TaxiAction::Execute(Event event)
         {
             TaxiPathEntry const* entry = sTaxiPathStore.LookupEntry(i);
             if (!entry || entry->from != curloc)
+            {
                 continue;
+            }
 
             // Without a mount for its side it is a ship, or a flight of a quest.
             TaxiNodesEntry const* dest = sTaxiNodesStore.LookupEntry(entry->to);
             if (dest && dest->MountCreatureID[bot->GetTeamId() == TEAM_ALLIANCE ? 1 : 0] &&
                 (bot->isTaxiCheater() || bot->m_taxi.IsTaximaskNodeKnown(entry->to)) &&
                 sTravelMgr.IsFlightMasterThere(bot, entry->to))
+            {
                 nodes.push_back(i);
+            }
         }
 
         if (param == "?")
@@ -72,11 +82,15 @@ bool TaxiAction::Execute(Event event)
             {
                 TaxiPathEntry const* entry = sTaxiPathStore.LookupEntry(node);
                 if (!entry)
+                {
                     continue;
+                }
 
                 TaxiNodesEntry const* dest = sTaxiNodesStore.LookupEntry(entry->to);
                 if (!dest)
+                {
                     continue;
+                }
 
                 std::ostringstream out;
                 out << index++ << ": " << dest->name[0];
@@ -97,9 +111,8 @@ bool TaxiAction::Execute(Event event)
         if (botAI->HasGameClientMaster())
         {
             uint32 index = botAI->GetGroupSlotIndex(bot);
-            uint32 delay = sPlayerbotAIConfig.BotTaxiDelayMin +
-                          index * sPlayerbotAIConfig.BotTaxiGapMs +
-                          urand(0, sPlayerbotAIConfig.BotTaxiGapJitterMs);
+            uint32 delay = sPlayerbotAIConfig.BotTaxiDelayMin + index * sPlayerbotAIConfig.BotTaxiGapMs +
+                           urand(0, sPlayerbotAIConfig.BotTaxiGapJitterMs);
 
             delay = std::min(delay, sPlayerbotAIConfig.BotTaxiDelayMax);
 
@@ -114,12 +127,16 @@ bool TaxiAction::Execute(Event event)
                     PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
                     Creature* npc = ObjectAccessor::GetCreature(*bot, npcGuid);
                     if (!botAI || !npc)
+                    {
                         return;
+                    }
 
                     AiObjectContext* context = botAI->GetAiObjectContext();
                     LastMovement const& movement = AI_VALUE(LastMovement&, "last taxi");
                     if (!movement.taxiNodes.empty())
+                    {
                         botAI->StartTaxi(movement.taxiNodes, npc);
+                    }
                 },
                 delay);
             botAI->SetNextCheckDelay(delay + 50);
@@ -130,15 +147,15 @@ bool TaxiAction::Execute(Event event)
         {
             movement.taxiNodes.clear();
             movement.Set(nullptr);
-            botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "taxi_cant_fly_with_you", "I can't fly with you", {}));
+            botAI->TellError(
+                PlayerbotTextMgr::instance().GetBotTextOrDefault("taxi_cant_fly_with_you", "I can't fly with you", {}));
             return false;
         }
 
         return true;
     }
 
-    botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "taxi_no_flightmaster_nearby", "Cannot find any flightmaster to talk", {}));
+    botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault("taxi_no_flightmaster_nearby",
+                                                                      "Cannot find any flightmaster to talk", {}));
     return false;
 }

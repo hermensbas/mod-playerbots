@@ -8,5 +8,5 @@
 
 void RpgJumpStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(new TriggerNode("random jump", { NextAction("jump::random", ACTION_PASSTHROUGH) }));
+    triggers.push_back(new TriggerNode("random jump", {NextAction("jump::random", ACTION_PASSTHROUGH)}));
 }

@@ -50,7 +50,7 @@ public:
         creators["melee"] = &ShamanCombatStrategyFactoryInternal::enh;
         creators["dps"] = &ShamanCombatStrategyFactoryInternal::enh;
         creators["caster"] = &ShamanCombatStrategyFactoryInternal::ele;
-        //creators["offheal"] = &ShamanCombatStrategyFactoryInternal::offheal;
+        // creators["offheal"] = &ShamanCombatStrategyFactoryInternal::offheal;
         creators["resto"] = &ShamanCombatStrategyFactoryInternal::resto;
         creators["enh"] = &ShamanCombatStrategyFactoryInternal::enh;
         creators["ele"] = &ShamanCombatStrategyFactoryInternal::ele;
@@ -172,9 +172,12 @@ public:
         creators["earth shock execute"] = &ShamanATriggerFactoryInternal::earth_shock_execute;
         creators["spirit walk ready"] = &ShamanATriggerFactoryInternal::spirit_walk_ready;
         creators["chain lightning no cd"] = &ShamanATriggerFactoryInternal::chain_lightning_no_cd;
-        creators["call of the elements and enemy within melee"] = &ShamanATriggerFactoryInternal::call_of_the_elements_and_enemy_within_melee;
-        creators["maelstrom weapon 5 and medium aoe"] = &ShamanATriggerFactoryInternal::maelstrom_weapon_5_and_medium_aoe;
-        creators["maelstrom weapon 4 and medium aoe"] = &ShamanATriggerFactoryInternal::maelstrom_weapon_4_and_medium_aoe;
+        creators["call of the elements and enemy within melee"] =
+            &ShamanATriggerFactoryInternal::call_of_the_elements_and_enemy_within_melee;
+        creators["maelstrom weapon 5 and medium aoe"] =
+            &ShamanATriggerFactoryInternal::maelstrom_weapon_5_and_medium_aoe;
+        creators["maelstrom weapon 4 and medium aoe"] =
+            &ShamanATriggerFactoryInternal::maelstrom_weapon_4_and_medium_aoe;
         creators["call of the elements"] = &ShamanATriggerFactoryInternal::call_of_the_elements;
         creators["totemic recall"] = &ShamanATriggerFactoryInternal::totemic_recall;
         creators["no earth totem"] = &ShamanATriggerFactoryInternal::no_earth_totem;
@@ -206,9 +209,18 @@ private:
     static Trigger* heroism(PlayerbotAI* botAI) { return new HeroismTrigger(botAI); }
     static Trigger* bloodlust(PlayerbotAI* botAI) { return new BloodlustTrigger(botAI); }
     static Trigger* elemental_mastery(PlayerbotAI* botAI) { return new ElementalMasteryTrigger(botAI); }
-    static Trigger* party_member_cleanse_disease(PlayerbotAI* botAI) { return new PartyMemberCleanseSpiritDiseaseTrigger(botAI); }
-    static Trigger* party_member_cleanse_curse(PlayerbotAI* botAI) { return new PartyMemberCleanseSpiritCurseTrigger(botAI); }
-    static Trigger* party_member_cleanse_poison(PlayerbotAI* botAI) { return new PartyMemberCleanseSpiritPoisonTrigger(botAI); }
+    static Trigger* party_member_cleanse_disease(PlayerbotAI* botAI)
+    {
+        return new PartyMemberCleanseSpiritDiseaseTrigger(botAI);
+    }
+    static Trigger* party_member_cleanse_curse(PlayerbotAI* botAI)
+    {
+        return new PartyMemberCleanseSpiritCurseTrigger(botAI);
+    }
+    static Trigger* party_member_cleanse_poison(PlayerbotAI* botAI)
+    {
+        return new PartyMemberCleanseSpiritPoisonTrigger(botAI);
+    }
     static Trigger* cleanse_disease(PlayerbotAI* botAI) { return new CleanseSpiritDiseaseTrigger(botAI); }
     static Trigger* cleanse_curse(PlayerbotAI* botAI) { return new CleanseSpiritCurseTrigger(botAI); }
     static Trigger* cleanse_poison(PlayerbotAI* botAI) { return new CleanseSpiritPoisonTrigger(botAI); }
@@ -227,7 +239,10 @@ private:
     static Trigger* water_shield(PlayerbotAI* botAI) { return new WaterShieldTrigger(botAI); }
     static Trigger* lightning_shield(PlayerbotAI* botAI) { return new LightningShieldTrigger(botAI); }
     static Trigger* frost_shock_snare(PlayerbotAI* botAI) { return new FrostShockSnareTrigger(botAI); }
-    static Trigger* wind_shear_on_enemy_healer(PlayerbotAI* botAI) { return new WindShearInterruptEnemyHealerSpellTrigger(botAI); }
+    static Trigger* wind_shear_on_enemy_healer(PlayerbotAI* botAI)
+    {
+        return new WindShearInterruptEnemyHealerSpellTrigger(botAI);
+    }
     static Trigger* earth_shield_on_main_tank(PlayerbotAI* botAI) { return new EarthShieldOnMainTankTrigger(botAI); }
     static Trigger* flame_shock(PlayerbotAI* botAI) { return new FlameShockTrigger(botAI); }
     static Trigger* fire_elemental_totem(PlayerbotAI* botAI) { return new FireElementalTotemTrigger(botAI); }
@@ -235,16 +250,28 @@ private:
     static Trigger* earth_shock_execute(PlayerbotAI* botAI) { return new EarthShockExecuteTrigger(botAI); }
     static Trigger* spirit_walk_ready(PlayerbotAI* botAI) { return new SpiritWalkTrigger(botAI); }
     static Trigger* chain_lightning_no_cd(PlayerbotAI* botAI) { return new ChainLightningNoCdTrigger(botAI); }
-    static Trigger* call_of_the_elements_and_enemy_within_melee(PlayerbotAI* botAI) { return new CallOfTheElementsAndEnemyWithinMeleeTrigger(botAI); }
-    static Trigger* maelstrom_weapon_5_and_medium_aoe(PlayerbotAI* botAI) { return new MaelstromWeapon5AndMediumAoeTrigger(botAI); }
-    static Trigger* maelstrom_weapon_4_and_medium_aoe(PlayerbotAI* botAI) { return new MaelstromWeapon4AndMediumAoeTrigger(botAI); }
+    static Trigger* call_of_the_elements_and_enemy_within_melee(PlayerbotAI* botAI)
+    {
+        return new CallOfTheElementsAndEnemyWithinMeleeTrigger(botAI);
+    }
+    static Trigger* maelstrom_weapon_5_and_medium_aoe(PlayerbotAI* botAI)
+    {
+        return new MaelstromWeapon5AndMediumAoeTrigger(botAI);
+    }
+    static Trigger* maelstrom_weapon_4_and_medium_aoe(PlayerbotAI* botAI)
+    {
+        return new MaelstromWeapon4AndMediumAoeTrigger(botAI);
+    }
     static Trigger* call_of_the_elements(PlayerbotAI* botAI) { return new CallOfTheElementsTrigger(botAI); }
     static Trigger* totemic_recall(PlayerbotAI* botAI) { return new TotemicRecallTrigger(botAI); }
     static Trigger* no_earth_totem(PlayerbotAI* botAI) { return new NoEarthTotemTrigger(botAI); }
     static Trigger* no_fire_totem(PlayerbotAI* botAI) { return new NoFireTotemTrigger(botAI); }
     static Trigger* no_water_totem(PlayerbotAI* botAI) { return new NoWaterTotemTrigger(botAI); }
     static Trigger* no_air_totem(PlayerbotAI* botAI) { return new NoAirTotemTrigger(botAI); }
-    static Trigger* set_strength_of_earth_totem(PlayerbotAI* botAI) { return new SetStrengthOfEarthTotemTrigger(botAI); }
+    static Trigger* set_strength_of_earth_totem(PlayerbotAI* botAI)
+    {
+        return new SetStrengthOfEarthTotemTrigger(botAI);
+    }
     static Trigger* set_stoneskin_totem(PlayerbotAI* botAI) { return new SetStoneskinTotemTrigger(botAI); }
     static Trigger* set_tremor_totem(PlayerbotAI* botAI) { return new SetTremorTotemTrigger(botAI); }
     static Trigger* set_earthbind_totem(PlayerbotAI* botAI) { return new SetEarthbindTotemTrigger(botAI); }
@@ -259,7 +286,10 @@ private:
     static Trigger* set_fire_resistance_totem(PlayerbotAI* botAI) { return new SetFireResistanceTotemTrigger(botAI); }
     static Trigger* set_wrath_of_air_totem(PlayerbotAI* botAI) { return new SetWrathOfAirTotemTrigger(botAI); }
     static Trigger* set_windfury_totem(PlayerbotAI* botAI) { return new SetWindfuryTotemTrigger(botAI); }
-    static Trigger* set_nature_resistance_totem(PlayerbotAI* botAI) { return new SetNatureResistanceTotemTrigger(botAI); }
+    static Trigger* set_nature_resistance_totem(PlayerbotAI* botAI)
+    {
+        return new SetNatureResistanceTotemTrigger(botAI);
+    }
     static Trigger* set_grounding_totem(PlayerbotAI* botAI) { return new SetGroundingTotemTrigger(botAI); }
 };
 
@@ -375,9 +405,18 @@ private:
     static Action* earth_shock(PlayerbotAI* botAI) { return new CastEarthShockAction(botAI); }
     static Action* flame_shock(PlayerbotAI* botAI) { return new CastFlameShockAction(botAI); }
     static Action* cleanse_spirit(PlayerbotAI* botAI) { return new CastCleanseSpiritAction(botAI); }
-    static Action* cleanse_spirit_poison_on_party(PlayerbotAI* botAI) { return new CastCleanseSpiritPoisonOnPartyAction(botAI); }
-    static Action* cleanse_spirit_disease_on_party(PlayerbotAI* botAI) { return new CastCleanseSpiritDiseaseOnPartyAction(botAI); }
-    static Action* cleanse_spirit_curse_on_party(PlayerbotAI* botAI) { return new CastCleanseSpiritCurseOnPartyAction(botAI); }
+    static Action* cleanse_spirit_poison_on_party(PlayerbotAI* botAI)
+    {
+        return new CastCleanseSpiritPoisonOnPartyAction(botAI);
+    }
+    static Action* cleanse_spirit_disease_on_party(PlayerbotAI* botAI)
+    {
+        return new CastCleanseSpiritDiseaseOnPartyAction(botAI);
+    }
+    static Action* cleanse_spirit_curse_on_party(PlayerbotAI* botAI)
+    {
+        return new CastCleanseSpiritCurseOnPartyAction(botAI);
+    }
     static Action* water_walking(PlayerbotAI* botAI) { return new CastWaterWalkingAction(botAI); }
     static Action* water_breathing(PlayerbotAI* botAI) { return new CastWaterBreathingAction(botAI); }
     static Action* water_walking_on_party(PlayerbotAI* botAI) { return new CastWaterWalkingOnPartyAction(botAI); }
@@ -386,17 +425,33 @@ private:
     static Action* lightning_shield(PlayerbotAI* botAI) { return new CastLightningShieldAction(botAI); }
     static Action* fire_nova(PlayerbotAI* botAI) { return new CastFireNovaAction(botAI); }
     static Action* wind_shear(PlayerbotAI* botAI) { return new CastWindShearAction(botAI); }
-    static Action* rockbiter_weapon_main_hand(PlayerbotAI* botAI) { return new CastRockbiterWeaponMainHandAction(botAI); }
-    static Action* flametongue_weapon_main_hand(PlayerbotAI* botAI) { return new CastFlametongueWeaponMainHandAction(botAI); }
-    static Action* flametongue_weapon_off_hand(PlayerbotAI* botAI) { return new CastFlametongueWeaponOffHandAction(botAI); }
-    // static Action* frostbrand_weapon_off_hand(PlayerbotAI* botAI) { return new CastFrostbrandWeaponOffHandAction(botAI); }
-    static Action* earthliving_weapon_main_hand(PlayerbotAI* botAI) { return new CastEarthlivingWeaponMainHandAction(botAI); }
+    static Action* rockbiter_weapon_main_hand(PlayerbotAI* botAI)
+    {
+        return new CastRockbiterWeaponMainHandAction(botAI);
+    }
+    static Action* flametongue_weapon_main_hand(PlayerbotAI* botAI)
+    {
+        return new CastFlametongueWeaponMainHandAction(botAI);
+    }
+    static Action* flametongue_weapon_off_hand(PlayerbotAI* botAI)
+    {
+        return new CastFlametongueWeaponOffHandAction(botAI);
+    }
+    // static Action* frostbrand_weapon_off_hand(PlayerbotAI* botAI) { return new
+    // CastFrostbrandWeaponOffHandAction(botAI); }
+    static Action* earthliving_weapon_main_hand(PlayerbotAI* botAI)
+    {
+        return new CastEarthlivingWeaponMainHandAction(botAI);
+    }
     static Action* windfury_weapon_main_hand(PlayerbotAI* botAI) { return new CastWindfuryWeaponMainHandAction(botAI); }
     static Action* purge(PlayerbotAI* botAI) { return new CastPurgeAction(botAI); }
     static Action* healing_wave(PlayerbotAI* botAI) { return new CastHealingWaveAction(botAI); }
     static Action* lesser_healing_wave(PlayerbotAI* botAI) { return new CastLesserHealingWaveAction(botAI); }
     static Action* healing_wave_on_party(PlayerbotAI* botAI) { return new CastHealingWaveOnPartyAction(botAI); }
-    static Action* lesser_healing_wave_on_party(PlayerbotAI* botAI) { return new CastLesserHealingWaveOnPartyAction(botAI); }
+    static Action* lesser_healing_wave_on_party(PlayerbotAI* botAI)
+    {
+        return new CastLesserHealingWaveOnPartyAction(botAI);
+    }
     static Action* chain_heal(PlayerbotAI* botAI) { return new CastChainHealAction(botAI); }
     static Action* natures_swiftness(PlayerbotAI* botAI) { return new CastShamanNaturesSwiftnessAction(botAI); }
     static Action* tidal_force(PlayerbotAI* botAI) { return new CastTidalForceAction(botAI); }
@@ -404,10 +459,19 @@ private:
     static Action* stormstrike(PlayerbotAI* botAI) { return new CastStormstrikeAction(botAI); }
     static Action* lava_lash(PlayerbotAI* botAI) { return new CastLavaLashAction(botAI); }
     static Action* ancestral_spirit(PlayerbotAI* botAI) { return new CastAncestralSpiritAction(botAI); }
-    static Action* wind_shear_on_enemy_healer(PlayerbotAI* botAI) { return new CastWindShearOnEnemyHealerAction(botAI); }
+    static Action* wind_shear_on_enemy_healer(PlayerbotAI* botAI)
+    {
+        return new CastWindShearOnEnemyHealerAction(botAI);
+    }
     static Action* cure_toxins(PlayerbotAI* botAI) { return new CastCureToxinsActionSham(botAI); }
-    static Action* cure_toxins_poison_on_party(PlayerbotAI* botAI) { return new CastCureToxinsPoisonOnPartyActionSham(botAI); }
-    static Action* cure_toxins_disease_on_party(PlayerbotAI* botAI) { return new CastCureToxinsDiseaseOnPartyActionSham(botAI); }
+    static Action* cure_toxins_poison_on_party(PlayerbotAI* botAI)
+    {
+        return new CastCureToxinsPoisonOnPartyActionSham(botAI);
+    }
+    static Action* cure_toxins_disease_on_party(PlayerbotAI* botAI)
+    {
+        return new CastCureToxinsDiseaseOnPartyActionSham(botAI);
+    }
     static Action* lava_burst(PlayerbotAI* botAI) { return new CastLavaBurstAction(botAI); }
     static Action* earth_shield_on_main_tank(PlayerbotAI* botAI) { return new CastEarthShieldOnMainTankAction(botAI); }
     static Action* shamanistic_rage(PlayerbotAI* botAI) { return new CastShamanisticRageAction(botAI); }
@@ -427,7 +491,10 @@ private:
     static Action* frost_resistance_totem(PlayerbotAI* botAI) { return new CastFrostResistanceTotemAction(botAI); }
     static Action* fire_elemental_totem(PlayerbotAI* botAI) { return new CastFireElementalTotemAction(botAI); }
     static Action* hex(PlayerbotAI* botAI) { return new CastHexAction(botAI); }
-    static Action* fire_elemental_totem_melee(PlayerbotAI* botAI) { return new CastFireElementalTotemMeleeAction(botAI); }
+    static Action* fire_elemental_totem_melee(PlayerbotAI* botAI)
+    {
+        return new CastFireElementalTotemMeleeAction(botAI);
+    }
     static Action* healing_stream_totem(PlayerbotAI* botAI) { return new CastHealingStreamTotemAction(botAI); }
     static Action* mana_spring_totem(PlayerbotAI* botAI) { return new CastManaSpringTotemAction(botAI); }
     static Action* cleansing_totem(PlayerbotAI* botAI) { return new CastCleansingTotemAction(botAI); }

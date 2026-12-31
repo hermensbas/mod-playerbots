@@ -29,14 +29,18 @@ void HelpAction::TellChatCommands()
     for (TriggerNode* trigger : triggers)
     {
         if (known.contains(trigger->getName()))
+        {
             commands.insert(trigger->getName());
+        }
 
         delete trigger;
     }
 
     // This one is in the strategy of the class.
     if (bot->IsClass(CLASS_DEATH_KNIGHT))
+    {
         commands.insert("runeforge");
+    }
 
     TellList("Whisper any of", commands);
     botAI->TellMaster("Also a link to an item, a quest or an object");

@@ -14,7 +14,9 @@ bool NoRtiTrigger::IsActive()
     // Out-of-combat RTI usage (explicit chat commands) is handled by chat triggers,
     // not by this generic trigger.
     if (!bot->IsInCombat())
+    {
         return false;
+    }
 
     Unit* target = AI_VALUE(Unit*, "rti target");
     return target == nullptr;
@@ -27,19 +29,27 @@ bool RtiCcTrigger::IsActive()
 {
     // Without a group there are no raid icons.
     if (!bot->GetGroup())
+    {
         return HasCcTargetTrigger::IsActive();
+    }
 
     Unit* rtiCcTarget = AI_VALUE(Unit*, "rti cc target");
     if (!rtiCcTarget)
+    {
         return false;
+    }
 
     // Not again while the spell works, and not on the sheep of a mage.
     if (AttackersValue::IsCrowdControlled(rtiCcTarget) || botAI->HasAura(getName(), rtiCcTarget))
+    {
         return false;
+    }
 
     Unit* ccTarget = AI_VALUE2(Unit*, "cc target", getName());
     if (ccTarget && ccTarget == rtiCcTarget)
+    {
         return IsCcTargetFree(ccTarget, rtiCcTarget);
+    }
 
     return botAI->CanCastSpell(getName(), rtiCcTarget);
 }

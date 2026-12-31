@@ -34,7 +34,7 @@ public:
 class WarlockBoostStrategy : public Strategy
 {
 public:
-    WarlockBoostStrategy(PlayerbotAI* botAI) : Strategy(botAI){};
+    WarlockBoostStrategy(PlayerbotAI* botAI) : Strategy(botAI) {};
 
     std::string const getName() override { return "boost"; }
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
@@ -52,7 +52,7 @@ public:
 class WarlockCcStrategy : public Strategy
 {
 public:
-    WarlockCcStrategy(PlayerbotAI* botAI) : Strategy(botAI){};
+    WarlockCcStrategy(PlayerbotAI* botAI) : Strategy(botAI) {};
 
     std::string const getName() override { return "cc"; }
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;

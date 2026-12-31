@@ -18,7 +18,10 @@ void NearestNpcsValue::FindUnits(std::list<Unit*>& targets)
     Cell::VisitObjects(bot, searcher, range);
 }
 
-bool NearestNpcsValue::AcceptUnit(Unit* unit) { return !unit->IsPlayer(); }
+bool NearestNpcsValue::AcceptUnit(Unit* unit)
+{
+    return !unit->IsPlayer();
+}
 
 void NearestHostileNpcsValue::FindUnits(std::list<Unit*>& targets)
 {
@@ -30,10 +33,14 @@ void NearestHostileNpcsValue::FindUnits(std::list<Unit*>& targets)
 bool NearestHostileNpcsValue::AcceptUnit(Unit* unit)
 {
     if (!unit || !unit->IsInWorld() || unit->IsDuringRemoveFromWorld())
+    {
         return false;
+    }
 
     if (unit->IsPlayer())
+    {
         return false;
+    }
 
     return unit->IsHostileTo(bot);
 }
@@ -48,11 +55,15 @@ void NearestVehiclesValue::FindUnits(std::list<Unit*>& targets)
 bool NearestVehiclesValue::AcceptUnit(Unit* unit)
 {
     if (!unit || !unit->IsVehicle() || !unit->IsAlive())
+    {
         return false;
+    }
 
     Vehicle* veh = unit->GetVehicleKit();
     if (!veh || !veh->GetAvailableSeatCount())
+    {
         return false;
+    }
 
     return true;
 }
@@ -64,4 +75,7 @@ void NearestTriggersValue::FindUnits(std::list<Unit*>& targets)
     Cell::VisitObjects(bot, searcher, range);
 }
 
-bool NearestTriggersValue::AcceptUnit(Unit* unit) { return !unit->IsPlayer(); }
+bool NearestTriggersValue::AcceptUnit(Unit* unit)
+{
+    return !unit->IsPlayer();
+}

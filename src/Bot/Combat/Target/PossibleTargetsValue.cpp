@@ -41,54 +41,65 @@ void PossibleTargetsValue::FindUnits(std::list<Unit*>& targets)
 bool PossibleTargetsValue::AcceptUnit(Unit* unit)
 {
     if (!AttackersValue::IsPossibleTarget(unit, bot, range))
+    {
         return false;
+    }
 
     // Level-based PvP restrictions
     if (unit->IsPlayer())
     {
         // Self-defense - always allow fighting back
         if (bot->IsInCombat() && bot->GetVictim() == unit)
+        {
             return true;  // Already fighting
+        }
 
         Unit* botAttacker = bot->getAttackerForHelper();
         if (botAttacker)
         {
             if (botAttacker == unit)
+            {
                 return true;  // Enemy attacking
+            }
 
             if (botAttacker->IsPet())
             {
                 Unit* petOwner = botAttacker->GetOwner();
                 if (petOwner && petOwner == unit)
+                {
                     return true;  // Enemy's pet attacking
+                }
             }
         }
 
         // A ghost wants to know who can attack it at its corpse, not whom to attack.
         if (bot->HasPlayerFlag(PLAYER_FLAGS_GHOST))
+        {
             return true;
+        }
 
         // Skip restrictions in BG/Arena
         if (bot->InBattleground() || bot->InArena())
+        {
             return true;
+        }
 
         // Skip restrictions if in duel with this player
         if (bot->duel && bot->duel->Opponent == unit)
+        {
             return true;
+        }
 
         // Capital cities - no restrictions
         uint32 zoneId = bot->GetZoneId();
-        bool inCapitalCity = (zoneId == AREA_STORMWIND_CITY ||
-                            zoneId == AREA_IRONFORGE        ||
-                            zoneId == AREA_DARNASSUS        ||
-                            zoneId == AREA_THE_EXODAR       ||
-                            zoneId == AREA_ORGRIMMAR        ||
-                            zoneId == AREA_THUNDER_BLUFF    ||
-                            zoneId == AREA_UNDERCITY        ||
-                            zoneId == AREA_SILVERMOON_CITY);
+        bool inCapitalCity = (zoneId == AREA_STORMWIND_CITY || zoneId == AREA_IRONFORGE || zoneId == AREA_DARNASSUS ||
+                              zoneId == AREA_THE_EXODAR || zoneId == AREA_ORGRIMMAR || zoneId == AREA_THUNDER_BLUFF ||
+                              zoneId == AREA_UNDERCITY || zoneId == AREA_SILVERMOON_CITY);
 
         if (inCapitalCity)
+        {
             return true;
+        }
 
         // Level difference check
         int32 levelDifference = unit->GetLevel() - bot->GetLevel();
@@ -96,21 +107,29 @@ bool PossibleTargetsValue::AcceptUnit(Unit* unit)
 
         // Extreme difference - do not attack
         if (levelDifference >= EXTREME_LEVEL_DIFF)
+        {
             return false;
+        }
 
         // Calculate attack chance based on level difference
-        uint32 attackChance = 100; // Default 100%: Bot and target's levels are very close
+        uint32 attackChance = 100;  // Default 100%: Bot and target's levels are very close
 
         // There's a chance a bot might gank on an extremly low target
         if ((absLevelDifference < EXTREME_LEVEL_DIFF && absLevelDifference >= HIGH_LEVEL_DIFF) ||
             levelDifference <= -EXTREME_LEVEL_DIFF)
+        {
             attackChance = 25;
+        }
 
         else if (absLevelDifference < HIGH_LEVEL_DIFF && absLevelDifference >= MID_LEVEL_DIFF)
+        {
             attackChance = 50;
+        }
 
         else if (absLevelDifference < MID_LEVEL_DIFF && absLevelDifference >= LOW_LEVEL_DIFF)
+        {
             attackChance = 75;
+        }
 
         // If probability check needed, use deterministic hash-based decision
         if (attackChance < 100)
@@ -150,7 +169,9 @@ void PossibleTriggersValue::FindUnits(std::list<Unit*>& targets)
 bool PossibleTriggersValue::AcceptUnit(Unit* unit)
 {
     if (!unit->HasUnitFlag(UNIT_FLAG_NOT_SELECTABLE))
+    {
         return false;
+    }
 
     Unit::AuraEffectList const& aurasPeriodicTriggerSpell =
         unit->GetAuraEffectsByType(SPELL_AURA_PERIODIC_TRIGGER_SPELL);
@@ -164,15 +185,21 @@ bool PossibleTriggersValue::AcceptUnit(Unit* unit)
             AuraEffect* aurEff = *i;
             SpellInfo const* spellInfo = aurEff->GetSpellInfo();
             if (!spellInfo)
+            {
                 continue;
+            }
             SpellInfo const* triggerSpellInfo =
                 sSpellMgr->GetSpellInfo(spellInfo->Effects[aurEff->GetEffIndex()].TriggerSpell);
             if (!triggerSpellInfo)
+            {
                 continue;
+            }
             for (int j = 0; j < MAX_SPELL_EFFECTS; j++)
             {
                 if (triggerSpellInfo->Effects[j].Effect == SPELL_EFFECT_SCHOOL_DAMAGE)
+                {
                     return true;
+                }
             }
         }
     }

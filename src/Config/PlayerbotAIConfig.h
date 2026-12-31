@@ -61,7 +61,7 @@ enum class AutoPartyBuffMode : uint8
 
 enum NewRpgStatus : int
 {
-    //Initial Status
+    // Initial Status
     RPG_IDLE = 0,
     RPG_GO_GRIND = 1,
     RPG_GO_INN_OR_VILLAGE = 2,
@@ -125,15 +125,16 @@ public:
     bool EnableICCBuffs;
     bool AllowAccountBots, AllowGuildBots, AllowTrustedAccountBots;
     bool RandomBotGuildForm, RandomBotGuildNearby, RandomBotInvitePlayer, InviteChat;
-    uint32 GlobalCoolDown, ReactDelay, MaxWaitForMove, ExpireActionTime,
-        DispelAuraDuration, RepeatDelay, ErrorDelay, SitDelay, ReturnDelay, LootDelay;
+    uint32 GlobalCoolDown, ReactDelay, MaxWaitForMove, ExpireActionTime, DispelAuraDuration, RepeatDelay, ErrorDelay,
+        SitDelay, ReturnDelay, LootDelay;
     uint32 ReactDelayWhenBotInInstance, ReactDelayWhenBotInCombat, ReactDelayWhenBotActive, ReactDelayWhenBotInactive;
     float SightDistance, EnemyPlayerSearchDistance, LootDistance, FleeDistance, FollowDistance, WhisperDistance,
         AggroDistance, WalkDistance, WanderMaxDistance, ProximityDistance, RaidFollowDistance, EatDrinkMinDistance,
         WanderMinDistance;
     // Distances (yards) that are no settings: they follow from the rules of the game, or the code counts on them. The
     // names are those of cmangos.
-    // To its target: the range of a spell comes from the spell itself, SpellDistance is for all other uses and for raids.
+    // To its target: the range of a spell comes from the spell itself, SpellDistance is for all other uses and for
+    // raids.
     static constexpr float SpellDistance = 28.5f;
     static constexpr float ShootDistance = 30.0f;
     static constexpr float HealDistance = 38.5f;
@@ -382,8 +383,8 @@ public:
 
     uint32 CommandServerPort;
     bool PerfMonEnabled;
-    // How many polys one search for a way looks at, at most: normally, and once more before a bot gives up its trip (0 =
-    // no such search). BotPathGenerator reads them when a map gets its first search.
+    // How many polys one search for a way looks at, at most: normally, and once more before a bot gives up its trip (0
+    // = no such search). BotPathGenerator reads them when a map gets its first search.
     int32 PathSearchMaxNodes;
     int32 PathSearchLastTryMaxNodes;
     int32 PathSearchTravelNodeMaxNodes;
@@ -515,24 +516,11 @@ public:
     int32 AddClassAccountPoolSize;
     bool AddClassRandomCharacter;
     int32 MaintenanceCommand;
-    bool AltMaintenanceAttunementQs,
-            AltMaintenanceBags,
-            AltMaintenanceAmmo,
-            AltMaintenanceReagents,
-            AltMaintenanceConsumables,
-            AltMaintenancePotions,
-            AltMaintenanceTalentTree,
-            AltMaintenancePet,
-            AltMaintenancePetTalents,
-            AltMaintenanceClassSpells,
-            AltMaintenanceAvailableSpells,
-            AltMaintenanceSkills,
-            AltMaintenanceReputation,
-            AltMaintenanceSpecialSpells,
-            AltMaintenanceMounts,
-            AltMaintenanceGlyphs,
-            AltMaintenanceKeyring,
-            AltMaintenanceGemsEnchants;
+    bool AltMaintenanceAttunementQs, AltMaintenanceBags, AltMaintenanceAmmo, AltMaintenanceReagents,
+        AltMaintenanceConsumables, AltMaintenancePotions, AltMaintenanceTalentTree, AltMaintenancePet,
+        AltMaintenancePetTalents, AltMaintenanceClassSpells, AltMaintenanceAvailableSpells, AltMaintenanceSkills,
+        AltMaintenanceReputation, AltMaintenanceSpecialSpells, AltMaintenanceMounts, AltMaintenanceGlyphs,
+        AltMaintenanceKeyring, AltMaintenanceGemsEnchants;
     int32 AutoGearCommand, AutoGearCommandAltBots, AutoGearQualityLimit, AutoGearScoreLimit;
     int32 AutoGearBisCommand;
 

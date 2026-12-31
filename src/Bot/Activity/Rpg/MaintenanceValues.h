@@ -70,8 +70,7 @@ public:
 class ShouldBankDepositValue : public BoolCalculatedValue
 {
 public:
-    ShouldBankDepositValue(PlayerbotAI* botAI)
-        : BoolCalculatedValue(botAI, "should bank deposit", 5 * IN_MILLISECONDS)
+    ShouldBankDepositValue(PlayerbotAI* botAI) : BoolCalculatedValue(botAI, "should bank deposit", 5 * IN_MILLISECONDS)
     {
     }
 

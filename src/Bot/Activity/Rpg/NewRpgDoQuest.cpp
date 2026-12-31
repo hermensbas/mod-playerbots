@@ -50,12 +50,16 @@ bool NewRpgDoQuestAction::Execute(Event /*event*/)
     NewRpgInfo& info = botAI->rpgInfo;
     info.questStep = "at a quest giver";
     if (SearchQuestGiverAndAcceptOrReward())
+    {
         return true;
+    }
 
     info.questStep = "chooses a place";
     auto* dataPtr = std::get_if<NewRpgInfo::DoQuest>(&info.data);
     if (!dataPtr)
+    {
         return false;
+    }
     auto& data = *dataPtr;
     uint32 questId = data.questId;
     QuestStatus const questStatus = data.GetQuest() ? bot->GetQuestStatus(questId) : QUEST_STATUS_NONE;
@@ -86,7 +90,9 @@ void NewRpgDoQuestAction::ComeUp()
 bool NewRpgDoQuestAction::HasArrived(NewRpgInfo::DoQuest const& data, float distance)
 {
     if (GetDistanceTo(data.pos) <= distance)
+    {
         return true;
+    }
 
     // As in cmangos (TravelDestination::IsIn), at any spawn of the creature: the bot can meet one on the way. Not at
     // the one that it just leaves, and not at an empty one.
@@ -121,8 +127,8 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
         GoToPlace(data, PickQuestPlace(places));
     }
 
-    bool const isExploring = data.objectiveIdx == NewRpgHelpers::QUEST_MARKER_EXPLORE &&
-                             !NewRpgHelpers::GetExplorePlaces(questId).empty();
+    bool const isExploring =
+        data.objectiveIdx == NewRpgHelpers::QUEST_MARKER_EXPLORE && !NewRpgHelpers::GetExplorePlaces(questId).empty();
     if (isExploring && !data.lastReachPOI && TryExploreQuestPlace(data.GetQuest()))
     {
         // Once for each visit, as the client of a player does.
@@ -131,8 +137,8 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
         return true;
     }
 
-    // Not in cmangos: the bot sees from afar which objects are still there. It takes the nearest one, and does not go to
-    // a place where others took it already. An empty place on the way is not the end of the trip.
+    // Not in cmangos: the bot sees from afar which objects are still there. It takes the nearest one, and does not go
+    // to a place where others took it already. An empty place on the way is not the end of the trip.
     bool const isToLoot = IsLootObject(data.entry);
     bool const seesObject = isToLoot && !data.lastReachPOI &&
                             GetDistanceTo(data.pos) < PossibleNewRpgTargetsValue::GetSearchRange(bot) &&
@@ -146,13 +152,17 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
         step = "leaves a quest creature on the way to the attack";
         // not while a creature hunts the bot that is too strong for it: it runs on (AttackersValue::RunsPast)
         if (!bot->IsInCombat() && !NewRpgHelpers::IsWeakSwimmer(bot) && HasNearbyQuestMob(15.0f))
+        {
             return false;
+        }
 
         // ... or to a creature that attacks the bot anyway. The status moves the bot before "attack anything" gets its
         // turn, so it must step back here.
         step = "leaves a creature on the way to the attack";
         if (HasCreatureAboutToAttack())
+        {
             return false;
+        }
 
         // Note: previously yielded ~10%/tick when any hostile was
         // within 25y. That overrode the do-quest multiplier in
@@ -175,7 +185,9 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
     {
         // It met another spawn on the way.
         if (GetDistanceTo(data.pos) > INTERACTION_DISTANCE)
+        {
             data.pos = WorldPosition(bot);
+        }
 
         data.lastReachPOI = getMSTime();
         botAI->rpgInfo.startT += botAI->rpgInfo.EndTravel();
@@ -202,16 +214,17 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
     // has something to attack or to take for a quest. Without a living one of the creature in sight it does not wait.
     // Then it goes to another spawn of the same creature, or chooses something else.
     step = "is done here";
-    bool const isTimeOver =
-        GetMSTimeDiffToNow(data.lastReachPOI) >= WORK_TIME && !data.pursuedLootGO &&
-        !HasNearbyQuestMob(sPlayerbotAIConfig.SightDistance);
+    bool const isTimeOver = GetMSTimeDiffToNow(data.lastReachPOI) >= WORK_TIME && !data.pursuedLootGO &&
+                            !HasNearbyQuestMob(sPlayerbotAIConfig.SightDistance);
     if (isTimeOver || (data.isPrey && !HasLivingTarget(data.entry)))
     {
         if (!GoToNextSpawn(data))
         {
             std::unordered_map<uint32, uint32>& blocks = botAI->rpgInfo.nothingDoneBlocks;
             if (NewRpgHelpers::GetQuestProgress(bot, questId) != data.startProgress)
+            {
                 blocks.erase(questId);
+            }
             else if (!botAI->rpgInfo.isOrder && !botAI->rpgInfo.onlyQuests.contains(questId))
             {
                 uint32& block = blocks[questId];
@@ -228,51 +241,75 @@ bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
     // at POI: drive toward specific objectives first
     step = "uses a quest item";
     if (TryUseQuestItem(data.pursuedUseGO, data.pursuedUseTarget))
+    {
         return true;
+    }
     step = "casts a spell for the quest";
     if (TryCastQuestSpell())
+    {
         return true;
+    }
     step = "talks for the quest";
     if (TryTalkToQuestCreature())
+    {
         return true;
+    }
     step = "clicks a creature";
     if (TryClickQuestCreature())
+    {
         return true;
+    }
     step = "buys a quest item";
     if (TryBuyQuestItem())
+    {
         return true;
+    }
     // On the way to an object too, a creature that attacks the bot anyway comes first.
     step = "leaves a creature on the way to the attack";
     if (data.pursuedLootGO && HasCreatureAboutToAttack())
+    {
         return false;
+    }
     step = "loots an object";
     if (TryLootQuestGO(data.pursuedLootGO))
+    {
         return true;
+    }
     step = "uses an object";
     if (TryUseQuestGO(data.pursuedUseGO))
+    {
         return true;
+    }
 
     // A creature that the quest needs is near: "attack anything" takes it.
     step = "leaves a quest creature to the attack";
     if (HasNearbyQuestMob(30.0f))
+    {
         return false;
+    }
 
     // It is in sight, but too far for the attack.
     step = "goes to a quest creature";
     if (Creature* mob = NearestQuestMob(sPlayerbotAIConfig.SightDistance))
     {
         if (MoveWorldObjectTo(mob->GetGUID()))
+        {
             return true;
+        }
 
         // Under water, on another level, or next to the bot but not a target: take another one.
         if (!IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL))
+        {
             botAI->rpgInfo.SetQuestTargetUsed(mob->GetGUID(), UNREACHED_MOB_WAIT);
+        }
     }
 
     // Others took them all: as with creatures, it does not wait when there is another place.
     step = "goes on to another place";
     if (isToLoot && !data.pursuedLootGO && botAI->rpgInfo.questLootSearch && GoToNextSpawn(data))
+    {
         return true;
+    }
 
     step = "looks around";
     return RoamNear(data.pos, ROAM_RANGE, 20.0f);
@@ -308,13 +345,17 @@ bool NewRpgDoQuestAction::DoCompletedQuest(NewRpgInfo::DoQuest& data)
     }
 
     if (data.pos == WorldPosition())
+    {
         return false;
+    }
 
     if (!data.lastReachPOI && !HasArrived(data, INTERACTION_DISTANCE))
     {
         // As on the way to the objective.
         if (HasCreatureAboutToAttack())
+        {
             return false;
+        }
 
         return MoveFarTo(data.pos, /*countRetry*/ true, /*isBeside*/ true);
     }
@@ -325,7 +366,9 @@ bool NewRpgDoQuestAction::DoCompletedQuest(NewRpgInfo::DoQuest& data)
     {
         // It met another spawn on the way.
         if (GetDistanceTo(data.pos) > INTERACTION_DISTANCE)
+        {
             data.pos = WorldPosition(bot);
+        }
 
         data.lastReachPOI = getMSTime();
         // A new try, also with one that the bot gave up before.

@@ -43,7 +43,10 @@ private:
 class EquipUpgradesPacketAction : public EquipAction
 {
 public:
-    explicit EquipUpgradesPacketAction(PlayerbotAI* botAI, std::string const name = "equip upgrades packet action") : EquipAction(botAI, name) {}
+    explicit EquipUpgradesPacketAction(PlayerbotAI* botAI, std::string const name = "equip upgrades packet action")
+        : EquipAction(botAI, name)
+    {
+    }
 
     bool Execute(Event event) override;
 };
@@ -51,7 +54,9 @@ public:
 class EquipUpgradeAction : public EquipAction
 {
 public:
-    explicit EquipUpgradeAction(PlayerbotAI* botAI, std::string const name = "equip upgrade") : EquipAction(botAI, name) {}
+    explicit EquipUpgradeAction(PlayerbotAI* botAI, std::string const name = "equip upgrade") : EquipAction(botAI, name)
+    {
+    }
 
     bool Execute(Event event) override;
 };

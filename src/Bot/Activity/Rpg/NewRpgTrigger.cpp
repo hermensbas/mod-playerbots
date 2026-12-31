@@ -9,7 +9,10 @@
 #include "PlayerbotAI.h"
 #include "Playerbots.h"
 
-bool NewRpgStatusTrigger::IsActive() { return status == botAI->rpgInfo.GetStatus(); }
+bool NewRpgStatusTrigger::IsActive()
+{
+    return status == botAI->rpgInfo.GetStatus();
+}
 
 bool FightsForItsWorkTrigger::IsActive()
 {
@@ -24,15 +27,21 @@ bool CanCraftTrigger::IsActive()
 {
     NewRpgInfo& info = botAI->rpgInfo;
     if (!info.IsTimeToCraft())
+    {
         return false;
+    }
 
     if (bot->IsInCombat() || bot->IsInFlight() || bot->IsNonMeleeSpellCast(false))
+    {
         return false;
+    }
 
     uint32 const pause = NewRpgInfo::MIN_CRAFT_PAUSE + bot->GetGUID().GetCounter() % NewRpgInfo::MIN_CRAFT_PAUSE;
     uint32 const time = GetMSTimeDiffToNow(info.craftStart);
     if (info.craftStart && time > NewRpgInfo::CRAFT_TIME && time < NewRpgInfo::CRAFT_TIME + pause)
+    {
         return false;
+    }
 
     return NewRpgHelpers::HasSomethingToMake(botAI);
 }

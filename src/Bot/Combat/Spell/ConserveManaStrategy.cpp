@@ -55,15 +55,21 @@ float HealerAutoSaveManaMultiplier::GetValue(Action* action)
 {
     uint8 mana = bot->GetPowerPct(Powers::POWER_MANA);
     if (mana > sPlayerbotAIConfig.SaveManaThreshold)
+    {
         return 1.0f;
+    }
     CastHealingSpellAction* healingAction = dynamic_cast<CastHealingSpellAction*>(action);
 
     if (!healingAction)
+    {
         return 1.0f;
+    }
 
     Unit* target = healingAction->GetTarget();
     if (!target)
+    {
         return 1.0f;
+    }
     bool isTank = target->ToPlayer() ? PlayerbotAI::IsTank(target->ToPlayer()) : false;
     uint8 health = target->GetHealthPct();
     HealingManaEfficiency manaEfficiency = healingAction->manaEfficiency;
@@ -74,20 +80,28 @@ float HealerAutoSaveManaMultiplier::GetValue(Action* action)
         estAmount /= 1.5;  // tanks have more health
         if (health >= sPlayerbotAIConfig.MediumHealth &&
             (lossAmount < estAmount || manaEfficiency <= HealingManaEfficiency::MEDIUM))
+        {
             return 0.0f;
+        }
         if (health >= sPlayerbotAIConfig.LowHealth &&
             (lossAmount < estAmount || manaEfficiency <= HealingManaEfficiency::LOW))
+        {
             return 0.0f;
+        }
     }
     else
     {
         if (health >= sPlayerbotAIConfig.MediumHealth &&
             (lossAmount < estAmount || manaEfficiency <= HealingManaEfficiency::MEDIUM))
+        {
             return 0.0f;
+        }
         // Somebody who is nearly dead gets any heal (cmangos).
         if (health >= sPlayerbotAIConfig.CriticalHealth &&
             (lossAmount < estAmount || manaEfficiency <= HealingManaEfficiency::LOW))
+        {
             return 0.0f;
+        }
     }
     return 1.0f;
 }

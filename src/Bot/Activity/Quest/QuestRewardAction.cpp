@@ -24,7 +24,9 @@ bool QuestRewardAction::Execute(Event event)
     std::string const text = event.getParam();
     auto const choice = CHOICES.find(text);
     if (choice != CHOICES.end())
+    {
         SET_AI_VALUE(std::string, "quest reward", choice->second);
+    }
     else if (text != "?")
     {
         botAI->TellError("Say: quest reward auto, list, ask, reset or ?");

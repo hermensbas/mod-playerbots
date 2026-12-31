@@ -20,7 +20,9 @@ class ArcaneIntellectOnPartyTrigger : public BuffOnPartyTrigger
 {
 public:
     ArcaneIntellectOnPartyTrigger(PlayerbotAI* botAI)
-        : BuffOnPartyTrigger(botAI, "arcane intellect", 8 * IN_MILLISECONDS) {}
+        : BuffOnPartyTrigger(botAI, "arcane intellect", 8 * IN_MILLISECONDS)
+    {
+    }
 };
 
 class ArcaneIntellectTrigger : public BuffTrigger
@@ -108,7 +110,9 @@ class ArcaneBlast4StacksAndMissileBarrageTrigger : public TwoTriggers
 {
 public:
     ArcaneBlast4StacksAndMissileBarrageTrigger(PlayerbotAI* botAI)
-        : TwoTriggers(botAI, "arcane blast stack", "missile barrage") {}
+        : TwoTriggers(botAI, "arcane blast stack", "missile barrage")
+    {
+    }
 };
 
 class CombustionTrigger : public BoostTrigger
@@ -177,8 +181,9 @@ public:
 class PartyMemberRemoveCurseTrigger : public PartyMemberNeedCureTrigger
 {
 public:
-    PartyMemberRemoveCurseTrigger(PlayerbotAI* botAI)
-        : PartyMemberNeedCureTrigger(botAI, "remove curse", DISPEL_CURSE) {}
+    PartyMemberRemoveCurseTrigger(PlayerbotAI* botAI) : PartyMemberNeedCureTrigger(botAI, "remove curse", DISPEL_CURSE)
+    {
+    }
 };
 
 class SpellstealTrigger : public TargetAuraDispelTrigger
@@ -272,7 +277,9 @@ class BlizzardChannelCheckTrigger : public Trigger
 {
 public:
     BlizzardChannelCheckTrigger(PlayerbotAI* botAI, uint32 minEnemies = 2)
-        : Trigger(botAI, "blizzard channel check"), minEnemies(minEnemies) {}
+        : Trigger(botAI, "blizzard channel check"), minEnemies(minEnemies)
+    {
+    }
 
     bool IsActive() override;
 
@@ -291,8 +298,9 @@ public:
 class BlastWaveOffCdTriggerAndMediumAoeTrigger : public TwoTriggers
 {
 public:
-    BlastWaveOffCdTriggerAndMediumAoeTrigger(PlayerbotAI* botAI)
-        : TwoTriggers(botAI, "blast wave off cd", "medium aoe") {}
+    BlastWaveOffCdTriggerAndMediumAoeTrigger(PlayerbotAI* botAI) : TwoTriggers(botAI, "blast wave off cd", "medium aoe")
+    {
+    }
 };
 
 class NoFirestarterStrategyTrigger : public Trigger
@@ -307,14 +315,18 @@ class EnemyIsCloseAndNoFirestarterStrategyTrigger : public TwoTriggers
 {
 public:
     EnemyIsCloseAndNoFirestarterStrategyTrigger(PlayerbotAI* botAI)
-        : TwoTriggers(botAI, "enemy is close", "no firestarter strategy") {}
+        : TwoTriggers(botAI, "enemy is close", "no firestarter strategy")
+    {
+    }
 };
 
 class EnemyTooCloseForSpellAndNoFirestarterStrategyTrigger : public TwoTriggers
 {
 public:
     EnemyTooCloseForSpellAndNoFirestarterStrategyTrigger(PlayerbotAI* botAI)
-        : TwoTriggers(botAI, "enemy too close for spell", "no firestarter strategy") {}
+        : TwoTriggers(botAI, "enemy too close for spell", "no firestarter strategy")
+    {
+    }
 };
 
 #endif

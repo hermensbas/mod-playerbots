@@ -34,7 +34,7 @@ enum ActionResult
 class ActionExecutionListener
 {
 public:
-    virtual ~ActionExecutionListener(){};
+    virtual ~ActionExecutionListener() {};
 
     virtual bool Before(Action* action, Event event) = 0;
     virtual bool AllowExecution(Action* action, Event event) = 0;

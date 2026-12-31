@@ -17,7 +17,7 @@ class Event;
 class OpenItemAction : public UseItemAction
 {
 public:
-    OpenItemAction(PlayerbotAI* botAI, std::string const name = "open item") : UseItemAction(botAI, name, true) { }
+    OpenItemAction(PlayerbotAI* botAI, std::string const name = "open item") : UseItemAction(botAI, name, true) {}
 
     // The main function that is executed when the action is triggered
     bool Execute(Event event) override;
@@ -32,7 +32,7 @@ private:
 class OpenRandomItemAction : public OpenItemAction
 {
 public:
-    OpenRandomItemAction(PlayerbotAI* botAI) : OpenItemAction(botAI, "open random item") { }
+    OpenRandomItemAction(PlayerbotAI* botAI) : OpenItemAction(botAI, "open random item") {}
 
     bool isUseful() override;
 };

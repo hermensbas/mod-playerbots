@@ -30,7 +30,9 @@ BattlegroundTypeId RealBgType(Player* bot)
 {
     BattlegroundTypeId bgType = bot->GetBattlegroundTypeId();
     if (bgType == BATTLEGROUND_RB && bot->GetBattleground())
+    {
         bgType = bot->GetBattleground()->GetBgTypeID(true);
+    }
     return bgType;
 }
 }  // namespace
@@ -47,7 +49,9 @@ bool BgWaitingTrigger::IsActive()
     if (bot->InBattleground())
     {
         if (bot->GetBattleground() && bot->GetBattleground()->GetStatus() == STATUS_WAIT_JOIN)
+        {
             return true;
+        }
     }
 
     return false;
@@ -58,7 +62,9 @@ bool BgActiveTrigger::IsActive()
     if (bot->InBattleground())
     {
         if (bot->GetBattleground() && bot->GetBattleground()->GetStatus() == STATUS_IN_PROGRESS)
+        {
             return true;
+        }
     }
 
     return false;
@@ -75,7 +81,9 @@ bool BgInviteActiveTrigger::IsActive()
     {
         BattlegroundQueueTypeId queueTypeId = bot->GetBattlegroundQueueTypeId(i);
         if (queueTypeId == BATTLEGROUND_QUEUE_NONE)
+        {
             continue;
+        }
 
         BattlegroundQueue& bgQueue = sBattlegroundMgr->GetBattlegroundQueue(queueTypeId);
 
@@ -165,12 +173,16 @@ bool PlayerHasFlag::IsCapturingFlag(Player* bot)
                 for (uint8 point = 0; point < EY_POINTS_MAX; ++point)
                 {
                     if (bg->GetCapturePointInfo(point)._ownerTeamId == bot->GetTeamId())
+                    {
                         controlledBases++;
+                    }
                 }
 
                 // If no bases are controlled, bot should go aggressive
                 if (controlledBases == 0)
-                    return false; // bot has flag but no place to take it
+                {
+                    return false;  // bot has flag but no place to take it
+                }
 
                 // Otherwise, return false and stay defensive / move to base
                 return bot->GetGUID() == bg->GetFlagPickerGUID();
@@ -189,11 +201,15 @@ bool EnemyFlagCarrierNear::IsActive()
 
     Battleground* bg = bot->GetBattleground();
     if (bg && bg->GetBgTypeID(true) == BATTLEGROUND_WS)
+    {
         return CanRespondToWsgCarrier(botAI, carrier);
+    }
 
     if (!carrier || !ServerFacade::instance().IsDistanceLessOrEqualThan(
                         ServerFacade::instance().GetDistance2d(bot, carrier), 100.f))
+    {
         return false;
+    }
 
     // Check if there is another enemy player target closer than the FC
     Unit* nearbyEnemy = AI_VALUE(Unit*, "enemy player target");
@@ -202,13 +218,18 @@ bool EnemyFlagCarrierNear::IsActive()
         float distToFC = ServerFacade::instance().GetDistance2d(bot, carrier);
         float distToEnemy = ServerFacade::instance().GetDistance2d(bot, nearbyEnemy);
         if (distToEnemy + 15.0f < distToFC)
+        {
             return false;
+        }
     }
 
     return true;
 }
 
-bool WsgEscortSeparated::IsActive() { return ShouldRegroupWsgEscort(botAI); }
+bool WsgEscortSeparated::IsActive()
+{
+    return ShouldRegroupWsgEscort(botAI);
+}
 
 bool WsgFlagStateChanged::IsActive()
 {
@@ -315,4 +336,7 @@ bool WsgFlagStateChanged::IsActive()
     return changed || markerChanged;
 }
 
-bool InVehicleTrigger::IsActive() { return botAI->IsInVehicle(); }
+bool InVehicleTrigger::IsActive()
+{
+    return botAI->IsInVehicle();
+}

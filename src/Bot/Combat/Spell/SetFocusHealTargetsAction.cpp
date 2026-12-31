@@ -15,19 +15,22 @@
 static std::string LowercaseString(std::string const& str)
 {
     std::string result = str;
-    std::transform(result.begin(), result.end(), result.begin(),
-                   [](unsigned char c) { return std::tolower(c); });
+    std::transform(result.begin(), result.end(), result.begin(), [](unsigned char c) { return std::tolower(c); });
     return result;
 }
 
 static Player* FindGroupPlayerByName(Player* player, std::string const& playerName)
 {
     if (!player)
+    {
         return nullptr;
+    }
 
     Group* group = player->GetGroup();
     if (!group)
+    {
         return nullptr;
+    }
 
     for (GroupReference* gref = group->GetFirstMember(); gref; gref = gref->next())
     {
@@ -36,7 +39,9 @@ static Player* FindGroupPlayerByName(Player* player, std::string const& playerNa
         {
             std::string memberName = member->GetName();
             if (LowercaseString(memberName) == playerName)
+            {
                 return member;
+            }
         }
     }
 
@@ -48,9 +53,7 @@ bool SetFocusHealTargetsAction::Execute(Event event)
     if (!PlayerbotAI::IsHeal(bot) && !botAI->HasStrategy("offheal", BOT_STATE_COMBAT))
     {
         std::string text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "focus_heal_not_healer",
-            "I'm not a healer or offhealer (please change my strats to heal or offheal)",
-            {});
+            "focus_heal_not_healer", "I'm not a healer or offhealer (please change my strats to heal or offheal)", {});
         botAI->TellMasterNoFacing(text);
         return false;
     }
@@ -59,15 +62,12 @@ bool SetFocusHealTargetsAction::Execute(Event event)
     if (param.empty())
     {
         std::string text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "focus_heal_provide_names",
-            "Please provide one or more player names",
-            {});
+            "focus_heal_provide_names", "Please provide one or more player names", {});
         botAI->TellMasterNoFacing(text);
         return false;
     }
 
-    std::list<ObjectGuid> focusHealTargets =
-        AI_VALUE(std::list<ObjectGuid>, "focus heal targets");
+    std::list<ObjectGuid> focusHealTargets = AI_VALUE(std::list<ObjectGuid>, "focus heal targets");
 
     // Query current focus targets
     if (param.find('?') != std::string::npos)
@@ -75,9 +75,7 @@ bool SetFocusHealTargetsAction::Execute(Event event)
         if (focusHealTargets.empty())
         {
             std::string text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "focus_heal_no_targets",
-                "I don't have any focus heal targets",
-                {});
+                "focus_heal_no_targets", "I don't have any focus heal targets", {});
             botAI->TellMasterNoFacing(text);
         }
         else
@@ -89,7 +87,9 @@ bool SetFocusHealTargetsAction::Execute(Event event)
                 if (target)
                 {
                     if (it != focusHealTargets.begin())
+                    {
                         targetNames << ", ";
+                    }
                     targetNames << target->GetName();
                 }
             }
@@ -97,9 +97,7 @@ bool SetFocusHealTargetsAction::Execute(Event event)
             std::map<std::string, std::string> placeholders;
             placeholders["%targets"] = targetNames.str();
             std::string text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "focus_heal_current_targets",
-                "My focus heal targets are %targets",
-                placeholders);
+                "focus_heal_current_targets", "My focus heal targets are %targets", placeholders);
             botAI->TellMasterNoFacing(text);
         }
 
@@ -112,10 +110,8 @@ bool SetFocusHealTargetsAction::Execute(Event event)
         focusHealTargets.clear();
         SET_AI_VALUE(std::list<ObjectGuid>, "focus heal targets", focusHealTargets);
         botAI->ChangeStrategy("-focus heal targets", BOT_STATE_COMBAT);
-        std::string text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "focus_heal_cleared",
-            "Removed focus heal targets",
-            {});
+        std::string text =
+            PlayerbotTextMgr::instance().GetBotTextOrDefault("focus_heal_cleared", "Removed focus heal targets", {});
         botAI->TellMasterNoFacing(text);
         return true;
     }
@@ -127,27 +123,27 @@ bool SetFocusHealTargetsAction::Execute(Event event)
         std::string targetName;
         std::stringstream ss(param);
         while (std::getline(ss, targetName, ','))
+        {
             targetNames.push_back(Acore::String::Trim(targetName));
+        }
     }
     else
+    {
         targetNames.push_back(param);
+    }
 
     if (targetNames.empty())
     {
         std::string text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "focus_heal_provide_names",
-            "Please provide one or more player names",
-            {});
+            "focus_heal_provide_names", "Please provide one or more player names", {});
         botAI->TellMasterNoFacing(text);
         return false;
     }
 
     if (!bot->GetGroup())
     {
-        std::string text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "focus_heal_not_in_group",
-            "I'm not in a group",
-            {});
+        std::string text =
+            PlayerbotTextMgr::instance().GetBotTextOrDefault("focus_heal_not_in_group", "I'm not in a group", {});
         botAI->TellMasterNoFacing(text);
         return false;
     }
@@ -159,9 +155,7 @@ bool SetFocusHealTargetsAction::Execute(Event event)
         if (!add && !remove)
         {
             std::string text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "focus_heal_add_remove_syntax",
-                "Please specify a + for add or - to remove a target",
-                {});
+                "focus_heal_add_remove_syntax", "Please specify a + for add or - to remove a target", {});
             botAI->TellMasterNoFacing(text);
             continue;
         }
@@ -173,9 +167,7 @@ bool SetFocusHealTargetsAction::Execute(Event event)
             std::map<std::string, std::string> placeholders;
             placeholders["%player_name"] = playerName;
             std::string text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "focus_heal_not_in_group_with",
-                "I'm not in a group with %player_name",
-                placeholders);
+                "focus_heal_not_in_group_with", "I'm not in a group with %player_name", placeholders);
             botAI->TellMasterNoFacing(text);
             continue;
         }
@@ -183,16 +175,15 @@ bool SetFocusHealTargetsAction::Execute(Event event)
         ObjectGuid const& targetGuid = target->GetGUID();
         if (add)
         {
-            if (std::find(focusHealTargets.begin(), focusHealTargets.end(), targetGuid) ==
-                focusHealTargets.end())
+            if (std::find(focusHealTargets.begin(), focusHealTargets.end(), targetGuid) == focusHealTargets.end())
+            {
                 focusHealTargets.push_back(targetGuid);
+            }
 
             std::map<std::string, std::string> placeholders;
             placeholders["%player_name"] = playerName;
             std::string text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "focus_heal_added",
-                "Added %player_name to focus heal targets",
-                placeholders);
+                "focus_heal_added", "Added %player_name to focus heal targets", placeholders);
             botAI->TellMasterNoFacing(text);
         }
         else
@@ -201,9 +192,7 @@ bool SetFocusHealTargetsAction::Execute(Event event)
             std::map<std::string, std::string> placeholders;
             placeholders["%player_name"] = playerName;
             std::string text = PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "focus_heal_removed",
-                "Removed %player_name from focus heal targets",
-                placeholders);
+                "focus_heal_removed", "Removed %player_name from focus heal targets", placeholders);
             botAI->TellMasterNoFacing(text);
         }
     }
@@ -211,9 +200,13 @@ bool SetFocusHealTargetsAction::Execute(Event event)
     SET_AI_VALUE(std::list<ObjectGuid>, "focus heal targets", focusHealTargets);
 
     if (focusHealTargets.empty())
+    {
         botAI->ChangeStrategy("-focus heal targets", BOT_STATE_COMBAT);
+    }
     else
+    {
         botAI->ChangeStrategy("+focus heal targets", BOT_STATE_COMBAT);
+    }
 
     return true;
 }

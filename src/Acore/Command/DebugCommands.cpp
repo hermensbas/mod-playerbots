@@ -101,14 +101,17 @@ bool HandleDebugZoneCommand(ChatHandler* handler, char const* args)
         for (TravelNode* node : nodes)
         {
             if (!node)
+            {
                 continue;
+            }
             WorldPosition* pos = node->getPosition();
             if (!pos || pos->GetMapId() != player->GetMapId())
+            {
                 continue;
-            Creature* wp = player->SummonCreature(SHOWPATH_NODE_CREATURE,
-                                                  pos->GetPositionX(), pos->GetPositionY(),
-                                                  pos->GetPositionZ(), 0,
-                                                  TEMPSUMMON_TIMED_DESPAWN, SHOWPATH_DESPAWN_MS);
+            }
+            Creature* wp =
+                player->SummonCreature(SHOWPATH_NODE_CREATURE, pos->GetPositionX(), pos->GetPositionY(),
+                                       pos->GetPositionZ(), 0, TEMPSUMMON_TIMED_DESPAWN, SHOWPATH_DESPAWN_MS);
             if (wp)
             {
                 wp->SetOwnerGUID(player->GetGUID());
@@ -138,23 +141,31 @@ bool HandleDebugZoneCommand(ChatHandler* handler, char const* args)
     for (TravelNode* node : nodes)
     {
         if (!node)
+        {
             continue;
+        }
 
         for (auto const& [dst, path] : *node->getLinks())
         {
             if (!dst || !path || path->getPathType() != TravelNodePathType::walk ||
                 !seen.insert(std::minmax(node, dst)).second)
+            {
                 continue;
+            }
 
             std::vector<WorldPosition> points = path->GetPath();
-            std::erase_if(points, [player](WorldPosition const& point)
-                          { return point.GetMapId() != player->GetMapId(); });
+            std::erase_if(points,
+                          [player](WorldPosition const& point) { return point.GetMapId() != player->GetMapId(); });
             if (points.empty())
+            {
                 continue;
+            }
 
             float nearest = FLT_MAX;
             for (WorldPosition const& point : points)
+            {
                 nearest = std::min(nearest, point.GetExactDist(&playerPosition));
+            }
 
             trails.emplace_back(nearest, std::move(points));
         }
@@ -168,7 +179,9 @@ bool HandleDebugZoneCommand(ChatHandler* handler, char const* args)
     for (auto const& [distance, points] : trails)
     {
         if (pathPlaced >= MAX_PATH_MARKERS)
+        {
             break;
+        }
 
         ++linksDrawn;
         float sinceMarker = 0.0f;
@@ -184,14 +197,18 @@ bool HandleDebugZoneCommand(ChatHandler* handler, char const* args)
                 Creature* marker = player->SummonCreature(
                     SHOWPATH_PATH_CREATURE, from.GetPositionX() + (to.GetPositionX() - from.GetPositionX()) * part,
                     from.GetPositionY() + (to.GetPositionY() - from.GetPositionY()) * part,
-                    from.GetPositionZ() + (to.GetPositionZ() - from.GetPositionZ()) * part, 0,
-                    TEMPSUMMON_TIMED_DESPAWN, SHOWPATH_DESPAWN_MS);
+                    from.GetPositionZ() + (to.GetPositionZ() - from.GetPositionZ()) * part, 0, TEMPSUMMON_TIMED_DESPAWN,
+                    SHOWPATH_DESPAWN_MS);
                 if (!marker)
+                {
                     continue;
+                }
 
                 marker->SetOwnerGUID(player->GetGUID());
                 if (Aura* effect = marker->AddAura(SHOWPATH_PATH_EFFECT, marker))
+                {
                     effect->SetDuration(SHOWPATH_DESPAWN_MS);
+                }
                 ++pathPlaced;
             }
 
@@ -199,8 +216,10 @@ bool HandleDebugZoneCommand(ChatHandler* handler, char const* args)
         }
     }
 
-    handler->PSendSysMessage("Showing {} nodes and {} link markers on the {} nearest of {} walking links in zone "
-                             "{} (60s)", nodesPlaced, pathPlaced, linksDrawn, trails.size(), zoneId);
+    handler->PSendSysMessage(
+        "Showing {} nodes and {} link markers on the {} nearest of {} walking links in zone "
+        "{} (60s)",
+        nodesPlaced, pathPlaced, linksDrawn, trails.size(), zoneId);
     return true;
 }
 }  // namespace

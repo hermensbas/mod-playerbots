@@ -36,7 +36,10 @@ constexpr std::size_t MAX_MESSAGE_SIZE = 200;
 constexpr std::size_t MAX_CONTEXT_SIZE = 64 * 1024;
 constexpr std::size_t MAX_CONTEXTS = 20;
 
-LlmSettings const& GetSettings() { return sPlayerbotAIConfig.Llm; }
+LlmSettings const& GetSettings()
+{
+    return sPlayerbotAIConfig.Llm;
+}
 
 std::size_t GetMaxContextSize()
 {
@@ -60,10 +63,16 @@ LlmAnswer Take(std::future<LlmAnswer>& answer)
     }
 }
 
-bool HasPassed(uint32 time) { return int32(getMSTime() - time) >= 0; }
+bool HasPassed(uint32 time)
+{
+    return int32(getMSTime() - time) >= 0;
+}
 
 // The model marks what somebody does and does not say: "*smiles*".
-bool IsEmote(std::string const& message) { return message.starts_with('*') || message.starts_with('['); }
+bool IsEmote(std::string const& message)
+{
+    return message.starts_with('*') || message.starts_with('[');
+}
 
 std::string WithoutMarks(std::string message)
 {
@@ -213,16 +222,22 @@ void AiChat::Update()
     }
 
     if (_talk)
+    {
         UpdateTalk();
+    }
 
     if (_test.valid() && IsReady(_test))
     {
         LlmAnswer const answer = Take(_test);
         for (std::string const& part : LlmText::SplitLongMessage(answer.raw.substr(0, 2000), MAX_MESSAGE_SIZE))
+        {
             _botAI->TellMasterNoFacing(part);
+        }
 
         for (std::string const& message : answer.messages)
+        {
             _botAI->TellMasterNoFacing("=> " + message);
+        }
     }
 }
 
@@ -230,8 +245,12 @@ void AiChat::QueueMessages(Question& question)
 {
     LlmAnswer const answer = Take(question.answer);
     if (_botAI->HasStrategy("debug llm", BOT_STATE_NON_COMBAT))
+    {
         for (std::string const& part : LlmText::SplitLongMessage(answer.raw.substr(0, 2000), MAX_MESSAGE_SIZE))
+        {
             _botAI->TellMasterNoFacing("d:" + part);
+        }
+    }
 
     // The time in which the model thought is a part of the time for typing.
     uint32 time = question.askedAt;
@@ -239,20 +258,26 @@ void AiChat::QueueMessages(Question& question)
     {
         bool const isEmote = IsEmote(message);
         if (isEmote && question.type != CHAT_MSG_SAY && question.type != CHAT_MSG_WHISPER)
+        {
             continue;
+        }
 
         for (std::string const& part :
              LlmText::SplitLongMessage(isEmote ? WithoutMarks(message) : message, MAX_MESSAGE_SIZE))
         {
             time += part.size() * MS_PER_LETTER;
             if (HasPassed(time))
+            {
                 time = getMSTime();
+            }
 
-            _messages.push_back(Message{isEmote ? CHAT_MSG_EMOTE : question.type, isEmote ? "" : question.target, part,
-                                        time});
+            _messages.push_back(
+                Message{isEmote ? CHAT_MSG_EMOTE : question.type, isEmote ? "" : question.target, part, time});
             // The bot hears itself everywhere but here.
             if (question.type == CHAT_MSG_WHISPER)
+            {
                 AddToContext(question.context, _botAI->GetBot()->GetName() + ":" + part);
+            }
         }
     }
 }
@@ -288,38 +313,51 @@ std::string AiChat::DescribeGossip(Creature* creature, Player* reader)
     auto const add = [&gossip](std::string const& text)
     {
         if (!text.empty() && gossip.size() < MAX_SIZE)
+        {
             gossip += " " + text;
+        }
     };
 
     if (GossipText const* text = sObjectMgr->GetGossipText(reader->GetGossipTextId(creature)))
+    {
         add(text->Options[0].Text_0.empty() ? text->Options[0].Text_1 : text->Options[0].Text_0);
+    }
 
     auto const [firstItem, lastItem] =
         sObjectMgr->GetGossipMenuItemsMapBounds(creature->GetCreatureTemplate()->GossipMenuId);
     for (auto item = firstItem; item != lastItem; ++item)
+    {
         add(item->second.OptionText);
+    }
 
     // The words that the client fills in for the reader.
     static std::regex const GENDER(R"(\$[gG]\s*([^:;]*?)\s*:\s*([^;]*?)\s*;)");
     gossip = std::regex_replace(gossip, GENDER, reader->getGender() == GENDER_FEMALE ? "$2" : "$1");
     for (char const* name : {"$N", "$n"})
+    {
         PlayerbotTextMgr::replaceAll(gossip, name, reader->GetName());
+    }
 
     for (char const* race : {"$R", "$r"})
+    {
         PlayerbotTextMgr::replaceAll(gossip, race, ChatHelper::FormatRace(reader->getRace()));
+    }
 
     for (char const* className : {"$C", "$c"})
+    {
         PlayerbotTextMgr::replaceAll(gossip, className, ChatHelper::FormatClass(reader->getClass()));
+    }
 
     for (char const* newLine : {"$B", "$b"})
+    {
         PlayerbotTextMgr::replaceAll(gossip, newLine, " ");
+    }
 
     return WithoutPlaceholders(gossip);
 }
 
-LlmQuestion AiChat::MakeQuestion(std::string const& prePrompt, std::string const& prompt,
-                                 std::string const& postPrompt, std::string& context,
-                                 LlmText::Placeholders const& placeholders)
+LlmQuestion AiChat::MakeQuestion(std::string const& prePrompt, std::string const& prompt, std::string const& postPrompt,
+                                 std::string& context, LlmText::Placeholders const& placeholders)
 {
     LlmText::Placeholders parts = {
         {"<pre prompt>", LlmText::Fill(prePrompt, placeholders)},
@@ -329,7 +367,9 @@ LlmQuestion AiChat::MakeQuestion(std::string const& prePrompt, std::string const
 
     std::size_t length = context.size();
     for (auto const& [name, text] : parts)
+    {
         length += text.size();
+    }
 
     LlmText::LimitContext(context, length, GetMaxContextSize());
     parts["<context>"] = context;
@@ -341,7 +381,9 @@ LlmQuestion AiChat::MakeQuestion(std::string const& prePrompt, std::string const
 std::string AiChat::GetContextName(ChatChannelSource source, std::string const& player)
 {
     if (GetSettings().isGlobalContext)
+    {
         return "";
+    }
 
     return source == SRC_WHISPER ? player : std::to_string(source);
 }
@@ -349,7 +391,9 @@ std::string AiChat::GetContextName(ChatChannelSource source, std::string const& 
 void AiChat::AddToContext(std::string const& name, std::string const& message)
 {
     if (_contexts.size() >= MAX_CONTEXTS && !_contexts.contains(name))
+    {
         _contexts.clear();
+    }
 
     std::string& context = _contexts[name];
     context += " " + WithoutPlaceholders(message);
@@ -359,7 +403,9 @@ void AiChat::AddToContext(std::string const& name, std::string const& message)
 void AiChat::Remember(ChatChannelSource source, std::string const& message)
 {
     if (source != SRC_WHISPER && source != SRC_UNDEFINED)
+    {
         AddToContext(GetContextName(source, ""), _botAI->GetBot()->GetName() + ":" + message);
+    }
 }
 
 // Between bots only when a player hears it.
@@ -369,8 +415,12 @@ bool AiChat::IsHeardByPlayer(PlayerbotAI* botAI, ChatChannelSource source)
     auto const hasPlayer = [bot](auto const& condition)
     {
         for (Player* player : sRandomPlayerbotMgr.GetPlayers())
+        {
             if (player->IsInWorld() && player->GetTeamId() == bot->GetTeamId() && condition(player))
+            {
                 return true;
+            }
+        }
 
         return false;
     };
@@ -411,7 +461,9 @@ void AiChat::Answer(ChatQueuedReply const& heard, ChatChannelSource source)
     Player* bot = _botAI->GetBot();
     Player* speaker = ObjectAccessor::FindPlayer(ObjectGuid::Create<HighGuid::Player>(heard.m_guid1));
     if (!speaker || speaker == bot)
+    {
         return;
+    }
 
     LlmSettings const& settings = GetSettings();
     std::string const contextName = GetContextName(source, heard.m_name);
@@ -437,7 +489,9 @@ void AiChat::Answer(ChatQueuedReply const& heard, ChatChannelSource source)
     std::string prePrompt = settings.prePrompt;
     auto const character = settings.characters.find(bot->GetName());
     if (character != settings.characters.end())
+    {
         prePrompt += " " + character->second;
+    }
 
     auto const known = _contexts.find(contextName);
     std::string context = known != _contexts.end() ? known->second : "";
@@ -447,9 +501,13 @@ void AiChat::Answer(ChatQueuedReply const& heard, ChatChannelSource source)
     ChatMsg const type = GetAnswerType(source);
     std::string target;
     if (type == CHAT_MSG_WHISPER)
+    {
         target = speaker->GetName();
+    }
     else if (type == CHAT_MSG_CHANNEL)
+    {
         target = heard.m_chanName;
+    }
 
     _questions.push_back(
         Question{type, target, contextName, getMSTime(), LlmClient::instance().Ask(std::move(question))});
@@ -459,18 +517,24 @@ bool AiChat::StartTalk(Creature* creature, std::string const& firstMessage)
 {
     Player* bot = _botAI->GetBot();
     if (!creature || !creature->IsAlive() || _talk)
+    {
         return false;
+    }
 
     if (firstMessage.empty() &&
         (!IsUsedBy(_botAI) || creature->GetGUID() == _lastCreature || urand(0, 99) >= GetSettings().rpgChance ||
          !_botAI->HasPlayerNearby(sWorld->getFloatConfig(CONFIG_LISTEN_RANGE_SAY))))
+    {
         return false;
+    }
 
     _lastCreature = creature->GetGUID();
     _talk = std::make_unique<Talk>();
     _talk->creature = creature->GetGUID();
     if (firstMessage.empty())
+    {
         _talk->turns = urand(5, 11);
+    }
     else
     {
         // The next turn is the one of the creature.
@@ -495,7 +559,9 @@ void AiChat::UpdateTalk()
     }
 
     if (!HasPassed(_talk->waitUntil))
+    {
         return;
+    }
 
     if (!_talk->messages.empty())
     {
@@ -504,7 +570,9 @@ void AiChat::UpdateTalk()
         SayInTalk(creature, message);
         _talk->waitUntil = getMSTime() + message.size() * MS_PER_LETTER;
         if (_talk->messages.empty())
+        {
             --_talk->turns;
+        }
 
         return;
     }
@@ -512,23 +580,35 @@ void AiChat::UpdateTalk()
     if (!_talk->answer.valid())
     {
         if (_talk->turns)
+        {
             AskForNextTurn(creature);
+        }
         else
+        {
             _talk.reset();
+        }
 
         return;
     }
 
     if (!IsReady(_talk->answer))
+    {
         return;
+    }
 
     for (std::string const& message : Take(_talk->answer).messages)
+    {
         for (std::string& part : LlmText::SplitLongMessage(message, MAX_MESSAGE_SIZE))
+        {
             _talk->messages.push_back(std::move(part));
+        }
+    }
 
     // A model that is gone, or has nothing to say.
     if (_talk->messages.empty())
+    {
         _talk.reset();
+    }
 }
 
 void AiChat::AskForNextTurn(Creature* creature)
@@ -563,14 +643,22 @@ void AiChat::AskForNextTurn(Creature* creature)
     }
 
     if (creature->HasNpcFlag(UNIT_NPC_FLAG_REPAIR) && AI_VALUE(bool, "can repair"))
+    {
         prePrompt += " <unit name> can repair <bot name>'s broken equipment.";
+    }
     else if (creature->HasNpcFlag(UNIT_NPC_FLAG_VENDOR) && AI_VALUE(bool, "can sell"))
+    {
         prePrompt += " <bot name> has items <unit name> will buy.";
+    }
     else if (creature->HasNpcFlag(UNIT_NPC_FLAG_VENDOR))
+    {
         prePrompt += " <unit name> has items <bot name> wants to buy.";
+    }
 
     if (!placeholders["<unit gossip>"].empty())
+    {
         prePrompt += " <unit name>:<unit gossip>";
+    }
 
     switch (urand(0, 10))
     {
@@ -603,9 +691,13 @@ void AiChat::SayInTalk(Creature* creature, std::string const& message)
     Unit* const speaker = isBotTalking ? static_cast<Unit*>(bot) : creature;
     Unit* const listener = isBotTalking ? static_cast<Unit*>(creature) : bot;
     if (!IsEmote(message))
+    {
         speaker->Say(message, _botAI->GetLanguage(), listener);
+    }
     else if (isBotTalking)
+    {
         speaker->TextEmote(WithoutMarks(message), listener);
+    }
     else
     {
         // The client takes this text for a format, where "%s" is the name.

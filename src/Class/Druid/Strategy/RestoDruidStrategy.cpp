@@ -16,83 +16,67 @@ void RestoDruidStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     GenericDruidStrategy::InitTriggers(triggers);
 
-    triggers.push_back(new TriggerNode("no healer dps strategy",
-                                       { NextAction("tree form", 5.0f) }));
+    triggers.push_back(new TriggerNode("no healer dps strategy", {NextAction("tree form", 5.0f)}));
 
-    triggers.push_back(new TriggerNode(
-        "party member to heal out of spell range",
-        { NextAction("reach party member to heal", ACTION_MOVE + 9) }));
+    triggers.push_back(new TriggerNode("party member to heal out of spell range",
+                                       {NextAction("reach party member to heal", ACTION_MOVE + 9)}));
 
-    triggers.push_back(
-        new TriggerNode("party member critical health",
-                        {
-                            NextAction("swiftmend on party",     34.0f),
-                            NextAction("wild growth on party",   33.0f),
-                            NextAction("nourish on party",       32.0f),
-                            NextAction("regrowth on party",      31.0f),
-                            NextAction("healing touch on party", 30.0f),
-                        }));
+    triggers.push_back(new TriggerNode("party member critical health", {
+                                                                           NextAction("swiftmend on party", 34.0f),
+                                                                           NextAction("wild growth on party", 33.0f),
+                                                                           NextAction("nourish on party", 32.0f),
+                                                                           NextAction("regrowth on party", 31.0f),
+                                                                           NextAction("healing touch on party", 30.0f),
+                                                                       }));
 
-    triggers.push_back(
-        new TriggerNode("party member critical health",
-                        { NextAction("nature's swiftness", 58.0f) }));
+    triggers.push_back(new TriggerNode("party member critical health", {NextAction("nature's swiftness", 58.0f)}));
 
-    triggers.push_back(new TriggerNode(
-        "nature's swiftness active",
-        { NextAction("healing touch on party", 55.0f) }));
+    triggers.push_back(new TriggerNode("nature's swiftness active", {NextAction("healing touch on party", 55.0f)}));
 
-    triggers.push_back(new TriggerNode("clearcasting",
-        { NextAction("lifebloom on main tank", 13.0f) }));
+    triggers.push_back(new TriggerNode("clearcasting", {NextAction("lifebloom on main tank", 13.0f)}));
 
     // LOW
-    triggers.push_back(
-        new TriggerNode("party member low health",
-                        {
-                            NextAction("tree form",              21.5f),
-                            NextAction("swiftmend on party",     21.4f),
-                            NextAction("wild growth on party",   21.3f),
-                            NextAction("nourish on party",       21.2f),
-                            NextAction("regrowth on party",      21.1f),
-                            NextAction("healing touch on party", 21.0f),
-                        }));
+    triggers.push_back(new TriggerNode("party member low health", {
+                                                                      NextAction("tree form", 21.5f),
+                                                                      NextAction("swiftmend on party", 21.4f),
+                                                                      NextAction("wild growth on party", 21.3f),
+                                                                      NextAction("nourish on party", 21.2f),
+                                                                      NextAction("regrowth on party", 21.1f),
+                                                                      NextAction("healing touch on party", 21.0f),
+                                                                  }));
 
     // MEDIUM
-    triggers.push_back(
-        new TriggerNode("party member medium health",
-                        {
-                            NextAction("tree form",              20.5f),
-                            NextAction("swiftmend on party",     20.4f),
-                            NextAction("wild growth on party",   20.3f),
-                            NextAction("nourish on party",       20.2f),
-                            NextAction("regrowth on party",      20.1f),
-                            NextAction("healing touch on party", 20.0f),
-                        }));
+    triggers.push_back(new TriggerNode("party member medium health", {
+                                                                         NextAction("tree form", 20.5f),
+                                                                         NextAction("swiftmend on party", 20.4f),
+                                                                         NextAction("wild growth on party", 20.3f),
+                                                                         NextAction("nourish on party", 20.2f),
+                                                                         NextAction("regrowth on party", 20.1f),
+                                                                         NextAction("healing touch on party", 20.0f),
+                                                                     }));
 
     // ALMOST FULL
     triggers.push_back(
-        new TriggerNode("party member almost full health",
-                        {
-                            NextAction("wild growth on party",  10.3f),
-                            NextAction("rejuvenation on party", 10.2f),
-                            NextAction("regrowth on party",     10.1f),
-                        }));
+        new TriggerNode("party member almost full health", {
+                                                               NextAction("wild growth on party", 10.3f),
+                                                               NextAction("rejuvenation on party", 10.2f),
+                                                               NextAction("regrowth on party", 10.1f),
+                                                           }));
 
-    triggers.push_back(
-        new TriggerNode("medium mana", { NextAction("innervate", 25.0f) }));
+    triggers.push_back(new TriggerNode("medium mana", {NextAction("innervate", 25.0f)}));
 
-    triggers.push_back(new TriggerNode("enemy too close for spell",
-                                       { NextAction("flee", ACTION_MOVE + 8) }));
+    triggers.push_back(new TriggerNode("enemy too close for spell", {NextAction("flee", ACTION_MOVE + 8)}));
     // cmangos RestorationDruidCcStrategy
-    triggers.push_back(new TriggerNode("entangling roots kite", { NextAction("entangling roots", ACTION_INTERRUPT) }));
-    triggers.push_back(new TriggerNode("cyclone on player", { NextAction("cyclone on player", ACTION_HIGH + 2) }));
+    triggers.push_back(new TriggerNode("entangling roots kite", {NextAction("entangling roots", ACTION_INTERRUPT)}));
+    triggers.push_back(new TriggerNode("cyclone on player", {NextAction("cyclone on player", ACTION_HIGH + 2)}));
 }
 
 void DruidTranquilityStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     triggers.push_back(new TriggerNode("medium group heal setting",
-                                       { NextAction("tree form", 30.6f), NextAction("tranquility", 30.5f) }));
+                                       {NextAction("tree form", 30.6f), NextAction("tranquility", 30.5f)}));
     // From cmangos.
-    triggers.push_back(new TriggerNode("medium aoe heal", { NextAction("tranquility", 22.0f) }));
+    triggers.push_back(new TriggerNode("medium aoe heal", {NextAction("tranquility", 22.0f)}));
 }
 
 class DruidBlanketStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
@@ -108,7 +92,7 @@ private:
     static ActionNode* wild_growth_blanket([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("wild growth blanket",
-                              /*P*/ { NextAction("tree form") },
+                              /*P*/ {NextAction("tree form")},
                               /*A*/ {},
                               /*C*/ {});
     }
@@ -116,7 +100,7 @@ private:
     static ActionNode* rejuvenation_blanket([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("rejuvenation blanket",
-                              /*P*/ { NextAction("tree form") },
+                              /*P*/ {NextAction("tree form")},
                               /*A*/ {},
                               /*C*/ {});
     }
@@ -129,7 +113,7 @@ DruidBlanketStrategy::DruidBlanketStrategy(PlayerbotAI* botAI) : Strategy(botAI)
 
 void DruidBlanketStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(new TriggerNode("wild growth blanket", { NextAction("wild growth blanket", 8.0f) }));
+    triggers.push_back(new TriggerNode("wild growth blanket", {NextAction("wild growth blanket", 8.0f)}));
 
-    triggers.push_back(new TriggerNode("rejuvenation blanket", { NextAction("rejuvenation blanket", 6.0f) }));
+    triggers.push_back(new TriggerNode("rejuvenation blanket", {NextAction("rejuvenation blanket", 6.0f)}));
 }

@@ -19,11 +19,15 @@ uint8 ThreatValue::Calculate()
         {
             Unit* unit = botAI->GetUnit(guid);
             if (!unit || !unit->IsAlive())
+            {
                 continue;
+            }
 
             uint8 threat = Calculate(unit);
             if (!maxThreat || threat > maxThreat)
+            {
                 maxThreat = threat;
+            }
         }
 
         return maxThreat;
@@ -36,14 +40,20 @@ uint8 ThreatValue::Calculate()
 uint8 ThreatValue::Calculate(Unit* target)
 {
     if (!target)
+    {
         return 0;
+    }
 
     if (target->GetGUID().IsPlayer())
+    {
         return 0;
+    }
 
     Group* group = bot->GetGroup();
     if (!group)
+    {
         return 0;
+    }
 
     float botThreat = target->GetThreatMgr().GetThreat(bot);
     float maxThreat = -1.0f;
@@ -54,19 +64,25 @@ uint8 ThreatValue::Calculate(Unit* target)
         Player* player = gref->GetSource();
         // A tank on another map does not hold this enemy, so there is nobody to wait for.
         if (!botAI->IsSafe(player) || !player->IsAlive() || player == bot)
+        {
             continue;
+        }
 
         if (PlayerbotAI::IsTank(player))
         {
             hasTank = true;
             float threat = target->GetThreatMgr().GetThreat(player);
             if (maxThreat < threat)
+            {
                 maxThreat = threat;
+            }
         }
     }
 
     if (maxThreat <= 0 && !hasTank)
+    {
         return 0;
+    }
 
     // calculate normal threat for fleeing targets
     bool fleeing = target->GetMotionMaster()->GetCurrentMovementGeneratorType() == FLEEING_MOTION_TYPE ||
@@ -74,11 +90,15 @@ uint8 ThreatValue::Calculate(Unit* target)
 
     // return high threat if tank has no threat
     if (target->IsInCombat() && maxThreat <= 0 && botThreat <= 0 && hasTank && !fleeing)
+    {
         return 100;
+    }
 
     // return low threat if mob if fleeing
     if (hasTank && fleeing)
+    {
         return 0;
+    }
 
     constexpr float MAX_PERCENT = 200.0f;
     return maxThreat > 0.0f ? uint8(std::min(botThreat * 100 / maxThreat, MAX_PERCENT)) : uint8(MAX_PERCENT);

@@ -11,14 +11,12 @@ void MeleeCombatStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     CombatStrategy::InitTriggers(triggers);
 
-    triggers.push_back(new TriggerNode(
-        "enemy out of melee", { NextAction("reach melee", ACTION_HIGH + 1) }));
+    triggers.push_back(new TriggerNode("enemy out of melee", {NextAction("reach melee", ACTION_HIGH + 1)}));
 }
 
 void SetBehindCombatStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     CombatStrategy::InitTriggers(triggers);
 
-    triggers.push_back(new TriggerNode("not behind target",
-                                       { NextAction("set behind", ACTION_MOVE + 7) }));
+    triggers.push_back(new TriggerNode("not behind target", {NextAction("set behind", ACTION_MOVE + 7)}));
 }

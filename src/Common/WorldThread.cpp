@@ -18,7 +18,10 @@ std::vector<std::function<void()>> pendingWork;
 thread_local bool isWorldThread = false;
 }  // namespace
 
-bool WorldThread::IsCurrent() { return isWorldThread; }
+bool WorldThread::IsCurrent()
+{
+    return isWorldThread;
+}
 
 void WorldThread::Add(std::function<void()> work)
 {

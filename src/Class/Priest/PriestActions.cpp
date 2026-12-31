@@ -28,7 +28,9 @@ Unit* CastMassDispelAction::FindTarget(PlayerbotAI* botAI)
     Player* bot = botAI->GetBot();
     Group* group = bot->GetGroup();
     if (!group)
+    {
         return nullptr;
+    }
 
     std::vector<Player*> members;
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
@@ -36,11 +38,15 @@ Unit* CastMassDispelAction::FindTarget(PlayerbotAI* botAI)
         Player* member = ref->GetSource();
         if (botAI->IsSafe(member) && bot->IsWithinDistInMap(member, RANGE + RADIUS) && bot->IsFriendlyTo(member) &&
             botAI->HasAuraToDispel(member, DISPEL_MAGIC))
+        {
             members.push_back(member);
+        }
     }
 
     if (members.size() < MIN_MEMBERS)
+    {
         return nullptr;
+    }
 
     Unit* target = nullptr;
     uint32 mostMembers = MIN_MEMBERS - 1;
@@ -56,7 +62,9 @@ Unit* CastMassDispelAction::FindTarget(PlayerbotAI* botAI)
     }
 
     if (!target || bot->InBattleground())
+    {
         return target;
+    }
 
     // It also hits the enemies there. That must not begin a fight, or take part in the fight of somebody else.
     AiObjectContext* context = botAI->GetAiObjectContext();
@@ -64,9 +72,10 @@ Unit* CastMassDispelAction::FindTarget(PlayerbotAI* botAI)
     for (ObjectGuid const& guid : AI_VALUE(GuidVector, "possible targets"))
     {
         Unit* enemy = botAI->GetUnit(guid);
-        if (enemy && target->IsWithinDistInMap(enemy, RADIUS) &&
-            std::ranges::find(attackers, guid) == attackers.end())
+        if (enemy && target->IsWithinDistInMap(enemy, RADIUS) && std::ranges::find(attackers, guid) == attackers.end())
+        {
             return nullptr;
+        }
     }
 
     return target;
@@ -77,7 +86,9 @@ bool CastMassDispelAction::Execute(Event /*event*/)
     Unit* target = GetTarget();
     if (!target || !botAI->CastSpell(AI_VALUE2(uint32, "spell id", spell), target->GetPositionX(),
                                      target->GetPositionY(), target->GetPositionZ()))
+    {
         return false;
+    }
 
     LOG_DEBUG("playerbots", "[ClassSpell] {} (level {}) casts mass dispel at {}", bot->GetName(), bot->GetLevel(),
               target->GetName());
@@ -94,11 +105,15 @@ bool CastLightwellAction::Execute(Event /*event*/)
     {
         Unit* boss = botAI->GetUnit(guid);
         if (!PlayerbotAI::IsBoss(boss))
+        {
             continue;
+        }
 
         float const distance = boss->GetCombatReach() + ENEMY_DISTANCE;
         if (bot->GetExactDist2d(boss) <= distance)
+        {
             break;
+        }
 
         float const angle = boss->GetAngle(bot);
         float const x = boss->GetPositionX() + distance * std::cos(angle);
@@ -106,7 +121,9 @@ bool CastLightwellAction::Execute(Event /*event*/)
         float z = bot->GetPositionZ();
         bot->UpdateAllowedPositionZ(x, y, z);
         if (bot->IsWithinLOS(x, y, z + bot->GetCollisionHeight()))
+        {
             place = WorldPosition(bot->GetMapId(), x, y, z);
+        }
 
         break;
     }
@@ -131,26 +148,37 @@ bool CastFadeAction::isUseful()
     return bot->GetGroup() && !(target && target->IsPlayer());  // players have no threat
 }
 
-bool CastRemoveShadowformAction::isUseful() { return botAI->HasAura("shadowform", AI_VALUE(Unit*, "self target")); }
+bool CastRemoveShadowformAction::isUseful()
+{
+    return botAI->HasAura("shadowform", AI_VALUE(Unit*, "self target"));
+}
 
 Unit* CastPowerWordShieldOnNotFullAction::GetTarget()
 {
     Group* group = bot->GetGroup();
     if (!group)
+    {
         return nullptr;
+    }
 
     MinValueCalculator calc(100);
     for (GroupReference* gref = group->GetFirstMember(); gref; gref = gref->next())
     {
         Player* player = gref->GetSource();
         if (!botAI->IsSafe(player) || player->isDead() || player->IsFullHealth())
+        {
             continue;
+        }
 
         if (player->GetDistance2d(bot) > sPlayerbotAIConfig.SpellDistance)
+        {
             continue;
+        }
 
         if (botAI->HasAnyAuraOf(player, "weakened soul", "power word: shield", nullptr))
+        {
             continue;
+        }
 
         calc.probe(player->GetHealthPct(), player);
     }
@@ -158,4 +186,7 @@ Unit* CastPowerWordShieldOnNotFullAction::GetTarget()
     return static_cast<Unit*>(calc.param);
 }
 
-bool CastPowerWordShieldOnNotFullAction::isUseful() { return GetTarget(); }
+bool CastPowerWordShieldOnNotFullAction::isUseful()
+{
+    return GetTarget();
+}

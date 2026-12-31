@@ -17,32 +17,22 @@ void GenericPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     CombatStrategy::InitTriggers(triggers);
 
-    triggers.push_back(new TriggerNode("medium threat", { NextAction("fade", 55.0f) }));
-    triggers.push_back(new TriggerNode("critical health", { NextAction("desperate prayer",
-        ACTION_HIGH + 5) }));
+    triggers.push_back(new TriggerNode("medium threat", {NextAction("fade", 55.0f)}));
+    triggers.push_back(new TriggerNode("critical health", {NextAction("desperate prayer", ACTION_HIGH + 5)}));
+    triggers.push_back(new TriggerNode("critical health", {NextAction("power word: shield", ACTION_NORMAL)}));
+    triggers.push_back(new TriggerNode("spell for chosen member", {NextAction("cast on chosen member", 41.0f)}));
+    triggers.push_back(
+        new TriggerNode("fear ward on main tank", {NextAction("fear ward on main tank", ACTION_HIGH + 3)}));
+    triggers.push_back(new TriggerNode("low health", {NextAction("power word: shield", ACTION_HIGH)}));
     triggers.push_back(new TriggerNode(
-        "critical health", { NextAction("power word: shield", ACTION_NORMAL) }));
-    triggers.push_back(new TriggerNode("spell for chosen member", { NextAction("cast on chosen member", 41.0f) }));
-    triggers.push_back(new TriggerNode("fear ward on main tank",
-        { NextAction("fear ward on main tank", ACTION_HIGH + 3) }));
-    triggers.push_back(
-        new TriggerNode("low health", { NextAction("power word: shield", ACTION_HIGH) }));
-    triggers.push_back(
-        new TriggerNode("medium mana",
-            {
-                NextAction("shadowfiend", ACTION_HIGH + 2),
-                NextAction("inner focus", ACTION_HIGH + 1) }));
-    triggers.push_back(
-        new TriggerNode("low mana", { NextAction("hymn of hope", ACTION_HIGH) }));
-    triggers.push_back(new TriggerNode("enemy too close for spell",
-                                       { NextAction("flee", ACTION_MOVE + 8) }));
+        "medium mana", {NextAction("shadowfiend", ACTION_HIGH + 2), NextAction("inner focus", ACTION_HIGH + 1)}));
+    triggers.push_back(new TriggerNode("low mana", {NextAction("hymn of hope", ACTION_HIGH)}));
+    triggers.push_back(new TriggerNode("enemy too close for spell", {NextAction("flee", ACTION_MOVE + 8)}));
     // From cmangos, here only against players: a creature that runs away brings others back.
-    triggers.push_back(new TriggerNode("enemy player five yards",
-                                       { NextAction("psychic scream", ACTION_INTERRUPT) }));
-    triggers.push_back(new TriggerNode("being attacked",
-        { NextAction("power word: shield", ACTION_HIGH + 1) }));
-    triggers.push_back(new TriggerNode("new pet", { NextAction("set pet stance", 60.0f),
-                                                    NextAction("toggle pet spell", 60.0f) }));
+    triggers.push_back(new TriggerNode("enemy player five yards", {NextAction("psychic scream", ACTION_INTERRUPT)}));
+    triggers.push_back(new TriggerNode("being attacked", {NextAction("power word: shield", ACTION_HIGH + 1)}));
+    triggers.push_back(
+        new TriggerNode("new pet", {NextAction("set pet stance", 60.0f), NextAction("toggle pet spell", 60.0f)}));
 }
 
 PriestCureStrategy::PriestCureStrategy(PlayerbotAI* botAI) : Strategy(botAI)
@@ -52,44 +42,33 @@ PriestCureStrategy::PriestCureStrategy(PlayerbotAI* botAI) : Strategy(botAI)
 
 void PriestCureStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(new TriggerNode("mass dispel", { NextAction("mass dispel", 42.0f) }));
-    triggers.push_back(
-        new TriggerNode("dispel magic", { NextAction("dispel magic", 41.0f) }));
-    triggers.push_back(new TriggerNode("dispel magic on party",
-                                       { NextAction("dispel magic on party", 40.0f) }));
-    triggers.push_back(
-        new TriggerNode("cure disease", { NextAction("abolish disease", 31.0f) }));
-    triggers.push_back(new TriggerNode(
-        "party member cure disease", { NextAction("abolish disease on party", 30.0f) }));
+    triggers.push_back(new TriggerNode("mass dispel", {NextAction("mass dispel", 42.0f)}));
+    triggers.push_back(new TriggerNode("dispel magic", {NextAction("dispel magic", 41.0f)}));
+    triggers.push_back(new TriggerNode("dispel magic on party", {NextAction("dispel magic on party", 40.0f)}));
+    triggers.push_back(new TriggerNode("cure disease", {NextAction("abolish disease", 31.0f)}));
+    triggers.push_back(new TriggerNode("party member cure disease", {NextAction("abolish disease on party", 30.0f)}));
 }
 
 void PriestBoostStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(
-        new TriggerNode("power infusion", { NextAction("power infusion", 41.0f) }));
-    triggers.push_back(new TriggerNode("shadowfiend", { NextAction("shadowfiend", 20.0f) }));
+    triggers.push_back(new TriggerNode("power infusion", {NextAction("power infusion", 41.0f)}));
+    triggers.push_back(new TriggerNode("shadowfiend", {NextAction("shadowfiend", 20.0f)}));
 }
 
 void PriestCcStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(
-        new TriggerNode("shackle undead", { NextAction("shackle undead", 31.0f) }));
+    triggers.push_back(new TriggerNode("shackle undead", {NextAction("shackle undead", 31.0f)}));
 }
 
 void PriestHealerDpsStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     triggers.push_back(
         new TriggerNode("healer should attack",
-                        {
-                            NextAction("shadow word: pain", ACTION_DEFAULT + 0.5f),
-                            NextAction("holy fire", ACTION_DEFAULT + 0.4f),
-                            NextAction("smite", ACTION_DEFAULT + 0.3f),
-                            NextAction("mind blast", ACTION_DEFAULT + 0.2f),
-                            NextAction("shoot", ACTION_DEFAULT) }));
+                        {NextAction("shadow word: pain", ACTION_DEFAULT + 0.5f),
+                         NextAction("holy fire", ACTION_DEFAULT + 0.4f), NextAction("smite", ACTION_DEFAULT + 0.3f),
+                         NextAction("mind blast", ACTION_DEFAULT + 0.2f), NextAction("shoot", ACTION_DEFAULT)}));
 
-    triggers.push_back(
-        new TriggerNode("medium aoe and healer should attack",
-                        {
-                            NextAction("holy nova", ACTION_DEFAULT + 0.6f),
-                            NextAction("mind sear", ACTION_DEFAULT + 0.5f) }));
+    triggers.push_back(new TriggerNode(
+        "medium aoe and healer should attack",
+        {NextAction("holy nova", ACTION_DEFAULT + 0.6f), NextAction("mind sear", ACTION_DEFAULT + 0.5f)}));
 }

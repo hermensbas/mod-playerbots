@@ -18,11 +18,17 @@ LootTemplateAccess const* GetLootTemplate(ObjectGuid guid, LootType type)
         if (info)
         {
             if (type == LOOT_CORPSE)
+            {
                 lTemplate = LootTemplates_Creature.GetLootFor(info->lootid);
+            }
             else if (type == LOOT_PICKPOCKETING && info->pickpocketLootId)
+            {
                 lTemplate = LootTemplates_Pickpocketing.GetLootFor(info->pickpocketLootId);
+            }
             else if (type == LOOT_SKINNING && info->SkinLootId)
+            {
                 lTemplate = LootTemplates_Skinning.GetLootFor(info->SkinLootId);
+            }
         }
     }
     else if (guid.IsGameObject())
@@ -31,9 +37,13 @@ LootTemplateAccess const* GetLootTemplate(ObjectGuid guid, LootType type)
         if (info && info->GetLootId() != 0)
         {
             if (type == LOOT_CORPSE)
+            {
                 lTemplate = LootTemplates_Gameobject.GetLootFor(info->GetLootId());
+            }
             else if (type == LOOT_FISHINGHOLE)
+            {
                 lTemplate = LootTemplates_Fishing.GetLootFor(info->GetLootId());
+            }
         }
     }
     else if (guid.IsItem())
@@ -44,13 +54,21 @@ LootTemplateAccess const* GetLootTemplate(ObjectGuid guid, LootType type)
         if (proto)
         {
             if (type == LOOT_CORPSE)
+            {
                 lTemplate = LootTemplates_Item.GetLootFor(proto->ItemId);
+            }
             else if (type == LOOT_DISENCHANTING && proto->DisenchantID)
+            {
                 lTemplate = LootTemplates_Disenchant.GetLootFor(proto->DisenchantID);
+            }
             if (type == LOOT_MILLING)
+            {
                 lTemplate = LootTemplates_Milling.GetLootFor(proto->ItemId);
+            }
             if (type == LOOT_PROSPECTING)
+            {
                 lTemplate = LootTemplates_Prospecting.GetLootFor(proto->ItemId);
+            }
         }
     }
 

@@ -9,7 +9,10 @@
 
 RtiValue::RtiValue(PlayerbotAI* botAI) : ManualSetValue<std::string>(botAI, "skull", "rti") {}
 
-std::string const RtiValue::Save() { return value; }
+std::string const RtiValue::Save()
+{
+    return value;
+}
 
 bool RtiValue::Load(std::string const text)
 {
@@ -19,7 +22,10 @@ bool RtiValue::Load(std::string const text)
 
 RtiCcValue::RtiCcValue(PlayerbotAI* botAI) : ManualSetValue<std::string>(botAI, "moon", "rti cc") {}
 
-std::string const RtiCcValue::Save() { return value; }
+std::string const RtiCcValue::Save()
+{
+    return value;
+}
 
 bool RtiCcValue::Load(std::string const text)
 {

@@ -13,7 +13,9 @@
 std::pair<Trigger*, std::string> ExternalEventHelper::FindOrder(std::string const& command)
 {
     if (Trigger* trigger = aiObjectContext->GetTrigger(command))
+    {
         return {trigger, ""};
+    }
 
     // The longest name first: "pull back" is not "pull".
     size_t i = std::string::npos;
@@ -21,10 +23,14 @@ std::pair<Trigger*, std::string> ExternalEventHelper::FindOrder(std::string cons
     {
         size_t found = command.rfind(" ", i);
         if (found == std::string::npos || !found)
+        {
             break;
+        }
 
         if (Trigger* trigger = aiObjectContext->GetTrigger(command.substr(0, found)))
+        {
             return {trigger, command.substr(found + 1)};
+        }
 
         i = found - 1;
     }
@@ -42,7 +48,9 @@ bool ExternalEventHelper::ParseChatCommand(std::string const command, Player* ow
     }
 
     if (!ChatHelper::parseableItem(command))
+    {
         return false;
+    }
 
     if (sPlayerbotAIConfig.EnableAutoTradeOnItemMention)
     {
@@ -57,10 +65,14 @@ bool ExternalEventHelper::HandlePacket(std::string const& triggerName, WorldPack
 {
     Trigger* trigger = aiObjectContext->GetTrigger(triggerName);
     if (!trigger)
+    {
         return true;
+    }
 
     if (trigger->IsExternal() && trigger->needCheck(getMSTime()))
+    {
         return false;
+    }
 
     WorldPacket p(packet);
     trigger->ExternalEvent(p, owner);
@@ -72,7 +84,9 @@ bool ExternalEventHelper::HandleCommand(std::string const name, std::string cons
 {
     Trigger* trigger = aiObjectContext->GetTrigger(name);
     if (!trigger)
+    {
         return false;
+    }
 
     trigger->ExternalEvent(param, owner);
     ++aiObjectContext->externalEvents;

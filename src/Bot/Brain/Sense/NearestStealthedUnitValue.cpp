@@ -28,11 +28,15 @@ Unit* NearestStealthedUnitValue::Calculate()
     for (Unit* unit : units)
     {
         if (!unit->HasStealthAura() && !unit->HasInvisibilityAura())
+        {
             continue;
+        }
 
         if (!unit->IsHostileTo(bot) || !bot->CanSeeOrDetect(unit) ||
             !AttackersValue::IsPossibleTarget(unit, bot, RANGE))
+        {
             continue;
+        }
 
         float const distance = bot->GetDistance(unit);
         if (distance < minDistance)

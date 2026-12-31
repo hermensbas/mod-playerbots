@@ -21,16 +21,24 @@
 bool CanMoveAroundValue::Calculate()
 {
     if (bot->IsInCombat())
+    {
         return false;
+    }
 
     if (bot->GetTradeData())
+    {
         return false;
+    }
 
     if (botAI->HasStrategy("stay", BOT_STATE_NON_COMBAT))
+    {
         return false;
+    }
 
     if (!AI_VALUE(bool, "group ready"))
+    {
         return false;
+    }
 
     return true;
 }
@@ -46,7 +54,10 @@ bool CanRepairValue::Calculate()
            AI_VALUE(uint32, "min repair cost") < AI_VALUE2(uint32, "free money for", (uint32)NeedMoneyFor::repair);
 }
 
-bool ShouldSellValue::Calculate() { return AI_VALUE(uint8, "bag space") > 80; }
+bool ShouldSellValue::Calculate()
+{
+    return AI_VALUE(uint8, "bag space") > 80;
+}
 
 bool BankFullValue::Calculate()
 {
@@ -65,16 +76,24 @@ bool CanSellValue::Calculate()
 bool ShouldAHSellValue::Calculate()
 {
     if (AI_VALUE(bool, "should sell"))
+    {
         return true;
+    }
 
     // Before it gets damaged: something that is expensive to repair. In a city that is easy.
     uint32 const maxPart = bot->HasRestFlag(REST_FLAG_IN_CITY) ? 1 : 10;
     uint32 const money = bot->GetMoney();
     for (ItemUsage const usage : {ITEM_USAGE_AH, ITEM_USAGE_BROKEN_AH})
+    {
         for (Item const* item : AI_VALUE2(std::vector<Item*>, "inventory items", "usage " + std::to_string(usage)))
+        {
             if (item->GetUInt32Value(ITEM_FIELD_DURABILITY) &&
                 RepairCostValue::GetRepairCost(item, /*isFullCost*/ true) > uint64(money) * maxPart / 100)
+            {
                 return true;
+            }
+        }
+    }
 
     return false;
 }
@@ -83,19 +102,22 @@ bool CanAHSellValue::Calculate()
 {
     std::string const usage = "usage " + std::to_string(ITEM_USAGE_AH);
     if (AI_VALUE2(uint32, "item count", usage) <= 1)
+    {
         return false;
+    }
 
     uint32 lowest = std::numeric_limits<uint32>::max();
     for (Item const* item : AI_VALUE2(std::vector<Item*>, "inventory items", usage))
+    {
         lowest = std::min(lowest, AhBot::GetDeposit(bot, item->GetTemplate(), item->GetCount()));
+    }
 
     return AI_VALUE2(uint32, "free money for", uint32(NeedMoneyFor::ah)) > lowest;
 }
 
 bool ShouldBankDepositValue::Calculate()
 {
-    return !AI_VALUE(bool, "bank full") &&
-           AI_VALUE2(uint32, "item count", "usage " + std::to_string(ITEM_USAGE_BANK));
+    return !AI_VALUE(bool, "bank full") && AI_VALUE2(uint32, "item count", "usage " + std::to_string(ITEM_USAGE_BANK));
 }
 
 bool ShouldBankWithdrawValue::Calculate()
@@ -107,10 +129,12 @@ bool ShouldBankWithdrawValue::Calculate()
 bool CanGetMailValue::Calculate()
 {
     if (AI_VALUE(bool, "should sell"))
+    {
         return false;
+    }
 
-    // Not in cmangos: what the bot must pay for stays in the mailbox (MailAction), and so does the second one of an item
-    // that it can have only once.
+    // Not in cmangos: what the bot must pay for stays in the mailbox (MailAction), and so does the second one of an
+    // item that it can have only once.
     auto const canStore = [this](MailItemInfo const& info)
     {
         ItemPosCountVec dest;
@@ -135,18 +159,26 @@ bool ShouldGetMailValue::Calculate()
     for (Mail const* mail : bot->GetMails())
     {
         if (mail->state == MAIL_STATE_DELETED || mail->deliver_time > now || mail->COD)
+        {
             continue;
+        }
 
         // Something came just now, and more can follow.
         time_t const waiting = now - mail->deliver_time;
         if (!isForGuild && waiting < HOUR)
+        {
             return false;
+        }
 
         if (isForGuild && mail->HasItems() && mail->stationery == MAIL_STATIONERY_AUCTION && waiting > MINUTE)
+        {
             return true;
+        }
 
         if ((mail->HasItems() && waiting > MAX_TIME_OF_ITEMS) || (mail->money && needsMoney))
+        {
             return true;
+        }
     }
 
     return false;

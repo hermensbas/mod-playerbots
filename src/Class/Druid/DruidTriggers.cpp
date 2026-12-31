@@ -25,30 +25,48 @@ bool EntanglingRootsKiteTrigger::IsActive()
            !target->GetPower(POWER_MANA) && !CannotFollow(target);
 }
 
-bool ThornsTrigger::IsActive() { return BuffTrigger::IsActive() && !botAI->HasAura("thorns", GetTarget()); }
+bool ThornsTrigger::IsActive()
+{
+    return BuffTrigger::IsActive() && !botAI->HasAura("thorns", GetTarget());
+}
 
-bool BearFormTrigger::IsActive() { return !botAI->HasAnyAuraOf(bot, "bear form", "dire bear form", nullptr); }
+bool BearFormTrigger::IsActive()
+{
+    return !botAI->HasAnyAuraOf(bot, "bear form", "dire bear form", nullptr);
+}
 
-bool CatFormTrigger::IsActive() { return !botAI->HasAura("cat form", bot); }
+bool CatFormTrigger::IsActive()
+{
+    return !botAI->HasAura("cat form", bot);
+}
 
 bool HealerShouldAttackAndNotBlanketingTrigger::IsActive()
 {
     if (bot->GetGroup() && bot->HasSpell(SPELL_TREE_OF_LIFE) && botAI->HasStrategy("blanketing", BOT_STATE_COMBAT))
+    {
         return false;
+    }
 
     // In a battleground somebody needs a heal again in the next moment, and the form costs mana and a turn.
     if (bot->InBattleground() && bot->HasAura(SPELL_TREE_OF_LIFE))
+    {
         return false;
+    }
 
     return HealerShouldAttackTrigger::IsActive();
 }
 
-Unit* BlanketHotTrigger::GetTarget() { return botAI->GetUnit(AI_VALUE2(ObjectGuid, "blanket hot target", _spell)); }
+Unit* BlanketHotTrigger::GetTarget()
+{
+    return botAI->GetUnit(AI_VALUE2(ObjectGuid, "blanket hot target", _spell));
+}
 
 bool BlanketHotTrigger::IsActive()
 {
     if (!bot->GetGroup() || !botAI->HasStrategy("resto", BOT_STATE_COMBAT))
+    {
         return false;
+    }
 
     return GetTarget();
 }
@@ -59,14 +77,19 @@ bool AquaticFormTrigger::IsActive()
            bot->GetLiquidData().Status == LIQUID_MAP_UNDER_WATER;
 }
 
-bool AquaticFormInCombatTrigger::IsActive() { return bot->IsInCombat() && bot->GetShapeshiftForm() == FORM_AQUA; }
+bool AquaticFormInCombatTrigger::IsActive()
+{
+    return bot->IsInCombat() && bot->GetShapeshiftForm() == FORM_AQUA;
+}
 
 bool SnaredInFormTrigger::IsActive()
 {
     // Not in stealth. A moonkin casts all the same.
     if (bot->HasStealthAura() || bot->GetShapeshiftForm() == FORM_MOONKIN ||
         !bot->HasAuraWithMechanic((1 << MECHANIC_ROOT) | (1 << MECHANIC_SNARE)))
+    {
         return false;
+    }
 
     // It costs mana and all energy, so not when the bot reaches its target anyway.
     Unit* target = AI_VALUE(Unit*, "current target");
@@ -76,35 +99,57 @@ bool SnaredInFormTrigger::IsActive()
 bool ProwlTrigger::IsActive()
 {
     if (botAI->HasAura("prowl", bot) || bot->IsInCombat())
+    {
         return false;
+    }
 
     if (!botAI->HasSpell("prowl"))
+    {
         return false;
+    }
 
     uint32 const prowlId = AI_VALUE2(uint32, "spell id", "prowl");
     if (bot->GetSpellHistory()->HasCooldown(prowlId))
+    {
         return false;
+    }
 
     float distance = 30.f;
 
     Unit* target = AI_VALUE(Unit*, "enemy player target");
     if (target && !target->IsInWorld())
+    {
         return false;
+    }
     if (!target)
+    {
         target = AI_VALUE(Unit*, "grind target");
+    }
     if (!target)
+    {
         target = AI_VALUE(Unit*, "dps target");
+    }
     if (!target)
+    {
         return false;
+    }
 
     if (target && target->GetVictim())
+    {
         distance -= 10;
+    }
     if (target->isMoving() && target->GetVictim())
+    {
         distance -= 10;
+    }
     if (bot->InBattleground())
+    {
         distance += 15;
+    }
     if (bot->InArena())
+    {
         distance += 15;
+    }
 
     return target && ServerFacade::instance().GetDistance2d(bot, target) < distance;
 }
@@ -112,16 +157,20 @@ bool ProwlTrigger::IsActive()
 bool DruidUnstealthTrigger::IsActive()
 {
     if (!botAI->HasAura("prowl", bot) || bot->InBattleground() || !AI_VALUE2(bool, "moving", "self target"))
+    {
         return false;
+    }
 
     // Not in cmangos: the current target. Here an enemy is an attacker only after the first hit.
     if (AI_VALUE(Unit*, "current target") || AI_VALUE(uint8, "attacker count") ||
         AI_VALUE(Unit*, "enemy player target"))
+    {
         return false;
+    }
 
     constexpr float NEAR_MASTER = 10.0f;
-    return !botAI->GetMaster() || ServerFacade::instance().IsDistanceGreaterThan(
-                                      AI_VALUE2(float, "distance", "group leader"), NEAR_MASTER);
+    return !botAI->GetMaster() ||
+           ServerFacade::instance().IsDistanceGreaterThan(AI_VALUE2(float, "distance", "group leader"), NEAR_MASTER);
 }
 
 const std::set<uint32> HurricaneChannelCheckTrigger::HURRICANE_SPELL_IDS = {
@@ -137,7 +186,9 @@ bool HurricaneChannelCheckTrigger::IsActive()
     if (Spell* spell = bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL))
     {
         if (!HURRICANE_SPELL_IDS.count(spell->m_spellInfo->Id))
+        {
             return false;
+        }
 
         // Find this bot's own Hurricane DynamicObject
         DynamicObject* dynObj = nullptr;
@@ -145,11 +196,15 @@ bool HurricaneChannelCheckTrigger::IsActive()
         {
             dynObj = bot->GetDynObject(spellId);
             if (dynObj)
+            {
                 break;
+            }
         }
 
         if (!dynObj)
+        {
             return false;
+        }
 
         // Count attackers actually inside the Hurricane AoE
         return !HasEnoughAoeTargets(botAI, dynObj->GetPosition(), dynObj->GetRadius(), minEnemies);
@@ -163,7 +218,9 @@ bool FaerieFireTrigger::IsActive()
     // On a player only so that he cannot hide. Otherwise it would cost a turn for every new enemy.
     Unit* target = GetTarget();
     if (target && target->IsPlayer() && target->getClass() != CLASS_ROGUE && target->getClass() != CLASS_DRUID)
+    {
         return false;
+    }
 
     return DebuffTrigger::IsActive();
 }

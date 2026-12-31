@@ -52,17 +52,29 @@ std::string const LogLevelAction::logLevel2string(LogLevel level)
 LogLevel LogLevelAction::string2logLevel(std::string const level)
 {
     if (level == "disabled")
+    {
         return LOG_LEVEL_DISABLED;
+    }
     else if (level == "fatal")
+    {
         return LOG_LEVEL_FATAL;
+    }
     else if (level == "error")
+    {
         return LOG_LEVEL_ERROR;
+    }
     else if (level == "warn")
+    {
         return LOG_LEVEL_WARN;
+    }
     else if (level == "info")
+    {
         return LOG_LEVEL_INFO;
+    }
     else if (level == "debug")
+    {
         return LOG_LEVEL_DEBUG;
+    }
 
     return LOG_LEVEL_TRACE;
 }

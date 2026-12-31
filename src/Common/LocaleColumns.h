@@ -35,8 +35,9 @@ std::vector<LocaleColumn> GetLocaleColumns(DatabasePool& db, std::string const& 
                                       table))
     {
         do
+        {
             existing.insert(result->Fetch()[0].Get<std::string>());
-        while (result->NextRow());
+        } while (result->NextRow());
     }
 
     std::vector<LocaleColumn> columns;
@@ -44,14 +45,20 @@ std::vector<LocaleColumn> GetLocaleColumns(DatabasePool& db, std::string const& 
     {
         LocaleConstant const locale = LocaleConstant(i);
         if (!IsLocaleRegistered(locale))
+        {
             continue;
+        }
 
         std::string column = columnName(locale);
         if (existing.contains(column))
+        {
             columns.push_back({locale, std::move(column)});
+        }
         else
+        {
             LOG_WARN("playerbots", "`{}` has no `{}` column, {} falls back to enUS", table, column,
                      localeNames[locale]);
+        }
     }
 
     return columns;

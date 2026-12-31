@@ -24,7 +24,9 @@
 static bool CanFreeTarget(PlayerbotAI* botAI, Player* bot, Unit* unit)
 {
     if (!unit || bot->InBattleground())
+    {
         return true;
+    }
 
     // Around the place that it guards.
     if (botAI->HasStrategy("guard", BOT_STATE_NON_COMBAT))
@@ -32,7 +34,9 @@ static bool CanFreeTarget(PlayerbotAI* botAI, Player* bot, Unit* unit)
         PositionInfo const place = botAI->GetAiObjectContext()->GetValue<PositionMap&>("position")->Get()["guard"];
         float const range = botAI->GetRange("guard");
         if (place.isSet() && place.mapId == bot->GetMapId())
+        {
             return range <= 0.0f || unit->GetExactDist(place.x, place.y, place.z) < range;
+        }
     }
 
     Unit* anchor = bot;
@@ -40,8 +44,8 @@ static bool CanFreeTarget(PlayerbotAI* botAI, Player* bot, Unit* unit)
 
     if (Player* master = botAI->GetMaster())
     {
-        if (master != bot && master->IsInWorld() && botAI->IsSafe(master) &&
-            botAI->HasFollowStrategy() && !NewRpgHelpers::HasOrder(botAI))
+        if (master != bot && master->IsInWorld() && botAI->IsSafe(master) && botAI->HasFollowStrategy() &&
+            !NewRpgHelpers::HasOrder(botAI))
         {
             anchor = master;
             range += botAI->GetRange("follow");
@@ -49,7 +53,9 @@ static bool CanFreeTarget(PlayerbotAI* botAI, Player* bot, Unit* unit)
     }
 
     if (range <= 0.0f)
+    {
         return true;
+    }
 
     return anchor->GetDistance(unit) < range;
 }
@@ -59,7 +65,9 @@ Unit* GrindTargetValue::Calculate()
     uint32 memberCount = 1;
     Group* group = bot->GetGroup();
     if (group)
+    {
         memberCount = group->GetMembersCount();
+    }
 
     Unit* target = nullptr;
     uint32 assistCount = 0;
@@ -76,9 +84,10 @@ Unit* GrindTargetValue::FindTargetForGrinding(uint32 assistCount)
     Group* group = bot->GetGroup();
     Player* master = GetMaster();
 
-    if (master && (master == bot || !botAI->IsSafe(master) ||
-                   !GET_PLAYERBOT_AI(master)))
+    if (master && (master == bot || !botAI->IsSafe(master) || !GET_PLAYERBOT_AI(master)))
+    {
         master = nullptr;
+    }
 
     // Engage the CLOSEST attacker first, not an arbitrary one. The
     // "attackers" list is hash-ordered (unordered_set), so returning the
@@ -93,11 +102,15 @@ Unit* GrindTargetValue::FindTargetForGrinding(uint32 assistCount)
     {
         Unit* unit = botAI->GetUnit(guid);
         if (!unit || !unit->IsAlive())
+        {
             continue;
+        }
 
         // Don't get dragged past the leash chasing a far attacker.
         if (!CanFreeTarget(botAI, bot, unit))
+        {
             continue;
+        }
 
         float const dist = bot->GetDistance(unit);
         if (!closestAttacker || dist < closestDist)
@@ -107,11 +120,15 @@ Unit* GrindTargetValue::FindTargetForGrinding(uint32 assistCount)
         }
     }
     if (closestAttacker)
+    {
         return closestAttacker;
+    }
 
     GuidVector targets = *context->GetValue<GuidVector>("possible targets");
     if (targets.empty())
+    {
         return nullptr;
+    }
 
     float distance = 0;
     Unit* result = nullptr;
@@ -122,61 +139,88 @@ Unit* GrindTargetValue::FindTargetForGrinding(uint32 assistCount)
     // A bot that somebody leads is idle too, but it does not run off to each creature around.
     bool const inactiveGrindStatus =
         (status != RPG_DO_GRIND_NEAR && status != RPG_IDLE) ||
-        (status != RPG_DO_GRIND_NEAR && NewRpgHelpers::IsLed(botAI) &&
-         botAI->HasStrategy("rpg", BOT_STATE_NON_COMBAT));
+        (status != RPG_DO_GRIND_NEAR && NewRpgHelpers::IsLed(botAI) && botAI->HasStrategy("rpg", BOT_STATE_NON_COMBAT));
 
     for (ObjectGuid const guid : targets)
     {
         Unit* unit = botAI->GetUnit(guid);
         if (!unit)
+        {
             continue;
+        }
 
         if (!unit->IsInWorld() || unit->IsDuringRemoveFromWorld())
+        {
             continue;
+        }
 
         // The bot could not reach it (InvalidTargetTrigger).
         if (botAI->rpgInfo.IsQuestTargetUsed(guid) || IsTrainingTarget(unit))
+        {
             continue;
+        }
 
         if (unit->ToCreature() && !unit->ToCreature()->GetCreatureTemplate()->lootid &&
             bot->GetReactionTo(unit) >= REP_NEUTRAL)
+        {
             continue;
+        }
 
         if (!bot->IsHostileTo(unit) && unit->GetNpcFlags() != UNIT_NPC_FLAG_NONE)
+        {
             continue;
+        }
 
         if (needForQuestMap.find(unit->GetEntry()) == needForQuestMap.end())
+        {
             needForQuestMap[unit->GetEntry()] = needForQuest(unit);
+        }
         // The pet of a hunter keeps the entry of its creature.
         bool const questMob = !unit->IsControlledByPlayer() && needForQuestMap[unit->GetEntry()];
 
         // As in cmangos, a creature that a quest needs is a target without experience too.
         if (!questMob && !bot->isHonorOrXPTarget(unit))
+        {
             continue;
+        }
 
         // As in cmangos. A creature on a slope attacks too, so the bot must see it as a target.
         if (std::fabs(bot->GetPositionZ() - unit->GetPositionZ()) > sPlayerbotAIConfig.SpellDistance)
+        {
             continue;
+        }
 
         if (!bot->InBattleground() && GetTargetingPlayerCount(unit) > assistCount)
+        {
             continue;
+        }
 
         // Bots in bot-groups no have a more limited range to look for grind target
         if (!bot->InBattleground() && master && botAI->HasFollowStrategy() &&
             ServerFacade::instance().GetDistance2d(master, unit) > sPlayerbotAIConfig.ProximityDistance)
         {
             if (botAI->HasStrategy("debug grind", BotState::BOT_STATE_NON_COMBAT))
+            {
                 botAI->TellMaster(chat->FormatWorldobject(unit) + " ignored (far from master).");
+            }
             continue;
         }
 
         if (!bot->InBattleground() && (int)unit->GetLevel() - (int)bot->GetLevel() > 4 && !unit->GetGUID().IsPlayer())
+        {
             continue;
+        }
 
         if (Creature* creature = unit->ToCreature())
+        {
             if (CreatureTemplate const* CreatureTemplate = creature->GetCreatureTemplate())
+            {
                 if (CreatureTemplate->rank > CREATURE_ELITE_NORMAL && !AI_VALUE(bool, "can fight elite"))
+                {
                     continue;
+                }
+            }
+        }
 
         if (!bot->IsWithinLOSInMap(unit))
         {
@@ -187,11 +231,15 @@ Unit* GrindTargetValue::FindTargetForGrinding(uint32 assistCount)
         // our anchor — striking out to a distant one paths us past nearer
         // hostiles into a camp (cmangos CanFreeTarget parity).
         if (!CanFreeTarget(botAI, bot, unit))
+        {
             continue;
+        }
 
         float aggroRange = 30.0f;
         if (unit->ToCreature())
+        {
             aggroRange = std::min(30.0f, unit->ToCreature()->GetAggroRange(bot) + 10.0f);
+        }
         bool outOfAggro = unit->ToCreature() && bot->GetDistance(unit) > aggroRange;
 
         if (inactiveGrindStatus)
@@ -209,10 +257,14 @@ Unit* GrindTargetValue::FindTargetForGrinding(uint32 assistCount)
                     // Not a creature that attacks the bot anyway: a bot that walks on collects them. In cmangos this
                     // rule does not apply on the way to a quest at all, only at the place of the quest.
                     if (!IsAboutToAttack(bot, unit) && urand(0, 99) < 99)
+                    {
                         continue;
+                    }
                 }
                 else if (outOfAggro)
+                {
                     continue;
+                }
             }
         }
 
@@ -223,7 +275,9 @@ Unit* GrindTargetValue::FindTargetForGrinding(uint32 assistCount)
             {
                 Player* member = ObjectAccessor::FindPlayer(itr->guid);
                 if (!botAI->IsSafe(member) || !member->IsAlive())
+                {
                     continue;
+                }
 
                 float d = member->GetDistance(unit);
                 if (!result || d < distance)
@@ -240,9 +294,13 @@ Unit* GrindTargetValue::FindTargetForGrinding(uint32 assistCount)
             // closer to win the pick. Always while questing, and mostly
             // while grinding (as in cmangos).
             if (!questMob && (doingQuest || urand(0, 99) < 75))
+            {
                 newdistance += 20.0f;
+            }
             else if (questMob)
+            {
                 newdistance *= 0.5f;
+            }
 
             if (!result || (newdistance < distance))
             {
@@ -260,8 +318,12 @@ bool GrindTargetValue::IsTrainingTarget(Unit const* unit)
 {
     std::string const& name = unit->GetName();
     for (char const* part : {"Dummy", "Charge Target", "Melee Target", "Ranged Target"})
+    {
         if (name.find(part) != std::string::npos)
+        {
             return true;
+        }
+    }
 
     return false;
 }
@@ -270,11 +332,15 @@ bool GrindTargetValue::IsAboutToAttack(Player* bot, Unit* unit)
 {
     Creature* creature = unit ? unit->ToCreature() : nullptr;
     if (!creature || !creature->IsHostileTo(bot) || creature->IsNeutralToAll() || creature->IsTotem())
+    {
         return false;
+    }
 
     // cmangos does not start a fight with a creature that is three levels higher.
     if (int32(creature->GetLevel()) >= int32(bot->GetLevel()) + 3)
+    {
         return false;
+    }
 
     // CanStartAttack is forced: otherwise it is true only when the creature is near enough to attack already.
     return bot->isInFrontInMap(creature, creature->GetAggroRange(bot) * 1.5f, static_cast<float>(M_PI) / 2.0f) &&
@@ -284,26 +350,40 @@ bool GrindTargetValue::IsAboutToAttack(Player* bot, Unit* unit)
 bool GrindTargetValue::needForQuest(Unit* target)
 {
     if (target->IsCreature() && NewRpgHelpers::IsCorpseNeeded(bot, target->GetEntry()))
+    {
         return true;
+    }
 
     if (auto const* order = std::get_if<NewRpgInfo::DoGuildOrder>(&botAI->rpgInfo.data))
+    {
         if (target->IsCreature() && order->prey.contains(target->GetEntry()))
+        {
             return true;
+        }
+    }
 
     if (auto const* gather = std::get_if<NewRpgInfo::DoGather>(&botAI->rpgInfo.data))
+    {
         if (target->IsCreature() && gather->isThere && gather->prey.contains(target->GetEntry()))
+        {
             return true;
+        }
+    }
 
     QuestStatusMap& questMap = bot->getQuestStatusMap();
     for (auto& quest : questMap)
     {
         Quest const* questTemplate = sObjectMgr->GetQuestTemplate(quest.first);
         if (!questTemplate)
+        {
             continue;
+        }
 
         uint32 questId = questTemplate->GetQuestId();
         if (!questId)
+        {
             continue;
+        }
 
         QuestStatus status = bot->GetQuestStatus(questId);
 
@@ -312,7 +392,9 @@ bool GrindTargetValue::needForQuest(Unit* target)
             QuestStatusData const* questStatus = &bot->getQuestStatusMap()[questId];
 
             if (questTemplate->GetQuestLevel() > bot->GetLevel() + 5)
+            {
                 continue;
+            }
 
             for (int j = 0; j < QUEST_OBJECTIVES_COUNT; j++)
             {
@@ -324,7 +406,9 @@ bool GrindTargetValue::needForQuest(Unit* target)
                     int available = questStatus->CreatureOrGOCount[j];
 
                     if (required && available < required && NewRpgHelpers::CountsAs(target->GetEntry(), uint32(entry)))
+                    {
                         return true;
+                    }
                 }
             }
         }
@@ -348,7 +432,9 @@ uint32 GrindTargetValue::GetTargetingPlayerCount(Unit* unit)
 {
     Group* group = bot->GetGroup();
     if (!group)
+    {
         return 0;
+    }
 
     uint32 count = 0;
     Group::MemberSlotList const& groupSlot = group->GetMemberSlots();
@@ -356,12 +442,16 @@ uint32 GrindTargetValue::GetTargetingPlayerCount(Unit* unit)
     {
         Player* member = ObjectAccessor::FindPlayer(itr->guid);
         if (!botAI->IsSafe(member) || !member->IsAlive() || member == bot)
+        {
             continue;
+        }
 
         PlayerbotAI* memberAI = GET_PLAYERBOT_AI(member);
         if ((memberAI && *memberAI->GetAiObjectContext()->GetValue<Unit*>("current target") == unit) ||
             (!memberAI && member->GetTarget() == unit->GetGUID()))
+        {
             ++count;
+        }
     }
 
     return count;

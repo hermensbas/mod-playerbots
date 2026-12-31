@@ -12,7 +12,9 @@
 bool NewRpgGoInnOrVillageAction::Execute(Event /*event*/)
 {
     if (SearchQuestGiverAndAcceptOrReward())
+    {
         return true;
+    }
 
     if (auto* data = std::get_if<NewRpgInfo::GoInnOrVillage>(&botAI->rpgInfo.data))
     {

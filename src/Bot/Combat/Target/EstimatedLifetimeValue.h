@@ -16,15 +16,17 @@ class PlayerbotAI;
 class Unit;
 
 // [target health] / [expected group single target dps] = [expected lifetime]
-// Is a spell over time worth it? As in cmangos, an enemy player gets it unless he is nearly dead: he heals himself, runs
-// away and gets heals from others.
+// Is a spell over time worth it? As in cmangos, an enemy player gets it unless he is nearly dead: he heals himself,
+// runs away and gets heals from others.
 bool LivesLongEnough(PlayerbotAI* botAI, Unit* target, float seconds);
 
 class EstimatedGroupDpsValue : public FloatCalculatedValue
 {
 public:
     EstimatedGroupDpsValue(PlayerbotAI* botAI)
-        : FloatCalculatedValue(botAI, "estimated group dps", 20 * IN_MILLISECONDS) {}
+        : FloatCalculatedValue(botAI, "estimated group dps", 20 * IN_MILLISECONDS)
+    {
+    }
 
 public:
     float Calculate() override;

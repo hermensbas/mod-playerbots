@@ -49,17 +49,23 @@ void PlayerbotSpellRepository::Initialize()
     for (auto const& [itemId, itemTemplate] : *sObjectMgr->GetItemTemplateStore())
     {
         if (itemTemplate.RequiredSkill != SKILL_RIDING)
+        {
             continue;
+        }
 
         for (_Spell const& itemSpell : itemTemplate.Spells)
         {
             if (itemSpell.SpellId <= 0 || itemSpell.SpellTrigger != ITEM_SPELLTRIGGER_LEARN_SPELL_ID)
+            {
                 continue;
+            }
 
             auto [itr, inserted] =
                 _ridingSkillByMount.try_emplace(uint32(itemSpell.SpellId), itemTemplate.RequiredSkillRank);
             if (!inserted)
+            {
                 itr->second = std::min(itr->second, itemTemplate.RequiredSkillRank);
+            }
         }
     }
 
@@ -68,7 +74,9 @@ void PlayerbotSpellRepository::Initialize()
     {
         SpellsRequiringSpellMapBounds const bounds = sSpellMgr->GetSpellsRequiringSpellBounds(ridingSpell);
         for (auto itr = bounds.first; itr != bounds.second; ++itr)
+        {
             _ridingSkillByMount.try_emplace(itr->second, rank);
+        }
     }
 
     std::unordered_map<uint32, std::vector<SkillLineAbilityEntry const*>> abilitiesBySkill;
@@ -76,14 +84,18 @@ void PlayerbotSpellRepository::Initialize()
     {
         SkillLineAbilityEntry const* skillLine = sSkillLineAbilityStore.LookupEntry(j);
         if (!skillLine)
+        {
             continue;
+        }
 
         skillSpells[skillLine->Spell] = skillLine;
 
         // Only linkable professions have a profession link.
         SkillLineEntry const* skill = sSkillLineStore.LookupEntry(skillLine->SkillLine);
         if (skill && skill->canLink)
+        {
             abilitiesBySkill[skillLine->SkillLine].push_back(skillLine);
+        }
     }
 
     InitTradeSkillLinks(abilitiesBySkill);
@@ -92,13 +104,17 @@ void PlayerbotSpellRepository::Initialize()
     {
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
         if (!spellInfo)
+        {
             continue;
+        }
 
         for (SpellEffectInfo const& spellEffectInfo : spellInfo->GetEffects())
         {
             if ((spellEffectInfo.Effect == SPELL_EFFECT_OPEN_LOCK || spellEffectInfo.Effect == SPELL_EFFECT_SKINNING) &&
                 spellEffectInfo.MiscValue)
+            {
                 _openingSpells[uint32(spellEffectInfo.MiscValue)].push_back(spellId);
+            }
         }
     }
 
@@ -111,7 +127,9 @@ void PlayerbotSpellRepository::Initialize()
             Field* fields = results->Fetch();
             int32 entry = fields[0].Get<int32>();
             if (entry <= 0)
+            {
                 continue;
+            }
 
             vendorItems.insert(static_cast<uint32>(entry));
         } while (results->NextRow());
@@ -131,7 +149,9 @@ void PlayerbotSpellRepository::InitTradeSkillLinks(
                   [](SkillLineAbilityEntry const* lhs, SkillLineAbilityEntry const* rhs)
                   {
                       if (lhs->MinSkillLineRank != rhs->MinSkillLineRank)
+                      {
                           return lhs->MinSkillLineRank < rhs->MinSkillLineRank;
+                      }
                       return lhs->ID < rhs->ID;
                   });
 
@@ -141,7 +161,9 @@ void PlayerbotSpellRepository::InitTradeSkillLinks(
         {
             SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(ability->Spell);
             if (!data.tradeSpellId && spellInfo && spellInfo->Effects[EFFECT_0].Effect == SPELL_EFFECT_TRADE_SKILL)
+            {
                 data.tradeSpellId = ability->Spell;
+            }
 
             bool bindOnPickup = false;
             if (spellInfo)
@@ -149,11 +171,15 @@ void PlayerbotSpellRepository::InitTradeSkillLinks(
                 for (SpellEffectInfo const& effect : spellInfo->GetEffects())
                 {
                     if (!ItemSourceMgr::MakesItem(effect))
+                    {
                         continue;
+                    }
 
                     ItemTemplate const* proto = sObjectMgr->GetItemTemplate(effect.ItemType);
                     if (proto && proto->Bonding == BIND_WHEN_PICKED_UP)
+                    {
                         bindOnPickup = true;
+                    }
                 }
             }
 
@@ -161,7 +187,9 @@ void PlayerbotSpellRepository::InitTradeSkillLinks(
         }
 
         if (data.tradeSpellId)
+        {
             _tradeSkillLinks.emplace(skillId, std::move(data));
+        }
     }
 }
 
@@ -175,7 +203,9 @@ SkillLineAbilityEntry const* PlayerbotSpellRepository::GetSkillLine(uint32 spell
 {
     auto itr = skillSpells.find(spellId);
     if (itr != skillSpells.end())
+    {
         return itr->second;
+    }
     return nullptr;
 }
 
@@ -195,7 +225,9 @@ uint32 PlayerbotSpellRepository::GetRequiredRidingSkill(SpellInfo const* mountSp
 {
     auto const itr = _ridingSkillByMount.find(mountSpell->Id);
     if (itr != _ridingSkillByMount.end())
+    {
         return itr->second;
+    }
 
     // No item or spell_required row (Acherus Deathcharger, slow class and quest mounts): rate by speed.
     int32 speed = 0;
@@ -220,10 +252,14 @@ uint32 PlayerbotSpellRepository::GetRequiredRidingSkill(SpellInfo const* mountSp
     }
 
     if (speed <= 0)
+    {
         return 0;
+    }
 
     if (flying)
+    {
         return speed >= FAST_FLYING_MOUNT_SPEED ? RIDING_RANK_ARTISAN : RIDING_RANK_EXPERT;
+    }
 
     return speed >= FAST_GROUND_MOUNT_SPEED ? RIDING_RANK_JOURNEYMAN : RIDING_RANK_APPRENTICE;
 }

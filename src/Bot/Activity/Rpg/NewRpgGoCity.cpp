@@ -73,7 +73,9 @@ void NewRpgGoCityAction::StartStay(NewRpgInfo::GoCity& data)
         uint32 lot = urand(1, 100);
         CityPace const* pace = std::begin(CITY_PACES);
         for (; lot > pace->chance; ++pace)
+        {
             lot -= pace->chance;
+        }
 
         data.minStay = pace->minStay * IN_MILLISECONDS;
         data.maxStay = pace->maxStay * IN_MILLISECONDS;
@@ -87,14 +89,18 @@ void NewRpgGoCityAction::StartStay(NewRpgInfo::GoCity& data)
     data.hasSounds = data.stops.back().kind == NewRpgInfo::StopKind::Visit && roll_chance_i(SOUND_CHANCE) &&
                      GetSounds(data.stops.back().type).open;
     if (data.hasSounds)
+    {
         bot->PlayDistanceSound(GetSounds(data.stops.back().type).open);
+    }
 }
 
 void NewRpgGoCityAction::LookBusy(NewRpgInfo::GoCity& data, uint32 timeAtStop)
 {
     constexpr int32 SOUND_CHANCE = 25;
     if (timeAtStop < data.nextEmote)
+    {
         return;
+    }
 
     // It stands here on purpose: that is not stuck.
     RESET_AI_VALUE(WorldPosition, "current position");
@@ -113,7 +119,9 @@ void NewRpgGoCityAction::LookBusy(NewRpgInfo::GoCity& data, uint32 timeAtStop)
         default:
             PlayEmoteAt(FindNpcAtStop());
             if (data.hasSounds && timeAtStop && roll_chance_i(SOUND_CHANCE))
+            {
                 bot->PlayDistanceSound(GetSounds(data.stops.back().type).use);
+            }
             break;
     }
 
@@ -125,12 +133,16 @@ void NewRpgGoCityAction::LookBusy(NewRpgInfo::GoCity& data, uint32 timeAtStop)
 bool NewRpgGoCityAction::Execute(Event /*event*/)
 {
     if (SearchQuestGiverAndAcceptOrReward())
+    {
         return true;
+    }
 
     NewRpgInfo& info = botAI->rpgInfo;
     auto* data = std::get_if<NewRpgInfo::GoCity>(&info.data);
     if (!data)
+    {
         return false;
+    }
 
     if (data->stops.empty())
     {
@@ -157,11 +169,15 @@ bool NewRpgGoCityAction::Execute(Event /*event*/)
         if (!isThere)
         {
             if (MoveFarTo(stop))
+            {
                 return true;
+            }
 
             // Some auctioneers and trainers stand on a floor without a link to the rest of the navmesh.
             if (info.moveFarRetry < CITY_STOP_MOVE_FAILS || data->stops.size() == 1)
+            {
                 return false;
+            }
 
             data->stops.pop_back();
             info.moveFarRetry = 0;
@@ -171,28 +187,40 @@ bool NewRpgGoCityAction::Execute(Event /*event*/)
         StartStay(*data);
         // Time enough to make something.
         if (kind == Kind::Craft)
+        {
             data->stay = std::max(data->stay, NewRpgInfo::CRAFT_TIME + 15 * IN_MILLISECONDS);
+        }
 
         // The time on the way does not count for the visit.
         info.startT += info.EndTravel();
         if (bot->isMoving())
+        {
             bot->StopMoving();
+        }
 
         bot->SetFacingTo(stop.GetOrientation());
         if (kind == Kind::Idle)
+        {
             SitDownAtTimes();
+        }
 
         if (kind != Kind::Visit)
+        {
             return true;
+        }
 
         TakeMail();
         // At a trainer it learns what it can pay (cmangos).
         Creature* npc = FindNpcAtStop();
         if (npc && data->stops.back().type == TravelMgr::CityPlaceType::Other)
+        {
             DoBusinessWith(npc);
+        }
 
         if (npc && AiChat::IsUsedBy(botAI))
+        {
             botAI->GetAiChat().StartTalk(npc);
+        }
 
         // "turn in petition" and "buy tabard" of the strategy do the rest.
         TravelMgr::CityPlaceType const type = data->stops.back().type;
@@ -201,15 +229,21 @@ bool NewRpgGoCityAction::Execute(Event /*event*/)
         if (type == TravelMgr::CityPlaceType::GuildVault)
         {
             if (usesBank)
+            {
                 botAI->RunInWorldThread([](Player* bot) { sGuildOrderMgr.VisitBank(bot); });
+            }
         }
         else if (type == TravelMgr::CityPlaceType::Bank)
         {
             if (usesBank)
+            {
                 BankAction(botAI).Visit();
+            }
         }
         else if (type == TravelMgr::CityPlaceType::GuildMaster && BuyPetitionAction::canBuyPetition(bot))
+        {
             botAI->DoSpecificAction("buy petition", Event(), true);
+        }
         else if (type == TravelMgr::CityPlaceType::Auctioneer)
         {
             botAI->DoSpecificAction("auction sell", Event(), true);
@@ -233,7 +267,9 @@ bool NewRpgGoCityAction::Execute(Event /*event*/)
     }
 
     if (kind == Kind::Idle)
+    {
         EndHangingAround();
+    }
 
     if (data->hasSounds)
     {
@@ -259,7 +295,9 @@ Creature* NewRpgGoCityAction::FindNpcAtStop()
         Creature* creature = botAI->GetCreature(guid);
         if (creature && creature->HasNpcFlag(NPCFlags(services)) && bot->GetDistance(creature) < CITY_NPC_RANGE &&
             (!npc || bot->GetDistance(creature) < bot->GetDistance(npc)))
+        {
             npc = creature;
+        }
     }
 
     return npc;

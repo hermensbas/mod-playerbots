@@ -26,7 +26,9 @@ bool OpenItemAction::Execute(Event /*event*/)
     }
 
     if (Item* item = botAI->FindOpenJunkItem())
+    {
         return UseItemAuto(item);
+    }
 
     return false;
 }

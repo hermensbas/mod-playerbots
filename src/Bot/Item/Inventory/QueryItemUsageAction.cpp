@@ -30,14 +30,16 @@ bool QueryItemUsageAction::Execute(Event event)
     {
         ItemTemplate const* itemTemplate = sObjectMgr->GetItemTemplate(itemId);
         if (!itemTemplate)
+        {
             continue;
+        }
 
         uint32 count = GetCount(itemTemplate);
         uint32 total = bot->GetItemCount(itemTemplate->ItemId, true);
         std::string itemInfo = QueryItem(itemTemplate, count, total);
 
         botAI->TellMaster(itemInfo);
-        return true; // Only process the first valid item
+        return true;  // Only process the first valid item
     }
 
     return false;
@@ -66,14 +68,20 @@ std::string const QueryItemUsageAction::QueryItem(ItemTemplate const* item, uint
     std::string const quest = QueryQuestItem(item->ItemId);
     std::string const price = QueryItemPrice(item);
     if (usage.empty())
+    {
         usage = (quest.empty() ? "Useless" : "Quest");
+    }
 
     out << chat->FormatItem(item, count, total) << ": " << usage;
     if (!quest.empty())
+    {
         out << ", " << quest;
+    }
 
     if (!price.empty())
+    {
         out << ", " << price;
+    }
 
     return out.str();
 }
@@ -127,10 +135,14 @@ std::string const QueryItemUsageAction::QueryItemUsage(ItemTemplate const* item)
 std::string const QueryItemUsageAction::QueryItemPrice(ItemTemplate const* item)
 {
     if (!sRandomPlayerbotMgr.IsRandomBot(bot))
+    {
         return "";
+    }
 
     if (item->Bonding == BIND_WHEN_PICKED_UP)
+    {
         return "";
+    }
 
     std::ostringstream msg;
     std::vector<Item*> items = InventoryAction::parseItems(item->Name1);
@@ -140,26 +152,33 @@ std::string const QueryItemUsageAction::QueryItemPrice(ItemTemplate const* item)
         for (std::vector<Item*>::iterator i = items.begin(); i != items.end(); ++i)
         {
             Item* sell = *i;
-            int32 price =
-                sell->GetCount() * ItemUsageValue::GetSellPrice(bot, sell->GetTemplate());
+            int32 price = sell->GetCount() * ItemUsageValue::GetSellPrice(bot, sell->GetTemplate());
             if (!sellPrice || sellPrice > price)
+            {
                 sellPrice = price;
+            }
         }
     }
     if (sellPrice)
+    {
         msg << "Sell: " << chat->formatMoney(sellPrice);
+    }
 
     std::ostringstream out;
     out << item->ItemId;
     ItemUsage usage = AI_VALUE2(ItemUsage, "item usage", out.str());
     if (usage == ITEM_USAGE_NONE)
+    {
         return msg.str();
+    }
 
     int32 buyPrice = ItemUsageValue::GetOffer(bot, item, usage);
     if (buyPrice)
     {
         if (sellPrice)
+        {
             msg << " ";
+        }
 
         msg << "Buy: " << chat->formatMoney(buyPrice);
     }
@@ -175,7 +194,9 @@ std::string const QueryItemUsageAction::QueryQuestItem(uint32 itemId)
     {
         Quest const* questTemplate = sObjectMgr->GetQuestTemplate(i->first);
         if (!questTemplate)
+        {
             continue;
+        }
 
         uint32 questId = questTemplate->GetQuestId();
         QuestStatus status = bot->GetQuestStatus(questId);
@@ -185,7 +206,9 @@ std::string const QueryItemUsageAction::QueryQuestItem(uint32 itemId)
             QuestStatusData const& questStatus = i->second;
             std::string const usage = QueryQuestItem(itemId, questTemplate, &questStatus);
             if (!usage.empty())
+            {
                 return usage;
+            }
         }
     }
 
@@ -198,12 +221,16 @@ std::string const QueryItemUsageAction::QueryQuestItem(uint32 itemId, Quest cons
     for (uint32 i = 0; i < QUEST_OBJECTIVES_COUNT; i++)
     {
         if (questTemplate->RequiredItemId[i] != itemId)
+        {
             continue;
+        }
 
         uint32 required = questTemplate->RequiredItemCount[i];
         uint32 available = questStatus->ItemCount[i];
         if (!required)
+        {
             continue;
+        }
 
         return chat->FormatQuestObjective(chat->FormatQuest(questTemplate), available, required);
     }

@@ -24,7 +24,9 @@ namespace
 bool WantsToDive(PlayerbotAI* botAI)
 {
     if (BotMovementFlags::IsMasterDiving(botAI->GetBot(), botAI->GetMaster()))
+    {
         return true;
+    }
 
     AiObjectContext* context = botAI->GetAiObjectContext();
     TravelPath& path = AI_VALUE(LastMovement&, "last movement").lastPath;
@@ -36,7 +38,9 @@ bool MainHandWeaponNoImbueTrigger::IsActive()
 {
     Item* const itemForSpell = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
     if (!itemForSpell || itemForSpell->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT))
+    {
         return false;
+    }
 
     return true;
 }
@@ -45,12 +49,16 @@ bool OffHandWeaponNoImbueTrigger::IsActive()
 {
     Item* const itemForSpell = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
     if (!itemForSpell)
+    {
         return false;
+    }
 
     uint32 invType = itemForSpell->GetTemplate()->InventoryType;
     bool allowedType = (invType == INVTYPE_WEAPON) || (invType == INVTYPE_WEAPONOFFHAND);
     if (itemForSpell->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT) || !allowedType)
+    {
         return false;
+    }
 
     return true;
 }
@@ -61,23 +69,28 @@ bool EarthShockExecuteTrigger::IsActive()
 {
     Unit* target = AI_VALUE(Unit*, "current target");
     if (!target)
+    {
         return false;
+    }
 
     float percent = 100.0f * target->GetHealth() / target->GetMaxHealth();
     if (percent >= 25.0f)
+    {
         return false;
+    }
 
     if (target->GetHealth() >= 1500)
+    {
         return false;
+    }
 
     return true;
 }
 
 bool TotemTrigger::IsActive()
 {
-    return AI_VALUE(uint8, "attacker count") >= attackerCount &&
-        !AI_VALUE2(bool, "has totem", name) &&
-        !botAI->HasAura(name, bot);
+    return AI_VALUE(uint8, "attacker count") >= attackerCount && !AI_VALUE2(bool, "has totem", name) &&
+           !botAI->HasAura(name, bot);
 }
 
 bool WaterWalkingTrigger::IsActive()
@@ -121,7 +134,9 @@ bool SpiritWalkTrigger::IsActive()
     time_t now = time(nullptr);
 
     if ((now - lastSpiritWalkTime) < COOLDOWN_IN_SECONDS)
+    {
         return false;
+    }
 
     for (Unit* unit : bot->m_Controlled)
     {
@@ -143,10 +158,14 @@ bool SpiritWalkTrigger::IsActive()
 bool CallOfTheElementsTrigger::IsActive()
 {
     if (MustHealFirst(botAI, sPlayerbotAIConfig.LowHealth))
+    {
         return false;
+    }
 
     if (!botAI->CanCastSpell(SPELL_CALL_OF_THE_ELEMENTS, bot, true))
+    {
         return false;
+    }
 
     // The call casts the bar in this order, and skips a totem when the mana that is left is not enough for it.
     static constexpr std::pair<uint8, uint8> BAR[] = {{TOTEM_BAR_SLOT_FIRE, SUMMON_SLOT_TOTEM_FIRE},
@@ -160,22 +179,30 @@ bool CallOfTheElementsTrigger::IsActive()
     {
         ActionButton const* action = bot->GetActionButton(button);
         if (!action || action->GetType() != ACTION_BUTTON_SPELL)
+        {
             continue;
+        }
 
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(action->GetAction());
         if (!spellInfo || !bot->HasSpell(spellInfo->Id) || bot->GetSpellHistory()->HasCooldown(spellInfo->Id))
+        {
             continue;
+        }
 
         int32 const cost = spellInfo->CalcPowerCost(bot, spellInfo->GetSchoolMask());
         if (mana < cost)
+        {
             continue;
+        }
 
         mana -= cost;
 
         ObjectGuid const guid = bot->m_SummonSlot[slot];
         Creature* totem = guid.IsEmpty() ? nullptr : bot->GetMap()->GetCreature(guid);
         if (!totem || totem->GetDistance(bot) > MAX_DISTANCE)
+        {
             ++emptySlots;
+        }
     }
 
     return emptySlots >= 2;
@@ -190,7 +217,9 @@ bool CallOfTheElementsTrigger::IsActive()
 bool TotemicRecallTrigger::IsActive()
 {
     if (!bot->HasSpell(SPELL_TOTEMIC_RECALL))
+    {
         return false;
+    }
 
     Map* map = bot->GetMap();
     if (map && map->IsDungeon())
@@ -201,7 +230,9 @@ bool TotemicRecallTrigger::IsActive()
             for (uint32 i = 0; i < instance->GetEncounterCount(); ++i)
             {
                 if (instance->GetBossState(i) == IN_PROGRESS)
+                {
                     return false;
+                }
             }
         }
     }
@@ -213,14 +244,20 @@ bool TotemicRecallTrigger::IsActive()
         {
             Player* member = ref->GetSource();
             if (!botAI->IsSafe(member))
+            {
                 continue;
+            }
 
             if (member->IsInCombat())
+            {
                 return false;
+            }
 
             Pet* pet = member->GetPet();
             if (pet && pet->IsInCombat())
+            {
                 return false;
+            }
         }
     }
 
@@ -237,7 +274,9 @@ bool TotemicRecallTrigger::IsActive()
         for (size_t i = 0; i < MANA_TIDE_TOTEM_COUNT; ++i)
         {
             if (currentSpell == MANA_TIDE_TOTEM[i] && totem && totem->GetDistance(bot) <= 30.0f)
+            {
                 return false;
+            }
         }
     }
 
@@ -254,19 +293,20 @@ bool TotemicRecallTrigger::IsActive()
         for (size_t i = 0; i < FIRE_ELEMENTAL_TOTEM_COUNT; ++i)
         {
             if (currentSpell == FIRE_ELEMENTAL_TOTEM[i] && totem && totem->GetDistance(bot) <= 30.0f)
+            {
                 return false;
+            }
         }
     }
 
     return !bot->m_SummonSlot[SUMMON_SLOT_TOTEM_EARTH].IsEmpty() ||
            !bot->m_SummonSlot[SUMMON_SLOT_TOTEM_FIRE].IsEmpty() ||
-           !bot->m_SummonSlot[SUMMON_SLOT_TOTEM_WATER].IsEmpty() ||
-           !bot->m_SummonSlot[SUMMON_SLOT_TOTEM_AIR].IsEmpty();
+           !bot->m_SummonSlot[SUMMON_SLOT_TOTEM_WATER].IsEmpty() || !bot->m_SummonSlot[SUMMON_SLOT_TOTEM_AIR].IsEmpty();
 }
 
 // Find the active totem strategy for this slot, and return the highest-rank spellId the bot knows for it
-static uint32 GetRequiredTotemSpellId(PlayerbotAI* botAI, char const* strategies[],
-    uint32 const* spellList[], const size_t spellCounts[], size_t numStrategies)
+static uint32 GetRequiredTotemSpellId(PlayerbotAI* botAI, char const* strategies[], uint32 const* spellList[],
+                                      const size_t spellCounts[], size_t numStrategies)
 {
     Player* bot = botAI->GetBot();
     for (size_t i = 0; i < numStrategies; ++i)
@@ -291,7 +331,9 @@ bool NoEarthTotemTrigger::IsActive()
 {
     // Check if the bot has Stoneskin Totem (required level 4) and prevents the trigger firing if it doesn't
     if (!bot->HasSpell(SPELL_STONESKIN_TOTEM_RANK_1) || MustHealFirst(botAI, sPlayerbotAIConfig.LowHealth))
+    {
         return false;
+    }
 
     ObjectGuid guid = bot->m_SummonSlot[SUMMON_SLOT_TOTEM_EARTH];
     Creature* totem = nullptr;
@@ -317,12 +359,16 @@ bool NoEarthTotemTrigger::IsActive()
     for (size_t i = 0; i < STONECLAW_TOTEM_COUNT; ++i)
     {
         if (currentSpell == STONECLAW_TOTEM[i] && totem && totem->GetDistance(bot) <= 30.0f)
+        {
             return false;
+        }
     }
 
     // If no relevant strategy, only care if the slot is empty or totem is too far away
     if (!requiredSpell)
+    {
         return guid.IsEmpty() || !totem || totem->GetDistance(bot) > 30.0f;
+    }
 
     // Fire if slot is empty or wrong totem or totem is too far away
     return !currentSpell || currentSpell != requiredSpell || !totem || totem->GetDistance(bot) > 30.0f;
@@ -332,7 +378,9 @@ bool NoFireTotemTrigger::IsActive()
 {
     // Check if the bot has Searing Totem (required level 10) and prevents the trigger firing if it doesn't
     if (!bot->HasSpell(SPELL_SEARING_TOTEM_RANK_1) || MustHealFirst(botAI, sPlayerbotAIConfig.LowHealth))
+    {
         return false;
+    }
 
     ObjectGuid guid = bot->m_SummonSlot[SUMMON_SLOT_TOTEM_FIRE];
     Creature* totem = nullptr;
@@ -350,8 +398,8 @@ bool NoFireTotemTrigger::IsActive()
     static char const* names[] = {"searing", "magma", "flametongue", "wrath", "frost resistance"};
     static uint32 const* spells[] = {SEARING_TOTEM, MAGMA_TOTEM, FLAMETONGUE_TOTEM, TOTEM_OF_WRATH,
                                      FROST_RESISTANCE_TOTEM};
-    static const size_t counts[] = {SEARING_TOTEM_COUNT, MAGMA_TOTEM_COUNT, FLAMETONGUE_TOTEM_COUNT, TOTEM_OF_WRATH_COUNT,
-                                    FROST_RESISTANCE_TOTEM_COUNT};
+    static const size_t counts[] = {SEARING_TOTEM_COUNT, MAGMA_TOTEM_COUNT, FLAMETONGUE_TOTEM_COUNT,
+                                    TOTEM_OF_WRATH_COUNT, FROST_RESISTANCE_TOTEM_COUNT};
 
     uint32 requiredSpell = GetRequiredTotemSpellId(botAI, names, spells, counts, 5);
 
@@ -359,12 +407,16 @@ bool NoFireTotemTrigger::IsActive()
     for (size_t i = 0; i < FIRE_ELEMENTAL_TOTEM_COUNT; ++i)
     {
         if (currentSpell == FIRE_ELEMENTAL_TOTEM[i] && totem && totem->GetDistance(bot) <= 30.0f)
+        {
             return false;
+        }
     }
 
     // If no relevant strategy, only care if the slot is empty or totem is too far away
     if (!requiredSpell)
+    {
         return guid.IsEmpty() || !totem || totem->GetDistance(bot) > 30.0f;
+    }
 
     // Fire if slot is empty or wrong totem or totem is too far away
     return !currentSpell || currentSpell != requiredSpell || !totem || totem->GetDistance(bot) > 30.0f;
@@ -374,7 +426,9 @@ bool NoWaterTotemTrigger::IsActive()
 {
     // Check if the bot has Healing Stream Totem (required level 20) and prevents the trigger firing if it doesn't
     if (!bot->HasSpell(SPELL_HEALING_STREAM_TOTEM_RANK_1) || MustHealFirst(botAI, sPlayerbotAIConfig.LowHealth))
+    {
         return false;
+    }
 
     ObjectGuid guid = bot->m_SummonSlot[SUMMON_SLOT_TOTEM_WATER];
     Creature* totem = nullptr;
@@ -400,7 +454,9 @@ bool NoWaterTotemTrigger::IsActive()
     for (size_t i = 0; i < MANA_TIDE_TOTEM_COUNT; ++i)
     {
         if (currentSpell == MANA_TIDE_TOTEM[i] && totem && totem->GetDistance(bot) <= 30.0f)
+        {
             return false;
+        }
     }
 
     // If no relevant strategy, only care if the slot is empty or totem is too far away
@@ -417,7 +473,9 @@ bool NoAirTotemTrigger::IsActive()
 {
     // Check if the bot has Nature Resistance Totem (required level 30) and prevents the trigger firing if it doesn't
     if (!bot->HasSpell(SPELL_NATURE_RESISTANCE_TOTEM_RANK_1) || MustHealFirst(botAI, sPlayerbotAIConfig.LowHealth))
+    {
         return false;
+    }
 
     ObjectGuid guid = bot->m_SummonSlot[SUMMON_SLOT_TOTEM_AIR];
     Creature* totem = nullptr;
@@ -451,28 +509,34 @@ bool NoAirTotemTrigger::IsActive()
 
 bool SetTotemTrigger::IsActive()
 {
-   uint32 highestKnownSpell = 0;
-   for (size_t i = 0; i < totemSpellIdsCount; ++i)
-   {
-       const uint32 spellId = totemSpellIds[i];
-       if (bot->HasSpell(spellId))
-       {
-           highestKnownSpell = spellId;
-           break;
-       }
-   }
+    uint32 highestKnownSpell = 0;
+    for (size_t i = 0; i < totemSpellIdsCount; ++i)
+    {
+        const uint32 spellId = totemSpellIds[i];
+        if (bot->HasSpell(spellId))
+        {
+            highestKnownSpell = spellId;
+            break;
+        }
+    }
 
-   if (!highestKnownSpell)
-       return false;
+    if (!highestKnownSpell)
+    {
+        return false;
+    }
 
-   ActionButton const* button = bot->GetActionButton(actionButtonId);
-   if (!button || button->GetType() != ACTION_BUTTON_SPELL || button->GetAction() == 0)
-       return true;
+    ActionButton const* button = bot->GetActionButton(actionButtonId);
+    if (!button || button->GetType() != ACTION_BUTTON_SPELL || button->GetAction() == 0)
+    {
+        return true;
+    }
 
-   if (button->GetAction() != highestKnownSpell)
-       return true;
+    if (button->GetAction() != highestKnownSpell)
+    {
+        return true;
+    }
 
-   return false;
+    return false;
 }
 
 bool WaterShieldTrigger::IsActive()

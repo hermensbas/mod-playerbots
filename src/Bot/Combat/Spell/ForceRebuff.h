@@ -30,7 +30,11 @@ public:
 
     void NoteBuffWork();
     void NoteBuffProposed();
-    void RollBuffPendingCycle() { buffPendingThisCycle = false; buffProposedThisCycle = false; }
+    void RollBuffPendingCycle()
+    {
+        buffPendingThisCycle = false;
+        buffProposedThisCycle = false;
+    }
     bool IsBuffPendingThisCycle() const { return buffPendingThisCycle; }
     bool IsBuffProposedThisCycle() const { return buffProposedThisCycle; }
 

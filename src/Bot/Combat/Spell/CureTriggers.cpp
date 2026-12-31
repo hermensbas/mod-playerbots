@@ -12,7 +12,9 @@ bool NeedCureTrigger::IsActive()
 {
     // A healer first saves the one who is almost dead.
     if (MustHealFirst(botAI, sPlayerbotAIConfig.CriticalHealth))
+    {
         return false;
+    }
 
     Unit* target = GetTarget();
     return target && target->IsInWorld() && botAI->HasAuraToDispel(target, dispelType);
@@ -22,7 +24,9 @@ bool NeedCureTrigger::IsActive()
 bool TargetAuraDispelTrigger::IsActive()
 {
     if (MustHealFirst(botAI, sPlayerbotAIConfig.LowHealth))
+    {
         return false;
+    }
 
     constexpr int32 MAX_DURATION = 2 * MINUTE * IN_MILLISECONDS;
     Unit* target = GetTarget();
@@ -38,10 +42,15 @@ Value<Unit*>* PartyMemberNeedCureTrigger::GetTargetValue()
 bool PartyMemberNeedCureTrigger::IsActive()
 {
     if (MustHealFirst(botAI, sPlayerbotAIConfig.CriticalHealth))
+    {
         return false;
+    }
 
     Unit* target = GetTarget();
     return target && target->IsInWorld();
 }
 
-bool NeedWorldBuffTrigger::IsActive() { return !WorldBuffAction::NeedWorldBuffs(bot).empty(); }
+bool NeedWorldBuffTrigger::IsActive()
+{
+    return !WorldBuffAction::NeedWorldBuffs(bot).empty();
+}

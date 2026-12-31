@@ -23,7 +23,9 @@ bool HandleAuctionHouseHelpCommand(ChatHandler* handler, char const* /*args*/)
 bool IsAuctionHouseBotEnabled(ChatHandler* handler)
 {
     if (sAhBot.IsEnabled())
+    {
         return true;
+    }
 
     handler->SendErrorMessage("Set Playerbots.AH.Enabled = 1 in playerbots.conf first");
     return false;
@@ -32,10 +34,14 @@ bool IsAuctionHouseBotEnabled(ChatHandler* handler)
 bool HandleAuctionHouseStatsCommand(ChatHandler* handler)
 {
     if (!IsAuctionHouseBotEnabled(handler))
+    {
         return false;
+    }
 
     for (std::string const& line : sAhBot.GetStats())
+    {
         handler->SendSysMessage(line);
+    }
 
     return true;
 }
@@ -43,14 +49,20 @@ bool HandleAuctionHouseStatsCommand(ChatHandler* handler)
 bool HandleAuctionHousePriceCommand(ChatHandler* handler, ItemTemplate const* item)
 {
     if (!IsAuctionHouseBotEnabled(handler))
+    {
         return false;
+    }
 
     std::vector<std::string> const prices = sAhBot.GetPrices(item);
     if (prices.empty())
+    {
         handler->PSendSysMessage("Bots do not trade {}", item->Name1);
+    }
 
     for (std::string const& line : prices)
+    {
         handler->SendSysMessage(line);
+    }
 
     return true;
 }
@@ -58,7 +70,9 @@ bool HandleAuctionHousePriceCommand(ChatHandler* handler, ItemTemplate const* it
 bool HandleAuctionHouseUpdateCommand(ChatHandler* handler)
 {
     if (!IsAuctionHouseBotEnabled(handler))
+    {
         return false;
+    }
 
     sAhBot.StartPass();
     handler->PSendSysMessage("The bots check the auction houses now");
@@ -69,7 +83,9 @@ bool HandleAuctionHouseUpdateCommand(ChatHandler* handler)
 bool HandleAuctionHouseClearCommand(ChatHandler* handler)
 {
     if (!IsAuctionHouseBotEnabled(handler))
+    {
         return false;
+    }
 
     handler->PSendSysMessage("{} auctions of bots without a bid end within a minute", sAhBot.EndAuctions());
     return true;

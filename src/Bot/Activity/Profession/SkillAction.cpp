@@ -17,13 +17,17 @@ bool SkillAction::Execute(Event event)
     std::string name = event.getParam();
     bool const isToUnlearn = name.starts_with(UNLEARN);
     if (isToUnlearn)
+    {
         name = name.substr(UNLEARN.size());
+    }
 
     bool isFound = false;
     for (SkillLineEntry const* skill : sSkillLineStore)
     {
         if (!bot->HasSkill(skill->id) || (!name.empty() && !StringContainsStringI(skill->name[LOCALE_enUS], name)))
+        {
             continue;
+        }
 
         isFound = true;
         std::string const link = ChatHelper::FormatSkill(skill->id);
@@ -48,7 +52,9 @@ bool SkillAction::Execute(Event event)
     }
 
     if (!isFound)
+    {
         botAI->TellError("I do not have this skill");
+    }
 
     return isFound;
 }

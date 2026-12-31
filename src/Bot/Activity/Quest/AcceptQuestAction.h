@@ -50,7 +50,8 @@ public:
     bool Execute(Event event) override;
 };
 
-class ConfirmQuestAction : public Action {
+class ConfirmQuestAction : public Action
+{
 public:
     ConfirmQuestAction(PlayerbotAI* botAI) : Action(botAI, "confirm quest") {}
     bool Execute(Event event);

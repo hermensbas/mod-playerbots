@@ -34,7 +34,9 @@ bool TalkToQuestGiverAction::ProcessQuest(Quest const* quest, Object* questGiver
         {
             QuestStatus masterStatus = master->GetQuestStatus(quest->GetQuestId());
             if (masterStatus == QUEST_STATUS_INCOMPLETE || masterStatus == QUEST_STATUS_FAILED)
+            {
                 isCompleted |= CompleteQuest(master, quest->GetQuestId());
+            }
         }
     }
 
@@ -50,24 +52,28 @@ bool TalkToQuestGiverAction::ProcessQuest(Quest const* quest, Object* questGiver
 
     switch (status)
     {
-    case QUEST_STATUS_COMPLETE:
-        isCompleted |= TurnInQuest(quest, questGiver, out);
-        break;
-    case QUEST_STATUS_INCOMPLETE:
-        out << "|cffff0000Incompleted|r";
-        break;
-    case QUEST_STATUS_NONE:
-        // Nothing to accept: the bot hands over the items, or only talks (cmangos).
-        if (NewRpgHelpers::CanHandOver(bot, questGiver, quest))
+        case QUEST_STATUS_COMPLETE:
             isCompleted |= TurnInQuest(quest, questGiver, out);
-        else
-            out << "|cff00ff00Available|r";
-        break;
-    case QUEST_STATUS_FAILED:
-        out << "|cffff0000Failed|r";
-        break;
-    default:
-        break;
+            break;
+        case QUEST_STATUS_INCOMPLETE:
+            out << "|cffff0000Incompleted|r";
+            break;
+        case QUEST_STATUS_NONE:
+            // Nothing to accept: the bot hands over the items, or only talks (cmangos).
+            if (NewRpgHelpers::CanHandOver(bot, questGiver, quest))
+            {
+                isCompleted |= TurnInQuest(quest, questGiver, out);
+            }
+            else
+            {
+                out << "|cff00ff00Available|r";
+            }
+            break;
+        case QUEST_STATUS_FAILED:
+            out << "|cffff0000Failed|r";
+            break;
+        default:
+            break;
     }
 
     out << ": " << chat->FormatQuest(quest);
@@ -81,20 +87,27 @@ bool TalkToQuestGiverAction::TurnInQuest(Quest const* quest, Object* questGiver,
     uint32 questID = quest->GetQuestId();
 
     if (bot->GetQuestRewardStatus(questID))
+    {
         return false;
+    }
 
     bot->PlayDistanceSound(621);
 
     if (quest->GetRewChoiceItemsCount() == 0)
+    {
         RewardNoItem(quest, questGiver, out);
+    }
     else if (quest->GetRewChoiceItemsCount() == 1)
+    {
         RewardSingleItem(quest, questGiver, out);
+    }
     else
     {
         RewardMultipleItem(quest, questGiver, out);
     }
 
-    if (botAI->HasStrategy("debug quest", BotState::BOT_STATE_NON_COMBAT) || botAI->HasStrategy("debug rpg", BotState::BOT_STATE_COMBAT))
+    if (botAI->HasStrategy("debug quest", BotState::BOT_STATE_NON_COMBAT) ||
+        botAI->HasStrategy("debug rpg", BotState::BOT_STATE_COMBAT))
     {
         Quest const* pQuest = sObjectMgr->GetQuestTemplate(questID);
         const std::string text_quest = ChatHelper::FormatQuest(pQuest);
@@ -148,31 +161,47 @@ ItemIds TalkToQuestGiverAction::BestRewards(Quest const* quest)
     ItemIds returnIds;
     ItemUsage bestUsage = ITEM_USAGE_NONE;
     if (quest->GetRewChoiceItemsCount() == 0)
+    {
         return returnIds;
+    }
     else if (quest->GetRewChoiceItemsCount() == 1)
+    {
         return {0};
+    }
     else
     {
         // From cmangos: first what the leader of the guild wants the bot to have.
         for (uint8 i = 0; i < quest->GetRewChoiceItemsCount(); ++i)
+        {
             if (GuildOrderHelpers::NeedsForItself(bot, quest->RewardChoiceItemId[i]))
+            {
                 return {i};
+            }
+        }
 
         for (uint8 i = 0; i < quest->GetRewChoiceItemsCount(); ++i)
         {
             ItemUsage usage = AI_VALUE2(ItemUsage, "item usage", quest->RewardChoiceItemId[i]);
             if (usage == ITEM_USAGE_EQUIP || usage == ITEM_USAGE_REPLACE)
+            {
                 bestUsage = ITEM_USAGE_EQUIP;
+            }
             else if (usage == ITEM_USAGE_BAD_EQUIP && bestUsage != ITEM_USAGE_EQUIP)
+            {
                 bestUsage = usage;
+            }
             else if (usage != ITEM_USAGE_NONE && bestUsage == ITEM_USAGE_NONE)
+            {
                 bestUsage = usage;
+            }
         }
         for (uint8 i = 0; i < quest->GetRewChoiceItemsCount(); ++i)
         {
             ItemUsage usage = AI_VALUE2(ItemUsage, "item usage", quest->RewardChoiceItemId[i]);
             if (usage == bestUsage || usage == ITEM_USAGE_REPLACE)
+            {
                 returnIds.insert(i);
+            }
         }
         return returnIds;
     }
@@ -198,7 +227,9 @@ void TalkToQuestGiverAction::RewardMultipleItem(Quest const* quest, Object* ques
                 ItemTemplate const* rewardProto = sObjectMgr->GetItemTemplate(itemId);
                 uint8 rewardSlot = NULL_SLOT;
                 if (rewardProto)
+                {
                     rewardSlot = botAI->FindEquipSlot(rewardProto, NULL_SLOT, true);
+                }
                 float score = calc.CalculateItem(itemId, 0, rewardSlot);
                 if (score > bestScore)
                 {
@@ -227,7 +258,9 @@ void TalkToQuestGiverAction::RewardMultipleItem(Quest const* quest, Object* ques
         bestIds = BestRewards(quest);
 
         if (bestIds.size() > 1)
+        {
             AskToSelectReward(quest, out, true);
+        }
 
         else if (!bestIds.empty())
         {
@@ -283,7 +316,9 @@ bool TurnInQueryQuestAction::Execute(Event event)
         {
             QuestStatus masterStatus = master->GetQuestStatus(quest->GetQuestId());
             if (masterStatus == QUEST_STATUS_INCOMPLETE || masterStatus == QUEST_STATUS_FAILED)
+            {
                 CompleteQuest(master, quest->GetQuestId());
+            }
         }
     }
 
@@ -299,23 +334,23 @@ bool TurnInQueryQuestAction::Execute(Event event)
     out << "Quest ";
     switch (status)
     {
-    case QUEST_STATUS_COMPLETE:
-        TurnInQuest(quest, object, out);
-        break;
-    case QUEST_STATUS_INCOMPLETE:
-        out << "|cffff0000Incompleted|r";
-        break;
-    case QUEST_STATUS_NONE:
-        out << "|cff00ff00Available|r";
-        break;
-    case QUEST_STATUS_FAILED:
-        out << "|cffff0000Failed|r";
-        break;
-    case QUEST_STATUS_REWARDED:
-        out << "|cffff0000Rewarded|r";
-        break;
-    default:
-        break;
+        case QUEST_STATUS_COMPLETE:
+            TurnInQuest(quest, object, out);
+            break;
+        case QUEST_STATUS_INCOMPLETE:
+            out << "|cffff0000Incompleted|r";
+            break;
+        case QUEST_STATUS_NONE:
+            out << "|cff00ff00Available|r";
+            break;
+        case QUEST_STATUS_FAILED:
+            out << "|cffff0000Failed|r";
+            break;
+        case QUEST_STATUS_REWARDED:
+            out << "|cffff0000Rewarded|r";
+            break;
+        default:
+            break;
     }
 
     out << ": " << chat->FormatQuest(quest);

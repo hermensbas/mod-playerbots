@@ -14,9 +14,13 @@ std::string const SkipSpellsListValue::Save()
     for (std::set<uint32>::iterator i = value.begin(); i != value.end(); ++i)
     {
         if (!first)
+        {
             out << ",";
+        }
         else
+        {
             first = false;
+        }
 
         out << *i;
     }

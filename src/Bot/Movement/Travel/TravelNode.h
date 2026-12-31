@@ -106,10 +106,8 @@ class TravelNodePath
 {
 public:
     // Constructor
-    TravelNodePath(float distance = 0.1f, float extraCost = 0,
-                   uint8 pathType = (uint8)TravelNodePathType::walk,
-                   uint32 pathObject = 0, bool calculated = false,
-                   std::vector<uint8> maxLevelCreature = {0, 0, 0},
+    TravelNodePath(float distance = 0.1f, float extraCost = 0, uint8 pathType = (uint8)TravelNodePathType::walk,
+                   uint32 pathObject = 0, bool calculated = false, std::vector<uint8> maxLevelCreature = {0, 0, 0},
                    float swimDistance = 0)
         : extraCost(extraCost),
           calculated(calculated),
@@ -120,7 +118,9 @@ public:
           pathObject(pathObject)  // reorder args - whipowill
     {
         if (pathType != (uint8)TravelNodePathType::walk)
+        {
             complete = true;
+        }
     }
 
     TravelNodePath(TravelNodePath* basePath)
@@ -211,8 +211,7 @@ public:
     // Constructors
     TravelNode() {}
 
-    TravelNode(WorldPosition point1, std::string const nodeName1 = "Travel Node",
-               bool important1 = false)
+    TravelNode(WorldPosition point1, std::string const nodeName1 = "Travel Node", bool important1 = false)
     {
         nodeName = nodeName1;
         point = point1;
@@ -246,8 +245,12 @@ public:
     bool isTransport()
     {
         for (auto const& link : *getLinks())
+        {
             if (link.second->getPathType() == TravelNodePathType::transport)
+            {
                 return true;
+            }
+        }
 
         return false;
     }
@@ -255,8 +258,12 @@ public:
     uint32 getTransportId()
     {
         for (auto const& link : *getLinks())
+        {
             if (link.second->getPathType() == TravelNodePathType::transport)
+            {
                 return link.second->getPathObject();
+            }
+        }
 
         return false;
     }
@@ -265,9 +272,13 @@ public:
     bool IsStopOf(uint32 transportEntry)
     {
         for (auto const& link : *getLinks())
+        {
             if (link.second->getPathType() == TravelNodePathType::transport &&
                 link.second->getPathObject() == transportEntry)
+            {
                 return true;
+            }
+        }
 
         return false;
     }
@@ -281,9 +292,13 @@ public:
     bool isPortal()
     {
         for (auto const& link : *getLinks())
+        {
             if (link.second->getPathType() == TravelNodePathType::portal ||
                 link.second->getPathType() == TravelNodePathType::staticPortal)
+            {
                 return true;
+            }
+        }
 
         return false;
     }
@@ -295,25 +310,19 @@ public:
     float getZ() { return point.GetPositionZ(); }
     float getO() { return point.GetOrientation(); }
     float getDistance(WorldPosition pos) { return point.distance(pos); }
-    float getDistance(TravelNode* node)
-    {
-        return point.distance(node->getPosition());
-    }
-    float fDist(TravelNode* node)
-    {
-        return point.fDist(node->getPosition());
-    }
+    float getDistance(TravelNode* node) { return point.distance(node->getPosition()); }
+    float fDist(TravelNode* node) { return point.fDist(node->getPosition()); }
     float fDist(WorldPosition pos) { return point.fDist(pos); }
 
-    TravelNodePath* setPathTo(TravelNode* node,
-                              TravelNodePath path = TravelNodePath(),
-                              bool isLink = true)
+    TravelNodePath* setPathTo(TravelNode* node, TravelNodePath path = TravelNodePath(), bool isLink = true)
     {
         if (this != node)
         {
             paths[node] = path;
             if (isLink)
+            {
                 links[node] = &paths[node];
+            }
 
             return &paths[node];
         }
@@ -321,40 +330,28 @@ public:
         return nullptr;
     }
 
-    bool hasPathTo(TravelNode* node)
-    {
-        return paths.find(node) != paths.end();
-    }
-    TravelNodePath* getPathTo(TravelNode* node)
-    {
-        return &paths[node];
-    }
-    bool hasCompletePathTo(TravelNode* node)
-    {
-        return hasPathTo(node) && getPathTo(node)->getComplete();
-    }
-    TravelNodePath* BuildPath(TravelNode* endNode, Unit* bot,
-                              bool postProcess = false);
+    bool hasPathTo(TravelNode* node) { return paths.find(node) != paths.end(); }
+    TravelNodePath* getPathTo(TravelNode* node) { return &paths[node]; }
+    bool hasCompletePathTo(TravelNode* node) { return hasPathTo(node) && getPathTo(node)->getComplete(); }
+    TravelNodePath* BuildPath(TravelNode* endNode, Unit* bot, bool postProcess = false);
 
     void setLinkTo(TravelNode* node, float distance = 0.1f)
     {
         if (this != node)
         {
             if (!hasPathTo(node))
+            {
                 setPathTo(node, TravelNodePath(distance));
+            }
             else
+            {
                 links[node] = &paths[node];
+            }
         }
     }
 
-    bool hasLinkTo(TravelNode* node)
-    {
-        return links.find(node) != links.end();
-    }
-    float linkDistanceTo(TravelNode* node)
-    {
-        return paths.find(node)->second.getDistance();
-    }
+    bool hasLinkTo(TravelNode* node) { return links.find(node) != links.end(); }
+    float linkDistanceTo(TravelNode* node) { return paths.find(node)->second.getDistance(); }
     void removeLinkTo(TravelNode* node, bool removePaths = false);
 
     // Removes links to other nodes that can also be reached by passing another node.
@@ -363,19 +360,25 @@ public:
 
     // Returns all nodes that can be reached from this node.
     // mapOnly: only nodes on the map of this node.
-    std::vector<TravelNode*> getNodeMap(bool importantOnly = false,
-        std::vector<TravelNode*> ignoreNodes = {}, bool mapOnly = false);
+    std::vector<TravelNode*> getNodeMap(bool importantOnly = false, std::vector<TravelNode*> ignoreNodes = {},
+                                        bool mapOnly = false);
 
     // Checks if it is even possible to route to this node. As in cmangos, the first call after
     // clearRoutes fills the cache, so mapOnly applies only to that call.
     bool hasRouteTo(TravelNode* node, bool mapOnly = false)
     {
         if (!mapOnly && routeGroup && node->routeGroup)
+        {
             return routeGroup == node->routeGroup;
+        }
 
         if (routes.empty())
+        {
             for (auto mNode : getNodeMap(false, {}, mapOnly))
+            {
                 routes[mNode] = true;
+            }
+        }
 
         return routes.find(node) != routes.end();
     }
@@ -433,7 +436,6 @@ protected:
 
     // The number of this node in the database
     uint32 id = 0;
-
 };
 
 // A copy of a node with one link: a teleport spell of the bot to another node. It lives as long as the
@@ -450,9 +452,9 @@ public:
 // A teleport spell that the bot can cast now, for a route search.
 struct TeleportSpellTarget
 {
-    TravelNode* node;   // the node at the destination
+    TravelNode* node;  // the node at the destination
     uint32 spellId;
-    float cost;         // in seconds: walk when the bot gets there on foot in this time
+    float cost;  // in seconds: walk when the bot gets there on foot in this time
 };
 
 struct FailedNodeSearch
@@ -481,10 +483,7 @@ struct PathNodePoint
     PathNodeType type = PathNodeType::NODE_PATH;
     uint32 entry = 0;
 
-    bool operator==(PathNodePoint const& p1) const
-    {
-        return point == p1.point && type == p1.type && entry == p1.entry;
-    }
+    bool operator==(PathNodePoint const& p1) const { return point == p1.point && type == p1.type && entry == p1.entry; }
     // A "walkable" node is one we traverse on foot. Portals/transports/
     // taxis/teleports are entry/exit hops, not points to anchor a
     // shortcut on. Used by makeShortCut to skip them when picking the
@@ -500,30 +499,23 @@ public:
     static constexpr float MAX_HOP_SQ = 125.0f;
 
     TravelPath() {}
-    TravelPath(std::vector<PathNodePoint> fullPath1)
-    {
-        fullPath = fullPath1;
-    }
-    TravelPath(std::vector<WorldPosition> path,
-               PathNodeType type = PathNodeType::NODE_PATH,
-               uint32 entry = 0)
+    TravelPath(std::vector<PathNodePoint> fullPath1) { fullPath = fullPath1; }
+    TravelPath(std::vector<WorldPosition> path, PathNodeType type = PathNodeType::NODE_PATH, uint32 entry = 0)
     {
         addPath(path, type, entry);
     }
 
     void addPoint(PathNodePoint point) { fullPath.push_back(point); }
-    void addPoint(WorldPosition point,
-                  PathNodeType type = PathNodeType::NODE_PATH,
-                  uint32 entry = 0)
+    void addPoint(WorldPosition point, PathNodeType type = PathNodeType::NODE_PATH, uint32 entry = 0)
     {
         fullPath.push_back(PathNodePoint{point, type, entry});
     }
-    void addPath(std::vector<WorldPosition> path,
-                 PathNodeType type = PathNodeType::NODE_PATH,
-                 uint32 entry = 0)
+    void addPath(std::vector<WorldPosition> path, PathNodeType type = PathNodeType::NODE_PATH, uint32 entry = 0)
     {
         for (auto& p : path)
+        {
             fullPath.push_back(PathNodePoint{p, type, entry});
+        }
     }
     void addPath(std::vector<PathNodePoint> newPath)
     {
@@ -541,8 +533,8 @@ public:
     }
     bool UsesFlight() const
     {
-        return std::any_of(fullPath.begin(), fullPath.end(), [](PathNodePoint const& point)
-                           { return point.type == PathNodeType::NODE_FLIGHTPATH; });
+        return std::any_of(fullPath.begin(), fullPath.end(),
+                           [](PathNodePoint const& point) { return point.type == PathNodeType::NODE_FLIGHTPATH; });
     }
     PathNodePoint const& operator[](size_t idx) const { return fullPath[idx]; }
     std::vector<PathNodePoint> GetPath() { return fullPath; }
@@ -557,7 +549,9 @@ public:
     {
         std::vector<WorldPosition> retVec;
         for (auto const& p : fullPath)
+        {
             retVec.push_back(p.point);
+        }
         return retVec;
     }
 
@@ -573,19 +567,14 @@ public:
     // Erase everything before (or up to and including) the given point.
     bool cutTo(PathNodePoint point, bool including);
     // Decide whether the walker should keep advancing to the next point.
-    bool shouldMoveToNextPoint(WorldPosition startPos,
-                               std::vector<PathNodePoint>::iterator beg,
-                               std::vector<PathNodePoint>::iterator ed,
-                               std::vector<PathNodePoint>::iterator p,
+    bool shouldMoveToNextPoint(WorldPosition startPos, std::vector<PathNodePoint>::iterator beg,
+                               std::vector<PathNodePoint>::iterator ed, std::vector<PathNodePoint>::iterator p,
                                float& moveDist, float maxDist);
     // Closest reachable next waypoint to move to within maxDist.
-    std::vector<PathNodePoint>::iterator getNextPoint(WorldPosition startPos,
-                                                      float maxDist,
-                                                      bool onTransport);
+    std::vector<PathNodePoint>::iterator getNextPoint(WorldPosition startPos, float maxDist, bool onTransport);
     // True when the next leg is a special movement (portal/AT/transport/
     // flight/teleport); cuts the path to the activation point.
-    bool UpcommingSpecialMovement(WorldPosition startPos, float maxDist,
-                                  bool onTransport);
+    bool UpcommingSpecialMovement(WorldPosition startPos, float maxDist, bool onTransport);
     // The point where a bot waits for the transport of this leg.
     std::vector<PathNodePoint>::iterator GetDock(std::vector<PathNodePoint>::iterator legP);
     // Clip the path at the first gap, special point or transport leg.
@@ -593,8 +582,7 @@ public:
 
     // Reject paths the navmesh accepts but a player can't walk:
     // 2-point shortcut over 5y, or > 10y vertical drop with slope steeper than 2:1.
-    static bool IsPathCheating(std::vector<WorldPosition> const& path,
-                               float endpointDistance);
+    static bool IsPathCheating(std::vector<WorldPosition> const& path, float endpointDistance);
 
     std::ostringstream const print();
 
@@ -617,10 +605,7 @@ public:
 
     bool isEmpty() { return nodes.empty(); }
 
-    bool hasNode(TravelNode* node)
-    {
-        return findNode(node) != nodes.end();
-    }
+    bool hasNode(TravelNode* node) { return findNode(node) != nodes.end(); }
     float getTotalDistance();
     // The time of the route in seconds, or -1 when the bot cannot use one of the links (cmangos).
     float getTotalCost(Player* bot, uint32 cGold);
@@ -632,11 +617,8 @@ public:
     // consumes.
     // bot: rebuild missing links in the graph (generation only). legUnit: the bot that walks the route;
     // a missing link on its own map is pathed with it into a local copy (runtime).
-    TravelPath buildPath(
-        std::vector<WorldPosition> pathToStart = {},
-        std::vector<WorldPosition> pathToEnd = {},
-        Unit* bot = nullptr,
-        Unit* legUnit = nullptr);
+    TravelPath buildPath(std::vector<WorldPosition> pathToStart = {}, std::vector<WorldPosition> pathToEnd = {},
+                         Unit* bot = nullptr, Unit* legUnit = nullptr);
 
     std::ostringstream const print();
 
@@ -676,12 +658,8 @@ public:
         return instance;
     }
 
-    TravelNode* addNode(WorldPosition pos,
-                        std::string const preferedName = "Travel Node",
-                        bool isImportant = false,
-                        bool checkDuplicate = true,
-                        bool transport = false,
-                        uint32 transportId = 0);
+    TravelNode* addNode(WorldPosition pos, std::string const preferedName = "Travel Node", bool isImportant = false,
+                        bool checkDuplicate = true, bool transport = false, uint32 transportId = 0);
     void removeNode(TravelNode* node);
 
     // The nodes that a game master adds or removes, in memory. The nodes around them get test links at once, so that
@@ -713,19 +691,17 @@ public:
     {
         for (auto& node : nodes)
         {
-            if (node->getName() == sameNode->getName()
-                && node->getPosition() == sameNode->getPosition())
+            if (node->getName() == sameNode->getName() && node->getPosition() == sameNode->getPosition())
+            {
                 return node;
+            }
         }
 
         return nullptr;
     }
 
-    TravelNode* getNode(WorldPosition pos,
-                        std::vector<WorldPosition>& ppath,
-                        Unit* bot = nullptr, float range = -1);
-    TravelNode* getNode(WorldPosition pos, Unit* bot = nullptr,
-                        float range = -1)
+    TravelNode* getNode(WorldPosition pos, std::vector<WorldPosition>& ppath, Unit* bot = nullptr, float range = -1);
+    TravelNode* getNode(WorldPosition pos, Unit* bot = nullptr, float range = -1)
     {
         std::vector<WorldPosition> ppath;
         return getNode(pos, ppath, bot, range);
@@ -750,8 +726,7 @@ public:
     // dense begin leg out; endPath carries the dense tail leg out. Both
     // are left empty for on-transport routes, which cannot be
     // walk-validated from a moving deck. Callers hold m_nMapMtx (shared).
-    TravelNodeRoute getRoute(WorldPosition startPos, WorldPosition endPos,
-                             std::vector<WorldPosition>& startPath,
+    TravelNodeRoute getRoute(WorldPosition startPos, WorldPosition endPos, std::vector<WorldPosition>& startPath,
                              std::vector<WorldPosition>& endPath, Unit* unit);
 
     // Why the last getRoute on this thread returned empty (for the
@@ -901,12 +876,10 @@ private:
     void BuildTaxiGraph();
     void ComputeAllPaths();
     std::unordered_map<uint32, uint32> BFS(uint32 startNode);
-    std::vector<uint32> BuildPath(uint32 fromNode, uint32 toNode,
-                                  std::unordered_map<uint32, uint32> const& parentMap);
+    std::vector<uint32> BuildPath(uint32 fromNode, uint32 toNode, std::unordered_map<uint32, uint32> const& parentMap);
 
     std::unordered_map<uint32, std::vector<uint32>> m_taxiGraph;
-    std::map<uint32, std::map<uint32, std::vector<uint32>>>
-        m_taxiPathCache;
+    std::map<uint32, std::map<uint32, std::vector<uint32>>> m_taxiPathCache;
 
     using NodeLink = std::pair<TravelNode*, TravelNode*>;
 

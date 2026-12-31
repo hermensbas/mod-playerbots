@@ -16,12 +16,10 @@ private:
     // Backlash also makes Shadow Bolt instant, for a warlock below level 64 that does not know Incinerate.
     static ActionNode* incinerate_with_backlash(PlayerbotAI* /*botAI*/)
     {
-        return new ActionNode(
-            "incinerate",
-            /*P*/ {},
-            /*A*/ { NextAction("shadow bolt") },
-            /*C*/ {}
-        );
+        return new ActionNode("incinerate",
+                              /*P*/ {},
+                              /*A*/ {NextAction("shadow bolt")},
+                              /*C*/ {});
     }
 };
 
@@ -33,15 +31,11 @@ DestructionWarlockStrategy::DestructionWarlockStrategy(PlayerbotAI* botAI) : Gen
 // ===== Default Actions =====
 std::vector<NextAction> DestructionWarlockStrategy::getDefaultActions()
 {
-    return {
-       NextAction("immolate", 5.9f),
-       NextAction("conflagrate", 5.8f),
-       NextAction("chaos bolt", 5.7f),
-       NextAction("incinerate", 5.6f),
-       NextAction("corruption", 5.3f),      // Note: Corruption and Shadow Bolt won't be used after the character learns Incinerate at level 64
-       NextAction("shadow bolt", 5.2f),
-       NextAction("shoot", 5.0f)
-    };
+    return {NextAction("immolate", 5.9f), NextAction("conflagrate", 5.8f), NextAction("chaos bolt", 5.7f),
+            NextAction("incinerate", 5.6f), NextAction("corruption", 5.3f),  // Note: Corruption and Shadow Bolt won't
+                                                                             // be used after the character learns
+                                                                             // Incinerate at level 64
+            NextAction("shadow bolt", 5.2f), NextAction("shoot", 5.0f)};
 }
 
 // ===== Trigger Initialization ===
@@ -50,77 +44,21 @@ void DestructionWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
     GenericWarlockStrategy::InitTriggers(triggers);
 
     // Main DoT triggers for high uptime + high priority cooldowns
-    triggers.push_back(
-        new TriggerNode(
-            "immolate",
-            {
-                NextAction("immolate", 20.0f)
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode("immolate", {NextAction("immolate", 20.0f)}));
 
     // Note: Corruption won't be used after the character learns Incinerate at level 64
-    triggers.push_back(
-        new TriggerNode(
-            "corruption on attacker",
-            {
-                NextAction("corruption on attacker", 5.5f)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "corruption",
-            {
-                NextAction("corruption", 5.4f)
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode("corruption on attacker", {NextAction("corruption on attacker", 5.5f)}));
+    triggers.push_back(new TriggerNode("corruption", {NextAction("corruption", 5.4f)}));
 
     // From cmangos, before everything else of the build: the next spell has no cast time.
-    triggers.push_back(
-        new TriggerNode(
-            "backlash",
-            {
-                NextAction("incinerate with backlash", ACTION_HIGH + 2)
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode("backlash", {NextAction("incinerate with backlash", ACTION_HIGH + 2)}));
 
     // Shadowburn as execute if target is low HP
-    triggers.push_back(
-        new TriggerNode(
-            "target critical health",
-            {
-                NextAction("shadowburn", 18.0f)
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode("target critical health", {NextAction("shadowburn", 18.0f)}));
 
     // Life Tap glyph buff, and Life Tap as filler
-    triggers.push_back(
-        new TriggerNode(
-            "life tap glyph buff",
-            {
-                NextAction("life tap", 29.5f)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "life tap",
-            {
-                NextAction("life tap", 5.1f)
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode("life tap glyph buff", {NextAction("life tap", 29.5f)}));
+    triggers.push_back(new TriggerNode("life tap", {NextAction("life tap", 5.1f)}));
 
-    triggers.push_back(
-        new TriggerNode(
-            "enemy too close for spell",
-            {
-                NextAction("flee", 39.0f)
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode("enemy too close for spell", {NextAction("flee", 39.0f)}));
 }

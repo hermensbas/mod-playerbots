@@ -23,7 +23,7 @@ public:
 class ReadyCheckStrategy : public PassThroughStrategy
 {
 public:
-    ReadyCheckStrategy(PlayerbotAI* botAI) : PassThroughStrategy(botAI) { }
+    ReadyCheckStrategy(PlayerbotAI* botAI) : PassThroughStrategy(botAI) {}
 
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
     std::string const getName() override { return "ready check"; }

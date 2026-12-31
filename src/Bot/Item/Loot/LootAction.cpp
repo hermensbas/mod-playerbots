@@ -36,15 +36,21 @@ std::unordered_set<uint32> const& GetLockKeyItems()
     {
         std::unordered_set<uint32> keys;
         for (LockEntry const* lock : sLockStore)
+        {
             for (uint8 i = 0; i < MAX_LOCK_CASE; ++i)
             {
                 if (lock->Type[i] != LOCK_KEY_ITEM || !lock->Index[i])
+                {
                     continue;
+                }
 
                 ItemTemplate const* proto = sObjectMgr->GetItemTemplate(lock->Index[i]);
                 if (proto && proto->Quality > ITEM_QUALITY_POOR)
+                {
                     keys.insert(lock->Index[i]);
+                }
             }
+        }
 
         return keys;
     }();
@@ -72,13 +78,17 @@ bool IsKeyForHuman(uint32 itemId, PlayerbotAI* botAI)
     Group* group = bot->GetGroup();
     if (!group || !bot->GetMap()->IsNonRaidDungeon() || !HasOtherGameClientMaster(botAI) ||
         !GetLockKeyItems().contains(itemId))
+    {
         return false;
+    }
 
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
         if (botAI->IsSafe(member) && (IsRealPlayer(member) || IsSelfBot(member)) && CanTakeKey(member, itemId))
+        {
             return true;
+        }
     }
 
     return false;
@@ -89,11 +99,15 @@ bool LootAction::Execute(Event /*event*/)
 {
     if (AI_VALUE(LootObjectStack*, "available loot")->IsLootPending() || bot->GetLootGUID() ||
         bot->IsNonMeleeSpellCast(false))
+    {
         return false;
+    }
 
     LootObject lootObject = AI_VALUE(LootObject, "nearest loot");
     if (lootObject.IsEmpty() || !AI_VALUE(LootObjectStack*, "available loot")->CanAttemptLoot(lootObject.guid))
+    {
         return false;
+    }
 
     LootObject prevLoot = AI_VALUE(LootObject, "loot target");
     if (!prevLoot.IsEmpty() && prevLoot.guid != lootObject.guid)
@@ -111,25 +125,33 @@ bool LootAction::isUseful()
 {
     if (!sPlayerbotAIConfig.FreeMethodLoot && bot->GetGroup() && bot->GetGroup()->GetLootMethod() == FREE_FOR_ALL &&
         !IsSelfBot(bot))
+    {
         return false;
+    }
 
     LootObject lootTarget = AI_VALUE(LootObject, "loot target");
     LootObject nearest = AI_VALUE(LootObject, "nearest loot");
     if (lootTarget.IsEmpty() || nearest.IsEmpty() || nearest.guid == lootTarget.guid ||
         !AI_VALUE(LootObjectStack*, "available loot")->CanAttemptLoot(lootTarget.guid))
+    {
         return true;
+    }
 
     // Plain lookups: LootObject::GetWorldObject re-runs Refresh, which IsLootPossible below already pays.
     WorldObject* nearestObject = botAI->GetWorldObject(nearest.guid);
     WorldObject* currentObject = botAI->GetWorldObject(lootTarget.guid);
     if (!nearestObject || !currentObject)
+    {
         return true;
+    }
 
     // Leave a valid target only for a clearly closer one, so two equidistant corpses on either side
     // of an obstacle do not swap places on every tick.
     constexpr float lootSwitchMargin = 3.0f;
     if (bot->GetDistance(nearestObject) + lootSwitchMargin < bot->GetDistance(currentObject))
+    {
         return true;
+    }
 
     return !lootTarget.IsLootPossible(bot);
 }
@@ -155,32 +177,44 @@ bool OpenLootAction::Execute(Event /*event*/)
 {
     LootObjectStack* availableLoot = AI_VALUE(LootObjectStack*, "available loot");
     if (availableLoot->IsLootPending() || bot->GetLootGUID() || bot->IsNonMeleeSpellCast(false))
+    {
         return false;
+    }
 
     LootObject lootObject = AI_VALUE(LootObject, "loot target");
     if (lootObject.IsEmpty() || !availableLoot->CanAttemptLoot(lootObject.guid))
+    {
         return false;
+    }
 
     // true without looting: false lets lower actions undo the stop this tick.
     if ((bot->isMoving() || bot->IsMounted()) && lootObject.IsAtInteractDistance(bot))
     {
         bool const wasMoving = bot->isMoving();
         if (wasMoving)
+        {
             bot->StopMoving();
+        }
         if (bot->IsMounted())
+        {
             bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
+        }
         botAI->SetNextCheckDelay(wasMoving ? sPlayerbotAIConfig.LootDelay : sPlayerbotAIConfig.ReactDelay);
         return true;
     }
 
     bool const result = DoLoot(lootObject);
     if (result)
+    {
         availableLoot->BeginLoot(lootObject.guid);
+    }
     else
     {
         availableLoot->DeferLoot(lootObject.guid);
         if (AI_VALUE(LootObject, "loot target").guid == lootObject.guid)
+        {
             context->GetValue<LootObject>("loot target")->Set(LootObject());
+        }
     }
 
     return result;
@@ -189,11 +223,15 @@ bool OpenLootAction::Execute(Event /*event*/)
 bool OpenLootAction::DoLoot(LootObject& lootObject)
 {
     if (lootObject.IsEmpty() || !lootObject.IsLootPossible(bot))
+    {
         return false;
+    }
 
     Creature* creature = botAI->GetCreature(lootObject.guid);
     if (creature && !bot->IsWithinDistInMap(creature, INTERACTION_DISTANCE))
+    {
         return false;
+    }
 
     if (creature && creature->HasFlag(UNIT_DYNAMIC_FLAGS, UNIT_DYNFLAG_LOOTABLE))
     {
@@ -209,7 +247,9 @@ bool OpenLootAction::DoLoot(LootObject& lootObject)
     {
         SkillType skill = creature->GetCreatureTemplate()->GetRequiredLootSkill();
         if (!CanOpenLock(skill, lootObject.reqSkillValue))
+        {
             return false;
+        }
 
         switch (skill)
         {
@@ -226,39 +266,55 @@ bool OpenLootAction::DoLoot(LootObject& lootObject)
 
     GameObject* go = botAI->GetGameObject(lootObject.guid);
     if (go && !go->IsAtInteractDistance(bot))
+    {
         return false;
+    }
 
     if (go && (go->GetGoState() != GO_STATE_READY))
+    {
         return false;
+    }
 
     // This prevents dungeon chests like Tribunal Chest (Halls of Stone) from being ninja'd by the bots.
     // Quest objects carry the same flag but are gated on quest state, which ActivateToQuest answers.
     if (go && go->HasFlag(GAMEOBJECT_FLAGS, GO_FLAG_INTERACT_COND) && !go->ActivateToQuest(bot))
+    {
         return false;
+    }
 
     // This prevents raid chests like Gunship Armory (ICC) from being ninja'd by the bots
     if (go && go->HasFlag(GAMEOBJECT_FLAGS, GO_FLAG_NOT_SELECTABLE))
+    {
         return false;
+    }
 
     if (lootObject.reqItem)
     {
         Item* key = bot->GetItemByEntry(lootObject.reqItem);
         if (!key)
+        {
             return false;
+        }
 
         UseItemAction useItem(botAI);
         return useItem.UseItemOnGameObject(key, lootObject.guid);
     }
 
     if (lootObject.skillId == SKILL_MINING)
+    {
         return botAI->HasSkill(SKILL_MINING) ? botAI->CastSpell(MINING, bot) : false;
+    }
 
     if (lootObject.skillId == SKILL_HERBALISM)
+    {
         return botAI->HasSkill(SKILL_HERBALISM) ? botAI->CastSpell(HERB_GATHERING, bot) : false;
+    }
 
     uint32 spellId = GetOpeningSpell(lootObject);
     if (!spellId)
+    {
         return false;
+    }
 
     return botAI->CastSpell(spellId, bot);
 }
@@ -266,8 +322,12 @@ bool OpenLootAction::DoLoot(LootObject& lootObject)
 uint32 OpenLootAction::GetOpeningSpell(LootObject& lootObject)
 {
     if (GameObject* go = botAI->GetGameObject(lootObject.guid))
+    {
         if (go->isSpawned())
+        {
             return GetOpeningSpell(lootObject, go);
+        }
+    }
 
     return 0;
 }
@@ -279,27 +339,39 @@ uint32 OpenLootAction::GetOpeningSpell(LootObject& lootObject, GameObject* go)
         uint32 spellId = itr->first;
 
         if (itr->second->State == PLAYERSPELL_REMOVED || !itr->second->Active)
+        {
             continue;
+        }
 
         if (spellId == MINING || spellId == HERB_GATHERING)
+        {
             continue;
+        }
 
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
         if (!spellInfo)
+        {
             continue;
+        }
 
         if (CanOpenLock(lootObject, spellInfo, go))
+        {
             return spellId;
+        }
     }
 
     for (uint32 spellId : PlayerbotSpellRepository::Instance().GetOpeningSpells(lootObject.GetLockType()))
     {
         if (spellId == MINING || spellId == HERB_GATHERING)
+        {
             continue;
+        }
 
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
         if (spellInfo && CanOpenLock(lootObject, spellInfo, go))
+        {
             return spellId;
+        }
     }
 
     return sPlayerbotAIConfig.OpenGoSpell;
@@ -308,16 +380,22 @@ uint32 OpenLootAction::GetOpeningSpell(LootObject& lootObject, GameObject* go)
 bool OpenLootAction::CanOpenLock(LootObject& lootObject, SpellInfo const* spellInfo, GameObject* /*go*/)
 {
     if (!lootObject.GetLockType())
+    {
         return false;
+    }
 
     for (uint8 effIndex = 0; effIndex <= EFFECT_2; effIndex++)
     {
         if (spellInfo->Effects[effIndex].Effect != SPELL_EFFECT_OPEN_LOCK &&
             spellInfo->Effects[effIndex].Effect != SPELL_EFFECT_SKINNING)
+        {
             continue;
+        }
 
         if (uint32(spellInfo->Effects[effIndex].MiscValue) == lootObject.GetLockType())
+        {
             return CanOpenLock(lootObject.skillId, lootObject.reqSkillValue);
+        }
     }
 
     return false;
@@ -326,7 +404,9 @@ bool OpenLootAction::CanOpenLock(LootObject& lootObject, SpellInfo const* spellI
 bool OpenLootAction::CanOpenLock(uint32 skillId, uint32 reqSkillValue)
 {
     if (skillId == SKILL_NONE)
+    {
         return true;
+    }
 
     uint32 skillValue = bot->GetSkillValue(skillId);
     return skillValue >= reqSkillValue || !reqSkillValue;
@@ -433,18 +513,26 @@ static bool ShouldLeaveForReceiver(ItemTemplate const* proto, Player* receiver)
 {
     // Every group member gets its own copy of a multi-drop item.
     if (proto->HasFlag(ITEM_FLAG_MULTI_DROP))
+    {
         return false;
+    }
 
     if (receiver->HasQuestForItem(proto->ItemId))
+    {
         return true;
+    }
 
     if (!proto->StartQuest)
+    {
         return false;
+    }
 
     // Same conditions as LootItem::AllowedForPlayer.
     uint32 prevQuestId = 0;
     if (Quest const* startQuest = sObjectMgr->GetQuestTemplate(proto->StartQuest))
+    {
         prevQuestId = startQuest->GetPrevQuestId();
+    }
 
     return receiver->GetQuestStatus(proto->StartQuest) == QUEST_STATUS_NONE &&
            !receiver->GetQuestRewardStatus(proto->StartQuest) &&
@@ -469,7 +557,9 @@ bool StoreLootAction::Execute(Event event)
 
     p.rpos(0);
     if (p.size() < 9)
+    {
         return false;
+    }
 
     p >> guid;       // 8 corpse/gameobject guid
     p >> loot_type;  // 1 loot type
@@ -480,7 +570,9 @@ bool StoreLootAction::Execute(Event event)
     {
         availableLoot->RetryLoot(guid);
         if (AI_VALUE(LootObject, "loot target").guid == guid)
+        {
             context->GetValue<LootObject>("loot target")->Set(LootObject());
+        }
         return false;
     }
 
@@ -491,21 +583,29 @@ bool StoreLootAction::Execute(Event event)
     }
 
     if (p.size() < 14)
+    {
         return false;
+    }
 
     p >> gold;
     p >> items;
     if (p.size() - p.rpos() < size_t(items) * 22)
+    {
         return false;
+    }
 
     availableLoot->LootOpened(guid);
 
     // Some chests close again after the loot. The rogue must not pick the lock again ("lockpick").
     if (AI_VALUE(LockpickTarget, "lockpick target").object == guid)
+    {
         SET_AI_VALUE(LockpickTarget, "lockpick target", LockpickTarget());
+    }
 
     if (!currentLoot)
+    {
         bot->SetLootGUID(guid);
+    }
 
     std::vector<Player*> const questLootReceivers = LootObject::GetQuestLootReceivers(bot, guid.IsCreatureOrVehicle());
 
@@ -538,39 +638,50 @@ bool StoreLootAction::Execute(Event event)
         p >> lootslot_type;     // 0 = can get, 1 = look only, 2 = master get
 
         if (lootslot_type != LOOT_SLOT_TYPE_ALLOW_LOOT && lootslot_type != LOOT_SLOT_TYPE_OWNER)
+        {
             continue;
+        }
 
         if (loot_type != LOOT_SKINNING && !IsLootAllowed(itemid, botAI))
+        {
             continue;
+        }
 
         ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemid);
         if (!proto)
+        {
             continue;
+        }
 
         // Opening spells deliver gameobject loot as LOOT_SKINNING, which skips IsLootAllowed above.
         if (loot_type == LOOT_SKINNING && ShouldLeaveForReceivers(proto, questLootReceivers))
+        {
             continue;
+        }
 
         // Skip loot that isn't useful when bags are nearly full (quest items exempt:
         // the make-room step below frees a slot for them).
-        if (!IsRealPlayer(botAI->GetMaster()) && AI_VALUE(uint8, "bag space") > 80 &&
-            !bot->HasQuestForItem(itemid))
+        if (!IsRealPlayer(botAI->GetMaster()) && AI_VALUE(uint8, "bag space") > 80 && !bot->HasQuestForItem(itemid))
         {
             ItemUsage usage = AI_VALUE2(ItemUsage, "item usage", itemid);
-            bool const isUsefulItem = proto->StartQuest ||
-                                      (usage != ITEM_USAGE_NONE && usage != ITEM_USAGE_VENDOR && usage != ITEM_USAGE_AH);
+            bool const isUsefulItem =
+                proto->StartQuest || (usage != ITEM_USAGE_NONE && usage != ITEM_USAGE_VENDOR && usage != ITEM_USAGE_AH);
 
             if (isUsefulItem)
             {
                 ItemPosCountVec dest;
                 if (bot->CanStoreNewItem(INVENTORY_SLOT_BAG_0, NULL_SLOT, dest, itemid, itemcount) != EQUIP_ERR_OK)
+                {
                     continue;
+                }
             }
             else
             {
                 uint32 maxStack = proto->GetMaxStackSize();
                 if (maxStack == 1)
+                {
                     continue;
+                }
 
                 std::vector<Item*> found = parseItems(chat->FormatItem(proto));
                 bool hasFreeStack = false;
@@ -584,7 +695,9 @@ bool StoreLootAction::Execute(Event event)
                 }
 
                 if (!hasFreeStack)
+                {
                     continue;
+                }
             }
         }
 
@@ -597,7 +710,9 @@ bool StoreLootAction::Execute(Event event)
             uint32 price = itemcount * ItemUsageValue::GetBuyPrice(bot, proto) + gold;
             gold = 0;  // once, and not for every item of the corpse
             if (price)
+            {
                 sRandomPlayerbotMgr.AddTradeDiscount(bot, master, price);
+            }
         }
 
         // bags full + quest item: make room by dropping cheapest junk. What a player gave or took is for the player to
@@ -606,8 +721,7 @@ bool StoreLootAction::Execute(Event event)
             !botAI->IsInRealGuild() && !sRandomPlayerbotMgr.IsFreeAlt(bot))
         {
             ItemPosCountVec dest;
-            InventoryResult can =
-                bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, itemid, itemcount);
+            InventoryResult can = bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, itemid, itemcount);
             if (can == EQUIP_ERR_INVENTORY_FULL || can == EQUIP_ERR_BAG_FULL)
             {
                 // picked by usage, not quality — high-level bots have no grays
@@ -617,16 +731,24 @@ bool StoreLootAction::Execute(Event event)
                 {
                     Item* it = bot->GetItemByPos(bag, slot);
                     if (!it)
+                    {
                         return;
+                    }
                     ItemTemplate const* tpl = it->GetTemplate();
                     if (!tpl)
+                    {
                         return;
+                    }
                     if (bot->HasQuestForItem(tpl->ItemId))
+                    {
                         return;
+                    }
                     ItemUsage usage = AI_VALUE2(ItemUsage, "item usage", tpl->ItemId);
-                    if (usage != ITEM_USAGE_NONE && usage != ITEM_USAGE_VENDOR &&
-                        usage != ITEM_USAGE_BAD_EQUIP && usage != ITEM_USAGE_BROKEN_EQUIP)
+                    if (usage != ITEM_USAGE_NONE && usage != ITEM_USAGE_VENDOR && usage != ITEM_USAGE_BAD_EQUIP &&
+                        usage != ITEM_USAGE_BROKEN_EQUIP)
+                    {
                         return;
+                    }
                     if (tpl->SellPrice < minPrice)
                     {
                         minPrice = tpl->SellPrice;
@@ -634,14 +756,20 @@ bool StoreLootAction::Execute(Event event)
                     }
                 };
                 for (uint8 slot = INVENTORY_SLOT_ITEM_START; slot < INVENTORY_SLOT_ITEM_END; ++slot)
+                {
                     consider(INVENTORY_SLOT_BAG_0, slot);
+                }
                 for (uint8 bag = INVENTORY_SLOT_BAG_START; bag < INVENTORY_SLOT_BAG_END; ++bag)
                 {
                     Bag* pBag = bot->GetBagByPos(bag);
                     if (!pBag)
+                    {
                         continue;
+                    }
                     for (uint32 slot = 0; slot < pBag->GetBagSize(); ++slot)
+                    {
                         consider(bag, static_cast<uint8>(slot));
+                    }
                 }
                 if (victim)
                 {
@@ -660,11 +788,15 @@ bool StoreLootAction::Execute(Event event)
 
         if (proto->Quality > ITEM_QUALITY_NORMAL && !urand(0, 50) &&
             botAI->HasStrategy("emote", BOT_STATE_NON_COMBAT) && sPlayerbotAIConfig.RandomBotEmote)
+        {
             botAI->PlayEmote(TEXT_EMOTE_CHEER);
+        }
 
         if (proto->Quality >= ITEM_QUALITY_RARE && !urand(0, 1) && botAI->HasStrategy("emote", BOT_STATE_NON_COMBAT) &&
             sPlayerbotAIConfig.RandomBotEmote)
+        {
             botAI->PlayEmote(TEXT_EMOTE_CHEER);
+        }
 
         BroadcastHelper::BroadcastLootingItem(botAI, bot, proto);
     }
@@ -672,15 +804,21 @@ bool StoreLootAction::Execute(Event event)
     // Nothing storable: defer instead of reopening the window in a loop. Corpses too: a key
     // left for a human stays on the corpse, and a removed corpse is re-added at once.
     if (autostored == 0)
+    {
         availableLoot->DeferLoot(guid);
+    }
     else
+    {
         // MarkCompleted (not Remove) — "add all loot" reads "nearest corpses" without a
         // lootable filter, so a plain Remove lets the same corpse re-enter the stack on the
         // next tick. The completed set blocks re-add for ~5 min.
         availableLoot->MarkCompleted(guid);
+    }
 
     if (AI_VALUE(LootObject, "loot target").guid == guid)
+    {
         context->GetValue<LootObject>("loot target")->Set(LootObject());
+    }
 
     // release loot
     WorldPacket* packet = new WorldPacket(CMSG_LOOT_RELEASE, 8);
@@ -697,39 +835,53 @@ bool StoreLootAction::IsLootAllowed(uint32 itemid, PlayerbotAI* botAI)
 
     ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemid);
     if (!proto)
+    {
         return false;
+    }
 
     if (AI_VALUE(std::set<uint32>&, "skip loot list").contains(itemid))
+    {
         return false;
+    }
 
     std::set<uint32>& lootItems = AI_VALUE(std::set<uint32>&, "always loot list");
     if (lootItems.find(itemid) != lootItems.end())
+    {
         return true;
+    }
 
     // Loot from an item in the bot's own bags can't go to anyone else.
     ObjectGuid const lootTargetGuid = AI_VALUE(LootObject, "loot target").guid;
     if (!lootTargetGuid.IsItem() &&
         ShouldLeaveForReceivers(
             proto, LootObject::GetQuestLootReceivers(botAI->GetBot(), lootTargetGuid.IsCreatureOrVehicle())))
+    {
         return false;
+    }
 
     uint32 max = proto->MaxCount;
     if (max > 0 && botAI->GetBot()->HasItemCount(itemid, max, true))
+    {
         return false;
+    }
 
     // The bots and characters of a player take all of them, for the player.
     Player* bot = botAI->GetBot();
     if (proto->StartQuest &&
         (botAI->HasGameClientMaster() || sRandomPlayerbotMgr.IsFreeAlt(bot) ||
          QuestAction::IsStartItemWorthKeeping(bot, sObjectMgr->GetQuestTemplate(proto->StartQuest))))
+    {
         return true;
+    }
 
     for (uint8 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
     {
         uint32 entry = botAI->GetBot()->GetQuestSlotQuestId(slot);
         Quest const* quest = sObjectMgr->GetQuestTemplate(entry);
         if (!quest)
+        {
             continue;
+        }
 
         for (uint8 i = 0; i < 4; i++)
         {
@@ -746,7 +898,9 @@ bool StoreLootAction::IsLootAllowed(uint32 itemid, PlayerbotAI* botAI)
     //{
 
     if (IsKeyForHuman(itemid, botAI))
+    {
         return false;
+    }
 
     bool canLoot = lootStrategy->CanLoot(proto, context);
     // if (canLoot && proto->Bonding == BIND_WHEN_PICKED_UP && IsRealPlayer(botAI->GetMaster()))
@@ -759,17 +913,23 @@ bool StoreLootAction::IsLootAllowed(uint32 itemid, PlayerbotAI* botAI)
 void StoreLootAction::HandOffKeyClaim(Creature* creature)
 {
     if (!creature || !creature->GetMap()->IsNonRaidDungeon() || !creature->loot.roundRobinPlayer)
+    {
         return;
+    }
 
     Player* holder = ObjectAccessor::FindPlayer(creature->loot.roundRobinPlayer);
     PlayerbotAI* botAI = holder ? GET_PLAYERBOT_AI(holder) : nullptr;
     if (!botAI || !HasOtherGameClientMaster(botAI))
+    {
         return;
+    }
 
     // Under master loot a white key stays behind the round-robin claim too.
     Group* group = holder->GetGroup();
     if (!group || group->GetLootMethod() == FREE_FOR_ALL)
+    {
         return;
+    }
 
     bool const roundRobin = group->GetLootMethod() == ROUND_ROBIN;
     uint32 keyId = 0;
@@ -785,24 +945,31 @@ void StoreLootAction::HandOffKeyClaim(Creature* creature)
     }
 
     if (!keyId)
+    {
         return;
+    }
 
     Player* newLooter = nullptr;
     Player* master = botAI->GetMaster();
     if (master->GetGroup() == group && master->IsAtLootRewardDistance(creature) && CanTakeKey(master, keyId))
+    {
         newLooter = master;
+    }
 
     for (GroupReference* ref = group->GetFirstMember(); ref && !newLooter; ref = ref->next())
     {
         Player* member = ref->GetSource();
         if (botAI->IsSafe(member) && (IsRealPlayer(member) || IsSelfBot(member)) &&
-            member->IsAtLootRewardDistance(creature) &&
-            CanTakeKey(member, keyId))
+            member->IsAtLootRewardDistance(creature) && CanTakeKey(member, keyId))
+        {
             newLooter = member;
+        }
     }
 
     if (!newLooter)
+    {
         return;
+    }
 
     creature->loot.roundRobinPlayer = newLooter->GetGUID();
     group->SendLooter(creature, newLooter);

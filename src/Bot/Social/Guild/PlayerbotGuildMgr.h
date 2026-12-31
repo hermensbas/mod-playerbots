@@ -27,7 +27,7 @@ public:
     void ValidateGuildCache();
     void ResetGuildCache();
     bool CreateGuild(Player* player, std::string guildName);
-    void OnGuildUpdate  (Guild* guild);
+    void OnGuildUpdate(Guild* guild);
     bool SetGuildEmblem(uint32 guildId);
     void DeleteRandomBotGuilds();
     bool IsRealGuild(uint32 guildId);
@@ -54,7 +54,7 @@ private:
         uint8 faction = 0;
         bool hasRealPlayer = false;
     };
-    std::unordered_map<uint32 , GuildCache> _guildCache;
+    std::unordered_map<uint32, GuildCache> _guildCache;
     std::vector<std::string> _shuffled_guild_keys;
 };
 

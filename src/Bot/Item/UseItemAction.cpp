@@ -35,18 +35,24 @@ bool UseItemAction::Execute(Event event)
 {
     std::string name = event.getParam();
     if (name.empty())
+    {
         name = itemName;
+    }
 
     // "use go": the nearest object (cmangos).
     if (name == "go")
+    {
         return UseGameObject(FindNearestObject());
+    }
 
     std::vector<Item*> items = AI_VALUE2(std::vector<Item*>, "inventory items", name);
     GuidVector gos = chat->parseGameobjects(name);
 
     // An order comes only once: a bot that walks stops for it.
     if (!event.getParam().empty() && bot->isMoving() && (items.empty() || !items.front()->IsPotion()))
+    {
         bot->StopMoving();
+    }
 
     if (event.getOwner())
     {
@@ -67,17 +73,23 @@ bool UseItemAction::Execute(Event event)
         std::string const link = chat->FormatItem(item->GetTemplate());
         bool const isUsed = gos.empty() ? UseItemAuto(item) : UseItemOnGameObject(item, gos.front());
         if (!isUsed && event.getOwner())
+        {
             botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault("use_command_item_error",
                                                                               "I can't use %item", {{"%item", link}}));
+        }
 
         return isUsed;
     }
 
     if (!gos.empty())
+    {
         return UseGameObject(gos.front());
+    }
 
     if (UseFreeItem(name))
+    {
         return true;
+    }
 
     botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault("use_item_none_available",
                                                                       "No items (or game objects) available", {}));
@@ -93,25 +105,33 @@ bool UseItemAction::UseFreeItem(std::string const& name)
     ItemIds const itemIds = chat->parseItems(name);
     ItemTemplate const* proto = itemIds.empty() ? nullptr : sObjectMgr->GetItemTemplate(*itemIds.begin());
     if (!proto || !botAI->HasCheat(BotCheatMask::item) || proto->StartQuest)
+    {
         return false;
+    }
 
     bool const isBomb = proto->Class == ITEM_CLASS_TRADE_GOODS && proto->SubClass == ITEM_SUBCLASS_EXPLOSIVES;
-    bool const isSupply = proto->Class == ITEM_CLASS_CONSUMABLE &&
-                          std::ranges::find(KINDS, proto->SubClass) != std::end(KINDS);
+    bool const isSupply =
+        proto->Class == ITEM_CLASS_CONSUMABLE && std::ranges::find(KINDS, proto->SubClass) != std::end(KINDS);
     ItemPosCountVec dest;
     if ((!isBomb && !isSupply) || bot->CanUseItem(proto) != EQUIP_ERR_OK ||
         bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, proto->ItemId, 1) != EQUIP_ERR_OK)
+    {
         return false;
+    }
 
     Item* item = bot->StoreNewItem(dest, proto->ItemId, true);
     if (!item)
+    {
         return false;
+    }
 
     item->SetBinding(true);
     // Not `item` after this: it is gone when the cast was good. It stays when the core refuses the cast.
     bool const isUsed = UseItemAuto(item);
     if (bot->HasItemCount(proto->ItemId) && !bot->IsNonMeleeSpellCast(false, false, true))
+    {
         bot->DestroyItemCount(proto->ItemId, 1, true);
+    }
 
     return isUsed;
 }
@@ -134,9 +154,13 @@ ObjectGuid UseItemAction::FindNearestObject()
 
     GameObject const* nearest = nullptr;
     for (ObjectGuid const& guid : AI_VALUE(GuidVector, "nearest game objects no los"))
+    {
         if (GameObject const* object = botAI->GetGameObject(guid);
             object && isUsable(object) && (!nearest || bot->GetDistance(object) < bot->GetDistance(nearest)))
+        {
             nearest = object;
+        }
+    }
 
     return nearest ? nearest->GetGUID() : ObjectGuid::Empty;
 }
@@ -151,39 +175,55 @@ bool UseItemAction::UseGameObject(ObjectGuid guid)
 
     GameObject* go = botAI->GetGameObject(guid);
     if (!go || !go->isSpawned())
+    {
         return fail("gameobject_unavailable_error", "Game object is no longer available");
+    }
 
     if (sPlayerbotAIConfig.DisallowedGameObjects.contains(go->GetEntry()))
+    {
         return fail("gameobject_disallowed_error", "Game object is disallowed by configuration");
+    }
 
     if (sPlayerbotAIConfig.LootDistance && bot->GetDistance(go) > sPlayerbotAIConfig.LootDistance)
+    {
         return fail("gameobject_outside_loot_distance_error", "Game object is outside the configured loot distance");
+    }
 
     if (go->HasFlag(GAMEOBJECT_FLAGS, GO_FLAG_NOT_SELECTABLE) ||
         (go->HasFlag(GAMEOBJECT_FLAGS, GO_FLAG_INTERACT_COND) && !go->ActivateToQuest(bot)))
+    {
         return fail("gameobject_not_eligible_error", "Game object is not currently eligible for interaction");
+    }
 
     if (!bot->IsAlive() || bot->IsInFlight() || bot->m_mover != bot || bot->IsNonMeleeSpellCast(false) ||
         bot->GetLootGUID())
+    {
         return fail("gameobject_cannot_interact_error",
                     "Cannot interact while dead, flying, remotely controlled, casting, or looting");
+    }
 
     if (go->GetGoType() == GAMEOBJECT_TYPE_CHEST || go->GetGOInfo()->GetLootId())
     {
         LootObject loot(bot, guid);
         if (!loot.IsLootPossible(bot))
+        {
             return fail("gameobject_cannot_loot_error",
                         "Cannot loot this object: check quest, skill, tools, key, and object state");
+        }
 
         bool inRange = go->IsAtInteractDistance(bot);
         if (botAI->HasStrategy("stay", BOT_STATE_NON_COMBAT) && bot->GetDistance(go) > CONTACT_DISTANCE)
+        {
             return fail("gameobject_stay_out_of_range_error", "Game object is out of reach while staying");
+        }
 
         bool canContinue =
             botAI->HasStrategy("loot", BOT_STATE_NON_COMBAT) || botAI->HasStrategy("gather", BOT_STATE_NON_COMBAT);
         if (!inRange && !canContinue)
+        {
             return fail("gameobject_approach_unavailable_error",
                         "Move closer or enable the loot or gather strategy to approach this object");
+        }
 
         LootObject previous = AI_VALUE(LootObject, "loot target");
         LootObjectStack* availableLoot = AI_VALUE(LootObjectStack*, "available loot");
@@ -195,11 +235,17 @@ bool UseItemAction::UseGameObject(ObjectGuid guid)
         if (!requested)
         {
             if (added && availableLoot->CanAttemptLoot(guid))
+            {
                 availableLoot->Remove(guid);
+            }
             if (previous.guid != guid || availableLoot->CanAttemptLoot(previous.guid))
+            {
                 context->GetValue<LootObject>("loot target")->Set(previous);
+            }
             else
+            {
                 context->GetValue<LootObject>("loot target")->Set(LootObject());
+            }
             return fail("gameobject_open_failed_error", "Could not approach or open the game object");
         }
 
@@ -211,14 +257,20 @@ bool UseItemAction::UseGameObject(ObjectGuid guid)
     }
 
     if (go->GetGOInfo()->GetLockId() && go->HasFlag(GAMEOBJECT_FLAGS, GO_FLAG_LOCKED))
+    {
         return OpenLock(go) ||
                fail("gameobject_nonloot_locked_error", "This non-loot object requires an opening spell or key");
+    }
 
     if (!go->IsWithinDistInMap(bot, go->GetInteractionDistance()))
+    {
         return fail("gameobject_interact_out_of_range_error", "Move closer to interact with this game object");
+    }
 
     if (bot->isMoving())
+    {
         bot->StopMoving();
+    }
     ServerFacade::instance().SetFacingTo(bot, go);
 
     WorldPacket use(CMSG_GAMEOBJ_USE, 8);
@@ -243,7 +295,9 @@ bool UseItemAction::OpenLock(GameObject* go)
 {
     LockEntry const* lock = sLockStore.LookupEntry(go->GetGOInfo()->GetLockId());
     if (!lock || !go->IsWithinDistInMap(bot, INTERACTION_DISTANCE))
+    {
         return false;
+    }
 
     for (uint8 i = 0; i < MAX_LOCK_CASE; ++i)
     {
@@ -255,12 +309,16 @@ bool UseItemAction::OpenLock(GameObject* go)
 
         uint32 const skill = lock->Type[i] == LOCK_KEY_SKILL ? SkillByLockType(LockType(lock->Index[i])) : SKILL_NONE;
         if (skill == SKILL_NONE || !bot->HasSkill(skill) || bot->GetSkillValue(skill) < lock->Skill[i])
+        {
             continue;
+        }
 
         for (uint32 const spellId : PlayerbotSpellRepository::Instance().GetOpeningSpells(lock->Index[i]))
         {
             if (!bot->HasSpell(spellId))
+            {
                 continue;
+            }
 
             SpellCastTargets targets;
             targets.SetGOTarget(go);
@@ -272,28 +330,42 @@ bool UseItemAction::OpenLock(GameObject* go)
     return false;
 }
 
-bool UseItemAction::UseItemAuto(Item* item) { return UseItem(item, ObjectGuid::Empty, nullptr); }
+bool UseItemAction::UseItemAuto(Item* item)
+{
+    return UseItem(item, ObjectGuid::Empty, nullptr);
+}
 
-bool UseItemAction::UseItemOnGameObject(Item* item, ObjectGuid go) { return UseItem(item, go, nullptr); }
+bool UseItemAction::UseItemOnGameObject(Item* item, ObjectGuid go)
+{
+    return UseItem(item, go, nullptr);
+}
 
 // In cmangos the order "eat" holds back all other orders until the end of the meal, and the bot does not even fight
 // back. Here it waits as in a meal of its own, and an order to attack or an enemy ends that.
 void UseItemAction::WaitForMeal(uint32 mealTime)
 {
     if (IsReaction())
+    {
         botAI->SetNextCheckDelay(mealTime);
+    }
     else
+    {
         SetDuration(mealTime);
+    }
 }
 
 bool UseItemAction::UseItem(Item* item, ObjectGuid goGuid, Item* itemTarget, Unit* unitTarget)
 {
     if (bot->CanUseItem(item) != EQUIP_ERR_OK)
+    {
         return false;
+    }
 
     // Auto Shot and the shot of a wand count as a cast all the time, unless they are left out.
     if (bot->IsNonMeleeSpellCast(false, false, true))
+    {
         return false;
+    }
 
     uint8 bagIndex = item->GetBagSlot();
     uint8 slot = item->GetSlot();
@@ -304,7 +376,9 @@ bool UseItemAction::UseItem(Item* item, ObjectGuid goGuid, Item* itemTarget, Uni
     uint32 targetFlag = TARGET_FLAG_NONE;
     GameObject* goTarget = goGuid ? botAI->GetGameObject(goGuid) : nullptr;
     if (goGuid && (!goTarget || !goTarget->isSpawned()))
+    {
         return false;
+    }
 
     uint32 spellId = 0;
     ItemTemplate const* itemProto = item->GetTemplate();
@@ -314,7 +388,9 @@ bool UseItemAction::UseItem(Item* item, ObjectGuid goGuid, Item* itemTarget, Uni
     if (isGenericLearnItem)
     {
         if (bot->HasSpell(itemProto->Spells[1].SpellId))
+        {
             return false;
+        }
     }
     else if (itemProto->Spells[0].SpellId)
     {
@@ -327,7 +403,9 @@ bool UseItemAction::UseItem(Item* item, ObjectGuid goGuid, Item* itemTarget, Uni
             for (auto const& effect : learnSpellInfo->Effects)
             {
                 if (effect.Effect != SPELL_EFFECT_LEARN_SPELL || !effect.TriggerSpell)
+                {
                     continue;
+                }
 
                 foundLearnEffect = true;
                 if (!bot->HasSpell(effect.TriggerSpell))
@@ -338,7 +416,9 @@ bool UseItemAction::UseItem(Item* item, ObjectGuid goGuid, Item* itemTarget, Uni
             }
 
             if (foundLearnEffect && allKnown)
+            {
                 return false;
+            }
         }
     }
 
@@ -353,7 +433,9 @@ bool UseItemAction::UseItem(Item* item, ObjectGuid goGuid, Item* itemTarget, Uni
             bool canCast = goTarget ? botAI->CanCastSpell(spellId, goTarget, false, item)
                                     : botAI->CanCastSpell(spellId, bot, false, itemTarget, item);
             if (!canCast)
+            {
                 return false;
+            }
         }
     }
 
@@ -369,9 +451,13 @@ bool UseItemAction::UseItem(Item* item, ObjectGuid goGuid, Item* itemTarget, Uni
     {
         uint32 count = item->GetCount();
         if (count > 1)
+        {
             itemText += " (" + std::to_string(count) + " available)";
+        }
         else
+        {
             itemText += " (the last one!)";
+        }
     }
 
     if (goTarget)
@@ -390,8 +476,10 @@ bool UseItemAction::UseItem(Item* item, ObjectGuid goGuid, Item* itemTarget, Uni
         {
             bool fit = SocketItem(itemTarget, item) || SocketItem(itemTarget, item, true);
             if (!fit)
+            {
                 botAI->TellMaster(
                     PlayerbotTextMgr::instance().GetBotTextOrDefault("socket_does_not_fit", "Socket does not fit", {}));
+            }
 
             return fit;
         }
@@ -465,25 +553,35 @@ bool UseItemAction::UseItem(Item* item, ObjectGuid goGuid, Item* itemTarget, Uni
     {
         uint32 spellId = item->GetTemplate()->Spells[i].SpellId;
         if (!spellId)
+        {
             continue;
+        }
 
         if (!botAI->CanCastSpell(spellId, bot, false))
+        {
             continue;
+        }
 
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
         if (spellInfo->Targets & TARGET_FLAG_ITEM)
         {
             Item* itemForSpell = AI_VALUE2(Item*, "item for spell", spellId);
             if (!itemForSpell)
+            {
                 continue;
+            }
 
             if (itemForSpell->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT))
+            {
                 continue;
+            }
 
             if (bot->GetTrader())
             {
                 if (selfOnly)
+                {
                     return false;
+                }
 
                 targetFlag = TARGET_FLAG_TRADE_ITEM;
                 packet << targetFlag << (uint8)1 << ObjectGuid((uint64)TRADE_SLOT_NONTRADED).WriteAsPacked();
@@ -517,11 +615,17 @@ bool UseItemAction::UseItem(Item* item, ObjectGuid goGuid, Item* itemTarget, Uni
             targetSelected = true;
 
             if (unitTarget == bot || !unitTarget->IsInWorld() || unitTarget->IsDuringRemoveFromWorld())
+            {
                 targetText = "self";
+            }
             else if (unitTarget->IsHostileTo(bot))
+            {
                 targetText = "self";
+            }
             else
+            {
                 targetText = unitTarget->GetName();
+            }
         }
         else
         {
@@ -538,7 +642,9 @@ bool UseItemAction::UseItem(Item* item, ObjectGuid goGuid, Item* itemTarget, Uni
         (proto->SubClass == ITEM_SUBCLASS_FOOD || proto->SubClass == ITEM_SUBCLASS_CONSUMABLE) && (isFood || isDrink))
     {
         if (bot->IsInCombat())
+        {
             return false;
+        }
 
         // bot->SetStandState(UNIT_STAND_STATE_SIT);
         bot->CastStop();
@@ -571,7 +677,9 @@ bool UseItemAction::UseItem(Item* item, ObjectGuid goGuid, Item* itemTarget, Uni
     }
 
     if (!spellId)
+    {
         return false;
+    }
 
     // botAI->SetNextCheckDelay(sPlayerbotAIConfig.GlobalCoolDown);
     std::string useText =
@@ -587,13 +695,17 @@ bool UseItemAction::UseItem(Item* item, ObjectGuid goGuid, Item* itemTarget, Uni
 void UseItemAction::TellConsumableUse(Item* item, std::string const action, float percent)
 {
     if (!sPlayerbotAIConfig.AnnounceConsumableUse)
+    {
         return;
+    }
 
     std::ostringstream out;
     out << action << " " << chat->FormatItem(item->GetTemplate());
 
     if (item->GetTemplate()->Stackable > 1)
+    {
         out << "/x" << item->GetCount();
+    }
 
     out << " (" << round(percent) << "%)";
     botAI->TellMasterNoFacing(out.str());
@@ -607,7 +719,9 @@ bool UseItemAction::SocketItem(Item* item, Item* gem, bool replace)
     // A buckle's gem goes into the first colourless template socket - see WorldSession::HandleSocketOpcode.
     uint8 firstPrismatic = 0;
     while (firstPrismatic < MAX_GEM_SOCKETS && item->GetTemplate()->Socket[firstPrismatic].Color)
+    {
         ++firstPrismatic;
+    }
 
     bool const hasPrismaticSocket = item->GetEnchantmentId(PRISMATIC_ENCHANTMENT_SLOT) != 0;
 
@@ -672,9 +786,15 @@ bool UseItemAction::SocketItem(Item* item, Item* gem, bool replace)
     return fits;
 }
 
-bool UseItemAction::isPossible() { return getName() == "use" || AI_VALUE2(uint32, "item count", itemName) > 0; }
+bool UseItemAction::isPossible()
+{
+    return getName() == "use" || AI_VALUE2(uint32, "item count", itemName) > 0;
+}
 
-bool UseSpellItemAction::isUseful() { return AI_VALUE2(bool, "spell cast useful", getName()); }
+bool UseSpellItemAction::isUseful()
+{
+    return AI_VALUE2(bool, "spell cast useful", getName());
+}
 
 bool UsePotionAction::Execute(Event event)
 {
@@ -685,18 +805,27 @@ bool UsePotionAction::Execute(Event event)
         PlayerbotFactory(bot, bot->GetLevel()).InitPotions();
         // As in UseFreeItem: nobody can trade and sell what is free.
         for (Item* item : botAI->GetInventoryItems())
+        {
             if (std::ranges::find(before, item) == before.end())
+            {
                 item->SetBinding(true);
+            }
+        }
 
         if (AI_VALUE2(std::vector<Item*>, "inventory items", itemName).empty())
+        {
             return false;
+        }
     }
 
     return UseItemAction::Execute(event);
 }
 
 // A bot can drink one potion in a fight. The core keeps the last one until the fight ends.
-bool UsePotionAction::isUseful() { return AI_VALUE2(bool, "combat", "self target") && !bot->GetLastPotionId(); }
+bool UsePotionAction::isUseful()
+{
+    return AI_VALUE2(bool, "combat", "self target") && !bot->GetLastPotionId();
+}
 
 bool UsePotionAction::isPossible()
 {
@@ -717,11 +846,16 @@ Item* UseItemAction::FindReadyItem(PlayerbotAI* botAI, std::string const& name)
         auto const& spells = item->GetTemplate()->Spells;
         if (std::any_of(std::begin(spells), std::end(spells),
                         [&skipped](_Spell const& spell) { return skipped.contains(uint32(spell.SpellId)); }))
+        {
             return false;
+        }
 
-        return std::none_of(std::begin(spells), std::end(spells), [&](_Spell const& spell)
-                            { return spell.SpellId > 0 && spell.SpellTrigger == ITEM_SPELLTRIGGER_ON_USE &&
-                                     history->HasCooldown(uint32(spell.SpellId), item->GetEntry()); });
+        return std::none_of(std::begin(spells), std::end(spells),
+                            [&](_Spell const& spell)
+                            {
+                                return spell.SpellId > 0 && spell.SpellTrigger == ITEM_SPELLTRIGGER_ON_USE &&
+                                       history->HasCooldown(uint32(spell.SpellId), item->GetEntry());
+                            });
     };
     auto const itr = std::find_if(items.begin(), items.end(), isReady);
     return itr != items.end() ? *itr : nullptr;
@@ -730,7 +864,9 @@ Item* UseItemAction::FindReadyItem(PlayerbotAI* botAI, std::string const& name)
 bool UseManaPotion::isUseful()
 {
     if (!UsePotionAction::isUseful())
+    {
         return false;
+    }
 
     // Nobody heals a bot that is alone, so it keeps its potion for its health until it has almost no mana left.
     return bot->GetGroup() || AI_VALUE2(uint8, "mana", "self target") < sPlayerbotAIConfig.LowMana;
@@ -739,9 +875,15 @@ bool UseManaPotion::isUseful()
 Item* UseBandageAction::FindUsableBandage() const
 {
     for (auto const& [skill, itemId] : BANDAGES)
+    {
         if (bot->GetSkillValue(SKILL_FIRST_AID) >= skill)
+        {
             if (Item* bandage = bot->GetItemByEntry(itemId))
+            {
                 return bandage;
+            }
+        }
+    }
 
     return nullptr;
 }
@@ -755,15 +897,21 @@ bool UseBandageAction::Execute(Event /*event*/)
         auto const best = std::find_if(std::begin(BANDAGES), std::end(BANDAGES), [this](auto const& entry)
                                        { return bot->GetSkillValue(SKILL_FIRST_AID) >= entry.first; });
         if (best == std::end(BANDAGES) || !bot->StoreNewItemInBestSlots(best->second, 5))
+        {
             return false;
+        }
 
         bandage = FindUsableBandage();
         if (bandage)
+        {
             bandage->SetBinding(true);  // As in UseFreeItem
+        }
     }
 
     if (!bandage || bot->IsOnParabolicSpline())
+    {
         return false;
+    }
 
     if (bot->isMoving())
     {
@@ -779,10 +927,14 @@ bool UseBandageAction::isUseful()
 {
     if (AI_VALUE(uint8, "my attacker count") || bot->HasAuraType(SPELL_AURA_PERIODIC_DAMAGE) ||
         bot->HasAura(SPELL_RECENTLY_BANDAGED))
+    {
         return false;
+    }
 
     if (PlayerbotAI::IsHeal(bot) && bot->GetPowerPct(POWER_MANA) > 10.0f)
+    {
         return false;
+    }
 
     // Nobody sits down in sight of an enemy player, unless he is stunned, feared or polymorphed.
     for (ObjectGuid const& guid : AI_VALUE(GuidVector, "nearest enemy players"))
@@ -790,7 +942,9 @@ bool UseBandageAction::isUseful()
         Unit* enemy = botAI->GetUnit(guid);
         if (enemy && enemy->IsAlive() && !enemy->HasUnitState(UNIT_STATE_CONTROLLED) &&
             bot->IsWithinDistInMap(enemy, MAX_PLAYER_SPELL_RANGE) && bot->IsWithinLOSInMap(enemy))
+        {
             return false;
+        }
     }
 
     return !PlayerbotAI::IsTank(bot) || !bot->GetMap()->IsDungeon();
@@ -833,7 +987,9 @@ bool UseHearthStone::isUseful()
     if (!bot->HasItemCount(ITEM_HEARTHSTONE))
     {
         if (!bot->HasItemCount(ITEM_SCOURGESTONE))
+        {
             return false;
+        }
 
         itemId = ITEM_SCOURGESTONE;
         spellId = SPELL_SCOURGESTONE;
@@ -841,25 +997,33 @@ bool UseHearthStone::isUseful()
 
     // The spell does not work in combat.
     if (bot->InBattleground() || bot->IsInCombat() || bot->GetSpellHistory()->HasCooldown(spellId, itemId))
+    {
         return false;
+    }
 
     // The leader of a group of bots uses it only when the whole group can.
     Group* group = bot->GetGroup();
     if (group && !botAI->HasGameClientMaster() && group->IsLeader(bot->GetGUID()))
+    {
         for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
         {
             // As in cmangos, only the members on this map: another map has its own thread.
             Player* member = ref->GetSource();
             if (member && member->FindMap() == bot->FindMap() &&
                 member->GetSpellHistory()->HasCooldown(spellId, itemId))
+            {
                 return false;
+            }
         }
+    }
 
     // Not out of a dungeon while the master is in it or dead.
     Player* master = botAI->GetMaster();
     if (master && master != bot && !WorldPosition(bot).isOverworld() &&
         (bot->GetMapId() == master->GetMapId() || !master->IsAlive()))
+    {
         return false;
+    }
 
     // Not high in the air: the cast takes the mount away.
     return !botAI->IsAirborne();
@@ -881,7 +1045,9 @@ bool UseRandomRecipe::Execute(Event /*event*/)
         // cmangos: not one that it knows already.
         uint32 const spellId = ItemUsageValue::GetRecipeSpell(recipe->GetTemplate());
         if (!spellId || bot->HasSpell(spellId) || bot->CanUseItem(recipe) != EQUIP_ERR_OK || !UseItemAuto(recipe))
+        {
             continue;
+        }
 
         botAI->SetNextCheckDelay(3 * IN_MILLISECONDS);
         return true;
@@ -907,7 +1073,9 @@ bool UseStartQuestItem::Execute(Event /*event*/)
     for (Item* questItem : AI_VALUE2(std::vector<Item*>, "inventory items", "start quest"))
     {
         if (!IsWanted(questItem))
+        {
             continue;
+        }
 
         // UseItem can fail before the start-quest accept (e.g. a transient cast state), so keep
         // looking at the other eligible items instead of stopping at the first one.
@@ -930,8 +1098,12 @@ bool UseStartQuestItem::isUseful()
 bool UseStartQuestItem::isPossible()
 {
     for (Item* questItem : AI_VALUE2(std::vector<Item*>, "inventory items", "start quest"))
+    {
         if (IsWanted(questItem))
+        {
             return true;
+        }
+    }
 
     return false;
 }
@@ -953,9 +1125,13 @@ uint32 GetFreeHealthstone(uint32 level)
     constexpr std::pair<uint32, uint32> STONES[] = {{68, 36892}, {60, 22103}, {48, 9421}, {36, 5510},
                                                     {24, 5509},  {12, 5511},  {1, 5512}};
     for (auto const& [minLevel, itemId] : STONES)
+    {
         if (ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
             level >= minLevel && proto && proto->RequiredLevel <= level)
+        {
             return itemId;
+        }
+    }
 
     return 0;
 }
@@ -965,7 +1141,9 @@ uint32 GetFreeHealthstone(uint32 level)
 bool UseHealthstoneAction::isPossible()
 {
     if (FindReadyItem(botAI, itemName))
+    {
         return true;
+    }
 
     return botAI->HasCheat(BotCheatMask::item) && AI_VALUE2(uint32, "item count", itemName) == 0 &&
            AI_VALUE2(uint8, "health", "self target") < sPlayerbotAIConfig.CriticalHealth &&
@@ -975,12 +1153,16 @@ bool UseHealthstoneAction::isPossible()
 bool UseHealthstoneAction::Execute(Event event)
 {
     if (FindReadyItem(botAI, itemName))
+    {
         return UseItemAction::Execute(event);
+    }
 
     uint32 const itemId = GetFreeHealthstone(bot->GetLevel());
     ItemPosCountVec dest;
     if (!itemId || bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, itemId, 1) != EQUIP_ERR_OK)
+    {
         return false;
+    }
 
     nextFreeStone = std::time(nullptr) + FREE_STONE_COOLDOWN;
     Item* stone = bot->StoreNewItem(dest, itemId, true);

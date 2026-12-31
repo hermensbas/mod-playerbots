@@ -14,7 +14,7 @@ class PlayerbotAI;
 class UnlockItemAction : public Action
 {
 public:
-    UnlockItemAction(PlayerbotAI* botAI) : Action(botAI, "unlock item") { }
+    UnlockItemAction(PlayerbotAI* botAI) : Action(botAI, "unlock item") {}
 
     bool Execute(Event event) override;
 

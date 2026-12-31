@@ -103,10 +103,7 @@ class LockAndLoadTrigger : public BuffTrigger
 public:
     LockAndLoadTrigger(PlayerbotAI* botAI) : BuffTrigger(botAI, "lock and load") {}
 
-    bool IsActive() override
-    {
-        return botAI->HasAura("lock and load", botAI->GetBot());
-    }
+    bool IsActive() override { return botAI->HasAura("lock and load", botAI->GetBot()); }
 };
 
 // CC Triggers
@@ -259,7 +256,9 @@ public:
 class TargetRemoveEnrageTrigger : public TargetAuraDispelTrigger
 {
 public:
-    TargetRemoveEnrageTrigger(PlayerbotAI* botAI) : TargetAuraDispelTrigger(botAI, "tranquilizing shot", DISPEL_ENRAGE) {}
+    TargetRemoveEnrageTrigger(PlayerbotAI* botAI) : TargetAuraDispelTrigger(botAI, "tranquilizing shot", DISPEL_ENRAGE)
+    {
+    }
 };
 
 class TargetRemoveMagicTrigger : public TargetAuraDispelTrigger

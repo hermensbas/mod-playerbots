@@ -20,13 +20,19 @@ Unit* AttackerWithoutAuraTargetValue::Calculate()
     {
         Unit* unit = botAI->GetUnit(guid);
         if (!unit || !unit->IsAlive() || dynamicExclusions.find(guid) != dynamicExclusions.end())
+        {
             continue;
+        }
 
         if (!bot->IsWithinCombatRange(unit, botAI->GetRange(range)))
+        {
             continue;
+        }
 
         if (unit->GetHealth() < max_health)
+        {
             continue;
+        }
 
         if (!botAI->HasAura(qualifier, unit, false, true))
         {
@@ -49,16 +55,24 @@ Unit* MeleeAttackerWithoutAuraTargetValue::Calculate()
     {
         Unit* unit = botAI->GetUnit(guid);
         if (!unit || !unit->IsAlive() || dynamicExclusions.find(guid) != dynamicExclusions.end())
+        {
             continue;
+        }
 
         if (!bot->IsWithinMeleeRange(unit))
+        {
             continue;
+        }
 
         if (checkArc && !bot->HasInArc(CAST_ANGLE_IN_FRONT, unit))
+        {
             continue;
+        }
 
         if (unit->GetHealth() < max_health)
+        {
             continue;
+        }
 
         if (!botAI->HasAura(qualifier, unit, false, true))
         {

@@ -20,7 +20,7 @@ class PlayerbotAI;
 class Qualified
 {
 public:
-    Qualified(){};
+    Qualified() {};
     Qualified(std::string const qualifier) : qualifier(qualifier) {}
     Qualified(int32 qualifier1) { Qualify(qualifier1); }
 
@@ -55,14 +55,18 @@ public:
         }
 
         if (creators.find(name) == creators.end())
+        {
             return nullptr;
+        }
 
         ObjectCreator& creator = creators[name];
 
         T* object = creator(botAI);
         Qualified* q = dynamic_cast<Qualified*>(object);
         if (q && found != std::string::npos)
+        {
             q->Qualify(qualifier);
+        }
 
         return object;
     }
@@ -72,7 +76,9 @@ public:
         std::set<std::string> keys;
         for (typename std::unordered_map<std::string, ObjectCreator>::const_iterator it = creators.begin();
              it != creators.end(); it++)
+        {
             keys.insert(it->first);
+        }
 
         return keys;
     }
@@ -92,7 +98,9 @@ public:
     virtual T* create(std::string name, PlayerbotAI* botAI) override
     {
         if (created.find(name) == created.end())
+        {
             return created[name] = NamedObjectFactory<T>::create(name, botAI);
+        }
 
         return created[name];
     }
@@ -102,7 +110,9 @@ public:
         for (typename std::unordered_map<std::string, T*>::const_iterator i = created.begin(); i != created.end(); i++)
         {
             if (i->second)
+            {
                 delete i->second;
+            }
         }
 
         created.clear();
@@ -114,7 +124,9 @@ public:
     {
         std::set<std::string> keys;
         for (typename std::unordered_map<std::string, T*>::iterator it = created.begin(); it != created.end(); it++)
+        {
             keys.insert(it->first);
+        }
 
         return keys;
     }
@@ -135,15 +147,20 @@ public:
 
     ~SharedNamedObjectContextList()
     {
-        for (typename std::vector<NamedObjectContext<T>*>::const_iterator i = contexts.begin(); i != contexts.end(); i++)
+        for (typename std::vector<NamedObjectContext<T>*>::const_iterator i = contexts.begin(); i != contexts.end();
+             i++)
+        {
             delete *i;
+        }
     }
 
     void Add(NamedObjectContext<T>* context)
     {
         contexts.push_back(context);
         for (auto const& iter : context->creators)
+        {
             creators[iter.first] = iter.second;
+        }
     }
 };
 
@@ -166,7 +183,9 @@ public:
         for (typename std::unordered_map<std::string, T*>::const_iterator i = created.begin(); i != created.end(); i++)
         {
             if (i->second)
+            {
                 delete i->second;
+            }
         }
 
         created.clear();
@@ -183,14 +202,18 @@ public:
         }
 
         if (creators.find(name) == creators.end())
+        {
             return nullptr;
+        }
 
         ObjectCreator const& creator = creators.at(name);
 
         T* object = creator(botAI);
         Qualified* q = dynamic_cast<Qualified*>(object);
         if (q && found != std::string::npos)
+        {
             q->Qualify(qualifier);
+        }
 
         return object;
     }
@@ -200,13 +223,17 @@ public:
         // One search in the map: bots do this for each value, trigger and action.
         auto const itr = created.find(name);
         if (itr != created.end())
+        {
             return itr->second;
+        }
 
         // Not in one statement: a new object can create others.
         T* const object = create(name, botAI);
         // Not an unknown name: every first word of a chat text comes along here.
         if (object)
+        {
             created[name] = object;
+        }
 
         return object;
     }
@@ -216,12 +243,16 @@ public:
         for (auto i = contexts.begin(); i != contexts.end(); i++)
         {
             if (!(*i)->IsSupportsSiblings())
+            {
                 continue;
+            }
 
             std::set<std::string> supported = (*i)->supports();
             std::set<std::string>::iterator found = supported.find(name);
             if (found == supported.end())
+            {
                 continue;
+            }
 
             supported.erase(found);
             return supported;
@@ -237,7 +268,9 @@ public:
         {
             std::set<std::string> supported = (*i)->supports();
             for (std::set<std::string>::const_iterator j = supported.begin(); j != supported.end(); ++j)
+            {
                 result.insert(*j);
+            }
         }
 
         return result;
@@ -247,7 +280,9 @@ public:
     {
         std::set<std::string> result;
         for (typename std::unordered_map<std::string, T*>::const_iterator i = created.begin(); i != created.end(); i++)
+        {
             result.insert(i->first);
+        }
 
         return result;
     }
@@ -263,8 +298,11 @@ public:
 
     virtual ~NamedObjectFactoryList()
     {
-        for (typename std::vector<NamedObjectFactory<T>*>::const_iterator i = factories.begin(); i != factories.end(); i++)
+        for (typename std::vector<NamedObjectFactory<T>*>::const_iterator i = factories.begin(); i != factories.end();
+             i++)
+        {
             delete *i;
+        }
     }
 
     T* create(std::string name, PlayerbotAI* botAI)
@@ -278,14 +316,18 @@ public:
         }
 
         if (creators.find(name) == creators.end())
+        {
             return nullptr;
+        }
 
         ObjectCreator const& creator = creators[name];
 
         T* object = creator(botAI);
         Qualified* q = dynamic_cast<Qualified*>(object);
         if (q && found != std::string::npos)
+        {
             q->Qualify(qualifier);
+        }
 
         return object;
     }
@@ -294,13 +336,17 @@ public:
     {
         factories.push_back(context);
         for (auto const& iter : context->creators)
+        {
             creators[iter.first] = iter.second;
+        }
     }
 
     T* GetContextObject(std::string const& name, PlayerbotAI* botAI)
     {
         if (T* object = create(name, botAI))
+        {
             return object;
+        }
 
         return nullptr;
     }

@@ -110,7 +110,9 @@ public:
 class CastCancelBearFormAction : public CastCancelDruidAction
 {
 public:
-    CastCancelBearFormAction(PlayerbotAI* botAI) : CastCancelDruidAction(botAI, "cancel bear form", "bear form", 5487) {}
+    CastCancelBearFormAction(PlayerbotAI* botAI) : CastCancelDruidAction(botAI, "cancel bear form", "bear form", 5487)
+    {
+    }
 };
 
 class CastCancelDireBearFormAction : public CastCancelDruidAction

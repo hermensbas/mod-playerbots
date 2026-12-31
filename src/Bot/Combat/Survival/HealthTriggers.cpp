@@ -19,26 +19,45 @@ bool HealthInRangeTrigger::IsActive()
 {
     // As a Spirit of Redemption a priest is dead already, and heals the others for some seconds.
     if (GetTarget() == bot && bot->HasSpiritOfRedemptionAura())
+    {
         return false;
+    }
 
     return ValueInRangeTrigger::IsActive() && !AI_VALUE2(bool, "dead", GetTargetName());
 }
 
-float HealthInRangeTrigger::GetValue() { return AI_VALUE2(uint8, "health", GetTargetName()); }
+float HealthInRangeTrigger::GetValue()
+{
+    return AI_VALUE2(uint8, "health", GetTargetName());
+}
 
-bool PartyMemberDeadTrigger::IsActive() { return GetTarget(); }
+bool PartyMemberDeadTrigger::IsActive()
+{
+    return GetTarget();
+}
 
-bool CombatPartyMemberDeadTrigger::IsActive() { return GetTarget(); }
+bool CombatPartyMemberDeadTrigger::IsActive()
+{
+    return GetTarget();
+}
 
-bool DeadTrigger::IsActive() { return AI_VALUE2(bool, "dead", GetTargetName()); }
+bool DeadTrigger::IsActive()
+{
+    return AI_VALUE2(bool, "dead", GetTargetName());
+}
 
-bool AoeHealTrigger::IsActive() { return AI_VALUE2(uint8, "aoe heal", type) >= count; }
+bool AoeHealTrigger::IsActive()
+{
+    return AI_VALUE2(uint8, "aoe heal", type) >= count;
+}
 
 bool HealerLowManaTrigger::IsActive()
 {
     Unit* target = GetTarget();
     if (!target)
+    {
         return false;
+    }
 
     return target->GetPowerPct(POWER_MANA) < sPlayerbotAIConfig.LowMana;
 }
@@ -56,16 +75,26 @@ bool AoeInGroupTrigger::IsActive()
 {
     int32 member = botAI->GetNearGroupMemberCount();
     if (member < 5)
+    {
         return false;
+    }
     int threshold = member * 0.5;
     if (member <= 5)
+    {
         threshold = 3;
+    }
     else if (member <= 10)
+    {
         threshold = std::min(threshold, 5);
+    }
     else if (member <= 25)
+    {
         threshold = std::min(threshold, 10);
+    }
     else
+    {
         threshold = std::min(threshold, 15);
+    }
 
     return AI_VALUE2(uint8, "aoe heal", type) >= threshold;
 }
@@ -75,14 +104,18 @@ bool LowHealthWithoutHealerTrigger::IsActive()
     constexpr float HEAL_RANGE = 40.0f;
     Group* group = bot->GetGroup();
     if (!group || (group->isRaidGroup() && !bot->InBattleground()) || !LowHealthTrigger::IsActive())
+    {
         return false;
+    }
 
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
         if (member && member != bot && member->IsAlive() && PlayerbotAI::IsHeal(member) &&
             bot->IsWithinDistInMap(member, HEAL_RANGE))
+        {
             return false;
+        }
     }
 
     return true;

@@ -12,9 +12,7 @@
 class PaladinPullStrategy : public PullStrategy
 {
 public:
-    PaladinPullStrategy(PlayerbotAI* botAI) : PullStrategy(botAI, "judgement of light", "seal of righteousness")
-    {
-    }
+    PaladinPullStrategy(PlayerbotAI* botAI) : PullStrategy(botAI, "judgement of light", "seal of righteousness") {}
 
     std::string GetPullActionName() const override;
     std::string GetPreActionName() const override;

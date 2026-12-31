@@ -34,9 +34,15 @@ LootTarget::LootTarget(ObjectGuid guid) : guid(guid), asOfTime(time(nullptr)) {}
 
 LootTarget::LootTarget(ObjectGuid guid, time_t asOfTime) : guid(guid), asOfTime(asOfTime) {}
 
-bool LootTarget::operator<(LootTarget const& other) const { return guid < other.guid; }
+bool LootTarget::operator<(LootTarget const& other) const
+{
+    return guid < other.guid;
+}
 
-bool LootTarget::IsReady() const { return std::chrono::steady_clock::now() >= _retryUntil; }
+bool LootTarget::IsReady() const
+{
+    return std::chrono::steady_clock::now() >= _retryUntil;
+}
 
 void LootTarget::Defer()
 {
@@ -50,9 +56,13 @@ void LootTargetList::shrink(time_t fromTime)
     for (std::set<LootTarget>::iterator i = begin(); i != end();)
     {
         if (i->asOfTime <= fromTime)
+        {
             erase(i++);
+        }
         else
+        {
             ++i;
+        }
     }
 }
 
@@ -80,7 +90,9 @@ void LootObject::Refresh(Player* bot, ObjectGuid lootGUID)
     if (creature && creature->getDeathState() == DeathState::Corpse)
     {
         if (creature->HasFlag(UNIT_DYNAMIC_FLAGS, UNIT_DYNFLAG_LOOTABLE))
+        {
             guid = lootGUID;
+        }
 
         if (creature->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_SKINNABLE))
         {
@@ -88,7 +100,9 @@ void LootObject::Refresh(Player* bot, ObjectGuid lootGUID)
             uint32 targetLevel = creature->GetLevel();
             reqSkillValue = targetLevel < 10 ? 1 : targetLevel < 20 ? (targetLevel - 10) * 10 : targetLevel * 5;
             if (botAI->HasSkill((SkillType)skillId) && bot->GetSkillValue(skillId) >= reqSkillValue)
+            {
                 guid = lootGUID;
+            }
         }
 
         return;
@@ -99,7 +113,9 @@ void LootObject::Refresh(Player* bot, ObjectGuid lootGUID)
     {
         // The client refuses to use hostile game objects.
         if (go->IsHostileTo(bot))
+        {
             return;
+        }
 
         // Releasing a consumable chest despawns it even with the quest item still inside.
         std::vector<Player*> const questLootReceivers = GetQuestLootReceivers(bot);
@@ -107,7 +123,9 @@ void LootObject::Refresh(Player* bot, ObjectGuid lootGUID)
         if (leavesQuestLoot &&
             (go->ActivateToQuest(bot) || std::any_of(questLootReceivers.begin(), questLootReceivers.end(),
                                                      [go](Player* receiver) { return go->ActivateToQuest(receiver); })))
+        {
             return;
+        }
 
         bool onlyHasQuestItems = true;
         bool hasAnyQuestItems = false;
@@ -117,22 +135,27 @@ void LootObject::Refresh(Player* bot, ObjectGuid lootGUID)
         for (size_t i = 0; i < MAX_GAMEOBJECT_QUEST_ITEMS; i++)
         {
             if (!items || i >= items->size())
+            {
                 break;
+            }
 
             uint32 itemId = uint32((*items)[i]);
             if (!itemId)
+            {
                 continue;
+            }
 
             hasAnyQuestItems = true;
 
             bool const botNeedsItem = IsNeededForQuest(bot, itemId);
 
             // gameobject_questitem entries are not in the loot template ActivateToQuest checks.
-            if (leavesQuestLoot &&
-                (botNeedsItem ||
-                 std::any_of(questLootReceivers.begin(), questLootReceivers.end(),
-                             [itemId](Player* receiver) { return IsNeededForQuest(receiver, itemId); })))
+            if (leavesQuestLoot && (botNeedsItem || std::any_of(questLootReceivers.begin(), questLootReceivers.end(),
+                                                                [itemId](Player* receiver)
+                                                                { return IsNeededForQuest(receiver, itemId); })))
+            {
                 return;
+            }
 
             if (botNeedsItem)
             {
@@ -146,7 +169,9 @@ void LootObject::Refresh(Player* bot, ObjectGuid lootGUID)
 
             ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
             if (!proto)
+            {
                 continue;
+            }
 
             if (proto->Class != ITEM_CLASS_QUEST)
             {
@@ -157,7 +182,9 @@ void LootObject::Refresh(Player* bot, ObjectGuid lootGUID)
         // Retrieve the correct loot table entry
         uint32 lootEntry = go->GetGOInfo()->GetLootId();
         if (lootEntry == 0)
+        {
             return;
+        }
 
         // If gameobject has only quest items that bot doesn't need, skip it. All items of its loot table count, because
         // one roll of it can miss the others.
@@ -165,14 +192,19 @@ void LootObject::Refresh(Player* bot, ObjectGuid lootGUID)
         {
             std::set<uint32> itemIds;
             if (LootTemplate const* lootTemplate = LootTemplates_Gameobject.GetLootFor(lootEntry))
+            {
                 lootTemplate->CollectItemIds(itemIds);
+            }
 
-            if (std::ranges::none_of(itemIds, [](uint32 itemId)
+            if (std::ranges::none_of(itemIds,
+                                     [](uint32 itemId)
                                      {
                                          ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
                                          return proto && proto->Class != ITEM_CLASS_QUEST;
                                      }))
+            {
                 return;
+            }
         }
 
         // Otherwise, loot it.
@@ -181,7 +213,9 @@ void LootObject::Refresh(Player* bot, ObjectGuid lootGUID)
         uint32 goId = go->GetEntry();
         uint32 lockId = go->GetGOInfo()->GetLockId();
         if (!lockId)
+        {
             return;
+        }
 
         LockEntry const* lockInfo = sLockStore.LookupEntry(lockId);
         if (!lockInfo)
@@ -196,9 +230,13 @@ void LootObject::Refresh(Player* bot, ObjectGuid lootGUID)
             {
                 case LOCK_KEY_ITEM:
                     if (lockInfo->Index[i])
+                    {
                         AddLockRequirement({SKILL_NONE, 0, lockInfo->Index[i], 0});
+                    }
                     else
+                    {
                         _hasUnsupportedLockRequirement = true;
+                    }
                     break;
                 case LOCK_KEY_SKILL:
                     if (!lockInfo->Index[i])
@@ -208,10 +246,14 @@ void LootObject::Refresh(Player* bot, ObjectGuid lootGUID)
                     }
 
                     if (goId == 13891 || goId == 19535)
+                    {
                         AddLockRequirement({SKILL_NONE, 0, 0, lockInfo->Index[i]});
+                    }
                     else
+                    {
                         AddLockRequirement({uint32(SkillByLockType(LockType(lockInfo->Index[i]))),
                                             std::max(1u, lockInfo->Skill[i]), 0, lockInfo->Index[i]});
+                    }
                     break;
                 case LOCK_KEY_NONE:
                     break;
@@ -233,15 +275,21 @@ bool LootObject::IsNeededForQuest(Player* bot, uint32 itemId)
 std::vector<Player*> LootObject::GetQuestLootReceivers(Player* bot, bool corpse)
 {
     if (!sPlayerbotAIConfig.SyncQuestWithPlayer)
+    {
         return {};
+    }
 
     PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
     if (!botAI)
+    {
         return {};
+    }
 
     Player* master = botAI->GetMaster();
     if (!IsRealPlayer(master) || !bot->IsInSameRaidWith(master))
+    {
         return {};
+    }
 
     std::vector<Player*> receivers = botAI->GetRealPlayersInGroup();
     // Who is on another map takes nothing from a chest here.
@@ -261,11 +309,15 @@ WorldObject* LootObject::GetWorldObject(Player* bot)
     }
     Creature* creature = botAI->GetCreature(guid);
     if (creature && creature->getDeathState() == DeathState::Corpse && creature->IsInWorld())
+    {
         return creature;
+    }
 
     GameObject* go = botAI->GetGameObject(guid);
     if (go && go->isSpawned() && go->IsInWorld())
+    {
         return go;
+    }
 
     return nullptr;
 }
@@ -273,23 +325,33 @@ WorldObject* LootObject::GetWorldObject(Player* bot)
 void LootObject::AddLockRequirement(LootLockRequirement const& requirement)
 {
     if (_lockRequirementCount < _lockRequirements.size())
+    {
         _lockRequirements[_lockRequirementCount++] = requirement;
+    }
 }
 
 bool LootObject::IsAtInteractDistance(Player* bot)
 {
     if (IsEmpty() || !bot)
+    {
         return false;
+    }
 
     PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
     if (!botAI)
+    {
         return false;
+    }
 
     if (Creature* creature = botAI->GetCreature(guid))
+    {
         return bot->IsWithinDistInMap(creature, INTERACTION_DISTANCE);
+    }
 
     if (GameObject* go = botAI->GetGameObject(guid))
+    {
         return go->IsAtInteractDistance(bot);
+    }
 
     return false;
 }
@@ -306,54 +368,72 @@ static bool IsLeftForMasterLooter(Player* bot, Creature const* creature)
 bool LootObject::IsLootPossible(Player* bot, bool isByOrder)
 {
     if (IsEmpty() || !bot)
+    {
         return false;
+    }
 
     WorldObject* worldObj = GetWorldObject(bot);  // Store result to avoid multiple calls
     if (!worldObj)
+    {
         return false;
+    }
 
     PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
     if (!botAI)
+    {
         return false;
+    }
 
     // The player can send it up a hill.
     if (!isByOrder && !botAI->HasStrategy("fetch", BOT_STATE_NON_COMBAT) &&
         std::fabs(worldObj->GetPositionZ() - bot->GetPositionZ()) > INTERACTION_DISTANCE)
+    {
         return false;
+    }
 
     Creature* creature = botAI->GetCreature(guid);
     if (creature && creature->getDeathState() == DeathState::Corpse)
     {
         // Gathering does not need loot rights.
         if (!bot->isAllowedToLoot(creature) && !IsGatheringSkill(skillId))
+        {
             return false;
+        }
 
         if (!IsGatheringSkill(skillId) && !isByOrder && IsLeftForMasterLooter(bot, creature))
+        {
             return false;
+        }
     }
 
     // Prevent bot from running to chests that are unlootable (e.g. Gunship Armory before completing the event) or on
     // respawn time
     GameObject* go = botAI->GetGameObject(guid);
-    if (go && (go->HasFlag(GAMEOBJECT_FLAGS, GO_FLAG_NOT_SELECTABLE) || !go->isSpawned() ||
-               botAI->GetAiObjectContext()
-                   ->GetValue<std::set<uint32>&>("skip object list")
-                   ->Get()
-                   .contains(go->GetEntry())))
+    if (go &&
+        (go->HasFlag(GAMEOBJECT_FLAGS, GO_FLAG_NOT_SELECTABLE) || !go->isSpawned() ||
+         botAI->GetAiObjectContext()->GetValue<std::set<uint32>&>("skip object list")->Get().contains(go->GetEntry())))
+    {
         return false;
+    }
 
     // Conditional objects (quest chests, goobers, ...) are gated client-side on quest state.
     // A bot has no client, so make the same call the server makes for one.
     if (go && go->HasFlag(GAMEOBJECT_FLAGS, GO_FLAG_INTERACT_COND) && !go->ActivateToQuest(bot))
+    {
         return false;
+    }
 
     auto canUseRequirement = [bot, botAI](LootLockRequirement const& requirement)
     {
         if (requirement.ReqItem)
+        {
             return bot->HasItemCount(requirement.ReqItem, 1);
+        }
 
         if (requirement.SkillId == SKILL_NONE)
+        {
             return true;
+        }
 
         bool const gatheringObject = requirement.SkillId == SKILL_HERBALISM || requirement.SkillId == SKILL_MINING ||
                                      requirement.SkillId == SKILL_SKINNING || requirement.SkillId == SKILL_ENGINEERING;
@@ -364,22 +444,30 @@ bool LootObject::IsLootPossible(Player* bot, bool isByOrder)
             // Up to the last places (cmangos): most of it goes on a stack that the bot has.
             constexpr uint8 maxGatheringBagUsage = 95;
             if (botAI->GetAiObjectContext()->GetValue<uint8>("bag space")->Get() > maxGatheringBagUsage)
+            {
                 return false;
+            }
         }
 
         if (requirement.SkillId == SKILL_FISHING || !botAI->HasSkill((SkillType)requirement.SkillId) ||
             requirement.ReqSkillValue > uint32(bot->GetSkillValue(requirement.SkillId)))
+        {
             return false;
+        }
 
         if (requirement.SkillId == SKILL_MINING && !bot->HasItemCount(756, 1) && !bot->HasItemCount(778, 1) &&
             !bot->HasItemCount(1819, 1) && !bot->HasItemCount(1893, 1) && !bot->HasItemCount(1959, 1) &&
             !bot->HasItemCount(2901, 1) && !bot->HasItemCount(9465, 1) && !bot->HasItemCount(20723, 1) &&
             !bot->HasItemCount(40772, 1) && !bot->HasItemCount(40892, 1) && !bot->HasItemCount(40893, 1))
+        {
             return false;
+        }
 
         if (requirement.SkillId == SKILL_SKINNING && !bot->HasItemCount(7005, 1) && !bot->HasItemCount(40772, 1) &&
             !bot->HasItemCount(40893, 1) && !bot->HasItemCount(12709, 1) && !bot->HasItemCount(19901, 1))
+        {
             return false;
+        }
 
         return true;
     };
@@ -391,10 +479,14 @@ bool LootObject::IsLootPossible(Player* bot, bool isByOrder)
             LootLockRequirement const& requirement = _lockRequirements[i];
             if (go && go->HasFlag(GAMEOBJECT_FLAGS, GO_FLAG_LOCKED) && !requirement.ReqItem &&
                 requirement.SkillId == SKILL_NONE)
+            {
                 continue;
+            }
 
             if (!canUseRequirement(requirement))
+            {
                 continue;
+            }
 
             skillId = requirement.SkillId;
             reqSkillValue = requirement.ReqSkillValue;
@@ -416,7 +508,9 @@ bool LootObjectStack::Add(ObjectGuid guid)
     completedLoot.shrink(time(nullptr) - 300);
 
     if (completedLoot.find(guid) != completedLoot.end())
+    {
         return false;
+    }
 
     if (availableLoot.size() >= MAX_LOOT_OBJECT_COUNT)
     {
@@ -452,28 +546,35 @@ void LootObjectStack::AddAgain(ObjectGuid guid)
 void LootObjectStack::Reopen(ObjectGuid guid)
 {
     if (auto const itr = completedLoot.find(guid); itr != completedLoot.end())
+    {
         completedLoot.erase(itr);
+    }
 }
 
 void LootObjectStack::Remove(ObjectGuid guid)
 {
     LootTargetList::iterator i = availableLoot.find(guid);
     if (i != availableLoot.end())
+    {
         availableLoot.erase(i);
+    }
 }
 
 bool LootObjectStack::IsInRange(PlayerbotAI* botAI, ObjectGuid guid)
 {
     if (!botAI->HasStrategy("stay", BOT_STATE_NON_COMBAT))
+    {
         return true;
+    }
 
     Player* bot = botAI->GetBot();
     WorldObject const* object = botAI->GetWorldObject(guid);
     if (!object)
+    {
         return false;
+    }
 
-    PositionInfo const place =
-        botAI->GetAiObjectContext()->GetValue<PositionMap&>("position")->Get()["stay"];
+    PositionInfo const place = botAI->GetAiObjectContext()->GetValue<PositionMap&>("position")->Get()["stay"];
     float const distance = place.isSet() && place.mapId == bot->GetMapId()
                                ? object->GetExactDist(place.x, place.y, place.z)
                                : object->GetExactDist(bot);
@@ -496,7 +597,9 @@ void LootObjectStack::Clear()
 bool LootObjectStack::IsLootPending()
 {
     if (!_pendingLoot)
+    {
         return false;
+    }
 
     if (_awaitingRelease && bot->GetLootGUID() != _pendingLoot)
     {
@@ -525,7 +628,9 @@ void LootObjectStack::BeginLoot(ObjectGuid guid)
 void LootObjectStack::LootOpened(ObjectGuid guid)
 {
     if (_pendingLoot != guid)
+    {
         return;
+    }
 
     _awaitingRelease = true;
     _pendingUntil = std::chrono::steady_clock::now() + std::chrono::seconds(15);
@@ -545,7 +650,9 @@ void LootObjectStack::RetryLoot(ObjectGuid guid)
     bool const wasPending = _pendingLoot == guid;
     CancelLoot(guid);
     if (wasPending)
+    {
         DeferLoot(guid);
+    }
 }
 
 void LootObjectStack::DeferLoot(ObjectGuid guid)
@@ -571,7 +678,10 @@ bool LootObjectStack::CanAttemptLoot(ObjectGuid guid) const
     return itr == availableLoot.end() || itr->IsReady();
 }
 
-LootObject LootObjectStack::GetLoot(float maxDistance) { return GetNearest(maxDistance); }
+LootObject LootObjectStack::GetLoot(float maxDistance)
+{
+    return GetNearest(maxDistance);
+}
 
 LootObject LootObjectStack::GetNearest(float maxDistance)
 {

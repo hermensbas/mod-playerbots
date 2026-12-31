@@ -71,13 +71,17 @@ bool TeleportAction::Execute(Event /*event*/)
     {
         GameObject* go = botAI->GetGameObject(guid);
         if (!go || (go->GetGoType() != GAMEOBJECT_TYPE_SPELLCASTER && go->GetGoType() != GAMEOBJECT_TYPE_GOOBER))
+        {
             continue;
+        }
 
         // A goober needs a click.
         bool const isGoober = go->GetGoType() == GAMEOBJECT_TYPE_GOOBER;
         if (isGoober && (!bot->CanUseGameObjectNow() || !go->CanBeUsedDirectlyBy(bot) ||
                          !go->IsWithinDistInMap(bot, go->GetInteractionDistance())))
+        {
             continue;
+        }
 
         // Each type has the spell in its own field.
         GameObjectTemplate const* goInfo = go->GetGOInfo();
@@ -85,7 +89,9 @@ bool TeleportAction::Execute(Event /*event*/)
             sSpellMgr->GetSpellInfo(isGoober ? goInfo->goober.spellId : goInfo->spellcaster.spellId);
         if (!spellInfo || !spellInfo->HasEffect(SPELL_EFFECT_TELEPORT_UNITS) ||
             (portal && bot->GetDistance(go) >= bot->GetDistance(portal)))
+        {
             continue;
+        }
 
         portal = go;
         portalSpell = spellInfo;

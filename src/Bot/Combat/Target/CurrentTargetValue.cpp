@@ -10,7 +10,9 @@
 Unit* CurrentTargetValue::Get()
 {
     if (selection.IsEmpty())
+    {
         return nullptr;
+    }
 
     Unit* unit = ObjectAccessor::GetUnit(*bot, selection);
     // if (unit && !bot->IsWithinLOSInMap(unit))
@@ -19,4 +21,7 @@ Unit* CurrentTargetValue::Get()
     return unit;
 }
 
-void CurrentTargetValue::Set(Unit* target) { selection = target ? target->GetGUID() : ObjectGuid::Empty; }
+void CurrentTargetValue::Set(Unit* target)
+{
+    selection = target ? target->GetGUID() : ObjectGuid::Empty;
+}

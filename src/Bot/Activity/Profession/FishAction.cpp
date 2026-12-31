@@ -99,7 +99,9 @@ bool FishAction::Execute(Event /*event*/)
 
     bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
     if (bot->IsInDisallowedMountForm())
+    {
         bot->RemoveAurasByType(SPELL_AURA_MOD_SHAPESHIFT);
+    }
 
     WorldPosition const spot = AI_VALUE(WorldPosition, "fish spot");
     float const orientation = GetCastOrientation(spot);
@@ -107,7 +109,9 @@ bool FishAction::Execute(Event /*event*/)
     {
         bot->SetOrientation(orientation);
         if (!bot->IsRooted())
+        {
             bot->SendMovementFlagUpdate(true);
+        }
 
         SetDuration(TURN_TIME);
         return true;
@@ -138,7 +142,9 @@ bool FishAction::Execute(Event /*event*/)
 
     _lastCast = getMSTime();
     if (auto* fish = std::get_if<NewRpgInfo::GoFish>(&botAI->rpgInfo.data))
+    {
         fish->lastCast = _lastCast;
+    }
 
     bool const didCast = botAI->CastSpell(FISHING_SPELL, bot);
     SetDuration(sPlayerbotAIConfig.GlobalCoolDown);
@@ -157,12 +163,16 @@ float FishAction::GetCastOrientation(WorldPosition const& spot)
     {
         GameObject* school = botAI->GetGameObject(guid);
         if (!school || school->GetGoType() != GAMEOBJECT_TYPE_FISHINGHOLE || !school->isSpawned())
+        {
             continue;
+        }
 
         float const distance = bot->GetExactDist2d(school);
         if (distance >= CAST_RANGE_MIN && distance <= CAST_RANGE_MAX && bot->IsWithinLOSInMap(school) &&
             (!nearest || distance < bot->GetExactDist2d(nearest)))
+        {
             nearest = school;
+        }
     }
 
     return nearest ? bot->GetAngle(nearest) : spot.GetOrientation();
@@ -172,7 +182,9 @@ bool FishAction::TakePole()
 {
     Item* pole = FindFishingPole(bot);
     if (!pole)
+    {
         return false;
+    }
 
     Item* mainHand = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
     Item* offHand = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
@@ -181,7 +193,9 @@ bool FishAction::TakePole()
 
     EquipWeapon(bot, pole, EQUIPMENT_SLOT_MAINHAND);
     if (!HasPoleInHand(bot))
+    {
         return false;
+    }
 
     FishingWeapons& weapons = AI_VALUE(FishingWeapons&, "fishing weapons");
     weapons = {mainHandGuid, offHandGuid ? offHandGuid : weapons.offHand};
@@ -193,7 +207,9 @@ bool UseFishingBobberAction::Execute(Event /*event*/)
     // The core clears the spell of the bobber when the bot opens it.
     GameObject* bobber = bot->GetGameObject(FISHING_SPELL);
     if (!bobber)
+    {
         return false;
+    }
 
     if (bobber->getLootState() != GO_READY)
     {
@@ -213,7 +229,9 @@ bool UseFishingBobberAction::Execute(Event /*event*/)
 
     SetDuration(LOOT_TIME);
     if (!urand(0, OTHER_SPOT_CHANCE))
+    {
         NewRpgHelpers::ChooseOtherFishSpot(botAI);
+    }
 
     return true;
 }
@@ -227,18 +245,26 @@ bool PutAwayFishingPoleAction::Execute(Event /*event*/)
 
     // The core does not change weapons while the line is in the water.
     if (IsFishing(bot))
+    {
         bot->InterruptSpell(CURRENT_CHANNELED_SPELL);
+    }
 
     if (HasPoleInHand(bot))
     {
         // After a restart of the server the bot does not know its weapons any more.
         if (Item* mainHand = weapons.mainHand ? bot->GetItemByGuid(weapons.mainHand) : nullptr)
+        {
             EquipWeapon(bot, mainHand, EQUIPMENT_SLOT_MAINHAND);
+        }
         else
+        {
             botAI->DoSpecificAction("equip upgrades packet action", Event(), true);
+        }
 
         if (HasPoleInHand(bot))
+        {
             return false;
+        }
     }
 
     weapons.mainHand.Clear();
@@ -248,7 +274,9 @@ bool PutAwayFishingPoleAction::Execute(Event /*event*/)
         EquipWeapon(bot, offHand, EQUIPMENT_SLOT_OFFHAND);
         // In a fight this has to wait for the time of the first change.
         if (!offHand->IsEquipped() && weapons.tries < FishingWeapons::MAX_TRIES)
+        {
             return true;
+        }
     }
 
     weapons = {};
@@ -259,7 +287,9 @@ bool JoinFishingAction::Execute(Event /*event*/)
 {
     Player* player = botAI->GetMaster();
     if (!player || !AI_VALUE(bool, "can join fishing"))
+    {
         return false;
+    }
 
     if (!GetFishingPole(bot))
     {
@@ -276,11 +306,15 @@ bool JoinFishingAction::Execute(Event /*event*/)
     // The pole needs both hands, and the core refuses it when there is no room for the shield.
     if (!HasPoleInHand(bot) && bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND) &&
         !bot->GetFreeInventorySpace())
+    {
         return false;
+    }
 
     WorldPosition const spot = FindSpotNextTo(player);
     if (!spot)
+    {
         return false;
+    }
 
     SET_AI_VALUE(WorldPosition, "fish spot with player", spot);
     return true;
@@ -295,7 +329,9 @@ WorldPosition JoinFishingAction::FindSpotNextTo(Player* player)
     float const forwardY = std::sin(orientation);
 
     for (int32 place = 1; place <= SPOTS_ON_A_SIDE; ++place)
+    {
         for (float const side : {place * SPACE_BETWEEN_FISHERS, -place * SPACE_BETWEEN_FISHERS})
+        {
             for (float const forward : {0.0f, -2.0f, 2.0f, -4.0f})
             {
                 float const x = player->GetPositionX() + forward * forwardX - side * forwardY;
@@ -303,22 +339,30 @@ WorldPosition JoinFishingAction::FindSpotNextTo(Player* player)
                 float const z = map->GetHeight(bot->GetPhaseMask(), x, y,
                                                player->GetPositionZ() + SPOT_HEIGHT_DIFFERENCE_MAX, true);
                 if (std::fabs(z - player->GetPositionZ()) > SPOT_HEIGHT_DIFFERENCE_MAX)
+                {
                     continue;
+                }
 
                 WorldPosition const spot(player->GetMapId(), x, y, z, orientation);
                 LiquidData const liquid =
                     map->GetLiquidData(bot->GetPhaseMask(), x, y, z, bot->GetCollisionHeight(), {});
                 if ((liquid.Status != LIQUID_MAP_NO_WATER && liquid.Level > z + WADE_DEPTH_MAX) || IsSpotTaken(spot) ||
                     !player->IsWithinLOS(x, y, z + bot->GetCollisionHeight()) || !HasWaterInFront(bot, spot))
+                {
                     continue;
+                }
 
                 return spot;
             }
+        }
+    }
 
     // From our first fishing code: there is no room next to the player, for example on a pier. Then the bot fishes from
     // where it stands, as much as it can in the direction of the player.
     if (bot->GetExactDist2d(player) >= NEXT_TO_PLAYER_RANGE)
+    {
         return {};
+    }
 
     constexpr int32 DIRECTIONS = 16;
     for (int32 i = 0; i < DIRECTIONS; ++i)
@@ -327,7 +371,9 @@ WorldPosition JoinFishingAction::FindSpotNextTo(Player* player)
         WorldPosition const spot(bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
                                  Position::NormalizeOrientation(orientation + turn));
         if (HasWaterInFront(bot, spot))
+        {
             return spot;
+        }
     }
 
     return {};
@@ -337,20 +383,26 @@ bool JoinFishingAction::IsSpotTaken(WorldPosition const& spot)
 {
     Group* group = bot->GetGroup();
     if (!group)
+    {
         return false;
+    }
 
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
         if (!member || member == bot || !member->IsInWorld() || member->FindMap() != bot->FindMap())
+        {
             continue;
+        }
 
         PlayerbotAI* memberAI = GET_PLAYERBOT_AI(member);
         WorldPosition const memberSpot =
             memberAI ? memberAI->GetAiObjectContext()->GetValue<WorldPosition>("fish spot")->Get() : WorldPosition();
         if (memberSpot ? memberSpot.GetExactDist2d(&spot) < SPOT_TAKEN_RANGE
                        : !memberAI && member->GetExactDist2d(&spot) < SPOT_TAKEN_RANGE)
+        {
             return true;
+        }
     }
 
     return false;

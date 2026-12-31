@@ -22,7 +22,9 @@ bool LootRollAction::MustWaitForPlayer(Group* group, Roll const* roll)
     constexpr uint32 TIME_TO_VOTE = 15 * IN_MILLISECONDS;
     if (!sPlayerbotAIConfig.LootRollWaitForPlayer || !botAI->HasGameClientMaster() ||
         !group->IsMember(botAI->GetMaster()->GetGUID()))
+    {
         return false;
+    }
 
     auto const vote = roll->playerVote.find(botAI->GetMaster()->GetGUID());
     return vote != roll->playerVote.end() && vote->second == NOT_EMITED_YET && roll->GetTimeLeft() > TIME_TO_VOTE;
@@ -32,12 +34,16 @@ bool LootRollAction::Execute(Event event)
 {
     Group* group = bot->GetGroup();
     if (!group)
+    {
         return false;
+    }
 
     // The rolls of the group are shared with members on other maps. There is seldom something to roll for, so the bot
     // goes on with something else.
     if (botAI->RunActionInWorldThread(getName(), event))
+    {
         return false;
+    }
 
     // "roll need [item]" and so on
     std::string const order = event.GetSource() == "roll" ? event.getParam() : "";
@@ -45,8 +51,12 @@ bool LootRollAction::Execute(Event event)
     std::optional<RollVote> orderedVote;
     for (auto const& [name, vote] :
          {std::pair{"need", NEED}, std::pair{"greed", GREED}, std::pair{"pass", PASS}, std::pair{"de", DISENCHANT}})
+    {
         if (order.starts_with(name))
+        {
             orderedVote = vote;
+        }
+    }
 
     std::vector<Roll const*> rolls = group->GetRolls();
     bool voted = false;
@@ -54,43 +64,65 @@ bool LootRollAction::Execute(Event event)
     {
         auto voteItr = roll->playerVote.find(bot->GetGUID());
         if (voteItr == roll->playerVote.end() || voteItr->second != NOT_EMITED_YET)
+        {
             continue;
+        }
 
         if (order.empty() ? MustWaitForPlayer(group, roll)
                           : !orderedItems.empty() && !orderedItems.contains(roll->itemid))
+        {
             continue;
+        }
 
         ObjectGuid guid = roll->itemGUID;
         uint32 itemId = roll->itemid;
         int32 randomProperty = 0;
         if (roll->itemRandomPropId)
+        {
             randomProperty = roll->itemRandomPropId;
+        }
         else if (roll->itemRandomSuffix)
+        {
             randomProperty = -((int)roll->itemRandomSuffix);
+        }
 
         RollVote vote = PASS;
         ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
         if (!proto)
+        {
             continue;
+        }
 
         std::string itemUsageParam;
         if (randomProperty != 0)
+        {
             itemUsageParam = std::to_string(itemId) + "," + std::to_string(randomProperty);
+        }
         else
+        {
             itemUsageParam = std::to_string(itemId);
+        }
 
         ItemUsage usage = AI_VALUE2(ItemUsage, "item usage", itemUsageParam);
 
-        // Armor Tokens are classed as MISC JUNK (Class 15, Subclass 0), luckily no other items I found have class bits and epic quality.
-        if (proto->Class == ITEM_CLASS_MISC && proto->SubClass == ITEM_SUBCLASS_JUNK && proto->Quality == ITEM_QUALITY_EPIC)
+        // Armor Tokens are classed as MISC JUNK (Class 15, Subclass 0), luckily no other items I found have class bits
+        // and epic quality.
+        if (proto->Class == ITEM_CLASS_MISC && proto->SubClass == ITEM_SUBCLASS_JUNK &&
+            proto->Quality == ITEM_QUALITY_EPIC)
         {
             if (CanBotUseToken(proto, bot))
-                vote = NEED; // Eligible for "Need"
+            {
+                vote = NEED;  // Eligible for "Need"
+            }
             else
-                vote = GREED; // Not eligible, so "Greed"
+            {
+                vote = GREED;  // Not eligible, so "Greed"
+            }
         }
         else if (usage == ITEM_USAGE_DISENCHANT)
+        {
             vote = sPlayerbotAIConfig.LootRollDisenchant ? DISENCHANT : GREED;
+        }
         else
         {
             switch (proto->Class)
@@ -100,54 +132,84 @@ bool LootRollAction::Execute(Event event)
                     if (usage == ITEM_USAGE_EQUIP || usage == ITEM_USAGE_REPLACE || usage == ITEM_USAGE_BAD_EQUIP)
                     {
                         if (!RollUniqueCheck(proto, bot))
+                        {
                             vote = NEED;
+                        }
                         else if (sPlayerbotAIConfig.LootRollDisenchant && CanBotDisenchant(proto, bot))
+                        {
                             vote = DISENCHANT;
+                        }
                         else
+                        {
                             vote = GREED;
+                        }
                     }
                     else if (usage != ITEM_USAGE_NONE)
+                    {
                         vote = GREED;
+                    }
                     break;
                 case ITEM_CLASS_RECIPE:
                     if (!sPlayerbotAIConfig.LootRollRecipe)
+                    {
                         vote = PASS;
+                    }
                     else if (usage == ITEM_USAGE_SKILL)
+                    {
                         vote = NEED;  // Bot can learn this recipe
+                    }
                     else if (proto->Bonding != BIND_WHEN_PICKED_UP)
+                    {
                         vote = GREED;  // BoE recipe bot can't learn - GREED for AH/trade
+                    }
                     break;
                 default:
                     if (StoreLootAction::IsLootAllowed(itemId, botAI))
+                    {
                         vote = CalculateRollVote(proto, usage);
+                    }
                     break;
             }
         }
         // As in cmangos: what does not fit in the bags would stay on the corpse, where nobody else may take it.
         if (ItemPosCountVec dest; (vote == NEED || vote == GREED) &&
                                   bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, itemId, 1) != EQUIP_ERR_OK)
+        {
             vote = PASS;
+        }
 
         if (vote == NEED)
         {
             if (sPlayerbotAIConfig.LootNeedRollLevel == 0)
+            {
                 vote = PASS;
+            }
             else if (sPlayerbotAIConfig.LootNeedRollLevel == 1)
+            {
                 vote = GREED;
+            }
         }
         else if (vote == GREED && !sPlayerbotAIConfig.LootGreedRollLevel)
+        {
             vote = PASS;
+        }
 
         // "keep need" and "keep greed"
         if (usage == ITEM_USAGE_FORCE_NEED || usage == ITEM_USAGE_FORCE_GREED)
+        {
             vote = usage == ITEM_USAGE_FORCE_NEED ? NEED : GREED;
+        }
 
         if (orderedVote)
+        {
             vote = *orderedVote;
+        }
 
         // A refused Need becomes Greed. A refused Disenchant follows LootGreedRollLevel.
         if (!roll->IsVoteAllowed(bot->GetGUID(), vote))
+        {
             vote = (vote == NEED || sPlayerbotAIConfig.LootGreedRollLevel) ? GREED : PASS;
+        }
 
         switch (group->GetLootMethod())
         {
@@ -211,15 +273,19 @@ bool CanBotUseToken(ItemTemplate const* proto, Player* bot)
 
     // Check if the bot's class is allowed to use the token
     if (proto->AllowableClass & botClassMask)
-        return true; // Bot's class is eligible to use this token
+    {
+        return true;  // Bot's class is eligible to use this token
+    }
 
-    return false; // Bot's class cannot use this token
+    return false;  // Bot's class cannot use this token
 }
 
 bool RollUniqueCheck(ItemTemplate const* proto, Player* bot)
 {
     if (proto->HasFlag(ITEM_FLAG_UNIQUE_EQUIPPABLE) || proto->MaxCount == 1)
+    {
         return (bot->GetItemCount(proto->ItemId, true) > 0);
+    }
 
     return false;
 }
@@ -243,8 +309,12 @@ bool RollAction::Execute(Event event)
 
     // From cmangos: for the open rolls of the group, all or only some items. "auto" = as the bot likes.
     for (char const* const order : {"need", "greed", "pass", "de", "auto"})
+    {
         if (link == order || link.starts_with(std::string(order) + " "))
+        {
             return botAI->DoSpecificAction("loot roll", Event("roll", link), true);
+        }
+    }
 
     // "roll 1 50" and "roll emote 1 50" (cmangos)
     std::istringstream words(link.starts_with("emote ") ? link.substr(6) : link);
@@ -254,21 +324,29 @@ bool RollAction::Execute(Event event)
     {
         constexpr uint32 MAX_ROLL = 10000;
         if (low <= high && high <= MAX_ROLL)
+        {
             bot->DoRandomRoll(low, high);
+        }
 
         return low <= high && high <= MAX_ROLL;
     }
 
     ItemIds itemIds = chat->parseItems(link);
     if (itemIds.empty())
+    {
         return false;
+    }
     uint32 itemId = *itemIds.begin();
     ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
     if (!proto)
+    {
         return false;
+    }
 
     if (RollUniqueCheck(proto, bot))
+    {
         return false;
+    }
 
     std::string itemUsageParam;
     itemUsageParam = std::to_string(itemId);
@@ -278,8 +356,10 @@ bool RollAction::Execute(Event event)
     {
         case ITEM_CLASS_WEAPON:
         case ITEM_CLASS_ARMOR:
-        if (usage == ITEM_USAGE_EQUIP || usage == ITEM_USAGE_REPLACE || usage == ITEM_USAGE_BAD_EQUIP)
-            bot->DoRandomRoll(1, 100);
+            if (usage == ITEM_USAGE_EQUIP || usage == ITEM_USAGE_REPLACE || usage == ITEM_USAGE_BAD_EQUIP)
+            {
+                bot->DoRandomRoll(1, 100);
+            }
     }
     return true;
 }

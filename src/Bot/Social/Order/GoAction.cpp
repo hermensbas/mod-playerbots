@@ -24,12 +24,20 @@ bool GoAction::GoToPlace(std::string const& how, std::string const& name)
     bool const isArea = how != "npc" && how != "mob" && how != "boss";
     std::vector<WorldPosition> places;
     if (isArea)
+    {
         for (uint32 const areaId : sTravelMgr.FindAreas(name))
+        {
             for (WorldPosition const& place : sTravelMgr.GetCreaturePlaces(areaId))
+            {
                 places.push_back(place);
+            }
+        }
+    }
 
     if (places.empty() && how != "zone")
+    {
         places = TravelMgr::GetPlacesOf(TravelMgr::FindCreatures(name));
+    }
 
     if (places.empty())
     {
@@ -38,8 +46,8 @@ bool GoAction::GoToPlace(std::string const& how, std::string const& name)
     }
 
     WorldPosition here(bot);
-    WorldPosition const place = *std::ranges::min_element(
-        places, {}, [&here](WorldPosition const& other) { return here.distance(other); });
+    WorldPosition const place =
+        *std::ranges::min_element(places, {}, [&here](WorldPosition const& other) { return here.distance(other); });
     // From cmangos: a bot that follows only tells the way.
     if (how == "how" || (how != "travel" && NewRpgHelpers::IsLed(botAI)))
     {
@@ -71,7 +79,9 @@ bool GoAction::Execute(Event event)
 {
     Player* master = GetMaster();
     if (!master)
+    {
         return false;
+    }
 
     std::string const param = event.getParam();
     if (param == "?")
@@ -87,9 +97,15 @@ bool GoAction::Execute(Event event)
     }
 
     if (std::size_t const space = param.find(' '); space != std::string::npos)
+    {
         for (char const* how : {"to", "zone", "npc", "mob", "boss", "travel", "how"})
+        {
             if (param.substr(0, space) == how)
+            {
                 return GoToPlace(how, Acore::String::Trim(param.substr(space)));
+            }
+        }
+    }
 
     GuidVector gos = ChatHelper::parseGameobjects(param);
     if (!gos.empty())
@@ -97,10 +113,11 @@ bool GoAction::Execute(Event event)
         for (ObjectGuid const guid : gos)
         {
             if (GameObject* go = botAI->GetGameObject(guid))
+            {
                 if (go->isSpawned())
                 {
                     if (ServerFacade::instance().IsDistanceGreaterThan(ServerFacade::instance().GetDistance2d(bot, go),
-                                                             sPlayerbotAIConfig.ReactDistance))
+                                                                       sPlayerbotAIConfig.ReactDistance))
                     {
                         botAI->TellError("It is too far away");
                         return false;
@@ -112,6 +129,7 @@ bool GoAction::Execute(Event event)
                     return MoveNear(bot->GetMapId(), go->GetPositionX(), go->GetPositionY(), go->GetPositionZ() + 0.5f,
                                     botAI->GetRange("follow"));
                 }
+            }
         }
         return false;
     }
@@ -124,6 +142,7 @@ bool GoAction::Execute(Event event)
     for (ObjectGuid const guid : units)
     {
         if (Unit* unit = botAI->GetUnit(guid))
+        {
             if (strstri(unit->GetName().c_str(), param.c_str()))
             {
                 std::ostringstream out;
@@ -132,13 +151,16 @@ bool GoAction::Execute(Event event)
                 return MoveNear(bot->GetMapId(), unit->GetPositionX(), unit->GetPositionY(),
                                 unit->GetPositionZ() + 0.5f, botAI->GetRange("follow"));
             }
+        }
     }
 
     if (param.find(";") != std::string::npos)
     {
         std::vector<std::string> const coords = split(param, ';');
         if (coords.size() < 2)
+        {
             return TellUsage();
+        }
 
         float const x = atof(coords[0].c_str());
         float const y = atof(coords[1].c_str());
@@ -186,16 +208,22 @@ bool GoAction::Execute(Event event)
         }
 
         if (bot->IsWithinLOS(x, y, z))
+        {
             return MoveNear(bot->GetMapId(), x, y, z, 0);
+        }
         else
+        {
             return MoveTo(bot->GetMapId(), x, y, z, false, false);
+        }
     }
 
     if (param.find(",") != std::string::npos)
     {
         std::vector<std::string> const coords = split(param, ',');
         if (coords.size() < 2)
+        {
             return TellUsage();
+        }
 
         float x = atof(coords[0].c_str());
         float y = atof(coords[1].c_str());
@@ -211,7 +239,7 @@ bool GoAction::Execute(Event event)
         bot->UpdateAllowedPositionZ(x, y, z);
 
         if (ServerFacade::instance().IsDistanceGreaterThan(ServerFacade::instance().GetDistance2d(bot, x, y),
-                                                 sPlayerbotAIConfig.ReactDistance))
+                                                           sPlayerbotAIConfig.ReactDistance))
         {
             botAI->TellMaster("It is too far away");
             return false;
@@ -244,7 +272,7 @@ bool GoAction::Execute(Event event)
     if (pos.isSet())
     {
         if (ServerFacade::instance().IsDistanceGreaterThan(ServerFacade::instance().GetDistance2d(bot, pos.x, pos.y),
-                                                 sPlayerbotAIConfig.ReactDistance))
+                                                           sPlayerbotAIConfig.ReactDistance))
         {
             botAI->TellError("It is too far away");
             return false;
@@ -261,7 +289,8 @@ bool GoAction::Execute(Event event)
 
 bool GoAction::TellUsage()
 {
-    botAI->TellMaster("Whisper 'go x,y', 'go [game object]', 'go unit' or 'go position' and I will go there. "
-                      "For a long way: 'go to <area or creature>', 'go how <name>'");
+    botAI->TellMaster(
+        "Whisper 'go x,y', 'go [game object]', 'go unit' or 'go position' and I will go there. "
+        "For a long way: 'go to <area or creature>', 'go how <name>'");
     return false;
 }

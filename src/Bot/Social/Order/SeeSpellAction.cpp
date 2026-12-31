@@ -32,17 +32,21 @@ bool SeeSpellAction::Execute(Event event)
 
     Player* master = botAI->GetMaster();
     if (!master)
+    {
         return false;
+    }
 
     // read RTSC packet data
-    p.rpos(0); // set read position to start
+    p.rpos(0);  // set read position to start
     p >> castCount >> spellId >> castFlags;
 
     // if (!botAI->HasStrategy("RTSC", botAI->GetState()))
     //     return false;
 
     if (spellId != RTSC_MOVE_SPELL)
+    {
         return false;
+    }
 
     // should not throw exception,just defensive measure to prevent any crashes when core function breaks.
     SpellCastTargets targets;
@@ -73,14 +77,20 @@ bool SeeSpellAction::Execute(Event event)
     if (nextAction.empty())
     {
         if (!inRange && selected)
+        {
             bot->SendPlaySpellVisual(6372);
+        }
         else if (inRange && !selected)
+        {
             bot->SendPlaySpellVisual(5036);
+        }
 
         SET_AI_VALUE(bool, "RTSC selected", inRange);
 
         if (selected)
+        {
             return MoveToSpell(spellPosition);
+        }
 
         return inRange;
     }
@@ -94,23 +104,29 @@ bool SeeSpellAction::Execute(Event event)
         if (nextAction.find("save selected ") != std::string::npos)
         {
             if (!selected)
+            {
                 return false;
+            }
 
             locationName = nextAction.substr(14);
         }
         else
+        {
             locationName = nextAction.substr(5);
+        }
 
         SetFormationOffset(spellPosition);
 
         SET_AI_VALUE2(WorldPosition, "RTSC saved location", locationName, spellPosition);
         PlayerbotRepository::instance().Save(botAI);
 
-        Creature* wpCreature =
-            bot->SummonCreature(15631, spellPosition.GetPositionX(), spellPosition.GetPositionY(), spellPosition.GetPositionZ(),
-                                spellPosition.GetOrientation(), TEMPSUMMON_TIMED_DESPAWN, 2000.0f);
+        Creature* wpCreature = bot->SummonCreature(15631, spellPosition.GetPositionX(), spellPosition.GetPositionY(),
+                                                   spellPosition.GetPositionZ(), spellPosition.GetOrientation(),
+                                                   TEMPSUMMON_TIMED_DESPAWN, 2000.0f);
         if (wpCreature)
+        {
             wpCreature->SetObjectScale(0.5f);
+        }
         RESET_AI_VALUE(std::string, "RTSC next spell action");
 
         return true;
@@ -122,26 +138,38 @@ bool SeeSpellAction::Execute(Event event)
 bool SeeSpellAction::MoveToSpell(WorldPosition& spellPosition, bool inFormation)
 {
     if (inFormation)
+    {
         SetFormationOffset(spellPosition);
+    }
 
     // The new place of a bot that stays or guards.
     for (char const* order : {"stay", "guard"})
+    {
         if (botAI->HasStrategy(order, botAI->GetState()))
-            AI_VALUE(PositionMap&, "position")[order].Set(spellPosition.GetPositionX(), spellPosition.GetPositionY(),
-                                                          spellPosition.GetPositionZ(), spellPosition.GetMapId());
+        {
+            AI_VALUE(PositionMap&, "position")
+            [order].Set(spellPosition.GetPositionX(), spellPosition.GetPositionY(), spellPosition.GetPositionZ(),
+                        spellPosition.GetMapId());
+        }
+    }
 
     if (bot->IsWithinLOS(spellPosition.GetPositionX(), spellPosition.GetPositionY(), spellPosition.GetPositionZ()))
-        return MoveNear(spellPosition.GetMapId(), spellPosition.GetPositionX(), spellPosition.GetPositionY(), spellPosition.GetPositionZ(), 0);
+    {
+        return MoveNear(spellPosition.GetMapId(), spellPosition.GetPositionX(), spellPosition.GetPositionY(),
+                        spellPosition.GetPositionZ(), 0);
+    }
 
-    return MoveTo(spellPosition.GetMapId(), spellPosition.GetPositionX(), spellPosition.GetPositionY(), spellPosition.GetPositionZ(), false,
-                  false);
+    return MoveTo(spellPosition.GetMapId(), spellPosition.GetPositionX(), spellPosition.GetPositionY(),
+                  spellPosition.GetPositionZ(), false, false);
 }
 
 void SeeSpellAction::SetFormationOffset(WorldPosition& spellPosition)
 {
     Player* master = botAI->GetMaster();
     if (!botAI->IsSafe(master))
+    {
         return;
+    }
 
     Formation* formation = AI_VALUE(Formation*, "formation");
 

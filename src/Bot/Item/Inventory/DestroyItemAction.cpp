@@ -25,7 +25,9 @@ std::vector<uint32> DistinctItemIds(std::vector<Item*> const& items)
     {
         uint32 const itemId = item->GetEntry();
         if (std::find(itemIds.begin(), itemIds.end(), itemId) == itemIds.end())
+        {
             itemIds.push_back(itemId);
+        }
     }
 
     return itemIds;
@@ -54,7 +56,9 @@ void DestroyItemAction::DestroyItem(FindItemVisitor* visitor)
     {
         // backstop: never drop an active quest item
         if (bot->HasQuestForItem(item->GetTemplate()->ItemId))
+        {
             continue;
+        }
 
         std::ostringstream out;
         out << chat->FormatItem(item->GetTemplate()) << " destroyed";
@@ -73,12 +77,16 @@ bool SmartDestroyItemAction::isUseful()
 bool SmartDestroyItemAction::Execute(Event event)
 {
     if (event.getParam() == "worthless")
+    {
         return DestroyWorthless();
+    }
 
     uint8 bagSpace = AI_VALUE(uint8, "bag space");
 
     if (bagSpace < BAG_SPACE_DESTROY_THRESHOLD)
+    {
         return false;
+    }
 
     // As in cmangos only grey items with a player as master ("self" too) or in the guild of a player.
     if (botAI->HasGameClientMaster() || botAI->IsInRealGuild())
@@ -111,7 +119,9 @@ bool SmartDestroyItemAction::Execute(Event event)
         std::reverse(items.begin(), items.end());
 
         if (DestroyUntilBagSpace(DistinctItemIds(items)))
+        {
             return true;
+        }
     }
 
     return false;
@@ -121,7 +131,9 @@ bool SmartDestroyItemAction::DestroyWorthless()
 {
     // What a player gave or took is for the player to throw away. As in cmangos also in the guild of a player.
     if (botAI->HasGameClientMaster() || botAI->IsInRealGuild() || sRandomPlayerbotMgr.IsFreeAlt(bot))
+    {
         return false;
+    }
 
     // Not the value "inventory items": a sale puts stacks together, and an older list can hold items that are gone.
     FindItemUsageVisitor usageVisitor(bot, ITEM_USAGE_NONE);
@@ -129,7 +141,9 @@ bool SmartDestroyItemAction::DestroyWorthless()
     std::vector<Item*> items = usageVisitor.GetResult();
     std::erase_if(items, [this](Item const* item) { return !IsWorthless(item->GetTemplate()); });
     if (items.empty())
+    {
         return false;
+    }
 
     std::vector<uint32> const itemIds = DistinctItemIds(items);
     LOG_DEBUG("playerbots", "[Bags] {} throws away {} worthless items", bot->GetName(), items.size());
@@ -145,11 +159,15 @@ bool SmartDestroyItemAction::DestroyWorthless()
 bool SmartDestroyItemAction::IsWorthless(ItemTemplate const* proto) const
 {
     if (proto->SellPrice || NewRpgHelpers::IsNeededForQuest(bot, proto))
+    {
         return false;
+    }
 
     // Of a quest item without a known quest nobody can tell what it is for.
     if (proto->Class == ITEM_CLASS_QUEST)
+    {
         return NewRpgHelpers::HasKnownQuest(proto->ItemId);
+    }
 
     // Mounts and pets have no price either, a charter collects signatures, and something can be in a box. More than two
     // stacks of what a spell needs count as useless too, but here all of it would go: soul shards.
@@ -165,13 +183,17 @@ bool SmartDestroyItemAction::DestroyUntilBagSpace(std::vector<uint32> const& ite
     {
         // With more of it than a quest needs, all of it counts as useless.
         if (!botAI->GetCurrentQuestsRequiringItemId(itemId).empty())
+        {
             continue;
+        }
 
         FindItemByIdVisitor visitor(itemId);
         DestroyItem(&visitor);
 
         if (AI_VALUE(uint8, "bag space") < BAG_SPACE_DESTROY_THRESHOLD)
+        {
             return true;
+        }
     }
 
     return false;

@@ -20,11 +20,13 @@ bool AutoSetGlyphAction::isUseful()
 bool AutoSetGlyphAction::Execute(Event /*event*/)
 {
     for (GlyphHelpers::WantedGlyph const& glyph : GlyphHelpers::GetMissing(botAI))
+    {
         if (Item* item = bot->GetItemByEntry(glyph.itemId); item && GlyphHelpers::Use(botAI, item, glyph.slot))
         {
             botAI->SetNextCheckDelay(6 * IN_MILLISECONDS);
             return true;
         }
+    }
 
     return false;
 }
@@ -34,7 +36,9 @@ bool GlyphAction::Execute(Event event)
     std::string const text = event.getParam();
     // From cmangos: "glyph wanted" and "glyph remove 2".
     if (text == "wanted")
+    {
         return TellWanted();
+    }
 
     if (text.starts_with("remove "))
     {
@@ -46,7 +50,9 @@ bool GlyphAction::Execute(Event event)
         }
 
         if (GlyphPropertiesEntry const* glyph = sGlyphPropertiesStore.LookupEntry(bot->GetGlyph(number - 1)))
+        {
             bot->RemoveAurasDueToSpell(glyph->SpellId);
+        }
 
         bot->SetGlyph(number - 1, 0, true);
         bot->SendTalentsInfoData(false);
@@ -83,8 +89,12 @@ bool GlyphAction::TellWanted()
 {
     std::string names;
     for (GlyphHelpers::WantedGlyph const& glyph : GlyphHelpers::GetMissing(botAI))
+    {
         if (ItemTemplate const* proto = sObjectMgr->GetItemTemplate(glyph.itemId))
+        {
             names += " " + chat->FormatItem(proto) + (bot->HasItemCount(glyph.itemId) ? " (in my bags)" : "");
+        }
+    }
 
     botAI->TellMaster(names.empty() ? "I need no glyph" : "I want:" + names);
     return true;
