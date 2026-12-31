@@ -563,7 +563,6 @@ They pay with their own money, and go to the place for it:
 |---|---|
 | `playerbots rndbot zones` | How many bots there are in each zone, of which side and level. The busiest zone is first |
 | `playerbots rndbot stats` | How many there are, what they do, which bots have a problem (no weapon, broken gear, full bags), how fast the server is, and what happened in the last 10 minutes. In the game the answer comes in your chat |
-| `playerbots rndbot nodes` | The [travel nodes](playerbots-travelnode-system.md) and their links as they are now: manual and generated, of each kind, and on each continent. Also how many places there are in the game, how many have a node, and how many a bot can get to. `nodes missing` lists the others, in the console |
 | `playerbots rndbot queststats` | Which quests the bots finish or give up. Needs `Playerbots.CollectDetailedQuestStats = 1`. `questdump` writes it to `playerbots_quest_stats.json` |
 | `playerbots rndbot reload` | Reads the settings again |
 | `playerbots rndbot update` | The manager looks at the bots now, not at its next turn |
@@ -581,7 +580,9 @@ They pay with their own money, and go to the place for it:
 | Command | What it does |
 |---|---|
 | `.playerbots ah stats` | How many auctions there are. Also `ah price [item]`, `ah update` and `ah clear`, see [the auction house](playerbots-ah-config.md#commands) |
-| `.playerbots travel addnode <name>` | A new travel node. Also `remnode`, `savenode` and `generatenode`, see [the travel nodes](playerbots-travelnode-system.md#commands) |
+| `.playerbots travel show` | Shows the [travel nodes](playerbots-travelnode-system.md#commands) and links of this zone as lights, for a minute. In a battleground: the ways of the bots. Also `show node` and `show link` |
+| `playerbots travel stats` | How many travel nodes and links there are now, how many places there are in the game, and how many of those a bot can get to. `travel missing` lists the others, in the console |
+| `.playerbots travel addnode <name>` | A new travel node. Also `remnode`, `savenode` and `generatenode` |
 | `playerbots pmon toggle` | Measures what costs time, see [measuring](advanced-measure-and-debug.md#what-costs-time) |
 
 ## 17. Debug: what does this bot do, and why?
@@ -616,8 +617,8 @@ Several at once: `nc +debug move,+debug spell`. All off: `nc -debug,-debug move,
 
 | Command | What it does |
 |---|---|
-| `.playerbots debug zone showpath=all` | Shows the travel nodes and links of this zone for a minute. Also `=node` and `=link` |
-| `.playerbots debug bg showpath=all` | In a battleground: shows the ways of the bots. Also `showpath=<number>`, `showcreature=<id>` and `showobject=<id>` |
+| `.playerbots travel show` | Shows the travel nodes and links of this zone for a minute, or in a battleground the ways of the bots |
+| `.playerbots debug bg showpath=<number>` | In a battleground: only this way. Also `showcreature=<id>` and `showobject=<id>` |
 
 **Only for game masters who work on the code:** `cdebug spell <id>`, `cdebug sound <id>` and `cdebug llm <text>` try a spell effect, a sound, or a question to the language model.
 

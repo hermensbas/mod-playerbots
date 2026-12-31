@@ -21,6 +21,18 @@ bool HandleTravelHelpCommand(ChatHandler* handler, char const* /*args*/)
     return true;
 }
 
+/// .playerbots travel stats: the same as "rndbot nodes"
+bool HandleTravelStatsCommand(ChatHandler* handler, char const* /*args*/)
+{
+    return PlayerbotCommands::HandleRandomBots(handler, "nodes");
+}
+
+/// .playerbots travel missing: the same as "rndbot nodes missing"
+bool HandleMissingTravelNodesCommand(ChatHandler* handler, char const* /*args*/)
+{
+    return PlayerbotCommands::HandleRandomBots(handler, "nodes missing");
+}
+
 /// The path search of the new links starts from the player. It takes a way through the air for a player who can fly,
 /// and finds nothing for a player on a transport.
 bool CanLinkTravelNodes(ChatHandler* handler, Player* player)
@@ -150,6 +162,9 @@ ChatCommandTable const& PlayerbotCommands::GetTravelTable()
 {
     static ChatCommandTable const table = {
         {"", HandleTravelHelpCommand, SEC_GAMEMASTER, Console::Yes},
+        {"show", PlayerbotCommands::HandleShowTravelNodes, SEC_GAMEMASTER, Console::No},
+        {"stats", HandleTravelStatsCommand, SEC_GAMEMASTER, Console::Yes},
+        {"missing", HandleMissingTravelNodesCommand, SEC_GAMEMASTER, Console::Yes},
         {"addnode", HandleAddTravelNodeCommand, SEC_GAMEMASTER, Console::No},
         {"remnode", HandleRemoveTravelNodeCommand, SEC_GAMEMASTER, Console::No},
         {"savenode", HandleSaveTravelNodesCommand, SEC_GAMEMASTER, Console::Yes},

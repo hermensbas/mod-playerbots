@@ -53,7 +53,7 @@ The folder gets two files, and a new run writes over them:
 |---|---|---|
 | `ADD A NODE` | One node solves it. The line below has the place | See below |
 | `two nodes` | The way is too long or too winding for one node | Look at the place in the game |
-| `node exists` | There is a node already, but the bots do not get there | Check its links with `.playerbots debug zone showpath=all` |
+| `node exists` | There is a node already, but the bots do not get there | Check its links with `.playerbots travel show` |
 | `creatures` | The small search arrives. The tool does not know the creatures on the way, and bots walk around them | Usually nothing |
 | `no way` | No search arrives, at any size. The goal is on a roof or in a closed room, or the bot was stuck | No node helps. The goal of the quest or the spot of the bot is wrong |
 
@@ -61,7 +61,7 @@ The folder gets two files, and a new run writes over them:
 
 1. Go to the place with the `.go xyz` line. Stand on the ground there, with flying off.
 2. `.playerbots travel addnode <name>`. Bots use it at once.
-3. Look at it with `.playerbots debug zone showpath=all`, and watch some bots go there.
+3. Look at it with `.playerbots travel show`, and watch some bots go there.
 4. Good: `.playerbots travel savenode`. Not good: `.playerbots travel remnode`.
 
 Add few nodes, and test each one. More is in [how bots find their way](../../wiki/playerbots-travelnode-system.md).

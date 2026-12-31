@@ -15,17 +15,19 @@ flowchart LR
 
 ## Commands
 
-For a game master, in the game. The last two also work in the console, without the dot.
+For a game master, in the game. `stats`, `missing`, `savenode` and `generatenode` also work in the console, without the dot.
 
 | Command | What it does |
 |---|---|
-| `.playerbots debug zone showpath=all` | Shows the nodes and links of this zone as lights, for a minute. Also `=node` and `=link` |
+| `.playerbots travel show` | Shows the nodes and links of this zone as lights, for a minute. Only one of them: `show node` or `show link`. In a battleground: the ways of the bots |
+| `.playerbots travel stats` | How many nodes and links there are now: manual and generated, of each kind, and on each continent. Also how many places of the game have a node |
+| `.playerbots travel missing` | The places without a node, or that no bot can get to. The list is in the console |
 | `.playerbots travel addnode <name>` | Makes a node where you stand. Bots use it at once |
 | `.playerbots travel remnode` | Removes the nearest one, up to 50 yards away. Not one with a flight, ship, lift or portal |
 | `.playerbots travel savenode` | Saves your changes. Without it they are gone after a restart. Your nodes are **manual**: nothing changes them any more |
 | `.playerbots travel generatenode` | At the next start: makes the **generated** nodes and all walking links new. Your own nodes stay. That start takes a few minutes longer. Make a [backup](installation-database-and-config.md#backups) first |
 
-`playerbots rndbot nodes` says how many nodes and links there are now: manual and generated, of each kind, and on each continent. More with [queries](advanced-queries.md#travel-nodes).
+The older `rndbot nodes` and `debug zone showpath=all` do the same as `travel stats` and `travel show`. More numbers with [queries](advanced-queries.md#travel-nodes).
 
 Whisper `nc +debug move` to a bot, and it tells you for each step how it goes.
 
@@ -127,7 +129,7 @@ No waiting at the dock: `Playerbots.TransportTeleportType = 2`.
 **Then add the node:**
 
 1. Stand there **on the ground**, for example at the junction in the cave, and type `.playerbots travel addnode my junction`.
-2. Look at it with `showpath=all`: are there links to both sides?
+2. Look at it with `.playerbots travel show`: are there links to both sides?
 3. Send a bot there: type `.gps` at the goal, and whisper a bot that stands outside `go <x>,<y>` with those numbers.
 4. Good? `savenode`. Not good? `remnode`.
 
@@ -139,7 +141,7 @@ Add only a few. One node solves it for all bots, and costs nothing. With many of
 
 They are in the folder [travelnodes](https://github.com/hermensbas/mod-playerbots/tree/master/travelnodes), in the one with the date:
 
-- `worldmap.svg`: all four continents, with the ships and portals between them. On the left are all numbers of `rndbot nodes`.
+- `worldmap.svg`: all four continents, with the ships and portals between them. On the left are all numbers of `travel stats`.
 - `dungeons/`, `raids/` and `battlegrounds/`: one picture for each of them.
 
 **Yellow** = generated, **red** = manual. **Green** = a way on foot, **orange** = a ship or a lift, **pink** = a portal or an entrance, **white, dashed** = the border of a zone.

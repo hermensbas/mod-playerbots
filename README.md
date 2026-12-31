@@ -470,7 +470,7 @@ broken gear the bot still goes to a vendor first.
 **6. Show the travel nodes** and the ways between them as lights, for a minute
 
 ```
-.playerbots debug zone showpath=all
+.playerbots travel show
 ```
 
 **7. How do all bots do?** Journeys, journeys without a way, bots that stand still
