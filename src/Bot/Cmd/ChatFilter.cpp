@@ -14,8 +14,12 @@
 #include "RtiTargetValue.h"
 #include <algorithm>
 #include <cctype>
+#include <iterator>
+#include <sstream>
 #include <string>
+#include <string_view>
 #include <unordered_map>
+#include <utility>
 
 static std::string ToLower(std::string const& str)
 {
@@ -124,76 +128,18 @@ public:
     std::string const Filter(std::string& message) override
     {
         Player* bot = botAI->GetBot();
-        std::string msgLower = ToLower(message);
-        if (msgLower[0] != '@')
+        // "@60" or "@10-20". Not "@group1-4", and not the minus of a command: "@60 nc -loot".
+        if (message.size() < 2 || message[0] != '@' || !std::isdigit(static_cast<unsigned char>(message[1])))
             return message;
 
-        if (msgLower.find("-") != std::string::npos)
-        {
-            uint32 fromLevel = atoi(message.substr(message.find("@") + 1, message.find("-")).c_str());
-            uint32 toLevel = atoi(message.substr(message.find("-") + 1, message.find(" ")).c_str());
-
-            if (bot->GetLevel() >= fromLevel && bot->GetLevel() <= toLevel)
-                return ChatFilter::Filter(message);
-
-            return message;
-        }
-
-        uint32 level = atoi(message.substr(message.find("@") + 1, message.find(" ")).c_str());
-        if (bot->GetLevel() == level)
+        std::string const levels = message.substr(1, message.find(' ') - 1);
+        size_t const dashPos = levels.find('-');
+        uint32 const fromLevel = atoi(levels.c_str());
+        uint32 const toLevel = dashPos == std::string::npos ? fromLevel : atoi(levels.substr(dashPos + 1).c_str());
+        if (bot->GetLevel() >= fromLevel && bot->GetLevel() <= toLevel)
             return ChatFilter::Filter(message);
 
         return message;
-    }
-};
-
-class CombatTypeChatFilter : public ChatFilter
-{
-public:
-    CombatTypeChatFilter(PlayerbotAI* botAI) : ChatFilter(botAI) {}
-
-    std::string const Filter(std::string& message) override
-    {
-        Player* bot = botAI->GetBot();
-        std::string msgLower = ToLower(message);
-
-        bool melee = msgLower.find("@melee") == 0;
-        bool ranged = msgLower.find("@ranged") == 0;
-
-        if (!melee && !ranged)
-            return message;
-
-        switch (bot->getClass())
-        {
-            case CLASS_WARRIOR:
-            case CLASS_PALADIN:
-            case CLASS_ROGUE:
-            case CLASS_DEATH_KNIGHT:
-                if (ranged)
-                    return "";
-                break;
-            case CLASS_HUNTER:
-            case CLASS_PRIEST:
-            case CLASS_MAGE:
-            case CLASS_WARLOCK:
-                if (melee)
-                    return "";
-                break;
-            case CLASS_DRUID:
-                if (ranged && PlayerbotAI::IsTank(bot))
-                    return "";
-                if (melee && !PlayerbotAI::IsTank(bot))
-                    return "";
-                break;
-            case CLASS_SHAMAN:
-                if (melee && PlayerbotAI::IsHeal(bot))
-                    return "";
-                if (ranged && !PlayerbotAI::IsHeal(bot))
-                    return "";
-                break;
-        }
-
-        return ChatFilter::Filter(message);
     }
 };
 
@@ -319,34 +265,24 @@ public:
             std::string pnum = message.substr(6, spacePos - 6);
             std::string actualMessage = message.substr(spacePos + 1);
 
-            std::set<uint32> targets;
-            std::istringstream ss(pnum);
-            std::string token;
-
-            while (std::getline(ss, token, ','))
-            {
-                size_t dashPos = token.find("-");
-                if (dashPos != std::string::npos)
-                {
-                    uint32 from = atoi(token.substr(0, dashPos).c_str());
-                    uint32 to = atoi(token.substr(dashPos + 1).c_str());
-                    if (from > to) std::swap(from, to);
-                    for (uint32 i = from; i <= to; ++i)
-                        targets.insert(i);
-                }
-                else
-                {
-                    uint32 index = atoi(token.c_str());
-                    targets.insert(index);
-                }
-            }
-
             if (!bot->GetGroup())
                 return message;
 
-            uint32 sg = bot->GetSubGroup() + 1;
-            if (targets.find(sg) != targets.end())
-                return actualMessage;
+            // As in cmangos: no list of all numbers between the two. Every player can write any number here.
+            int32 const subGroup = bot->GetSubGroup() + 1;
+            std::istringstream ss(pnum);
+            std::string token;
+            while (std::getline(ss, token, ','))
+            {
+                size_t const dashPos = token.find("-");
+                int32 from = atoi(token.c_str());
+                int32 to = dashPos == std::string::npos ? from : atoi(token.substr(dashPos + 1).c_str());
+                if (from > to)
+                    std::swap(from, to);
+
+                if (subGroup >= from && subGroup <= to)
+                    return actualMessage;
+            }
         }
 
         return message;
@@ -729,6 +665,8 @@ private:
             return !bot->GetMap()->Instanceable();
         if (lower == "random")
             return urand(0, 1);
+        if (lower.starts_with(TIER) && lower.size() > TIER.size())
+            return IsForTier(lower.substr(TIER.size()));
 
         static std::unordered_map<std::string, Races> const races = {
             {"human", RACE_HUMAN},       {"orc", RACE_ORC},       {"dwarf", RACE_DWARF},
@@ -737,6 +675,29 @@ private:
             {"draenei", RACE_DRAENEI}};
         auto const race = races.find(lower);
         return race != races.end() && bot->getRace() == race->second;
+    }
+
+    static constexpr std::string_view TIER = "tier";
+
+    // "7" or "7-8" (from cmangos): the average item level of its equipment is that of this raid equipment.
+    bool IsForTier(std::string const& tiers)
+    {
+        if (!std::isdigit(static_cast<unsigned char>(tiers[0])))
+            return false;
+
+        // From tier 1. Equipment between two of them belongs to none.
+        static constexpr std::pair<uint32, uint32> ITEM_LEVELS[] = {{61, 69},   {71, 76},   {77, 99},   {120, 132},
+                                                                    {133, 145}, {146, 154}, {200, 213}, {225, 232},
+                                                                    {233, 245}, {251, 277}};
+        uint32 const itemLevel = botAI->GetEquipGearScore(botAI->GetBot());
+        std::size_t const dash = tiers.find('-');
+        uint32 const from = atoi(tiers.c_str());
+        uint32 const to = dash == std::string::npos ? from : atoi(tiers.substr(dash + 1).c_str());
+        for (uint32 tier = std::max(from, 1u); tier <= std::min<uint32>(to, std::size(ITEM_LEVELS)); ++tier)
+            if (itemLevel >= ITEM_LEVELS[tier - 1].first && itemLevel <= ITEM_LEVELS[tier - 1].second)
+                return true;
+
+        return false;
     }
 
     bool IsForParameter(std::string const& name, std::string const& value)
@@ -796,8 +757,6 @@ CompositeChatFilter::CompositeChatFilter(PlayerbotAI* botAI) : ChatFilter(botAI)
     filters.push_back(new StrategyChatFilter(botAI));
     filters.push_back(new ClassChatFilter(botAI));
     filters.push_back(new RtiChatFilter(botAI));
-    filters.push_back(new CombatTypeChatFilter(botAI));
-    // Before the one for the level, which takes each other word with @ as the number 0.
     filters.push_back(new GuildChatFilter(botAI));
     filters.push_back(new StateChatFilter(botAI));
     filters.push_back(new LevelChatFilter(botAI));

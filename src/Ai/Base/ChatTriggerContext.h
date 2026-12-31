@@ -41,6 +41,7 @@ public:
         creators["mill"] = &ChatTriggerContext::mill;
         creators["prospect"] = &ChatTriggerContext::prospect;
         creators["unlock items"] = &ChatTriggerContext::unlock_items;
+        creators["lockpick"] = &ChatTriggerContext::lockpick;
         creators["unlock traded item"] = &ChatTriggerContext::unlock_traded_item;
         creators["quests"] = &ChatTriggerContext::quests;
         creators["stats"] = &ChatTriggerContext::stats;
@@ -60,7 +61,6 @@ public:
         creators["q"] = &ChatTriggerContext::q;
         creators["ll"] = &ChatTriggerContext::ll;
         creators["ss"] = &ChatTriggerContext::ss;
-        creators["loot all"] = &ChatTriggerContext::loot_all;
         creators["add all loot"] = &ChatTriggerContext::loot_all;
         creators["release"] = &ChatTriggerContext::release;
         creators["teleport"] = &ChatTriggerContext::teleport;
@@ -68,10 +68,8 @@ public:
         creators["repair"] = &ChatTriggerContext::repair;
         creators["emblems"] = &ChatTriggerContext::emblems;
         creators["u"] = &ChatTriggerContext::use;
-        creators["use"] = &ChatTriggerContext::use;
         creators["c"] = &ChatTriggerContext::item_count;
         creators["items"] = &ChatTriggerContext::item_count;
-        creators["inventory"] = &ChatTriggerContext::item_count;
         creators["inv"] = &ChatTriggerContext::item_count;
         creators["e"] = &ChatTriggerContext::equip;
         creators["equip"] = &ChatTriggerContext::equip;
@@ -110,7 +108,6 @@ public:
         creators["buff"] = &ChatTriggerContext::buff;
         creators["help"] = &ChatTriggerContext::help;
         creators["gb"] = &ChatTriggerContext::gb;
-        creators["gbank"] = &ChatTriggerContext::gb;
         creators["bank"] = &ChatTriggerContext::bank;
         creators["follow"] = &ChatTriggerContext::follow;
         creators["move from group"] = &ChatTriggerContext::move_from_group;
@@ -197,6 +194,7 @@ private:
     static Trigger* mill(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "mill"); }
     static Trigger* prospect(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "prospect"); }
     static Trigger* unlock_items(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "unlock items"); }
+    static Trigger* lockpick(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "lockpick"); }
     static Trigger* unlock_traded_item(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "unlock traded item"); }
     static Trigger* ra(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "ra"); }
     static Trigger* range(PlayerbotAI* botAI) { return new ChatCommandTrigger(botAI, "range"); }

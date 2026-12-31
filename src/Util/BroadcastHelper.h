@@ -46,10 +46,6 @@ public:
     };
 
     static uint8_t GetLocale();
-    static bool BroadcastTest(
-        PlayerbotAI* botAI,
-        Player* bot
-    );
     static bool BroadcastToChannelWithGlobalChance(
         PlayerbotAI* botAI,
         std::string message,

@@ -121,17 +121,4 @@ public:
     bool Execute(Event event) override;
 };
 
-class NaxxChatShortcutAction : public Action
-{
-public:
-    NaxxChatShortcutAction(PlayerbotAI* botAI) : Action(botAI, "naxx chat shortcut") {}
-    virtual bool Execute(Event event);
-};
-
-class BwlChatShortcutAction : public Action
-{
-public:
-    BwlChatShortcutAction(PlayerbotAI* botAI) : Action(botAI, "bwl chat shortcut") {}
-    virtual bool Execute(Event event);
-};
 #endif

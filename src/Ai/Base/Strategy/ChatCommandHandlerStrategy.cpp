@@ -7,21 +7,6 @@
 #include "ChatCommandHandlerStrategy.h"
 #include "Playerbots.h"
 
-class ChatCommandActionNodeFactoryInternal : public NamedObjectFactory<ActionNode>
-{
-public:
-    ChatCommandActionNodeFactoryInternal() { creators["tank attack chat shortcut"] = &tank_attack_chat_shortcut; }
-
-private:
-    static ActionNode* tank_attack_chat_shortcut(PlayerbotAI* /*botAI*/)
-    {
-        return new ActionNode("tank attack chat shortcut",
-                              /*P*/ {},
-                              /*A*/ {},
-                              /*C*/ { NextAction("attack my target", 100.0f) });
-    }
-};
-
 // Commands where trigger name =/= action name.
 void ChatCommandHandlerStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
@@ -86,8 +71,6 @@ void ChatCommandHandlerStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
     triggers.push_back(new TriggerNode("pull rti", { NextAction("pull rti target", relevance) }));
     triggers.push_back(new TriggerNode("ready", { NextAction("ready check", relevance) }));
     triggers.push_back(new TriggerNode("rebuff", { NextAction("force rebuff", relevance) }));
-    triggers.push_back(new TriggerNode("naxx", {NextAction("naxx chat shortcut", relevance) }));
-    triggers.push_back(new TriggerNode("bwl", { NextAction("bwl chat shortcut", relevance) }));
     triggers.push_back(new TriggerNode("dps", { NextAction("tell estimated dps", relevance) }));
     triggers.push_back(new TriggerNode("disperse", { NextAction("disperse set", relevance) }));
     triggers.push_back(new TriggerNode("qi", { NextAction("query item usage", relevance) }));
@@ -102,8 +85,6 @@ void ChatCommandHandlerStrategy::InitReactionTriggers(std::vector<TriggerNode*>&
 // Commands where trigger name == action name.
 ChatCommandHandlerStrategy::ChatCommandHandlerStrategy(PlayerbotAI* botAI) : PassThroughStrategy(botAI)
 {
-    actionNodeFactories.Add(new ChatCommandActionNodeFactoryInternal());
-
     supported.push_back("quests");
     supported.push_back("stats");
     supported.push_back("leave");
@@ -212,6 +193,7 @@ ChatCommandHandlerStrategy::ChatCommandHandlerStrategy(PlayerbotAI* botAI) : Pas
     supported.push_back("mill");
     supported.push_back("prospect");
     supported.push_back("unlock items");
+    supported.push_back("lockpick");
     supported.push_back("unlock traded item");
     supported.push_back("wipe");
     supported.push_back("tame");

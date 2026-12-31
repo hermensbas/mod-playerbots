@@ -16,7 +16,9 @@
 #include "Playerbots.h"
 #include "SpellInfo.h"
 #include "World.h"
+#include <algorithm>
 #include <array>
+#include <cstdlib>
 #include <regex>
 #include <sstream>
 
@@ -122,6 +124,7 @@ ChatHelper::ChatHelper(PlayerbotAI* botAI) : PlayerbotAIAware(botAI)
     skills["mining"] = SKILL_MINING;
     skills["skinning"] = SKILL_SKINNING;
     skills["jewelcrafting"] = SKILL_JEWELCRAFTING;
+    skills["inscription"] = SKILL_INSCRIPTION;
 
     chats["party"] = CHAT_MSG_PARTY;
     chats["p"] = CHAT_MSG_PARTY;
@@ -259,12 +262,12 @@ uint32 ChatHelper::parseMoney(std::string const text)
 {
     // if user specified money in ##g##s##c format
     std::string acum = "";
-    uint32 copper = 0;
+    uint64 copper = 0;
     for (size_t i = 0; i < text.length(); i++)
     {
         if (text[i] == 'g')
         {
-            copper += (atol(acum.c_str()) * 100 * 100);
+            copper += (std::strtoull(acum.c_str(), nullptr, 10) * 100 * 100);
             acum = "";
         }
         else if (text[i] == 'c')
@@ -287,7 +290,7 @@ uint32 ChatHelper::parseMoney(std::string const text)
             break;
         }
     }
-    return copper;
+    return uint32(std::min<uint64>(copper, MAX_MONEY_AMOUNT));
 }
 
 ItemIds ChatHelper::parseItems(std::string const text)
@@ -400,31 +403,6 @@ std::string const ChatHelper::FormatWorldobject(WorldObject* wo)
     out << (wo->ToGameObject() ? ((GameObject*)wo)->GetNameForLocaleIdx(sWorld->GetDefaultDbcLocale())
                                : wo->GetNameForLocaleIdx(sWorld->GetDefaultDbcLocale()))
         << "]|h|r";
-    return out.str();
-}
-
-std::string const ChatHelper::FormatWorldEntry(int32 entry)
-{
-    CreatureTemplate const* cInfo = nullptr;
-    GameObjectTemplate const* gInfo = nullptr;
-
-    if (entry > 0)
-        cInfo = sObjectMgr->GetCreatureTemplate(entry);
-    else
-        gInfo = sObjectMgr->GetGameObjectTemplate(entry * -1);
-
-    std::ostringstream out;
-    out << "|cFFFFFF00|Hentry:" << abs(entry) << ":"
-        << "|h[";
-
-    if (entry < 0 && gInfo)
-        out << gInfo->name;
-    else if (entry > 0 && cInfo)
-        out << cInfo->Name;
-    else
-        out << "unknown";
-
-    out << "]|h|r";
     return out.str();
 }
 
@@ -832,7 +810,9 @@ std::string const ChatHelper::FormatSkill(uint32 skill)
             return i->first;
     }
 
-    return "";
+    // Weapons, riding and so on
+    SkillLineEntry const* entry = sSkillLineStore.LookupEntry(skill);
+    return entry ? entry->name[LOCALE_enUS] : "";
 }
 
 std::string const ChatHelper::FormatBoolean(bool flag) { return flag ? "|cff00ff00ON|r" : "|cffffff00OFF|r"; }

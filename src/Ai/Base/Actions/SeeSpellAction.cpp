@@ -14,22 +14,6 @@
 #include "RTSCValues.h"
 #include "RtscAction.h"
 
-Creature* SeeSpellAction::CreateWps(Player* wpOwner, float x, float y, float z, float o, uint32 entry, Creature* /*lastWp*/,
-                                    bool important)
-{
-    float dist = wpOwner->GetDistance(x, y, z);
-    float delay = IN_MILLISECONDS * dist / wpOwner->GetSpeed(MOVE_RUN) + sPlayerbotAIConfig.ReactDelay;
-
-    if (!important)
-        delay *= 0.25;
-
-    Creature* wpCreature = wpOwner->SummonCreature(entry, x, y, z - 1, o, TEMPSUMMON_TIMED_DESPAWN, delay);
-    if (!important)
-        wpCreature->SetObjectScale(0.2f);
-
-    return wpCreature;
-}
-
 bool SeeSpellAction::Execute(Event event)
 {
     // RTSC packet data
@@ -65,9 +49,9 @@ bool SeeSpellAction::Execute(Event event)
     try
     {
         targets.Read(p, master);
-        if (!targets.GetDst())
+        if (!targets.GetDst() || !targets.GetDst()->_position.IsPositionValid())
         {
-            // do not dereference a null destination; ignore malformed RTSC packets instead of crashing
+            // No place, or one outside of the map: ignore malformed RTSC packets instead of crashing
             LOG_WARN("playerbots", "SeeSpellAction: (malformed) RTSC payload does not contain full targets data");
             return false;
         }
@@ -132,17 +116,6 @@ bool SeeSpellAction::Execute(Event event)
     }
 
     return false;
-}
-
-bool SeeSpellAction::SelectSpell(WorldPosition& spellPosition)
-{
-    if (spellPosition.distance(bot) <= 5 || AI_VALUE(bool, "RTSC selected"))
-    {
-        SET_AI_VALUE(bool, "RTSC selected", true);
-        bot->SendPlaySpellVisual(5036);
-    }
-
-    return true;
 }
 
 bool SeeSpellAction::MoveToSpell(WorldPosition& spellPosition, bool inFormation)

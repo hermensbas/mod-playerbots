@@ -276,7 +276,7 @@ bool GrindChatShortcutAction::Execute(Event /*event*/)
     return true;
 }
 
-bool TankAttackChatShortcutAction::Execute(Event /*event*/)
+bool TankAttackChatShortcutAction::Execute(Event event)
 {
     Player* master = GetMaster();
     if (!master)
@@ -292,8 +292,11 @@ bool TankAttackChatShortcutAction::Execute(Event /*event*/)
     ResetReturnPosition();
     ResetStayPosition();
 
-    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "attacking", "Attacking", {}));
+    // Here, and not as an action that follows: the reaction engine gets the commands first, and runs no such actions.
+    if (botAI->DoSpecificAction("attack my target", event, true))
+        botAI->TellMasterNoFacing(PlayerbotTextMgr::instance().GetBotTextOrDefault(
+            "attacking", "Attacking", {}));
+
     return true;
 }
 
@@ -311,32 +314,5 @@ bool MaxDpsChatShortcutAction::Execute(Event /*event*/)
     botAI->ChangeStrategy("-threat,-save mana,-cast time,+dps debuff,+boost", BOT_STATE_COMBAT);
     botAI->TellMaster("Max DPS!");
 
-    return true;
-}
-
-bool NaxxChatShortcutAction::Execute(Event /*event*/)
-{
-    Player* master = GetMaster();
-    if (!master)
-        return false;
-
-    botAI->Reset();
-    botAI->ChangeStrategy("+naxx", BOT_STATE_NON_COMBAT);
-    botAI->ChangeStrategy("+naxx", BOT_STATE_COMBAT);
-    botAI->TellMasterNoFacing("Add Naxx Strategies!");
-    // bot->Say("Add Naxx Strategies!", LANG_UNIVERSAL);
-    return true;
-}
-
-bool BwlChatShortcutAction::Execute(Event /*event*/)
-{
-    Player* master = GetMaster();
-    if (!master)
-        return false;
-
-    botAI->Reset();
-    botAI->ChangeStrategy("+bwl", BOT_STATE_NON_COMBAT);
-    botAI->ChangeStrategy("+bwl", BOT_STATE_COMBAT);
-    botAI->TellMasterNoFacing("Add Bwl Strategies!");
     return true;
 }
