@@ -24,11 +24,12 @@
 #include "Playerbots.h"
 #include "RandomPlayerbotMgr.h"
 #include "SharedDefines.h"
+#include "StringConvert.h"
 #include "WorldSession.h"
 #include <algorithm>
-#include <cstdio>
 #include <cstring>
 #include <string>
+#include <string_view>
 #include <unordered_set>
 #include <vector>
 
@@ -189,7 +190,7 @@ std::string const PlayerbotHolder::ProcessBotCommand(std::string const cmd, Obje
                 return "Initialization already in progress, please wait.";
             }
 
-            int gs;
+            constexpr std::string_view INIT = "init=";
             if (cmd == "init=white" || cmd == "init=common")
             {
                 PlayerbotFactory factory(bot, master->GetLevel(), ITEM_QUALITY_NORMAL);
@@ -232,11 +233,16 @@ std::string const PlayerbotHolder::ProcessBotCommand(std::string const cmd, Obje
                 return "ok, gear score limit: " + std::to_string(mixedGearScore / PlayerbotAI::GetItemScoreMultiplier(ItemQualities(ITEM_QUALITY_EPIC))) +
                        "(for epic)";
             }
-            else if (cmd.starts_with("init=") && sscanf(cmd.c_str(), "init=%d", &gs) != -1)
+            else if (cmd.starts_with(INIT))
             {
-                PlayerbotFactory factory(bot, master->GetLevel(), ITEM_QUALITY_LEGENDARY, gs);
+                Optional<uint32> const gs = Acore::StringTo<uint32>(std::string_view(cmd).substr(INIT.size()));
+                if (!gs)
+                    return "ERROR: use init=auto, white, green, blue, epic, legendary or a number";
+
+                PlayerbotFactory factory(bot, master->GetLevel(), ITEM_QUALITY_LEGENDARY, *gs);
                 factory.Randomize(false);
-                return "ok, gear score limit: " + std::to_string(gs / PlayerbotAI::GetItemScoreMultiplier(ItemQualities(ITEM_QUALITY_EPIC))) + "(for epic)";
+                float const perItemLevel = PlayerbotAI::GetItemScoreMultiplier(ITEM_QUALITY_EPIC);
+                return "ok, gear score limit: " + std::to_string(*gs / perItemLevel) + "(for epic)";
             }
         }
 
@@ -330,7 +336,7 @@ std::vector<std::string> PlayerbotHolder::HandlePlayerbotCommand(char const* arg
 
     if (!*args)
     {
-        messages.push_back("usage: list/reload/tweak/self or add/addaccount/init/remove PLAYERNAME\n");
+        messages.push_back("usage: list/reload/self or add/addaccount/init/remove PLAYERNAME\n");
         messages.push_back("usage: addclass CLASSNAME [male|female|0|1]");
         return messages;
     }
@@ -341,7 +347,7 @@ std::vector<std::string> PlayerbotHolder::HandlePlayerbotCommand(char const* arg
 
     if (!cmd)
     {
-        messages.push_back("usage: list/reload/tweak/self or add/init/remove PLAYERNAME or addclass CLASSNAME [male|female]");
+        messages.push_back("usage: list/reload/self or add/init/remove PLAYERNAME or addclass CLASSNAME [male|female]");
         return messages;
     }
 
@@ -428,23 +434,24 @@ std::vector<std::string> PlayerbotHolder::HandlePlayerbotCommand(char const* arg
                 return messages;
             }
         }
-        int32 gs;
-        if (sscanf(cmd, "initself=%d", &gs) != -1)
+
+        if (!master->CanBeGameMaster())
         {
-            if (master->CanBeGameMaster())
-            {
-                // OnBotLogin(master);
-                PlayerbotFactory factory(master, master->GetLevel(), ITEM_QUALITY_LEGENDARY, gs);
-                factory.Randomize(false);
-                messages.push_back("initself ok, gs = " + std::to_string(gs));
-                return messages;
-            }
-            else
-            {
-                messages.push_back("ERROR: Only GM can use this command.");
-                return messages;
-            }
+            messages.push_back("ERROR: Only GM can use this command.");
+            return messages;
         }
+
+        Optional<uint32> const gs = Acore::StringTo<uint32>(cmd + strlen("initself="));
+        if (!gs)
+        {
+            messages.push_back("ERROR: use initself=uncommon, rare, epic, legendary or a number");
+            return messages;
+        }
+
+        PlayerbotFactory factory(master, master->GetLevel(), ITEM_QUALITY_LEGENDARY, *gs);
+        factory.Randomize(false);
+        messages.push_back("initself ok, gs = " + std::to_string(*gs));
+        return messages;
     }
 
     if (!strcmp(cmd, "list"))
@@ -467,16 +474,6 @@ std::vector<std::string> PlayerbotHolder::HandlePlayerbotCommand(char const* arg
             messages.push_back("ERROR: Only GM can use this command.");
             return messages;
         }
-    }
-
-    if (!strcmp(cmd, "tweak"))
-    {
-        sPlayerbotAIConfig.TweakValue = sPlayerbotAIConfig.TweakValue++;
-        if (sPlayerbotAIConfig.TweakValue > 2)
-            sPlayerbotAIConfig.TweakValue = 0;
-
-        messages.push_back("Set tweakvalue to " + std::to_string(sPlayerbotAIConfig.TweakValue));
-        return messages;
     }
 
     if (!strcmp(cmd, "self"))
@@ -882,7 +879,7 @@ std::string const PlayerbotHolder::LookupBots(Player*)
     messages.push_back("|TInterface\\icons\\INV_staff_30.png:25:25:0:-1|t Warlock");
     messages.push_back("|TInterface\\icons\\Ability_Druid_Maul.png:25:25:0:-1|t Druid");
     messages.push_back("DK");
-    messages.push_back("(Usage: .bot lookup CLASS)");
+    messages.push_back("(Usage: .playerbots bot addclass CLASS)");
     std::string ret_msg;
     for (std::string msg : messages)
     {

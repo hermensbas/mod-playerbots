@@ -23,10 +23,11 @@ namespace
 {
 // Visual constants for showpath markers.
 //   nodes → 15631, a thin cone of light (15897 is the same, but thick)
-//   links → 2334, an invisible creature with the ground effect of a
-//           spell (Slow), as the debug commands of cmangos show them
+//   links → 14443, an invisible creature with the ground effect of a
+//           spell (Slow), as the debug commands of cmangos show them.
+//           Not 2334 as there: a game master sees that one as a man
 constexpr uint32 SHOWPATH_NODE_CREATURE = 15631;
-constexpr uint32 SHOWPATH_PATH_CREATURE = 2334;
+constexpr uint32 SHOWPATH_PATH_CREATURE = 14443;
 constexpr uint32 SHOWPATH_PATH_EFFECT = 246;
 constexpr uint32 SHOWPATH_DESPAWN_MS = 60000;
 constexpr float SHOWPATH_PATH_STEP = 10.0f;

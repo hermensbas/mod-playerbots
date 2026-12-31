@@ -164,13 +164,12 @@ bool RandomPlayerbotMgr::HandlePlayerbotConsoleCommand(ChatHandler* handler, cha
     handlers["revive"] = &RandomPlayerbotMgr::Revive;
     handlers["grind"] = &RandomPlayerbotMgr::RandomTeleport;
 
-    for (std::map<std::string, ConsoleCommandHandler>::iterator j = handlers.begin(); j != handlers.end(); ++j)
+    // The first word is the command, the rest the name.
+    std::size_t const space = cmd.find(' ');
+    std::string const word = cmd.substr(0, space);
+    if (auto const j = handlers.find(word); j != handlers.end())
     {
-        std::string const prefix = j->first;
-        if (cmd.find(prefix) != 0)
-            continue;
-
-        std::string const name = cmd.size() > prefix.size() + 1 ? cmd.substr(1 + prefix.size()) : "%";
+        std::string const name = space != std::string::npos && space + 1 < cmd.size() ? cmd.substr(space + 1) : "%";
 
         // As in cmangos: the bots that are online, and the beginning of the name is enough.
         std::vector<uint32> botIds;
@@ -194,14 +193,16 @@ bool RandomPlayerbotMgr::HandlePlayerbotConsoleCommand(ChatHandler* handler, cha
             if (!bot)
                 continue;
 
-            LOG_INFO("playerbots", "[{}/{}] Processing command {} for bot {}", processed++, botIds.size(), cmd.c_str(),
-                     bot->GetName().c_str());
+            // Not inside the log line: that only counts when the log shows it.
+            ++processed;
+            LOG_INFO("playerbots", "[{}/{}] Processing command {} for bot {}", processed, botIds.size(), cmd,
+                     bot->GetName());
 
             ConsoleCommandHandler const action = j->second;
             (sRandomPlayerbotMgr.*action)(bot);
         }
 
-        handler->PSendSysMessage("{}: {} bots", prefix, processed);
+        handler->PSendSysMessage("{}: {} bots", word, processed);
         return true;
     }
 

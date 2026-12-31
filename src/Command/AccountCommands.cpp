@@ -9,6 +9,7 @@
 #include "Common.h"
 #include "DatabaseEnv.h"
 #include "Define.h"
+#include "GameTime.h"
 #include "PlayerbotCommandHelp.h"
 #include "PlayerbotCommands.h"
 #include "PlayerbotMgr.h"
@@ -20,11 +21,46 @@
 #include <iomanip>
 #include <openssl/sha.h>
 #include <string>
+#include <unordered_map>
 
 using namespace Acore::ChatCommands;
 
 namespace
 {
+// With the key of an account a player gets its characters. So nobody may try keys until one fits.
+constexpr std::size_t MIN_KEY_LENGTH = 8;
+constexpr uint32 MAX_WRONG_KEYS = 5;
+constexpr Minutes WRONG_KEYS_PAUSE = 10min;
+
+struct WrongKeys
+{
+    uint32 count = 0;
+    Seconds last = 0s;
+};
+
+// By the account that tries.
+std::unordered_map<uint32, WrongKeys> wrongKeys;
+
+bool IsPausedForWrongKeys(uint32 accountId)
+{
+    auto const itr = wrongKeys.find(accountId);
+    if (itr == wrongKeys.end())
+        return false;
+
+    if (GameTime::GetGameTime() - itr->second.last < WRONG_KEYS_PAUSE)
+        return itr->second.count >= MAX_WRONG_KEYS;
+
+    wrongKeys.erase(itr);
+    return false;
+}
+
+void CountWrongKey(uint32 accountId)
+{
+    WrongKeys& wrong = wrongKeys[accountId];
+    ++wrong.count;
+    wrong.last = GameTime::GetGameTime();
+}
+
 bool HandleAccountHelpCommand(ChatHandler* handler, char const* /*args*/)
 {
     PlayerbotCommandHelp::Send(handler, "account", "use another account of yours", PlayerbotCommandHelp::ACCOUNT);
@@ -151,6 +187,12 @@ void PlayerbotMgr::HandleSetSecurityKeyCommand(Player* player, std::string const
         return;
     }
 
+    if (key.size() < MIN_KEY_LENGTH)
+    {
+        ChatHandler(player->GetSession()).PSendSysMessage("The key needs at least {} characters.", MIN_KEY_LENGTH);
+        return;
+    }
+
     uint32 accountId = player->GetSession()->GetAccountId();
 
     // Hash the security key using SHA-256
@@ -173,6 +215,14 @@ void PlayerbotMgr::HandleSetSecurityKeyCommand(Player* player, std::string const
 
 void PlayerbotMgr::HandleLinkAccountCommand(Player* player, std::string const& accountName, std::string const& key)
 {
+    uint32 const accountId = player->GetSession()->GetAccountId();
+    if (IsPausedForWrongKeys(accountId))
+    {
+        ChatHandler(player->GetSession()).PSendSysMessage("Too many wrong keys. Try it again in {} minutes.",
+                                                          WRONG_KEYS_PAUSE.count());
+        return;
+    }
+
     uint32 const linkedAccountId = AccountMgr::GetId(accountName);
     if (!linkedAccountId)
     {
@@ -185,6 +235,7 @@ void PlayerbotMgr::HandleLinkAccountCommand(Player* player, std::string const& a
     PreparedQueryResult keyResult = PlayerbotsDatabase.Query(keyStmt);
     if (!keyResult)
     {
+        CountWrongKey(accountId);
         ChatHandler(player->GetSession()).PSendSysMessage("Invalid security key.");
         return;
     }
@@ -202,11 +253,13 @@ void PlayerbotMgr::HandleLinkAccountCommand(Player* player, std::string const& a
     std::string storedKey = keyResult->Fetch()->Get<std::string>();
     if (hashedKey.str() != storedKey)
     {
+        CountWrongKey(accountId);
         ChatHandler(player->GetSession()).PSendSysMessage("Invalid security key.");
         return;
     }
 
-    uint32 accountId = player->GetSession()->GetAccountId();
+    wrongKeys.erase(accountId);
+
     PlayerbotsDatabasePreparedStatement* linkStmt =
         PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_INS_ACCOUNT_LINK);
     linkStmt->SetData(0, accountId);

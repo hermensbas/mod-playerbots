@@ -101,7 +101,7 @@ inline constexpr Line PERF_MON[] = {
 };
 
 inline constexpr Line ACCOUNT[] = {
-    {"setKey", "<key>", "First, on the other account: choose a key", false},
+    {"setKey", "<key>", "First, on the other account: choose a key, one word of at least 8 characters", false},
     {"link", "<account> <key>", "Then on your account: link the other one", false},
     {"linkedAccounts", "", "Shows your links", false},
     {"unlink", "<account>", "Ends the link", false},
