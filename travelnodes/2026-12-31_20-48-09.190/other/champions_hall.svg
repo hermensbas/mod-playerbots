@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="background: #202024" width="3600" height="1650" viewBox="-1900 -100 4800 2200">
+<title>Champions' Hall</title>
+<style>
+svg { font-family: sans-serif }
+path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke }
+text { fill: #ebebeb; stroke: #202024; stroke-opacity: 0.7; stroke-width: 0.2em; paint-order: stroke }
+.name { text-anchor: middle }
+.border { stroke: #ffffff; stroke-width: 1.5; stroke-dasharray: 7 5 }
+.walk { stroke: #00ff00; stroke-width: 1.3 }
+.long { stroke-width: 2.5 }
+.long:hover { stroke-width: 7 }
+.portal { stroke: #ff6eff; stroke-width: 13 }
+.ride { stroke: #ff9600; stroke-width: 10 }
+.inside { stroke: #202024; stroke-width: 7 }
+.generated { stroke: #ffe100; stroke-width: 5 }
+.manual { stroke: #ff3c3c; stroke-width: 5 }
+</style>
+<rect x="0" y="0" width="2800" height="2000" rx="66" fill="#000000"/>
+<image x="0.0" y="220.0" width="2800.0" height="1780.0" preserveAspectRatio="none" href="data:image/webp;base64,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"/>
+<text x="1400" y="143" font-size="121" class="name">Champions' Hall</text>
+<text x="1400" y="205" font-size="55" class="name">Stormwind City: 2 nodes, 2 links on foot</text>
+<path class="walk" d="M1535.5 1154.8l-241.5-15.5-16.9-72.9 228.9 0"/>
+<path class="walk" d="M1506 1066.4l-241.5 16.9 54.8 68.4 167.7-4.6 48.5 7.7"/>
+<path class="portal" d="M1506 1066.4h0"/>
+<path class="ride" d=""/>
+<path class="inside" d="M1506 1066.4h0"/>
+<path class="generated" d="M1506 1066.4h0"><title>Alliance PVP Barracks exit</title></path>
+<path class="manual" d="M1535.5 1154.8h0"><title>Alliance PVP Barracks</title></path>
+<g transform="translate(-1800 0)">
+<text x="0" y="50" font-size="50" font-weight="bold">Travel nodes</text>
+<text x="0" y="122" font-size="50" >Total</text>
+<text x="1700" y="122" font-size="50" text-anchor="end">2</text>
+<text x="0" y="195" font-size="50" >Of these, generated</text>
+<text x="1700" y="195" font-size="50" text-anchor="end">1</text>
+<text x="0" y="268" font-size="50" >Of these, manual</text>
+<text x="1700" y="268" font-size="50" text-anchor="end">1</text>
+<text x="0" y="412" font-size="50" font-weight="bold">Links</text>
+<text x="0" y="485" font-size="50" >On foot</text>
+<text x="1700" y="485" font-size="50" text-anchor="end">2</text>
+<text x="0" y="558" font-size="50" >Flight routes</text>
+<text x="1700" y="558" font-size="50" text-anchor="end">0</text>
+<text x="0" y="630" font-size="50" >Lifts, trams, ships and zeppelins</text>
+<text x="1700" y="630" font-size="50" text-anchor="end">0</text>
+<text x="0" y="702" font-size="50" >Entrances and exits, such as dungeons and the Dark Portal</text>
+<text x="1700" y="702" font-size="50" text-anchor="end">1</text>
+<text x="0" y="775" font-size="50" >Portals that you click</text>
+<text x="1700" y="775" font-size="50" text-anchor="end">0</text>
+<text x="0" y="848" font-size="50" >Total</text>
+<text x="1700" y="848" font-size="50" text-anchor="end">3</text>
+<text x="0" y="992" font-size="50" font-weight="bold">In this picture</text>
+<line x1="30" x2="30" y1="1048" y2="1048" stroke="#ffe100" stroke-width="35" stroke-linecap="round"/>
+<text x="85" y="1065" font-size="50" >1 generated</text>
+<line x1="30" x2="30" y1="1120" y2="1120" stroke="#ff3c3c" stroke-width="35" stroke-linecap="round"/>
+<text x="85" y="1138" font-size="50" >1 manual</text>
+<line x1="30" x2="30" y1="1192" y2="1192" stroke="#ff6eff" stroke-width="35" stroke-linecap="round"/>
+<text x="85" y="1210" font-size="50" >1 at a portal or entrance</text>
+<line x1="5" x2="55" y1="1265" y2="1265" stroke="#00ff00" stroke-width="10" stroke-linecap="round"/>
+<text x="85" y="1282" font-size="50" >2 links on foot</text>
+</g>
+<script><![CDATA[
+const svg = document.documentElement, view = svg.viewBox.baseVal;
+let last = null;
+svg.setAttribute('width', '100%');
+svg.setAttribute('height', '100%');
+// From a place on the screen to a place in the picture.
+const place = e => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+svg.addEventListener('wheel', e => {
+    e.preventDefault();
+    // The place under the mouse stays where it is.
+    const at = place(e), zoom = Math.exp(e.deltaY / 500);
+    view.x = at.x - (at.x - view.x) * zoom;
+    view.y = at.y - (at.y - view.y) * zoom;
+    view.width *= zoom;
+    view.height *= zoom;
+}, {passive: false});
+svg.addEventListener('pointerdown', e => { last = place(e); });
+svg.addEventListener('pointerup', () => { last = null; });
+svg.addEventListener('pointermove', e => {
+    if (!last || !e.buttons)
+        return;
+    const now = place(e);
+    view.x += last.x - now.x;
+    view.y += last.y - now.y;
+});
+]]></script>
+</svg>
