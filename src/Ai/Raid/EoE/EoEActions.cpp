@@ -345,7 +345,7 @@ bool EoEDrakeAttackAction::Execute(Event /*event*/)
     if (botIndex == -1)
         return false;
 
-    if (botIndex > numHealers)
+    if (botIndex >= numHealers)
     {
         return DrakeDpsAction(boss);
     }

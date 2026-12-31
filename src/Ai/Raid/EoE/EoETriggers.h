@@ -54,11 +54,4 @@ public:
     uint8 static getPhase(Player* bot, Unit* boss);
 };
 
-class PowerSparkTrigger : public Trigger
-{
-public:
-    PowerSparkTrigger(PlayerbotAI* botAI) : Trigger(botAI, "power spark") {}
-    bool IsActive() override;
-};
-
 #endif

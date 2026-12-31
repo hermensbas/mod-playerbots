@@ -225,13 +225,6 @@ private:
     KelthuzadBossHelper helper;
 };
 
-class AnubrekhanChooseTargetAction : public AttackAction
-{
-public:
-    AnubrekhanChooseTargetAction(PlayerbotAI* botAI) : AttackAction(botAI, "anub'rekhan choose target") {}
-    bool Execute(Event event) override;
-};
-
 class AnubrekhanPositionAction : public RotateAroundTheCenterPointAction
 {
 public:

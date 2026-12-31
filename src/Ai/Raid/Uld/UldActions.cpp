@@ -6,9 +6,7 @@
 
 #include "UldActions.h"
 #include "AiObjectContext.h"
-#include "CombatStrategy.h"
 #include "DBCEnums.h"
-#include "FollowMasterStrategy.h"
 #include "GameObject.h"
 #include "Group.h"
 #include "LastMovementValue.h"
@@ -29,7 +27,6 @@
 #include <cmath>
 
 const std::string ADD_STRATEGY_CHAR = "+";
-const std::string REMOVE_STRATEGY_CHAR = "-";
 
 const std::vector<uint32> availableVehicles = {NPC_VEHICLE_CHOPPER, NPC_SALVAGED_DEMOLISHER,
                                                NPC_SALVAGED_DEMOLISHER_TURRET, NPC_SALVAGED_SIEGE_ENGINE,
@@ -1401,16 +1398,17 @@ bool KologarnCrunchArmorAction::Execute(Event /*event*/)
     return true;
 }
 
-bool AuriayaFallFromFloorAction::Execute(Event /*event*/)
+// A bot fell through the floor. Its player brings it back, unless they are elsewhere or fell too.
+static bool TeleportUpToMaster(Player* bot, Player* master)
 {
-    Player* master = botAI->GetMaster();
-
-    if (!master)
+    if (!master || !bot->IsInMap(master) || master->GetPositionZ() <= bot->GetPositionZ())
         return false;
 
     return bot->TeleportTo(bot->GetMapId(), master->GetPositionX(), master->GetPositionY(), master->GetPositionZ(),
                            master->GetOrientation());
 }
+
+bool AuriayaFallFromFloorAction::Execute(Event /*event*/) { return TeleportUpToMaster(bot, botAI->GetMaster()); }
 
 bool AuriayaFallFromFloorAction::isUseful()
 {
@@ -1813,17 +1811,11 @@ bool ThorimArenaPositioningAction::isUseful()
 
 bool ThorimArenaPositioningAction::Execute(Event /*event*/)
 {
-    FollowMasterStrategy followMasterStrategy(botAI);
-
     MoveTo(bot->GetMapId(), ULDUAR_THORIM_NEAR_ARENA_CENTER.GetPositionX(),
            ULDUAR_THORIM_NEAR_ARENA_CENTER.GetPositionY(), ULDUAR_THORIM_NEAR_ARENA_CENTER.GetPositionZ(), false, false,
            false, true, MovementPriority::MOVEMENT_COMBAT, true);
 
-    if (botAI->HasStrategy(followMasterStrategy.getName(), BotState::BOT_STATE_NON_COMBAT))
-    {
-        botAI->ChangeStrategy(REMOVE_STRATEGY_CHAR + followMasterStrategy.getName(), BotState::BOT_STATE_NON_COMBAT);
-    }
-
+    SET_AI_VALUE(uint32, "ulduar no follow", ULDUAR_BOSS_THORIM);
     return true;
 }
 
@@ -1835,9 +1827,8 @@ bool ThorimGauntletPositioningAction::isUseful()
 
 bool ThorimGauntletPositioningAction::Execute(Event /*event*/)
 {
-    FollowMasterStrategy followMasterStrategy(botAI);
-
-    Unit* master = botAI->GetMaster();
+    // The bots of the corridor follow their player.
+    SET_AI_VALUE(uint32, "ulduar no follow", 0);
 
     std::string const rti = AI_VALUE(std::string, "rti");
     if (rti != "cross")
@@ -1845,16 +1836,17 @@ bool ThorimGauntletPositioningAction::Execute(Event /*event*/)
         botAI->GetAiObjectContext()->GetValue<std::string>("rti")->Set("cross");
     }
 
+    Player* master = botAI->GetMaster();
+    if (!master || !bot->IsInMap(master))
+        return JumpDown();
+
     if (master->GetDistance(ULDUAR_THORIM_NEAR_ENTRANCE_POSITION) < 10.0f && (bot->GetDistance2d(master) > 5.0f))
     {
         if (MoveTo(bot->GetMapId(), master->GetPositionX(), master->GetPositionY(), master->GetPositionZ(), false,
                    false, false, true, MovementPriority::MOVEMENT_NORMAL, true))
         {
-            if (!botAI->HasStrategy(followMasterStrategy.getName(), BotState::BOT_STATE_NON_COMBAT))
-            {
-                botAI->ChangeStrategy(ADD_STRATEGY_CHAR + followMasterStrategy.getName(),
-                                      BotState::BOT_STATE_NON_COMBAT);
-            }
+            if (!botAI->HasStrategy("follow", BotState::BOT_STATE_NON_COMBAT))
+                botAI->ChangeStrategy("+follow", BotState::BOT_STATE_NON_COMBAT);
 
             return true;
         }
@@ -1988,6 +1980,11 @@ bool ThorimGauntletPositioningAction::Execute(Event /*event*/)
             return false;
     }
 
+    return JumpDown();
+}
+
+bool ThorimGauntletPositioningAction::JumpDown()
+{
     Unit* boss = AI_VALUE2(Unit*, "find target", "thorim");
     if (boss && boss->IsAlive() && bot->GetPositionZ() > ULDUAR_THORIM_AXIS_Z_FLOOR_THRESHOLD &&
         boss->GetPositionZ() < ULDUAR_THORIM_AXIS_Z_FLOOR_THRESHOLD)
@@ -2007,16 +2004,7 @@ bool ThorimGauntletPositioningAction::Execute(Event /*event*/)
     return false;
 }
 
-bool ThorimFallFromFloorAction::Execute(Event /*event*/)
-{
-    Player* master = botAI->GetMaster();
-
-    if (!master)
-        return false;
-
-    return bot->TeleportTo(bot->GetMapId(), master->GetPositionX(), master->GetPositionY(), master->GetPositionZ(),
-                           master->GetOrientation());
-}
+bool ThorimFallFromFloorAction::Execute(Event /*event*/) { return TeleportUpToMaster(bot, botAI->GetMaster()); }
 
 bool ThorimFallFromFloorAction::isUseful()
 {
@@ -2163,8 +2151,8 @@ bool MimironPhase1PositioningAction::isUseful()
 
 bool MimironP3Wx2LaserBarrageAction::Execute(Event /*event*/)
 {
-    auto master = botAI->GetMaster();
-    if (!master || !master->IsAlive())
+    Player* master = botAI->GetMaster();
+    if (!master || !master->IsAlive() || !bot->IsInMap(master))
         return false;
 
     if (bot->GetDistance2d(master) > 15.0f)
@@ -2264,12 +2252,7 @@ bool MimironRapidBurstAction::Execute(Event /*event*/)
     if (AI_VALUE(float, "disperse distance") != 0.0f)
         SET_AI_VALUE(float, "disperse distance", 0.0f);
 
-    TankFaceStrategy tankFaceStrategy(botAI);
-    if (botAI->HasStrategy(tankFaceStrategy.getName(), BotState::BOT_STATE_COMBAT))
-        botAI->ChangeStrategy(REMOVE_STRATEGY_CHAR + tankFaceStrategy.getName(), BotState::BOT_STATE_COMBAT);
-
-    if (botAI->HasStrategy(tankFaceStrategy.getName(), BotState::BOT_STATE_NON_COMBAT))
-        botAI->ChangeStrategy(REMOVE_STRATEGY_CHAR + tankFaceStrategy.getName(), BotState::BOT_STATE_NON_COMBAT);
+    SET_AI_VALUE(uint32, "ulduar no tank face", ULDUAR_BOSS_MIMIRON);
 
     if (bot->GetDistance(targetPosition) > 1.0f)
         return false;
@@ -2616,9 +2599,7 @@ bool YoggSaronMarkTargetAction::Execute(Event /*event*/)
     }
     else if (yoggSaronTrigger.IsPhase3())
     {
-        TankFaceStrategy tankFaceStrategy(botAI);
-        if (botAI->HasStrategy(tankFaceStrategy.getName(), BotState::BOT_STATE_COMBAT))
-            botAI->ChangeStrategy(REMOVE_STRATEGY_CHAR + tankFaceStrategy.getName(), BotState::BOT_STATE_COMBAT);
+        SET_AI_VALUE(uint32, "ulduar no tank face", ULDUAR_BOSS_YOGG_SARON);
 
         TankAssistStrategy tankAssistStrategy(botAI);
         if (!botAI->HasStrategy(tankAssistStrategy.getName(), BotState::BOT_STATE_COMBAT))
@@ -2716,7 +2697,7 @@ bool YoggSaronMoveToEnterPortalAction::Execute(Event /*event*/)
     for (GroupReference* gref = group->GetFirstMember(); gref; gref = gref->next())
     {
         Player* member = gref->GetSource();
-        if (!member || !member->IsAlive() || PlayerbotAI::IsTank(member) || botAI->GetMaster()->GetGUID() == member->GetGUID())
+        if (!member || !member->IsAlive() || PlayerbotAI::IsTank(member) || member == master)
             continue;
 
         portalNumber++;
@@ -2787,9 +2768,7 @@ bool YoggSaronFallFromFloorAction::Execute(Event /*event*/)
 
 bool YoggSaronBossRoomMovementCheatAction::Execute(Event /*event*/)
 {
-    FollowMasterStrategy followMasterStrategy(botAI);
-    if (botAI->HasStrategy(followMasterStrategy.getName(), BotState::BOT_STATE_NON_COMBAT))
-        botAI->ChangeStrategy(REMOVE_STRATEGY_CHAR + followMasterStrategy.getName(), BotState::BOT_STATE_NON_COMBAT);
+    SET_AI_VALUE(uint32, "ulduar no follow", ULDUAR_BOSS_YOGG_SARON);
 
     if (!botAI->HasCheat(BotCheatMask::raid))
         return false;
@@ -2817,10 +2796,6 @@ bool YoggSaronUsePortalAction::Execute(Event /*event*/)
     Creature* assignedPortal = bot->FindNearestCreature(NPC_DESCEND_INTO_MADNESS, 2.0f, true);
     if (!assignedPortal)
         return false;
-
-    FollowMasterStrategy followMasterStrategy(botAI);
-    if (botAI->HasStrategy(followMasterStrategy.getName(), BotState::BOT_STATE_NON_COMBAT))
-        botAI->ChangeStrategy(ADD_STRATEGY_CHAR + followMasterStrategy.getName(), BotState::BOT_STATE_NON_COMBAT);
 
     return assignedPortal->HandleSpellClick(bot);
 }
@@ -2912,7 +2887,7 @@ bool YoggSaronIllusionRoomAction::SetBrainRtiTarget(YoggSaronTrigger yoggSaronTr
 
     if (botAI->HasCheat(BotCheatMask::raid))
     {
-        if (Unit const* master = botAI->GetMaster())
+        if (Player const* master = botAI->GetMaster(); master && bot->IsInMap(master))
         {
             Position masterPosition = master->GetPosition();
             bot->TeleportTo(bot->GetMapId(), masterPosition.GetPositionX(), masterPosition.GetPositionY(),

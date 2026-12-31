@@ -346,13 +346,6 @@ public:
     bool IsActive() override;
 };
 
-class IccDbsMainTankRuneOfBloodTrigger : public Trigger
-{
-public:
-    IccDbsMainTankRuneOfBloodTrigger(PlayerbotAI* botAI) : Trigger(botAI, "icc dbs main tank rune of blood") {}
-    bool IsActive() override;
-};
-
 class IccDogsTrigger : public Trigger
 {
 public:

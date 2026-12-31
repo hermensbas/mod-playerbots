@@ -272,7 +272,7 @@ bool IccLichKingNecroticPlagueAction::Execute(Event /*event*/)
         float const dist = bot->GetDistance(unit);
 
         Unit* victim = unit->GetVictim();
-        if (victim && PlayerbotAI::IsAssistTank(victim->ToPlayer()))
+        if (victim && victim->IsPlayer() && PlayerbotAI::IsAssistTank(victim->ToPlayer()))
         {
             if (dist < minDist)
             {
@@ -941,11 +941,6 @@ bool IccLichKingWinterAction::TryMoveToPosition(float targetX, float targetY, fl
     }
 
     return false;
-}
-
-bool IccLichKingWinterAction::IsValidCollectibleAdd(Unit* unit) const
-{
-    return IsLkCollectibleAdd(unit);
 }
 
 bool IccLichKingWinterAction::HandleTankPositioning()
@@ -2378,8 +2373,10 @@ bool IccLichKingAddsAction::HandleSpiritMarkingAndTargeting(Difficulty diff, Uni
     };
 
     Unit* currentMark = botAI->GetUnit(group->GetTargetIcon(STAR_ICON));
-    bool const needNewMark = !currentMark || !currentMark->IsAlive();
-    bool const markOnTarget = currentMark && currentMark->IsAlive() && spiritTargetsGroup(currentMark);
+    // Many raids put the star on a player. It must be on a spirit here, because the bots kill what has it.
+    bool const needNewMark =
+        !currentMark || !currentMark->IsAlive() || !IsLkWickedSpirit(currentMark->GetEntry());
+    bool const markOnTarget = !needNewMark && spiritTargetsGroup(currentMark);
 
     if (needNewMark || !markOnTarget)
     {
@@ -2426,7 +2423,7 @@ bool IccLichKingAddsAction::HandleSpiritMarkingAndTargeting(Difficulty diff, Uni
         context->GetValue<std::string>("rti")->Set("star");
 
         Unit* starTarget = botAI->GetUnit(group->GetTargetIcon(STAR_ICON));
-        if (starTarget && starTarget->IsAlive())
+        if (starTarget && starTarget->IsAlive() && IsLkWickedSpirit(starTarget->GetEntry()))
         {
             bot->SetTarget(starTarget->GetGUID());
             bot->SetFacingToObject(starTarget);
@@ -4293,11 +4290,6 @@ bool IccLichKingAddsAction::HandleIceSphereMechanics()
     }
 
     return false;
-}
-
-bool IccLichKingAddsAction::IsValkyr(Unit* unit)
-{
-    return IsLkValkyr(unit);
 }
 
 bool IccLichKingAddsAction::ApplyCCToValkyr(Unit* valkyr)

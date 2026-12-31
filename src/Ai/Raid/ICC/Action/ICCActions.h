@@ -188,7 +188,6 @@ public:
     bool Execute(Event event) override;
 
     bool IsTargetedByShade(uint32 shadeEntry);
-    bool HandleAddTargeting(Unit* boss);
     bool UpdateRaidTargetIcon(Unit* target);
     bool HandleNonTankAddEvasion();
     bool IsAdd(Unit* unit);
@@ -266,7 +265,6 @@ private:
     bool ExitCannonIfSeated();
     bool CleanupSkullIcon(uint8 skullIconIndex);
     bool UpdateBossSkullIcon(Unit* boss, uint8 skullIconIndex);
-    bool IsMainTankOnEnemyShip(GunshipSide side) const;
     bool AnyNonTankAwayFromFriendly(GunshipSide side) const;
     Unit* FindNearestFriendlyCannon(GunshipSide side) const;
 };
@@ -369,7 +367,6 @@ public:
     bool MarkBossWithSkull(Unit* boss);
     bool PositionMainTankAndMelee(Unit* boss, Unit* smallOoze = nullptr);
     bool HandleAssistTankPositioning(Unit* boss);
-    Unit* FindAssignedBigOoze(Unit* boss, std::vector<Unit*>& bigOozes);
     bool HandleBigOozeKiting(Unit* bigOoze);
 };
 
@@ -396,13 +393,13 @@ public:
         : MovementAction(botAI, name),
           _escapePosition(0.0f, 0.0f, 0.0f),
           _hasEscape(false),
-          _holdUntil(0) {}
+          _holdStart(0) {}
     bool Execute(Event event) override;
 
 private:
     Position _escapePosition;
     bool _hasEscape;
-    uint32 _holdUntil;
+    uint32 _holdStart;
 };
 
 class IccRotfaceAvoidVileGasAction : public MovementAction
@@ -785,7 +782,6 @@ public:
 
     bool IsPositionSafeFromDefile(float x, float y, float z, float minSafeDistance) const;
     bool IsPositionSafeFromShadowTraps(float x, float y) const;
-    bool IsValidCollectibleAdd(Unit* unit) const;
     bool HandleTankPositioning();
     bool HandleMeleePositioning();
     bool HandleRangedPositioning();
@@ -829,7 +825,6 @@ public:
     bool HandleVileSpiritMechanics();
     bool HandleIceSphereMechanics();
     bool ApplyCCToValkyr(Unit* valkyr);
-    bool IsValkyr(Unit* unit);
     std::pair<float, float> DefileAwareStep(float tx, float ty,
                                            std::vector<Unit*> const& defiles,
                                            Difficulty diff);

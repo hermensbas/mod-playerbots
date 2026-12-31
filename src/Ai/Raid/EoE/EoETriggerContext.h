@@ -16,11 +16,9 @@ public:
     RaidEoETriggerContext()
     {
         creators["malygos"] = &RaidEoETriggerContext::malygos;
-        creators["power spark"] = &RaidEoETriggerContext::power_spark;
     }
 
 private:
-    static Trigger* power_spark(PlayerbotAI* botAI) { return new PowerSparkTrigger(botAI); }
     static Trigger* malygos(PlayerbotAI* botAI) { return new MalygosTrigger(botAI); }
 };
 

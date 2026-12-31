@@ -334,11 +334,13 @@ Unit* McCoreHoundMarkAction::GetTarget()
 
 bool McCoreHoundMarkAction::Execute(Event /*event*/)
 {
-    Unit* target = GetTarget();
+    // Outside of a group a tank counts as main tank too.
+    Group* group = bot->GetGroup();
+    Unit* target = group ? GetTarget() : nullptr;
     if (!target)
         return false;
 
-    bot->GetGroup()->SetTargetIcon(RtiTargetValue::skullIndex, bot->GetGUID(), target->GetGUID());
+    group->SetTargetIcon(RtiTargetValue::skullIndex, bot->GetGUID(), target->GetGUID());
     return true;
 }
 

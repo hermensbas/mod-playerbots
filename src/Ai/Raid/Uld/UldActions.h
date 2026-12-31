@@ -34,7 +34,6 @@ protected:
     bool SiegeEngineAction(Unit* target);
     bool SiegeEngineTurretAction(Unit* target);
     bool ChopperAction(Unit* target);
-    Unit* GetAttacker();
     Unit* vehicleBase_;
     Vehicle* vehicle_;
     int avoidChaseIdx = -1;
@@ -266,6 +265,9 @@ public:
 
     bool Execute(Event event) override;
     bool isUseful() override;
+
+private:
+    bool JumpDown();
 };
 
 class ThorimFallFromFloorAction : public Action

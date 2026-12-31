@@ -628,39 +628,6 @@ bool IccAddsLadyDeathwhisperAction::IsTargetedByShade(uint32 shadeEntry)
     return false;
 }
 
-bool IccAddsLadyDeathwhisperAction::HandleAddTargeting(Unit* boss)
-{
-    GuidVector const targets = AI_VALUE(GuidVector, "possible targets no los");
-
-    Unit* priorityTarget = nullptr;
-    bool hasValidAdds = false;
-
-    for (auto const& entry : addEntriesLady)
-    {
-        for (auto const& guid : targets)
-        {
-            Unit* unit = botAI->GetUnit(guid);
-            if (unit && unit->IsAlive() && unit->GetEntry() == entry)
-            {
-                priorityTarget = unit;
-                hasValidAdds = true;
-                break;
-            }
-        }
-
-        if (priorityTarget)
-            break;
-    }
-
-    if (!hasValidAdds && boss->IsAlive())
-        priorityTarget = boss;
-
-    if (priorityTarget)
-        UpdateRaidTargetIcon(priorityTarget);
-
-    return false;
-}
-
 bool IccAddsLadyDeathwhisperAction::UpdateRaidTargetIcon(Unit* target)
 {
     static constexpr uint8 SKULL_ICON_INDEX = RtiTargetValue::skullIndex;

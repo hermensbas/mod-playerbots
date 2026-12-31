@@ -170,15 +170,6 @@ inline Unit* RsHalionTwilightBoss(PlayerbotAI* botAI)
     return RsHalionFindBoss(botAI, "twilight halion", NPC_TWILIGHT_HALION);
 }
 
-inline Unit* RsHalionPhase2Boss(PlayerbotAI* botAI)
-{
-    Unit* boss = RsHalionTwilightBoss(botAI);
-    if (!boss || !boss->HealthAbovePct(50))
-        return nullptr;
-
-    return boss;
-}
-
 inline Unit* RsHalionAnyPhysicalBoss(PlayerbotAI* botAI)
 {
     ObjectGuid const guid =
@@ -559,15 +550,6 @@ public:
     RsTrashRangedAction(PlayerbotAI* botAI) : AttackAction(botAI, "rs trash ranged") {}
     bool Execute(Event event) override;
 };
-
-inline float RsHalionTargetOrientation()
-{
-    float angle = std::atan2(RS_HALION_TANK_POSITION.GetPositionY() - RS_HALION_CENTER_POSITION.GetPositionY(),
-                             RS_HALION_TANK_POSITION.GetPositionX() - RS_HALION_CENTER_POSITION.GetPositionX());
-    if (angle < 0.0f)
-        angle += 2.0f * static_cast<float>(M_PI);
-    return angle;
-}
 
 inline constexpr float RS_HALION_COMBUSTION_REACH = 4.0f;
 
@@ -990,22 +972,6 @@ inline Position const& RsHalionMeteorSpot(uint32 instanceId)
 }
 
 inline constexpr uint32 RS_HALION_METEOR_RECENT_MS = 5000;
-
-inline bool RsHalionMeteorCastRecently(uint32 instanceId)
-{
-    uint32 const lastCast = RubySanctumHelpers::RsState(instanceId).meteorPingPong.lastCastTime;
-    return lastCast != 0 && GetMSTimeDiffToNow(lastCast) <= RS_HALION_METEOR_RECENT_MS;
-}
-
-inline bool RsHalionMeteorTargetedBossTank(PlayerbotAI* botAI)
-{
-    Player* bot = botAI->GetBot();
-    if (RsHalionBossTank(botAI) != bot)
-        return false;
-
-    uint32 const t = RubySanctumHelpers::RsState(bot->GetInstanceId()).meteorPingPong.tankMeteorTime;
-    return t != 0 && GetMSTimeDiffToNow(t) <= RS_HALION_METEOR_RECENT_MS;
-}
 
 inline bool RsHalionTankMeteorCommitted(PlayerbotAI* botAI)
 {
