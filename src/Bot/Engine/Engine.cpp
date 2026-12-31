@@ -529,12 +529,6 @@ void Engine::removeAllStrategies()
     Init();
 }
 
-void Engine::toggleStrategy(std::string const name)
-{
-    if (!removeStrategy(name))
-        addStrategy(name);
-}
-
 bool Engine::HasStrategy(std::string const name) { return strategies.find(name) != strategies.end(); }
 
 Strategy* Engine::GetStrategy(std::string const name)
@@ -565,6 +559,7 @@ void Engine::ProcessTriggers(bool minimal)
     }
 
     uint32 const now = getMSTime();
+    uint32 const pass = ++aiObjectContext->triggerPasses;
     for (TriggerNode* node : nodes)
     {
         if (!node)
@@ -583,8 +578,12 @@ void Engine::ProcessTriggers(bool minimal)
         if (!trigger || (minimal && node->getFirstRelevance() < 100))
             continue;
 
-        // Several nodes can have the same trigger.
-        if (findFire(trigger) != fires.end() || (!testMode && !trigger->needCheck(now)))
+        // Several nodes can have the same trigger. Once is enough, also when the answer is no.
+        if (trigger->lastPass == pass)
+            continue;
+
+        trigger->lastPass = pass;
+        if (!testMode && !trigger->needCheck(now))
             continue;
 
         PerfMonitorOperation pmo(PERF_MON_TRIGGER, *trigger);
@@ -827,6 +826,8 @@ std::string const Engine::ResolveStrategyName(std::string const name)
 
 void Engine::ChangeStrategy(std::string const names)
 {
+    // All rules are made again once, after the last part.
+    bool isChanged = false;
     std::vector<std::string> splitted = split(names, ',');
     for (std::vector<std::string>::iterator i = splitted.begin(); i != splitted.end(); i++)
     {
@@ -835,26 +836,36 @@ void Engine::ChangeStrategy(std::string const names)
         switch (name[0])
         {
             case '+':
-                addStrategy(name + 1);
+                addStrategy(name + 1, false);
+                isChanged = true;
                 break;
             case '-':
             {
                 std::string const strategy = ResolveStrategyName(name + 1);
-                removeStrategy(strategy);
+                isChanged |= removeStrategy(strategy, false);
                 // Macros and addons know only "follow". They mean: do not come with me any more.
                 if (strategy == "follow")
-                    removeStrategy("wander");
+                    isChanged |= removeStrategy("wander", false);
 
                 break;
             }
             case '~':
-                toggleStrategy(ResolveStrategyName(name + 1));
+            {
+                std::string const strategy = ResolveStrategyName(name + 1);
+                if (!removeStrategy(strategy, false))
+                    addStrategy(strategy, false);
+
+                isChanged = true;
                 break;
+            }
             case '?':
                 botAI->TellMaster(ListStrategies());
                 break;
         }
     }
+
+    if (isChanged)
+        Init();
 }
 
 void Engine::LogValues()

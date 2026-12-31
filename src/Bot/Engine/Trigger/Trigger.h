@@ -40,6 +40,9 @@ public:
 
     virtual bool needCheck(uint32 now);
 
+    // The pass (AiObjectContext::triggerPasses) in which Engine::ProcessTriggers asked it last.
+    uint32 lastPass = 0;
+
 protected:
     int32_t checkInterval;
     uint32_t lastCheckTime;

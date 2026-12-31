@@ -111,10 +111,12 @@ Aura* AreaDebuffValue::Calculate()
     Unit::AuraEffectList const& aurasPeriodicTriggerWithValueSpell =
         bot->GetAuraEffectsByType(SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE);
     Unit::AuraEffectList const& aurasDummy = bot->GetAuraEffectsByType(SPELL_AURA_DUMMY);
-    for (Unit::AuraEffectList const& list : {aurasPeriodicDamage, aurasPeriodicDamagePercent, aurasPeriodicTriggerSpell,
-                                             aurasPeriodicTriggerWithValueSpell, aurasDummy})
+    // Pointers, for a list of the lists themselves is a copy of each.
+    for (Unit::AuraEffectList const* list : {&aurasPeriodicDamage, &aurasPeriodicDamagePercent,
+                                             &aurasPeriodicTriggerSpell, &aurasPeriodicTriggerWithValueSpell,
+                                             &aurasDummy})
     {
-        for (auto i = list.begin(); i != list.end(); ++i)
+        for (auto i = list->begin(); i != list->end(); ++i)
         {
             AuraEffect* aurEff = *i;
             if (!aurEff)

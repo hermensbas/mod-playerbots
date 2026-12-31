@@ -96,6 +96,8 @@ public:
 
     // How many chat commands and packets the triggers got (ExternalEventHelper).
     uint32 externalEvents = 0;
+    // How many times Engine::ProcessTriggers ran (Trigger::lastPass).
+    uint32 triggerPasses = 0;
 
     static void BuildAllSharedContexts();
 

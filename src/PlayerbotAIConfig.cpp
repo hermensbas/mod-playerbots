@@ -1141,7 +1141,7 @@ void PlayerbotAIConfig::LoadRandomBotLevelConfig()
 
 bool PlayerbotAIConfig::IsInRandomAccountList(uint32 id)
 {
-    return find(RandomBotAccounts.begin(), RandomBotAccounts.end(), id) != RandomBotAccounts.end();
+    return RandomBotAccounts.contains(id);
 }
 
 bool PlayerbotAIConfig::IsInRandomQuestItemList(uint32 id)

@@ -3685,10 +3685,8 @@ void PlayerbotFactory::InitTalentsByTemplate(uint32 specTab)
 ObjectGuid PlayerbotFactory::GetRandomBot()
 {
     GuidVector guids;
-    for (std::vector<uint32>::iterator i = sPlayerbotAIConfig.RandomBotAccounts.begin();
-         i != sPlayerbotAIConfig.RandomBotAccounts.end(); i++)
+    for (uint32 const accountId : sPlayerbotAIConfig.RandomBotAccounts)
     {
-        uint32 accountId = *i;
         if (!AccountMgr::GetCharactersCount(accountId))
             continue;
 
