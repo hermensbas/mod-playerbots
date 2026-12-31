@@ -42,18 +42,6 @@ bool EnemyPlayerNear::IsActive()
     return enemy && enemy != AI_VALUE(Unit*, "current target");
 }
 
-bool PlayerHasNoFlag::IsActive()
-{
-    Battleground* bg = bot->GetBattleground();
-    if (bg && bg->GetBgTypeID(true) == BATTLEGROUND_WS)
-        return static_cast<BattlegroundWS*>(bg)->GetFlagPickerGUID(bg->GetOtherTeamId(bot->GetTeamId())) !=
-               bot->GetGUID();
-
-    return false;
-}
-
-bool PlayerIsInBattleground::IsActive() { return botAI->GetBot()->InBattleground(); }
-
 bool BgWaitingTrigger::IsActive()
 {
     if (bot->InBattleground())
@@ -107,18 +95,6 @@ bool BgInviteActiveTrigger::IsActive()
     return false;
 }
 
-bool InsideBGTrigger::IsActive() { return bot->InBattleground() && bot->GetBattleground(); }
-
-bool PlayerIsInBattlegroundWithoutFlag::IsActive()
-{
-    Battleground* bg = bot->GetBattleground();
-    if (bg && bg->GetBgTypeID(true) == BATTLEGROUND_WS)
-        return static_cast<BattlegroundWS*>(bg)->GetFlagPickerGUID(bg->GetOtherTeamId(bot->GetTeamId())) !=
-               bot->GetGUID();
-
-    return bot->InBattleground();
-}
-
 bool FastFormWithoutFlag::IsActive()
 {
     // Travel Form has other uses outside a battleground.
@@ -130,6 +106,12 @@ bool FastFormWithoutFlag::IsActive()
 bool PlayerHasFlag::IsActive()
 {
     return IsCapturingFlag(bot);
+}
+
+bool PlayerHasFlag::CarriesFlag(Player* bot)
+{
+    return bot->HasAura(BG_WS_SPELL_WARSONG_FLAG) || bot->HasAura(BG_WS_SPELL_SILVERWING_FLAG) ||
+           bot->HasAura(BG_EY_NETHERSTORM_FLAG_SPELL);
 }
 
 bool PlayerHasFlag::IsCapturingFlag(Player* bot)
@@ -192,59 +174,6 @@ bool PlayerHasFlag::IsCapturingFlag(Player* bot)
 
                 // Otherwise, return false and stay defensive / move to base
                 return bot->GetGUID() == bg->GetFlagPickerGUID();
-            }
-        }
-
-        return false;
-    }
-
-    return false;
-}
-
-bool TeamHasFlag::IsActive()
-{
-    if (!botAI->GetBot()->InBattleground())
-        return false;
-
-    Battleground* battleground = bot->GetBattleground();
-    if (!battleground || battleground->GetBgTypeID(true) != BATTLEGROUND_WS)
-        return false;
-
-    BattlegroundWS* bg = static_cast<BattlegroundWS*>(battleground);
-
-    ObjectGuid botGuid = bot->GetGUID();
-    TeamId teamId = bot->GetTeamId();
-    TeamId enemyTeamId = bg->GetOtherTeamId(teamId);
-
-    // If the bot is carrying any flag, don't activate
-    if (botGuid == bg->GetFlagPickerGUID(TEAM_ALLIANCE) || botGuid == bg->GetFlagPickerGUID(TEAM_HORDE))
-        return false;
-
-    // Check: Own team has enemy flag, enemy team does NOT have your flag
-    bool ownTeamHasFlag = bg->GetFlagState(enemyTeamId) == BG_WS_FLAG_STATE_ON_PLAYER;
-    bool enemyTeamHasFlag = bg->GetFlagState(teamId) == BG_WS_FLAG_STATE_ON_PLAYER;
-
-    return ownTeamHasFlag && !enemyTeamHasFlag;
-}
-
-bool EnemyTeamHasFlag::IsActive()
-{
-    if (botAI->GetBot()->InBattleground())
-    {
-        Battleground* battleground = bot->GetBattleground();
-        if (battleground && battleground->GetBgTypeID(true) == BATTLEGROUND_WS)
-        {
-            BattlegroundWS* bg = (BattlegroundWS*)botAI->GetBot()->GetBattleground();
-
-            if (bot->GetTeamId() == TEAM_HORDE)
-            {
-                if (!bg->GetFlagPickerGUID(TEAM_HORDE).IsEmpty())
-                    return true;
-            }
-            else
-            {
-                if (!bg->GetFlagPickerGUID(TEAM_ALLIANCE).IsEmpty())
-                    return true;
             }
         }
 
@@ -384,29 +313,6 @@ bool WsgFlagStateChanged::IsActive()
     _committedAttack = assignment.CommittedAttack;
     _assignmentValid = assignment.Valid;
     return changed || markerChanged;
-}
-
-bool PlayerWantsInBattlegroundTrigger::IsActive()
-{
-    if (bot->InBattleground())
-        return false;
-
-    if (bot->GetBattleground() && bot->GetBattleground()->GetStatus() == STATUS_WAIT_JOIN)
-        return false;
-
-    if (bot->GetBattleground() && bot->GetBattleground()->GetStatus() == STATUS_IN_PROGRESS)
-        return false;
-
-    if (bot->IsDeserter())
-        return false;
-
-    return true;
-}
-
-bool VehicleNearTrigger::IsActive()
-{
-    GuidVector npcs = AI_VALUE(GuidVector, "nearest vehicles");
-    return npcs.size();
 }
 
 bool InVehicleTrigger::IsActive() { return botAI->IsInVehicle(); }

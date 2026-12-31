@@ -66,8 +66,6 @@ bool BGJoinAction::Execute(Event event)
             botAI->GetAiObjectContext()->GetValue<uint32>("arena type")->Set(isRated);
         }
 
-        // set bg type and bm guid
-        // botAI->GetAiObjectContext()->GetValue<ObjectGuid>("bg master")->Set(bmGUID);
         botAI->GetAiObjectContext()->GetValue<uint32>("bg type")->Set(queueTypeId);
         queueType = queueTypeId;
     }
@@ -473,7 +471,6 @@ bool BGJoinAction::JoinQueue(uint32 type)
         isArena = true;
 
     // get battlemaster
-    // Unit* unit = botAI->GetUnit(AI_VALUE2(CreatureData const*, "bg master", bgTypeId));
     Unit* unit = botAI->GetUnit(sRandomPlayerbotMgr.GetBattleMasterGUID(bot, bgTypeId));
     if (!unit && isArena)
     {
@@ -590,95 +587,6 @@ bool BGJoinAction::JoinQueue(uint32 type)
     }
     bot->GetSession()->QueuePacket(packet);
     return true;
-}
-
-// Not sure if this has ever worked, but it should be similar to BGJoinAction::shouldJoinBg
-bool FreeBGJoinAction::shouldJoinBg(BattlegroundQueueTypeId queueTypeId, BattlegroundBracketId bracketId)
-{
-    BattlegroundTypeId bgTypeId = BattlegroundMgr::BGTemplateId(queueTypeId);
-    Battleground* bg = sBattlegroundMgr->GetBattlegroundTemplate(bgTypeId);
-    if (!bg)
-        return false;
-
-    TeamId teamId = bot->GetTeamId();
-
-    uint32 BracketSize = bg->GetMaxPlayersPerTeam() * 2;
-    uint32 TeamSize = bg->GetMaxPlayersPerTeam();
-
-    // If the bot is in a group, only the leader can queue
-    if (bot->GetGroup() && !bot->GetGroup()->IsLeader(bot->GetGUID()))
-        return false;
-
-    // Check if bots should join Arena
-    ArenaType type = ArenaType(BattlegroundMgr::BGArenaType(queueTypeId));
-    if (type != ARENA_TYPE_NONE)
-    {
-        BracketSize = (uint32)(type * 2);
-        TeamSize = (uint32)type;
-
-        // Check if bots should join Rated Arena (Only captains can queue)
-        uint32 ratedArenaBotCount = sRandomPlayerbotMgr.BattlegroundData[queueTypeId][bracketId].ratedArenaBotCount;
-        uint32 ratedArenaPlayerCount =
-            sRandomPlayerbotMgr.BattlegroundData[queueTypeId][bracketId].ratedArenaPlayerCount;
-        uint32 ratedArenaInstanceCount =
-            sRandomPlayerbotMgr.BattlegroundData[queueTypeId][bracketId].ratedArenaInstanceCount;
-        uint32 activeRatedArenaQueue =
-            sRandomPlayerbotMgr.BattlegroundData[queueTypeId][bracketId].activeRatedArenaQueue;
-
-        bool isRated = (ratedArenaBotCount + ratedArenaPlayerCount) <
-                       (BracketSize * (activeRatedArenaQueue + ratedArenaInstanceCount));
-
-        if (isRated)
-        {
-            if (sArenaTeamMgr->GetArenaTeamByCaptain(bot->GetGUID(), type))
-            {
-                ratedList.push_back(queueTypeId);
-                return true;
-            }
-        }
-
-        // Check if bots should join Skirmish Arena
-        // We have extra bots queue because same faction can vs each other but can't be in the same group.
-        uint32 skirmishArenaBotCount =
-            sRandomPlayerbotMgr.BattlegroundData[queueTypeId][bracketId].skirmishArenaBotCount;
-        uint32 skirmishArenaPlayerCount =
-            sRandomPlayerbotMgr.BattlegroundData[queueTypeId][bracketId].skirmishArenaPlayerCount;
-        uint32 skirmishArenaInstanceCount =
-            sRandomPlayerbotMgr.BattlegroundData[queueTypeId][bracketId].skirmishArenaInstanceCount;
-        uint32 activeSkirmishArenaQueue =
-            sRandomPlayerbotMgr.BattlegroundData[queueTypeId][bracketId].activeSkirmishArenaQueue;
-        uint32 maxRequiredSkirmishBots = BracketSize * (activeSkirmishArenaQueue + skirmishArenaInstanceCount);
-        if (maxRequiredSkirmishBots != 0)
-            maxRequiredSkirmishBots = maxRequiredSkirmishBots + TeamSize;
-
-        if ((skirmishArenaBotCount + skirmishArenaPlayerCount) < maxRequiredSkirmishBots)
-        {
-            return true;
-        }
-
-        return false;
-    }
-
-    // Check if bots should join Battleground
-    uint32 bgAllianceBotCount = sRandomPlayerbotMgr.BattlegroundData[queueTypeId][bracketId].bgAllianceBotCount;
-    uint32 bgAlliancePlayerCount = sRandomPlayerbotMgr.BattlegroundData[queueTypeId][bracketId].bgAlliancePlayerCount;
-    uint32 bgHordeBotCount = sRandomPlayerbotMgr.BattlegroundData[queueTypeId][bracketId].bgHordeBotCount;
-    uint32 bgHordePlayerCount = sRandomPlayerbotMgr.BattlegroundData[queueTypeId][bracketId].bgHordePlayerCount;
-    uint32 demandedSlots =
-        sRandomPlayerbotMgr.BattlegroundData[queueTypeId][bracketId].DemandedBgSlotsPerTeam(TeamSize, teamId);
-
-    if (teamId == TEAM_ALLIANCE)
-    {
-        if ((bgAllianceBotCount + bgAlliancePlayerCount) < demandedSlots)
-            return true;
-    }
-    else
-    {
-        if ((bgHordeBotCount + bgHordePlayerCount) < demandedSlots)
-            return true;
-    }
-
-    return false;
 }
 
 bool BGLeaveAction::Execute(Event /*event*/)
