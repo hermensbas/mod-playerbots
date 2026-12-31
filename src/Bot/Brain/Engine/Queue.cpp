@@ -59,6 +59,23 @@ bool Queue::HasOrder(std::string const& name) const
                                });
 }
 
+std::vector<ActionBasket*> Queue::TakeOrders()
+{
+    std::vector<ActionBasket*> orders;
+    std::erase_if(actions,
+                  [&orders](ActionBasket* basket)
+                  {
+                      bool const isOrder = basket->getEvent().IsOrder();
+                      if (isOrder)
+                      {
+                          orders.push_back(basket);
+                      }
+
+                      return isOrder;
+                  });
+    return orders;
+}
+
 void Queue::RemoveExpired()
 {
     if (!sPlayerbotAIConfig.ExpireActionTime)

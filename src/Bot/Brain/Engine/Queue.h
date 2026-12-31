@@ -9,6 +9,9 @@
 
 #include "Action.h"
 #include "Common.h"
+#include <list>
+#include <string>
+#include <vector>
 
 /**
  * @class Queue
@@ -58,6 +61,12 @@ public:
      * @brief Whether an order of a player with this name still waits here
      */
     bool HasOrder(std::string const& name) const;
+
+    /**
+     * @brief Takes the orders of players that still wait out of the queue
+     * @return The baskets, in the order in which they came. The caller owns them: give them back with Push
+     */
+    std::vector<ActionBasket*> TakeOrders();
 
     /**
      * @brief Removes and deletes expired actions from the queue

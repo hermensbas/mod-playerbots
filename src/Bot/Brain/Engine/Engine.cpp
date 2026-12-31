@@ -122,8 +122,18 @@ void Engine::Reset()
     actionNodeFactories.creators.clear();
 }
 
+void Engine::InitLists(Strategy* strategy)
+{
+    strategy->InitMultipliers(multipliers);
+    strategy->InitTriggers(triggers);
+}
+
 void Engine::Init()
 {
+    // Not in cmangos: "co +aoe", "stay" and "nc +debug" in one message. "nc" starts the engine again, and "stay" that
+    // still waited was gone. Not an old one of a fight before this.
+    queue.RemoveExpired();
+    std::vector<ActionBasket*> const orders = queue.TakeOrders();
     Reset();
 
     hasTargetExclusions = false;
@@ -132,12 +142,16 @@ void Engine::Init()
         Strategy* strategy = i->second;
         strategyTypeMask |= strategy->GetType();
         hasTargetExclusions |= strategy->HasTargetExclusions();
-        strategy->InitMultipliers(multipliers);
-        strategy->InitTriggers(triggers);
+        InitLists(strategy);
         for (auto& iter : strategy->actionNodeFactories.creators)
         {
             actionNodeFactories.creators[iter.first] = iter.second;
         }
+    }
+
+    for (ActionBasket* order : orders)
+    {
+        queue.Push(order);
     }
 
     if (testMode)

@@ -46,7 +46,6 @@ class ReactionEngine : public Engine
 public:
     ReactionEngine(PlayerbotAI* botAI, AiObjectContext* factory);
 
-    void Init() override;
     void ResetReactions();
     bool Update(uint32 elapsed, bool minimal, bool canControlSelf, bool& reactionFound);
     bool IsReacting() const { return ongoingReaction.IsValid(); }
@@ -63,6 +62,7 @@ private:
     bool CanUpdateAIReaction() const;
 
     Action* InitializeAction(ActionNode* actionNode) override;
+    void InitLists(Strategy* strategy) override;
 
 protected:
     Reaction incomingReaction;
