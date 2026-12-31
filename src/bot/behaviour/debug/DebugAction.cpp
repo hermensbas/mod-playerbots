@@ -167,10 +167,9 @@ bool DebugAction::Execute(Event event)
             Creature* wpCreature =
                 bot->SummonCreature(2334, botPos.GetPositionX(), botPos.GetPositionY(), botPos.GetPositionZ(), 0,
                                     TEMPSUMMON_TIMED_DESPAWN, 5000.0f + i * 100.0f);
-            wpCreature->SetObjectScale(0.5f);
-
             if (wpCreature)
             {
+                wpCreature->SetObjectScale(0.5f);
                 addAura(spellEffect, wpCreature);
             }
         }
@@ -195,8 +194,10 @@ bool DebugAction::Execute(Event event)
 
             Creature* wpCreature = bot->SummonCreature(2334, botPos.GetPositionX(), botPos.GetPositionY(),
                                                        botPos.GetPositionZ(), 0, TEMPSUMMON_TIMED_DESPAWN, 10000.0f);
-
-            units.push_back(wpCreature->GetGUID());
+            if (wpCreature)
+            {
+                units.push_back(wpCreature->GetGUID());
+            }
         }
 
         WorldPosition botPos(bot);
@@ -499,8 +500,10 @@ bool DebugAction::Execute(Event event)
                 Creature* wpCreature =
                     bot->SummonCreature(2334, botPos.GetPositionX(), botPos.GetPositionY(), botPos.GetPositionZ(), 0,
                                         TEMPSUMMON_TIMED_DESPAWN, 10000.0f);
-
-                all_targets.push_back(wpCreature->GetGUID());
+                if (wpCreature)
+                {
+                    all_targets.push_back(wpCreature->GetGUID());
+                }
             }
         }
 
@@ -590,8 +593,10 @@ bool DebugAction::Execute(Event event)
                 Creature* wpCreature =
                     bot->SummonCreature(2334, botPos.GetPositionX(), botPos.GetPositionY(), botPos.GetPositionZ(), 0,
                                         TEMPSUMMON_TIMED_DESPAWN, 10000.0f);
-
-                all_targets.push_back(wpCreature->GetGUID());
+                if (wpCreature)
+                {
+                    all_targets.push_back(wpCreature->GetGUID());
+                }
             }
         }
 
@@ -680,8 +685,10 @@ bool DebugAction::Execute(Event event)
                 Creature* wpCreature = bot->SummonCreature(
                     (dy == 0 && (dx == 0 || dx == 2)) ? 6 : 2, botPos.GetPositionX(), botPos.GetPositionY(),
                     botPos.GetPositionZ(), 0, TEMPSUMMON_TIMED_DESPAWN, 10000.0f);
-
-                wpCreature->PlayDistanceSound(effect);
+                if (wpCreature)
+                {
+                    wpCreature->PlayDistanceSound(effect);
+                }
             }
         }
     }
@@ -699,14 +706,7 @@ bool DebugAction::Execute(Event event)
     }
     else if (text.find("dsound") != std::string::npos)
     {
-        uint32 soundEffect = GetNumber(text, 7);
-        bot->PlayDirectSound(soundEffect);
-        return true;
-    }
-    else if (text.find("dsound") != std::string::npos)
-    {
-        uint32 soundEffect = GetNumber(text, 7);
-        bot->PlayDirectSound(soundEffect);
+        bot->PlayDirectSound(GetNumber(text, 7));
         return true;
     }
     else if (text.find("sound") != std::string::npos)
