@@ -14,9 +14,7 @@ public:
     {
         creators["survival instincts"] = &survival_instincts;
         creators["thorns"] = &thorns;
-        creators["cure poison"] = &cure_poison;
         creators["cure poison on party"] = &cure_poison_on_party;
-        creators["abolish poison"] = &abolish_poison;
         creators["abolish poison on party"] = &abolish_poison_on_party;
     }
 
@@ -37,25 +35,9 @@ private:
                               /*C*/ {});
     }
 
-    static ActionNode* cure_poison([[maybe_unused]] PlayerbotAI* botAI)
-    {
-        return new ActionNode("cure poison",
-                              /*P*/ { NextAction("caster form") },
-                              /*A*/ {},
-                              /*C*/ {});
-    }
-
     static ActionNode* cure_poison_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("cure poison on party",
-                              /*P*/ { NextAction("caster form") },
-                              /*A*/ {},
-                              /*C*/ {});
-    }
-
-    static ActionNode* abolish_poison([[maybe_unused]] PlayerbotAI* botAI)
-    {
-        return new ActionNode("abolish poison",
                               /*P*/ { NextAction("caster form") },
                               /*A*/ {},
                               /*C*/ {});

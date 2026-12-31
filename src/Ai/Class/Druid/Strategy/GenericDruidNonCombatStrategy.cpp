@@ -14,7 +14,6 @@ public:
     GenericDruidNonCombatStrategyActionNodeFactory()
     {
         creators["thorns"] = &thorns;
-        creators["thorns on party"] = &thorns_on_party;
         creators["mark of the wild"] = &mark_of_the_wild;
         creators["mark of the wild on party"] = &mark_of_the_wild_on_party;
         creators["regrowth on party"] = &regrowth_on_party;
@@ -29,14 +28,6 @@ private:
     static ActionNode* thorns([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode("thorns",
-                              /*P*/ { NextAction("caster form") },
-                              /*A*/ {},
-                              /*C*/ {});
-    }
-
-    static ActionNode* thorns_on_party([[maybe_unused]] PlayerbotAI* botAI)
-    {
-        return new ActionNode("thorns on party",
                               /*P*/ { NextAction("caster form") },
                               /*A*/ {},
                               /*C*/ {});

@@ -136,9 +136,10 @@ void BearDruidStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         "demoralizing roar", { NextAction("demoralizing roar", 15.5f) }
     ));
     triggers.push_back(new TriggerNode("high aoe",    { NextAction("challenging roar", 26.5f) }));
+    // In cmangos before everything else.
     triggers.push_back(new TriggerNode("lose aggro",
         {
-            NextAction("growl",               26.0f),
+            NextAction("growl",               ACTION_DISPEL + 5),
             NextAction("faerie fire (feral)", 25.5f)
         }
     ));
