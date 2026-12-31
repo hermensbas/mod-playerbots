@@ -33,7 +33,7 @@ the rest simple.
 - **A push with a fault is refused.** Switch that on once: `git config core.hooksPath .githooks`.
 - **Old code that breaks rule 7 or 9 is in `apps/codestyle/old_code.csv`.** That list may only become shorter. You
   repaired something in it? `check.py --shorten` takes it out.
-- **The dungeons and raids** (`src/Instance/Dungeon/`, `src/Instance/Raid/`) are left alone: they are almost the same as in
+- **The dungeons and raids** (`src/core/instance/dungeon/`, `src/core/instance/raid/`) are left alone: they are almost the same as in
   the original project, and so its repairs still fit.
 - **Who really wrote this line?** The layout and the braces changed nearly every file at once. Git looks through that:
   `git config blame.ignoreRevsFile .git-blame-ignore-revs`.

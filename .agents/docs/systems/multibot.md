@@ -9,7 +9,7 @@
 
 The add-on knows these. Change it in the same commit:
 
-- the names of chat commands, strategies and builds, in `UI/Strategies.lua`, `UI/BotBar.lua` and `UI/Bar.lua`
+- the names of chat commands, strategies and builds, in `ui/Strategies.lua`, `ui/BotBar.lua` and `ui/Bar.lua`
 - **answers of bots:** `Strategies:`, `=== Inventory ===`, `=== Spells ===`, `Ignored spell list`, `Glyphs:`,
   `My current talent spec is:`, the lines of `talents spec list`, `stats`, `who`, `quests` and `los gos`, `[PVP]`, and
   "Meet me at the graveyard"
@@ -25,11 +25,11 @@ These texts stay English on the server, or the add-on must know every language o
 2. Read what changed for players:
    `git log -p <commit above>..HEAD -- wiki/Playerbot-Commands.md wiki/Playerbot-Strategies.md`
 3. Read what changed in the commands and their answers:
-   `git log --oneline <commit above>..HEAD -- src/Bot/Social/Order src/Bot/Brain/Registry src/Acore/Command`
+   `git log --oneline <commit above>..HEAD -- src/core/bot/social/order src/core/bot/brain/registry src/command`
    and the actions behind them. Compare each answer in the list above with the code that writes it.
-4. New and useful for a player? A line in the list where the player looks for it, and a text in `Locales/enUS.lua`.
+4. New and useful for a player? A line in the list where the player looks for it, and a text in `locales/enUS.lua`.
    Not every command needs a button: debug, the guild bank and commands with many words are better typed.
-5. New talents, glyphs, items or tameable creatures: `Data/`. The talents must have the order of
+5. New talents, glyphs, items or tameable creatures: `data/`. The talents must have the order of
    `PlayerbotAIConfig::ParseTempTalentsOrder`: by row, then by column.
 6. Put the new commit at the top of this part, and a new number in `MultiBot.toc`: `## Version`.
 
@@ -44,19 +44,19 @@ bars of a few classes.
 
 | Folder | What |
 |---|---|
-| `Core/` | Frames, buttons, windows, timers, chat, the bots (`Bots.lua`), and who gets which message (`Events.lua`) |
-| `UI/` | One file for each window or part of the bar |
-| `Data/` | Only tables: items, icons, talents, glyphs, graveyards, pets |
-| `Locales/` | Only texts, one file for each language |
+| `core/` | Frames, buttons, windows, timers, chat, the bots (`Bots.lua`), and who gets which message (`Events.lua`) |
+| `ui/` | One file for each window or part of the bar |
+| `data/` | Only tables: items, icons, talents, glyphs, graveyards, pets |
+| `locales/` | Only texts, one file for each language |
 
 ## Rules
 
 - **KISS.** Every button is always there, at the same place. No button appears only under a condition.
 - **Show what the bot says, not what the player clicked.** A bot ignores a strategy that it does not know, and tells nobody.
-- **A new button is a line in a list.** Each class has its list in `UI/Strategies.lua`.
-- **A new text** goes in `Locales/enUS.lua`, and in the other languages when you can. No text in the code.
+- **A new button is a line in a list.** Each class has its list in `ui/Strategies.lua`.
+- **A new text** goes in `locales/enUS.lua`, and in the other languages when you can. No text in the code.
 - **A window that reads answers** has `read(bot, text)`, and returns true when the text was for this window.
-- **Send only with `Core/Chat.lua`.** The server mutes a player who sends too many messages at once.
+- **Send only with `core/Chat.lua`.** The server mutes a player who sends too many messages at once.
 - **Orders that change a bot go only to bots,** never to a real player in the group: `Bots:tellGroup`.
 - Only functions that the client 3.3.5a has. Many add-ons on the internet are for newer clients.
 - In a fight the client does not let you show, hide or move a button that casts a spell: `MultiBot.afterFight`.

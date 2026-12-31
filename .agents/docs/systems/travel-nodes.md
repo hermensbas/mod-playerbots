@@ -7,7 +7,7 @@ nodes only help where that does not arrive, on long journeys, and to another map
 So never build a network of roads out of nodes. Then all bots walk the same trail, and that looks like a machine.
 
 For owners of a server, with the commands and pictures: [the wiki](../../../wiki/playerbots-travelnode-system.md). How
-a bot moves at all: [movement](movement.md). The code: `src/Bot/Movement/Travel/TravelNode`.
+a bot moves at all: [movement](movement.md). The code: `src/core/bot/movement/travel/TravelNode`.
 
 ## Why nodes are needed
 

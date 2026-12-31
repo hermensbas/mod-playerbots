@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 ADDON = ROOT / "add-ons" / "multibot"
-REGISTRY = ROOT / "src" / "Bot" / "Brain" / "Registry"
+REGISTRY = ROOT / "src" / "core" / "bot" / "brain" / "registry"
 
 # PlayerbotAI understands these words itself, they are in no registry.
 BUILT_IN = {"reset"}
@@ -21,7 +21,7 @@ BUILT_IN = {"reset"}
 CREATOR = re.compile(r'creators\["([^"]+)"\]\s*=\s*&(\w+)::')
 TEXT = r'"([^"]+)"'
 
-# Where the add-on sends a command: the functions of Core/Chat.lua and Core/Bots.lua, and the controls of a bar.
+# Where the add-on sends a command: the functions of core/Chat.lua and core/Bots.lua, and the controls of a bar.
 SENDERS = [
     re.compile(r'\b(?:tell|toGroup|toTargetOrGroup|tellGroup|toEachBot|forTarget)\((?:\w+ \.\. )?' + TEXT),
     re.compile(r'\bwhisper\([^,()]+, ' + TEXT),
@@ -44,7 +44,7 @@ def read_registry(files, kind=""):
 def read_addon_commands():
     """Each command that the add-on sends, and the file that does it."""
     commands = {}
-    for file in sorted(ADDON.glob("Core/*.lua")) + sorted(ADDON.glob("UI/*.lua")):
+    for file in sorted(ADDON.glob("core/*.lua")) + sorted(ADDON.glob("ui/*.lua")):
         code = re.sub(r"--.*", "", file.read_text(encoding="utf-8"))
         for sender in SENDERS:
             for command in filter(None, map(str.strip, sender.findall(code))):
@@ -53,7 +53,7 @@ def read_addon_commands():
 
 
 def find_strategies(code):
-    """The strategies in a piece of UI/Strategies.lua: of toggle(icon, tip, "co", name, ...) and of { name, icon, tip }."""
+    """The strategies in a piece of ui/Strategies.lua: of toggle(icon, tip, "co", name, ...) and of { name, icon, tip }."""
     names = set()
     for arguments in re.findall(r'\btoggle\([^()]*?"(?:co|nc)", ([^()]*)\)', code):
         names |= set(re.findall(TEXT, arguments))
@@ -62,7 +62,7 @@ def find_strategies(code):
 
 def read_addon_strategies():
     """{ class: its strategies }, and those of every class under "all"."""
-    code = re.sub(r"--.*", "", (ADDON / "UI" / "Strategies.lua").read_text(encoding="utf-8"))
+    code = re.sub(r"--.*", "", (ADDON / "ui" / "Strategies.lua").read_text(encoding="utf-8"))
 
     # What more classes have is in functions: local function aoe() return toggle(...) end
     helpers = dict(re.findall(r"^local function (\w+)\(.*?\)(.*?end)$", code, re.M | re.S))
@@ -92,7 +92,7 @@ def is_known(command, triggers, actions):
 
 def main():
     """Prints the differences. The exit code is 1 when there is an error."""
-    classes = {folder.name: list(folder.glob("*AiObjectContext.cpp")) for folder in (ROOT / "src" / "Class").iterdir()}
+    classes = {folder.name: list(folder.glob("*AiObjectContext.cpp")) for folder in (ROOT / "src" / "core" / "class").iterdir()}
     triggers = read_registry([REGISTRY / "ChatTriggerContext.h"])
     actions = read_registry([*REGISTRY.glob("*ActionContext.h"), *sum(classes.values(), [])])
     common = read_registry([REGISTRY / "StrategyContext.h"])
@@ -103,7 +103,7 @@ def main():
 
     strategies = read_addon_strategies()
     for name, wanted in strategies.items():
-        known = common if name == "all" else common | read_registry(classes[name], "Strateg")
+        known = common if name == "all" else common | read_registry(classes[name.lower()], "Strateg")
         errors += [f"Strategies.lua: {name} has no strategy: {strategy}" for strategy in sorted(wanted - known)]
 
     used = set().union(*(find_names(command, triggers) for command in commands))

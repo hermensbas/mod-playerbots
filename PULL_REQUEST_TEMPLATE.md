@@ -89,7 +89,7 @@ Was any code copied or adapted from another project (CMaNGOS playerbots, MaNGOS,
 Translations: anything new that bots say in chat must go through GetBotTextOrDefault with English
 as the fallback, and the translations for all nine AzerothCore locales go in an SQL update. Example:
 data/sql/playerbots/updates/2025_12_27_ai_playerbot_fishing_text.sql, used in
-src/Bot/Activity/Profession/FishAction.cpp.
+src/core/bot/activity/profession/FishAction.cpp.
 -->
 - [ ] New bot chat lines are translated (see comment above), or there are none.
 - [ ] New source files use the GPLv2 header.
