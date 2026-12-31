@@ -153,9 +153,9 @@ bool PlayerHasFlag::IsCapturingFlag(Player* bot)
             return false;  // bot doesn't have flag
         }
 
-        if (RealBgType(bot) == BATTLEGROUND_EY)
+        if (battleground && RealBgType(bot) == BATTLEGROUND_EY)
         {
-            BattlegroundEY* bg = (BattlegroundEY*)bot->GetBattleground();
+            BattlegroundEY* bg = (BattlegroundEY*)battleground;
 
             // Check if bot has the flag
             if (bot->GetGUID() == bg->GetFlagPickerGUID())

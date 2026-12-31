@@ -124,8 +124,9 @@ bool BuyAction::Execute(Event event)
                     // Reuse the score computed for the sort.
                     float newScore = itemScores.at(proto->ItemId).first;
 
-                    // Skip if we already bought a better item for this slot
-                    if (bestPurchasedItemScore.find(invType) != bestPurchasedItemScore.end() &&
+                    // Skip if we already bought a better item for this slot. Food and reagents have none.
+                    if (invType != INVTYPE_NON_EQUIP &&
+                        bestPurchasedItemScore.find(invType) != bestPurchasedItemScore.end() &&
                         bestPurchasedItemScore[invType] > newScore)
                     {
                         break;  // Skip lower-scoring items

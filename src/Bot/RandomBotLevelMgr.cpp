@@ -345,11 +345,11 @@ void RandomBotLevelMgr::AdjustBotToRange(Player* bot, int targetRangeIndex, Team
         factionRanges[targetRangeIndex].Lower, factionRanges[targetRangeIndex].Upper);
 }
 
-// Loads the list of social friend low GUIDs (character_social, flags = 1) into _socialFriendsList.
+// Loads the list of social friend low GUIDs (character_social, the first flag) into _socialFriendsList.
 void RandomBotLevelMgr::LoadSocialFriendList()
 {
     _socialFriendsList.clear();
-    QueryResult result = CharacterDatabase.Query("SELECT friend FROM character_social WHERE flags = 1");
+    QueryResult result = CharacterDatabase.Query("SELECT friend FROM character_social WHERE flags & 1");
 
     if (!result || result->GetRowCount() == 0)
         return;

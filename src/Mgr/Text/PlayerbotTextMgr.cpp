@@ -112,8 +112,12 @@ std::string PlayerbotTextMgr::GetBotText(std::string name)
     }
 
     std::vector<BotTextEntry> const& list = found->second;
-    BotTextEntry textEntry = list[urand(0, list.size() - 1)];
-    return !textEntry.m_text[GetLocalePriority()].empty() ? textEntry.m_text[GetLocalePriority()] : textEntry.m_text[0];
+    std::map<uint32, std::string> const& texts = list[urand(0, list.size() - 1)].m_text;
+    auto text = texts.find(GetLocalePriority());
+    if (text == texts.end() || text->second.empty())
+        text = texts.find(0);
+
+    return text != texts.end() ? text->second : "";
 }
 
 std::string PlayerbotTextMgr::GetBotText(std::string name, std::map<std::string, std::string> placeholders)
@@ -130,7 +134,10 @@ std::string PlayerbotTextMgr::GetBotText(std::string name, std::map<std::string,
 std::string PlayerbotTextMgr::GetBotTextOrDefault(std::string name, std::string defaultText,
     std::map<std::string, std::string> placeholders)
 {
-    std::string botText = GetBotText(name, placeholders);
+    // Without a row in the table the text of the code is meant, so that is no error for the log.
+    auto const found = botTexts.find(name);
+    std::string const botText =
+        found != botTexts.end() && !found->second.empty() ? GetBotText(name, placeholders) : "";
     if (botText.empty())
     {
         ApplyPlaceholders(defaultText, placeholders);

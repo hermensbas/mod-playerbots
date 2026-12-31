@@ -39,6 +39,10 @@ bool QueryQuestAction::Execute(Event event)
         }
     }
 
+    // An empty place in the log has the number 0 too.
+    if (!questId)
+        return false;
+
     for (uint16 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
     {
         if (questId != bot->GetQuestSlotQuestId(slot))

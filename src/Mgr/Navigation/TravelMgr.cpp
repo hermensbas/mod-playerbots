@@ -32,6 +32,7 @@
 #include <algorithm>
 #include <iomanip>
 #include <numeric>
+#include <tuple>
 #include <utility>
 
 // Navigation data
@@ -1202,6 +1203,8 @@ void TravelMgr::addMapTransfer(WorldPosition start, WorldPosition end, float por
     // Calculate shortcuts.
     if (makeShortcuts)
     {
+        // Added after the loop: a new entry can move all others of this table.
+        std::vector<std::tuple<WorldPosition, WorldPosition, float>> shortcuts;
         for (auto& mapTransfers : mapTransfersMap)
         {
             uint32 sMapt = mapTransfers.first.first;
@@ -1213,17 +1216,21 @@ void TravelMgr::addMapTransfer(WorldPosition start, WorldPosition end, float por
                 {
                     float newDistToEnd = mapTransDistance(*mapTransfer.getPointFrom(), start) + portalDistance;
                     if (mapTransDistance(*mapTransfer.getPointFrom(), end) > newDistToEnd)
-                        addMapTransfer(*mapTransfer.getPointFrom(), end, newDistToEnd, false);
+                        shortcuts.emplace_back(*mapTransfer.getPointFrom(), end, newDistToEnd);
                 }
 
                 if (sMapt == eMap && eMapt != sMap)  // S1 >THIS> [E1 -> S2 >MT> E2]
                 {
                     float newDistToEnd = portalDistance + mapTransDistance(end, *mapTransfer.getPointTo());
                     if (mapTransDistance(start, *mapTransfer.getPointTo()) > newDistToEnd)
-                        addMapTransfer(start, *mapTransfer.getPointTo(), newDistToEnd, false);
+                        shortcuts.emplace_back(start, *mapTransfer.getPointTo(), newDistToEnd);
                 }
             }
         }
+
+        for (auto const& [from, to, distance] : shortcuts)
+            if (mapTransDistance(from, to) > distance)
+                addMapTransfer(from, to, distance, false);
     }
 
     // Add actual transfer.

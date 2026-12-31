@@ -327,8 +327,8 @@ bool MovementAction::MoveTo(uint32 mapId, float x, float y, float z, bool /*idle
 {
     // In cmangos each move is a trip. Here only one to another map: on its own map the bot would go to the same
     // coordinates.
-    if (mapId != bot->GetMapId() && !bot->GetMap()->Instanceable())
-        return JourneyTo(WorldPosition(mapId, x, y, z));
+    if (mapId != bot->GetMapId())
+        return !bot->GetMap()->Instanceable() && JourneyTo(WorldPosition(mapId, x, y, z));
 
     if (!IsMovingAllowed())
     {

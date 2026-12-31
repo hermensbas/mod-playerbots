@@ -109,7 +109,8 @@ bool SeeSpellAction::Execute(Event event)
         Creature* wpCreature =
             bot->SummonCreature(15631, spellPosition.GetPositionX(), spellPosition.GetPositionY(), spellPosition.GetPositionZ(),
                                 spellPosition.GetOrientation(), TEMPSUMMON_TIMED_DESPAWN, 2000.0f);
-        wpCreature->SetObjectScale(0.5f);
+        if (wpCreature)
+            wpCreature->SetObjectScale(0.5f);
         RESET_AI_VALUE(std::string, "RTSC next spell action");
 
         return true;

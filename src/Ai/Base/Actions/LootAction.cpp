@@ -576,7 +576,7 @@ bool StoreLootAction::Execute(Event event)
                 bool hasFreeStack = false;
                 for (auto stack : found)
                 {
-                    if (stack->GetCount() + itemcount < maxStack)
+                    if (stack->GetCount() + itemcount <= maxStack)
                     {
                         hasFreeStack = true;
                         break;
@@ -595,6 +595,7 @@ bool StoreLootAction::Execute(Event event)
             bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, place, itemid, itemcount) == EQUIP_ERR_OK)
         {
             uint32 price = itemcount * ItemUsageValue::GetBuyPrice(bot, proto) + gold;
+            gold = 0;  // once, and not for every item of the corpse
             if (price)
                 sRandomPlayerbotMgr.AddTradeDiscount(bot, master, price);
         }

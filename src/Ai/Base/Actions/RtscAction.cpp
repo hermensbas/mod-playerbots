@@ -87,7 +87,8 @@ bool RTSCAction::Execute(Event event)
             bot->SummonCreature(15631, spellPosition.GetPositionX(), spellPosition.GetPositionY(),
                                 spellPosition.GetPositionZ(), spellPosition.GetOrientation(), TEMPSUMMON_TIMED_DESPAWN,
                                 2000.0f);
-        wpCreature->SetObjectScale(0.5f);
+        if (wpCreature)
+            wpCreature->SetObjectScale(0.5f);
 
         return true;
     }
@@ -119,7 +120,8 @@ bool RTSCAction::Execute(Event event)
                 bot->SummonCreature(15631, spellPosition.GetPositionX(), spellPosition.GetPositionY(),
                                     spellPosition.GetPositionZ(), spellPosition.GetOrientation(),
                                     TEMPSUMMON_TIMED_DESPAWN, 2000.0f);
-            wpCreature->SetObjectScale(0.5f);
+            if (wpCreature)
+                wpCreature->SetObjectScale(0.5f);
         }
 
         return true;
