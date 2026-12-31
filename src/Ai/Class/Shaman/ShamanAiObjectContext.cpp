@@ -158,14 +158,12 @@ public:
         creators["party member cleanse spirit poison"] = &ShamanATriggerFactoryInternal::party_member_cleanse_poison;
         creators["party member cleanse spirit curse"] = &ShamanATriggerFactoryInternal::party_member_cleanse_curse;
         creators["party member cleanse spirit disease"] = &ShamanATriggerFactoryInternal::party_member_cleanse_disease;
-        creators["shock"] = &ShamanATriggerFactoryInternal::shock;
         creators["frost shock snare"] = &ShamanATriggerFactoryInternal::frost_shock_snare;
         creators["heroism"] = &ShamanATriggerFactoryInternal::heroism;
         creators["bloodlust"] = &ShamanATriggerFactoryInternal::bloodlust;
         creators["elemental mastery"] = &ShamanATriggerFactoryInternal::elemental_mastery;
         creators["wind shear on enemy healer"] = &ShamanATriggerFactoryInternal::wind_shear_on_enemy_healer;
         creators["earth shield on main tank"] = &ShamanATriggerFactoryInternal::earth_shield_on_main_tank;
-        creators["maelstrom weapon 3"] = &ShamanATriggerFactoryInternal::maelstrom_weapon_3;
         creators["maelstrom weapon 4"] = &ShamanATriggerFactoryInternal::maelstrom_weapon_4;
         creators["maelstrom weapon 5"] = &ShamanATriggerFactoryInternal::maelstrom_weapon_5;
         creators["flame shock"] = &ShamanATriggerFactoryInternal::flame_shock;
@@ -203,7 +201,6 @@ public:
     }
 
 private:
-    static Trigger* maelstrom_weapon_3(PlayerbotAI* botAI) { return new MaelstromWeaponTrigger(botAI, 3); }
     static Trigger* maelstrom_weapon_4(PlayerbotAI* botAI) { return new MaelstromWeaponTrigger(botAI, 4); }
     static Trigger* maelstrom_weapon_5(PlayerbotAI* botAI) { return new MaelstromWeaponTrigger(botAI, 5); }
     static Trigger* heroism(PlayerbotAI* botAI) { return new HeroismTrigger(botAI); }
@@ -229,7 +226,6 @@ private:
     static Trigger* off_hand_weapon_no_imbue(PlayerbotAI* botAI) { return new OffHandWeaponNoImbueTrigger(botAI); }
     static Trigger* water_shield(PlayerbotAI* botAI) { return new WaterShieldTrigger(botAI); }
     static Trigger* lightning_shield(PlayerbotAI* botAI) { return new LightningShieldTrigger(botAI); }
-    static Trigger* shock(PlayerbotAI* botAI) { return new ShockTrigger(botAI); }
     static Trigger* frost_shock_snare(PlayerbotAI* botAI) { return new FrostShockSnareTrigger(botAI); }
     static Trigger* wind_shear_on_enemy_healer(PlayerbotAI* botAI) { return new WindShearInterruptEnemyHealerSpellTrigger(botAI); }
     static Trigger* earth_shield_on_main_tank(PlayerbotAI* botAI) { return new EarthShieldOnMainTankTrigger(botAI); }
@@ -287,10 +283,7 @@ public:
         creators["lesser healing wave"] = &ShamanAiObjectContextInternal::lesser_healing_wave;
         creators["healing wave on party"] = &ShamanAiObjectContextInternal::healing_wave_on_party;
         creators["lesser healing wave on party"] = &ShamanAiObjectContextInternal::lesser_healing_wave_on_party;
-        creators["earth shield"] = &ShamanAiObjectContextInternal::earth_shield;
-        creators["earth shield on party"] = &ShamanAiObjectContextInternal::earth_shield_on_party;
         creators["chain heal on party"] = &ShamanAiObjectContextInternal::chain_heal;
-        creators["riptide"] = &ShamanAiObjectContextInternal::riptide;
         creators["riptide on party"] = &ShamanAiObjectContextInternal::riptide_on_party;
         creators["stormstrike"] = &ShamanAiObjectContextInternal::stormstrike;
         creators["lava lash"] = &ShamanAiObjectContextInternal::lava_lash;
@@ -340,7 +333,6 @@ public:
         creators["frost resistance totem"] = &ShamanAiObjectContextInternal::frost_resistance_totem;
         creators["fire elemental totem"] = &ShamanAiObjectContextInternal::fire_elemental_totem;
         creators["fire elemental totem melee"] = &ShamanAiObjectContextInternal::fire_elemental_totem_melee;
-        creators["earth elemental totem"] = &ShamanAiObjectContextInternal::earth_elemental_totem;
         creators["hex"] = &ShamanAiObjectContextInternal::hex;
         creators["healing stream totem"] = &ShamanAiObjectContextInternal::healing_stream_totem;
         creators["mana spring totem"] = &ShamanAiObjectContextInternal::mana_spring_totem;
@@ -405,12 +397,9 @@ private:
     static Action* lesser_healing_wave(PlayerbotAI* botAI) { return new CastLesserHealingWaveAction(botAI); }
     static Action* healing_wave_on_party(PlayerbotAI* botAI) { return new CastHealingWaveOnPartyAction(botAI); }
     static Action* lesser_healing_wave_on_party(PlayerbotAI* botAI) { return new CastLesserHealingWaveOnPartyAction(botAI); }
-    static Action* earth_shield(PlayerbotAI* botAI) { return new CastEarthShieldAction(botAI); }
-    static Action* earth_shield_on_party(PlayerbotAI* botAI) { return new CastEarthShieldOnPartyAction(botAI); }
     static Action* chain_heal(PlayerbotAI* botAI) { return new CastChainHealAction(botAI); }
     static Action* natures_swiftness(PlayerbotAI* botAI) { return new CastShamanNaturesSwiftnessAction(botAI); }
     static Action* tidal_force(PlayerbotAI* botAI) { return new CastTidalForceAction(botAI); }
-    static Action* riptide(PlayerbotAI* botAI) { return new CastRiptideAction(botAI); }
     static Action* riptide_on_party(PlayerbotAI* botAI) { return new CastRiptideOnPartyAction(botAI); }
     static Action* stormstrike(PlayerbotAI* botAI) { return new CastStormstrikeAction(botAI); }
     static Action* lava_lash(PlayerbotAI* botAI) { return new CastLavaLashAction(botAI); }
@@ -437,7 +426,6 @@ private:
     static Action* totem_of_wrath(PlayerbotAI* botAI) { return new CastTotemOfWrathAction(botAI); }
     static Action* frost_resistance_totem(PlayerbotAI* botAI) { return new CastFrostResistanceTotemAction(botAI); }
     static Action* fire_elemental_totem(PlayerbotAI* botAI) { return new CastFireElementalTotemAction(botAI); }
-    static Action* earth_elemental_totem(PlayerbotAI* botAI) { return new CastEarthElementalTotemAction(botAI); }
     static Action* hex(PlayerbotAI* botAI) { return new CastHexAction(botAI); }
     static Action* fire_elemental_totem_melee(PlayerbotAI* botAI) { return new CastFireElementalTotemMeleeAction(botAI); }
     static Action* healing_stream_totem(PlayerbotAI* botAI) { return new CastHealingStreamTotemAction(botAI); }

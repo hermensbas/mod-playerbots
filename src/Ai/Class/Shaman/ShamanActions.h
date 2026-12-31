@@ -391,32 +391,11 @@ public:
         HealPartyMemberAction(botAI, "chain heal", 15.0f, HealingManaEfficiency::HIGH) {}
 };
 
-class CastRiptideAction : public CastHealingSpellAction
-{
-public:
-    CastRiptideAction(PlayerbotAI* botAI) :
-        CastHealingSpellAction(botAI, "riptide") {}
-};
-
 class CastRiptideOnPartyAction : public HealPartyMemberAction
 {
 public:
     CastRiptideOnPartyAction(PlayerbotAI* botAI) :
         HealPartyMemberAction(botAI, "riptide", 15.0f, HealingManaEfficiency::VERY_HIGH) {}
-};
-
-class CastEarthShieldAction : public CastBuffSpellAction
-{
-public:
-    CastEarthShieldAction(PlayerbotAI* botAI) :
-        CastBuffSpellAction(botAI, "earth shield") {}
-};
-
-class CastEarthShieldOnPartyAction : public BuffOnPartyAction
-{
-public:
-    CastEarthShieldOnPartyAction(PlayerbotAI* botAI) :
-        BuffOnPartyAction(botAI, "earth shield") {}
 };
 
 class CastEarthShieldOnMainTankAction : public BuffOnMainTankAction
@@ -552,15 +531,6 @@ public:
 
     virtual std::string const GetTargetName() override { return "self target"; }
     virtual bool isUseful() override { return CastTotemAction::isUseful(); }
-};
-
-// No strategy uses it yet. A player can ask for it with `do earth elemental totem`.
-class CastEarthElementalTotemAction : public CastTotemAction
-{
-public:
-    CastEarthElementalTotemAction(PlayerbotAI* botAI) : CastTotemAction(botAI, "earth elemental totem", "") {}
-
-    std::string const GetTargetName() override { return "self target"; }
 };
 
 class CastFireElementalTotemMeleeAction : public CastTotemAction
