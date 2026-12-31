@@ -146,7 +146,7 @@ def main():
 
     layout = sorted(set(re.findall(r'^(.*?\.(?:cpp|h)):\d+:\d+: error', run_clang_format(files, '--dry-run', '-Werror'), re.M)))
     faults = [f'{path}: the layout is not right, repair it with --format' for path in layout] + check_old_code(files)
-    print('\n'.join(faults))
+    print('\n'.join(faults), flush=True)
     linter = subprocess.run([sys.executable, os.path.join('apps', 'codestyle', 'codestyle-cpp.py')])
     if faults or linter.returncode:
         sys.exit(f'\nThe code standard: {len(faults)} faults, and see the list above. The rules: .agents/docs/cpp-playerbots.md')

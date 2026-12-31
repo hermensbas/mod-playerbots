@@ -1,0 +1,35 @@
+#!/bin/sh
+# Before each push: the check of the code standard, on exactly the commits that go out. A fault stops the push.
+# Switch it on once: git config core.hooksPath .githooks
+
+# The python and python3 of the Microsoft Store are empty: they only open the shop. So look for one that works.
+find_python() {
+    for program in python3 python py "$LOCALAPPDATA"/Programs/Python/Python3*/python.exe; do
+        if [ "$("$program" -c 'print(1)' 2> /dev/null | tr -d '\r')" = 1 ]; then
+            echo "$program"
+            return
+        fi
+    done
+}
+
+stop() {
+    printf '\nThe push is stopped: %s\n' "$1" >&2
+    exit 1
+}
+
+python=$(find_python)
+[ -n "$python" ] || stop "there is no Python that works, so nothing could be checked."
+
+folder=$(mktemp -d) || stop "no temporary folder."
+trap 'rm -rf "$folder"' EXIT
+
+while read -r _ commit _ _; do
+    case $commit in
+        *[!0]*) ;;
+        *) continue ;; # Only zeros: a branch or a tag is taken away.
+    esac
+    rm -rf "$folder"/* "$folder"/.clang-format
+    git archive "$commit" | tar -xf - -C "$folder" || stop "the files of $commit cannot be read."
+    [ -f "$folder/apps/codestyle/check.py" ] || continue # A commit from before the code standard.
+    (cd "$folder" && PYTHONUTF8=1 "$python" apps/codestyle/check.py) || stop "see the faults above."
+done

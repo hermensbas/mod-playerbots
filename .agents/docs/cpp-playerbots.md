@@ -22,8 +22,10 @@ the rest simple.
 - **`make check` starts `apps/codestyle/check.py`.** Without `make`: `python apps/codestyle/check.py`. The layout:
   `make format`, or `check.py --format`. It needs `clang-format` 23.1.1, another version gives another layout:
   `python -m pip install clang-format==23.1.1`.
+- **Build after `make format`.** It can put a brace in the middle of a line that begins with a macro, such as
+  `AI_VALUE(PositionMap&, "position")[name].Set(...)`.
 - **A push with a fault is refused.** Switch that on once: `git config core.hooksPath .githooks`.
-- **Old code that breaks rule 4, 7 or 9 is in `apps/codestyle/old_code.csv`.** That list may only become shorter. You
+- **Old code that breaks rule 7 or 9 is in `apps/codestyle/old_code.csv`.** That list may only become shorter. You
   repaired something in it? `check.py --shorten` takes it out.
 - **The dungeons and raids** (`src/Instance/Dungeon/`, `src/Instance/Raid/`) are left alone: they are almost the same as in
   the original project, and so its repairs still fit.

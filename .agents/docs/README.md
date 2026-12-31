@@ -12,7 +12,7 @@ Read them **before** you begin.
 | Every change, also a small one | [workflow](workflow.md) |
 | New or changed behaviour of bots | [design](design.md), [traps](traps.md), [cmangos](cmangos.md) |
 | A bot does something wrong, a slow server, a crash, a freeze | [debugging](debugging.md) first |
-| C++ | [core](systems/core.md), [the rules of the core](cpp-guidelines.md), [our rules](cpp-playerbots.md) |
+| C++ | [core](systems/core.md), [the rules of the core](cpp-guidelines.md), [our rules and the code standard](cpp-playerbots.md) |
 | You look for something, or add a file | [architecture](architecture.md) |
 | A strategy, action, trigger, value or multiplier, `AiFactory.cpp` | [ai-engine](ai-engine.md) |
 | What bots do all day: quests, cities, gathering | [rpg](systems/rpg.md) |
@@ -55,6 +55,7 @@ the wiki, or a commit.
 | For | People: players, owners of a server | Agents and developers who change the code |
 | Says | What you see, what you can set, what to type | How the code does it, why, and the rules |
 | Never | Names of functions, tables of the database | Steps for owners, lists of commands or settings |
+| A small drawing | Mermaid, GitHub draws it | Text with arrows, so that everybody can read the raw file |
 
 - Each fact stands in one of them, and the other one links to it.
 - Behaviour or a setting changed? Look at both, in the same change.

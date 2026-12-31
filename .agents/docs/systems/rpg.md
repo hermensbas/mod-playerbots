@@ -8,6 +8,15 @@ quest. A cmangos bot buys it when it is at an auctioneer for something else.
 
 ## The draw
 
+```
+an activity ends ──> somebody leads the bot? ── yes ──> no goals of its own
+       ^                        │ no
+       │                        v
+       │      guild meeting or work ──> errand ──> quests of `doquest` ──> the draw
+       │                                                                      │
+       └────────────────────────── a new activity <───────────────────────────┘
+```
+
 A bot does one activity at a time (`NewRpgStatus`, its data is in `NewRpgInfo`). When it ends, the bot draws a new one
 (`NewRpgBaseAction::RandomChangeStatus`):
 

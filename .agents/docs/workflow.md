@@ -2,6 +2,12 @@
 
 For every change, also a small one. Do not skip a step because it looks simple.
 
+```
+review what is there ──> plan, and a yes ──> code ──> review twice ──> build ──> test ──> report
+         ^                                                                        │
+         └────────────── another cause than you thought, or something broke ──────┘
+```
+
 | Step | What you do | Done when |
 |---|---|---|
 | **1. Review what is there** | Read our code from the trigger to the action, then the same in [cmangos](cmangos.md), then what the core does with it. Look at the [known traps](traps.md) | You can show the cause, not only name it |

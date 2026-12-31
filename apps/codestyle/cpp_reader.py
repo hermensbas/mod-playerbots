@@ -8,6 +8,7 @@ COMMENT_OR_TEXT = re.compile(
 TYPE = re.compile(r'\b(class|struct|union|enum)\b(?:\s+(?:class|struct))?\s+(?:\w+\s+)*?(\w[\w:]*)\s*(?:final\s*)?(?::[^:].*)?$', re.DOTALL)
 FUNCTION = re.compile(r'((?:[\w~]+(?:<[^<>()]*>)?::)*(?:operator\s*[^\s(]+|~?\w+))\s*\(', re.DOTALL)
 CONTROL = re.compile(r'^(?:if|else|for|while|do|switch|try|catch|return|case|default)\b')
+MACRO = re.compile(r'^[ \t]*#[ \t]*define\b(?:[^\n]*\\\n)*[^\n]*', re.MULTILINE)
 # Rows of a table: names in a context, or the values of a list. They do not make a function hard to read.
 DATA_ROW = re.compile(r'^\s*(?:creators\[|\{.*\}?,?\s*$|[\w:]+,\s*$|-?[\d.]+f?,)')
 
@@ -24,7 +25,12 @@ class Scope:
 
 def blank_comments_and_texts(text):
     """The same text with spaces in place of comments and texts, so that all positions stay the same."""
-    return COMMENT_OR_TEXT.sub(lambda match: re.sub(r'\S', ' ', match.group()), text)
+    return COMMENT_OR_TEXT.sub(blank, text)
+
+
+def blank(match):
+    """Spaces in place of what was found. Line ends stay."""
+    return re.sub(r'\S', ' ', match.group())
 
 
 def kind_of(header, outer):
@@ -51,7 +57,8 @@ def has_comment_above(lines, line):
 
 
 def read_scopes(text, code):
-    """All classes and functions of a file that are not inside a function. `code` is the text without comments."""
+    """All classes and functions of a file that are not inside a function or a macro. `code`: without comments."""
+    code = MACRO.sub(blank, code)
     lines, code_lines, stack, start, found = text.split('\n'), code.split('\n'), [], 0, []
     line_of = [0]
     for match in re.finditer('\n', code):
