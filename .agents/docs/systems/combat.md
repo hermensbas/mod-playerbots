@@ -40,6 +40,14 @@ spell at once.
 - **A rule for one class stays with that class.** `src/Ai/Base/` changes all ten classes.
 - **Damage, tank and healer each need their own look.** A change that is good for one can be wrong for the others.
 
+- **A healer heals first.** A trigger for something else that takes a turn (a totem, a dispel, a step back) asks
+  `MustHealFirst`.
+- **A buff for the whole group asks `HighestBuffTrigger`.** Under a stronger one of the same kind the core refuses it
+  only after the cast, and the bot casts it again and again: Battle Shout and Blessing of Might, Horn of Winter and a
+  totem.
+- **An enemy that somebody put to sleep stays asleep.** A trigger for an attack that hits many asks `IsSleeperNear`, not
+  in raids. Roots and fear do not count: they do not end by each hit.
+
 ## Prove it
 
 Test each spec that you touched, on the level where it learns the spell and on level 80: alone, in a group, and against

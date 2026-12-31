@@ -157,6 +157,8 @@ git clone https://github.com/hermensbas/mod-playerbots.git --branch=master ~/aze
 cd ~/azerothcore/modules/mod-playerbots
 ```
 
+The first line installs `git` and `make`. You need `make` for all steps below.
+
 Stay in this folder: all `make` commands work from here.
 
 ### 2. Check your settings
@@ -185,6 +187,8 @@ make install
 
 This makes the database, compiles the server, downloads the maps and makes the settings files. The compile takes the
 most time.
+
+Do you want to see the menu with all commands? Type only `make`.
 
 ### 5. Make the walking maps for the bots
 

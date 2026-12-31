@@ -20,7 +20,7 @@ that work out of the box, and how they connect to AzerothCore. The complete list
 | Part | Follow | Ours is in |
 |---|---|---|
 | The brain: engine, active and paused bots, the manager of the random bots | cmangos | `src/Bot/` |
-| Movement and basic behaviour, long journeys | cmangos | `MovementActions*`, `src/Mgr/Move/`, `src/Mgr/Travel/` |
+| Movement and basic behaviour, long journeys | cmangos | `MovementActions*`, `src/Mgr/Navigation/` |
 | Fights: classes, class skills, targets, healing, pets, PvP | cmangos | `src/Ai/Class/`, `src/Ai/Base/` |
 | Questing, from choosing a quest to its reward | cmangos | `src/Ai/World/Rpg/`, `src/Ai/Base/Actions/` |
 | Errands: what a bot needs before anything else | cmangos | `NewRpgStatusUpdateAction::GoOnErrand` |

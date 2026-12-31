@@ -13,7 +13,13 @@ mistake. Found a new one? One line, with what is true.
 | Every bot does this now | With the default settings 9 of 10 are paused ([timing](systems/timing.md#active-or-paused)) |
 | `IsFreeAlt` finds the character of a player | Not while its player is online. Before a bot uses money, a bank or things, ask `IsRandomBot(bot)`, and `!HasGameClientMaster()` when a player could get them. An altbot once could empty the bank of its player |
 | `GetPlayer(event)` is the one who asks | It is the one that the player has selected: another player, or the bot itself. Who asks is `event.getOwner()` |
+| The members of a group are all there | `GetFirstMember` only knows those who are online. A random bot waits in the group of a player who logged out: ask `PlayerbotAI::HasPlayer(group)` |
+| No `GetPet()`, so the hunter has no pet | It can be dismissed, or dead (`PetStable::GetUnslottedHunterPet`). A new pet deletes that one, with its name and its talents |
+| Things only leave the bags by selling | An NPC that collects something takes it too, without a quest in the log (`IsHandOverQuest`). An altbot gave away the cloth of its player. Ask `WantsToHandOver` |
+| `PlayerbotFactory` only works on bots of the server | `maintenance` and `autogear` use it for the character of a player too. `Randomize(false)` destroys everything. `InitAmmo()` leaves the old arrows and bullets of a player alone. Before it destroys or resets something, ask `IsInRandomAccountList` with the account |
+| `SetSkill` with 0 only changes a number | The core also takes all spells of that skill. With riding goes Cold Weather Flying |
 | The bot does an order when it can | An order comes once. An action that returns false because the bot walks has lost it: stop first, then act |
+| `SetDuration` in an action only makes the bot wait | An order runs in the reaction engine. A long duration there holds back all other orders, and the bot does not fight back. For a long wait ask `IsReaction()` and use `SetNextCheckDelay` (`UseItemAction::WaitForMeal`) |
 | A bot has `grind`, so it attacks | An altbot and a bot in the group of a player do not have it. For a quest or its own work `FightsForItsWorkTrigger` does it |
 | A new field in `NewRpgInfo` ends with the activity | Only when `NewRpgInfo::Reset` clears it |
 | A paused bot does not come here | It does when the relevance is 100 or more. `ACTION_PASSTHROUGH` is 100. Ask `AllowActivity` in the trigger |
@@ -26,17 +32,28 @@ mistake. Found a new one? One line, with what is true.
 | The action returned true, so it worked | True only ends the turn. True without doing something blocks the bot |
 | My small action gets its turn | An RPG action takes nearly every turn. Use `ACTION_BESIDE_RPG` |
 | My rule is right, so all is well | Two right rules can undo each other for ever: "free aura" gave a paladin another aura, and the rule for its favourite one took it back. Watch the bot for a minute, and let one rule ask the other |
+| Two orders at the same moment are two orders | A trigger keeps one text, and the queue one action of each name. The second order with the same name must wait ([ai-engine](ai-engine.md#an-order-of-a-player)) |
+| `GetDuration() < 700` means that the aura ends soon | An aura without an end has -1 |
+| A field of the core is one part of a sum | `PLAYER_EXPERTISE` already has the rating in it, and we added it again. Read who fills the field |
+| The settings are read once | `rndbot reload` reads them again while the server runs. Empty a list before you fill it, and load large tables only once |
 | It compiles, so it runs | A name that is in no context never runs, and nothing says so ([ai-engine](ai-engine.md#wiring-checklist)) |
+| `++` inside a log line counts | Only while the log shows that line: `LOG_INFO` and the others do not look at their values otherwise. Count on a line of its own |
+| A bot may not follow in this fight, so take the strategy `follow` away | Nobody gives it back after a wipe. Block the action with a multiplier for as long as the fight goes on, as `UlduarHoldMultiplier` does |
 
 ## The world
 
 | You think | True is |
 |---|---|
 | The NPC of the data is there | A quest, an event or a phase can hide it. Ask `TravelMgr::IsThere`, and look with `.gm off` |
+| An area trigger is where its point is | The point is the middle of a ball or a box. At the raid entrance of Ulduar it hangs 75 yards in the air. The bot must stand inside (`IsPointInAreaTriggerZone`) |
+| There is ground under water | The walking map only has the surface |
+| From a point on the walking map a bot can go on | It can be a loose piece: a room without a door, the top of a rock (`HasWayOut` in `TravelNode.cpp`) |
 | Map 530 is Outland | The start zones of the blood elves and draenei are on it too. A bot of level 5 there is normal |
 | Both sides have the same quest | Often there are two with one name. `AllowableRaces`: 1101 = Alliance, 690 = Horde, 0 = both |
 | A path was found, so it arrives | It can be a part of the way (`PATHFIND_INCOMPLETE`). Compare its end with the goal |
 | The table is as I remember it, or as in `data/sql/base` | Updates change it. `creature.id1`, `id2` and `id3` became one `creature.id` in June 2026. Ask the database: `DESCRIBE` |
+| A recipe has the effect `SPELL_EFFECT_CREATE_ITEM` | 73 gem cuts and 10 cards have `SPELL_EFFECT_CREATE_ITEM_2`. Ask `ItemSourceMgr::MakesItem` |
+| A trainer spell is only a spell | One of them can take a free place for a profession of a player. A player chooses that (`PlayerbotFactory::HasGivenProfessions`) |
 
 ## Searching and measuring
 
@@ -45,8 +62,10 @@ mistake. Found a new one? One line, with what is true.
 | The log line says why | It says what the code thought. Look up all conditions in front of it |
 | It fails there, so the mistake is there | A fallback may have tried something else first, and hides the first mistake. Look for the first one |
 | No hits, so it does not exist | Search without case, and by another name: `[New RPG]`, `[New rpg]` and `[NEW RPG]` are all in the log |
+| Nothing in the code uses this action, so it can go | Look for the name in every way: inside `TwoTriggers`, in a variable (`std::string method = "reset"`), with something behind it (`"reach party member to buff::"`), and in cmangos. A list of 270 unused names had 19 that were in use. A player also reaches each action with `do <action>`, and each trigger and action in an own list (`cs`) |
 | The number is lower, so my change helped | Only between two equal runs ([what costs time](debugging.md#what-costs-time)) |
 | The test passes, so my rule works | Test without the rule too, for example with `co -avoid aoe`. Only the difference proves it |
 | The table `character_aura` has the auras of a bot | It misses many, such as stances and the auras of a paladin. Select the bot and use `.list auras` |
+| My check found few mistakes, so it is nearly right | It only finds the kind that it looks for. A check of the height found 9 wrong travel nodes, a check of every kind 186 |
 | One strange number is a mistake | Look who made it. One stuck bot made 34 of 70 failed journeys |
 | The setting in the file counts | A variable of the system wins (`AC_PLAYERBOTS_...`), and the file with `.dist` does nothing |

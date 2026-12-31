@@ -9,7 +9,7 @@ All settings are in one file, with an explanation above each one:
 
 Change the file **without** `.dist`. The one with `.dist` holds the defaults, and an update overwrites it.
 
-After a change: type `.reload config` in the game. Some settings need a restart. When you are not sure, restart.
+After a change: type `.playerbots rndbot reload` in the game. Some settings need a restart. When you are not sure, restart.
 
 ## The five parts
 
@@ -55,6 +55,7 @@ All names below begin with `Playerbots.`
 | Bots that talk with a language model | `LLM.Enabled = 1`, and a program such as KoboldCPP | 16 |
 | Silent bots | `RandomBotTalk`, `RandomBotEmote`, `EnableBroadcasts`, `EnableGreet`, `GuildRepliesRate = 0` | 15 |
 | Battlegrounds without waiting | `RandomBotAutoJoin.BG = 1`, and choose the levels | 11 |
+| Your own bots go for the flags and bases, and do not stay with you | `BattlegroundBotsFollowMaster = 0` | 11 |
 | No PvP builds | The builds with `pvp` in `RandomClassSpecProb` = 0 | 28 |
 | Bots in better equipment | `RandomGear.QualityLimit = 4` | 18 |
 | Random bots get better equipment with each new level, for free. Without it they wear what they find, buy and get for quests | `AutoUpgradeEquip = 1` | 18 |
@@ -120,7 +121,7 @@ If you switch it on, take more bots (`MinRandomBots` and `MaxRandomBots`, chapte
 1. Set `Playerbots.DeleteRandomBotAccounts = 1` and start the server. It deletes all random bots and stops.
 2. Set it back to `0`, and start again. The server makes new bots.
 
-> Accounts that begin with `rndbot` belong to the bots, and are deleted too. Never use that name for a player.
+> Accounts with the name `rndbot` and a number, such as `rndbot12`, belong to the bots, and are deleted too. Never use such a name for a player.
 
 ## Old settings
 

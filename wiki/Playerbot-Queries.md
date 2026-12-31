@@ -6,7 +6,7 @@ For MySQL. **Make a backup first, and stop the server** before you delete or cha
 mysqldump -u acore -p acore_characters > characters.sql
 ```
 
-The accounts of random bots begin with `rndbot`. If you changed `RandomBotAccount.Prefix`, use your own name below.
+The accounts of random bots are called `rndbot` and a number. If you changed `RandomBotAccount.Prefix`, use your own name below.
 
 ## Look, change nothing
 
@@ -100,8 +100,10 @@ DELETE FROM `playerbots_random_bots`;
 DELETE FROM `playerbots_account_type`;
 
 USE `acore_characters`;
-DELETE FROM `characters` WHERE `account` IN (SELECT `id` FROM `acore_auth`.`account` WHERE `username` LIKE 'RNDBOT%') OR `account` NOT IN (SELECT `id` FROM `acore_auth`.`account`);
+DELETE FROM `characters` WHERE `account` IN (SELECT `id` FROM `acore_auth`.`account` WHERE `username` REGEXP '^RNDBOT[0-9]+$') OR `account` NOT IN (SELECT `id` FROM `acore_auth`.`account`);
 DELETE `item_instance` FROM `item_instance` JOIN `auctionhouse` ON `auctionhouse`.`itemguid` = `item_instance`.`guid` WHERE `auctionhouse`.`itemowner` NOT IN (SELECT `guid` FROM `characters`);
+-- The gold that a player bid on the item of a bot goes back.
+UPDATE `characters` JOIN (SELECT `buyguid`, SUM(`lastbid`) AS `bids` FROM `auctionhouse` WHERE `itemowner` NOT IN (SELECT `guid` FROM `characters`) GROUP BY `buyguid`) AS `lost` ON `lost`.`buyguid` = `characters`.`guid` SET `characters`.`money` = LEAST(`characters`.`money` + `lost`.`bids`, 2147483646);
 DELETE FROM `auctionhouse` WHERE `itemowner` NOT IN (SELECT `guid` FROM `characters`);
 DELETE FROM `arena_team_member` WHERE `guid` NOT IN (SELECT `guid` FROM `characters`);
 DELETE FROM `arena_team` WHERE `arenaTeamId` NOT IN (SELECT `arenaTeamId` FROM `arena_team_member`);
@@ -141,7 +143,7 @@ DELETE FROM `character_arena_stats` WHERE `guid` NOT IN (SELECT `guid` FROM `cha
 DELETE FROM `character_entry_point` WHERE `guid` NOT IN (SELECT `guid` FROM `characters`);
 
 USE `acore_auth`;
-DELETE FROM `account` WHERE `username` LIKE 'RNDBOT%';
+DELETE FROM `account` WHERE `username` REGEXP '^RNDBOT[0-9]+$';
 DELETE FROM `realmcharacters` WHERE `acctid` NOT IN (SELECT `id` FROM `account`);
 ```
 
