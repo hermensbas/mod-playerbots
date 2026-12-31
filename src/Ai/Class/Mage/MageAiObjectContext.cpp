@@ -81,14 +81,11 @@ class MageTriggerFactoryInternal : public NamedObjectContext<Trigger>
 public:
     MageTriggerFactoryInternal()
     {
-        creators["fireball"] = &MageTriggerFactoryInternal::fireball;
-        creators["pyroblast"] = &MageTriggerFactoryInternal::pyroblast;
         creators["combustion"] = &MageTriggerFactoryInternal::combustion;
         creators["fingers of frost"] = &MageTriggerFactoryInternal::fingers_of_frost;
         creators["brain freeze"] = &MageTriggerFactoryInternal::brain_freeze;
         creators["icy veins"] = &MageTriggerFactoryInternal::icy_veins;
         creators["cold snap"] = &MageTriggerFactoryInternal::cold_snap;
-        creators["ice barrier"] = &MageTriggerFactoryInternal::ice_barrier;
         creators["arcane intellect"] = &MageTriggerFactoryInternal::arcane_intellect;
         creators["arcane intellect on party"] = &MageTriggerFactoryInternal::arcane_intellect_on_party;
         creators["mage armor"] = &MageTriggerFactoryInternal::mage_armor;
@@ -114,7 +111,6 @@ public:
         creators["frostbite on target"] = &MageTriggerFactoryInternal::frostbite_on_target;
         creators["no focus magic"] = &MageTriggerFactoryInternal::no_focus_magic;
         creators["slow on enemy player"] = &MageTriggerFactoryInternal::slow_on_enemy_player;
-        creators["frostfire bolt"] = &MageTriggerFactoryInternal::frostfire_bolt;
         creators["firestarter"] = &MageTriggerFactoryInternal::firestarter;
         creators["improved scorch"] = &MageTriggerFactoryInternal::improved_scorch;
         creators["flamestrike nearby"] = &MageTriggerFactoryInternal::flamestrike_nearby;
@@ -139,14 +135,11 @@ private:
     static Trigger* blink(PlayerbotAI* botAI) { return new BlinkTrigger(botAI); }
     static Trigger* arcane_power(PlayerbotAI* botAI) { return new ArcanePowerTrigger(botAI); }
     static Trigger* hot_streak(PlayerbotAI* botAI) { return new HotStreakTrigger(botAI); }
-    static Trigger* fireball(PlayerbotAI* botAI) { return new FireballTrigger(botAI); }
-    static Trigger* pyroblast(PlayerbotAI* botAI) { return new PyroblastTrigger(botAI); }
     static Trigger* combustion(PlayerbotAI* botAI) { return new CombustionTrigger(botAI); }
     static Trigger* fingers_of_frost(PlayerbotAI* botAI) { return new FingersOfFrostTrigger(botAI); }
     static Trigger* brain_freeze(PlayerbotAI* botAI) { return new BrainFreezeTrigger(botAI); }
     static Trigger* icy_veins(PlayerbotAI* botAI) { return new IcyVeinsTrigger(botAI); }
     static Trigger* cold_snap(PlayerbotAI* botAI) { return new ColdSnapTrigger(botAI); }
-    static Trigger* ice_barrier(PlayerbotAI* botAI) { return new IceBarrierTrigger(botAI); }
     static Trigger* arcane_intellect(PlayerbotAI* botAI) { return new ArcaneIntellectTrigger(botAI); }
     static Trigger* arcane_intellect_on_party(PlayerbotAI* botAI) { return new ArcaneIntellectOnPartyTrigger(botAI); }
     static Trigger* mage_armor(PlayerbotAI* botAI) { return new MageArmorTrigger(botAI); }
@@ -166,7 +159,6 @@ private:
     static Trigger* frostbite_on_target(PlayerbotAI* botAI) { return new FrostbiteOnTargetTrigger(botAI); }
     static Trigger* no_focus_magic(PlayerbotAI* botAI) { return new NoFocusMagicTrigger(botAI); }
     static Trigger* slow_on_enemy_player(PlayerbotAI* botAI) { return new SnarePlayerTrigger(botAI, "slow"); }
-    static Trigger* frostfire_bolt(PlayerbotAI* botAI) { return new FrostfireBoltTrigger(botAI); }
     static Trigger* improved_scorch(PlayerbotAI* botAI) { return new ImprovedScorchTrigger(botAI); }
     static Trigger* firestarter(PlayerbotAI* botAI) { return new FirestarterTrigger(botAI); }
     static Trigger* flamestrike_nearby(PlayerbotAI* botAI) { return new FlamestrikeNearbyTrigger(botAI); }

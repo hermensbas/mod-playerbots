@@ -6,8 +6,12 @@
 
 #include "GenericMageStrategy.h"
 #include "AiFactory.h"
+#include "CombatItemActions.h"
+#include "GenericSpellActions.h"
+#include "Multiplier.h"
 #include "Playerbots.h"
 #include "RangedCombatStrategy.h"
+#include "UseItemAction.h"
 
 namespace
 {
@@ -83,6 +87,27 @@ private:
     }
 };
 
+// Invisibility comes after three seconds, and each spell and item in that time ends it. The mage can still walk.
+class FadingMageMultiplier : public Multiplier
+{
+public:
+    explicit FadingMageMultiplier(PlayerbotAI* botAI) : Multiplier(botAI, "fading mage") {}
+
+    float GetValue(Action* action) override
+    {
+        constexpr uint32 SPELL_INVISIBILITY_FADING = 66;
+        if (!bot->HasAura(SPELL_INVISIBILITY_FADING))
+            return 1.0f;
+
+        if (dynamic_cast<UseItemAction*>(action) || dynamic_cast<UseTrinketAction*>(action) ||
+            dynamic_cast<UseCombatItemAction*>(action))
+            return 0.0f;
+
+        CastSpellAction* cast = dynamic_cast<CastSpellAction*>(action);
+        return !cast || cast->getSpell() == "ice block" ? 1.0f : 0.0f;
+    }
+};
+
 GenericMageStrategy::GenericMageStrategy(PlayerbotAI* botAI) : RangedCombatStrategy(botAI)
 {
     actionNodeFactories.Add(new GenericMageStrategyActionNodeFactory());
@@ -128,6 +153,12 @@ void GenericMageStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     triggers.push_back(new TriggerNode("spellsteal", { NextAction("spellsteal", 40.0f) }));
     triggers.push_back(new TriggerNode("counterspell on enemy healer", { NextAction("counterspell on enemy healer", 40.0f) }));
     triggers.push_back(new TriggerNode("counterspell", { NextAction("counterspell", 39.0f) }));
+}
+
+void GenericMageStrategy::InitMultipliers(std::vector<Multiplier*>& multipliers)
+{
+    RangedCombatStrategy::InitMultipliers(multipliers);
+    multipliers.push_back(new FadingMageMultiplier(botAI));
 }
 
 void MageCureStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)

@@ -123,11 +123,14 @@ class CastInvisibilityAction : public CastBuffSpellAction
 {
 public:
     CastInvisibilityAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "invisibility") {}
+    bool isUseful() override;
 };
+
 class CastIceBlockAction : public CastBuffSpellAction
 {
 public:
     CastIceBlockAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "ice block") {}
+    bool isUseful() override;
 };
 
 class CastMirrorImageAction : public CastBuffSpellAction
