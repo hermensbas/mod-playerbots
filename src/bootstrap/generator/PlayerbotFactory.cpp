@@ -1991,7 +1991,8 @@ uint32 PlayerbotFactory::InitTalentsTree(bool increment /*false*/, bool use_temp
             {
                 uint32 bearP = sPlayerbotAIConfig.RandomClassSpecProb[cls][1];
                 uint32 catP = sPlayerbotAIConfig.RandomClassSpecProb[cls][3];
-                if (urand(1, bearP + catP) <= catP)
+                // Both can be 0 in the settings, and the core stops the server for a random number from 1 to 0.
+                if (catP && urand(1, bearP + catP) <= catP)
                 {
                     isCat = true;
                 }
@@ -4352,8 +4353,11 @@ void PlayerbotFactory::ClearInventory(bool keepQuestItems)
 
 void PlayerbotFactory::ClearAllItems()
 {
+    // The bank of a player's own character stays: this also runs for `initself` of a game master.
+    bool const isRandomBot = sPlayerbotAIConfig.IsInRandomAccountList(bot->GetSession()->GetAccountId());
     DestroyItemsVisitor visitor(bot);
-    IterateItems(&visitor, ITERATE_ALL_ITEMS);
+    IterateItems(&visitor,
+                 isRandomBot ? ITERATE_ALL_ITEMS : IterateItemsMask(ITERATE_ITEMS_IN_BAGS | ITERATE_ITEMS_IN_EQUIP));
 }
 
 /// All arrows and bullets in the bags.
@@ -6297,7 +6301,7 @@ void PlayerbotFactory::IterateItems(IterateItemsVisitor* visitor, IterateItemsMa
         IterateItemsInEquip(visitor);
     }
 
-    if (mask == ITERATE_ITEMS_IN_BANK)
+    if (mask & ITERATE_ITEMS_IN_BANK)
     {
         IterateItemsInBank(visitor);
     }

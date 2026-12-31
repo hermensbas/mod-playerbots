@@ -598,10 +598,53 @@ uint32 RandomPlayerbotFactory::CalculateAvailableCharsPerAccount()
     return availableChars;
 }
 
+/// Deletes what is left of characters that are gone. A new character can get the number of an old one, and would have
+/// its quests and its settings.
+static void DeleteRowsOfGoneCharacters()
+{
+    for (char const* table : {"battleground_deserters",
+                              "character_achievement_offline_updates",
+                              "character_battleground_random",
+                              "character_brew_of_the_month",
+                              "character_declinedname",
+                              "character_equipmentsets",
+                              "character_gifts",
+                              "character_queststatus",
+                              "character_queststatus_daily",
+                              "character_queststatus_monthly",
+                              "character_queststatus_rewarded",
+                              "character_queststatus_seasonal",
+                              "character_queststatus_weekly",
+                              "character_reputation",
+                              "character_settings",
+                              "character_skills",
+                              "character_spell",
+                              "character_spell_cooldown",
+                              "character_stats",
+                              "character_talent",
+                              "corpse"})
+    {
+        CharacterDatabase.Execute("DELETE FROM {} WHERE guid NOT IN (SELECT guid FROM characters)", table);
+    }
+
+    CharacterDatabase.Execute(
+        "DELETE FROM character_social WHERE guid NOT IN (SELECT guid FROM characters) "
+        "OR friend NOT IN (SELECT guid FROM characters)");
+    CharacterDatabase.Execute(
+        "DELETE FROM item_refund_instance WHERE player_guid NOT IN (SELECT guid FROM characters)");
+}
+
 std::vector<uint32> RandomPlayerbotFactory::FindBotAccounts()
 {
     std::string const& prefix = sPlayerbotAIConfig.RandomBotAccountPrefix;
     std::vector<uint32> accounts;
+    // Without one, each account with only a number as its name would be a bot, also that of a player.
+    if (prefix.empty())
+    {
+        LOG_ERROR("playerbots", "Playerbots.RandomBotAccountPrefix is empty: the accounts of the bots are not found");
+        return accounts;
+    }
+
     QueryResult result =
         LoginDatabase.Query("SELECT id, username FROM account WHERE username LIKE '{}%%' ORDER BY id", prefix);
     if (!result)
@@ -611,11 +654,12 @@ std::vector<uint32> RandomPlayerbotFactory::FindBotAccounts()
 
     do
     {
-        // The account of a player can begin with the same letters.
+        // The account of a player can begin with the same letters. And for the database a "_" is any letter.
         Field* fields = result->Fetch();
         std::string const name = fields[1].Get<std::string>();
-        if (name.size() > prefix.size() && std::all_of(name.begin() + prefix.size(), name.end(),
-                                                       [](char letter) { return letter >= '0' && letter <= '9'; }))
+        if (name.size() > prefix.size() && StringStartsWithI(name, prefix) &&
+            std::all_of(name.begin() + prefix.size(), name.end(),
+                        [](char letter) { return letter >= '0' && letter <= '9'; }))
         {
             accounts.push_back(fields[0].Get<uint32>());
         }
@@ -713,17 +757,7 @@ void RandomPlayerbotFactory::CreateRandomBots()
         CharacterDatabase.Execute("DELETE FROM pet_spell_cooldown WHERE guid NOT IN (SELECT id FROM character_pet)");
 
         // Clean up character data
-        CharacterDatabase.Execute("DELETE FROM character_queststatus WHERE guid NOT IN (SELECT guid FROM characters)");
-        CharacterDatabase.Execute(
-            "DELETE FROM character_queststatus_rewarded WHERE guid NOT IN (SELECT guid FROM characters)");
-        CharacterDatabase.Execute("DELETE FROM character_reputation WHERE guid NOT IN (SELECT guid FROM characters)");
-        CharacterDatabase.Execute("DELETE FROM character_skills WHERE guid NOT IN (SELECT guid FROM characters)");
-        CharacterDatabase.Execute("DELETE FROM character_social WHERE friend NOT IN (SELECT guid FROM characters)");
-        CharacterDatabase.Execute("DELETE FROM character_spell WHERE guid NOT IN (SELECT guid FROM characters)");
-        CharacterDatabase.Execute(
-            "DELETE FROM character_spell_cooldown WHERE guid NOT IN (SELECT guid FROM characters)");
-        CharacterDatabase.Execute("DELETE FROM character_talent WHERE guid NOT IN (SELECT guid FROM characters)");
-        CharacterDatabase.Execute("DELETE FROM corpse WHERE guid NOT IN (SELECT guid FROM characters)");
+        DeleteRowsOfGoneCharacters();
 
         // Clean up group data
         CharacterDatabase.Execute("DELETE FROM `groups` WHERE leaderGuid NOT IN (SELECT guid FROM characters)");

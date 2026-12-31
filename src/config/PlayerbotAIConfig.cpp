@@ -664,14 +664,13 @@ bool PlayerbotAIConfig::Initialize()
         }
         for (uint32 spec = 0; spec < MAX_SPECNO; ++spec)
         {
-            std::ostringstream os;
-            os << "Playerbots.RandomClassSpecProb." << cls << "." << spec;
+            std::string const number = Acore::StringFormat("{}.{}", cls, spec);
             uint32 const def = spec < std::size(CLASS_SPEC_PROBS[cls]) ? CLASS_SPEC_PROBS[cls][spec] : 0;
-            RandomClassSpecProb[cls][spec] = sConfigMgr->GetOption<uint32>(os.str().c_str(), def, false);
-            os.str("");
-            os.clear();
-            os << "Playerbots.RandomClassSpecIndex." << cls << "." << spec;
-            RandomClassSpecIndex[cls][spec] = sConfigMgr->GetOption<uint32>(os.str().c_str(), spec, false);
+            RandomClassSpecProb[cls][spec] =
+                sConfigMgr->GetOption<uint32>("Playerbots.RandomClassSpecProb." + number, def, false);
+            uint32 const index =
+                sConfigMgr->GetOption<uint32>("Playerbots.RandomClassSpecIndex." + number, spec, false);
+            RandomClassSpecIndex[cls][spec] = index < MAX_SPECNO ? index : spec;
         }
     }
 
