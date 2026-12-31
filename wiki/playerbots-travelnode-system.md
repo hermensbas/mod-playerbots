@@ -68,8 +68,12 @@ node 1 ──► node 2          two nodes, at most 2,000 yards apart
         ▼
 BotPathGenerator           searches a way on the walking map
         │
-        ├─ it arrives ───► a link, and all points of the way are saved in the database
-        └─ it does not ──► no link
+        ├─ it does not arrive ──► no link
+        ▼
+moves away from walls      1.75 yards from a wall or a cliff, or to the middle of a narrow path
+        │
+        ▼
+a link                     all points of the way are saved in the database
 ```
 
 A long link that is no better than the way over other nodes goes out again.
@@ -100,7 +104,7 @@ So a bot can trust a saved way: the same search has found it. And a long journey
 
 What each setting does: [how far one search reaches](#how-far-one-search-reaches). They are in chapter 32 of `playerbots.conf`.
 
-> **Your own walking maps?** The links that come with the module were made on the ready-made maps (`make download-map`). Did you make your own with `make playerbot-map`? Then type `.playerbots travel generatenode` once, and restart. Without it, one in five links leads over a place that your maps do not connect.
+> **Which walking maps?** The links that come with the module fit the ready-made maps (`make download-map`) and your own ones (`make playerbot-map`). They were made on own maps, because only those mark ground that is too steep to walk.
 
 ## The walking map (navmesh)
 

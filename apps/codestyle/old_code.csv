@@ -22,7 +22,7 @@ long,BattleGroundJoinAction.cpp,BGJoinAction::isUseful,105
 long,BattleGroundJoinAction.cpp,BGStatusAction::Execute,333
 long,BattleGroundTactics.cpp,ArenaTactics::moveToCenter,152
 long,BattleGroundTactics.cpp,BGTactics::Execute,173
-long,BattleGroundTactics.cpp,BGTactics::HandleConsoleCommandPrivate,168
+long,BattleGroundTactics.cpp,BGTactics::HandleConsoleCommandPrivate,162
 long,BattleGroundTactics.cpp,BGTactics::IsLockedInsideKeep,154
 long,BattleGroundTactics.cpp,BGTactics::MoveToWsgWaypoint,144
 long,BattleGroundTactics.cpp,BGTactics::UpdateWsgRouteLane,118
@@ -45,7 +45,7 @@ long,ChatHelper.cpp,ChatHelper::ChatHelper,150
 long,CheckMountStateAction.cpp,CheckMountStateAction::Execute,152
 long,DebugAction.cpp,DebugAction::Execute,696
 long,DebugAction.cpp,DebugAction::FakeSpell,162
-long,DebugCommands.cpp,HandleDebugZoneCommand,179
+long,DebugCommands.cpp,HandleDebugZoneCommand,178
 long,EmoteAction.cpp,EmoteAction::Execute,172
 long,EmoteAction.cpp,EmoteActionBase::GetNumberOfEmoteVariants,671
 long,EmoteAction.cpp,EmoteActionBase::ReceiveEmote,511
@@ -122,7 +122,7 @@ long,PlayerbotAI.cpp,PlayerbotAI::HandleRemoteCommand,158
 long,PlayerbotAI.cpp,PlayerbotAI::HandleTeleportAck,109
 long,PlayerbotAI.cpp,PlayerbotAI::UpdateCurrentSpell,101
 long,PlayerbotAI.cpp,PlayerbotAI::_fillGearScoreData,103
-long,PlayerbotAIConfig.cpp,PlayerbotAIConfig::Initialize,870
+long,PlayerbotAIConfig.cpp,PlayerbotAIConfig::Initialize,869
 long,PlayerbotFactory.cpp,PlayerbotFactory::ApplyEnchantAndGemsNew,274
 long,PlayerbotFactory.cpp,PlayerbotFactory::GetGlyphTab,224
 long,PlayerbotFactory.cpp,PlayerbotFactory::Init,170
@@ -157,7 +157,7 @@ long,RandomItemMgr.cpp,RandomItemMgr::BuildCacheRarity,132
 long,RandomPlayerbotFactory.cpp,RandomPlayerbotFactory::CalculateTotalAccountCount,141
 long,RandomPlayerbotFactory.cpp,RandomPlayerbotFactory::CreateRandomBot,129
 long,RandomPlayerbotFactory.cpp,RandomPlayerbotFactory::CreateRandomBotName,128
-long,RandomPlayerbotFactory.cpp,RandomPlayerbotFactory::CreateRandomBots,349
+long,RandomPlayerbotFactory.cpp,RandomPlayerbotFactory::CreateRandomBots,339
 long,RandomPlayerbotMgr.cpp,RandomPlayerbotMgr::AddRandomBots,197
 long,RandomPlayerbotMgr.cpp,RandomPlayerbotMgr::AssignAccountTypes,170
 long,RandomPlayerbotMgr.cpp,RandomPlayerbotMgr::CheckBgQueue,363
@@ -167,7 +167,7 @@ long,RandomPlayerbotMgr.cpp,RandomPlayerbotMgr::RandomTeleport,170
 long,RandomPlayerbotMgr.cpp,RandomPlayerbotMgr::RemoveRandomBots,125
 long,RandomPlayerbotMgr.cpp,RandomPlayerbotMgr::UpdateAIInternal,199
 long,ReachTargetActions.cpp,ReachTargetAction::RunPastHazard,111
-long,ReviveFromCorpseAction.cpp,FindCorpseAction::Execute,139
+long,ReviveFromCorpseAction.cpp,FindCorpseAction::Execute,126
 long,ReviveFromCorpseAction.cpp,SpiritHealerAction::GetGrave,101
 long,RtscAction.cpp,RTSCAction::Execute,172
 long,SayAction.cpp,ChatReplyAction::GenerateReplyMessage,513
@@ -196,7 +196,7 @@ long,TravelMgr.cpp,TravelMgr::PrepareAreas,124
 long,TravelMgr.cpp,TravelMgr::PrepareCityPlaces,113
 long,TravelMgr.cpp,TravelMgr::PrepareDestinationCache,346
 long,TravelMgr.cpp,TravelMgr::PrepareQuestGiverTeleportIndex,114
-long,TravelNode.cpp,TravelNode::BuildPath,149
+long,TravelNode.cpp,TravelNode::BuildPath,141
 long,TravelNode.cpp,TravelNode::isUselessLink,107
 long,TravelNode.cpp,TravelNodeMap::GetNodeRoute,174
 long,TravelNode.cpp,TravelNodeMap::GetReport,144

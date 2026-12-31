@@ -11,6 +11,7 @@
 #include "ConditionMgr.h"
 #include "DBCStores.h"
 #include "DetourCommon.h"
+#include "EdgeDistance.h"
 #include "GameTime.h"
 #include "GridTerrainLoader.h"
 #include "Group.h"
@@ -442,6 +443,16 @@ Map* LoadTerrainAt(WorldPosition const& pos)
     }
 
     return map;
+}
+
+/// Moves the points of a finished way off the walls and the cliffs, where there is room.
+void KeepOffEdges(std::vector<WorldPosition>& way)
+{
+    Map* map = LoadTerrainAt(way.front());
+    if (dtNavMesh const* navMesh = map ? map->GetMapCollisionData().GetMMapData().GetNavMesh() : nullptr)
+    {
+        EdgeDistance(navMesh).MoveAway(way);
+    }
 }
 
 /// Move a position to the walkable ground near it. A walk path ends on the ground, and a node counts as
@@ -1157,18 +1168,9 @@ TravelNodePath* TravelNode::BuildPath(TravelNode* endNode, Unit* bot, bool postP
         return nullptr;
     }
 
-    TravelNodePath* returnNodePath;
-
-    if (!hasPathTo(endNode))  // Create path if it doesn't exists
-    {
-        returnNodePath = setPathTo(endNode, TravelNodePath(), false);
-    }
-    else
-    {
-        returnNodePath = getPathTo(endNode);  // Get the exsisting path.
-    }
-
-    if (returnNodePath->getComplete())  // Path is already complete. Return it.
+    TravelNodePath* returnNodePath =
+        hasPathTo(endNode) ? getPathTo(endNode) : setPathTo(endNode, TravelNodePath(), false);
+    if (returnNodePath->getComplete())
     {
         return returnNodePath;
     }
@@ -1218,9 +1220,7 @@ TravelNodePath* TravelNode::BuildPath(TravelNode* endNode, Unit* bot, bool postP
     returnNodePath->setPath(path);
     returnNodePath->setComplete(canPath);
 
-    // Ensure the reverse path exists, recursively building it if needed.
-    // The recursion is bounded: BuildPath returns immediately when the
-    // reverse path is already marked complete.
+    // The reverse path too. This ends: BuildPath returns at once when a path is complete.
     TravelNodePath* backNodePath = nullptr;
     if (!endNode->hasPathTo(this))
     {
@@ -1259,9 +1259,8 @@ TravelNodePath* TravelNode::BuildPath(TravelNode* endNode, Unit* bot, bool postP
 
     if (isTransport() && path.size() > 1)
     {
-        WorldPosition secondPos =
-            *std::next(path.begin());  // This is to prevent bots from jumping in the water from a transport. Need to
-                                       // remove this when transports are properly handled.
+        // So that no bot jumps from a transport into the water.
+        WorldPosition secondPos = path[1];
         if (secondPos.getMap() && secondPos.isInWater())
         {
             canPath = false;
@@ -1269,6 +1268,10 @@ TravelNodePath* TravelNode::BuildPath(TravelNode* endNode, Unit* bot, bool postP
     }
 
     returnNodePath->setComplete(canPath);
+    if (canPath)
+    {
+        KeepOffEdges(path);
+    }
 
     if (canPath && !hasLinkTo(endNode))
     {

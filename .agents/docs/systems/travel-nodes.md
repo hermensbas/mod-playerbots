@@ -122,9 +122,12 @@ always 2,000 for a node that a game master adds while people play), and `TravelN
 3. Did it arrive? Then the link and its points are saved, and also the way back. When only one direction works, the
    other one is that path turned around.
 4. Too steep, too short for the distance, or not arrived: no link.
-5. A link that is no better than the way over a third node goes out again (`cropUselessLinks`). That keeps the search
+5. **`EdgeDistance` moves the points off the walls and the cliffs,** where there is room. A search takes the shortest
+   line, so it cuts each corner on the edge of the walking map, half a yard from the wall. Then it brings each point
+   between its neighbours, or a bot would sway. Not in cmangos. Only here: the own path of a bot is not moved.
+6. A link that is no better than the way over a third node goes out again (`cropUselessLinks`). That keeps the search
    fast.
-6. An old link comes back when there is no other way between its nodes (`RestoreNeededLinks`), but only when it still
+7. An old link comes back when there is no other way between its nodes (`RestoreNeededLinks`), but only when it still
    goes from node to node (`GetWayOfOldLink`). cmangos has no such step: it begins with empty tables.
 
 The points of a way over water lie a little above the surface. So ask `WorldPosition::IsSwimPlace` how far a bot swims,
@@ -167,6 +170,10 @@ next start of the server does the work before any map runs. So never add a node 
 First look what it is: the walking map, a missing node, or a place without a way on foot. The table is in
 [the wiki](../../../wiki/playerbots-travelnode-system.md#bots-cannot-reach-a-place). `partial-fallback` in `debug move`
 means that it follows a way that does not arrive: look at the reason behind it.
+
+**Make the set of the module on own walking maps** (`make playerbot-map`). The downloaded ones do not mark ground of 50
+to 60 degrees: on those, 11,900 steps of the ways went up a cliff that no player can climb, and one in five links led
+over a place without a connection on own maps. The other way round it fits.
 
 **Before a push of new nodes, check each node.** The numbers of `rndbot nodes` do not show a wrong one. A node is wrong
 when:
