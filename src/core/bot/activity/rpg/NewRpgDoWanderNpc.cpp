@@ -442,7 +442,7 @@ bool NewRpgDoWanderNpcAction::Execute(Event /*event*/)
         return true;
     }
 
-    if (object && IsWithinInteractionDist(object))
+    if (object && IsWithinInteractionDist(object) && (data.lastReach || !WalksNearerTo(object)))
     {
         if (!data.lastReach)
         {
