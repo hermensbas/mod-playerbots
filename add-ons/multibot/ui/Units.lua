@@ -136,10 +136,11 @@ end
 
 -- A button with a row of choices to its left: { icon, tip, onClick }. onLeft, leftTip: see Button:setMenu.
 local function addChoices(key, y, icon, tip, choices, onLeft, leftTip)
-    local row = control:addFrame(key, -30, y + 2, 24)
+    local size = 31 -- larger than the button itself, as in all menus
+    local row = control:addFrame(key, -30, y + (control.size - size) / 2, size)
     row:Hide()
     for i, choice in ipairs(choices) do
-        row:addButton(i, -26 * (i - 1), 0, choice[1], choice[2], function()
+        row:addItem(i, 1 - i, 0, choice[1], choice[2], function()
             row:Hide()
             choice[3](choice[1])
         end)
@@ -179,7 +180,7 @@ local function addRosters()
     for _, name in ipairs({ "players", "actives", "members", "friends", "favorites" }) do
         local icon = MultiBot.icon("roster_" .. name)
         if name == "favorites" then
-            icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcon_1"
+            icon = "inv_valentinescard01"
         end
         table.insert(choices, { icon, tips.units[name], function() setRoster(name, icon) end })
     end
@@ -200,14 +201,14 @@ local function addInvite()
             function() fillGroup(size) end
         })
     end
-    addChoices("Invite", 60, MultiBot.icon("invite"), tips.units.invite, choices)
+    addChoices("Invite", 60, "achievement_reputation_02", tips.units.invite, choices)
 end
 
 -- All characters of the account: log in or log out. They stand between the scroll and the first bot. The list begins above
 -- the slots of the other buttons, because the bar of a bot would cover those.
 local function addAll()
     local banner = UnitFactionGroup("player") == "Horde" and "orc" or "human"
-    local all = frame:addFrame("All", -2, -30, 28)
+    local all = frame:addFrame("All", -2, -36, 28)
     all:addButton("LogIn", 0, 0, "inv_misc_tournaments_banner_" .. banner, tips.units.loginall,
         function() MultiBot.command(".playerbot bot add *") end)
     all:addButton("LogOut", -34, 0, "Interface\\Buttons\\UI-GroupLoot-Pass-Up", tips.units.logoutall,
@@ -216,7 +217,7 @@ end
 
 -- Adds the list to the bar of the add-on.
 function Units:addTo(bar)
-    frame = bar:addFrame("Units", 0, 64, 32)
+    frame = bar:addFrame("Units", 0, 68, 32)
     frame:Hide()
     frame:SetScript("OnShow", function() Units:refresh() end)
     for i = 1, ROWS do

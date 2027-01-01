@@ -138,13 +138,23 @@ function Bots:setSelf(isBot)
     local bot = self:addSelf()
     bot.isSelf = isBot
     bot.isOnline = isBot
+    MultiBotSave.isSelf = isBot or nil
     self:refresh()
+end
+
+-- After the client has loaded the add-on again. Only the answer of the character tells that it is still a bot.
+function Bots:askSelf()
+    if MultiBotSave.isSelf and not self:addSelf().isSelf then
+        MultiBotSave.isSelf = nil
+        self:addSelf():tell("nc ?")
+    end
 end
 
 -- Shows how it is now. A bot that left can come back with other strategies.
 function Bots:refresh()
     for _, bot in pairs(self.all) do
         bot.isAsked = bot.isAsked and bot:isInGroup()
+        bot.only = bot:isInGroup() and bot.only or nil
     end
     MultiBot.Units:refresh()
     MultiBot.refreshDeveloper()

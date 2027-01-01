@@ -57,7 +57,7 @@ function MultiBot.addIconMenu(menu)
             end, getText(name, first))
         end
 
-        menu:addButton(name, 0, 30 * (i - 1), "Interface\\TargetingFrame\\UI-RaidTargetingIcon_" .. index, getTip(),
+        menu:addItem(name, 0, i - 1, "Interface\\TargetingFrame\\UI-RaidTargetingIcon_" .. index, getTip(),
             function() use(index, getText(name, first)) end, change)
     end
 end

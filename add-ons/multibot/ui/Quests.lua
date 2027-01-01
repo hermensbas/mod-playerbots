@@ -209,7 +209,7 @@ function MultiBot.addQuestMenu(menu)
         { "All", "INV_Misc_Book_09", tips.allcompleted, function() ask("all") end },
         { "Objects", "inv_misc_spyglass_01", tips.gobsearch, askObjects }
     }) do
-        menu:addButton(item[1], 0, 30 * (i - 1), item[2], item[3], item[4])
+        menu:addItem(item[1], 0, i - 1, item[2], item[3], item[4])
     end
 end
 

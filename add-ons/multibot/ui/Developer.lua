@@ -23,12 +23,30 @@ end
 local SWITCHES = {
     { "Move", "inv_boots_05", tips.move, "nc", "debug move" },
     { "Spells", "spell_holy_magicalsentry", tips.spells, "nc", "debug spell" },
-    { "Quests", "inv_misc_note_01", tips.quests, "nc", "debug quest" },
-    { "QuestsShort", "inv_misc_note_02", tips.questsShort, "co", "debug rpg" },
+    { "Quests", "inv_misc_note_04", tips.quests, "nc", "debug quest" },
+    { "QuestsShort", "inv_misc_note_06", tips.questsShort, "co", "debug rpg" },
     { "Everything", "inv_misc_ear_human_02", tips.everything, "nc", "debug" },
     { "Llm", "inv_misc_punchcards_blue", tips.llm, "nc", "debug llm" }
 }
 local switches = {} -- { [button] = its line above }
+
+-- ACTIVITIES: from now on a bot does only this. One click is on ("rpg only goFish"), the next one is off --
+
+local ACTIVITIES = {
+    { "doQuest", "inv_misc_note_01", activity.quest },
+    { "doGrindNear", "ability_steelmelee", activity.near },
+    { "goGrind", "ability_warrior_charge", activity.grind },
+    { "doGather", "trade_herbalism", activity.gather },
+    { "goFish", "trade_fishing", activity.fish },
+    { "goExplore", "inv_misc_spyglass_02", activity.explore },
+    { "goCity", "inv_misc_coin_02", activity.city },
+    { "goInnOrVillage", "inv_drink_04", activity.inn },
+    { "doWanderNpc", "inv_misc_grouplooking", tips.npc },
+    { "goTravelFlight", "ability_mount_gryphon_01", tips.flight },
+    { "goOutdoorPvp", "inv_bannerpvp_02", tips.pvp },
+    { "doRest", "spell_nature_sleep", activity.rest }
+}
+local activities = {} -- { [button] = its name }
 
 -- The bots that get the order. The target can be a bot of the server, which is not in the list of the player.
 local function getBots()
@@ -51,6 +69,21 @@ function MultiBot.refreshDeveloper()
         end
         button:setLit(isOn)
     end
+
+    for button, name in pairs(activities) do
+        local isOn = false
+        for _, bot in ipairs(getBots()) do
+            isOn = isOn or bot.only == name
+        end
+        button:setLit(isOn)
+    end
+end
+
+-- A bot of the server becomes known to the add-on as soon as it is the target of an order.
+local function addTarget()
+    if UnitIsPlayer("target") and not MultiBot.Bots:get(UnitName("target")) then
+        MultiBot.Bots:add("targets", UnitName("target"), select(2, UnitClass("target")))
+    end
 end
 
 -- The light changes at once. Then the bot answers with all it has ("?"), and the light shows that.
@@ -63,9 +96,7 @@ local function change(list, wanted, isOn)
     end
     MultiBot.toTargetOrGroup(list .. " " .. table.concat(parts, ",") .. ",?")
 
-    if UnitIsPlayer("target") and not MultiBot.Bots:get(UnitName("target")) then
-        MultiBot.Bots:add("targets", UnitName("target"), select(2, UnitClass("target")))
-    end
+    addTarget()
     for _, bot in ipairs(getBots()) do
         for _, switch in ipairs(wanted) do
             if switch[4] == list then
@@ -81,11 +112,11 @@ local function beSilent()
     change("co", SWITCHES, false)
 end
 
-local function addSwitches(menu, x, y)
+local function addSwitches(menu, column, row)
     for i, switch in ipairs(SWITCHES) do
         local tip = setTitle(switch[3], tips.debug, string.match(switch[5], "^debug (.+)") or "all")
         tip = tip .. "\n" .. tips.bot .. "\n" .. tips.switch
-        local button = menu:addButton(switch[1], x, y + 30 * (i - 1), switch[2], tip, function(button)
+        local button = menu:addItem(switch[1], column, row + i - 1, switch[2], tip, function(button)
             change(switch[4], { switch }, not button.isLit)
         end)
         button:setLit(false)
@@ -93,58 +124,64 @@ local function addSwitches(menu, x, y)
     end
 end
 
--- THE MENU --
-
--- Only one activity.
-local function force(name, icon, tip)
-    return { "Only " .. name, icon, setTitle(tip, tips.force, name), toTargetOrGroup("rpg only " .. name) }
+-- name: an activity, or nil for all again.
+local function force(name)
+    MultiBot.toTargetOrGroup("rpg only " .. (name or "off"))
+    addTarget()
+    for _, bot in ipairs(getBots()) do
+        bot.only = name
+    end
+    MultiBot.refreshDeveloper()
 end
 
+local function addActivities(menu, column, row)
+    for i, item in ipairs(ACTIVITIES) do
+        local name = item[1]
+        local tip = setTitle(item[3], tips.force, name) .. "\n" .. tips.only .. "\n" .. tips.switch
+        local button = menu:addItem("Only " .. name, column, row + i - 1, item[2], tip, function(button)
+            force(not button.isLit and name or nil)
+        end)
+        button:setLit(false)
+        activities[button] = name
+    end
+end
+
+-- THE MENU --
+
 -- note: a text for the whole column, below the tip of each button.
-local function addColumn(menu, x, note, items)
+local function addColumn(menu, column, note, items)
     for i, item in ipairs(items) do
-        menu:addButton(item[1], x, 30 * (i - 1), item[2], item[3] .. "\n" .. note, item[4])
+        menu:addItem(item[1], column, i - 1, item[2], item[3] .. "\n" .. note, item[4])
     end
 end
 
 function MultiBot.addDeveloperMenu(menu)
     addColumn(menu, 0, tips.server, {
-        { "Info", "inv_misc_gear_01", tips.info, toServer(".server info") },
+        { "Info", "inv_misc_pocketwatch_02", tips.info, toServer(".server info") },
         { "Stats", "inv_misc_note_05", tips.stats, toServer(".playerbots rndbot stats") },
-        { "Zones", "inv_misc_map_01", tips.zones, toServer(".playerbots rndbot zones") },
+        { "Zones", "inv_misc_map08", tips.zones, toServer(".playerbots rndbot zones") },
         { "Auctions", "inv_misc_coin_01", tips.auctions, toServer(".playerbots ah stats") },
         { "Distance", "inv_misc_spyglass_03", tips.distance, toServer(".distance") },
-        { "Gps", "inv_misc_pocketwatch_01", tips.gps, toServer(".gps") }
+        { "Gps", "ability_hunter_pathfinding", tips.gps, toServer(".gps") }
     })
 
-    addColumn(menu, 30, tips.server, {
+    addColumn(menu, 1, tips.server, {
         { "ShowAll", "ability_tracking", tips.showAll, toServer(".playerbots travel show") },
         { "ShowNodes", "inv_misc_rune_01", tips.showNodes, toServer(".playerbots travel show node") },
-        { "ShowLinks", "inv_misc_spyglass_02", tips.showLinks, toServer(".playerbots travel show link") },
+        { "ShowLinks", "spell_frost_chainsofice", tips.showLinks, toServer(".playerbots travel show link") },
         { "Nodes", "inv_misc_map02", tips.nodes, toServer(".playerbots travel stats") }
     })
 
-    addColumn(menu, 60, tips.bot, {
+    addColumn(menu, 2, tips.bot, {
         { "Silent", OFF, tips.silent, beSilent },
         { "Rpg", "inv_misc_eye_01", tips.rpg, toTargetOrGroup("rpg status") }
     })
-    addSwitches(menu, 60, 60)
+    addSwitches(menu, 2, 2)
 
-    addColumn(menu, 90, tips.only, {
-        { "OnlyOff", OFF, tips.onlyOff, toTargetOrGroup("rpg only off") },
-        force("doQuest", "inv_misc_note_01", activity.quest),
-        force("doGrindNear", "ability_steelmelee", activity.near),
-        force("goGrind", "ability_warrior_charge", activity.grind),
-        force("doGather", "trade_herbalism", activity.gather),
-        force("goFish", "trade_fishing", activity.fish),
-        force("goExplore", "inv_misc_spyglass_02", activity.explore),
-        force("goCity", "inv_misc_coin_02", activity.city),
-        force("goInnOrVillage", "inv_drink_04", activity.inn),
-        force("doWanderNpc", "inv_misc_grouplooking", tips.npc),
-        force("goTravelFlight", "ability_mount_gryphon_01", tips.flight),
-        force("goOutdoorPvp", "inv_bannerpvp_02", tips.pvp),
-        force("doRest", "spell_nature_sleep", activity.rest)
+    addColumn(menu, 3, tips.only, {
+        { "OnlyOff", OFF, tips.onlyOff, function() force(nil) end }
     })
+    addActivities(menu, 3, 1)
 end
 
 end)

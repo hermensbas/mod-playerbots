@@ -52,14 +52,11 @@ function Controls.choice(icon, tip, list, ...)
     return setmetatable({ icon = icon, tip = tip, list = list, choices = { ... } }, Choice)
 end
 
-function Choice:addTo(bar, frame, key, x, y)
-    local menu = frame:addFrame(key, x - 2, y + 30, 24)
-    menu:Hide()
-    local main = frame:addButton(key, x, y, self.icon, self.tip)
-    main:setMenu(menu)
+function Choice:addTo(bar, frame, key, x)
+    local menu, main = frame:addMenu(key, x, self.icon, self.tip)
 
     for i, choice in ipairs(self.choices) do
-        menu:addButton(choice[1], 0, 26 * (i - 1), choice[2], choice[3], function(button)
+        menu:addItem(choice[1], 0, i - 1, choice[2], choice[3], function(button)
             menu:Hide()
             change(bar.bot, self.list, button.isLit and "-" or "+", choice[1])
         end)
@@ -111,16 +108,13 @@ function Controls.menu(icon, tip, ...)
     return setmetatable({ icon = icon, tip = tip, items = { ... } }, Menu)
 end
 
-function Menu:addTo(bar, frame, key, x, y)
-    local menu = frame:addFrame(key, x - 2, y + 30, 24)
-    menu:Hide()
-    local main = frame:addButton(key, x, y, self.icon, self.tip)
-    main:setMenu(menu)
+function Menu:addTo(bar, frame, key, x)
+    local menu, main = frame:addMenu(key, x, self.icon, self.tip)
 
     -- The icon is the name, because the place of an item can change with a new version.
     local shows = {}
     for i, item in ipairs(self.items) do
-        shows[i] = item:addTo(bar, menu, item.icon, 0, 26 * (i - 1))
+        shows[i] = item:addTo(bar, menu, item.icon, 0, (menu.size + 2) * (i - 1))
     end
     main:allowDefaults(bar.bot.name .. " " .. self.icon)
 

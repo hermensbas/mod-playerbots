@@ -23,15 +23,15 @@ local function boost() return toggle("spell_nature_bloodlust", tips.fight.boost,
 local function playbook(class, ...) return menu("inv_misc_book_06", class.playbook.master, ...) end
 local function dps(class, ...) return menu("ability_warrior_challange", class.dps.master, ...) end
 
-local function aspect(tip, list)
-    return choice("spell_nature_protectionformnature", tip.master, list,
+local function aspect(icon, tip, list)
+    return choice(icon, tip.master, list,
         { "rnature", "spell_nature_protectionformnature", tip.rnature },
         { "bspeed", "ability_mount_whitetiger", tip.bspeed },
         { "bdps", "ability_hunter_pet_dragonhawk", tip.bdps })
 end
 
-local function aura(tip, list)
-    return choice("spell_holy_crusaderaura", tip.master, list,
+local function aura(icon, tip, list)
+    return choice(icon, tip.master, list,
         { "bspeed", "spell_holy_crusaderaura", tip.bspeed },
         { "rfire", "spell_fire_sealoffire", tip.rfire },
         { "rfrost", "spell_frost_wizardmark", tip.rfrost },
@@ -52,7 +52,7 @@ local function forTarget(text)
 end
 
 local function healFirst()
-    return menu("spell_holy_flashheal", tips.healFirst.master,
+    return menu("spell_holy_greaterheal", tips.healFirst.master,
         order("spell_holy_flashheal", tips.healFirst.add, forTarget("focus heal +")),
         order("spell_holy_silence", tips.healFirst.clear, "focus heal clear"))
 end
@@ -63,7 +63,7 @@ local totem, pet = shaman.ctotem, hunter.pet
 
 MultiBot.strategies = {
     DeathKnight = {
-        choice("spell_deathknight_bloodpresence", dk.presence.master, "co",
+        choice("spell_deathknight_classicon", dk.presence.master, "co",
             { "unholy", "spell_deathknight_unholypresence", dk.presence.unholy },
             { "frost", "spell_deathknight_frostpresence", dk.presence.frost },
             { "blood", "spell_deathknight_bloodpresence", dk.presence.blood }),
@@ -90,8 +90,8 @@ MultiBot.strategies = {
     },
 
     Hunter = {
-        aspect(hunter.naspect, "nc"),
-        aspect(hunter.caspect, "co"),
+        aspect("ability_hunter_aspectmastery", hunter.naspect, "nc"),
+        aspect("spell_nature_ravenform", hunter.caspect, "co"),
         dps(hunter, dpsAssist(hunter), dpsAoe(hunter), aoe(),
             toggle("ability_ensnare", hunter.trapweave, "co", "trap weave"), control()),
         tankAssist(hunter),
@@ -102,8 +102,8 @@ MultiBot.strategies = {
             order("Ability_GhoulFrenzy", pet.attack, "pet attack"),
             order("ability_tracking", pet.follow, "pet follow"),
             order("Spell_Nature_TimeStop", pet.stay, "pet stay"),
-            order("inv_misc_questionmark", pet.curstance, "pet stance")),
-        menu("trade_engineering", pet.master,
+            order("ability_hunter_beastsoothe", pet.curstance, "pet stance")),
+        menu("inv_box_petcarrier_01", pet.master,
             order("inv_scroll_11", pet.name, function(bot) MultiBot.Pets:chooseCreature(bot) end),
             order("inv_misc_enggizmos_03", pet.family, function(bot) MultiBot.Pets:chooseFamily(bot) end),
             order("inv_scroll_14", pet.id, function(bot) MultiBot.Pets:enterId(bot) end),
@@ -113,8 +113,8 @@ MultiBot.strategies = {
 
     Mage = {
         choice("inv_elemental_primal_mana", mage.buff.master, "nc",
-            { "bmana", "inv_elemental_primal_mana", mage.buff.bmana },
-            { "bdps", "inv_elemental_primal_nether", mage.buff.bdps }),
+            { "bmana", "spell_magearmor", mage.buff.bmana },
+            { "bdps", "ability_mage_moltenarmor", mage.buff.bdps }),
         playbook(mage, aoe(),
             toggle("ability_mage_arcanebarrage", mage.playbook.arcane, "co", "arcane"),
             toggle("spell_frost_frostbolt02", mage.playbook.frost, "co", "frost"),
@@ -132,11 +132,11 @@ MultiBot.strategies = {
             { "bwisdom", "spell_holy_sealofwisdom", paladin.seal.bmana },
             { "bkings", "spell_magic_magearmor", paladin.seal.bstats },
             { "bmight", "inv_hammer_01", paladin.seal.bdps }),
-        aura(paladin.naura, "nc"),
-        aura(paladin.caura, "co"),
+        aura("spell_holy_auramastery", paladin.naura, "nc"),
+        aura("ability_paladin_swiftretribution", paladin.caura, "co"),
         dps(paladin, dpsAssist(paladin), dpsAoe(paladin),
             toggle("spell_holy_divinepurpose", paladin.dps.dps, "co", "ret"),
-            toggle("Spell_Holy_FlashHeal", paladin.dps.offheal, "co", "offheal"),
+            toggle("spell_holy_heal", paladin.dps.offheal, "co", "offheal"),
             healerDps(paladin.dps.healerdps), control(), boost()),
         tankAssist(paladin),
         tank(paladin, "prot"),
@@ -178,23 +178,23 @@ MultiBot.strategies = {
         dps(shaman, dpsAssist(shaman), dpsAoe(shaman), healerDps(shaman.dps.healerdps), control(), boost()),
         tankAssist(shaman),
         toggle("Ability_Creature_Poison_02", shaman.playbook.cure, "co", "cure"),
-        choice("spell_nature_earthbindtotem", totem.earthtot, "co",
+        choice("inv_elemental_primal_earth", totem.earthtot, "co",
             { "strength of earth", "spell_nature_earthbindtotem", totem.stoe },
             { "stoneskin", "spell_nature_stoneskintotem", totem.stoskin },
             { "tremor", "spell_nature_tremortotem", totem.tremor },
             { "earthbind", "spell_nature_strengthofearthtotem02", totem.eabind }),
-        choice("spell_fire_searingtotem", totem.firetot, "co",
+        choice("inv_elemental_primal_fire", totem.firetot, "co",
             { "searing", "spell_fire_searingtotem", totem.searing },
-            { "magma", "spell_fire_moltenblood", totem.magma },
+            { "magma", "spell_fire_selfdestruct", totem.magma },
             { "flametongue", "spell_nature_guardianward", totem.fltong },
             { "wrath", "spell_fire_totemofwrath", totem.towrath },
-            { "frost resistance", "spell_frost_frostward", totem.frostres }),
-        choice("spell_nature_manaregentotem", totem.watertot, "co",
+            { "frost resistance", "spell_frostresistancetotem_01", totem.frostres }),
+        choice("inv_elemental_primal_water", totem.watertot, "co",
             { "healing stream", "spell_nature_healingwavelesser", totem.healstream },
             { "mana spring", "spell_nature_manaregentotem", totem.manasprin },
-            { "cleansing", "spell_nature_nullifydisease", totem.cleansing },
-            { "fire resistance", "spell_fire_firearmor", totem.fireres }),
-        choice("spell_nature_windfury", totem.airtot, "co",
+            { "cleansing", "spell_nature_diseasecleansingtotem", totem.cleansing },
+            { "fire resistance", "spell_fireresistancetotem_01", totem.fireres }),
+        choice("inv_elemental_primal_air", totem.airtot, "co",
             { "wrath of air", "spell_nature_slowingtotem", totem.wrhatair },
             { "windfury", "spell_nature_windfury", totem.windfury },
             { "nature resistance", "spell_nature_natureresistancetotem", totem.natres },
@@ -223,7 +223,7 @@ MultiBot.strategies = {
             { "ss master", "Achievement_WorldEvent_LittleHelper", warlock.soulstones.master },
             { "ss tank", "ability_warrior_defensivestance", warlock.soulstones.tank },
             { "ss healer", "INV_Elemental_Primal_life", warlock.soulstones.healer }),
-        choice("ability_druid_forceofnature", warlock.pets.master, "nc",
+        choice("ability_warlock_demonicempowerment", warlock.pets.master, "nc",
             { "imp", "spell_shadow_summonimp", warlock.pets.imp },
             { "voidwalker", "spell_shadow_summonvoidwalker", warlock.pets.voidwalker },
             { "succubus", "spell_shadow_summonsuccubus", warlock.pets.succubus },
@@ -266,10 +266,10 @@ MultiBot.commonStrategies = {
         order("inv_drink_04", activity.inn, "rpg status go inn or village"),
         order("spell_nature_sleep", activity.rest, "rpg status do rest"),
         order("inv_misc_dice_01", activity.idle, "rpg status idle")),
-    menu("inv_misc_questionmark", ask.master,
+    menu("inv_misc_ear_human_01", ask.master,
         order("inv_misc_map02", ask.where, "where"),
         order("trade_engineering", ask.skill, "skill"),
-        order("achievement_reputation_01", ask.reputation, "rep all"),
+        order("achievement_reputation_argentchampion", ask.reputation, "rep all"),
         order("spell_holy_championsbond", ask.emblems, "emblems"),
         order("spell_holy_wordfortitude", ask.aura, "aura"),
         order("inv_misc_coin_17", ask.auction, "auction"),

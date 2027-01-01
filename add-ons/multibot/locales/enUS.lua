@@ -323,7 +323,7 @@ MultiBot.languages.enUS = {
         },
         developer = {
             auctions = "Show: ah\n|cffffffffThe auction house: what the bots sell and buy there.|r",
-            bot = "|cffffffffFor the targeted bot, or the whole group. It tells you in the chat.|r",
+            bot = "|cffffffffFor the targeted bot, or the whole group. Alone: for you, when the server plays you. It tells you in the chat.|r",
             debug = "Debug: NAME",
             distance = "Show: distance\n|cffffffffHow far your target is from you.|r",
             everything = "Everything\n|cffffffffEach action, if it was possible, how important it is, and why. A lot of text.|r",
@@ -337,7 +337,8 @@ MultiBot.languages.enUS = {
             nodes = "Travel: stats\n|cffffffffHow many there are, and their links.|r",
             npc = "Visit\n|cffffffffIt walks from one NPC to the next.|r",
             only =
-                "|cffffffffFrom now on ONLY this, until you click the lowest button. For the targeted bot, or the whole group.\n" ..
+                "|cffffffffFrom now on ONLY this, until you click again. For the targeted bot, or the whole group.\n" ..
+                "Alone: for you, when the server plays you.\n" ..
                 "It works on a bot that plays by itself, not on one that follows you.|r",
             onlyOff = "Force RPG: off\n|cffffffffIt chooses for itself what it does.|r",
             pvp = "Outdoor PvP\n|cffffffffIt fights for places in the open world.|r",

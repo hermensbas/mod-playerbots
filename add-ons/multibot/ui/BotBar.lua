@@ -6,6 +6,7 @@ local BotBar = {}
 
 function MultiBot.newBotBar(parent, bot)
     local bar = parent:addFrame("Bar" .. bot.name, 0, 0, 28)
+    bar.itemSize = 31 -- of the buttons in its menus
     for name, method in pairs(BotBar) do
         bar[name] = method
     end
@@ -39,23 +40,23 @@ function BotBar:addMisc()
     local bot = self.bot
     local menu, main = self:addMenu("Misc", 64, "inv_misc_enggizmos_swissarmy", tips.misc)
 
-    menu:addButton("Wipe", 0, 0, "Achievement_Halloween_Ghost_01", tips.wipe, function() bot:tell("wipe") end)
-    menu:addButton("Autogear", 0, 28, "inv_misc_enggizmos_30", tips.autogear, function()
+    menu:addItem("Wipe", 0, 0, "Achievement_Halloween_Ghost_01", tips.wipe, function() bot:tell("wipe") end)
+    menu:addItem("Autogear", 0, 1, "inv_misc_enggizmos_30", tips.autogear, function()
         MultiBot.askYesNo(string.format(tips.autogearpopup, bot.name), function() bot:tell("autogear") end)
     end)
-    menu:addButton("Maintenance", 0, 56, "Achievement_Halloween_Smiley_01", tips.maintenance, function()
+    menu:addItem("Maintenance", 0, 2, "Achievement_Halloween_Smiley_01", tips.maintenance, function()
         bot:tell("maintenance")
     end)
-    menu:addButton("Save", 0, 112, "inv_scroll_05", tips.save, function()
+    menu:addItem("Save", 0, 4, "inv_scroll_05", tips.save, function()
         MultiBot.askText(tips.saveName, function(name) bot:tell("save ai " .. name) end)
     end)
-    menu:addButton("Load", 0, 140, "inv_scroll_06", tips.load, function()
+    menu:addItem("Load", 0, 5, "inv_scroll_06", tips.load, function()
         MultiBot.askText(tips.saveName, function(name) bot:tell("load ai " .. name) end)
     end)
-    menu:addButton("Leader", 0, 168, "inv_crown_01", tips.leader, function() bot:tell("give leader") end)
-    menu:addButton("Uninvite", 0, 196, "inv_misc_grouplooking", tips.uninvite, function() UninviteUnit(bot.name) end)
+    menu:addItem("Leader", 0, 6, "inv_crown_01", tips.leader, function() bot:tell("give leader") end)
+    menu:addItem("Uninvite", 0, 7, "ability_kick", tips.uninvite, function() UninviteUnit(bot.name) end)
 
-    self.favorite = menu:addButton("Favorite", 0, 84, "Interface\\TargetingFrame\\UI-RaidTargetingIcon_1", tips.favorite,
+    self.favorite = menu:addItem("Favorite", 0, 3, "inv_valentinescard01", tips.favorite,
         function()
             bot:toggleFavorite()
             MultiBot.Units:refresh()

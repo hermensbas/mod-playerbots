@@ -65,6 +65,17 @@ local NEW_STRATEGIES = {
     "^Auto pick talents", "^I forgot my talents"
 }
 
+-- "rpg only -> goFish", in all languages. nil: the bot chooses for itself again.
+local function readOnly(bot, text)
+    local only = string.match(text, "^rpg only %-> (%a+)$")
+    if not only then
+        return false
+    end
+    bot.only = only ~= "off" and only or nil
+    MultiBot.refreshDeveloper()
+    return true
+end
+
 local function readNewStrategies(bot, text)
     for _, pattern in ipairs(NEW_STRATEGIES) do
         if string.find(text, pattern) then
@@ -94,11 +105,14 @@ end
 
 local function onWhisper(text, name)
     local bot = MultiBot.Bots:get(name)
+    if name == UnitName("player") and not bot.isSelf and string.sub(text, 1, 12) == "Strategies: " then
+        MultiBot.Bots:setSelf(true)
+    end
     if not bot or not bot.isOnline then
         return
     end
 
-    if readStrategies(bot, text) or readNewStrategies(bot, text) or readGraveyard(bot, text) then
+    if readStrategies(bot, text) or readOnly(bot, text) or readNewStrategies(bot, text) or readGraveyard(bot, text) then
         return
     end
 
@@ -146,6 +160,7 @@ local handlers = {
     ADDON_LOADED = function(name)
         if string.lower(name) == "multibot" then
             MultiBot.loadTexts()
+            MultiBot.Settings:repair()
             MultiBot.buildWindows()
             MultiBot.restoreWindows()
             MultiBot.restoreBar()
@@ -156,6 +171,7 @@ local handlers = {
 
     PLAYER_ENTERING_WORLD = function()
         MultiBot.Bots:addSelf()
+        MultiBot.Bots:askSelf()
         MultiBot.RaidPlanner:learnSelf()
         checkGroup()
     end,

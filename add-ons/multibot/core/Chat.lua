@@ -27,12 +27,15 @@ function MultiBot.whisper(name, text)
     send(text, "WHISPER", name)
 end
 
--- Returns false, with a message for the player, when there is no group.
+-- Alone it is for the own character, when the server plays it. Returns false, with a message for the player, when nobody
+-- hears it.
 function MultiBot.toGroup(text)
     if GetNumRaidMembers() > 0 then
         send(text, "RAID")
     elseif GetNumPartyMembers() > 0 then
         send(text, "PARTY")
+    elseif MultiBot.Bots:addSelf().isSelf then
+        MultiBot.whisper(UnitName("player"), text)
     else
         MultiBot.complain(MultiBot.text.info.group)
         return false

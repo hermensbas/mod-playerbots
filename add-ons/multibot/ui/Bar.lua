@@ -4,8 +4,9 @@ MultiBot.whenReady(function()
 
 local tips = MultiBot.text.tips
 
-local STEP = 34 -- from one button to the next one
-local bar = MultiBot.newWindow("Bar", -310, 144, 32)
+local STEP = 36 -- from one button to the next one
+local bar = MultiBot.newWindow("Bar", -330, 144, 30)
+bar.itemSize = 34 -- of the buttons in the menus and the slots: more than 10% larger than those of the bar
 local switches = {} -- { [name] = button }
 
 local function toGroup(text)
@@ -28,14 +29,14 @@ end
 -- Fills a menu from below to above: { key, icon, tip, onLeft }.
 local function addItems(menu, items)
     for i, item in ipairs(items) do
-        menu:addButton(item[1], 0, 30 * (i - 1), item[2], item[3], item[4])
+        menu:addItem(item[1], 0, i - 1, item[2], item[3], item[4])
     end
 end
 
 -- SWITCHES: on or off, also after the next login --
 
-local function addSwitch(menu, name, y, icon, tip, onChange)
-    local button = menu:addButton(name, 0, y, icon, tip)
+local function addSwitch(menu, name, row, icon, tip, onChange)
+    local button = menu:addItem(name, 0, row, icon, tip)
     button:setLit(false)
     button.set = function(isOn)
         button:setLit(isOn)
@@ -82,11 +83,11 @@ end
 -- ATTACK AND FLEE --
 
 -- Left-Click is for everybody, and the menu for one role.
-local function addRoles(name, column, texts, order)
-    local menu = addMenu(name, column, MultiBot.icon(name), texts.master, function() order("") end, tips.left[name])
+local function addRoles(name, column, icon, texts, order)
+    local menu = addMenu(name, column, icon, texts.master, function() order("") end, tips.left[name])
 
     for i, role in ipairs({ "tank", "melee", "ranged", "dps", "healer" }) do
-        menu:addButton(role, 0, 30 * (i - 1), MultiBot.icon(name .. "_" .. role), texts[role], function()
+        menu:addItem(role, 0, i - 1, MultiBot.icon(name .. "_" .. role), texts[role], function()
             order("@" .. role .. " ")
         end)
     end
@@ -103,14 +104,14 @@ local function flee(who)
     MultiBot.toGroup(who .. "flee")
 end
 
-local attackMenu = addRoles("attack", -5, tips.attack, attack)
-attackMenu:addButton("pull", 0, 150, "ability_hunter_snipershot", tips.attack.pull, function()
+local attackMenu = addRoles("attack", -5, "achievement_arena_2v2_7", tips.attack, attack)
+attackMenu:addItem("pull", 0, 5, "ability_hunter_snipershot", tips.attack.pull, function()
     if MultiBot.getTarget() then
         MultiBot.toGroup("pull")
     end
 end)
-local fleeMenu = addRoles("flee", -4, tips.flee, flee)
-fleeMenu:addButton("target", 0, 150, MultiBot.icon("flee_target"), tips.flee.target, function()
+local fleeMenu = addRoles("flee", -4, "ability_vehicle_launchplayer", tips.flee, flee)
+fleeMenu:addItem("target", 0, 5, MultiBot.icon("flee_target"), tips.flee.target, function()
     local name = MultiBot.getTargetedPlayer()
     if name then
         MultiBot.whisper(name, "flee")
@@ -127,12 +128,12 @@ star:setDefault(icons.buttons.star)
 -- ORDERS: what the group does until the next one --
 
 local orders
-orders = addMenu("Orders", -3, MultiBot.icon("command_follow"), tips.mode.master, function()
+orders = addMenu("Orders", -3, "inv_misc_horn_04", tips.mode.master, function()
     orders.buttons.follow:onLeft()
 end, tips.left.orders)
 
-local function addOrder(y, icon, tip, text)
-    orders:addButton(text, 0, y, icon, tip, function(button)
+local function addOrder(row, icon, tip, text)
+    orders:addItem(text, 0, row, icon, tip, function(button)
         if MultiBot.toGroup(text) then
             orders:choose(button)
         end
@@ -140,36 +141,36 @@ local function addOrder(y, icon, tip, text)
 end
 
 addOrder(0, MultiBot.icon("command_follow"), tips.follow, "follow")
-addOrder(30, MultiBot.icon("command_stay"), tips.stay, "stay")
-addOrder(60, "ability_warrior_defensivestance", tips.mode.guard, "guard")
-addOrder(90, MultiBot.icon("mode_passive"), tips.mode.passive, "co +passive,?")
-addOrder(120, MultiBot.icon("mode_grind"), tips.mode.grind, "grind")
-addOrder(150, "ability_tracking", tips.mode.wander, "wander")
-addOrder(180, "ability_rogue_sprint", tips.mode.free, "free")
+addOrder(1, MultiBot.icon("command_stay"), tips.stay, "stay")
+addOrder(2, "ability_warrior_defensivestance", tips.mode.guard, "guard")
+addOrder(3, MultiBot.icon("mode_passive"), tips.mode.passive, "co +passive,?")
+addOrder(4, MultiBot.icon("mode_grind"), tips.mode.grind, "grind")
+addOrder(5, "ability_tracking", tips.mode.wander, "wander")
+addOrder(6, "ability_rogue_sprint", tips.mode.free, "free")
 
 -- FORMATION --
 
-local formations = addMenu("Formation", -2, MultiBot.icon("formation_near"), tips.format.master, toGroup("formation"),
+local formations = addMenu("Formation", -2, "achievement_arena_5v5_7", tips.format.master, toGroup("formation"),
     tips.left.formation)
 for i, name in ipairs({ "arrow", "queue", "near", "melee", "line", "circle", "chaos", "shield" }) do
     local icon = MultiBot.icon("formation_" .. name)
-    formations:addButton(name, 0, 30 * (i - 1), icon, tips.format[name], function(button)
+    formations:addItem(name, 0, i - 1, icon, tips.format[name], function(button)
         if MultiBot.toGroup("formation " .. name) then
             formations:choose(button)
         end
     end)
 end
 
-formations:addButton("Spread", 0, 240, "spell_nature_wispsplode", tips.format.spread, toTargetOrGroup("disperse set 8"))
-formations:addButton("Together", 0, 270, "spell_holy_prayerofspirit", tips.format.together,
+formations:addItem("Spread", 0, 8, "spell_nature_wispsplode", tips.format.spread, toTargetOrGroup("disperse set 8"))
+formations:addItem("Together", 0, 9, "spell_nature_astralrecalgroup", tips.format.together,
     toTargetOrGroup("disperse disable"))
 
 -- NEW BOTS: for each class any gender, a man, a woman --
 
-local creator = addMenu("Creator", 5, "inv_helmet_145a", tips.creator.master)
+local creator = addMenu("Creator", 5, "inv_misc_groupneedmore", tips.creator.master)
 
-local function addClass(x, y, command, icon, tip)
-    creator:addButton(command, x, y, icon, tip, function()
+local function addClass(column, row, command, icon, tip)
+    creator:addItem(command, column, row, icon, tip, function()
         MultiBot.command(".playerbot bot addclass " .. command)
     end)
 end
@@ -177,14 +178,13 @@ end
 for i, class in ipairs(MultiBot.classes) do
     local name = string.lower(class)
     local command = name == "deathknight" and "dk" or name
-    local y = 30 * (i - 1)
-    addClass(0, y, command, MultiBot.icon("addclass_" .. name), tips.creator[name])
+    addClass(0, i - 1, command, MultiBot.icon("addclass_" .. name), tips.creator[name])
     local title = string.match(tips.creator[name], "^[^\n]+\n")
-    addClass(30, y, command .. " male", "INV_Misc_Toy_02", title .. tips.creator.gendermale)
-    addClass(60, y, command .. " female", "INV_Misc_Toy_04", title .. tips.creator.genderfemale)
+    addClass(1, i - 1, command .. " male", "INV_Misc_Toy_02", title .. tips.creator.gendermale)
+    addClass(2, i - 1, command .. " female", "INV_Misc_Toy_04", title .. tips.creator.genderfemale)
 end
 
-creator:addButton("Inspect", 0, 300, MultiBot.icon("filter_none"), tips.creator.inspect, function()
+creator:addItem("Inspect", 0, 10, MultiBot.icon("filter_none"), tips.creator.inspect, function()
     if MultiBot.getTargetedPlayer() then
         InspectUnit("target")
     end
@@ -195,13 +195,13 @@ local function initialize(name)
     MultiBot.command(".playerbot bot init=auto " .. name)
 end
 
-creator:addButton("Init", 0, 330, "inv_misc_enggizmos_27", tips.creator.init, function()
+creator:addItem("Init", 0, 11, "inv_misc_enggizmos_27", tips.creator.init, function()
     local name = MultiBot.getTargetedPlayer()
     if name then
         initialize(name)
     end
 end)
-creator:addButton("InitGroup", 30, 330, "inv_misc_enggizmos_30", tips.creator.initgroup, function()
+creator:addItem("InitGroup", 1, 11, "inv_misc_enggizmos_12", tips.creator.initgroup, function()
     MultiBot.askYesNo(tips.creator.initquestion, function()
         for _, bot in ipairs(MultiBot.Bots:getRoster("actives")) do
             initialize(bot.name)
@@ -218,33 +218,33 @@ MultiBot.Units:addTo(bar)
 local main, mainButton = addMenu("Main", 7, "inv_gizmo_02", tips.main.master)
 bar:makeHandle(mainButton)
 
-main:addButton("Coords", 0, 0, "inv_gizmo_03", tips.main.coords, function()
+main:addItem("Coords", 0, 0, "inv_gizmo_03", tips.main.coords, function()
     MultiBot.afterFight(MultiBot.resetWindows)
 end)
-main:addButton("Raidus", 0, 34, "inv_misc_head_dragon_01", tips.main.raidus, function() MultiBot.RaidPlanner:toggle() end)
-main:addButton("RTSC", 0, 68, "ability_hunter_markedfordeath", tips.main.rtsc, function() MultiBot.Rtsc:toggle() end)
-addSwitch(main, "Release", 102, "achievement_bg_xkills_avgraveyard", tips.main.release, function() end)
-addSwitch(main, "Stats", 136, "inv_scroll_08", tips.main.stats, function(isOn) MultiBot.Stats:setOn(isOn) end)
-addSwitch(main, "Reward", 170, MultiBot.icon("reward"), tips.main.reward, function(isOn)
+main:addItem("Raidus", 0, 1, "inv_misc_head_dragon_01", tips.main.raidus, function() MultiBot.RaidPlanner:toggle() end)
+main:addItem("RTSC", 0, 2, "ability_hunter_markedfordeath", tips.main.rtsc, function() MultiBot.Rtsc:toggle() end)
+addSwitch(main, "Release", 3, "achievement_bg_xkills_avgraveyard", tips.main.release, function() end)
+addSwitch(main, "Stats", 4, "inv_scroll_08", tips.main.stats, function(isOn) MultiBot.Stats:setOn(isOn) end)
+addSwitch(main, "Reward", 5, MultiBot.icon("reward"), tips.main.reward, function(isOn)
     if isOn then
         MultiBot.Rewards:open() -- for a quest that the player finishes just now
     end
 end)
-main:addButton("Reset", 0, 204, "inv_misc_tournaments_symbol_gnome", tips.main.reset, toTargetOrGroup("reset botAI"))
-main:addButton("Actions", 0, 238, "inv_helmet_02", tips.main.action, toTargetOrGroup("reset"))
-main:addButton("Options", 0, 272, "inv_misc_gear_02", tips.main.options, function() MultiBot.Options:toggle() end)
+main:addItem("Reset", 0, 6, "inv_misc_tournaments_symbol_gnome", tips.main.reset, toTargetOrGroup("reset botAI"))
+main:addItem("Actions", 0, 7, "inv_helmet_02", tips.main.action, toTargetOrGroup("reset"))
+main:addItem("Options", 0, 8, "inv_misc_gear_02", tips.main.options, function() MultiBot.Options:toggle() end)
 
 -- THE GROUP --
 
 MultiBot.addQuestMenu(addMenu("Quests", 4, "achievement_quests_completed_06", tips.quests.main))
 
-addItems(addMenu("Group", 1, "Spell_unused2", tips.group.group), {
+addItems(addMenu("Group", 1, "spell_holy_prayerofspirit", tips.group.group), {
     { "Drink", "inv_drink_24_sealwhey", tips.drink.group, toGroup("drink") },
     { "Release", "achievement_bg_xkills_avgraveyard", tips.release.group, toGroup("release") },
     { "Revive", "spell_holy_guardianspirit", tips.revive.group, toGroup("revive") },
     { "Rebuff", "spell_holy_wordfortitude", tips.group.rebuff, toTargetOrGroup("rebuff") },
     { "Enter", "ability_mount_gyrocoptor", tips.group.enter, toTargetOrGroup("enter vehicle") },
-    { "Leave", "ability_vehicle_launchplayer", tips.group.leave, toTargetOrGroup("leave vehicle") },
+    { "Leave", "ability_rogue_feint", tips.group.leave, toTargetOrGroup("leave vehicle") },
     { "Pvp", "Ability_Parry", tips.units.pvpstatsmaster, toTargetOrGroup("pvp stats") }
 })
 
@@ -266,7 +266,7 @@ addItems(addMenu("Gear", 2, "inv_chest_plate16", tips.gear.master), {
 -- For the targeted bot, or for the whole group.
 addItems(addMenu("Loot", 3, "inv_misc_bag_10", tips.loot.master), {
     { "Normal", "inv_misc_bag_08", tips.loot.normal, toTargetOrGroup("ll normal") },
-    { "All", "inv_misc_bag_10_blue", tips.loot.all, toTargetOrGroup("ll all") },
+    { "All", "inv_crate_01", tips.loot.all, toTargetOrGroup("ll all") },
     { "Gray", "inv_misc_coin_03", tips.loot.gray, toTargetOrGroup("ll gray") },
     { "Quest", "inv_misc_note_01", tips.loot.quest, toTargetOrGroup("ll quest") },
     { "Skill", "trade_mining", tips.loot.skill, toTargetOrGroup("ll skill") },
@@ -301,7 +301,7 @@ for key, first in pairs({
     Loot = "Now", Quests = "Talk", Creator = "Inspect", Developer = "Info"
 }) do
     local button = bar.buttons[key]
-    button:addSlot(button.menu.x, button.menu.y, button.menu.size, 0, 30)
+    button:addSlot(button.menu.x, button.menu.y, button.menu.size, 0, button.menu.size + 2)
     button:allowDefaults(key, first)
 end
 

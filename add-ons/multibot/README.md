@@ -70,12 +70,15 @@ Something is not right? Left-Click on the scroll: the add-on asks all bots again
 
 For a game master who wants to see what happens. *Debug* and *Force RPG* are for the targeted bot, or for your whole group.
 
+**Not in a group?** When the server plays your own character (`.playerbots bot self`, only for an admin), all orders go to
+your character then.
+
 | Column | What |
 |---|---|
 | Show | Server info, the random bots, the zones, the auction house, distance, location |
 | Travel | The travel nodes and their links, as lights in the world |
 | Debug | The bot tells what it does and why: *Debug: move*, *Debug: spell* ... One click is on, the next one is off. The lowest button is off for all |
-| Force RPG | From now on only this: *Force RPG: goFish*. The names are those of the [settings](../../conf/playerbots.conf.dist). The lowest button ends it |
+| Force RPG | From now on only this: *Force RPG: goFish*. The names are those of the [settings](../../conf/playerbots.conf.dist). Another click ends it, and the lowest button too. The light shows what is on |
 
 ### Options
 

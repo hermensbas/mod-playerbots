@@ -87,9 +87,17 @@ function Frame:addTextButton(key, text, x, y, width, onLeft, onRight)
     return button
 end
 
--- A menu above a button, closed at first. Returns the menu and the button. onLeft, leftTip: see Button:setMenu.
+-- A button of a menu, which has columns and rows. The first one is 0, 0, right above the button of the menu.
+function Frame:addItem(key, column, row, icon, tip, onLeft, onRight)
+    local step = self.size + 2
+    return self:addButton(key, column * step, row * step, icon, tip, onLeft, onRight)
+end
+
+-- A menu above a button, closed at first, with items of the size self.itemSize. Returns the menu and the button. onLeft,
+-- leftTip: see Button:setMenu.
 function Frame:addMenu(key, x, icon, tip, onLeft, leftTip)
-    local menu = self:addFrame(key, x - 2, self.size + 2, self.size - 4)
+    local size = self.itemSize
+    local menu = self:addFrame(key, x + (size - self.size) / 2, self.size + 2, size)
     menu:Hide()
     local button = self:addButton(key, x, 0, icon, tip)
     button:setMenu(menu, onLeft, leftTip)
