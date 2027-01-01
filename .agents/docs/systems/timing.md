@@ -53,6 +53,12 @@ teleport where nobody sees it (`EnableMinimalMove`), and only looks at triggers 
    there are more than `BotActiveAlone`. Bots in a fight, a flight or a queue have no turn, but they count. Slow, in
    up to ten minutes, and it waits while SmartScale works.
 
+**A pause stops the clocks of a bot:** a journey or a quest place gets its time back (`NewRpgInfo::AddPause`). Only a
+visit to a city goes on, else the cities fill up.
+
+**In a pause the surroundings rest too,** and the core does less for the bot:
+[what the map does for a bot](core.md#what-the-map-does-for-a-bot).
+
 **What that means in numbers,** with 3,000 bots:
 
 | | Active, a turn each 1.1 s | Paused, a turn each 3.1 s | Full turns in a second |

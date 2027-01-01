@@ -24,6 +24,12 @@ A bot does one activity at a time (`NewRpgStatus`, its data is in `NewRpgInfo`).
 - `CheckRpgStatusAvailable` takes out what the bot cannot do now.
 - `RpgStatusMinMinutes` and `RpgStatusMaxMinutes` say how long it lasts. The way to the place does not count.
 - `RpgStatusProbWeight.GoCity.<Stop>` and `GoInnOrVillage.<Stop>` are the lots for the stops in a city and in a village.
+- **Lots are not percent.** `DoGrindNear` has 39 lots and about 5%, because it needs a creature nearby at that moment.
+  Count what bots really draw (`draws activity` in the log, level 5) before you change a number. The default, in
+  percent: quests 48, going to grind 8, cities 8, gathering 7, inns 6, grinding nearby 5, outdoor PvP up to 4, fishing
+  4, flights, exploring and NPCs 3 each, a rest 1.
+- **A visit to a city goes on while the bot is paused** (`NewRpgInfo::AddPause`), and it comes at most once an hour
+  (`IsTimeForCity`). The first one after a login comes at a random moment within that hour.
 - `CITY_PACES` in `NewRpgGoCity.cpp` makes the bots in a town differ: each visit has its own time per stop, from some
   seconds to 20 minutes.
 

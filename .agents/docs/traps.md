@@ -23,6 +23,10 @@ mistake. Found a new one? One line, with what is true.
 | A bot has `grind`, so it attacks | An altbot and a bot in the group of a player do not have it. For a quest or its own work `FightsForItsWorkTrigger` does it |
 | A new field in `NewRpgInfo` ends with the activity | Only when `NewRpgInfo::Reset` clears it |
 | A paused bot does not come here | It does when the relevance is 100 or more. `ACTION_PASSTHROUGH` is 100. Ask `AllowActivity` in the trigger |
+| A clock goes on while the bot is paused | `NewRpgInfo::AddPause` moves it by the length of the pause. Right for a journey. Wrong for a visit: 15 minutes in a city became two hours, and the cities filled up. So a new clock: should it run on? |
+| `CastSpell` returned true, so the spell was cast | The core refuses some only after the start, for example a buff on somebody more than 10 levels below it. The bot tried it again without an end, and did nothing else. Ask before (`ai::buff::IsTooLowFor`) |
+| Something that is not saved begins at zero, and that is fine | After a start of the server it is zero for all 3,000 bots at once: half of all trips to a city began in the first 5 minutes. Give each bot another first time |
+| A bot takes each quest that it can take | Also some that it cannot do, such as "Triage" (6624). It drops them after some minutes, and takes the next one |
 | A bot does this step also when it is paused | Only with a relevance of 100 or more. One step of a row at 99, and a paused bot never gets past it: "revive from corpse" had 99, so 9 of 10 bots only came back at the spirit healer |
 
 ## The engine
@@ -88,5 +92,9 @@ mistake. Found a new one? One line, with what is true.
 | The test passes, so my rule works | Test without the rule too, for example with `co -avoid aoe`. Only the difference proves it |
 | The table `character_aura` has the auras of a bot | It misses many, such as stances and the auras of a paladin. Select the bot and use `.list auras` |
 | My check found few mistakes, so it is nearly right | It only finds the kind that it looks for. A check of the height found 9 wrong travel nodes, a check of every kind 186 |
+| `Mean` is half, so each update takes half | It is the mean of all rounds, and only each third one updates the creatures. Look at the 95% too: `Mean` went from 30 to 7 ms, the 95% from 66 to 22 |
+| The processor has little to do, so the server is fast | It runs as often as it can: about 3 cores with each setting. Only `Mean` and the percentiles say something |
+| Ten minutes are enough | For the speed, yes. Not for something that fills up or grows slowly: cities, memory, the time at 100% active bots. Look at the first and the last minute |
+| The number of the test is the number that I wanted | The first run had 2,000 bots and not 3,000, from an old settings file. Check number, settings and program in the first minute, not at the end |
 | One strange number is a mistake | Look who made it. One stuck bot made 34 of 70 failed journeys |
 | The setting in the file counts | A variable of the system wins (`AC_PLAYERBOTS_...`), and the file with `.dist` does nothing |

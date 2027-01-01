@@ -194,6 +194,28 @@ asked for them.
 - An empty text is found in every text: `find("")` is 0. With an empty separator a function called itself for ever.
 - The settings can name a quest, a spell or an item that does not exist. Check for null.
 
+## What the map does for a bot
+
+Since 2027-01-01 our core does less for bots, and least for a paused one. All of it asks `WorldSession::IsHeadless()`
+first: a player with a game client gets everything as before.
+
+| What | For which bots | Where in the core |
+|---|---|---|
+| Creatures and objects that only paused bots see are not updated | Paused | `Player::SetKeepsSurroundingsActive`, `Map::Update`, `Creature::IsUpdateNeeded` |
+| The bot itself gets 4 updates in a second, its pet too | Paused | `WorldObject::UpdateOrRest`, `GetUpdateInterval` |
+| Creatures that stand or wander, chairs and signs get 1 to 4 updates in a second, patrols 4 | Where no client is near | `Creature::GetUpdateInterval`, `GameObject::GetUpdateInterval` |
+| No blocks for new, changed and gone objects | All | `Object::BuildFieldsUpdate`, `Player::UpdateVisibilityOf` |
+
+- **The module says when:** `BotActivity::UpdatePeace` switches the surroundings off in a pause, and back on before the
+  bot does anything. It also sets `UNIT_FLAG_IMMUNE_TO_NPC`, so that no creature attacks a paused bot.
+- **The time adds up.** An update that comes later gets the whole time since the last one. So read the `diff`, and never
+  count updates.
+- **These packets do not reach a bot any more:** `SMSG_UPDATE_OBJECT`, `SMSG_DESTROY_OBJECT` and `SMSG_AURA_UPDATE_ALL`.
+  A trigger for them never fires. Who sees whom is right as before: ask `HaveAtClient` or the state itself.
+- **Near a client each object needs each update** (`WorldObject::IsNearClient`). `Unit` keeps the finished messages until
+  its next update (`_valuesUpdateCache`). With fewer updates a player would get old ones: old health, old mana.
+- Always each update: a fight, an event or a spell, active objects, summons, dungeons, raids and battlegrounds.
+
 ## Before you push
 
 - [ ] No pointer to a player, creature, object or item in a member or a value.
@@ -211,5 +233,6 @@ How you find the mistake, step by step: [after a crash](../debugging.md#after-a-
 
 ## Our core
 
-It is AzerothCore with ten small changes, each a commit with its explanation. The two that this module cannot do
-without: `Player::CustomSlots` and the hook `CanCalculatePath`.
+It is AzerothCore with fifteen small changes, each a commit with its explanation. The three that this module cannot do
+without: `Player::CustomSlots`, the hook `CanCalculatePath`, and `Player::SetKeepsSurroundingsActive`. So a push of the
+core goes before one of the module.
