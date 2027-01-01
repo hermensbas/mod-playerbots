@@ -432,10 +432,8 @@ public:
     bool BotActiveAloneForceWhenInGuild;
     bool BotActiveAloneForceWhenGuildOrder;
     bool BotActiveAloneSmartScale;
-    uint32 BotActiveAloneSmartScaleDiffLimitFloor;
-    uint32 BotActiveAloneSmartScaleDiffLimitCeiling;
-    uint32 BotActiveAloneSmartScaleWhenMinLevel;
-    uint32 BotActiveAloneSmartScaleWhenMaxLevel;
+    uint32 BotActiveAloneSmartScaleStartAtMean;
+    uint32 BotActiveAloneSmartScaleFullAtMean;
     bool EnableMinimalMove;
 
     bool FreeMethodLoot;

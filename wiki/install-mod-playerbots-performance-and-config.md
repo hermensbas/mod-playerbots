@@ -64,7 +64,7 @@ So do you want more life far away from you? Raise `BotActiveAlone`. Is the serve
 | `BotActiveAloneForce.WhenInZone` | 1 | All bots in the zone of a player are active |
 | `BotActiveAloneForce.WhenInRadius` | 150 | All bots within 150 yards of a player are active |
 | `BotActiveAloneSmartScale` | 1 | Fewer bots are active when the server gets slow |
-| `...DiffLimitFloor`, `...DiffLimitCeiling` | 75, 150 | From which Mean on it starts, and from where only the bots that a player needs are active |
+| `...StartAtMean`, `...FullAtMean` | 80, 160 | At a Mean of 80 ms it starts to scale down. At 160 ms it is scaled down as far as possible: only the bots that a player needs are active |
 
 Choose what fits you:
 

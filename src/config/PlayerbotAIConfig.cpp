@@ -859,14 +859,10 @@ bool PlayerbotAIConfig::Initialize()
     BotActiveAloneForceWhenGuildOrder =
         sConfigMgr->GetOption<bool>("Playerbots.BotActiveAloneForce.WhenGuildOrder", true);
     BotActiveAloneSmartScale = sConfigMgr->GetOption<bool>("Playerbots.BotActiveAloneSmartScale", 1);
-    BotActiveAloneSmartScaleDiffLimitFloor =
-        sConfigMgr->GetOption<uint32>("Playerbots.BotActiveAloneSmartScale.DiffLimitFloor", 75);
-    BotActiveAloneSmartScaleDiffLimitCeiling =
-        sConfigMgr->GetOption<uint32>("Playerbots.BotActiveAloneSmartScale.DiffLimitCeiling", 150);
-    BotActiveAloneSmartScaleWhenMinLevel =
-        sConfigMgr->GetOption<uint32>("Playerbots.BotActiveAloneSmartScale.WhenMinLevel", 1);
-    BotActiveAloneSmartScaleWhenMaxLevel =
-        sConfigMgr->GetOption<uint32>("Playerbots.BotActiveAloneSmartScale.WhenMaxLevel", 80);
+    BotActiveAloneSmartScaleStartAtMean =
+        sConfigMgr->GetOption<uint32>("Playerbots.BotActiveAloneSmartScale.StartAtMean", 80);
+    BotActiveAloneSmartScaleFullAtMean =
+        sConfigMgr->GetOption<uint32>("Playerbots.BotActiveAloneSmartScale.FullAtMean", 160);
     EnableMinimalMove = sConfigMgr->GetOption<bool>("Playerbots.EnableMinimalMove", true);
 
     MinEnchantingBotLevel = sConfigMgr->GetOption<int32>("Playerbots.MinEnchantingBotLevel", 60);

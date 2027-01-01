@@ -184,17 +184,17 @@ Playerbots.BotActiveAloneForce.WhenGuildOrder = 1
 Playerbots.EnableMinimalMove = 1
 
 #--- SmartScale: when the server is slow ----------------------------------------------------------------------------
-# 1 = fewer bots are active when the server gets slow, the least important first. 0 = always the same number
+# 1 = when the server gets slow, fewer bots are active. 0 = off
+# It looks at "Mean" in ".server info", in ms. With 80 and 160:
+#   below 80       nothing happens
+#   80 to 160      the slower the server, the fewer bots are active. Bots far away from players pause first
+#   160 and more   only the bots that a player needs are active: in its group, near it, or in a battleground
 Playerbots.BotActiveAloneSmartScale = 1
-# Below this nothing happens. In ms, compare it with "Mean" in ".server info"
-# [TOGETHER] DiffLimitCeiling must be higher than DiffLimitFloor.
-Playerbots.BotActiveAloneSmartScale.DiffLimitFloor = 75
-# From here on only the bots that a real player needs are active. A bot in a fight pauses last. In ms
-Playerbots.BotActiveAloneSmartScale.DiffLimitCeiling = 150
-# It only counts for bots from this level on
-Playerbots.BotActiveAloneSmartScale.WhenMinLevel = 1
-# It only counts for bots up to this level
-Playerbots.BotActiveAloneSmartScale.WhenMaxLevel = 80
+# From this Mean on fewer bots are active
+Playerbots.BotActiveAloneSmartScale.StartAtMean = 80
+# At this Mean it is scaled down as far as possible
+# [TOGETHER] FullAtMean must be higher than StartAtMean.
+Playerbots.BotActiveAloneSmartScale.FullAtMean = 160
 
 #--- When the server starts -----------------------------------------------------------------------------------------
 # How many bots log in, at most, in a second. With 10 it takes 5 minutes until 3000 bots are in the world

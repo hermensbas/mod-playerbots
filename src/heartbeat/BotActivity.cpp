@@ -260,29 +260,27 @@ bool BotActivity::HasGuildWork() const
 bool BotActivity::IsServerSlow()
 {
     return sPlayerbotAIConfig.BotActiveAloneSmartScale &&
-           sWorldUpdateTime.GetAverageUpdateTime() > sPlayerbotAIConfig.BotActiveAloneSmartScaleDiffLimitFloor;
+           sWorldUpdateTime.GetAverageUpdateTime() > sPlayerbotAIConfig.BotActiveAloneSmartScaleStartAtMean;
 }
 
 // 100 percent while the server is fast, less when its average update time comes near the limit. cmangos moves this
 // value step by step to hold an update time (RandomPlayerbotMgr::ScaleBotActivity). Here it follows from the time.
-float BotActivity::GetServerActivity(Player const* bot)
+float BotActivity::GetServerActivity()
 {
-    if (!sPlayerbotAIConfig.BotActiveAloneSmartScale ||
-        bot->GetLevel() < sPlayerbotAIConfig.BotActiveAloneSmartScaleWhenMinLevel ||
-        bot->GetLevel() > sPlayerbotAIConfig.BotActiveAloneSmartScaleWhenMaxLevel)
+    if (!sPlayerbotAIConfig.BotActiveAloneSmartScale)
     {
         return 100.0f;
     }
 
     float const updateTime = float(sWorldUpdateTime.GetAverageUpdateTime());
-    float const floor = float(sPlayerbotAIConfig.BotActiveAloneSmartScaleDiffLimitFloor);
-    float const ceiling = float(sPlayerbotAIConfig.BotActiveAloneSmartScaleDiffLimitCeiling);
-    if (updateTime <= floor)
+    float const start = float(sPlayerbotAIConfig.BotActiveAloneSmartScaleStartAtMean);
+    float const full = float(sPlayerbotAIConfig.BotActiveAloneSmartScaleFullAtMean);
+    if (updateTime <= start)
     {
         return 100.0f;
     }
 
-    return updateTime < ceiling ? 100.0f * (ceiling - updateTime) / (ceiling - floor) : 0.0f;
+    return updateTime < full ? 100.0f * (full - updateTime) / (full - start) : 0.0f;
 }
 
 // A number from 0 to 100, different for each bot. The bots with the lowest numbers are active. The numbers move up
@@ -367,7 +365,7 @@ bool BotActivity::Calculate(ActivityType type)
     }
 
     Bracket const bracket = GetBracket(priority);
-    float const serverActivity = GetServerActivity(_botAI->GetBot());
+    float const serverActivity = GetServerActivity();
     float activePercent = 0.0f;
     if (serverActivity >= bracket.all)
     {

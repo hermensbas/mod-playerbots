@@ -46,8 +46,8 @@ teleport where nobody sees it (`EnableMinimalMove`), and only looks at triggers 
    `BotActiveAloneForce` settings add the same zone, the guild and more.
 2. **Nobody there?** Then the bots take turns: `BotActiveAlone` percent of them, each for 30 to 60 seconds
    (`BotActiveAlone.DurationSeconds`).
-3. **Is the server slow?** SmartScale looks at `Mean`. Below `DiffLimitFloor` (75 ms) nothing happens. Above it fewer
-   bots are active, those that nobody needs first. At `DiffLimitCeiling` (150 ms) only the bots that a player needs are
+3. **Is the server slow?** SmartScale looks at `Mean`. Below `StartAtMean` (80 ms) nothing happens. Above it fewer
+   bots are active, those that nobody needs first. At `FullAtMean` (160 ms) only the bots that a player needs are
    left.
 
 **What that means in numbers,** with 3,000 bots:

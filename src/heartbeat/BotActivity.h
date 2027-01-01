@@ -81,7 +81,7 @@ private:
     /// From which to which activity of the server a bot with this priority is active.
     static Bracket GetBracket(Priority priority);
     /// How active the bots may be now, in %. Less when the server needs too much time for an update.
-    static float GetServerActivity(Player const* bot);
+    static float GetServerActivity();
 
     /// Why this bot should be active. The first reason that fits counts.
     [[nodiscard]] Priority GetPriority(ActivityType type) const;
