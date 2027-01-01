@@ -157,9 +157,9 @@ Playerbots.RandomBotPrintStatsInterval = 300
 # stays around 10, and 30 around 30. The bots near a player and those of the ForceWhen settings below come on top.
 # [TOGETHER] BotActiveAlone, its DurationSeconds, the ForceWhen settings, SmartScale and ReactDelay.WhenBotInactive
 # (chapter 30) decide together how much work the bots are.
-Playerbots.BotActiveAlone = 10
+Playerbots.BotActiveAlone = 50
 # The shortest turn of a bot, in seconds. Each bot has another length, so that they do not all start at the same moment
-Playerbots.BotActiveAlone.DurationSeconds.Min = 90
+Playerbots.BotActiveAlone.DurationSeconds.Min = 120
 # The longest turn of a bot, in seconds. A fight makes a turn longer
 Playerbots.BotActiveAlone.DurationSeconds.Max = 240
 

@@ -846,9 +846,9 @@ bool PlayerbotAIConfig::Initialize()
     DisableDeathKnightLogin = sConfigMgr->GetOption<bool>("Playerbots.DisableDeathKnightLogin", 0);
     LoadClassRaceProb();
     LimitTalentsExpansion = sConfigMgr->GetOption<bool>("Playerbots.LimitTalentsExpansion", 0);
-    BotActiveAlone = sConfigMgr->GetOption<int32>("Playerbots.BotActiveAlone", 10);
+    BotActiveAlone = sConfigMgr->GetOption<int32>("Playerbots.BotActiveAlone", 50);
     BotActiveAloneMinDurationSeconds =
-        sConfigMgr->GetOption<uint32>("Playerbots.BotActiveAlone.DurationSeconds.Min", 90);
+        sConfigMgr->GetOption<uint32>("Playerbots.BotActiveAlone.DurationSeconds.Min", 120);
     BotActiveAloneMaxDurationSeconds =
         sConfigMgr->GetOption<uint32>("Playerbots.BotActiveAlone.DurationSeconds.Max", 240);
     BotActiveAloneForceWhenInRadius = sConfigMgr->GetOption<uint32>("Playerbots.BotActiveAloneForce.WhenInRadius", 150);

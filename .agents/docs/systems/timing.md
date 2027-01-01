@@ -44,7 +44,7 @@ teleport where nobody sees it (`EnableMinimalMove`), and only looks at triggers 
 
 1. **Is a player involved?** Near a player, in the group of one, in a dungeon, in a fight, in a queue: active. The
    `BotActiveAloneForce` settings add the same zone, the guild and more.
-2. **Nobody there?** Then the bots take turns: `BotActiveAlone` percent of them, each for 90 to 240 seconds
+2. **Nobody there?** Then the bots take turns: `BotActiveAlone` percent of them, each for 120 to 240 seconds
    (`BotActiveAlone.DurationSeconds`).
 3. **Is the server slow?** SmartScale looks at `Mean`. Below `StartAtMean` (80 ms) nothing happens. Above it fewer
    bots are active, those that nobody needs first. At `FullAtMean` (160 ms) only the bots that a player needs are
@@ -63,7 +63,8 @@ visit to a city goes on, else the cities fill up.
 
 | | Active, a turn each 1.1 s | Paused, a turn each 3.1 s | Full turns in a second |
 |---|---|---|---|
-| Default, `BotActiveAlone = 10` | 300 | 2,700 | about 270 |
+| Default, `BotActiveAlone = 50` | 1,500 | 1,500 | about 1,360 |
+| `BotActiveAlone = 10` | 300 | 2,700 | about 270 |
 | `BotActiveAlone = 100`, SmartScale off | 3,000 | 0 | about 2,700 |
 
 A full turn takes about 0.4 ms (measured on 2026-12-29 with 2,000 active bots). The maps share the work over their
@@ -89,8 +90,8 @@ often the answer can change, not to how often somebody asks.
 - "timer" fires each second, also when the bot has nothing to do for it. So it is an expensive one. The search for herbs
   and ore has its own: every 2 seconds, and with a player each second ("gather timer").
 - `RandomChangeMultiplier = 2` makes all chances twice as high.
-- A paused bot does not draw at all. With the default settings such an action happens about ten times less often than
-  the table says.
+- A paused bot does not draw at all. With the default settings such an action happens about half as often as the table
+  says.
 - Firing is not enough: an RPG action takes nearly every turn, so the action needs `ACTION_BESIDE_RPG` ([rpg](rpg.md)).
 
 ## Waits inside an action

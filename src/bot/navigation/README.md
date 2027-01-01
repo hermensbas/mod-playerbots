@@ -476,7 +476,7 @@ place of 0.15 ms.
 
 - **Dungeons and raids** were only calculated with the new BotPathGenerator, and not walked in the game. One spot is
   worse there: a ramp in the Mana-Tombs, where 13 of 800 ways go over its edge, and 3 before.
-- **The default,** with 10% of the bots active, was not tested.
+- **With only a part of the bots active** it was not tested. The default is 50%.
 - **The crater of the Searing Gorge** has a travel node of its own. By calculation 8 of its 116 quest places had no
   near node that reaches them, and with the new node 1. In the game no more bots arrived there (67% and 66% at 25
   goals): no gain shown, and no harm.

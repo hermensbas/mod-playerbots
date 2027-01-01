@@ -2,7 +2,7 @@
 
 > **Advanced.** Only want a faster server? Then read [a fast server with bots](install-mod-playerbots-performance-and-config.md). This page is for everybody who wants to know what costs time, and for developers who want to make it faster.
 
-Measured on 2027-01-01, on a computer with 24 threads (Ryzen 9 7945HX), with our default settings.
+Measured on 2027-01-01, on a computer with 24 threads (Ryzen 9 7945HX), with the default settings of that day: 10% active bots.
 
 - **Measured** = seen in a test.
 - **Estimate** = calculated or judged from a measurement. Measure it first, before you build it.
@@ -67,7 +67,7 @@ Do you want the decisions in the log again, to find a mistake? [The log of the b
 
 ### Paused bots cost nearly nothing
 
-With the default settings 9 of 10 bots pause. They thought less, but all the rest went on: the creatures around them, a full update in each round of the server, and messages for a game client that they do not have. That is gone now.
+Half of the bots pause with the default settings, and 9 of 10 with `BotActiveAlone = 10`. They thought less, but all the rest went on: the creatures around them, a full update in each round of the server, and messages for a game client that they do not have. That is gone now.
 
 3,000 bots, no player, each measured for 10 minutes on 2027-01-01:
 

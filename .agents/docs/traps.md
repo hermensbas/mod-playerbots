@@ -10,7 +10,7 @@ mistake. Found a new one? One line, with what is true.
 | A bot is where the ground is | By rounding it often stands a few hundredths below it. Never compare `z < ground` without a margin |
 | The master is near | It can be on another map, in another thread, or the bot itself. Ask `IsSafe` and compare with `bot` |
 | The core knows the state of a bot as that of a player | A client tells the core when it swims, falls or lands. A bot has no client: `BotMovementFlags` does it. See [a client, and a bot](systems/core.md#a-client-and-a-bot) |
-| Every bot does this now | With the default settings 9 of 10 are paused ([timing](systems/timing.md#active-or-paused)) |
+| Every bot does this now | With the default settings half of them are paused ([timing](systems/timing.md#active-or-paused)) |
 | `IsFreeAlt` finds the character of a player | Not while its player is online. Before a bot uses money, a bank or things, ask `IsRandomBot(bot)`, and `!HasGameClientMaster()` when a player could get them. An altbot once could empty the bank of its player |
 | `GetPlayer(event)` is the one who asks | It is the one that the player has selected: another player, or the bot itself. Who asks is `event.getOwner()` |
 | The members of a group are all there | `GetFirstMember` only knows those who are online. A random bot waits in the group of a player who logged out: ask `PlayerbotAI::HasPlayer(group)` |

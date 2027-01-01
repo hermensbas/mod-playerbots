@@ -57,7 +57,7 @@ The quickest way to the cause: a line at each `return false` of the function, wi
 - Give it its own tag, such as `[MountProbe]`, so that you can count it. Take it out before you commit.
 - Put the bots at the spot, on a **second server**: its own databases, its own ports, its own log folder. Never on the
   server where people play.
-- Most bots are paused by default. Set `BotActiveAlone = 100` and `BotActiveAloneSmartScale = 0`, and test once more
+- Half of the bots are paused by default. Set `BotActiveAlone = 100` and `BotActiveAloneSmartScale = 0`, and test once more
   with the default ([timing](systems/timing.md)).
 
 ## What costs time
