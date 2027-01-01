@@ -58,6 +58,32 @@ How the threads work, how you see whether you need more, and all other settings 
 
 So do you want more life far away from you? Raise `BotActiveAlone`. Is the server slow? Lower it.
 
+**Two helpers watch over this number.** They do different things:
+
+| | The Normalizer | SmartScale |
+|---|---|---|
+| **What for** | The number that you chose is true | The server stays fast |
+| **What it looks at** | How many bots are active | How long the server needs for an update (`Mean`) |
+| **When it works** | Always | Only while the server is slow, from a `Mean` of 80 ms on |
+| **How fast** | Slowly, in small steps | Within half a minute |
+| **Setting** | None, it is always on | `BotActiveAloneSmartScale` |
+
+- **Why the Normalizer?** Without it, one turn leads to more: a chain of triggers. A bot that has its turn starts a fight or a flight, and stays active until that is over. Others wake up because something attacks them. And meanwhile the next ones get their turn. So with `BotActiveAlone = 10`, 27 of 100 bots were active. The Normalizer counts them all, and gives fewer turns until 10 is really 10. In the same way 30 stays around 30, and does not become 50 because of that chain. After a start it needs up to ten minutes for that.
+- **Why SmartScale?** A server can get slow for a while: a raid, many players in one place, a backup. Then fewer bots are active, those far away from players first. When the server is fast again, they come back by themselves.
+
+```
+ BotActiveAlone = 10
+        |
+        v
+ Normalizer: 10 stays 10        ->  too many active? fewer turns
+        |
+        v
+ SmartScale: is the server slow? ->  yes: even fewer, for a while
+        |
+        v
+ Bots near you: always active
+```
+
 | Setting | Default | What it does |
 |---|---|---|
 | `BotActiveAlone` | 10 | Percent of the bots that is active, while no player needs them |

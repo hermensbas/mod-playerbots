@@ -13,6 +13,13 @@
 /// Whether a bot is active or paused, as in cmangos (PlayerbotAI::GetPriorityType, GetPriorityBracket, AllowActive). A
 /// paused bot only does the most important things, and thinks once per WhenBotInactive. The reason why a bot is active
 /// gives its priority: when the server gets slow, the bots that no player sees pause first.
+///
+/// Two helpers change how many bots may be active:
+/// - SmartScale (GetServerActivity) protects the server when it gets slow for a while: a raid, many players in one
+/// place,
+///   a backup. It works within half a minute, and ends by itself when the server is fast again.
+/// - BotActiveAloneNormalizer makes sure that the number in BotActiveAlone is true in the long run, also on a fast
+///   server.
 class BotActivity
 {
 public:
@@ -80,7 +87,7 @@ private:
 
     /// From which to which activity of the server a bot with this priority is active.
     static Bracket GetBracket(Priority priority);
-    /// How active the bots may be now, in %. Less when the server needs too much time for an update.
+    /// SmartScale: how active the bots may be now, in %. Less when the server needs too much time for an update.
     static float GetServerActivity();
 
     /// Why this bot should be active. The first reason that fits counts.

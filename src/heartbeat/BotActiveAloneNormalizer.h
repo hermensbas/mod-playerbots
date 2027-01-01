@@ -8,9 +8,20 @@
 
 #include "PlayerbotMgr.h"
 
-/// Makes sure that BotActiveAlone = 10 means: 10 of 100 bots are active. A bot that fights, flies or waits in a queue
-/// is active without having its turn, so with 10 it was 27 of 100. This counts all active bots and gives fewer turns to
-/// the others, until the sum is right. The bots that a player needs come on top. Not in cmangos.
+/// Makes sure that BotActiveAlone = 10 means: 10 of 100 bots are active. And 30 stays around 30, and does not become 50
+/// because of a chain of triggers. Not in cmangos.
+///
+/// The chain: a bot that has its turn begins a fight, a flight or a queue, and stays active until that is over, also
+/// after its turn. Others wake up because something attacks them. And then the next ones get their turn too. With 10 in
+/// the settings, 27 of 100 were active.
+///
+/// How: once in a second it counts all active bots, whatever the reason is. Too many: it gives fewer turns. Too few: it
+/// gives more again, but never more than BotActiveAlone. In small steps, so it needs up to ten minutes after a start.
+/// Bots that a player needs come on top, and are not counted.
+///
+/// The other helper is SmartScale (BotActivity::GetServerActivity). The Normalizer keeps the number that the owner
+/// chose, all the time, and does not know how busy the server is. SmartScale protects the server when it gets slow for
+/// a while, and does not know how many bots are active. While SmartScale works, the Normalizer waits.
 class BotActiveAloneNormalizer
 {
 public:

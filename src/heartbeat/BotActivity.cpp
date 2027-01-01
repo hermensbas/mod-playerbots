@@ -263,8 +263,11 @@ bool BotActivity::IsServerSlow()
            sWorldUpdateTime.GetAverageUpdateTime() > sPlayerbotAIConfig.BotActiveAloneSmartScaleStartAtMean;
 }
 
-// 100 percent while the server is fast, less when its average update time comes near the limit. cmangos moves this
-// value step by step to hold an update time (RandomPlayerbotMgr::ScaleBotActivity). Here it follows from the time.
+// SmartScale. 100 percent while the server is fast, less when its average update time ("Mean" in ".server info") comes
+// near the limit. It is for a server that gets slow for a while, and not for the normal number of active bots: that is
+// the work of BotActiveAloneNormalizer. cmangos moves this value step by step to hold an update time
+// (RandomPlayerbotMgr::ScaleBotActivity), which takes minutes. Here it follows from the time, so players feel it at
+// once.
 float BotActivity::GetServerActivity()
 {
     if (!sPlayerbotAIConfig.BotActiveAloneSmartScale)

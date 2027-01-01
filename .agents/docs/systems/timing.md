@@ -48,7 +48,10 @@ teleport where nobody sees it (`EnableMinimalMove`), and only looks at triggers 
    (`BotActiveAlone.DurationSeconds`).
 3. **Is the server slow?** SmartScale looks at `Mean`. Below `StartAtMean` (80 ms) nothing happens. Above it fewer
    bots are active, those that nobody needs first. At `FullAtMean` (160 ms) only the bots that a player needs are
-   left.
+   left. It is for a server that gets slow for a while.
+4. **Is the number true?** `BotActiveAloneNormalizer` counts all active bots once in a second and gives fewer turns when
+   there are more than `BotActiveAlone`. Bots in a fight, a flight or a queue have no turn, but they count. Slow, in
+   up to ten minutes, and it waits while SmartScale works.
 
 **What that means in numbers,** with 3,000 bots:
 
