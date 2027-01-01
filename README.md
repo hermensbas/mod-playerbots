@@ -414,25 +414,27 @@ more often, `0` = never. In the file it looks like this:
 
 ```
 Playerbots.RpgStatusProbWeight.DoQuest = 100
-Playerbots.RpgStatusProbWeight.GoCity = 30
+Playerbots.RpgStatusProbWeight.GoCity = 19
 ```
 
 | `RpgStatusProbWeight.` | Default | The bot |
 |---|---|---|
 | `DoQuest` | 100 | does quests |
-| `GoCity` | 30 | hangs around in a city |
-| `DoGrindNear` | 25 | fights the creatures near it |
-| `DoGather` | 25 | gathers herbs, ore and skins |
-| `GoInnOrVillage` | 20 | hangs around at an inn or in a village, such as Goldshire |
-| `DoWanderNpc` | 10 | visits the NPCs near it |
-| `GoFish` | 10 | fishes |
-| `GoGrind` | 5 | travels to another place, and fights creatures of its level there |
-| `GoExplore` | 5 | discovers new areas |
-| `GoTravelFlight` | 5 | flies to another area |
+| `DoGrindNear` | 39 | fights the creatures near it |
+| `GoInnOrVillage` | 24 | hangs around at an inn or in a village, such as Goldshire |
+| `GoGrind` | 21 | travels to another place, and fights creatures of its level there |
+| `GoCity` | 19 | hangs around in a city |
+| `DoGather` | 18 | gathers herbs, ore and skins |
+| `DoWanderNpc` | 9 | visits the NPCs near it |
+| `GoFish` | 9 | fishes |
+| `GoExplore` | 8 | discovers new areas |
+| `GoTravelFlight` | 8 | flies to another area |
+| `DoRest` | 2 | sits down for half a minute |
+| `GoOutdoorPvp` | 48 | fights for a place in the world, in the few zones that have one |
 
-Together these are 235 lots, so a bot chooses quests almost every second time. Busier cities? Set `GoCity` to 60. No
-fishing? Set `GoFish` to 0. How long a bot stays with something: `RpgStatusMinMinutes` and `RpgStatusMaxMinutes`, next to
-each weight.
+A bot chooses quests almost every second time. Many of the other lots only count now and then: without a creature nearby
+there is nothing to fight. Busier cities? Set `GoCity` to 40. No fishing? Set `GoFish` to 0. How long a bot stays with
+something: `RpgStatusMinMinutes` and `RpgStatusMaxMinutes`, next to each weight.
 
 Something else? Look it up in ["I want ..."](wiki/Playerbot-Configuration.md).
 
