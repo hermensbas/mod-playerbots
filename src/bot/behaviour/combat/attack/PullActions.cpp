@@ -376,8 +376,9 @@ bool ReachPullAction::Execute(Event /*event*/)
         return false;
     }
 
-    float const reachDistance = GetPullReachDistance(bot, target, strategy);
-    return ReachCombatTo(target, reachDistance);
+    // Near enough, but around a corner: on towards the enemy until the bot sees it.
+    bool const isNear = bot->GetExactDist(target) <= strategy->GetRange();
+    return ReachCombatTo(target, isNear ? 0.0f : GetPullReachDistance(bot, target, strategy));
 }
 
 bool ReachPullAction::isUseful()
