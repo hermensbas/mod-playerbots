@@ -35,6 +35,7 @@
 #include "UseMeetingStoneAction.h"
 #include "WorldSession.h"
 #include "WorldSessionMgr.h"
+#include "World.h"
 #include "WorldThread.h"
 #include <algorithm>
 #include <cstdio>
@@ -72,6 +73,14 @@ public:
     /// The account of the player who wants the bot, 0 = nobody.
     uint32 GetMasterAccountId() const { return masterAccountId; }
 };
+
+/// The core lets nobody of the other side into a group, and such a bot takes no order.
+static bool IsOfOtherSide(Player* player, ObjectGuid character)
+{
+    TeamId const team = TeamId(sCharacterCache->GetCharacterTeamByGuid(character));
+    return team != player->GetTeamId(true) && !player->CanBeGameMaster() &&
+           !sWorld->getBoolConfig(CONFIG_ALLOW_TWO_SIDE_INTERACTION_GROUP);
+}
 
 void PlayerbotHolder::AddPlayerBot(ObjectGuid playerGuid, uint32 masterAccountId)
 {
@@ -127,14 +136,13 @@ void PlayerbotHolder::AddPlayerBot(ObjectGuid playerGuid, uint32 masterAccountId
                       masterPlayer->GetGUID().GetRawValue());
             return;
         }
-        uint32 loadingForMaster = 0;
-        for (auto const& [guid, pending] : botLoading)
+        if (IsOfOtherSide(masterPlayer, playerGuid))
         {
-            if (pending.masterAccountId == masterAccountId)
-            {
-                ++loadingForMaster;
-            }
+            allowed = false;
+            out << "Failure: " << botName << " belongs to the other side";
         }
+        uint32 const loadingForMaster = std::ranges::count_if(
+            botLoading, [masterAccountId](auto const& bot) { return bot.second.masterAccountId == masterAccountId; });
         uint32 count = mgr->GetPlayerbotsCount() + loadingForMaster;
         if (count >= uint32(PlayerbotAIConfig::Instance().MaxAddedBots))
         {
@@ -850,10 +858,21 @@ void PlayerbotHolder::AddToGroupOf(Player* master, Player* bot)
         return;
     }
 
+    // As in the core: in the group of somebody else only an assistant brings others in, and nobody else makes a raid.
+    Player* leader = ObjectAccessor::FindConnectedPlayer(group->GetLeaderGUID());
+    bool const isLedByBot = leader && GET_PLAYERBOT_AI(leader) && !IsSelfBot(leader);
+    bool const isLeader = leader == master || isLedByBot;
+    if (!isLeader && !group->IsAssistant(master->GetGUID()))
+    {
+        ChatHandler(master->GetSession())
+            .PSendSysMessage("{} is here. Only the leader of your group can invite them", bot->GetName());
+        return;
+    }
+
     // A party takes 5 players, and only a raid more. A group of the dungeon finder stays what it is.
     if (!group->isRaidGroup() && group->GetMembersCount() >= MAXGROUPSIZE)
     {
-        if (group->isLFGGroup())
+        if (group->isLFGGroup() || !isLeader)
         {
             return;
         }
