@@ -23,6 +23,10 @@ public:
     bool Execute(Event event) override;
     /// Teleports this one to a free place near the other one. `preserveAuras`: food and other effects go on.
     bool Teleport(Player* summoner, Player* player, bool preserveAuras);
+
+private:
+    /// Do the settings and the place allow a summon now? When not, the bot says why.
+    bool MayCome(Player* summoner);
 };
 
 /// The player used a meeting stone: the bot comes to it.

@@ -78,6 +78,21 @@ bool PlayerbotCommands::HandleBot(ChatHandler* handler, char const* args)
     return PlayerbotMgr::HandlePlayerbotMgrCommand(handler, args);
 }
 
+/// One level more for the bot, up to the level of its player. It empties the bags, so not for nothing.
+static std::string LevelUp(Player* bot)
+{
+    Player* master = GET_PLAYERBOT_AI(bot)->GetMaster();
+    if (!master || bot->GetLevel() >= master->GetLevel())
+    {
+        return "it has your level already";
+    }
+
+    PlayerbotFactory factory(bot, bot->GetLevel() + 1);
+    factory.Randomize(true);
+    factory.InitTalentsTree(/*increment*/ true);
+    return "ok";
+}
+
 std::string const PlayerbotHolder::ProcessBotCommand(std::string const cmd, ObjectGuid guid, ObjectGuid masterguid,
                                                      bool admin, uint32 masterAccountId, uint32)
 {
@@ -289,9 +304,7 @@ std::string const PlayerbotHolder::ProcessBotCommand(std::string const cmd, Obje
 
     if (cmd == "levelup" || cmd == "level")
     {
-        PlayerbotFactory factory(bot, bot->GetLevel());
-        factory.Randomize(true);
-        return "ok";
+        return LevelUp(bot);
     }
     else if (cmd == "refresh")
     {

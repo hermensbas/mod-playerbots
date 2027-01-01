@@ -194,7 +194,7 @@ PacketHandlers const PlayerbotAI::MASTER_INCOMING_PACKETS = {
     {CMSG_REPOP_REQUEST, "release spirit"},
     {CMSG_RECLAIM_CORPSE, "revive from corpse"},
     {CMSG_QUESTGIVER_COMPLETE_QUEST, "complete quest"},
-    {CMSG_QUESTGIVER_ACCEPT_QUEST, "accept quest"},
+    {CMSG_QUESTGIVER_ACCEPT_QUEST, {"accept quest", true}},
     {CMSG_QUEST_CONFIRM_ACCEPT, "confirm quest"},
     {CMSG_PUSHQUESTTOPARTY, "quest share"},
 };

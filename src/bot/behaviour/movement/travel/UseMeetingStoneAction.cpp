@@ -97,6 +97,40 @@ bool SummonAction::Execute(Event event)
     return Teleport(master, bot, true);
 }
 
+bool SummonAction::MayCome(Player* summoner)
+{
+    if (summoner->IsInCombat() && !sPlayerbotAIConfig.AllowSummonInCombat)
+    {
+        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
+            "meeting_stone_cannot_summon_master_in_combat", "You cannot summon me while you're in combat", {}));
+        return false;
+    }
+
+    if (!summoner->IsAlive() && !sPlayerbotAIConfig.AllowSummonWhenMasterIsDead)
+    {
+        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
+            "meeting_stone_cannot_summon_master_dead", "You cannot summon me while you're dead", {}));
+        return false;
+    }
+
+    if (bot->isDead() && !bot->HasPlayerFlag(PLAYER_FLAGS_GHOST) && !sPlayerbotAIConfig.AllowSummonWhenBotIsDead)
+    {
+        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
+            "meeting_stone_cannot_summon_bot_dead",
+            "You cannot summon me while I'm dead, you need to release my spirit first", {}));
+        return false;
+    }
+
+    // Nobody comes back to life in an arena.
+    if (bot->isDead() && bot->InArena())
+    {
+        botAI->TellError("I am dead until this match is over");
+        return false;
+    }
+
+    return true;
+}
+
 bool SummonAction::Teleport(Player* summoner, Player* player, bool preserveAuras)
 {
     // Player* master = GetMaster();
@@ -109,6 +143,11 @@ bool SummonAction::Teleport(Player* summoner, Player* player, bool preserveAuras
     {
         botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
             "meeting_stone_cannot_summon_vehicle", "You cannot summon me while I'm on a vehicle", {}));
+        return false;
+    }
+
+    if (!MayCome(summoner))
+    {
         return false;
     }
 
@@ -144,30 +183,6 @@ bool SummonAction::Teleport(Player* summoner, Player* player, bool preserveAuras
                     bot->DurabilityRepairAll(false, 1.0f, false);
                 }
 
-                if (summoner->IsInCombat() && !sPlayerbotAIConfig.AllowSummonInCombat)
-                {
-                    botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                        "meeting_stone_cannot_summon_master_in_combat", "You cannot summon me while you're in combat",
-                        {}));
-                    return false;
-                }
-
-                if (!summoner->IsAlive() && !sPlayerbotAIConfig.AllowSummonWhenMasterIsDead)
-                {
-                    botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                        "meeting_stone_cannot_summon_master_dead", "You cannot summon me while you're dead", {}));
-                    return false;
-                }
-
-                if (bot->isDead() && !bot->HasPlayerFlag(PLAYER_FLAGS_GHOST) &&
-                    !sPlayerbotAIConfig.AllowSummonWhenBotIsDead)
-                {
-                    botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                        "meeting_stone_cannot_summon_bot_dead",
-                        "You cannot summon me while I'm dead, you need to release my spirit first", {}));
-                    return false;
-                }
-
                 bool revive =
                     sPlayerbotAIConfig.ReviveBotWhenSummoned == 2 ||
                     (sPlayerbotAIConfig.ReviveBotWhenSummoned == 1 && !summoner->IsInCombat() && summoner->IsAlive());
@@ -183,6 +198,12 @@ bool SummonAction::Teleport(Player* summoner, Player* player, bool preserveAuras
 
                 player->GetMotionMaster()->Clear();
                 AI_VALUE(LastMovement&, "last movement").clear();
+
+                // As in Player::SummonIfPossible: nobody carries a flag home that way.
+                if (Battleground* battleground = player->GetBattleground())
+                {
+                    battleground->EventPlayerDroppedFlag(player);
+                }
 
                 if (!preserveAuras)
                 {

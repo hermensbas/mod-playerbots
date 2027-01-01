@@ -126,8 +126,7 @@ bool GoAction::Execute(Event event)
                     std::ostringstream out;
                     out << "Moving to " << ChatHelper::FormatGameobject(go);
                     botAI->TellMasterNoFacing(out.str());
-                    return MoveNear(bot->GetMapId(), go->GetPositionX(), go->GetPositionY(), go->GetPositionZ() + 0.5f,
-                                    botAI->GetRange("follow"));
+                    return GoNear(go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
                 }
             }
         }
@@ -148,8 +147,7 @@ bool GoAction::Execute(Event event)
                 std::ostringstream out;
                 out << "Moving to " << unit->GetName();
                 botAI->TellMasterNoFacing(out.str());
-                return MoveNear(bot->GetMapId(), unit->GetPositionX(), unit->GetPositionY(),
-                                unit->GetPositionZ() + 0.5f, botAI->GetRange("follow"));
+                return GoNear(unit->GetPositionX(), unit->GetPositionY(), unit->GetPositionZ());
             }
         }
     }
@@ -207,6 +205,7 @@ bool GoAction::Execute(Event event)
             botAI->TellMaster(out);
         }
 
+        MovePlace(x, y, z);
         if (bot->IsWithinLOS(x, y, z))
         {
             return MoveNear(bot->GetMapId(), x, y, z, 0);
@@ -264,8 +263,7 @@ bool GoAction::Execute(Event event)
         std::ostringstream out;
         out << "Moving to " << x1 << "," << y1;
         botAI->TellMasterNoFacing(out.str());
-
-        return MoveNear(bot->GetMapId(), x, y, z + 0.5f, botAI->GetRange("follow"));
+        return GoNear(x, y, z);
     }
 
     PositionInfo pos = context->GetValue<PositionMap&>("position")->Get()[param];
@@ -281,10 +279,27 @@ bool GoAction::Execute(Event event)
         std::ostringstream out;
         out << "Moving to position " << param;
         botAI->TellMasterNoFacing(out.str());
-        return MoveNear(bot->GetMapId(), pos.x, pos.y, pos.z + 0.5f, botAI->GetRange("follow"));
+        return GoNear(pos.x, pos.y, pos.z);
     }
 
     return TellUsage();
+}
+
+void GoAction::MovePlace(float x, float y, float z)
+{
+    for (char const* order : {"stay", "guard"})
+    {
+        if (botAI->HasStrategy(order, botAI->GetState()))
+        {
+            AI_VALUE(PositionMap&, "position")[order].Set(x, y, z, bot->GetMapId());
+        }
+    }
+}
+
+bool GoAction::GoNear(float x, float y, float z)
+{
+    MovePlace(x, y, z);
+    return MoveNear(bot->GetMapId(), x, y, z + 0.5f, botAI->GetRange("follow"));
 }
 
 bool GoAction::TellUsage()

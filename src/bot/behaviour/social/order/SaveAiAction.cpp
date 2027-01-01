@@ -58,6 +58,12 @@ bool SaveAiAction::Execute(Event event)
         return false;
     }
 
+    // The list has none for this place, or those of another dungeon.
+    if (sPlayerbotAIConfig.ApplyInstanceStrategies)
+    {
+        botAI->ApplyInstanceStrategies(bot->GetMapId());
+    }
+
     botAI->TellMaster("My strategies are back");
     return true;
 }

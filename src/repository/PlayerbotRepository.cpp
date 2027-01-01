@@ -39,6 +39,10 @@ bool PlayerbotRepository::LoadRows(PlayerbotAI* botAI, std::string const& prefix
         {
             values.push_back(value);
         }
+        else if (botAI->GetBot()->InBattleground())
+        {
+            continue;  // there a bot has strategies of its own
+        }
         else if (key == "co")
         {
             botAI->ClearStrategies(BOT_STATE_COMBAT);
