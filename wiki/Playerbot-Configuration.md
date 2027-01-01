@@ -88,20 +88,22 @@ flowchart LR
     errand -- no --> draw["draws by the weights"] --> while["does that for a while"] --> done
 ```
 
-| `RpgStatusProbWeight` | Lots | So |
-|---|---|---|
-| `DoQuest` | 100 | Most of the time a bot works on a quest |
-| `GoCity` | 30 | It hangs around in a city for 10 to 15 minutes, at most once an hour: errands, a look here and there, a pause. Some bots run from place to place, others stand at the bank for up to 20 minutes |
-| `DoGrindNear` | 25 | It kills the creatures of its level where it is, for 4 to 8 minutes |
-| `DoGather` | 25 | A bot with a gathering skill goes for herbs, ore or skins |
-| `GoInnOrVillage` | 20 | It goes to an inn or a flight master, and visits the NPCs there. This brings life to towns such as Goldshire |
-| `DoWanderNpc` | 10 | It walks from NPC to NPC in a town |
-| `GoFish` | 10 | Sometimes it fishes |
-| `GoGrind` | 5 | It travels to another place with creatures of its level, and kills them there |
-| `GoExplore` | 5 | New areas: from level 7, up to `ExploreMaxDistance` yards away |
-| `GoTravelFlight` | 5 | Now and then a flight |
-| `GoOutdoorPvp`, `DoRest` | 0 | Never |
+| `RpgStatusProbWeight` | Lots | About | So |
+|---|---|---|---|
+| `DoQuest` | 100 | 48% | Most of the time a bot works on a quest |
+| `GoGrind` | 21 | 8% | It travels to another place with creatures of its level, and kills them there |
+| `GoCity` | 19 | 8% | It hangs around in a city for 10 to 15 minutes, at most once an hour: errands, a look here and there, a pause. Some bots run from place to place, others stand at the bank for up to 20 minutes |
+| `DoGather` | 18 | 7% | A bot with a gathering skill goes for herbs, ore or skins |
+| `GoInnOrVillage` | 24 | 6% | It goes to an inn or a flight master, and visits the NPCs there. This brings life to towns such as Goldshire |
+| `DoGrindNear` | 39 | 5% | It kills the creatures of its level where it is, for 4 to 8 minutes |
+| `GoOutdoorPvp` | 48 | 4% | It fights for a place in the world, for 30 to 60 minutes. Only when it is in a zone that has one, so over the whole world it is less |
+| `GoFish` | 9 | 4% | Sometimes it fishes |
+| `GoTravelFlight` | 8 | 3% | Now and then a flight |
+| `GoExplore` | 8 | 3% | New areas: from level 7, up to `ExploreMaxDistance` yards away |
+| `DoWanderNpc` | 9 | 3% | It walks from NPC to NPC in a town |
+| `DoRest` | 2 | 1% | It sits down for half a minute |
 
+- **Lots and percent are not the same.** Not everything is possible at each moment: without a creature nearby there is no `DoGrindNear`, without a profession no `DoGather`. So those need more lots for the same share.
 - **Errands come first.** Before each draw a bot looks whether it needs something: full bags, broken gear, new spells, mail, the bank, or an item for a quest. Then it does that. The weights decide when there is no errand.
 - **How long:** `RpgStatusMinMinutes` and `RpgStatusMaxMinutes`. `DoQuest` has 25 and 40: the bot draws a time between them, and until then goes on with the next quest. It stops earlier when there is nothing left to do. The way to a place does not count.
 - **In a city:** `GoCity.RandomNpc`, `.Mail`, `.Bank`, `.Ah`, `.Idle` and `.Craft` are the lots for what it does there. 0 = never. `GoCity.Stormwind` and so on: how much it likes each city. The same for an inn or a village: `GoInnOrVillage.RandomNpc`, `.Mail`, `.Idle`, `.Craft`.

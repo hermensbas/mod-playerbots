@@ -353,13 +353,13 @@ Playerbots.RpgStatusMaxMinutes.DoQuest = 40
 
 #--- Creatures nearby: DoGrindNear -----------------------------------------------------------------------------------
 # Kill the creatures of its level where it is, without a journey. After a minute without one it does something else
-Playerbots.RpgStatusProbWeight.DoGrindNear = 25
+Playerbots.RpgStatusProbWeight.DoGrindNear = 39
 Playerbots.RpgStatusMinMinutes.DoGrindNear = 4
 Playerbots.RpgStatusMaxMinutes.DoGrindNear = 8
 
 #--- Creatures far away: GoGrind -------------------------------------------------------------------------------------
 # Travel to a place with creatures of its level, and do the same there
-Playerbots.RpgStatusProbWeight.GoGrind = 5
+Playerbots.RpgStatusProbWeight.GoGrind = 21
 Playerbots.RpgStatusMinMinutes.GoGrind = 8
 Playerbots.RpgStatusMaxMinutes.GoGrind = 15
 # Which creatures: at most this many levels above and below the bot. With 1 and 3 a bot of level 20 goes for 17 to 21.
@@ -371,7 +371,7 @@ Playerbots.GoGrind.MaxLevelsBelow = 3
 # Hang around in a city, from level 6, at most once an hour. The minutes are for the city, the way to it does not count
 # Each bot has its own pace: some walk around nearly all the time, many stay a minute or a few at each place, and a few
 # stand at one place for up to 20 minutes. The visit ends after the place where the bot is
-Playerbots.RpgStatusProbWeight.GoCity = 30
+Playerbots.RpgStatusProbWeight.GoCity = 19
 Playerbots.RpgStatusMinMinutes.GoCity = 10
 Playerbots.RpgStatusMaxMinutes.GoCity = 15
 # What it does there, as lots
@@ -399,7 +399,7 @@ Playerbots.RpgStatusProbWeight.GoCity.Dalaran = 1
 
 #--- Inns and villages: GoInnOrVillage -------------------------------------------------------------------------------
 # Go to an inn or a flight master in a town or village. This brings life to places such as Goldshire
-Playerbots.RpgStatusProbWeight.GoInnOrVillage = 20
+Playerbots.RpgStatusProbWeight.GoInnOrVillage = 24
 Playerbots.RpgStatusMinMinutes.GoInnOrVillage = 5
 Playerbots.RpgStatusMaxMinutes.GoInnOrVillage = 10
 # What it does there, as lots, as in a city. Most inns have a mailbox near them
@@ -419,26 +419,26 @@ Playerbots.RpgChance.WhenPassBy.Trainer = 5
 
 #--- NPCs nearby: DoWanderNpc ----------------------------------------------------------------------------------------
 # Visit the NPCs around, where there are three or more
-Playerbots.RpgStatusProbWeight.DoWanderNpc = 10
+Playerbots.RpgStatusProbWeight.DoWanderNpc = 9
 Playerbots.RpgStatusMinMinutes.DoWanderNpc = 3
 Playerbots.RpgStatusMaxMinutes.DoWanderNpc = 8
 
 #--- Herbs, ore and skins: DoGather ---------------------------------------------------------------------------------
 # Gather what is of its level. Only for a bot that has the profession, from level 6
-Playerbots.RpgStatusProbWeight.DoGather = 25
+Playerbots.RpgStatusProbWeight.DoGather = 18
 Playerbots.RpgStatusMinMinutes.DoGather = 5
 Playerbots.RpgStatusMaxMinutes.DoGather = 15
 
 #--- Fishing: GoFish ------------------------------------------------------------------------------------------------
 # Fish at a lake, a river or the sea
-Playerbots.RpgStatusProbWeight.GoFish = 10
+Playerbots.RpgStatusProbWeight.GoFish = 9
 Playerbots.RpgStatusMinMinutes.GoFish = 5
 Playerbots.RpgStatusMaxMinutes.GoFish = 15
 
 #--- New areas: GoExplore -------------------------------------------------------------------------------------------
 # Discover areas of its level where it has never been, up to five on one journey, from level 7. The bot gets the
 # experience for them
-Playerbots.RpgStatusProbWeight.GoExplore = 5
+Playerbots.RpgStatusProbWeight.GoExplore = 8
 Playerbots.RpgStatusMinMinutes.GoExplore = 10
 Playerbots.RpgStatusMaxMinutes.GoExplore = 15
 # How far from the place where it starts, in yards. 0 = no limit. An order (rpg status go explore) has no limit
@@ -446,17 +446,18 @@ Playerbots.ExploreMaxDistance = 1000
 
 #--- Flights: GoTravelFlight ------------------------------------------------------------------------------------------
 # Fly to another area with a flight master, one in four times to a city. Over when it is there
-Playerbots.RpgStatusProbWeight.GoTravelFlight = 5
+Playerbots.RpgStatusProbWeight.GoTravelFlight = 8
 
 #--- PvP in the world: GoOutdoorPvp ----------------------------------------------------------------------------------
-# Fight for a place in the world, in the zones that have one
-Playerbots.RpgStatusProbWeight.GoOutdoorPvp = 0
+# Fight for a place in the world. Only for a bot that is in a zone with such a place (Hellfire Peninsula, Eastern
+# Plaguelands ...), and only where players can attack each other. So its lots count seldom
+Playerbots.RpgStatusProbWeight.GoOutdoorPvp = 48
 Playerbots.RpgStatusMinMinutes.GoOutdoorPvp = 30
 Playerbots.RpgStatusMaxMinutes.GoOutdoorPvp = 60
 
-#--- Nothing: DoRest -------------------------------------------------------------------------------------------------
-# Do nothing for a while
-Playerbots.RpgStatusProbWeight.DoRest = 0
+#--- A short rest: DoRest --------------------------------------------------------------------------------------------
+# Sit down and do nothing for a moment
+Playerbots.RpgStatusProbWeight.DoRest = 2
 Playerbots.RpgStatusMinMinutes.DoRest = 0.5
 Playerbots.RpgStatusMaxMinutes.DoRest = 0.5
 

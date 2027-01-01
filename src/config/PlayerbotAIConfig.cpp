@@ -901,20 +901,20 @@ bool PlayerbotAIConfig::Initialize()
     CollectDetailedQuestStats = sConfigMgr->GetOption<bool>("Playerbots.CollectDetailedQuestStats", false);
 
     RpgStatusProbWeight[RPG_DO_GRIND_NEAR] =
-        sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.DoGrindNear", 25);
+        sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.DoGrindNear", 39);
     RpgStatusProbWeight[RPG_DO_WANDER_NPC] =
-        sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.DoWanderNpc", 10);
-    RpgStatusProbWeight[RPG_GO_GRIND] = sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.GoGrind", 5);
+        sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.DoWanderNpc", 9);
+    RpgStatusProbWeight[RPG_GO_GRIND] = sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.GoGrind", 21);
     RpgStatusProbWeight[RPG_GO_INN_OR_VILLAGE] =
-        sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.GoInnOrVillage", 20);
+        sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.GoInnOrVillage", 24);
     RpgStatusProbWeight[RPG_DO_QUEST] = sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.DoQuest", 100);
     RpgStatusProbWeight[RPG_GO_TRAVEL_FLIGHT] =
-        sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.GoTravelFlight", 5);
-    RpgStatusProbWeight[RPG_DO_REST] = sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.DoRest", 0);
+        sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.GoTravelFlight", 8);
+    RpgStatusProbWeight[RPG_DO_REST] = sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.DoRest", 2);
     RpgStatusProbWeight[RPG_GO_OUTDOOR_PVP] =
-        sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.GoOutdoorPvp", 0);
-    RpgStatusProbWeight[RPG_DO_GATHER] = sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.DoGather", 25);
-    RpgStatusProbWeight[RPG_GO_CITY] = sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.GoCity", 30);
+        sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.GoOutdoorPvp", 48);
+    RpgStatusProbWeight[RPG_DO_GATHER] = sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.DoGather", 18);
+    RpgStatusProbWeight[RPG_GO_CITY] = sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.GoCity", 19);
     RpgCityWeightRandomNpc = sConfigMgr->GetOption<uint32>("Playerbots.RpgStatusProbWeight.GoCity.RandomNpc", 30);
     RpgCityWeightMail = sConfigMgr->GetOption<uint32>("Playerbots.RpgStatusProbWeight.GoCity.Mail", 10);
     RpgCityWeightBank = sConfigMgr->GetOption<uint32>("Playerbots.RpgStatusProbWeight.GoCity.Bank", 10);
@@ -945,8 +945,8 @@ bool PlayerbotAIConfig::Initialize()
     RpgCampWeightMail = sConfigMgr->GetOption<uint32>("Playerbots.RpgStatusProbWeight.GoInnOrVillage.Mail", 8);
     RpgCampWeightIdle = sConfigMgr->GetOption<uint32>("Playerbots.RpgStatusProbWeight.GoInnOrVillage.Idle", 12);
     RpgCampWeightCraft = sConfigMgr->GetOption<uint32>("Playerbots.RpgStatusProbWeight.GoInnOrVillage.Craft", 6);
-    RpgStatusProbWeight[RPG_GO_FISH] = sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.GoFish", 10);
-    RpgStatusProbWeight[RPG_GO_EXPLORE] = sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.GoExplore", 5);
+    RpgStatusProbWeight[RPG_GO_FISH] = sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.GoFish", 9);
+    RpgStatusProbWeight[RPG_GO_EXPLORE] = sConfigMgr->GetOption<int32>("Playerbots.RpgStatusProbWeight.GoExplore", 8);
     ExploreMaxDistance = sConfigMgr->GetOption<float>("Playerbots.ExploreMaxDistance", 1000.0f);
     AutoTeleportForLevel = sConfigMgr->GetOption<bool>("Playerbots.AutoTeleportForLevel", false);
     GrindMaxLevelsAbove = sConfigMgr->GetOption<uint32>("Playerbots.GoGrind.MaxLevelsAbove", 1);
