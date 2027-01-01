@@ -141,6 +141,8 @@ void SwitchOnRpg(PlayerbotAI* botAI);
 /// Whether the bot does what its player said: one thing (NewRpgInfo::isOrder), or a list of quests (onlyQuests). In a
 /// dungeon the list waits.
 bool HasOrder(PlayerbotAI* botAI);
+/// Whether the bot attacks for its work without the strategy "grind": it works beside its player, or has an order.
+bool FightsForWork(PlayerbotAI* botAI);
 /// With broken gear, or sick after a resurrection, a bot only does easy quests. Is this one too hard for it now? Never
 /// when a player said to do it.
 bool IsTooWeakForQuest(PlayerbotAI* botAI, Quest const* quest);

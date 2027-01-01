@@ -3514,9 +3514,10 @@ bool NewRpgBaseAction::HasNearbyQuestMob(float range)
     // elite, no line of sight, a different height. Without a grind target the bot would wait near such
     // a mob and not move again. The same in the air: there the bot does not attack (AttackAction), so it must fly on.
     // And the same in combat: when the attacker is no target, for example because it cannot die, the bot must get away.
-    // Nor does it attack without the strategy, or when the player told it to stay.
-    if (botAI->IsAirborne() || bot->IsInCombat() || !botAI->HasStrategy("grind", BOT_STATE_NON_COMBAT) ||
-        botAI->HasStrategy("stay", BOT_STATE_NON_COMBAT) || !AI_VALUE(Unit*, "grind target"))
+    // Nor does it attack without the strategy or work for it, or when the player told it to stay.
+    bool const attacks = botAI->HasStrategy("grind", BOT_STATE_NON_COMBAT) || NewRpgHelpers::FightsForWork(botAI);
+    if (!attacks || botAI->IsAirborne() || bot->IsInCombat() || botAI->HasStrategy("stay", BOT_STATE_NON_COMBAT) ||
+        !AI_VALUE(Unit*, "grind target"))
     {
         return false;
     }

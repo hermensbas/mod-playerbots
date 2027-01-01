@@ -1266,6 +1266,11 @@ bool HasOrder(PlayerbotAI* botAI)
     return info.isOrder || (!info.onlyQuests.empty() && !botAI->GetBot()->GetMap()->Instanceable());
 }
 
+bool FightsForWork(PlayerbotAI* botAI)
+{
+    return botAI->rpgInfo.staysNearPlayer || HasOrder(botAI);
+}
+
 bool IsLed(PlayerbotAI* botAI)
 {
     Player* bot = botAI->GetBot();

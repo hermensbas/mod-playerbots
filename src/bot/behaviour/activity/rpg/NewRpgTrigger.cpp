@@ -16,10 +16,9 @@ bool NewRpgStatusTrigger::IsActive()
 
 bool FightsForItsWorkTrigger::IsActive()
 {
-    NewRpgInfo& info = botAI->rpgInfo;
-    NewRpgStatus const status = info.GetStatus();
+    NewRpgStatus const status = botAI->rpgInfo.GetStatus();
     bool const needsCreatures = status == RPG_DO_QUEST || status == RPG_DO_GRIND_NEAR || status == RPG_DO_GATHER;
-    return needsCreatures && (info.staysNearPlayer || NewRpgHelpers::HasOrder(botAI)) &&
+    return needsCreatures && NewRpgHelpers::FightsForWork(botAI) &&
            !botAI->HasStrategy("grind", BOT_STATE_NON_COMBAT) && NoTargetTrigger::IsActive();
 }
 
