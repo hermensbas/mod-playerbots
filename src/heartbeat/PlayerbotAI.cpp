@@ -1556,6 +1556,14 @@ bool PlayerbotAI::IsAllowedCommand(std::string const text, Player* from)
     return false;
 }
 
+/// All random bots hear a channel, and "where is the mailbox?" is not for them. With a filter ("@60 where") it is.
+static bool IsQuestionToPeople(uint32 type, std::string const& text)
+{
+    bool const isPublic =
+        type == CHAT_MSG_CHANNEL || type == CHAT_MSG_SAY || type == CHAT_MSG_YELL || type == CHAT_MSG_GUILD;
+    return isPublic && text.starts_with("where");
+}
+
 void PlayerbotAI::HandleCommand(uint32 type, std::string const text, Player* fromPlayer)
 {
     // cmangos: for these commands a bot leaves a group of bots, so that group is no reason to refuse.
@@ -1573,12 +1581,7 @@ void PlayerbotAI::HandleCommand(uint32 type, std::string const text, Player* fro
         return;
     }
 
-    if (type == CHAT_MSG_ADDON)
-    {
-        return;
-    }
-
-    if (type == CHAT_MSG_SYSTEM)
+    if (type == CHAT_MSG_ADDON || type == CHAT_MSG_SYSTEM)
     {
         return;
     }
@@ -1627,8 +1630,9 @@ void PlayerbotAI::HandleCommand(uint32 type, std::string const text, Player* fro
     }
 
     // With a filter that is left over it is for others.
-    filtered = chatFilter.Filter(trim(filtered));
-    if (filtered.empty() || filtered.starts_with('@'))
+    bool const isQuestionToPeople = fromPlayer != master && IsQuestionToPeople(type, trim(filtered));
+    filtered = chatFilter.Filter(filtered);
+    if (filtered.empty() || filtered.starts_with('@') || isQuestionToPeople)
     {
         return;
     }
