@@ -53,7 +53,7 @@ How the threads work, how you see whether you need more, and all other settings 
 
 - **Bots near you never pause:** within 150 yards, in your group, and in a battleground.
 - **These are active too, until the server gets slow:** all bots in your zone and in your guild, and each bot in a dungeon or a fight.
-- **All others take turns.** `BotActiveAlone = 10` means: 10 of 100 are active, each for 30 to 60 seconds, then the next ones.
+- **All others take turns.** `BotActiveAlone = 10` means: 10 of 100 are active, each for 90 to 240 seconds, then the next ones.
 - **No other setting changes this.** The weights say what an active bot does, and never whether it does something.
 
 So do you want more life far away from you? Raise `BotActiveAlone`. Is the server slow? Lower it.

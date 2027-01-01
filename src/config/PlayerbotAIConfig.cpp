@@ -848,9 +848,9 @@ bool PlayerbotAIConfig::Initialize()
     LimitTalentsExpansion = sConfigMgr->GetOption<bool>("Playerbots.LimitTalentsExpansion", 0);
     BotActiveAlone = sConfigMgr->GetOption<int32>("Playerbots.BotActiveAlone", 10);
     BotActiveAloneMinDurationSeconds =
-        sConfigMgr->GetOption<uint32>("Playerbots.BotActiveAlone.DurationSeconds.Min", 30);
+        sConfigMgr->GetOption<uint32>("Playerbots.BotActiveAlone.DurationSeconds.Min", 90);
     BotActiveAloneMaxDurationSeconds =
-        sConfigMgr->GetOption<uint32>("Playerbots.BotActiveAlone.DurationSeconds.Max", 60);
+        sConfigMgr->GetOption<uint32>("Playerbots.BotActiveAlone.DurationSeconds.Max", 240);
     BotActiveAloneForceWhenInRadius = sConfigMgr->GetOption<uint32>("Playerbots.BotActiveAloneForce.WhenInRadius", 150);
     BotActiveAloneForceWhenInZone = sConfigMgr->GetOption<bool>("Playerbots.BotActiveAloneForce.WhenInZone", 1);
     BotActiveAloneForceWhenInMap = sConfigMgr->GetOption<bool>("Playerbots.BotActiveAloneForce.WhenInMap", 0);

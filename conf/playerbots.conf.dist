@@ -159,9 +159,9 @@ Playerbots.RandomBotPrintStatsInterval = 300
 # (chapter 30) decide together how much work the bots are.
 Playerbots.BotActiveAlone = 10
 # The shortest turn of a bot, in seconds. Each bot has another length, so that they do not all start at the same moment
-Playerbots.BotActiveAlone.DurationSeconds.Min = 30
+Playerbots.BotActiveAlone.DurationSeconds.Min = 90
 # The longest turn of a bot, in seconds. A fight makes a turn longer
-Playerbots.BotActiveAlone.DurationSeconds.Max = 60
+Playerbots.BotActiveAlone.DurationSeconds.Max = 240
 
 # These bots are always active, whatever the percentage is. Without a setting: a bot in a fight, in the group of a
 # player, in a dungeon, raid or battleground, or in a queue. When such a reason ends, the bot can pause at once.
