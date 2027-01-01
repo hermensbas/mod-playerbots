@@ -30,6 +30,7 @@
 #include "World.h"
 #include "WorldThread.h"
 #include <algorithm>
+#include <optional>
 
 void RandomPlayerbotFactory::LoadLocalizedNameColumns()
 {
@@ -162,6 +163,66 @@ std::pair<uint8, uint8> RandomPlayerbotFactory::ChooseClassAndRace()
         ->first;
 }
 
+/// What a player chooses for a new character.
+struct Look
+{
+    std::pair<uint8, uint8> face;  // its number, and the colour of the skin
+    std::pair<uint8, uint8> hair;  // its number and its colour
+    uint8 facialHair = 0;
+};
+
+/// Draws a face, hair and beard. Nothing when the files of the client have none.
+static std::optional<Look> ChooseLook(uint8 race, uint8 gender, uint8 cls)
+{
+    std::vector<uint8> facialHairTypes;
+    std::vector<std::pair<uint8, uint8>> faces, hairs;
+    for (CharSectionsEntry const* charSection : sCharSectionsStore)
+    {
+        if (charSection->RaceID != race || charSection->SexID != gender)
+        {
+            continue;
+        }
+
+        // Only what a player can choose, and not the hair of an NPC.
+        if (!(charSection->Flags & SECTION_FLAG_PLAYER) ||
+            ((charSection->Flags & SECTION_FLAG_DEATH_KNIGHT) && cls != CLASS_DEATH_KNIGHT))
+        {
+            continue;
+        }
+
+        switch (charSection->BaseSection)
+        {
+            case SECTION_TYPE_FACE:
+                faces.push_back(std::pair<uint8, uint8>(charSection->VariationIndex, charSection->ColorIndex));
+                break;
+            case SECTION_TYPE_FACIAL_HAIR:
+                facialHairTypes.push_back(charSection->VariationIndex);
+                break;
+            case SECTION_TYPE_HAIR:
+                hairs.push_back(std::pair<uint8, uint8>(charSection->VariationIndex, charSection->ColorIndex));
+                break;
+        }
+    }
+
+    if (faces.empty() || hairs.empty())
+    {
+        return std::nullopt;
+    }
+
+    Look look;
+    look.face = faces[urand(0, faces.size() - 1)];
+    look.hair = hairs[urand(0, hairs.size() - 1)];
+
+    bool const excludeCheck = (race == RACE_TAUREN) || (race == RACE_DRAENEI) ||
+                              (gender == GENDER_FEMALE && race != RACE_NIGHTELF && race != RACE_UNDEAD_PLAYER);
+    if (!excludeCheck && !facialHairTypes.empty())
+    {
+        look.facialHair = facialHairTypes[urand(0, facialHairTypes.size() - 1)];
+    }
+
+    return look;
+}
+
 Player* RandomPlayerbotFactory::CreateRandomBot(
     WorldSession* session, uint8 cls, std::unordered_map<NameRaceAndGender, std::vector<std::string>>& nameCache,
     uint8 wantedRace)
@@ -230,42 +291,16 @@ Player* RandomPlayerbotFactory::CreateRandomBot(
         return nullptr;
     }
 
-    std::vector<uint8> skinColors, facialHairTypes;
-    std::vector<std::pair<uint8, uint8>> faces, hairs;
-    for (CharSectionsEntry const* charSection : sCharSectionsStore)
+    std::optional<Look> const look = ChooseLook(race, gender, cls);
+    if (!look)
     {
-        if (charSection->RaceID != race || charSection->SexID != gender)
-        {
-            continue;
-        }
-
-        switch (charSection->BaseSection)
-        {
-            case SECTION_TYPE_SKIN:
-                skinColors.push_back(charSection->ColorIndex);
-                break;
-            case SECTION_TYPE_FACE:
-                faces.push_back(std::pair<uint8, uint8>(charSection->VariationIndex, charSection->ColorIndex));
-                break;
-            case SECTION_TYPE_FACIAL_HAIR:
-                facialHairTypes.push_back(charSection->VariationIndex);
-                break;
-            case SECTION_TYPE_HAIR:
-                hairs.push_back(std::pair<uint8, uint8>(charSection->VariationIndex, charSection->ColorIndex));
-                break;
-        }
+        LOG_ERROR("playerbots", "CharSections.dbc has no face or hair for race {}, gender {}", race, gender);
+        return nullptr;
     }
 
-    // uint8 skinColor = skinColors[urand(0, skinColors.size() - 1)]; //not used, line marked for removal.
-    std::pair<uint8, uint8> face = faces[urand(0, faces.size() - 1)];
-    std::pair<uint8, uint8> hair = hairs[urand(0, hairs.size() - 1)];
-
-    bool excludeCheck = (race == RACE_TAUREN) || (race == RACE_DRAENEI) ||
-                        (gender == GENDER_FEMALE && race != RACE_NIGHTELF && race != RACE_UNDEAD_PLAYER);
-    uint8 facialHair = excludeCheck ? 0 : facialHairTypes[urand(0, facialHairTypes.size() - 1)];
-
-    std::unique_ptr<CharacterCreateInfo> characterInfo = std::make_unique<CharacterCreateInfo>(
-        name, race, cls, gender, face.second, face.first, hair.first, hair.second, facialHair);
+    std::unique_ptr<CharacterCreateInfo> characterInfo =
+        std::make_unique<CharacterCreateInfo>(name, race, cls, gender, look->face.second, look->face.first,
+                                              look->hair.first, look->hair.second, look->facialHair);
 
     Player* player = new Player(session);
     player->GetMotionMaster()->Initialize();
