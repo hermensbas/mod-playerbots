@@ -266,6 +266,8 @@ protected:
     bool RandomChangeStatus(std::vector<NewRpgStatus> candidateStatus);
     /// Begins with this activity. False when it has no place for it.
     bool StartStatus(NewRpgStatus status);
+    /// Was the last visit to a city more than an hour ago, and is the bot high enough for one?
+    bool IsTimeForCity();
     /// Is there something to do for the bot in this activity now?
     bool CheckRpgStatusAvailable(NewRpgStatus status);
 

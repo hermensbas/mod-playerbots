@@ -250,11 +250,19 @@ void NewRpgInfo::AddPause(uint32 time)
         }
     };
 
-    for (uint32* start : {&startT, &activityStart, &travelStart, &questGiverSince, &questLootSince})
+    for (uint32* start : {&travelStart, &questGiverSince, &questLootSince})
     {
         add(*start);
     }
 
+    // A visit to a city goes on: at 10% active bots, its 15 minutes would be two hours, and the cities fill up.
+    if (auto const* city = std::get_if<GoCity>(&data); city && city->minStay)
+    {
+        return;
+    }
+
+    add(startT);
+    add(activityStart);
     std::visit(
         [&add](auto& status)
         {

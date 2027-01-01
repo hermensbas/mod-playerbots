@@ -375,7 +375,8 @@ struct NewRpgInfo
         activityStart += travelTime;
         return travelTime;
     }
-    /// Moves the time limits of the status by the time that the bot was paused (BotActivity).
+    /// Moves the time limits of the status by the time that the bot was paused (BotActivity). Not those of a visit to a
+    /// city: the bot leaves when its time is over.
     void AddPause(uint32 time);
     /// Is the bot on a journey?
     bool IsTraveling() const { return travelLimit != 0; }

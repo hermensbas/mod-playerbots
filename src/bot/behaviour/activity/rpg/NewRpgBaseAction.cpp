@@ -5319,6 +5319,22 @@ bool NewRpgBaseAction::StartStatus(NewRpgStatus status)
     return false;
 }
 
+// cmangos ShouldTravelNamedValue "city": above level 5, and only in a part of each hour.
+bool NewRpgBaseAction::IsTimeForCity()
+{
+    constexpr uint32 CITY_LEVEL_MIN = 6;
+    constexpr uint32 PAUSE = HOUR * IN_MILLISECONDS;
+    uint32& lastVisit = botAI->rpgInfo.lastCityVisit;
+    // It is not saved. So that not all bots go at once after a start of the server, each has another time.
+    if (!lastVisit)
+    {
+        lastVisit = getMSTime() - urand(1, PAUSE);
+    }
+
+    return bot->GetLevel() >= CITY_LEVEL_MIN && !bot->GetMap()->Instanceable() &&
+           (botAI->rpgInfo.only == RPG_GO_CITY || GetMSTimeDiffToNow(lastVisit) >= PAUSE);
+}
+
 bool NewRpgBaseAction::CheckRpgStatusAvailable(NewRpgStatus status)
 {
     // In a city a bot trades and uses the guild bank. Not with the things of a player.
@@ -5402,14 +5418,7 @@ bool NewRpgBaseAction::CheckRpgStatusAvailable(NewRpgStatus status)
                 { return GetExplorePlace(areaId, WorldPosition(bot), sPlayerbotAIConfig.ExploreMaxDistance); });
         }
         case RPG_GO_CITY:
-        {
-            // cmangos ShouldTravelNamedValue "city": above level 5, and only in a part of each hour.
-            constexpr uint32 CITY_LEVEL_MIN = 6;
-            uint32 const lastVisit = botAI->rpgInfo.lastCityVisit;
-            return bot->GetLevel() >= CITY_LEVEL_MIN && !bot->GetMap()->Instanceable() &&
-                   (!lastVisit || GetMSTimeDiffToNow(lastVisit) >= HOUR * IN_MILLISECONDS) &&
-                   !SelectCityStops().empty();
-        }
+            return IsTimeForCity() && !SelectCityStops().empty();
         case RPG_GO_FISH:
             return SelectFishSpot() != WorldPosition();
         case RPG_GO_TRAVEL_FLIGHT:
