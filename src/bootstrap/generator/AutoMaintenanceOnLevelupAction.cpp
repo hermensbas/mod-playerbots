@@ -61,23 +61,19 @@ void AutoMaintenanceOnLevelupAction::AutoPickTalents()
     PlayerbotFactory factory(bot, bot->GetLevel());
     // Not the healer of a player's group.
     bool const choosesNewBuild = !botAI->HasGameClientMaster() && factory.ChoosesNewBuildAfterLeveling();
+    factory.InitPetTalents();  // first: the new talents of a hunter load its pet again, and that takes a moment
     factory.InitTalentsTree(!choosesNewBuild, true, isRandomBot);
-    factory.InitPetTalents();
     // Without the cheat the bot buys the glyphs that it misses (GlyphHelpers).
-    bool const isFree = botAI->HasCheat(BotCheatMask::glyph);
-    if (choosesNewBuild)
+    if (isRandomBot && botAI->HasCheat(BotCheatMask::glyph))
     {
-        if (isFree)
-        {
-            factory.InitGlyphs();
-        }
+        factory.InitGlyphs(/*increment*/ !choosesNewBuild);  // only the slots that this level opens, or all
+    }
 
+    // The first talents, and some later ones, change how a bot fights. In the group of a player that is their choice.
+    if (isRandomBot && !botAI->HasGameClientMaster())
+    {
         botAI->ResetStrategies(false);
         ai::paladin::DropRighteousFury(bot);
-    }
-    else if (isRandomBot && isFree)
-    {
-        factory.InitGlyphs(/*increment*/ true);  // the slots that this level opens
     }
 }
 

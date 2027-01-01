@@ -108,6 +108,10 @@ public:
     void InitEquipment(bool incremental, bool second_chance = false);
     /// Gives a hunter a pet, and sets the level and spells of each pet.
     void InitPet();
+    /// The pet leaves. A bot of the server begins again, so its old one is forgotten and InitPet gives it another.
+    void PutPetAway();
+    /// New talents put the pet of a hunter away. This takes it out again, else InitPet makes another one.
+    void TakePetBack();
     /// `destroysOld`: also makes room for it, but never in the bags of a player's own character.
     void InitAmmo(bool destroysOld = true);
     /// One number for the level and the quality of gear.
@@ -148,6 +152,9 @@ public:
     void ApplyEnchantAndGemsNew(bool destroyOld = true);
     /// Gives it quests that players do before they go to a dungeon.
     void InitInstanceQuests();
+    /// For a bot of the server the quests of Playerbots.RandomBotQuestIds count as done, without a reward. Else a death
+    /// knight gets into no dungeon, and nobody into the Pit of Saron.
+    void InitAccessQuests();
     /// Takes all its saves of dungeons away.
     void UnbindInstance();
     /// Gives it the keys to dungeons, from level 70 on.

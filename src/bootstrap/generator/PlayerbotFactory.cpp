@@ -23,6 +23,7 @@
 #include "ItemTemplate.h"
 #include "ItemUsageValue.h"
 #include "ItemVisitors.h"
+#include "LFGMgr.h"
 #include "Log.h"
 #include "LootMgr.h"
 #include "ObjectMgr.h"
@@ -999,7 +1000,10 @@ void PlayerbotFactory::Randomize(bool incremental)
     LOG_DEBUG("playerbots", "Resetting player...");
     std::optional<PerfMonitorOperation> pmo(std::in_place, PERF_MON_RNDBOT, "PlayerbotFactory_Reset");
 
-    if (!sPlayerbotAIConfig.EquipAndSpecPersistence || level < uint32(sPlayerbotAIConfig.EquipAndSpecPersistenceLevel))
+    // With another level a random bot is a new one. Else its new points go into another build than the old ones.
+    if (!sPlayerbotAIConfig.EquipAndSpecPersistence ||
+        level < uint32(sPlayerbotAIConfig.EquipAndSpecPersistenceLevel) ||
+        (!incremental && level != oldLevel && sRandomPlayerbotMgr.IsRandomBot(bot)))
     {
         bot->resetTalents(true);
     }
@@ -1026,19 +1030,15 @@ void PlayerbotFactory::Randomize(bool incremental)
     // bot->SaveToDB(false, false);
     pmo.reset();
 
+    pmo.emplace(PERF_MON_RNDBOT, "PlayerbotFactory_Quests");
     if (sPlayerbotAIConfig.RandomBotPreQuests)
     {
-        pmo.emplace(PERF_MON_RNDBOT, "PlayerbotFactory_Quests");
         InitInstanceQuests();
-        InitAttunementQuests();
-        pmo.reset();
     }
-    else
-    {
-        pmo.emplace(PERF_MON_RNDBOT, "PlayerbotFactory_Quests");
-        InitAttunementQuests();
-        pmo.reset();
-    }
+
+    InitAttunementQuests();
+    InitAccessQuests();
+    pmo.reset();
 
     LOG_DEBUG("playerbots", "Initializing skills (step 1)...");
     pmo.emplace(PERF_MON_RNDBOT, "PlayerbotFactory_Skills1");
@@ -1058,7 +1058,7 @@ void PlayerbotFactory::Randomize(bool incremental)
     if (!incremental || !sPlayerbotAIConfig.EquipAndSpecPersistence ||
         bot->GetLevel() < sPlayerbotAIConfig.EquipAndSpecPersistenceLevel)
     {
-        InitTalentsTree();
+        InitTalentsTree(/*increment*/ true);  // the build of the talents that it has
     }
     if (botAI)
     {
@@ -1178,9 +1178,7 @@ void PlayerbotFactory::Randomize(bool incremental)
 
     if (!incremental)
     {
-        bot->RemovePet(nullptr, PET_SAVE_AS_CURRENT, true);
-        bot->RemovePet(nullptr, PET_SAVE_NOT_IN_SLOT, true);
-        // bot->SaveToDB(false, false);
+        PutPetAway();
     }
     if (bot->GetLevel() >= 10)
     {
@@ -1220,6 +1218,7 @@ void PlayerbotFactory::Refresh()
     //     InitEquipment(true);
     // }
     InitAttunementQuests();
+    InitAccessQuests();
     InitPet();
     InitPetTalents();
     if (sPlayerbotAIConfig.AutoLearnTrainerSpells)
@@ -1694,6 +1693,31 @@ void PlayerbotFactory::InitPetTalents()
     bot->SendTalentsInfoData(true);
 }
 
+void PlayerbotFactory::PutPetAway()
+{
+    bot->RemovePet(nullptr, PET_SAVE_AS_CURRENT, true);
+    bot->RemovePet(nullptr, PET_SAVE_NOT_IN_SLOT, true);
+    if (bot->GetPetStable() && sPlayerbotAIConfig.IsInRandomAccountList(bot->GetSession()->GetAccountId()))
+    {
+        bot->GetPetStable()->UnslottedPets.clear();
+    }
+}
+
+void PlayerbotFactory::TakePetBack()
+{
+    PetStable const* stable = bot->GetPetStable();
+    if (!stable || !stable->GetUnslottedHunterPet())
+    {
+        return;
+    }
+
+    Pet* pet = new Pet(bot, HUNTER_PET);
+    if (!pet->LoadPetFromDB(bot, 0, 0, false))
+    {
+        delete pet;
+    }
+}
+
 void PlayerbotFactory::InitPet()
 {
     Pet* pet = bot->GetPet();
@@ -1703,10 +1727,9 @@ void PlayerbotFactory::InitPet()
         return;
     }
 
-    // A pet that is dismissed, dead, or put away with another talent build. A new one would delete it, so the hunter of
-    // a player keeps it.
-    if (!pet && bot->GetPetStable() && bot->GetPetStable()->GetUnslottedHunterPet() &&
-        !sPlayerbotAIConfig.IsInRandomAccountList(bot->GetSession()->GetAccountId()))
+    // A pet that is dismissed, dead, or put away with another talent build. The hunter calls it again. A new one would
+    // delete it.
+    if (!pet && bot->GetPetStable() && bot->GetPetStable()->GetUnslottedHunterPet())
     {
         return;
     }
@@ -2013,6 +2036,7 @@ uint32 PlayerbotFactory::InitTalentsTree(bool increment /*false*/, bool use_temp
     {
         specTab = ChooseSpec();
     }
+    bool const hadPet = bot->GetPet();
     if (reset)
     {
         bot->resetTalents(true);
@@ -2037,6 +2061,11 @@ uint32 PlayerbotFactory::InitTalentsTree(bool increment /*false*/, bool use_temp
     {
         bot->SetSkill(SKILL_DUAL_WIELD, 0, 1, 1);
         bot->SetCanDualWield(true);
+    }
+
+    if (hadPet && !bot->GetPet())
+    {
+        TakePetBack();
     }
 
     bot->SendTalentsInfoData(false);
@@ -4338,6 +4367,32 @@ void PlayerbotFactory::InitInstanceQuests()
 
     ClearInventory(/*keepQuestItems*/ true);
     bot->SetUInt32Value(PLAYER_XP, currentXP);
+}
+
+void PlayerbotFactory::InitAccessQuests()
+{
+    if (!sPlayerbotAIConfig.IsInRandomAccountList(bot->GetSession()->GetAccountId()))
+    {
+        return;
+    }
+
+    bool isNew = false;
+    for (uint32 const questId : sPlayerbotAIConfig.RandomBotQuestIds)
+    {
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        if (quest && bot->GetQuestStatus(questId) == QUEST_STATUS_NONE && quest->GetMinLevel() <= bot->GetLevel() &&
+            bot->SatisfyQuestClass(quest, false) && bot->SatisfyQuestRace(quest, false))
+        {
+            bot->SetRewardedQuest(questId);
+            isNew = true;
+        }
+    }
+
+    // The dungeon finder looks at them only at the login and at a new level.
+    if (isNew && bot->IsInWorld())
+    {
+        sLFGMgr->InitializeLockedDungeons(bot, bot->GetGroup());
+    }
 }
 
 void PlayerbotFactory::ClearInventory(bool keepQuestItems)

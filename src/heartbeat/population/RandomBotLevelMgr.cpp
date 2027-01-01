@@ -391,15 +391,6 @@ void RandomBotLevelMgr::AdjustBotToRange(Player* bot, int targetRangeIndex, Team
     PlayerbotFactory newFactory(bot, newLevel);
     newFactory.Randomize(false);
 
-    // Force reset talents if equipment and spec persistence is enabled and the bot rolled to max
-    // level. This works around an issue with how randomization interacts with equipment/spec
-    // persistence for max-level bots.
-    if (newLevel == _randomBotMaxLevel && sPlayerbotAIConfig.EquipAndSpecPersistence)
-    {
-        PlayerbotFactory tempFactory(bot, newLevel);
-        tempFactory.InitTalentsTree(false, true, true);
-    }
-
     // The other bots of its group have another level, and only the leader of a group can go to a new place.
     PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
     if (botAI && bot->GetGroup())

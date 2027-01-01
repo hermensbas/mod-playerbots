@@ -117,7 +117,7 @@ long,PlayerbotAI.cpp,PlayerbotAI::DoNextAction,147
 long,PlayerbotAI.cpp,PlayerbotAI::FindEquipSlot,195
 long,PlayerbotAI.cpp,PlayerbotAI::GetMixedGearScore,113
 long,PlayerbotAI.cpp,PlayerbotAI::HandleBotOutgoingPacket,256
-long,PlayerbotAI.cpp,PlayerbotAI::HandleCommand,217
+long,PlayerbotAI.cpp,PlayerbotAI::HandleCommand,213
 long,PlayerbotAI.cpp,PlayerbotAI::HandleRemoteCommand,158
 long,PlayerbotAI.cpp,PlayerbotAI::HandleTeleportAck,109
 long,PlayerbotAI.cpp,PlayerbotAI::UpdateCurrentSpell,101
@@ -131,13 +131,13 @@ long,PlayerbotFactory.cpp,PlayerbotFactory::InitConsumables,251
 long,PlayerbotFactory.cpp,PlayerbotFactory::InitEquipment,527
 long,PlayerbotFactory.cpp,PlayerbotFactory::InitGlyphs,235
 long,PlayerbotFactory.cpp,PlayerbotFactory::InitMounts,137
-long,PlayerbotFactory.cpp,PlayerbotFactory::InitPet,165
+long,PlayerbotFactory.cpp,PlayerbotFactory::InitPet,164
 long,PlayerbotFactory.cpp,PlayerbotFactory::InitPetTalents,165
 long,PlayerbotFactory.cpp,PlayerbotFactory::InitReagents,218
 long,PlayerbotFactory.cpp,PlayerbotFactory::InitSkills,140
 long,PlayerbotFactory.cpp,PlayerbotFactory::InitTalentsByTemplate,106
 long,PlayerbotFactory.cpp,PlayerbotFactory::InitTradeSkills,180
-long,PlayerbotFactory.cpp,PlayerbotFactory::Randomize,221
+long,PlayerbotFactory.cpp,PlayerbotFactory::Randomize,218
 long,PlayerbotMgr.cpp,PlayerbotHolder::AddPlayerBot,117
 long,PlayerbotMgr.cpp,PlayerbotHolder::OnBotLogin,254
 long,PlayerbotSecurity.cpp,PlayerbotSecurity::CheckLevelFor,141
@@ -155,7 +155,7 @@ long,RandomBotLevelMgr.cpp,RandomBotLevelMgr::RunLevelBracketsDistribution,153
 long,RandomItemMgr.cpp,RandomItemMgr::BuildCacheEquipNew,134
 long,RandomItemMgr.cpp,RandomItemMgr::BuildCacheRarity,132
 long,RandomPlayerbotFactory.cpp,RandomPlayerbotFactory::CalculateTotalAccountCount,141
-long,RandomPlayerbotFactory.cpp,RandomPlayerbotFactory::CreateRandomBot,129
+long,RandomPlayerbotFactory.cpp,RandomPlayerbotFactory::CreateRandomBot,103
 long,RandomPlayerbotFactory.cpp,RandomPlayerbotFactory::CreateRandomBotName,128
 long,RandomPlayerbotFactory.cpp,RandomPlayerbotFactory::CreateRandomBots,339
 long,RandomPlayerbotMgr.cpp,RandomPlayerbotMgr::AddRandomBots,197
@@ -184,7 +184,7 @@ long,StatsWeightCalculator.cpp,StatsWeightCalculator::ApplyOverflowPenalty,128
 long,StatsWeightCalculator.cpp,StatsWeightCalculator::ApplyPreferredSpecWeapons,199
 long,StatsWeightCalculator.cpp,StatsWeightCalculator::GenerateBasicWeights,259
 long,TameAction.cpp,TameAction::Execute,159
-long,TaxiAction.cpp,TaxiAction::Execute,146
+long,TaxiAction.cpp,TaxiAction::Execute,132
 long,TeleportAction.cpp,TeleportAction::Execute,122
 long,TellLosAction.cpp,TellCalculateItemAction::Execute,125
 long,TradeStatusAction.cpp,TradeStatusAction::CheckTrade,182
