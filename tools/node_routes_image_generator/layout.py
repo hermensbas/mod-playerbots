@@ -1,6 +1,6 @@
 """Where everything comes in a picture. In a picture x goes to the right (east), and y goes down (south)."""
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from nodes import LinkType
 
@@ -35,6 +35,7 @@ class Map:
     nodes: list = field(default_factory=list)
     places: list = field(default_factory=list)  # one for each node
     ways: list = field(default_factory=list)  # the places along each link on foot
+    pieces: list = field(default_factory=list)  # of a continent: each piece of a way, with its GroundKind
     highest: float = -math.inf  # the highest place where a bot can stand
     borders: list = field(default_factory=list)  # the places along each line between two zones
     zones: list = field(default_factory=list)  # the name, the place and the width
@@ -101,13 +102,17 @@ def add_nodes(maps, nodes):
 
 
 def arrange_continents(continents):
-    """Give each continent its frame on the world map. Returns the width and the height of all of them together."""
+    """Give each continent its frame on the world map. Returns the width and the height of all of them together. One
+    without nodes has no frame."""
     def height_of(area):
         """The height that the frame of this continent needs."""
         _, _, top, bottom = area.bounds()
         return bottom - top + 2 * MARGIN + area.title
 
-    columns = [[continents[map_id] for map_id in column] for column in COLUMNS]
+    columns = [[continents[map_id] for map_id in column if map_id in continents] for column in COLUMNS]
+    columns = [column for column in columns if column]
+    if not columns:
+        return 0, 0
     heights = [sum(map(height_of, column)) + GAP * (len(column) - 1) for column in columns]
     x = 0
     for column, column_height in zip(columns, heights):
@@ -122,6 +127,13 @@ def arrange_continents(continents):
             y += height + GAP
         x += width + GAP
     return x - GAP, max(heights)
+
+
+def take_page(area):
+    """A copy of a continent for a picture of its own, with the same frame as on the world map."""
+    page = replace(area, frame=(0, 0, *area.frame[2:]))
+    put_in_middle(page)
+    return page
 
 
 def fill_frame(area):

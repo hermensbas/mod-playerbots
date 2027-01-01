@@ -5,20 +5,27 @@ see what changed. It makes:
 
 | Picture | What is in it |
 |---|---|
-| `worldmap.svg` | The map of the game with all four continents, and the ships and portals between them. On the left are all numbers of `playerbots rndbot nodes` |
-| `dungeons/`, `raids/`, `battlegrounds/` | One picture for each of them, with its own numbers. The arenas are with the battlegrounds |
+| `worldmap.webp` | A photo of the whole world: all four continents, and the ships and portals between them. On the left are all numbers of `playerbots rndbot nodes` |
+| `continent/` | Each continent as an `.svg` that you can zoom, with its own numbers, and a photo of it as `.webp` |
+| `dungeons/`, `raids/`, `battlegrounds/` | One picture for each of them, with its own numbers, as `.svg` and as `.webp`. The arenas are with the battlegrounds |
 | `other/` | The Deeprun Tram, the start area of the death knights, the PvP halls and the airships |
 
 | In the picture | What it is |
 |---|---|
-| Yellow dot | A node of the generator |
-| Red dot | A node that somebody added: `manual` |
+| White dot | A node of the generator |
+| Green dot | A node that somebody added: `manual` |
 | Orange ring | A stop of a lift, tram, ship or zeppelin |
 | Pink ring | A portal, or the entrance or exit of a dungeon or a cave |
-| Green line | A link on foot |
+| Yellow line | A link on foot. On the world map: where it follows a road |
+| Red dots | On the world map: where it takes a short cut over open ground |
+| Blue dots, purple dots | On the world map: where it goes over the water, or below the ground |
 | Orange line | A ship, a zeppelin or a long lift |
 | Pink line | A portal |
 | White dashed line | The border between two zones |
+
+On the world map you also see how much of the ways is on each kind of ground, for all continents together and for each
+one. The roads come from the table `playerbots_travelnode_road`. For the water and the caves the tool needs `--client`.
+The way there and the way back are the same, so it draws only one of them.
 
 A short lift or portal has only its rings, and no line. The routes of flight masters are not drawn. The zones of the
 blood elves and the draenei are where the world map of the game has them, so with the Eastern Kingdoms and Kalimdor. The
@@ -28,7 +35,8 @@ A dungeon with floors above each other shows them on top of each other: you look
 
 ## Use
 
-You need Python 3.9 or later with Pillow 10.1 or later. On Ubuntu 24.04 or Debian 13:
+You need Python 3.9 or later, the program `mysql`, and Pillow 10.1 or later: that one reads the pictures of the game and
+paints the photos. On Ubuntu 24.04 or Debian 13:
 
 ```bash
 sudo apt install python3-pil
@@ -40,7 +48,7 @@ With the folder of your game in `Makefile.env`, type `make node-images`. Or by h
 python3 tools/node_routes_image_generator/draw.py --client ~/wow_client_data --conf ../../env/dist/etc/modules/playerbots.conf
 ```
 
-It takes less than a minute. Each time, the pictures go in a new folder with the date and the time, for example
+It takes one or two minutes. Each time, the pictures go in a new folder with the date and the time, for example
 `travelnodes/2026-12-29_22-47-31.042/`. So you can compare two generations, and nothing is written over. Git ignores
 these folders: delete them when you do not need them any more.
 
@@ -48,11 +56,10 @@ these folders: delete them when you do not need them any more.
 a portal to see its name.
 
 One folder in `travelnodes/` belongs to the nodes that come with the module. **New nodes for the module?** Put the new
-folder in its place, and write the name of the new one in `travelnodes/.gitignore`. Copy its `worldmap.svg` and
-`worldmap.webp` to `travelnodes/` too: the first page of the project shows them.
+folder in its place, and write the name of the new one in `travelnodes/.gitignore`. Copy its `worldmap.webp` to
+`travelnodes/` too: the first page of the project shows it.
 
-`worldmap.webp` is a photo of the world map, because GitHub cannot show the large SVG itself. The tool makes it when
-there is Chrome or Chromium on the computer. Without it you get everything else.
+**Why no `.svg` of the whole world?** It would be more than 20 MB, and too slow for a browser.
 
 | Option | What it does |
 |---|---|
@@ -88,9 +95,26 @@ server. Did you update the module? Start your server one time first: that brings
 | `layout.py` | Decides where everything comes in a picture. |
 | `ground.py` | Puts the land and the rooms together, from the pictures of the minimap. |
 | `model.py` | Draws an airship from its 3D model. |
-| `picture.py` | Writes a picture as an SVG file. |
-| `photo.py` | Takes a photo of the world map with Chrome, for the first page on GitHub. |
+| `land.py` | The height of the land and of the water at a place. |
+| `ground_kinds.py` | What is under a way: a road, open ground, water, or rock. |
+| `picture.py` | Decides what is in a picture: a list of lines, dots and texts. |
+| `shapes.py` | What such a list can have in it. |
+| `svg.py`, `paint.py` | Draw the same list: one as a file for the browser, the other one as a photo. |
 | `client.py`, `mpq.py` | Read the files and the archives of the game client. |
-| `zones.csv` | The name of each zone, and the place for it. |
+| `zones.csv` | The name of each zone, and the place for it, as on the world map of the game. |
 | `borders.csv` | The lines between the zones, from the area of the ground in the `maps` of the server. |
 | `instances.csv` | The name of each dungeon, raid and battleground, its folder, the zone of its entrance, and its folder in the game client. |
+
+The three tables hold what the game itself says. It is the same in each client 3.3.5a, so they never need a change.
+
+## Did you change something here?
+
+Run the test. It has a few made-up nodes, and needs no database, no server and no game client:
+
+```bash
+python3 tools/node_routes_image_generator/test_tool.py
+```
+
+- **Another look:** only change `picture.py`. Then the file for the browser and the photo stay the same.
+- **Another number:** the server counts the nodes too, for `rndbot nodes` (`TravelNodeMap::GetReport`). Change both.
+  With `--log` the tool compares its numbers with those of the server, and tells you which one is different.
