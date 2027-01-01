@@ -1302,7 +1302,7 @@ void PlayerbotsMgr::ForgetMaster(Player* player)
             continue;
         }
 
-        botAI->SetMaster(nullptr);
+        botAI->LoseMaster();
         if (!bot->InBattleground())
         {
             botAI->ResetStrategies();

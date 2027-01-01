@@ -864,6 +864,11 @@ public:
     }
     /// Gives the bot another master. A new player starts without the orders of the last one.
     void SetMaster(Player* newMaster);
+    /// The player whom it follows logs out. Until they are back it can follow another one.
+    void LoseMaster();
+    /// A player of its group logs in. Is it the one to follow now: because the bot has nobody, or because it lost this
+    /// one only by their logout? Not when it follows the leader of the group by now.
+    bool ShouldFollowAgain(Player* player) const;
     /// All values, triggers and actions of this bot.
     AiObjectContext* GetAiObjectContext() { return aiObjectContext; }
     /// Turns texts and links of the chat into items, spells and so on.
@@ -1074,6 +1079,8 @@ private:
     bool _isWaiting{false};
     // The last player that was its master.
     ObjectGuid _orderGiver;
+    // Its player who logged out.
+    ObjectGuid _lostMaster;
     /// The steps of UpdateAI.
     void ApplyCheats();
     /// Remembers when a fight begins and ends, and wakes the bot up for it.

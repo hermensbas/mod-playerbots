@@ -787,6 +787,7 @@ void PlayerbotAI::UpdateAIGroupMaster()
     // If bot is not in group verify that for is RandomBot before clearing  master and resetting.
     if (!group)
     {
+        _lostMaster.Clear();
         if (master && (sRandomPlayerbotMgr.IsRandomBot(bot) || sRandomPlayerbotMgr.IsFreeAlt(bot)))
         {
             SetMaster(nullptr);
@@ -6100,6 +6101,24 @@ Player* PlayerbotAI::FindNewMaster()
     }
 
     return nullptr;
+}
+
+void PlayerbotAI::LoseMaster()
+{
+    _lostMaster = master ? master->GetGUID() : ObjectGuid::Empty;
+    SetMaster(nullptr);
+}
+
+bool PlayerbotAI::ShouldFollowAgain(Player* player) const
+{
+    Group const* group = bot->GetGroup();
+    if (!group || !group->IsMember(player->GetGUID()))
+    {
+        return false;
+    }
+
+    return !master || GET_PLAYERBOT_AI(master) ||
+           (player->GetGUID() == _lostMaster && !group->IsLeader(master->GetGUID()));
 }
 
 void PlayerbotAI::SetMaster(Player* newMaster)

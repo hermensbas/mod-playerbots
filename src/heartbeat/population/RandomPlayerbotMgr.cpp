@@ -3257,27 +3257,12 @@ void RandomPlayerbotMgr::OnPlayerLogin(Player* player)
             continue;
         }
 
-        Group* group = bot->GetGroup();
-        if (!group)
+        PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
+        if (botAI && !bot->InBattleground() && botAI->ShouldFollowAgain(player))
         {
-            continue;
-        }
-
-        for (GroupReference* gref = group->GetFirstMember(); gref; gref = gref->next())
-        {
-            Player* member = gref->GetSource();
-            PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
-            if (botAI && member == player && (!botAI->GetMaster() || GET_PLAYERBOT_AI(botAI->GetMaster())))
-            {
-                if (!bot->InBattleground())
-                {
-                    botAI->SetMaster(player);
-                    botAI->ResetStrategies(true);
-                    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("hello", "Hello", {}));
-                }
-
-                break;
-            }
+            botAI->SetMaster(player);
+            botAI->ResetStrategies(true);
+            botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("hello", "Hello", {}));
         }
     }
 
