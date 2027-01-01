@@ -47,6 +47,12 @@ bool SaveAiAction::Execute(Event event)
         return true;
     }
 
+    if (bot->InBattleground())
+    {
+        botAI->TellError("In a battleground I have strategies of my own. Say it again after it");
+        return false;
+    }
+
     if (preset.empty())
     {
         repository.Load(botAI);

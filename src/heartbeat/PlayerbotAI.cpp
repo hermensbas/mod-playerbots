@@ -1566,14 +1566,14 @@ bool PlayerbotAI::IsAllowedCommand(std::string const text, Player* from)
 }
 
 /// All random bots hear a channel. "where is the mailbox?" is not for them, but with a filter ("@60 where") it is. And
-/// of the bots of a full server only some look at an offer ("wts [item]"), else hundreds whisper.
+/// in a channel only some of the bots of a full server look at an offer ("wts [item]"), else hundreds whisper.
 static bool IsForOthers(uint32 type, std::string const& text)
 {
     constexpr uint32 MAX_BUYERS = 300;
     bool const isPublic =
         type == CHAT_MSG_CHANNEL || type == CHAT_MSG_SAY || type == CHAT_MSG_YELL || type == CHAT_MSG_GUILD;
-    return isPublic && (text.starts_with("where") ||
-                        (text.starts_with("wts ") && urand(0, sRandomPlayerbotMgr.GetPlayerbotsCount()) > MAX_BUYERS));
+    return (isPublic && text.starts_with("where")) || (type == CHAT_MSG_CHANNEL && text.starts_with("wts ") &&
+                                                       urand(0, sRandomPlayerbotMgr.GetPlayerbotsCount()) > MAX_BUYERS);
 }
 
 void PlayerbotAI::HandleCommand(uint32 type, std::string const text, Player* fromPlayer)
