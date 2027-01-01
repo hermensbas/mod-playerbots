@@ -131,7 +131,7 @@ BotActivity::Priority BotActivity::GetPriority(ActivityType type) const
     }
 
     // The places of the players that the bot can meet. A hidden game master does not count.
-    bool isNear = false, isAround = false, isInZone = false, isOnMap = false, isFriend = false, hasPlayers = false;
+    bool isAround = false, isInZone = false, isOnMap = false, isFriend = false, hasPlayers = false;
     float const radius = float(sPlayerbotAIConfig.BotActiveAloneForceWhenInRadius);
     float const farRadius = std::max(radius, bot->GetVisibilityRange() + sPlayerbotAIConfig.ReactDistance);
     for (Player* player : sRandomPlayerbotMgr.GetPlayers())
@@ -163,13 +163,13 @@ BotActivity::Priority BotActivity::GetPriority(ActivityType type) const
             distance = std::min(distance, bot->GetExactDist(view));
         }
 
-        isNear = isNear || distance < radius;
-        isAround = isAround || distance < farRadius;
-    }
+        // Nothing below comes before this.
+        if (distance < radius)
+        {
+            return Priority::NEAR_PLAYER;
+        }
 
-    if (isNear)
-    {
-        return Priority::NEAR_PLAYER;
+        isAround = isAround || distance < farRadius;
     }
 
     if (bot->GetMap()->IsDungeon())
