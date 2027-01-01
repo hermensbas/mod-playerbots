@@ -10,6 +10,7 @@
 #include "Action.h"
 #include "Object.h"
 #include "QuestDef.h"
+#include <array>
 
 class ObjectGuid;
 class Quest;
@@ -39,9 +40,10 @@ public:
     /// with a higher level or after another quest.
     static bool IsStartItemWorthKeeping(Player* bot, Quest const* quest);
 
+    /// Makes a quest complete for this player: it adds the items and counts the creatures. The bot tells its player.
+    static bool CompleteQuest(PlayerbotAI* botAI, Player* player, uint32 entry);
+
 protected:
-    /// Makes a quest complete for this player: it adds the items and counts the creatures.
-    bool CompleteQuest(Player* player, uint32 entry);
     /// What to do with one quest.
     /// @return true when it did something
     virtual bool ProcessQuest(Quest const* quest, Object* questGiver) = 0;
@@ -49,6 +51,32 @@ protected:
     bool ProcessQuests(ObjectGuid questGiver);
     /// Goes through all quests of this creature or object.
     bool ProcessQuests(WorldObject* questGiver);
+};
+
+/// A quest that the bot may hand in because its player has done it (Playerbots.SyncQuest.WithPlayer). What the bot
+/// misses is made for it, and taken away again when it still has the quest at the end. Or its player could take those
+/// things by trade, again and again.
+class SyncedQuest
+{
+public:
+    /// Makes what the bot misses, and the quest is done.
+    SyncedQuest(PlayerbotAI* botAI, Quest const* quest);
+    /// Takes it away again when the bot did not hand the quest in.
+    ~SyncedQuest();
+    /// No copy: it would take the things away twice.
+    SyncedQuest(SyncedQuest const&) = delete;
+    /// No copy either.
+    SyncedQuest& operator=(SyncedQuest const&) = delete;
+
+    /// Has the player done this quest, and the bot not? `orRewarded`: also when the player has handed it in already.
+    static bool IsPossible(PlayerbotAI* botAI, Quest const* quest, bool orRewarded = false);
+
+private:
+    Player* _bot;
+    Quest const* _quest;
+    // What the bot had of each item and how much money, before.
+    std::array<uint32, QUEST_ITEM_OBJECTIVES_COUNT> _items{};
+    uint32 _money;
 };
 
 /// The bot tells that it has done all for a quest.

@@ -77,7 +77,7 @@ bool QuestAction::Execute(Event event)
     return result;
 }
 
-bool QuestAction::CompleteQuest(Player* player, uint32 entry)
+bool QuestAction::CompleteQuest(PlayerbotAI* botAI, Player* player, uint32 entry)
 {
     Quest const* pQuest = sObjectMgr->GetQuestTemplate(entry);
 
@@ -167,14 +167,57 @@ bool QuestAction::CompleteQuest(Player* player, uint32 entry)
     if (botAI->HasStrategy("debug quest", BotState::BOT_STATE_NON_COMBAT) ||
         botAI->HasStrategy("debug rpg", BotState::BOT_STATE_COMBAT))
     {
-        LOG_INFO("playerbots", "{} => Quest [ {} ] completed", bot->GetName(), pQuest->GetTitle());
-        bot->Say("Quest [ " + text_quest + " ] completed", LANG_UNIVERSAL);
+        LOG_INFO("playerbots", "{} => Quest [ {} ] completed", botAI->GetBot()->GetName(), pQuest->GetTitle());
+        botAI->GetBot()->Say("Quest [ " + text_quest + " ] completed", LANG_UNIVERSAL);
     }
     botAI->TellMasterNoFacing("Quest completed " + text_quest);
 
     player->CompleteQuest(entry);
 
     return true;
+}
+
+SyncedQuest::SyncedQuest(PlayerbotAI* botAI, Quest const* quest)
+    : _bot(botAI->GetBot()), _quest(quest), _money(_bot->GetMoney())
+{
+    for (std::size_t i = 0; i < _items.size(); ++i)
+    {
+        _items[i] = quest->RequiredItemId[i] ? _bot->GetItemCount(quest->RequiredItemId[i], true) : 0;
+    }
+
+    QuestAction::CompleteQuest(botAI, _bot, quest->GetQuestId());
+}
+
+SyncedQuest::~SyncedQuest()
+{
+    if (_bot->GetQuestStatus(_quest->GetQuestId()) != QUEST_STATUS_COMPLETE)
+    {
+        return;
+    }
+
+    for (std::size_t i = 0; i < _items.size(); ++i)
+    {
+        uint32 const entry = _quest->RequiredItemId[i];
+        uint32 const now = entry ? _bot->GetItemCount(entry, true) : 0;
+        if (now > _items[i])
+        {
+            _bot->DestroyItemCount(entry, now - _items[i], true);
+        }
+    }
+
+    _bot->SetMoney(std::min(_bot->GetMoney(), _money));
+    _bot->IncompleteQuest(_quest->GetQuestId());
+}
+
+bool SyncedQuest::IsPossible(PlayerbotAI* botAI, Quest const* quest, bool orRewarded)
+{
+    uint32 const questId = quest->GetQuestId();
+    QuestStatus const status = botAI->GetBot()->GetQuestStatus(questId);
+    Player* master = botAI->GetMaster();
+    return sPlayerbotAIConfig.SyncQuestWithPlayer &&
+           (status == QUEST_STATUS_INCOMPLETE || status == QUEST_STATUS_FAILED) && botAI->IsSafe(master) &&
+           (master->GetQuestStatus(questId) == QUEST_STATUS_COMPLETE ||
+            (orRewarded && master->GetQuestRewardStatus(questId)));
 }
 
 bool QuestAction::ProcessQuests(ObjectGuid questGiver)

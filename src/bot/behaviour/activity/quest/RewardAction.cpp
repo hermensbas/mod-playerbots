@@ -8,6 +8,9 @@
 #include "ChatHelper.h"
 #include "Event.h"
 #include "Playerbots.h"
+#include "QuestAction.h"
+#include <algorithm>
+#include <optional>
 
 bool RewardAction::Execute(Event event)
 {
@@ -65,6 +68,17 @@ bool RewardAction::Reward(uint32 itemId, Object* questGiver)
         uint32 questID = qItem.QuestId;
         Quest const* pQuest = sObjectMgr->GetQuestTemplate(questID);
         QuestStatus status = bot->GetQuestStatus(questID);
+
+        uint32 const* const rewards = pQuest->RewardChoiceItemId;
+        bool const isReward = std::find(rewards, rewards + pQuest->GetRewChoiceItemsCount(), itemId) !=
+                              rewards + pQuest->GetRewChoiceItemsCount();
+        // The bot asked for the reward before it had the things for the quest.
+        std::optional<SyncedQuest> synced;
+        if (isReward && SyncedQuest::IsPossible(botAI, pQuest, /*orRewarded*/ true))
+        {
+            synced.emplace(botAI, pQuest);
+            status = bot->GetQuestStatus(questID);
+        }
 
         // if quest is complete, turn it in
         if (status == QUEST_STATUS_COMPLETE && !bot->GetQuestRewardStatus(questID) &&

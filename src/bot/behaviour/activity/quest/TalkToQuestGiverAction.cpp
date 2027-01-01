@@ -17,6 +17,7 @@
 #include "QuestDef.h"
 #include "StatsWeightCalculator.h"
 #include "WorldPacket.h"
+#include <optional>
 
 bool TalkToQuestGiverAction::ProcessQuest(Quest const* quest, Object* questGiver)
 {
@@ -35,19 +36,16 @@ bool TalkToQuestGiverAction::ProcessQuest(Quest const* quest, Object* questGiver
             QuestStatus masterStatus = master->GetQuestStatus(quest->GetQuestId());
             if (masterStatus == QUEST_STATUS_INCOMPLETE || masterStatus == QUEST_STATUS_FAILED)
             {
-                isCompleted |= CompleteQuest(master, quest->GetQuestId());
+                isCompleted |= CompleteQuest(botAI, master, quest->GetQuestId());
             }
         }
     }
 
-    if (sPlayerbotAIConfig.SyncQuestWithPlayer)
+    std::optional<SyncedQuest> synced;
+    if (SyncedQuest::IsPossible(botAI, quest))
     {
-        if (botAI->IsSafe(master) && master->GetQuestStatus(quest->GetQuestId()) == QUEST_STATUS_COMPLETE &&
-            (status == QUEST_STATUS_INCOMPLETE || status == QUEST_STATUS_FAILED))
-        {
-            isCompleted |= CompleteQuest(bot, quest->GetQuestId());
-            status = bot->GetQuestStatus(quest->GetQuestId());
-        }
+        synced.emplace(botAI, quest);
+        status = bot->GetQuestStatus(quest->GetQuestId());
     }
 
     switch (status)
@@ -317,19 +315,18 @@ bool TurnInQueryQuestAction::Execute(Event event)
             QuestStatus masterStatus = master->GetQuestStatus(quest->GetQuestId());
             if (masterStatus == QUEST_STATUS_INCOMPLETE || masterStatus == QUEST_STATUS_FAILED)
             {
-                CompleteQuest(master, quest->GetQuestId());
+                CompleteQuest(botAI, master, quest->GetQuestId());
             }
         }
     }
 
-    if (sPlayerbotAIConfig.SyncQuestWithPlayer)
+    std::optional<SyncedQuest> synced;
+    if (SyncedQuest::IsPossible(botAI, quest))
     {
-        if (status == QUEST_STATUS_INCOMPLETE || status == QUEST_STATUS_FAILED)
-        {
-            CompleteQuest(bot, quest->GetQuestId());
-            status = bot->GetQuestStatus(quest->GetQuestId());
-        }
+        synced.emplace(botAI, quest);
+        status = bot->GetQuestStatus(quest->GetQuestId());
     }
+
     std::ostringstream out;
     out << "Quest ";
     switch (status)
