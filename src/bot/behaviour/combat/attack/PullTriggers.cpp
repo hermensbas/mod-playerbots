@@ -47,9 +47,7 @@ bool PullEndTrigger::IsActive()
         return true;
     }
 
-    float distanceToPullTarget = bot->GetDistance(target);
-    if (distanceToPullTarget > ATTACK_DISTANCE && !target->IsNonMeleeSpellCast(false, false, true) &&
-        (!PlayerbotAI::IsRanged(bot) || distanceToPullTarget > botAI->GetRange("spell")))
+    if (!IsPullOver(target))
     {
         return false;
     }
@@ -66,6 +64,26 @@ bool PullEndTrigger::IsActive()
     }
 
     return bot->GetDistance(pullPosition.x, pullPosition.y, pullPosition.z) <= botAI->GetRange("follow");
+}
+
+bool PullEndTrigger::IsPullOver(Unit* target) const
+{
+    float const distance = bot->GetDistance(target);
+    if (distance <= ATTACK_DISTANCE)
+    {
+        return true;
+    }
+
+    // Before the shot it can channel something for the eye, and a ranged bot can stand near enough.
+    if (!target->IsInCombat())
+    {
+        return false;
+    }
+
+    // It fights somebody else: the bot has to take it from them. cmangos waits 10 seconds for that.
+    Unit const* victim = target->GetVictim();
+    return (victim && victim != bot) || target->IsNonMeleeSpellCast(false, false, true) ||
+           (PlayerbotAI::IsRanged(bot) && distance <= botAI->GetRange("spell"));
 }
 
 bool ReturnToPullPositionTrigger::IsActive()

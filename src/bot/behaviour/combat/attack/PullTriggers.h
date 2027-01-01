@@ -38,6 +38,10 @@ public:
 
     /// Yes when the enemy is gone or here, or it takes too long.
     bool IsActive() override;
+
+private:
+    /// Is the enemy near, or does it fight in a way that it does not come to the bot?
+    bool IsPullOver(Unit* target) const;
 };
 
 /// The pull has begun, and the bot is not back at its place yet.
