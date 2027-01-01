@@ -24,7 +24,30 @@ download in step 3. The normal AzerothCore does not work.
 <div align="center">
   <a href="https://raw.githubusercontent.com/hermensbas/mod-playerbots/master/travelnodes/worldmap.webp"><img src="travelnodes/worldmap.webp" alt="The world map with the ways that our bots know" width="700px"></a>
   <br>
-  The ways that our bots know. Click for the large picture. <a href="travelnodes/README.md">The map that you can zoom</a>
+  The ways that our bots know. Click for the large picture. <a href="travelnodes/README.md">The map that you can zoom</a> | <a href="src/bot/navigation/README.md">How bots find their way</a>
+
+# <sub><sup>How many bots reach their destination:</sup></sub> 96.2% <sub><sup>of all journeys</sup></sub>
+
+| Length of the journey | Journeys | Use travel nodes | Arrive | Died on the way | Took too long | Found no way |
+|---|---|---|---|---|---|---|
+| 50 to 250 yards | 16,385 | 2% | 98.1% (+-0.3) | 84 | 152 | 19 |
+| 250 to 500 yards | 3,979 | 7% | 94.8% (+-0.9) | 60 | 65 | 35 |
+| 500 to 1,000 yards | 2,731 | 18% | 93.4% (+-1.1) | 75 | 30 | 41 |
+| 1,000 to 2,000 yards | 1,260 | 34% | 90.7% (+-2.1) | 61 | 9 | 26 |
+| More than 2,000 yards | 940 | 70% | 89.6% (+-2.2) | 43 | 0 | 43 |
+| To another continent | 738 | 95% | 90.6% (+-3.1) | 34 | 3 | 25 |
+| **All journeys** | 26,033 | 11% | **96.2% (+-0.4)** | 357 | 259 | 189 |
+| **The bot finds its own way** | 23,104 | 0% | **96.7% (+-0.4)** | 220 | 231 | 179 |
+| **Over travel nodes** | 2,929 | 100% | **92.9% (+-1.1)** | 137 | 28 | 10 |
+
+A bot first searches its own way. Only when that does not arrive, or for a flight, a ship or a portal, it uses the
+[travel nodes](wiki/playerbots-travelnode-system.md).
+
+Measured with 1,500 bots, all of them active. With 10%, the default, it was not tested.
+A bot that dies on its way did not arrive.
+Not counted: 18 of 100 journeys, where the bot did something else first. +- is how far chance can move the number.
+[All numbers, and how we measure](src/bot/navigation/README.md#6-how-many-bots-reach-their-destination)
+
 </div>
 
 ## The idea behind the bots
@@ -249,12 +272,6 @@ nano ~/azerothcore/env/dist/etc/modules/playerbots.conf
 ```
 
 Search with `Ctrl+W` for `MinRandomBots`. Change that number and the one of `MaxRandomBots` below it.
-
-| Your computer | Both numbers | `MapUpdate.Threads` |
-|---|---|---|
-| 4 cores, 16 GB of memory | 500 | 3 |
-| 6 cores, 32 GB of memory | 1500 | 5 |
-| 8 fast cores, 32 GB of memory or more | 3000, that is the default | 8, that is the default |
 
 **We assume a processor with 8 cores (16 threads), and 32 GB of memory.** Our `worldserver.conf` is based on that. Do you
 have fewer cores? Then also change `MapUpdate.Threads`. Count the cores, not the threads:
