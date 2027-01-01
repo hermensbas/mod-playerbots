@@ -309,8 +309,9 @@ void BotActivity::WakeUp()
 
 void BotActivity::UpdatePeace()
 {
-    // Not in cmangos: there the creatures near a bot rest, and here that would be a change of the core. Each attack
-    // woke the bot up, for a fight that nobody sees. In a fight it is active, so no fight ends here.
+    // The surroundings as in cmangos (Map::Update), where they rest for all bots, not only for the paused ones. Without
+    // the flag an attack would wake the bot up, for a fight that nobody sees. In a fight it is active, so none ends
+    // here.
     Player* bot = _botAI->GetBot();
     bool const shouldHavePeace = !IsActive() && !bot->IsInCombat();
     if (shouldHavePeace ? bot->IsImmuneToNPC() : !_isInPeace)
@@ -319,6 +320,7 @@ void BotActivity::UpdatePeace()
     }
 
     _isInPeace = shouldHavePeace;
+    bot->SetKeepsSurroundingsActive(!shouldHavePeace);
     bot->SetImmuneToNPC(shouldHavePeace, /*keepCombat*/ true);
     if (Guardian* pet = bot->GetGuardianPet())
     {

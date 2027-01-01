@@ -34,8 +34,8 @@ public:
     /// A paused bot has something to do that needs all of its actions. It gets active for some time.
     void WakeUp();
 
-    /// Creatures do not attack a paused bot and its pet, and they can again when it gets active. Only for the thread of
-    /// its map.
+    /// Creatures do not attack a paused bot and its pet, and those that only paused bots see stand still. When it gets
+    /// active, all goes on. Only for the thread of its map.
     void UpdatePeace();
 
     /// The pause was long enough to wake up again.
