@@ -1469,21 +1469,10 @@ bool NewRpgBaseAction::MoveFarTo(WorldPosition dest, bool countRetry, bool isBes
 
     if (hasMoved)
     {
-        if (!countRetry)
+        if (countRetry)
         {
-            return true;
-        }
-
-        // TravelTarget::DecRetry of cmangos.
-        if (!info.moveFarRetry && info.travelExtensions)
-        {
-            --info.travelExtensions;
-        }
-        else if (info.moveFarRetry &&
-                 (distance < info.moveFarFailDistance ||
-                  info.moveFarFailPos.distance(WorldPosition(bot)) > sPlayerbotAIConfig.ReactDistance))
-        {
-            --info.moveFarRetry;
+            GiveTimeForWay(distance);
+            TakeBackRetry(distance);
         }
 
         return true;
@@ -1563,6 +1552,38 @@ uint32 NewRpgBaseAction::GetTripTime(float distance) const
     // than that. So a trip gets at least MIN_TRIP_TIME.
     float const travelTime = distance / bot->GetSpeed(MOVE_RUN) * IN_MILLISECONDS;
     return std::max(MIN_TRIP_TIME, uint32(2.0f * travelTime) + sPlayerbotAIConfig.MaxWaitForMove);
+}
+
+// TravelTarget::DecRetry of cmangos.
+void NewRpgBaseAction::TakeBackRetry(float distance)
+{
+    NewRpgInfo& info = botAI->rpgInfo;
+    if (!info.moveFarRetry && info.travelExtensions)
+    {
+        --info.travelExtensions;
+    }
+    else if (info.moveFarRetry && (distance < info.moveFarFailDistance ||
+                                   info.moveFarFailPos.distance(WorldPosition(bot)) > sPlayerbotAIConfig.ReactDistance))
+    {
+        --info.moveFarRetry;
+    }
+}
+
+// cmangos always takes the straight line. A way over travel nodes can be three times as long: most journeys over nodes
+// that failed only ran out of time.
+void NewRpgBaseAction::GiveTimeForWay(float distance)
+{
+    // A way through a portal has no real length.
+    constexpr float MAX_RATIO = 5.0f;
+    constexpr float MIN_LENGTH = 500.0f;
+    NewRpgInfo& info = botAI->rpgInfo;
+    TravelPath const& way = AI_VALUE(LastMovement&, "last movement").lastPath;
+    // Once for each time limit: a bot that does not get on must run out of time.
+    if (!info.knowsWay && info.IsTraveling() && way.UsesNodes())
+    {
+        info.SetWay(
+            GetTripTime(std::min(way.GetLengthLeft(WorldPosition(bot)), std::max(MIN_LENGTH, distance * MAX_RATIO))));
+    }
 }
 
 void NewRpgBaseAction::StartTripTimer()

@@ -20,6 +20,7 @@
 #include "TravelMgr.h"
 #include "TravelNode.h"
 
+#include <algorithm>
 #include <array>
 #include <memory>
 #include <set>
@@ -341,6 +342,8 @@ struct NewRpgInfo
     bool travelIsOnMap{false};
     // The fights since the start of the trip or its last extension.
     uint32 travelFights{0};
+    // The time limit counts the real way over the travel nodes, and not only the straight line (SetWay).
+    bool knowsWay{false};
     // How many times the trip to moveFarPos got a new time limit (extendRetryCount of the cmangos travel target).
     uint32 travelExtensions{0};
     // The bot has used its largest search for the way to moveFarPos (NewRpgBaseAction::FindWayWithLastTry).
@@ -354,6 +357,13 @@ struct NewRpgInfo
         travelDistance = distance;
         travelIsOnMap = isOnMap;
         travelFights = 0;
+        knowsWay = false;
+    }
+    /// The bot found its way. `limit`: how long that way may take from here. It is never less than before.
+    void SetWay(uint32 limit)
+    {
+        knowsWay = true;
+        travelLimit = std::max(travelLimit, GetMSTimeDiffToNow(travelStart) + limit);
     }
     /// From now on the trip can take this long.
     void ExtendTravel(uint32 limit) { travelLimit = GetMSTimeDiffToNow(travelStart) + limit; }

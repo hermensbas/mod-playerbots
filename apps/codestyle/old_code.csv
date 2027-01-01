@@ -57,7 +57,7 @@ long,EquipAction.cpp,EquipAction::EquipItem,300
 long,FollowActions.cpp,FollowAction::isUseful,103
 long,Formations.cpp,FormationValue::Load,105
 long,GenericSpellActions.cpp,TrinketAction::UseTrinket,175
-long,GoAction.cpp,GoAction::Execute,209
+long,GoAction.cpp,GoAction::Execute,208
 long,GrindTargetValue.cpp,GrindTargetValue::FindTargetForGrinding,233
 long,InventoryAction.cpp,InventoryAction::TellItems,105
 long,InventoryAction.cpp,InventoryAction::parseItems,210
@@ -86,7 +86,7 @@ long,NewRpgAction.cpp,NewRpgStatusUpdateAction::Execute,375
 long,NewRpgAction.cpp,TellRpgStatusAction::Execute,225
 long,NewRpgBaseAction.cpp,BuildQuestEntries,150
 long,NewRpgBaseAction.cpp,NewRpgBaseAction::CheckRpgStatusAvailable,119
-long,NewRpgBaseAction.cpp,NewRpgBaseAction::MoveFarTo,175
+long,NewRpgBaseAction.cpp,NewRpgBaseAction::MoveFarTo,164
 long,NewRpgBaseAction.cpp,NewRpgBaseAction::MoveWorldObjectTo,131
 long,NewRpgBaseAction.cpp,NewRpgBaseAction::NearestQuestMob,117
 long,NewRpgBaseAction.cpp,NewRpgBaseAction::SelectCityStops,178
@@ -131,7 +131,7 @@ long,PlayerbotFactory.cpp,PlayerbotFactory::InitConsumables,251
 long,PlayerbotFactory.cpp,PlayerbotFactory::InitEquipment,527
 long,PlayerbotFactory.cpp,PlayerbotFactory::InitGlyphs,235
 long,PlayerbotFactory.cpp,PlayerbotFactory::InitMounts,137
-long,PlayerbotFactory.cpp,PlayerbotFactory::InitPet,164
+long,PlayerbotFactory.cpp,PlayerbotFactory::InitPet,163
 long,PlayerbotFactory.cpp,PlayerbotFactory::InitPetTalents,165
 long,PlayerbotFactory.cpp,PlayerbotFactory::InitReagents,218
 long,PlayerbotFactory.cpp,PlayerbotFactory::InitSkills,140

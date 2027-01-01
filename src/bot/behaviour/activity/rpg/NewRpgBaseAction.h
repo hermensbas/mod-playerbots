@@ -56,6 +56,10 @@ protected:
     bool FindWayWithLastTry();
     /// Starts the time limit of the trip from here to its destination.
     void StartTripTimer();
+    /// The time limit counts the way over the travel nodes, when the bot has one. `distance`: to its goal.
+    void GiveTimeForWay(float distance);
+    /// A move that started makes up for an earlier one that did not. `distance`: to the goal.
+    void TakeBackRetry(float distance);
     /// The time limit of a trip of this many yards.
     uint32 GetTripTime(float distance) const;
     /// Continues a flight that stopped, or that goes on to another map.
