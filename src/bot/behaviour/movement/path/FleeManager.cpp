@@ -22,6 +22,8 @@ std::vector<FleeManager::Enemy> FleeManager::GetEnemies(PlayerbotAI* botAI) cons
 {
     std::vector<Enemy> enemies;
     GuidVector const units = *botAI->GetAiObjectContext()->GetValue<GuidVector>("possible targets no los");
+    // A ghost looks for a spot beside its corpse, and can still be behind a wall or far away.
+    bool const isGhost = bot->HasPlayerFlag(PLAYER_FLAGS_GHOST);
     for (ObjectGuid const guid : units)
     {
         Unit* unit = botAI->GetUnit(guid);
@@ -34,7 +36,7 @@ std::vector<FleeManager::Enemy> FleeManager::GetEnemies(PlayerbotAI* botAI) cons
         bool const canAttack = creature && !creature->GetVictim() && creature->IsHostileTo(bot);
         enemies.push_back({unit,
                            canAttack ? creature->GetAttackDistance(bot) + sPlayerbotAIConfig.FollowDistance : 0.0f,
-                           bot->IsWithinLOSInMap(unit)});
+                           isGhost || bot->IsWithinLOSInMap(unit)});
     }
 
     return enemies;
@@ -135,7 +137,8 @@ void FleeManager::calculatePossibleDestinations(std::vector<FleePoint*>& points)
                     continue;
                 }
 
-                if (!bot->IsWithinLOS(x, y, z) || (target && !target->IsWithinLOS(x, y, z)))
+                if ((!bot->HasPlayerFlag(PLAYER_FLAGS_GHOST) && !bot->IsWithinLOS(x, y, z)) ||
+                    (target && !target->IsWithinLOS(x, y, z)))
                 {
                     continue;
                 }
