@@ -34,6 +34,10 @@ public:
     /// A paused bot has something to do that needs all of its actions. It gets active for some time.
     void WakeUp();
 
+    /// Creatures do not attack a paused bot and its pet, and they can again when it gets active. Only for the thread of
+    /// its map.
+    void UpdatePeace();
+
     /// The pause was long enough to wake up again.
     [[nodiscard]] bool HasRested() const;
 
@@ -93,6 +97,7 @@ private:
     PlayerbotAI* _botAI;
     std::array<Answer, MAX_ACTIVITY_TYPE> _answers;
     bool _isNeededByPlayer = false;
+    bool _isInPeace = false;
     uint32 _wakeUpTime = 0;
     uint32 _pauseStart = 0;
 };

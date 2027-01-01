@@ -500,6 +500,8 @@ void PlayerbotAI::UpdateCombatState()
         ResetActionDuration();
     }
 
+    _activity->UpdatePeace();
+
     // Wake up if combat state changed (unless casting).
     if (bot->IsInCombat())
     {

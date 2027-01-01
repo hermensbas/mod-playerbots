@@ -10,6 +10,7 @@
 #include "GuildOrderMgr.h"
 #include "LFGMgr.h"
 #include "LastMovementValue.h"
+#include "Pet.h"
 #include "Player.h"
 #include "PlayerbotAI.h"
 #include "PlayerbotAIConfig.h"
@@ -306,6 +307,25 @@ void BotActivity::WakeUp()
 {
     _wakeUpTime = getMSTime();
     _answers[ALL_ACTIVITY].time = 0;
+}
+
+void BotActivity::UpdatePeace()
+{
+    // Not in cmangos: there the creatures near a bot rest, and here that would be a change of the core. Each attack
+    // woke the bot up, for a fight that nobody sees. In a fight it is active, so no fight ends here.
+    Player* bot = _botAI->GetBot();
+    bool const shouldHavePeace = !IsActive() && !bot->IsInCombat();
+    if (shouldHavePeace ? bot->IsImmuneToNPC() : !_isInPeace)
+    {
+        return;
+    }
+
+    _isInPeace = shouldHavePeace;
+    bot->SetImmuneToNPC(shouldHavePeace, /*keepCombat*/ true);
+    if (Guardian* pet = bot->GetGuardianPet())
+    {
+        pet->SetImmuneToNPC(shouldHavePeace, /*keepCombat*/ true);
+    }
 }
 
 bool BotActivity::HasRested() const
