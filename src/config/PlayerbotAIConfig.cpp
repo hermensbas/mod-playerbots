@@ -149,7 +149,7 @@ static std::string ReadAccountPrefix()
 }
 
 /// Reads whether the module is on. After a reload there can be bots, and without the module nobody can log them out.
-static void SwitchOnOrOff(bool& isOn)
+static void SwitchOnOrOff(bool& isOn, bool& wasOn)
 {
     bool const wanted = sConfigMgr->GetOption<bool>("Playerbots.Enabled", true);
     if (isOn && !wanted)
@@ -158,6 +158,7 @@ static void SwitchOnOrOff(bool& isOn)
     }
 
     isOn = wanted;
+    wasOn |= isOn;
 }
 
 bool PlayerbotAIConfig::Initialize()
@@ -165,7 +166,7 @@ bool PlayerbotAIConfig::Initialize()
     LOG_INFO("server.loading",
              "Initializing mod-playerbots, based on AI Playerbots by ike3 and the original Playerbots by blueboy");
 
-    SwitchOnOrOff(Enabled);
+    SwitchOnOrOff(Enabled, wasOn);
     if (!Enabled)
     {
         LOG_INFO("server.loading", "Playerbots Module is disabled in playerbots.conf");

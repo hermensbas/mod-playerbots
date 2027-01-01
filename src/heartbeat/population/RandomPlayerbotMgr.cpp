@@ -2521,6 +2521,9 @@ void RandomPlayerbotMgr::PrepareAddclassCache()
 
 void RandomPlayerbotMgr::LogoutEveryBot()
 {
+    // Else LoginBots brings them in again.
+    _updatesLeft = 0;
+    _maxOnlineBots = 0;
     for (Player* player : players)
     {
         if (PlayerbotMgr* playerbotMgr = GET_PLAYERBOT_MGR(player))

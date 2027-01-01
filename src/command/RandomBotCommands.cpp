@@ -146,16 +146,21 @@ bool PlayerbotCommands::HandleRandomBots(ChatHandler* handler, char const* args)
     return RandomPlayerbotMgr::HandlePlayerbotConsoleCommand(handler, args);
 }
 
+/// A reload can switch the module off and on again. When it was off at the start, much is missing for that.
+static bool IsSwitchedOff(std::string const& command)
+{
+    return !sPlayerbotAIConfig.Enabled && (command != "reload" || !sPlayerbotAIConfig.wasOn);
+}
+
 bool RandomPlayerbotMgr::HandlePlayerbotConsoleCommand(ChatHandler* handler, char const* args)
 {
-    if (!sPlayerbotAIConfig.Enabled)
-    {
-        LOG_ERROR("playerbots", "Playerbots system is currently disabled!");
-        return false;
-    }
-
     // The help is in PlayerbotCommandHelp.h.
     std::string const cmd = args ? args : "";
+    if (IsSwitchedOff(cmd))
+    {
+        handler->SendSysMessage("The playerbots are switched off: Playerbots.Enabled = 0 in playerbots.conf.");
+        return true;
+    }
 
     if (cmd == "reset")
     {

@@ -131,6 +131,7 @@ public:
     bool IsInPvpProhibitedArea(uint32 id);
 
     bool Enabled;
+    bool wasOn{false};  // since the start of the server
     bool DisabledWithoutRealPlayer;
     bool EnableICCBuffs;
     bool AllowAccountBots, AllowGuildBots, AllowTrustedAccountBots;
