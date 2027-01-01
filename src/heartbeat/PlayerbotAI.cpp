@@ -7901,6 +7901,9 @@ bool PlayerbotAI::StartTaxi(std::vector<uint32> const& nodes, Creature* flightMa
         return false;
     }
 
+    // Nobody gets on a flight from a mount. Unit::Dismount clears only the look of it, so the aura must go.
+    bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
+
     // The bot can still be on the last yards of its way. The core puts the flight on top of that move, and after the
     // landing the bot would go on with it: in a straight line through the air, back to where the flight began.
     bot->GetMotionMaster()->Clear();

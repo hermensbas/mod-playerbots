@@ -250,10 +250,8 @@ bool MovementAction::UseTaxi(PlayerbotAI* botAI, uint32 entry, bool needNpc)
 
     bot->CleanupAfterTaxiFlight();
 
-    // A shapeshift form blocks the taxi; Unit::Dismount clears only the mount display, so the mount aura
-    // must go too.
+    // A shapeshift form blocks the taxi.
     botAI->RemoveShapeshift();
-    bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
 
     bool goTaxi = botAI->StartTaxi({tEntry->from, tEntry->to}, unit, 1);
 

@@ -137,6 +137,18 @@ static bool BotCanUseFlyingMount(Player const* bot)
     return true;
 }
 
+/// The mount that the player sits on, or gets on now. Nullptr when they walk.
+static SpellInfo const* GetMountSpell(Player const* player)
+{
+    if (auto const& auras = player->GetAuraEffectsByType(SPELL_AURA_MOUNTED); !auras.empty())
+    {
+        return auras.front()->GetSpellInfo();
+    }
+
+    Spell const* cast = player->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+    return cast && cast->GetSpellInfo()->HasAura(SPELL_AURA_MOUNTED) ? cast->GetSpellInfo() : nullptr;
+}
+
 bool CheckMountStateAction::IsLootTargetInRange()
 {
     return AI_VALUE(bool, "can loot");
@@ -488,8 +500,9 @@ bool CheckMountStateAction::Mount()
         return true;
     }
 
-    // Try random mount
-    auto spellsIt = mountData.allSpells.find(masterMountType);
+    // From cmangos: a bot that cannot fly with its player takes the horse.
+    bool const canFly = masterMountType == 1 && BotCanUseFlyingMount(bot) && !mountData.allSpells[1].empty();
+    auto spellsIt = mountData.allSpells.find(canFly ? 1 : 0);
     if (spellsIt != mountData.allSpells.end())
     {
         auto& spells = spellsIt->second;
@@ -677,8 +690,7 @@ bool CheckMountStateAction::TryRandomMountFiltered(std::map<int32, std::vector<u
     {
         int32 currentSpeed = it->first;
 
-        if ((masterSpeed > 59 && currentSpeed < 99) || (masterSpeed > 149 && currentSpeed < 279) ||
-            (isLeadingSlowerOnes && currentSpeed > masterSpeed))
+        if (isLeadingSlowerOnes && currentSpeed > masterSpeed)
         {
             continue;
         }
@@ -742,8 +754,7 @@ float CheckMountStateAction::CalculateMountDistance() const
 bool CheckMountStateAction::ShouldFollowMasterMountState(Player* master, bool noAttackers, bool shouldMount) const
 {
     // From cmangos: at the same moment as its player.
-    Spell const* cast = master->GetCurrentSpell(CURRENT_GENERIC_SPELL);
-    bool isMasterMounted = master->IsMounted() || (cast && cast->GetSpellInfo()->HasAura(SPELL_AURA_MOUNTED)) ||
+    bool isMasterMounted = master->IsMounted() || GetMountSpell(master) ||
                            (masterInShapeshiftForm == FORM_FLIGHT || masterInShapeshiftForm == FORM_FLIGHT_EPIC ||
                             masterInShapeshiftForm == FORM_TRAVEL);
     bool isBotMountedOrForm = bot->IsMounted() || botInShapeshiftForm == FORM_FLIGHT ||
@@ -801,10 +812,8 @@ int32 CheckMountStateAction::CalculateMasterMountSpeed(Player* master) const
 
     if (!noRealMaster && !bot->InBattleground())
     {
-        auto auraEffects = master->GetAuraEffectsByType(SPELL_AURA_MOUNTED);
-        if (!auraEffects.empty())
+        if (SpellInfo const* masterSpell = GetMountSpell(master))
         {
-            SpellInfo const* masterSpell = auraEffects.front()->GetSpellInfo();
             int32 effect1 = masterSpell->Effects[1].BasePoints;
             int32 effect2 = masterSpell->Effects[2].BasePoints;
             return std::max(effect1, effect2);
@@ -843,10 +852,8 @@ uint32 CheckMountStateAction::GetMountType(Player* master) const
         return !bot->InBattleground() && BotCanUseFlyingMount(bot) && GetGroupRidingSkill() >= 225;
     }
 
-    auto auraEffects = master->GetAuraEffectsByType(SPELL_AURA_MOUNTED);
-    if (!auraEffects.empty())
+    if (SpellInfo const* masterSpell = GetMountSpell(master))
     {
-        SpellInfo const* masterSpell = auraEffects.front()->GetSpellInfo();
         return (masterSpell->Effects[1].ApplyAuraName == SPELL_AURA_MOD_INCREASE_MOUNTED_FLIGHT_SPEED ||
                 masterSpell->Effects[2].ApplyAuraName == SPELL_AURA_MOD_INCREASE_MOUNTED_FLIGHT_SPEED)
                    ? 1

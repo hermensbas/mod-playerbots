@@ -88,7 +88,8 @@ private:
     bool TryPreferredMount(Player* master) const;
     /// 0 = on the ground, 1 = in the air.
     uint32 GetMountType(Player* master) const;
-    /// Gets on a random mount that is not faster than its player.
+    /// Gets on one of its fastest mounts. When it leads somebody who rides slower, not on one faster than
+    /// `masterSpeed`.
     bool TryRandomMountFiltered(std::map<int32, std::vector<uint32>> const& spells, int32 masterSpeed) const;
 };
 

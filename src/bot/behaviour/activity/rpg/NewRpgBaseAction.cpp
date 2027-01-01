@@ -1842,9 +1842,6 @@ bool NewRpgBaseAction::TakeFlight(std::vector<uint32> const& taxiNodes, Creature
     }
 
     botAI->RemoveShapeshift();
-    // Unit::Dismount clears only the mount display; the mount aura must go too.
-    bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
-
     bot->GetSession()->SendLearnNewTaxiNode(flightMaster);
 
     if (!botAI->StartTaxi(taxiNodes, flightMaster))

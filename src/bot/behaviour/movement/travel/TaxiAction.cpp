@@ -13,6 +13,22 @@
 #include "Playerbots.h"
 #include "TravelMgr.h"
 
+/// Starts the flight that the player took. When that fails, the bot says so.
+static bool FlyWithPlayer(PlayerbotAI* botAI, Creature* flightMaster)
+{
+    LastMovement& movement = botAI->GetAiObjectContext()->GetValue<LastMovement&>("last taxi")->Get();
+    if (movement.taxiNodes.empty() || botAI->StartTaxi(movement.taxiNodes, flightMaster))
+    {
+        return true;
+    }
+
+    movement.taxiNodes.clear();
+    movement.Set(nullptr);
+    botAI->TellError(
+        PlayerbotTextMgr::instance().GetBotTextOrDefault("taxi_cant_fly_with_you", "I can't fly with you", {}));
+    return false;
+}
+
 bool TaxiAction::Execute(Event event)
 {
     botAI->RemoveShapeshift();
@@ -131,28 +147,14 @@ bool TaxiAction::Execute(Event event)
                         return;
                     }
 
-                    AiObjectContext* context = botAI->GetAiObjectContext();
-                    LastMovement const& movement = AI_VALUE(LastMovement&, "last taxi");
-                    if (!movement.taxiNodes.empty())
-                    {
-                        botAI->StartTaxi(movement.taxiNodes, npc);
-                    }
+                    FlyWithPlayer(botAI, npc);
                 },
                 delay);
             botAI->SetNextCheckDelay(delay + 50);
             return true;
         }
 
-        if (!movement.taxiNodes.empty() && !botAI->StartTaxi(movement.taxiNodes, npc))
-        {
-            movement.taxiNodes.clear();
-            movement.Set(nullptr);
-            botAI->TellError(
-                PlayerbotTextMgr::instance().GetBotTextOrDefault("taxi_cant_fly_with_you", "I can't fly with you", {}));
-            return false;
-        }
-
-        return true;
+        return FlyWithPlayer(botAI, npc);
     }
 
     botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault("taxi_no_flightmaster_nearby",
