@@ -21,16 +21,8 @@ bool RandomBotUpdateAction::Execute(Event event)
         return false;
     }
 
-    if (bot->GetGroup() && botAI->GetGroupLeader())
-    {
-        PlayerbotAI* groupLeaderBotAI = GET_PLAYERBOT_AI(botAI->GetGroupLeader());
-        if (!groupLeaderBotAI || IsSelfBot(botAI->GetGroupLeader()))
-        {
-            return true;
-        }
-    }
-
-    if (botAI->HasPlayerNearby())
+    // Also when that player is offline: the bot waits for them in the group.
+    if (PlayerbotAI::HasPlayer(bot->GetGroup()) || botAI->HasPlayerNearby())
     {
         return true;
     }

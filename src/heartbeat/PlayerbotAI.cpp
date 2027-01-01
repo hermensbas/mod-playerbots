@@ -803,6 +803,14 @@ void PlayerbotAI::UpdateAIGroupMaster()
         SetMaster(nullptr);
     }
 
+    // The leader sent the player away whom the bot follows.
+    if (master && !bot->InBattleground() && sRandomPlayerbotMgr.IsRandomBot(bot) &&
+        (IsRealPlayer(master) || IsSelfBot(master)) && !ownGroup->IsMember(master->GetGUID()))
+    {
+        SetMaster(nullptr);
+        ResetStrategies();
+    }
+
     PlayerbotAI* masterBotAI = nullptr;
     if (master)
     {
@@ -6028,9 +6036,9 @@ Player* PlayerbotAI::FindNewMaster()
         return nullptr;
     }
 
+    // While the leader is offline, another player can lead the bots. Not in a battleground: there they need nobody.
     Player* groupLeader = GetGroupLeader();
-    PlayerbotAI* leaderBotAI = GET_PLAYERBOT_AI(groupLeader);
-    if (!leaderBotAI || IsSelfBot(groupLeader))
+    if (groupLeader ? IsRealPlayer(groupLeader) || IsSelfBot(groupLeader) : bot->InBattleground())
     {
         return groupLeader;
     }
@@ -6073,7 +6081,7 @@ Player* PlayerbotAI::FindNewMaster()
 
     // As in cmangos, a random bot follows the bot that leads its group. Not in the groups of the dungeon finder and for
     // battlegrounds and arenas: those have their own rules.
-    if (groupLeader != bot && group->IsLeader(groupLeader->GetGUID()) && !group->isLFGGroup() &&
+    if (groupLeader && groupLeader != bot && group->IsLeader(groupLeader->GetGUID()) && !group->isLFGGroup() &&
         !bot->InBattleground() && !bot->InBattlegroundQueue() && sRandomPlayerbotMgr.IsRandomBot(bot))
     {
         return groupLeader;
