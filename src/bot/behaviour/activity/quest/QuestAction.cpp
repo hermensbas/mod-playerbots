@@ -195,6 +195,8 @@ SyncedQuest::~SyncedQuest()
         return;
     }
 
+    // Nobody can take the count of creatures away by trade. Such a quest stays done.
+    bool hasMadeThings = _bot->GetMoney() > _money;
     for (std::size_t i = 0; i < _items.size(); ++i)
     {
         uint32 const entry = _quest->RequiredItemId[i];
@@ -202,11 +204,15 @@ SyncedQuest::~SyncedQuest()
         if (now > _items[i])
         {
             _bot->DestroyItemCount(entry, now - _items[i], true);
+            hasMadeThings = true;
         }
     }
 
-    _bot->SetMoney(std::min(_bot->GetMoney(), _money));
-    _bot->IncompleteQuest(_quest->GetQuestId());
+    if (hasMadeThings)
+    {
+        _bot->SetMoney(std::min(_bot->GetMoney(), _money));
+        _bot->IncompleteQuest(_quest->GetQuestId());
+    }
 }
 
 bool SyncedQuest::IsPossible(PlayerbotAI* botAI, Quest const* quest, bool orRewarded)
