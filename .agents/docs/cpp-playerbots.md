@@ -53,5 +53,11 @@ Every action, trigger, and value runs per bot, per tick, across thousands of bot
   trigger without a cached value behind it.
 - Actions gate expensive work behind `isUseful()` / `isPossible()`; `Execute()` never runs a full
   search just to return `false`.
+- **Remember an answer that cannot change.** Ground that hangs together with the rest of the world stays so: tiles are
+  only added. But look at how the memory grows: an `std::unordered_set` on its way to 700,000 entries stopped its thread
+  for 54 ms once, when it made room. One bit for each poly of a tile never does.
+- **Numbers that a loop reads millions of times belong together in memory,** apart from the rest: in `GroundSearch` that
+  took 12% off. Measure first. Two other tricks there brought nothing, and went out again.
+- **Readable code goes before the last bit of speed.** A trick stays only when its win is worth reading it.
 - Loop nesting follows the question being asked; iterating the wrong dimension outermost is the
   usual cause of O(n³) scans. Three levels deep is a restructure signal.

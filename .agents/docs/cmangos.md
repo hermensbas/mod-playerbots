@@ -21,10 +21,10 @@ first. This table is for the others. It gives a direction, it is not a fact: che
 | **A journey** | `MovementAction::MoveTo2` | `MovementAction::JourneyTo`, in `MovementActionsTravel.cpp` |
 | One walk | `MovementAction::MoveTo` | The same, in `MovementActions.cpp` |
 | Ships | `MoveOnTransport`, `RideUpdate`, `UseTransport` | `HandleSpecialMovement`, `LeaveTransport` |
-| Flying | `MovementAction::FlyDirect` | The same, and `bot/behaviour/movement/path/FlightPath` |
-| The path itself | The core: `PathFinder` | `bot/behaviour/movement/path/BotPathGenerator` |
+| Flying | `MovementAction::FlyDirect` | The same, and `bot/navigation/bot/FlightPath` |
+| The path itself | The core: `PathFinder` | `bot/navigation/bot/BotPathGenerator` |
 | Positions | `WorldPosition`, `GuidPosition` | Both in `bot/behaviour/movement/travel/TravelMgr.h` |
-| Travel nodes | `TravelNode` | `bot/behaviour/movement/travel/TravelNode` |
+| Travel nodes | `TravelNode` | `bot/navigation/travelnode/TravelNode` |
 | **What a bot does all day** | `ChooseTravelTargetAction`, `TravelStrategy`, `TravelMgr` with its targets | `bot/behaviour/activity/rpg/`: `NewRpgBaseAction::RandomChangeStatus` and an action for each activity |
 | At an NPC | `RpgAction`, `RpgSubActions`, `RpgTriggers` | `NewRpgDoWanderNpc`, `NewRpgGoCity`, `NewRpgGoInnOrVillage` |
 | Fishing, gathering | `FishAction`, travel targets | `NewRpgGoFish`, `NewRpgDoGather` with `GatherNodeMgr` |
@@ -55,5 +55,7 @@ The rest is ported, or left out on purpose: mod-playerbots leads there, or it on
   for water. Read both.
 - **Their bots choose a target and travel to it, ours draw an activity with a weight** ([rpg](systems/rpg.md)). Take
   the rule, not the structure around it.
+- **Their bots take the next goal on a journey 150 yards ahead, ours 40.** Why:
+  [movement](systems/movement.md#from-the-plan-to-the-step).
 - **Different on purpose?** One sentence in a comment: what they do, and why not here.
 - **Copied code keeps its authors:** a `Co-authored-by` line for each one ([pull requests](pull-requests.md)).

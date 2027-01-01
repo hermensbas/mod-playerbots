@@ -95,6 +95,6 @@ With 3000 bots the worldserver uses about 10 GB, and MySQL about 6 GB with our s
 | Fewer bots | |
 | `innodb_buffer_pool_size = 2G` | MySQL uses less |
 
-Do you want to know exactly what costs time? [Measure it](advanced-measure-and-debug.md#what-costs-time).
+Do you want to know exactly what costs time? [Our own analysis](performance_analyzed.md), and [measure it yourself](advanced-measure-and-debug.md#what-costs-time).
 
 **Next:** [5. The auction house](playerbots-ah-config.md)

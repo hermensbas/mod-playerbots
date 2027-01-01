@@ -73,7 +73,7 @@ All values that we use, and why, are in one short file: [conf/worldserver.conf](
 
 - **Bots need:** `Quests.IgnoreAutoAccept`, `PreloadAllNonInstancedMapGrids`, and the block for speed. Fewer than 8 cores? Then look up [your number for `MapUpdate.Threads`](core-performance-config.md#which-number).
 - **Taste:** all the others, for example PvP (`GameType`), money at the start, fast mail, and how a game master begins.
-- **`Respawn.DynamicRateCreature`:** in a zone with more players than this number, creatures come back faster, and bots count. With 2, it is very fast where many bots are. 1 = off.
+- **`Respawn.DynamicRateCreature`:** 1 = creatures come back after their normal time. With a higher number they come back faster in each zone with more players than that, and bots count. Too few creatures for your quests? Try 20.
 
 ## Step 5: check
 

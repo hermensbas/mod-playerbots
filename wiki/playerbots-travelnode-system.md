@@ -4,7 +4,7 @@
 
 **A bot finds its own way.** It searches on the walking map, from where it stands to where it wants to go. So bots do not walk on rails: another start or another goal gives another way.
 
-**The travel nodes help where that is not enough:** on a long journey, behind a mountain, in a cave, or on another continent. They are 4,530 places, such as inns, flight masters, docks and cave entrances, with 20,232 tested **links** between them.
+**The travel nodes help where that is not enough:** on a long journey, behind a mountain, in a cave, or on another continent. They are 4,538 places, such as inns, flight masters, docks and cave entrances, with 20,104 tested **links** between them.
 
 ```mermaid
 flowchart LR
@@ -38,6 +38,32 @@ Whisper `nc +debug move` to a bot, and it tells you for each step how it goes.
 3. **On a long journey it draws,** so that not all bots walk the same trail: the shortest way, through a town, through a town farther away, or by flight. [You set the chances](Playerbot-Configuration.md#how-weights-work).
 4. **No way at all?** It chooses something else to do.
 
+**How often do bots use the nodes?** The longer the journey, the more often:
+
+| Length of the journey | Share of all journeys | Uses travel nodes |
+|---|---|---|
+| 50 to 250 yards | 63% | 2.3% |
+| 250 to 500 yards | 15% | 7% |
+| 500 to 1,000 yards | 10% | 18% |
+| 1,000 to 2,000 yards | 5% | 34% |
+| More than 2,000 yards | 4% | 70% |
+| To another continent | 3% | 95% |
+
+Measured on 2027-01-01 with 1,500 bots and 26,033 journeys of 50 yards or more. All bots were active in this test. Most bots walk short ways, to the next quest or enemy, and those they find themselves. But the long journeys count: 44% of all yards on foot are in journeys that use the nodes.
+
+**How often do bots arrive?** 96.2% of all journeys, and 92.9% of those that use the nodes:
+
+| Length of the journey | Arrive |
+|---|---|
+| 50 to 250 yards | 98.1% |
+| 250 to 500 yards | 94.8% |
+| 500 to 1,000 yards | 93.4% |
+| 1,000 to 2,000 yards | 90.7% |
+| More than 2,000 yards | 89.6% |
+| To another continent | 90.6% |
+
+Measured on 2027-01-01 with 1,500 bots and 26,033 journeys, all bots active. A bot that dies on its way did not arrive. When a bot does something else first, the journey does not count: 18 of 100. [All numbers and conditions](../src/bot/navigation/README.md#6-how-many-bots-reach-their-destination)
+
 ## Nodes, links and paths
 
 | | What it is | Example | Does it change? |
@@ -53,58 +79,61 @@ Whisper `nc +debug move` to a bot, and it tells you for each step how it goes.
 | `generated` | The server finds them itself in the data of the game: innkeepers, flight masters, spirit healers, bosses, entrances, portals, docks, and the middle of each area | Moves them to the right place on the ground, adds new ones, and removes what is not in the game any more, or where no bot can stand |
 | `manual` | Yours, made with `addnode`, and about 360 special ones that came with the module | Nothing. They only get new links |
 
-- **Where links come from:** the server searches each one first, [with the same search that a bot uses](#how-a-way-from-a-to-b-is-found). Too steep, or through a wall? Then there is no link. Flights, ships and portals come from the game.
+- **Where links come from:** the server searches each one first, [along the roads, as you would walk](#how-a-way-from-a-to-b-is-found). Too steep, or through a wall? Then there is no link. Flights, ships and portals come from the game.
 - **When do you need `generatenode`?** After new walking maps, or when NPCs or entrances of the world database have moved. A normal restart changes nothing. Only a node without links, such as your own new one, gets them.
+- **What does `generatenode` cost?** Only that one start takes longer, and it needs more memory: on our test computer with 24 threads the whole start took less than 2 minutes, and up to 9 GB. With fewer cores it takes longer.
 
 ## How a way from A to B is found
 
-**One search does everything: the `BotPathGenerator`.** The server uses it one time, to connect the nodes. A bot uses it on each journey. Both search on the same [walking map](#the-walking-map-navmesh) with the same rules: what is too steep for the one is too steep for the other.
+There are two searches on the same [walking map](#the-walking-map-navmesh), because there are two jobs. The **server** connects the nodes, one time, and takes its time for the best way: many bots will walk it. A **bot** searches on each journey, and must be fast: nobody should wait for it.
 
 **One time: the server connects the nodes**
+
+It works as the route planner of your car. A road is cheap, open ground costs double, and it stays away from enemies, water and cliffs. So a way follows a road, and takes a short cut when the road goes too far around.
 
 ```text
 node 1 ──► node 2          two nodes, at most 2,000 yards apart
         │
         ▼
-BotPathGenerator           searches a way on the walking map
+the cheapest way           road 1, open ground 2, enemies 7, water 12. Too steep: not allowed
         │
         ├─ it does not arrive ──► no link
         ▼
-moves away from walls      1.75 yards from a wall or a cliff, or to the middle of a narrow path
+the shape of a walk        in the middle of the road, in curves, 2 yards from a wall
         │
         ▼
 a link                     all points of the way are saved in the database
 ```
 
-A long link that is no better than the way over other nodes goes out again.
+A link that is no better than the way over other nodes goes out again. In dungeons there are no roads: there the search of the bots makes the links.
 
 **Each journey: a bot goes from A to B**
 
 ```text
-1. BotPathGenerator:  A ──────────────────────► B       It arrives? Then the bot walks, and needs no node
+1. Its own search:    A ──────────────────────► B       It arrives? Then the bot walks, and needs no node
 
 2. It does not arrive, or B is on another continent:
 
    A ─────────► node 1 ═══► node 2 ═══► node 3 ─────────► B
-     its own             saved points             its own
-     search              no search                search
+     its own             the saved way,           its own
+     search              in short steps           search
 ```
 
-So a bot can trust a saved way: the same search has found it. And a long journey costs the server little: between the nodes nothing is searched.
+So a bot can trust a saved way: it goes only where a bot can walk. And a long journey costs the server little: between the nodes the bot only searches a short step at a time, to a point of the saved way 40 yards ahead. So it follows the saved way, but not exactly: it can always correct its way.
 
 | | The links between the nodes | A bot on its way |
 |---|---|---|
 | **When** | At a start of the server, after `generatenode` | All the time |
 | **From where to where** | From node to node | To its goal, or to the first node and from the last one |
 | **Its settings** | `Playerbots.PathSearch.TravelNode.` ... | `Playerbots.PathSearch.Bot.` ... |
-| **One search** | 1024 pieces of the map, 592 yards | The same |
-| **Searches in a row** | 40, so a link can be much longer than 592 yards | 40 |
+| **One search** | The whole continent, for the ways to all nodes near by | 1024 pieces of the map, 592 yards |
+| **Searches in a row** | 1, and a second one around steep mountains | 40 |
 | **It does not arrive** | No link | One large search. Then the bot chooses something else |
 | **The result** | Saved: `playerbots_travelnode_link` and `playerbots_travelnode_path` | Forgotten after the journey |
 
 What each setting does: [how far one search reaches](#how-far-one-search-reaches). They are in chapter 32 of `playerbots.conf`.
 
-> **Which walking maps?** The links that come with the module fit the ready-made maps (`make download-map`) and your own ones (`make playerbot-map`). They were made on own maps, because only those mark ground that is too steep to walk.
+> **Which walking maps?** The links that come with the module fit the ready-made maps (`make download-map`) and your own ones (`make playerbot-map`). They were made on own maps, because in dungeons only those mark ground that is too steep to walk.
 
 ## The walking map (navmesh)
 
@@ -126,7 +155,7 @@ All settings begin with `Playerbots.PathSearch.`
 | `Bot.MaxYards` | How long the way of one search can be, in yards. With many small pieces it can end sooner | 592 | 592 | None |
 | `Bot.MaxSearches` | How many searches in a row for one journey, each from where the last one ended | 40 | 40 | None |
 | `Bot.LastTryMaxNodes` | One large search, only when a bot would give up its journey | 8192 | Does not have it | **Only ours:** it finds a way in about half of the cases |
-| `TravelNode.MaxNodes` | How hard the server looks when it makes the links between the travel nodes | 1024 | 1024 | None |
+| `TravelNode.MaxNodes` | How hard the server looks when it makes the links between the travel nodes **in dungeons**. On the continents it looks as far as it needs | 1024 | 1024 | On the continents |
 | `TravelNode.MaxYards` | How long the way of one search is there | 592 | 592 | None |
 | `TravelNode.MaxSearches` | How many searches in a row for one link. So a link can be much longer than 592 yards | 40 | 40 | None |
 | `TravelNode.MaxDistance` | How far apart two nodes may be, in a straight line, in yards. 0 = no limit: about 8 times the work, for hardly any links | 2000 | 2000 | None |
@@ -134,16 +163,6 @@ All settings begin with `Playerbots.PathSearch.`
 In cmangos these numbers are in the code. Here you can change them, and with the defaults a bot on its way searches exactly as in cmangos.
 
 **How far away may a node be for a bot?** There is no limit, and so no setting. It takes the 5 nodes that are nearest to it, and the 5 nearest to its goal, as in cmangos. `TravelNode.MaxDistance` is only for making the links.
-
-**A higher number for the travel nodes?** We tried it. Bots reach the same places, so ours is 1024 as well:
-
-| `TravelNode.MaxNodes` | 1024 | 8192 |
-|---|---|---|
-| Time to make the links | 2 minutes | 16 minutes |
-| Journeys that arrive, of 6,470 | 5,245 | 5,250 |
-| Length of a link against a straight line | 1.27 times | 1.40 times |
-| Ground that only one link uses. Lower = bots follow the same trail | 78% | 58% |
-| Part of the way close to enemies | 18% | 10% |
 
 Did you change the number of `TravelNode`? Then type `.playerbots travel generatenode` and restart the server.
 
@@ -191,10 +210,11 @@ Add only a few. One node solves it for all bots, and costs nothing. With many of
 
 They are in the folder [travelnodes](https://github.com/hermensbas/mod-playerbots/tree/master/travelnodes), in the one with the date:
 
-- `worldmap.svg`: all four continents, with the ships and portals between them. On the left are all numbers of `travel stats`.
-- `dungeons/`, `raids/` and `battlegrounds/`: one picture for each of them.
+- `worldmap.webp`: a photo of the whole world, with the ships and portals between the continents. On the left are all numbers of `travel stats`.
+- `continent/`: each continent as an `.svg` that you can zoom, and a photo of it.
+- `dungeons/`, `raids/` and `battlegrounds/`: one picture for each of them, as `.svg` and as `.webp`.
 
-**Yellow** = generated, **red** = manual. **Green** = a way on foot, **orange** = a ship or a lift, **pink** = a portal or an entrance, **white, dashed** = the border of a zone.
+**White** dot = generated, **green** dot = manual. A way on foot: **yellow** line = on a road, **red** dots = a short cut over open ground, **blue** dots = over the water, **purple** dots = below the ground. **Orange** = a ship or a lift, **pink** = a portal or an entrance, **white, dashed** = the border of a zone.
 
 **To look closer:** download a file and open it in your browser. Turn the wheel of the mouse to zoom, drag the picture, and point at a dot to see its name.
 

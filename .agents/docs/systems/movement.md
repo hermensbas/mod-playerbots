@@ -9,9 +9,9 @@ This part must be perfect, and it may be complex ([design.md](../design.md)). A 
 | **Moves** | `MovementActions.cpp`: `MoveTo`, `Move`, `ReachCombatTo`, `Flee` | One walk on this map |
 | Following | `MovementActions.cpp`: `Follow`, `FollowActions.cpp` | Stay with the player |
 | **Journeys** | `MovementActionsTravel.cpp`: `JourneyTo` | The long way, over zones and continents, step by step |
-| Search | `src/bot/behaviour/movement/path/BotPathGenerator` | A path on the walking maps |
-| Travel nodes | `src/bot/behaviour/movement/travel/TravelNode` | The long way: links between fixed points, also ships, portals and flights |
-| Flying | `MovementActionsTravel.cpp`: `FlyDirect`, `src/bot/behaviour/movement/path/FlightPath` | On an own flying mount |
+| Search | `src/bot/navigation/bot/BotPathGenerator` | Real-time pathing for bots: a path on the walking maps, at the moment that a bot wants to go |
+| Travel nodes | `src/bot/navigation/travelnode/TravelNode` | The long way: links between fixed points, also ships, portals and flights |
+| Flying | `MovementActionsTravel.cpp`: `FlyDirect`, `src/bot/navigation/bot/FlightPath` | On an own flying mount |
 | Flight master, ships, lifts | `UseTaxi`, `HandleSpecialMovement`, `LeaveTransport` | Transports |
 | Mount up | `CheckMountStateAction.cpp` | On and off the mount |
 | Stuck | `UnstuckAction.cpp`, the triggers "move stuck", "move long stuck", "movement loop stuck" | The last help |
@@ -24,9 +24,13 @@ to a goal and is made of many moves. We say journey, not trip.
 - **cmangos leads.** Compare the complete function before you change one, and say in a comment what is different and
   why.
 - **The walking maps decide where a bot can walk.** No tricks around them. A missing way gets one travel node.
-- **One search for both.** `BotPathGenerator` finds the way of a bot, and it makes the links between the travel nodes
-  (`TravelNode::BuildPath`, `getPathFromPath`). Only the settings differ: `PathSearch.Bot` and `PathSearch.TravelNode`.
-  A change of its rules needs new links. The drawing: [wiki](../../../wiki/playerbots-travelnode-system.md#how-a-way-from-a-to-b-is-found).
+- **Two searches, each for its own job.** `BotPathGenerator` finds the way of a bot, all the time: a balance of speed
+  and quality. `TravelNodePathGenerator` makes the links between the travel nodes, one time: the best way, without a
+  limit (see [how a link is made](travel-nodes.md#how-a-link-is-made)).
+- **Never make one generator with parameters out of the two.** A change for one must not harm the other, and live bots
+  must not pay for a question that is not theirs. A feature of the new one that bots should have too becomes a small
+  separate part of `BotPathGenerator`, and only after its speed is measured. The reasons and the numbers:
+  [the README of the folder](../../../src/bot/navigation/README.md).
 - **The navmesh leads, the travel nodes assist.** The direct way goes first, so that each bot finds its own way. See
   [travel nodes](travel-nodes.md).
 - **A goal can hang in the air.** A path ends on the ground, and 1 of 60 creatures stands 2 to 5 yards above or below
@@ -46,7 +50,7 @@ after. A bot that cannot reach a place needs a better map or one travel node, no
 | Limit | Default | Setting | What it is |
 |---|---|---|---|
 | How hard it looks | 1024, in the last try 8192 | `PathSearch.Bot.MaxNodes`, `PathSearch.Bot.LastTryMaxNodes` | The pieces (polys) of the navmesh that it may look at. Not a distance |
-| How hard the travel nodes look | 1024 | `PathSearch.TravelNode.MaxNodes` | The same for the links between the nodes, only while they are made. 8192 makes links that go around camps, but they are longer and many share one trail |
+| How hard the travel nodes look | The whole continent, in a dungeon 1024 | None, in a dungeon `PathSearch.TravelNode.MaxNodes` | The same for the links between the nodes, only while they are made |
 | How long the way is | 592 yards | `PathSearch.Bot.MaxYards`, `PathSearch.TravelNode.MaxYards` | 148 points, one every 4 yards. The core has 74, so 296 yards |
 | How many pieces are in the way | 74 | Goes along with `MaxYards`: half of the points | Many small pieces end a way before 592 yards |
 
@@ -63,8 +67,58 @@ has many small ones. So the same 1024 reach far on a field, and not so far in a 
 | `walkableSlopeAngle`, `walkableClimb`, `walkableHeight`, `walkableRadius` | Where there is ground at all. No search finds a way over a hole: it looks at all its pieces, and costs the most |
 
 The creatures of the world walk on the same maps. The links of the travel nodes are made on them too, with a
-search of their own (`BotPathGenerator::SetTravelNodeGeneration`): after new maps they must be made again
-(`generatenode`), and with another number it makes other links. The `Bot` settings change nothing for them.
+search of their own (`TravelNodePathGenerator`, and in dungeons `BotPathGenerator::SetTravelNodeGeneration`): after new
+maps they must be made again (`generatenode`). The `Bot` settings change nothing for them.
+
+## From the plan to the step
+
+**A bot does not walk along its plan.** The plan only says where to go next (`DispatchMovement`):
+
+```text
+the plan:   A ─────────────────────────────────────────────► B     all points, over nodes or not
+                        │
+                        ▼
+the move:   the bot ──────────► a goal on the plan, 40 yards ahead (STEP_DISTANCE in TravelNode.cpp)
+                 its own search makes the way to it, and that is what players see
+```
+
+- **A change of the plan or of a link hardly shows in the game** when the goal is far ahead: on the links along the
+  roads a bot is on a road for 5% of its way with goals 150 yards ahead, 9% with 75 and 17% with 40 (calculated).
+- **How a bot turns, and how near it is to a wall,** comes from the short search of the move. A search takes the
+  shortest line, so `MoveShaper` moves each bend away from its wall and makes a curve of it. It never moves a bend into
+  water or to enemies.
+- **Different from cmangos on purpose:** there the goal is 150 yards ahead (`ReactDistance`). A bot thinks again after
+  20 yards at the latest (`WaitForReach`), so the rest of that search was for nothing. With 40 yards the most bots
+  arrived in the game, and the bots needed less time. The maintainer wants no setting for it.
+- **Never let a bot walk its saved points one after the other.** It was fast and looked good in a test, and the owner
+  said no: a bot must be able to correct its way at each step.
+- **Each move is asked for twice,** by `DispatchMovement` and then by `PointMovementGenerator` of the core. The second
+  time `BotPathGenerator::UseLastWay` gives the same result, when it is the same move within 50 ms.
+
+## What a search costs
+
+One core does all bots and players of a continent, one after the other, and nobody can interrupt a search. Measured on
+2027-01-01 with the real Detour in a program of its own, so without the questions for the height of the ground:
+
+| | Time |
+|---|---|
+| A move of up to 150 yards | 0.06 ms |
+| A move of 6 to 60 yards, on the server | 0.012 ms on a continent, 0.016 ms in a dungeon |
+| The plan of a journey, up to 40 searches | 0.6 ms |
+| `FloodPocket`: is the goal in a closed pocket? | 1.6 ms the first time, because for a normal goal it walks over 16,384 polys. Then 0.03 ms: `WorldGround` remembers it |
+
+**Tried on the same ways. Do not do it again without a new reason:**
+
+| Idea | What came out |
+|---|---|
+| Fewer, but larger searches for the plan | More journeys arrive, but with 2,048 polys it takes 1.7 times as long, with 4,096 2.9 times, with 8,192 4.6 times |
+| Walk straight on without a search when the line is free | Faster, but only because the bots walked past enemies. Without enemies and water on the line only 3 to 4% of the moves are left, and nothing is won |
+| First ask whether the goal is in a pocket, then search | Nothing is won, and ways that end right beside a pocket are lost |
+| The search of the travel nodes for live bots | 6 to 8 times as slow |
+
+**What did help:** a goal 40 yards ahead, lower prices for all ground (`PRICES_OF_MOVE`, `PRICES_OF_PLAN`, see
+[the traps](../traps.md#the-walking-map-and-detour)), `MoveShaper`, and a memory for `FloodPocket`. All numbers, old
+against new: [chapter 7](../../../src/bot/navigation/README.md#7-the-old-and-the-new-botpathgenerator).
 
 ## Prove it
 

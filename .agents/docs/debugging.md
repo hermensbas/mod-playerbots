@@ -69,6 +69,11 @@ The quickest way to the cause: a line at each `return false` of the function, wi
 - A line holds everything that it calls: the time of a value is also in the action that asks for it. Do not add them up.
 - **Compare only equal runs:** the same copy of the database, the same number of bots, the same settings, the same
   minutes after the start, nothing else on the computer. Otherwise the difference is not from your change.
+- **Two sets of data, such as old and new links:** let the same bots walk the same journeys on two servers at the same
+  time, and compare each journey with itself. Free bots choose other journeys each time: with about 1,500 of them on
+  each side a difference of 2 in 100 can still be chance.
+- **A test of its own is faster than a server.** Detour runs without one: a small program with the real walking maps and
+  our own classes compares two searches on thousands of ways in seconds. The server then only has to confirm it.
 - `Mean` in `server info` is what players feel. The fullest continent decides it, not the sum of all bots.
 
 ## After a crash

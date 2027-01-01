@@ -47,6 +47,7 @@ always, and everybody uses `PlayerbotAI`):
 | `bot/instance/` | What a dungeon, a raid or a battleground adds. Do not change the dungeons and raids without the word of the maintainer |
 | `bot/class/<class>/` | The fights of one class, with a strategy for each spec |
 | `bot/behaviour/` | What every bot can do, see below |
+| `bot/navigation/` | Finds the way ([README](../../src/bot/navigation/README.md)). `bot/`: the fast search of a bot, and its way through the air. `travelnode/`: the travel nodes, and the slow and exact search that makes the ways between them. Directly in it: what both use |
 | `bot/base/` | The machine that chooses, see below. It knows nothing about the game |
 | `repository/` | The database of the module. New SQL belongs here; some managers still have their own |
 | `config/` | Reads all settings, at the start and on a reload |
@@ -68,7 +69,7 @@ You add, move or remove a folder? Change the tree in [overview.md](../../overvie
 | | |
 |---|---|
 | Directly in it | What belongs to no single topic: `GenericTriggers`, `NonCombatStrategy`, and what a bot does with the packets of the server |
-| `movement/` | How a bot gets somewhere, never why. `path/`: walking and flying, `travel/`: travel nodes and places, `follow/`. See [movement](systems/movement.md) and [travel nodes](systems/travel-nodes.md) |
+| `movement/` | How a bot gets somewhere, never why. `path/`: what it does on its way, `travel/`: places and transports, `follow/`. See [movement](systems/movement.md) and [travel nodes](systems/travel-nodes.md) |
 | `combat/` | Choosing an enemy and fighting it: `target/`, `attack/`, `spell/`, `survival/`, `pet/`, `pvp/`. See [combat](systems/combat.md) |
 | `item/` | `inventory/` with what an item is worth, `equipment/`, `loot/`, and `trade/` with the auction house (`AhBot`) |
 | `activity/` | What a bot does with its day: `rpg/`, `quest/`, `profession/`. See [rpg](systems/rpg.md) |
@@ -89,7 +90,7 @@ their class (`DKActions.cpp`).
 | `wiki/` | The manual, for players, owners of a server and advanced users |
 | `add-ons/multibot/` | An add-on for the game client with buttons for the commands, see [multibot](systems/multibot.md) |
 | `Makefile`, `Makefile.env` | Install, start and update a server |
-| `tools/` | Maps from a game client, missing travel nodes from a log, the pictures in `travelnodes/`, and the check of the add-on |
+| `tools/` | Maps and roads from a game client, missing travel nodes from a log, the pictures in `travelnodes/`, and the check of the add-on |
 | `apps/codestyle/` | The check of the code style |
 
 ## Where does my code go?
@@ -99,7 +100,7 @@ their class (`DKActions.cpp`).
 | A better rotation, one spell | `src/bot/class/<class>/`, never in the folders that all classes share |
 | Something that every class needs | The folder of its topic in `src/bot/behaviour/`, such as `combat/`, as an action, a trigger or a value |
 | Another thing that bots do in the world | An activity or a stop with a weight in `src/bot/behaviour/activity/rpg/` |
-| A better way to get somewhere | `src/bot/behaviour/movement/`. Never in the RPG or in a class |
+| A better way to get somewhere | The search itself: `src/bot/navigation/`. What a bot does with it: `src/bot/behaviour/movement/`. Never in the RPG or in a class |
 | An answer that several parts need | A value. When it is the same for all bots: a manager |
 | Work with groups, guilds, mail or the auction house | An action that runs in the world thread, see [core](systems/core.md) |
 | A new setting | `conf/playerbots.conf.dist` and `PlayerbotAIConfig`, only when an owner of a server really wants to change it |

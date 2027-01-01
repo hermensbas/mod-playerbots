@@ -56,6 +56,22 @@ mistake. Found a new one? One line, with what is true.
 | A recipe has the effect `SPELL_EFFECT_CREATE_ITEM` | 73 gem cuts and 10 cards have `SPELL_EFFECT_CREATE_ITEM_2`. Ask `ItemSourceMgr::MakesItem` |
 | A trainer spell is only a spell | One of them can take a free place for a profession of a player. A player chooses that (`PlayerbotFactory::HasGivenProfessions`) |
 
+## The walking map and Detour
+
+| You think | True is |
+|---|---|
+| A search finds the way, or says that there is none | It gives up after `MaxNodes` polys, and returns a part of the way to the place nearest to the goal. That is often a dead end. Look for `DT_PARTIAL_RESULT` and `DT_OUT_OF_NODES` |
+| `MaxNodes` can be as high as you want | 65,535 is the most that Detour takes. In Kalimdor 1 of 5 ways between travel nodes needs more: `GroundNet` has no limit |
+| A higher `MaxNodes` only costs memory | The time goes up faster than the number of polys ([numbers](systems/movement.md#what-a-search-costs)) |
+| The prices of the ground only choose the way | They also decide the speed. Detour counts the rest of the way with a price of 1 for a yard. When normal ground costs 2, it looks in all directions. All prices times 0.5 pull it to the goal: 43% fewer polys, and ways that are 1% dearer |
+| A high price keeps a bot off a mountain | It climbs when the way around is dearer still. Forbid what nobody can walk |
+| The line to the goal is free, so the way is good | `raycast` only knows walls. It goes through water, and past enemies: look at the area of each poly on the line |
+| Twice as many points make a nicer way | A point on a straight line brings nothing. It costs memory, and a question for the height of the ground |
+| The points of a way may be as far apart as I want | Above 11.2 yards (`TravelPath::MAX_HOP_SQ`) it counts as a gap: a bot ends its step there, and the loader cuts the ends off. Nothing looks wrong, the bots only search more often |
+| Of two links the shorter one is better | A straight way on a road lost against one through the grass. Compare the price, not the yards (`LinkNet`) |
+| A texture with "road" in its name is a road | In Northrend `bonewastesroad` is normal ground. Look at it on a picture |
+| Who shares the map may share the search | `BotPathGenerator` has one search object for each map. Two threads in it break it: give each thread its own one, as `TravelNodeWays::SearchAll` does |
+
 ## Searching and measuring
 
 | You think | True is |
@@ -65,6 +81,10 @@ mistake. Found a new one? One line, with what is true.
 | No hits, so it does not exist | Search without case, and by another name: `[New RPG]`, `[New rpg]` and `[NEW RPG]` are all in the log |
 | Nothing in the code uses this action, so it can go | Look for the name in every way: inside `TwoTriggers`, in a variable (`std::string method = "reset"`), with something behind it (`"reach party member to buff::"`), and in cmangos. A list of 270 unused names had 19 that were in use. A player also reaches each action with `do <action>`, and each trigger and action in an own list (`cs`) |
 | The number is lower, so my change helped | Only between two equal runs ([what costs time](debugging.md#what-costs-time)) |
+| My ways became longer, so they are worse | The new search may arrive on harder journeys too. Compare only the journeys that arrive with both: 5% longer became 0.2% |
+| The time of this run is the time of my code | Something else ran too. Start the old and the new one at the same moment, with the same number of threads |
+| All numbers are good, so the way is good | A table only shows its columns. A picture showed a bot that swam to stay away from a wall: there was no column for water |
+| The old result is still in that file | My own test wrote over it, because its name was the same as one of the input. Give each run a name of its own |
 | The test passes, so my rule works | Test without the rule too, for example with `co -avoid aoe`. Only the difference proves it |
 | The table `character_aura` has the auras of a bot | It misses many, such as stances and the auras of a paladin. Select the bot and use `.list auras` |
 | My check found few mistakes, so it is nearly right | It only finds the kind that it looks for. A check of the height found 9 wrong travel nodes, a check of every kind 186 |
