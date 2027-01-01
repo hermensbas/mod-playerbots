@@ -24,8 +24,9 @@ In the console without the dot, in the game with it: `.playerbots rndbot stats`.
    everything.
 2. **Look inside:** `playerbots inspect <bot> <word>` with `state`, `strategy`, `action`, `target`, `tpos`,
    `position`, `movement`, `hp`, `budget` or `values`. It also works in the console, without a player near the bot.
-3. **Read its lines in `Playerbots.log`.** For a bot in the group of a player each decision is there: `T:` is a trigger,
-   `A:` an action with its result. `LogInGroupOnly = 0` writes that for all bots: only with a few of them.
+3. **Read its lines in `Playerbots.log`.** At level 6 (`server set loglevel 1 playerbots 6`, and `Appender.Playerbots`
+   must be 6 too) each decision of a bot in the group of a player is there: `T:` is a trigger, `A:` an action with its
+   result. `LogInGroupOnly = 0` writes that for all bots: only with a few of them.
 4. **Follow it in the code,** from the trigger to the action ([ai-engine](ai-engine.md)). `FAILED` or `USELESS` is no
    error: `Execute` or `isUseful` returned false. Find out which line did.
 

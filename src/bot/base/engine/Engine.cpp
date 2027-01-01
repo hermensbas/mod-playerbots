@@ -905,7 +905,8 @@ void Engine::LogAction(char const* format, ...)
     }
     else
     {
-        LOG_DEBUG("playerbots", "{} {}", bot->GetName().c_str(), buf);
+        // The bots of a few hundred players wrote 10,000 lines in a second, and that took a seventh of their time.
+        LOG_TRACE("playerbots", "{} {}", bot->GetName(), buf);
     }
 }
 

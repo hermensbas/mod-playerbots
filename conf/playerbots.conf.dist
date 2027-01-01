@@ -2816,7 +2816,8 @@ Playerbots.AllowedLogFiles = ""
 # 1 = count what happens with each quest: ".playerbots rndbot queststats", and ".playerbots rndbot questdump" for a file
 Playerbots.CollectDetailedQuestStats = 0
 
-# 1 = the log only shows the actions of bots in the group of a player. 0 = of all bots
+# 1 = the log only shows the decisions of bots in the group of a player. 0 = of all bots
+# The decisions are in the log with "Logger.playerbots=6" in worldserver.conf.
 # [DANGER] With 0 and many bots the log gets very large.
 Playerbots.LogInGroupOnly = 1
 

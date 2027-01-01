@@ -57,7 +57,13 @@ Whisper `nc +debug move` to a bot, and it tells you each step on its way. For ev
 | `[Death]`, `[Flee]` | Who killed it, and when it ran |
 | `[Guild]`, `[Craft]`, `[Fish]` | Guild, professions, fishing |
 
-Every decision of a bot in your group is there too: `T:` is a reason, `A:` an action.
+Do you want every decision of the bots in your group too? Type this in the console, and a `5` instead of the `6` when you are ready:
+
+```
+server set loglevel 1 playerbots 6
+```
+
+Then `T:` is a reason, and `A:` an action.
 
 | Behind `A:` | It means |
 |---|---|
@@ -72,11 +78,13 @@ A real error begins with `Error in`. Then it says which action, of which bot, an
 You need this in `worldserver.conf` (`make config` does it):
 
 ```ini
-Appender.Playerbots=2,5,1,Playerbots.log,w
+Appender.Playerbots=2,6,1,Playerbots.log,w
 Logger.playerbots=5,Console Playerbots
 ```
 
-Level 5 writes everything that the bots in the group of a player do. With a few players that is little. In a test with 200 players it cost about a quarter of the speed, and 60 MB of disk space a minute. Then set the `5` to `4`, or without a restart, in the console: `server set loglevel 1 playerbots 4`.
+Is there a `5` in the first line? Then the decisions do not get into the file, also with the command above.
+
+Use level 6 only for a short time. In a test with 200 players it cost about a quarter of the speed, and 60 MB of disk space a minute.
 
 ## The server crashes
 
