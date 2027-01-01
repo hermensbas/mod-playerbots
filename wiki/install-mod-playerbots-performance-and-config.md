@@ -1,6 +1,6 @@
 # 4. A fast server with bots
 
-Do this when the server runs, and only when you need it. The defaults are made for 3000 bots.
+Do this when the server runs, and only when you need it. The defaults are made for 3000 bots. We assume a processor with 8 cores (16 threads), and 32 GB of memory: our `worldserver.conf` is based on that.
 
 **Do these pages in this order:**
 
@@ -36,16 +36,11 @@ Did you do [step 3 of the database page](installation-database-and-config.md#ste
 
 ### 3. Threads
 
-`MapUpdate.Threads` in `worldserver.conf` is how many parts of the world the server works on at the same time.
-
-| Cores | `MapUpdate.Threads` |
-|---|---|
-| 4 | 3 |
-| 6 | 5 |
-| 8 | 8 |
-| 16 or more | 8 to 16 |
+`MapUpdate.Threads` in `worldserver.conf` is how many maps the server works on at the same time: **3** for 4 cores, **5** for 6 cores, and **8** for 8 cores or more. Count the real cores, not the threads of the processor.
 
 One continent always uses one thread. So more threads help with many dungeons and battlegrounds, and not with one busy continent. There only a **faster** processor helps.
+
+How the threads work, how you see whether you need more, and all other settings of the core for speed: [The settings of the core for speed](core-performance-config.md).
 
 ### 4. How many bots think
 

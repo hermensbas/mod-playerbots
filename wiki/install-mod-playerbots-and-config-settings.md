@@ -71,7 +71,7 @@ The first line lets your own bots quest by themselves. The others make bots talk
 
 All values that we use, and why, are in one short file: [conf/worldserver.conf](../conf/worldserver.conf). Change the same lines in your `worldserver.conf`. The last two are not in it yet: add them at the end.
 
-- **Bots need:** `Quests.IgnoreAutoAccept`, `PreloadAllNonInstancedMapGrids`, and the block for speed. Your number for `MapUpdate.Threads` is on [page 4](install-mod-playerbots-performance-and-config.md).
+- **Bots need:** `Quests.IgnoreAutoAccept`, `PreloadAllNonInstancedMapGrids`, and the block for speed. Fewer than 8 cores? Then look up [your number for `MapUpdate.Threads`](core-performance-config.md#which-number).
 - **Taste:** all the others, for example PvP (`GameType`), money at the start, fast mail, and how a game master begins.
 - **`Respawn.DynamicRateCreature`:** in a zone with more players than this number, creatures come back faster, and bots count. With 2, it is very fast where many bots are. 1 = off.
 

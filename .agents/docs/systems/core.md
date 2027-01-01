@@ -35,7 +35,8 @@ item there), or react to the packet with a trigger.
 
 - **Network threads** only take packets from the sockets and put them in a queue.
 - **One world thread** runs everything that is not a map.
-- **A pool of map threads** (`MapUpdate.Threads`: 1 in the core, 8 in ours). There is no thread for each map. Each map
+- **A pool of map threads** (`MapUpdate.Threads`: 1 in the core, 8 in ours; for owners:
+  [core-performance-config.md](../../../wiki/core-performance-config.md)). There is no thread for each map. Each map
   is a job, and a free thread takes the next job (`MapUpdater`).
   - One continent is **one** job, with all its zones. Each dungeon, raid and battleground is a job of its own, for each
     copy.
