@@ -63,6 +63,12 @@ void AutoMaintenanceOnLevelupAction::AutoPickTalents()
     bool const choosesNewBuild = !botAI->HasGameClientMaster() && factory.ChoosesNewBuildAfterLeveling();
     factory.InitPetTalents();  // first: the new talents of a hunter load its pet again, and that takes a moment
     factory.InitTalentsTree(!choosesNewBuild, true, isRandomBot);
+    // Without Titan's Grip for a moment, the second weapon of a warrior went into its bags.
+    if (isRandomBot && bot->getClass() == CLASS_WARRIOR)
+    {
+        botAI->DoSpecificAction("equip upgrades packet action", Event(), true);
+    }
+
     // Without the cheat the bot buys the glyphs that it misses (GlyphHelpers).
     if (isRandomBot && botAI->HasCheat(BotCheatMask::glyph))
     {
@@ -229,7 +235,11 @@ void AutoMaintenanceOnLevelupAction::AutoUpgradeEquip()
 
     PlayerbotFactory factory(bot, bot->GetLevel());
 
-    factory.CleanupConsumables();
+    // Not what a player gave it.
+    if (!botAI->HasGameClientMaster())
+    {
+        factory.CleanupConsumables();
+    }
 
     factory.InitAmmo();
     factory.InitReagents();

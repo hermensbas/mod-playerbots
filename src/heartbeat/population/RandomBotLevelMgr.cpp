@@ -645,7 +645,8 @@ void RandomBotLevelMgr::ProcessFactionDistribution(TeamId team, uint32 totalBots
 // The bots that the table is about.
 bool RandomBotLevelMgr::CountsForBrackets(Player* player) const
 {
-    if (!player || !player->IsInWorld() || !sRandomPlayerbotMgr.IsRandomBot(player))
+    // A person can play on the character of a random bot.
+    if (!player || !player->IsInWorld() || !sRandomPlayerbotMgr.IsRandomBot(player) || !GET_PLAYERBOT_AI(player))
     {
         return false;
     }
@@ -904,7 +905,7 @@ bool RandomBotLevelMgr::ProcessPendingLevelReset()
         // Defensive: never resolve a queue entry to anything but a random bot. Real players must
         // never end up in this queue (see GetOrFlagPlayerBracket), but guard here too in case a
         // player's bot status changes between enqueue and processing.
-        if (!sRandomPlayerbotMgr.IsRandomBot(bot))
+        if (!sRandomPlayerbotMgr.IsRandomBot(bot) || !GET_PLAYERBOT_AI(bot))
         {
             it = _pendingLevelResets.erase(it);
             continue;

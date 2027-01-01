@@ -30,6 +30,7 @@
 #include "World.h"
 #include "WorldThread.h"
 #include <algorithm>
+#include <utility>
 #include <optional>
 
 void RandomPlayerbotFactory::LoadLocalizedNameColumns()
@@ -696,13 +697,26 @@ std::vector<uint32> RandomPlayerbotFactory::FindBotAccounts()
     return accounts;
 }
 
+/// Only at the start, as the settings say: it stops the server, and after a reload bots and players are in the world.
+static bool DeletesAllBots()
+{
+    static bool wasCalled = false;
+    bool const isStart = !std::exchange(wasCalled, true);
+    if (sPlayerbotAIConfig.DeleteRandomBotAccounts && !isStart)
+    {
+        LOG_INFO("playerbots", "Playerbots.DeleteRandomBotAccounts counts at the next start of the server");
+    }
+
+    return sPlayerbotAIConfig.DeleteRandomBotAccounts && isStart;
+}
+
 void RandomPlayerbotFactory::CreateRandomBots()
 {
     constexpr uint32 CHARACTERS_PER_ACCOUNT = 10;
 
     /* multi-thread here is meaningless? since the async db operations */
 
-    if (sPlayerbotAIConfig.DeleteRandomBotAccounts)
+    if (DeletesAllBots())
     {
         // Collect bot account ids from the login database so the cleanup below
         // never needs a cross-database subquery (the login database may live on

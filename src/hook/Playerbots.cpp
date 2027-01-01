@@ -19,6 +19,7 @@
 #include "BuiltInConfig.h"
 #include "DBUpdater.h"
 #include "DatabaseEnv.h"
+#include "Formulas.h"
 #include "PlayerbotsDatabase.h"
 #include <mysqld_error.h>
 #include "AllMapScript.h"
@@ -378,6 +379,13 @@ public:
         {
             ++botAI->progressKills;
             sBotEventCounter.Add(player, BotEvent::CREATURE_KILLED);
+            // At the highest level there is no experience, which sets this to 0 for the others (XpGainAction).
+            bool const isGrey = killed->GetLevel() <= Acore::XP::GetGrayLevel(player->GetLevel());
+            if (!isGrey && (player->GetLevel() >= sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL) ||
+                            player->HasPlayerFlag(PLAYER_FLAGS_NO_XP_GAIN)))
+            {
+                botAI->GetAiObjectContext()->GetValue<uint32>("death count")->Set(0);
+            }
         }
     }
 

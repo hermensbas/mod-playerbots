@@ -934,6 +934,7 @@ bool RandomPlayerbotMgr::IsFree(CharacterInfo const& character)
 {
     return !currentBots.contains(character.guid) && !GetEventValue(character.guid, "add") &&
            !GetEventValue(character.guid, "login error") && !GetPlayerBot(character.guid) &&
+           !ObjectAccessor::FindConnectedPlayer(ObjectGuid::Create<HighGuid::Player>(character.guid)) &&
            (!sPlayerbotAIConfig.DisableDeathKnightLogin || character.rClass != CLASS_DEATH_KNIGHT);
 }
 

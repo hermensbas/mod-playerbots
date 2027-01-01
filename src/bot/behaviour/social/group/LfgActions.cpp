@@ -6,6 +6,7 @@
 
 #include "LfgActions.h"
 #include "AiFactory.h"
+#include "Containers.h"
 #include "ItemVisitors.h"
 #include "LFGMgr.h"
 #include "ObjectAccessor.h"
@@ -14,6 +15,7 @@
 #include "RandomPlayerbotMgr.h"
 #include "World.h"
 #include "WorldPacket.h"
+#include <algorithm>
 
 using namespace lfg;
 
@@ -146,6 +148,35 @@ uint32 LfgJoinAction::GetRoles()
     return PLAYER_ROLE_DAMAGE;
 }
 
+/// The dungeon finder takes one random dungeon, or some that have a name, but not both. So when players wait for both,
+/// a bot joins for one of them by chance.
+static void KeepOneKind(LfgDungeonSet& dungeons)
+{
+    std::vector<uint32> randoms;
+    for (uint32 const id : dungeons)
+    {
+        LFGDungeonEntry const* dungeon = sLFGDungeonStore.LookupEntry(id);
+        if (dungeon && dungeon->TypeID == LFG_TYPE_RANDOM)
+        {
+            randoms.push_back(id);
+        }
+    }
+
+    if (randoms.empty() || dungeons.size() == 1)
+    {
+        return;
+    }
+
+    bool const hasOthers = randoms.size() < dungeons.size();
+    if (hasOthers && urand(0, 1))
+    {
+        std::erase_if(dungeons, [&randoms](uint32 id) { return std::ranges::find(randoms, id) != randoms.end(); });
+        return;
+    }
+
+    dungeons = {Acore::Containers::SelectRandomContainerElement(randoms)};
+}
+
 bool LfgJoinAction::JoinLFG()
 {
     // check if already in lfg
@@ -165,7 +196,6 @@ bool LfgJoinAction::JoinLFG()
                                (bot->GetLevel() == 60 || bot->GetLevel() == 70 || bot->GetLevel() == 80));*/
 
     LfgDungeonSet list;
-    std::vector<uint32> selected;
 
     std::vector<uint32> dungeons = RandomPlayerbotMgr::instance().LfgDungeons[bot->GetTeamId()];
     if (!dungeons.size())
@@ -197,13 +227,7 @@ bool LfgJoinAction::JoinLFG()
             continue;
         }
 
-        selected.push_back(dungeon->ID);
         list.insert(dungeon->ID);
-    }
-
-    if (!selected.size())
-    {
-        return false;
     }
 
     if (list.empty())
@@ -211,6 +235,7 @@ bool LfgJoinAction::JoinLFG()
         return false;
     }
 
+    KeepOneKind(list);
     bool many = list.size() > 1;
     LFGDungeonEntry const* dungeon = sLFGDungeonStore.LookupEntry(*list.begin());
 
@@ -458,9 +483,9 @@ bool LfgJoinAction::isUseful()
         return false;
     }
 
-    if (bot->GetGroup() && bot->GetGroup()->GetLeaderGUID() != bot->GetGUID())
+    // Else a group of only bots goes into a dungeon.
+    if (bot->GetGroup())
     {
-        // botAI->ChangeStrategy("-lfg", BOT_STATE_NON_COMBAT);
         return false;
     }
 

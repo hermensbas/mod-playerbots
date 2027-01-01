@@ -314,6 +314,9 @@ bool NewRpgGuildMeetingAction::Execute(Event /*event*/)
     }
 
     info.EndTravel();
+    // It is here on purpose: that is not stuck. Else it uses its hearthstone after 15 minutes.
+    RESET_AI_VALUE(WorldPosition, "current position");
+    RESET_AI_VALUE(uint32, "progress");
     return RoamNear(data->pos, WALK_RANGE, WALK_STEP);
 }
 

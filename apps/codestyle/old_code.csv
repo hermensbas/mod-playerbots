@@ -32,7 +32,7 @@ long,BattleGroundTactics.cpp,BGTactics::selectObjective,1643
 long,BattleGroundTactics.cpp,BGTactics::selectObjectiveWp,298
 long,BotActivity.cpp,BotActivity::GetPriority,120
 long,BotCommands.cpp,PlayerbotHolder::HandlePlayerbotCommand,484
-long,BotCommands.cpp,PlayerbotHolder::ProcessBotCommand,236
+long,BotCommands.cpp,PlayerbotHolder::ProcessBotCommand,234
 long,BotPathGenerator.cpp,BotPathGenerator::BuildPointPath,128
 long,BotPathGenerator.cpp,BotPathGenerator::BuildPolyPath,350
 long,BotPathGenerator.cpp,BotPathGenerator::FindSmoothPath,190
@@ -57,7 +57,7 @@ long,EquipAction.cpp,EquipAction::EquipItem,300
 long,FollowActions.cpp,FollowAction::isUseful,103
 long,Formations.cpp,FormationValue::Load,105
 long,GenericSpellActions.cpp,TrinketAction::UseTrinket,175
-long,GoAction.cpp,GoAction::Execute,211
+long,GoAction.cpp,GoAction::Execute,209
 long,GrindTargetValue.cpp,GrindTargetValue::FindTargetForGrinding,233
 long,InventoryAction.cpp,InventoryAction::TellItems,105
 long,InventoryAction.cpp,InventoryAction::parseItems,210
@@ -68,7 +68,7 @@ long,ItemUsageValue.cpp,ItemUsageValue::Calculate,350
 long,ItemUsageValue.cpp,ItemUsageValue::IsItemUsefulForSkill,115
 long,ItemUsageValue.cpp,ItemUsageValue::QueryItemUsageForEquip,280
 long,JumpArc.cpp,JumpArc::Calculate,152
-long,LfgActions.cpp,LfgJoinAction::JoinLFG,113
+long,LfgActions.cpp,LfgJoinAction::JoinLFG,107
 long,ListSpellsAction.cpp,ListSpellsAction::GetSpellList,276
 long,LootAction.cpp,StoreLootAction::Execute,281
 long,LootObjectStack.cpp,LootObject::IsLootPossible,135
@@ -138,7 +138,7 @@ long,PlayerbotFactory.cpp,PlayerbotFactory::InitSkills,140
 long,PlayerbotFactory.cpp,PlayerbotFactory::InitTalentsByTemplate,106
 long,PlayerbotFactory.cpp,PlayerbotFactory::InitTradeSkills,180
 long,PlayerbotFactory.cpp,PlayerbotFactory::Randomize,218
-long,PlayerbotMgr.cpp,PlayerbotHolder::AddPlayerBot,117
+long,PlayerbotMgr.cpp,PlayerbotHolder::AddPlayerBot,116
 long,PlayerbotMgr.cpp,PlayerbotHolder::OnBotLogin,254
 long,PlayerbotSecurity.cpp,PlayerbotSecurity::CheckLevelFor,141
 long,PlayerbotSecurity.cpp,PlayerbotSecurity::LevelFor,212
@@ -147,7 +147,7 @@ long,PossibleTargetsValue.cpp,PossibleTargetsValue::AcceptUnit,120
 long,PvpTriggers.cpp,WsgFlagStateChanged::IsActive,104
 long,PvpValues.cpp,WsgTeamAssignmentValue::Calculate,244
 long,RandomBotCommands.cpp,RandomPlayerbotMgr::ExportQuestStatsToJson,134
-long,RandomBotCommands.cpp,RandomPlayerbotMgr::HandlePlayerbotConsoleCommand,118
+long,RandomBotCommands.cpp,RandomPlayerbotMgr::HandlePlayerbotConsoleCommand,117
 long,RandomBotCommands.cpp,RandomPlayerbotMgr::PrintQuestStats,137
 long,RandomBotCommands.cpp,RandomPlayerbotMgr::PrintStats,279
 long,RandomBotLevelMgr.cpp,RandomBotLevelMgr::GetOrFlagPlayerBracket,104
@@ -213,7 +213,7 @@ long,TravelNode.cpp,TravelPath::UpcommingSpecialMovement,109
 long,TravelNode.cpp,TravelPath::makeShortCut,120
 long,UseItemAction.cpp,UseItemAction::UseGameObject,123
 long,UseItemAction.cpp,UseItemAction::UseItem,336
-long,UseMeetingStoneAction.cpp,SummonAction::Teleport,131
+long,UseMeetingStoneAction.cpp,SummonAction::Teleport,119
 pointer cast,AccountCommands.cpp,,2
 pointer cast,BankAction.cpp,,1
 pointer cast,BattleGroundTactics.cpp,,5
