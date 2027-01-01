@@ -205,15 +205,14 @@ bool GoAction::Execute(Event event)
             botAI->TellMaster(out);
         }
 
-        MovePlace(x, y, z);
-        if (bot->IsWithinLOS(x, y, z))
+        bool const goes = bot->IsWithinLOS(x, y, z) ? MoveNear(bot->GetMapId(), x, y, z, 0)
+                                                    : MoveTo(bot->GetMapId(), x, y, z, false, false);
+        if (goes)
         {
-            return MoveNear(bot->GetMapId(), x, y, z, 0);
+            MovePlace(x, y, z);
         }
-        else
-        {
-            return MoveTo(bot->GetMapId(), x, y, z, false, false);
-        }
+
+        return goes;
     }
 
     if (param.find(",") != std::string::npos)
@@ -298,8 +297,13 @@ void GoAction::MovePlace(float x, float y, float z)
 
 bool GoAction::GoNear(float x, float y, float z)
 {
+    if (!MoveNear(bot->GetMapId(), x, y, z + 0.5f, botAI->GetRange("follow")))
+    {
+        return false;
+    }
+
     MovePlace(x, y, z);
-    return MoveNear(bot->GetMapId(), x, y, z + 0.5f, botAI->GetRange("follow"));
+    return true;
 }
 
 bool GoAction::TellUsage()
