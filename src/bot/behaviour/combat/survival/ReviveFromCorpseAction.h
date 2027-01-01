@@ -35,6 +35,16 @@ public:
     bool Execute(Event event) override;
     /// Yes when there is a body.
     bool isUseful() override;
+
+private:
+    /// A place beside the corpse where no enemy notices the bot. It counts for some seconds.
+    WorldPosition GetSafeSpot(WorldPosition const& corpsePos, float maxDistance);
+    /// Looks for that place. There is none? Then the corpse, and the bot goes to the spirit healer
+    /// (ShouldSpiritHealerValue).
+    WorldPosition SearchSafeSpot(WorldPosition const& corpsePos, float maxDistance) const;
+
+    WorldPosition _safeSpot;
+    uint32 _safeSpotTime = 0;
 };
 
 /// The ghost comes back to life at a spirit healer.

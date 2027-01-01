@@ -29,6 +29,9 @@ constexpr uint32 DEATHS_BEFORE_SPIRIT_HEALER = 3;
 // A ghost that is dead for longer than this, in seconds, teleports to the graveyard (cmangos).
 constexpr time_t MAX_GRAVEYARD_WALK_TIME = 10 * MINUTE;
 
+// A safe spot beside the corpse counts this long, in milliseconds. The search for it looks at hundreds of places.
+constexpr uint32 SAFE_SPOT_KEEP_TIME = 3 * IN_MILLISECONDS;
+
 /// Sends a bot that died too often at one place to another one.
 /// @return true when it did
 static bool GoElsewhereAfterDeaths(PlayerbotAI* botAI)
@@ -119,11 +122,23 @@ bool ReviveFromCorpseAction::Execute(Event event)
     return true;
 }
 
-/// A place beside the corpse where no enemy notices the bot. There is none? Then the corpse, and the bot goes to the
-/// spirit healer (ShouldSpiritHealerValue).
-static WorldPosition GetSafeSpot(PlayerbotAI* botAI, WorldPosition const& corpsePos, float maxDistance)
+WorldPosition FindCorpseAction::GetSafeSpot(WorldPosition const& corpsePos, float maxDistance)
 {
-    FleeManager manager(botAI->GetBot(), maxDistance, 0.0f, urand(0, 1), corpsePos);
+    // A ghost that waits for its player, or for an enemy to leave, asks ten times in a second.
+    if (_safeSpotTime && GetMSTimeDiffToNow(_safeSpotTime) < SAFE_SPOT_KEEP_TIME &&
+        _safeSpot.fDist(corpsePos) <= CORPSE_RECLAIM_RADIUS)
+    {
+        return _safeSpot;
+    }
+
+    _safeSpot = SearchSafeSpot(corpsePos, maxDistance);
+    _safeSpotTime = getMSTime();
+    return _safeSpot;
+}
+
+WorldPosition FindCorpseAction::SearchSafeSpot(WorldPosition const& corpsePos, float maxDistance) const
+{
+    FleeManager manager(bot, maxDistance, 0.0f, urand(0, 1), corpsePos);
     if (!manager.isUseful())
     {
         return corpsePos;
@@ -137,7 +152,7 @@ static WorldPosition GetSafeSpot(PlayerbotAI* botAI, WorldPosition const& corpse
         return WorldPosition(corpsePos.GetMapId(), x, y, z);
     }
 
-    botAI->GetAiObjectContext()->GetValue<bool>("manual bool", "enemies near corpse")->Set(true);
+    context->GetValue<bool>("manual bool", "enemies near corpse")->Set(true);
     return corpsePos;
 }
 
@@ -208,16 +223,23 @@ bool FindCorpseAction::Execute(Event /*event*/)
         }
     }
 
+    // A ghost on its way goes on. A safe spot would change nothing now.
+    bool const isActive = botAI->AllowActivity(ALL_ACTIVITY);
+    if (isActive && bot->isMoving())
+    {
+        return true;
+    }
+
     // If we are getting close move to a save ressurrection spot instead of just the corpse.
     if (corpseDist < sPlayerbotAIConfig.ReactDistance)
     {
-        moveToPos = moveToLeader ? leaderPos : GetSafeSpot(botAI, corpsePos, reclaimDist);
+        moveToPos = moveToLeader ? leaderPos : GetSafeSpot(corpsePos, reclaimDist);
     }
 
     // Actual mobing part.
     bool moved = false;
 
-    if (!botAI->AllowActivity(ALL_ACTIVITY))
+    if (!isActive)
     {
         uint32 delay = ServerFacade::instance().GetDistance2d(bot, corpse) /
                        bot->GetSpeed(MOVE_RUN);        // Time a bot would take to travel to it's corpse.
@@ -235,31 +257,24 @@ bool FindCorpseAction::Execute(Event /*event*/)
     }
     else
     {
-        if (bot->isMoving())
+        if (deadTime < 10 * MINUTE && AI_VALUE(uint32, "death count") < DEATHS_BEFORE_SPIRIT_HEALER &&
+            !AI_VALUE2(bool, "manual bool", "no way to corpse"))
         {
-            moved = true;
+            // The long way over the travel nodes, as in cmangos.
+            moved = JourneyTo(moveToPos) || (moveToPos != corpsePos && JourneyTo(corpsePos));
+
+            // One decision for each death. Otherwise a ghost that can walk a part of both ways goes up and down
+            // between its corpse and the graveyard.
+            if (!moved && corpseDist > reclaimDist && botAI->CanMove())
+            {
+                SET_AI_VALUE2(bool, "manual bool", "no way to corpse", true);
+            }
         }
-        else
+
+        // From cmangos: with a player as its master only by order ("revive"). It would be sick for 10 minutes.
+        if (!moved && (!botAI->HasGameClientMaster() || botAI->GetMaster() == bot))
         {
-            if (deadTime < 10 * MINUTE && AI_VALUE(uint32, "death count") < DEATHS_BEFORE_SPIRIT_HEALER &&
-                !AI_VALUE2(bool, "manual bool", "no way to corpse"))
-            {
-                // The long way over the travel nodes, as in cmangos.
-                moved = JourneyTo(moveToPos) || (moveToPos != corpsePos && JourneyTo(corpsePos));
-
-                // One decision for each death. Otherwise a ghost that can walk a part of both ways goes up and down
-                // between its corpse and the graveyard.
-                if (!moved && corpseDist > reclaimDist && botAI->CanMove())
-                {
-                    SET_AI_VALUE2(bool, "manual bool", "no way to corpse", true);
-                }
-            }
-
-            // From cmangos: with a player as its master only by order ("revive"). It would be sick for 10 minutes.
-            if (!moved && (!botAI->HasGameClientMaster() || botAI->GetMaster() == bot))
-            {
-                moved = botAI->DoSpecificAction("spirit healer", Event(), true);
-            }
+            moved = botAI->DoSpecificAction("spirit healer", Event(), true);
         }
     }
 
