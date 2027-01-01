@@ -73,6 +73,54 @@ bool IsOutranked(Unit* caster, Unit* target, SpellInfo const* spell)
     return false;
 }
 
+bool IsTooLowFor(Unit const* target, SpellInfo const* spell)
+{
+    // As Spell::prepare, AddUnitTarget and SelectSpellTargets.
+    constexpr uint32 MAX_LEVELS_BELOW = 10;
+    if (!spell->SpellLevel || spell->IsPassive() || spell->IsChanneled() ||
+        spell->HasAttribute(SPELL_ATTR2_ALLOW_LOW_LEVEL_BUFF) ||
+        target->GetLevel() + MAX_LEVELS_BELOW >= spell->GetFirstRankSpell()->SpellLevel)
+    {
+        return false;
+    }
+
+    uint32 buffMask = 0;
+    for (SpellEffectInfo const& effect : spell->GetEffects())
+    {
+        bool const isBuff = effect.Effect == SPELL_EFFECT_APPLY_AURA ||
+                            effect.Effect == SPELL_EFFECT_APPLY_AREA_AURA_PARTY ||
+                            effect.Effect == SPELL_EFFECT_APPLY_AREA_AURA_RAID;
+        if (isBuff && spell->IsPositiveEffect(effect.EffectIndex))
+        {
+            buffMask |= 1 << effect.EffectIndex;
+        }
+    }
+
+    // The core goes through the effects and refuses the spell when the target got all its buffs, but nothing else
+    // before that. Riptide heals first, so it works. One that hits the caster too, or many, finds another target.
+    uint32 effectMask = 0;
+    for (SpellEffectInfo const& effect : spell->GetEffects())
+    {
+        if (!effect.IsEffect())
+        {
+            continue;
+        }
+
+        if (!effect.TargetA.GetTarget() || effect.TargetA.GetTarget() == TARGET_UNIT_CASTER || effect.IsTargetingArea())
+        {
+            return false;
+        }
+
+        effectMask |= 1 << effect.EffectIndex;
+        if (effectMask == buffMask)
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 bool BuffBelowRefreshTarget(PlayerbotAI* botAI, Aura* aura, uint32 baseBeforeDuration)
 {
     if (!aura)

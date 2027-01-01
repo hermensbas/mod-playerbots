@@ -56,6 +56,10 @@ bool HasRequiredReagents(Player* bot, uint32 spellId);
 /// core refuses the new one then, but for an area spell it says so only after the cast.
 bool IsOutranked(Unit* caster, Unit* target, SpellInfo const* spell);
 
+/// Is the level of the target too low for this buff? The core refuses it then, but it says so only after the cast.
+/// Bestial Wrath of level 40 on a pet of level 3: the bot would try it again without an end.
+bool IsTooLowFor(Unit const* target, SpellInfo const* spell);
+
 /// From now on it may tell again that something for this buff is missing.
 void ClearMissingBuffReagentNotice(PlayerbotAI* botAI, std::string const& groupName);
 
