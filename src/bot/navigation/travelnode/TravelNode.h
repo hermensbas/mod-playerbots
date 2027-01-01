@@ -11,6 +11,7 @@
 #include "PlayerbotsDatabase.h"
 #include "TravelMgr.h"
 #include <algorithm>
+#include <map>
 #include <memory>
 #include <shared_mutex>
 #include <unordered_set>
@@ -18,6 +19,7 @@
 #include <vector>
 
 class PlayerbotAI;
+class TravelNodeWays;
 
 // THEORY
 //
@@ -923,8 +925,27 @@ public:
     /// The points of an old link, from node to node. Empty when it does not arrive.
     std::vector<WorldPosition> GetWayOfOldLink(OldLink const& link);
 
-    /// On each map with one of these nodes.
+    /// Marks the enemies on each map with one of these nodes that has no TravelNodeWays.
     void SetMobAvoidArea(std::vector<TravelNode*> const& mapNodes);
+    /// Reads the roads and the enemies of each map with one of these nodes, before the first search.
+    void PrepareWalks(std::vector<TravelNode*> const& mapNodes);
+    /// Searches the ways from these nodes of a continent to all nodes near them, on many threads.
+    void SearchWalks(uint32 mapId, std::vector<TravelNode*> const& mapNodes);
+    /// The way on foot from one node to another one. `begin`: the part that is there already.
+    std::vector<WorldPosition> FindWalk(TravelNode* from, TravelNode* to, std::vector<WorldPosition> const& begin,
+                                        Unit* bot);
+    /// Does the way between these nodes come from TravelNodeWays? It gets its shape later, when the link stays.
+    bool HasShapedWalk(TravelNode* from, TravelNode* to);
+    /// Takes the link on foot between two nodes away, in both directions.
+    static void RemoveWalk(TravelNode* first, TravelNode* second);
+    /// The entrance of a dungeon next to its exit needs no other links on foot.
+    static void RemoveWalksOfEntrance(TravelNode* entrance);
+    /// Takes the links on foot of a continent away that only lie next to others.
+    void RemoveUselessWalks(uint32 mapId);
+    /// Gives the way between two nodes the shape of a human walk, in both directions.
+    void ShapeWalk(TravelNode* from, TravelNode* to);
+    /// The same for all links that stay.
+    void ShapeWalks();
     /// Searches the ways on foot between the nodes of one map.
     void generateWalkPathMap(uint32 mapId);
     /// Searches the ways on foot for all maps at the same time.
@@ -996,9 +1017,9 @@ public:
 
 private:
     /// Begins empty.
-    TravelNodeMap() = default;
+    TravelNodeMap();
     /// Nothing to clean up.
-    ~TravelNodeMap() = default;
+    ~TravelNodeMap();
 
     /// It cannot be copied.
     TravelNodeMap(TravelNodeMap const&) = delete;
@@ -1056,6 +1077,8 @@ private:
 
     bool hasToSave = false;
     bool generating = false;
+    // By map, only while the links are made: it holds the marks on the walking maps.
+    std::map<uint32, std::unique_ptr<TravelNodeWays>> walkWays;
     bool hasToGen = false;
     bool hasToFullGen = false;
 };

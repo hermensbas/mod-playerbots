@@ -44,7 +44,7 @@ constexpr float DUNGEON_PATH_DISTANCE_X4 = 300.0f;
 constexpr float STRAIGHT_LINE_TOLERANCE = 0.5f;
 constexpr uint32 MAX_STRAIGHT_LINE_REMOVALS = 6;
 
-// The cost of the ground near creatures, and of the ground where they notice the bot (MarkNavArea). The first pair
+// The cost of the ground near creatures, and of the ground where they notice the bot (NavMarks). The first pair
 // is that of cmangos. The others are for the last try, when it runs out of nodes with the pair before it.
 constexpr std::array<std::pair<float, float>, 3> MOB_AREA_COSTS = {{{5.0f, 20.0f}, {2.0f, 5.0f}, {1.0f, 1.0f}}};
 
@@ -1483,7 +1483,7 @@ void BotPathGenerator::NormalizePath()
     }
 }
 
-// The area can be a mark of MarkNavArea, the flag stays.
+// The area can be a mark of NavMarks, the flag stays.
 bool BotPathGenerator::IsWater(dtPolyRef poly) const
 {
     uint16 flags = 0;
@@ -1559,7 +1559,7 @@ void BotPathGenerator::BuildShortcut()
 }
 // Ground and water, never lava or slime, and never steep ground (the 50 to 60 degree slopes that the map
 // generator tags), so the path keeps off steep mountainsides. poly.area == NavTerrain, so NAV_WATER is
-// also the water area index. Deep water and the areas that MarkNavArea writes cost more.
+// also the water area index. Deep water and the areas that NavMarks writes cost more.
 void BotPathGenerator::CreateFilter()
 {
     _filter.setIncludeFlags(NAV_GROUND | NAV_WATER);
@@ -1638,55 +1638,6 @@ void BotPathGenerator::RemoveStraightLinePoints()
     }
 
     _pathPoints.erase(std::remove(_pathPoints.begin(), _pathPoints.end(), removed), _pathPoints.end());
-}
-
-void BotPathGenerator::MarkNavArea(Map* map, float x, float y, float z, NavArea area, float range)
-{
-    if (!map)
-    {
-        return;
-    }
-
-    MMapData& mmapData = map->GetMapCollisionData().GetMMapData();
-    dtNavMesh* navMesh = const_cast<dtNavMesh*>(mmapData.GetNavMesh());
-    dtNavMeshQuery const* navMeshQuery = mmapData.GetNavMeshQuery();
-    if (!navMesh || !navMeshQuery)
-    {
-        return;
-    }
-
-    dtQueryFilter filter;
-    filter.setIncludeFlags(NAV_GROUND | NAV_WATER);
-    filter.setExcludeFlags(NAV_MAGMA | NAV_SLIME | BOT_NAV_GROUND_STEEP);
-
-    float const point[VERTEX_SIZE] = {y, z, x};
-    float const extents[VERTEX_SIZE] = {5.0f, 5.0f, 5.0f};
-    float closestPoint[VERTEX_SIZE] = {0.0f, 0.0f, 0.0f};
-
-    dtPolyRef startRef = INVALID_POLYREF;
-    if (dtStatusFailed(navMeshQuery->findNearestPoly(point, extents, &filter, &startRef, closestPoint)) ||
-        startRef == INVALID_POLYREF)
-    {
-        return;
-    }
-
-    static int const MAX_MARK_POLYS = 2560;
-    dtPolyRef polys[MAX_MARK_POLYS];
-    dtPolyRef parents[MAX_MARK_POLYS];
-    int polyCount = 0;
-    navMeshQuery->findPolysAroundCircle(startRef, closestPoint, range, &filter, polys, parents, nullptr, &polyCount,
-                                        MAX_MARK_POLYS);
-
-    // Only raise the area: never replace a higher mark, and never touch lava or slime.
-    for (int i = 0; i < polyCount; ++i)
-    {
-        uint8 currentArea = 0;
-        if (dtStatusSucceed(navMesh->getPolyArea(polys[i], &currentArea)) && currentArea != NAV_MAGMA &&
-            currentArea != NAV_SLIME && currentArea < area)
-        {
-            navMesh->setPolyArea(polys[i], area);
-        }
-    }
 }
 
 void BotPathGenerator::RaiseToHill(WorldObject const* source, float x, float y, float& z)

@@ -2579,10 +2579,10 @@ Playerbots.PathSearch.Bot.MaxYards = 592
 Playerbots.PathSearch.Bot.MaxSearches = 40
 
 #--- The ways between the travel nodes -------------------------------------------------------------------------------
-# How many pieces a search looks at while the server makes them. After a change of one of these four:
-# ".playerbots travel generatenode" and a restart. That start takes about 2 minutes longer with 1024, and 16 with 8192.
-# Bots reach the same places with both. With 1024 the ways are short and spread over the zone. With 8192 they go around
-# camps of enemies: half as much of the way is close to them, but it is longer, and many bots follow the same trail
+# On the four continents the server makes these ways with a search of its own: it looks at the whole continent, and
+# knows the roads. So the first three only count in dungeons, and where a bot has to swim. After a change of one of
+# these four: ".playerbots travel generatenode" and a restart.
+# How many pieces a search looks at while the server makes the ways
 # cmangos: 1024
 Playerbots.PathSearch.TravelNode.MaxNodes = 1024
 # The longest way of one search here, in yards, from 296 to 1184

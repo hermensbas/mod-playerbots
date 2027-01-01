@@ -15,6 +15,7 @@
 #include "GameTime.h"
 #include "GridTerrainLoader.h"
 #include "Group.h"
+#include "LinkNet.h"
 #include "MapMgr.h"
 #include "MMapMgr.h"
 #include "NewRpgHelpers.h"
@@ -27,6 +28,7 @@
 #include "SpellMgr.h"
 #include "Transport.h"
 #include "TransportMgr.h"
+#include "TravelNodeWays.h"
 #include "WithinAreaTrigger.h"
 #include "World.h"
 #include <array>
@@ -42,6 +44,7 @@
 #include <regex>
 #include <set>
 #include <span>
+#include <thread>
 #include <unordered_set>
 
 namespace
@@ -1184,7 +1187,7 @@ TravelNodePath* TravelNode::BuildPath(TravelNode* endNode, Unit* bot, bool postP
 
     WorldPosition* endPos = endNode->getPosition();  // Build the path to the end Node.
 
-    path = endPos->getPathFromPath(path, bot);  // Pathfind from the existing path to the end Node.
+    path = TravelNodeMap::instance().FindWalk(this, endNode, path, bot);
 
     bool canPath = endPos->isPathTo(path);  // Check if we reached our destination.
 
@@ -1268,7 +1271,7 @@ TravelNodePath* TravelNode::BuildPath(TravelNode* endNode, Unit* bot, bool postP
     }
 
     returnNodePath->setComplete(canPath);
-    if (canPath)
+    if (canPath && !TravelNodeMap::instance().HasShapedWalk(this, endNode))
     {
         KeepOffEdges(path);
     }
@@ -2825,13 +2828,18 @@ void TravelNodeMap::LinkNewNodes()
 
     generating = true;
     LoadMaps(newNodes);
-    SetMobAvoidArea(newNodes);
+    PrepareWalks(newNodes);
+    for (auto const& [mapId, ways] : walkWays)
+    {
+        SearchWalks(mapId, newNodes);
+    }
 
     std::vector<NodeLink> links;
     for (TravelNode* node : newNodes)
     {
         for (TravelNode* other : LinkToNearNodes(node, nullptr))
         {
+            ShapeWalk(node, other);
             for (auto const& [from, to] : {NodeLink(node, other), NodeLink(other, node)})
             {
                 if (from->hasLinkTo(to))
@@ -2851,6 +2859,7 @@ void TravelNodeMap::LinkNewNodes()
         }
     }
 
+    walkWays.clear();
     generating = false;
 
     SaveLinks(links, PlayerbotsDatabase.BeginTransaction());
@@ -3245,6 +3254,10 @@ bool TravelNodeMap::SaveNodeChanges()
     removedIds.clear();
     return true;
 }
+
+// Here, because the header does not know TravelNodeWays.
+TravelNodeMap::TravelNodeMap() = default;
+TravelNodeMap::~TravelNodeMap() = default;
 
 std::vector<TravelNode*> TravelNodeMap::getNodes(WorldPosition pos, float range, uint32 transportEntry)
 {
@@ -4857,44 +4870,22 @@ void TravelNodeMap::generateNodes()
 
 // Port of cmangos TravelMgr::SetMobAvoidArea. Marks the navmesh around every creature spawn that is
 // hostile to both factions, on the maps that have travel nodes, so the generated walk paths keep
-// clear of mob camps. Proximity 50y and aggro 20y are the cmangos values.
+// clear of mob camps. Proximity 50y and aggro 20y are the cmangos values. The continents have TravelNodeWays.
 void TravelNodeMap::SetMobAvoidArea(std::vector<TravelNode*> const& mapNodes)
 {
-    FactionTemplateEntry const* humanFaction = sFactionTemplateStore.LookupEntry(1);
-    FactionTemplateEntry const* orcFaction = sFactionTemplateStore.LookupEntry(2);
-    if (!humanFaction || !orcFaction)
-    {
-        return;
-    }
-
     std::unordered_set<uint32> nodeMaps;
     for (TravelNode* node : mapNodes)
     {
-        nodeMaps.insert(node->GetMapId());
+        if (!walkWays.contains(node->GetMapId()))
+        {
+            nodeMaps.insert(node->GetMapId());
+        }
     }
 
     uint32 marked = 0;
     for (auto const& [spawnId, creatureData] : sObjectMgr->GetAllCreatureData())
     {
-        if (!nodeMaps.count(creatureData.mapid))
-        {
-            continue;
-        }
-
-        CreatureTemplate const* creatureTemplate = sObjectMgr->GetCreatureTemplate(creatureData.id);
-        if (!creatureTemplate || creatureTemplate->npcflag)
-        {
-            continue;
-        }
-
-        FactionTemplateEntry const* factionEntry = sFactionTemplateStore.LookupEntry(creatureTemplate->faction);
-        if (!factionEntry)
-        {
-            continue;
-        }
-
-        if (Unit::GetFactionReactionTo(humanFaction, factionEntry) >= REP_NEUTRAL ||
-            Unit::GetFactionReactionTo(orcFaction, factionEntry) >= REP_NEUTRAL)
+        if (!nodeMaps.contains(creatureData.mapid) || !TravelNodeWays::IsEnemyOfAll(creatureData))
         {
             continue;
         }
@@ -4908,18 +4899,240 @@ void TravelNodeMap::SetMobAvoidArea(std::vector<TravelNode*> const& mapNodes)
         // The navmesh tile under the spawn must be loaded before it can be marked.
         map->EnsureGridCreated(Acore::ComputeGridCoord(creatureData.posX, creatureData.posY));
 
-        BotPathGenerator::MarkNavArea(map, creatureData.posX, creatureData.posY, creatureData.posZ,
-                                      NAV_AREA_MOB_PROXIMITY, 50.0f);
-        BotPathGenerator::MarkNavArea(map, creatureData.posX, creatureData.posY, creatureData.posZ, NAV_AREA_MOB_AGGRO,
-                                      20.0f);
+        NavMarks::Mark(map, creatureData.posX, creatureData.posY, creatureData.posZ, NAV_AREA_MOB_PROXIMITY, 50.0f);
+        NavMarks::Mark(map, creatureData.posX, creatureData.posY, creatureData.posZ, NAV_AREA_MOB_AGGRO, 20.0f);
         ++marked;
     }
 
     LOG_INFO("playerbots", ">> Marked mob avoidance areas around {} hostile spawns.", marked);
 }
 
+namespace
+{
+/// Is there a link on foot between these two, in this direction? A portal or a ride does not count.
+bool HasWalkTo(TravelNode* from, TravelNode* to)
+{
+    return from->hasLinkTo(to) && from->getPathTo(to)->getPathType() == TravelNodePathType::walk;
+}
+}  // namespace
+
+void TravelNodeMap::PrepareWalks(std::vector<TravelNode*> const& mapNodes)
+{
+    for (TravelNode* node : mapNodes)
+    {
+        uint32 const mapId = node->GetMapId();
+        if (walkWays.contains(mapId))
+        {
+            continue;
+        }
+
+        if (std::unique_ptr<TravelNodeWays> ways = TravelNodeWays::Create(mapId))
+        {
+            walkWays.emplace(mapId, std::move(ways));
+        }
+    }
+
+    SetMobAvoidArea(mapNodes);
+}
+
+std::vector<WorldPosition> TravelNodeMap::FindWalk(TravelNode* from, TravelNode* to,
+                                                   std::vector<WorldPosition> const& begin, Unit* bot)
+{
+    auto const ways = walkWays.find(from->GetMapId());
+    if (ways == walkWays.end())
+    {
+        return to->getPosition()->getPathFromPath(begin, bot);
+    }
+
+    std::vector<WorldPosition> way = ways->second->GetWay(from, to);
+    if (!way.empty())
+    {
+        return way;
+    }
+
+    // The search of the bots can do more than walk: swim from the open sea, dive, or end beside a ship. But it also
+    // climbs where no player can, and it takes long: only ask it where it can help.
+    if (!ways->second->CanHaveOtherWay(from, to))
+    {
+        return begin;
+    }
+
+    way = to->getPosition()->getPathFromPath(begin, bot);
+    return ways->second->IsTooSteep(way) ? begin : way;
+}
+
+bool TravelNodeMap::HasShapedWalk(TravelNode* from, TravelNode* to)
+{
+    auto const ways = walkWays.find(from->GetMapId());
+    return ways != walkWays.end() && ways->second->HasWay(from, to);
+}
+
+void TravelNodeMap::RemoveWalk(TravelNode* first, TravelNode* second)
+{
+    for (auto const& [from, to] : {NodeLink(first, second), NodeLink(second, first)})
+    {
+        // A portal or a ride in one of the directions stays.
+        if (HasWalkTo(from, to))
+        {
+            from->removeLinkTo(to);
+        }
+    }
+}
+
+// As in TravelNode::isUselessLink: a bot comes out of the exit, and goes on from there.
+void TravelNodeMap::RemoveWalksOfEntrance(TravelNode* entrance)
+{
+    bool hasExit = false;
+    std::vector<TravelNode*> others;
+    for (auto const& [target, path] : *entrance->getLinks())
+    {
+        if (path->getPathType() != TravelNodePathType::walk)
+        {
+            continue;
+        }
+
+        if (target->isAreaTriggerTarget())
+        {
+            hasExit = hasExit || path->getDistance() < AREA_TRIGGER_EXIT_LINK_RANGE;
+        }
+        else
+        {
+            others.push_back(target);
+        }
+    }
+
+    for (TravelNode* other : hasExit ? others : std::vector<TravelNode*>())
+    {
+        RemoveWalk(entrance, other);
+    }
+}
+
+void TravelNodeMap::RemoveUselessWalks(uint32 mapId)
+{
+    std::vector<TravelNode*> const mapNodes = getNodes(WorldPosition(mapId, 1, 1));
+    std::unordered_map<TravelNode*, std::size_t> numbers;
+    LinkNet net;
+    for (TravelNode* node : mapNodes)
+    {
+        // No journey goes on behind the entrance of a dungeon.
+        bool const isEntrance = node->getAreaTriggerId() != 0;
+        numbers[node] = net.AddNode(!isEntrance);
+        if (isEntrance)
+        {
+            RemoveWalksOfEntrance(node);
+        }
+    }
+
+    std::vector<NodeLink> links;
+    for (TravelNode* node : mapNodes)
+    {
+        for (auto const& [target, path] : *node->getLinks())
+        {
+            // Once for both directions.
+            bool const isOneWay = !HasWalkTo(target, node);
+            if (path->getPathType() == TravelNodePathType::walk && numbers.contains(target) &&
+                (node < target || isOneWay))
+            {
+                net.AddLink(numbers[node], numbers[target], walkWays.at(mapId)->GetPrice(node, target, path->GetPath()),
+                            isOneWay);
+                links.emplace_back(node, target);
+            }
+        }
+    }
+
+    std::vector<std::size_t> const useless = net.RemoveUseless();
+    for (std::size_t const number : useless)
+    {
+        RemoveWalk(links[number].first, links[number].second);
+    }
+
+    hasToSave = true;
+    LOG_INFO("playerbots", ">> Map {}: {} of {} links on foot are needed.", mapId, links.size() - useless.size(),
+             links.size());
+}
+
+void TravelNodeMap::ShapeWalk(TravelNode* from, TravelNode* to)
+{
+    if (!HasShapedWalk(from, to))
+    {
+        return;
+    }
+
+    std::vector<WorldPosition> way = walkWays.at(from->GetMapId())->GetShapedWay(from, to);
+    for (auto const& [start, end] : {NodeLink(from, to), NodeLink(to, from)})
+    {
+        if (HasWalkTo(start, end))
+        {
+            start->getPathTo(end)->setPath(way);
+            start->getPathTo(end)->calculateCost(true);
+        }
+
+        std::reverse(way.begin(), way.end());
+    }
+}
+
+void TravelNodeMap::ShapeWalks()
+{
+    std::map<uint32, std::vector<TravelNodeWays::NodePair>> pairs;
+    for (TravelNode* node : getNodes())
+    {
+        for (auto const& [target, path] : *node->getLinks())
+        {
+            // Once for both directions. A link can also go only one way.
+            if (path->getPathType() == TravelNodePathType::walk && (node < target || !HasWalkTo(target, node)))
+            {
+                pairs[node->GetMapId()].emplace_back(node, target);
+            }
+        }
+    }
+
+    uint32 count = 0;
+    for (auto const& [mapId, ways] : walkWays)
+    {
+        ways->ShapeAll(pairs[mapId], std::max<uint32>(1, std::thread::hardware_concurrency()));
+        for (auto const& [node, target] : pairs[mapId])
+        {
+            ShapeWalk(node, target);
+            ++count;
+        }
+    }
+
+    LOG_INFO("playerbots", ">> Gave {} ways the shape of a walk.", count);
+}
+
+void TravelNodeMap::SearchWalks(uint32 mapId, std::vector<TravelNode*> const& mapNodes)
+{
+    auto const ways = walkWays.find(mapId);
+    if (ways == walkWays.end())
+    {
+        return;
+    }
+
+    std::vector<TravelNodeWays::NodePair> pairs;
+    for (TravelNode* from : mapNodes)
+    {
+        if (from->GetMapId() != mapId)
+        {
+            continue;
+        }
+
+        for (TravelNode* to : getNodes(*from->getPosition(), GetGenerationLinkRange()))
+        {
+            bool const isStop = (from->isTransport() && from->isLinked()) || (to->isTransport() && to->isLinked());
+            if (from != to && to->GetMapId() == mapId && !isStop)
+            {
+                pairs.emplace_back(from, to);
+            }
+        }
+    }
+
+    // The continents are made at the same time, and no map runs yet.
+    ways->second->SearchAll(pairs, std::max<uint32>(1, std::thread::hardware_concurrency() / walkWays.size()));
+}
+
 void TravelNodeMap::generateWalkPathMap(uint32 mapId)
 {
+    SearchWalks(mapId, getNodes(WorldPosition(mapId, 1, 1)));
     for (auto& startNode : TravelNodeMap::instance().getNodes(WorldPosition(mapId, 1, 1)))
     {
         if (startNode->isLinked())
@@ -5508,7 +5721,7 @@ void TravelNodeMap::removeUselessPaths()
         // Clean up node links
         for (auto& startNode : TravelNodeMap::instance().getNodes())
         {
-            if (startNode->cropUselessLinks())
+            if (!walkWays.contains(startNode->GetMapId()) && startNode->cropUselessLinks())
             {
                 rem++;
             }
@@ -5561,8 +5774,8 @@ void TravelNodeMap::calculatePathCosts()
 // route around mob camps, then always remove the nodes and links that the new paths made useless.
 void TravelNodeMap::generatePaths(std::unordered_set<TravelNode*> const& oldNodes, std::vector<OldLink> const& oldLinks)
 {
-    LOG_INFO("playerbots", "-Applying mob avoidance areas");
-    SetMobAvoidArea(getNodes());
+    LOG_INFO("playerbots", "-Applying the marks for roads, steep ground and mobs");
+    PrepareWalks(getNodes());
 
     LOG_INFO("playerbots", "-Calculating walkable paths");
     generateWalkPaths();
@@ -5571,10 +5784,19 @@ void TravelNodeMap::generatePaths(std::unordered_set<TravelNode*> const& oldNode
     removeLowNodes(oldNodes);
 
     LOG_INFO("playerbots", "-Removing useless paths");
+    for (auto const& [mapId, ways] : walkWays)
+    {
+        RemoveUselessWalks(mapId);
+    }
+
     removeUselessPaths();
 
     LOG_INFO("playerbots", "-Restoring the old links that are still needed");
     RestoreNeededLinks(oldLinks);
+
+    LOG_INFO("playerbots", "-Shaping the paths that stay");
+    ShapeWalks();
+    walkWays.clear();
 
     LOG_INFO("playerbots", "-Calculating path costs");
     calculatePathCosts();

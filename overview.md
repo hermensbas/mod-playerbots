@@ -22,10 +22,14 @@ src/
 │  │  ├─ context/               the phone book: finds the code that belongs to the name "eat"
 │  │  └─ sense/                 eyes and ears: who is near, how far, am I behind it
 │  │
+│  ├─ navigation/               FINDS THE WAY, over the map of all ground where somebody can walk
+│  │  ├─ bot/                   for a bot, now: fast, because thousands of them ask all the time
+│  │  └─ travelnode/            for everybody, one time: slow and exact, along the roads, as a human walks
+│  │
 │  ├─ behaviour/                what EVERY bot can do
 │  │  ├─ movement/              how to get somewhere, never why
 │  │  │  ├─ follow/             follow a player, stay, guard, stand in formation
-│  │  │  ├─ path/               find a way, jump, swim, fly, flee, get unstuck
+│  │  │  ├─ path/               jump, swim, flee, get unstuck
 │  │  │  └─ travel/             long journeys: mounts, flight masters, ships, portals
 │  │  ├─ combat/                everything about a fight
 │  │  │  ├─ target/             whom to attack, whom to leave alone

@@ -11,6 +11,7 @@
 #include "DetourNavMeshQuery.h"
 #include "MapDefines.h"
 #include "MoveSplineInitArgs.h"
+#include "NavMarks.h"
 #include "PathGenerator.h"
 #include <G3D/Vector3.h>
 #include <algorithm>
@@ -19,18 +20,6 @@
 
 class Map;
 class WorldObject;
-
-// Ground of 50 to 60 degrees. The map generator gives a steep poly this flag next to NAV_GROUND. Map data
-// without the flag works too: a bot then also walks on steep ground.
-constexpr uint16 BOT_NAV_GROUND_STEEP = NAV_UNUSED1;
-
-// Detour areas that BotPathGenerator::MarkNavArea writes on walkable polys near mobs. Only the filter of
-// BotPathGenerator gives them a cost, so a bot goes around mobs; the core ignores them.
-enum NavArea : uint8
-{
-    NAV_AREA_MOB_PROXIMITY = 12,
-    NAV_AREA_MOB_AGGRO = 13
-};
 
 /// The path search for a unit that no client steers (a bot or a SelfBot): the search of the core's
 /// PathGenerator with the rules of the cmangos PathFinder. Nobody steers such a unit, so its path must be
@@ -78,11 +67,6 @@ public:
     /// the source can stand (ground or water surface). A route that is planned for another unit
     /// through a temporary source keeps the navmesh heights.
     void SetIgnoreNormalization(bool ignore) { _ignoreNormalization = ignore; }
-
-    /// Mark the walkable navmesh polys within `range` of (x, y, z) on `map` with `area`. A mark only
-    /// replaces a lower area value, so marks never get weaker.
-    /// The marks stay on the map's navmesh for the whole uptime: tiles do not unload at runtime.
-    static void MarkNavArea(Map* map, float x, float y, float z, NavArea area, float range);
 
     /// The height of a player at this place in the water.
     void SetWaterHeight(G3D::Vector3& point, float ground) const;
