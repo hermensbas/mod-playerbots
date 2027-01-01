@@ -400,7 +400,7 @@ Search with `Ctrl+W`. Every setting has an explanation above it. These change th
 | Setting | Default | What it does |
 |---|---|---|
 | `MinRandomBots`, `MaxRandomBots` | 3000 | How many bots there are, see [step 7](#7-set-the-number-of-bots) |
-| `BotActiveAlone` | 10 | How many percent of the bots are fully active while no player is near them. The others travel on, but do little. Bots in your zone are always active |
+| `BotActiveAlone` | 50 | How many percent of the bots are fully active while no player is near them. The others travel on, but do little. Bots in your zone are always active |
 | `BotActiveAloneSmartScale` | 1 | Fewer active bots when the server gets slow |
 | `LevelBrackets.Enabled` | 1 | Keeps bots of every level in the world, by the table below it |
 | `RandomBotTalk` | 0 | `1` = bots talk in the chat |
