@@ -68,7 +68,7 @@ So do you want more life far away from you? Raise `BotActiveAlone`. Is the serve
 | **How fast** | Slowly, in small steps | Within half a minute |
 | **Setting** | None, it is always on | `BotActiveAloneSmartScale` |
 
-- **Why the Normalizer?** Without it, one turn leads to more: a chain of triggers. A bot that has its turn starts a fight or a flight, and stays active until that is over. Others wake up because something attacks them. And meanwhile the next ones get their turn. So with `BotActiveAlone = 10`, 27 of 100 bots were active. The Normalizer counts them all, and gives fewer turns until 10 is really 10. In the same way 30 stays around 30, and does not become 50 because of that chain. After a start it needs up to ten minutes for that.
+- **Why the Normalizer?** Without it, one turn leads to more: a chain of triggers. A bot that has its turn starts a fight or a flight, and stays active until that is over. Meanwhile the next ones get their turn. And a paused bot woke up each time a creature attacked it. So with `BotActiveAlone = 10`, 27 of 100 bots were active. Creatures leave a paused bot alone now, and the Normalizer does the rest. It counts all active bots, and gives fewer turns until 10 is really 10. In the same way 30 stays around 30, and does not become 50 because of that chain. After a start it needs up to ten minutes for that.
 - **Why SmartScale?** A server can get slow for a while: a raid, many players in one place, a backup. Then fewer bots are active, those far away from players first. When the server is fast again, they come back by themselves.
 
 ```

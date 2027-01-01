@@ -12,8 +12,9 @@
 /// because of a chain of triggers. Not in cmangos.
 ///
 /// The chain: a bot that has its turn begins a fight, a flight or a queue, and stays active until that is over, also
-/// after its turn. Others wake up because something attacks them. And then the next ones get their turn too. With 10 in
-/// the settings, 27 of 100 were active.
+/// after its turn. Meanwhile the next ones get their turn too. And a paused bot woke up when a creature attacked it.
+/// With 10 in the settings, 27 of 100 were active. Creatures leave a paused bot alone now (BotActivity::UpdatePeace),
+/// but the rest of the chain is still there.
 ///
 /// How: once in a second it counts all active bots, whatever the reason is. Too many: it gives fewer turns. Too few: it
 /// gives more again, but never more than BotActiveAlone. In small steps, so it needs up to ten minutes after a start.
