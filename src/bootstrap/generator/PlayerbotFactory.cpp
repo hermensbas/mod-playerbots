@@ -1718,6 +1718,20 @@ void PlayerbotFactory::TakePetBack()
     }
 }
 
+bool PlayerbotFactory::KeepsPetPutAway() const
+{
+    PetStable const* stable = bot->GetPetStable();
+    PetStable::PetInfo const* pet = stable ? stable->GetUnslottedHunterPet() : nullptr;
+    if (!pet)
+    {
+        return false;
+    }
+
+    CreatureTemplate const* creature = sObjectMgr->GetCreatureTemplate(pet->CreatureId);
+    bool const canCallIt = creature && creature->IsTameable(bot->CanTameExoticPets());
+    return canCallIt || !sPlayerbotAIConfig.IsInRandomAccountList(bot->GetSession()->GetAccountId());
+}
+
 void PlayerbotFactory::InitPet()
 {
     Pet* pet = bot->GetPet();
@@ -1727,9 +1741,8 @@ void PlayerbotFactory::InitPet()
         return;
     }
 
-    // A pet that is dismissed, dead, or put away with another talent build. The hunter calls it again. A new one would
-    // delete it.
-    if (!pet && bot->GetPetStable() && bot->GetPetStable()->GetUnslottedHunterPet())
+    // A pet that is dismissed, dead, or put away with another talent build. A new one would delete it.
+    if (!pet && KeepsPetPutAway())
     {
         return;
     }

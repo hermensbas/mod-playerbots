@@ -110,6 +110,9 @@ public:
     void InitPet();
     /// The pet leaves. A bot of the server begins again, so its old one is forgotten and InitPet gives it another.
     void PutPetAway();
+    /// Is there a pet that is only put away, and that it shall keep? The hunter of a player keeps every one. A bot of
+    /// the server gets another one when it cannot call this one any more: an exotic one after other talents.
+    bool KeepsPetPutAway() const;
     /// New talents put the pet of a hunter away. This takes it out again, else InitPet makes another one.
     void TakePetBack();
     /// `destroysOld`: also makes room for it, but never in the bags of a player's own character.
