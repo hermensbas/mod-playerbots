@@ -39,10 +39,13 @@ private:
         float pushY = 0.0f;
         float pushX = 0.0f;
         RoadMap::Place const* road = nullptr;
-        // Nothing is between this point and the one before it.
-        bool isFree = true;
     };
 
+    /// The points of the finished way. Those on a straight line stay out: each one costs memory on the server, and a
+    /// bot walks the same way without them.
+    [[nodiscard]] std::vector<NavPoint> GetPoints();
+    /// Do all points between these two lie on a straight line, and is that line free?
+    [[nodiscard]] bool IsStraight(std::size_t first, std::size_t last) const;
     /// Only the corners that the way needs: a straight line must be free, and not more expensive.
     [[nodiscard]] std::vector<WayPoint> FindCorners(std::vector<WayPoint> const& way) const;
     /// Puts points on the lines between the corners.

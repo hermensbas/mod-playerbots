@@ -19,6 +19,7 @@
 #include <vector>
 
 class Map;
+class WorldGround;
 class WorldObject;
 
 /// The path search for a unit that no client steers (a bot or a SelfBot): the search of the core's
@@ -63,6 +64,8 @@ public:
     void SetLastTry();
     /// The search for the links of the travel nodes, with its own size (PathSearch.TravelNode.MaxNodes).
     void SetTravelNodeGeneration();
+    /// For the plan of a journey: it goes far, so the search goes more straight to the goal.
+    void SetPlan(bool isPlan) { _isPlan = isPlan; }
     /// Keep the heights of the navmesh in the path. By default each point moves to the height where
     /// the source can stand (ground or water surface). A route that is planned for another unit
     /// through a temporary source keeps the navmesh heights.
@@ -155,6 +158,7 @@ private:
 
     std::unordered_set<dtPolyRef> _pocket;  // the polys of the last FindPocket, empty when it found none
     bool _isLastTry = false;
+    bool _isPlan = false;
     bool _isWayFound = false;  // the search got to the end, also when the way is too long for one path
 
     // The query of a map for bots, or nullptr when it cannot be made.
@@ -166,6 +170,8 @@ private:
     };
     /// A search object with more memory, one for each map and kind of search.
     static dtNavMeshQuery const* GetNavMeshQuery(Map const* map, dtNavMesh const* navMesh, SearchKind kind);
+    /// The ground of this map that is no pocket.
+    static WorldGround& GetWorldGround(Map const* map);
     /// Searches once more with a larger search.
     void UseLargeSearch(SearchKind kind);
 
@@ -247,6 +253,8 @@ private:
     /// Is there a navmesh or ground at this place?
     [[nodiscard]] bool HaveTileOrTerrain(G3D::Vector3 const& p) const;
 
+    /// The search of Detour, with the prices of a bot.
+    dtStatus FindPolys(dtPolyRef startPoly, dtPolyRef endPoly, float const* startPoint, float const* endPoint);
     /// Searches the areas of the way.
     void BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 const& endPos);
     /// Tries a way that begins on the surface, for a unit deep under water.
@@ -257,8 +265,16 @@ private:
     void BuildPathFromOpenSea(G3D::Vector3 const& startPos, G3D::Vector3 const& endPos);
     /// Adds points for swimming to the end.
     void AppendSwimPath(G3D::Vector3 const& endPos);
+    /// The same prices, but all lower, so that the search goes more to the goal.
+    [[nodiscard]] dtQueryFilter MakeSearchFilter() const;
     /// Makes points out of the areas of the way.
     void BuildPointPath(float const* startPoint, float const* endPoint);
+    /// Takes these points as the way, and puts them on the ground. `isShaped`: they are as they should be.
+    void TakePoints(float const* points, uint32 count, bool isShaped);
+    /// Makes the points of the way, room for `maxPoints` of them. `isShaped`: they need no more work.
+    /// @return how many points there are
+    uint32 FindPoints(float const* startPoint, float const* endPoint, float* points, uint32 maxPoints, dtStatus& result,
+                      bool& isShaped);
     /// Makes a straight line.
     void BuildShortcut();
 

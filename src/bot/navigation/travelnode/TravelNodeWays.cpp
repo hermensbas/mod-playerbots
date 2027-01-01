@@ -6,12 +6,15 @@
 
 #include "TravelNodeWays.h"
 #include "DBCStores.h"
+#include "DetourCommon.h"
 #include "MMapMgr.h"
 #include "MapMgr.h"
+#include "MotionMaster.h"
 #include "ObjectMgr.h"
 #include "PlayerbotsDatabase.h"
 #include "TravelNode.h"
 #include "Unit.h"
+#include "WaypointMgr.h"
 #include "WayShaper.h"
 #include <algorithm>
 #include <atomic>
@@ -62,6 +65,39 @@ std::vector<NavPoint> LoadRoads(uint32 mapId)
     return roads;
 }
 
+/// The places where a creature can be: where it stands, or a point every few yards on the path of a patrol. Patrols
+/// walk on the roads as well, so without this the ways along the roads would meet all of them.
+std::vector<NavPoint> GetPlaces(ObjectGuid::LowType spawnId, CreatureData const& creature)
+{
+    constexpr float STEP = 10.0f;
+    std::vector<NavPoint> places = {{creature.posY, creature.posZ, creature.posX}};
+    CreatureAddon const* addon =
+        creature.movementType == WAYPOINT_MOTION_TYPE ? sObjectMgr->GetCreatureAddon(spawnId) : nullptr;
+    WaypointPath const* path = addon ? sWaypointMgr->GetPath(addon->path_id) : nullptr;
+    if (!path)
+    {
+        return places;
+    }
+
+    NavPoint last{};
+    for (std::size_t i = 0; i < path->Nodes.size(); ++i)
+    {
+        WaypointNode const& node = path->Nodes[i];
+        NavPoint const point = {node.Y, node.Z, node.X};
+        int const steps = i ? std::max(1, static_cast<int>(dtVdist(last.data(), point.data()) / STEP)) : 1;
+        for (int j = 1; j <= steps; ++j)
+        {
+            NavPoint& place = places.emplace_back();
+            dtVlerp(place.data(), i ? last.data() : point.data(), point.data(),
+                    static_cast<float>(j) / static_cast<float>(steps));
+        }
+
+        last = point;
+    }
+
+    return places;
+}
+
 /// Calls `work` with each number below `count`, on `threads` threads. `makeWork`: each thread has its own one.
 template <typename MakeWork>
 void RunOnThreads(std::size_t count, uint32 threads, MakeWork const& makeWork)
@@ -101,13 +137,14 @@ std::unique_ptr<TravelNodeWays> TravelNodeWays::Create(uint32 mapId)
     {
         if (creature.mapid == mapId && IsEnemyOfAll(creature))
         {
-            enemies.push_back({creature.posY, creature.posZ, creature.posX});
+            std::vector<NavPoint> const places = GetPlaces(spawnId, creature);
+            enemies.insert(enemies.end(), places.begin(), places.end());
         }
     }
 
     std::vector<NavPoint> const roads = LoadRoads(mapId);
-    LOG_INFO("playerbots", ">> Map {}: {} points of roads and {} enemies for the ways between travel nodes.", mapId,
-             roads.size(), enemies.size());
+    LOG_INFO("playerbots", ">> Map {}: {} points of roads and {} places of enemies for the ways between travel nodes.",
+             mapId, roads.size(), enemies.size());
     // No map runs while the links are made, and the marks go away again at the end.
     return std::make_unique<TravelNodeWays>(const_cast<dtNavMesh&>(*navMesh), roads, enemies);
 }

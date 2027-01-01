@@ -20,7 +20,7 @@ class RoadMap;
 class TravelNodeTerrain
 {
 public:
-    /// Writes the marks. `enemies`: where the creatures stand that attack everybody.
+    /// Writes the marks. `enemies`: where the creatures can be that attack everybody.
     TravelNodeTerrain(dtNavMesh& navMesh, RoadMap const& roads, std::vector<NavPoint> const& enemies);
     /// Takes them away.
     ~TravelNodeTerrain();

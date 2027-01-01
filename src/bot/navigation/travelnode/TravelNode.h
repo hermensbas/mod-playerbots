@@ -946,6 +946,8 @@ public:
     void ShapeWalk(TravelNode* from, TravelNode* to);
     /// The same for all links that stay.
     void ShapeWalks();
+    /// Says in the log what is wrong with the new ways, and how long they are against the old ones.
+    void CheckWalks(std::vector<OldLink> const& oldLinks);
     /// Searches the ways on foot between the nodes of one map.
     void generateWalkPathMap(uint32 mapId);
     /// Searches the ways on foot for all maps at the same time.

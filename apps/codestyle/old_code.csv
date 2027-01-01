@@ -33,8 +33,8 @@ long,BattleGroundTactics.cpp,BGTactics::selectObjectiveWp,298
 long,BotActivity.cpp,BotActivity::GetPriority,120
 long,BotCommands.cpp,PlayerbotHolder::HandlePlayerbotCommand,484
 long,BotCommands.cpp,PlayerbotHolder::ProcessBotCommand,234
-long,BotPathGenerator.cpp,BotPathGenerator::BuildPointPath,128
-long,BotPathGenerator.cpp,BotPathGenerator::BuildPolyPath,350
+long,BotPathGenerator.cpp,BotPathGenerator::BuildPointPath,109
+long,BotPathGenerator.cpp,BotPathGenerator::BuildPolyPath,328
 long,BotPathGenerator.cpp,BotPathGenerator::FindSmoothPath,190
 long,BudgetValues.cpp,MoneyNeededForValue::Calculate,102
 long,BuyAction.cpp,BuyAction::Execute,270
@@ -101,6 +101,9 @@ long,NewRpgGoCity.cpp,NewRpgGoCityAction::Execute,152
 long,NewRpgGuild.cpp,NewRpgStatusUpdateAction::GoForGuildOrder,149
 long,NewRpgHelpers.cpp,CleanQuestLog,155
 long,NewRpgInfo.cpp,NewRpgInfo::ToString,130
+long,OldBotPathGenerator.cpp,OldBotPathGenerator::BuildPointPath,128
+long,OldBotPathGenerator.cpp,OldBotPathGenerator::BuildPolyPath,350
+long,OldBotPathGenerator.cpp,OldBotPathGenerator::FindSmoothPath,190
 long,OutfitAction.cpp,OutfitAction::Execute,124
 long,PaladinBlessingAction.cpp,PaladinBlessingPlanner::PlanClass,127
 long,PaladinBlessingPlan.h,AssignClassGreaters,161
@@ -208,7 +211,7 @@ long,TravelNode.cpp,TravelNodeMap::generateTransportNodes,131
 long,TravelNode.cpp,TravelNodeMap::getRoute,323
 long,TravelNode.cpp,TravelNodePath::getCost,208
 long,TravelNode.cpp,TravelNodeRoute::buildPath,161
-long,TravelNode.cpp,TravelPath::ClipPath,102
+long,TravelNode.cpp,TravelPath::ClipPath,101
 long,TravelNode.cpp,TravelPath::UpcommingSpecialMovement,109
 long,TravelNode.cpp,TravelPath::makeShortCut,120
 long,UseItemAction.cpp,UseItemAction::UseGameObject,123
@@ -218,7 +221,7 @@ pointer cast,AccountCommands.cpp,,2
 pointer cast,BankAction.cpp,,1
 pointer cast,BattleGroundTactics.cpp,,5
 pointer cast,BotCommands.cpp,,1
-pointer cast,BotPathGenerator.cpp,,6
+pointer cast,BotPathGenerator.cpp,,5
 pointer cast,ChatHelper.cpp,,1
 pointer cast,EquipAction.cpp,,1
 pointer cast,Formations.cpp,,1
@@ -229,6 +232,7 @@ pointer cast,ItemUsageValue.cpp,,1
 pointer cast,MailAction.cpp,,1
 pointer cast,MovementActions.cpp,,2
 pointer cast,NearestNonBotPlayersValue.cpp,,3
+pointer cast,OldBotPathGenerator.cpp,,6
 pointer cast,PartyMemberToHeal.cpp,,2
 pointer cast,PlayerbotAI.cpp,,15
 pointer cast,PlayerbotFactory.cpp,,3

@@ -15,8 +15,10 @@
 #include "Log.h"
 #include "Map.h"
 #include "Metric.h"
+#include "MoveShaper.h"
 #include "Player.h"
 #include "Playerbots.h"
+#include "WorldGround.h"
 #include "WorldSession.h"
 #include <algorithm>
 #include <array>
@@ -47,6 +49,12 @@ constexpr uint32 MAX_STRAIGHT_LINE_REMOVALS = 6;
 // The cost of the ground near creatures, and of the ground where they notice the bot (NavMarks). The first pair
 // is that of cmangos. The others are for the last try, when it runs out of nodes with the pair before it.
 constexpr std::array<std::pair<float, float>, 3> MOB_AREA_COSTS = {{{5.0f, 20.0f}, {2.0f, 5.0f}, {1.0f, 1.0f}}};
+
+// Detour counts the rest of a way with a price of 1 for a yard. When all prices are lower, the search believes more in
+// the straight direction: it looks at fewer polys and gets farther, and the way is hardly longer. Lower for a plan,
+// because that one goes far. The links of the travel nodes want the best way: no pull.
+constexpr float PRICES_OF_MOVE = 0.7f;
+constexpr float PRICES_OF_PLAN = 0.5f;
 
 // One path does not go farther than about this. A search for a destination beyond it always runs out of nodes, and
 // the next path goes on from its end. So it keeps the full cost, or a bot walks through all creatures on a long
@@ -125,6 +133,7 @@ struct NavMeshQueries
     std::unique_ptr<dtNavMeshQuery, NavMeshQueryDeleter> normal;
     std::unique_ptr<dtNavMeshQuery, NavMeshQueryDeleter> lastTry;
     std::unique_ptr<dtNavMeshQuery, NavMeshQueryDeleter> travelNodeGeneration;
+    WorldGround worldGround;
 };
 std::unordered_map<Map const*, NavMeshQueries> navMeshQueries;
 }
@@ -314,6 +323,12 @@ dtNavMeshQuery const* BotPathGenerator::GetNavMeshQuery(Map const* map, dtNavMes
     return query.get();
 }
 
+WorldGround& BotPathGenerator::GetWorldGround(Map const* map)
+{
+    std::lock_guard<std::mutex> guard(navMeshQueriesLock);
+    return navMeshQueries[map].worldGround;
+}
+
 void BotPathGenerator::ForgetMap(Map const* map)
 {
     std::lock_guard<std::mutex> guard(navMeshQueriesLock);
@@ -329,6 +344,48 @@ void BotPathGenerator::EndTravelNodeGeneration()
     }
 }
 
+namespace
+{
+/// The last way that a bot got through the core, and for what it asked.
+struct LastWay
+{
+    ObjectGuid bot;
+    uint32 time = 0;
+    G3D::Vector3 start;
+    G3D::Vector3 goal;
+    G3D::Vector3 end;
+    PathType type = PATHFIND_BLANK;
+    Movement::PointsArray points;
+};
+// A map runs on one thread at a time, and the two questions for the same way follow directly after each other.
+thread_local LastWay lastWay;
+
+/// Gives the last way again when it is for the same move. A move is asked for two times: DispatchMovement tests it, and
+/// then the core searches it again to walk it (PointMovementGenerator).
+bool UseLastWay(ObjectGuid bot, PathGenerator& path)
+{
+    // The core stops the bot in between, so it can stand a little farther.
+    constexpr float SAME_START = 0.5f;
+    constexpr float SAME_GOAL = 0.01f;
+    constexpr uint32 MAX_AGE_MS = 50;
+    G3D::Vector3 const& start = path.GetStartPosition();
+    G3D::Vector3 const& goal = path.GetEndPosition();
+    bool const isSameGoal = (lastWay.goal - goal).length() < SAME_GOAL;
+    bool const isItsEnd = (lastWay.end - goal).length() < SAME_GOAL;
+    if (lastWay.bot != bot || GetMSTimeDiffToNow(lastWay.time) > MAX_AGE_MS || lastWay.points.size() < 2 ||
+        (lastWay.start - start).length() > SAME_START || (!isSameGoal && !isItsEnd))
+    {
+        return false;
+    }
+
+    Movement::PointsArray points = lastWay.points;
+    points.front() = start;
+    // Who asks for the end of a part of a way gets a whole way.
+    PathType const type = isSameGoal ? lastWay.type : PATHFIND_NORMAL;
+    return path.SetPath(std::move(points), lastWay.end, type);
+}
+}  // namespace
+
 bool BotPathGenerator::CalculateFor(WorldObject const* source, PathGenerator& path, bool forceDest)
 {
     Player const* player = source->ToPlayer();
@@ -341,6 +398,13 @@ bool BotPathGenerator::CalculateFor(WorldObject const* source, PathGenerator& pa
     if (!player->GetSession()->IsHeadless() && !IsSelfBot(const_cast<Player*>(player)))
     {
         return false;
+    }
+
+    bool const isUsualMove = !forceDest && !path.HasSlopeCheck() && !path.UsesStraightPath() && !path.UsesRaycast() &&
+                             path.GetPointPathLimit() >= MAX_POINT_PATH_LENGTH;
+    if (isUsualMove && UseLastWay(player->GetGUID(), path))
+    {
+        return true;
     }
 
     BotPathGenerator botPath(source);
@@ -363,6 +427,12 @@ bool BotPathGenerator::CalculateFor(WorldObject const* source, PathGenerator& pa
 
     G3D::Vector3 const actualEnd = botPath.GetActualEndPosition();
     PathType const type = botPath.GetPathType();
+    bool const isWay = !(type & (PATHFIND_NOPATH | PATHFIND_SHORTCUT | PATHFIND_NOT_USING_PATH));
+    if (isUsualMove && isWay)
+    {
+        lastWay = {player->GetGUID(), getMSTime(), start, end, actualEnd, type, botPath._pathPoints};
+    }
+
     return path.SetPath(std::move(botPath._pathPoints), actualEnd, type);
 }
 
@@ -800,7 +870,17 @@ bool BotPathGenerator::FindPocket(G3D::Vector3 const& point, size_t maxPolys)
 // Follow all links from the polys until there are no new ones (a pocket), or too many (the rest of the world).
 bool BotPathGenerator::FloodPocket(std::vector<dtPolyRef> open, size_t maxPolys)
 {
+    WorldGround& worldGround = GetWorldGround(_source->GetMap());
+    // In lava or slime the bot may go where others may not (UpdateFilter): then the answers are not the same.
+    bool const isUsualGround = _filter.getIncludeFlags() == (NAV_GROUND | NAV_WATER);
+    auto const isWorld = [&](dtPolyRef poly) { return isUsualGround && worldGround.Contains(*_navMesh, poly); };
     _pocket = std::unordered_set<dtPolyRef>(open.begin(), open.end());
+    if (std::ranges::any_of(open, isWorld))
+    {
+        _pocket.clear();
+        return false;
+    }
+
     while (!open.empty())
     {
         dtMeshTile const* tile = nullptr;
@@ -819,17 +899,27 @@ bool BotPathGenerator::FloodPocket(std::vector<dtPolyRef> open, size_t maxPolys)
             dtMeshTile const* nextTile = nullptr;
             dtPoly const* nextPoly = nullptr;
             _navMesh->getTileAndPolyByRefUnsafe(next, &nextTile, &nextPoly);
-            if (!_filter.passFilter(next, nextTile, nextPoly) || !_pocket.insert(next).second)
+            if (!_filter.passFilter(next, nextTile, nextPoly) || _pocket.contains(next))
             {
                 continue;
             }
 
-            if (_pocket.size() > maxPolys)
+            bool const isNextWorld = isWorld(next);
+            if (isNextWorld || _pocket.size() >= maxPolys)
             {
+                if (isUsualGround && (isNextWorld || maxPolys >= MAX_POCKET_POLYS))
+                {
+                    for (dtPolyRef const poly : _pocket)
+                    {
+                        worldGround.Add(*_navMesh, poly);
+                    }
+                }
+
                 _pocket.clear();
                 return false;
             }
 
+            _pocket.insert(next);
             open.push_back(next);
         }
     }
@@ -961,6 +1051,40 @@ bool BotPathGenerator::FindGroundBelow(G3D::Vector3 const& start, float minDrop,
     }
 
     return false;
+}
+
+dtStatus BotPathGenerator::FindPolys(dtPolyRef startPoly, dtPolyRef endPoly, float const* startPoint,
+                                     float const* endPoint)
+{
+    dtStatus result = DT_FAILURE;
+    // The mob areas make a path go around mobs, also when it begins or ends in such an area (as in cmangos).
+    // With their full cost a search can spend its node pool outside of them, and end on the nearest cheap poly
+    // (the hill above a cave, another level). The last try goes on with a lower cost then, and at last as on
+    // normal ground.
+    bool const canLowerCost = _isLastTry && dtVdist(startPoint, endPoint) < LOWER_COST_MAX_DISTANCE;
+    for (auto const& [proximityCost, aggroCost] : MOB_AREA_COSTS)
+    {
+        _filter.setAreaCost(NAV_AREA_MOB_PROXIMITY, proximityCost);
+        _filter.setAreaCost(NAV_AREA_MOB_AGGRO, aggroCost);
+        dtQueryFilter const searchFilter = MakeSearchFilter();
+        result = _navMeshQuery->findPath(startPoly,             // start polygon
+                                         endPoly,               // end polygon
+                                         startPoint,            // start position
+                                         endPoint,              // end position
+                                         &searchFilter,         // polygon search filter
+                                         _pathPolyRefs.data(),  // [out] path
+                                         (int*)&_polyLength,
+                                         GetPolyPathLimit());  // max number of polygons in output path
+
+        _isWayFound = !dtStatusDetail(result, DT_PARTIAL_RESULT);
+        if (_isWayFound || !canLowerCost || !dtStatusDetail(result, DT_OUT_OF_NODES))
+        {
+            break;
+        }
+    }
+    _filter.setAreaCost(NAV_AREA_MOB_PROXIMITY, MOB_AREA_COSTS[0].first);
+    _filter.setAreaCost(NAV_AREA_MOB_AGGRO, MOB_AREA_COSTS[0].second);
+    return result;
 }
 
 void BotPathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 const& endPos)
@@ -1239,32 +1363,7 @@ void BotPathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 
         }
         else
         {
-            // The mob areas make a path go around mobs, also when it begins or ends in such an area (as in cmangos).
-            // With their full cost a search can spend its node pool outside of them, and end on the nearest cheap poly
-            // (the hill above a cave, another level). The last try goes on with a lower cost then, and at last as on
-            // normal ground.
-            bool const canLowerCost = _isLastTry && (endPos - startPos).length() < LOWER_COST_MAX_DISTANCE;
-            for (auto const& [proximityCost, aggroCost] : MOB_AREA_COSTS)
-            {
-                _filter.setAreaCost(NAV_AREA_MOB_PROXIMITY, proximityCost);
-                _filter.setAreaCost(NAV_AREA_MOB_AGGRO, aggroCost);
-                dtResult = _navMeshQuery->findPath(startPoly,             // start polygon
-                                                   endPoly,               // end polygon
-                                                   startPoint,            // start position
-                                                   endPoint,              // end position
-                                                   &_filter,              // polygon search filter
-                                                   _pathPolyRefs.data(),  // [out] path
-                                                   (int*)&_polyLength,
-                                                   GetPolyPathLimit());  // max number of polygons in output path
-
-                _isWayFound = !dtStatusDetail(dtResult, DT_PARTIAL_RESULT);
-                if (_isWayFound || !canLowerCost || !dtStatusDetail(dtResult, DT_OUT_OF_NODES))
-                {
-                    break;
-                }
-            }
-            _filter.setAreaCost(NAV_AREA_MOB_PROXIMITY, MOB_AREA_COSTS[0].first);
-            _filter.setAreaCost(NAV_AREA_MOB_AGGRO, MOB_AREA_COSTS[0].second);
+            dtResult = FindPolys(startPoly, endPoly, startPoint, endPoint);
         }
 
         if (!_polyLength || dtStatusFailed(dtResult))
@@ -1317,6 +1416,65 @@ void BotPathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 
     BuildPointPath(startPoint, endPoint);
 }
 
+dtQueryFilter BotPathGenerator::MakeSearchFilter() const
+{
+    dtQueryFilter filter = _filter;
+    if (sTravelNodeMap.IsGenerating())
+    {
+        return filter;
+    }
+
+    float const part = _isPlan ? PRICES_OF_PLAN : PRICES_OF_MOVE;
+    for (int i = 0; i < DT_MAX_AREAS; ++i)
+    {
+        filter.setAreaCost(i, _filter.getAreaCost(i) * part);
+    }
+
+    return filter;
+}
+
+uint32 BotPathGenerator::FindPoints(float const* startPoint, float const* endPoint, float* points, uint32 maxPoints,
+                                    dtStatus& result, bool& isShaped)
+{
+    // The slope check looks at each small step along the ground.
+    if (!_slopeCheck)
+    {
+        std::vector<dtPolyRef> const polys(_pathPolyRefs.begin(), _pathPolyRefs.begin() + _polyLength);
+        std::vector<NavPoint> const shaped =
+            MoveShaper(*_navMesh, *_navMeshQuery, _filter).Shape(startPoint, endPoint, polys);
+        isShaped = !shaped.empty();
+        if (isShaped)
+        {
+            uint32 const count = std::min<uint32>(shaped.size(), maxPoints);
+            std::copy_n(shaped.front().data(), count * VERTEX_SIZE, points);
+            result = DT_SUCCESS;
+            return count;
+        }
+    }
+
+    // Over a jump, and with the slope check: many small steps along the ground.
+    int count = 0;
+    result = FindSmoothPath(startPoint, endPoint, _pathPolyRefs.data(), _polyLength, points, &count, maxPoints);
+    return static_cast<uint32>(count);
+}
+
+void BotPathGenerator::TakePoints(float const* points, uint32 count, bool isShaped)
+{
+    _pathPoints.clear();
+    for (uint32 i = 0; i < count; ++i)
+    {
+        float const* point = &points[i * VERTEX_SIZE];
+        _pathPoints.emplace_back(point[2], point[0], point[1]);
+    }
+
+    if (!isShaped)
+    {
+        RemoveStraightLinePoints();
+    }
+
+    NormalizePath();
+}
+
 void BotPathGenerator::BuildPointPath(float const* startPoint, float const* endPoint)
 {
     uint32 const pointPathLimit = GetPointPathLimit();
@@ -1333,6 +1491,7 @@ void BotPathGenerator::BuildPointPath(float const* startPoint, float const* endP
 
     uint32 pointCount = 0;
     dtStatus dtResult = DT_FAILURE;
+    bool isShaped = false;
     if (_useRaycast)
     {
         // _straightLine uses raycast and it currently doesn't support building a point path, only a 2-point path with
@@ -1357,13 +1516,7 @@ void BotPathGenerator::BuildPointPath(float const* startPoint, float const* endP
     }
     else
     {
-        dtResult = FindSmoothPath(startPoint,            // start position
-                                  endPoint,              // end position
-                                  _pathPolyRefs.data(),  // current path
-                                  _polyLength,           // length of current path
-                                  pathPoints,            // [out] path corner points
-                                  (int*)&pointCount,
-                                  pointPathLimit);  // maximum number of points
+        pointCount = FindPoints(startPoint, endPoint, pathPoints, pointPathLimit, dtResult, isShaped);
     }
 
     // Special case with start and end positions very close to each other
@@ -1377,15 +1530,7 @@ void BotPathGenerator::BuildPointPath(float const* startPoint, float const* endP
     {
         // The smooth path used all its points before the end of the poly path. The
         // points are a valid part of the path, so return them as a partial path, not as NOPATH.
-        _pathPoints.resize(pointCount);
-        for (uint32 i = 0; i < pointCount; ++i)
-        {
-            float const* point = &pathPoints[i * VERTEX_SIZE];
-            _pathPoints[i] = G3D::Vector3(point[2], point[0], point[1]);
-        }
-
-        RemoveStraightLinePoints();
-        NormalizePath();
+        TakePoints(pathPoints, pointCount, isShaped);
         SetActualEndPosition(_pathPoints.back());
         _type = PathType((_type & ~PATHFIND_NORMAL) | PATHFIND_INCOMPLETE);
         return;
@@ -1419,16 +1564,7 @@ void BotPathGenerator::BuildPointPath(float const* startPoint, float const* endP
         return;
     }
 
-    _pathPoints.resize(pointCount);
-    for (uint32 i = 0; i < pointCount; ++i)
-    {
-        _pathPoints[i] =
-            G3D::Vector3(pathPoints[i * VERTEX_SIZE + 2], pathPoints[i * VERTEX_SIZE], pathPoints[i * VERTEX_SIZE + 1]);
-    }
-
-    RemoveStraightLinePoints();
-
-    NormalizePath();
+    TakePoints(pathPoints, pointCount, isShaped);
 
     // first point is always our current location - we need the next one
     SetActualEndPosition(_pathPoints.back());

@@ -934,6 +934,8 @@ std::vector<WorldPosition> WorldPosition::getPathFromPath(std::vector<WorldPosit
     BotPathGenerator path(pathUnit);
     SetRoutePlanningFilter(path);
     UseLargeSearchToGenerate(path);
+    // The links of the travel nodes are no plan: bots follow them.
+    path.SetPlan(!sTravelNodeMap.IsGenerating());
     // As in getPathStepFrom: a temporary source keeps the navmesh heights.
     path.SetIgnoreNormalization(pathUnit != bot);
 

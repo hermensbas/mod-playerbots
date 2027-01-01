@@ -65,32 +65,6 @@ bool IsOnLine(NavPoint const& from, NavPoint const& to, NavPoint const& point)
     return dtVdist2D(point.data(), onLine.data()) <= MAX_SIDE && std::fabs(point[1] - onLine[1]) <= MAX_HEIGHT;
 }
 
-/// Takes the points out that lie on a straight line: each one costs memory on the server, and a bot walks the same way
-/// without them.
-std::vector<NavPoint> DropStraightPoints(std::vector<NavPoint> const& points)
-{
-    std::vector<NavPoint> kept = {points.front()};
-    std::size_t last = 0;
-    for (std::size_t i = 1; i + 1 < points.size(); ++i)
-    {
-        NavPoint const& from = points[last];
-        NavPoint const& to = points[i + 1];
-        bool const isStraight = dtVdist(from.data(), to.data()) <= WayShaper::MAX_POINT_DISTANCE &&
-                                std::all_of(points.begin() + last + 1, points.begin() + i + 1,
-                                            [&](NavPoint const& point) { return IsOnLine(from, to, point); });
-        // A way of only two points counts as one through a wall (IsPathCheating).
-        bool const isOnlyOne = kept.size() == 1 && i + 2 == points.size();
-        if (!isStraight || isOnlyOne)
-        {
-            kept.push_back(points[i]);
-            last = i;
-        }
-    }
-
-    kept.push_back(points.back());
-    return kept;
-}
-
 /// Is this a poly with a road?
 bool IsRoad(uint8 area)
 {
@@ -129,15 +103,46 @@ std::vector<NavPoint> WayShaper::Shape(std::vector<WayPoint> const& way)
         Smooth();
     }
 
-    std::vector<NavPoint> points;
+    return GetPoints();
+}
+
+std::vector<NavPoint> WayShaper::GetPoints()
+{
     for (Step& step : _steps)
     {
         SetHeight(step.place);
-        NavPoint const& point = step.place.point;
+    }
+
+    std::vector<std::size_t> kept = {0};
+    for (std::size_t i = 1; i + 1 < _steps.size(); ++i)
+    {
+        // A way of only two points counts as one through a wall (IsPathCheating).
+        bool const isOnlyOne = kept.size() == 1 && i + 2 == _steps.size();
+        if (isOnlyOne || !IsStraight(kept.back(), i + 1))
+        {
+            kept.push_back(i);
+        }
+    }
+
+    kept.push_back(_steps.size() - 1);
+    std::vector<NavPoint> points;
+    for (std::size_t const number : kept)
+    {
+        NavPoint const& point = _steps[number].place.point;
         points.push_back({point[0], point[1] + POINT_HEIGHT, point[2]});
     }
 
-    return DropStraightPoints(points);
+    return points;
+}
+
+bool WayShaper::IsStraight(std::size_t first, std::size_t last) const
+{
+    WayPoint const& from = _steps[first].place;
+    WayPoint const& to = _steps[last].place;
+    return dtVdist(from.point.data(), to.point.data()) <= MAX_POINT_DISTANCE &&
+           std::all_of(_steps.begin() + first + 1, _steps.begin() + last,
+                       [&](Step const& step) { return IsOnLine(from.point, to.point, step.place.point); }) &&
+           IsFree(from, to);
 }
 
 std::vector<WayPoint> WayShaper::FindCorners(std::vector<WayPoint> const& way) const
@@ -207,7 +212,6 @@ void WayShaper::SetSteps(std::vector<WayPoint> const& corners)
     {
         NavPoint away{};
         _steps[i].room = GetRoom(_steps[i].place, away);
-        _steps[i].isFree = i == 0 || IsFree(_steps[i - 1].place, _steps[i].place);
     }
 }
 
@@ -287,13 +291,16 @@ bool WayShaper::MoveStep(std::size_t number, float y, float x)
         return false;
     }
 
-    // With so much room around both ends nothing can be between them.
+    // With so much room around both ends nothing can be between them. Not on a stair that winds: there the next point
+    // can be right above this one, on another floor.
     constexpr float MARGIN = 0.2f;
+    constexpr float SAME_FLOOR = 1.5f;
     float const moved = std::hypot(y, x);
     auto const isLineFree = [&](std::size_t other)
     {
         WayPoint& neighbour = _steps[other].place;
-        if (step.room - moved + _steps[other].room > GetDistance(step.place, neighbour) + MARGIN)
+        if (std::fabs(step.place.point[1] - neighbour.point[1]) < SAME_FLOOR &&
+            step.room - moved + _steps[other].room > GetDistance(step.place, neighbour) + MARGIN)
         {
             return true;
         }
@@ -302,17 +309,13 @@ bool WayShaper::MoveStep(std::size_t number, float y, float x)
         SetHeight(neighbour);
         return IsFree(_steps[std::min(number, other)].place, _steps[std::max(number, other)].place);
     };
-    bool const isFree = isLineFree(number - 1);
-    bool const isNextFree = isLineFree(number + 1);
-    Step& next = _steps[number + 1];
-    if ((step.isFree && !isFree) || (next.isFree && !isNextFree))
+    // Also when a line was not free before: on a winding stair a point would slide onto another floor.
+    if (!isLineFree(number - 1) || !isLineFree(number + 1))
     {
         step.place = old;
         return false;
     }
 
-    step.isFree = isFree;
-    next.isFree = isNextFree;
     step.room = std::max(0.0f, step.room - moved);
     return true;
 }

@@ -77,6 +77,11 @@ constexpr float AREA_TRIGGER_EXIT_LINK_RANGE = 20.0f;
 // cave under a hill). The closest point on the path is chosen on the level of the bot first.
 constexpr float PATH_LEVEL_HEIGHT = 5.0f;
 
+// How far ahead on its plan a bot takes its next goal, in yards. It makes its own way to it, so with a far goal it
+// leaves the road of the plan. cmangos takes 150, but a bot thinks again after 20 yards at the latest (WaitForReach):
+// the rest of that search is for nothing. Measured with 40, 60 and 150: with 40 the most bots arrive.
+constexpr float STEP_DISTANCE = 40.0f;
+
 // ClipPath ends a part of the path where it winds: longer than CLIP_WINDING_LENGTH along the path and
 // more than CLIP_WINDING_RATIO times the straight distance (a junction, a ramp, a bend in a cave). The
 // core finds its own path to the end of each part, so a part must not leave room for another branch.
@@ -2358,8 +2363,7 @@ void TravelPath::ClipPath(Unit* mover)
         {
             endP = prevP;
         }
-        else if (p->point.sqDistance(fullPath.begin()->point) >
-                 sPlayerbotAIConfig.ReactDistance * sPlayerbotAIConfig.ReactDistance)
+        else if (p->point.sqDistance(fullPath.begin()->point) > STEP_DISTANCE * STEP_DISTANCE)
         {
             endP = p;
         }
@@ -4733,7 +4737,8 @@ void TravelNodeMap::generateZoneMeanNodes()
     LOG_INFO("playerbots", ">> Zone centre nodes for {} areas.", areaPoints.size());
 }
 
-// cmangos addManualNodes: nodes for places that generation does not find.
+// cmangos addManualNodes: nodes for places that generation does not find. The last one is ours: the crater of the
+// Searing Gorge has many quest places, and most of them could be reached from only one of the nodes around it.
 void TravelNodeMap::addManualNodes()
 {
     struct ManualNode
@@ -4745,7 +4750,7 @@ void TravelNodeMap::addManualNodes()
         char const* name;
     };
 
-    static std::array<ManualNode, 32> const manualNodes = {{
+    static std::array<ManualNode, 33> const manualNodes = {{
         {0, -10416.45f, -3832.53f, -36.92f, "c1-Sunken Temple"},
         {0, -10408.70f, -3834.29f, -44.69f, "c2-Sunken Temple"},
         {0, -10325.23f, -3865.86f, -44.45f, "c3-Sunken Temple"},
@@ -4778,6 +4783,7 @@ void TravelNodeMap::addManualNodes()
         {1, -3628.08f, 919.55f, 137.84f, "c2-Dire Maul"},
         {609, 2390.02f, -5640.91f, 377.09f, "c1-Ebon Hold"},
         {609, 2383.65f, -5645.20f, 420.77f, "c2-Ebon Hold"},
+        {0, -6620.50f, -1367.20f, 199.40f, "c1-Searing Gorge"},
     }};
 
     // Some of these are near other nodes on purpose, so only a node on the same spot counts as the same node.
@@ -5770,6 +5776,55 @@ void TravelNodeMap::calculatePathCosts()
     LOG_INFO("playerbots", ">> Calculated pathcost for {} nodes.", TravelNodeMap::instance().getNodes().size());
 }
 
+void TravelNodeMap::CheckWalks(std::vector<OldLink> const& oldLinks)
+{
+    // A few are right: over a jump, or from the open sea.
+    constexpr uint32 MAX_PER_THOUSAND = 5;
+    // Up or down by more yards than this, and steeper than 60 degrees: nobody walks there.
+    constexpr float MIN_CLIFF = 4.0f;
+    constexpr float CLIFF_SLOPE = 1.73f;
+    uint32 steps = 0;
+    uint32 longSteps = 0;
+    uint32 cliffs = 0;
+    for (TravelNode* node : getNodes())
+    {
+        for (auto const& [target, path] : *node->getLinks())
+        {
+            std::vector<WorldPosition> way =
+                path->getPathType() == TravelNodePathType::walk ? path->GetPath() : std::vector<WorldPosition>();
+            for (std::size_t i = 1; i < way.size(); ++i)
+            {
+                float const climb = std::fabs(way[i].GetPositionZ() - way[i - 1].GetPositionZ());
+                ++steps;
+                longSteps += way[i].sqDistance(way[i - 1]) > TravelPath::MAX_HOP_SQ;
+                cliffs += climb > MIN_CLIFF && climb > CLIFF_SLOPE * way[i].GetExactDist2d(&way[i - 1]);
+            }
+        }
+    }
+
+    float oldLength = 0.0f;
+    float newLength = 0.0f;
+    for (OldLink const& link : oldLinks)
+    {
+        TravelNodeRoute route = GetNodeRoute(link.from, link.to, nullptr);
+        if (!route.isEmpty())
+        {
+            oldLength += link.from->getPosition()->getPathLength(link.path.GetPath());
+            newLength += route.getTotalDistance();
+        }
+    }
+
+    LOG_INFO("playerbots",
+             ">> Check: {} steps on foot, {} too long, {} over a cliff. The ways between old neighbours: {:.0f}%.",
+             steps, longSteps, cliffs, oldLength > 0.0f ? 100.0f * newLength / oldLength : 100.0f);
+    if ((longSteps + cliffs) * 1000 > steps * MAX_PER_THOUSAND)
+    {
+        LOG_ERROR("playerbots",
+                  "A bot cannot walk too many steps of the ways between travel nodes. Look for the mistake in the "
+                  "generator, and do not use these links.");
+    }
+}
+
 // Same order as cmangos TravelNodeMap::generatePaths: mark the mob areas first so the walk paths
 // route around mob camps, then always remove the nodes and links that the new paths made useless.
 void TravelNodeMap::generatePaths(std::unordered_set<TravelNode*> const& oldNodes, std::vector<OldLink> const& oldLinks)
@@ -5797,6 +5852,7 @@ void TravelNodeMap::generatePaths(std::unordered_set<TravelNode*> const& oldNode
     LOG_INFO("playerbots", "-Shaping the paths that stay");
     ShapeWalks();
     walkWays.clear();
+    CheckWalks(oldLinks);
 
     LOG_INFO("playerbots", "-Calculating path costs");
     calculatePathCosts();
