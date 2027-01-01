@@ -186,6 +186,7 @@ void PullStrategy::OnPullEnded()
 {
     pullStartTime = 0;
     pendingToStart = false;
+    petReactState.reset();
     SetTarget(nullptr);
 }
 

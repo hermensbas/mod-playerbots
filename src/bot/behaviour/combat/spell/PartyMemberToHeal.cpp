@@ -99,7 +99,7 @@ Unit* PartyMemberToHeal::Calculate()
         {
             Player* player = ObjectAccessor::FindPlayer(focusHealTarget);
             // cmangos: not one on another map, whose thread changes it meanwhile.
-            if (!botAI->IsSafe(player) || !player->IsInWorld() || !player->IsAlive() || !player->IsInSameGroupWith(bot))
+            if (!botAI->IsSafe(player) || !player->IsInWorld() || !player->IsAlive() || !player->IsInSameRaidWith(bot))
             {
                 continue;
             }

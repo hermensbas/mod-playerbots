@@ -105,8 +105,9 @@ void FleeManager::calculatePossibleDestinations(std::vector<FleePoint*>& points)
         enemyOri.push_back(bot->GetAngle(enemy.unit));
     }
 
-    float distIncrement =
-        std::max(sPlayerbotAIConfig.FollowDistance, (maxAllowedDistance - sPlayerbotAIConfig.TooCloseDistance) / 10.0f);
+    // Never 0, or the search has no end.
+    float const distIncrement = std::max(
+        {1.0f, sPlayerbotAIConfig.FollowDistance, (maxAllowedDistance - sPlayerbotAIConfig.TooCloseDistance) / 10.0f});
     for (float dist = maxAllowedDistance; dist >= sPlayerbotAIConfig.TooCloseDistance; dist -= distIncrement)
     {
         float angleIncrement = std::max(M_PI / 20, M_PI / 4 / (1.0 + dist - sPlayerbotAIConfig.TooCloseDistance));

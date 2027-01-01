@@ -313,7 +313,7 @@ struct WarlockPetDef
 };
 
 // Static array with all relevant Warlock pets and their data
-static const WarlockPetDef pets[] = {{"imp", 688, 416},
+static const WarlockPetDef pets[] = {{"imp", 688, NPC_IMP},
                                      {"voidwalker", 697, 1860},
                                      {"succubus", 712, 1863},
                                      {"felhunter", 691, 417},
@@ -371,15 +371,10 @@ bool WrongPetTrigger::IsActive()
         return false;
     }
 
-    // Step 6: Finally, check if the bot actually knows the spell to summon the desired pet.
-    //         If so, the trigger is active (bot should summon the correct pet).
-    if (bot->HasSpell(enabledPet->spellId))
-    {
-        return true;
-    }
-
-    // Step 7: If we get here, the bot doesn't know the spell required to support the active pet strategy
-    return false;
+    // Step 6: The bot has to know the spell, and only the imp needs no soul shard. Without a shard it would summon the
+    //         imp in place of the other one, again and again.
+    bool const isImp = enabledPet->npcEntry == NPC_IMP;
+    return bot->HasSpell(enabledPet->spellId) && (isImp || AI_VALUE2(uint32, "item count", "soul shard") > 0);
 }
 
 const std::set<uint32> RainOfFireChannelCheckTrigger::RAIN_OF_FIRE_SPELL_IDS = {

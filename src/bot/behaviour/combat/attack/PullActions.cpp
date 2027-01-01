@@ -37,10 +37,11 @@ float GetPullReachDistance(Player* bot, Unit* target, PullStrategy const* strate
     return std::max(0.0f, strategy->GetRange() - combatDistance - PULL_RANGE_MARGIN);
 }
 
-/// Is the enemy near enough for the pull?
+/// Is the enemy near enough for the pull, and in sight? Else the tank stops behind a corner.
 bool IsWithinPullRange(Player* bot, Unit* target, PullStrategy const* strategy)
 {
-    return bot && target && strategy && bot->GetExactDist(target) <= strategy->GetRange();
+    return bot && target && strategy && bot->GetExactDist(target) <= strategy->GetRange() &&
+           bot->IsWithinLOSInMap(target, VMAP::ModelIgnoreFlags::M2);
 }
 }
 
@@ -316,9 +317,9 @@ bool PullEndAction::Execute(Event /*event*/)
     if (Pet* pet = bot->GetPet())
     {
         Creature* creature = pet->ToCreature();
-        if (creature)
+        if (creature && strategy->GetPetReactState())
         {
-            creature->SetReactState(strategy->GetPetReactState());
+            creature->SetReactState(*strategy->GetPetReactState());
         }
     }
 

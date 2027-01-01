@@ -64,7 +64,8 @@ bool PetIsDeadValue::Calculate()
 
     // cmangos asks the database in every turn, and the whole map waits for it. The core has the pets in memory.
     PetStable const* stable = bot->GetPetStable();
-    return stable && Pet::GetLoadPetInfo(*stable, 0, 0, false).first;
+    PetStable::PetInfo const* info = stable ? Pet::GetLoadPetInfo(*stable, 0, 0, false).first : nullptr;
+    return info && !info->Health;  // one that lives needs only a call
 }
 
 bool PetIsHappyValue::Calculate()

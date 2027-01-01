@@ -17,6 +17,7 @@
 #define PLAYERBOTS_PULLSTRATEGY_H
 
 #include "Strategy.h"
+#include <optional>
 
 class Action;
 class Multiplier;
@@ -82,9 +83,9 @@ public:
     void OnPullEnded();
 
     /// How its pet was set before the pull.
-    ReactStates GetPetReactState() const { return petReactState; }
+    std::optional<ReactStates> GetPetReactState() const { return petReactState; }
     /// Remembers how its pet was set before the pull.
-    void SetPetReactState(ReactStates reactState) { petReactState = reactState; }
+    void SetPetReactState(ReactStates reactState) { petReactState = petReactState.value_or(reactState); }
 
 private:
     /// Remembers whom to pull.
@@ -95,7 +96,7 @@ private:
     std::string const preAction;
     bool pendingToStart = false;
     time_t pullStartTime = 0;
-    ReactStates petReactState = REACT_DEFENSIVE;
+    std::optional<ReactStates> petReactState;
 };
 
 /// While the bot pulls, only the pull is important.

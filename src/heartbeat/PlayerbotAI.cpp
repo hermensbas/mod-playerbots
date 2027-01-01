@@ -2288,6 +2288,15 @@ void PlayerbotAI::ChangeEngineOnCombat()
         combatStart->Set(time(nullptr));
     }
 
+    // The formations "melee" and "queue" use the follow movement of the core, which has no end: the bot would run after
+    // its player in the fight, and its casts break off.
+    if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType() == FOLLOW_MOTION_TYPE &&
+        !HasStrategy("follow", BOT_STATE_COMBAT) && !HasStrategy("wander", BOT_STATE_COMBAT))
+    {
+        bot->StopMoving();
+        bot->GetMotionMaster()->Clear();
+    }
+
     // As in cmangos. A bot that stays all the time keeps the place of the order.
     if (HasStrategy("stay", BOT_STATE_COMBAT) && !HasStrategy("stay", BOT_STATE_NON_COMBAT))
     {

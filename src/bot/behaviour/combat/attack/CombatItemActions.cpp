@@ -109,7 +109,15 @@ bool UseCombatItemAction::Execute(Event /*event*/)
 
 bool UseExplosiveAction::isUseful()
 {
-    return !bot->InArena() && !bot->IsMounted() && GetItemId();
+    if (bot->InArena() || bot->IsMounted() || !GetItemId())
+    {
+        return false;
+    }
+
+    // Some reach only 15 yards. The core refuses them, and a caster would try it again each turn.
+    Unit* target = GetThrowTarget();
+    SpellInfo const* spell = GetItemSpell();
+    return !target || !spell || bot->IsWithinCombatRange(target, spell->GetMaxRange(false, bot));
 }
 
 bool UseExplosiveAction::IsSafeBlast(Unit* center, float radius)

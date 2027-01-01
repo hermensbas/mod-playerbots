@@ -2118,6 +2118,12 @@ bool MovementAction::CheckLastFlee(float curAngle, std::list<FleeInfo>& infoList
 
 bool CombatFormationMoveAction::isUseful()
 {
+    // Else it walks to the better place and back to its own one, without an end.
+    if (botAI->HasStrategy("stay", botAI->GetState()))
+    {
+        return false;
+    }
+
     if (lastMoveTimer && GetMSTimeDiffToNow(uint32(lastMoveTimer)) < uint32(moveInterval))
     {
         return false;
@@ -2134,8 +2140,7 @@ bool CombatFormationMoveAction::isUseful()
 bool CombatFormationMoveAction::Execute(Event /*event*/)
 {
     float dis = AI_VALUE(float, "disperse distance");
-    if (dis <= 0.0f || (!bot->IsInCombat() && botAI->HasStrategy("stay", BotState::BOT_STATE_NON_COMBAT)) ||
-        (bot->IsInCombat() && botAI->HasStrategy("stay", BotState::BOT_STATE_COMBAT)))
+    if (dis <= 0.0f)
     {
         return false;
     }

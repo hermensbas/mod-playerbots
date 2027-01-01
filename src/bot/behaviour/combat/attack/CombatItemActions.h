@@ -58,7 +58,7 @@ public:
     /// The action with this name.
     UseExplosiveAction(PlayerbotAI* botAI, std::string const name) : UseCombatItemAction(botAI, name) {}
 
-    /// Not in an arena or on a mount.
+    /// Not in an arena or on a mount, and only when the target is near enough.
     bool isUseful() override;
     /// It makes threat for several enemies.
     ActionThreatType getThreatType() override { return ActionThreatType::Aoe; }

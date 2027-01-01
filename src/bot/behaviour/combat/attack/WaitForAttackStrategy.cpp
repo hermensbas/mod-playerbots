@@ -6,10 +6,13 @@
 
 #include "WaitForAttackStrategy.h"
 #include "Action.h"
+#include "AttackAction.h"
 #include "GenericSpellActions.h"
+#include "PetsAction.h"
 #include "PlayerbotAI.h"
 #include "PlayerbotAIConfig.h"
 #include "Playerbots.h"
+#include "ReachTargetActions.h"
 #include "Strategy.h"
 
 void WaitForAttackStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
@@ -70,9 +73,12 @@ float WaitForAttackMultiplier::GetValue(Action* action)
 {
     std::string const& actionName = action->getName();
 
-    // From cmangos: crowd control makes no threat, and a potion neither.
-    if (dynamic_cast<CastCrowdControlSpellAction*>(action) || actionName == "healing potion" ||
-        actionName == "mana potion" || actionName == "healthstone")
+    // From cmangos: what makes no threat goes on, such as crowd control, a potion or a step that a boss asks for. In
+    // ours also heals, but not the way to the enemy, a shot with a wand or the pet.
+    bool const isAttack = dynamic_cast<AttackAction*>(action) || dynamic_cast<ReachTargetAction*>(action) ||
+                          dynamic_cast<CastShootAction*>(action) || dynamic_cast<PetAttackAction*>(action);
+    if ((action->getThreatType() == Action::ActionThreatType::None && !isAttack) ||
+        dynamic_cast<CastHealingSpellAction*>(action))
     {
         return 1.0f;
     }
