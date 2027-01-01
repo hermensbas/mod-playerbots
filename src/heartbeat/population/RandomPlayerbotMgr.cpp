@@ -2519,6 +2519,20 @@ void RandomPlayerbotMgr::PrepareAddclassCache()
              addClassTypeAccounts.size());
 }
 
+void RandomPlayerbotMgr::LogoutEveryBot()
+{
+    for (Player* player : players)
+    {
+        if (PlayerbotMgr* playerbotMgr = GET_PLAYERBOT_MGR(player))
+        {
+            playerbotMgr->LogoutAllBots();
+        }
+    }
+
+    LogoutAllBots();
+    ClearPendingLogins();
+}
+
 void RandomPlayerbotMgr::Init()
 {
     _characters.clear();

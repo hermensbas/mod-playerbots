@@ -262,6 +262,8 @@ public:
     void PrepareAddclassCache();
     /// Reads all that the manager needs. Once, at the start and after a reload.
     void Init();
+    /// Logs out all random bots, the bots of all players, and those that still log in. World thread.
+    void LogoutEveryBot();
     std::map<uint8, std::unordered_set<ObjectGuid>> addclassCache;
 
     // Account type management

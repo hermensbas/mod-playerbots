@@ -70,8 +70,8 @@ public:
     void HandleBotPackets(WorldSession* session);
     /// Looks after the bots that log in now. Comes from the world thread, once in each update.
     static void UpdatePendingLogins();  // world thread, once per tick
-    /// Ends all logins that are not done yet. Only when the server stops.
-    static void ClearPendingLogins();  // shutdown, outside any callback
+    /// Ends all logins that are not done yet. When the server stops, or the module. Not from a callback.
+    static void ClearPendingLogins();
     /// Logs the bot out, because a player logs in with this character. World thread.
     static void MakeWayForPlayer(ObjectGuid guid);
 
