@@ -1564,12 +1564,15 @@ bool PlayerbotAI::IsAllowedCommand(std::string const text, Player* from)
     return false;
 }
 
-/// All random bots hear a channel, and "where is the mailbox?" is not for them. With a filter ("@60 where") it is.
-static bool IsQuestionToPeople(uint32 type, std::string const& text)
+/// All random bots hear a channel. "where is the mailbox?" is not for them, but with a filter ("@60 where") it is. And
+/// of the bots of a full server only some look at an offer ("wts [item]"), else hundreds whisper.
+static bool IsForOthers(uint32 type, std::string const& text)
 {
+    constexpr uint32 MAX_BUYERS = 300;
     bool const isPublic =
         type == CHAT_MSG_CHANNEL || type == CHAT_MSG_SAY || type == CHAT_MSG_YELL || type == CHAT_MSG_GUILD;
-    return isPublic && text.starts_with("where");
+    return isPublic && (text.starts_with("where") ||
+                        (text.starts_with("wts ") && urand(0, sRandomPlayerbotMgr.GetPlayerbotsCount()) > MAX_BUYERS));
 }
 
 void PlayerbotAI::HandleCommand(uint32 type, std::string const text, Player* fromPlayer)
@@ -1638,9 +1641,9 @@ void PlayerbotAI::HandleCommand(uint32 type, std::string const text, Player* fro
     }
 
     // With a filter that is left over it is for others.
-    bool const isQuestionToPeople = fromPlayer != master && IsQuestionToPeople(type, trim(filtered));
+    bool const isForOthers = fromPlayer != master && IsForOthers(type, trim(filtered));
     filtered = chatFilter.Filter(filtered);
-    if (filtered.empty() || filtered.starts_with('@') || isQuestionToPeople)
+    if (filtered.empty() || filtered.starts_with('@') || isForOthers)
     {
         return;
     }
