@@ -153,6 +153,8 @@ Playerbots.RandomBotPrintStatsInterval = 300
 # Percent of the random bots that is active while no real player is near. They take turns. A bot that is not active goes
 # on along its way, but it thinks much less often. The bots of a group are active together. 100 = all bots are always
 # active (with SmartScale off)
+# Bots that fight, fly or wait in a queue are part of this number: with many of them the others get fewer turns. The
+# bots near a player and those of the ForceWhen settings below come on top.
 # [TOGETHER] BotActiveAlone, its DurationSeconds, the ForceWhen settings, SmartScale and ReactDelay.WhenBotInactive
 # (chapter 30) decide together how much work the bots are.
 Playerbots.BotActiveAlone = 10

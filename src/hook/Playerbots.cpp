@@ -10,6 +10,7 @@
 #include "AhBot.h"
 #include "AuctionHouseScript.h"
 #include "BattleGroundTactics.h"
+#include "BotActiveAloneNormalizer.h"
 #include "BotEventCounter.h"
 #include "BotPathGenerator.h"
 #include "BroadcastHelper.h"
@@ -915,6 +916,7 @@ public:
         sRandomPlayerbotMgr.UpdateAI(diff);  // It measures itself
         measure("UpdateBots", [] { sRandomPlayerbotMgr.UpdateBots(); });
         measure("UpdateOrders", [] { sRandomPlayerbotMgr.UpdateOrders(); });
+        measure("Normalizer", [] { sBotActiveAloneNormalizer.Update(sRandomPlayerbotMgr.GetAllBots()); });
         measure("LoginBots", [] { sRandomPlayerbotMgr.LoginBots(); });
         measure("LoginFreeAlts", [] { sRandomPlayerbotMgr.LoginFreeAlts(); });
         measure("ClearExpiredValues", [] { PlayerbotsMgr::instance().ClearExpiredValues(); });

@@ -4,6 +4,7 @@
  * or (at your option) any later version.
  */
 
+#include "BotActiveAloneNormalizer.h"
 #include "BotEventCounter.h"
 #include "BudgetValues.h"
 #include "Chat.h"
@@ -437,6 +438,7 @@ void RandomPlayerbotMgr::PrintStats(ChatHandler* handler)
     uint32 heal = 0;
     uint32 tank = 0;
     uint32 active = 0;
+    uint32 activeForPlayer = 0;
     /*    uint32 update = 0;
         uint32 teleport = 0;*/
     uint32 dead = 0;
@@ -481,10 +483,8 @@ void RandomPlayerbotMgr::PrintStats(ChatHandler* handler)
             continue;
         }
 
-        if (botAI->IsActivityAllowedCached())
-        {
-            ++active;
-        }
+        active += botAI->IsActivityAllowedCached() ? 1 : 0;
+        activeForPlayer += botAI->IsActivityAllowedCached() && botAI->IsNeededByPlayer() ? 1 : 0;
         /* TODO: Review statistics on rpg merge
         if (botAI->GetAiObjectContext()->GetValue<bool>("random bot update")->Get())
             ++update;
@@ -621,7 +621,8 @@ void RandomPlayerbotMgr::PrintStats(ChatHandler* handler)
     lines.push_back(Acore::StringFormat("    tank: {}, heal: {}, dps: {}", tank, heal, dps));
 
     lines.push_back("Bots status:");
-    lines.push_back(Acore::StringFormat("    Active: {}", active));
+    lines.push_back(Acore::StringFormat("    Active: {}, of these near or for a player: {}. Turns: {:.1f}%", active,
+                                        activeForPlayer, sBotActiveAloneNormalizer.GetTurnPercent()));
     lines.push_back(Acore::StringFormat("    Moving: {}", moving));
 
     // LOG_INFO("playerbots", "Bots to:");

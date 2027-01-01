@@ -25,6 +25,12 @@ public:
     /// The last answer, for all activity.
     [[nodiscard]] bool IsActive() const { return _answers[ALL_ACTIVITY].isAllowed; }
 
+    /// A player is near, in its zone, its group or its battleground, at the last answer.
+    [[nodiscard]] bool IsNeededByPlayer() const { return _isNeededByPlayer; }
+
+    /// Needs the server too much time for an update? Then SmartScale lets fewer bots be active.
+    static bool IsServerSlow();
+
     /// A paused bot has something to do that needs all of its actions. It gets active for some time.
     void WakeUp();
 
@@ -42,7 +48,8 @@ private:
         BATTLEGROUND_QUEUE,
         LFG_QUEUE,
         AROUND_PLAYER,  // just out of sight of a player, or in the same zone (ForceWhenInZone)
-        FORCED,         // same map, friend or guild of a player, guild orders (the other ForceWhen settings)
+        FORCED,         // same map, friend or guild of a player (the other ForceWhen settings)
+        GUILD_WORK,     // an order or a meeting of its guild (ForceWhenGuildOrder)
         FLYING,         // on its own mount: a flight has many parts
         WOKEN_UP,       // for a flight, a ship or a portal on its way (WakeUp)
         NO_PATH,        // has no way to go on, so it may choose something to do (EnableMinimalMove)
@@ -74,6 +81,8 @@ private:
 
     /// Why this bot should be active. The first reason that fits counts.
     [[nodiscard]] Priority GetPriority(ActivityType type) const;
+    /// A paused bot that has no way to go on: now and then it may choose something to do.
+    [[nodiscard]] bool ShouldChooseSomething(ActivityType type) const;
     /// An order of the guild or a meeting.
     [[nodiscard]] bool HasGuildWork() const;
     /// The place of this bot in the row, from 0 to 100. It moves slowly, so that every bot has its turn.
@@ -83,6 +92,7 @@ private:
 
     PlayerbotAI* _botAI;
     std::array<Answer, MAX_ACTIVITY_TYPE> _answers;
+    bool _isNeededByPlayer = false;
     uint32 _wakeUpTime = 0;
     uint32 _pauseStart = 0;
 };

@@ -5,6 +5,7 @@
  */
 
 #include "BotActivity.h"
+#include "BotActiveAloneNormalizer.h"
 #include "Group.h"
 #include "GuildOrderMgr.h"
 #include "LFGMgr.h"
@@ -33,8 +34,9 @@ constexpr uint32 WAKE_UP_TIME = 30 * IN_MILLISECONDS;
 // Without this a bot that does not get on with its flight or ship would wake up again as soon as its pause begins.
 constexpr uint32 MIN_PAUSE_TIME = MINUTE * IN_MILLISECONDS;
 
-// A paused bot without a way is active at 1 in this many checks, to choose something to do.
-constexpr uint32 NO_PATH_CHANCE = 6;
+// A paused bot without a way is active at 1 in this many checks, to choose something to do. Less often when there are
+// fewer turns (BotActiveAloneNormalizer).
+constexpr float NO_PATH_CHANCE = 6.0f;
 
 /// The state of a bot between two maps says nothing about its activity.
 bool IsReady(Player const* bot)
@@ -99,6 +101,7 @@ BotActivity::Bracket BotActivity::GetBracket(Priority priority)
         case Priority::AROUND_PLAYER:
             return {0.0f, 40.0f};
         case Priority::FORCED:
+        case Priority::GUILD_WORK:
         case Priority::FLYING:
         case Priority::WOKEN_UP:
             return {0.0f, 50.0f};
@@ -199,10 +202,14 @@ BotActivity::Priority BotActivity::GetPriority(ActivityType type) const
     }
 
     if (isFriend || (isOnMap && sPlayerbotAIConfig.BotActiveAloneForceWhenInMap) ||
-        (sPlayerbotAIConfig.BotActiveAloneForceWhenInGuild && _botAI->IsInRealGuild()) ||
-        (sPlayerbotAIConfig.BotActiveAloneForceWhenGuildOrder && HasGuildWork()))
+        (sPlayerbotAIConfig.BotActiveAloneForceWhenInGuild && _botAI->IsInRealGuild()))
     {
         return Priority::FORCED;
+    }
+
+    if (sPlayerbotAIConfig.BotActiveAloneForceWhenGuildOrder && HasGuildWork())
+    {
+        return Priority::GUILD_WORK;
     }
 
     if (_botAI->IsAirborne())
@@ -215,11 +222,7 @@ BotActivity::Priority BotActivity::GetPriority(ActivityType type) const
         return Priority::WOKEN_UP;
     }
 
-    // Not for a bot that is active already, or it could pause in the middle of its turn. MinimalMove does not move the
-    // members of a group.
-    if (sPlayerbotAIConfig.EnableMinimalMove && !_answers[type].isAllowed && !urand(0, NO_PATH_CHANCE - 1) &&
-        (bot->GetGroup() ||
-         _botAI->GetAiObjectContext()->GetValue<LastMovement&>("last movement")->Get().lastPath.empty()))
+    if (ShouldChooseSomething(type))
     {
         return Priority::NO_PATH;
     }
@@ -237,10 +240,26 @@ BotActivity::Priority BotActivity::GetPriority(ActivityType type) const
     return isInZone ? Priority::PLAYER_ZONE : Priority::PLAYER_MAP;
 }
 
+bool BotActivity::ShouldChooseSomething(ActivityType type) const
+{
+    // Not for a bot that is active already, or it could pause in the middle of its turn. MinimalMove does not move the
+    // members of a group.
+    return sPlayerbotAIConfig.EnableMinimalMove && !_answers[type].isAllowed &&
+           frand(0.0f, NO_PATH_CHANCE) < sBotActiveAloneNormalizer.GetTurnPart() &&
+           (_botAI->GetBot()->GetGroup() ||
+            _botAI->GetAiObjectContext()->GetValue<LastMovement&>("last movement")->Get().lastPath.empty());
+}
+
 bool BotActivity::HasGuildWork() const
 {
     GuildPlanPtr const plan = sGuildOrderMgr.GetPlan(_botAI->GetBot()->GetGuildId());
     return plan && (plan->isMeeting || _botAI->GetAiObjectContext()->GetValue<GuildOrderPtr>("guild order")->Get());
+}
+
+bool BotActivity::IsServerSlow()
+{
+    return sPlayerbotAIConfig.BotActiveAloneSmartScale &&
+           sWorldUpdateTime.GetAverageUpdateTime() > sPlayerbotAIConfig.BotActiveAloneSmartScaleDiffLimitFloor;
 }
 
 // 100 percent while the server is fast, less when its average update time comes near the limit. cmangos moves this
@@ -279,8 +298,8 @@ float BotActivity::GetTurn() const
     float const longest = std::max(shortest, float(sPlayerbotAIConfig.BotActiveAloneMaxDurationSeconds));
     float const duration = shortest + (longest - shortest) / 99.0f *
                                           float(PlayerbotAI::GetFixedNumber(guid, BotTypeNumber::TURN_TYPE_NUMBER));
-    float const turns = float(getMSTime() / IN_MILLISECONDS) / duration * float(sPlayerbotAIConfig.BotActiveAlone);
-    return std::fmod(float(PlayerbotAI::GetFixedNumber(guid, BotTypeNumber::ACTIVITY_TYPE_NUMBER)) + turns, 100.0f);
+    double const turns = sBotActiveAloneNormalizer.GetTurnClock() / duration;
+    return float(std::fmod(PlayerbotAI::GetFixedNumber(guid, BotTypeNumber::ACTIVITY_TYPE_NUMBER) + turns, 100.0));
 }
 
 void BotActivity::WakeUp()
@@ -308,6 +327,12 @@ bool BotActivity::Calculate(ActivityType type)
     }
 
     Priority const priority = GetPriority(type);
+    if (type == ALL_ACTIVITY)
+    {
+        _isNeededByPlayer = priority == Priority::WITH_PLAYER || priority == Priority::NEAR_PLAYER ||
+                            priority == Priority::BATTLEGROUND || priority == Priority::AROUND_PLAYER ||
+                            priority == Priority::FORCED;
+    }
 
     // Where a player can see it, or when it counts, a bot really walks and has all its reactions.
     if (type == DETAILED_MOVE_ACTIVITY &&
@@ -336,7 +361,7 @@ bool BotActivity::Calculate(ActivityType type)
     // No reason of its own: the bots take turns.
     if (bracket.all >= 100.0f)
     {
-        activePercent *= float(std::min<uint32>(100, sPlayerbotAIConfig.BotActiveAlone)) / 100.0f;
+        activePercent *= sBotActiveAloneNormalizer.GetTurnPercent() / 100.0f;
     }
 
     return GetTurn() < activePercent;

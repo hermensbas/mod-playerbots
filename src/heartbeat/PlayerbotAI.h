@@ -834,6 +834,8 @@ public:
     bool AllowActivity(ActivityType activityType = ALL_ACTIVITY, bool checkNow = false);
     /// Is the bot active now, or paused?
     bool IsActivityAllowedCached() const;
+    /// Is a player near, in its zone, its group or its battleground? See BotActivity.
+    bool IsNeededByPlayer() const;
     /// Makes a paused bot active at once.
     void WakeUp();
     /// Is the bot active for long enough after its pause?

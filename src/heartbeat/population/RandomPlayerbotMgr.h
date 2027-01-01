@@ -186,7 +186,7 @@ public:
     /// It only changes in the world thread, while no map updates.
     std::vector<Player*> const& GetPlayers() const { return players; }
     /// All random bots that are online.
-    PlayerBotMap GetAllBots() { return playerBots; };
+    PlayerBotMap const& GetAllBots() const { return playerBots; }
     /// Reads the arena teams, or deletes them when the settings say so.
     void InitArenaTeams();
     /// In the chat of who asks, otherwise in the console and the log.

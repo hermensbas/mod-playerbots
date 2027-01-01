@@ -6375,6 +6375,11 @@ bool PlayerbotAI::IsActivityAllowedCached() const
     return _activity->IsActive();
 }
 
+bool PlayerbotAI::IsNeededByPlayer() const
+{
+    return _activity->IsNeededByPlayer();
+}
+
 void PlayerbotAI::WakeUp()
 {
     _activity->WakeUp();
