@@ -401,7 +401,7 @@ bool MaintenanceAction::Execute(Event /*event*/)
 
         if (sPlayerbotAIConfig.AltMaintenanceGlyphs)
         {
-            factory.InitGlyphs(false);
+            factory.InitGlyphs(/*increment*/ true);  // the glyphs that the player chose stay
         }
 
         if (sPlayerbotAIConfig.AltMaintenanceKeyring)

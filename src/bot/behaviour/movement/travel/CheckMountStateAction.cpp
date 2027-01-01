@@ -499,10 +499,14 @@ bool CheckMountStateAction::Mount()
         }
     }
 
-    std::vector<Item*> items = AI_VALUE2(std::vector<Item*>, "inventory items", "mount");
-    if (!items.empty())
+    // A mount that can be sold or traded is gone after its use. So not with the one of a player's own character.
+    bool const isRandomBot = sPlayerbotAIConfig.IsInRandomAccountList(bot->GetSession()->GetAccountId());
+    for (Item* item : AI_VALUE2(std::vector<Item*>, "inventory items", "mount"))
     {
-        return UseItemAuto(*items.begin());
+        if (isRandomBot || item->IsSoulBound())
+        {
+            return UseItemAuto(item);
+        }
     }
 
     return false;

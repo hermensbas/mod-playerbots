@@ -4466,7 +4466,8 @@ void NewRpgBaseAction::EndHangingAround()
 // From cmangos RpgGetMailAction.
 void NewRpgBaseAction::TakeMail()
 {
-    if (!bot->GetMailSize())
+    // The letters of a player's own character are for the player: some cost gold (cash on delivery).
+    if (!bot->GetMailSize() || botAI->HasGameClientMaster() || sRandomPlayerbotMgr.IsFreeAlt(bot))
     {
         return;
     }

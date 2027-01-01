@@ -5946,6 +5946,8 @@ void PlayerbotFactory::InitTabard()
 
 void PlayerbotFactory::ApplyEnchantAndGemsNew(bool /*destroyOld*/)
 {
+    // A player's own character keeps what the player has paid for. Only empty places get something.
+    bool const keepsOld = !sPlayerbotAIConfig.IsInRandomAccountList(bot->GetSession()->GetAccountId());
     std::vector<uint32> curCount = GetCurrentGemsCount();
     uint8 jewelersCount = 0;
     int requiredActive = 2;
@@ -5969,9 +5971,7 @@ void PlayerbotFactory::ApplyEnchantAndGemsNew(bool /*destroyOld*/)
             continue;
         }
 
-        uint32 requiredLevel = gemTemplate->ItemLevel;
-
-        if (requiredLevel > bot->GetLevel())
+        if (gemTemplate->ItemLevel > bot->GetLevel())
         {
             continue;
         }
@@ -6098,7 +6098,7 @@ void PlayerbotFactory::ApplyEnchantAndGemsNew(bool /*destroyOld*/)
         }
 
         // enchant item
-        if (bestEnchantId != -1)
+        if (bestEnchantId != -1 && !(keepsOld && item->GetEnchantmentId(PERM_ENCHANTMENT_SLOT)))
         {
             bot->ApplyEnchantment(item, PERM_ENCHANTMENT_SLOT, false);
             item->SetEnchantment(PERM_ENCHANTMENT_SLOT, bestEnchantId, 0, 0, bot->GetGUID());
@@ -6133,7 +6133,7 @@ void PlayerbotFactory::ApplyEnchantAndGemsNew(bool /*destroyOld*/)
 
             // The buckle socket takes any gem the meta check below lets through.
             bool const isPrismatic = !socketColor && hasPrismaticSocket && socketIndex == firstPrismatic;
-            if (!socketColor && !isPrismatic)
+            if ((!socketColor && !isPrismatic) || (keepsOld && item->GetEnchantmentId(EnchantmentSlot(enchant_slot))))
             {
                 continue;
             }
