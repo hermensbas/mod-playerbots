@@ -20,6 +20,20 @@ bool CannotBeHealed(Unit* unit)
 }
 }  // namespace
 
+/// The members of the group whom the order "focus heal" names. The strategy is saved at the logout, but not the names,
+/// and a member can leave. When nobody is left the healer heals everybody again, and not nobody.
+static std::list<ObjectGuid> GetFocusTargets(PlayerbotAI* botAI, Group const* group)
+{
+    std::list<ObjectGuid> targets;
+    if (botAI->HasStrategy("focus heal targets", BOT_STATE_COMBAT))
+    {
+        targets = botAI->GetAiObjectContext()->GetValue<std::list<ObjectGuid>>("focus heal targets")->Get();
+        targets.remove_if([group](ObjectGuid const& target) { return !group->IsMember(target); });
+    }
+
+    return targets;
+}
+
 /// Is this spell a heal?
 class IsTargetOfHealingSpell : public SpellEntryPredicate
 {
@@ -90,11 +104,8 @@ Unit* PartyMemberToHeal::Calculate()
         }
     };
 
-    // If focus heal targets strategy is active, only heal those targets
-    if (botAI->HasStrategy("focus heal targets", BOT_STATE_COMBAT))
+    if (std::list<ObjectGuid> const focusHealTargets = GetFocusTargets(botAI, group); !focusHealTargets.empty())
     {
-        std::list<ObjectGuid> const focusHealTargets = AI_VALUE(std::list<ObjectGuid>, "focus heal targets");
-
         for (ObjectGuid const& focusHealTarget : focusHealTargets)
         {
             Player* player = ObjectAccessor::FindPlayer(focusHealTarget);
