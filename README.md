@@ -153,7 +153,7 @@ what AzerothCore does with it.
 | | |
 |---|---|
 | System | Linux: Ubuntu 24.04 or later, also in a virtual machine |
-| Computer | Preferred: 8 cores, 32 GB memory, 100 GB SSD |
+| Computer | Preferred: 8 cores (16 threads), 32 GB memory, 100 GB SSD. Our `worldserver.conf` is based on this |
 | Game | Your own World of Warcraft 3.3.5a, in English |
 
 ## Install
@@ -250,11 +250,21 @@ nano ~/azerothcore/env/dist/etc/modules/playerbots.conf
 
 Search with `Ctrl+W` for `MinRandomBots`. Change that number and the one of `MaxRandomBots` below it.
 
-| Your computer | Both numbers |
-|---|---|
-| 4 cores, 16 GB of memory | 500 |
-| 6 cores, 32 GB of memory | 1500 |
-| 8 fast cores, 32 GB of memory or more | 3000, that is the default |
+| Your computer | Both numbers | `MapUpdate.Threads` |
+|---|---|---|
+| 4 cores, 16 GB of memory | 500 | 3 |
+| 6 cores, 32 GB of memory | 1500 | 5 |
+| 8 fast cores, 32 GB of memory or more | 3000, that is the default | 8, that is the default |
+
+**We assume a processor with 8 cores (16 threads), and 32 GB of memory.** Our `worldserver.conf` is based on that. Do you
+have fewer cores? Then also change `MapUpdate.Threads`. Count the cores, not the threads:
+
+```bash
+nano ~/azerothcore/env/dist/etc/worldserver.conf
+```
+
+What it does, and our advice for the other settings for speed:
+[The settings of the core for speed](wiki/core-performance-config.md).
 
 ### 8. Start
 
@@ -352,7 +362,7 @@ to see all settings in it, with their explanation.
 | File | What is in it | Your own file |
 |---|---|---|
 | **[playerbots.conf](conf/playerbots.conf.dist)** | Everything about the bots | `modules/playerbots.conf` |
-| [worldserver.conf](conf/worldserver.conf) | The game: what we changed. [All settings](https://github.com/hermensbas/azerothcore-wotlk/blob/master/src/server/apps/worldserver/worldserver.conf.dist) | `worldserver.conf` |
+| [worldserver.conf](conf/worldserver.conf) | The game: what we changed. [All settings](https://github.com/hermensbas/azerothcore-wotlk/blob/master/src/server/apps/worldserver/worldserver.conf.dist). [Our advice for speed](wiki/core-performance-config.md) | `worldserver.conf` |
 | [authserver.conf](https://github.com/hermensbas/azerothcore-wotlk/blob/master/src/server/apps/authserver/authserver.conf.dist) | The login. Most people never change it | `authserver.conf` |
 | [Makefile.env](Makefile.env) | Name and address of the server, memory for MySQL, folder of your game, repositories | `Makefile.env`, in the folder of the bots |
 
