@@ -92,11 +92,20 @@ So do you want more life far away from you? Raise `BotActiveAlone`. Is the serve
 | `BotActiveAloneSmartScale` | 1 | Fewer bots are active when the server gets slow |
 | `...StartAtMean`, `...FullAtMean` | 80, 160 | At a Mean of 80 ms it starts to scale down. At 160 ms it is scaled down as far as possible: only the bots that a player needs are active |
 
+**What does it cost?** Measured with 3,000 bots and no player, on a fast computer (Ryzen 9 7945HX). Yours can be slower, so look at the difference between the lines:
+
+| `BotActiveAlone` | Mean | Finished quests in 10 minutes |
+|---|---|---|
+| 10 | 6 to 7 ms | about 400 |
+| 30 | 16 ms | about 825 |
+| 100 | 62 to 63 ms | about 1,400 |
+
 Choose what fits you:
 
 | I want | Settings |
 |---|---|
 | The normal way | Leave the defaults |
+| More life far away from me | `BotActiveAlone = 30` |
 | A world that lives everywhere, on a strong computer | `BotActiveAlone = 100`, SmartScale stays on |
 | As light as possible | `BotActiveAlone = 1` and `WhenInZone = 0` |
 | No bots while nobody plays | `DisabledWithoutRealPlayer = 1` |
