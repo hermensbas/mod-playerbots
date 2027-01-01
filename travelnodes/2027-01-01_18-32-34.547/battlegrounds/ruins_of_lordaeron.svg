@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="background: #202024" width="3600" height="1650" viewBox="-1900 -100 4800 2200">
+<title>Ruins of Lordaeron</title>
+<style>
+svg { font-family: sans-serif }
+path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke }
+text { fill: #ebebeb; stroke: #202024; stroke-opacity: 0.7; stroke-width: 0.2em; paint-order: stroke }
+.middle { text-anchor: middle }
+.end { text-anchor: end }
+.bold { font-weight: bold }
+.generated { stroke: #ffffff; stroke-width: 5 }
+.inside { stroke: #202024; stroke-width: 7 }
+.legend_dot_ff6eff { stroke: #ff6eff; stroke-width: 35; vector-effect: none }
+.legend_dot_ffffff { stroke: #ffffff; stroke-width: 35; vector-effect: none }
+.legend_line_ff6eff { stroke: #ff6eff; stroke-width: 10; vector-effect: none }
+.legend_line_ffc928 { stroke: #ffc928; stroke-width: 10; vector-effect: none }
+.portal { stroke: #ff6eff; stroke-width: 13 }
+.portal_line { stroke: #ff6eff; stroke-width: 2.5 }
+.portal_line:hover { stroke-width: 7 }
+.walk { stroke: #ffc928; stroke-width: 1.3 }
+</style>
+<rect x="0" y="0" width="2800" height="2000" rx="66" fill="#000000"/>
+<image x="0.0" y="220.0" width="2800.0" height="1780.0" preserveAspectRatio="none" href="data:image/webp;base64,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"/>
+<text x="1400" y="143" font-size="121" class="middle">Ruins of Lordaeron</text>
+<text x="1400" y="205" font-size="55" class="middle">13 nodes, 16 links on foot</text>
+<path class="walk" d="M1227.3 843.7l66.7 247.6 14.4 21.4 62.8 0.8"/>
+<path class="walk" d="M1371.2 1113.5l-52.4 1.5-18.5-8.3-73-263"/>
+<path class="walk" d="M2122 1263.4l227.9-209-3.7-137.3-50.1-90-29.1-18.5-34.2-2.4 84.2 202.4 34.9-13.7-9.5 3.9 3.8-102.8-93.2-100.6 64 213.2"/>
+<path class="walk" d="M2122 1263.4l16.5 30.1-7.4 102.8-462.6 460.5-423.4-2.6"/>
+<path class="walk" d="M626.2 951.5l-66.7 16.3-58.6 84.8-51.1 164.5"/>
+<path class="walk" d="M626.2 951.5l231.3-341.3 138-237.7 28.7-19 504.4 30.5"/>
+<path class="walk" d="M626.2 951.5l231.3-341.3 138-237.7 28.7-19 34.2 1.5 89.2 51.7 10.2 83.2"/>
+<path class="walk" d="M716.6 1461.5l135.9 315.5 146.6 89.5 246-12.3"/>
+<path class="walk" d="M449.8 1217.1l38.5-131.9 31.3-61.3 74.5-71 32.1-1.4"/>
+<path class="walk" d="M449.8 1217.1l-4.9 68.5 4.1 34.1 296.5 334 81.2 63.5 206 7.7 212.4 129.3"/>
+<path class="walk" d="M2317 1008.6l-61.5-196.6 24.1-24.6 76.1 154-13.3 57.4 13.4 31.5-38.8-21.7-23.9-64.4-37.6-132.2 24-24.7 76.1 154-5.8 137.4-35.3 96.7-192.5 88"/>
+<path class="walk" d="M1528.6 384l-514.4-29.4-43.7 53-344.3 543.9"/>
+<path class="walk" d="M1157.8 489.9l160.9-60.3 209.9-45.6"/>
+<path class="walk" d="M1245.1 1854.2l-274.9 2.8-109.8-82.7-21.9-26.4-121.9-286.4"/>
+<path class="walk" d="M1245.1 1854.2l-394.7-274.9-360.2-200.5-46-92.2 5.6-69.5"/>
+<path class="walk" d="M1245.1 1854.2l440.4-199.9"/>
+<path class="portal_line" d="M2122 1263.4l-65.4 1.8-64.9-0.8-64.4-3.4-63.9-6-63.3-8.6-62.8-11.2-62.3-13.8-61.8-16.4-61.3-19-60.7-21.6-60.2-24.2-59.7-26.8"><title>Ruins of Lordaeron entrance</title></path>
+<path class="portal_line" d="M626.2 951.5l65.2-0.7 64.6 1.9 64.1 4.4 63.5 7 62.9 9.6 62.4 12.2 61.8 14.8 61.2 17.4 60.7 20 60.1 22.6 59.6 25.1 59 27.7"><title>Ruins of Lordaeron entrance</title></path>
+<path class="portal_line" d="M716.6 1461.5l47.9-41.5 49.1-39.2 50.3-37 51.5-34.7 52.7-32.4 53.9-30.1 55.2-27.9 56.4-25.6 57.6-23.3 58.8-21 60-18.8 61.2-16.5"><title>Ruins of Lordaeron entrance</title></path>
+<path class="portal_line" d="M449.8 1217.1l74.8-26.2 75.2-23 75.5-19.8 75.9-16.6 76.2-13.4 76.6-10.2 77-7 77.3-3.8 77.7-0.6 78 2.6 78.4 5.8 78.8 9"><title>Ruins of Lordaeron entrance</title></path>
+<path class="portal_line" d="M2317 1008.6l-76.8 26.8-77.2 23.5-77.5 20.2-77.9 17-78.3 13.7-78.6 10.4-79 7.1-79.4 3.8-79.7 0.5-80.1-2.8-80.5-6-80.8-9.3"><title>Ruins of Lordaeron entrance</title></path>
+<path class="portal_line" d="M1528.6 384l0.8 63.8-1.7 63.3-4.3 62.7-6.8 62.2-9.3 61.6-11.9 61.1-14.4 60.5-16.9 60-19.4 59.4-22 58.9-24.5 58.3-27 57.8"><title>Ruins of Lordaeron entrance</title></path>
+<path class="portal_line" d="M1157.8 489.9l29.7 47.9 27.5 48.6 25.4 49.4 23.2 50.1 21 50.9 18.9 51.6 16.7 52.3 14.5 53.1 12.4 53.8 10.2 54.6 8 55.3 5.9 56"><title>Ruins of Lordaeron entrance</title></path>
+<path class="portal_line" d="M1685.5 1654.3l-36.5-39.1-34.6-40.2-32.8-41.2-30.9-42.3-29-43.4-27.1-44.5-25.3-45.6-23.4-46.7-21.5-47.8-19.6-48.9-17.7-50-15.9-51.1"><title>Ruins of Lordaeron entrance</title></path>
+<path class="portal_line" d="M1245.1 1854.2l-3.6-64.1-1.1-63.7 1.5-63.3 4.1-62.8 6.7-62.4 9.2-61.9 11.8-61.5 14.4-61.1 16.9-60.6 19.5-60.2 22.1-59.8 24.7-59.3"><title>Ruins of Lordaeron entrance</title></path>
+<path class="portal_line" d="M2061.9 812.5l-51.8 38.3-52.9 35.9-53.9 33.5-54.9 31.1-56 28.7-57 26.3-58.1 23.9-59.1 21.5-60.2 19.1-61.2 16.7-62.3 14.3-63.3 11.9"><title>Ruins of Lordaeron entrance</title></path>
+<path class="portal_line" d="M949.4 576.8l45.4 36.7 43.5 38.1 41.7 39.6 39.8 41.1 37.9 42.5 36.1 44 34.2 45.5 32.4 46.9 30.5 48.4 28.6 49.9 26.8 51.3 24.9 52.8"><title>Ruins of Lordaeron entrance</title></path>
+<path class="portal" d="M2122 1263.4h0M626.2 951.5h0M716.6 1461.5h0M449.8 1217.1h0M2317 1008.6h0M1528.6 384h0M1157.8 489.9h0M1685.5 1654.3h0M1245.1 1854.2h0M2061.9 812.5h0M949.4 576.8h0"/>
+<path class="inside" d="M2122 1263.4h0M626.2 951.5h0M716.6 1461.5h0M449.8 1217.1h0M2317 1008.6h0M1528.6 384h0M1157.8 489.9h0M1685.5 1654.3h0M1245.1 1854.2h0M2061.9 812.5h0M949.4 576.8h0"/>
+<path class="generated" d="M1227.3 843.7h0"><title>Ruins of Lordaeron</title></path>
+<path class="generated" d="M1371.2 1113.5h0"><title>Ruins of Lordaeron entrance</title></path>
+<path class="generated" d="M2122 1263.4h0"><title>Ruins of Lordaeron entrance</title></path>
+<path class="generated" d="M626.2 951.5h0"><title>Ruins of Lordaeron entrance</title></path>
+<path class="generated" d="M716.6 1461.5h0"><title>Ruins of Lordaeron entrance</title></path>
+<path class="generated" d="M449.8 1217.1h0"><title>Ruins of Lordaeron entrance</title></path>
+<path class="generated" d="M2317 1008.6h0"><title>Ruins of Lordaeron entrance</title></path>
+<path class="generated" d="M1528.6 384h0"><title>Ruins of Lordaeron entrance</title></path>
+<path class="generated" d="M1157.8 489.9h0"><title>Ruins of Lordaeron entrance</title></path>
+<path class="generated" d="M1685.5 1654.3h0"><title>Ruins of Lordaeron entrance</title></path>
+<path class="generated" d="M1245.1 1854.2h0"><title>Ruins of Lordaeron entrance</title></path>
+<path class="generated" d="M2061.9 812.5h0"><title>Ruins of Lordaeron entrance</title></path>
+<path class="generated" d="M949.4 576.8h0"><title>Ruins of Lordaeron entrance</title></path>
+<text x="-1800" y="50" font-size="50" class="bold">Travel nodes</text>
+<text x="-1800" y="122" font-size="50">Total</text>
+<text x="-100" y="122" font-size="50" class="end">13</text>
+<text x="-1800" y="195" font-size="50">Of these, generated</text>
+<text x="-100" y="195" font-size="50" class="end">13</text>
+<text x="-1800" y="268" font-size="50">Of these, manual</text>
+<text x="-100" y="268" font-size="50" class="end">0</text>
+<text x="-1800" y="412" font-size="50" class="bold">Links</text>
+<text x="-1800" y="485" font-size="50">On foot</text>
+<text x="-100" y="485" font-size="50" class="end">16</text>
+<text x="-1800" y="558" font-size="50">Flight routes</text>
+<text x="-100" y="558" font-size="50" class="end">0</text>
+<text x="-1800" y="630" font-size="50">Lifts, trams, ships and zeppelins</text>
+<text x="-100" y="630" font-size="50" class="end">0</text>
+<text x="-1800" y="702" font-size="50">Entrances and exits, such as dungeons and the Dark Portal</text>
+<text x="-100" y="702" font-size="50" class="end">11</text>
+<text x="-1800" y="775" font-size="50">Portals that you click</text>
+<text x="-100" y="775" font-size="50" class="end">0</text>
+<text x="-1800" y="848" font-size="50">Total</text>
+<text x="-100" y="848" font-size="50" class="end">27</text>
+<text x="-1800" y="992" font-size="50" class="bold">In this picture</text>
+<path class="legend_dot_ffffff" d="M-1770 1047.5h0"/>
+<text x="-1715" y="1065" font-size="50">13 generated</text>
+<path class="legend_dot_ff6eff" d="M-1770 1120h0"/>
+<text x="-1715" y="1138" font-size="50">11 at a portal or entrance</text>
+<path class="legend_line_ffc928" d="M-1795 1192.5l50 0"/>
+<text x="-1715" y="1210" font-size="50">16 links on foot</text>
+<path class="legend_line_ff6eff" d="M-1795 1265l50 0"/>
+<text x="-1715" y="1282" font-size="50">11 portals</text>
+<script><![CDATA[
+const svg = document.documentElement, view = svg.viewBox.baseVal;
+let last = null;
+svg.setAttribute('width', '100%');
+svg.setAttribute('height', '100%');
+// From a place on the screen to a place in the picture.
+const place = e => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+svg.addEventListener('wheel', e => {
+    e.preventDefault();
+    // The place under the mouse stays where it is.
+    const at = place(e), zoom = Math.exp(e.deltaY / 500);
+    view.x = at.x - (at.x - view.x) * zoom;
+    view.y = at.y - (at.y - view.y) * zoom;
+    view.width *= zoom;
+    view.height *= zoom;
+}, {passive: false});
+svg.addEventListener('pointerdown', e => { last = place(e); });
+svg.addEventListener('pointerup', () => { last = null; });
+svg.addEventListener('pointermove', e => {
+    if (!last || !e.buttons)
+        return;
+    const now = place(e);
+    view.x += last.x - now.x;
+    view.y += last.y - now.y;
+});
+]]></script>
+</svg>
