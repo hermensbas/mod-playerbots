@@ -471,62 +471,64 @@ struct QuestSpawn
     WorldPosition pos;
     uint32 phaseMask;
     uint32 areaId;
+    // It is only there while one of these game events runs. Empty: always.
+    std::vector<uint16> events{};
 };
 
-/// The spawns of game events that do not run now. Those of a positive event are in the upper half of the lists.
-template <typename GuidLists>
-std::unordered_set<ObjectGuid::LowType> GetEventUnspawned(GuidLists const& lists)
+/// Is it there now? In cmangos only an event that ran at the start of the server counts, so bots never find those who
+/// take a quest of the Darkmoon Faire when it opens later.
+bool IsThereNow(QuestSpawn const& spawn)
 {
-    std::unordered_set<ObjectGuid::LowType> unspawned;
+    return spawn.events.empty() ||
+           std::ranges::any_of(spawn.events, [](uint16 eventId) { return sGameEventMgr->IsActiveEvent(eventId); });
+}
+
+/// The game events of each spawn. Those that bring it are in the upper half of the lists.
+template <typename GuidLists>
+std::unordered_map<ObjectGuid::LowType, std::vector<uint16>> GetEventsOfSpawns(GuidLists const& lists)
+{
+    std::unordered_map<ObjectGuid::LowType, std::vector<uint16>> found;
     size_t const events = sGameEventMgr->GetEventMap().size();
     for (size_t eventId = 1; eventId < events && events + eventId - 1 < lists.size(); ++eventId)
     {
-        if (!sGameEventMgr->IsActiveEvent(uint16(eventId)))
+        for (ObjectGuid::LowType const spawnId : lists[events + eventId - 1])
         {
-            unspawned.insert(lists[events + eventId - 1].begin(), lists[events + eventId - 1].end());
+            found[spawnId].push_back(uint16(eventId));
         }
     }
 
-    return unspawned;
+    return found;
 }
 
 /// Where a creature (entry) or a gameobject (-entry) spawns. Built on the first use: there are far too many spawns to
-/// look at all of them for each quest. A spawn that a game master adds counts after the next start of the server.
+/// look at all of them for each quest. Ask IsThereNow before a bot goes there. A spawn that a game master adds counts
+/// after the next start of the server.
 std::vector<QuestSpawn> const& GetSpawns(int32 entry)
 {
     static std::unordered_map<int32, std::vector<QuestSpawn>> const spawns = []
     {
         std::unordered_map<int32, std::vector<QuestSpawn>> found;
-        auto const add = [&found](int32 spawnEntry, SpawnData const& data, uint32 spawnId)
+        auto const add = [&found](int32 spawnEntry, SpawnData const& data, uint32 spawnId, auto const& eventsOfSpawns)
         {
+            auto const events = eventsOfSpawns.find(spawnId);
             found[spawnEntry].push_back({WorldPosition(data.mapid, data.posX, data.posY, data.posZ), data.phaseMask,
-                                         sTravelMgr.GetSpawnArea(spawnId, spawnEntry > 0)});
+                                         sTravelMgr.GetSpawnArea(spawnId, spawnEntry > 0),
+                                         events != eventsOfSpawns.end() ? events->second : std::vector<uint16>()});
         };
 
-        // Not those of an event that does not run now, as in cmangos (EntryGuidpsValue).
-        std::unordered_set<ObjectGuid::LowType> const noCreatures =
-            GetEventUnspawned(sGameEventMgr->GameEventCreatureGuids);
+        auto const creatureEvents = GetEventsOfSpawns(sGameEventMgr->GameEventCreatureGuids);
         for (auto const& [spawnId, data] : sObjectMgr->GetAllCreatureData())
         {
-            if (noCreatures.contains(spawnId))
-            {
-                continue;
-            }
-
             for (uint32 const creature : GetPossibleSpawnEntries(data))
             {
-                add(int32(creature), data, spawnId);
+                add(int32(creature), data, spawnId, creatureEvents);
             }
         }
 
-        std::unordered_set<ObjectGuid::LowType> const noObjects =
-            GetEventUnspawned(sGameEventMgr->GameEventGameobjectGuids);
+        auto const objectEvents = GetEventsOfSpawns(sGameEventMgr->GameEventGameobjectGuids);
         for (auto const& [spawnId, data] : sObjectMgr->GetAllGOData())
         {
-            if (!noObjects.contains(spawnId))
-            {
-                add(-int32(data.id), data, spawnId);
-            }
+            add(-int32(data.id), data, spawnId, objectEvents);
         }
 
         return found;
@@ -879,7 +881,8 @@ bool HasWayToQuestItem(Player* bot, uint32 itemId)
 /// Whether the bot fights this creature for the quest: no vendor, and nobody to talk to or to use an item on.
 bool IsPrey(Player* bot, QuestEntry const& entry)
 {
-    if (entry.entry < 0 || entry.isVendor || entry.isExtra || entry.isUnseen)
+    if (entry.entry < 0 || entry.isVendor || entry.isExtra || entry.isUnseen ||
+        entry.objectiveIdx == NewRpgHelpers::QUEST_MARKER_EXPLORE)
     {
         return false;
     }
@@ -1370,6 +1373,37 @@ bool IsOutOfAction(Player* bot)
            bot->GetTransport();
 }
 }  // namespace
+
+bool NewRpgHelpers::HasTaker(uint32 questId)
+{
+    static std::unordered_set<uint32> const quests = []
+    {
+        std::unordered_set<uint32> found;
+        for (auto const& [id, quest] : sObjectMgr->GetQuestTemplates())
+        {
+            std::vector<int32> const& enders = GetQuestEnders(id);
+            bool const isOnContinent = std::any_of(
+                enders.begin(), enders.end(),
+                [](int32 entry)
+                {
+                    std::vector<QuestSpawn> const& spawns = GetSpawns(entry);
+                    return std::any_of(spawns.begin(), spawns.end(),
+                                       [](QuestSpawn const& spawn)
+                                       {
+                                           MapEntry const* map = sMapStore.LookupEntry(spawn.pos.GetMapId());
+                                           return map && map->IsContinent();
+                                       });
+                });
+            if (isOnContinent)
+            {
+                found.insert(id);
+            }
+        }
+
+        return found;
+    }();
+    return quests.contains(questId);
+}
 
 bool NewRpgHelpers::HasPlaceForEachPart(uint32 questId)
 {
@@ -3815,6 +3849,11 @@ std::vector<QuestPlace> NewRpgBaseAction::GetQuestPlaces(uint32 questId, bool ot
         return places;
     }
 
+    if (NewRpgHelpers::IsPetInTheWay(bot, quest))
+    {
+        return places;
+    }
+
     bool const canFightElite = AI_VALUE(bool, "can fight elite");
     for (QuestEntry const& entry : GetQuestEntries(questId))
     {
@@ -3936,7 +3975,7 @@ void NewRpgBaseAction::AddQuestPlace(std::vector<QuestPlace>& places, int32 entr
 
         for (QuestSpawn const& spawn : GetSpawns(entry))
         {
-            if ((spawn.pos.GetMapId() != bot->GetMapId()) != isOtherMap ||
+            if ((spawn.pos.GetMapId() != bot->GetMapId()) != isOtherMap || !IsThereNow(spawn) ||
                 (!isOtherMap && !(spawn.phaseMask & bot->GetPhaseMask())) ||
                 !NewRpgHelpers::IsInReachOfPlayer(botAI, spawn.pos))
             {
@@ -3995,7 +4034,7 @@ bool NewRpgBaseAction::IsAtSpawn(int32 entry, float distance)
                        [&](QuestSpawn const& spawn)
                        {
                            return spawn.pos.GetMapId() == bot->GetMapId() && (spawn.phaseMask & bot->GetPhaseMask()) &&
-                                  bot->GetExactDist(&spawn.pos) <= distance;
+                                  bot->GetExactDist(&spawn.pos) <= distance && IsThereNow(spawn);
                        });
 }
 
@@ -4065,9 +4104,12 @@ bool NewRpgBaseAction::HasOtherSpawn(NewRpgInfo::DoQuest const& data) const
 {
     std::vector<QuestSpawn> const& spawns = GetSpawns(data.entry);
     return data.entry && data.pos.GetMapId() == bot->GetMapId() &&
-           std::any_of(
-               spawns.begin(), spawns.end(), [&](QuestSpawn const& spawn)
-               { return spawn.pos.GetMapId() == bot->GetMapId() && spawn.pos.GetExactDist(&data.pos) >= 1.0f; });
+           std::any_of(spawns.begin(), spawns.end(),
+                       [&](QuestSpawn const& spawn)
+                       {
+                           return spawn.pos.GetMapId() == bot->GetMapId() &&
+                                  spawn.pos.GetExactDist(&data.pos) >= 1.0f && IsThereNow(spawn);
+                       });
 }
 
 bool NewRpgBaseAction::GoToNextSpawn(NewRpgInfo::DoQuest& data)
@@ -4093,7 +4135,7 @@ bool NewRpgBaseAction::GoToNextSpawn(NewRpgInfo::DoQuest& data)
     std::vector<QuestSpawn> inGrid;
     for (QuestSpawn const& spawn : GetSpawns(data.entry))
     {
-        if (spawn.pos.GetMapId() != bot->GetMapId() || !(spawn.phaseMask & bot->GetPhaseMask()) ||
+        if (spawn.pos.GetMapId() != bot->GetMapId() || !(spawn.phaseMask & bot->GetPhaseMask()) || !IsThereNow(spawn) ||
             spawn.pos.GetExactDist(&data.pos) < 1.0f || !NewRpgHelpers::IsInReachOfPlayer(botAI, spawn.pos) ||
             (isEmptyHere && bot->GetExactDist2d(spawn.pos) < viewRange))
         {

@@ -67,6 +67,10 @@ bool IsQuestCapableDoing(Player* bot, Quest const* quest);
 /// Do we know a place in the world for each thing that the quest asks for? Without one a bot can still be lucky, for
 /// example when the creature comes in an event.
 bool HasPlaceForEachPart(uint32 questId);
+/// Does somebody on a continent take the finished quest? Some stand on a flying ship, others come only when called.
+bool HasTaker(uint32 questId);
+/// Is this a quest with the taming rod, and the hunter has a pet already? Then the rod does not work.
+bool IsPetInTheWay(Player* bot, Quest const* quest);
 /// Bots do not take these. An escort ends with the event of a script, and nothing else tells what to do: no place to
 /// find, nobody to talk to, no item to use. The flag alone is not enough, normal quests have it too.
 bool IsEscortQuest(Quest const* quest);

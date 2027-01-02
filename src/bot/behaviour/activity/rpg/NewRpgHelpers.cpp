@@ -311,6 +311,17 @@ std::unordered_map<uint32, std::vector<uint32>> BuildSpellHitCreatures()
     return creatures;
 }
 
+/// Does the bot have an item with it that it has to use for this quest?
+bool HasItemToUse(Player* bot, Quest const* quest)
+{
+    auto const isUsable = [bot](uint32 itemId)
+    {
+        ItemTemplate const* item = itemId ? sObjectMgr->GetItemTemplate(itemId) : nullptr;
+        return item && NewRpgHelpers::GetItemUseSpell(item) && bot->HasItemCount(itemId);
+    };
+    return isUsable(quest->GetSrcItemId()) || std::ranges::any_of(quest->ItemDrop, isUsable);
+}
+
 /// The spells of the items that a quest gives.
 std::vector<SpellInfo const*> GetQuestItemSpells(Quest const* quest)
 {
@@ -840,7 +851,7 @@ bool IsQuestCapableDoing(Player* bot, Quest const* quest)
         return false;
     }
 
-    return !IsEscortQuest(quest) && !IsVehicleQuest(quest->GetQuestId());
+    return !IsEscortQuest(quest) && !IsVehicleQuest(quest->GetQuestId()) && !IsPetInTheWay(bot, quest);
 }
 
 bool IsEscortQuest(Quest const* quest)
@@ -965,9 +976,11 @@ bool IsQuestMarkerOpen(Player* bot, Quest const* quest, int32 marker)
 
     if (marker == QUEST_MARKER_EXPLORE)
     {
+        uint32 const questId = quest->GetQuestId();
         return quest->HasSpecialFlag(QUEST_SPECIAL_FLAGS_EXPLORATION_OR_EVENT) && !status.Explored &&
-               (!GetExplorePlaces(quest->GetQuestId()).empty() ||
-                !GetTalkCreaturesForQuest(quest->GetQuestId()).empty());
+               (!GetExplorePlaces(questId).empty() || !GetTalkCreaturesForQuest(questId).empty() ||
+                ((!GetItemTargetsForQuest(questId).empty() || !GetItemPlacesForQuest(questId).empty()) &&
+                 HasItemToUse(bot, quest)));
     }
 
     uint32 const item = GetQuestMarkerItem(quest, marker);
@@ -1102,8 +1115,9 @@ void CleanQuestLog(PlayerbotAI* botAI)
                                  [&](uint16 slot)
                                  {
                                      uint32 const questId = bot->GetQuestSlotQuestId(slot);
-                                     bool const isHopeful = hasPlayer || HasPlaceForEachPart(questId) ||
-                                                            bot->GetQuestStatus(questId) == QUEST_STATUS_COMPLETE;
+                                     bool const isDone = bot->GetQuestStatus(questId) == QUEST_STATUS_COMPLETE;
+                                     bool const isHopeful =
+                                         hasPlayer || (HasTaker(questId) && (isDone || HasPlaceForEachPart(questId)));
                                      return std::pair(isHopeful, since[questId]);
                                  });
         std::erase_if(
@@ -1218,6 +1232,16 @@ std::vector<int32> const& GetItemPlacesForQuest(uint32 questId)
 {
     static std::unordered_map<uint32, std::vector<int32>> const places = BuildItemPlaces();
     return FindOrEmpty(places, questId);
+}
+
+bool IsPetInTheWay(Player* bot, Quest const* quest)
+{
+    // The same pets as in the script of the core for the spell (spell_hun_tame_beast), also one that is away.
+    PetStable const* stable = bot->GetPetStable();
+    return stable && (stable->CurrentPet || stable->GetUnslottedHunterPet()) && bot->IsClass(CLASS_HUNTER) &&
+           quest->GetRequiredClasses() &&
+           std::ranges::any_of(GetQuestItemSpells(quest),
+                               [](SpellInfo const* spellInfo) { return spellInfo->NeedsExplicitUnitTarget(); });
 }
 
 bool IsSightSpell(SpellInfo const* spellInfo)
