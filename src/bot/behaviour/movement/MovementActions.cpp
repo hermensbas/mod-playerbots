@@ -16,6 +16,7 @@
 #include "Event.h"
 #include "FleeManager.h"
 #include "GameObject.h"
+#include "GenericTriggers.h"
 #include "Group.h"
 #include "LastMovementValue.h"
 #include "LastSpellCastValue.h"
@@ -1470,6 +1471,13 @@ bool FleeFromEnemiesAction::IsNextToTank() const
     }
 
     return false;
+}
+
+// Not in cmangos: the action can wait some seconds behind a potion, a heal or Vanish. After that the bot is healthy
+// again, or its enemies are gone, and it would only turn its back to the last one.
+bool FleeFromEnemiesAction::isUseful()
+{
+    return PanicTrigger(botAI).IsActive() || OutnumberedTrigger(botAI).IsActive();
 }
 
 // cmangos MovementAction::Flee, the part for a bot without a group.

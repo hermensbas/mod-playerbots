@@ -235,6 +235,8 @@ public:
 
     /// Runs one step on.
     bool Execute(Event event) override;
+    /// Yes as long as the reason is still there.
+    bool isUseful() override;
 
 private:
     /// Is a tank near?
