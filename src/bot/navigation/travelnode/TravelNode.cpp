@@ -4838,55 +4838,170 @@ void TravelNodeMap::generateZoneMeanNodes()
     LOG_INFO("playerbots", ">> Zone centre nodes for {} areas.", areaPoints.size());
 }
 
-// cmangos addManualNodes: nodes for places that generation does not find. The last one is ours: the crater of the
-// Searing Gorge has many quest places, and most of them could be reached from only one of the nodes around it.
+namespace
+{
+/// A travel node that stands in the code.
+struct ManualNode
+{
+    uint32 mapId;
+    float x;
+    float y;
+    float z;
+    char const* name;
+};
+
+// Nodes for places that the generation does not find. The first 32 come from cmangos. The others are ours: a bot
+// that starts at any other node does not get to the quest places around them. Each one is on open ground, away from
+// enemies.
+constexpr std::array<ManualNode, 142> MANUAL_NODES = {{
+    {0, -10416.45f, -3832.53f, -36.92f, "c1-Sunken Temple"},
+    {0, -10408.70f, -3834.29f, -44.69f, "c2-Sunken Temple"},
+    {0, -10325.23f, -3865.86f, -44.45f, "c3-Sunken Temple"},
+    {0, -11367.45f, 1617.10f, 71.22f, "c1-Deadmine exit"},
+    {0, -11367.12f, 1610.48f, 76.63f, "c2-Deadmine exit"},
+    {0, -11381.49f, 1584.11f, 82.10f, "c3-Deadmine exit"},
+    {0, -11379.64f, 1578.79f, 87.84f, "c4-Deadmine exit"},
+    {0, -11340.23f, 1571.61f, 94.44f, "c5-Deadmine exit"},
+    {1, -3034.70f, 144.04f, 70.87f, "c-Tauren start"},
+    {1, -1424.04f, 2945.01f, 134.54f, "c-Maraudon"},
+    {1, 4158.01f, 877.60f, -20.68f, "c1-Blackfathom Deeps"},
+    {1, 4156.60f, 909.89f, -20.97f, "c2-Blackfathom Deeps"},
+    {1, 4157.46f, 916.44f, -17.40f, "c3-Blackfathom Deeps"},
+    {1, -588.53f, -2037.69f, 57.60f, "c1-Wailing Caverns"},
+    {1, 7016.75f, -2153.84f, 595.09f, "c1-Timbermaw Hold"},
+    {530, 571.10f, 6938.97f, -16.81f, "c1-Coilfang"},
+    {530, 571.10f, 6938.97f, -15.20f, "c2-Coilfang"},
+    {530, 651.07f, 6865.37f, -82.34f, "c3-Coilfang"},
+    {530, 607.17f, 6908.68f, -49.20f, "c4-Coilfang"},
+    {530, 574.68f, 6942.93f, -37.72f, "c5-Coilfang"},
+    {530, 723.74f, 6865.78f, -74.10f, "c6-Coilfang"},
+    {530, 731.57f, 6866.01f, -70.47f, "c7-Coilfang"},
+    {0, -7502.20f, -1152.98f, 269.55f, "c1-Blackrock Mountain"},
+    {0, -7591.31f, -1114.44f, 249.91f, "c2-Blackrock Mountain"},
+    {609, 2528.22f, -5580.44f, 162.02f, "c1-The Noxious Pass"},
+    {609, 2538.35f, -5573.05f, 162.46f, "c2-The Noxious Pass"},
+    {609, 2546.61f, -5563.89f, 162.88f, "c3-The Noxious Pass"},
+    {609, 2563.52f, -5547.79f, 163.27f, "c4-The Noxious Pass"},
+    {1, -3626.39f, 917.37f, 150.13f, "c1-Dire Maul"},
+    {1, -3628.08f, 919.55f, 137.84f, "c2-Dire Maul"},
+    {609, 2390.02f, -5640.91f, 377.09f, "c1-Ebon Hold"},
+    {609, 2383.65f, -5645.20f, 420.77f, "c2-Ebon Hold"},
+    {0, -6620.50f, -1367.20f, 199.40f, "c1-Searing Gorge"},
+    {0, -11286.00f, 1571.10f, 69.47f, "c1-Westfall The Dagger Hills"},
+    {0, -10744.04f, -3445.42f, -17.42f, "c1-Blasted Lands"},
+    {0, -538.83f, -4122.37f, 216.27f, "c1-The Hinterlands JinthaAlor"},
+    {0, -1677.42f, -1444.62f, 46.87f, "c1-Arathi Highlands"},
+    {0, -485.18f, -1328.96f, 52.91f, "c1-Hillsbrad Foothills Durnholde Keep"},
+    {0, -5608.56f, -1746.04f, 360.43f, "c1-Dun Morogh"},
+    {0, -11344.69f, 1540.80f, 28.84f, "c2-Westfall The Dagger Hills"},
+    {0, -10247.09f, 291.73f, 2.82f, "c1-Duskwood Forlorn Rowe"},
+    {0, -14684.07f, 542.87f, 0.23f, "c1-Stranglethorn Vale Wild Shore"},
+    {0, -11342.13f, -933.28f, 32.67f, "c1-Stranglethorn Vale"},
+    {0, -274.45f, -4028.77f, 174.12f, "c2-The Hinterlands JinthaAlor"},
+    {0, 783.46f, -247.43f, 136.95f, "c1-Alterac Mountains Ruins of Alterac"},
+    {0, -7023.90f, -1327.47f, 242.43f, "c1-Searing Gorge The Cauldron"},
+    {0, -10809.47f, -3562.71f, -9.74f, "c2-Blasted Lands"},
+    {0, -10247.97f, -3910.21f, 18.47f, "c1-Swamp of Sorrows Pool of Tears"},
+    {0, -6542.80f, -1284.23f, 137.98f, "c2-Searing Gorge"},
+    {0, -10600.27f, -1503.73f, 93.24f, "c1-Duskwood"},
+    {0, -6481.45f, 319.67f, 375.14f, "c1-Dun Morogh Coldridge Valley"},
+    {0, 1423.28f, 548.80f, 45.05f, "c1-Silverpine Forest The Shining Strand"},
+    {0, 2765.87f, 1174.05f, 5.28f, "c1-Tirisfal Glades"},
+    {1, -1063.60f, 469.69f, 24.48f, "c1-Mulgore"},
+    {1, -7435.56f, 1377.64f, -83.79f, "c1-Silithus HiveZora"},
+    {1, 5242.67f, -4784.00f, 690.54f, "c1-Winterspring Frostwhisper Gorge"},
+    {1, -7413.60f, 1717.76f, -88.42f, "c2-Silithus HiveZora"},
+    {1, -8458.67f, -4192.00f, 12.85f, "c1-Tanaris"},
+    {1, -8319.87f, 709.60f, -72.96f, "c1-Silithus"},
+    {1, -6235.96f, 1033.29f, -39.37f, "c1-Silithus HiveAshi"},
+    {1, -7556.40f, 1704.24f, -35.94f, "c3-Silithus HiveZora"},
+    {1, -7916.13f, -2437.51f, -28.96f, "c1-Tanaris The Noxious Lair"},
+    {1, -7733.33f, 219.33f, -35.11f, "c1-Silithus HiveRegal"},
+    {1, -9157.33f, -4112.00f, -42.76f, "c1-Tanaris The Gaping Chasm"},
+    {1, 3947.33f, 740.30f, 6.68f, "c1-Ashenvale"},
+    {1, -7983.84f, -1129.73f, -325.18f, "c1-UnGoro Crater Terror Run"},
+    {1, 4403.32f, 820.61f, 30.26f, "c1-Darkshore Twilight Shore"},
+    {1, 4994.18f, -424.13f, 319.15f, "c1-Felwood Jaedenar"},
+    {1, -1397.47f, -249.87f, -0.09f, "c1-Mulgore The Golden Plains"},
+    {1, -5407.41f, 61.87f, 38.42f, "c1-Feralas The Writhing Deep"},
+    {1, 1827.51f, -2746.13f, 81.81f, "c1-Ashenvale The DorDanil Barrow Den"},
+    {1, -8551.42f, -4275.46f, 12.77f, "c2-Tanaris"},
+    {1, -5312.84f, 431.73f, 11.41f, "c2-Feralas The Writhing Deep"},
+    {1, -6595.31f, 771.87f, -52.95f, "c2-Silithus HiveAshi"},
+    {1, -894.57f, 386.90f, 30.09f, "c2-Mulgore"},
+    {1, 1780.98f, -3995.16f, 53.57f, "c1-Orgrimmar"},
+    {1, 3610.88f, -5399.33f, 110.37f, "c1-Azshara Temple of Zin-Malor"},
+    {1, -7706.72f, -2606.69f, -56.04f, "c2-Tanaris The Noxious Lair"},
+    {1, -8387.00f, -4116.63f, 11.39f, "c3-Tanaris"},
+    {1, 10057.42f, 2572.09f, 1283.23f, "c1-Darnassus Cenarion Enclave"},
+    {1, -4460.48f, 954.77f, 150.88f, "c1-Feralas"},
+    {1, -5175.56f, -2180.44f, 94.01f, "c1-Thousand Needles Darkcloud Pinnacle"},
+    {1, -5541.33f, 2288.00f, 4.47f, "c1-Feralas The Forgotten Coast"},
+    {1, 3573.87f, -5321.29f, 132.05f, "c2-Azshara Temple of Zin-Malor"},
+    {530, -730.67f, 3834.67f, 97.07f, "c1-Hellfire Peninsula"},
+    {530, -709.39f, 2729.81f, 13.79f, "c1-Hellfire Peninsula Honor Hold"},
+    {530, 1749.53f, 5423.47f, 154.64f, "c1-Blades Edge Mountains Deaths Door"},
+    {530, 827.32f, 6854.74f, 22.69f, "c1-Zangarmarsh"},
+    {530, -329.87f, 3014.67f, -66.15f, "c1-Hellfire Peninsula Hellfire Citadel"},
+    {530, -3458.80f, 295.73f, 93.47f, "c1-Shadowmoon Valley Atamal Terrace"},
+    {530, 4063.52f, 3863.47f, 193.77f, "c1-Netherstorm Manaforge Ara"},
+    {530, -546.36f, 8864.36f, 228.93f, "c1-Nagrand Warmaul Hill"},
+    {530, -3686.97f, 272.73f, 91.00f, "c1-Shadowmoon Valley Ruins of Karabor"},
+    {530, 10233.81f, -7355.23f, 39.80f, "c1-Eversong Woods"},
+    {530, -1607.58f, -10651.47f, 135.51f, "c1-Bloodmyst Isle Amberweb Pass"},
+    {530, -2120.53f, 5980.36f, 66.86f, "c1-Nagrand The Barrier Hills"},
+    {530, 4197.56f, 2847.38f, 150.56f, "c1-Netherstorm The Stormspire"},
+    {530, -1649.82f, 5538.84f, 7.70f, "c1-Shattrath City Lower City"},
+    {530, -2469.33f, 1637.33f, -13.53f, "c1-Shadowmoon Valley"},
+    {530, -3180.00f, 1918.03f, 121.61f, "c1-Shadowmoon Valley The Deathforge"},
+    {530, 3238.80f, 3964.76f, 162.13f, "c1-Netherstorm"},
+    {530, -1241.13f, 5800.18f, 2.75f, "c1-Terokkar Forest The Barrier Hills"},
+    {530, -2778.67f, 816.00f, 25.83f, "c2-Shadowmoon Valley"},
+    {530, 10095.49f, -7066.37f, 17.57f, "c2-Eversong Woods"},
+    {530, -2513.42f, 5383.78f, 27.73f, "c1-Terokkar Forest Veil Skith"},
+    {530, -3419.56f, 4104.58f, 62.81f, "c1-Terokkar Forest The Bone Wastes"},
+    {530, 10655.50f, -6208.57f, 44.81f, "c1-Eversong Woods Sunstrider Isle"},
+    {530, 3643.42f, 6545.33f, 155.27f, "c1-Blades Edge Mountains Grishnath"},
+    {530, 4614.70f, 2432.73f, 195.26f, "c1-Netherstorm Ruins of Farahlon"},
+    {571, 5722.67f, 2160.00f, 504.60f, "c1-Icecrown Icecrown Citadel"},
+    {571, 2701.91f, -3509.80f, 161.48f, "c1-Howling Fjord Gjalerbron"},
+    {571, 2447.68f, -3666.40f, 161.58f, "c2-Howling Fjord Gjalerbron"},
+    {571, 3396.56f, -5114.40f, 326.51f, "c1-Grizzly Hills Dun Argol"},
+    {571, 6627.60f, 2325.83f, 651.74f, "c1-Icecrown Corprethar: The Horror Gate"},
+    {571, 6824.13f, 1456.97f, 391.02f, "c1-Icecrown Mordrethar: The Death Gate"},
+    {571, 3546.67f, -986.67f, 76.28f, "c1-Dragonblight Wintergarde Keep"},
+    {571, 6855.92f, 3037.73f, 526.47f, "c1-Icecrown"},
+    {571, 7354.67f, -1669.33f, 1144.69f, "c1-The Storm Peaks"},
+    {571, 6633.20f, 3089.17f, 686.77f, "c2-Icecrown"},
+    {571, 6533.33f, 2778.67f, 651.17f, "c2-Icecrown Corprethar: The Horror Gate"},
+    {571, 2926.53f, 6133.40f, 77.71f, "c1-Borean Tundra Warsong Hold"},
+    {571, 5554.69f, 3162.40f, 489.62f, "c3-Icecrown"},
+    {571, -55.60f, -3449.02f, 4.28f, "c1-Howling Fjord Garvans Reef"},
+    {571, 4176.16f, -3738.56f, 130.16f, "c1-Grizzly Hills Grizzlemaw"},
+    {571, 8346.27f, -575.60f, 913.18f, "c1-The Storm Peaks Terrace of the Makers"},
+    {571, 4225.80f, 2198.83f, 127.46f, "c1-Dragonblight Icemist Village"},
+    {571, 4374.62f, 5415.82f, 86.82f, "c1-Borean Tundra Magmoth"},
+    {571, 5275.35f, 3537.53f, 387.10f, "c1-Wintergrasp"},
+    {571, 7682.36f, 5089.60f, 18.71f, "c1-Icecrown Onslaught Harbor"},
+    {571, 2856.67f, 1149.55f, 131.62f, "c1-Dragonblight Snowfall Glade"},
+    {571, 3401.91f, -5386.76f, 268.16f, "c2-Grizzly Hills Dun Argol"},
+    {571, 5046.71f, -3682.13f, 401.84f, "c1-ZulDrak Kolramas"},
+    {571, 5925.42f, 563.91f, 610.01f, "c1-Crystalsong Forest"},
+    {571, 6106.42f, 1945.27f, 633.05f, "c1-Icecrown Malykriss: The Vile Hold"},
+    {571, 6497.96f, 1961.33f, 640.41f, "c2-Icecrown Malykriss: The Vile Hold"},
+    {571, 7130.69f, -1347.53f, 916.59f, "c1-The Storm Peaks The Foot Steppes"},
+    {571, 7355.87f, -2962.37f, 913.67f, "c1-The Storm Peaks Dun Niffelem"},
+    {571, 2547.82f, -5085.42f, 322.37f, "c1-Howling Fjord Frostblade Peak"},
+    {571, 3953.81f, 2352.83f, 122.65f, "c2-Dragonblight Icemist Village"},
+    {571, 550.42f, -4583.87f, 204.67f, "c1-Howling Fjord New Agamand"},
+    {571, 8205.82f, -307.02f, 967.60f, "c1-The Storm Peaks Narvirs Cradle"},
+    {571, 912.09f, -2897.09f, 59.34f, "c1-Howling Fjord The Isle of Spears"},
+}};
+}  // namespace
+
+// From cmangos.
 void TravelNodeMap::addManualNodes()
 {
-    struct ManualNode
-    {
-        uint32 mapId;
-        float x;
-        float y;
-        float z;
-        char const* name;
-    };
-
-    static std::array<ManualNode, 33> const manualNodes = {{
-        {0, -10416.45f, -3832.53f, -36.92f, "c1-Sunken Temple"},
-        {0, -10408.70f, -3834.29f, -44.69f, "c2-Sunken Temple"},
-        {0, -10325.23f, -3865.86f, -44.45f, "c3-Sunken Temple"},
-        {0, -11367.45f, 1617.10f, 71.22f, "c1-Deadmine exit"},
-        {0, -11367.12f, 1610.48f, 76.63f, "c2-Deadmine exit"},
-        {0, -11381.49f, 1584.11f, 82.10f, "c3-Deadmine exit"},
-        {0, -11379.64f, 1578.79f, 87.84f, "c4-Deadmine exit"},
-        {0, -11340.23f, 1571.61f, 94.44f, "c5-Deadmine exit"},
-        {1, -3034.70f, 144.04f, 70.87f, "c-Tauren start"},
-        {1, -1424.04f, 2945.01f, 134.54f, "c-Maraudon"},
-        {1, 4158.01f, 877.60f, -20.68f, "c1-Blackfathom Deeps"},
-        {1, 4156.60f, 909.89f, -20.97f, "c2-Blackfathom Deeps"},
-        {1, 4157.46f, 916.44f, -17.40f, "c3-Blackfathom Deeps"},
-        {1, -588.53f, -2037.69f, 57.60f, "c1-Wailing Caverns"},
-        {1, 7016.75f, -2153.84f, 595.09f, "c1-Timbermaw Hold"},
-        {530, 571.10f, 6938.97f, -16.81f, "c1-Coilfang"},
-        {530, 571.10f, 6938.97f, -15.20f, "c2-Coilfang"},
-        {530, 651.07f, 6865.37f, -82.34f, "c3-Coilfang"},
-        {530, 607.17f, 6908.68f, -49.20f, "c4-Coilfang"},
-        {530, 574.68f, 6942.93f, -37.72f, "c5-Coilfang"},
-        {530, 723.74f, 6865.78f, -74.10f, "c6-Coilfang"},
-        {530, 731.57f, 6866.01f, -70.47f, "c7-Coilfang"},
-        {0, -7502.20f, -1152.98f, 269.55f, "c1-Blackrock Mountain"},
-        {0, -7591.31f, -1114.44f, 249.91f, "c2-Blackrock Mountain"},
-        {609, 2528.22f, -5580.44f, 162.02f, "c1-The Noxious Pass"},
-        {609, 2538.35f, -5573.05f, 162.46f, "c2-The Noxious Pass"},
-        {609, 2546.61f, -5563.89f, 162.88f, "c3-The Noxious Pass"},
-        {609, 2563.52f, -5547.79f, 163.27f, "c4-The Noxious Pass"},
-        {1, -3626.39f, 917.37f, 150.13f, "c1-Dire Maul"},
-        {1, -3628.08f, 919.55f, 137.84f, "c2-Dire Maul"},
-        {609, 2390.02f, -5640.91f, 377.09f, "c1-Ebon Hold"},
-        {609, 2383.65f, -5645.20f, 420.77f, "c2-Ebon Hold"},
-        {0, -6620.50f, -1367.20f, 199.40f, "c1-Searing Gorge"},
-    }};
-
     // Some of these are near other nodes on purpose, so only a node on the same spot counts as the same node.
     auto const addManualNode = [this](WorldPosition const& position, char const* name)
     {
@@ -4900,7 +5015,7 @@ void TravelNodeMap::addManualNodes()
         return node;
     };
 
-    for (ManualNode const& manual : manualNodes)
+    for (ManualNode const& manual : MANUAL_NODES)
     {
         addManualNode(WorldPosition(manual.mapId, manual.x, manual.y, manual.z), manual.name);
     }
