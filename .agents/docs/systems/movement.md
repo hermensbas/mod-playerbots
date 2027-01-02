@@ -66,6 +66,20 @@ has many small ones. So the same 1024 reach far on a field, and not so far in a 
 | `verticesPerMapEdge`, `verticesPerTileEdge`, `maxSimplificationError` | How large and how exact the pieces are. More exact means more pieces, so 1024 of them reach less far |
 | `walkableSlopeAngle`, `walkableClimb`, `walkableHeight`, `walkableRadius` | Where there is ground at all. No search finds a way over a hole: it looks at all its pieces, and costs the most |
 
+**The maps have versions, and a server refuses others:** maps 10, vmaps 4.9, mmaps 22 since January 2027. `make start`
+says it when they are too old. The builder is in the core, in `src/common/Navigation`, with our repairs in
+`TileRepairs`: steep ground is marked (`NAV_GROUND_STEEP`), ground wins over water, and spiral ramps stay in one piece.
+Only maps that somebody made with our core have them (`make playerbot-map`, `make client-map`).
+
+- **Some ground is closed for everybody** (`Map::IsImpassable`). That ground has no walking map, a bridge or a house on it
+  does. What moves without a walking map must ask itself: jumps, knockbacks and a dive use
+  `BotPathGenerator::EntersImpassable`. It counts all that is above the lowest ground of such a piece, so also a bridge.
+  A bot far out at sea does not ask: a straight line is its last way out.
+- **The deep sea has no walking map,** not for its surface and not for its floor. A bot out there swims in a straight line
+  to a goal within 225 yards (`BuildPathFromOpenSea`).
+- **Water is a set of marks, not one value.** Deep sea is `OCEAN` and `DARK_WATER` together: test with `&`, never with
+  `==` or a `switch`.
+
 The creatures of the world walk on the same maps. The links of the travel nodes are made on them too, with a
 search of their own (`TravelNodePathGenerator`, and in dungeons `BotPathGenerator::SetTravelNodeGeneration`): after new
 maps they must be made again (`generatenode`). The `Bot` settings change nothing for them.

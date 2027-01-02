@@ -204,16 +204,19 @@ first: a player with a game client gets everything as before.
 | Creatures and objects that only paused bots see are not updated | Paused | `Player::SetKeepsSurroundingsActive`, `Map::Update`, `Creature::IsUpdateNeeded` |
 | The bot itself gets 4 updates in a second, its pet too | Paused | `WorldObject::UpdateOrRest`, `GetUpdateInterval` |
 | Creatures that stand or wander, chairs and signs get 1 to 4 updates in a second, patrols 4 | Where no client is near | `Creature::GetUpdateInterval`, `GameObject::GetUpdateInterval` |
-| No blocks for new, changed and gone objects | All | `Object::BuildFieldsUpdate`, `Player::UpdateVisibilityOf` |
+| No blocks for new, changed and gone objects | All | `Object::BuildFieldsUpdate`, `Player::UpdateVisibilityOf`, `VisibilityUpdateBatch` |
 
 - **The module says when:** `BotActivity::UpdatePeace` switches the surroundings off in a pause, and back on before the
   bot does anything. It also sets `UNIT_FLAG_IMMUNE_TO_NPC`, so that no creature attacks a paused bot.
 - **The time adds up.** An update that comes later gets the whole time since the last one. So read the `diff`, and never
   count updates.
-- **These packets do not reach a bot any more:** `SMSG_UPDATE_OBJECT`, `SMSG_DESTROY_OBJECT` and `SMSG_AURA_UPDATE_ALL`.
-  A trigger for them never fires. Who sees whom is right as before: ask `HaveAtClient` or the state itself.
-- **Near a client each object needs each update** (`WorldObject::IsNearClient`). `Unit` keeps the finished messages until
-  its next update (`_valuesUpdateCache`). With fewer updates a player would get old ones: old health, old mana.
+- **Do not count on these packets for a bot:** `SMSG_UPDATE_OBJECT`, `SMSG_DESTROY_OBJECT` and `SMSG_AURA_UPDATE_ALL`. A
+  few still come (a ship, an object that is removed), most do not. Who sees whom is right as before: ask `HaveAtClient`
+  or the state itself.
+- **A bot that wakes up looks around once, also when it stands still** (`UpdateObjectVisibility(true)`). Without the
+  force, the map skips the look of somebody who did not move, and the creatures around the bot go on resting.
+- **Near a client each object needs each update** (`WorldObject::IsNearClient`), or a player sees creatures that move in
+  jerks.
 - Always each update: a fight, an event or a spell, active objects, summons, dungeons, raids and battlegrounds.
 
 ## Before you push
@@ -233,6 +236,14 @@ How you find the mistake, step by step: [after a crash](../debugging.md#after-a-
 
 ## Our core
 
-It is AzerothCore with fifteen small changes, each a commit with its explanation. The three that this module cannot do
-without: `Player::CustomSlots`, the hook `CanCalculatePath`, and `Player::SetKeepsSurroundingsActive`. So a push of the
-core goes before one of the module.
+It is AzerothCore with a small number of changes, each a commit with its explanation. The three that this module cannot
+do without: `Player::CustomSlots`, the hook `CanCalculatePath`, and `Player::SetKeepsSurroundingsActive`. So a push of
+the core goes before one of the module.
+
+- **New work goes to the branch `development`,** in the core and in the module. Only what is tested goes to `master`. The
+  two branches belong together: the module of `development` does not compile with the core of `master`.
+- **Arena:** AzerothCore wants a player next to the battlemaster. Our core lets a player without a client sign up from
+  everywhere on the map, or nobody would play against a real player (`HandleBattlemasterJoinArena`).
+- **Follow AzerothCore:** merge, no rebase, so no force push. Read `doc/changelog/master.md` of the core first: it says
+  what breaks. Our changes to the walking maps are in `src/common/Navigation/TileRepairs`, so that the conflicts stay
+  small.
