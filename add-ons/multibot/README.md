@@ -13,9 +13,9 @@ missing. **From another MultiBot:** the same. Your windows are then back at thei
 
 ## Use
 
-**It works the same everywhere:** Right-Click opens a menu, and Left-Click does something. A round button opens a menu, a
-square one does something. Above each round button is one slot with the thing that you use most. Its menu opens at the same
-place, and Right-Click in the menu puts something else in the slot.
+**It works the same everywhere:** Left-Click on a round button opens its menu, and Left-Click on a square one does something.
+Above each round button is one slot with the thing that you use most. The menu opens at the same place, and Right-Click in the
+menu puts something else in the slot.
 
 ```
  the menu is closed                       the menu is open
@@ -24,18 +24,19 @@ place, and Right-Click in the menu puts something else in the slot.
                                              [ Stay   ] <- Right-Click: this one in the slot
     [ Stay   ] <- Left-Click: they stay      [ Follow ]
         |                                        |
-    ( Orders ) <- Right-Click: the menu      ( Orders )
+    ( Orders ) <- Left-Click: the menu       ( Orders ) <- Left-Click: closes it
 ```
 
 | Where | Left-Click | Right-Click |
 |---|---|---|
-| Round button | Its first order, or opens the menu. Hold the mouse on it to read which | Opens or closes the menu |
+| Round button | Opens or closes the menu | The same |
 | In a menu | Does it now | Puts it in the slot and closes the menu |
 | Slot above the button | Does it | Opens the menu |
 
 In the menu, a yellow check mark shows what is in the slot. Your choices are saved for each character. The raid icons, the
-list of your bots and the gear have no slot. In the bar of a bot there is no room for slots, so there the button itself
-changes, for that bot only, and Right-Click a second time takes it back.
+list of your bots and the gear have no slot. In the bar of a bot there is no room for slots, so there the round button
+itself becomes your choice, for that bot only: Left-Click does it, and Right-Click opens the menu. Right-Click on the same thing
+in the menu a second time takes it back.
 
 - **Lit is on, gray is off.** Left-Click changes it. Orders such as *Stay* get a border when you choose them.
 - **Hold the mouse on a button** to read what it does.
@@ -45,8 +46,8 @@ changes, for that bot only, and Right-Click a second time takes it back.
 
 | Button | What |
 |---|---|
-| Raid icons | The button is always the star. Left-Click on an icon puts it on your target, and sends its text to your group. **Right-Click on an icon in the menu: write your own text**, such as an [order for the bots](../../wiki/Playerbot-Commands.md#5-fight). A `;` is between two orders |
-| Attack, flee | Everybody, or one role from the menu |
+| Raid icons | Left-Click on an icon puts it on your target, and sends its text to your group. **Right-Click on an icon in the menu: write your own text**, such as an [order for the bots](../../wiki/Playerbot-Commands.md#5-fight). A `;` is between two orders |
+| Attack, flee | Everybody, or one role |
 | Orders | Follow, stay, guard, and more |
 | Formation | How they walk with you |
 | Summon | They come to you |
@@ -61,11 +62,11 @@ changes, for that bot only, and Right-Click a second time takes it back.
 
 ### Your bots
 
-Right-Click on the scroll shows the list. Left-Click on a bot logs it in, or opens and closes its own bar. Right-Click logs
+Left-Click on the scroll shows the list. Left-Click on a bot logs it in, or opens and closes its own bar. Right-Click logs
 it out. In the bar of a bot, the strategies of its class are to the left. To the right is how it fights, its own way (quests,
 fishing ...), questions, and its bags, spells, talents and builds.
 
-Something is not right? Left-Click on the scroll: the add-on asks all bots again.
+Something is not right? Left-Click on the clock above the list: the add-on asks all bots again.
 
 ### Developer
 

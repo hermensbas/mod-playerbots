@@ -134,8 +134,8 @@ end
 
 -- BUTTONS ABOVE THE LIST --
 
--- A button with a row of choices to its left: { icon, tip, onClick }. onLeft, leftTip: see Button:setMenu.
-local function addChoices(key, y, icon, tip, choices, onLeft, leftTip)
+-- A button with a row of choices to its left: { icon, tip, onClick }.
+local function addChoices(key, y, icon, tip, choices)
     local size = 31 -- larger than the button itself, as in all menus
     local row = control:addFrame(key, -30, y + (control.size - size) / 2, size)
     row:Hide()
@@ -146,7 +146,7 @@ local function addChoices(key, y, icon, tip, choices, onLeft, leftTip)
         end)
     end
     local button = control:addButton(key, 0, y, icon, tip)
-    button:setMenu(row, onLeft, leftTip)
+    button:setMenu(row)
     button:makeRound()
 end
 
@@ -174,7 +174,7 @@ local function addFilter()
         local icon = MultiBot.icon("filter_" .. string.lower(name))
         table.insert(choices, { icon, tips.units[string.lower(name)], function() setClass(name, icon) end })
     end
-    addChoices("Filter", 0, all, tips.units.filter, choices, choices[1][3], tips.left.filter)
+    addChoices("Filter", 0, all, tips.units.filter, choices)
 end
 
 local function addRosters()
@@ -186,7 +186,7 @@ local function addRosters()
         end
         table.insert(choices, { icon, tips.units[name], function() setRoster(name, icon) end })
     end
-    addChoices("Roster", 30, choices[1][1], tips.units.roster, choices, choices[2][3], tips.left.roster)
+    addChoices("Roster", 30, choices[1][1], tips.units.roster, choices)
 end
 
 -- Logs in bots of the list until the group has this size.
@@ -232,12 +232,13 @@ function Units:addTo(bar)
     addRosters()
     addInvite()
     addAll(-height)
+    control:addButton("Again", 0, 90, "inv_misc_pocketwatch_01", tips.units.again, readAgain)
 
-    local place = control:addFrame("Pages", 0, 92, 28, 80, 20)
+    local place = control:addFrame("Pages", 0, 122, 28, 80, 20)
     pages = MultiBot.newPages(place, -60, 0, 0, 4, 0, ROWS, showRows)
 
     local button = bar:addButton("Units", 0, 0, "inv_scroll_04", tips.units.master)
-    button:setMenu(frame, readAgain, tips.left.units)
+    button:setMenu(frame)
     button:makeRound()
     button:addLine()
 end

@@ -97,14 +97,8 @@ MultiBot.languages.enUS = {
         menu = "|cffff0000Right-click: menu|r",
         default = "|cffff0000Right-click: always show it|r",
         left = {
-            default = "|cffff0000Left-click: NAME|r",
-            attack = "|cffff0000Left-click: everybody attacks your target|r",
-            flee = "|cffff0000Left-click: everybody flees|r",
-            orders = "|cffff0000Left-click: the bots follow you|r",
-            formation = "|cffff0000Left-click: the bots tell their formation|r",
-            units = "|cffff0000Left-click: asks all bots again|r",
-            filter = "|cffff0000Left-click: all classes|r",
-            roster = "|cffff0000Left-click: the bots of your group|r"
+            menu = "|cffff0000Left-click: menu|r",
+            default = "|cffff0000Left-click: NAME|r"
         },
         follow =
             "Follow\n" ..
@@ -159,6 +153,9 @@ MultiBot.languages.enUS = {
             where = "Where are you?\n|cffffffffIts place, and what it does.|r"
         },
         attack = {
+            all =
+                "Everybody attacks your target\n" ..
+                "|cff999999(Executed by: Raid, Party)|r",
             dps =
                 "DPS Attack\n" ..
                 "|cffffffffAll DPS attack your Target.|r\n" ..
@@ -573,6 +570,9 @@ MultiBot.languages.enUS = {
             wait = "Wait first\n|cffffffffGives the tank some seconds.|r"
         },
         flee = {
+            all =
+                "Everybody flees\n" ..
+                "|cff999999(Executed by: Raid, Party)|r",
             dps =
                 "DPS Flee\n" ..
                 "|cffffffffAll DPS flee.|r\n" ..
@@ -614,6 +614,9 @@ MultiBot.languages.enUS = {
                 "|cff999999(Executed by: Target)|r"
         },
         format = {
+            ask =
+                "The bots tell their formation\n" ..
+                "|cff999999(Executed by: Raid, Party)|r",
             arrow =
                 "Arrow Formation\n" ..
                 "|cffffffffBots line up in an arrow formation, facing and aligned in your direction\n" ..
@@ -1749,6 +1752,7 @@ MultiBot.languages.enUS = {
                 "\n" ..
                 "|cffff0000Left-click to activate.|r\n" ..
                 "|cff999999(Executed by: System)|r",
+            again = "Asks all bots again",
             loginall =
                 "Log in all bots\n|cffffffffAll characters of your account. It takes a moment.|r",
             logoutall =

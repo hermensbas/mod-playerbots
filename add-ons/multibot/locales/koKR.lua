@@ -96,14 +96,8 @@ MultiBot.languages.koKR = {
         menu = "|cffff0000오른쪽 클릭: 메뉴|r",
         default = "|cffff0000오른쪽 클릭: 항상 표시|r",
         left = {
-            default = "|cffff0000왼쪽 클릭: NAME|r",
-            attack = "|cffff0000왼쪽 클릭: 모두 당신의 대상을 공격합니다|r",
-            flee = "|cffff0000왼쪽 클릭: 모두 도망칩니다|r",
-            orders = "|cffff0000왼쪽 클릭: 봇이 당신을 따라옵니다|r",
-            formation = "|cffff0000왼쪽 클릭: 봇이 자신의 진형을 말합니다|r",
-            units = "|cffff0000왼쪽 클릭: 모든 봇에게 다시 물어봅니다|r",
-            filter = "|cffff0000왼쪽 클릭: 모든 직업|r",
-            roster = "|cffff0000왼쪽 클릭: 당신 그룹의 봇|r"
+            menu = "|cffff0000왼쪽 클릭: 메뉴|r",
+            default = "|cffff0000왼쪽 클릭: NAME|r"
         },
         follow =
             "팔로우\n" ..
@@ -162,6 +156,9 @@ MultiBot.languages.koKR = {
             where = "어디야?\n|cffffffff위치와 하는 일.|r"
         },
         attack = {
+            all =
+                "모두 당신의 대상을 공격합니다\n" ..
+                "|cff999999(명령 실행: 팀, 분대)|r",
             dps =
                 "DPS 공격\n" ..
                 "|cffffffff이 명령을 사용하면 DPS가 타겟에 대한 공격을 시작합니다.|r\n" ..
@@ -501,6 +498,9 @@ MultiBot.languages.koKR = {
             wait = "먼저 대기\n|cffffffff탱커에게 몇 초를 줍니다.|r"
         },
         flee = {
+            all =
+                "모두 도망칩니다\n" ..
+                "|cff999999(명령 실행: 팀, 분대)|r",
             dps =
                 "DPS 탈출\n" ..
                 "|cffffffff이 명령을 내리면 DPS가 도망치기 시작할 것입니다.|r\n" ..
@@ -540,6 +540,9 @@ MultiBot.languages.koKR = {
                 "|cff999999(명령 실행: 대상)|r"
         },
         format = {
+            ask =
+                "봇이 자신의 진형을 말합니다\n" ..
+                "|cff999999(명령 실행: 팀, 분대)|r",
             arrow =
                 "화살표 형성\n" ..
                 "|cffffffff로봇들은 화살표 형태로 배열되어 있습니다.\n" ..
@@ -1676,6 +1679,7 @@ MultiBot.languages.koKR = {
         },
         units = {
             actives = "팀 필터\n|cffffffff활동중인 팀을 보여줍니다.|r\n\n|cffff0000활성 팀을 선택하려면 왼쪽 클릭|r\n|cff999999(명령 실행: 시스템)|r",
+            again = "모든 봇에게 다시 물어봅니다",
             loginall =
                 "모든 봇 로그인\n|cffffffff계정의 모든 캐릭터입니다. 시간이 조금 걸립니다.|r",
             logoutall =

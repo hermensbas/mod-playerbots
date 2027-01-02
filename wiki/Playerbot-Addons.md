@@ -19,10 +19,10 @@ It comes with the bots, in the folder [`add-ons/multibot`](../add-ons/multibot/R
                                              [ Stay   ] <- Right-Click: this one above the button
     [ Stay   ] <- Left-Click: they stay      [ Follow ]
         |                                        |
-    ( Orders ) <- Right-Click: the menu      ( Orders )
+    ( Orders ) <- Left-Click: the menu       ( Orders ) <- Left-Click: closes it
 ```
 
-- **A round button opens a menu** with Right-Click. **A square button does something** with Left-Click.
+- **Left-Click on a round button** opens its menu. **Left-Click on a square button** does something.
 - **Right-Click in the menu** keeps that thing above the button. From then on one Left-Click is enough.
 
 **What you can do with it**

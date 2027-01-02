@@ -96,13 +96,12 @@ function Frame:addItem(key, column, row, icon, tip, onLeft, onRight)
 end
 
 -- A menu above a round button, closed at first, with items of the size self.itemSize. Returns the menu and the button.
--- onLeft, leftTip: see Button:setMenu.
-function Frame:addMenu(key, x, icon, tip, onLeft, leftTip)
+function Frame:addMenu(key, x, icon, tip)
     local size = self.itemSize
     local menu = self:addFrame(key, x + (size - self.size) / 2, self.size + self.gap, size)
     menu:Hide()
     local button = self:addButton(key, x, 0, icon, tip)
-    button:setMenu(menu, onLeft, leftTip)
+    button:setMenu(menu)
     button:makeRound()
     button:addLine()
     return menu, button

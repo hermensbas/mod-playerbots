@@ -98,14 +98,8 @@ MultiBot.languages.esES = {
         menu = "|cffff0000Clic derecho: menú|r",
         default = "|cffff0000Clic derecho: mostrarlo siempre|r",
         left = {
-            default = "|cffff0000Clic izquierdo: NAME|r",
-            attack = "|cffff0000Clic izquierdo: todos atacan tu objetivo|r",
-            flee = "|cffff0000Clic izquierdo: todos huyen|r",
-            orders = "|cffff0000Clic izquierdo: los bots te siguen|r",
-            formation = "|cffff0000Clic izquierdo: los bots dicen su formación|r",
-            units = "|cffff0000Clic izquierdo: pregunta de nuevo a todos los bots|r",
-            filter = "|cffff0000Clic izquierdo: todas las clases|r",
-            roster = "|cffff0000Clic izquierdo: los bots de tu grupo|r"
+            menu = "|cffff0000Clic izquierdo: menú|r",
+            default = "|cffff0000Clic izquierdo: NAME|r"
         },
         follow =
             "Follow\n" ..
@@ -164,6 +158,9 @@ MultiBot.languages.esES = {
             where = "¿Dónde estás?\n|cffffffffSu lugar y lo que hace.|r"
         },
         attack = {
+            all =
+                "Todos atacan tu objetivo\n" ..
+                "|cff999999(Orden de ejecución: Banda, Grupo)|r",
             dps =
                 "DPS-Attack\n" ..
                 "|cffffffffCon este comando, los DPS atacarán a tu objetivo.|r\n" ..
@@ -582,6 +579,9 @@ MultiBot.languages.esES = {
             wait = "Esperar primero\n|cffffffffDa unos segundos al tanque.|r"
         },
         flee = {
+            all =
+                "Todos huyen\n" ..
+                "|cff999999(Orden de ejecución: Banda, Grupo)|r",
             dps =
                 "DPS-Flee\n" ..
                 "|cffffffffCon este botón, los DPS huirán.|r\n" ..
@@ -621,6 +621,9 @@ MultiBot.languages.esES = {
                 "|cff999999(Orden de ejecución: Objetivo)|r"
         },
         format = {
+            ask =
+                "Los bots dicen su formación\n" ..
+                "|cff999999(Orden de ejecución: Banda, Grupo)|r",
             arrow =
                 "Arrow-Formation\n" ..
                 "|cffffffffLos bots se alinean en formación de flecha.\n" ..
@@ -1822,6 +1825,7 @@ MultiBot.languages.esES = {
                 "\n" ..
                 "|cffff0000Clic izquierdo para seleccionar la lista activa|r\n" ..
                 "|cff999999(Orden de ejecución: Sistema)|r",
+            again = "Pregunta de nuevo a todos los bots",
             loginall =
                 "Conectar todos los bots\n|cffffffffTodos los personajes de tu cuenta. Tarda un momento.|r",
             logoutall =

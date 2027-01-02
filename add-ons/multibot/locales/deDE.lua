@@ -98,14 +98,8 @@ MultiBot.languages.deDE = {
         menu = "|cffff0000Rechtsklick: Menü|r",
         default = "|cffff0000Rechtsklick: immer anzeigen|r",
         left = {
-            default = "|cffff0000Linksklick: NAME|r",
-            attack = "|cffff0000Linksklick: Alle greifen dein Ziel an|r",
-            flee = "|cffff0000Linksklick: Alle fliehen|r",
-            orders = "|cffff0000Linksklick: Die Bots folgen dir|r",
-            formation = "|cffff0000Linksklick: Die Bots nennen ihre Formation|r",
-            units = "|cffff0000Linksklick: Fragt alle Bots noch einmal|r",
-            filter = "|cffff0000Linksklick: Alle Klassen|r",
-            roster = "|cffff0000Linksklick: Die Bots deiner Gruppe|r"
+            menu = "|cffff0000Linksklick: Menü|r",
+            default = "|cffff0000Linksklick: NAME|r"
         },
         follow =
             "Follow\n" ..
@@ -164,6 +158,9 @@ MultiBot.languages.deDE = {
             where = "Wo bist du?\n|cffffffffSein Ort und was er tut.|r"
         },
         attack = {
+            all =
+                "Alle greifen dein Ziel an\n" ..
+                "|cff999999(Ausführreihenfolge: Raid, Party)|r",
             dps =
                 "DPS-Attack\n" ..
                 "|cffffffffMit diesem Kommando befiehlt man der DPS anzugreifen.|r\n" ..
@@ -580,6 +577,9 @@ MultiBot.languages.deDE = {
             wait = "Erst warten\n|cffffffffGibt dem Tank einige Sekunden.|r"
         },
         flee = {
+            all =
+                "Alle fliehen\n" ..
+                "|cff999999(Ausführreihenfolge: Raid, Party)|r",
             dps =
                 "DPS-Flee\n" ..
                 "|cffffffffMit diesem Kommando befiehlt man der DPS zu flüchten.|r\n" ..
@@ -619,6 +619,9 @@ MultiBot.languages.deDE = {
                 "|cff999999(Ausführreihenfolge: Raid, Party)|r"
         },
         format = {
+            ask =
+                "Die Bots nennen ihre Formation\n" ..
+                "|cff999999(Ausführreihenfolge: Raid, Party)|r",
             arrow =
                 "Arrow-Formation\n" ..
                 "|cffffffffDie Bots stellen sich in einer Pfeil-Formation auf.\n" ..
@@ -1837,6 +1840,7 @@ MultiBot.languages.deDE = {
                 "\n" ..
                 "|cffff0000Linksklicken um den Aktiv-Roster auszuwählen|r\n" ..
                 "|cff999999(Ausführreihenfolge: System)|r",
+            again = "Fragt alle Bots noch einmal",
             loginall =
                 "Alle Bots einloggen\n|cffffffffAlle Charaktere deines Accounts. Das dauert einen Moment.|r",
             logoutall =

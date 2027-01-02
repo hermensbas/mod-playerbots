@@ -144,29 +144,29 @@ end
 
 -- MENU --
 
--- Right-Click opens or closes the menu. onLeft, leftTip: what Left-Click does, and the text that tells it. Without them
--- it opens the menu too.
-function Button:setMenu(menu, onLeft, leftTip)
+-- Left-Click and Right-Click open and close the menu.
+function Button:setMenu(menu)
     self.menu = menu
     self.about = self.tip
     self.onRight = function() menu:toggle() end
-    self.firstOrder, self.firstTip = onLeft or self.onRight, leftTip
     self:setDefault(nil)
 end
 
 -- DEFAULT: something of the menu that the player wants with one click --
 
--- The button looks like this item of its menu, and Left-Click does the same. Without one it is as it was at first.
+-- The button looks like this item of its menu, and Left-Click does the same. Right-Click still opens the menu. Without one
+-- it is as it was at first.
 function Button:setDefault(item)
-    local leftTip = self.firstTip
+    local tips = MultiBot.text.tips
+    self.default = item
     if item then
         local title = string.match(MultiBot.toPlain(item.tip), "^[^\n]+")
-        leftTip = MultiBot.fill(MultiBot.text.tips.left.default, "NAME", title)
+        self.onLeft = function() item.onLeft(item) end
+        self.tip = self.about .. "\n" .. MultiBot.fill(tips.left.default, "NAME", title) .. "\n" .. tips.menu
+    else
+        self.onLeft = self.onRight
+        self.tip = self.about .. "\n" .. tips.left.menu
     end
-
-    self.default = item
-    self.onLeft = item and function() item.onLeft(item) end or self.firstOrder
-    self.tip = self.about .. (leftTip and "\n" .. leftTip or "") .. "\n" .. MultiBot.text.tips.menu
     self:draw()
 end
 

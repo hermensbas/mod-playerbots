@@ -96,14 +96,8 @@ MultiBot.languages.zhCN = {
         menu = "|cffff0000右键点击：菜单|r",
         default = "|cffff0000右键点击：始终显示|r",
         left = {
-            default = "|cffff0000左键点击：NAME|r",
-            attack = "|cffff0000左键点击：所有机器人攻击你的目标|r",
-            flee = "|cffff0000左键点击：所有机器人撤退|r",
-            orders = "|cffff0000左键点击：机器人跟随你|r",
-            formation = "|cffff0000左键点击：机器人说出它们的阵型|r",
-            units = "|cffff0000左键点击：重新询问所有机器人|r",
-            filter = "|cffff0000左键点击：所有职业|r",
-            roster = "|cffff0000左键点击：你队伍中的机器人|r"
+            menu = "|cffff0000左键点击：菜单|r",
+            default = "|cffff0000左键点击：NAME|r"
         },
         follow =
             "跟随\n" ..
@@ -162,6 +156,9 @@ MultiBot.languages.zhCN = {
             where = "你在哪？\n|cffffffff位置和正在做的事。|r"
         },
         attack = {
+            all =
+                "所有机器人攻击你的目标\n" ..
+                "|cff999999(执行命令: 团队, 小队)|r",
             dps =
                 "DPS攻击\n" ..
                 "|cffffffff使用此命令，DPS将开始攻击你的目标。|r\n" ..
@@ -462,6 +459,9 @@ MultiBot.languages.zhCN = {
             wait = "先等待\n|cffffffff给坦克几秒钟时间。|r"
         },
         flee = {
+            all =
+                "所有机器人撤退\n" ..
+                "|cff999999(执行命令: 团队, 小队)|r",
             dps =
                 "DPS逃跑\n" ..
                 "|cffffffff使用此命令，DPS将开始逃跑。|r\n" ..
@@ -501,6 +501,9 @@ MultiBot.languages.zhCN = {
                 "|cff999999(执行命令: 目标)|r"
         },
         format = {
+            ask =
+                "机器人说出它们的阵型\n" ..
+                "|cff999999(执行命令: 团队, 小队)|r",
             arrow =
                 "箭头阵型\n" ..
                 "|cffffffff机器人排列成箭头阵型。\n" ..
@@ -1427,6 +1430,7 @@ MultiBot.languages.zhCN = {
         },
         units = {
             actives = "团队筛选器\n|cffffffff显示活动团队。|r\n\n|cffff0000左键单击选择活动团队|r\n|cff999999(执行命令: 系统)|r",
+            again = "重新询问所有机器人",
             loginall =
                 "登录所有机器人\n|cffffffff你账号中的所有角色。需要一点时间。|r",
             logoutall =

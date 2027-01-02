@@ -98,14 +98,8 @@ MultiBot.languages.frFR = {
         menu = "|cffff0000Clic droit : menu|r",
         default = "|cffff0000Clic droit : toujours l'afficher|r",
         left = {
-            default = "|cffff0000Clic gauche : NAME|r",
-            attack = "|cffff0000Clic gauche : tous attaquent votre cible|r",
-            flee = "|cffff0000Clic gauche : tous fuient|r",
-            orders = "|cffff0000Clic gauche : les bots vous suivent|r",
-            formation = "|cffff0000Clic gauche : les bots disent leur formation|r",
-            units = "|cffff0000Clic gauche : interroge à nouveau tous les bots|r",
-            filter = "|cffff0000Clic gauche : toutes les classes|r",
-            roster = "|cffff0000Clic gauche : les bots de votre groupe|r"
+            menu = "|cffff0000Clic gauche : menu|r",
+            default = "|cffff0000Clic gauche : NAME|r"
         },
         follow =
             "Suivre\n" ..
@@ -164,6 +158,9 @@ MultiBot.languages.frFR = {
             where = "Où es-tu ?\n|cffffffffSon lieu et ce qu'il fait.|r"
         },
         attack = {
+            all =
+                "Tous attaquent votre cible\n" ..
+                "|cff999999(Ordre d'exécution : Raid, Groupe)|r",
             dps =
                 "Attaque des DPS\n" ..
                 "|cffffffffAvec cette commande, les DPS commencent à attaquer votre cible.|r\n" ..
@@ -582,6 +579,9 @@ MultiBot.languages.frFR = {
             wait = "Attendre d'abord\n|cffffffffLaisse quelques secondes au tank.|r"
         },
         flee = {
+            all =
+                "Tous fuient\n" ..
+                "|cff999999(Ordre d'exécution : Raid, Groupe)|r",
             dps =
                 "Fuite des DPS\n" ..
                 "|cffffffffAvec cette commande, les DPS commencent à fuir.|r\n" ..
@@ -621,6 +621,9 @@ MultiBot.languages.frFR = {
                 "|cff999999(Ordre d'exécution : Cible)|r"
         },
         format = {
+            ask =
+                "Les bots disent leur formation\n" ..
+                "|cff999999(Ordre d'exécution : Raid, Groupe)|r",
             arrow =
                 "Formation en flèche\n" ..
                 "|cffffffffLes Bots se rangent en formation de flèche.\n" ..
@@ -1820,6 +1823,7 @@ MultiBot.languages.frFR = {
                 "\n" ..
                 "|cffff0000Clic gauche pour sélectionner le rôle Actif|r\n" ..
                 "|cff999999(Ordre d'exécution : Système)|r",
+            again = "Interroge à nouveau tous les bots",
             loginall =
                 "Connecter tous les bots\n|cffffffffTous les personnages de votre compte. Cela prend un moment.|r",
             logoutall =

@@ -20,9 +20,8 @@ end
 
 -- MENUS --
 
--- onLeft, leftTip: see Button:setMenu.
-local function addMenu(key, column, icon, tip, onLeft, leftTip)
-    local menu, button = bar:addMenu(key, STEP * column, icon, tip, onLeft, leftTip)
+local function addMenu(key, column, icon, tip)
+    local menu, button = bar:addMenu(key, STEP * column, icon, tip)
     menu:SetFrameLevel(bar:GetFrameLevel() + 10) -- above the bars of the bots
     return menu, button
 end
@@ -83,12 +82,13 @@ end
 
 -- ATTACK AND FLEE --
 
--- Left-Click is for everybody, and the menu for one role.
+-- For everybody, or for one role.
 local function addRoles(name, column, icon, texts, order)
-    local menu = addMenu(name, column, icon, texts.master, function() order("") end, tips.left[name])
+    local menu = addMenu(name, column, icon, texts.master)
 
+    menu:addItem("all", 0, 0, MultiBot.icon(name), texts.all, function() order("") end)
     for i, role in ipairs({ "tank", "melee", "ranged", "dps", "healer" }) do
-        menu:addItem(role, 0, i - 1, MultiBot.icon(name .. "_" .. role), texts[role], function()
+        menu:addItem(role, 0, i, MultiBot.icon(name .. "_" .. role), texts[role], function()
             order("@" .. role .. " ")
         end)
     end
@@ -106,13 +106,13 @@ local function flee(who)
 end
 
 local attackMenu = addRoles("attack", -5, "achievement_arena_2v2_7", tips.attack, attack)
-attackMenu:addItem("pull", 0, 5, "ability_hunter_snipershot", tips.attack.pull, function()
+attackMenu:addItem("pull", 0, 6, "ability_hunter_snipershot", tips.attack.pull, function()
     if MultiBot.getTarget() then
         MultiBot.toGroup("pull")
     end
 end)
 local fleeMenu = addRoles("flee", -4, "ability_vehicle_launchplayer", tips.flee, flee)
-fleeMenu:addItem("target", 0, 5, MultiBot.icon("flee_target"), tips.flee.target, function()
+fleeMenu:addItem("target", 0, 6, MultiBot.icon("flee_target"), tips.flee.target, function()
     local name = MultiBot.getTargetedPlayer()
     if name then
         MultiBot.whisper(name, "flee")
@@ -121,17 +121,13 @@ end)
 
 -- RAID ICONS --
 
--- The button is always the star: Right-Click on an icon is for its text, so the player cannot choose another one.
-local icons, star = addMenu("Icons", -6, "Interface\\TargetingFrame\\UI-RaidTargetingIcon_1", tips.icons.master)
+-- No slot: Right-Click on an icon is for its text, so the player cannot choose one.
+local icons = addMenu("Icons", -6, "Interface\\TargetingFrame\\UI-RaidTargetingIcon_1", tips.icons.master)
 MultiBot.addIconMenu(icons)
-star:setDefault(icons.buttons.star)
 
 -- ORDERS: what the group does until the next one --
 
-local orders
-orders = addMenu("Orders", -3, "inv_misc_horn_04", tips.mode.master, function()
-    orders.buttons.follow:onLeft()
-end, tips.left.orders)
+local orders = addMenu("Orders", -3, "inv_misc_horn_04", tips.mode.master)
 
 local function addOrder(row, icon, tip, text)
     orders:addItem(text, 0, row, icon, tip, function(button)
@@ -151,8 +147,7 @@ addOrder(6, "ability_rogue_sprint", tips.mode.free, "free")
 
 -- FORMATION --
 
-local formations = addMenu("Formation", -2, "achievement_arena_5v5_7", tips.format.master, toGroup("formation"),
-    tips.left.formation)
+local formations = addMenu("Formation", -2, "achievement_arena_5v5_7", tips.format.master)
 for i, name in ipairs({ "arrow", "queue", "near", "melee", "line", "circle", "chaos", "shield" }) do
     local icon = MultiBot.icon("formation_" .. name)
     formations:addItem(name, 0, i - 1, icon, tips.format[name], function(button)
@@ -165,6 +160,7 @@ end
 formations:addItem("Spread", 0, 8, "spell_nature_wispsplode", tips.format.spread, toTargetOrGroup("disperse set 8"))
 formations:addItem("Together", 0, 9, "spell_nature_astralrecalgroup", tips.format.together,
     toTargetOrGroup("disperse disable"))
+formations:addItem("Ask", 0, 10, "inv_misc_ear_human_02", tips.format.ask, toGroup("formation"))
 
 -- NEW BOTS: for each class any gender, a man, a woman --
 
@@ -300,7 +296,7 @@ end
 -- What the slots above the bar have until the player chooses something. The raid icons, the list of bots and the gear
 -- have none.
 for key, first in pairs({
-    attack = "tank", flee = "melee", Orders = "stay", Formation = "near", Group = "Drink", Gear = "Repair",
+    attack = "all", flee = "all", Orders = "follow", Formation = "near", Group = "Drink", Gear = "Repair",
     Loot = "Now", Quests = "Talk", Creator = "Inspect", Developer = "Info"
 }) do
     local button = bar.buttons[key]

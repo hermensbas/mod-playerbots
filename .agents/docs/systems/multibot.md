@@ -55,9 +55,10 @@ bars of a few classes.
   Developer (`ui/Developer.lua`), where the titles have the names of the module: *Debug: move*, *Force RPG: goFish*.
 - **KISS.** Every button is always there, at the same place. No button appears only under a condition.
 - **Show what the bot says, not what the player clicked.** A bot ignores a strategy that it does not know, and tells nobody.
-- **Right-Click opens every menu** (`Button:setMenu`), Left-Click gives the order of the button. Right-Click on something in
-  a menu puts it in the slot above the button (`Button:addSlot`, `Button:allowDefaults`). A slot is never empty: `ui/Bar.lua`
-  has the first choice of each menu. No slot: the raid icons, the list of bots and the gear.
+- **Both mouse buttons open a menu** (`Button:setMenu`). A round button gives no order of its own: every order stands in the
+  menu, and the one that the player uses most in the slot above the button. Right-Click on something in a menu puts it there
+  (`Button:addSlot`, `Button:allowDefaults`). A slot is never empty: `ui/Bar.lua` has the first choice of each menu. No slot:
+  the raid icons, the list of bots and the gear.
 - **Round opens a menu, square does something** (`Button:makeRound`, which every `Frame:addMenu` uses). A gold line goes from
   the round button to what stands above it (`Button:addLine`): the slot, or the open menu at the same place. The client cuts
   the picture round itself, so it needs a picture of 64 x 64.
