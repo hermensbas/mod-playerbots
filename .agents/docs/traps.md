@@ -8,7 +8,7 @@ mistake. Found a new one? One line, with what is true.
 | You think | True is |
 |---|---|
 | A bot is where the ground is | By rounding it often stands a few hundredths below it. Never compare `z < ground` without a margin |
-| The master is near | It can be on another map, in another thread, or the bot itself. Ask `IsSafe` and compare with `bot` |
+| The master is near | It can be on another map, in another thread, or the bot itself: a SelfBot is its own master. Ask `IsSafe` and compare with `bot` |
 | The core knows the state of a bot as that of a player | A client tells the core when it swims, falls or lands. A bot has no client: `BotMovementFlags` does it. See [a client, and a bot](systems/core.md#a-client-and-a-bot) |
 | Every bot does this now | With the default settings half of them are paused ([timing](systems/timing.md#active-or-paused)) |
 | `IsFreeAlt` finds the character of a player | Not while its player is online. Before a bot uses money, a bank or things, ask `IsRandomBot(bot)`, and `!HasGameClientMaster()` when a player could get them. An altbot once could empty the bank of its player |
@@ -56,7 +56,7 @@ mistake. Found a new one? One line, with what is true.
 | Map 530 is Outland | The start zones of the blood elves and draenei are on it too. A bot of level 5 there is normal |
 | Both sides have the same quest | Often there are two with one name. `AllowableRaces`: 1101 = Alliance, 690 = Horde, 0 = both |
 | A path was found, so it arrives | It can be a part of the way (`PATHFIND_INCOMPLETE`). Compare its end with the goal |
-| The table is as I remember it, or as in `data/sql/base` | Updates change it. `creature.id1`, `id2` and `id3` became one `creature.id` in June 2026. Ask the database: `DESCRIBE` |
+| The table is as I remember it, or as in `data/sql/base` | Updates change it: `creature.id1`, `id2` and `id3` became one `creature.id`. Ask the database: `DESCRIBE` |
 | A recipe has the effect `SPELL_EFFECT_CREATE_ITEM` | 73 gem cuts and 10 cards have `SPELL_EFFECT_CREATE_ITEM_2`. Ask `ItemSourceMgr::MakesItem` |
 | A trainer spell is only a spell | One of them can take a free place for a profession of a player. A player chooses that (`PlayerbotFactory::HasGivenProfessions`) |
 

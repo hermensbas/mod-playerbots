@@ -4,7 +4,7 @@
 
 **A bot finds its own way.** It searches on the walking map, from where it stands to where it wants to go. So bots do not walk on rails: another start or another goal gives another way.
 
-**The travel nodes help where that is not enough:** on a long journey, behind a mountain, in a cave, or on another continent. They are 4,538 places, such as inns, flight masters, docks and cave entrances, with 20,104 tested **links** between them.
+**The travel nodes help where that is not enough:** on a long journey, behind a mountain, in a cave, or on another continent. They are thousands of places, such as inns, flight masters, docks and cave entrances, with tested **links** between them. `.playerbots travel stats` shows how many.
 
 ```mermaid
 flowchart LR
@@ -27,7 +27,7 @@ For a game master, in the game. `stats`, `missing`, `savenode` and `generatenode
 | `.playerbots travel savenode` | Saves your changes. Without it they are gone after a restart. Your nodes are **manual**: nothing changes them any more |
 | `.playerbots travel generatenode` | At the next start: makes the **generated** nodes and all walking links new. Your own nodes stay. That start takes a few minutes longer. Make a [backup](installation-database-and-config.md#backups) first |
 
-The older `rndbot nodes` and `debug zone showpath=all` do the same as `travel stats` and `travel show`. More numbers with [queries](advanced-queries.md#travel-nodes).
+More numbers with [queries](advanced-queries.md#travel-nodes).
 
 Whisper `nc +debug move` to a bot, and it tells you for each step how it goes.
 
@@ -38,31 +38,19 @@ Whisper `nc +debug move` to a bot, and it tells you for each step how it goes.
 3. **On a long journey it draws,** so that not all bots walk the same trail: the shortest way, through a town, through a town farther away, or by flight. [You set the chances](Playerbot-Configuration.md#how-weights-work).
 4. **No way at all?** It chooses something else to do.
 
-**How often do bots use the nodes?** The longer the journey, the more often:
+**How often do bots use the nodes, and how often do they arrive?** The longer the journey, the more often it goes over the nodes:
 
-| Length of the journey | Share of all journeys | Uses travel nodes |
-|---|---|---|
-| 50 to 250 yards | 63% | 2.3% |
-| 250 to 500 yards | 15% | 7% |
-| 500 to 1,000 yards | 10% | 18% |
-| 1,000 to 2,000 yards | 5% | 34% |
-| More than 2,000 yards | 4% | 70% |
-| To another continent | 3% | 95% |
+| Length of the journey | Share of all journeys | Uses travel nodes | Arrives |
+|---|---|---|---|
+| 50 to 250 yards | 63% | 2% | 98% |
+| 250 to 500 yards | 15% | 7% | 95% |
+| 500 to 1,000 yards | 10% | 18% | 93% |
+| 1,000 to 2,000 yards | 5% | 34% | 91% |
+| More than 2,000 yards | 4% | 70% | 90% |
+| To another continent | 3% | 95% | 91% |
+| **All journeys** | | 11% | **96%** |
 
-Measured on 2027-01-01 with 1,500 bots and 26,033 journeys of 50 yards or more. All bots were active in this test. Most bots walk short ways, to the next quest or enemy, and those they find themselves. But the long journeys count: 44% of all yards on foot are in journeys that use the nodes.
-
-**How often do bots arrive?** 96.2% of all journeys, and 92.9% of those that use the nodes:
-
-| Length of the journey | Arrive |
-|---|---|
-| 50 to 250 yards | 98.1% |
-| 250 to 500 yards | 94.8% |
-| 500 to 1,000 yards | 93.4% |
-| 1,000 to 2,000 yards | 90.7% |
-| More than 2,000 yards | 89.6% |
-| To another continent | 90.6% |
-
-Measured on 2027-01-01 with 1,500 bots and 26,033 journeys, all bots active. A bot that dies on its way did not arrive. When a bot does something else first, the journey does not count: 18 of 100. [All numbers and conditions](../src/bot/navigation/README.md#6-how-many-bots-reach-their-destination)
+Most bots walk short ways, to the next quest or enemy, and those they find themselves. But the long journeys count: 44% of all yards on foot are in journeys that use the nodes. A bot that dies on its way did not arrive. [How we measure it](../src/bot/navigation/README.md#how-many-bots-reach-their-destination)
 
 ## Nodes, links and paths
 
@@ -77,11 +65,11 @@ Measured on 2027-01-01 with 1,500 bots and 26,033 journeys, all bots active. A b
 | Origin | Which nodes | What `generatenode` does |
 |---|---|---|
 | `generated` | The server finds them itself in the data of the game: innkeepers, flight masters, spirit healers, bosses, entrances, portals, docks, and the middle of each area | Moves them to the right place on the ground, adds new ones, and removes what is not in the game any more, or where no bot can stand |
-| `manual` | Yours, made with `addnode`, and about 360 special ones that came with the module | Nothing. They only get new links |
+| `manual` | Yours, made with `addnode`, and some special ones that came with the module | Nothing. They only get new links |
 
-- **Where links come from:** the server searches each one first, [along the roads, as you would walk](#how-a-way-from-a-to-b-is-found). Too steep, or through a wall? Then there is no link. Flights, ships and portals come from the game.
-- **When do you need `generatenode`?** After new walking maps, or when NPCs or entrances of the world database have moved. A normal restart changes nothing. Only a node without links, such as your own new one, gets them.
-- **What does `generatenode` cost?** Only that one start takes longer, and it needs more memory: on our test computer with 24 threads the whole start took less than 2 minutes, and up to 9 GB. With fewer cores it takes longer.
+- **Where links come from:** the server searches each one first, [along the roads, as you would walk](#how-a-way-from-a-to-b-is-found). It ends at a wall, or before the other node? Then there is no link. Flights, ships and portals come from the game.
+- **When do you need `generatenode`?** After new walking maps, or when NPCs or entrances of the world database have moved. A normal restart changes nothing. Only a node without links, such as your own new one, gets them: only those that are needed, and the old ones stay.
+- **What does `generatenode` cost?** Only that one start takes longer, and it needs more memory: with 24 threads the whole start takes less than 2 minutes, and up to 9 GB. With fewer cores it takes longer.
 
 ## How a way from A to B is found
 
@@ -95,7 +83,7 @@ It works as the route planner of your car. A road is cheap, open ground costs do
 node 1 ──► node 2          two nodes, at most 2,000 yards apart
         │
         ▼
-the cheapest way           road 1, open ground 2, enemies 7, water 12. Too steep: not allowed
+the cheapest way           road 1, open ground 2, enemies 7, water 12, steep mountain 40
         │
         ├─ it does not arrive ──► no link
         ▼
@@ -160,7 +148,7 @@ All settings begin with `Playerbots.PathSearch.`
 | `TravelNode.MaxSearches` | How many searches in a row for one link. So a link can be much longer than 592 yards | 40 | 40 | None |
 | `TravelNode.MaxDistance` | How far apart two nodes may be, in a straight line, in yards. 0 = no limit: about 8 times the work, for hardly any links | 2000 | 2000 | None |
 
-In cmangos these numbers are in the code. Here you can change them, and with the defaults a bot on its way searches exactly as in cmangos.
+In cmangos these numbers are in the code. Here you can change them, and with the defaults one search of a bot reaches as far as in cmangos.
 
 **How far away may a node be for a bot?** There is no limit, and so no setting. It takes the 5 nodes that are nearest to it, and the 5 nearest to its goal, as in cmangos. `TravelNode.MaxDistance` is only for making the links.
 
@@ -208,7 +196,7 @@ Add only a few. One node solves it for all bots, and costs nothing. With many of
 
 ## Pictures
 
-They are in the folder [travelnodes](https://github.com/hermensbas/mod-playerbots/tree/master/travelnodes), in the one with the date:
+They are in the folder [travelnodes](https://github.com/hermensbas/mod-playerbots/tree/master/travelnodes):
 
 - `worldmap.webp`: a photo of the whole world, with the ships and portals between the continents. On the left are all numbers of `travel stats`.
 - `continent/`: each continent as an `.svg` that you can zoom, and a photo of it.
@@ -223,7 +211,7 @@ They are in the folder [travelnodes](https://github.com/hermensbas/mod-playerbot
 | Tool | What it does |
 |---|---|
 | [Missing node finder](https://github.com/hermensbas/mod-playerbots/tree/master/tools/missing_node_finder) | Reads the log of your server, and tells you which spot needs a node |
-| [Node routes image generator](https://github.com/hermensbas/mod-playerbots/tree/master/tools/node_routes_image_generator) | Draws these pictures with the nodes of your server: `make node-images`. For all numbers, first type `playerbots rndbot nodes` in the console |
+| [Node routes image generator](https://github.com/hermensbas/mod-playerbots/tree/master/tools/node_routes_image_generator) | Draws these pictures with the nodes of your server: `make node-images`. For all numbers, first type `playerbots travel stats` in the console |
 | [Client map extractor](https://github.com/hermensbas/mod-playerbots/tree/master/tools/client_map_extractor) | Better walking maps: `make playerbot-map` |
 
 ## More

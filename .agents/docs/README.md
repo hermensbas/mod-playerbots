@@ -63,6 +63,8 @@ the wiki, or a commit.
 
 - **The README and the wiki are for normal people. They only say which commands there are, what they do, and how to set
   them.** The one page about code is `wiki/Code-Standard.md`. The README has no code standard.
+- **Write how it works, not what changed:** no dates, no versions, no "before" and "now", nothing that is only true this
+  week. That belongs in the commit message. A number has the conditions of its test, not the day.
 - Each fact stands in one of them, and the other one links to it.
 - Behaviour or a setting changed? Look at both, in the same change.
 

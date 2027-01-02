@@ -60,7 +60,8 @@ Before the draw, in this order (`NewRpgStatusUpdateAction::Execute`):
   that the bot lacks is no place.
 - The easiest quest goes first, together with the distance (`PreferEasyQuests`).
 - What the bot has no way to, it buys at the auction house, when somebody sells it (`GetQuestItemsToBuy`).
-- A quest of which nothing came is left alone for a minute, then longer. A full log drops the oldest one.
+- A quest of which nothing came is left alone for a minute, then longer. A full log drops the oldest one. The log of the
+  server says why a bot drops one: look for "drops quest".
 - Finished quests open the next one of the chain. So a bot that finishes its quests matters more than a fast one.
 
 **Visits.** A bot in a town visits NPCs, and players and bots near it, each of them only once. First those where it has

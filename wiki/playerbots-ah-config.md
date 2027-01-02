@@ -2,15 +2,7 @@
 
 The random bots fill the auction house, and buy from you. It works out of the box: you do not have to change anything.
 
-**Do these pages in this order:**
-
-| Step | Page |
-|---|---|
-| 1. Server and maps | [install-guide-core-map-generation](install-guide-core-map-generation.md) |
-| 2. Database | [installation-database-and-config](installation-database-and-config.md) |
-| 3. Playerbots and settings | [install-mod-playerbots-and-config-settings](install-mod-playerbots-and-config-settings.md) |
-| 4. Speed | [install-mod-playerbots-performance-and-config](install-mod-playerbots-performance-and-config.md) |
-| **5. Auction house** | You are here |
+[1. Server and maps](install-guide-core-map-generation.md) → [2. Database](installation-database-and-config.md) → [3. Playerbots and settings](install-mod-playerbots-and-config-settings.md) → [4. Speed](install-mod-playerbots-performance-and-config.md) → **5. Auction house**
 
 > **Do not use a second auction house bot**, such as `mod-ah-bot`. You would get everything twice.
 
@@ -27,7 +19,7 @@ The random bots fill the auction house, and buy from you. It works out of the bo
 
 ## Where the settings are
 
-In `playerbots.conf`, in the part **AUCTION HOUSE**. An older server has its own file, `playerbots-ah.conf`. That file is not used any more. Did you change something in it? Copy those lines to `playerbots.conf`.
+In `playerbots.conf`, in the part **AUCTION HOUSE**.
 
 ## The settings that most people want
 

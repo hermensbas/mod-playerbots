@@ -2,15 +2,7 @@
 
 This page takes you from an empty computer to a compiled server with maps.
 
-**Do these pages in this order:**
-
-| Step | Page |
-|---|---|
-| **1. Server and maps** | You are here |
-| 2. Database | [installation-database-and-config](installation-database-and-config.md) |
-| 3. Playerbots and settings | [install-mod-playerbots-and-config-settings](install-mod-playerbots-and-config-settings.md) |
-| 4. Speed | [install-mod-playerbots-performance-and-config](install-mod-playerbots-performance-and-config.md) |
-| 5. Auction house | [playerbots-ah-config](playerbots-ah-config.md) |
+**1. Server and maps** → [2. Database](installation-database-and-config.md) → [3. Playerbots and settings](install-mod-playerbots-and-config-settings.md) → [4. Speed](install-mod-playerbots-performance-and-config.md) → [5. Auction house](playerbots-ah-config.md)
 
 **No time for this?** On Ubuntu 24.04 our Makefile does all steps for you: [the install in the README](https://github.com/hermensbas/mod-playerbots#install). At the end you have the same server.
 
@@ -58,19 +50,20 @@ The first time takes long, later only what changed is made again. The server is 
 
 ## Step 4: get the maps
 
-The server needs four folders: `dbc`, `maps`, `vmaps` and `mmaps`. Download them ready-made:
+The server needs four folders: `dbc`, `maps`, `vmaps` and `mmaps`. This downloads them ready-made, always the ones that fit your server:
 
 ```bash
-cd ~/azerothcore/env/dist/bin
-wget https://github.com/wowgaming/client-data/releases/download/v22.0/Data.zip
-unzip -q Data.zip && rm Data.zip
+cd ~/azerothcore
+./acore.sh client-data
 ```
+
+On Windows: take `Data.zip` from [this page](https://github.com/wowgaming/client-data/releases), and unpack it next to `worldserver.exe`.
 
 **You can stop here.** Bots work with these files. The next step is a bonus.
 
 ## Step 5 (advised): make better mmaps
 
-Bots find their way with the `mmaps`. The generator of our core makes better ones than the download: bots get stuck less often, for example on spiral ramps. You do this once, and you do **not** need a game client for it.
+Bots find their way with the `mmaps`. The generator of our core makes better ones than the download: it marks ground that is too steep to walk, and bots get stuck less often, for example on spiral ramps. You do this once, and you do **not** need a game client for it.
 
 Stop the server when it is running, and type:
 
@@ -83,7 +76,7 @@ Out of memory? Each core that it uses needs 1 to 2 GB. Set `CPU_CORE_COUNT=2` in
 
 It takes about 10 minutes on 24 cores. With 4 cores, count on an hour.
 
-**Check:** the folder `mmaps` has about 3,800 files that end with `.mmtile`.
+**Check:** the folder `mmaps` has thousands of files that end with `.mmtile`.
 
 How bots use them on a long journey: [the travel nodes](playerbots-travelnode-system.md).
 
@@ -106,20 +99,16 @@ You need a 3.3.5a client (build 12340), about 17 GB. Fill in its folder at `CLIE
 
 ## When to make the mmaps again
 
-Only when an update changes the maps. `make start` tells you when yours are too old. Then:
+`make start` tells you when your maps do not fit the server. Then:
 
 ```bash
-make download-map      # the new ready-made maps
+make download-map      # the ready-made maps
 make playerbot-map     # better walking maps, made from them
 ```
 
 Did you make all files from your own game client? Then only `make client-map`.
 
-An update can also make the generator better without a new version. This command shows nothing when there is no change:
-
-```bash
-git diff --stat <old commit> <new commit> -- src/tools/mmaps_generator src/common/Navigation
-```
+`make download-map` moves maps that do not fit to the folder `old_maps`. Delete that one when the server works.
 
 ## Problems
 
@@ -128,6 +117,6 @@ git diff --stat <old commit> <new commit> -- src/tools/mmaps_generator src/commo
 | Hundreds of errors when you compile | You have the normal AzerothCore. Go back to step 2 |
 | `mmaps_generator: No such file` | Set `CTOOLS_BUILD=all` and compile again |
 | The computer runs out of memory in step 5 | Set `CPU_CORE_COUNT=2` in `Makefile.env`, and type `make playerbot-map` again |
-| `make start` says that your maps have another version, or the log says `Failed to find map files for starting areas` | The maps are too old: [make them again](#when-to-make-the-mmaps-again) |
+| `make start` says that your maps have another version, or the log says `Failed to find map files for starting areas` | The maps do not fit the server: [make them again](#when-to-make-the-mmaps-again) |
 
 **Next:** [2. The database](installation-database-and-config.md)

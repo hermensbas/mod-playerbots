@@ -1,16 +1,8 @@
 # 4. A fast server with bots
 
-Do this when the server runs, and only when you need it. The defaults are made for 3000 bots. We assume a processor with 8 cores (16 threads), and 32 GB of memory: our `worldserver.conf` is based on that.
+Do this when the server runs, and only when you need it. The defaults are made for 3,000 bots on a processor with 8 cores (16 threads), and 32 GB of memory.
 
-**Do these pages in this order:**
-
-| Step | Page |
-|---|---|
-| 1. Server and maps | [install-guide-core-map-generation](install-guide-core-map-generation.md) |
-| 2. Database | [installation-database-and-config](installation-database-and-config.md) |
-| 3. Playerbots and settings | [install-mod-playerbots-and-config-settings](install-mod-playerbots-and-config-settings.md) |
-| **4. Speed** | You are here |
-| 5. Auction house | [playerbots-ah-config](playerbots-ah-config.md) |
+[1. Server and maps](install-guide-core-map-generation.md) → [2. Database](installation-database-and-config.md) → [3. Playerbots and settings](install-mod-playerbots-and-config-settings.md) → **4. Speed** → [5. Auction house](playerbots-ah-config.md)
 
 ## Is my server fast enough?
 
@@ -68,7 +60,8 @@ So do you want more life far away from you? Raise `BotActiveAlone`. Is the serve
 | **How fast** | Slowly, in small steps | Within half a minute |
 | **Setting** | None, it is always on | `BotActiveAloneSmartScale` |
 
-- **Why the Normalizer?** Without it, one turn leads to more: a chain of triggers. A bot that has its turn starts a fight or a flight, and stays active until that is over. Meanwhile the next ones get their turn. And a paused bot woke up each time a creature attacked it. So with `BotActiveAlone = 10`, 27 of 100 bots were active. Creatures leave a paused bot alone now, and the Normalizer does the rest. It counts all active bots, and gives fewer turns until 10 is really 10. In the same way 50 stays around 50, and does not become 70 because of that chain. After a start it needs up to ten minutes for that.
+- **Why the Normalizer?** One turn leads to more. A bot that has its turn starts a fight or a flight, and stays active until that is over, while the next ones get their turn already. So more bots would be active than you chose. The Normalizer counts all active bots, and gives fewer turns until 50 is really 50. After a start it needs up to ten minutes for that.
+- **Creatures leave a paused bot alone.** Else each attack would wake it up.
 - **Why SmartScale?** A server can get slow for a while: a raid, many players in one place, a backup. Then fewer bots are active, those far away from players first. When the server is fast again, they come back by themselves.
 
 ```
@@ -100,6 +93,8 @@ So do you want more life far away from you? Raise `BotActiveAlone`. Is the serve
 | 30 | 16 ms | about 825 |
 | 100 | 62 to 63 ms | about 1,400 |
 
+Why a paused bot costs so little: [where the time of the server goes](performance_analyzed.md#active-and-paused-bots).
+
 Choose what fits you:
 
 | I want | Settings |
@@ -130,6 +125,6 @@ With 3000 bots the worldserver uses about 10 GB, and MySQL about 6 GB with our s
 | Fewer bots | |
 | `innodb_buffer_pool_size = 2G` | MySQL uses less |
 
-Do you want to know exactly what costs time? [Our own analysis](performance_analyzed.md), and [measure it yourself](advanced-measure-and-debug.md#what-costs-time).
+Do you want to know exactly what costs time? [Where the time of the server goes](performance_analyzed.md), and [measure it yourself](advanced-measure-and-debug.md#what-costs-time).
 
 **Next:** [5. The auction house](playerbots-ah-config.md)

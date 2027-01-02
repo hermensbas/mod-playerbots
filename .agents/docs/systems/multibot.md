@@ -19,7 +19,7 @@ These texts stay English on the server, or the add-on must know every language o
 
 ## Keep it up to date
 
-**The add-on is in step with the module up to `cd754deb6` (2026-12-31).** Look only at what came after it:
+**The add-on is in step with the module up to `cd754deb6`.** Look only at what came after it:
 
 1. `python3 tools/multibot/compare.py`. Repair every error. It also lists the commands that have no button.
 2. Read what changed for players:
@@ -33,7 +33,7 @@ These texts stay English on the server, or the add-on must know every language o
    `PlayerbotAIConfig::ParseTempTalentsOrder`: by row, then by column.
 6. Put the new commit at the top of this part, and a new number in `MultiBot.toc`: `## Version`.
 
-**The original** ([Macx-Lio](https://github.com/Macx-Lio/MultiBot)) stopped in July 2025. The newer one, "MultiBot-Chatless", needs
+**The original** is from [Macx-Lio](https://github.com/Macx-Lio/MultiBot), and has stopped. Another one, "MultiBot-Chatless", needs
 an extra module on the server: take ideas from it, never its way to talk with the server. Ours is written again, so a commit
 of theirs does not fit any more.
 

@@ -132,12 +132,6 @@ If you switch it on, take more bots (`MinRandomBots` and `MaxRandomBots`, chapte
 
 > Accounts with the name `rndbot` and a number, such as `rndbot12`, belong to the bots, and are deleted too. Never use such a name for a player.
 
-## Old settings
-
-- `AiPlayerbot.` at the beginning of a name is now `Playerbots.`
-- Many names have a dot now: `AutoGearQualityLimit` is `AutoGear.QualityLimit`.
-- The old names do nothing any more. The best way is to begin with a new copy of `playerbots.conf.dist`, and put your own numbers in it.
-
 ## Settings without a file
 
 Each setting can also come from the system, for example for Docker. Take the name in capitals, with `_` between the words, and `AC_` in front:

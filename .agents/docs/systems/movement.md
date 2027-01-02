@@ -66,8 +66,8 @@ has many small ones. So the same 1024 reach far on a field, and not so far in a 
 | `verticesPerMapEdge`, `verticesPerTileEdge`, `maxSimplificationError` | How large and how exact the pieces are. More exact means more pieces, so 1024 of them reach less far |
 | `walkableSlopeAngle`, `walkableClimb`, `walkableHeight`, `walkableRadius` | Where there is ground at all. No search finds a way over a hole: it looks at all its pieces, and costs the most |
 
-**The maps have versions, and a server refuses others:** maps 10, vmaps 4.9, mmaps 22 since January 2027. `make start`
-says it when they are too old. The builder is in the core, in `src/common/Navigation`, with our repairs in
+**The maps have versions, and a server refuses others.** `make start` says it when they are too old. The builder is in
+the core, in `src/common/Navigation`, with our repairs in
 `TileRepairs`: steep ground is marked (`NAV_GROUND_STEEP`), ground wins over water, and spiral ramps stay in one piece.
 Only maps that somebody made with our core have them (`make playerbot-map`, `make client-map`).
 
@@ -111,8 +111,8 @@ the move:   the bot ──────────► a goal on the plan, 40 yar
 
 ## What a search costs
 
-One core does all bots and players of a continent, one after the other, and nobody can interrupt a search. Measured on
-2027-01-01 with the real Detour in a program of its own, so without the questions for the height of the ground:
+One core does all bots and players of a continent, one after the other, and nobody can interrupt a search. Measured
+with the real Detour in a program of its own, so without the questions for the height of the ground:
 
 | | Time |
 |---|---|
@@ -130,9 +130,9 @@ One core does all bots and players of a continent, one after the other, and nobo
 | First ask whether the goal is in a pocket, then search | Nothing is won, and ways that end right beside a pocket are lost |
 | The search of the travel nodes for live bots | 6 to 8 times as slow |
 
-**What did help:** a goal 40 yards ahead, lower prices for all ground (`PRICES_OF_MOVE`, `PRICES_OF_PLAN`, see
-[the traps](../traps.md#the-walking-map-and-detour)), `MoveShaper`, and a memory for `FloodPocket`. All numbers, old
-against new: [chapter 7](../../../src/bot/navigation/README.md#7-the-old-and-the-new-botpathgenerator).
+**What does help:** a goal 40 yards ahead, lower prices for all ground (`PRICES_OF_MOVE`, `PRICES_OF_PLAN`, see
+[the traps](../traps.md#the-walking-map-and-detour)), `MoveShaper`, and a memory for `FloodPocket`. All numbers:
+[which search is better](../../../src/bot/navigation/README.md#which-search-is-better).
 
 ## Prove it
 

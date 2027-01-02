@@ -4,7 +4,7 @@ Look in the list, or press `Ctrl+F` and search for the text that you see.
 
 **First of all, always:**
 
-1. Are the core **and** the module new, and from the same day? Update both together.
+1. Do the core **and** the module belong together? Always update both at the same time.
 2. What does the log say? On Linux in the folder of `LogsDir`: `Errors.log`, `Server.log`, `Playerbots.log`.
 3. Does it also happen with the default settings?
 
@@ -14,7 +14,7 @@ Look in the list, or press `Ctrl+F` and search for the text that you see.
 |---|---|---|
 | Hundreds of errors when you compile | You have the normal AzerothCore | Use [our core](install-guide-core-map-generation.md#step-2-download-the-source-code) |
 | Errors after an update | Core and module do not fit | Update both, delete the `build` folder, compile again |
-| `git pull` in `mod-playerbots` says "divergent branches", or finds conflicts in files that you never changed | Our commits were grouped again on 2026-12-30 and 2026-12-31. The files are the same, the history is new | Once: `git merge --abort` if it is in the middle of it, then `git fetch` and `git reset --keep origin/master`. It keeps changes that you did not commit, or stops when they are in the way. `make download` does it by itself |
+| `git pull` in `mod-playerbots` says "divergent branches", or finds conflicts in files that you never changed | We sometimes group our commits again. The files are the same, the history is another one | `make download` does it right by itself. By hand: `git merge --abort` if it is in the middle of it, then `git fetch` and `git reset --keep origin/master`. That keeps changes that you did not commit, or stops when they are in the way |
 | Another module does not compile | It is made for a newer AzerothCore | Take an older version of that module |
 | Windows: Visual Studio runs out of memory | Too much at the same time | *Tools > Options > Projects and Solutions > Build and Run*: 4 projects at once |
 | Warnings about "unused parameter" | | Nothing. They are harmless |
@@ -28,16 +28,15 @@ Look in the list, or press `Ctrl+F` and search for the text that you see.
 | `Missing property Playerbots....` | Your `playerbots.conf` is older than the module | Harmless, the default counts. Copy the new lines if you want them |
 | The server stops after "delete bots" | `DeleteRandomBotAccounts` is still 1 | Set it to 0 |
 | The first start takes very long | 3000 characters are made | Wait. It is only this once |
-| `was built with generator v...` | Old mmaps | [Make them again](install-guide-core-map-generation.md#step-5-advised-make-better-mmaps) |
+| `was built with generator v...`, or `Failed to find map files for starting areas` | The maps do not fit the server | [Make them again](install-guide-core-map-generation.md#when-to-make-the-mmaps-again) |
 
 ## Settings
 
 | What you see | Why | What to do |
 |---|---|---|
 | A change does nothing | You changed the file with `.dist` | Change `playerbots.conf` in `etc/modules` |
-| Still nothing | The server did not read it yet | Type `.playerbots rndbot reload`. Some settings need a restart |
-| Old settings do nothing | The names changed: `AiPlayerbot.` is now `Playerbots.` | Begin with a [new file](Playerbot-Configuration.md#old-settings) |
-| Changes in `playerbots-ah.conf` do nothing | That file is gone | Put them in `playerbots.conf`, part AUCTION HOUSE |
+| Still nothing | The server did not read it | Type `.playerbots rndbot reload`. Some settings need a restart |
+| Settings from an old file, or from another playerbots, do nothing | Their names are different. All of ours begin with `Playerbots.`, also those of the auction house | Copy `playerbots.conf.dist` again, and put your own numbers in it |
 | `.playerbots` is an unknown command | The module is not in the server | Put it in `modules/mod-playerbots`, and compile again |
 
 ## In the game

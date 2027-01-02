@@ -2,19 +2,11 @@
 
 The server keeps everything in MySQL: accounts, characters, the world and the bots. You make one user. The server makes the rest by itself.
 
-> **On Linux with our Makefile you need nothing of steps 1 to 3:** `make install` does them. On an older server, once: `make stop && make mysql-config && make start`.
+> **On Linux with our Makefile you need nothing of steps 1 to 3:** `make install` does them. Only the settings of step 3: `make stop && make mysql-config && make start`.
 
-**Which version?** MySQL 8.0.30 or later. We use and measure MySQL 9.7 LTS on Ubuntu 24.04. The core itself starts with 8.0.0, but one setting of step 3 is new in 8.0.30. Not MariaDB.
+**Which one?** MySQL 8.0.30 or later: an older one does not know all settings of step 3. Not MariaDB.
 
-**Do these pages in this order:**
-
-| Step | Page |
-|---|---|
-| 1. Server and maps | [install-guide-core-map-generation](install-guide-core-map-generation.md) |
-| **2. Database** | You are here |
-| 3. Playerbots and settings | [install-mod-playerbots-and-config-settings](install-mod-playerbots-and-config-settings.md) |
-| 4. Speed | [install-mod-playerbots-performance-and-config](install-mod-playerbots-performance-and-config.md) |
-| 5. Auction house | [playerbots-ah-config](playerbots-ah-config.md) |
+[1. Server and maps](install-guide-core-map-generation.md) → **2. Database** → [3. Playerbots and settings](install-mod-playerbots-and-config-settings.md) → [4. Speed](install-mod-playerbots-performance-and-config.md) → [5. Auction house](playerbots-ah-config.md)
 
 ## Step 1: make the user
 
@@ -77,9 +69,9 @@ sudo systemctl restart mysql
 | `innodb_buffer_pool_size = 5G` | Keeps the data in memory | 5 GB of memory. Take an eighth of yours: 2G with 16 GB in total, 4G with 32 GB. All our data with 3,000 bots is 1.2 GB, so 5G holds it with room to grow |
 | `innodb_redo_log_capacity = 2G` | Fewer interruptions while saving | 2 GB on the disk |
 
-What it did on our server with 3000 bots, in seconds of waiting for each hour:
+What it brings with 3,000 bots, in seconds of waiting for each hour:
 
-| | Before | After |
+| | Default of MySQL | With these settings |
 |---|---|---|
 | Second copy (binlog) | 202 | 0 |
 | Log | 78 | 16 |
@@ -93,11 +85,11 @@ sudo mysql -e "SELECT @@log_bin, @@innodb_flush_log_at_trx_commit, @@innodb_buff
 
 To go back, delete `zz-acore.cnf` and restart MySQL.
 
-> **Windows:** put the same lines under `[mysqld]` in `C:\ProgramData\MySQL\MySQL Server 8.4\my.ini`, and restart the MySQL service.
+> **Windows:** put the same lines under `[mysqld]` in `my.ini`, in the folder of MySQL in `C:\ProgramData\MySQL`, and restart the MySQL service.
 
 ## Step 4: free the disk
 
-The old copies of MySQL can take a lot of space. Ours took 34 GB. This deletes them. Do not do it when you copy your database to a second server:
+The second copies that MySQL made before can take more than 30 GB. This deletes them. Do not do it when you copy your database to a second server:
 
 ```bash
 sudo mysql -e "PURGE BINARY LOGS BEFORE NOW()"

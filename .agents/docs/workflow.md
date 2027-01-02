@@ -30,8 +30,8 @@ look at the new commits ──> read them ──> tell the developer ──> the
 
 | Project | Read up to |
 |---|---|
-| cmangos playerbots, `master` | [`7886f3e8`](https://github.com/cmangos/playerbots/commit/7886f3e8) (2026-12-29) |
-| mod-playerbots, `master` | [`4937c20e`](https://github.com/mod-playerbots/mod-playerbots/commit/4937c20e) (2026-12-30) |
+| cmangos playerbots, `master` | [`7886f3e8`](https://github.com/cmangos/playerbots/commit/7886f3e8) |
+| mod-playerbots, `master` | [`4937c20e`](https://github.com/mod-playerbots/mod-playerbots/commit/4937c20e) |
 
 ```
 git fetch https://github.com/cmangos/playerbots master

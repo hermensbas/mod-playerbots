@@ -32,11 +32,9 @@ flowchart LR
 
 | Page | |
 |---|---|
-| [Commands](Playerbot-Commands.md) | How you get bots, and what you can tell them. Begin with the quick start |
+| [Commands](Playerbot-Commands.md) | How you get bots, what you can tell them, and macros to copy. Begin with the quick start |
 | [All strategies](Playerbot-Strategies.md) | How a bot behaves, and how you change it |
-| [Raids and dungeons: what works](Playerbot-Raid-Completion-Status.md) | Before you begin |
-| [Raid guide](Playerbot-Raid-Strategy-Guide.md) | What bots do in each fight, and what you do |
-| [Macros](Playerbot-Macro-Collection.md) | Ready to copy |
+| [Raids and dungeons](Playerbot-Raid-Strategy-Guide.md) | Which ones you can finish, what bots do in each fight, and what you do |
 | [Addons](Playerbot-Addons.md) | Buttons in place of commands: MultiBot comes with the bots |
 
 ## I have a server
@@ -86,7 +84,7 @@ You do not need these pages to play or to have a server.
 |---|---|
 | [The travel nodes](playerbots-travelnode-system.md) | Game masters: how bots find their way on long journeys, and how to help them to a place that they cannot reach |
 | [Measure and find mistakes](advanced-measure-and-debug.md) | Everybody who wants to know what bots do, why the server is slow, or where it crashed |
-| [Performance, analyzed](performance_analyzed.md) | Everybody who wants to know where the time of the server goes, and what we could still make faster |
+| [Where the time of the server goes](performance_analyzed.md) | Everybody who wants to know what costs time, and what could be faster |
 | [Queries for developers](advanced-queries.md) | What the bots do, and how to find things in the world |
 | [How the code works](../.agents/docs/architecture.md) | Developers and their AI agents: where everything is, and [what a good bot is](../.agents/docs/design.md) |
 | [Our code standard](Code-Standard.md) | Everybody who changes the code: the rules, and `make check` tests most of them |

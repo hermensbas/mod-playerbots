@@ -125,13 +125,13 @@ player->CustomSlots[SLOT_BOT_AI] = std::make_unique<PlayerbotAI>(player);     //
 So the AI is part of the life of its player: the player owns it, and it ends with the player. Nobody has to keep a list
 right.
 
-| | A list by GUID (before) | `Object::CustomData` | `Player::CustomSlots` (now) |
+| | A list by GUID | `Object::CustomData` | `Player::CustomSlots` (ours) |
 |---|---|---|---|
 | Finds the AI | A search, with a lock | A search by name, each time | At once, no search and no lock |
 | The player is gone | The entry stays until somebody removes it | Gone too | Gone too |
 | Two objects of one character for a moment | Both get the **same** AI, and two maps update it: a crash | Each has its own | Each has its own |
 
-The third line really happened: a bot in a teleport was loaded a second time, and the server stopped with a
+The third line is no theory: a bot in a teleport was loaded a second time, and the server stopped with a
 "double-free".
 
 - **Ask for it with `GET_PLAYERBOT_AI(player)`,** each time, and check for `nullptr`: a real player has none. Slot 0 is
@@ -196,8 +196,8 @@ asked for them.
 
 ## What the map does for a bot
 
-Since 2027-01-01 our core does less for bots, and least for a paused one. All of it asks `WorldSession::IsHeadless()`
-first: a player with a game client gets everything as before.
+Our core does less for a bot than for a player, and least for a paused one. All of it asks `WorldSession::IsHeadless()`
+first: a player with a game client gets everything, as in AzerothCore.
 
 | What | For which bots | Where in the core |
 |---|---|---|
@@ -210,9 +210,9 @@ first: a player with a game client gets everything as before.
   bot does anything. It also sets `UNIT_FLAG_IMMUNE_TO_NPC`, so that no creature attacks a paused bot.
 - **The time adds up.** An update that comes later gets the whole time since the last one. So read the `diff`, and never
   count updates.
-- **Do not count on these packets for a bot:** `SMSG_UPDATE_OBJECT`, `SMSG_DESTROY_OBJECT` and `SMSG_AURA_UPDATE_ALL`. A
-  few still come (a ship, an object that is removed), most do not. Who sees whom is right as before: ask `HaveAtClient`
-  or the state itself.
+- **Do not count on these packets for a bot:** `SMSG_UPDATE_OBJECT`, `SMSG_DESTROY_OBJECT` and `SMSG_AURA_UPDATE_ALL`. The
+  core does not write them for a player without a client. Who sees whom is right: ask `HaveAtClient` or the state
+  itself.
 - **A bot that wakes up looks around once, also when it stands still** (`UpdateObjectVisibility(true)`). Without the
   force, the map skips the look of somebody who did not move, and the creatures around the bot go on resting.
 - **Near a client each object needs each update** (`WorldObject::IsNearClient`), or a player sees creatures that move in

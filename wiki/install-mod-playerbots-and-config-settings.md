@@ -2,19 +2,11 @@
 
 At the end of this page your server has all settings that bots need. With our Makefile, `make config` did steps 2 and 4 for you.
 
-**Do these pages in this order:**
-
-| Step | Page |
-|---|---|
-| 1. Server and maps | [install-guide-core-map-generation](install-guide-core-map-generation.md) |
-| 2. Database | [installation-database-and-config](installation-database-and-config.md) |
-| **3. Playerbots and settings** | You are here |
-| 4. Speed | [install-mod-playerbots-performance-and-config](install-mod-playerbots-performance-and-config.md) |
-| 5. Auction house | [playerbots-ah-config](playerbots-ah-config.md) |
+[1. Server and maps](install-guide-core-map-generation.md) → [2. Database](installation-database-and-config.md) → **3. Playerbots and settings** → [4. Speed](install-mod-playerbots-performance-and-config.md) → [5. Auction house](playerbots-ah-config.md)
 
 ## Step 1: is the module in the server?
 
-You downloaded it in step 1 of the guide, before you compiled. Check it:
+You downloaded it in step 2 of the [first page](install-guide-core-map-generation.md#step-2-download-the-source-code), before you compiled. Check it:
 
 ```bash
 ls ~/azerothcore/env/dist/etc/modules/playerbots.conf.dist
@@ -69,7 +61,7 @@ The first line lets your own bots quest by themselves. The others make bots talk
 
 ## Step 4: `worldserver.conf`
 
-All values that we use, and why, are in one short file: [conf/worldserver.conf](../conf/worldserver.conf). Change the same lines in your `worldserver.conf`. The last two are not in it yet: add them at the end.
+All values that we use, and why, are in one short file: [conf/worldserver.conf](../conf/worldserver.conf). Change the same lines in your `worldserver.conf`, and add those that are not in it at the end.
 
 - **Bots need:** `Quests.IgnoreAutoAccept`, `PreloadAllNonInstancedMapGrids`, and the block for speed. Fewer than 8 cores? Then look up [your number for `MapUpdate.Threads`](core-performance-config.md#which-number).
 - **Taste:** all the others, for example PvP (`GameType`), money at the start, fast mail, and how a game master begins.

@@ -9,7 +9,7 @@ roads: then bots walk from node to node in place of their own way, all on the sa
 
 **Most journeys need no node:** about 11 of 100 use one. But those are the long ones, with 44% of all yards on foot. Up
 to 250 yards it is 2 of 100, over 2,000 yards about 70 of 100
-([all numbers](../../../src/bot/navigation/README.md#1-how-often-bots-use-the-travel-nodes)).
+([all numbers](../../../src/bot/navigation/README.md#how-often-bots-use-the-travel-nodes)).
 
 For owners of a server, with the commands and pictures: [the wiki](../../../wiki/playerbots-travelnode-system.md). How
 a bot moves at all: [movement](movement.md). The code: `src/bot/navigation/travelnode/`.
@@ -43,7 +43,7 @@ start ── navmesh ──> [node] ── link ──> [node] ── ship ─�
    searches the cheapest route between them (A*). The walk to the first node and from the last one is a fresh navmesh
    path of this bot.
    The time limit of the journey counts this way (`GiveTimeForWay`), and not the straight line as in cmangos. With
-   the same links, 88% of the journeys over nodes arrived before, and 92% with it.
+   the same links, 92% of the journeys over nodes arrive with it, and 88% without.
 5. **Is walking still faster** than a flight or a ship? Then it walks (`IsWalkFaster`).
 6. **No way at all:** the move fails and is counted. From a roof or a tent beside its goal, where it landed with its
    mount, the bot jumps down (`JumpDown`). Before it gives up, it does one larger search (`FindWayWithLastTry`). Then it
@@ -80,7 +80,7 @@ Keep it like this. When you want bots to walk more nicely, look at the navmesh a
 | `generateTransportNodes` | Each stop of a ship, zeppelin, tram or lift, with a dock beside it |
 | `generatePortalNodes` | Both sides of a portal that you click |
 | `generateZoneMeanNodes` | One in the middle of each area |
-| `addManualNodes` | A few that stand in the code: those of cmangos, and ours for the crater of the Searing Gorge |
+| `addManualNodes` | Those that stand in the code: of cmangos, and ours at places that bots did not reach |
 
 Two within 5 yards become one. Creatures and portals of an event do not count: they are not always there.
 
@@ -106,9 +106,8 @@ the log and says where one is needed.
 
 **One node for everybody** goes into `addManualNodes`, so that each `generatenode` makes it again. First prove that it
 helps: how many quest places around it can a bot reach from their 5 nearest nodes, before and after? No connection may
-get lost. Put it where no enemies stand, and where nodes around it can link to it. In the crater of the Searing Gorge, 8
-of 116 quest places had no near node that reaches them, and 1 with the new node. But in the game no more bots arrived
-there, so a calculation alone is no proof.
+get lost. Put it where no enemies stand, and where nodes around it can link to it. A calculation alone is no proof: one
+node in a crater brought 7 more quest places in reach on paper, and in the game no more bots arrived there.
 
 **The origin.** `playerbots_travelnode.origin` is `generated` or `manual` (`TravelNode::IsManual`).
 
@@ -152,7 +151,8 @@ of a car: each ground has a price, and the cheapest way wins.
    there is such a gap near both nodes.
 3. **`LinkNet` takes the links out that only lie next to others:** when the way over other nodes costs less than 20%
    more, in each direction that the link goes. It counts the price and not the yards, or a straight way on a road would
-   lose against one through the grass.
+   lose against one through the grass. A new node with `linked = 0` gets its links by the same rule at the next start,
+   and the links that were there before stay (`LinkNewNodes`).
 4. An old link comes back when there is no other way between its nodes (`RestoreNeededLinks`), but only when it still
    goes from node to node (`GetWayOfOldLink`). cmangos has no such step: it begins with empty tables.
 5. **`WayShaper` gives each way that stays the shape of a walk:** to the middle of the road, in curves, 2 yards from a
@@ -162,7 +162,7 @@ of a car: each ground has a price, and the cheapest way wins.
 The marks for all this are on the walking map itself, in areas that only this search knows, and they go away when the
 links are ready. So bots and creatures never see them. The same trail goes there and back.
 
-**In dungeons, raids and battlegrounds** there are no roads, and all is as before: the search of the bots makes the
+**In dungeons, raids and battlegrounds** there are no roads. The search of the bots makes the
 link, it goes around camps (`SetMobAvoidArea`), `EdgeDistance` moves the points off the walls, and `cropUselessLinks`
 takes the useless ones out. A node that a game master adds while people play gets its first links in that way too. The
 next start of the server makes them again.
@@ -209,10 +209,10 @@ First look what it is: the walking map, a missing node, or a place without a way
 means that it follows a way that does not arrive: look at the reason behind it.
 
 **On which walking maps?** The downloaded ones do not mark ground of 50 to 60 degrees. On the continents that makes no
-difference any more: `TravelNodeTerrain` finds it itself. In dungeons it still does, so make the set of the module on
-own maps (`make playerbot-map`).
+difference: `TravelNodeTerrain` finds it itself. In dungeons it does, so make the set of the module on own maps
+(`make playerbot-map`).
 
-**Before a push of new nodes, check each node.** The numbers of `rndbot nodes` do not show a wrong one. A node is wrong
+**Before a push of new nodes, check each node.** The numbers of `travel stats` do not show a wrong one. A node is wrong
 when:
 
 - it has no link, or no ground and no water within 2 yards,
@@ -239,18 +239,18 @@ Git ignores those folders, except the one of the nodes of the module: put the ne
 **Measure again how many journeys arrive,** after each change of the nodes, the links, the search or the time limit of a
 journey, and before the push. The numbers are in three places, and must be the same in all of them:
 
-1. The first page of the project, under the world map: the whole table, without a date.
-2. The navigation README: the same table, with the date and all conditions
-   ([chapter 6](../../../src/bot/navigation/README.md#6-how-many-bots-reach-their-destination)).
+1. The first page of the project, under the world map: the whole table.
+2. The navigation README: the same table, with all conditions
+   ([how many bots reach their destination](../../../src/bot/navigation/README.md#how-many-bots-reach-their-destination)).
 3. The wiki, without the counts
    ([which way a bot takes](../../../wiki/playerbots-travelnode-system.md#which-way-does-a-bot-take)).
 
-Measure it as chapter 6 describes, or the new numbers cannot be compared:
+Measure it as that chapter describes, or the new numbers cannot be compared:
 
 - Free bots, and not the same journeys on two servers: that test has a strict time limit, and only compares links.
 - Arrived / (arrived + died first + took too long + found no way). Write down how many did something else first.
 - Leave out everything below 50 yards: 9 of 100 "journeys" began at their goal already.
-- The version and the links that you push, not those of the day before.
+- With the code and the links that you push, not with an earlier state.
 
-The numbers on the world map are those of `rndbot nodes` (`TravelNodeMap::GetReport`): `report.py` of the tool counts
+The numbers on the world map are those of `travel stats` (`TravelNodeMap::GetReport`): `report.py` of the tool counts
 them again from the database. Change both together.

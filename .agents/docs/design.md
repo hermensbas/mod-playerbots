@@ -50,7 +50,7 @@ that work out of the box, and how they connect to AzerothCore. The complete list
   real, like cmangos.
 - **Reference:** cmangos first, then mod-playerbots: see [two references](#two-references).
 
-Until 2026-12-30 the life in the world was only a show here. That is over: do not add anything that a bot only pretends.
+**Never add anything that a bot only pretends.**
 
 | | The core: must be perfect | The life in the world: real, and simple |
 |---|---|---|

@@ -32,6 +32,7 @@ Whisper `help` to a bot, and it tells you all chat commands that it knows. For t
 15. [What bots do by themselves](#15-what-bots-do-by-themselves)
 16. [For game masters](#16-for-game-masters)
 17. [Debug: what does this bot do, and why?](#17-debug-what-does-this-bot-do-and-why)
+18. [Macros to copy](#18-macros-to-copy)
 
 `[item]`, `[quest]` = a link: hold Shift and click on it. `<name>` = write a name there.
 
@@ -621,6 +622,55 @@ Several at once: `nc +debug move,+debug spell`. All off: `nc -debug,-debug move,
 | `.playerbots debug bg showpath=<number>` | In a battleground: only this way. Also `showcreature=<id>` and `showobject=<id>` |
 
 **Only for game masters who work on the code:** `cdebug spell <id>`, `cdebug sound <id>` and `cdebug llm <text>` try a spell effect, a sound, or a question to the language model.
+
+## 18. Macros to copy
+
+Type `/macro` in the game, make a new one, and put it on your action bar.
+
+**The tank pulls first.** The others begin 8 seconds later. `/in` needs the addon Slashin, or an ElvUI that has it:
+
+```
+/p @dps co +passive
+/p @heal co +passive
+/p @tank attack
+/in 8 /p @dps co -passive
+/in 8 /p @heal co -passive
+```
+
+**Bloodlust and Heroism: never, or again**
+
+```
+/p @shaman ss +2825,+32182
+```
+
+```
+/p @shaman ss -2825,-32182
+```
+
+**Run away with me, and do not fight**
+
+```
+/p reset
+/p nc -stay,+follow,+passive
+/p co +passive
+/p do follow
+```
+
+**Come with me, and fight again**
+
+```
+/p nc -stay,+follow,-passive
+/p co -passive
+/p do follow
+```
+
+**The skull on a creature by its name.** Here for Web Wrap in Naxxramas:
+
+```
+/target Web Wrap
+/stopmacro [noharm][dead]
+/script SetRaidTarget("target", 8)
+```
 
 ---
 

@@ -1,14 +1,58 @@
-# Raid guide
+# Raids and dungeons
 
-What bots do by themselves in each fight, and what **you** have to do. An empty last column means: just fight.
+Which ones you can finish with bots, what bots do by themselves in each fight, and what **you** have to do.
 
-Which raids can be finished: see [this table](Playerbot-Raid-Completion-Status.md).
+## What works
 
-**Classic:** [Molten Core](#molten-core) · [Onyxia](#onyxias-lair) · [Blackwing Lair](#blackwing-lair) · [Zul'Gurub](#zulgurub) · [Ruins of Ahn'Qiraj](#ruins-of-ahnqiraj) · [Temple of Ahn'Qiraj](#temple-of-ahnqiraj)
+| Sign | It means |
+|---|---|
+| ✅ | You can finish it |
+| ⚠️ | You can finish it, but you have to help, or not every boss |
+| ❌ | Not for bots |
 
-**The Burning Crusade:** [Karazhan](#karazhan) · [Gruul](#gruuls-lair) · [Magtheridon](#magtheridons-lair) · [Serpentshrine Cavern](#serpentshrine-cavern) · [Tempest Keep](#tempest-keep) · [Hyjal](#mount-hyjal) · [Black Temple](#black-temple) · [Zul'Aman](#zulaman) · [Sunwell](#sunwell-plateau)
+With equipment that fits the raid. Bots switch the right strategy on by themselves when they go in. Click on a raid to see each fight. Is the column **You** empty there? Then just fight.
 
-**Wrath:** [Naxxramas](#naxxramas) · [Obsidian Sanctum](#obsidian-sanctum) · [Eye of Eternity](#eye-of-eternity) · [Vault of Archavon](#vault-of-archavon) · [Ulduar](#ulduar) · [Icecrown Citadel](#icecrown-citadel) · [Ruby Sanctum](#ruby-sanctum)
+| Classic | | Bots know |
+|---|---|---|
+| [Molten Core](#molten-core) | ✅ | All bosses |
+| [Onyxia's Lair](#onyxias-lair) | ✅ | All three phases |
+| [Blackwing Lair](#blackwing-lair) | ✅ | All bosses. You control Razorgore |
+| [Zul'Gurub](#zulgurub) | ✅ | Thekal and Hakkar. The other bosses are easy |
+| [Ruins of Ahn'Qiraj](#ruins-of-ahnqiraj) | ✅ | Ossirian. The other bosses are easy |
+| [Temple of Ahn'Qiraj](#temple-of-ahnqiraj) | ✅ | All bosses. Twin Emperors and C'Thun need icons |
+
+| The Burning Crusade | | Bots know |
+|---|---|---|
+| [Karazhan](#karazhan) | ✅ | All bosses. You play the chess game alone |
+| [Gruul's Lair](#gruuls-lair) | ✅ | Both bosses |
+| [Magtheridon's Lair](#magtheridons-lair) | ✅ | Magtheridon |
+| [Serpentshrine Cavern](#serpentshrine-cavern) | ✅ | All bosses |
+| [Tempest Keep](#tempest-keep) | ✅ | All bosses |
+| [Mount Hyjal](#mount-hyjal) | ✅ | All bosses. You lead the waves before them |
+| [Black Temple](#black-temple) | ✅ | All bosses |
+| [Zul'Aman](#zulaman) | ✅ | All bosses |
+| [Sunwell Plateau](#sunwell-plateau) | ✅ | All bosses |
+
+| Wrath of the Lich King | | Bots know |
+|---|---|---|
+| [Naxxramas](#naxxramas) | ✅ | Most bosses |
+| [Obsidian Sanctum](#obsidian-sanctum) | ⚠️ | Sartharion with up to two drakes. Kill Vesperon first |
+| [Eye of Eternity](#eye-of-eternity) | ✅ | Malygos |
+| [Vault of Archavon](#vault-of-archavon) | ⚠️ | Emalon, and fire resistance for Koralon |
+| [Ulduar](#ulduar) | ⚠️ | All bosses except Algalon. Some fights are different in the core |
+| Trial of the Crusader | ❌ | Nothing |
+| [Icecrown Citadel](#icecrown-citadel) | ✅ | All bosses |
+| [Ruby Sanctum](#ruby-sanctum) | ✅ | All bosses |
+
+## Dungeons
+
+Most dungeons need no special strategy. In these, bots know the dangerous parts:
+
+| Time | Dungeons |
+|---|---|
+| Classic | Maraudon |
+| The Burning Crusade | Hellfire Ramparts, Underbog, Auchenai Crypts, Sethekk Halls, The Mechanar, Magisters' Terrace |
+| Wrath of the Lich King | Utgarde Keep, Utgarde Pinnacle, The Nexus, The Oculus, Azjol-Nerub, Ahn'kahet, Drak'Tharon Keep, Violet Hold, Gundrak, Halls of Stone, Halls of Lightning, The Culling of Stratholme, Trial of the Champion, The Forge of Souls, Pit of Saron |
 
 ## Before every raid
 
@@ -263,7 +307,7 @@ Your side does not have Wintergrasp? A game master types `.bf switch 1`, then `.
 | Mimiron | Know all four phases: they leave the laser, the rockets and the shock | |
 | Vezax | Leave the shadow crash, the marked one runs away | |
 | Yogg-Saron | Go through the portals, look away in the last phase, keep their sanity | Do the same |
-| Algalon | Nothing | Not for bots yet |
+| Algalon | Nothing | Not for bots |
 
 ## Icecrown Citadel
 
@@ -296,3 +340,9 @@ Main tank **and** main assist must both be bots. 10 players: 2 tanks, 2 healers.
 | Saviana | Spread out in the air phase | Marked? Go away from the others |
 | Zarithrian | Tanks change at 5, one of them takes the adds | |
 | **Halion** | Second tank goes into the Twilight first. In phase 3 the raid splits up and keeps both sides equal | Fire on you? Run far out, then get cleansed. The same with shadow at the edge. Leave the beams |
+
+---
+
+## Thanks
+
+These people wrote the strategies: Bobblybook (Obsidian Sanctum, Eye of Eternity), Celandrial and CodaBottle (Temple of Ahn'Qiraj), Crow (the raids of The Burning Crusade), Gromleq (Vault of Archavon, Ulduar), Liyunfan (Naxxramas), Noscopez (Icecrown Citadel, Ruby Sanctum), Revision (Karazhan).

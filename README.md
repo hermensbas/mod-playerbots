@@ -43,10 +43,10 @@ download in step 3. The normal AzerothCore does not work.
 A bot first searches its own way. Only when that does not arrive, or for a flight, a ship or a portal, it uses the
 [travel nodes](wiki/playerbots-travelnode-system.md).
 
-Measured with 1,500 bots, all of them active. With 10%, the default, it was not tested.
+Measured with 1,500 bots, all of them active. With only a part of them active it was not measured.
 A bot that dies on its way did not arrive.
 Not counted: 18 of 100 journeys, where the bot did something else first. +- is how far chance can move the number.
-[All numbers, and how we measure](src/bot/navigation/README.md#6-how-many-bots-reach-their-destination)
+[All numbers, and how we measure](src/bot/navigation/README.md#how-many-bots-reach-their-destination)
 
 </div>
 
@@ -232,14 +232,13 @@ every folder, and `menu start` does the same as `make start`.
 
 | | |
 |---|---|
-| **Version** | MySQL 8.0.30 or later. We use and measure MySQL 9.7 LTS on Ubuntu 24.04: `make deps` installs that one there. Not MariaDB, it does not have all of these settings |
+| **Version** | MySQL 8.0.30 or later: `make deps` installs a good one. Not MariaDB, it does not have all of these settings |
 | **User** | `acore`, with the password `acore`. It works only on this computer, not from outside |
 | **Databases** | `acore_auth` (accounts), `acore_characters` (characters, also of the bots), `acore_world` (the game), `acore_playerbots` (what bots remember) |
 | **Our settings** | In a file of their own: `/etc/mysql/mysql.conf.d/zz-acore.cnf` |
 
 **Why other settings?** MySQL waits for the disk after every save. Thousands of bots save all day long, and players wait
-with them, for example when they log in. On our server with 3,000 bots MySQL waited 352 seconds in each hour. With these
-settings it was only 38:
+with them, for example when they log in. With these settings MySQL waits about nine times less:
 
 | Setting | What it does | What you give up |
 |---|---|---|
@@ -249,7 +248,7 @@ settings it was only 38:
 | `innodb_redo_log_capacity = 2G` | Fewer pauses to clean up while it saves | 2 GB on the disk |
 
 **Change it:** set `MYSQL_MEMORY_GB` in `Makefile.env`. With `0` MySQL stays as it is, for example because it also works
-for something else. Then, and also once on a server that you installed before 2027:
+for something else. After a change:
 
 ```bash
 make stop && make mysql-config && make start
@@ -339,7 +338,7 @@ game, and name it `MultiBot`. It needs nothing else.
 ## Every day
 
 First go to the folder: `cd ~/azerothcore/modules/mod-playerbots`. Or write `menu` in place of `make`: that works in
-every folder. An older server learns that word with `make menu`, once.
+every folder. Does your computer not know that word? Type `make menu`, once.
 
 | Type this | What it does |
 |---|---|

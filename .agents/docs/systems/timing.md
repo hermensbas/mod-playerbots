@@ -67,7 +67,7 @@ visit to a city goes on, else the cities fill up.
 | `BotActiveAlone = 10` | 300 | 2,700 | about 270 |
 | `BotActiveAlone = 100`, SmartScale off | 3,000 | 0 | about 2,700 |
 
-A full turn takes about 0.4 ms (measured on 2026-12-29 with 2,000 active bots). The maps share the work over their
+A full turn takes about 0.4 ms. The maps share the work over their
 threads, but one continent is one job ([core](core.md)). So the fullest continent decides how long an update takes.
 
 ## Triggers and values

@@ -76,7 +76,7 @@ You add, move or remove a folder? Change the tree in [overview.md](../../overvie
 | `social/` | Other people: `order/` (the commands of a player, and who may give them), `chat/`, `group/`, `guild/` |
 | `debug/` | Tools to look into a bot |
 
-You know the name of a file? Its name is the same as before and there is only one: search for the name.
+You know the name of a file? There is only one with that name: search for it.
 
 **Names:** folders in lower case, one word or words together (`deathknight`), as in cmangos. Files have the name of
 their class (`DKActions.cpp`).
