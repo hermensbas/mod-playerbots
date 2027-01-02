@@ -73,6 +73,7 @@
 #include "ServerFacade.h"
 #include "SharedDefines.h"
 #include "SmartScriptMgr.h"
+#include "SpawnEntries.h"
 #include "Spell.h"
 #include "SpellHistory.h"
 #include "SpellInfo.h"
@@ -507,9 +508,14 @@ std::vector<QuestSpawn> const& GetSpawns(int32 entry)
             GetEventUnspawned(sGameEventMgr->GameEventCreatureGuids);
         for (auto const& [spawnId, data] : sObjectMgr->GetAllCreatureData())
         {
-            if (!noCreatures.contains(spawnId))
+            if (noCreatures.contains(spawnId))
             {
-                add(int32(data.id), data, spawnId);
+                continue;
+            }
+
+            for (uint32 const creature : GetPossibleSpawnEntries(data))
+            {
+                add(int32(creature), data, spawnId);
             }
         }
 
@@ -3902,13 +3908,9 @@ bool NewRpgBaseAction::HasLivingTarget(uint32 entry)
     return std::any_of(targets.begin(), targets.end(),
                        [&](ObjectGuid guid)
                        {
-                           if (!guid.IsCreatureOrVehicle() || guid.GetEntry() != entry)
-                           {
-                               return false;
-                           }
-
-                           Creature const* creature = botAI->GetCreature(guid);
-                           return creature && creature->IsAlive();
+                           // The core can change a creature into another one: its GUID keeps the first entry.
+                           Creature const* creature = guid.IsCreatureOrVehicle() ? botAI->GetCreature(guid) : nullptr;
+                           return creature && creature->GetEntry() == entry && creature->IsAlive();
                        });
 }
 

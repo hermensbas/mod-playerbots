@@ -17,6 +17,7 @@
 #include "ObjectMgr.h"
 #include "Player.h"
 #include "QuestDef.h"
+#include "SpawnEntries.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "Timer.h"
@@ -236,7 +237,8 @@ void ItemSourceMgr::LoadDrops()
     {
         if (isOutside(spawn))
         {
-            creatures.insert(spawn.id);
+            std::vector<uint32> const entries = GetPossibleSpawnEntries(spawn);
+            creatures.insert(entries.begin(), entries.end());
         }
     }
 
