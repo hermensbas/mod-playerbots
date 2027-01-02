@@ -9,10 +9,10 @@ roads: then bots walk from node to node in place of their own way, all on the sa
 
 **Most journeys need no node:** about 11 of 100 use one. But those are the long ones, with 44% of all yards on foot. Up
 to 250 yards it is 2 of 100, over 2,000 yards about 70 of 100
-([all numbers](../../../src/bot/navigation/README.md#how-often-bots-use-the-travel-nodes)).
+([all numbers](../../../src/bot/pathgenerator/README.md#how-often-bots-use-the-travel-nodes)).
 
 For owners of a server, with the commands and pictures: [the wiki](../../../wiki/playerbots-travelnode-system.md). How
-a bot moves at all: [movement](movement.md). The code: `src/bot/navigation/travelnode/`.
+a bot moves at all: [movement](movement.md). The code: `src/bot/pathgenerator/travelnode/`.
 
 ## Why nodes are needed
 
@@ -244,8 +244,8 @@ Git ignores those folders, except the one of the nodes of the module: put the ne
 journey, and before the push. The numbers are in three places, and must be the same in all of them:
 
 1. The first page of the project, under the world map: the whole table.
-2. The navigation README: the same table, with all conditions
-   ([how many bots reach their destination](../../../src/bot/navigation/README.md#how-many-bots-reach-their-destination)).
+2. The README of `pathgenerator`: the same table, with all conditions
+   ([how many bots reach their destination](../../../src/bot/pathgenerator/README.md#how-many-bots-reach-their-destination)).
 3. The wiki, without the counts
    ([which way a bot takes](../../../wiki/playerbots-travelnode-system.md#which-way-does-a-bot-take)).
 

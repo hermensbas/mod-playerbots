@@ -62,7 +62,7 @@ Shares of the thinking, without players. Some parts overlap, so they do not add 
 | The search for its own way | 6% |
 | Looking through its bags, and what an item is worth | 6% |
 
-The most expensive single thing is **doing a quest**, with the walk to it: 12 to 14%. Searching a way is cheap: 0.012 ms for 6 to 60 yards on a continent, and 0.016 ms in a dungeon. [All numbers of the search](../src/bot/navigation/README.md).
+The most expensive single thing is **doing a quest**, with the walk to it: 12 to 14%. Searching a way is cheap: 0.012 ms for 6 to 60 yards on a continent, and 0.016 ms in a dungeon. [All numbers of the search](../src/bot/pathgenerator/README.md).
 
 ## What could be faster
 

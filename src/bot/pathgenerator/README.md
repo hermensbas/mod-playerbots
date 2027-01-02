@@ -56,13 +56,13 @@ a change there, the next `generatenode` can make other links in those places.
 
 ## The folders
 
-`src/bot/navigation/`: what both generators use.
+`src/bot/pathgenerator/`: what both generators use.
 
 | File | What it does |
 |---|---|
 | `NavMarks` | Marks ground on the walking map, such as "near enemies". A search then goes around it |
 
-`src/bot/navigation/bot/`: real-time pathing: how a bot moves itself, from where it stands.
+`src/bot/pathgenerator/bot/`: real-time pathing: how a bot moves itself, from where it stands.
 
 | File | What it does |
 |---|---|
@@ -74,7 +74,7 @@ a change there, the next `generatenode` can make other links in those places.
 
 A flight with a flight master, a ship, a lift and a portal are not here: those are links between travel nodes.
 
-`src/bot/navigation/travelnode/`: the travel nodes, and the paths (links) between them.
+`src/bot/pathgenerator/travelnode/`: the travel nodes, and the paths (links) between them.
 
 | File | What it does |
 |---|---|

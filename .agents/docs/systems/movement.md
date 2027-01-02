@@ -9,9 +9,9 @@ This part must be perfect, and it may be complex ([design.md](../design.md)). A 
 | **Moves** | `MovementActions.cpp`: `MoveTo`, `Move`, `ReachCombatTo`, `Flee` | One walk on this map |
 | Following | `MovementActions.cpp`: `Follow`, `FollowActions.cpp` | Stay with the player |
 | **Journeys** | `MovementActionsTravel.cpp`: `JourneyTo` | The long way, over zones and continents, step by step |
-| Search | `src/bot/navigation/bot/BotPathGenerator` | Real-time pathing for bots: a path on the walking maps, at the moment that a bot wants to go |
-| Travel nodes | `src/bot/navigation/travelnode/TravelNode` | The long way: links between fixed points, also ships, portals and flights |
-| Flying | `MovementActionsTravel.cpp`: `FlyDirect`, `src/bot/navigation/bot/FlightPath` | On an own flying mount |
+| Search | `src/bot/pathgenerator/bot/BotPathGenerator` | Real-time pathing for bots: a path on the walking maps, at the moment that a bot wants to go |
+| Travel nodes | `src/bot/pathgenerator/travelnode/TravelNode` | The long way: links between fixed points, also ships, portals and flights |
+| Flying | `MovementActionsTravel.cpp`: `FlyDirect`, `src/bot/pathgenerator/bot/FlightPath` | On an own flying mount |
 | Flight master, ships, lifts | `UseTaxi`, `HandleSpecialMovement`, `LeaveTransport` | Transports |
 | Mount up | `CheckMountStateAction.cpp` | On and off the mount |
 | Stuck | `UnstuckAction.cpp`, the triggers "move stuck", "move long stuck", "movement loop stuck" | The last help |
@@ -30,7 +30,7 @@ to a goal and is made of many moves. We say journey, not trip.
 - **Never make one generator with parameters out of the two.** A change for one must not harm the other, and live bots
   must not pay for a question that is not theirs. A feature of the new one that bots should have too becomes a small
   separate part of `BotPathGenerator`, and only after its speed is measured. The reasons and the numbers:
-  [the README of the folder](../../../src/bot/navigation/README.md).
+  [the README of the folder](../../../src/bot/pathgenerator/README.md).
 - **The navmesh leads, the travel nodes assist.** The direct way goes first, so that each bot finds its own way. See
   [travel nodes](travel-nodes.md).
 - **A goal can hang in the air.** A path ends on the ground, and 1 of 60 creatures stands 2 to 5 yards above or below
@@ -138,7 +138,7 @@ with the real Detour in a program of its own, so without the questions for the h
 
 **What does help:** a goal 40 yards ahead, lower prices for all ground (`PRICES_OF_MOVE`, `PRICES_OF_PLAN`, see
 [the traps](../traps.md#the-walking-map-and-detour)), `MoveShaper`, and a memory for `FloodPocket`. All numbers:
-[which search is better](../../../src/bot/navigation/README.md#which-search-is-better).
+[which search is better](../../../src/bot/pathgenerator/README.md#which-search-is-better).
 
 ## Prove it
 

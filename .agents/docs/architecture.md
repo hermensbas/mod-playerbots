@@ -47,7 +47,7 @@ always, and everybody uses `PlayerbotAI`):
 | `bot/instance/` | What a dungeon, a raid or a battleground adds. Do not change the dungeons and raids without the word of the maintainer |
 | `bot/class/<class>/` | The fights of one class, with a strategy for each spec |
 | `bot/behaviour/` | What every bot can do, see below |
-| `bot/navigation/` | Finds the way ([README](../../src/bot/navigation/README.md)). `bot/`: the fast search of a bot, and its way through the air. `travelnode/`: the travel nodes, and the slow and exact search that makes the ways between them. Directly in it: what both use |
+| `bot/pathgenerator/` | Finds the way ([README](../../src/bot/pathgenerator/README.md)). `bot/`: the fast search of a bot, and its way through the air. `travelnode/`: the travel nodes, and the slow and exact search that makes the ways between them. Directly in it: what both use |
 | `bot/base/` | The machine that chooses, see below. It knows nothing about the game |
 | `repository/` | The database of the module. New SQL belongs here; some managers still have their own |
 | `PlayerbotAIConfig` | Reads all settings, at the start and on a reload |
@@ -100,7 +100,7 @@ their class (`DKActions.cpp`).
 | A better rotation, one spell | `src/bot/class/<class>/`, never in the folders that all classes share |
 | Something that every class needs | The folder of its topic in `src/bot/behaviour/`, such as `combat/`, as an action, a trigger or a value |
 | Another thing that bots do in the world | An activity or a stop with a weight in `src/bot/behaviour/activity/rpg/` |
-| A better way to get somewhere | The search itself: `src/bot/navigation/`. What a bot does with it: `src/bot/behaviour/movement/`. Never in the RPG or in a class |
+| A better way to get somewhere | The search itself: `src/bot/pathgenerator/`. What a bot does with it: `src/bot/behaviour/movement/`. Never in the RPG or in a class |
 | An answer that several parts need | A value. When it is the same for all bots: a manager |
 | Work with groups, guilds, mail or the auction house | An action that runs in the world thread, see [core](systems/core.md) |
 | A new setting | `conf/playerbots.conf.dist` and `PlayerbotAIConfig`, only when an owner of a server really wants to change it |

@@ -24,7 +24,7 @@ download in step 3. The normal AzerothCore does not work.
 <div align="center">
   <a href="https://raw.githubusercontent.com/hermensbas/mod-playerbots/master/travelnodes/worldmap.webp"><img src="travelnodes/worldmap.webp" alt="The world map with the ways that our bots know" width="700px"></a>
   <br>
-  The ways that our bots know. Click for the large picture. <a href="travelnodes/README.md">The map that you can zoom</a> | <a href="src/bot/navigation/README.md">How bots find their way</a>
+  The ways that our bots know. Click for the large picture. <a href="travelnodes/README.md">The map that you can zoom</a> | <a href="src/bot/pathgenerator/README.md">How bots find their way</a>
 
 # <sub><sup>How many bots reach their destination:</sup></sub> 96.2% <sub><sup>of all journeys</sup></sub>
 
@@ -46,7 +46,7 @@ A bot first searches its own way. Only when that does not arrive, or for a fligh
 Measured with 1,500 bots, all of them active. With only a part of them active it was not measured.
 A bot that dies on its way did not arrive.
 Not counted: 18 of 100 journeys, where the bot did something else first. +- is how far chance can move the number.
-[All numbers, and how we measure](src/bot/navigation/README.md#how-many-bots-reach-their-destination)
+[All numbers, and how we measure](src/bot/pathgenerator/README.md#how-many-bots-reach-their-destination)
 
 </div>
 

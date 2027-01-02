@@ -22,7 +22,7 @@ src/
 │  │  ├─ context/               the phone book: finds the code that belongs to the name "eat"
 │  │  └─ sense/                 eyes and ears: who is near, how far, am I behind it
 │  │
-│  ├─ navigation/               FINDS THE WAY, over the map of all ground where somebody can walk
+│  ├─ pathgenerator/            FINDS THE WAY, over the map of all ground where somebody can walk
 │  │  ├─ bot/                   for a bot, now: fast, because thousands of them ask all the time
 │  │  └─ travelnode/            for everybody, one time: slow and exact, along the roads, as a human walks
 │  │

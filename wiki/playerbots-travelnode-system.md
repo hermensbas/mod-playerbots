@@ -50,7 +50,7 @@ Whisper `nc +debug move` to a bot, and it tells you for each step how it goes.
 | To another continent | 3% | 95% | 91% |
 | **All journeys** | | 11% | **96%** |
 
-Most bots walk short ways, to the next quest or enemy, and those they find themselves. But the long journeys count: 44% of all yards on foot are in journeys that use the nodes. A bot that dies on its way did not arrive. [How we measure it](../src/bot/navigation/README.md#how-many-bots-reach-their-destination)
+Most bots walk short ways, to the next quest or enemy, and those they find themselves. But the long journeys count: 44% of all yards on foot are in journeys that use the nodes. A bot that dies on its way did not arrive. [How we measure it](../src/bot/pathgenerator/README.md#how-many-bots-reach-their-destination)
 
 ## Nodes, links and paths
 
