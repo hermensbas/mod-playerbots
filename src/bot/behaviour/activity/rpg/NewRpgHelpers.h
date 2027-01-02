@@ -71,6 +71,10 @@ bool IsEscortQuest(Quest const* quest);
 bool IsVehicleQuest(uint32 questId);
 /// Some quest items work only on a corpse ("Testing the Vessel"). The bot kills these creatures for it.
 bool IsSpellForCorpse(uint32 spellId);
+/// Does this spell let somebody see invisible creatures?
+bool IsSightSpell(SpellInfo const* spellInfo);
+/// The item that lets a bot see the invisible creature of a quest: glasses, or the drink of a shaman. 0 without one.
+uint32 GetSightItemForQuest(Quest const* quest);
 /// Adds the creatures whose bodies the bot needs for this quest.
 void AddCorpseCreatures(Player* bot, uint32 questId, std::unordered_set<uint32>& creatures);
 /// Does the bot need the body of this creature for a quest?

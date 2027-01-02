@@ -1210,6 +1210,43 @@ std::vector<int32> const& GetItemPlacesForQuest(uint32 questId)
     return FindOrEmpty(places, questId);
 }
 
+bool IsSightSpell(SpellInfo const* spellInfo)
+{
+    return spellInfo->HasAura(SPELL_AURA_MOD_INVISIBILITY_DETECT);
+}
+
+uint32 GetSightItemForQuest(Quest const* quest)
+{
+    // The drinks of a shaman are the reward of the quest before.
+    constexpr uint32 QUEST_CALL_OF_FIRE = 1526;
+    constexpr uint32 QUEST_CALL_OF_WATER = 63;
+    constexpr uint32 ITEM_FIRE_SAPTA = 6636;
+    constexpr uint32 ITEM_WATER_SAPTA = 6637;
+    switch (quest->GetQuestId())
+    {
+        case QUEST_CALL_OF_FIRE:
+            return ITEM_FIRE_SAPTA;
+        case QUEST_CALL_OF_WATER:
+            return ITEM_WATER_SAPTA;
+        default:
+            break;
+    }
+
+    std::vector<uint32> items(std::begin(quest->ItemDrop), std::end(quest->ItemDrop));
+    items.push_back(quest->GetSrcItemId());
+    for (uint32 const itemId : items)
+    {
+        ItemTemplate const* item = itemId ? sObjectMgr->GetItemTemplate(itemId) : nullptr;
+        SpellInfo const* spellInfo = item ? GetItemUseSpell(item) : nullptr;
+        if (spellInfo && IsSightSpell(spellInfo))
+        {
+            return itemId;
+        }
+    }
+
+    return 0;
+}
+
 SpellInfo const* GetItemUseSpell(ItemTemplate const* proto)
 {
     for (uint8 i = 0; i < MAX_ITEM_PROTO_SPELLS; ++i)

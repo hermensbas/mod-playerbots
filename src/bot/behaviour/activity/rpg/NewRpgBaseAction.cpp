@@ -544,7 +544,17 @@ struct QuestEntry
     bool isVendor;
     // cmangos does not know this place.
     bool isExtra;
+    // Not in the list of enemies, also when it stands there: it is invisible without an item, or a critter (a sick
+    // gazelle that the bot heals).
+    bool isUnseen{false};
 };
+
+/// Is a creature of this quest missing in the list of enemies, also when it stands next to the bot?
+bool IsUnseen(Quest const* quest, int32 entry)
+{
+    CreatureTemplate const* creature = entry > 0 ? sObjectMgr->GetCreatureTemplate(entry) : nullptr;
+    return creature && (creature->type == CREATURE_TYPE_CRITTER || NewRpgHelpers::GetSightItemForQuest(quest));
+}
 
 /// The rule is that of cmangos (EntryQuestRelationMapValue). Only entries with a spawn count.
 std::unordered_map<uint32, std::vector<QuestEntry>> BuildQuestEntries()
@@ -588,7 +598,7 @@ std::unordered_map<uint32, std::vector<QuestEntry>> BuildQuestEntries()
                                              { return other.objectiveIdx == objectiveIdx && other.entry == entry; });
             if (!isKnown && !GetSpawns(entry).empty())
             {
-                entries.push_back({objectiveIdx, entry, isVendor, isExtra});
+                entries.push_back({objectiveIdx, entry, isVendor, isExtra, IsUnseen(quest, entry)});
             }
         };
         auto const addDrops = [&](int32 objectiveIdx, uint32 item, bool isExtra)
@@ -809,7 +819,7 @@ bool HasWayToQuestItem(Player* bot, uint32 itemId)
 /// Whether the bot fights this creature for the quest: no vendor, and nobody to talk to or to use an item on.
 bool IsPrey(Player* bot, QuestEntry const& entry)
 {
-    if (entry.entry < 0 || entry.isVendor || entry.isExtra)
+    if (entry.entry < 0 || entry.isVendor || entry.isExtra || entry.isUnseen)
     {
         return false;
     }
@@ -1032,6 +1042,13 @@ void AddSpecialItemTargets(uint32 itemEntry, std::unordered_set<int32>& entries)
     }
 }
 
+/// Does the bot see invisible creatures already, with the glasses or the drink of a quest?
+bool SeesWithItem(Player* bot, uint32 itemEntry)
+{
+    SpellInfo const* spellInfo = NewRpgHelpers::GetItemUseSpell(sObjectMgr->GetItemTemplate(itemEntry));
+    return spellInfo && NewRpgHelpers::IsSightSpell(spellInfo) && bot->HasAura(spellInfo->Id);
+}
+
 /// The items for its quests that the bot has with it and can use.
 std::map<uint32, QuestItemNeeds> GetUsableQuestItems(Player* bot)
 {
@@ -1069,7 +1086,7 @@ std::map<uint32, QuestItemNeeds> GetUsableQuestItems(Player* bot)
 
         auto const add = [&](uint32 itemEntry, bool isSourceItem)
         {
-            if (!itemEntry || !bot->HasItemCount(itemEntry))
+            if (!itemEntry || !bot->HasItemCount(itemEntry) || SeesWithItem(bot, itemEntry))
             {
                 return;
             }
@@ -1085,6 +1102,7 @@ std::map<uint32, QuestItemNeeds> GetUsableQuestItems(Player* bot)
         };
 
         add(quest->GetSrcItemId(), true);
+        add(NewRpgHelpers::GetSightItemForQuest(quest), false);
         // handed out by the quest (brands, flares, nets, standards)
         for (int i = 0; i < QUEST_SOURCE_ITEM_IDS_COUNT; ++i)
         {
@@ -3506,9 +3524,8 @@ bool NewRpgBaseAction::TryUseQuestItem(ObjectGuid& pursuedGO, ObjectGuid& pursue
             return useItem(item, targets, best->GetGUID());
         }
 
-        // D: self / area — fire at bot's position, near a creature or an object that the quest needs. Restrict to
-        // GetSrcItemId items (the single item the quest hands the bot for self-use, e.g. a potion). ItemDrop
-        // entries can be kill-credit sentinels or scripted items that should never be auto-used on self.
+        // D: self / area, near a creature or an object that the quest needs. Only the one item that the quest hands out
+        // (a potion): the others can be scripted items that should never be used on self.
         if (!needs.isSourceItem || info.IsQuestTargetUsed(bot->GetGUID()) ||
             (!IsHereUseTarget(targetA) && !(spellInfo->Targets & TARGET_FLAG_DEST_LOCATION)))
         {
@@ -3518,7 +3535,8 @@ bool NewRpgBaseAction::TryUseQuestItem(ObjectGuid& pursuedGO, ObjectGuid& pursue
         float const hereRadius = std::min(radius, QUEST_ITEM_HERE_RADIUS);
         auto const needsCreature = [&](Creature* c) { return IsNeededCreature(bot, c, needs.entries); };
         auto const needsObject = [&](GameObject* go) { return IsNeededObject(bot, go, needs.entries); };
-        if (!FindNearestCreature(bot, hereRadius, needsCreature) && !FindNearestObject(bot, hereRadius, needsObject))
+        if (!NewRpgHelpers::IsSightSpell(spellInfo) && !FindNearestCreature(bot, hereRadius, needsCreature) &&
+            !FindNearestObject(bot, hereRadius, needsObject))
         {
             continue;
         }
@@ -3713,6 +3731,12 @@ std::vector<QuestPlace> NewRpgBaseAction::GetQuestPlaces(uint32 questId, bool ot
     }
 
     if (NewRpgHelpers::IsTooWeakForQuest(botAI, quest))
+    {
+        return places;
+    }
+
+    // Without it the bot would walk there for nothing: it does not see the creature.
+    if (uint32 const sightItem = NewRpgHelpers::GetSightItemForQuest(quest); sightItem && !bot->HasItemCount(sightItem))
     {
         return places;
     }
