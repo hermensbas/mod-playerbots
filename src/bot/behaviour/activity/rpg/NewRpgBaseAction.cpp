@@ -718,6 +718,66 @@ std::vector<QuestEntry> const& GetQuestEntries(uint32 questId)
     return itr != quests.end() ? itr->second : none;
 }
 
+/// Must somebody wear an item of this quest to see its creature (the glasses of "Spectrecles")? A bot does not change
+/// its gear for a quest.
+bool NeedsGearToSee(Quest const* quest)
+{
+    ItemTemplate const* item = sObjectMgr->GetItemTemplate(quest->GetSrcItemId());
+    return item && std::ranges::any_of(item->Spells,
+                                       [](_Spell const& spell)
+                                       {
+                                           SpellInfo const* spellInfo = spell.SpellTrigger == ITEM_SPELLTRIGGER_ON_EQUIP
+                                                                            ? sSpellMgr->GetSpellInfo(spell.SpellId)
+                                                                            : nullptr;
+                                           return spellInfo && NewRpgHelpers::IsSightSpell(spellInfo);
+                                       });
+}
+
+/// Can somebody sell this item at the auction house? Then a bot buys it for its quest.
+bool IsForSale(uint32 itemId)
+{
+    ItemTemplate const* item = sObjectMgr->GetItemTemplate(itemId);
+    return item && item->Class != ITEM_CLASS_QUEST && item->Bonding != BIND_WHEN_PICKED_UP &&
+           item->Bonding != BIND_QUEST_ITEM && item->Bonding != BIND_QUEST_ITEM1;
+}
+
+/// The quests with a part that a bot can do nowhere: nothing in the world drops the item and nobody can sell it, or the
+/// creature that counts has no place. For example the quests of a battleground.
+std::unordered_set<uint32> BuildQuestsWithoutPlace()
+{
+    std::unordered_set<uint32> quests;
+    for (auto const& [questId, quest] : sObjectMgr->GetQuestTemplates())
+    {
+        std::vector<QuestEntry> const& entries = GetQuestEntries(questId);
+        auto const hasPlace = [&entries](auto const& isPart)
+        {
+            return std::any_of(entries.begin(), entries.end(),
+                               [&](QuestEntry const& entry) { return isPart(entry.objectiveIdx); });
+        };
+        bool isMissing = NeedsGearToSee(quest);
+        for (int32 i = 0; i < QUEST_OBJECTIVES_COUNT; ++i)
+        {
+            isMissing |= quest->RequiredNpcOrGo[i] && !hasPlace([i](int32 idx) { return idx == i; });
+        }
+
+        // With the materials the bot makes or finds the rest.
+        bool const hasMaterial = hasPlace([](int32 idx) { return NewRpgHelpers::IsMaterialMarker(idx); });
+        for (int32 i = 0; i < QUEST_ITEM_OBJECTIVES_COUNT && !hasMaterial; ++i)
+        {
+            uint32 const item = quest->RequiredItemId[i];
+            isMissing |= item && item != quest->GetSrcItemId() && !IsForSale(item) &&
+                         !hasPlace([i](int32 idx) { return idx == NewRpgHelpers::QUEST_MARKER_ITEM + i; });
+        }
+
+        if (isMissing)
+        {
+            quests.insert(questId);
+        }
+    }
+
+    return quests;
+}
+
 /// Whether the bot can open the object, with an item that it has or with a skill. A quest item can be in a herb or an
 /// ore vein. `canFindKey`: a key counts also when the bot does not have it yet.
 bool CanOpenLock(Player* bot, GameObjectTemplate const* object, bool canFindKey)
@@ -1310,6 +1370,12 @@ bool IsOutOfAction(Player* bot)
            bot->GetTransport();
 }
 }  // namespace
+
+bool NewRpgHelpers::HasPlaceForEachPart(uint32 questId)
+{
+    static std::unordered_set<uint32> const quests = BuildQuestsWithoutPlace();
+    return !quests.contains(questId);
+}
 
 // The core changes the map of a taxi flight on a client packet (HandleMoveSplineDoneOpcode), which a bot
 // never sends. And when something stops the bot in the air, the core waits without end for a movement that is

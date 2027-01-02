@@ -64,6 +64,8 @@ bool CanHandOver(Player* bot, Object const* object, Quest const* quest);
 bool WantsToHandOver(Player* bot, Object const* object, Quest const* quest);
 /// Can the bot do this quest? Not one that is too hard, or for a group that it does not have.
 bool IsQuestCapableDoing(Player* bot, Quest const* quest);
+/// Is there a place in the world for each thing that the quest asks for?
+bool HasPlaceForEachPart(uint32 questId);
 /// Bots do not take these. An escort ends with the event of a script, and nothing else tells what to do: no place to
 /// find, nobody to talk to, no item to use. The flag alone is not enough, normal quests have it too.
 bool IsEscortQuest(Quest const* quest);
@@ -73,7 +75,7 @@ bool IsVehicleQuest(uint32 questId);
 bool IsSpellForCorpse(uint32 spellId);
 /// Does this spell let somebody see invisible creatures?
 bool IsSightSpell(SpellInfo const* spellInfo);
-/// The item that lets a bot see the invisible creature of a quest: glasses, or the drink of a shaman. 0 without one.
+/// The item that lets a bot see the invisible creature of a quest, such as the drink of a shaman. 0 without one.
 uint32 GetSightItemForQuest(Quest const* quest);
 /// Adds the creatures whose bodies the bot needs for this quest.
 void AddCorpseCreatures(Player* bot, uint32 questId, std::unordered_set<uint32>& creatures);

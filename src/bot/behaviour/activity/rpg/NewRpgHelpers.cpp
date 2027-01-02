@@ -840,7 +840,8 @@ bool IsQuestCapableDoing(Player* bot, Quest const* quest)
         return false;
     }
 
-    return !IsEscortQuest(quest) && !IsVehicleQuest(quest->GetQuestId());
+    // Not in cmangos, which takes them all: nobody ever finished these, and they filled the quest log.
+    return !IsEscortQuest(quest) && !IsVehicleQuest(quest->GetQuestId()) && HasPlaceForEachPart(quest->GetQuestId());
 }
 
 bool IsEscortQuest(Quest const* quest)
