@@ -405,11 +405,23 @@ void RandomPlayerbotMgr::PrintZones(ChatHandler* handler)
     }
 }
 
+/// How long the updates of the world take: the average, and how many are slow.
+static std::string GetUpdateTimeText()
+{
+    return Acore::StringFormat(
+        "{} ms on average. Of the last {}: half below {} ms, 95% below {} ms, 99% below {} ms, slowest {} ms",
+        sWorldUpdateTime.GetAverageUpdateTime(), AVG_DIFF_COUNT, sWorldUpdateTime.GetPercentile(50),
+        sWorldUpdateTime.GetPercentile(95), sWorldUpdateTime.GetPercentile(99), sWorldUpdateTime.GetPercentile(100));
+}
+
 void RandomPlayerbotMgr::PrintStats(ChatHandler* handler)
 {
     std::vector<std::string> lines;
     printStatsTimer = time(nullptr);
     lines.push_back(Acore::StringFormat("Random Bots Stats: {} online", playerBots.size()));
+    // On top: this is what a player feels.
+    lines.push_back("Update of the world:");
+    lines.push_back("    " + GetUpdateTimeText());
 
     std::map<uint8, uint32> alliance, horde;
     for (uint32 i = 0; i < 10; ++i)
@@ -662,11 +674,6 @@ void RandomPlayerbotMgr::PrintStats(ChatHandler* handler)
     {
         lines.push_back("    " + line);
     }
-
-    lines.push_back("Update of the world:");
-    lines.push_back(Acore::StringFormat("    {} ms on average, the slowest of the last {}: {} ms",
-                                        sWorldUpdateTime.GetAverageUpdateTime(), AVG_DIFF_COUNT,
-                                        sWorldUpdateTime.GetPercentile(100)));
 
     PrintLines(handler, lines);
     if (!handler || !handler->GetSession())
