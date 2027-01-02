@@ -4,16 +4,11 @@
 # Every setting is here once, with its default. 0 = no and 1 = yes, unless the text says something else. A text goes
 # between "" and a number does not. A " inside of a text is not possible: the server takes it away.
 #
-# This file has five parts:
+# Each block first says what its settings do, and then has the settings. Why, examples and numbers are in the wiki:
+#   I want ... which setting?       https://github.com/hermensbas/mod-playerbots/blob/master/wiki/Playerbot-Configuration.md
+#   The details of each chapter     the line "More" below the title of the chapter
 #
-#   SERVER          chapters  1 to 21   For everybody who runs a server
-#   LEVEL BRACKETS  chapters 22 to 23   Balance: how many bots there are of each level and in each zone
-#   AUCTION HOUSE   chapters 24 to 27   What the bots sell and buy
-#   BOT SPECS       chapters 28 to 29   The talents and glyphs of the bots, and how often each build is there
-#   ENGINE          chapters 30 to 37   How a bot thinks, moves and fights. Only for developers and advanced users.
-#                                       Do not change it, unless you really know what you are doing
-#
-# Two marks in the text:
+# A number between ( ) is a chapter: "see (22)". Two marks in the text:
 #   [TOGETHER] - these settings work together. When you change one, look at the others too
 #   [DANGER]   - it can delete bots, stop the server or make it slow. Leave it alone when you do not know exactly what
 #                it does
@@ -22,7 +17,9 @@
 #   random bots   - created by the server. They fill the world, and you can invite them
 #   addclass bots - created by the server too, for the command "addclass": a bot of a class, ready to play with you
 #   altbots       - the characters of a real account, logged in as a bot by their player
-# The commands: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/Playerbot-Commands.md
+#
+# The ENGINE (chapters 30 to 37) is only for developers and advanced users. Do not change it, unless you really know
+# what you are doing.
 #
 # SERVER
 #   On, off and database             1. On and off
@@ -78,9 +75,7 @@
 ##
 ##   SERVER
 ##
-##   For everybody who runs a server. Chapters 1 to 21.
-##
-##   New here? Look at the chapters 1 to 5 first.
+##   For everybody who runs a server. Chapters 1 to 21. New here? Look at the chapters 1 to 5 first.
 ##
 #####################################################################################################################
 #####################################################################################################################
@@ -95,17 +90,17 @@
 # 1. ON AND OFF
 #####################################################################################################################
 
-# 1 = the module works. 0 = no bots at all, and no bot commands
+# Enabled                                1 = the module works. 0 = no bots at all, and no bot commands
+# RandomBotAutologin                     1 = random bots log in when the server starts. 0 = only altbots and addclass
+#                                        bots
+# DisabledWithoutRealPlayer              1 = random bots are only there while a real player is online. Saves power and
+#                                        wear of the disk
+# DisabledWithoutRealPlayer.LoginDelay   Seconds after the first real player logged in, until the random bots log in
+# DisabledWithoutRealPlayer.LogoutDelay  Seconds after the last real player logged out, until they log out
 Playerbots.Enabled = 1
-
-# 1 = random bots log in when the server starts. 0 = only altbots and addclass bots
 Playerbots.RandomBotAutologin = 1
-
-# 1 = random bots are only there while a real player is online. Saves power and wear of the disk
 Playerbots.DisabledWithoutRealPlayer = 0
-# Seconds after the first real player logged in until the random bots log in
 Playerbots.DisabledWithoutRealPlayer.LoginDelay = 30
-# Seconds after the last real player logged out until the random bots log out
 Playerbots.DisabledWithoutRealPlayer.LogoutDelay = 300
 
 
@@ -113,27 +108,27 @@ Playerbots.DisabledWithoutRealPlayer.LogoutDelay = 300
 # 2. DATABASE AND LOG
 #####################################################################################################################
 
-# The database of the bots: "address;port;user;password;database". With a socket on Linux:
-# ".;/path/to/unix_socket;user;password;database"
-# [DANGER] With a wrong text the server does not start.
+#--- The database of the bots ---------------------------------------------------------------------------------------
+# PlayerbotsDatabaseInfo            "address;port;user;password;database". With a socket on Linux:
+#                                   ".;/path/to/unix_socket;user;password;database". [DANGER] With a wrong text the
+#                                   server does not start
+# PlayerbotsDatabase.WorkerThreads  Connections that save in the background. [DANGER] With more than 1 the server can
+#                                   save the changes of a bot in the wrong order
+# PlayerbotsDatabase.SynchThreads   Connections that the server waits for, for example while it loads
+# Updates.EnableDatabases           1 = the server makes and updates the tables of the module by itself. [DANGER] With 0
+#                                   the module can stop working after an update
 PlayerbotsDatabaseInfo = "127.0.0.1;3306;acore;acore;acore_playerbots"
-
-# Connections that save in the background
-# [DANGER] With more than 1 the server can save the changes of a bot in the wrong order.
 PlayerbotsDatabase.WorkerThreads = 1
-# Connections that the server waits for, for example while it loads
 PlayerbotsDatabase.SynchThreads = 1
-
-# 1 = the server makes and updates the tables of the module by itself
-# [DANGER] With 0 the tables get old, and the module can stop working after an update.
 Playerbots.Updates.EnableDatabases = 1
 
-# Port for programs on the same computer that read data of the bots, 0 = off. It has no password
-Playerbots.CommandServerPort = 0
-
-# Seconds between two overviews of the random bots in the log: level, class, role, what they do. 0 = never. The command
-# ".playerbots rndbot stats" shows the same at any time
+#--- Log, and data for other programs -------------------------------------------------------------------------------
+# RandomBotPrintStatsInterval  Seconds between two overviews of the random bots in the log. 0 = never. ".playerbots
+#                              rndbot stats" shows the same at any time
+# CommandServerPort            Port for programs on the same computer that read data of the bots. 0 = off. It has no
+#                              password
 Playerbots.RandomBotPrintStatsInterval = 300
+Playerbots.CommandServerPort = 0
 
 
 #====================================================================================================================
@@ -145,60 +140,53 @@ Playerbots.RandomBotPrintStatsInterval = 300
 # 3. PERFORMANCE: ACTIVE BOTS AND SMARTSCALE
 #
 # Only changes what bots do. Real players and the creatures around them are not affected. The number of bots itself is
-# in chapter 4. More numbers are in the part ENGINE, for developers: dynamic reaction times (30) and the search for a
-# way (32).
+# in chapter 4.
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/Playerbot-Settings-Server.md#3-active-bots-and-smartscale
 #####################################################################################################################
 
 #--- How many bots are active ---------------------------------------------------------------------------------------
-# Percent of the random bots that is active while no real player is near. They take turns. A bot that is not active goes
-# on along its way, but it thinks much less often. The bots of a group are active together. 100 = all bots are always
-# active (with SmartScale off)
-# Bots that fight, fly or wait in a queue are part of this number: with many of them the others get fewer turns. So 10
-# stays around 10, and 30 around 30. The bots near a player and those of the ForceWhen settings below come on top.
-# [TOGETHER] BotActiveAlone, its DurationSeconds, the ForceWhen settings, SmartScale and ReactDelay.WhenBotInactive
-# (chapter 30) decide together how much work the bots are.
+# [TOGETHER] BotActiveAlone, its DurationSeconds, the Force settings, SmartScale and ReactDelay.WhenBotInactive (30)
+# decide together how much work the bots are.
+# BotActiveAlone                      Percent of the random bots that is active while no real player is near. They take
+#                                     turns. The others go on along their way, but think much less often. 100 = all,
+#                                     always (with SmartScale off)
+# BotActiveAlone.DurationSeconds.Min  The shortest turn of a bot, in seconds
+# BotActiveAlone.DurationSeconds.Max  The longest turn of a bot, in seconds
+# EnableMinimalMove                   1 = a bot that is not active goes on along its way, with short teleports where no
+#                                     player sees it
 Playerbots.BotActiveAlone = 50
-# The shortest turn of a bot, in seconds. Each bot has another length, so that they do not all start at the same moment
 Playerbots.BotActiveAlone.DurationSeconds.Min = 120
-# The longest turn of a bot, in seconds. A fight makes a turn longer
 Playerbots.BotActiveAlone.DurationSeconds.Max = 240
-
-# These bots are always active, whatever the percentage is. Without a setting: a bot in a fight, in the group of a
-# player, in a dungeon, raid or battleground, or in a queue. When such a reason ends, the bot can pause at once.
-# Within this many yards of a real player
-Playerbots.BotActiveAloneForce.WhenInRadius = 150
-# 1 = in the same zone as a real player
-Playerbots.BotActiveAloneForce.WhenInZone = 1
-# 1 = on the same continent as a real player
-Playerbots.BotActiveAloneForce.WhenInMap = 0
-# 1 = on the friends list of a real player
-Playerbots.BotActiveAloneForce.WhenIsFriend = 0
-# 1 = in the guild of a real player
-Playerbots.BotActiveAloneForce.WhenInGuild = 1
-# 1 = it does something for its guild: an order, the share list or a meeting (see the chapter about guilds)
-Playerbots.BotActiveAloneForce.WhenGuildOrder = 1
-
-# 1 = a bot that is not active goes on along its way, with a short teleport where no player sees it. It gets active for
-# 30 seconds for a flight, a ship or a portal. Without a way it gets active for 5 seconds now and then (a chance of 1
-# in 6, each 5 seconds), to choose something to do
 Playerbots.EnableMinimalMove = 1
 
-#--- SmartScale: when the server is slow ----------------------------------------------------------------------------
-# 1 = when the server gets slow, fewer bots are active. 0 = off
-# It looks at "Mean" in ".server info", in ms. With 80 and 160:
-#   below 80       nothing happens
-#   80 to 160      the slower the server, the fewer bots are active. Bots far away from players pause first
-#   160 and more   only the bots that a player needs are active: in its group, near it, or in a battleground
+#--- Bots that are always active, on top of the percentage ----------------------------------------------------------
+# A bot in a fight, in the group of a player, in a dungeon, raid or battleground, or in a queue is always active too,
+# without a setting.
+# WhenInRadius          Within this many yards of a real player
+# WhenInZone            1 = in the same zone as a real player
+# WhenInMap             1 = on the same continent as a real player
+# WhenIsFriend          1 = on the friends list of a real player
+# WhenInGuild           1 = in the guild of a real player
+# WhenGuildOrder        1 = it does something for its guild (12)
+Playerbots.BotActiveAloneForce.WhenInRadius = 150
+Playerbots.BotActiveAloneForce.WhenInZone = 1
+Playerbots.BotActiveAloneForce.WhenInMap = 0
+Playerbots.BotActiveAloneForce.WhenIsFriend = 0
+Playerbots.BotActiveAloneForce.WhenInGuild = 1
+Playerbots.BotActiveAloneForce.WhenGuildOrder = 1
+
+#--- SmartScale: fewer active bots when the server is slow ----------------------------------------------------------
+# It looks at "Mean" in ".server info", in ms. [TOGETHER] FullAtMean must be higher than StartAtMean.
+# BotActiveAloneSmartScale              1 = on, 0 = off
+# BotActiveAloneSmartScale.StartAtMean  From this Mean on fewer bots are active, those far away from players first
+# BotActiveAloneSmartScale.FullAtMean   At this Mean only the bots that a player needs are active
 Playerbots.BotActiveAloneSmartScale = 1
-# From this Mean on fewer bots are active
 Playerbots.BotActiveAloneSmartScale.StartAtMean = 80
-# At this Mean it is scaled down as far as possible
-# [TOGETHER] FullAtMean must be higher than StartAtMean.
 Playerbots.BotActiveAloneSmartScale.FullAtMean = 160
 
 #--- When the server starts -----------------------------------------------------------------------------------------
-# How many bots log in, at most, in a second. With 10 it takes 5 minutes until 3000 bots are in the world
-# [DANGER] With a high number the server stands still while the bots log in.
+# RandomBotMaxLoginsPerSecond  How many bots log in, at most, in a second. With 10 it takes 5 minutes for 3000 bots.
+#                              [DANGER] With a high number the server stands still while the bots log in
 Playerbots.RandomBotMaxLoginsPerSecond = 10
 
 
@@ -209,109 +197,90 @@ Playerbots.RandomBotMaxLoginsPerSecond = 10
 
 #####################################################################################################################
 # 4. NUMBER OF BOTS AND THEIR ACCOUNTS
+#
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/Playerbot-Settings-Server.md#4-number-of-bots-and-their-accounts
 #####################################################################################################################
 
 #--- How many -------------------------------------------------------------------------------------------------------
-# The lowest number of random bots. 3000 bots need a strong processor and a lot of memory, and the first start takes
-# long because all characters are made then. Take fewer when "Mean" in ".server info" stays above 100 ms
-# [DANGER] With more bots than the processor can handle the game gets slow for all players.
+# [DANGER] With more bots than the processor can handle the game gets slow for all players. Take fewer when "Mean" in
+# ".server info" stays above 100 ms. The first start takes long, because all characters are made then.
+# MinRandomBots                     The lowest number of random bots
+# MaxRandomBots                     The highest number. The same as the lowest = the number never changes
+# RandomBotCount.Mode               How the number changes between the two: 0 = chosen once at the start, 1 = again from
+#                                   time to time, 2 = by the time of the day
+# RandomBotCount.MinTime            With mode 2: the hour with the fewest bots, 0 to 23
+# RandomBotCount.MaxTime            With mode 2: the hour with the most bots, 0 to 23
+# RandomBotCount.ChangeMinInterval  With mode 1: the shortest time until the number changes, in seconds
+# RandomBotCount.ChangeMaxInterval  With mode 1: the longest time, in seconds
 Playerbots.MinRandomBots = 3000
-# The highest number of random bots. The same as the lowest = the number never changes
 Playerbots.MaxRandomBots = 3000
-
-# How the number changes between the lowest and the highest:
-#   0 = chosen once at the start of the server
-#   1 = chosen again from time to time, see ChangeMinInterval below
-#   2 = by the time of the day, see the next two settings
 Playerbots.RandomBotCount.Mode = 0
-# With mode 2: the hour with the fewest bots (0 to 23)
 Playerbots.RandomBotCount.MinTime = 5
-# With mode 2: the hour with the most bots (0 to 23)
 Playerbots.RandomBotCount.MaxTime = 20
-# With mode 1: the shortest time until the number changes, in seconds
 Playerbots.RandomBotCount.ChangeMinInterval = 1800
-# With mode 1: the longest time until the number changes, in seconds
 Playerbots.RandomBotCount.ChangeMaxInterval = 7200
 
 #--- Which side, class and race -------------------------------------------------------------------------------------
-# Percent of the random bots that belong to the Alliance
+# RandomBotAllianceRatio   Percent of the random bots that belong to the Alliance
+# RandomBotHordeRatio      Percent that belongs to the Horde
+# DisableDeathKnightLogin  1 = no death knights
+# ClassRaceProb            How many bots there are of each class and race. What has no number has 100: 200 = twice as
+#                          many, 0 = none. Only for new characters. The numbers of the classes and races are in the
+#                          wiki. ClassRaceProb.<class>.<race> goes first, then ClassRaceProb.<class>, then
+#                          ClassRaceProb.0.<race>
 Playerbots.RandomBotAllianceRatio = 50
-# Percent of the random bots that belong to the Horde
 Playerbots.RandomBotHordeRatio = 50
-
-# 1 = no death knights
 Playerbots.DisableDeathKnightLogin = 0
 
-# How many bots there are of each class and race. The numbers only count against each other within a side: 200 gives
-# twice as many bots as 100, and 0 gives none. What has no number has 100. Without any of these lines there are about as
-# many bots of each class.
-#   ClassRaceProb.<class>.<race>  - goes first
-#   ClassRaceProb.<class>         - for all races of that class
-#   ClassRaceProb.0.<race>        - for all classes of that race
-# Classes: 1 = warrior, 2 = paladin, 3 = hunter, 4 = rogue, 5 = priest, 6 = death knight, 7 = shaman, 8 = mage,
-# 9 = warlock, 11 = druid. Races: 1 = human, 2 = orc, 3 = dwarf, 4 = night elf, 5 = undead, 6 = tauren, 7 = gnome,
-# 8 = troll, 10 = blood elf, 11 = draenei
-# Example: many human paladins, few gnomes and no troll priests
+# Example, many human paladins and few gnomes:
 # Playerbots.ClassRaceProb.2.1 = 300
 # Playerbots.ClassRaceProb.0.7 = 30
-# Playerbots.ClassRaceProb.5.8 = 0
-# [TOGETHER] The bots that exist do not change. For other numbers there must be more characters than bots: set
-# RandomBotAccount.Count (below) higher than the number of accounts now. New characters follow the numbers.
 
 #--- Their accounts -------------------------------------------------------------------------------------------------
-# The accounts of the random bots begin with this name
-# [DANGER] Never change the prefix while there are bots. All bots are made again, and the old ones still log in, but get
-# no level, items or teleports any more. An account whose name is the prefix and a number belongs to the bots.
+# RandomBotAccount.Prefix  The accounts of the random bots begin with this name. [DANGER] Never change it while there
+#                          are bots. An account whose name is the prefix and a number belongs to the bots
+# RandomBotAccount.Count   How many accounts there are for random bots. 0 = as many as needed
+# RandomBotRandomPassword  1 = a new bot account gets a random password. 0 = its password is the name of the account, so
+#                          anybody can log in with it
+# DeleteRandomBotAccounts  1 = delete all random bots and addclass bots at the next start. The server stops after that:
+#                          set it back to 0. [DANGER] There is no way back. An account of a player with such a name is
+#                          gone too
 Playerbots.RandomBotAccount.Prefix = "rndbot"
-# How many accounts there are for random bots. 0 = as many as needed
 Playerbots.RandomBotAccount.Count = 0
-
-# 1 = a bot account gets a random password. 0 = the password is the name of the account, so anybody can log in with it,
-# and take the gold and the items of the bots. Only for new accounts
 Playerbots.RandomBotRandomPassword = 1
-
-# 1 = delete all random bots and addclass bots at the next start, with every account whose name is
-# RandomBotAccount.Prefix and a number. The server stops after that. Set it back to 0 before you start it again
-# [DANGER] There is no way back. An account of a player with such a name is gone too.
 Playerbots.DeleteRandomBotAccounts = 0
 
 
 #####################################################################################################################
 # 5. LEVELS
 #
-# How many bots there are of each level: see 22.
+# [TOGETHER] LevelBrackets (22) is stronger than the settings of this chapter: it moves bots to the levels of its table.
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/Playerbot-Settings-Server.md#5-levels
 #####################################################################################################################
 
-# The lowest level of the random bots
-# [TOGETHER] LevelBrackets (22) is stronger than the settings of this chapter: it moves bots to the levels of its table.
+#--- The levels of the random bots ----------------------------------------------------------------------------------
+# RandomBotMinLevel     The lowest level
+# RandomBotMaxLevel     The highest level
+# RandomBotFixedLevel   1 = bots never get a higher level
+# RandomBotXPRate       How fast they get levels, times the rate of the server. 2.0 = twice as fast
 Playerbots.RandomBotMinLevel = 1
-# The highest level of the random bots
 Playerbots.RandomBotMaxLevel = 80
-
-# 1 = bots never get a higher level
 Playerbots.RandomBotFixedLevel = 0
-
-# How fast bots get levels, times the rate of the server (2.0 = twice as fast)
 Playerbots.RandomBotXPRate = 1.0
 
-#--- Init: the first level of a new bot -----------------------------------------------------------------------------
-# These count only once, some minutes after the first login of a new random bot. With LevelBrackets (22) it gets a level
-# that the table misses, and the two chances do not count
-# Chance that it gets the lowest level (0.1 = 10%)
+#--- The first level of a new bot -----------------------------------------------------------------------------------
+# These count once, some minutes after the first login of a new random bot.
+# MinLevel.Chance       Chance that it gets the lowest level, 0.1 = 10%. Only without LevelBrackets
+# MaxLevel.Chance       Chance that it gets the highest level. Only without LevelBrackets
+# DisableRandomLevels   1 = every new bot starts at StartingLevel. 0 = each one gets another level
+# StartingLevel         That level. Below 5 all bots are in the few start areas, and that is hard for the server
+# SyncLevelWithPlayers  1 = the level of the bots follows the highest real player who is online. [TOGETHER] Only with
+#                       LevelBrackets.Enabled = 0 (22)
 Playerbots.Init.MinLevel.Chance = 0.1
-# Chance that it gets the highest level (0.1 = 10%)
 Playerbots.Init.MaxLevel.Chance = 0.1
-
-# 1 = the level of the bots follows the highest real player who is online, up and down: at most 3 levels above. A free
-# random bot that is more than 3 levels away gets a new level, new equipment and another place. A real player in a group
-# or a guild with it keeps the bot as it is
-# [TOGETHER] Only with LevelBrackets.Enabled = 0 (22): otherwise the brackets decide it.
-Playerbots.Init.SyncLevelWithPlayers = 0
-
-# 1 = every new bot starts at Init.StartingLevel. 0 = each one gets another level
 Playerbots.Init.DisableRandomLevels = 0
-# That level. Below level 5 all bots are in the few start areas, and that is hard for the server
 Playerbots.Init.StartingLevel = 1
+Playerbots.Init.SyncLevelWithPlayers = 0
 
 
 #====================================================================================================================
@@ -323,69 +292,64 @@ Playerbots.Init.StartingLevel = 1
 # 6. SHIPS AND ZEPPELINS
 #####################################################################################################################
 
-# Ships and zeppelins. A bot walks to the dock, and never goes on board. The bots in your group ride along with you.
-#   0, 1 = wait for the ship, then teleport to the other dock. After 10 minutes without a ship it teleports anyway
-#   2    = teleport to the other dock at once
+# TransportTeleportType  0, 1 = a bot waits for the ship at the dock, and then teleports to the other dock. 2 = it
+#                        teleports at once. The bots in your group ride along with you
 Playerbots.TransportTeleportType = 1
 
 
 #####################################################################################################################
 # 7. ACTIVITIES: WHAT A BOT CHOOSES, AND HOW LONG IT STAYS WITH IT
 #
-# When a random bot has nothing to do, it draws one activity from this list.
-#   RpgStatusProbWeight = how often: a number of lots. With DoQuest = 100 and GoInnOrVillage = 20 a bot chooses quests
-#                         5 times as often as an inn or a village. 0 = never. The sum does not have to be 100
-#   RpgStatusMinMinutes, RpgStatusMaxMinutes = how long. The bot draws a time between the two, and goes on until then:
-#                         the next quest, the next herb. It stops earlier when there is nothing left to do. The way to
-#                         a place does not count
-# So a bot spends most of its time on what has a high weight and a long time. With these numbers that is about 73% on
-# quests, 5% grinding, 8% in a city, 5% in towns and villages, 6% gathering, 2% fishing, and 1% on the others. The ways
-# come on top of it. Quests can follow each other. Everything else never comes twice in a row when there is a choice.
-# Grinding nearby and far away count as the same.
-# To test one activity with one bot: rpg only doQuest. It has no end until rpg only off.
+# When a random bot has nothing to do, it draws one activity from this list. Each activity has the same three settings.
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/Playerbot-Settings-Server.md#7-activities
 #####################################################################################################################
 
-#--- Quests: DoQuest ------------------------------------------------------------------------------------------------
-# Work on quests: take them, do them, hand them in. The easiest one that is not far away goes first
+# RpgStatusProbWeight   How often, as a number of lots: 100 is drawn 5 times as often as 20. 0 = never. The sum does not
+#                       have to be 100
+# RpgStatusMinMinutes   The shortest time that it stays with it. The way to the place does not count
+# RpgStatusMaxMinutes   The longest time. It stops earlier when there is nothing left to do
+
+#--- Quests ---------------------------------------------------------------------------------------------------------
+# Take quests, do them, hand them in.
 Playerbots.RpgStatusProbWeight.DoQuest = 100
 Playerbots.RpgStatusMinMinutes.DoQuest = 25
 Playerbots.RpgStatusMaxMinutes.DoQuest = 40
 
-#--- Creatures nearby: DoGrindNear -----------------------------------------------------------------------------------
-# Kill the creatures of its level where it is, without a journey. After a minute without one it does something else
+#--- Creatures nearby -----------------------------------------------------------------------------------------------
+# Kill the creatures of its level where it is.
 Playerbots.RpgStatusProbWeight.DoGrindNear = 39
 Playerbots.RpgStatusMinMinutes.DoGrindNear = 4
 Playerbots.RpgStatusMaxMinutes.DoGrindNear = 8
 
-#--- Creatures far away: GoGrind -------------------------------------------------------------------------------------
-# Travel to a place with creatures of its level, and do the same there
+#--- Creatures far away ---------------------------------------------------------------------------------------------
+# Travel to a place with creatures of its level, and kill them there.
+# GoGrind.MaxLevelsAbove  At most this many levels above the bot. Restart the server after a change
+# GoGrind.MaxLevelsBelow  At most this many levels below the bot. Restart the server after a change
 Playerbots.RpgStatusProbWeight.GoGrind = 21
 Playerbots.RpgStatusMinMinutes.GoGrind = 8
 Playerbots.RpgStatusMaxMinutes.GoGrind = 15
-# Which creatures: at most this many levels above and below the bot. With 1 and 3 a bot of level 20 goes for 17 to 21.
-# Only read when the server starts
 Playerbots.GoGrind.MaxLevelsAbove = 1
 Playerbots.GoGrind.MaxLevelsBelow = 3
 
-#--- Cities: GoCity -------------------------------------------------------------------------------------------------
-# Hang around in a city, from level 6, at most once an hour. The minutes are for the city, the way to it does not count
-# Each bot has its own pace: some walk around nearly all the time, many stay a minute or a few at each place, and a few
-# stand at one place for up to 20 minutes. The visit ends after the place where the bot is
+#--- Cities ---------------------------------------------------------------------------------------------------------
+# Hang around in a city, from level 6, at most once an hour.
 Playerbots.RpgStatusProbWeight.GoCity = 19
 Playerbots.RpgStatusMinMinutes.GoCity = 10
 Playerbots.RpgStatusMaxMinutes.GoCity = 15
-# What it does there, as lots
-#   RandomNpc = visits a trainer, innkeeper, stable or battlemaster
-#   Mail, Bank, Ah = goes to a mailbox, the bank, or the auction house
-#   Idle = hangs around: sits down, waves, laughs or dances
-#   Craft = stands still and makes something for its profession. A bot that has nothing to make takes the next one
+
+# What it does there, as lots:
+# GoCity.RandomNpc       Visits a trainer, innkeeper, stable or battlemaster
+# GoCity.Mail, Bank, Ah  Goes to a mailbox, the bank, or the auction house
+# GoCity.Idle            Hangs around: sits down, waves, laughs or dances
+# GoCity.Craft           Makes something for its profession
 Playerbots.RpgStatusProbWeight.GoCity.RandomNpc = 30
 Playerbots.RpgStatusProbWeight.GoCity.Mail = 10
 Playerbots.RpgStatusProbWeight.GoCity.Bank = 10
 Playerbots.RpgStatusProbWeight.GoCity.Ah = 10
 Playerbots.RpgStatusProbWeight.GoCity.Idle = 12
 Playerbots.RpgStatusProbWeight.GoCity.Craft = 8
-# Which city, as lots. A near one comes up more often than one far away: with 2 a city counts as half as far. 0 = never
+
+# Which city. With 2 a city counts as half as far away. 0 = never
 Playerbots.RpgStatusProbWeight.GoCity.Stormwind = 2
 Playerbots.RpgStatusProbWeight.GoCity.Ironforge = 1
 Playerbots.RpgStatusProbWeight.GoCity.Darnassus = 1
@@ -397,288 +361,269 @@ Playerbots.RpgStatusProbWeight.GoCity.Silvermoon = 1
 Playerbots.RpgStatusProbWeight.GoCity.Shattrath = 1
 Playerbots.RpgStatusProbWeight.GoCity.Dalaran = 1
 
-#--- Inns and villages: GoInnOrVillage -------------------------------------------------------------------------------
-# Go to an inn or a flight master in a town or village. This brings life to places such as Goldshire
+#--- Inns and villages ----------------------------------------------------------------------------------------------
+# Go to an inn or a flight master in a town or village, such as Goldshire.
 Playerbots.RpgStatusProbWeight.GoInnOrVillage = 24
 Playerbots.RpgStatusMinMinutes.GoInnOrVillage = 5
 Playerbots.RpgStatusMaxMinutes.GoInnOrVillage = 10
-# What it does there, as lots, as in a city. Most inns have a mailbox near them
+
+# What it does there, as lots, as in a city:
 Playerbots.RpgStatusProbWeight.GoInnOrVillage.RandomNpc = 30
 Playerbots.RpgStatusProbWeight.GoInnOrVillage.Mail = 8
 Playerbots.RpgStatusProbWeight.GoInnOrVillage.Idle = 12
 Playerbots.RpgStatusProbWeight.GoInnOrVillage.Craft = 6
 
-#--- Stops on the way: WhenPassBy -----------------------------------------------------------------------------------
-# On its way to something else a bot stops here for a moment, as players do: it turns to the NPC and talks. It buys
-# nothing. It draws once for each NPC or mailbox that it passes. In a village it passes many vendors, so with 15 it
-# stops there about once
-# The chance in percent, 0 = never
+#--- Stops on the way -----------------------------------------------------------------------------------------------
+# On its way to something else a bot stops here for a moment. The chance in percent for each one that it passes. 0 =
+# never
 Playerbots.RpgChance.WhenPassBy.Vendor = 15
 Playerbots.RpgChance.WhenPassBy.Mailbox = 10
 Playerbots.RpgChance.WhenPassBy.Trainer = 5
 
-#--- NPCs nearby: DoWanderNpc ----------------------------------------------------------------------------------------
-# Visit the NPCs around, where there are three or more
+#--- NPCs nearby ----------------------------------------------------------------------------------------------------
+# Visit the NPCs around, where there are three or more.
 Playerbots.RpgStatusProbWeight.DoWanderNpc = 9
 Playerbots.RpgStatusMinMinutes.DoWanderNpc = 3
 Playerbots.RpgStatusMaxMinutes.DoWanderNpc = 8
 
-#--- Herbs, ore and skins: DoGather ---------------------------------------------------------------------------------
-# Gather what is of its level. Only for a bot that has the profession, from level 6
+#--- Herbs, ore and skins -------------------------------------------------------------------------------------------
+# Gather what is of its level. Only for a bot that has the profession, from level 6.
 Playerbots.RpgStatusProbWeight.DoGather = 18
 Playerbots.RpgStatusMinMinutes.DoGather = 5
 Playerbots.RpgStatusMaxMinutes.DoGather = 15
 
-#--- Fishing: GoFish ------------------------------------------------------------------------------------------------
-# Fish at a lake, a river or the sea
+#--- Fishing --------------------------------------------------------------------------------------------------------
+# Fish at a lake, a river or the sea.
 Playerbots.RpgStatusProbWeight.GoFish = 9
 Playerbots.RpgStatusMinMinutes.GoFish = 5
 Playerbots.RpgStatusMaxMinutes.GoFish = 15
 
-#--- New areas: GoExplore -------------------------------------------------------------------------------------------
-# Discover areas of its level where it has never been, up to five on one journey, from level 7. The bot gets the
-# experience for them
+#--- New areas ------------------------------------------------------------------------------------------------------
+# Discover areas of its level where it has never been, from level 7.
+# ExploreMaxDistance    How far from the place where it starts, in yards. 0 = no limit
 Playerbots.RpgStatusProbWeight.GoExplore = 8
 Playerbots.RpgStatusMinMinutes.GoExplore = 10
 Playerbots.RpgStatusMaxMinutes.GoExplore = 15
-# How far from the place where it starts, in yards. 0 = no limit. An order (rpg status go explore) has no limit
 Playerbots.ExploreMaxDistance = 1000
 
-#--- Flights: GoTravelFlight ------------------------------------------------------------------------------------------
-# Fly to another area with a flight master, one in four times to a city. Over when it is there
+#--- Flights --------------------------------------------------------------------------------------------------------
+# Fly to another area with a flight master, one in four times to a city. Over when it is there.
 Playerbots.RpgStatusProbWeight.GoTravelFlight = 8
 
-#--- PvP in the world: GoOutdoorPvp ----------------------------------------------------------------------------------
-# Fight for a place in the world. Only for a bot that is in a zone with such a place (Hellfire Peninsula, Eastern
-# Plaguelands ...), and only where players can attack each other. So its lots count seldom
+#--- PvP in the world -----------------------------------------------------------------------------------------------
+# Fight for a place in the world. Only for a bot that is in a zone with such a place, so its lots count seldom.
 Playerbots.RpgStatusProbWeight.GoOutdoorPvp = 48
 Playerbots.RpgStatusMinMinutes.GoOutdoorPvp = 30
 Playerbots.RpgStatusMaxMinutes.GoOutdoorPvp = 60
 
-#--- A short rest: DoRest --------------------------------------------------------------------------------------------
-# Sit down and do nothing for a moment
+#--- A short rest ---------------------------------------------------------------------------------------------------
+# Sit down and do nothing for a moment.
 Playerbots.RpgStatusProbWeight.DoRest = 2
 Playerbots.RpgStatusMinMinutes.DoRest = 0.5
 Playerbots.RpgStatusMaxMinutes.DoRest = 0.5
 
 #--- Fallback: teleport at a new level ------------------------------------------------------------------------------
-# Off. 1 = a bot that earns a level itself teleports to an inn that fits, away from its quests. Only for when bots do
-# not get to other areas by themselves. A bot that gets another level from the level brackets (22) always teleports
+# AutoTeleportForLevel  1 = a bot that earns a level itself teleports to an inn that fits, away from its quests. Only
+#                       for when bots do not get to other areas by themselves
 Playerbots.AutoTeleportForLevel = 0
 
 
 #####################################################################################################################
 # 8. ROUTES: WHICH WAY ON A LONG JOURNEY (WEIGHTS)
 #
-# On a long journey a bot draws one of four ways, so that not all bots walk the same trail. The weights work as in
-# chapter 7. A bot without such a town or flight takes the shortest way. With Short = 100 and the others 0 all bots do.
-# [TOGETHER] Only for journeys of at least RouteMinDistance yards.
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/Playerbot-Settings-Server.md#8-routes-on-a-long-journey
 #####################################################################################################################
 
-# The shortest way
+#--- Which way ------------------------------------------------------------------------------------------------------
+# On a long journey a bot draws one of four ways, so that not all bots walk the same trail. The weights work as in
+# chapter 7.
+# RouteProbWeight.Short   The shortest way
+# RouteProbWeight.Middle  Through a town on the way, up to 30% longer
+# RouteProbWeight.Long    Through a town farther away, 30% to 60% longer
+# RouteProbWeight.Flight  With a flight master, if there is one and the walk is not faster
+# RouteMinDistance        From how many yards on a journey is long
 Playerbots.RouteProbWeight.Short = 30
-# Through a town on the way, up to 30% longer
 Playerbots.RouteProbWeight.Middle = 30
-# Through a town farther away, 30% to 60% longer
 Playerbots.RouteProbWeight.Long = 20
-# With a flight master, if there is one and the walk is not faster
 Playerbots.RouteProbWeight.Flight = 20
-# From how many yards on a journey is long
 Playerbots.RouteMinDistance = 2000
 
 #--- No-fly zones ---------------------------------------------------------------------------------------------------
-# Creatures that shoot everybody off a flying mount. Bots do not land near them, and fly around them, as with the no-fly
-# zones of the game. Only for something that always stands at one place. Empty = none. Needs a restart
-# Value = creatureId:yards around it, with a comma between several. Take 15 yards more than the creature reaches
-# How to find the id and the yards: wiki/advanced-queries.md of the module, "How far a creature reaches"
-# 23076 = Legion Flak Cannon of Forge Camp: Wrath, in the Blade's Edge Mountains. It reaches 65 yards
+# NoFlyZone.Creatures   Creatures that shoot everybody off a flying mount: bots fly around them, and do not land near
+#                       them. creatureId:yards around it, with a comma between several. Empty = none. Restart the server
+#                       after a change
 Playerbots.NoFlyZone.Creatures = "23076:80"
 
 
 #####################################################################################################################
 # 9. JUMPING
+#
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/Playerbot-Settings-Server.md#9-jumping
 #####################################################################################################################
 
 #--- Jumping for fun ------------------------------------------------------------------------------------------------
-# Some bots jump now and then, as players do: in place, forward or backward. To switch this off, set the first two to 0.
-# Part of the bots that jump outside of a fight (0.5 = half of them)
+# Some bots jump now and then, as players do. A chance of 0.5 = half of them. To switch it off, set the first two to 0.
+# NoCombatChance        Part of the bots that jump outside of a fight
+# MeleeInCombatChance   Part of the melee bots that jump in a fight
+# RandomChance          Chance of a jump every 2 seconds, for a bot that jumps
+# InPlaceChance         Chance that a jump is in place
+# BackwardChance        Chance that another jump is backward and not forward
+# WithPlayer            1 = also the bots in the group of a player
+# InBg                  1 = also in battlegrounds
 Playerbots.Jump.NoCombatChance = 0.5
-# Part of the melee bots that jump in a fight
 Playerbots.Jump.MeleeInCombatChance = 0.5
-# Chance of a jump every 2 seconds, for a bot that jumps
 Playerbots.Jump.RandomChance = 0.2
-# Chance that a jump is in place. A bot on its way always jumps forward and goes on
 Playerbots.Jump.InPlaceChance = 0.5
-# Chance that another jump is backward and not forward
 Playerbots.Jump.BackwardChance = 0.1
-# 1 = also the bots in the group of a player
 Playerbots.Jump.WithPlayer = 0
-# 1 = also in battlegrounds
 Playerbots.Jump.InBg = 0
 
 #--- Jumping down ---------------------------------------------------------------------------------------------------
-# A bot jumps down a ledge when that makes the way much shorter, with the damage of the fall. It keeps 30% health.
-# 1 = after the player that the bot follows
+# A bot jumps down a ledge when that makes the way much shorter. It keeps 30% health.
+# Follow                1 = after the player that the bot follows
+# Chase                 1 = after an enemy, but not in dungeons and raids
+# HeightLimit           The deepest jump in yards, also on the journeys of a bot. 40 yards take about half of the health
 Playerbots.Jump.Follow = 1
-# 1 = after an enemy, but not in dungeons and raids
 Playerbots.Jump.Chase = 1
-# The deepest jump in yards, also on the journeys of a bot. 40 yards take about half of the health
 Playerbots.Jump.HeightLimit = 40.0
 
 
 #####################################################################################################################
 # 10. TIMERS: TELEPORT AND REVIVE (seconds)
 #
-# How often the server does something with a random bot. Each time it takes a random time between the shortest and the
-# longest one. 1800 = 30 minutes.
+# Each time the server takes a random time between the shortest and the longest one. 1800 = 30 minutes.
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/Playerbot-Settings-Server.md#10-timers
 #####################################################################################################################
 
 #--- Teleport to another area ---------------------------------------------------------------------------------------
-# Shortest time until a teleport to another area. Only for a bot that has nothing to do. Helps bots that are stuck
-# [TOGETHER] The manager looks at a bot every 1 to 25 minutes (see 31), so it can take longer.
+# Only for a bot that has nothing to do. Helps bots that are stuck.
+# MinRandomBotTeleportInterval  The shortest time until a teleport. It can take longer: the manager (31) looks at a bot
+#                               every 1 to 25 minutes
+# MaxRandomBotTeleportInterval  The longest time
 Playerbots.MinRandomBotTeleportInterval = 1800
-# Longest time until a teleport to another area
 Playerbots.MaxRandomBotTeleportInterval = 2400
 
-#--- Help for a dead bot --------------------------------------------------------------------------------------------
-# A dead bot comes back to life by itself. When it cannot, the manager helps it. The shortest time until then. After a
-# login a bot also waits this long for its first level and a teleport, so that they do not come for all bots at once
+#--- Help for a dead bot that cannot come back to life by itself ----------------------------------------------------
+# MinRandomBotReviveTime  The shortest time until the manager helps it, and until a bot gets its first level after a
+#                         login
+# MaxRandomBotReviveTime  The longest time. [TOGETHER] 5 times this number is the longest time until the manager looks
+#                         at a bot again. A low number is more work for the server
 Playerbots.MinRandomBotReviveTime = 60
-# The longest time until then
-# [TOGETHER] 5 times this number is the longest time until the manager looks at a bot again. A low number is more work
-# for the server.
 Playerbots.MaxRandomBotReviveTime = 300
 
 
 #####################################################################################################################
 # 11. BATTLEGROUNDS, ARENAS AND PVP
+#
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/Playerbot-Settings-Server.md#11-battlegrounds-arenas-and-pvp
 #####################################################################################################################
 
-# 1 = bots join battlegrounds and arenas
+#--- Who joins, and who gives the commands --------------------------------------------------------------------------
+# RandomBotJoinBG               1 = bots join battlegrounds and arenas
+# AllowBattlegroundCommands     1 = the players of a side can give commands to its random bots there
+# BattlegroundBotsFollowMaster  1 = your own bots stay with you in a battleground, help you and heal you. 0 = they go
+#                               for the flags and the bases on their own
+# RandomBotAutoJoin.BG          1 = bots start battlegrounds and arenas without a real player. [TOGETHER] Needs
+#                               RandomBotJoinBG = 1, and the levels and numbers below
 Playerbots.RandomBotJoinBG = 1
-
-# 1 = the players of a side can give commands to its random bots in a battleground or arena
 Playerbots.AllowBattlegroundCommands = 0
-
-# 1 = your own bots (altbots and addclass bots) stay with you in a battleground, help you and heal you. 0 = they go for
-# the flags and the bases on their own, as the other bots do. In an arena this changes nothing
 Playerbots.BattlegroundBotsFollowMaster = 1
-
-# 1 = bots start battlegrounds and arenas on their own, without a real player in the queue
-# [TOGETHER] It needs the levels and the numbers below, and RandomBotJoinBG = 1.
 Playerbots.RandomBotAutoJoin.BG = 0
 
-#--- For which levels -----------------------------------------------------------------------------------------------
+#--- For which levels bots start them -------------------------------------------------------------------------------
 # The numbers of the level groups, for example 6,7. With many groups bots can start more battles than you want.
-# Warsong Gulch: 0=10-19, 1=20-29, 2=30-39, 3=40-49, 4=50-59, 5=60-69, 6=70-79, 7=80
+# WSBrackets            Warsong Gulch: 0=10-19, 1=20-29, 2=30-39, 3=40-49, 4=50-59, 5=60-69, 6=70-79, 7=80
+# ABBrackets            Arathi Basin: 0=20-29, 1=30-39, 2=40-49, 3=50-59, 4=60-69, 5=70-79, 6=80
+# AVBrackets            Alterac Valley: 0=51-60, 1=61-70, 2=71-79, 3=80
+# EYBrackets            Eye of the Storm: 0=61-69, 1=70-79, 2=80
+# ICBrackets            Isle of Conquest: 0=71-79, 1=80
+# ArenaBracket          Arena, only one number: 0=10-14, 1=15-19, 2=20-24 and so on, 14=80-84. Below level 80 it does
+#                       not work well
 Playerbots.RandomBotAutoJoin.WSBrackets = 7
-# Arathi Basin: 0=20-29, 1=30-39, 2=40-49, 3=50-59, 4=60-69, 5=70-79, 6=80
 Playerbots.RandomBotAutoJoin.ABBrackets = 6
-# Alterac Valley: 0=51-60, 1=61-70, 2=71-79, 3=80
 Playerbots.RandomBotAutoJoin.AVBrackets = 3
-# Eye of the Storm: 0=61-69, 1=70-79, 2=80
 Playerbots.RandomBotAutoJoin.EYBrackets = 2
-# Isle of Conquest: 0=71-79, 1=80
 Playerbots.RandomBotAutoJoin.ICBrackets = 1
-# Arena, only one number: 0=10-14, 1=15-19, 2=20-24 and so on, 14=80-84. Below level 80 it does not work well
 Playerbots.RandomBotAutoJoin.ArenaBracket = 14
 
 #--- How many at the same time, for each of these level groups ------------------------------------------------------
-# Warsong Gulch
+# BGWSCount, BGABCount, BGAVCount  Warsong Gulch, Arathi Basin, Alterac Valley
+# BGEYCount, BGICCount             Eye of the Storm, Isle of Conquest
+# BGRatedArena...Count             Rated arenas with 2, 3 and 5 players on each side
 Playerbots.RandomBotAutoJoin.BGWSCount = 1
-# Arathi Basin
 Playerbots.RandomBotAutoJoin.BGABCount = 1
-# Alterac Valley
 Playerbots.RandomBotAutoJoin.BGAVCount = 0
-# Eye of the Storm
 Playerbots.RandomBotAutoJoin.BGEYCount = 1
-# Isle of Conquest
 Playerbots.RandomBotAutoJoin.BGICCount = 0
-# Rated arena, 2 against 2
 Playerbots.RandomBotAutoJoin.BGRatedArena2v2Count = 0
-# Rated arena, 3 against 3
 Playerbots.RandomBotAutoJoin.BGRatedArena3v3Count = 0
-# Rated arena, 5 against 5
 Playerbots.RandomBotAutoJoin.BGRatedArena5v5Count = 0
 
-#--- Arena teams ----------------------------------------------------------------------------------------------------
-# How many teams of 2 random bots have. Teams are made at the start of the server
+#--- Arena teams of random bots -------------------------------------------------------------------------------------
+# They are made at the start of the server.
+# RandomBotArenaTeam.2v2Count   How many teams of 2
+# RandomBotArenaTeam.3v3Count   How many teams of 3
+# RandomBotArenaTeam.5v5Count   How many teams of 5
+# RandomBotArenaTeam.MinRating  The lowest rating of a new team
+# RandomBotArenaTeam.MaxRating  The highest rating of a new team
+# DeleteRandomBotArenaTeams     1 = delete all these teams at the next start. Set it back to 0 after that. [DANGER]
+#                               There is no way back
 Playerbots.RandomBotArenaTeam.2v2Count = 10
-# How many teams of 3
 Playerbots.RandomBotArenaTeam.3v3Count = 10
-# How many teams of 5
 Playerbots.RandomBotArenaTeam.5v5Count = 5
-# The lowest rating of a new team
 Playerbots.RandomBotArenaTeam.MinRating = 1000
-# The highest rating of a new team
 Playerbots.RandomBotArenaTeam.MaxRating = 2000
 
-# 1 = delete all arena teams of random bots at the next start. Set it back to 0 after that
-# [DANGER] There is no way back.
 Playerbots.DeleteRandomBotArenaTeams = 0
 
-#--- Where bots do not fight ----------------------------------------------------------------------------------------
-# Zones where bots do not fight players, not even when a player attacks them (numbers of the zones)
+#--- Where bots do not fight players, not even when a player attacks them -------------------------------------------
+# ZoneIds               The numbers of the zones
+# AreaIds               The numbers of areas, smaller parts of a zone
 Playerbots.PvpProhibited.ZoneIds = "2255,656,2361,2362,2363,976,35,2268,3425,392,541,1446,3828,3712,3738,3565,3539,3623,4152,3988,4658,4284,4418,4436,4275,4323,4395,3703,4298,3951"
-# The same for areas, a smaller part of a zone (numbers of the areas)
 Playerbots.PvpProhibited.AreaIds = "976,35,392,2268,4161,4010,4317,4312,3649,3887,3958,3724,4080,3938,3754,3786,3973,4085,4086,4087,4088,251"
 
 
 #####################################################################################################################
 # 12. GROUPS, DUNGEON FINDER AND GUILDS
+#
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/Playerbot-Settings-Server.md#12-groups-dungeon-finder-and-guilds
 #####################################################################################################################
 
 #--- Groups and the dungeon finder ----------------------------------------------------------------------------------
-# 1 = bots use the dungeon finder
+# RandomBotJoinLfg                      1 = bots use the dungeon finder
+# RandomBotJoinLfg.OutleveledExpansion  1 = also for dungeons of an expansion that they are too high for
+# RandomBotGroupNearby                  1 = random bots form groups and go out together. [TOGETHER] Such a bot does not
+#                                       use the dungeon finder, and cannot take your invitation. So take more bots (4)
+#                                       then
+# RandomBotRaidNearby                   1 = 5 of 100 bots form a raid of 10 or 25 instead. Only with
+#                                       RandomBotGroupNearby = 1
+# RandomBotInvitePlayer                 1 = random bots invite players to a group, raid or guild
+# InviteChat                            1 = they also talk about it
 Playerbots.RandomBotJoinLfg = 1
-# 1 = also for dungeons of an expansion that they are too high for
 Playerbots.RandomBotJoinLfg.OutleveledExpansion = 1
-
-# 1 = random bots form groups with bots around them and in their guild, and go out together, also to rares and world
-# bosses. Of 100 bots 20 always stay alone. They leave when nothing happens for 15 minutes, or after 5 deaths
-# [TOGETHER] A bot in such a group does not use the dungeon finder and cannot take an invitation (whisper "join" and it
-# leaves its group for you). That is why this is off: with it on, fewer bots are free for players. Take more bots
-# (chapter 4) when you switch it on.
 Playerbots.RandomBotGroupNearby = 0
-# 1 = 5 of 100 bots form a raid of 10 or 25 instead. Only with RandomBotGroupNearby = 1
 Playerbots.RandomBotRaidNearby = 1
-
-# 1 = random bots invite players to a group, raid or guild
 Playerbots.RandomBotInvitePlayer = 0
-# 1 = they also talk about it
 Playerbots.InviteChat = 0
 
-#--- Guilds ---------------------------------------------------------------------------------------------------------
-# How many guilds the server makes for random bots
+#--- Guilds of random bots ------------------------------------------------------------------------------------------
+# RandomBotGuild.Count    How many guilds the server makes
+# RandomBotGuild.SizeMax  How many members it puts in such a guild at most (at least 10). After that the bots invite
+#                         others themselves
+# RandomBotGuild.Form     1 = a random bot can start a guild of its own, with a charter
+# RandomBotGuild.Nearby   1 = random bots invite others around them to their guild
+# GuildBank               Bots use the guild bank on their own: 0 = never, 1 = only in guilds that a bot leads, 2 = also
+#                         in the guilds of players
+# TalentsInPublicNote     1 = a bot writes its build in its public note, such as "holy (51/5/5)"
+# DeleteRandomBotGuilds   1 = delete all guilds of random bots at the next start. Set it back to 0 after that. [DANGER]
+#                         There is no way back
 Playerbots.RandomBotGuild.Count = 20
-# How many members it puts in such a guild at most (at least 10). After that the bots invite others themselves
 Playerbots.RandomBotGuild.SizeMax = 15
-
-# 1 = a random bot can start a guild of its own: it buys a charter, and asks bots around it to sign it
 Playerbots.RandomBotGuild.Form = 0
-# 1 = random bots invite others around them to their guild. A bot leaves a guild that is larger than it likes. Of 100 bots
-# 20 want no guild at all, and the others one of at most 30 to 250 members.
-# Players only get an invitation with RandomBotInvitePlayer = 1, and a bot never changes the rank of a player
 Playerbots.RandomBotGuild.Nearby = 1
 
-# Whether bots use the guild bank on their own. In a city they take gear and materials that they need, and put in trade
-# goods that they have too much of. A leader that is a bot buys the first tab for 100 gold.
-# 0 = never, 1 = only in guilds that a bot leads, 2 = also in the guilds of players, with the rights of their rank
 Playerbots.GuildBank = 1
-
-# 1 = a bot writes its build in its public note, such as "holy (51/5/5)", when its rank allows it
 Playerbots.TalentsInPublicNote = 0
-
-# The leader of a guild can also give work to its bots, without a setting. Write this in the game:
-#   Message of the day:         Meeting: Goldshire 20:00 21:00      The bots come half an hour before the start
-#   Officer note of a bot:      Farm: Copper Ore 40                 Also "Craft: ...", "Kill: ...", "Explore: ..."
-#                               skip order                          This bot does not work for the guild
-#   Guild information:          Share:                              What the bots should have. They make it, farm it,
-#                               all Heavy Runecloth Bandage 20      buy it, and give it to each other. The first word is
-#                               tank Flask of Stoneblood 2          all, melee, ranged, tank, dps, heal or a class
-
-# 1 = delete all guilds of random bots at the next start. Set it back to 0 after that
-# [DANGER] There is no way back.
 Playerbots.DeleteRandomBotGuilds = 0
 
 
@@ -689,194 +634,162 @@ Playerbots.DeleteRandomBotGuilds = 0
 
 #####################################################################################################################
 # 13. YOUR OWN BOTS
+#
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/Playerbot-Settings-Server.md#13-your-own-bots
 #####################################################################################################################
 
 #--- Invite and call them -------------------------------------------------------------------------------------------
-# Who can invite a random bot: 0 = game masters only, 1 = depends on the level, 2 = everybody
+# GroupInvitationPermission     Who can invite a random bot: 0 = game masters only, 1 = depends on the level, 2 =
+#                               everybody
+# GearScoreCheck                1 = bots say no to a player whose equipment is too weak
+# SummonWhenGroup               1 = the bot comes to you with a teleport when it joins your group
+# AllowSummon.InCombat          1 = you can summon your bots in a fight
+# AllowSummon.WhenMasterIsDead  1 = you can summon them while you are dead
+# AllowSummon.WhenBotIsDead     1 = you can summon a bot that is dead. 0 = only when it is a ghost
+# ReviveBotWhenSummoned         A dead bot that you summon comes back to life: 0 = no, 1 = not in a fight, 2 = always
+# BotRepairWhenSummon           1 = a bot that you summon gets its equipment repaired
+# KeepAltsInGroup               1 = an altbot that logs in stays in a group of only altbots. 0 = it leaves such a group
 Playerbots.GroupInvitationPermission = 1
-
-# 1 = bots say no to a player whose equipment is too weak
 Playerbots.GearScoreCheck = 0
-
-# 1 = the bot comes to you with a teleport when it joins your group
 Playerbots.SummonWhenGroup = 0
-
-# 1 = you can summon your bots in a fight
 Playerbots.AllowSummon.InCombat = 1
-# 1 = you can summon your bots while you are dead
 Playerbots.AllowSummon.WhenMasterIsDead = 1
-# 1 = you can summon a bot that is dead. 0 = only when it is a ghost
 Playerbots.AllowSummon.WhenBotIsDead = 1
-
-# A dead bot that you summon comes back to life: 0 = no, 1 = not in a fight, 2 = always
 Playerbots.ReviveBotWhenSummoned = 1
-
-# 1 = a bot that you summon gets its equipment repaired
 Playerbots.BotRepairWhenSummon = 1
-
-# 1 = an altbot that logs in stays in a group of only altbots. 0 = it leaves such a group
 Playerbots.KeepAltsInGroup = 0
 
 #--- How they follow you --------------------------------------------------------------------------------------------
-# 1 = "wander": a bot in your group follows loosely and stops some yards from you. While you stand in a town it walks to
-#     the NPCs around you. A random bot also does its own quests, gathers and fights there, at most WanderMaxDistance
-#     (34) away from you. It comes back when you go
-# 0 = "follow": a bot always goes to its exact place next to you
-# For one bot: whisper "wander" or "follow". The distances are in chapter 34
+# UseWanderAsDefaultFollowStrategy  1 = "wander": they follow loosely, and look around while you stand in a town. 0 =
+#                                   "follow": always at an exact place next to you. For one bot: whisper "wander" or
+#                                   "follow". The distances are in chapter 34
 Playerbots.UseWanderAsDefaultFollowStrategy = 1
 
 #--- Altbots, and your own character as a bot -----------------------------------------------------------------------
-# 1 = you can invite the other characters of your account
+# AllowAccountBots           1 = you can invite the other characters of your account
+# AllowGuildBots             1 = you can invite the characters of your guild, and your guild can invite yours. [DANGER]
+#                            Who invites a character can also take its money and items
+# AllowTrustedAccountBots    1 = you can invite the characters of accounts that are linked to yours
+# BotAutologin               1 = all characters of your account log in as bots when you log in
+# SyncAltLevelToMaster       1 = an altbot in your group with a lower level gets one level after the other, until it has
+#                            yours
+# ResetInstanceIdForAltBots  1 = "refresh=raid" also works for altbots: it removes their saved dungeons and raids
+# CombatStrategies           Extra strategies in a fight, for altbots, addclass bots and your own character as a bot.
+#                            For example "+threat"
+# NonCombatStrategies        The same outside of a fight. With "+rpg,+grind" they quest on their own when they are not
+#                            in your group
 Playerbots.AllowAccountBots = 1
-# 1 = you can invite the characters of your guild. Your guild can invite yours too
-# [DANGER] Who invites a character can also take its money and items. Only for a guild where all trust each other
 Playerbots.AllowGuildBots = 1
-# 1 = you can invite the characters of accounts that are linked to yours
 Playerbots.AllowTrustedAccountBots = 1
-
-# 1 = all characters of your account log in as bots when you log in
 Playerbots.BotAutologin = 0
-# 1 = an altbot in your group with a lower level than yours gets one level after the other, until it has yours
 Playerbots.SyncAltLevelToMaster = 0
-
-# 1 = the characters below live on in the world as bots while their player is away: they quest, fight and get levels.
-# They only sell grey things, and buy, destroy and give away nothing. Only their own account can invite them or tell them
-# what to do. When the player logs in with such a character, the bot makes way. Counts after a start or a reload.
-# Players can also choose for their own characters: .playerbots bot always <name>
-# To delete or rename such a character, take it out of the list first.
-# [DANGER] The bot really plays these characters: they take quests, choose rewards, put on better loot, and can die.
-Playerbots.AlwaysOnlineAlts = 0
-# All characters of these accounts, for example "bob,alice"
-Playerbots.AlwaysOnlineAlts.Accounts = ""
-# Single characters, for example "Gandalf,Frodo"
-Playerbots.AlwaysOnlineAlts.Characters = ""
-
-# 1 = "refresh=raid" also works for altbots: it removes their saved dungeons and raids
 Playerbots.ResetInstanceIdForAltBots = 0
-
-# Extra strategies in a fight, for altbots, addclass bots and your own character as a bot. For example "+threat"
 Playerbots.CombatStrategies = ""
-# The same outside of a fight. With "+rpg,+grind" they quest on their own when they are not in your group
 Playerbots.NonCombatStrategies = ""
 
-#--- Add a bot of a class -------------------------------------------------------------------------------------------
-# 1 = everybody can use the command "addclass". 0 = game masters only
-Playerbots.AddClass.Command = 1
-# How many bots a player can have at a time
-Playerbots.MaxAddedBots = 40
-# How many accounts there are for these bots. Each account has one bot of each class
-Playerbots.AddClass.AccountPoolSize = 50
-# 0 = "addclass" gives the same bot each time, with the equipment it had. 1 = another one
-Playerbots.AddClass.RandomCharacter = 0
+#--- Characters that live on while their player is away -------------------------------------------------------------
+# They quest, fight and get levels. Players can also choose it themselves: .playerbots bot always <name>. [DANGER] The
+# bot really plays these characters: they take quests, choose rewards, put on better loot, and can die.
+# AlwaysOnlineAlts             1 = on
+# AlwaysOnlineAlts.Accounts    All characters of these accounts, for example "bob,alice"
+# AlwaysOnlineAlts.Characters  Single characters, for example "Gandalf,Frodo"
+Playerbots.AlwaysOnlineAlts = 0
+Playerbots.AlwaysOnlineAlts.Accounts = ""
+Playerbots.AlwaysOnlineAlts.Characters = ""
 
-# 1 = players can only use "init=auto", which gives a bot their own level and equipment level
+#--- Add a bot of a class -------------------------------------------------------------------------------------------
+# AddClass.Command               1 = everybody can use the command "addclass". 0 = game masters only
+# MaxAddedBots                   How many bots a player can have at a time
+# AddClass.AccountPoolSize       How many accounts there are for these bots. Each account has one bot of each class
+# AddClass.RandomCharacter       0 = "addclass" gives the same bot each time, with the equipment it had. 1 = another one
+# AutoInit.Only                  1 = players can only use "init=auto", which gives a bot their own level and equipment
+#                                level
+# AutoInit.EquipLevelLimitRatio  How much better the equipment of the bot can be then. 1.0 = the same as yours
+Playerbots.AddClass.Command = 1
+Playerbots.MaxAddedBots = 40
+Playerbots.AddClass.AccountPoolSize = 50
+Playerbots.AddClass.RandomCharacter = 0
 Playerbots.AutoInit.Only = 0
-# How much better the equipment of the bot can be then (1.0 = the same as yours)
 Playerbots.AutoInit.EquipLevelLimitRatio = 1.0
 
-
-#--- Maintenance ----------------------------------------------------------------------------------------------------
-# 1 = the command "maintenance" is allowed
+#--- Maintenance: what the command does for altbots -----------------------------------------------------------------
+# MaintenanceCommand               1 = the command "maintenance" is allowed. Below it: 1 = yes, 0 = no
+# AltMaintenance.Ammo, Reagents    Arrows and bullets. Reagents for spells
+# AltMaintenance.Consumables       Oils, stones and poisons for weapons, and other consumables
+# AltMaintenance.Potions, Bags     Healing and mana potions. Bags
+# AltMaintenance.Mounts, Skills    Mounts with the riding skill. Skills for weapons and armor
+# AltMaintenance.ClassSpells       The first spells of the class, and those from quests
+# AltMaintenance.AvailableSpells   All spells of the trainers for its level
+# AltMaintenance.TalentTree        Talent points
+# AltMaintenance.Glyphs            Glyphs
+# AltMaintenance.GemsEnchants      Gems and enchantments
+# AltMaintenance.Pet, PetTalents   The pet of a hunter, and its talents
+# AltMaintenance.Reputation        From level 70 on: the reputation for the heroic dungeons of Outland
+# AltMaintenance.AttunementQuests  The quests of AttunementQuests in chapter 20
+# AltMaintenance.Keyring           Keys of dungeons and raids
+# AltMaintenance.SpecialSpells     The spells of RandomBotSpellIds in chapter 20, and Death Gate for a death knight
 Playerbots.MaintenanceCommand = 1
-# What it does for altbots, 1 = yes:
-# Arrows and bullets
 Playerbots.AltMaintenance.Ammo = 1
-# Reagents for spells
 Playerbots.AltMaintenance.Reagents = 1
-# Oils, stones and poisons for weapons, and other consumables
 Playerbots.AltMaintenance.Consumables = 1
-# Healing and mana potions
 Playerbots.AltMaintenance.Potions = 1
-# Bags
 Playerbots.AltMaintenance.Bags = 1
-# Mounts, with the riding skill
 Playerbots.AltMaintenance.Mounts = 1
-# Skills for weapons and armor
 Playerbots.AltMaintenance.Skills = 1
-# The first spells of the class, and those from quests
 Playerbots.AltMaintenance.ClassSpells = 1
-# All spells of the trainers for its level
 Playerbots.AltMaintenance.AvailableSpells = 1
-# Talent points
 Playerbots.AltMaintenance.TalentTree = 1
-# Glyphs
 Playerbots.AltMaintenance.Glyphs = 1
-# Gems and enchantments
 Playerbots.AltMaintenance.GemsEnchants = 1
-# The pet of a hunter
 Playerbots.AltMaintenance.Pet = 1
-# The talents of that pet
 Playerbots.AltMaintenance.PetTalents = 1
-# From level 70 on: the reputation for the heroic dungeons of Outland
 Playerbots.AltMaintenance.Reputation = 1
-# The quests of AttunementQuests in chapter 20
 Playerbots.AltMaintenance.AttunementQuests = 1
-# Keys of dungeons and raids
 Playerbots.AltMaintenance.Keyring = 1
-# The spells of RandomBotSpellIds in chapter 20, and Death Gate for a death knight
 Playerbots.AltMaintenance.SpecialSpells = 1
 
-#--- Autogear -------------------------------------------------------------------------------------------------------
-# 1 = the command "autogear" is allowed. It gives a bot better equipment:
-#   autogear       - up to the two limits below
-#   autogear green - not better than this quality: white, green, blue, purple, orange
-#   autogear 200   - up to this item level
-#   autogear match - up to the average item level of your own equipment
-#   autogear reset - take everything off first. Also "autogear reset green" and so on. The old equipment of your own
-#                    character goes to its bags, or nothing happens when it does not fit. That of other bots is gone
+#--- Autogear: better equipment with a command ----------------------------------------------------------------------
+# Command               1 = the command "autogear" is allowed
+# CommandAltBots        1 = also for the characters of your account
+# QualityLimit          The best quality: 1 = normal, 2 = uncommon, 3 = rare, 4 = epic, 5 = legendary. Random bots: see
+#                       18
+# ScoreLimit            The highest item level. 0 = no limit. The item levels of all raids are in the wiki
+# BisCommand            1 = "autogear bis" gives the best equipment of a raid. [TOGETHER] Needs QualityLimit = 4 and a
+#                       number in ScoreLimit
 Playerbots.AutoGear.Command = 1
-# 1 = also for the characters of your account
 Playerbots.AutoGear.CommandAltBots = 1
-# The best quality for autogear: 1 = normal, 2 = uncommon, 3 = rare, 4 = epic, 5 = legendary. Only for autogear: the
-# random bots have RandomGear.QualityLimit in chapter 18
 Playerbots.AutoGear.QualityLimit = 3
-# The highest item level for autogear, 0 = no limit
-#   Classic: Tier 1 = 66, Tier 2 = 76, Tier 2.5 = 88, Tier 3 = 92
-#   Outland: Tier 4 = 120, Tier 5 = 133, Tier 6 = 164
-#   Northrend (10/25 players): Tier 7 = 200/213, Tier 8 = 225/232, Tier 9 = 232/245, Tier 10 = 251/264, heroic 290
 Playerbots.AutoGear.ScoreLimit = 0
-# 1 = "autogear bis" gives the best equipment of a raid, from the table playerbots_bis_gear: the raid that fits
-# AutoGear.ScoreLimit, or a lower item level with "autogear bis 245"
-# [TOGETHER] Needs AutoGear.QualityLimit = 4 and a number in AutoGear.ScoreLimit.
 Playerbots.AutoGear.BisCommand = 0
 
 
 #####################################################################################################################
 # 14. CHEATS: WHAT IS FREE OR EASIER FOR BOTS
 #
-# A bot has no player who buys food, refills potions or finds flight points for it. So some things are free for bots. It
-# counts for all bots, also for yours. Real players never get any of it.
+# A bot has no player who buys food, refills potions or finds flight points for it. So some things are free, for all
+# bots, also for yours. Real players never get any of it. 1 = on, 0 = off.
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/Playerbot-Settings-Server.md#14-cheats
 #####################################################################################################################
 
-# 1 = on, 0 = off. These are the values of cmangos: Food, Item, Taxi and Breath on, Glyph, Gold, Health and Power off. Only Raid does not
-# exist there.
-#
-# A bot eats and drinks without food in its bags. It still has to sit down for it
+# Food                  Eats and drinks without food in its bags
+# Item                  Uses potions, healthstones, bandages and bombs without having them
+# Glyph                 Random bots get their glyphs with their level. 0 = they buy them at the auction house
+# Taxi                  Knows all flight points, and flies for free
+# Breath                Does not drown
+# Gold                  Vendors, repairs and trainers cost nothing. Only for random bots that are not with a player
+# Raid                  Helps in a few raid fights that are too hard for bots
 Playerbots.Cheat.Food = 1
-# A bot can use healing and mana potions, healthstones, bandages and items such as bombs without having them. It still
-# drinks only one potion in a fight. After a teleport or a revive it also gets the ammo, potions and reagents that it misses.
-# Random bots that are not with a player do not buy such things. They also craft simple things without materials, to
-# look busy: such a thing is gone at once
 Playerbots.Cheat.Item = 1
-# 1 = random bots get their glyphs with their level. 0 = they buy them at the auction house. A new bot has them already
 Playerbots.Cheat.Glyph = 0
-# A bot knows all flight points, and flies for free
 Playerbots.Cheat.Taxi = 1
-# A bot does not drown. No bot comes up for air by itself, and some quests are deep under water
 Playerbots.Cheat.Breath = 1
-# Vendors, repairs and trainers cost nothing, and what a bot sells gives it no money. Only for random bots that are not
-# with a player or in the guild of a player: if not, players could let their bots buy things, and sell them for gold
 Playerbots.Cheat.Gold = 0
-# Bots always tank, heal and fight in a raid. With this they also cheat in a few fights that are too hard for them, in
-# Ulduar, Icecrown Citadel, Ruby Sanctum, Blackwing Lair and Ahn'Qiraj. For example: some small enemies die at once, a
-# taunt of a bot tank always works, and bots teleport to their place in the fight with Yogg-Saron
-# 0 does not stop all of them: most cheats in Icecrown Citadel and Ruby Sanctum, and a few at Mimiron, stay on
 Playerbots.Cheat.Raid = 1
 
 # [DANGER] With Power bots are much stronger than players, and with Health nobody can win against a bot.
-# The health of a bot is always full
+# Health                The health of a bot is always full
+# Power                 The mana, energy, rage or runic power of a bot is always full
 Playerbots.Cheat.Health = 0
-# The mana, energy, rage or runic power of a bot is always full
 Playerbots.Cheat.Power = 0
 
 
@@ -889,115 +802,107 @@ Playerbots.Cheat.Power = 0
 # 15. TALK, EMOTES AND GREETINGS
 #
 # All off: a silent server. For bots that talk, set RandomBotTalk, RandomBotEmote, EnableBroadcasts and EnableGreet to
-# 1, and GuildRepliesRate to 100. The messages in the channels: see 17.
+# 1, and GuildRepliesRate to 100.
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/Playerbot-Settings-Server.md#15-talk-emotes-and-greetings
 #####################################################################################################################
 
 #--- Bots that talk -------------------------------------------------------------------------------------------------
-# 1 = bots answer what a player says near them, to them, or in their guild, group or channels. They also have ideas of
-# their own, for example what to do or what they sell. In a fight they call for help when their health or mana is low
+# RandomBotTalk              1 = bots answer what a player says, have ideas of their own, and call for help in a fight
+# RandomBotEmote             1 = bots use emotes, and answer yours
+# RandomBotSuggestDungeons   1 = bots talk about a dungeon for their level. Needs RandomBotTalk and EnableBroadcasts
+# EnableBroadcasts           1 = bots write in the channels: a new item, a quest, a new level. [TOGETHER] The chance of
+#                            each message is in chapter 17
+# EnableGreet                1 = bots greet a player or bot that they see for the first time
+# GreetChance                How often they do that, in percent
+# GuildRepliesRate           Chance in percent that a bot answers in the guild
+# ToxicLinksRepliesChance    Chance in percent that a bot answers a toxic link, see ToxicLinksPrefix in chapter 17
+# ThunderfuryRepliesChance   Chance in percent that a bot answers when somebody talks about Thunderfury
+# RandomBotSayWithoutMaster  1 = a bot without a player says aloud what it would whisper to one. For tests: it is a lot
+#                            of text
 Playerbots.RandomBotTalk = 0
-# 1 = bots use emotes, and answer yours
 Playerbots.RandomBotEmote = 0
-# 1 = a bot without a player says aloud what it would whisper to one. For tests: with many bots it is a lot of text
-Playerbots.RandomBotSayWithoutMaster = 0
-# 1 = bots talk about a dungeon for their level. Needs RandomBotTalk and EnableBroadcasts
 Playerbots.RandomBotSuggestDungeons = 0
-# 1 = bots write messages in the channels: a new item, a quest, a new level
-# [TOGETHER] The chance of each message is in chapter 17.
 Playerbots.EnableBroadcasts = 0
-# 1 = bots greet a player or bot that they see for the first time
 Playerbots.EnableGreet = 0
-# How often they do that, in percent. Only with EnableGreet
 Playerbots.GreetChance = 20
-# Chance in percent that a bot answers in the guild
 Playerbots.GuildRepliesRate = 0
-# Chance in percent that a bot answers a toxic link, see ToxicLinksPrefix in chapter 17
 Playerbots.ToxicLinksRepliesChance = 0
-# Chance in percent that a bot answers when somebody talks about Thunderfury
 Playerbots.ThunderfuryRepliesChance = 0
+Playerbots.RandomBotSayWithoutMaster = 0
 
 #--- Your bots and your commands ------------------------------------------------------------------------------------
-# 1 = your bots tell you when they eat, drink or start a feast
+# AnnounceConsumableUse  1 = your bots tell you when they eat, drink or start a feast
+# CommandPrefix          The characters that a command to a bot has to begin with. Empty = none
+# CommandSeparator       The characters between two commands in one message, for example: follow\\co +aoe
 Playerbots.AnnounceConsumableUse = 1
-
-# The characters that a command to a bot has to begin with. Empty = none
 Playerbots.CommandPrefix = ""
-# The characters between two commands in one message, for example: follow\\co +aoe
 Playerbots.CommandSeparator = "\\"
 
 
 #####################################################################################################################
 # 16. AI CHAT
 #
-# Off by default. A program with a language model writes the words of the bots. Everything else about chat: see 15.
+# A program with a language model writes the words of the bots. Off by default.
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/Playerbot-Settings-Server.md#16-ai-chat
 #####################################################################################################################
 
-# A language model talks for the bots, with players and with the NPCs that they visit:
-#   0 = off
-#   1 = only the bots with the strategy "ai chat" (command: nc +ai chat)
-#   2 = all bots start with that strategy
-#   3 = all bots
+#--- On or off ------------------------------------------------------------------------------------------------------
 # [DANGER] The server sends the names and the words of the players to the address in ApiEndpoint. Use a program on your
-# own computer, or tell your players. With 2 and 3 each bot that hears a player asks the model: think of
-# BlockedReplyChannels.
-# To try it: start KoboldCPP with a model, set this to 1, and whisper "cdebug llm hello" to a bot as a game master.
+# own computer, or tell your players.
+# LLM.Enabled           0 = off, 1 = only bots with the strategy "ai chat", 2 = all bots start with that strategy, 3 =
+#                       all bots
 Playerbots.LLM.Enabled = 0
 
-# The address where the model listens
+#--- The program ----------------------------------------------------------------------------------------------------
+# ApiEndpoint                 The address where the model listens
+# ApiKey                      The key for it, if it needs one
+# ApiJson                     What the server sends. Write ' for each ". This one is for KoboldCPP. For programs that
+#                             speak the language of OpenAI: see the wiki
+# VerifyCertificate           0 = trust every https server. Only for your own computer: anybody in between can read the
+#                             key
+# GenerationTimeout           Seconds until the server gives up a question
+# MaxSimultaneousGenerations  The number of questions at the same time
 Playerbots.LLM.ApiEndpoint = "http://127.0.0.1:5001/api/v1/generate"
-# The key for it, if it needs one
 Playerbots.LLM.ApiKey = ""
-
-# What the server sends. Write ' for each ", because the server drops the double quotes of this file. KoboldCPP:
 Playerbots.LLM.ApiJson = "{'max_length': 100, 'prompt': '[<pre prompt>]<context> <prompt> <post prompt>'}"
-# [TOGETHER] For everything that speaks the language of OpenAI, with an address that ends with /v1/chat/completions, and
-# LLM.ResponseStartPattern = "('content':\s*')"
-# Playerbots.LLM.ApiJson = "{'model': 'NAME', 'messages': [{'role': 'system', 'content': '<pre prompt> <context>'}, {'role': 'user', 'content': '<prompt>'}], 'max_tokens': 60}"
-
-# 0 = trust every https server. Only for your own computer: anybody in between can read the key
 Playerbots.LLM.VerifyCertificate = 1
-
-# How many characters of the talk a bot remembers, together with the question. 0 = no limit
-Playerbots.LLM.ContextLength = 4096
-
-# Seconds until the server gives up a question
 Playerbots.LLM.GenerationTimeout = 600
-# The number of questions at the same time
 Playerbots.LLM.MaxSimultaneousGenerations = 100
 
-# The question for the model, first part: who the bot is
+#--- The question ---------------------------------------------------------------------------------------------------
+# PrePrompt             First part: who the bot is
+# Prompt                Second part: what the player said
+# PostPrompt            Last part: where the answer of the bot starts
+# RpgPrompt             The question for a talk with an NPC
+# ContextLength         How many characters of the talk a bot remembers, together with the question. 0 = no limit
+# GlobalContext         1 = a bot remembers one talk for everything. 0 = one for each player and channel
+# DefaultPromptsFile    A file with a character for single bots, one in each line: "name::I like to travel a lot."
 Playerbots.LLM.PrePrompt = "You are a roleplaying character in World of Warcraft: <expansion name>. Your name is <bot name>. The <other type> <other name> is speaking to you <channel name> and is an <other gender> <other race> <other class> of level <other level>. You are level <bot level> and play as a <bot gender> <bot race> <bot class> that is currently in <bot subzone> <bot zone>. Answer as a roleplaying character. Limit responses to 100 characters."
-# Second part: what the player said
 Playerbots.LLM.Prompt = "<receiver name>:<initial message>"
-# Last part: where the answer of the bot starts
 Playerbots.LLM.PostPrompt = "<sender name>:"
-# The question for a talk with an NPC
 Playerbots.LLM.RpgPrompt = "In World of Warcraft: <expansion name> in <bot zone> <bot subzone> stands <bot type> <bot name> a level <bot level> <bot gender> <bot race> <bot class>. Standing nearby is <unit type> <unit name> <unit subname> a level <unit level> <unit gender> <unit race> <unit faction> <unit class>. Answer as a roleplaying character. Limit responses to 100 characters."
-
-# How to find the words of the model in what it sends (regular expressions). In Start and End ' stands for "
-# The words begin after this
-Playerbots.LLM.ResponseStartPattern = "('text':\s*')"
-# The words end before this
-Playerbots.LLM.ResponseEndPattern = "('|\b(?!<sender name>\b)(\w+):)"
-# Everything that fits this is left out
-Playerbots.LLM.ResponseDeletePattern = "(\\n|<sender name>:|\\[^ ]+)"
-# Each part that fits this is one message
-Playerbots.LLM.ResponseSplitPattern = "(\*.*?\*)|(\[.*?\])|(\'.*\')|([^\*\[\] ][^\*\[\]]+?[.?!])"
-
-# A file in the folder where the server starts, with a character for single bots: one bot in each line,
-# "name::I like to travel a lot."
+Playerbots.LLM.ContextLength = 4096
+Playerbots.LLM.GlobalContext = 0
 Playerbots.LLM.DefaultPromptsFile = "llm_character_card.txt"
 
-# 1 = a bot remembers one talk for everything, 0 = one for each player and channel
-Playerbots.LLM.GlobalContext = 0
+#--- The answer -----------------------------------------------------------------------------------------------------
+# How to find the words of the model in what it sends, as regular expressions. In Start and End ' stands for "
+# ResponseStartPattern   The words begin after this
+# ResponseEndPattern     The words end before this
+# ResponseDeletePattern  Everything that fits this is left out
+# ResponseSplitPattern   Each part that fits this is one message
+Playerbots.LLM.ResponseStartPattern = "('text':\s*')"
+Playerbots.LLM.ResponseEndPattern = "('|\b(?!<sender name>\b)(\w+):)"
+Playerbots.LLM.ResponseDeletePattern = "(\\n|<sender name>:|\\[^ ]+)"
+Playerbots.LLM.ResponseSplitPattern = "(\*.*?\*)|(\[.*?\])|(\'.*\')|([^\*\[\] ][^\*\[\]]+?[.?!])"
 
-# How often a bot answers another bot, in percent. Only when a player hears it
+#--- Who talks, and where -------------------------------------------------------------------------------------------
+# BotToBotChatChance    How often a bot answers another bot, in percent. Only when a player hears it
+# RpgAIChatChance       How often a bot talks with an NPC that it visits, in percent
+# BlockedReplyChannels  Where bots do not answer with the model: guild,world,general,trade,lfg,ldefence,wdefence,
+#                       grecruitement,say,whisper,emote,temote,yell,party,raid. Write them without spaces
 Playerbots.LLM.BotToBotChatChance = 0
-# How often a bot talks with an NPC that it visits, in percent
 Playerbots.LLM.RpgAIChatChance = 100
-
-# Where bots do not answer with the model: guild,world,general,trade,lfg,ldefence,wdefence,grecruitement,say,whisper,
-# emote,temote,yell,party,raid
 Playerbots.LLM.BlockedReplyChannels = ""
 
 
@@ -1009,109 +914,87 @@ Playerbots.LLM.BlockedReplyChannels = ""
 
 #--- Chance for each channel ----------------------------------------------------------------------------------------
 # When one is 0, most messages go to another channel.
-# The guild of the bot
+# SayGlobalChance       Only players nearby hear it
+# YellGlobalChance      Players in a wider circle hear it
 Playerbots.BroadcastTo.GuildGlobalChance = 30000
-# The channel World
 Playerbots.BroadcastTo.WorldGlobalChance = 30000
-# General
 Playerbots.BroadcastTo.GeneralGlobalChance = 30000
-# Trade
 Playerbots.BroadcastTo.TradeGlobalChance = 30000
-# Looking for group
 Playerbots.BroadcastTo.LFGGlobalChance = 30000
-# Local defense
 Playerbots.BroadcastTo.LocalDefenseGlobalChance = 30000
-# World defense
 Playerbots.BroadcastTo.WorldDefenseGlobalChance = 30000
-# Guild recruitment
 Playerbots.BroadcastTo.GuildRecruitmentGlobalChance = 30000
-# Say: only players nearby hear it
 Playerbots.BroadcastTo.SayGlobalChance = 30000
-# Yell: players in a wider circle hear it
 Playerbots.BroadcastTo.YellGlobalChance = 30000
 
-#--- The bot gets an item -------------------------------------------------------------------------------------------
-# Grey
+#--- The bot gets an item, by its quality ---------------------------------------------------------------------------
 Playerbots.BroadcastChance.LootingItemPoor = 30
-# White
 Playerbots.BroadcastChance.LootingItemNormal = 150
-# Green
 Playerbots.BroadcastChance.LootingItemUncommon = 10000
-# Blue
 Playerbots.BroadcastChance.LootingItemRare = 20000
-# Purple
 Playerbots.BroadcastChance.LootingItemEpic = 30000
-# Orange
 Playerbots.BroadcastChance.LootingItemLegendary = 30000
-# Artifact
 Playerbots.BroadcastChance.LootingItemArtifact = 30000
 
 #--- The bot works on a quest ---------------------------------------------------------------------------------------
-# It takes a quest
+# QuestAccepted                  It takes a quest
+# QuestUpdateObjectiveCompleted  One goal of the quest is done
+# QuestUpdateObjectiveProgress   One step nearer to a goal, for example 3 of 8
+# QuestUpdateFailedTimer         The time of the quest is over
+# QuestUpdateComplete            All goals are done
+# QuestTurnedIn                  It hands the quest in
 Playerbots.BroadcastChance.QuestAccepted = 6000
-# One goal of the quest is done
 Playerbots.BroadcastChance.QuestUpdateObjectiveCompleted = 300
-# One step nearer to a goal, for example 3 of 8
 Playerbots.BroadcastChance.QuestUpdateObjectiveProgress = 300
-# The time of the quest is over
 Playerbots.BroadcastChance.QuestUpdateFailedTimer = 300
-# All goals are done
 Playerbots.BroadcastChance.QuestUpdateComplete = 1000
-# It hands the quest in
 Playerbots.BroadcastChance.QuestTurnedIn = 10000
 
 #--- The bot kills something ----------------------------------------------------------------------------------------
-# A normal creature
+# KillUnknown           A creature of another kind
 Playerbots.BroadcastChance.KillNormal = 30
-# An elite
 Playerbots.BroadcastChance.KillElite = 300
-# A rare elite
 Playerbots.BroadcastChance.KillRareelite = 3000
-# A world boss
 Playerbots.BroadcastChance.KillWorldboss = 20000
-# A rare creature
 Playerbots.BroadcastChance.KillRare = 10000
-# A creature of another kind
 Playerbots.BroadcastChance.KillUnknown = 100
-# A pet
 Playerbots.BroadcastChance.KillPet = 10
-# A player
 Playerbots.BroadcastChance.KillPlayer = 30
 
 #--- The bot gets a level -------------------------------------------------------------------------------------------
-# Any level
+# LevelupGeneric        Any level
+# LevelupTenX           10, 20, 30 and so on
+# LevelupMaxLevel       The highest level
 Playerbots.BroadcastChance.LevelupGeneric = 20000
-# 10, 20, 30 and so on
 Playerbots.BroadcastChance.LevelupTenX = 30000
-# The highest level
 Playerbots.BroadcastChance.LevelupMaxLevel = 30000
 
 #--- The bot has an idea for other players --------------------------------------------------------------------------
-# A dungeon
+# SuggestInstance         A dungeon
+# SuggestQuest            A quest
+# SuggestGrindMaterials   A place for materials
+# SuggestGrindReputation  A reputation
+# SuggestSell             Something that it sells
+# SuggestSomething        Anything else to do
+# SuggestThunderfury      Thunderfury
 Playerbots.BroadcastChance.SuggestInstance = 5000
-# A quest
 Playerbots.BroadcastChance.SuggestQuest = 10000
-# A place for materials
 Playerbots.BroadcastChance.SuggestGrindMaterials = 5000
-# A reputation
 Playerbots.BroadcastChance.SuggestGrindReputation = 5000
-# Something that it sells
 Playerbots.BroadcastChance.SuggestSell = 300
-# Anything else to do
 Playerbots.BroadcastChance.SuggestSomething = 30000
-# Thunderfury
 Playerbots.BroadcastChance.SuggestThunderfury = 1
 
 #--- Rude messages --------------------------------------------------------------------------------------------------
-# A very rude message
+# BroadcastChance.SuggestSomethingToxic  A very rude message
+# BroadcastChance.SuggestToxicLinks      A message with a word and an item: "<word> [item]"
+# ToxicLinksPrefix                       That word
 Playerbots.BroadcastChance.SuggestSomethingToxic = 0
-# A message with a word and an item: "<word> [item]"
 Playerbots.BroadcastChance.SuggestToxicLinks = 0
-# That word
 Playerbots.ToxicLinksPrefix = "gnomes"
 
 #--- The guild ------------------------------------------------------------------------------------------------------
-# A member gets a higher or a lower rank. Does not need a channel
+# BroadcastChance.GuildManagement  A member gets a higher or a lower rank. Does not need a channel
 Playerbots.BroadcastChance.GuildManagement = 30000
 
 
@@ -1122,207 +1005,182 @@ Playerbots.BroadcastChance.GuildManagement = 30000
 
 #####################################################################################################################
 # 18. EQUIPMENT, MOUNTS AND PETS
+#
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/Playerbot-Settings-Server.md#18-equipment-mounts-and-pets
 #####################################################################################################################
 
 #--- Equipment of random bots ---------------------------------------------------------------------------------------
-# 1 = a bot keeps its talents after a teleport or a revive (see 10). 0 = new talents each time, and the old equipment is
-# gone when the level brackets give the bot a higher level. With 1 it goes to its bags
+# EquipAndSpecPersistence        1 = a bot keeps its talents after a teleport or a revive. 0 = new talents each time
+# EquipAndSpecPersistence.Level  From this level on
+# AutoUpgradeEquip               1 = better equipment with each new level, for nothing. 0 = a bot wears what it finds,
+#                                buys and gets for quests
+# RandomGear.QualityLimit        The best quality: 1 = normal, 2 = uncommon, 3 = rare, 4 = epic, 5 = legendary.
+#                                Autogear: see 13
+# RandomGear.ScoreLimit          The highest item level. 0 = no limit
+# RandomGear.LoweringChance      Chance of weaker equipment than possible, 0.1 = 10%
+# RandomGear.TabardChance        Chance that a bot wears a tabard of a city or a faction, 0.1 = 10%. Only for new bots,
+#                                and after a reset
+# RandomGear.TabardReplaceGuild  1 = also bots in a guild, instead of the tabard of their guild
+# LimitGearExpansion             1 = no equipment of Outland before level 61, and of Northrend before level 71
+# LimitEnchantExpansion          1 = the same for enchantments and gems
+# MinEnchantingBotLevel          From this level on bots get enchantments and gems
+# PreferClassArmorType           1 = bots strongly prefer the armor of their class: plate, mail, leather, cloth
+# PreferredSpecWeapons           1 = bots strongly prefer the weapons that fit their build
+# TwoRoundsGearInit              1 = choose the equipment in two rounds. Fits better, takes longer
+# UnobtainableItems              Items that bots never get (item ids)
+# RandomBotShow.Helmet           0 = hidden, 1 = visible, 2 = random. Only for new bots, and after a reset
+# RandomBotShow.Cloak            The same for the cloak
 Playerbots.EquipAndSpecPersistence = 1
-# From this level on
 Playerbots.EquipAndSpecPersistence.Level = 1
-
-# 1 = better equipment with each new level, for nothing. 0 = as in cmangos: a bot gets its equipment once, and then wears
-#     what it finds, buys and gets for quests
 Playerbots.AutoUpgradeEquip = 0
-
-# The best quality: 1 = normal, 2 = uncommon, 3 = rare, 4 = epic, 5 = legendary. Autogear has its own limit in 13
 Playerbots.RandomGear.QualityLimit = 3
-
-# The highest item level, 0 = no limit. The numbers of the raids are at AutoGear.ScoreLimit in chapter 13
 Playerbots.RandomGear.ScoreLimit = 0
-
-# Chance of weaker equipment than possible (0.1 = 10%)
 Playerbots.RandomGear.LoweringChance = 0
-
-# Chance that a bot wears a tabard of a city or a faction (0.1 = 10%, 0 = never). Counts for new bots, and for others
-# after a reset
 Playerbots.RandomGear.TabardChance = 0
-# 1 = also bots in a guild, instead of the tabard of their guild
 Playerbots.RandomGear.TabardReplaceGuild = 0
-
-# 1 = no equipment of Outland before level 61, and of Northrend before level 71
 Playerbots.LimitGearExpansion = 1
-# 1 = the same for enchantments and gems
 Playerbots.LimitEnchantExpansion = 1
-
-# From this level on bots get enchantments and gems
 Playerbots.MinEnchantingBotLevel = 60
-
-# 1 = bots strongly prefer the armor of their class (plate, mail, leather, cloth)
 Playerbots.PreferClassArmorType = 0
-# 1 = bots strongly prefer the weapons that fit their build
 Playerbots.PreferredSpecWeapons = 0
-
-# 1 = choose the equipment in two rounds. Fits better, takes longer
 Playerbots.TwoRoundsGearInit = 0
-
-# Items that bots never get (item ids)
 Playerbots.UnobtainableItems = 12468,44869,44870,46978
-
-# Helmet: 0 = hidden, 1 = visible, 2 = random. Counts for new bots, and for others after a reset
 Playerbots.RandomBotShow.Helmet = 1
-# Cloak: the same
 Playerbots.RandomBotShow.Cloak = 1
 
 #--- Equipment of altbots -------------------------------------------------------------------------------------------
-# 1 = your bots put on a better item from their bags
+# AutoEquipUpgradeLoot   1 = your bots put on a better item from their bags
+# EquipUpgradeThreshold  How much better the item has to be, 1.1 = 10%
 Playerbots.AutoEquipUpgradeLoot = 1
-# How much better the item has to be (1.1 = 10%)
 Playerbots.EquipUpgradeThreshold = 1.1
 
-#--- Mounts ---------------------------------------------------------------------------------------------------------
-# From this level on bots ride (60% faster)
+#--- Mounts, from which level on ------------------------------------------------------------------------------------
+# UseGroundMountAtMinLevel      Bots ride, 60% faster
+# UseFastGroundMountAtMinLevel  They ride fast, 100%
+# UseFlyMountAtMinLevel         They fly, 150%
+# UseFastFlyMountAtMinLevel     They fly fast, 280%
 Playerbots.UseGroundMountAtMinLevel = 20
-# From this level on they ride fast (100%)
 Playerbots.UseFastGroundMountAtMinLevel = 40
-# From this level on they fly (150%)
 Playerbots.UseFlyMountAtMinLevel = 60
-# From this level on they fly fast (280%)
 Playerbots.UseFastFlyMountAtMinLevel = 70
 
 #--- Pets -----------------------------------------------------------------------------------------------------------
-# What a new pet does: 0 = passive, 1 = defensive, 2 = aggressive
+# DefaultPetStance           What a new pet does: 0 = passive, 1 = defensive, 2 = aggressive
+# HunterWolfPet              Hunters only take wolves, good for raids: 0 = no, 1 = at the highest level, 2 = always
+# ExcludedHunterPetFamilies  Families of pets that hunters never take, by number from the table creature_family. Spiders
+#                            are 3
 Playerbots.DefaultPetStance = 1
-
-# Hunters only take wolves, good for raids: 0 = no, 1 = at the highest level, 2 = always
 Playerbots.HunterWolfPet = 0
-
-# Families of pets that hunters never take, by number from the table creature_family. Spiders are 3
 Playerbots.ExcludedHunterPetFamilies = ""
 
 
 #####################################################################################################################
 # 19. LOOT, PROFESSIONS AND TRADE
+#
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/Playerbot-Settings-Server.md#19-loot-professions-and-trade
 #####################################################################################################################
 
 #--- Loot -----------------------------------------------------------------------------------------------------------
-# What a bot does with an item that it needs: 0 = pass, 1 = greed, 2 = need
+# LootNeedRollLevel       What a bot does with an item that it needs: 0 = pass, 1 = greed, 2 = need
+# LootGreedRollLevel      1 = bots also choose greed for items that they do not need
+# LootRoll.Recipe         1 = bots roll for recipes: need when they can learn it, greed (with the setting above) when
+#                         not
+# LootRoll.Disenchant     1 = bots with enchanting choose disenchant in place of greed
+# LootRoll.WaitForPlayer  1 = your bots roll after you did, or shortly before the time is over
+# FreeMethodLoot          1 = bots also loot when everybody can take everything
+# OpenGoSpell             The spell that opens a chest
+# DisallowedGameObjects   Objects that bots leave alone, such as chests that need a key (ids of the objects)
 Playerbots.LootNeedRollLevel = 1
-
-# 1 = bots also choose greed for items that they do not need
 Playerbots.LootGreedRollLevel = 0
-
-# 1 = bots roll for recipes: need when they can learn it, greed (with the setting above) when not
 Playerbots.LootRoll.Recipe = 0
-
-# 1 = bots with enchanting choose disenchant in place of greed
 Playerbots.LootRoll.Disenchant = 0
-# 1 = your bots roll after you did, or shortly before the time is over. With "roll need", "roll greed" or "roll pass"
-# they do what you say
 Playerbots.LootRoll.WaitForPlayer = 1
-
-# 1 = bots also loot when everybody can take everything
 Playerbots.FreeMethodLoot = 0
-
-# The spell that opens a chest
 Playerbots.OpenGoSpell = 6477
-
-# Objects that bots leave alone, for example chests that need a key or belong to an event (ids of the objects)
 Playerbots.DisallowedGameObjects = 2560,2656,2857,3658,3705,3706,3719,17155,19020,74448,75293,105579,123329,128308,128403,141596,160836,160845,165738,165739,175245,175970,176112,176213,176224,176325,176327,179490,179516,180523,181085
 
-
 #--- Professions ----------------------------------------------------------------------------------------------------
-# Percent of the random bots with professions that fit their class. The others get a random pair that makes sense
+# ClassMatchingProfessionChance  Percent of the random bots with professions that fit their class. The others get a
+#                                random pair
+# EnableFishingWithMaster        1 = the bots in your group fish next to you while you fish
 Playerbots.ClassMatchingProfessionChance = 30
-
-# 1 = the bots in your group fish next to you while you fish. They need the skill, and altbots a fishing pole
 Playerbots.EnableFishingWithMaster = 1
 
 #--- Trade ----------------------------------------------------------------------------------------------------------
-# Trade with random bots: 0 = no, 1 = yes, 2 = they only buy, 3 = they only sell
+# EnableRandomBotTrading            Trade with random bots: 0 = no, 1 = yes, 2 = they only buy, 3 = they only sell
+# MinRandomBotsPriceChangeInterval  Shortest time until a random bot has other prices, in seconds
+# MaxRandomBotsPriceChangeInterval  Longest time, in seconds
+# EnableAutoTradeOnItemMention      1 = a bot opens the trade window when you talk about items such as food or potions.
+#                                   "c" and "t" always work
+# TradeActionExcludedPrefixes       Messages that begin like this do not open it. They come from addons
+# BotSendMailEnabled                1 = bots send items and money by mail when you ask for it
 Playerbots.EnableRandomBotTrading = 1
-
-# Each random bot has its own prices for a trade. It wants 80% to 250% of the price in the auction house for its item, and
-# always more than a vendor pays. It pays 50% to 120% of what a vendor asks for yours, but not more than 70% of the price
-# in the auction house. Shortest time until it has other prices, in seconds
 Playerbots.MinRandomBotsPriceChangeInterval = 7200
-# Longest time until it has other prices, in seconds
 Playerbots.MaxRandomBotsPriceChangeInterval = 172800
-
-# 1 = a bot opens the trade window when you talk about items such as food, potions or ammo. "c" and "t" always work
 Playerbots.EnableAutoTradeOnItemMention = 1
-
-# Messages that begin like this are no reason to open the trade window. They come from addons
 Playerbots.TradeActionExcludedPrefixes = "RPLL_H_,DBMv4,{звезда} Questie,{rt1} Questie"
-
-# 1 = bots send items and money by mail when you ask for it
 Playerbots.BotSendMailEnabled = 1
 
 
 #####################################################################################################################
 # 20. QUESTS, SPELLS AND TALENTS
+#
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/Playerbot-Settings-Server.md#20-quests-spells-and-talents
 #####################################################################################################################
 
 #--- Quests ---------------------------------------------------------------------------------------------------------
-# The reward of a quest: yes = the best item, no = the bot tells you all items, ask = only when it is not sure
+# AutoPickReward        The reward of a quest: yes = the best item, no = the bot tells you all items, ask = only when it
+#                       is not sure
+# SyncQuest.WithPlayer  1 = your bots finish a quest at the moment that you hand it in, and do not loot quest items
+# SyncQuest.ForPlayer   1 = your quest is finished when a bot hands it in
+# DropObsoleteQuests    1 = when the quest log of your bots gets full, they make room: first grey quests, then others
+#                       that are not begun
+# AutoLearnQuestSpells  1 = bots learn the spells that a class gets from a quest, without the quest
+# PreQuests             1 = the old quests of a new bot count as done. Slow start
+# RandomBotQuestIds     Quests that all random bots have done (ids of the quests)
+# AttunementQuests      Quests for the entrance of dungeons and raids that all bots have done. Only other modules ask
+#                       for them
+# RandomBotQuestItems   Quest items that random bots keep (item ids)
 Playerbots.AutoPickReward = "yes"
-
-# 1 = your bots finish a quest at the moment that you hand it in, and do not loot quest items
 Playerbots.SyncQuest.WithPlayer = 1
-
-# 1 = your quest is finished when a bot hands it in
 Playerbots.SyncQuest.ForPlayer = 0
-
-# 1 = when the quest log of your bots gets full, they make room: first grey quests, then others that are not begun
 Playerbots.DropObsoleteQuests = 1
-
-# 1 = bots learn the spells that a class gets from a quest, without the quest
 Playerbots.AutoLearnQuestSpells = 1
-# 1 = the old quests of a new bot count as done. Slow start
 Playerbots.PreQuests = 0
-
-# Quests that all random bots have done (ids of the quests)
 Playerbots.RandomBotQuestIds = "3802,5505,6502,7761,7848,10277,10285,11492,13188,13189,24499,24511,24710,24712"
-
-# Quests for the entrance of dungeons and raids that all bots have done. The game does not need them, but other modules
-# can. Caverns of Time: 10277 to 10285 and 10296 to 10298, Magisters' Terrace: 11481 to 11492, Serpentshrine Cavern:
-# 10901, Tempest Keep: 10888, Hyjal: 10445, Black Temple: 10985
 Playerbots.AttunementQuests = 10279,10277,10282,10283,10284,10285,10296,10297,10298,11481,11482,11488,11490,11492,10901,10888,10445,10985
-
-# Quest items that random bots keep (item ids)
 Playerbots.RandomBotQuestItems = "5175,5176,5177,5178,6948,11000,12382,13704,16309"
 
 #--- Spells and talents ---------------------------------------------------------------------------------------------
-# 1 = random bots learn the spells of the trainers with each new level, for nothing, and get riding and their mounts.
-# 0 = they go to a trainer and pay, and buy their mounts. The skill of their professions grows with the level with both
+# AutoLearnTrainerSpells                   1 = random bots get spells, riding and mounts with each new level, for
+#                                          nothing. 0 = they go to a trainer and pay
+# AutoPickTalents                          1 = random bots spend their talent points with each new level
+# AutoPickTalents.ForPlayerControlledBots  1 = altbots do that too
+# LimitTalentsExpansion                    1 = talents and glyphs as in the expansion of its level, for example none of
+#                                          Northrend before level 71
+# AllowLearnTrainerSpells                  1 = bots can learn spells from a trainer, when they have the money
+# RandomBotSpellIds                        Spells that all random bots know, and altbots after "maintenance". 54197 =
+#                                          Cold Weather Flying
 Playerbots.AutoLearnTrainerSpells = 0
-# 1 = random bots spend their talent points with each new level
 Playerbots.AutoPickTalents = 1
-# 1 = altbots do that too
 Playerbots.AutoPickTalents.ForPlayerControlledBots = 0
-# 1 = talents and glyphs as in the expansion of the level of the bot, for example none of Northrend before level 71
 Playerbots.LimitTalentsExpansion = 0
-
-# 1 = bots can learn spells from a trainer, when they have the money
 Playerbots.AllowLearnTrainerSpells = 1
-
-# Spells that all random bots know, and altbots after "maintenance". 54197 = Cold Weather Flying
-# When an item teaches the spell, the bot needs the level and the skill of that item
 Playerbots.RandomBotSpellIds = "54197"
 
 
 #####################################################################################################################
 # 21. WORLD BUFFS AND RAIDS
+#
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/Playerbot-Settings-Server.md#21-world-buffs-and-raids
 #####################################################################################################################
 
-# The buffs for a bot with the strategy "worldbuff" (whisper "nc +worldbuff"), as if it has flasks, food and so on.
-#   number:side,class,build,lowest level,highest level:spell,spell; and so on. Side 0 = both
-# There is an entry for each build of a dungeon or raid at level 60 to 69, 70 to 79 and 80. Without this line: no buffs
+# WorldBuffMatrix       The buffs for a bot with the strategy "worldbuff", as if it has flasks and food.
+#                       number:side,class,build,lowest level,highest level:spell,spell; and so on. Side 0 = both.
+#                       Without this line: no buffs
+# EnableICCBuffs        1 = on heroic in Icecrown Citadel bots do 30% more damage and take less. Real players in a raid
+#                       with bots get this too, except at Deathwhisper
 Playerbots.WorldBuffMatrix = "# WARRIOR ARMS 1:0,1,0,80,80:53760,57358; # WARRIOR FURY 2:0,1,1,80,80:53760,57358; # WARRIOR PROTECTION 3:0,1,2,80,80:53758,57356; # PALADIN HOLY 4:0,2,0,80,80:53749,57332,60347; # PALADIN PROTECTION 5:0,2,1,80,80:53758,57356; # PALADIN RETRIBUTION 6:0,2,2,80,80:53760,57371; # HUNTER BEAST 7:0,3,0,80,80:53760,57325; # HUNTER MARKSMANSHIP 8:0,3,1,80,80:53760,57358; # HUNTER SURVIVAL 9:0,3,2,80,80:53760,57367; # ROGUE ASSASSINATION 10:0,4,0,80,80:53760,57325; # ROGUE COMBAT 11:0,4,1,80,80:53760,57358; # ROGUE SUBTLETY 12:0,4,2,80,80:53760,57367; # PRIEST DISCIPLINE 13:0,5,0,80,80:53755,57327; # PRIEST HOLY 14:0,5,1,80,80:53755,57327; # PRIEST SHADOW 15:0,5,2,80,80:53755,57327; # DEATH KNIGHT BLOOD 16:0,6,0,80,80:53758,57356; # DEATH KNIGHT FROST 17:0,6,1,80,80:53760,57358; # DEATH KNIGHT UNHOLY 18:0,6,2,80,80:53760,57358; # DEATH KNIGHT BLOOD DPS 19:0,6,3,80,80:53760,57371; # SHAMAN ELEMENTAL 20:0,7,0,80,80:53755,57327; # SHAMAN ENHANCEMENT 21:0,7,1,80,80:53760,57325; # SHAMAN RESTORATION 22:0,7,2,80,80:53755,57327; # MAGE ARCANE 23:0,8,0,80,80:53755,57327; # MAGE FIRE 24:0,8,1,80,80:53755,57327; # MAGE FROST 25:0,8,2,80,80:53755,57327; # WARLOCK AFFLICTION 26:0,9,0,80,80:53755,57327; # WARLOCK DEMONOLOGY 27:0,9,1,80,80:53755,57327; # WARLOCK DESTRUCTION 28:0,9,2,80,80:53755,57327; # DRUID BALANCE 29:0,11,0,80,80:53755,57327; # DRUID FERAL BEAR 30:0,11,1,80,80:53749,53763,57367; # DRUID RESTORATION 31:0,11,2,80,80:54212,57334; # DRUID FERAL CAT 32:0,11,3,80,80:53760,57358; # WARRIOR ARMS TBC 33:0,1,0,70,79:28520,33256; # WARRIOR FURY TBC 34:0,1,1,70,79:28520,33256; # WARRIOR PROTECTION TBC 35:0,1,2,70,79:28518,33257; # PALADIN HOLY TBC 36:0,2,0,70,79:28491,39627,33263; # PALADIN PROTECTION TBC 37:0,2,1,70,79:28518,33257; # PALADIN RETRIBUTION TBC 38:0,2,2,70,79:28520,33256; # HUNTER BEAST TBC 39:0,3,0,70,79:28520,33261; # HUNTER MARKSMANSHIP TBC 40:0,3,1,70,79:28520,33261; # HUNTER SURVIVAL TBC 41:0,3,2,70,79:28520,33261; # ROGUE ASSASSINATION TBC 42:0,4,0,70,79:28520,33261; # ROGUE COMBAT TBC 43:0,4,1,70,79:28520,33261; # ROGUE SUBTLETY TBC 44:0,4,2,70,79:28520,33261; # PRIEST DISCIPLINE TBC 45:0,5,0,70,79:28491,39627,33263; # PRIEST HOLY TBC 46:0,5,1,70,79:28491,39627,33263; # PRIEST SHADOW TBC 47:0,5,2,70,79:28540,33263; # SHAMAN ELEMENTAL TBC 48:0,7,0,70,79:28521,33263; # SHAMAN ENHANCEMENT TBC 49:0,7,1,70,79:28520,33261; # SHAMAN RESTORATION TBC 50:0,7,2,70,79:28491,39627,33263; # MAGE ARCANE TBC 51:0,8,0,70,79:28521,33263; # MAGE FIRE TBC 52:0,8,1,70,79:28540,33263; # MAGE FROST TBC 53:0,8,2,70,79:28540,33263; # WARLOCK AFFLICTION TBC 54:0,9,0,70,79:28540,33263; # WARLOCK DEMONOLOGY TBC 55:0,9,1,70,79:28540,33263; # WARLOCK DESTRUCTION TBC 56:0,9,2,70,79:28540,33263; # DRUID BALANCE TBC 57:0,11,0,70,79:28521,33263; # DRUID FERAL BEAR TBC 58:0,11,1,70,79:28518,33257; # DRUID RESTORATION TBC 59:0,11,2,70,79:28491,39627,33263; # DRUID FERAL CAT TBC 60:0,11,3,70,79:28520,33261; # WARRIOR ARMS VANILLA 61:0,1,0,60,69:17538,24799; # WARRIOR FURY VANILLA 62:0,1,1,60,69:17538,24799; # WARRIOR PROTECTION VANILLA 63:0,1,2,60,69:17626,25661; # PALADIN HOLY VANILLA 64:0,2,0,60,69:17627,18194; # PALADIN PROTECTION VANILLA 65:0,2,1,60,69:17626,25661; # PALADIN RETRIBUTION VANILLA 66:0,2,2,60,69:17628,24799; # HUNTER BEAST VANILLA 67:0,3,0,60,69:17538,18192; # HUNTER MARKSMANSHIP VANILLA 68:0,3,1,60,69:17538,18192; # HUNTER SURVIVAL VANILLA 69:0,3,2,60,69:17538,18192; # ROGUE ASSASSINATION VANILLA 70:0,4,0,60,69:17538,18192; # ROGUE COMBAT VANILLA 71:0,4,1,60,69:17538,18192; # ROGUE SUBTLETY VANILLA 72:0,4,2,60,69:17538,18192; # PRIEST DISCIPLINE VANILLA 73:0,5,0,60,69:17628,18194; # PRIEST HOLY VANILLA 74:0,5,1,60,69:17627,18194; # PRIEST SHADOW VANILLA 75:0,5,2,60,69:17628,18194; # SHAMAN ELEMENTAL VANILLA 76:0,7,0,60,69:17628,18194; # SHAMAN ENHANCEMENT VANILLA 77:0,7,1,60,69:17538,24799; # SHAMAN RESTORATION VANILLA 78:0,7,2,60,69:17627,18194; # MAGE ARCANE VANILLA 79:0,8,0,60,69:17628,18194; # MAGE FIRE VANILLA 80:0,8,1,60,69:17628,18194; # MAGE FROST VANILLA 81:0,8,2,60,69:17628,18194; # WARLOCK AFFLICTION VANILLA 82:0,9,0,60,69:17628,25661; # WARLOCK DEMONOLOGY VANILLA 83:0,9,1,60,69:17628,25661; # WARLOCK DESTRUCTION VANILLA 84:0,9,2,60,69:17628,25661; # DRUID BALANCE VANILLA 85:0,11,0,60,69:17628,18194; # DRUID FERAL BEAR VANILLA 86:0,11,1,60,69:17626,25661; # DRUID RESTORATION VANILLA 87:0,11,2,60,69:17627,18194; # DRUID FERAL CAT VANILLA 88:0,11,3,60,69:17538,24799"
-
-# 1 = on heroic in Icecrown Citadel bots do 30% more damage and take less, and tanks hold the enemies better. At
-# Deathwhisper, Putricide, Sindragosa and the Lich King. Real players in a raid with bots get this too, except at
-# Deathwhisper
 Playerbots.EnableICCBuffs = 1
 
 
@@ -1331,10 +1189,8 @@ Playerbots.EnableICCBuffs = 1
 ##
 ##   LEVEL BRACKETS (BALANCE)
 ##
-##   How the random bots are spread over the levels and the zones of the world. Chapters 22 and 23.
-##
-##   The level of a bot decides in which zone it is. So the level brackets also decide how full each zone is.
-##   How many bots there are: see chapter 4. The lowest and the highest level: see chapter 5.
+##   How the random bots are spread over the levels and the zones of the world. Chapters 22 and 23. The level of a bot
+##   decides in which zone it is. So the level brackets also decide how full each zone is.
 ##
 #####################################################################################################################
 #####################################################################################################################
@@ -1343,46 +1199,48 @@ Playerbots.EnableICCBuffs = 1
 #####################################################################################################################
 # 22. HOW MANY BOTS FOR EACH LEVEL
 #
-# How many bots there are of each level, in percent. The sum is 100 for each side. The level decides the zone, so this
-# also spreads the bots over the world. Bots that exist already get another level too. New values count after
-# ".reload config".
+# How many bots there are of each level, in percent. Bots that exist already get another level too. New values count
+# after ".reload config".
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/Playerbot-Settings-Levels-and-Builds.md#22-how-many-bots-for-each-level
 #####################################################################################################################
 
-# 1 = keep the number of bots for each level as in the table below. 0 = bots just get levels
+#--- On or off ------------------------------------------------------------------------------------------------------
+# LevelBrackets.Enabled  1 = keep the number of bots for each level as in the table below. 0 = bots just get levels
 Playerbots.LevelBrackets.Enabled = 1
 
 #--- Follow the real players ----------------------------------------------------------------------------------------
-# 1 = follow the levels of the real players, and not the table below
+# UseDynamicDistribution  1 = follow the levels of the real players, and not the table below
+# RealPlayerWeight        How strong: 0 = not at all, 1 = a little, 5 = strong, 10 to 15 = most bots near your level
+# SyncFactions            1 = the players of both sides count for each side. Both sides need the same levels in the
+#                         table then
 Playerbots.LevelBrackets.Dynamic.UseDynamicDistribution = 0
-# How strong the bots follow the real players: 0 = not at all, 1 = a little, 5 = strong, 10 to 15 = most bots near your
-# level
 Playerbots.LevelBrackets.Dynamic.RealPlayerWeight = 1.0
-# 1 = the players of both sides count for each side. Both sides need the same levels in the table then
 Playerbots.LevelBrackets.Dynamic.SyncFactions = 0
 
 #--- How often ------------------------------------------------------------------------------------------------------
-# Seconds between two checks of the levels
+# CheckFrequency         Seconds between two checks of the levels
+# CheckFlaggedFrequency  Seconds between two groups of bots that get their new level
+# FlaggedProcessLimit    How many bots there are in such a group. 0 = no limit
 Playerbots.LevelBrackets.CheckFrequency = 300
-# Seconds between two groups of bots that get their new level. They get it one after another, so that the server does
-# not stand still
 Playerbots.LevelBrackets.CheckFlaggedFrequency = 15
-# How many bots there are in such a group. 0 = no limit
 Playerbots.LevelBrackets.FlaggedProcessLimit = 10
 
 #--- Bots that keep their level -------------------------------------------------------------------------------------
-# 1 = a bot in the guild of a real player keeps its level
+# IgnoreGuildBotsWithRealPlayers  1 = a bot in the guild of a real player
+# IgnoreArenaTeamBots             1 = a bot in an arena team
+# IgnoreFriendListed              1 = a bot on the friends list of a player
+# ExcludeNames                    Bots with these names (Name1,Name2)
 Playerbots.LevelBrackets.IgnoreGuildBotsWithRealPlayers = 1
-# 1 = a bot in an arena team keeps its level
 Playerbots.LevelBrackets.IgnoreArenaTeamBots = 1
-# 1 = a bot on the friends list of a player keeps its level
 Playerbots.LevelBrackets.IgnoreFriendListed = 1
-# Bots with these names keep their level (Name1,Name2)
 Playerbots.LevelBrackets.ExcludeNames = ""
 
 #--- The table ------------------------------------------------------------------------------------------------------
-# How many lines the table has for each side. Lower and Upper are levels, Pct is percent
-# [TOGETHER] NumRanges and the table: as many ranges as NumRanges, each level in one range, and Pct together 100 for
+# [TOGETHER] There must be as many ranges as NumRanges for each side, each level in one range, and Pct together 100 for
 # each side.
+# LevelBrackets.NumRanges  How many ranges the table has for each side
+# Lower, Upper             The lowest and the highest level of a range
+# Pct                      Percent of the bots of that side
 Playerbots.LevelBrackets.NumRanges = 15
 
 #--- Alliance -------------------------------------------------------------------------------------------------------
@@ -1511,140 +1369,141 @@ Playerbots.LevelBrackets.Horde.Range15.Pct   = 6
 #####################################################################################################################
 # 23. LEVELS OF EACH ZONE
 #
-# The lowest and highest level of the random bots that go to a zone. 0,0 = no bots. Without numbers the levels in the
-# code count, and those are the same as here.
+# The lowest and highest level of the random bots that go to a zone. 0,0 = no bots. The number in the name is that of
+# the zone.
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/Playerbot-Settings-Levels-and-Builds.md#23-levels-of-each-zone
 #####################################################################################################################
 
 #--- Classic, start areas -------------------------------------------------------------------------------------------
-# Dun Morogh
+# 1                     Dun Morogh
+# 12                    Elwynn Forest
+# 14                    Durotar
+# 85                    Tirisfal Glades
+# 141                   Teldrassil
+# 215                   Mulgore
+# 3430                  Eversong Woods
+# 3524                  Azuremyst Isle
 Playerbots.ZoneBracket.1 = 5,12
-# Elwynn Forest
 Playerbots.ZoneBracket.12 = 5,12
-# Durotar
 Playerbots.ZoneBracket.14 = 5,12
-# Tirisfal Glades
 Playerbots.ZoneBracket.85 = 5,12
-# Teldrassil
 Playerbots.ZoneBracket.141 = 5,12
-# Mulgore
 Playerbots.ZoneBracket.215 = 5,12
-# Eversong Woods
 Playerbots.ZoneBracket.3430 = 5,12
-# Azuremyst Isle
 Playerbots.ZoneBracket.3524 = 5,12
 
 #--- Classic, from level 10 -----------------------------------------------------------------------------------------
-# Barrens
+# 17                    Barrens
+# 38                    Loch Modan
+# 40                    Westfall
+# 130                   Silverpine Forest
+# 148                   Darkshore
+# 3433                  Ghostlands
+# 3525                  Bloodmyst Isle
 Playerbots.ZoneBracket.17 = 10,25
-# Loch Modan
 Playerbots.ZoneBracket.38 = 10,20
-# Westfall
 Playerbots.ZoneBracket.40 = 10,21
-# Silverpine Forest
 Playerbots.ZoneBracket.130 = 10,23
-# Darkshore
 Playerbots.ZoneBracket.148 = 10,21
-# Ghostlands
 Playerbots.ZoneBracket.3433 = 10,22
-# Bloodmyst Isle
 Playerbots.ZoneBracket.3525 = 10,21
 
 #--- Classic, from level 16 -----------------------------------------------------------------------------------------
-# Duskwood
+# 10                    Duskwood
+# 11                    Wetlands
+# 44                    Redridge Mountains
+# 267                   Hillsbrad Foothills
+# 331                   Ashenvale
+# 400                   Thousand Needles
+# 406                   Stonetalon Mountains
 Playerbots.ZoneBracket.10 = 19,33
-# Wetlands
 Playerbots.ZoneBracket.11 = 21,30
-# Redridge Mountains
 Playerbots.ZoneBracket.44 = 16,28
-# Hillsbrad Foothills
 Playerbots.ZoneBracket.267 = 20,34
-# Ashenvale
 Playerbots.ZoneBracket.331 = 18,33
-# Thousand Needles
 Playerbots.ZoneBracket.400 = 24,36
-# Stonetalon Mountains
 Playerbots.ZoneBracket.406 = 16,29
 
 #--- Classic, from level 30 -----------------------------------------------------------------------------------------
-# Badlands
+# 3                     Badlands
+# 8                     Swamp of Sorrows
+# 15                    Dustwallow Marsh
+# 16                    Azshara
+# 33                    Stranglethorn Vale
+# 45                    Arathi Highlands
+# 47                    Hinterlands
+# 51                    Searing Gorge
+# 357                   Feralas
+# 405                   Desolace
+# 440                   Tanaris
 Playerbots.ZoneBracket.3 = 36,46
-# Swamp of Sorrows
 Playerbots.ZoneBracket.8 = 36,46
-# Dustwallow Marsh
 Playerbots.ZoneBracket.15 = 35,46
-# Azshara
 Playerbots.ZoneBracket.16 = 45,52
-# Stranglethorn Vale
 Playerbots.ZoneBracket.33 = 32,47
-# Arathi Highlands
 Playerbots.ZoneBracket.45 = 30,42
-# Hinterlands
 Playerbots.ZoneBracket.47 = 42,51
-# Searing Gorge
 Playerbots.ZoneBracket.51 = 45,51
-# Feralas
 Playerbots.ZoneBracket.357 = 40,52
-# Desolace
 Playerbots.ZoneBracket.405 = 30,41
-# Tanaris
 Playerbots.ZoneBracket.440 = 41,52
 
 #--- Classic, from level 47 -----------------------------------------------------------------------------------------
-# Blasted Lands
+# 4                     Blasted Lands
+# 28                    Western Plaguelands
+# 46                    Burning Steppes
+# 139                   Eastern Plaguelands
+# 361                   Felwood
+# 490                   Un'Goro Crater
+# 618                   Winterspring
+# 1377                  Silithus
 Playerbots.ZoneBracket.4 = 52,57
-# Western Plaguelands
 Playerbots.ZoneBracket.28 = 50,60
-# Burning Steppes
 Playerbots.ZoneBracket.46 = 51,60
-# Eastern Plaguelands
 Playerbots.ZoneBracket.139 = 54,62
-# Felwood
 Playerbots.ZoneBracket.361 = 47,57
-# Un'Goro Crater
 Playerbots.ZoneBracket.490 = 49,56
-# Winterspring
 Playerbots.ZoneBracket.618 = 54,61
-# Silithus
 Playerbots.ZoneBracket.1377 = 54,63
 
 #--- Outland --------------------------------------------------------------------------------------------------------
-# Hellfire Peninsula
+# 3483                  Hellfire Peninsula
+# 3518                  Nagrand
+# 3519                  Terokkar Forest
+# 3520                  Shadowmoon Valley
+# 3521                  Zangarmarsh
+# 3522                  Blade's Edge Mountains
+# 3523                  Netherstorm
+# 4080                  Isle of Quel'Danas
 Playerbots.ZoneBracket.3483 = 58,66
-# Nagrand
 Playerbots.ZoneBracket.3518 = 64,70
-# Terokkar Forest
 Playerbots.ZoneBracket.3519 = 62,73
-# Shadowmoon Valley
 Playerbots.ZoneBracket.3520 = 66,73
-# Zangarmarsh
 Playerbots.ZoneBracket.3521 = 60,67
-# Blade's Edge Mountains
 Playerbots.ZoneBracket.3522 = 64,73
-# Netherstorm
 Playerbots.ZoneBracket.3523 = 67,73
-# Isle of Quel'Danas
 Playerbots.ZoneBracket.4080 = 68,73
 
 #--- Northrend ------------------------------------------------------------------------------------------------------
-# Dragonblight
+# 65                    Dragonblight
+# 66                    Zul'Drak
+# 67                    Storm Peaks
+# 210                   Icecrown Glacier
+# 394                   Grizzly Hills
+# 495                   Howling Fjord
+# 2817                  Crystalsong Forest
+# 3537                  Borean Tundra
+# 3711                  Sholazar Basin
+# 4197                  Wintergrasp
 Playerbots.ZoneBracket.65 = 71,77
-# Zul'Drak
 Playerbots.ZoneBracket.66 = 74,80
-# Storm Peaks
 Playerbots.ZoneBracket.67 = 77,80
-# Icecrown Glacier
 Playerbots.ZoneBracket.210 = 77,80
-# Grizzly Hills
 Playerbots.ZoneBracket.394 = 72,78
-# Howling Fjord
 Playerbots.ZoneBracket.495 = 68,74
-# Crystalsong Forest
 Playerbots.ZoneBracket.2817 = 77,80
-# Borean Tundra
 Playerbots.ZoneBracket.3537 = 68,75
-# Sholazar Basin
 Playerbots.ZoneBracket.3711 = 75,80
-# Wintergrasp
 Playerbots.ZoneBracket.4197 = 79,80
 
 
@@ -1653,12 +1512,8 @@ Playerbots.ZoneBracket.4197 = 79,80
 ##
 ##   AUCTION HOUSE
 ##
-##   What the random bots sell, and what they buy from players. Chapters 24 to 27.
-##
-##   These items are new: a bot loses nothing. The gold of a sale goes to the bot by mail. Do not use this together with
-##   another auction house bot, or there are twice the items.
-##   Bots also sell what they find, for the same prices and also with AH.Enabled = 0. They need the deposit for it, so
-##   not with Rate.Auction.Deposit = 0 in worldserver.conf.
+##   What the random bots sell, and what they buy from players. Chapters 24 to 27. Do not use this together with another
+##   auction house bot, or there are twice the items.
 ##
 ##   Commands: .playerbots ah stats, .playerbots ah price <item>, .playerbots ah update, .playerbots ah clear
 ##
@@ -1668,30 +1523,30 @@ Playerbots.ZoneBracket.4197 = 79,80
 
 #####################################################################################################################
 # 24. AUCTION HOUSE: ON AND OFF, AND WHICH ITEMS
+#
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/playerbots-ah-config.md
 #####################################################################################################################
 
-# 1 = the random bots fill the auction houses, and buy from players
+#--- On or off, and how much ----------------------------------------------------------------------------------------
+# Enabled               1 = the random bots fill the auction houses, and buy from players
+# AmountMultiplier      All amounts of chapter 27, times this number. 0.5 = half as many auctions, 2 = twice as many
+# UpdateInterval        Seconds between two checks for new offers and for auctions of players
 Playerbots.AH.Enabled = 1
-
-# All amounts of chapter 27, times this number. 0.5 = half as many auctions, 2 = twice as many
 Playerbots.AH.AmountMultiplier = 1.0
-
-# Seconds between two checks for new offers and for auctions of players
 Playerbots.AH.UpdateInterval = 900
 
-# Items above this item level are never offered. Restart the server after a change
+#--- Which items ----------------------------------------------------------------------------------------------------
+# Restart the server after a change of the first four.
+# MaxItemLevel          Items above this item level are never offered
+# MaxRequiredLevel      Items that need a higher level than this are never offered
+# IgnoreItemIds         Items that are never offered or bought (item ids)
+# IgnoreVendorItemIds   Items that a vendor always has are not offered, except these (item ids)
+# AlwaysAuctionItemIds  What a bot finds and always takes to the auction house (item ids)
+# OnlyVendorItemIds     What a bot finds and never takes there (item ids)
 Playerbots.AH.MaxItemLevel = 500
-# Items that need a higher level than this are never offered. Restart the server after a change
 Playerbots.AH.MaxRequiredLevel = 80
-
-# Items that are never offered or bought (item ids). Restart the server after a change
 Playerbots.AH.IgnoreItemIds = 49283,52200,8494,6345,6891,2460,37164,34835
-
-# Items that a vendor always has are not offered, except these (item ids). Restart the server after a change
 Playerbots.AH.IgnoreVendorItemIds = 755,858,4592,4593,1710,3827,2455,3385
-
-# What a bot finds and does not need goes to the auction house or to a vendor: where it gets more for it.
-# Items that always go to the auction house, and items that never do (item ids)
 Playerbots.AH.AlwaysAuctionItemIds = ""
 Playerbots.AH.OnlyVendorItemIds = ""
 
@@ -1699,61 +1554,53 @@ Playerbots.AH.OnlyVendorItemIds = ""
 #####################################################################################################################
 # 25. AUCTION HOUSE: PRICES
 #
-# A price starts with the vendor price of the item. It grows with the item level, the quality and how rarely the item
-# drops. The demand for each category changes every 5 days, so that it costs 1 to 5 times as much. No price is below
-# what a vendor pays for the item, or below what the materials cost in the auction house today. Cloth, leather, ore,
-# herbs, meat and elementals have their own prices, by item level.
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/playerbots-ah-config.md#how-a-price-is-made
 #####################################################################################################################
 
-# For all prices: 2 = twice as expensive
+# PriceMultiplier         For all prices: 2 = twice as expensive
+# PriceQualityMultiplier  For the difference between the qualities: higher = blue and epic items get more expensive
+# DefaultMinPrice         Price in copper for an item without a vendor price (times level x level / 40)
+# StackReducePrice        Items above this price in copper come in smaller stacks. 1000000 = 100 gold
+# UnderPriceProbability   Chance of a bargain, up to half the price. 0.05 = 5%
 Playerbots.AH.PriceMultiplier = 0.35
-
-# For the difference between the qualities: higher = blue and epic items get more expensive
 Playerbots.AH.PriceQualityMultiplier = 1.0
-
-# Price in copper for an item without a vendor price (times level x level / 40)
 Playerbots.AH.DefaultMinPrice = 20
-
-# Items above this price in copper come in smaller stacks (1000000 = 100 gold)
 Playerbots.AH.StackReducePrice = 1000000
-
-# Chance of a bargain, up to half the price (0.05 = 5%)
 Playerbots.AH.UnderPriceProbability = 0.05
 
 
 #####################################################################################################################
 # 26. AUCTION HOUSE: BUYING FROM PLAYERS
+#
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/playerbots-ah-config.md
 #####################################################################################################################
 
-# Copper that the bots of one auction house can spend in one check, less their open bids (2000000 = 200 gold). 0 = bots
-# buy nothing
+# AlwaysAvailableMoney  Copper that the bots of one auction house can spend in one check, less their open bids. 2000000
+#                       = 200 gold. 0 = bots buy nothing
+# ItemBuyMinInterval    Shortest time before bots buy the next item of the same category, in seconds
+# ItemBuyMaxInterval    Longest time, in seconds
+# SendMail              1 = a bot writes a letter to a player whose price is too high, with the price that it would pay
 Playerbots.AH.AlwaysAvailableMoney = 2000000
-
-# Shortest time before bots buy the next item of the same category, in seconds
 Playerbots.AH.ItemBuyMinInterval = 600
-# Longest time before that, in seconds
 Playerbots.AH.ItemBuyMaxInterval = 7200
-
-# 1 = a bot writes a letter to a player whose price is too high, with the price that it would pay. One letter for each
-# item, and at most one in the longest time above
 Playerbots.AH.SendMail = 1
 
 
 #####################################################################################################################
 # 27. AUCTION HOUSE: AMOUNTS AND PRICES FOR EACH KIND OF ITEM
 #
-#   MaxAuctionCount.<category>.<quality>      auctions in one auction house at the same time
-#   MaxItemTypeCount.<category>.<quality>     auctions with the same item
-#   PriceMultiplier.Sell.<category>.<quality> for the prices of the bots
-#   PriceMultiplier.Buy.<category>.<quality>  for what bots pay to players, never above the one for Sell
-#   BuyOnlyRare.<category>                    bots buy only blue and epic items from players
-#
-# <quality> is white, green, blue or epic. Without a line for the quality, the line of the category counts, then the
-# line of the group before the dot (trade.mining, trade).
-# "trade.<skill>" is what the skill gathers or uses, "trade.<skill>.craft" is what it makes for other skills.
+# After each name comes the category, and then the quality: white, green, blue or epic. Without a line for the quality,
+# the line of the category counts, then the line of the group before the dot (trade.mining, trade).
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/playerbots-ah-config.md#for-one-kind-of-item
 #####################################################################################################################
 
-# Armor and weapons
+# MaxAuctionCount       Auctions in one auction house at the same time
+# MaxItemTypeCount      Auctions with the same item
+# PriceMultiplier.Sell  For the prices of the bots
+# PriceMultiplier.Buy   For what bots pay to players, never above the one for Sell
+# BuyOnlyRare           1 = bots buy only blue and epic items from players
+
+#--- Armor and weapons ----------------------------------------------------------------------------------------------
 Playerbots.AH.MaxAuctionCount.equip.white = 200
 Playerbots.AH.MaxAuctionCount.equip.green = 1500
 Playerbots.AH.MaxAuctionCount.equip.blue = 400
@@ -1768,7 +1615,7 @@ Playerbots.AH.PriceMultiplier.Sell.equip.green = 0.5
 Playerbots.AH.PriceMultiplier.Buy.equip = 2.5
 Playerbots.AH.BuyOnlyRare.equip = 1
 
-# Bags, quivers and ammunition
+#--- Bags, quivers and ammunition -----------------------------------------------------------------------------------
 Playerbots.AH.MaxAuctionCount.container.white = 10
 Playerbots.AH.MaxAuctionCount.container.green = 10
 Playerbots.AH.MaxAuctionCount.container.blue = 8
@@ -1778,7 +1625,7 @@ Playerbots.AH.MaxAuctionCount.projectile = 5
 Playerbots.AH.MaxItemTypeCount.container = 3
 Playerbots.AH.MaxItemTypeCount.projectile = 5
 
-# Recipes and patterns
+#--- Recipes and patterns -------------------------------------------------------------------------------------------
 Playerbots.AH.MaxAuctionCount.recipe.white = 60
 Playerbots.AH.MaxAuctionCount.recipe.green = 80
 Playerbots.AH.MaxAuctionCount.recipe.blue = 20
@@ -1787,7 +1634,7 @@ Playerbots.AH.MaxItemTypeCount.recipe = 2
 Playerbots.AH.PriceMultiplier.Sell.recipe = 5.0
 Playerbots.AH.PriceMultiplier.Buy.recipe = 5.0
 
-# Quest items, reagents and glyphs
+#--- Quest items, reagents and glyphs -------------------------------------------------------------------------------
 Playerbots.AH.MaxAuctionCount.quest.white = 14
 Playerbots.AH.MaxAuctionCount.quest.green = 2
 Playerbots.AH.MaxAuctionCount.quest.blue = 2
@@ -1798,7 +1645,7 @@ Playerbots.AH.MaxAuctionCount.reagent.green = 2
 Playerbots.AH.MaxAuctionCount.glyph = 200
 Playerbots.AH.MaxItemTypeCount.glyph = 2
 
-# Pets, and lockboxes for rogues
+#--- Pets, and lockboxes for rogues ---------------------------------------------------------------------------------
 Playerbots.AH.MaxAuctionCount.misc.pet = 12
 Playerbots.AH.MaxItemTypeCount.misc.pet = 2
 Playerbots.AH.PriceMultiplier.Sell.misc.pet = 150.0
@@ -1810,12 +1657,12 @@ Playerbots.AH.MaxItemTypeCount.misc.lockbox = 3
 Playerbots.AH.PriceMultiplier.Sell.misc.lockbox = 10.0
 Playerbots.AH.PriceMultiplier.Buy.misc.lockbox = 5.0
 
-# Parts, devices and explosives
+#--- Parts, devices and explosives ----------------------------------------------------------------------------------
 Playerbots.AH.MaxAuctionCount.devices.white = 20
 Playerbots.AH.MaxAuctionCount.devices.green = 10
 Playerbots.AH.MaxAuctionCount.devices.blue = 4
 
-# Potions, scrolls, food, bandages and other consumables
+#--- Potions, scrolls, food, bandages and other consumables ---------------------------------------------------------
 Playerbots.AH.MaxItemTypeCount.consumables = 10
 Playerbots.AH.MaxAuctionCount.consumables.alchemy.white = 200
 Playerbots.AH.MaxAuctionCount.consumables.alchemy.green = 20
@@ -1830,7 +1677,8 @@ Playerbots.AH.MaxAuctionCount.consumables.bandage.white = 30
 Playerbots.AH.MaxAuctionCount.consumables.enchant.white = 20
 Playerbots.AH.MaxAuctionCount.consumables.enchant.green = 10
 
-# Trade goods
+#--- Trade goods ----------------------------------------------------------------------------------------------------
+# "trade.<skill>" is what the skill gathers or uses, "trade.<skill>.craft" is what it makes for other skills.
 Playerbots.AH.MaxItemTypeCount.trade = 8
 Playerbots.AH.MaxAuctionCount.trade.tailoring.white = 150
 Playerbots.AH.MaxAuctionCount.trade.tailoring.green = 80
@@ -1854,7 +1702,8 @@ Playerbots.AH.MaxAuctionCount.trade.jewelcrafting.white = 200
 Playerbots.AH.MaxAuctionCount.trade.jewelcrafting.green = 80
 Playerbots.AH.MaxAuctionCount.trade.jewelcrafting.blue = 40
 Playerbots.AH.MaxAuctionCount.trade.jewelcrafting.epic = 10
-# Cut gems
+
+# Cut gems:
 Playerbots.AH.MaxAuctionCount.trade.jewelcrafting.craft.green = 40
 Playerbots.AH.MaxAuctionCount.trade.jewelcrafting.craft.blue = 40
 Playerbots.AH.MaxAuctionCount.trade.jewelcrafting.craft.epic = 40
@@ -1876,9 +1725,8 @@ Playerbots.AH.MaxAuctionCount.trade.firstaid.white = 30
 ##
 ##   BOT SPECS AND TALENTS
 ##
-##   Which talents and glyphs the bots have, and how often each build is there. Chapters 28 and 29.
-##
-##   Most servers never change this. How bots learn talents and spells: see chapter 20.
+##   Which talents and glyphs the bots have, and how often each build is there. Chapters 28 and 29. Most servers never
+##   change this. How bots learn talents and spells: see chapter 20.
 ##
 #####################################################################################################################
 #####################################################################################################################
@@ -1887,224 +1735,171 @@ Playerbots.AH.MaxAuctionCount.trade.firstaid.white = 30
 #####################################################################################################################
 # 28. HOW OFTEN EACH BUILD, AND HEALERS
 #
-#   RandomClassSpecProb.<class>.<number>  - chance of the build in percent
-#   RandomClassSpecIndex.<class>.<number> - which build of chapter 29
-# The PvP builds of a class are 15% together. Such a bot also has equipment with resilience and a trinket against stuns.
-# Set them to 0 for a server without them. It counts for new bots and for bots that get new talents.
+# Counts for new bots, and for bots that get new talents. No PvP builds? Set the chance of those to 0.
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/Playerbot-Settings-Levels-and-Builds.md#28-how-often-each-build
 #####################################################################################################################
 
-# The healers among the random bots up to level 60, in percent of all bots of those levels (0 to 40). Like players, most
-# of them level with another build. A paladin, priest, shaman or druid chooses again at level 61, or at
-# RandomBotMaxLevel when that is lower, with the chances below. So there are healers enough for dungeons and raids. A
-# bot in the group of a player keeps its build. -1 = the chances below count at every level
+# RandomClassSpecProb   RandomClassSpecProb.<class>.<number>: the chance of the build in percent
+# RandomClassSpecIndex  RandomClassSpecIndex.<class>.<number>: which build of chapter 29
+
+#--- Healers up to level 60 -----------------------------------------------------------------------------------------
+# LevelingHealers       Percent of all bots of those levels, 0 to 40. At level 61 they choose again. -1 = the chances
+#                       below count at every level
 Playerbots.LevelingHealers = 10
 
 #--- Warrior --------------------------------------------------------------------------------------------------------
-# arms pve
+# 0 = arms pve, 1 = fury pve, 2 = prot pve, 3 = arms pvp, 4 = fury pvp, 5 = prot pvp
 Playerbots.RandomClassSpecProb.1.0 = 17
 Playerbots.RandomClassSpecIndex.1.0 = 0
-# fury pve
 Playerbots.RandomClassSpecProb.1.1 = 34
 Playerbots.RandomClassSpecIndex.1.1 = 1
-# prot pve
 Playerbots.RandomClassSpecProb.1.2 = 34
 Playerbots.RandomClassSpecIndex.1.2 = 2
-# arms pvp
 Playerbots.RandomClassSpecProb.1.3 = 15
 Playerbots.RandomClassSpecIndex.1.3 = 3
-# fury pvp
 Playerbots.RandomClassSpecProb.1.4 = 0
 Playerbots.RandomClassSpecIndex.1.4 = 4
-# prot pvp
 Playerbots.RandomClassSpecProb.1.5 = 0
 Playerbots.RandomClassSpecIndex.1.5 = 5
 
 #--- Paladin --------------------------------------------------------------------------------------------------------
-# holy pve
+# 0 = holy pve, 1 = prot pve, 2 = ret pve, 3 = holy pvp, 4 = prot pvp, 5 = ret pvp
 Playerbots.RandomClassSpecProb.2.0 = 25
 Playerbots.RandomClassSpecIndex.2.0 = 0
-# prot pve
 Playerbots.RandomClassSpecProb.2.1 = 34
 Playerbots.RandomClassSpecIndex.2.1 = 1
-# ret pve
 Playerbots.RandomClassSpecProb.2.2 = 26
 Playerbots.RandomClassSpecIndex.2.2 = 2
-# holy pvp
 Playerbots.RandomClassSpecProb.2.3 = 7
 Playerbots.RandomClassSpecIndex.2.3 = 3
-# prot pvp
 Playerbots.RandomClassSpecProb.2.4 = 0
 Playerbots.RandomClassSpecIndex.2.4 = 4
-# ret pvp
 Playerbots.RandomClassSpecProb.2.5 = 8
 Playerbots.RandomClassSpecIndex.2.5 = 5
 
 #--- Hunter ---------------------------------------------------------------------------------------------------------
-# bm pve
+# 0 = bm pve, 1 = mm pve, 2 = surv pve, 3 = bm pvp, 4 = mm pvp, 5 = surv pvp
 Playerbots.RandomClassSpecProb.3.0 = 28
 Playerbots.RandomClassSpecIndex.3.0 = 0
-# mm pve
 Playerbots.RandomClassSpecProb.3.1 = 28
 Playerbots.RandomClassSpecIndex.3.1 = 1
-# surv pve
 Playerbots.RandomClassSpecProb.3.2 = 29
 Playerbots.RandomClassSpecIndex.3.2 = 2
-# bm pvp
 Playerbots.RandomClassSpecProb.3.3 = 3
 Playerbots.RandomClassSpecIndex.3.3 = 3
-# mm pvp
 Playerbots.RandomClassSpecProb.3.4 = 9
 Playerbots.RandomClassSpecIndex.3.4 = 4
-# surv pvp
 Playerbots.RandomClassSpecProb.3.5 = 3
 Playerbots.RandomClassSpecIndex.3.5 = 5
 
 #--- Rogue ----------------------------------------------------------------------------------------------------------
-# as pve
+# 0 = as pve, 1 = combat pve, 2 = subtlety pve, 3 = as pvp, 4 = combat pvp, 5 = subtlety pvp
 Playerbots.RandomClassSpecProb.4.0 = 34
 Playerbots.RandomClassSpecIndex.4.0 = 0
-# combat pve
 Playerbots.RandomClassSpecProb.4.1 = 51
 Playerbots.RandomClassSpecIndex.4.1 = 1
-# subtlety pve (note: subtlety strategies are not yet implemented)
 Playerbots.RandomClassSpecProb.4.2 = 0
 Playerbots.RandomClassSpecIndex.4.2 = 2
-# as pvp
 Playerbots.RandomClassSpecProb.4.3 = 5
 Playerbots.RandomClassSpecIndex.4.3 = 3
-# combat pvp
 Playerbots.RandomClassSpecProb.4.4 = 0
 Playerbots.RandomClassSpecIndex.4.4 = 4
-# subtlety pvp (note: subtlety strategies are not yet implemented)
 Playerbots.RandomClassSpecProb.4.5 = 10
 Playerbots.RandomClassSpecIndex.4.5 = 5
 
 #--- Priest ---------------------------------------------------------------------------------------------------------
-# disc pve
+# 0 = disc pve, 1 = holy pve, 2 = shadow pve, 3 = disc pvp, 4 = holy pvp, 5 = shadow pvp
 Playerbots.RandomClassSpecProb.5.0 = 34
 Playerbots.RandomClassSpecIndex.5.0 = 0
-# holy pve
 Playerbots.RandomClassSpecProb.5.1 = 30
 Playerbots.RandomClassSpecIndex.5.1 = 1
-# shadow pve
 Playerbots.RandomClassSpecProb.5.2 = 21
 Playerbots.RandomClassSpecIndex.5.2 = 2
-# disc pvp
 Playerbots.RandomClassSpecProb.5.3 = 8
 Playerbots.RandomClassSpecIndex.5.3 = 3
-# holy pvp
 Playerbots.RandomClassSpecProb.5.4 = 0
 Playerbots.RandomClassSpecIndex.5.4 = 4
-# shadow pvp
 Playerbots.RandomClassSpecProb.5.5 = 7
 Playerbots.RandomClassSpecIndex.5.5 = 5
 
 #--- Death knight ---------------------------------------------------------------------------------------------------
-# blood pve
+# 0 = blood pve, 1 = frost pve, 2 = unholy pve, 3 = double aura blood pve, 4 = blood pvp, 5 = frost pvp, 6 = unholy pvp
 Playerbots.RandomClassSpecProb.6.0 = 25
 Playerbots.RandomClassSpecIndex.6.0 = 0
-# frost pve
 Playerbots.RandomClassSpecProb.6.1 = 34
 Playerbots.RandomClassSpecIndex.6.1 = 1
-# unholy pve
 Playerbots.RandomClassSpecProb.6.2 = 26
 Playerbots.RandomClassSpecIndex.6.2 = 2
-# double aura blood pve
 Playerbots.RandomClassSpecProb.6.3 = 0
 Playerbots.RandomClassSpecIndex.6.3 = 3
-# blood pvp
 Playerbots.RandomClassSpecProb.6.4 = 0
 Playerbots.RandomClassSpecIndex.6.4 = 4
-# frost pvp
 Playerbots.RandomClassSpecProb.6.5 = 6
 Playerbots.RandomClassSpecIndex.6.5 = 5
-# unholy pvp
 Playerbots.RandomClassSpecProb.6.6 = 9
 Playerbots.RandomClassSpecIndex.6.6 = 6
 
 #--- Shaman ---------------------------------------------------------------------------------------------------------
-# ele pve
+# 0 = ele pve, 1 = enh pve, 2 = resto pve, 3 = ele pvp, 4 = enh pvp, 5 = resto pvp
 Playerbots.RandomClassSpecProb.7.0 = 28
 Playerbots.RandomClassSpecIndex.7.0 = 0
-# enh pve
 Playerbots.RandomClassSpecProb.7.1 = 29
 Playerbots.RandomClassSpecIndex.7.1 = 1
-# resto pve
 Playerbots.RandomClassSpecProb.7.2 = 28
 Playerbots.RandomClassSpecIndex.7.2 = 2
-# ele pvp
 Playerbots.RandomClassSpecProb.7.3 = 5
 Playerbots.RandomClassSpecIndex.7.3 = 3
-# enh pvp
 Playerbots.RandomClassSpecProb.7.4 = 4
 Playerbots.RandomClassSpecIndex.7.4 = 4
-# resto pvp
 Playerbots.RandomClassSpecProb.7.5 = 6
 Playerbots.RandomClassSpecIndex.7.5 = 5
 
 #--- Mage -----------------------------------------------------------------------------------------------------------
-# arcane pve
+# 0 = arcane pve, 1 = fire pve, 2 = frost pve, 3 = frostfire pve, 4 = arcane pvp, 5 = fire pvp, 6 = frost pvp
 Playerbots.RandomClassSpecProb.8.0 = 26
 Playerbots.RandomClassSpecIndex.8.0 = 0
-# fire pve
 Playerbots.RandomClassSpecProb.8.1 = 25
 Playerbots.RandomClassSpecIndex.8.1 = 1
-# frost pve
 Playerbots.RandomClassSpecProb.8.2 = 34
 Playerbots.RandomClassSpecIndex.8.2 = 2
-# frostfire pve
 Playerbots.RandomClassSpecProb.8.3 = 0
 Playerbots.RandomClassSpecIndex.8.3 = 3
-# arcane pvp
 Playerbots.RandomClassSpecProb.8.4 = 3
 Playerbots.RandomClassSpecIndex.8.4 = 4
-# fire pvp
 Playerbots.RandomClassSpecProb.8.5 = 2
 Playerbots.RandomClassSpecIndex.8.5 = 5
-# frost pvp
 Playerbots.RandomClassSpecProb.8.6 = 10
 Playerbots.RandomClassSpecIndex.8.6 = 6
 
 #--- Warlock --------------------------------------------------------------------------------------------------------
-# affli pve
+# 0 = affli pve, 1 = demo pve, 2 = destro pve, 3 = affli pvp, 4 = demo pvp, 5 = destro pvp
 Playerbots.RandomClassSpecProb.9.0 = 28
 Playerbots.RandomClassSpecIndex.9.0 = 0
-# demo pve
 Playerbots.RandomClassSpecProb.9.1 = 29
 Playerbots.RandomClassSpecIndex.9.1 = 1
-# destro pve
 Playerbots.RandomClassSpecProb.9.2 = 28
 Playerbots.RandomClassSpecIndex.9.2 = 2
-# affli pvp
 Playerbots.RandomClassSpecProb.9.3 = 6
 Playerbots.RandomClassSpecIndex.9.3 = 3
-# demo pvp
 Playerbots.RandomClassSpecProb.9.4 = 3
 Playerbots.RandomClassSpecIndex.9.4 = 4
-# destro pvp
 Playerbots.RandomClassSpecProb.9.5 = 6
 Playerbots.RandomClassSpecIndex.9.5 = 5
 
 #--- Druid ----------------------------------------------------------------------------------------------------------
-# balance pve
+# 0 = balance pve, 1 = bear pve, 2 = resto pve, 3 = cat pve, 4 = balance pvp, 5 = cat pvp, 6 = resto pvp
 Playerbots.RandomClassSpecProb.11.0 = 17
 Playerbots.RandomClassSpecIndex.11.0 = 0
-# bear pve
 Playerbots.RandomClassSpecProb.11.1 = 21
 Playerbots.RandomClassSpecIndex.11.1 = 1
-# resto pve
 Playerbots.RandomClassSpecProb.11.2 = 30
 Playerbots.RandomClassSpecIndex.11.2 = 2
-# cat pve
 Playerbots.RandomClassSpecProb.11.3 = 17
 Playerbots.RandomClassSpecIndex.11.3 = 3
-# balance pvp
 Playerbots.RandomClassSpecProb.11.4 = 4
 Playerbots.RandomClassSpecIndex.11.4 = 4
-# cat pvp
 Playerbots.RandomClassSpecProb.11.5 = 5
 Playerbots.RandomClassSpecIndex.11.5 = 5
-# resto pvp
 Playerbots.RandomClassSpecProb.11.6 = 6
 Playerbots.RandomClassSpecIndex.11.6 = 6
 
@@ -2112,13 +1907,15 @@ Playerbots.RandomClassSpecIndex.11.6 = 6
 #####################################################################################################################
 # 29. THE BUILDS: TALENTS AND GLYPHS
 #
-#   PremadeSpecName.<class>.<number>         - the name of the build
-#   PremadeSpecGlyph.<class>.<number>        - the glyphs: major 1, minor 1, major 2, minor 2, minor 3, major 3
-#   PremadeSpecLink.<class>.<number>.<level> - the talents at this level, as in the address of the calculator:
-#                                              https://www.wowhead.com/wotlk/talent-calc
-# A class can have the builds 0 to 19.
-# [DANGER] With a wrong link the bots of that build have the wrong talents.
+# A class can have the builds 0 to 19. [DANGER] With a wrong link the bots of that build have the wrong talents.
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/Playerbot-Settings-Levels-and-Builds.md#29-the-builds
 #####################################################################################################################
+
+# PremadeSpecName       PremadeSpecName.<class>.<number>: the name of the build
+# PremadeSpecGlyph      PremadeSpecGlyph.<class>.<number>: the glyphs: major 1, minor 1, major 2, minor 2, minor 3,
+#                       major 3
+# PremadeSpecLink       PremadeSpecLink.<class>.<number>.<level>: the talents at this level, as in the address of the
+#                       calculator: https://www.wowhead.com/wotlk/talent-calc
 
 #--- Warrior --------------------------------------------------------------------------------------------------------
 Playerbots.PremadeSpecName.1.0 = arms pve
@@ -2463,16 +2260,15 @@ Playerbots.PremadeSpecLink.11.6.80 = 05320021--230033312031500531353013251
 ##
 ##   ENGINE - ONLY FOR DEVELOPERS AND ADVANCED USERS
 ##
-##   [DANGER] STOP. Do not change anything below this line, unless you really know what you are doing.
-##
-##   These numbers decide how a bot thinks, moves and fights. All bots were tested with them. A wrong number makes
-##   bots stand still, walk on without an end, or stop fighting. It can also make the server slow for all players.
+##   [DANGER] STOP. Do not change anything below this line, unless you really know what you are doing. These numbers
+##   decide how a bot thinks, moves and fights. A wrong one makes bots stand still or stop fighting, or the server slow
+##   for all players.
 ##
 ##   Is something wrong with your bots or your server? The answer is nearly never here. Look at SERVER first: the number
 ##   of bots (chapter 4) and the performance (chapter 3).
 ##
-##   Do you want to try something? Change one number at a time, on a test server, and write down the old one. When you
-##   are lost, delete the line from playerbots.conf: then the default counts again.
+##   Do you want to try something? Change one number at a time, on a test server. When you are lost, delete the line
+##   from playerbots.conf: then the default counts again.
 ##
 #####################################################################################################################
 #####################################################################################################################
@@ -2486,43 +2282,43 @@ Playerbots.PremadeSpecLink.11.6.80 = 05320021--230033312031500531353013251
 #####################################################################################################################
 # 30. DYNAMIC REACTION TIMES (ms)
 #
-# How long a bot waits before it thinks again. It is dynamic: a bot in a fight thinks often, a bot that nobody sees
-# thinks seldom. The first line that fits the bot counts. An action can need a longer wait: on a walk a bot thinks again
-# after at most 3 seconds. How many bots are active, and SmartScale: see 3.
+# How long a bot waits before it thinks again. The first line that fits the bot counts. How many bots are active, and
+# SmartScale: see 3. [DANGER] Lower = faster, but half the time is twice the work for the server. Below 100 bots do not
+# get better.
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/Playerbot-Settings-Engine.md#30-dynamic-reaction-times
 #####################################################################################################################
 
-# [DANGER] Lower = faster, but half the time is twice the work for the server. Below 100 bots do not get better.
-
-# Your own bots. All bots use it after a cast
+# ReactDelay                    Your own bots. All bots use it after a cast
+# ReactDelay.WhenBotInInstance  Random bots in a dungeon, raid, battleground or arena
+# ReactDelay.WhenBotInCombat    Random bots in a fight, anywhere else
+# ReactDelay.WhenBotActive      Random bots that are active and not in a fight
+# ReactDelay.WhenBotInactive    Random bots that are not active. They wake up at once when a player comes near or
+#                               something attacks them
 Playerbots.ReactDelay = 100
-# Random bots in a dungeon, raid, battleground or arena
 Playerbots.ReactDelay.WhenBotInInstance = 100
-# Random bots in a fight, anywhere else
 Playerbots.ReactDelay.WhenBotInCombat = 250
-# Random bots that are active and not in a fight
 Playerbots.ReactDelay.WhenBotActive = 1000
-# Random bots that are not active. They wake up at once when a player comes near or when something attacks them
 Playerbots.ReactDelay.WhenBotInactive = 3000
 
 
 #####################################################################################################################
 # 31. THE MANAGER OF THE RANDOM BOTS, AND OTHER WORK
+#
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/Playerbot-Settings-Engine.md#31-the-manager-of-the-random-bots
 #####################################################################################################################
 
 #--- The manager ----------------------------------------------------------------------------------------------------
-# The manager gives a new random bot its level, teleports bots and helps a dead bot. It looks at each bot every 1 to 25
-# minutes (5 times MaxRandomBotReviveTime in chapter 10), and only changes a bot that has nothing to do.
-# How often it runs, in seconds
-# [TOGETHER] RandomBotUpdateInterval, RandomBotsPerInterval and MaxRandomBotReviveTime decide how often a bot has its
-# turn.
-# [DANGER] With many bots and an interval of 1 second the memory of a server grew, and bots reacted late.
+# It gives a new random bot its level, teleports bots and helps a dead bot. [TOGETHER] These two and
+# MaxRandomBotReviveTime (10) decide how often a bot has its turn.
+# RandomBotUpdateInterval  How often it runs, in seconds. [DANGER] With many bots and 1 second the memory of a server
+#                          grew, and bots reacted late
+# RandomBotsPerInterval    How many bots it looks at each time, at most. 0 = no limit
 Playerbots.RandomBotUpdateInterval = 5
-# How many bots it looks at each time, at most. 0 = no limit
 Playerbots.RandomBotsPerInterval = 0
 
 #--- Search for an action -------------------------------------------------------------------------------------------
-# How long a bot looks for an action each time: this number times the length of its list of actions
-# [DANGER] With a low number bots stand still.
+# IterationsPerTick     How long a bot looks for an action each time: this number times the length of its list of
+#                       actions. [DANGER] With a low number bots stand still
 Playerbots.IterationsPerTick = 10
 
 
@@ -2531,8 +2327,7 @@ Playerbots.IterationsPerTick = 10
 #
 # [DANGER] Do not change these numbers, unless you are 100% sure what you do, and measure before and after. A higher
 # number does not make bots smarter, but it can stop the server for a moment. Restart the server after a change.
-# Everything about them, with the measured times:
-# https://github.com/hermensbas/mod-playerbots/blob/master/wiki/playerbots-travelnode-system.md#how-far-one-search-reaches
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/playerbots-travelnode-system.md#how-far-one-search-reaches
 #####################################################################################################################
 
 # MaxNodes              How many pieces of the walking map one search looks at. Not a distance. From 128 to 65535
@@ -2540,44 +2335,44 @@ Playerbots.IterationsPerTick = 10
 # MaxYards              The longest way that one search gives, in yards. From 296 to 1184
 # MaxSearches           How many searches in a row for one journey. From 1 to 200
 
-#--- A bot in the open world -----------------------------------------------------------------------------------------
+#--- A bot in the open world ----------------------------------------------------------------------------------------
 Playerbots.BotPathGenerator.Search.World.MaxNodes = 1024
 Playerbots.BotPathGenerator.Search.World.LastTryMaxNodes = 8192
 Playerbots.BotPathGenerator.Search.World.MaxYards = 592
 Playerbots.BotPathGenerator.Search.World.MaxSearches = 40
 
-#--- A bot in a dungeon ----------------------------------------------------------------------------------------------
+#--- A bot in a dungeon ---------------------------------------------------------------------------------------------
 Playerbots.BotPathGenerator.Search.Dungeon.MaxNodes = 3072
 Playerbots.BotPathGenerator.Search.Dungeon.LastTryMaxNodes = 8192
 Playerbots.BotPathGenerator.Search.Dungeon.MaxYards = 592
 Playerbots.BotPathGenerator.Search.Dungeon.MaxSearches = 40
 
-#--- A bot in a raid -------------------------------------------------------------------------------------------------
+#--- A bot in a raid ------------------------------------------------------------------------------------------------
 Playerbots.BotPathGenerator.Search.Raid.MaxNodes = 4096
 Playerbots.BotPathGenerator.Search.Raid.LastTryMaxNodes = 8192
 Playerbots.BotPathGenerator.Search.Raid.MaxYards = 592
 Playerbots.BotPathGenerator.Search.Raid.MaxSearches = 40
 
-#--- A bot in a battleground or an arena -----------------------------------------------------------------------------
+#--- A bot in a battleground or an arena ----------------------------------------------------------------------------
 Playerbots.BotPathGenerator.Search.Battleground.MaxNodes = 2048
 Playerbots.BotPathGenerator.Search.Battleground.MaxYards = 592
 Playerbots.BotPathGenerator.Search.Battleground.MaxSearches = 40
 
-#--- The links between the travel nodes, in dungeons, raids and battlegrounds, and where a bot has to swim -----------
+#--- The links between the travel nodes, in dungeons, raids and battlegrounds, and where a bot has to swim ----------
 # The server makes them one time, and then all bots follow them. After a change: ".playerbots travel generatenode" and a
-# restart
+# restart.
 Playerbots.BotPathGenerator.Search.TravelNode.MaxNodes = 1024
 Playerbots.BotPathGenerator.Search.TravelNode.MaxYards = 592
 Playerbots.BotPathGenerator.Search.TravelNode.MaxSearches = 40
 
-#--- The links between the travel nodes, on the four continents ------------------------------------------------------
-# [DANGER] DO NOT TOUCH. One wrong number changes the ways of ALL bots. The same: "generatenode" and a restart.
-# This search has no MaxNodes: it looks at the whole continent. The cheapest way wins, and a yard of road costs 1.
-# MaxDistance             How far apart two nodes may be for a link, in yards. In dungeons too. 0 = no limit
-# Price.Ground            Open ground. 2 = a way follows the road, as long as that is not twice as far. From 1 to 40
-# Price.RoadWithEnemies   A road with enemies beside it. From 1 to 40
-# Price.Enemies           Open ground within 20 yards of an enemy. From 1 to 40
-# Price.Water             Swimming. From 1 to 40
+#--- The links between the travel nodes, on the four continents -----------------------------------------------------
+# [DANGER] DO NOT TOUCH. One wrong number changes the ways of ALL bots. The same: "generatenode" and a restart. This
+# search has no MaxNodes: it looks at the whole continent. The cheapest way wins, and a yard of road costs 1.
+# MaxDistance            How far apart two nodes may be for a link, in yards. In dungeons too. 0 = no limit
+# Price.Ground           Open ground. 2 = a way follows the road, as long as that is not twice as far. From 1 to 40
+# Price.RoadWithEnemies  A road with enemies beside it. From 1 to 40
+# Price.Enemies          Open ground within 20 yards of an enemy. From 1 to 40
+# Price.Water            Swimming. From 1 to 40
 Playerbots.TravelNodePathGenerator.Search.MaxDistance = 2000
 Playerbots.TravelNodePathGenerator.Search.Price.Ground = 2
 Playerbots.TravelNodePathGenerator.Search.Price.RoadWithEnemies = 1.5
@@ -2593,49 +2388,41 @@ Playerbots.TravelNodePathGenerator.Search.Price.Water = 12
 #####################################################################################################################
 # 33. WAITS: HOW LONG A BOT WAITS (ms)
 #
-# [DANGER] How bots behave, not for performance. With a wrong number bots stop fighting, looting or walking. Leave these
-# alone when you do not know exactly what they do.
+# [DANGER] How bots behave, not for performance. With a wrong number bots stop fighting, looting or walking.
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/Playerbot-Settings-Engine.md#33-waits
 #####################################################################################################################
 
-# How long a bot waits after it used an item or threw out its fishing line. A paused bot adds it to its pause
+#--- Waits ----------------------------------------------------------------------------------------------------------
+# GlobalCooldown        After it used an item or threw out its fishing line
+# MaxWaitForMove        The longest wait for the end of a walk before the bot thinks again. Also the extra time for each
+#                       journey
+# ExpireActionTime      An action that did not begin within this time is dropped. 0 = never, then a bot follows old
+#                       plans
+# DispelAuraDuration    A bot does not remove a bad effect that ends by itself within this time
+# RepeatDelay           The time until a bot tells you the same thing again, and between two chances for an emote and
+#                       the like
+# ErrorDelay            The time between two messages with errors for you. Below 1000 there is no wait
+# SitDelay              After this time without a move a bot sits down
+# LootDelay             Before it takes the next loot
+# ReturnDelay           After this time a bot that left its place goes back to it. Below 2000 it counts as 2000
 Playerbots.GlobalCooldown = 500
-
-# The longest wait for the end of a walk before the bot thinks again. It is also the extra time for each journey
 Playerbots.MaxWaitForMove = 5000
-
-# An action that a bot planned and did not begin within this time is dropped. 0 = never, then a bot follows old plans
 Playerbots.ExpireActionTime = 5000
-
-# A bot does not remove a bad effect that ends by itself within this time
 Playerbots.DispelAuraDuration = 700
-
-# The time until a bot tells you the same thing again. It is also the time between two chances for everything that bots
-# do now and then, such as an emote
 Playerbots.RepeatDelay = 3000
-
-# The time between two messages with errors for you. Only whole seconds count: below 1000 there is no wait
 Playerbots.ErrorDelay = 100
-
-
-# After this time without a move a bot sits down
 Playerbots.SitDelay = 10000
-
-# How long a bot waits before it takes the next loot
 Playerbots.LootDelay = 1000
-
-# After this time a bot that left its place goes back to it, and looks for a new place to run to. Below 2000 it counts
-# as 2000
 Playerbots.ReturnDelay = 2000
 
-
 #--- At a flight master your bots leave one after another -----------------------------------------------------------
-# The first bot leaves after at least this time
+# DelayMinMs            The first bot leaves after at least this time
+# DelayMaxMs            The last bot leaves after at most this time
+# GapMs                 The time between two bots
+# GapJitterMs           A small random part of that time
 Playerbots.BotTaxi.DelayMinMs = 350
-# The last bot leaves after at most this time
 Playerbots.BotTaxi.DelayMaxMs = 5000
-# The time between two bots
 Playerbots.BotTaxi.GapMs = 200
-# A small random part of that time
 Playerbots.BotTaxi.GapJitterMs = 100
 
 
@@ -2643,53 +2430,52 @@ Playerbots.BotTaxi.GapJitterMs = 100
 # 34. DISTANCES AND MOVING (yards)
 #
 # From how far a bot casts, shoots, heals and hits is no setting: that comes from the game, with the talents of the bot.
-# For one bot you can make it shorter: "range spell 25" or "range heal 25".
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/Playerbot-Settings-Engine.md#34-distances-and-moving
 #####################################################################################################################
 
 #--- What a bot sees ------------------------------------------------------------------------------------------------
-# How far a bot sees: enemies, group members, the player that it follows. After the command "guard" also how far from
-# its place an enemy may be when the bot picks a new one. For one bot: "range guard 30"
+# SightDistance              How far a bot sees: enemies, group members, the player that it follows
+# EnemyPlayerSearchDistance  How far it looks for enemy players
+# RpgTargetSearchDistance    How far a random bot looks for NPCs and objects. The work grows with the square of it
+# WhisperDistance            How far away a random bot still whispers to a player who is not in its group. 0 = no limit
 Playerbots.SightDistance = 75.0
-# How far a bot looks for enemy players
 Playerbots.EnemyPlayerSearchDistance = 75.0
-# How far a random bot looks for NPCs and objects to do something with. The work grows with the square of it
 Playerbots.RpgTargetSearchDistance = 150.0
-# How far away a random bot still whispers to a player who is not in its group. 0 = no limit
 Playerbots.WhisperDistance = 6000.0
 
 #--- How far a bot goes for an enemy --------------------------------------------------------------------------------
-# From the place where it stands, or from the player that it follows. 0 = no limit
+# WanderMaxDistance     From the place where it stands, or from the player that it follows. 0 = no limit
+# ProximityDistance     From the player that it follows, with the strategy "grind"
+# AggroDistance         How near an enemy must be before a bot with the strategy "aggressive" attacks it
 Playerbots.WanderMaxDistance = 50.0
-# From the player that it follows, with the strategy "grind"
 Playerbots.ProximityDistance = 20.0
-# How near an enemy must be before a bot with the strategy "aggressive" attacks it. A tank also counts others this near
-# to its target
 Playerbots.AggroDistance = 22
 
 #--- How far a bot goes for loot, herbs and ore ---------------------------------------------------------------------
-# Loot, when the bot is alone or leads the group
+# LootDistance                             When the bot is alone or leads the group
+# GroupMemberLootDistance                  In a group: how far from its leader
+# GroupMemberLootDistanceWithActiveMaster  In a group that you lead: how far from you
 Playerbots.LootDistance = 25.0
-# Loot in a group: how far from its leader, and how far from you when you lead it. For one bot: "range loot 40"
 Playerbots.GroupMemberLootDistance = 15.0
 Playerbots.GroupMemberLootDistanceWithActiveMaster = 10.0
 
 #--- In a fight -----------------------------------------------------------------------------------------------------
-# How far a bot runs from an enemy that is too near, or out of an area spell
+# FleeDistance          How far a bot runs from an enemy that is too near, or out of an area spell
 Playerbots.FleeDistance = 8.0
 
 #--- With you -------------------------------------------------------------------------------------------------------
-# With "wander": a bot comes after you when it is farther than this from its place, and how far it may go to an NPC
-# around you is WanderMaxDistance above
+# WanderMinDistance     With "wander": a bot comes after you when it is farther than this from its place
+# FollowDistance        How near a bot follows you
+# RaidFollowDistance    The same in a raid
+# DefaultFormation      How bots stand around you: chaos, near, queue, circle, line, shield, arrow, melee or far
+# EatDrinkMinDistance   A bot does not sit down to eat while you walk and are farther away than this, plus the distance
+#                       above
+# WalkDistance          A bot this near to you walks when you walk. 0 = bots always run
 Playerbots.WanderMinDistance = 5.0
-# How near a bot follows you
 Playerbots.FollowDistance = 1.5
-# The same in a raid. For one bot: "range follow 3" or "range followraid 8"
 Playerbots.RaidFollowDistance = 5.0
-# How bots stand around you until you say something else: chaos, near, queue, circle, line, shield, arrow, melee or far
 Playerbots.DefaultFormation = "chaos"
-# A bot does not sit down to eat or drink while you walk and are farther away than this, plus the distance above
 Playerbots.EatDrinkMinDistance = 5.0
-# A bot this near to you walks when you walk. 0 = bots always run
 Playerbots.WalkDistance = 5.0
 
 
@@ -2700,68 +2486,67 @@ Playerbots.WalkDistance = 5.0
 
 #####################################################################################################################
 # 35. HEALTH, MANA, AREA SPELLS AND BUFFS
+#
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/Playerbot-Settings-Engine.md#35-health-mana-area-spells-and-buffs
 #####################################################################################################################
 
 #--- What counts as low (percent) -----------------------------------------------------------------------------------
-# These numbers decide when a bot heals, takes a potion, eats, drinks or runs away. Each text says what a bot does below
-# the number. With Cheat.Food = 0 (chapter 14) a bot drinks below MediumMana, and can wait with food until LowHealth.
-# Critical health: a healthstone or a healing potion, and the strongest spells, such as Lay on Hands and Ice Block. A
-# random bot without a group runs away from creatures, when its mana is below LowMana too or it has no mana at all
+# What a bot does below each number. All examples are in the wiki.
+# CriticalHealth        A healing potion, and the strongest spells. A random bot without a group runs away from
+#                       creatures
+# LowHealth             Heals, a bandage, and spells that keep it alive
+# MediumHealth          Heals. Outside of a fight a bot eats
+# AlmostFullHealth      Small heals. Above this a healer starts no heal
+# LowMana               Spells that bring mana back. A bot without a group takes a mana potion
+# MediumMana            A bot in a group takes a mana potion. More spells for mana
+# HighMana              The cheap ways to get mana. Outside of a fight a bot drinks
 Playerbots.CriticalHealth = 25
-# Low health: heals, a bandage when nothing hits the bot, and spells that keep it alive, such as Evasion and Deterrence
 Playerbots.LowHealth = 45
-# Medium health: heals. Outside of a fight a bot eats
 Playerbots.MediumHealth = 65
-# Almost full health: small heals, such as Renew. Above this a healer starts no heal, and a ready check is good
 Playerbots.AlmostFullHealth = 85
-# Low mana: spells that bring mana back, such as Evocation and Life Tap. A bot without a group takes a mana potion
 Playerbots.LowMana = 15
-# Medium mana: a bot in a group takes a mana potion. More spells for mana, such as Innervate and Mana Tide Totem
 Playerbots.MediumMana = 40
-# High mana: the cheap ways to get mana, such as a mana gem and Divine Plea. Outside of a fight a bot drinks
 Playerbots.HighMana = 65
 
 #--- Healers --------------------------------------------------------------------------------------------------------
-# 1 = healers save mana when they have little of it
+# AutoSaveMana             1 = healers save mana when they have little of it
+# SaveManaThreshold        That limit, in percent of their mana
+# HealerDPSMapRestriction  1 = healers do no damage on the maps below
+# RestrictedHealerDPSMaps  Those maps: all dungeons and raids
 Playerbots.AutoSaveMana = 1
-# That limit, in percent of their mana
 Playerbots.SaveManaThreshold = 60
-# 1 = healers do no damage on the maps below
 Playerbots.HealerDPSMapRestriction = 1
-# Those maps: all dungeons and raids
 Playerbots.RestrictedHealerDPSMaps = "33,34,36,43,47,48,70,90,109,129,209,229,230,329,349,389,429,1001,1004,1007,269,540,542,543,545,546,547,552,553,554,555,556,557,558,560,585,574,575,576,578,595,599,600,601,602,604,608,619,632,650,658,668,409,469,509,531,532,534,544,548,550,564,565,580,249,533,603,615,616,624,631,649,724"
 
 #--- Area spells ----------------------------------------------------------------------------------------------------
-# 1 = bots leave dangerous area spells
+# AutoAvoidAoe            1 = bots leave dangerous area spells
+# MaxAoeAvoidRadius       Up to this radius in yards. A larger one they cannot leave in time
+# AoeAvoidSpellWhitelist  Spells that bots do not leave (ids of the spells)
+# AvoidRingSpells         1 = in dungeons and raids, healers and ranged bots step away from an enemy that casts
+#                         something like Fire Nova. 0 = they stay and heal
+# TellWhenAvoidAoe        1 = bots tell which spell they leave. A test
 Playerbots.AutoAvoidAoe = 1
-# Up to this radius in yards. A larger one they cannot leave in time
 Playerbots.MaxAoeAvoidRadius = 15.0
-# Spells that bots do not leave (ids of the spells)
 Playerbots.AoeAvoidSpellWhitelist = 50759,57491,13810,29946
-# 1 = in dungeons and raids, healers and bots that fight from afar also step away from an enemy that casts a spell on
-# everybody around it, such as Fire Nova. Only when the spell takes a good part of their health and they can get out in
-# time. In a dungeon or raid with rules of its own, those decide what to do at a boss. 0 = they stay and heal
 Playerbots.AvoidRingSpells = 1
-# 1 = bots tell which spell they leave. A test
 Playerbots.TellWhenAvoidAoe = 0
 
 #--- Buffs ----------------------------------------------------------------------------------------------------------
-# The blessings for a whole group, which cost items: 0 = never, 1 = in raids, 2 = in all groups
+# AutoGreaterBlessings               The blessings for a whole group, which cost items: 0 = never, 1 = in raids, 2 = in
+#                                    all groups
+# AutoPartyBuffs                     The other buffs for a whole group: the same
+# BlessingRefreshThresholdSeconds    A paladin gives a blessing again when it has less than this many seconds left
+# TellWhenMissingBuffReagents        1 = a bot tells the group when it has no items for such a buff
+# MissingBuffReagentMessageCooldown  At most once in this many seconds
+# ForceRebuff.OnReadyCheck           1 = bots renew their buffs at a ready check. The command "rebuff" does the same at
+#                                    any time
+# ForceRebuff.MarginSecs             A buff is renewed when it lost more than this many seconds
 Playerbots.AutoGreaterBlessings = 2
-# The other buffs for a whole group: the same
 Playerbots.AutoPartyBuffs = 2
-
-# A paladin gives a blessing again when it has less than this many seconds left
 Playerbots.BlessingRefreshThresholdSeconds = 60
-
-# 1 = a bot tells the group when it has no items for such a buff
 Playerbots.TellWhenMissingBuffReagents = 1
-# At most once in this many seconds
 Playerbots.MissingBuffReagentMessageCooldown = 300
-
-# 1 = bots renew their buffs at a ready check, and are ready after that. The command "rebuff" does the same at any time
 Playerbots.ForceRebuff.OnReadyCheck = 0
-# A buff is renewed when it lost more than this many seconds
 Playerbots.ForceRebuff.MarginSecs = 60
 
 
@@ -2769,20 +2554,19 @@ Playerbots.ForceRebuff.MarginSecs = 60
 # 36. EXTRA STRATEGIES
 #
 # For example "+threat,-potions". They come after the strategies of the class. Altbots: see 13.
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/Playerbot-Strategies.md
 #####################################################################################################################
 
-# Extra strategies for random bots in a fight
+# RandomBotCombatStrategies     For random bots in a fight
+# RandomBotNonCombatStrategies  For random bots outside of a fight
+# RandomBotReactStrategies      For fast reactions of random bots
+# ReactStrategies               For fast reactions of altbots, addclass bots and your own character. "-chat" = commands
+#                               wait for the next action
+# ApplyInstanceStrategies       1 = bots use the strategies for a dungeon or raid when they go in
 Playerbots.RandomBotCombatStrategies = ""
-# Extra strategies for random bots outside of a fight
 Playerbots.RandomBotNonCombatStrategies = ""
-
-# Extra strategies for fast reactions: altbots, addclass bots and your own character. "-chat" = commands wait for the
-# next action
-Playerbots.ReactStrategies = ""
-# The same for random bots
 Playerbots.RandomBotReactStrategies = ""
-
-# 1 = bots use the strategies for a dungeon or raid when they go in
+Playerbots.ReactStrategies = ""
 Playerbots.ApplyInstanceStrategies = 1
 
 
@@ -2793,31 +2577,27 @@ Playerbots.ApplyInstanceStrategies = 1
 
 #####################################################################################################################
 # 37. LOGS AND TESTS
+#
+# More: https://github.com/hermensbas/mod-playerbots/blob/master/wiki/advanced-measure-and-debug.md
 #####################################################################################################################
 
 #--- Logs -----------------------------------------------------------------------------------------------------------
-# Extra log files, for example travelNodes.csv,travelPaths.csv,TravelNodeStore.h,bot_movement.csv,bot_location.csv
+# AllowedLogFiles            Extra log files, for example
+#                            travelNodes.csv,travelPaths.csv,TravelNodeStore.h,bot_movement.csv,bot_location.csv
+# CollectDetailedQuestStats  1 = count what happens with each quest: ".playerbots rndbot queststats" and "questdump"
+# LogInGroupOnly             1 = with "Logger.playerbots=6" the log shows the decisions of bots in the group of a
+#                            player. 0 = of all bots. [DANGER] With many bots the log gets very large then
+# LogValuesPerTick           1 = the log also shows everything that a bot knows, each time it thinks. [DANGER] Very slow
 Playerbots.AllowedLogFiles = ""
-
-# 1 = count what happens with each quest: ".playerbots rndbot queststats", and ".playerbots rndbot questdump" for a file
 Playerbots.CollectDetailedQuestStats = 0
-
-# 1 = the log only shows the decisions of bots in the group of a player. 0 = of all bots
-# The decisions are in the log with "Logger.playerbots=6" in worldserver.conf.
-# [DANGER] With 0 and many bots the log gets very large.
 Playerbots.LogInGroupOnly = 1
-
-# 1 = the log also shows everything that a bot knows, each time it thinks
-# [DANGER] Very slow. Only with a few bots.
 Playerbots.LogValuesPerTick = 0
 
 #--- Tests ----------------------------------------------------------------------------------------------------------
-# How often bots do things by chance, such as an emote: 2 = twice as often
+# RandomChangeMultiplier  How often bots do things by chance, such as an emote: 2 = twice as often
+# PerfMonEnabled          1 = measure from the start how much time each action needs. ".playerbots pmon toggle" does it
+#                         while the server runs
+# PetChatCommandDebug     1 = a bot says which command it gave to its pet
 Playerbots.RandomChangeMultiplier = 1
-
-# 1 = measure from the start how much time the server needs for each action. ".playerbots pmon toggle" does it while the
-# server runs
 Playerbots.PerfMonEnabled = 0
-
-# 1 = a bot says which command it gave to its pet
 Playerbots.PetChatCommandDebug = 0

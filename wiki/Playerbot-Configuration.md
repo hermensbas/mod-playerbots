@@ -1,6 +1,6 @@
 # Settings of the bots
 
-All settings are in one file, with an explanation above each one:
+All settings are in one file. Each block there first says what its settings do, and then has the settings:
 
 | System | File |
 |---|---|
@@ -13,13 +13,13 @@ After a change: type `.playerbots rndbot reload` in the game. Some settings need
 
 ## The five parts
 
-| Part | Chapters | What is in it |
-|---|---|---|
-| **SERVER** | 1 to 21 | Number of bots, speed, what they do, chat, your own bots, equipment |
-| **LEVEL BRACKETS** | 22, 23 | Balance: how many bots of each level, and the levels of each zone |
-| **AUCTION HOUSE** | 24 to 27 | [What bots sell and buy](playerbots-ah-config.md) |
-| **BOT SPECS AND TALENTS** | 28, 29 | Which builds bots have, and how often |
-| **ENGINE** | 30 to 37 | How a bot thinks, moves and fights. **Only for developers.** One wrong number, and bots stand still |
+| Part | Chapters | What is in it | In detail |
+|---|---|---|---|
+| **SERVER** | 1 to 21 | Number of bots, speed, what they do, chat, your own bots, equipment | [Server](Playerbot-Settings-Server.md) |
+| **LEVEL BRACKETS** | 22, 23 | Balance: how many bots of each level, and the levels of each zone | [Levels](Playerbot-Settings-Levels-and-Builds.md) |
+| **AUCTION HOUSE** | 24 to 27 | What bots sell and buy | [Auction house](playerbots-ah-config.md) |
+| **BOT SPECS AND TALENTS** | 28, 29 | Which builds bots have, and how often | [Builds](Playerbot-Settings-Levels-and-Builds.md#28-how-often-each-build) |
+| **ENGINE** | 30 to 37 | How a bot thinks, moves and fights. **Only for developers.** One wrong number, and bots stand still | [Engine](Playerbot-Settings-Engine.md) |
 
 A text goes between `""`, a number does not: `Playerbots.RandomBotAccount.Prefix = "rndbot"`, `Playerbots.MinRandomBots = 500`.
 

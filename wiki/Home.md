@@ -56,6 +56,7 @@ flowchart LR
 | Page | |
 |---|---|
 | [Settings](Playerbot-Configuration.md) | "I want ..." and the setting for it |
+| The settings in detail | [Server](Playerbot-Settings-Server.md) · [levels and builds](Playerbot-Settings-Levels-and-Builds.md) · [auction house](playerbots-ah-config.md) · [engine](Playerbot-Settings-Engine.md) |
 | [The settings of the core for speed](core-performance-config.md) | Threads, memory, network and database in `worldserver.conf`: what they do, and when it helps to change them |
 | [Something does not work](Troubleshooting.md) | What you see, why, and what to do |
 | [Queries](Playerbot-Queries.md) | For the database |

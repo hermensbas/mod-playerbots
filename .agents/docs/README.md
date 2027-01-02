@@ -67,6 +67,9 @@ the wiki, or a commit.
   week. That belongs in the commit message. A number has the conditions of its test, not the day.
 - Each fact stands in one of them, and the other one links to it.
 - Behaviour or a setting changed? Look at both, in the same change.
+- **`conf/playerbots.conf.dist` is short.** A block has its title, then one line for each setting that says what it does, and then
+  the settings together. Reasons, examples and numbers go in the page of the wiki that is named below the title of the chapter.
+  A warning (`[DANGER]`, `[TOGETHER]`) stays in the file.
 
 ## Placing new guidance
 

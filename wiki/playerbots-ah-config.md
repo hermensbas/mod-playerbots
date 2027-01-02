@@ -15,11 +15,23 @@ The random bots fill the auction house, and buy from you. It works out of the bo
 | **Which items** | Only what somebody can really get: loot, professions, quests. Not what a vendor always has |
 | **When** | An empty auction house is full in a few minutes. After that it fills up every 15 minutes |
 | **Prices** | By level, quality and how rarely an item drops. The demand changes every 5 days. Never below what a vendor pays |
-| **Bots buy from you** | When your price is fair, after 10 minutes to 2 hours. Too expensive? A bot may write you a letter with the price it would pay |
+| **Bots buy from you** | When your price is fair, after 10 minutes to 2 hours. Too expensive? A bot may write you a letter with the price it would pay: one for each item, and not more often than `AH.ItemBuyMaxInterval` |
+| **The gold of a sale** | Goes to the bot by mail |
+| **What bots find themselves** | They sell it for the same prices, also with `AH.Enabled = 0`. They need the deposit for it, so not with `Rate.Auction.Deposit = 0` in `worldserver.conf`. It goes to the auction house or to a vendor: where it brings more |
+
+### How a price is made
+
+```text
+price of a vendor  ──>  x item level, quality, how rarely it drops  ──>  x demand, 1 to 5, new every 5 days  ──>  x your multipliers
+```
+
+- **Never below** what a vendor pays, or what the materials cost in the auction house today.
+- **Cloth, leather, ore, herbs, meat and elementals** have their own prices, by item level.
+- **Expensive items** come in smaller stacks: above `AH.StackReducePrice`.
 
 ## Where the settings are
 
-In `playerbots.conf`, in the part **AUCTION HOUSE**.
+In `playerbots.conf`, in the part **AUCTION HOUSE**, chapters 24 to 27. Each setting is explained there in one line. The other parts in detail: [server](Playerbot-Settings-Server.md) · [levels and builds](Playerbot-Settings-Levels-and-Builds.md) · [engine](Playerbot-Settings-Engine.md)
 
 ## The settings that most people want
 
@@ -54,9 +66,13 @@ Playerbots.AH.PriceMultiplier.Sell.trade.mining = 2.0
 | `MaxAuctionCount` | How many auctions at the same time |
 | `MaxItemTypeCount` | How many of them with the same item |
 | `PriceMultiplier.Sell` | The prices of the bots |
-| `PriceMultiplier.Buy` | What bots pay to you |
+| `PriceMultiplier.Buy` | What bots pay to you. Never more than what they ask |
+| `BuyOnlyRare` | Bots buy only blue and epic items of this kind from you |
 | `equip`, `recipe`, `trade.mining` ... | The kind of item |
 | `white`, `green`, `blue`, `epic` | The quality. Without it the line counts for all four |
+| `trade.<skill>`, `trade.<skill>.craft` | What the skill gathers or uses, and what it makes for other skills, such as cut gems |
+
+**Which line counts?** The one with the quality goes first, then the one of the category (`trade.mining`), then the one of the group (`trade`).
 
 ## Commands
 

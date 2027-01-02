@@ -394,7 +394,7 @@ The first install fills `worldserver.conf` with our values: PvP, 1 gold for a ne
 nano ~/azerothcore/env/dist/etc/modules/playerbots.conf
 ```
 
-Search with `Ctrl+W`. Every setting has an explanation above it. These change the most:
+Search with `Ctrl+W`. Above each group of settings stands what they do. These change the most:
 
 | Setting | Default | What it does |
 |---|---|---|
