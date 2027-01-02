@@ -5,6 +5,7 @@
  */
 
 #include "NewRpgGoOutdoorPvp.h"
+#include "BotMovementFlags.h"
 #include "OutdoorPvP.h"
 #include "OutdoorPvPMgr.h"
 
@@ -15,7 +16,7 @@ bool NewRpgGoOutdoorPvpAction::Execute(Event)
         botAI->rpgInfo.ChangeToIdle();
         return false;
     }
-    if (IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL) || !bot->IsOutdoorPvPActive())
+    if (IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL))
     {
         return false;
     }
@@ -92,12 +93,18 @@ bool NewRpgGoOutdoorPvpAction::Execute(Event)
     }
 
     float radius = objectiveGO->GetGOInfo()->capturePoint.radius / 2.0f;
-    if (!objectiveGO->IsWithinDistInMap(bot, radius))
+    if (!objectiveGO->IsWithinDistInMap(bot, radius) || botAI->IsAirborne(BotMovementFlags::LANDED_HEIGHT))
     {
         return MoveFarTo(WorldPosition(objectiveGO));
     }
 
     botAI->rpgInfo.EndTravel();
+    // Only here, and not on the way: nobody counts for the place in the air, or in stealth.
+    if (!bot->IsOutdoorPvPActive())
+    {
+        return bot->HasUnitMovementFlag(MOVEMENTFLAG_FLYING) && botAI->LandMount();
+    }
+
     return PatrolCapturePoint(objectiveGO, radius);
 }
 
