@@ -64,9 +64,6 @@ a bot wants to go somewhere
 
 A flight with a flight master, a ship, a lift and a portal are not here: those are links between travel nodes.
 
-`src/bot/navigation/oldbotgenerator/`: `OldBotPathGenerator`, the search of the bots as it was before
-([chapter 7](#7-the-old-and-the-new-botpathgenerator)). Nothing uses it. It goes out when the new one is proven.
-
 `src/bot/navigation/travelnode/`: the travel nodes, and the paths (links) between them.
 
 | File | What it does |
@@ -354,7 +351,8 @@ yards now: see the next chapter.
 ## 7. The old and the new BotPathGenerator
 
 The search of the live bots has changed too. The order of importance was: bots arrive, then speed, then walking like a
-human. What is new:
+human. The old one is gone. Do you want to compare again? It is in the version `v1.28.0`, in the folder
+`oldbotgenerator`. What is new:
 
 - **A bot takes its next goal 40 yards ahead,** and not 150. It thinks again after 20 yards at the latest, so most of
   the long search was for nothing. And it stays nearer to the way that it planned. It still searches each step itself,

@@ -101,9 +101,6 @@ long,NewRpgGoCity.cpp,NewRpgGoCityAction::Execute,152
 long,NewRpgGuild.cpp,NewRpgStatusUpdateAction::GoForGuildOrder,149
 long,NewRpgHelpers.cpp,CleanQuestLog,155
 long,NewRpgInfo.cpp,NewRpgInfo::ToString,130
-long,OldBotPathGenerator.cpp,OldBotPathGenerator::BuildPointPath,128
-long,OldBotPathGenerator.cpp,OldBotPathGenerator::BuildPolyPath,350
-long,OldBotPathGenerator.cpp,OldBotPathGenerator::FindSmoothPath,190
 long,OutfitAction.cpp,OutfitAction::Execute,124
 long,PaladinBlessingAction.cpp,PaladinBlessingPlanner::PlanClass,127
 long,PaladinBlessingPlan.h,AssignClassGreaters,161
@@ -232,7 +229,6 @@ pointer cast,ItemUsageValue.cpp,,1
 pointer cast,MailAction.cpp,,1
 pointer cast,MovementActions.cpp,,2
 pointer cast,NearestNonBotPlayersValue.cpp,,3
-pointer cast,OldBotPathGenerator.cpp,,6
 pointer cast,PartyMemberToHeal.cpp,,2
 pointer cast,PlayerbotAI.cpp,,15
 pointer cast,PlayerbotFactory.cpp,,3
