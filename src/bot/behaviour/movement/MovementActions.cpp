@@ -1473,7 +1473,7 @@ bool FleeFromEnemiesAction::IsNextToTank() const
 }
 
 // cmangos MovementAction::Flee, the part for a bot without a group.
-bool FleeFromEnemiesAction::Execute(Event /*event*/)
+bool FleeFromEnemiesAction::Execute(Event event)
 {
     Unit* target = AI_VALUE(Unit*, "current target");
     if (!target || !IsMovingAllowed())
@@ -1525,8 +1525,18 @@ bool FleeFromEnemiesAction::Execute(Event /*event*/)
     }
 
     sBotEventCounter.Add(bot, BotEvent::RAN_AWAY);
-    LOG_DEBUG("playerbots", "[Flee] {} (level {}, {:.0f}% health) runs away from {} attackers", bot->GetName(),
-              bot->GetLevel(), bot->GetHealthPct(), AI_VALUE(GuidVector, "attackers").size());
+    std::string enemies;
+    for (ObjectGuid const guid : AI_VALUE(GuidVector, "attackers"))
+    {
+        if (Unit const* enemy = botAI->GetUnit(guid))
+        {
+            enemies += Acore::StringFormat(" {} (level {}, {:.0f}%)", enemy->GetName(), enemy->GetLevel(),
+                                           enemy->GetHealthPct());
+        }
+    }
+
+    LOG_DEBUG("playerbots", "[Flee] {} (level {}, {:.0f}% health) runs away, {}:{}", bot->GetName(), bot->GetLevel(),
+              bot->GetHealthPct(), event.GetSource(), enemies);
     lastMove.lastFlee = now;
     lastMove.lastFleeTo =
         WorldPosition(bot->GetMapId(), lastMove.lastMoveToX, lastMove.lastMoveToY, lastMove.lastMoveToZ);
