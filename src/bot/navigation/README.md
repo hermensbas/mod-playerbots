@@ -290,7 +290,9 @@ project: change both together.
   whether it would have arrived.
 - **Six of ten journeys are short,** and they lift the number for all. So look at the long ones too.
 - **Measured** on 2027-01-01: 1,500 free bots for 46 minutes on a test server without players, with self-made walking
-  maps. All bots were active. With 10%, the default, it was not tested.
+  maps. All bots were active. With 50%, the default, it was not tested. Since then our core
+  [does less for bots](../../../wiki/performance_analyzed.md#paused-bots-cost-nearly-nothing).
+  The arrivals were not measured again after that.
 - **More time helped too.** With the same links, but without more time for a way over nodes, about 88% of the journeys
   over nodes arrived.
 
@@ -311,13 +313,15 @@ of the real way. Three test servers at the same time for 47 minutes, the same 1,
 
 **So the two belong together.** The new links bring the arrivals and the roads, and the new search brings the speed. The
 new search with the old links does not let more bots arrive (-0.6 points, +-0.8: no difference shown). The server was
-only faster in this test, where all bots travel all the time. In free play one update took 46 to 48 ms, before and now.
+only faster in this test, where all bots travel all the time. In free play one update took 46 to 48 ms with each
+version. These times are from before our core
+[did less for bots](../../../wiki/performance_analyzed.md#paused-bots-cost-nearly-nothing).
 
 **Old links against new links,** with the version before. Two other tests, each on two test servers at the same time:
 one with the old and one with the new links. **The conditions, because they matter:**
 
 - **All bots were active,** 1,500 on each server, without players, flights or rides with a flight master. With
-  10%, the default, it was not tested.
+  50%, the default, it was not tested.
 - The same bot walked the same journey on both servers, with a strict time limit, and was sent again when it gave up. So
   the numbers show which links are better, and **not** how many bots arrive on a normal server.
 - **`+-` is the margin of 95%.** A difference that is smaller than its margin can be chance: "no difference shown".
@@ -403,7 +407,9 @@ wants:
 - **Most of the +4.9 points comes from more time** for a way over nodes, and not from the links or the search. In an
   earlier test with only that difference it was about 4 points.
 - **The server is not faster or slower in free play:** 46 to 48 ms for one update with each of the three. The new search
-  only saves time when many bots travel at once, as in the test before.
+  only saves time when many bots travel at once, as in the test before. Since then our core
+  [does less for bots](../../../wiki/performance_analyzed.md#paused-bots-cost-nearly-nothing),
+  so an update takes less time now.
 
 **Short ways, calculated on the walking maps,** 6 to 60 yards long, without creatures and doors. Old and new found the
 same ways, on self-made maps:
