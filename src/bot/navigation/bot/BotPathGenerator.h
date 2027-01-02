@@ -62,7 +62,7 @@ public:
     /// The largest search, and less cost for the ground near creatures. For a bot that would give up its trip
     /// otherwise: it takes many times as long.
     void SetLastTry();
-    /// The search for the links of the travel nodes, with its own size (PathSearch.TravelNode.MaxNodes).
+    /// The search for the links of the travel nodes, with its own size (BotPathGenerator.Search.TravelNode.MaxNodes).
     void SetTravelNodeGeneration();
     /// For the plan of a journey: it goes far, so the search goes more straight to the goal.
     void SetPlan(bool isPlan) { _isPlan = isPlan; }
@@ -135,8 +135,8 @@ public:
 
 private:
     // The core stops a path at 74 polys and 74 points (296 yards). A bot travels far, so it gets twice the points,
-    // as in cmangos (Playerbots.PathSearch.Bot.MaxYards). The poly search takes half of this number: a longer poly
-    // path needs more points than there are.
+    // as in cmangos (Playerbots.BotPathGenerator.Search.World.MaxYards). The poly search takes half of this number: a
+    // longer poly path needs more points than there are.
     uint32 _maxPoints;
 
     std::vector<dtPolyRef> _pathPolyRefs;  // detour polygon references, _maxPoints * _pathScale

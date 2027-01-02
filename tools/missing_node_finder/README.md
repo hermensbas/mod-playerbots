@@ -36,7 +36,7 @@ python3 find_nodes.py /path/to/logs/Playerbots.log \
 
 | Option | Default | |
 |---|---|---|
-| `--size` | 1024 | The search size of the bots. `Playerbots.PathSearch.Bot.MaxNodes` in `playerbots.conf` |
+| `--size` | 1024 | The search size of the bots. `Playerbots.BotPathGenerator.Search.World.MaxNodes` in `playerbots.conf` |
 | `--top` | 40 | How many places, the worst ones first |
 | `--jobs` | 4 | How many searches at the same time |
 | `--navq` | `./navq` | The program that `build.sh` made |

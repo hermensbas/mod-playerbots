@@ -1527,7 +1527,7 @@ bool NewRpgBaseAction::FindWayWithLastTry()
     }
 
     info.hadLastTry = true;
-    if (!sPlayerbotAIConfig.PathSearchLastTryMaxNodes)
+    if (!sPlayerbotAIConfig.GetPathSearch(bot->GetMapId()).LastTryMaxNodes)
     {
         return false;
     }

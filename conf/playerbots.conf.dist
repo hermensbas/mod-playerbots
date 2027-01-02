@@ -64,7 +64,7 @@
 # ENGINE
 #   Performance                     30. Dynamic reaction times
 #                                   31. The manager of the random bots, and other work
-#                                   32. The search for a way (1024 and 8192)
+#                                   32. The search for a way
 #   Waiting and moving              33. Waits: how long a bot waits
 #                                   34. Distances and moving
 #   Fighting                        35. Health, mana, area spells and buffs
@@ -2527,79 +2527,62 @@ Playerbots.IterationsPerTick = 10
 
 
 #####################################################################################################################
-# 32. THE SEARCH FOR A WAY (1024 AND 8192)
+# 32. THE SEARCH FOR A WAY
+#
+# [DANGER] Do not change these numbers, unless you are 100% sure what you do, and measure before and after. A higher
+# number does not make bots smarter, but it can stop the server for a moment. Restart the server after a change.
+# Everything about them, with the measured times:
+# https://github.com/hermensbas/mod-playerbots/blob/master/wiki/playerbots-travelnode-system.md#how-far-one-search-reaches
 #####################################################################################################################
 
-# [DANGER] DO NOT CHANGE THESE NUMBERS, unless you are 100% sure what you do: you know the code of the search, and you
-# measure before and after. A higher number does not make bots smarter, but it can stop the server for a moment, for all
-# players. A lower number makes bots give up their journeys.
-#
-# How it works: the ground of the world is a net of many small pieces. A bot that wants to go somewhere looks at one
-# piece after the other, the most promising ones first, until it is at the goal or has looked at MaxNodes pieces. Then
-# it takes the way to the piece that is nearest to the goal, and searches again from there.
-# From 128 to 65535. LastTryMaxNodes is 0, or not lower than MaxNodes. Restart the server after a change. Each piece
-# also needs about 40 bytes of memory, for every map and every copy of a dungeon.
-#
-# Two searches, each with its own numbers:
-#   Bot                         A bot on its way. Thousands of bots search all the time, so it is small and fast
-#   TravelNode                  The server, when it makes the ways between the travel nodes. That happens one time,
-#                               before anybody plays, and after that all bots just follow them
-#
-# Pieces and yards are not the same:
-#   ...MaxNodes                 How hard a search looks: how many pieces it may look at. This is not a distance
-#   MaxYards                    How long the way of one search can be. It has a point every 4 yards. A search that has
-#                               used all its pieces ends sooner
-#   MaxSearches                 How many searches in a row, for one long way
-#
-# The pieces come from the walking maps (mmaps), so the maps decide how far 1024 pieces reach. A piece is at most 21
-# yards wide. On an open field they are large, and 1024 of them reach far. In a city, on stairs and in caves they are
-# small, and the same 1024 end much sooner. Maps that are made with other settings (mmaps-config.yaml) have other
-# pieces, so then these numbers do not fit any more. Where the maps have a hole, no number helps: make better maps.
-#
-# Measured with 3000 bots, all active, in 10 minutes:
-#   MaxNodes                      1024          2048          3072
-#   Quests handed in              1427 to 1470  1397 to 1424  1379
-#   Journeys without a way        84 to 87      69 to 78      80
-#   Longest wait for one bot, ms  29 to 39      63 to 70      92
-# With 8192 in every search one bot took 295 ms. When bots cannot reach a place, give it a travel node, and not a higher
-# number here: ".playerbots travel addnode".
+# MaxNodes              How many pieces of the walking map one search looks at. Not a distance. From 128 to 65535
+# LastTryMaxNodes       The same for one large search, before a bot gives up a journey of its own. 0 = no such search
+# MaxYards              The longest way that one search gives, in yards. From 296 to 1184
+# MaxSearches           How many searches in a row for one journey. From 1 to 200
 
-#--- A bot on its way ------------------------------------------------------------------------------------------------
-# How many pieces every search looks at
-# cmangos: 1024 (the core too)
-Playerbots.PathSearch.Bot.MaxNodes = 1024
-# The same for one more search, only at the moment that a bot would give up its journey. It finds a way in about half of
-# the cases, and takes about 5 ms. 0 = no such search
-# cmangos: does not have it, so 0
-Playerbots.PathSearch.Bot.LastTryMaxNodes = 8192
-# The longest way that one search gives, in yards, from 296 to 1184. A longer journey goes on with the next search, so
-# with a higher number bots do not come farther: one search costs more
-# cmangos: 592 (the core: 296)
-Playerbots.PathSearch.Bot.MaxYards = 592
-# How many searches a bot does in a row for one journey, each from where the last one ended, from 1 to 200. Higher costs
-# more time for a far goal, and beyond some thousand yards the travel nodes are the better way
-# cmangos: 40
-Playerbots.PathSearch.Bot.MaxSearches = 40
+#--- A bot in the open world -----------------------------------------------------------------------------------------
+Playerbots.BotPathGenerator.Search.World.MaxNodes = 1024
+Playerbots.BotPathGenerator.Search.World.LastTryMaxNodes = 8192
+Playerbots.BotPathGenerator.Search.World.MaxYards = 592
+Playerbots.BotPathGenerator.Search.World.MaxSearches = 40
 
-#--- The ways between the travel nodes -------------------------------------------------------------------------------
-# On the four continents the server makes these ways with a search of its own: it looks at the whole continent, and
-# knows the roads. So the first three only count in dungeons, and where a bot has to swim. After a change of one of
-# these four: ".playerbots travel generatenode" and a restart.
-# How many pieces a search looks at while the server makes the ways
-# cmangos: 1024
-Playerbots.PathSearch.TravelNode.MaxNodes = 1024
-# The longest way of one search here, in yards, from 296 to 1184
-# cmangos: 592
-Playerbots.PathSearch.TravelNode.MaxYards = 592
-# How many searches in a row for one way between two nodes, from 1 to 200. So a way can be much longer than MaxYards
-# cmangos: 40
-Playerbots.PathSearch.TravelNode.MaxSearches = 40
-# How far apart two nodes may be for the server to look for a way between them, in a straight line, in yards. 0 = no
-# limit. Higher takes much longer and brings little: with 2000 the server tries 319000 pairs, with 0 all 2.6 million. Of
-# 18734 ways only 26 are between nodes more than 1900 yards apart, because a far way that is no better than one over
-# other nodes goes out again
-# cmangos: 2000
-Playerbots.PathSearch.TravelNode.MaxDistance = 2000
+#--- A bot in a dungeon ----------------------------------------------------------------------------------------------
+Playerbots.BotPathGenerator.Search.Dungeon.MaxNodes = 3072
+Playerbots.BotPathGenerator.Search.Dungeon.LastTryMaxNodes = 8192
+Playerbots.BotPathGenerator.Search.Dungeon.MaxYards = 592
+Playerbots.BotPathGenerator.Search.Dungeon.MaxSearches = 40
+
+#--- A bot in a raid -------------------------------------------------------------------------------------------------
+Playerbots.BotPathGenerator.Search.Raid.MaxNodes = 4096
+Playerbots.BotPathGenerator.Search.Raid.LastTryMaxNodes = 8192
+Playerbots.BotPathGenerator.Search.Raid.MaxYards = 592
+Playerbots.BotPathGenerator.Search.Raid.MaxSearches = 40
+
+#--- A bot in a battleground or an arena -----------------------------------------------------------------------------
+Playerbots.BotPathGenerator.Search.Battleground.MaxNodes = 2048
+Playerbots.BotPathGenerator.Search.Battleground.MaxYards = 592
+Playerbots.BotPathGenerator.Search.Battleground.MaxSearches = 40
+
+#--- The links between the travel nodes, in dungeons, raids and battlegrounds, and where a bot has to swim -----------
+# The server makes them one time, and then all bots follow them. After a change: ".playerbots travel generatenode" and a
+# restart
+Playerbots.BotPathGenerator.Search.TravelNode.MaxNodes = 1024
+Playerbots.BotPathGenerator.Search.TravelNode.MaxYards = 592
+Playerbots.BotPathGenerator.Search.TravelNode.MaxSearches = 40
+
+#--- The links between the travel nodes, on the four continents ------------------------------------------------------
+# [DANGER] DO NOT TOUCH. One wrong number changes the ways of ALL bots. The same: "generatenode" and a restart.
+# This search has no MaxNodes: it looks at the whole continent. The cheapest way wins, and a yard of road costs 1.
+# MaxDistance             How far apart two nodes may be for a link, in yards. In dungeons too. 0 = no limit
+# Price.Ground            Open ground. 2 = a way follows the road, as long as that is not twice as far. From 1 to 40
+# Price.RoadWithEnemies   A road with enemies beside it. From 1 to 40
+# Price.Enemies           Open ground within 20 yards of an enemy. From 1 to 40
+# Price.Water             Swimming. From 1 to 40
+Playerbots.TravelNodePathGenerator.Search.MaxDistance = 2000
+Playerbots.TravelNodePathGenerator.Search.Price.Ground = 2
+Playerbots.TravelNodePathGenerator.Search.Price.RoadWithEnemies = 1.5
+Playerbots.TravelNodePathGenerator.Search.Price.Enemies = 7
+Playerbots.TravelNodePathGenerator.Search.Price.Water = 12
 
 
 #====================================================================================================================

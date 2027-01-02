@@ -101,6 +101,28 @@ struct LevelBracketConfig
     uint8 Pct = 0;
 };
 
+/// How far the search of a bot for a way goes, in one kind of map (BotPathGenerator.Search).
+struct PathSearchLimits
+{
+    // How many polys one search looks at, at most: normally, and once more before a bot gives up its journey (0 = no
+    // such search). BotPathGenerator reads them when a map gets its first search.
+    int32 MaxNodes;
+    int32 LastTryMaxNodes = 0;
+    // The longest way that one search gives, in yards.
+    int32 MaxYards;
+    // How many searches in a row.
+    int32 MaxSearches;
+};
+
+/// What a yard of each kind of ground costs for the ways between the travel nodes. A yard of road costs 1.
+struct TravelNodePrices
+{
+    float Ground;
+    float RoadWithEnemies;
+    float Enemies;
+    float Water;
+};
+
 /// All settings of playerbots.conf, read once.
 class PlayerbotAIConfig
 {
@@ -119,6 +141,8 @@ public:
     void LoadRandomBotLevelConfig();
     /// Reads how often each class and race may come (Playerbots.ClassRaceProb). Without any number all are equal.
     void LoadClassRaceProb();
+    /// Reads how far the searches for a way go (BotPathGenerator.Search, TravelNodePathGenerator.Search).
+    void LoadPathSearch();
     /// Is this the account of a random bot?
     bool IsInRandomAccountList(uint32 id);
     /// Is this an item that random bots may take for a quest?
@@ -396,18 +420,19 @@ public:
 
     uint32 CommandServerPort;
     bool PerfMonEnabled;
-    // How many polys one search for a way looks at, at most: normally, and once more before a bot gives up its trip (0
-    // = no such search). BotPathGenerator reads them when a map gets its first search.
-    int32 PathSearchMaxNodes;
-    int32 PathSearchLastTryMaxNodes;
+    /// The limits of the search of a bot on this map: the open world, a dungeon, a raid, or a battleground with the
+    /// arenas.
+    [[nodiscard]] PathSearchLimits const& GetPathSearch(uint32 mapId) const;
+    PathSearchLimits PathSearchWorld;
+    PathSearchLimits PathSearchDungeon;
+    PathSearchLimits PathSearchRaid;
+    PathSearchLimits PathSearchBattleground;
     int32 PathSearchTravelNodeMaxNodes;
     int32 PathSearchTravelNodeMaxYards;
-    int32 PathSearchMaxSearches;
     int32 PathSearchTravelNodeMaxSearches;
     // 0: no limit
     int32 PathSearchTravelNodeMaxDistance;
-    // The longest way that one search gives, in yards.
-    int32 PathSearchMaxYards;
+    TravelNodePrices PathSearchTravelNodePrices;
     bool SummonWhenGroup;
     ShowHideCosmetic RandomBotShowHelmet;
     ShowHideCosmetic RandomBotShowCloak;

@@ -113,8 +113,8 @@ So a bot can trust a saved way: it goes only where a bot can walk. And a long jo
 |---|---|---|
 | **When** | At a start of the server, after `generatenode` | All the time |
 | **From where to where** | From node to node | To its goal, or to the first node and from the last one |
-| **Its settings** | `Playerbots.PathSearch.TravelNode.` ... | `Playerbots.PathSearch.Bot.` ... |
-| **One search** | The whole continent, for the ways to all nodes near by | 1024 pieces of the map, 592 yards |
+| **Its settings** | `TravelNodePathGenerator.Search.` ..., in dungeons `BotPathGenerator.Search.TravelNode.` ... | `BotPathGenerator.Search.World.` ..., and for dungeons, raids and battlegrounds their own |
+| **One search** | The whole continent, for the ways to all nodes near by | 1024 pieces of the map, in dungeons and raids more. 592 yards |
 | **Searches in a row** | 1, and a second one around steep mountains | 40 |
 | **It does not arrive** | No link | One large search. Then the bot chooses something else |
 | **The result** | Saved: `playerbots_travelnode_link` and `playerbots_travelnode_path` | Forgotten after the journey |
@@ -135,24 +135,59 @@ A bot has no eyes. It has the **navmesh**: a map of all ground where somebody ca
 
 > **Warning: do not tweak this, unless you are 100% sure what you do.** Not these settings, and not the settings of the map generator (`mmaps-config.yaml`). A wrong number can stop the server for a moment for all players, or makes bots give up. Creatures walk on the same maps too. A bot cannot reach a place? [Add one node](#bots-cannot-reach-a-place).
 
-All settings begin with `Playerbots.PathSearch.`
+**How it works:** a bot looks at one piece of the map after the other, the most promising ones first, until it is at the goal or has looked at `MaxNodes` pieces. Then it takes the way to the piece that is nearest to the goal, and searches again from there.
 
-| Setting | What it means | Ours | cmangos | Difference |
-|---|---|---|---|---|
-| `Bot.MaxNodes` | How hard a bot looks: how many pieces of the map one search may look at. **Not a distance** | 1024 | 1024 | None |
-| `Bot.MaxYards` | How long the way of one search can be, in yards. With many small pieces it can end sooner | 592 | 592 | None |
-| `Bot.MaxSearches` | How many searches in a row for one journey, each from where the last one ended | 40 | 40 | None |
-| `Bot.LastTryMaxNodes` | One large search, only when a bot would give up its journey | 8192 | Does not have it | **Only ours:** it finds a way in about half of the cases |
-| `TravelNode.MaxNodes` | How hard the server looks when it makes the links between the travel nodes **in dungeons**. On the continents it looks as far as it needs | 1024 | 1024 | On the continents |
-| `TravelNode.MaxYards` | How long the way of one search is there | 592 | 592 | None |
-| `TravelNode.MaxSearches` | How many searches in a row for one link. So a link can be much longer than 592 yards | 40 | 40 | None |
-| `TravelNode.MaxDistance` | How far apart two nodes may be, in a straight line, in yards. 0 = no limit: about 8 times the work, for hardly any links | 2000 | 2000 | None |
+All settings are in chapter 32 of `playerbots.conf`. Their names begin with the part of the code that uses them, and then say where they count:
 
-In cmangos these numbers are in the code. Here you can change them, and with the defaults one search of a bot reaches as far as in cmangos.
+| `Playerbots.` ... | Where |
+|---|---|
+| `BotPathGenerator.Search.World.` | A bot in the open world. Thousands of bots search there all the time, so it is small and fast |
+| `BotPathGenerator.Search.Dungeon.` `.Raid.` `.Battleground.` | A bot there. Arenas count as battlegrounds. Bots that follow you do not use the travel nodes, so the first search looks at more |
+| `BotPathGenerator.Search.TravelNode.` | The links between the travel nodes in dungeons, raids and battlegrounds, and where a bot has to swim. Made one time |
+| `TravelNodePathGenerator.Search.` | The links between the travel nodes on the four continents. Made one time, without a limit |
 
-**How far away may a node be for a bot?** There is no limit, and so no setting. It takes the 5 nodes that are nearest to it, and the 5 nearest to its goal, as in cmangos. `TravelNode.MaxDistance` is only for making the links.
+| Setting | What it means | Ours | cmangos |
+|---|---|---|---|
+| `MaxNodes` | How hard one search looks: how many pieces of the map it may look at, from 128 to 65535. **Not a distance.** Each piece needs about 40 bytes of memory, for every map and every copy of a dungeon | Open world 1024, dungeon 3072, raid 4096, battleground 2048, links 1024 | 1024 everywhere |
+| `LastTryMaxNodes` | One large search, only at the moment that a bot would give up a journey of its own. It finds a way in about half of the cases, and takes about 5 ms. Not in battlegrounds, and not for bots that follow you. 0 = no such search | 8192 | Does not have it |
+| `MaxYards` | The longest way of one search, in yards, from 296 to 1184. With many small pieces it ends sooner. A longer journey goes on with the next search, so with a higher number bots do not come farther | 592 | 592 |
+| `MaxSearches` | How many searches in a row for one journey, each from where the last one ended, from 1 to 200 | 40 | 40 |
+| `TravelNodePathGenerator.Search.MaxDistance` | How far apart two nodes may be for a link, in a straight line, in yards. In dungeons too. 0 = no limit: about 8 times the work, for hardly any links | 2000 | 2000 |
 
-Did you change the number of `TravelNode`? Then type `.playerbots travel generatenode` and restart the server.
+**What does a higher `MaxNodes` bring?** One search of 6 to 150 yards, with the time in millionths of a second:
+
+| | | 1024 | 2048 | 3072 | 4096 | 8192 |
+|---|---|---|---|---|---|---|
+| **Open world** | Finds the way | **89.5%** | 93.5% | 94.9% | 95.5% | 96.5% |
+| | Time, and the slowest one | **20**, 159 | 29, 338 | 33, 507 | 38, 681 | 54, 1650 |
+| **Dungeons** | Finds the way | 91.8% | 94.3% | **94.7%** | 94.8% | 94.8% |
+| | Time, and the slowest one | 9, 153 | 12, 299 | **12**, 471 | 13, 654 | 14, 1291 |
+| **Raids** | Finds the way | 92.4% | 95.5% | 96.4% | **96.8%** | 97.3% |
+| | Time, and the slowest one | 8, 142 | 11, 288 | 12, 436 | **14**, 588 | 16, 1315 |
+| **Battlegrounds** | Finds the way | 99.2% | **99.8%** | 99.8% | 99.9% | 100% |
+| | Time, and the slowest one | 4, 124 | **5**, 243 | 5, 360 | 5, 502 | 6, 1193 |
+
+Bold is what we use. Measured with a test program on our own walking maps, and for battlegrounds on the ready-made ones. A search that does not find the way is not lost: in the open world the travel nodes help.
+
+- **Why not higher in the open world?** Thousands of bots share one processor core there. In the game, 2048 did not give more finished quests, and the longest wait for one bot went from about 35 to 65 ms.
+- **Why not higher in a raid?** When 40 bots follow you to a place that they cannot reach, each of them searches again and again, and each time it is the slowest one.
+
+**What the ground costs** (`TravelNodePathGenerator.Search.Price.`). The links on the continents are made as the route planner of a car does it: the cheapest way wins.
+
+| Setting | Ground | Price of a yard | Higher means |
+|---|---|---|---|
+| | Road | 1, always | |
+| `RoadWithEnemies` | A road with enemies beside it | 1.5 | They leave such a road sooner |
+| `Ground` | Open ground | 2: a way follows the road, as long as that is not twice as far | They stay longer on the roads, and the ways get longer |
+| `Enemies` | Open ground within 20 yards of an enemy | 7 | A larger way around camps |
+| `Water` | Swimming | 12 | They swim less, and walk around a lake |
+| | Steep mountain | 40, always | |
+
+> **Do not touch the prices.** One wrong number changes the ways of **all** bots, and you only see it after days. They count after `.playerbots travel generatenode` and a restart, and for a node that you add yourself. The nodes that come with the module are made with these numbers.
+
+**How far away may a node be for a bot?** There is no limit, and so no setting. It takes the 5 nodes that are nearest to it, and the 5 nearest to its goal, as in cmangos. `MaxDistance` is only for making the links.
+
+Did you change a number for the links? Then type `.playerbots travel generatenode` and restart the server.
 
 **The maps decide how large a piece is,** at most 21 yards. An open field has large pieces, so 1024 of them reach far. A city, stairs or a cave has many small ones, so there the same 1024 end much sooner.
 
@@ -190,7 +225,7 @@ No waiting at the dock: `Playerbots.TransportTeleportType = 2`.
 3. Send a bot there: type `.gps` at the goal, and whisper a bot that stands outside `go <x>,<y>` with those numbers.
 4. Good? `savenode`. Not good? `remnode`.
 
-Add only a few. One node solves it for all bots, and costs nothing. With many of them, all bots walk the same trail. And do not raise `Playerbots.PathSearch.Bot.MaxNodes` for one place: every bot pays for it.
+Add only a few. One node solves it for all bots, and costs nothing. With many of them, all bots walk the same trail. And do not raise `Playerbots.BotPathGenerator.Search.World.MaxNodes` for one place: every bot pays for it.
 
 > Your own nodes stay, also after `generatenode` and after an update of the module.
 

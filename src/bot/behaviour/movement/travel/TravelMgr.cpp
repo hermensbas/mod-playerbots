@@ -895,7 +895,7 @@ std::vector<WorldPosition> WorldPosition::getPathFromPath(std::vector<WorldPosit
     if (!maxAttempt)
     {
         maxAttempt = sTravelNodeMap.IsGenerating() ? sPlayerbotAIConfig.PathSearchTravelNodeMaxSearches
-                                                   : sPlayerbotAIConfig.PathSearchMaxSearches;
+                                                   : sPlayerbotAIConfig.GetPathSearch(GetMapId()).MaxSearches;
     }
 
     // We start at the end of the last path.

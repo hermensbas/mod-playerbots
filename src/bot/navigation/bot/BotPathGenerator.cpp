@@ -31,8 +31,8 @@
 
 namespace
 {
-// A path up to this size is made on the stack: 592 yards, the default of Playerbots.PathSearch.Bot.MaxYards. A
-// longer one gets its own memory.
+// A path up to this size is made on the stack: 592 yards, the default of
+// Playerbots.BotPathGenerator.Search.World.MaxYards. A longer one gets its own memory.
 constexpr uint32 STACK_PATH_SIZE = 148;
 
 // In a dungeon a path longer than these distances gets two, three or four times the poly and point
@@ -316,8 +316,9 @@ dtNavMeshQuery const* BotPathGenerator::GetNavMeshQuery(Map const* map, dtNavMes
     if (!query)
     {
         query.reset(dtAllocNavMeshQuery());
-        int const maxNodes = isNormal    ? sPlayerbotAIConfig.PathSearchMaxNodes
-                             : isLastTry ? sPlayerbotAIConfig.PathSearchLastTryMaxNodes
+        PathSearchLimits const& limits = sPlayerbotAIConfig.GetPathSearch(map->GetId());
+        int const maxNodes = isNormal    ? limits.MaxNodes
+                             : isLastTry ? limits.LastTryMaxNodes
                                          : sPlayerbotAIConfig.PathSearchTravelNodeMaxNodes;
         if (!query || dtStatusFailed(query->init(navMesh, maxNodes)))
         {
@@ -443,7 +444,7 @@ bool BotPathGenerator::CalculateFor(WorldObject const* source, PathGenerator& pa
 }
 
 BotPathGenerator::BotPathGenerator(WorldObject const* owner)
-    : _maxPoints(uint32(sPlayerbotAIConfig.PathSearchMaxYards / SMOOTH_PATH_STEP_SIZE)),
+    : _maxPoints(uint32(sPlayerbotAIConfig.GetPathSearch(owner->GetMapId()).MaxYards / SMOOTH_PATH_STEP_SIZE)),
       _pathPolyRefs(_maxPoints, INVALID_POLYREF),
       _polyLength(0),
       _type(PATHFIND_BLANK),

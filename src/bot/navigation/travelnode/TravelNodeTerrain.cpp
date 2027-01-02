@@ -6,6 +6,7 @@
 
 #include "TravelNodeTerrain.h"
 #include "DetourCommon.h"
+#include "PlayerbotAIConfig.h"
 #include "RoadMap.h"
 #include <algorithm>
 #include <cmath>
@@ -14,12 +15,9 @@
 namespace
 {
 // What a yard costs. It works as the route planner of a car: a road is half the price of open ground, so a way follows
-// a road as long as it is not twice as long. Only the relation counts, and no price may be below 1 (Detour).
+// a road as long as it is not twice as long. Only the relation counts, and no price may be below 1 (Detour). The other
+// prices are settings (TravelNodePrices).
 constexpr float ROAD_PRICE = 1.0f;
-constexpr float GROUND_PRICE = 2.0f;
-constexpr float ROAD_ENEMY_PRICE = 1.5f;
-constexpr float ENEMY_PRICE = 7.0f;
-constexpr float WATER_PRICE = 12.0f;
 constexpr float STEEP_PRICE = 40.0f;
 
 // A creature of the same level notices a player this near, in yards.
@@ -86,11 +84,12 @@ dtQueryFilter TravelNodeTerrain::MakeFilter()
     dtQueryFilter filter;
     filter.setIncludeFlags(NAV_GROUND | NAV_WATER);
     filter.setExcludeFlags(NAV_MAGMA | NAV_SLIME | BOT_NAV_GROUND_STEEP);
-    filter.setAreaCost(NAV_GROUND, GROUND_PRICE);
-    filter.setAreaCost(NAV_WATER, WATER_PRICE);
+    TravelNodePrices const& prices = sPlayerbotAIConfig.PathSearchTravelNodePrices;
+    filter.setAreaCost(NAV_GROUND, prices.Ground);
+    filter.setAreaCost(NAV_WATER, prices.Water);
     filter.setAreaCost(NAV_AREA_ROAD, ROAD_PRICE);
-    filter.setAreaCost(NAV_AREA_ROAD_MOB_AGGRO, ROAD_ENEMY_PRICE);
-    filter.setAreaCost(NAV_AREA_MOB_AGGRO, ENEMY_PRICE);
+    filter.setAreaCost(NAV_AREA_ROAD_MOB_AGGRO, prices.RoadWithEnemies);
+    filter.setAreaCost(NAV_AREA_MOB_AGGRO, prices.Enemies);
     filter.setAreaCost(NAV_AREA_STEEP, STEEP_PRICE);
     return filter;
 }

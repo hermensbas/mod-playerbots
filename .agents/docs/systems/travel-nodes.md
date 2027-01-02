@@ -125,7 +125,7 @@ node in a crater brought 7 more quest places in reach on paper, and in the game 
 
 ## How a link is made
 
-`generateWalkPathMap` takes each node with all others up to 2,000 yards away (`PathSearch.TravelNode.MaxDistance`, but
+`generateWalkPathMap` takes each node with all others up to 2,000 yards away (`TravelNodePathGenerator.Search.MaxDistance`, but
 always 2,000 for a node that a game master adds while people play), and `TravelNode::BuildPath` tries the walk:
 
 **On the four continents** (`TravelNodeWays`) a link is the way that a human would take. It works as the route planner
@@ -139,6 +139,10 @@ of a car: each ground has a price, and the cheapest way wins.
 | Enemies | 7 | The same. A patrol counts on its whole path, every 10 yards: patrols often walk on roads |
 | Water | 12 | The walking map |
 | Steeper than 50 degrees | 40 | The shape of the walking map. A player slides down there, and not all maps mark it |
+
+**The prices of open ground, enemies, a road with enemies and water are settings** (`TravelNodePathGenerator.Search.Price`). Do not
+change them without a full test: they count for all ways at once. The road is 1, because only the relation counts, and steep
+ground stays in the code.
 
 1. **`TravelNodePathGenerator` searches the ways** from a node to all nodes around it at once. Small searches in a row
    end in dead ends, and that made spikes in the ways. It goes over more than 6 yards of ground that is too steep? Then

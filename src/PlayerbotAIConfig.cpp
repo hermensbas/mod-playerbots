@@ -163,6 +163,105 @@ static void SwitchOnOrOff(bool& isOn, bool& wasOn)
     wasOn |= isOn;
 }
 
+namespace
+{
+constexpr int32 MIN_PATH_SEARCH_NODES = 128;
+constexpr int32 MAX_PATH_SEARCH_NODES = 65535;  // dtNavMeshQuery::init takes no more
+constexpr int32 PATH_SEARCH_YARDS = 592;        // as in cmangos
+constexpr int32 MIN_PATH_SEARCH_YARDS = 296;    // as in the core
+constexpr int32 MAX_PATH_SEARCH_YARDS = 1184;
+constexpr int32 PATH_SEARCHES = 40;  // as in cmangos
+constexpr int32 MAX_PATH_SEARCHES = 200;
+
+/// Reads a number that must be between two others. When it is not, the log gets an error and the default counts.
+template <class T>
+T ReadBetween(std::string const& name, T defaultValue, T lowest, T highest)
+{
+    T const value = sConfigMgr->GetOption<T>(name, defaultValue);
+    if (value >= lowest && value <= highest)
+    {
+        return value;
+    }
+
+    LOG_ERROR("server.loading", "{} = {} is not between {} and {}, {} is used", name, value, lowest, highest,
+              defaultValue);
+    return defaultValue;
+}
+
+/// Reads the limits of the search of a bot. `group`: the begin of their names. Without `hasLastTry` there is none.
+PathSearchLimits ReadPathSearch(std::string const& group, int32 defaultNodes, bool hasLastTry = true)
+{
+    constexpr int32 LAST_TRY_NODES = 8192;
+    PathSearchLimits limits;
+    limits.MaxNodes = ReadBetween(group + "MaxNodes", defaultNodes, MIN_PATH_SEARCH_NODES, MAX_PATH_SEARCH_NODES);
+    limits.MaxYards = ReadBetween(group + "MaxYards", PATH_SEARCH_YARDS, MIN_PATH_SEARCH_YARDS, MAX_PATH_SEARCH_YARDS);
+    limits.MaxSearches = ReadBetween(group + "MaxSearches", PATH_SEARCHES, 1, MAX_PATH_SEARCHES);
+    if (!hasLastTry)
+    {
+        return limits;
+    }
+
+    std::string const lastTry = group + "LastTryMaxNodes";
+    limits.LastTryMaxNodes = sConfigMgr->GetOption<int32>(lastTry, LAST_TRY_NODES);
+    if (limits.LastTryMaxNodes &&
+        (limits.LastTryMaxNodes < limits.MaxNodes || limits.LastTryMaxNodes > MAX_PATH_SEARCH_NODES))
+    {
+        int32 const nodes = std::max(limits.MaxNodes, LAST_TRY_NODES);
+        LOG_ERROR("server.loading", "{} = {} is not 0 and not between {} and {}, {} is used", lastTry,
+                  limits.LastTryMaxNodes, limits.MaxNodes, MAX_PATH_SEARCH_NODES, nodes);
+        limits.LastTryMaxNodes = nodes;
+    }
+
+    return limits;
+}
+}  // namespace
+
+void PlayerbotAIConfig::LoadPathSearch()
+{
+    constexpr int32 NODES = 1024;  // as in the core and cmangos
+    // Unlike cmangos. The bots of a player do not use travel nodes there, and do not make the last try. So their first
+    // search must find the way, and each number is the one above which hardly more ways are found.
+    constexpr int32 NODES_IN_DUNGEON = 3072;
+    constexpr int32 NODES_IN_RAID = 4096;
+    constexpr int32 NODES_IN_BATTLEGROUND = 2048;
+    PathSearchWorld = ReadPathSearch("Playerbots.BotPathGenerator.Search.World.", NODES);
+    PathSearchDungeon = ReadPathSearch("Playerbots.BotPathGenerator.Search.Dungeon.", NODES_IN_DUNGEON);
+    PathSearchRaid = ReadPathSearch("Playerbots.BotPathGenerator.Search.Raid.", NODES_IN_RAID);
+    PathSearchBattleground =
+        ReadPathSearch("Playerbots.BotPathGenerator.Search.Battleground.", NODES_IN_BATTLEGROUND, /*hasLastTry*/ false);
+
+    PathSearchTravelNodeMaxNodes = ReadBetween("Playerbots.BotPathGenerator.Search.TravelNode.MaxNodes", NODES,
+                                               MIN_PATH_SEARCH_NODES, MAX_PATH_SEARCH_NODES);
+    PathSearchTravelNodeMaxYards = ReadBetween("Playerbots.BotPathGenerator.Search.TravelNode.MaxYards",
+                                               PATH_SEARCH_YARDS, MIN_PATH_SEARCH_YARDS, MAX_PATH_SEARCH_YARDS);
+    PathSearchTravelNodeMaxSearches =
+        ReadBetween("Playerbots.BotPathGenerator.Search.TravelNode.MaxSearches", PATH_SEARCHES, 1, MAX_PATH_SEARCHES);
+
+    constexpr int32 TRAVEL_NODE_DISTANCE = 2000;       // as in cmangos
+    constexpr int32 MAX_TRAVEL_NODE_DISTANCE = 50000;  // wider than any map
+    PathSearchTravelNodeMaxDistance = ReadBetween("Playerbots.TravelNodePathGenerator.Search.MaxDistance",
+                                                  TRAVEL_NODE_DISTANCE, 0, MAX_TRAVEL_NODE_DISTANCE);
+
+    // Detour takes no price below 1, and steep ground costs 40 (TravelNodeTerrain).
+    auto const readPrice = [](std::string const& name, float defaultPrice)
+    { return ReadBetween("Playerbots.TravelNodePathGenerator.Search.Price." + name, defaultPrice, 1.0f, 40.0f); };
+    PathSearchTravelNodePrices = {.Ground = readPrice("Ground", 2.0f),
+                                  .RoadWithEnemies = readPrice("RoadWithEnemies", 1.5f),
+                                  .Enemies = readPrice("Enemies", 7.0f),
+                                  .Water = readPrice("Water", 12.0f)};
+}
+
+PathSearchLimits const& PlayerbotAIConfig::GetPathSearch(uint32 mapId) const
+{
+    MapEntry const* map = sMapStore.LookupEntry(mapId);
+    if (!map || !map->Instanceable())
+    {
+        return PathSearchWorld;
+    }
+
+    return map->IsRaid() ? PathSearchRaid : map->IsDungeon() ? PathSearchDungeon : PathSearchBattleground;
+}
+
 bool PlayerbotAIConfig::Initialize()
 {
     LOG_INFO("server.loading",
@@ -569,72 +668,7 @@ bool PlayerbotAIConfig::Initialize()
     CommandServerPort = sConfigMgr->GetOption<int32>("Playerbots.CommandServerPort", 0);
     PerfMonEnabled = sConfigMgr->GetOption<bool>("Playerbots.PerfMonEnabled", false);
 
-    constexpr int32 PATH_SEARCH_NODES = 1024;  // as in the core and cmangos
-    constexpr int32 PATH_SEARCH_LAST_TRY_NODES = 8192;
-    constexpr int32 MIN_PATH_SEARCH_NODES = 128;
-    constexpr int32 MAX_PATH_SEARCH_NODES = 65535;  // dtNavMeshQuery::init takes no more
-    PathSearchMaxNodes = sConfigMgr->GetOption<int32>("Playerbots.PathSearch.Bot.MaxNodes", PATH_SEARCH_NODES);
-    if (PathSearchMaxNodes < MIN_PATH_SEARCH_NODES || PathSearchMaxNodes > MAX_PATH_SEARCH_NODES)
-    {
-        LOG_ERROR("server.loading", "Playerbots.PathSearch.Bot.MaxNodes = {} is not between {} and {}, {} is used",
-                  PathSearchMaxNodes, MIN_PATH_SEARCH_NODES, MAX_PATH_SEARCH_NODES, PATH_SEARCH_NODES);
-        PathSearchMaxNodes = PATH_SEARCH_NODES;
-    }
-
-    PathSearchLastTryMaxNodes =
-        sConfigMgr->GetOption<int32>("Playerbots.PathSearch.Bot.LastTryMaxNodes", PATH_SEARCH_LAST_TRY_NODES);
-    if (PathSearchLastTryMaxNodes &&
-        (PathSearchLastTryMaxNodes < PathSearchMaxNodes || PathSearchLastTryMaxNodes > MAX_PATH_SEARCH_NODES))
-    {
-        int32 const lastTryNodes = std::max(PathSearchMaxNodes, PATH_SEARCH_LAST_TRY_NODES);
-        LOG_ERROR("server.loading",
-                  "Playerbots.PathSearch.Bot.LastTryMaxNodes = {} is not 0 and not between {} and {}, {} is used",
-                  PathSearchLastTryMaxNodes, PathSearchMaxNodes, MAX_PATH_SEARCH_NODES, lastTryNodes);
-        PathSearchLastTryMaxNodes = lastTryNodes;
-    }
-
-    constexpr int32 PATH_SEARCH_GENERATION_NODES = 1024;
-    PathSearchTravelNodeMaxNodes =
-        sConfigMgr->GetOption<int32>("Playerbots.PathSearch.TravelNode.MaxNodes", PATH_SEARCH_GENERATION_NODES);
-    if (PathSearchTravelNodeMaxNodes < MIN_PATH_SEARCH_NODES || PathSearchTravelNodeMaxNodes > MAX_PATH_SEARCH_NODES)
-    {
-        LOG_ERROR(
-            "server.loading", "Playerbots.PathSearch.TravelNode.MaxNodes = {} is not between {} and {}, {} is used",
-            PathSearchTravelNodeMaxNodes, MIN_PATH_SEARCH_NODES, MAX_PATH_SEARCH_NODES, PATH_SEARCH_GENERATION_NODES);
-        PathSearchTravelNodeMaxNodes = PATH_SEARCH_GENERATION_NODES;
-    }
-
-    auto const readBetween = [](std::string const& name, int32 defaultValue, int32 lowest, int32 highest)
-    {
-        int32 const value = sConfigMgr->GetOption<int32>(name, defaultValue);
-        if (value >= lowest && value <= highest)
-        {
-            return value;
-        }
-
-        LOG_ERROR("server.loading", "{} = {} is not between {} and {}, {} is used", name, value, lowest, highest,
-                  defaultValue);
-        return defaultValue;
-    };
-
-    constexpr int32 PATH_SEARCH_YARDS = 592;      // as in cmangos
-    constexpr int32 MIN_PATH_SEARCH_YARDS = 296;  // as in the core
-    constexpr int32 MAX_PATH_SEARCH_YARDS = 1184;
-    PathSearchMaxYards = readBetween("Playerbots.PathSearch.Bot.MaxYards", PATH_SEARCH_YARDS, MIN_PATH_SEARCH_YARDS,
-                                     MAX_PATH_SEARCH_YARDS);
-    PathSearchTravelNodeMaxYards = readBetween("Playerbots.PathSearch.TravelNode.MaxYards", PATH_SEARCH_YARDS,
-                                               MIN_PATH_SEARCH_YARDS, MAX_PATH_SEARCH_YARDS);
-
-    constexpr int32 PATH_SEARCHES = 40;  // as in cmangos
-    constexpr int32 MAX_PATH_SEARCHES = 200;
-    PathSearchMaxSearches = readBetween("Playerbots.PathSearch.Bot.MaxSearches", PATH_SEARCHES, 1, MAX_PATH_SEARCHES);
-    PathSearchTravelNodeMaxSearches =
-        readBetween("Playerbots.PathSearch.TravelNode.MaxSearches", PATH_SEARCHES, 1, MAX_PATH_SEARCHES);
-
-    constexpr int32 TRAVEL_NODE_DISTANCE = 2000;       // as in cmangos
-    constexpr int32 MAX_TRAVEL_NODE_DISTANCE = 50000;  // wider than any map
-    PathSearchTravelNodeMaxDistance =
-        readBetween("Playerbots.PathSearch.TravelNode.MaxDistance", TRAVEL_NODE_DISTANCE, 0, MAX_TRAVEL_NODE_DISTANCE);
+    LoadPathSearch();
 
     UseGroundMountAtMinLevel = sConfigMgr->GetOption<int32>("Playerbots.UseGroundMountAtMinLevel", 20);
     UseFastGroundMountAtMinLevel = sConfigMgr->GetOption<int32>("Playerbots.UseFastGroundMountAtMinLevel", 40);

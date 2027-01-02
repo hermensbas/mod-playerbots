@@ -49,13 +49,19 @@ after. A bot that cannot reach a place needs a better map or one travel node, no
 
 | Limit | Default | Setting | What it is |
 |---|---|---|---|
-| How hard it looks | 1024, in the last try 8192 | `PathSearch.Bot.MaxNodes`, `PathSearch.Bot.LastTryMaxNodes` | The pieces (polys) of the navmesh that it may look at. Not a distance |
-| How hard the travel nodes look | The whole continent, in a dungeon 1024 | None, in a dungeon `PathSearch.TravelNode.MaxNodes` | The same for the links between the nodes, only while they are made |
-| How long the way is | 592 yards | `PathSearch.Bot.MaxYards`, `PathSearch.TravelNode.MaxYards` | 148 points, one every 4 yards. The core has 74, so 296 yards |
+| How hard it looks | 1024. In a dungeon 3072, a raid 4096, a battleground 2048. In the last try 8192 | `BotPathGenerator.Search.World.MaxNodes`, the same of `Dungeon`, `Raid`, `Battleground`, and `LastTryMaxNodes` | The pieces (polys) of the navmesh that it may look at. Not a distance |
+| How hard the travel nodes look | The whole continent, in a dungeon 1024 | None, in a dungeon `BotPathGenerator.Search.TravelNode.MaxNodes` | The same for the links between the nodes, only while they are made |
+| How long the way is | 592 yards | `BotPathGenerator.Search.World.MaxYards`, `BotPathGenerator.Search.TravelNode.MaxYards` | 148 points, one every 4 yards. The core has 74, so 296 yards |
 | How many pieces are in the way | 74 | Goes along with `MaxYards`: half of the points | Many small pieces end a way before 592 yards |
 
 In a dungeon the last two grow with the distance, up to 4 times (`ApplyPathScale`). `getPathFromPath` puts up to 40
-searches in a row (`PathSearch.Bot.MaxSearches`, `PathSearch.TravelNode.MaxSearches`), so a journey can be much longer.
+searches in a row (`BotPathGenerator.Search.World.MaxSearches`, `BotPathGenerator.Search.TravelNode.MaxSearches`), so a journey can be much longer.
+
+**Dungeons, raids and battlegrounds have numbers of their own** (`PlayerbotAIConfig::GetPathSearch`), and the arenas have those
+of the battlegrounds. Different from cmangos on purpose. Bots that follow a player do not use travel nodes there, and do not
+make the last try (`FindWayWithLastTry` is only for journeys of their own, and never in a battleground). So the first search
+must find the way. In the open world a higher number costs too much: thousands of bots search there, and a plan of a journey
+always uses its whole limit.
 
 **The walking maps decide what a piece is.** The generator of the core cuts the ground into squares of 21 yards (80
 cells of 0.27 yards), and no piece is larger than its square. An open field has large pieces; a city, stairs or a cave

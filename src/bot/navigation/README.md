@@ -18,7 +18,7 @@
 | **When it runs** | All the time, for thousands of bots, while people play | One time, after `.playerbots travel generatenode` and a restart, before anybody plays |
 | **Its goal** | A balance of speed and quality | The best way, speed comes second |
 | **What is good** | Fast, so that no player and no bot has to wait | As a human walks: on roads, in curves, away from enemies, no steep mountains |
-| **How far it looks** | 1,024 pieces of the map for one search, 8,192 for the last try | The whole continent, as far as it needs |
+| **How far it looks** | 1,024 pieces of the map for one search, 3,072 in a dungeon, 4,096 in a raid, 2,048 in a battleground, 8,192 for the last try | The whole continent, as far as it needs |
 | **Who follows the way** | One bot, one time | All bots, again and again |
 
 **They work together:**
