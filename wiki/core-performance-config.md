@@ -110,7 +110,7 @@ The server checks all the time who sees whom, and twice as far is four times as 
 | `MapUpdateInterval = 10`, `MinWorldUpdateTime = 1` | The shortest time between two updates. On a busy server an update takes longer than that, so they change little |
 | `UseProcessors = 0` | The system divides the cores better than you can |
 | `ProcessPriority = 1` | Only for Windows: the server goes before other programs |
-| `MoveMaps.Enable = 1` | Without it, bots cannot walk |
+| `MoveMaps.Enable = 1` | The server uses the walking maps. This is already on. With 0, bots stand still and creatures walk through walls |
 | `vmap.enableLOS`, `vmap.enableHeight`, `CheckGameObjectLoS = 1` | Without them, everybody shoots through walls and doors, and some bosses do not work |
 
 ## Did it help?

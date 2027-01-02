@@ -67,6 +67,7 @@ define HELP
 
   UPDATE to the newest version
     make stop && make backup && make download && make build && make config && make start
+    Does it say that your maps are too old? Then: make download-map && make playerbot-map && make start
 
   OPTIONAL
     make client-map               make all maps from your own game client (CLIENT_DATA in Makefile.env)
@@ -168,6 +169,47 @@ look_at() {
     TMUX= tmux attach -t "=$$1"
 }
 
+# map_version <folder> <ending> <place of the number in the file>: the version of the maps that are there
+map_version() {
+    local file
+    file="$$(find "$(BIN)/$$1" -name "*.$$2" -print -quit 2> /dev/null)"
+    if [ -n "$$file" ]; then od -An -tu4 -j"$$3" -N4 "$$file" | tr -d ' '; fi
+}
+
+# check_map_version <folder> <version that is there> <version that the server needs>: it does not start with others
+check_map_version() {
+    if [ -n "$$2" ] && [ -n "$$3" ] && [ "$$2" != "$$3" ]; then
+        die "your $$1 have version $$2, and this server needs version $$3. Type: make download-map, and then" \
+            "make playerbot-map. Or make all maps from your own game client: make client-map"
+    fi
+}
+
+check_maps() {
+    local needed
+    needed="$$(sed -n 's/^const uint32 MapVersionMagic *= *\([0-9]*\);.*/\1/p' \
+        "$(CORE)/src/server/game/Grids/GridTerrainData.h")"
+    check_map_version maps "$$(map_version maps map 4)" "$$needed"
+}
+
+check_walking_maps() {
+    local needed
+    needed="$$(sed -n 's/^#define MMAP_VERSION *\([0-9]*\).*/\1/p' "$(CORE)/src/common/Collision/Maps/MapDefines.h")"
+    check_map_version mmaps "$$(map_version mmaps mmtile 8)" "$$needed"
+}
+
+# Old files that the new maps do not have would stay after a download. A server of this version cannot use them.
+put_old_maps_aside() {
+    local folder old="$(BIN)/old_maps"
+    if (check_maps && check_walking_maps) 2> /dev/null; then return; fi
+    [ ! -e "$$old" ] || die "there are old maps in $$old already. Look at them, and delete or move that folder"
+    mkdir "$$old"
+    # With data-version the download of the core would say that the maps are there already.
+    for folder in maps vmaps mmaps data-version; do
+        if [ -e "$(BIN)/$$folder" ]; then mv "$(BIN)/$$folder" "$$old/"; fi
+    done
+    echo "Your old maps are in $$old now. You can delete them when the new server works."
+}
+
 # start_servers <command of the worldserver>
 start_servers() {
     local name second
@@ -176,6 +218,8 @@ start_servers() {
     if grep -qs unfinished "$(BIN)/data-version"; then
         die "the maps are not complete. Type again: make playerbot-map, or make client-map"
     fi
+    check_maps
+    check_walking_maps
     for name in auth world; do tmux kill-session -t "=bots-$$name" 2> /dev/null || true; done
 
     # The authserver goes first: at the first start it makes the database with the realm.
@@ -308,6 +352,7 @@ check-warnings: check-core check-programs
 
 download-map: check-core check-stopped
 	@$(FUNCTIONS)
+	put_old_maps_aside
 	"$(CORE)/acore.sh" client-data
 	[ -d "$(BIN)/mmaps" ] || die "the download failed. Try it again: make download-map"
 	printf '\nThe maps are ready.\n'
@@ -315,6 +360,7 @@ download-map: check-core check-stopped
 playerbot-map: check-built check-stopped
 	@$(FUNCTIONS)
 	[ -d "$(BIN)/vmaps" ] || die "the maps are missing. Type first: make download-map"
+	check_maps
 	TOOLS_DIR="$(BIN)" MMAP_THREADS="$(CPU_CORE_COUNT)" EXTRACT_DBC_AND_MAPS=false EXTRACT_VMAPS=false \
 	    bash "$(MODULE)/tools/client_map_extractor/extract_client_maps.sh"
 

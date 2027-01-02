@@ -62,7 +62,7 @@ The server needs four folders: `dbc`, `maps`, `vmaps` and `mmaps`. Download them
 
 ```bash
 cd ~/azerothcore/env/dist/bin
-wget https://github.com/wowgaming/client-data/releases/download/v20.0/Data.zip
+wget https://github.com/wowgaming/client-data/releases/download/v22.0/Data.zip
 unzip -q Data.zip && rm Data.zip
 ```
 
@@ -106,10 +106,19 @@ You need a 3.3.5a client (build 12340), about 17 GB. Fill in its folder at `CLIE
 
 ## When to make the mmaps again
 
-Only when an update changes the generator. This command shows nothing when there is no change:
+Only when an update changes the maps. `make start` tells you when yours are too old. Then:
 
 ```bash
-git diff --stat <old commit> <new commit> -- src/tools/mmaps_generator
+make download-map      # the new ready-made maps
+make playerbot-map     # better walking maps, made from them
+```
+
+Did you make all files from your own game client? Then only `make client-map`.
+
+An update can also make the generator better without a new version. This command shows nothing when there is no change:
+
+```bash
+git diff --stat <old commit> <new commit> -- src/tools/mmaps_generator src/common/Navigation
 ```
 
 ## Problems
@@ -119,6 +128,6 @@ git diff --stat <old commit> <new commit> -- src/tools/mmaps_generator
 | Hundreds of errors when you compile | You have the normal AzerothCore. Go back to step 2 |
 | `mmaps_generator: No such file` | Set `CTOOLS_BUILD=all` and compile again |
 | The computer runs out of memory in step 5 | Set `CPU_CORE_COUNT=2` in `Makefile.env`, and type `make playerbot-map` again |
-| The log says `was built with generator v..., expected v20` | The mmaps are too old. Do step 5 |
+| `make start` says that your maps have another version, or the log says `Failed to find map files for starting areas` | The maps are too old: [make them again](#when-to-make-the-mmaps-again) |
 
 **Next:** [2. The database](installation-database-and-config.md)

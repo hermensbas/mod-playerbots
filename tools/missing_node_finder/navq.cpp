@@ -35,6 +35,10 @@ struct MmapTileHeader
 };
 static_assert(sizeof(MmapTileHeader) == 56, "header");
 
+// MMAP_VERSION of the core (src/common/Collision/Maps/MapDefines.h). Old tiles, or old and new ones in one folder, would
+// give wrong answers without a word.
+static const uint32_t MMAP_VERSION = 22;
+
 static const float GRID = 533.3333f;
 static const unsigned short NAV_GROUND = 0x01, NAV_MAGMA = 0x02, NAV_SLIME = 0x04, NAV_WATER = 0x08, NAV_STEEP = 0x10;
 
@@ -90,6 +94,11 @@ static bool loadTile(int gx, int gy)
         fclose(f);
         g_missing.insert(key);
         return false;
+    }
+    if (h.mmapVersion != MMAP_VERSION)
+    {
+        fprintf(stderr, "%s has version %u, not %u: make the mmaps again\n", name, h.mmapVersion, MMAP_VERSION);
+        exit(1);
     }
     unsigned char* data = (unsigned char*)dtAlloc(h.size, DT_ALLOC_PERM);
     if (fread(data, h.size, 1, f) != 1)
